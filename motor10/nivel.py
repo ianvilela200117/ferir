@@ -417,7 +417,8 @@ def linha(E, pid):
     t = f"NÍVEL {p['nivel']} · {experiencia(p)} de {TD.XP_NIVEL} de experiência (hoje {xp_hoje(E, p)} de {TD.XP_DIA})"
     if pontos(p): t += f" · {_diz_pendentes(p)} {_preso_diz(p)}" if preso(p) else f" · PONTOS POR PÔR: {pontos(p)} ({_diz_pendentes(p)}: `nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta (o conserto E: com o dom escondido, sem o nome)
     po = postos(p)
-    if po and not (raro(p) == 'sangue_largo' and not _m(p).get('raro_visto')):      # (a conferência do Dia 59) os pontos do Sangue Largo escondido (o do talento) não vão à mesa como "subida posta"
+    sl_n = _m(p).get('raro_n') if isinstance(_m(p).get('raro_n'), int) and not isinstance(_m(p).get('raro_n'), bool) else 0
+    if po and not (raro(p) == 'sangue_largo' and not _m(p).get('raro_visto') and sl_n > 0):      # (a conferência do Dia 59) os pontos do Sangue Largo escondido (o do talento) não vão à mesa como "subida posta"; (o conserto F) só quando há pontos de nascença (o raro_n do escondido): o dom posto pelo Mestre sem eles não apaga a subida de verdade
         t += ' · subida posta: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n)
     t += ' · ordem do par: ' + (', '.join(f"{caminho_diz(c)} → {a}" for c, a in o.items()) if o else 'nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)')
     return t

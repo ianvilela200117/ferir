@@ -958,7 +958,9 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
         _fim(S); return
     if f.get('controla'):       # quem o jogador comanda não foge nem se rende pelo dado: fica abalado, e a escolha é do jogador
         if nova and not f['abalado']: f['calejo_f']['animo'] += 1
-        f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})"); _para(S, f, f"{f['nome']} fraquejou ({que}): seguir lutando assim, recuar ou render-se (`{f['nome']}: render`) é escolha sua"); return
+        so_bichos = bool(inimigos(S, f)) and all(o.get('bicho') for o in inimigos(S, f))      # (o conserto F) a parada não oferece a ordem que a luta recusa: ninguém se rende a um bicho (3.14)
+        f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})")
+        _para(S, f, f"{f['nome']} fraquejou ({que}): " + ("seguir lutando assim ou recuar é escolha sua (ninguém se rende a um bicho)" if so_bichos else f"seguir lutando assim, recuar ou render-se (`{f['nome']}: render`) é escolha sua")); return
     if t > cd - T.MORAL_QUEBRA and not f['abalado']:
         if nova: f['calejo_f']['animo'] += 1
         f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})"); return
@@ -998,12 +1000,13 @@ def _rende(S, f):
 
 def _rendem(S):
     """(a conferência do Dia 59) a ordem de render-se vale JÁ: quando a luta volta a andar, antes de qualquer um agir (como o render pelo dado, que não espera a vez).
-    Devolve True se a luta acabou nela (e fecha a rodada, como a morte que acaba a luta no meio dela)"""
+    Devolve True se alguém se rendeu: a luta PARA ali (3.16), antes do próximo da fila (o conserto F: antes, só parava se a luta acabasse nela, e o próximo agia antes da parada);
+    se a luta acabou nela, fecha a rodada, como a morte que acaba a luta no meio dela"""
     rendeu = False
     for c in S['L']:
         if c.get('controla') and c['estado'] == 'pe' and not S['fim'] and (S['ordens'].get(c['nome']) or {}).get('acao') == 'render': _rende(S, c); rendeu = True
-    if rendeu and S['fim']: S['fila'] = []; _fecha_rodada(S); return True
-    return False
+    if rendeu and S['fim']: S['fila'] = []; _fecha_rodada(S)
+    return rendeu
 
 
 def _nao_saiu(S, f):

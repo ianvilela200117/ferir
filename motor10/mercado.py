@@ -321,6 +321,13 @@ def paga_peca(E, pid, it, lid=None, vista=False):
     p = E['gente'][pid]; lid = lid or p['lugar']; return math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)), 6))
 
 
+def _regateio(E, pid, it, lid, ps, vista=False):
+    """(fase 2) o que a loja paga pela peça com o regateio de hoje: cada passo põe 5 pontos, nunca acima de 60%; `vista` (o conserto F): a conta da mesa, sem o dom escondido"""
+    import tabelas_habilidades as HT
+    pp = parte_peca_de(E, pid, it, lid, vista)
+    return math.floor(round(min(HT.TETO_PECAS, max(pp, pp + HT.PASSO_PRECO * ps)) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)), 6))
+
+
 def _cats(c): return FEM[c][:-1] + 'ns' if FEM[c].endswith('m') else FEM[c] + 's'          # o plural da categoria que vem depois de "peças": Comuns, Incomuns, Raras, Épicas
 def _diz_farta(it, k, sb):
     """por que a loja paga menos por esta peça, em palavras: "2 iguais e 3 peças Comuns além das que quer ter" (ou '' se paga o preço inteiro)"""
@@ -389,10 +396,13 @@ def vender_peca(E, pid, iid, quebra=False):
                  f"a alcunha ruim). (a) quebro: `mercado.py vender {iid} quebra` · (b) não vendo (nada muda)")
     prata = paga_peca(E, pid, it); cx = caixa(E, lid); k = iguais(E, lid, it); sb = sobra(E, lid, it); farta = _diz_farta(it, k, sb); ps = _passos(E, pid, iid)
     if ps:                                                  # (fase 2) o regateio: cada passo põe 5 pontos no que a loja paga pela peça, nunca acima de 60%
-        import tabelas_habilidades as HT, fala
-        prata = math.floor(round(min(HT.TETO_PECAS, max(parte_peca_de(E, pid, it, lid), parte_peca_de(E, pid, it, lid) + HT.PASSO_PRECO * ps)) * valor(it) * C.FARTA ** (k + sb), 6))
-    if prata < 1: sys.exit(f"{_diz_peca(it)} não vale uma moeda de prata {_em(E, lid)}" + (f": a loja já tem {farta} na prateleira" if farta else ''))
-    if cx < prata: sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} por {_diz_peca(it)}")
+        import fala
+        prata = _regateio(E, pid, it, lid, ps)
+    mesa_p = _regateio(E, pid, it, lid, ps, vista=True) if ps else paga_peca(E, pid, it, vista=True)      # (o conserto F) a recusa diz o número da mesa: o fardo do Olho de Liga escondido não aparece, e o dom não se mostra nela
+    if prata < 1: sys.exit(f"{_diz_peca(it)} não vale uma moeda de prata {_em(E, lid)}" + (f": a loja já tem {farta} na prateleira" if farta else '') if mesa_p < 1
+                           else f"o mercador {estado.de(E, lid)} não fecha {_diz_peca(it)} por {_m(mesa_p)} de prata")
+    if cx < prata: sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(mesa_p)} por {_diz_peca(it)}" if cx < mesa_p
+                            else f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata, e o mercador não fecha {_diz_peca(it)} por esse preço")
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], ['item', iid, 'dono', 'poe', None], ['item', iid, 'onde', 'poe', lid],
           ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} vendeu à loja {estado.de(E, lid)}, por {_m(prata)} de prata"]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
     dom = talento.mostra(E, pid) if not ps and prata > paga_peca(E, pid, it, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
@@ -410,7 +420,9 @@ def vender_peca(E, pid, iid, quebra=False):
         if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in fe): mesa.append(__import__('nivel').diz_subida(E, pid, fe) + '.')      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha (a venda não dá outra)
     txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt)
-    return dict(item=iid, prata=prata, iguais=k, sobra=sb, texto=txt + (f" (a loja já tinha {farta}: pagou menos)" if farta and C.FARTA < 1 else '') + (sobe(E, pid) or '.') + ''.join(' ' + x for x in mesa))
+    gr = sobe(E, pid); jm = ''.join(' ' + x for x in mesa)      # (o conserto F) o grau de comércio firma DEPOIS do evento da venda: a frase do feito (a conta da venda) vem antes, e a do grau (a conta de agora) por último
+    fim = (gr or '.') if not mesa else '.' + jm + ' ' + gr[2:] + '.' if gr.startswith('. ') else gr + '.' + jm
+    return dict(item=iid, prata=prata, iguais=k, sobra=sb, texto=txt + (f" (a loja já tinha {farta}: pagou menos)" if farta and C.FARTA < 1 else '') + fim)
 
 
 # ---------- a virada do dia ----------

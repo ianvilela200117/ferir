@@ -1986,7 +1986,8 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
     for pid, p in ensaio['gente'].items() if tipo != 'casa' else ():       # quem não é o personagem guarda O BLOCO EM QUE o corpo foi mexido pela última vez (o bloco deste evento: o relógio de antes de ele andar): o descanso em casa conta daí (em_cena).
         a = E['gente'].get(pid)                             # O próprio acerto do descanso (evento "casa") não é "estar em cena": ele não marca o bloco (as noites já contadas, o corpo.casa desconta à parte)
         if a is p: continue                                 # o registro que o evento não tocou é o mesmo objeto (o ensaio só copia o que muda)
-        if isinstance(a, dict) and isinstance(p, dict) and not p.get('jogador') and p.get('estado') == 'vivo' and any(a.get(k) != p.get(k) for k in ('corpo', 'pv', 'feridas', 'mana')):      # a Mana gasta também é estar em cena: as noites de antes não voltam a encher
+        if isinstance(a, dict) and isinstance(p, dict) and not p.get('jogador') and p.get('estado') == 'vivo' and (any(a.get(k) != p.get(k) for k in ('corpo', 'feridas', 'mana'))      # a Mana gasta também é estar em cena: as noites de antes não voltam a encher
+                                                                                                             or (a.get('pv') != p.get('pv') and _falta(a) != _falta(p))):      # (o conserto F) o PV que só acompanha o máximo (a subida do nível, 31.2) não é corpo mexido: o que conta é o quanto falta
             if not isinstance(p.get('marca'), dict): p['marca'] = {}
             p['marca']['cena'] = agora(E)
     ev = dict(id=E['relogio']['eventos'] + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], tipo=tipo, onde=onde, quem=list(quem), efeitos=[list(x) for x in efeitos], texto=texto)
@@ -1997,6 +1998,10 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
 
 # ---------- ler o estado (ninguém guarda cópia: tudo sai daqui) ----------
 def pv_max(p): return T.pv_max(p['atributos']['Vigor'], p['nivel'])
+def _falta(p):
+    """(o conserto F) o quanto falta para o PV cheio: a marca da cena olha isto, e não o PV (a subida que sobe o máximo e o atual juntos não é corpo mexido)"""
+    try: return pv_max(p) - p['pv']
+    except (KeyError, TypeError): return None
 
 
 def mana_max(p, visivel=False):

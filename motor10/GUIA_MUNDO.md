@@ -46,7 +46,7 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
   só os nomes dos feitos ("(aberto)" nos abertos, o dono nos fechados) e a dica "(o que cada aberto pede: `dons.py mestre`)": o "o primeiro a ...", a linha dos fechados e as pistas
   saem só no comando (a MESA tem de caber).
   A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
-  O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver`): entra no dado; mostrado, a mesa o conta.
+  O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.
 
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.

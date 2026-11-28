@@ -424,7 +424,7 @@ def luta_roda(E, arq_luta, ordens):
 def luta_fecha(E, S, arq_luta=None):
     """a luta acabada volta ao estado, num evento só: PV, feridas novas, mortes, o cansaço, a durabilidade das peças"""
     import habilidade, dons
-    ef = []; quem = []; linhas = []; estalos = []
+    ef = []; quem = []; linhas = []; estalos = []; pv_mesa = []
     for f in S['L']:
         pid = f.get('id')
         if not pid or pid not in E['gente']: continue
@@ -444,10 +444,11 @@ def luta_fecha(E, S, arq_luta=None):
         else: ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
         novas = len(f['feridas']) - f['feridas_antes']
         mana_txt = next((f", Mana {min(x[4], estado.mana_max(p, True))} de {estado.mana_max(p, True)}" for x in mg if x[:3] == ['pessoa', pid, 'mana']), '') if not morto else ''       # a conta que vai à mesa: sem o dom que a pessoa não viu
+        if p.get('jogador') and not morto: pv_mesa.append((len(linhas), pid, pv))      # (o conserto F) o PV do personagem que a linha diz é o do estado depois do evento (a subida, no mesmo evento, sobe o PV junto)
         linhas.append(f"  {p['nome']}: {'MORREU' if morto else f'PV {pv}'}" + (f", {estado.tantos(novas, 'ferida nova', 'feridas novas')}" if novas > 0 else '') + mana_txt)
         if f['estado'] == 'rendido':                         # (a conferência do Dia 59) quem se rendeu (pelo dado ou pela ordem `Nome: render`) sai da luta vivo, prisioneiro: o script grava a luta; o resto é do Mestre
-            linhas.append(f"  {p['nome']} RENDEU-SE: " + ("vivo, nas mãos do outro lado; o que fazem com ele é cena do Mestre (o script grava só a luta e as contas de sempre)" if S.get('fim') != f['lado']
-                                                          else "os seus ficaram com o campo, e ele com eles"))
+            linhas.append(f"  {p['nome']} RENDEU-SE: " + ("sai da luta com vida, nas mãos do outro lado; o que fazem com quem se rendeu é cena do Mestre (o script grava só a luta e as contas de sempre)" if S.get('fim') != f['lado']
+                                                          else "os seus ficaram com o campo, e quem se rendeu, com eles"))      # (o conserto F) a frase de gente não depende do gênero (luta._oa)
     for it in S['itens'].values():
         iid = it.get('id')
         if iid in E['itens']['itens'] and it['dur'][0] != E['itens']['itens'][iid]['dur'][0]:
@@ -456,6 +457,8 @@ def luta_fecha(E, S, arq_luta=None):
     antes = {pid: corpo.faixas(E['gente'][pid]) for pid in quem}
     import luta
     if ef: estado.aplica(E, 'luta', ef, onde=estado.onde(E, quem[0]) if quem else None, quem=quem, texto='luta: ' + luta.resultado_diz(S).split(' · feridas')[0])
+    for i, pid, pv in pv_mesa:                              # (o conserto F) a linha do PV do personagem diz o PV que o estado guarda (o da subida, 31.2); a do NPC fica a da luta (a subida dele é do SÓ O MESTRE)
+        if E['gente'][pid]['pv'] != pv: linhas[i] = linhas[i].replace(f": PV {pv}", f": PV {E['gente'][pid]['pv']}", 1)
     for pid in quem:
         c = corpo.cruzou(E['gente'][pid], antes[pid]) if E['gente'][pid]['estado'] == 'vivo' else None
         if c: linhas.append(f"  {c} (a luta cansa)")

@@ -110,9 +110,11 @@ def _TD():
     return TD
 
 
-def dias_ferida(p, f):
-    """os dias de repouso que esta ferida pede para sarar (7; a grave, 21); (fase 3) o fardo do Osso Duro: um dia a mais"""
-    return M.FERIDA_DIAS[1 if f['grave'] else 0] + (1 if _raro(p) == 'osso_duro' else 0)
+def dias_ferida(p, f, vista=False):
+    """os dias de repouso que esta ferida pede para sarar (7; a grave, 21); (fase 3) o fardo do Osso Duro: um dia a mais. `vista` (o conserto F): a conta da MESA, onde o Osso Duro
+    escondido não entra (o dom escondido não se vê em número antes de se mostrar, 31.3); o sarar segue com o de verdade"""
+    osso = _raro(p) == 'osso_duro' and (not vista or bool((p.get('marca') or {}).get('raro_visto')))
+    return M.FERIDA_DIAS[1 if f['grave'] else 0] + (1 if osso else 0)
 
 
 def _repouso(p, pid, dias):
@@ -171,4 +173,4 @@ if __name__ == '__main__':
     if p['estado'] != 'vivo': print(f"{p['nome']} {estado.morte_diz(E, p)}."); sys.exit()        # do morto só se diz que morreu: não tem fome, nem sono, nem forças
     casa_ = estado.em_cena(E, pid); p = E['gente'][pid]      # quem não é o personagem aparece como VOLTA À CENA agora (o descanso em casa); este comando só olha: nada é gravado
     print(f"{p['nome']} · PV {p['pv']}/{estado.pv_max(p)} · {diz(p)}" + (' · descansou em casa desde a última vez em cena' if casa_ else ''))
-    for f in p['feridas']: print(f"  ferida{' GRAVE' if f['grave'] else ''}: {f['parte']} (Dia {f['dia']}; {estado.num(f['repouso'])} de {dias_ferida(p, f)} dias de repouso)")
+    for f in p['feridas']: print(f"  ferida{' GRAVE' if f['grave'] else ''}: {f['parte']} (Dia {f['dia']}; {estado.num(f['repouso'])} de {dias_ferida(p, f, vista=True)} dias de repouso)")
