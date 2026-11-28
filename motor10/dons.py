@@ -221,6 +221,22 @@ def quebra(E, pid, como, viram=(), ja=()):
     return ef
 
 
+def quebra_grupo(E, grupo, sim, acao, quebro, fico, como):
+    """(a conferência do Dia 59) A ORDEM DO GRUPO QUE QUEBRARIA O CORPO DE PEDRA FORA DA LUTA (a fuga da estrada e da caça, o recuo da masmorra), de quem comanda ou de quem vai
+    junto: sem `sim` (o "quebro"), PARA e pergunta antes de qualquer dado (nada rolou); com ele, os efeitos da quebra de cada um que jurou (quem viu: o resto do grupo), para o
+    mesmo evento. Devolve (os efeitos, os nomes de quem quebrou)"""
+    jq = [q for q in grupo if jura(E['gente'].get(q) or {}) == 'corpo_pedra']
+    if not jq: return [], []
+    nomes = [E['gente'][q]['nome'] for q in jq]; quem = nomes[0] if len(nomes) == 1 else ', '.join(nomes[:-1]) + ' e ' + nomes[-1]
+    if not sim:
+        de = '' if jq == list(grupo[:1]) else f" (a jura de {quem} quebra)" if len(jq) == 1 else f" (as juras de {quem} quebram)"
+        sys.exit(f"{quem} jur{'aram' if len(jq) > 1 else 'ou'} {nome_jura('corpo_pedra')} ({TD.JURAS['corpo_pedra']['preco']}): {acao} QUEBRA A JURA (o ganho acaba, quem vê lembra −2, "
+                 f"a jura não se faz de novo, e a alcunha ruim). (a) quebro: `{quebro}`{de} · (b) fico: {fico}. Nada rolou.")
+    ef = []
+    for q in jq: ef += quebra(E, q, como, viram=[x for x in grupo if x != q], ja=ef)
+    return ef, nomes
+
+
 def juras_quebradas(p):
     j = p.get('juramento'); fechadas = list(_m(p).get('juras_fechadas') or [])
     return fechadas + ([j['chave']] if isinstance(j, dict) and j.get('quebra') and j.get('chave') not in fechadas else [])

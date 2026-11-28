@@ -38,6 +38,8 @@ Uso de linha de comando (a luta de verdade: dado de verdade, o estado guardado n
   python3 luta.py nova CENARIO.json lutas/NOME.json                       monta a luta e mostra o quadro
   python3 luta.py roda lutas/NOME.json ["Nome: ordem"] ["grupo: ordem"]   roda até a próxima PARADA (ou o fim) com as ordens dadas
        ordem: atacar [alvo] · segurar · avancar · recuar · folego · guardar NOME · atar [ALIADO] · animar, e no fim a postura (firme, agressiva, defensiva)
+              · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir, e sai da luta vivo, prisioneiro do outro lado: o resto é do Mestre; ninguém se rende a um bicho;
+                quem jurou o Corpo de Pedra para e pergunta: `Nome: render quebra`)
               · lancar FEITICO [em ALVO | casa N] [sempre] [osso] · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N]   (a magia: só quem o jogador comanda recebe)
               · fazer HABILIDADE [em ALVO] [opções] [sempre] [postura] · trunfo=USO [se CONDIÇÃO, senão USO] · sem riposta · a postura bigorna   (as habilidades: habilidade.py)
               (a ordem `folego` acaba quando o fôlego enche: daí a pessoa segura, e a luta para e pergunta)
@@ -952,7 +954,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
         _fim(S); return
     if f.get('controla'):       # quem o jogador comanda não foge nem se rende pelo dado: fica abalado, e a escolha é do jogador
         if nova and not f['abalado']: f['calejo_f']['animo'] += 1
-        f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})"); _para(S, f, f"{f['nome']} fraquejou ({que}): seguir lutando assim, recuar ou render-se é escolha sua"); return
+        f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})"); _para(S, f, f"{f['nome']} fraquejou ({que}): seguir lutando assim, recuar ou render-se (`{f['nome']}: render`) é escolha sua"); return
     if t > cd - T.MORAL_QUEBRA and not f['abalado']:
         if nova: f['calejo_f']['animo'] += 1
         f['abalado'] = True; diz(S, f"    {f['nome']} FRAQUEJA ({que}: {t} contra {cd})"); return
@@ -975,6 +977,29 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     if f.get('lider'):
         for o in de_pe(S, f['lado']): _moral(S, o, 'lider_caiu')
     _fim(S)
+
+
+def _rende(S, f):
+    """(a conferência do Dia 59) A ORDEM DE RENDER-SE (`Nome: render`), de quem o jogador comanda: o molde do render pelo dado (_moral): rendido (prisioneiro, com nome: sai da
+    luta vivo, nas mãos do outro lado; o que fazem com ele é do Mestre), a parada, o líder que se rende abala os seus, e o fim. Com o "quebro" da Jura do Corpo de Pedra
+    (`Nome: render quebra`), a jura quebra aqui, quando ele se rende"""
+    if f.get('jura_pende'):
+        f['jura_quebrou'] = f.pop('jura_pende'); diz(S, f"  {f['nome']} se rende: quebra {TD.JURAS[_dons(f).get('jura')]['nome'] if _dons(f).get('jura') in TD.JURAS else 'a jura'}")
+    f['estado'] = 'rendido'; diz(S, f"  {f['nome']} SE RENDE (a ordem)")
+    _para(S, f, f"{f['nome']} se rendeu")
+    if f.get('lider'):
+        for o in de_pe(S, f['lado']): _moral(S, o, 'lider_caiu')
+    _fim(S)
+
+
+def _rendem(S):
+    """(a conferência do Dia 59) a ordem de render-se vale JÁ: quando a luta volta a andar, antes de qualquer um agir (como o render pelo dado, que não espera a vez).
+    Devolve True se a luta acabou nela (e fecha a rodada, como a morte que acaba a luta no meio dela)"""
+    rendeu = False
+    for c in S['L']:
+        if c.get('controla') and c['estado'] == 'pe' and not S['fim'] and (S['ordens'].get(c['nome']) or {}).get('acao') == 'render': _rende(S, c); rendeu = True
+    if rendeu and S['fim']: S['fila'] = []; _fecha_rodada(S); return True
+    return False
 
 
 def _nao_saiu(S, f):
@@ -1467,6 +1492,7 @@ def _fecha_rodada(S):
 
 def passo(S):
     """o turno de UM lutador (abre a rodada se for o caso, e a fecha depois do último)"""
+    if _rendem(S): return                                   # (a conferência do Dia 59) a ordem de render-se, antes de qualquer um agir
     if not S['fila']: _abre_rodada(S)
     f = por_nome(S, S['fila'].pop(0))
     if S['r'] == 1 and S['surpresa'] == f['lado'] and _raro(f) == 'sono_lebre' and f['estado'] == 'pe' and not f.get('sono_viu'):      # (fase 3) o SONO DE LEBRE: nunca é surpreendido
@@ -1634,7 +1660,8 @@ def salva(S, arq):
 
 def ordem(S, txt):
     """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [em ALVO | casa N] [sempre] [osso]
-    · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · 'grupo: atacar|segurar|recuar' (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
+    · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir; a um bicho, não) · 'grupo: atacar|segurar|recuar'
+    (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
     Só o lado A recebe ordem. Nome que não existe é recusado, com a lista de quem está de pé."""
     quem, _, resto = txt.partition(':'); quem = quem.strip(); pal = resto.split()
     if not pal: sys.exit(f'ordem vazia: "{txt}"')
@@ -1668,12 +1695,16 @@ def ordem(S, txt):
     post = pal.pop() if pal[-1] in T.POSTURAS or (pal[-1] == 'bigorna' and S.get('hab') and habilidade.tem(f, 'bigorna')) else None
     if not pal: pal = ['atacar']
     acao = pal[0]; resto = ' '.join(pal[1:]) or None
+    if acao == 'render' and (resto or (deles and all(o.get('bicho') for o in deles))):      # (a conferência do Dia 59) a ordem de render-se: ninguém se rende a um bicho (3.14)
+        sys.exit(f'"render" não leva nome (veio "{resto}")' if resto else f"ninguém se rende a um bicho (3.14): {f['nome']} foge (`{f['nome']}: recuar`) ou luta")
     k = _jura_que_quebra(S, f, acao)
     if k and not quebra:                                    # (fase 3, DESENHO 7.8) A JURA: a ordem que a quebraria não é recusada: a luta PARA e pergunta
         sys.exit(f"{acao} quebra {TD.JURAS[k]['nome']} de {f['nome']} ({TD.JURAS[k]['preco']}). A luta para e pergunta: (a) quebro: `{f['nome']}: {resto2_txt(pal, post)} quebra` "
                  f"(o ganho acaba, quem viu lembra −2, e a jura não se faz de novo) · (b) fico: dê outra ordem (`{f['nome']}: atacar`). Nada rolou.")
     f.pop('jura_pende', None)                               # (o conserto da fase 3) a ordem nova desfaz o "quebro" que ainda não aconteceu
     if k and quebra: f['jura_pende'] = acao; f['controla'] = True      # a jura QUEBRA QUANDO O RECUO ACONTECE (luta._anda), não na ordem: trocada a ordem antes, ou acabada a luta, ela fica
+    if acao == 'render':                                     # (a conferência do Dia 59) A ORDEM DE RENDER-SE: vale já, quando a luta volta a andar (luta._rendem); a jura do Corpo de Pedra quebra aí (render quebra)
+        f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao='render'); return
     if acao in ('dobrar', 'puxar'):                          # (fase 3) a Voz que Dobra e as Mãos que Puxam
         fs = _dons(f).get('feitos') or ()
         if acao == 'dobrar' and 'voz_dobra' not in fs: sys.exit(f"{f['nome']} não tem a Voz que Dobra")
@@ -1701,7 +1732,7 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: sys.exit('"animar" não leva nome (o escudo conta para os seus a 2 casas)')
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar; com os dons de feito: dobrar, puxar ALIADO)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, render; com os dons de feito: dobrar, puxar ALIADO)')
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])

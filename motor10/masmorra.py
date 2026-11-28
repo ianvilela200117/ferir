@@ -32,7 +32,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 masmorra.py procurar [quem=ID]                        procura na sala: armadilha, passagem escondida (2 lances; ocultas)
   python3 masmorra.py abrir SALA|guardado [gazua|chave|força] [quem=ID]      a porta da passagem, ou o que a sala guarda (1 lance por tentativa)
   python3 masmorra.py desarmar [N] [quem=ID] · contornar [N] · disparar [N]   a armadilha achada (1 lance cada)
-  python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem] · esperar · recuar      diante de quem apareceu
+  python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] · esperar · recuar [quebra]      diante de quem apareceu
+                                                                (recuar, e `passagem`, que recua à boca, com quem jurou o Corpo de Pedra no grupo: para e pergunta; `quebra` é o "quebro")
   python3 masmorra.py luta ["Nome: ordem"] ["grupo: ordem"]     a luta aberta (é o `ato.py luta roda`); acabada, as contas
   python3 masmorra.py pegar [tudo|prata|ITEM] [quem=ID]         o que a sala guarda (1 lance; quem fica com a peça paga a parte dos outros nela)
   python3 masmorra.py punhado [quem=ID]                         do tesouro do dragão que dorme, escondido na câmara dele (1 lance; cada um, um teste contra a vigília)
@@ -1068,8 +1069,9 @@ def disparar(E, pid, n=None):
 
 
 # ---------- o encontro: atacar, esperar, recuar ----------
-def atacar(E, pid, inicio=None, passagem=False):
-    """ataca quem está à frente: monta o cenário e abre a luta (a do ato.py luta)"""
+def atacar(E, pid, inicio=None, passagem=False, quebra=False):
+    """ataca quem está à frente: monta o cenário e abre a luta (a do ato.py luta). (A conferência do Dia 59) `passagem` recua à boca: é recuar, e quem jurou o Corpo de Pedra
+    para e pergunta (`atacar passagem quebra` é o "quebro")"""
     p, d = _minha(E, pid, fases=('encontro',)); enc = d['encontro']
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
@@ -1085,6 +1087,9 @@ def atacar(E, pid, inicio=None, passagem=False):
         ant = d.get('anterior')
         if not (ant in E['lugares'] and E['lugares'][ant].get('largura')): sys.exit('não há passagem estreita atrás do grupo para esperar neles')
         onde = ant; ini = 'perto'
+        jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py atacar passagem quebra')      # (a conferência do Dia 59) recuar à boca é recuar
+        if jura_ef: _marca(E, pid, d, f"o grupo recua à boca {_de(E, ant)}", mais=jura_ef)      # a jura quebra no recuo, antes de a luta montar quem luta (o ganho já não vale nela)
+        return _luta_abre(E, pid, ini, surp, onde, [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram])
     return _luta_abre(E, pid, ini, surp, onde, [])
 
 
@@ -1167,17 +1172,26 @@ def punhado(E, pid, quem=None):
     return _luta_abre(E, pid, ini, None, sid, L)
 
 
-def recuar(E, pid):
+def _jura_recua(E, pid, d, enc, sim, quebro):
+    """(a conferência do Dia 59) recuar diante de quem apareceu (o `recuar`, e o `atacar passagem`, que recua à boca) quebra a Jura do Corpo de Pedra de quem a jurou no grupo:
+    PARA e pergunta antes de qualquer lance; com o "quebro", os efeitos da quebra, no evento do recuo. Na armadilha não há de quem recuar"""
+    if d.get('fase') != 'encontro' or not enc: return [], []
+    import dons
+    return dons.quebra_grupo(E, _grupo(E, pid, d), sim, 'recuar', quebro, "`masmorra.py atacar`" + (" (ou `esperar`, se não o viram)" if enc.get('viu') == 'grupo' else ''), 'recuou na masmorra')
+
+
+def recuar(E, pid, quebra=False):
     """volta à sala de onde veio. Sem ser visto, ninguém vem atrás. Visto: as feras e o povo vêm atrás pela índole da espécie (o morto lento não sai da sala dele):
-    quem vem chega na sala de trás, e a luta abre ali"""
+    quem vem chega na sala de trás, e a luta abre ali. (A conferência do Dia 59) Diante de quem apareceu, quem jurou o Corpo de Pedra: para e pergunta; `recuar quebra` é o "quebro"."""
     p, d = _minha(E, pid, fases=('encontro', 'armadilha')); enc = d.get('encontro') or {}; sid = d['sala']; ant = d.get('anterior')
     if ant not in E['lugares']: sys.exit('não há sala atrás do grupo (é a entrada: `masmorra.py sair`)')
+    jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py recuar quebra')
     ci = K.CUSTO['ir'] * (1 if _ve(E, pid, d) else 2)          # no escuro, sem que todos vejam nele, o dobro (como no ir)
     d2 = json.loads(json.dumps(d)); d2.update(sala=ant, fase='anda', encontro=None, armadilha=None, lances=d.get('lances', 0) + ci)
     cam = list(d['caminho']); d2['caminho'] = cam[:cam.index(ant) + 1] if ant in cam else [ant]
     d2['anterior'] = d2['caminho'][-2] if len(d2['caminho']) > 1 else None
-    _marca(E, pid, d2, f"o grupo recua {_a_nome(_nm(E, ant))}")
-    L = [_txt(f"O grupo recua {_a_nome(_nm(E, ant))} ({_lances(ci)}{'; no escuro, o dobro' if ci > K.CUSTO['ir'] else ''}).")]
+    _marca(E, pid, d2, f"o grupo recua {_a_nome(_nm(E, ant))}", mais=jura_ef)
+    L = [_txt(f"O grupo recua {_a_nome(_nm(E, ant))} ({_lances(ci)}{'; no escuro, o dobro' if ci > K.CUSTO['ir'] else ''}).")] + [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram]
     if enc and enc.get('viu') == 'eles':
         R = _persegue(E, pid, enc, ant, L)
         if R: return R
@@ -1990,9 +2004,9 @@ def main(a=None):
     elif pos[0] == 'desarmar': R = desarmar(E, pid, arg, quem=op.get('por'))
     elif pos[0] == 'contornar': R = contornar(E, pid, arg)
     elif pos[0] == 'disparar': R = disparar(E, pid, arg)
-    elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), passagem='passagem' in pos[1:])
+    elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), passagem='passagem' in pos[1:], quebra='quebra' in pos[1:])
     elif pos[0] == 'esperar': R = esperar(E, pid)
-    elif pos[0] == 'recuar': R = recuar(E, pid)
+    elif pos[0] == 'recuar': R = recuar(E, pid, quebra='quebra' in pos[1:])
     elif pos[0] == 'luta': R = luta_roda(E, pid, pos[1:])
     elif pos[0] == 'pegar': R = pegar(E, pid, arg or 'tudo', quem=op.get('por'))
     elif pos[0] == 'punhado': R = punhado(E, pid, quem=op.get('por'))

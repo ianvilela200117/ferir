@@ -26,6 +26,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py luta nova CENARIO.json ARQ.json      monta uma luta com gente do mundo ({"id": "..."} no cenário) e a hora do dia
                                           (ARQ.json só com o nome, sem pasta, fica na pasta do save, em lutas/: vai junto se o save mudar de lugar)
   python3 ato.py luta roda ARQ.json ["Nome: ordem"]...  roda até a próxima parada; no fim, a luta volta ao estado (PV, feridas, peças)
+                                          (as ordens são as do luta.py; `Nome: render`, a conferência do Dia 59: quem o jogador comanda se rende já, antes de qualquer um agir, e sai
+                                          da luta vivo, prisioneiro: o script grava a luta, e o que os vencedores fazem com ele é do Mestre)
   python3 ato.py luta larga ARQ.json "por quê"        SÓ O MESTRE: dá por encerrada uma luta aberta cujo arquivo se perdeu (nada volta ao estado)
 """
 import json, math, os, sys
@@ -442,6 +444,9 @@ def luta_fecha(E, S, arq_luta=None):
         novas = len(f['feridas']) - f['feridas_antes']
         mana_txt = next((f", Mana {min(x[4], estado.mana_max(p, True))} de {estado.mana_max(p, True)}" for x in mg if x[:3] == ['pessoa', pid, 'mana']), '') if not morto else ''       # a conta que vai à mesa: sem o dom que a pessoa não viu
         linhas.append(f"  {p['nome']}: {'MORREU' if morto else f'PV {pv}'}" + (f", {estado.tantos(novas, 'ferida nova', 'feridas novas')}" if novas > 0 else '') + mana_txt)
+        if f['estado'] == 'rendido':                         # (a conferência do Dia 59) quem se rendeu (pelo dado ou pela ordem `Nome: render`) sai da luta vivo, prisioneiro: o script grava a luta; o resto é do Mestre
+            linhas.append(f"  {p['nome']} RENDEU-SE: " + ("vivo, nas mãos do outro lado; o que fazem com ele é cena do Mestre (o script grava só a luta e as contas de sempre)" if S.get('fim') != f['lado']
+                                                          else "os seus ficaram com o campo, e ele com eles"))
     for it in S['itens'].values():
         iid = it.get('id')
         if iid in E['itens']['itens'] and it['dur'][0] != E['itens']['itens'][iid]['dur'][0]:

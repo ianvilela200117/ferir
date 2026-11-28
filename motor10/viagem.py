@@ -10,7 +10,7 @@ os bichos do ermo). A prata dos salteadores é o estoque da estrada (o pedágio 
   python3 viagem.py pagar                        paga o pedágio aos salteadores e segue
   python3 viagem.py atacar [inicio=perto|longe]  ataca o que apareceu: monta a luta (a do ato.py luta) e mostra o quadro
   python3 viagem.py fugir [quebra]               foge (Agilidade de quem comanda, contra o bando): passando, volta ao lugar de onde saiu; falhando, luta surpreendido
-                                                 (quem jurou o Corpo de Pedra: o comando para e pergunta; `fugir quebra` é o "quebro")
+                                                 (quem jurou o Corpo de Pedra, quem comanda ou quem vai junto: o comando para e pergunta; `fugir quebra` é o "quebro")
   python3 viagem.py luta ["Nome: ordem"]...      roda a luta aberta; no fim, as contas (quem morreu sai da conta; o despojo; a prata do bando)
   python3 viagem.py segue                        segue o caminho                · python3 viagem.py volta    dá meia-volta (anda de volta o que já andou)
   python3 viagem.py acampa N                     dorme N blocos na estrada, no chão (o encontro pode vir de noite)
@@ -172,20 +172,17 @@ def fugir(E, pid, quebra=False):
     v = minha(E, pid); enc = v.get('encontro') or {}; p = _p(E, pid)
     if v['fase'] != 'encontro': sys.exit('não há de que fugir')
     import dons, tabelas_dons as TD
-    jq = dons.jura(p) == 'corpo_pedra'                      # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA: fugir a quebra. Não se recusa a ordem: PARA e pergunta, antes de qualquer dado
-    if jq and not quebra:
-        sys.exit(f"{p['nome']} jurou {dons.nome_jura('corpo_pedra')} ({TD.JURAS['corpo_pedra']['preco']}): fugir QUEBRA A JURA (o ganho acaba, quem vê lembra −2, a jura não se faz de novo, "
-                 f"e a alcunha ruim). (a) quebro: `viagem.py fugir quebra` · (b) fico: `viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' else '') + '. Nada rolou.')
+    todos = _todos(E, pid, v)                               # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA: fugir a quebra. Não se recusa a ordem: PARA e pergunta, antes de qualquer dado
+    jura_ef, quebraram = dons.quebra_grupo(E, todos, quebra, 'fugir', 'viagem.py fugir quebra', "`viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' else ''),
+                                           'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Agilidade'] // 10 + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0)
     contra = R.VIAGEM['fuga'] + enc.get('n', 1)
-    jura_ef = dons.quebra(E, pid, 'fugiu na estrada', viram=[q for q in _todos(E, pid, v) if q != pid]) if jq else []
-    jura_txt = f" {p['nome']} quebrou {dons.nome_jura('corpo_pedra')}." if jura_ef else ''
+    jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
-        todos = _todos(E, pid, v)
         _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
         return f"Fugiu (Agilidade {t} contra {contra}" + (f", com o pé que cresceu +{pe[1]}" if pe else '') + f"): voltou para {E['lugares'][v['sai']]['nome']}." + jura_txt
-    if jura_ef: estado.aplica(E, 'jura', jura_ef, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} quebra {dons.nome_jura('corpo_pedra')}: tentou fugir na estrada")
+    if jura_ef: estado.aplica(E, 'jura', jura_ef, onde=estado.onde(E, pid), quem=todos, texto=f"{' e '.join(quebraram)} quebra{'m' if len(quebraram) > 1 else ''} {dons.nome_jura('corpo_pedra')}: tentou fugir na estrada")
     return f"A fuga falhou (Agilidade {t} contra {contra}): o que estava à frente pega vocês desprevenidos.{jura_txt}\n" + _luta_abre(E, pid, 'perto', None if _nao_surpreende(E, pid) else 'A')
 
 

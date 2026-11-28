@@ -195,7 +195,7 @@ JURA_GENTE = 0.01           # na gente do mundo: em 1 de cada 100 dos que lutam
 JURAS = {
     'mao_certa': dict(nome='a Jura da Mão Certa', da='o golpe e o tiro que erram por 1 a 5 acertam', preco='na luta, o dado dele nunca explode nem dá crítico', janela=5, quebra=(), medido='+6,0'),
     'corpo_pedra': dict(nome='a Jura do Corpo de Pedra', da='não sangra, não se envenena, a perna ferida não o derruba, a ferida do tronco não lhe tira fôlego', preco='nunca recua, nunca foge, nunca se rende',
-                        quebra=('recuar',), medido='+4,6'),
+                        quebra=('recuar', 'render'), medido='+4,6'),      # (a conferência do Dia 59) a ordem de render-se também o quebra: "nunca se rende"
     'sangue_feitico': dict(nome='a Jura do Sangue no Feitiço', da='o feitiço custa uma ferida leve no braço em vez da Mana e sai um grau acima no efeito (nunca acima do grau 4 até a fase 5)',
                            preco='a Mana dele não volta sozinha (só a poção e o rito)', quebra=(), medido='(d)'),
     'nome_calado': dict(nome='a Jura do Nome Calado', da='nenhum feito dele vira notícia, nenhuma peça leva o sinete, a cobiça pela peça alta não o acha', preco='nunca tem alcunha nem fama; a loja paga a ele como a um estranho',

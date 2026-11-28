@@ -47,7 +47,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 caca.py luta ["Nome: ordem"] ["grupo: ordem"]  roda a luta aberta até a próxima parada (é o `ato.py luta roda`); no fim, faz as contas do despojo
   python3 caca.py sangue                                segue o rastro de sangue da presa que fugiu ferida (sem gastar bloco: é agora ou nunca)
   python3 caca.py deixar                                deixa o bicho e segue a procura (o que viu você pode investir)
-  python3 caca.py fugir [quebra]                        larga a caçada e volta (do bicho que viu você: Agilidade contra a dele; quem jurou o Corpo de Pedra: para e pergunta)
+  python3 caca.py fugir [quebra]                        larga a caçada e volta (do bicho que viu você: Agilidade contra a dele; quem jurou o Corpo de Pedra, você ou quem vai junto: para e pergunta)
   python3 caca.py segue                                 segue a procura (ou a coleta) com os blocos que restam
   python3 caca.py volta                                 volta para casa: fecha a saída (com a luta acabada, faz antes as contas dela)
   python3 caca.py larga "por quê"                       SÓ O MESTRE: fecha a saída SEM as contas (o arquivo da luta se perdeu, a cena mudou); o resto entra por evento
@@ -620,11 +620,9 @@ def fugir(E, pid, quebra=False):
     pergunta antes de qualquer dado; `quebra` é o "quebro"."""
     p, s, enc = _no_encontro(E, pid); esp = enc['especie']; n = enc['n']; L = []; fuga_ef = []
     import dons, tabelas_dons as TD
-    if dons.jura(p) == 'corpo_pedra' and not quebra:        # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA nunca foge: a ordem não se recusa, para e pergunta
-        sys.exit(f"{p['nome']} jurou {dons.nome_jura('corpo_pedra')} ({TD.JURAS['corpo_pedra']['preco']}): fugir QUEBRA A JURA (o ganho acaba, quem vê lembra −2, a jura não se faz de novo, "
-                 f"e a alcunha ruim). (a) quebro: `caca.py fugir quebra` · (b) fico: `caca.py atacar` ou `caca.py deixar`. Nada rolou.")
-    jura_ef = dons.quebra(E, pid, 'fugiu do bicho', viram=[c for c in s.get('com') or [] if c != pid]) if dons.jura(p) == 'corpo_pedra' else []
-    if jura_ef: L.append(f"{p['nome']} quebra {dons.nome_jura('corpo_pedra')}.")
+    grupo = [pid] + [c for c in s.get('com') or [] if c != pid and E['gente'].get(c, {}).get('estado') == 'vivo']      # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA nunca foge: a ordem não se recusa, para e pergunta
+    jura_ef, quebraram = dons.quebra_grupo(E, grupo, quebra, 'fugir', 'caca.py fugir quebra', '`caca.py atacar` ou `caca.py deixar`', 'fugiu do bicho')      # (a conferência do Dia 59) e a de quem vai junto também
+    L += [f"{x} quebra {dons.nome_jura('corpo_pedra')}." for x in quebraram]
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
             contra = K.FUGA_BASE + _E(esp)['atributos']['Agilidade'] // 10

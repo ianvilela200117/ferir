@@ -249,16 +249,68 @@ def dn3(n):
     luta.ordem(S4, 'grupo: recuar fica'); fica = luta._ordem_de(S4, S4['L'][0]) is None and luta._ordem_de(S4, S4['L'][1]) == 'recuar'
     luta.ordem(S4, 'grupo: recuar quebra'); quebra_g = luta._ordem_de(S4, S4['L'][0]) == 'recuar' and S4['L'][0].get('jura_pende') == 'recuar'
     grupo = bool(g_para) and 'para e pergunta' in g_para and fica and quebra_g
+    # (a conferência do Dia 59) a ordem de render-se: quem jurou o Corpo de Pedra ("nunca se rende") para e pergunta; com `quebra`, rende-se já (antes de qualquer um agir) e a jura quebra; a um bicho, ninguém se rende
+    S5 = luta.nova([gente('Teo', 50, juramento={'chave': 'corpo_pedra'}, controla=True)], [gente('Ari', 50)], quieto=True, inicio='perto')
+    try: luta.ordem(S5, 'Teo: render'); r_para = None
+    except SystemExit as e: r_para = str(e)
+    luta.ordem(S5, 'Teo: render quebra'); S5['comecou'] = True; luta.passo(S5); t5 = S5['L'][0]
+    import bichos
+    S6 = luta.nova([gente('Teo', 50, controla=True)], [bichos.bicho('lobo')], quieto=True, inicio='perto')
+    try: luta.ordem(S6, 'Teo: render'); r_bicho = False
+    except SystemExit as e: r_bicho = 'bicho' in str(e)
+    render = bool(r_para) and 'para e pergunta' in r_para and t5['estado'] == 'rendido' and t5.get('jura_quebrou') == 'render' and S5['fim'] == 'B' and S5['r'] == 0 and r_bicho
+    # (a conferência do Dia 59) a Mão no Rito não devolve, do longo perdido, a Mana que o feitiço pago com o sangue do braço não gastou
+    import magia
+    m = veste(padrao('Nara', 50, molde='mago', maestria={'arcano': 6, 'cajado': 2}, feiticos=['seta', 'raio'], tradicao='arcano', habilidades={'mao_rito': 0}, juramento={'chave': 'sangue_feitico'}), armadura=('couro', R), foco=('cajado', R))
+    S7 = luta.nova([m], [gente('Ari', 50)], quieto=True, inicio='longe'); f7 = S7['L'][0]; f7['mana'] = 0
+    magia.lanca(S7, f7, 'raio'); canal = bool(f7.get('canaliza'))
+    if canal: magia.perde(S7, f7, 'sem teste')
+    mao_rito = canal and f7['mana'] == 0 and f7['feridas'] == [['braços', False]]
+    masm = _jura_masmorra()
     fora = _jura_fora()
     return [(f"DN3 A JURA: cada jura de luta, no cenário dela, de +3 ao Grande Dom do mesmo cenário (+{str(FOLGA).replace('.', ',')}); a ordem que a quebraria: a luta para e pergunta, nunca recusa; e o preço de fora da luta ({n} lutas por linha)",
              ' · '.join(linhas) + f" | a ordem `recuar` de quem jurou o Corpo de Pedra: {'PARA E PERGUNTA' if pergunta else 'NÃO PERGUNTOU'}; com `quebra`: {'segue, e a jura quebra no recuo' if segue else 'NÃO SEGUIU'}; "
-             f"a ordem trocada antes de agir guarda a jura: {'sim' if troca else 'NÃO'}; o robô que jurou não recua: {'sim' if robo else 'NÃO'}; `grupo: recuar` com um aliado que jurou: {'para e pergunta (fica · quebra)' if grupo else 'FALHOU'} | " + fora[0],
-             ok and pergunta and segue and troca and robo and grupo and fora[1])]
+             f"a ordem trocada antes de agir guarda a jura: {'sim' if troca else 'NÃO'}; o robô que jurou não recua: {'sim' if robo else 'NÃO'}; `grupo: recuar` com um aliado que jurou: {'para e pergunta (fica · quebra)' if grupo else 'FALHOU'}; "
+             f"a ordem `render` de quem jurou: {'para e pergunta; com `quebra`, rende-se já e a jura quebra; a um bicho, recusada' if render else 'FALHOU'}; "
+             f"a Mão no Rito no longo pago com o braço: {'não devolve Mana' if mao_rito else 'DEVOLVEU'} | " + masm[0] + ' | ' + fora[0],
+             ok and pergunta and segue and troca and robo and grupo and render and mao_rito and masm[1] and fora[1])]
+
+
+def _jura_masmorra():
+    """(a conferência do Dia 59) recuar na masmorra com o Corpo de Pedra (a Cripta da Cova Velha da vila de teste): diante de quem apareceu, `recuar` e `atacar passagem` PARAM e
+    perguntam (nada grava); `recuar quebra` recua, e a jura quebra no evento do recuo; o recuo da armadilha achada não pergunta. Devolve (a frase, passou)"""
+    import masmorra as MS, provas_masmorra as PMS
+    def prepara(fase):
+        E = quieto(PMS.vila, 7); _mestre(E, [['pessoa', 'eu', 'juramento', 'poe', dict(chave='corpo_pedra', dia=1, onde='vila')]])
+        quieto(MS.descer, E, 'eu', 'cripta', luz='tocha')
+        d = json.loads(json.dumps(MS.descida(E['gente']['eu']))); d.update(sala='cripta_2', anterior='cripta_1', caminho=['cripta_1', 'cripta_2'], fase='anda', encontro=None)
+        if fase == 'armadilha': d.update(fase='armadilha', armadilha=dict(sala='cripta_2', escondido=False, porta=False))
+        MS._marca(E, 'eu', d, 'a prova')
+        if fase == 'encontro': quieto(MS._encontro, E, 'eu', dict(sala='cripta_2', n={'corpo-seco': 2}, chefe=None, dragao=None, viu='eles', surpresa=None, inicio='perto', ouviu=False), [])
+        return E
+    E = prepara('encontro'); ev0 = E['relogio']['eventos']
+    try: MS.recuar(E, 'eu'); r_para = False
+    except SystemExit as x: r_para = 'QUEBRA A JURA' in str(x) and 'masmorra.py recuar quebra' in str(x)
+    r_para = r_para and E['relogio']['eventos'] == ev0
+    quieto(MS.recuar, E, 'eu', True); p = E['gente']['eu']
+    r_quebra = not dons.jura(p) and (p.get('juramento') or {}).get('quebra', {}).get('como') == 'recuou na masmorra' and MS.descida(p)['sala'] == 'cripta_1'
+    E = prepara('encontro'); ev0 = E['relogio']['eventos']
+    try: MS.atacar(E, 'eu', passagem=True); p_para = False
+    except SystemExit as x: p_para = 'masmorra.py atacar passagem quebra' in str(x)
+    p_para = p_para and E['relogio']['eventos'] == ev0
+    E = prepara('armadilha')
+    try: quieto(MS.recuar, E, 'eu'); arm = dons.jura(E['gente']['eu']) == 'corpo_pedra' and MS.descida(E['gente']['eu'])['sala'] == 'cripta_1'
+    except SystemExit: arm = False
+    ok = r_para and r_quebra and p_para and arm
+    return (f"na masmorra com o Corpo de Pedra: `recuar` diante de quem apareceu {'para e pergunta (nada grava)' if r_para else 'NÃO PERGUNTOU'}; `recuar quebra`: {'recua, e a jura quebra' if r_quebra else 'FALHOU'}; "
+            f"`atacar passagem`: {'para e pergunta' if p_para else 'NÃO PERGUNTOU'}; o recuo da armadilha: {'não pergunta' if arm else 'FALHOU'}", ok)
 
 
 def _jura_fora():
     """(o conserto da fase 3) o preço das juras fora da luta: fugir na estrada com o Corpo de Pedra PARA e pergunta, e `quebra` quebra; o veneno da lâmina e do feitiço não pega nele;
-    a Mana do Sangue no Feitiço não volta sozinha; desfazer sem pagar é recusado, e com o ano ou o núcleo Épico, aceito. Devolve (a frase, passou)"""
+    a Mana do Sangue no Feitiço não volta sozinha; desfazer sem pagar é recusado, e com o ano ou o núcleo Épico, aceito. (A conferência do Dia 59) O aliado que jurou e vai junto:
+    fugir para e pergunta, e `quebra` quebra a jura dele; o feitiço de fora da luta de quem jurou o Sangue no Feitiço sai com Mana 0, pago com o braço; o rito dele segue pedindo
+    Mana. Devolve (a frase, passou)"""
     import magia_mundo, itens, magia
     E = _vila(9); _mestre(E, [['pessoa', 'eu', 'juramento', 'poe', dict(chave='sangue_feitico', dia=1, onde='vila')], ['pessoa', 'eu', 'idade', 'poe', 30]])
     p = E['gente']['eu']; p['tradicao'] = 'arcano'
@@ -292,12 +344,29 @@ def _jura_fora():
         except SystemExit as x: para = 'para e pergunta' in str(x) or 'QUEBRA A JURA' in str(x)
         nada = E['relogio']['eventos'] == ev0
         quieto(viagem.fugir, E, 'eu', True); quebrou = bool((E['gente']['eu'].get('juramento') or {}).get('quebra'))
+        # (a conferência do Dia 59) o ALIADO que jurou e vai junto: fugir PARA e pergunta (nada rola); com `quebra`, a jura dele quebra
+        E = com_personagem(mundo(2)); npc = next(k for k, x in E['gente'].items() if k != 'eu' and x.get('estado') == 'vivo' and x.get('lugar') == lid and not estado.fora(E, k))
+        estado.aplica(E, 'mestre', [['pessoa', npc, 'juramento', 'poe', dict(chave='corpo_pedra', dia=1, onde=lid)], ['lugar', e_, 'bando', 'poe', 3]], texto='a prova')
+        quieto(viagem.ir, E, 'eu', o_, [npc]); ev0 = E['relogio']['eventos']
+        try: viagem.fugir(E, 'eu'); a_para = False
+        except SystemExit as x: a_para = E['gente'][npc]['nome'] in str(x) and 'QUEBRA A JURA' in str(x)
+        a_nada = E['relogio']['eventos'] == ev0
+        quieto(viagem.fugir, E, 'eu', True); a_quebrou = bool((E['gente'][npc].get('juramento') or {}).get('quebra'))
     finally: RG.VIAGEM['base'] = base; RG.VIAGEM['bicho'] = bicho
-    estrada = enc and para and nada and quebrou
-    ok = mana0 == 0 and mana1 > 0 and sem and ano and nucleo and pega == 0 and pega_sem > 0 and estrada
+    estrada = enc and para and nada and quebrou; aliado = a_para and a_nada and a_quebrou
+    # (a conferência do Dia 59) o feitiço de fora da luta de quem jurou o Sangue no Feitiço: com Mana 0, a bênção sai, com a ferida leve no braço, e a Mana fica; o rito (a água benta) segue pedindo Mana
+    E = _vila(11); p = E['gente']['eu']; p['tradicao'] = 'fé'; p['feiticos'] = ['bênção']
+    _mestre(E, [['pessoa', 'eu', 'juramento', 'poe', dict(chave='sangue_feitico', dia=1, onde='vila')], ['pessoa', 'eu', 'voto', 'poe', dict(qual='socorro', santuario='vila', dia=1)], ['pessoa', 'eu', 'mana', 'poe', 0]])
+    f0 = len(E['gente']['eu']['feridas']); quieto(magia_mundo.lancar, E, 'eu', 'bênção'); q = E['gente']['eu']
+    benca = estado.mana(q) == 0 and len(q['feridas']) == f0 + 1 and q['feridas'][-1]['parte'] == 'braços' and not q['feridas'][-1]['grave'] and bool((q.get('marca') or {}).get('bencao'))
+    try: magia_mundo.agua(E, 'eu', 1); rito = False
+    except SystemExit as x: rito = 'Mana' in str(x)
+    ok = mana0 == 0 and mana1 > 0 and sem and ano and nucleo and pega == 0 and pega_sem > 0 and estrada and aliado and benca and rito
     return (f"fora da luta: a Mana do Sangue no Feitiço num bloco dormido {mana0} (sem a jura, {mana1}); desfazer sem pagar: {'recusado' if sem else 'ACEITO'}; com o ano: {'aceito (a idade +1)' if ano else 'FALHOU'}; "
             f"com o núcleo Épico: {'aceito (o núcleo some)' if nucleo else 'FALHOU'}; a lâmina envenenada pega no Corpo de Pedra em {pega} de 60 (sem a jura, em {pega_sem}); fugir na estrada com o Corpo de Pedra: "
-            + ('para e pergunta, nada rola; com `quebra`, foge e a jura quebra' if estrada else f'FALHOU (encontro {enc}, parou {para}, nada mudou {nada}, quebrou {quebrou})'), ok)
+            + ('para e pergunta, nada rola; com `quebra`, foge e a jura quebra' if estrada else f'FALHOU (encontro {enc}, parou {para}, nada mudou {nada}, quebrou {quebrou})')
+            + f"; com o aliado que jurou: {'para e pergunta; com `quebra`, a jura dele quebra' if aliado else f'FALHOU (parou {a_para}, nada mudou {a_nada}, quebrou {a_quebrou})'}"
+            + f"; a bênção de quem jurou o Sangue no Feitiço, com Mana 0: {'sai, com a ferida leve no braço, e a Mana fica' if benca else 'FALHOU'}; o rito dele (a água benta) com Mana 0: {'pede a Mana' if rito else 'SAIU DE GRAÇA'}", ok)
 
 
 # ---------- DN4 O PÉ SALVA, NÃO VENCE ----------
