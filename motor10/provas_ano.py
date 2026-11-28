@@ -89,6 +89,13 @@ def robos(n=5):
         else: os.environ['MOTOR10_MUNDO'] = velho
 
 
+def _sem_dom(E):
+    """(a parte 2, fase 3; o conserto) SÓ O MUDO nasce sem dom raro: ele mede a caixa, e ganha 2 de prata por dia (o da semente 301 nasce com o Sangue Largo, cuja fome a cada bloco
+    pede duas refeições por dia: ele morria de fome no Dia 24). O fardo do Sangue Largo é medido de frente no provas_dons (DN9: com a jornada paga, ele vive). O parado e o afoito
+    nascem como nascem (o dom raro da semente: nas sementes do banco, nenhum)"""
+    if E['gente']['eu'].get('dom_raro'): estado.aplica(E, 'mestre', [['pessoa', 'eu', 'dom_raro', 'poe', None]], texto='o robô do banco sem dom raro')
+
+
 def _robos(n=5):
     import gera, cria, ato, rivais, caixa, gente, regiao, turno
     L = []; parado = []; afoito = []; mudo = []; caixa_ok = True; tam = []
@@ -124,7 +131,7 @@ def _robos(n=5):
             except SystemExit: break
         afoito.append(morreu is not None and morreu <= 30)
         # O MUDO: mora onde há ferreiro; o metal da vila fica baixo toda semana; ele nunca responde a caixa
-        E, _ = gera.mundo(300 + s); quieto(cria.nasce, E, 'humano', 2, 'fio', 'Mudo'); lid = E['gente']['eu']['lugar']
+        E, _ = gera.mundo(300 + s); quieto(cria.nasce, E, 'humano', 2, 'fio', 'Mudo'); _sem_dom(E); lid = E['gente']['eu']['lugar']
         if not any(p.get('papel') == 'ferreiro' and p['lugar'] == lid for p in E['gente'].values()):      # o mudo vai morar onde há ferreiro (que não é parente dele)
             lid = next(k for k, p in E['gente'].items() if p.get('papel') == 'ferreiro' and k not in (E['gente']['eu'].get('lacos') or {})); lid = E['gente'][lid]['lugar']
             estado.aplica(E, 'mestre', [['pessoa', 'eu', 'lugar', 'poe', lid]], texto='o mudo muda de lugar')

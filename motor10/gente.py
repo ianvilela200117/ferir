@@ -143,7 +143,9 @@ def _q_treina(E, pid, p, rs):
     _ap(E, pid, [['pessoa', pid, f'treino.{of}', 'soma', 6]], f"{p['nome']} treina o ofício da casa")
 
 
-def _q_corte(E, pid, p, rs): _ap(E, pid, [['pessoa', pid, 'fama', 'soma', 1]], f"{p['nome']} se mostra na corte")
+def _q_corte(E, pid, p, rs):
+    import dons                                             # (o conserto da fase 3) a Jura do Nome Calado: nunca tem fama
+    if dons.fama(E, pid, 1): _ap(E, pid, dons.fama(E, pid, 1), f"{p['nome']} se mostra na corte")
 
 
 def _q_imposto(E, pid, p, rs):
@@ -159,7 +161,8 @@ def _q_patrulha(E, pid, p, rs):
     forca = p['nivel'] // 10 + rs.randint(1, 10) + rs.randint(1, 10) + (4 if p['papel'] == 'capitão' else 0)
     if forca >= 10 + b:
         n = min(b, 2 if p['papel'] == 'capitão' else 1)
-        _ap(E, pid, [['lugar', e, 'bando', 'soma', -n], ['pessoa', pid, 'fama', 'soma', 1]], f"{p['nome']} patrulha {E['lugares'][e]['nome']} e tira {estado.tantos(n, 'salteador', 'salteadores')} dela")
+        import dons                                         # (o conserto da fase 3) a Jura do Nome Calado: nunca tem fama
+        _ap(E, pid, [['lugar', e, 'bando', 'soma', -n]] + dons.fama(E, pid, 1), f"{p['nome']} patrulha {E['lugares'][e]['nome']} e tira {estado.tantos(n, 'salteador', 'salteadores')} dela")
     elif b >= 6 and rs.random() < 0.08:
         _ap(E, pid, [['pessoa', pid, 'estado', 'poe', 'morto']] + noticias.nova(E, lid, f"{p['nome']}, {p.get('sobre', '')}, morreu numa emboscada {estado.em(E, e)}", 3, ('morte',)),
             f"{p['nome']} cai numa emboscada {estado.em(E, e)} e morre")

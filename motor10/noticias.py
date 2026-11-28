@@ -29,22 +29,30 @@ def origem(E, lid):
     return None
 
 
-def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=()):
+def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunha=None):
     """os efeitos que fazem nascer uma notícia (vão no evento de quem a causa, ou num evento "noticia"). [] se o mundo não tem região ou o lugar não manda notícia.
-    `ja`: os efeitos que vão no mesmo evento antes destes (as outras notícias dele contam no número)"""
+    `ja`: os efeitos que vão no mesmo evento antes destes (as outras notícias dele contam no número). (A parte 2, fase 3) `quem`: de quem é o feito (a Jura do Nome Calado: nenhum
+    feito dele vira notícia); `alcunha`: {quem, nome, boa, oficio?}, a alcunha que anda com ela (quem tem nome, onde ela chega, lembra "ouviu falar": dons.ouviu)"""
     if not tem(E): return []
+    import dons
+    if (quem and dons.calado(E, quem)) or (alcunha and dons.calado(E, alcunha.get('quem'))): return []
     o = origem(E, onde)
     if not o: return []
     W = E['mundo']; n = ((W.get('seq') or {}).get('noticia') or 0) + 1 + sum(1 for x in ja if list(x[:3]) == ['mundo', 'seq', 'noticia']); nid = f'n{n:05d}'; dia = E['relogio']['dia']
     chegou = {k: [dia, 0] for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') in M.POVOADOS} if janela else {o: [dia, 0]}
-    return [['mundo', 'seq', 'noticia', 'soma', 1], ['mundo', 'noticias', nid, 'poe', dict(dia=dia, onde=o, texto=texto, peso=peso, tags=list(tags), chegou=chegou, janela=bool(janela))]]
+    reg = dict(dia=dia, onde=o, texto=texto, peso=peso, tags=list(tags), chegou=chegou, janela=bool(janela), **({'alcunha': dict(alcunha)} if alcunha else {}))
+    ef = [['mundo', 'seq', 'noticia', 'soma', 1], ['mundo', 'noticias', nid, 'poe', reg]]
+    if alcunha: ef += dons.ouviu(E, nid, reg, list(chegou))     # (fase 3) a alcunha chega com ela onde ela nasce
+    return ef
 
 
 def sinete(E, pid):
     """(a parte 2, fase 1a: o SINETE, contrato 5.8) a notícia de um feito leva o nome de quem forjou a arma em uso de quem o fez, se ela tem o sinete:
-    ', com a espada Rara, que leva o sinete de Ferord'; senão ''"""
+    ', com a espada Rara, que leva o sinete de Ferord'; senão ''. (Fase 3) A Jura do Nome Calado: o sinete dele não anda"""
+    import dons
     for it in E['itens']['itens'].values():
         if it.get('dono') == pid and it.get('uso') == 'arma' and it.get('sinete'):
+            if dons.calado(E, it['sinete']): return ''
             q = E['gente'].get(it['sinete']); return f", com {it['nome']}, que leva o sinete de {q['nome'] if isinstance(q, dict) else it['sinete']}"
     return ''
 
@@ -68,7 +76,11 @@ def virada(E):
             if d >= hoje: continue
             for y, e, bl, ab in G.get(lid, []):
                 if ab and y not in ch: ch[y] = [hoje, s + 1]; novo = True
-        if novo: ef.append(['mundo', 'noticias', nid, 'chegou', 'poe', ch])
+        if novo:
+            ef.append(['mundo', 'noticias', nid, 'chegou', 'poe', ch])
+            if n.get('alcunha'):                            # (a parte 2, fase 3) A ALCUNHA ANDA COM A NOTÍCIA: quem tem nome, onde ela chegou agora, lembra "ouviu falar"
+                import dons
+                ef += dons.ouviu(E, nid, dict(n, chegou=ch), [k for k in ch if k not in n['chegou']])
     if ef: estado.aplica(E, 'noticia', ef, texto='as notícias andam')
 
 

@@ -321,12 +321,12 @@ def dado_extra(S, a, e, w, j, hg):
     x = 0; ha = a.get('hab') or {}
     if not ha: return 0
     d_rito = rito_dado(a)
-    if d_rito: x += L.D.d(d_rito); _usa(a, 'rito_veia')
+    if d_rito: x += L.D.d(d_rito); _usa(a, 'rito_veia'); hg['rito'] = True
     if hg.get('livre') or hg.get('extra'): return x
     uso = _trunfo_uso(S, a, e)
     if uso and uso != 'nao':
         tr = a['trunfos']; tr[0] -= 1; a['trunfo_t'] = a['turnos_n']; v = L.D.d(tr[1]); _usa(a, 'trunfos'); _conta(S, 'trunfo_' + uso)
-        if uso == 'dano': x += v
+        if uso == 'dano': x += v; hg['trunfo_dano'] = True
         else: hg['trunfo'] = (uso, v)
         L.diz(S, f"    o trunfo de {a['nome']} ({'no dano' if uso == 'dano' else 'na ' + uso if uso in ('rasteira', 'ameaca') else 'no ' + uso}: {v})".replace('ameaca', 'ameaça'))
         if tr[0] <= 0 and a.get('controla'): L._para(S, a, f"os trunfos de {a['nome']} acabaram")
@@ -337,6 +337,14 @@ def dado_extra(S, a, e, w, j, hg):
         import magia
         hg['voto'] = n(a, 'golpe_voto', 'dano') * (2 if n(a, 'golpe_voto', 'dobro') and S.get('magia') and magia.maldito(S, e) else 1)      # o dobro contra o maldito, do Perito (o forte abre no Perito: 12.4)
     return x
+
+
+def tecnica_dano(a):
+    """(a parte 2, fase 3; DESENHO 7.5) este golpe é uma TÉCNICA DE DANO (para o Peso da Mão)? O golpe de uma habilidade de batalhar que soma dano ou dado: o fecho da Roda (a batida,
+    só com PESO['roda'] = 'batida'), a declarada, o trunfo no dano, o Golpe de Voto, o golpe no Rito de Veia"""
+    import tabelas_dons as TD                               # (o conserto da fase 3, DESENHO 12.5) da Roda, só o FECHO põe peso (a batida não: com ela, a Roda 1 passava do Grande Dom); `roda='batida'` volta
+    hg = a.get('_hg') or {}
+    return bool((hg.get('roda') and TD.PESO.get('roda') == 'batida') or hg.get('fecho') or hg.get('decl') or hg.get('trunfo_dano') or hg.get('voto') or hg.get('rito'))
 
 
 def rito_dado(f):
@@ -592,6 +600,7 @@ def _corta(o, corta):
 def _ata_caido(S, f, o):
     """a Mão que Estanca do Mestre no caído colado: corta os filetes e o FIRMA (não rola mais a morte); a do Grão-Mestre, uma vez por luta, o LEVANTA com 10% do PV (no teto do dia)"""
     gr = g(f, 'estanca'); pil = _pilha_estanca(S, f, gr); cortados = _corta(o, H.num('estanca', 'filetes', gr))
+    if max(o['morte']) < 3: f['firmou'] = f.get('firmou', 0) + 1                  # (fase 3) firmou quem rolava a morte (o feito das Mãos que Puxam)
     teto = max(0, int(o['pvmax'] * T.CURA_TETO) - o.get('curado', 0)); gpv = min(teto, max(1, int(o['pvmax'] * H.ESTANCA_LEVANTA)))
     _usa(f, 'estanca'); _conta(S, 'estanca')
     if H.num('estanca', 'levanta', gr) and not f.get('levantou') and gpv > 0:
@@ -610,7 +619,7 @@ def caiu(S, e):
         gv = g(v, 'vigilia')
         if L.dist(v, e) > H.num('vigilia', 'casas', gv): continue
         if not H.num('vigilia', 'qualquer', gv) and any(n_ == v['nome'] for n_, _ in sum((x['golpeado'] for x in S['L']), [])): continue
-        v['reac'] -= 1; e['morte'] = [3, e['morte'][1]]; _usa(v, 'vigilia'); _conta(S, 'vigilia')
+        v['reac'] -= 1; e['morte'] = [3, e['morte'][1]]; _usa(v, 'vigilia'); _conta(S, 'vigilia'); v['firmou'] = v.get('firmou', 0) + 1      # (fase 3) firmou quem rolava a morte (o feito das Mãos que Puxam)
         L.diz(S, f"    {v['nome']} se põe sobre {e['nome']} (a Vigília): {e['nome']} fica firme, não rola a morte"); return
 
 
@@ -904,7 +913,7 @@ def feito(E, pid, k, marcas_novas, dureza, venceu, como, diante=None, ja=()):
     ef = [['pessoa', pid, f'hab.{k}', 'feito', dict(dia=E['relogio']['dia'], como=txt)]]
     if nf == 1:                                             # o segundo feito vira notícia
         import noticias, estado
-        ef += noticias.nova(E, estado.onde(E, pid), f"{p['nome']} {txt}", peso=2, tags=('feito', 'habilidade'), ja=list(ja))
+        ef += noticias.nova(E, estado.onde(E, pid), f"{p['nome']} {txt}", peso=2, tags=('feito', 'habilidade'), ja=list(ja), quem=pid)
     return ef
 
 

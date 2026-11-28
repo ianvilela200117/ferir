@@ -26,6 +26,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py luta nova CENARIO.json ARQ.json      monta uma luta com gente do mundo ({"id": "..."} no cenário) e a hora do dia
                                           (ARQ.json só com o nome, sem pasta, fica na pasta do save, em lutas/: vai junto se o save mudar de lugar)
   python3 ato.py luta roda ARQ.json ["Nome: ordem"]...  roda até a próxima parada; no fim, a luta volta ao estado (PV, feridas, peças)
+                                          (as ordens são as do luta.py; `Nome: render`, a conferência do Dia 59: quem o jogador comanda se rende já, antes de qualquer um agir, e sai
+                                          da luta vivo, prisioneiro: o script grava a luta, e o que os vencedores fazem com ele é do Mestre)
   python3 ato.py luta larga ARQ.json "por quê"        SÓ O MESTRE: dá por encerrada uma luta aberta cujo arquivo se perdeu (nada volta ao estado)
 """
 import json, math, os, sys
@@ -211,7 +213,7 @@ def treinar(E, pid, blocos, arma):
 
 def _sobe_maestria(E, pid, arma):
     """a maestria sobe quando os blocos chegam; de Mestre para cima, só com um FEITO registrado (marca.feito_ARMA)"""
-    p = E['gente'][pid]; tem = p.get('maestria', {}).get(arma, 0); blocos = p.get('treino', {}).get(arma, 0); txt = ''
+    p = E['gente'][pid]; tem = p.get('maestria', {}).get(arma, 0); blocos = p.get('treino', {}).get(arma, 0); txt = ''; sob = ''; gns = []
     for grau in sorted(M.MAESTRIA_BLOCOS):
         pede = talento.pede(p, arma, M.MAESTRIA_BLOCOS, grau)                # os blocos vezes o talento da mão desta arma
         if grau <= tem: continue
@@ -220,9 +222,12 @@ def _sobe_maestria(E, pid, arma):
             break
         if blocos < pede: continue
         if grau >= M.MAESTRIA_FEITO and p.get('marca', {}).get(f'feito_{arma}', 0) < grau: txt = f' (tem os blocos para {T.MAESTRIAS[grau]}; falta o feito)'; break
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + arma, 'poe', grau]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {arma}")
-        tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {arma}'
-    return txt
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, arma, grau); gns += gn
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + arma, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {arma}")
+        tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {arma}'
+    fr_n = __import__('nivel').frase_de(E, pid, p, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 def descansar(E, pid, blocos):
@@ -388,6 +393,7 @@ def luta_nova(E, arq_cenario, arq_luta):
     S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
+    if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
     return luta.situacao(S)
@@ -417,8 +423,8 @@ def luta_roda(E, arq_luta, ordens):
 
 def luta_fecha(E, S, arq_luta=None):
     """a luta acabada volta ao estado, num evento só: PV, feridas novas, mortes, o cansaço, a durabilidade das peças"""
-    import habilidade
-    ef = []; quem = []; linhas = []; estalos = []
+    import habilidade, dons
+    ef = []; quem = []; linhas = []; estalos = []; pv_mesa = []
     for f in S['L']:
         pid = f.get('id')
         if not pid or pid not in E['gente']: continue
@@ -431,11 +437,18 @@ def luta_fecha(E, S, arq_luta=None):
         es, frase, so_mestre = habilidade.estalo(E, S, f, pid); ef += es      # o estalo (rolagem oculta): a técnica que acende (a do personagem vai à mesa; a da gente, ao SÓ O MESTRE)
         if frase: estalos.append(frase)
         if so_mestre: E['turno']['notas'].append(so_mestre)
+        dn, dl = dons.volta(E, S, f, pid, ja=ef); ef += dn                   # (a parte 2, fase 3) a experiência do inimigo vencido, o Peso, a fuga que conta, a jura, os dons que se mostram, o dom desperto, o feito primeiro
+        if p.get('jogador'): estalos += dl
+        elif dl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in dl)
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else: ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
         novas = len(f['feridas']) - f['feridas_antes']
         mana_txt = next((f", Mana {min(x[4], estado.mana_max(p, True))} de {estado.mana_max(p, True)}" for x in mg if x[:3] == ['pessoa', pid, 'mana']), '') if not morto else ''       # a conta que vai à mesa: sem o dom que a pessoa não viu
+        if p.get('jogador') and not morto: pv_mesa.append((len(linhas), pid, pv))      # (o conserto F) o PV do personagem que a linha diz é o do estado depois do evento (a subida, no mesmo evento, sobe o PV junto)
         linhas.append(f"  {p['nome']}: {'MORREU' if morto else f'PV {pv}'}" + (f", {estado.tantos(novas, 'ferida nova', 'feridas novas')}" if novas > 0 else '') + mana_txt)
+        if f['estado'] == 'rendido':                         # (a conferência do Dia 59) quem se rendeu (pelo dado ou pela ordem `Nome: render`) sai da luta vivo, prisioneiro: o script grava a luta; o resto é do Mestre
+            linhas.append(f"  {p['nome']} RENDEU-SE: " + ("sai da luta com vida, nas mãos do outro lado; o que fazem com quem se rendeu é cena do Mestre (o script grava só a luta e as contas de sempre)" if S.get('fim') != f['lado']
+                                                          else "os seus ficaram com o campo, e quem se rendeu, com eles"))      # (o conserto F) a frase de gente não depende do gênero (luta._oa)
     for it in S['itens'].values():
         iid = it.get('id')
         if iid in E['itens']['itens'] and it['dur'][0] != E['itens']['itens'][iid]['dur'][0]:
@@ -444,6 +457,8 @@ def luta_fecha(E, S, arq_luta=None):
     antes = {pid: corpo.faixas(E['gente'][pid]) for pid in quem}
     import luta
     if ef: estado.aplica(E, 'luta', ef, onde=estado.onde(E, quem[0]) if quem else None, quem=quem, texto='luta: ' + luta.resultado_diz(S).split(' · feridas')[0])
+    for i, pid, pv in pv_mesa:                              # (o conserto F) a linha do PV do personagem diz o PV que o estado guarda (o da subida, 31.2); a do NPC fica a da luta (a subida dele é do SÓ O MESTRE)
+        if E['gente'][pid]['pv'] != pv: linhas[i] = linhas[i].replace(f": PV {pv}", f": PV {E['gente'][pid]['pv']}", 1)
     for pid in quem:
         c = corpo.cruzou(E['gente'][pid], antes[pid]) if E['gente'][pid]['estado'] == 'vivo' else None
         if c: linhas.append(f"  {c} (a luta cansa)")

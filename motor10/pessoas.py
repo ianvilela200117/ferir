@@ -251,7 +251,9 @@ def ficha(p):
     apelao_dorme = [it['nome'] for it in altas if id(it) not in sono and _tem_apelao(it) and id(it) != escolhida]
     if apelao_dorme: F['apelao_dorme'] = apelao_dorme       # (fase 1b) a peça acordada cujo apelão de regra dorme (um por pessoa)
     F['pv'] = p.get('pv', F['pvmax']); F['fol'] = F['folmax']
-    punho = item('arma', 0, 'as mãos', familia='punho', efeitos=[dict(chave='nao_quebra')])
+    import dons
+    pc = dons.punho(p)                                      # (a parte 2, fase 3) o PUNHO DE MALHO: as mãos batem como maça da categoria da melhor peça que veste, até Rara
+    punho = item('arma', 0, 'as mãos', familia='punho', efeitos=[dict(chave='nao_quebra')]) if pc is None else item('arma', pc, 'as mãos (o Punho de Malho)', familia='maça', efeitos=[dict(chave='nao_quebra')])
     F['arma'] = _cajado(foco, p, dorme(foco), apelao(foco)) if cajado else _arma(eq.get('arma') or punho, p, dorme(eq['arma']) if eq.get('arma') else False, apelao(eq.get('arma')))
     F['arma2'] = _arma(eq['arma2'], p, dorme(eq['arma2']), apelao(eq['arma2'])) if eq.get('arma2') else None
     F['punho'] = _arma(punho, p, False)
@@ -294,6 +296,7 @@ def ficha(p):
     _firmeza(F, p)
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb: F['hab'] = hb
+    dons.ficha(F, p)                                        # (a parte 2, fase 3) os dons, a jura, os vícios, os dons de feito (F['dons']; quem não tem nada disso: a ficha de antes)
     for k in ('trunfos_gastos', 'trunfo_ordem', 'sem_riposta', 'hab_dia'):
         if p.get(k): F[k] = p[k]
     # (fase 1b) o que cada peça com id RENDE agora para esta pessoa (a mesa mostra o número do efeito por ela: a sob medida na mão de outro rende uma abaixo; a que dorme na
@@ -429,7 +432,16 @@ def _linha(F):
             + (f", mais {F['fol_rodada']} por rodada da armadura" if F['fol_rodada'] else '') + '\n'
             f"  Defesa {defesa(F):g}" + (f" (com {F['escudo']['nome']})" if F['escudo'] and w['maos'] == 1 else '') + f" · proteção: {ps}"
             + (f" · SEM PROTEÇÃO: {', '.join(F['nuas'])}" if F['nuas'] and F['partes'] else '') + (f" · DORMEM: {', '.join(F['dormem'])}" if F['dormem'] else '')
-            + (f" · O APELÃO DORME (um acordado por pessoa): o de {', '.join(F['apelao_dorme'])}" if F.get('apelao_dorme') else '') + _povo_linha(F) + _magia_linha(F))
+            + (f" · O APELÃO DORME (um acordado por pessoa): o de {', '.join(F['apelao_dorme'])}" if F.get('apelao_dorme') else '') + _povo_linha(F) + _dons_linha(F) + _magia_linha(F))
+
+
+def _dons_linha(F):
+    """(a parte 2, fase 3) o que a ficha diz dos dons: o dom raro que já se mostrou, os dons de feito, a jura (o escondido não aparece)"""
+    d = F.get('dons') or {}
+    if not d: return ''
+    import tabelas_dons as TD
+    L = ([TD.RAROS[d['raro']]['nome']] if d.get('raro') and d.get('visto') else []) + [TD.FEITOS[k]['dom'] for k in d.get('feitos') or []] + ([TD.JURAS[d['jura']]['nome']] if d.get('jura') else [])
+    return (' · ' + ', '.join(L)) if L else ''
 
 
 def _povo_linha(F):

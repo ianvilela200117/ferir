@@ -9,7 +9,8 @@ os bichos do ermo). A prata dos salteadores é o estoque da estrada (o pedágio 
   python3 viagem.py ir DESTINO [com=ID,ID]       sai pela estrada até o lugar vizinho (o id ou o nome dele) e anda até chegar ou até algo aparecer
   python3 viagem.py pagar                        paga o pedágio aos salteadores e segue
   python3 viagem.py atacar [inicio=perto|longe]  ataca o que apareceu: monta a luta (a do ato.py luta) e mostra o quadro
-  python3 viagem.py fugir                        foge (Agilidade de quem comanda, contra o bando): passando, volta ao lugar de onde saiu; falhando, luta surpreendido
+  python3 viagem.py fugir [quebra]               foge (Agilidade de quem comanda, contra o bando): passando, volta ao lugar de onde saiu; falhando, luta surpreendido
+                                                 (quem jurou o Corpo de Pedra, quem comanda ou quem vai junto: o comando para e pergunta; `fugir quebra` é o "quebro")
   python3 viagem.py luta ["Nome: ordem"]...      roda a luta aberta; no fim, as contas (quem morreu sai da conta; o despojo; a prata do bando)
   python3 viagem.py segue                        segue o caminho                · python3 viagem.py volta    dá meia-volta (anda de volta o que já andou)
   python3 viagem.py acampa N                     dorme N blocos na estrada, no chão (o encontro pode vir de noite)
@@ -62,7 +63,9 @@ def ir(E, pid, alvo, com=()):
         if q['estado'] != 'vivo': sys.exit(f"{q['nome']} não vai: {estado.morte_diz(E, q)}")
         if q['lugar'] != lid or estado.fora(E, c): sys.exit(f"{q['nome']} não está {estado.em(E, lid)} (ou está fora): não vai junto")
         estado.em_cena(E, c)
-    v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=l['longe'], com=com, fase='anda')
+    import dons
+    longe = max(1, l['longe'] - 1) if 'pe_estrada' in dons.feitos(p) else l['longe']        # (a parte 2, fase 3) o PÉ DE ESTRADA: cada trecho leva 1 bloco a menos (no mínimo 1)
+    v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=longe, com=com, fase='anda')
     _marca(E, pid, v, f"{p['nome']} sai {estado.de(E, lid)} pela {l['nome'][2:]}" + (f", com {', '.join(E['gente'][c]['nome'] for c in com)}" if com else ''),
            mais=[['pessoa', c, 'marca.viagem', 'poe', dict(de=pid)] for c in com])
     return anda(E, pid)
@@ -110,13 +113,30 @@ def anda(E, pid):
 
 
 def chega(E, pid, L=()):
-    v = minha(E, pid); todos = _todos(E, pid, v); ef = []
+    import nivel, dons
+    v = minha(E, pid); todos = _todos(E, pid, v); ef = []; mesa = []
     for q in todos:
         andou = sorted(set(((E['gente'][q].get('marca') or {}).get('andou') or []) + [v['estrada']]))
-        ef += [['pessoa', q, 'lugar', 'poe', v['para']], ['pessoa', q, 'marca.andou', 'poe', andou]]
+        ef += [['pessoa', q, 'lugar', 'poe', v['para']], ['pessoa', q, 'marca.andou', 'poe', andou]]; x = []; fe = []; t = ''
+        if v['para'] not in conhecidos(E, q):              # (a parte 2, fase 3) A PRIMEIRA CHEGADA a um lugar de povo: 10 de experiência, fixos (fora da régua)
+            ef.append(['pessoa', q, 'marca.conheceu', 'poe', sorted(set(((E['gente'][q].get('marca') or {}).get('conheceu') or []) + [v['para']]))])
+            x = nivel.feito(E, q, [], 'estrada', 'a primeira chegada', fixo=nivel.TD.LUGAR_NOVO, ja=ef); ef += x
+        if len(andou) >= len([k for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') == 'estrada']):      # o feito primeiro: andar todas as estradas do mapa
+            fe = dons.feito(E, q, 'pe_estrada', v['para'], ja=ef); ef += fe; t = dons.mudou(E, q, fe)
+        xf = [y for y in fe if isinstance(y, list) and y[:3] == ['pessoa', q, 'experiencia']]
+        if (x or xf) and E['gente'][q].get('jogador'): mesa.append(f"{' e '.join(n for n, z in (('o lugar novo', x), ('o feito', xf)) if z)}: {nivel.diz_subida(E, q, x + fe)}")      # (a conferência do Dia 59) UMA frase sobre toda a experiência da chegada: a do lugar novo e a do feito primeiro
+        if t and E['gente'][q].get('jogador'): mesa.append(t)
     ef += [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]]
     _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
-    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)})."])
+    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)})."] + mesa)
+
+
+def conhecidos(E, pid):
+    """(a parte 2, fase 3) os lugares de povo que a pessoa já conhece: os da marca.conheceu, o lugar onde mora, e as pontas das estradas que já andou (o que fez antes da regra não
+    conta para trás: a primeira chegada que dá experiência é a de um lugar que ela nunca viu)"""
+    p = E['gente'][pid]; m = p.get('marca') or {}; k = set(m.get('conheceu') or []) | {p.get('lugar')}
+    for e in m.get('andou') or []: k |= set((E['lugares'].get(e) or {}).get('ponta') or [])
+    return k
 
 
 def _e(E, ids):
@@ -149,16 +169,30 @@ def pagar(E, pid):
     return f"Pagou {enc['taxa']} de prata. O bando abre o caminho.\n" + anda(E, pid)
 
 
-def fugir(E, pid):
+def fugir(E, pid, quebra=False):
     v = minha(E, pid); enc = v.get('encontro') or {}; p = _p(E, pid)
     if v['fase'] != 'encontro': sys.exit('não há de que fugir')
-    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Agilidade'] // 10 + corpo.pena(p, estado.agora(E))
+    import dons, tabelas_dons as TD
+    todos = _todos(E, pid, v)                               # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA: fugir a quebra. Não se recusa a ordem: PARA e pergunta, antes de qualquer dado
+    jura_ef, quebraram = dons.quebra_grupo(E, todos, quebra, 'fugir', 'viagem.py fugir quebra', "`viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' else ''),
+                                           'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
+    pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
+    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Agilidade'] // 10 + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0)
     contra = R.VIAGEM['fuga'] + enc.get('n', 1)
-    if t >= contra:
-        todos = _todos(E, pid, v)
-        _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]])
-        return f"Fugiu (Agilidade {t} contra {contra}): voltou para {E['lugares'][v['sai']]['nome']}."
-    return f"A fuga falhou (Agilidade {t} contra {contra}): o que estava à frente pega vocês desprevenidos.\n" + _luta_abre(E, pid, 'perto', 'A')
+    jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
+    if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
+        _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
+        return f"Fugiu (Agilidade {t} contra {contra}" + (f", com o pé que cresceu +{pe[1]}" if pe else '') + f"): voltou para {E['lugares'][v['sai']]['nome']}." + jura_txt
+    if jura_ef: estado.aplica(E, 'jura', jura_ef, onde=estado.onde(E, pid), quem=todos, texto=f"{' e '.join(quebraram)} quebra{'m' if len(quebraram) > 1 else ''} {dons.nome_jura('corpo_pedra')}: tentou fugir na estrada")
+    return f"A fuga falhou (Agilidade {t} contra {contra}): o que estava à frente pega vocês desprevenidos.{jura_txt}\n" + _luta_abre(E, pid, 'perto', None if _nao_surpreende(E, pid) else 'A')
+
+
+def _nao_surpreende(E, pid):
+    """(a parte 2, fase 3) quem comanda a viagem não é surpreendido na estrada: o PÉ DE ESTRADA (o dom de feito) e o sinal O PÉ MAIS ANDADO (o líder das estradas andadas).
+    (O Sono de Lebre é de cada um, na luta: luta.passo)"""
+    import dons
+    p = E['gente'][pid]
+    return 'pe_estrada' in dons.feitos(p) or dons.sinal(E, pid, 'estradas')
 
 
 def atacar(E, pid, inicio=None):
@@ -238,7 +272,7 @@ def acerta(E, pid):
                     if n: ef.append(['pessoa', q, 'carga.' + k2, 'soma', n])
             if bens: L.append('Despojo: ' + ', '.join(f"{q2} de {estado.nome_bem(k2)}" for k2, q2 in bens.items()) + '.')
     for q in ficaram[1:]: ef += gente.lembra(E, q, pid, 'lutou ao meu lado na estrada', 1)
-    if mortos and campo: ef += noticias.nova(E, est, f"{E['gente'][pid]['nome']} venceu {'salteadores' if enc['tipo'] == 'bando' else 'bichos'} {estado.em(E, est)}" + noticias.sinete(E, pid), 1, ('estrada',))       # (fase 1a) o sinete da arma vai na notícia
+    if mortos and campo: ef += noticias.nova(E, est, f"{E['gente'][pid]['nome']} venceu {'salteadores' if enc['tipo'] == 'bando' else 'bichos'} {estado.em(E, est)}" + noticias.sinete(E, pid), 1, ('estrada',), quem=pid)       # (fase 1a) o sinete da arma vai na notícia
     vivo = E['gente'][pid]['estado'] == 'vivo'
     if not vivo:
         v2 = None; L.append(f"{E['gente'][pid]['nome']} morreu {estado.em(E, est)}: o que levava fica na estrada.")
@@ -329,5 +363,6 @@ if __name__ == '__main__':
     elif c == 'larga':
         if len(pos) != 2: sys.exit('use: `viagem.py larga "por quê"`')
         out = larga(E, pid, pos[1])
-    else: out = {'pagar': pagar, 'fugir': fugir, 'segue': segue, 'volta': volta}[c](E, pid)
+    elif c == 'fugir': out = fugir(E, pid, quebra='quebra' in pos[1:])
+    else: out = {'pagar': pagar, 'segue': segue, 'volta': volta}[c](E, pid)
     estado.grava(E); print(out)

@@ -9,6 +9,8 @@ menos de 8 pontos (a meta 8 do PROJETO, seção 9).
 (A PARTE 2, FASE 2) A ACESA NA CONTA: quem traz uma habilidade acesa de luta (a Roda com arma de peso, a Sanha, o Rito de Veia) leva, por cima da curva, o que ela vale no duelo de
 iguais pelo grau (os pontos do banco, provas_habilidades HB1: a vitória a mais vira a diferença no logit). Os casos ao acaso do `afina` e do `confere` não têm habilidade: a meta 8 não
 muda.
+(A PARTE 2, FASE 3) O DOM NA CONTA: o dom raro de luta, os dons de feito e as juras medidos no duelo de iguais (tabelas_dons.DOM_PONTOS*) entram do mesmo jeito, por cima da curva
+(o Peso da Mão só com uma técnica de dano; a Mão que Fez só com a arma da própria forja). Os casos do `afina` e do `confere` não têm dom: a meta 8 não muda.
 """
 import json, math, os, random, sys
 import tabelas as T
@@ -39,7 +41,20 @@ def _perfil(f):
     tr = (f.get('partes') or {}).get('tronco'); arm = tr['cat'] if isinstance(tr, dict) else -1
     esc = (f.get('escudo') or {}).get('bonus', 0) if isinstance(f.get('escudo'), dict) else 0
     return dict(atk=atk, arm=arm, pv=max(1, f.get('pv', f.get('pvmax', 1))), df=f.get('def_fixa', 20) + esc, ma=f.get('maestria', 0) or 0, fo=f.get('forca_b', 5) or 5,
-                tr=set(f.get('tracos') or []), oc=f.get('ocupa', 1) or 1, tras=f.get('linha') == 'trás' or (arma or {}).get('distancia', False), acesa=_acesa(f, arma))
+                tr=set(f.get('tracos') or []), oc=f.get('ocupa', 1) or 1, tras=f.get('linha') == 'trás' or (arma or {}).get('distancia', False), acesa=_acesa(f, arma), dom=_dom(f, arma))
+
+
+def _dom(f, arma):
+    """(fase 3) os pontos de vitória dos dons de luta que o lutador traz (o dom raro, os dons de feito, a jura não quebrada), somados, ou 0"""
+    d = f.get('dons') or {}
+    if not d: return 0.0
+    import tabelas_dons as TD
+    k = d.get('raro'); out = 0.0
+    if k in TD.DOM_PONTOS and (k != 'peso_mao' or any(h in (f.get('hab') or {}) for h in TD.PESO_TECNICAS)): out += TD.DOM_PONTOS[k]
+    for x in d.get('feitos') or []:
+        if x in TD.DOM_PONTOS_FEITO and (x != 'mao_que_fez' or (arma or {}).get('propria')): out += TD.DOM_PONTOS_FEITO[x]
+    if d.get('jura') in TD.DOM_PONTOS_JURA and not f.get('jura_quebrou'): out += TD.DOM_PONTOS_JURA[d['jura']]
+    return min(out, 40.0)
 
 
 # (fase 2) os pontos da acesa por grau no duelo de iguais (I·Ap·Ad·P·M·GM): os do banco (o duelo da HB1, medido no conserto da fase 2 com 40.000 lutas por grau, mais preciso que
@@ -60,9 +75,9 @@ def _acesa(f, arma):
     return out
 
 
-def _logit_acesa(L):
-    """a média, no lado, da vitória a mais da acesa em logit (+16,9 pontos: de 50% a 66,9%)"""
-    return sum(math.log((50 + x['acesa']) / (50 - x['acesa'])) for x in L if x.get('acesa')) / len(L) if L else 0.0
+def _logit_acesa(L, chave='acesa'):
+    """a média, no lado, da vitória a mais da acesa em logit (+16,9 pontos: de 50% a 66,9%); (fase 3) a do dom, com chave='dom'"""
+    return sum(math.log((50 + x[chave]) / (50 - x[chave])) for x in L if x.get(chave)) / len(L) if L else 0.0
 
 
 TRACOS_PESAM = ('sopro', 'veneno', 'regenera', 'apavora', 'voa', 'couraça', 'matilha', 'bote', 'agarra', 'investida', 'sem vida', 'imaterial', 'dreno', 'resiste')
@@ -95,6 +110,7 @@ def chance_perfis(pa, pb, w=None):
     """a chance do lado A vencer (de 0 a 1), pelos perfis"""
     w = w or pesos(); z = sum(a * b for a, b in zip(w, traços(pa, pb)))
     if any(x.get('acesa') for x in pa + pb): z += _logit_acesa(pa) - _logit_acesa(pb)      # (fase 2) a acesa por cima da curva
+    if any(x.get('dom') for x in pa + pb): z += _logit_acesa(pa, 'dom') - _logit_acesa(pb, 'dom')      # (fase 3) o dom por cima da curva
     return 1 / (1 + math.exp(-max(-30, min(30, z))))
 
 

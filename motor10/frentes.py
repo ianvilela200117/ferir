@@ -110,7 +110,8 @@ def _efeitos(E, fid, f, k):
             if cands:
                 x = rs.choice(sorted(cands)); ef.append(['pessoa', x, 'estado', 'poe', 'morto']); txt.append(f"{E['gente'][x]['nome']} morreu")
         elif verbo == 'fama':
-            if f['dono'] in E['gente'] and E['gente'][f['dono']]['estado'] == 'vivo': ef.append(['pessoa', f['dono'], 'fama', 'soma', v[1]])
+            if f['dono'] in E['gente'] and E['gente'][f['dono']]['estado'] == 'vivo':
+                import dons; ef += dons.fama(E, f['dono'], v[1])      # (o conserto da fase 3) a Jura do Nome Calado: nunca tem fama
             elif str(f['dono']).startswith('guilda:'):
                 g = str(f['dono']).split(':', 1)[1]
                 if g in (E['mundo'].get('guildas') or {}): ef.append(['mundo', 'guildas', g, 'fama', 'soma', v[1]])
