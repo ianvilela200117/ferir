@@ -1004,8 +1004,9 @@ def b0(n):
     aqui = os.path.dirname(os.path.abspath(__file__)); k = max(300, n // 10); tmp = tempfile.mkdtemp(prefix='m10_b0f3_')
     try:
         raiz = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=aqui, capture_output=True, text=True).stdout.strip()
+        if not raiz: return [('B0 A LUTA DE SEMPRE (fase 3)', f'fora do git (sem o motor de antes, {B0_REF}): não conferido', False)]      # (a conferência do Dia 59) antes do git archive: com cwd='' ele quebrava (FileNotFoundError)
         arq = subprocess.run(['git', 'archive', B0_REF, 'motor10'], cwd=raiz, capture_output=True)
-        if arq.returncode or not raiz: return [('B0 A LUTA DE SEMPRE (fase 3)', f'sem o motor de antes no git ({B0_REF}): não conferido', False)]
+        if arq.returncode: return [('B0 A LUTA DE SEMPRE (fase 3)', f'sem o motor de antes no git ({B0_REF}): não conferido', False)]
         subprocess.run(['tar', '-x', '-C', tmp], input=arq.stdout, check=True)
         script = os.path.join(tmp, 'b0_lutas.py'); open(script, 'w', encoding='utf-8').write(provas._B0_SCRIPT.replace("if hasattr(luta, 'ESCADA'): luta.ESCADA = False\n", ''))
         res = {}

@@ -267,6 +267,10 @@ MEDIDAS = {
     'feridas': dict(nome='as feridas graves vividas', sinal='O Couro Mais Cortado', faz='a primeira ferida grave de cada luta vira leve'),
     'estradas': dict(nome='as estradas andadas', sinal='O Pé Mais Andado', faz='nunca é surpreendido na estrada'),
 }
+MEDIDA_ESTRADAS_RIVAIS = True       # (a conferência do Dia 59; LEITURA DO MESTRE) os rivais andam estradas: o plano que leva o grupo a um lugar (a masmorra, o chefe, o dragão, a missão,
+                            # a forja na capital) põe em marca.andou de cada um o caminho mais curto da casa até lá (rivais.estradas_do_plano), no evento que fecha o plano; só a conta
+                            # das estradas (sem experiência, sem primeira chegada). Sem isto, só o personagem enchia a medida, e o sinal saía de graça para ele com as 2 estradas
+                            # de antes da regra. Para voltar: False
 
 # ---------- a conta rápida (conta.py): os pontos de vitória do dom de luta no duelo de iguais, por cima da curva ----------
 # (o conserto da fase 3) são os números do DESENHO (7.5 e 7.6), não os do banco: o DN1 mede cada um no cenário dele (o Peso, depois do conserto, de +2 a +10 conforme a técnica;

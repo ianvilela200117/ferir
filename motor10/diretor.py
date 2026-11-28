@@ -45,8 +45,8 @@ def regiao_lugar(E, lid):
 
 def dois_fatos(E):
     """dois fatos do mundo, de longe, dos últimos dias, que não tocam o personagem (o acaso do dia escolhe; nada é gravado)"""
-    pid = estado.eu(E); hoje = E['relogio']['dia']
-    ns = [n for n in (E['mundo'].get('noticias') or {}).values() if hoje - n['dia'] <= 3 and pid not in n['texto'] and 'história' not in (n.get('tags') or [])]
+    pid = estado.eu(E); hoje = E['relogio']['dia']; nome = E['gente'][pid]['nome']      # (a conferência do Dia 59) pelo NOME do personagem: o id 'eu' deixava passar a notícia dele e tirava as de "seu", "deu", "morreu"
+    ns = [n for n in (E['mundo'].get('noticias') or {}).values() if hoje - n['dia'] <= 3 and nome not in n['texto'] and 'história' not in (n.get('tags') or [])]
     if not ns: return []
     r = estado.sorte(E, 'diretor|fatos')
     return [n['texto'] for n in r.sample(ns, min(2, len(ns)))]

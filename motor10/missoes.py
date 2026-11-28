@@ -32,10 +32,24 @@ def _bolsa(E, de):
     return E['gente'][de]['moedas'] if de in E['gente'] else E['lugares'][de]['estoque'].get('prata', 0) if de in E['lugares'] else 0
 
 
+def toca(E, m):
+    """(a conferência do Dia 59) A MISSÃO 'limpar' CONTRA A HORDA DA TOCA: o alvo é a espécie (não um lugar) e a frente se barra pelo covil. Devolve (a frente, o ermo da toca,
+    a espécie), ou None"""
+    f = (E['mundo'].get('frentes') or {}).get(m.get('frente')) if m.get('frente') else None
+    if m.get('tipo') != 'limpar' or m.get('alvo') in E['lugares'] or not isinstance(f, dict) or f.get('barra') != 'covil': return None
+    k, _, er = str(f.get('dono') or '').partition(':')
+    er = er if k == 'covil' and er in E['lugares'] else f.get('ermo')
+    return (f, er, f.get('especie') or m.get('alvo')) if er in E['lugares'] else None
+
+
 def texto(E, m):
     a = m.get('alvo'); t = m['tipo']
     if t == 'caça': return f"matar {estado.tantos(m['n'], (estado.especie(a) or {}).get('nome', a), (estado.especie(a) or {}).get('plural'))}" + (f" {estado.em(E, m['ermo'])}" if m.get('ermo') in E['lugares'] else '')
     if t == 'entrega': return f"trazer {m['n']} de {estado.nome_bem(a)} a {_quem(E, m['de'])}"
+    tc = toca(E, m) if t == 'limpar' else None
+    if tc:                                                  # (a conferência do Dia 59) a horda: "limpar a toca dos goblins do Souto das Águas, até o chefe da toca" (era "limpar goblin, até o chefe do fundo")
+        import tabelas_criaturas as TC
+        return f"limpar {(E['lugares'][tc[1]].get('covil') or {}).get('nome') or (TC.COVIS.get(tc[2]) or {}).get('nome') or 'a toca'} {estado.de(E, tc[1])}, até o chefe da toca"
     if t == 'limpar': return f"limpar {E['lugares'][a]['nome'] if a in E['lugares'] else a}, até o chefe do fundo"
     if t == 'matar': return f"acabar com {m.get('nome_alvo') or a}"
     if t == 'escolta': return f"levar {_quem(E, m['quem_vai'])} até {E['lugares'][a]['nome'] if a in E['lugares'] else a}, vivo"
@@ -109,6 +123,20 @@ def _abates(E, pid, esp, desde_ev):
     return n
 
 
+def _na_queda(E, pid, er, esp, desde_ev):
+    """(a conferência do Dia 59) a pessoa (ou o grupo dela) estava num evento, desde aquele, em que a toca do ermo caiu: o covil desfeito ou sem o chefe, as cabeças da espécie que
+    saem da contagem dali (pelo registro: os eventos em que ela estava)"""
+    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); evs = []
+    if os.path.exists(arq): evs = [json.loads(l) for l in open(arq, encoding='utf-8').read().splitlines() if l]
+    for e in evs + E['_novos']:
+        if e['id'] <= desde_ev or pid not in (e.get('quem') or []): continue
+        for x in e.get('efeitos') or []:
+            if not (isinstance(x, list) and len(x) == 5 and x[0] == 'lugar' and x[1] == er): continue
+            if x[2] == 'covil' and x[3] == 'poe' and (x[4] is None or (isinstance(x[4], dict) and not x[4].get('chefe'))): return True
+            if x[2] == f'bichos.{esp}' and isinstance(x[4], (int, float)) and ((x[3] == 'soma' and x[4] < 0) or (x[3] == 'poe' and x[4] <= 0)): return True
+    return False
+
+
 def confere(E, mid, pid):
     """a missão está cumprida por esta pessoa? (verdade, por quê)"""
     m = todas(E)[mid]; t = m['tipo']; a = m.get('alvo')
@@ -116,6 +144,12 @@ def confere(E, mid, pid):
         k = _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{k} de {m['n']}"
     if t == 'entrega':
         tem_ = (E['gente'][pid].get('carga') or {}).get(a, 0); return tem_ >= m['n'], f"carrega {tem_} de {m['n']}"
+    tc = toca(E, m) if t == 'limpar' else None
+    if tc:                                                  # (a conferência do Dia 59) a horda da toca: cumprida quando o dono da frente caiu (ou ela foi barrada) e a pessoa tomou parte
+        import frentes                                      # (matou da espécie desde que tomou, ou estava no evento em que o chefe ou as cabeças da toca caíram); antes, procurava o lugar "goblin"
+        f, er, esp = tc; caiu = not frentes.vivo_dono(E, f) or f.get('fim') == 'barrada'
+        fez = caiu and (_abates(E, pid, esp, m.get('ev0', 0)) > 0 or _na_queda(E, pid, er, esp, m.get('ev0', 0)))
+        return fez, ('a toca caiu, e você tomou parte' if fez else 'a toca caiu, sem você' if caiu else 'a toca ainda está de pé')
     if t == 'limpar':
         lp = E['lugares'].get(a, {}).get('limpa'); return bool(lp) and pid in (lp.get('quem') or []), ('limpa por você' if lp and pid in (lp.get('quem') or []) else 'limpa por outros' if lp else 'ainda não foi limpa')
     if t == 'matar':
@@ -131,8 +165,9 @@ def confere(E, mid, pid):
     return False, '?'
 
 
-def cumpre(E, mid, pid, tipo_ev='missao', frase=None):
-    """a missão foi cumprida: a paga sai da bolsa de quem pediu (até o que ele tem), a fama sobe, quem pediu lembra, a frente recua um passo"""
+def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None):
+    """a missão foi cumprida: a paga sai da bolsa de quem pediu (até o que ele tem), a fama sobe, quem pediu lembra, a frente recua um passo. `grupo` (o plano do rival): a experiência
+    da missão vai a cada um do grupo, vivo, no mesmo evento (a paga e a fama, a quem tomou)"""
     import gente, noticias, nivel, dons
     m = todas(E)[mid]; de = m['de']; paga = int(min(m['paga'], _bolsa(E, de)))
     ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'cumprida'], ['mundo', 'missoes', mid, 'quem', 'poe', pid]] + ([] if dons.calado(E, pid) else [['pessoa', pid, 'fama', 'soma', R.MISSAO_FAMA[m['tipo']]]])      # (fase 3) a Jura do Nome Calado: sem fama
@@ -142,8 +177,10 @@ def cumpre(E, mid, pid, tipo_ev='missao', frase=None):
     if de in E['gente']: ef += gente.lembra(E, de, pid, f"cumpriu a missão que eu paguei ({texto_curto(E, m)})", 3)
     ef += noticias.nova(E, m['onde'], f"{E['gente'][pid]['nome']} cumpriu a missão {estado.de(E, m['onde'])}: {texto(E, m)}", 1, ('missão',), quem=pid)
     xp = nivel.feito(E, pid, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef); ef += xp      # (a parte 2, fase 3) a missão cumprida é feito: 10, dobrado a cada categoria do alvo
+    junto = [k for k in (grupo or []) if k != pid and E['gente'].get(k, {}).get('estado') == 'vivo']      # (a conferência do Dia 59) o grupo do rival (REGRAS 31.1: "para cada um do grupo"): a experiência a cada um, no mesmo evento
+    for k in junto: ef += nivel.feito(E, k, [nivel.nivel_missao(m.get('cat') or 0)], 'missao', f"a missão {mid}", ja=ef)
     fr_n = nivel.frase(E, pid, xp) if E['gente'][pid].get('jogador') else ''      # (o conserto) a frase da subida e do dom que acordou vai às notas do turno (a saída da missão é do chamador)
-    estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({paga} de prata)")
+    estado.aplica(E, tipo_ev, ef, onde=m['onde'], quem=[pid] + junto + ([de] if de in E['gente'] and E['gente'][de]['estado'] == 'vivo' else []), texto=frase or f"{E['gente'][pid]['nome']} cumpre a missão {mid}: {texto(E, m)} ({paga} de prata)")
     if fr_n and isinstance(E.get('turno'), dict) and isinstance(E['turno'].get('notas'), list): E['turno']['notas'].append(f"a missão {mid}: {fr_n}")
     if m.get('frente'):
         try: import frentes; frentes.recua(E, m['frente'], f"a missão {mid} cumprida por {E['gente'][pid]['nome']}")

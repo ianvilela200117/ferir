@@ -1307,7 +1307,7 @@ def acerta(E, pid):
             import dons, frentes                            # (o conserto da fase 3, 7.9) o chefe que era dono de uma frente, morto por quem o jogador leva: a alcunha (Mata-...), com a notícia
             mata = next((x for x in S['L'] if x['lado'] == 'A' and x['nome'] == fc.get('agressor') and x.get('id') in E['gente']), None) if fc['estado'] == 'morto' else None
             if mata and frentes.tem(E) and any(fr.get('dono') == f'chefe:{sid}' for fr in frentes.ativas(E).values()):
-                ef += dons.alcunha(E, mata['id'], 'chefe', mid, ja=ef, texto=f"{E['gente'][mata['id']]['nome']} matou {chn}", alvo=chn.split()[-1].capitalize())
+                ef += dons.alcunha(E, mata['id'], 'chefe', mid, ja=ef, texto=f"{E['gente'][mata['id']]['nome']} matou {chn}", alvo=dons.alvo_mata(ch['qual'], chn))      # (a conferência do Dia 59) o substantivo do chefe: Mata-Guardião, não Mata-Cripta
     dr_ef, dr_partes, dr_L = [], {}, []
     if drn and _dragoes() and _dragao(E, sid):
         try: dr_ef, dr_partes, dr_L = _dragoes().depois_da_luta(E, sid, S, campo, ficaram)
