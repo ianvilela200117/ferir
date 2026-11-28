@@ -197,7 +197,7 @@ def _treino(E, pid, prata):
 
 def sobe(E, pid):
     """a maestria de comércio sobe quando os dias de negócio chegam; de Mestre para cima, só com o FEITO (um negócio grande)"""
-    p = E['gente'][pid]; tem = mao(p); dias = (p.get('treino') or {}).get('comércio', 0); txt = ''
+    p = p0 = E['gente'][pid]; tem = mao(p); dias = (p.get('treino') or {}).get('comércio', 0); txt = ''; sob = ''; gns = []
     for grau in sorted(C.COMERCIO_DIAS):
         quer = talento.pede(p, 'comércio', C.COMERCIO_DIAS, grau)         # os dias vezes o talento (etapa da magia), até o teto dele
         if grau <= tem: continue
@@ -208,10 +208,11 @@ def sobe(E, pid):
         if grau in C.FEITO_NEGOCIO and p.get('marca', {}).get('feito_comércio', 0) < grau:
             txt = f" (tem os dias para {T.MAESTRIAS[grau]} em comércio; falta o feito: um negócio só de {_m(C.FEITO_NEGOCIO[grau])} de prata ou mais)"; break
         import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
-        gn = nivel.grau_novo(E, pid, 'comércio', grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        gn = nivel.grau_novo(E, pid, 'comércio', grau); gns += gn
         estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.comércio', 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em comércio")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em comércio' + (f' ({fr_n})' if fr_n else '')
-    return txt
+        p = E['gente'][pid]; tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em comércio'
+    fr_n = __import__('nivel').frase_de(E, pid, p0, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 # ---------- comprar e vender um bem ----------
@@ -395,6 +396,7 @@ def vender_peca(E, pid, iid, quebra=False):
     if it.get('feito_por') == pid and prata >= dons.TD.NOME_PRACA:      # (fase 3) o feito primeiro: vender numa loja, por 1.000 ou mais, uma peça que ele forjou
         fe = dons.feito(E, pid, 'nome_praca', lid, ja=ef); ef += fe; t = dons.mudou(E, pid, fe)
         if t: mesa.append(t[:1].upper() + t[1:] + '.')
+        if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in fe): mesa.append(__import__('nivel').diz_subida(E, pid, fe) + '.')      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha (a venda não dá outra)
     txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt)
     return dict(item=iid, prata=prata, iguais=k, sobra=sb, texto=txt + (f" (a loja já tinha {farta}: pagou menos)" if farta and C.FARTA < 1 else '') + (sobe(E, pid) or '.') + ''.join(' ' + x for x in mesa))

@@ -280,7 +280,7 @@ def _dom_mostra(E, pid, r, ermo):
 
 def sobe(E, pid, oficio='caça'):
     """a maestria de caça (ou de coleta) sobe quando os blocos chegam; de Mestre para cima, só com o FEITO (marca.feito_OFICIO: a categoria mais alta que a mão já tirou)"""
-    p = E['gente'][pid]; tem = mao(p, oficio); bl = (p.get('treino') or {}).get(oficio, 0); txt = ''
+    p = p0 = E['gente'][pid]; tem = mao(p, oficio); bl = (p.get('treino') or {}).get(oficio, 0); txt = ''; sob = ''; gns = []
     tab, feito = (K.CACA_BLOCOS, K.FEITO_CACA) if oficio == 'caça' else (K.COLETA_BLOCOS, K.FEITO_COLETA)
     for grau in sorted(tab):
         quer = talento.pede(p, oficio, tab, grau)                         # os blocos vezes o talento (etapa da magia), até o teto dele
@@ -293,10 +293,11 @@ def sobe(E, pid, oficio='caça'):
             o_que = f"ficar com a carcaça de um bicho {T.CATS[feito[grau]]} ou maior" if oficio == 'caça' else f"tirar matéria {FEM[feito[grau]]} com a própria mão"
             txt = f" (tem os blocos para {T.MAESTRIAS[grau]} em {oficio}; falta o feito: {o_que})"; break
         import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
-        gn = nivel.grau_novo(E, pid, oficio, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        gn = nivel.grau_novo(E, pid, oficio, grau); gns += gn
         estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + oficio, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {oficio}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}' + (f' ({fr_n})' if fr_n else '')
-    return txt
+        p = E['gente'][pid]; tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}'
+    fr_n = __import__('nivel').frase_de(E, pid, p0, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 # ---------- a saída ----------

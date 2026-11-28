@@ -142,7 +142,7 @@ def lancador(E, pid, f, fora_ok=False):
 def sobe(E, pid, t):
     """a maestria de uma tradição (ou da cura) sobe pela tabela das armas (40, 160, 500, 1.500 blocos), vezes o talento, até o teto dele; de Mestre para cima, com um FEITO
     que o Mestre registra (marca.feito_TRADICAO)"""
-    p = E['gente'][pid]; tem = mao(p, t); bl = (p.get('treino') or {}).get(t, 0); txt = ''
+    p = p0 = E['gente'][pid]; tem = mao(p, t); bl = (p.get('treino') or {}).get(t, 0); txt = ''; sob = ''; gns = []
     for grau in sorted(M.MAESTRIA_BLOCOS):
         quer = talento.pede(p, t, M.MAESTRIA_BLOCOS, grau)
         if grau <= tem: continue
@@ -152,10 +152,11 @@ def sobe(E, pid, t):
         if bl < quer: continue
         if grau >= M.MAESTRIA_FEITO and (p.get('marca') or {}).get(f'feito_{t}', 0) < grau: txt = f' (tem os blocos para {T.MAESTRIAS[grau]} em {t}; falta o feito)'; break
         import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
-        gn = nivel.grau_novo(E, pid, t, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        gn = nivel.grau_novo(E, pid, t, grau); gns += gn
         estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + t, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {t}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {t}' + (f' ({fr_n})' if fr_n else '')
-    return txt
+        p = E['gente'][pid]; tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {t}'
+    fr_n = __import__('nivel').frase_de(E, pid, p0, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 def _junto(E, pid, alvo):

@@ -587,10 +587,8 @@ def volta(E, S, f, pid, ja=()):
     inimigos = [e for e in S['L'] if e['lado'] != lado]
     # a EXPERIÊNCIA: cada inimigo vencido (caiu, morreu, fugiu, rendeu-se) que ele feriu
     vencidos = [e for e in inimigos if e['estado'] in ('caido', 'morto', 'fugiu', 'rendido') and f['nome'] in (e.get('feriram') or [])]
-    niveis = [NV.nivel_vencido(e, f) for e in vencidos]
-    if niveis:
-        x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef); ef += x
-        if x: L.append(NV.diz_subida(E, pid, x) if p.get('jogador') else '')
+    niveis = [NV.nivel_vencido(e, f) for e in vencidos]; x = []
+    if niveis: x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef); ef += x      # (a frase dela sai com a do feito primeiro, abaixo)
     # o PESO DA MÃO: +1 de cansaço por peso que havia no fim
     if f.get('peso'): ef.append(['pessoa', pid, 'cansaco', 'soma', int(f['peso'])])
     # (o conserto da fase 3, 7.9) AS ALCUNHAS DA LUTA: o dono de uma frente e o dragão mortos por ele (boas); alguém da guarda morto por ele (ruim); o Peito de Carvalho rendido (ruim)
@@ -631,6 +629,7 @@ def volta(E, S, f, pid, ja=()):
     if a: L.append(a)
     # OS FEITOS PRIMEIROS DA LUTA
     ef_f = _feitos_da_luta(E, S, f, pid, inimigos, ja + ef); ef += ef_f
+    if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in x + ef_f): L.insert(0, NV.diz_subida(E, pid, x + ef_f))      # (a conferência do Dia 59) UMA frase sobre toda a experiência da luta (a do vencido e a do feito primeiro); diz_subida: o acordou já saiu
     t = mudou(E, pid, ef_f)
     if t: L.append(t)
     return ef, [x for x in L if x]
