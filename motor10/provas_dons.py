@@ -601,8 +601,47 @@ def _frase_da_subida():
     canone = 'SUBIU' in t and 'acordou' in t
     E = _vila(24); _mestre(E, [['pessoa', 'eu', 'treino.espada', 'soma', 400]])
     t2 = quieto(ato._sobe_maestria, E, 'eu', 'espada'); treino = 'MAESTRIA' in t2 and 'experiência' in t2
-    ok = canone and treino
-    return ok, f"a frase do ato: no feito do cânone, a subida e o dom que acordou ({'sim' if canone else 'NÃO'}); no grau novo do treino, a experiência ({'sim' if treino else 'NÃO'})" + ('' if ok else ' FALHA')
+    obra, bloco, amuleto = _frase_da_obra_com_feito(), _frase_do_bloco(), _frase_do_amuleto()
+    ok = canone and treino and obra and bloco and amuleto
+    return ok, (f"a frase do ato: no feito do cânone, a subida e o dom que acordou ({'sim' if canone else 'NÃO'}); no grau novo do treino, a experiência ({'sim' if treino else 'NÃO'}); "
+                f"(a conferência do Dia 59) na obra com o feito primeiro, uma frase só com a experiência dos dois, igual ao estado ({'sim' if obra else 'NÃO'}); no bloco da masmorra que firma o grau de manha "
+                f"({'sim' if bloco else 'NÃO'}); no amuleto ({'sim' if amuleto else 'NÃO'})") + ('' if ok else ' FALHA')
+
+
+def _bate(t, q, nv0):
+    """(a conferência do Dia 59) a frase da subida diz o que o estado ficou: a experiência que fica e o nível novo"""
+    return f"de experiência ({nivel.experiencia(q)} de {TD.XP_NIVEL}); ★ SUBIU AO NÍVEL {q['nivel']}" in t and q['nivel'] == nv0 + 1
+
+
+def _frase_da_obra_com_feito():
+    """(a conferência do Dia 59) a obra que fecha o feito primeiro (o Fogo Guardado: a peça de 4 efeitos), no nível 5 com 40: a frase é uma só, com a experiência da obra e a do feito
+    (+80), e bate com o estado depois do evento (o nível 6 com 20); antes, dizia '+40 (80 de 100)'"""
+    import oficio
+    E = _vila(next(s for s in range(25, 400) if dons.feito_aberto(_vila(s), 'fogo_guardado')))
+    E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = 40          # (SÓ NO BANCO) o caso dos conferentes
+    ef = []; t = oficio._dons_da_obra(E, 'eu', 'forja', 'vila', dict(cat=1, efeitos=[], efeitos_livres=4), None, {}, ef)
+    g = sum(x[4] for x in ef if x[:3] == ['pessoa', 'eu', 'experiencia']); estado.aplica(E, 'forjar', ef, onde='vila', quem=['eu'], texto='a prova')
+    return 'O Fogo Guardado' in t and t.startswith(f"+{g} de experiência") and g == 80 and _bate(t, E['gente']['eu'], 5)
+
+
+def _frase_do_bloco():
+    """(a conferência do Dia 59) o bloco da descida que firma o Iniciante de manha (o treino de quem procurou) e fecha o nível: a saída diz o grau e a subida"""
+    import talento, masmorra as MS, provas_masmorra as PMs, tabelas_mundo as TMu, tabelas_masmorra as K
+    E = PMs.vila(31); E['gente']['eu']['nivel'] = 5                         # (SÓ NO BANCO) o nível em que o Iniciante (10) dá 40
+    quieto(MS.descer, E, 'eu', 'cripta', luz='tocha', quem_luz='eu'); p = E['gente']['eu']
+    _mestre(E, [['pessoa', 'eu', 'experiencia', 'soma', 95 - nivel.experiencia(p)], ['pessoa', 'eu', 'treino.manha', 'poe', talento.pede(p, 'manha', TMu.MAESTRIA_BLOCOS, 2) - 1],
+                ['pessoa', 'eu', 'marca.masmorra', 'poe', dict(MS.descida(p), treino=['eu'], lances=K.LANCES_BLOCO)]])
+    L = []; quieto(MS._bloco, E, 'eu', L); t = ' '.join(L)
+    return 'MAESTRIA: ' in t and 'em manha' in t and _bate(t, E['gente']['eu'], 5)
+
+
+def _frase_do_amuleto():
+    """(a conferência do Dia 59) o amuleto Comum (a obra de peça do encanto, pelo oficio._remata_forja) que fecha o nível: a saída diz a subida"""
+    import oficio, provas_oficio as PO
+    E = PO.oficina_de_prova(5, nivel=3, afinidade=70, mao=0); estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.encanto', 'poe', 4], ['lugar', 'vila', 'runas', 'poe', 3]], texto='a prova')
+    E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = 95       # (SÓ NO BANCO)
+    R = quieto(PO.obra_de, E, oficio.molde('amuleto', 0, 'Amuleto de prova'), [15], [15])
+    return R.get('fim') == 'acertou' and _bate(R['texto'], E['gente']['eu'], 5)
 
 
 # ---------- DN8 O FEITO PRIMEIRO ----------

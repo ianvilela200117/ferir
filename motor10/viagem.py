@@ -117,14 +117,15 @@ def chega(E, pid, L=()):
     v = minha(E, pid); todos = _todos(E, pid, v); ef = []; mesa = []
     for q in todos:
         andou = sorted(set(((E['gente'][q].get('marca') or {}).get('andou') or []) + [v['estrada']]))
-        ef += [['pessoa', q, 'lugar', 'poe', v['para']], ['pessoa', q, 'marca.andou', 'poe', andou]]
+        ef += [['pessoa', q, 'lugar', 'poe', v['para']], ['pessoa', q, 'marca.andou', 'poe', andou]]; x = []; fe = []; t = ''
         if v['para'] not in conhecidos(E, q):              # (a parte 2, fase 3) A PRIMEIRA CHEGADA a um lugar de povo: 10 de experiência, fixos (fora da régua)
             ef.append(['pessoa', q, 'marca.conheceu', 'poe', sorted(set(((E['gente'][q].get('marca') or {}).get('conheceu') or []) + [v['para']]))])
             x = nivel.feito(E, q, [], 'estrada', 'a primeira chegada', fixo=nivel.TD.LUGAR_NOVO, ja=ef); ef += x
-            if x and E['gente'][q].get('jogador'): mesa.append(f"o lugar novo: {nivel.diz_subida(E, q, x)}")
         if len(andou) >= len([k for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') == 'estrada']):      # o feito primeiro: andar todas as estradas do mapa
             fe = dons.feito(E, q, 'pe_estrada', v['para'], ja=ef); ef += fe; t = dons.mudou(E, q, fe)
-            if t and E['gente'][q].get('jogador'): mesa.append(t)
+        xf = [y for y in fe if isinstance(y, list) and y[:3] == ['pessoa', q, 'experiencia']]
+        if (x or xf) and E['gente'][q].get('jogador'): mesa.append(f"{' e '.join(n for n, z in (('o lugar novo', x), ('o feito', xf)) if z)}: {nivel.diz_subida(E, q, x + fe)}")      # (a conferência do Dia 59) UMA frase sobre toda a experiência da chegada: a do lugar novo e a do feito primeiro
+        if t and E['gente'][q].get('jogador'): mesa.append(t)
     ef += [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]]
     _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
     return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)})."] + mesa)

@@ -4,7 +4,7 @@
 A RÉGUA: todo feito tem um NÍVEL (a obra pela categoria que saiu; o inimigo vencido pelo nível dele, dobrado a cada categoria que o conjunto dele passa o seu; o grau novo; a missão;
   o feito do cânone; o lugar novo e a masmorra nova, 10 fixos). O dobro do seu nível ou mais dá 40; acima do seu, 20; de 2/3 do seu até o seu, 10; abaixo, nada.
   100 = 1 nível; no máximo 100 por evento e 100 por dia. A experiência entra NO EVENTO DO FEITO (a luta, a obra, o grau, a viagem, a missão, o plano do rival).
-A SUBIDA: 1 ponto de atributo (com o Sangue Largo, 2, até +20 a mais na vida) e o quarto de PV de sempre (1.2). O ponto vai ao PAR do caminho do feito que fechou o nível;
+A SUBIDA: 1 ponto de atributo (com o Sangue Largo, 2, até +20 a mais na vida) e o quarto de PV de sempre (1.2; o PV atual sobe com o máximo, e 2 por ponto em Vigor). O ponto vai ao PAR do caminho do feito que fechou o nível;
   o jogador deixa uma ORDEM QUE VALE SEMPRE (`nivel.py par forja=Vigor fio=Força`) e a mesa só relata; sem ordem, vira pergunta na MESA (`nivel.py poe ATRIBUTO`).
   A METADE: nenhum atributo leva mais da metade dos pontos de subida (os dois primeiros são livres). O TETO: a subida não leva atributo acima de 100. O NPC põe pelo molde.
   A LEI DO VALOR NÃO VÊ A SUBIDA: a Afinidade que entra na forja e no couro é a de antes (os pontos de subida moram em marca.postos).
@@ -154,7 +154,8 @@ def sobe(E, pid, caminho, maior_feito=0, ja=()):
     """O NÍVEL SOBE (no mesmo evento do feito que fechou os 100): +1 nível, os pontos (1; com o Sangue Largo, 2, até +20 a mais), o par do caminho; o ponto posto sozinho pela ordem
     do jogador (ou pelo molde, no NPC); o Sangue Largo que se mostra na primeira subida; a conta do Sangue Largo desperto (cinco níveis fechados por feito do dobro, do 40 em diante)"""
     import dons
-    p = E['gente'][pid]; dia = E['relogio']['dia']; mk = _m(p); ef = [['pessoa', pid, 'nivel', 'soma', 1]]
+    p = E['gente'][pid]; dia = E['relogio']['dia']; mk = _m(p); nv_antes = p['nivel'] + max(0, _ja(list(ja), pid, 'nivel'))
+    ef = [['pessoa', pid, 'nivel', 'soma', 1]] + _pv(pid, T.pv_max(0, nv_antes + 1) - T.pv_max(0, nv_antes))      # (a conferência do Dia 59) o quarto de PV a cada 4 níveis: o PV atual sobe junto
     sl = raro(p) == 'sangue_largo'; n_sl = mk.get('raro_n', 0) if sl and isinstance(mk.get('raro_n'), int) else 0
     k = TD.PONTOS_NIVEL + (1 if sl and n_sl < TD.SANGUE_TETO else 0)
     if sl and k > TD.PONTOS_NIVEL:
@@ -162,11 +163,16 @@ def sobe(E, pid, caminho, maior_feito=0, ja=()):
         if not mk.get('raro_visto'): ef.append(['pessoa', pid, 'marca.raro_visto', 'poe', dia])
     par = par_de(caminho); pr0 = _sim(p, list(ja), pid)[3]
     ef += [['pessoa', pid, 'pontos', 'soma', k], ['pessoa', pid, 'marca.par', 'poe', pr0 + [list(par) if par else ['*']] * k]]
-    nv_antes = p['nivel'] + max(0, _ja(list(ja), pid, 'nivel'))
     d_sl = TD.RAROS['sangue_largo']['desperta']                # (o conserto da fase 3) o Sangue Largo desperto: N níveis fechados, do nível `desde` em diante, por feito do dobro
     if not raro(p) and nv_antes >= d_sl.get('desde', 0) and maior_feito >= 2 * nv_antes: ef += dons.desperta(E, pid, 'nivel_dobro', 1, ja=list(ja) + ef)
     ef += _poe_sozinho(E, pid, caminho, k, ja=list(ja) + ef)
     return ef
+
+
+def _pv(pid, n): return [['pessoa', pid, 'pv', 'soma', n]] if n > 0 else []
+def _pv_do(pid, a):
+    """(a conferência do Dia 59) o PV que o ponto de subida em Vigor dá: o PV atual sobe o mesmo tanto que o máximo (2 por ponto), no mesmo evento, como no Sangue Largo do talento"""
+    return _pv(pid, T.pv_max(1, 0) - T.pv_max(0, 0)) if a == 'Vigor' else []
 
 
 def _sim(p, ja, pid):
@@ -214,13 +220,27 @@ def _poe_sozinho(E, pid, caminho, k, ja=()):
         at, po, pt, pr = _sim(p, list(ja) + ef, pid)
         a = _escolhe(p, at, po, pt, pr, caminho)
         if a is None: break
-        ef.append(['pessoa', pid, f'atributos.{a}', 'soma', 1])
+        ef += [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
     return ef
 
 
 def pendentes(p):
     """os pontos por pôr e os pares deles: [(par ou None)]"""
     return [None if y == ['*'] else tuple(y) for y in pares(p)][:pontos(p)]
+
+
+PRESO = 'espera o próximo nível (o Couro de Bigorna: Força e Agilidade custam dois)'
+
+
+def preso(p):
+    """(a conferência do Dia 59) O PONTO QUE O COURO DE BIGORNA PRENDE: há ponto por pôr, nenhum atributo cabe agora, e Força ou Agilidade (que custam dois) caberiam com mais um
+    ponto. Ele espera o próximo nível (que traz o ponto que falta) e não vira pergunta na MESA"""
+    if raro(p) != 'couro_bigorna' or pontos(p) <= 0: return False
+    at, po, pt, pr = _sim(p, [], None)
+    return not any(cabe(p, at, po, pt, pr, a) for a in ATRS) and any(cabe(p, at, po, 2, pr, a) for a in ('Força', 'Agilidade'))
+
+
+def _ainda(q): return '' if not pontos(q) else f" Ainda: {_diz_pendentes(q)} {PRESO}." if preso(q) else f" Ainda por pôr: {pontos(q)} ({_diz_pendentes(q)})."
 
 
 # ---------- os atos ----------
@@ -237,9 +257,9 @@ def poe(E, pid, atributo):
         if at.get(a, 0) + 1 > TD.TETO_ATRIBUTO: sys.exit(f"{a} já está em {at[a]}: a subida não leva atributo acima de {TD.TETO_ATRIBUTO} (o ponto vai ao outro do par)")
         if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') and pt < 2: sys.exit(f"o Couro de Bigorna: o ponto em {a} custa dois pontos ({p['nome']} tem {pt})")
         sys.exit(f"a metade: {a} já leva {po.get(a, 0)} dos {sum(po.values())} pontos de subida postos; nenhum atributo leva mais da metade (os dois primeiros são livres)")
-    estado.aplica(E, 'nivel', [['pessoa', pid, f'atributos.{a}', 'soma', 1]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} põe um ponto de subida em {a}")
+    estado.aplica(E, 'nivel', [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a), onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} põe um ponto de subida em {a}")
     q = E['gente'][pid]
-    return f"{p['nome']} põe o ponto em {a}: {q['atributos'][a]}." + (f" Ainda por pôr: {pontos(q)} ({_diz_pendentes(q)})." if pontos(q) else '')
+    return f"{p['nome']} põe o ponto em {a}: {q['atributos'][a]}." + _ainda(q)
 
 
 def par(E, pid, ordens):
@@ -264,7 +284,7 @@ def par(E, pid, ordens):
     estado.aplica(E, 'nivel', ef, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} deixa a ordem do par: " + (', '.join(f"{c}={a}" for c, a in novo.items()) or 'nenhuma'))
     q = E['gente'][pid]; postos_ = [x[2].split('.', 1)[1] for x in ef if x[2].startswith('atributos.')]
     return (f"A ordem que vale sempre: {', '.join(f'{caminho_diz(c)} → {a}' for c, a in novo.items()) or 'nenhuma (a MESA pergunta cada ponto)'}."
-            + (f" Pela ordem, foram agora: {', '.join(postos_)}." if postos_ else '') + (f" Ainda por pôr: {pontos(q)} ({_diz_pendentes(q)})." if pontos(q) else ''))
+            + (f" Pela ordem, foram agora: {', '.join(postos_)}." if postos_ else '') + _ainda(q))
 
 
 def de_caminho(c): return f"da {caminho_diz(c)}" if c in TD.CAMINHO_DIZ else f"de {c}"
@@ -280,7 +300,7 @@ def _poe_sozinho_todos(E, pid, ordem, ja):
         quer = [a for c, a in ordem.items() if (par_ == ['*'] and c in TD.QUALQUER) or (par_ != ['*'] and par_de(c) and tuple(par_) == tuple(par_de(c)))]
         a = next((x for x in quer if cabe(p, at, po, pt, [par_], x)), None)
         if a is None: break
-        ef.append(['pessoa', pid, f'atributos.{a}', 'soma', 1])
+        ef += [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
     return ef
 
 
@@ -314,12 +334,12 @@ def diz_subida(E, pid, ef):
     poe = lambda campo, padrao: next((x[4] for x in reversed(ef) if isinstance(x, list) and len(x) == 5 and x[:3] == ['pessoa', pid, campo] and x[3] == 'poe'), padrao)
     g = soma('experiencia'); subiu = soma('nivel'); exp = experiencia(p) + g - TD.XP_NIVEL * max(0, subiu); nv = p['nivel'] + subiu
     pos = [x[2].split('.', 1)[1] for x in ef if isinstance(x, list) and x[:2] == ['pessoa', pid] and str(x[2]).startswith('atributos.') and x[3] == 'soma']
-    q = dict(p, pontos=pontos(p) + soma('pontos'), marca=dict(mk, par=poe('marca.par', mk.get('par'))))
+    at, po, pt, pr = _sim(p, ef, pid); q = dict(p, atributos=at, pontos=pt, marca=dict(mk, par=pr, postos=po))      # (a conferência do Dia 59) os pontos que sobram, pelo _sim (como o gravador): o ponto que a ordem já pôs não fica por pôr
     t = f"+{g} de experiência ({exp} de {TD.XP_NIVEL})" if g else ''
     if subiu:
         t += f"; ★ SUBIU AO NÍVEL {nv}"
         if pos: t += f" (o ponto foi para {', '.join(pos)}" + (', pela sua ordem)' if p.get('jogador') else ')')
-        if pontos(q): t += f"; por pôr: {_diz_pendentes(q)} (`nivel.py poe ATRIBUTO`)"
+        if pontos(q): t += f"; {_diz_pendentes(q)} {PRESO}" if preso(q) else f"; por pôr: {_diz_pendentes(q)} (`nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
         if raro(p) == 'sangue_largo' and poe('marca.raro_n', None) == 1: t += '; o corpo cresce mais que o dos outros: o Sangue Largo (2 pontos por nível, até +20)'
     return t
 
@@ -332,11 +352,17 @@ def frase(E, pid, ef):
     return '; '.join(x for x in ((diz_subida(E, pid, ef) if g else ''), dons.acordou(E, pid, ef)) if x)
 
 
+def frase_de(E, pid, p0, ef):
+    """(a conferência do Dia 59) A FRASE DE VÁRIOS EVENTOS SEGUIDOS da mesma pessoa (os graus de uma vez, um evento cada): a experiência de todos numa frase só, contada da
+    pessoa de antes do primeiro (p0, o registro de antes: o aplica não o muda, troca-o) com os efeitos de todos, na ordem. '' se não há nada a dizer"""
+    return frase(dict(E, gente={**E['gente'], pid: p0}), pid, ef)
+
+
 def linha(E, pid):
     """A LINHA DO NÍVEL (a MESA, em "Você"): o nível, a experiência, os pontos por pôr com o par, a ordem que vale sempre"""
     p = E['gente'][pid]; o = ordem_par(p)
     t = f"NÍVEL {p['nivel']} · {experiencia(p)} de {TD.XP_NIVEL} de experiência (hoje {xp_hoje(E, p)} de {TD.XP_DIA})"
-    if pontos(p): t += f" · PONTOS POR PÔR: {pontos(p)} ({_diz_pendentes(p)}: `nivel.py poe ATRIBUTO`)"
+    if pontos(p): t += f" · {_diz_pendentes(p)} {PRESO}" if preso(p) else f" · PONTOS POR PÔR: {pontos(p)} ({_diz_pendentes(p)}: `nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
     po = postos(p)
     if po: t += ' · subida posta: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n)
     t += ' · ordem do par: ' + (', '.join(f"{caminho_diz(c)} → {a}" for c, a in o.items()) if o else 'nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)')

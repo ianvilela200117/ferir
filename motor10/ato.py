@@ -213,7 +213,7 @@ def treinar(E, pid, blocos, arma):
 
 def _sobe_maestria(E, pid, arma):
     """a maestria sobe quando os blocos chegam; de Mestre para cima, só com um FEITO registrado (marca.feito_ARMA)"""
-    p = E['gente'][pid]; tem = p.get('maestria', {}).get(arma, 0); blocos = p.get('treino', {}).get(arma, 0); txt = ''
+    p = E['gente'][pid]; tem = p.get('maestria', {}).get(arma, 0); blocos = p.get('treino', {}).get(arma, 0); txt = ''; sob = ''; gns = []
     for grau in sorted(M.MAESTRIA_BLOCOS):
         pede = talento.pede(p, arma, M.MAESTRIA_BLOCOS, grau)                # os blocos vezes o talento da mão desta arma
         if grau <= tem: continue
@@ -223,10 +223,11 @@ def _sobe_maestria(E, pid, arma):
         if blocos < pede: continue
         if grau >= M.MAESTRIA_FEITO and p.get('marca', {}).get(f'feito_{arma}', 0) < grau: txt = f' (tem os blocos para {T.MAESTRIAS[grau]}; falta o feito)'; break
         import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
-        gn = nivel.grau_novo(E, pid, arma, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        gn = nivel.grau_novo(E, pid, arma, grau); gns += gn
         estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + arma, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {arma}")
-        tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {arma}' + (f' ({fr_n})' if fr_n else '')
-    return txt
+        tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {arma}'
+    fr_n = __import__('nivel').frase_de(E, pid, p, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 def descansar(E, pid, blocos):

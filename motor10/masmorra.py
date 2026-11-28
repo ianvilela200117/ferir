@@ -332,8 +332,9 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
             if mn >= K.LUZ_MANA_BLOCO: ef.append(['pessoa', q, 'mana', 'soma', -K.LUZ_MANA_BLOCO]); mn -= K.LUZ_MANA_BLOCO
             if mn < K.LUZ_MANA_BLOCO: d['luz'] = dict(tipo=None, quem=None); luz_diz = f"a Mana de {qp['nome']} não sustenta o feitiço: A LUZ ACABOU"
             else: luz_diz = f"o feitiço de {qp['nome']} gasta {K.LUZ_MANA_BLOCO} de Mana (restam {mn})"
+    frases = []
     if not dorme:
-        for c in [x for x in d.get('treino') or [] if x in g]: ef += list(_manha().treino(E, c, TMH.TREINO_BLOCO) or [])
+        for c in [x for x in d.get('treino') or [] if x in g]: x = list(_manha().treino(E, c, TMH.TREINO_BLOCO) or []); ef += x; frases.append(_frase_manha(E, c, x))
     d['treino'] = []
     al = m.get('alarme', 0) or 0
     if not d.get('barulho') and al > 0: ef.append(['lugar', mid, 'alarme', 'poe', max(0, al - K.ALARME['acalma'])])
@@ -346,12 +347,22 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
     txt = (f"o grupo dorme no chão {_em(E, d['sala'])}" + (f" ({_pn(E, vigia)} vigia)" if vigia else '')) if dorme else f"um bloco passa na descida, {_em(E, d['sala'])}"
     _, pq = ato.passa(E, ator, 1, EVENTO, esforco='nada' if dorme else K.ESFORCO_BLOCO, dorme=dorme, texto=_txt(txt), com=com, para=not dorme,
                       mais=lambda i: ef + mao_vigia + [['pessoa', pid, 'marca.masmorra', 'poe', d]])
-    L.append(f"UM BLOCO FECHA ({estado.quando(E)})" + (f": {luz_diz}" if luz_diz else '') + '.')
+    L.append(f"UM BLOCO FECHA ({estado.quando(E)})" + (f": {luz_diz}" if luz_diz else '') + '.'); L += [x for x in frases if x]
     if pq: L.append(f"O corpo: {pq}.")
     caca.merenda(E, [c for c in g if c != pid], L)
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     return _vaga(E, pid, L, dorme=bool(dorme), vigia=vigia)
+
+
+def _frase_manha(E, c, x):
+    """(a conferência do Dia 59) o grau novo de manha que nasce lá dentro (o bloco, abrir, desarmar: os efeitos x do manha.treino ou do manha.feito), na saída e só do jogador:
+    o grau, a experiência, a subida e o dom que acordou (nivel.frase). Chame ANTES do evento. '' se não há grau novo"""
+    g = next((y[4] for y in x if isinstance(y, list) and y[:3] == ['pessoa', c, 'maestria.manha']), None)
+    if g is None or not E['gente'][c].get('jogador'): return ''
+    import nivel
+    fr = nivel.frase(E, c, x)
+    return f"MAESTRIA: {_pn(E, c)} chega a {T.MAESTRIAS[g]} em manha" + (f" ({fr})" if fr else '') + '.'
 
 
 def chance_vaga(E, mid):
@@ -963,7 +974,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
         abriu = r['passou']
         gs = mh.gasta(r); ef += gs
         if gs: L.append('A gazua entorta (perde 1).')
-        if abriu: ef += list(mh.feito(E, q, cat) or [])
+        if abriu: x = list(mh.feito(E, q, cat) or []); ef += x; L.extend(filter(None, [_frase_manha(E, q, x)]))      # (a conferência do Dia 59) o grau novo e a subida, antes do evento
     else:
         r = mh.testa(E, q, 'arrombar', cat=cat, o_que=f"arrombar {nome}"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + _alarme_ef(E, mid, K.ALARME['arrombar']); barulho = True
         abriu = r['passou']
@@ -1026,7 +1037,9 @@ def desarmar(E, pid, n=None, quem=None):
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não desarma nada (é preciso luz, ou ver no escuro)")
     r = mh.testa(E, q, 'desarmar', cat=a['cat'], o_que=f"desarmar {_arm_nome(a)} {_arm_onde(E, sid, a)}"); L = [teste.diz(E, r)]; ef = list(r.get('efeitos') or [])
     arms = json.loads(json.dumps(_sala(E, sid).get('armadilhas') or []))
-    if r['passou']: arms[i]['feita'] = 'desarmada'; ef += [['lugar', sid, 'armadilhas', 'poe', arms]] + list(mh.feito(E, q, a['cat']) or []); L.append(f"{_pn(E, q)} desarma {_arm_nome(a)}.")
+    if r['passou']:
+        arms[i]['feita'] = 'desarmada'; x = list(mh.feito(E, q, a['cat']) or []); ef += [['lugar', sid, 'armadilhas', 'poe', arms]] + x; L.append(f"{_pn(E, q)} desarma {_arm_nome(a)}.")
+        L.extend(filter(None, [_frase_manha(E, q, x)]))     # (a conferência do Dia 59) o grau novo e a subida, antes do evento
     ef += mh.gasta(r)
     d['lances'] = d.get('lances', 0) + K.CUSTO['tenta']; _treina(d, [q])
     _marca(E, pid, d, f"{_pn(E, q)} " + (f"desarma {_arm_nome(a)}" if r['passou'] else f"tenta desarmar {_arm_nome(a)}") + f" {_em(E, sid)}", mais=ef)
@@ -1525,13 +1538,14 @@ def sair(E, pid):
     if d.get('lances', 0) > 0:
         R = _bloco(E, pid, L, inteiro=True)
         if R: return R
-    d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid]); fez = []
+    d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid]); fez = []; fr = []
     def fim(i):
         if i != n - 1: return []
         ef = [['pessoa', pid, 'marca.masmorra', 'poe', None]] + _solta(E, d)
         if d.get('fundo') and not d.get('com'):                 # (fase 3) desceu sozinho até a sala do fundo e volta: o feito primeiro (O que Voltou do Fundo)
-            import dons
+            import dons, nivel
             x = dons.feito(E, pid, 'voltou_fundo', d['masmorra'], ja=ef); ef += x; fez.extend(x)
+            if x and E['gente'][pid].get('jogador'): fr.append(nivel.diz_subida(E, pid, x))      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha, antes do evento (depois dele, contaria em dobro)
         return ef
     ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com, mais=fim)
     p = E['gente'][pid]
@@ -1543,6 +1557,7 @@ def sair(E, pid):
         import dons
         t = dons.mudou(E, pid, fez)
         if t and p.get('jogador'): L.append(_cap(t) + '.')
+        L += [x for x in fr if x]
     if corpo.cruzou(p, antes): L.append(f"No caminho: {corpo.cruzou(p, antes)}.")
     return dict(fase='fim', texto='\n'.join(L))
 

@@ -563,7 +563,7 @@ def pede(E, pid, peca):
 # ---------- a maestria ----------
 def sobe(E, pid, oficio='forja'):
     """a maestria do ofício sobe quando os blocos de bancada chegam; de Mestre para cima, só com o FEITO (marca.feito_OFICIO)"""
-    p = E['gente'][pid]; tem = mao(p, oficio); bl = bancada(p, oficio); txt = ''
+    p = p0 = E['gente'][pid]; tem = mao(p, oficio); bl = bancada(p, oficio); txt = ''; sob = ''; gns = []
     for grau in sorted(O.OFICIO_BLOCOS):
         quer = talento.pede(p, oficio, O.OFICIO_BLOCOS, grau)             # os blocos vezes o talento (etapa da magia), até o teto dele
         if grau <= tem: continue
@@ -574,10 +574,11 @@ def sobe(E, pid, oficio='forja'):
         if grau in O.FEITO_OBRA and p.get('marca', {}).get(f'feito_{oficio}', 0) < grau:
             txt = f" (tem os blocos para {T.MAESTRIAS[grau]} em {oficio}; falta o feito: uma obra {FEM[O.FEITO_OBRA[grau]]}, ou melhor, nascida da sua mão)"; break
         import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
-        gn = nivel.grau_novo(E, pid, oficio, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        gn = nivel.grau_novo(E, pid, oficio, grau); gns += gn
         estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + oficio, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {oficio}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}' + (f' ({fr_n})' if fr_n else '')
-    return txt
+        p = E['gente'][pid]; tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}'
+    fr_n = __import__('nivel').frase_de(E, pid, p0, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 # ---------- forjar ----------
@@ -781,7 +782,6 @@ def _dons_da_obra(E, pid, of, lid, it, nid, c, ef):
     prim = nivel.primeira_obra(p, sai)
     x = nivel.feito(E, pid, [nivel.nivel_obra(sai, primeira=prim)], of, f"a obra {FEM[sai]}", ja=ef); ef += x
     if prim: ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
-    if x and p.get('jogador'): L.append(nivel.diz_subida(E, pid, x))
     if c.get('dons', {}).get('fogo'): ef += dons.gasta(E, pid, 'fogo_guardado', ja=ef)
     n_ef = len(it.get('efeitos') or []) + (it.get('efeitos_livres') or 0)
     if n_ef >= 3: ef += dons.desperta(E, pid, 'obra3', 1, ja=ef)
@@ -791,6 +791,7 @@ def _dons_da_obra(E, pid, of, lid, it, nid, c, ef):
     if n_ef >= 4: fe += dons.feito(E, pid, 'fogo_guardado', lid, ja=ef + fe)
     if nid and (E['itens']['itens'].get(nid) or {}).get('abatido') == pid: fe += dons.feito(E, pid, 'laco_nucleo', lid, ja=ef + fe)
     ef += fe; t = dons.mudou(E, pid, fe)
+    if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in x + fe): L.insert(0, nivel.diz_subida(E, pid, x + fe))      # (a conferência do Dia 59) UMA frase sobre toda a experiência do evento: a da obra e a do feito primeiro
     if t: L.append(t)
     if sai >= 4: ef += dons.alcunha(E, pid, 'obra', lid, ja=ef, texto=f"{p['nome']} forjou uma peça {FEM[sai]}", agente=dons.TD.AGENTE.get(of, 'Ferreiro'), cat=FEM[sai], oficio=of)
     return '\n'.join(x for x in L if x)
@@ -895,9 +896,11 @@ def _remata_forja(E, o):
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)                    # o dom escondido fez a diferença: a pessoa vê que tem
+    fr_n = ''
     if it is not None:                                                     # (a parte 2, fase 3) a obra é feito: a experiência pela categoria que saiu
         import nivel
-        ef += nivel.feito(E, pid, [nivel.nivel_obra(it['cat'], primeira=nivel.primeira_obra(p, it['cat']))], of, 'a obra', ja=ef)
+        xp = nivel.feito(E, pid, [nivel.nivel_obra(it['cat'], primeira=nivel.primeira_obra(p, it['cat']))], of, 'a obra', ja=ef); ef += xp
+        if p.get('jogador'): fr_n = nivel.frase(E, pid, xp)             # (a conferência do Dia 59) a frase da subida e do dom que acordou (o amuleto, o foco), antes do evento, como no encanto
         if nivel.primeira_obra(p, it['cat']): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [it['cat']]))])
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} forja {_peca(peca)}: {conta_txt}" + (f"; a ferramenta Lendária a fez nascer {FEM[sai]}" if acima else '') + (f"; OBRA-PRIMA: {it['efeitos_livres']} efeito{'s' if it['efeitos_livres'] > 1 else ''} por escolher" if it and it.get('efeitos_livres') else '')
@@ -905,7 +908,7 @@ def _remata_forja(E, o):
     else: txt = f"a obra de {_peca(peca)} se perde ({conta_txt}): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
-    out = teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + ")\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + _diz_dom(E, pid, r) + sobe(E, pid, of)
+    out = teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + ")\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + _diz_dom(E, pid, r) + sobe(E, pid, of) + (f"\n{fr_n}" if fr_n else '')
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
