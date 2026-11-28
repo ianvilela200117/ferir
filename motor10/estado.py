@@ -1380,7 +1380,7 @@ _TIPO = [None]              # o tipo do evento que o aplica está ensaiando (o p
 NASCE_DONS = ('dom_raro', 'experiencia', 'pontos', 'vicios', 'alcunhas', 'juramento', 'dons_feito')
 XP_EVENTOS = ('luta', 'forjar', 'encantar', 'alquimia', 'treinar', 'viagem', 'masmorra', 'missao', 'rival', 'mestre', 'nivel', 'venda', 'despojo', 'cacar')      # onde a experiência entra (o evento do feito)
 SUBIDA_LIVRE = ('gera', 'talento', 'entrada')         # o ponto de atributo sem pontos (o Sangue Largo de quem nasce, ou de quem rola o dom no evento "talento")
-JURA_EVENTOS = dict(poe=('jura', 'gera', 'mestre', 'entrada'), quebra=('jura', 'luta', 'venda', 'viagem', 'cacar', 'coletar', 'mestre'), desfaz=('jura', 'mestre'))      # (o conserto: a fuga da estrada e da caça quebra o Corpo de Pedra no evento dela)
+JURA_EVENTOS = dict(poe=('jura', 'gera', 'mestre', 'entrada'), quebra=('jura', 'luta', 'venda', 'viagem', 'cacar', 'coletar', 'masmorra', 'mestre'), desfaz=('jura', 'mestre'))      # (o conserto: a fuga da estrada e da caça quebra o Corpo de Pedra no evento dela; a conferência do Dia 59: o recuo da masmorra, também)
 VICIO_EVENTOS = XP_EVENTOS + ('vicio', 'gera', 'entrada')      # (o vício do caminho entra junto com a mão de Treinado, no evento em que ela sobe)
 
 

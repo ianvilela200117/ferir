@@ -290,7 +290,7 @@ def perde(S, f, porque):
     """o feitiço que se canalizava se perde (a Mana dele já foi)"""
     c = f['canaliza']; f['canaliza'] = None; conta(S, 'conc_perdidos')
     gr = (f.get('hab') or {}).get('mao_rito', -1) if S.get('hab') else -1
-    if gr >= 0 and HT.num('mao_rito', 'devolve', gr) and c.get('fonte') is None and f.get('mana_max'):      # (fase 2) a Mão no Rito do Iniciante e do Aprendiz: o longo perdido devolve metade da Mana
+    if gr >= 0 and HT.num('mao_rito', 'devolve', gr) and c.get('fonte') is None and f.get('mana_max') and L._jura(f) != 'sangue_feitico':      # (fase 2) a Mão no Rito do Iniciante e do Aprendiz: o longo perdido devolve metade da Mana (a conferência do Dia 59: não a do feitiço pago com o sangue do braço, que Mana não gastou)
         q = T.FEITICOS[c['nome']]['mana'] // 2; f['mana'] = min(f['mana_max'], f['mana'] + q); f.setdefault('hab_usos', {})['mao_rito'] = f['hab_usos'].get('mao_rito', 0) + 1
     if porque == 'sem teste': conta(S, 'conc_cortes' if f['estado'] == 'pe' else 'conc_caiu')
     L.diz(S, f"    {f['nome']} PERDE O FEITIÇO ({nome(c['nome'])}: {porque})")
