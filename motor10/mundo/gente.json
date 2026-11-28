@@ -66,7 +66,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "hilda": {
   "nome": "Hilda",
@@ -200,7 +203,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "leandro": {
   "nome": "Leandro",
@@ -516,6 +523,9 @@
     "o_que": "Ferord, ferreiro de Pedra Velha, veio à grande forja conhecer o mestre e a bigorna da capital; pediu trabalho de oficial",
     "peso": 1
    }
+  ],
+  "vicios": [
+   "olho_fogo"
   ]
  },
  "tome": {
@@ -576,7 +586,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "urko": {
   "nome": "Urko",
@@ -638,7 +651,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "costura_dupla"
+  ]
  },
  "graca": {
   "nome": "Graça",
@@ -696,7 +712,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "fausto": {
   "nome": "Fausto",
@@ -755,7 +774,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "selina": {
   "nome": "Selina",
@@ -812,7 +834,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "moninho": {
   "nome": "Moninho",
@@ -1088,7 +1113,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reza_curta"
+  ]
  },
  "nara": {
   "nome": "Nara",
@@ -1154,7 +1182,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reserva"
+  ]
  },
  "ursula": {
   "nome": "Úrsula",
@@ -1215,7 +1246,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "pe_gato"
+  ]
  },
  "isabel": {
   "nome": "Isabel",
@@ -1377,7 +1411,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "petronila": {
   "nome": "Petronila",
@@ -1493,7 +1530,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "cosme": {
   "nome": "Cosme",
@@ -1565,7 +1606,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "hereu": {
   "nome": "Hereu",
@@ -1769,7 +1814,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "jorano": {
   "nome": "Jorano",
@@ -1826,7 +1874,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "costura_dupla"
+  ]
  },
  "teodoro": {
   "nome": "Teodoro",
@@ -1886,7 +1937,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "garcia": {
   "nome": "Garcia",
@@ -1945,7 +1999,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "prisca": {
   "nome": "Prisca",
@@ -2116,7 +2173,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reza_curta"
+  ]
  },
  "tomasia": {
   "nome": "Tomásia",
@@ -2183,7 +2243,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reserva"
+  ]
  },
  "leonor": {
   "nome": "Leonor",
@@ -2247,7 +2310,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "pe_gato"
+  ]
  },
  "iria": {
   "nome": "Iria",
@@ -2316,7 +2382,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "madalena": {
   "nome": "Madalena",
@@ -2397,7 +2467,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "damiao": {
   "nome": "Damião",
@@ -2665,7 +2739,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "isidoro": {
   "nome": "Isidoro",
@@ -2777,7 +2854,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "costura_dupla"
+  ]
  },
  "rosareu": {
   "nome": "Rosareu",
@@ -2891,7 +2971,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "pascoal": {
   "nome": "Pascoal",
@@ -2949,7 +3032,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "policarpo": {
   "nome": "Policarpo",
@@ -3126,7 +3212,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reza_curta"
+  ]
  },
  "rosarado": {
   "nome": "Rosarado",
@@ -3239,7 +3328,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reserva"
+  ]
  },
  "justa": {
   "nome": "Justa",
@@ -3306,7 +3398,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "pe_gato"
+  ]
  },
  "davi": {
   "nome": "Davi",
@@ -3472,7 +3567,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "branca": {
   "nome": "Branca",
@@ -3819,7 +3917,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "serafina": {
   "nome": "Serafina",
@@ -3893,7 +3995,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "genoveva": {
   "nome": "Genoveva",
@@ -4103,7 +4209,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "boskul": {
   "nome": "Boskul",
@@ -4214,7 +4323,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "nicolau": {
   "nome": "Nicolau",
@@ -4333,7 +4445,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ],
+  "dom_raro": "peito_carvalho"
  },
  "gilina": {
   "nome": "Gilina",
@@ -4556,7 +4672,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "vesao": {
   "nome": "Vesão",
@@ -4714,7 +4834,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "perina": {
   "nome": "Perina",
@@ -4863,7 +4986,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "elvira": {
   "nome": "Elvira",
@@ -4988,7 +5114,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "joaquim": {
   "nome": "Joaquim",
@@ -5216,7 +5345,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "benedita": {
   "nome": "Benedita",
@@ -5429,7 +5562,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "celinia": {
   "nome": "Celinia",
@@ -5614,7 +5750,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "berareu": {
   "nome": "Berareu",
@@ -5923,7 +6062,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "paio": {
   "nome": "Paio",
@@ -6035,7 +6178,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "erado": {
   "nome": "Erado",
@@ -6146,7 +6292,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "dalva": {
   "nome": "Dalva",
@@ -6261,7 +6410,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_fogo"
+  ]
  },
  "jorelada": {
   "nome": "Jorelada",
@@ -6427,7 +6579,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "irania": {
   "nome": "Irania",
@@ -6537,7 +6693,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "felicia": {
   "nome": "Felícia",
@@ -6811,7 +6970,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "ines": {
   "nome": "Inês",
@@ -7021,7 +7184,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "jordao": {
   "nome": "Jordão",
@@ -7286,7 +7453,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "clara": {
   "nome": "Clara",
@@ -7604,7 +7775,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "ferorada": {
   "nome": "Ferorada",
@@ -7889,7 +8064,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento",
+   "rastro_fresco"
+  ]
  },
  "irino": {
   "nome": "Irino",
@@ -8008,7 +8187,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "grumbo": {
   "nome": "Grumbo",
@@ -8223,7 +8406,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "nelo": {
   "nome": "Nelo",
@@ -8299,7 +8485,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "magrok": {
   "nome": "Magrok",
@@ -8457,7 +8647,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ],
+  "dom_raro": "olho_liga"
  },
  "targo": {
   "nome": "Targo",
@@ -8530,7 +8724,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido",
+   "corte_limpo"
+  ]
  },
  "tambum": {
   "nome": "Tambum",
@@ -8784,7 +8982,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "primeira_venda"
+  ]
  },
  "duarte": {
   "nome": "Duarte",
@@ -9853,7 +10054,11 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo",
+   "pe_gato"
+  ]
  },
  "caio": {
   "nome": "Caio",
@@ -10043,7 +10248,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reserva"
+  ]
  },
  "lourenco": {
   "nome": "Lourenço",
@@ -10110,7 +10318,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento"
+  ]
  },
  "lesoril": {
   "nome": "Lesoril",
@@ -10233,7 +10444,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido"
+  ]
  },
  "tarvok": {
   "nome": "Tarvok",
@@ -10355,7 +10569,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "roque": {
   "nome": "Roque",
@@ -10428,7 +10645,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reserva"
+  ]
  },
  "flora": {
   "nome": "Flora",
@@ -10547,7 +10767,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ]
  },
  "mirys": {
   "nome": "Mirys",
@@ -10619,7 +10842,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ],
+  "alcunhas": [
+   {
+    "nome": "o Teimoso",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "jorarino": {
   "nome": "Jorarino",
@@ -10694,7 +10928,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reza_curta"
+  ],
+  "alcunhas": [
+   {
+    "nome": "Olho-de-Falcão",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "ernesto": {
   "nome": "Ernesto",
@@ -10767,7 +11012,10 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reza_curta"
+  ]
  },
  "aemine": {
   "nome": "Aemine",
@@ -10831,7 +11079,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ],
+  "alcunhas": [
+   {
+    "nome": "Ombro-de-Boi",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "aerion": {
   "nome": "Aerion",
@@ -10904,7 +11163,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reza_curta"
+  ],
+  "alcunhas": [
+   {
+    "nome": "o Lobo",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "mushag": {
   "nome": "Mushag",
@@ -10970,7 +11240,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "cabo_comprido"
+  ],
+  "alcunhas": [
+   {
+    "nome": "Meio-Dente",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "quirino": {
   "nome": "Quirino",
@@ -11032,7 +11313,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "corte_limpo"
+  ],
+  "alcunhas": [
+   {
+    "nome": "o Corvo",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "louado": {
   "nome": "Louado",
@@ -11107,7 +11399,19 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "reserva"
+  ],
+  "alcunhas": [
+   {
+    "nome": "Mão-de-Ferro",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ],
+  "dom_raro": "peso_mao"
  },
  "taskin": {
   "nome": "Taskin",
@@ -11180,7 +11484,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "olho_vento"
+  ],
+  "alcunhas": [
+   {
+    "nome": "a Mão da Peste",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "drastum": {
   "nome": "Drastum",
@@ -11254,7 +11569,24 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "pe_plantado"
+  ],
+  "alcunhas": [
+   {
+    "nome": "o do Veio",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   },
+   {
+    "nome": "Cabeça-de-Cinza",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "nynena": {
   "nome": "Nynena",
@@ -11322,7 +11654,18 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "vicios": [
+   "pe_plantado"
+  ],
+  "alcunhas": [
+   {
+    "nome": "a Mão da Peste",
+    "boa": true,
+    "dia": 59,
+    "tipo": "cronica"
+   }
+  ]
  },
  "chefe_sara": {
   "nome": "Sara",
@@ -11475,6 +11818,9 @@
    "filipa": "pai",
    "berareu": "parente"
   },
-  "herdeiro": "filipa"
+  "herdeiro": "filipa",
+  "vicios": [
+   "olho_fogo"
+  ]
  }
 }

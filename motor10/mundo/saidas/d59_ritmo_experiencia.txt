@@ -1,0 +1,37 @@
+# Dia 59, fora do jogo: o ritmo de verdade da experiência de Ferord (nível 5, 0 de 100), 400 rolagens pela régua da fase 3 (tabelas_dons.xp, o teto do dia e do evento). O script: d59_ritmo_experiencia.py.txt (roda de dentro de motor10/).
+
+a obra Incomum de hoje (2d20+41, teto Rara): Comum 23.2% · Incomum 70.7% · Rara 5.9% · perde 0.25%
+
+(a) a rotina: 1 Incomum a cada 10 dias (o ritmo dos Dias 40 a 59) + o treino do martelo
+   nível 6: mediana Dia 98 (10%: Dia 88; 90%: Dia 98)
+   nível 10: mediana Dia 308 (10%: Dia 288; 90%: Dia 328)
+   nível 16: mediana Dia 978 (10%: Dia 908; 90%: Dia 1068)
+   nível 20: mediana nunca (10%: nunca; 90%: nunca)
+   nível no Dia 365: mediana 10
+(a') a rotina mais apertada: 1 Incomum a cada 7 dias (8 obras em 59 dias)
+   nível 6: mediana Dia 86 (10%: Dia 79; 90%: Dia 86)
+   nível 10: mediana Dia 233 (10%: Dia 219; 90%: Dia 261)
+   nível 16: mediana Dia 695 (10%: Dia 646; 90%: Dia 758)
+   nível 20: mediana nunca (10%: nunca; 90%: nunca)
+   nível no Dia 365: mediana 12
+(a'') a Incomum mais barata (a adaga: 1 de metal Incomum, ~22 de prata): 1 a cada 3 dias
+   nível 6: mediana Dia 70 (10%: Dia 67; 90%: Dia 70)
+   nível 10: mediana Dia 133 (10%: Dia 127; 90%: Dia 145)
+   nível 16: mediana Dia 340 (10%: Dia 322; 90%: Dia 364)
+   nível 20: mediana Dia 1336 (10%: Dia 1081; 90%: Dia 1663)
+   nível no Dia 365: mediana 16
+(b) 1 obra Incomum por dia
+   nível 6: mediana Dia 62 (10%: Dia 61; 90%: Dia 62)
+   nível 10: mediana Dia 83 (10%: Dia 81; 90%: Dia 87)
+   nível 16: mediana Dia 154 (10%: Dia 146; 90%: Dia 162)
+   nível 20: mediana Dia 489 (10%: Dia 402; 90%: Dia 596)
+   nível no Dia 365: mediana 18
+(c) a toca dos goblins (Dia 61) e a caça no Souto das Águas, um dia sim outro não
+   nível 6: mediana Dia 61 (10%: Dia 61; 90%: Dia 61)
+   nível 10: mediana Dia 73 (10%: Dia 68; 90%: Dia 80)
+   nível 16: mediana Dia 94 (10%: Dia 85; 90%: Dia 105)
+   nível 20: mediana Dia 109 (10%: Dia 98; 90%: Dia 123)
+   nível no Dia 365: mediana 32
+
+o robô do NV1 'ferreiro' começado no Dia 59 (nível 5): nível 10 mediana Dia 92 (10%: Dia 80; 90%: Dia 101); 20 mediana Dia 219 (10%: Dia 182; 90%: Dia 260)
+o robô do NV1 'caca' começado no Dia 59 (nível 5): nível 10 mediana Dia 80 (10%: Dia 72; 90%: Dia 89); 20 mediana Dia 142 (10%: Dia 125; 90%: Dia 164)

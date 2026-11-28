@@ -3964,6 +3964,14 @@
     "lenda",
     "viva"
    ]
+  },
+  {
+   "ano": 1179,
+   "texto": "Louorina foi o primeiro do mundo a forjar uma peça com o núcleo de um bicho que ele mesmo matou: o que vier depois dele não ganha o dom",
+   "onde": null,
+   "tags": [
+    "feito"
+   ]
   }
  ],
  "guildas": {
@@ -9678,6 +9686,15 @@
   "entrada/1a": 35,
   "frente/f11/passo": 37,
   "entrada/1b": 46,
-  "entrada/2": 53
+  "entrada/2": 53,
+  "entrada/3": 59
+ },
+ "feitos": {
+  "laco_nucleo": {
+   "quem": null,
+   "morto": "Louorina",
+   "ano": 1179,
+   "cronica": true
+  }
  }
 }
