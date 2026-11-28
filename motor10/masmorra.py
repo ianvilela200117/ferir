@@ -7,7 +7,8 @@
   descida está FORA (estado.fora diz a sala do grupo): os atos da vila são recusados, come-se da própria carga.
   O TEMPO lá dentro anda em LANCES de 20 minutos (ir 1, escondido 2, procurar 2, abrir 1...). Doze lances fecham um BLOCO pelo ato.passa, para o grupo inteiro: só
   então o relógio anda, a tocha de quem leva a luz se gasta, o alarme cai, o treino do ladino conta, e o mundo rola o que vagueia.
-  A LUZ é a tocha (um bem da carga: arde um bloco) ou o feitiço luz (4 de Mana por bloco). Sem luz, quem não vê no escuro anda no dobro dos lances, não procura,
+  A LUZ é a tocha (um bem da carga: arde um bloco) ou o feitiço luz (4 de Mana por bloco; quem jurou o Sangue no Feitiço o sustenta sem Mana, só se pedir: cada bloco abre
+  uma ferida leve no braço, no evento do bloco, e a Mana fica — o conserto E). Sem luz, quem não vê no escuro anda no dobro dos lances, não procura,
   não abre com gazua e não desarma (arromba, sim); a luta tem o escuro (−4 no golpe, −8 no tiro).
   O ENCONTRO: quem vê primeiro escolhe. O grupo que anda escondido rola o teste do mais barulhento (o dado do ladino) contra 20 + a Percepção ÷ 10 do melhor vigia
   da sala (alerta +4, dormindo −6; o morto não dorme): passou, vê primeiro (atacar com eles surpreendidos, esperar, recuar sem ser visto). Notado por quem está
@@ -327,6 +328,8 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
             if tem <= 0: d['luz'] = dict(tipo=None, quem=None); luz_diz = f"a última tocha de {qp['nome']} se apaga: A LUZ ACABOU" + ('' if not any((E['gente'][c].get('carga') or {}).get('tocha', 0) for c in g if c != q) else ' (há tocha na carga de outro: `masmorra.py luz tocha quem=ID`)')
             elif tem == 1: luz_diz = f"a tocha de {qp['nome']} se gasta: A ÚLTIMA começa a arder"
             else: luz_diz = f"a tocha de {qp['nome']} se gasta (restam {tem})"
+        elif _sangue(qp):                                  # (o conserto E) a luz é feitiço: quem jurou o Sangue no Feitiço a sustenta com o sangue do braço (a ferida leve, no evento do bloco), e a Mana fica
+            ef.append(['ferida', q, 'abre', 'braços', False]); luz_diz = f"o feitiço de {qp['nome']} arde no sangue do braço (uma ferida leve)"
         else:
             mn = estado.mana(qp)
             if mn >= K.LUZ_MANA_BLOCO: ef.append(['pessoa', q, 'mana', 'soma', -K.LUZ_MANA_BLOCO]); mn -= K.LUZ_MANA_BLOCO
@@ -726,25 +729,34 @@ def _a(E, mid, prep='a'):
 def _luz_diz(E, lz):
     if not lz or not lz.get('tipo'): return 'nenhuma'
     q = E['gente'].get(lz.get('quem')) or {}
+    if lz['tipo'] != 'tocha' and _sangue(q): return f"o feitiço luz de {q.get('nome', '?')} (o sangue do braço: uma ferida leve por bloco)"      # (o conserto E)
     return f"a tocha de {q.get('nome', '?')} ({(q.get('carga') or {}).get('tocha', 0)} na carga)" if lz['tipo'] == 'tocha' else f"o feitiço luz de {q.get('nome', '?')} (Mana {estado.mana(q, True) if q else 0})"
 
 
 def _sabe_luz(p): return K.LUZ_FEITICO in (p.get('feiticos') or [])
 
 
+def _sangue(p):
+    """(o conserto E) quem jurou o Sangue no Feitiço: a luz, que é feitiço, sai do sangue do braço (uma ferida leve por bloco), não da Mana (REGRAS 31.6)"""
+    import dons
+    return isinstance(p, dict) and dons.jura(p) == 'sangue_feitico'
+
+
 def _luz_escolhe(E, g, luz, quem):
-    """a luz do grupo: a tocha de quem leva uma, o feitiço de quem o sabe, ou nada. Sem dizer: a tocha, se alguém tem; senão o feitiço; senão nada"""
+    """a luz do grupo: a tocha de quem leva uma, o feitiço de quem o sabe, ou nada. Sem dizer: a tocha, se alguém tem; senão o feitiço (de quem paga com a Mana); senão nada.
+    (O conserto E) quem jurou o Sangue no Feitiço sustenta o feitiço sem Mana, com o sangue do braço: só quando pedido (`luz=feitiço`), nunca sem dizer"""
     tem_t = [c for c in g if (E['gente'][c].get('carga') or {}).get('tocha', 0) >= 1]
-    sabe = [c for c in g if _sabe_luz(E['gente'][c]) and estado.mana(E['gente'][c]) >= K.LUZ_MANA_BLOCO]
-    if luz is None: luz = 'tocha' if tem_t else 'feitiço' if sabe else 'nada'
+    sabe = [c for c in g if _sabe_luz(E['gente'][c]) and (estado.mana(E['gente'][c]) >= K.LUZ_MANA_BLOCO or _sangue(E['gente'][c]))]      # (o conserto E) o jurado do Sangue no Feitiço, sem Mana
+    mana = [c for c in sabe if not _sangue(E['gente'][c])]
+    if luz is None: luz = 'tocha' if tem_t else 'feitiço' if mana else 'nada'
     if luz in ('nada', 'nenhuma', None): return dict(tipo=None, quem=None)
     if luz == 'tocha':
         q = quem or (tem_t[0] if tem_t else None)
         if q not in g or q not in tem_t: sys.exit(f"{'ninguém do grupo leva tocha' if not tem_t else _pn(E, q) + ' não leva tocha' if q in E['gente'] else 'quem leva a luz é do grupo'} (a loja vende: 1 de prata)")
         return dict(tipo='tocha', quem=q)
     if luz in ('feitiço', 'feitico'):
-        q = quem or (sabe[0] if sabe else None)
-        if q not in g or q not in sabe: sys.exit(f"ninguém do grupo sustenta o feitiço luz (é preciso sabê-lo e ter {K.LUZ_MANA_BLOCO} de Mana)" if not sabe else f"{_pn(E, q)} não sustenta o feitiço luz")
+        q = quem or ((mana or sabe)[0] if sabe else None)
+        if q not in g or q not in sabe: sys.exit(f"ninguém do grupo sustenta o feitiço luz (é preciso sabê-lo e ter {K.LUZ_MANA_BLOCO} de Mana, ou ter jurado o Sangue no Feitiço)" if not sabe else f"{_pn(E, q)} não sustenta o feitiço luz")
         return dict(tipo='feitiço', quem=q)
     sys.exit(f'luz desconhecida: "{luz}" (tocha, feitiço ou nada)')
 

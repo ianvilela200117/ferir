@@ -119,7 +119,8 @@ def remata(E, o):
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
-    out = teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.' + oficio._diz_dom(E, pid, r) + oficio.sobe(E, pid, 'encanto') + (f"\n{fr_n}" if fr_n else '')
+    gr = oficio.sobe(E, pid, 'encanto'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da gravação: com a frase da obra, a do grau (a conta de agora) vem por último
+    out = teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.' + oficio._diz_dom(E, pid, r) + ('' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 

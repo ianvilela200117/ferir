@@ -434,10 +434,10 @@ def lancar(E, pid, f, alvo=None, paga_=None):
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + dict(quebrar='maldicao.py rito ALVO quem=ID').get(f.split('-')[0], f'magia_mundo.py {f} ...') + '`')
     if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
     p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = T.FEITICOS[f]['mana']
-    if f == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): a cura não faria nada (a Mana fica)")
-    preco = preco_servico(E, q, pid, W.SERVICO['cura' if f == 'cura' else 'bencao'], paga_)
     import dons, tabelas_dons as TD
     sangue = dons.jura(p) == 'sangue_feitico'               # (a conferência do Dia 59) A JURA DO SANGUE NO FEITIÇO fora da luta, como na luta: o feitiço não tira Mana, abre a ferida leve no braço; a cura, um degrau de dado acima
+    if f == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): a cura não faria nada ({'o braço fica' if sangue else 'a Mana fica'})")      # (o conserto F) o jurado não pagaria Mana
+    preco = preco_servico(E, q, pid, W.SERVICO['cura' if f == 'cura' else 'bencao'], paga_)
     ef = [['ferida', pid, 'abre', 'braços', False] if sangue else ['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco)
     if p.get('tradicao') == 'pacto' and T.FEITICOS[f]['de'] == 'pacto' and T.FEITICOS[f]['grau'] in W.DIVIDA_GRAU: ef.append(['pessoa', pid, 'divida', 'soma', W.DIVIDA_GRAU[T.FEITICOS[f]['grau']]])
     para = '' if q == pid else f" em {b['nome']}"

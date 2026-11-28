@@ -765,12 +765,13 @@ def _remata_valor(E, o):
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     escolhas = _escolhe_ao_nascer(E, pid, iid) if iid else ''          # (fase 1a) a ferramenta escolhe na hora: pela receita do jogador, ou sozinha (quem não é o jogador)
+    gr = sobe(E, pid, of); gr_fim = bool(dons_txt) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
     out = (teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, matéria {c['materia']}" + (f", núcleo {c['nucleo']}" if c['nucleo'] else '') + (f", martelo de forja {c['martelo']}" if c['martelo'] else '')
            + (f", tenaz {c['tenaz']}" if c['tenaz'] else '') + f", oficina {c['oficina']}, preparo {c['preparo']}) · as CDs: " + ' · '.join(f"{T.CATS[k]} {O.VALOR_CD[k]}" for k in range(min(c['teto'], len(O.VALOR_CD) - 1) + 1))
            + f" (o teto: {T.CATS[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + ')' + (f" · {_diz_fx(fx)}" if _diz_fx(fx) else '') + '\n' + txt
-           + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else '') + _diz_dom(E, pid, r) + sobe(E, pid, of)
+           + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else '') + _diz_dom(E, pid, r) + ('' if gr_fim else gr)
            + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
-           + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else ''))
+           + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else '') + (f"\n{gr[2:]}" if gr_fim else ''))
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out, sai=sai, cat=cat, efeitos=ce)
 
 
@@ -909,7 +910,8 @@ def _remata_forja(E, o):
     else: txt = f"a obra de {_peca(peca)} se perde ({conta_txt}): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
-    out = teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + ")\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + _diz_dom(E, pid, r) + sobe(E, pid, of) + (f"\n{fr_n}" if fr_n else '')
+    gr = sobe(E, pid, of); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
+    out = teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + ")\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + _diz_dom(E, pid, r) + ('' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
@@ -1444,7 +1446,10 @@ def ver(E, pid):
     maos = []
     for of in ('forja', 'couro'):
         if not (mao(p, of) or bancada(p, of)) and of != 'forja': continue
-        prox = next((f'{T.MAESTRIAS[g]} aos {q}' + (f' e uma obra {FEM[O.FEITO_OBRA[g]]}' if g in O.FEITO_OBRA else '') for g, q in sorted(O.OFICIO_BLOCOS.items()) if g > mao(p, of)), 'o topo')
+        sabe = talento.aparece(p, of); g = next((g for g in sorted(O.OFICIO_BLOCOS) if g > mao(p, of)), None)      # (o conserto E) o limiar com o talento que já apareceu (a conta do sobe), até o teto dele
+        q = (talento.pede(p, of, O.OFICIO_BLOCOS, g) if sabe else O.OFICIO_BLOCOS[g]) if g is not None else None
+        prox = ('o topo' if g is None else f"o talento para em {T.MAESTRIAS[talento.teto(p, of)]}" if q is None
+                else f'{T.MAESTRIAS[g]} aos {q}' + (f' e uma obra {FEM[O.FEITO_OBRA[g]]}' if g in O.FEITO_OBRA else ''))
         maos.append(f"{of} {T.MAESTRIAS[mao(p, of)]} ({tantos(bancada(p, of), 'bloco')} de bancada; {prox})")
     L.append('Mão: ' + ' · '.join(maos)); L.append('Preparo (+2 cada, na obra que ele alcança): ' + _diz_preparos(E, pid))
     f = ferramentas(E, pid, 'forja'); vm, vt, fc = valor_ferramentas(E, pid, 'forja')

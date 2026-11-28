@@ -211,14 +211,16 @@ def quebra_jura(f, acao):
 
 
 def quebra(E, pid, como, viram=(), ja=()):
-    """A JURA QUEBRADA: o ganho acaba, quem viu lembra −2, e aquela jura não se faz de novo; a alcunha ruim ("o Perjuro"). Devolve os efeitos."""
+    """A JURA QUEBRADA: o ganho acaba, quem viu lembra −2, e aquela jura não se faz de novo; a alcunha ruim ("o Perjuro"). Devolve os efeitos. (O conserto E) quem viu não ganha
+    também o "ouviu falar" da alcunha (o `viram` da notícia)"""
     import gente
     p = E['gente'][pid]; k = jura(p)
     if not k: return []
-    ef = [['pessoa', pid, 'juramento', 'quebra', como]]
+    ef = [['pessoa', pid, 'juramento', 'quebra', como]]; lembram = []
     for q in viram:
-        if q != pid and E['gente'].get(q, {}).get('estado') == 'vivo': ef += gente.lembra(E, q, pid, f"quebrou {nome_jura(k)} ({como})", TD.JURA_VIU)
-    ef += alcunha(E, pid, 'jura', p['lugar'], ja=list(ja) + ef, texto=f"{p['nome']} quebrou {nome_jura(k)}")
+        x = gente.lembra(E, q, pid, f"quebrou {nome_jura(k)} ({como})", TD.JURA_VIU) if q != pid and E['gente'].get(q, {}).get('estado') == 'vivo' else []
+        ef += x; lembram += [q] if x else []
+    ef += alcunha(E, pid, 'jura', p['lugar'], ja=list(ja) + ef, texto=f"{p['nome']} quebrou {nome_jura(k)}", viram=lembram)
     return ef
 
 
@@ -295,9 +297,10 @@ def desfaz(E, pid, como):
 
 
 # ---------- AS ALCUNHAS (7.9) ----------
-def alcunha(E, pid, tipo, onde, ja=(), texto=None, **fmt):
+def alcunha(E, pid, tipo, onde, ja=(), texto=None, viram=(), **fmt):
     """A ALCUNHA de um feito público: o nome sai do molde (tabelas_dons.ALCUNHAS), entra na pessoa (até 3: a quarta boa tira a boa mais velha; a ruim não sai por conta própria) e anda
-    com a notícia (quem tem nome, onde ela chega, lembra "ouviu falar"). A Jura do Nome Calado: nunca tem alcunha. Devolve os efeitos (a alcunha e a notícia)."""
+    com a notícia (quem tem nome, onde ela chega, lembra "ouviu falar"). A Jura do Nome Calado: nunca tem alcunha. Devolve os efeitos (a alcunha e a notícia). (O conserto E)
+    `viram`: quem ganhou, no mesmo evento, a memória de quem viu; vai na alcunha da notícia, e o `ouviu` não lhe dá também o "ouviu falar" dela"""
     import noticias
     p = E['gente'].get(pid)
     if not isinstance(p, dict) or tipo not in TD.ALCUNHAS or calado(E, pid): return []
@@ -321,7 +324,8 @@ def alcunha(E, pid, tipo, onde, ja=(), texto=None, **fmt):
     reg = dict(nome=nome, boa=boa_b, dia=dia, tipo=tipo, **({'onde': o} if o else {}), **({'oficio': fmt['oficio']} if fmt.get('oficio') else {}))
     ef.append(['pessoa', pid, 'alcunha', 'junta', reg])
     t = texto or f"{p['nome']} ganha um nome"
-    ef += noticias.nova(E, onde, f"{t}: agora o chamam de {nome}", 2 if boa_b else 1, ('alcunha',), ja=list(ja) + ef, alcunha=dict(quem=pid, nome=nome, boa=boa_b, **({'oficio': fmt['oficio']} if fmt.get('oficio') else {})))
+    ef += noticias.nova(E, onde, f"{t}: agora o chamam de {nome}", 2 if boa_b else 1, ('alcunha',), ja=list(ja) + ef, alcunha=dict(quem=pid, nome=nome, boa=boa_b, **({'oficio': fmt['oficio']} if fmt.get('oficio') else {}),
+                                                                                                                        **({'viram': sorted(set(viram))} if viram else {})))
     return ef
 
 
@@ -347,16 +351,16 @@ def alcunha_de_lenda(feito_txt, r):
 
 def ouviu(E, nid, n, lugares):
     """A ALCUNHA ANDA COM A NOTÍCIA (22.3): quem tem nome, nos lugares aonde a notícia chegou agora, ganha a memória "ouviu falar" (+2; como boato, +1; a ruim, −2 e −1), uma vez por
-    alcunha. Devolve os efeitos."""
+    alcunha. (O conserto E) quem viu (o `viram` da alcunha da notícia: lembra o que viu) não ouve falar. Devolve os efeitos."""
     import tabelas_regiao as R
     a = n.get('alcunha') if isinstance(n, dict) else None
     if not isinstance(a, dict) or a.get('quem') not in E['gente']: return []
-    alvo = E['gente'][a['quem']]; ef = []; boa = TD.ALCUNHA_MEMORIA['boa' if a.get('boa') else 'ruim']
+    alvo = E['gente'][a['quem']]; ef = []; boa = TD.ALCUNHA_MEMORIA['boa' if a.get('boa') else 'ruim']; viram = set(a.get('viram') or [])
     for lid in lugares:
         saltos = (n.get('chegou') or {}).get(lid, [0, 0])[1]; peso = boa[1] if saltos >= R.BOATO_SALTO and not n.get('janela') else boa[0]
         o_que = f"ouviu falar de {alvo['nome']}, {a['nome']}"
         for q, p in E['gente'].items():
-            if q == a['quem'] or not isinstance(p, dict) or p.get('estado') != 'vivo' or p.get('jogador') or p.get('lugar') != lid or not p.get('papel'): continue
+            if q == a['quem'] or q in viram or not isinstance(p, dict) or p.get('estado') != 'vivo' or p.get('jogador') or p.get('lugar') != lid or not p.get('papel'): continue
             if any(isinstance(m, dict) and m.get('o_que') == o_que for m in p.get('memoria') or []): continue
             ef.append(['pessoa', q, 'memoria', 'junta', dict(dia=E['relogio']['dia'], de=a['quem'], o_que=o_que, peso=peso)])
     return ef
@@ -682,10 +686,11 @@ def _alcunhas_da_luta(E, S, f, pid, inimigos, ja):
             ef += alcunha(E, pid, 'frente', onde, ja=list(ja) + ef, texto=f"{p['nome']} matou {e['nome']}", alvo=alvo_mata(e['bicho'], (estado.especie(e['bicho']) or {}).get('nome') or e['bicho']))
         elif isinstance(q, dict) and q.get('papel') == 'guarda': ef += alcunha(E, pid, 'guarda', onde, ja=list(ja) + ef, texto=f"{p['nome']} matou {q['nome']}, da guarda")
     if f['estado'] == 'rendido' and raro(p) == 'peito_carvalho':          # o fardo do Peito de Carvalho: quem se rende paga a alcunha ruim e −2 na opinião de quem viu
+        lembram = []
         for o in S['L']:
-            q = o.get('id')
-            if isinstance(q, str) and q != pid and E['gente'].get(q, {}).get('estado') == 'vivo': ef += gente.lembra(E, q, pid, 'viu render-se quem tem peito de carvalho', -2)
-        ef += alcunha(E, pid, 'rendeu', onde, ja=list(ja) + ef, texto=f"{p['nome']} se rendeu")
+            q = o.get('id'); x = gente.lembra(E, q, pid, 'viu render-se quem tem peito de carvalho', -2) if isinstance(q, str) and q != pid and E['gente'].get(q, {}).get('estado') == 'vivo' else []
+            ef += x; lembram += [q] if x else []
+        ef += alcunha(E, pid, 'rendeu', onde, ja=list(ja) + ef, texto=f"{p['nome']} se rendeu", viram=lembram)      # (o conserto E) quem viu não ouve falar
     return ef
 
 
@@ -835,14 +840,17 @@ def voce(E):
 
 
 def so_mestre(E, todos=False, pistas=False):
-    """o SÓ O MESTRE: os feitos primeiros que valem neste mundo (o que pede cada aberto, e o dono dos fechados), os dons raros escondidos de quem está com o personagem, o líder de cada
+    """o SÓ O MESTRE: os feitos primeiros que valem neste mundo ("(aberto)" nos abertos, e o dono dos fechados), os dons raros escondidos de quem está com o personagem, o líder de cada
     medida. `todos` (o conserto da fase 3): todo vivo com dom raro, com o dom, se está escondido e onde está (a lista do evento talento não depende da nota do turno). `pistas` (a
-    conferência do Dia 59; o `dons.py mestre` as pede): o que pediam os feitos já fechados, e a pista de cada dom raro, para o Mestre usar como boato (o feito que falta anda como pista,
-    nunca como lista: DESENHO 7.5 e 7.10). A MESA leva a mesma primeira linha (sem o que só o comando mostra: a MESA e o RETOMAR do robô cabem em 22 KB, o provas_ano)"""
+    conferência do Dia 59; o `dons.py mestre` as pede): o que pede cada aberto ("o primeiro a ..."), o que pediam os feitos já fechados, e a pista de cada dom raro, para o Mestre usar
+    como boato (o feito que falta anda como pista, nunca como lista: DESENHO 7.5 e 7.10). A MESA leva só os nomes, com a dica do comando (o conserto E: a MESA cabe no teto de 8.000
+    bytes do provas_caca, e a MESA e o RETOMAR do robô, nos 22 KB do provas_ano)"""
     import estado
     sem = E['relogio']['semente']; vale = TD.feitos_vale(sem); fm = feitos_mundo(E)
     dono = lambda k: f" (de {E['gente'].get(fm[k].get('quem'), {}).get('nome') or fm[k].get('morto') or 'a crônica'})"
-    out = ['os feitos primeiros deste mundo (a semente): ' + '; '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else f", o primeiro a {TD.FEITOS[k]['o_que']} (aberto)") for k in vale)]      # (a conferência do Dia 59) o "o primeiro a ..." de cada aberto
+    if pistas: out = ['os feitos primeiros deste mundo (a semente): ' + '; '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else f", o primeiro a {TD.FEITOS[k]['o_que']} (aberto)") for k in vale)]      # (a conferência do Dia 59) o "o primeiro a ..." de cada aberto
+    else: out = ['os feitos primeiros deste mundo (a semente): ' + ', '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else ' (aberto)') for k in vale)
+                 + (' (o que cada aberto pede: `dons.py mestre`)' if any(k not in fm for k in vale) else '')]      # (o conserto E) a MESA: os nomes, como antes do D2, e a dica; o "o primeiro a ..." só no comando
     fechados = [k for k in vale if k in fm]
     if pistas and fechados: out.append('o que pediam os feitos primeiros já fechados: ' + '; '.join(f"{TD.FEITOS[k]['dom']}, o primeiro a {TD.FEITOS[k]['o_que']}{dono(k)}" for k in fechados))
     if todos:
