@@ -357,7 +357,9 @@ def comprar_peca(E, pid, iid):
     txt = f"{p['nome']} compra {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + ol_txt
     ac = dons.acordou(E, pid, ef)                           # (o conserto da fase 3) o Olho de Liga que desperta pelas 30 peças: a frase vai na saída
     estado.aplica(E, 'compra', ef, onde=lid, quem=[pid], texto=txt)
-    return dict(item=iid, prata=prata, texto=txt + (sobe(E, pid) or '.') + (f" {ac[:1].upper() + ac[1:]}." if ac else ''))
+    gr = sobe(E, pid); mesa = [ac[:1].upper() + ac[1:] + '.'] if ac else []; jm = ''.join(' ' + x for x in mesa)      # (o conserto H) como na venda (o conserto F, REGRAS 31.12): o grau de comércio firma DEPOIS do evento da compra: a frase do dom que acordou vem antes, com ponto, e a do grau por último
+    fim = (gr or '.') if not mesa else '.' + jm + ' ' + gr[2:] + '.' if gr.startswith('. ') else gr + '.' + jm      # antes, '(40 de 100)) Algo acordou'
+    return dict(item=iid, prata=prata, texto=txt + fim)
 
 
 def _liga(p, vista=False):

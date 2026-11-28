@@ -132,7 +132,7 @@ def remata(E, o):
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
     gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
-    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else '') + oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else ''), oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também, com o ponto antes dela
     return dict(obra=oid, fim=fim, item=ids[0] if ids else None, itens=ids, rolagem=r, texto=out)
 
 

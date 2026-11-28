@@ -593,7 +593,8 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     sb = habilidade.sobe(E, pid)
     if sb: out += '. ' + '; '.join(sb)
     if dom and talento.visto(E['gente'][pid]): out += f". As mãos de {p['nome']} fecham a ferida mais depressa do que deviam: é um dom."
-    return out + sobe(E, pid, 'cura') + (f'. PAROU: {pq}' if pq else '.')
+    fim = sobe(E, pid, 'cura') + (f'. PAROU: {pq}' if pq else '.')
+    return out + (fim[1:] if out.endswith('.') and fim.startswith('.') else fim)      # (o conserto H) a frase do dom já fecha com ponto: o do fim (ou o '. ' do grau, do PAROU) não se repete; antes, 'é um dom..'
 
 
 def compra(E, pid, bem, n, de, preco=None):

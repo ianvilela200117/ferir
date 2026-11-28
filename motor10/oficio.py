@@ -769,7 +769,7 @@ def _remata_valor(E, o):
     out = (_cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, matéria {c['materia']}" + (f", núcleo {c['nucleo']}" if c['nucleo'] else '') + (f", martelo de forja {c['martelo']}" if c['martelo'] else '')
            + (f", tenaz {c['tenaz']}" if c['tenaz'] else '') + f", oficina {c['oficina']}, preparo {c['preparo']}) · as CDs: " + ' · '.join(f"{T.CATS[k]} {O.VALOR_CD[k]}" for k in range(min(c['teto'], len(O.VALOR_CD) - 1) + 1))
            + f" (o teto: {T.CATS[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + ')' + (f" · {_diz_fx(fx)}" if _diz_fx(fx) else '') + '\n' + txt
-           + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else '') + _diz_dom(E, pid, r), '' if gr_fim else gr)
+           + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else ''), _diz_dom(E, pid, r), '' if gr_fim else gr)      # (o conserto H) a frase do dom que decidiu entra pelo _cola: com o ponto antes dela
            + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
            + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else '') + (f"\n{gr[2:]}" if gr_fim else ''))
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out, sai=sai, cat=cat, efeitos=ce)
@@ -911,7 +911,7 @@ def _remata_forja(E, o):
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     gr = sobe(E, pid, of); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
-    out = _cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + ")\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + _diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')
+    out = _cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, {'runas' if of == 'encanto' else 'oficina'} {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + ")\n" + txt + (f'. Entrou no Livro de Itens: {iid}' if iid else ''), _diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (o conserto H) o dom pelo _cola
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
@@ -933,13 +933,17 @@ def _diz_poder(fc):
 
 
 def _diz_dom(E, pid, r):
-    return f" Foi o dom que fez a diferença: há alguma coisa nas mãos de {E['gente'][pid]['nome']}." if talento.decidiu(r) else ''
+    """a frase do dom escondido que fez a diferença (ou ''). (o conserto H) Começa com '. ' e entra pelo _cola: depois da linha da obra que não fecha com ponto (a forja, o couro,
+    o amuleto, o foco, a leva), o ponto vem antes dela; depois da que já fecha (a gravação, o ajuste), não se repete. Antes começava com espaço: 'i0003 Foi o dom'"""
+    return f". Foi o dom que fez a diferença: há alguma coisa nas mãos de {E['gente'][pid]['nome']}." if talento.decidiu(r) else ''
 
 
-def _cola(txt, gr):
+def _cola(txt, *gr):
     """(a junção ao jogo) o grau que vai na mesma linha da obra (sem a frase da experiência: o teto do dia já cheio): o '. ' do começo dele não se repete depois de uma frase que
-    já fecha com ponto (a gravação, o dom que decidiu); antes saía '(97 contra 46).. MAESTRIA'"""
-    return txt + (gr[1:] if gr.startswith('. ') and txt.endswith('.') else gr)
+    já fecha com ponto (a gravação, o dom que decidiu); antes saía '(97 contra 46).. MAESTRIA'. (o conserto H) As partes colam na ordem, cada uma por esta regra (a frase do dom,
+    que começa com '. ', e depois o grau)"""
+    for g in gr: txt += g[1:] if g.startswith('. ') and txt.endswith('.') else g
+    return txt
 
 
 def larga(E, pid, oid):
@@ -1057,7 +1061,7 @@ def _remata_ajuste(E, o):
         fim = 'estragou'; txt = f"o ajuste de {it['nome']} sai errado ({conta_txt}): a peça perde {O.AJUSTE_ESTRAGO} de durabilidade"
         ef.append(['item', o['item'], 'dur', 'soma', -O.AJUSTE_ESTRAGO])
     estado.aplica(E, 'ajustar', ef, onde=lid, quem=[pid], texto=txt)
-    return dict(obra=oid, fim=fim, item=o['item'], rolagem=r, texto=teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, oficina {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + (f", mão de medida {medida}" if medida else '') + ")\n" + txt + '.' + _diz_dom(E, pid, r))
+    return dict(obra=oid, fim=fim, item=o['item'], rolagem=r, texto=_cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, oficina {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + (f", mão de medida {medida}" if medida else '') + ")\n" + txt + '.', _diz_dom(E, pid, r)))      # (o conserto H) o dom pelo _cola
 
 
 # ---------- o jornal: a bancada a serviço da oficina do lugar ----------

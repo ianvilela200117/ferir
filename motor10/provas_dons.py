@@ -618,14 +618,17 @@ def dn7(n):
     _amanha(E); _mestre(E, nivel.feito(E, 'eu', [], 'forja', 'a prova', fixo=TD.XP_NIVEL)); sl = not antes and bool(dons.visto(E['gente']['eu'])) and 'Sangue Largo' in _linha_mesa(E)
     E = _vila(5); ef = dons.desperta(E, 'eu', 'grave', TD.RAROS['osso_duro']['desperta']['n']); _mestre(E, ef); desp = dons.visto(E['gente']['eu']) and dons.raro(E['gente']['eu']) == 'osso_duro'
     ou, ou_txt = _ourives_se_mostra(); ol, ol_txt = _liga_se_mostra(); fr, fr_txt = _frase_da_subida(); me, me_txt = _mesa_escondida(); co, co_txt = _couro_escondido()
+    dd, dd_txt = _dom_que_decide_na_obra(); tr, tr_txt = _tratar_com_dom()          # (o conserto H)
     return [("DN7 O ESCONDIDO SE MOSTRA: cada dom raro de luta se mostra quando decide (ou na primeira vez que age, os que se veem), nunca antes; a mesa não o mostra antes; o `ler` o mostra; "
              "(o conserto) a Mão de Ourives na forja e o Olho de Liga na loja também; todo caminho que dá experiência diz a subida e o dom que acordou; "
              "(a conferência do Dia 59) o dom escondido fica fora dos números da mesa (a ficha, o painel da luta, a subida posta, o texto da obra, a prateleira); "
              "(o conserto E) o Couro de Bigorna escondido não se nomeia, e se mostra quando o fardo pesa; "
              "(o conserto F) nem a recusa da venda nem os dias de repouso da ferida mostram o escondido; a volta da luta e o grau que firma depois da obra dizem a conta do estado; "
-             "(o conserto G) a leva da alquimia e a gravação também, e na venda a frase do Olho de Liga fecha com ponto antes da do grau",
-             ' · '.join(linhas) + f" · o Sangue Largo na primeira subida: {'sim' if sl else 'NÃO'} · o desperto nasce mostrado: {'sim' if desp else 'NÃO'} · {ou_txt} · {ol_txt} · {fr_txt} · {me_txt} · {co_txt}",
-             ok and sl and desp and ou and ol and fr and me and co)]
+             "(o conserto G) a leva da alquimia e a gravação também, e na venda a frase do Olho de Liga fecha com ponto antes da do grau; "
+             "(o conserto H) a frase do dom escondido que decide a obra vem depois de ponto, o tratar de quem tem o dom da cura não dobra o ponto, e na compra que desperta o Olho de Liga "
+             "a frase do dom vem antes da do grau de comércio",
+             ' · '.join(linhas) + f" · o Sangue Largo na primeira subida: {'sim' if sl else 'NÃO'} · o desperto nasce mostrado: {'sim' if desp else 'NÃO'} · {ou_txt} · {ol_txt} · {fr_txt} · {me_txt} · {co_txt} · {dd_txt} · {tr_txt}",
+             ok and sl and desp and ou and ol and fr and me and co and dd and tr)]
 
 
 def _ourives_se_mostra():
@@ -708,10 +711,19 @@ def _liga_se_mostra():
     E4 = PMc.vila(22); pc = item('arma', 1, 'Martelo de prova', familia='martelo', dono='eu'); pc['historia'] = ['a prova']
     _mestre(E4, [['pessoa', 'eu', 'dom_raro', 'poe', 'olho_liga'], ['item', 'nasce', pc], ['pessoa', 'eu', 'treino.comércio', 'poe', C.COMERCIO_DIAS[2] - 1], ['estoque', 'vila', 'prata', 'soma', 1000]])
     t4 = quieto(mercado.vender_peca, E4, 'eu', f"i{E4['itens']['seq']:04d}")['texto']; ponto = dons.visto(E4['gente']['eu']) and 'pelas peças). MAESTRIA: Iniciante em comércio' in t4
-    ok = mesa and mostrou and depois and pratel and cab and recusa and ponto
+    # (o conserto H) a COMPRA da 30ª peça, que desperta o Olho e firma o Iniciante em comércio: como na venda, a frase do dom que acordou vem antes, com ponto, e a do grau por último
+    # (antes, '(40 de 100)) Algo acordou', sem ponto entre elas)
+    E5 = PMc.vila(22); _mestre(E5, [['pessoa', 'eu', 'moedas', 'soma', 500], ['pessoa', 'eu', 'treino.comércio', 'poe', C.COMERCIO_DIAS[2] - 1],
+                                    ['pessoa', 'eu', 'marca.desperta', 'poe', {'pecas': TD.RAROS['olho_liga']['desperta']['n'] - 1}]])
+    pr5 = mercado.prateleira(E5, 'vila'); i5 = next((i for i in sorted(pr5) if mercado.preco_peca(pr5[i]) >= C.NEGOCIO_MIN), None)
+    t5 = quieto(mercado.comprar_peca, E5, 'eu', i5)['texto'] if i5 else ''; ia, im = t5.find('. Algo acordou em '), t5.find('. MAESTRIA: Iniciante em comércio (')
+    compra = (dons.raro(E5['gente']['eu']) == 'olho_liga' and E5['gente']['eu']['maestria'].get('comércio') == 2 and 0 < ia < im and 'pelas peças). MAESTRIA: Iniciante em comércio' in t5
+              and t5.endswith(').') and not re.search(r'(?<!\.)\.\.(?!\.)', t5))
+    ok = mesa and mostrou and depois and pratel and cab and recusa and ponto and compra
     return ok, (f"o Olho de Liga escondido: a mesa sem o fardo ({'sim' if mesa else 'NÃO'}), mostrou-se no primeiro negócio com a leitura ({'sim' if mostrou else 'NÃO'}), e daí a mesa mostra o fardo ({'sim' if depois else 'NÃO'}): "
                 f"a prateleira diz o que a compra cobra ({'sim' if pratel else 'NÃO'}), e a parte das peças o desconta ({'sim' if cab else 'NÃO'}); escondido, a recusa (a compra sem moedas e a venda à loja sem prata) diz o preço da mesa e não o mostra ({'sim' if recusa else 'NÃO'}); "
-                f"(o conserto G) a venda que o mostra e firma o grau de comércio fecha a frase do Olho com ponto antes da do grau ({'sim' if ponto else 'NÃO'})" + ('' if ok else ' FALHA'))
+                f"(o conserto G) a venda que o mostra e firma o grau de comércio fecha a frase do Olho com ponto antes da do grau ({'sim' if ponto else 'NÃO'}); "
+                f"(o conserto H) a compra que o desperta e firma o grau de comércio diz o dom que acordou, com ponto, antes do grau ({'sim' if compra else 'NÃO'})" + ('' if ok else ' FALHA'))
 
 
 def _mesa_escondida():
@@ -853,6 +865,76 @@ def _grau_depois_da_obra():
             if xp is None: ok = ok and q['maestria'].get(of) == 6 and i_m >= 0 and not contas and nivel.experiencia(q) == 40 and not re.search(r'(?<!\.)\.\.(?!\.)', t); continue
             ok = ok and q['maestria'].get(of) == 6 and len(contas) >= 2 and int(contas[-1]) == nivel.experiencia(q) and i_m > t.find('de experiência (') >= 0
     return ok
+
+
+@contextlib.contextmanager
+def _na_cd(m=0):
+    """(o conserto H) SÓ NA PROVA: o dado de verdade é rolado e anotado, e as faces são postas (comuns, de 2 a 18: nenhum dado especial) para o total dar a CD + m, com o dom escondido
+    dentro: com m menor que o dom, sem ele a obra sairia pior (o dom decide)"""
+    import teste
+    real = teste.rola
+    def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, bonus=None):
+        r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, rotulo=rotulo, bonus=bonus)
+        f = max(4, min(36, contra + m - (r['bonus'] + r['pena'] + mais + dom))); r['dados'] = [[f // 2], [f - f // 2]]
+        r['total'] = f + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra
+        if dom: r['fez'] = r['total'] >= contra and r['total'] - dom < contra
+        return r
+    teste.rola = rola
+    try: yield
+    finally: teste.rola = real
+
+
+def _dom_que_decide_na_obra():
+    """(o conserto H) O DOM ESCONDIDO QUE DECIDE A OBRA, nas quatro (a forja, o amuleto, a leva da alquimia e a gravação do encanto; as Incomuns, com o Grande Dom escondido e o dado na
+    CD: sem o dom, a obra sairia pior), no remate que firma o Treinado (o grau sem feito): o dom decide; a frase dele vem depois de '. ' (antes, na forja, no amuleto e na leva, colava na
+    linha da obra sem ponto: 'i0003 Foi o dom'); nenhum ponto dobrado; e o grau sai certo: com o teto do dia cheio (sem a frase da experiência), na mesma linha, logo depois da frase do
+    dom; com a experiência normal, por último, numa linha só dele. Devolve (passou, a frase)"""
+    import re, oficio, alquimia, encanto, talento, provas_oficio as PO, tabelas_oficio as O
+    res = []; dd = re.compile(r'(?<!\.)\.\.(?!\.)')
+    for of, obra, nome in (('forja', 'peça', 'a forja'), ('encanto', 'peça', 'o amuleto'), ('alquimia', 'leva', 'a leva'), ('encanto', 'gravação', 'a gravação')):
+        bons = []
+        for xp in (40, None):                       # None: o teto do dia já cheio
+            E = PO.oficina_de_prova(5, nivel=3, afinidade=90, mao=0); quem = E['gente']['eu']['nome']
+            peca = PO.espada(1) if of == 'forja' else oficio.molde('amuleto', 1, 'Amuleto de prova') if obra == 'peça' else None
+            estado.aplica(E, 'gera', [['pessoa', 'eu', f'maestria.{of}', 'poe', 2], ['lugar', 'vila', O.BANCA[of], 'poe', 4]] + ([['item', 'nasce', item('arma', 1, familia='espada', dono='eu')]] if obra == 'gravação' else []), texto='a prova')
+            iid = f"i{E['itens']['seq']:04d}"
+            _mestre(E, [['pessoa', 'eu', 'treino.' + of, 'poe', O.OFICIO_BLOCOS[4] + 5], ['pessoa', 'eu', 'dom', 'poe', {of: 2}]] + ([['pessoa', 'eu', 'feitico', 'aprende', 'luz']] if obra == 'gravação' else []))
+            E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = 40          # (SÓ NO BANCO)
+            if xp is None: E['gente']['eu'].setdefault('marca', {})['xp_dia'] = [E['relogio']['dia'], TD.XP_DIA]      # (SÓ NO BANCO) o teto do dia já cheio
+            mat = oficio.materia_da_obra(E, 'eu', peca) if peca else alquimia.materia_leva('cura', 1) if obra == 'leva' else encanto.essencia(1)
+            estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in mat.items()], onde='vila', texto='a matéria')
+            R = (quieto(oficio.forjar, E, 'eu', peca, blocos=0) if peca else quieto(alquimia.fazer, E, 'eu', 'cura', 1, blocos=0) if obra == 'leva'
+                 else quieto(encanto.gravar, E, 'eu', iid, 'luz', blocos=0))
+            _mestre(E, [['obra', R['obra'], 'blocos', 'poe', E['itens']['obras'][R['obra']]['pede']]])
+            with _na_cd(0): R = quieto(oficio.remata, E, R['obra'])
+            t = R['texto']; ls = t.split('\n'); lo = next((l for l in ls if 'Foi o dom' in l), ''); g = f"MAESTRIA: Treinado em {of}"
+            grau = (lo == ls[-1] and lo.endswith(f"nas mãos de {quem}. {g}") if xp is None
+                    else lo.endswith(f"nas mãos de {quem}.") and ls[-1].startswith(g + ' (') and sum('MAESTRIA' in l for l in ls) == 1)
+            bons.append(bool(R.get('rolagem')) and talento.decidiu(R['rolagem']) and E['gente']['eu']['maestria'].get(of) == 4 and t.count('Foi o dom') == 1 and '. Foi o dom' in t
+                        and not dd.search(t) and grau and (xp is not None or nivel.experiencia(E['gente']['eu']) == 40))
+        res.append((nome, bons))
+    ok = all(all(b) for _, b in res)
+    return ok, ("(o conserto H) o dom escondido que decide a obra (a experiência normal / o teto do dia cheio): a frase do dom depois de ponto, sem ponto dobrado, e o grau por último, numa "
+                "linha só dele, ou na mesma linha, logo depois do dom: " + ', '.join(f"{nome} {'/'.join('sim' if x else 'NÃO' for x in b)}" for nome, b in res) + ('' if ok else ' FALHA'))
+
+
+def _tratar_com_dom():
+    """(o conserto H) O TRATAR DE QUEM TEM O DOM DA CURA: a frase do dom fecha com ponto, e nem o fim da saída nem o grau de cura que firma ('. MAESTRIA') põem outro (antes, 'é um dom..' e
+    'é um dom.. MAESTRIA'): no tratar em que o dom se mostra, no que firma o Treinado em cura e no de depois de mostrado. Devolve (passou, a frase)"""
+    import re, magia_mundo as MM, provas_magia as PMg, tabelas_magia_mundo as W, tabelas_mundo as TMu, talento
+    dd = re.compile(r'(?<!\.)\.\.(?!\.)'); res = []
+    for caso in ('mostra', 'grau', 'visto'):
+        E = PMg.vila(prata=300)
+        PMg.gente(E, 'cur', 'Celsa', maestria={'cura': W.TRATAR_MAO[0]}, carga={'remédio': 2}, dom={'cura': 1}, **({'marca': {'dom_visto': 1}} if caso == 'visto' else {}))
+        if caso == 'grau':                          # os blocos de cura a um do grau seguinte (o tratar soma 1 bloco de treino.cura)
+            g = min(k for k in TMu.MAESTRIA_BLOCOS if k > W.TRATAR_MAO[0])
+            _mestre(E, [['pessoa', 'cur', 'treino.cura', 'poe', talento.pede(E['gente']['cur'], 'cura', TMu.MAESTRIA_BLOCOS, g) - 1]], 'os blocos')
+        E['gente']['eu']['pv'] -= 30; _mestre(E, [['ferida', 'eu', 'abre', 'braços', False]], 'ferido')          # (SÓ NO BANCO)
+        t = quieto(MM.tratar, E, 'cur', 'eu'); fim = f"é um dom. MAESTRIA: {T.MAESTRIAS[g]} em cura (" if caso == 'grau' else 'é um dom.'
+        res.append(bool(talento.visto(E['gente']['cur'])) and not dd.search(t) and t.endswith('.') and (fim in t and E['gente']['cur']['maestria'].get('cura') == g if caso == 'grau' else t.endswith(fim)))
+    ok = all(res)
+    return ok, (f"(o conserto H) o tratar de quem tem o dom da cura fecha a frase do dom com um ponto só (no que o mostra, no que firma o grau de cura, no de depois): "
+                + '/'.join('sim' if x else 'NÃO' for x in res) + ('' if ok else ' FALHA'))
 
 
 def _bate(t, q, nv0):
