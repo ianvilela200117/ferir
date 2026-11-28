@@ -732,7 +732,8 @@ def _remata_valor(E, o):
         if cheios: it['cheios_livres'] = cheios
         if fx.get('sinete') and not dons.calado(E, pid): it['sinete'] = pid              # o SINETE: a peça leva o nome de quem a forjou (o conserto da fase 3: a Jura do Nome Calado, nenhuma peça o leva)
         if degrau: it['degrau'] = True                       # o DEGRAU EMPRESTADO: um efeito dela pode ser da força de cima (só em peça de até 3 efeitos)
-        faixa_txt = _diz_faixa(x, ce, c['teto'], prumo, it, perdidos=perdidos, molde_cheio=any(e.get('cheio') for e in do_molde))
+        xt, ct = (x, ce) if raro_fez is not None else saida(r['total'], prumo)      # (a conferência do Dia 59) o prumo escondido que não decidiu fica fora do texto (a mesa e a história); o que decidiu se conta, com a frase do dom
+        faixa_txt = _diz_faixa(xt, ct, c['teto'], prumo_r if raro_fez is not None else prumo, it, perdidos=perdidos, molde_cheio=any(e.get('cheio') for e in do_molde))
         if faixa_txt: como += f"; {faixa_txt}"
         if x['como']: como += f"; {x['como']}"
         if nid and L[nid].get('de'): it['nucleo_de'] = L[nid]['de']

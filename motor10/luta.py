@@ -244,6 +244,10 @@ def _raro(f): return _dons(f).get('raro')
 def _jura(f): return None if f.get('jura_quebrou') else _dons(f).get('jura')
 def _fdom(f, k): return k in (_dons(f).get('feitos') or ())
 def _vicio(f, k): return k in (_dons(f).get('vicios') or ())
+def _fol_visto(f):
+    """(a conferência do Dia 59) o fôlego como vai à mesa (agora, máximo): o Fôlego de Mula escondido que ainda não decidiu fica fora (os +2), como a Mana do dom escondido (mana_vista)"""
+    m = TD.FOLEGO_MULA if _raro(f) == 'folego_mula' and not _dons(f).get('visto') and not f.get('raro_fez') else 0
+    return max(f['fol'] - m, 0), f['folmax'] - m
 def _caido_meu(S, f): return any(o is not f and o['lado'] == f['lado'] and o['estado'] == 'caido' for o in S['L'])      # há um caído vivo do lado dele (a Última Guarda)
 def _feriu(a, e):
     """(fase 3) FERIRAM: quem tirou PV deste lutador na luta inteira (o golpeado de hoje zera a cada rodada e não serve): a experiência do inimigo vencido"""
@@ -1117,7 +1121,7 @@ def _decide(S, f, pagou):
     custo = w['folego'] + (0 if pagou else _peso(S, f))
     if acao == 'folego' and f['fol'] >= f['folmax']:        # A ORDEM DE TOMAR FÔLEGO ACABA QUANDO O FÔLEGO ENCHE: daí em diante segura (bate em quem chega), e a luta para e pergunta
         acao = 'segurar'; (S['ordens'].get(f['nome']) or {}).update(acao='segurar')
-        _para(S, f, f"{f['nome']} recuperou o fôlego ({f['fol']}/{f['folmax']}): a ordem de tomar fôlego acabou, e agora segura até nova ordem", so_controlado=True)
+        _para(S, f, f"{f['nome']} recuperou o fôlego ({'/'.join(map(str, _fol_visto(f)))}): a ordem de tomar fôlego acabou, e agora segura até nova ordem", so_controlado=True)      # (a conferência do Dia 59) sem o dom escondido
     if acao in ('atar', 'animar') and f.get('controla'):     # (fase 1b) as ordens de uma vez: atar [ALIADO] e animar (o Escudo que Conta); depois, volta a ordem de antes
         ant = o.get('antes')
         if ant: S['ordens'][f['nome']] = ant
@@ -1292,7 +1296,8 @@ def _turno(S, f):
         if ac[0] in ('golpe', 'anda', 'sopro', 'lanca', 'hab') and not pagou: pagou = True; f['fol'] -= _peso(S, f)      # a armadura cobra o fôlego dela também na rodada em que se lança
         if ac[0] == 'folego':
             g = rola(T.TOMA_FOLEGO[0]) + T.TOMA_FOLEGO[1]; tinha = max(f['fol'], 0); f['fol'] = min(f['folmax'], tinha + g); f['resguardo'] = True
-            diz(S, f"  {f['nome']} toma fôlego (+{f['fol'] - tinha}: {f['fol']}/{f['folmax']})" if f['fol'] > tinha else f"  {f['nome']} se resguarda (o fôlego já está cheio: {f['fol']}/{f['folmax']})")
+            fv, fm = _fol_visto(f); fv0 = max(tinha - (f['folmax'] - fm), 0)      # (a conferência do Dia 59) a mesa conta o fôlego sem o dom escondido
+            diz(S, f"  {f['nome']} toma fôlego (+{fv - fv0}: {fv}/{fm})" if f['fol'] > tinha else f"  {f['nome']} se resguarda (o fôlego já está cheio: {fv}/{fm})")
         elif ac[0] == 'levanta': f['chao'] = False; diz(S, f"  {f['nome']} se levanta" + (' (com a perna presa: não sai do lugar)' if f['preso'] else ''))
         elif ac[0] == 'pega': f['sem_arma'] = False; diz(S, f"  {f['nome']} apanha a arma")
         elif ac[0] == 'recarrega': f['recarga'] -= 1
@@ -1567,8 +1572,8 @@ def situacao(S):
         for f in S['L']:
             if f['lado'] != lado: continue
             oa = _oa(f); est = dict(pe='no chão' if f['chao'] else 'de pé', caido='CAIU', morto='MORREU', fugiu='fugiu', rendido='rendeu-se', saiu='saiu')[f['estado']]
-            fer = ', '.join(_parte(f, p) + (' (grave)' if g else '') for p, g in f['feridas'])
-            L.append(f"  {f['nome']:<22} {est:<8} PV {max(f['pv'], 0):>4}/{f['pvmax']:<4} fôlego {max(f['fol'], 0):>2}/{f['folmax']:<2} casa {f['x']:>3}"
+            fer = ', '.join(_parte(f, p) + (' (grave)' if g else '') for p, g in f['feridas']); fv, fm = _fol_visto(f)      # (a conferência do Dia 59) o fôlego sem o dom escondido
+            L.append(f"  {f['nome']:<22} {est:<8} PV {max(f['pv'], 0):>4}/{f['pvmax']:<4} fôlego {fv:>2}/{fm:<2} casa {f['x']:>3}"
                      + (f" · feridas: {fer}" if fer else '') + (f" · sangrando ({f['sangra'][0]} por rodada)" if f['sangra'] and f['estado'] == 'pe' else '')
                      + (' · fraquejou' if f['abalado'] else '') + (' · no chão' if f['chao'] and f['estado'] != 'pe' else '') + (' · sem a arma' if f['sem_arma'] else '') + (' · perna presa: não sai do lugar' if f['preso'] and f['estado'] == 'pe' else '')
                      + (f" · com veneno ({f['veneno'][0]} por rodada)" if f.get('veneno') and f['estado'] == 'pe' else '') + (f" · {f['agarrado']} não solta" if f['estado'] == 'pe' and _agarrado(S, f) else '')

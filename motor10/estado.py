@@ -1520,7 +1520,8 @@ def _desfaz_pago(E, pid, efeitos):
         if len(x) == 5 and list(x[:4]) == ['pessoa', pid, 'idade', 'poe'] and _int(q.get('idade')) and x[4] == q['idade'] + 1: return True
         if len(x) == 3 and x[0] == 'item' and x[2] == 'some':
             it = E['itens']['itens'].get(x[1]) if isinstance(x[1], str) else None
-            if isinstance(it, dict) and it.get('tipo') == 'nucleo' and it.get('dono') == pid and (it.get('cat') or 0) >= 3: return True
+            if isinstance(it, dict) and it.get('tipo') == 'nucleo' and it.get('dono') == pid and (it.get('cat') or 0) >= 3 \
+                    and x[1] not in {o.get('nucleo') for o in E['itens'].get('obras', {}).values()}: return True      # (a conferência do Dia 59) o núcleo de uma obra aberta não paga
     return False
 
 
@@ -1573,7 +1574,7 @@ def _dons_evento_erro(E, ensaio, tipo, efeitos):
     if tipo != 'mestre':                                    # (o conserto da fase 3) desfazer a jura por vontade custa um ano de vida ou um núcleo Épico ou melhor, NO MESMO EVENTO
         for ef in efeitos:
             if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] == 'juramento' and ef[3] == 'desfaz' and not _desfaz_pago(E, ef[1], efeitos):
-                return f'desfazer a jura custa {TD.JURA_DESFAZ}, no mesmo evento (["pessoa", id, "idade", "poe", a idade +1] ou ["item", NÚCLEO, "some"])'
+                return f'desfazer a jura custa {TD.JURA_DESFAZ}, no mesmo evento (["pessoa", id, "idade", "poe", a idade +1] ou ["item", NÚCLEO, "some"], o núcleo fora de obra aberta)'
     for ef in efeitos:
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[:2] == ['mundo', 'feitos'] and isinstance(ef[4], dict):
             velho = ((E.get('mundo') or {}).get('feitos') or {}).get(ef[2])
@@ -2090,9 +2091,9 @@ def lutador(E, pid, visivel=False, **mais):
     if any(isinstance(x, dict) and x.get('chave') == 'imortal' and isinstance(x.get('gasto'), dict) and x['gasto'].get('dia') == dia
            for it in E['itens']['itens'].values() if it.get('dono') == pid for x in it.get('efeitos') or []): d['salvo_dia'] = True
     import dons                                             # (a parte 2, fase 3) o dom raro (e se já se mostrou), a jura, os dons de feito, os vícios, os usos do dia, o sinal das feridas
-    for k in ('dom_raro', 'juramento', 'dons_feito', 'vicios'):
-        if p.get(k): d[k] = copy.deepcopy(p[k])
-    if p.get('dom_raro'): d['marca'] = {x: m[x] for x in ('raro_visto', 'raro_n') if x in m}
+    for k in ('dom_raro', 'juramento', 'dons_feito', 'vicios'):        # (a conferência do Dia 59) a ficha da MESA (visivel) só leva o dom raro que já se mostrou
+        if p.get(k) and not (k == 'dom_raro' and visivel and not m.get('raro_visto')): d[k] = copy.deepcopy(p[k])
+    if d.get('dom_raro'): d['marca'] = {x: m[x] for x in ('raro_visto', 'raro_n') if x in m}
     if m.get('osso') == dia: d['osso_dia'] = True
     if dons.usos_hoje(E, p, 'voz_dobra'): d['voz_dia'] = dons.usos_hoje(E, p, 'voz_dobra')
     if dons.usos_hoje(E, p, 'maos_puxam'): d['maos_dia'] = dons.usos_hoje(E, p, 'maos_puxam')

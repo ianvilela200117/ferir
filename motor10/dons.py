@@ -260,6 +260,8 @@ def pagamento_desfaz(E, pid, como):
         if not isinstance(it, dict) or it.get('tipo') != 'nucleo': sys.exit(f'não há o núcleo "{iid}" no Livro de Itens')
         if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}: paga-se com o núcleo que se carrega")
         if (it.get('cat') or 0) < 3: sys.exit(f"{it['nome']} é {T.CATS[it.get('cat') or 0]}: desfazer a jura pede um núcleo Épico ou melhor")
+        ob = next((k for k, o in sorted(E['itens'].get('obras', {}).items()) if o.get('nucleo') == iid), None)      # (a conferência do Dia 59) o núcleo de uma obra aberta não paga (a obra quebraria)
+        if ob: sys.exit(f"{it['nome']} ({iid}) está dentro da obra {ob}: largue-a antes (`oficio.py larga {ob}`), ou pague com outro núcleo, ou com o ano. Nada mudou.")
         return [['item', iid, 'some']], f"{it['nome']} ({iid}), que some"
     sys.exit(f'desfazer a jura custa {TD.JURA_DESFAZ}: `dons.py desfaz ano` (a idade sobe um ano) ou `dons.py desfaz nucleo=ID` (um núcleo seu, Épico ou melhor, some). Nada mudou.')
 
@@ -470,10 +472,10 @@ def talento_fome(p, caminho, g):
 
 # ---------- o prumo dos dons na forja e no couro (só nos efeitos: nunca no total) ----------
 def _prumo_raro(p, oficio):
-    """o prumo do DOM RARO nesta obra (a Mão de Ourives +2; a Fome de Crescer +2 com o desejo aceso): (n, o nome), ou (0, None)"""
+    """o prumo do DOM RARO nesta obra (a Mão de Ourives +2; a Fome de Crescer +2 com o desejo aceso NESTE ofício): (n, o nome), ou (0, None)"""
     if oficio not in ('forja', 'couro'): return 0, None
     if raro(p) == 'mao_ourives': return TD.OURIVES, f"a Mão de Ourives +{TD.OURIVES}"
-    if fome_ativa(p): return TD.FOME_PRUMO, f"a Fome de Crescer +{TD.FOME_PRUMO}"
+    if fome_ativa(p) == oficio: return TD.FOME_PRUMO, f"a Fome de Crescer +{TD.FOME_PRUMO}"      # (a conferência do Dia 59) o prumo é o ganho no lugar do degrau: só quando o caminho do desejo é este ofício
     return 0, None
 
 
@@ -484,7 +486,7 @@ def prumo_oculto(E, pid, oficio):
 
 
 def prumo(E, pid, oficio):
-    """o prumo dos dons nesta obra que A MESA VÊ (soma com o das ferramentas e das habilidades, até 5): a Mão de Ourives +2 e a Fome de Crescer +2 (o desejo aceso), já mostradas
+    """o prumo dos dons nesta obra que A MESA VÊ (soma com o das ferramentas e das habilidades, até 5): a Mão de Ourives +2 e a Fome de Crescer +2 (o desejo aceso neste ofício), já mostradas
     (a escondida vai no prumo_oculto), a Jura do Ferro Dado +4, o Fogo Guardado +5 (uma obra por dia). Devolve (prumo, [nomes], usa_fogo)"""
     p = E['gente'][pid]; n = 0; quem = []; fogo = False
     if oficio not in ('forja', 'couro'): return 0, [], False

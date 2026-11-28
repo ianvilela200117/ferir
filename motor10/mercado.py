@@ -336,12 +336,11 @@ def comprar_peca(E, pid, iid):
         sys.exit(f"{it['nome']} ({iid}) não está na prateleira {estado.de(E, lid)}" + (f": é de {E['gente'][it['dono']]['nome']}" if it.get('dono') in E['gente']
                  else ': está no chão, não é da loja (quem fica com ela entra por evento do Mestre)' if it.get('onde') == lid and it.get('solto')
                  else f": a loja só negocia arma, armadura, escudo, foco, amuleto, escrito e gazua, até o {T.CATS[M.PECA_LOJA_ATE]}" if it.get('onde') == lid else ''))
-    prata = preco_peca(it); ps = _passos(E, pid, iid); liga = _liga(p)
-    if liga: prata = max(1, math.ceil(round(valor(it) * (1 + liga), 6)))      # (fase 3) o fardo do Olho de Liga: a cara o entrega, a loja cobra 2,5 pontos a mais
-    if ps:                                                  # (fase 2) o regateio da prateleira (a Língua de Feira do Perito): até dois passos de 5 pontos
-        import tabelas_habilidades as HT, fala
-        prata = max(1, math.ceil(round(valor(it) * (1 - HT.PASSO_PRECO * min(ps, HT.PASSOS_COMPRA) + liga), 6)))
-    if p['moedas'] < prata: sys.exit(f"{_diz_peca(it)} custa {_m(prata)} de prata; {p['nome']} tem {_m(p['moedas'])}")
+    ps = _passos(E, pid, iid); prata = preco_peca_de(E, pid, it, passos=ps)      # (fase 3) o fardo do Olho de Liga: a cara o entrega; (fase 2) o regateio da prateleira (a Língua de Feira do Perito)
+    if ps: import fala
+    if p['moedas'] < prata:                                 # (a conferência do Dia 59) a recusa diz o preço da mesa: o fardo do Olho de Liga escondido não aparece, e o dom não se mostra nela
+        mesa = preco_peca_de(E, pid, it, vista=True, passos=ps)
+        sys.exit(f"{_diz_peca(it)} custa {_m(mesa)} de prata; {p['nome']} tem {_m(p['moedas'])}" + (': o mercador não fecha por esse preço' if p['moedas'] >= mesa else ''))
     ef = [['pessoa', pid, 'moedas', 'soma', -prata], ['estoque', lid, 'prata', 'soma', prata], ['item', iid, 'dono', 'poe', pid],
           ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} comprou {_em(E, lid)}, por {_m(prata)} de prata"]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
     import dons
@@ -353,10 +352,22 @@ def comprar_peca(E, pid, iid):
     return dict(item=iid, prata=prata, texto=txt + (sobe(E, pid) or '.') + (f" {ac[:1].upper() + ac[1:]}." if ac else ''))
 
 
-def _liga(p):
-    """(fase 3) os pontos a mais que a loja cobra de quem tem o Olho de Liga (o fardo: a cara o entrega)"""
+def _liga(p, vista=False):
+    """(fase 3) os pontos a mais que a loja cobra de quem tem o Olho de Liga (o fardo: a cara o entrega); na conta da MESA (`vista`: a conferência do Dia 59), só depois de mostrado"""
     import dons
-    return dons.TD.LIGA if dons.raro(p) == 'olho_liga' else 0.0
+    return dons.TD.LIGA if dons.raro(p) == 'olho_liga' and (dons.visto(p) or not vista) else 0.0
+
+
+def preco_peca_de(E, pid, it, vista=False, passos=0):
+    """(a conferência do Dia 59) o que a loja pede DESTA pessoa por esta peça (o comprar_peca cobra; a prateleira do `ver` mostra, `vista`): o preço de tabela, com o regateio
+    ganho hoje (até dois passos de 5 pontos) e o fardo do Olho de Liga (no negócio, sempre; na conta da mesa, só depois de mostrado)"""
+    import tabelas_habilidades as HT
+    lg = _liga(E['gente'][pid], vista); rg = HT.PASSO_PRECO * min(passos, HT.PASSOS_COMPRA) if passos else 0
+    return max(1, math.ceil(round(valor(it) * (1 - rg + lg), 6))) if lg or rg else preco_peca(it)
+
+
+def _pct(x): return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else _n(x * 100, 1) + '%'      # (a conferência do Dia 59) 40% · 37,5%
+def parte_peca_vista(p): return parte_peca(p, vista=True) - _liga(p, vista=True)      # (a conferência do Dia 59) a parte das peças que a mesa mostra: com o fardo do Olho de Liga já mostrado
 
 
 def vender_peca(E, pid, iid, quebra=False):
@@ -529,7 +540,7 @@ def ver(E, pid):
     if not pop: return [f"**{l['nome']}:** não há mercado aqui (lugar sem povo contado: não se compra nem se vende)."]
     carga = p.get('carga', {}); itens = E['itens']['itens']
     L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa {C.COMPRA - 1:.0%} a mais · "
-         f"a loja paga {parte(p, vista=True):.0%} do preço pelos bens e {parte_peca(p, vista=True):.0%} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))})"]
+         f"a loja paga {parte(p, vista=True):.0%} do preço pelos bens e {_pct(parte_peca_vista(p))} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))})"]
     tem = [b for b in C.bens() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
     if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
@@ -544,15 +555,16 @@ def ver(E, pid):
         quer = alvo_pecas(E, lid); tem_cat = {}
         for it in loja.values(): tem_cat[it['cat']] = tem_cat.get(it['cat'], 0) + 1
         cheia = [f"{estado.tantos(n - quer.get(c, 0), 'peça ' + FEM[c], 'peças ' + _cats(c))} além das {quer.get(c, 0)} que ela quer ter" for c, n in sorted(tem_cat.items()) if n > quer.get(c, 0)]
-        L += ['', '**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre)'
+        L += ['', '**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre'
+              + (f"; para {p['nome']}, {_n(_liga(p, vista=True) * 100, 1)} pontos a mais: o fardo do Olho de Liga" if _liga(p, vista=True) else '') + ')'
               + (f". A loja está farta: tem {' e '.join(cheia)}" if cheia else '') + ':']; novas = {}; outras = []
-        for i, it in loja.items():
-            if it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], preco_peca(it)), []).append(f"{i} {it['nome']}")
-            else: outras.append(f"- {i} {_diz_peca(it)}: {_m(preco_peca(it))} de prata")
+        for i, it in loja.items():                          # (a conferência do Dia 59) o preço que o comprar_peca cobra desta pessoa (o Olho de Liga já mostrado conta o fardo; o escondido, não)
+            if it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], preco_peca_de(E, pid, it, vista=True)), []).append(f"{i} {it['nome']}")
+            else: outras.append(f"- {i} {_diz_peca(it)}: {_m(preco_peca_de(E, pid, it, vista=True))} de prata")
         L += [f"- novas, a {_m(pr)} de prata cada ({T.CATS[cat]}): " + ' · '.join(v[:14]) + (f' · e mais {len(v) - 14}' if len(v) > 14 else '') for (cat, pr), v in sorted(novas.items())]
         L += outras[:8] + ([f"- ... e mais {estado.tantos(len(outras) - 8, 'peça gasta', 'peças gastas')}"] if len(outras) > 8 else [])
     minhas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and _e_peca(it)]
-    if minhas: L += ['', f'**As suas peças** (o que a loja paga: {parte_peca(p, vista=True):.0%} do valor; {1 - C.FARTA:.0%} a menos por peça igual que ela já tem, e por peça da mesma categoria além das que quer ter; a que está em uso não se vende sem guardar): '
+    if minhas: L += ['', f'**As suas peças** (o que a loja paga: {_pct(parte_peca_vista(p))} do valor; {1 - C.FARTA:.0%} a menos por peça igual que ela já tem, e por peça da mesma categoria além das que quer ter; a que está em uso não se vende sem guardar): '
                      + ' · '.join(f"{i} {_diz_peca(it)}{' EM USO' if it.get('uso') else ''}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in minhas[:8]) + (f' · e mais {len(minhas) - 8}' if len(minhas) > 8 else '')]
     L += ['', 'Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM N|tudo` · `mercado.py vender tudo` (a cesta: um troco só) · `mercado.py comprar ITEM` · `mercado.py vender ITEM` · `mercado.py preco BEM N` (só olha)']
     return L
