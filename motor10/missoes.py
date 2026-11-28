@@ -47,9 +47,9 @@ def texto(E, m):
     if t == 'caça': return f"matar {estado.tantos(m['n'], (estado.especie(a) or {}).get('nome', a), (estado.especie(a) or {}).get('plural'))}" + (f" {estado.em(E, m['ermo'])}" if m.get('ermo') in E['lugares'] else '')
     if t == 'entrega': return f"trazer {m['n']} de {estado.nome_bem(a)} a {_quem(E, m['de'])}"
     tc = toca(E, m) if t == 'limpar' else None
-    if tc:                                                  # (a conferência do Dia 59) a horda: "limpar a toca dos goblins do Souto das Águas, até o chefe da toca" (era "limpar goblin, até o chefe do fundo")
-        import tabelas_criaturas as TC
-        return f"limpar {(E['lugares'][tc[1]].get('covil') or {}).get('nome') or (TC.COVIS.get(tc[2]) or {}).get('nome') or 'a toca'} {estado.de(E, tc[1])}, até o chefe da toca"
+    if tc:                                                  # (a conferência do Dia 59) a horda: "limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali" (era "limpar goblin, até o chefe do fundo";
+        import tabelas_criaturas as TC                      # na junção ao jogo, "até o chefe da toca" virou "até não sobrar goblin ali": é o que o confere pede, a toca sem cabeças, e o chefe cai ou foge com ela)
+        return f"limpar {(E['lugares'][tc[1]].get('covil') or {}).get('nome') or (TC.COVIS.get(tc[2]) or {}).get('nome') or 'a toca'} {estado.de(E, tc[1])}, até não sobrar {(estado.especie(tc[2]) or {}).get('nome', tc[2])} ali"
     if t == 'limpar': return f"limpar {E['lugares'][a]['nome'] if a in E['lugares'] else a}, até o chefe do fundo"
     if t == 'matar': return f"acabar com {m.get('nome_alvo') or a}"
     if t == 'escolta': return f"levar {_quem(E, m['quem_vai'])} até {E['lugares'][a]['nome'] if a in E['lugares'] else a}, vivo"

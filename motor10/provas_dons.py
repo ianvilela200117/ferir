@@ -812,7 +812,7 @@ def _frase_da_subida():
     return ok, (f"a frase do ato: no feito do cânone, a subida e o dom que acordou ({'sim' if canone else 'NÃO'}); no grau novo do treino, a experiência ({'sim' if treino else 'NÃO'}); "
                 f"(a conferência do Dia 59) na obra com o feito primeiro, uma frase só com a experiência dos dois, igual ao estado ({'sim' if obra else 'NÃO'}); no bloco da masmorra que firma o grau de manha "
                 f"({'sim' if bloco else 'NÃO'}); no amuleto ({'sim' if amuleto else 'NÃO'}); (o conserto F) na volta da luta, o PV do personagem é o do estado, com o da subida ({'sim' if pv_luta else 'NÃO'}); "
-                f"o grau que firma depois da obra (o Mestre na forja, no amuleto, na leva da alquimia e na gravação Épicos) sai por último, e a última conta é a do estado ({'sim' if grau_fim else 'NÃO'})") + ('' if ok else ' FALHA')
+                f"o grau que firma depois da obra (o Mestre na forja, no amuleto, na leva da alquimia e na gravação Épicos) sai por último, e a última conta é a do estado; com o teto do dia cheio, na mesma linha e sem o ponto dobrado ({'sim' if grau_fim else 'NÃO'})") + ('' if ok else ' FALHA')
 
 
 def _pv_da_luta():
@@ -834,13 +834,14 @@ def _grau_depois_da_obra():
     import re, oficio, alquimia, encanto, provas_oficio as PO, tabelas_oficio as O
     ok = True
     for of, obra in (('forja', 'peça'), ('encanto', 'peça'), ('alquimia', 'leva'), ('encanto', 'gravação')):
-        for xp in (40, 90):
+        for xp in (40, 90, None):                   # (a junção ao jogo) None: o teto do dia já cheio; sem a frase da experiência, o grau vai na mesma linha, sem o ponto dobrado
             if of == 'forja': E = PO.oficina_de_prova(21, nivel=4, afinidade=90, mao=4); peca = PO.espada(3)
             else:
                 E = PO.oficina_de_prova(5, nivel=3, afinidade=90, mao=0); peca = oficio.molde('amuleto', 3, 'Amuleto de prova') if obra == 'peça' else None      # (o conserto G) a leva Épica de cura; a espada Épica em que se grava a luz
                 estado.aplica(E, 'gera', [['pessoa', 'eu', f'maestria.{of}', 'poe', 4], ['lugar', 'vila', O.BANCA[of], 'poe', 4]] + ([['item', 'nasce', item('arma', 3, familia='espada', dono='eu')]] if obra == 'gravação' else []), texto='a prova')
             iid = f"i{E['itens']['seq']:04d}"
-            _mestre(E, [['pessoa', 'eu', 'treino.' + of, 'poe', O.OFICIO_BLOCOS[6] + 5]] + ([['pessoa', 'eu', 'feitico', 'aprende', 'luz']] if obra == 'gravação' else [])); E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = xp      # (SÓ NO BANCO)
+            _mestre(E, [['pessoa', 'eu', 'treino.' + of, 'poe', O.OFICIO_BLOCOS[6] + 5]] + ([['pessoa', 'eu', 'feitico', 'aprende', 'luz']] if obra == 'gravação' else [])); E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = xp if xp is not None else 40      # (SÓ NO BANCO)
+            if xp is None: E['gente']['eu'].setdefault('marca', {})['xp_dia'] = [E['relogio']['dia'], TD.XP_DIA]      # (SÓ NO BANCO) o teto do dia já cheio
             nid = None
             if O.pede_nucleo(3): estado.aplica(E, 'gera', [['item', 'nasce', dict(tipo='nucleo', cat=3, nome='Núcleo Épico de prova', dur=[1, 1], dono='eu', onde=None, de='bicho de prova', historia=[])]], texto='o núcleo'); nid = f"i{E['itens']['seq']:04d}"
             if obra != 'gravação': estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in (oficio.materia_da_obra(E, 'eu', peca) if peca else alquimia.materia_leva('cura', 3)).items()], onde='vila', texto='a matéria')
@@ -849,6 +850,7 @@ def _grau_depois_da_obra():
             _mestre(E, [['obra', R['obra'], 'blocos', 'poe', E['itens']['obras'][R['obra']]['pede'] if obra == 'gravação' else O.blocos(3)]])
             with PO.com_dados([20, 20], [20, 20]): R = quieto(oficio.remata, E, R['obra'])
             t = R['texto']; q = E['gente']['eu']; contas = re.findall(r'\((\d+) de 100\)', t); i_m = t.find(f'MAESTRIA: Mestre em {of}')
+            if xp is None: ok = ok and q['maestria'].get(of) == 6 and i_m >= 0 and not contas and nivel.experiencia(q) == 40 and not re.search(r'(?<!\.)\.\.(?!\.)', t); continue
             ok = ok and q['maestria'].get(of) == 6 and len(contas) >= 2 and int(contas[-1]) == nivel.experiencia(q) and i_m > t.find('de experiência (') >= 0
     return ok
 
