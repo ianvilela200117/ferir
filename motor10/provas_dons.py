@@ -622,7 +622,8 @@ def dn7(n):
              "(o conserto) a Mão de Ourives na forja e o Olho de Liga na loja também; todo caminho que dá experiência diz a subida e o dom que acordou; "
              "(a conferência do Dia 59) o dom escondido fica fora dos números da mesa (a ficha, o painel da luta, a subida posta, o texto da obra, a prateleira); "
              "(o conserto E) o Couro de Bigorna escondido não se nomeia, e se mostra quando o fardo pesa; "
-             "(o conserto F) nem a recusa da venda nem os dias de repouso da ferida mostram o escondido; a volta da luta e o grau que firma depois da obra dizem a conta do estado",
+             "(o conserto F) nem a recusa da venda nem os dias de repouso da ferida mostram o escondido; a volta da luta e o grau que firma depois da obra dizem a conta do estado; "
+             "(o conserto G) a leva da alquimia e a gravação também, e na venda a frase do Olho de Liga fecha com ponto antes da do grau",
              ' · '.join(linhas) + f" · o Sangue Largo na primeira subida: {'sim' if sl else 'NÃO'} · o desperto nasce mostrado: {'sim' if desp else 'NÃO'} · {ou_txt} · {ol_txt} · {fr_txt} · {me_txt} · {co_txt}",
              ok and sl and desp and ou and ol and fr and me and co)]
 
@@ -702,9 +703,15 @@ def _liga_se_mostra():
     try: quieto(mercado.vender_peca, E3, 'eu', i3); venda = False
     except SystemExit as x: venda = f"não paga {mercado._m(v_mesa)} " in str(x) and v_neg < v_mesa and not dons.visto(E3['gente']['eu'])
     recusa = recusa and venda
-    ok = mesa and mostrou and depois and pratel and cab and recusa
+    # (o conserto G) a venda à loja que mostra o Olho escondido e firma o Iniciante em comércio: a frase do Olho fecha com ponto, e a do grau vem depois dela, sem colar
+    import tabelas_mercado as C
+    E4 = PMc.vila(22); pc = item('arma', 1, 'Martelo de prova', familia='martelo', dono='eu'); pc['historia'] = ['a prova']
+    _mestre(E4, [['pessoa', 'eu', 'dom_raro', 'poe', 'olho_liga'], ['item', 'nasce', pc], ['pessoa', 'eu', 'treino.comércio', 'poe', C.COMERCIO_DIAS[2] - 1], ['estoque', 'vila', 'prata', 'soma', 1000]])
+    t4 = quieto(mercado.vender_peca, E4, 'eu', f"i{E4['itens']['seq']:04d}")['texto']; ponto = dons.visto(E4['gente']['eu']) and 'pelas peças). MAESTRIA: Iniciante em comércio' in t4
+    ok = mesa and mostrou and depois and pratel and cab and recusa and ponto
     return ok, (f"o Olho de Liga escondido: a mesa sem o fardo ({'sim' if mesa else 'NÃO'}), mostrou-se no primeiro negócio com a leitura ({'sim' if mostrou else 'NÃO'}), e daí a mesa mostra o fardo ({'sim' if depois else 'NÃO'}): "
-                f"a prateleira diz o que a compra cobra ({'sim' if pratel else 'NÃO'}), e a parte das peças o desconta ({'sim' if cab else 'NÃO'}); escondido, a recusa (a compra sem moedas e a venda à loja sem prata) diz o preço da mesa e não o mostra ({'sim' if recusa else 'NÃO'})" + ('' if ok else ' FALHA'))
+                f"a prateleira diz o que a compra cobra ({'sim' if pratel else 'NÃO'}), e a parte das peças o desconta ({'sim' if cab else 'NÃO'}); escondido, a recusa (a compra sem moedas e a venda à loja sem prata) diz o preço da mesa e não o mostra ({'sim' if recusa else 'NÃO'}); "
+                f"(o conserto G) a venda que o mostra e firma o grau de comércio fecha a frase do Olho com ponto antes da do grau ({'sim' if ponto else 'NÃO'})" + ('' if ok else ' FALHA'))
 
 
 def _mesa_escondida():
@@ -805,7 +812,7 @@ def _frase_da_subida():
     return ok, (f"a frase do ato: no feito do cânone, a subida e o dom que acordou ({'sim' if canone else 'NÃO'}); no grau novo do treino, a experiência ({'sim' if treino else 'NÃO'}); "
                 f"(a conferência do Dia 59) na obra com o feito primeiro, uma frase só com a experiência dos dois, igual ao estado ({'sim' if obra else 'NÃO'}); no bloco da masmorra que firma o grau de manha "
                 f"({'sim' if bloco else 'NÃO'}); no amuleto ({'sim' if amuleto else 'NÃO'}); (o conserto F) na volta da luta, o PV do personagem é o do estado, com o da subida ({'sim' if pv_luta else 'NÃO'}); "
-                f"o grau que firma depois da obra (o Mestre na forja e no amuleto Épicos) sai por último, e a última conta é a do estado ({'sim' if grau_fim else 'NÃO'})") + ('' if ok else ' FALHA')
+                f"o grau que firma depois da obra (o Mestre na forja, no amuleto, na leva da alquimia e na gravação Épicos) sai por último, e a última conta é a do estado ({'sim' if grau_fim else 'NÃO'})") + ('' if ok else ' FALHA')
 
 
 def _pv_da_luta():
@@ -821,21 +828,25 @@ def _pv_da_luta():
 
 
 def _grau_depois_da_obra():
-    """(o conserto F) a obra Épica que firma o Mestre (o grau que pede o feito) no remate, na forja e no amuleto: a frase da obra (a experiência dela, a conta do evento da obra) vem antes, e a do
-    grau (que firma depois, com a conta de agora) por último; a última conta que se lê é a do estado. Antes, o grau saía antes e a última conta era a velha"""
-    import re, oficio, provas_oficio as PO, tabelas_oficio as O
+    """(o conserto F) a obra Épica que firma o Mestre (o grau que pede o feito) no remate: na forja, no amuleto e (o conserto G) na leva da alquimia e na gravação do encanto. A frase da obra (a
+    experiência dela, a conta do evento da obra) vem antes, e a do grau (que firma depois, com a conta de agora) por último; a última conta que se lê é a do estado. Antes, o grau saía antes e a
+    última conta era a velha"""
+    import re, oficio, alquimia, encanto, provas_oficio as PO, tabelas_oficio as O
     ok = True
-    for of in ('forja', 'encanto'):
+    for of, obra in (('forja', 'peça'), ('encanto', 'peça'), ('alquimia', 'leva'), ('encanto', 'gravação')):
         for xp in (40, 90):
             if of == 'forja': E = PO.oficina_de_prova(21, nivel=4, afinidade=90, mao=4); peca = PO.espada(3)
             else:
-                E = PO.oficina_de_prova(5, nivel=3, afinidade=90, mao=0); peca = oficio.molde('amuleto', 3, 'Amuleto de prova')
-                estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.encanto', 'poe', 4], ['lugar', 'vila', 'runas', 'poe', 4]], texto='a prova')
-            _mestre(E, [['pessoa', 'eu', 'treino.' + of, 'poe', O.OFICIO_BLOCOS[6] + 5]]); E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = xp      # (SÓ NO BANCO)
+                E = PO.oficina_de_prova(5, nivel=3, afinidade=90, mao=0); peca = oficio.molde('amuleto', 3, 'Amuleto de prova') if obra == 'peça' else None      # (o conserto G) a leva Épica de cura; a espada Épica em que se grava a luz
+                estado.aplica(E, 'gera', [['pessoa', 'eu', f'maestria.{of}', 'poe', 4], ['lugar', 'vila', O.BANCA[of], 'poe', 4]] + ([['item', 'nasce', item('arma', 3, familia='espada', dono='eu')]] if obra == 'gravação' else []), texto='a prova')
+            iid = f"i{E['itens']['seq']:04d}"
+            _mestre(E, [['pessoa', 'eu', 'treino.' + of, 'poe', O.OFICIO_BLOCOS[6] + 5]] + ([['pessoa', 'eu', 'feitico', 'aprende', 'luz']] if obra == 'gravação' else [])); E['gente']['eu']['nivel'] = 5; E['gente']['eu']['experiencia'] = xp      # (SÓ NO BANCO)
             nid = None
             if O.pede_nucleo(3): estado.aplica(E, 'gera', [['item', 'nasce', dict(tipo='nucleo', cat=3, nome='Núcleo Épico de prova', dur=[1, 1], dono='eu', onde=None, de='bicho de prova', historia=[])]], texto='o núcleo'); nid = f"i{E['itens']['seq']:04d}"
-            estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in oficio.materia_da_obra(E, 'eu', peca).items()], onde='vila', texto='a matéria')
-            R = quieto(oficio.forjar, E, 'eu', peca, blocos=0, nucleo=nid); _mestre(E, [['obra', R['obra'], 'blocos', 'poe', O.blocos(3)]])
+            if obra != 'gravação': estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in (oficio.materia_da_obra(E, 'eu', peca) if peca else alquimia.materia_leva('cura', 3)).items()], onde='vila', texto='a matéria')
+            R = (quieto(oficio.forjar, E, 'eu', peca, blocos=0, nucleo=nid) if peca else quieto(alquimia.fazer, E, 'eu', 'cura', 3, blocos=0, nucleo=nid) if obra == 'leva'
+                 else quieto(encanto.gravar, E, 'eu', iid, 'luz', blocos=0, nucleo=nid))
+            _mestre(E, [['obra', R['obra'], 'blocos', 'poe', E['itens']['obras'][R['obra']]['pede'] if obra == 'gravação' else O.blocos(3)]])
             with PO.com_dados([20, 20], [20, 20]): R = quieto(oficio.remata, E, R['obra'])
             t = R['texto']; q = E['gente']['eu']; contas = re.findall(r'\((\d+) de 100\)', t); i_m = t.find(f'MAESTRIA: Mestre em {of}')
             ok = ok and q['maestria'].get(of) == 6 and len(contas) >= 2 and int(contas[-1]) == nivel.experiencia(q) and i_m > t.find('de experiência (') >= 0

@@ -131,7 +131,8 @@ def remata(E, o):
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
-    out = teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else '') + oficio._diz_dom(E, pid, r) + oficio.sobe(E, pid, 'alquimia') + (f"\n{fr_n}" if fr_n else '')
+    gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
+    out = teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else '') + oficio._diz_dom(E, pid, r) + ('' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')
     return dict(obra=oid, fim=fim, item=ids[0] if ids else None, itens=ids, rolagem=r, texto=out)
 
 

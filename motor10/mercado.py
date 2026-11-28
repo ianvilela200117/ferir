@@ -408,7 +408,7 @@ def vender_peca(E, pid, iid, quebra=False):
     dom = talento.mostra(E, pid) if not ps and prata > paga_peca(E, pid, it, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
     ef += _vendeu(E, pid, ja=ef) + dons.desperta(E, pid, 'pecas', 1, ja=ef)          # (fase 3) a primeira venda do dia; a conta do Olho de Liga
     ol, ol_txt = dons.olho_liga(E, pid, it); ef += ol       # (o conserto da fase 3) o Olho de Liga lê a peça (o escondido se mostra no primeiro olhar)
-    mesa = [ol_txt.lstrip('. ')] if ol_txt else []
+    mesa = [ol_txt.lstrip('. ') + '.'] if ol_txt else []     # (o conserto G) a frase do Olho fecha com ponto, como as outras da mesa (a do grau não cola nela)
     ac = dons.acordou(E, pid, ef)                           # (o conserto da fase 3) o Olho de Liga que desperta pelas 30 peças: a frase vai na saída
     if ac: mesa.append(ac[:1].upper() + ac[1:] + '.')
     if jura:                                                # (fase 3) a jura quebrada: quem estava na loja viu
