@@ -33,14 +33,18 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
   O Mestre nunca rola fala pelo personagem sem a ordem dele; a conversa comum segue pela opinião e pela memória.
 - O nível e os dons (REGRAS 31; a resposta 3a): `nivel.py ver` (a linha do nível). Com PONTOS POR PÔR e sem a ordem do par que os cubra, o Mestre faz a pergunta no 🎯 do turno (`nivel.py poe ATRIBUTO`),
   ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. O ponto que o Couro de Bigorna
-  prende (a linha diz "espera o próximo nível": Força e Agilidade custam dois) NÃO vira pergunta: ele entra com o ponto do nível seguinte. `dons.py ver` · `dons.py juras` · `dons.py jura CHAVE testemunha=PID` ·
+  prende (a linha diz "espera o próximo nível": Força e Agilidade custam dois) NÃO vira pergunta: ele entra com o ponto do nível seguinte. O Couro ESCONDIDO não se nomeia
+  (nem o custo dobrado): ele se mostra, no mesmo evento ("há alguma coisa em NOME: o Couro de Bigorna ..."), na primeira vez que o fardo muda o que acontece com um ponto (a subida
+  que o prende, a ordem que pedia Força ou Agilidade e não foi, o ponto que gasta os dois, ou o `poe` em Força ou Agilidade sem os dois pontos: esse grava só a marca e diz o dom;
+  depois, recusa como sempre). `dons.py ver` · `dons.py juras` · `dons.py jura CHAVE testemunha=PID` ·
   `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento; o núcleo que está numa obra aberta não paga: `oficio.py larga OBRA` antes) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
   para e pergunta (`Nome: recuar quebra`, `Nome: render quebra`, `grupo: recuar quebra|fica`); na estrada, na caça e na masmorra (a jura de quem vai junto também), `viagem.py fugir quebra`,
   `caca.py fugir quebra`, `masmorra.py recuar quebra` e `masmorra.py atacar passagem quebra`. A ordem de render-se: `luta "Nome: render"` (quem o jogador comanda se rende já, antes de
   qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho, ninguém se rende).
   SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, com o "o primeiro a ..." de cada aberto
   e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA mostra no SÓ O MESTRE
-  a mesma primeira linha dos feitos (sem a dos fechados e sem as pistas: a MESA tem de caber).
+  só os nomes dos feitos ("(aberto)" nos abertos, o dono nos fechados) e a dica "(o que cada aberto pede: `dons.py mestre`)": o "o primeiro a ...", a linha dos fechados e as pistas
+  saem só no comando (a MESA tem de caber).
   A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
   O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver`): entra no dado; mostrado, a mesa o conta.
 

@@ -193,18 +193,22 @@ def _sim(p, ja, pid):
     return at, po, pt, pr
 
 
-def cabe(p, at, po, pt, pr, a):
+def custo(p, a, dobra=True):
+    """o custo do ponto de subida em `a`: 1; no Couro de Bigorna, Força e Agilidade custam 2 (`dobra=False`: a conta sem o fardo, para ver se ele muda o que acontece)"""
+    return 2 if dobra and raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') else 1
+
+
+def cabe(p, at, po, pt, pr, a, dobra=True):
     """o ponto de subida em `a` cabe agora? (o par do primeiro ponto por pôr que o aceita, a metade, o teto 100, os pontos; no Couro de Bigorna, Força e Agilidade custam 2)"""
-    custo = 2 if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') else 1
-    if pt < custo: return False
+    if pt < custo(p, a, dobra): return False
     if pr and not any(a in y or y == ['*'] for y in pr): return False
     return at.get(a, 0) + 1 <= TD.TETO_ATRIBUTO and TD.metade_ok(po, a)
 
 
-def _escolhe(p, at, po, pt, pr, caminho):
+def _escolhe(p, at, po, pt, pr, caminho, dobra=True):
     """o atributo em que o ponto vai sozinho: a ordem do jogador para este caminho (se cabe); no NPC, pelo molde (o do par com mais peso que cabe). None: vira pergunta na MESA"""
     par = pr[0] if pr else None
-    cands = [a for a in (ATRS if not par or par == ['*'] else par) if cabe(p, at, po, pt, pr, a)]
+    cands = [a for a in (ATRS if not par or par == ['*'] else par) if cabe(p, at, po, pt, pr, a, dobra)]
     if not cands: return None
     if p.get('jogador'):
         o = ordem_par(p).get(caminho)
@@ -214,13 +218,17 @@ def _escolhe(p, at, po, pt, pr, caminho):
 
 
 def _poe_sozinho(E, pid, caminho, k, ja=()):
-    """os pontos que vão sozinhos: os do NPC (pelo molde) e os do jogador com a ordem do caminho; o resto fica por pôr (a MESA pergunta)"""
-    p = E['gente'][pid]; ef = []
+    """os pontos que vão sozinhos: os do NPC (pelo molde) e os do jogador com a ordem do caminho; o resto fica por pôr (a MESA pergunta). (O conserto E) o Couro de Bigorna
+    escondido se mostra neste evento se o custo dobrado muda o que acontece com um ponto: a ordem (ou o molde) que pedia Força ou Agilidade e não foi, o ponto que custou dois,
+    o ponto que fica preso"""
+    p = E['gente'][pid]; ef = []; pesa = False
     for _ in range(k):
         at, po, pt, pr = _sim(p, list(ja) + ef, pid)
         a = _escolhe(p, at, po, pt, pr, caminho)
+        pesa = pesa or a != _escolhe(p, at, po, pt, pr, caminho, dobra=False) or (a is not None and custo(p, a) > 1)
         if a is None: break
         ef += [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
+    if pesa or _preso(p, *_sim(p, list(ja) + ef, pid)): ef += _mostra(E, pid, list(ja) + ef)
     return ef
 
 
@@ -230,36 +238,75 @@ def pendentes(p):
 
 
 PRESO = 'espera o próximo nível (o Couro de Bigorna: Força e Agilidade custam dois)'
+PRESO_CALADO = 'espera o próximo nível'      # (o conserto E) com o Couro ainda escondido (um save velho), sem o nome do dom nem o custo dobrado
 
 
 def preso(p):
     """(a conferência do Dia 59) O PONTO QUE O COURO DE BIGORNA PRENDE: há ponto por pôr, nenhum atributo cabe agora, e Força ou Agilidade (que custam dois) caberiam com mais um
     ponto. Ele espera o próximo nível (que traz o ponto que falta) e não vira pergunta na MESA"""
-    if raro(p) != 'couro_bigorna' or pontos(p) <= 0: return False
-    at, po, pt, pr = _sim(p, [], None)
+    return _preso(p, *_sim(p, [], None))
+
+
+def _preso(p, at, po, pt, pr):
+    """o preso sobre a pessoa como fica depois dos efeitos (o _sim)"""
+    if raro(p) != 'couro_bigorna' or pt <= 0: return False
     return not any(cabe(p, at, po, pt, pr, a) for a in ATRS) and any(cabe(p, at, po, 2, pr, a) for a in ('Força', 'Agilidade'))
 
 
-def _ainda(q): return '' if not pontos(q) else f" Ainda: {_diz_pendentes(q)} {PRESO}." if preso(q) else f" Ainda por pôr: {pontos(q)} ({_diz_pendentes(q)})."
+def _calado(p, pid, ef=()):
+    """(o conserto E) o Couro de Bigorna ainda escondido: sem a marca no estado nem nos efeitos já juntados no evento"""
+    return raro(p) == 'couro_bigorna' and not _m(p).get('raro_visto') and not any(isinstance(x, list) and x[:3] == ['pessoa', pid, 'marca.raro_visto'] for x in ef)
+
+
+def _mostra(E, pid, ef=()):
+    """(o conserto E) O COURO DE BIGORNA SE MOSTRA QUANDO O FARDO PESA: a marca, uma vez só, no evento em que o custo dobrado muda o que acontece com um ponto de subida"""
+    return [['pessoa', pid, 'marca.raro_visto', 'poe', E['relogio']['dia']]] if _calado(E['gente'][pid], pid, ef) else []
+
+
+def couro_diz(p):
+    """(o conserto E) a frase que mostra o Couro de Bigorna, no molde das outras (dons.volta: "há alguma coisa em NOME"), com o fardo que o mostrou"""
+    d = TD.RAROS['couro_bigorna']; return f"há alguma coisa em {p['nome']}: {d['nome']} ({d['faz']}; o fardo: {d['fardo']})"
+
+
+def _preso_diz(q): return PRESO if _m(q).get('raro_visto') else PRESO_CALADO
+def _ainda(q): return '' if not pontos(q) else f" Ainda: {_diz_pendentes(q)} {_preso_diz(q)}." if preso(q) else f" Ainda por pôr: {pontos(q)} ({_diz_pendentes(q)})."
 
 
 # ---------- os atos ----------
+def _F(t): return t[:1].upper() + t[1:]
+
+
 def poe(E, pid, atributo):
-    """o jogador põe um ponto de subida (um evento "nivel"): dentro do par do feito que fechou o nível, da metade e do teto; recusa com a frase, antes de gravar"""
+    """o jogador põe um ponto de subida (um evento "nivel"): dentro do par do feito que fechou o nível, da metade e do teto; recusa com a frase, antes de gravar. (O conserto E)
+    Com o Couro de Bigorna escondido, o ponto em Força ou Agilidade que só não cabe pelo custo dobrado não recusa calado (o _nao_aceita: o evento só com a marca); o ponto que
+    custa dois, ou o que deixa outro preso, mostra o dom no evento do ponto"""
     import estado
     p = E['gente'][pid]
     a = next((x for x in ATRS if x.lower() == str(atributo).lower()), None) or sys.exit(f'atributo desconhecido: "{atributo}" (os seis: {", ".join(ATRS)})')
     if pontos(p) <= 0: sys.exit(f"{p['nome']} não tem ponto de subida por pôr (nível {p['nivel']}, {experiencia(p)} de {TD.XP_NIVEL})")
     at, po, pt, pr = _sim(p, [], pid)
     if not cabe(p, at, po, pt, pr, a):
+        if _calado(p, pid) and cabe(p, at, po, pt, pr, a, dobra=False): return _nao_aceita(E, pid, a, pt)
         par = pr[0] if pr else None
         if par and par != ['*'] and a not in par: sys.exit(f"o ponto deste nível é do par {' ou '.join(par)} (o caminho do feito que fechou o nível): {a} não entra")
         if at.get(a, 0) + 1 > TD.TETO_ATRIBUTO: sys.exit(f"{a} já está em {at[a]}: a subida não leva atributo acima de {TD.TETO_ATRIBUTO} (o ponto vai ao outro do par)")
-        if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') and pt < 2: sys.exit(f"o Couro de Bigorna: o ponto em {a} custa dois pontos ({p['nome']} tem {pt})")
+        if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') and pt < 2 and not _calado(p, pid): sys.exit(f"o Couro de Bigorna: o ponto em {a} custa dois pontos ({p['nome']} tem {pt})")
         sys.exit(f"a metade: {a} já leva {po.get(a, 0)} dos {sum(po.values())} pontos de subida postos; nenhum atributo leva mais da metade (os dois primeiros são livres)")
-    estado.aplica(E, 'nivel', [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a), onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} põe um ponto de subida em {a}")
+    ef = [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
+    mostra = _mostra(E, pid, ef) if custo(p, a) > 1 or _preso(p, *_sim(p, ef, pid)) else []      # (o conserto E) o ponto que custou dois, ou o que deixa outro preso
+    estado.aplica(E, 'nivel', ef + mostra, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} põe um ponto de subida em {a}")
     q = E['gente'][pid]
-    return f"{p['nome']} põe o ponto em {a}: {q['atributos'][a]}." + _ainda(q)
+    return f"{p['nome']} põe o ponto em {a}: {q['atributos'][a]}." + _ainda(q) + (f" {_F(couro_diz(q))}." if mostra else '')
+
+
+def _nao_aceita(E, pid, a, pt):
+    """(o conserto E) o `poe` em Força ou Agilidade sem os dois pontos, com o Couro de Bigorna escondido: não recusa calado. O evento "nivel" grava só a marca (nenhum ponto
+    muda), e o dom se mostra; daí, a recusa é a de sempre"""
+    import estado
+    p = E['gente'][pid]; d = TD.RAROS['couro_bigorna']
+    estado.aplica(E, 'nivel', _mostra(E, pid), onde=estado.onde(E, pid), quem=[pid], texto=f"o corpo de {p['nome']} não aceita o ponto em {a}: {d['nome']} se mostra")
+    return (f"o corpo de {p['nome']} não aceita: é {d['nome']} ({d['faz']}). Força e Agilidade custam dois pontos de subida; {p['nome']} tem {pt}. "
+            + ('O ponto espera o próximo nível.' if preso(E['gente'][pid]) else 'O ponto fica por pôr.'))
 
 
 def par(E, pid, ordens):
@@ -282,25 +329,28 @@ def par(E, pid, ordens):
     ef = [['pessoa', pid, 'marca.ordem_par', 'poe', novo or None]]
     ef += _poe_sozinho_todos(E, pid, novo, ef)
     estado.aplica(E, 'nivel', ef, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} deixa a ordem do par: " + (', '.join(f"{c}={a}" for c, a in novo.items()) or 'nenhuma'))
-    q = E['gente'][pid]; postos_ = [x[2].split('.', 1)[1] for x in ef if x[2].startswith('atributos.')]
+    q = E['gente'][pid]; postos_ = [x[2].split('.', 1)[1] for x in ef if x[2].startswith('atributos.')]; mostrou = any(x[:3] == ['pessoa', pid, 'marca.raro_visto'] for x in ef)
     return (f"A ordem que vale sempre: {', '.join(f'{caminho_diz(c)} → {a}' for c, a in novo.items()) or 'nenhuma (a MESA pergunta cada ponto)'}."
-            + (f" Pela ordem, foram agora: {', '.join(postos_)}." if postos_ else '') + _ainda(q))
+            + (f" Pela ordem, foram agora: {', '.join(postos_)}." if postos_ else '') + _ainda(q) + (f" {_F(couro_diz(q))}." if mostrou else ''))
 
 
 def de_caminho(c): return f"da {caminho_diz(c)}" if c in TD.CAMINHO_DIZ else f"de {c}"
 
 
 def _poe_sozinho_todos(E, pid, ordem, ja):
-    """com a ordem nova, os pontos por pôr que ela cobre (o par do ponto tem o atributo da ordem de algum caminho dele)"""
-    p = E['gente'][pid]; ef = []
+    """com a ordem nova, os pontos por pôr que ela cobre (o par do ponto tem o atributo da ordem de algum caminho dele). (O conserto E) o Couro de Bigorna escondido se mostra
+    se o custo dobrado muda o que acontece com um ponto (a ordem que pedia Força ou Agilidade e não foi, o ponto que custou dois, o ponto que fica preso), como no _poe_sozinho"""
+    p = E['gente'][pid]; ef = []; pesa = False
     for _ in range(pontos(p)):
         at, po, pt, pr = _sim(p, list(ja) + ef, pid)
         if pt <= 0 or not pr: break
         par_ = pr[0]
         quer = [a for c, a in ordem.items() if (par_ == ['*'] and c in TD.QUALQUER) or (par_ != ['*'] and par_de(c) and tuple(par_) == tuple(par_de(c)))]
         a = next((x for x in quer if cabe(p, at, po, pt, [par_], x)), None)
+        pesa = pesa or a != next((x for x in quer if cabe(p, at, po, pt, [par_], x, dobra=False)), None) or (a is not None and custo(p, a) > 1)
         if a is None: break
         ef += [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
+    if pesa or _preso(p, *_sim(p, list(ja) + ef, pid)): ef += _mostra(E, pid, list(ja) + ef)
     return ef
 
 
@@ -335,11 +385,13 @@ def diz_subida(E, pid, ef):
     g = soma('experiencia'); subiu = soma('nivel'); exp = experiencia(p) + g - TD.XP_NIVEL * max(0, subiu); nv = p['nivel'] + subiu
     pos = [x[2].split('.', 1)[1] for x in ef if isinstance(x, list) and x[:2] == ['pessoa', pid] and str(x[2]).startswith('atributos.') and x[3] == 'soma']
     at, po, pt, pr = _sim(p, ef, pid); q = dict(p, atributos=at, pontos=pt, marca=dict(mk, par=pr, postos=po))      # (a conferência do Dia 59) os pontos que sobram, pelo _sim (como o gravador): o ponto que a ordem já pôs não fica por pôr
+    couro = raro(p) == 'couro_bigorna' and not mk.get('raro_visto') and poe('marca.raro_visto', None) is not None      # (o conserto E) o Couro escondido que o fardo mostra neste evento
     t = f"+{g} de experiência ({exp} de {TD.XP_NIVEL})" if g else ''
     if subiu:
         t += f"; ★ SUBIU AO NÍVEL {nv}"
         if pos: t += f" (o ponto foi para {', '.join(pos)}" + (', pela sua ordem)' if p.get('jogador') else ')')
-        if pontos(q): t += f"; {_diz_pendentes(q)} {PRESO}" if preso(q) else f"; por pôr: {_diz_pendentes(q)} (`nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
+        if pontos(q): t += f"; {_diz_pendentes(q)} {PRESO if mk.get('raro_visto') or couro else PRESO_CALADO}" if preso(q) else f"; por pôr: {_diz_pendentes(q)} (`nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
+        if couro: t += '; ' + couro_diz(p)
         if raro(p) == 'sangue_largo' and poe('marca.raro_n', None) is not None and not mk.get('raro_visto'):      # (a conferência do Dia 59) a subida que o mostra (o do talento vem com raro_n já contado)
             t += '; o corpo cresce mais que o dos outros: o Sangue Largo (2 pontos por nível, até +20)'
     return t
@@ -363,7 +415,7 @@ def linha(E, pid):
     """A LINHA DO NÍVEL (a MESA, em "Você"): o nível, a experiência, os pontos por pôr com o par, a ordem que vale sempre"""
     p = E['gente'][pid]; o = ordem_par(p)
     t = f"NÍVEL {p['nivel']} · {experiencia(p)} de {TD.XP_NIVEL} de experiência (hoje {xp_hoje(E, p)} de {TD.XP_DIA})"
-    if pontos(p): t += f" · {_diz_pendentes(p)} {PRESO}" if preso(p) else f" · PONTOS POR PÔR: {pontos(p)} ({_diz_pendentes(p)}: `nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
+    if pontos(p): t += f" · {_diz_pendentes(p)} {_preso_diz(p)}" if preso(p) else f" · PONTOS POR PÔR: {pontos(p)} ({_diz_pendentes(p)}: `nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta (o conserto E: com o dom escondido, sem o nome)
     po = postos(p)
     if po and not (raro(p) == 'sangue_largo' and not _m(p).get('raro_visto')):      # (a conferência do Dia 59) os pontos do Sangue Largo escondido (o do talento) não vão à mesa como "subida posta"
         t += ' · subida posta: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n)

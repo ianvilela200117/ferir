@@ -100,7 +100,7 @@ RAROS = {
                        fardo='−2 na coragem; da terceira fuga vista, a alcunha ruim "o Pé-de-Vento"', mostra='age', diz_mostra='no primeiro recuo', combina='luta', medido='a queda de 40,9% para 24,3%',
                        desperta=dict(conta='fuga', n=3, dureza=4, como='3 fugas que contam, de lutas de dureza 4 ou mais'), pista='dizem que quem foge três vezes de luta brava acorda com o pé mais leve'),
     'couro_bigorna': dict(nome='o Couro de Bigorna', faz='a armadura protege um décimo a mais; a pele conta como couro Comum onde não há peça', fardo='o ponto de subida em Força ou em Agilidade custa dois pontos',
-                          mostra='decide', diz_mostra='o golpe que, sem ele, abria ferida', combina='luta', medido='+5,4',
+                          mostra='decide', diz_mostra='o golpe que, sem ele, abria ferida; ou o ponto de subida que o fardo muda (o conserto E: nivel._mostra)', combina='luta', medido='+5,4',
                           desperta=dict(conta='levou', n=40, dureza=3, como='levar 40 golpes que tiram PV em lutas de dureza 3 ou mais, e viver'), pista='dizem que o couro de quem apanha muito endurece'),
     'osso_duro': dict(nome='o Osso Duro', faz='a primeira ferida grave de cada dia vira leve', fardo='a ferida sara com um dia de repouso a mais', mostra='decide', diz_mostra='a primeira grave que vira leve',
                       combina='luta', medido='+1,5', desperta=dict(conta='grave', n=5, como='viver a 5 feridas graves'), pista='dizem que o osso que quebra cinco vezes volta mais duro'),

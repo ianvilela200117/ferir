@@ -310,7 +310,7 @@ def _jura_fora():
     """(o conserto da fase 3) o preço das juras fora da luta: fugir na estrada com o Corpo de Pedra PARA e pergunta, e `quebra` quebra; o veneno da lâmina e do feitiço não pega nele;
     a Mana do Sangue no Feitiço não volta sozinha; desfazer sem pagar é recusado, e com o ano ou o núcleo Épico, aceito (o núcleo de uma obra aberta, não). (A conferência do Dia 59) O aliado que jurou e vai junto:
     fugir para e pergunta, e `quebra` quebra a jura dele; o feitiço de fora da luta de quem jurou o Sangue no Feitiço sai com Mana 0, pago com o braço; o rito dele segue pedindo
-    Mana. Devolve (a frase, passou)"""
+    Mana. (O conserto E) A luz da masmorra é feitiço: o jurado sem Mana a acende, e cada bloco abre a ferida leve no braço, no evento do bloco, e a Mana fica. Devolve (a frase, passou)"""
     import magia_mundo, itens, magia
     E = _vila(9); _mestre(E, [['pessoa', 'eu', 'juramento', 'poe', dict(chave='sangue_feitico', dia=1, onde='vila')], ['pessoa', 'eu', 'idade', 'poe', 30]])
     p = E['gente']['eu']; p['tradicao'] = 'arcano'
@@ -368,12 +368,23 @@ def _jura_fora():
     benca = estado.mana(q) == 0 and len(q['feridas']) == f0 + 1 and q['feridas'][-1]['parte'] == 'braços' and not q['feridas'][-1]['grave'] and bool((q.get('marca') or {}).get('bencao'))
     try: magia_mundo.agua(E, 'eu', 1); rito = False
     except SystemExit as x: rito = 'Mana' in str(x)
-    ok = mana0 == 0 and mana1 > 0 and sem and ano and nucleo and pega == 0 and pega_sem > 0 and estrada and aliado and benca and rito
+    # (o conserto E) a luz da masmorra é feitiço: o jurado sem Mana a acende (pedindo); o bloco abre a ferida leve no braço, no evento do bloco, e a Mana fica; a luz segue acesa
+    import masmorra as MS, provas_masmorra as PMS, tabelas_masmorra as K
+    E = quieto(PMS.vila, 7); p = E['gente']['eu']; p['tradicao'] = 'arcano'; p['feiticos'] = list(p.get('feiticos') or []) + [K.LUZ_FEITICO]
+    _mestre(E, [['pessoa', 'eu', 'juramento', 'poe', dict(chave='sangue_feitico', dia=1, onde='vila')], ['pessoa', 'eu', 'mana', 'poe', 0]])
+    try:
+        quieto(MS.descer, E, 'eu', 'cripta', luz='feitiço', quem_luz='eu'); _mestre(E, [['pessoa', 'eu', 'marca.masmorra', 'poe', dict(MS.descida(E['gente']['eu']), lances=K.LANCES_BLOCO)]])
+        n0 = len(E['_novos']); f0 = len(E['gente']['eu']['feridas']); quieto(MS._bloco, E, 'eu', []); q = E['gente']['eu']
+        no_bloco = [x for ev in E['_novos'][n0:] if ev['tipo'] == MS.EVENTO for x in ev['efeitos']]
+        luz = estado.mana(q) == 0 and len(q['feridas']) == f0 + 1 and ['ferida', 'eu', 'abre', 'braços', False] in no_bloco and (MS.descida(q).get('luz') or {}).get('tipo') == 'feitiço'
+    except SystemExit: luz = False
+    ok = mana0 == 0 and mana1 > 0 and sem and ano and nucleo and pega == 0 and pega_sem > 0 and estrada and aliado and benca and rito and luz
     return (f"fora da luta: a Mana do Sangue no Feitiço num bloco dormido {mana0} (sem a jura, {mana1}); desfazer sem pagar: {'recusado' if sem else 'ACEITO'}; com o ano: {'aceito (a idade +1)' if ano else 'FALHOU'}; "
             f"com o núcleo Épico: {'aceito (o núcleo some), e o de uma obra aberta, recusado (o comando e o evento cru)' if nucleo else 'FALHOU' + ('' if obra else ' (o núcleo da obra aberta pagou)')}; a lâmina envenenada pega no Corpo de Pedra em {pega} de 60 (sem a jura, em {pega_sem}); fugir na estrada com o Corpo de Pedra: "
             + ('para e pergunta, nada rola; com `quebra`, foge e a jura quebra' if estrada else f'FALHOU (encontro {enc}, parou {para}, nada mudou {nada}, quebrou {quebrou})')
             + f"; com o aliado que jurou: {'para e pergunta; com `quebra`, a jura dele quebra' if aliado else f'FALHOU (parou {a_para}, nada mudou {a_nada}, quebrou {a_quebrou})'}"
-            + f"; a bênção de quem jurou o Sangue no Feitiço, com Mana 0: {'sai, com a ferida leve no braço, e a Mana fica' if benca else 'FALHOU'}; o rito dele (a água benta) com Mana 0: {'pede a Mana' if rito else 'SAIU DE GRAÇA'}", ok)
+            + f"; a bênção de quem jurou o Sangue no Feitiço, com Mana 0: {'sai, com a ferida leve no braço, e a Mana fica' if benca else 'FALHOU'}; o rito dele (a água benta) com Mana 0: {'pede a Mana' if rito else 'SAIU DE GRAÇA'}"
+            + f"; a luz da masmorra dele, com Mana 0: {'acende, e o bloco abre a ferida leve no braço (a Mana fica)' if luz else 'FALHOU'}", ok)
 
 
 # ---------- DN4 O PÉ SALVA, NÃO VENCE ----------
@@ -562,12 +573,13 @@ def dn7(n):
     E = _vila(4); _mestre(E, [['pessoa', 'eu', 'dom_raro', 'poe', 'sangue_largo']]); antes = 'Sangue Largo' in _linha_mesa(E)
     _amanha(E); _mestre(E, nivel.feito(E, 'eu', [], 'forja', 'a prova', fixo=TD.XP_NIVEL)); sl = not antes and bool(dons.visto(E['gente']['eu'])) and 'Sangue Largo' in _linha_mesa(E)
     E = _vila(5); ef = dons.desperta(E, 'eu', 'grave', TD.RAROS['osso_duro']['desperta']['n']); _mestre(E, ef); desp = dons.visto(E['gente']['eu']) and dons.raro(E['gente']['eu']) == 'osso_duro'
-    ou, ou_txt = _ourives_se_mostra(); ol, ol_txt = _liga_se_mostra(); fr, fr_txt = _frase_da_subida(); me, me_txt = _mesa_escondida()
+    ou, ou_txt = _ourives_se_mostra(); ol, ol_txt = _liga_se_mostra(); fr, fr_txt = _frase_da_subida(); me, me_txt = _mesa_escondida(); co, co_txt = _couro_escondido()
     return [("DN7 O ESCONDIDO SE MOSTRA: cada dom raro de luta se mostra quando decide (ou na primeira vez que age, os que se veem), nunca antes; a mesa não o mostra antes; o `ler` o mostra; "
              "(o conserto) a Mão de Ourives na forja e o Olho de Liga na loja também; todo caminho que dá experiência diz a subida e o dom que acordou; "
-             "(a conferência do Dia 59) o dom escondido fica fora dos números da mesa (a ficha, o painel da luta, a subida posta, o texto da obra, a prateleira)",
-             ' · '.join(linhas) + f" · o Sangue Largo na primeira subida: {'sim' if sl else 'NÃO'} · o desperto nasce mostrado: {'sim' if desp else 'NÃO'} · {ou_txt} · {ol_txt} · {fr_txt} · {me_txt}",
-             ok and sl and desp and ou and ol and fr and me)]
+             "(a conferência do Dia 59) o dom escondido fica fora dos números da mesa (a ficha, o painel da luta, a subida posta, o texto da obra, a prateleira); "
+             "(o conserto E) o Couro de Bigorna escondido não se nomeia, e se mostra quando o fardo pesa",
+             ' · '.join(linhas) + f" · o Sangue Largo na primeira subida: {'sim' if sl else 'NÃO'} · o desperto nasce mostrado: {'sim' if desp else 'NÃO'} · {ou_txt} · {ol_txt} · {fr_txt} · {me_txt} · {co_txt}",
+             ok and sl and desp and ou and ol and fr and me and co)]
 
 
 def _ourives_se_mostra():
@@ -669,6 +681,48 @@ def _mesa_escondida():
     return ok, (f"a mesa com o dom escondido: a ficha igual à de sem dom nos 14 ({'sim' if not muda else 'MUDA: ' + ', '.join(muda)}), e mostrados o Fôlego e o Couro contam ({'sim' if all(vis) else 'NÃO'}); "
                 f"o painel da luta sem o Fôlego escondido ({'sim' if painel else 'NÃO'}); o Sangue Largo do talento fora da subida posta ({'sim' if not posta else 'NÃO'}), e a 1ª subida diz que ele se mostrou "
                 f"({'sim' if diz else 'NÃO'}; daí a mesa o conta: {'sim' if depois else 'NÃO'})" + ('' if ok else ' FALHA'))
+
+
+def _couro_escondido():
+    """(o conserto E) O COURO DE BIGORNA SE MOSTRA QUANDO O FARDO PESA. Escondido, nada o nomeia nem diz o custo dobrado (a parte do jogador da MESA, a linha do nível, a frase da
+    subida, as respostas do `poe` e do `par`) enquanto o fardo não muda o que acontece com um ponto; a subida que prende o ponto o mostra no mesmo evento (a marca, uma vez), e a
+    ordem que pedia Força e não foi, também; o `poe Força` com 1 ponto grava um evento "nivel" só com a marca e diz o dom; mostrado, a recusa é a de sempre; o save velho (o ponto
+    preso com o dom escondido) diz só "espera o próximo nível"; o NPC leva a marca pelo molde (o guerreiro que quer Força na forja, sim; o comum, que põe Vigor de todo jeito, não).
+    Devolve (passou, a frase)"""
+    import copy, turno
+    def jog(E): m = turno.mesa(E); return m[:m.index('## SÓ O MESTRE')]
+    def nomeia(t): return 'Couro de Bigorna' in t or 'custam dois' in t or 'custa dois' in t
+    def marcas(ef, q='eu'): return [x for x in ef if x[:3] == ['pessoa', q, 'marca.raro_visto']]
+    def sobe(E, cam):
+        _amanha(E); ef = nivel.feito(E, 'eu', [], cam, 'a prova', fixo=TD.XP_NIVEL - nivel.experiencia(E['gente']['eu'])); t = nivel.diz_subida(E, 'eu', ef); _mestre(E, ef); return ef, t
+    couro = [['pessoa', 'eu', 'dom_raro', 'poe', 'couro_bigorna']]
+    E = _vila(3); _mestre(E, couro); ef1, t1 = sobe(E, 'forja'); ef2, t2 = sobe(E, 'forja')          # sem ordem, pela forja: os pontos por pôr (Força ou Vigor), o fardo não pesou
+    r_par = quieto(nivel.par, E, 'eu', ['fio=Agilidade']); r_poe = quieto(nivel.poe, E, 'eu', 'Vigor')
+    calado = not (marcas(ef1) or marcas(ef2) or dons.visto(E['gente']['eu'])) and not any(nomeia(x) for x in (t1, t2, r_par, r_poe, nivel.linha(E, 'eu'), jog(E)))
+    n0 = E['relogio']['eventos']                                                                        # Força com 1 ponto
+    try: r = quieto(nivel.poe, E, 'eu', 'Força')
+    except SystemExit as x: r = f'RECUSOU CALADO: {x}'
+    ev = E['_novos'][-1] if E['relogio']['eventos'] == n0 + 1 else {}
+    so_marca = (ev.get('tipo') == 'nivel' and ev.get('efeitos') == [['pessoa', 'eu', 'marca.raro_visto', 'poe', E['relogio']['dia']]] and 'não aceita' in r and 'Couro de Bigorna' in r
+                and nivel.pontos(E['gente']['eu']) == 1 and dons.visto(E['gente']['eu']))
+    try: quieto(nivel.poe, E, 'eu', 'Força'); hoje = False
+    except SystemExit as x: hoje = str(x).startswith('o Couro de Bigorna: o ponto em Força custa dois pontos') and E['relogio']['eventos'] == n0 + 1
+    E = _vila(3); _mestre(E, couro); antes = nomeia(jog(E)); ef, t = sobe(E, 'fio')                    # a subida pelo fio: o ponto do par Agilidade·Força fica preso
+    prende = not antes and len(marcas(ef)) == 1 and ['pessoa', 'eu', 'nivel', 'soma', 1] in ef and nivel.PRESO in t and 'há alguma coisa em' in t and nivel.PRESO in nivel.linha(E, 'eu')
+    E = _vila(3); _mestre(E, couro + [['pessoa', 'eu', 'marca.ordem_par', 'poe', {'forja': 'Força'}]]); ef, t = sobe(E, 'forja')      # a ordem que pedia Força e não foi
+    ordem = len(marcas(ef)) == 1 and 'há alguma coisa em' in t and nivel.pontos(E['gente']['eu']) == 1
+    E = _vila(3); _mestre(E, couro + [['pessoa', 'eu', 'pontos', 'soma', 1], ['pessoa', 'eu', 'marca.par', 'poe', [['Agilidade', 'Força']]]])      # o save velho
+    velho = nivel.preso(E['gente']['eu']) and 'espera o próximo nível' in nivel.linha(E, 'eu') and not nomeia(nivel.linha(E, 'eu') + jog(E))
+    E = _vila(3); base = dict(nivel=10, atributos={a: 50 for a in T.ATRIBUTOS}, lugar='vila', grau_oficio='diarista', moedas=0)
+    _mestre(E, [['pessoa', 'nasce', 'zeca', dict(base, nome='Zeca', maestria={})], ['pessoa', 'nasce', 'ivo', dict(base, nome='Ivo', maestria={'espada': 4})]])
+    _mestre(E, [['pessoa', q, 'dom_raro', 'poe', 'couro_bigorna'] for q in ('zeca', 'ivo')]); npc = []
+    for q, cam in (('zeca', 'fio'), ('ivo', 'forja'), ('zeca', 'forja')):
+        E2 = copy.deepcopy(E); npc.append(len(marcas(nivel.feito(E2, q, [], cam, 'a prova', fixo=TD.XP_NIVEL), q)))
+    ok = calado and so_marca and hoje and prende and ordem and velho and npc == [1, 1, 0]
+    return ok, (f"o Couro de Bigorna escondido: sem nome nem custo antes de o fardo pesar (a MESA, a linha, a frase da subida, o `poe` e o `par`: {'sim' if calado else 'NÃO'}); o `poe Força` com 1 ponto, "
+                f"o evento só com a marca e a frase do dom ({'sim' if so_marca else 'NÃO'}), e daí a recusa de sempre ({'sim' if hoje else 'NÃO'}); a subida que prende o ponto o mostra no mesmo evento "
+                f"({'sim' if prende else 'NÃO'}); a ordem que pedia Força ({'sim' if ordem else 'NÃO'}); o save velho, sem o nome ({'sim' if velho else 'NÃO'}); o NPC pelo molde (o fio, o guerreiro na forja, "
+                f"o comum na forja: {npc}, {'certo' if npc == [1, 1, 0] else 'ERRADO'})" + ('' if ok else ' FALHA'))
 
 
 def _frase_da_subida():

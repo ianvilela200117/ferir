@@ -1444,7 +1444,10 @@ def ver(E, pid):
     maos = []
     for of in ('forja', 'couro'):
         if not (mao(p, of) or bancada(p, of)) and of != 'forja': continue
-        prox = next((f'{T.MAESTRIAS[g]} aos {q}' + (f' e uma obra {FEM[O.FEITO_OBRA[g]]}' if g in O.FEITO_OBRA else '') for g, q in sorted(O.OFICIO_BLOCOS.items()) if g > mao(p, of)), 'o topo')
+        sabe = talento.aparece(p, of); g = next((g for g in sorted(O.OFICIO_BLOCOS) if g > mao(p, of)), None)      # (o conserto E) o limiar com o talento que já apareceu (a conta do sobe), até o teto dele
+        q = (talento.pede(p, of, O.OFICIO_BLOCOS, g) if sabe else O.OFICIO_BLOCOS[g]) if g is not None else None
+        prox = ('o topo' if g is None else f"o talento para em {T.MAESTRIAS[talento.teto(p, of)]}" if q is None
+                else f'{T.MAESTRIAS[g]} aos {q}' + (f' e uma obra {FEM[O.FEITO_OBRA[g]]}' if g in O.FEITO_OBRA else ''))
         maos.append(f"{of} {T.MAESTRIAS[mao(p, of)]} ({tantos(bancada(p, of), 'bloco')} de bancada; {prox})")
     L.append('Mão: ' + ' · '.join(maos)); L.append('Preparo (+2 cada, na obra que ele alcança): ' + _diz_preparos(E, pid))
     f = ferramentas(E, pid, 'forja'); vm, vt, fc = valor_ferramentas(E, pid, 'forja')
