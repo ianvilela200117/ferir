@@ -34,12 +34,13 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
 - O nível e os dons (REGRAS 31; a resposta 3a): `nivel.py ver` (a linha do nível). Com PONTOS POR PÔR e sem a ordem do par que os cubra, o Mestre faz a pergunta no 🎯 do turno (`nivel.py poe ATRIBUTO`),
   ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. O ponto que o Couro de Bigorna
   prende (a linha diz "espera o próximo nível": Força e Agilidade custam dois) NÃO vira pergunta: ele entra com o ponto do nível seguinte. `dons.py ver` · `dons.py juras` · `dons.py jura CHAVE testemunha=PID` ·
-  `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
+  `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento; o núcleo que está numa obra aberta não paga: `oficio.py larga OBRA` antes) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
   para e pergunta (`Nome: recuar quebra`, `Nome: render quebra`, `grupo: recuar quebra|fica`); na estrada, na caça e na masmorra (a jura de quem vai junto também), `viagem.py fugir quebra`,
   `caca.py fugir quebra`, `masmorra.py recuar quebra` e `masmorra.py atacar passagem quebra`. A ordem de render-se: `luta "Nome: render"` (quem o jogador comanda se rende já, antes de
   qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho, ninguém se rende).
   SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, os dons raros: `todos`, de toda a gente viva).
   A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
+  O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver`): entra no dado; mostrado, a mesa o conta.
 
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.

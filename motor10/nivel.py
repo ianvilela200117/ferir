@@ -340,7 +340,8 @@ def diz_subida(E, pid, ef):
         t += f"; ★ SUBIU AO NÍVEL {nv}"
         if pos: t += f" (o ponto foi para {', '.join(pos)}" + (', pela sua ordem)' if p.get('jogador') else ')')
         if pontos(q): t += f"; {_diz_pendentes(q)} {PRESO}" if preso(q) else f"; por pôr: {_diz_pendentes(q)} (`nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
-        if raro(p) == 'sangue_largo' and poe('marca.raro_n', None) == 1: t += '; o corpo cresce mais que o dos outros: o Sangue Largo (2 pontos por nível, até +20)'
+        if raro(p) == 'sangue_largo' and poe('marca.raro_n', None) is not None and not mk.get('raro_visto'):      # (a conferência do Dia 59) a subida que o mostra (o do talento vem com raro_n já contado)
+            t += '; o corpo cresce mais que o dos outros: o Sangue Largo (2 pontos por nível, até +20)'
     return t
 
 
@@ -364,7 +365,8 @@ def linha(E, pid):
     t = f"NÍVEL {p['nivel']} · {experiencia(p)} de {TD.XP_NIVEL} de experiência (hoje {xp_hoje(E, p)} de {TD.XP_DIA})"
     if pontos(p): t += f" · {_diz_pendentes(p)} {PRESO}" if preso(p) else f" · PONTOS POR PÔR: {pontos(p)} ({_diz_pendentes(p)}: `nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
     po = postos(p)
-    if po: t += ' · subida posta: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n)
+    if po and not (raro(p) == 'sangue_largo' and not _m(p).get('raro_visto')):      # (a conferência do Dia 59) os pontos do Sangue Largo escondido (o do talento) não vão à mesa como "subida posta"
+        t += ' · subida posta: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n)
     t += ' · ordem do par: ' + (', '.join(f"{caminho_diz(c)} → {a}" for c, a in o.items()) if o else 'nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)')
     return t
 
