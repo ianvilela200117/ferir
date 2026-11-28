@@ -23,14 +23,15 @@ def d20x():
     return t
 
 
-def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None):
+def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, bonus=None):
     """`rotulo`: quando o bônus do atributo e o `mais` são, juntos, uma conta só (a Conjuração da fé, no rito), a mesa vê a soma com esse nome ("+10 de Conjuração da fé"),
-    e não o atributo inteiro com o resto à parte. O total não muda."""
+    e não o atributo inteiro com o resto à parte. O total não muda. `bonus`: o bônus do atributo, quando não é o atributo ÷ 10 de agora (a parte 2, fase 3: a Afinidade da forja e do
+    couro sem os pontos de subida, que a Lei do Valor não vê)."""
     pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     if atributo not in T.ATRIBUTOS: sys.exit(f'atributo desconhecido: "{atributo}" (use: {", ".join(T.ATRIBUTOS)})')
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não testa nada: {estado.morte_diz(E, p)}")
     estado.em_cena(E, pid); p = E['gente'][pid]             # quem não é o personagem e volta a agir: antes de mais nada, o descanso em casa (a pena do corpo é a de agora)
-    a, b = d20x(), d20x(); bonus = p['atributos'][atributo] // 10; pena = corpo.pena(p, estado.agora(E))
+    a, b = d20x(), d20x(); bonus = p['atributos'][atributo] // 10 if bonus is None else bonus; pena = corpo.pena(p, estado.agora(E))
     total = sum(a) + sum(b) + bonus + pena + mais + dom
     r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo=atributo, dados=[a, b],
              bonus=bonus, pena=pena, mais=mais, total=total, contra=contra, passou=total >= contra, oculto=bool(oculto))

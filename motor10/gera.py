@@ -210,7 +210,8 @@ class Gerador:
         reg['idade'] = idade if idade is not None else self._idade(povo, papel == 'criança')
         if mag: reg.update(tradicao=mag['tradicao'], feiticos=list(mag['feiticos']))
         reg.update(extra or {})
-        return talento.nasce(self.E, pid, reg), pecas
+        import dons
+        return dons.nasce(self.E, pid, talento.nasce(self.E, pid, reg)), pecas      # (fase 3) o dom raro pela semente (o acaso do gerador não anda)
 
     def _pecas(self, pid, nome, povo, pecas, cats=None):
         ef = []; s0 = self.E['itens']['seq']; usos = []; miudo = TP.POVOS[povo]['corpo'] == 'miúdo'
@@ -326,7 +327,8 @@ class Gerador:
             if povo != 'humano': reg['povo'] = povo
             reg['idade'] = idade if idade is not None else self._idade(povo)
             if mag: reg.update(tradicao=mag['tradicao'], feiticos=list(mag['feiticos']))
-            reg = talento.nasce(self.E, pid, reg)
+            import dons
+            reg = dons.nasce(self.E, pid, talento.nasce(self.E, pid, reg))      # (fase 3) o dom raro pela semente (o rival, dois dados)
             pecas = []; cats = []
             if fam: pecas.append(('arma', fam, ca, None, 'arma')); cats.append(r.randint(*ca))
             if mag: pecas.append(('foco', 'cajado' if mag['tradicao'] == 'arcano' else 'símbolo', ca, None, 'foco')); cats.append(r.randint(*ca))
@@ -416,6 +418,18 @@ class Gerador:
         if ef: self.ap(ef, f"a gente nasce com as habilidades que a mão e a vida explicam ({len(ef)})")
         n = len({x[1] for x in ef}); self.L.append(f"As habilidades: {n} pessoas nascem com {len(ef)} habilidades (a mão e a vida, pela semente).")
 
+    def dons(self):
+        """(a parte 2, fase 3) o que a vida explica, pela função da semente (dons.da_vida; o acaso do gerador não anda): os vícios de quem é Treinado, as alcunhas das Lendas e dos
+        veteranos, a jura rara de quem luta; e os feitos primeiros que a crônica fecha. O dom raro já nasceu no registro (dons.nasce); todos começam com experiência 0."""
+        import dons
+        ef = []
+        for pid in sorted(self.E['gente']): ef += dons.efeitos_da_vida(self.E, pid)
+        fc = dons.feitos_da_cronica(self.E)
+        if ef + fc: self.ap(ef + fc, "a gente nasce com o que a vida explica (vícios, alcunhas, juras) e a crônica fecha os feitos primeiros")
+        G = [p for p in self.E['gente'].values() if isinstance(p, dict)]
+        self.L.append(f"Os dons: {sum(1 for p in G if dons.raro(p))} pessoas com dom raro (pela semente), {sum(1 for p in G if dons.vicios(p))} com vícios de ofício, "
+                      f"{sum(1 for p in G if dons.alcunhas(p))} com alcunha, {sum(1 for p in G if dons.jura(p))} com jura; a crônica fecha {sum(1 for x in fc if x[1] == 'feitos')} feito(s) primeiro(s).")
+
     def comeco(self):
         import importlib
         for nome in ('frentes', 'missoes', 'noticias', 'rivais', 'gente'):
@@ -430,7 +444,7 @@ class Gerador:
 
     def tudo(self):
         self.lugares(); self.ermos(); self.estradas(); self.poe_estradas(); self.plano_masmorras(); self.historia(); self.masmorras(); self.mercados()
-        self.gente(); self.rivais(); self.habilidades(); self.feras(); self.pecas_altas(); self.comeco()
+        self.gente(); self.rivais(); self.habilidades(); self.dons(); self.feras(); self.pecas_altas(); self.comeco()
         P = estado.valida(self.E)
         if P: sys.exit('O MUNDO NASCEU QUEBRADO (não foi gravado):\n  ' + '\n  '.join(P[:30]))
         conta = {}

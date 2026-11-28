@@ -23,6 +23,12 @@ O que entra na conta (as regras estão no REGRAS.md; os números, no tabelas.py)
      Malho (as batidas, o fecho, o abrir, as figuras), a Sanha, os Trunfos (a ordem com condição), as declaradas (o Tranco dentro da regra de 1 turno em 3, o Corte Fundo, a
      Rasteira), as reações (a Riposta, o Manter à Distância, a Vigília), o Brado, o Rito de Veia, a Guarda de Bigorna (a postura `bigorna`) e as outras. A luta sem habilidade
      é a de sempre, dado por dado.
+  16 A PARTE 2, FASE 3 (DESENHO 7; o capítulo 31; os números no tabelas_dons.py; dons.py): OS DONS na luta, só em quem os tem (F['dons']): o PESO DA MÃO (cada técnica de dano que
+     acerta põe 1 peso, até 3; +20% em todo golpe por peso, no grupo DOM da pilha; o turno sem técnica de dano tira um, o turno sem golpe tira todos), o PÉ QUE CRESCE (as casas a mais no recuo, só no turno sem golpe;
+     o golpe livre contra ele), os outros dons raros (o Couro de Bigorna, o Osso Duro, o Peito de Carvalho, o Sono de Lebre, o Olho de Gato, o Fôlego de Mula, o Sangue Quente, a Voz de
+     Comando), os dons de feito (a Mão que Fez, o que o Ferro Não Matou, a Voz que Dobra, as Mãos que Puxam, o Punho de Malho, o Lambido do Fogo, o que Voltou do Fundo), AS JURAS (a Mão
+     Certa, o Corpo de Pedra, a Última Guarda: a ordem que quebraria a jura PARA e pergunta, nunca é recusada) e os vícios de luta. E, em toda luta, `feriram` (quem tirou PV deste
+     lutador na luta inteira: a experiência do inimigo vencido). Quem não tem dom luta a luta de sempre, dado por dado.
 
 Uso em código:
   S = nova(lado_a, lado_b, inicio='perto', lugar={...}, tempo=[...])     (listas de pessoas do pessoas.py; o lado A é o do jogador)
@@ -49,6 +55,7 @@ import tabelas_povos as TP
 import tabelas_efeitos as TE
 import magia
 import habilidade
+import tabelas_dons as TD
 from pessoas import ficha, maior
 
 ESCADA = True               # A ESCADA DO MEDO (DESENHO 3.6; a única mudança da fase 1b que toca toda luta de gente): o abalado que falha por menos de 5 fica ACUADO.
@@ -232,6 +239,17 @@ def _parte(e, parte): return TB.PARTES_BICHO.get(parte, parte) if e.get('bicho')
 SUSTOS = dict(lider_caiu='o líder caiu', metade_caiu='metade dos seus caiu', golpe_terrivel='o golpe terrível', ferido_grave='por um fio', ferido='a ferida', pavor='o pavor', medo='o medo',
               medo_peca='o medo das peças')
 def de_pe(S, lado=None): return [f for f in S['L'] if f['estado'] == 'pe' and (lado is None or f['lado'] == lado)]
+def _dons(f): return f.get('dons') or {}                     # (fase 3) os dons do lutador (F['dons'], do pessoas.ficha via dons.ficha)
+def _raro(f): return _dons(f).get('raro')
+def _jura(f): return None if f.get('jura_quebrou') else _dons(f).get('jura')
+def _fdom(f, k): return k in (_dons(f).get('feitos') or ())
+def _vicio(f, k): return k in (_dons(f).get('vicios') or ())
+def _caido_meu(S, f): return any(o is not f and o['lado'] == f['lado'] and o['estado'] == 'caido' for o in S['L'])      # há um caído vivo do lado dele (a Última Guarda)
+def _feriu(a, e):
+    """(fase 3) FERIRAM: quem tirou PV deste lutador na luta inteira (o golpeado de hoje zera a cada rodada e não serve): a experiência do inimigo vencido"""
+    fr = e.setdefault('feriram', [])
+    if a['nome'] not in fr: fr.append(a['nome'])
+    e['levou'] = e.get('levou', 0) + 1
 def outro(lado): return 'B' if lado == 'A' else 'A'
 def inimigos(S, f): return de_pe(S, outro(f['lado']))
 def dist(a, b): return abs(a['x'] - b['x'])
@@ -298,13 +316,14 @@ def _fonte(S, f, chave):
     return max(vs, key=lambda s_: TE.ordem_valor(chave, s_['efeitos'][chave])) if vs else None
 
 
-def _fixo(S, f, qual, w=None, alvo=None):
+def _fixo(S, f, qual, w=None, alvo=None, livre=''):
     """P3: o NÚMERO FIXO novo (acerto, Defesa, coragem, resistência à carga), somado de tudo o que é novo, com o teto (+8; a resistência, +16). O de hoje (a mão, o corpo, o
     líder, a matilha, o benzido) fica fora da conta."""
     if qual == 'acerto':
         ef = (w or {}).get('efeitos') or {}; v = ef.get('certeira') or 0
         if ef.get('desforra') and alvo is not None and f['desforra'].get(alvo['nome']): v += TE.DESFORRA
         if S.get('hab'): v += habilidade.acerto_mais(S, f)                 # (fase 2) as batidas, a Sanha, a Teima, a Mira Firme, o Manter à Distância
+        if f.get('dons'): v += _dons_acerto(S, f, w, livre)                # (fase 3) o Sangue Quente, a Mão que Fez, a Última Guarda, o cabo comprido
         return min(TE.FIXO_TETO, v)
     if qual == 'defesa':
         es = f.get('escudo'); v = 0
@@ -312,10 +331,27 @@ def _fixo(S, f, qual, w=None, alvo=None):
         if S.get('hab'): v += habilidade.defesa_mais(S, f)                 # (fase 2) a Guarda de Bigorna
         return min(TE.FIXO_TETO, v)
     if qual == 'coragem':
-        rb = efeito(S, f, 'robusta'); return min(TE.FIXO_TETO, (efeito(S, f, 'coragem') or 0) + (rb[0] // 2 if rb else 0) + f.get('coragem_escudo', 0) + (habilidade.coragem(S, f) if S.get('hab') else 0))
+        rb = efeito(S, f, 'robusta'); vz = _voz(S, f)
+        return min(TE.FIXO_TETO, (efeito(S, f, 'coragem') or 0) + (rb[0] // 2 if rb else 0) + f.get('coragem_escudo', 0) + (habilidade.coragem(S, f) if S.get('hab') else 0)
+                   + (TD.PEITO if _raro(f) == 'peito_carvalho' else 0) + (TD.VOZ['coragem'] if vz else 0))      # (fase 3) o Peito de Carvalho; a Voz de Comando de um aliado a 3 casas
     if qual == 'resistencia':
         rb = efeito(S, f, 'robusta'); return min(TE.RESIST_TETO, rb[0] if rb else 0)
     return 0
+
+
+def _dons_acerto(S, f, w, livre=''):
+    """(fase 3) o acerto dos dons, das juras e dos vícios neste golpe (entra no teto de +8 dos fixos novos: P3)"""
+    v = 0
+    if _raro(f) == 'sangue_quente' and f['pv'] < f['pvmax'] * 0.5 and not f.get('sq_apagou'): v += TD.SANGUE_QUENTE
+    if _fdom(f, 'mao_que_fez') and (w or {}).get('propria'): v += TD.MAO_QUE_FEZ
+    if _jura(f) == 'ultima_guarda' and _caido_meu(S, f): v += TD.JURAS['ultima_guarda']['acerto']
+    if livre == 'o alcance bate primeiro' and _vicio(f, 'cabo_comprido'): v += TD.CABO_COMPRIDO
+    return v
+
+
+def _voz(S, f):
+    """(fase 3) a VOZ DE COMANDO de um aliado a 3 casas (não a de si mesmo): o aliado que a tem, ou None"""
+    return next((o for o in de_pe(S, f['lado']) if o is not f and _raro(o) == 'voz_comando' and dist(o, f) <= TD.VOZ['casas']), None)
 
 
 def tipo_alvo(f):
@@ -357,6 +393,7 @@ def alvos(S, f, w, cerco=True):
 def golpe(S, a, e, w, livre='', extra=None):
     """o golpe (ou o tiro) de a em e com a arma w. (Fase 1b) O golpe EXTRA (o segundo golpe, a ceifadora, a varredura, a tempestade; e o golpe livre de hoje) não puxa
     outro golpe extra e põe metade da carga (P8); extra='meio' tira metade do dano (a varredura). O golpe de verdade, que acertou, puxa os extras da arma."""
+    if not livre and not extra: a['golpeou_t'] = True        # (fase 3) golpeou neste turno (o Peso não apaga; o pé não vale)
     r = _golpe(S, a, e, w, livre, extra)
     if r and not livre and not extra and a['estado'] == 'pe' and not S['fim']:
         _extras(S, a, w, r)
@@ -395,6 +432,7 @@ def _pilha(S, a, e, w, extra):
     if cz and cz[1] == tipo_alvo(e): pc += cz[0]
     m = 1 + min(TE.PILHA['pecas'], pc)
     if S.get('hab'): m *= 1 + min(TE.PILHA['tecnica'], habilidade.tecnica(S, a, e, w))      # (fase 2) o grupo TÉCNICA: as batidas, a Sanha, o Golpe de Voto (até +40%)
+    if a.get('peso'): m *= 1 + min(TE.PILHA['dom'], TD.PESO['por'] * a['peso'])           # (fase 3) o grupo DOM: o PESO DA MÃO, +20% em todo golpe por peso (até +60%)
     if e['exposto'] >= S['r']: m *= TE.EXPOSTO
     if a['amolecido'] >= S['r']: m *= TE.AMOLECIDO
     cou = efeito(S, e, 'couraca')
@@ -420,13 +458,20 @@ def _golpe(S, a, e, w, livre='', extra=None):
     bon += sum(T.TEMPO[k].get('tiro' if tiro else 'acerto', 0) for k in S['tempo'])
     if 'escuro' in S['tempo'] and _luz(S, a, w): bon -= T.TEMPO['escuro']['tiro' if tiro else 'acerto'] * TE.LUZ[1 if tiro else 0]     # (fase 1b) a Luz: tira do golpe do dono a parte do escuro dela (TE.LUZ)
     elif 'escuro' in S['tempo'] and tem(a, 'vê no escuro'): bon -= T.TEMPO['escuro']['tiro' if tiro else 'acerto'] * (1 - (TP.ESCURO_TIRO if tiro else TP.ESCURO))      # quem vê no escuro (o povo, etapa 4b): no golpe o escuro tira só a metade; no tiro, inteiro (ESCURO_TIRO)
+    elif 'escuro' in S['tempo'] and (_raro(a) == 'olho_gato' or (_fdom(a, 'voltou_fundo') and S.get('masmorra'))):      # (fase 3) o OLHO DE GATO (como quem vê no escuro) e o que VOLTOU DO FUNDO
+        pen = T.TEMPO['escuro']['tiro' if tiro else 'acerto']                                                # (o conserto: quem tem os dois fica com o maior, não com o primeiro)
+        og = pen * (1 - (TP.ESCURO_TIRO if tiro else TP.ESCURO)) if _raro(a) == 'olho_gato' else 0
+        vf = pen * (0.5 if tiro else 1.0) if (_fdom(a, 'voltou_fundo') and S.get('masmorra')) else 0
+        bon -= min(og, vf)
+        if og < vf: a['_og'] = vf - og                       # o que só o Olho de Gato tirou (o que decide e o mostra)
     if S['lugar'].get('alto') == a['lado']: bon += T.ALTO['tiro' if tiro else 'acerto']
     if tiro and S['lugar'].get('cobertura') == e['lado']: bon += T.COBERTURA
     if entre(S, a, e) and S['lugar'].get('alto') != a['lado'] and not w.get('area'): bon += T.ENTRE
     if w['haste'] and dist(a, e) <= 1: bon += T.HASTE_COLADO
     if tiro and a['fugiu']: bon += T.TIRO_FUGINDO
-    esp = _golpe_especial(S, a, w, livre); mb, md = _dos_bichos(S, a, e, w, esp); bon += mb      # o bote e a investida; o que os traços e o tamanho mexem
-    bon += _fixo(S, a, 'acerto', w, e)                                                               # (fase 1b) a Certeira e a Desforra (P3: até +8)
+    esp = _golpe_especial(S, a, w, livre, e); mb, md = _dos_bichos(S, a, e, w, esp); bon += mb      # o bote e a investida; o que os traços e o tamanho mexem
+    bon += _fixo(S, a, 'acerto', w, e, livre)                                                        # (fase 1b) a Certeira e a Desforra (P3: até +8); (fase 3) os dons
+    if (a.get('dons') or e.get('dons')) and not w.get('area'): bon += _dons_golpe(S, a, e, w, livre, tiro)       # (fase 3) o pé (o golpe livre do recuo), o vento, o calor do Olho de Gato
     if hb: bon += habilidade.acerto_pena(S, a)                                                       # (fase 2) o acerto a menos: a declarada, a Riposta, a bigorna
     df = md + (e['def_fixa'] if w.get('area') else defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
     if not w.get('area'): df += _fixo(S, e, 'defesa')                                                # (fase 1b) a Guarda do escudo (P3: até +8)
@@ -447,7 +492,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if w['item'] not in S['usadas']: S['usadas'].append(w['item'])
     for pc in list(e['partes'].values()) + ([e['escudo']] if e['escudo'] else []):
         if pc['item'] not in S['usadas']: S['usadas'].append(pc['item'])
-    j = jogada(bon, faixa_critico(w))
+    j = _jogada_certa(bon) if _jura(a) == 'mao_certa' and not w.get('area') else jogada(bon, faixa_critico(w))      # (fase 3) a Jura da Mão Certa: o dado nunca explode nem dá crítico
     cab = f"  {a['nome']} {'sopra em' if w.get('area') else 'atira em' if tiro else 'golpeia'} {e['nome']}" + (f' ({livre})' if livre and not w.get('area') else '') + (f" ({esp['nome']})" if esp else '') + (' mirando a fresta' if mira else '') + (' (no ar)' if not tiro and w['alcance'] < 2 and _no_ar(S, e) else '')
     if a.get('bicho') and not w.get('area'): a['golpes'] += 1; a['andou_t'] = 0
     if j['falha']:
@@ -456,7 +501,8 @@ def _golpe(S, a, e, w, livre='', extra=None):
         return None
     ponta = ''
     if j['total'] < df and not j['crit']:
-        if (w.get('efeitos') or {}).get('ponta_certa') and 'ponta_certa' not in a['usou'] and df - j['total'] <= TE.PONTA_CERTA:     # (fase 1b) a Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta
+        if _jura(a) == 'mao_certa' and not w.get('area') and df - j['total'] <= TD.JURAS['mao_certa']['janela']: ponta = ' (a Mão Certa: errava por pouco, e acerta)'      # (fase 3) a Jura da Mão Certa: o que erra por 1 a 5 acerta
+        elif (w.get('efeitos') or {}).get('ponta_certa') and 'ponta_certa' not in a['usou'] and df - j['total'] <= TE.PONTA_CERTA:     # (fase 1b) a Ponta Certa: uma vez por luta, o golpe que errou por 5 ou menos acerta
             a['usou'].append('ponta_certa'); ponta = ' (a Ponta Certa: errava por pouco, e acerta)'
         else:
             gb, gp = guarda_de(S, e); aparado = not tiro and gb > 0 and df - j['total'] <= gb
@@ -469,11 +515,13 @@ def _golpe(S, a, e, w, livre='', extra=None):
                 else: _gasta(S, e, gp, 1)
             if hb: habilidade.errou(S, a, e, w, j, df)                    # (fase 2) a batida que errou; a RIPOSTA de quem apara
             return None
+    if a.get('dons') and not ponta: _raro_decidiu(S, a, j, df)                          # (fase 3) o dom raro escondido que fez o golpe passar (o Sangue Quente, o Olho de Gato)
     if w.get('dom') and not j['crit'] and j['total'] - w['dom'] < df and not ponta:       # O DOM (etapa da magia): este golpe só passou por causa dele (não rola nada a mais: a luta de quem não tem dom é a de sempre)
         if a.get('controla') and not a.get('dom_fez'): diz(S, f"    ({a['nome']} acerta por pouco: sem o dom, errava)")
         a['dom_fez'] = True                                 # a luta que volta ao estado faz disto a marca.dom_visto
     parte = T.ONDE[D.d(10)]; pc = e['partes'].get(parte); vestida = bool(pc and inteiro(S, pc['item']))
     prot = pc['rd'] * (1 if w.get('area') else T.MATRIZ[w['golpe']][pc['material']]) / (2 if j['crit'] and not tem(e, 'couraça') else 1) if vestida else T.NU
+    if vestida and _raro(e) == 'couro_bigorna': prot *= TD.COURO                                # (fase 3) o COURO DE BIGORNA: a armadura protege um décimo a mais
     prot_novo = prot
     if hb:                                                  # (fase 2) o GOLPE DE QUEBRA: o mesmo efeito da Perfura (vale o maior: P5); custa 1 de fôlego no golpe em que vale
         qb = habilidade.quebra(S, a, w, pc, vestida)
@@ -495,16 +543,20 @@ def _golpe(S, a, e, w, livre='', extra=None):
     else: dano = bruto = hoje
     if S.get('mede') is not None: S['mede'].append(dict(novo=bruto, final=dano, hoje=hoje, vezes=vz, crit=j['crit'], faixa=faixa_critico(w), couraca=TE.curva(efeito(S, e, 'couraca') or 0), mult=mult))
     if S.get('magia') and e.get('tracos'): dano = magia.dano_aco(S, a, e, w, dano)              # o osso (corte e ponta pela metade) e o imaterial (a arma comum, uma categoria abaixo)
+    if e.get('dons'):
+        if w.get('golpe') == 'sopro' and _fdom(e, 'lambido_fogo') and str(a.get('bicho') or '').startswith('dragão'): dano = int(dano * TD.LAMBIDO)          # (fase 3) o LAMBIDO DO FOGO: o FOGO tira dele um terço a menos (o conserto: o sopro do dragão; o bafo do verme e da serpe, não)
+        if _raro(e) == 'couro_bigorna' and vestida and 0 < dano < e['pvmax'] * T.FERIDA <= dano * TD.COURO: e['raro_fez'] = True      # o golpe que, sem o couro, abria ferida
     # o aço gasta o aço
     if dano == 0: _gasta(S, a, w, 1)
     if vestida and (w['cat'] > pc['cat'] or j['crit']): _gasta_armadura(S, e, pc['nome'], pc['item'], 2 if w['cat'] >= pc['cat'] + 2 else 1)
     esc = e['escudo']
     if j['crit'] and esc and inteiro(S, esc['item']) and arma_de(S, e)['maos'] == 1: _gasta_armadura(S, e, esc['nome'], esc['item'], 1)
     pv0 = e['pv']; e['pv'] -= dano; e['agressor'] = a['nome']; exp = e['exposto'] >= S['r']
+    if dano > 0: _feriu(a, e)                                                                    # (fase 3) feriram
     diz(S, f"{cab}: {_n(j['total'])} contra {_n(df)}{ponta}{', CRÍTICO' + (' (a couraça não abre)' if tem(e, 'couraça') else '') if j['crit'] else ''}, {_parte(e, parte)}: {dano} ({max(e['pv'], 0)}/{e['pvmax']})" + (' · o aço não passa' if dano == 0 else '') + (' · exposto' if exp and dano else '') + teto_txt)
     q = _devolve(S, a, e, w, dano, pv0) if not tiro and not w.get('area') and a['estado'] == 'pe' else 0      # (fase 1b) o Devolve: o % do dano levado (decisão 2), só em quem golpeia de perto
     if q > 0:
-        a['pv'] -= q; diz(S, f"    a armadura de {e['nome']} devolve {q} em {a['nome']} ({max(a['pv'], 0)}/{a['pvmax']})"); S['dano_r'] += q / a['pvmax']
+        a['pv'] -= q; diz(S, f"    a armadura de {e['nome']} devolve {q} em {a['nome']} ({max(a['pv'], 0)}/{a['pvmax']})"); S['dano_r'] += q / a['pvmax']; _feriu(e, a)
         if a['pv'] <= 0: _cai(S, a, 0)
     if S.get('magia') and tem(e, 'ardente'): magia.fogo_de_volta(S, a, e, w)                     # quem golpeia de perto o corpo que arde leva o fogo de volta
     if dano <= 0:
@@ -518,6 +570,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     elif dano >= e['pvmax'] * T.FERIDA or (j['crit'] and dano >= e['pvmax'] * T.FERIDA_MIN): _ferida(S, e, parte, terrivel, w, dano)
     _depois_1b(S, a, e, w, dano, pv0, pc, vestida, extra or livre)
     if hb: habilidade.acertou(S, a, e, w, j, dano, pv0, pc, vestida, extra or livre)      # (fase 2) a batida e o fecho, o abrir, a Sanha, o trunfo de efeito, a declarada
+    if hb and habilidade.tecnica_dano(a): _peso_mao(S, a)                                  # (fase 3) a técnica de dano que acertou: o PESO DA MÃO (e a conta do dom desperto)
     if w['efeitos'].get('derruba') and 'derruba' not in a['usou'] and _derruba(S, a, e):
         a['usou'].append('derruba'); e['chao'] = True; e['calejo_f']['pernas'] += 1; diz(S, f"    {e['nome']} vai ao chão")      # (fase 1b) o derruba de hoje entra no calejo de pernas
     if a.get('bicho') or e.get('bicho'): _depois_do_golpe(S, a, e, w, dano, esp, len(e['feridas']) > abertas)
@@ -527,6 +580,44 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if e['estado'] == 'pe' and e['pv'] < e['pvmax'] * 0.25: _moral(S, e, 'ferido_grave')
     if S.get('magia'): magia.feriu(S, a, e, w, dano, len(e['feridas']) > abertas)                # a dose da lâmina, o dreno, a maldição, a concentração de quem canaliza, a fase do chefe
     return dict(e=e, acertou=True, dano=dano, caiu=e['estado'] in ('caido', 'morto'))
+
+
+def _jogada_certa(bonus):
+    """(fase 3) o dado de quem tem a JURA DA MÃO CERTA: 2d20 que nunca explodem nem dão crítico (dois 1 seguem errando feio)"""
+    a, b = D.d(20), D.d(20)
+    return dict(total=a + b + bonus, falha=(a, b) == (1, 1), crit=False)
+
+
+def _dons_golpe(S, a, e, w, livre, tiro):
+    """(fase 3) o que os dons mexem no acerto deste golpe fora do teto dos fixos: o PÉ QUE CRESCE (o golpe livre do recuo contra ele, −4 do 3º degrau; vale o maior com o Pé de Lebre:
+    P5), o fardo do Olho de Gato (no calor, −1 no tiro), o olho que mede o vento (a chuva e o vento tiram 1 a menos no tiro)"""
+    v = 0
+    if livre == 'no recuo' and _raro(e) == 'pe_ligeiro':
+        lv = TD.pe_degrau(_dons(e).get('raro_n', 0))[2]
+        hl = habilidade.n(e, 'pe_lebre', 'livre') if S.get('hab') and (e.get('hab') or {}).get('pe_lebre', -1) >= 0 else 0      # o Pé de Lebre já entrou (o golpe_antes da habilidade)
+        if lv < hl: v += lv - hl
+        if lv: e['raro_fez'] = True
+    if tiro and _raro(a) == 'olho_gato' and 'calor' in S['tempo']: v -= 1
+    if tiro and _vicio(a, 'olho_vento'): v += sum(1 for k in S['tempo'] if k in ('chuva', 'vento') and T.TEMPO[k].get('tiro', 0) < 0)
+    return v
+
+
+def _raro_decidiu(S, a, j, df):
+    """(fase 3) o golpe que só passou pelo dom raro escondido (o Sangue Quente, o Olho de Gato): ele se mostra (a luta que volta ao estado o marca)"""
+    if j['crit'] or j['total'] < df: return
+    k = _raro(a)
+    if k == 'sangue_quente' and a['pv'] < a['pvmax'] * 0.5 and not a.get('sq_apagou') and j['total'] - TD.SANGUE_QUENTE < df: a['raro_fez'] = True
+    if k == 'olho_gato' and a.get('_og') and j['total'] - a['_og'] < df: a['raro_fez'] = True
+    a.pop('_og', None)
+
+
+def _peso_mao(S, a):
+    """(fase 3) a técnica de dano acertou e feriu: O PESO DA MÃO põe 1 peso (até 3; o primeiro o mostra); quem não tem dom raro soma na conta do Peso desperto"""
+    a['tecnicas'] = a.get('tecnicas', 0) + 1
+    if _raro(a) == 'peso_mao': a['peso_t'] = a['turnos_n']           # (o conserto da fase 3) o turno em que a técnica acertou: o peso não cai no fim dele
+    if _raro(a) == 'peso_mao' and a.get('peso', 0) < TD.PESO['max']:
+        a['peso'] = a.get('peso', 0) + 1; a['raro_fez'] = True; _conta(S, 'peso')
+        diz(S, f"    a mão de {a['nome']} pesa: {a['peso']} (+{round(100 * TD.PESO['por'] * a['peso'])}% em todo golpe)")
 
 
 def _devolve(S, a, e, w, dano, pv0):
@@ -555,7 +646,7 @@ def _depois_1b(S, a, e, w, dano, pv0, pc, vestida, extra):
     if e['estado'] != 'pe': return
     sg = ef.get('sangria')
     if sg and sg != 'ferida' and not tem(e, 'sem vida'): _filete(S, e, max(1, int(dano * sg[0])), sg[1], f"sangria:{a['nome']}", soma=sg[2], sem_atar=sg[3])
-    if ef.get('brasa'): _filete(S, e, max(1, int(dano * TE.BRASA[0])), TE.BRASA[1], 'fogo', soma=True)
+    if ef.get('brasa'): _filete(S, e, max(1, int(dano * TE.BRASA[0] * (TD.LAMBIDO if _fdom(e, 'lambido_fogo') else 1))), TE.BRASA[1], 'fogo', soma=True)
     if ef.get('aturdir'): _carga(S, e, w, 'cabeca', ef['aturdir'], pc, vestida, extra)
     if ef.get('atar') and S.get('magia') and (e.get('mana_max') or 0) > 0: _carga(S, e, w, 'mana', TE.ATAR_CARGA, pc, vestida, extra)      # (o Atar só ata quem tem Mana a atar)
     if e['estado'] != 'pe': return
@@ -581,6 +672,7 @@ def _prazo(S, e, campo, dur):
 def _filete(S, e, q, rodadas, fonte, soma=True, sem_atar=False):
     """um FILETE de sangue (ou de fogo): cada fonte é um filete, com o seu tanto por rodada e o seu prazo; até 3 contando o da ferida (o quarto toma o lugar do mais fraco).
     A Sangria da Incomum e da Rara não soma: o filete dela se renova (o maior tanto e o maior prazo); da Épica para cima, e o fogo, somam."""
+    if _jura(e) == 'corpo_pedra': return                 # (fase 3) a Jura do Corpo de Pedra: não sangra
     if not soma:
         velho = next((x for x in e['filetes'] if x[2] == fonte), None)
         if velho: velho[0] = max(velho[0], q); velho[1] = max(velho[1], rodadas); return
@@ -601,8 +693,10 @@ def _chefe(f):
 
 
 def resistencia(S, e, fam):
-    """3.4: RESISTÊNCIA = 6 + bônus de Vigor ÷ 2 + 4 por calejo da família (o de arma e o que o feitiço de controle deu) + 4 no chefe e no bicho grande + a Robusta (até +16)"""
-    return TE.resistencia((e.get('atributos') or {}).get('Vigor', 50), e['calejo_f'][fam] + e['calejo_m'][fam], _chefe(e), _fixo(S, e, 'resistencia'))
+    """3.4: RESISTÊNCIA = 6 + bônus de Vigor ÷ 2 + 4 por calejo da família (o de arma e o que o feitiço de controle deu) + 4 no chefe e no bicho grande + a Robusta (até +16);
+    (fase 3) o pé plantado (o vício do peso): +2 contra ir ao chão, na resistência de pernas"""
+    pp = TD.PE_PLANTADO if fam == 'pernas' and _vicio(e, 'pe_plantado') else 0
+    return TE.resistencia((e.get('atributos') or {}).get('Vigor', 50), e['calejo_f'][fam] + e['calejo_m'][fam], _chefe(e), min(TE.RESIST_TETO, _fixo(S, e, 'resistencia') + pp))
 
 
 def _pode_perder(f):
@@ -665,11 +759,12 @@ def _extras(S, a, w, r):
             golpe(S, a, o, w, livre='a ceifadora', extra=True)
 
 
-def _golpe_especial(S, a, w, livre):
+def _golpe_especial(S, a, w, livre, e=None):
     """o BOTE (o primeiro golpe do bicho na luta) e a INVESTIDA (o golpe depois de correr): acertam mais, rolam os dados mais vezes e derrubam.
     E O GOLPE PELAS COSTAS (etapa 4b, E1 a): quem tem a manha de Treinado ou mais, na primeira rodada, contra o lado surpreendido, dá o primeiro golpe de corpo a corpo
-    com mais acerto e os dados rolados mais vezes (tabelas.COSTAS). Não derruba."""
+    com mais acerto e os dados rolados mais vezes (tabelas.COSTAS). Não derruba. (O conserto da fase 3: contra quem tem o SONO DE LEBRE, nunca surpreendido, não há golpe pelas costas.)"""
     if not a.get('bicho') and (a.get('manha') or 0) >= T.COSTAS['desde'] and not w['distancia'] and not livre and 'costas' not in a['usou'] and S['r'] == 1 and S.get('surpresa') and S['surpresa'] != a['lado']:
+        if e is not None and _raro(e) == 'sono_lebre': e['raro_fez'] = True; return None      # o Sono de Lebre decidiu: não foi pego pelas costas
         a['usou'].append('costas'); return dict(nome='pelas costas', acerto=T.COSTAS['acerto'], dados=T.COSTAS['dados'])
     if not a.get('bicho') or w['distancia'] or livre: return None
     if tem(a, 'bote') and 'bote' not in a['usou']:
@@ -695,9 +790,10 @@ def _depois_do_golpe(S, a, e, w, dano, esp, abriu):
     if esp and esp['nome'] == 'pelas costas': esp = None             # o golpe pelas costas (etapa 4b) não derruba
     if not e['chao'] and _derruba(S, a, e) and (esp or (tem(a, 'matilha') and w.get('corpo') and sum(1 for n, _ in e['golpeado'] if n != a['nome'] and tem(por_nome(S, n), 'matilha')) >= TB.MATILHA)):
         e['chao'] = True; diz(S, f"    {e['nome']} vai ao chão" + ('' if esp else ' (a matilha derruba)'))
-        if esp and esp['nome'] == 'bote': e['atordoado'] = max(e['atordoado'], TB.BOTE['atordoa'])           # pego de surpresa
+        if esp and esp['nome'] == 'bote' and _raro(e) == 'sono_lebre': e['raro_fez'] = True                  # (o conserto da fase 3) o Sono de Lebre: o bote não o pega de surpresa
+        elif esp and esp['nome'] == 'bote': e['atordoado'] = max(e['atordoado'], TB.BOTE['atordoa'])           # pego de surpresa
     if w.get('corpo') and not w.get('area') and e['estado'] == 'pe':
-        if tem(a, 'veneno') and not (S.get('magia') and tem(e, 'sem vida')):
+        if tem(a, 'veneno') and not (S.get('magia') and tem(e, 'sem vida')) and _jura(e) != 'corpo_pedra':      # (fase 3) a Jura do Corpo de Pedra: não se envenena
             q = max(1, int(dano * TB.VENENO['fracao'] * TP.VENENO)) if tem(e, 'resiste a veneno') else max(1, int(dano * TB.VENENO['fracao'])); ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
             e['veneno'] = [max(q, ant[0]), TB.VENENO['rodadas']]; diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             if S.get('magia'): e['veneno_cat'] = max(e.get('veneno_cat', 0), w['cat'])        # a categoria do veneno (o antídoto tira até a dele)
@@ -730,6 +826,8 @@ def _gasta_armadura(S, e, nome, chave, n):
 
 
 def _ferida(S, e, parte, grave, w, dano):
+    if grave and e.get('dons'): grave = _grave_leve(S, e)                                       # (fase 3) o Osso Duro, o sinal das feridas: a grave que vira leve
+    pedra = _jura(e) == 'corpo_pedra'                                                           # (fase 3) a Jura do Corpo de Pedra: não sangra; a perna não o derruba; o tronco não tira fôlego
     sangria5 = bool(w['efeitos'].get('sangra')) or w['efeitos'].get('sangria') == 'ferida'      # o `sangra` de antes, e a Sangria Comum (fase 1b): a ferida sangra 5 rodadas
     e['feridas'].append([parte, grave]); g = 1 if grave else 0; txt = f"    FERIDA{' GRAVE' if grave else ''} em {e['nome']}, {_parte(e, parte)}: "; sangra = grave or sangria5 or bool(w.get('queima'))
     if parte == 'cabeça':
@@ -743,19 +841,33 @@ def _ferida(S, e, parte, grave, w, dano):
     elif parte == 'braços':
         txt += f"{T.FERIDAS['braços'][g]:+d} no acerto".replace('-', '−')
         if grave and not e['sem_arma'] and not e.get('bicho'): e['sem_arma'] = True; txt += ' e larga a arma'
-    elif parte == 'tronco': e['fol'] = max(0, e['fol'] - T.FERIDAS['tronco'][g]); sangra = True; txt += 'perde o fôlego'
+    elif parte == 'tronco':
+        if pedra: sangra = True; txt += 'o Corpo de Pedra segura o fôlego'
+        else: e['fol'] = max(0, e['fol'] - T.FERIDAS['tronco'][g]); sangra = True; txt += 'perde o fôlego'
     else:
-        firme = bool(efeito(S, e, 'firme')) or bool(S.get('magia') and tem(e, 'imaterial')) or bool(S.get('hab') and habilidade.firme(S, e))      # (o imaterial não tem pernas que cedam; a bigorna do Adepto)
+        firme = bool(efeito(S, e, 'firme')) or bool(S.get('magia') and tem(e, 'imaterial')) or bool(S.get('hab') and habilidade.firme(S, e)) or pedra      # (o imaterial não tem pernas que cedam; a bigorna do Adepto; o Corpo de Pedra)
         if not firme: e['chao'] = True
         e['preso'] = e['preso'] or grave                    # a perna presa: a pessoa ainda se levanta, mas não sai mais do lugar
         txt += ('a perna cede, mas a peça firme segura de pé' if firme else 'vai ao chão') + ('; com a perna presa, não sai mais do lugar (levantar-se, pode)' if grave else '')
     if sangra and S.get('magia') and tem(e, 'sem vida'): sangra = False; txt += ' (não sangra: não tem vida)'
+    if sangra and pedra and not w.get('queima'): sangra = False; txt += ' (não sangra: o Corpo de Pedra)'
     if sangra:
         n = T.SANGRA_RODADAS[1 if grave or sangria5 or w.get('queima') else 0]; q = max(1, int(dano * T.SANGRA)); ant = e['sangra'] or [0, 0]
+        ag = por_nome(S, e.get('agressor') or '')
+        if ag is not None and _vicio(ag, 'corte_limpo') and not w.get('queima'): n += 1      # (fase 3) o corte limpo (o vício do fio): a ferida que ele abre sangra 1 rodada a mais
         e['sangra'] = [max(q, ant[0]), max(n, ant[1])]; txt += f' · {"queima" if w.get("queima") else "sangra"} {e["sangra"][0]} por {e["sangra"][1]} rodadas'
         while len(e['filetes']) + 1 > TE.FILETES_MAX: e['filetes'].remove(min(e['filetes'], key=lambda x: (x[0], x[1])))      # (fase 1b) até 3 filetes, contando o da ferida: o quarto toma o lugar do mais fraco
         if w.get('queima'): e['queimando'] = True              # (o fim da rodada diz "queima", não "sangra")
     diz(S, txt); _para(S, e, f"{e['nome']} levou uma ferida ({_parte(e, parte)}{', grave' if grave else ''})", so_controlado=True)
+
+
+def _grave_leve(S, e):
+    """(fase 3) a ferida grave que vira leve: o OSSO DURO (a primeira de cada dia) e o sinal O COURO MAIS CORTADO (a primeira de cada luta). Devolve se ela segue grave"""
+    if _raro(e) == 'osso_duro' and not e.get('osso_usou') and not _dons(e).get('osso_dia'):
+        e['osso_usou'] = True; e['raro_fez'] = True; diz(S, f"    o osso de {e['nome']} aguenta: a ferida grave vira leve (o Osso Duro, uma por dia)"); return False
+    if _dons(e).get('sinal') == 'feridas' and not e.get('sinal_usou'):
+        e['sinal_usou'] = True; diz(S, f"    {e['nome']} já viu ferida pior: a grave vira leve (o Couro Mais Cortado, uma por luta)"); return False
+    return True
 
 
 def _salva(S, e):
@@ -763,11 +875,19 @@ def _salva(S, e):
     já o tira quando foi gasto hoje (estado.lutador: salvo_dia), e o uso gasto volta ao estado num evento (ato.luta_fecha: ['item', id, 'efeito', 'gasta', 'imortal'])."""
     if e['estado'] != 'pe' or e['fx_usos'].get('imortal'): return False
     src = _fonte(S, e, 'imortal')
-    if not src: return False
+    if not src: return _ferro(S, e)
     e['fx_usos']['imortal'] = 1; e['pv'] = 1; it = S['itens'][src['item']]; _conta(S, 'imortal')
     if it.get('id'): e['efeitos_gastos'].append([it['id'], 'imortal'])
     diz(S, f"    ✦ {e['nome']} não cai: o Imortal de {it['nome']} o segura de pé, com 1 PV (uma vez por dia)")
     _para(S, e, f"o Imortal segurou {e['nome']} de pé (1 PV; uma vez por dia)")
+    return True
+
+
+def _ferro(S, e):
+    """(fase 3) O QUE O FERRO NÃO MATOU (o dom de feito): o golpe que o derrubaria o deixa com 1 PV, uma vez por dia (o salvamento de 1 PV é um só, venha de onde vier: P5)"""
+    if not _fdom(e, 'ferro_nao_matou') or e.get('ferro_usou') or _dons(e).get('salvo_dia'): return False
+    e['ferro_usou'] = 1; e['fx_usos']['imortal'] = 1; e['pv'] = 1; _conta(S, 'ferro_nao_matou')
+    diz(S, f"    ✦ {e['nome']} não cai: o ferro não o matou (1 PV; uma vez por dia)"); _para(S, e, f"o ferro não matou {e['nome']} (1 PV; uma vez por dia)")
     return True
 
 
@@ -800,6 +920,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     bicho = f.get('bicho') and not f.get('controla')
     if bicho and f['chao'] and not f['preso'] and S['lugar'].get('sem_saida') != f['lado']: return       # o bicho no chão não tem como correr agora: o susto fica para quando ele se levantar
     if nova and (tem(f, 'sem vida') or (f.get('controla') and f['abalado'])): return                     # o sem vida não sente medo; quem o jogador comanda, já abalado, não testa mais as fontes novas
+    if _jura(f) == 'ultima_guarda' and _caido_meu(S, f): return                                          # (fase 3) a Jura da Última Guarda: com um caído do seu lado, não testa a coragem
     if not nova: f['testou'].append(motivo); f['moral_r'] = [S['r'], motivo]
     f['susto_r'] = S['r']
     meus, deles = len(de_pe(S, f['lado'])), len(de_pe(S, outro(f['lado'])))
@@ -809,10 +930,15 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     bon += T.MORAL_MAIS if meus > deles else T.MORAL_MENOS if deles >= 2 * meus else 0
     bon += _fixo(S, f, 'coragem')                            # (fase 1b) a Coragem do amuleto, metade da Robusta e o Escudo que Conta (P3: até +8)
     if nova: bon += TE.CALEJO_ANIMO * f['calejo_f']['animo']                                           # o calejo de ânimo: +4 por degrau que uma fonte nova já fez pegar
-    t = sum(d20x()) + sum(d20x()) + bon; que = SUSTOS.get(motivo, motivo.replace('_', ' '))
+    if _raro(f) == 'pe_ligeiro': bon += TD.PE_CORAGEM                                                  # (fase 3) o fardo do pé: −2 na coragem
+    t = (D.d(20) + D.d(20) if _jura(f) == 'mao_certa' else sum(d20x()) + sum(d20x())) + bon; que = SUSTOS.get(motivo, motivo.replace('_', ' '))      # (o conserto da fase 3) a Jura da Mão Certa: o dado dele nunca explode, nem no da coragem
     if not nova: cd = T.MORAL[motivo] if motivo in T.MORAL else (cd_pavor or TB.PAVOR) if motivo == 'pavor' else TM.MEDO if motivo == 'medo' else TB.MORAL[motivo]
     if nova: _conta(S, 'medo_testes')
-    if t >= cd: return
+    if t >= cd:
+        if _raro(f) == 'peito_carvalho' and t - TD.PEITO < cd: f['raro_fez'] = True                 # (fase 3) o teste que só passou pelo Peito de Carvalho
+        vz = _voz(S, f) if f.get('dons') is not None or any(_raro(o) == 'voz_comando' for o in S['L']) else None
+        if vz is not None and t - TD.VOZ['coragem'] < cd: vz['raro_fez'] = True                    # ... ou pela Voz de Comando de um aliado
+        return
     if nova: _conta(S, 'medo_falhas')
     if bicho:       # o BICHO não fica abalado nem se rende: foge. Encurralado (sem saída, ou sem pernas para correr), luta até o fim
         if S['lugar'].get('sem_saida') == f['lado'] or f['preso'] or (S.get('magia') and (f.get('est') or {}).get('preso')):
@@ -833,7 +959,10 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     if ESCADA and f['abalado'] and not f.get('acuado') and t > cd - TE.QUEBRA_ABALADO:          # (fase 1b) A ESCADA: o abalado que falha por pouco fica ACUADO (não avança; −4 no acerto)
         if nova: f['calejo_f']['animo'] += 1
         f['acuado'] = True; _conta(S, 'acuado'); diz(S, f"    {f['nome']} fica ACUADO ({que}: {t} contra {cd}): não avança contra quem o assusta"); return
+    if _jura(f) == 'corpo_pedra' or (_jura(f) == 'ultima_guarda' and _caido_meu(S, f)):     # (fase 3) quem jurou não foge nem se rende pelo dado: o robô guarda a jura (fica acuado)
+        f['abalado'] = True; f['acuado'] = True; diz(S, f"    {f['nome']} não arreda: a jura o segura ({que}: {t} contra {cd})"); return
     rende = f['pv'] < f['pvmax'] * 0.25 or S['lugar'].get('sem_saida') == f['lado']
+    if rende and _raro(f) == 'peito_carvalho' and S['lugar'].get('sem_saida') != f['lado']: rende = False       # (fase 3) o fardo do Peito de Carvalho: quebra fugindo, não se rendendo
     if rende and inimigos(S, f) and all(o.get('bicho') for o in inimigos(S, f)):       # ninguém se rende a um bicho: foge, se tem por onde
         if S['lugar'].get('sem_saida') == f['lado']:
             f['abalado'] = True; diz(S, f"    {f['nome']} não tem a quem se render nem por onde fugir ({que}: {t} contra {cd})"); return
@@ -887,7 +1016,8 @@ def _passo(S, f=None):
 def _ordem_de(S, a):
     """a ordem que vale para este lutador agora (a dele, se o jogador o comanda; a do grupo, se é do lado A e não guarda ninguém)"""
     if a.get('controla'): return (S['ordens'].get(a['nome']) or {}).get('acao')
-    return S['ordens'].get('grupo') if a['lado'] == 'A' and a['papel'] != 'guarda' else None
+    g = S['ordens'].get('grupo') if a['lado'] == 'A' and a['papel'] != 'guarda' else None
+    return None if g == 'recuar' and a.get('dons') and _nao_recua(S, a) else g      # (fase 3) o robô que jurou não recuar guarda a jura
 
 
 def _fica(S, a):
@@ -936,6 +1066,8 @@ def _anda(S, f, dx, recuo=False, ate=None):
     avanca = not recuo; passo = _passo(S, f)
     if avanca and dx == frente(f) and S['lugar'].get('alto') == outro(f['lado']) and not _no_ar(S, f): passo = 1       # subindo
     if recuo and S.get('hab') and passo >= T.PASSO: passo = max(passo, habilidade.recuo(S, f))          # (fase 2) o PÉ DE LEBRE: mais casas no recuo
+    if recuo and _raro(f) == 'pe_ligeiro' and passo >= T.PASSO and not f.get('golpeou_t'):         # (fase 3) o PÉ QUE CRESCE: as casas a mais, só no turno sem golpe (vale o maior com o Pé de Lebre)
+        passo = max(passo, T.PASSO + TD.pe_degrau(_dons(f).get('raro_n', 0))[0]); f['raro_fez'] = True; f['pe_agiu'] = True
     if not _livre(S, f, f['x'] + dx, avanca): return 0
     colados = [e for e in inimigos(S, f) if dist(f, e) <= 1 and abs(e['x'] - (f['x'] + dx)) > dist(f, e)]
     if avanca: colados = [e for e in colados if len([a for a in de_pe(S, f['lado']) if a is not f and dist(a, e) <= 1]) < T.SEGURA]
@@ -997,6 +1129,9 @@ def _decide(S, f, pagou):
     if not f.get('controla') and f['filetes'] and not colado and _ataveis_rodada(f) >= f['pvmax'] * TE.ATAR_SOZINHO: return ('atar', None)      # (fase 1b) quem o jogador não comanda ata a si (só o que se ata conta)
     if not f.get('controla') and efeito(S, f, 'escudo_que_conta') and 'escudo_que_conta' not in f['usou'] and any(dist(f, o) <= TE.ESCUDO_CONTA['casas'] and (o['abalado'] or o.get('acuado')) for o in de_pe(S, f['lado'])):
         return ('animar',)
+    if f.get('dons'):                                       # (fase 3) as ações dos dons de feito (a ordem de quem o jogador comanda, ou a regra curta do robô)
+        r = _decide_dons(S, f, o, acao, colado)
+        if r: return r
     if f['sem_arma'] and not colado: return ('pega',)
     preso = _nao_anda(S, f)                                     # a perna que não anda mais, ou o bicho que o agarra
     tras = -frente(f); pode_recuar = not preso and bool(_livre(S, f, f['x'] + tras, False))
@@ -1005,7 +1140,7 @@ def _decide(S, f, pagou):
         if min([dist(f, e) for e in inimigos(S, f)] or [rt]) < rt and pode_recuar: return ('anda', tras, True, None)
         acao = 'atacar' if colado else 'segurar'            # longe o bastante, segura; encurralado, luta
     if w['distancia'] and f['recarga'] > 0: return ('recarrega',)
-    if not f.get('controla') and f['arma']['distancia'] and not f['sem_arma'] and colado and pode_recuar and not f['fugiu']: return ('anda', tras, True, None)   # o atirador se afasta de quem colou
+    if not f.get('controla') and f['arma']['distancia'] and not f['sem_arma'] and colado and pode_recuar and not f['fugiu'] and not _nao_recua(S, f): return ('anda', tras, True, None)   # o atirador se afasta de quem colou (fase 3: menos quem jurou não recuar)
     al = alvos(S, f, w); nome = o.get('alvo'); pref = next((x for x in inimigos(S, f) if x['nome'] == nome), None) if nome else None
     if nome and not pref:
         if f.get('controla'): _para(S, f, f"o alvo de {f['nome']} ({nome}) não está mais de pé")
@@ -1021,8 +1156,9 @@ def _decide(S, f, pagou):
         e = next((x for x in al if x[0] is pref), None)
         if not e:
             limpos = [x for x in al if x[1] == 0] or al
+            vz = next((x for x in limpos if _raro(x[0]) == 'voz_comando'), None) if not f.get('controla') else None      # (fase 3) o fardo da Voz de Comando: quem pode escolher alvo escolhe ele primeiro
             ag = next((x for x in limpos if x[0]['nome'] == f['agressor']), None)
-            e = ag if ag and D.d(10) <= 6 else min(limpos, key=lambda x: x[0]['pv'] / x[0]['pvmax'])
+            e = vz if vz else ag if ag and D.d(10) <= 6 else min(limpos, key=lambda x: x[0]['pv'] / x[0]['pvmax'])
         return ('golpe', e[0])
     gd = next((x for x in de_pe(S, f['lado']) if x['nome'] == f.get('guarda')), None)
     if gd:
@@ -1038,6 +1174,56 @@ def _decide(S, f, pagou):
     if f.get('acuado'): return ('espera',)                  # (fase 1b) o ACUADO não avança contra quem o assustou: só segura, guarda, toma fôlego ou recua
     dx = _rumo(S, f, w)
     return ('anda', dx, False, None) if dx else ('espera',)
+
+
+def _nao_recua(S, f):
+    """(fase 3) o robô guarda a jura: o Corpo de Pedra nunca recua; a Última Guarda, enquanto houver um caído vivo do seu lado; o Sangue Quente do NPC abaixo de um quarto não recua"""
+    j = None if f.get('jura_pende') else _jura(f)            # (o conserto da fase 3) o "quebro" do grupo: quem jurou recua (e a jura quebra no recuo)
+    return j == 'corpo_pedra' or (j == 'ultima_guarda' and _caido_meu(S, f)) or (_raro(f) == 'sangue_quente' and not f.get('controla') and f['pv'] < f['pvmax'] * 0.25)
+
+
+def _decide_dons(S, f, o, acao, colado):
+    """(fase 3) a VOZ QUE DOBRA (1 ação: todo inimigo a 3 casas testa a coragem contra 24; 1 por luta, 2 por dia) e as MÃOS QUE PUXAM (1 ação: quem caiu colado fica estável e para de
+    sangrar; 1 por dia): a ordem de quem o jogador comanda (`dobrar`, `puxar ALIADO`), ou a regra curta do robô (a Voz no começo, com dois inimigos a 3 casas, ou todos os que há; as
+    Mãos no caído colado que rola a morte)"""
+    d = _dons(f); fs = d.get('feitos') or ()
+    if 'voz_dobra' in fs and 'voz_dobra' not in f['usou'] and (d.get('voz_dia') or 0) + int(f.get('voz_usos') or 0) < TD.FEITOS['voz_dobra']['usos'][2]:
+        perto = [e for e in inimigos(S, f) if dist(f, e) <= TD.FEITOS['voz_dobra']['casas'] and e.get('moral') != 'firme']
+        if (acao == 'dobrar' if f.get('controla') else len(perto) >= min(2, len(inimigos(S, f)))) and perto: return ('dobrar',)
+    if 'maos_puxam' in fs and (d.get('maos_dia') or 0) + int(f.get('maos_usos') or 0) < TD.FEITOS['maos_puxam']['usos'][1]:
+        cs = [x for x in S['L'] if x['lado'] == f['lado'] and x['estado'] == 'caido' and dist(f, x) <= 1 and max(x['morte']) < 3]
+        alvo = (o.get('alvo') if acao == 'puxar' else None) if f.get('controla') else (cs[0]['nome'] if cs else None)
+        if alvo and any(x['nome'] == alvo for x in cs): return ('puxar', alvo)
+    if f.get('controla') and acao in ('dobrar', 'puxar'):
+        ant = o.get('antes')
+        if ant: S['ordens'][f['nome']] = ant
+        else: S['ordens'].pop(f['nome'], None)
+        _para(S, f, f"a ordem de {f['nome']} ({acao}) não pôde: " + ('a Voz que Dobra já saiu (1 por luta, 2 por dia) ou não há inimigo a 3 casas' if acao == 'dobrar' else 'não há caído colado que role a morte, ou as Mãos já puxaram hoje'))
+    return None
+
+
+def _dobra(S, f):
+    """(fase 3) a VOZ QUE DOBRA: todo inimigo a 3 casas testa a coragem contra 24 (uma fonte nova de medo: testa no fim da rodada, junto das outras)"""
+    f['usou'].append('voz_dobra'); f['voz_usos'] = int(f.get('voz_usos') or 0) + 1; cd = TD.FEITOS['voz_dobra']['cd']; _conta(S, 'voz_dobra')
+    for e in inimigos(S, f):
+        if dist(f, e) <= TD.FEITOS['voz_dobra']['casas']: e['medo_fontes'][f"voz:{f['nome']}"] = max(e['medo_fontes'].get(f"voz:{f['nome']}", 0), cd)
+    diz(S, f"  {f['nome']} solta a Voz que Dobra: quem está a {TD.FEITOS['voz_dobra']['casas']} casas testa a coragem contra {cd}")
+    if f.get('controla'):
+        o = S['ordens'].get(f['nome']) or {}; ant = o.get('antes')
+        if ant: S['ordens'][f['nome']] = ant
+        else: S['ordens'].pop(f['nome'], None)
+
+
+def _puxa(S, f, nome):
+    """(fase 3) AS MÃOS QUE PUXAM: quem caiu colado fica estável (não rola mais a morte) e para de sangrar"""
+    o = por_nome(S, nome)
+    if not o or o['estado'] != 'caido' or dist(f, o) > 1: diz(S, f"  {f['nome']} estende as mãos, mas não alcança ninguém caído"); return
+    o['morte'] = [3, o['morte'][1]]; o['sangra'] = None; o['filetes'] = []; f['maos_usos'] = int(f.get('maos_usos') or 0) + 1; f['firmou'] = f.get('firmou', 0) + 1; _conta(S, 'maos_puxam')
+    diz(S, f"  {f['nome']} puxa {o['nome']} de volta (as Mãos que Puxam): fica estável e para de sangrar")
+    if f.get('controla'):
+        od = S['ordens'].get(f['nome']) or {}; ant = od.get('antes')
+        if ant: S['ordens'][f['nome']] = ant
+        else: S['ordens'].pop(f['nome'], None)
 
 
 def _peso(S, f):
@@ -1073,7 +1259,7 @@ def _diz_passo(S, txt, i0):
 
 
 def _turno(S, f):
-    f['resguardo'] = False; f['reac'] = f['reacoes']; f['fugiu'] = False; f['turnos_n'] += 1
+    f['resguardo'] = False; f['reac'] = f['reacoes']; f['fugiu'] = False; f['turnos_n'] += 1; f['golpeou_t'] = False
     mg = S.get('magia'); sv = bool(mg and tem(f, 'sem vida'))
     if sv: f['fol'] = f['folmax']                           # quem não tem vida não cansa
     zerado = f['fol'] <= 0                                     # começou o turno sem fôlego: uma ação só
@@ -1100,6 +1286,8 @@ def _turno(S, f):
             if ac[0] != 'golpe' or f['postura'] == 'defensiva': break
             if f['fol'] - w['folego'] * mult < (0 if f['postura'] == 'agressiva' else f['folmax'] // 3): break
         if S.get('hab'): habilidade.acao(S, f, ac)            # (fase 2) a outra ação zera a Roda; o fôlego e o recuo apagam a Sanha (só a ação que acontece: a decidida e largada no freio acima não mexe)
+        if _raro(f) == 'sangue_quente' and not f.get('sq_apagou') and f['pv'] < f['pvmax'] * 0.25 and ((ac[0] == 'anda' and ac[2]) or ac[0] == 'espera' and f.get('guarda')):      # (fase 3) o fardo do Sangue Quente
+            f['sq_apagou'] = True; f['sq_cansa'] = 1; diz(S, f"  o sangue de {f['nome']} esfria: recuar ou guardar abaixo de um quarto do PV apaga o Sangue Quente (e cansa)")
         feitas += 1
         if ac[0] in ('golpe', 'anda', 'sopro', 'lanca', 'hab') and not pagou: pagou = True; f['fol'] -= _peso(S, f)      # a armadura cobra o fôlego dela também na rodada em que se lança
         if ac[0] == 'folego':
@@ -1110,6 +1298,8 @@ def _turno(S, f):
         elif ac[0] == 'recarrega': f['recarga'] -= 1
         elif ac[0] == 'espera': f['resguardo'] = True; break
         elif ac[0] == 'anda':
+            if ac[2] and f.get('jura_pende'):                # (o conserto da fase 3) o recuo do "quebro" acontece: agora a jura quebra
+                f['jura_quebrou'] = f.pop('jura_pende'); diz(S, f"  {f['nome']} recua: quebra {TD.JURAS[_dons(f).get('jura')]['nome'] if _dons(f).get('jura') in TD.JURAS else 'a jura'}")
             i0 = len(S['log']); k = _anda(S, f, ac[1], recuo=ac[2], ate=ac[3])
             if not k: f['resguardo'] = True; break
             f['fol'] -= mult; _diz_passo(S, f"  {f['nome']} {'recua' if ac[2] else 'avança'} ({k} casa{'s' if k > 1 else ''})", i0)
@@ -1126,7 +1316,14 @@ def _turno(S, f):
         elif ac[0] == 'atar': _ata(S, f, ac[1])                 # (fase 1b) atar: corta o filete mais forte (em si ou num aliado colado)
         elif ac[0] == 'animar': _anima(S, f)                   # (fase 1b) o Escudo que Conta
         elif ac[0] == 'hab': habilidade.faz(S, f, ac)          # (fase 2) o Brado, o Rito de Veia, a Mira Firme, o Ferro em Brasa, o Sopro de Volta
+        elif ac[0] == 'dobrar': _dobra(S, f)                    # (fase 3) a Voz que Dobra
+        elif ac[0] == 'puxar': _puxa(S, f, ac[1])               # (fase 3) as Mãos que Puxam
         _fim(S)
+    if f.get('peso') and not f['golpeou_t'] and f['estado'] == 'pe':      # (fase 3) o Peso da Mão: um turno inteiro sem golpear tira todos
+        f['peso'] = 0; diz(S, f"  a mão de {f['nome']} esfria: o turno sem golpe tira o Peso")
+    elif f.get('peso') and f['estado'] == 'pe' and f.get('peso_t') != f['turnos_n'] and TD.PESO.get('decai'):      # (o conserto da fase 3) golpeou sem acertar técnica de dano: cai um peso
+        f['peso'] = max(0, f['peso'] - TD.PESO['decai']); diz(S, f"  a mão de {f['nome']} esfria um pouco: o turno sem técnica de dano tira um peso ({f['peso']})")
+    if f.get('dons') and _raro(f) == 'folego_mula' and 0 < f['fol'] <= TD.FOLEGO_MULA: f['raro_fez'] = True      # (fase 3) o Fôlego de Mula decidiu: sem ele, estaria sem fôlego
     if f['perdidos'] is not None:                             # (fase 1b) os últimos turnos (ninguém perde mais de 1 em cada 3) e a cabeça firme, que conta os turnos em que ele age
         f['perdidos'] = (f['perdidos'] + [perdeu])[-(TE.JANELA_TURNOS - 1):]
         if S.get('mede_turnos') is not None: S['mede_turnos'].setdefault(f['nome'], []).append(perdeu)
@@ -1160,6 +1357,12 @@ def _ata(S, f, nome):
     qual, x = max(cands, key=lambda c: c[1][0]); _conta(S, 'atar')
     if qual == 'ferida': o['sangra'] = None; o.pop('queimando', None)
     else: o['filetes'].remove(x)
+    if _vicio(f, 'atadura_firme'):                          # (fase 3) a atadura firme (o vício da cura): corta 1 filete a mais
+        mais = [('ferida', o['sangra'])] if o['sangra'] else [] ; mais += [('efeito', y) for y in o['filetes'] if not y[3]]
+        if mais:
+            q2, y2 = max(mais, key=lambda c: c[1][0])
+            if q2 == 'ferida': o['sangra'] = None; o.pop('queimando', None)
+            else: o['filetes'].remove(y2)
     diz(S, f"  {f['nome']} {'se ata' if o is f else 'ata ' + o['nome']}: corta o filete de {x[0]} por rodada" + (f" ({_filetes_rodada(o)} ainda por rodada)" if _filetes_rodada(o) else ''))
 
 
@@ -1252,6 +1455,7 @@ def _fecha_rodada(S):
     for f in de_pe(S):                                      # a retirada: quem recua e ficou longe de todo inimigo de pé saiu da luta
         ini = inimigos(S, f)                                # SEM INIMIGO DE PÉ NÃO HÁ RETIRADA: a luta acabou, e quem recuava ficou com o campo como os outros
         if _ordem_de(S, f) == 'recuar' and ini and not S['fim'] and all(dist(f, e) >= (habilidade.retirada(S, f) if S.get('hab') else T.RETIRADA) for e in ini):
+            if f.get('jura_pende'): f['jura_quebrou'] = f.pop('jura_pende')      # (o conserto da fase 3) saiu da luta recuando: o "quebro" aconteceu
             f['estado'] = 'saiu'; diz(S, f"  {f['nome']} SAI DA LUTA"); _para(S, f, f"{f['nome']} saiu da luta")
     _fim(S)
     S['sem_dano'] = 0 if S['dano_r'] >= T.IMPASSE_MIN else S['sem_dano'] + 1
@@ -1265,7 +1469,9 @@ def passo(S):
     """o turno de UM lutador (abre a rodada se for o caso, e a fecha depois do último)"""
     if not S['fila']: _abre_rodada(S)
     f = por_nome(S, S['fila'].pop(0))
-    if f['estado'] == 'pe' and not S['fim'] and not (S['r'] == 1 and S['surpresa'] == f['lado']):
+    if S['r'] == 1 and S['surpresa'] == f['lado'] and _raro(f) == 'sono_lebre' and f['estado'] == 'pe' and not f.get('sono_viu'):      # (fase 3) o SONO DE LEBRE: nunca é surpreendido
+        f['sono_viu'] = True; f['raro_fez'] = True; diz(S, f"  {f['nome']} não foi pego dormindo (o Sono de Lebre): age na primeira rodada")
+    if f['estado'] == 'pe' and not S['fim'] and not (S['r'] == 1 and S['surpresa'] == f['lado'] and not f.get('sono_viu')):
         _turno(S, f)
         for c in S['L']:                                    # quem o jogador comanda passou de metade ou de um quarto do PV?
             if c.get('controla') and c['estado'] == 'pe':
@@ -1286,8 +1492,10 @@ def _fecha_luta(S):
     if S.get('luta_fechada'): return
     S['luta_fechada'] = True
     if S.get('magia'): magia.fecha_luta(S)
+    costura = {pc['item'] for f in S['L'] if _vicio(f, 'costura_dupla') for pc in f['partes'].values() if pc.get('material') == 'couro'}     # (fase 3) a costura dupla: o couro que ele veste não gasta na luta
     for k in S['usadas']:                                   # o uso: toda peça que entrou na luta perde 1 (menos a que não quebra e a que já quebrou)
         it = S['itens'][k]
+        if k in costura: continue
         if it['dur'][0] > 0 and not any(x.get('chave') == 'nao_quebra' for x in it.get('efeitos', [])): it['dur'][0] -= 1
     for f in S['L']:
         if f['estado'] == 'pe' and f.get('veneno'):         # o veneno que sobra corre depois da luta: deixa por um fio, mas sozinho não mata
@@ -1426,12 +1634,22 @@ def salva(S, arq):
 
 def ordem(S, txt):
     """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [em ALVO | casa N] [sempre] [osso]
-    · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · 'grupo: atacar|segurar|recuar'.
+    · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · 'grupo: atacar|segurar|recuar' (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
     Só o lado A recebe ordem. Nome que não existe é recusado, com a lista de quem está de pé."""
     quem, _, resto = txt.partition(':'); quem = quem.strip(); pal = resto.split()
     if not pal: sys.exit(f'ordem vazia: "{txt}"')
     if quem.lower() == 'grupo':
-        if len(pal) != 1 or pal[0] not in ('atacar', 'segurar', 'recuar'): sys.exit(f'a ordem do grupo é uma palavra só: atacar, segurar ou recuar (veio "{resto.strip()}")')
+        if not (len(pal) == 1 and pal[0] in ('atacar', 'segurar', 'recuar') or pal in (['recuar', 'quebra'], ['recuar', 'fica'])):
+            sys.exit(f'a ordem do grupo é uma palavra só: atacar, segurar ou recuar (veio "{resto.strip()}")')
+        juras = [x for x in de_pe(S, 'A') if not x.get('controla') and x['papel'] != 'guarda' and _jura_que_quebra(S, x, 'recuar')] if pal[0] == 'recuar' else []
+        if juras and len(pal) == 1:                         # (o conserto da fase 3, DESENHO 9.5) a ordem do grupo que quebraria a jura de um aliado: a luta PARA e pergunta, nunca recusa calada
+            quem_j = ', '.join(f"{x['nome']} ({TD.JURAS[_jura_que_quebra(S, x, 'recuar')]['nome']})" for x in juras)
+            sys.exit(f"recuar quebra a jura de {quem_j}. A luta para e pergunta: (a) quebro: `grupo: recuar quebra` (todos recuam; a jura quebra quando recuarem, e quem viu lembra) · "
+                     f"(b) fica: `grupo: recuar fica` (os outros recuam; quem jurou guarda a jura e fica). Nada rolou.")
+        for x in juras: x['jura_pende'] = 'recuar'           # "quebro": a jura quebra quando o recuo acontecer (não na ordem)
+        if pal[0] != 'recuar' or pal[-1] == 'fica':
+            for x in de_pe(S, 'A'):
+                if not x.get('controla'): x.pop('jura_pende', None)
         S['ordens']['grupo'] = pal[0]; return
     acha = lambda nome, gente: next((x for x in gente if x['nome'].lower() == nome.lower()), None)
     meus, deles = de_pe(S, 'A'), de_pe(S, 'B')
@@ -1445,9 +1663,29 @@ def ordem(S, txt):
         if resto2 is None: return
         pal = resto2.split()
         if not pal: return
+    quebra = pal[-1] == 'quebra' and len(pal) > 1          # (fase 3) "Nome: recuar quebra": a ordem confirmada que quebra a jura
+    if quebra: pal = pal[:-1]
     post = pal.pop() if pal[-1] in T.POSTURAS or (pal[-1] == 'bigorna' and S.get('hab') and habilidade.tem(f, 'bigorna')) else None
     if not pal: pal = ['atacar']
     acao = pal[0]; resto = ' '.join(pal[1:]) or None
+    k = _jura_que_quebra(S, f, acao)
+    if k and not quebra:                                    # (fase 3, DESENHO 7.8) A JURA: a ordem que a quebraria não é recusada: a luta PARA e pergunta
+        sys.exit(f"{acao} quebra {TD.JURAS[k]['nome']} de {f['nome']} ({TD.JURAS[k]['preco']}). A luta para e pergunta: (a) quebro: `{f['nome']}: {resto2_txt(pal, post)} quebra` "
+                 f"(o ganho acaba, quem viu lembra −2, e a jura não se faz de novo) · (b) fico: dê outra ordem (`{f['nome']}: atacar`). Nada rolou.")
+    f.pop('jura_pende', None)                               # (o conserto da fase 3) a ordem nova desfaz o "quebro" que ainda não aconteceu
+    if k and quebra: f['jura_pende'] = acao; f['controla'] = True      # a jura QUEBRA QUANDO O RECUO ACONTECE (luta._anda), não na ordem: trocada a ordem antes, ou acabada a luta, ela fica
+    if acao in ('dobrar', 'puxar'):                          # (fase 3) a Voz que Dobra e as Mãos que Puxam
+        fs = _dons(f).get('feitos') or ()
+        if acao == 'dobrar' and 'voz_dobra' not in fs: sys.exit(f"{f['nome']} não tem a Voz que Dobra")
+        if acao == 'puxar' and 'maos_puxam' not in fs: sys.exit(f"{f['nome']} não tem as Mãos que Puxam")
+        alvo = None
+        if acao == 'puxar':
+            cs = [x for x in S['L'] if x['lado'] == f['lado'] and x['estado'] == 'caido' and dist(f, x) <= 1]
+            g = acha(resto or '', cs)
+            if not g: sys.exit(f"puxar quem? O caído colado do seu lado: {', '.join(x['nome'] for x in cs) or 'nenhum'}")
+            alvo = g['nome']
+        antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar', 'dobrar', 'puxar') else antes
+        f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
     if acao in ('lancar', 'beber', 'usar'):                 # A MAGIA: a ordem é conferida inteira aqui (o feitiço que a pessoa sabe, o alvo, a poção que leva, o encanto carregado)
         if not S.get('magia'): sys.exit(f'{f["nome"]} não tem magia nesta luta: nem feitiço, nem poção, nem encanto')
         o = magia.ordem(S, f, acao, pal[1:]); o.update({'postura': post} if post else {})
@@ -1463,7 +1701,7 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: sys.exit('"animar" não leva nome (o escudo conta para os seus a 2 casas)')
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar; com os dons de feito: dobrar, puxar ALIADO)')
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])
@@ -1477,6 +1715,17 @@ def ordem(S, txt):
     if acao in ('atacar', 'avancar'): f['guarda'] = None
     f['controla'] = True; f['acuado'] = False                 # (fase 1b) quem o jogador passa a comandar para no abalado (a escada: o acuado é de quem ele não comanda)
     S['ordens'][f['nome']] = dict(acao='atacar' if acao in ('avancar', 'guardar') else acao, alvo=alvo, **({'postura': post} if post else {}))
+
+
+def _jura_que_quebra(S, f, acao):
+    """(fase 3) a jura deste lutador que a ordem quebraria (o Corpo de Pedra: recuar; a Última Guarda: recuar com um caído vivo do seu lado), ou None"""
+    k = _jura(f)
+    if not k or acao not in TD.JURAS[k]['quebra']: return None
+    if k == 'ultima_guarda' and not _caido_meu(S, f): return None
+    return k
+
+
+def resto2_txt(pal, post): return ' '.join(pal + ([post] if post else []))
 
 
 def _demo():

@@ -151,8 +151,10 @@ def sobe(E, pid, t):
             break
         if bl < quer: continue
         if grau >= M.MAESTRIA_FEITO and (p.get('marca') or {}).get(f'feito_{t}', 0) < grau: txt = f' (tem os blocos para {T.MAESTRIAS[grau]} em {t}; falta o feito)'; break
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + t, 'poe', grau]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {t}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {t}'
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, t, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + t, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {t}")
+        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {t}' + (f' ({fr_n})' if fr_n else '')
     return txt
 
 
@@ -335,9 +337,11 @@ def bloco(E, pid, esforco, dorme):
 
 def _volta(p, mx, m, esforco, dorme, tipo):
     """a Mana que UM bloco devolve fora da luta, da Mana `m` de agora (máxima `mx`): dormindo um quarto da máxima, descansando um oitavo, acordado e leve 1, pesado nada;
-    o druida em dobro no ermo e a metade entre muros (`tipo`: o tipo do lugar onde está); a bruxa, sozinha só até a metade. O clérigo, nunca (só a prece)."""
+    o druida em dobro no ermo e a metade entre muros (`tipo`: o tipo do lugar onde está); a bruxa, sozinha só até a metade. O clérigo, nunca (só a prece).
+    (A parte 2, fase 3: quem jurou o SANGUE NO FEITIÇO, nunca: a Mana dele só volta pela poção e pelo rito, a prece e o rito no escuro, DESENHO 7.8.)"""
+    import dons
     tr = p.get('tradicao')
-    if m >= mx or tr == 'fé': return 0
+    if m >= mx or tr == 'fé' or dons.jura(p) == 'sangue_feitico': return 0
     q = max(1, _arred(mx * W.MANA_DORME)) if dorme else max(1, _arred(mx * W.MANA_DESCANSO)) if esforco == 'descanso' else W.MANA_ACORDADO.get(esforco, 0)
     if tr == 'verde':
         if tipo == 'ermo': q = _arred(q * W.MANA_ERMO)
@@ -472,7 +476,9 @@ def ler(E, pid, o_que, alvo=None, paga_=None):
     else:
         q = _junto(E, pid, alvo or pid); b = E['gente'][q]
         if o_que == 'maldicao': ef += [['maldicao', q, m['id'], 'sabe', 2] for m in b.get('maldicoes') or [] if isinstance(m, dict) and m.get('sabe', 0) < 2]
-        elif o_que == 'dom': ef += talento.mostra(E, q)
+        elif o_que == 'dom':
+            import dons
+            ef += talento.mostra(E, q) + dons.ler(E, q)                # (a parte 2, fase 3) o dom raro escondido também se mostra
         else: sys.exit('lê-se: maldicao, dom ou peca')
     preco = preco_servico(E, q, pid, W.SERVICO['ler'], paga_)
     _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco) + ef, f"{p['nome']} faz o rito de ler" + (f" (por {preco} de prata)" if preco else ''), com=(q,))
@@ -487,6 +493,10 @@ def ler(E, pid, o_que, alvo=None, paga_=None):
         ms = [maldicao.diz(E, q, m) for m in b.get('maldicoes') or [] if isinstance(m, dict)]
         return '\n'.join(ms) if ms else f"{b['nome']} não tem maldição: o que pesa é outra coisa."
     ds = talento.doms(b)
+    import dons
+    k = dons.raro(b); rr = f"{dons.nome_raro(k)} ({dons.TD.RAROS[k]['faz']}; o fardo: {dons.TD.RAROS[k]['fardo']})" if k else ''
+    if rr and ds: return f"{b['nome']} tem um dom: " + '; '.join(talento.frase_dom(c, g) for c, g in ds.items()) + f". E um dom raro: {rr}."
+    if rr: return f"{b['nome']} não tem dom de caminho, mas tem um dom raro: {rr}."
     return (f"{b['nome']} tem um dom: " + '; '.join(talento.frase_dom(c, g) for c, g in ds.items())) if ds else f"{b['nome']} não tem dom nenhum."
 
 

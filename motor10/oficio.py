@@ -192,12 +192,25 @@ def valor_ferramentas(E, pid, oficio='forja'):
     return vm, vt, (max(cats) if cats else None)
 
 
+def _afin(p, oficio):
+    """(a parte 2, fase 3; DESENHO 7.4 e 5.5; NV6) o bônus de Afinidade da obra: na forja e no couro, a Afinidade SEM os pontos de subida (a Lei do Valor não vê a subida);
+    nos outros ofícios, a de agora"""
+    import nivel
+    return (nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade']) // 10
+
+
+def _bonus_lei(p, c):
+    """(a parte 2, fase 3) o bônus de Afinidade que o dado da Lei do Valor leva, quando não é o de agora (a Afinidade com pontos de subida: a Lei do Valor não os vê). Sem pontos de
+    subida na Afinidade, nada: o dado é chamado como sempre foi"""
+    return {'bonus': c['afinidade']} if c['afinidade'] != p['atributos']['Afinidade'] // 10 else {}
+
+
 def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     """a conta do teste desta pessoa, hoje, numa obra desta categoria: o que soma, contra quanto, e as três chances"""
     p = E['gente'][pid]; lid = lid or p['lugar']; v = banca(E, lid, oficio) or 0; prep = preparo(E, pid, cat, lid, oficio)
     # O DOM da bancada (etapa da magia) é um preparo que nasce com a pessoa: preparo e dom juntos não passam de +8. O dom que a pessoa ainda não viu não entra na conta
     # que vai à mesa: vai escondido no dado (c['oculto'], o dom= do teste.rola)
-    c = dict(maestria=mao(p, oficio), afinidade=p['atributos']['Afinidade'] // 10, oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)), pena=corpo.pena(p, estado.agora(E)), contra=O.contra(cat) if contra is None else contra)
+    c = dict(maestria=mao(p, oficio), afinidade=_afin(p, oficio), oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)), pena=corpo.pena(p, estado.agora(E)), contra=O.contra(cat) if contra is None else contra)
     c['oculto'] = min(O.PREPARO_MAX, prep + talento.dom(p, oficio)) - c['preparo']
     vm, vt, fc = valor_ferramentas(E, pid, oficio); c['ferramenta'] = vm + vt; c['ferramenta_cat'] = fc       # o martelo de forja e a tenaz somam também no teste de passar (o ajuste)
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
@@ -250,20 +263,21 @@ def _resolve(total, a0, b0, teto, fc, prumo=0, lastro=False):
     return [(1.0, x)]
 
 
-def conta_efeitos(x, n20=0, n19=0, fagulha=False, tempera=0, molde=False, molde_num=False):
+def conta_efeitos(x, n20=0, n19=0, fagulha=False, tempera=0, molde=False, molde_num=False, laco=0):
     """(a parte 2, fase 1a: a conta em ordem do contrato, 5.4) os efeitos de uma obra já resolvida: n = os da faixa + 1 por cada 20 + as fagulhas (os 19 que abrem, com a
     fagulha) + o quase; efeitos = o mínimo entre o teto de efeitos da categoria FINAL e n, mais a obra-prima no teto; o que passa do teto (e a têmpera) vira CHEIO
     (cheios = mínimo entre os efeitos que podem levá-lo e a sobra + a têmpera: os por escolher, e o do molde se ele é de número). O MOLDE (se a peça sai na categoria da obra
     ou acima: quem chama decide) é +1 fora do teto, já escolhido; molde_num: o efeito dito no molde tem número (o prumo, a têmpera), e leva o primeiro cheio.
-    A peça perdida ou salva pela ferramenta sai sem efeito. Devolve {n, faixa, vintes, fagulhas, quase, livres, cheios, molde, efeitos, teto, sobra}."""
+    A peça perdida ou salva pela ferramenta sai sem efeito. (A parte 2, fase 3) `laco`: o Laço de Núcleo (a peça com o núcleo da própria caça), +1 em n: no teto, e a sobra enche.
+    Devolve {n, faixa, vintes, fagulhas, quase, laco, livres, cheios, molde, efeitos, teto, sobra}."""
     if x['cat'] is None or x.get('salva'):
-        return dict(n=0, faixa=0, vintes=0, fagulhas=0, quase=0, livres=0, cheios=0, molde=0, efeitos=0, teto=O.efeitos_max(x['cat'] or 0), sobra=0)
+        return dict(n=0, faixa=0, vintes=0, fagulhas=0, quase=0, laco=0, livres=0, cheios=0, molde=0, efeitos=0, teto=O.efeitos_max(x['cat'] or 0), sobra=0)
     cap = O.efeitos_max(x['cat']); fag = n19 if fagulha else 0; q = 1 if x.get('quase') else 0
-    n = x['faixa'] + n20 + fag + q
+    n = x['faixa'] + n20 + fag + q + laco
     livres = min(cap, n) + x.get('mais_efeito', 0)
     m = 1 if molde else 0
     cheios = min(livres + (1 if m and molde_num else 0), max(0, n - cap) + tempera)
-    return dict(n=n, faixa=x['faixa'], vintes=n20, fagulhas=fag, quase=q, livres=livres, cheios=cheios, molde=m, efeitos=livres + m, teto=cap + x.get('mais_efeito', 0) + m, sobra=max(0, n - cap))
+    return dict(n=n, faixa=x['faixa'], vintes=n20, fagulhas=fag, quase=q, laco=laco, livres=livres, cheios=cheios, molde=m, efeitos=livres + m, teto=cap + x.get('mais_efeito', 0) + m, sobra=max(0, n - cap))
 
 
 def dist_valor(soma, teto, fc=-1):
@@ -372,7 +386,7 @@ def diz_regua(teto, prumo=0, lastro=False, fc=-1, fagulha=False):
 def valor(E, pid, cat, oficio='forja', lid=None):
     """a conta da LEI DO VALOR desta pessoa, hoje, numa obra cuja matéria (ou núcleo) é da categoria `cat`: o que soma, o teto, e a chance de cada categoria"""
     p = E['gente'][pid]; lid = lid or p['lugar']; v = banca(E, lid, oficio) or 0; prep = preparo(E, pid, cat, lid, oficio); vm, vt, fc = valor_ferramentas(E, pid, oficio)
-    c = dict(maestria=mao(p, oficio), afinidade=p['atributos']['Afinidade'] // 10, oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)),
+    c = dict(maestria=mao(p, oficio), afinidade=_afin(p, oficio), oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)),
              materia=O.VALOR_MATERIA[min(cat, M.MATERIA_ATE)], nucleo=O.VALOR_NUCLEO.get(cat, 0), martelo=vm, tenaz=vt, ferramenta_cat=fc,
              pena=corpo.pena(p, estado.agora(E)), teto=O.teto(cat, mao(p, oficio), fc), cat=cat, contra=O.VALOR_CD[min(cat, len(O.VALOR_CD) - 1)])
     c['porta'] = cat <= M.MATERIA_ATE and c['maestria'] < O.PORTA_DEGRAU             # a porta do degrau: sem a mão de Treinado, a peça não passa da matéria
@@ -384,6 +398,10 @@ def valor(E, pid, cat, oficio='forja', lid=None):
     import habilidade                                       # (a parte 2, fase 2) as habilidades de trabalho: o prumo (soma de todas as fontes até 5) e a têmpera (vale o maior); nunca no total
     c['hab'] = habilidade.trabalho(E, pid, oficio, lid)
     if c['hab']['prumo']: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + c['hab']['prumo']))
+    import dons                                             # (a parte 2, fase 3) o prumo dos dons: a Mão de Ourives, a Fome de Crescer, a Jura do Ferro Dado, o Fogo Guardado (soma de todas as fontes até 5; nunca no total)
+    pd, quem, fogo = dons.prumo(E, pid, oficio); po, qo = dons.prumo_oculto(E, pid, oficio)
+    c['dons'] = dict(prumo=pd, diz=quem, fogo=fogo, oculto=po, quem_oculto=qo)          # (o conserto da fase 3) o prumo do dom raro escondido vai no dado, não na conta da mesa
+    if pd: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + pd))
     return c
 
 
@@ -555,8 +573,10 @@ def sobe(E, pid, oficio='forja'):
         if bl < quer: continue
         if grau in O.FEITO_OBRA and p.get('marca', {}).get(f'feito_{oficio}', 0) < grau:
             txt = f" (tem os blocos para {T.MAESTRIAS[grau]} em {oficio}; falta o feito: uma obra {FEM[O.FEITO_OBRA[grau]]}, ou melhor, nascida da sua mão)"; break
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + oficio, 'poe', grau]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {oficio}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}'
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, oficio, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + oficio, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {oficio}")
+        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}' + (f' ({fr_n})' if fr_n else '')
     return txt
 
 
@@ -674,16 +694,23 @@ def _remata_valor(E, o):
     c = valor(E, pid, cat, of, lid); nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca); fc = -1 if c['ferramenta_cat'] is None else c['ferramenta_cat']
     fx = c['fx']; prumo = fx['prumo']; lastro = bool(fx.get('lastro')); fagulha = bool(fx.get('fagulha')); tempera = fx['tempera']; km = o.get('molde')
     th = c['hab']['tempera']; so_teto = c['hab']['tempera_so_teto']                # (fase 2) a Têmpera Certa do dia (do Iniciante e do Aprendiz, só no teto); vale o maior com a da ferramenta
-    r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **({'dom': c['oculto']} if c['oculto'] else {}))
+    r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(p, c), **({'dom': c['oculto']} if c['oculto'] else {}))
     a0, b0 = r['dados'][0][0], r['dados'][1][0]
     if r.get('posto_a_mao'): a0 = b0 = 10                    # o dado posto à mão (só na prova): sem dado especial
     n20 = 0 if r.get('posto_a_mao') else sum(1 for d in r['dados'] for f in d if f == 20)
     n19 = (a0 == 19) + (b0 == 19)                            # os dados que ABREM em 19 (a fagulha os conta como um 20)
-    def saida(total):
-        x_ = _resolve(total, a0, b0, c['teto'], fc, prumo, lastro)[0][1]
+    import dons                                             # (a parte 2, fase 3) o LAÇO DE NÚCLEO: a peça com o núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)
+    laco = 1 if nid and 'laco_nucleo' in dons.feitos(p) and (L.get(nid) or {}).get('abatido') == pid else 0
+    po = (c.get('dons') or {}).get('oculto') or 0; prumo_r = min(O.PRUMO_MAX, prumo + po)      # (o conserto da fase 3) o prumo do dom raro escondido entra no dado, não na mesa
+    def saida(total, pr=None):
+        x_ = _resolve(total, a0, b0, c['teto'], fc, prumo_r if pr is None else pr, lastro)[0][1]
         tp = max(tempera, th if th and (not so_teto or x_['cat'] == c['teto']) else 0)
-        return x_, conta_efeitos(x_, n20, n19, fagulha, tp, molde=bool(km) and x_['cat'] is not None and not x_['salva'] and x_['cat'] >= cat, molde_num=de_numero(km))
+        return x_, conta_efeitos(x_, n20, n19, fagulha, tp, molde=bool(km) and x_['cat'] is not None and not x_['salva'] and x_['cat'] >= cat, molde_num=de_numero(km), laco=laco)
     x, ce = saida(r['total']); degrau = bool(fx.get('degrau'))
+    raro_fez = None
+    if po and prumo_r > prumo and x['cat'] is not None:       # o dom raro escondido FEZ a diferença: sem ele, a peça sairia com menos efeitos (ou menos cheios); aí ele se mostra
+        _, cs_ = saida(r['total'], prumo)
+        if (cs_['efeitos'], cs_['cheios']) != (ce['efeitos'], ce['cheios']): raro_fez = cs_
     if c['oculto']:                                          # o dom escondido FEZ a diferença se, sem ele, a peça sairia noutra categoria (ou se perderia), ou (fase 1a) com outro número de efeitos,
         xs, cs = saida(r['total'] - c['oculto'])             # ou com menos cheios (os que a peça guarda: a mesa mostra a soma sem o dom, e ela tem de bater com o que a peça leva)
         cheios_de = lambda ce_: (lambda g: g[2] + sum(1 for e in g[0] if e.get('cheio')))(_guarda(peca['tipo'], x['cat'], ce_, km, degrau)) if x['cat'] is not None else 0
@@ -703,7 +730,7 @@ def _remata_valor(E, o):
         it['efeitos'].extend(do_molde)
         if livres: it['efeitos_livres'] = livres
         if cheios: it['cheios_livres'] = cheios
-        if fx.get('sinete'): it['sinete'] = pid              # o SINETE: a peça leva o nome de quem a forjou
+        if fx.get('sinete') and not dons.calado(E, pid): it['sinete'] = pid              # o SINETE: a peça leva o nome de quem a forjou (o conserto da fase 3: a Jura do Nome Calado, nenhuma peça o leva)
         if degrau: it['degrau'] = True                       # o DEGRAU EMPRESTADO: um efeito dela pode ser da força de cima (só em peça de até 3 efeitos)
         faixa_txt = _diz_faixa(x, ce, c['teto'], prumo, it, perdidos=perdidos, molde_cheio=any(e.get('cheio') for e in do_molde))
         if faixa_txt: como += f"; {faixa_txt}"
@@ -717,9 +744,15 @@ def _remata_valor(E, o):
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
+    raro_txt = ''
+    if raro_fez is not None and it is not None and not dons.visto(p):          # (o conserto da fase 3) o dom raro escondido se mostra quando decide ("sem o dom, ...")
+        ef.append(['pessoa', pid, 'marca.raro_visto', 'poe', dia]); k_ = dons.raro(p)
+        raro_txt = (f"\nHá alguma coisa nas mãos de {p['nome']}: {dons.nome_raro(k_)} ({dons.TD.RAROS[k_]['faz']}; o fardo: {dons.TD.RAROS[k_]['fardo']}). "
+                    f"Sem o dom, a peça saía com {raro_fez['efeitos']} efeito{'s' if raro_fez['efeitos'] != 1 else ''}" + (f" e {raro_fez['cheios']} cheio{'s' if raro_fez['cheios'] != 1 else ''}" if raro_fez['cheios'] != ce['cheios'] else '') + '.')
     import habilidade                                       # (a parte 2, fase 2) a marca da obra (a cena), a Têmpera Certa gasta, o calor que esfria
     errar = sum(q for k, q in c['chances'].items() if k is None or k < cat)
     ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
+    dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if sai is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
     conta_txt = f"soma {teste.total_visto(r)}"
     if sai is None: txt = (f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
                            + (f"; o recobro devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
@@ -734,8 +767,33 @@ def _remata_valor(E, o):
            + (f", tenaz {c['tenaz']}" if c['tenaz'] else '') + f", oficina {c['oficina']}, preparo {c['preparo']}) · as CDs: " + ' · '.join(f"{T.CATS[k]} {O.VALOR_CD[k]}" for k in range(min(c['teto'], len(O.VALOR_CD) - 1) + 1))
            + f" (o teto: {T.CATS[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + ')' + (f" · {_diz_fx(fx)}" if _diz_fx(fx) else '') + '\n' + txt
            + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else '') + _diz_dom(E, pid, r) + sobe(E, pid, of)
-           + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else ''))
+           + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
+           + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else ''))
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out, sai=sai, cat=cat, efeitos=ce)
+
+
+def _dons_da_obra(E, pid, of, lid, it, nid, c, ef):
+    """(a parte 2, fase 3) o que a obra que nasceu traz de dons e de nível, no mesmo evento dela (ef ganha os efeitos): A EXPERIÊNCIA pela categoria que saiu (a primeira de cada categoria,
+    da Rara para cima, conta o dobro); o Fogo Guardado gasto; a conta da Mão de Ourives desperta (a peça de 3 efeitos ou mais); os feitos primeiros da forja (a peça de 4 efeitos ou mais;
+    o núcleo da própria caça); a alcunha da obra Única ou maior. Devolve a frase da mesa (ou '')"""
+    import nivel, dons
+    p = E['gente'][pid]; sai = it['cat']; L = []
+    prim = nivel.primeira_obra(p, sai)
+    x = nivel.feito(E, pid, [nivel.nivel_obra(sai, primeira=prim)], of, f"a obra {FEM[sai]}", ja=ef); ef += x
+    if prim: ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
+    if x and p.get('jogador'): L.append(nivel.diz_subida(E, pid, x))
+    if c.get('dons', {}).get('fogo'): ef += dons.gasta(E, pid, 'fogo_guardado', ja=ef)
+    n_ef = len(it.get('efeitos') or []) + (it.get('efeitos_livres') or 0)
+    if n_ef >= 3: ef += dons.desperta(E, pid, 'obra3', 1, ja=ef)
+    a = dons.acordou(E, pid, ef)
+    if a: L.append(a)
+    fe = []
+    if n_ef >= 4: fe += dons.feito(E, pid, 'fogo_guardado', lid, ja=ef + fe)
+    if nid and (E['itens']['itens'].get(nid) or {}).get('abatido') == pid: fe += dons.feito(E, pid, 'laco_nucleo', lid, ja=ef + fe)
+    ef += fe; t = dons.mudou(E, pid, fe)
+    if t: L.append(t)
+    if sai >= 4: ef += dons.alcunha(E, pid, 'obra', lid, ja=ef, texto=f"{p['nome']} forjou uma peça {FEM[sai]}", agente=dons.TD.AGENTE.get(of, 'Ferreiro'), cat=FEM[sai], oficio=of)
+    return '\n'.join(x for x in L if x)
 
 
 def _guarda(tipo, sai, ce, km=None, degrau=False):
@@ -837,6 +895,10 @@ def _remata_forja(E, o):
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)                    # o dom escondido fez a diferença: a pessoa vê que tem
+    if it is not None:                                                     # (a parte 2, fase 3) a obra é feito: a experiência pela categoria que saiu
+        import nivel
+        ef += nivel.feito(E, pid, [nivel.nivel_obra(it['cat'], primeira=nivel.primeira_obra(p, it['cat']))], of, 'a obra', ja=ef)
+        if nivel.primeira_obra(p, it['cat']): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [it['cat']]))])
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} forja {_peca(peca)}: {conta_txt}" + (f"; a ferramenta Lendária a fez nascer {FEM[sai]}" if acima else '') + (f"; OBRA-PRIMA: {it['efeitos_livres']} efeito{'s' if it['efeitos_livres'] > 1 else ''} por escolher" if it and it.get('efeitos_livres') else '')
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco ({conta_txt}): {peca['nome']} sai " + (f'{FEM[sai]}, uma categoria abaixo' if sai >= 0 else 'Comum e tosca') + (f'; {nuc} se gasta nela' if nuc else '')
@@ -905,9 +967,10 @@ def consertar(E, pid, iid, pontos=None, pago=False):
     chave = _materia_conserto(it) or sys.exit(f"{it['nome']} não é peça que a bancada saiba consertar"); unidades = math.ceil(q / O.CONSERTO_MATERIA)
     if p.get('carga', {}).get(chave, 0) < unidades: sys.exit(f"consertar {tantos(q, 'ponto')} de {it['nome']} gasta {unidades} de {_mat(chave)}; {p['nome']} carrega {p.get('carga', {}).get(chave, 0)}")
     pb = conserto_bloco(E, pid, of)                         # (fase 1a) o REMENDO de uma ferramenta em uso: 8 por bloco, não 5
+    import dons; tb = 0.5 if dons.raro(p) == 'mao_ourives' else 1      # (a parte 2, fase 3) o fardo da Mão de Ourives: o conserto conta metade dos blocos para a maestria
     def mais(i):
         antes = i * pb; agora = min(pb, q - antes); un = math.ceil((antes + agora) / O.CONSERTO_MATERIA) - math.ceil(antes / O.CONSERTO_MATERIA)
-        return [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
+        return [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', tb]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
     antes = it['dur'][0]; tinha = p.get('carga', {}).get(chave, 0)
     n, pq = ato.passa(E, pid, math.ceil(q / pb), 'consertar', esforco='pesado', mais=mais, texto=f"{p['nome']} conserta {it['nome']}")
     it = E['itens']['itens'][iid]; p = E['gente'][pid]; feito = it['dur'][0] - antes
@@ -917,8 +980,9 @@ def consertar(E, pid, iid, pontos=None, pago=False):
 
 def conserto_bloco(E, pid, oficio='forja'):
     """os pontos que um bloco de conserto na bancada devolve: 5; com o REMENDO de uma ferramenta em uso do ofício da peça (fase 1a), 8 (vale a melhor fonte)"""
-    import habilidade
-    return max(O.CONSERTO_BLOCO, efeitos_em_uso(E, pid, oficio).get('remendo') or 0, habilidade.reparo(E, pid))      # (fase 2) a Mão de Reparo: vale a melhor fonte
+    import habilidade, dons, tabelas_dons as TD
+    fogo = TD.CONSERTO_FOGO if oficio == 'forja' and dons.tem_vicio(E['gente'][pid], 'olho_fogo') else 0      # (fase 3) o olho do fogo (o vício da forja): +2 por bloco, por cima da melhor fonte
+    return max(O.CONSERTO_BLOCO, efeitos_em_uso(E, pid, oficio).get('remendo') or 0, habilidade.reparo(E, pid)) + fogo      # (fase 2) a Mão de Reparo: vale a melhor fonte
 
 
 def ajuste_blocos(E, pid, cat, oficio='forja'):
@@ -966,7 +1030,7 @@ def _remata_ajuste(E, o):
     import habilidade
     medida += habilidade.ajuste(E, pid)[1]                   # (fase 2) o Ajuste Fino soma no teste
     if medida: c['mais'] += medida; c['soma'] += medida
-    r = teste.rola(E, f"ajustar {it['nome']} para {a['nome']}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **({'dom': c['oculto']} if c['oculto'] else {}))
+    r = teste.rola(E, f"ajustar {it['nome']} para {a['nome']}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(E['gente'][pid], c), **({'dom': c['oculto']} if c['oculto'] else {}))
     margem = r['total'] - r['contra']; ef = [['obra', oid, 'fecha']]; _faixa_do_dom(r, c, margem); conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     if margem >= 0 and grau >= T.SOB_MEDIDA_GRAUS[0]:
@@ -992,8 +1056,9 @@ def jornal(E, pid, blocos, oficio='forja'):
     if oficio not in O.BANCA: sys.exit(f'o jornal é de {", ".join(O.BANCA)} (veio "{oficio}")')
     if banca(E, lid, oficio) is None: sys.exit(_sem_banca(E, lid, oficio) + ': não há onde servir')
     grau = O.jornal_grau(mao(p, oficio), p.get('grau_oficio', 'diarista')); paga = M.SALARIO[grau]; tinha = p['moedas']
+    import dons; tb = 0.5 if dons.raro(p) == 'mao_ourives' else 1      # (a parte 2, fase 3) o fardo da Mão de Ourives: o jornal conta metade dos blocos para a maestria
     def mais(i):
-        ef = [['pessoa', pid, 'treino.' + oficio, 'soma', 1]]
+        ef = [['pessoa', pid, 'treino.' + oficio, 'soma', tb]]
         if ato.jornada(E, pid) < M.JORNADA and E['lugares'][lid]['estoque'].get('prata', 0) >= paga: ef += ato.paga_bloco(E, pid, lid, paga)      # depois da jornada, e sem prata, a oficina não paga
         return ef
     onde_serve = dict(encanto='na mesa de runas', alquimia='na botica', fé='no santuário').get(oficio, 'na bancada da oficina')

@@ -71,11 +71,12 @@ def bloco(E, pid, esforco='nada', dorme=None):
     """os efeitos de UM bloco no corpo de alguém. esforco: pesado, leve, nada, descanso. dorme: None, 'cama' ou 'chao'.
     Chamar ANTES de o relógio andar (a fome sobe pelo relógio de agora)."""
     import estado
-    p = E['gente'][pid]; ef = []; t = estado.agora(E)
-    if (t + 1) % M.FOME_A_CADA == 0: ef.append(['pessoa', pid, 'fome', 'soma', 1])
+    p = E['gente'][pid]; ef = []; t = estado.agora(E); rr = _raro(p)
+    if (t + 1) % (1 if rr == 'sangue_largo' else M.FOME_A_CADA) == 0: ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Sangue Largo: a fome sobe a cada bloco
     if estado.fora(E, pid) and p.get('marca', {}).get('ermo_dia') != E['relogio']['dia']: ef.append(['pessoa', pid, 'marca.ermo_dia', 'poe', E['relogio']['dia']])       # o dia em que passou um bloco numa saída ao ermo não é dia de repouso (virada)
     if dorme:
         q = M.SONO_CAMA if dorme == 'cama' else M.SONO_CHAO
+        if rr == 'sono_lebre' and dorme == 'cama': q = -_TD().SONO_CAMA       # (fase 3) o fardo do Sono de Lebre: a cama tira 2 de sono por bloco, não 3
         ef.append(['pessoa', pid, 'sono', 'soma', q]); ef.append(['pessoa', pid, 'cansaco', 'soma', M.CANSACO_CAMA if dorme == 'cama' else M.SONO_CHAO])
         hoje = p.get('marca', {}); curou = hoje.get('curou', 0) if hoje.get('curou_dia') == E['relogio']['dia'] else 0
         if p['corpo']['fome'] < M.LIMIARES['fome'][0] and curou < M.CURA_DIA and p['pv'] < estado.pv_max(p) and passo_maldicao(p) < M.MALDICAO_SEM_NOITE:
@@ -98,12 +99,28 @@ def repousou(E, pid):
     return pesados < M.PESADOS_SEM_REPOUSO and m.get('luta_dia') != dia and m.get('ermo_dia') != dia
 
 
+def _raro(p):
+    """(a parte 2, fase 3) o dom raro da pessoa (os fardos do corpo: o Sangue Largo, o Sono de Lebre, o Osso Duro, o Fôlego de Mula), ou None"""
+    k = p.get('dom_raro') if isinstance(p, dict) else None
+    return k if isinstance(k, str) else None
+
+
+def _TD():
+    import tabelas_dons as TD
+    return TD
+
+
+def dias_ferida(p, f):
+    """os dias de repouso que esta ferida pede para sarar (7; a grave, 21); (fase 3) o fardo do Osso Duro: um dia a mais"""
+    return M.FERIDA_DIAS[1 if f['grave'] else 0] + (1 if _raro(p) == 'osso_duro' else 0)
+
+
 def _repouso(p, pid, dias):
-    """os efeitos de `dias` dias de repouso nas feridas de alguém: todas somam os dias, e a que chega ao prazo sara (7 dias; a grave, 21)"""
+    """os efeitos de `dias` dias de repouso nas feridas de alguém: todas somam os dias, e a que chega ao prazo sara (7 dias; a grave, 21; com o Osso Duro, um a mais)"""
     ef = [['ferida', pid, 'repousa', dias]]
     for i in reversed(range(len(p['feridas']))):
         f = p['feridas'][i]
-        if f['repouso'] + dias >= M.FERIDA_DIAS[1 if f['grave'] else 0]: ef.append(['ferida', pid, 'sara', i])
+        if f['repouso'] + dias >= dias_ferida(p, f): ef.append(['ferida', pid, 'sara', i])
     return ef
 
 
@@ -112,6 +129,7 @@ def virada(E, pid):
     import estado
     p = E['gente'][pid]; ef = []
     if p['corpo']['fome'] >= M.LIMIARES['fome'][1]: ef.append(['pessoa', pid, 'pv', 'soma', -max(1, int(estado.pv_max(p) * M.FOME_PV))])
+    if _raro(p) == 'folego_mula': ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Fôlego de Mula: a fome sobe 1 a mais por dia
     if p['feridas'] and repousou(E, pid) and passo_maldicao(p) < M.MALDICAO_SEM_SARAR: ef += _repouso(p, pid, 1)       # a maldição do passo 4 não deixa a ferida sarar
     return ef
 
@@ -153,4 +171,4 @@ if __name__ == '__main__':
     if p['estado'] != 'vivo': print(f"{p['nome']} {estado.morte_diz(E, p)}."); sys.exit()        # do morto só se diz que morreu: não tem fome, nem sono, nem forças
     casa_ = estado.em_cena(E, pid); p = E['gente'][pid]      # quem não é o personagem aparece como VOLTA À CENA agora (o descanso em casa); este comando só olha: nada é gravado
     print(f"{p['nome']} · PV {p['pv']}/{estado.pv_max(p)} · {diz(p)}" + (' · descansou em casa desde a última vez em cena' if casa_ else ''))
-    for f in p['feridas']: print(f"  ferida{' GRAVE' if f['grave'] else ''}: {f['parte']} (Dia {f['dia']}; {estado.num(f['repouso'])} de {M.FERIDA_DIAS[1 if f['grave'] else 0]} dias de repouso)")
+    for f in p['feridas']: print(f"  ferida{' GRAVE' if f['grave'] else ''}: {f['parte']} (Dia {f['dia']}; {estado.num(f['repouso'])} de {dias_ferida(p, f)} dias de repouso)")

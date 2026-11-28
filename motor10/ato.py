@@ -220,8 +220,10 @@ def _sobe_maestria(E, pid, arma):
             break
         if blocos < pede: continue
         if grau >= M.MAESTRIA_FEITO and p.get('marca', {}).get(f'feito_{arma}', 0) < grau: txt = f' (tem os blocos para {T.MAESTRIAS[grau]}; falta o feito)'; break
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + arma, 'poe', grau]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {arma}")
-        tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {arma}'
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, arma, grau); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + arma, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {arma}")
+        tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {arma}' + (f' ({fr_n})' if fr_n else '')
     return txt
 
 
@@ -388,6 +390,7 @@ def luta_nova(E, arq_cenario, arq_luta):
     S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
+    if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
     return luta.situacao(S)
@@ -417,7 +420,7 @@ def luta_roda(E, arq_luta, ordens):
 
 def luta_fecha(E, S, arq_luta=None):
     """a luta acabada volta ao estado, num evento só: PV, feridas novas, mortes, o cansaço, a durabilidade das peças"""
-    import habilidade
+    import habilidade, dons
     ef = []; quem = []; linhas = []; estalos = []
     for f in S['L']:
         pid = f.get('id')
@@ -431,6 +434,9 @@ def luta_fecha(E, S, arq_luta=None):
         es, frase, so_mestre = habilidade.estalo(E, S, f, pid); ef += es      # o estalo (rolagem oculta): a técnica que acende (a do personagem vai à mesa; a da gente, ao SÓ O MESTRE)
         if frase: estalos.append(frase)
         if so_mestre: E['turno']['notas'].append(so_mestre)
+        dn, dl = dons.volta(E, S, f, pid, ja=ef); ef += dn                   # (a parte 2, fase 3) a experiência do inimigo vencido, o Peso, a fuga que conta, a jura, os dons que se mostram, o dom desperto, o feito primeiro
+        if p.get('jogador'): estalos += dl
+        elif dl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in dl)
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else: ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
         novas = len(f['feridas']) - f['feridas_antes']

@@ -200,8 +200,13 @@ def _perde(E, ids, c, onde, rs, oque):
             estado.aplica(E, 'rival', ef, onde=onde, quem=[k], texto=txt); mortos.append(k)
             _recolhe(E, k, q.get('guilda'))
         elif rs.random() < R.RIVAL['fere']:
-            dano = -int(estado.pv_max(q) * rs.uniform(0.3, 0.7))
-            estado.aplica(E, 'rival', [['pessoa', k, 'pv', 'soma', dano], ['ferida', k, 'abre', rs.choice(T.PARTES), rs.random() < 0.3]], onde=q['lugar'], quem=[k], texto=f"{q['nome']} volta ferido")
+            dano = -int(estado.pv_max(q) * rs.uniform(0.3, 0.7)); parte = rs.choice(T.PARTES); grave = rs.random() < 0.3      # (a mesma ordem do dado de antes)
+            ef = []
+            if grave:                                       # (fase 3) o Osso Duro: a primeira grave do dia vira leve; a grave vivida conta na medida (e no Osso Duro desperto)
+                import dons
+                if dons.raro(q) == 'osso_duro' and (q.get('marca') or {}).get('osso') != E['relogio']['dia']: grave = False; ef.append(['pessoa', k, 'marca.osso', 'poe', E['relogio']['dia']])
+                else: ef += [['pessoa', k, 'marca.graves', 'poe', ((q.get('marca') or {}).get('graves') or 0) + 1]] + dons.desperta(E, k, 'grave', 1)
+            estado.aplica(E, 'rival', [['pessoa', k, 'pv', 'soma', dano], ['ferida', k, 'abre', parte, grave]] + ef, onde=q['lugar'], quem=[k], texto=f"{q['nome']} volta ferido")
     return mortos
 
 
@@ -230,6 +235,28 @@ def acha(E):
         k = max(cands, key=lambda x: (E['gente'][x]['nivel'], x))
         estado.aplica(E, 'rival', [['item', iid, 'dono', 'poe', k], ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: achada com um corpo {estado.em(E, lid)}, passa a {E['gente'][k]['nome']}"]],
                       onde=lid, quem=[k], texto=f"{E['gente'][k]['nome']} fica com {it['nome']}, que estava com um corpo {estado.em(E, lid)}")
+
+
+def _xp_plano(E, ids, B, porque, ja=()):
+    """(a parte 2, fase 3; DESENHO 7.3) O PLANO CUMPRIDO é feito: para cada um do grupo (vivo), o nível do alvo mais forte (o nível dele, dobrado a cada categoria que o conjunto dele
+    passa o do rival). Devolve os efeitos (vão no evento do plano)"""
+    import nivel
+    ef = list(); ja = list(ja)
+    for k in ids:
+        q = E['gente'].get(k)
+        if not isinstance(q, dict) or q.get('estado') != 'vivo': continue
+        meu = max([it['cat'] for it in pecas_em_uso(E, k) if it['tipo'] in ('arma', 'foco') or (it['tipo'] == 'armadura' and 'tronco' in (it.get('cobre') or ['tronco']))] + [0])
+        nv = [nivel_alvo(b) * 2.0 ** (cat_alvo(b) - meu) for b in B if isinstance(b, dict)]
+        if nv: ef += nivel.feito(E, k, [max(nv)], 'luta', porque, ja=ja + ef)
+    return ef
+
+
+def nivel_alvo(b): return b.get('nivel') or 1
+def cat_alvo(b):
+    """a categoria do alvo (o corpo do bicho; a melhor peça da gente vestida)"""
+    if isinstance(b.get('bicho'), dict): return b['bicho'].get('cat', 0)
+    eq = b.get('equip') or {}
+    return max([x.get('cat', 0) for x in [eq.get('arma')] + list(eq.get('armaduras') or []) if isinstance(x, dict)] + [0])
 
 
 def _r_descansa(E, pid, ids, pl):
@@ -287,13 +314,24 @@ def _r_missao(E, pid, ids, pl):
 
 def _mata_dono(E, pid, ids, f):
     d = f.get('dono'); k, _, v = str(d).partition(':')
+    import dons
     if d in E['gente'] and E['gente'][d]['estado'] == 'vivo':
-        estado.aplica(E, 'rival', [['pessoa', d, 'estado', 'poe', 'morto'], ['pessoa', pid, 'fama', 'soma', 6]], onde=E['gente'][d]['lugar'], quem=ids + [d], texto=f"{E['gente'][pid]['nome']} mata {E['gente'][d]['nome']}")
+        q = E['gente'][d]; xp = _xp_plano(E, ids, [dict(nivel=q['nivel'], equip=dict(armaduras=[it for it in pecas_em_uso(E, d) if it['tipo'] == 'armadura'], arma=next((it for it in pecas_em_uso(E, d) if it['tipo'] == 'arma'), None)))], f"o dono da frente: {q['nome']}")
+        xp += dons.alcunha(E, pid, 'frente', E['gente'][d]['lugar'], ja=xp, texto=f"{E['gente'][pid]['nome']} matou {q['nome']}", alvo=q['nome'].split()[0])      # (fase 3) a experiência e a alcunha
+        estado.aplica(E, 'rival', xp + [['pessoa', d, 'estado', 'poe', 'morto']] + dons.fama(E, pid, 6), onde=E['gente'][d]['lugar'], quem=ids + [d], texto=f"{E['gente'][pid]['nome']} mata {E['gente'][d]['nome']}")
     elif k == 'esp':
         esp, _, er = v.partition('@')
-        if ((E['lugares'].get(er) or {}).get('bichos') or {}).get(esp, 0) > 0: estado.aplica(E, 'rival', [['lugar', er, f'bichos.{esp}', 'soma', -1], ['pessoa', pid, 'fama', 'soma', 6]], onde=er, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o {esp} {estado.em(E, er)}")
+        if ((E['lugares'].get(er) or {}).get('bichos') or {}).get(esp, 0) > 0:
+            xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|dono_xp|{pid}|{er}")), f"o dono da frente: {esp}")
+            xp += dons.alcunha(E, pid, 'frente', er, ja=xp, texto=f"{E['gente'][pid]['nome']} matou o {esp}", alvo=(estado.especie(esp) or {}).get('nome', esp).split()[-1].capitalize())
+            estado.aplica(E, 'rival', xp + [['lugar', er, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 6), onde=er, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o {esp} {estado.em(E, er)}")
     elif k == 'dragao' and isinstance((E['lugares'].get(v) or {}).get('dragao'), dict):
-        estado.aplica(E, 'rival', [['lugar', v, 'dragao', 'poe', None], ['pessoa', pid, 'fama', 'soma', 15]], onde=v, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o dragão {estado.em(E, v)}")
+        import bichos, tabelas_dragoes as TDR
+        dr = E['lugares'][v]['dragao']
+        try: alvo = [bichos.bicho(TDR.chave(dr['tipo'], dr['idade']))]
+        except (SystemExit, KeyError): alvo = []
+        xp = _xp_plano(E, ids, alvo, 'o dragão') + dons.alcunha(E, pid, 'dragao', v, texto=f"{E['gente'][pid]['nome']} matou o dragão")       # (fase 3) a experiência e a alcunha
+        estado.aplica(E, 'rival', xp + [['lugar', v, 'dragao', 'poe', None]] + dons.fama(E, pid, 15), onde=v, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o dragão {estado.em(E, v)}")
 
 
 def _limpa(E, pid, ids, mid, rs, ate=None):
@@ -324,15 +362,18 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
         vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']
         if prata and vivos:
             cada, resto = divmod(prata, len(vivos)); ef += [['pessoa', k, 'moedas', 'soma', cada + (1 if i < resto else 0)] for i, k in enumerate(vivos)]
-        ef.append(['pessoa', pid, 'fama', 'soma', 2 + nv['cat']])
+        import dons; ef += dons.fama(E, pid, 2 + nv['cat'])      # (o conserto da fase 3) a Jura do Nome Calado: sem fama
+        ef += _xp_plano(E, vivos, ameaca_nivel(E, mid, nv, estado.sorte(E, f"rival|desce_xp|{pid}|{mid}|{nv['n']}")), f"o nível {nv['n']} {estado.de(E, mid)} limpo", ja=ef)      # (fase 3) cada nível limpo é feito
         estado.aplica(E, 'rival', ef, onde=mid, quem=vivos, texto=f"{E['gente'][pid]['nome']} limpa o nível {nv['n']} {estado.de(E, mid)}" + (f" ({prata} de prata)" if prata else ''))
         feitos += 1
     if feitos == len(m['niveis']) and not E['lugares'][mid].get('limpa'):
         vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']; txt = f"{E['gente'][pid]['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez"
         chefe = next((x['chefe']['qual'] for s in m['niveis'][-1]['salas'] if isinstance((x := E['lugares'][s]).get('chefe'), dict)), '')
-        estado.aplica(E, 'rival', [['lugar', mid, 'limpa', 'poe', dict(dia=E['relogio']['dia'], quem=vivos, chefe=chefe)], ['pessoa', pid, 'fama', 'soma', 10],
-                                   ['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=txt)]] + noticias.nova(E, mid, txt, 3, ('janela', 'masmorra'), janela=True),
-                      onde=mid, quem=vivos, texto=txt)
+        import dons
+        ef0 = [['lugar', mid, 'limpa', 'poe', dict(dia=E['relogio']['dia'], quem=vivos, chefe=chefe)]] + dons.fama(E, pid, 10) \
+               + ([['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=txt)]] if not dons.calado(E, pid) else []) + noticias.nova(E, mid, txt, 3, ('janela', 'masmorra'), janela=True, quem=pid)
+        ef0 += dons.alcunha(E, pid, 'masmorra', mid, ja=ef0, texto=txt, lugar=E['lugares'][mid]['nome'])      # (fase 3) a primeira limpeza dá a alcunha
+        estado.aplica(E, 'rival', ef0, onde=mid, quem=vivos, texto=txt)
     return feitos
 
 
@@ -355,9 +396,11 @@ def _r_chefe(E, pid, ids, pl):
     c = chance_contra(E, ids, _bando(esp, 1, rs))
     if rs.random() < c:
         cat = estado.especie(esp)['cat']; txt = f"{E['gente'][pid]['nome']} mata {estado.especie(esp)['nome']} {estado.em(E, e)}" + noticias.sinete(E, pid)       # (fase 1a) o sinete da arma vai na notícia
-        estado.aplica(E, 'rival', [['lugar', e, f'bichos.{esp}', 'soma', -1], ['pessoa', pid, 'fama', 'soma', 3 + cat],
-                                   ['item', 'nasce', itens.item('nucleo', cat, f"núcleo {T.CATS[cat]} {estado.de_nome(estado.especie(esp)['nome'])}", dono=pid, de=esp, historia=[f"Dia {E['relogio']['dia']}: tirado por {E['gente'][pid]['nome']} {estado.em(E, e)}"])]]
-                      + noticias.nova(E, e, txt, 2, ('rival',)), onde=e, quem=ids, texto=txt)
+        xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|chefe_xp|{pid}|{e}")), f"o plano cumprido: {estado.especie(esp)['nome']}")      # (fase 3) a experiência do plano, para cada um do grupo
+        import dons
+        estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + [
+                                   ['item', 'nasce', itens.item('nucleo', cat, f"núcleo {T.CATS[cat]} {estado.de_nome(estado.especie(esp)['nome'])}", dono=pid, de=esp, abatido=pid, historia=[f"Dia {E['relogio']['dia']}: tirado por {E['gente'][pid]['nome']} {estado.em(E, e)}"])]]
+                      + noticias.nova(E, e, txt, 2, ('rival',), quem=pid), onde=e, quem=ids, texto=txt)
     else: _perde(E, ids, c, e, rs, f"contra {estado.especie(esp)['nome']}")
 
 
@@ -397,6 +440,7 @@ def novos(E):
         at = pessoas.padrao(nome, nivel, molde='arqueiro' if fam == 'arco' else 'guerreiro')['atributos']; ma = {fam: 2}; prata = 20
         reg = talento.nasce(E, pid, dict(nome=nome, nivel=nivel, atributos=at, lugar=lid, grau_oficio='oficial', maestria=ma, treino=vila_teste.treino_da_mao(ma), moedas=0,
                                          sobre='aventureiro novato, anda sozinho', papel='aventureiro', rival=True, fama=0, idade=16 + rs.randint(0, 6)))
+        import dons; reg = dons.nasce(E, pid, reg)          # (a parte 2, fase 3) o dom raro pela semente (o rival, dois dados)
         s0 = E['itens']['seq']
         estado.aplica(E, 'gera', [['pessoa', 'nasce', pid, reg], ['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata],
                                   ['item', 'nasce', itens.item('arma', 0, f'{fam.capitalize()} de {nome}', familia=fam, dono=pid)], ['item', 'nasce', itens.item('armadura', 0, f'Couro de {nome}', material='couro', dono=pid)],
@@ -430,8 +474,11 @@ def torneio(E):
     v = rodada[0]; senhor = next((k for k, q in E['gente'].items() if q.get('papel') == 'senhor' and q['lugar'] == cap and q['estado'] == 'vivo'), None)
     premio = int(min(R.RIVAL['torneio_premio'], E['gente'][senhor]['moedas'])) if senhor else 0
     txt = f"{E['gente'][v]['nome']} vence o torneio do rei {estado.em(E, cap)}"
-    estado.aplica(E, 'torneio', [['pessoa', v, 'fama', 'soma', 20]] + ([['pessoa', senhor, 'moedas', 'soma', -premio], ['pessoa', v, 'moedas', 'soma', premio]] if premio else [])
-                  + [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=txt)]] + noticias.nova(E, cap, txt, 3, ('janela', 'torneio'), janela=True), onde=cap, quem=[v], texto=txt)
+    import dons
+    ef = (dons.fama(E, v, 20) + ([['pessoa', senhor, 'moedas', 'soma', -premio], ['pessoa', v, 'moedas', 'soma', premio]] if premio else [])
+          + ([] if dons.calado(E, v) else [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=txt)]]) + noticias.nova(E, cap, txt, 3, ('janela', 'torneio'), janela=True, quem=v))      # (o conserto) o Nome Calado: sem fama nem notícia
+    ef += dons.alcunha(E, v, 'torneio', cap, ja=ef, texto=txt)          # (fase 3) o torneio vencido dá a alcunha
+    estado.aplica(E, 'torneio', ef, onde=cap, quem=[v], texto=txt)
 
 
 def lotes(E):

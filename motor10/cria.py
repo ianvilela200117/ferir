@@ -109,6 +109,8 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     reg = povos.nasce(E, 'eu', reg, povo)
     if mag: reg['feiticos'] = list(mag['feiticos'])
     reg = talento.nasce(E, 'eu', reg, inclinacao, inclinacao2)
+    import dons
+    reg = dons.nasce(E, 'eu', reg)                          # (a parte 2, fase 3) o dom raro pela semente (o personagem, dois dados: vale o melhor), escondido até agir
     if reg.get('casa') is None: reg.pop('casa')
     lacos = {chefe: laco}
     for k, t in (ch.get('lacos') or {}).items():               # a família do chefe é a sua: os filhos dele são seus irmãos; o cônjuge, também da casa
