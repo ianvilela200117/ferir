@@ -171,18 +171,53 @@ def _ameaca_missao(E, m, rs):
             import bichos, tabelas_dragoes as TD; dr = E['lugares'][v]['dragao']; return [bichos.bicho(TD.chave(dr['tipo'], dr['idade']))]
         if k == 'esp': esp, _, er = v.partition('@'); return _bando(esp, 1, rs)
         if k == 'covil': return _bando(f.get('especie') or 'goblin', 6, rs)
-    return None
+    return None             # (a conferência do Dia 59) a 'limpar' da horda da toca (missoes.toca) fica sem ameaça: o rival não a toma (com ele tomando-a, o AN6 do provas_ano saía da faixa)
 
 
 # ---------- o dia marcado: a conta rápida ----------
+def destino(E, pl):
+    """(a conferência do Dia 59) AONDE O PLANO LEVA O GRUPO: o alvo (a masmorra; o ermo do chefe; a missão: a masmorra que se limpa, a toca da horda, onde está o dono da frente ou
+    o dragão, o ermo da caça, o lugar que se investiga); a forja, a capital. O descanso e a caça para viver ficam em casa (None)"""
+    import missoes
+    o = pl.get('o_que'); a = pl.get('alvo')
+    if o == 'masmorra': return a
+    if o == 'chefe': return str(a).partition('|')[0]
+    if o == 'forja': return next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), None)
+    m = missoes.todas(E).get(a) if o == 'missao' else None
+    if not m: return None
+    tc = missoes.toca(E, m)
+    if tc: return tc[1]
+    f = (E['mundo'].get('frentes') or {}).get(m.get('frente')) or {}; d = f.get('dono'); k, _, v = str(d).partition(':')
+    if m['tipo'] == 'matar' and d in E['gente']: return E['gente'][d]['lugar']
+    if m['tipo'] == 'matar' and k in ('dragao', 'covil', 'esp'): return v.partition('@')[2] if k == 'esp' else v
+    return m.get('ermo') or (m.get('alvo') if m.get('alvo') in E['lugares'] else None) or f.get('onde') or m.get('onde')
+
+
+def estradas_do_plano(E, pid, pl):
+    """(a conferência do Dia 59; LEITURA DO MESTRE) AS ESTRADAS QUE O PLANO ANDA: o caminho mais curto (regiao.caminho) da casa de quem comanda até o destino do plano (se o destino
+    não fica numa ponta de estrada, o lugar de povo da região dele). Só a conta das estradas (a medida das estradas andadas, 31.9): não dá experiência nem é primeira chegada"""
+    import regiao, noticias
+    dest = destino(E, pl); base = E['gente'][pid]['lugar']
+    if dest not in E['lugares'] or base not in E['lugares']: return []
+    pontas = {x for l in E['lugares'].values() if isinstance(l, dict) and l.get('tipo') == 'estrada' for x in l.get('ponta') or []}
+    if dest not in pontas: dest = noticias.origem(E, dest)
+    return [e for e, _ in regiao.caminho(E, base, dest) or []] if dest and dest != base else []
+
+
 def resolve(E, pid):
+    import tabelas_dons as TDN
     p = E['gente'][pid]; pl = plano(p); ids = [pid] + [k for k in rivais(E) if (plano(E['gente'][k]) or {}).get('de') == pid]
+    ests = estradas_do_plano(E, pid, pl) if TDN.MEDIDA_ESTRADAS_RIVAIS else []      # (a conferência do Dia 59) o caminho de ida, contado antes do plano mexer no mundo
     f = globals().get('_r_' + pl['o_que'])
     if f:
         try: f(E, pid, ids, pl)
         except SystemExit: pass
-    for k in ids:                                            # o plano acaba (de quem ainda vive)
-        if E['gente'][k]['estado'] == 'vivo' and plano(E['gente'][k]): estado.aplica(E, 'rival', [['pessoa', k, 'marca.plano', 'poe', None]], onde=E['gente'][k]['lugar'], quem=[k], texto=f"{E['gente'][k]['nome']} volta para casa")
+    for k in ids:                                            # o plano acaba (de quem ainda vive); (a conferência do Dia 59) e as estradas que ele andou entram em marca.andou de cada um, no mesmo evento
+        q = E['gente'][k]
+        if q['estado'] != 'vivo': continue
+        ja = sorted((q.get('marca') or {}).get('andou') or []); an = sorted(set(ja) | set(ests))
+        ef = ([['pessoa', k, 'marca.plano', 'poe', None]] if plano(q) else []) + ([['pessoa', k, 'marca.andou', 'poe', an]] if an != ja else [])
+        if ef: estado.aplica(E, 'rival', ef, onde=q['lugar'], quem=[k], texto=f"{q['nome']} volta para casa")
 
 
 def _perde(E, ids, c, onde, rs, oque):
@@ -284,7 +319,7 @@ def _r_missao(E, pid, ids, pl):
         q = E['gente'][pid]; c = min(0.8, R.RIVAL['olho'] + (q['atributos']['Percepção'] - 50) / 100 + 0.06 * (q.get('maestria') or {}).get('manha', 0)); fid = m.get('frente')
         if rs.random() < c and fid:
             estado.aplica(E, 'rival', [['mundo', 'frentes', fid, 'exposta', 'poe', dict(dia=E['relogio']['dia'], quem=pid)]], quem=[pid], texto=f"{q['nome']} descobre o que há por trás da frente")
-            missoes.cumpre(E, pl['alvo'], pid, tipo_ev='rival')        # a missão cumprida tira um passo (o missoes.cumpre faz o recua); a frente exposta perde o segredo: agora se caça o dono
+            missoes.cumpre(E, pl['alvo'], pid, tipo_ev='rival', grupo=ids)        # a missão cumprida tira um passo (o missoes.cumpre faz o recua); a frente exposta perde o segredo: agora se caça o dono (a conferência do Dia 59: a experiência, a cada um do grupo)
         else: missoes.larga(E, pid, pl['alvo'])
         return
     B = _ameaca_missao(E, m, rs)
@@ -295,7 +330,7 @@ def _r_missao(E, pid, ids, pl):
     if m['tipo'] == 'limpar' and m['alvo'] in E['lugares']:   # a limpeza é a descida mesma (nível a nível, pela conta): cumpre quem chega ao fundo vivo
         _limpa(E, pid, ids, m['alvo'], rs)
         lp = E['lugares'][m['alvo']].get('limpa') or {}
-        if E['gente'][pid]['estado'] == 'vivo' and pid in (lp.get('quem') or []): missoes.cumpre(E, pl['alvo'], pid, tipo_ev='rival')
+        if E['gente'][pid]['estado'] == 'vivo' and pid in (lp.get('quem') or []): missoes.cumpre(E, pl['alvo'], pid, tipo_ev='rival', grupo=ids)
         elif E['gente'][pid]['estado'] == 'vivo': missoes.larga(E, pid, pl['alvo'])
         else: estado.aplica(E, 'rival', [['mundo', 'missoes', pl['alvo'], 'estado', 'poe', 'falhou']], texto=f"a missão {pl['alvo']} falhou: quem a tomou morreu")
         return
@@ -305,7 +340,7 @@ def _r_missao(E, pid, ids, pl):
             if q: estado.aplica(E, 'rival', [['lugar', m['ermo'], f"bichos.{m['alvo']}", 'soma', -q]], onde=m['ermo'], quem=ids, texto=f"{E['gente'][pid]['nome']} mata {q} {estado.especie(m['alvo']).get('plural') or m['alvo']}")
         if m['tipo'] == 'matar' and m.get('frente'): _mata_dono(E, pid, ids, (E['mundo'].get('frentes') or {}).get(m['frente']) or {})
         if m['tipo'] != 'matar' or ((E['mundo'].get('frentes') or {}).get(m.get('frente')) or {}).get('fim') == 'barrada' or not m.get('frente'):
-            missoes.cumpre(E, pl['alvo'], pid, tipo_ev='rival')
+            missoes.cumpre(E, pl['alvo'], pid, tipo_ev='rival', grupo=ids)
     else:
         _perde(E, ids, c, onde, rs, f"na missão {pl['alvo']}")
         if E['gente'][pid]['estado'] == 'vivo': missoes.larga(E, pid, pl['alvo'])
@@ -323,7 +358,7 @@ def _mata_dono(E, pid, ids, f):
         esp, _, er = v.partition('@')
         if ((E['lugares'].get(er) or {}).get('bichos') or {}).get(esp, 0) > 0:
             xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|dono_xp|{pid}|{er}")), f"o dono da frente: {esp}")
-            xp += dons.alcunha(E, pid, 'frente', er, ja=xp, texto=f"{E['gente'][pid]['nome']} matou o {esp}", alvo=(estado.especie(esp) or {}).get('nome', esp).split()[-1].capitalize())
+            xp += dons.alcunha(E, pid, 'frente', er, ja=xp, texto=f"{E['gente'][pid]['nome']} matou o {esp}", alvo=dons.alvo_mata(esp, (estado.especie(esp) or {}).get('nome', esp)))      # (a conferência do Dia 59) o substantivo, como o do personagem
             estado.aplica(E, 'rival', xp + [['lugar', er, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 6), onde=er, quem=ids, texto=f"{E['gente'][pid]['nome']} mata o {esp} {estado.em(E, er)}")
     elif k == 'dragao' and isinstance((E['lugares'].get(v) or {}).get('dragao'), dict):
         import bichos, tabelas_dragoes as TDR

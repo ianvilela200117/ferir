@@ -19,7 +19,8 @@ Uso (o personagem, ou quem=ID):
   python3 dons.py alcunha tira NOME          recusa uma alcunha boa (a ruim não se recusa)
   python3 dons.py desejo CAMINHO "a frase"   a Fome de Crescer: o desejo declarado (trocar apaga o dom para sempre)
   python3 dons.py talento                    SÓ O MESTRE: o evento "talento" do dom raro de quem já existe (rolagem oculta, pela semente; a entrada da fase 3 já o faz)
-  python3 dons.py mestre [todos]             SÓ O MESTRE: os feitos que valem neste mundo, os dons raros da gente (de quem está com o personagem; `todos`: de todo vivo), as medidas
+  python3 dons.py mestre [todos]             SÓ O MESTRE: os feitos que valem neste mundo (o que cada um pede), os dons raros da gente (de quem está com o personagem; `todos`: de todo vivo),
+                                             as medidas, e a pista de cada dom raro (para o boato)
 """
 import sys
 import tabelas as T
@@ -304,6 +305,17 @@ def alcunha(E, pid, tipo, onde, ja=(), texto=None, **fmt):
     t = texto or f"{p['nome']} ganha um nome"
     ef += noticias.nova(E, onde, f"{t}: agora o chamam de {nome}", 2 if boa_b else 1, ('alcunha',), ja=list(ja) + ef, alcunha=dict(quem=pid, nome=nome, boa=boa_b, **({'oficio': fmt['oficio']} if fmt.get('oficio') else {})))
     return ef
+
+
+def alvo_mata(qual, nome):
+    """(a conferência do Dia 59) o nome da alcunha "Mata-...": o substantivo de quem morreu, não a última palavra ("Mata-Cripta"). O campo `alcunha` do chefe (tabelas_criaturas.CHEFES:
+    o senhor da guerra orc, o senhor vampiro), ou a primeira palavra do nome, depois do artigo: o guardião da cripta → Guardião, a bruxa do brejo → Bruxa, o xamã goblin → Xamã"""
+    import tabelas_criaturas as TC
+    a = (TC.CHEFES.get(qual) or {}).get('alcunha') if isinstance(qual, str) else None
+    if a: return a
+    ps = str(nome or qual).split(); ps = ps[1:] if len(ps) > 1 and ps[0] in ('o', 'a', 'os', 'as') else ps
+    w = ps[0] if ps else str(qual)
+    return w[:1].upper() + w[1:]
 
 
 def alcunha_de_lenda(feito_txt, r):
@@ -639,7 +651,8 @@ def volta(E, S, f, pid, ja=()):
 def _alcunhas_da_luta(E, S, f, pid, inimigos, ja):
     """(o conserto da fase 3, DESENHO 7.9) as alcunhas que a luta faz nascer, no evento dela (cada uma com a notícia): quem ele matou (o último golpe é o dele) e era dono de uma
     frente viva (Mata-NOME) ou dragão (Mata-Serpe); quem ele matou e era da guarda (o Matador da Guarda, ruim); ele mesmo rendido com o Peito de Carvalho (o que se Rendeu, ruim,
-    e −2 na memória de quem viu). O chefe de masmorra morto é da masmorra.acerta. Devolve os efeitos"""
+    e −2 na memória de quem viu). O chefe de masmorra morto é da masmorra.acerta. (A conferência do Dia 59) o dono que é bicho: a frente de dono "esp:BICHO@LUGAR" (os sumiços,
+    o nêmesis bicho), com o bicho morto por ele no lugar da luta. Devolve os efeitos"""
     import estado, frentes, gente
     p = E['gente'][pid]; ef = []; onde = estado.onde(E, pid)
     donos = {fr.get('dono') for fr in frentes.ativas(E).values()} if frentes.tem(E) else set()
@@ -648,6 +661,8 @@ def _alcunhas_da_luta(E, S, f, pid, inimigos, ja):
         q = E['gente'].get(e.get('id')) if isinstance(e.get('id'), str) else None
         if str(e.get('bicho') or '').startswith('dragão'): ef += alcunha(E, pid, 'dragao', onde, ja=list(ja) + ef, texto=f"{p['nome']} matou {e['nome']}")
         elif isinstance(q, dict) and e.get('id') in donos: ef += alcunha(E, pid, 'frente', onde, ja=list(ja) + ef, texto=f"{p['nome']} matou {q['nome']}", alvo=q['nome'].split()[0])
+        elif isinstance(e.get('bicho'), str) and f"esp:{e['bicho']}@{onde}" in donos:
+            ef += alcunha(E, pid, 'frente', onde, ja=list(ja) + ef, texto=f"{p['nome']} matou {e['nome']}", alvo=alvo_mata(e['bicho'], (estado.especie(e['bicho']) or {}).get('nome') or e['bicho']))
         elif isinstance(q, dict) and q.get('papel') == 'guarda': ef += alcunha(E, pid, 'guarda', onde, ja=list(ja) + ef, texto=f"{p['nome']} matou {q['nome']}, da guarda")
     if f['estado'] == 'rendido' and raro(p) == 'peito_carvalho':          # o fardo do Peito de Carvalho: quem se rende paga a alcunha ruim e −2 na opinião de quem viu
         for o in S['L']:
@@ -802,12 +817,17 @@ def voce(E):
     return linha(E, pid)
 
 
-def so_mestre(E, todos=False):
-    """o SÓ O MESTRE: os feitos primeiros que valem neste mundo (e os abertos), os dons raros escondidos de quem está com o personagem, o líder de cada medida. `todos` (o conserto
-    da fase 3): todo vivo com dom raro, com o dom, se está escondido e onde está (a lista do evento talento não depende da nota do turno)"""
+def so_mestre(E, todos=False, pistas=False):
+    """o SÓ O MESTRE: os feitos primeiros que valem neste mundo (o que pede cada aberto, e o dono dos fechados), os dons raros escondidos de quem está com o personagem, o líder de cada
+    medida. `todos` (o conserto da fase 3): todo vivo com dom raro, com o dom, se está escondido e onde está (a lista do evento talento não depende da nota do turno). `pistas` (a
+    conferência do Dia 59; o `dons.py mestre` as pede): o que pediam os feitos já fechados, e a pista de cada dom raro, para o Mestre usar como boato (o feito que falta anda como pista,
+    nunca como lista: DESENHO 7.5 e 7.10). A MESA leva a mesma primeira linha (sem o que só o comando mostra: a MESA e o RETOMAR do robô cabem em 22 KB, o provas_ano)"""
     import estado
     sem = E['relogio']['semente']; vale = TD.feitos_vale(sem); fm = feitos_mundo(E)
-    out = ['os feitos primeiros deste mundo (a semente): ' + ', '.join(f"{TD.FEITOS[k]['dom']}" + (f" (de {E['gente'].get(fm[k].get('quem'), {}).get('nome') or fm[k].get('morto') or 'a crônica'})" if k in fm else ' (aberto)') for k in vale)]
+    dono = lambda k: f" (de {E['gente'].get(fm[k].get('quem'), {}).get('nome') or fm[k].get('morto') or 'a crônica'})"
+    out = ['os feitos primeiros deste mundo (a semente): ' + '; '.join(TD.FEITOS[k]['dom'] + (dono(k) if k in fm else f", o primeiro a {TD.FEITOS[k]['o_que']} (aberto)") for k in vale)]      # (a conferência do Dia 59) o "o primeiro a ..." de cada aberto
+    fechados = [k for k in vale if k in fm]
+    if pistas and fechados: out.append('o que pediam os feitos primeiros já fechados: ' + '; '.join(f"{TD.FEITOS[k]['dom']}, o primeiro a {TD.FEITOS[k]['o_que']}{dono(k)}" for k in fechados))
     if todos:
         rs = [f"{p['nome']} [{k_}]: {nome_raro(raro(p))}" + ('' if visto(p) else ' (escondido)') + f", {estado.em(E, estado.onde(E, k_))}" for k_, p in sorted(E['gente'].items())
               if isinstance(p, dict) and p.get('estado') == 'vivo' and raro(p)]
@@ -822,6 +842,7 @@ def so_mestre(E, todos=False):
     for med, d in TD.MEDIDAS.items():
         l = lider(E, med)
         if l: out.append(f"{d['sinal']} ({d['nome']}): {E['gente'].get(l, {}).get('nome', l)}")
+    if pistas: out += ['as pistas do dom desperto (o Mestre as usa como boato, uma de cada vez: nunca a lista):'] + [f"- {d['nome']}: {d['pista']}" for k, d in TD.RAROS.items() if d.get('pista')]
     return out
 
 
@@ -844,7 +865,7 @@ if __name__ == '__main__':
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver': print('\n'.join(linha(E, pid)) or f"{E['gente'][pid]['nome']} não sabe de dom, jura, alcunha nem vício em si."); sys.exit()
-    if pos[0] == 'mestre': print('\n'.join(so_mestre(E, todos='todos' in pos[1:]))); sys.exit()
+    if pos[0] == 'mestre': print('\n'.join(so_mestre(E, todos='todos' in pos[1:], pistas=True))); sys.exit()
     if pos[0] == 'jura' and len(pos) == 2: out = jura_faz(E, pid, pos[1], op.get('testemunha'))
     elif pos[0] == 'desfaz': out = desfaz(E, pid, f"nucleo={op['nucleo']}" if op.get('nucleo') else ' '.join(pos[1:]))
     elif pos[0] == 'vicio' and len(pos) == 2: out = vicio(E, pid, pos[1].split(','))

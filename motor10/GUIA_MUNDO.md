@@ -35,7 +35,9 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
   ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. `dons.py ver` · `dons.py juras` · `dons.py jura CHAVE testemunha=PID` ·
   `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
   para e pergunta (`Nome: recuar quebra`, `grupo: recuar quebra|fica`); na estrada e na caça, `viagem.py fugir quebra` e `caca.py fugir quebra`.
-  SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, os dons raros: `todos`, de toda a gente viva).
+  SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, com o "o primeiro a ..." de cada aberto
+  e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA mostra no SÓ O MESTRE
+  a mesma primeira linha dos feitos (sem a dos fechados e sem as pistas: a MESA tem de caber).
   A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
 
 ## O que o Mestre lembra
