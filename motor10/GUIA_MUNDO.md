@@ -25,7 +25,7 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
 - Gente: `gente.py ver PID`, `quem`, `lembra PID "fato" PESO` (o Mestre põe na memória o que a cena fez).
 - Rivais: `rivais.py ranking`, `ver PID`, `leilao`, `lance ITEM PRATA`; SÓ O MESTRE: `rivais.py mestre`.
 - O resto é o de sempre: `ato.py` (comer, dormir, trabalhar, treinar, vestir, luta), `mercado.py`, `oficio.py`, `caca.py`, `masmorra.py`, `magia_mundo.py`, `alquimia.py`...
-- Habilidades (REGRAS 29): `habilidade.py mao` (a linha do turno), `ver CHAVE`, `copia CHAVE de=PID chance` (a chance, sem rolar) e `copia CHAVE de=PID` (a tentativa), `ensina PID CHAVE`, `estuda ITEM`, `ferro PACIENTE`,
+- Habilidades (REGRAS 29): `habilidade.py mao` (a linha do turno), `ver CHAVE`, `copia CHAVE de=PID chance` (a chance, sem rolar) e `copia CHAVE de=PID` (a tentativa), `ensina PID CHAVE` (o mestre ensina a quem estima, +3; ou a quem lhe pediu pela fala e ganhou: depois do pedido ganho, o Mestre põe `marca.ensino_aceito` por evento; o ensino gasta os blocos de trabalho, sem paga), `estuda ITEM`, `ferro PACIENTE`,
   `paciencia`, `tempera`; na luta, `luta "Nome: fazer roda em ALVO"` e as outras palavras de 29.4; SÓ O MESTRE: `licao CHAVE "como"`, e o estalo e a subida da gente nas notas do turno.
 - A fala (REGRAS 30; a resposta 5a): o teste só no pedido que o jogador declara, em dois passos. `fala.py conta PID DEGRAU [jeito=] [caminho=]` mostra o degrau e a chance, sem rolar
   (vai à mesa, e o jogador decide: a pergunta do turno); `fala.py pede PID DEGRAU "o quê"` só rola o pedido que acabou de ser mostrado (no turno seguinte, depois do código dele,
@@ -47,6 +47,15 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
   saem só no comando (a MESA tem de caber).
   A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
   O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.
+
+## A VOZ (a resposta 3a do jogador, Dia 59)
+Todo fato que o jogador tem direito de saber chega também como mensagem da VOZ, entre colchetes, no bloco 📢 A VOZ do turno, na ordem em que aconteceu.
+- **O que entra:** o que o personagem vê, ouve ou sente, e o que a parte do jogador da MESA mostra: a experiência ganha e a subida ("[+20 de experiência: 80 de 100.]", "[Nível 7.]", "[+1 em Força, pela sua ordem: 66.]"), o grau novo de maestria, a habilidade que nasce ou sobe, o dom que se mostra (a frase do motor), a alcunha, a jura e o preço dela, a peça que nasce ou muda de mão, a missão tomada, cumprida ou perdida, o pedido ganho ou perdido, a notícia que chegou, o feito primeiro que ele fechou.
+- **As janelas:** a peça que nasce ou entra na mão dele sai na JANELA DA PEÇA (um bloco de código com o nome, a categoria, a durabilidade, os efeitos e o que pede: do `oficio.py efeito ITEM` e da linha da MESA); a missão tomada ou oferecida, na JANELA DA MISSÃO (o quê, onde, o prazo, a paga, quem posta e o custo da falha: do `missoes.py ver`); a subida de nível, e quando o jogador pedir, na JANELA DA FICHA (o bloco "Você" da MESA).
+- **Os números saem do script:** a VOZ copia o número do comando ou da MESA; nunca faz conta de cabeça.
+- **O oculto segue oculto:** a rolagem que o personagem não pode saber sai como "[rolagem oculta]"; o dom escondido, o segredo da frente e tudo o que só o SÓ O MESTRE diz nunca entram; a VOZ não anuncia o que não aconteceu à vista (a falta de um dom também é segredo).
+- **O tom:** curto, no presente, uma mensagem por fato, em português; sem nome de jogo ou de sistema de fora.
+- A outra metade da resposta 3a, a MISSÃO OCULTA (o pedido de confiança de cada pessoa com nome e o segredo de alguns lugares, selados pela semente; abrem quando a confiança e o feito batem), é desenhada, construída e medida com a fase 4, as classes (DESENHO 12.7). **Para voltar:** tirar esta seção e o bloco 📢 do turno.
 
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.

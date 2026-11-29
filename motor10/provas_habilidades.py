@@ -508,9 +508,26 @@ def hb11(n):
     _mestre(E3, [['pessoa', 'eu', 'habilidade', 'esquece', 'roda'], ['pessoa', 'eu', 'habilidade', 'aprende', dict(chave='roda', origem='classe:Malhador')]], 'a Roda da classe')
     ef3 = habilidade.legado_luta(E3, Sx, fx, 'eu')
     ok['legado_classe'] = not any(x[2] == 'habilidade' for x in ef3) and not PM_recusa(lambda: estado.aplica(E3, 'luta', ef3, texto='mais uma luta com a peça'))
+    # (Dia 59, a resposta 1c) O MESTRE ENSINA (6.5; REGRAS 29.6): sem a estima (+3 na fraca), recusa; com o pedido de ensino ganho (a marca ensino_aceito, posta pelo Mestre
+    # depois do pedido), ensina; a marca de outro mestre não serve; os blocos juntos (10, o teto fraco), e no último a habilidade nasce, com a origem do mestre, e a marca sai
+    E4 = mundo_de_prova(); at4 = dict(Força=50, Agilidade=50, Vigor=50, Vontade=50, Percepção=50, Afinidade=50)
+    _mestre(E4, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=20, atributos=at4, lugar='vila', moedas=0, papel='ferreiro', maestria={'forja': 6})],
+                 ['pessoa', 'zeca', 'habilidade', 'aprende', dict(chave='reparo', origem='mestre', grau=3)]], 'o mestre da prova')
+    sem = PM_recusa(lambda: habilidade.ensina(E4, 'eu', 'zeca', 'reparo'))
+    _mestre(E4, [['pessoa', 'eu', 'marca.ensino_aceito', 'poe', dict(mestre='otelo', chave='reparo', dia=E4['relogio']['dia'])]], 'a marca de outro')
+    outro = PM_recusa(lambda: habilidade.ensina(E4, 'eu', 'zeca', 'reparo'))
+    _mestre(E4, [['pessoa', 'eu', 'marca.ensino_aceito', 'poe', dict(mestre='zeca', chave='reparo', dia=E4['relogio']['dia'])]], 'o pedido de ensino ganho')
+    for _ in range(8):                                      # (SÓ NO BANCO) o corpo descansado antes de cada jornada de ensino: a prova é a conta dos blocos, não o cansaço
+        if 'reparo' in (E4['gente']['eu'].get('habilidades') or {}): break
+        cp4 = E4['gente']['eu']['corpo']; ef4 = [['pessoa', 'eu', m, 'soma', -cp4[m]] for m in ('fome', 'sono', 'cansaco') if cp4.get(m)]
+        if ef4: _mestre(E4, ef4, 'descansado')
+        if PM_recusa(lambda: habilidade.ensina(E4, 'eu', 'zeca', 'reparo')): break          # recusado (o código sem o pedido de ensino): a conferência cai, sem quebrar a prova
+    r4 = (E4['gente']['eu'].get('habilidades') or {}).get('reparo') or {}; m4 = E4['gente']['eu'].get('marca') or {}
+    ok['ensino'] = (bool(sem) and 'estima' in sem and bool(outro) and str(r4.get('origem', '')).startswith('mestre:zeca') and (m4.get('ensino') or {}).get('n') == H.ENSINA_BLOCOS['fraco']
+                    and m4.get('ensino_aceito') is None and not estado.valida(E4))
     ok['estado'] = not estado.valida(E)
     falhas = [k for k, v in ok.items() if not v]
-    return [("HB11 COPIAR E O ESTALO (E O LEGADO): a chance de colher o jeito de 5 a 90%; três tentativas e fecha; a cópia para no Mestre (e o apelão não se copia); o estalo em 4 a 8% das lutas de verdade em que pode sair (dureza 2 e 3), nunca dois na mesma semana; o primeiro estalo traz o Olho de Luta; o estalo da gente do mundo só no SÓ O MESTRE; a peça do legado ensina na 5ª luta de verdade (e não a quem já tem a técnica por origem igual ou maior)",
+    return [("HB11 COPIAR E O ESTALO (E O LEGADO): a chance de colher o jeito de 5 a 90%; três tentativas e fecha; a cópia para no Mestre (e o apelão não se copia); o estalo em 4 a 8% das lutas de verdade em que pode sair (dureza 2 e 3), nunca dois na mesma semana; o primeiro estalo traz o Olho de Luta; o estalo da gente do mundo só no SÓ O MESTRE; a peça do legado ensina na 5ª luta de verdade (e não a quem já tem a técnica por origem igual ou maior); (Dia 59) o mestre ensina a quem estima, ou a quem ganhou o pedido de ensino (a marca de outro mestre não serve), e a habilidade nasce no último bloco junto",
              f"a chance de 5 a 90%: de {100 * min(chs):.0f}% a {100 * max(chs):.0f}%; o estalo em {f'{100 * taxa:.1f}'.replace('.', ',')}% de {rolou} lutas em que podia sair (a conta: 6%, metade com dureza 2 e metade com 3; o dado de cem com semente fixa), {len(estalos)} estalos, {'nunca' if semana else 'DOIS'} na mesma semana; o primeiro trouxe {', '.join(habilidade.nome(k) for k in (primeiro or []))}; {sum(ok.values())} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)})" if falhas else ''), not falhas)]
 
 

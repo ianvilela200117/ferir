@@ -58,3 +58,4 @@ Para começar, de dentro de `motor10/` (o mundo novo é o padrão: sem `MOTOR10_
 1. `python3 turno.py abre` mostra a MESA da criação: os povos, os seis berços (famílias do mundo) e os caminhos; as perguntas já estão abertas.
 2. O jogador responde por código ("1a.2c.3e.4r") e diz o nome: `python3 turno.py responde "..."` e `python3 cria.py nasce "..." nome=NOME`.
 3. Daí em diante, o turno de sempre (`GUIA_MUNDO.md`), e no fim de cada turno: `python3 turno.py fecha "o que houve" git`.
+4. Desde o Dia 59 (a resposta 3a), o turno tem o bloco 📢 A VOZ: os fatos que o jogador tem direito de saber, entre colchetes, com as janelas da peça, da missão e da ficha (`GUIA_MUNDO.md`, "A VOZ").

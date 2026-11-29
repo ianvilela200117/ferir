@@ -11787,7 +11787,10 @@
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_vale_do_corvo_castro_do_sal"
-   ]
+   ],
+   "ordem_par": {
+    "forja": "Força"
+   }
   },
   "carga": {
    "metal:0": 1,

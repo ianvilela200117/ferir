@@ -1047,6 +1047,15 @@ def copia(E, pid, k, de):
             + (f"\n  (o treino parou: {pq})" if pq else ''))
 
 
+def aceito(p, mestre, k):
+    """(Dia 59, a resposta 1c do jogador; REGRAS 29.6) o PEDIDO DE ENSINO GANHO: quem pediu ao mestre que o ensinasse, pela fala (o pedido médio), e ganhou, aprende com ele aquela
+    habilidade sem a estima (+3, +6 no forte). O Mestre põe a marca por evento depois do pedido ganho (com o preço, depois do preço pago):
+    `['pessoa', PID, 'marca.ensino_aceito', 'poe', {'mestre': MESTRE, 'chave': CHAVE, 'dia': DIA}]`; ela sai no último bloco do ensino. **Para voltar:** sem esta função, o
+    `ensina` só aceita a estima, como antes."""
+    a = (p.get('marca') or {}).get('ensino_aceito') if isinstance(p.get('marca'), dict) else None
+    return isinstance(a, dict) and a.get('mestre') == mestre and a.get('chave') == k
+
+
 def ensina(E, pid, mestre, k, blocos=None):
     """o MESTRE ENSINA (6.5): quem tem a habilidade no Perito ou mais, a quem ele estima (a opinião +3, ou +6 no forte), com os blocos de treino JUNTOS (10, 20 e 40, pelo teto
     dela): os dois no mesmo lugar, o tempo passa para os dois (`ato.passa` com o mestre junto), e a conta fica em marca.ensino; no último bloco, ela nasce (de um mestre: sobe até o
@@ -1061,14 +1070,15 @@ def ensina(E, pid, mestre, k, blocos=None):
     if H.apelao(k): sys.exit('ninguém vivo ensina um apelão (ele só nasce de legado ou de classe Lendária)')
     if 'Me' not in H.HABILIDADES[k]['origens']: sys.exit(f"{Nome(k)} não se ensina (origens: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})")
     op = gente.opiniao(E, mestre, pid)[0]; quer = H.ENSINA_OPINIAO[H.HABILIDADES[k]['teto']]
-    if op < quer: sys.exit(f"{o['nome']} não estima {p['nome']} o bastante (a opinião {op}; pede {quer})")
+    ac = aceito(p, mestre, k)                               # (Dia 59, a resposta 1c) o pedido de ensino ganho pela fala abre o ensino sem a estima (REGRAS 29.6)
+    if op < quer and not ac: sys.exit(f"{o['nome']} não estima {p['nome']} o bastante (a opinião {op}; pede {quer}); ou peça a ele, pela fala (o pedido médio, `fala.py conta {mestre} medio`)")
     x, frase = _origem_nova(p, k, f'mestre:{mestre}'); x[1] = pid
     bl = H.ENSINA_BLOCOS[H.HABILIDADES[k]['teto']]; m = (p.get('marca') or {}).get('ensino') or {}
     feito = m.get('n', 0) if (m.get('mestre'), m.get('chave')) == (mestre, k) else 0
     vez = max(1, min(int(blocos) if blocos else 2, bl - feito))
     def mais(i):
         n_ = feito + i + 1
-        return [['pessoa', pid, 'marca.ensino', 'poe', dict(mestre=mestre, chave=k, n=n_)]] + ([x] if n_ >= bl else [])
+        return [['pessoa', pid, 'marca.ensino', 'poe', dict(mestre=mestre, chave=k, n=n_)]] + ([x] + ([['pessoa', pid, 'marca.ensino_aceito', 'poe', None]] if ac else []) if n_ >= bl else [])
     estado.em_cena(E, mestre)
     nb, pq = ato.passa(E, pid, vez, 'habilidade', esforco='pesado', mais=mais, com=(mestre,), texto=f"{o['nome']} ensina {nome(k)} a {p['nome']}")
     fim = feito + nb >= bl
