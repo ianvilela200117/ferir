@@ -4,12 +4,13 @@ Nenhum destes comandos rola dado do jogador (o ensino, a jornada paga, comer, do
   modo ensino:   habilidade.py ensina simao reparo (2 blocos juntos) · ato.py comer · oficio.py jornal 1 (o bloco pago) · ato.py dormir 3 · descansar até as 8h;
                  até a habilidade nascer (o último dos 10 blocos) ou o DIA_MAX.
   modo trabalho: oficio.py jornal 2 · ato.py comer · ato.py treinar 1 martelo · ato.py dormir 3 · descansar até as 8h (o ritmo de antes), por N dias.
-Uso: python3 rotina_ensino_condutor.py ensino DIA_MAX | trabalho DIAS"""
+Uso: python3 rotina_ensino_condutor.py ensino DIA_MAX | ensino3 DIA_MAX | trabalho DIAS
+  modo ensino3 (Dia 60, a resposta 2b): 2 blocos de ensino · comer (da carga primeiro) · 1 bloco de ensino · dormir 3; nascida a Mão de Reparo, o resto do dia na bancada paga."""
 import json, os, re, subprocess, sys
 
 MOTOR = '/home/user/ferir/motor10'
 PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
-SAIDA = os.path.join(PASTA, 'saidas/d59_rotina.txt')
+SAIDA = os.path.join(PASTA, 'saidas/d60_rotina.txt')
 sys.path.insert(0, MOTOR); os.chdir(MOTOR)
 MODO = sys.argv[1]
 LIM = int(sys.argv[2])
@@ -60,11 +61,24 @@ while not parar:
         if antes['dia'] > LIM: parar = f'passou do dia máximo ({LIM})'; break
         if not antes['simao']: parar = 'Simão não está em Vale do Corvo'; break
         cmds = ('habilidade.py ensina simao reparo', 'ato.py comer', 'JORNAL1', 'ato.py dormir 3')
+    elif MODO == 'ensino3':                          # (Dia 60, a resposta 2b) 3 blocos de ensino por dia, sem paga; come da carga primeiro; nascida a Mão de Reparo, o resto do dia na bancada paga
+        if 'reparo' in antes['hab']: parar = 'a Mão de Reparo nasceu (o ensino acabou)'; break
+        if antes['dia'] > LIM: parar = f'passou do dia máximo ({LIM})'; break
+        if not antes['simao']: parar = 'Simão não está em Vale do Corvo'; break
+        cmds = ('ENSINA2', 'COMER', 'ENSINA1', 'ato.py dormir 3')
     else:
         if dias >= LIM: parar = f'{LIM} dia(s) de trabalho'; break
         cmds = ('oficio.py jornal 2', 'ato.py comer', 'COMPLETA', 'ato.py treinar 1 martelo', 'ato.py dormir 3')
     out = ''
     for cmd in cmds:
+        if cmd in ('ENSINA2', 'ENSINA1', 'COMER'):
+            import estado as _es; import importlib as _im; _im.reload(_es); _E = _es.carrega(); _p = _E['gente']['eu']
+            nasceu = 'reparo' in (_p.get('habilidades') or {})
+            if cmd == 'COMER': cmd = 'ato.py comer carga' if (_p.get('carga') or {}).get('comida', 0) >= 1 else 'ato.py comer'
+            elif not nasceu: cmd = 'habilidade.py ensina simao reparo' + ('' if cmd == 'ENSINA2' else ' blocos=1')
+            else:                                    # o ensino acabou no meio do dia: o resto dele na bancada paga (a jornada: 2 blocos pagos por dia), e o treino se a jornada já foi
+                feitos, _ = jornada_feita()
+                cmd = f"oficio.py jornal {2 - feitos}" if feitos < 2 else 'ato.py treinar 1 martelo'
         if cmd == 'JORNAL1':                         # o bloco pago do fim do dia (a jornada paga 2 por dia; aqui, um só: o cansaço)
             feitos, _ = jornada_feita()
             if feitos >= 2: continue
@@ -79,7 +93,8 @@ while not parar:
             if not any(ok in pq for ok in PAROU_OK): parar = f'"{cmd}" PAROU: {pq}'
         if parar: break
     if not parar and 'está com fome' in out:         # a fome acordou no meio da noite: come de novo e volta a dormir
-        rc, o2 = roda('ato.py comer'); import estado as _e0; import importlib as _il; _il.reload(_e0); R0 = _e0.carrega()['relogio']
+        import estado as _ec; import importlib as _ic; _ic.reload(_ec); _cc = (_ec.carrega()['gente']['eu'].get('carga') or {}).get('comida', 0)
+        rc, o2 = roda('ato.py comer carga' if _cc >= 1 else 'ato.py comer'); import estado as _e0; import importlib as _il; _il.reload(_e0); R0 = _e0.carrega()['relogio']
         resto = (2 - R0['bloco']) % 6
         if rc == 0 and resto: rc, out = roda(f'ato.py dormir {resto}')
         if rc != 0: parar = f'a fome da noite: {o2[-200:]}'

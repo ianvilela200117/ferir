@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 13,
-  "missao": 33,
-  "noticia": 64
+  "missao": 35,
+  "noticia": 68
  },
  "frentes": {
   "f01": {
@@ -4842,7 +4842,7 @@
    "paga": 67,
    "prazo": 84,
    "frente": "f08",
-   "estado": "tomada",
+   "estado": "falhou",
    "quem": "lesoril",
    "desde": 57,
    "cat": 4,
@@ -4861,6 +4861,36 @@
    "quem": null,
    "desde": 57,
    "cat": 1
+  },
+  "m0034": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "investigar",
+   "alvo": "ruinas_do_urso",
+   "n": 1,
+   "paga": 640,
+   "prazo": 75,
+   "frente": "f08",
+   "estado": "tomada",
+   "quem": "raul",
+   "desde": 64,
+   "cat": 4,
+   "nome_alvo": "a corrida da Liga do Sino Rachado"
+  },
+  "m0035": {
+   "de": "valada",
+   "onde": "pedra_verde",
+   "tipo": "matar",
+   "alvo": "dragao:penhascos_das_aguas",
+   "n": 1,
+   "paga": 452,
+   "prazo": 86,
+   "frente": "f04",
+   "estado": "tomada",
+   "quem": "taskin",
+   "desde": 64,
+   "cat": 2,
+   "nome_alvo": "o dragão Brasa"
   }
  },
  "noticias": {
@@ -9433,6 +9463,14 @@
     "castro_real": [
      60,
      3
+    ],
+    "coval_do_vento": [
+     61,
+     4
+    ],
+    "penha_das_rosas": [
+     61,
+     4
     ]
    },
    "janela": false
@@ -9497,6 +9535,18 @@
     "pinhal_do_ferro": [
      60,
      3
+    ],
+    "varzea_da_nevoa": [
+     61,
+     4
+    ],
+    "coval_do_vento": [
+     61,
+     4
+    ],
+    "penha_das_rosas": [
+     62,
+     5
     ]
    },
    "janela": false
@@ -9554,6 +9604,26 @@
     "ribeira_da_nevoa": [
      60,
      3
+    ],
+    "varzea_da_nevoa": [
+     61,
+     4
+    ],
+    "castro_branco": [
+     61,
+     4
+    ],
+    "castro_real": [
+     61,
+     4
+    ],
+    "coval_do_vento": [
+     62,
+     5
+    ],
+    "penha_das_rosas": [
+     62,
+     5
     ]
    },
    "janela": false
@@ -9623,6 +9693,14 @@
     "castro_real": [
      60,
      3
+    ],
+    "coval_do_vento": [
+     61,
+     4
+    ],
+    "penha_das_rosas": [
+     61,
+     4
     ]
    },
    "janela": false
@@ -9692,17 +9770,97 @@
     "castro_real": [
      60,
      3
+    ],
+    "coval_do_vento": [
+     61,
+     4
+    ],
+    "penha_das_rosas": [
+     61,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00065": {
+   "dia": 63,
+   "onde": "ribeira_do_lobo",
+   "texto": "Drastum mata serpe nos Penhascos das Águas",
+   "peso": 2,
+   "tags": [
+    "rival"
+   ],
+   "chegou": {
+    "ribeira_do_lobo": [
+     63,
+     0
+    ],
+    "pinhal_do_ferro": [
+     64,
+     1
+    ],
+    "pedra_verde": [
+     64,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00066": {
+   "dia": 64,
+   "onde": "castro_branco",
+   "texto": "Selelina conta da história: no ano 662, morre Cosme (de febre); Valentina assume a casa dos Astasal.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_branco": [
+     64,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00067": {
+   "dia": 64,
+   "onde": "ponte_da_cruz",
+   "texto": "Gilelina conta da história: no ano 992, morre Fernão (de febre); Fernanda assume a casa dos Terigar.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     64,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00068": {
+   "dia": 64,
+   "onde": "souto_negro",
+   "texto": "Vicente conta da história: no ano 803, morre Celora (num desabamento); Sílvia assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "souto_negro": [
+     64,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 9,
+  "semana": 10,
   "lista": [
    [
     "drastum",
-    355
+    361
    ],
    [
     "taskin",
@@ -9767,6 +9925,21 @@
    "morto": "Louorina",
    "ano": 1179,
    "cronica": true
+  }
+ },
+ "medidas": {
+  "feridas": {
+   "valores": {},
+   "lider": null,
+   "desde": null
+  },
+  "estradas": {
+   "valores": {
+    "lesoril": 1,
+    "eu": 2
+   },
+   "lider": null,
+   "desde": null
   }
  }
 }

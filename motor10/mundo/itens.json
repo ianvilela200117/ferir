@@ -1,5 +1,5 @@
 {
- "seq": 731,
+ "seq": 739,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -13724,6 +13724,158 @@
    "teto_efeitos": 4,
    "id": "i0731",
    "uso": "veste"
+  },
+  "i0732": {
+   "tipo": "nucleo",
+   "cat": 3,
+   "nome": "núcleo Épico de serpe",
+   "dur": [
+    1,
+    1
+   ],
+   "dono": "drastum",
+   "onde": null,
+   "de": "serpe",
+   "historia": [
+    "Dia 63: tirado por Drastum nos Penhascos das Águas"
+   ],
+   "abatido": "drastum",
+   "id": "i0732",
+   "uso": null
+  },
+  "i0733": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "id": "i0733",
+   "uso": null
+  },
+  "i0734": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "id": "i0734",
+   "uso": null
+  },
+  "i0735": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0735",
+   "uso": null
+  },
+  "i0736": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "id": "i0736",
+   "uso": null
+  },
+  "i0737": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0737",
+   "uso": null
+  },
+  "i0738": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "maça",
+   "id": "i0738",
+   "uso": null
+  },
+  "i0739": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0739",
+   "uso": null
   }
  },
  "oseq": 8,

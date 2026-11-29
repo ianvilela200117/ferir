@@ -1,0 +1,7 @@
+início (ensino3): Dia 60, bloco 2 · 15 de prata · forja 206 · o ensino {}
+Dia 60: prata 15 → 13 · forja 206 · o ensino 3 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+Dia 61: prata 13 → 11 · forja 206 · o ensino 6 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+Dia 62: prata 11 → 8 · forja 206 · o ensino 9 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+Dia 63: prata 8 → 17 · forja 208 · o ensino 10 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+    evento em Vale do Corvo: rival: Taskin toma a missão m0035 (acabar com o dragão Brasa)
+PAROU: a Mão de Reparo nasceu (o ensino acabou)
