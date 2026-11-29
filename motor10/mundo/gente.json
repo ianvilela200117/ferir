@@ -9060,7 +9060,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 123,
+  "moedas": 146,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9076,10 +9076,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -9301,7 +9298,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 165,
+  "moedas": 174,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9317,10 +9314,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -9599,7 +9593,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 143,
+  "moedas": 173,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9616,10 +9610,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10058,7 +10049,8 @@
   "vicios": [
    "corte_limpo",
    "pe_gato"
-  ]
+  ],
+  "experiencia": 20
  },
  "caio": {
   "nome": "Caio",
@@ -10379,7 +10371,8 @@
   "fama": 40,
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
-  "rival": true
+  "rival": true,
+  "experiencia": 20
  },
  "vesanado": {
   "nome": "Vesanado",
@@ -10400,7 +10393,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 230,
+  "moedas": 248,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10416,10 +10409,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10593,7 +10583,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 253,
+  "moedas": 282,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10609,10 +10599,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11111,7 +11098,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 205,
+  "moedas": 233,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11127,10 +11114,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11195,7 +11179,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 333,
+  "moedas": 362,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11211,10 +11195,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 60
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11729,9 +11710,9 @@
   "nome": "Ferord",
   "lugar": "vale_do_corvo",
   "grau_oficio": "aprendiz",
-  "nivel": 5,
+  "nivel": 7,
   "atributos": {
-   "Força": 65,
+   "Força": 67,
    "Agilidade": 50,
    "Vigor": 55,
    "Vontade": 50,
@@ -11743,11 +11724,11 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 204,
-   "martelo": 54,
+   "forja": 206,
+   "martelo": 55,
    "comércio": 8
   },
-  "moedas": 6,
+  "moedas": 15,
   "corpo": {
    "fome": 3,
    "sono": 1,
@@ -11765,12 +11746,12 @@
    "talento_novos": [
     "manha"
    ],
-   "pesados_dia": 58,
+   "pesados_dia": 59,
    "pesados": 3,
-   "jornada_dia": 57,
+   "jornada_dia": 59,
    "jornada": 2,
    "cama": {
-    "ate": 353,
+    "ate": 359,
     "onde": "vale_do_corvo"
    },
    "ensino_incomum": null,
@@ -11790,6 +11771,16 @@
    ],
    "ordem_par": {
     "forja": "Força"
+   },
+   "postos": {
+    "Força": 2
+   },
+   "fala_cena": {
+    "lugar": "vale_do_corvo",
+    "dia": 59,
+    "dureza": 2,
+    "usos": {},
+    "dadas": {}
    }
   },
   "carga": {
@@ -11824,6 +11815,7 @@
   "herdeiro": "filipa",
   "vicios": [
    "olho_fogo"
-  ]
+  ],
+  "experiencia": 0
  }
 }
