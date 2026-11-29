@@ -1,5 +1,5 @@
 {
- "seq": 739,
+ "seq": 742,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10455,12 +10455,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "caio",
-   "onde": null,
+   "historia": [
+    "Dia 68: ficou com o corpo de Caio em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "familia": "adaga",
    "id": "i0579",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "caio"
   },
   "i0580": {
    "tipo": "armadura",
@@ -10472,9 +10476,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "caio",
-   "onde": null,
+   "historia": [
+    "Dia 68: ficou com o corpo de Caio em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -10482,7 +10488,9 @@
     "pernas"
    ],
    "id": "i0580",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "caio"
   },
   "i0581": {
    "tipo": "gazua",
@@ -10493,11 +10501,15 @@
    ],
    "efeitos": [],
    "cat": 1,
-   "historia": [],
-   "dono": "caio",
-   "onde": null,
+   "historia": [
+    "Dia 68: ficou com o corpo de Caio em Castro do Sal"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
    "id": "i0581",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "caio"
   },
   "i0582": {
    "tipo": "foco",
@@ -11415,8 +11427,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "taskin",
+   "historia": [
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
+   ],
+   "dono": "jorarino",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -11425,7 +11439,7 @@
     "pernas"
    ],
    "id": "i0631",
-   "uso": "veste"
+   "uso": null
   },
   "i0632": {
    "tipo": "armadura",
@@ -11598,9 +11612,10 @@
     "Ano 1156: Domingas comprou",
     "Ano 1176: Isidoro herdou",
     "Ano 1208: Elias roubou",
-    "Ano 1214: Taskin a herdou, e a tem hoje"
+    "Ano 1214: Taskin a herdou, e a tem hoje",
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
    ],
-   "dono": "taskin",
+   "dono": "jorarino",
    "onde": null,
    "familia": "arco",
    "id": "i0637",
@@ -11690,9 +11705,10 @@
     "Ano 1128: Joraneu tomou em guerra",
     "Ano 1172: Veseli herdou",
     "Ano 1211: Nororado comprou",
-    "Ano 1211: Taskin a ganhou, e a tem hoje"
+    "Ano 1211: Taskin a ganhou, e a tem hoje",
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
    ],
-   "dono": "taskin",
+   "dono": "jorarino",
    "onde": null,
    "familia": "machado",
    "id": "i0639",
@@ -11840,13 +11856,14 @@
     "Ano 1173: Ulko herdou",
     "Ano 1197: Hurkek recebeu como dote",
     "Ano 1216: Gilino herdou",
-    "Ano 1216: Taskin a tomou de quem a tinha, e a tem hoje"
+    "Ano 1216: Taskin a tomou de quem a tinha, e a tem hoje",
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
    ],
-   "dono": "taskin",
+   "dono": "jorarino",
    "onde": null,
    "familia": "arco",
    "id": "i0643",
-   "uso": "arma"
+   "uso": null
   },
   "i0644": {
    "tipo": "armadura",
@@ -13876,8 +13893,77 @@
    ],
    "id": "i0739",
    "uso": null
+  },
+  "i0740": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 64: Ferord forjou em Vale do Corvo (a soma: 44; a obra era de matéria Comum); faltaram 11 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 64,
+   "teto_efeitos": 2,
+   "efeitos_livres": 1,
+   "id": "i0740",
+   "uso": null
+  },
+  "i0741": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 65: Ferord forjou em Vale do Corvo (a soma: 46; a obra era de matéria Comum); faltaram 9 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 65,
+   "teto_efeitos": 2,
+   "efeitos_livres": 1,
+   "id": "i0741",
+   "uso": null
+  },
+  "i0742": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 67: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 18 para a Rara (80): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 67: Ferord vendeu à loja de Vale do Corvo, por 120 de prata"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 67,
+   "teto_efeitos": 4,
+   "id": "i0742",
+   "uso": null
   }
  },
- "oseq": 8,
+ "oseq": 11,
  "obras": {}
 }

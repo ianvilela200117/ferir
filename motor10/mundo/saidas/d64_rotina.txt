@@ -1,0 +1,150 @@
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 64, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 29 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 28 de prata)
+Dia 64, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 28 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:0 2
+Ferord compra 2 de metal Comum por 7 de prata em Vale do Corvo. O preço do dia: 3,17 → 3,17.
+Dia 64, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 21 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:0 1
+Ferord compra 1 de madeira Comum por 3 de prata em Vale do Corvo. O preço do dia: 1,99 → 2,00.
+Dia 64, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 18 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar arma alabarda Comum Alabarda de Ferord
+Obra o0009 aberta: Alabarda de Ferord (Comum). Entraram 3 de metal Comum, 2 de madeira Comum.
+Ferord trabalha 1 bloco na obra o0009, Alabarda de Ferord (Comum): 1 de 1
+#2 Ferord, forjar Alabarda de Ferord (Comum): 9 e 9, +7 de Afinidade, +19 = 44 contra 22: PASSA
+  (o +19: maestria 4, matéria 0, martelo de forja 3, tenaz 3, oficina 3, preparo 6) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum)
+Ferord forja Alabarda de Ferord: soma 44, a peça sai Comum; faltaram 11 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i0740. 1 efeito por escolher: `oficio.py efeito i0740` mostra o que cabe
++10 de experiência (10 de 100)
+Dia 64, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 18 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 65, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 65, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 16 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 65, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 16 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 65, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 28 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 27 de prata)
+Dia 65, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 27 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:0 3
+Ferord compra 3 de metal Comum por 11 de prata em Vale do Corvo. O preço do dia: 3,17 → 3,17.
+Dia 65, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 16 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:0 2
+Ferord compra 2 de madeira Comum por 5 de prata em Vale do Corvo. O preço do dia: 2,00 → 2,00.
+Dia 65, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 11 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar arma alabarda Comum Alabarda de Ferord
+Obra o0010 aberta: Alabarda de Ferord (Comum). Entraram 3 de metal Comum, 2 de madeira Comum.
+Ferord trabalha 1 bloco na obra o0010, Alabarda de Ferord (Comum): 1 de 1
+#3 Ferord, forjar Alabarda de Ferord (Comum): 4 e 16, +7 de Afinidade, +19 = 46 contra 22: PASSA
+  (o +19: maestria 4, matéria 0, martelo de forja 3, tenaz 3, oficina 3, preparo 6) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum)
+Ferord forja Alabarda de Ferord: soma 46, a peça sai Comum; faltaram 9 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i0741. 1 efeito por escolher: `oficio.py efeito i0741` mostra o que cabe
++10 de experiência (20 de 100)
+Dia 65, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 11 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 66, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 66, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 9 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 66, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 9 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 66, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 21 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 20 de prata)
+Dia 66, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 20 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 66, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 20 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 67, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 67, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 18 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 67, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 18 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 67, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 30 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 29 de prata)
+Dia 67, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 29 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:0 3
+Ferord compra 3 de metal Comum por 11 de prata em Vale do Corvo. O preço do dia: 3,16 → 3,17.
+Dia 67, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 18 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:0 2
+Ferord compra 2 de madeira Comum por 5 de prata em Vale do Corvo. O preço do dia: 2,00 → 2,00.
+Dia 67, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 13 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar arma alabarda Comum Alabarda de Ferord
+Obra o0011 aberta: Alabarda de Ferord (Comum). Entraram 3 de metal Comum, 2 de madeira Comum.
+Ferord trabalha 1 bloco na obra o0011, Alabarda de Ferord (Comum): 1 de 1
+#4 Ferord, forjar Alabarda de Ferord (Comum): 18 e 18, +7 de Afinidade, +19 = 62 contra 22: PASSA
+  (o +19: maestria 4, matéria 0, martelo de forja 3, tenaz 3, oficina 3, preparo 6) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum)
+Ferord forja Alabarda de Ferord: soma 62, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 18 para a Rara (80): 0 da faixa, 0 dos 20 = 0: nenhum efeito. Entrou no Livro de Itens: i0742
++20 de experiência (40 de 100)
+Dia 67, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 13 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0742
+Ferord vende Alabarda de Ferord (Incomum, 20/20) por 120 de prata em Vale do Corvo.
+Dia 67, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 133 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 68, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 68, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 131 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 68, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 131 de prata
+(saída 0)
+---

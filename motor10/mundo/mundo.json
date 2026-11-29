@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 13,
   "missao": 35,
-  "noticia": 68
+  "noticia": 70
  },
  "frentes": {
   "f01": {
@@ -4707,7 +4707,7 @@
    "paga": 10,
    "prazo": 65,
    "frente": "f09",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 43,
    "cat": 0,
@@ -4782,7 +4782,7 @@
    "paga": 65,
    "prazo": 64,
    "frente": "f11",
-   "estado": "tomada",
+   "estado": "falhou",
    "quem": "drastum",
    "desde": 50,
    "cat": 2,
@@ -4886,7 +4886,7 @@
    "paga": 452,
    "prazo": 86,
    "frente": "f04",
-   "estado": "tomada",
+   "estado": "falhou",
    "quem": "taskin",
    "desde": 64,
    "cat": 2,
@@ -9802,6 +9802,58 @@
     "pedra_verde": [
      64,
      1
+    ],
+    "ponte_da_cruz": [
+     65,
+     2
+    ],
+    "varzea_brava": [
+     65,
+     2
+    ],
+    "castro_do_sal": [
+     65,
+     2
+    ],
+    "ermida_verde": [
+     66,
+     3
+    ],
+    "souto_negro": [
+     66,
+     3
+    ],
+    "pedra_velha": [
+     66,
+     3
+    ],
+    "vale_do_corvo": [
+     66,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     66,
+     3
+    ],
+    "varzea_da_nevoa": [
+     67,
+     4
+    ],
+    "castro_branco": [
+     67,
+     4
+    ],
+    "castro_real": [
+     67,
+     4
+    ],
+    "coval_do_vento": [
+     68,
+     5
+    ],
+    "penha_das_rosas": [
+     68,
+     5
     ]
    },
    "janela": false
@@ -9818,6 +9870,58 @@
     "castro_branco": [
      64,
      0
+    ],
+    "ribeira_da_nevoa": [
+     65,
+     1
+    ],
+    "castro_real": [
+     65,
+     1
+    ],
+    "pedra_velha": [
+     66,
+     2
+    ],
+    "castro_do_sal": [
+     66,
+     2
+    ],
+    "varzea_da_nevoa": [
+     66,
+     2
+    ],
+    "coval_do_vento": [
+     66,
+     2
+    ],
+    "souto_negro": [
+     67,
+     3
+    ],
+    "varzea_brava": [
+     67,
+     3
+    ],
+    "vale_do_corvo": [
+     67,
+     3
+    ],
+    "pedra_verde": [
+     67,
+     3
+    ],
+    "penha_das_rosas": [
+     67,
+     3
+    ],
+    "ponte_da_cruz": [
+     68,
+     4
+    ],
+    "ribeira_do_lobo": [
+     68,
+     4
     ]
    },
    "janela": false
@@ -9834,6 +9938,58 @@
     "ponte_da_cruz": [
      64,
      0
+    ],
+    "ermida_verde": [
+     65,
+     1
+    ],
+    "pedra_verde": [
+     65,
+     1
+    ],
+    "varzea_brava": [
+     65,
+     1
+    ],
+    "souto_negro": [
+     65,
+     1
+    ],
+    "ribeira_do_lobo": [
+     66,
+     2
+    ],
+    "castro_do_sal": [
+     66,
+     2
+    ],
+    "pedra_velha": [
+     66,
+     2
+    ],
+    "pinhal_do_ferro": [
+     67,
+     3
+    ],
+    "vale_do_corvo": [
+     67,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     67,
+     3
+    ],
+    "varzea_da_nevoa": [
+     68,
+     4
+    ],
+    "castro_branco": [
+     68,
+     4
+    ],
+    "castro_real": [
+     68,
+     4
     ]
    },
    "janela": false
@@ -9850,9 +10006,159 @@
     "souto_negro": [
      64,
      0
+    ],
+    "pedra_velha": [
+     65,
+     1
+    ],
+    "varzea_brava": [
+     65,
+     1
+    ],
+    "ponte_da_cruz": [
+     65,
+     1
+    ],
+    "castro_do_sal": [
+     66,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     66,
+     2
+    ],
+    "pedra_verde": [
+     66,
+     2
+    ],
+    "ermida_verde": [
+     66,
+     2
+    ],
+    "vale_do_corvo": [
+     67,
+     3
+    ],
+    "castro_branco": [
+     67,
+     3
+    ],
+    "castro_real": [
+     67,
+     3
+    ],
+    "ribeira_do_lobo": [
+     67,
+     3
+    ],
+    "varzea_da_nevoa": [
+     68,
+     4
+    ],
+    "coval_do_vento": [
+     68,
+     4
+    ],
+    "pinhal_do_ferro": [
+     68,
+     4
     ]
    },
    "janela": false
+  },
+  "n00069": {
+   "dia": 68,
+   "onde": "castro_do_sal",
+   "texto": "Caio, aventureiro, morreu em Castro do Sal (caçando para viver)",
+   "peso": 2,
+   "tags": [
+    "morte",
+    "rival"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     68,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00070": {
+   "dia": 68,
+   "onde": "pedra_verde",
+   "texto": "Taskin, a Lenda, a Liga do Sino Rachado, morreu em Pedra Verde (na missão m0035)",
+   "peso": 3,
+   "tags": [
+    "morte",
+    "rival"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     68,
+     0
+    ],
+    "varzea_da_nevoa": [
+     68,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     68,
+     0
+    ],
+    "castro_real": [
+     68,
+     0
+    ],
+    "castro_do_sal": [
+     68,
+     0
+    ],
+    "pedra_verde": [
+     68,
+     0
+    ],
+    "pedra_velha": [
+     68,
+     0
+    ],
+    "varzea_brava": [
+     68,
+     0
+    ],
+    "castro_branco": [
+     68,
+     0
+    ],
+    "ponte_da_cruz": [
+     68,
+     0
+    ],
+    "pinhal_do_ferro": [
+     68,
+     0
+    ],
+    "coval_do_vento": [
+     68,
+     0
+    ],
+    "souto_negro": [
+     68,
+     0
+    ],
+    "ribeira_do_lobo": [
+     68,
+     0
+    ],
+    "ermida_verde": [
+     68,
+     0
+    ],
+    "penha_das_rosas": [
+     68,
+     0
+    ]
+   },
+   "janela": true
   }
  },
  "ranking": {
@@ -9910,6 +10216,10 @@
   {
    "dia": 55,
    "texto": "Os sumiços da Charneca dos Sinos acabou: o dono dela caiu."
+  },
+  {
+   "dia": 68,
+   "texto": "Taskin, a Lenda, a Liga do Sino Rachado, morreu em Pedra Verde (na missão m0035)"
   }
  ],
  "oculto": {
