@@ -122,7 +122,7 @@ def escreve(E, velho=None):
     if casa_eu.get('fundada') and sede_eu:
         extra.append(dict(ano=casa_eu['fundada'], texto=f"Começa a casa dos {casa_eu['nome'][3:]} em {sede_eu}, gente de forja: a família de {p.get('nome')}.", onde=casa_eu.get('sede'), tags=['eu']))
     if nasce and sede_eu:
-        extra.append(dict(ano=nasce, texto=f"Nasce {p.get('nome')}, dos {casa_eu.get('nome', '')[3:]}" + (f", filho de {pai}, o ferreiro" if pai else '') + f", em {sede_eu}.", onde=casa_eu.get('sede'), tags=['eu']))
+        extra.append(dict(ano=nasce, texto=f"Nasce {p.get('nome')}, dos {casa_eu.get('nome', '')[3:]}" + (f", filho de {pai}, na forja da família" if pai else '') + f", em {sede_eu}.", onde=casa_eu.get('sede'), tags=['eu']))
     linha = sorted([e for e in cr if 'casa' not in (e.get('tags') or []) or 'queda' in e['tags'] or e['texto'].split()[1:2] == ['funda']] + extra, key=lambda e: e['ano'])
     O = []; A = O.append
     A(f'# A história de {nome}')
