@@ -5794,6 +5794,12 @@
     "de": "eu",
     "o_que": "Ferord forjou na minha forja o primeiro martelo Incomum dele, e saiu dos bons",
     "peso": 1
+   },
+   {
+    "dia": 92,
+    "de": "eu",
+    "o_que": "a conversa: que me ajude na bancada daqui, nas obras que eu fizer em Pedra Velha (médio, ganhou)",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -11935,8 +11941,8 @@
     "Vigor": 1
    },
    "fala_cena": {
-    "lugar": "vale_do_corvo",
-    "dia": 79,
+    "lugar": "pedra_velha",
+    "dia": 92,
     "dureza": 1,
     "usos": {},
     "dadas": {}
@@ -11948,7 +11954,8 @@
     "n": 10
    },
    "manso": {
-    "simao": 79
+    "simao": 79,
+    "filipa": 92
    },
    "xp_dia": [
     89,
@@ -11959,7 +11966,8 @@
     "graus": 1
    },
    "caca": null,
-   "feito_coleta": 0
+   "feito_coleta": 0,
+   "prep_ajudante": 1
   },
   "carga": {
    "madeira:0": 2
