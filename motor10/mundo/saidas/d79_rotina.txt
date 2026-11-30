@@ -1,0 +1,150 @@
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão). PAROU: Ferord está com fome
+Dia 79, entardecer (16h) · primavera · PV 114/114 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 208 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 207 de prata)
+Dia 79, entardecer (16h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 207 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 79, noite (20h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 207 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 80, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 80, alvorada (4h) · primavera · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 205 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 80, manhã (8h) · primavera · PV 114/114 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 205 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão). PAROU: Ferord está com fome
+Dia 80, entardecer (16h) · primavera · PV 114/114 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 217 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 216 de prata)
+Dia 80, entardecer (16h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 216 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 80, noite (20h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 216 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 81, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 81, alvorada (4h) · primavera · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 214 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 81, manhã (8h) · primavera · PV 114/114 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 214 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão). PAROU: Ferord está com fome
+Dia 81, entardecer (16h) · primavera · PV 114/114 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 226 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 225 de prata)
+Dia 81, entardecer (16h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 225 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 81, noite (20h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 225 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 82, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 82, alvorada (4h) · primavera · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 223 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 82, manhã (8h) · primavera · PV 114/114 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 223 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão). PAROU: Ferord está com fome
+Dia 82, entardecer (16h) · primavera · PV 114/114 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 235 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 234 de prata)
+Dia 82, entardecer (16h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 234 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 82, noite (20h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 234 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 83, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 83, alvorada (4h) · primavera · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 232 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 83, manhã (8h) · primavera · PV 114/114 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 232 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão). PAROU: Ferord está com fome
+Dia 83, entardecer (16h) · primavera · PV 114/114 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 244 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 243 de prata)
+Dia 83, entardecer (16h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 243 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 83, noite (20h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 243 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 84, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 84, alvorada (4h) · primavera · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 241 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 84, manhã (8h) · primavera · PV 114/114 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 241 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão). PAROU: Ferord está com fome
+Dia 84, entardecer (16h) · primavera · PV 114/114 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 253 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 252 de prata)
+Dia 84, entardecer (16h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 252 de prata
+(saída 0)
+---
+$ python3 ato.py treinar 1 martelo
+Ferord treina 1 bloco com martelo
+Dia 84, noite (20h) · primavera · PV 114/114 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 252 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 85, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 85, alvorada (4h) · primavera · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 250 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 85, manhã (8h) · primavera · PV 114/114 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 250 de prata
+(saída 0)
+---

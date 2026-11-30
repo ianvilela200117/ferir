@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 13,
-  "missao": 41,
-  "noticia": 80
+  "missao": 43,
+  "noticia": 85
  },
  "frentes": {
   "f01": {
@@ -4272,7 +4272,7 @@
    "dono": "lugar:castro_branco",
    "onde": "castro_branco",
    "meta": "acabar com o sal da terra",
-   "passo": 3,
+   "passo": 4,
    "forca": 3,
    "passos": [
     "o sal some da feira",
@@ -4284,7 +4284,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 50,
+   "ult": 85,
    "alvo_missao": "entrega",
    "alvo": "sal",
    "cat": 0,
@@ -4436,21 +4436,6 @@
    "desde": 15,
    "cat": 0,
    "ermo": "charneca_dos_sinos"
-  },
-  "m0011": {
-   "de": "rolko",
-   "onde": "ermida_verde",
-   "tipo": "escolta",
-   "alvo": "ponte_da_cruz",
-   "n": 1,
-   "paga": 15,
-   "prazo": 22,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 15,
-   "cat": 0,
-   "quem_vai": "rolko"
   },
   "m0012": {
    "de": "orlando",
@@ -4745,7 +4730,7 @@
    "paga": 265,
    "prazo": 84,
    "frente": "f05",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 57,
    "cat": 2,
@@ -4894,11 +4879,41 @@
    "paga": 24,
    "prazo": 91,
    "frente": null,
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "nynena",
    "desde": 78,
    "cat": 0,
    "ermo": "souto_das_aguas"
+  },
+  "m0042": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "investigar",
+   "alvo": "moninho",
+   "n": 1,
+   "paga": 160,
+   "prazo": 111,
+   "frente": "f07",
+   "estado": "tomada",
+   "quem": "raul",
+   "desde": 85,
+   "cat": 2,
+   "nome_alvo": "o culto de Moninho"
+  },
+  "m0043": {
+   "de": "iria",
+   "onde": "ribeira_da_nevoa",
+   "tipo": "entrega",
+   "alvo": "sal",
+   "n": 1,
+   "paga": 10,
+   "prazo": 108,
+   "frente": "f10",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 85,
+   "cat": 0,
+   "nome_alvo": "a falta de sal de Castro Branco"
   }
  },
  "noticias": {
@@ -10839,6 +10854,22 @@
     "ribeira_do_lobo": [
      79,
      2
+    ],
+    "coval_do_vento": [
+     80,
+     3
+    ],
+    "penha_das_rosas": [
+     80,
+     3
+    ],
+    "ermida_verde": [
+     80,
+     3
+    ],
+    "pinhal_do_ferro": [
+     80,
+     3
     ]
    },
    "janela": false
@@ -10871,6 +10902,50 @@
     "coval_do_vento": [
      79,
      1
+    ],
+    "pedra_velha": [
+     80,
+     2
+    ],
+    "castro_do_sal": [
+     80,
+     2
+    ],
+    "vale_do_corvo": [
+     80,
+     2
+    ],
+    "penha_das_rosas": [
+     80,
+     2
+    ],
+    "souto_negro": [
+     81,
+     3
+    ],
+    "varzea_brava": [
+     81,
+     3
+    ],
+    "pedra_verde": [
+     81,
+     3
+    ],
+    "ponte_da_cruz": [
+     82,
+     4
+    ],
+    "ribeira_do_lobo": [
+     82,
+     4
+    ],
+    "ermida_verde": [
+     83,
+     5
+    ],
+    "pinhal_do_ferro": [
+     83,
+     5
     ]
    },
    "janela": false
@@ -10896,13 +10971,198 @@
     "varzea_da_nevoa": [
      79,
      1
+    ],
+    "pedra_velha": [
+     80,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     80,
+     2
+    ],
+    "pedra_verde": [
+     80,
+     2
+    ],
+    "coval_do_vento": [
+     80,
+     2
+    ],
+    "penha_das_rosas": [
+     80,
+     2
+    ],
+    "castro_real": [
+     80,
+     2
+    ],
+    "souto_negro": [
+     81,
+     3
+    ],
+    "varzea_brava": [
+     81,
+     3
+    ],
+    "castro_branco": [
+     81,
+     3
+    ],
+    "ponte_da_cruz": [
+     81,
+     3
+    ],
+    "ribeira_do_lobo": [
+     81,
+     3
+    ],
+    "ermida_verde": [
+     82,
+     4
+    ],
+    "pinhal_do_ferro": [
+     82,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00081": {
+   "dia": 80,
+   "onde": "coval_do_vento",
+   "texto": "Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "coval_do_vento": [
+     80,
+     0
+    ],
+    "penha_das_rosas": [
+     81,
+     1
+    ],
+    "varzea_da_nevoa": [
+     81,
+     1
+    ],
+    "castro_real": [
+     81,
+     1
+    ],
+    "vale_do_corvo": [
+     82,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     82,
+     2
+    ],
+    "castro_branco": [
+     82,
+     2
+    ],
+    "castro_do_sal": [
+     83,
+     3
+    ],
+    "pedra_velha": [
+     83,
+     3
+    ],
+    "pedra_verde": [
+     84,
+     4
+    ],
+    "souto_negro": [
+     84,
+     4
+    ],
+    "varzea_brava": [
+     84,
+     4
+    ],
+    "ponte_da_cruz": [
+     85,
+     5
+    ],
+    "ribeira_do_lobo": [
+     85,
+     5
+    ]
+   },
+   "janela": false
+  },
+  "n00082": {
+   "dia": 85,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 1002, acaba a guerra do Sal de 1000: vencem os Astasal.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     85,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00083": {
+   "dia": 85,
+   "onde": "pinhal_do_ferro",
+   "texto": "Helena conta da história: no ano 990, morre Osorado (de uma flecha na estrada); Natália assume a casa dos Astolan.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "pinhal_do_ferro": [
+     85,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00084": {
+   "dia": 85,
+   "onde": "souto_negro",
+   "texto": "Vicente conta da história: no ano 1195, nynena, dos elfos, curou a peste em Vale do Corvo com o que sabia do mato: todo o reino sabe o nome.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "souto_negro": [
+     85,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00085": {
+   "dia": 85,
+   "onde": "castro_branco",
+   "texto": "O povo briga pelo que sobra em Castro Branco",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f10"
+   ],
+   "chegou": {
+    "castro_branco": [
+     85,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 12,
+  "semana": 13,
   "lista": [
    [
     "drastum",
@@ -10910,7 +11170,7 @@
    ],
    [
     "nynena",
-    324
+    325
    ],
    [
     "ernesto",
@@ -10989,6 +11249,7 @@
     "lesoril": 1,
     "ernesto": 3,
     "aerion": 3,
+    "nynena": 1,
     "eu": 2
    },
    "lider": null,

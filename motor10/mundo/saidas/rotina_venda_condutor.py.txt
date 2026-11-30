@@ -9,7 +9,7 @@ import json, os, re, subprocess, sys
 
 MOTOR = '/home/user/ferir/motor10'
 PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
-SAIDA = os.path.join(PASTA, 'saidas/d68_rotina.txt')
+SAIDA = os.path.join(PASTA, 'saidas/d79_rotina.txt')
 sys.path.insert(0, MOTOR); os.chdir(MOTOR)
 META = int(sys.argv[1]); DIA_MAX = int(sys.argv[2]); CAT = int(sys.argv[3]) if len(sys.argv) > 3 else 0; MAX_OBRAS = int(sys.argv[4]) if len(sys.argv) > 4 else 99
 RESERVA = 6 if CAT == 0 else 20; CATN = ['Comum', 'Incomum'][CAT]

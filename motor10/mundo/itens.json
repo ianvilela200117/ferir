@@ -1,5 +1,5 @@
 {
- "seq": 763,
+ "seq": 769,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -14175,10 +14175,20 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "devolve",
+     "cheio": true
+    },
+    {
+     "chave": "couraca"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 74: Ferord forjou em Vale do Corvo (a soma: 51; a obra era de matéria Incomum); faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)"
+    "Dia 74: Ferord forjou em Vale do Corvo (a soma: 51; a obra era de matéria Incomum); faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)",
+    "Dia 79: Ferord deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)",
+    "Dia 79: Ferord deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%"
    ],
    "dono": "eu",
    "onde": null,
@@ -14189,8 +14199,6 @@
    "feito_por": "eu",
    "dia": 74,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
-   "cheios_livres": 1,
    "id": "i0753",
    "uso": "veste"
   },
@@ -14383,6 +14391,123 @@
    "onde": "varzea_brava",
    "familia": "machado",
    "id": "i0763",
+   "uso": null
+  },
+  "i0764": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0764",
+   "uso": null
+  },
+  "i0765": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "id": "i0765",
+   "uso": null
+  },
+  "i0766": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0766",
+   "uso": null
+  },
+  "i0767": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "lança",
+   "id": "i0767",
+   "uso": null
+  },
+  "i0768": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0768",
+   "uso": null
+  },
+  "i0769": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "machado",
+   "id": "i0769",
    "uso": null
   }
  },
