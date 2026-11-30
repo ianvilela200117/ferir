@@ -46,7 +46,7 @@ def guerras(cr):
     return sorted(G.values(), key=lambda g: (g['ini'], g['nome']))
 
 
-def lendas(cr):
+def lendas(cr, E=None):
     L = {}
     for e in cr:
         tg = e.get('tags') or []
@@ -59,7 +59,29 @@ def lendas(cr):
         if m:
             if m.group(2): x['povo'] = POVOS.get(m.group(2), 'humano')
             x['feito'] = m.group(3).replace(': todo o reino sabe o nome', ''); x['ano'] = e['ano']; x['viva'] = x['viva'] or 'viva' in tg
+    if E:                                               # a lenda viva que morreu no jogo: a notícia que correu o reino diz onde e quando
+        ano0 = (E['mundo'].get('meta') or {}).get('ano0')
+        for x in L.values():
+            if not x['viva']: continue
+            g = next((g for g in E['gente'].values() if isinstance(g, dict) and g.get('nome') == x['nome'] and 'lenda' in (g.get('sobre') or '')), None)
+            if g and g.get('estado') == 'morto':
+                n = next((n for n in (E['mundo'].get('noticias') or {}).values() if n['texto'].startswith(f"{x['nome']}, a Lenda") and 'morreu' in n['texto']), None)
+                x['viva'] = False; x['ano_m'] = ano0; x['onde_m'] = (n or {}).get('onde')
+                x['morte'] = ((re.sub(r'^.*?morreu ', '', n['texto']).split(' (')[0] if n else 'neste ano') + (f", no Dia {n['dia']} deste ano" if n else ''))
     return sorted(L.values(), key=lambda x: (x['ano'] or 0, x['nome']))
+
+
+def este_ano(E):
+    """o que o reino inteiro soube neste ano (a notícia que chegou a toda parte: a janela do mundo e a morte de uma Lenda)"""
+    out = []
+    for n in sorted((E['mundo'].get('noticias') or {}).values(), key=lambda n: n['dia']):
+        tg = n.get('tags') or []
+        if not ('janela' in tg or ('morte' in tg and 'a Lenda' in n['texto'])): continue
+        t = n['texto']; m = re.match(r'^(.+?) acabou: o dono dela caiu\.$', t)
+        if m: t = f"Fim de «{m.group(1)[:1].lower() + m.group(1)[1:]}»: quem estava por trás caiu."
+        t = re.sub(r' \(na missão m\d+\)', ', numa missão', t).replace(', a Liga', ', da Liga')
+        out.append((n['dia'], t if t.endswith('.') else t + '.'))
+    return out
 
 
 def _art(n): return n[:1].lower() + n[1:] if n.split()[0] in ('O', 'A', 'Os', 'As') else n
@@ -86,7 +108,7 @@ def escreve(E, velho=None):
     velho = velho or {}
     M = E['mundo']; meta = M.get('meta') or {}; Lg = E['lugares']; C = M['casas']
     ano0 = meta.get('ano0'); nome = meta.get('nome', 'o mundo')
-    cr = publica(E); gs = guerras(cr); ls = lendas(cr)
+    cr = publica(E); gs = guerras(cr); ls = lendas(cr, E)
     nobres = sorted([(k, c) for k, c in C.items() if c.get('tipo') == 'nobre'], key=lambda kv: kv[1].get('fundada') or 0)
     reinos = sorted(M['reinos'].values(), key=lambda r: r['fundado'])
     eu = estado.eu(E); p = E['gente'].get(eu) or {}
@@ -136,6 +158,10 @@ def escreve(E, velho=None):
             if r['fundado'] <= e['ano'] <= fim and not (e['ano'] == fim and r.get('caiu') and 'reino' in e['tags'] and 'queda' not in e['tags']):
                 if e['ano'] == r['fundado'] and 'reino' in e['tags'] and 'queda' in e['tags']: continue
                 A(f"- **{e['ano']}** — " + (f"**{e['texto']}**" if 'eu' in e['tags'] or 'reino' in e['tags'] else e['texto']))
+    ano_ = este_ano(E)
+    if ano_:
+        A(''); A(f'### Este ano, {ano0} (o que o reino inteiro soube)'); A('')
+        for d, t in ano_: A(f'- **Dia {d}** — {t}')
     A('')
     A('## As guerras')
     A('')
@@ -172,12 +198,14 @@ def escreve(E, velho=None):
     A('| Quem | Povo | O feito | Ano | O fim |')
     A('|---|---|---|---|---|')
     for x in ls:
-        if x['viva']: continue
-        A(f"| {x['nome']} | {x['povo']} | {x['feito'] or '?'} | {x['ano'] or '?'} | " + (f"morreu {x['morte']}, em {x['ano_m']}" if x['morte'] else '?') + ' |')
+        if x['viva'] or x['ano_m'] == ano0: continue
+        A(f"| {x['nome']} | {x['povo']} | {x['feito'] or '?'} | {x['ano'] or '?'} | " + (f"morreu {x['morte']}" + ('' if x['ano_m'] == ano0 else f", em {x['ano_m']}") if x['morte'] else '?') + ' |')
     vv = [x for x in ls if x['viva']]
-    if vv:
+    mortas_ano = [x for x in ls if x['ano_m'] == ano0]
+    if vv or mortas_ano:
         A(''); A('### As lendas vivas'); A('')
         for x in vv: A(f"- **{x['nome']}** ({x['povo']}): {x['feito']} (ano {x['ano']}). Todo o reino sabe o nome.")
+        for x in mortas_ano: A(f"- ~~{x['nome']}~~ ({x['povo']}): {x['feito']} (ano {x['ano']}). Morreu {x['morte']}.")
     A('')
     A('## As pestes e as fomes')
     A('')

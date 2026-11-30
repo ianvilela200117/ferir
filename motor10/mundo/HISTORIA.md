@@ -26,7 +26,7 @@
 
 **Os anos de quem está vivo.** Em 1128 os Dorneles se assentaram em Pedra Velha, gente de forja: é a casa de Ferord. A peste passou por Ribeira do Lobo em 1166. Em 1183, na guerra das Torres, Vale do Corvo foi saqueada, e os Orirena venceram; em 1194 os Astolan voltaram, a capital foi saqueada de novo e, dessa vez, quem ganhou a guerra (a do Trigo de 1194, que só acabou em 1201) foram eles. Foi depois desse saque, em 1195, que Nynena, dos elfos, curou a peste em Vale do Corvo. Ferord nasceu em 1198, em Pedra Velha, filho de Filipa, o ferreiro, com essa guerra ainda acesa. Em 1206, Taskin, dos anões, curou a peste de Várzea da Névoa; em 1207, Jorelada, senhor dos Orirena, morreu num duelo, e Gilela assumiu a casa e a coroa; em 1211, Drastum, dos anões, achou o veio de ferro que fez a riqueza de Souto Negro.
 
-**Hoje, no ano 1218.** Gilela, dos Orirena, tem a coroa em Vale do Corvo há onze anos. Das seis casas nobres, quatro estão de pé: os Orirena, a coroa; os Astasal de Castro do Sal (Nororado, senhor desde 1200), a casa que mais guerra venceu desde que Belogar existe; os Terigar de Várzea Brava (Orlando, desde 1184, o senhor mais antigo de todos); e os Astolan de Pedra Verde (Valada, desde 1197), que venceram a última guerra contra a coroa. Os Falaroz (704) e os Valedel (902) são nome de livro. Três lendas andam vivas: Nynena, Taskin e Drastum. O resto (as masmorras e o que elas guardam, as peças de nome, os mestres ferreiros de antes) se aprende perguntando a quem sabe, ou indo lá.
+**Hoje, no ano 1218.** Gilela, dos Orirena, tem a coroa em Vale do Corvo há onze anos. Das seis casas nobres, quatro estão de pé: os Orirena, a coroa; os Astasal de Castro do Sal (Nororado, senhor desde 1200), a casa que mais guerra venceu desde que Belogar existe; os Terigar de Várzea Brava (Orlando, desde 1184, o senhor mais antigo de todos); e os Astolan de Pedra Verde (Valada, desde 1197), que venceram a última guerra contra a coroa. Os Falaroz (704) e os Valedel (902) são nome de livro. Duas lendas andam vivas, Nynena e Drastum; a terceira, Taskin, morreu neste ano, no Dia 68, em Pedra Verde, numa missão. O resto (as masmorras e o que elas guardam, as peças de nome, os mestres ferreiros de antes) se aprende perguntando a quem sabe, ou indo lá.
 <!-- /MESTRE:contada -->
 
 ## Os reinos
@@ -148,6 +148,12 @@
 - **1206** — Taskin, dos anões, curou a peste em Várzea da Névoa com o que sabia do mato: todo o reino sabe o nome.
 - **1211** — Drastum, dos anões, achou o veio de ferro que fez a riqueza de Souto Negro: todo o reino sabe o nome.
 
+### Este ano, 1218 (o que o reino inteiro soube)
+
+- **Dia 35** — Fim de «o bando de Sara na estrada»: quem estava por trás caiu.
+- **Dia 55** — Fim de «os sumiços da Charneca dos Sinos»: quem estava por trás caiu.
+- **Dia 68** — Taskin, a Lenda, da Liga do Sino Rachado, morreu em Pedra Verde, numa missão.
+
 ## As guerras
 
 | Guerra | Anos | Quem contra quem | O lugar saqueado | Quem venceu |
@@ -232,8 +238,8 @@
 ### As lendas vivas
 
 - **Nynena** (elfo): curou a peste em Vale do Corvo com o que sabia do mato (ano 1195). Todo o reino sabe o nome.
-- **Taskin** (anão): curou a peste em Várzea da Névoa com o que sabia do mato (ano 1206). Todo o reino sabe o nome.
 - **Drastum** (anão): achou o veio de ferro que fez a riqueza de Souto Negro (ano 1211). Todo o reino sabe o nome.
+- ~~Taskin~~ (anão): curou a peste em Várzea da Névoa com o que sabia do mato (ano 1206). Morreu em Pedra Verde, no Dia 68 deste ano.
 
 ## As pestes e as fomes
 
@@ -260,7 +266,7 @@
 | Castro Real | vila | saqueado em 698 |
 | Castro do Sal | vila | a sede dos Astasal; Fiddana curou a peste em Castro do Sal com o que sabia do mato (1062) |
 | Pedra Velha | vila | a casa dos Dorneles, a família de Ferord; saqueada em 781, 869, 957; Brarku morreu aqui (1165) |
-| Pedra Verde | vila | a sede dos Astolan; saqueada em 707; a fome de 844; Maskia quebrou o cerco de Pedra Verde (514); Valelado morreu aqui (749); Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro (812); Marana morreu aqui (860) |
+| Pedra Verde | vila | a sede dos Astolan; saqueada em 707; a fome de 844; Maskia quebrou o cerco de Pedra Verde (514); Valelado morreu aqui (749); Genoveva segurou sozinho a ponte de Pedra Verde contra um bando inteiro (812); Marana morreu aqui (860); Taskin morreu aqui (1218) |
 | Várzea Brava | vila | a sede dos Terigar; a fome de 808 |
 | Castro Branco | aldeia | a peste de 873; Marana achou o veio de ferro que fez a riqueza de Castro Branco (833) |
 | Coval do Vento | aldeia | saqueado em 1104; a fome de 888; Fuma morreu aqui (615) |
@@ -288,7 +294,7 @@
 - **Erado (Dia 24):** o Malho do Silêncio foi herdado por Domingas, dos Astolan, em 1165; em 1210, Gilela o tirou de um corpo, e ele se perdeu nas Ruínas do Urso com quem o levava.
 - **Erado (Dia 25) e Filipa (Dia 26)** não lembraram as histórias dos mestres ferreiros e das peças de nome (as duas rolagens falharam): essas histórias seguem fora deste livro, para quando alguém lembrar.
 - **Félix (Dia 25):** quem carrega as peças de nome. O que os rivais vestem, todo mundo vê.
-- **Pela vila (Dia 46):** não há guilda de ferreiros que alguém conheça; o único mestre de forja de nome é Simão, em Vale do Corvo. As guildas que se conhecem são de aventureiros: a Liga do Sino Rachado (de Taskin), a Ordem da Raposa e a Mesa do Corvo Branco, na capital; a Guarda das Sete Pedras (de Mirys), em Ribeira da Névoa; a Irmandade da Estrada, em Várzea da Névoa; e a Companhia do Lobo Cinzento, pequena.
+- **Pela vila (Dia 46):** não há guilda de ferreiros que alguém conheça; o único mestre de forja de nome é Simão, em Vale do Corvo. As guildas que se conhecem são de aventureiros: a Liga do Sino Rachado (de Taskin, que morreu no Dia 68), a Ordem da Raposa e a Mesa do Corvo Branco, na capital; a Guarda das Sete Pedras (de Mirys), em Ribeira da Névoa; a Irmandade da Estrada, em Várzea da Névoa; e a Companhia do Lobo Cinzento, pequena.
 - **A mesa de Vale do Corvo (Dia 55):** Drastum matou o lobisomem da Charneca.
 - **Simão, na grande forja (Dia 64):** os núcleos vêm dos bichos grandes do ermo e dos chefes do fundo das masmorras, do Épico para cima, e quem os traz são os rivais (o de Nynena, de serpe dos Penhascos das Águas, virou a peça Rara dela); a peça de núcleo arrisca sair uma categoria abaixo ou perder o núcleo; núcleo não se vende em loja. E a lenda: o Martelo do Rei Velho (de Ninkel) e o Martelo da Fome (de Guiomar), Épicos, se perderam na Mina da Névoa, ao lado dos Penhascos das Águas.
 <!-- /MESTRE:ouviu -->

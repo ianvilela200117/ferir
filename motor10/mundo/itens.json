@@ -1,5 +1,5 @@
 {
- "seq": 769,
+ "seq": 783,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -12197,7 +12197,7 @@
    "onde": null,
    "familia": "martelo",
    "id": "i0653",
-   "uso": "arma"
+   "uso": null
   },
   "i0654": {
    "tipo": "arma",
@@ -13749,24 +13749,6 @@
    "id": "i0731",
    "uso": "veste"
   },
-  "i0732": {
-   "tipo": "nucleo",
-   "cat": 3,
-   "nome": "núcleo Épico de serpe",
-   "dur": [
-    1,
-    1
-   ],
-   "dono": "drastum",
-   "onde": null,
-   "de": "serpe",
-   "historia": [
-    "Dia 63: tirado por Drastum nos Penhascos das Águas"
-   ],
-   "abatido": "drastum",
-   "id": "i0732",
-   "uso": null
-  },
   "i0733": {
    "tipo": "arma",
    "cat": 0,
@@ -13912,10 +13894,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 64: Ferord forjou em Vale do Corvo (a soma: 44; a obra era de matéria Comum); faltaram 11 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+    "Dia 64: Ferord forjou em Vale do Corvo (a soma: 44; a obra era de matéria Comum); faltaram 11 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 88: Ferord vendeu à loja de Castro do Sal, por 6 de prata"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "castro_do_sal",
    "familia": "alabarda",
    "feito_por": "eu",
    "dia": 64,
@@ -13935,10 +13918,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 65: Ferord forjou em Vale do Corvo (a soma: 46; a obra era de matéria Comum); faltaram 9 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+    "Dia 65: Ferord forjou em Vale do Corvo (a soma: 46; a obra era de matéria Comum); faltaram 9 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 89: Ferord vendeu à loja de Pedra Velha, por 11 de prata"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "pedra_velha",
    "familia": "alabarda",
    "feito_por": "eu",
    "dia": 65,
@@ -14213,10 +14197,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 75: Ferord forjou em Vale do Corvo (a soma: 45; a obra era de matéria Comum); faltaram 10 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+    "Dia 75: Ferord forjou em Vale do Corvo (a soma: 45; a obra era de matéria Comum); faltaram 10 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 89: Ferord vendeu à loja de Pedra Velha, por 1 de prata"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "pedra_velha",
    "familia": "adaga",
    "feito_por": "eu",
    "dia": 75,
@@ -14509,8 +14494,288 @@
    "familia": "machado",
    "id": "i0769",
    "uso": null
+  },
+  "i0770": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 85: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 88: Ferord vendeu à loja de Castro do Sal, por 120 de prata"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 85,
+   "teto_efeitos": 4,
+   "id": "i0770",
+   "uso": null
+  },
+  "i0771": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 86: Ferord forjou em Vale do Corvo (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 89: Ferord vendeu à loja de Pedra Velha, por 120 de prata"
+   ],
+   "dono": null,
+   "onde": "pedra_velha",
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 86,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0771",
+   "uso": null
+  },
+  "i0772": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Arco de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 87: Ferord forjou em Vale do Corvo (a soma: 74; a obra era de matéria Incomum); faltaram 6 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 88: Ferord vendeu à loja de Castro do Sal, por 57 de prata"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "arco",
+   "feito_por": "eu",
+   "dia": 87,
+   "teto_efeitos": 4,
+   "efeitos_livres": 2,
+   "id": "i0772",
+   "uso": null
+  },
+  "i0773": {
+   "tipo": "arma",
+   "cat": 3,
+   "nome": "Martelo de Drastum",
+   "dur": [
+    40,
+    40
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 91: forjada na capital com um núcleo, para Drastum"
+   ],
+   "dono": "drastum",
+   "onde": null,
+   "familia": "martelo",
+   "id": "i0773",
+   "uso": "arma"
+  },
+  "i0774": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "id": "i0774",
+   "uso": null
+  },
+  "i0775": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "id": "i0775",
+   "uso": null
+  },
+  "i0776": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0776",
+   "uso": null
+  },
+  "i0777": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "id": "i0777",
+   "uso": null
+  },
+  "i0778": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0778",
+   "uso": null
+  },
+  "i0779": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0779",
+   "uso": null
+  },
+  "i0780": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "lança",
+   "id": "i0780",
+   "uso": null
+  },
+  "i0781": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_velha",
+   "familia": "lança",
+   "id": "i0781",
+   "uso": null
+  },
+  "i0782": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Espada de Salvador",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "salvador",
+   "onde": null,
+   "familia": "espada",
+   "id": "i0782",
+   "uso": "arma"
+  },
+  "i0783": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Salvador",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "salvador",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0783",
+   "uso": "veste"
   }
  },
- "oseq": 15,
+ "oseq": 18,
  "obras": {}
 }
