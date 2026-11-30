@@ -1,5 +1,5 @@
 {
- "seq": 752,
+ "seq": 763,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10956,8 +10956,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "mirys",
+   "historia": [
+    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa"
+   ],
+   "dono": "ernesto",
    "onde": null,
    "familia": "espada",
    "id": "i0605",
@@ -10973,8 +10975,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "mirys",
+   "historia": [
+    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa"
+   ],
+   "dono": "ernesto",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -10983,7 +10987,7 @@
     "pernas"
    ],
    "id": "i0606",
-   "uso": "veste"
+   "uso": null
   },
   "i0607": {
    "tipo": "escudo",
@@ -10995,11 +10999,13 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "mirys",
+   "historia": [
+    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa"
+   ],
+   "dono": "ernesto",
    "onde": null,
    "id": "i0607",
-   "uso": "escudo"
+   "uso": null
   },
   "i0608": {
    "tipo": "arma",
@@ -11563,13 +11569,14 @@
     "Ano 1149: Brás herdou",
     "Ano 1156: Brás tomou em guerra",
     "Ano 1182: Herinino herdou",
-    "Ano 1212: Mirys a herdou, e a tem hoje"
+    "Ano 1212: Mirys a herdou, e a tem hoje",
+    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa"
    ],
-   "dono": "mirys",
+   "dono": "ernesto",
    "onde": null,
    "familia": "lança",
    "id": "i0636",
-   "uso": "arma"
+   "uso": null
   },
   "i0637": {
    "tipo": "arma",
@@ -12376,7 +12383,7 @@
    "feito_por": "eu",
    "dia": 1,
    "id": "i0660",
-   "uso": "veste"
+   "uso": null
   },
   "i0661": {
    "tipo": "arma",
@@ -14159,8 +14166,226 @@
    "teto_efeitos": 4,
    "id": "i0752",
    "uso": null
+  },
+  "i0753": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Elmo de Malha de Ferord",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 74: Ferord forjou em Vale do Corvo (a soma: 51; a obra era de matéria Incomum); faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu",
+   "dia": 74,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "cheios_livres": 1,
+   "id": "i0753",
+   "uso": "veste"
+  },
+  "i0754": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 75: Ferord forjou em Vale do Corvo (a soma: 45; a obra era de matéria Comum); faltaram 10 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "adaga",
+   "feito_por": "eu",
+   "dia": 75,
+   "teto_efeitos": 2,
+   "efeitos_livres": 1,
+   "id": "i0754",
+   "uso": null
+  },
+  "i0755": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "id": "i0755",
+   "uso": null
+  },
+  "i0756": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0756",
+   "uso": null
+  },
+  "i0757": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "id": "i0757",
+   "uso": null
+  },
+  "i0758": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0758",
+   "uso": null
+  },
+  "i0759": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "maça",
+   "id": "i0759",
+   "uso": null
+  },
+  "i0760": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0760",
+   "uso": null
+  },
+  "i0761": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "machado",
+   "id": "i0761",
+   "uso": null
+  },
+  "i0762": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_velha",
+   "familia": "espada",
+   "id": "i0762",
+   "uso": null
+  },
+  "i0763": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "machado",
+   "id": "i0763",
+   "uso": null
   }
  },
- "oseq": 13,
+ "oseq": 15,
  "obras": {}
 }

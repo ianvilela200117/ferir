@@ -57,6 +57,12 @@ Todo fato que o jogador tem direito de saber chega também como mensagem da VOZ,
 - **O tom:** curto, no presente, uma mensagem por fato, em português; sem nome de jogo ou de sistema de fora.
 - A outra metade da resposta 3a, a MISSÃO OCULTA (o pedido de confiança de cada pessoa com nome e o segredo de alguns lugares, selados pela semente; abrem quando a confiança e o feito batem), é desenhada, construída e medida com a fase 4, as classes (DESENHO 12.7). **Para voltar:** tirar esta seção e o bloco 📢 do turno.
 
+## A CENA E O MUNDO (o jogador, Dia 74: "por que as cenas estão pequenas? e o mundo dá resumido")
+O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os fatos; a cena e o mundo contam).
+- **A CENA:** cada dia que importa ganha a sua vinheta (o lugar, a luz, o barulho; quem estava; uma fala de cada pessoa com nome que aparece; o que o personagem sente ou pensa). Os dias de rotina não somem num "seis dias de bancada": cada um ganha ao menos duas ou três frases que mostrem alguma coisa (uma conversa, um rosto, um cheiro, um pequeno acaso). O dado entra na cena (o ferro que canta ou trinca, a peça que sai torta ou limpa), e não só no 🎲. Num turno de vários dias, a CENA tem de 6 a 12 parágrafos.
+- **🌍 O MUNDO:** um bloco próprio do turno. Cada notícia que chegou vira um parágrafo, e não uma linha de lista: de onde veio, quem a trouxe, o que se diz na estalagem e no mercado, o que muda para quem vive ali. A gente com nome do lugar aparece viva (o que Simão, Tomé, Nuno, Gilela e os outros fazem nesses dias), e os rivais que passam ganham rosto. De 3 a 8 parágrafos. O oculto segue oculto: só o que o personagem pode ver ou ouvir, sem nada do SÓ O MESTRE (o dono de uma frente, o dom de alguém, o plano de um rival).
+- **Para voltar:** tirar esta seção (a VOZ e o formato ficam).
+
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
 - O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.

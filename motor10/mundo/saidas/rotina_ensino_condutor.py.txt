@@ -4,18 +4,18 @@ Nenhum destes comandos rola dado do jogador (o ensino, a jornada paga, comer, do
   modo ensino:   habilidade.py ensina simao reparo (2 blocos juntos) · ato.py comer · oficio.py jornal 1 (o bloco pago) · ato.py dormir 3 · descansar até as 8h;
                  até a habilidade nascer (o último dos 10 blocos) ou o DIA_MAX.
   modo trabalho: oficio.py jornal 2 · ato.py comer · ato.py treinar 1 martelo · ato.py dormir 3 · descansar até as 8h (o ritmo de antes), por N dias.
-Uso: python3 rotina_ensino_condutor.py ensino DIA_MAX | ensino3 DIA_MAX | trabalho DIAS
+Uso: python3 rotina_ensino_condutor.py ensino DIA_MAX | ensino3 DIA_MAX | trabalho DIAS | bancada FORJA_ALVO
   modo ensino3 (Dia 60, a resposta 2b): 2 blocos de ensino · comer (da carga primeiro) · 1 bloco de ensino · dormir 3; nascida a Mão de Reparo, o resto do dia na bancada paga."""
 import json, os, re, subprocess, sys
 
 MOTOR = '/home/user/ferir/motor10'
 PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
-SAIDA = os.path.join(PASTA, 'saidas/d60_rotina.txt')
+SAIDA = os.path.join(PASTA, 'saidas/d74_rotina.txt')
 sys.path.insert(0, MOTOR); os.chdir(MOTOR)
 MODO = sys.argv[1]
 LIM = int(sys.argv[2])
 LUGAR = 'vale_do_corvo'
-PALAVRAS = ('Vale do Corvo', 'Pedra Velha', 'Charneca', 'metal', 'ferreir', 'forja', 'Simão', 'Filipa', 'Souto Negro', 'some na', 'Castro do Sal')
+PALAVRAS = ('Pedra Velha', 'ferreir', 'forja', 'Simão', 'Filipa', 'núcleo', 'Mina da Névoa', 'ataca Vale do Corvo')
 BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa'}
 ROTINA_RIVAL = ('volta para casa', 'vende o que caçou', 'caça para viver', 'descansa a semana')
 PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
@@ -61,6 +61,11 @@ while not parar:
         if antes['dia'] > LIM: parar = f'passou do dia máximo ({LIM})'; break
         if not antes['simao']: parar = 'Simão não está em Vale do Corvo'; break
         cmds = ('habilidade.py ensina simao reparo', 'ato.py comer', 'JORNAL1', 'ato.py dormir 3')
+    elif MODO == 'bancada':                          # (Dia 74, a resposta 2: "acelerar para virar mestre") 3 blocos de bancada por dia (2 pagos e 1 sem paga) até a forja chegar a LIM blocos;
+        import estado as _eb; import importlib as _ib; _ib.reload(_eb); _Eb = _eb.carrega()          # o terceiro bloco vira uma adaga Comum (1 de metal Comum) quando ela fecha o nível (a Comum dá 10 até o nível 7)
+        if (_Eb['gente']['eu'].get('treino') or {}).get('forja', 0) >= LIM: parar = f'a forja chegou a {LIM} blocos'; break
+        if antes['dia'] > 90: parar = 'passou do Dia 90'; break
+        cmds = ('oficio.py jornal 2', 'COMER', 'COMPLETA', 'TERCEIRO', 'ato.py dormir 3')
     elif MODO == 'ensino3':                          # (Dia 60, a resposta 2b) 3 blocos de ensino por dia, sem paga; come da carga primeiro; nascida a Mão de Reparo, o resto do dia na bancada paga
         if 'reparo' in antes['hab']: parar = 'a Mão de Reparo nasceu (o ensino acabou)'; break
         if antes['dia'] > LIM: parar = f'passou do dia máximo ({LIM})'; break
@@ -71,6 +76,12 @@ while not parar:
         cmds = ('oficio.py jornal 2', 'ato.py comer', 'COMPLETA', 'ato.py treinar 1 martelo', 'ato.py dormir 3')
     out = ''
     for cmd in cmds:
+        if cmd == 'TERCEIRO':
+            import estado as _et; import importlib as _it; _it.reload(_et); _Et = _et.carrega(); _pt = _Et['gente']['eu']
+            if _pt['nivel'] <= 7 and (_pt.get('experiencia') or 0) >= 90 and not any(o.get('quem') == 'eu' for o in _Et['itens'].get('obras', {}).values()):
+                if (_pt.get('carga') or {}).get('metal:0', 0) < 1: roda('mercado.py comprar metal:0 1')
+                cmd = 'oficio.py forjar arma adaga Comum'
+            else: cmd = 'oficio.py jornal 1'
         if cmd in ('ENSINA2', 'ENSINA1', 'COMER'):
             import estado as _es; import importlib as _im; _im.reload(_es); _E = _es.carrega(); _p = _E['gente']['eu']
             nasceu = 'reparo' in (_p.get('habilidades') or {})

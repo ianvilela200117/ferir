@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 13,
-  "missao": 38,
-  "noticia": 77
+  "missao": 41,
+  "noticia": 80
  },
  "frentes": {
   "f01": {
@@ -4190,7 +4190,7 @@
    "dono": "moninho",
    "onde": "vale_do_corvo",
    "meta": "abrir a porta para o que mora embaixo",
-   "passo": 1,
+   "passo": 2,
    "forca": 5,
    "passos": [
     "gente some de noite",
@@ -4202,7 +4202,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 15,
+   "ult": 78,
    "alvo_missao": "investigar",
    "alvo": "moninho",
    "cat": 2,
@@ -4378,20 +4378,6 @@
   }
  },
  "missoes": {
-  "m0001": {
-   "de": "rosa",
-   "onde": "varzea_da_nevoa",
-   "tipo": "limpar",
-   "alvo": "cripta_dos_miraves",
-   "n": 1,
-   "paga": 67,
-   "prazo": 14,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 1,
-   "cat": 0
-  },
   "m0002": {
    "de": "cosme",
    "onde": "varzea_da_nevoa",
@@ -4405,20 +4391,6 @@
    "quem": null,
    "desde": 1,
    "cat": 3
-  },
-  "m0006": {
-   "de": "paula",
-   "onde": "ribeira_do_lobo",
-   "tipo": "limpar",
-   "alvo": "mina_da_nevoa",
-   "n": 1,
-   "paga": 89,
-   "prazo": 17,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 1,
-   "cat": 2
   },
   "m0008": {
    "de": "zozzo",
@@ -4743,7 +4715,7 @@
    "paga": 15,
    "prazo": 78,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 50,
    "cat": 0,
@@ -4877,11 +4849,56 @@
    "paga": 157,
    "prazo": 90,
    "frente": "f04",
-   "estado": "tomada",
+   "estado": "falhou",
    "quem": "mirys",
    "desde": 71,
    "cat": 2,
    "nome_alvo": "o dragão Brasa"
+  },
+  "m0039": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "limpar",
+   "alvo": "goblin",
+   "n": 1,
+   "paga": 356,
+   "prazo": 105,
+   "frente": "f02",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 78,
+   "cat": 1,
+   "nome_alvo": "a horda da toca do Souto das Águas"
+  },
+  "m0040": {
+   "de": "orlando",
+   "onde": "varzea_brava",
+   "tipo": "matar",
+   "alvo": "dragao:penhascos_das_aguas",
+   "n": 1,
+   "paga": 360,
+   "prazo": 95,
+   "frente": "f04",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 78,
+   "cat": 2,
+   "nome_alvo": "o dragão Brasa"
+  },
+  "m0041": {
+   "de": "nororao",
+   "onde": "coval_do_vento",
+   "tipo": "caça",
+   "alvo": "lobo",
+   "n": 3,
+   "paga": 24,
+   "prazo": 91,
+   "frente": null,
+   "estado": "tomada",
+   "quem": "nynena",
+   "desde": 78,
+   "cat": 0,
+   "ermo": "souto_das_aguas"
   }
  },
  "noticias": {
@@ -10295,6 +10312,14 @@
     "ribeira_do_lobo": [
      74,
      3
+    ],
+    "ermida_verde": [
+     75,
+     4
+    ],
+    "pinhal_do_ferro": [
+     75,
+     4
     ]
    },
    "janela": false
@@ -10435,6 +10460,18 @@
     "pinhal_do_ferro": [
      74,
      3
+    ],
+    "varzea_da_nevoa": [
+     75,
+     4
+    ],
+    "coval_do_vento": [
+     75,
+     4
+    ],
+    "penha_das_rosas": [
+     76,
+     5
     ]
    },
    "janela": false
@@ -10491,6 +10528,26 @@
     "ribeira_da_nevoa": [
      74,
      3
+    ],
+    "varzea_da_nevoa": [
+     75,
+     4
+    ],
+    "castro_branco": [
+     75,
+     4
+    ],
+    "castro_real": [
+     75,
+     4
+    ],
+    "coval_do_vento": [
+     76,
+     5
+    ],
+    "penha_das_rosas": [
+     76,
+     5
     ]
    },
    "janela": false
@@ -10544,6 +10601,30 @@
     "pedra_verde": [
      74,
      3
+    ],
+    "souto_negro": [
+     75,
+     4
+    ],
+    "varzea_brava": [
+     75,
+     4
+    ],
+    "ponte_da_cruz": [
+     75,
+     4
+    ],
+    "ribeira_do_lobo": [
+     75,
+     4
+    ],
+    "ermida_verde": [
+     76,
+     5
+    ],
+    "pinhal_do_ferro": [
+     76,
+     5
     ]
    },
    "janela": false
@@ -10601,6 +10682,26 @@
     "ribeira_da_nevoa": [
      74,
      3
+    ],
+    "varzea_da_nevoa": [
+     75,
+     4
+    ],
+    "castro_branco": [
+     75,
+     4
+    ],
+    "castro_real": [
+     75,
+     4
+    ],
+    "coval_do_vento": [
+     76,
+     5
+    ],
+    "penha_das_rosas": [
+     76,
+     5
     ]
    },
    "janela": false
@@ -10617,13 +10718,191 @@
     "vale_do_corvo": [
      74,
      0
+    ],
+    "castro_do_sal": [
+     75,
+     1
+    ],
+    "varzea_da_nevoa": [
+     75,
+     1
+    ],
+    "pedra_velha": [
+     76,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     76,
+     2
+    ],
+    "pedra_verde": [
+     76,
+     2
+    ],
+    "coval_do_vento": [
+     76,
+     2
+    ],
+    "penha_das_rosas": [
+     76,
+     2
+    ],
+    "castro_real": [
+     76,
+     2
+    ],
+    "souto_negro": [
+     77,
+     3
+    ],
+    "varzea_brava": [
+     77,
+     3
+    ],
+    "castro_branco": [
+     77,
+     3
+    ],
+    "ponte_da_cruz": [
+     77,
+     3
+    ],
+    "ribeira_do_lobo": [
+     77,
+     3
+    ],
+    "ermida_verde": [
+     78,
+     4
+    ],
+    "pinhal_do_ferro": [
+     78,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00078": {
+   "dia": 77,
+   "onde": "castro_do_sal",
+   "texto": "Mirys, aventureiro, a Guarda das Sete Pedras, morreu em Castro do Sal (na missão m0038)",
+   "peso": 2,
+   "tags": [
+    "morte",
+    "rival"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     77,
+     0
+    ],
+    "pedra_velha": [
+     78,
+     1
+    ],
+    "vale_do_corvo": [
+     78,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     78,
+     1
+    ],
+    "pedra_verde": [
+     78,
+     1
+    ],
+    "souto_negro": [
+     79,
+     2
+    ],
+    "varzea_brava": [
+     79,
+     2
+    ],
+    "varzea_da_nevoa": [
+     79,
+     2
+    ],
+    "castro_branco": [
+     79,
+     2
+    ],
+    "castro_real": [
+     79,
+     2
+    ],
+    "ponte_da_cruz": [
+     79,
+     2
+    ],
+    "ribeira_do_lobo": [
+     79,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00079": {
+   "dia": 78,
+   "onde": "castro_real",
+   "texto": "Boskul conta da história: no ano 493, o mestre Constança forja o Martelo da Aurora (Lendária).",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_real": [
+     78,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     79,
+     1
+    ],
+    "castro_branco": [
+     79,
+     1
+    ],
+    "varzea_da_nevoa": [
+     79,
+     1
+    ],
+    "coval_do_vento": [
+     79,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00080": {
+   "dia": 78,
+   "onde": "vale_do_corvo",
+   "texto": "O culto compra a casa velha em Vale do Corvo",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f07"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     78,
+     0
+    ],
+    "castro_do_sal": [
+     79,
+     1
+    ],
+    "varzea_da_nevoa": [
+     79,
+     1
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 11,
+  "semana": 12,
   "lista": [
    [
     "drastum",
@@ -10632,10 +10911,6 @@
    [
     "nynena",
     324
-   ],
-   [
-    "mirys",
-    164
    ],
    [
     "ernesto",
@@ -10664,6 +10939,10 @@
    [
     "mushag",
     88
+   ],
+   [
+    "lesoril",
+    59
    ]
   ],
   "lider": "drastum",
@@ -10708,6 +10987,8 @@
    "valores": {
     "raul": 5,
     "lesoril": 1,
+    "ernesto": 3,
+    "aerion": 3,
     "eu": 2
    },
    "lider": null,
