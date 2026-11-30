@@ -1,5 +1,5 @@
 {
- "seq": 742,
+ "seq": 752,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -13962,8 +13962,205 @@
    "teto_efeitos": 4,
    "id": "i0742",
    "uso": null
+  },
+  "i0743": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 70: Ferord forjou em Vale do Corvo (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 70: Ferord vendeu à loja de Vale do Corvo, por 76 de prata"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 70,
+   "teto_efeitos": 4,
+   "id": "i0743",
+   "uso": null
+  },
+  "i0744": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "id": "i0744",
+   "uso": null
+  },
+  "i0745": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "lança",
+   "id": "i0745",
+   "uso": null
+  },
+  "i0746": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0746",
+   "uso": null
+  },
+  "i0747": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "id": "i0747",
+   "uso": null
+  },
+  "i0748": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0748",
+   "uso": null
+  },
+  "i0749": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0749",
+   "uso": null
+  },
+  "i0750": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "espada",
+   "id": "i0750",
+   "uso": null
+  },
+  "i0751": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "lança",
+   "id": "i0751",
+   "uso": null
+  },
+  "i0752": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 73: Ferord forjou em Vale do Corvo (a soma: 57; a obra era de matéria Incomum); faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 73: Ferord vendeu à loja de Vale do Corvo, por 49 de prata"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 73,
+   "teto_efeitos": 4,
+   "id": "i0752",
+   "uso": null
   }
  },
- "oseq": 11,
+ "oseq": 13,
  "obras": {}
 }

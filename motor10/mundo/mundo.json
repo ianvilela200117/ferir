@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 13,
-  "missao": 35,
-  "noticia": 70
+  "missao": 38,
+  "noticia": 77
  },
  "frentes": {
   "f01": {
@@ -4081,7 +4081,7 @@
    "dono": "chefe:cripta_dos_miraves_3",
    "onde": "varzea_da_nevoa",
    "meta": "erguer os mortos da terra",
-   "passo": 0,
+   "passo": 1,
    "forca": 3,
    "passos": [
     "os mortos da masmorra se mexem",
@@ -4093,7 +4093,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": null,
+   "ult": 71,
    "alvo_missao": "limpar",
    "alvo": "cripta_dos_miraves",
    "cat": 0,
@@ -4107,7 +4107,7 @@
    "dono": "dragao:penhascos_das_aguas",
    "onde": "ribeira_do_lobo",
    "meta": "fazer o lugar pagar tributo até não sobrar nada",
-   "passo": 2,
+   "passo": 3,
    "forca": 3,
    "passos": [
     "o dragão é visto sobre o lugar",
@@ -4119,7 +4119,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 57,
+   "ult": 71,
    "alvo_missao": "matar",
    "alvo": "dragao:penhascos_das_aguas",
    "cat": 2,
@@ -4216,7 +4216,7 @@
    "dono": "guilda:g_a_liga_do_sino_rachado",
    "onde": "penha_das_rosas",
    "meta": "ser a primeira a limpar a masmorra funda",
-   "passo": 2,
+   "passo": 1,
    "forca": 6,
    "passos": [
     "a guilda junta gente",
@@ -4232,7 +4232,11 @@
    "alvo_missao": null,
    "alvo": "ruinas_do_urso",
    "cat": 4,
-   "barra": "limpa"
+   "barra": "limpa",
+   "exposta": {
+    "dia": 74,
+    "quem": "raul"
+   }
   },
   "f09": {
    "nome": "a seca de Pedra Verde",
@@ -4402,50 +4406,6 @@
    "desde": 1,
    "cat": 3
   },
-  "m0003": {
-   "de": "nora",
-   "onde": "pedra_velha",
-   "tipo": "caça",
-   "alvo": "lobo",
-   "n": 3,
-   "paga": 19,
-   "prazo": 9,
-   "frente": null,
-   "estado": "falhou",
-   "quem": "mirys",
-   "desde": 1,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos"
-  },
-  "m0004": {
-   "de": "orlando",
-   "onde": "varzea_brava",
-   "tipo": "limpar",
-   "alvo": "toca_do_sal",
-   "n": 1,
-   "paga": 333,
-   "prazo": 10,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 1,
-   "cat": 1
-  },
-  "m0005": {
-   "de": "noemia",
-   "onde": "castro_branco",
-   "tipo": "caça",
-   "alvo": "urso",
-   "n": 3,
-   "paga": 15,
-   "prazo": 9,
-   "frente": null,
-   "estado": "falhou",
-   "quem": "aemine",
-   "desde": 1,
-   "cat": 0,
-   "ermo": "grutas_do_vento"
-  },
   "m0006": {
    "de": "paula",
    "onde": "ribeira_do_lobo",
@@ -4459,20 +4419,6 @@
    "quem": null,
    "desde": 1,
    "cat": 2
-  },
-  "m0007": {
-   "de": "nelo",
-   "onde": "ermida_verde",
-   "tipo": "limpar",
-   "alvo": "ruinas_da_garca",
-   "n": 1,
-   "paga": 48,
-   "prazo": 8,
-   "frente": null,
-   "estado": "falhou",
-   "quem": "taskin",
-   "desde": 1,
-   "cat": 3
   },
   "m0008": {
    "de": "zozzo",
@@ -4767,7 +4713,7 @@
    "paga": 10,
    "prazo": 70,
    "frente": "f10",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 50,
    "cat": 0,
@@ -4812,7 +4758,7 @@
    "paga": 52,
    "prazo": 72,
    "frente": "f02",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 57,
    "cat": 1,
@@ -4871,7 +4817,7 @@
    "paga": 640,
    "prazo": 75,
    "frente": "f08",
-   "estado": "tomada",
+   "estado": "falhou",
    "quem": "raul",
    "desde": 64,
    "cat": 4,
@@ -4889,6 +4835,51 @@
    "estado": "falhou",
    "quem": "taskin",
    "desde": 64,
+   "cat": 2,
+   "nome_alvo": "o dragão Brasa"
+  },
+  "m0036": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "investigar",
+   "alvo": "ruinas_do_urso",
+   "n": 1,
+   "paga": 640,
+   "prazo": 86,
+   "frente": "f08",
+   "estado": "cumprida",
+   "quem": "raul",
+   "desde": 71,
+   "cat": 4,
+   "nome_alvo": "a corrida da Liga do Sino Rachado"
+  },
+  "m0037": {
+   "de": "madalena",
+   "onde": "ribeira_da_nevoa",
+   "tipo": "entrega",
+   "alvo": "comida",
+   "n": 1,
+   "paga": 10,
+   "prazo": 88,
+   "frente": "f09",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 71,
+   "cat": 0,
+   "nome_alvo": "a seca de Pedra Verde"
+  },
+  "m0038": {
+   "de": "nororado",
+   "onde": "castro_do_sal",
+   "tipo": "matar",
+   "alvo": "dragao:penhascos_das_aguas",
+   "n": 1,
+   "paga": 157,
+   "prazo": 90,
+   "frente": "f04",
+   "estado": "tomada",
+   "quem": "mirys",
+   "desde": 71,
    "cat": 2,
    "nome_alvo": "o dragão Brasa"
   }
@@ -9922,6 +9913,14 @@
     "ribeira_do_lobo": [
      68,
      4
+    ],
+    "ermida_verde": [
+     69,
+     5
+    ],
+    "pinhal_do_ferro": [
+     69,
+     5
     ]
    },
    "janela": false
@@ -9990,6 +9989,14 @@
     "castro_real": [
      68,
      4
+    ],
+    "coval_do_vento": [
+     69,
+     5
+    ],
+    "penha_das_rosas": [
+     69,
+     5
     ]
    },
    "janela": false
@@ -10062,6 +10069,10 @@
     "pinhal_do_ferro": [
      68,
      4
+    ],
+    "penha_das_rosas": [
+     69,
+     5
     ]
    },
    "janela": false
@@ -10079,6 +10090,66 @@
     "castro_do_sal": [
      68,
      0
+    ],
+    "pedra_velha": [
+     69,
+     1
+    ],
+    "vale_do_corvo": [
+     69,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     69,
+     1
+    ],
+    "pedra_verde": [
+     69,
+     1
+    ],
+    "souto_negro": [
+     70,
+     2
+    ],
+    "varzea_brava": [
+     70,
+     2
+    ],
+    "varzea_da_nevoa": [
+     70,
+     2
+    ],
+    "castro_branco": [
+     70,
+     2
+    ],
+    "castro_real": [
+     70,
+     2
+    ],
+    "ponte_da_cruz": [
+     70,
+     2
+    ],
+    "ribeira_do_lobo": [
+     70,
+     2
+    ],
+    "coval_do_vento": [
+     71,
+     3
+    ],
+    "penha_das_rosas": [
+     71,
+     3
+    ],
+    "ermida_verde": [
+     71,
+     3
+    ],
+    "pinhal_do_ferro": [
+     71,
+     3
     ]
    },
    "janela": false
@@ -10159,18 +10230,404 @@
     ]
    },
    "janela": true
+  },
+  "n00071": {
+   "dia": 71,
+   "onde": "vale_do_corvo",
+   "texto": "Josefa conta da história: no ano 1165, brarku morre em Pedra Velha.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     71,
+     0
+    ],
+    "castro_do_sal": [
+     72,
+     1
+    ],
+    "varzea_da_nevoa": [
+     72,
+     1
+    ],
+    "pedra_velha": [
+     73,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     73,
+     2
+    ],
+    "pedra_verde": [
+     73,
+     2
+    ],
+    "coval_do_vento": [
+     73,
+     2
+    ],
+    "penha_das_rosas": [
+     73,
+     2
+    ],
+    "castro_real": [
+     73,
+     2
+    ],
+    "souto_negro": [
+     74,
+     3
+    ],
+    "varzea_brava": [
+     74,
+     3
+    ],
+    "castro_branco": [
+     74,
+     3
+    ],
+    "ponte_da_cruz": [
+     74,
+     3
+    ],
+    "ribeira_do_lobo": [
+     74,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00072": {
+   "dia": 71,
+   "onde": "castro_do_sal",
+   "texto": "Ofélia conta da história: no ano 1184, morre Herinino (de peste); Orlando assume a casa dos Terigar.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     71,
+     0
+    ],
+    "pedra_velha": [
+     72,
+     1
+    ],
+    "vale_do_corvo": [
+     72,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     72,
+     1
+    ],
+    "pedra_verde": [
+     72,
+     1
+    ],
+    "souto_negro": [
+     73,
+     2
+    ],
+    "varzea_brava": [
+     73,
+     2
+    ],
+    "varzea_da_nevoa": [
+     73,
+     2
+    ],
+    "castro_branco": [
+     73,
+     2
+    ],
+    "castro_real": [
+     73,
+     2
+    ],
+    "ponte_da_cruz": [
+     73,
+     2
+    ],
+    "ribeira_do_lobo": [
+     73,
+     2
+    ],
+    "coval_do_vento": [
+     74,
+     3
+    ],
+    "penha_das_rosas": [
+     74,
+     3
+    ],
+    "ermida_verde": [
+     74,
+     3
+    ],
+    "pinhal_do_ferro": [
+     74,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00073": {
+   "dia": 71,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 597, morre Lourenço (à traição, por um parente); Beria assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     71,
+     0
+    ],
+    "ponte_da_cruz": [
+     72,
+     1
+    ],
+    "pedra_velha": [
+     72,
+     1
+    ],
+    "souto_negro": [
+     72,
+     1
+    ],
+    "pedra_verde": [
+     72,
+     1
+    ],
+    "ermida_verde": [
+     73,
+     2
+    ],
+    "castro_do_sal": [
+     73,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     73,
+     2
+    ],
+    "ribeira_do_lobo": [
+     73,
+     2
+    ],
+    "vale_do_corvo": [
+     74,
+     3
+    ],
+    "castro_branco": [
+     74,
+     3
+    ],
+    "castro_real": [
+     74,
+     3
+    ],
+    "pinhal_do_ferro": [
+     74,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00074": {
+   "dia": 71,
+   "onde": "ponte_da_cruz",
+   "texto": "Gilelina conta da história: no ano 501, salvador funda a casa dos Terigar em Várzea Brava.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     71,
+     0
+    ],
+    "ermida_verde": [
+     72,
+     1
+    ],
+    "pedra_verde": [
+     72,
+     1
+    ],
+    "varzea_brava": [
+     72,
+     1
+    ],
+    "souto_negro": [
+     72,
+     1
+    ],
+    "ribeira_do_lobo": [
+     73,
+     2
+    ],
+    "castro_do_sal": [
+     73,
+     2
+    ],
+    "pedra_velha": [
+     73,
+     2
+    ],
+    "pinhal_do_ferro": [
+     74,
+     3
+    ],
+    "vale_do_corvo": [
+     74,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     74,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00075": {
+   "dia": 71,
+   "onde": "varzea_da_nevoa",
+   "texto": "Os mortos da masmorra se mexem em Várzea da Névoa",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f03"
+   ],
+   "chegou": {
+    "varzea_da_nevoa": [
+     71,
+     0
+    ],
+    "coval_do_vento": [
+     72,
+     1
+    ],
+    "vale_do_corvo": [
+     72,
+     1
+    ],
+    "penha_das_rosas": [
+     72,
+     1
+    ],
+    "castro_real": [
+     72,
+     1
+    ],
+    "castro_do_sal": [
+     73,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     73,
+     2
+    ],
+    "castro_branco": [
+     73,
+     2
+    ],
+    "pedra_velha": [
+     74,
+     3
+    ],
+    "pedra_verde": [
+     74,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00076": {
+   "dia": 71,
+   "onde": "ribeira_do_lobo",
+   "texto": "O dragão leva o gado e a prata em Ribeira do Lobo",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f04"
+   ],
+   "chegou": {
+    "ribeira_do_lobo": [
+     71,
+     0
+    ],
+    "pinhal_do_ferro": [
+     72,
+     1
+    ],
+    "pedra_verde": [
+     72,
+     1
+    ],
+    "ponte_da_cruz": [
+     73,
+     2
+    ],
+    "varzea_brava": [
+     73,
+     2
+    ],
+    "castro_do_sal": [
+     73,
+     2
+    ],
+    "ermida_verde": [
+     74,
+     3
+    ],
+    "souto_negro": [
+     74,
+     3
+    ],
+    "pedra_velha": [
+     74,
+     3
+    ],
+    "vale_do_corvo": [
+     74,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     74,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00077": {
+   "dia": 74,
+   "onde": "vale_do_corvo",
+   "texto": "Raul cumpriu a missão de Vale do Corvo: descobrir o que há por trás da corrida da Liga do Sino Rachado",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     74,
+     0
+    ]
+   },
+   "janela": false
   }
  },
  "ranking": {
-  "semana": 10,
+  "semana": 11,
   "lista": [
    [
     "drastum",
-    361
-   ],
-   [
-    "taskin",
-    326
+    360
    ],
    [
     "nynena",
@@ -10203,6 +10660,10 @@
    [
     "louado",
     90
+   ],
+   [
+    "mushag",
+    88
    ]
   ],
   "lider": "drastum",
@@ -10245,6 +10706,7 @@
   },
   "estradas": {
    "valores": {
+    "raul": 5,
     "lesoril": 1,
     "eu": 2
    },

@@ -4,16 +4,17 @@ Cada dia: oficio.py jornal 2 (os 2 blocos pagos) · comer (da carga primeiro) ·
 menos a matéria que falta comprar; a peça que sai com preço na loja é vendida na hora, a que a loja não paga fica na carga) · dormir 3 · descansar até as 8h.
 O dado de cada obra é o do motor (oficio.py forjar: a Lei do Valor), rolado uma vez; nada aqui rola dado. Sem obra que dê lucro esperado, o terceiro bloco vai ao treino do martelo.
 PARA: a prata chega à META, o DIA_MAX, Drastum (ou outro rival com plano de forja) chega a Vale do Corvo, pedido na caixa, notícia que toca Ferord, perda de vida, prata baixa.
-Uso: python3 rotina_venda_condutor.py META DIA_MAX"""
+Uso: python3 rotina_venda_condutor.py META DIA_MAX [CAT] [MAX_OBRAS]   (Dia 68, a resposta 2b: CAT 1, a matéria Incomum: a obra de 3 blocos, 1 por dia, aberta entre os dias; o terceiro fecha, e a peça vende se a loja paga)"""
 import json, os, re, subprocess, sys
 
 MOTOR = '/home/user/ferir/motor10'
 PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
-SAIDA = os.path.join(PASTA, 'saidas/d64_rotina.txt')
+SAIDA = os.path.join(PASTA, 'saidas/d68_rotina.txt')
 sys.path.insert(0, MOTOR); os.chdir(MOTOR)
-META = int(sys.argv[1]); DIA_MAX = int(sys.argv[2])
+META = int(sys.argv[1]); DIA_MAX = int(sys.argv[2]); CAT = int(sys.argv[3]) if len(sys.argv) > 3 else 0; MAX_OBRAS = int(sys.argv[4]) if len(sys.argv) > 4 else 99
+RESERVA = 6 if CAT == 0 else 20; CATN = ['Comum', 'Incomum'][CAT]
 LUGAR = 'vale_do_corvo'
-PALAVRAS = ('Vale do Corvo', 'Pedra Velha', 'Charneca', 'metal', 'ferreir', 'forja', 'Simão', 'Filipa', 'Souto Negro', 'some na', 'Castro do Sal', 'núcleo', 'Mina da Névoa')
+PALAVRAS = ('Pedra Velha', 'ferreir', 'forja', 'Simão', 'Filipa', 'núcleo', 'Mina da Névoa', 'ataca Vale do Corvo', 'em Vale do Corvo: o')      # (Dia 68) só o que toca Ferord de perto: a morte de quem caça para viver não para
 BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa', 'forjar', 'compra', 'venda', 'missao'}
 ROTINA_RIVAL = ('volta para casa', 'vende o que caçou', 'caça para viver', 'descansa a semana')
 PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
@@ -31,17 +32,17 @@ def carrega():
     importlib.reload(estado); return estado.carrega()
 
 
-def plano(E):
+def plano(E, cat=0):
     """a obra do dia: a arma de matéria Comum com o maior lucro esperado (a venda pela chance de cada categoria, com a prateleira de hoje, menos a matéria que falta comprar)"""
     import importlib, oficio, mercado, itens, tabelas as T
     for m in (oficio, mercado): importlib.reload(m)
     p = E['gente']['eu']; lid = p['lugar']; carga = p.get('carga') or {}
-    ch = oficio.valor(E, 'eu', 0)['chances']; melhor = None
+    ch = oficio.valor(E, 'eu', cat)['chances']; melhor = None
     for fam in T.FAMILIAS:
         try:
-            peca = oficio.molde('arma', 0, None, familia=fam); mat = oficio.materia_da_obra(E, 'eu', peca)
+            peca = oficio.molde('arma', cat, None, familia=fam); mat = oficio.materia_da_obra(E, 'eu', peca)
         except (SystemExit, Exception): continue
-        if not mat or any(not str(k).endswith(':0') for k in mat): continue
+        if not mat or any(not str(k).endswith(f':{cat}') for k in mat): continue
         falta = {k: max(0, n - carga.get(k, 0)) for k, n in mat.items()}
         custo = sum(mercado.custa(E, lid, k, n) for k, n in falta.items() if n)
         esp = 0.0; paga = {}
@@ -83,6 +84,8 @@ log.append(f"início (venda): Dia {antes['dia']}, bloco {antes['bloco']} · {ant
 while not parar:
     if antes['prata'] >= META: parar = f"a prata chegou a {antes['prata']} (a meta, {META})"; break
     if antes['dia'] > DIA_MAX: parar = f'passou do dia máximo ({DIA_MAX})'; break
+    _E0 = carrega(); import oficio as _o0; import importlib as _i0; _i0.reload(_o0)
+    if sum(1 for o in obras if '→' in o) >= MAX_OBRAS and not _o0.obras_de(_E0, 'eu'): parar = f'as {MAX_OBRAS} obras feitas'; break
     out = ''
     for passo in ('JORNAL', 'COMER', 'COMPLETA', 'OBRA', 'DORMIR'):
         E = carrega(); p = E['gente']['eu']
@@ -97,10 +100,10 @@ while not parar:
             import oficio as _of; import importlib as _im; _im.reload(_of)
             aberta = _of.obras_de(E, 'eu')
             if aberta:
-                args = ['oficio.py', 'continua']
+                args = ['oficio.py', 'continua', 'blocos=1']
             else:
-                pl = plano(E)
-                if not pl or pl['lucro'] < 2 or p['moedas'] < pl['custo'] + 6:
+                pl = plano(E, CAT) if sum(1 for o in obras if '→' in o) < MAX_OBRAS else None
+                if not pl or pl['lucro'] < 2 or p['moedas'] < pl['custo'] + RESERVA:
                     log.append(f"  Dia {E['relogio']['dia']}: sem obra de lucro (o melhor: {pl['fam'] if pl else '-'}, {pl['lucro']:.1f} esperado, a prata {p['moedas']}): o bloco vai ao treino do martelo" if pl else '  sem plano')
                     args = ['ato.py', 'treinar', '1', 'martelo']
                 else:
@@ -110,7 +113,7 @@ while not parar:
                             if rc != 0: parar = f'a compra de {n} de {k} falhou: {o[-200:]}'; break
                     if parar: break
                     nome = f"{pl['fam'][:1].upper() + pl['fam'][1:]} de Ferord"
-                    args = ['oficio.py', 'forjar', 'arma', pl['fam'], 'Comum', nome]
+                    args = ['oficio.py', 'forjar', 'arma', pl['fam'], CATN, nome] + (['blocos=1'] if CAT else [])
                     obras.append(f"Dia {E['relogio']['dia']}: {pl['fam']} (lucro esperado {pl['lucro']:.1f}: a venda {pl['esp']:.1f}, a matéria {pl['custo']}; a loja paga {pl['paga']})")
         rc, out = roda(args)
         if rc != 0: parar = f'o comando "{" ".join(args)}" falhou: {out[-300:]}'; break
