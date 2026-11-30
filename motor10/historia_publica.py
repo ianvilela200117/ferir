@@ -76,9 +76,11 @@ def este_ano(E):
     out = []
     for n in sorted((E['mundo'].get('noticias') or {}).values(), key=lambda n: n['dia']):
         tg = n.get('tags') or []
-        if not ('janela' in tg or ('morte' in tg and 'a Lenda' in n['texto'])): continue
+        largo = len(n.get('chegou') or {}) >= 10                # a notícia que correu o reino (não a da vila)
+        if not ('janela' in tg or ('morte' in tg and 'a Lenda' in n['texto']) or ('alcunha' in tg and largo)): continue
         t = n['texto']; m = re.match(r'^(.+?) acabou: o dono dela caiu\.$', t)
-        if m: t = f"Fim de «{m.group(1)[:1].lower() + m.group(1)[1:]}»: quem estava por trás caiu."
+        if m and m.group(1).startswith('O dragão '): t = f"{m.group(1)} caiu."
+        elif m: t = f"Fim de «{m.group(1)[:1].lower() + m.group(1)[1:]}»: quem estava por trás caiu."
         t = re.sub(r' \(na missão m\d+\)', ', numa missão', t).replace(', a Liga', ', da Liga')
         out.append((n['dia'], t if t.endswith('.') else t + '.'))
     return out

@@ -73,6 +73,12 @@
     "de": "raul",
     "o_que": "cumpriu a missão que eu paguei (descobrir o que há por trás do culto de Moninho)",
     "peso": 3
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -141,7 +147,15 @@
   "lacos": {
    "gilela": "pai"
   },
-  "fama": 13
+  "fama": 14,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "nuno": {
   "nome": "Nuno",
@@ -202,6 +216,12 @@
     "de": "raul",
     "o_que": "tomou a minha missão e largou",
     "peso": -2
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -242,7 +262,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 40,
+  "moedas": 42,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -273,7 +293,15 @@
   "papel": "lavrador",
   "lacos": {
    "nuno": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "cecilia": {
   "nome": "Cecília",
@@ -319,7 +347,15 @@
   "idade": 43,
   "sobre": "da guarda de Vale do Corvo",
   "casa": "c_outeiro_vale_do_corvo",
-  "papel": "guarda"
+  "papel": "guarda",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "herorino": {
   "nome": "Herorino",
@@ -373,7 +409,15 @@
   "lacos": {
    "pedro": "filho"
   },
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "pedro": {
   "nome": "Pedro",
@@ -422,7 +466,15 @@
   "papel": "criança",
   "lacos": {
    "herorino": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "osoro": {
   "nome": "Osoro",
@@ -471,7 +523,15 @@
   "sobre": "da guarda de Vale do Corvo",
   "casa": "c_godinho_vale_do_corvo",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "simao": {
   "nome": "Simão",
@@ -494,7 +554,7 @@
    "forja": 375,
    "martelo": 40
   },
-  "moedas": 1152,
+  "moedas": 1164,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -555,6 +615,12 @@
     "de": "eu",
     "o_que": "a conversa: que diga como um mestre chega à obra Épica: onde se acha a matéria Rara e o que sobe a conta (pequeno, ganhou)",
     "peso": 1
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "vicios": [
@@ -582,7 +648,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 169,
+  "moedas": 181,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -622,6 +688,14 @@
   },
   "vicios": [
    "olho_fogo"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "urko": {
@@ -643,7 +717,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 236,
+  "moedas": 248,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -687,6 +761,14 @@
   },
   "vicios": [
    "costura_dupla"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "graca": {
@@ -748,6 +830,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "fausto": {
@@ -769,7 +859,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 375,
+  "moedas": 379,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -810,6 +900,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "selina": {
@@ -831,7 +929,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 386,
+  "moedas": 392,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -870,6 +968,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "moninho": {
@@ -893,7 +999,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 964,
+  "moedas": 968,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -926,7 +1032,15 @@
   "papel": "taverneiro",
   "lacos": {
    "tisso": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "tisso": {
   "nome": "Tisso",
@@ -949,7 +1063,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 164,
+  "moedas": 168,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -979,7 +1093,15 @@
   "papel": "taverneiro",
   "lacos": {
    "moninho": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "agueda": {
   "nome": "Águeda",
@@ -1002,7 +1124,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 180,
+  "moedas": 184,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1030,7 +1152,15 @@
   "idade": 19,
   "sobre": "da taverna; sabe de tudo o que se conta",
   "casa": "c_antunes_vale_do_corvo",
-  "papel": "taverneiro"
+  "papel": "taverneiro",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "sancho": {
   "nome": "Sancho",
@@ -1086,6 +1216,12 @@
     "de": "ursula",
     "o_que": "tentou me roubar e a guarda pegou",
     "peso": -3
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ]
  },
@@ -1157,6 +1293,14 @@
   },
   "vicios": [
    "reza_curta"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "nara": {
@@ -1176,7 +1320,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 238
+   "arcano": 244
   },
   "moedas": 144,
   "corpo": {
@@ -1226,6 +1370,14 @@
   },
   "vicios": [
    "reserva"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "ursula": {
@@ -1290,6 +1442,14 @@
   },
   "vicios": [
    "pe_gato"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "isabel": {
@@ -1333,7 +1493,15 @@
   "idade": 40,
   "sobre": "o escriba; lê, escreve e guarda a história da terra",
   "casa": "c_lagos_vale_do_corvo",
-  "papel": "escriba"
+  "papel": "escriba",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "josefa": {
   "nome": "Josefa",
@@ -1382,7 +1550,15 @@
   "idade": 39,
   "sobre": "canta o que se passou, e o que se inventa",
   "casa": "c_sampaio_vale_do_corvo",
-  "papel": "bardo"
+  "papel": "bardo",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "alba": {
   "nome": "Alba",
@@ -1441,6 +1617,12 @@
     "de": "drastum",
     "o_que": "não cumpriu a missão no prazo",
     "peso": -2
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -1472,7 +1654,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 33,
+  "moedas": 35,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1501,7 +1683,15 @@
   "papel": "lavrador",
   "lacos": {
    "alba": "irmão"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "rosa": {
   "nome": "Rosa",
@@ -1582,6 +1772,12 @@
     "de": "lesoril",
     "o_que": "tomou a minha missão e largou",
     "peso": -2
+   },
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
    }
   ]
  },
@@ -1659,6 +1855,14 @@
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "hereu": {
@@ -1682,7 +1886,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 77,
+  "moedas": 81,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1711,7 +1915,15 @@
   "papel": "curandeiro",
   "lacos": {
    "cosme": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "crispim": {
   "nome": "Crispim",
@@ -1757,7 +1969,15 @@
   "sobre": "da guarda de Várzea da Névoa",
   "casa": "c_amado_varzea_da_nevoa",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "bento": {
   "nome": "Bento",
@@ -1804,7 +2024,15 @@
   "sobre": "da guarda de Várzea da Névoa",
   "casa": "c_cordeiro_varzea_da_nevoa",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "jorarado": {
   "nome": "Jorarado",
@@ -1827,7 +2055,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 146,
+  "moedas": 150,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1866,6 +2094,14 @@
   },
   "vicios": [
    "olho_fogo"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "jorano": {
@@ -1887,7 +2123,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 199,
+  "moedas": 211,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1926,6 +2162,14 @@
   },
   "vicios": [
    "costura_dupla"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "teodoro": {
@@ -1947,7 +2191,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 131,
+  "moedas": 136,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1989,6 +2233,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "garcia": {
@@ -2051,6 +2303,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "prisca": {
@@ -2074,7 +2334,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 155,
+  "moedas": 159,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2099,7 +2359,15 @@
   "idade": 35,
   "sobre": "da taverna; sabe de tudo o que se conta",
   "casa": "c_salgueiro_varzea_da_nevoa",
-  "papel": "taverneiro"
+  "papel": "taverneiro",
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "neminho": {
   "nome": "Neminho",
@@ -2122,7 +2390,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 102,
+  "moedas": 106,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2154,7 +2422,15 @@
   "idade": 34,
   "sobre": "cura ferida e colhe erva",
   "casa": "c_lemos_varzea_da_nevoa",
-  "papel": "curandeiro"
+  "papel": "curandeiro",
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "mafalda": {
   "nome": "Mafalda",
@@ -2177,7 +2453,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 88,
+  "moedas": 92,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2225,6 +2501,14 @@
   },
   "vicios": [
    "reza_curta"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "tomasia": {
@@ -2244,7 +2528,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 238
+   "arcano": 244
   },
   "moedas": 136,
   "corpo": {
@@ -2295,6 +2579,14 @@
   },
   "vicios": [
    "reserva"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "leonor": {
@@ -2362,6 +2654,14 @@
   },
   "vicios": [
    "pe_gato"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "iria": {
@@ -2435,6 +2735,14 @@
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "madalena": {
@@ -2503,6 +2811,12 @@
     "de": "drastum",
     "o_que": "não cumpriu a missão no prazo",
     "peso": -2
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -2543,7 +2857,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 43,
+  "moedas": 45,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2569,7 +2883,15 @@
   "papel": "lavrador",
   "lacos": {
    "madalena": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "terinada": {
   "nome": "Terinada",
@@ -2618,7 +2940,15 @@
   "sobre": "da guarda de Ribeira da Névoa",
   "casa": "c_mota_ribeira_da_nevoa",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "gervasio": {
   "nome": "Gervásio",
@@ -2672,7 +3002,15 @@
   "papel": "guarda",
   "lacos": {
    "valentina": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "valentina": {
   "nome": "Valentina",
@@ -2695,7 +3033,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 78,
+  "moedas": 82,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2729,7 +3067,15 @@
   "papel": "curandeiro",
   "lacos": {
    "gervasio": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "inacio": {
   "nome": "Inácio",
@@ -2797,6 +3143,14 @@
   },
   "vicios": [
    "olho_fogo"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "isidoro": {
@@ -2844,7 +3198,15 @@
   "papel": "criança",
   "lacos": {
    "inacio": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "eloi": {
   "nome": "Eloi",
@@ -2865,7 +3227,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 214,
+  "moedas": 226,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2912,6 +3274,14 @@
   },
   "vicios": [
    "costura_dupla"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "rosareu": {
@@ -2935,7 +3305,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 169,
+  "moedas": 173,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2968,7 +3338,15 @@
   "papel": "taverneiro",
   "lacos": {
    "eloi": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "estela": {
   "nome": "Estela",
@@ -2989,7 +3367,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 342,
+  "moedas": 346,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3029,6 +3407,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "pascoal": {
@@ -3090,6 +3476,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "policarpo": {
@@ -3113,7 +3507,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 163,
+  "moedas": 167,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3142,7 +3536,15 @@
   "idade": 22,
   "sobre": "da taverna; sabe de tudo o que se conta",
   "casa": "c_rego_ribeira_da_nevoa",
-  "papel": "taverneiro"
+  "papel": "taverneiro",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "baltasar": {
   "nome": "Baltasar",
@@ -3165,7 +3567,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 92,
+  "moedas": 96,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3193,7 +3595,15 @@
   "idade": 38,
   "sobre": "cura ferida e colhe erva",
   "casa": "c_paiva_ribeira_da_nevoa",
-  "papel": "curandeiro"
+  "papel": "curandeiro",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "zeno": {
   "nome": "Zeno",
@@ -3216,7 +3626,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 74,
+  "moedas": 78,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3270,6 +3680,14 @@
   },
   "vicios": [
    "reza_curta"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "rosarado": {
@@ -3293,7 +3711,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 123,
+  "moedas": 127,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3321,7 +3739,15 @@
   "papel": "taverneiro",
   "lacos": {
    "zeno": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "roma": {
   "nome": "Roma",
@@ -3340,7 +3766,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 238
+   "arcano": 244
   },
   "moedas": 133,
   "corpo": {
@@ -3386,6 +3812,14 @@
   },
   "vicios": [
    "reserva"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "justa": {
@@ -3456,6 +3890,14 @@
   },
   "vicios": [
    "pe_gato"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "davi": {
@@ -3479,7 +3921,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 136,
+  "moedas": 140,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3510,7 +3952,15 @@
   "papel": "taverneiro",
   "lacos": {
    "justa": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "gilanado": {
   "nome": "Gilanado",
@@ -3555,7 +4005,15 @@
   "papel": "criança",
   "lacos": {
    "justa": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "fernao": {
   "nome": "Fernão",
@@ -3625,6 +4083,14 @@
   },
   "vicios": [
    "olho_fogo"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "branca": {
@@ -3682,7 +4148,15 @@
   "papel": "curandeiro",
   "lacos": {
    "fernao": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "danano": {
   "nome": "Danano",
@@ -3699,7 +4173,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 5,
   "corpo": {
@@ -3737,7 +4211,15 @@
   "papel": "aprendiz",
   "lacos": {
    "fernao": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "rute": {
   "nome": "Rute",
@@ -3760,7 +4242,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 120,
+  "moedas": 124,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3794,7 +4276,15 @@
   "papel": "taverneiro",
   "lacos": {
    "guiomar": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "guiomar": {
   "nome": "Guiomar",
@@ -3850,7 +4340,15 @@
   "papel": "curandeiro",
   "lacos": {
    "rute": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "erarina": {
   "nome": "Erarina",
@@ -3900,7 +4398,15 @@
   "lacos": {
    "teresa": "irmão"
   },
-  "fama": 2
+  "fama": 3,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "teresa": {
   "nome": "Teresa",
@@ -3976,6 +4482,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "serafina": {
@@ -4054,6 +4568,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "genoveva": {
@@ -4100,7 +4622,15 @@
   "papel": "criança",
   "lacos": {
    "serafina": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "gruskek": {
   "nome": "Gruskek",
@@ -4155,7 +4685,15 @@
   "papel": "curandeiro",
   "lacos": {
    "rogrin": "filho"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "rogrin": {
   "nome": "Rogrin",
@@ -4172,7 +4710,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 2,
   "corpo": {
@@ -4207,7 +4745,15 @@
   "papel": "aprendiz",
   "lacos": {
    "gruskek": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "mateus": {
   "nome": "Mateus",
@@ -4228,7 +4774,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 183,
+  "moedas": 187,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4267,6 +4813,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "boskul": {
@@ -4311,7 +4865,15 @@
   "idade": 30,
   "sobre": "o mais velho do lugar; sabe das histórias antigas",
   "casa": "c_sampaio_castro_real",
-  "papel": "ancião"
+  "papel": "ancião",
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "nororado": {
   "nome": "Nororado",
@@ -4367,6 +4929,12 @@
     "de": "raul",
     "o_que": "cumpriu a missão que eu paguei (descobrir o que há por trás dos sumiços da Charneca dos Sinos)",
     "peso": 3
+   },
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -4436,7 +5004,15 @@
   "lacos": {
    "nororado": "irmão"
   },
-  "fama": 13
+  "fama": 14,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "herarina": {
   "nome": "Herarina",
@@ -4459,7 +5035,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 150,
+  "moedas": 154,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4504,7 +5080,15 @@
   "vicios": [
    "olho_fogo"
   ],
-  "dom_raro": "peito_carvalho"
+  "dom_raro": "peito_carvalho",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "gilina": {
   "nome": "Gilina",
@@ -4527,7 +5111,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 128,
+  "moedas": 132,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4558,7 +5142,15 @@
   "papel": "taverneiro",
   "lacos": {
    "tito": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "tito": {
   "nome": "Tito",
@@ -4575,7 +5167,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 43,
+  "moedas": 45,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4606,7 +5198,15 @@
   "papel": "lavrador",
   "lacos": {
    "gilina": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "vidal": {
   "nome": "Vidal",
@@ -4658,7 +5258,15 @@
   "sobre": "da guarda de Castro do Sal",
   "casa": "c_dorneles_castro_do_sal",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "sancha": {
   "nome": "Sancha",
@@ -4731,6 +5339,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "vesao": {
@@ -4784,7 +5400,15 @@
   "papel": "curandeiro",
   "lacos": {
    "herado": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "herado": {
   "nome": "Herado",
@@ -4801,7 +5425,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 44,
+  "moedas": 46,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4827,7 +5451,15 @@
   "papel": "lavrador",
   "lacos": {
    "vesao": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "beatriz": {
   "nome": "Beatriz",
@@ -4892,6 +5524,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "perina": {
@@ -4909,7 +5549,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 46,
+  "moedas": 48,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4936,7 +5576,15 @@
   "papel": "lavrador",
   "lacos": {
    "beatriz": "irmão"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "ofelia": {
   "nome": "Ofélia",
@@ -4977,7 +5625,15 @@
   "idade": 45,
   "sobre": "o mais velho do lugar; sabe das histórias antigas",
   "casa": "c_cabral_castro_do_sal",
-  "papel": "ancião"
+  "papel": "ancião",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "valada": {
   "nome": "Valada",
@@ -5044,6 +5700,14 @@
   },
   "vicios": [
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "elvira": {
@@ -5129,7 +5793,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 174,
+  "moedas": 186,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5172,6 +5836,14 @@
   },
   "vicios": [
    "olho_fogo"
+  ],
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "joaquim": {
@@ -5189,7 +5861,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 2,
   "corpo": {
@@ -5221,7 +5893,15 @@
   "papel": "aprendiz",
   "lacos": {
    "valora": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "domingas": {
   "nome": "Domingas",
@@ -5244,7 +5924,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 153,
+  "moedas": 157,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5277,7 +5957,15 @@
   "idade": 38,
   "sobre": "da taverna; sabe de tudo o que se conta",
   "casa": "c_pereira_pedra_verde",
-  "papel": "taverneiro"
+  "papel": "taverneiro",
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "amaro": {
   "nome": "Amaro",
@@ -5325,7 +6013,15 @@
   "sobre": "da guarda de Pedra Verde",
   "casa": "c_bastos_pedra_verde",
   "papel": "guarda",
-  "fama": 4
+  "fama": 4,
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "afonso": {
   "nome": "Afonso",
@@ -5404,6 +6100,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "benedita": {
@@ -5421,7 +6125,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 52,
+  "moedas": 55,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5451,7 +6155,15 @@
   "papel": "lavrador",
   "lacos": {
    "afonso": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "hugo": {
   "nome": "Hugo",
@@ -5468,7 +6180,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 10,
   "corpo": {
@@ -5502,7 +6214,15 @@
   "papel": "aprendiz",
   "lacos": {
    "afonso": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "natalia": {
   "nome": "Natália",
@@ -5556,7 +6276,15 @@
   "idade": 26,
   "sobre": "cura ferida e colhe erva",
   "casa": "c_souto_pedra_verde",
-  "papel": "curandeiro"
+  "papel": "curandeiro",
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "louao": {
   "nome": "Louão",
@@ -5577,7 +6305,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 289,
+  "moedas": 292,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5620,6 +6348,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "celinia": {
@@ -5667,7 +6403,15 @@
   "papel": "ancião",
   "lacos": {
    "gila": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "gila": {
   "nome": "Gila",
@@ -5684,7 +6428,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 5,
   "corpo": {
@@ -5717,7 +6461,15 @@
   "papel": "aprendiz",
   "lacos": {
    "celinia": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "filipa": {
   "nome": "Filipa",
@@ -5800,6 +6552,12 @@
     "de": "eu",
     "o_que": "a conversa: que me ajude na bancada daqui, nas obras que eu fizer em Pedra Velha (médio, ganhou)",
     "peso": 1
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -5831,7 +6589,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 35,
+  "moedas": 37,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5868,6 +6626,12 @@
     "de": "eu",
     "o_que": "é do meu sangue",
     "peso": 2
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ]
  },
@@ -5892,7 +6656,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 160,
+  "moedas": 164,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5923,7 +6687,15 @@
   "papel": "taverneiro",
   "lacos": {
    "adelaide": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "adelaide": {
   "nome": "Adelaide",
@@ -5940,7 +6712,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 4,
   "corpo": {
@@ -5984,6 +6756,12 @@
     "de": "eu",
     "o_que": "Ferord me deu um jogo de forja, o martelo e a tenaz que ele mesmo fez",
     "peso": 1
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ]
  },
@@ -6032,7 +6810,15 @@
   "sobre": "da guarda de Pedra Velha",
   "casa": "c_moleiro_pedra_velha",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "nora": {
   "nome": "Nora",
@@ -6055,7 +6841,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 79,
+  "moedas": 86,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6104,6 +6890,12 @@
     "de": "drastum",
     "o_que": "cumpriu a missão que eu paguei (matar 3 lobos na Charneca dos Sinos)",
     "peso": 3
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -6150,7 +6942,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 110,
+  "moedas": 114,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6179,7 +6971,15 @@
   "idade": 20,
   "sobre": "cura ferida e colhe erva",
   "casa": "c_pinheiro_pedra_velha",
-  "papel": "curandeiro"
+  "papel": "curandeiro",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "tania": {
   "nome": "Tânia",
@@ -6242,6 +7042,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "erado": {
@@ -6290,6 +7098,12 @@
     "de": "eu",
     "o_que": "Ferord quis ouvir de mim a história do Malho de Brarku",
     "peso": 1
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ]
  },
@@ -6312,7 +7126,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 601,
+  "moedas": 612,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6356,6 +7170,20 @@
   },
   "vicios": [
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "não cumpriu a missão no prazo",
+    "peso": -2
+   },
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "dalva": {
@@ -6411,7 +7239,15 @@
   "lacos": {
    "orlando": "pai"
   },
-  "fama": 13
+  "fama": 14,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "eulalia": {
   "nome": "Eulália",
@@ -6474,6 +7310,14 @@
   },
   "vicios": [
    "olho_fogo"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "jorelada": {
@@ -6497,7 +7341,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 129,
+  "moedas": 133,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6522,7 +7366,15 @@
   "idade": 42,
   "sobre": "da taverna; sabe de tudo o que se conta",
   "casa": "c_sampaio_varzea_brava",
-  "papel": "taverneiro"
+  "papel": "taverneiro",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "sebastiao": {
   "nome": "Sebastião",
@@ -6571,7 +7423,15 @@
   "sobre": "da guarda de Várzea Brava",
   "casa": "c_pinheiro_varzea_brava",
   "papel": "guarda",
-  "fama": 3
+  "fama": 3,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "terelao": {
   "nome": "Terelão",
@@ -6594,7 +7454,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 97,
+  "moedas": 104,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6644,6 +7504,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "irania": {
@@ -6667,7 +7535,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 96,
+  "moedas": 100,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6695,7 +7563,15 @@
   "idade": 44,
   "sobre": "cura ferida e colhe erva",
   "casa": "c_leal_varzea_brava",
-  "papel": "curandeiro"
+  "papel": "curandeiro",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "onofre": {
   "nome": "Onofre",
@@ -6757,6 +7633,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "felicia": {
@@ -6798,7 +7682,15 @@
   "idade": 35,
   "sobre": "o mais velho do lugar; sabe das histórias antigas",
   "casa": "c_prado_varzea_brava",
-  "papel": "ancião"
+  "papel": "ancião",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "selelina": {
   "nome": "Selelina",
@@ -6844,7 +7736,15 @@
   "lacos": {
    "gilo": "cônjuge",
    "louania": "filho"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "gilo": {
   "nome": "Gilo",
@@ -6861,7 +7761,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 9,
   "corpo": {
@@ -6890,7 +7790,15 @@
   "papel": "aprendiz",
   "lacos": {
    "selelina": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "louania": {
   "nome": "Louania",
@@ -6907,7 +7815,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 2,
   "corpo": {
@@ -6942,7 +7850,15 @@
   "papel": "aprendiz",
   "lacos": {
    "selelina": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "noemia": {
   "nome": "Noémia",
@@ -6965,7 +7881,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 56,
+  "moedas": 63,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7012,6 +7928,18 @@
     "de": "taskin",
     "o_que": "cumpriu a missão que eu paguei (matar 3 aranha-de-tocas nas Grutas do Vento)",
     "peso": 3
+   },
+   {
+    "dia": 94,
+    "de": "ernesto",
+    "o_que": "tomou a minha missão e largou",
+    "peso": -2
+   },
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -7058,7 +7986,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 72,
+  "moedas": 76,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7089,7 +8017,15 @@
   "papel": "mineiro",
   "lacos": {
    "irene": "irmão"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "irene": {
   "nome": "Irene",
@@ -7106,7 +8042,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 6,
   "corpo": {
@@ -7133,7 +8069,15 @@
   "papel": "aprendiz",
   "lacos": {
    "ines": "irmão"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "gilelina": {
   "nome": "Gilelina",
@@ -7175,7 +8119,15 @@
   "idade": 26,
   "sobre": "o mais velho do lugar; sabe das histórias antigas",
   "casa": "c_rocha_ponte_da_cruz",
-  "papel": "ancião"
+  "papel": "ancião",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "oselino": {
   "nome": "Oselino",
@@ -7249,6 +8201,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "jordao": {
@@ -7266,7 +8226,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 4,
   "corpo": {
@@ -7297,7 +8257,15 @@
   "papel": "aprendiz",
   "lacos": {
    "oselino": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "loueu": {
   "nome": "Loueu",
@@ -7314,7 +8282,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 34,
+  "moedas": 36,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7341,7 +8309,15 @@
   "idade": 43,
   "sobre": "lavra a terra",
   "casa": "c_caldas_ponte_da_cruz",
-  "papel": "lavrador"
+  "papel": "lavrador",
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "helena": {
   "nome": "Helena",
@@ -7391,7 +8367,15 @@
   "papel": "ancião",
   "lacos": {
    "norina": "filho"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "norina": {
   "nome": "Norina",
@@ -7438,7 +8422,15 @@
   "papel": "criança",
   "lacos": {
    "helena": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "vasco": {
   "nome": "Vasco",
@@ -7518,6 +8510,14 @@
   "vicios": [
    "olho_vento",
    "rastro_fresco"
+  ],
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "clara": {
@@ -7541,7 +8541,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 135,
+  "moedas": 139,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7569,7 +8569,15 @@
   "papel": "taverneiro",
   "lacos": {
    "vasco": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "louinia": {
   "nome": "Louinia",
@@ -7615,7 +8623,15 @@
   "papel": "criança",
   "lacos": {
    "vasco": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "alorada": {
   "nome": "Alorada",
@@ -7632,7 +8648,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 38,
+  "moedas": 40,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7657,7 +8673,15 @@
   "idade": 40,
   "sobre": "lavra a terra",
   "casa": "c_bravo_pinhal_do_ferro",
-  "papel": "lavrador"
+  "papel": "lavrador",
+  "memoria": [
+   {
+    "dia": 95,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "lino": {
   "nome": "Lino",
@@ -7702,7 +8726,15 @@
   "papel": "ancião",
   "lacos": {
    "dulce": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "dulce": {
   "nome": "Dulce",
@@ -7725,7 +8757,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 89,
+  "moedas": 92,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7760,7 +8792,15 @@
   "papel": "curandeiro",
   "lacos": {
    "lino": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "nororao": {
   "nome": "Nororão",
@@ -7783,7 +8823,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 52,
+  "moedas": 59,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7823,6 +8863,12 @@
     "de": "nynena",
     "o_que": "cumpriu a missão que eu paguei (matar 3 lobos no Souto das Águas)",
     "peso": 3
+   },
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -7869,7 +8915,7 @@
    "machado": 40,
    "coleta": 40
   },
-  "moedas": 58,
+  "moedas": 61,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7899,7 +8945,15 @@
   "papel": "lenhador",
   "lacos": {
    "herania": "irmão"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "herania": {
   "nome": "Herania",
@@ -7916,7 +8970,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 2,
   "corpo": {
@@ -7946,7 +9000,15 @@
   "papel": "aprendiz",
   "lacos": {
    "ferorada": "irmão"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "vicente": {
   "nome": "Vicente",
@@ -7991,7 +9053,15 @@
   "papel": "ancião",
   "lacos": {
    "paulina": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "paulina": {
   "nome": "Paulina",
@@ -8014,7 +9084,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 75,
+  "moedas": 78,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8043,7 +9113,15 @@
   "papel": "curandeiro",
   "lacos": {
    "vicente": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "selelada": {
   "nome": "Selelada",
@@ -8066,7 +9144,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 55,
+  "moedas": 31,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8112,6 +9190,18 @@
     "de": "taskin",
     "o_que": "cumpriu a missão que eu paguei (matar 3 lobos na Charneca dos Sinos)",
     "peso": 3
+   },
+   {
+    "dia": 97,
+    "de": "nynena",
+    "o_que": "cumpriu a missão que eu paguei (matar 3 lobos na Charneca dos Sinos)",
+    "peso": 3
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -8258,6 +9348,14 @@
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 94,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "grumbo": {
@@ -8309,7 +9407,15 @@
   "sobre": "da guarda de Ribeira do Lobo",
   "casa": "c_gago_ribeira_do_lobo",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 94,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "olimpia": {
   "nome": "Olímpia",
@@ -8332,7 +9438,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 80,
+  "moedas": 84,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8366,7 +9472,15 @@
   "papel": "mineiro",
   "lacos": {
    "quiteria": "filho"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 94,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "quiteria": {
   "nome": "Quitéria",
@@ -8383,7 +9497,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 78
+   "coleta": 84
   },
   "moedas": 8,
   "corpo": {
@@ -8416,7 +9530,15 @@
   "papel": "aprendiz",
   "lacos": {
    "olimpia": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 94,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "vogrok": {
   "nome": "Vogrok",
@@ -8437,7 +9559,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 215,
+  "moedas": 217,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8476,6 +9598,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 94,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "nelo": {
@@ -8533,6 +9663,12 @@
     "de": "taskin",
     "o_que": "não cumpriu a missão no prazo",
     "peso": -2
+   },
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -8605,7 +9741,15 @@
   "sobre": "da guarda de Ermida Verde",
   "casa": "c_pardo_ermida_verde",
   "papel": "guarda",
-  "fama": 1
+  "fama": 1,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "bernardo": {
   "nome": "Bernardo",
@@ -8628,7 +9772,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 68,
+  "moedas": 72,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8656,7 +9800,15 @@
   "idade": 48,
   "sobre": "tira o metal da pedra",
   "casa": "c_leal_ermida_verde",
-  "papel": "mineiro"
+  "papel": "mineiro",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "rolko": {
   "nome": "Rolko",
@@ -8677,7 +9829,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 324,
+  "moedas": 326,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8718,7 +9870,15 @@
   "vicios": [
    "primeira_venda"
   ],
-  "dom_raro": "olho_liga"
+  "dom_raro": "olho_liga",
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "targo": {
   "nome": "Targo",
@@ -8795,6 +9955,14 @@
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "tambum": {
@@ -8843,7 +10011,15 @@
   "papel": "criança",
   "lacos": {
    "targo": "pai"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "heitor": {
   "nome": "Heitor",
@@ -8889,7 +10065,15 @@
   "idade": 40,
   "sobre": "da guarda de Penha das Rosas",
   "casa": "c_dorneles_penha_das_rosas",
-  "papel": "guarda"
+  "papel": "guarda",
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "vesino": {
   "nome": "Vesino",
@@ -8912,7 +10096,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 80,
+  "moedas": 84,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8945,7 +10129,15 @@
   "papel": "mineiro",
   "lacos": {
    "mauro": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "mauro": {
   "nome": "Mauro",
@@ -8962,7 +10154,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 38,
+  "moedas": 40,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8991,7 +10183,15 @@
   "papel": "lavrador",
   "lacos": {
    "vesino": "cônjuge"
-  }
+  },
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "zozzo": {
   "nome": "Zozzo",
@@ -9012,7 +10212,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 428,
+  "moedas": 434,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9052,6 +10252,14 @@
   },
   "vicios": [
    "primeira_venda"
+  ],
+  "memoria": [
+   {
+    "dia": 99,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "duarte": {
@@ -9075,7 +10283,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 253,
+  "moedas": 281,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9094,7 +10302,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 104
    }
   },
   "carga": {},
@@ -9106,7 +10314,15 @@
   "sobre": "aventureiro, anda sozinho",
   "fama": 5,
   "papel": "aventureiro",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "aurora": {
   "nome": "Aurora",
@@ -9144,9 +10360,8 @@
     "manha"
    ],
    "plano": {
-    "o_que": "junto",
-    "de": "ernesto",
-    "ate": 94
+    "o_que": "caca",
+    "ate": 102
    }
   },
   "carga": {},
@@ -9169,7 +10384,15 @@
   "fama": 6,
   "papel": "aventureiro",
   "guilda": "g_a_guarda_das_sete_pedras",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "hurgar": {
   "nome": "Hurgar",
@@ -9190,7 +10413,7 @@
   "treino": {
    "fé": 40
   },
-  "moedas": 261,
+  "moedas": 289,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9208,7 +10431,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 104
    }
   },
   "carga": {},
@@ -9233,7 +10456,15 @@
   "sobre": "aventureiro, anda sozinho",
   "fama": 4,
   "papel": "aventureiro",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "lenael": {
   "nome": "Lenael",
@@ -9254,7 +10485,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 261,
+  "moedas": 274,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9272,7 +10503,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 103
    }
   },
   "carga": {},
@@ -9291,7 +10522,15 @@
   "fama": 3,
   "papel": "aventureiro",
   "guilda": "g_a_companhia_do_lobo_cinzento",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "mendo": {
   "nome": "Mendo",
@@ -9314,7 +10553,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 182,
+  "moedas": 207,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9333,7 +10572,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 105
    }
   },
   "carga": {},
@@ -9347,7 +10586,15 @@
   "fama": 3,
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "jonas": {
   "nome": "Jonas",
@@ -9368,7 +10615,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 249,
+  "moedas": 278,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9386,7 +10633,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 104
    }
   },
   "carga": {},
@@ -9411,7 +10658,15 @@
   "fama": 2,
   "papel": "aventureiro",
   "guilda": "g_a_ordem_da_raposa",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "braggok": {
   "nome": "Braggok",
@@ -9432,7 +10687,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 283,
+  "moedas": 295,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9450,7 +10705,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 102
    }
   },
   "carga": {},
@@ -9469,7 +10724,15 @@
   "fama": 1,
   "papel": "aventureiro",
   "guilda": "g_a_ordem_da_raposa",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "iroro": {
   "nome": "Iroro",
@@ -9490,7 +10753,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 288,
+  "moedas": 303,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9508,7 +10771,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 96
+    "ate": 105
    }
   },
   "carga": {},
@@ -9523,7 +10786,15 @@
   "fama": 1,
   "papel": "aventureiro",
   "guilda": "g_a_companhia_do_lobo_cinzento",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "rodrigo": {
   "nome": "Rodrigo",
@@ -9544,7 +10815,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 260,
+  "moedas": 279,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9562,7 +10833,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 104
    }
   },
   "carga": {},
@@ -9586,7 +10857,15 @@
   "fama": 3,
   "papel": "aventureiro",
   "guilda": "g_a_ordem_da_raposa",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "borvin": {
   "nome": "Borvin",
@@ -9609,7 +10888,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 297,
+  "moedas": 314,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9628,7 +10907,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 102
    }
   },
   "carga": {},
@@ -9643,7 +10922,15 @@
   "fama": 6,
   "papel": "aventureiro",
   "guilda": "g_a_companhia_do_lobo_cinzento",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "silvia": {
   "nome": "Sílvia",
@@ -9666,7 +10953,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 253,
+  "moedas": 274,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9685,7 +10972,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 102
    }
   },
   "carga": {},
@@ -9703,7 +10990,15 @@
   "fama": 3,
   "papel": "aventureiro",
   "guilda": "g_a_mesa_do_corvo_branco",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "veseleu": {
   "nome": "Veseleu",
@@ -9724,7 +11019,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 231,
+  "moedas": 257,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9742,7 +11037,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 102
    }
   },
   "carga": {},
@@ -9758,7 +11053,15 @@
   "sobre": "aventureiro, anda sozinho",
   "fama": 4,
   "papel": "aventureiro",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "dora": {
   "nome": "Dora",
@@ -9779,7 +11082,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 214,
+  "moedas": 235,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9797,7 +11100,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 105
    }
   },
   "carga": {},
@@ -9811,7 +11114,15 @@
   "fama": 5,
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "laura": {
   "nome": "Laura",
@@ -9832,7 +11143,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 155,
+  "moedas": 168,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9850,7 +11161,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 102
    }
   },
   "carga": {},
@@ -9868,7 +11179,15 @@
   "fama": 3,
   "papel": "aventureiro",
   "guilda": "g_a_liga_do_sino_rachado",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "kazzu": {
   "nome": "Kazzu",
@@ -9889,7 +11208,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 260,
+  "moedas": 284,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9907,7 +11226,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 102
    }
   },
   "carga": {},
@@ -9922,7 +11241,15 @@
   "sobre": "aventureiro, anda sozinho",
   "fama": 0,
   "papel": "aventureiro",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "kaggul": {
   "nome": "Kaggul",
@@ -9943,7 +11270,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 265,
+  "moedas": 286,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -9961,7 +11288,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 102
    }
   },
   "carga": {},
@@ -9979,7 +11306,15 @@
   "fama": 17,
   "papel": "aventureiro",
   "guilda": "g_a_companhia_do_lobo_cinzento",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "norado": {
   "nome": "Norado",
@@ -10000,7 +11335,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 269,
+  "moedas": 294,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10018,7 +11353,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 96
+    "ate": 103
    }
   },
   "carga": {},
@@ -10039,7 +11374,15 @@
   "sobre": "aventureiro de ofício, anda sozinho",
   "fama": 38,
   "papel": "aventureiro",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "raul": {
   "nome": "Raul",
@@ -10062,7 +11405,7 @@
    "adaga": 160,
    "manha": 160
   },
-  "moedas": 1105,
+  "moedas": 1114,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10081,7 +11424,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 102
    },
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -10136,7 +11479,15 @@
    "corte_limpo",
    "pe_gato"
   ],
-  "experiencia": 80
+  "experiencia": 80,
+  "memoria": [
+   {
+    "dia": 96,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "caio": {
   "nome": "Caio",
@@ -10224,7 +11575,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 221,
+  "moedas": 242,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10242,7 +11593,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 102
    }
   },
   "carga": {},
@@ -10266,7 +11617,15 @@
   "fama": 14,
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "otavio": {
   "nome": "Otávio",
@@ -10287,7 +11646,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 254,
+  "moedas": 263,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10305,7 +11664,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 103
    }
   },
   "carga": {},
@@ -10339,6 +11698,14 @@
   },
   "vicios": [
    "reserva"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "lourenco": {
@@ -10360,7 +11727,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 281,
+  "moedas": 301,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10378,7 +11745,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 96
+    "ate": 102
    }
   },
   "carga": {},
@@ -10409,6 +11776,14 @@
   },
   "vicios": [
    "olho_vento"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "lesoril": {
@@ -10432,7 +11807,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 444,
+  "moedas": 453,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10451,7 +11826,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 96
+    "ate": 104
    },
    "andou": [
     "estrada_varzea_da_nevoa_penha_das_rosas"
@@ -10469,7 +11844,15 @@
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
   "rival": true,
-  "experiencia": 20
+  "experiencia": 20,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "vesanado": {
   "nome": "Vesanado",
@@ -10490,7 +11873,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 315,
+  "moedas": 330,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10508,7 +11891,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 103
    }
   },
   "carga": {},
@@ -10537,6 +11920,14 @@
   },
   "vicios": [
    "cabo_comprido"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "tarvok": {
@@ -10558,7 +11949,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 295,
+  "moedas": 318,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10576,7 +11967,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 102
    }
   },
   "carga": {},
@@ -10593,7 +11984,15 @@
   "fama": 44,
   "papel": "aventureiro",
   "guilda": "g_a_mesa_do_corvo_branco",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  },
  "taskar": {
   "nome": "Taskar",
@@ -10614,7 +12013,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 265,
+  "moedas": 294,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10632,7 +12031,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 104
    }
   },
   "carga": {},
@@ -10662,6 +12061,14 @@
   },
   "vicios": [
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "roque": {
@@ -10683,7 +12090,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 370,
+  "moedas": 390,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10701,7 +12108,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 102
    }
   },
   "carga": {},
@@ -10738,6 +12145,14 @@
   },
   "vicios": [
    "reserva"
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "flora": {
@@ -10759,7 +12174,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 275,
+  "moedas": 292,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10777,7 +12192,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 103
    }
   },
   "carga": {},
@@ -10791,7 +12206,15 @@
   "fama": 17,
   "papel": "aventureiro",
   "guilda": "g_a_irmandade_da_estrada",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
+  ]
  },
  "fupo": {
   "nome": "Fupo",
@@ -10812,7 +12235,7 @@
   "treino": {
    "montante": 160
   },
-  "moedas": 330,
+  "moedas": 354,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10830,7 +12253,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 96
+    "ate": 103
    }
   },
   "carga": {},
@@ -10860,6 +12283,14 @@
   },
   "vicios": [
    "corte_limpo"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "mirys": {
@@ -10978,7 +12409,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 418,
+  "moedas": 434,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10996,7 +12427,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 98
+    "ate": 104
    }
   },
   "carga": {},
@@ -11043,6 +12474,14 @@
     "dia": 59,
     "tipo": "cronica"
    }
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "ernesto": {
@@ -11070,8 +12509,15 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 192,
-  "feridas": [],
+  "pv": 119,
+  "feridas": [
+   {
+    "parte": "pernas",
+    "grave": true,
+    "dia": 94,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -11081,17 +12527,20 @@
     "manha"
    ],
    "plano": {
-    "o_que": "missao",
-    "alvo": "m0048",
-    "ate": 94,
-    "c": 0.61
+    "o_que": "descansa",
+    "ate": 106
    },
-   "cena": 504,
+   "cena": 558,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_verde_ribeira_do_lobo",
+    "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal"
-   ]
+   ],
+   "graves": 1,
+   "desperta": {
+    "grave": 1
+   }
   },
   "carga": {},
   "talento": {
@@ -11111,7 +12560,7 @@
   "tradicao": "fé",
   "idade": 36,
   "sobre": "aventureiro veterano, a Guarda das Sete Pedras",
-  "fama": 94,
+  "fama": 93,
   "papel": "aventureiro",
   "guilda": "g_a_guarda_das_sete_pedras",
   "rival": true,
@@ -11127,6 +12576,14 @@
   },
   "vicios": [
    "reza_curta"
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "aemine": {
@@ -11148,7 +12605,7 @@
   "treino": {
    "machado": 500
   },
-  "moedas": 429,
+  "moedas": 459,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11166,7 +12623,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 104
    }
   },
   "carga": {},
@@ -11202,6 +12659,14 @@
     "dia": 59,
     "tipo": "cronica"
    }
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
+   }
   ]
  },
  "aerion": {
@@ -11229,8 +12694,15 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 167,
-  "feridas": [],
+  "pv": 107,
+  "feridas": [
+   {
+    "parte": "pernas",
+    "grave": false,
+    "dia": 94,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -11240,14 +12712,14 @@
     "manha"
    ],
    "plano": {
-    "o_que": "junto",
-    "de": "ernesto",
-    "ate": 94
+    "o_que": "descansa",
+    "ate": 106
    },
-   "cena": 504,
+   "cena": 558,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_verde_ribeira_do_lobo",
+    "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal"
    ]
   },
@@ -11293,6 +12765,14 @@
     "dia": 59,
     "tipo": "cronica"
    }
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "mushag": {
@@ -11314,7 +12794,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 452,
+  "moedas": 471,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11332,7 +12812,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 95
+    "ate": 104
    }
   },
   "carga": {},
@@ -11370,6 +12850,14 @@
     "dia": 59,
     "tipo": "cronica"
    }
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "quirino": {
@@ -11391,7 +12879,7 @@
   "treino": {
    "espada": 500
   },
-  "moedas": 486,
+  "moedas": 506,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11409,7 +12897,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 97
+    "ate": 103
    }
   },
   "carga": {},
@@ -11443,11 +12931,19 @@
     "dia": 59,
     "tipo": "cronica"
    }
+  ],
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
   ]
  },
  "louado": {
   "nome": "Louado",
-  "lugar": "ribeira_da_nevoa",
+  "lugar": "grutas_do_vento",
   "grau_oficio": "oficial",
   "nivel": 96,
   "atributos": {
@@ -11464,7 +12960,7 @@
   "treino": {
    "arcano": 500
   },
-  "moedas": 450,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11472,7 +12968,7 @@
   },
   "pv": 162,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "arcano": 500
@@ -11531,7 +13027,18 @@
     "tipo": "cronica"
    }
   ],
-  "dom_raro": "peso_mao"
+  "dom_raro": "peso_mao",
+  "morte": {
+   "dia": 94,
+   "bloco": 0,
+   "onde": "grutas_do_vento",
+   "prata": 450,
+   "carga": {},
+   "vestia": [
+    "i0629",
+    "i0630"
+   ]
+  }
  },
  "taskin": {
   "nome": "Taskin",
@@ -11666,10 +13173,8 @@
     "manha"
    ],
    "plano": {
-    "o_que": "missao",
-    "alvo": "m0040",
-    "ate": 94,
-    "c": 0.75
+    "o_que": "caca",
+    "ate": 105
    },
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -11687,7 +13192,7 @@
   "povo": "anão",
   "idade": 165,
   "sobre": "aventureiro de lenda, anda sozinho",
-  "fama": 315,
+  "fama": 329,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -11723,6 +13228,13 @@
     "boa": true,
     "dia": 59,
     "tipo": "cronica"
+   },
+   {
+    "nome": "Mata-Serpe",
+    "boa": true,
+    "dia": 94,
+    "tipo": "dragao",
+    "onde": "ribeira_do_lobo"
    }
   ]
  },
@@ -11745,7 +13257,7 @@
   "treino": {
    "martelo": 1500
   },
-  "moedas": 116,
+  "moedas": 140,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11762,13 +13274,14 @@
     "manha"
    ],
    "plano": {
-    "o_que": "missao",
-    "alvo": "m0049",
-    "ate": 97,
-    "c": 0.95
+    "o_que": "caca",
+    "ate": 105
    },
    "cena": 336,
    "andou": [
+    "estrada_castro_do_sal_pedra_velha",
+    "estrada_vale_do_corvo_castro_do_sal",
+    "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ]
   },
@@ -11785,7 +13298,7 @@
   "povo": "elfo",
   "idade": 175,
   "sobre": "aventureiro de lenda, anda sozinho",
-  "fama": 305,
+  "fama": 306,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -11807,6 +13320,14 @@
     "boa": true,
     "dia": 59,
     "tipo": "cronica"
+   }
+  ],
+  "memoria": [
+   {
+    "dia": 98,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 1
    }
   ]
  },
@@ -11872,7 +13393,7 @@
   "nome": "Ferord",
   "lugar": "pedra_velha",
   "grau_oficio": "aprendiz",
-  "nivel": 8,
+  "nivel": 9,
   "atributos": {
    "Força": 67,
    "Agilidade": 50,
@@ -11887,16 +13408,16 @@
    "comércio": 2
   },
   "treino": {
-   "forja": 273,
+   "forja": 288,
    "martelo": 62,
-   "comércio": 20,
-   "coleta": 2
+   "comércio": 27,
+   "coleta": 4
   },
-  "moedas": 328,
+  "moedas": 316,
   "corpo": {
    "fome": 2,
-   "sono": 3,
-   "cansaco": 0
+   "sono": 4,
+   "cansaco": 6
   },
   "pv": 114,
   "feridas": [],
@@ -11910,16 +13431,16 @@
    "talento_novos": [
     "manha"
    ],
-   "pesados_dia": 90,
+   "pesados_dia": 100,
    "pesados": 2,
    "jornada_dia": 84,
    "jornada": 2,
    "cama": {
-    "ate": 548,
+    "ate": 599,
     "onde": "pedra_velha"
    },
    "ensino_incomum": null,
-   "negocio_dia": 89,
+   "negocio_dia": 98,
    "receita": {
     "tenaz": [
      "prumo",
@@ -11928,10 +13449,13 @@
     ]
    },
    "viagem": null,
-   "ermo_dia": 91,
+   "ermo_dia": 100,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
-    "estrada_vale_do_corvo_castro_do_sal"
+    "estrada_pedra_velha_souto_negro",
+    "estrada_pedra_velha_varzea_brava",
+    "estrada_vale_do_corvo_castro_do_sal",
+    "estrada_varzea_brava_souto_negro"
    ],
    "ordem_par": {
     "forja": "Força"
@@ -11958,19 +13482,52 @@
     "filipa": 92
    },
    "xp_dia": [
-    89,
-    20
+    98,
+    10
    ],
    "desperta": {
-    "pecas": 9,
+    "pecas": 14,
     "graus": 1
    },
-   "caca": null,
+   "caca": {
+    "ermo": "charneca_dos_sinos",
+    "casa": "pedra_velha",
+    "quer": "coleta",
+    "alvo": "madeira:0",
+    "restam": 2,
+    "com": [],
+    "dia": 100,
+    "fase": "encontro",
+    "encontro": {
+     "especie": "corça",
+     "n": 2,
+     "viu": "bicho",
+     "margem": 0,
+     "escuro": true,
+     "investe": false,
+     "persegue": false
+    },
+    "luta": null,
+    "lutas": 0,
+    "parou": null,
+    "sangue": null
+   },
    "feito_coleta": 0,
-   "prep_ajudante": 1
+   "prep_ajudante": 1,
+   "par": [
+    [
+     "Força",
+     "Vigor"
+    ]
+   ],
+   "conheceu": [
+    "souto_negro",
+    "varzea_brava"
+   ]
   },
   "carga": {
-   "madeira:0": 2
+   "madeira:0": 6,
+   "comida": 2
   },
   "jogador": true,
   "talento": {
@@ -12000,7 +13557,7 @@
   "vicios": [
    "olho_fogo"
   ],
-  "experiencia": 80,
+  "experiencia": 60,
   "habilidades": {
    "reparo": {
     "grau": 0,
@@ -12010,7 +13567,8 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "pontos": 1
  },
  "salvador": {
   "nome": "Salvador",
@@ -12046,7 +13604,11 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "plano": {
+    "o_que": "caca",
+    "ate": 104
+   }
   },
   "carga": {},
   "talento": {
@@ -12061,6 +13623,14 @@
   "sobre": "aventureiro novato, anda sozinho",
   "fama": 0,
   "papel": "aventureiro",
-  "rival": true
+  "rival": true,
+  "memoria": [
+   {
+    "dia": 97,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   }
+  ]
  }
 }

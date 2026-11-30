@@ -1,5 +1,5 @@
 {
- "seq": 783,
+ "seq": 796,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -11395,11 +11395,13 @@
    ],
    "efeitos": [],
    "cat": 2,
-   "historia": [],
-   "dono": "louado",
+   "historia": [
+    "Dia 94: ficou com o corpo de Louado nas Grutas do Vento"
+   ],
+   "dono": "ernesto",
    "onde": null,
    "id": "i0629",
-   "uso": "foco"
+   "uso": null
   },
   "i0630": {
    "tipo": "armadura",
@@ -11411,8 +11413,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "louado",
+   "historia": [
+    "Dia 94: ficou com o corpo de Louado nas Grutas do Vento"
+   ],
+   "dono": "ernesto",
    "onde": null,
    "material": "couro",
    "cobre": [
@@ -11421,7 +11425,7 @@
     "pernas"
    ],
    "id": "i0630",
-   "uso": "veste"
+   "uso": null
   },
   "i0631": {
    "tipo": "armadura",
@@ -14774,8 +14778,280 @@
    ],
    "id": "i0783",
    "uso": "veste"
+  },
+  "i0784": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Besta de Ferord",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 93: Ferord forjou em Pedra Velha (a soma: 52; a obra era de matéria Incomum); faltaram 3 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)",
+    "Dia 97: Ferord vendeu à loja de Souto Negro, por 18 de prata"
+   ],
+   "dono": null,
+   "onde": "souto_negro",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 93,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "cheios_livres": 1,
+   "id": "i0784",
+   "uso": null
+  },
+  "i0785": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 93: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 97: Ferord vendeu à loja de Souto Negro, por 108 de prata"
+   ],
+   "dono": null,
+   "onde": "souto_negro",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 93,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0785",
+   "uso": null
+  },
+  "i0786": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 94: Ferord forjou em Pedra Velha (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 98: Ferord vendeu à loja de Várzea Brava, por 108 de prata"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 94,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0786",
+   "uso": null
+  },
+  "i0787": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Arco de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 95: Ferord forjou em Pedra Velha (a soma: 64; a obra era de matéria Incomum); faltaram 16 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 97: Ferord vendeu à loja de Souto Negro, por 64 de prata"
+   ],
+   "dono": null,
+   "onde": "souto_negro",
+   "familia": "arco",
+   "feito_por": "eu",
+   "dia": 95,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0787",
+   "uso": null
+  },
+  "i0788": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Arco de Ferord",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 96: Ferord forjou em Pedra Velha (a soma: 44; a obra era de matéria Incomum); a peça saiu tosca; faltaram 11 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)",
+    "Dia 97: Ferord vendeu à loja de Souto Negro, por 7 de prata"
+   ],
+   "dono": null,
+   "onde": "souto_negro",
+   "familia": "arco",
+   "feito_por": "eu",
+   "dia": 96,
+   "teto_efeitos": 2,
+   "efeitos_livres": 1,
+   "id": "i0788",
+   "uso": null
+  },
+  "i0789": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "id": "i0789",
+   "uso": null
+  },
+  "i0790": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "id": "i0790",
+   "uso": null
+  },
+  "i0791": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0791",
+   "uso": null
+  },
+  "i0792": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "id": "i0792",
+   "uso": null
+  },
+  "i0793": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0793",
+   "uso": null
+  },
+  "i0794": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0794",
+   "uso": null
+  },
+  "i0795": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "id": "i0795",
+   "uso": null
+  },
+  "i0796": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "lança",
+   "id": "i0796",
+   "uso": null
   }
  },
- "oseq": 18,
+ "oseq": 23,
  "obras": {}
 }

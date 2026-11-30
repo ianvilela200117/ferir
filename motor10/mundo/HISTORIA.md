@@ -153,6 +153,8 @@
 - **Dia 35** — Fim de «o bando de Sara na estrada»: quem estava por trás caiu.
 - **Dia 55** — Fim de «os sumiços da Charneca dos Sinos»: quem estava por trás caiu.
 - **Dia 68** — Taskin, a Lenda, da Liga do Sino Rachado, morreu em Pedra Verde, numa missão.
+- **Dia 94** — Drastum matou o dragão: agora o chamam de Mata-Serpe.
+- **Dia 94** — O dragão Brasa caiu.
 
 ## As guerras
 
@@ -297,4 +299,7 @@
 - **Pela vila (Dia 46):** não há guilda de ferreiros que alguém conheça; o único mestre de forja de nome é Simão, em Vale do Corvo. As guildas que se conhecem são de aventureiros: a Liga do Sino Rachado (de Taskin, que morreu no Dia 68), a Ordem da Raposa e a Mesa do Corvo Branco, na capital; a Guarda das Sete Pedras (de Mirys), em Ribeira da Névoa; a Irmandade da Estrada, em Várzea da Névoa; e a Companhia do Lobo Cinzento, pequena.
 - **A mesa de Vale do Corvo (Dia 55):** Drastum matou o lobisomem da Charneca.
 - **Simão, na grande forja (Dia 64):** os núcleos vêm dos bichos grandes do ermo e dos chefes do fundo das masmorras, do Épico para cima, e quem os traz são os rivais (o de Nynena, de serpe dos Penhascos das Águas, virou a peça Rara dela); a peça de núcleo arrisca sair uma categoria abaixo ou perder o núcleo; núcleo não se vende em loja. E a lenda: o Martelo do Rei Velho (de Ninkel) e o Martelo da Fome (de Guiomar), Épicos, se perderam na Mina da Névoa, ao lado dos Penhascos das Águas.
+- **Os contadores de história, nas notícias que chegaram a Pedra Velha (Dias 93 a 100):** Josefa, de Vale do Corvo, conta que no ano 1179 Louorina foi o primeiro do mundo a forjar uma peça com o núcleo de um bicho que ele mesmo matou: o que vier depois dele não ganha o dom. Boskul, de Castro Real, conta que no ano 785 Aldo mandou forjar a Acha das Cinzas, Épica. Josefa conta também que no ano 604 Fuma mandou forjar a Maça da Maré, Épica.
+- **A notícia de Ribeira do Lobo (Dia 94):** Drastum matou o dragão Brasa, o que rondava os Penhascos das Águas; agora o chamam de Mata-Serpe.
+- **Souto Negro (Dia 97):** Nynena cumpriu a missão de Souto Negro: matou 3 lobos na Charneca dos Sinos.
 <!-- /MESTRE:ouviu -->
