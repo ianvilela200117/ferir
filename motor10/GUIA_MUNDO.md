@@ -63,6 +63,10 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 - **🌍 O MUNDO:** um bloco próprio do turno. Cada notícia que chegou vira um parágrafo, e não uma linha de lista: de onde veio, quem a trouxe, o que se diz na estalagem e no mercado, o que muda para quem vive ali. A gente com nome do lugar aparece viva (o que Simão, Tomé, Nuno, Gilela e os outros fazem nesses dias), e os rivais que passam ganham rosto. De 3 a 8 parágrafos. O oculto segue oculto: só o que o personagem pode ver ou ouvir, sem nada do SÓ O MESTRE (o dono de uma frente, o dom de alguém, o plano de um rival).
 - **Para voltar:** tirar esta seção (a VOZ e o formato ficam).
 
+## O MAPA E A HISTÓRIA (o jogador, Dia 85: "queria ver um mapa do mundo"; "o mundo deve ter uma história antes do meu personagem ter nascido")
+- **O mapa:** `python3 mapa.py` escreve `mundo/MAPA.svg` (os povoados pelo tamanho, as estradas com os blocos e o perigo, os ermos, as masmorras junto do vizinho, a estrela onde o personagem está, o ✓ onde já esteve). Só o público: nem frente, nem dragão, nem o que há numa masmorra. Refazer quando o personagem andar estrada nova, e mandar ao jogador quando ele pedir.
+- **A história:** `python3 historia_publica.py` escreve `mundo/HISTORIA.md` (os reinos, a linha do tempo, as guerras, as casas e a linhagem, as lendas, as pestes e as fomes, os lugares). Fica fora o que a crônica marca `ruína` (a origem das masmorras), `peça` (os mestres ferreiros e as peças de nome: Ferord falhou duas vezes ao perguntar, nos Dias 25 e 26) e `feito` (o primeiro de cada feito), e a peça que ficou com o corpo da lenda. Dois blocos são do Mestre e sobrevivem quando o livro é refeito: a história contada (`MESTRE:contada`) e o que o personagem já ouviu (`MESTRE:ouviu`). O que ele ouvir de novo (das peças, das masmorras, dos mestres) entra no bloco `ouviu`, com quem contou e o dia.
+
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
 - O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
