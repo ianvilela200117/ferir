@@ -302,4 +302,5 @@
 - **Os contadores de história, nas notícias que chegaram a Pedra Velha com Ferord lá (Dias 93 e 94):** Josefa, de Vale do Corvo, conta que no ano 1179 Louorina foi o primeiro do mundo a forjar uma peça com o núcleo de um bicho que ele mesmo matou: o que vier depois dele não ganha o dom. Boskul, de Castro Real, conta que no ano 785 Aldo mandou forjar a Acha das Cinzas, Épica.
 - **A notícia de Ribeira do Lobo (Dia 94):** Drastum matou o dragão Brasa, o que era visto sobre Ribeira do Lobo; agora o chamam de Mata-Serpe.
 - **Souto Negro (Dia 97):** Nynena cumpriu a missão de Souto Negro: matou 3 lobos na Charneca dos Sinos.
+- **Pedra Velha, na volta da Charneca (Dia 101):** Josefa, de Vale do Corvo, conta que no ano 604 Fuma mandou forjar a Maça da Maré, Épica. Boskul, de Castro Real, lembra a guerra da Ponte de 781, quando Pedra Velha foi saqueada.
 <!-- /MESTRE:ouviu -->

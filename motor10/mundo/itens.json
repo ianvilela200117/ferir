@@ -1,5 +1,5 @@
 {
- "seq": 796,
+ "seq": 807,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -15050,8 +15050,238 @@
    "familia": "lança",
    "id": "i0796",
    "uso": null
+  },
+  "i0797": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 103: Ferord forjou em Ribeira da Névoa (a soma: 86; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 19 para a Épica (105): 0 da faixa, 1 dos 20 = 1: 1 efeito por escolher",
+    "Dia 107: Ferord vendeu à loja de Ribeira da Névoa, por 810 de prata"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 103,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0797",
+   "uso": null
+  },
+  "i0798": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 104: Ferord forjou em Ribeira da Névoa (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 107: Ferord vendeu à loja de Ribeira da Névoa, por 108 de prata"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 104,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0798",
+   "uso": null
+  },
+  "i0799": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 105: Ferord forjou em Ribeira da Névoa (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 107: Ferord vendeu à loja de Pedra Velha, por 86 de prata"
+   ],
+   "dono": null,
+   "onde": "pedra_velha",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 105,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0799",
+   "uso": null
+  },
+  "i0800": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0800",
+   "uso": null
+  },
+  "i0801": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0801",
+   "uso": null
+  },
+  "i0802": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "adaga",
+   "id": "i0802",
+   "uso": null
+  },
+  "i0803": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0803",
+   "uso": null
+  },
+  "i0804": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "espada",
+   "id": "i0804",
+   "uso": null
+  },
+  "i0805": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "maça",
+   "id": "i0805",
+   "uso": null
+  },
+  "i0806": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "machado",
+   "id": "i0806",
+   "uso": null
+  },
+  "i0807": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Arco de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 106: Ferord forjou em Ribeira da Névoa (a soma: 77; a obra era de matéria Incomum); faltaram 3 para a Rara (80): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher",
+    "Dia 107: Ferord vendeu à loja de Ribeira da Névoa, por 51 de prata"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "arco",
+   "feito_por": "eu",
+   "dia": 106,
+   "teto_efeitos": 4,
+   "efeitos_livres": 3,
+   "id": "i0807",
+   "uso": null
   }
  },
- "oseq": 23,
+ "oseq": 27,
  "obras": {}
 }
