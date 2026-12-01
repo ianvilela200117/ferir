@@ -7,6 +7,8 @@
                                                  vale como o jogador escreve: "1c.2 a", "1c, 2a", "1c 2a")
   python3 turno.py pergunta "texto" "a=..." "b=..." ["c=..."]     abre uma pergunta para o fim do turno, e diz o número que ela terá na lista do RETOMAR (o do código)
   python3 turno.py livre N "o que o jogador disse"               a resposta LIVRE: o jogador respondeu a pergunta N com outra coisa que não uma das letras; fica escrita como ele disse
+  python3 turno.py corrige N "texto" "a=..." "b=..." ["c=..."]   o Mestre conserta a pergunta N, ABERTA e ainda sem resposta (um número errado, um fato que o personagem não sabe):
+                                                o número fica, o texto e as opções trocam; a redação de antes vai às notas do Mestre; o RETOMAR e a MESA saem de novo com a pergunta certa
   python3 turno.py nota "o que só o Mestre sabe"                  uma nota oculta (vai para o RETOMAR, na parte do Mestre)
   python3 turno.py fecha "o que houve" [parado] [git]             fecha o turno. `parado`: o turno foi só conversa, o relógio não andou. `git`: guarda no git e envia.
 
@@ -212,6 +214,31 @@ def livre(E, n, texto):
     return f"{n} (livre): {q['texto']} → {texto.strip()}" + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
 
 
+def corrige(E, n, texto, opcoes):
+    """o Mestre conserta uma pergunta ABERTA antes da resposta do jogador (um número que estava errado, um fato que o personagem não tem como saber): o número fica,
+    o texto e as opções trocam, e a redação de antes vai às notas do Mestre (o rastro do conserto sai no SÓ O MESTRE do próximo RETOMAR). A pergunta já respondida
+    não se conserta: a resposta foi dada ao que estava escrito. A lista do RETOMAR.md (o que o jogador lê) sai de novo com a pergunta certa; a MESA, pelo `abre`."""
+    t = E['turno']; abertas = {q['n']: q for q in numera(t)}
+    if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + '): a já respondida não se conserta')
+    ops = dict(o.split('=', 1) for o in opcoes if '=' in o)
+    if not texto.strip(): sys.exit('diga o texto novo da pergunta, entre aspas')
+    if len(ops) < 2 or any(len(k) != 1 or not k.isalpha() for k in ops): sys.exit('a pergunta pede pelo menos duas opções, cada uma com uma letra: "a=..." "b=..."')
+    q = abertas[n]; antes = f"{q['texto']}  " + ' · '.join(f"{k}) {v}" for k, v in q['opcoes'].items())
+    q['texto'] = texto.strip(); q['opcoes'] = {k.lower(): v.strip() for k, v in ops.items()}
+    t['notas'].append(f"o Mestre consertou a pergunta {n} antes da resposta do jogador; a redação de antes: {antes}")
+    return f"pergunta {n} consertada: {q['texto']}  " + ' · '.join(f"{k}) {v}" for k, v in q['opcoes'].items())
+
+
+def retomar_perguntas(E):
+    """troca, no RETOMAR.md, só a lista das PERGUNTAS ABERTAS (entre o título dela e o SÓ O MESTRE) pela de agora: o resto do arquivo, o que o `fecha` escreveu, fica"""
+    arq = os.path.join(estado.pasta(), 'RETOMAR.md')
+    if not os.path.exists(arq): return 'não há RETOMAR.md para refazer'
+    txt = open(arq, encoding='utf-8').read(); i = txt.find('## PERGUNTAS ABERTAS'); j = txt.find('## SÓ O MESTRE', i + 1)
+    if i < 0 or j < 0: return 'o RETOMAR.md não tem as seções PERGUNTAS ABERTAS e SÓ O MESTRE: nada foi trocado'
+    open(arq, 'w', encoding='utf-8').write(txt[:i] + '\n'.join(['## PERGUNTAS ABERTAS'] + lista_perguntas(E['turno'])) + '\n\n' + txt[j:])
+    return 'RETOMAR.md: a lista das perguntas abertas saiu de novo'
+
+
 SEGREDO = {('pessoa', 'talento'), ('pessoa', 'dom'), ('pessoa', 'dom_raro'), ('item', 'maldita'), ('lugar', 'maldito'), ('lugar', 'covil'),      # o que o Mestre (ou o gerador) põe e a gente do mundo não sabe
            ('lugar', 'dragao'), ('lugar', 'armadilhas'), ('lugar', 'segredos'), ('lugar', 'guardado'), ('lugar', 'portas'), ('lugar', 'vagantes'), ('lugar', 'chefe')}      # etapa 4b: o dragão e o mapa da masmorra
 
@@ -303,7 +330,7 @@ def fecha(E, resumo, parado=False, git=False):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     a = sys.argv[1:]
-    if not a or a[0] not in ('abre', 'pergunta', 'responde', 'livre', 'nota', 'fecha'): print(__doc__); sys.exit()
+    if not a or a[0] not in ('abre', 'pergunta', 'responde', 'livre', 'corrige', 'nota', 'fecha'): print(__doc__); sys.exit()
     E = estado.carrega()
     if a[0] == 'abre': print(abre(E)); sys.exit()
     if a[0] == 'pergunta':
@@ -315,6 +342,9 @@ if __name__ == '__main__':
     elif a[0] == 'livre':
         if len(a) != 3 or not a[1].isdigit(): sys.exit('diga o número da pergunta e o que o jogador respondeu: `turno.py livre 1 "quero forjar ferramenta"`')
         print(livre(E, int(a[1]), a[2])); estado.grava(E)
+    elif a[0] == 'corrige':
+        if len(a) < 5 or not a[1].isdigit(): sys.exit('diga o número da pergunta, o texto novo e as opções: `turno.py corrige 2 "O que fazer?" "a=..." "b=..."`')
+        print(corrige(E, int(a[1]), a[2], a[3:])); estado.grava(E); print(retomar_perguntas(E)); abre(E); print('MESA.md gerada de novo.')
     elif a[0] == 'nota':
         if len(a) != 2 or not a[1].strip(): sys.exit('diga a nota, entre aspas: `turno.py nota "o que só o Mestre sabe"`')
         E['turno']['notas'].append(a[1]); estado.grava(E); print('nota guardada (só o Mestre vê).')

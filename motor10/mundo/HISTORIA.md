@@ -303,4 +303,5 @@
 - **A notícia de Ribeira do Lobo (Dia 94):** Drastum matou o dragão Brasa, o que era visto sobre Ribeira do Lobo; agora o chamam de Mata-Serpe.
 - **Souto Negro (Dia 97):** Nynena cumpriu a missão de Souto Negro: matou 3 lobos na Charneca dos Sinos.
 - **Pedra Velha, na volta da Charneca (Dia 101):** Josefa, de Vale do Corvo, conta que no ano 604 Fuma mandou forjar a Maça da Maré, Épica. Boskul, de Castro Real, lembra a guerra da Ponte de 781, quando Pedra Velha foi saqueada.
+- **Pedra Velha e Ribeira da Névoa (Dias 102 a 108):** Lino, de Coval do Vento, conta de novo que Brarku morreu em Pedra Velha, em 1165 (Dia 102, em Pedra Velha). Em Ribeira, um boato de Pinhal do Ferro diz que Helena conta da fundação dos Valedel em Ribeira, no ano 522 (Dia 103); Selelina, de Castro Branco, conta que no ano 706 Mécia, dos Astolan, morreu de febre, e Graça assumiu a casa (Dia 107). De volta a Pedra Velha, Vicente, de Souto Negro, lembra o fim da guerra da Ponte de 869, que os Terigar venceram em 874 (Dia 107), e Gilelina, de Ponte da Cruz, o inverno da fome de 808 em Várzea Brava, quando o povo comeu a semente (Dia 108).
 <!-- /MESTRE:ouviu -->
