@@ -4921,82 +4921,6 @@
   }
  },
  "noticias": {
-  "n00015": {
-   "dia": 11,
-   "onde": "ribeira_do_lobo",
-   "texto": "Nynena mata serpe nos Penhascos das Águas",
-   "peso": 2,
-   "tags": [
-    "rival"
-   ],
-   "chegou": {
-    "ribeira_do_lobo": [
-     11,
-     0
-    ],
-    "pinhal_do_ferro": [
-     12,
-     1
-    ],
-    "pedra_verde": [
-     12,
-     1
-    ],
-    "ponte_da_cruz": [
-     13,
-     2
-    ],
-    "varzea_brava": [
-     13,
-     2
-    ],
-    "castro_do_sal": [
-     13,
-     2
-    ],
-    "ermida_verde": [
-     14,
-     3
-    ],
-    "souto_negro": [
-     14,
-     3
-    ],
-    "pedra_velha": [
-     14,
-     3
-    ],
-    "vale_do_corvo": [
-     14,
-     3
-    ],
-    "ribeira_da_nevoa": [
-     14,
-     3
-    ],
-    "varzea_da_nevoa": [
-     15,
-     4
-    ],
-    "castro_branco": [
-     15,
-     4
-    ],
-    "castro_real": [
-     15,
-     4
-    ],
-    "coval_do_vento": [
-     16,
-     5
-    ],
-    "penha_das_rosas": [
-     16,
-     5
-    ]
-   },
-   "janela": false
-  },
   "n00016": {
    "dia": 15,
    "onde": "castro_do_sal",
@@ -11333,6 +11257,10 @@
     "pinhal_do_ferro": [
      101,
      4
+    ],
+    "penha_das_rosas": [
+     102,
+     5
     ]
    },
    "janela": false
@@ -11381,6 +11309,26 @@
     "castro_real": [
      101,
      2
+    ],
+    "souto_negro": [
+     102,
+     3
+    ],
+    "varzea_brava": [
+     102,
+     3
+    ],
+    "castro_branco": [
+     102,
+     3
+    ],
+    "ponte_da_cruz": [
+     102,
+     3
+    ],
+    "ribeira_do_lobo": [
+     102,
+     3
     ]
    },
    "janela": false
@@ -11429,6 +11377,18 @@
     "penha_das_rosas": [
      101,
      2
+    ],
+    "souto_negro": [
+     102,
+     3
+    ],
+    "varzea_brava": [
+     102,
+     3
+    ],
+    "pedra_verde": [
+     102,
+     3
     ]
    },
    "janela": false
@@ -11453,6 +11413,18 @@
     "pedra_verde": [
      101,
      2
+    ],
+    "ponte_da_cruz": [
+     102,
+     3
+    ],
+    "varzea_brava": [
+     102,
+     3
+    ],
+    "castro_do_sal": [
+     102,
+     3
     ]
    },
    "janela": false
@@ -11493,6 +11465,14 @@
     "castro_branco": [
      101,
      2
+    ],
+    "castro_do_sal": [
+     102,
+     3
+    ],
+    "pedra_velha": [
+     102,
+     3
     ]
    },
    "janela": false
@@ -11537,6 +11517,22 @@
     "ermida_verde": [
      101,
      2
+    ],
+    "vale_do_corvo": [
+     102,
+     3
+    ],
+    "castro_branco": [
+     102,
+     3
+    ],
+    "castro_real": [
+     102,
+     3
+    ],
+    "ribeira_do_lobo": [
+     102,
+     3
     ]
    },
    "janela": false
@@ -11570,6 +11566,18 @@
     "vale_do_corvo": [
      101,
      2
+    ],
+    "ribeira_da_nevoa": [
+     102,
+     3
+    ],
+    "castro_branco": [
+     102,
+     3
+    ],
+    "castro_do_sal": [
+     102,
+     3
     ]
    },
    "janela": false
@@ -11603,6 +11611,18 @@
     "vale_do_corvo": [
      101,
      2
+    ],
+    "ribeira_da_nevoa": [
+     102,
+     3
+    ],
+    "castro_branco": [
+     102,
+     3
+    ],
+    "castro_do_sal": [
+     102,
+     3
     ]
    },
    "janela": false
