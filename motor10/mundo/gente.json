@@ -2742,6 +2742,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 104,
+    "de": "eu",
+    "o_que": "Ferord, de Pedra Velha, na bancada de Inácio, não tinha sal para o meu pedido",
+    "peso": 0
    }
   ]
  },
@@ -3150,6 +3156,18 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 102,
+    "de": "filipa",
+    "o_que": "ouvi falar do martelo de Filipa, de Pedra Velha, e aluguei a bancada a Filipa e a Ferord",
+    "peso": 1
+   },
+   {
+    "dia": 103,
+    "de": "eu",
+    "o_que": "Ferord, de Pedra Velha, tirou na minha bancada uma alabarda Rara de matéria Incomum",
+    "peso": 1
    }
   ]
  },
@@ -3345,6 +3363,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 105,
+    "de": "eu",
+    "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e contei a quem entrou",
+    "peso": 1
    }
   ]
  },
@@ -3543,6 +3567,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 105,
+    "de": "eu",
+    "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e não acreditei",
+    "peso": 0
    }
   ]
  },
@@ -3959,6 +3989,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 105,
+    "de": "eu",
+    "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e apostei a rodada que era verdade",
+    "peso": 1
    }
   ]
  },
@@ -6571,6 +6607,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 103,
+    "de": "eu",
+    "o_que": "Ferord tirou uma alabarda Rara na bancada de Inácio, em Ribeira, comigo segurando a peça na tenaz",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -6776,6 +6818,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 101,
+    "de": "eu",
+    "o_que": "Ferord matou uma corça no escuro, na Charneca, com o martelo de luta",
+    "peso": 1
    }
   ]
  },

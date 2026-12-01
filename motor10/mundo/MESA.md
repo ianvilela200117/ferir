@@ -113,9 +113,9 @@ Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz
 - para Ribeira da Névoa: 3 blocos; de assalto às vezes (você já andou nela)
 
 **O que a gente daqui lembra de você:**
-- Filipa (pai/mãe): faria tudo por você (+8) — é do meu sangue; a conversa: que me ajude na bancada daqui, nas obras que eu fizer em Pedra Velha (médio, ganhou); Ferord forjou na minha forja o primeiro martelo Incomum dele, e saiu dos bons
+- Filipa (pai/mãe): faria tudo por você (+9) — é do meu sangue; Ferord tirou uma alabarda Rara na bancada de Inácio, em Ribeira, comigo segurando a peça na tenaz; a conversa: que me ajude na bancada daqui, nas obras que eu fizer em Pedra Velha (médio, ganhou)
 - Berareu (parente): gosta de você (+2) — é do meu sangue
-- Adelaide: gosta de você (+3) — Ferord me deu o martelo da casa, o primeiro que ele usou na forja; Ferord me deu um jogo de forja, o martelo e a tenaz que ele mesmo fez
+- Adelaide: confia em você (+4) — Ferord me deu o martelo da casa, o primeiro que ele usou na forja; Ferord matou uma corça no escuro, na Charneca, com o martelo de luta; Ferord me deu um jogo de forja, o martelo e a tenaz que ele mesmo fez
 - Erado: gosta de você (+1) — Ferord quis ouvir de mim a história do Malho de Brarku
 
 **O ranking da semana 16** (fama e peças): 1. Drastum (364) · 2. Nynena (326) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 10
