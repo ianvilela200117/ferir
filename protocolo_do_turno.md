@@ -294,6 +294,14 @@ O dado já é duro. A G42 faz o mundo USAR o que tem contra a casa, e faz a vit�
 - **O que não muda:** o dado decide; nada oculto vaza, nem como cena de longe; o que Ferir sente é do jogador.
 - **Antes de escrever:** `tracos.py cena` para cada voz que fala, e o desejo e o medo de quem ganha ponto de vista.
 
+### G46 — A LEITURA ENXUTA (Dia 521, pedido do jogador: "continuar o save otimizando tokens, sem perder nada de qualidade"; o jogador foi avisado)
+- Muda só o que o Mestre LÊ e o que ele escreve duas vezes. A cena, o formato do turno, o dado, os livros que se atualizam e as regras G1 a G45 ficam iguais.
+- **Toda sessão, inteiros:** o `CLAUDE.md`, o `MESTRE.md`, este protocolo, o `RETOMAR_DIA407.md` (agora só o turno vivo, uns 7 KB), o `BRIEFING.md` (do `contexto.py`), o bloco do topo dos Pendentes do `estado_vivo.md` e o `tick.py status`. Antes de narrar, o `ESTILO_NARRATIVO.md`.
+- **Só quando a cena pede, e só a parte certa (grep pelo nome ou pelo capítulo):** o Livro Nove e o `compendio/` (o protocolo já resume G25 a G34), o `canone.md` e o diário, os envelopes velhos (`confere.py TERMO`) e o `RETOMAR_arquivo.md`. Quem fala na cena: `tracos.py cena` e `npc.py cena`, como sempre.
+- **O RETOMAR fica enxuto:** a cada turno, o "Onde paramos" de antes e o RESPONDIDO anterior descem para o fim do `RETOMAR_arquivo.md`, palavra por palavra (nada se apaga). No RETOMAR ficam: o estado de agora, o RESPONDIDO do último turno, as PERGUNTAS ABERTAS, as regras em vigor, os ocultos vivos e as notas técnicas.
+- **Saída de script:** a longa vai para arquivo, como sempre, e é lida INTEIRA quando decide algo (o dia do tick, a luta, a obra, o conselho). O Mestre não a imprime de novo à mesa nem a recopia nos livros: anota o resultado e o ID do dado.
+- **O que não muda:** a G9 (conferir peça por peça antes da luta), a G10, a G24, a G42 e a G45. Nenhum resumo substitui um dado, e nada que decide a cena fica sem ler.
+
 ### OS SCRIPTS NOVOS (usar sempre; nada disto se faz à mão)
 - **A FICHA DO BICHO:** `gerador.py monstro ... > obras/x.txt` (a saída INTEIRA) → `python3 bicho.py obras/x.txt sims/x_base.json [nome=] [covil="..."] [volta] [surpresa]`. Ele põe sozinho: números, ações, traços, poder, veneno, fraqueza, o covil pelo degrau e a SEGUNDA FASE (d6, uma vez, oculto no envelope). O que ele listar em "NÃO RODA" o Mestre declara antes (G33).
 - **O `luta.py` agora roda:** regeneração (a fraqueza corta) · o olhar e a teia que prendem · as fases dos chefes · pele que devolve · enxame · agarra · sangue que queima · casca que racha · duas vidas · come magia · faro de ferida · dono de território · cria no ventre · devora metal · os efeitos das Artes (derruba, quebra-guarda, sangra, ignora RD) · o veneno do golpe de um aliado · a palavra do servo que se rompe · o Segundo Coração · a RD contra uma Essência (Pele do Mundo) · a Voz de Mando.

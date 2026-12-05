@@ -5,11 +5,11 @@ Este arquivo é lido sozinho no começo de cada sessão. Ele aponta para as regr
 
 ## Ao abrir a sessão (antes de responder qualquer coisa do jogo)
 1. Leia `MESTRE.md` inteiro (as instruções do Mestre e as regras do jogador).
-2. Leia `protocolo_do_turno.md` inteiro: as regras da casa **G1 a G45** valem sempre (G39: os encadeamentos do `encadeia.py`; G40: o foco com feitiço que o rei não sabe; G41: os forçados nos piores trabalhos; G42: a história que morde; G43: a ordem do grão; G44: o aviso do servo; G45: a história como livro).
-3. Leia `RETOMAR_DIA407.md` (o nome é antigo; é o arquivo de retomada do ÚLTIMO turno): o que foi respondido, os ocultos guardados e as **PERGUNTAS ABERTAS**.
+2. Leia `protocolo_do_turno.md` inteiro: as regras da casa **G1 a G46** valem sempre (G39: os encadeamentos do `encadeia.py`; G40: o foco com feitiço que o rei não sabe; G41: os forçados nos piores trabalhos; G42: a história que morde; G43: a ordem do grão; G44: o aviso do servo; G45: a história como livro; G46: a leitura enxuta).
+3. Leia `RETOMAR_DIA407.md` (o nome é antigo; é o arquivo de retomada do ÚLTIMO turno, enxuto pela G46): o que foi respondido, os ocultos guardados e as **PERGUNTAS ABERTAS**. O que é mais velho está no `RETOMAR_arquivo.md`: só por grep, quando a cena pede.
 4. Rode `python3 contexto.py` e leia o `BRIEFING.md`; leia o bloco do topo de "## Pendentes que Ferir conhece" no `estado_vivo.md`.
 5. Rode `python3 tick.py status` para saber o dia, a hora e a pressão.
-6. As regras novas do MOTOR 9 estão no `compendio/08_livro_nove.md` (o Livro Nove); a linha 🛠️ do turno sai de `python3 habilidades.py mao`.
+6. As regras novas do MOTOR 9 estão no `compendio/08_livro_nove.md` (o Livro Nove): o protocolo as resume (G25 a G34); abrir a seção do Livro quando a cena pedir. A linha 🛠️ do turno sai de `python3 habilidades.py mao`.
 A cola de todos os comandos: `python3 motor.py`.
 
 ## O jogador
@@ -30,7 +30,7 @@ A cola de todos os comandos: `python3 motor.py`.
 
 ## O turno
 Formato fixo, em português: Leitura das suas respostas · ⏳ PENDENTE · 🕰️ RELÓGIO · 🎲 ROLAGEM · 🎭 CENA · 👁️ O QUE VOCÊ VÊ · 🏙️ CIDADE E FORJA · 🧵 FIOS · 🛠️ HABILIDADES À MÃO (G24) · 🎯 PERGUNTAS · 📊 ESTADO · 📜 REGISTRO.
-Depois de cada turno, atualizar: o bloco no topo dos Pendentes do `estado_vivo.md` (e a linha 0), o fim do `diario_sessao2f.md`, o fim do `canone.md`, o `RETOMAR_DIA407.md` (RESPONDIDO e PERGUNTAS ABERTAS), a nota de leitura no envelope (`selo.py nota`), e rodar `python3 contexto.py quieto` e `python3 painel.py quieto`.
+Depois de cada turno, atualizar: o bloco no topo dos Pendentes do `estado_vivo.md` (e a linha 0), o fim do `diario_sessao2f.md`, o fim do `canone.md`, o `RETOMAR_DIA407.md` (RESPONDIDO e PERGUNTAS ABERTAS; o estado de antes e o RESPONDIDO anterior descem ao `RETOMAR_arquivo.md`, G46), a nota de leitura no envelope (`selo.py nota`), e rodar `python3 contexto.py quieto` e `python3 painel.py quieto`.
 
 ## Guardar o jogo (o jogador pede: faça sempre)
 No fim de CADA turno, depois de atualizar os livros: `git add -A && git commit -m "Dia N: o que houve"` e `git push` no mesmo ramo em que a sessão começou.
