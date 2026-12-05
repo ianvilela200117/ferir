@@ -3,12 +3,21 @@
 Esta pasta é o SAVE de um RPG solo. Você é o MESTRE. O jogador é o dono deste repositório e joga em português.
 Este arquivo é lido sozinho no começo de cada sessão. Ele aponta para as regras; as regras mesmo estão nos arquivos abaixo.
 
-## O mundo novo (Motor 10): o outro jogo desta pasta
-Se o jogador falar do MUNDO NOVO, do Motor 10, ou de começar/jogar o personagem novo: o save é `motor10/mundo/` e as regras de sessão estão em `motor10/LEIA.md`
-(seção "O MUNDO NOVO") e em `motor10/GUIA_MUNDO.md`. Ali não vale nada deste arquivo sobre o Ferir; vale o mesmo cuidado: todo dado sai de script, rola uma vez, e
-no fim de cada turno, commit e push no ramo da sessão. Os comandos rodam de dentro de `motor10/`.
+## QUAL JOGO (ler primeiro)
+**O jogo em curso é o MUNDO NOVO do Motor 10: Ferord, em Belogar.** O save é `motor10/mundo/`; os comandos rodam de dentro de `motor10/`.
+O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por ele pelo nome (Dia 521, o jogador: "o Ferir deve ser atualizado para o novo motor"; escolheu continuar o Ferord).
 
-## Ao abrir a sessão (antes de responder qualquer coisa do jogo)
+### Abrir o mundo novo (a leitura enxuta: economizar tokens sem perder qualidade)
+1. `cat motor10/mundo/RETOMAR.md`: o que houve, as PERGUNTAS ABERTAS e o SÓ O MESTRE.
+2. `motor10/GUIA_MUNDO.md` (a cola do Mestre: a VOZ, a CENA E O MUNDO, os comandos) e, no `motor10/LEIA.md`, a seção "O MUNDO NOVO".
+3. Com o código do jogador: `python3 turno.py responde "..."` e `python3 turno.py abre`; ler a `mundo/MESA.md` inteira antes de narrar.
+4. Para o mundo novo NÃO se lê nada do Ferir (`MESTRE.md`, `protocolo_do_turno.md`, `BRIEFING.md`, `estado_vivo.md`, `RETOMAR_DIA407.md`, `compendio/`).
+   O `motor10/REGRAS.md` (257 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/saidas/` e é lida inteira quando decide algo.
+5. O que nunca muda: todo dado sai de script e rola uma vez; o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
+   no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
+
+## O FERIR (motor velho; parado: só se o jogador pedir)
+## Ao abrir o Ferir (antes de responder qualquer coisa daquele jogo)
 1. Leia `MESTRE.md` inteiro (as instruções do Mestre e as regras do jogador).
 2. Leia `protocolo_do_turno.md` inteiro: as regras da casa **G1 a G46** valem sempre (G39: os encadeamentos do `encadeia.py`; G40: o foco com feitiço que o rei não sabe; G41: os forçados nos piores trabalhos; G42: a história que morde; G43: a ordem do grão; G44: o aviso do servo; G45: a história como livro; G46: a leitura enxuta).
 3. Leia `RETOMAR_DIA407.md` (o nome é antigo; é o arquivo de retomada do ÚLTIMO turno, enxuto pela G46): o que foi respondido, os ocultos guardados e as **PERGUNTAS ABERTAS**. O que é mais velho está no `RETOMAR_arquivo.md`: só por grep, quando a cena pede.
