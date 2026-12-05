@@ -1,0 +1,73 @@
+# GUIA DO MUNDO NOVO (o Motor 10 inteiro)
+
+O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 31. Este guia é a cola do Mestre.
+
+## Abrir a sessão
+De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUNDO`):
+1. `cat mundo/RETOMAR.md` (o que houve, as PERGUNTAS ABERTAS, o SÓ O MESTRE) — no começo, ainda não há: a MESA é a da criação.
+2. `python3 turno.py responde "1a.2b"` (os códigos do jogador) e `python3 turno.py abre` (a `mundo/MESA.md`: tudo o que é preciso para narrar).
+3. Jogar pelos comandos abaixo; todo dado sai de script e rola uma vez.
+4. Fechar: duas perguntas (`turno.py pergunta "..." "a=..." "b=..."`), `python3 turno.py fecha "o que houve" git` (guarda e envia).
+
+## A criação (o começo)
+- `python3 cria.py ofertas` · `python3 cria.py perguntas` (já estão abertas no mundo novo).
+- O jogador responde "1a.2c.3e.4r" (povo, berço, inclinação, segunda inclinação do humano) e diz o nome.
+- `python3 turno.py responde "1a.2c.3e.4r"` e `python3 cria.py nasce "1a.2c.3e.4r" nome=NOME`; depois `turno.py abre`.
+- Em vida: `python3 cria.py herdeiro PID`. Morto o personagem: `python3 cria.py herda` (ou, sem herdeiro, `cria.py ofertas` de novo).
+
+## A cada turno
+- A MESA mostra: você (corpo, ficha, peças), aqui (quem está, o mercado, a oficina, a magia), as ESTRADAS daqui, o que a gente lembra de você, as NOTÍCIAS chegadas,
+  a CAIXA (pedidos com prazo), o QUADRO de missões e as suas, as FRENTES que você conhece, o RANKING; e no SÓ O MESTRE, a pauta do diretor e dois fatos de fora.
+- Viajar: `viagem.py ir DESTINO [com=ID,ID]`; no encontro, `pagar`, `atacar` (e `luta "Nome: ordem"`), `fugir`; `segue`, `volta`, `acampa N`.
+- A caixa: pedido vencendo amanhã vira pergunta (`caixa.py pergunta XID`); a resposta do jogador, `caixa.py responde XID LETRA`. O `fecha` recusa sem isso.
+- Missões: `missoes.py ver`, `toma MID`, `entrega MID`, `larga MID`.
+- Frentes: `frentes.py ver`, `investigar FID`; SÓ O MESTRE: `frentes.py mestre`.
+- Gente: `gente.py ver PID`, `quem`, `lembra PID "fato" PESO` (o Mestre põe na memória o que a cena fez).
+- Rivais: `rivais.py ranking`, `ver PID`, `leilao`, `lance ITEM PRATA`; SÓ O MESTRE: `rivais.py mestre`.
+- O resto é o de sempre: `ato.py` (comer, dormir, trabalhar, treinar, vestir, luta), `mercado.py`, `oficio.py`, `caca.py`, `masmorra.py`, `magia_mundo.py`, `alquimia.py`...
+- Habilidades (REGRAS 29): `habilidade.py mao` (a linha do turno), `ver CHAVE`, `copia CHAVE de=PID chance` (a chance, sem rolar) e `copia CHAVE de=PID` (a tentativa), `ensina PID CHAVE` (o mestre ensina a quem estima, +3; ou a quem lhe pediu pela fala e ganhou: depois do pedido ganho, o Mestre põe `marca.ensino_aceito` por evento; o ensino gasta os blocos de trabalho, sem paga), `estuda ITEM`, `ferro PACIENTE`,
+  `paciencia`, `tempera`; na luta, `luta "Nome: fazer roda em ALVO"` e as outras palavras de 29.4; SÓ O MESTRE: `licao CHAVE "como"`, e o estalo e a subida da gente nas notas do turno.
+- A fala (REGRAS 30; a resposta 5a): o teste só no pedido que o jogador declara, em dois passos. `fala.py conta PID DEGRAU [jeito=] [caminho=]` mostra o degrau e a chance, sem rolar
+  (vai à mesa, e o jogador decide: a pergunta do turno); `fala.py pede PID DEGRAU "o quê"` só rola o pedido que acabou de ser mostrado (no turno seguinte, depois do código dele,
+  roda o `conta` de novo, que não rola nada, e o `pede`). O regateio, a caixa e a missão: `regateia|caixa|missao ... conta`, depois sem o `conta`. SÓ O MESTRE: `fala.py gente PID DEGRAU "o quê"`.
+  O Mestre nunca rola fala pelo personagem sem a ordem dele; a conversa comum segue pela opinião e pela memória.
+- O nível e os dons (REGRAS 31; a resposta 3a): `nivel.py ver` (a linha do nível). Com PONTOS POR PÔR e sem a ordem do par que os cubra, o Mestre faz a pergunta no 🎯 do turno (`nivel.py poe ATRIBUTO`),
+  ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. O ponto que o Couro de Bigorna
+  prende (a linha diz "espera o próximo nível": Força e Agilidade custam dois) NÃO vira pergunta: ele entra com o ponto do nível seguinte. O Couro ESCONDIDO não se nomeia
+  (nem o custo dobrado): ele se mostra, no mesmo evento ("há alguma coisa em NOME: o Couro de Bigorna ..."), na primeira vez que o fardo muda o que acontece com um ponto (a subida
+  que o prende, a ordem que pedia Força ou Agilidade e não foi, o ponto que gasta os dois, ou o `poe` em Força ou Agilidade sem os dois pontos: esse grava só a marca e diz o dom;
+  depois, recusa como sempre). `dons.py ver` · `dons.py juras` · `dons.py jura CHAVE testemunha=PID` ·
+  `dons.py desfaz ano|nucleo=ID` (o preço, no mesmo evento; o núcleo que está numa obra aberta não paga: `oficio.py larga OBRA` antes) · `dons.py vicio CHAVE,...` · `dons.py desejo CAMINHO "a frase"` · `dons.py alcunha tira NOME` (a boa). Na luta, a ordem que quebraria uma jura
+  para e pergunta (`Nome: recuar quebra`, `Nome: render quebra`, `grupo: recuar quebra|fica`); na estrada, na caça e na masmorra (a jura de quem vai junto também), `viagem.py fugir quebra`,
+  `caca.py fugir quebra`, `masmorra.py recuar quebra` e `masmorra.py atacar passagem quebra`. A ordem de render-se: `luta "Nome: render"` (quem o jogador comanda se rende já, antes de
+  qualquer um agir, e sai da luta vivo, prisioneiro: o que os vencedores fazem com ele é do Mestre; a um bicho, ninguém se rende).
+  SÓ O MESTRE: `nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"` (o feito do cânone) e `dons.py mestre [todos]` (os feitos primeiros deste mundo, com o "o primeiro a ..." de cada aberto
+  e, numa linha à parte, o dos já fechados; os dons raros: `todos`, de toda a gente viva; e a pista de cada dom raro, para o boato: uma de cada vez, nunca a lista). A MESA mostra no SÓ O MESTRE
+  só os nomes dos feitos ("(aberto)" nos abertos, o dono nos fechados) e a dica "(o que cada aberto pede: `dons.py mestre`)": o "o primeiro a ...", a linha dos fechados e as pistas
+  saem só no comando (a MESA tem de caber).
+  A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
+  O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.
+
+## A VOZ (a resposta 3a do jogador, Dia 59)
+Todo fato que o jogador tem direito de saber chega também como mensagem da VOZ, entre colchetes, no bloco 📢 A VOZ do turno, na ordem em que aconteceu.
+- **O que entra:** o que o personagem vê, ouve ou sente, e o que a parte do jogador da MESA mostra: a experiência ganha e a subida ("[+20 de experiência: 80 de 100.]", "[Nível 7.]", "[+1 em Força, pela sua ordem: 66.]"), o grau novo de maestria, a habilidade que nasce ou sobe, o dom que se mostra (a frase do motor), a alcunha, a jura e o preço dela, a peça que nasce ou muda de mão, a missão tomada, cumprida ou perdida, o pedido ganho ou perdido, a notícia que chegou, o feito primeiro que ele fechou.
+- **As janelas:** a peça que nasce ou entra na mão dele sai na JANELA DA PEÇA (um bloco de código com o nome, a categoria, a durabilidade, os efeitos e o que pede: do `oficio.py efeito ITEM` e da linha da MESA); a missão tomada ou oferecida, na JANELA DA MISSÃO (o quê, onde, o prazo, a paga, quem posta e o custo da falha: do `missoes.py ver`); a subida de nível, e quando o jogador pedir, na JANELA DA FICHA (o bloco "Você" da MESA).
+- **Os números saem do script:** a VOZ copia o número do comando ou da MESA; nunca faz conta de cabeça.
+- **O oculto segue oculto:** a rolagem que o personagem não pode saber sai como "[rolagem oculta]"; o dom escondido, o segredo da frente e tudo o que só o SÓ O MESTRE diz nunca entram; a VOZ não anuncia o que não aconteceu à vista (a falta de um dom também é segredo).
+- **O tom:** curto, no presente, uma mensagem por fato, em português; sem nome de jogo ou de sistema de fora.
+- A outra metade da resposta 3a, a MISSÃO OCULTA (o pedido de confiança de cada pessoa com nome e o segredo de alguns lugares, selados pela semente; abrem quando a confiança e o feito batem), é desenhada, construída e medida com a fase 4, as classes (DESENHO 12.7). **Para voltar:** tirar esta seção e o bloco 📢 do turno.
+
+## A CENA E O MUNDO (o jogador, Dia 74: "por que as cenas estão pequenas? e o mundo dá resumido")
+O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os fatos; a cena e o mundo contam).
+- **A CENA:** cada dia que importa ganha a sua vinheta (o lugar, a luz, o barulho; quem estava; uma fala de cada pessoa com nome que aparece; o que o personagem sente ou pensa). Os dias de rotina não somem num "seis dias de bancada": cada um ganha ao menos duas ou três frases que mostrem alguma coisa (uma conversa, um rosto, um cheiro, um pequeno acaso). O dado entra na cena (o ferro que canta ou trinca, a peça que sai torta ou limpa), e não só no 🎲. Num turno de vários dias, a CENA tem de 6 a 12 parágrafos.
+- **🌍 O MUNDO:** um bloco próprio do turno. Cada notícia que chegou vira um parágrafo, e não uma linha de lista: de onde veio, quem a trouxe, o que se diz na estalagem e no mercado, o que muda para quem vive ali. A gente com nome do lugar aparece viva (o que Simão, Tomé, Nuno, Gilela e os outros fazem nesses dias), e os rivais que passam ganham rosto. De 3 a 8 parágrafos. O oculto segue oculto: só o que o personagem pode ver ou ouvir, sem nada do SÓ O MESTRE (o dono de uma frente, o dom de alguém, o plano de um rival).
+- **Para voltar:** tirar esta seção (a VOZ e o formato ficam).
+
+## O MAPA E A HISTÓRIA (o jogador, Dia 85: "queria ver um mapa do mundo"; "o mundo deve ter uma história antes do meu personagem ter nascido")
+- **O mapa:** `python3 mapa.py` escreve `mundo/MAPA.svg` (os povoados pelo tamanho, as estradas com os blocos e o perigo, os ermos, as masmorras junto do vizinho, a estrela onde o personagem está, o ✓ onde já esteve). Só o público: nem frente, nem dragão, nem o que há numa masmorra. Refazer quando o personagem andar estrada nova, e mandar ao jogador quando ele pedir.
+- **A história:** `python3 historia_publica.py` escreve `mundo/HISTORIA.md` (os reinos, a linha do tempo, as guerras, as casas e a linhagem, as lendas, as pestes e as fomes, os lugares). Fica fora o que a crônica marca `ruína` (a origem das masmorras), `peça` (os mestres ferreiros e as peças de nome: Ferord falhou duas vezes ao perguntar, nos Dias 25 e 26) e `feito` (o primeiro de cada feito), e a peça que ficou com o corpo da lenda. Dois blocos são do Mestre e sobrevivem quando o livro é refeito: a história contada (`MESTRE:contada`) e o que o personagem já ouviu (`MESTRE:ouviu`). O que ele ouvir de novo (das peças, das masmorras, dos mestres) entra no bloco `ouviu`, com quem contou e o dia.
+
+## O que o Mestre lembra
+- O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
+- O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
+- A semente que reprova no banco do ano não vira save; o mundo de verdade é a semente 5.

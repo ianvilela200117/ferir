@@ -12,6 +12,7 @@
     (1 bloco por dia: no santuário enche, fora dele, metade); o druida, em dobro no ermo e a metade entre muros; a bruxa, sozinha só até a metade (o resto, pago).
     A maldição do passo 4 não deixa a Mana voltar.
   LANÇAR FORA DA LUTA: a cura (1d8 × 6 × 3^(categoria do foco − ferida mais funda), dentro do teto do dia), a bênção antes da luta, a seiva (dobra a cura da noite).
+    (A conferência do Dia 59) Quem jurou o Sangue no Feitiço não paga Mana nem precisa dela: abre a ferida leve no braço, e a cura sai com 2d8. Os ritos seguem pedindo Mana.
   OS RITOS (1 bloco leve cada): a prece; LER (a maldição, o dom ou a peça: quem sabe "ler", ou a fé de Treinado); quebrar a maldição (maldicao.py rito); a PRAGA
     (a bruxa, pelo toque: Conjuração contra a Firmeza); a água benta e a bênção da arma (no santuário). TRATAR a ferida (o ofício cura: 1 bloco e 1 remédio, um por
     dia: soma um dia de repouso às feridas). O SERVIÇO de pessoa a pessoa: o PERSONAGEM paga a quem presta (a prata muda de mão); a gente do mundo não procura serviço
@@ -31,7 +32,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py praga ALVO [tipo=míngua] ["Nome"]  a bruxa roga uma praga pelo toque (rito de 1 bloco; a dívida sobe a categoria mais 1)
   python3 magia_mundo.py agua N                             o clérigo benze N de água (num santuário; cada uma: 1 de erva Comum e 2 de Mana)
   python3 magia_mundo.py benzer ARMA [paga=N]               o clérigo benze uma arma (num santuário): conta inteira contra o que não tem corpo por 7 dias
-  python3 magia_mundo.py tratar PACIENTE [paga=N]           trata as feridas de alguém (1 bloco, 1 remédio; um tratamento por paciente por dia)
+  python3 magia_mundo.py tratar PACIENTE [paga=N] [e=OUTRO] trata as feridas de alguém (1 bloco, 1 remédio; um tratamento por paciente por dia; o Trato de Campo do Perito: dois no bloco)
   python3 magia_mundo.py jornal N                           N blocos a serviço do santuário (o salário da mão de fé, até a jornada)
   python3 magia_mundo.py compra BEM N de=QUEM [preco=P]     compra de pessoa a pessoa o que alguém leva (o veneno de lâmina, que a loja não negocia: é crime)
   python3 magia_mundo.py santuario NIVEL|nada "como foi"    o Mestre registra o santuário do lugar (0 a 4)
@@ -135,14 +136,15 @@ def lancador(E, pid, f, fora_ok=False):
     pq = poder(E, p, t)
     if pq: sys.exit(f"{p['nome']} não tem o poder: {pq}")
     custo = T.FEITICOS[f]['mana']
-    if estado.mana(p) < custo: sys.exit(f"{_nf(f).capitalize()} custa {custo} de Mana; {p['nome']} tem {diz_mana(p)}")
+    import dons                                             # (a conferência do Dia 59) o feitiço do `lancar` (fora_ok) de quem jurou o Sangue no Feitiço não pede Mana: paga com o braço. O rito, sim
+    if estado.mana(p) < custo and not (fora_ok and dons.jura(p) == 'sangue_feitico'): sys.exit(f"{_nf(f).capitalize()} custa {custo} de Mana; {p['nome']} tem {diz_mana(p)}")
     return p
 
 
 def sobe(E, pid, t):
     """a maestria de uma tradição (ou da cura) sobe pela tabela das armas (40, 160, 500, 1.500 blocos), vezes o talento, até o teto dele; de Mestre para cima, com um FEITO
     que o Mestre registra (marca.feito_TRADICAO)"""
-    p = E['gente'][pid]; tem = mao(p, t); bl = (p.get('treino') or {}).get(t, 0); txt = ''
+    p = p0 = E['gente'][pid]; tem = mao(p, t); bl = (p.get('treino') or {}).get(t, 0); txt = ''; sob = ''; gns = []
     for grau in sorted(M.MAESTRIA_BLOCOS):
         quer = talento.pede(p, t, M.MAESTRIA_BLOCOS, grau)
         if grau <= tem: continue
@@ -151,9 +153,12 @@ def sobe(E, pid, t):
             break
         if bl < quer: continue
         if grau >= M.MAESTRIA_FEITO and (p.get('marca') or {}).get(f'feito_{t}', 0) < grau: txt = f' (tem os blocos para {T.MAESTRIAS[grau]} em {t}; falta o feito)'; break
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + t, 'poe', grau]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {t}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {t}'
-    return txt
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, t, grau); gns += gn
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + t, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {t}")
+        p = E['gente'][pid]; tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {t}'
+    fr_n = __import__('nivel').frase_de(E, pid, p0, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 def _junto(E, pid, alvo):
@@ -335,9 +340,11 @@ def bloco(E, pid, esforco, dorme):
 
 def _volta(p, mx, m, esforco, dorme, tipo):
     """a Mana que UM bloco devolve fora da luta, da Mana `m` de agora (máxima `mx`): dormindo um quarto da máxima, descansando um oitavo, acordado e leve 1, pesado nada;
-    o druida em dobro no ermo e a metade entre muros (`tipo`: o tipo do lugar onde está); a bruxa, sozinha só até a metade. O clérigo, nunca (só a prece)."""
+    o druida em dobro no ermo e a metade entre muros (`tipo`: o tipo do lugar onde está); a bruxa, sozinha só até a metade. O clérigo, nunca (só a prece).
+    (A parte 2, fase 3: quem jurou o SANGUE NO FEITIÇO, nunca: a Mana dele só volta pela poção e pelo rito, a prece e o rito no escuro, DESENHO 7.8.)"""
+    import dons
     tr = p.get('tradicao')
-    if m >= mx or tr == 'fé': return 0
+    if m >= mx or tr == 'fé' or dons.jura(p) == 'sangue_feitico': return 0
     q = max(1, _arred(mx * W.MANA_DORME)) if dorme else max(1, _arred(mx * W.MANA_DESCANSO)) if esforco == 'descanso' else W.MANA_ACORDADO.get(esforco, 0)
     if tr == 'verde':
         if tipo == 'ermo': q = _arred(q * W.MANA_ERMO)
@@ -427,16 +434,19 @@ def lancar(E, pid, f, alvo=None, paga_=None):
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + dict(quebrar='maldicao.py rito ALVO quem=ID').get(f.split('-')[0], f'magia_mundo.py {f} ...') + '`')
     if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
     p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = T.FEITICOS[f]['mana']
-    if f == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): a cura não faria nada (a Mana fica)")
+    import dons, tabelas_dons as TD
+    sangue = dons.jura(p) == 'sangue_feitico'               # (a conferência do Dia 59) A JURA DO SANGUE NO FEITIÇO fora da luta, como na luta: o feitiço não tira Mana, abre a ferida leve no braço; a cura, um degrau de dado acima
+    if f == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): a cura não faria nada ({'o braço fica' if sangue else 'a Mana fica'})")      # (o conserto F) o jurado não pagaria Mana
     preco = preco_servico(E, q, pid, W.SERVICO['cura' if f == 'cura' else 'bencao'], paga_)
-    ef = [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco)
+    ef = [['ferida', pid, 'abre', 'braços', False] if sangue else ['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco)
     if p.get('tradicao') == 'pacto' and T.FEITICOS[f]['de'] == 'pacto' and T.FEITICOS[f]['grau'] in W.DIVIDA_GRAU: ef.append(['pessoa', pid, 'divida', 'soma', W.DIVIDA_GRAU[T.FEITICOS[f]['grau']]])
     para = '' if q == pid else f" em {b['nome']}"
     if f == 'cura':
-        c = cat_foco(E, pid, t); dado = d(8); bruto = int(T.cura(dado, c, b.get('funda'))); teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado'))
+        dd = TD.SANGUE_DADO['1d8'] if sangue else '1d8'; nd, fd = (int(x) for x in dd.split('d'))
+        c = cat_foco(E, pid, t); dado = sum(d(fd) for _ in range(nd)); bruto = int(T.cura(dado, c, b.get('funda'))); teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado'))
         cura = max(0, min(bruto, teto, estado.pv_max(b) - b['pv']))
         if cura: ef += [['pessoa', q, 'pv', 'soma', cura], ['pessoa', q, 'marca.curado', 'poe', dict(dia=dia, n=estado.hoje(E, b, 'curado') + cura)]]
-        txt = f"{p['nome']} lança cura{para}: 1d8 = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}) = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"
+        txt = f"{p['nome']} lança cura{para}: {dd} = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}) = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"
     elif f == 'bênção':
         ef.append(['pessoa', q, 'marca.bencao', 'poe', dict(ate=estado.agora(E) + W.BENCAO_DURA, por=pid)])
         txt = f"{p['nome']} benze {b['nome']}: a bênção vale na luta que abrir até o fim do bloco seguinte"
@@ -444,7 +454,7 @@ def lancar(E, pid, f, alvo=None, paga_=None):
         ef.append(['pessoa', q, 'marca.seiva', 'poe', estado.agora(E) + M.BLOCOS_DIA])
         txt = f"{p['nome']} dá seiva a {b['nome']}: a cura dos próximos blocos dormidos (até um dia) vale em dobro"
     estado.aplica(E, 'servico' if preco else 'lancar', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{p['nome']} lança {_nf(f)}{para}" + (f" (por {preco} de prata)" if preco else ''))
-    return txt + f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}" + (f". {b['nome']} pagou {preco} de prata" if preco else '') + sobe(E, pid, t)
+    return txt + (f". {p['nome']} paga com o sangue do braço (a Jura do Sangue no Feitiço: uma ferida leve, sem Mana)" if sangue else f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}") + (f". {b['nome']} pagou {preco} de prata" if preco else '') + sobe(E, pid, t)
 
 
 # ---------- os ritos ----------
@@ -472,7 +482,9 @@ def ler(E, pid, o_que, alvo=None, paga_=None):
     else:
         q = _junto(E, pid, alvo or pid); b = E['gente'][q]
         if o_que == 'maldicao': ef += [['maldicao', q, m['id'], 'sabe', 2] for m in b.get('maldicoes') or [] if isinstance(m, dict) and m.get('sabe', 0) < 2]
-        elif o_que == 'dom': ef += talento.mostra(E, q)
+        elif o_que == 'dom':
+            import dons
+            ef += talento.mostra(E, q) + dons.ler(E, q)                # (a parte 2, fase 3) o dom raro escondido também se mostra
         else: sys.exit('lê-se: maldicao, dom ou peca')
     preco = preco_servico(E, q, pid, W.SERVICO['ler'], paga_)
     _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'treino.' + t, 'soma', 1]] + _paga(E, q, pid, preco) + ef, f"{p['nome']} faz o rito de ler" + (f" (por {preco} de prata)" if preco else ''), com=(q,))
@@ -487,6 +499,10 @@ def ler(E, pid, o_que, alvo=None, paga_=None):
         ms = [maldicao.diz(E, q, m) for m in b.get('maldicoes') or [] if isinstance(m, dict)]
         return '\n'.join(ms) if ms else f"{b['nome']} não tem maldição: o que pesa é outra coisa."
     ds = talento.doms(b)
+    import dons
+    k = dons.raro(b); rr = f"{dons.nome_raro(k)} ({dons.TD.RAROS[k]['faz']}; o fardo: {dons.TD.RAROS[k]['fardo']})" if k else ''
+    if rr and ds: return f"{b['nome']} tem um dom: " + '; '.join(talento.frase_dom(c, g) for c, g in ds.items()) + f". E um dom raro: {rr}."
+    if rr: return f"{b['nome']} não tem dom de caminho, mas tem um dom raro: {rr}."
     return (f"{b['nome']} tem um dom: " + '; '.join(talento.frase_dom(c, g) for c, g in ds.items())) if ds else f"{b['nome']} não tem dom nenhum."
 
 
@@ -533,27 +549,52 @@ def benzer(E, pid, iid, paga_=None):
     return f"{p['nome']} benze {it['nome']}: por 7 dias a arma conta inteira contra o que não tem corpo." + (f" {E['gente'][q]['nome']} pagou {preco} de prata." if preco else '')
 
 
-def tratar(E, pid, paciente, paga_=None):
+def tratar(E, pid, paciente, paga_=None, segundo=None):
     """TRATAR (o ofício cura; 1 bloco leve e 1 remédio; um tratamento por paciente por dia): soma 1 dia de repouso a todas as feridas dele (o dom da cura soma meio por grau,
-    e se mostra no primeiro tratamento). O remédio sai da carga do paciente, ou da de quem trata (que cobra o preço de base dele); quem é tratado paga o serviço."""
+    e se mostra no primeiro tratamento). O remédio sai da carga do paciente, ou da de quem trata (que cobra o preço de base dele); quem é tratado paga o serviço.
+    (a parte 2, fase 2) O TRATO DE CAMPO do Perito em diante trata DOIS no mesmo bloco (`segundo`: `tratar PACIENTE e=OUTRO`), cada um com o remédio e o preço dele; a Mão que
+    Esquenta anda por paciente (o segundo já leva a do primeiro); a marca é uma por dia (a cena do tratamento)."""
     import tabelas_mercado as C
-    p = estado.presente(E, pid, 'tratar aqui'); q = _junto(E, pid, paciente); b = E['gente'][q]; dia = E['relogio']['dia']
-    if not b['feridas']: sys.exit(f"{b['nome']} não tem ferida aberta")
-    quer = W.TRATAR_MAO[1] if any(f['grave'] for f in b['feridas']) else W.TRATAR_MAO[0]
-    if mao(p, 'cura') < quer: sys.exit(f"tratar {'ferida grave' if quer == W.TRATAR_MAO[1] else 'ferida'} pede mão de cura de {T.MAESTRIAS[quer]}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, 'cura')]}")
-    if (b.get('marca') or {}).get('tratado_dia') == dia: sys.exit(f"{b['nome']} já foi tratado hoje: um tratamento por dia")
-    de = q if (b.get('carga') or {}).get('remédio', 0) >= 1 else pid if (p.get('carga') or {}).get('remédio', 0) >= 1 else None
-    if de is None: sys.exit(f"tratar gasta 1 remédio, e nem {p['nome']} nem {b['nome']} levam (a loja vende; a botica faz)")
-    preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
-    dom = talento.dom(p, 'cura'); dias = W.TRATAR + W.TRATAR_DOM * dom
-    ef = [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)
+    import habilidade
+    p = estado.presente(E, pid, 'tratar aqui'); dia = E['relogio']['dia']
+    tr = habilidade.trato(E, pid)                           # (a parte 2, fase 2) o Trato de Campo: soma repouso; do Perito, dois por bloco; do Mestre, a ferida grave pede só a mão de Treinado
+    qs = [_junto(E, pid, paciente)] + ([_junto(E, pid, segundo)] if segundo else [])
+    if segundo and not tr['dois']: sys.exit(f"tratar dois no mesmo bloco pede o Trato de Campo do Perito em diante ({p['nome']} {'não o tem' if not habilidade._reg(E, pid, 'trato') else 'o tem abaixo do Perito'})")
+    if len(set(qs)) < len(qs): sys.exit('dois pacientes, duas pessoas')
+    esq = habilidade.esquenta_pilha(E, pid); dom = talento.dom(p, 'cura'); ef = []; feitos = []; remedios = {}
+    for i, q in enumerate(qs):
+        b = E['gente'][q]
+        if not b['feridas']: sys.exit(f"{b['nome']} não tem ferida aberta")
+        quer = W.TRATAR_MAO[1] if any(f['grave'] for f in b['feridas']) else W.TRATAR_MAO[0]
+        if tr['grave_treinado'] and quer > W.TRATAR_MAO[0]: quer = min(quer, 4)
+        if mao(p, 'cura') < quer: sys.exit(f"tratar {'ferida grave' if quer == W.TRATAR_MAO[1] else 'ferida'} pede mão de cura de {T.MAESTRIAS[quer]}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, 'cura')]}")
+        if (b.get('marca') or {}).get('tratado_dia') == dia: sys.exit(f"{b['nome']} já foi tratado hoje: um tratamento por dia")
+        tem = lambda x: (E['gente'][x].get('carga') or {}).get('remédio', 0) - remedios.get(x, 0)
+        de = q if tem(q) >= 1 else pid if tem(pid) >= 1 else None
+        if de is None: sys.exit(f"tratar gasta 1 remédio, e nem {p['nome']} nem {b['nome']} levam (a loja vende; a botica faz)")
+        remedios[de] = remedios.get(de, 0) + 1
+        preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
+        e_ = esq if i == 0 else dict(n=esq['n'] + 1, dias=habilidade.H.ESQUENTA_DIAS * min(habilidade.H.num('esquenta', 'pilha', habilidade.grau_de(habilidade._reg(E, pid, 'esquenta'))), esq['n'] + 1)) if habilidade._reg(E, pid, 'esquenta') else esq
+        dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias']
+        ef += [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)
+        ef += habilidade.marca_tratar(E, pid, b, e_, tr, marca=(i == 0))
+        feitos.append((q, b, preco, dias, e_))
     if dom: ef += talento.mostra(E, pid)
-    n, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} trata as feridas de {b['nome']}" + (f" (por {preco} de prata)" if preco else ''))
+    junto = tuple(q for q in qs if q != pid)
+    n, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=junto, texto=f"{p['nome']} trata as feridas de " + ' e de '.join(b['nome'] for _, b, _, _, _ in feitos) + (f" (por {sum(x[2] for x in feitos)} de prata)" if any(x[2] for x in feitos) else ''))
     if not n: sys.exit(f"o tratamento não se fez: {pq}")
-    b = E['gente'][q]; sararam = sum(1 for x in ef if x[:1] == ['ferida'] and x[2] == 'sara')
-    out = f"{p['nome']} trata {b['nome']}: as feridas ganham {f'{dias:g}'.replace('.', ',')} {'dia' if dias == 1 else 'dias'} de repouso" + (f"; {tantos(sararam, 'ferida sara', 'feridas saram')}" if sararam else '')
+    partes = []
+    for q, b0, preco, dias, e_ in feitos:
+        b = E['gente'][q]; sararam = sum(1 for x in ef if x[:2] == ['ferida', q] and x[2] == 'sara')
+        t = f"{p['nome']} trata {b['nome']}: as feridas ganham {f'{dias:g}'.replace('.', ',')} {'dia' if dias == 1 else 'dias'} de repouso" + (f"; {tantos(sararam, 'ferida sara', 'feridas saram')}" if sararam else '')
+        if e_['dias'] or tr['dias']: t += ' (' + ' e '.join(x for x in (f"a Mão que Esquenta +{f'{e_['dias']:g}'.replace('.', ',')}" if e_['dias'] else '', f"o Trato de Campo +{f'{tr['dias']:g}'.replace('.', ',')}" if tr['dias'] else '') if x) + ')'
+        partes.append(t + (f"; {b['nome']} pagou {preco} de prata" if preco else ''))
+    out = '. '.join(partes) + (f" (o Trato de Campo: os dois no mesmo bloco)" if segundo else '')
+    sb = habilidade.sobe(E, pid)
+    if sb: out += '. ' + '; '.join(sb)
     if dom and talento.visto(E['gente'][pid]): out += f". As mãos de {p['nome']} fecham a ferida mais depressa do que deviam: é um dom."
-    return out + (f". {b['nome']} pagou {preco} de prata" if preco else '') + sobe(E, pid, 'cura') + (f'. PAROU: {pq}' if pq else '.')
+    fim = sobe(E, pid, 'cura') + (f'. PAROU: {pq}' if pq else '.')
+    return out + (fim[1:] if out.endswith('.') and fim.startswith('.') else fim)      # (o conserto H) a frase do dom já fecha com ponto: o do fim (ou o '. ' do grau, do PAROU) não se repete; antes, 'é um dom..'
 
 
 def compra(E, pid, bem, n, de, preco=None):
@@ -702,7 +743,7 @@ def main(a=None):
     elif pos[0] == 'praga': out = praga(E, pid, pos[1] if len(pos) > 1 else falta('diga em quem', 'praga tome'), tipo=op.get('tipo', 'míngua'), nome=pos[2] if len(pos) > 2 else None)
     elif pos[0] == 'agua': out = agua(E, pid, num(1, 'agua 2'))
     elif pos[0] == 'benzer': out = benzer(E, pid, pos[1] if len(pos) > 1 else falta('diga a arma', 'benzer i0007'), paga_=op.get('paga'))
-    elif pos[0] == 'tratar': out = tratar(E, pid, pos[1] if len(pos) > 1 else falta('diga quem tratar', 'tratar eu'), paga_=op.get('paga'))
+    elif pos[0] == 'tratar': out = tratar(E, pid, pos[1] if len(pos) > 1 else falta('diga quem tratar', 'tratar eu'), paga_=op.get('paga'), segundo=op.get('e'))
     elif pos[0] == 'compra':
         if len(pos) < 3 or not op.get('de'): falta('diga o bem, quantos e de quem', 'compra veneno:1 1 de=quiteria preco=40')
         out = compra(E, pid, pos[1], pos[2], op['de'], preco=op.get('preco'))

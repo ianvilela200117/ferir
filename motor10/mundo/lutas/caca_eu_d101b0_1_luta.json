@@ -1,0 +1,1121 @@
+{
+ "r": 1,
+ "L": [
+  {
+   "nome": "Ferord",
+   "nivel": 9,
+   "maestria": 2,
+   "pvmax": 114,
+   "folmax": 9,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 5,
+   "percep_b": 4,
+   "agil_b": 5,
+   "forca_b": 6,
+   "dormem": [],
+   "pv": 114,
+   "fol": 3,
+   "arma": {
+    "nome": "Martelo Incomum de Ferord",
+    "cat": 1,
+    "dado": "1d10",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 3,
+    "acerto": 6.75,
+    "aparo": 4,
+    "folego": 3,
+    "fmult": 1.18,
+    "efeitos": {
+     "critico_19": true
+    },
+    "item": "p1"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "as mãos",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.75,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.18,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "item": "p2"
+   },
+   "partes": {
+    "tronco": {
+     "nome": "Malha de Ferord",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p3"
+    },
+    "braços": {
+     "nome": "Malha de Ferord",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p3"
+    },
+    "pernas": {
+     "nome": "Malha de Ferord",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p3"
+    },
+    "cabeça": {
+     "nome": "Elmo de Malha de Ferord",
+     "cat": 0,
+     "material": "malha",
+     "rd": 1.0,
+     "item": "p4"
+    }
+   },
+   "fontes": [
+    {
+     "item": "p3",
+     "efeitos": {}
+    },
+    {
+     "item": "p4",
+     "efeitos": {
+      "devolve": 0.15,
+      "couraca": 0.05
+     }
+    }
+   ],
+   "nuas": [],
+   "def_fixa": 25.5,
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 0,
+   "id": "eu",
+   "controla": true,
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 12,
+   "mana": 12,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "tracos": [],
+   "atributos": {
+    "Força": 67,
+    "Agilidade": 50,
+    "Vigor": 56,
+    "Vontade": 50,
+    "Percepção": 45,
+    "Afinidade": 75
+   },
+   "afin_b": 7,
+   "pena": 0,
+   "benzido": false,
+   "guarda_p": null,
+   "pena_laco": 0,
+   "cat_corpo": 0,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "fx": {
+    "devolve": 0.15,
+    "couraca": 0.05
+   },
+   "firmeza0": 26.5,
+   "firmeza": 28.5,
+   "hab": {
+    "reparo": 0
+   },
+   "dons": {
+    "raro": null,
+    "visto": false,
+    "raro_n": 0,
+    "jura": null,
+    "feitos": [],
+    "vicios": [
+     "olho_fogo"
+    ]
+   },
+   "rende": {
+    "i0677": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i0731": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i0753": {
+     "cat": 0,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    }
+   },
+   "lado": "A",
+   "x": 0,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [
+    [
+     "corça 1",
+     false
+    ]
+   ],
+   "ini": 27,
+   "pv_visto": 114,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "moral": "testa",
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": true,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "guarda": null,
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false
+  },
+  {
+   "nome": "corça 1",
+   "nivel": 4,
+   "maestria": 0,
+   "pvmax": 91,
+   "folmax": 10,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 7,
+   "agil_b": 7,
+   "forca_b": 4,
+   "dormem": [],
+   "bicho": "corça",
+   "tamanho": "médio",
+   "tracos": [],
+   "ocupa": 1,
+   "cerco": [
+    4,
+    2
+   ],
+   "coragem": -6,
+   "pv": -32,
+   "fol": 6,
+   "arma": {
+    "nome": "casco Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.75,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.12,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "casco Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.75,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.12,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "armas_corpo": [
+    {
+     "nome": "casco Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "impacto",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.75,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.12,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p5"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p5",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 28.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": 1,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 45,
+    "Agilidade": 70,
+    "Vigor": 45,
+    "Vontade": 30,
+    "Percepção": 70,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "morto",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": "Ferord",
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [
+    [
+     "Ferord",
+     false
+    ]
+   ],
+   "ini": 39,
+   "pv_visto": 91,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 2,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": 1,
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false,
+   "feriram": [
+    "Ferord"
+   ],
+   "levou": 1
+  },
+  {
+   "nome": "corça 2",
+   "nivel": 4,
+   "maestria": 0,
+   "pvmax": 91,
+   "folmax": 10,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 7,
+   "agil_b": 7,
+   "forca_b": 4,
+   "dormem": [],
+   "bicho": "corça",
+   "tamanho": "médio",
+   "tracos": [],
+   "ocupa": 1,
+   "cerco": [
+    4,
+    2
+   ],
+   "coragem": -6,
+   "pv": 91,
+   "fol": 10,
+   "arma": {
+    "nome": "casco Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.75,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.12,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p6"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "casco Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.75,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.12,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p6"
+   },
+   "armas_corpo": [
+    {
+     "nome": "casco Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "impacto",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.75,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.12,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p6"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p6",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 28.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 45,
+    "Agilidade": 70,
+    "Vigor": 45,
+    "Vontade": 30,
+    "Percepção": 70,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 3,
+   "estado": "fugiu",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [
+    "metade_caiu"
+   ],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 24,
+   "pv_visto": 91,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 1,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 0,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": -1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "moral_r": [
+    1,
+    "metade_caiu"
+   ]
+  }
+ ],
+ "itens": {
+  "p1": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Martelo Incomum de Ferord",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "critico_19"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 18: Ferord forjou em Pedra Velha",
+    "Dia 24: pela regra nova da obra-prima (REGRAS 7.15), a obra que passou por 40 é obra-prima; o Incomum leva 1 efeito",
+    "Dia 25: Ferord deu à peça de obra-prima o efeito: o 19 também é crítico"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "martelo",
+   "feito_por": "eu",
+   "dia": 18,
+   "id": "i0677",
+   "uso": "arma"
+  },
+  "p2": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "as mãos",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": null,
+   "familia": "punho"
+  },
+  "p3": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "Malha de Ferord",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 58: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu",
+   "dia": 58,
+   "teto_efeitos": 4,
+   "id": "i0731",
+   "uso": "veste"
+  },
+  "p4": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Elmo de Malha de Ferord",
+   "dur": [
+    9,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "devolve",
+     "cheio": true
+    },
+    {
+     "chave": "couraca"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 74: Ferord forjou em Vale do Corvo (a soma: 51; a obra era de matéria Incomum); faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)",
+    "Dia 79: Ferord deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)",
+    "Dia 79: Ferord deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu",
+   "dia": 74,
+   "teto_efeitos": 2,
+   "id": "i0753",
+   "uso": "veste"
+  },
+  "p5": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de corça 1",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  },
+  "p6": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de corça 2",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  }
+ },
+ "lugar": {},
+ "tempo": [
+  "escuro"
+ ],
+ "log": [
+  "— RODADA 1 —",
+  "  corça 1 avança (2 casas)",
+  "  corça 1 golpeia Ferord mirando a fresta: 0,75 contra 29,5, erra",
+  "  corça 1 golpeia Ferord mirando a fresta: 10,75 contra 29,5, erra",
+  "  Ferord golpeia corça 1: 12,75 contra 28,5, erra",
+  "  Ferord golpeia corça 1: 35,75 contra 28,5, patas de trás: 123 (0/91)",
+  "    ☠ corça 1 MORRE",
+  "    corça 2 FOGE (metade dos seus caiu: 9 contra 26)"
+ ],
+ "paradas": [],
+ "fim": "A",
+ "ordens": {
+  "Ferord": {
+   "acao": "atacar",
+   "alvo": null
+  }
+ },
+ "surpresa": null,
+ "quieto": false,
+ "fila": [],
+ "comecou": true,
+ "usadas": [
+  "p5",
+  "p3",
+  "p4",
+  "p1"
+ ],
+ "sem_dano": 0,
+ "sem_parada": 1,
+ "dano_r": 1.3516483516483517,
+ "houve_parada": false,
+ "fechada": 1,
+ "avisos": [],
+ "ermo": [
+  "corça"
+ ],
+ "hab": true,
+ "carga_cabeca": false,
+ "dureza": {
+  "A": 2,
+  "B": 5
+ },
+ "mundo": true,
+ "luta_fechada": true
+}

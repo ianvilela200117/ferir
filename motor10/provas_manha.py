@@ -243,6 +243,14 @@ def _aprende_em_casa(g):
     return None, not estado.valida(E)
 
 
+def _mao(ef):
+    """(a parte 2, fase 3) os efeitos da mão, sem os do nível que vêm no mesmo evento quando o grau sobe (a experiência do grau novo, o vício do Treinado, a conta do dom desperto)"""
+    return [x for x in ef if not (x[0] == 'pessoa' and (x[2] in ('experiencia', 'pontos', 'nivel', 'vicio', 'dom_raro') or str(x[2]).startswith(('marca.xp_dia', 'marca.par', 'marca.desperta', 'marca.postos', 'marca.raro', 'atributos.'))))]
+
+
+def _xp(ef): return any(x[0] == 'pessoa' and x[2] == 'experiencia' for x in ef)         # (fase 3) o grau novo trouxe a experiência no mesmo evento
+
+
 def _aprende(n):
     R = {}
     bl = {g: _aprende_em_casa(g) for g in (0, 1, 2)}
@@ -252,11 +260,11 @@ def _aprende(n):
     ef = manha.treino(E, 'eu', TM.TREINO_BLOCO); mestre(E, ef); diz = manha.sobe(E, 'eu')
     R['o bloco da masmorra dá 1 de treino; com os blocos do Mestre, sem o feito, a mão não sobe'] = ef == [['pessoa', 'eu', 'treino.manha', 'soma', 1]] and manha.grau(E['gente']['eu']) == 4 and 'falta o feito' in diz
     e1 = manha.feito(E, 'eu', 1); mestre(E, e1); e2 = manha.feito(E, 'eu', 2); mestre(E, e2)
-    R['abrir uma Incomum não é o feito do Mestre; a Rara é, e a mão sobe no mesmo evento'] = e1 == [['pessoa', 'eu', 'marca.feito_manha', 'poe', 1]] and e2 == [['pessoa', 'eu', 'marca.feito_manha', 'poe', 2], ['pessoa', 'eu', 'maestria.manha', 'poe', 6]] and manha.grau(E['gente']['eu']) == 6
+    R['abrir uma Incomum não é o feito do Mestre; a Rara é, e a mão sobe no mesmo evento (com a experiência do grau novo)'] = e1 == [['pessoa', 'eu', 'marca.feito_manha', 'poe', 1]] and _mao(e2) == [['pessoa', 'eu', 'marca.feito_manha', 'poe', 2], ['pessoa', 'eu', 'maestria.manha', 'poe', 6]] and _xp(e2) and manha.grau(E['gente']['eu']) == 6
     mestre(E, [['pessoa', 'eu', 'treino.manha', 'poe', 1500]]); d2 = manha.sobe(E, 'eu'); e3 = manha.feito(E, 'eu', 3)
-    R['o Lendário pede a Épica'] = 'falta o feito' in d2 and e3 == [['pessoa', 'eu', 'marca.feito_manha', 'poe', 3], ['pessoa', 'eu', 'maestria.manha', 'poe', 8]] and manha.feito(E, 'eu', 1) == []
+    R['o Lendário pede a Épica'] = 'falta o feito' in d2 and _mao(e3) == [['pessoa', 'eu', 'marca.feito_manha', 'poe', 3], ['pessoa', 'eu', 'maestria.manha', 'poe', 8]] and manha.feito(E, 'eu', 1) == []
     E = PM.vila(); mestre(E, [['pessoa', 'eu', 'treino.manha', 'poe', 39]]); ef = manha.treino(E, 'eu', 1)
-    R['o bloco que fecha os 40 blocos já traz a mão (Iniciante)'] = ef == [['pessoa', 'eu', 'treino.manha', 'soma', 1], ['pessoa', 'eu', 'maestria.manha', 'poe', 2]]
+    R['o bloco que fecha os 40 blocos já traz a mão (Iniciante, com a experiência)'] = _mao(ef) == [['pessoa', 'eu', 'treino.manha', 'soma', 1], ['pessoa', 'eu', 'maestria.manha', 'poe', 2]] and _xp(ef)
     E = PM.vila(); mestre(E, [['pessoa', 'eu', 'talento', 'poe', {'manha': -2}], ['pessoa', 'eu', 'maestria.manha', 'poe', 2], ['pessoa', 'eu', 'treino.manha', 'poe', 1499]])
     ef = manha.treino(E, 'eu', 1); mestre(E, ef); d3 = manha.sobe(E, 'eu')
     R['o Negado para em Iniciante'] = ef == [['pessoa', 'eu', 'treino.manha', 'soma', 1]] and 'para em Iniciante' in d3

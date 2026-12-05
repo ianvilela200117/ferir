@@ -1,0 +1,22 @@
+Ferord compra 1 de metal Incomum por 21 de prata em Vale do Corvo. O preço do dia: 18,22 → 18,27.
+Dia 74, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 167 de prata
+Obra o0014 aberta: Elmo de Malha de Ferord (Incomum). Entraram 1 de metal Incomum.
+Ferord trabalha 2 blocos na obra o0014, Elmo de Malha de Ferord (Incomum): 2 de 3. PAROU: Ferord está com fome
+Dia 74, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 167 de prata
+Ferord come (fome 1; 166 de prata)
+Dia 74, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 166 de prata
+Ferord trabalha 1 bloco na obra o0014, Elmo de Malha de Ferord (Incomum): 3 de 3
+#1 Ferord, forjar Elmo de Malha de Ferord (Incomum): 5 e 5, +7 de Afinidade, +34 = 51 contra 55: FALHA
+  (o +34: maestria 4, matéria 15, martelo de forja 3, tenaz 3, oficina 3, preparo 6) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro)
+Ferord forja Elmo de Malha de Ferord: soma 51, a peça sai Comum; faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número). Entrou no Livro de Itens: i0753. 2 efeitos por escolher (1 cheio): `oficio.py efeito i0753` mostra o que cabe
++10 de experiência (90 de 100)
+Dia 74, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 166 de prata
+Ferord veste Elmo de Malha de Ferord (na cabeça); vai para a guarda: Elmo de Ferord.
+Ferord (nível 7, mão de Iniciante) · PV 111/111 · fôlego 9 · 2 ações (a mais: 1 pelo dobro do fôlego)
+  Martelo Incomum de Ferord: acerto +6,75 · 1d10 × 3 (impacto), força × 1,18 · 3 de fôlego por golpe
+  Defesa 29,5 · proteção: tronco 3 · braços 3 · pernas 3 · cabeça 1
+Dia 74, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 166 de prata
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 75, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 75, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 164 de prata
+Ferord descansa 1 bloco
+Dia 75, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 164 de prata

@@ -1,0 +1,5 @@
+#3 Ferord, tirar madeira Comum na Charneca dos Sinos: 18 e 17, +6 de Força, −2 do corpo = 39 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 10 de madeira Comum, 6 de comida, 2 de couro Comum, 1 de osso Comum.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 101, entardecer (16h) · verão · PV 114/114 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 316 de prata

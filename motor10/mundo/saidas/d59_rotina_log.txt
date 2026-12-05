@@ -1,0 +1,5 @@
+início (trabalho): Dia 59, bloco 2 · 6 de prata · forja 204 · o ensino {}
+Dia 59: prata 6 → 15 · forja 206 · o ensino 0 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+    notícia: - Dia 60 (de Ribeira do Lobo): O dragão queima um campo em Ribeira do Lobo
+    notícia: - Dia 60 (de Várzea Brava): Felícia conta da história: no ano 514, maskia, dos anões, quebrou o cerco de Pedra Verde.
+PAROU: 1 dia(s) de trabalho

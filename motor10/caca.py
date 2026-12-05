@@ -47,7 +47,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 caca.py luta ["Nome: ordem"] ["grupo: ordem"]  roda a luta aberta até a próxima parada (é o `ato.py luta roda`); no fim, faz as contas do despojo
   python3 caca.py sangue                                segue o rastro de sangue da presa que fugiu ferida (sem gastar bloco: é agora ou nunca)
   python3 caca.py deixar                                deixa o bicho e segue a procura (o que viu você pode investir)
-  python3 caca.py fugir                                 larga a caçada e volta (do bicho que viu você: Agilidade contra a dele)
+  python3 caca.py fugir [quebra]                        larga a caçada e volta (do bicho que viu você: Agilidade contra a dele; quem jurou o Corpo de Pedra, você ou quem vai junto: para e pergunta)
   python3 caca.py segue                                 segue a procura (ou a coleta) com os blocos que restam
   python3 caca.py volta                                 volta para casa: fecha a saída (com a luta acabada, faz antes as contas dela)
   python3 caca.py larga "por quê"                       SÓ O MESTRE: fecha a saída SEM as contas (o arquivo da luta se perdeu, a cena mudou); o resto entra por evento
@@ -128,6 +128,10 @@ def _vivo(E, pid):
 
 
 def _num(d): return {k: v for k, v in d.items() if isinstance(v, (int, float)) and not isinstance(v, bool)} if isinstance(d, dict) else {}
+def _vicio(p, k):
+    """(a parte 2, fase 3) o vício de ofício no teste: o rastro fresco (+1 no rastro), a mão que acha (+1 na coleta)"""
+    import tabelas_dons as TD
+    return {'rastro_fresco': TD.RASTRO_FRESCO, 'mao_acha': TD.MAO_ACHA}.get(k, 0) if k in (p.get('vicios') or []) else 0
 def mao(p, oficio='caça'): m = p.get('maestria'); return m.get(oficio, 0) if isinstance(m, dict) else 0             # a maestria no ofício (0 a 8)
 def saida(p): s = (p.get('marca') or {}).get('caca'); return s if isinstance(s, dict) and not s.get('de') else None    # a saída aberta que esta pessoa COMANDA, ou None
 def vai_com(p): s = (p.get('marca') or {}).get('caca'); return s.get('de') if isinstance(s, dict) else None             # de quem é a saída em que esta pessoa foi junto, ou None
@@ -276,7 +280,7 @@ def _dom_mostra(E, pid, r, ermo):
 
 def sobe(E, pid, oficio='caça'):
     """a maestria de caça (ou de coleta) sobe quando os blocos chegam; de Mestre para cima, só com o FEITO (marca.feito_OFICIO: a categoria mais alta que a mão já tirou)"""
-    p = E['gente'][pid]; tem = mao(p, oficio); bl = (p.get('treino') or {}).get(oficio, 0); txt = ''
+    p = p0 = E['gente'][pid]; tem = mao(p, oficio); bl = (p.get('treino') or {}).get(oficio, 0); txt = ''; sob = ''; gns = []
     tab, feito = (K.CACA_BLOCOS, K.FEITO_CACA) if oficio == 'caça' else (K.COLETA_BLOCOS, K.FEITO_COLETA)
     for grau in sorted(tab):
         quer = talento.pede(p, oficio, tab, grau)                         # os blocos vezes o talento (etapa da magia), até o teto dele
@@ -288,9 +292,12 @@ def sobe(E, pid, oficio='caça'):
         if grau in feito and p.get('marca', {}).get(f'feito_{oficio}', -1) < feito[grau]:
             o_que = f"ficar com a carcaça de um bicho {T.CATS[feito[grau]]} ou maior" if oficio == 'caça' else f"tirar matéria {FEM[feito[grau]]} com a própria mão"
             txt = f" (tem os blocos para {T.MAESTRIAS[grau]} em {oficio}; falta o feito: {o_que})"; break
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + oficio, 'poe', grau]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {oficio}")
-        p = E['gente'][pid]; tem = grau; txt = f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}'
-    return txt
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, oficio, grau); gns += gn
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.' + oficio, 'poe', grau]] + gn, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[grau]} em {oficio}")
+        p = E['gente'][pid]; tem = grau; sob += f'. MAESTRIA: {T.MAESTRIAS[grau]} em {oficio}'
+    fr_n = __import__('nivel').frase_de(E, pid, p0, gns) if gns else ''      # (a conferência do Dia 59) os graus de uma vez: as frases juntas, e a experiência de todos numa frase só (a subida e o dom que acordou)
+    return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
 # ---------- a saída ----------
@@ -412,7 +419,7 @@ def _bloco_caca(E, pid, L):
     contra = (rastro_contra(E, ermo, cv['especie']) if cv else K.RASTRO_BASE) + _tc_toca() if toca else rastro_contra(E, ermo, alvo)
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L)
@@ -497,7 +504,7 @@ def _bloco_coleta(E, pid, L):
     merenda(E, s['com'], L); p = E['gente'][pid]
     if pq and ato_caiu(pq, p): return _pausa(E, pid, pq, L) if s['restam'] > 0 else L.append(f'PAROU: {pq}.')        # caiu no sono no meio do bloco: não tirou nada
     contra = coleta_contra(E, ermo, bem); ha = int(coleta_de(E, ermo).get(bem, 0))
-    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(p, 'coleta') + talento.dom_visto(p, 'coleta'), quem=pid, **talento.kw(p, 'coleta')); m = r['total'] - contra
+    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha'), quem=pid, **talento.kw(p, 'coleta')); m = r['total'] - contra
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     q = coleta_rende(bem, m, ha)
     if q > 0:
@@ -572,6 +579,7 @@ def atacar(E, pid, inicio=None, vantagens=()):
 def _luta_abre(E, pid, ini, lugar, surp, vs, L):
     """monta o cenário (a casa: o caçador e quem veio junto; o outro lado: os bichos, tirados da contagem real) e chama o ato.luta_nova"""
     p = E['gente'][pid]; s = dict(saida(p)); enc = dict(s['encontro']); esp = enc['especie']; n = min(enc['n'], bichos_de(E, s['ermo']).get(esp, 0))
+    if surp == 'A' and 'cheiro_mato' in (p.get('vicios') or []) and (p.get('laco') or {}).get('ermo') == s['ermo']: surp = None      # (fase 3) o vício do cheiro do mato: no ermo do laço, o bicho não o surpreende
     if n < 1:                                               # não há mais nenhum (o Mestre mexeu na contagem no meio da saída): o encontro se desfaz
         s.update(fase='procura', encontro=None); _marca(E, pid, s, 'o bicho não está mais lá'); return _anda(E, pid, L + ['Não há mais nada ali.'])
     k = s['lutas'] + 1
@@ -607,21 +615,29 @@ def deixar(E, pid):
     return _anda(E, pid, L)
 
 
-def fugir(E, pid):
+def fugir(E, pid, quebra=False):
     """larga a caçada e volta. Do bicho que não viu o caçador, sem teste. Do que viu: ele pode vir atrás (a índole, mais o que a corrida chama); aí é Agilidade
-    contra a dele: quem passa, escapa; quem falha é alcançado, e luta colado e surpreendido."""
-    p, s, enc = _no_encontro(E, pid); esp = enc['especie']; n = enc['n']; L = []
+    contra a dele: quem passa, escapa; quem falha é alcançado, e luta colado e surpreendido. (Fase 3) Quem jurou o Corpo de Pedra: fugir quebra a jura, e o comando PARA e
+    pergunta antes de qualquer dado; `quebra` é o "quebro"."""
+    p, s, enc = _no_encontro(E, pid); esp = enc['especie']; n = enc['n']; L = []; fuga_ef = []
+    import dons, tabelas_dons as TD
+    grupo = [pid] + [c for c in s.get('com') or [] if c != pid and E['gente'].get(c, {}).get('estado') == 'vivo']      # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA nunca foge: a ordem não se recusa, para e pergunta
+    jura_ef, quebraram = dons.quebra_grupo(E, grupo, quebra, 'fugir', 'caca.py fugir quebra', '`caca.py atacar` ou `caca.py deixar`', 'fugiu do bicho')      # (a conferência do Dia 59) e a de quem vai junto também
+    L += [f"{x} quebra {dons.nome_jura('corpo_pedra')}." for x in quebraram]
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
             contra = K.FUGA_BASE + _E(esp)['atributos']['Agilidade'] // 10
-            r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
+            import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
+            pe = TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0
+            r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
+            if r['passou']: fuga_ef = dons.fuga_conta(E, pid, 0, vista=False, ja=jura_ef)       # passar no teste de fuga da caça é fuga que conta (uma por dia)
             if not r['passou']:
-                s = dict(s, encontro=dict(enc, viu='alcançado')); _marca(E, pid, s, f"{_nome(esp, n)} {_s(n, 'alcança', 'alcançam')} {p['nome']}")
+                s = dict(s, encontro=dict(enc, viu='alcançado')); _marca(E, pid, s, f"{_nome(esp, n)} {_s(n, 'alcança', 'alcançam')} {p['nome']}", mais=jura_ef)
                 return _luta_abre(E, pid, K.INICIO_ALCANCADO, {}, 'A', [], L + [f"{_nome(esp, n).capitalize()} {_s(n, 'ALCANÇA', 'ALCANÇAM')} {p['nome']}."])
             L.append(f"{p['nome']} escapa.")
         else: L.append(f"{_nome(esp, n).capitalize()} não {_s(n, 'vem', 'vêm')} atrás.")
     else: L.append(f"{p['nome']} recua sem que {_s(n, 'o bicho dê', 'os bichos deem')} por isso.")
-    s = dict(s, fase='procura', encontro=None); _marca(E, pid, s, f"{p['nome']} larga a caçada")
+    s = dict(s, fase='procura', encontro=None); _marca(E, pid, s, f"{p['nome']} larga a caçada", mais=jura_ef + fuga_ef)
     return volta(E, pid, L)
 
 
@@ -669,7 +685,7 @@ def acerta(E, pid):
             for k, q in b.items(): bens[k] = bens.get(k, 0) + q
         if nuc:
             como = TB.contrai(f"tirado de {_nome(esp)} por {E['gente'][leva]['nome']}" if leva else f"ficou na carcaça de {_nome(esp)}")
-            ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else ermo, **({} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: {como} {_em(E, ermo)}"])]); nucleos += 1
+            ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else ermo, **({'abatido': leva} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: {como} {_em(E, ermo)}"])]); nucleos += 1      # (fase 3) abatido: quem matou (o Laço de Núcleo)
     if leva:
         vez = 0                                             # a vez de quem recebe o que sobra da divisão: roda de um bem para o outro, a começar por quem comanda
         for k, v in bens.items():
@@ -968,7 +984,7 @@ def main(a=None):
     elif pos[0] == 'luta': R = luta_roda(E, pid, pos[1:])
     elif pos[0] == 'sangue': R = sangue(E, pid)
     elif pos[0] == 'deixar': R = deixar(E, pid)
-    elif pos[0] == 'fugir': R = fugir(E, pid)
+    elif pos[0] == 'fugir': R = fugir(E, pid, quebra='quebra' in pos[1:])
     elif pos[0] == 'segue': R = segue(E, pid)
     elif pos[0] == 'larga': R = larga(E, pid, pos[1] if len(pos) > 1 else '')
     else: R = volta(E, pid)

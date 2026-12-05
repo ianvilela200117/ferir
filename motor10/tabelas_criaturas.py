@@ -24,7 +24,7 @@ TRACOS = {
     'sem vida':  'não sangra, o veneno não pega e não foge; não cansa, mas não faz a ação a mais; a zero de PV se desfaz',
     'ossos':     f'o golpe de corte e o de ponta valem {TM.OSSOS:.0%}; o de impacto, inteiro: pede maça ou martelo',
     'dreno':     f'recupera em PV {TM.DRENO:.0%} do que o golpe do corpo tira',
-    'ardente':   f'quem golpeia de perto leva o fogo de volta ({T.devolve_max(0)} por categoria do corpo, a contar do Comum); a ferida que o corpo abre queima {TM.ARDENTE_RODADAS} rodadas, como a que sangra',
+    'ardente':   f'quem golpeia de perto leva o fogo de volta ({TM.ardente_fogo(0)} por categoria do corpo, a contar do Comum); a ferida que o corpo abre queima {TM.ARDENTE_RODADAS} rodadas, como a que sangra',
     'noturno':   'o escuro não tira nada do golpe nem do tiro',
 }
 def frase(t):
@@ -153,7 +153,8 @@ CHEFES = {
                              arma=('machado', 0), escudo=True, armadura=('malha', True), moral='firme',
                              encanto=dict(feitico='medo', grau=2), fases=[dict(abaixo=0.5, diz='entra em fúria e urra: os orcs urram com ele', brado=True)],
                              lacaios=[('orc', 'soldado', 2, dict(cat=2, nome='orc da guarda')), ('orc', 'soldado', 4, {}), ('orc', 'bruto', 2, {})], guarda=0,
-                             sabe='um orc mestre de armas com um machado Raro que ruge quando ele quer (o encanto do medo, uma vez por luta); ferido, urra, e os orcs dele ganham coragem'),
+                             sabe='um orc mestre de armas com um machado Raro que ruge quando ele quer (o encanto do medo, uma vez por luta); ferido, urra, e os orcs dele ganham coragem',
+                             alcunha='Senhor-da-Guerra'),      # (a conferência do Dia 59) a alcunha de quem o mata, Mata-...: o substantivo é o título inteiro (os outros: a primeira palavra do nome, dons.alvo_mata)
     'necromante': dict(nome='o necromante', molde='bruxa', cat=3, grau='B', nivel=85, maestria={'pacto': 6, 'adaga': 2}, atributos=dict(Vontade=100, Afinidade=100, Vigor=70),
                        tradicao='pacto', feiticos=['sangria', 'nó', 'medo'], foco=('talismã', 3), amuleto=3, arma=('adaga', 3), armadura=('couro', False), linha='trás', moral='firme',      # sem o mau-olhado: com o mau-olhado de −4 (o da bruxa, M13) ele vencia 76% (meta C5: 30 a 70)
                        fases=[dict(abaixo=0.7, diz='ergue os mortos do chão', ergue=3, mana=6), dict(abaixo=0.35, diz='chama de novo os que caíram', ergue=3, mana=6)],
@@ -166,7 +167,7 @@ CHEFES = {
                            sabe='amaldiçoa, gela a coragem, bebe o sangue e ata a magia de quem lança; o trasgo dela não cai depressa, e os afogados não sentem dor',
                            maldicao=dict(nome='a praga do brejo', tipo='chaga', condicao=dict(tipo='perdao'))),
     'vampiro': dict(especie='vampiro', linha='trás', lacaios=[('carniçal', None, 3, {}), ('lobo', None, 3, {})], guarda=0,
-                    sabe='bebe a vida, a carne fecha, o olhar gela a coragem; os carniçais e os lobos vêm primeiro'),
+                    sabe='bebe a vida, a carne fecha, o olhar gela a coragem; os carniçais e os lobos vêm primeiro', alcunha='Vampiro'),      # (a conferência do Dia 59) Mata-Vampiro, não Mata-Senhor
     # etapa 4b (a masmorra): o chefe do fundo da cripta. É o cavaleiro da cova na categoria da cripta (Comum), de montante e placa velha, nível 25, mão de Treinado.
     # Medido (projeto A, m3): contra Maro, Tomé e Rute de PV cheio, perde 98% das lutas numa sala aberta e mata alguém da casa em 8%; sozinho com o Maro, o Maro morre em 64%
     'guardião da cripta': dict(nome='o guardião da cripta', povo='cavaleiro-da-cova', posto='cavaleiro', cat=0, grau='E', nivel=25, maestria=4, arma=('montante', 0), escudo=False,

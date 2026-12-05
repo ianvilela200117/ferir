@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Condutor da rotina de Ferord em Vale do Corvo (Dia 59, o turno 20; fora do repositório): joga dia após dia e PARA no primeiro sinal de coisa que peça escolha.
+Nenhum destes comandos rola dado do jogador (o ensino, a jornada paga, comer, dormir, descansar; a virada do dia é o acaso do mundo, pela semente).
+  modo ensino:   habilidade.py ensina simao reparo (2 blocos juntos) · ato.py comer · oficio.py jornal 1 (o bloco pago) · ato.py dormir 3 · descansar até as 8h;
+                 até a habilidade nascer (o último dos 10 blocos) ou o DIA_MAX.
+  modo trabalho: oficio.py jornal 2 · ato.py comer · ato.py treinar 1 martelo · ato.py dormir 3 · descansar até as 8h (o ritmo de antes), por N dias.
+Uso: python3 rotina_ensino_condutor.py ensino DIA_MAX | ensino3 DIA_MAX | trabalho DIAS | bancada FORJA_ALVO
+  modo ensino3 (Dia 60, a resposta 2b): 2 blocos de ensino · comer (da carga primeiro) · 1 bloco de ensino · dormir 3; nascida a Mão de Reparo, o resto do dia na bancada paga."""
+import json, os, re, subprocess, sys
+
+MOTOR = '/home/user/ferir/motor10'
+PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
+SAIDA = os.path.join(PASTA, 'saidas/d74_rotina.txt')
+sys.path.insert(0, MOTOR); os.chdir(MOTOR)
+MODO = sys.argv[1]
+LIM = int(sys.argv[2])
+LUGAR = 'vale_do_corvo'
+PALAVRAS = ('Pedra Velha', 'ferreir', 'forja', 'Simão', 'Filipa', 'núcleo', 'Mina da Névoa', 'ataca Vale do Corvo')
+BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa'}
+ROTINA_RIVAL = ('volta para casa', 'vende o que caçou', 'caça para viver', 'descansa a semana')
+PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
+
+
+def roda(cmd):
+    r = subprocess.run(['python3'] + cmd.split(), capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    with open(SAIDA, 'a', encoding='utf-8') as f: f.write(f'$ python3 {cmd}\n{out}\n(saída {r.returncode})\n---\n')
+    return r.returncode, out
+
+
+def foto():
+    import importlib, estado, caixa, noticias, missoes
+    for m in (estado, caixa, noticias, missoes): importlib.reload(m)
+    E = estado.carrega(); p = E['gente']['eu']; mk = p.get('marca') or {}
+    aqui = {k for k, g in E['gente'].items() if g.get('lugar') == LUGAR and g.get('estado') == 'vivo' and k != 'eu'}
+    fr = {k: f.get('passo', 0) for k, f in (E['mundo'].get('frentes') or {}).items()}
+    return dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], prata=p['moedas'], pv=p['pv'], pvmax=estado.pv_max(p), corpo=dict(p['corpo']),
+                forja=p['treino'].get('forja'), mao=p.get('maestria', {}).get('forja'), hab=dict(p.get('habilidades') or {}), ensino=dict(mk.get('ensino') or {}),
+                caixa=caixa.mesa(E), noticias=noticias.mesa(E), missoes=missoes.mesa(E), aqui=aqui, frentes=fr, eventos=E['relogio']['eventos'],
+                simao=E['gente']['simao']['estado'] == 'vivo' and E['gente']['simao']['lugar'] == LUGAR)
+
+
+def eventos_desde(n):
+    L = []
+    with open(os.path.join(PASTA, 'eventos.jsonl'), encoding='utf-8') as f:
+        for i, l in enumerate(f):
+            if i >= n: L.append(json.loads(l))
+    return L
+
+
+def jornada_feita():
+    import estado as _e; import importlib as _i; _i.reload(_e); E = _e.carrega(); m = E['gente']['eu'].get('marca') or {}
+    return (m.get('jornada', 0) if m.get('jornada_dia') == E['relogio']['dia'] else 0), E['relogio']['bloco']
+
+
+antes = foto(); log = []; parar = None; dias = 0
+log.append(f"início ({MODO}): Dia {antes['dia']}, bloco {antes['bloco']} · {antes['prata']} de prata · forja {antes['forja']} · o ensino {antes['ensino']}")
+while not parar:
+    if MODO == 'ensino':
+        if 'reparo' in antes['hab']: parar = 'a Mão de Reparo nasceu (o ensino acabou)'; break
+        if antes['dia'] > LIM: parar = f'passou do dia máximo ({LIM})'; break
+        if not antes['simao']: parar = 'Simão não está em Vale do Corvo'; break
+        cmds = ('habilidade.py ensina simao reparo', 'ato.py comer', 'JORNAL1', 'ato.py dormir 3')
+    elif MODO == 'bancada':                          # (Dia 74, a resposta 2: "acelerar para virar mestre") 3 blocos de bancada por dia (2 pagos e 1 sem paga) até a forja chegar a LIM blocos;
+        import estado as _eb; import importlib as _ib; _ib.reload(_eb); _Eb = _eb.carrega()          # o terceiro bloco vira uma adaga Comum (1 de metal Comum) quando ela fecha o nível (a Comum dá 10 até o nível 7)
+        if (_Eb['gente']['eu'].get('treino') or {}).get('forja', 0) >= LIM: parar = f'a forja chegou a {LIM} blocos'; break
+        if antes['dia'] > 90: parar = 'passou do Dia 90'; break
+        cmds = ('oficio.py jornal 2', 'COMER', 'COMPLETA', 'TERCEIRO', 'ato.py dormir 3')
+    elif MODO == 'ensino3':                          # (Dia 60, a resposta 2b) 3 blocos de ensino por dia, sem paga; come da carga primeiro; nascida a Mão de Reparo, o resto do dia na bancada paga
+        if 'reparo' in antes['hab']: parar = 'a Mão de Reparo nasceu (o ensino acabou)'; break
+        if antes['dia'] > LIM: parar = f'passou do dia máximo ({LIM})'; break
+        if not antes['simao']: parar = 'Simão não está em Vale do Corvo'; break
+        cmds = ('ENSINA2', 'COMER', 'ENSINA1', 'ato.py dormir 3')
+    else:
+        if dias >= LIM: parar = f'{LIM} dia(s) de trabalho'; break
+        cmds = ('oficio.py jornal 2', 'ato.py comer', 'COMPLETA', 'ato.py treinar 1 martelo', 'ato.py dormir 3')
+    out = ''
+    for cmd in cmds:
+        if cmd == 'TERCEIRO':
+            import estado as _et; import importlib as _it; _it.reload(_et); _Et = _et.carrega(); _pt = _Et['gente']['eu']
+            if _pt['nivel'] <= 7 and (_pt.get('experiencia') or 0) >= 90 and not any(o.get('quem') == 'eu' for o in _Et['itens'].get('obras', {}).values()):
+                if (_pt.get('carga') or {}).get('metal:0', 0) < 1: roda('mercado.py comprar metal:0 1')
+                cmd = 'oficio.py forjar arma adaga Comum'
+            else: cmd = 'oficio.py jornal 1'
+        if cmd in ('ENSINA2', 'ENSINA1', 'COMER'):
+            import estado as _es; import importlib as _im; _im.reload(_es); _E = _es.carrega(); _p = _E['gente']['eu']
+            nasceu = 'reparo' in (_p.get('habilidades') or {})
+            if cmd == 'COMER': cmd = 'ato.py comer carga' if (_p.get('carga') or {}).get('comida', 0) >= 1 else 'ato.py comer'
+            elif not nasceu: cmd = 'habilidade.py ensina simao reparo' + ('' if cmd == 'ENSINA2' else ' blocos=1')
+            else:                                    # o ensino acabou no meio do dia: o resto dele na bancada paga (a jornada: 2 blocos pagos por dia), e o treino se a jornada já foi
+                feitos, _ = jornada_feita()
+                cmd = f"oficio.py jornal {2 - feitos}" if feitos < 2 else 'ato.py treinar 1 martelo'
+        if cmd == 'JORNAL1':                         # o bloco pago do fim do dia (a jornada paga 2 por dia; aqui, um só: o cansaço)
+            feitos, _ = jornada_feita()
+            if feitos >= 2: continue
+            cmd = 'oficio.py jornal 1'
+        if cmd == 'COMPLETA':                        # a fome cortou um bloco pago: completa os 2 blocos pagos do dia antes do treino
+            feitos, _ = jornada_feita()
+            if feitos >= 2: continue
+            cmd = f'oficio.py jornal {2 - feitos}'
+        rc, out = roda(cmd)
+        if rc != 0: parar = f'o comando "{cmd}" falhou: {out[-300:]}'; break
+        for pq in re.findall(r'PAROU: ([^\n]+)', out):
+            if not any(ok in pq for ok in PAROU_OK): parar = f'"{cmd}" PAROU: {pq}'
+        if parar: break
+    if not parar and 'está com fome' in out:         # a fome acordou no meio da noite: come de novo e volta a dormir
+        import estado as _ec; import importlib as _ic; _ic.reload(_ec); _cc = (_ec.carrega()['gente']['eu'].get('carga') or {}).get('comida', 0)
+        rc, o2 = roda('ato.py comer carga' if _cc >= 1 else 'ato.py comer'); import estado as _e0; import importlib as _il; _il.reload(_e0); R0 = _e0.carrega()['relogio']
+        resto = (2 - R0['bloco']) % 6
+        if rc == 0 and resto: rc, out = roda(f'ato.py dormir {resto}')
+        if rc != 0: parar = f'a fome da noite: {o2[-200:]}'
+    if not parar:                                    # a noite vai até as 8h: quem acordou descansado antes disso fica na cama, descansando
+        import estado as _e; import importlib; importlib.reload(_e); R = _e.carrega()['relogio']
+        falta = (2 - R['bloco']) % 6
+        if falta:
+            rc, out = roda(f'ato.py descansar {falta}')
+            if rc != 0: parar = f'o descanso até as 8h falhou: {out[-300:]}'
+    if parar: break
+    dias += 1
+    agora = foto(); avisos = []; dia = antes['dia']
+    if agora['caixa']: parar = 'chegou pedido na caixa: ' + ' | '.join(agora['caixa'][1:])
+    for n in [n for n in agora['noticias'][1:] if n not in antes['noticias']]:
+        avisos.append('notícia: ' + n)
+        if any(w in n for w in PALAVRAS) and 'conta da história' not in n and 'cumpriu a missão' not in n: parar = parar or f'notícia que toca Ferord: {n}'
+    for mm in [m for m in agora['missoes'] if m not in antes['missoes'] and m.startswith('- ')]:
+        avisos.append('missão: ' + mm)
+        pr = re.search(r'(\d+) de prata', mm)
+        if any(w in mm for w in ('consert', 'forj', 'peça', 'metal', 'escudo', 'arma')) or (pr and int(pr.group(1)) >= 60): parar = parar or f'missão de interesse: {mm}'
+    for mm in [m for m in antes['missoes'] if m not in agora['missoes'] and m.startswith('- ')]: avisos.append('saiu do quadro: ' + mm)
+    for k in agora['aqui'] - antes['aqui']: avisos.append(f'chegou a Vale do Corvo: {k}')
+    for k in antes['aqui'] - agora['aqui']: avisos.append(f'saiu de Vale do Corvo: {k}')
+    if agora['pv'] < agora['pvmax']: parar = parar or f"Ferord perdeu vida: {agora['pv']}/{agora['pvmax']}"
+    if agora['prata'] < 3: parar = parar or f"a prata baixou a {agora['prata']}"
+    for e in eventos_desde(antes['eventos']):
+        if e.get('onde') == LUGAR and 'eu' not in (e.get('quem') or []) and e['tipo'] not in BENIGNOS and not (e['tipo'] == 'rival' and any(r in (e.get('texto') or '') for r in ROTINA_RIVAL)):
+            avisos.append(f"evento em Vale do Corvo: {e['tipo']}: {e.get('texto')}")
+            if e['tipo'] not in ('mestre', 'rival'): parar = parar or f"aconteceu em Vale do Corvo: {e['tipo']}: {e.get('texto')}"
+        if e['tipo'] == 'frente': avisos.append(f"(só o Mestre) frente: {e.get('texto')}")
+    for k, ps in agora['frentes'].items():
+        if ps != antes['frentes'].get(k):
+            avisos.append(f"(só o Mestre) a frente {k} foi do passo {antes['frentes'].get(k)} ao {ps}")
+    if agora['mao'] != antes['mao']: avisos.append(f"a mão na forja subiu: {antes['mao']} → {agora['mao']}")
+    log.append(f"Dia {dia}: prata {antes['prata']} → {agora['prata']} · forja {agora['forja']} · o ensino {agora['ensino'].get('n', 0)} de 10 · corpo {agora['corpo']}" + ('' if not avisos else '\n    ' + '\n    '.join(avisos)))
+    antes = agora
+
+print('\n'.join(log)); print('PAROU:', parar)

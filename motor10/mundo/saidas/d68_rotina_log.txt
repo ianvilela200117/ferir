@@ -1,0 +1,24 @@
+início (venda): Dia 68, bloco 2 · 131 de prata · nível 7 (40 de 100) · forja 219
+Dia 68: prata 131 → 79 · nível 7 (40 de 100) · forja 222 · carga {}
+    notícia: - Dia 69 (de Castro do Sal): Caio, aventureiro, morreu em Castro do Sal (caçando para viver)
+Dia 69: prata 79 → 88 · nível 7 (40 de 100) · forja 225 · carga {}
+Dia 70: prata 88 → 173 · nível 7 (60 de 100) · forja 228 · carga {}
+    notícia: - Dia 71: Josefa conta da história: no ano 1165, brarku morre em Pedra Velha.
+    (só o Mestre) frente: a frente f03 (os mortos da Cripta dos Miraves) anda ao passo 1: os mortos da masmorra se mexem
+    (só o Mestre) frente: a frente f04 (o dragão Brasa) anda ao passo 3: o dragão leva o gado e a prata
+Dia 71: prata 173 → 121 · nível 7 (60 de 100) · forja 231 · carga {}
+    notícia: - Dia 72 (de Várzea da Névoa): Os mortos da masmorra se mexem em Várzea da Névoa
+    notícia: - Dia 72 (de Castro do Sal): Ofélia conta da história: no ano 1184, morre Herinino (de peste); Orlando assume a casa dos Terigar.
+Dia 72: prata 121 → 130 · nível 7 (60 de 100) · forja 234 · carga {}
+    saiu do quadro: - m0030 · limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali · 52 de prata · prazo: Dia 72 · de Nuno · contra uma frente
+Dia 73: prata 130 → 188 · nível 7 (80 de 100) · forja 237 · carga {}
+    notícia: - Dia 74 (de Ribeira do Lobo): O dragão leva o gado e a prata em Ribeira do Lobo
+    notícia: - Dia 74: Raul cumpriu a missão de Vale do Corvo: descobrir o que há por trás da corrida da Liga do Sino Rachado
+    notícia: - Dia 74 (de Várzea Brava): Felícia conta da história: no ano 597, morre Lourenço (à traição, por um parente); Beria assume a casa dos Orirena.
+    notícia: - Dia 74 (de Ponte da Cruz): Gilelina conta da história: no ano 501, salvador funda a casa dos Terigar em Várzea Brava.
+    evento em Vale do Corvo: rival: Raul cumpre a missão m0036: descobrir o que há por trás da corrida da Liga do Sino Rachado (640 de prata)
+    (só o Mestre) frente: a frente f08 recua um passo: a missão m0036 cumprida por Raul
+AS OBRAS:
+  Dia 68: besta (lucro esperado 26.4: a venda 87.4, a matéria 61; a loja paga {0: 0, 1: 76, 2: 576}) → i0743, Besta de Ferord (Incomum), a loja paga 76: VENDIDA
+  Dia 71: besta (lucro esperado 7.4: a venda 68.4, a matéria 61; a loja paga {0: 0, 1: 49, 2: 576}) → i0752, Besta de Ferord (Incomum), a loja paga 49: VENDIDA
+PAROU: as 2 obras feitas

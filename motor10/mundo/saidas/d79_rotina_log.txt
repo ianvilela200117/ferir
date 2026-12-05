@@ -1,0 +1,20 @@
+início (venda): Dia 79, bloco 2 · 196 de prata · nível 8 (0 de 100) · forja 252
+  Dia 79: sem obra de lucro (o melhor: arco, 0.7 esperado, a prata 207): o bloco vai ao treino do martelo
+Dia 79: prata 196 → 205 · nível 8 (0 de 100) · forja 254 · carga {}
+    notícia: - Dia 80 (de Castro Real): Boskul conta da história: no ano 493, o mestre Constança forja o Martelo da Aurora (Lendária).
+  Dia 80: sem obra de lucro (o melhor: arco, 0.7 esperado, a prata 216): o bloco vai ao treino do martelo
+Dia 80: prata 205 → 214 · nível 8 (0 de 100) · forja 256 · carga {}
+  Dia 81: sem obra de lucro (o melhor: arco, 0.7 esperado, a prata 225): o bloco vai ao treino do martelo
+Dia 81: prata 214 → 223 · nível 8 (0 de 100) · forja 258 · carga {}
+    notícia: - Dia 82 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+  Dia 82: sem obra de lucro (o melhor: arco, 0.7 esperado, a prata 234): o bloco vai ao treino do martelo
+Dia 82: prata 223 → 232 · nível 8 (0 de 100) · forja 260 · carga {}
+  Dia 83: sem obra de lucro (o melhor: arco, 0.7 esperado, a prata 243): o bloco vai ao treino do martelo
+Dia 83: prata 232 → 241 · nível 8 (0 de 100) · forja 262 · carga {}
+  Dia 84: sem obra de lucro (o melhor: arco, 0.7 esperado, a prata 252): o bloco vai ao treino do martelo
+Dia 84: prata 241 → 250 · nível 8 (0 de 100) · forja 264 · carga {}
+    saiu do quadro: - m0031 · acabar com a ambição dos Astolan · 265 de prata · prazo: Dia 84 · de Alba · contra uma frente
+    (só o Mestre) frente: a frente f10 (a falta de sal de Castro Branco) anda ao passo 4: o povo briga pelo que sobra
+AS OBRAS:
+
+PAROU: passou do dia máximo (84)

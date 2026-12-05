@@ -1,0 +1,90 @@
+"""daqui (Dia 59, nível 5, 0 de experiência): as carreiras de Ferord pela régua de verdade (tabelas_dons.xp, o teto do dia e do evento, a primeira Rara em dobro).
+A obra Incomum de hoje, na grande forja de Vale do Corvo: oficio.dist_valor(41, teto Rara) (a conta do `oficio.py pede arma adaga Incomum`).
+(a) a rotina: 1 obra Incomum a cada N dias (o ritmo dos últimos 20 dias: 2 obras, N=10); o treino do martelo (0,7 bloco por dia: Treinado aos 240 blocos);
+(b) 1 obra Incomum por dia; (c) a toca dos goblins e a caça no Souto das Águas (supondo que vence toda luta, como o robô do NV1).
+Também: o robô do NV1 (ferreiro e o que caça) começado no Dia 59."""
+import sys, os, random, statistics
+sys.path.insert(0, os.getcwd())
+import tabelas_dons as TD, oficio, provas_dons as PD
+
+DIST = oficio.dist_valor(41, 2)            # {0: Comum, 1: Incomum, 2: Rara, None: perde}
+CATS = [k for k in DIST]; PESOS = [DIST[k] for k in CATS]
+TREINO0, TREINADO, TREINO_DIA = 54, 240, 0.7
+
+def obra(r, primeira):
+    c = r.choices(CATS, PESOS)[0]
+    if c is None: return None
+    f = TD.NIVEL_OBRA[c] * (2 if c >= TD.PRIMEIRA_DESDE and c not in primeira else 1); primeira.add(c); return f
+
+def carreira(modo, seed, dias=2000, N=10):
+    r = random.Random(seed); nv = 5; x = 0; marcos = {}; primeira = set(); treino = TREINO0; grau_martelo = False
+    den = False; lugares = 0
+    for dia in range(59, 59 + dias):
+        feitos = []; fixo = 0
+        if modo == 'a':
+            if (dia - 58) % N == 0:                         # a obra a cada N dias (a última foi no Dia 58)
+                f = obra(r, primeira); feitos += [f] if f else []
+            treino += TREINO_DIA
+            if not grau_martelo and treino >= TREINADO: grau_martelo = True; feitos.append(TD.NIVEL_GRAU[4])
+        elif modo == 'b':
+            f = obra(r, primeira); feitos += [f] if f else []
+        elif modo == 'c':
+            if dia == 59: fixo += TD.LUGAR_NOVO             # a primeira chegada a Várzea da Névoa (4 blocos de estrada)
+            elif dia == 60: pass                            # ao Souto das Águas (ermo: não é lugar de povo)
+            elif dia == 61 and not den:                     # a toca: o xamã (22, conjunto Incomum) e os 11 lacaios (guarda e capataz 7; os outros 4, pela metade: conjunto Comum)
+                den = True; feitos += [22] + [7] * 3 + [4] * 8
+            elif dia >= 62 and r.random() < 0.5:            # a caça: um dia sim, outro não (o outro: curar, vender, descansar)
+                u = r.random()
+                if u < 0.6: feitos += [20] * r.randint(3, 5)        # a matilha de lobos (20, conjunto Incomum)
+                elif u < 0.8: feitos += [25]                     # a surucucu (25)
+                else: feitos += [5]                              # o javali (10, Comum: 5 para o conjunto Incomum)
+        g = min(TD.XP_DIA, TD.XP_EVENTO, sum(TD.xp(f, nv) for f in feitos) + fixo)
+        x += g
+        while x >= TD.XP_NIVEL: x -= TD.XP_NIVEL; nv += 1
+        for alvo in (6, 10, 16, 20):
+            if nv >= alvo and alvo not in marcos: marcos[alvo] = dia
+    return marcos, nv
+
+def robo(perfil, seed, dia0=59, dias=900):
+    """o robô do NV1 (provas_dons.carreira), com o mesmo modelo, começado no dia0"""
+    r = random.Random(seed); nv = 5; x = 0; marcos = {}; primeira = set(); lugares = 0
+    forja = dict(ferreiro=0.75, caca=0.50)[perfil]; luta_p = dict(ferreiro=0.10, caca=0.30)[perfil]; viaja = dict(ferreiro=0.02, caca=0.05)[perfil]
+    for dia in range(dia0, dia0 + dias):
+        feitos = []; fixo = 0
+        if r.random() < forja:
+            mx = next(m for d, m in PD.MISTURA if dia < d); p_obra = 3.5 / sum(a * b for a, b in zip(mx, PD.BLOCOS)); k = int(p_obra) + (1 if r.random() < p_obra - int(p_obra) else 0)
+            for _ in range(k):
+                c = r.choices(range(6), mx)[0]; u = r.random(); c = c if u < 0.70 else max(0, c - 1) if u < 0.95 else None
+                if c is None: continue
+                feitos.append(TD.NIVEL_OBRA[c] * (2 if c not in primeira and c >= TD.PRIMEIRA_DESDE else 1)); primeira.add(c)
+        if r.random() < luta_p:
+            g = 1 if dia < 70 else 2 if dia < 160 else 3 if dia < 380 else 4; cand = [(a, c) for a, c in PD.INIMIGOS if c <= g]
+            for _ in range(r.randint(1, 3)): a, c = r.choice(cand); feitos.append(a * 2 ** (c - g))
+        if lugares < 15 and r.random() < viaja: lugares += 1; fixo += TD.LUGAR_NOVO
+        feitos += [TD.NIVEL_GRAU[g] for d, g in PD.GRAUS_VIDA[perfil] if d == dia]
+        x += min(TD.XP_DIA, sum(TD.xp(f, nv) for f in feitos) + fixo)
+        while x >= TD.XP_NIVEL: x -= TD.XP_NIVEL; nv += 1
+        for alvo in (10, 20):
+            if nv >= alvo and alvo not in marcos: marcos[alvo] = dia
+    return marcos
+
+def resumo(lista, alvo):
+    ds = sorted(m.get(alvo, 10 ** 6) for m in lista); n = len(ds)
+    f = lambda d: 'nunca' if d >= 10 ** 6 else f'Dia {d}'
+    return f"mediana {f(ds[n // 2])} (10%: {f(ds[n // 10])}; 90%: {f(ds[9 * n // 10])})"
+
+S = 2000
+print(f"a obra Incomum de hoje (2d20+41, teto Rara): Comum {DIST[0]:.1%} · Incomum {DIST[1]:.1%} · Rara {DIST[2]:.1%} · perde {DIST[None]:.2%}\n")
+for nome, modo, kw in (("(a) a rotina: 1 Incomum a cada 10 dias (o ritmo dos Dias 40 a 59) + o treino do martelo", 'a', dict(N=10)),
+                       ("(a') a rotina mais apertada: 1 Incomum a cada 7 dias (8 obras em 59 dias)", 'a', dict(N=7)),
+                       ("(a'') a Incomum mais barata (a adaga: 1 de metal Incomum, ~22 de prata): 1 a cada 3 dias", 'a', dict(N=3)),
+                       ("(b) 1 obra Incomum por dia", 'b', {}),
+                       ("(c) a toca dos goblins (Dia 61) e a caça no Souto das Águas, um dia sim outro não", 'c', {})):
+    R = [carreira(modo, s, **kw) for s in range(S)]; L = [m for m, _ in R]
+    print(nome)
+    for alvo in (6, 10, 16, 20): print(f"   nível {alvo}: {resumo(L, alvo)}")
+    print(f"   nível no Dia 365: mediana {sorted(carreira(modo, s, dias=365 - 59 + 1, **kw)[1] for s in range(400))[200]}")
+print()
+for perfil in ('ferreiro', 'caca'):
+    L = [robo(perfil, s) for s in range(300)]
+    print(f"o robô do NV1 '{perfil}' começado no Dia 59 (nível 5): nível 10 {resumo(L, 10)}; 20 {resumo(L, 20)}")

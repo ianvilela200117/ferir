@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Condutor da rotina de Ferord em Vale do Corvo: FORJAR PARA VENDER (Dia 64, o turno 22: a resposta 1, "forjar para ganhar dinheiro para pagar o mestre"; fora do repositório).
+Cada dia: oficio.py jornal 2 (os 2 blocos pagos) · comer (da carga primeiro) · a obra do dia (1 bloco: a arma de matéria Comum que, pela prateleira de HOJE, rende mais na venda,
+menos a matéria que falta comprar; a peça que sai com preço na loja é vendida na hora, a que a loja não paga fica na carga) · dormir 3 · descansar até as 8h.
+O dado de cada obra é o do motor (oficio.py forjar: a Lei do Valor), rolado uma vez; nada aqui rola dado. Sem obra que dê lucro esperado, o terceiro bloco vai ao treino do martelo.
+PARA: a prata chega à META, o DIA_MAX, Drastum (ou outro rival com plano de forja) chega a Vale do Corvo, pedido na caixa, notícia que toca Ferord, perda de vida, prata baixa.
+Uso: python3 rotina_venda_condutor.py META DIA_MAX [CAT] [MAX_OBRAS]   (Dia 68, a resposta 2b: CAT 1, a matéria Incomum: a obra de 3 blocos, 1 por dia, aberta entre os dias; o terceiro fecha, e a peça vende se a loja paga)"""
+import json, os, re, subprocess, sys
+
+MOTOR = '/home/user/ferir/motor10'
+PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
+SAIDA = os.path.join(PASTA, 'saidas/d79_rotina.txt')
+sys.path.insert(0, MOTOR); os.chdir(MOTOR)
+META = int(sys.argv[1]); DIA_MAX = int(sys.argv[2]); CAT = int(sys.argv[3]) if len(sys.argv) > 3 else 0; MAX_OBRAS = int(sys.argv[4]) if len(sys.argv) > 4 else 99
+RESERVA = 6 if CAT == 0 else 20; CATN = ['Comum', 'Incomum'][CAT]
+LUGAR = 'vale_do_corvo'
+PALAVRAS = ('Pedra Velha', 'ferreir', 'forja', 'Simão', 'Filipa', 'núcleo', 'Mina da Névoa', 'ataca Vale do Corvo', 'em Vale do Corvo: o')      # (Dia 68) só o que toca Ferord de perto: a morte de quem caça para viver não para
+BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa', 'forjar', 'compra', 'venda', 'missao'}
+ROTINA_RIVAL = ('volta para casa', 'vende o que caçou', 'caça para viver', 'descansa a semana')
+PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
+
+
+def roda(args):
+    r = subprocess.run(['python3'] + list(args), capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    with open(SAIDA, 'a', encoding='utf-8') as f: f.write(f"$ python3 {' '.join(args)}\n{out}\n(saída {r.returncode})\n---\n")
+    return r.returncode, out
+
+
+def carrega():
+    import importlib, estado
+    importlib.reload(estado); return estado.carrega()
+
+
+def plano(E, cat=0):
+    """a obra do dia: a arma de matéria Comum com o maior lucro esperado (a venda pela chance de cada categoria, com a prateleira de hoje, menos a matéria que falta comprar)"""
+    import importlib, oficio, mercado, itens, tabelas as T
+    for m in (oficio, mercado): importlib.reload(m)
+    p = E['gente']['eu']; lid = p['lugar']; carga = p.get('carga') or {}
+    ch = oficio.valor(E, 'eu', cat)['chances']; melhor = None
+    for fam in T.FAMILIAS:
+        try:
+            peca = oficio.molde('arma', cat, None, familia=fam); mat = oficio.materia_da_obra(E, 'eu', peca)
+        except (SystemExit, Exception): continue
+        if not mat or any(not str(k).endswith(f':{cat}') for k in mat): continue
+        falta = {k: max(0, n - carga.get(k, 0)) for k, n in mat.items()}
+        custo = sum(mercado.custa(E, lid, k, n) for k, n in falta.items() if n)
+        esp = 0.0; paga = {}
+        for k, pr in ch.items():
+            if k is None: continue
+            it = itens.item('arma', k, fam, familia=fam); it['id'] = '__plano__'
+            paga[k] = mercado.paga_peca(E, 'eu', it); esp += pr * paga[k]
+        lucro = esp - custo
+        if melhor is None or lucro > melhor['lucro']: melhor = dict(lucro=lucro, fam=fam, falta=falta, custo=custo, esp=esp, paga=paga)
+    return melhor
+
+
+def foto():
+    import importlib, estado, caixa, noticias, missoes
+    for m in (estado, caixa, noticias, missoes): importlib.reload(m)
+    E = estado.carrega(); p = E['gente']['eu']
+    aqui = {k for k, g in E['gente'].items() if g.get('lugar') == LUGAR and g.get('estado') == 'vivo' and k != 'eu'}
+    fr = {k: f.get('passo', 0) for k, f in (E['mundo'].get('frentes') or {}).items()}
+    return dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], prata=p['moedas'], pv=p['pv'], pvmax=estado.pv_max(p), corpo=dict(p['corpo']), nivel=p['nivel'],
+                xp=p.get('experiencia') or 0, forja=p['treino'].get('forja'), mao=p.get('maestria', {}).get('forja'), carga=dict(p.get('carga') or {}),
+                caixa=caixa.mesa(E), noticias=noticias.mesa(E), missoes=missoes.mesa(E), aqui=aqui, frentes=fr, eventos=E['relogio']['eventos'])
+
+
+def eventos_desde(n):
+    L = []
+    with open(os.path.join(PASTA, 'eventos.jsonl'), encoding='utf-8') as f:
+        for i, l in enumerate(f):
+            if i >= n: L.append(json.loads(l))
+    return L
+
+
+def jornada_feita(E):
+    m = E['gente']['eu'].get('marca') or {}
+    return m.get('jornada', 0) if m.get('jornada_dia') == E['relogio']['dia'] else 0
+
+
+antes = foto(); log = []; parar = None; obras = []
+log.append(f"início (venda): Dia {antes['dia']}, bloco {antes['bloco']} · {antes['prata']} de prata · nível {antes['nivel']} ({antes['xp']} de 100) · forja {antes['forja']}")
+while not parar:
+    if antes['prata'] >= META: parar = f"a prata chegou a {antes['prata']} (a meta, {META})"; break
+    if antes['dia'] > DIA_MAX: parar = f'passou do dia máximo ({DIA_MAX})'; break
+    _E0 = carrega(); import oficio as _o0; import importlib as _i0; _i0.reload(_o0)
+    if sum(1 for o in obras if '→' in o) >= MAX_OBRAS and not _o0.obras_de(_E0, 'eu'): parar = f'as {MAX_OBRAS} obras feitas'; break
+    out = ''
+    for passo in ('JORNAL', 'COMER', 'COMPLETA', 'OBRA', 'DORMIR'):
+        E = carrega(); p = E['gente']['eu']
+        if passo == 'JORNAL': args = ['oficio.py', 'jornal', '2']
+        elif passo == 'COMER': args = ['ato.py', 'comer'] + (['carga'] if (p.get('carga') or {}).get('comida', 0) >= 1 else [])
+        elif passo == 'COMPLETA':
+            f = jornada_feita(E)
+            if f >= 2: continue
+            args = ['oficio.py', 'jornal', str(2 - f)]
+        elif passo == 'DORMIR': args = ['ato.py', 'dormir', '3']
+        else:                                         # a obra do dia
+            import oficio as _of; import importlib as _im; _im.reload(_of)
+            aberta = _of.obras_de(E, 'eu')
+            if aberta:
+                args = ['oficio.py', 'continua', 'blocos=1']
+            else:
+                pl = plano(E, CAT) if sum(1 for o in obras if '→' in o) < MAX_OBRAS else None
+                if not pl or pl['lucro'] < 2 or p['moedas'] < pl['custo'] + RESERVA:
+                    log.append(f"  Dia {E['relogio']['dia']}: sem obra de lucro (o melhor: {pl['fam'] if pl else '-'}, {pl['lucro']:.1f} esperado, a prata {p['moedas']}): o bloco vai ao treino do martelo" if pl else '  sem plano')
+                    args = ['ato.py', 'treinar', '1', 'martelo']
+                else:
+                    for k, n in pl['falta'].items():
+                        if n:
+                            rc, o = roda(['mercado.py', 'comprar', k, str(n)])
+                            if rc != 0: parar = f'a compra de {n} de {k} falhou: {o[-200:]}'; break
+                    if parar: break
+                    nome = f"{pl['fam'][:1].upper() + pl['fam'][1:]} de Ferord"
+                    args = ['oficio.py', 'forjar', 'arma', pl['fam'], CATN, nome] + (['blocos=1'] if CAT else [])
+                    obras.append(f"Dia {E['relogio']['dia']}: {pl['fam']} (lucro esperado {pl['lucro']:.1f}: a venda {pl['esp']:.1f}, a matéria {pl['custo']}; a loja paga {pl['paga']})")
+        rc, out = roda(args)
+        if rc != 0: parar = f'o comando "{" ".join(args)}" falhou: {out[-300:]}'; break
+        for pq in re.findall(r'PAROU: ([^\n]+)', out):
+            if not any(ok in pq for ok in PAROU_OK): parar = f'"{" ".join(args)}" PAROU: {pq}'
+        if parar: break
+        if passo == 'OBRA':                           # a peça nasceu: vende, se a loja paga
+            m = re.search(r'Entrou no Livro de Itens: (i\d+)', out)
+            if m:
+                iid = m.group(1); E = carrega(); it = E['itens']['itens'].get(iid)
+                import mercado as _me; _im.reload(_me)
+                vale = _me.paga_peca(E, 'eu', it) if it else 0
+                obras[-1] += f" → {iid}, {it['nome'] if it else '?'} ({['Comum', 'Incomum', 'Rara', 'Épica'][it['cat']] if it else '?'}), a loja paga {vale}"
+                if vale >= 1:
+                    rc, o = roda(['mercado.py', 'vender', iid])
+                    if rc != 0: parar = f'a venda de {iid} falhou: {o[-200:]}'; break
+                    obras[-1] += ': VENDIDA'
+                else: obras[-1] += ': fica na carga'
+    if not parar and 'está com fome' in out:          # a fome acordou no meio da noite: come de novo e volta a dormir
+        E = carrega(); cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+        rc, o2 = roda(['ato.py', 'comer'] + (['carga'] if cc >= 1 else [])); R0 = carrega()['relogio']
+        resto = (2 - R0['bloco']) % 6
+        if rc == 0 and resto: rc, out = roda(['ato.py', 'dormir', str(resto)])
+        if rc != 0: parar = f'a fome da noite: {o2[-200:]}'
+    if not parar:                                     # a noite vai até as 8h
+        R = carrega()['relogio']; falta = (2 - R['bloco']) % 6
+        if falta:
+            rc, out = roda(['ato.py', 'descansar', str(falta)])
+            if rc != 0: parar = f'o descanso até as 8h falhou: {out[-300:]}'
+    if parar: break
+    agora = foto(); avisos = []; dia = antes['dia']
+    if agora['caixa']: parar = 'chegou pedido na caixa: ' + ' | '.join(agora['caixa'][1:])
+    for n in [n for n in agora['noticias'][1:] if n not in antes['noticias']]:
+        avisos.append('notícia: ' + n)
+        if any(w in n for w in PALAVRAS) and 'conta da história' not in n and 'cumpriu a missão' not in n: parar = parar or f'notícia que toca Ferord: {n}'
+    for mm in [m for m in agora['missoes'] if m not in antes['missoes'] and m.startswith('- ')]: avisos.append('missão: ' + mm)
+    for mm in [m for m in antes['missoes'] if m not in agora['missoes'] and m.startswith('- ')]: avisos.append('saiu do quadro: ' + mm)
+    E = carrega()
+    for k in agora['aqui'] - antes['aqui']:
+        avisos.append(f'chegou a Vale do Corvo: {k}')
+        q = E['gente'].get(k) or {}; pl_ = q.get('plano') if isinstance(q.get('plano'), dict) else {}
+        if k == 'drastum' or pl_.get('o_que') == 'forja': parar = parar or f"chegou a Vale do Corvo {q.get('nome', k)}, com o plano de forja ({pl_.get('alvo')})"
+    for k in antes['aqui'] - agora['aqui']: avisos.append(f'saiu de Vale do Corvo: {k}')
+    if agora['pv'] < agora['pvmax']: parar = parar or f"Ferord perdeu vida: {agora['pv']}/{agora['pvmax']}"
+    if agora['prata'] < 6: parar = parar or f"a prata baixou a {agora['prata']}"
+    for e in eventos_desde(antes['eventos']):
+        tx = e.get('texto') or ''
+        if 'forja para' in tx or 'núcleo' in tx: avisos.append(f"evento: {e['tipo']}: {tx}")
+        if e.get('onde') == LUGAR and 'eu' not in (e.get('quem') or []) and e['tipo'] not in BENIGNOS and not (e['tipo'] == 'rival' and any(r in tx for r in ROTINA_RIVAL)):
+            avisos.append(f"evento em Vale do Corvo: {e['tipo']}: {tx}")
+            if e['tipo'] not in ('mestre', 'rival'): parar = parar or f"aconteceu em Vale do Corvo: {e['tipo']}: {tx}"
+        if e['tipo'] == 'frente': avisos.append(f"(só o Mestre) frente: {tx}")
+    if agora['mao'] != antes['mao']: avisos.append(f"a mão na forja subiu: {antes['mao']} → {agora['mao']}")
+    if agora['nivel'] != antes['nivel']: avisos.append(f"o nível subiu: {antes['nivel']} → {agora['nivel']}")
+    log.append(f"Dia {dia}: prata {antes['prata']} → {agora['prata']} · nível {agora['nivel']} ({agora['xp']} de 100) · forja {agora['forja']} · carga {agora['carga']}" + ('' if not avisos else '\n    ' + '\n    '.join(avisos)))
+    antes = agora
+
+print('\n'.join(log)); print('AS OBRAS:'); print('\n'.join('  ' + o for o in obras)); print('PAROU:', parar)

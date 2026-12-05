@@ -92,7 +92,7 @@ def remata(E, o):
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a gravação não fecha (largue-a com `larga`)')
     k = oficio.conta(E, pid, cat, 'encanto', lid)
     r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
-    margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']
+    margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']; fr_n = ''
     if margem > -O.POR_POUCO:
         g = o['grau'] if margem >= 0 else max(0, o['grau'] - 1)
         ef.append(['item', iid, 'encanto', 'grava', dict(feitico=f, grau=g, feito_por=pid, dia=dia)])
@@ -100,10 +100,17 @@ def remata(E, o):
         for grau, quer in sorted(O.FEITO_OBRA.items()):
             if cat >= quer and (p.get('marca') or {}).get('feito_encanto', 0) < grau: ef.append(['pessoa', pid, 'marca.feito_encanto', 'poe', grau])
         fim = 'acertou' if margem >= 0 else 'abaixo'
+        import nivel                                        # (a parte 2, fase 3) a gravação é obra: a experiência pela categoria da peça
+        xp = nivel.feito(E, pid, [nivel.nivel_obra(cat, primeira=nivel.primeira_obra(p, cat))], 'encanto', 'a gravação', ja=ef); ef += xp
+        fr_n = nivel.frase(E, pid, xp)                      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        if nivel.primeira_obra(p, cat): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [cat]))])
         txt = f"{p['nome']} grava {_nf(f)} em {it['nome']} ({teste.total_visto(r)} contra {r['contra']})" + ('' if margem >= 0 else f": erra por pouco, e o encanto sai um grau abaixo (grau {g})")
     else:
-        ef.append(['item', iid, 'dur', 'soma', -W.ESTRAGO]); fim = 'perdeu'
-        txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" e o núcleo" if nid else '') + f", e {it['nome']} perde {W.ESTRAGO} de durabilidade"
+        import dons, tabelas_dons as TD
+        estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))      # (fase 3) a runa paciente (o vício do encanto): o encanto falho tira 5 a menos
+        if estrago: ef.append(['item', iid, 'dur', 'soma', -estrago])
+        fim = 'perdeu'
+        txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" e o núcleo" if nid else '') + f", e {it['nome']} perde {estrago} de durabilidade"
         if margem <= -W.MALDITA_FALHA:
             rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
             ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))]); fim = 'maldita'
@@ -112,7 +119,8 @@ def remata(E, o):
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
-    out = teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.' + oficio._diz_dom(E, pid, r) + oficio.sobe(E, pid, 'encanto')
+    gr = oficio.sobe(E, pid, 'encanto'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da gravação: com a frase da obra, a do grau (a conta de agora) vem por último
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 

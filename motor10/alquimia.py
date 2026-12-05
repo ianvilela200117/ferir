@@ -119,13 +119,20 @@ def remata(E, o):
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
+    fr_n = ''
+    if sai is not None and sai >= 0 and pocao != 'remédio':     # (a parte 2, fase 3) a obra da alquimia é feito: a experiência pela categoria que saiu
+        import nivel
+        xp = nivel.feito(E, pid, [nivel.nivel_obra(sai, primeira=nivel.primeira_obra(p, sai))], 'alquimia', 'a leva', ja=ef); ef += xp
+        fr_n = nivel.frase(E, pid, xp)                      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        if nivel.primeira_obra(p, sai): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} acerta {o.get('nome', 'a leva')} ({conta_txt}): {rende}"
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
-    out = teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else '') + oficio._diz_dom(E, pid, r) + oficio.sobe(E, pid, 'alquimia')
+    gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else ''), oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também, com o ponto antes dela
     return dict(obra=oid, fim=fim, item=ids[0] if ids else None, itens=ids, rolagem=r, texto=out)
 
 
@@ -188,12 +195,14 @@ def beber(E, pid, coisa, alvo=None, mid=None):
             estado.aplica(E, 'beber', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{quem_bebe} {nome}, e o corpo a põe para fora")
             return dict(fim='enjoou', texto='\n'.join(linhas + [f"{b['nome']} já bebeu {tantos(n, 'poção', 'poções')} hoje (o corpo aguenta {limite}): a poção não faz nada, e {b['nome']} enjoa ({W.ENJOO_DURA} bloco de −2 em tudo)."]))
     if pocao == 'cura':
-        dado = d(8); bruto = int(T.cura(dado, cat, b.get('funda'))); teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado')); falta = estado.pv_max(b) - b['pv']
+        import dons
+        dc = dons.TD.DOSE_CERTA if dons.tem_vicio(p, 'dose_certa') else 0      # (fase 3) o vício da dose certa: quem dá (ou bebe) a poção de cura, +1
+        dado = d(8); bruto = int(T.cura(dado, cat, b.get('funda'))) + dc; teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado')); falta = estado.pv_max(b) - b['pv']
         cura = max(0, min(bruto, teto, falta))
         if cura: ef += [['pessoa', q, 'pv', 'soma', cura], ['pessoa', q, 'marca.curado', 'poe', dict(dia=dia, n=estado.hoje(E, b, 'curado') + cura)]]
         fd = b.get('funda') or 0; lei = '' if fd == cat else f" (a ferida mais funda é {T.CATS[fd]}: a poção {FEM[cat] if cat <= M.POCAO_ATE else T.CATS[cat]} vale {'o triplo' if cat - fd == 1 else 'um terço' if cat - fd == -1 else f'3^{cat - fd}'.replace('-', '−')})"
         por_que = '' if cura == bruto else ' (o teto da cura de hoje: metade do PV máximo por dia, feitiço e poção somados)' if cura == teto else ' (o PV encheu)'
-        linhas.append(f"{quem_bebe} {nome}: 1d8 = {dado}, × 6 × 3^(poção − ferida){lei} = {bruto}; cura {cura}{por_que}. PV {b['pv'] + cura}/{estado.pv_max(b)}")
+        linhas.append(f"{quem_bebe} {nome}: 1d8 = {dado}, × 6 × 3^(poção − ferida){lei}{' + 1 (a dose certa)' if dc else ''} = {bruto}; cura {cura}{por_que}. PV {b['pv'] + cura}/{estado.pv_max(b)}")
     elif pocao == 'mana':
         import magia_mundo
         mais = W.MANA_POCAO * (cat + 1); m0, mx = magia_mundo.mana_vista(b); ef.append(['pessoa', q, 'mana', 'soma', mais])

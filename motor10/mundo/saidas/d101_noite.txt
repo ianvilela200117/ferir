@@ -1,0 +1,14 @@
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; restam 5 de comida)
+Dia 101, entardecer (16h) · verão · PV 114/114 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 316 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 102, entardecer (16h))
+Dia 102, alvorada (4h) · verão · PV 114/114 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 314 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 102, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 102, manhã (8h) · verão · PV 114/114 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 314 de prata
+---

@@ -7,7 +7,8 @@
   descida está FORA (estado.fora diz a sala do grupo): os atos da vila são recusados, come-se da própria carga.
   O TEMPO lá dentro anda em LANCES de 20 minutos (ir 1, escondido 2, procurar 2, abrir 1...). Doze lances fecham um BLOCO pelo ato.passa, para o grupo inteiro: só
   então o relógio anda, a tocha de quem leva a luz se gasta, o alarme cai, o treino do ladino conta, e o mundo rola o que vagueia.
-  A LUZ é a tocha (um bem da carga: arde um bloco) ou o feitiço luz (4 de Mana por bloco). Sem luz, quem não vê no escuro anda no dobro dos lances, não procura,
+  A LUZ é a tocha (um bem da carga: arde um bloco) ou o feitiço luz (4 de Mana por bloco; quem jurou o Sangue no Feitiço o sustenta sem Mana, só se pedir: cada bloco abre
+  uma ferida leve no braço, no evento do bloco, e a Mana fica — o conserto E). Sem luz, quem não vê no escuro anda no dobro dos lances, não procura,
   não abre com gazua e não desarma (arromba, sim); a luta tem o escuro (−4 no golpe, −8 no tiro).
   O ENCONTRO: quem vê primeiro escolhe. O grupo que anda escondido rola o teste do mais barulhento (o dado do ladino) contra 20 + a Percepção ÷ 10 do melhor vigia
   da sala (alerta +4, dormindo −6; o morto não dorme): passou, vê primeiro (atacar com eles surpreendidos, esperar, recuar sem ser visto). Notado por quem está
@@ -32,7 +33,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 masmorra.py procurar [quem=ID]                        procura na sala: armadilha, passagem escondida (2 lances; ocultas)
   python3 masmorra.py abrir SALA|guardado [gazua|chave|força] [quem=ID]      a porta da passagem, ou o que a sala guarda (1 lance por tentativa)
   python3 masmorra.py desarmar [N] [quem=ID] · contornar [N] · disparar [N]   a armadilha achada (1 lance cada)
-  python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem] · esperar · recuar      diante de quem apareceu
+  python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] · esperar · recuar [quebra]      diante de quem apareceu
+                                                                (recuar, e `passagem`, que recua à boca, com quem jurou o Corpo de Pedra no grupo: para e pergunta; `quebra` é o "quebro")
   python3 masmorra.py luta ["Nome: ordem"] ["grupo: ordem"]     a luta aberta (é o `ato.py luta roda`); acabada, as contas
   python3 masmorra.py pegar [tudo|prata|ITEM] [quem=ID]         o que a sala guarda (1 lance; quem fica com a peça paga a parte dos outros nela)
   python3 masmorra.py punhado [quem=ID]                         do tesouro do dragão que dorme, escondido na câmara dele (1 lance; cada um, um teste contra a vigília)
@@ -326,13 +328,16 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
             if tem <= 0: d['luz'] = dict(tipo=None, quem=None); luz_diz = f"a última tocha de {qp['nome']} se apaga: A LUZ ACABOU" + ('' if not any((E['gente'][c].get('carga') or {}).get('tocha', 0) for c in g if c != q) else ' (há tocha na carga de outro: `masmorra.py luz tocha quem=ID`)')
             elif tem == 1: luz_diz = f"a tocha de {qp['nome']} se gasta: A ÚLTIMA começa a arder"
             else: luz_diz = f"a tocha de {qp['nome']} se gasta (restam {tem})"
+        elif _sangue(qp):                                  # (o conserto E) a luz é feitiço: quem jurou o Sangue no Feitiço a sustenta com o sangue do braço (a ferida leve, no evento do bloco), e a Mana fica
+            ef.append(['ferida', q, 'abre', 'braços', False]); luz_diz = f"o feitiço de {qp['nome']} arde no sangue do braço (uma ferida leve)"
         else:
             mn = estado.mana(qp)
             if mn >= K.LUZ_MANA_BLOCO: ef.append(['pessoa', q, 'mana', 'soma', -K.LUZ_MANA_BLOCO]); mn -= K.LUZ_MANA_BLOCO
             if mn < K.LUZ_MANA_BLOCO: d['luz'] = dict(tipo=None, quem=None); luz_diz = f"a Mana de {qp['nome']} não sustenta o feitiço: A LUZ ACABOU"
             else: luz_diz = f"o feitiço de {qp['nome']} gasta {K.LUZ_MANA_BLOCO} de Mana (restam {mn})"
+    frases = []
     if not dorme:
-        for c in [x for x in d.get('treino') or [] if x in g]: ef += list(_manha().treino(E, c, TMH.TREINO_BLOCO) or [])
+        for c in [x for x in d.get('treino') or [] if x in g]: x = list(_manha().treino(E, c, TMH.TREINO_BLOCO) or []); ef += x; frases.append(_frase_manha(E, c, x))
     d['treino'] = []
     al = m.get('alarme', 0) or 0
     if not d.get('barulho') and al > 0: ef.append(['lugar', mid, 'alarme', 'poe', max(0, al - K.ALARME['acalma'])])
@@ -345,12 +350,22 @@ def _bloco(E, pid, L, dorme=None, vigia=None, inteiro=False):
     txt = (f"o grupo dorme no chão {_em(E, d['sala'])}" + (f" ({_pn(E, vigia)} vigia)" if vigia else '')) if dorme else f"um bloco passa na descida, {_em(E, d['sala'])}"
     _, pq = ato.passa(E, ator, 1, EVENTO, esforco='nada' if dorme else K.ESFORCO_BLOCO, dorme=dorme, texto=_txt(txt), com=com, para=not dorme,
                       mais=lambda i: ef + mao_vigia + [['pessoa', pid, 'marca.masmorra', 'poe', d]])
-    L.append(f"UM BLOCO FECHA ({estado.quando(E)})" + (f": {luz_diz}" if luz_diz else '') + '.')
+    L.append(f"UM BLOCO FECHA ({estado.quando(E)})" + (f": {luz_diz}" if luz_diz else '') + '.'); L += [x for x in frases if x]
     if pq: L.append(f"O corpo: {pq}.")
     caca.merenda(E, [c for c in g if c != pid], L)
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     return _vaga(E, pid, L, dorme=bool(dorme), vigia=vigia)
+
+
+def _frase_manha(E, c, x):
+    """(a conferência do Dia 59) o grau novo de manha que nasce lá dentro (o bloco, abrir, desarmar: os efeitos x do manha.treino ou do manha.feito), na saída e só do jogador:
+    o grau, a experiência, a subida e o dom que acordou (nivel.frase). Chame ANTES do evento. '' se não há grau novo"""
+    g = next((y[4] for y in x if isinstance(y, list) and y[:3] == ['pessoa', c, 'maestria.manha']), None)
+    if g is None or not E['gente'][c].get('jogador'): return ''
+    import nivel
+    fr = nivel.frase(E, c, x)
+    return f"MAESTRIA: {_pn(E, c)} chega a {T.MAESTRIAS[g]} em manha" + (f" ({fr})" if fr else '') + '.'
 
 
 def chance_vaga(E, mid):
@@ -628,13 +643,19 @@ def _achadas(E, sid, d=None):
     return [(k + 1, i, a) for k, (i, a) in enumerate((i, a) for i, a in enumerate(_sala(E, sid).get('armadilhas') or []) if a.get('achada') is not None and a.get('feita') is None)]
 
 
+def _do_fundo(E, q):
+    """(fase 3) +4 para achar armadilha a quem tem o dom de feito O que Voltou do Fundo"""
+    import dons
+    return dons.TD.VOLTOU_ARMADILHA if 'voltou_fundo' in dons.feitos(E['gente'][q]) else 0
+
+
 def _de_passagem(E, pid, d, sid, onde, L):
     """quem vai na frente olha, de graça, ao entrar na sala (o chão) ou ao chegar à porta (6 mais difícil; oculta). Devolve [(índice, armadilha)] das achadas agora"""
     f = _frente(E, pid, d); mh = _manha(); achou = []; arms = json.loads(json.dumps(_sala(E, sid).get('armadilhas') or []))
     if not _ve(E, pid, d, f): return []
     for i, a in enumerate(arms):
         if a.get('achada') is not None or a.get('feita') is not None or a.get('onde', 'chão') != onde: continue
-        r = mh.testa(E, f, 'achar', cat=a['cat'], o_que=f"ver de passagem o que há {_em(E, sid)}", oculto=True, mais=K.PASSAGEM, pedra=na_pedra(E, sid))
+        r = mh.testa(E, f, 'achar', cat=a['cat'], o_que=f"ver de passagem o que há {_em(E, sid)}", oculto=True, mais=K.PASSAGEM + _do_fundo(E, f), pedra=na_pedra(E, sid))
         L.append(teste.diz(E, r))
         if r['passou']: arms[i]['achada'] = E['relogio']['dia']; achou.append((i, arms[i]))
     if achou:
@@ -671,10 +692,11 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None):
     d = dict(masmorra=mid, sala=ent, casa=aqui, com=com, ordem=o, lances=0, blocos=0, luz=lz, fase='anda', luta=None, lutas=0, caminho=[ent], encontro=None, armadilha=None,
              dia=E['relogio']['dia'], treino=[], barulho=False, anterior=None)
     txt = f"{p['nome']} desce {_a(E, mid)}" + (f", com {_e(_pn(E, c) for c in com)}" if com else '') + (f"; a luz: {_luz_diz(E, lz)}" if lz.get('tipo') else '; sem luz')
-    estado.aplica(E, EVENTO, [['pessoa', pid, 'marca.masmorra', 'poe', d]] + [['pessoa', c, 'marca.masmorra', 'poe', dict(de=pid)] for c in com], onde=ent, quem=g, texto=_txt(txt))
+    ef0 = [['pessoa', pid, 'marca.masmorra', 'poe', d]] + [['pessoa', c, 'marca.masmorra', 'poe', dict(de=pid)] for c in com]; mesa = _primeira_descida(E, g, mid, ef0)
+    estado.aplica(E, EVENTO, ef0, onde=ent, quem=g, texto=_txt(txt))
     ida = _longe(E, mid); antes = corpo.faixas(E['gente'][pid])
     ato.passa(E, pid, ida, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} vai {_a(E, mid, 'a')}"), com=com)
-    L = [_txt(f"{txt}. A ida: {caca._bl(ida)}.")] + ([_cap(E['lugares'][ent]['sobre']) + '.'] if E['lugares'][ent].get('sobre') else [])
+    L = [_txt(f"{txt}. A ida: {caca._bl(ida)}.")] + ([_cap(E['lugares'][ent]['sobre']) + '.'] if E['lugares'][ent].get('sobre') else []) + mesa
     if cansados: L.append('ATENÇÃO, quem vai junto não vai inteiro: ' + '; '.join(cansados) + '.')
     caca.merenda(E, com, L)
     if E['gente'][pid]['estado'] == 'vivo' and corpo.cruzou(E['gente'][pid], antes): L.append(f"No caminho: {corpo.cruzou(E['gente'][pid], antes)}.")
@@ -682,6 +704,20 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None):
     d = json.loads(json.dumps(descida(E['gente'][pid]))); mp = _mapa_ef(E, pid, d, salas_=[ent])
     if mp: estado.aplica(E, EVENTO, mp, onde=ent, quem=g, texto=_txt(f"o grupo chega {_em(E, ent)}, {_de(E, mid)}"))
     return _entra(E, pid, ent, L)
+
+
+def _primeira_descida(E, g, mid, ef):
+    """(a parte 2, fase 3) A PRIMEIRA DESCIDA a esta masmorra: 10 de experiência, fixos (fora da régua), a cada um do grupo que nunca desceu nela (marca.desceu). Junta os efeitos
+    em `ef` (o evento da descida) e devolve as frases da mesa (só as do jogador)"""
+    import nivel
+    mesa = []
+    for c in g:
+        q = E['gente'][c]; ds = list((q.get('marca') or {}).get('desceu') or [])
+        if mid in ds: continue
+        ef.append(['pessoa', c, 'marca.desceu', 'poe', sorted(set(ds) | {mid})])
+        x = nivel.feito(E, c, [], 'estrada', 'a primeira descida', fixo=nivel.TD.MASMORRA_NOVA, ja=ef); ef += x
+        if x and q.get('jogador'): mesa.append(f"A primeira descida: {nivel.diz_subida(E, c, x)}")
+    return mesa
 
 
 def _a(E, mid, prep='a'):
@@ -693,25 +729,34 @@ def _a(E, mid, prep='a'):
 def _luz_diz(E, lz):
     if not lz or not lz.get('tipo'): return 'nenhuma'
     q = E['gente'].get(lz.get('quem')) or {}
+    if lz['tipo'] != 'tocha' and _sangue(q): return f"o feitiço luz de {q.get('nome', '?')} (o sangue do braço: uma ferida leve por bloco)"      # (o conserto E)
     return f"a tocha de {q.get('nome', '?')} ({(q.get('carga') or {}).get('tocha', 0)} na carga)" if lz['tipo'] == 'tocha' else f"o feitiço luz de {q.get('nome', '?')} (Mana {estado.mana(q, True) if q else 0})"
 
 
 def _sabe_luz(p): return K.LUZ_FEITICO in (p.get('feiticos') or [])
 
 
+def _sangue(p):
+    """(o conserto E) quem jurou o Sangue no Feitiço: a luz, que é feitiço, sai do sangue do braço (uma ferida leve por bloco), não da Mana (REGRAS 31.6)"""
+    import dons
+    return isinstance(p, dict) and dons.jura(p) == 'sangue_feitico'
+
+
 def _luz_escolhe(E, g, luz, quem):
-    """a luz do grupo: a tocha de quem leva uma, o feitiço de quem o sabe, ou nada. Sem dizer: a tocha, se alguém tem; senão o feitiço; senão nada"""
+    """a luz do grupo: a tocha de quem leva uma, o feitiço de quem o sabe, ou nada. Sem dizer: a tocha, se alguém tem; senão o feitiço (de quem paga com a Mana); senão nada.
+    (O conserto E) quem jurou o Sangue no Feitiço sustenta o feitiço sem Mana, com o sangue do braço: só quando pedido (`luz=feitiço`), nunca sem dizer"""
     tem_t = [c for c in g if (E['gente'][c].get('carga') or {}).get('tocha', 0) >= 1]
-    sabe = [c for c in g if _sabe_luz(E['gente'][c]) and estado.mana(E['gente'][c]) >= K.LUZ_MANA_BLOCO]
-    if luz is None: luz = 'tocha' if tem_t else 'feitiço' if sabe else 'nada'
+    sabe = [c for c in g if _sabe_luz(E['gente'][c]) and (estado.mana(E['gente'][c]) >= K.LUZ_MANA_BLOCO or _sangue(E['gente'][c]))]      # (o conserto E) o jurado do Sangue no Feitiço, sem Mana
+    mana = [c for c in sabe if not _sangue(E['gente'][c])]
+    if luz is None: luz = 'tocha' if tem_t else 'feitiço' if mana else 'nada'
     if luz in ('nada', 'nenhuma', None): return dict(tipo=None, quem=None)
     if luz == 'tocha':
         q = quem or (tem_t[0] if tem_t else None)
         if q not in g or q not in tem_t: sys.exit(f"{'ninguém do grupo leva tocha' if not tem_t else _pn(E, q) + ' não leva tocha' if q in E['gente'] else 'quem leva a luz é do grupo'} (a loja vende: 1 de prata)")
         return dict(tipo='tocha', quem=q)
     if luz in ('feitiço', 'feitico'):
-        q = quem or (sabe[0] if sabe else None)
-        if q not in g or q not in sabe: sys.exit(f"ninguém do grupo sustenta o feitiço luz (é preciso sabê-lo e ter {K.LUZ_MANA_BLOCO} de Mana)" if not sabe else f"{_pn(E, q)} não sustenta o feitiço luz")
+        q = quem or ((mana or sabe)[0] if sabe else None)
+        if q not in g or q not in sabe: sys.exit(f"ninguém do grupo sustenta o feitiço luz (é preciso sabê-lo e ter {K.LUZ_MANA_BLOCO} de Mana, ou ter jurado o Sangue no Feitiço)" if not sabe else f"{_pn(E, q)} não sustenta o feitiço luz")
         return dict(tipo='feitiço', quem=q)
     sys.exit(f'luz desconhecida: "{luz}" (tocha, feitiço ou nada)')
 
@@ -776,6 +821,7 @@ def ir(E, pid, sala, escondido=False):
     custo = (K.CUSTO['escondido'] if escondido else K.CUSTO['ir']) * (2 if not _ve(E, pid, d) else 1)
     d2 = json.loads(json.dumps(d)); d2.update(sala=sala, fase='anda', armadilha=None, encontro=None, anterior=sid, lances=d.get('lances', 0) + custo)
     cam = list(d['caminho']); d2['caminho'] = cam[:cam.index(sala) + 1] if sala in cam else cam + [sala]
+    if sala == fundo(E, d['masmorra']): d2['fundo'] = True              # (fase 3) o grupo chegou à sala do fundo: quem volta dela sozinho fez o feito (O que Voltou do Fundo)
     if escondido: _treina(d2, g)
     ef = _mapa_ef(E, pid, d2, salas_=[sala])
     if fechada: ef.append(['lugar', d['masmorra'], f'portas.{_pk(sid, sala)}', 'poe', dict(pt, estado='aberta')])
@@ -877,7 +923,7 @@ def procurar(E, pid, quem=None):
     l = _sala(E, sid); arms = json.loads(json.dumps(l.get('armadilhas') or [])); segs = json.loads(json.dumps(l.get('segredos') or [])); L = []; achou = []; ef = []
     for i, a in enumerate(arms):
         if a.get('achada') is not None or a.get('feita') is not None: continue
-        r = mh.testa(E, q, 'achar', cat=a['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, pedra=na_pedra(E, sid)); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or [])
+        r = mh.testa(E, q, 'achar', cat=a['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, mais=_do_fundo(E, q), pedra=na_pedra(E, sid)); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or [])
         if r['passou']: arms[i]['achada'] = E['relogio']['dia']; achou.append(f"{_arm_nome(a)} {_arm_onde(E, sid, a)}")
     novas = []
     for x in list(segs):
@@ -940,7 +986,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
         abriu = r['passou']
         gs = mh.gasta(r); ef += gs
         if gs: L.append('A gazua entorta (perde 1).')
-        if abriu: ef += list(mh.feito(E, q, cat) or [])
+        if abriu: x = list(mh.feito(E, q, cat) or []); ef += x; L.extend(filter(None, [_frase_manha(E, q, x)]))      # (a conferência do Dia 59) o grau novo e a subida, antes do evento
     else:
         r = mh.testa(E, q, 'arrombar', cat=cat, o_que=f"arrombar {nome}"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + _alarme_ef(E, mid, K.ALARME['arrombar']); barulho = True
         abriu = r['passou']
@@ -1003,7 +1049,9 @@ def desarmar(E, pid, n=None, quem=None):
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não desarma nada (é preciso luz, ou ver no escuro)")
     r = mh.testa(E, q, 'desarmar', cat=a['cat'], o_que=f"desarmar {_arm_nome(a)} {_arm_onde(E, sid, a)}"); L = [teste.diz(E, r)]; ef = list(r.get('efeitos') or [])
     arms = json.loads(json.dumps(_sala(E, sid).get('armadilhas') or []))
-    if r['passou']: arms[i]['feita'] = 'desarmada'; ef += [['lugar', sid, 'armadilhas', 'poe', arms]] + list(mh.feito(E, q, a['cat']) or []); L.append(f"{_pn(E, q)} desarma {_arm_nome(a)}.")
+    if r['passou']:
+        arms[i]['feita'] = 'desarmada'; x = list(mh.feito(E, q, a['cat']) or []); ef += [['lugar', sid, 'armadilhas', 'poe', arms]] + x; L.append(f"{_pn(E, q)} desarma {_arm_nome(a)}.")
+        L.extend(filter(None, [_frase_manha(E, q, x)]))     # (a conferência do Dia 59) o grau novo e a subida, antes do evento
     ef += mh.gasta(r)
     d['lances'] = d.get('lances', 0) + K.CUSTO['tenta']; _treina(d, [q])
     _marca(E, pid, d, f"{_pn(E, q)} " + (f"desarma {_arm_nome(a)}" if r['passou'] else f"tenta desarmar {_arm_nome(a)}") + f" {_em(E, sid)}", mais=ef)
@@ -1046,8 +1094,9 @@ def disparar(E, pid, n=None):
 
 
 # ---------- o encontro: atacar, esperar, recuar ----------
-def atacar(E, pid, inicio=None, passagem=False):
-    """ataca quem está à frente: monta o cenário e abre a luta (a do ato.py luta)"""
+def atacar(E, pid, inicio=None, passagem=False, quebra=False):
+    """ataca quem está à frente: monta o cenário e abre a luta (a do ato.py luta). (A conferência do Dia 59) `passagem` recua à boca: é recuar, e quem jurou o Corpo de Pedra
+    para e pergunta (`atacar passagem quebra` é o "quebro")"""
     p, d = _minha(E, pid, fases=('encontro',)); enc = d['encontro']
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
@@ -1063,6 +1112,9 @@ def atacar(E, pid, inicio=None, passagem=False):
         ant = d.get('anterior')
         if not (ant in E['lugares'] and E['lugares'][ant].get('largura')): sys.exit('não há passagem estreita atrás do grupo para esperar neles')
         onde = ant; ini = 'perto'
+        jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py atacar passagem quebra')      # (a conferência do Dia 59) recuar à boca é recuar
+        if jura_ef: _marca(E, pid, d, f"o grupo recua à boca {_de(E, ant)}", mais=jura_ef)      # a jura quebra no recuo, antes de a luta montar quem luta (o ganho já não vale nela)
+        return _luta_abre(E, pid, ini, surp, onde, [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram])
     return _luta_abre(E, pid, ini, surp, onde, [])
 
 
@@ -1099,7 +1151,7 @@ def _luta_abre(E, pid, ini, surp, onde, L):
     luz = _luz_de(E, pid, d) or bool(_sala(E, onde).get('acesa'))
     pasta = os.path.join(estado.pasta(), 'lutas'); os.makedirs(pasta, exist_ok=True); base = os.path.join(pasta, f"masm_{pid}_d{E['relogio']['dia']}b{E['relogio']['bloco']}_{k}")
     tempo = list(dict.fromkeys(([] if luz else ['escuro']) + list(casa.get('tempo') or [])))
-    json.dump(dict(inicio=ini, lugar=lugar, surpresa=surp, tempo=tempo, luz=luz, ermo=sid, A=A, B=B), open(base + '_cenario.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(dict(inicio=ini, lugar=lugar, surpresa=surp, tempo=tempo, luz=luz, ermo=sid, masmorra=mid, A=A, B=B), open(base + '_cenario.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     quadro = ato.luta_nova(E, base + '_cenario.json', base + '_luta.json')
     enc.update(inicio=ini, surpresa=surp, onde=onde, chefe_nome=chefe_nome, dragao_nome=dragao_nome)
     d.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), lutas=k, encontro=enc)
@@ -1145,17 +1197,26 @@ def punhado(E, pid, quem=None):
     return _luta_abre(E, pid, ini, None, sid, L)
 
 
-def recuar(E, pid):
+def _jura_recua(E, pid, d, enc, sim, quebro):
+    """(a conferência do Dia 59) recuar diante de quem apareceu (o `recuar`, e o `atacar passagem`, que recua à boca) quebra a Jura do Corpo de Pedra de quem a jurou no grupo:
+    PARA e pergunta antes de qualquer lance; com o "quebro", os efeitos da quebra, no evento do recuo. Na armadilha não há de quem recuar"""
+    if d.get('fase') != 'encontro' or not enc: return [], []
+    import dons
+    return dons.quebra_grupo(E, _grupo(E, pid, d), sim, 'recuar', quebro, "`masmorra.py atacar`" + (" (ou `esperar`, se não o viram)" if enc.get('viu') == 'grupo' else ''), 'recuou na masmorra')
+
+
+def recuar(E, pid, quebra=False):
     """volta à sala de onde veio. Sem ser visto, ninguém vem atrás. Visto: as feras e o povo vêm atrás pela índole da espécie (o morto lento não sai da sala dele):
-    quem vem chega na sala de trás, e a luta abre ali"""
+    quem vem chega na sala de trás, e a luta abre ali. (A conferência do Dia 59) Diante de quem apareceu, quem jurou o Corpo de Pedra: para e pergunta; `recuar quebra` é o "quebro"."""
     p, d = _minha(E, pid, fases=('encontro', 'armadilha')); enc = d.get('encontro') or {}; sid = d['sala']; ant = d.get('anterior')
     if ant not in E['lugares']: sys.exit('não há sala atrás do grupo (é a entrada: `masmorra.py sair`)')
+    jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py recuar quebra')
     ci = K.CUSTO['ir'] * (1 if _ve(E, pid, d) else 2)          # no escuro, sem que todos vejam nele, o dobro (como no ir)
     d2 = json.loads(json.dumps(d)); d2.update(sala=ant, fase='anda', encontro=None, armadilha=None, lances=d.get('lances', 0) + ci)
     cam = list(d['caminho']); d2['caminho'] = cam[:cam.index(ant) + 1] if ant in cam else [ant]
     d2['anterior'] = d2['caminho'][-2] if len(d2['caminho']) > 1 else None
-    _marca(E, pid, d2, f"o grupo recua {_a_nome(_nm(E, ant))}")
-    L = [_txt(f"O grupo recua {_a_nome(_nm(E, ant))} ({_lances(ci)}{'; no escuro, o dobro' if ci > K.CUSTO['ir'] else ''}).")]
+    _marca(E, pid, d2, f"o grupo recua {_a_nome(_nm(E, ant))}", mais=jura_ef)
+    L = [_txt(f"O grupo recua {_a_nome(_nm(E, ant))} ({_lances(ci)}{'; no escuro, o dobro' if ci > K.CUSTO['ir'] else ''}).")] + [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram]
     if enc and enc.get('viu') == 'eles':
         R = _persegue(E, pid, enc, ant, L)
         if R: return R
@@ -1255,6 +1316,10 @@ def acerta(E, pid):
                 ef.append(['item', 'nasce', itens.item('nucleo', cc, f"núcleo d{'a' if chn.startswith('a ') else 'o'} {chn.split(' ', 1)[-1]}", de=ch['qual'], dono=leva, onde=None if leva else onde,
                                                        **({} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: tirado d{'a' if chn.startswith('a ') else 'o'} {chn.split(' ', 1)[-1]} {_em(E, sid)}"])])
             L.append(f"{_cap(chn)} caiu.")
+            import dons, frentes                            # (o conserto da fase 3, 7.9) o chefe que era dono de uma frente, morto por quem o jogador leva: a alcunha (Mata-...), com a notícia
+            mata = next((x for x in S['L'] if x['lado'] == 'A' and x['nome'] == fc.get('agressor') and x.get('id') in E['gente']), None) if fc['estado'] == 'morto' else None
+            if mata and frentes.tem(E) and any(fr.get('dono') == f'chefe:{sid}' for fr in frentes.ativas(E).values()):
+                ef += dons.alcunha(E, mata['id'], 'chefe', mid, ja=ef, texto=f"{E['gente'][mata['id']]['nome']} matou {chn}", alvo=dons.alvo_mata(ch['qual'], chn))      # (a conferência do Dia 59) o substantivo do chefe: Mata-Guardião, não Mata-Cripta
     dr_ef, dr_partes, dr_L = [], {}, []
     if drn and _dragoes() and _dragao(E, sid):
         try: dr_ef, dr_partes, dr_L = _dragoes().depois_da_luta(E, sid, S, campo, ficaram)
@@ -1264,6 +1329,8 @@ def acerta(E, pid):
     if campo and caiu_fundo and not E['lugares'][mid].get('limpa'):
         ef.append(['lugar', mid, 'limpa', 'poe', dict(dia=E['relogio']['dia'], quem=list(ficaram), chefe=chn or drn)])
         L.append(_txt(f"{_cap(E['lugares'][mid]['nome'])} foi limpa pela primeira vez, por {_e(_pn(E, c) for c in ficaram)}."))
+        import dons                                             # (fase 3) a primeira limpeza dá a alcunha (boa) a quem comanda, se lutou até o fim; a notícia leva o nome
+        if pid in ficaram: ef += dons.alcunha(E, pid, 'masmorra', mid, ja=ef, texto=f"{p['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez", lugar=E['lugares'][mid]['nome'])
     partes = {c: {} for c in ficaram}
     if leva:
         vez = 0
@@ -1483,14 +1550,26 @@ def sair(E, pid):
     if d.get('lances', 0) > 0:
         R = _bloco(E, pid, L, inteiro=True)
         if R: return R
-    d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid])
-    ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com,
-              mais=lambda i: ([['pessoa', pid, 'marca.masmorra', 'poe', None]] + _solta(E, d)) if i == n - 1 else [])
+    d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid]); fez = []; fr = []
+    def fim(i):
+        if i != n - 1: return []
+        ef = [['pessoa', pid, 'marca.masmorra', 'poe', None]] + _solta(E, d)
+        if d.get('fundo') and not d.get('com'):                 # (fase 3) desceu sozinho até a sala do fundo e volta: o feito primeiro (O que Voltou do Fundo)
+            import dons, nivel
+            x = dons.feito(E, pid, 'voltou_fundo', d['masmorra'], ja=ef); ef += x; fez.extend(x)
+            if x and E['gente'][pid].get('jogador'): fr.append(nivel.diz_subida(E, pid, x))      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha, antes do evento (depois dele, contaria em dobro)
+        return ef
+    ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com, mais=fim)
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L, d)
     if descida(p): _marca(E, pid, None, f"{p['nome']} chega de volta")
     caca.merenda(E, com, L)
     L.append(_txt(f"O grupo sai {_de(E, d['masmorra'])} e volta ({caca._bl(n)}): {p['nome']} chega {_em(E, p['lugar'])} depois de {caca._bl(d.get('blocos', 0))} lá dentro."))
+    if fez:
+        import dons
+        t = dons.mudou(E, pid, fez)
+        if t and p.get('jogador'): L.append(_cap(t) + '.')
+        L += [x for x in fr if x]
     if corpo.cruzou(p, antes): L.append(f"No caminho: {corpo.cruzou(p, antes)}.")
     return dict(fase='fim', texto='\n'.join(L))
 
@@ -1952,9 +2031,9 @@ def main(a=None):
     elif pos[0] == 'desarmar': R = desarmar(E, pid, arg, quem=op.get('por'))
     elif pos[0] == 'contornar': R = contornar(E, pid, arg)
     elif pos[0] == 'disparar': R = disparar(E, pid, arg)
-    elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), passagem='passagem' in pos[1:])
+    elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), passagem='passagem' in pos[1:], quebra='quebra' in pos[1:])
     elif pos[0] == 'esperar': R = esperar(E, pid)
-    elif pos[0] == 'recuar': R = recuar(E, pid)
+    elif pos[0] == 'recuar': R = recuar(E, pid, quebra='quebra' in pos[1:])
     elif pos[0] == 'luta': R = luta_roda(E, pid, pos[1:])
     elif pos[0] == 'pegar': R = pegar(E, pid, arg or 'tudo', quem=op.get('por'))
     elif pos[0] == 'punhado': R = punhado(E, pid, quem=op.get('por'))

@@ -1,0 +1,23 @@
+# Dia 59, fora do jogo: a conta para trás (se a experiência da fase 3 contasse desde o Dia 35 ou desde o Dia 1), evento por evento do registro. O script: d59_experiencia_para_tras.py.txt.
+
+desde o Dia 35: Ferord nível 5, 0 de experiência
+  Dia 39 (#3227) obra Tenaz de Ferord (Comum): nível do feito 5 → +10  = nível 5, 10/100
+  Dia 45 (#3704) obra Segunda Tenaz de Ferord (Incomum): nível do feito 10 → +40  = nível 5, 50/100
+  Dia 53 (#4316) primeira chegada a castro_do_sal: nível do feito - +fixo 10 → +10  = nível 5, 60/100
+  Dia 54 (#4385) primeira chegada a vale_do_corvo: nível do feito - +fixo 10 → +10  = nível 5, 70/100
+  Dia 58 (#4743) obra Malha de Ferord (Incomum): nível do feito 10 → +40  = nível 6, 10/100  ★ sobe ao 6
+no Dia 59: nível 6, 10 de 100
+
+desde o Dia 1: Ferord nível 5, 0 de experiência
+  Dia 1 (#454) obra Elmo de Ferord (Comum): nível do feito 5 → +10  = nível 5, 10/100
+  Dia 16 (#1503) grau novo maestria.forja = 4: nível do feito 25 → +40  = nível 5, 50/100
+  Dia 18 (#1624) obra Martelo Incomum de Ferord (Incomum): nível do feito 10 → +40  = nível 5, 90/100
+  Dia 24 (#2097) obra Jogo de Forja de Ferord (Comum): nível do feito 5 → +10  = nível 6, 0/100  ★ sobe ao 6
+  Dia 25 (#2174) obra Jogo de Forja Incomum de Ferord (Comum): nível do feito 5 → +10  = nível 6, 10/100
+  Dia 34 (#2822) obra Martelo de Forja de Ferord (Incomum): nível do feito 10 → +20  = nível 6, 30/100
+  Dia 39 (#3227) obra Tenaz de Ferord (Comum): nível do feito 5 → +10  = nível 6, 40/100
+  Dia 45 (#3704) obra Segunda Tenaz de Ferord (Incomum): nível do feito 10 → +20  = nível 6, 60/100
+  Dia 53 (#4316) primeira chegada a castro_do_sal: nível do feito - +fixo 10 → +10  = nível 6, 70/100
+  Dia 54 (#4385) primeira chegada a vale_do_corvo: nível do feito - +fixo 10 → +10  = nível 6, 80/100
+  Dia 58 (#4743) obra Malha de Ferord (Incomum): nível do feito 10 → +20  = nível 7, 0/100  ★ sobe ao 7
+no Dia 59: nível 7, 0 de 100

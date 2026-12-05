@@ -6,6 +6,9 @@
                                                 (cada pergunta guarda o número com que foi aberta até o turno fechar; a já respondida recusa segunda resposta;
                                                  vale como o jogador escreve: "1c.2 a", "1c, 2a", "1c 2a")
   python3 turno.py pergunta "texto" "a=..." "b=..." ["c=..."]     abre uma pergunta para o fim do turno, e diz o número que ela terá na lista do RETOMAR (o do código)
+  python3 turno.py livre N "o que o jogador disse"               a resposta LIVRE: o jogador respondeu a pergunta N com outra coisa que não uma das letras; fica escrita como ele disse
+  python3 turno.py corrige N "texto" "a=..." "b=..." ["c=..."]   o Mestre conserta a pergunta N, ABERTA e ainda sem resposta (um número errado, um fato que o personagem não sabe):
+                                                o número fica, o texto e as opções trocam; a redação de antes vai às notas do Mestre; o RETOMAR e a MESA saem de novo com a pergunta certa
   python3 turno.py nota "o que só o Mestre sabe"                  uma nota oculta (vai para o RETOMAR, na parte do Mestre)
   python3 turno.py fecha "o que houve" [parado] [git]             fecha o turno. `parado`: o turno foi só conversa, o relógio não andou. `git`: guarda no git e envia.
 
@@ -40,9 +43,10 @@ def _voce(E):
     pid = estado.eu(E); p = E['gente'][pid]; f = estado.fora(E, pid)
     if p['estado'] != 'vivo':
         return [f"**{p['nome']} MORREU** ({estado.morte_diz(E, p).replace('morreu no', 'no').replace('já morreu', 'antes deste turno')}). Quem morreu não age: nenhum ato em nome de {p['nome']} vale.",
-                _do_morto(E, pid) + ' O herdeiro e o recomeço são decisão do jogador (etapa 6 do projeto).']
+                _do_morto(E, pid) + (f" O herdeiro é {E['gente'][p['herdeiro']]['nome']}: `cria.py herda` passa o jogo a ele." if E['gente'].get(p.get('herdeiro') or '', {}).get('estado') == 'vivo'
+                                     else ' Sem herdeiro vivo: o jogo recomeça com um estranho no mesmo mundo (`cria.py ofertas`, `cria.py nasce`).' if (E.get('mundo') or {}).get('meta') else ' O herdeiro e o recomeço são decisão do jogador (etapa 6 do projeto).')]
     L = [f"**{p['nome']}**, nível {p['nivel']} · PV {p['pv']}/{estado.pv_max(p)} · {p['moedas']} de prata · " + (f"FORA, {estado.em(E, f)} (mora {estado.em(E, p['lugar'])})" if f else estado.em(E, p['lugar'])), f"Corpo: {corpo.diz(p)}"]
-    for fe in p['feridas']: L.append(f"Ferida{' GRAVE' if fe['grave'] else ''}: {fe['parte']} (Dia {fe['dia']}; {estado.num(fe['repouso'])} de {M.FERIDA_DIAS[1 if fe['grave'] else 0]} dias de repouso)")
+    for fe in p['feridas']: L.append(f"Ferida{' GRAVE' if fe['grave'] else ''}: {fe['parte']} (Dia {fe['dia']}; {estado.num(fe['repouso'])} de {corpo.dias_ferida(p, fe, vista=True)} dias de repouso)")      # (o conserto F) sem o fardo do Osso Duro escondido
     L.append('```'); L.append(pessoas.linha(pessoas.ficha(estado.lutador(E, pid, visivel=True)))); L.append('```')       # a ficha que vai à mesa: só o dom que a pessoa já viu
     pecas = ato.diz_pecas(E, pid)
     L.append('Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): ' + ' · '.join(pecas[:10]) + (f' · e mais {len(pecas) - 10}' if len(pecas) > 10 else ''))
@@ -74,6 +78,7 @@ def _do_morto(E, pid):
 def _aqui(E):
     import ato
     pid = estado.eu(E); p = E['gente'][pid]; l = E['lugares'][p['lugar']]; of = p.get('grau_oficio', 'diarista'); f = estado.fora(E, pid)
+    if f and estado.viajante(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na viagem.** Enquanto a viagem estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A viagem\" (`viagem.py ver`)."]
     if f and estado.quem_desce(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na descida.** Enquanto a descida estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A masmorra\"."]
     if f: return [f"**{p['nome']} está fora, {estado.em(E, f)}.** Enquanto a saída estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A caça e a coleta\"."]
     L = [f"**{l['nome']}** · comida no lugar: {_mil(l['estoque'].get('comida', 0))} · {'há cama' if l.get('cama') else 'não há cama: dorme-se no chão'}"]
@@ -110,7 +115,9 @@ def _modulos(E, gancho):
 
 
 def mesa(E):
-    t = E['turno']; pid = estado.eu(E); vivo = E['gente'][pid]['estado'] == 'vivo'
+    t = E['turno']; pid = estado.eu(E)
+    if not pid: return _mesa_criacao(E)                     # o mundo novo antes do personagem (etapa final): a criação
+    vivo = E['gente'][pid]['estado'] == 'vivo'
     L = [f"# MESA · turno {t['n']} · {estado.quando(E)}"]
     if estado.luta_aberta(E): L += ['', f"**LUTA ABERTA.** {estado.luta_diz(E)[0].upper() + estado.luta_diz(E)[1:]}"]
     L += ['', '## Você'] + _voce(E)
@@ -127,6 +134,20 @@ def mesa(E):
     for linhas in _modulos(E, 'so_mestre'): L += [x if x.startswith('- ') else '- ' + x for x in linhas]       # o que cada módulo do mundo só mostra ao Mestre (a contagem do ermo, o que os mortos deixaram lá...): a função so_mestre(E) do módulo; vale também com o personagem morto
     aqui = estado.onde(E, pid) if vivo else ((E['gente'][pid].get('morte') or {}).get('onde') if (E['gente'][pid].get('morte') or {}).get('onde') in E['lugares'] else estado.onde(E, pid)); soltos = [f"{i} {it['nome']}" for i, it in E['itens']['itens'].items() if it.get('onde') == aqui and it.get('solto')]
     if soltos: L.append(f"- no chão {estado.em(E, aqui)} (soltas; quem fica com elas entra por evento): " + ' · '.join(soltos[:8]) + (f' · e mais {len(soltos) - 8}' if len(soltos) > 8 else ''))
+    P = estado.valida(E); L += [f"- ESTADO QUEBRADO: {x}" for x in P] or ['- o estado está inteiro.']
+    return '\n'.join(L) + '\n'
+
+
+def _mesa_criacao(E):
+    """A MESA DA CRIAÇÃO: o mundo está pronto, o personagem não nasceu. O jogador responde as perguntas (o povo, o berço, a inclinação) e diz o nome; `cria.py nasce`."""
+    import cria
+    t = E['turno']; L = cria.mesa_criacao(E)
+    L += ['', '## Perguntas abertas'] + (lista_perguntas(t) or ['(nenhuma: `cria.py perguntas` abre as da criação)'])
+    if t['respondidas']: L += ['', '**Respondido neste turno:** ' + ' · '.join(f"{r['texto']} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]
+    L += ['', '**Para nascer:** `cria.py nasce "1a.2c.3e.4r" nome=NOME` (os códigos das respostas), e depois `turno.py abre`.', '', '## SÓ O MESTRE']
+    for linhas in _modulos(E, 'so_mestre'): L += [x if x.startswith('- ') else '- ' + x for x in linhas]
+    W = E.get('mundo') or {}
+    if W.get('cronica'): L += ['- a crônica tem ' + str(len(W['cronica'])) + ' linhas (`historia` no mundo.json): as últimas: ' + ' · '.join(f"{c['ano']}: {c['texto']}" for c in W['cronica'][-3:])]
     P = estado.valida(E); L += [f"- ESTADO QUEBRADO: {x}" for x in P] or ['- o estado está inteiro.']
     return '\n'.join(L) + '\n'
 
@@ -183,7 +204,42 @@ def responde(E, codigos):
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
 
-SEGREDO = {('pessoa', 'talento'), ('pessoa', 'dom'), ('item', 'maldita'), ('lugar', 'maldito'), ('lugar', 'covil'),      # o que o Mestre (ou o gerador) põe e a gente do mundo não sabe
+def livre(E, n, texto):
+    """o jogador respondeu a pergunta n com outra coisa que não uma das opções: a resposta fica escrita com as palavras dele (código "livre"), e a pergunta fecha"""
+    t = E['turno']; abertas = {q['n']: q for q in numera(t)}
+    if not texto.strip(): sys.exit('diga o que o jogador respondeu, entre aspas')
+    if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + ')')
+    q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip()))
+    t['perguntas'] = [x for x in t['perguntas'] if x['n'] != n]
+    return f"{n} (livre): {q['texto']} → {texto.strip()}" + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
+
+
+def corrige(E, n, texto, opcoes):
+    """o Mestre conserta uma pergunta ABERTA antes da resposta do jogador (um número que estava errado, um fato que o personagem não tem como saber): o número fica,
+    o texto e as opções trocam, e a redação de antes vai às notas do Mestre (o rastro do conserto sai no SÓ O MESTRE do próximo RETOMAR). A pergunta já respondida
+    não se conserta: a resposta foi dada ao que estava escrito. A lista do RETOMAR.md (o que o jogador lê) sai de novo com a pergunta certa; a MESA, pelo `abre`."""
+    t = E['turno']; abertas = {q['n']: q for q in numera(t)}
+    if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + '): a já respondida não se conserta')
+    ops = dict(o.split('=', 1) for o in opcoes if '=' in o)
+    if not texto.strip(): sys.exit('diga o texto novo da pergunta, entre aspas')
+    if len(ops) < 2 or any(len(k) != 1 or not k.isalpha() for k in ops): sys.exit('a pergunta pede pelo menos duas opções, cada uma com uma letra: "a=..." "b=..."')
+    q = abertas[n]; antes = f"{q['texto']}  " + ' · '.join(f"{k}) {v}" for k, v in q['opcoes'].items())
+    q['texto'] = texto.strip(); q['opcoes'] = {k.lower(): v.strip() for k, v in ops.items()}
+    t['notas'].append(f"o Mestre consertou a pergunta {n} antes da resposta do jogador; a redação de antes: {antes}")
+    return f"pergunta {n} consertada: {q['texto']}  " + ' · '.join(f"{k}) {v}" for k, v in q['opcoes'].items())
+
+
+def retomar_perguntas(E):
+    """troca, no RETOMAR.md, só a lista das PERGUNTAS ABERTAS (entre o título dela e o SÓ O MESTRE) pela de agora: o resto do arquivo, o que o `fecha` escreveu, fica"""
+    arq = os.path.join(estado.pasta(), 'RETOMAR.md')
+    if not os.path.exists(arq): return 'não há RETOMAR.md para refazer'
+    txt = open(arq, encoding='utf-8').read(); i = txt.find('## PERGUNTAS ABERTAS'); j = txt.find('## SÓ O MESTRE', i + 1)
+    if i < 0 or j < 0: return 'o RETOMAR.md não tem as seções PERGUNTAS ABERTAS e SÓ O MESTRE: nada foi trocado'
+    open(arq, 'w', encoding='utf-8').write(txt[:i] + '\n'.join(['## PERGUNTAS ABERTAS'] + lista_perguntas(E['turno'])) + '\n\n' + txt[j:])
+    return 'RETOMAR.md: a lista das perguntas abertas saiu de novo'
+
+
+SEGREDO = {('pessoa', 'talento'), ('pessoa', 'dom'), ('pessoa', 'dom_raro'), ('item', 'maldita'), ('lugar', 'maldito'), ('lugar', 'covil'),      # o que o Mestre (ou o gerador) põe e a gente do mundo não sabe
            ('lugar', 'dragao'), ('lugar', 'armadilhas'), ('lugar', 'segredos'), ('lugar', 'guardado'), ('lugar', 'portas'), ('lugar', 'vagantes'), ('lugar', 'chefe')}      # etapa 4b: o dragão e o mapa da masmorra
 
 
@@ -209,9 +265,9 @@ def fatos(evs, teto=None, nasce=False):
     Se ainda assim passa do teto (tabelas_mundo.RETOMAR_FATOS), ficam as mais novas, e a primeira linha diz quantas ficaram de fora e como lê-las."""
     teto = teto or M.RETOMAR_FATOS; linhas = []; onde = {}; ultimo = None
     for e in evs:
-        if nasce and e['tipo'] == 'gera': continue
-        nasce = False
         morte = any(isinstance(x, list) and len(x) == 5 and x[0] == 'pessoa' and x[2:] == ['estado', 'poe', 'morto'] for x in e.get('efeitos', []))
+        if nasce and (e['tipo'] == 'gera' or (e['tipo'] in M.MUNDO_SOZINHO and not morte)): continue      # o mundo nascendo (e andando sozinho enquanto nasce) não é fato
+        nasce = False
         if e['tipo'] in M.MUNDO_SOZINHO and not morte: continue
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
         if not e.get('texto'): e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
@@ -246,9 +302,10 @@ def fecha(E, resumo, parado=False, git=False):
     if not resumo.strip(): R.append('falta dizer o que houve no turno')
     if R: sys.exit('O TURNO NÃO FECHA:\n  - ' + '\n  - '.join(R))
     for i, q in enumerate(t['perguntas']): q['n'] = i + 1         # o turno fecha: as perguntas que ficam abertas são numeradas de novo, de 1 em diante. É com esse número que o jogador as lê no RETOMAR.md e responde
-    pid = estado.eu(E); p = E['gente'][pid]; evs = _eventos_desde(t.get('evento0', 0)) + E['_novos']; f = estado.fora(E, pid)
-    if p['estado'] != 'vivo': agora = f"**{p['nome']} MORREU** ({estado.morte_diz(E, p).replace('morreu no', 'no').replace('já morreu', 'antes deste turno')})"
-    else: agora = f"{p['nome']} " + (f"FORA, {estado.em(E, f)} (a {'descida' if estado.quem_desce(E, pid) else 'saída'} está aberta)" if f else estado.em(E, p['lugar'])) + f" · PV {p['pv']}/{estado.pv_max(p)} · {corpo.diz(p)} · {p['moedas']} de prata"
+    pid = estado.eu(E); p = E['gente'][pid] if pid else None; evs = _eventos_desde(t.get('evento0', 0)) + E['_novos']; f = estado.fora(E, pid) if pid else None
+    if not p: agora = 'o personagem ainda não nasceu (a criação está aberta)'
+    elif p['estado'] != 'vivo': agora = f"**{p['nome']} MORREU** ({estado.morte_diz(E, p).replace('morreu no', 'no').replace('já morreu', 'antes deste turno')})"
+    else: agora = f"{p['nome']} " + (f"FORA, {estado.em(E, f)} (a {'descida' if estado.quem_desce(E, pid) else 'viagem' if estado.viajante(E, pid) else 'saída'} está aberta)" if f else estado.em(E, p['lugar'])) + f" · PV {p['pv']}/{estado.pv_max(p)} · {corpo.diz(p)} · {p['moedas']} de prata"
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if t['respondidas']: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in t['respondidas'])]
@@ -273,7 +330,7 @@ def fecha(E, resumo, parado=False, git=False):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     a = sys.argv[1:]
-    if not a or a[0] not in ('abre', 'pergunta', 'responde', 'nota', 'fecha'): print(__doc__); sys.exit()
+    if not a or a[0] not in ('abre', 'pergunta', 'responde', 'livre', 'corrige', 'nota', 'fecha'): print(__doc__); sys.exit()
     E = estado.carrega()
     if a[0] == 'abre': print(abre(E)); sys.exit()
     if a[0] == 'pergunta':
@@ -282,6 +339,12 @@ if __name__ == '__main__':
     elif a[0] == 'responde':
         if len(a) < 2: sys.exit('diga os códigos do jogador: `turno.py responde "1a.2b"` (vale também "1a, 2b" e "1 a 2 b")')
         print(responde(E, ' '.join(a[1:]))); estado.grava(E)
+    elif a[0] == 'livre':
+        if len(a) != 3 or not a[1].isdigit(): sys.exit('diga o número da pergunta e o que o jogador respondeu: `turno.py livre 1 "quero forjar ferramenta"`')
+        print(livre(E, int(a[1]), a[2])); estado.grava(E)
+    elif a[0] == 'corrige':
+        if len(a) < 5 or not a[1].isdigit(): sys.exit('diga o número da pergunta, o texto novo e as opções: `turno.py corrige 2 "O que fazer?" "a=..." "b=..."`')
+        print(corrige(E, int(a[1]), a[2], a[3:])); estado.grava(E); print(retomar_perguntas(E)); abre(E); print('MESA.md gerada de novo.')
     elif a[0] == 'nota':
         if len(a) != 2 or not a[1].strip(): sys.exit('diga a nota, entre aspas: `turno.py nota "o que só o Mestre sabe"`')
         E['turno']['notas'].append(a[1]); estado.grava(E); print('nota guardada (só o Mestre vê).')

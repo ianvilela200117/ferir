@@ -1,0 +1,190 @@
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 68, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 143 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 142 de prata)
+Dia 68, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 142 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 3
+Ferord compra 3 de madeira Incomum por 40 de prata em Vale do Corvo. O preço do dia: 11,89 → 11,94.
+Dia 68, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 102 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 1
+Ferord compra 1 de metal Incomum por 21 de prata em Vale do Corvo. O preço do dia: 18,18 → 18,22.
+Dia 68, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 81 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar arma besta Incomum Besta de Ferord blocos=1
+Obra o0012 aberta: Besta de Ferord (Incomum). Entraram 3 de madeira Incomum, 1 de metal Incomum.
+Ferord trabalha 1 bloco na obra o0012, Besta de Ferord (Incomum): 1 de 3
+Dia 68, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 81 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 69, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 69, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 79 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 69, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 79 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 69, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 91 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 90 de prata)
+Dia 69, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 90 de prata
+(saída 0)
+---
+$ python3 oficio.py continua blocos=1
+Ferord trabalha 1 bloco na obra o0012, Besta de Ferord (Incomum): 2 de 3
+Dia 69, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 90 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 70, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 70, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 88 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 70, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 88 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 70, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 100 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 99 de prata)
+Dia 70, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 99 de prata
+(saída 0)
+---
+$ python3 oficio.py continua blocos=1
+Ferord trabalha 1 bloco na obra o0012, Besta de Ferord (Incomum): 3 de 3
+#1 Ferord, forjar Besta de Ferord (Incomum): 8 e 9, +7 de Afinidade, +34 = 58 contra 55: PASSA
+  (o +34: maestria 4, matéria 15, martelo de forja 3, tenaz 3, oficina 3, preparo 6) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro)
+Ferord forja Besta de Ferord: soma 58, a peça sai Incomum; faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito. Entrou no Livro de Itens: i0743
++20 de experiência (60 de 100)
+Dia 70, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 99 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0743
+Ferord vende Besta de Ferord (Incomum, 20/20) por 76 de prata em Vale do Corvo (a loja já tinha 1 peça Incomum além das que quer ter: pagou menos).
+Dia 70, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 175 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 71, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 71, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 173 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 71, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 173 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 71, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 185 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 184 de prata)
+Dia 71, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 184 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 3
+Ferord compra 3 de madeira Incomum por 40 de prata em Vale do Corvo. O preço do dia: 11,95 → 12,00.
+Dia 71, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 144 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 1
+Ferord compra 1 de metal Incomum por 21 de prata em Vale do Corvo. O preço do dia: 18,22 → 18,27.
+Dia 71, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 123 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar arma besta Incomum Besta de Ferord blocos=1
+Obra o0013 aberta: Besta de Ferord (Incomum). Entraram 3 de madeira Incomum, 1 de metal Incomum.
+Ferord trabalha 1 bloco na obra o0013, Besta de Ferord (Incomum): 1 de 3
+Dia 71, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 123 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 72, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 72, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 121 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 72, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 121 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 72, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 133 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 132 de prata)
+Dia 72, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 132 de prata
+(saída 0)
+---
+$ python3 oficio.py continua blocos=1
+Ferord trabalha 1 bloco na obra o0013, Besta de Ferord (Incomum): 2 de 3
+Dia 72, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 132 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 73, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 73, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 130 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 73, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 130 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata. PAROU: Ferord está com fome
+Dia 73, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 142 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 141 de prata)
+Dia 73, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 141 de prata
+(saída 0)
+---
+$ python3 oficio.py continua blocos=1
+Ferord trabalha 1 bloco na obra o0013, Besta de Ferord (Incomum): 3 de 3
+#2 Ferord, forjar Besta de Ferord (Incomum): 5 e 11, +7 de Afinidade, +34 = 57 contra 55: PASSA
+  (o +34: maestria 4, matéria 15, martelo de forja 3, tenaz 3, oficina 3, preparo 6) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro)
+Ferord forja Besta de Ferord: soma 57, a peça sai Incomum; faltaram 23 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito. Entrou no Livro de Itens: i0752
++20 de experiência (80 de 100)
+Dia 73, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 141 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0752
+Ferord vende Besta de Ferord (Incomum, 20/20) por 49 de prata em Vale do Corvo (a loja já tinha 1 igual e 2 peças Incomuns além das que quer ter: pagou menos).
+Dia 73, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 190 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 74, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 74, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 188 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 74, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 188 de prata
+(saída 0)
+---
