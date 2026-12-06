@@ -1,56 +1,56 @@
-# MESA · turno 29 · Dia 108, manhã (8h) · verão
+# MESA · turno 30 · Dia 126, manhã (8h) · verão
 
 ## Você
-**Ferord**, nível 10 · PV 114/114 · 1102 de prata · em Pedra Velha
-Corpo: sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0)
+**Ferord**, nível 10 · PV 116/116 · 1055 de prata · em Pedra Velha
+Corpo: sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0)
 ```
-Ferord (nível 10, mão de Iniciante) · PV 114/114 · fôlego 11 · 2 ações (a mais: 1 pelo dobro do fôlego)
+Ferord (nível 10, mão de Iniciante) · PV 116/116 · fôlego 11 · 2 ações (a mais: 1 pelo dobro do fôlego)
   Martelo Incomum de Ferord: acerto +6,75 · 1d10 × 3 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 29,5 · proteção: tronco 3 · braços 3 · pernas 3 · cabeça 1
 ```
 Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0659 Couro de Ferord (Comum, 10/10) · na guarda · i0660 Elmo de Ferord (Comum, 10/10) · na guarda · i0677 Martelo Incomum de Ferord (Incomum, 19/20) · EM USO, na mão · o crítico é 19/11 (o de antes: o que nasceu, nasceu) · i0682 Jogo de Forja de Ferord (Comum, 10/10) · ferramenta, na carga · afinada · i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0701 Tenaz de Ferord (Comum, 10/10) · ferramenta, na carga · afinada · i0713 Segunda Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · i0731 Malha de Ferord (Incomum, 19/20) · EM USO, no corpo · i0753 Elmo de Malha de Ferord (Comum, 9/10) · EM USO, na cabeça · Devolve 15% (cheio) · Couraça 5%
-Carga: 10 de madeira Comum, 2 de couro Comum, 1 de osso Comum
-Treino: forja: 300 blocos (Treinado) · martelo: 62 blocos (Iniciante) · comércio: 32 dias de negócio (Iniciante) · coleta: 6 blocos (Leigo)
+Carga: 56 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 1 de comida (`ato.py comer carga` come da sua comida)
+Treino: forja: 300 blocos (Treinado) · martelo: 62 blocos (Iniciante) · comércio: 32 dias de negócio (Iniciante) · coleta: 42 blocos (Iniciante)
 As armas de peso (maça, martelo, malho) lhe custa (Lerdo): o que os outros firmam em 160 blocos, você firma em 240; a mão não passa de Mestre.
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 20 anos: a medida de todos.
 HABILIDADES (1 de 6 vagas): **A Mão de Reparo** Iniciante, 0 de 7 marcas
-NÍVEL 10 · 40 de 100 de experiência (hoje 0 de 100) · PONTOS POR PÔR: 2 (2 pontos em Força ou Vigor: `nivel.py poe ATRIBUTO`) · subida posta: Força +2, Vigor +1 · ordem do par: forja → Força
+NÍVEL 10 · 50 de 100 de experiência (hoje 0 de 100) · subida posta: Força +3, Vigor +2 · ordem do par: forja → Força
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
 
 ## Aqui
-**Pedra Velha** · comida no lugar: 10.543 · há cama
+**Pedra Velha** · comida no lugar: 12.869 · há cama
 Quem está aqui: Filipa (o ferreiro; conserta e vende o que forja), Berareu (lavra a terra), Félix (da taverna; sabe de tudo o que se conta), Adelaide (aprende o ofício da casa), Osorino (da guarda de Pedra Velha), Nora (caça no ermo e vende o couro), Paio (cura ferida e colhe erva), Tânia (mercador; compra e vende, e leva carga pela estrada), Erado (o mais velho do lugar; sabe das histórias antigas)
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 108, noite (20h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 126, entardecer (16h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Pedra Velha** · 360 de povo · a loja tem 1.529 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 65% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante)
+**Pedra Velha** · 360 de povo · a loja tem 1.520 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 65% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante)
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 10.543 | 1,43 (× 1,43) | 10 por 16 | 9 por 10 |  |
-| lenha | 3.016 | 0,95 (× 0,95) | 10 por 11 | 6 por 10 |  |
-| carvão | 218 | 1,99 (× 1,00) | 10 por 23 | 12 por 10 |  |
-| sal | 216 | 3,00 (× 1,00) | 10 por 34 | 19 por 10 |  |
+| comida | 12.869 | 1,30 (× 1,30) | 10 por 15 | 8 por 10 | 1 |
+| lenha | 3.301 | 0,90 (× 0,90) | 10 por 10 | 5 por 10 |  |
+| carvão | 216 | 2,00 (× 1,00) | 10 por 23 | 12 por 10 |  |
+| sal | 218 | 2,99 (× 1,00) | 10 por 34 | 19 por 10 |  |
 | pano | 108 | 5,00 (× 1,00) | 1 por 6 | 3 por 1 |  |
-| remédio | 67 | 7,18 (× 0,90) | 1 por 8 | 4 por 1 |  |
-| ferramenta | 55 | 11,89 (× 0,99) | 1 por 14 | 7 por 1 |  |
-| metal Comum | 105 | 3,04 (× 1,01) | 10 por 35 | 19 por 10 |  |
-| couro Comum | 119 | 1,91 (× 0,95) | 10 por 22 | 12 por 10 | 2 |
-| osso Comum | 52 | 1,02 (× 1,02) | 10 por 12 | 6 por 10 | 1 |
-| madeira Comum | 212 | 2,02 (× 1,01) | 10 por 23 | 12 por 10 | 10 |
-| erva Comum | 105 | 2,03 (× 1,01) | 10 por 23 | 12 por 10 |  |
-| metal Incomum | 13 | 21,18 (× 1,18) | 1 por 24 | 13 por 1 |  |
-| couro Incomum | 11 | 15,35 (× 1,28) | 1 por 18 | 9 por 1 |  |
+| remédio | 65 | 7,29 (× 0,91) | 1 por 9 | 4 por 1 |  |
+| ferramenta | 57 | 11,68 (× 0,97) | 1 por 13 | 7 por 1 |  |
+| metal Comum | 99 | 3,13 (× 1,04) | 10 por 36 | 19 por 10 |  |
+| couro Comum | 122 | 1,88 (× 0,94) | 10 por 22 | 11 por 10 | 2 |
+| osso Comum | 49 | 1,05 (× 1,05) | 10 por 13 | 6 por 10 | 1 |
+| madeira Comum | 213 | 2,01 (× 1,01) | 10 por 23 | 12 por 10 | 56 |
+| erva Comum | 104 | 2,04 (× 1,02) | 10 por 23 | 12 por 10 |  |
+| metal Incomum | 17 | 18,52 (× 1,03) | 1 por 21 | 11 por 1 |  |
+| couro Incomum | 14 | 13,61 (× 1,13) | 1 por 16 | 8 por 1 |  |
 | osso Incomum | 17 | 4,37 (× 0,73) | 1 por 5 | 2 por 1 |  |
-| madeira Incomum | 26 | 14,12 (× 1,18) | 1 por 16 | 9 por 1 |  |
-| erva Incomum | 15 | 13,15 (× 1,10) | 1 por 15 | 8 por 1 |  |
+| madeira Incomum | 31 | 12,93 (× 1,08) | 1 por 15 | 8 por 1 |  |
+| erva Incomum | 13 | 14,12 (× 1,18) | 1 por 16 | 9 por 1 |  |
 
 **A magia** (as poções até a Rara; a água benta; a peçonha):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
@@ -58,18 +58,18 @@ Quem está aqui: Filipa (o ferreiro; conserta e vende o que forja), Berareu (lav
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 3 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 3 por 1 |  |
 | poção de fúria Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 3 por 1 |  |
-| água benta | 11 | 2,10 (× 0,70) | 10 por 36 | 11 por 10 |  |
+| água benta | 12 | 2,01 (× 0,67) | 10 por 32 | 11 por 10 |  |
 
-**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 6 peças Comuns além das 16 que ela quer ter e 2 peças Incomuns além das 4 que ela quer ter:
+**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 8 peças Comuns além das 16 que ela quer ter e 2 peças Incomuns além das 4 que ela quer ter:
 - novas, a 8 de prata cada (Comum): i0214 elmo de couro Comum · i0216 elmo de malha Comum
 - novas, a 10 de prata cada (Comum): i0207 adaga Comum · i0222 amuleto Comum · i0223 amuleto Comum · i0754 adaga Comum
-- novas, a 30 de prata cada (Comum): i0208 espada Comum · i0209 maça Comum · i0210 machado Comum · i0211 lança Comum · i0212 arco Comum · i0213 armadura de couro Comum · i0215 armadura de malha Comum · i0217 escudo Comum · i0224 varinha Comum · i0225 símbolo Comum · i0226 Cartilha do arcano · i0711 machado Comum · i0729 maça Comum · i0762 espada Comum · e mais 1
+- novas, a 30 de prata cada (Comum): i0208 espada Comum · i0209 maça Comum · i0210 machado Comum · i0211 lança Comum · i0212 arco Comum · i0213 armadura de couro Comum · i0215 armadura de malha Comum · i0217 escudo Comum · i0224 varinha Comum · i0225 símbolo Comum · i0226 Cartilha do arcano · i0711 machado Comum · i0729 maça Comum · i0762 espada Comum · e mais 3
 - novas, a 50 de prata cada (Comum): i0741 Alabarda de Ferord
 - novas, a 180 de prata cada (Incomum): i0218 espada Incomum · i0219 lança Incomum · i0220 armadura de couro Incomum · i0221 escudo Incomum
 - novas, a 240 de prata cada (Incomum): i0799 Besta de Ferord
 - novas, a 300 de prata cada (Incomum): i0771 Alabarda de Ferord
 
-**As suas peças** (o que a loja paga: 45% do valor; 20% a menos por peça igual que ela já tem, e por peça da mesma categoria além das que quer ter; a que está em uso não se vende sem guardar): i0659 Couro de Ferord (Comum, 10/10): 2 · i0660 Elmo de Ferord (Comum, 10/10): 0 · i0677 Martelo Incomum de Ferord (Incomum, 19/20) EM USO: 67 · i0731 Malha de Ferord (Incomum, 19/20) EM USO: 50 · i0753 Elmo de Malha de Ferord (Comum, 9/10) EM USO: 0
+**As suas peças** (o que a loja paga: 45% do valor; 20% a menos por peça igual que ela já tem, e por peça da mesma categoria além das que quer ter; a que está em uso não se vende sem guardar): i0659 Couro de Ferord (Comum, 10/10): 1 · i0660 Elmo de Ferord (Comum, 10/10): 0 · i0677 Martelo Incomum de Ferord (Incomum, 19/20) EM USO: 67 · i0731 Malha de Ferord (Incomum, 19/20) EM USO: 50 · i0753 Elmo de Malha de Ferord (Comum, 9/10) EM USO: 0
 
 Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM N|tudo` · `mercado.py vender tudo` (a cesta: um troco só) · `mercado.py comprar ITEM` · `mercado.py vender ITEM` · `mercado.py preco BEM N` (só olha)
 
@@ -79,7 +79,7 @@ Mão: forja Treinado (300 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Incomum · ajudante: até o Incomum · fogo: até o Incomum · bigorna: até o Incomum
 Ferramentas (somam na Lei do Valor): martelo de forja: i0691 Martelo de Forja de Ferord (Incomum), +3 · tenaz: i0713 Segunda Tenaz de Ferord (Incomum), +3
 A sua receita (a ferramenta que nasce com efeitos escolhe por ela, na hora): tenaz: prumo, afinada, fagulha
-Matéria na carga: 10 de madeira Comum, 2 de couro Comum, 1 de osso Comum
+Matéria na carga: 56 de madeira Comum, 2 de couro Comum, 1 de osso Comum
 
 **Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria e a chance antes de abrir):
 - forjar (a LEI DO VALOR: a soma decide a categoria): escolhe-se a peça e a matéria que entra; os blocos vêm da matéria (Comum 1, Incomum 3, Raro 9); do Épico para cima, a matéria Rara e um núcleo (Épico 27, Único 81, Lendário 243 blocos). A peça sai na maior categoria cuja CD a soma alcança (Comum 22 · Incomum 55 · Raro 80 · Épico 105 · Único 130 · Lendário 155), até o teto (sem núcleo, uma acima da matéria e nunca acima do Raro); abaixo da CD do Comum, a matéria se perde. `oficio.py pede ...` diz a chance de cada categoria.
@@ -91,8 +91,8 @@ Matéria na carga: 10 de madeira Comum, 2 de couro Comum, 1 de osso Comum
 - jornal: 6 de prata por bloco de bancada a serviço da oficina (paga-se pelo que a mão vale: oficial), até a jornada (2 blocos pagos por dia; hoje: 0) (`oficio.py jornal N`)
 
 ## A caça e a coleta
-- **a Charneca dos Sinos** (campo, borda), a 2 blocos [`charneca_dos_sinos`] · caça: corça (há, mas rareou), lobo (sumiu), lobisomem (sumiu) · tira-se: erva Comum (há fartura), madeira Comum (há fartura)
-- A sua mão: caça Leigo (0 blocos), coleta Leigo (6 blocos). O rastro: 2d20 + 4 contra 20 ou mais (o bicho arisco e o que rareou pedem mais; de noite, −4). A coleta: 2d20 + 6 (minério, madeira) ou + 4 (erva) contra 20, mais 8 por categoria, e o que rareou pede mais; o bloco que passa rende 1 de minério, 2 de madeira ou 1 de erva, e o que falha não rende.
+- **a Charneca dos Sinos** (campo, borda), a 2 blocos [`charneca_dos_sinos`] · caça: corça (há, mas rareou), lobo (sumiu), lobisomem (sumiu) · tira-se: erva Comum (há fartura), madeira Comum (é raro ver)
+- A sua mão: caça Leigo (0 blocos), coleta Iniciante (42 blocos). O rastro: 2d20 + 4 contra 20 ou mais (o bicho arisco e o que rareou pedem mais; de noite, −4). A coleta: 2d20 + 8 (minério, madeira) ou + 6 (erva) contra 20, mais 8 por categoria, e o que rareou pede mais; o bloco que passa rende 1 de minério, 2 de madeira ou 1 de erva, e o que falha não rende.
 - `caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a 6, 2 se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a 4)
 
 ## Os bichos daqui (o que todo mundo sabe; a frase inteira: `bichos.py ameaca ESPECIE`)
@@ -113,36 +113,35 @@ Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz
 - para Ribeira da Névoa: 3 blocos; de assalto às vezes (você já andou nela)
 
 **O que a gente daqui lembra de você:**
-- Filipa (pai/mãe): faria tudo por você (+9) — é do meu sangue; Ferord tirou uma alabarda Rara na bancada de Inácio, em Ribeira, comigo segurando a peça na tenaz; a conversa: que me ajude na bancada daqui, nas obras que eu fizer em Pedra Velha (médio, ganhou)
+- Filipa (pai/mãe): faria tudo por você (+10) — é do meu sangue; Ferord passou dezoito dias na Charneca tirando madeira; voltava a cada dois dias, jantava comigo e dormia como pedra; Ferord tirou uma alabarda Rara na bancada de Inácio, em Ribeira, comigo segurando a peça na tenaz
 - Berareu (parente): gosta de você (+2) — é do meu sangue
-- Adelaide: confia em você (+4) — Ferord me deu o martelo da casa, o primeiro que ele usou na forja; Ferord matou uma corça no escuro, na Charneca, com o martelo de luta; Ferord me deu um jogo de forja, o martelo e a tenaz que ele mesmo fez
-- Erado: gosta de você (+1) — Ferord quis ouvir de mim a história do Malho de Brarku
+- Adelaide: confia em você (+5) — Ferord me deu o martelo da casa, o primeiro que ele usou na forja; Ferord me deixou ajudar a empilhar a madeira da Charneca junto da forja e me ensinou a ver o veio bom; Ferord matou uma corça no escuro, na Charneca, com o martelo de luta
+- Nora: desconfia de você (-1) — Ferord rapou a madeira da Charneca dos Sinos em dezoito dias; com o machado batendo, as corças fogem mais longe
+- Erado: gosta de você (+2) — Ferord quis ouvir de mim a guerra dos Dois Rios, de 1093, e o saque das Grutas do Vento; Ferord quis ouvir de mim a história do Malho de Brarku
 
-**O ranking da semana 16** (fama e peças): 1. Drastum (364) · 2. Nynena (326) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 10
+**O ranking da semana 18** (fama e peças): 1. Drastum (363) · 2. Nynena (328) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 10
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
-- f02 · o bando da toca cresce em Penha das Rosas
 - f08 · a guilda junta gente em Penha das Rosas
+- f03 · os mortos da masmorra se mexem em Várzea da Névoa
+- f02 · o bando da toca cresce em Penha das Rosas
 - f05 · a casa junta aliados em Pedra Verde
 - f10 · o sal some da feira em Castro Branco
-- f12 · luzes nas ruínas de noite em Penha das Rosas
 
 **Notícias que chegaram aqui** (as mais novas):
-- Dia 108 (de Castro Branco): Selelina conta da história: no ano 706, morre Mécia (de febre); Graça assume a casa dos Astolan.
-- Dia 108 (de Ponte da Cruz): Gilelina conta da história: no ano 808, o inverno da fome em Várzea Brava: o povo come a semente.
-- Dia 107 (de Souto Negro): Vicente conta da história: no ano 874, acaba a guerra da Ponte de 869: vencem os Terigar.
-- Dia 103 (de Penha das Rosas): dizem que um caçador não volta do mato em Penha das Rosas
-- Dia 103 (de Penha das Rosas): dizem que a guilda compra tochas e cordas em Penha das Rosas
-- Dia 103 (de Pinhal do Ferro): dizem que helena conta da história: no ano 522, nicolau funda a casa dos Valedel em Ribeira da Névoa.
+- Dia 124 (de Penha das Rosas): dizem que a guilda desce o primeiro nível em Penha das Rosas
+- Dia 123 (de Várzea da Névoa): O cemitério amanhece revolvido em Várzea da Névoa
+- Dia 123 (de Coval do Vento): Lino conta da história: no ano 597, morre Lourenço (à traição, por um parente); Beria assume a casa dos Orirena.
+- Dia 122 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+- Dia 122 (de Ponte da Cruz): Gilelina conta da história: no ano 902, acaba a guerra do Sal: vencem os Orirena.
+- Dia 121 (de Souto Negro): Vicente conta da história: no ano 604, morre Tomásia (de uma flecha na estrada); Amaro assume a casa dos Falaroz.
 
 ## Perguntas abertas
-1. OS PONTOS DOS NÍVEIS 9 E 10: 2 pontos de subida, os dois pelo par da forja (Força ou Vigor), porque os dois níveis fecharam numa obra. A metade manda na ordem: Força já leva 2 dos 3 pontos postos; se o primeiro for a Vigor, o segundo cabe em Força (3 de 5). Onde ficam?  **a)** Vigor e depois Força: Força 68, Vigor 57, PV máximo 116 · **b)** os dois em Vigor: Vigor 58, PV máximo 118 · **c)** guardar os dois para depois (ficam por pôr)
-2. COM 1.102 DE PRATA, O QUE FAZ AGORA? A matéria Rara não se compra: colhe-se num ermo fundo, com mão de coleta Treinada (160 blocos; Ferord tem 6). Uma leva de Incomuns dá uns 40 de lucro por peça na primeira Incomum de cada loja que ainda não passou do alvo; a alabarda que nasceu Rara rendeu 810. Filipa vai junto a outra forja, uma leva por vez.  **a)** uma leva maior com Filipa na grande forja de Vale do Corvo, a 4 blocos de estrada (com Filipa, a melhor soma de forja do reino). A capital já estava farta de Incomuns quando Ferord saiu de lá (3 além das 15 que quer: a próxima pagava uns 51%); a venda iria a Várzea da Névoa, a 4 blocos da capital, onde ele nunca vendeu peça, e às lojas do caminho · **b)** outra leva com Filipa em Ribeira da Névoa. A loja de Ribeira passou do alvo com a leva desta semana: a próxima Incomum paga uns 64%, a besta 51%, o arco 41%; vendida ali, a Incomum perde para a matéria, e o ganho fica na chance de sair Rara (uns 6 em 100 por obra). O resto iria a Castro Real, a 4 blocos de Ribeira, onde ele nunca vendeu peça · **c)** uma temporada de coleta longa na Charneca: o caminho da matéria Rara (Iniciante aos 40 blocos, Treinado aos 160) · **d)** ir a Vale do Corvo sem leva: Simão e o favor, o leilão do verão e o que se diz de Drastum Mata-Serpe
+1. A TEMPORADA DEU A MÃO E RAPOU A CHARNECA: a coleta chegou a Iniciante (42 blocos; Treinado aos 160), e a madeira da Charneca dos Sinos, que era fartura, agora é raro ver (a CD subiu de 20 a 27). Com a mão de Iniciante, a matéria Incomum já se tira, mas só no interior de um ermo. Com 1.055 de prata, para onde?  **a)** as Grutas do Vento, a 1 bloco de Ribeira da Névoa e de Castro Branco: metal Incomum há fartura (a coleta: 2d20 + 8 contra 28, mais o que rarear; rende 1 por bloco que passa); lá há aranha-de-toca (é raro ver: Jorarino matou três no Dia 118) e trasgo (pouco). Ferord se assenta em Ribeira (3 blocos de estrada) e o metal tirado vai à bancada de lá, com Filipa · **b)** o Brejo do Ferro, a 1 bloco de Ribeira da Névoa: erva Incomum há fartura (a erva da botica), e madeira Comum; lá há javali, surucucu e trasgo · **c)** ficar em casa e seguir na Charneca pela erva Comum (há fartura; 2d20 + 6, 1 por bloco): o caminho até Treinado anda igual, a paga é menor · **d)** voltar à bancada: uma leva de Incomuns com Filipa (em Ribeira ou na grande forja de Vale do Corvo), com a prata que há
+2. OS 56 DE MADEIRA COMUM DA CHARNECA, na carga. O que Ferord faz com eles?  **a)** vende na loja de Pedra Velha: 69 de prata (65% do preço; a loja tem 1.520) · **b)** guarda: a madeira Comum entra nas obras Comuns (arco, besta, cabo de haste) · **c)** deixa com Filipa, para a forja da casa
 
 ## SÓ O MESTRE
-- nota: A forja segue a LEI DO VALOR desde o Dia 34 (REGRAS 7.3, 7.6, 7.14, 7.15; projeto/etapa_efeitos/LEI_DO_VALOR_juiz.txt) e, desde o Dia 37, a FAIXA da parte 2 (fase 1a; REGRAS 7.3: faltou 17 ou mais para a CD de cima, 0 efeito; 9 a 16, 1; 6 a 8, 2; 3 a 5, 3; 1 ou 2, 4; na categoria do teto, até 2; teto de efeitos 2/4/4/5/5/6/6/7, e a sobra vira cheio; os 12 efeitos de ferramenta, 7.14; só a ferramenta escolhe efeito até a fase 1b): a categoria dita é a da obra (a matéria; o núcleo do Épico para cima); a peça sai na maior CD que a soma alcança (22, 55, 80, 105, 130, 155), até o teto; a porta do degrau (mão de Treinado para subir acima da matéria). Ferord esteve em Vale do Corvo dos Dias 54 a 87 (foi por Castro do Sal, sem encontro); conheceu o mestre Simão na grande forja (memória de Simão +1); no Dia 59 pediu a ele que o ensinasse e ganhou com um preço: Simão ensinou a Mão de Reparo nos Dias 60 a 63 (nasceu no Iniciante no Dia 63), pelo preço de UM FAVOR AINDA NÃO PAGO: um serviço da mão de Ferord na bigorna dele, quando ele pedir, sem paga (recusar custa -3 na opinião dele); o Mestre o cobra numa cena (a hora boa, quando Drastum trouxesse o núcleo Épico, passou no Dia 91 com Ferord em Pedra Velha: Simão forjou o Martelo de Drastum, i0773, Épico, com o núcleo de serpe i0732, o do leilão; Ferord não sabe); no Dia 68, o jogador escolheu guardar a prata e pagar o favor quando Simão cobrar (a resposta 1b); no Dia 108, às 8h, Ferord está em Pedra Velha, com Filipa em casa; com 1.102 de prata (a alabarda Rara vendida em Ribeira por 810), o nível 10 (40 de 100; 2 pontos por pôr: a resposta 1 do turno 29), o comércio Iniciante, a coleta com 6 blocos, 10 de madeira Comum, 2 de couro e 1 de osso na carga, e a forja com 300 blocos, os de Mestre (falta o feito, a obra Épica: o núcleo do leilão acabou no Dia 91; Drastum matou o dragão Brasa no Dia 94 e é o Mata-Serpe; a matéria Rara, num ermo fundo com mão de coleta Treinado; Simão prometeu escrever a receita até o Épico quando Ferord tiver o núcleo e a matéria). A opinião de Simão: +3. Veste o Elmo de Malha de Ferord (i0753, Comum: Devolve cheio e Couraça). A opinião de Simão: +3 (os pedidos pequenos dos Dias 64 e 79, mansos e bem). A Malha de Ferord (i0731, Incomum, sem efeito; Dia 58, soma 62, na grande forja) está vestida no lugar do Couro (i0659). Desde o Dia 74, a cena e o mundo do turno seguem o GUIA_MUNDO, 'A CENA E O MUNDO' (o jogador pediu cenas maiores e o mundo contado). As ferramentas de Ferord: o Martelo de Forja de Ferord (i0691, Incomum, +3) no lugar do martelo; a Segunda Tenaz de Ferord (i0713, Incomum, sem efeito; nasceu no Dia 45, soma 58) no lugar da tenaz (+3): a soma da forja é 2d20 + 39; de reserva, a Tenaz de Ferord (i0701, Comum, afinada; Dia 39, soma 43) e o Jogo de Forja de Ferord (i0682, Comum, afinado) (a loja não negocia ferramenta). A receita dele: tenaz, prumo, afinada, fagulha. O que Ferord ouviu: Félix (Dia 1): as mesas de runas em Ribeira e Várzea da Névoa e a capital; o mestre Simão é o mestre ferreiro da capital. Erado (Dia 24): o Malho do Silêncio se perdeu nas Ruínas do Urso em 1210 (só o Mestre: no nível 3, Único). Félix (Dia 25): quem carrega as peças de nome. Simão (Dia 64, o pedido pequeno ganho bem): os núcleos vêm dos bichos grandes do ermo e dos chefes do fundo das masmorras, do Épico para cima, e quem os traz são os rivais (o de Nynena, de serpe dos Penhascos das Águas, virou a peça Rara dela); a peça de núcleo arrisca sair uma abaixo ou perder o núcleo; núcleo não se vende em loja; e a lenda: o Martelo do Rei Velho (de Ninkel) e o Martelo da Fome (de Guiomar), Épicos, se perderam na Mina da Névoa, ao lado dos Penhascos das Águas. Pela vila (Dia 46): não há guilda de ferreiros que alguém daqui conheça; o único mestre de forja de nome é Simão, na grande forja de Vale do Corvo (no mundo, o único vivo com forja de Mestre); as guildas que se conhecem são de aventureiros (a Liga do Sino Rachado de Taskin, a Ordem da Raposa e a Mesa do Corvo Branco, na capital; a Guarda das Sete Pedras de Mirys, em Ribeira da Névoa; a Irmandade da Estrada, em Várzea da Névoa; a Companhia do Lobo Cinzento, pequena, ninguém daqui conhece). Só o Mestre, a crônica dos mestres ferreiros: Constança (Martelo da Aurora, Lendário, 493), Ninkel (Martelo do Rei Velho, Épico, 556), os anões da serra (Bordão da Serra, Mítico, 544), Borda (Gume do Inverno, Épico, 786), Urka (Martelo do Lobo, Lendário, 1049), Guiomar (Martelo da Fome, Épico, 1060); o Martelo do Rei Velho e o Martelo da Fome se perderam na Mina da Névoa. A frente f11 (o lobisomem da Charneca, centro em Souto Negro) acabou no Dia 55: Drastum matou o lobisomem (a notícia, 'o dono dela caiu', está na mesa de Vale do Corvo); Ferord a tinha investigado no Dia 37 (29 contra 26) e falhado no Dia 40 (23 contra 26). A parte 2: o contrato é projeto/etapa_efeitos/DESENHO.md (as respostas do jogador em 12.1; as decisões do Mestre em 12.3); as fases 1a e 1b estão no motor (a faixa da forja, os efeitos de ferramenta e de luta; o martelo de Ferord fica com o critico_19); a fase 2 (as habilidades e a fala) está no motor desde o Dia 53 (entrada 2: a gente com nome tem as habilidades da vida; Ferord nenhuma); a fase 3 (os dons e o nível pela experiência, a resposta 3a) está no motor desde o Dia 59 (entrada 3); a resposta 5c pôs a conta desde o Dia 1 (Ferord nível 7, Força 67, pela ordem forja=Força; DESENHO 12.7); a fase 4 (as classes, com a missão oculta da resposta 3a) é a próxima. Desde o turno 20, a VOZ (GUIA_MUNDO, 'A VOZ'). O que Simão sabe (SÓ O MESTRE): a Mão de Reparo, Perito, de mestre (já a ensinou a Ferord; REGRAS 29.6). A rotina de vários dias roda pelo condutor do Mestre (cópia em saidas/rotina_condutor.py.txt); desde o Dia 40 (o jogador: "melhorar habilidade enquanto isso"), o condutor com treino (saidas/rotina_treino_condutor.py.txt): 2 blocos pagos de forja e o terceiro bloco do dia no treino do martelo. Fora de Pedra Velha, o condutor do lugar (saidas/rotina_capital_condutor.py.txt): olha o lugar onde Ferord está; a missão que vence e o rival que vende e volta são rotina. Em Vale do Corvo, desde o Dia 64, também o condutor da venda (saidas/rotina_venda_condutor.py.txt META DIA_MAX: a jornada e uma obra de matéria Comum por dia, a família de maior lucro esperado pela prateleira, e a venda do que a loja paga); desde o Dia 59, o condutor do ensino e do trabalho (saidas/rotina_ensino_condutor.py.txt: `ensino DIA_MAX` roda 2 blocos de ensino e 1 pago por dia; `ensino3 DIA_MAX`, 3 de ensino por dia, sem paga, comendo da carga primeiro; `trabalho DIAS`, o ritmo de 2 pagos e o treino; o SAIDA dele aponta para o log do turno: trocar o nome a cada turno). Desde o Dia 85, a ROTA (saidas/rotina_rota_condutor.py.txt; o log, saidas/d85_rota.txt): as obras da lista na grande forja, a estrada, a PARTILHA do motor entre as lojas (a soma que dá mais prata, peça a peça, com a prateleira que cresce a cada venda) e a coleta. As lojas: a primeira Incomum de uma loja que não passa do alvo paga inteiro; cada peça a mais da mesma categoria, 20% a menos (e a igual, mais 20%). A coleta de Ferord fica na Charneca dos Sinos (a leitura do Mestre no turno 26; o Souto das Águas, se o jogador pedir). Taskin morreu no Dia 68 (a notícia correu o reino); no registro das guildas a Liga do Sino Rachado ainda o tem por líder (guildas.lider não muda: pendente do Mestre). O mapa (mapa.py, mundo/MAPA.svg) e a história (historia_publica.py, mundo/HISTORIA.md): o que Ferord ouvir de novo das peças, das masmorras e dos mestres entra no bloco MESTRE:ouviu, com quem contou e o dia. Desde o Dia 92, Filipa é a ajudante de Ferord na bancada (o preparo ajudante, até o Incomum, na marca dele: vale só com ela ao lado; o passo a mais do pedido ganho bem: ela vai junto quando ele for forjar noutra forja, uma leva por vez; longe dela, tirar com `oficio.py preparo ajudante nada`). Desde o Dia 92, a rotina das vilas (saidas/rotina_vilas_condutor.py.txt; o log, saidas/d92_vilas.txt), revista por um workflow antes de rodar: o corpo projetado antes de cada obra (dorme 1 e come se o dado do fechamento cairia com pena), a noite até as 8h DORMINDO, comer antes do ermo, a partilha com a prata de cada loja, a notícia testada sem o prefixo da mesa. A matéria encarece a cada compra numa vila pequena (Pedra Velha: a madeira Incomum de 11,8 a 15,4 numa leva); a cidade e a capital aguentam mais. A loja de Pedra Verde está sem prata. Desde o Dia 102, a rotina de Ribeira (saidas/rotina_ribeira_condutor.py.txt; o log, saidas/d102_ribeira.txt), revista por um workflow: Filipa vai junto (viagem com=filipa), a leva se forja na forja de Ribeira (+2; o fogo e a bigorna até o Raro; com Filipa, 2d20 + 7 + 35), a volta por Castro do Sal só se a partilha mandar peça para lá. A matéria Rara não está à venda em loja nenhuma (estoque 0). Repor esta nota, uma só, depois de cada turno.py fecha, e rodar turno.py abre.
-- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: COM 1.102 DE PRATA, O QUE FAZ AGORA? A matéria Rara não se compra: colhe-se num ermo fundo, com mão de coleta Treinada (160 blocos; Ferord tem 6). Uma leva de Incomuns dá uns 40 de lucro por peça na primeira de cada loja, e a peça que nasce Rara vale uns 800. Filipa vai junto a outra forja, uma leva por vez.  a) uma leva maior com Filipa na grande forja de Vale do Corvo (4 blocos; com Filipa, a melhor soma de forja do reino), vendendo na capital e em Várzea da Névoa, que ainda paga inteiro a primeira Incomum · b) outra leva com Filipa em Ribeira da Névoa, vendendo em Ribeira (a próxima Incomum lá paga 80%) e em Castro Real · c) uma temporada de coleta longa na Charneca: o caminho da matéria Rara (Iniciante aos 40 blocos, Treinado aos 160) · d) ir a Vale do Corvo sem leva: Simão e o favor, o leilão do verão e o que se diz de Drastum Mata-Serpe
-- a contagem na Charneca dos Sinos: corça 52/80 · lobo 0/12 · lobisomem 0/1 · acaso 0% por bloco
+- a contagem na Charneca dos Sinos: corça 54/80 · lobo 0/12 · lobisomem 0/1 · acaso 0% por bloco
 - talento e dom de Filipa: Lerdo em arcano
 - talento e dom de Berareu: Jeitoso em fio, Prodígio em tiro, Jeitoso em caça, Jeitoso em manha, Lerdo em pacto
 - talento e dom de Félix: Prodígio em peso, Jeitoso em forja, Lerdo em coleta, Lerdo em comércio
@@ -157,10 +156,10 @@ Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz
 - peça maldita: i0022 montante Comum (a praga da Toca do Sal, Comum, míngua); quebra: devolver montante Comum ao lugar dela, na sala dos presos
 - a Fome da Serra (dragão ancião da serra, grau S) na câmara do tesouro: PV 1337 de 1337 · dorme até o Dia 421 (vigília 31, mais 2 por punhado; 0 tirados neste sono) · o tesouro: 1718 de prata; as peças: O Bordão da Serra · sem vila (caça no ermo) (`dragoes.py covil covil_dos_sinos_3`)
 - os salteadores nas estradas daqui: a estrada de Pedra Velha a Souto Negro: 0; a estrada de Castro do Sal a Pedra Velha: 0; a estrada de Pedra Velha a Várzea Brava: 0; a estrada de Ribeira da Névoa a Pedra Velha: 0
-- as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 3) · f03 os mortos da Cripta dos Miraves (passo 1) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 4) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 1) · f08 a corrida da Liga do Sino Rachado (passo 2) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 5) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 1) · f13 Fome da Serra, o que dorme (passo 0)
+- as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 3) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 4) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 1) · f08 a corrida da Liga do Sino Rachado (passo 3) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 5) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 1) · f13 Fome da Serra, o que dorme (passo 0)
 - a pauta do diretor (o que pode entrar em cena hoje): a falta de sal de Castro Branco (passo 5, a 2 estrada(s) daqui) · a ambição dos Astolan (passo 4, a 2 estrada(s) daqui) · a seca de Pedra Verde (passo 4, a 2 estrada(s) daqui)
 - habilidades da gente do mundo (as mais altas): Aemine: o Corte Fundo P 80m · Aerion: a Mana Curta P 80m · Alba: a Riposta P 80m · Drastum: a Teima Ad 30m, o Tranco de Luta P 80m · Ernesto: a Mão no Rito P 80m · Jorarino: a Mana Curta P 80m · Mushag: o Manter à Distância P 80m · Nynena: o Tranco de Luta P 80m (ao todo, 75 pessoas com habilidade)
 - os feitos primeiros deste mundo (a semente): O que o Ferro Não Matou (aberto), O Fogo Guardado (aberto), O Laço de Núcleo (de Louorina), As Mãos que Puxam (aberto), O Nome de Praça (aberto), O Punho de Malho (aberto), O que Voltou do Fundo (aberto) (o que cada aberto pede: `dons.py mestre`)
-- a conta do dom desperto do personagem: pecas 18, graus 1, escuro 1, obra3 1
+- a conta do dom desperto do personagem: pecas 18, graus 2, escuro 1, obra3 1
 - O Pé Mais Andado (as estradas andadas): Raul
 - o estado está inteiro.

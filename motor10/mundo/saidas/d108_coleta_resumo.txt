@@ -1,0 +1,43 @@
+início (coleta): Dia 108, bloco 2, pedra_velha · 1102 de prata · nível 10 (40 de 100) · coleta 6 · carga {'madeira:0': 10, 'couro:0': 2, 'osso:0': 1}
+  volta 1, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum.
+Dia 108 → 110: pedra_velha · prata 1102 → 1095 · nível 10 (40 de 100) · forja 300 · coleta 10 · carga {'madeira:0': 18, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 109 (de Coval do Vento): Lino conta da história: no ano 1012, morre Berina (afogado na travessia); Celinino assume a casa dos Astasal.
+  volta 2, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Não rendeu nada. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum.
+Dia 110 → 112: pedra_velha · prata 1095 → 1090 · nível 10 (40 de 100) · forja 300 · coleta 14 · carga {'madeira:0': 24, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+  volta 3, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum.
+Dia 112 → 114: pedra_velha · prata 1090 → 1085 · nível 10 (40 de 100) · forja 300 · coleta 18 · carga {'madeira:0': 32, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 114 (de Castro do Sal): Ofélia conta da história: no ano 836, aerine faz forjar o Arco do Rei Velho (Épica).
+    notícia: - Dia 113: Erado conta da história: no ano 1093, começa a guerra dos Dois Rios de 1093: os Astasal contra os Terigar; As Grutas do Vento é saqueada.
+  volta 4, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Não rendeu nada. / Não rendeu nada.
+Dia 114 → 116: pedra_velha · prata 1085 → 1080 · nível 10 (40 de 100) · forja 300 · coleta 22 · carga {'madeira:0': 36, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 115 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+    notícia: - Dia 115 (de Vale do Corvo): Isabel conta da história: no ano 1201, acaba a guerra do Trigo de 1194: vencem os Astolan.
+  volta 5, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Não rendeu nada. / Tirou 2 de madeira Comum. / Não rendeu nada. / Não rendeu nada.
+Dia 116 → 118: pedra_velha · prata 1080 → 1075 · nível 10 (40 de 100) · forja 300 · coleta 26 · carga {'madeira:0': 38, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 118 (de Castro Branco): Jorarino cumpriu a missão de Castro Branco: matar 3 aranha-de-tocas nas Grutas do Vento
+  volta 6, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Não rendeu nada. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum.
+Dia 118 → 120: pedra_velha · prata 1075 → 1070 · nível 10 (40 de 100) · forja 300 · coleta 30 · carga {'madeira:0': 44, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 120 (de Várzea da Névoa): Herelino, aventureiro, a Irmandade da Estrada, morreu em Várzea da Névoa (caçando para viver)
+    (só o Mestre) frente: a frente f03 (os mortos da Cripta dos Miraves) anda ao passo 2: o cemitério amanhece revolvido
+    (só o Mestre) frente: a frente f08 (a corrida da Liga do Sino Rachado) anda ao passo 3: a guilda desce o primeiro nível
+  volta 7, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Tirou 2 de madeira Comum. / Não rendeu nada. / Não rendeu nada. / Não rendeu nada.
+Dia 120 → 122: pedra_velha · prata 1070 → 1065 · nível 10 (40 de 100) · forja 300 · coleta 34 · carga {'madeira:0': 46, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 122 (de Ponte da Cruz): Gilelina conta da história: no ano 902, acaba a guerra do Sal: vencem os Orirena.
+    notícia: - Dia 121 (de Souto Negro): Vicente conta da história: no ano 604, morre Tomásia (de uma flecha na estrada); Amaro assume a casa dos Falaroz.
+  volta 8, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Tirou 2 de madeira Comum. / Não rendeu nada. / Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum.
+Dia 122 → 124: pedra_velha · prata 1065 → 1060 · nível 10 (40 de 100) · forja 300 · coleta 38 · carga {'madeira:0': 52, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+    notícia: - Dia 124 (de Penha das Rosas): dizem que a guilda desce o primeiro nível em Penha das Rosas
+    notícia: - Dia 123 (de Várzea da Névoa): O cemitério amanhece revolvido em Várzea da Névoa
+    notícia: - Dia 123 (de Coval do Vento): Lino conta da história: no ano 597, morre Lourenço (à traição, por um parente); Beria assume a casa dos Orirena.
+  volta 9, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: Tirou 2 de madeira Comum. / Tirou 2 de madeira Comum. / Não rendeu nada. / Não rendeu nada.
+Dia 124 → 126: pedra_velha · prata 1060 → 1055 · nível 10 (50 de 100) · forja 300 · coleta 42 · carga {'madeira:0': 56, 'couro:0': 2, 'osso:0': 1, 'comida': 1}
+PAROU: a coleta chegou a 42 blocos: a meta da temporada (Iniciante aos 40)
