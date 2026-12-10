@@ -1,5 +1,5 @@
 {
- "seq": 807,
+ "seq": 829,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10521,11 +10521,13 @@
    ],
    "efeitos": [],
    "cat": 1,
-   "historia": [],
-   "dono": "herelino",
+   "historia": [
+    "Dia 117: ficou com o corpo de Herelino em Várzea da Névoa"
+   ],
+   "dono": "aemine",
    "onde": null,
    "id": "i0582",
-   "uso": "foco"
+   "uso": null
   },
   "i0583": {
    "tipo": "armadura",
@@ -10537,8 +10539,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "herelino",
+   "historia": [
+    "Dia 117: ficou com o corpo de Herelino em Várzea da Névoa"
+   ],
+   "dono": "aemine",
    "onde": null,
    "material": "couro",
    "cobre": [
@@ -10547,7 +10551,7 @@
     "pernas"
    ],
    "id": "i0583",
-   "uso": "veste"
+   "uso": null
   },
   "i0584": {
    "tipo": "foco",
@@ -15280,8 +15284,458 @@
    "efeitos_livres": 3,
    "id": "i0807",
    "uso": null
+  },
+  "i0808": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 111: Ferord forjou em Vale do Corvo (a soma: 60; a obra era de matéria Incomum); faltaram 20 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 119: Ferord vendeu à loja de Várzea da Névoa, por 135 de prata"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 111,
+   "teto_efeitos": 4,
+   "id": "i0808",
+   "uso": null
+  },
+  "i0809": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Malho de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 112: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 119: Ferord vendeu à loja de Várzea da Névoa, por 108 de prata"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "malho",
+   "feito_por": "eu",
+   "dia": 112,
+   "teto_efeitos": 4,
+   "id": "i0809",
+   "uso": null
+  },
+  "i0810": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0810",
+   "uso": null
+  },
+  "i0811": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "id": "i0811",
+   "uso": null
+  },
+  "i0812": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0812",
+   "uso": null
+  },
+  "i0813": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "id": "i0813",
+   "uso": null
+  },
+  "i0814": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0814",
+   "uso": null
+  },
+  "i0815": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "id": "i0815",
+   "uso": null
+  },
+  "i0816": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 113: Ferord forjou em Vale do Corvo (a soma: 68; a obra era de matéria Incomum); faltaram 12 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 121: Ferord vendeu à loja de Pedra Velha, por 55 de prata"
+   ],
+   "dono": null,
+   "onde": "pedra_velha",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 113,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0816",
+   "uso": null
+  },
+  "i0817": {
+   "tipo": "arma",
+   "cat": 2,
+   "nome": "Besta de Ferord",
+   "dur": [
+    30,
+    30
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 114: Ferord forjou em Vale do Corvo (a soma: 80; a obra era de matéria Incomum); a Rara é o teto desta obra (a régua para em 2): faltaram 25 para a Épica (105): 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 118: Ferord vendeu à loja de Vale do Corvo, por 648 de prata"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 114,
+   "teto_efeitos": 4,
+   "id": "i0817",
+   "uso": null
+  },
+  "i0818": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 115: Ferord forjou em Vale do Corvo (a soma: 73; a obra era de matéria Incomum); faltaram 7 para a Rara (80): o terço de cima, 2 da faixa, 1 dos 20 = 3: 3 efeitos por escolher",
+    "Dia 120: Ferord vendeu à loja de Castro do Sal, por 69 de prata"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 115,
+   "teto_efeitos": 4,
+   "efeitos_livres": 3,
+   "id": "i0818",
+   "uso": null
+  },
+  "i0819": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 116: Ferord forjou em Vale do Corvo (a soma: 69; a obra era de matéria Incomum); faltaram 11 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 119: Ferord vendeu à loja de Várzea da Névoa, por 69 de prata"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 116,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0819",
+   "uso": null
+  },
+  "i0820": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 117: Ferord forjou em Vale do Corvo (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 119: Ferord vendeu à loja de Várzea da Névoa, por 44 de prata"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 117,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0820",
+   "uso": null
+  },
+  "i0821": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "id": "i0821",
+   "uso": null
+  },
+  "i0822": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0822",
+   "uso": null
+  },
+  "i0823": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "id": "i0823",
+   "uso": null
+  },
+  "i0824": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0824",
+   "uso": null
+  },
+  "i0825": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0825",
+   "uso": null
+  },
+  "i0826": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "lança",
+   "id": "i0826",
+   "uso": null
+  },
+  "i0827": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "id": "i0827",
+   "uso": null
+  },
+  "i0828": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "lança",
+   "id": "i0828",
+   "uso": null
+  },
+  "i0829": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "maça",
+   "id": "i0829",
+   "uso": null
   }
  },
- "oseq": 27,
+ "oseq": 34,
  "obras": {}
 }

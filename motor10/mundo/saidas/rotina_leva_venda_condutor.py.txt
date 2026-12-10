@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""(A CONTINUAÇÃO, Dia 118: só a FASE 2, a venda e a volta. O condutor da leva parou no Dia 118, às 8h, na capital, depois das 7 obras, pela notícia de Herelino, da
+Irmandade da Estrada, morto em Várzea da Névoa, caçando para viver; o Mestre leu que a notícia não fecha a estrada nem muda a venda que o jogador escolheu, e a leva segue.
+O resto é o código do condutor da leva, igual, desde a FASE 2.)
+Condutor da LEVA GRANDE NA GRANDE FORJA DE VALE DO CORVO COM FILIPA (Dia 108, o turno 29: a resposta 2a, "uma leva maior com Filipa na grande forja de
+Vale do Corvo ... a venda iria a Várzea da Névoa, a 4 blocos da capital, onde ele nunca vendeu peça, e às lojas do caminho"; fora do repositório).
+A leitura do Mestre: Filipa vai junto (o passo a mais do pedido ganho bem no Dia 92: ela vai junto quando Ferord for forjar noutra forja, uma leva por vez);
+a leva se forja na grande forja (+3; o fogo e a bigorna até o Raro), com a matéria da capital (o estoque mais fundo do reino); a ida e a volta por Castro do Sal,
+uma perna por dia, com a noite em cada parada (o que o condutor do Dia 85 fazia).
+FASE 0, a ida: come e vai a Castro do Sal com Filipa (2 blocos; a noite lá); depois a Vale do Corvo (2 blocos; a noite).
+FASE 0b, O FAVOR (a cena do Mestre; a resposta 1b do Dia 68: pagar o favor quando Simão cobrar): Simão cobra o favor que Ferord lhe deve desde a Mão de Reparo,
+  um serviço da mão de Ferord na bigorna dele, sem paga: um dia inteiro no conserto miúdo da grande forja (oficio.py jornal 3); o salário que a oficina paga
+  nesse dia fica com Simão (um evento do Mestre passa a prata, e a memória de Simão guarda o favor pago, +1). E a noite.
+FASE 1, na grande forja, com Filipa ao lado (confere: Filipa na capital e o preparo numa Incomum em 8): um dia por obra da LISTA; o corpo projetado antes
+  (acerta_corpo); compra a matéria; forja (3 blocos); a noite até as 8h dormindo. Não abre a obra se a prata não cobre a matéria e a RESERVA.
+FASE 2, a venda e a volta, sempre saindo às 8h e de barriga cheia: a PARTILHA do motor (a soma que dá mais prata, peça a peça, com a prateleira que cresce a cada
+  venda) entre as lojas da rota que ainda vêm. Na capital, vende o que ela manda ali; se mandou peça a Várzea da Névoa, vai lá com Filipa (4 blocos; chega à
+  meia-noite: come e dorme até as 8h), vende, e volta à capital; depois Castro do Sal e Pedra Velha, vendendo em cada parada, com a noite em cada uma; a última
+  é a noite em casa, até as 8h. Se a partilha não mandou nada a Várzea, volta direto por Castro do Sal.
+O dado de cada obra e da estrada é o do motor, rolado uma vez; nada aqui rola dado.
+PARA: encontro na estrada, comando que falha, PAROU do corpo fora do comum, perda de vida, pedido na caixa, notícia que toca Ferord, Filipa que não está junto,
+  o que acontece no lugar onde ele está (fora a rotina).
+Uso: python3 rotina_leva_capital_condutor.py"""
+import json, os, re, subprocess, sys
+from functools import lru_cache
+
+MOTOR = '/home/user/ferir/motor10'
+PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
+SAIDA = os.path.join(PASTA, 'saidas/d118_leva_venda.txt')
+sys.path.insert(0, MOTOR); os.chdir(MOTOR)
+LISTA = ['alabarda', 'malho', 'besta', 'besta', 'besta', 'besta', 'besta']     # (a busca do Dia 108: o melhor lucro esperado com 7 obras, pela rota da venda)
+RESERVA = 25
+CASA = 'pedra_velha'
+FORJA = 'vale_do_corvo'
+VARZEA = 'varzea_da_nevoa'
+PARADA = 'castro_do_sal'
+AJUDA = 'filipa'
+MESTRE_DA_FORJA = 'simao'
+PALAVRAS = ('Pedra Velha', 'Castro do Sal', 'Vale do Corvo', 'Várzea da Névoa', 'ferreir', 'forja', 'Simão', 'Filipa', 'Berareu', 'Adelaide', 'núcleo',
+            'Charneca', 'Ferord')
+PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
+BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa',
+            'forjar', 'compra', 'venda', 'missao', 'viajar', 'coletar'}
+
+
+def roda(args):
+    r = subprocess.run(['python3'] + list(args), capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    with open(SAIDA, 'a', encoding='utf-8') as f: f.write(f"$ python3 {' '.join(args)}\n{out}\n(saída {r.returncode})\n---\n")
+    return r.returncode, out
+
+
+def modulos():
+    import importlib, estado, oficio, mercado, caixa, noticias, missoes
+    for m in (estado, oficio, mercado, caixa, noticias, missoes): importlib.reload(m)
+    return estado, oficio, mercado, caixa, noticias, missoes
+
+
+def carrega():
+    estado, *_ = modulos(); return estado.carrega()
+
+
+def foto():
+    estado, oficio, mercado, caixa, noticias, missoes = modulos()
+    E = estado.carrega(); p = E['gente']['eu']
+    return dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], lugar=p['lugar'], prata=p['moedas'], pv=p['pv'], pvmax=estado.pv_max(p), nivel=p['nivel'],
+                xp=p.get('experiencia') or 0, forja=p['treino'].get('forja'), coleta=(p.get('treino') or {}).get('coleta', 0), carga=dict(p.get('carga') or {}),
+                caixa=caixa.mesa(E), noticias=noticias.mesa(E), missoes=missoes.mesa(E), eventos=E['relogio']['eventos'])
+
+
+def _txt(linha):
+    """o texto da notícia, sem o prefixo da mesa ('- Dia N (de LUGAR): ') e sem o 'dizem que' do boato: a mesma notícia em qualquer lugar"""
+    t = re.sub(r'^- Dia \d+(?: \([^)]*\))?: ', '', linha)
+    return re.sub(r'^dizem que ', '', t)
+
+
+def _chave(linha):
+    """(a revisão do Dia 108) a chave do VISTAS: o boato põe a primeira letra em minúscula (noticias.py:89); a chave iguala as duas formas"""
+    t = _txt(linha); return t[:1].lower() + t[1:]
+
+
+VISTAS = set()
+
+
+def eventos_desde(n):
+    L = []
+    with open(os.path.join(PASTA, 'eventos.jsonl'), encoding='utf-8') as f:
+        for i, l in enumerate(f):
+            if i >= n: L.append(json.loads(l))
+    return L
+
+
+def pecas_minhas(E):
+    """as peças que Ferord carrega e pode vender (não as que veste, nem as ferramentas, nem a arma em uso)"""
+    return sorted(i for i, it in E['itens']['itens'].items() if it.get('dono') == 'eu' and not it.get('uso') and it.get('tipo') == 'arma')
+
+
+def vende_em(E0, lid, ids):
+    """a prata da venda destas peças nesta loja, na ordem da mais valiosa para a menos, com a prateleira que cresce a cada venda (a conta do motor)"""
+    import mercado
+    E = dict(E0); E['itens'] = dict(E0['itens']); E['itens']['itens'] = dict(E0['itens']['itens']); tot = 0; seq = []
+    cx = mercado.caixa(E0, lid)                         # a loja sem prata recusa (mercado.vender_peca): a conta desconta a prata dela a cada venda
+    for i in sorted(ids, key=lambda i: -mercado.valor(E['itens']['itens'][i])):
+        it = E['itens']['itens'][i]; v = mercado.paga_peca(E, 'eu', it, lid=lid)
+        if v < 1 or v > cx: continue
+        tot += v; cx -= v; seq.append((i, v)); E['itens']['itens'][i] = dict(it, dono=None, onde=lid)
+    return tot, seq
+
+
+def partilha(E, lojas):
+    """a partilha das peças entre as lojas da rota que ainda vêm (e a carga) que dá mais prata somada: a venda de cada subconjunto em cada loja, pela conta do
+    motor, e a melhor divisão das peças entre as lojas (a mesma busca inteira do condutor de Ribeira, feita por subconjuntos para caber 7 ou mais peças)"""
+    ids = pecas_minhas(E); n = len(ids)
+    val = {(lid, m): vende_em(E, lid, [ids[i] for i in range(n) if m >> i & 1]) for lid in lojas for m in range(1 << n)}
+
+    @lru_cache(maxsize=None)
+    def melhor(k, resto):
+        if k == len(lojas): return 0, ()
+        out = None; sub = resto
+        while True:
+            t, seq = val[(lojas[k], sub)]; t2, pl = melhor(k + 1, resto & ~sub)
+            if out is None or t + t2 > out[0]: out = (t + t2, ((lojas[k], tuple(seq)),) + pl)
+            if sub == 0: break
+            sub = (sub - 1) & resto
+        return out
+    tot, pl = melhor(0, (1 << n) - 1)
+    plano = {lid: list(seq) for lid, seq in pl}
+    for lid in lojas: plano.setdefault(lid, [])
+    return tot, plano
+
+
+def vende_aqui(lid, plano_lid, log):
+    for iid, v in plano_lid:
+        rc, o = roda(['mercado.py', 'vender', iid])
+        if rc != 0: return f'a venda de {iid} falhou: {o[-300:]}'
+        log.append(f'  vendeu {iid} em {lid} (a conta dizia {v}): ' + (o.splitlines()[0] if o else ''))
+    return None
+
+
+def checa(out, args):
+    for pq in re.findall(r'PAROU: ([^\n]+)', out):
+        if not any(ok in pq for ok in PAROU_OK): return f'"{" ".join(args)}" PAROU: {pq}'
+    return None
+
+
+def come():
+    E = carrega(); cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+    rc, out = roda(['ato.py', 'comer'] + (['carga'] if cc >= 1 else []))
+    return None if rc == 0 else f'comer falhou: {out[-300:]}'
+
+
+def ate_8h():
+    """o resto da noite até as 8h, DORMINDO (a revisão do Dia 92: descansar acordado soma sono, e a saída longa precisa sair com sono 0); a cama paga vale
+    um dia, e no chão é de graça. A fome que acorda no meio: come e volta a dormir. O laço para se o relógio não anda."""
+    for _ in range(8):
+        E = carrega(); falta = (2 - E['relogio']['bloco']) % 6; t0 = E['relogio'].get('eventos')
+        if not falta: return None
+        rc, out = roda(['ato.py', 'dormir', str(falta)])
+        if rc != 0: return f'dormir até as 8h falhou: {out[-300:]}'
+        p = checa(out, ['ato.py', 'dormir', str(falta)])
+        if p: return p
+        if 'está com fome' in out:
+            r = come()
+            if r: return r
+        E2 = carrega()
+        if (2 - E2['relogio']['bloco']) % 6 == falta and E2['relogio'].get('eventos') == t0: return f'a noite não anda (bloco {E2["relogio"]["bloco"]})'
+    return 'a noite não chegou às 8h em 8 voltas'
+
+
+def noite():
+    """come; se ainda não passou da meia-noite, dorme 3 (na cama, se há; senão no chão); e o resto da noite até as 8h. Quem chega depois da meia-noite (a
+    estrada de 4 blocos, saindo às 8h, chega à 0h) só come e dorme até as 8h: dormir 3 ali passaria das 8h e perderia o dia"""
+    r = come()
+    if r: return r
+    E = carrega()
+    if E['relogio']['bloco'] not in (0, 1):
+        rc, out = roda(['ato.py', 'dormir', '3'])
+        if rc != 0: return f'dormir falhou: {out[-300:]}'
+        p = checa(out, ['ato.py', 'dormir', '3'])
+        if p: return p
+        if 'está com fome' in out:
+            r = come()
+            if r: return r
+    return ate_8h()
+
+
+def projeta(E, blocos, esforco='pesado'):
+    """o corpo de Ferord no fim de N blocos acordados, a partir de agora, pela regra do corpo.bloco (sem gravar nada): (fome, sono, cansaço)"""
+    import tabelas_mundo as M, estado
+    p = E['gente']['eu']; f, s, c = p['corpo']['fome'], p['corpo']['sono'], p['corpo']['cansaco']; t = estado.agora(E)
+    for i in range(blocos):
+        if (t + i + 1) % M.FOME_A_CADA == 0: f += 1
+        s += M.SONO_ACORDADO; c += M.ESFORCO[esforco] or 0
+    return f, s, c
+
+
+def com_pena(f, s, c):
+    import tabelas_mundo as M
+    return f >= M.LIMIARES['fome'][0] or s >= M.LIMIARES['sono'][0] or c >= M.LIMIARES['cansaco'][0]
+
+
+def acerta_corpo(log, blocos=3):
+    """(a revisão do Dia 92) antes de abrir a obra: se o dado do fechamento cairia com pena do corpo, dorme um bloco na cama e come; se ainda cairia, para"""
+    E = carrega(); f, s, c = projeta(E, blocos)
+    if not com_pena(f, s, c): return None
+    log.append(f"  o corpo no fim da obra daria fome {f}, sono {s}, cansaço {c}: com pena; acerta antes")
+    for _ in range(2):
+        E = carrega(); f, s, c = projeta(E, blocos)
+        if s < 6 and c < 9: break
+        rc, out = roda(['ato.py', 'dormir', '1'])
+        if rc != 0: return f'dormir antes da obra falhou: {out[-300:]}'
+    E = carrega(); f, s, c = projeta(E, blocos)
+    if f >= 4:
+        r = come()
+        if r: return r
+    E = carrega(); f, s, c = projeta(E, blocos)
+    if com_pena(f, s, c): return f'mesmo acertado, o corpo no fim da obra daria fome {f}, sono {s}, cansaço {c}: o Mestre decide'
+    log.append(f"  acertado: no fim da obra, fome {f}, sono {s}, cansaço {c}")
+    return None
+
+
+def olha(antes, log):
+    """o que mudou desde a última foto: para nas coisas que pedem o jogador"""
+    agora = foto(); avisos = []; parar = None
+    if agora['caixa']: parar = 'chegou pedido na caixa: ' + ' | '.join(agora['caixa'][1:])
+    for n in agora['noticias'][1:]:
+        tx = _txt(n); k = _chave(n)
+        if k in VISTAS: continue
+        VISTAS.add(k); avisos.append('notícia: ' + n)
+        t2 = tx[:1].upper() + tx[1:]                    # desfaz a minúscula do boato: "dizem que simão..." também toca
+        if any(w in tx or w in t2 for w in PALAVRAS) and 'conta da história' not in tx and 'cumpriu a missão' not in tx: parar = parar or f'notícia que toca Ferord: {n}'
+    for mm in [m for m in agora['missoes'] if m not in antes['missoes'] and m.startswith('- ')]: avisos.append('missão: ' + mm)
+    for mm in [m for m in antes['missoes'] if m not in agora['missoes'] and m.startswith('- ')]: avisos.append('saiu do quadro: ' + mm)
+    if agora['pv'] < agora['pvmax']: parar = parar or f"Ferord perdeu vida: {agora['pv']}/{agora['pvmax']}"
+    for e in eventos_desde(antes['eventos']):
+        tx = e.get('texto') or ''
+        if e['tipo'] == 'frente': avisos.append(f"(só o Mestre) frente: {tx}")
+        elif e.get('onde') == agora['lugar'] and 'eu' not in (e.get('quem') or []) and e['tipo'] not in BENIGNOS and e['tipo'] != 'rival':
+            avisos.append(f"evento em {agora['lugar']}: {e['tipo']}: {tx}")
+            if e['tipo'] != 'mestre': parar = parar or f"aconteceu em {agora['lugar']}: {e['tipo']}: {tx}"
+        elif e['tipo'] == 'rival' and e.get('onde') == agora['lugar']: avisos.append(f"rival em {agora['lugar']}: {tx}")
+    log.append(f"Dia {antes['dia']} → {agora['dia']}: {agora['lugar']} · prata {antes['prata']} → {agora['prata']} · nível {agora['nivel']} ({agora['xp']} de 100) · forja {agora['forja']} · coleta {agora['coleta']} · carga {agora['carga']}"
+               + ('' if not avisos else '\n    ' + '\n    '.join(avisos)))
+    return agora, parar
+
+
+def viaja(dest, log):
+    """(a revisão do Dia 108) come antes da estrada só se a fome cruzaria o limiar no caminho (a viagem para no meio quando cruza); as pernas de 2 blocos não pedem"""
+    import viagem, dons, tabelas_mundo as M
+    E = carrega(); p = E['gente']['eu']
+    e, _o = viagem._destino(E, p['lugar'], dest)
+    if not e: return f"não há estrada de {p['lugar']} para {dest}"
+    longe = E['lugares'][e]['longe']
+    if 'pe_estrada' in dons.feitos(p): longe = max(1, longe - 1)
+    f, s, c = projeta(E, longe, 'leve')
+    if f >= M.LIMIARES['fome'][0]:
+        r = come()
+        if r: return r
+        E = carrega(); f, s, c = projeta(E, longe, 'leve')
+    if com_pena(f, s, c): return f'a estrada a {dest} ({longe} blocos) cruzaria um limiar do corpo no caminho (fome {f}, sono {s}, cansaço {c}): o Mestre decide'
+    rc, out = roda(['viagem.py', 'ir', dest, f'com={AJUDA}'])
+    if rc != 0: return f'a viagem a {dest} falhou: {out[-300:]}'
+    E = carrega(); p = E['gente']['eu']
+    if p['lugar'] != dest or (p.get('marca') or {}).get('viagem'): return f'a viagem a {dest} parou na estrada: {out[-800:]}'
+    if E['gente'][AJUDA]['lugar'] != dest: return f"{E['gente'][AJUDA]['nome']} não chegou junto a {dest} ({E['gente'][AJUDA]['lugar']})"
+    log.append(f'  chegou a {dest}, com {E["gente"][AJUDA]["nome"]}: ' + out.splitlines()[-1])
+    return None
+
+
+def favor(log):
+    """a cena do Mestre: Simão cobra o favor. Um dia de jornal na bigorna dele (3 blocos); o salário da oficina vai para Simão por um evento do Mestre"""
+    E = carrega(); p = E['gente']['eu']
+    if p['lugar'] != FORJA: return f"Ferord não está na capital para o favor ({p['lugar']})"
+    if E['gente'][MESTRE_DA_FORJA]['lugar'] != FORJA or E['gente'][MESTRE_DA_FORJA].get('estado') != 'vivo': return 'Simão não está na grande forja: o favor fica para o Mestre'
+    antes = p['moedas']; dia = E['relogio']['dia']
+    args = ['oficio.py', 'jornal', '3']; rc, out = roda(args)
+    if rc != 0: return f'o jornal do favor falhou: {out[-300:]}'
+    m = re.search(r'serve (\d+) blocos?', out); feitos = int(m.group(1)) if m else 0
+    if feitos < 3: return (f'o jornal do favor fez {feitos} de 3 blocos (' + '; '.join(re.findall(r"PAROU: ([^\n]+)", out)) + f'); o favor NÃO foi gravado: a prata do dia ('
+                           f'{carrega()["gente"]["eu"]["moedas"] - antes}) segue com Ferord, e o Mestre decide')
+    pq = checa(out, args)
+    if pq: return pq
+    E = carrega(); ganhou = E['gente']['eu']['moedas'] - antes
+    log.append(f'  o favor (Dia {dia}): ' + out.splitlines()[-1])
+    ef = [['pessoa', MESTRE_DA_FORJA, 'memoria', 'junta', dict(dia=dia, de='eu', o_que='Ferord pagou o favor que me devia pela Mão de Reparo: um dia inteiro no conserto miúdo da minha bigorna, sem paga', peso=1)]]
+    if ganhou > 0: ef = [['pessoa', 'eu', 'moedas', 'soma', -ganhou], ['pessoa', MESTRE_DA_FORJA, 'moedas', 'soma', ganhou]] + ef
+    rc, o = roda(['estado.py', 'mestre', json.dumps(ef, ensure_ascii=False),
+                  f"Simão cobra o favor que Ferord lhe devia desde a Mão de Reparo (a resposta 1b do Dia 68): um dia inteiro no conserto miúdo da grande forja, sem paga"
+                  + (f"; o salário do dia ({ganhou} de prata) fica com Simão" if ganhou > 0 else '')])
+    if rc != 0: return f'o evento do favor falhou: {o[-300:]}'
+    log.append(f'  o favor pago: {ganhou} de prata do jornal passam a Simão; a memória de Simão guarda o favor pago (+1)')
+    return None
+
+
+log = []; obras = []; parar = None
+antes = foto()
+VISTAS.update(_chave(n) for n in antes['noticias'][1:])      # o que já estava na mesa (a notícia de Herelino, inclusive) não é notícia nova
+log.append(f"início (a venda e a volta da leva): Dia {antes['dia']}, bloco {antes['bloco']}, {antes['lugar']} · {antes['prata']} de prata · nível {antes['nivel']} ({antes['xp']} de 100) · forja {antes['forja']} · coleta {antes['coleta']}")
+E = carrega()
+if E['gente']['eu']['lugar'] != FORJA: parar = f"Ferord não está na capital ({E['gente']['eu']['lugar']})"
+elif E['gente'][AJUDA]['lugar'] != FORJA: parar = f"Filipa não está na capital ({E['gente'][AJUDA]['lugar']})"
+elif E['relogio']['bloco'] != 2: parar = f"não são 8h (bloco {E['relogio']['bloco']})"
+elif E['relogio']['dia'] != 118: parar = f"não é o Dia 118 (Dia {E['relogio']['dia']})"
+elif len(pecas_minhas(E)) != 7: parar = f"Ferord não tem as 7 peças da leva: {pecas_minhas(E)}"
+# ---------- FASE 2: a venda e a volta ----------
+rota = []
+if not parar:                                           # na capital, às 8h: vende o que a partilha manda, e a partilha decide se vai a Várzea
+    E = carrega(); total, plano = partilha(E, [FORJA, PARADA, CASA, VARZEA])     # Várzea por último: no empate, a peça fica com as lojas do caminho
+    total_sem, plano_sem = partilha(E, [FORJA, PARADA, CASA])                     # (a reconferência do Dia 108) Várzea só com ganho de verdade sobre a rota sem ela
+    if total <= total_sem: total, plano = total_sem, dict(plano_sem, **{VARZEA: []})
+    log.append(f"A PARTILHA em {FORJA}: {total} · " + ' · '.join(f"{k} {v}" for k, v in plano.items()))
+    parar = vende_aqui(FORJA, plano[FORJA], log)
+    rota = [(VARZEA, [VARZEA, FORJA, PARADA, CASA]), (FORJA, [FORJA, PARADA, CASA])] if plano.get(VARZEA) else []
+    rota += [(PARADA, [PARADA, CASA]), (CASA, [CASA])]
+    log.append('  a rota: ' + ('a Várzea da Névoa e de volta pela capital (a partilha mandou peça para lá)' if plano.get(VARZEA) else 'direto para casa por Castro do Sal (a partilha não mandou nada a Várzea)'))
+for lid, lojas in rota:
+    if parar: break
+    parar = viaja(lid, log)
+    if parar: break
+    if lid == VARZEA:                                   # chega à meia-noite: come e dorme até as 8h antes de vender
+        parar = noite()
+        if parar: break
+    E = carrega(); total, plano = partilha(E, lojas)
+    log.append(f"A PARTILHA em {lid}: {total} · " + ' · '.join(f"{k} {v}" for k, v in plano.items()))
+    parar = vende_aqui(lid, plano[lid], log)
+    if not parar and lid != VARZEA: parar = noite()     # a noite em cada parada (em Várzea, já dormiu); a última é a noite em casa, até as 8h
+    if not parar: antes, parar = olha(antes, log)
+parar = parar or 'a leva na grande forja, a venda e a volta feitas, com a noite em casa até as 8h'
+
+print('\n'.join(log)); print('AS OBRAS:'); print('\n'.join('  ' + o for o in obras)); print('PAROU:', parar)

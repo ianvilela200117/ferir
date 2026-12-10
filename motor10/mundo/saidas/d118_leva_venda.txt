@@ -1,0 +1,127 @@
+$ python3 mercado.py vender i0817
+Ferord vende Besta de Ferord (Raro, 30/30) por 648 de prata em Vale do Corvo.
+Dia 118, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1.228 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1227 de prata)
+Dia 118, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1227 de prata
+(saída 0)
+---
+$ python3 viagem.py ir varzea_da_nevoa com=filipa
+Ferord e Filipa chegaram a Várzea da Névoa (Dia 119, madrugada (0h) · verão).
+o lugar novo: +10 de experiência (50 de 100)
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1226 de prata)
+Dia 119, madrugada (0h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 1226 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 120, madrugada (0h)). PAROU: Ferord acorda com o sono em dia
+Dia 119, manhã (8h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1224 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0808
+Ferord vende Alabarda de Ferord (Incomum, 20/20) por 135 de prata em Várzea da Névoa.
+Dia 119, manhã (8h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1.359 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0809
+Ferord vende Malho de Ferord (Incomum, 20/20) por 108 de prata em Várzea da Névoa (a loja já tinha 1 peça Incomum além das que quer ter: pagou menos).
+Dia 119, manhã (8h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1.467 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0819
+Ferord vende Besta de Ferord (Incomum, 20/20) por 69 de prata em Várzea da Névoa (a loja já tinha 2 peças Incomuns além das que quer ter: pagou menos).
+Dia 119, manhã (8h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1.536 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0820
+Ferord vende Besta de Ferord (Incomum, 20/20) por 44 de prata em Várzea da Névoa (a loja já tinha 1 igual e 3 peças Incomuns além das que quer ter: pagou menos).
+Dia 119, manhã (8h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1.580 de prata
+(saída 0)
+---
+$ python3 viagem.py ir vale_do_corvo com=filipa
+Ferord e Filipa chegaram a Vale do Corvo (Dia 120, madrugada (0h) · verão).
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1579 de prata)
+Dia 120, madrugada (0h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 1579 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 121, madrugada (0h)). PAROU: Ferord acorda com o sono em dia
+Dia 120, manhã (8h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1577 de prata
+(saída 0)
+---
+$ python3 viagem.py ir castro_do_sal com=filipa
+Ferord e Filipa chegaram a Castro do Sal (Dia 120, entardecer (16h) · verão).
+(saída 0)
+---
+$ python3 mercado.py vender i0818
+Ferord vende Besta de Ferord (Incomum, 20/20) por 69 de prata em Castro do Sal (a loja já tinha 2 peças Incomuns além das que quer ter: pagou menos).
+Dia 120, entardecer (16h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 2) · com forças (cansaço 2) · 1.646 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1645 de prata)
+Dia 120, entardecer (16h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 1645 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 121, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 120, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1643 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 121, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 121, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1643 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 121, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 121, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1643 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 121, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 121, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1643 de prata
+(saída 0)
+---
+$ python3 viagem.py ir pedra_velha com=filipa
+Ferord e Filipa chegaram a Pedra Velha (Dia 121, entardecer (16h) · verão).
+(saída 0)
+---
+$ python3 mercado.py vender i0816
+Ferord vende Besta de Ferord (Incomum, 20/20) por 55 de prata em Pedra Velha (a loja já tinha 1 igual e 2 peças Incomuns além das que quer ter: pagou menos).
+Dia 121, entardecer (16h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 2) · com forças (cansaço 2) · 1.698 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1697 de prata)
+Dia 121, entardecer (16h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 1697 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 122, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 121, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1695 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 122, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 122, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1695 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 122, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 122, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1695 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 122, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 122, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1695 de prata
+(saída 0)
+---

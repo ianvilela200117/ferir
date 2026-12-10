@@ -5,7 +5,170 @@
   "bloco": 2
  },
  "evento0": 8666,
- "dados": [],
+ "dados": [
+  {
+   "n": 1,
+   "dia": 111,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Alabarda de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     9
+    ],
+    [
+     8
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 60,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 2,
+   "dia": 112,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Malho de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     3
+    ],
+    [
+     16
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 62,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 3,
+   "dia": 113,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Besta de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     8
+    ],
+    [
+     17
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 68,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 4,
+   "dia": 114,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Besta de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     19
+    ],
+    [
+     18
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 80,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 5,
+   "dia": 115,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Besta de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     20,
+     8
+    ],
+    [
+     2
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 73,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 6,
+   "dia": 116,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Besta de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     14
+    ],
+    [
+     12
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 69,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 7,
+   "dia": 117,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "forjar Besta de Ferord (Incomum)",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     14
+    ],
+    [
+     9
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 36,
+   "total": 66,
+   "contra": 55,
+   "passou": true,
+   "oculto": false
+  }
+ ],
  "lutas": [],
  "perguntas": [],
  "respondidas": [
