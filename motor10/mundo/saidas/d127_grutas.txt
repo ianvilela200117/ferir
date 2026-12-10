@@ -1,0 +1,34 @@
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 127, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 127, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1051 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 127, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 127, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1051 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1050 de prata)
+Dia 127, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1050 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Ribeira da Névoa. O preço do dia: 1,29 → 1,29.
+Dia 127, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.048 de prata
+(saída 0)
+---
+$ python3 caca.py coletar metal:1 grutas_do_vento blocos=4
+Ferord sai para tirar metal Incomum nas Grutas do Vento: 1 bloco de ida, 4 de coleta, 1 de volta.
+#1 Ferord, tirar metal Incomum nas Grutas do Vento: 18 e 3, +6 de Força, +2 = 29 contra 28: PASSA
+  Tirou 1 de metal Incomum.
+#2 Ferord, tirar metal Incomum nas Grutas do Vento: 6 e 6, +6 de Força, +2 = 20 contra 28: FALHA
+  Não rendeu nada.
+#3 Ferord, tirar metal Incomum nas Grutas do Vento: 11 e 17, +6 de Força, +2 = 36 contra 28: PASSA
+  Tirou 1 de metal Incomum.
+APARECEM, E VIRAM VOCÊ: 4 ratazanas. Está ESCURO: a luta terá −4 no golpe e −8 no tiro.
+RATAZANA · grau F (Comum): presa: sozinha quase nunca derruba um homem armado, mas o golpe de sorte abre ferida · pequena (difícil de acertar: +2 na Defesa; 2 batem nela de perto na mesma rodada; cabem dois numa vaga de corredor) · são 4. O corpo: dente de categoria Comum; pelo Comum, que vale como couro. Traços: Matilha: o golpe que fere um alvo em que outro da matilha já bateu nesta rodada o derruba; com outro da matilha de pé, +4 na coragem. Por ser pequena, não derruba nem agarra gente: só quem é do tamanho dela. EM BANDO, o grau F é o de uma só: 4 juntas valem grau D para quem está sozinho (perigo de morte para um homem armado, mesmo com peças Incomuns). Até 4 batem em você de perto na mesma rodada, e cada um que já bateu tira 3 da sua Defesa para o próximo (até −9); num corredor de um, só 2 chegam de cada vez. Sabe-se: sozinha não é nada; em bando perdem o medo, e cabem duas onde cabe um homem. Ferida, testa a coragem (−2) e pode fugir; encurralada, luta até o fim. A sua arma (Incomum) no pelo dela (Comum): o golpe vale o triplo. O golpe dela (Comum) na sua armadura (Incomum): vale um terço.
+ESCOLHA: `caca.py atacar` (a luta começa perto; ninguém é surpreendido) · `caca.py deixar` (fica onde está: eles podem investir, e aí a luta é a mesma) · `caca.py fugir` (larga a caçada; se eles vierem atrás, Agilidade contra 27: se eles alcançarem você, a luta começa colado e você perde o primeiro turno)
+Dia 128, madrugada (0h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 7) · fôlego máximo −2 · 1048 de prata
+(saída 0)
+---
