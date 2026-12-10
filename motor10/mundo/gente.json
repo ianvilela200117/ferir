@@ -13455,9 +13455,9 @@
   "grau_oficio": "aprendiz",
   "nivel": 10,
   "atributos": {
-   "Força": 67,
+   "Força": 68,
    "Agilidade": 50,
-   "Vigor": 56,
+   "Vigor": 57,
    "Vontade": 50,
    "Percepção": 45,
    "Afinidade": 75
@@ -13479,7 +13479,7 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 114,
+  "pv": 116,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -13522,8 +13522,8 @@
     "forja": "Força"
    },
    "postos": {
-    "Força": 2,
-    "Vigor": 1
+    "Força": 3,
+    "Vigor": 2
    },
    "fala_cena": {
     "lugar": "pedra_velha",
@@ -13555,16 +13555,6 @@
    "caca": null,
    "feito_coleta": 0,
    "prep_ajudante": 1,
-   "par": [
-    [
-     "Força",
-     "Vigor"
-    ],
-    [
-     "Força",
-     "Vigor"
-    ]
-   ],
    "conheceu": [
     "ribeira_da_nevoa",
     "souto_negro",
@@ -13620,8 +13610,7 @@
     "dia_grau": null,
     "feitos": []
    }
-  },
-  "pontos": 2
+  }
  },
  "salvador": {
   "nome": "Salvador",
