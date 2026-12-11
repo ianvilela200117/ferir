@@ -442,9 +442,16 @@ class Gerador:
                 linhas = f(self.E, self.r) or []
                 self.L += list(linhas)
 
+    # ---------- as classes (a parte 2, fase 4): por último, com o ranking do Dia 1 já feito ----------
+    def classes(self):
+        """os 12 feitos tortos do mundo (no oculto), a segunda mão de Treinado dos veteranos e das Lendas, e a classe da gente que a mão e a vida explicam (o classe.gera: a mesma
+        conta da entrada da fase 4, pela semente; o personagem nasce sem classe: o mundo o reconhece)"""
+        import classe
+        self.L.append(classe.gera(self.E, lambda ef, texto: self.ap(ef, texto)))
+
     def tudo(self):
         self.lugares(); self.ermos(); self.estradas(); self.poe_estradas(); self.plano_masmorras(); self.historia(); self.masmorras(); self.mercados()
-        self.gente(); self.rivais(); self.habilidades(); self.dons(); self.feras(); self.pecas_altas(); self.comeco()
+        self.gente(); self.rivais(); self.habilidades(); self.dons(); self.feras(); self.pecas_altas(); self.comeco(); self.classes()
         P = estado.valida(self.E)
         if P: sys.exit('O MUNDO NASCEU QUEBRADO (não foi gravado):\n  ' + '\n  '.join(P[:30]))
         conta = {}

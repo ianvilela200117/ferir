@@ -131,7 +131,8 @@ OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia',
                             # (maestria.forja, treino.caça); da etapa da magia: a alquimia e o encanto (sobem pela tabela da forja) e as quatro tradições (sobem pela das armas);
                             # da etapa 4b: a manha, o ofício do ladino (sobe pela das armas)
 MODULOS = ['mercado', 'oficio', 'caca', 'talento', 'magia', 'magia_mundo', 'alquimia', 'encanto', 'maldicao', 'criaturas', 'masmorra', 'manha', 'povos', 'dragoes',
-           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'nivel', 'dons']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
+           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'nivel', 'dons',
+           'classe']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas); a fase 4: a classe, depois dos dons (as medidas da estação já fechadas)
 # os módulos do mundo (o que ainda não existe fica de fora sem quebrar nada: estado.modulos). Cada um pode ter: virada(E) (roda quando o dia vira) · bloco(E, pid, esforco, dorme)
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)

@@ -480,6 +480,8 @@ def decide(S, f, o, pagou):
             return ('hab', k, o.get('alvo'))
         volta_ordem(); return ('hab', k, o.get('alvo'))
     inim = L.inimigos(S, f); w = L.arma_de(S, f)
+    kc = next((x for x in CHAMAS if x in hb), None) if S.get('cl') else None
+    if kc and inim and not f.get('chama_acesa') and (f.get('classe') or {}).get('chama'): return ('hab', kc, 'escudo')      # (fase 4) o robô acende a Chama do escudo no primeiro turno
     if 'brado' in hb and not f['usos'].get('brado') and inim:
         perto = [e for e in inim if L.dist(f, e) <= H.BRADO_CASAS]
         if len(perto) >= min(2, len(inim)): return ('hab', 'brado', None)
@@ -539,6 +541,10 @@ def faz(S, f, ac):
         if o is not f: o['cansa_mais'] = o.get('cansa_mais', 0) + H.FERRO_CANSA
         if not n(f, 'ferro_brasa', 'sem_acao'): o['atordoado'] = max(o['atordoado'], 1)
         L.diz(S, f"  {f['nome']} passa o FERRO EM BRASA {'em si' if o is f else 'em ' + o['nome']}: estanca todo o sangue ({q} por rodada)" + ('' if n(f, 'ferro_brasa', 'sem_acao') else '; dói: perde 1 ação'))
+    elif k in CHAMAS:                                       # (fase 4) a Chama acesa (ou trocada): a aura que vale para os seus a 3 casas (a do Reino, a 5)
+        q = ac[2] if len(ac) > 2 and ac[2] in ('escudo', 'lamina', 'firme') else 'escudo'; f['chama_acesa'] = q; ch = (f.get('classe') or {}).get('chama') or {}
+        L.diz(S, f"  {f['nome']} acende a {'CHAMA DO REINO' if k == 'chama_reino' else 'CHAMA DE VOTO'} do {q} (a {ch.get('casas', 3)} casas: "
+                 + {'escudo': f"+{ch.get('escudo', 0)} na Defesa", 'lamina': f"+{int(round(100 * ch.get('lamina', 0)))}% de dano", 'firme': f"+{ch.get('firme', 0)} na coragem"}[q] + ')')
     elif k == 'sopro_volta' and alvo and alvo['estado'] == 'caido':
         teto = max(0, int(alvo['pvmax'] * T.CURA_TETO) - alvo.get('curado', 0)); gpv = max(1, min(teto, int(alvo['pvmax'] * n(f, 'sopro_volta', 'pv'))))
         alvo['estado'] = 'pe'; alvo['pv'] = gpv; alvo['curado'] = alvo.get('curado', 0) + gpv; alvo['morte'] = [0, 0]; f['hab_dia'].append('sopro_volta'); f['cansa_mais'] += 2
@@ -704,6 +710,7 @@ def _fazer(S, f, pal, hb, sanha):
         x = next((y for y in S['L'] if y['nome'].lower() == nm.lower() and y['estado'] == 'pe'), None)
         if not x: sys.exit(f'em quem? De pé: {", ".join(y["nome"] for y in L.de_pe(S))}')
         alvo = x['nome']
+    if pal[1] == 'chama': return _fazer_chama(S, f, pal, hb, post)      # (a parte 2, fase 4) a Chama de Voto, a Chama do Reino: `fazer chama escudo|lamina|firme`
     pedido = ' '.join(pal[1:]); k = 'fecho' if pedido == 'fecho' else H.chave(pedido)
     if k is None and pal[1] not in ('fecho',):
         nomes_al = [y['nome'].lower() for y in S['L']]; resto_nome = ' '.join(pal[2:])
@@ -751,6 +758,22 @@ def _fazer(S, f, pal, hb, sanha):
         f['controla'] = True; S['ordens'][f['nome']] = dict(acao='fazer', hab=k, alvo=alvo, antes=ant, **({'sempre': True} if sempre else {}), **({'postura': post} if post else {})); return None
     if k == 'estanca': sys.exit('a Mão que Estanca age no `atar` (em si, ou num aliado colado)')
     sys.exit(f'{Nome(k)} não se faz por ordem: {"vale sozinha" if h["tipo"] in ("passiva", "reacao") else "fora da luta"}')
+
+
+CHAMAS = ('chama_reino', 'chama_voto')
+CHAMA_AURAS = dict(escudo='escudo', lamina='lamina', lâmina='lamina', firme='firme')
+
+
+def _fazer_chama(S, f, pal, hb, post):
+    """(a parte 2, fase 4) `fazer chama escudo|lamina|firme`: acende a aura (uma por vez; acender ou trocar gasta a ação do turno). Conferida antes do dado"""
+    k = next((x for x in CHAMAS if x in hb), None)
+    if not k: sys.exit(f'{f["nome"]} não tem a Chama de Voto')
+    q = CHAMA_AURAS.get(pal[2] if len(pal) == 3 else '')
+    if not q: sys.exit('a Chama é uma aura por vez: `fazer chama escudo` (Defesa), `fazer chama lamina` (dano, TÉCNICA) ou `fazer chama firme` (coragem)')
+    if not (f.get('classe') or {}).get('chama'): sys.exit(f'a classe de {f["nome"]} está apagada: a Chama não acende')
+    if f.get('chama_acesa') == q: sys.exit(f'a Chama de {f["nome"]} já está acesa no {q}')
+    ant = S['ordens'].get(f['nome']); ant = ant.get('antes') if ant and ant.get('acao') in ('fazer', 'atar', 'animar', 'lancar', 'beber', 'usar') else ant
+    f['controla'] = True; S['ordens'][f['nome']] = dict(acao='fazer', hab=k, alvo=q, antes=ant, **({'postura': post} if post else {})); return None
 
 
 # ---------- o quadro ----------
@@ -1469,8 +1492,11 @@ def so_mestre(E):
     riv = [(pid, p) for pid, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' and not p.get('jogador') and p.get('habilidades')]
     if not riv: return out
     com = sorted(riv, key=lambda x: (-max(grau_de(r) for r in x[1]['habilidades'].values()), x[0]))[:8]
-    out.append('habilidades da gente do mundo (as mais altas): ' + ' · '.join(f"{p['nome']}: " + ', '.join(f"{nome(k)} {H.CURTO[grau_de(r)]}" + (f" {r.get('marcas', 0)}m" if isinstance(r, dict) else '') for k, r in p['habilidades'].items()) for pid, p in com)
-               + f" (ao todo, {len(riv)} pessoas com habilidade)")
+
+    def altas(hs):                                          # (fase 4) de cada um, a mais alta (o grau, depois as marcas) e quantas ficam de fora: a classe dá muitas pequenas, e a MESA cabe nos 22 KB
+        k, r = sorted(hs.items(), key=lambda kr: (-grau_de(kr[1]), -((kr[1].get('marcas', 0) or 0) if isinstance(kr[1], dict) else 0)))[0]
+        return f"{nome(k)} {H.CURTO[grau_de(r)]}" + (f" {r.get('marcas', 0)}m" if isinstance(r, dict) else '') + (f" e mais {len(hs) - 1}" if len(hs) > 1 else '')
+    out.append('habilidades da gente do mundo (as mais altas): ' + ' · '.join(f"{p['nome']}: {altas(p['habilidades'])}" for pid, p in com) + f" (ao todo, {len(riv)} pessoas com habilidade)")
     return out
 
 

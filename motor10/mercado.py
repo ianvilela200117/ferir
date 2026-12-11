@@ -113,7 +113,10 @@ def parte_peca_de(E, pid, it, lid=None, vista=False):
     import dons
     p = E['gente'][pid]; lid = lid or p['lugar']
     dn = dons.loja_paga(E, pid, lid, propria=it.get('feito_por') == pid, vista=vista) + _primeira(E, pid)
-    return min(C.parte_peca(8), parte_peca(p, vista) + dn) if dn else parte_peca(p, vista)
+    base = min(C.parte_peca(8), parte_peca(p, vista) + dn) if dn else parte_peca(p, vista)
+    import classe                                           # (a parte 2, fase 4) o SINETE DE MESTRE: a peça com o sinete de quem tem a classe acesa vale 25% a mais, dentro do teto
+    pct = classe.sinete_pct(E, it)
+    return min(C.parte_peca(8), base * (1 + pct)) if pct else base
 
 
 def _passos(E, pid, alvo):

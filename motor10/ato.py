@@ -110,6 +110,9 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
                         porque = ' · '.join(y for y in (porque, f"{x['nome']}, que esperava, cai no sono onde está (Vontade {t} contra {M.SONO_CAI[1]}) e dorme {estado.tantos(k, 'bloco')} no chão") if y); break
             if pq: porque = ' · '.join(y for y in (porque, pq) if y)
         if porque and para: break
+    if feitos:                                              # (a parte 2, fase 4) o fim do ato: o mundo olha o personagem (a oferta vai à caixa e à mesa)
+        import classe
+        classe.fim_do_ato(E, [pid] + list(com))
     return feitos, porque
 
 
@@ -423,8 +426,8 @@ def luta_roda(E, arq_luta, ordens):
 
 def luta_fecha(E, S, arq_luta=None):
     """a luta acabada volta ao estado, num evento só: PV, feridas novas, mortes, o cansaço, a durabilidade das peças"""
-    import habilidade, dons
-    ef = []; quem = []; linhas = []; estalos = []; pv_mesa = []
+    import habilidade, dons, classe
+    ef = []; quem = []; linhas = []; estalos = []; pv_mesa = []; abre = []
     for f in S['L']:
         pid = f.get('id')
         if not pid or pid not in E['gente']: continue
@@ -440,6 +443,9 @@ def luta_fecha(E, S, arq_luta=None):
         dn, dl = dons.volta(E, S, f, pid, ja=ef); ef += dn                   # (a parte 2, fase 3) a experiência do inimigo vencido, o Peso, a fuga que conta, a jura, os dons que se mostram, o dom desperto, o feito primeiro
         if p.get('jogador'): estalos += dl
         elif dl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in dl)
+        ce, cl, ca = classe.volta(E, S, f, pid, ja=ef); ef += ce; abre += ca     # (a parte 2, fase 4) a classe: o trabalho visto, a prova da luta, o voto quebrado, a penitência, o feito
+        if p.get('jogador'): estalos += cl
+        elif cl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in cl)
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else: ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
         novas = len(f['feridas']) - f['feridas_antes']
@@ -472,6 +478,7 @@ def luta_fecha(E, S, arq_luta=None):
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
     for l in E['turno']['lutas']:
         if arq_luta and l['arq'] == estado.arq_guarda(arq_luta): l['fim'] = S['fim']
+    linhas += [f"  {x}" for x in classe.depois_da_luta(E, quem, abre)]      # (a parte 2, fase 4) a oferta da prova passada, e o fim do ato do personagem (o mundo o reconhece)
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 

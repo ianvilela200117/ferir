@@ -72,7 +72,9 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None):
     if falta: sys.exit(f"falta essência para gravar: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in falta.items())} (pede {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())})")
     nid = oficio._nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) else None
     nome = f"a gravação de {_nf(f)} em {it['nome']}"
-    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=W.blocos_gravar(cat), materia=mat, nucleo=nid, nome=nome)
+    import classe                                           # (a parte 2, fase 4) a Pedra que Lembra (a passiva do Riscador): o feitiço de grau 1 grava com um bloco a menos
+    pede = max(1, W.blocos_gravar(cat) - classe.blocos_menos(E, pid, T.FEITICOS[f].get('grau', 9)))
+    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome)
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
@@ -118,10 +120,37 @@ def remata(E, o):
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
+    import classe                                           # (a parte 2, fase 4) a gravação tentada (o trabalho visto do Riscador) e o feito com a classe de encanto
+    ef += classe.feito_obra(E, pid, 'encanto', 1 - k['acerta'], margem >= 0, True, ja=ef)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
     gr = oficio.sobe(E, pid, 'encanto'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da gravação: com a frase da obra, a do grau (a conta de agora) vem por último
     out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
+
+
+def chance_primeira(E, pid, iid, f=None):
+    """(a parte 2, fase 4) a chance exata da PROVA DO MARCADOR: a peça Incomum ou melhor que ele forjou, gravada na primeira tentativa (a conta do teste da gravação, hoje e aqui)"""
+    p = E['gente'][pid]; it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
+    if it.get('feito_por') != pid or (it.get('cat') or 0) < 1: sys.exit(f"a prova é com uma peça Incomum ou melhor que {p['nome']} forjou")
+    return oficio.conta(E, pid, it['cat'], 'encanto', p['lugar'])['acerta']
+
+
+def brasa(E, pid, iid, f):
+    """(a parte 2, fase 4) A RUNA NA BRASA (a própria do Marcador de Runas): a peça que acabou de nascer leva o feitiço dito ao abrir a obra. O teste do encanto rola à parte (o
+    da gravação, com a mão de encanto; as runas do lugar, se houver), sem os blocos do encanto e, até o Raro, sem a essência. O encanto que falha por 5 ou mais racha a peça (cai
+    uma categoria): o motor não muda a categoria de uma peça, e diz ao Mestre → o texto"""
+    import magia_mundo
+    p = E['gente'][pid]; it = E['itens']['itens'][iid]; lid = p['lugar']; cat = it['cat']
+    if cat > 2: return f"A Runa na Brasa não pega: {it['nome']} saiu {T.CATS[cat]}, e a runa na brasa vai só até o Raro (grave na mesa de runas, com o núcleo)."
+    if len(it.get('encantos') or []) >= M.encantos_max(cat): return f"A Runa na Brasa não pega: {it['nome']} já tem os encantos que cabem."
+    grau = min(4, magia_mundo.mao(p, magia_mundo.trad_de(p, f)) // 2); nome = f"a Runa na Brasa de {_nf(f)} em {it['nome']}"
+    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=pid, feitico=f, grau=grau, sabe=pid, cat=cat, blocos=1, pede=1, materia={}, nucleo=None, nome=nome, brasa=True)
+    estado.aplica(E, 'encantar', [['obra', 'abre', reg]], onde=lid, quem=[pid], texto=f"{p['nome']}: {nome} (o encanto rola à parte, na peça que nasceu)")
+    oid = f"o{E['itens']['oseq']:04d}"; R = remata(E, E['itens']['obras'][oid])
+    m = R['rolagem']['total'] - R['rolagem']['contra']
+    racha = (f"\nA RUNA RACHOU A PEÇA: falhou por {-m} (5 ou mais), e {it['nome']} cai uma categoria (a Runa na Brasa). O motor não muda a categoria de uma peça: "
+             f"fica com o Mestre (a cena e a peça)." if m <= -5 else '')
+    return R['texto'] + racha
 
 
 def poe_runas(E, lid, nivel, como=''):

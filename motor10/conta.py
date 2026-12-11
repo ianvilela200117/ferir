@@ -45,11 +45,12 @@ def _perfil(f):
 
 
 def _dom(f, arma):
-    """(fase 3) os pontos de vitória dos dons de luta que o lutador traz (o dom raro, os dons de feito, a jura não quebrada), somados, ou 0"""
+    """(fase 3) os pontos de vitória dos dons de luta que o lutador traz (o dom raro, os dons de feito, a jura não quebrada), somados, ou 0; (fase 4) e os da classe (o meio
+    da faixa de entrada da raridade, nas classes com número de luta: o classe.pontos_conta)"""
     d = f.get('dons') or {}
-    if not d: return 0.0
-    import tabelas_dons as TD
-    k = d.get('raro'); out = 0.0
+    if not d and not f.get('classe'): return 0.0
+    import tabelas_dons as TD, classe
+    k = d.get('raro'); out = classe.pontos_conta(f)
     if k in TD.DOM_PONTOS and (k != 'peso_mao' or any(h in (f.get('hab') or {}) for h in TD.PESO_TECNICAS)): out += TD.DOM_PONTOS[k]
     for x in d.get('feitos') or []:
         if x in TD.DOM_PONTOS_FEITO and (x != 'mao_que_fez' or (arma or {}).get('propria')): out += TD.DOM_PONTOS_FEITO[x]

@@ -510,6 +510,9 @@ def _bloco_coleta(E, pid, L):
     if q > 0:
         ef = [['lugar', ermo, 'coleta.' + bem, 'soma', -q], ['pessoa', pid, 'carga.' + bem, 'soma', q]]
         if p.get('marca', {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', pid, 'marca.feito_coleta', 'poe', cat])
+        if nome == 'erva':                                  # (a parte 2, fase 4) a colheita de erva (o trabalho visto do Erveiro)
+            import classe
+            ef += classe.conta_visto(E, pid, 'colheita')
         estado.aplica(E, 'coletar', ef, onde=ermo, quem=[pid], texto=f"{p['nome']} tira {q} de {_bem(bem)} {_em(E, ermo)}")
         L.append(f"  Tirou {q} de {_bem(bem)}.")
     else: L.append('  Não rendeu nada.' if ha else f"  Não há mais {_bem(bem)} aqui: esgotou.")
@@ -554,8 +557,12 @@ def _encontro(E, pid, enc, L):
         ind = K.indole(enc['especie'])[1]
         enc['investe'] = estado.sorte(E, f"caca|{pid}|investe|{s0['restam']}|{s0['lutas']}").random() < ind
         enc['persegue'] = estado.sorte(E, f"caca|{pid}|persegue|{s0['restam']}|{s0['lutas']}").random() < min(1.0, ind + K.INVESTE_FUGA)
-    s = dict(s0, fase='encontro', encontro=enc, parou=None)
-    _marca(E, pid, s, (f"{E['gente'][pid]['nome']} acha a toca {_em(E, s['ermo'])}" if enc.get('toca') else f"{_s(enc['n'], 'aparece', 'aparecem')} {_nome(enc['especie'], enc['n'])} {_em(E, s['ermo'])}") + (_s(enc['n'], ' (viu o caçador)', ' (viram o caçador)') if enc['viu'] == 'bicho' else ''))
+    s = dict(s0, fase='encontro', encontro=enc, parou=None); visto = []
+    if enc['viu'] == 'caçador' and s0.get('quer', 'caça') == 'caça' and not s0.get('rastro'):     # (a parte 2, fase 4) a saída com rastro (o trabalho visto do Mateiro): uma vez por saída
+        import classe
+        visto = classe.conta_visto(E, pid, 'rastro')
+        if visto: s['rastro'] = True
+    _marca(E, pid, s, (f"{E['gente'][pid]['nome']} acha a toca {_em(E, s['ermo'])}" if enc.get('toca') else f"{_s(enc['n'], 'aparece', 'aparecem')} {_nome(enc['especie'], enc['n'])} {_em(E, s['ermo'])}") + (_s(enc['n'], ' (viu o caçador)', ' (viram o caçador)') if enc['viu'] == 'bicho' else ''), mais=visto)
     return dict(fase='encontro', encontro=dict(enc), texto='\n'.join(L + _le_encontro(E, pid, enc, s['restam'])))
 
 

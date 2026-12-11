@@ -545,6 +545,12 @@ def valor_medida(E, pid, med):
     p = E['gente'][pid]
     if med == 'feridas': return _m(p).get('graves') if isinstance(_m(p).get('graves'), int) else 0
     if med == 'estradas': return len(_m(p).get('andou') or [])
+    if med in ('ranking', 'caca'):                          # (a parte 2, fase 4) as duas medidas novas só contam depois da entrada 4 (antes, o mundo anda igual)
+        import classe
+        if not classe.vale(E): return 0
+    if med == 'ranking':                                    # (a parte 2, fase 4) os pontos que o ranking da semana dá à pessoa (o número que o rivais.ranking ordena; fora da lista, 0)
+        return next((int(v) for k, v in ((E.get('mundo') or {}).get('ranking') or {}).get('lista') or [] if k == pid), 0)
+    if med == 'caca': v = _m(p).get('visto_caca_c'); return v if isinstance(v, int) and not isinstance(v, bool) else 0      # (fase 4) os bichos de grau C ou maior mortos
     return 0
 
 
@@ -572,8 +578,9 @@ def virada(E):
             top = max(vals, key=lambda k: (vals[k], k))
             if top != velho.get('lider'):
                 reg.update(lider=top, desde=dia)
-                txt = f"dizem que {E['gente'][top]['nome']} é agora {d['sinal']} ({d['nome']}: {vals[top]})"
-                ef += noticias.nova(E, E['gente'][top]['lugar'], txt, 1, ('medida', med), ja=ef)
+                if d.get('sinal'):                          # (a parte 2, fase 4) a medida sem sinal (a caça: só a Única) não vira boato
+                    txt = f"dizem que {E['gente'][top]['nome']} é agora {d['sinal']} ({d['nome']}: {vals[top]})"
+                    ef += noticias.nova(E, E['gente'][top]['lugar'], txt, 1, ('medida', med), ja=ef)
         if reg != velho: ef.append(['mundo', 'medidas', med, 'poe', reg])
     if ef: estado.aplica(E, 'medida', ef, texto='as medidas do mundo (a semana)' + (' e o sinal da estação' if fim_estacao else '') + (' (e as alcunhas ruins de um ano saem)' if any(x[2] == 'alcunha' for x in ef) else ''))
 
@@ -583,9 +590,9 @@ def ficha(F, p):
     """(o gancho do pessoas.ficha) o que os dons, a jura, os vícios e os dons de feito põem na ficha de luta: F['dons'] (o que a luta lê) e o que é fixo (o Fôlego de Mula, a pele do
     Couro de Bigorna, o Punho de Malho, a arma da própria forja). Quem não tem nada disto: a ficha de antes, igual."""
     k = raro(p); fs = feitos(p); j = jura(p); vc = vicios(p)
-    if not (k or fs or j or vc or p.get('sinal')): return
+    if not (k or fs or j or vc or p.get('sinal') or p.get('temido')): return
     d = dict(raro=k, visto=visto(p), raro_n=raro_n(p), jura=j, feitos=fs, vicios=vc)
-    for x in ('osso_dia', 'voz_dia', 'maos_dia', 'sinal', 'salvo_dia'):
+    for x in ('osso_dia', 'voz_dia', 'maos_dia', 'sinal', 'salvo_dia', 'temido'):     # temido (fase 4): o sinal do ranking, o Nome Temido (o estado.lutador põe)
         if p.get(x): d[x] = p[x]
     F['dons'] = d
     if k == 'folego_mula': F['folmax'] += TD.FOLEGO_MULA; F['fol'] = F['folmax']
@@ -828,7 +835,7 @@ def linha(E, pid):
     vc = vicios(p); dv = devidos(p)
     if vc or dv: L.append('VÍCIOS DE OFÍCIO (' + f"{len(vc)} de {vagas(p)} vagas): " + (', '.join(f"{nome_vicio(x)}: {TD.VICIOS[TD.VICIO_DE[x]]['faz']}" for x in vc) or 'nenhum') + (f" · por pôr: {', '.join(nome_vicio(x) for x in dv if x not in vc)} (`dons.py vicio`)" if [x for x in dv if x not in vc] and len(vc) < vagas(p) else ''))
     for med, d in TD.MEDIDAS.items():
-        if sinal(E, pid, med): L.append(f"O SINAL: {d['sinal']} ({d['faz']})")
+        if d.get('sinal') and sinal(E, pid, med): L.append(f"O SINAL: {d['sinal']} ({d['faz']})")      # (fase 4) a medida sem sinal (a caça) não dá linha
     return L
 
 
@@ -866,7 +873,7 @@ def so_mestre(E, todos=False, pistas=False):
         if mk: out.append('a conta do dom desperto do personagem: ' + ', '.join(f"{c} {n}" for c, n in mk.items()))
     for med, d in TD.MEDIDAS.items():
         l = lider(E, med)
-        if l: out.append(f"{d['sinal']} ({d['nome']}): {E['gente'].get(l, {}).get('nome', l)}")
+        if l: out.append(f"{d['sinal']} ({d['nome']}): {E['gente'].get(l, {}).get('nome', l)}" if d.get('sinal') else f"{d['nome']}: lidera {E['gente'].get(l, {}).get('nome', l)}")
     if pistas: out += ['as pistas do dom desperto (o Mestre as usa como boato, uma de cada vez: nunca a lista):'] + [f"- {d['nome']}: {d['pista']}" for k, d in TD.RAROS.items() if d.get('pista')]
     return out
 

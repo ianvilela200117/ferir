@@ -162,7 +162,7 @@ ENTRADAS = {'1a': 'a faixa da forja e os efeitos de ferramenta (a parte 2). Nada
             '2': 'as habilidades e o teste de fala (a parte 2). Os rivais e os nomeados vivos recebem, pela semente, as habilidades que a mão e a vida explicam; o personagem, nenhuma (a primeira nasce em cena)',
             '3': 'os dons e o nível (a parte 2, a variante A). A gente viva recebe, pela semente, os vícios de ofício e as alcunhas (e a jura, em 1 de cada 100 dos que lutam); o personagem, o vício do caminho em que é Treinado; '
                  'todos começam com experiência 0 no nível que têm (o que já fizeram não conta para trás); os feitos primeiros que a crônica fecha entram no mundo',
-            '4': 'as classes (a parte 2, fase 4): a gente viva recebe pela semente a classe, as assinaturas e os feitos tortos do mundo; o personagem, nenhuma (o mundo reconhece no fim do próximo ato)'}      # (DESENHO 9.5) o evento de ENTRADA de cada fase, no mesmo commit dela
+            '4': 'as classes (a parte 2, fase 4): a gente viva recebe pela semente a classe, as assinaturas e os feitos tortos do mundo; o veterano e a Lenda, a segunda mão de Treinado; o personagem, nenhuma (o mundo reconhece no fim do próximo ato)'}      # (DESENHO 9.5) o evento de ENTRADA de cada fase, no mesmo commit dela
 
 
 def entrada(E, fase):
@@ -2364,6 +2364,7 @@ def lutador(E, pid, visivel=False, **mais):
     if dons.usos_hoje(E, p, 'maos_puxam'): d['maos_dia'] = dons.usos_hoje(E, p, 'maos_puxam')
     if dons.usos_hoje(E, p, 'ferro_nao_matou'): d['salvo_dia'] = True        # o salvamento de 1 PV é um só por dia, venha de onde vier (P5)
     if dons.sinal(E, pid, 'feridas'): d['sinal'] = 'feridas'
+    if dons.sinal(E, pid, 'ranking'): d['temido'] = True       # (a parte 2, fase 4) o sinal do ranking: o NOME TEMIDO (quem começa a luta contra ele testa a coragem contra 22)
     if isinstance(p.get('classe'), dict) or isinstance(p.get('classe2'), dict):      # (a parte 2, fase 4) a classe vai à ficha (a mesa e a luta leem só isto)
         import classe
         cf = classe.da_ficha(E, pid)

@@ -824,6 +824,9 @@ def ir(E, pid, sala, escondido=False):
     if sala == fundo(E, d['masmorra']): d2['fundo'] = True              # (fase 3) o grupo chegou à sala do fundo: quem volta dela sozinho fez o feito (O que Voltou do Fundo)
     if escondido: _treina(d2, g)
     ef = _mapa_ef(E, pid, d2, salas_=[sala])
+    if escondido:                                           # (a parte 2, fase 4) andar escondido (o trabalho visto do Esgueiro), de cada um do grupo
+        import classe
+        ef += [x for c in g for x in classe.conta_visto(E, c, 'escondido')]
     if fechada: ef.append(['lugar', d['masmorra'], f'portas.{_pk(sid, sala)}', 'poe', dict(pt, estado='aberta')])
     _marca(E, pid, d2, f"o grupo passa {_a_nome(_nm(E, sala))}" + (', escondido' if escondido else '') + (' (abre a porta)' if fechada else ''), mais=ef)
     if fechada:
@@ -987,6 +990,9 @@ def abrir(E, pid, alvo, como=None, quem=None):
         gs = mh.gasta(r); ef += gs
         if gs: L.append('A gazua entorta (perde 1).')
         if abriu: x = list(mh.feito(E, q, cat) or []); ef += x; L.extend(filter(None, [_frase_manha(E, q, x)]))      # (a conferência do Dia 59) o grau novo e a subida, antes do evento
+        if abriu:                                           # (a parte 2, fase 4) a fechadura aberta com risco (o trabalho visto do Esgueiro)
+            import classe
+            ef += classe.conta_visto(E, q, 'escondido')
     else:
         r = mh.testa(E, q, 'arrombar', cat=cat, o_que=f"arrombar {nome}"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + _alarme_ef(E, mid, K.ALARME['arrombar']); barulho = True
         abriu = r['passou']

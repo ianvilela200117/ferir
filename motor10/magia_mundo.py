@@ -449,6 +449,9 @@ def lancar(E, pid, f, alvo=None, paga_=None):
         txt = f"{p['nome']} lança cura{para}: {dd} = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}) = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"
     elif f == 'bênção':
         ef.append(['pessoa', q, 'marca.bencao', 'poe', dict(ate=estado.agora(E) + W.BENCAO_DURA, por=pid)])
+        if not preco and q != pid:                          # (a parte 2, fase 4) a bênção dada de graça (o trabalho visto do Benzedor)
+            import classe
+            ef += classe.conta_visto(E, pid, 'bencao')
         txt = f"{p['nome']} benze {b['nome']}: a bênção vale na luta que abrir até o fim do bloco seguinte"
     else:
         ef.append(['pessoa', q, 'marca.seiva', 'poe', estado.agora(E) + M.BLOCOS_DIA])
@@ -545,7 +548,9 @@ def benzer(E, pid, iid, paga_=None):
     q = _junto(E, pid, it['dono']); preco = preco_servico(E, q, pid, W.SERVICO['benzer'], paga_)
     if estado.mana(p) < W.BENZER_ARMA: sys.exit(f"benzer a arma custa {W.BENZER_ARMA} de Mana; {p['nome']} tem {estado.mana(p)}")
     ate = estado.agora(E) + W.RITO_BLOCOS + M.BENTA_DURA
-    _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -W.BENZER_ARMA], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + _paga(E, q, pid, preco), f"{p['nome']} benze {it['nome']}", com=(q,))
+    import classe                                           # (a parte 2, fase 4) a arma benta de graça, a de outro (o trabalho visto do Benzedor)
+    visto = classe.conta_visto(E, pid, 'bencao') if not preco and q != pid else []
+    _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -W.BENZER_ARMA], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + _paga(E, q, pid, preco) + visto, f"{p['nome']} benze {it['nome']}", com=(q,))
     return f"{p['nome']} benze {it['nome']}: por 7 dias a arma conta inteira contra o que não tem corpo." + (f" {E['gente'][q]['nome']} pagou {preco} de prata." if preco else '')
 
 
@@ -578,6 +583,8 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias']
         ef += [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)
         ef += habilidade.marca_tratar(E, pid, b, e_, tr, marca=(i == 0))
+        import classe                                       # (a parte 2, fase 4) o trabalho visto do Erveiro e do Estancador: o tratamento, as feridas tratadas, as graves
+        ef += classe.conta_visto(E, pid, 'trato') + classe.conta_visto(E, pid, 'feridas_tratadas', len(b['feridas'])) + classe.conta_visto(E, pid, 'graves_tratadas', sum(1 for x in b['feridas'] if x['grave']))
         feitos.append((q, b, preco, dias, e_))
     if dom: ef += talento.mostra(E, pid)
     junto = tuple(q for q in qs if q != pid)

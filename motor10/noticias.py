@@ -40,7 +40,8 @@ def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunh
     if not o: return []
     W = E['mundo']; n = ((W.get('seq') or {}).get('noticia') or 0) + 1 + sum(1 for x in ja if list(x[:3]) == ['mundo', 'seq', 'noticia']); nid = f'n{n:05d}'; dia = E['relogio']['dia']
     chegou = {k: [dia, 0] for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') in M.POVOADOS} if janela else {o: [dia, 0]}
-    reg = dict(dia=dia, onde=o, texto=texto, peso=peso, tags=list(tags), chegou=chegou, janela=bool(janela), **({'alcunha': dict(alcunha)} if alcunha else {}))
+    reg = dict(dia=dia, onde=o, texto=texto, peso=peso, tags=list(tags), chegou=chegou, janela=bool(janela), **({'alcunha': dict(alcunha)} if alcunha else {}),
+               **({'quem': quem} if isinstance(quem, str) and quem else {}))      # (a parte 2, fase 4) de quem é o feito: a chave da Épica (classe._noticia) o lê
     ef = [['mundo', 'seq', 'noticia', 'soma', 1], ['mundo', 'noticias', nid, 'poe', reg]]
     if alcunha: ef += dons.ouviu(E, nid, reg, list(chegou))     # (fase 3) a alcunha chega com ela onde ela nasce
     return ef

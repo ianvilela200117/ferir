@@ -16,9 +16,10 @@ Uso (o personagem, ou quem=ID; os do Mestre dizem o PID):
   python3 classe.py recusa PID CHAVE             a oferta recusada (volta no prazo da raridade; a secreta e a Lendária, não)
   python3 classe.py exame PID CHAVE QUEM [item=IID] [como="..."]   o exame da Incomum diante de quem tem a mão de Mestre (paga um bloco de salário)
   python3 classe.py prova PID CHAVE [item=IID] [passou|falhou]     a prova da Rara (uma vez só; a chance antes): a rolada, a da luta (declara) ou a do Mestre
-  python3 classe.py degrau PID                   o degrau seguinte (Firmada, Plena), se as assinaturas e o feito pedem
+  python3 classe.py degrau PID [campo=classe2]   o degrau seguinte (Firmada, Plena), se as assinaturas e o feito pedem (a luta e a obra marcam o feito sozinhas)
+  python3 classe.py feito PID DUREZA [noticia] [campo=classe2]   SÓ O MESTRE: o feito com a classe que o script não vê (a cena, a fala; dureza 3 Firmada, 5 e notícia Plena)
   python3 classe.py quebra PID "motivo"          SÓ O MESTRE: o voto quebrado que o script não vê (a classe apaga)
-  python3 classe.py penitencia PID               SÓ O MESTRE: o feito de dureza 4 a serviço do voto (acende um degrau abaixo)
+  python3 classe.py penitencia PID [campo=classe2]   SÓ O MESTRE: o feito de dureza 4 a serviço do voto (acende um degrau abaixo; a luta vencida de dureza 4 já acende)
   python3 classe.py licao PID MESTRE CHAVE       o segredo pela lição (10 blocos juntos; o mestre tem a classe ou a mão de Mestre na mãe, e o estima)
   python3 classe.py estuda PID IID               o segredo pelo escrito (30 blocos; o escrito com classe=CHAVE)
   python3 classe.py torto PID T                  SÓ O MESTRE: o feito torto feito (um dos 12 deste mundo)
@@ -27,7 +28,7 @@ Uso (o personagem, ou quem=ID; os do Mestre dizem o PID):
   python3 classe.py cadeia PID obra IID LUGAR    a obra da cadeia (a peça Rara ou melhor da forja dele, de hoje ou de ontem)
   python3 classe.py segunda PID CHAVE aceito     o "aceito" da segunda classe (a oferta aberta para ela)
   python3 classe.py visto PID CONTA [N]          SÓ O MESTRE: o trabalho visto que o script não conta (guarda_dias, luta_lugar, negocio, foco, leva, rito)
-  python3 classe.py mesa | mestre                as ofertas abertas, com a pergunta · o SÓ O MESTRE das classes
+  python3 classe.py mesa | mestre                as ofertas abertas, com a pergunta · o SÓ O MESTRE das classes, inteiro (os feitos tortos, a conta, a gente toda com o lugar)
 """
 import sys
 import tabelas_classes as TC
@@ -65,9 +66,17 @@ def _mao(p, c):
     return talento.mao_no(p, c)
 
 
+VISTO_TREINO = dict(bancada='forja', bancada_couro='couro')      # (fase 4, C) a bancada: o treino do ofício já conta um por bloco de bancada (o oficio.continua)
+
+
+def _num(x): return x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
+
+
 def _visto_n(p, conta):
-    v = TC.VISTO.get(conta) or {}; x = _m(p).get(v.get('marca') or f'visto_{conta}')
-    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0
+    """o trabalho visto contado: a marca (o gancho e o Mestre somam) e, na bancada, o treino do ofício (um por bloco de bancada, desde sempre)"""
+    v = TC.VISTO.get(conta) or {}; n = _num(_m(p).get(v.get('marca') or f'visto_{conta}'))
+    if conta in VISTO_TREINO: n += _num((p.get('treino') or {}).get(VISTO_TREINO[conta]))
+    return n
 
 
 def _noticia(E, pid):
@@ -245,10 +254,10 @@ def _candidatas(E, pid):
     out += [f'molde:{c}' for c in maes if f'molde:{c}' in G]
     out += [k for k in (f'cruz:{a}:{b}' for i, a in enumerate(maes) for b in maes[i + 1:]) if k in G]
     out += [k for k in (f'trio:{a}:{b}:{c}' for i, a in enumerate(maes) for j, b in enumerate(maes[i + 1:], i + 1) for c in maes[j + 1:]) if k in G]
-    vale = TC.tortos_vale(semente(E))
+    tv = TC.tortos_vale(semente(E))
     if maes:
         forte = max(TT.CAMINHOS, key=lambda c: (_mao(p, c), -TT.CAMINHOS.index(c)))
-        out += [f'torto:{t}:{forte}' for t in (_m(p).get('torto') or {}) if t in vale and not TC.TORTOS[t]['nucleo'] and f'torto:{t}:{forte}' in G]
+        out += [f'torto:{t}:{forte}' for t in (_m(p).get('torto') or {}) if t in tv and not TC.TORTOS[t]['nucleo'] and f'torto:{t}:{forte}' in G]
     out += [TC.unica_de(m) for m in tuple(TC.MEDIDAS_UNICAS) + tuple(TC.FEITOS_UNICOS) if TC.unica_de(m) and TC.unica_de(m) not in TC.CLASSES]
     ca = _m(p).get('cadeia')
     if isinstance(ca, dict) and isinstance(ca.get('classe'), str) and ca['classe'] not in out: out.append(ca['classe'])
@@ -416,11 +425,7 @@ def aceita(E, pid, chave, palavra, voto=None, campo=None):
     if palavra != 'aceito': sys.exit(f'nada entra sem o "aceito" (classe.py aceita {pid} {chave} aceito)')
     o = (_m(p).get('ofertas') or {}).get(chave); dia = _hoje(E)
     if not (isinstance(o, dict) and o.get('dia', dia + 1) <= dia <= o.get('ate', -1)): sys.exit(f"{p['nome']} não tem a oferta de {r['nome']} aberta")
-    campo = campo or ('classe2' if o.get('segunda') else 'classe')
-    comuns_agora, comuns = _vagas_depois(E, pid, chave, campo)
-    if len(comuns_agora) + len(comuns) > H.VAGAS:
-        sys.exit(f"{_g(r['nome'])} deixaria {', '.join(H.HABILIDADES[k]['nome'] for k in comuns)} como habilidades comuns, e {p['nome']} ficaria com "
-                 f"{len(comuns_agora) + len(comuns)} de {H.VAGAS}: esqueça {len(comuns_agora) + len(comuns) - H.VAGAS} antes (habilidade.py esquece)")
+    campo = vagas_ok(E, pid, chave, campo)
     ef = efeitos_aceita(E, pid, chave, campo, voto)
     xid = _caixa_da(E, chave)
     if xid: ef.append(['mundo', 'caixa', xid, 'fim', 'poe', 'a'])
@@ -550,7 +555,8 @@ def _degrau_falta(E, pid, campo='classe'):
     for k, g in _assin_de(p, x['chave']).items():
         pede = TC.FIRMADA['grau'] if n == 1 else min(TC.PLENA['grau'], TC.teto_assin(r, k, segunda=campo == 'classe2'))
         if g.get('grau', 0) < pede: falta.append(f"{H.HABILIDADES[k]['nome']} no {H.GRAUS[pede]}")
-    fc = _m(p).get('feito_classe') or {}; dz = TC.FIRMADA['dureza'] if n == 1 else TC.PLENA['dureza']
+    fc = _m(p).get(f'feito_{campo}') or {}; dz = TC.FIRMADA['dureza'] if n == 1 else TC.PLENA['dureza']
+    if not isinstance(fc, dict) or fc.get('chave', x['chave']) != x['chave']: fc = {}
     if (fc.get('dureza_max') or 0) < dz or (n == 2 and not fc.get('noticia')): falta.append(f"um feito de dureza {dz} com ela" + (' que vire notícia' if n == 2 else ''))
     return n, falta
 
@@ -791,18 +797,14 @@ def efeitos_da_vida(E, pid, chave):
 
 
 def entrada(E):
-    """(a parte 2, fase 4; 9.5) A ENTRADA DA FASE 4 no mundo que já existe: os 12 feitos tortos do mundo (mundo.oculto) e a classe da gente viva pela semente (o personagem não:
-    o mundo o reconhece no fim do próximo ato). (O pacote C completa: a segunda mão dos veteranos, a Única dos líderes de hoje.) → o que entrou, dito"""
-    ef = [['mundo', 'oculto', 'tortos', 'poe', list(TC.tortos_vale(semente(E)))]]; n = {}
-    for pid, p in sorted(E['gente'].items()):
-        if not (isinstance(p, dict) and p.get('estado') == 'vivo' and not p.get('jogador')) or _slot(p): continue
-        k = da_vida(E, pid)
-        if not k: continue
-        r = rec(E, k)
-        if r['raridade'] in ('Única', 'Lendária') and any(x[:3] == ['mundo', 'classes', k] for x in ef): continue
-        ef += efeitos_da_vida(E, pid, k); n[r['raridade']] = n.get(r['raridade'], 0) + 1
-    estado.aplica(E, 'entrada', ef, texto='a entrada da fase 4: a classe da gente viva, pela semente, e os feitos tortos do mundo')
-    return 'as classes da gente: ' + (', '.join(f'{v} {k}' for k, v in sorted(n.items(), key=lambda kv: TC.RAR_N[kv[0]])) or 'nenhuma')
+    """(a parte 2, fase 4; 9.5) A ENTRADA DA FASE 4 no mundo que já existe: os 12 feitos tortos do mundo (mundo.oculto), a segunda mão de Treinado dos veteranos e das Lendas
+    (8.9) e a classe da gente viva pela semente (o personagem não: o mundo o reconhece no fim do próximo ato). Função pura da semente e da gente de hoje → o que entrou, dito"""
+    mao2 = [x for pid in sorted(E['gente']) for x in segunda_mao(E, pid)]
+    estado.aplica(E, 'entrada', [['mundo', 'oculto', 'tortos', 'poe', list(TC.tortos_vale(semente(E)))]] + mao2,
+                  texto='a entrada da fase 4: os feitos tortos do mundo e a segunda mão de Treinado dos veteranos e das Lendas')
+    ef, n, sem = _da_gente(E)
+    if ef: estado.aplica(E, 'entrada', ef, texto='a entrada da fase 4: a classe da gente viva, pela semente')
+    return 'as classes da gente: ' + _diz_conta(n, sem, len({x[1] for x in mao2}))
 
 
 # ---------- A FICHA (o estado.lutador põe; o pessoas.ficha lê) ----------
@@ -841,6 +843,320 @@ def pontos_conta(F):
     return float((v[0] + v[1]) / 2) if v and v[0] is not None else 0.0
 
 
+# ---------- OS GANCHOS (a fase 4, pacote C): quando valem, o trabalho visto, a luta, o fim do ato, o ofício ----------
+
+
+def vale(E):
+    """as classes valem neste mundo? (a entrada da fase 4, ou o mundo que nasceu com elas: os feitos tortos estão no oculto). Antes disso os ganchos não contam, não reconhecem
+    e não aparecem: o mundo de antes anda igual"""
+    return isinstance(((E.get('mundo') or {}).get('oculto') or {}).get('tortos'), list)
+
+
+def conta_visto(E, pid, conta, n=1):
+    """o trabalho visto que um gancho soma (a obra, a luta vencida, o rastro, a erva, o trato, a bênção, o escondido): quem não tem classe conta também (é assim que as chaves da
+    Comum fecham). Antes da entrada, nada"""
+    return visto(E, pid, conta, n) if n and vale(E) and E['gente'].get(pid, {}).get('estado') == 'vivo' else []
+
+
+def vagas_ok(E, pid, chave, campo=None):
+    """a vaga conferida antes do "aceito" (o aceita e a caixa): as habilidades comuns que ficariam passam das vagas? Recusa com a frase, antes de qualquer efeito → o campo"""
+    p = E['gente'][pid]; r = rec(E, chave) or sys.exit(f'não há a classe "{chave}" neste mundo'); o = (_m(p).get('ofertas') or {}).get(chave) or {}
+    campo = campo or ('classe2' if o.get('segunda') else 'classe')
+    comuns_agora, comuns = _vagas_depois(E, pid, chave, campo); n = len(comuns_agora) + len(comuns)
+    if n > H.VAGAS:
+        sys.exit(f"{_g(r['nome'])} deixaria {', '.join(H.HABILIDADES[k]['nome'] for k in comuns)} como habilidades comuns, e {p['nome']} ficaria com {n} de {H.VAGAS}: "
+                 f"esqueça {n - H.VAGAS} antes (habilidade.py esquece)")
+    return campo
+
+
+def _slots(E, pid, acesa=True):
+    """as classes da pessoa na ficha → [(campo, ficha)]; acesa: só as que não estão apagadas (a apagada não dá nada; a fraqueza dela fica)"""
+    p = E['gente'][pid]; out = []
+    for campo in ('classe', 'classe2'):
+        x = _slot(p, campo)
+        if x and (not acesa or not x.get('apagada')):
+            d = _ficha_slot(E, p, campo)
+            if d: out.append((campo, d))
+    return out
+
+
+def _feitas(E, pid, campo_hab, oficio=None):
+    """as classes acesas que contam o feito desta cena (a luta: as de batalhar; a obra: as de trabalhar, da mãe do ofício) → [(campo, chave)]"""
+    out = []
+    for campo, d in _slots(E, pid):
+        r = rec(E, d['chave']) or {}; cs = r.get('campos') or ()
+        if (cs and campo_hab not in cs) or (oficio and oficio not in r.get('maes', ())): continue
+        out.append((campo, d['chave']))
+    return out
+
+
+def _noticia_no(ef, pid, nome):
+    """o evento leva uma notícia com a pessoa nela? (o feito de dureza 5 que vira notícia: a Plena)"""
+    for x in ef:
+        if isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:2]) == ['mundo', 'noticias'] and x[3] == 'poe' and isinstance(x[4], dict):
+            r = x[4]
+            if r.get('quem') == pid or (r.get('alcunha') or {}).get('quem') == pid or (nome and nome in (r.get('texto') or '')): return True
+    return False
+
+
+def _feito_ef(E, pid, campo, chave, dz, noticia):
+    """o feito com a classe (o degrau lê): marca.feito_classe (ou feito_classe2) = {chave, dureza_max, dia, noticia}; o da classe velha não conta para a nova"""
+    k = f'feito_{campo}'; v = _m(E['gente'][pid]).get(k) or {}
+    if not isinstance(v, dict) or v.get('chave') != chave: v = {}
+    dm = max(dz, v.get('dureza_max') or 0); nt = bool(v.get('noticia') or (dz >= TC.PLENA['dureza'] and noticia))
+    if dm == (v.get('dureza_max') or 0) and nt == bool(v.get('noticia')): return []
+    return [['pessoa', pid, f'marca.{k}', 'poe', dict(chave=chave, dureza_max=dm, dia=_hoje(E), noticia=nt)]]
+
+
+def _grau_c(e):
+    """o bicho morto é de grau C ou maior? (a espécie diz o grau: bicho, criatura ou dragão)"""
+    import tabelas_bichos as TB
+    k = e.get('bicho'); g = ((estado.especie(k) if isinstance(k, str) else None) or {}).get('grau')
+    return g in TB.GRAUS and TB.GRAUS.index(g) >= TB.GRAUS.index('C')
+
+
+def _contra(S, e, tag):
+    """o inimigo é do que a prova pede? o maldito (o castigo o fere inteiro), o morto (sem vida, e não o feito de barro ou de fogo, que resiste) ou o espírito (imaterial)"""
+    import magia
+    if tag == 'maldito': return magia.maldito(S, e)
+    if tag == 'espirito': return magia.tem(e, 'imaterial')
+    if tag == 'morto': return magia.tem(e, 'sem vida') and not magia.tem(e, 'resiste')
+    return False
+
+
+def _peso_propria(S, f, pid):
+    """lutou (golpeou) com arma de peso da própria forja"""
+    for w in (f.get('arma'), f.get('arma2')):
+        k = w.get('item') if isinstance(w, dict) else None
+        it = S['itens'].get(k) if isinstance(k, str) else None
+        if it and k in (S.get('usadas') or []) and it.get('feito_por') == pid and it.get('familia') in TT.MAOS['peso']: return True
+    return False
+
+
+def _prova_luta(S, f, pid, P, dz, ganhou):
+    """a prova da luta declarada passou? venceu de pé, na dureza pedida, com o que mais ela pede (a arma de peso própria, quase morto, sem voto quebrado, contra o que diz)"""
+    pl = P.get('luta') or {}
+    if not ganhou or dz < pl.get('dureza', 0): return False
+    inimigos = [e for e in S['L'] if e['lado'] != f['lado']]
+    for x in pl.get('extra') or ():
+        if x == 'peso_propria' and not _peso_propria(S, f, pid): return False
+        if x == 'quase' and not f['pv'] < f['pvmax'] * 0.25: return False
+        if x == 'sem_voto_quebrado' and f.get('voto_quebrou'): return False
+        if isinstance(x, (tuple, list)) and x[0] == 'contra' and not any(_contra(S, e, t) for e in inimigos for t in x[1]): return False
+    return True
+
+
+def volta(E, S, f, pid, ja=()):
+    """O QUE A LUTA DEVOLVE DA CLASSE (o ato.luta_fecha; no evento da luta): o trabalho visto (a luta vencida de pé, de dureza 2 ou mais; o bicho de grau C ou maior que ele
+    matou), a prova da luta declarada (passou: a oferta; falhou: a classe fecha), o voto quebrado na ordem (a classe apaga), a penitência que a luta cumpre (a classe apagada e uma
+    luta vencida de dureza 4: acende um degrau abaixo) e o feito com a classe (o degrau). Sem classe, sem prova e sem voto: só o trabalho visto, sem dado nenhum.
+    → (efeitos, linhas, abre: as ofertas que a prova do jogador abre depois do evento)"""
+    p = E['gente'][pid]; ef = []; L = []; abre = []
+    if f['estado'] == 'morto' or not vale(E): return ef, L, abre
+    lado = f['lado']; dz = (S.get('dureza') or {}).get(lado, 0); ganhou = S.get('fim') == lado and f['estado'] == 'pe'; dia = _hoje(E)
+    if ganhou and dz >= 2: ef += visto(E, pid, 'vencida')
+    n = sum(1 for e in S['L'] if e['lado'] != lado and e['estado'] == 'morto' and e.get('agressor') == f['nome'] and _grau_c(e))
+    if n: ef += visto(E, pid, 'caca_c', n)
+    mp = _m(p).get('prova') or {}; ch = mp.get('chave'); P = TC.PROVAS.get(ch) if isinstance(ch, str) else None
+    if P and P.get('kind') == 'luta' and not mp.get('fim'):          # A PROVA DA LUTA: a primeira luta de verdade depois de declarada a fecha
+        passou = _prova_luta(S, f, pid, P, dz, ganhou)
+        ef.append(['pessoa', pid, 'marca.prova', 'poe', dict(mp, fim='passou' if passou else 'falhou', dia_fim=dia)])
+        if passou and p.get('jogador'): abre.append((pid, ch)); L.append(f"{p['nome']} passou na prova de {_nome(E, ch)} ({P['como']})")
+        elif passou: ef += _oferta_ef(E, pid, ch, prova=True); L.append(f"passou na prova de {_nome(E, ch)}")
+        else: ef += prova_fecha(E, pid, False, chave=ch); L.append(f"{p['nome'] if p.get('jogador') else ''} falhou a prova de {_nome(E, ch)}: a classe fechou para sempre".strip())
+    if f.get('voto_quebrou'):                                # O VOTO QUEBRADO na ordem confirmada: a classe dele apaga na hora
+        campo = f.get('voto_campo') or 'classe'; q = quebra(E, pid, f"na luta: {f['voto_quebrou']}", campo=campo)
+        if q: ef += q; L.append(f"o voto quebrou ({f['voto_quebrou']}): {_nome(E, _slot(p, campo)['chave'])} apaga; a penitência, até o Dia {dia + TC.DIAS_PENITENCIA}")
+    else:
+        for campo in ('classe', 'classe2'):                  # A PENITÊNCIA que a luta cumpre (o script não vê o "a serviço do voto": o Mestre a desfaz, se não foi)
+            x = _slot(p, campo); ap = (x or {}).get('apagada')
+            if isinstance(ap, dict) and dia <= (ap.get('ate') or 0) and ganhou and dz >= TC.DUREZA_PENITENCIA:
+                ef.append(['pessoa', pid, campo, 'acende', {}]); L.append(f"a penitência: uma luta de dureza {dz} vencida, e {_nome(E, x['chave'])} acende, um degrau abaixo")
+        if ganhou and dz >= TC.FIRMADA['dureza']:            # O FEITO COM A CLASSE (o degrau): a luta vencida de pé, de dureza 3 ou mais (5 e notícia: a Plena)
+            nt = _noticia_no(list(ja) + ef, pid, p['nome'])
+            for campo, chave in _feitas(E, pid, 'batalhar'): ef += _feito_ef(E, pid, campo, chave, dz, nt)
+    return ef, L, abre
+
+
+def depois_da_luta(E, quem, abre=()):
+    """(o ato.luta_fecha, depois do evento da luta) a oferta que a prova do jogador abriu (a caixa e a pergunta), a gente que toma a oferta da prova, e o fim do ato do jogador
+    (o reconhece e o degrau pronto) → linhas da mesa"""
+    if not vale(E): return []
+    L = []
+    for pid, ch in abre:
+        if E['gente'][pid].get('estado') == 'vivo':
+            _abre_oferta(E, pid, ch, prova=True); L.append(f"a oferta de {_nome(E, ch)} está aberta: `classe.py aceita {pid} {ch} aceito` (ou a caixa)")
+    for pid in quem:
+        p = E['gente'].get(pid) or {}
+        if p.get('estado') == 'vivo' and not p.get('jogador') and any(isinstance(o, dict) and o.get('ate', -1) >= _hoje(E) for o in (_m(p).get('ofertas') or {}).values()):
+            reconhece(E, pid)
+    eu = estado.eu(E)
+    return L + (fim_do_ato(E, [eu], degrau=True) if eu in quem else [])
+
+
+def fim_do_ato(E, quem=None, degrau=False):
+    """O FIM DO ATO (o ato.passa, a luta que fecha, a obra que remata): o mundo olha o jogador. Com uma oferta aberta, espera a resposta; senão, o reconhece (a oferta, se as
+    chaves fecharam). degrau: diz também o degrau pronto (a luta e a obra, onde o feito acontece) → linhas"""
+    eu = estado.eu(E)
+    if not eu or not vale(E) or (quem is not None and eu not in quem) or estado.luta_aberta(E): return []
+    p = E['gente'][eu]
+    if p.get('estado') != 'vivo': return []
+    L = []
+    if not _abertas(E, eu):
+        ks = reconhece(E, eu)
+        if ks: L.append(f"O MUNDO RECONHECE {p['nome'].upper()}: a oferta de {_nome(E, ks[0])} está aberta até o Dia {_hoje(E) + 7} (a caixa e a pergunta; `classe.py mesa`)")
+    if degrau: L += degrau_pronto(E, eu)
+    return L
+
+
+def degrau_pronto(E, pid):
+    """a linha do degrau que já pode subir (as assinaturas e o feito fecharam)"""
+    p = E['gente'][pid]; L = []
+    for campo in ('classe', 'classe2'):
+        x = _slot(p, campo)
+        if not x or x.get('apagada') or (x.get('degrau') or 0) >= 2: continue
+        n, falta = _degrau_falta(E, pid, campo)
+        if not falta: L.append(f"{_g(_nome(E, x['chave']))} pode subir a {TC.DEGRAUS[n]}: `classe.py degrau {pid}" + (' campo=classe2`' if campo == 'classe2' else '`'))
+    return L
+
+
+# ---- o ofício: o prumo da classe, a fraqueza do Temperador e a do Malhador, o conserto, o sinete, a Runa na Brasa, a Pedra que Lembra, a cadeia ----
+def oficina_dele(E, pid, lid):
+    """a própria oficina: o lugar da sede da casa dele. Sem casa com sede, a oficina é a de onde ele trabalha (não há onde ser de fora)"""
+    p = E['gente'][pid]; c = ((E.get('mundo') or {}).get('casas') or {}).get(p.get('casa')) or {}
+    return not c.get('sede') or c['sede'] == lid
+
+
+def oficio_classe(E, pid, oficio, cat, lid=None, obra=None):
+    """(o oficio.valor) o que a classe põe na obra deste ofício: o prumo das passivas (o Fogo Certo, na matéria Incomum ou melhor; a Peça que Canta, na peça que nasce encantada,
+    a da Runa na Brasa) e a fraqueza do Temperador (fora da própria oficina, o prumo de todas as fontes vale 0 e a Paciência não acende) → None (sem classe) ou {prumo, fora, diz}"""
+    p = E['gente'][pid]
+    if not (_slot(p) or _slot(p, 'classe2')): return None
+    lid = lid or p['lugar']; pr = 0; diz = []; fora = None
+    for campo, d in _slots(E, pid, acesa=False):
+        r = rec(E, d['chave']) or {}
+        if oficio not in r.get('maes', ()): continue
+        if (d.get('fraqueza') or {}).get('fora_oficina') and not oficina_dele(E, pid, lid): fora = d['nome']
+        if d.get('apagada'): continue
+        of = d.get('oficio') or {}; q = of.get('prumo') or 0; cd = of.get('prumo_cond')
+        if q and (cd is None or (cd == 'materia_incomum' and cat >= 1) or (cd == 'encantada' and (obra or {}).get('runa'))): pr += q; diz.append(f"{d['nome']}: prumo {q}")
+    if fora: diz.append(f"{fora}, fora da própria oficina: o prumo de todas as fontes vale 0")
+    return dict(prumo=pr, fora=bool(fora), diz='; '.join(diz))
+
+
+def longe_povo(E, pid, oficio, lid=None):
+    """a fraqueza do Malhador vale aqui? (longe de lugar de povo, o conserto rende a metade e o Malho não esquenta) → o fator (1: não vale)"""
+    lid = lid or estado.onde(E, pid)
+    if (E['lugares'].get(lid) or {}).get('tipo') in M.POVOADOS: return 1
+    fs = [(d.get('fraqueza') or {}).get('longe_povo') for _, d in _slots(E, pid, acesa=False) if oficio in (rec(E, d['chave']) or {}).get('maes', ())]
+    return min([x for x in fs if x] + [1])
+
+
+def conserto(E, pid, oficio, lid=None):
+    """(o oficio.conserto_bloco) o conserto da classe: a Mão de Vila e a Mão de Correia (7 por bloco, no ofício da mãe dela) e a fraqueza do Malhador → (por bloco, ou 0; o fator)"""
+    if not (_slot(E['gente'][pid]) or _slot(E['gente'][pid], 'classe2')): return 0, 1
+    cb = max([(d.get('oficio') or {}).get('conserto_bloco') or 0 for _, d in _slots(E, pid) if oficio in (rec(E, d['chave']) or {}).get('maes', ())] + [0])
+    return cb, longe_povo(E, pid, oficio, lid)
+
+
+def sinete_pct(E, it):
+    """(o mercado) o Sinete de Mestre: a peça com o sinete de quem tem a classe acesa vale a mais na loja → a fração (0: nada)"""
+    q = it.get('sinete') if isinstance(it, dict) else None
+    if not isinstance(q, str) or q not in E['gente'] or not (_slot(E['gente'][q]) or _slot(E['gente'][q], 'classe2')): return 0.0
+    return sum((d.get('oficio') or {}).get('sinete_pct') or 0 for _, d in _slots(E, q))
+
+
+def runa_na_brasa(E, pid):
+    """a Runa na Brasa acesa (a própria do Marcador de Runas)?"""
+    p = E['gente'][pid]
+    return bool(_slot(p) or _slot(p, 'classe2')) and any((d.get('oficio') or {}).get('runa_na_brasa') for _, d in _slots(E, pid))
+
+
+def blocos_menos(E, pid, grau):
+    """a Pedra que Lembra: o feitiço de grau 1 grava com um bloco a menos → quantos a menos"""
+    p = E['gente'][pid]
+    if grau > 1 or not (_slot(p) or _slot(p, 'classe2')): return 0
+    return max([(d.get('oficio') or {}).get('blocos_menos_g1') or 0 for _, d in _slots(E, pid)] + [0])
+
+
+def cadeia_cd(E, pid, teto):
+    """(o oficio.valor) a cadeia da Lendária com o prazo vencido (rolagem oculta): +4 na dureza das obras que faltam (as que podem dar a peça Rara ou melhor: o teto da obra) →
+    o que a obra pede a mais (0: nada)"""
+    ca = _m(E['gente'][pid]).get('cadeia')
+    if teto < 2 or not isinstance(ca, dict) or (ca.get('faltam') or 0) <= 0: return 0
+    oc = ((E.get('mundo') or {}).get('oculto') or {}).get(f'cadeia_{pid}') or {}
+    return TC.CADEIA_CD if isinstance(oc.get('ate'), int) and _hoje(E) > oc['ate'] else 0
+
+
+def feito_obra(E, pid, oficio, errar, acertou, nasceu, ja=()):
+    """(o oficio._remata_valor e o encanto.remata, no evento da obra) o trabalho visto (a obra de forja ou de couro que deu peça; a gravação tentada) e o feito com a classe de
+    trabalho da mãe do ofício: a obra que saiu na categoria pedida (a gravação que pegou inteira), de dureza 3 ou mais (a dureza pela chance de errar, a das habilidades)"""
+    if not vale(E): return []
+    conta = dict(forja='obra', couro='obra_couro', encanto='gravacao').get(oficio)          # a gravação conta tentada (o encanto.remata); a obra de forja e a de couro, a que deu peça
+    ef = conta_visto(E, pid, conta) if conta and (nasceu or oficio == 'encanto') else []
+    dureza = H.dureza(errar)
+    if acertou and dureza >= TC.FIRMADA['dureza']:
+        nt = _noticia_no(list(ja) + ef, pid, E['gente'][pid]['nome'])
+        for campo, chave in _feitas(E, pid, 'trabalhar', oficio): ef += _feito_ef(E, pid, campo, chave, dureza, nt)
+    return ef
+
+
+def apelido(E, pid):
+    """', o Pelejador,' (a classe acesa no texto do plano do rival e do ferreiro da capital), ou ''"""
+    p = E['gente'].get(pid) or {}; x = _slot(p)
+    return f", {rec(E, x['chave'])['nome']}," if x and not x.get('apagada') and rec(E, x['chave']) else ''
+
+
+# ---- a gente com classe: a segunda mão dos veteranos e das Lendas, a entrada, o gerador ----
+def segunda_mao(E, pid):
+    """(8.9) o veterano e a Lenda ganham uma SEGUNDA MÃO DE TREINADO, pela semente: no caminho que cruza com o mais forte dele (os pares das Raras feitas à mão, peso 3) ou
+    noutra arma (peso 2 se a primeira é arma; 1 se não é); nunca numa tradição que não é a dele, nem onde o talento não deixa. Quem já tem duas mãos de Treinado (ou nenhuma)
+    fica como está → efeitos (a maestria e o treino que a explica)"""
+    import talento, rivais, vila_teste
+    p = E['gente'].get(pid)
+    if not (isinstance(p, dict) and p.get('estado') == 'vivo' and not p.get('jogador') and isinstance(p.get('maestria'), dict)) or rivais.faixa(p) not in ('veterano', 'Lenda'): return []
+    if sum(1 for c in TT.CAMINHOS if _mao(p, c) >= 4) != 1: return []
+    base = max(TT.CAMINHOS, key=lambda c: (_mao(p, c), -TT.CAMINHOS.index(c)))
+    pares = {c for k, par in TC.CRUZ_MAO.items() if base in par and not TC.CLASSES.get(k, {}).get('secreta') for c in par if c != base}
+    ok = lambda c: c != base and _mao(p, c) < 4 and talento.teto(p, c) >= 4 and (c not in TT.TRADICOES or p.get('tradicao') == c)
+    peso = {c: (3 if c in pares else 0) + ((2 if base in TC.ARMAS else 1) if c in TC.ARMAS else 0) for c in TT.CAMINHOS if ok(c)}
+    cands = [c for c in TT.CAMINHOS if peso.get(c)]
+    if not cands: return []
+    r = estado.sorte_fixa(E, f'classe_mao2|{pid}'); c = r.choices(cands, weights=[peso[x] for x in cands])[0]
+    if c in TT.MAOS:                                        # a arma: a família que ele já usa (a de maior mão), ou uma pela semente
+        ma = p['maestria']; tem = [f for f in TT.MAOS[c] if (ma.get(f) or 0) > 0]
+        k = max(tem, key=lambda f: (ma.get(f) or 0, f)) if tem else r.choice(TT.MAOS[c])
+    else: k = c
+    need = vila_teste.treino_da_mao({k: 4}).get(k, 0); ef = [['pessoa', pid, f'maestria.{k}', 'poe', 4]]
+    if ((p.get('treino') or {}).get(k) or 0) < need: ef.append(['pessoa', pid, f'treino.{k}', 'poe', need])
+    return ef
+
+
+def _da_gente(E):
+    """a classe da vida para a gente viva sem classe (a Única e a Lendária, uma vez) → (efeitos, {raridade: quantos}, quantos ficam sem)"""
+    ef = []; n = {}; sem = 0
+    for pid, p in sorted(E['gente'].items()):
+        if not (isinstance(p, dict) and p.get('estado') == 'vivo' and not p.get('jogador')) or _slot(p): continue
+        k = da_vida(E, pid); r = rec(E, k) if k else None
+        if r and r['raridade'] in ('Única', 'Lendária') and (any(x[:3] == ['mundo', 'classes', k] for x in ef) or (((E['mundo'].get('classes') or {}).get(k) or {}).get('dono'))): r = None
+        if not r: sem += 1; continue
+        ef += efeitos_da_vida(E, pid, k); n[r['raridade']] = n.get(r['raridade'], 0) + 1
+    return ef, n, sem
+
+
+def _diz_conta(n, sem, maos):
+    return (', '.join(f'{v} {k}' for k, v in sorted(n.items(), key=lambda kv: TC.RAR_N[kv[0]])) or 'nenhuma') + f"; sem classe: {sem}" + (f"; a segunda mão de Treinado: {maos}" if maos else '')
+
+
+def gera(E, ap):
+    """(o gera.py, no fim do mundo novo: depois do ranking do Dia 1) os feitos tortos, a segunda mão dos veteranos e das Lendas, e a classe da gente → a linha do resumo"""
+    mao2 = [x for pid in sorted(E['gente']) for x in segunda_mao(E, pid)]
+    ap([['mundo', 'oculto', 'tortos', 'poe', list(TC.tortos_vale(semente(E)))]] + mao2, 'os feitos tortos do mundo e a segunda mão dos veteranos e das Lendas')
+    ef, n, sem = _da_gente(E)
+    if ef: ap(ef, 'a gente nasce com a classe que a mão e a vida explicam')
+    return f"As classes: {_diz_conta(n, sem, len({x[1] for x in mao2}))} (pela semente)."
+
+
 # ---------- A VIRADA ----------
 def virada(E):
     """todo dia: a penitência vencida (a classe se perde e fecha; o Fiel abre a Cinza-de-Voto), a Única e a Lendária de morto sem dono. Toda semana: o mundo olha os rivais (a
@@ -858,7 +1174,7 @@ def virada(E):
                 if x['chave'] == 'fiel_santuario' and p.get('jogador') and 'cinza_voto' not in (p.get('classes_fechadas') or []): ef += _oferta_ef(E, pid, 'cinza_voto')
                 estado.aplica(E, 'classe', ef, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} perde {_nome(E, x['chave'])}: o voto quebrado, sem penitência")
                 p = E['gente'][pid]
-    if not (E.get('mundo') or {}).get('meta'): return
+    if not ((E.get('mundo') or {}).get('meta') and vale(E)): return          # (fase 4, C) a corrida e a encomenda só depois da entrada
     if (dia - 1) % M.SEMANA == 0:
         for pid, p in sorted(E['gente'].items()):
             if isinstance(p, dict) and p.get('rival') and p.get('estado') == 'vivo' and not p.get('jogador'): reconhece(E, pid)
@@ -907,11 +1223,17 @@ def _abertas(E, pid):
     return [(k, o) for k, o in sorted((_m(p).get('ofertas') or {}).items()) if isinstance(o, dict) and o.get('dia', dia + 1) <= dia <= o.get('ate', -1)]
 
 
+def _mostra(E, pid):
+    """a linha da classe aparece? (só com classe ou com oferta aberta: quem não tem nada não ganha linha, e o mundo de antes anda igual)"""
+    p = E['gente'][pid]
+    return bool(_slot(p) or _slot(p, 'classe2') or _abertas(E, pid))
+
+
 def voce(E):
     pid = estado.eu(E)
-    if not pid: return []
+    if not pid or not _mostra(E, pid): return []
     L = [linha(E, pid)]
-    for k, o in _abertas(E, pid): L.append(f"OFERTA ABERTA (até o Dia {o['ate']}): " + oferta_texto(E, pid, k).replace('\n', ' · '))
+    for k, o in _abertas(E, pid): L.append(f"OFERTA ABERTA: {_nome(E, k)}, até o Dia {o['ate']} (o que dá e o que custa: na mesa, abaixo)")
     return L
 
 
@@ -926,24 +1248,37 @@ def mesa(E):
     return L
 
 
-def so_mestre(E):
-    """SÓ O MESTRE: as classes da gente, as secretas perto de abrir, o prazo da cadeia, os feitos tortos deste mundo, os donos das Únicas e das Lendárias"""
-    L = [f"OS FEITOS TORTOS DESTE MUNDO: {', '.join(TC.tortos_vale(semente(E)))}"]
+def so_mestre(E, todos=False):
+    """SÓ O MESTRE: as classes da gente, as secretas perto de abrir, o prazo da cadeia, os feitos tortos deste mundo, os donos das Únicas e das Lendárias. Na MESA vai o curto
+    (quantos têm classe, os dois de mais raridade aqui, os donos e a dica do comando: a MESA e o RETOMAR do robô cabem nos 22 KB do provas_ano); `todos` (o
+    `classe.py mestre`): os feitos tortos deste mundo, a conta por raridade e a gente toda, com o lugar"""
+    if not vale(E) and not any(isinstance(p, dict) and _slot(p) for p in E['gente'].values()): return []
     W = (E.get('mundo') or {}); donos = [(k, x.get('dono')) for k, x in sorted((W.get('classes') or {}).items()) if isinstance(x, dict) and x.get('dono')]
-    if donos: L.append('DONOS: ' + ' · '.join(f"{_nome(E, k)}: {E['gente'].get(d, {}).get('nome', d)}" for k, d in donos))
+    dz = ' · '.join(f"{_nome(E, k)}: {E['gente'].get(d, {}).get('nome', d)}" for k, d in donos)
+    gente = [(pid, p) for pid, p in sorted(E['gente'].items()) if isinstance(p, dict) and p.get('estado') == 'vivo' and _slot(p)]
+    diz = lambda p: f"{p['nome']}: {_nome(E, _slot(p)['chave'])}" + (' (apagada)' if _slot(p).get('apagada') else '')
+    eu = estado.eu(E)
+    rar = lambda p: (rec(E, _slot(p)['chave']) or {}).get('raridade', '?')
+    if todos:
+        n = {}
+        for pid, p in gente: n[rar(p)] = n.get(rar(p), 0) + 1
+        L = [f"OS FEITOS TORTOS DESTE MUNDO: {', '.join(TC.tortos_vale(semente(E)))}"] + ([f"DONOS: {dz}"] if dz else [])
+        L.append(f"A CONTA: {', '.join(f'{v} {k}' for k, v in sorted(n.items(), key=lambda kv: TC.RAR_N.get(kv[0], 9))) or 'ninguém tem classe'}")
+        L.append(f"A GENTE COM CLASSE ({len(gente)}): " + ('; '.join(f"{diz(p)}, {estado.em(E, estado.onde(E, pid))}" for pid, p in gente) or 'ninguém'))
+    else:                                                   # a linha curta: quantos, os de mais raridade aqui (a cena), os donos
+        aqui = estado.onde(E, eu) if eu else None
+        aq = sorted((p for pid, p in gente if pid != eu and aqui and estado.onde(E, pid) == aqui), key=lambda p: (-TC.RAR_N.get(rar(p), -1), p['nome']))
+        L = [f"AS CLASSES: {len(gente)} pessoas" + (f", {len(aq)} aqui (as mais raras: {' · '.join(diz(p) for p in aq[:2])})" if aq else '') + (f"; donos: {dz}" if dz else '')
+             + ' (o resto: `classe.py mestre`)']
     for k, x in sorted((W.get('oculto') or {}).items()):
         if k.startswith('cadeia_') and isinstance(x, dict):
             q = E['gente'].get(k[7:], {}); L.append(f"A CADEIA de {q.get('nome', k[7:])} ({_nome(E, x.get('classe'))}): o prazo vence no Dia {x.get('ate')}")
-    gente = [(pid, p) for pid, p in sorted(E['gente'].items()) if isinstance(p, dict) and p.get('estado') == 'vivo' and _slot(p)]
-    if gente: L.append('A GENTE COM CLASSE: ' + ' · '.join(f"{p['nome']}: {_nome(E, _slot(p)['chave'])}" + (' (apagada)' if _slot(p).get('apagada') else '') for pid, p in gente[:40])
-                       + (f" (e mais {len(gente) - 40})" if len(gente) > 40 else ''))
-    eu = estado.eu(E)
     if eu:
         perto = []
         for k in _candidatas(E, eu):
             r = rec(E, k)
-            vale = TC.tortos_vale(semente(E))
-            if r and r.get('secreta') and all(c[1] in vale for c in (r.get('chaves') or {}).get('feito', ()) if c[0] == 'torto'):
+            tv = TC.tortos_vale(semente(E))
+            if r and r.get('secreta') and all(c[1] in tv for c in (r.get('chaves') or {}).get('feito', ()) if c[0] == 'torto'):
                 c = chaves(E, eu, k)
                 if c['numero'] and not c['feito']: perto.append(f"{r['nome']} ({'; '.join(c['falta'])})")
         if perto: L.append('AS SECRETAS PERTO DE ABRIR (o jogador): ' + ' · '.join(perto))
@@ -952,7 +1287,7 @@ def so_mestre(E):
 
 def retomar(E):
     pid = estado.eu(E)
-    if not pid: return []
+    if not pid or not _mostra(E, pid): return []
     return [linha(E, pid)] + [f"oferta aberta: {_nome(E, k)} (até o Dia {o['ate']})" for k, o in _abertas(E, pid)]
 
 
@@ -993,7 +1328,7 @@ def main(a):
     if c == 'ver':
         if len(pos) > 1: print(ver(E, pos[1])); return
         print(linha(E, op.get('quem') or eu)); return
-    if c in ('mesa', 'mestre'): print('\n'.join(mesa(E) if c == 'mesa' else so_mestre(E)) or '(nada)'); return
+    if c in ('mesa', 'mestre'): print('\n'.join(mesa(E) if c == 'mesa' else so_mestre(E, todos=True)) or '(nada)'); return
     if c == 'reconhece': ks = reconhece(E, pid_(1)); out = ('o mundo reconhece: ' + ', '.join(_nome(E, k) for k in ks)) if ks else 'nada fechou ainda.'
     elif c == 'aceita' and len(pos) >= 4: out = aceita(E, pid_(1), pos[2], pos[3], op.get('voto'))
     elif c == 'segunda' and len(pos) >= 4: out = segunda(E, pid_(1), pos[2], pos[3], op.get('voto'))
@@ -1004,12 +1339,18 @@ def main(a):
         if ps not in (None, 'passou', 'falhou', 'chance'): sys.exit('a prova do Mestre: passou ou falhou')
         if ps == 'chance': print(prova_chance(E, pid_(1), pos[2], op.get('item'))[1]); return
         out = prova(E, pid_(1), pos[2], op.get('item'), None if ps is None else ps == 'passou')
-    elif c == 'degrau': out = degrau(E, pid_(1))
+    elif c == 'degrau': out = degrau(E, pid_(1), op.get('campo', 'classe'))
     elif c == 'quebra' and len(pos) >= 3:
         pid = pid_(1); ef = quebra(E, pid, pos[2])
         if not ef: sys.exit('não há voto aceso para quebrar')
         estado.aplica(E, 'mestre', ef, quem=[pid], texto=f"o voto de {E['gente'][pid]['nome']} quebrou: {pos[2]}"); out = f"a classe de {E['gente'][pid]['nome']} apagou (a penitência: até o Dia {_hoje(E) + TC.DIAS_PENITENCIA})."
-    elif c == 'penitencia': out = penitencia(E, pid_(1))
+    elif c == 'penitencia': out = penitencia(E, pid_(1), op.get('campo', 'classe'))
+    elif c == 'feito' and len(pos) >= 3 and pos[2].isdigit():
+        pid = pid_(1); campo = op.get('campo', 'classe'); x = _slot(E['gente'][pid], campo) or sys.exit(f"{E['gente'][pid]['nome']} não tem {'a segunda ' if campo == 'classe2' else ''}classe")
+        ef = _feito_ef(E, pid, campo, x['chave'], int(pos[2]), 'noticia' in pos[3:])
+        if not ef: sys.exit('o feito não passa o que já estava marcado')
+        estado.aplica(E, 'mestre', ef, quem=[pid], texto=f"o Mestre marca o feito de {E['gente'][pid]['nome']} com {_nome(E, x['chave'])}: dureza {pos[2]}" + (' (virou notícia)' if 'noticia' in pos[3:] else ''))
+        out = "o feito está marcado. " + linha(E, pid)
     elif c == 'licao' and len(pos) >= 4: out = licao(E, pid_(1), pos[2], pos[3])
     elif c == 'estuda' and len(pos) >= 3: out = estuda(E, pid_(1), pos[2])
     elif c == 'torto' and len(pos) >= 3: out = torto(E, pid_(1), pos[2])

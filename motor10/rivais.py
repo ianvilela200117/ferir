@@ -101,6 +101,9 @@ def virada(E):
 
 
 def _marca_plano(E, ids, pl, texto, mais=()):
+    import classe                                           # (a parte 2, fase 4) a classe acesa no texto do plano: "Bera, o Pelejador, parte para..."
+    nm = E['gente'][ids[0]]['nome']; ap = classe.apelido(E, ids[0])
+    if ap and texto.startswith(nm + ' '): texto = nm + ap + texto[len(nm):]
     ef = [['pessoa', ids[0], 'marca.plano', 'poe', pl]] + [['pessoa', k, 'marca.plano', 'poe', dict(o_que='junto', de=ids[0], ate=pl['ate'])] for k in ids[1:]] + list(mais)
     estado.aplica(E, 'rival', ef, onde=E['gente'][ids[0]]['lugar'], quem=ids, texto=texto)
 
@@ -457,7 +460,8 @@ def _r_forja(E, pid, ids, pl):
         paga = int(min(p['moedas'], mercado.valor(itens.item('arma', nu['cat'], familia='espada')) * R.RIVAL['forja_paga'])); s0 = E['itens']['seq']
         ef += [['item', 'nasce', it]] + [['item', x['id'], 'uso', 'poe', None] for x in pecas_em_uso(E, pid) if x.get('uso') == 'arma'] + [['item', f"i{s0 + 1:04d}", 'uso', 'poe', 'arma']]
         if paga and ferr: ef += [['pessoa', pid, 'moedas', 'soma', -paga], ['pessoa', ferr, 'moedas', 'soma', paga]]
-        txt = f"o ferreiro da capital forja para {p['nome']} uma peça {T.CATS[novo_cat]}"
+        import classe                                       # (a parte 2, fase 4) a classe do ferreiro, se tem: "o ferreiro da capital, o Temperador, forja..."
+        txt = f"o ferreiro da capital{classe.apelido(E, ferr) if ferr else ''} forja para {p['nome']} uma peça {T.CATS[novo_cat]}"
         if novo_cat >= 4: ef += [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}")]] + noticias.nova(E, cap, f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}, de {p['nome']}", 3, ('janela', 'peça'), janela=True)
     else: txt = f"o núcleo de {p['nome']} se perde na forja"
     estado.aplica(E, 'rival', ef, onde=cap, quem=[pid] + ([ferr] if ferr else []), texto=txt)

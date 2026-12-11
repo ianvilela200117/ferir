@@ -19,15 +19,18 @@ def tem(E): return bool((E.get('mundo') or {}).get('meta'))
 def abertos(E): return sorted(((k, x) for k, x in (E['mundo'].get('caixa') or {}).items() if x.get('fim') is None), key=lambda kx: (kx[1]['prazo'], kx[0]))
 
 
-def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', mais=()):
+def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', mais=(), classe=None):
     """põe um pedido na caixa (um evento). `efeitos`: {letra: [efeitos]} (o que cada escolha faz; o padrão é o que vale se ninguém responder).
-    Se a caixa está cheia, o mais velho vence antes, pelo padrão dele. Devolve o id do pedido, ou None (sem personagem vivo, ou sem região)."""
+    Se a caixa está cheia, o mais velho vence antes, pelo padrão dele. Devolve o id do pedido, ou None (sem personagem vivo, ou sem região).
+    (A parte 2, fase 4) classe=CHAVE: a OFERTA DE CLASSE. Os efeitos dela não se guardam no pedido: saem na hora da resposta (o "aceito" é o classe.efeitos_aceita; o padrão,
+    calar ou o "agora não", é o classe.efeitos_recusa), num evento "classe"."""
     eu = estado.eu(E)
     if not tem(E) or not eu or E['gente'][eu]['estado'] != 'vivo': return None
     ab = abertos(E)
     while len(ab) >= M.CAIXA_MAX: vence(E, ab[0][0], forcado=True); ab = abertos(E)
     W = E['mundo']; n = ((W.get('seq') or {}).get('caixa') or 0) + 1; xid = f'cx{n:04d}'
     reg = dict(de=de, pede=pede, prazo=prazo, opcoes=dict(opcoes), efeitos={k: list(v) for k, v in efeitos.items()}, padrao=padrao, motivo=motivo, desde=E['relogio']['dia'], fim=None)
+    if classe: reg['classe'] = classe
     estado.aplica(E, tipo, [['mundo', 'seq', 'caixa', 'soma', 1], ['mundo', 'caixa', xid, 'poe', reg]] + list(mais), onde=E['gente'][eu]['lugar'], quem=[eu],
                   texto=f"pedido na caixa ({xid}): {_de_quem(E, de)} pede {pede} (até o Dia {prazo})")
     return xid
@@ -40,7 +43,14 @@ def _de_quem(E, de):
 
 
 def _aplica_opcao(E, xid, letra, tipo='caixa', porque=''):
-    x = E['mundo']['caixa'][xid]; ef = list(x['efeitos'].get(letra) or []) + [['mundo', 'caixa', xid, 'fim', 'poe', letra]]
+    x = E['mundo']['caixa'][xid]; ef = list(x['efeitos'].get(letra) or [])
+    if x.get('classe'):                                     # (a parte 2, fase 4) a oferta de classe: o padrão recusa (a oferta fecha e volta no prazo); a outra letra aceita
+        import classe
+        eu = estado.eu(E) or sys.exit('não há personagem')
+        if letra == x['padrao']: ef += classe.efeitos_recusa(E, eu, x['classe'])
+        else: classe.vagas_ok(E, eu, x['classe']); ef += classe.efeitos_aceita(E, eu, x['classe'])
+        tipo = 'classe'
+    ef += [['mundo', 'caixa', xid, 'fim', 'poe', letra]]
     return estado.aplica(E, tipo, ef, onde=E['gente'][estado.eu(E)]['lugar'] if estado.eu(E) else None, quem=[k for k in (estado.eu(E),) if k],
                          texto=f"o pedido {xid} ({_de_quem(E, x['de'])}: {x['pede']}): {x['opcoes'][letra]}" + (f" ({porque})" if porque else ''))
 
