@@ -266,6 +266,8 @@ LENDA_FEITO = (('matou o', 'Mata-{fera}'), ('ponte', 'o da Ponte'), ('desceu', '
 MEDIDAS = {
     'feridas': dict(nome='as feridas graves vividas', sinal='O Couro Mais Cortado', faz='a primeira ferida grave de cada luta vira leve'),
     'estradas': dict(nome='as estradas andadas', sinal='O Pé Mais Andado', faz='nunca é surpreendido na estrada'),
+    'ranking': dict(nome='o ranking', sinal='O Nome Temido', faz='quem começa a luta contra ele testa a coragem contra 22'),
+    'caca': dict(nome='a caça (bichos de grau C ou maior)', sinal=None, faz=None),
 }
 MEDIDA_ESTRADAS_RIVAIS = True       # (a conferência do Dia 59; LEITURA DO MESTRE) os rivais andam estradas: o plano que leva o grupo a um lugar (a masmorra, o chefe, o dragão, a missão,
                             # a forja na capital) põe em marca.andou de cada um o caminho mais curto da casa até lá (rivais.estradas_do_plano), no evento que fecha o plano; só a conta

@@ -66,6 +66,7 @@ FAMOSOS = ['Gimli', 'Thorin', 'Legolas', 'Elrond', 'Drizzt', 'Bilbo', 'Frodo', '
 FEIOS = ['bixa', 'bicha', 'puta', 'caralh', 'merda', 'porra', 'buceta', 'viado', 'corno', 'bosta', 'foda', 'piroca', 'xota', 'cacete', 'punhet', 'vagabund',
          'otari', 'idiot', 'burr', 'coco', 'cuzao', 'rola', 'pica', 'pinto', 'peido', 'mijo', 'tesao', 'safad', 'traveco', 'macaco', 'negao', 'retardad']
 _FAM = None
+_NUCLEO = None        # a primeira palavra dos nomes das classes do núcleo (Nomes.classe não a usa)
 
 
 def _sem_acento(s): return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn')
@@ -90,11 +91,11 @@ class Nomes:
     def __init__(self, rng, usados=()):
         self.r = rng; self.usados = {_sem_acento(x) for x in usados}
 
-    def _novo(self, faz, tentativas=200):
+    def _novo(self, faz, tentativas=200, ok=None):
         for _ in range(tentativas):
             n = faz()
             k = _sem_acento(n)
-            if k not in self.usados and not famoso(n) and not feio(n) and len(k.replace(' ', '')) >= 4: self.usados.add(k); return n
+            if k not in self.usados and not famoso(n) and not feio(n) and len(k.replace(' ', '')) >= 4 and (ok is None or ok(n)): self.usados.add(k); return n
         n = faz() + ' ' + self.r.choice(['o Moço', 'o Velho', 'a Moça', 'a Velha', 'o Ruivo', 'a Ruiva'])      # esgotou: a alcunha separa
         self.usados.add(_sem_acento(n)); return n
 
@@ -124,6 +125,38 @@ class Nomes:
 
     def de(self):
         return self.r.choice(DE)
+
+    def classe(self, tipo, maes=(), de=None, feito=None, medida=None):
+        """o nome de uma classe gerada (DESENHO 8.5). 'molde': o agente da mãe ('o Gumeiro'); 'cruzada': o agente de uma e a raiz da outra ('o Gumeiro da Runa');
+        'trio': um título e as raízes de duas das três ('o Arauto do Gume e da Runa'); 'torto': o agente e a raiz do feito ('o Gumeiro do Sangue Frio');
+        'lenda': o legado de quem fez ('o Legado de Brás, o Matador da Serpe'), ou o da bigorna do mestre quando não há feito; 'unica': o nome da medida.
+        O nome não repete o de outra classe e não começa pela palavra de uma classe do núcleo."""
+        import tabelas_classes as TC
+        if tipo == 'unica':
+            n = TC.nome_unica(medida) or f'o Único {medida}'
+            self.usados.add(_sem_acento(n)); return n
+        if tipo == 'lenda':
+            n = f'o Legado de {de}, o {feito}' if feito else f'o Legatário da Bigorna de {de}'
+            if _sem_acento(n) in self.usados: n = n + ' ' + self.r.choice(['o Moço', 'o Velho', 'a Moça', 'a Velha'])
+            self.usados.add(_sem_acento(n)); return n
+        global _NUCLEO
+        if _NUCLEO is None:
+            _NUCLEO = set()
+            for r in TC.CLASSES.values():
+                w = _sem_acento(TC.sem_artigo(r['nome'])).split(' ')[0]
+                _NUCLEO.add(w); _NUCLEO.add(w.split('-')[0])
+        ok = lambda n: _sem_acento(TC.sem_artigo(n)).split(' ')[0].split('-')[0] not in _NUCLEO
+        ag = lambda c: self.r.choice(TC.RAIZES[c]['agentes'])
+        rz = lambda c: self.r.choice(TC.RAIZES[c]['raizes'])
+        if tipo == 'molde': return self._novo(lambda: f'o {ag(maes[0])}', ok=ok)
+        if tipo == 'cruzada': return self._novo(lambda: f'o {ag(maes[0])} {rz(maes[1])}', ok=ok)
+        if tipo == 'trio':
+            def faz():
+                x, y = sorted(self.r.sample(range(3), 2))
+                return f'o {self.r.choice(TC.TITULOS)} {rz(maes[x])} e {rz(maes[y])}'
+            return self._novo(faz, ok=ok)
+        if tipo == 'torto': return self._novo(lambda: f'o {ag(maes[0])} {feito or rz(maes[0])}', ok=ok)
+        raise ValueError(f'tipo de classe sem nome: {tipo}')
 
 
 def em(nome):
