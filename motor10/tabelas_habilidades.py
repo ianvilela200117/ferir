@@ -48,7 +48,7 @@ def pontos_do_grau(k, g): return TE.FORCA_PONTOS[forca_do_grau(k, g)]
 # ---------- AS ORIGENS (6.5): de onde veio diz até que grau sobe ----------
 ORIGENS = ('classe', 'mestre', 'licao', 'estalo', 'livro', 'legado')
 ORIGEM_DIZ = dict(classe='da classe', mestre='de um mestre', licao='da lição (a cena)', estalo='do estalo', livro='do livro', legado='do legado de um mestre morto', copia='da cópia (colher o jeito)')
-ORIGEM_TETO = dict(classe=5, mestre=4, licao=3, estalo=3, livro=4, legado=5, copia=4)      # a classe: Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre (fase 4: até lá, a do Mestre)
+ORIGEM_TETO = dict(classe=5, mestre=4, licao=3, estalo=3, livro=4, legado=5, copia=4)      # a classe: o teto de fora; o de dentro é o TC.teto_assin (Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre; a segunda, Mestre)
 ORIGEM_CURTA = dict(C='classe', Me='mestre', Li='licao', E='estalo', Lv='livro', Lg='legado')
 APELAO_SO_DE = ('legado', 'classe')         # o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção
 ENSINA_DESDE = 3            # o mestre que ensina tem a habilidade no Perito ou mais
@@ -273,16 +273,21 @@ HABILIDADES = {
                        g=dict(menos=(1, 1, 1, 1, 2, 2)), medido=None, mede='d', cena='mago contra mago', faz='o primeiro feitiço de cada luta custa menos Mana'),
 }
 
+# as próprias das classes (fase 4): moram no tabelas_classes; entram no catálogo com origens=('C',) e propria=True, e nunca vão à cópia nem ao ensino
+import tabelas_classes as TC
+HABILIDADES.update({k: v for k, v in TC.PROPRIAS.items()})
+
 APELIDOS = {'roda': 'roda', 'roda do malho': 'roda', 'sanha': 'sanha', 'trunfo': 'trunfos', 'trunfos': 'trunfos', 'tranco': 'tranco', 'corte': 'corte_fundo', 'corte fundo': 'corte_fundo',
             'rasteira': 'rasteira', 'riposta': 'riposta', 'quebra': 'golpe_quebra', 'golpe de quebra': 'golpe_quebra', 'bigorna': 'bigorna', 'guarda de bigorna': 'bigorna', 'brado': 'brado',
             'teima': 'teima', 'varrida': 'varrida', 'manter': 'manter', 'mira': 'mira_firme', 'mira firme': 'mira_firme', 'voto': 'golpe_voto', 'golpe de voto': 'golpe_voto', 'rito': 'rito_veia',
             'rito de veia': 'rito_veia', 'estanca': 'estanca', 'esquenta': 'esquenta', 'trato': 'trato', 'ferro': 'ferro_brasa', 'ferro em brasa': 'ferro_brasa', 'sopro': 'sopro_volta',
             'vigilia': 'vigilia', 'vigília': 'vigilia', 'benzimento': 'benzimento', 'fio': 'fio_conversa', 'fio da conversa': 'fio_conversa', 'lingua': 'lingua', 'língua': 'lingua',
             'língua de feira': 'lingua', 'malho': 'malho_quente', 'malho quente': 'malho_quente', 'paciência': 'paciencia', 'têmpera': 'tempera_certa', 'tempera': 'tempera_certa',
-            'corrente': 'corrente', 'mana curta': 'mana_curta', 'mão no rito': 'mao_rito', 'pé de lebre': 'pe_lebre', 'lebre': 'pe_lebre'}
+            'corrente': 'corrente', 'mana curta': 'mana_curta', 'mão no rito': 'mao_rito', 'pé de lebre': 'pe_lebre', 'lebre': 'pe_lebre',
+            'chama': 'chama_voto', 'chama de voto': 'chama_voto', 'chama do reino': 'chama_reino', 'pendao': 'pendao', 'pendão': 'pendao', 'formar': 'formar'}
 CAMPOS = ('batalhar', 'curar', 'convencer', 'trabalhar', 'copiar', 'mover', 'lançar')
-ACESAS = tuple(k for k, h in HABILIDADES.items() if h['tipo'] == 'acesa')          # a Roda, a Sanha, o Rito de Veia: uma acesa por vez
-DECLARADAS = tuple(k for k, h in HABILIDADES.items() if h['tipo'] == 'declarada')  # o Tranco, o Corte Fundo, a Rasteira: o primeiro golpe do turno
+ACESAS = tuple(k for k, h in HABILIDADES.items() if h['tipo'] == 'acesa' and not h.get('propria'))          # a Roda, a Sanha, o Rito de Veia: uma acesa por vez
+DECLARADAS = tuple(k for k, h in HABILIDADES.items() if h['tipo'] == 'declarada' and not h.get('propria'))  # o Tranco, o Corte Fundo, a Rasteira: o primeiro golpe do turno
 LUTA = tuple(k for k, h in HABILIDADES.items() if h['campo'] == 'batalhar') + ('estanca', 'ferro_brasa', 'sopro_volta', 'vigilia', 'pe_lebre', 'romper_linha', 'corrente', 'mao_rito', 'mana_curta', 'eco_golpe')
 DE_LUTA = tuple(k for k, h in HABILIDADES.items() if h['ritmo'] in ('luta', 'dia'))   # a de luta ou de dia que venceu a cena dá +1 na marca
 FALA = ('fio_conversa', 'lingua', 'palavra_firme', 'voz_praca', 'avaliador', 'ameaca_surda', 'penhor')

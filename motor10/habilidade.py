@@ -816,6 +816,10 @@ def teto_de(p, k, reg=None):
     reg = reg if reg is not None else (p.get('habilidades') or {}).get(k) or {}
     org = str((reg or {}).get('origem') or 'licao').split(':')[0]
     t = H.ORIGEM_TETO.get(org, 3)
+    if org == 'classe' and ':' in str(reg.get('origem')):        # (fase 4) a assinatura: o teto é o da classe (Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre; a segunda, Mestre)
+        import tabelas_classes as TC
+        X = str(reg['origem']).split(':', 1)[1]; c2 = p.get('classe2')
+        t = min(t, TC.teto_assin(X, k, segunda=isinstance(c2, dict) and c2.get('chave') == X))
     t = min(t, H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k)), H.GM))
     return t
 
@@ -924,7 +928,7 @@ def _vistas(E, S, f, pid):
     for o in S['L']:
         if o['lado'] == f['lado']: continue
         for k, u in (o.get('hab_usos') or {}).items():
-            if u > 0 and k in H.HABILIDADES and H.HABILIDADES[k]['campo'] == 'batalhar' and not H.apelao(k) and k not in (p.get('habilidades') or {}):
+            if u > 0 and k in H.HABILIDADES and H.HABILIDADES[k]['campo'] == 'batalhar' and not H.apelao(k) and not H.HABILIDADES[k].get('propria') and k not in (p.get('habilidades') or {}):
                 if k not in hoje: vistas[k] = vistas.get(k, 0) + 1; hoje.add(k); mudou = True
                 if venceu and o['estado'] != 'pe' and k not in venc: venc.append(k)
     return ([['pessoa', pid, 'marca.vistas', 'poe', vistas]] + ([['pessoa', pid, 'marca.vencidas', 'poe', venc]] if venc != list(m.get('vencidas') or []) else [])) if mudou else []
@@ -1011,7 +1015,8 @@ def _copia_confere(E, pid, k, de):
     o = E['gente'].get(de) or sys.exit(f'não há a pessoa "{de}"')
     ro = (o.get('habilidades') or {}).get(k)
     if ro is None: sys.exit(f"{o['nome']} não tem {nome(k)} para copiar")
-    if H.apelao(k) or (isinstance(ro, dict) and ro.get('classe')): sys.exit(f"{Nome(k)} não se copia ({'o apelão' if H.apelao(k) else 'a assinatura de classe'})")
+    if H.apelao(k) or (isinstance(ro, dict) and ro.get('classe')) or H.HABILIDADES[k].get('propria'):
+        sys.exit(f"{Nome(k)} não se copia ({'o apelão' if H.apelao(k) else 'a própria de classe' if H.HABILIDADES[k].get('propria') else 'a assinatura de classe'})")
     t = (p.get('copias') or {}).get(k, 0)
     if t >= H.COPIA['tentativas']: sys.exit(f"{p['nome']} falhou três vezes {em(k)}: fechou para sempre")
     m = p.get('marca') or {}; vistas = (m.get('vistas') or {}).get(k, 0)
@@ -1320,7 +1325,8 @@ MAE = {'fio': ('riposta', 'corte_fundo', 'varrida'), 'haste': ('rasteira', 'mant
        'forja': ('malho_quente', 'paciencia', 'reparo', 'brio'), 'couro': ('ajuste_fino', 'reparo'), 'caça': ('pe_lebre', 'picada'), 'coleta': ('picada', 'marcha_longa'),
        'comércio': ('lingua', 'avaliador', 'fio_conversa'), 'cura': ('estanca', 'esquenta', 'trato', 'ferro_brasa'), 'alquimia': ('avaliador',),
        'manha': ('romper_linha',), 'arcano': ('corrente', 'mao_rito', 'mana_curta'), 'fé': ('corrente', 'mao_rito', 'mana_curta'), 'verde': ('corrente', 'mao_rito', 'mana_curta'),
-       'pacto': ('corrente', 'mao_rito', 'mana_curta')}      # as listas das mães (8.7), sem as que só a classe dá (fase 4)
+       'pacto': ('corrente', 'mao_rito', 'mana_curta')}      # as listas das mães (8.7), sem as que só a classe dá: essas (o Faro, o Traço Fiel, a Medida Certa, o Passo Manso,
+# a Leitura da Peça) entram pela classe (classe.efeitos_da_vida, a fase 4), e esta lista fica como estava para não mudar a gente que a semente já deu
 LUTA_DE_MESTRE = dict(fio=('sanha', 'trunfos', 'teima', 'bigorna'), haste=('trunfos', 'teima', 'bigorna'), peso=('trunfos', 'sanha', 'bigorna', 'teima'), tiro=('teima',))
 GRAU_DA_MAO = {2: 0, 4: 1, 6: 3, 8: 3}      # a mão diz o grau que a vida explica (Treinado, Aprendiz; Mestre e Lendário, Perito)
 VIVE_DA_LUTA = ('guarda', 'capitão', 'senhor', 'aventureiro', 'caçador', 'nobre')
@@ -1432,9 +1438,21 @@ def _agora(E):
 def mao(E, pid):
     """A LINHA DAS HABILIDADES (a 🛠️ do turno; a MESA a põe em "Você")"""
     p = E['gente'][pid]; hb = p.get('habilidades') or {}
-    if not hb: return f"HABILIDADES (0 de {H.VAGAS} vagas): nenhuma ainda (a primeira nasce em cena: o mestre, a lição, o estalo, o livro, o legado; a classe, na fase 4)"
+    if not hb: return f"HABILIDADES (0 de {H.VAGAS} vagas): nenhuma ainda (a primeira nasce em cena: o mestre, a lição, o estalo, o livro, o legado; ou com a classe que o mundo reconhece)"
     fl = _luta_aberta_de(E, pid)
-    return f"HABILIDADES ({vagas_usadas(p)} de {H.VAGAS} vagas): " + ' · '.join(_linha_hab(E, p, pid, k, r, fl) for k, r in hb.items() if k in H.HABILIDADES)
+    return f"HABILIDADES ({vagas_usadas(p)} de {H.VAGAS} vagas): " + ' · '.join(_linha_hab(E, p, pid, k, r, fl) + _da_classe(E, p, r) for k, r in hb.items() if k in H.HABILIDADES)
+
+
+def _da_classe(E, p, r):
+    """(fase 4) a assinatura na linha: de que classe ela é (e se dorme, com a classe apagada)"""
+    if not (isinstance(r, dict) and r.get('classe') and str(r.get('origem')).startswith('classe:')): return ''
+    X = str(r['origem']).split(':', 1)[1]
+    import estado
+    rc = estado._classe_rec(E, X); nm = rc['nome'] if rc else X
+    for c in ('classe', 'classe2'):
+        x = p.get(c)
+        if isinstance(x, dict) and (x.get('chave') == X or X in (x.get('linha') or [])) and x.get('apagada'): return f" (dorme: a classe apagada, {nm})"
+    return f" (da classe {nm})"
 
 
 def voce(E):
@@ -1459,9 +1477,10 @@ def so_mestre(E):
 # ---------- ver ----------
 def ver(k=None):
     if k is None:
-        L_ = [f"AS HABILIDADES ({len(H.HABILIDADES)}), por campo (o grau: {' · '.join(H.GRAUS)}; a força de cada grau: I até o fraco, Ap e Ad até o normal, P e M até o forte, GM até o teto)"]
+        nh = sum(1 for h in H.HABILIDADES.values() if not h.get('propria'))
+        L_ = [f"AS HABILIDADES ({nh}; as próprias das classes, no `classe.py ver`), por campo (o grau: {' · '.join(H.GRAUS)}; a força de cada grau: I até o fraco, Ap e Ad até o normal, P e M até o forte, GM até o teto)"]
         for c in H.CAMPOS:
-            L_.append(f"{c.upper()}: " + ' · '.join(f"{Nome(x)} [{x}] ({h['teto']})" for x, h in H.HABILIDADES.items() if h['campo'] == c))
+            L_.append(f"{c.upper()}: " + ' · '.join(f"{Nome(x)} [{x}] ({h['teto']})" for x, h in H.HABILIDADES.items() if h['campo'] == c and not h.get('propria')))
         return '\n'.join(L_)
     k2 = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}" (`habilidade.py ver`)')
     h = H.HABILIDADES[k2]

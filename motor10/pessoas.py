@@ -297,6 +297,8 @@ def ficha(p):
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb: F['hab'] = hb
     dons.ficha(F, p)                                        # (a parte 2, fase 3) os dons, a jura, os vícios, os dons de feito (F['dons']; quem não tem nada disso: a ficha de antes)
+    import classe
+    classe.ficha(F, p)                                      # (a parte 2, fase 4) a classe (F['classe'], do classe_ficha que o estado.lutador põe; sem classe, a ficha de antes)
     for k in ('trunfos_gastos', 'trunfo_ordem', 'sem_riposta', 'hab_dia'):
         if p.get(k): F[k] = p[k]
     # (fase 1b) o que cada peça com id RENDE agora para esta pessoa (a mesa mostra o número do efeito por ela: a sob medida na mão de outro rende uma abaixo; a que dorme na
@@ -310,10 +312,23 @@ def _habs(p):
     """(fase 2) {chave: grau} das habilidades da pessoa: do estado ({CHAVE: {grau, marcas, ...}}) ou da prova ({CHAVE: grau})"""
     hb = p.get('habilidades') or {}
     if not isinstance(hb, dict): return {}
-    out = {}
+    out = {}; dormem = _classes_apagadas(p)
     for k, v in hb.items():
+        if dormem and isinstance(v, dict) and v.get('classe') and str(v.get('origem')).split(':', 1)[-1] in dormem: continue      # (fase 4) a classe apagada: as assinaturas dormem
         gr = v if isinstance(v, int) and not isinstance(v, bool) else (v.get('grau', 0) if isinstance(v, dict) else None)
         if gr is not None: out[k] = max(0, min(5, int(gr)))
+    return out
+
+
+def _classes_apagadas(p):
+    """(fase 4) as classes apagadas da pessoa (a da ficha de luta, ou a do estado), com a linha delas: as assinaturas delas dormem"""
+    out = set()
+    for c in ('classe', 'classe2'):
+        x = p.get(c)
+        if isinstance(x, dict) and x.get('apagada'): out.update([x.get('chave')] + list(x.get('linha') or []))
+    cf = p.get('classe_ficha')
+    for x in ((cf, (cf or {}).get('segunda')) if isinstance(cf, dict) else ()):
+        if isinstance(x, dict) and x.get('apagada'): out.update([x.get('chave')] + list(x.get('linha') or []))
     return out
 
 

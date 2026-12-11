@@ -119,7 +119,8 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'viagem', 'noticia', 'caixa', 'missao', 'rival', 'frente', 'semana', 'herdeiro', 'heranca', 'leilao', 'torneio', 'regiao', 'querer', 'investigar',      # os da etapa final (projeto/ETAPA_FINAL.md, seção 4)
            'entrada',       # a parte 2 (projeto/etapa_efeitos/DESENHO.md, 9.5): o evento de entrada de cada fase (`estado.py entrada FASE`: o marco no mundo.oculto, e o que a fase converte; a 1a não converte nada)
            'fala', 'habilidade',       # a parte 2, fase 2 (9.5): o teste de fala no pedido declarado; a habilidade que nasce, sobe, se esquece, a lição, a cópia, o ensino
-           'nivel', 'jura', 'vicio', 'medida']      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
+           'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
+           'classe']        # a parte 2, fase 4 (9.5): a oferta, o "aceito", a recusa, o exame, a prova, o degrau, a penitência, a cadeia (o classe.py)
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
@@ -168,7 +169,7 @@ ATENTOS = (-1, 0, 1)        # quem mora na sala: dormindo, à toa, alerta
 # ---------- a etapa final no estado (a região, a gente, a corrida, o medo, a história: projeto/ETAPA_FINAL.md; os números de cada módulo moram no tabelas_regiao) ----------
 POVOADOS = ('capital', 'cidade', 'vila', 'aldeia', 'posto')     # os lugares de povo da região (a estrada liga dois destes)
 ESTRADA_LONGE = (1, 6)      # os blocos de uma estrada
-SECOES_MUNDO = ('meta', 'casas', 'reinos', 'cronica', 'frentes', 'guildas', 'missoes', 'caixa', 'noticias', 'ranking', 'janela', 'oculto', 'leilao', 'torneio', 'seq', 'feitos', 'medidas')      # (a parte 2, fase 3: os feitos primeiros ganhos e as medidas)
+SECOES_MUNDO = ('meta', 'casas', 'reinos', 'cronica', 'frentes', 'guildas', 'missoes', 'caixa', 'noticias', 'ranking', 'janela', 'oculto', 'leilao', 'torneio', 'seq', 'feitos', 'medidas', 'classes')      # (a parte 2, fase 3: os feitos primeiros ganhos e as medidas; fase 4: o que mudou nas classes)
 SECOES_LISTA = ('cronica', 'janela')                            # ['mundo', SECAO, 'junta', valor]
 SECOES_UNICAS = ('meta', 'ranking', 'leilao', 'torneio', 'oculto', 'seq')      # um registro só: ['mundo', SECAO, CAMPO, 'poe'|'soma', valor]
 SECOES_GERA = ('casas', 'reinos', 'cronica')                    # só o gerador (ou o Mestre) escreve a história

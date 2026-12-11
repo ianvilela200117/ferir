@@ -14,7 +14,7 @@ Uso:
   python3 itens.py nova foco FORMA CATEGORIA "Nome" ...     (etapa da magia) o foco de quem lança: varinha, cajado, símbolo, talismã
   python3 itens.py nova amuleto CATEGORIA "Nome" ...        o amuleto: a armadura contra a magia (no pescoço; um só)
   python3 itens.py nova elixir POCAO CATEGORIA "Nome" ...   a poção do Épico para cima (abaixo disso, a poção é bem: cura:0)
-  python3 itens.py nova escrito CATEGORIA "Nome" feiticos=seta,luz ...     o escrito que ensina feitiços
+  python3 itens.py nova escrito CATEGORIA "Nome" feiticos=seta,luz [classe=CHAVE] ...     o escrito que ensina feitiços (com classe=, guarda o segredo dela)
   python3 itens.py nova gazua CATEGORIA ["Nome"] ...       (etapa 4b) a ferramenta do ladino (não se veste: o teste usa a melhor que a pessoa leva)
   python3 itens.py nova chave ["Nome"] abre=SALA_A|SALA_B ...    a chave de uma porta (ou abre=SALA: o guardado da sala); abre sem teste
   python3 itens.py nova armadura MATERIAL CATEGORIA ["Nome"] talhe=miúdo ...    a armadura de talhe miúdo (o pequenino, o gnomo)
@@ -411,6 +411,9 @@ def _no_mundo(estado, a, op, pos):
         return
     if a[0] == 'nova':
         it = _monta(a, op, pos)
+        if op.get('classe') and it['tipo'] == 'escrito':        # (a parte 2, fase 4) o escrito que guarda o segredo de uma classe (classe.py estuda)
+            if estado._classe_rec(E, op['classe']) is None: sys.exit(f'a classe "{op["classe"]}" não existe neste mundo (classe.py ver)')
+            it['classe'] = op['classe']
         if op.get('onde'):
             if op['onde'] not in E['lugares']: sys.exit(f'não há o lugar "{op["onde"]}" (os que há: {", ".join(E["lugares"])})')
             it['onde'] = op['onde']

@@ -976,7 +976,7 @@ def conta(semente, cronica=()):
 def confere(sementes=(1, 2, 3)):
     """a página fecha? → lista de problemas (vazia: fecha)"""
     import tabelas_habilidades as H, tabelas_mundo as MU, tabelas_oficio as O, tabelas_efeitos as TE
-    P = []; HK = set(H.HABILIDADES)
+    P = []; HK = set(k for k, h in H.HABILIDADES.items() if not h.get('propria'))      # (o H junta as próprias ao catálogo: aqui, só as do H)
     cont = {}
     for k, r in CLASSES.items(): cont[r['raridade']] = cont.get(r['raridade'], 0) + 1
     if cont != {'Comum': 10, 'Incomum': 8, 'Rara': 11, 'Épica': 8, 'Única': 4, 'Lendária': 3, 'Mítica': 1, 'Primordial': 1}: P.append(f'o núcleo por raridade: {cont}')
