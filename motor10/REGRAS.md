@@ -981,7 +981,7 @@ Com 20% a menos a comida bate no teto toda entressafra (medido em rascunho): é 
 o estoque no alvo (a comida, no ponto do ano: 47 dias de celeiro no fim do inverno); a prateleira do tipo do lugar (peças Comuns e algumas Incomuns) e o alvo de peças por categoria (o que a prateleira nasce tendo: 8.8); e, se o lugar não tem prata, **5 de prata por pessoa**
 (aldeia de 120: 600; vila de 400: 2.000; cidade de 1.500: 7.500).
 
-8.13 **Medido** (`python3 provas_mercado.py`; 17 de 17). Toda prova confere que a soma da prata do mundo fecha. Os números da decisão do jogador estão escritos nas provas: pelas peças a loja paga de 40 a 60% (a espada Rara: 432 a um Leigo, 648 a um Lendário em comércio; 432, 302, 43 e 72 pela nova, a gasta, a quebrada e a sob medida).
+8.13 **Medido** (`python3 provas_mercado.py`; 18 de 18, com a freguesia da semana: 8.14). Toda prova confere que a soma da prata do mundo fecha. Os números da decisão do jogador estão escritos nas provas: pelas peças a loja paga de 40 a 60% (a espada Rara: 432 a um Leigo, 648 a um Lendário em comércio; 432, 302, 43 e 72 pela nova, a gasta, a quebrada e a sob medida).
 
 | O que se mede | Meta | Medido |
 | --- | --- | --- |
@@ -1004,6 +1004,18 @@ o estoque no alvo (a comida, no ponto do ano: 47 dias de celeiro no fim do inver
 - **Com a loja pagando 40% pelas peças** (decisão do jogador), rende cerca de 4,7 nos 5 primeiros dias: é a matéria de começo (4 de metal e 2 de madeira) virando uma alabarda, que a loja paga por 20, e pouco mais. Depois disso quase nenhuma peça paga a matéria, e o ferreiro vive do jornal. A exceção é moeda no ar: um arco Incomum que dá certo paga 72 por cerca de 41 de madeira, com 52,5% de chance de dar certo.
 - **No bolso,** com a cama, a comida e o jornal, o robô fica com cerca de +7,7 de prata por dia nos 5 primeiros dias e cerca de +3,2 depois.
 - **Para que serve forjar, então:** para vestir a si mesmo por menos do que a loja pede (a espada Comum custa 30 na prateleira e 10 de metal na bancada), para subir a mão, e, quando houver fregueses e encomendas (etapa 3), para vender a quem paga o valor inteiro.
+
+8.14 **A freguesia da semana** (a resposta 4a do jogador no turno 30; vale no jogo do primeiro dia jogado depois dela). **A cada semana, cada loja vende uma peça de cada categoria em que passou do alvo** (8.8), **a mais velha primeiro, se houver no lugar quem tenha a prata do preço.**
+- **Quando:** no primeiro dia de cada semana (o Dia 8, 15, 22...), no fim do querer da semana (22.2), depois que os ferreiros forjaram para a loja. Só no mundo com a gente com nome (o `gente.py`); com uma luta aberta, o mundo não negocia.
+- **Quantas:** UMA por categoria, por loja, por semana, só na categoria em que a prateleira tem mais peças que o alvo do lugar (`lugar.alvo_pecas`). A categoria no alvo, ou abaixo, não vende.
+- **Qual:** a mais velha da categoria: a que entrou primeiro no Livro de Itens (o número menor do id).
+- **Por quanto:** o que a loja pede por ela (8.8: o valor, sem regateio).
+- **Quem compra:** gente viva que mora no lugar e está lá: não o personagem, não quem saiu para o ermo, para a descida ou para a viagem; e que tem no bolso a prata do preço, até a moeda. A armadura, só quem ela serve no corpo (19).
+  Entre esses, **quem tem a peça mais fraca desse jeito** (a arma com a arma, o escudo com o escudo, a armadura com a que cobre alguma parte que ela cobre; quebrada vale como nenhuma, e a sob medida de outro, uma categoria abaixo): **o mundo se arma.** Empatando, quem tem mais prata; e depois, o id. Ninguém: **a peça fica.**
+- **A prata:** sai do bolso de quem compra e entra no caixa da loja (`estoque.prata`), num evento `querer` (o do querer da semana: é o mundo andando sozinho, e o RETOMAR não o lista como fato do turno): **a prata do mundo não nasce nem some** (8.6). A peça ganha dono, sai da prateleira, e a história dela ganha a linha da compra.
+- **Usa ou guarda:** se a peça é melhor (pela categoria, como acima) que a que a pessoa usa naquele lugar (a mão, o braço, o pescoço, a parte do corpo), ela a põe em uso como o `ato.py vestir` faria (a que estava ali vai para a guarda); senão, guarda. Não põe em uso: a gazua e o escrito (não se vestem), o foco de quem não tem tradição, a que tomaria o lugar de uma peça presa pela maldição, e a lâmina de quem jurou o voto da lâmina. A peça maldita posta em uso põe a maldição dela (13), e a pessoa não sabe.
+- **Por isso as lojas fartas voltam ao alvo aos poucos, conforme houver quem compre**, e voltam a pagar mais a quem vende (8.8). A loja que passou muito do alvo leva semanas: uma peça por categoria por semana.
+- Medido no `provas_mercado.py` (A FREGUESIA DA SEMANA): numa vila com três peças Comuns acima do alvo, na primeira semana sai uma só, a mais velha (a adaga, por 10), para quem tinha a prata até a moeda e nenhuma arma, e ela a empunha (o mais rico, que já tinha uma espada Incomum, não; o personagem rico, não); na segunda, a seguinte vai ao único com a prata, e fica na guarda; as Incomuns, no alvo, não vendem; a prata do mundo fecha até a moeda. Sem freguês (uma moeda a menos que a peça mais barata; o rico que saiu para o ermo), nada muda; a loja no alvo com freguesa rica, nada; e só roda no primeiro dia da semana.
 
 ---
 
@@ -2553,7 +2565,7 @@ gente do lugar lembra do personagem. Os laços (pai/mãe, filho/filha, irmão/ir
 **22.2 O querer da semana**: no primeiro dia de cada semana, cada nomeado quer uma coisa do papel dele (`tabelas_regiao.QUERER`), e o querer vira ato com efeito: o ferreiro
 forja para a loja (o metal sai do estoque, a peça entra na prateleira, a loja paga 40%), o caçador caça (a contagem do ermo cai, a carne e o couro entram), o guarda patrulha
 (o bando cai; às vezes ele morre na emboscada), o senhor cobra o imposto e paga a missão contra a frente, o ladino furta, o velho conta a história (uma linha da crônica vira
-notícia)... Querer que não cabe (falta a matéria, falta a prata) não acontece.
+notícia)... Querer que não cabe (falta a matéria, falta a prata) não acontece. Depois do querer, a freguesia da semana (8.14): cada loja farta vende a mais velha de cada categoria acima do alvo a quem do lugar tem a prata.
 
 **22.3 A notícia**: todo evento que importa nasce como notícia num lugar de povo e anda UMA ESTRADA POR DIA, pelas estradas abertas; do quarto salto em diante é BOATO ("dizem
 que..."); some 90 dias depois de nascer. O personagem só lê o que chegou aonde ele está (a MESA mostra as 6 mais novas). A JANELA DO MUNDO chega a todo lugar no mesmo dia:

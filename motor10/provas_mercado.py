@@ -319,6 +319,52 @@ def _loja_farta(n):
             f"na prateleira cada adaga segue a {vz(v_ad, 0)}; comprada de volta uma adaga, a loja passa de {antes} a {depois} pela mesma alabarda (uma peça a menos acima do alvo); o alvo torto (negativo, ou de categoria que não existe) é recusado pelo gravador: {sum(bool(x) for x in torto)} de {len(torto)}; a prata fecha", certo)
 
 
+def _freguesia(n):
+    """(a resposta 4a do turno 30) A FREGUESIA DA SEMANA: cada loja vende uma peça de cada categoria em que passou do alvo, a mais velha primeiro, a quem do lugar tem a prata
+    do preço (quem tem a peça mais fraca desse jeito; não o personagem, não quem saiu); a prata sai do bolso e entra no caixa, até a moeda; sem quem pague, nada muda;
+    a loja no alvo não vende; e roda no primeiro dia da semana, no querer da semana do gente.py"""
+    import gente
+    L = lambda E: E['itens']['itens']; na_loja = lambda E, cat: sum(1 for it in mercado.prateleira(E, 'vila').values() if it['cat'] == cat)
+    def pessoa(E, pid, nome, moedas, lugar='vila'):          # a mão do gerador (gente não tem verbo de nascer no gravador): alguém que mora no lugar, sem nada
+        E['gente'][pid] = dict(copy.deepcopy(E['gente']['eu']), nome=nome, jogador=False, lugar=lugar, moedas=moedas, carga={}, marca={})
+    def farta(E, k=3):                                      # a prateleira da vila passa do alvo das Comuns em k peças (as novas entram depois: são as mais novas)
+        estado.aplica(E, 'gera', [['item', 'nasce', item('arma', 0, familia=f, onde='vila')] for f in ('maça', 'lança', 'machado')[:k]], texto='os ferreiros forjaram para a loja')
+    def velha(E, cat): return min((i for i, it in mercado.prateleira(E, 'vila').items() if it['cat'] == cat), key=lambda i: int(i[1:]))
+    def eventos(E): return E['relogio']['eventos']
+    # A: a loja farta com freguês (e a cidade, no alvo, com uma freguesa rica ao lado)
+    E = mais_um_lugar(vila()); farta(E); pessoa(E, 'ana', 'Ana', 0); pessoa(E, 'bento', 'Bento', 900); pessoa(E, 'dina', 'Dina', 2); E['gente']['bera']['moedas'] = 5000
+    estado.aplica(E, 'gera', [['item', 'nasce', item('arma', 1, 'Espada do Bento', familia='espada', dono='bento')], ['pessoa', 'eu', 'moedas', 'soma', 10000]], texto='o Bento e a bolsa do personagem')
+    estado.aplica(E, 'gera', [['item', f"i{E['itens']['seq']:04d}", 'uso', 'poe', 'arma']], texto='o Bento empunha a espada')
+    v1 = velha(E, 0); pr1 = mercado.preco_peca(L(E)[v1]); estado.aplica(E, 'gera', [['pessoa', 'ana', 'moedas', 'soma', pr1]], texto='a Ana tem a prata do preço, até a moeda')
+    c0, i0, alvo = na_loja(E, 0), na_loja(E, 1), mercado.alvo_pecas(E, 'vila'); cx0 = mercado.caixa(E, 'vila'); cid0 = len(mercado.prateleira(E, 'cidade')); p0 = prata(E); ev0 = eventos(E); eu0 = E['gente']['eu']['moedas']
+    s1 = mercado.freguesia(E); it1 = L(E)[v1]
+    sem1 = (len(s1) == 1 and s1[0]['item'] == v1 and s1[0]['quem'] == 'ana' and it1['dono'] == 'ana' and it1['uso'] == 'arma' and it1['onde'] is None and v1 not in mercado.prateleira(E, 'vila')
+            and E['gente']['ana']['moedas'] == 0 and mercado.caixa(E, 'vila') == cx0 + pr1 and prata(E) == p0 and na_loja(E, 0) == c0 - 1 and na_loja(E, 1) == i0 == alvo[1]
+            and len(mercado.prateleira(E, 'cidade')) == cid0 and E['gente']['eu']['moedas'] == eu0 and eventos(E) == ev0 + 1 and E['_novos'][-1]['tipo'] == 'querer'
+            and it1['historia'][-1].startswith(f"Dia {E['relogio']['dia']}: Ana comprou") and inteiro(E))
+    v2 = velha(E, 0); pr2 = mercado.preco_peca(L(E)[v2]); cx1 = mercado.caixa(E, 'vila'); s2 = mercado.freguesia(E); it2 = L(E)[v2]
+    sem2 = (len(s2) == 1 and s2[0]['quem'] == 'bento' and it2['dono'] == 'bento' and it2['uso'] is None and L(E)[f"i{E['itens']['seq']:04d}"]['uso'] == 'arma'
+            and E['gente']['bento']['moedas'] == 900 - pr2 and mercado.caixa(E, 'vila') == cx1 + pr2 and prata(E) == p0 and na_loja(E, 0) == c0 - 2 and inteiro(E))
+    # B: a loja farta sem freguês: a Dina tem uma moeda a menos que a peça mais barata; o personagem é rico; o Caio é rico, mas saiu para o ermo
+    B = vila(); farta(B); pessoa(B, 'dina', 'Dina', min(mercado.preco_peca(it) for it in mercado.prateleira(B, 'vila').values()) - 1); pessoa(B, 'caio', 'Caio', 5000)
+    B['lugares']['mato'] = dict(nome='o Mato de Prova', em='no Mato de Prova', tipo='ermo', estoque={})
+    estado.aplica(B, 'gera', [['pessoa', 'eu', 'moedas', 'soma', 10000], ['pessoa', 'caio', 'marca.caca', 'poe', dict(ermo='mato', fase='procura', restam=2, casa='vila', com=[])]], texto='a bolsa do personagem; o Caio sai para o ermo')
+    antes_b = retrato(B); pb = prata(B); sb = mercado.freguesia(B); semb = sb == [] and retrato(B) == antes_b and prata(B) == pb and inteiro(B)
+    # C: a loja no alvo, com freguesa rica: nada
+    C_ = vila(); pessoa(C_, 'ana', 'Ana', 5000); antes_c = retrato(C_); sc = mercado.freguesia(C_); semc = sc == [] and retrato(C_) == antes_c
+    # D: o passo da semana: o querer da semana (gente.virada) chama a freguesia no primeiro dia da semana, e só nele
+    D = vila(); farta(D, 1); pessoa(D, 'ana', 'Ana', 5000); D['mundo']['meta'] = dict(nome='o mundo de prova'); vd = velha(D, 0)
+    D['relogio']['dia'] = 7; gente.virada(D); fora_da_semana = vd in mercado.prateleira(D, 'vila')
+    D['relogio']['dia'] = 8; gente.virada(D); na_semana = L(D)[vd]['dono'] == 'ana' and na_loja(D, 0) == mercado.alvo_pecas(D, 'vila')[0]
+    D['relogio']['dia'] = 15; ev_d = eventos(D); gente.virada(D); no_alvo = eventos(D) == ev_d and inteiro(D)
+    ok = sem1 and sem2 and semb and semc and fora_da_semana and na_semana and no_alvo
+    return ('A FREGUESIA DA SEMANA (a resposta 4a do turno 30): cada loja vende uma peça de cada categoria em que passou do alvo, a mais velha primeiro, a quem do lugar tem a prata do preço (quem tem a peça mais fraca desse jeito); a prata sai do bolso e entra no caixa; sem quem pague, a peça fica',
+            f"a vila com {c0} peças Comuns (o alvo, {alvo[0]}) e {i0} Incomuns (no alvo): na primeira semana sai uma só, a mais velha ({L(E)[v1]['nome']}, {v1}, por {pr1}), para a Ana, que tinha a prata até a moeda e nenhuma arma "
+            f"(o Bento, mais rico e com uma espada Incomum, não; o personagem, com {_m(eu0)}, não), e ela a empunha: {'sim' if sem1 else 'NÃO'}; na segunda, a seguinte ({L(E)[v2]['nome']}, por {pr2}) vai ao Bento, o único com a prata, e fica na guarda (a Incomum segue na mão): {'sim' if sem2 else 'NÃO'}; "
+            f"as Incomuns e a cidade (no alvo, com a Bera e 5.000 de prata) não vendem; a prata do mundo fecha até a moeda ({_m(p0)}); sem freguês (a Dina com uma moeda a menos, o personagem rico, o Caio rico mas no ermo): nada muda {'(sim)' if semb else '(MUDOU)'}; "
+            f"a loja no alvo com freguesa rica: nada {'(sim)' if semc else '(MUDOU)'}; no querer da semana: no Dia 7 não, no Dia 8 sim, e no Dia 15, de volta ao alvo, nada: {'sim' if fora_da_semana and na_semana and no_alvo else 'NÃO'}", ok)
+
+
 # ---------- o robô ferreiro de loja (a meta FORJAR PARA A LOJA NÃO É MINA) ----------
 def _pecas_de_forja(cats, gazua=False):
     """tudo o que se forja, nestas categorias: as onze armas, o escudo, e cada armadura inteira e o elmo dela (com `gazua`, a gazua também: etapa 4b, a meta MA9 do provas_manha)"""
@@ -560,7 +606,7 @@ def provas(n=300):
     try: A = um_ano()
     except (SystemExit, Exception) as e: out.append(('O ANO (a medição)', f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     for nome, f in (('IDA E VOLTA', lambda: _ida_e_volta(n)), ('A PRATA FECHA', lambda: _duzentos(n)), ('A FAIXA E O CAIXA', lambda: _faixa_e_caixa(n)), ('O ANO', lambda: _o_ano(A)), ('O DIARISTA VIVE', lambda: _o_diarista(A)),
-                    ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('A LOJA FARTA', lambda: _loja_farta(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
+                    ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('A LOJA FARTA', lambda: _loja_farta(n)), ('A FREGUESIA DA SEMANA', lambda: _freguesia(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
                     ('AS RECUSAS', lambda: _recusas(n)), ('A MESA', lambda: _a_mesa(n)), ('O MESMO MUNDO', lambda: _mesmo_mundo(A))):
         roda(nome, f)
     return out

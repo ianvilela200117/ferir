@@ -52,7 +52,7 @@ def _vivos_nomeados(E):
 
 
 def virada(E):
-    """no primeiro dia de cada semana (o dia que acabou de virar é o 1, 8, 15...), cada nomeado quer uma coisa do papel dele"""
+    """no primeiro dia de cada semana (o dia que acabou de virar é o 1, 8, 15...), cada nomeado quer uma coisa do papel dele; e depois, a freguesia da semana (mercado.freguesia)"""
     if not tem(E) or (E['relogio']['dia'] - 1) % M.SEMANA != 0: return
     for pid in _vivos_nomeados(E):
         p = E['gente'][pid]; Q = R.QUERER.get(p['papel'])
@@ -62,6 +62,8 @@ def virada(E):
         if f:
             try: f(E, pid, p, rs)
             except SystemExit: pass                         # o querer que não cabe (faltou prata, faltou matéria) não acontece: a semana passa
+    import mercado
+    mercado.freguesia(E)                                    # (a resposta 4a do turno 30) a freguesia da semana: cada loja farta vende a mais velha de cada categoria acima do alvo, a quem tem a prata
 
 
 def _ap(E, pid, ef, texto):

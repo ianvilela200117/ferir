@@ -16,6 +16,9 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
     A LOJA FARTA CONTA A PRATELEIRA INTEIRA DA CATEGORIA: cada lugar guarda o alvo de peças por categoria (lugar.alvo_pecas: o que o gerador pôs na prateleira ao abrir
     a loja), e a loja paga também 20% a menos por cada peça da mesma categoria que a prateleira tem acima desse alvo. Quem compra da prateleira abre espaço de novo.
     A peça que está EM USO não se vende: guarda-se antes (`ato.py tirar ITEM`).
+  A FREGUESIA DA SEMANA (a resposta 4a do turno 30): no primeiro dia de cada semana, depois que os ferreiros forjaram (gente.py), cada loja vende UMA peça de cada categoria
+    em que a prateleira passou do alvo, a mais velha primeiro, pelo preço que pede, a quem mora ali, está lá e tem a prata (não o personagem): quem tem a peça mais fraca
+    desse jeito compra (o mundo se arma), e a põe em uso se é melhor que a que usa. A prata sai do bolso e entra no caixa, por evento. Sem quem pague, a peça fica.
   A MAGIA NO MERCADO (etapa da magia): as POÇÕES do Comum ao Raro são bens como os outros ("cura:0", "antídoto:1"), com preço pelo estoque e o povo que gasta;
     a peçonha (matéria) e a água benta também. O VENENO DE LÂMINA a loja não negocia: é crime nas vilas (quem vende é a bruxa). O "vender tudo" não leva as poções
     nem a água benta (são de usar: venda pelo nome). O FOCO, o AMULETO e o ESCRITO a loja negocia como peça (40% do valor, mais a mão de comércio; a loja farta conta
@@ -425,6 +428,88 @@ def vender_peca(E, pid, iid, quebra=False):
     gr = sobe(E, pid); jm = ''.join(' ' + x for x in mesa)      # (o conserto F) o grau de comércio firma DEPOIS do evento da venda: a frase do feito (a conta da venda) vem antes, e a do grau (a conta de agora) por último
     fim = (gr or '.') if not mesa else '.' + jm + ' ' + gr[2:] + '.' if gr.startswith('. ') else gr + '.' + jm
     return dict(item=iid, prata=prata, iguais=k, sobra=sb, texto=txt + (f" (a loja já tinha {farta}: pagou menos)" if farta and C.FARTA < 1 else '') + fim)
+
+
+# ---------- a freguesia da semana (a resposta 4a do turno 30) ----------
+VAI_EM = {t: u for u, t in estado.USO_DO_TIPO.items() if u != 'arma2'}      # onde a peça vai, se quem a compra a põe em uso: a arma na mão, a armadura no corpo... (a gazua e o escrito não se vestem)
+
+
+def _forca(it, pid):
+    """o quanto a peça vale na mão desta pessoa, para a freguesia: a categoria; a sob medida de outro, uma abaixo; quebrada (ou nenhuma), −1"""
+    if not isinstance(it, dict) or (it.get('dur') or [1])[0] <= 0: return -1
+    sm = it.get('sob_medida'); return it['cat'] - (1 if isinstance(sm, dict) and sm.get('dono') != pid else 0)
+
+
+def _do_jeito(it, x):
+    """x é do mesmo jeito que it (a peça que serviria no lugar dela)? a arma com a arma, o escudo com o escudo...; a armadura, a que cobre alguma parte que ela cobre"""
+    if not isinstance(x, dict) or x.get('tipo') != it['tipo']: return False
+    return it['tipo'] != 'armadura' or bool(set(x.get('cobre') or ['tronco']) & set(it.get('cobre') or ['tronco']))
+
+
+def _melhor_que_tem(E, pid, it):
+    """a melhor peça do mesmo jeito que a pessoa já tem (em uso ou na guarda), pela força: −1 se nenhuma"""
+    return max([_forca(x, pid) for x in E['itens']['itens'].values() if x.get('dono') == pid and _do_jeito(it, x)] or [-1])
+
+
+def freguesa(E, lid, it):
+    """quem do lugar compra esta peça da prateleira: gente viva que mora ali e está lá (não o personagem, não quem saiu para o ermo, a viagem ou a descida),
+    com prata no bolso para o preço que a loja pede; a armadura, só quem ela serve no corpo. Entre eles, quem tem a peça mais fraca desse jeito (a que serviria no lugar dela;
+    nenhuma é a mais fraca de todas: o mundo se arma); empatando, quem tem mais prata; e depois, o id. Ninguém: None."""
+    pr = preco_peca(it); ok = []
+    for k, p in E['gente'].items():
+        if not isinstance(p, dict) or p.get('estado') != 'vivo' or p.get('jogador') or p.get('lugar') != lid or estado.fora(E, k): continue
+        if (p.get('moedas') or 0) < pr or not estado.serve(it, p): continue
+        ok.append((_melhor_que_tem(E, k, it), -p['moedas'], k))
+    return min(ok)[2] if ok else None
+
+
+def _veste(E, pid, it):
+    """(a freguesia) os efeitos que põem em uso a peça recém-comprada, como o `ato.vestir` faria, se ela é melhor que a que a pessoa usa ali; senão [] (ela a guarda).
+    Não veste: a peça que não se veste (a gazua, o escrito), o foco de quem não tem tradição, a que outro módulo recusa (a armadura de outro corpo), a que tomaria o lugar
+    de uma peça presa pela maldição, e a lâmina de quem jurou o voto da lâmina (quem jurou não a empunha)."""
+    uso = VAI_EM.get(it['tipo']); p = E['gente'][pid]
+    if not uso or (uso == 'foco' and not p.get('tradicao')): return []
+    v = p.get('voto')
+    if uso == 'arma' and isinstance(v, dict) and v.get('quebrado') is None and v.get('qual') == 'lâmina':
+        import tabelas_magia_mundo as W
+        if T.FAMILIAS.get(it.get('familia'), {}).get('golpe') in W.VOTO_LAMINA: return []
+    eq = estado.pecas(E, pid)
+    saem = [o for o in eq['veste'] if set(o.get('cobre') or []) & set(it.get('cobre') or [])] if uso == 'veste' else [eq[uso]] if eq[uso] else []
+    if _forca(it, pid) <= max([_forca(o, pid) for o in saem] or [-1]) or any(estado._presa(E, o) for o in saem): return []
+    if any(mod.pode_vestir(E, pid, it['id']) for mod in estado.modulos('pode_vestir')): return []
+    return [['item', o['id'], 'uso', 'poe', None] for o in saem] + [['item', it['id'], 'uso', 'poe', uso]]
+
+
+def _velhas(E, lid):
+    """{categoria: [ids da prateleira, da mais velha para a mais nova]}: a mais velha é a que entrou primeiro no Livro de Itens (o número menor)"""
+    out = {}
+    for i, it in sorted(prateleira(E, lid).items(), key=lambda x: (int(''.join(c for c in x[0] if c.isdigit()) or 0), x[0])): out.setdefault(it['cat'], []).append(i)
+    return out
+
+
+def freguesia(E, lids=None):
+    """A FREGUESIA DA SEMANA (a resposta 4a do turno 30; roda no primeiro dia de cada semana, no fim do querer da semana do gente.py, depois que os ferreiros forjaram):
+    cada loja vende UMA peça de cada categoria em que a prateleira passou do alvo (lugar.alvo_pecas), a mais velha primeiro, a quem do lugar tem a prata do preço
+    (`freguesa`). A prata sai do bolso de quem compra e entra no caixa da loja, por evento "querer" (o do querer da semana: o mundo andando
+    sozinho, que o RETOMAR não lista como fato do turno); a peça ganha dono e, se é melhor que a que a pessoa usa ali,
+    vai para o uso (`_veste`). Sem quem pague, a peça fica. A prata do mundo não nasce nem some. Devolve a lista do que se vendeu: [{lugar, item, quem, prata, veste}]."""
+    if estado.luta_aberta(E): return []                     # com uma luta aberta, o mundo não negocia (o gravador recusaria)
+    feitas = []
+    for lid in sorted(lids if lids is not None else E['lugares']):
+        if lid not in E['lugares'] or not tem_mercado(E, lid): continue
+        alvo_ = alvo_pecas(E, lid); velhas = _velhas(E, lid)
+        for cat in sorted(velhas):
+            if len(velhas[cat]) <= int(alvo_.get(cat, 0)): continue
+            iid = velhas[cat][0]; it = E['itens']['itens'][iid]; pid = freguesa(E, lid, it)
+            if pid is None: continue                        # ninguém tem a prata do preço: a peça fica
+            p = E['gente'][pid]; prata = preco_peca(it); ve = _veste(E, pid, it)
+            ef = [['pessoa', pid, 'moedas', 'soma', -prata], ['estoque', lid, 'prata', 'soma', prata], ['item', iid, 'dono', 'poe', pid],
+                  ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} comprou {_em(E, lid)}, por {_m(prata)} de prata"]] + ve
+            estado.aplica(E, 'querer', ef, onde=lid, quem=[pid], texto=f"{p['nome']} compra {_diz_peca(it)} da prateleira {estado.de(E, lid)}, por {_m(prata)} de prata" + (', e a põe em uso' if ve else ''))
+            if ve:
+                for mod in estado.modulos('vestiu'): mod.vestiu(E, pid, iid)      # depois de pôr a peça em uso, o que os módulos fazem com isso (a peça maldita: a pessoa não sabe)
+            feitas.append(dict(lugar=lid, item=iid, quem=pid, prata=prata, veste=bool(ve)))
+    return feitas
 
 
 # ---------- a virada do dia ----------
