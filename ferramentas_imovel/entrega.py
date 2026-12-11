@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Monta a pasta de entrega e as folhas de conferencia.
-uso: entrega.py montar | folha_fotos | quadros_videos | medir
+uso: entrega.py montar [destino] | folha_fotos | quadros_videos | medir
+montar: copia os finais para <destino>/{fotos,antes_depois,videos_4k,videos_1080}.
+Regra do corretor: o destino e a pasta "melhorados" DENTRO da pasta dos originais do imovel,
+ex.: D:\\videos\\originais\\ataides\\melhorados (nunca uma arvore "melhorados" separada).
+Sem destino, usa <pasta>/entrega.
 """
 import sys, os, json, glob, shutil, subprocess, tempfile
 import numpy as np, cv2
@@ -96,8 +100,9 @@ def quadros_videos(h=900):
             cv2.imwrite(out, sheet, [cv2.IMWRITE_JPEG_QUALITY, 88])
             print(' ', out, sheet.shape)
 
-def montar():
-    e = f'{B}/entrega'
+def montar(destino=None):
+    e = destino or f'{B}/entrega'
+    print('destino:', e)
     os.makedirs(e+'/fotos', exist_ok=True); os.makedirs(e+'/videos_4k', exist_ok=True)
     os.makedirs(e+'/videos_1080', exist_ok=True); os.makedirs(e+'/antes_depois', exist_ok=True)
     for n in FOTOS:
@@ -119,4 +124,4 @@ if __name__ == '__main__':
     if cmd == 'folha_fotos': folha_fotos(which=sys.argv[2] if len(sys.argv) > 2 else 'tratada')
     elif cmd == 'medir': medir()
     elif cmd == 'quadros_videos': quadros_videos()
-    elif cmd == 'montar': montar()
+    elif cmd == 'montar': montar(sys.argv[2] if len(sys.argv) > 2 else None)
