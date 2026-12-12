@@ -177,7 +177,7 @@ def _ps(nome, frase, luta=None, oficio=None, motor=None):
 PASSIVAS = {
     # as Comuns
     'olho_oficina': _ps('Olho de Oficina', 'lê à vista a categoria e a durabilidade de uma peça'),
-    'mao_vila': _ps('Mão de Vila', 'o conserto devolve 7 por bloco, não 5 (com a ferramenta de mão de reparo, vale o maior)', oficio=dict(conserto_bloco=7)),
+    'mao_vila': _ps('Mão de Vila', 'o conserto devolve 7 por bloco, não 5; com o remendo de uma ferramenta, ou a Mão de Reparo, vale o maior', oficio=dict(conserto_bloco=7)),
     'pedra_lembra': _ps('Pedra que Lembra', 'o feitiço de grau 1 grava com um bloco a menos', oficio=dict(blocos_menos_g1=1)),
     'olho_runa': _ps('Olho de Runa', 'sabe à vista se a peça tem encanto, e de que grau'),
     'posto': _ps('O Posto', '+2 na coragem onde serve', luta=dict(coragem=2)),

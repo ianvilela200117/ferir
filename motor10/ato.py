@@ -112,7 +112,8 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         if porque and para: break
     if feitos:                                              # (a parte 2, fase 4) o fim do ato: o mundo olha o personagem (a oferta vai à caixa e à mesa)
         import classe
-        classe.fim_do_ato(E, [pid] + list(com))
+        E.setdefault('_ditos', []).extend(classe.fim_do_ato(E, [pid] + list(com)))      # (a conferência do Dia 122) a linha "O MUNDO RECONHECE" sai no fim do
+        # comando, logo antes da última linha (o ultima_linha); antes ela se perdia aqui, e a obra que fechava o ato não a dizia mais (a oferta já estava aberta)
     return feitos, porque
 
 
@@ -539,11 +540,13 @@ def ultima_linha(E, pid, prata=None):
     antes dela: o da luta só volta ao estado quando ela acaba). De quem MORREU, só a hora e a morte. Se quem agiu não é o personagem, uma segunda linha diz como ficou o
     personagem, que esperava: o tempo passa para ele também."""
     p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}')
-    if estado.luta_aberta(E): return f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
+    ditos = E.pop('_ditos', None) or []                     # (a conferência do Dia 122) o que o fim do ato disse (a oferta de classe que abriu), uma vez, logo ANTES
+    # da última linha: a última segue sendo a hora e o estado; de quem morreu, só a hora e a morte (sem o que o ato disse)
+    if estado.luta_aberta(E): return '\n'.join(ditos + [f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"])
     diz = lambda x: f"PV {x['pv']}/{estado.pv_max(x)} · {corpo.diz(x)} · {mil(x['moedas'])} de prata"
     L = [f"{estado.quando(E)} · " + (f"{p['nome']} {estado.morte_diz(E, p)}" if p['estado'] != 'vivo' else diz(p))]
     if eu and eu != pid and E['gente'][eu]['estado'] == 'vivo': L.append(f"{E['gente'][eu]['nome']}, que esperava: {diz(E['gente'][eu])}")
-    return '\n'.join(L)
+    return '\n'.join((ditos if p['estado'] == 'vivo' else []) + L)
 
 
 if __name__ == '__main__':

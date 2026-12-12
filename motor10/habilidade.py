@@ -1863,7 +1863,7 @@ def _da_classe(E, p, r):
     for c in ('classe', 'classe2'):
         x = p.get(c)
         if isinstance(x, dict) and (x.get('chave') == X or X in (x.get('linha') or [])) and x.get('apagada'): return f" (dorme: a classe apagada, {nm})"
-    return f" (da classe {nm})"
+    return f" (da classe {estado.de_nome(nm)})"            # (a conferência do Dia 122) "(da classe do Malhador)", e não "(da classe o Malhador)"
 
 
 def voce(E):

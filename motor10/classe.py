@@ -381,7 +381,8 @@ def _abre_oferta(E, pid, chave, segunda=False, prova=False):
     import caixa
     p = E['gente'][pid]; r = rec(E, chave); dia = _hoje(E)
     ef = _oferta_ef(E, pid, chave, prova=prova, segunda=segunda)
-    pede = (TC.SECRETA_FRASE if r.get('secreta') else f"que aceite {r['nome']} ({r['raridade']}{', a segunda classe' if segunda else ''}): o mundo o reconhece")
+    # (a conferência do Dia 122) a secreta na caixa: "Pedra Velha pede que aceite o que mudou: algo mudou em você" (antes: "Pedra Velha pede algo mudou em você")
+    pede = (f"que aceite o que mudou: {TC.SECRETA_FRASE}" if r.get('secreta') else f"que aceite {r['nome']} ({r['raridade']}{', a segunda classe' if segunda else ''}): o mundo o reconhece")
     xid = None
     if caixa.tem(E):
         lv = _letras_voto(r)
@@ -417,7 +418,8 @@ def oferta_texto(E, pid, chave):
     g = TC.entra_grau(r); topo = TC.teto_assin(r, None, segunda=sg)
     cab = f"{TC.SECRETA_FRASE.upper()}: " if r.get('secreta') else ''
     L = [f"{cab}{_g(r['nome'])} ({r['raridade']}{', a SEGUNDA classe: as assinaturas param no Mestre' if sg else ''}): {r.get('frase') or ''}".rstrip(': ')]
-    L.append(f"Dá: {', '.join(_assin_nomes(r))} (entram no {H.GRAUS[g]}, sobem até o {H.GRAUS[topo]}, e não ocupam vaga)"
+    um = len(r['assin']) == 1                               # (a conferência do Dia 122) a concordância: "o Malho Quente (entra no Iniciante, sobe até o Perito, e não ocupa vaga)"
+    L.append(f"Dá: {', '.join(_assin_nomes(r))} ({'entra' if um else 'entram'} no {H.GRAUS[g]}, {'sobe' if um else 'sobem'} até o {H.GRAUS[topo]}, e não {'ocupa' if um else 'ocupam'} vaga)"
              + (f"; e {', '.join(TC.PASSIVAS[x]['nome'] + ' (' + TC.PASSIVAS[x]['frase'] + ')' for x in r['passivas'] if x in TC.PASSIVAS)}" if r['passivas'] else '')
              + (f"; {r['liga_frase']}" if r.get('liga_frase') else ''))
     custo = [f"a fraqueza: {(r.get('fraqueza') or {}).get('frase', '—')}"]
@@ -516,7 +518,8 @@ def efeitos_aceita(E, pid, chave, campo=None, voto=None, ja=()):
         if fams: ef.append(['pessoa', pid, f'maestria.{fams[0]}', 'soma', TC.PRECO_LENDARIA])
     if TC.FAMA.get(r['raridade']): ef += dons.fama(E, pid, TC.FAMA[r['raridade']])
     if chave in of: of.pop(chave); ef.append(['pessoa', pid, 'marca.ofertas', 'poe', of])
-    if TC.RAR_N[r['raridade']] >= TC.RAR_N['Rara']:
+    # (a conferência do Dia 122) a secreta não vira notícia (32.14): o nome dela chegava à mesa do jogador ("Duarte é agora o Talhante da Verdade")
+    if TC.RAR_N[r['raridade']] >= TC.RAR_N['Rara'] and not r.get('secreta'):
         ef += noticias.nova(E, estado.onde(E, pid), f"{p['nome']} é agora {r['nome']}", peso=2 if r['raridade'] in ('Rara', 'Épica') else 3, tags=('classe',),
                             janela=r['raridade'] in ('Única', 'Lendária'), ja=list(ja) + ef, quem=pid)
     return ef
@@ -777,7 +780,8 @@ def degrau(E, pid, campo='classe'):
     plenas = _m(p).get('plenas') if isinstance(_m(p).get('plenas'), dict) else {}
     if n == 2 and x['chave'] not in plenas:
         if TC.FAMA.get(r['raridade']): ef += dons.fama(E, pid, TC.FAMA[r['raridade']])
-        ef += noticias.nova(E, estado.onde(E, pid), f"{p['nome']} é {r['nome']} pleno", peso=2, tags=('classe',), ja=ef, quem=pid)
+        if not r.get('secreta'):                            # (a conferência do Dia 122) a secreta não vira notícia (32.14); e a concordância: "a Sangradeira plena"
+            ef += noticias.nova(E, estado.onde(E, pid), f"{p['nome']} é {r['nome']} {'plena' if r['nome'].startswith('a ') else 'pleno'}", peso=2, tags=('classe',), ja=ef, quem=pid)
         ef.append(['pessoa', pid, 'marca.plenas', 'poe', dict(plenas, **{x['chave']: dia})])
     estado.aplica(E, 'classe', ef, onde=p['lugar'], quem=[pid], texto=f"{p['nome']}: {r['nome']} {TC.DEGRAUS[n]}")
     return f"{p['nome']}: {r['nome']}, agora {TC.DEGRAUS[n]}." + (f" Sobem com ela: {', '.join(sobem)}." if sobem else '')
@@ -973,7 +977,9 @@ def _caminho_papel(p):
     if ps in PAPEL_CAMINHO: return PAPEL_CAMINHO[ps]
     if ps == 'criança': return None
     cs = [c for c in TT.CAMINHOS if c in TC.ARMAS] if ps in PAPEL_ARMA else list(TT.CAMINHOS)
-    return max(cs, key=lambda c: (_mao(p, c), -TT.CAMINHOS.index(c)))
+    c = max(cs, key=lambda c: (_mao(p, c), -TT.CAMINHOS.index(c)))
+    if ps in PAPEL_ARMA and _mao(p, c) < 2 and p.get('tradicao') in TT.CAMINHOS: return p['tradicao']      # (a conferência do Dia 122) o de arma sem mão de arma que tem
+    return c                                                # tradição (o mago e o clérigo aventureiros): o caminho é a tradição, e o rival novato ganha a Comum dela (8.9)
 
 
 def _comum(p, c):
@@ -1541,7 +1547,9 @@ def linha(E, pid):
             n, falta = _degrau_falta(E, pid, campo)
             t += f" · para {TC.DEGRAUS[n]}: {', '.join(falta) or 'pronto (classe.py degrau)'}"
         out.append(t)
-    return '\n'.join(out) if out else f"CLASSE: nenhuma (o mundo reconhece quando as chaves fecham)"
+    if out: return '\n'.join(out)
+    if _abertas(E, pid): return "CLASSE: nenhuma ainda (o mundo já reconheceu: a oferta está aberta)"      # (a conferência do Dia 122) com a OFERTA ABERTA logo abaixo
+    return "CLASSE: nenhuma (o mundo reconhece quando as chaves fecham)"
 
 
 def _abertas(E, pid):

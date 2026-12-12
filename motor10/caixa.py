@@ -106,7 +106,12 @@ def pergunta(E, xid):
 def linhas(E):
     ab = abertos(E); hoje = E['relogio']['dia']
     return [f"- {xid} · {_de_quem(E, x['de'])} pede {x['pede']} · prazo: Dia {x['prazo']} ({'HOJE' if x['prazo'] == hoje else 'amanhã' if x['prazo'] == hoje + 1 else f'em {x['prazo'] - hoje} dias'}) · "
-            + ' · '.join(f"**{k})** {v}" for k, v in x['opcoes'].items()) + f" · calar: {x['padrao']}" + (f" · ({x['motivo']})" if x.get('motivo') else '') for xid, x in ab]
+            + ' · '.join(f"**{k})** {v}" for k, v in x['opcoes'].items()) + f" · calar: {x['padrao']}" + (f" · ({_motivo(x)})" if x.get('motivo') else '') for xid, x in ab]
+
+
+def _motivo(x):
+    """(a conferência do Dia 122) a oferta de classe sai inteira uma vez na mesa (32.14), no bloco "A oferta" do classe.py: aqui, só o apontador"""
+    return 'o que dá e o que custa: em **A oferta**' if x.get('classe') and not x.get('encomenda') else x['motivo']
 
 
 def mesa(E):
