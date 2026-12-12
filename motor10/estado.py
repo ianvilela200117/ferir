@@ -1283,9 +1283,11 @@ HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada')         # só nestes eventos a 
 # (9.5, com os tipos que o motor usa de fato) em que eventos cada verbo de habilidade entra: a marca e a de dia usada, nas cenas com risco (a luta, a obra que remata, a fala,
 # o tratamento) e na subida; o feito, nas cenas que podem ter dureza 5 (a luta, a obra, a fala); o grau, só na subida (o evento "habilidade") e na mão do Mestre; nascer e
 # esquecer, nos eventos das origens (o estalo e o legado vão no evento da luta; o livro, no do estudo). Fora do "mestre", a marca de uma cena vai de 0 a 6 por habilidade e por
-# pessoa, e o feito é um só (os freios 2 e 6 no gravador).
-HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre')
-HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre')
+# pessoa, e o feito é um só (os freios 2 e 6 no gravador). (Fase 4, as assinaturas comuns de trabalho) a marca e o feito também nas cenas delas: o conserto da bancada
+# ("consertar", a Mão de Reparo), o ajuste sob medida ("ajustar", o Ajuste Fino), a gravação ("encantar", o Traço Fiel) e a leva ("alquimia", a Medida Certa). A janela do Ler a
+# Peça e o estudo do Risco do Talho marcam no evento "forjar" (a cena do ofício da forja, como o calor do Malho Quente); o "habilidade" segue sem feito (é a subida, não a cena).
+HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia')
+HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia')
 HAB_SOBE_EVENTOS = ('habilidade', 'mestre')
 HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar', 'classe_mundo')      # (o conserto da fase 4) classe_mundo: a gente que toma ou perde a classe sozinha
 HAB_COPIA_EVENTOS = ('habilidade', 'mestre')

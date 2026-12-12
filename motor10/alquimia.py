@@ -66,7 +66,8 @@ def _mat(d): return ', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in d.items
 def pede(E, pid, pocao, cat):
     """o que a leva pede e a conta de hoje, sem abrir nada"""
     c = confere(pocao, cat); p = oficio._vivo(E, pid); mat = materia_leva(pocao, c); carga = p.get('carga', {}); v = oficio.banca(E, p['lugar'], 'alquimia')
-    rende = '1 remédio' if pocao == 'remédio' else tantos(W.DOSES, 'dose') if c <= M.POCAO_ATE else tantos(W.ELIXIRES, 'elixir', 'elixires')
+    mc = medida_certa(E, pid) if pocao != 'remédio' else 0      # (Fase 4) a Medida Certa: a leva rende mais (quem não a tem: a linha de sempre)
+    rende = ('1 remédio' if pocao == 'remédio' else tantos(W.DOSES + mc, 'dose') if c <= M.POCAO_ATE else tantos(W.ELIXIRES + mc, 'elixir', 'elixires')) + (f" (a Medida Certa: +{mc}; a aguada não)" if mc else '')
     L = [f"leva de {nome_pocao(pocao, c)} · {tantos(O.blocos(c), 'bloco pesado', 'blocos pesados')} de botica · rende {rende}",
          'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f' · e um núcleo {T.CATS[c]}' if O.pede_nucleo(c) else '')]
     if v is None: L.append(f"{E['lugares'][p['lugar']]['nome']} não tem botica: a leva não abre.")
@@ -107,13 +108,15 @@ def remata(E, o):
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
         elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)} (aguada)"
         else:
-            n = W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES
+            mc = medida_certa(E, pid)                        # (Fase 4) a MEDIDA CERTA: +N na leva de poção (e de elixir), nunca no remédio nem na aguada
+            n = (W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES) + mc
             if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}"
             else:
                 for _ in range(n):
                     x = item('elixir', sai, pocao=pocao, dono=pid, feito_por=pid, dia=dia); x['historia'].append(f"Dia {dia}: {p['nome']} fez {estado.em(E, lid)}" + (f', com {nuc}' if nuc else ''))
                     ef.append(['item', 'nasce', x]); nascem.append(x)
                 rende = f"{tantos(n, 'elixir', 'elixires')} de {M.POCOES[pocao].replace('poção de ', '')} {T.CATS[sai]}"
+            if mc: rende += f" (a Medida Certa: +{mc})"
         for grau, quer in sorted(O.FEITO_OBRA.items()):                     # o feito: uma leva nascida da categoria certa (ou melhor)
             if sai >= quer and p.get('marca', {}).get('feito_alquimia', 0) < grau: ef.append(['pessoa', pid, 'marca.feito_alquimia', 'poe', grau])
     if nid: ef.append(['item', nid, 'some'])
@@ -125,6 +128,9 @@ def remata(E, o):
         xp = nivel.feito(E, pid, [nivel.nivel_obra(sai, primeira=nivel.primeira_obra(p, sai))], 'alquimia', 'a leva', ja=ef); ef += xp
         fr_n = nivel.frase(E, pid, xp)                      # (o conserto da fase 3) a frase da subida e do dom que acordou
         if nivel.primeira_obra(p, sai): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
+    import habilidade
+    if habilidade._reg(E, pid, 'medida_certa'):            # (Fase 4) a marca da Medida Certa: toda leva de quem a tem é a cena (a dureza, pela chance de não acertar)
+        ef += habilidade.marca_obra(E, pid, dict(usou=[('medida_certa', 1)]), 1 - k['acerta'], venceu=fim == 'acertou', oficio='alquimia', lid=lid, obra='uma leva')
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} acerta {o.get('nome', 'a leva')} ({conta_txt}): {rende}"
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
@@ -133,7 +139,14 @@ def remata(E, o):
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
     gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
     out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else ''), oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também, com o ponto antes dela
+    out += ''.join(f"\n{x}" for x in habilidade.sobe(E, pid, 'medida_certa'))      # (Fase 4) quem não tem a Medida Certa: nada
     return dict(obra=oid, fim=fim, item=ids[0] if ids else None, itens=ids, rolagem=r, texto=out)
+
+
+def medida_certa(E, pid):
+    """(Fase 4) as doses (ou os elixires) a mais da MEDIDA CERTA de quem faz a leva (o catálogo: 0, 0, 1, 1, 1, 2); 0 sem ela"""
+    import habilidade, tabelas_habilidades as H
+    r = habilidade._reg(E, pid, 'medida_certa'); return H.num('medida_certa', 'pocoes', habilidade.grau_de(r)) if r else 0
 
 
 # ---------- beber fora da luta ----------

@@ -36,6 +36,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 oficio.py larga OBRA                            abandona a obra (a matéria que já foi ao fogo se perde; o núcleo fica)
   python3 oficio.py consertar ITEM [pontos=N] [pago]      devolve durabilidade: você na bancada, ou `pago` à oficina do lugar
   python3 oficio.py ajustar ITEM [para=ID] [blocos=N]     sob medida para alguém que está aqui (sem para: para você)
+  python3 oficio.py ajustar ITEM [para=ID] chance         (Fase 4) a conta do ajuste SEM ABRIR NADA: os blocos, o grau, o teste e as três chances (com a mão de medida e o Ajuste Fino)
   python3 oficio.py jornal N [oficio=forja|couro|alquimia|encanto|fé]    N blocos de bancada a serviço do lugar (a oficina, a botica, a mesa de runas ou o santuário;
                                                           ele paga o seu salário por bloco, até a jornada:
                                                           2 blocos pagos por dia, contados junto com o `ato.py trabalhar`; depois disso a bancada é sua, sem paga)
@@ -471,6 +472,7 @@ def diz_valor(c):
 
 def diz_conta(c, pouco='sai uma abaixo', perde='perde tudo', banca='oficina'):
     partes = f"maestria {c['maestria']} + Afinidade {c['afinidade']} + {banca} {c['oficina']} + preparo {c['preparo']}" + (f" + ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + (f" − {-c['pena']} do corpo" if c['pena'] else '')
+    partes += (f" + mão de medida {c['medida']}" if c.get('medida') else '') + (f" + o Ajuste Fino {c['fino']}" if c.get('fino') else '')      # (Fase 4) o ajuste: a conta_ajuste
     return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}"
 
 
@@ -1026,10 +1028,27 @@ def consertar(E, pid, iid, pontos=None, pago=False):
         antes = i * pb; agora = min(pb, q - antes); un = math.ceil((antes + agora) / O.CONSERTO_MATERIA) - math.ceil(antes / O.CONSERTO_MATERIA)
         return [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', tb]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
     antes = it['dur'][0]; tinha = p.get('carga', {}).get(chave, 0)
+    import habilidade, tabelas_habilidades as TH
+    errar = _errar_conserto(E, pid, cat, of, lid) if habilidade._reg(E, pid, 'reparo') else None      # (Fase 4) a dureza do conserto da Mão de Reparo, contada ANTES dos blocos
     n, pq = ato.passa(E, pid, math.ceil(q / pb), 'consertar', esforco='pesado', mais=mais, texto=f"{p['nome']} conserta {it['nome']}")
     it = E['itens']['itens'][iid]; p = E['gente'][pid]; feito = it['dur'][0] - antes
+    hab = ''
+    if errar is not None and n and p['estado'] == 'vivo':   # (Fase 4) A MÃO DE REPARO MARCA: a cena é o conserto do dia (a dureza, a maior do dia; os usos, os blocos)
+        d = TH.dureza(errar); venceu = not pq and feito >= q
+        q_ = habilidade.olhando(E, pid, lid, of) if venceu and d >= 5 else None
+        ef = habilidade.marca_dia(E, pid, 'reparo', d, n, venceu, f"consertou com {habilidade.nome('reparo')} uma peça de dureza {d}", diante=q_['nome'] if q_ else None)
+        if ef: estado.aplica(E, 'consertar', ef, onde=p['lugar'], quem=[pid], texto=f"{p['nome']}: {habilidade.nome('reparo')} no conserto de {it['nome']} (dureza {d})")
+        hab = ''.join(f'\n{x}' for x in habilidade.sobe(E, pid, 'reparo')); p = E['gente'][pid]
     return dict(pontos=feito, custo=0, feitos=n, parou=pq, texto=f"{p['nome']} conserta {it['nome']}: {tantos(feito, 'ponto')} em {tantos(n, 'bloco')}, com {tinha - p.get('carga', {}).get(chave, 0)} de {_mat(chave)}" + (f" (o remendo: {pb} por bloco)" if pb != O.CONSERTO_BLOCO else '') + f". Durabilidade {it['dur'][0]}/{it['dur'][1]}"
-                + sobe(E, pid, of) + (f'. PAROU: {pq}' if pq else '.') + sobra)
+                + sobe(E, pid, of) + (f'. PAROU: {pq}' if pq else '.') + sobra + hab)
+
+
+def _errar_conserto(E, pid, cat, of, lid):
+    """(Fase 4) a dureza do conserto (a Mão de Reparo não tem teste: vale a dureza do trabalho que ela serve): a chance de uma obra desta categoria sair abaixo dela ou se perder,
+    hoje e aqui (a Lei do Valor na forja e no couro; a conta do teste nos outros ofícios)"""
+    if of in O.VALOR_OFICIOS:
+        c = valor(E, pid, cat, of, lid); return sum(q for k, q in c['chances'].items() if k is None or k < cat)
+    return 1 - conta(E, pid, cat, of, lid)['acerta']
 
 
 def conserto_bloco(E, pid, oficio='forja'):
@@ -1076,17 +1095,48 @@ def ajustar(E, pid, iid, para=None, blocos=None):
     return R
 
 
+def conta_ajuste(E, pid, cat, oficio='forja', lid=None):
+    """a conta do teste do ajuste (contra 22 + 6 por categoria), com a MÃO DE MEDIDA de uma ferramenta em uso (fase 1a: +2) e o AJUSTE FINO (fase 2: soma no teste). (Fase 4) As
+    três chances saem já com eles (antes, ficavam as de sem eles: ninguém as lia no ajuste; agora a marca do Ajuste Fino e o `ajustar ... chance` as leem)"""
+    import habilidade
+    c = conta(E, pid, cat, oficio, lid, contra=O.ajuste_contra(cat))
+    c['medida'] = O.MEDIDA_TESTE if efeitos_em_uso(E, pid, oficio).get('mao_de_medida') else 0
+    c['fino'] = habilidade.ajuste(E, pid)[1]
+    x = c['medida'] + c['fino']
+    if x: c['mais'] += x; c['soma'] += x; c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'])
+    return c
+
+
+def ajuste_chance(E, pid, iid, para=None):
+    """(Fase 4) a conta do ajuste SEM ABRIR NADA (como o `pede` da forja): os blocos, o grau que ele grava, o teste e as três chances (acerta, não assenta, estraga), com a mão de
+    medida e o Ajuste Fino; tudo o que o `ajustar` confere antes, conferido aqui também"""
+    p = _vivo(E, pid); lid = p['lugar']; alvo = para or pid; a = _vivo(E, alvo); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
+    if it['tipo'] not in PECAS: sys.exit(f"{it['nome']} não é peça que se ajuste")
+    if oficina(E, lid) is None: sys.exit(f"{E['lugares'][lid]['nome']} não tem oficina: não se ajusta aqui")
+    if a['lugar'] != lid: sys.exit(f"{a['nome']} não está aqui: o ajuste pede o corpo de quem vai usar a peça")
+    if it.get('dono') not in (pid, alvo): sys.exit(f"{it['nome']} não é de {p['nome']}" + (f" nem de {a['nome']}" if alvo != pid else ''))
+    of = oficio_de(it); g = O.ajuste_grau(mao(p, of))
+    if g < T.SOB_MEDIDA_GRAUS[0]: sys.exit(f"ajustar pede pelo menos mão de {T.MAESTRIAS[2]} em {of}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, of)]}")
+    import habilidade
+    c = conta_ajuste(E, pid, it['cat'], of, lid); bl = ajuste_blocos(E, pid, it['cat'], of); fb = habilidade.ajuste(E, pid)[0]
+    sm = it.get('sob_medida') if isinstance(it.get('sob_medida'), dict) else None
+    return (f"Ajustar {_peca(it)} para {a['nome']} (sem abrir nada) · ofício: {of} · {tantos(bl, 'bloco pesado', 'blocos pesados')} de bancada"
+            + (f" (o Ajuste Fino: −{fb})" if fb else '') + f"; grava o grau {g} (a sua mão de {T.MAESTRIAS[mao(p, of)]} em {of})"
+            + (f"; hoje ela é sob medida de {sm.get('dono')}, grau {sm.get('grau')}" if sm else '') + '\n'
+            + 'O teste, hoje e aqui: ' + diz_conta(c, pouco='não assenta (fica como estava)', perde=f'sai errado (−{O.AJUSTE_ESTRAGO} de durabilidade)'))
+
+
 def _remata_ajuste(E, o):
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; lid = o['lugar']; of = o['oficio']
     solto = _ajuste_solto(E, o)
     if solto:
         estado.aplica(E, 'ajustar', [['obra', oid, 'fecha']], onde=lid, quem=[pid], texto=f"o ajuste {oid} se desfaz: {solto}")
         return dict(obra=oid, fim='desfeito', item=o['item'], rolagem=None, texto=f"O ajuste {oid} se desfaz: {solto}.")
-    it = E['itens']['itens'][o['item']]; a = E['gente'][o['para']]; cat = it['cat']; grau = O.ajuste_grau(mao(p, of)); c = conta(E, pid, cat, of, lid, contra=O.ajuste_contra(cat))
-    medida = O.MEDIDA_TESTE if efeitos_em_uso(E, pid, of).get('mao_de_medida') else 0       # (fase 1a) a MÃO DE MEDIDA: +2 no teste do ajuste
+    it = E['itens']['itens'][o['item']]; a = E['gente'][o['para']]; cat = it['cat']; grau = O.ajuste_grau(mao(p, of))
+    c = conta_ajuste(E, pid, cat, of, lid); medida = c['medida'] + c['fino']      # (fase 1a) a MÃO DE MEDIDA: +2 no teste; (fase 2) o Ajuste Fino soma no teste
     import habilidade
-    medida += habilidade.ajuste(E, pid)[1]                   # (fase 2) o Ajuste Fino soma no teste
-    if medida: c['mais'] += medida; c['soma'] += medida
+    sm = it.get('sob_medida') if isinstance(it.get('sob_medida'), dict) else {}
+    ja_era = sm.get('id') == o['para'] and isinstance(sm.get('grau'), int) and sm['grau'] >= grau      # (Fase 4) refazer o ajuste que a peça já tem (o mesmo dono, o grau igual ou maior) não dá marca
     r = teste.rola(E, f"ajustar {it['nome']} para {a['nome']}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(E['gente'][pid], c), **({'dom': c['oculto']} if c['oculto'] else {}))
     margem = r['total'] - r['contra']; ef = [['obra', oid, 'fecha']]; _faixa_do_dom(r, c, margem); conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if talento.decidiu(r): ef += talento.mostra(E, pid)
@@ -1101,8 +1151,12 @@ def _remata_ajuste(E, o):
     else:
         fim = 'estragou'; txt = f"o ajuste de {it['nome']} sai errado ({conta_txt}): a peça perde {O.AJUSTE_ESTRAGO} de durabilidade"
         ef.append(['item', o['item'], 'dur', 'soma', -O.AJUSTE_ESTRAGO])
+    if habilidade._reg(E, pid, 'ajuste_fino') and not ja_era:      # (Fase 4) a marca do Ajuste Fino (a cena: o ajuste; a dureza, pela chance de não acertar, com ele e a mão de medida)
+        ef += habilidade.marca_obra(E, pid, dict(usou=[('ajuste_fino', 1)]), 1 - c['acerta'], venceu=fim == 'acertou', oficio=of, lid=lid, obra='um ajuste')
     estado.aplica(E, 'ajustar', ef, onde=lid, quem=[pid], texto=txt)
-    return dict(obra=oid, fim=fim, item=o['item'], rolagem=r, texto=_cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, oficina {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + (f", mão de medida {medida}" if medida else '') + ")\n" + txt + '.', _diz_dom(E, pid, r)))      # (o conserto H) o dom pelo _cola
+    sb = habilidade.sobe(E, pid, 'ajuste_fino')              # (Fase 4) a subida, depois do evento do ajuste (quem não tem o Ajuste Fino: nada)
+    return dict(obra=oid, fim=fim, item=o['item'], rolagem=r, texto=_cola(teste.diz(E, r) + f"\n  (o +{c['mais']}: maestria {c['maestria']}, oficina {c['oficina']}, preparo {c['preparo']}" + (f", ferramenta {c['ferramenta']}" if c.get('ferramenta') else '') + (f", mão de medida {c['medida']}" if c['medida'] else '') + (f", o Ajuste Fino {c['fino']}" if c['fino'] else '') + ")\n" + txt + '.', _diz_dom(E, pid, r))      # (o conserto H) o dom pelo _cola
+                + ''.join(f'\n{x}' for x in sb))
 
 
 # ---------- o jornal: a bancada a serviço da oficina do lugar ----------
@@ -1324,11 +1378,11 @@ def _vale_no_nivel(E, pid, k, cat, cheio=False):
 
 def _diz_cabem_luta(E, pid, it, iid=None):
     """(fase 1b) o que cabe numa peça de luta: o número na categoria dela e o cheio (o da de cima), a força, a medida do contrato e o que vale no nível do dono"""
-    L = []; cat = it['cat']
+    L = []; cat = it['cat']; tl = E['gente'][pid].get('talhos') or []      # (Fase 4) o livro de talhos do Risco do Talho: só o rótulo (a porta e o que cabe não mudam)
     for k in efeitos_que_cabem(it):
         x = TE.EFEITOS[k]; num = x['tipo'] == 'numero'
         L.append(f"- {x['nome']} (`{k}`), {TE.forca(k, cat)}: {TE.frase(k, cat).split(': ', 1)[1]}" + (f"; cheio, {TE.diz_valor(k, TE.valor(k, cat, True))}" if num else '')
-                 + (' (pede contra=bicho|morto|povo|gente|dragão)' if k == 'cacadora' else '') + _vale_no_nivel(E, pid, k, cat))
+                 + (' (pede contra=bicho|morto|povo|gente|dragão)' if k == 'cacadora' else '') + _vale_no_nivel(E, pid, k, cat) + (' (do seu livro de talhos)' if k in tl else ''))
     if it.get('degrau') and not _tem_emprestado(it):
         mais = [k for k in efeitos_que_cabem(it, emprestado=True) if k not in efeitos_que_cabem(it)]
         if mais: L.append('- com o DEGRAU EMPRESTADO (`emprestado`; só um, e só em peça de até 3 efeitos): ' + ', '.join(f"{TE.EFEITOS[k]['nome']} (`{k}`)" for k in mais))
@@ -1533,8 +1587,10 @@ def ver(E, pid):
     L.append(f"- o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, em prata inteira (arredonda para cima: um ponto de uma espada Comum custa {O.conserto_pago(0, 1)} de prata), "
              f"e um bloco de espera por peça (a cada {O.PAGO_BLOCO} pontos ou parte): mandar consertar quatro peças leva quatro blocos")
     g = O.ajuste_grau(mao(p)); medida = bool(fx.get('mao_de_medida'))
+    import habilidade; fb, ft = habilidade.ajuste(E, pid)     # (Fase 4) o Ajuste Fino na linha (quem não o tem: a linha de sempre)
     L.append('- ajustar (sob medida): ' + (f'grau {g}; de {ajuste_blocos(E, pid, 0)} (Comum) a {ajuste_blocos(E, pid, O.FORJA_ATE)} blocos ({T.CATS[O.FORJA_ATE]}) e um teste contra {O.AJUSTE_BASE} + {O.TESTE_CAT} por categoria'
-                                         + (f' (a mão de medida da sua ferramenta: metade dos blocos, para cima, e +{O.MEDIDA_TESTE} no teste)' if medida else '') if g else f'pede mão de {T.MAESTRIAS[2]}'))
+                                         + (f' (a mão de medida da sua ferramenta: metade dos blocos, para cima, e +{O.MEDIDA_TESTE} no teste)' if medida else '')
+                                         + (f" (o Ajuste Fino: {'−' + str(fb) + ' bloco' + ('s' if fb != 1 else '') + ', no mínimo 1, e ' if fb else ''}+{ft} no teste; `oficio.py ajustar ITEM chance` diz a conta)" if ft else '') if g else f'pede mão de {T.MAESTRIAS[2]}'))
     L.append(f"- jornal: {M.SALARIO[O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))]} de prata por bloco de bancada a serviço da oficina (paga-se pelo que a mão vale: {O.jornal_grau(mao(p), p.get('grau_oficio', 'diarista'))}), até a jornada ({M.JORNADA} blocos pagos por dia; hoje: {ato.jornada(E, pid)}) (`oficio.py jornal N`)")
     return L
 
@@ -1579,6 +1635,7 @@ def main(a=None):
     elif pos[0] == 'continua': out = continua(E, pid, pos[1] if len(pos) > 1 else None, blocos=inteiro('blocos'))['texto']
     elif pos[0] == 'larga': out = larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual obra largar (o id dela: `oficio.py ver` mostra)', 'larga o0001'))['texto']
     elif pos[0] == 'consertar': out = consertar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça consertar (o id dela)', 'consertar i0007 pago'), pontos=inteiro('pontos'), pago='pago' in pos[2:])['texto']
+    elif pos[0] == 'ajustar' and 'chance' in pos[2:]: print(ajuste_chance(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça ajustar (o id dela)', 'ajustar i0007 chance'), para=op.get('para'))); return      # só olha, não grava
     elif pos[0] == 'ajustar': out = ajustar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça ajustar (o id dela)', 'ajustar i0007'), para=op.get('para'), blocos=inteiro('blocos'))['texto']
     elif pos[0] == 'jornal': out = jornal(E, pid, int(pos[1]), oficio=op.get('oficio', 'forja'))['texto']
     elif pos[0] == 'efeito':

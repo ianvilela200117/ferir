@@ -32,7 +32,8 @@ def origem(E, lid):
 def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunha=None):
     """os efeitos que fazem nascer uma notícia (vão no evento de quem a causa, ou num evento "noticia"). [] se o mundo não tem região ou o lugar não manda notícia.
     `ja`: os efeitos que vão no mesmo evento antes destes (as outras notícias dele contam no número). (A parte 2, fase 3) `quem`: de quem é o feito (a Jura do Nome Calado: nenhum
-    feito dele vira notícia); `alcunha`: {quem, nome, boa, oficio?}, a alcunha que anda com ela (quem tem nome, onde ela chega, lembra "ouviu falar": dons.ouviu)"""
+    feito dele vira notícia); `alcunha`: {quem, nome, boa, oficio?}, a alcunha que anda com ela (quem tem nome, onde ela chega, lembra "ouviu falar": dons.ouviu). (Fase 4) A VOZ
+    DA PRAÇA: no dia do pregão de `quem`, a notícia dele que nasce no lugar do pregão anda uma estrada a mais (já chega aos vizinhos pelas estradas abertas: _praca)"""
     if not tem(E): return []
     import dons
     if (quem and dons.calado(E, quem)) or (alcunha and dons.calado(E, alcunha.get('quem'))): return []
@@ -40,11 +41,24 @@ def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunh
     if not o: return []
     W = E['mundo']; n = ((W.get('seq') or {}).get('noticia') or 0) + 1 + sum(1 for x in ja if list(x[:3]) == ['mundo', 'seq', 'noticia']); nid = f'n{n:05d}'; dia = E['relogio']['dia']
     chegou = {k: [dia, 0] for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') in M.POVOADOS} if janela else {o: [dia, 0]}
+    if not janela and _praca(E, quem, o, dia, ja):
+        import regiao
+        for y, _e, _bl, ab in regiao.grafo(E).get(o, []):
+            if ab and y not in chegou: chegou[y] = [dia, 1]
     reg = dict(dia=dia, onde=o, texto=texto, peso=peso, tags=list(tags), chegou=chegou, janela=bool(janela), **({'alcunha': dict(alcunha)} if alcunha else {}),
                **({'quem': quem} if isinstance(quem, str) and quem else {}))      # (a parte 2, fase 4) de quem é o feito: a chave da Épica (classe._noticia) o lê
     ef = [['mundo', 'seq', 'noticia', 'soma', 1], ['mundo', 'noticias', nid, 'poe', reg]]
     if alcunha: ef += dons.ouviu(E, nid, reg, list(chegou))     # (fase 3) a alcunha chega com ela onde ela nasce
     return ef
+
+
+def _praca(E, quem, o, dia, ja=()):
+    """(Fase 4) A VOZ DA PRAÇA: `quem` tem a Voz da Praça e apregoou hoje no lugar de onde esta notícia parte (marca.praca: o dia e o lugar; também a que vai no mesmo evento,
+    antes, em `ja`)"""
+    if not isinstance(quem, str) or not isinstance(((E['gente'].get(quem) or {}).get('habilidades') or {}).get('voz_praca'), dict): return False
+    pr = next((x[4] for x in reversed(list(ja)) if isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:4]) == ['pessoa', quem, 'marca.praca', 'poe']), None)
+    if pr is None: pr = (E['gente'][quem].get('marca') or {}).get('praca')
+    return isinstance(pr, dict) and pr.get('dia') == dia and origem(E, pr.get('lugar')) == o
 
 
 def sinete(E, pid):

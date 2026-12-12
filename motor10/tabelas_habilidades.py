@@ -24,7 +24,8 @@ USOS_MAIS = 3               # usada tantas vezes na cena: +1 na marca
 DUREZA_1_ATE = 2            # a dureza 1 dá marca até o Adepto; do Adepto em diante, não (quem só bate em fraco para no Adepto)
 DUREZA = (0.10, 0.30, 0.55, 0.80)           # a chance de dar errado: menos de 10% dureza 1 · 10 a 29% 2 · 30 a 54% 3 · 55 a 79% 4 · 80% ou mais 5
 DUREZA_TRATAR = dict(leve=2, grave=3, caido=4)  # sem chance a medir, a coisa diz: no tratamento, a ferida leve 2, a grave 3, quem caiu 4
-DUREZA_OBRA_SEM_RISCO = 1   # o conserto e o ajuste não falham: dureza 1 (dão marca até o Adepto)
+# (Fase 4) o DUREZA_OBRA_SEM_RISCO saiu (nunca foi usado): o ajuste tem teste (a dureza pela chance de não assentar); a Mão de Reparo e o Ler a Peça, sem teste
+# próprio, tomam a dureza da obra a que servem (o conserto: a chance de a forja da peça sair abaixo da categoria dela; a leitura: a categoria + 1, até 5)
 VAGAS = 6                   # cada pessoa guarda até 6 habilidades (as da classe não ocupam vaga); a sétima pede esquecer uma
 TETO_TALENTO = {-2: 2, -1: 4}               # o talento tranca: o Negado para no Adepto, o Lerdo no Mestre (os outros, no Grão-Mestre)
 UM_GRAU_POR_DIA = True

@@ -6,6 +6,8 @@ As lutas são as do banco (o duelo de iguais: nível 50, mão de Mestre, tudo Ra
   B0 A LUTA DE SEMPRE: as mesmas lutas ao acaso, sem habilidade, no motor de antes desta fase (o commit B0_REF, tirado do git) e no de agora: iguais, dado por dado.
   HB1 A RÉGUA (cada habilidade de luta em cada grau, 8.000 lutas por linha) · HB2 O ITEM DECIDE · HB3 A PILHA · HB4 O CONTROLE NÃO TRAVA · HB5 O RITMO · HB6 OS FREIOS
   · HB7 A FALA, A CONTA · HB8 A ESCOLHA DO JOGADOR · HB9 A MINA · HB10 A FORJA (e o B2) · HB11 COPIAR E O ESTALO · HB12 A MESA E A ORDEM · HB13 LANÇAR · B3 O ITEM DECIDE.
+  (Fase 4) As nove assinaturas de ofício e de fala (o Ajuste Fino, o Ler a Peça, a Mão de Reparo, o Risco do Talho, o Traço Fiel, a Medida Certa, o Olho de Avaliador, a Voz da
+  Praça, o Penhor): HB14 NADA MUDA SEM ELAS (antes e agora, dado por dado) · HB15 O GANCHO DE CADA UMA · HB16 A SUBIDA PELO JOGO (o feito da dureza 5 e o Mestre). Rápidas.
 
 Uso: python3 provas_habilidades.py [N] [so=HB1,HB7]      N = lutas por linha da HB1 (padrão 8.000, o do contrato); as outras metas escalam com ele
      hb1=CHAVE,...   só essas habilidades na HB1 (a mesma semente do banco inteiro: a linha sai igual)
@@ -634,6 +636,332 @@ def hb13(n):
              f"{'; '.join(linhas)} (a vitória com ela − sem ela, {nn} lutas por linha); a Corrente cheia soma {c1 - c0:g} na Conjuração", dentro and teto)]
 
 
+# ---------- (Fase 4) HB14 a HB16: AS NOVE ASSINATURAS DE OFÍCIO E DE FALA ----------
+F4_REF = 'c03393a'          # o motor de antes dos ganchos destas nove (a fase 4 das classes, revista): a HB14 roda as mesmas obras e falas nele e no de agora
+
+_HB14_SCRIPT = r"""
+import sys, os, json, random, tempfile, shutil, contextlib, io
+os.chdir(sys.argv[1]); sys.path.insert(0, sys.argv[1]); saida = sys.argv[2]
+d = tempfile.mkdtemp(prefix='m10_hb14_'); os.environ['MOTOR10_MUNDO'] = d
+import estado, teste, oficio, fala, alquimia, encanto, noticias, itens
+import provas_oficio as PO, provas_magia as PMg, provas_habilidades as PH
+class Dado:
+    def __init__(s, seed): s.r = random.Random(seed)
+    def randbelow(s, n): return s.r.randrange(n)
+teste.secrets = Dado(1414)
+out = []
+def faz(nome, f):
+    try:
+        with contextlib.redirect_stdout(io.StringIO()): r = f()
+        out.append([nome, r.get('texto') if isinstance(r, dict) else r])
+    except SystemExit as e: out.append([nome, 'RECUSA: ' + str(e)])
+def fim(nome, E):
+    out.append([nome + ': os eventos', [[e.get('tipo'), e.get('efeitos'), e.get('texto'), e.get('quem'), e.get('onde')] for e in E['_novos']]])
+    out.append([nome + ': o estado', {k: E[k] for k in estado.ARQS}])
+    out.append([nome + ': os dados', E['turno']['dados']])
+E = PO.ferord(prata=300)
+estado.aplica(E, 'gera', [['item', 'nasce', itens.item('arma', 1, 'Martelo de prova', familia='martelo', dono='eu')]], onde='vila', texto='o martelo de prova')
+mid = f"i{E['itens']['seq']:04d}"
+faz('ver', lambda: '\n'.join(oficio.ver(E, 'eu')))
+faz('ajustar 1', lambda: oficio.ajustar(E, 'eu', mid))
+faz('ajustar 2', lambda: oficio.ajustar(E, 'eu', mid))
+estado.aplica(E, 'mestre', [['item', mid, 'dur', 'soma', -9]], texto='o martelo gasto')
+ch = oficio._materia_conserto(E['itens']['itens'][mid])
+estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + ch, 'soma', 6]], onde='vila', texto='a matéria do conserto')
+faz('consertar 1', lambda: oficio.consertar(E, 'eu', mid, pontos=4))
+faz('consertar 2', lambda: oficio.consertar(E, 'eu', mid))
+faz('tenaz', lambda: PO.obra_de(E, PO.tenaz()))
+fim('a forja', E)
+for j in ('manso', 'firme', 'duro'):
+    E = PH.mundo_de_prova()
+    for deg in ('pequeno', 'medio', 'grande', 'absurdo'):
+        faz(f'conta {deg} {j}', lambda: fala.conta_pedido(E, 'eu', 'otelo', deg, j))
+        faz(f'pede {deg} {j}', lambda: fala.pede(E, 'eu', 'otelo', deg, f'o pedido {deg} {j}', j)[1])
+    faz('noticia', lambda: estado.aplica(E, 'fala', noticias.nova(E, 'vila', f'Aldric fez a prova {j}', 1, ('prova',), quem='eu') + [['pessoa', 'eu', 'moedas', 'soma', 1]], onde='vila', quem=['eu'], texto='a notícia') or 'ok')
+    fim(f'a fala ({j})', E)
+E = PMg.vila(1, botica=2)
+estado.aplica(E, 'mestre', [['pessoa', 'eu', 'maestria.alquimia', 'poe', 4]] + [['pessoa', 'eu', 'carga.' + k, 'soma', 2 * q] for k, q in alquimia.materia_leva('cura', 0).items()]
+              + [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in alquimia.materia_leva('remédio', 0).items()], texto='a alquimista de prova')
+faz('pede cura', lambda: alquimia.pede(E, 'eu', 'cura', 0))
+faz('leva cura', lambda: PMg.termina(E, 'eu', alquimia.fazer(E, 'eu', 'cura', 0)))
+faz('leva cura 2', lambda: PMg.termina(E, 'eu', alquimia.fazer(E, 'eu', 'cura', 0)))
+faz('leva remédio', lambda: PMg.termina(E, 'eu', alquimia.fazer(E, 'eu', 'remédio', 0)))
+fim('a alquimia', E)
+E = PMg.vila(1, runas=2)
+PMg.gente(E, 'ans', 'Anselmo', tradicao='arcano', maestria={'arcano': 4, 'encanto': 2}, feiticos=['prender'])
+s0 = E['itens']['seq']; mat = encanto.essencia(1)
+estado.aplica(E, 'mestre', [['pessoa', 'eu', 'maestria.forja', 'poe', 4], ['pessoa', 'eu', 'maestria.encanto', 'poe', 4]] + [['pessoa', 'eu', 'carga.' + k, 'soma', 2 * q] for k, q in mat.items()]
+              + [['item', 'nasce', itens.item('arma', 1, f'Lâmina de prova {i}', familia='espada', dono='eu', feito_por='eu')] for i in (1, 2)], texto='a mesa de prova')
+for i in (1, 2):
+    iid = f'i{s0 + i:04d}'
+    faz(f'chance {i}', lambda: encanto.chance_primeira(E, 'eu', iid))
+    faz(f'grava {i}', lambda: PMg.termina(E, 'eu', encanto.gravar(E, 'eu', iid, 'prender', com='ans')))
+fim('o encanto', E)
+json.dump(out, open(saida, 'w', encoding='utf-8'), ensure_ascii=False, default=str, sort_keys=True)
+shutil.rmtree(d, ignore_errors=True)
+"""
+
+
+def hb14(n):
+    """HB14 NADA MUDA SEM ELAS (fase 4): quem não tem nenhuma das nove vê o motor de antes, dado por dado. As mesmas obras e falas, com o dado de semente fixa (o secrets do
+    teste.rola posto), no motor de antes dos ganchos (F4_REF, tirado do git) e no de agora: o ajuste (duas vezes), o conserto, a forja, os pedidos (os quatro degraus, os três
+    jeitos), a notícia de quem fala, as levas e as gravações. Iguais: os textos, os eventos, os dados e o estado no fim"""
+    aqui = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp(prefix='m10_hb14f_')
+    nm = 'HB14 NADA MUDA SEM ELAS (fase 4)'
+    try:
+        raiz = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=aqui, capture_output=True, text=True).stdout.strip()
+        arq = subprocess.run(['git', 'archive', F4_REF, 'motor10'], cwd=raiz, capture_output=True) if raiz else None
+        if not raiz or arq.returncode: return [(nm, f'sem o motor de antes no git ({F4_REF}): não conferido', False)]
+        subprocess.run(['tar', '-x', '-C', tmp], input=arq.stdout, check=True)
+        script = os.path.join(tmp, 'hb14.py'); open(script, 'w', encoding='utf-8').write(_HB14_SCRIPT)
+        res = {}
+        for nome_, pasta in (('antes', os.path.join(tmp, 'motor10')), ('agora', aqui)):
+            sai = os.path.join(tmp, f'{nome_}.json')
+            r = subprocess.run([sys.executable, script, pasta, sai], capture_output=True, text=True, env=dict(os.environ, TMPDIR=tmp))
+            if r.returncode: return [(nm, f'o motor {nome_} quebrou: {r.stderr[-300:]}', False)]
+            res[nome_] = json.load(open(sai, encoding='utf-8'))
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+    a, b = res['antes'], res['agora']
+    dif = [x[0] for x, y in zip(a, b) if x != y] + (['(o número de passos)'] if len(a) != len(b) else [])
+    passos = [x for x in b if not x[0].endswith((': os eventos', ': o estado', ': os dados'))]
+    dados = sum(len(x[1]) for x in b if x[0].endswith(': os dados')); recusas = sum(1 for x in passos if isinstance(x[1], str) and x[1].startswith('RECUSA'))
+    return [(f"{nm}: quem não tem nenhuma das nove vê o motor de antes ({F4_REF}), dado por dado: as mesmas obras e falas, com o dado de semente fixa, nos dois motores (o ajuste duas vezes, "
+             f"o conserto, a forja, os pedidos nos quatro degraus e nos três jeitos, a notícia de quem fala, as levas, as gravações): os textos, os eventos, os dados e o estado no fim",
+             f"{len(passos)} passos ({recusas} recusas do mundo, iguais), {dados} dados: " + ('iguais, texto por texto e evento por evento' if not dif else f"DIFERENTES: {', '.join(dif[:8])}"), not dif)]
+
+
+def _hab(E, k, pid='eu'): return (E['gente'][pid].get('habilidades') or {}).get(k) or {}
+def _marcas(E, k, pid='eu'): return _hab(E, k, pid).get('marcas', 0)
+
+
+def _aprende(E, k, origem, grau=0, mao=None, marcas=None):
+    """a habilidade de prova, pela mão do Mestre (o grau ao nascer; a mão no caminho; com `marcas`, as marcas postas)"""
+    ef = [['pessoa', 'eu', 'habilidade', 'aprende', dict(chave=k, origem=origem, **({'grau': grau} if grau else {}))]]
+    ef += [['pessoa', 'eu', f'maestria.{c}', 'poe', v] for c, v in (mao or {}).items()]
+    _mestre(E, ef, f'{habilidade.nome(k)} de prova')
+    if marcas is not None and marcas != _marcas(E, k): _mestre(E, [['pessoa', 'eu', f'hab.{k}', 'soma', marcas - _marcas(E, k)]], 'as marcas de prova')
+
+
+def _nasce(E, pid, nome, lugar='vila', **mais):
+    at = dict(Força=50, Agilidade=50, Vigor=50, Vontade=50, Percepção=50, Afinidade=50)
+    estado.aplica(E, 'gera', [['pessoa', 'nasce', pid, dict(nome=nome, nivel=20, atributos=at, lugar=lugar, moedas=50, **mais)]], texto=f'{nome} nasce para a prova')
+
+
+def _peca(E, cat, nome_, dono, **kw):
+    estado.aplica(E, 'gera', [['item', 'nasce', item('arma', cat, nome_, familia=kw.pop('familia', 'espada'), dono=dono, **kw)]], texto='a peça de prova')
+    return f"i{E['itens']['seq']:04d}"
+
+
+def _descansa(E, pid='eu'): E['gente'][pid]['corpo'].update(fome=0, sono=0, cansaco=0)      # SÓ NO BANCO: a prova é da bancada, não do corpo
+
+
+def _ultimo(E): return E['_novos'][-1]['tipo'] if E['_novos'] else None
+
+
+def hb15(n):
+    """HB15 O GANCHO DE CADA UMA (fase 4): cada uma das nove faz o que a linha do catálogo e o D3 dizem, onde o motor já age (o ajuste, o conserto, a gravação, a leva, o pedido)
+    ou pelo comando curto (ler, talhar, apregoar, empenhar), e marca pela regra 6.2 (uma marca por cena, a dureza da cena, +1 com 3 usos, menos o desconto do grau), no tipo de
+    evento da cena; o dado posto à mão (a faixa sem o acaso)"""
+    import oficio, encanto, alquimia, noticias, gente, regiao, provas_oficio as PO, provas_magia as PMg, provas_regiao as PR
+    ok = {}; mc = habilidade.marca_cena
+    # o AJUSTE FINO: mais no teste (e menos blocos do Aprendiz em diante); a marca pela chance de não acertar; refazer o ajuste que a peça já tem não marca
+    E = PO.ferord(prata=300); mid = _peca(E, 1, 'Martelo de prova', 'eu', familia='martelo')
+    c0 = oficio.conta_ajuste(E, 'eu', 1); _aprende(E, 'ajuste_fino', 'mestre'); c1 = oficio.conta_ajuste(E, 'eu', 1)
+    ok['ajuste_conta'] = c1['fino'] == H.num('ajuste_fino', 'teste', 0) and c1['soma'] == c0['soma'] + c1['fino'] and c1['acerta'] == oficio.chances(c1['soma'], c1['contra'])[0] \
+        and 'o Ajuste Fino' in oficio.ajuste_chance(E, 'eu', mid)
+    with PMg.dado_posto([0]): R = PMg.termina(E, 'eu', quieto(oficio.ajustar, E, 'eu', mid))
+    m1 = _marcas(E, 'ajuste_fino')
+    ok['ajuste_marca'] = R['fim'] == 'acertou' and m1 == mc(H.dureza(1 - c1['acerta']), 1, True, 'ajuste_fino', 0) > 0 and 'o Ajuste Fino 1' in R['texto'] and _ultimo(E) == 'ajustar'
+    _descansa(E)
+    with PMg.dado_posto([0]): PMg.termina(E, 'eu', quieto(oficio.ajustar, E, 'eu', mid))
+    ok['ajuste_refeito'] = _marcas(E, 'ajuste_fino') == m1
+    ok['ajuste_inteiro'] = not estado.valida(E)
+    # a MÃO DE REPARO: o bloco do conserto; a cena é o conserto do dia (a dureza da obra que ele serve; os blocos somam: com 3, +1; o que o dia já deu sai da conta)
+    E = PO.ferord(prata=300); mid = _peca(E, 1, 'Martelo de prova', 'eu', familia='martelo')
+    _aprende(E, 'reparo', 'mestre'); d = H.dureza(oficio._errar_conserto(E, 'eu', 1, 'forja', 'vila'))
+    ch = oficio._materia_conserto(E['itens']['itens'][mid]); estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + ch, 'soma', 9]], onde='vila', texto='a matéria do conserto')
+    blocos = 0; dadas = []
+    for _ in range(3):
+        _mestre(E, [['item', mid, 'dur', 'soma', -3]], 'o martelo gasto'); _descansa(E)
+        R = quieto(oficio.consertar, E, 'eu', mid); blocos += R['feitos']; dadas.append(_marcas(E, 'reparo'))
+    cc = (E['gente']['eu'].get('marca') or {}).get('conserto_cena') or {}
+    ok['reparo_bloco'] = oficio.conserto_bloco(E, 'eu') == H.num('reparo', 'bloco', 0)
+    ok['reparo_marca'] = blocos == 3 and dadas == [mc(d, k, False, 'reparo', 0) for k in (1, 2, 3)] and cc.get('usos') == 3 and cc.get('dadas') == dadas[-1] and _ultimo(E) == 'consertar'
+    ok['reparo_inteiro'] = not estado.valida(E)
+    E = PO.ferord(prata=300); mid = _peca(E, 1, 'Martelo de prova', 'eu', familia='martelo')
+    # o LER A PEÇA: lê à vista pelo grau (o Iniciante, a categoria); a janela do dia marca a peça nova de outro (a dureza pela categoria), num evento da forja
+    _nasce(E, 'otelo', 'Otelo'); rara = _peca(E, 2, 'Espada de Otelo', 'otelo', efeitos=[{'chave': 'derruba'}, {'chave': 'gume'}])
+    _aprende(E, 'ler_peca', 'classe:runeiro'); t = quieto(habilidade.le, E, 'eu', rara); m = _marcas(E, 'ler_peca')
+    ok['le_ve'] = 'a categoria: Raro' in t and 'a durabilidade:' not in t and 'ainda não lê' in t
+    ok['le_marca'] = m == mc(3, 1, True, 'ler_peca', 0) and _ultimo(E) == 'forjar'
+    t2 = quieto(habilidade.le, E, 'eu', rara); t3 = quieto(habilidade.le, E, 'eu', mid)
+    ok['le_janela'] = _marcas(E, 'ler_peca') == m and 'já a leu antes' in t2 and 'é sua' in t3
+    # o RISCO DO TALHO: a chance à mesa sem rolar; o efeito de regra entra no livro de talhos; recusa o de número, a peça abaixo do Raro e o que já está no livro
+    _aprende(E, 'risco_talho', 'classe:mestre_molde'); ch_ = habilidade._talho_confere(E, 'eu', rara, 'derruba')[5]
+    ok['talho_recusa'] = bool(PM_recusa(lambda: habilidade.talho(E, 'eu', rara, 'gume'))) and bool(PM_recusa(lambda: habilidade.talho(E, 'eu', mid, 'derruba'))) \
+        and 'O RISCO DO TALHO' in habilidade.talho_chance(E, 'eu', rara, 'derruba')
+    _descansa(E)
+    with PMg.dado_posto([0]): quieto(habilidade.talho, E, 'eu', rara, 'derruba')
+    p = E['gente']['eu']
+    ok['talho_livro'] = 'derruba' in (p.get('talhos') or []) and ((p.get('marca') or {}).get('talho') or {}).get(rara) == 1 \
+        and _marcas(E, 'risco_talho') == mc(H.dureza(1 - ch_), 1, True, 'risco_talho', 0) and bool(PM_recusa(lambda: habilidade.talho_chance(E, 'eu', rara, 'derruba')))
+    ok['ler_talho_inteiro'] = not estado.valida(E)
+    # o TRAÇO FIEL: a gravação que erra por até N sai inteira (o grau de quem sabe); sem ele, a mesma margem sai abaixo
+    E = PMg.vila(1, runas=2); PMg.gente(E, 'ans', 'Anselmo', tradicao='arcano', maestria={'arcano': 4, 'encanto': 2}, feiticos=['prender'])
+    s0 = E['itens']['seq']; mat = encanto.essencia(1)
+    _mestre(E, [['pessoa', 'eu', 'maestria.forja', 'poe', 4], ['pessoa', 'eu', 'maestria.encanto', 'poe', 4]] + [['pessoa', 'eu', 'carga.' + k, 'soma', 2 * q] for k, q in mat.items()]
+            + [['item', 'nasce', item('arma', 1, f'Lâmina de prova {i}', familia='espada', dono='eu', feito_por='eu')] for i in (1, 2)], 'a mesa de prova')
+    a, b = f'i{s0 + 1:04d}', f'i{s0 + 2:04d}'
+    with PMg.dado_posto([-1]): PMg.termina(E, 'eu', quieto(encanto.gravar, E, 'eu', a, 'prender', com='ans'))
+    _aprende(E, 'traco_fiel', 'classe:riscador')
+    with PMg.dado_posto([-1]): R = PMg.termina(E, 'eu', quieto(encanto.gravar, E, 'eu', b, 'prender', com='ans'))
+    ga = [e['grau'] for e in E['itens']['itens'][a].get('encantos') or []]; gb = [e['grau'] for e in E['itens']['itens'][b].get('encantos') or []]
+    ok['traco_segura'] = len(ga) == len(gb) == 1 and gb[0] == ga[0] + 1 and 'o Traço Fiel segura o traço' in R['texto'] and _marcas(E, 'traco_fiel') > 0 and _ultimo(E) == 'encantar'
+    ok['encanto_inteiro'] = not estado.valida(E)
+    # a MEDIDA CERTA: a leva de poção rende mais (do Adepto: +1); a marca pela chance da leva
+    E = PMg.vila(1, botica=2)
+    _mestre(E, [['pessoa', 'eu', 'maestria.alquimia', 'poe', 4]] + [['pessoa', 'eu', 'carga.' + k, 'soma', 2 * q] for k, q in alquimia.materia_leva('cura', 0).items()], 'a alquimista de prova')
+    def leva():
+        antes = dict(E['gente']['eu'].get('carga') or {}); _descansa(E)
+        with PMg.dado_posto([0]): R = PMg.termina(E, 'eu', quieto(alquimia.fazer, E, 'eu', 'cura', 0))
+        dep = E['gente']['eu'].get('carga') or {}
+        return R, sum(q - antes.get(k, 0) for k, q in dep.items() if q > antes.get(k, 0))
+    R0, d0 = leva(); _aprende(E, 'medida_certa', 'classe:boticario', grau=2); R1, d1 = leva()
+    ok['medida_rende'] = d1 == d0 + H.num('medida_certa', 'pocoes', 2) == d0 + 1 and 'a Medida Certa: +1' in R1['texto'] and _marcas(E, 'medida_certa') > H.MARCAS[2] and _ultimo(E) == 'alquimia'
+    ok['alquimia_inteira'] = not estado.valida(E)
+    # o OLHO DE AVALIADOR: a conta à mesa leva o que ele vê, grau a grau; conta como usado no pedido (a marca da cena da fala)
+    E = mundo_de_prova(); t0 = fala.diz_conta(E, fala.conta(E, 'eu', 'otelo', 'medio'))
+    _aprende(E, 'avaliador', 'classe:boticario'); t1 = fala.diz_conta(E, fala.conta(E, 'eu', 'otelo', 'medio'))
+    _pede(E, 'medio', 'o preço do sal', margem=0); fc = (E['gente']['eu'].get('marca') or {}).get('fala_cena') or {}
+    ok['avaliador_ve'] = 'Avaliador' not in t0 and 'O Olho de Avaliador (Iniciante) vê: o degrau certo' in t1 and 'a CD por dentro' not in t1
+    ok['avaliador_marca'] = _marcas(E, 'avaliador') > 0 and (fc.get('usos') or {}).get('avaliador') == 1
+    E2 = mundo_de_prova(); _aprende(E2, 'avaliador', 'classe:boticario', grau=3); t3 = fala.diz_conta(E2, fala.conta(E2, 'eu', 'otelo', 'medio', 'duro'))
+    ok['avaliador_perito'] = 'a opinião de Otelo' in t3 and 'a CD por dentro' in t3 and 'do jeito duro' in t3 and 'o querer da semana' not in t3
+    # o PENHOR: a promessa empenhada a quem está aqui; cumprida, quem ouviu lembra bem e a cena marca; quebrada, lembra mal
+    _aprende(E, 'penhor', 'classe:fiel_santuario'); quieto(habilidade.penhor, E, 'eu', 'otelo', 'trazer o sal')
+    ok['penhor_abre'] = 'otelo' in ((E['gente']['eu'].get('marca') or {}).get('penhor') or {}) and bool(PM_recusa(lambda: habilidade.penhor(E, 'eu', 'otelo', 'outra coisa')))
+    d_ = ((E['gente']['eu'].get('marca') or {}).get('penhor') or {})['otelo']['dureza']
+    v0 = gente.opiniao(E, 'otelo', 'eu')[0]; quieto(habilidade.penhor, E, 'eu', 'otelo', fecha='cumprida'); v1 = gente.opiniao(E, 'otelo', 'eu')[0]; m = _marcas(E, 'penhor')
+    quieto(habilidade.penhor, E, 'eu', 'otelo', 'pagar a dívida'); quieto(habilidade.penhor, E, 'eu', 'otelo', fecha='quebrada'); v2 = gente.opiniao(E, 'otelo', 'eu')[0]
+    ok['penhor_fecha'] = v1 - v0 == H.num('penhor', 'cumprida', 0) and v2 - v1 == H.num('penhor', 'quebrada', 0) and m == mc(d_, 1, True, 'penhor', 0) > 0 \
+        and _marcas(E, 'penhor') == m and not (E['gente']['eu'].get('marca') or {}).get('penhor')
+    ok['fala_inteira'] = not estado.valida(E) and not estado.valida(E2)
+    # a VOZ DA PRAÇA (num mundo gerado, com estradas): um dado só para todos os que ouvem (até 3 no Iniciante; ao menos 2); a conta antes; uma vez por dia; a notícia anda uma estrada
+    E = PR.com_personagem(PR.mundo(1)); lid = E['gente']['eu']['lugar']; dia = E['relogio']['dia']; ids = []
+    for k in sorted(E['gente']):
+        q = E['gente'][k]
+        if k == 'eu' or not isinstance(q, dict) or q.get('estado') != 'vivo' or q.get('jogador') or estado.onde(E, k) != lid: continue
+        try:
+            if not quieto(fala.conta, E, 'eu', k, 'medio')['surdo']: ids.append(k)
+        except SystemExit: pass
+    _aprende(E, 'voz_praca', 'licao'); dois = ','.join(ids[:2])
+    ok['praca_quem'] = len(ids) >= 4 and bool(PM_recusa(lambda: fala.praca(E, 'eu', 'medio', 'x', ','.join(ids[:4]), so_conta=True))) \
+        and bool(PM_recusa(lambda: fala.praca(E, 'eu', 'medio', 'x', ids[0], so_conta=True))) and bool(PM_recusa(lambda: fala.praca(E, 'eu', 'medio', 'o preço do sal', dois)))
+    quieto(fala.praca, E, 'eu', 'medio', 'o preço do sal', dois, so_conta=True)
+    espera = mc(H.dureza(1 - min(fala.conta(E, 'eu', k, 'medio')['passa'] for k in ids[:2])), 2, True, 'voz_praca', 0)      # a dureza do mais difícil; um uso por quem ouve
+    with PMg.dado_posto([0]): t = quieto(fala.praca, E, 'eu', 'medio', 'o preço do sal', dois)
+    p = E['gente']['eu']; nv = E['mundo']['noticias'][max(E['mundo']['noticias'])]
+    viz = {y for y, _e, _b, ab in regiao.grafo(E).get(noticias.origem(E, lid), []) if ab}
+    ok['praca_pregao'] = 'A praça se convence: 2 de 2' in t and _hab(E, 'voz_praca').get('usada') == dia and (p.get('marca') or {}).get('praca') == dict(dia=dia, lugar=lid) \
+        and _marcas(E, 'voz_praca') == espera > 0
+    ok['praca_noticia'] = 'pregão' in nv['tags'] and nv.get('quem') == 'eu' and bool(viz) and all(nv['chegou'].get(y) == [dia, 1] for y in viz)
+    ok['praca_dia'] = bool(PM_recusa(lambda: fala.praca(E, 'eu', 'medio', 'de novo', dois, so_conta=True)))
+    ok['praca_inteira'] = not estado.valida(E)
+    falhas = [k for k, v in ok.items() if not v]
+    return [("HB15 O GANCHO DE CADA UMA (fase 4): o Ajuste Fino (o teste e a marca do ajuste; o refeito não marca) · a Mão de Reparo (o bloco; a cena do conserto do dia) · o Ler a Peça "
+             "(o que lê pelo grau; a janela do dia, num evento da forja) · o Risco do Talho (a chance antes, o livro de talhos, as recusas) · o Traço Fiel (a gravação que erra por pouco sai "
+             "inteira) · a Medida Certa (a leva rende mais) · o Olho de Avaliador (a conta à mesa, grau a grau; usado no pedido) · o Penhor (cumprida e quebrada) · a Voz da Praça "
+             "(um dado para todos; a conta antes; uma vez por dia; a notícia anda uma estrada); cada uma marca pela 6.2 no tipo de evento da cena; o estado inteiro",
+             f"{sum(ok.values())} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)})" if falhas else ''), not falhas)]
+
+
+def _limiar(E, k, origem, mao):
+    """(a HB16) o Perito com as marcas do Mestre menos uma e a mão do Mestre no caminho (SÓ NO BANCO: o Mestre os põe): falta só a cena de dureza 5"""
+    _aprende(E, k, origem, grau=3, mao=mao); _aprende_marcas = habilidade.pede_marcas(E['gente']['eu'], k, 4) - 1
+    _mestre(E, [['pessoa', 'eu', f'hab.{k}', 'soma', _aprende_marcas - _marcas(E, k)]], 'as marcas de prova')
+
+
+def _subiu(E, k): r = _hab(E, k); return r.get('grau') == 4 and len(r.get('feitos') or []) == 1
+
+
+def hb16(n):
+    """HB16 A SUBIDA PELO JOGO (fase 4): o Mestre (o grau que a Plena da classe pede, ou o teto se é menor) sai do jogo: com as marcas e a mão, uma cena de dureza 5 vencida com a
+    habilidade dá o feito, no evento da cena, e ela sobe. As nove, cada uma pelo caminho dela: a obra que remata (o Ajuste Fino; a Medida Certa; o Traço Fiel), a cena do dia (a
+    Mão de Reparo; o Ler a Peça), a fala (o Olho de Avaliador; o Penhor cumprido; a Voz da Praça, um dado para dois) e o comando com dado (o Risco do Talho). E a marca de cada uma
+    das nove numa cena de dureza 5 vencida, grau a grau até o Mestre: nunca 0"""
+    import oficio, alquimia, encanto, provas_oficio as PO, provas_magia as PMg
+    ok = {}; L = []
+    E = PO.ferord(prata=300); _nasce(E, 'otelo', 'Otelo')
+    _limiar(E, 'ajuste_fino', 'mestre', {})
+    cat = next(c for c in range(1, len(T.CATS)) if H.dureza(1 - oficio.conta_ajuste(E, 'eu', c)['acerta']) >= H.FEITO_DUREZA)
+    pc = _peca(E, cat, 'Martelo de prova', 'eu', familia='martelo')
+    with PMg.dado_posto([0]): R = PMg.termina(E, 'eu', quieto(oficio.ajustar, E, 'eu', pc))
+    ok['ajuste_fino'] = _subiu(E, 'ajuste_fino') and 'SOBE' in R['texto']; L.append(f"o Ajuste Fino: o ajuste de uma peça {oficio.FEM[cat]}")
+    _limiar(E, 'reparo', 'mestre', {})
+    cat = next(c for c in range(len(T.CATS)) if c < len(oficio.O.MAO_DA_OBRA) and oficio.mao(E['gente']['eu']) >= oficio.O.MAO_DA_OBRA[c]
+               and H.dureza(oficio._errar_conserto(E, 'eu', c, 'forja', 'vila')) >= H.FEITO_DUREZA)
+    pc = _peca(E, cat, 'Espada gasta de prova', 'eu'); it = E['itens']['itens'][pc]
+    _mestre(E, [['item', pc, 'dur', 'soma', -3]], 'a peça gasta'); estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + oficio._materia_conserto(it), 'soma', 3]], onde='vila', texto='a matéria')
+    _descansa(E); R = quieto(oficio.consertar, E, 'eu', pc)
+    ok['reparo'] = _subiu(E, 'reparo') and _ultimo(E) == 'habilidade' and 'SOBE' in R['texto']; L.append(f"a Mão de Reparo: o conserto de uma peça {oficio.FEM[cat]}")
+    _limiar(E, 'ler_peca', 'classe:marcador', {})
+    cat = next(c for c in range(len(T.CATS)) if min(H.FEITO_DUREZA, c + 1) >= H.FEITO_DUREZA)
+    pc = _peca(E, cat, 'Lâmina de Otelo', 'otelo'); t = quieto(habilidade.le, E, 'eu', pc)
+    ok['ler_peca'] = _subiu(E, 'ler_peca') and 'SOBE' in t and _ultimo(E) == 'habilidade'; L.append(f"o Ler a Peça: a leitura de uma peça {oficio.FEM[cat]} de outro")
+    _limiar(E, 'risco_talho', 'classe:mestre_molde', {})
+    pc = _peca(E, 2, 'Espada boa de Otelo', 'otelo', efeitos=[{'chave': 'derruba'}])
+    if H.dureza(1 - habilidade._talho_confere(E, 'eu', pc, 'derruba')[5]) < H.FEITO_DUREZA: pc = _peca(E, 4, 'Espada única de Otelo', 'otelo', efeitos=[{'chave': 'derruba'}])
+    _descansa(E)
+    with PMg.dado_posto([0]): t = quieto(habilidade.talho, E, 'eu', pc, 'derruba')
+    ok['risco_talho'] = _subiu(E, 'risco_talho') and 'SOBE' in t; L.append(f"o Risco do Talho: o estudo de uma peça {oficio.FEM[E['itens']['itens'][pc]['cat']]}")
+    ok['forja_inteira'] = not estado.valida(E)
+    E = PMg.vila(1, botica=2); _limiar(E, 'medida_certa', 'classe:boticario', {'alquimia': 4})
+    cat = next(c for c in range(len(T.CATS)) if H.dureza(1 - oficio.conta(E, 'eu', c, 'alquimia')['acerta']) >= H.FEITO_DUREZA)
+    nuc = [['item', 'nasce', dict(tipo='nucleo', cat=cat, nome='Núcleo de prova', dur=[1, 1], dono='eu', onde=None, de='bicho de prova', historia=[])]] if oficio.O.pede_nucleo(cat) else []
+    _mestre(E, [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in alquimia.materia_leva('cura', cat).items()] + nuc, 'a matéria da leva')
+    with PMg.dado_posto([0]): R = PMg.termina(E, 'eu', quieto(alquimia.fazer, E, 'eu', 'cura', cat, nucleo=f"i{E['itens']['seq']:04d}" if nuc else None))
+    ok['medida_certa'] = _subiu(E, 'medida_certa'); L.append(f"a Medida Certa: a leva de cura {oficio.FEM[cat]}")
+    ok['alquimia_inteira'] = not estado.valida(E)
+    E = PMg.vila(1, runas=2); PMg.gente(E, 'ans', 'Anselmo', tradicao='arcano', maestria={'arcano': 4, 'encanto': 2}, feiticos=['prender'])
+    _limiar(E, 'traco_fiel', 'classe:marcador', {'encanto': 4}); lid = E['gente']['eu']['lugar']
+    ks = {c: oficio.conta(E, 'eu', c, 'encanto', lid) for c in range(len(T.CATS))}      # a dureza da gravação: a chance de não gravar inteiro, com o Traço Fiel
+    cat = next(c for c in range(len(T.CATS)) if H.dureza(1 - oficio.chance_de(ks[c]['contra'] - ks[c]['soma'] - encanto.traco_fiel(E, 'eu'))) >= H.FEITO_DUREZA)
+    s0 = E['itens']['seq']; nuc = [['item', 'nasce', dict(tipo='nucleo', cat=cat, nome='Núcleo de prova', dur=[1, 1], dono='eu', onde=None, de='bicho de prova', historia=[])]] if oficio.O.pede_nucleo(cat) else []
+    _mestre(E, [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in encanto.essencia(cat).items()]
+            + [['item', 'nasce', item('arma', cat, 'Lâmina boa de prova', familia='espada', dono='eu', feito_por='eu')]] + nuc, 'a peça e a essência')
+    with PMg.dado_posto([0]): R = PMg.termina(E, 'eu', quieto(encanto.gravar, E, 'eu', f'i{s0 + 1:04d}', 'prender', com='ans', nucleo=f'i{s0 + 2:04d}' if nuc else None))
+    ok['traco_fiel'] = _subiu(E, 'traco_fiel') and 'SOBE' in R['texto'] and _ultimo(E) == 'habilidade'; L.append(f"o Traço Fiel: a gravação numa peça {oficio.FEM[cat]}")
+    ok['encanto_inteiro'] = not estado.valida(E)
+    E = mundo_de_prova(); _limiar(E, 'avaliador', 'classe:boticario', {'comércio': 4})
+    deg = next(g for g in H.FALA_ORDEM if H.dureza(1 - fala.conta(E, 'eu', 'otelo', g)['passa']) >= H.FEITO_DUREZA)
+    R, t = _pede(E, deg, 'o pedido de prova', margem=0)
+    ok['avaliador'] = _subiu(E, 'avaliador') and R['ganhou']; L.append(f"o Olho de Avaliador: um pedido {H.FALA_DIZ[deg]}")
+    ok['fala_inteira'] = not estado.valida(E)
+    E = mundo_de_prova(); _limiar(E, 'penhor', 'classe:fiel_santuario', {'fé': 4})      # o penhor que paga o pedido de dureza 5 do dia guarda a dureza dele; cumprido, é a cena vencida
+    deg = next(g for g in H.FALA_ORDEM if H.dureza(1 - fala.conta(E, 'eu', 'otelo', g)['passa']) >= H.FEITO_DUREZA)
+    _pede(E, deg, 'o pedido de prova', margem=0); quieto(habilidade.penhor, E, 'eu', 'otelo', 'pagar o pedido com trabalho')
+    d_ = ((((E['gente']['eu'].get('marca') or {}).get('penhor') or {}).get('otelo')) or {}).get('dureza'); t = quieto(habilidade.penhor, E, 'eu', 'otelo', fecha='cumprida')
+    ok['penhor'] = d_ == H.FEITO_DUREZA and _subiu(E, 'penhor') and 'SOBE' in t; L.append(f"o Penhor: a promessa que pagou um pedido {H.FALA_DIZ[deg]}, cumprida")
+    E2 = mundo_de_prova(); _nasce(E2, 'bruna', 'Bruna'); _limiar(E2, 'voz_praca', 'classe:pregoeiro', {'comércio': 4})      # o pregão: a dureza do mais difícil
+    deg = next(g for g in H.FALA_ORDEM if H.dureza(1 - min(fala.conta(E2, 'eu', k, g)['passa'] for k in ('bruna', 'otelo'))) >= H.FEITO_DUREZA)
+    quieto(fala.praca, E2, 'eu', deg, 'o pregão de prova', 'bruna,otelo', so_conta=True)
+    with PMg.dado_posto([0]): t = quieto(fala.praca, E2, 'eu', deg, 'o pregão de prova', 'bruna,otelo')
+    ok['voz_praca'] = _subiu(E2, 'voz_praca') and 'A praça se convence: 2 de 2' in t and 'SOBE' in t; L.append(f"a Voz da Praça: um pregão {H.FALA_DIZ[deg]} a dois")
+    ok['penhor_praca_inteira'] = not estado.valida(E) and not estado.valida(E2)
+    nunca0 = {k: [habilidade.marca_cena(H.FEITO_DUREZA, 1, True, k, g) for g in range(5)] for k in F4_NOVE}
+    ok['marca_nunca_0'] = all(min(v) > 0 for v in nunca0.values())
+    falhas = [k for k, v in ok.items() if not v]
+    return [("HB16 A SUBIDA PELO JOGO (fase 4): com as marcas do Mestre menos uma e a mão, uma cena de dureza 5 vencida dá o feito no evento da cena, e a habilidade sobe ao Mestre, "
+             "as nove: a obra que remata (o Ajuste Fino; a Medida Certa, num evento da alquimia; o Traço Fiel, num do encanto), a cena do dia (a Mão de Reparo; o Ler a Peça, num evento da "
+             "forja), a fala (o Olho de Avaliador; o Penhor cumprido; a Voz da Praça, um dado para dois) e o comando com dado (o Risco do Talho); e a marca das nove numa cena de dureza 5 "
+             "vencida, do Iniciante ao Mestre, nunca 0",
+             f"{sum(ok.values())} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)})" if falhas else '') + f"; as cenas: {'; '.join(L)}; a marca da dureza 5 vencida (I·Ap·Ad·P·M): "
+             + ' · '.join(f"{'·'.join(map(str, v))} ({', '.join(habilidade.nome(k) for k in F4_NOVE if tuple(nunca0[k]) == v)})" for v in sorted({tuple(x) for x in nunca0.values()})), not falhas)]
+
+
+F4_NOVE = ('ajuste_fino', 'ler_peca', 'reparo', 'risco_talho', 'traco_fiel', 'medida_certa', 'avaliador', 'voz_praca', 'penhor')
+
+
 # ---------- B0 ----------
 def b0(n):
     """B0 A LUTA DE SEMPRE (fase 2): as lutas de hoje, sem habilidade (gente, bichos e magia, ao acaso, com semente fixa), no motor de antes da fase 2 (B0_REF) e no de agora,
@@ -659,7 +987,7 @@ def b0(n):
 
 
 METAS = (('B0', b0), ('HB1', hb1), ('HB2', hb2), ('HB3', hb3), ('HB4', hb4), ('HB5', hb5), ('HB6', hb6), ('HB7', hb7), ('HB8', hb8), ('HB9', hb9), ('HB10', hb10), ('HB11', hb11),
-         ('HB12', hb12), ('HB13', hb13))
+         ('HB12', hb12), ('HB13', hb13), ('HB14', hb14), ('HB15', hb15), ('HB16', hb16))
 
 
 def main():
@@ -667,7 +995,7 @@ def main():
     so = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('so=')), None)
     global HB1_SO; HB1_SO = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('hb1=')), None)
     os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(prefix='m10_hab_')          # os mundos de prova: numa pasta de rascunho (nada toca um save de verdade)
-    print(f'BANCO DAS HABILIDADES E DA FALA (a parte 2, fase 2: B0, HB1 a HB13, B3) · {n} lutas por linha da HB1\n', flush=True)
+    print(f'BANCO DAS HABILIDADES E DA FALA (a parte 2, fase 2: B0, HB1 a HB13, B3; fase 4: HB14 a HB16) · {n} lutas por linha da HB1\n', flush=True)
     ok = tot = 0
     for nome_, f in METAS:
         if so and nome_ not in so: continue
