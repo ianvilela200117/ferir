@@ -569,7 +569,9 @@ def virada(E):
     dia = E['relogio']['dia']
     if (dia - 1) % M.SEMANA: return
     ef = ruins_velhas(E); fim_estacao = (dia - 1) % M.ESTACAO == 0 and dia > 1      # (o conserto da fase 3) a alcunha ruim de um ano sai na virada da semana
+    import classe
     for med, d in TD.MEDIDAS.items():
+        if med in ('ranking', 'caca') and not classe.vale(E): continue      # (o conserto da fase 4) as medidas das classes só contam depois da entrada 4
         vals = {pid: valor_medida(E, pid, med) for pid, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo'}
         vals = {k: v for k, v in vals.items() if v > 0}
         velho = ((E.get('mundo') or {}).get('medidas') or {}).get(med) or {}

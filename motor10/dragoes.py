@@ -164,7 +164,7 @@ def punhado(E, lid, pid):
     n = max(0, int(d.get('punhados') or 0)) + 1; conta = ['lugar', lid, 'dragao.punhados', 'poe', n]
     if q >= 1:
         return [conta, ['estoque', lid, 'prata', 'soma', -q], ['pessoa', pid, 'moedas', 'soma', q]], f"{nome} pega um punhado do tesouro: {q} de prata. {d['nome'].capitalize()} segue dormindo."
-    gs = guardadas(E, lid)
+    gs = [it for it in guardadas(E, lid) if estado.aceita_dono(it, pid)]      # (o conserto da fase 4) a ferramenta do mestre só aceita o legatário
     if gs:
         it = gs[0] if len(gs) == 1 else estado.sorte(E, f'dragão|{lid}|punhado|{n}').choice(gs)
         return [conta, ['item', it['id'], 'dono', 'poe', pid], ['item', it['id'], 'historia', 'junta', f"Dia {dia}: tirada do tesouro {estado.de_nome(d['nome'])} por {nome}, com ele dormindo"]], \
@@ -224,7 +224,7 @@ def depois_da_luta(E, lid, S, campo, quem):
                     if n: partes.setdefault(cc, {})[b] = partes.get(cc, {}).get(b, 0) + n
                 vez = (vez + resto) % len(quem)
             ef += [['pessoa', cc, 'moedas' if b == 'prata' else f'carga.{b}', 'soma', n] for cc, x in partes.items() for b, n in x.items()]
-            for it in guardadas(E, lid):
+            for it in (x for x in guardadas(E, lid) if estado.aceita_dono(x, leva)):
                 ef += [['item', it['id'], 'dono', 'poe', leva], ['item', it['id'], 'historia', 'junta', f"Dia {dia}: tirada do tesouro {estado.de_nome(nome)}, morto {estado.em(E, lid)}"]]
         L.append(f"{Nome} morreu {estado.em(E, lid)}.")
         if c >= TD.NUCLEO_DESDE and e['nucleo']:

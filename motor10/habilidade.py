@@ -1422,7 +1422,9 @@ def _esta_cena(E, p, k):
 def _linha_hab(E, p, pid, k, reg, fl=None):
     gr = grau_de(reg); prox = min(H.GM, gr + 1); m = reg.get('marcas', 0) if isinstance(reg, dict) else 0
     t = f"**{Nome(k)}** {grau_diz(gr)}"
-    if gr < H.GM: t += f", {m} de {pede_marcas(p, k, prox)} marcas"
+    import tabelas_classes as TC                            # (o Mestre decidiu, Dia 122) a própria de classe que o motor não conta sobe com o degrau da classe, não pela marca
+    if isinstance(reg, dict) and reg.get('classe') and TC.propria_solta((k, H.HABILIDADES.get(k, {}))): t += ' (sobe com o degrau da classe)'
+    elif gr < H.GM: t += f", {m} de {pede_marcas(p, k, prox)} marcas"
     h = H.HABILIDADES[k]; mk = p.get('marca') or {}; dia = E['relogio']['dia']; ec = _esta_cena(E, p, k); extra = [f"esta cena: +{ec}"] if ec else []
     if h['ritmo'] == 'dia' and isinstance(reg, dict):
         estado_dia = 'usada hoje' if reg.get('usada') == dia or (fl and k in (fl.get('hab_dia') or [])) else 'acesa hoje' if mk.get(k) == dia else 'pronta'

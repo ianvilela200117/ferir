@@ -53,6 +53,22 @@ CADEIA_OBRAS = 4            # as quatro obras do mestre
 CADEIA_MAO = 8              # a mão Lendária na mãe
 CADEIA_CD = 4               # o prazo vencido: +4 na dureza das obras que faltam
 PRECO_LENDARIA = -2         # o preço de entrada da Lendária: a mão de arma volta um grau (2 de maestria)
+VOTO_ANO = 364              # (o conserto da fase 4) o Fiador pede um voto mantido por um ano (D5): os dias desde a classe, ou desde a penitência que o acendeu
+# (o Mestre decidiu, Dia 122) as PRÓPRIAS cujo uso o motor conta (a ordem `fazer chama`): sobem pela marca, como as comuns. As outras próprias não seguram o degrau: contam
+# como estando no grau que o degrau pede, e sobem com ele (Firmada: Adepto; Plena: Mestre, ou o teto se é menor), no evento do degrau
+PROPRIAS_CONTADAS = ('chama_voto', 'chama_reino')
+# (o conserto da fase 4) o FEITO COM A CLASSE pede a classe na cena: uma assinatura dela usada que a cena conta (a luta: o hab_usos; a obra de forja e de couro: o que o
+# habilidade.trabalho pôs), ou o prumo das passivas dela na obra. A classe sem assinatura que a cena conte (e, na obra, sem prumo) faz o feito com a cena vencida de classe
+# acesa, como antes (a gravação: nenhuma assinatura a conta)
+USO_LUTA = ('bigorna', 'brado', 'chama_reino', 'chama_voto', 'corrente', 'corte_fundo', 'estanca', 'ferro_brasa', 'golpe_quebra', 'golpe_voto', 'mana_curta', 'manter',
+            'mao_rito', 'mira_firme', 'pe_lebre', 'rasteira', 'riposta', 'rito_veia', 'roda', 'sanha', 'sopro_volta', 'teima', 'tranco', 'trunfos', 'varrida', 'vigilia')
+USO_OBRA = ('malho_quente', 'paciencia', 'brio', 'tempera_certa')
+CAT_FERRAMENTA_MESTRE = 5   # (o conserto da fase 4) a ferramenta do mestre que a cadeia da Lendária deixa no "aceito": uma peça Lendária do ofício da mãe, só do legatário
+# (o conserto da fase 4; D5 2.4) a gente do mundo aceita ou recusa pela semente: aceita quase sempre; o rival recusa o que não sobe a conta dele (a classe sem o campo
+# de batalhar); quem tem família no lugar recusa a classe que o leva embora (o voto da Estrada, o fardo da estrada)
+NPC_ACEITA = 0.9
+NPC_ACEITA_RIVAL_SEM_LUTA = 0.25
+NPC_ACEITA_FAMILIA_ESTRADA = 0.1
 GRUPO = {c: ('mao' if c in TT.MAOS else 'tradicao' if c in TT.TRADICOES else 'oficio') for c in TT.CAMINHOS}
 ARMAS = tuple(TT.MAOS)      # ('fio', 'haste', 'peso', 'tiro')
 VIAS = ('oferta', 'prova', 'segredo', 'medida', 'legado', 'torto', 'gera')
@@ -75,6 +91,8 @@ COND = {
     'medida': "('medida', M): o primeiro da medida M no fim da estação; se M é um feito único (FEITOS_UNICOS), o feito marcado pelo Mestre",
     'legado': "('legado',): o legado (a peça, o caderno, o túmulo), ou a palavra do Mestre",
     'torto': "('torto', T): o feito torto T, marcado (marca.torto) e valendo neste mundo",
+    'sinete_fora': "('sinete_fora', CAT): (o conserto da fase 4) uma peça da categoria CAT ou melhor, com o sinete dele (item.sinete), nas mãos de outra pessoa viva",
+    'voto_ano': "('voto_ano', DIAS): (o conserto da fase 4) um voto aceso mantido DIAS dias (desde a classe, ou desde a penitência que o acendeu de novo)",
 }
 
 # o TRABALHO VISTO (a chave FEITO da Comum): contas planas em marca.visto_CONTA (ou numa marca de hoje). fonte: 'hook' (o script conta) ou 'mestre' (só o Mestre soma)
@@ -414,7 +432,7 @@ CLASSES = {
     'sangradeira': _c('a Sangradeira', 'Épica', ('pacto', 'fio'), (M6('pacto'), M4('fio')), (('noticia',),), ('rito_veia', 'modo_rubro', 'as_gotas', 'corte_fundo'), (),
                       _f('sem cura de magia na cena do rito; a MANCHA que o povo vê (−2 na fala com quem viu)', fala=-2), segredo=True, fardo='a mancha que o povo vê',
                       campos=('batalhar', 'lançar'), medido='+14,0 · +25,2 (m)', motor=True, regua='duelo', pista='uma sangradeira viva ensina, ou o escrito', frase='a bruxa de sangue'),
-    'mestre_molde': _c('o Mestre de Molde', 'Épica', ('forja', 'encanto'), (M6('forja'), M4('encanto')), (('noticia',),), ('o_molde', 'tempera_certa', 'risco_talho', 'sinete_mestre'), (),
+    'mestre_molde': _c('o Mestre de Molde', 'Épica', ('forja', 'encanto'), (M6('forja'), M4('encanto')), (('sinete_fora', 3),), ('o_molde', 'tempera_certa', 'risco_talho', 'sinete_mestre'), (),
                        _f('o rival que forja copia, por estação, um efeito de uma peça dele'), segredo=True, fardo='o rival copia', campos=('trabalhar', 'copiar'),
                        medido='feitio +0,44 · +0,63 (m)', motor=True, regua='feitio', pista='o caderno de um mestre, ou a lição de quem tem forja de Mestre e o estima', frase='o do molde e do sinete'),
     'alferes': _c('o Alferes', 'Épica', TODAS_MAOS, (('mao_arma', 1, 6), ('mao_arma', 2, 4)), (('noticia',),), ('brado', 'bigorna', 'pendao', 'formar'), (),
@@ -450,7 +468,7 @@ CLASSES = {
                     _f('o preço de entrada: a mão de arma volta um grau (e volta em metade dos blocos)', mao=PRECO_LENDARIA), campos=('batalhar', 'trabalhar'), dano_fixo=10,
                     medido='+20,4 · +28,0 (m); o conjunto Épico sem classe vence 83,7%', motor=True, regua='duelo', cadeia=True,
                     pista='o legado do mestre ferreiro morto (a peça, o caderno ou a oficina)', frase='a dança do malho do mestre'),
-    'fiador': _c('o Fiador de Juras', 'Lendária', ('fé',) + TODAS_MAOS, (('mao', 'fé', 8), ('tem', 'fiel_santuario', 2)), (('legado',),),
+    'fiador': _c('o Fiador de Juras', 'Lendária', ('fé',) + TODAS_MAOS, (('mao', 'fé', 8), ('tem', 'fiel_santuario', 2), ('voto_ano', VOTO_ANO)), (('legado',),),
                  ('golpe_voto', 'chama_reino', 'jura_prende', 'bigorna', 'penhor'), ('dano_10',), _f('se quebra um voto, vira Cinza-de-Voto na hora, e a chama vira medo dos seus'),
                  voto=('escudo', 'lamina_limpa', 'estrada'), voto_fixo=('santuario',), campos=('batalhar', 'convencer'), dano_fixo=10, medido='+15,1 · +24,0 (m)', motor=True,
                  regua='duelo', cadeia=True, pista='o legado de uma lenda morta que fechou a fenda dos mortos ou curou a peste', frase='o que prende a jura'),
@@ -896,6 +914,17 @@ def unica_de(medida):
 def nome_unica(medida):
     d = MEDIDAS_UNICAS.get(medida) or FEITO_UNICO.get(medida)
     return d['nome_unica'] if d else None
+
+
+def grau_degrau(classe, hab_k, n, segunda=False):
+    """o grau que o degrau n pede da assinatura hab_k (Firmada: Adepto; Plena: Mestre, ou o teto da classe se é menor; a segunda classe, no Mestre)"""
+    return FIRMADA['grau'] if n == 1 else min(PLENA['grau'], teto_assin(classe, hab_k, segunda=segunda))
+
+
+def propria_solta(hab):
+    """(o Mestre decidiu, Dia 122) a própria cujo uso o motor não conta (hab: o registro do catálogo e a chave): não segura o degrau, sobe com ele"""
+    k, h = hab
+    return bool(h.get('propria')) and k not in PROPRIAS_CONTADAS
 
 
 def raridade_de(chave):

@@ -787,7 +787,8 @@ def _remata_valor(E, o):
     errar = sum(q for k, q in c['chances'].items() if k is None or k < cat)
     ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
     import classe                                           # (a parte 2, fase 4) o trabalho visto (a obra que deu peça) e o feito com a classe de trabalho (a dureza da obra), no mesmo evento
-    ef += classe.feito_obra(E, pid, of, errar, fim == 'acertou', sai is not None, ja=ef)
+    ef += classe.feito_obra(E, pid, of, errar, fim == 'acertou', sai is not None, ja=ef, usou=[u[0] for u in (c.get('hab') or {}).get('usou') or []],
+                            prumo=(c.get('classe') or {}).get('de') or ())      # (o conserto da fase 4) o feito com a classe pede a classe na obra
     dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if sai is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
     conta_txt = f"soma {teste.total_visto(r)}"
     if sai is None: txt = (f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')

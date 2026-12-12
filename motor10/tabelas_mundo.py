@@ -120,11 +120,12 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'entrada',       # a parte 2 (projeto/etapa_efeitos/DESENHO.md, 9.5): o evento de entrada de cada fase (`estado.py entrada FASE`: o marco no mundo.oculto, e o que a fase converte; a 1a não converte nada)
            'fala', 'habilidade',       # a parte 2, fase 2 (9.5): o teste de fala no pedido declarado; a habilidade que nasce, sobe, se esquece, a lição, a cópia, o ensino
            'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
-           'classe']        # a parte 2, fase 4 (9.5): a oferta, o "aceito", a recusa, o exame, a prova, o degrau, a penitência, a cadeia (o classe.py)
+           'classe',        # a parte 2, fase 4 (9.5): a oferta, o "aceito", a recusa, o exame, a prova, o degrau, a penitência, a cadeia (o classe.py)
+           'classe_mundo']  # (o conserto da fase 4) a classe que a gente do mundo toma, recusa ou perde sozinha (o personagem fora): o mundo andando sozinho, fora dos fatos do turno
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
-MUNDO_SOZINHO = ('virada', 'producao', 'consumo', 'ninhada', 'casa', 'covil', 'masmorra_vida', 'dragão', 'noticia', 'rival', 'frente', 'semana', 'regiao', 'querer', 'medida')     # o mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz, quem descansou em casa): não é fato do turno, a não ser que alguém morra
+MUNDO_SOZINHO = ('virada', 'producao', 'consumo', 'ninhada', 'casa', 'covil', 'masmorra_vida', 'dragão', 'noticia', 'rival', 'frente', 'semana', 'regiao', 'querer', 'medida', 'classe_mundo')     # o mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz, quem descansou em casa): não é fato do turno, a não ser que alguém morra
                             # ((a conferência do Dia 59) a medida da semana também: a notícia do sinal já anda sozinha pelas notícias)
 RETOMAR_FATOS = 40          # o teto de linhas de fatos no RETOMAR.md; passando disso, a primeira linha diz quantos ficaram de fora e como lê-los
 OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia', 'encanto', 'arcano', 'fé', 'verde', 'pacto', 'manha']      # os ofícios que têm maestria e treino, como as armas

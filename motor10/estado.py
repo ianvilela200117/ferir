@@ -947,6 +947,8 @@ def _um(E, ef):
             it[campo] = copy.deepcopy(val); return
         if campo == 'dono' and op == 'poe':
             if val is not None and val not in E['gente']: return _erro(ef, f'não há a pessoa "{val}"')
+            if it.get('so_legatario') and val not in (None, it['so_legatario']):      # (o conserto da fase 4) a ferramenta do mestre não muda de mão
+                return _erro(ef, f'{it["nome"]} só aceita o legatário ({E["gente"].get(it["so_legatario"], {}).get("nome", it["so_legatario"])}): não muda de mão')
             if val is not None and E['gente'][val]['estado'] != 'vivo': return _erro(ef, f'{E["gente"][val]["nome"]} morreu: não recebe peça')
             it['dono'] = val; it['uso'] = None
             if val is not None: it['onde'] = None; it.pop('solto', None); it.pop('corpo', None)
@@ -1285,9 +1287,9 @@ HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada')         # só nestes eventos a 
 HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre')
 HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre')
 HAB_SOBE_EVENTOS = ('habilidade', 'mestre')
-HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar')
+HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar', 'classe_mundo')      # (o conserto da fase 4) classe_mundo: a gente que toma ou perde a classe sozinha
 HAB_COPIA_EVENTOS = ('habilidade', 'mestre')
-HAB_COMUM_EVENTOS = ('classe', 'luta', 'gera', 'entrada', 'mestre')      # (a parte 2, fase 4) a assinatura que vira habilidade comum (a classe que se deixa fora da linha, ou se perde)
+HAB_COMUM_EVENTOS = ('classe', 'luta', 'gera', 'entrada', 'mestre', 'classe_mundo')      # (a parte 2, fase 4) a assinatura que vira habilidade comum (a classe que se deixa fora da linha, ou se perde)
 
 
 def _hab_tipo_erro(tipo, ef):
@@ -1296,8 +1298,8 @@ def _hab_tipo_erro(tipo, ef):
     if campo == 'habilidade': ok = HAB_APRENDE_EVENTOS; o_que = 'nascer ou esquecer uma habilidade'
     elif campo == 'talho' or raiz == 'copia': ok = HAB_COPIA_EVENTOS; o_que = 'a tentativa de cópia e o talho'
     elif op == 'comum': ok = HAB_COMUM_EVENTOS; o_que = 'a assinatura que vira comum'
-    elif op == 'grau': ok = HAB_SOBE_EVENTOS + ('classe',); o_que = 'o grau (no evento "classe", só a obra da cadeia da Lendária)'
-    elif op == 'feito': ok = HAB_FEITO_EVENTOS; o_que = 'o feito'
+    elif op == 'grau': ok = HAB_SOBE_EVENTOS + ('classe',); o_que = 'o grau (no evento "classe", só a obra da cadeia da Lendária e a própria solta no degrau)'
+    elif op == 'feito': ok = HAB_FEITO_EVENTOS + ('classe',); o_que = 'o feito (no evento "classe", só o da própria solta na Plena)'
     else: ok = HAB_MARCA_EVENTOS; o_que = 'a marca e a de dia usada'
     return None if tipo in ok else f'{o_que} só entra em evento ' + ', '.join(ok)
 
@@ -1408,6 +1410,8 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if r.get('marcas', 0) + val < 0: return _erro(ef, 'as marcas nunca ficam abaixo de zero')
         r['marcas'] = r.get('marcas', 0) + val; return
     if op == 'grau':
+        if _TIPO[0] == 'classe' and _int(val) and val > r.get('grau', 0) and val == _solta_alvo(p, k, r):      # (o Mestre decidiu, Dia 122) a própria que o motor não conta sobe com o degrau
+            r['grau'] = val; r['marcas'] = max(r.get('marcas', 0), H.MARCAS[val]); return
         if not _int(val) or val != r.get('grau', 0) + 1 or val > H.GM: return _erro(ef, f'o grau sobe só +1 por evento (de {r.get("grau", 0)} a {r.get("grau", 0) + 1})')
         if _TIPO[0] == 'classe':                            # (fase 4) a obra da cadeia da Lendária: +1 grau na assinatura do legado, até o Perito (sem marcas nem o freio do dia)
             ca = (p.get('marca') or {}).get('cadeia')
@@ -1419,6 +1423,8 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         r['grau'] = val; r['dia_grau'] = dia; return
     if op == 'feito':
         if not isinstance(val, dict) or not _int(val.get('dia')) or not isinstance(val.get('como'), str): return _erro(ef, 'o feito é {dia, como}')
+        if _TIPO[0] == 'classe' and not (r.get('grau', 0) >= 4 and _solta_alvo(p, k, r) == r.get('grau', 0) and len(r.get('feitos') or []) < r['grau'] - 3):
+            return _erro(ef, 'no evento "classe", o feito só entra na própria solta que a Plena sobe ao Mestre (o feito da classe é o dela)')
         r.setdefault('feitos', []).append(dict(val)); return
     if op == 'usada':
         if not _int(val): return _erro(ef, 'a de dia guarda o dia em que foi usada')
@@ -1432,9 +1438,9 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
 
 # ---------- a parte 2, fase 4: as classes (DESENHO 8, 9.1, 9.3 e 9.5; os números e as fichas no tabelas_classes.py; o classe.py monta os efeitos) ----------
 PESSOA_CLASSE = ('classe', 'classe2', 'classes_fechadas')
-CLASSE_EVENTOS = dict(toma=('classe', 'gera', 'entrada', 'mestre'), degrau=('classe', 'mestre'), apaga=('classe', 'luta', 'mestre', 'caixa'),
-                      acende=('classe', 'luta', 'mestre'), deixa=('classe', 'luta', 'gera', 'entrada', 'mestre'), fecha=('classe', 'luta', 'mestre'))
-MUNDO_CLASSES_EVENTOS = ('classe', 'medida', 'gera', 'entrada', 'mestre', 'luta')
+CLASSE_EVENTOS = dict(toma=('classe', 'gera', 'entrada', 'mestre', 'classe_mundo'), degrau=('classe', 'mestre'), apaga=('classe', 'luta', 'mestre', 'caixa'),
+                      acende=('classe', 'luta', 'mestre'), deixa=('classe', 'luta', 'gera', 'entrada', 'mestre', 'classe_mundo'), fecha=('classe', 'luta', 'mestre', 'classe_mundo'))
+MUNDO_CLASSES_EVENTOS = ('classe', 'medida', 'gera', 'entrada', 'mestre', 'luta', 'classe_mundo')      # (o conserto da fase 4) classe_mundo: a classe da gente que anda sozinha
 CLASSE_CAMPOS = ('dono', 'fechada', 'ofertas')
 
 
@@ -1460,6 +1466,18 @@ def _classes_de(p):
             if isinstance(x.get('chave'), str): out.add(x['chave'])
             out.update(y for y in (x.get('linha') or []) if isinstance(y, str))
     return out
+
+
+def _solta_alvo(p, k, r):
+    """(o Mestre decidiu, Dia 122) a própria que o motor não conta, assinatura de uma classe que ele tem: o grau a que o degrau de agora a leva (Firmada: Adepto; Plena: Mestre,
+    ou o teto se é menor: o da classe e o do talento). None: não é (ou a classe não subiu)"""
+    TC = _tcl(); H = _th()
+    if not (isinstance(r, dict) and r.get('classe') and TC.propria_solta((k, H.HABILIDADES.get(k, {})))): return None
+    X = str(r.get('origem')).split(':', 1)[-1]
+    campo = next((c for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and p[c].get('chave') == X), None)
+    if campo is None or not p[campo].get('degrau'): return None
+    import habilidade
+    return min(TC.grau_degrau(X, k, p[campo]['degrau'], segunda=campo == 'classe2'), habilidade.teto_de(p, k, r))
 
 
 def _legado_lendaria(E, p, k, org):
@@ -1538,7 +1556,8 @@ def _pessoa_classe(E, pid, p, campo, op, val, ef):
             rc = _classe_rec(E, c['chave']); seg = campo == 'classe2'
             for hk, r in (p.get('habilidades') or {}).items():
                 if not (isinstance(r, dict) and r.get('origem') == f"classe:{c['chave']}"): continue
-                pede = TC.FIRMADA['grau'] if val == 1 else min(TC.PLENA['grau'], TC.teto_assin(rc, hk, segunda=seg))
+                if TC.propria_solta((hk, H.HABILIDADES.get(hk, {}))): continue      # (o Mestre decidiu, Dia 122) a própria que o motor não conta sobe com o degrau, no mesmo evento
+                pede = TC.grau_degrau(rc, hk, val, segunda=seg)
                 if r.get('grau', 0) < pede: return _erro(ef, f'o degrau {TC.DEGRAUS[val]} pede {H.HABILIDADES[hk]["nome"]} no {H.GRAUS[pede]}')
         c['degrau'] = val; return
     if op == 'apaga':
@@ -1547,7 +1566,9 @@ def _pessoa_classe(E, pid, p, campo, op, val, ef):
         c['apagada'] = dict(dia=val['dia'], ate=val['dia'] + TC.DIAS_PENITENCIA, motivo=val['motivo']); return
     if op == 'acende':
         if not c.get('apagada'): return _erro(ef, 'a classe não está apagada')
-        c['degrau'] = max(0, c.get('degrau', 0) - 1); c['apagada'] = None; return
+        c['degrau'] = max(0, c.get('degrau', 0) - 1); c['apagada'] = None
+        if isinstance(c.get('voto'), dict): c['voto'] = dict(c['voto'], desde=dia)      # (o conserto da fase 4) o voto mantido conta de novo do dia em que acendeu (o Fiador)
+        return
     return _erro(ef, 'verbo da classe desconhecido')
 
 
@@ -1608,9 +1629,8 @@ def _classe_pessoa_erros(E, p):
         if v is not None and not (isinstance(v, dict) and v.get('qual') in (rc.get('voto') or ())): P.append(f'o voto da {c} é um dos de {rc["nome"]}')
         if not isinstance(x.get('linha') or [], list) or any(_classe_rec(E, y) is None for y in x.get('linha') or []): P.append(f'a linha da {c} é uma lista de classes que existem')
     c2 = p.get('classe2')
-    if isinstance(c2, dict):
-        a = p.get('classe'); ra = _classe_rec(E, a.get('chave')) if isinstance(a, dict) else None; r2 = _classe_rec(E, c2.get('chave'))
-        if not (ra and TC.RAR_N[ra['raridade']] >= TC.RAR_N['Rara'] and a.get('degrau') == 2): P.append('a segunda classe pede a primeira Rara ou acima, Plena')
+    if isinstance(c2, dict):                                # (o conserto da fase 4) "a primeira Rara ou acima, Plena" se confere no toma: a primeira que se perde depois (o voto) não
+        r2 = _classe_rec(E, c2.get('chave'))                # tira a segunda, que segue valendo sozinha
         if r2 and TC.RAR_N[r2['raridade']] < TC.RAR_N['Rara']: P.append('a segunda classe é Rara ou acima')
     if 'classe' in p or 'classe2' in p:
         ok = _classes_de(p)
@@ -1874,6 +1894,13 @@ def _descida_erro(E, d, pid=None):
     return None
 
 
+def aceita_dono(it, pid):
+    """(o conserto da fase 4) a peça aceita este dono? A ferramenta do mestre (so_legatario) só aceita o legatário: o mundo que passa peças de mão em mão (a guilda que
+    recolhe, o rival que acha, o leilão, a sala limpa, o tesouro) a deixa onde está"""
+    sl = it.get('so_legatario') if isinstance(it, dict) else None
+    return not sl or pid is None or pid == sl
+
+
 def _item_hab_erro(it):
     """(a parte 2, fase 2; 9.2) o escrito da técnica (`tecnica`: uma habilidade que nasce do livro) e a peça, o caderno ou a ferramenta do legado (`legado`: {tecnica, de, classe?},
     de um mestre morto: uma habilidade que nasce do legado). None: aceita."""
@@ -1887,6 +1914,10 @@ def _item_hab_erro(it):
         if not isinstance(lg, dict) or lg.get('tecnica') not in H.HABILIDADES or 'Lg' not in H.HABILIDADES[lg['tecnica']]['origens']: return 'o legado é {tecnica (uma que nasce do legado), de (o mestre morto), classe?}'
         if not isinstance(lg.get('de'), str) or not lg['de']: return 'o legado diz de quem era (de: o mestre morto)'
         if lg.get('classe') is not None and not isinstance(lg['classe'], str): return 'a classe do legado é um nome'
+    sl = it.get('so_legatario')                             # (o conserto da fase 4; 8.6) a ferramenta do mestre que a cadeia da Lendária deixa: só aceita o legatário
+    if sl is not None:
+        if it.get('tipo') != 'ferramenta' or not isinstance(sl, str) or not sl: return 'só a ferramenta do mestre (o fim da cadeia da Lendária) é de um legatário só (so_legatario: a pessoa)'
+        if it.get('dono') not in (None, sl): return f'{it.get("nome", "a ferramenta do mestre")} só aceita o legatário ({sl})'
     return None
 
 
@@ -2205,7 +2236,7 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
         if isinstance(ef, (list, tuple)) and len(ef) == 6 and ef[0] == 'mundo' and ef[1] == 'classes' and tipo not in MUNDO_CLASSES_EVENTOS:
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "o que muda numa classe do mundo só entra em evento " + ", ".join(MUNDO_CLASSES_EVENTOS))}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] == 'habilidade' and ef[3] == 'aprende' and isinstance(ef[4], dict) and ef[4].get('grau') and tipo not in HAB_GRAU_EVENTOS \
-                and not (tipo == 'classe' and _hab_kind(ef[4].get('origem')) == 'classe'):      # (fase 4) a assinatura nasce no grau de entrada da classe, no evento do "aceito"
+                and not (tipo in ('classe', 'classe_mundo') and _hab_kind(ef[4].get('origem')) == 'classe'):      # (fase 4) a assinatura nasce no grau de entrada da classe, no evento do "aceito"
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "a habilidade nasce no Iniciante: o grau ao nascer, só em evento " + ", ".join(HAB_GRAU_EVENTOS) + " (depois, sobe pelo uso)")}')
         if tipo not in M.NASCE and isinstance(ef, (list, tuple)) and len(ef) > 1 and ef[0] in ('pessoa', 'lugar') and ef[1] == 'nasce':
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "gente e lugar só nascem em evento " + " ou ".join(M.NASCE))}')

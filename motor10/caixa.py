@@ -19,11 +19,12 @@ def tem(E): return bool((E.get('mundo') or {}).get('meta'))
 def abertos(E): return sorted(((k, x) for k, x in (E['mundo'].get('caixa') or {}).items() if x.get('fim') is None), key=lambda kx: (kx[1]['prazo'], kx[0]))
 
 
-def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', mais=(), classe=None):
+def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', mais=(), classe=None, votos=None, encomenda=False):
     """põe um pedido na caixa (um evento). `efeitos`: {letra: [efeitos]} (o que cada escolha faz; o padrão é o que vale se ninguém responder).
     Se a caixa está cheia, o mais velho vence antes, pelo padrão dele. Devolve o id do pedido, ou None (sem personagem vivo, ou sem região).
     (A parte 2, fase 4) classe=CHAVE: a OFERTA DE CLASSE. Os efeitos dela não se guardam no pedido: saem na hora da resposta (o "aceito" é o classe.efeitos_aceita; o padrão,
-    calar ou o "agora não", é o classe.efeitos_recusa), num evento "classe"."""
+    calar ou o "agora não", é o classe.efeitos_recusa), num evento "classe". (O conserto da fase 4) votos={letra: VOTO}: a classe com voto tem uma letra por voto;
+    encomenda=True: o pedido é a encomenda da classe (uma por vez)."""
     eu = estado.eu(E)
     if not tem(E) or not eu or E['gente'][eu]['estado'] != 'vivo': return None
     ab = abertos(E)
@@ -31,6 +32,8 @@ def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', m
     W = E['mundo']; n = ((W.get('seq') or {}).get('caixa') or 0) + 1; xid = f'cx{n:04d}'
     reg = dict(de=de, pede=pede, prazo=prazo, opcoes=dict(opcoes), efeitos={k: list(v) for k, v in efeitos.items()}, padrao=padrao, motivo=motivo, desde=E['relogio']['dia'], fim=None)
     if classe: reg['classe'] = classe
+    if votos: reg['votos'] = dict(votos)
+    if encomenda: reg['encomenda'] = True
     estado.aplica(E, tipo, [['mundo', 'seq', 'caixa', 'soma', 1], ['mundo', 'caixa', xid, 'poe', reg]] + list(mais), onde=E['gente'][eu]['lugar'], quem=[eu],
                   texto=f"pedido na caixa ({xid}): {_de_quem(E, de)} pede {pede} (até o Dia {prazo})")
     return xid
@@ -44,15 +47,22 @@ def _de_quem(E, de):
 
 def _aplica_opcao(E, xid, letra, tipo='caixa', porque=''):
     x = E['mundo']['caixa'][xid]; ef = list(x['efeitos'].get(letra) or [])
+    quem = [k for k in (estado.eu(E),) if k]
     if x.get('classe'):                                     # (a parte 2, fase 4) a oferta de classe: o padrão recusa (a oferta fecha e volta no prazo); a outra letra aceita
         import classe
         eu = estado.eu(E) or sys.exit('não há personagem')
         if letra == x['padrao']: ef += classe.efeitos_recusa(E, eu, x['classe'])
-        else: classe.vagas_ok(E, eu, x['classe']); ef += classe.efeitos_aceita(E, eu, x['classe'])
+        else:                                               # (o conserto da fase 4) o voto é a letra; a Única que passa na medida tira a classe do dono velho só aqui, no "aceito"
+            classe.vagas_ok(E, eu, x['classe']); ef += classe.efeitos_aceita(E, eu, x['classe'], voto=(x.get('votos') or {}).get(letra))
+            quem += [k for k in classe.tocados(ef) if k not in quem]
         tipo = 'classe'
     ef += [['mundo', 'caixa', xid, 'fim', 'poe', letra]]
-    return estado.aplica(E, tipo, ef, onde=E['gente'][estado.eu(E)]['lugar'] if estado.eu(E) else None, quem=[k for k in (estado.eu(E),) if k],
-                         texto=f"o pedido {xid} ({_de_quem(E, x['de'])}: {x['pede']}): {x['opcoes'][letra]}" + (f" ({porque})" if porque else ''))
+    ev = estado.aplica(E, tipo, ef, onde=E['gente'][estado.eu(E)]['lugar'] if estado.eu(E) else None, quem=quem,
+                       texto=f"o pedido {xid} ({_de_quem(E, x['de'])}: {x['pede']}): {x['opcoes'][letra]}" + (f" ({porque})" if porque else ''))
+    if x.get('classe'):                                     # (o conserto da fase 4) depois do evento: a Única recusada vai ao segundo da medida; a Lendária aceita, a ferramenta do mestre
+        import classe
+        classe.depois_da_resposta(E, estado.eu(E), x['classe'], letra != x['padrao'])
+    return ev
 
 
 def responde(E, xid, letra):

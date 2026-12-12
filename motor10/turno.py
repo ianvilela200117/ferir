@@ -245,7 +245,8 @@ SEGREDO = {('pessoa', 'talento'), ('pessoa', 'dom'), ('pessoa', 'dom_raro'), ('i
 
 def secreto(e):
     """o evento do Mestre ou do gerador que só o Mestre sabe (o talento e o dom de alguém, a peça ou o lugar maldito, o covil, a maldição que a pessoa ainda não sente):
-    não vai aos fatos do turno, vai ao SÓ O MESTRE do RETOMAR"""
+    não vai aos fatos do turno, vai ao SÓ O MESTRE do RETOMAR. (O conserto da fase 4) o feito torto marcado (a chave da classe secreta), em qualquer evento"""
+    if any(isinstance(x, list) and len(x) >= 3 and x[0] == 'pessoa' and x[2] == 'marca.torto' for x in e.get('efeitos') or []): return True
     if e.get('tipo') not in ('gera', 'mestre'): return False
     for x in e.get('efeitos') or []:
         if not isinstance(x, list) or len(x) < 4: continue

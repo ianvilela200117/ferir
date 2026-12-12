@@ -11,8 +11,11 @@ prova (o provas_mundo.vila, o gera.mundo em memória, ou uma cópia do mundo/ nu
 
 Uso: python3 provas_classes.py [N] [so=CL1,CL4]      N = lutas por linha (padrão 8.000, o do contrato, decidido antes de ver o resultado; também N=8000); as metas de contagem
      têm o tamanho do contrato (1.000 personagens, 20 sementes, um ano)
+
+(O conserto da fase 4; o Mestre decidiu, Dia 122) a meta que o motor não pode medir (o contrato pede o que não tem gancho, ou o Mestre a aplica em cena) diz "não medida", com a
+razão, e não conta como falha: a última linha diz "X de Y metas passam; N não medidas".
 """
-import contextlib, copy, io, json, math, os, random, shutil, subprocess, sys, tempfile
+import contextlib, copy, io, json, math, os, random, re, shutil, subprocess, sys, tempfile
 import luta
 import tabelas as T
 import tabelas_talento as TT
@@ -20,7 +23,7 @@ import tabelas_dons as TD
 import tabelas_classes as TC
 import tabelas_habilidades as H
 import tabelas_mundo as M
-import estado, classe, teste
+import estado, classe, teste, habilidade
 from pessoas import padrao, veste
 from itens import item
 
@@ -140,7 +143,23 @@ def _pontos(spec):
     return 100 * (_vence(spec, 'A', s, n // 2) + _vence(spec, 'B', s + 7919, n - n // 2)) / 2 - 50
 
 
+def _mortos(spec):
+    """(o Sangrador de Campo, o Mestre decidiu, Dia 122: sem meta) no 3 contra 3, os do lado dele mortos no fim da luta, com a classe no primeiro (ou sem ela: o mesmo lutador
+    sem nada); espelhado → por luta: aliados (os dois outros), lado (os três), caídos vivos no fim, e a vitória"""
+    n = spec['n']; t = dict(aliados=0.0, lado=0.0, caidos=0.0, vence=0.0)
+    for com_em, sd, k in (('A', spec['seed'], n // 2), ('B', spec['seed'] + 7919, n - n // 2)):
+        luta.semente(sd)
+        for _ in range(k):
+            A, B = (_lados(spec, 'com'), _lados(spec, 'sem')) if com_em == 'A' else (_lados(spec, 'sem'), _lados(spec, 'com'))
+            S = luta.nova(A, B, quieto=True, inicio='perto'); luta.corre(S)
+            meus = [f for f in S['L'] if f['lado'] == com_em]
+            t['lado'] += sum(1 for f in meus if f['estado'] == 'morto'); t['aliados'] += sum(1 for f in meus if f['estado'] == 'morto' and f['nome'] != 'com1')
+            t['caidos'] += sum(1 for f in meus if f['estado'] == 'caido'); t['vence'] += 1 if S['fim'] == com_em else 0 if S['fim'] in ('A', 'B') else 0.5
+    return {x: v / max(1, n) for x, v in t.items()}
+
+
 def _roda(spec):
+    if spec.get('tipo') == 'mortos': return _mortos(spec)
     if spec.get('tipo') == 'ano': return _ano(spec['semente'])
     if spec.get('tipo') == 'impressao': return [TC.impressao(s, ()) for s in spec['sementes']]
     return _pontos(spec)
@@ -160,17 +179,26 @@ def pool(specs, seed0):
 REGUA_DUELO = (('guarda_linha', {}), ('pelejador', {}), ('anteparo', {}), ('sanhudo', {}), ('malheiro', dict(fam='martelo')), ('fiel_santuario', dict(clerigo=True)),
                ('lamina_centelha', {}), ('sangradeira', {}), ('legatario', dict(fam='martelo', propria=True)), ('fiador', dict(clerigo=True)))
 SO_RIPOSTA = ('lamina_centelha',)           # a Lâmina de Centelha: o Golpe de Rito e o Passo do Raio não têm gancho na luta (só a Riposta entra)
-REGUA_GRUPO = ('alferes', 'sangrador')      # o 3 contra 3 (8.5: o campo do Sangrador é o grupo): o Brado, o Pendão, o Formar; o Sopro de Volta e o Estanca são de quem cuida dos seus
-SO_DUELO = (('sangrador', {}), ('alferes', {}))         # escritas, fora da meta: o Sangrador e o Alferes no duelo
+REGUA_GRUPO = ('alferes',)                  # o 3 contra 3: o Brado, o Pendão, o Formar
+SO_DUELO = (('alferes', {}),)               # escrito, fora da meta: o Alferes no duelo
+# (o Mestre decidiu, Dia 122) O SANGRADOR DE CAMPO sai da régua da vitória: a classe salva quem cai, e a vitória não a mede. Fica marcado como as (d) do contrato, com a razão;
+# a conta escrita, sem meta: os do lado dele mortos no fim do 3 contra 3, com a classe (na entrada e no topo) e sem ela, N_MORTOS lutas por linha, espelhadas
+SO_MORTOS = ('sangrador',)
+N_MORTOS = 2000
+D_MESTRE = dict(sangrador='o Mestre decidiu, Dia 122: a classe salva quem cai, e a vitória não a mede')      # as fora da régua por decisão do Mestre, com a razão
+# (o Mestre decidiu, Dia 122) a FALA se mede com a mesma mão para as três: a mão típica do nível da medida (nível 50, o princípio do duelo), não a mão da chave. O Tropeiro que
+# ainda saia da faixa fica aceito e escrito (a Língua de Feira não muda)
+NIVEL_MEDIDA = 50
+FALA_ACEITA = ('tropeiro',)
 REGUA_FEITIO = ('malhador', 'temperador', 'marcador', 'mestre_molde')
 REGUA_FALA = ('tropeiro', 'pregoeiro', 'medianeiro')
 ARMA_DIZ = dict(espada='espada', martelo='martelo da própria forja', clerigo='o clérigo de maça')
 # AS CASAS DE BORDA da CL1, decididas ANTES da rodada final (pela calibração a 2.000 lutas por linha, com o Formar já no motor: a menos de 2 pontos de uma borda da faixa com
 # a folga, ou de 40): medidas no modo longo (2,5 vezes as lutas, de saída; nunca uma segunda medida só da casa que reprovou). A calibração deu: o Guarda-Linha na entrada −1,0
 # (a borda −0,5); o Anteparo na entrada +2,4 (+1,5); o Malheiro na entrada +4,2 (+3,5); a Lâmina de Centelha na entrada +4,5 (+3,5); a Sangradeira no topo +25,6 (+27,5);
-# o Fiador na entrada +13,9 (+13,5); o Alferes no 3 contra 3, na entrada, +8,7 (+8,5); o Sangrador no 3 contra 3, na entrada, +1,8 (+3,5)
+# o Fiador na entrada +13,9 (+13,5); o Alferes no 3 contra 3, na entrada, +8,7 (+8,5); o Sangrador no 3 contra 3, na entrada, +1,8 (+3,5: ele saiu da régua, o Mestre decidiu, Dia 122)
 BORDA = {('guarda_linha', False), ('anteparo', False), ('malheiro', False), ('lamina_centelha', False), ('sangradeira', True), ('fiador', False),
-         ('alferes', False, 'tres'), ('sangrador', False, 'tres')}
+         ('alferes', False, 'tres')}
 
 
 def _faixa(k): return TC.ESCADA[TC.CLASSES[k]['raridade']]['valor']
@@ -200,6 +228,9 @@ def _cl1_lutas(n):
         for t in (False, True):
             specs.append(dict(cena='tres', com=dict(k=k, topo=t), sem={}, base={}, n=int(n * LONGO) if (k, t, 'tres') in BORDA else n)); chaves.append(('tres', k, t))
     specs.append(dict(com=dict(k='legatario', fam='martelo', propria=True, preco=True), sem=dict(fam='martelo', propria=True), n=n)); chaves.append(('preco', 'legatario', False))
+    for k in SO_MORTOS:                         # (o Mestre decidiu, Dia 122) a conta sem meta: os mortos do lado dele, sem a classe, na entrada e no topo
+        for t in (None, False, True):
+            specs.append(dict(tipo='mortos', cena='tres', com=dict(k=k, topo=t) if t is not None else {}, sem={}, base={}, n=N_MORTOS)); chaves.append(('mortos', k, t))
     return dict(zip(chaves, pool(specs, 71000)))
 
 
@@ -237,8 +268,8 @@ def _feitio():
 
 
 def _fala():
-    """a chance de fala de cada classe de fala (o teste de D3 2.6, exato pelo fala.conta: a média dos pedidos pequeno, médio e grande; quem ouve tem Vontade 50 e opinião 0)
-    → {k: (entrada, topo, diz)}"""
+    """a chance de fala de cada classe de fala (o teste de D3 2.6, exato pelo fala.conta: a média dos pedidos pequeno, médio e grande; quem ouve tem Vontade 50 e opinião 0).
+    (O Mestre decidiu, Dia 122) as três com a mesma mão: a típica do nível da medida (T.maestria_tipica(50)), não a mão da chave → {k: (entrada, topo, diz)}"""
     import fala, provas_mundo as PM
     E = PM.vila(1); p = E['gente']['eu']; p['atributos']['Vontade'] = 50          # (SÓ NO BANCO)
     DG = ('pequeno', 'medio', 'grande')
@@ -249,12 +280,12 @@ def _fala():
 
     def fio(mao, g, jeito='firme', pf=None):                # o Fio da Conversa: a média da pilha, de 0 aos fios do grau (a conversa que já correu no lugar)
         nf = H.num('fio_conversa', 'fios', g); return sum(ch(mao, jeito, k * H.FIO_MAIS, pf) for k in range(nf + 1)) / (nf + 1)
-    out = {}
-    ge, gt = graus('tropeiro')['lingua'], graus('tropeiro', True)['lingua']; m = TC.CLASSES['tropeiro']['chaves']['numero'][0][2]
+    out = {}; m = T.maestria_tipica(NIVEL_MEDIDA)          # a mesma mão para as três (a da chave era 2 no Tropeiro, 4 nas outras)
+    ge, gt = graus('tropeiro')['lingua'], graus('tropeiro', True)['lingua']
     out['tropeiro'] = (ch(m, mais=H.num('lingua', 'mais', ge)) - ch(m), ch(m, mais=H.num('lingua', 'mais', gt)) - ch(m), f"a Língua de Feira (+{H.num('lingua', 'mais', ge)} e +{H.num('lingua', 'mais', gt)}), mão {m}")
-    ge, gt = graus('pregoeiro')['fio_conversa'], graus('pregoeiro', True)['fio_conversa']; m = 4
+    ge, gt = graus('pregoeiro')['fio_conversa'], graus('pregoeiro', True)['fio_conversa']
     out['pregoeiro'] = (fio(m, ge) - ch(m), fio(m, gt) - ch(m), f"o Fio da Conversa (a média da pilha), mão {m}")
-    g = graus('medianeiro'); gT = graus('medianeiro', True); m = 4
+    g = graus('medianeiro'); gT = graus('medianeiro', True)
     fe, ft = fio(m, g['fio_conversa']) - ch(m), fio(m, gT['fio_conversa']) - ch(m)
     de, dt = ch(m, 'duro', pf=g['palavra_firme']) - ch(m, 'duro'), ch(m, 'duro', pf=gT['palavra_firme']) - ch(m, 'duro')
     ae, at = fio(m, g['fio_conversa'], 'duro', g['palavra_firme']) - ch(m, 'duro'), fio(m, gT['fio_conversa'], 'duro', gT['palavra_firme']) - ch(m, 'duro')
@@ -283,11 +314,16 @@ def cl1(n):
         print(f"    CL1 {linhas[-1]}", flush=True)
     info = [f"{_nome(k)} no duelo: {_f(res[('duelo', k, False)])} e {_f(res[('duelo', k, True)])}" for k, _ in SO_DUELO]
     info.append(f"o Legatário na entrada com o preço (a mão do martelo um grau abaixo): {_f(res[('preco', 'legatario', False)])}")
+    for k in SO_MORTOS:                         # (o Mestre decidiu, Dia 122) a conta sem meta
+        m0, me, mt = (res[('mortos', k, t)] for t in (None, False, True))
+        mo = lambda x: f"{_d(x['aliados'])} aliados ({_d(x['lado'])} do lado inteiro; caídos vivos no fim {_d(x['caidos'])}; vence {_p(100 * x['vence'])})"
+        info.append(f"{_nome(k)} no 3 contra 3, sem meta ({D_MESTRE[k]}), os mortos do lado dele no fim, por luta ({N_MORTOS} lutas por linha): sem a classe {mo(m0)} · "
+                    f"com ela na entrada {mo(me)} · no topo {mo(mt)}")
     medidas = {k for k, _ in REGUA_DUELO} | set(REGUA_GRUPO) | {k for k, _ in SO_DUELO} | set(REGUA_FEITIO) | set(REGUA_FALA)
-    sem = [_nome(k) for k, r in TC.CLASSES.items() if k not in medidas]
+    sem = [_nome(k) + (f" ({D_MESTRE[k]})" if k in D_MESTRE else '') for k, r in TC.CLASSES.items() if k not in medidas]
     out = [(f"CL1 O DEGRAU NA RÉGUA (o duelo e o 3 contra 3): cada classe de luta com gancho, na entrada e no topo ({n} lutas por linha, espelhadas; as casas de borda, com *, {LONGO:g} vezes isso): na faixa da raridade (8.1) na entrada, até a faixa de cima no topo, folga de 1,5; nenhuma acima de 40",
             '; '.join(linhas) + (f" · FORA DA FAIXA: {', '.join(fora)}" if fora else ' · todas na faixa') + f" || escritas, fora da meta: {'; '.join(info)}"
-            + f" || FORA DA RÉGUA ({len(sem)}: o contrato as marca (d), desenho sem vitória a medir, ou por evento, a Mítica e a Primordial): {', '.join(sem)}", not fora)]
+            + f" || FORA DA RÉGUA ({len(sem)}: o contrato as marca (d), desenho sem vitória a medir, ou por evento, a Mítica e a Primordial; e as que o Mestre tirou): {', '.join(sem)}", not fora)]
     F = _feitio(); linhas = []; fora = []
     for k in REGUA_FEITIO:
         e, t, dz = F[k]; fe, ft = TC.ESCADA[TC.CLASSES[k]['raridade']]['feitio']
@@ -295,14 +331,15 @@ def cl1(n):
         linhas.append(f"{_nome(k)} ({TC.CLASSES[k]['raridade']}): entrada {_d(e)} (até {_d(fe)}) · topo {_d(t)} (até {_d(ft)}) [{dz}]")
     out.append(("CL1 O DEGRAU NA RÉGUA (o feitio): cada classe de ofício, na entrada e no topo, em pontos de feitio (a média dos cinco ferreiros, exata; sem folga): até 0,15 · 0,30 · 0,60 · 1,20 pela raridade, o topo uma coluna acima",
                 '; '.join(linhas) + (f" · ACIMA: {', '.join(fora)}" if fora else ' · todas dentro'), not fora))
-    Fa = _fala(); linhas = []; fora = []
+    Fa = _fala(); linhas = []; fora = []; aceitos = []
     for k in REGUA_FALA:
         e, t, dz = Fa[k]
         for top, x in ((False, e), (True, t)):
-            if not _ok(k, top, x): fora.append(f"{_nome(k)} {'topo' if top else 'entrada'} {_f(x)} ({_diz_faixa(k, top)})")
+            if not _ok(k, top, x): (aceitos if k in FALA_ACEITA else fora).append(f"{_nome(k)} {'topo' if top else 'entrada'} {_f(x)} ({_diz_faixa(k, top)})")
         linhas.append(f"{_nome(k)} ({TC.CLASSES[k]['raridade']}): entrada {_f(e)} ({_diz_faixa(k, False)}) · topo {_f(t)} ({_diz_faixa(k, True)}) [{dz}]")
-    out.append(("CL1 O DEGRAU NA RÉGUA (a fala): cada classe de fala, na entrada e no topo, em pontos de chance do teste de fala (D3 2.6; exata: a média do pedido pequeno, médio e grande), na faixa com a folga de 1,5",
-                '; '.join(linhas) + (f" · FORA DA FAIXA: {', '.join(fora)}" if fora else ' · todas na faixa'), not fora))
+    out.append((f"CL1 O DEGRAU NA RÉGUA (a fala): cada classe de fala, na entrada e no topo, em pontos de chance do teste de fala (D3 2.6; exata: a média do pedido pequeno, médio e grande), na faixa com a folga de 1,5; as três com a mesma mão, a típica do nível {NIVEL_MEDIDA} (o Mestre decidiu, Dia 122)",
+                '; '.join(linhas) + (f" · FORA DA FAIXA: {', '.join(fora)}" if fora else ' · na faixa' + (' as outras' if aceitos else ': todas'))
+                + (f" · fora da faixa e ACEITO pelo Mestre (Dia 122: a Língua de Feira não muda): {', '.join(aceitos)}" if aceitos else ''), not fora))
     return out
 
 
@@ -318,6 +355,11 @@ def cl2(n):
 
 
 # ---------- CL3 A VARIEDADE ----------
+# (o Mestre decidiu, Dia 122) as fichas de 8.5 ganham: as Raras ou acima do núcleo com um campo só, como as fichas as dão (a meta lê o núcleo assim; o gerador não muda)
+UM_CAMPO_FICHAS = ('marcador', 'medianeiro', 'bigorna_viva', 'insone_forja', 'alferes', 'gravador_nome', 'ferreiro_frio')
+CAMPOS = {'batalhar', 'curar', 'convencer', 'trabalhar', 'copiar', 'mover', 'lançar'}      # os sete campos das habilidades (6.1)
+
+
 def cl3(n):
     G = {s: TC.todas(s) for s in SEMENTES}
     raras = [k for k, r in TC.CLASSES.items() if TC.RAR_N[r['raridade']] >= TC.RAR_N['Rara'] and r['raridade'] != 'Primordial']
@@ -338,11 +380,17 @@ def cl3(n):
             cf = TC.ficha_de(r, {h: 5 for h in r['assin']}, 2)
             d = max(r.get('dano_fixo') or 0, round(100 * ((cf or {}).get('passivas') or {}).get('dano_pct', 0)))
             if d > tetos[r['raridade']]: acima.append(f"{k} (semente {s}) {d}%")
+    sobra = sorted(k for k in raras if len(TC.CLASSES[k]['campos']) < 2 and k not in UM_CAMPO_FICHAS); falta = sorted(k for k in UM_CAMPO_FICHAS if k not in raras or len(TC.CLASSES[k]['campos']) >= 2)
+    ruins = sorted(k for k, r in TC.CLASSES.items() if not r['campos'] or set(r['campos']) - CAMPOS)
     return [("CL3 A VARIEDADE (as famílias de estado): no mínimo o da raridade",
-             f"as assinaturas não dizem a família de estado que põem (nem o catálogo das habilidades nem as próprias têm o campo; a ficha da classe copia o mínimo da ESCADA): NÃO SE MEDE", False),
-            ("CL3 A VARIEDADE (os campos): dois campos da Rara para cima, no núcleo e nas geradas (20 sementes)",
-             f"no núcleo, {len(um_campo)} de {len(raras)} da Rara para cima com um campo só: {', '.join(um_campo) or 'nenhuma'} · nas geradas, com um campo só (somadas as 20 sementes, por tipo): "
-             + (', '.join(f'{k} {v}' for k, v in sorted(ger.items())) or 'nenhuma') + " (as fichas de 8.5 e as listas das mães de 8.7 dão um campo só a essas: a cruzada de duas mãos de arma, por exemplo, tira as duas assinaturas e a liga do batalhar; a regra e as fichas do contrato não fecham)", not um_campo and not ger),
+             "não medida (o Mestre decidiu, Dia 122): as assinaturas não dizem a família de estado que põem (nem o catálogo das habilidades nem as próprias têm o campo; a ficha da classe "
+             "copia o mínimo da ESCADA), e não há o que contar", None),
+            ("CL3 A VARIEDADE (os campos): (o Mestre decidiu, Dia 122: as fichas feitas à mão de 8.5 ganham, e o gerador não muda) o núcleo como as fichas o dão; nas geradas, a conta escrita, sem meta",
+             f"no núcleo, {len(um_campo)} de {len(raras)} da Rara para cima com um campo só, as que as fichas dão assim: {', '.join(um_campo) or 'nenhuma'}"
+             + (f" · com um campo só e fora das fichas: {', '.join(sobra)}" if sobra else '') + (f" · nas fichas e não mais com um campo só: {', '.join(falta)}" if falta else '')
+             + (f" · sem campo, ou campo fora dos {len(CAMPOS)}: {', '.join(ruins)}" if ruins else '')
+             + " || nas geradas, com um campo só (somadas as 20 sementes, por tipo; escrito, sem meta): " + (', '.join(f'{k} {v}' for k, v in sorted(ger.items())) or 'nenhuma'),
+             not sobra and not falta and not ruins),
             ("CL3 A VARIEDADE (o dano fixo): no teto da raridade (0, 0, 3, 5, 5, 10%), no registro e na ficha no topo, no núcleo e nas geradas (20 sementes)",
              f"acima do teto: {', '.join(acima) or 'nenhuma'}", not acima)]
 
@@ -386,10 +434,11 @@ def _cond_b(E, pid, c, k):
         return x + (_num((p.get('treino') or {}).get(tr)) if tr else 0) >= c[2]
     if t == 'exame': return k in (mk.get('exame') or {})
     if t == 'prova': return bool(((mk.get('ofertas') or {}).get(k) or {}).get('prova'))
-    if t == 'noticia':
+    if t == 'noticia':                                  # (o conserto da fase 4) o nome no texto como palavra inteira
+        nm = p.get('nome') or ''; pal = re.compile(r'(?<!\w)' + re.escape(nm) + r'(?!\w)') if nm else None
         for x in ((E.get('mundo') or {}).get('noticias') or {}).values():
             if isinstance(x, dict) and (x.get('janela') or _num(x.get('peso')) >= TC.PESO_FEITO_EPICA) and (x.get('quem') == pid or (x.get('alcunha') or {}).get('quem') == pid
-                                                                                                        or (p.get('nome') and p['nome'] in (x.get('texto') or ''))): return True
+                                                                                                        or (pal and pal.search(x.get('texto') or ''))): return True
         return False
     if t == 'segredo': return k in (mk.get('segredo') or {})
     if t in ('classe', 'tem'):
@@ -405,6 +454,14 @@ def _cond_b(E, pid, c, k):
     if t == 'legado':
         ca = mk.get('cadeia'); return isinstance(ca, dict) and ca.get('classe') == k and ca.get('faltam') == 0
     if t == 'torto': return c[1] in (mk.get('torto') or {}) and c[1] in TC.tortos_vale(E['relogio']['semente'])
+    if t == 'sinete_fora':                              # (o conserto da fase 4) a peça da categoria pedida ou melhor, com o sinete dele, na mão de outro vivo
+        return any(isinstance(it, dict) and it.get('sinete') == pid and _num(it.get('cat')) >= c[1] and it.get('dono') not in (None, pid)
+                   and (E['gente'].get(it.get('dono')) or {}).get('estado') == 'vivo' for it in E['itens']['itens'].values())
+    if t == 'voto_ano':                                 # (o conserto da fase 4) um voto aceso mantido os dias pedidos (desde a classe, ou desde a penitência)
+        for cp in ('classe', 'classe2'):
+            x = p.get(cp); v = (x or {}).get('voto') if isinstance(x, dict) else None
+            if isinstance(v, dict) and not x.get('apagada') and isinstance(v.get('desde'), int) and E['relogio']['dia'] - v['desde'] >= c[1]: return True
+        return False
     return False
 
 
@@ -525,56 +582,146 @@ def _da_classe(E, pid, k, voto=None, degrau=0):
 def _mestre(E, ef, txt='a prova'): return estado.aplica(E, 'mestre', ef, texto=txt)
 
 
-def _luta_mundo(E, aliados=(), inimigos=('Ari',), fim='A', dureza=4, pv=None, quebra=None):
-    """uma luta de verdade do personagem (o luta_fecha a fecha): o fim, a dureza e o PV postos à mão (SÓ NO BANCO)"""
+def _luta_mundo(E, aliados=(), inimigos=('Ari',), fim='A', dureza=4, pv=None, quebra=None, cenario=None):
+    """uma luta de verdade do personagem (o luta_fecha a fecha): o fim, a dureza e o PV postos à mão; cenario: o arquivo de onde a luta saiu (o ato.luta_nova o põe em
+    S['cenario']: a prova da luta declarada nele, só ela a fecha) (SÓ NO BANCO)"""
     import ato
     S = luta.nova([estado.lutador(E, 'eu')] + [gente(x) for x in aliados], [gente(x) for x in inimigos], quieto=True, inicio='perto')
     f = S['L'][0]
     if quebra: quieto(luta.ordem, S, quebra)
     if pv is not None: f['pv'] = max(1, int(f['pvmax'] * pv))
     S['fim'] = fim; S['dureza'] = {'A': dureza, 'B': dureza}
+    if cenario: S['cenario'] = os.path.basename(cenario)
     if fim == 'B': f['estado'] = 'caido'; f['pv'] = min(f['pv'], 0)
     return quieto(ato.luta_fecha, E, S)
 
 
+class _Dado:
+    """(SÓ NO BANCO) o secrets do teste.rola com semente: a mesma prova dá o mesmo dado"""
+    def __init__(s, seed): s.r = random.Random(seed)
+    def randbelow(s, n): return s.r.randrange(n)
+
+
+def _d20x_b(prof=8):
+    """um d20 que rola de novo no 20 e soma (o teste.rola, escrito de novo), cortado em `prof` voltas"""
+    d = {}
+
+    def rec(acc, q, k):
+        for x in range(1, 21):
+            if x == 20 and k < prof: rec(acc + 20, q / 20, k + 1)
+            else: d[acc + x] = d.get(acc + x, 0) + q / 20
+    rec(0, 1.0, 0); return d
+
+
+_PASSA = {}
+
+
+def _passa_b(r):
+    """a chance exata de o teste que o teste.rola rolou passar, contada de novo com os termos dele (o bônus, a pena, o mais, o dom): 2d20 que rolam de novo no 20"""
+    fixo = r['bonus'] + r['pena'] + r['mais'] + (r.get('dom') or 0); c = (fixo, r['contra'])
+    if c not in _PASSA:
+        d = _d20x_b(); _PASSA[c] = sum(pa * pb for a, pa in d.items() for b, pb in d.items() if a + b + fixo >= r['contra'])
+    return _PASSA[c]
+
+
+def _mundo_runas(s):
+    """(a prova do Marcador) a vila de prova da magia (a mesa de runas), depois da entrada 4: o personagem com a forja e o encanto de Treinado (a mão da chave), a essência de
+    duas gravações Incomuns, quem sabe o feitiço ao lado, e as peças na mão dele: duas Incomuns que ele forjou, uma Incomum de outro, uma Comum dele (SÓ NO BANCO: postas por
+    evento do Mestre e do gerador) → (E, {nome: IID})"""
+    import provas_magia as PMg, encanto
+    E = PMg.vila(s); quieto(estado.entrada, E, '4')
+    PMg.gente(E, 'ans', 'Anselmo', tradicao='arcano', maestria={'arcano': 4, 'encanto': 2}, feiticos=['prender'])
+    s0 = E['itens']['seq']; mat = encanto.essencia(1)
+    pecas = (('sua', item('arma', 1, 'Lâmina de prova', familia='espada', dono='eu', feito_por='eu')), ('sua2', item('arma', 1, 'Lança de prova', familia='lança', dono='eu', feito_por='eu')),
+             ('outro', item('arma', 1, 'Faca de Anselmo', familia='espada', dono='eu', feito_por='ans')), ('comum', item('arma', 0, 'Faca de prova', familia='espada', dono='eu', feito_por='eu')))
+    _mestre(E, [['pessoa', 'eu', 'maestria.forja', 'poe', 4], ['pessoa', 'eu', 'maestria.encanto', 'poe', 4]] + [['pessoa', 'eu', 'carga.' + k, 'soma', 2 * q] for k, q in mat.items()]
+            + [['item', 'nasce', it] for _, it in pecas], 'a mesa de prova do Marcador')
+    return E, {nm: f'i{s0 + i + 1:04d}' for i, (nm, _) in enumerate(pecas)}
+
+
+def _grava(E, iid, sd=None, margem=None):
+    """a gravação de verdade (o encanto.gravar, com quem sabe o feitiço ao lado): o dado de semente sd, ou o total posto à mão (margem) → o resultado da obra"""
+    import provas_magia as PMg, encanto
+    if margem is not None:
+        with PMg.dado_posto([margem]): return PMg.termina(E, 'eu', quieto(encanto.gravar, E, 'eu', iid, 'prender', com='ans'))
+    s0 = teste.secrets; teste.secrets = _Dado(sd)
+    try: return PMg.termina(E, 'eu', quieto(encanto.gravar, E, 'eu', iid, 'prender', com='ans'))
+    finally: teste.secrets = s0
+
+
+def _cenario(pasta, nome, B):
+    """o arquivo do cenário de uma luta (o personagem no lado A, o lado B dado) → o caminho"""
+    a = os.path.join(pasta, nome)
+    with open(a, 'w', encoding='utf-8') as f: json.dump(dict(A=[dict(id='eu')], B=B), f, ensure_ascii=False)
+    return a
+
+
+def _pv(E, k): return classe.provas(E['gente']['eu']).get(k) or {}
+
+
+def _fechada(E, k): return k in (E['gente']['eu'].get('classes_fechadas') or [])
+
+
 def cl6(n):
-    E0 = _mundo_vila(3)
-    _mestre(E0, [['pessoa', 'eu', 'maestria.forja', 'poe', 4], ['pessoa', 'eu', 'maestria.encanto', 'poe', 4],
-                 ['item', 'nasce', item('arma', 1, 'a Lâmina de prova', familia='espada', dono='eu', feito_por='eu')]])
-    iid = f"i{E0['itens']['seq']:04d}"
-    ch, txt, exata = classe.prova_chance(E0, 'eu', 'marcador', iid); mostra = round(100 * ch)
-    passou = 0; ok_um = 0; ok_txt = 0; ok_contra = 0; ok_fecha = 0; ok_oferta = 0; vezes = 400
-    D0 = teste.GERADOR_CEM
-    try:
-        for t in range(vezes):
-            E = copy.deepcopy(E0); teste.GERADOR_CEM = random.Random(66000 + t)
-            out = quieto(classe.prova, E, 'eu', 'marcador', iid); d = E['turno']['dados'][-1]
-            ok_txt += f"a chance exata: {mostra}%" in out; ok_contra += d['contra'] == mostra and d.get('cem') is True
-            ok_um += 'uma vez só' in (_sai(classe.prova, E, 'eu', 'marcador', iid) or '')
-            if d['passou']:
-                passou += 1; ok_oferta += 'marcador' in _abertas(E)
-            else:
-                quieto(classe.reconhece, E, 'eu')
-                ok_fecha += 'marcador' in (E['gente']['eu'].get('classes_fechadas') or []) and 'marcador' not in _abertas(E)
-    finally: teste.GERADOR_CEM = D0
-    fr = passou / vezes; dp = math.sqrt(max(1e-9, ch * (1 - ch)) / vezes); dentro = abs(fr - mostra / 100) <= 4 * dp
-    # a prova da luta (o Sanhudo: vencer abaixo de um quarto do PV) e a do Mestre (o Sangrador)
-    E = _mundo_vila(4); _mestre(E, [['pessoa', 'eu', 'maestria.espada', 'poe', 6], ['pessoa', 'eu', 'maestria.cura', 'poe', 4], ['pessoa', 'eu', 'maestria.machado', 'poe', 4]])
-    Ea = copy.deepcopy(E); da = quieto(classe.prova, Ea, 'eu', 'sanhudo'); _luta_mundo(Ea, pv=0.2, dureza=2); luta_passa = 'sanhudo' in _abertas(Ea)
-    Eb = copy.deepcopy(E); quieto(classe.prova, Eb, 'eu', 'sanhudo'); _luta_mundo(Eb, fim='B', dureza=2)
-    luta_falha = 'sanhudo' in (Eb['gente']['eu'].get('classes_fechadas') or []) and 'uma vez só' in (_sai(classe.prova, Eb, 'eu', 'sanhudo') or '')
+    # A PROVA ROLADA (o Marcador): declarada numa peça; a primeira gravação dela (o encanto.gravar, o teste.rola) a fecha; a chance mostrada é a exata (contada de novo, com os
+    # termos do dado que rolou)
+    E0, I = _mundo_runas(3); nm = E0['gente']['eu']['nome']; vezes = 400
+    ch, txt, exata = classe.prova_chance(E0, 'eu', 'marcador', I['sua']); mostra = round(100 * ch)
+    passou = ok_txt = ok_exata = ok_um = ok_oferta = ok_fecha = ok_reg = 0
+    for t in range(vezes):
+        E = copy.deepcopy(E0)
+        out = quieto(classe.prova, E, 'eu', 'marcador', I['sua']); ok_txt += f"A chance exata: {mostra}%" in out
+        R = _grava(E, I['sua'], 66000 + t); d = E['turno']['dados'][-1]; pe = _passa_b(d)
+        ok_exata += abs(pe - ch) < 1e-5 and round(100 * pe) == mostra
+        x = _pv(E, 'marcador'); ok_reg += x.get('item') == I['sua'] and x.get('chance') == round(ch, 4)
+        ok_um += 'uma vez só' in (_sai(classe.prova, E, 'eu', 'marcador', I['sua2']) or '')
+        if R['fim'] == 'acertou':
+            passou += 1; ok_oferta += 'marcador' in _abertas(E) and x.get('fim') == 'passou'
+        else:
+            quieto(classe.reconhece, E, 'eu'); ok_fecha += _fechada(E, 'marcador') and 'marcador' not in _abertas(E) and x.get('fim') == 'falhou'
+    fr = passou / vezes; dp = math.sqrt(max(1e-9, ch * (1 - ch)) / vezes); dentro = abs(fr - ch) <= 4 * dp
+    sem_peca = 'item=IID' in (_sai(classe.prova, copy.deepcopy(E0), 'eu', 'marcador') or '')
+    de_outro = f'que {nm} forjou' in (_sai(classe.prova, copy.deepcopy(E0), 'eu', 'marcador', I['outro']) or '')
+    comum = f'que {nm} forjou' in (_sai(classe.prova, copy.deepcopy(E0), 'eu', 'marcador', I['comum']) or '')
+    Eg = copy.deepcopy(E0); _grava(Eg, I['sua2'], margem=0); gravada = 'já tem encanto' in (_sai(classe.prova, Eg, 'eu', 'marcador', I['sua2']) or '')
+    Eo = copy.deepcopy(E0); quieto(classe.prova, Eo, 'eu', 'marcador', I['sua']); _grava(Eo, I['sua2'], margem=0)
+    outra_nao = not _pv(Eo, 'marcador').get('fim') and 'marcador' not in _abertas(Eo) and not _fechada(Eo, 'marcador')
+    Ed = copy.deepcopy(E0); quieto(classe.prova, Ed, 'eu', 'marcador', I['sua']); od = quieto(classe.prova, Ed, 'eu', 'marcador', I['sua2'])
+    de_novo = 'que não se fez, sai' in od and _pv(Ed, 'marcador').get('item') == I['sua2']
+    # A PROVA DA LUTA (o Sanhudo): declarada com o cenário da luta; só a luta desse cenário a fecha; a de dureza abaixo da pedida não conta; o Malheiro (dureza 4) recusa o cenário fácil
+    pasta = tempfile.mkdtemp(prefix='m10_cenarios_')
+    E = _mundo_vila(4); _mestre(E, [['pessoa', 'eu', 'maestria.espada', 'poe', 6], ['pessoa', 'eu', 'maestria.cura', 'poe', 4], ['pessoa', 'eu', 'maestria.machado', 'poe', 4],
+                                    ['pessoa', 'eu', 'maestria.martelo', 'poe', 4], ['pessoa', 'eu', 'maestria.forja', 'poe', 4]])
+    cf = _cenario(pasta, 'fraco.json', [dict(nome='Ari', nivel=1)])
+    cd = _cenario(pasta, 'duro.json', [dict(nome='Bruto', nivel=30, veste=dict(arma=['espada', 'Raro'], armadura=['malha', 'Raro']))])
+    sem_cen = 'cenario=ARQ' in (_sai(classe.prova, copy.deepcopy(E), 'eu', 'sanhudo') or '')
+    Ea = copy.deepcopy(E); da = quieto(classe.prova, Ea, 'eu', 'sanhudo', None, None, cf); xa = _pv(Ea, 'sanhudo')
+    declara = 'está declarada' in da and xa.get('cenario') == 'fraco.json' and isinstance(xa.get('dureza'), int) and isinstance(xa.get('chance'), float)
+    _luta_mundo(Ea, pv=0.2, dureza=2, cenario=cd); outra = not _pv(Ea, 'sanhudo').get('fim') and 'sanhudo' not in _abertas(Ea)
+    _luta_mundo(Ea, pv=0.2, dureza=0, cenario=cf); segue = not _pv(Ea, 'sanhudo').get('fim') and 'sanhudo' not in _abertas(Ea)
+    _luta_mundo(Ea, pv=0.2, dureza=2, cenario=cf); luta_passa = 'sanhudo' in _abertas(Ea) and _pv(Ea, 'sanhudo').get('fim') == 'passou'
+    Eb = copy.deepcopy(E); quieto(classe.prova, Eb, 'eu', 'sanhudo', None, None, cf); _luta_mundo(Eb, fim='B', dureza=2, cenario=cf)
+    luta_falha = _fechada(Eb, 'sanhudo') and _pv(Eb, 'sanhudo').get('fim') == 'falhou' and 'uma vez só' in (_sai(classe.prova, Eb, 'eu', 'sanhudo', None, None, cf) or '')
+    dura = ('pede uma luta de dureza 4' in (_sai(classe.prova, copy.deepcopy(E), 'eu', 'malheiro', None, None, cf) or '')
+            and _sai(classe.prova, copy.deepcopy(E), 'eu', 'malheiro', None, None, cd) is None)
+    shutil.rmtree(pasta, ignore_errors=True)
+    # A PROVA DO MESTRE (o Sangrador): sem a palavra, recusa; passou abre; falhou fecha
     Ec = copy.deepcopy(E); sem_dito = _sai(classe.prova, Ec, 'eu', 'sangrador') is not None
     Ec2 = copy.deepcopy(E); quieto(classe.prova, Ec2, 'eu', 'sangrador', None, True); mestre_passa = 'sangrador' in _abertas(Ec2)
-    Ec3 = copy.deepcopy(E); quieto(classe.prova, Ec3, 'eu', 'sangrador', None, False); mestre_falha = 'sangrador' in (Ec3['gente']['eu'].get('classes_fechadas') or [])
-    declara = 'está declarada' in da and (Ea['gente']['eu']['marca'].get('prova') or {}).get('chave') == 'sanhudo'
-    ok = (dentro and ok_txt == vezes and ok_contra == vezes and ok_um == vezes and ok_oferta == passou and ok_fecha == vezes - passou and exata
-          and luta_passa and luta_falha and declara and sem_dito and mestre_passa and mestre_falha)
-    return [(f"CL6 A PROVA: declarada, rolada pelo teste (o dado de cem com a chance mostrada); uma vez só; a que falha fecha para sempre; a chance mostrada é a exata ({vezes} provas do Marcador; a da luta e a do Mestre)",
-             f"o Marcador (peça Incomum da própria forja, gravada na primeira): a chance mostrada {mostra}% (a exata do encanto.chance_primeira: {f'{100 * ch:.2f}'.replace('.', ',')}%), a mostrada é a que o dado usa em {ok_contra} de {vezes}, "
-             f"o texto a diz em {ok_txt}; passou {_p(100 * fr)} (dentro de 4 desvios: {'sim' if dentro else 'NÃO'}); a segunda prova recusada ('uma vez só') em {ok_um}; "
-             f"passou e a oferta abriu em {ok_oferta} de {passou}; falhou, fechou e não volta em {ok_fecha} de {vezes - passou} · o Sanhudo (a luta): declarada antes {'sim' if declara else 'NÃO'}, "
-             f"a vitória abaixo de 1/4 abre a oferta {'sim' if luta_passa else 'NÃO'}, a derrota fecha e não se repete {'sim' if luta_falha else 'NÃO'} · o Sangrador (o Mestre): sem a palavra recusa "
-             f"{'sim' if sem_dito else 'NÃO'}, passou abre {'sim' if mestre_passa else 'NÃO'}, falhou fecha {'sim' if mestre_falha else 'NÃO'}", ok)]
+    Ec3 = copy.deepcopy(E); quieto(classe.prova, Ec3, 'eu', 'sangrador', None, False); mestre_falha = _fechada(Ec3, 'sangrador')
+    ok = (dentro and ok_txt == vezes and ok_exata == vezes and ok_reg == vezes and ok_um == vezes and ok_oferta == passou and ok_fecha == vezes - passou and exata
+          and sem_peca and de_outro and comum and gravada and outra_nao and de_novo
+          and sem_cen and declara and outra and segue and luta_passa and luta_falha and dura and sem_dito and mestre_passa and mestre_falha)
+    s_ = lambda b: 'sim' if b else 'NÃO'
+    return [(f"CL6 A PROVA: declarada antes; a rolada pela gravação de verdade (o teste.rola); uma vez só; a que falha fecha para sempre; a chance mostrada é a exata ({vezes} provas do Marcador; a da luta, com o cenário; a do Mestre)",
+             f"o Marcador (a primeira gravação da peça Incomum da própria forja, declarada): a chance mostrada {mostra}% (a do encanto.chance_primeira: {f'{100 * ch:.2f}'.replace('.', ',')}%); "
+             f"a exata contada de novo com os termos do dado que rolou bate em {ok_exata} de {vezes}; o texto a diz em {ok_txt}; a prova guarda a peça e a chance em {ok_reg}; passou {_p(100 * fr)} "
+             f"(dentro de 4 desvios: {s_(dentro)}); a segunda prova recusada ('uma vez só') em {ok_um}; passou e a oferta abriu em {ok_oferta} de {passou}; falhou, fechou e não volta em {ok_fecha} de "
+             f"{vezes - passou}; sem peça recusa {s_(sem_peca)}, a peça de outro {s_(de_outro)}, a Comum {s_(comum)}, a já gravada {s_(gravada)}; a gravação de outra peça não fecha {s_(outra_nao)}; "
+             f"declarada de novo antes de gravar, a nova vale {s_(de_novo)} · o Sanhudo (a luta): sem o cenário recusa {s_(sem_cen)}, declarada com o cenário (a chance e a dureza) {s_(declara)}, "
+             f"a luta de outro cenário não fecha {s_(outra)}, a de dureza abaixo da pedida não conta {s_(segue)}, a vitória abaixo de 1/4 abre a oferta {s_(luta_passa)}, a derrota fecha e não se "
+             f"repete {s_(luta_falha)}; o Malheiro recusa o cenário de dureza abaixo de 4 e aceita o duro {s_(dura)} · o Sangrador (o Mestre): sem a palavra recusa {s_(sem_dito)}, "
+             f"passou abre {s_(mestre_passa)}, falhou fecha {s_(mestre_falha)}", ok)]
 
 
 # ---------- CL7 e CL11: o ano de 20 mundos ----------
@@ -633,6 +780,7 @@ def _ano(s):
                     elif not all(_cond_b(E, top, c, k) for c in r['chaves']['numero']): why = 'quem lidera não tem a mão'
                     elif k in (q.get('classes_fechadas') or []): why = 'fechou para quem lidera'
                     elif isinstance(q.get('classe'), dict) and TC.RAR_N.get(_rar(q['classe'].get('chave')), -1) >= TC.RAR_N['Única']: why = 'quem lidera já tem classe igual ou maior'
+                    elif _num(((((q.get('marca') or {}).get('ofertas') or {}).get(k)) or {}).get('recusas')): why = 'quem lidera recusou (pela semente; a Única não volta a quem a recusou)'
                     else: why = None
                     if why: st['unica_lida'][why] = st['unica_lida'].get(why, 0) + 1
                     else: st['unica_falha'].append((dia, med, top, dn))
@@ -669,25 +817,34 @@ def cl7(n):
     estado.aplica(E, 'mestre', [['pessoa', a, 'marca.cadeia', 'poe', dict(classe='legatario', obras=['a1', 'a2', 'a3', 'a4'], faltam=0, dia=1, como='o banco')]],
                   texto='a cadeia de prova, fechada')         # (SÓ NO BANCO) as quatro obras do mestre feitas; a gente toma a Lendária no fim da cadeia (o cadeia_obra chama o aceita_npc)
     quieto(classe.aceita_npc, E, a, 'legatario'); tinha = (E['mundo']['classes'].get('legatario') or {}).get('dono') == a
+    fer = [i for i, it in E['itens']['itens'].items() if isinstance(it, dict) and it.get('so_legatario') == a]      # (o conserto da fase 4) a ferramenta do mestre, só dele
+    ferr = (len(fer) == 1 and E['itens']['itens'][fer[0]].get('dono') == a and E['itens']['itens'][fer[0]].get('tipo') == 'ferramenta' and not (E['gente'][a].get('marca') or {}).get('cadeia')
+            and 'só aceita o legatário' in (_sai(estado.aplica, E, 'mestre', [['item', fer[0], 'dono', 'poe', b]], texto='a prova') or ''))
     estado.aplica(E, 'mestre', [['pessoa', a, 'estado', 'poe', 'morto']], texto='a morte de prova')
     quieto(classe.virada, E); sem_dono = (E['mundo']['classes'].get('legatario') or {}).get('dono') is None
     estado.aplica(E, 'mestre', [['pessoa', b, 'maestria.forja', 'poe', 8], ['pessoa', b, 'maestria.martelo', 'poe', 4]], texto='a mão de prova')
     abre = _sai(classe.cadeia, E, b, 'legatario', 'a palavra do Mestre') is None and ((E['gente'][b].get('marca') or {}).get('cadeia') or {}).get('classe') == 'legatario'
-    # a Única passa pela medida: outro lidera o ranking com a mão; a medida tira do velho e dá ao novo
+    # a Única passa pela medida: outro lidera o ranking com a mão; o "aceito" do novo (a gente: pela semente) a tira do velho, sem fechar para ele (o conserto da fase 4): A, B e A
     E, _ = gera.mundo(3); k = TC.unica_de('ranking'); dv = (E['mundo']['classes'].get(k) or {}).get('dono')
+    livres = lambda: [q for q in sorted(E['gente']) if isinstance(E['gente'][q], dict) and E['gente'][q].get('estado') == 'vivo' and not E['gente'][q].get('jogador')
+                      and isinstance(E['gente'][q].get('maestria'), dict) and not E['gente'][q].get('classe')]
     if not dv:
-        dv = next(q for q in sorted(E['gente']) if isinstance(E['gente'][q], dict) and E['gente'][q].get('estado') == 'vivo' and not E['gente'][q].get('jogador') and isinstance(E['gente'][q].get('maestria'), dict) and not E['gente'][q].get('classe'))
-        quieto(classe.aceita_npc, E, dv, k)
-    nv = next(q for q in sorted(E['gente']) if q != dv and isinstance(E['gente'][q], dict) and E['gente'][q].get('estado') == 'vivo' and not E['gente'][q].get('jogador') and isinstance(E['gente'][q].get('maestria'), dict) and not E['gente'][q].get('classe'))
+        dv = next(q for q in livres() if classe.npc_aceita(E, q, k)); quieto(classe.aceita_npc, E, dv, k)
+    nv = next(q for q in livres() if q != dv and classe.npc_aceita(E, q, k))          # (SÓ NO BANCO) quem a semente deixa aceitar
     estado.aplica(E, 'mestre', [['pessoa', nv, 'maestria.espada', 'poe', 6]], texto='a mão de prova')
-    E['mundo'].setdefault('medidas', {})['ranking'] = dict(valores={nv: 999}, lider=nv, desde=E['relogio']['dia'])     # (SÓ NO BANCO) quem lidera o ranking
+    tem_k = lambda q: any((E['gente'][q].get(cp) or {}).get('chave') == k for cp in ('classe', 'classe2'))
+    E['mundo'].setdefault('medidas', {})['ranking'] = dict(valores={nv: 999, dv: 1}, lider=nv, desde=E['relogio']['dia'])     # (SÓ NO BANCO) quem lidera o ranking
     quieto(classe.medidas, E)
-    passa = (E['mundo']['classes'].get(k) or {}).get('dono') == nv and (E['gente'][nv].get('classe') or {}).get('chave') == k and k in (E['gente'][dv].get('classes_fechadas') or []) and not (E['gente'][dv].get('classe') or {}).get('chave') == k
-    ok = not dois and not errado and not morto and tinha and sem_dono and abre and passa
+    passa = (E['mundo']['classes'].get(k) or {}).get('dono') == nv and tem_k(nv) and not tem_k(dv) and k not in (E['gente'][dv].get('classes_fechadas') or [])
+    E['mundo']['medidas']['ranking'] = dict(valores={dv: 999, nv: 1}, lider=dv, desde=E['relogio']['dia'])
+    aceita_dv = classe.npc_aceita(E, dv, k); quieto(classe.medidas, E); dn = (E['mundo']['classes'].get(k) or {}).get('dono')
+    volta = (dn == dv and tem_k(dv) and not tem_k(nv) and k not in (E['gente'][nv].get('classes_fechadas') or [])) if aceita_dv else (dn == nv and tem_k(nv))
+    ok = not dois and not errado and not morto and tinha and ferr and sem_dono and abre and passa and volta
     return [(f"CL7 A ÚNICA E A LENDÁRIA: 20 sementes, um ano: um dono de cada vez; a Única passa pela medida; a Lendária volta ao legado com a morte de quem a tinha",
              f"dias com dois donos vivos da mesma: {len(dois)}; o dono do mundo diferente de quem a tem: {len(errado)}; dono morto que fica mais de um dia: {len(morto)}; as Únicas que passaram de mão no fim da estação: {passou}"
-             f" · a Lendária de prova: o dono {'sim' if tinha else 'NÃO'}, morto e a virada tira o dono {'sim' if sem_dono else 'NÃO'}, outro abre a cadeia {'sim' if abre else 'NÃO'}"
-             f" · a Única de prova (o ranking): o novo primeiro com a mão a toma e o velho a perde (e ela fecha para ele) {'sim' if passa else 'NÃO'}"
+             f" · a Lendária de prova: o dono {'sim' if tinha else 'NÃO'}, a ferramenta do mestre nasce com ele e não muda de mão {'sim' if ferr else 'NÃO'}, morto e a virada tira o dono {'sim' if sem_dono else 'NÃO'}, outro abre a cadeia {'sim' if abre else 'NÃO'}"
+             f" · a Única de prova (o ranking): o novo primeiro com a mão a toma, e o velho a perde sem fechar para ele {'sim' if passa else 'NÃO'}; o velho lidera de novo e "
+             + (f"a toma de volta {'sim' if volta else 'NÃO'}" if aceita_dv else f"a semente o faz recusar, e ela fica com o novo {'sim' if volta else 'NÃO'}")
              + (f" · {(dois + errado + morto)[:4]}" if dois or errado or morto else ''), ok)]
 
 
@@ -750,7 +907,7 @@ def cl8(n):
              f"o banco de feitos tortos: {len(TC.TORTOS)}, 12 do mundo iguais ao oculto em {tortos_ok} de {len(SEMENTES)}; nomes repetidos: {rep}; feios ou famosos: {len(nomes_mal)}{(' ' + ', '.join(nomes_mal[:5])) if nomes_mal else ''}; "
              f"a mesma impressão noutro processo e depois de esquecer a memória: {'sim' if mesma else 'NÃO'}; o que o mundo guarda das classes (o mundo gerado e o ano): {', '.join(sorted(w_chaves)) or 'nada'}", ok),
             ("CL8 O GERADOR (cada liga e cada molde de Lendária dentro da faixa da raridade)",
-             f"as {len(TC.LIGAS)} ligas e os {len(TC.MOLDES_LENDA)} moldes de Lendária não têm gancho no motor (motor False: o Mestre aplica em cena): NÃO SE MEDE", False)]
+             f"não medida (o Mestre decidiu, Dia 122): as {len(TC.LIGAS)} ligas e os {len(TC.MOLDES_LENDA)} moldes de Lendária não têm gancho no motor (motor False: o Mestre os aplica em cena)", None)]
 
 
 # ---------- CL9 A GENTE ----------
@@ -816,19 +973,26 @@ def cl10(n):
     pen = not xp.get('apagada') and (xp.get('degrau') or 0) == 0
     El = copy.deepcopy(E); _luta_mundo(El, dureza=TC.DUREZA_PENITENCIA); xl = El['gente']['eu'].get('classe') or {}
     pen_luta = not xl.get('apagada') and (xl.get('degrau') or 0) == 0
-    # sem penitência: passado o prazo, a virada a tira (perdida e fechada); o reconhecimento não a oferece de novo; a penitência depois do prazo recusa
+    # sem penitência: passado o prazo, a virada a tira (perdida e fechada); o reconhecimento não a oferece de novo; a penitência depois do prazo recusa. (O conserto da fase 4)
+    # com as 6 vagas cheias de comuns, a assinatura que vira comum passa de 6: a de grau menor é esquecida, e a perda não para
     Ef = copy.deepcopy(E); Ef['relogio']['dia'] = ap.get('ate', dia) + 1
+    hb0 = Ef['gente']['eu'].get('habilidades') or {}
+    seis = [k for k in sorted(H.HABILIDADES) if 'mestre' in H.letras_origem(k) and not H.HABILIDADES[k].get('propria') and not H.apelao(k) and k not in hb0][:H.VAGAS]
+    _mestre(Ef, [['pessoa', 'eu', 'habilidade', 'aprende', dict(chave=k, origem='mestre')] for k in seis], 'as seis comuns de prova')
     tarde = 'passou' in (_sai(classe.penitencia, Ef, 'eu') or '')
     quieto(classe.virada, Ef); pf = Ef['gente']['eu']
     perde = not (pf.get('classe') or {}).get('chave') and 'sanhudo' in (pf.get('classes_fechadas') or [])
+    hb1 = pf.get('habilidades') or {}; comuns1 = [k for k, g in hb1.items() if not (isinstance(g, dict) and g.get('classe'))]
+    vagas = len(comuns1) == H.VAGAS and 'sanha' in comuns1 and len(set(seis) - set(hb1)) == 1
     estado.aplica(Ef, 'mestre', [['pessoa', 'eu', 'marca.ofertas', 'poe', {}]], texto='a prova'); quieto(classe.reconhece, Ef, 'eu')
     nunca = 'sanhudo' not in _abertas(Ef) and 'nenhuma' in classe.linha(Ef, 'eu')
-    ok = 'para e pergunta' in para and quebrou and 'para e pergunta' in para_eu and apaga and diz and sobe and pen and pen_luta and tarde and perde and nunca
+    ok = 'para e pergunta' in para and quebrou and 'para e pergunta' in para_eu and apaga and diz and sobe and pen and pen_luta and tarde and perde and vagas and nunca
     return [("CL10 O VOTO: a ordem que quebra para e pergunta; quebrado, apaga na hora; a penitência no prazo acende um degrau abaixo; sem ela, perdida e fechada; a mesa diz sempre",
              f"a ordem do grupo (o aliado com o voto): {'para e pergunta' if 'para e pergunta' in para else 'NÃO PARA'}, com quebra {'quebra' if quebrou else 'NÃO QUEBRA'}; a ordem do personagem: "
              f"{'para e pergunta' if 'para e pergunta' in para_eu else 'NÃO PARA'}; quebrado, apaga até o Dia {ap.get('ate')} ({TC.DIAS_PENITENCIA} dias) {'sim' if apaga else 'NÃO'}; a linha e a mesa dizem "
              f"{'sim' if diz else 'NÃO'}; apagada não sobe {'sim' if sobe else 'NÃO'}; a penitência do Mestre acende um degrau abaixo {'sim' if pen else 'NÃO'}; a da luta (vencida, dureza {TC.DUREZA_PENITENCIA}) "
-             f"{'sim' if pen_luta else 'NÃO'}; depois do prazo a penitência recusa {'sim' if tarde else 'NÃO'}, a virada a tira e fecha {'sim' if perde else 'NÃO'}, e não volta {'sim' if nunca else 'NÃO'}", ok)]
+             f"{'sim' if pen_luta else 'NÃO'}; depois do prazo a penitência recusa {'sim' if tarde else 'NÃO'}, a virada a tira e fecha {'sim' if perde else 'NÃO'} (com as 6 vagas cheias: a Sanha vira "
+             f"comum e a comum de grau menor é esquecida, {len(comuns1)} comuns depois, {'sim' if vagas else 'NÃO'}), e não volta {'sim' if nunca else 'NÃO'}", ok)]
 
 
 # ---------- CL12 A MESA ----------
@@ -850,10 +1014,40 @@ def cl12(n):
     nome_sec = TC.CLASSES[sec]['nome'] if sec else '?'
     cadeia_ok = 'A CADEIA de' in sm and 'o prazo vence no Dia' in sm and 'CADEIA' not in jog and 'prazo' not in jog
     sec_ok = bool(sec) and 'AS SECRETAS PERTO DE ABRIR' in sm and nome_sec in sm and nome_sec not in jog
-    ok = linha_ok and oferta_ok and pede and cadeia_ok and sec_ok
+    # (o Mestre decidiu, Dia 122) o que falta no degrau: a PRÓPRIA QUE O MOTOR NÃO CONTA (a Pele de Brasa e o Sono de Pedra do Sanhudo) não segura o degrau; a linha diz que ela
+    # sobe com ele, e ela sobe no evento do degrau (Firmada: Adepto; Plena: Mestre, com o feito da classe). A contada (a Chama de Voto do Fiel do Santuário) segura, pela marca
+    E3 = _mundo_vila(1); _mestre(E3, [['pessoa', 'eu', 'maestria.espada', 'poe', 6]]); _da_classe(E3, 'eu', 'sanhudo', 'nao_recua')
+    nm = lambda h: H.HABILIDADES[h]['nome']; soltas = [h for h in TC.CLASSES['sanhudo']['assin'] if TC.propria_solta((h, H.HABILIDADES[h]))]
+    gr = lambda E_, h: (E_['gente']['eu']['habilidades'].get(h) or {}).get('grau', 0)
+    fa = '; '.join(classe._degrau_falta(E3, 'eu')[1]); l3 = classe.linha(E3, 'eu')
+    solta_fora = bool(soltas) and not any(nm(h) in fa for h in soltas) and nm('sanha') in fa and all(f"{nm(h)} no {H.GRAUS[gr(E3, h)]} (sobe com o degrau)" in l3 for h in soltas)
+    _sobe_contadas(E3, 'sanhudo', TC.FIRMADA['grau']); _mestre(E3, [['pessoa', 'eu', 'marca.feito_classe', 'poe', dict(chave='sanhudo', dureza_max=TC.FIRMADA['dureza'], dia=E3['relogio']['dia'], noticia=False)]])
+    r1 = _sai(classe.degrau, E3, 'eu'); g1 = [gr(E3, h) for h in soltas]
+    _sobe_contadas(E3, 'sanhudo', TC.PLENA['grau']); _mestre(E3, [['pessoa', 'eu', 'marca.feito_classe', 'poe', dict(chave='sanhudo', dureza_max=TC.PLENA['dureza'], dia=E3['relogio']['dia'], noticia=True)]])
+    r2 = _sai(classe.degrau, E3, 'eu'); g2 = [gr(E3, h) for h in soltas]; fe2 = [len((E3['gente']['eu']['habilidades'][h].get('feitos') or [])) for h in soltas]
+    alvo2 = [min(TC.PLENA['grau'], habilidade.teto_de(E3['gente']['eu'], h)) for h in soltas]
+    solta_sobe = r1 is None and r2 is None and g1 == [TC.FIRMADA['grau']] * len(soltas) and g2 == alvo2 and all(f >= max(0, a - 3) for f, a in zip(fe2, alvo2)) and not estado.valida(E3)
+    E4 = _mundo_vila(1); _mestre(E4, [['pessoa', 'eu', 'maestria.fé', 'poe', 4], ['pessoa', 'eu', 'maestria.espada', 'poe', 4]]); _da_classe(E4, 'eu', 'fiel_santuario', 'escudo')
+    contada = f"{nm('chama_voto')} no {H.GRAUS[TC.FIRMADA['grau']]}" in '; '.join(classe._degrau_falta(E4, 'eu')[1]) and 'marcas' in classe.linha(E4, 'eu').split(nm('chama_voto'))[1].split(' · ')[0]
+    ok = linha_ok and oferta_ok and pede and cadeia_ok and sec_ok and solta_fora and solta_sobe and contada
     return [("CL12 A MESA: a linha mostra a classe, o degrau e o que falta; a oferta diz o que dá, custa e deixa; as secretas perto de abrir e o prazo da cadeia, só no SÓ O MESTRE",
              f"a linha: {'sim' if linha_ok else 'NÃO'} ({li.strip()[:160]}); a oferta (Dá, Custa, Deixa e os comandos): {'sim' if oferta_ok else 'NÃO'}; o turno não fecha sem a pergunta dela: {'sim' if pede else 'NÃO'}; "
-             f"o prazo da cadeia só no SÓ O MESTRE: {'sim' if cadeia_ok else 'NÃO'}; a secreta perto de abrir ({nome_sec}) só no SÓ O MESTRE: {'sim' if sec_ok else 'NÃO'}", ok)]
+             f"o prazo da cadeia só no SÓ O MESTRE: {'sim' if cadeia_ok else 'NÃO'}; a secreta perto de abrir ({nome_sec}) só no SÓ O MESTRE: {'sim' if sec_ok else 'NÃO'}; "
+             f"(o Mestre decidiu, Dia 122) a própria que o motor não conta ({', '.join(nm(h) for h in soltas)}, do Sanhudo) fora do que falta, e a linha diz que sobe com o degrau: "
+             f"{'sim' if solta_fora else 'NÃO'}; sobe no degrau (Firmada {g1}, Plena {g2}, com o feito {fe2}): {'sim' if solta_sobe else 'NÃO'}; a contada (a Chama de Voto do Fiel) "
+             f"segura o degrau, pela marca: {'sim' if contada else 'NÃO'}", ok)]
+
+
+def _sobe_contadas(E, k, alvo):
+    """(SÓ NO BANCO) as assinaturas de K que o motor conta (não as próprias soltas) no grau alvo, pela mão do Mestre: as marcas, o feito, +1 grau por evento, um por dia"""
+    for h, g in sorted(classe._assin_de(E['gente']['eu'], k).items()):
+        if TC.propria_solta((h, H.HABILIDADES[h])): continue
+        for x in range(g.get('grau', 0) + 1, alvo + 1):
+            p = E['gente']['eu']; r = p['habilidades'][h]; ef = []
+            falta = habilidade.pede_marcas(p, h, x) - r.get('marcas', 0)
+            if falta > 0: ef.append(['pessoa', 'eu', f'hab.{h}', 'soma', falta])
+            if x >= 4 and len(r.get('feitos') or []) < x - 3: ef.append(['pessoa', 'eu', f'hab.{h}', 'feito', dict(dia=E['relogio']['dia'], como='a prova')])
+            E['relogio']['dia'] += 1; _mestre(E, ef + [['pessoa', 'eu', f'hab.{h}', 'grau', x]])
 
 
 # ---------- B0, B2, B3 ----------
@@ -934,15 +1128,16 @@ def main(a=None):
     so = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('so=')), None)
     os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(prefix='m10_classes_')          # os mundos de prova: numa pasta de rascunho (nada toca um save de verdade)
     print(f'BANCO DAS CLASSES (a parte 2, fase 4: B0, B2, B3, CL1 a CL12) · {n} lutas por linha (decidido antes de ver o resultado)\n', flush=True)
-    ok = tot = 0
+    ok = tot = nao = 0
     for nome_, f in METAS:
         if so and nome_ not in so: continue
         try: res = quieto(f, n) if nome_ != 'CL1' else f(n)
         except (SystemExit, Exception) as e:
             import traceback; res = [(f'{nome_}', f'A PROVA QUEBROU: {type(e).__name__}: {e} · {traceback.format_exc().splitlines()[-3].strip()}', False)]
         for nm, deu, passa in res:
+            if passa is None: nao += 1; print(f"  ----   {nm}: {deu}", flush=True); continue          # não medida: não conta como falha
             ok += passa; tot += 1; print(f"  {'passa' if passa else 'FALHA'}  {nm}: {deu}", flush=True)
-    print(f'\n{ok} de {tot} metas passam.')
+    print(f'\n{ok} de {tot} metas passam; {nao} não medidas.')
     return ok == tot
 
 

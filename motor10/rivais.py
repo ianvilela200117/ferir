@@ -254,7 +254,7 @@ def _recolhe(E, morto, gid):
     vivos = [k for k in rivais(E) if E['gente'][k].get('guilda') == gid]
     if not vivos: return
     lider = max(vivos, key=lambda k: E['gente'][k]['nivel'])
-    ef = [['item', i, 'dono', 'poe', lider] for i, it in E['itens']['itens'].items() if it.get('corpo') == morto and it.get('solto') and not it.get('dono')]
+    ef = [['item', i, 'dono', 'poe', lider] for i, it in E['itens']['itens'].items() if it.get('corpo') == morto and it.get('solto') and not it.get('dono') and estado.aceita_dono(it, lider)]
     if ef: estado.aplica(E, 'rival', ef, onde=E['gente'][lider]['lugar'], quem=[lider], texto=f"a guilda recolhe o corpo de {E['gente'][morto]['nome']}, e {E['gente'][lider]['nome']} fica com as peças dele")
 
 
@@ -266,7 +266,7 @@ def acha(E):
     if eu and E['gente'][eu]['estado'] == 'vivo': o = noticias.origem(E, estado.onde(E, eu)); perto_eu = {estado.onde(E, eu), o} | set(regiao.saltos(E, o, so_abertas=False)) if o else {estado.onde(E, eu)}
     for iid, it in list(E['itens']['itens'].items()):
         lid = it.get('onde')
-        if not it.get('solto') or not it.get('corpo') or it['cat'] < 2 or it.get('dono') or not lid or E['lugares'].get(lid, {}).get('tipo') == 'sala' or lid in perto_eu: continue
+        if not it.get('solto') or not it.get('corpo') or it['cat'] < 2 or it.get('dono') or not lid or E['lugares'].get(lid, {}).get('tipo') == 'sala' or lid in perto_eu or it.get('so_legatario'): continue
         o = noticias.origem(E, lid); sal = regiao.saltos(E, o, so_abertas=False) if o else {}
         cands = [k for k in rivais(E) if sal.get(E['gente'][k]['lugar'], 99) <= 1 and not estado.fora(E, k)]
         if not cands: continue
@@ -395,7 +395,7 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
             if livre: ef.append(['estoque', s, 'prata', 'soma', -livre]); prata += livre
             if isinstance(l.get('guardado'), dict) and not l['guardado'].get('aberto'): ef.append(['lugar', s, 'guardado', 'poe', dict(l['guardado'], aberto=True)])
             for iid, it in E['itens']['itens'].items():          # o tesouro guardado, e o que ficou com o corpo de quem caiu ali antes (fora da cena, quem limpa leva)
-                if it.get('onde') == s and it.get('tipo') != 'chave' and (not it.get('solto') or it.get('corpo')):
+                if it.get('onde') == s and it.get('tipo') != 'chave' and (not it.get('solto') or it.get('corpo')) and estado.aceita_dono(it, pid):
                     ef.append(['item', iid, 'dono', 'poe', pid]); ef.append(['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: tirada {estado.de(E, mid)} por {E['gente'][pid]['nome']}"])
         vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']
         if prata and vivos:
@@ -522,7 +522,8 @@ def torneio(E):
 
 def lotes(E):
     """o que vai ao leilão da capital: as peças Únicas ou maiores e os núcleos que os rivais guardam sem usar"""
-    return [i for i, it in E['itens']['itens'].items() if it.get('dono') in E['gente'] and E['gente'][it['dono']].get('rival') and not it.get('uso') and (it['cat'] >= 4 or it['tipo'] == 'nucleo')]
+    return [i for i, it in E['itens']['itens'].items() if it.get('dono') in E['gente'] and E['gente'][it['dono']].get('rival') and not it.get('uso') and (it['cat'] >= 4 or it['tipo'] == 'nucleo')
+            and not it.get('so_legatario')]           # (o conserto da fase 4) a ferramenta do mestre não vai ao leilão: só aceita o legatário
 
 
 def leilao(E):

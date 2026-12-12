@@ -1418,7 +1418,7 @@ def pegar(E, pid, o_que='tudo', quem=None):
     gd = _sala(E, sid).get('guardado')
     if isinstance(gd, dict) and not gd.get('aberto'): sys.exit(f"{_cap(gd['nome'])} está fechad{'a' if gd['nome'].startswith('a ') else 'o'}: `masmorra.py abrir guardado`")
     est = {b: int(v) for b, v in estado.livre(E, sid).items() if v >= 1}          # o que ficou junto do corpo de um morto não se pega (estado.junto: cena do Mestre)
-    its = [it for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it)]
+    its = [it for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it) and estado.aceita_dono(it, q)]      # (fase 4) a ferramenta do mestre fica
     if o_que == 'prata': est = {b: v for b, v in est.items() if b == 'prata'}; its = []
     elif o_que not in ('tudo', None):
         its = [it for it in its if it['id'] == o_que]; est = {}

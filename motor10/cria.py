@@ -188,7 +188,8 @@ def herda(E):
             if mat in E['gente'] and E['gente'][mat]['estado'] == 'vivo': ef.append(['item', iid, 'dono', 'poe', mat])
             elif it.get('solto'): ef.append(['item', iid, 'solto', 'poe', None])        # o bicho, o bando: a peça fica guardada onde ele mora
     levou = vestia if mat else set()                         # sem matador (a fome, a maldição, a queda), nada foi levado
-    fica = [i for i, it in E['itens']['itens'].items() if it.get('corpo') == eu and it.get('solto') and not it.get('dono') and i not in levou]
+    fica = [i for i, it in E['itens']['itens'].items() if it.get('corpo') == eu and it.get('solto') and not it.get('dono') and i not in levou
+            and not it.get('so_legatario')]                # (o conserto da fase 4) a ferramenta do mestre só aceita o legatário: fica no chão, junto do corpo
     ef += [['item', i, 'dono', 'poe', h] for i in fica]
     for k, q in E['gente'].items():                          # a memória que os outros têm do morto passa ao herdeiro, pela metade
         if k in (eu, h) or q.get('estado') != 'vivo': continue

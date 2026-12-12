@@ -357,46 +357,59 @@ def arq_da_luta_nova(arq):
     return arq
 
 
-def luta_nova(E, arq_cenario, arq_luta):
-    """monta a luta: quem tem "id" no cenário vem do estado (o que veste hoje, o PV, as feridas, a pena do corpo); de noite, fica escuro"""
-    import luta
-    from pessoas import padrao, veste
-    from itens import cat_i
-    estado.sem_luta(E)                                      # uma luta de cada vez: com uma aberta, não se abre outra
+def cenario(arq_cenario):
+    """o cenário de uma luta (o JSON com os dois lados), conferido"""
     if not os.path.exists(arq_cenario): sys.exit(f'não há o cenário "{arq_cenario}"')
-    arq_luta = arq_da_luta_nova(arq_luta)
     try: C = json.load(open(arq_cenario, encoding='utf-8'))
     except ValueError as x: sys.exit(f'o cenário "{arq_cenario}" não é JSON: {x}')
     if not isinstance(C, dict) or not isinstance(C.get('A'), list) or not isinstance(C.get('B'), list) or not C['A'] or not C['B']: sys.exit('o cenário pede os dois lados: "A": [...] e "B": [...], cada um com alguém')
+    return C
+
+
+def lutador_do_cenario(E, d, cena=True):
+    """um lutador do cenário: quem tem "id" vem do estado; o bicho, da tabela; o resto, do registro. (A parte 2, fase 4) cena=False: só a ficha, sem o descanso em casa (a chance
+    da prova da luta, declarada antes de abrir a luta)"""
+    from pessoas import padrao, veste
+    from itens import cat_i
     def peca(x, tipo):
         if x is None or x is False: return x
         return cat_i(x) if tipo == 'escudo' else (x[0], cat_i(x[1]))
-    def pessoa(d):
-        if not isinstance(d, dict): sys.exit(f'cada lutador do cenário é um registro {{...}} (veio {json.dumps(d, ensure_ascii=False)})')
-        d = dict(d)
-        if 'id' in d:
-            pid = d.pop('id')
-            if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}" no mundo')
-            if E['gente'][pid]['estado'] != 'vivo': sys.exit(f'{E["gente"][pid]["nome"]} não entra na luta: {estado.morte_diz(E, E["gente"][pid])}')
-            estado.em_cena(E, pid)                          # quem não é o personagem e entra numa luta: antes de mais nada, o descanso em casa
-            return estado.lutador(E, pid, **d)
-        if isinstance(d.get('bicho'), str):                 # o atalho do bicho: a espécie inteira sai da tabela (o nível, se vier, não conta)
-            import bichos
-            esp = d.pop('bicho'); d.pop('nivel', None); return bichos.bicho(esp, **d)
-        if 'nome' not in d or 'nivel' not in d: sys.exit(f'quem não vem do mundo ("id") nem é bicho ("bicho") pede "nome" e "nivel" (veio {json.dumps(d, ensure_ascii=False)[:80]})')
-        v = d.pop('veste', {})
-        if not isinstance(v, dict): sys.exit(f'{d.get("nome")}: "veste" é um registro {{"arma": ..., "armadura": ...}}')
-        ruins = [k for k in v if k not in ('arma', 'arma2', 'armadura', 'elmo', 'escudo', 'foco', 'amuleto')]
-        if ruins: sys.exit(f'{d.get("nome")}: não sei vestir "{ruins[0]}" (use: arma, arma2, armadura, elmo, escudo, foco, amuleto)')
-        p = padrao(d.pop('nome'), d.pop('nivel'), molde=d.pop('molde', 'guerreiro'), maestria=d.pop('maestria', None), atributos=d.pop('atributos', None), **d)
-        return veste(p, arma=peca(v.get('arma'), 'arma'), arma2=peca(v.get('arma2'), 'arma'), armadura=peca(v.get('armadura'), 'armadura'), elmo=peca(v.get('elmo'), 'armadura'), escudo=peca(v.get('escudo'), 'escudo'),
-                     foco=peca(v.get('foco'), 'foco'), amuleto=peca(v.get('amuleto'), 'escudo'))      # o foco: ["cajado", "Raro"]; o amuleto: "Raro"
+    if not isinstance(d, dict): sys.exit(f'cada lutador do cenário é um registro {{...}} (veio {json.dumps(d, ensure_ascii=False)})')
+    d = dict(d)
+    if 'id' in d:
+        pid = d.pop('id')
+        if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}" no mundo')
+        if E['gente'][pid]['estado'] != 'vivo': sys.exit(f'{E["gente"][pid]["nome"]} não entra na luta: {estado.morte_diz(E, E["gente"][pid])}')
+        if cena: estado.em_cena(E, pid)                 # quem não é o personagem e entra numa luta: antes de mais nada, o descanso em casa
+        return estado.lutador(E, pid, **d)
+    if isinstance(d.get('bicho'), str):                 # o atalho do bicho: a espécie inteira sai da tabela (o nível, se vier, não conta)
+        import bichos
+        esp = d.pop('bicho'); d.pop('nivel', None); return bichos.bicho(esp, **d)
+    if 'nome' not in d or 'nivel' not in d: sys.exit(f'quem não vem do mundo ("id") nem é bicho ("bicho") pede "nome" e "nivel" (veio {json.dumps(d, ensure_ascii=False)[:80]})')
+    v = d.pop('veste', {})
+    if not isinstance(v, dict): sys.exit(f'{d.get("nome")}: "veste" é um registro {{"arma": ..., "armadura": ...}}')
+    ruins = [k for k in v if k not in ('arma', 'arma2', 'armadura', 'elmo', 'escudo', 'foco', 'amuleto')]
+    if ruins: sys.exit(f'{d.get("nome")}: não sei vestir "{ruins[0]}" (use: arma, arma2, armadura, elmo, escudo, foco, amuleto)')
+    p = padrao(d.pop('nome'), d.pop('nivel'), molde=d.pop('molde', 'guerreiro'), maestria=d.pop('maestria', None), atributos=d.pop('atributos', None), **d)
+    return veste(p, arma=peca(v.get('arma'), 'arma'), arma2=peca(v.get('arma2'), 'arma'), armadura=peca(v.get('armadura'), 'armadura'), elmo=peca(v.get('elmo'), 'armadura'), escudo=peca(v.get('escudo'), 'escudo'),
+                 foco=peca(v.get('foco'), 'foco'), amuleto=peca(v.get('amuleto'), 'escudo'))      # o foco: ["cajado", "Raro"]; o amuleto: "Raro"
+
+
+def luta_nova(E, arq_cenario, arq_luta):
+    """monta a luta: quem tem "id" no cenário vem do estado (o que veste hoje, o PV, as feridas, a pena do corpo); de noite, fica escuro"""
+    import luta
+    estado.sem_luta(E)                                      # uma luta de cada vez: com uma aberta, não se abre outra
+    if not os.path.exists(arq_cenario): sys.exit(f'não há o cenário "{arq_cenario}"')
+    arq_luta = arq_da_luta_nova(arq_luta)
+    C = cenario(arq_cenario)
+    pessoa = lambda d: lutador_do_cenario(E, d)
     tempo = list(C.get('tempo') or [])
     if E['relogio']['bloco'] in M.ESCUROS and not C.get('luz') and 'escuro' not in tempo: tempo.append('escuro')
     S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
+    S['cenario'] = os.path.basename(arq_cenario)            # (a parte 2, fase 4) o cenário de onde a luta saiu: a prova da luta declarada nele, só ela a fecha
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
     return luta.situacao(S)
