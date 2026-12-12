@@ -54,8 +54,9 @@ def nova(E, onde, texto, peso=1, tags=(), janela=False, ja=(), quem=None, alcunh
 
 def _praca(E, quem, o, dia, ja=()):
     """(Fase 4) A VOZ DA PRAÇA: `quem` tem a Voz da Praça e apregoou hoje no lugar de onde esta notícia parte (marca.praca: o dia e o lugar; também a que vai no mesmo evento,
-    antes, em `ja`)"""
-    if not isinstance(quem, str) or not isinstance(((E['gente'].get(quem) or {}).get('habilidades') or {}).get('voz_praca'), dict): return False
+    antes, em `ja`). (O conserto da fase 4) a Voz que dorme (a classe apagada) não leva a notícia"""
+    import habilidade
+    if not isinstance(quem, str) or not habilidade.acordada(E['gente'].get(quem) or {}, 'voz_praca'): return False
     pr = next((x[4] for x in reversed(list(ja)) if isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:4]) == ['pessoa', quem, 'marca.praca', 'poe']), None)
     if pr is None: pr = (E['gente'][quem].get('marca') or {}).get('praca')
     return isinstance(pr, dict) and pr.get('dia') == dia and origem(E, pr.get('lugar')) == o

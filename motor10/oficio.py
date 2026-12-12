@@ -959,12 +959,14 @@ def _remata_forja(E, o):
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
-def _faixa_do_dom(r, c, margem):
-    """o teste da bancada tem três faixas (acerta, sai uma abaixo, perde tudo): o dom escondido FEZ a diferença se mudou a faixa (r['fez'], que o teste.diz e o talento.decidiu leem)"""
+def _faixa_do_dom(r, c, margem, fiel=0):
+    """o teste da bancada tem três faixas (acerta, sai uma abaixo, perde tudo): o dom escondido FEZ a diferença se mudou a faixa (r['fez'], que o teste.diz e o talento.decidiu leem).
+    (O conserto da fase 4) `fiel`: o erro que o Traço Fiel perdoa na gravação (a faixa de cima começa em −fiel: o encanto sai inteiro); o dom que leva a gravação de "um grau
+    abaixo" a "inteiro" fez a diferença. 'fez passar' (True) só quando ele mudou o passar do dado; a faixa que muda sem mudar o passar é 'faixa'"""
     if not c.get('oculto'): return
-    faixa = lambda m: 0 if m >= 0 else 1 if m > -O.POR_POUCO else 2
+    faixa = lambda m: 0 if m >= -fiel else 1 if m > -O.POR_POUCO else 2
     sem = margem - c['oculto']
-    r['fez'] = (True if margem >= 0 else 'faixa') if faixa(sem) != faixa(margem) else False
+    r['fez'] = True if (margem >= 0) != (sem >= 0) else 'faixa' if faixa(sem) != faixa(margem) else False
 
 
 def _diz_poder(fc):
@@ -1033,7 +1035,7 @@ def consertar(E, pid, iid, pontos=None, pago=False):
         return [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', tb]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
     antes = it['dur'][0]; tinha = p.get('carga', {}).get(chave, 0)
     import habilidade, tabelas_habilidades as TH
-    errar = _errar_conserto(E, pid, cat, of, lid) if habilidade._reg(E, pid, 'reparo') else None      # (Fase 4) a dureza do conserto da Mão de Reparo, contada ANTES dos blocos
+    errar = _errar_conserto(E, pid, cat, of, lid) if habilidade.acordada(p, 'reparo') else None      # (Fase 4) a dureza do conserto da Mão de Reparo, contada ANTES dos blocos (a que dorme, nada)
     n, pq = ato.passa(E, pid, math.ceil(q / pb), 'consertar', esforco='pesado', mais=mais, texto=f"{p['nome']} conserta {it['nome']}")
     it = E['itens']['itens'][iid]; p = E['gente'][pid]; feito = it['dur'][0] - antes
     hab = ''
@@ -1155,7 +1157,7 @@ def _remata_ajuste(E, o):
     else:
         fim = 'estragou'; txt = f"o ajuste de {it['nome']} sai errado ({conta_txt}): a peça perde {O.AJUSTE_ESTRAGO} de durabilidade"
         ef.append(['item', o['item'], 'dur', 'soma', -O.AJUSTE_ESTRAGO])
-    if habilidade._reg(E, pid, 'ajuste_fino') and not ja_era:      # (Fase 4) a marca do Ajuste Fino (a cena: o ajuste; a dureza, pela chance de não acertar, com ele e a mão de medida)
+    if habilidade.acordada(E['gente'][pid], 'ajuste_fino') and not ja_era:      # (Fase 4) a marca do Ajuste Fino (a cena: o ajuste; a dureza, pela chance de não acertar, com ele e a mão de medida; o que dorme, nada)
         ef += habilidade.marca_obra(E, pid, dict(usou=[('ajuste_fino', 1)]), 1 - c['acerta'], venceu=fim == 'acertou', oficio=of, lid=lid, obra='um ajuste')
     estado.aplica(E, 'ajustar', ef, onde=lid, quem=[pid], texto=txt)
     sb = habilidade.sobe(E, pid, 'ajuste_fino')              # (Fase 4) a subida, depois do evento do ajuste (quem não tem o Ajuste Fino: nada)

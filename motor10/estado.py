@@ -1291,6 +1291,10 @@ HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada')         # só nestes eventos a 
 # Passo Manso), o treino da cópia ("treinar": o Colher o Jeito) e a virada da maldição ("virada": o Benzimento que segurou ou não segurou a maldição de quem foi benzido).
 HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia', 'cacar', 'coletar', 'masmorra', 'treinar', 'virada')
 HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia', 'cacar', 'coletar', 'masmorra', 'treinar', 'virada')
+# (o conserto da fase 4) os tipos novos das cenas das assinaturas levam a marca, a de dia usada e o feito SÓ da assinatura da cena deles (o freio 1: a marca vem da cena da
+# habilidade, não de outra); os tipos de antes (a luta, a forja, a fala, a cura, a habilidade, o Mestre) seguem como eram
+HAB_DO_TIPO = dict(treinar=('colher_jeito',), virada=('benzimento',), masmorra=('passo_manso',), cacar=('faro_trilha', 'picada'), coletar=('faro_trilha', 'picada'),
+                   consertar=('reparo',), ajustar=('ajuste_fino',), encantar=('traco_fiel',), alquimia=('medida_certa',))
 HAB_SOBE_EVENTOS = ('habilidade', 'mestre')
 HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar', 'classe_mundo')      # (o conserto da fase 4) classe_mundo: a gente que toma ou perde a classe sozinha
 HAB_COPIA_EVENTOS = ('habilidade', 'mestre')
@@ -1306,7 +1310,11 @@ def _hab_tipo_erro(tipo, ef):
     elif op == 'grau': ok = HAB_SOBE_EVENTOS + ('classe',); o_que = 'o grau (no evento "classe", só a obra da cadeia da Lendária e a própria solta no degrau)'
     elif op == 'feito': ok = HAB_FEITO_EVENTOS + ('classe',); o_que = 'o feito (no evento "classe", só o da própria solta na Plena)'
     else: ok = HAB_MARCA_EVENTOS; o_que = 'a marca e a de dia usada'
-    return None if tipo in ok else f'{o_que} só entra em evento ' + ', '.join(ok)
+    if tipo not in ok: return f'{o_que} só entra em evento ' + ', '.join(ok)
+    k = campo.partition('.')[2]
+    if raiz == 'hab' and op in ('soma', 'usada', 'feito') and tipo in HAB_DO_TIPO and k not in HAB_DO_TIPO[tipo]:      # (o conserto da fase 4) o tipo novo, só a assinatura dele
+        return f'{"o feito" if op == "feito" else "a marca e a de dia usada"} de "{k}" não entra em evento "{tipo}" (nele, só: {", ".join(HAB_DO_TIPO[tipo])})'
+    return None
 
 
 def _th():
@@ -1339,8 +1347,8 @@ def _hab_reg_erro(p, k, r):
     if g >= 4 and len(r.get('feitos') or []) < g - 3: return f'{k}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]}): {len(r.get("feitos") or [])} de {g - 3}'
     if p is not None and isinstance(p.get('maestria'), dict):
         import habilidade, talento
-        tt = H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, k)))
-        if tt is not None and g > tt: return f'{k}: o talento em {habilidade.caminho_hab(p, k)} para no {H.GRAUS[tt]}'
+        c = habilidade.caminho_hab(p, k, r); tt = H.TETO_TALENTO.get(talento.grau(p, c))      # (o conserto da fase 4) o caminho do registro (a assinatura: o da classe)
+        if tt is not None and g > tt: return f'{k}: o talento em {c} para no {H.GRAUS[tt]}'
     return None
 
 
@@ -1437,7 +1445,12 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
     if op == 'comum':                                       # (fase 4) a assinatura vira habilidade comum: a origem é a lição, o grau para no Perito, as marcas ficam
         if not r.get('classe') or str(r.get('origem')) != f'classe:{val}': return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não é assinatura da classe "{val}" nesta pessoa')
         if H.apelao(k) or H.HABILIDADES[k].get('propria'): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} (apelão ou própria) não vira comum: some com a classe (esquece)')
-        r['origem'] = 'licao'; r.pop('classe', None); r['grau'] = min(r.get('grau', 0), 3); return
+        r['origem'] = 'licao'; r.pop('classe', None); r['grau'] = min(r.get('grau', 0), 3)
+        if isinstance(p.get('maestria'), dict):             # (o conserto da fase 4) a comum segue o caminho do catálogo: para também no teto do talento nele
+            import habilidade, talento
+            tt = H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, k, r)))
+            if tt is not None: r['grau'] = min(r['grau'], tt)
+        return
     return _erro(ef, 'use soma (as marcas), grau, feito, usada ou comum')
 
 
@@ -1562,7 +1575,8 @@ def _pessoa_classe(E, pid, p, campo, op, val, ef):
             for hk, r in (p.get('habilidades') or {}).items():
                 if not (isinstance(r, dict) and r.get('origem') == f"classe:{c['chave']}"): continue
                 if TC.propria_solta((hk, H.HABILIDADES.get(hk, {}))): continue      # (o Mestre decidiu, Dia 122) a própria que o motor não conta sobe com o degrau, no mesmo evento
-                pede = TC.grau_degrau(rc, hk, val, segunda=seg)
+                import habilidade
+                pede = min(TC.grau_degrau(rc, hk, val, segunda=seg), habilidade.teto_de(p, hk, r))      # (o conserto da fase 4) ou o teto dela nesta pessoa, se é menor
                 if r.get('grau', 0) < pede: return _erro(ef, f'o degrau {TC.DEGRAUS[val]} pede {H.HABILIDADES[hk]["nome"]} no {H.GRAUS[pede]}')
         c['degrau'] = val; return
     if op == 'apaga':

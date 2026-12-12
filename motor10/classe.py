@@ -451,7 +451,7 @@ def _ef_assin(E, pid, chave, r, campo='classe'):
     p = E['gente'][pid]; hb = p.get('habilidades') or {}; g0 = TC.entra_grau(r); ef = []
     for k in r['assin']:
         if k not in H.HABILIDADES: continue
-        t = min(TC.teto_assin(r, k, segunda=campo == 'classe2'), H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, k)), H.GM))
+        t = min(TC.teto_assin(r, k, segunda=campo == 'classe2'), H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, k, classe=chave)), H.GM))      # (o conserto da fase 4) o caminho da classe
         ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=f'classe:{chave}', **({'grau': min(g0, t)} if min(g0, t) else {}))])
     return ef
 
@@ -749,11 +749,12 @@ def alvo_solta(p, r, k, n, campo='classe'):
 
 
 def _degrau_falta(E, pid, campo='classe'):
+    import habilidade
     p = E['gente'][pid]; x = _slot(p, campo); r = rec(E, x['chave']); n = (x.get('degrau') or 0) + 1; falta = []
     if n > 2: return n, ['já é Plena']
     for k, g in _assin_de(p, x['chave']).items():
         if _solta(k): continue                              # (o Mestre decidiu, Dia 122) a própria que o motor não conta não segura o degrau: sobe com ele
-        pede = TC.grau_degrau(r, k, n, segunda=campo == 'classe2')
+        pede = min(TC.grau_degrau(r, k, n, segunda=campo == 'classe2'), habilidade.teto_de(p, k, g))      # (o conserto da fase 4) ou o teto dela nesta pessoa (o talento), se é menor
         if g.get('grau', 0) < pede: falta.append(f"{H.HABILIDADES[k]['nome']} no {H.GRAUS[pede]}")
     fc = _m(p).get(f'feito_{campo}') or {}; dz = TC.FIRMADA['dureza'] if n == 1 else TC.PLENA['dureza']
     if not isinstance(fc, dict) or fc.get('chave', x['chave']) != x['chave']: fc = {}
@@ -1699,6 +1700,8 @@ def main(a):
         out = f"{E['gente'][pid]['nome']}: {TC.VISTO[pos[2]]['como']}, {_visto_n(E['gente'][pid], pos[2])}."
     else: print(__doc__); return
     estado.grava(E); print(out)
+    import ato; dt = ato.ditos(E)                           # (o conserto da fase 4) a linha "O MUNDO RECONHECE" do fim do ato (a lição e o estudo andam o tempo), que antes se perdia
+    if dt: print(dt)
 
 
 if __name__ == '__main__':

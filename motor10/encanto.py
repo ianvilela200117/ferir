@@ -95,7 +95,7 @@ def remata(E, o):
     k = oficio.conta(E, pid, cat, 'encanto', lid)
     fiel = traco_fiel(E, pid)                                # (Fase 4) o TRAÇO FIEL: errar por até N (o grau) grava inteiro, no grau todo (as faixas da perda e da maldita não mudam)
     r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
-    margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']; fr_n = ''
+    margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem, fiel); ef = []; f = o['feitico']; fr_n = ''      # (o conserto da fase 4) a faixa de cima começa em −fiel
     inteiro = margem >= -fiel; p_inteiro = oficio.chance_de(k['contra'] - k['soma'] - fiel)      # sem o Traço Fiel: margem >= 0 e k['acerta'], como sempre
     if margem > -O.POR_POUCO:
         g = o['grau'] if inteiro else max(0, o['grau'] - 1)
@@ -108,7 +108,8 @@ def remata(E, o):
         xp = nivel.feito(E, pid, [nivel.nivel_obra(cat, primeira=nivel.primeira_obra(p, cat))], 'encanto', 'a gravação', ja=ef); ef += xp
         fr_n = nivel.frase(E, pid, xp)                      # (o conserto da fase 3) a frase da subida e do dom que acordou
         if nivel.primeira_obra(p, cat): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [cat]))])
-        txt = f"{p['nome']} grava {_nf(f)} em {it['nome']} ({teste.total_visto(r)} contra {r['contra']})" + ('' if margem >= 0 else f": erra por {-margem}, e o Traço Fiel segura o traço (grau {g}, inteiro)" if inteiro else f": erra por pouco, e o encanto sai um grau abaixo (grau {g})")
+        mv = teste.total_visto(r) - r['contra']              # (o conserto da fase 4) o "erra por" é o da conta à mesa (sem o dom escondido que não decidiu), não o do total com ele
+        txt = f"{p['nome']} grava {_nf(f)} em {it['nome']} ({teste.total_visto(r)} contra {r['contra']})" + ('' if margem >= 0 else f": erra por {-mv}, e o Traço Fiel segura o traço (grau {g}, inteiro)" if inteiro else f": erra por pouco, e o encanto sai um grau abaixo (grau {g})")
     else:
         import dons, tabelas_dons as TD
         estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))      # (fase 3) a runa paciente (o vício do encanto): o encanto falho tira 5 a menos
@@ -125,7 +126,7 @@ def remata(E, o):
     import classe                                           # (a parte 2, fase 4) a gravação tentada (o trabalho visto do Riscador) e o feito com a classe de encanto
     ef += classe.feito_obra(E, pid, 'encanto', 1 - p_inteiro, inteiro, True, ja=ef)      # (Fase 4) "sem errar" é gravar inteiro: o Traço Fiel conta (a leitura do Mestre, no MUDANCAS)
     import habilidade
-    if habilidade._reg(E, pid, 'traco_fiel'):              # (Fase 4) a marca do Traço Fiel (a cena: a gravação; a dureza, pela chance de não gravar inteiro, com ele)
+    if habilidade.acordada(p, 'traco_fiel'):               # (Fase 4) a marca do Traço Fiel (a cena: a gravação; a dureza, pela chance de não gravar inteiro, com ele; o que dorme, nada)
         ef += habilidade.marca_obra(E, pid, dict(usou=[('traco_fiel', 1)]), 1 - p_inteiro, venceu=inteiro, oficio='encanto', lid=lid, obra='uma gravação')
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
     pv = classe.prova_obra(E, pid, iid, inteiro)          # (o conserto da fase 4) a prova do Marcador declarada nesta peça: esta gravação a fecha (depois do evento dela)
@@ -137,9 +138,9 @@ def remata(E, o):
 
 
 def traco_fiel(E, pid):
-    """(Fase 4) o TRAÇO FIEL de quem grava: o quanto se pode errar e gravar inteiro (o catálogo: 1, 1, 2, 2, 3, 4); 0 sem ele"""
+    """(Fase 4) o TRAÇO FIEL de quem grava: o quanto se pode errar e gravar inteiro (o catálogo: 1, 1, 2, 2, 3, 4); 0 sem ele (ou com ele dormindo: a classe apagada)"""
     import habilidade, tabelas_habilidades as H
-    r = habilidade._reg(E, pid, 'traco_fiel'); return H.num('traco_fiel', 'erra', habilidade.grau_de(r)) if r else 0
+    r = habilidade.acordada(E['gente'][pid], 'traco_fiel'); return H.num('traco_fiel', 'erra', habilidade.grau_de(r)) if r else 0
 
 
 def chance_primeira(E, pid, iid, f=None):

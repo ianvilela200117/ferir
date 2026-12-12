@@ -1367,6 +1367,123 @@ def b0(n):
              f'{k - len(dif)} de {k} lutas iguais, linha por linha' + (f'; DIFERENTES: {dif[:10]}' if dif else ''), not dif)]
 
 
+# ---------- CL15 OS CONSERTOS DA REVISÃO (a assinatura fora da mãe; a linha do fim do ato) ----------
+def _cl15_curtidor(seed):
+    """o Curtidor sem forja (a mão de Leigo e o talento Negado na forja; o couro na mão de Treinado e Prodígio): a classe pela oferta e o aceito; o Ajuste Fino sobe só pelo
+    jogo (o ajuste de couraças de couro Épicas, uma por ajuste; o dormir e o comer entre os blocos) até o grau que a Plena pede (o Perito: a Comum para nele). Antes do conserto,
+    o caminho dele era a forja: a mão de Leigo não deixava passar do Adepto"""
+    import provas_oficio as PO, oficio, talento
+    s0 = teste.secrets; teste.secrets = _Dado(seed); R = {}
+    try:
+        E = PO.oficina_de_prova(seed, nivel=3, afinidade=70, mao=0, prata=3000); E['mundo']['meta'] = dict(nome='o mundo de prova')
+        pecas = [item('armadura', 3, f'Couraça de prova {i + 1}', material='couro', dono='eu') for i in range(40)]
+        estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.couro', 'poe', 4], ['pessoa', 'eu', 'talento', 'poe', {'forja': -2, 'couro': 2}]] + [['item', 'nasce', x] for x in pecas],
+                      onde='vila', texto='o mundo de prova: o couro sem a forja, e as couraças')
+        quieto(estado.entrada, E, '4'); _da_classe(E, 'eu', 'curtidor'); n0 = len(E['_novos'])
+        eu = lambda: E['gente']['eu']; gh = lambda: habilidade.grau_de((eu().get('habilidades') or {}).get('ajuste_fino') or {})
+        alvo = min(TC.grau_degrau(TC.CLASSES['curtidor'], 'ajuste_fino', 2), habilidade.teto_de(eu(), 'ajuste_fino'))
+        ids = sorted(k for k, it in E['itens']['itens'].items() if str(it.get('nome', '')).startswith('Couraça de prova')); k = 0
+        while gh() < alvo and ids and k < 40:
+            R_ = quieto(oficio.ajustar, E, 'eu', ids.pop(0)); v = 0
+            while not R_['fim']:
+                quieto(PO.repousa, E); v += 1; R_ = quieto(oficio.continua, E, 'eu')
+                if v > 100: raise SystemExit('o ajuste não fecha')
+            k += 1
+        p = eu(); antes = talento.mao_no(p, 'forja') < H.MAO_DO_GRAU[3] and H.TETO_TALENTO.get(talento.grau(p, 'forja')) == TC.FIRMADA['grau']
+        R = dict(ajustes=k, dia=E['relogio']['dia'], grau=gh(), alvo=alvo, caminho=habilidade.caminho_hab(p, 'ajuste_fino'), antes=antes, tipos=_tipos(E, n0), valida=estado.valida(E))
+    finally: teste.secrets = s0
+    return R
+
+
+def _cl15_runeiro(seed):
+    """o Runeiro sem forja (a mão de Leigo e o talento Negado na forja; o encanto na mão de Treinado e Prodígio): a classe pela oferta e o aceito; o Ler a Peça sobe só pelo jogo
+    (quatro peças Épicas de Simão lidas por dia, e a Única dele quando as marcas do Mestre estão feitas: o feito de dureza 5) até o grau que a Plena pede (o Mestre). Antes do
+    conserto, o caminho dele era a forja: a mão de Leigo e o Negado não deixavam passar do Adepto"""
+    import provas_oficio as PO, provas_mundo as PM, talento
+    s0 = teste.secrets; teste.secrets = _Dado(seed); R = {}
+    try:
+        E = PM.vila(seed, 3000); E['mundo']['meta'] = dict(nome='o mundo de prova')
+        at = dict(Força=50, Agilidade=50, Vigor=60, Vontade=50, Percepção=50, Afinidade=70)
+        estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.encanto', 'poe', 4], ['pessoa', 'eu', 'talento', 'poe', {'forja': -2, 'encanto': 2}],
+                                  ['pessoa', 'nasce', 'simao', dict(nome='Simão', nivel=40, atributos=at, lugar='vila', moedas=200, maestria={'forja': 6})]], onde='vila',
+                      texto='o mundo de prova: o encanto sem a forja, e Simão')
+        pecas = [item('arma', 3, f'Peça de Simão {i + 1}', familia='espada', dono='simao', feito_por='simao') for i in range(120)]
+        pecas.append(item('arma', 4, 'A Única de Simão', familia='espada', dono='simao', feito_por='simao'))
+        estado.aplica(E, 'gera', [['item', 'nasce', x] for x in pecas], onde='vila', texto='as peças de Simão')
+        quieto(estado.entrada, E, '4'); _da_classe(E, 'eu', 'runeiro'); n0 = len(E['_novos'])
+        eu = lambda: E['gente']['eu']; rl = lambda: (eu().get('habilidades') or {}).get('ler_peca') or {}; gh = lambda: habilidade.grau_de(rl())
+        alvo = min(TC.grau_degrau(TC.CLASSES['runeiro'], 'ler_peca', 2), habilidade.teto_de(eu(), 'ler_peca'))
+        ids = sorted(k for k, it in E['itens']['itens'].items() if it.get('dono') == 'simao' and it.get('cat') == 3)
+        unica = next(k for k, it in E['itens']['itens'].items() if it.get('nome') == 'A Única de Simão'); dias = lidas = 0
+        while gh() < alvo and dias < 60:
+            dia = E['relogio']['dia']
+            if unica and rl().get('marcas', 0) >= habilidade.pede_marcas(eu(), 'ler_peca', 4): quieto(habilidade.le, E, 'eu', unica); unica = None; lidas += 1
+            for _ in range(4):
+                if ids: quieto(habilidade.le, E, 'eu', ids.pop(0)); lidas += 1
+            while E['relogio']['dia'] == dia: quieto(PO.repousa, E)
+            dias += 1
+        p = eu(); antes = talento.mao_no(p, 'forja') < H.MAO_DO_GRAU[3] and H.TETO_TALENTO.get(talento.grau(p, 'forja')) == TC.FIRMADA['grau']
+        R = dict(dias=dias, lidas=lidas, dia=E['relogio']['dia'], grau=gh(), alvo=alvo, caminho=habilidade.caminho_hab(p, 'ler_peca'), feitos=len(rl().get('feitos') or []),
+                 antes=antes, tipos=_tipos(E, n0), valida=estado.valida(E))
+    finally: teste.secrets = s0
+    return R
+
+
+def _cli(arq, args):
+    """(SÓ NO BANCO) o comando rodado como da mesa (`python3 ARQ ARGS`), no mesmo processo (o que o banco pôs à mão vale nele): a saída inteira"""
+    import runpy, signal
+    sg = signal.getsignal(signal.SIGPIPE) if hasattr(signal, 'SIGPIPE') else None; velho = sys.argv; sys.argv = [arq] + list(args); buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            try: runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), arq), run_name='__main__')
+            except SystemExit: pass
+    finally:
+        sys.argv = velho
+        if sg is not None: signal.signal(signal.SIGPIPE, sg)
+    return buf.getvalue()
+
+
+def _cl15_ditos():
+    """a linha do fim do ato (O MUNDO RECONHECE) no comando que anda o tempo e não fecha com a última linha: a viagem (`viagem.py ir`, como da mesa, num mundo gerado de prova,
+    na estrada sem bando), com o fim do ato posto à mão (SÓ NO BANCO: a oferta que abriria, uma vez); a frente investigada e a lição e o estudo da classe dizem a mesma linha no
+    fim do comando (o código deles)"""
+    import provas_regiao as PR, regiao, tabelas_regiao as TR
+    d = tempfile.mkdtemp(prefix='m10_cl15_'); velho = os.environ.get('MOTOR10_MUNDO'); os.environ['MOTOR10_MUNDO'] = d
+    real = classe.fim_do_ato; linha = 'O MUNDO RECONHECE A PROVA: a linha do fim do ato'; ditas = []; base, bicho = dict(TR.VIAGEM['base']), TR.VIAGEM['bicho']
+    try:
+        E = PR.com_personagem(PR.mundo(2)); lid = E['gente']['eu']['lugar']; e, o = regiao.estradas(E, lid)[0]
+        estado.aplica(E, 'mestre', [['lugar', e, 'bando', 'poe', 0], ['lugar', e, 'passa', 'poe', None]], texto='a estrada sem bando (a prova)'); estado.grava(E)
+        TR.VIAGEM['base'] = {1: 0.0, 2: 0.0, 3: 0.0}; TR.VIAGEM['bicho'] = 0.0
+        classe.fim_do_ato = lambda E_, quem=None, degrau=False: [] if ditas else (ditas.append(1) or [linha])
+        out = _cli('viagem.py', ['ir', o]); E2 = estado.carrega()
+        chegou = E2['gente']['eu']['lugar'] == o
+    finally:
+        classe.fim_do_ato = real; TR.VIAGEM['base'] = base; TR.VIAGEM['bicho'] = bicho
+        shutil.rmtree(d, ignore_errors=True)
+        if velho is None: os.environ.pop('MOTOR10_MUNDO', None)
+        else: os.environ['MOTOR10_MUNDO'] = velho
+    codigo = {f: 'ato.ditos(E)' in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), encoding='utf-8').read() for f in ('frentes.py', 'classe.py', 'viagem.py')}
+    linhas = out.rstrip().splitlines()
+    return dict(viagem=bool(linhas) and linhas[-1] == linha and out.count(linha) == 1, chegou=chegou, codigo=codigo)
+
+
+def cl15(n):
+    A = _cl15_curtidor(1500); B = _cl15_runeiro(1510); C = _cl15_ditos()
+    fora = sorted((set(A['tipos']) | set(B['tipos'])) & set(FORA_DO_JOGO))
+    ok = (A['grau'] >= A['alvo'] == 3 and A['caminho'] == 'couro' and A['antes'] and B['grau'] >= B['alvo'] == 4 and B['caminho'] == 'encanto' and B['feitos'] >= 1 and B['antes']
+          and not fora and not A['valida'] and not B['valida'] and C['viagem'] and C['chegou'] and all(C['codigo'].values()))
+    s_ = lambda b: 'sim' if b else 'NÃO'
+    return [("CL15 OS CONSERTOS DA REVISÃO (Fase 4): a assinatura cujo caminho do catálogo não é mãe da classe segue a mãe dela: o Curtidor e o Runeiro sem forja (a mão de Leigo e "
+             "o Negado nela) sobem o Ajuste Fino e o Ler a Peça só pelo jogo ao grau que a Plena pede; e a linha do fim do ato (O MUNDO RECONHECE) sai no fim da viagem, da frente e "
+             "da lição",
+             f"o Curtidor: o Ajuste Fino no {H.GRAUS[A['grau']]} (a Plena pede o {H.GRAUS[A['alvo']]}) depois de {A['ajustes']} ajustes (Dia {A['dia']}), pelo caminho {A['caminho']} "
+             f"(pela forja, parava no Adepto: {s_(A['antes'])}) · o Runeiro: o Ler a Peça no {H.GRAUS[B['grau']]} (a Plena pede o {H.GRAUS[B['alvo']]}) em {B['dias']} dias, {B['lidas']} "
+             f"peças lidas, {B['feitos']} feito (Dia {B['dia']}), pelo caminho {B['caminho']} (pela forja, parava no Adepto: {s_(B['antes'])}) · os eventos depois da classe: "
+             f"{', '.join(sorted(set(A['tipos']) | set(B['tipos'])))}; fora do jogo: {', '.join(fora) if fora else 'nenhum'}; o estado inteiro: {s_(not A['valida'] and not B['valida'])} · "
+             f"a viagem (viagem.py ir, como da mesa) diz a linha do fim do ato no fim, uma vez: {s_(C['viagem'])} (chegou: {s_(C['chegou'])}); no código da frente, da classe e da "
+             f"viagem: {', '.join(f for f, v in C['codigo'].items() if v) or 'nenhum'}", ok)]
+
+
 OBRA = (('malhador', {}), ('temperador', {}), ('temperador', dict(fora=True)), ('marcador', {}), ('mestre_molde', {}))
 
 
@@ -1411,7 +1528,7 @@ def b3(n):
 
 
 METAS = (('B0', b0), ('CL1', cl1), ('CL2', cl2), ('CL3', cl3), ('CL4', cl4), ('CL5', cl5), ('CL6', cl6), ('CL7', cl7), ('CL8', cl8), ('CL9', cl9), ('CL10', cl10), ('CL11', cl11),
-         ('CL12', cl12), ('CL13', cl13), ('CL14', cl14), ('B2', b2), ('B3', b3))
+         ('CL12', cl12), ('CL13', cl13), ('CL14', cl14), ('CL15', cl15), ('B2', b2), ('B3', b3))
 
 
 def main(a=None):
@@ -1419,7 +1536,7 @@ def main(a=None):
     n = next((int(x.split('=', 1)[1]) for x in a if x.startswith('N=')), None) or next((int(x) for x in a if x.isdigit()), N_PADRAO)
     so = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('so=')), None)
     os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(prefix='m10_classes_')          # os mundos de prova: numa pasta de rascunho (nada toca um save de verdade)
-    print(f'BANCO DAS CLASSES (a parte 2, fase 4: B0, B2, B3, CL1 a CL14) · {n} lutas por linha (decidido antes de ver o resultado)\n', flush=True)
+    print(f'BANCO DAS CLASSES (a parte 2, fase 4: B0, B2, B3, CL1 a CL15) · {n} lutas por linha (decidido antes de ver o resultado)\n', flush=True)
     ok = tot = nao = 0
     for nome_, f in METAS:
         if so and nome_ not in so: continue

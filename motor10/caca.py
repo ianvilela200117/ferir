@@ -344,15 +344,19 @@ def _lamina(E, pid):
 def picada(E, pid, ermo, com=()):
     """A PICADA (passiva, no ermo): (a, b) — a blocos de mata custam b — na ida e na volta da saída a este ermo, e se é a Picada de quem comanda; ou (None, False).
     A de quem comanda pede a lâmina de corte inteira em uso; abaixo do Perito, só sem comitiva; do Perito em diante, a comitiva de até 5. A trilha que a Picada do Mestre
-    deixou no ermo (lugar.trilha) serve a quem passar por ela, seja quem for, pelo número do Mestre. Vale o mais barato. Sem nenhuma das duas, anda-se como sempre."""
+    deixou no ermo (lugar.trilha) serve a quem passar por ela, seja quem for, pelo número do Mestre. Vale o mais barato. Sem nenhuma das duas, anda-se como sempre. (O conserto
+    da fase 4) "é a Picada de quem comanda" só quando a dele é a que vale (a mais barata; no empate, a dele): andar pela trilha do Mestre, mais barata, não é a cena da Picada
+    (não marca, e a mesa diz "a trilha do ermo")"""
     import habilidade, tabelas_habilidades as H
-    p = E['gente'][pid]; op = []; propria = False
+    p = E['gente'][pid]; op = []; own = None
     r = habilidade.acordada(p, 'picada')
     if r and _lamina(E, pid):
         g = habilidade.grau_de(r)
-        if not com or (g >= PICADA_GRUPO_DESDE and len(com) + 1 <= PICADA_COMITIVA): op.append(tuple(H.num('picada', 'mata', g))); propria = True
+        if not com or (g >= PICADA_GRUPO_DESDE and len(com) + 1 <= PICADA_COMITIVA): own = tuple(H.num('picada', 'mata', g)); op.append(own)
     if isinstance(E['lugares'][ermo].get('trilha'), dict): op.append(tuple(H.num('picada', 'mata', PICADA_TRILHA)))
-    return (min(op, key=lambda x: (x[1] / x[0], x)), propria) if op else (None, False)
+    if not op: return None, False
+    best = min(op, key=lambda x: (x[1] / x[0], x))
+    return best, own is not None and best == own
 
 
 def _mata(ab, c, n):

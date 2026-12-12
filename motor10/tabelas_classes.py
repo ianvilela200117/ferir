@@ -938,6 +938,20 @@ def raridade_de(chave):
         TORTOS[tp[1]]['raridade'] if tp[0] == 'torto' and len(tp) > 1 and tp[1] in TORTOS else None)
 
 
+def maes_de(chave):
+    """(o conserto da fase 4) as mães da classe pela chave, sem a semente: a do núcleo; a do molde, da cruzada e da de três pelas partes da chave; a Única pela medida (a de arma,
+    as quatro mães de arma); a secreta torta pelo caminho de quem fez (torto:T:C). None quando a chave não diz: a Lendária da crônica (lenda:N, as mães vêm da crônica) e a
+    chave sem caminho"""
+    if chave in CLASSES: return tuple(CLASSES[chave]['maes'])
+    tp = str(chave).split(':')
+    if tp[0] in ('molde', 'cruz', 'trio') and len(tp) > 1 and all(c in TT.CAMINHOS for c in tp[1:]): return tuple(tp[1:])
+    if tp[0] in ('unica', 'feito_unico') and len(tp) == 2:
+        d = (MEDIDAS_UNICAS if tp[0] == 'unica' else FEITO_UNICO).get(tp[1])
+        if d: return ARMAS if d['caminho'] == 'arma' else (d['caminho'],)
+    if tp[0] == 'torto' and len(tp) == 3 and tp[2] in TT.CAMINHOS: return (tp[2],)
+    return None
+
+
 def teto_assin(classe, hab_k, segunda=False):
     """o teto do grau da assinatura hab_k nesta classe (Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre; o Brado do Alferes no Mestre; a segunda classe no Mestre)"""
     k = classe.get('chave') if isinstance(classe, dict) else classe

@@ -366,3 +366,5 @@ if __name__ == '__main__':
     elif c == 'fugir': out = fugir(E, pid, quebra='quebra' in pos[1:])
     else: out = {'pagar': pagar, 'segue': segue, 'volta': volta}[c](E, pid)
     estado.grava(E); print(out)
+    dt = ato.ditos(E)                                       # (o conserto da fase 4) a linha "O MUNDO RECONHECE" do fim do ato (o bloco andado na estrada), que antes se perdia
+    if dt: print(dt)

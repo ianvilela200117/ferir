@@ -816,9 +816,25 @@ def _diz_trunfo(o):
 
 
 # ---------- A MARCA DA CENA E O GRAU (6.2) ----------
-def caminho_hab(p, k):
-    """o caminho que segura o grau da habilidade nesta pessoa (as de arma, a maior mão de arma da família dela; as de magia, a melhor tradição)"""
+def caminho_hab(p, k, reg=None, classe=None):
+    """o caminho que segura o grau da habilidade nesta pessoa (as de arma, a maior mão de arma da família dela; as de magia, a melhor tradição). (O conserto da fase 4) a
+    ASSINATURA DE CLASSE cujo caminho do catálogo não é mãe da classe (o Ajuste Fino do Curtidor, o Ler a Peça do Runeiro, o Olho de Avaliador do Boticário, a Vigília do Anteparo)
+    segue a mãe da classe: a mãe em cuja lista do gerador ela está (TC.LISTAS: o Ajuste Fino e o Reparo no couro, o Ler a Peça no encanto, o Olho de Avaliador na alquimia, o
+    Ferro em Brasa na cura, a Picada na coleta); sem lista, a de maior mão entre as mães (no empate, a primeira da classe); as de arma e as de magia, como sempre. A classe vem
+    da origem do registro (`reg`, ou o da pessoa), ou de `classe` (a assinatura que ainda vai nascer, no aceito). A Lendária da crônica (lenda:N) não diz as mães pela chave:
+    segue o catálogo"""
     c = H.HABILIDADES[k]['caminho']
+    if c not in ('arma', 'magia'):
+        X = classe
+        if X is None:
+            r = reg if isinstance(reg, dict) else ((p.get('habilidades') or {}).get(k) if isinstance(p, dict) else None)
+            if isinstance(r, dict) and r.get('classe') and str(r.get('origem')).startswith('classe:'): X = str(r['origem']).split(':', 1)[1]
+        if X:
+            import tabelas_classes as TC, talento
+            ms = TC.maes_de(X)
+            if ms and c not in ms:
+                ls = [m for m in ms if k in TC.LISTAS.get(m, ())] or list(ms)
+                return max(ls, key=lambda m: (talento.mao_no(p, m), -ms.index(m)))
     ma = p.get('maestria') or {}
     if not isinstance(ma, dict): return c
     if c == 'arma':
@@ -852,6 +868,15 @@ def acordada(p, k):
     return r
 
 
+def acordada_ou_sai(p, k, nao_tem):
+    """(o conserto da fase 4) o registro acordado de quem age, ou a recusa ANTES do dado: quem não a tem (`nao_tem`, a frase de sempre), e quem a tem dormindo (a assinatura
+    da classe apagada: as nove de ofício e de fala recusam como o Benzimento)"""
+    r = acordada(p, k)
+    if r: return r
+    if isinstance((p.get('habilidades') or {}).get(k), dict): sys.exit(f"{Nome(k)} de {p['nome']} dorme: a classe que o dá está apagada")
+    sys.exit(nao_tem)
+
+
 def passiva(p, k, campo='mais'):
     """o número da passiva no grau da pessoa (o Faro de Trilha no rastro; o Passo Manso no andar escondido e no escutar), pela tabela g do catálogo; 0 para quem não a tem
     (ou a tem dormindo): o dado de quem não a tem não muda"""
@@ -860,17 +885,19 @@ def passiva(p, k, campo='mais'):
 
 
 def errar_de(r):
-    """a chance de dar errado do teste que rolou (o r do teste.rola), pela conta exata do 2d20 que rola de novo no 20: a dureza da cena da passiva que serve a ele (6.2)"""
+    """a chance de dar errado do teste que rolou (o r do teste.rola), pela conta exata do 2d20 que rola de novo no 20: a dureza da cena da passiva que serve a ele (6.2). (O
+    conserto da fase 4) sem o dom escondido (r['dom']): a dureza vai à mesa ("o Faro de Trilha marca 3 (dureza 4)") e não pode dizer o dom que a pessoa não sabe; a conta é a
+    do total que ela vê (o dom já visto está no `mais`), como a obra, que conta a chance sem o dom"""
     import oficio
-    return 1 - oficio.chance_de(r['contra'] - r['bonus'] - r['pena'] - r['mais'] - (r.get('dom') or 0))
+    return 1 - oficio.chance_de(r['contra'] - r['bonus'] - r['pena'] - r['mais'])
 
 
 def marca_junta(E, pid, k, c, dureza, usos, venceu, como, diante=None, ja=(), corta=False):
     """A MARCA DA CENA QUE SE JUNTA (a cena de mais de um teste: o dia da bancada, a saída ao ermo, o dia na masmorra): `c` é a cena até aqui ({dureza, usos, dadas}, e o que
     mais ela guarde; None: começa agora); a dureza fica a maior, os usos somam (3 ou mais: +1), e o que a cena já deu sai da conta: uma marca por cena, de 0 a 6, com o
     desconto do grau e o freio da dureza 1. O feito, pela dureza deste teste (vencer com ela uma cena de dureza 5; o segundo, diante de alguém com nome). `corta`: o tributo da
-    segunda classe tirou a marca desta vez (o feito não é cortado). Devolve (os efeitos, a cena nova); quem não tem a habilidade: ([], a cena)."""
-    r = _reg(E, pid, k)
+    segunda classe tirou a marca desta vez (o feito não é cortado). Devolve (os efeitos, a cena nova); quem não tem a habilidade, ou a tem dormindo (a classe apagada): ([], a cena)."""
+    r = acordada(E['gente'][pid], k)
     c = dict(c) if isinstance(c, dict) else dict(dureza=0, usos=0, dadas=0)
     if not r: return [], c
     c['dureza'] = max(c.get('dureza', 0), int(dureza)); c['usos'] = c.get('usos', 0) + int(usos)
@@ -995,7 +1022,7 @@ def teto_de(p, k, reg=None):
         import tabelas_classes as TC
         X = str(reg['origem']).split(':', 1)[1]; c2 = p.get('classe2')
         t = min(t, TC.teto_assin(X, k, segunda=isinstance(c2, dict) and c2.get('chave') == X))
-    t = min(t, H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k)), H.GM))
+    t = min(t, H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k, reg)), H.GM))
     return t
 
 
@@ -1019,9 +1046,9 @@ def falta_para(E, pid, k):
 
 def _porque_teto(p, k, reg):
     import talento
-    org = str(reg.get('origem') or 'licao').split(':')[0]
-    tt = H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k)))
-    if tt is not None and tt < H.ORIGEM_TETO.get(org, 3): return f"o talento {TT.TALENTO[talento.grau(p, caminho_hab(p, k))][0]} em {caminho_hab(p, k)}"
+    org = str(reg.get('origem') or 'licao').split(':')[0]; c = caminho_hab(p, k, reg)
+    tt = H.TETO_TALENTO.get(talento.grau(p, c))
+    if tt is not None and tt < H.ORIGEM_TETO.get(org, 3): return f"o talento {TT.TALENTO[talento.grau(p, c)][0]} em {c}"
     return f"a origem: {H.ORIGEM_DIZ.get(org, org)}"
 
 
@@ -1391,12 +1418,12 @@ def marca_obra(E, pid, h, errar, usou_tempera=False, venceu=False, oficio='forja
     q = olhando(E, pid, lid, oficio) if venceu and d >= H.FEITO_DUREZA else None
     us = {}
     for k, usos in h.get('usou') or []:
-        if (k != 'tempera_certa' or usou_tempera) and isinstance(hb.get(k), dict): us[k] = us.get(k, 0) + usos
+        if (k != 'tempera_certa' or usou_tempera) and acordada(p, k): us[k] = us.get(k, 0) + usos
     fora = tributo_fora(p, us)                              # (fase 4) o tributo da segunda classe: a marca a uma classe só
     for k, usos in h.get('usou') or []:
         if k == 'tempera_certa' and not usou_tempera: continue
-        reg = hb.get(k)
-        if not isinstance(reg, dict): continue
+        reg = acordada(p, k)                                # (o conserto da fase 4) a assinatura da classe apagada dorme: não marca
+        if not reg: continue
         mm = 0 if k in fora else marca_cena(d, usos, venceu, k, grau_de(reg))
         if mm: ef.append(['pessoa', pid, f'hab.{k}', 'soma', mm])
         ef += feito(E, pid, k, mm, d, venceu, f"fez com {nome(k)} {obra} de dureza {d}", diante=q['nome'] if q else None, ja=ef)
@@ -1412,8 +1439,8 @@ def marca_dia(E, pid, k, dureza, usos, venceu, como, diante=None, ja=()):
     """(Fase 4) A MARCA DA CENA DO DIA, para a assinatura de trabalho sem teste próprio (o conserto da Mão de Reparo, a janela do Ler a Peça): a cena é o dia (marca.conserto_cena,
     marca.janela_cena: {dia, dureza, usos, dadas}); a dureza fica a maior do dia, os usos somam (3 ou mais: +1), e o que o dia já deu sai da conta: uma marca por cena, de 0 a 6,
     com o desconto do grau e o freio da dureza 1. O feito, como nas outras cenas (vencer com ela uma cena de dureza 5; o segundo, diante de alguém com nome). Devolve os efeitos
-    (a marca, o feito, a cena guardada), ou [] (quem não a tem)."""
-    r = _reg(E, pid, k)
+    (a marca, o feito, a cena guardada), ou [] (quem não a tem, ou a tem dormindo: a classe apagada)."""
+    r = acordada(E['gente'][pid], k)
     if not r: return []
     p = E['gente'][pid]; dia = E['relogio']['dia']; ck = CENA_DO_DIA[k]
     c = (p.get('marca') or {}).get(ck)
@@ -1447,11 +1474,13 @@ def paciencia_hoje(E, pid):
 
 
 def reparo(E, pid):
-    r = _reg(E, pid, 'reparo'); return H.num('reparo', 'bloco', grau_de(r)) if r else 0
+    """o bloco a mais do conserto da Mão de Reparo (0 sem ela, ou com ela dormindo: a classe apagada, o conserto da fase 4)"""
+    r = acordada(E['gente'][pid], 'reparo'); return H.num('reparo', 'bloco', grau_de(r)) if r else 0
 
 
 def ajuste(E, pid):
-    r = _reg(E, pid, 'ajuste_fino'); return (H.num('ajuste_fino', 'blocos', grau_de(r)), H.num('ajuste_fino', 'teste', grau_de(r))) if r else (0, 0)
+    """(os blocos a menos, o + no teste) do Ajuste Fino ((0, 0) sem ele, ou com ele dormindo: a classe apagada, o conserto da fase 4)"""
+    r = acordada(E['gente'][pid], 'ajuste_fino'); return (H.num('ajuste_fino', 'blocos', grau_de(r)), H.num('ajuste_fino', 'teste', grau_de(r))) if r else (0, 0)
 
 
 def de_dia(E, pid, k):
@@ -1492,7 +1521,7 @@ def le(E, pid, iid):
     A CENA é a janela do dia (marca.janela_cena): conta só a peça que não é dela, que ela não fez e que ela nunca leu (marca.lidas); a dureza pela categoria (a Comum 1, a Incomum 2,
     até 5); cada peça nova, um uso; a leitura sempre vence. Num evento da forja (o "habilidade" não leva feito)."""
     import estado, itens as IT, tabelas as T_
-    p = estado.presente(E, pid, 'ler a peça'); r = _reg(E, pid, 'ler_peca') or sys.exit(f"{p['nome']} não tem {nome('ler_peca')}")
+    p = estado.presente(E, pid, 'ler a peça'); r = acordada_ou_sai(p, 'ler_peca', f"{p['nome']} não tem {nome('ler_peca')}")
     it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     dono = _a_vista(E, pid, it, 'ler a peça')
     g = grau_de(r); leg = _legatario(p); gl = min(H.GM, g + (1 if leg else 0)); c = it.get('cat', 0)
@@ -1540,7 +1569,7 @@ def _tantos(n, um, muitos):
 def _talho_confere(E, pid, iid, k):
     """o que o estudo do talho pede, conferido ANTES do dado (nenhuma recusa depois de rolar): devolve (p, it, k, grau, tentativas já feitas nesta peça, a chance, o + do dado)"""
     import estado, oficio, corpo, tabelas_oficio as O
-    p = estado.presente(E, pid, 'estudar a peça'); r = _reg(E, pid, 'risco_talho') or sys.exit(f"{p['nome']} não tem {nome('risco_talho')}")
+    p = estado.presente(E, pid, 'estudar a peça'); r = acordada_ou_sai(p, 'risco_talho', f"{p['nome']} não tem {nome('risco_talho')}")
     it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     _a_vista(E, pid, it, 'o Risco do Talho', prateleira=False)
     cat = it.get('cat', 0)
@@ -1576,7 +1605,7 @@ def talho(E, pid, iid, k):
     tl = dict((p.get('marca') or {}).get('talho') or {}); tl[iid] = t + 1
     estado.aplica(E, 'habilidade', [['pessoa', pid, 'marca.talho', 'poe', tl]] + ([['pessoa', pid, 'talho', 'junta', k]] if r['passou'] else []), onde=lid, quem=[pid],
                   texto=f"{p['nome']} estuda {it['nome']} com {nome('risco_talho')}: " + (f"{TE.EFEITOS[k]['nome']} entra no livro de talhos" if r['passou'] else 'não pegou'))
-    d = H.dureza(1 - ch); m = marca_cena(d, 1, r['passou'], 'risco_talho', grau_de(_reg(E, pid, 'risco_talho')))
+    d = H.dureza(1 - ch); m = marca_cena(d, 1, r['passou'], 'risco_talho', g)
     dono = it.get('dono'); q = E['gente'][dono] if dono and dono != pid else olhando(E, pid, lid)
     ef = [['pessoa', pid, 'hab.risco_talho', 'soma', m]] if m else []
     ef += feito(E, pid, 'risco_talho', m, d, r['passou'], f"tirou com {nome('risco_talho')} o talho de uma peça de dureza {d}", diante=q['nome'] if q else None, ja=ef)
@@ -1590,21 +1619,22 @@ def talho(E, pid, iid, k):
 
 def penhor(E, pid, ouvinte, o_que=None, fecha=None, missao=None):
     """O PENHOR (ativa, de cena): a promessa empenhada pesa na memória de quem a ouviu. ABRIR (`penhor OUVINTE "promessa"`): quem ouve está aqui, tem nome e não tem outro penhor
-    aberto com esta pessoa; fica em marca.penhor {OUVINTE: {o_que, dia, grau, dureza, missao}}, num evento da fala (a dureza: a da conversa de hoje neste lugar, ou 1). FECHAR
-    (`penhor OUVINTE cumprida|quebrada`; o Mestre diz quando): ele lembra pelo grau de quando foi empenhada (cumprida +2 a +5; quebrada −4 a −6, que a memória corta em −5); a
-    cumprida é a cena vencida: a marca (com a dureza guardada) e o feito (dureza 5, diante de quem ouviu)."""
+    aberto com esta pessoa; fica em marca.penhor {OUVINTE: {o_que, dia, grau, dureza, missao}}, num evento da fala. A DUREZA (o conserto da fase 4): a do pedido mais duro que
+    quem empenha GANHOU DE QUEM OUVE, hoje e neste lugar (a marca.fala_cena guarda os ganhos de quem tem o Penhor, por quem ouve), ou 1; o pedido perdido, e a conversa com outro,
+    não contam. FECHAR (`penhor OUVINTE cumprida|quebrada`; o Mestre diz quando): ele lembra pelo grau de quando foi empenhada (cumprida +2 a +5; quebrada −4 a −6, que a memória
+    corta em −5); a cumprida é a cena vencida: a marca (com a dureza guardada) e o feito (dureza 5, diante de quem ouviu). Com a classe que o dá apagada, o Penhor dorme: não se
+    empenha (a recusa antes de tudo), e o fecho vale na memória, sem marca e sem feito."""
     import estado, gente, tabelas_mundo as M_
     p = E['gente'][pid]; r = _reg(E, pid, 'penhor') or sys.exit(f"{p['nome']} não tem {nome('penhor')}")
     o = E['gente'].get(ouvinte) or sys.exit(f'não há a pessoa "{ouvinte}"')
     pen = dict((p.get('marca') or {}).get('penhor') or {})
     if fecha is None:
-        p = estado.presente(E, pid, 'empenhar a palavra')
+        p = estado.presente(E, pid, 'empenhar a palavra'); r = acordada_ou_sai(p, 'penhor', f"{p['nome']} não tem {nome('penhor')}")
         if ouvinte == pid: sys.exit('ninguém empenha a palavra a si mesmo')
         if o.get('estado') != 'vivo' or o.get('jogador') or estado.onde(E, ouvinte) != estado.onde(E, pid): sys.exit(f"{o['nome']} não está aqui para ouvir a promessa")
         if ouvinte in pen: sys.exit(f"{p['nome']} já tem um penhor aberto com {o['nome']} (Dia {pen[ouvinte].get('dia')}: {pen[ouvinte].get('o_que')}): feche-o antes (cumprida|quebrada)")
         if not o_que: sys.exit('diga a promessa empenhada: `habilidade.py penhor OUVINTE "o que promete"`')
-        fc = (p.get('marca') or {}).get('fala_cena') or {}
-        d = max(1, int(fc.get('dureza') or 0)) if fc.get('dia') == E['relogio']['dia'] and fc.get('lugar') == p.get('lugar') else 1
+        d = dureza_penhor(E, pid, ouvinte)
         pen[ouvinte] = dict(o_que=str(o_que), dia=E['relogio']['dia'], grau=grau_de(r), dureza=d, missao=missao)
         estado.aplica(E, 'fala', [['pessoa', pid, 'marca.penhor', 'poe', pen]], onde=p['lugar'], quem=[pid, ouvinte], texto=f"{p['nome']} empenha a palavra a {o['nome']}: {o_que}")
         gr = grau_de(r)
@@ -1618,14 +1648,25 @@ def penhor(E, pid, ouvinte, o_que=None, fecha=None, missao=None):
     g0 = int(x.get('grau') or 0); peso = H.num('penhor', fecha, g0); pen.pop(ouvinte)
     ef = [['pessoa', pid, 'marca.penhor', 'poe', pen or None]]
     ef += gente.lembra(E, ouvinte, pid, f"{'cumpriu' if fecha == 'cumprida' else 'quebrou'} a promessa empenhada: {x.get('o_que')}", peso)
-    if fecha == 'cumprida':
+    dorme = fecha == 'cumprida' and not acordada(p, 'penhor')      # (o conserto da fase 4) a classe apagada: o fecho vale na memória, sem marca e sem feito
+    if fecha == 'cumprida' and not dorme:
         d = int(x.get('dureza') or 1); m = marca_cena(d, 1, True, 'penhor', grau_de(r))
         if m: ef.append(['pessoa', pid, 'hab.penhor', 'soma', m])
         ef += feito(E, pid, 'penhor', m, d, True, f"cumpriu com {nome('penhor')} uma promessa de dureza {d}", diante=o['nome'] if o.get('estado') == 'vivo' else None, ja=ef)
     estado.aplica(E, 'fala', ef, onde=estado.onde(E, pid), quem=[pid] + ([ouvinte] if o.get('estado') == 'vivo' else []),
                   texto=f"{p['nome']} {'cumpre' if fecha == 'cumprida' else 'quebra'} a promessa empenhada a {o['nome']}: {x.get('o_que')}")
     lem = f"{o['nome']} lembra ({max(-M_.MEMORIA_PESO, min(M_.MEMORIA_PESO, peso)):+d})".replace('-', '−') if o.get('estado') == 'vivo' and not o.get('jogador') else f"{o['nome']} não lembra (morreu)"
-    return '\n'.join([f"O penhor de {p['nome']} a {o['nome']} ({x.get('o_que')}, Dia {x.get('dia')}) se fecha {fecha}: {lem}."] + (sobe(E, pid, 'penhor') if fecha == 'cumprida' else []))
+    return '\n'.join([f"O penhor de {p['nome']} a {o['nome']} ({x.get('o_que')}, Dia {x.get('dia')}) se fecha {fecha}: {lem}."
+                      + (f" {Nome('penhor')} dorme (a classe que o dá está apagada): não marca." if dorme else '')] + (sobe(E, pid, 'penhor') if fecha == 'cumprida' and not dorme else []))
+
+
+def dureza_penhor(E, pid, ouvinte):
+    """(o conserto da fase 4) a dureza do penhor que se abre agora: a do pedido mais duro que quem empenha ganhou de quem ouve, hoje e neste lugar (marca.fala_cena.ganhos, que a
+    fala guarda para quem tem o Penhor acordado); sem pedido ganho dele, 1"""
+    import estado
+    p = E['gente'][pid]; fc = (p.get('marca') or {}).get('fala_cena') or {}
+    if fc.get('dia') != E['relogio']['dia'] or fc.get('lugar') != estado.onde(E, pid): return 1
+    return max(1, min(5, int(((fc.get('ganhos') or {}).get(ouvinte)) or 0)))
 
 
 def benze(E, pid, alvos):

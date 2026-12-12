@@ -346,6 +346,8 @@ if __name__ == '__main__':
     elif a[0] == 'investigar':
         if len(a) != 2: sys.exit('use: `frentes.py investigar FID`')
         print(investigar(E, eu, a[1])); estado.grava(E)
+        import ato; dt = ato.ditos(E)                       # (o conserto da fase 4) a linha "O MUNDO RECONHECE" do fim do ato (o bloco da investigação), que antes se perdia
+        if dt: print(dt)
     else:
         for k, f in todas(E).items():
             print(f"{k} · {f['nome']} [{f['molde']}, {f['tipo']}] · passo {f['passo']}/6 · força {f['forca']} · em {E['lugares'][f['onde']]['nome']} · dono {f['dono']}" + (f" · {f['fim']}" if f.get('fim') else ''))

@@ -49,7 +49,12 @@ def _jeito(j):
 
 
 def _hab(p, k):
-    r = (p.get('habilidades') or {}).get(k); return r.get('grau', 0) if isinstance(r, dict) else (r if isinstance(r, int) else None)
+    """o grau da habilidade de fala da pessoa, ou None (não a tem). (O conserto da fase 4) a assinatura da classe apagada dorme: None, no número e na marca"""
+    r = (p.get('habilidades') or {}).get(k)
+    if isinstance(r, dict):
+        import habilidade
+        return r.get('grau', 0) if habilidade.acordada(p, k) else None
+    return r if isinstance(r, int) else None
 
 
 def _mao(p, caminho):
@@ -143,7 +148,7 @@ def _querer(E, ouvinte):
 def _degrau_certo(E, pid, degrau, nm):
     """(Fase 4) a primeira linha do Olho de Avaliador (todo grau): o degrau certo, que o Mestre confere antes do dado"""
     import habilidade
-    return (f"{habilidade.Nome('avaliador')} ({habilidade.grau_diz(habilidade.grau_de(habilidade._reg(E, pid, 'avaliador')))}) vê: o degrau certo: {H.FALA_DIZ[degrau]} é "
+    return (f"{habilidade.Nome('avaliador')} ({habilidade.grau_diz(habilidade.grau_de(habilidade.acordada(E['gente'][pid], 'avaliador')))}) vê: o degrau certo: {H.FALA_DIZ[degrau]} é "
             f"{H.FALA_EXEMPLO[degrau]} (o Mestre confere antes do dado: se para {nm} o pedido pesa outro degrau, diz o certo à mesa)")
 
 
@@ -151,9 +156,9 @@ def _avaliador(E, c, so_pessoa=False):
     """(Fase 4) O OLHO DE AVALIADOR de quem pede (D3: passiva; antes do teste, a mesa mostra o que ele sabe do outro), somando grau a grau: Iniciante e Aprendiz, o degrau certo
     (o Mestre confere o degrau do pedido antes do dado); Adepto, a opinião exata e os porquês; Perito, a CD por dentro (a Vontade de quem ouve); Mestre, o querer da semana dele
     (22.2); Grão-Mestre, o fato de maior peso que ele guarda. Sem a habilidade, nada ([]): a conta de sempre. `so_pessoa`: só as linhas de quem ouve, sem a do degrau (o pregão
-    diz o degrau uma vez)"""
+    diz o degrau uma vez). (O conserto da fase 4) o que dorme (a classe apagada) não vê nada"""
     import habilidade, gente
-    pid = c['pid']; r = habilidade._reg(E, pid, 'avaliador')
+    pid = c['pid']; r = habilidade.acordada(E['gente'][pid], 'avaliador')
     if not r: return []
     g = habilidade.grau_de(r); o = E['gente'].get(c['ouvinte']) if c['ouvinte'] else None; nm = o['nome'] if o else 'quem ouve'
     L = []
@@ -231,22 +236,28 @@ def _memoria(E, pid, ouvinte, peso, o_que):
     return [['pessoa', ouvinte, 'memoria', 'poe', mem]]
 
 
-def _marcas_fala(E, pid, c, usadas, ganhou=False, diante=None, usos=None, ja=()):
+def _marcas_fala(E, pid, c, usadas, ganhou=False, diante=None, usos=None, ja=(), ganhos=None):
     """a marca da cena da fala (os pedidos no mesmo lugar no dia): uma por cena, pela maior dureza, para cada habilidade de fala que agiu (a de dia que venceu soma 1); e o feito
-    (vencer com ela uma cena de dureza 5: 6.2). (Fase 4) `usos`: {habilidade: quantos usos} quando um pedido conta mais de um (o pregão: um por quem ouve); sem ele, um. `ja`: os efeitos que vão antes no mesmo evento"""
+    (vencer com ela uma cena de dureza 5: 6.2). (Fase 4) `usos`: {habilidade: quantos usos} quando um pedido conta mais de um (o pregão: um por quem ouve); sem ele, um. `ja`: os efeitos que vão antes no mesmo evento.
+    (O conserto da fase 4) a que dorme (a classe apagada) não marca; e, de quem tem o Penhor acordado, a cena guarda os GANHOS por quem ouve (`ganhos`: {quem ouve: a dureza do
+    pedido ganho dele}; sem ele, o de `c`, se ganhou): a dureza do penhor que se abre com essa pessoa (habilidade.dureza_penhor)"""
     import habilidade
-    p = E['gente'][pid]; hb = p.get('habilidades') or {}; lid = estado.onde(E, pid); dia = E['relogio']['dia']
+    p = E['gente'][pid]; lid = estado.onde(E, pid); dia = E['relogio']['dia']
     cena = (p.get('marca') or {}).get('fala_cena') or {}
     if cena.get('lugar') != lid or cena.get('dia') != dia: cena = dict(lugar=lid, dia=dia, dureza=0, usos={}, dadas={})
     else: cena = dict(cena, usos=dict(cena.get('usos') or {}), dadas=dict(cena.get('dadas') or {}))
     d = H.dureza(1 - c['passa']); cena['dureza'] = max(cena['dureza'], d); ef = []
+    if habilidade.acordada(p, 'penhor'):                    # (o conserto da fase 4) só de quem tem o Penhor: a cena de quem não o tem fica como sempre foi
+        gs = dict(cena.get('ganhos') or {})
+        for o_, dd in (ganhos if ganhos is not None else ({c['ouvinte']: d} if ganhou and c.get('ouvinte') else {})).items(): gs[o_] = max(gs.get(o_, 0), int(dd))
+        if gs: cena['ganhos'] = gs
     us = dict(cena['usos'])                                 # (fase 4) o tributo da segunda classe (item 3): a classe menos usada na cena não marca as assinaturas dela
     for k in usadas:
-        if isinstance(hb.get(k), dict): us[k] = us.get(k, 0) + int((usos or {}).get(k, 1))
+        if habilidade.acordada(p, k): us[k] = us.get(k, 0) + int((usos or {}).get(k, 1))
     fora = habilidade.tributo_fora(p, us)
     for k in usadas:
-        reg = hb.get(k)
-        if not isinstance(reg, dict): continue
+        reg = habilidade.acordada(p, k)
+        if not reg: continue
         cena['usos'][k] = cena['usos'].get(k, 0) + int((usos or {}).get(k, 1))
         m = 0 if k in fora else habilidade.marca_cena(cena['dureza'], cena['usos'][k], ganhou and H.HABILIDADES[k]['ritmo'] == 'dia', k, reg.get('grau', 0)) - cena['dadas'].get(k, 0)
         if m > 0: ef.append(['pessoa', pid, f'hab.{k}', 'soma', m]); cena['dadas'][k] = cena['dadas'].get(k, 0) + m
@@ -453,7 +464,7 @@ def _pregao(E, pid, ouvem, degrau, jeito, caminho):
     que o grau alcança (3·5·8·12·20·o lugar). Devolve (quem fala, o grau, os ids, as contas, os de fora, a chave do pregão mostrado)"""
     import habilidade
     jeito = _jeito(jeito); degrau = degrau_de(degrau)
-    p = estado.presente(E, pid, 'apregoar'); r = habilidade._reg(E, pid, 'voz_praca') or sys.exit(f"{p['nome']} não tem {habilidade.nome('voz_praca')}")
+    p = estado.presente(E, pid, 'apregoar'); r = habilidade.acordada_ou_sai(p, 'voz_praca', f"{p['nome']} não tem {habilidade.nome('voz_praca')}")
     if r.get('usada') == E['relogio']['dia']: sys.exit(f"{habilidade.Nome('voz_praca')} já foi usada hoje (é de dia)")
     g = habilidade.grau_de(r); teto = H.num('voz_praca', 'ouvem', g); lid = estado.onde(E, pid); fora = []
     if not ouvem: sys.exit('diga quem ouve o pregão: ouvem=ID,ID... (ou ouvem=todos, os de nome daqui)')
@@ -481,6 +492,13 @@ def _pregao(E, pid, ouvem, degrau, jeito, caminho):
     return p, g, ids, cs, fora, _chave('praca', ','.join(sorted(ids)), degrau, jeito, caminho or '')
 
 
+def _decide(cs):
+    """(o conserto da fase 4) QUEM DECIDE O PREGÃO: o dado é um só e a praça se convence com a metade ou mais, então ela se convence se e só se passa o (n+1)//2-ésimo mais fácil
+    (a chance dela é a dele; no empate da chance, pela chave). A dureza da cena, o feito e "diante de quem" são os dele. Antes eram os do mais difícil: quem pusesse no pregão
+    alguém que nunca se convence subia a dureza a 5 sem mudar a chance da praça"""
+    return sorted(cs, key=lambda c: (-c['passa'], c['ouvinte']))[(len(cs) + 1) // 2 - 1]
+
+
 def _diz_pregao(E, p, g, cs, fora):
     """a conta do pregão à mesa, antes do dado: as parcelas de quem fala (as mesmas para todos) e, de cada um que ouve, a CD, a opinião e a chance (e o Olho de Avaliador)"""
     import habilidade
@@ -489,12 +507,14 @@ def _diz_pregao(E, p, g, cs, fora):
     L = [f"O PREGÃO ({habilidade.nome('voz_praca')}, {habilidade.grau_diz(g)}: ouvem até {teto if teto < 999 else 'todos do lugar'}; pedido {H.FALA_DIZ[c0['degrau']]}, jeito {c0['jeito']}):"
          f" um dado só, 2d20 " + ' '.join(partes) + ", mais a opinião de cada um, contra a CD de cada um (22 + 6 por degrau + metade da Vontade dele"
          + (f", {_sinal(c0['j_cd'])} do jeito {c0['jeito']}" if c0['jeito'] != 'firme' else '') + ')']
-    if habilidade._reg(E, c0['pid'], 'avaliador'): L.append('  ' + _degrau_certo(E, c0['pid'], c0['degrau'], 'cada um que ouve'))
+    if habilidade.acordada(E['gente'][c0['pid']], 'avaliador'): L.append('  ' + _degrau_certo(E, c0['pid'], c0['degrau'], 'cada um que ouve'))
     for c in cs:
         L.append(f"  {E['gente'][c['ouvinte']]['nome']}: contra {c['cd']}" + (f", {_sinal(c['opiniao'])} da opinião" if c['opiniao'] else '') + f": passa {_pct(c['passa'])} (bem {_pct(c['bem'])})"
                  + f" · não {_pct(c['nao'])} · " + ('nunca ofende' if c['jeito'] == 'manso' else f"ofende {_pct(c['ofende'])}"))
         L += ['    ' + x for x in _avaliador(E, c, so_pessoa=True)]
-    L.append(f"  a praça se convence se a metade ou mais passar ({(len(cs) + 1) // 2} de {len(cs)})")
+    cn = _decide(cs)
+    L.append(f"  a praça se convence se a metade ou mais passar ({(len(cs) + 1) // 2} de {len(cs)}): a chance é a de quem decide a metade, {E['gente'][cn['ouvinte']]['nome']} "
+             f"(passa {_pct(cn['passa'])}); a dureza da cena é a dele")
     if fora: L.append('  de fora (não ouvem): ' + '; '.join(fora))
     return '\n'.join(L)
 
@@ -504,7 +524,8 @@ def praca(E, pid, degrau, o_que, ouvem, jeito='firme', caminho=None, so_conta=Fa
     Em dois passos, como o pedido (a resposta 5a): `conta` mostra a chance de cada um que ouve, sem rolar; sem ela, rola o pregão que foi mostrado. UM DADO SÓ (teste.rola):
     2d20 + o atributo + a mão do caminho + as habilidades de fala − a pena, contra a CD de cada um menos a opinião dele (o dado mostra a do mais difícil); cada um tem a faixa
     dele, como no pedido (a memória, o "não" e a ofensa do dia, o manso e o duro). A praça se convence com a metade ou mais. O Fio da Conversa conta o pregão como um pedido.
-    A CENA da fala: a marca pela dureza do mais difícil, com um uso por quem ouve (a de dia que venceu soma 1); o feito, diante do mais difícil. A Voz fica usada no dia
+    A CENA da fala (o conserto da fase 4): a marca pela dureza de QUEM DECIDE A METADE (_decide: a praça se convence se e só se ele passa), com um uso por quem ouve (a de dia que
+    venceu soma 1); o feito, diante dele. A Voz fica usada no dia
     (marca.praca: o dia e o lugar), e a notícia do pregão nasce aqui e já chega aos vizinhos pelas estradas abertas (noticias.nova)."""
     import noticias
     p, g, ids, cs, fora, chave = _pregao(E, pid, ouvem, degrau, jeito, caminho)
@@ -554,7 +575,9 @@ def praca(E, pid, degrau, o_que, ouvem, jeito='firme', caminho=None, so_conta=Fa
     for chv, novo in (('surdo', surdo), ('nao', nao), ('manso', manso)):
         if novo != (m.get(chv) or {}): ef.append(['pessoa', pid, f'marca.{chv}', 'poe', novo])
     ef += [['pessoa', pid, 'hab.voz_praca', 'usada', dia], ['pessoa', pid, 'marca.praca', 'poe', dict(dia=dia, lugar=lid)]]
-    ef += _marcas_fala(E, pid, c0, usadas, ganhou, diante=o0['nome'], usos=usos, ja=ef)
+    cn = _decide(cs)                                        # (o conserto da fase 4) a dureza e o feito: os de quem decide a metade (o dado segue contra o mais difícil)
+    ef += _marcas_fala(E, pid, cn, usadas, ganhou, diante=E['gente'][cn['ouvinte']]['nome'], usos=usos, ja=ef,
+                       ganhos={c['ouvinte']: H.dureza(1 - c['passa']) for c, mg, fx, ok in res if ok})
     nv = noticias.nova(E, lid, f"{p['nome']} apregoou {estado.em(E, lid)}: {o_que} ({n_ok} de {len(cs)} se convenceram)", 1, ('pregão',), ja=ef, quem=pid); ef += nv
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid] + ids, texto=f"{p['nome']} apregoa a {len(cs)} ({H.FALA_DIZ[degrau]}, {jeito}): {o_que}: {n_ok} de {len(cs)} se convencem")
     reg = next((x[4] for x in nv if list(x[:2]) == ['mundo', 'noticias'] and len(x) == 5 and x[3] == 'poe'), None)      # a notícia que nasceu (nenhuma: o mundo sem região, ou a Jura do Nome Calado)

@@ -129,7 +129,7 @@ def remata(E, o):
         fr_n = nivel.frase(E, pid, xp)                      # (o conserto da fase 3) a frase da subida e do dom que acordou
         if nivel.primeira_obra(p, sai): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
     import habilidade
-    if habilidade._reg(E, pid, 'medida_certa'):            # (Fase 4) a marca da Medida Certa: toda leva de quem a tem é a cena (a dureza, pela chance de não acertar)
+    if habilidade.acordada(E['gente'][pid], 'medida_certa'):      # (Fase 4) a marca da Medida Certa: toda leva de quem a tem é a cena (a dureza, pela chance de não acertar; a que dorme, nada)
         ef += habilidade.marca_obra(E, pid, dict(usou=[('medida_certa', 1)]), 1 - k['acerta'], venceu=fim == 'acertou', oficio='alquimia', lid=lid, obra='uma leva')
     conta_txt = f"{teste.total_visto(r)} contra {r['contra']}"
     if fim == 'acertou': txt = f"{p['nome']} acerta {o.get('nome', 'a leva')} ({conta_txt}): {rende}"
@@ -144,9 +144,9 @@ def remata(E, o):
 
 
 def medida_certa(E, pid):
-    """(Fase 4) as doses (ou os elixires) a mais da MEDIDA CERTA de quem faz a leva (o catálogo: 0, 0, 1, 1, 1, 2); 0 sem ela"""
+    """(Fase 4) as doses (ou os elixires) a mais da MEDIDA CERTA de quem faz a leva (o catálogo: 0, 0, 1, 1, 1, 2); 0 sem ela (ou com ela dormindo: a classe apagada)"""
     import habilidade, tabelas_habilidades as H
-    r = habilidade._reg(E, pid, 'medida_certa'); return H.num('medida_certa', 'pocoes', habilidade.grau_de(r)) if r else 0
+    r = habilidade.acordada(E['gente'][pid], 'medida_certa'); return H.num('medida_certa', 'pocoes', habilidade.grau_de(r)) if r else 0
 
 
 # ---------- beber fora da luta ----------

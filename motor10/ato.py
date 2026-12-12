@@ -535,6 +535,12 @@ def luta_larga(E, arq_luta, porque):
     return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`."
 
 
+def ditos(E):
+    """(o conserto da fase 4) o que o fim do ato disse (a linha "O MUNDO RECONHECE": a oferta de classe que abriu), uma vez, para o comando que anda o tempo e não fecha com a
+    ultima_linha (a viagem, a frente investigada, a lição e o estudo da classe): sem isto, a linha se perdia (o E['_ditos'] não vai ao save); '' se nada"""
+    return '\n'.join(E.pop('_ditos', None) or [])
+
+
 def ultima_linha(E, pid, prata=None):
     """A ÚLTIMA LINHA de todo comando que mexe no mundo: a hora, e como ficou quem agiu. COM UMA LUTA ABERTA diz só a hora e que vale o quadro da luta (o PV do save é o de
     antes dela: o da luta só volta ao estado quando ela acaba). De quem MORREU, só a hora e a morte. Se quem agiu não é o personagem, uma segunda linha diz como ficou o
