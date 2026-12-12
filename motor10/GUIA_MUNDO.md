@@ -1,6 +1,6 @@
 # GUIA DO MUNDO NOVO (o Motor 10 inteiro)
 
-O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 31. Este guia é a cola do Mestre.
+O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 32. Este guia é a cola do Mestre.
 
 ## Abrir a sessão
 De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUNDO`):
@@ -47,6 +47,7 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
   saem só no comando (a MESA tem de caber).
   A lista do evento talento (quem ganhou dom raro escondido) vai às notas do turno uma vez só: depois, ela mora no `dons.py mestre todos`.
   O dom raro escondido fica fora dos números da MESA (a ficha, o painel da luta, a linha do nível, o texto da obra, a prateleira do `mercado.py ver` e a recusa da loja, os dias de repouso da ferida): entra no dado; mostrado, a mesa o conta.
+- As classes (REGRAS 32; valem no save depois de `python3 estado.py entrada 4`, que o Mestre roda uma vez): `classe.py ver` (a linha da classe: o degrau e o que falta) e `classe.py mesa` (a oferta aberta, com a pergunta). O mundo abre a oferta no fim do ato; ela vira pergunta do 🎯, e o `turno.py fecha` não fecha sem ela. O "aceito" do jogador: `classe.py aceita eu CHAVE aceito [voto=V]` (nada entra sem a palavra; `recusa eu CHAVE`; `segunda eu CHAVE aceito`). As chaves pedidas em cena: `exame`, `prova` (a chance antes; uma vez só), `licao`, `estuda`, `cadeia`. SÓ O MESTRE: `classe.py mestre` (os 12 feitos tortos, os donos, a gente toda), `feito`, `quebra`, `penitencia`, `torto`, `unica`, `visto`.
 
 ## A VOZ (a resposta 3a do jogador, Dia 59)
 Todo fato que o jogador tem direito de saber chega também como mensagem da VOZ, entre colchetes, no bloco 📢 A VOZ do turno, na ordem em que aconteceu.

@@ -359,7 +359,7 @@ def oferta_texto(E, pid, chave):
 
 
 def _via(E, pid, r, o):
-    if r['raridade'] == 'Lendária': return 'legado'
+    if r['raridade'] == 'Lendária' and r.get('cadeia'): return 'legado'      # (fase 4, pacote D) só a Lendária da cadeia; a secreta Lendária (o Voltado da Cova, as do feito torto) entra pelo feito torto
     if r['raridade'] == 'Única': return 'medida'
     if r['tipo'] == 'torto' or (r.get('chaves') and any(c[0] == 'torto' for c in r['chaves']['feito'])): return 'torto'
     if (o or {}).get('prova'): return 'prova'

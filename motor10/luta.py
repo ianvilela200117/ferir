@@ -353,7 +353,12 @@ def _fixo(S, f, qual, w=None, alvo=None, livre=''):
 def _cl(f): c = f.get('classe'); return c if isinstance(c, dict) else None
 
 
-CL_PENDAO_CASAS = TC.PROPRIAS['pendao']['g']['casas'][0]; CL_TEMIDO = TC.PROPRIAS['nome_temido']['g']['cd'][0]
+CL_PENDAO_CASAS = TC.PROPRIAS['pendao']['g']['casas'][0]; CL_TEMIDO = TC.PROPRIAS['nome_temido']['g']['cd'][0]; CL_FORMAR_CASAS = TC.PROPRIAS['formar']['g']['casas'][0]
+
+
+def _formado(S, e):
+    """(fase 4) o FORMAR do Alferes: um Alferes de pé do lado de e, a 3 casas dele, com a classe acesa (a apagada não forma): o flanco não tira Defesa de e"""
+    return any((_cl(o) or {}).get('formar') and dist(o, e) <= CL_FORMAR_CASAS for o in de_pe(S, e['lado']))
 
 
 def _cl_acerto(S, f):
@@ -545,7 +550,8 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if hb: pn = min(pn, habilidade.abrir(S, a, e)); df += habilidade.defesa_pena(S, a, e)           # (fase 2) o ABRIR da Roda (não soma com o aberto); o preço da Sanha
     df += pn
     df += sum(T.TEMPO[k].get('defesa', 0) for k in S['tempo'])
-    df -= T.FLANCO * min(T.FLANCO_MAX, sum(1 for n, _ in e['golpeado'] if n != a['nome']))       # cercado: cada um que já bateu nele abre a guarda para o próximo
+    if not (S.get('cl') and _formado(S, e)):                                                       # (fase 4) o Formar do Alferes: o flanco não tira Defesa dos seus
+        df -= T.FLANCO * min(T.FLANCO_MAX, sum(1 for n, _ in e['golpeado'] if n != a['nome']))   # cercado: cada um que já bateu nele abre a guarda para o próximo
     if S.get('magia'): mb, md = magia.no_golpe(S, a, e, w); bon += mb; df += md                 # a bênção, o escudo, o mau-olhado, a fúria, o escuro de quem é noturno...
     tr = e['partes'].get('tronco'); perf = (w.get('efeitos') or {}).get('perfura')                # mirar a fresta: só contra armadura melhor que a arma, e só quando compensa
     # (fase 1b) a escolha de mirar é a de hoje, com ou sem a Perfura: a Perfura só muda a proteção (com a mira, vale o maior; nunca abaixo de um terço), e assim nunca piora o golpe.

@@ -1518,7 +1518,7 @@ def _pessoa_classe(E, pid, p, campo, op, val, ef):
         if rar in ('Única', 'Lendária'):
             dn = (((E.get('mundo') or {}).get('classes') or {}).get(k) or {}).get('dono')
             if dn not in (None, pid): return _erro(ef, f'{rc["nome"]} já tem dono ({E["gente"].get(dn, {}).get("nome", dn)}): uma viva por vez')
-        if rar == 'Lendária' and tipo != 'mestre':
+        if rar == 'Lendária' and tipo != 'mestre' and rc.get('cadeia'):        # (fase 4, pacote D) a secreta Lendária não tem cadeia: a chave dela é só o feito torto (8.1)
             ca = (p.get('marca') or {}).get('cadeia')
             if not (isinstance(ca, dict) and ca.get('classe') == k and ca.get('faltam') == 0): return _erro(ef, f'{rc["nome"]} pede a cadeia fechada (as {TC.CADEIA_OBRAS} obras do mestre)')
         if campo == 'classe2':

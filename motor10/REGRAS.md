@@ -3177,6 +3177,145 @@ O script conta, **toda semana** (um evento "medida"), duas medidas do mundo: **a
 - Em "Você": a linha do NÍVEL ("NÍVEL 7 · 60 de 100 de experiência (hoje 40 de 100) · pontos por pôr: 1 (em Força ou Vigor) · ordem do par: forja → Vigor") e a dos DONS (o dom que já se mostrou, com o contador; os dons de feito; a jura; as alcunhas; os vícios com as vagas). A subida e o dom que se mostra aparecem na saída do ato ("algo mudou em ...", "algo acordou em ...", "há alguma coisa em ..."): na luta, na obra (a forja, a alquimia, o encanto, e a peça do encanto: o amuleto e o foco), no grau novo (o treino, o ofício, a caça, o comércio, a magia, a manha; a manha também lá dentro da masmorra: o bloco, abrir, desarmar), no feito do cânone, na loja (o Olho de Liga); a da missão vai às notas do turno. (A conferência do Dia 59) **A frase é uma só, sobre toda a experiência do evento**: a do ato e a do feito primeiro que ele fecha (a luta, a obra, a chegada, a venda, a volta do fundo), e a conta dela é a da linha do nível; os graus que sobem de uma vez saem juntos, com a experiência de todos numa frase só; o grau que firma depois do evento (o comércio na venda e na compra de peça, o Mestre na obra que é o feito dele) sai depois da frase do evento, e a última conta que se lê é a do estado (quando nenhuma frase do evento vem depois da linha da obra, como no teto do dia cheio, na gravação que falha e na obra do NPC, o grau vai na mesma linha, sem repetir o ponto; com uma frase do evento, a experiência, o feito primeiro ou o dom que acordou, o grau vem por último, numa linha só dele: a junção ao jogo); o ponto que a ordem já pôs não aparece como por pôr. Na volta da luta, a linha do PV do personagem diz o PV que o estado guarda, com o da subida. Os PONTOS POR PÔR sem ordem que os cubra viram pergunta do Mestre no 🎯 do turno (o ponto que o Couro de Bigorna prende, que "espera o próximo nível", não vira).
 - No SÓ O MESTRE (`dons.py mestre`): os feitos primeiros que valem neste mundo, o que pede cada um dos abertos ("o primeiro a ...") e quem tem os fechados (o conserto E: a MESA leva só os nomes, "(aberto)" nos abertos e o dono nos fechados, e no fim a dica "(o que cada aberto pede: `dons.py mestre`)"; o "o primeiro a ..." dos abertos e o que pediam os fechados saem só no comando, porque a MESA tem de caber: os 8.000 bytes da MESA de prova do banco da caça e os 22 KB da MESA e do RETOMAR do robô do banco do ano); o dom raro de quem está com o personagem (escondido ou não); a conta do dom desperto do personagem; quem lidera cada medida; e, só no comando, **a pista de cada dom raro** (a frase do feito que o desperta, "dizem que quem foge três vezes de luta brava acorda com o pé mais leve"), que o Mestre usa como boato, uma de cada vez, nunca a lista (DESENHO 7.5 e 7.10; a conferência do Dia 59). `dons.py mestre todos`: o dom raro de toda a gente viva (o nome, o dom, se está escondido, onde está). O dom raro que o evento "talento" deu vai às notas do turno uma vez, e mora no `mestre todos`; o evento do Mestre que põe ou tira um dom raro é segredo (vai ao SÓ O MESTRE do RETOMAR).
 
+## 32. As classes (a parte 2, fase 4)
+
+O contrato é o `projeto/etapa_efeitos/DESENHO.md` (seção 8; as fichas inteiras no `projeto/etapa_efeitos/desenho/D5_classes.md`; as leituras da construção e a medida da CL1, 12.8). Os números, as fichas e o gerador moram no `tabelas_classes.py` (nenhum número de classe fora dele); o `classe.py` faz o resto: o reconhecimento, a oferta, o "aceito", o exame, a prova, o degrau, o voto, a cadeia, as medidas e a gente. **Uma classe não se escolhe num menu: o mundo reconhece e oferece; o jogador aceita ou recusa.** **A luta sem classe é a de antes, dado por dado** (o B0 da fase confere: as lutas ao acaso sem nada novo, um décimo das lutas por linha e no mínimo 300, no motor de antes da fase 4 e no de agora, iguais linha por linha). No save, nada disto conta antes da entrada 4 (`python3 estado.py entrada 4`; 32.13): antes dela nenhum gancho conta, nada reconhece e o mundo anda como andava.
+
+### 32.1 A escada
+
+| Raridade | Assinaturas | A nova entra no | Teto do grau | Dano fixo | Valor: entrada · topo | Recusada |
+| --- | --- | --- | --- | --- | --- | --- |
+| Comum | 1 habilidade e 2 passivas | Iniciante | Perito | 0 | 1 a 5 · até 10 | volta em 28 dias |
+| Incomum | 2 e 1 passiva | Aprendiz | Mestre | 0 | 3 a 7 · até 12 | volta em 28 dias |
+| Rara | 3, uma própria | Aprendiz | Grão-Mestre | até 3% | 5 a 10 · até 20 | volta em 28 dias |
+| Épica | 4, uma forte | Adepto | Grão-Mestre | até 5% | 10 a 20 · até 26 | volta na estação seguinte |
+| Única | 4 | Adepto | Grão-Mestre | até 5% | 10 a 20 · até 30 | vai ao segundo da medida |
+| Lendária | 5, uma de teto apelão, e 1 passiva | Iniciante, +1 grau por obra da cadeia (até o Perito) | Grão-Mestre | até 10% | 15 a 25 · até 40 | espera outra pessoa |
+| Mítica | 5 e uma regra do mundo que dobra | por evento do Mestre | Grão-Mestre | até 10% | até 40 | — |
+| Primordial | o mundo muda ao redor | só por evento do Mestre | — | — | — | — |
+
+- **O valor** se mede no campo da classe (8.1): o duelo de iguais; o 3 contra 3 para as de grupo; os pontos de feitio para as de ofício (a entrada até 0,15 · 0,30 · 0,60 · 1,20 pela raridade, o topo uma coluna acima); a chance de fala para as de fala. **A classe se mede por esta tabela, não pela de itens.** O banco (32.15) mede cada classe do núcleo que tem gancho; a tabela medida mora no DESENHO 12.8.
+- **A Secreta** tem a raridade dela (Rara a Lendária), mas a chave é só o feito torto (32.2). A oferta diz só "algo mudou em você", e recusada não volta.
+- **A Única e a Lendária:** uma viva por vez (o dono mora em `mundo.classes`).
+- **A Mítica e a Primordial** (o Ferreiro do Frio e o Herdeiro do Primeiro Fole) só entram por evento do Mestre e dobram uma regra do mundo, sem tocar o total nem o teto da obra.
+
+### 32.2 As chaves e a oferta
+Toda classe tem três chaves: o NÚMERO (a mão nas mães), o FEITO e, da Épica para cima, o SEGREDO. As três fecham, e o mundo reconhece. **O jogo nunca lista a chave inteira:** antes da oferta, o que se sabe vem do mundo (a pista: quem tem a classe conta como a ganhou, do tamanho do saber dele; a notícia de quem a ganhou; o escrito). Toda classe do núcleo tem a sua pista (`classe.py ver CHAVE`).
+
+| Raridade | O número | O feito |
+| --- | --- | --- |
+| Comum | Iniciante no caminho | o trabalho visto |
+| Incomum | Treinado | o EXAME |
+| Rara | Treinado nas duas mães | a PROVA, uma vez só |
+| Épica | Mestre numa, Treinado na outra | um feito do mundo (a notícia com a pessoa nela, na janela ou de peso 3), e o segredo |
+| Única | Mestre no caminho | o primeiro da medida no fim da estação (32.7), ou o feito único |
+| Lendária | Lendário na mãe | o legado e a cadeia (32.6) |
+| Secreta | — | o feito torto |
+
+- **O trabalho visto** (a Comum, e as contas que outras chaves pedem). O script conta sozinho: os blocos de bancada (forja e couro), as obras rematadas, as gravações de encanto tentadas, as lutas de verdade vencidas (dureza 2 ou mais), as saídas ao ermo com rastro, as colheitas de erva, os tratamentos, as feridas e as graves tratadas, as bênçãos de graça, as vezes escondido com risco (e a fechadura aberta com gazua ou grampo), os bichos de grau C ou maior mortos, os bichos mortos na caça e na masmorra, e as graves vividas. O resto o Mestre conta: `classe.py visto PID CONTA [N]` (os dias de guarda, as lutas defendendo um lugar de povo, as viagens de negócio com lucro, os focos e os amuletos, as levas de poção, os ritos lançados de verdade).
+- **O exame** (a Incomum): a obra, o tiro, o tratamento ou a venda diante de quem tem a mão de Mestre no caminho e não o odeia (a opinião dele, −2 ou mais). Paga o salário de um bloco de quem examina. Reprovar não fecha. `classe.py exame PID CHAVE QUEM [item=IID] [como="..."]`.
+- **A prova** (a Rara): um ato declarado, **uma vez só**, com a chance mostrada antes. Passou, a oferta abre na hora; **falhou, aquela classe fecha para sempre**. A hora é do jogador. São três jeitos: a rolada (o Marcador de Runas: a peça Incomum ou melhor que ele forjou, gravada na primeira tentativa; a chance é a do encanto, e o dado é o do `teste.rola`); a da luta (o Malheiro de Guerra, o Fiel do Santuário, o Sanhudo: declarada antes, e a volta da luta a fecha); a do Mestre (o Sangrador de Campo, o Espreitador, o Medianeiro, a Lâmina de Centelha: o Mestre diz se passou). `classe.py prova PID CHAVE [item=IID] [passou|falhou]`.
+- **O segredo** (da Épica para cima): a lição (10 blocos juntos, com quem tem a classe ou a mão de Mestre na mãe e o estima, opinião 3 ou mais: `classe.py licao PID MESTRE CHAVE`) ou o escrito (30 blocos de estudo: `classe.py estuda PID IID`).
+- **O feito torto** (a Secreta): o Mestre marca o feito que viu, um dos 12 deste mundo (`classe.py torto PID T`; a lista: `classe.py mestre`). **O feito único** (o Caçador do Único, o Gravador do Nome, o Mata-Serpe), também: `classe.py unica PID CHAVE`.
+- **A OFERTA:** quando as chaves fecham, o `classe.py reconhece` (o fim de cada ato já o chama) abre a oferta: a caixa e uma pergunta do turno, dizendo o que dá, o que custa e o que se deixa. Uma oferta por vez (a de raridade mais alta das que fecharam); nunca duas da mesma. **Nada entra sem o "aceito":** `classe.py aceita PID CHAVE aceito [voto=V]`, lido do código do jogador; o "aceito" confere as vagas antes de qualquer efeito. Recusada (`classe.py recusa PID CHAVE`), volta pela escada (32.1).
+
+### 32.3 Uma por vez, a linha e a segunda classe
+- **Uma classe por vez.** Aceitar outra deixa a de antes; a oferta diz antes o que se perde.
+- **A LINHA:** a nova que tem uma mãe em comum com a de agora é da mesma linha. As assinaturas velhas ficam como de classe (sem vaga, com o teto que tinham). Fora da linha, viram habilidades comuns: ocupam vaga, guardam o grau e param no Perito; o apelão e as próprias somem.
+- **A SEGUNDA CLASSE:** só da Rara para cima, e com a primeira Rara ou acima, Plena. Chega pelas três chaves dela (`classe.py segunda PID CHAVE aceito`) e cobra o TRIBUTO: as assinaturas da segunda param no Mestre; as duas fraquezas e os dois votos valem. A pior dupla (o Legatário no topo, com o Malheiro de segunda) tem de ficar até 40 entre iguais (a CL4).
+
+### 32.4 O voto, a penitência e o fardo
+- Da Rara para cima, as classes que pedem voto o têm (o jogador escolhe no "aceito", `voto=V`; a gente, pela semente). Os seis: **o voto do santuário** (servir o que o santuário guarda) · **o ESCUDO** (não deixa cair quem está sob a sua guarda sem ter guardado) · **a LÂMINA LIMPA** (não golpeia quem se rendeu ou está no chão desarmado) · **a ESTRADA** (não recusa escolta pedida por quem não pode pagar) · **NÃO RECUA** (não recua de luta começada: a ordem de recuar ou de render-se, dada por ele, quebra, salvo se todos os seus já caíram) · **o ACORDO** (não quebra acordo que mediou).
+- **O script vê dois:** a ordem de recuar ou de render-se (o não recua) e o golpe em quem se rendeu (a lâmina limpa). Diante da ordem que o quebraria, a luta PARA e pergunta, como na jura; com `quebra` na ordem, quebra. Os outros o Mestre vê: `classe.py quebra PID "motivo"`.
+- **Quebrar o voto apaga a classe na hora** (as assinaturas dormem, a passiva some) e abre a PENITÊNCIA: 28 dias para um feito de dureza 4 a serviço do voto (`classe.py penitencia PID`). Com a classe apagada, a luta vencida de dureza 4 ou mais já acende: o script não vê se foi a serviço do voto, e o Mestre olha. Feita, a classe acende um degrau abaixo (nunca abaixo de Recebida). Sem ela, na virada depois do prazo a classe se perde: as assinaturas viram comuns (no Perito; o apelão e as próprias somem) e a porta fecha para sempre. O Fiel do Santuário perdido assim abre ao jogador a oferta da secreta Cinza-de-Voto.
+- **O fardo** (nas classes sem voto) morde em cena sem quebrar nada: é do Mestre.
+
+### 32.5 Os degraus
+- **RECEBIDA** (ao aceitar) · **FIRMADA** (todas as assinaturas no Adepto e um feito de dureza 3 com a classe) · **PLENA** (todas no Mestre, ou no teto se ele é menor, e um feito de dureza 5 que vira notícia: a fama de novo, a notícia, a porta da segunda classe). `classe.py degrau PID [campo=classe2]` sobe quando as duas coisas estão feitas. A classe apagada não sobe.
+- **O feito com a classe:** a luta de dureza 3 ou mais com ela e a obra na categoria pedida, de dureza 3 ou mais, marcam sozinhas (`marca.feito_classe`). A cena e a fala, o Mestre marca: `classe.py feito PID DUREZA [noticia] [campo=classe2]`.
+- **A fama** de ganhar a classe: Rara +5, Épica +10, Única +20, Lendária +30 (ficar Plena soma de novo). A Rara e a Épica viram notícia no lugar; a Única e a Lendária vão à janela do mundo.
+
+### 32.6 A Única e a Lendária
+- **Uma viva por vez.** O dono mora em `mundo.classes`. Na virada, a Única e a Lendária de quem morreu voltam sem dono.
+- **A Única das medidas** passa a quem lidera a medida no fim da estação, se ele tem a mão de Mestre no caminho (32.7). O dono velho a perde (as assinaturas viram comuns, no Perito) e ela fecha para ele. As do feito único entram pelo feito que o Mestre marca.
+- **A LENDÁRIA da cadeia** (o Legatário da Bigorna, o Fiador de Juras e as Lendárias da crônica). `classe.py cadeia PID CHAVE [como="..."]` abre a cadeia: pede a mão Lendária na mãe e o legado (a peça, o caderno ou a oficina do mestre; ou a palavra do Mestre, `como=`). A primeira assinatura entra no Iniciante, pelo legado. O prazo sai de 2d20 dias, em rolagem oculta (SÓ O MESTRE). As quatro obras do mestre (`classe.py cadeia PID obra IID LUGAR`: a peça Rara ou melhor da forja dele, de hoje ou de ontem) sobem a assinatura do legado um grau cada, até o Perito. Na quarta, a oferta (a gente toma sozinha). Com o prazo vencido, a obra que pode dar a Rara pede 4 a mais. **O preço** do Legatário (a fraqueza dele): a mão de arma da mãe volta um grau (2 de maestria).
+- **A secreta Lendária** (o Voltado da Cova e as Lendárias do feito torto) não tem cadeia: a chave é só o feito torto, e as assinaturas entram no Iniciante (o conserto do pacote D; DESENHO 12.8).
+
+### 32.7 As medidas: o sinal e a Única
+O script conta toda semana (31.9). Quem lidera no fim da estação leva o SINAL da estação seguinte e, com a mão de Mestre no caminho, a ÚNICA.
+
+| Medida | O sinal | A Única | Conta no motor |
+| --- | --- | --- | --- |
+| o rol dos malhos | A Mão do Reino | o Rei dos Malhos | não (o Mestre) |
+| o ranking (24.4) | O Nome Temido | a Lâmina-Mor | sim |
+| a caça (bichos de grau C ou maior) | — | o Caçador-Mor | sim |
+| a bolsa · a cura · a masmorra · o medo · o encanto | — | o Senhor da Balança · o Sarador-Mor · o Desbravador · o Escudo do Reino · o Runeiro-Mor | não (o Mestre) |
+| as feridas graves vividas | O Couro Mais Cortado | — | sim |
+| as estradas andadas | O Pé Mais Andado | — | sim |
+
+- **O Nome Temido** (o sinal do ranking, e a Lâmina-Mor já o traz): quem começa a luta contra ele testa a coragem contra 22.
+- A Única das medidas sem conta, o Mestre dá quando vê o feito: `classe.py unica PID MEDIDA`.
+
+### 32.8 O núcleo (46)
+"Arma" quer dizer qualquer das quatro mãos (fio, haste, peso, tiro). ★ é secreta.
+
+| Raridade | As classes (as mães) |
+| --- | --- |
+| Comum (10) | o Malhador (forja) · o Riscador (encanto) · o Guarda-Linha (arma) · o Pelejador (fio) · o Mateiro (caça) · o Erveiro (coleta e cura) · o Tropeiro (comércio) · o Benzedor (fé) · o Esgueiro (manha) · o Curtidor (couro) |
+| Incomum (8) | o Temperador (forja) · o Runeiro (encanto) · o Besteiro (tiro) · o Estancador (cura) · o Pregoeiro (comércio) · o Anteparo (arma) · o Monteiro (caça) · o Boticário (alquimia) |
+| Rara (11) | o Malheiro de Guerra (peso e forja) · o Marcador de Runas (forja e encanto) · o Fiel do Santuário (fé e arma) · o Sanhudo (arma) · o Sangrador de Campo (cura e fio) · o Espreitador (caça e tiro) · o Medianeiro (comércio e manha) · a Lâmina de Centelha (arcano e fio) · ★ a Bigorna-Viva (arma) · ★ o Osseiro (forja e couro) · ★ o Insone da Forja (forja) |
+| Épica (8) | a Sangradeira (pacto e fio) · o Mestre de Molde (forja e encanto) · o Alferes (arma) · o Chamador do Ermo (verde e caça) · o Armador de Hoste (forja e arma) · ★ a Cinza-de-Voto (fé e arma) · ★ o Eco de Ferida (arma) · ★ o Soldador da Encruzilhada (forja e pacto) |
+| Única (4) | o Rei dos Malhos (forja) · o Caçador do Único (caça) · o Gravador do Nome (encanto e forja) · a Lâmina-Mor (arma) |
+| Lendária (3) | o Legatário da Bigorna (forja e peso) · o Fiador de Juras (fé e arma) · ★ o Voltado da Cova (arma) |
+| Mítica (1) | o Ferreiro do Frio (forja) |
+| Primordial (1) | o Herdeiro do Primeiro Fole (forja) |
+
+`classe.py ver CHAVE` mostra a ficha inteira de uma (do núcleo ou gerada): as chaves, as assinaturas, a fraqueza, o voto ou o fardo, e a pista. As fichas do contrato estão no D5 (2.10 a 2.15).
+
+### 32.9 O gerador (perto de mil por mundo)
+- **As geradas são função pura da semente e da crônica** (`tabelas_classes.gera`): calculadas na hora, nunca gravadas. O mundo guarda só o que mudou (`mundo.classes`: o dono, a fechada, as ofertas) e os 12 feitos tortos (`mundo.oculto.tortos`).
+- **O molde de Comum** (7, os caminhos sem Comum feita à mão): a primeira habilidade da lista da mãe e duas passivas do caminho. **As cruzadas de duas mães** (130 pares, 8 à mão e 122 geradas; Rara): uma assinatura de cada mãe e a LIGA do tipo do par. **As de três mães** (598 trios; Épica): uma de cada mãe e a liga do primeiro par. **As Lendárias da crônica** (uma por lenda morta e por mestre de peça Única ou Lendária; 9 a 18 por mundo): "o Legado de [nome], o [do feito]", pelo molde do feito. **As Únicas** das 8 medidas e dos 3 feitos únicos. **As Secretas:** 12 feitos tortos por mundo, tirados pela semente de um banco de 32, vezes o caminho de quem faz.
+- **Os nomes:** a cruzada leva o agente de uma mãe e a raiz da outra; a de três, um título e duas raízes. Nenhum repete no mundo, nenhum é famoso ou feio, nenhum começa pela palavra de uma classe do núcleo.
+
+### 32.10 A gente do mundo
+- **Pela mesma função da semente** (`classe.da_vida`): a gente não recebe oferta; nasce com a classe que a mão e a vida explicam. Comum a quem tem a mão de Iniciante no caminho do papel; Incomum à metade dos que têm a chave; Rara a 1 em 3; Épica a 1 em 2, só os veteranos e as Lendas. Os rivais vão pela faixa; o primeiro do ranking leva a Lâmina-Mor; o mestre ferreiro da capital é o Temperador ou o Mestre de Molde. Ninguém da gente nasce Lendário. O veterano e a Lenda ganham uma segunda mão de Treinado pela semente.
+- O mundo novo recebe a gente com classe no `gera.py`; o mundo que já existe, na entrada 4 (32.13).
+- **Toda semana:** o mundo olha os rivais vivos (a corrida: eles tomam as ofertas que fecham, sem pergunta), e 1 vez em 4 chega à caixa do jogador uma ENCOMENDA pela classe dele (a peça da raridade dela em 14 dias, pelo preço da loja; a Comum, um conserto). **No fim da estação:** as medidas (32.7).
+- **Na conta rápida** (`conta.py`), os pontos da classe entram como a acesa da fase 2, no mesmo teto de 40. O apelido da classe vai no plano do rival e no ferreiro da capital.
+
+### 32.11 O que o motor lê: a luta e a obra
+- **A luta** (`luta.py`, pela ficha que o `classe.da_ficha` monta): a Defesa e a coragem das passivas; o Primeiro Talho; a fraqueza do Guarda-Linha (−2 no acerto no turno em que andou mais de 2 casas); o dano da classe no grupo TÉCNICA (no mesmo teto); a Robusta; a Firmeza do Mestre; a CHAMA (a de Voto a 3 casas, a do Reino a 5: escudo, lâmina ou firme; `fazer chama escudo|lamina|firme`; o robô acende a do escudo); o PENDÃO do Alferes (coragem aos seus a 3 casas; quando ele cai, cada um testa a coragem); o **FORMAR** do Alferes (o pacote D: enquanto ele está de pé, com a classe acesa, o flanco não tira Defesa dos seus a 3 casas, ele incluído); o Nome Temido. As assinaturas do catálogo lutam como as habilidades (29). Os votos param a luta (32.4). A luta em que ninguém tem classe não lê nada disso.
+- **A volta da luta** (`classe.volta`, no mesmo evento da luta): o trabalho visto, a prova da luta, o voto quebrado, a penitência e o feito com a classe.
+- **A obra:** o prumo da classe entra na Lei do Valor (até 5, nunca no total: o B2 confere); a fraqueza do Temperador (fora da própria oficina, o prumo de todas as fontes vale 0 e a Paciência não acende) e a do Malhador (longe de lugar de povo, o Malho não esquenta e o conserto rende a metade); a Mão de Vila e a Mão de Correia (7 por bloco de conserto); a Runa na Brasa do Marcador (`oficio.py forjar ... runa=FEITIÇO`); a Pedra que Lembra (o feitiço de grau baixo grava com um bloco a menos); o Sinete de Mestre (a loja paga mais pela peça dele, dentro do teto); a cadeia vencida (+4 na dureza).
+
+### 32.12 O que ainda não tem gancho no motor
+O motor faz, para todas, as chaves, a oferta, o degrau, o voto, a cadeia e as medidas. O que a classe FAZ só conta onde há gancho (32.11). O resto o Mestre aplica em cena, pelo texto da ficha:
+- **As próprias:** 88 de 95 estão marcadas "(o Mestre aplica em cena)". Têm gancho a Runa na Brasa, a Chama de Voto, a Chama do Reino, o Pendão, o Formar, a Firmeza do Mestre e o Sinete de Mestre; o Nome Temido, marcado assim, entra na luta pelo sinal. Entre as sem gancho: o Golpe de Rito e o Passo do Raio da Lâmina de Centelha (a CL1 a mede só com a Riposta), o Modo Rubro e as Gotas da Sangradeira, o Molde do Mestre de Molde (a CL1 o conta como o molde da categoria da obra), o Golpe do Mestre do Legatário, a Jura que Prende do Fiador, e as próprias das Únicas, das Lendárias da crônica e das Secretas.
+- **As passivas sem número:** 42 de 57 (as que leem, contam ou sabem: o Olho de Oficina, o Preço do Outro Lado, o Meio Pedágio...), e as LIGAS das cruzadas (5 tipos, duas variantes cada). Os 10 moldes das Lendárias da crônica também (a CL8 não os mede).
+- **As fraquezas e os fardos:** fora a do Malhador, a do Temperador e a do Guarda-Linha, as fraquezas são do Mestre; os 16 fardos também.
+- **A segunda classe na luta:** a ficha de luta lê só a primeira classe. As assinaturas da segunda lutam (são habilidades), mas as passivas, a Chama, o Pendão e o Formar dela não entram. Do tributo, só o teto (o Mestre) tem gancho: a marca da cena numa classe só e a metade dos pontos de subida no atributo da segunda, não.
+- **A passiva no valor cheio só na Firmada** (8.4): a ficha dá a passiva inteira desde a Recebida (o contrato não diz o valor de antes).
+- **A marca das próprias:** o grau sobe pela marca, e a marca vem do uso que o motor conta (29). As próprias passivas de luta (o Pendão, o Formar, a Firmeza do Mestre, o Nome Temido) agem sem contar uso, e as sem gancho não têm onde contar: não ganham marca, e o grau delas não sobe. A Plena pede todas as assinaturas no Mestre; a classe com uma delas só chega lá por evento do Mestre (DESENHO 12.8). A Chama conta uso.
+- **As Únicas das medidas sem conta** (32.7) e **as famílias de estado** de cada classe (as assinaturas não dizem a família que põem; a CL3 não as mede).
+- **A cobiça da coroa** (8.9) ainda não existe no motor.
+
+### 32.13 Os dados, os verbos e a entrada 4
+- **A pessoa:** `classe` e `classe2` (`{chave, desde, via, degrau, voto: {qual, desde}, apagada: {dia, ate, motivo}, linha}`; a via é uma de oferta, prova, segredo, medida, legado, torto, gera) e `classes_fechadas` (as que nunca abrem de novo). Na `marca`: `ofertas` (`{CHAVE: {dia, ate, recusas, prova, volta}}`), `exame`, `segredo`, `cadeia` (`{classe, obras, faltam, dia, como}`), `torto`, `unica`, `feito_classe` e `feito_classe2` (`{chave, dureza_max, dia, noticia}`), `encomenda` e as contas do trabalho visto (`visto_CONTA`, e as de antes, `abates` e `graves`). O mundo: `mundo.classes` (`{CHAVE: {dono, fechada, ofertas}}`) e, no `mundo.oculto`, `tortos` e o prazo de cada cadeia (`cadeia_PID`).
+- **Os verbos** (`estado.py`): `['pessoa', id, 'classe'|'classe2', 'toma', {chave, via, voto, linha}]` (nos eventos classe, gera, entrada e mestre) · `'degrau', N` (+1 até Plena; o gravador confere as assinaturas, fora do evento do Mestre) · `'apaga', {dia, motivo}` · `'acende', {}` · `'deixa', motivo` · `['pessoa', id, 'classe', 'fecha', CHAVE]` · `['pessoa', id, 'hab.K', 'comum', CLASSE]` (a assinatura que vira comum) · `['mundo', 'classes', CHAVE, 'dono'|'fechada'|'ofertas', 'poe', ...]`. O evento novo: **"classe"**.
+- **O gravador recusa:** a pessoa com mais de 6 habilidades comuns; a assinatura sem a classe dela; o dono da Única ou da Lendária diferente de quem a tem, ou dois donos vivos; o jogador que toma sem a oferta aberta, fora do "aceito"; a Lendária da cadeia sem a cadeia fechada; a Mítica e a Primordial fora do evento do Mestre; a segunda classe sem a primeira Rara ou acima, Plena; a classe fechada.
+- **A entrada da fase** (`python3 estado.py entrada 4`, uma vez, no mesmo commit): dois eventos "entrada". O primeiro põe os 12 feitos tortos no oculto e a segunda mão de Treinado dos veteranos e das Lendas; o segundo dá a classe à gente viva, pela semente. O personagem não recebe nada: o mundo o reconhece no fim do próximo ato.
+
+### 32.14 A mesa
+- Em "Você", a linha da CLASSE (só para quem tem classe ou oferta aberta): "CLASSE: O Malhador (Comum) · Recebida · o Malho Quente no Iniciante, 0 de 10 marcas · para Firmada: o Malho Quente no Adepto, um feito de dureza 3 com ela".
+- **A oferta** sai inteira uma vez (o que Dá, o que Custa, o que Deixa, e os comandos), na mesa e na pergunta do turno; o `turno.py fecha` não fecha sem a pergunta dela.
+- **No SÓ O MESTRE:** a linha curta das classes da gente ("AS CLASSES: N pessoas, M aqui (as mais raras: ...); donos: ..."), o prazo da cadeia e as secretas perto de abrir. `classe.py mestre` diz o resto: os 12 feitos tortos deste mundo, os donos, a conta por raridade e a gente toda, com o lugar. Os feitos tortos e o prazo da cadeia nunca vão à parte do jogador.
+
+### 32.15 O banco
+`python3 provas_classes.py [N] [so=CL1,CL4]` (N lutas por linha, padrão 8.000, o do contrato; as casas de borda da CL1, 2,5 vezes isso, decididas antes da rodada; a folga é de 1,5). Os mundos são de prova (a vila do `provas_mundo`, o `gera.mundo` em memória, ou uma cópia do `mundo/` numa pasta de rascunho): nada toca um save de verdade.
+- **CL1 O DEGRAU NA RÉGUA:** cada classe do núcleo que o contrato marca (m) ou (c), na entrada e no topo, no campo dela (8.1): o duelo de iguais (nível 50, tudo Raro, perto, espelhado); o 3 contra 3 para o Alferes e o Sangrador (um do lado leva a classe; os outros dois são o lutador sem nada); o feitio exato (a média dos cinco ferreiros do `provas_oficio`); a fala exata (a média do pedido pequeno, médio e grande, contra Vontade 50). As marcadas (d), "desenho, sem vitória a medir", e a Mítica e a Primordial, "por evento", ficam numa lista à parte.
+- **CL2** a Lendária no topo contra o conjunto Épico sem classe · **CL3** as famílias de estado, os campos e o dano fixo · **CL4** a pior dupla no topo, com o tributo · **CL5** 1.000 personagens ao acaso e a gente de 20 mundos num ano · **CL6** a prova · **CL7** a Única e a Lendária (20 sementes, um ano) · **CL8** o gerador (20 sementes) · **CL9** a gente (o mundo gerado e o de hoje depois da entrada 4) · **CL10** o voto · **CL11** as medidas · **CL12** a mesa · **B0** a luta de sempre (contra o motor de antes da fase 4) · **B2** a categoria não muda · **B3** o item decide. O B1 (de 0 a 1 Lendária tomada por rival no ano) é do `provas_ano.py`.
+- A última medida e o que não fecha: o DESENHO 12.8 e o `MUDANCAS.md`.
+
 ## Os comandos
 
 ```
@@ -3191,6 +3330,12 @@ python3 nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"      S�
 python3 dons.py ver | juras | jura CHAVE [testemunha=PID] | desfaz ano|nucleo=ID | vicio CHAVE,... | alcunha tira NOME | desejo CAMINHO "frase"      os dons, as juras, os vícios, as alcunhas (31.3 a 31.8)
 python3 dons.py mestre [todos] | talento             SÓ O MESTRE: os feitos que valem no mundo (o que cada um pede), os dons escondidos (todos: de toda a gente viva), as medidas, as pistas do dom desperto · o evento talento (31.3)
 python3 estado.py entrada 3                          a entrada da fase 3 no save (uma vez; 31.11)
+python3 provas_classes.py [N] [so=CL1,CL4]          as provas da fase 4 (as classes): B0, CL1 a CL12, B2, B3 (N lutas por linha; padrão 8.000; as casas de borda da CL1, 2,5 vezes isso)
+python3 classe.py ver [CHAVE] | reconhece [PID] | aceita PID CHAVE aceito [voto=V] | recusa PID CHAVE | segunda PID CHAVE aceito | mesa      a classe, a oferta e o "aceito" (32.1 a 32.3)
+python3 classe.py exame PID CHAVE QUEM [item=IID] | prova PID CHAVE [item=IID] [passou|falhou] | licao PID MESTRE CHAVE | estuda PID IID | degrau PID [campo=classe2]      as chaves e o degrau (32.2, 32.5)
+python3 classe.py cadeia PID CHAVE [como="..."] | cadeia PID obra IID LUGAR      a cadeia da Lendária (32.6)
+python3 classe.py mestre | feito PID DUREZA [noticia] | quebra PID "motivo" | penitencia PID | torto PID T | unica PID CHAVE|MEDIDA | visto PID CONTA [N]      SÓ O MESTRE (32.2 a 32.7)
+python3 estado.py entrada 4                          a entrada da fase 4 no save (uma vez; 32.13)
 python3 habilidade.py ver [CHAVE]                    o catálogo das 52 habilidades, ou uma grau a grau · habilidade.py mao: a linha do turno (29)
 python3 habilidade.py esquece CHAVE | sobe | paciencia | tempera | estuda ITEM | ferro PACIENTE      (29.6, 29.7)
 python3 habilidade.py copia CHAVE de=PID chance  ·  copia CHAVE de=PID      a chance de colher o jeito, sem rolar · a tentativa (29.6)

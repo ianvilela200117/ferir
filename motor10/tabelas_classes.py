@@ -264,7 +264,8 @@ PROPRIAS = {
                         ('mestre_molde',), mede='c', cena='a loja', oficio=dict(sinete_pct=0.25)),
     'pendao': _p('o Pendão', 'batalhar', 'passiva', 'arma', 'forte', 'os aliados a 3 casas: coragem a mais; se o pendão cai, todos os seus testam a coragem', ('alferes',),
                  g=dict(coragem=(2, 2, 2, 2, 4, 4), casas=_6(3)), mede='m', cena='três contra três'),
-    'formar': _p('Formar', 'batalhar', 'ativa', 'arma', 'normal', 'a ordem nova: o flanco não tira Defesa dos seus', ('alferes',), ritmo='mao', ordem='formar'),
+    'formar': _p('Formar', 'batalhar', 'passiva', 'arma', 'normal', 'a ordem nova (a formação dos seus): enquanto ele está de pé, o flanco não tira Defesa dos seus a 3 casas',
+                 ('alferes',), g=dict(casas=_6(3)), mede='m', cena='três contra três'),      # (fase 4, pacote D) o gancho: o luta.py (_formado); a CL1 mede no 3 contra 3
     'chamar_fera': _p('Chamar a Fera', 'batalhar', 'ativa', 'verde', 'forte', 'até 2 bichos do ermo do laço, de categoria até a do foco', ('chamador_ermo',), g=dict(bichos=_6(2)), ritmo='dia'),
     'laco_firme': _p('o Laço Firme', 'mover', 'passiva', 'verde', 'fraco', 'a fera do laço não o ataca', ('chamador_ermo',)),
     'oficina_tres_maos': _p('a Oficina de Três Mãos', 'trabalhar', 'passiva', 'forja', 'forte', 'com carpinteiro e rebitador, a tropa começa cada dia de batalha com as armas inteiras; por noite, '
@@ -921,7 +922,7 @@ def entra_grau(rec):
 
 
 def ficha_de(rec, graus=None, degrau=0, voto=None, segunda=False, apagada=None):
-    """a classe na ficha (o que o classe.da_ficha devolve): os números das passivas de luta e de ofício, a fraqueza, os graus das próprias, a Chama e o Pendão. A classe apagada
+    """a classe na ficha (o que o classe.da_ficha devolve): os números das passivas de luta e de ofício, a fraqueza, os graus das próprias, a Chama, o Pendão e o Formar. A classe apagada
     não dá nada (as assinaturas dormem, a passiva some)"""
     if not rec: return None
     graus = dict(graus or {}); ent = entra_grau(rec)
@@ -950,7 +951,7 @@ def ficha_de(rec, graus=None, degrau=0, voto=None, segunda=False, apagada=None):
     vs = tuple(rec.get('voto') or ()); qual = voto if voto in vs else (vs[0] if vs else None)
     votos = tuple(rec.get('voto_fixo') or ()) + ((qual,) if qual else ())
     return dict(chave=rec['chave'], raridade=rec['raridade'], nome=rec['nome'], degrau=int(degrau or 0), apagada=bool(apagada), voto=qual, votos=votos, passivas=luta, oficio=of,
-                fraqueza=rec['fraqueza'], propria_graus=pg, segunda=bool(segunda), chama=chama, pendao=pendao, motor=rec.get('motor', False))
+                fraqueza=rec['fraqueza'], propria_graus=pg, segunda=bool(segunda), chama=chama, pendao=pendao, formar='formar' in pg, motor=rec.get('motor', False))
 
 
 def ficha_teste(chave, graus=None, degrau=0, voto=None):

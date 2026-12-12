@@ -7,6 +7,7 @@ AN4 os rivais: de 10 a 30% dos 40 morrem no ano, e entra gente nova; as Épicas,
 AN5 a primeira Épica nova do mundo sai entre os dias 40 e 110 (a mediana das sementes).
 B1 (a parte 2, fase 2: o ano com tudo o que a fase trouxe) os rivais nascem com as habilidades que a mão e a vida explicam; nenhum rival mata o dragão no primeiro mês (o dragão
     do PROJETO 2.5: o adulto ou maior; o filhote e o jovem, que uma Lenda já matava antes da fase, contam à parte: DESENHO 12.4); a corrida segue com mortos (a AN4).
+B1 (a parte 2, fase 4: o ano com as classes) de 0 a 1 Lendária tomada por rival no ano, em cada mundo (o rival: dos 40 e dos que entram no ano, vivos ou mortos no fim).
 AN5b a história (o RG4 do provas_regiao, aqui em todas as sementes).
 AN6 as frentes do Dia 1: de 3 a 6 chegam ao desfecho e de 2 a 5 são barradas (a mediana, e 60% das sementes na faixa).
 AN7 o grão: o preço da comida fica entre 0,6 e 2,2 vezes a base; a fome nasce em 20 a 60% dos mundos; no máximo 2 lugares perdidos (menos de 30% do povo) por mundo.
@@ -21,6 +22,7 @@ import contextlib, copy, io, json, os, statistics, sys, time
 import tabelas as T
 import tabelas_mundo as M
 import tabelas_regiao as R
+import tabelas_classes as TC
 import estado
 
 
@@ -51,10 +53,12 @@ def um_ano(s, dias=364):
         if dia % 7 == 0:                                     # o grão da região: o preço do meio entre os lugares de povo, semana a semana
             f = statistics.median(mercado.fator(E, k, 'comida') for k in regiao.povoados(E)); M_['fator'][0] = min(M_['fator'][0], f); M_['fator'][1] = max(M_['fator'][1], f)
     t0 = time.time(); regiao.anda(E, dias, depois=olha); dt = time.time() - t0
-    mortes = {}; age_morto = []
+    mortes = {}; age_morto = []; lend = []
     for e in E['_novos']:
         if e['id'] <= ev0: continue
         for x in e['efeitos']:
+            if isinstance(x, list) and len(x) == 5 and x[0] == 'pessoa' and x[2] in ('classe', 'classe2') and x[3] == 'toma' and isinstance(x[4], dict) and TC.raridade_de(x[4].get('chave')) == 'Lendária':
+                lend.append((e['dia'], x[1], x[4].get('chave')))                  # (B1, a parte 2, fase 4) a Lendária que alguém toma no ano
             if isinstance(x, list) and len(x) == 5 and x[0] == 'pessoa' and x[2:] == ['estado', 'poe', 'morto']: mortes.setdefault(x[1], e['id'])
             if M_['primeira_epica'] is None and isinstance(x, list) and len(x) == 3 and x[:2] == ['item', 'nasce'] and isinstance(x[2], dict) and x[2].get('cat', 0) >= 3 and x[2].get('tipo') != 'nucleo' and e['tipo'] != 'gera':
                 M_['primeira_epica'] = e['dia']
@@ -67,12 +71,13 @@ def um_ano(s, dias=364):
     perdidos = sum(1 for k, p in pop0.items() if p and (E['lugares'][k].get('pop') or 0) < 0.3 * p)
     sem_gente = [k for k in nobres0 if not any(g.get('casa') == k and g['estado'] == 'vivo' for g in E['gente'].values())]
     explicadas = all(any(g.get('casa') == k and g['estado'] == 'morto' for g in E['gente'].values()) for k in sem_gente)
+    riv_ano = set(rivais.rivais(E, vivos=False)) | riv0
     return dict(semente=s, dt=dt, quebrou=M_['quebrou'], prata=(p0, mercado.prata_do_mundo(E)), age_morto=age_morto[:3],
                 mortos=len([k for k in riv0 if E['gente'][k]['estado'] == 'morto']), novos=len(set(rivais.rivais(E, vivos=False)) - riv0),
                 alt=(alt0, altas_vivas(E)), trocas=(E['mundo'].get('ranking') or {}).get('trocas', 0), explicadas=explicadas,
                 desfecho=sum(1 for f in fr.values() if f.get('fim') == 'desfecho'), barrada=sum(1 for f in fr.values() if f.get('fim') == 'barrada'),
                 fome=any(f['molde'] == 'fome' for f in (E['mundo'].get('frentes') or {}).values()), fator=tuple(M_['fator']), perdidos=perdidos, epica=M_['primeira_epica'],
-                dragao=M_['dragao'], grande=M_['grande'], hab0=hab0)
+                dragao=M_['dragao'], grande=M_['grande'], hab0=hab0, lend=lend, lend_riv=[x for x in lend if x[1] in riv_ano])
 
 
 def faixa(v, a, b): return a <= v <= b
@@ -187,6 +192,9 @@ def provas(n=20, nr=5):
                 + f" · à parte, qualquer dragão no primeiro mês: em {len(cedo)} de {n}" + (' (' + ', '.join(f"semente {a['semente']}: o {a['dragao'][1]}, dia {a['dragao'][0]}" for a in cedo) + ')' if cedo else '')
                 + f"; no ano, em {len(dr)} de {n}" + (f" (o primeiro, a mediana: dia {statistics.median(dr)})" if dr else '') + "; a corrida segue com mortos: a AN4",
                 not cedo_g and statistics.median(hb0) >= 1))
+    lr = [len(a['lend_riv']) for a in anos]; la = [len(a['lend']) for a in anos]; ex = [(a['semente'],) + a['lend_riv'][0] for a in anos if a['lend_riv']]
+    out.append(('B1 O ANO COM AS CLASSES (a parte 2, fase 4)', f"Lendária tomada por rival no ano, por mundo: de {min(lr)} a {max(lr)} (a faixa: 0 a 1); em {sum(1 for x in lr if x)} de {n} mundos alguma"
+                + (f" (semente {ex[0][0]}: {ex[0][3]}, dia {ex[0][1]})" if ex else '') + f"; por qualquer um da gente: {sum(la)} no total (de {min(la)} a {max(la)} por mundo)", max(lr) <= 1))
     import provas_regiao
     out.append(provas_regiao.rg4())
     des = [a['desfecho'] for a in anos]; bar = [a['barrada'] for a in anos]; dentro = sum(1 for a in anos if faixa(a['desfecho'], 3, 6) and faixa(a['barrada'], 2, 5))
