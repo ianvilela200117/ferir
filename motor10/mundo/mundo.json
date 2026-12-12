@@ -11357,7 +11357,22 @@
   "frente/f11/passo": 37,
   "entrada/1b": 46,
   "entrada/2": 53,
-  "entrada/3": 59
+  "entrada/3": 59,
+  "entrada/4": 122,
+  "tortos": [
+   "ano_sem_mentira",
+   "dormir_com_fera",
+   "ferida_aberta",
+   "mata_mestre",
+   "peca_partida",
+   "perdoar_inimigo",
+   "promessa_de_morto",
+   "rio_no_inverno",
+   "sete_dias_masmorra",
+   "tesouro_devolvido",
+   "tres_juras",
+   "vinte_golpes"
+  ]
  },
  "feitos": {
   "laco_nucleo": {
@@ -11391,6 +11406,13 @@
    },
    "lider": "raul",
    "desde": 92
+  }
+ },
+ "classes": {
+  "lamina_mor": {
+   "dono": "drastum",
+   "fechada": false,
+   "ofertas": 0
   }
  }
 }

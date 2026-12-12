@@ -89,11 +89,38 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "hilda": {
   "nome": "Hilda",
@@ -155,7 +182,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "nuno": {
   "nome": "Nuno",
@@ -240,12 +287,30 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "leandro": {
   "nome": "Leandro",
@@ -355,7 +420,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herorino": {
   "nome": "Herorino",
@@ -417,7 +502,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "pedro": {
   "nome": "Pedro",
@@ -531,7 +636,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "simao": {
   "nome": "Simão",
@@ -595,6 +720,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "paciencia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "memoria": [
@@ -637,7 +780,16 @@
   ],
   "vicios": [
    "olho_fogo"
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tome": {
   "nome": "Tomé",
@@ -692,10 +844,11 @@
    "malho_quente": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:malhador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -714,7 +867,16 @@
     "o_que": "vi Ferord, de Pedra Velha, tirar uma besta Rara na bancada ao lado da minha",
     "peso": 0
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "urko": {
   "nome": "Urko",
@@ -775,6 +937,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "ajuste_fino": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:curtidor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -787,7 +958,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "curtidor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "graca": {
   "nome": "Graça",
@@ -844,6 +1024,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -856,7 +1054,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "fausto": {
   "nome": "Fausto",
@@ -910,10 +1117,11 @@
    "lingua": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:tropeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -926,7 +1134,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "selina": {
   "nome": "Selina",
@@ -978,10 +1195,11 @@
    "lingua": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:tropeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -994,7 +1212,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "moninho": {
   "nome": "Moninho",
@@ -1058,7 +1285,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "tisso": {
   "nome": "Tisso",
@@ -1119,7 +1366,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "agueda": {
   "nome": "Águeda",
@@ -1178,7 +1445,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "sancho": {
   "nome": "Sancho",
@@ -1241,7 +1528,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "fabio": {
   "nome": "Fábio",
@@ -1307,6 +1614,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "benzimento": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:benzedor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1319,7 +1635,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "benzedor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nara": {
   "nome": "Nara",
@@ -1384,6 +1709,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1396,7 +1730,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "ursula": {
   "nome": "Úrsula",
@@ -1456,6 +1799,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "passo_manso": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:esgueiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1468,7 +1820,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "esgueiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "isabel": {
   "nome": "Isabel",
@@ -1576,7 +1937,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "alba": {
   "nome": "Alba",
@@ -1592,10 +1973,12 @@
    "Afinidade": 43
   },
   "maestria": {
-   "espada": 6
+   "espada": 6,
+   "besta": 4
   },
   "treino": {
-   "espada": 500
+   "espada": 500,
+   "besta": 160
   },
   "moedas": 443,
   "corpo": {
@@ -1651,11 +2034,56 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "brado": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "bigorna": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pendao": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "formar": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "alferes",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "petronila": {
   "nome": "Petronila",
@@ -1778,6 +2206,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1797,7 +2243,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "cosme": {
   "nome": "Cosme",
@@ -1868,6 +2323,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "varrida": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:cruz:fio:haste",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "rasteira": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:cruz:fio:haste",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1881,7 +2354,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "cruz:fio:haste",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "hereu": {
   "nome": "Hereu",
@@ -1941,7 +2423,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "crispim": {
   "nome": "Crispim",
@@ -1995,7 +2497,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "bento": {
   "nome": "Bento",
@@ -2050,7 +2572,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "jorarado": {
   "nome": "Jorarado",
@@ -2108,6 +2650,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "paciencia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2120,7 +2680,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "jorano": {
   "nome": "Jorano",
@@ -2172,10 +2741,11 @@
    "ajuste_fino": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:curtidor",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2188,7 +2758,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "curtidor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "teodoro": {
   "nome": "Teodoro",
@@ -2247,6 +2826,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2265,7 +2853,16 @@
     "o_que": "tentou me roubar e a guarda pegou",
     "peso": -3
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "garcia": {
   "nome": "Garcia",
@@ -2323,6 +2920,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2335,7 +2941,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "prisca": {
   "nome": "Prisca",
@@ -2397,7 +3012,27 @@
     "o_que": "servi Ferord e Filipa, de Pedra Velha, à meia-noite, e contei a eles de Herelino",
     "peso": 0
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "neminho": {
   "nome": "Neminho",
@@ -2460,7 +3095,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "mafalda": {
   "nome": "Mafalda",
@@ -2527,6 +3182,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "benzimento": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:benzedor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2539,7 +3203,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "benzedor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tomasia": {
   "nome": "Tomásia",
@@ -2605,6 +3278,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2617,7 +3299,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "leonor": {
   "nome": "Leonor",
@@ -2680,6 +3371,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "passo_manso": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:esgueiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2692,7 +3392,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "esgueiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "iria": {
   "nome": "Iria",
@@ -2760,6 +3469,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2779,7 +3497,16 @@
     "o_que": "Ferord, de Pedra Velha, na bancada de Inácio, não tinha sal para o meu pedido",
     "peso": 0
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "madalena": {
   "nome": "Madalena",
@@ -2859,10 +3586,11 @@
    "rasteira": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:cruz:fio:haste",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "riposta": {
     "grau": 1,
@@ -2871,12 +3599,30 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "varrida": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:cruz:fio:haste",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "cruz:fio:haste",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "damiao": {
   "nome": "Damião",
@@ -2984,7 +3730,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "gervasio": {
   "nome": "Gervásio",
@@ -3046,7 +3812,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "valentina": {
   "nome": "Valentina",
@@ -3111,7 +3897,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "inacio": {
   "nome": "Inácio",
@@ -3175,6 +3981,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "paciencia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3199,7 +4023,16 @@
     "o_que": "Ferord, de Pedra Velha, tirou na minha bancada uma alabarda Rara de matéria Incomum",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "isidoro": {
   "nome": "Isidoro",
@@ -3314,10 +4147,11 @@
    "ajuste_fino": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:curtidor",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3330,7 +4164,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "curtidor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "rosareu": {
   "nome": "Rosareu",
@@ -3400,7 +4243,27 @@
     "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e contei a quem entrou",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "estela": {
   "nome": "Estela",
@@ -3457,6 +4320,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3469,7 +4350,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "pascoal": {
   "nome": "Pascoal",
@@ -3526,6 +4416,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3538,7 +4437,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "policarpo": {
   "nome": "Policarpo",
@@ -3604,7 +4512,27 @@
     "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e não acreditei",
     "peso": 0
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "baltasar": {
   "nome": "Baltasar",
@@ -3663,7 +4591,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "zeno": {
   "nome": "Zeno",
@@ -3736,6 +4684,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "benzimento": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:benzedor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3748,7 +4705,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "benzedor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "rosarado": {
   "nome": "Rosarado",
@@ -3807,7 +4773,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "roma": {
   "nome": "Roma",
@@ -3868,6 +4854,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3880,7 +4875,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "justa": {
   "nome": "Justa",
@@ -3946,6 +4950,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "passo_manso": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:esgueiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3958,7 +4971,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "esgueiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "davi": {
   "nome": "Davi",
@@ -4026,7 +5048,27 @@
     "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e apostei a rodada que era verdade",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "gilanado": {
   "nome": "Gilanado",
@@ -4145,6 +5187,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:malhador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4157,7 +5208,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "branca": {
   "nome": "Branca",
@@ -4222,7 +5282,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "danano": {
   "nome": "Danano",
@@ -4350,7 +5430,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "guiomar": {
   "nome": "Guiomar",
@@ -4414,7 +5514,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "erarina": {
   "nome": "Erarina",
@@ -4472,7 +5592,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "teresa": {
   "nome": "Teresa",
@@ -4531,10 +5671,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "pe_lebre": {
     "grau": 1,
@@ -4543,6 +5684,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "presa_jurada": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4556,7 +5715,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "serafina": {
   "nome": "Serafina",
@@ -4629,6 +5797,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:mateiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4642,7 +5819,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "genoveva": {
   "nome": "Genoveva",
@@ -4759,7 +5945,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "rogrin": {
   "nome": "Rogrin",
@@ -4875,6 +6081,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4887,7 +6102,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "boskul": {
   "nome": "Boskul",
@@ -5011,11 +6235,29 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nicolau": {
   "nome": "Nicolau",
@@ -5078,7 +6320,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herarina": {
   "nome": "Herarina",
@@ -5141,6 +6403,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:malhador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5154,7 +6425,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "gilina": {
   "nome": "Gilina",
@@ -5216,7 +6496,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "tito": {
   "nome": "Tito",
@@ -5332,7 +6632,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "sancha": {
   "nome": "Sancha",
@@ -5400,6 +6720,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:monteiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "picada": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:monteiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5413,7 +6751,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "monteiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "vesao": {
   "nome": "Vesão",
@@ -5474,7 +6821,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herado": {
   "nome": "Herado",
@@ -5582,10 +6949,20 @@
    "fio_conversa": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:pregoeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5598,7 +6975,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "perina": {
   "nome": "Perina",
@@ -5762,6 +7148,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5774,7 +7169,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "elvira": {
   "nome": "Elvira",
@@ -5894,10 +7298,20 @@
    "paciencia": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:temperador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5910,7 +7324,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "joaquim": {
   "nome": "Joaquim",
@@ -6031,7 +7454,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "amaro": {
   "nome": "Amaro",
@@ -6087,7 +7530,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "afonso": {
   "nome": "Afonso",
@@ -6157,10 +7620,20 @@
    "picada": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:monteiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:monteiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6174,7 +7647,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "monteiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "benedita": {
   "nome": "Benedita",
@@ -6350,7 +7832,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "louao": {
   "nome": "Louão",
@@ -6406,10 +7908,20 @@
    "fio_conversa": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:pregoeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6422,7 +7934,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "celinia": {
   "nome": "Celinia",
@@ -6665,12 +8186,39 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "paciencia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_fogo"
   ],
-  "experiencia": 40
+  "experiencia": 40,
+  "classe": {
+   "chave": "temperador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "berareu": {
   "nome": "Berareu",
@@ -6793,7 +8341,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "adelaide": {
   "nome": "Adelaide",
@@ -6922,7 +8490,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "nora": {
   "nome": "Nora",
@@ -7014,16 +8602,35 @@
    "picada": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:monteiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:monteiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "monteiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "paio": {
   "nome": "Paio",
@@ -7083,7 +8690,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "tania": {
   "nome": "Tânia",
@@ -7142,6 +8769,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7154,7 +8790,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "erado": {
   "nome": "Erado",
@@ -7225,10 +8870,12 @@
    "Afinidade": 42
   },
   "maestria": {
-   "espada": 4
+   "espada": 4,
+   "martelo": 4
   },
   "treino": {
-   "espada": 160
+   "espada": 160,
+   "martelo": 160
   },
   "moedas": 612,
   "corpo": {
@@ -7270,6 +8917,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7288,7 +8944,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "dalva": {
   "nome": "Dalva",
@@ -7351,7 +9016,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "eulalia": {
   "nome": "Eulália",
@@ -7410,6 +9095,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "paciencia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7422,7 +9125,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "jorelada": {
   "nome": "Jorelada",
@@ -7478,7 +9190,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "sebastiao": {
   "nome": "Sebastião",
@@ -7535,7 +9267,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "terelao": {
   "nome": "Terelão",
@@ -7603,6 +9355,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:mateiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7616,7 +9377,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "irania": {
   "nome": "Irania",
@@ -7675,7 +9445,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "onofre": {
   "nome": "Onofre",
@@ -7733,6 +9523,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7745,7 +9544,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "felicia": {
   "nome": "Felícia",
@@ -8062,10 +9870,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "pe_lebre": {
     "grau": 1,
@@ -8074,12 +9883,39 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "presa_jurada": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "ines": {
   "nome": "Inês",
@@ -8141,7 +9977,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "irene": {
   "nome": "Irene",
@@ -8312,6 +10168,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:mateiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -8325,7 +10190,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "jordao": {
   "nome": "Jordão",
@@ -8621,6 +10495,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:mateiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -8634,7 +10517,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "clara": {
   "nome": "Clara",
@@ -8693,7 +10585,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "louinia": {
   "nome": "Louinia",
@@ -8916,7 +10828,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "nororao": {
   "nome": "Nororão",
@@ -9015,12 +10947,30 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:mateiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "ferorada": {
   "nome": "Ferorada",
@@ -9081,7 +11031,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herania": {
   "nome": "Herania",
@@ -9249,7 +11219,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "selelada": {
   "nome": "Selelada",
@@ -9348,12 +11338,30 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:mateiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "irino": {
   "nome": "Irino",
@@ -9471,6 +11479,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "varrida": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:cruz:fio:haste",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "rasteira": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:cruz:fio:haste",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -9484,7 +11510,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "cruz:fio:haste",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "grumbo": {
   "nome": "Grumbo",
@@ -9543,7 +11578,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "olimpia": {
   "nome": "Olímpia",
@@ -9608,7 +11663,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "quiteria": {
   "nome": "Quitéria",
@@ -9722,6 +11797,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -9734,7 +11827,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nelo": {
   "nome": "Nelo",
@@ -9815,12 +11917,30 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "magrok": {
   "nome": "Magrok",
@@ -9877,7 +11997,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "bernardo": {
   "nome": "Bernardo",
@@ -9936,7 +12076,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "rolko": {
   "nome": "Rolko",
@@ -9989,10 +12149,11 @@
    "lingua": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:tropeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -10006,7 +12167,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "targo": {
   "nome": "Targo",
@@ -10078,6 +12248,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -10091,7 +12279,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tambum": {
   "nome": "Tambum",
@@ -10201,7 +12398,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "vesino": {
   "nome": "Vesino",
@@ -10265,7 +12482,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "mauro": {
   "nome": "Mauro",
@@ -10376,6 +12613,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -10388,7 +12643,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "duarte": {
   "nome": "Duarte",
@@ -10450,7 +12714,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "aurora": {
   "nome": "Aurora",
@@ -10520,7 +12804,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "hurgar": {
   "nome": "Hurgar",
@@ -10592,7 +12896,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "benzedor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "benzimento": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:benzedor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "lenael": {
   "nome": "Lenael",
@@ -10658,7 +12982,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "mendo": {
   "nome": "Mendo",
@@ -10722,7 +13066,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "jonas": {
   "nome": "Jonas",
@@ -10794,7 +13158,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "braggok": {
   "nome": "Braggok",
@@ -10861,7 +13245,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "iroro": {
   "nome": "Iroro",
@@ -10923,7 +13327,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "rodrigo": {
   "nome": "Rodrigo",
@@ -10994,7 +13418,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "borvin": {
   "nome": "Borvin",
@@ -11059,7 +13503,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "silvia": {
   "nome": "Sílvia",
@@ -11127,7 +13591,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "veseleu": {
   "nome": "Veseleu",
@@ -11190,7 +13674,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:tiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "mira_firme": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:tiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "dora": {
   "nome": "Dora",
@@ -11251,7 +13755,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:haste",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "rasteira": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:haste",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "laura": {
   "nome": "Laura",
@@ -11316,7 +13840,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "kazzu": {
   "nome": "Kazzu",
@@ -11378,7 +13922,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "kaggul": {
   "nome": "Kaggul",
@@ -11443,7 +14007,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "norado": {
   "nome": "Norado",
@@ -11511,7 +14095,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "raul": {
   "nome": "Raul",
@@ -11602,6 +14206,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11616,7 +14229,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "caio": {
   "nome": "Caio",
@@ -11834,6 +14456,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11846,7 +14477,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "lourenco": {
   "nome": "Lourenço",
@@ -11908,10 +14548,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:molde:tiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11924,7 +14565,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:tiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "lesoril": {
   "nome": "Lesoril",
@@ -11992,7 +14642,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "vesanado": {
   "nome": "Vesanado",
@@ -12056,6 +14726,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12068,7 +14756,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tarvok": {
   "nome": "Tarvok",
@@ -12132,7 +14829,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "taskar": {
   "nome": "Taskar",
@@ -12197,6 +14914,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12209,7 +14944,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "roque": {
   "nome": "Roque",
@@ -12281,6 +15025,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:arcano",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12293,7 +15046,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:arcano",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "flora": {
   "nome": "Flora",
@@ -12354,7 +15116,27 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "molde:tiro",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "mira_firme": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:molde:tiro",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "fupo": {
   "nome": "Fupo",
@@ -12419,6 +15201,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12431,7 +15222,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "mirys": {
   "nome": "Mirys",
@@ -12544,10 +15344,12 @@
    "Afinidade": 62
   },
   "maestria": {
-   "fé": 6
+   "fé": 6,
+   "montante": 4
   },
   "treino": {
-   "fé": 500
+   "fé": 500,
+   "montante": 160
   },
   "moedas": 503,
   "corpo": {
@@ -12607,6 +15409,33 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "golpe_voto": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "chama_voto": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "penhor": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12627,7 +15456,19 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "fiel_santuario",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": {
+    "qual": "estrada",
+    "desde": 122
+   },
+   "apagada": null,
+   "linha": []
+  }
  },
  "ernesto": {
   "nome": "Ernesto",
@@ -12643,10 +15484,12 @@
    "Afinidade": 64
   },
   "maestria": {
-   "fé": 6
+   "fé": 6,
+   "espada": 4
   },
   "treino": {
-   "fé": 500
+   "fé": 500,
+   "espada": 160
   },
   "moedas": 467,
   "corpo": {
@@ -12710,6 +15553,33 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "golpe_voto": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "chama_voto": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "penhor": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12722,7 +15592,19 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "fiel_santuario",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": {
+    "qual": "estrada",
+    "desde": 122
+   },
+   "apagada": null,
+   "linha": []
+  }
  },
  "aemine": {
   "nome": "Aemine",
@@ -12738,10 +15620,12 @@
    "Afinidade": 48
   },
   "maestria": {
-   "machado": 6
+   "machado": 6,
+   "martelo": 4
   },
   "treino": {
-   "machado": 500
+   "machado": 500,
+   "martelo": 160
   },
   "moedas": 510,
   "corpo": {
@@ -12785,6 +15669,42 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "brado": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "bigorna": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pendao": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "formar": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12805,7 +15725,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "alferes",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "aerion": {
   "nome": "Aerion",
@@ -12821,10 +15750,12 @@
    "Afinidade": 65
   },
   "maestria": {
-   "fé": 6
+   "fé": 6,
+   "montante": 4
   },
   "treino": {
-   "fé": 500
+   "fé": 500,
+   "montante": 160
   },
   "moedas": 293,
   "corpo": {
@@ -12884,6 +15815,33 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "golpe_voto": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "chama_voto": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "penhor": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:fiel_santuario",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12904,7 +15862,19 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "fiel_santuario",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": {
+    "qual": "escudo",
+    "desde": 122
+   },
+   "apagada": null,
+   "linha": []
+  }
  },
  "mushag": {
   "nome": "Mushag",
@@ -12920,10 +15890,12 @@
    "Afinidade": 38
   },
   "maestria": {
-   "lança": 6
+   "lança": 6,
+   "machado": 4
   },
   "treino": {
-   "lança": 500
+   "lança": 500,
+   "machado": 160
   },
   "moedas": 537,
   "corpo": {
@@ -12969,6 +15941,42 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "brado": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "bigorna": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pendao": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "formar": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12989,7 +15997,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "alferes",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "quirino": {
   "nome": "Quirino",
@@ -13005,10 +16022,12 @@
    "Afinidade": 44
   },
   "maestria": {
-   "espada": 6
+   "espada": 6,
+   "malho": 4
   },
   "treino": {
-   "espada": 500
+   "espada": 500,
+   "malho": 160
   },
   "moedas": 548,
   "corpo": {
@@ -13055,6 +16074,42 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "brado": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "bigorna": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pendao": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "formar": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -13075,7 +16130,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "alferes",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "louado": {
   "nome": "Louado",
@@ -13287,10 +16351,12 @@
    "Afinidade": 46
   },
   "maestria": {
-   "martelo": 6
+   "martelo": 6,
+   "forja": 4
   },
   "treino": {
-   "martelo": 500
+   "martelo": 500,
+   "forja": 150
   },
   "moedas": 98,
   "corpo": {
@@ -13342,10 +16408,11 @@
    "teima": {
     "grau": 2,
     "marcas": 30,
-    "origem": "licao",
+    "origem": "classe:lamina_mor",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "tranco": {
     "grau": 3,
@@ -13354,6 +16421,33 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "nome_temido": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:lamina_mor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "desafio": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:lamina_mor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "riposta": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:lamina_mor",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -13379,7 +16473,16 @@
     "tipo": "dragao",
     "onde": "ribeira_do_lobo"
    }
-  ]
+  ],
+  "classe": {
+   "chave": "lamina_mor",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nynena": {
   "nome": "Nynena",
@@ -13395,10 +16498,12 @@
    "Afinidade": 53
   },
   "maestria": {
-   "martelo": 8
+   "martelo": 8,
+   "lança": 4
   },
   "treino": {
-   "martelo": 1500
+   "martelo": 1500,
+   "lança": 160
   },
   "moedas": 207,
   "corpo": {
@@ -13452,6 +16557,42 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "brado": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "bigorna": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pendao": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "formar": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:alferes",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -13472,7 +16613,16 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "alferes",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "chefe_sara": {
   "nome": "Sara",
@@ -13765,6 +16915,26 @@
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "desde": 122,
+   "via": "gera",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 122,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  }
 }
