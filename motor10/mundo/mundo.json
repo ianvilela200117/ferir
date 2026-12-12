@@ -4015,7 +4015,8 @@
  "seq": {
   "frente": 13,
   "missao": 58,
-  "noticia": 121
+  "noticia": 121,
+  "caixa": 1
  },
  "frentes": {
   "f01": {
@@ -4396,36 +4397,6 @@
    "desde": 43,
    "cat": 0,
    "nome_alvo": "a seca de Pedra Verde"
-  },
-  "m0024": {
-   "de": "madalena",
-   "onde": "ribeira_da_nevoa",
-   "tipo": "matar",
-   "alvo": "lobisomem",
-   "n": 1,
-   "paga": 65,
-   "prazo": 62,
-   "frente": "f11",
-   "estado": "falhou",
-   "quem": "nynena",
-   "desde": 43,
-   "cat": 2,
-   "nome_alvo": "os sumiços da Charneca dos Sinos"
-  },
-  "m0025": {
-   "de": "nora",
-   "onde": "pedra_velha",
-   "tipo": "caça",
-   "alvo": "lobo",
-   "n": 3,
-   "paga": 24,
-   "prazo": 62,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "drastum",
-   "desde": 43,
-   "cat": 0,
-   "ermo": "charneca_dos_sinos"
   },
   "m0026": {
    "de": "nuno",
@@ -4839,7 +4810,7 @@
    "paga": 265,
    "prazo": 122,
    "frente": "f05",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 113,
    "cat": 2,
@@ -11076,6 +11047,26 @@
     "pedra_velha": [
      122,
      3
+    ],
+    "pedra_verde": [
+     123,
+     4
+    ],
+    "souto_negro": [
+     123,
+     4
+    ],
+    "varzea_brava": [
+     123,
+     4
+    ],
+    "ponte_da_cruz": [
+     124,
+     5
+    ],
+    "ribeira_do_lobo": [
+     124,
+     5
     ]
    },
    "janela": false
@@ -11120,6 +11111,30 @@
     "pedra_velha": [
      122,
      2
+    ],
+    "pinhal_do_ferro": [
+     123,
+     3
+    ],
+    "vale_do_corvo": [
+     123,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     123,
+     3
+    ],
+    "varzea_da_nevoa": [
+     124,
+     4
+    ],
+    "castro_branco": [
+     124,
+     4
+    ],
+    "castro_real": [
+     124,
+     4
     ]
    },
    "janela": false
@@ -11160,6 +11175,26 @@
     "castro_branco": [
      122,
      2
+    ],
+    "castro_do_sal": [
+     123,
+     3
+    ],
+    "pedra_velha": [
+     123,
+     3
+    ],
+    "pedra_verde": [
+     124,
+     4
+    ],
+    "souto_negro": [
+     124,
+     4
+    ],
+    "varzea_brava": [
+     124,
+     4
     ]
    },
    "janela": false
@@ -11204,6 +11239,34 @@
     "ermida_verde": [
      122,
      2
+    ],
+    "vale_do_corvo": [
+     123,
+     3
+    ],
+    "castro_branco": [
+     123,
+     3
+    ],
+    "castro_real": [
+     123,
+     3
+    ],
+    "ribeira_do_lobo": [
+     123,
+     3
+    ],
+    "varzea_da_nevoa": [
+     124,
+     4
+    ],
+    "coval_do_vento": [
+     124,
+     4
+    ],
+    "pinhal_do_ferro": [
+     124,
+     4
     ]
    },
    "janela": false
@@ -11249,6 +11312,30 @@
     "castro_branco": [
      122,
      2
+    ],
+    "pedra_velha": [
+     123,
+     3
+    ],
+    "pedra_verde": [
+     123,
+     3
+    ],
+    "souto_negro": [
+     124,
+     4
+    ],
+    "varzea_brava": [
+     124,
+     4
+    ],
+    "ponte_da_cruz": [
+     124,
+     4
+    ],
+    "ribeira_do_lobo": [
+     124,
+     4
     ]
    },
    "janela": false
@@ -11282,6 +11369,26 @@
     "vale_do_corvo": [
      122,
      2
+    ],
+    "ribeira_da_nevoa": [
+     123,
+     3
+    ],
+    "castro_branco": [
+     123,
+     3
+    ],
+    "castro_do_sal": [
+     123,
+     3
+    ],
+    "pedra_velha": [
+     124,
+     4
+    ],
+    "pedra_verde": [
+     124,
+     4
     ]
    },
    "janela": false
@@ -11413,6 +11520,26 @@
    "dono": "drastum",
    "fechada": false,
    "ofertas": 0
+  }
+ },
+ "caixa": {
+  "cx0001": {
+   "de": "pedra_velha",
+   "pede": "que aceite o Malhador (Comum): o mundo o reconhece",
+   "prazo": 129,
+   "opcoes": {
+    "a": "aceito",
+    "b": "agora não"
+   },
+   "efeitos": {
+    "a": [],
+    "b": []
+   },
+   "padrao": "b",
+   "motivo": "O Malhador (Comum): o ferreiro do lugar, que o povo chama pelo ofício\nDá: o Malho Quente (entra no Iniciante, sobe até o Perito, e não ocupa vaga); e Olho de Oficina (lê à vista a categoria e a durabilidade de uma peça), Mão de Vila (o conserto devolve 7 por bloco, não 5; com o remendo de uma ferramenta, ou a Mão de Reparo, vale o maior)\nCusta: a fraqueza: longe de lugar de povo, o conserto rende a metade e o Malho não esquenta",
+   "desde": 122,
+   "fim": null,
+   "classe": "malhador"
   }
  }
 }

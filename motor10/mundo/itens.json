@@ -12691,11 +12691,16 @@
      "chave": "critico_19"
     }
    ],
-   "sob_medida": null,
+   "sob_medida": {
+    "dono": "Ferord",
+    "grau": 2,
+    "id": "eu"
+   },
    "historia": [
     "Dia 18: Ferord forjou em Pedra Velha",
     "Dia 24: pela regra nova da obra-prima (REGRAS 7.15), a obra que passou por 40 é obra-prima; o Incomum leva 1 efeito",
-    "Dia 25: Ferord deu à peça de obra-prima o efeito: o 19 também é crítico"
+    "Dia 25: Ferord deu à peça de obra-prima o efeito: o 19 também é crítico",
+    "Dia 122: Ferord ajustou para Ferord (grau 2)"
    ],
    "dono": "eu",
    "onde": null,
@@ -15736,6 +15741,6 @@
    "uso": null
   }
  },
- "oseq": 34,
+ "oseq": 35,
  "obras": {}
 }

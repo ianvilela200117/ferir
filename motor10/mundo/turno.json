@@ -5,9 +5,153 @@
   "bloco": 2
  },
  "evento0": 9796,
- "dados": [],
+ "dados": [
+  {
+   "n": 1,
+   "dia": 122,
+   "bloco": 4,
+   "quem": "eu",
+   "o_que": "ajustar Martelo Incomum de Ferord para Ferord",
+   "atributo": "Afinidade",
+   "dados": [
+    [
+     5
+    ],
+    [
+     6
+    ]
+   ],
+   "bonus": 7,
+   "pena": 0,
+   "mais": 19,
+   "total": 37,
+   "contra": 28,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 2,
+   "dia": 123,
+   "bloco": 3,
+   "quem": "eu",
+   "o_que": "tirar madeira Comum na Charneca dos Sinos",
+   "atributo": "Força",
+   "dados": [
+    [
+     8
+    ],
+    [
+     15
+    ]
+   ],
+   "bonus": 6,
+   "pena": 0,
+   "mais": 0,
+   "total": 29,
+   "contra": 20,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 3,
+   "dia": 123,
+   "bloco": 4,
+   "quem": "eu",
+   "o_que": "tirar madeira Comum na Charneca dos Sinos",
+   "atributo": "Força",
+   "dados": [
+    [
+     12
+    ],
+    [
+     3
+    ]
+   ],
+   "bonus": 6,
+   "pena": 0,
+   "mais": 0,
+   "total": 21,
+   "contra": 20,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 4,
+   "dia": 123,
+   "bloco": 5,
+   "quem": "eu",
+   "o_que": "tirar madeira Comum na Charneca dos Sinos",
+   "atributo": "Força",
+   "dados": [
+    [
+     4
+    ],
+    [
+     19
+    ]
+   ],
+   "bonus": 6,
+   "pena": 0,
+   "mais": 0,
+   "total": 29,
+   "contra": 21,
+   "passou": true,
+   "oculto": false
+  },
+  {
+   "n": 5,
+   "dia": 124,
+   "bloco": 0,
+   "quem": "eu",
+   "o_que": "tirar madeira Comum na Charneca dos Sinos",
+   "atributo": "Força",
+   "dados": [
+    [
+     10
+    ],
+    [
+     6
+    ]
+   ],
+   "bonus": 6,
+   "pena": -2,
+   "mais": 0,
+   "total": 20,
+   "contra": 21,
+   "passou": false,
+   "oculto": false
+  }
+ ],
  "lutas": [],
- "perguntas": [],
+ "perguntas": [
+  {
+   "n": 5,
+   "texto": "[cx0001] Pedra Velha pede que aceite o Malhador (Comum): o mundo o reconhece (prazo: Dia 129; calar vale \"agora não\")",
+   "opcoes": {
+    "a": "aceito",
+    "b": "agora não"
+   },
+   "caixa": "cx0001"
+  },
+  {
+   "n": 6,
+   "texto": "O ponto do nível 11 (de novo, com a conta certa). O ponto de um nível segue o caminho do feito que o fechou: o 11 fechou numa obra de forja, e o ponto da forja só vai a Força ou Vigor. Nenhum dos dois entra na soma da forja (ela vê só a Afinidade de nascença); a forja cresce por outras portas (a classe, as habilidades de forja, a ferramenta Rara, a mão de Mestre, o núcleo). A metade trava a Força agora (seriam 4 de 6 pontos postos). Onde fica o ponto?",
+   "opcoes": {
+    "a": "Vigor: Vigor 58, PV máximo 118; a ordem da forja segue forja → Força, e o próximo ponto de forja volta a caber em Força (4 de 7)",
+    "b": "guardar o ponto (fica por pôr)",
+    "c": "Vigor, e a ordem da forja passa a forja → Vigor"
+   }
+  },
+  {
+   "n": 7,
+   "texto": "A temporada de coleta na Charneca dos Sinos (a resposta 3: a coleta, depois a leva de ferramentas). Cada saída leva 2 blocos de ida, 4 de coleta e 2 de volta, e o corpo volta no limite: com o sono, uns 2 dias por saída. A mão de coleta conta cada bloco tirado, rendendo ou não: 10 blocos hoje; o Iniciante aos 40 (umas 8 saídas, uns 15 dias) tira a Incomum do interior dos ermos; o Treinado aos 160 (umas 38 saídas) tira a Rara. A madeira da Charneca está em 35 de 40 (contra 21; a erva, 80 de 80, contra 20, com a Percepção). Como segue?",
+   "opcoes": {
+    "a": "uma saída por turno, cada uma com a cena dela, alternando madeira e erva, até o Iniciante",
+    "b": "até o Iniciante de uma vez (as umas 8 saídas num turno, com cada dia que importar contado na cena)",
+    "c": "parar a coleta e ir já à leva de ferramentas na grande forja (a resposta 3b), voltando à coleta depois"
+   }
+  }
+ ],
  "respondidas": [
   {
    "n": 2,
