@@ -27,6 +27,16 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
 - O resto é o de sempre: `ato.py` (comer, dormir, trabalhar, treinar, vestir, luta), `mercado.py`, `oficio.py`, `caca.py`, `masmorra.py`, `magia_mundo.py`, `alquimia.py`...
 - Habilidades (REGRAS 29): `habilidade.py mao` (a linha do turno), `ver CHAVE`, `copia CHAVE de=PID chance` (a chance, sem rolar) e `copia CHAVE de=PID` (a tentativa), `ensina PID CHAVE` (o mestre ensina a quem estima, +3; ou a quem lhe pediu pela fala e ganhou: depois do pedido ganho, o Mestre põe `marca.ensino_aceito` por evento; o ensino gasta os blocos de trabalho, sem paga), `estuda ITEM`, `ferro PACIENTE`,
   `paciencia`, `tempera`; na luta, `luta "Nome: fazer roda em ALVO"` e as outras palavras de 29.4; SÓ O MESTRE: `licao CHAVE "como"`, e o estalo e a subida da gente nas notas do turno.
+- As quinze assinaturas comuns (REGRAS 29.11 a 29.13; fase 4; quem não tem a habilidade não vê nada novo). Os comandos novos, um por linha:
+  `habilidade.py le ITEM`: o Ler a Peça (lê à vista, pelo grau; sem dado e sem bloco; a peça nova de outro marca a janela do dia).
+  `habilidade.py talho ITEM EFEITO chance` (a chance e as tentativas, SEM ROLAR: vai à mesa) e `habilidade.py talho ITEM EFEITO` (o estudo do Risco do Talho: rolagem de verdade, uma vez).
+  `habilidade.py penhor OUVINTE "promessa" [missao=MID]`: o Penhor (a palavra empenhada a quem está aqui; um aberto por pessoa).
+  SÓ O MESTRE: `habilidade.py penhor OUVINTE cumprida|quebrada` (o fecho do penhor: quem ouviu lembra; a cumprida marca).
+  `habilidade.py benze ALVO[,ALVO...]`: o Benzimento (de dia, uma vez; quem está aqui; sem dado e sem bloco; vale um dia).
+  `fala.py praca DEGRAU "o quê" ouvem=PID,PID...|todos [jeito=] [caminho=] conta`, depois sem o `conta`: o pregão da Voz da Praça (um dado só para todos os que ouvem).
+  `oficio.py ajustar ITEM [para=ID] chance`: a conta do ajuste sem abrir nada (os blocos, o teste e as três chances, com a mão de medida e o Ajuste Fino).
+  O cenário da luta (`ato.py luta nova`): `"emboscada": "ID"` (quem armou; com o Passo Manso no Mestre, ela é surpresa na 1ª rodada).
+  Sem comando novo (agem na ação de sempre): o Ajuste Fino (`ajustar`), a Mão de Reparo (`consertar`), o Traço Fiel (a gravação), a Medida Certa (a leva), o Olho de Avaliador (todo `conta` da fala), o Faro de Trilha e a Picada (`caca.py sair`), o Passo Manso (a masmorra), o Olho de Luta (a luta) e o Colher o Jeito (`copia`).
 - A fala (REGRAS 30; a resposta 5a): o teste só no pedido que o jogador declara, em dois passos. `fala.py conta PID DEGRAU [jeito=] [caminho=]` mostra o degrau e a chance, sem rolar
   (vai à mesa, e o jogador decide: a pergunta do turno); `fala.py pede PID DEGRAU "o quê"` só rola o pedido que acabou de ser mostrado (no turno seguinte, depois do código dele,
   roda o `conta` de novo, que não rola nada, e o `pede`). O regateio, a caixa e a missão: `regateia|caixa|missao ... conta`, depois sem o `conta`. SÓ O MESTRE: `fala.py gente PID DEGRAU "o quê"`.

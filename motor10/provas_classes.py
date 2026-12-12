@@ -8,6 +8,9 @@ prova (o provas_mundo.vila, o gera.mundo em memória, ou uma cópia do mundo/ nu
   B0 A LUTA DE SEMPRE · B2 A CATEGORIA NÃO MUDA · B3 O ITEM DECIDE (todos juntos)
   CL1 O DEGRAU NA RÉGUA · CL2 O ITEM DECIDE · CL3 A VARIEDADE · CL4 A SEGUNDA CLASSE · CL5 A OFERTA E A PISTA · CL6 A PROVA · CL7 A ÚNICA E A LENDÁRIA · CL8 O GERADOR
   · CL9 A GENTE · CL10 O VOTO · CL11 AS MEDIDAS · CL12 A MESA
+  (Fase 4, o banco das quinze) CL13 O DEGRAU PELO JOGO: num mundo de prova, só pelo jogo, o Malhador da oferta à Plena, o Temperador do exame à Firmada e o Fiel do Santuário
+  da prova à Firmada · CL14 O TRIBUTO DA SEGUNDA CLASSE: os itens 3 (a marca da cena a uma classe só, na luta e na obra) e 4 (o atributo da segunda, pela subida de verdade).
+  As duas são rápidas (não usam o N) e têm semente própria.
 
 Uso: python3 provas_classes.py [N] [so=CL1,CL4]      N = lutas por linha (padrão 8.000, o do contrato, decidido antes de ver o resultado; também N=8000); as metas de contagem
      têm o tamanho do contrato (1.000 personagens, 20 sementes, um ano)
@@ -1050,6 +1053,295 @@ def _sobe_contadas(E, k, alvo):
             E['relogio']['dia'] += 1; _mestre(E, ef + [['pessoa', 'eu', f'hab.{h}', 'grau', x]])
 
 
+# ---------- CL13 O DEGRAU PELO JOGO (Fase 4, o banco das quinze) ----------
+FORA_DO_JOGO = ('mestre', 'gera', 'entrada')         # os eventos que não são do jogo: depois do nascimento do mundo de prova, nenhum
+
+
+def _mundo_forja(s):
+    """(o CL13) a oficina de prova do provas_oficio: a forja de Treinado (mão 4, Afinidade 75; a oficina, o fogo, a bigorna e a receita de 3), a matéria das obras, um núcleo
+    Único, e Simão (forja na mão 6, quem examina), com quarenta peças da forja de Simão (as que o Ler a Peça lê); depois a entrada 4. Tudo pelo gerador, ao nascer (SÓ NO BANCO); dali
+    em diante, só o jogo → (E, o id do núcleo)"""
+    import provas_oficio as PO
+    E = PO.oficina_de_prova(s, nivel=3, afinidade=75, mao=4, prata=5000, fogo=3, bigorna=3, receita=3)
+    E['mundo']['meta'] = dict(nome='o mundo de prova')          # (como no provas_mercado) o mundo de prova com nome: a notícia corre
+    at = dict(Força=50, Agilidade=50, Vigor=60, Vontade=50, Percepção=50, Afinidade=70)
+    nuc = dict(tipo='nucleo', cat=4, nome='Núcleo Único de prova', dur=[1, 1], dono='eu', onde=None, de='bicho de prova', historia=[])
+    ef = [['pessoa', 'nasce', 'simao', dict(nome='Simão', nivel=40, atributos=at, lugar='vila', moedas=200, maestria={'forja': 6})]]
+    ef += [['pessoa', 'eu', f'carga.metal:{c}', 'soma', q] for c, q in ((0, 60), (1, 300), (2, 3))] + [['item', 'nasce', nuc]]
+    estado.aplica(E, 'gera', ef, onde='vila', texto='o mundo de prova: a matéria, o núcleo Único e Simão, da forja')
+    nid = next(k for k, it in E['itens']['itens'].items() if it.get('nome') == nuc['nome'])
+    pecas = [item('arma', 2 + i % 2, f'Peça de Simão {i + 1}', familia='espada', dono='simao', feito_por='simao') for i in range(40)]
+    estado.aplica(E, 'gera', [['item', 'nasce', x] for x in pecas], onde='vila', texto='as peças de Simão')
+    quieto(estado.entrada, E, '4')
+    return E, nid
+
+
+def _obra13(E, peca, nucleo=None, dados=None):
+    """uma obra inteira pelo jogo: o forjar, e o dia que anda (dormir e comer) até ela fechar. dados: as faces do teste do remate, postas (SÓ NA PROVA: o provas_oficio.com_dados;
+    o remate é o único dado da obra)"""
+    import provas_oficio as PO, oficio
+    R = quieto(oficio.forjar, E, 'eu', peca, nucleo=nucleo); v = 0
+    while not R['fim']:
+        quieto(PO.repousa, E); v += 1
+        with (PO.com_dados(*dados) if dados else contextlib.nullcontext()): R = quieto(oficio.continua, E, 'eu')
+        if v > 400: raise SystemExit('a obra não fecha')
+    return R
+
+
+def _luta_posta(E, B, fim='A', dureza=4, usos=None, cenario=None, feriu=False):
+    """uma luta do personagem com o lado B dado (o luta_fecha a fecha, como no CL6): o fim, a dureza e os usos das habilidades postos à mão; o lado B no chão se o A vence;
+    feriu: quem cai foi ferido pelo personagem (a experiência da luta) (SÓ NO BANCO)"""
+    import ato
+    S = luta.nova([estado.lutador(E, 'eu')], B, quieto=True, inicio='perto'); f = S['L'][0]; f['hab_usos'] = dict(usos or {})
+    if isinstance(f.get('arma'), dict): S.setdefault('usadas', []).append(f['arma']['item'])
+    S['fim'] = fim; S['dureza'] = {'A': dureza, 'B': dureza}
+    if cenario: S['cenario'] = os.path.basename(cenario)
+    for g in S['L'][1:]:
+        if fim == 'A': g['estado'] = 'caido'
+        if feriu: g['feriram'] = [f['nome']]
+    n0 = len(E['_novos']); quieto(ato.luta_fecha, E, S)
+    return [x for e in E['_novos'][n0:] for x in e['efeitos'] if isinstance(x, list)]
+
+
+def _tipos(E, n0): return sorted({e['tipo'] for e in E['_novos'][n0:]})
+
+
+def _cl13_forja(seed):
+    """o Malhador da oferta à Plena, e o Temperador do exame à Firmada: as obras (o dormir e o comer entre os blocos), a Paciência do dia, o Ler a Peça, o exame, o aceito, o degrau"""
+    import provas_oficio as PO, oficio, ato
+    s0 = teste.secrets; teste.secrets = _Dado(seed); R = {}
+    try:
+        E, nid = _mundo_forja(13); n0 = len(E['_novos']); eu = lambda: E['gente']['eu']; cl = lambda: eu().get('classe') or {}
+        gh = lambda k: habilidade.grau_de((eu().get('habilidades') or {}).get(k) or {})
+        k = 0
+        while 'malhador' not in _abertas(E) and k < 60: _obra13(E, PO.espada(0)); k += 1
+        R['oferta'] = (k, E['relogio']['dia'], 'malhador' in _abertas(E))
+        quieto(classe.aceita, E, 'eu', 'malhador', 'aceito')
+        k = 0
+        while (cl().get('degrau') or 0) < 1 and k < 60:
+            _obra13(E, PO.espada(1)); k += 1
+            if not classe._degrau_falta(E, 'eu')[1]: quieto(classe.degrau, E, 'eu')
+        R['firmada'] = (k, E['relogio']['dia'], cl().get('chave') == 'malhador' and cl().get('degrau') == 1)
+        alvo = TC.grau_degrau(TC.CLASSES['malhador'], 'malho_quente', 2); k = 0
+        while gh('malho_quente') < alvo and k < 150: _obra13(E, PO.espada(1)); k += 1
+        R['malho'] = (k, E['relogio']['dia'], gh('malho_quente') >= alvo)
+        F = _obra13(E, PO.espada(4), nucleo=nid, dados=([20, 20, 10], [20, 5]))
+        ev = next((e for e in reversed(E['_novos']) if any(isinstance(x, list) and x[:3] == ['pessoa', 'eu', 'marca.feito_classe'] for x in e['efeitos'])), None)
+        fc = (eu().get('marca') or {}).get('feito_classe') or {}
+        junto = bool(ev) and any(isinstance(x, list) and x[:2] == ['mundo', 'noticias'] for x in ev['efeitos'])      # a notícia da obra no mesmo evento do feito
+        r_plena = _sai(classe.degrau, E, 'eu')
+        R['plena'] = (F.get('fim'), E['relogio']['dia'], fc.get('dureza_max'), bool(fc.get('noticia')), junto, r_plena is None and cl().get('degrau') == 2)
+        # o Temperador: a peça Incomum da própria forja, com um efeito escolhido; o exame diante de Simão; a oferta no fim do bloco; o aceito; os dias de trabalho
+        iid = next(k_ for k_, it in E['itens']['itens'].items() if it.get('dono') == 'eu' and it.get('feito_por') == 'eu' and it.get('cat', 0) >= 1 and it.get('efeitos_livres'))
+        quieto(oficio.efeito, E, 'eu', iid, 'auto'); r_ex = _sai(classe.exame, E, 'eu', 'temperador', 'simao', iid)
+        quieto(ato.passa, E, 'eu', 1, 'esperar'); aberta = 'temperador' in _abertas(E)
+        quieto(classe.aceita, E, 'eu', 'temperador', 'aceito')
+        livres = [k_ for k_, it in E['itens']['itens'].items() if it.get('dono') == 'simao']; lidas = dias = 0
+        while (cl().get('degrau') or 0) < 1 and dias < 60:
+            dia = E['relogio']['dia']
+            if (eu().get('marca') or {}).get('paciencia') != dia: quieto(habilidade.de_dia, E, 'eu', 'paciencia')
+            for _ in range(3):
+                if livres: quieto(habilidade.le, E, 'eu', livres.pop(0)); lidas += 1
+            _obra13(E, PO.espada(1))
+            if not classe._degrau_falta(E, 'eu')[1]: quieto(classe.degrau, E, 'eu')
+            while E['relogio']['dia'] == dia: quieto(PO.repousa, E)
+            dias += 1
+        R['temperador'] = (r_ex is None and aberta, dias, lidas, E['relogio']['dia'], cl().get('chave') == 'temperador' and cl().get('degrau') == 1)
+        R['linha'] = classe.linha(E, 'eu').strip()
+        R['tipos'] = _tipos(E, n0); R['valida'] = estado.valida(E)
+    finally: teste.secrets = s0
+    return R
+
+
+def _cl13_fiel(seed):
+    """o Fiel do Santuário da prova à Firmada: a prova declarada com o cenário da cripta (o morto, sem vida), a luta dele, a oferta, o aceito com o voto; as lutas do dia (o Golpe
+    de Voto e a Chama de Voto), a conversa e o Penhor cumprido; o degrau"""
+    import provas_mundo as PM, ato, fala
+    s0 = teste.secrets; teste.secrets = _Dado(seed); luta.semente(seed); pasta = tempfile.mkdtemp(prefix='m10_cl13_'); R = {}
+    try:
+        E = PM.vila(14, 3000); E['mundo']['meta'] = dict(nome='o mundo de prova')
+        at = dict(Força=50, Agilidade=50, Vigor=50, Vontade=50, Percepção=50, Afinidade=50)
+        estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.fé', 'poe', 4], ['pessoa', 'eu', 'maestria.espada', 'poe', 4],
+                                  ['pessoa', 'nasce', 'irene', dict(nome='Irene', nivel=20, atributos=at, lugar='vila', moedas=50)]], onde='vila', texto='o mundo de prova: a fé, a espada e Irene')
+        quieto(estado.entrada, E, '4'); n0 = len(E['_novos']); eu = lambda: E['gente']['eu']; cl = lambda: eu().get('classe') or {}
+        arq = _cenario(pasta, 'cripta.json', [dict(nome='o Morto da Cripta', nivel=30, tracos=['sem vida'], veste=dict(arma=['espada', 'Raro'], armadura=['malha', 'Raro']))])
+        ch = classe.prova_chance(E, 'eu', 'fiel_santuario', None, arq)
+        r_pv = _sai(classe.prova, E, 'eu', 'fiel_santuario', None, None, arq)
+        _luta_posta(E, [ato.lutador_do_cenario(E, d) for d in ato.cenario(arq)['B']], cenario=arq)
+        aberta = 'fiel_santuario' in _abertas(E)
+        r_ac = _sai(classe.aceita, E, 'eu', 'fiel_santuario', 'aceito', 'escudo'); dias = 0
+        while (cl().get('degrau') or 0) < 1 and dias < 30:
+            dia = E['relogio']['dia']
+            _luta_posta(E, [gente('Ari')], usos={'golpe_voto': 3, 'chama_voto': 3})
+            try: quieto(fala.conta_pedido, E, 'eu', 'irene', 'grande', 'firme'); quieto(fala.pede, E, 'eu', 'irene', 'grande', 'um favor grande', 'firme')
+            except SystemExit: pass
+            quieto(habilidade.penhor, E, 'eu', 'irene', 'trazer o sal'); quieto(habilidade.penhor, E, 'eu', 'irene', fecha='cumprida')
+            if not classe._degrau_falta(E, 'eu')[1]: quieto(classe.degrau, E, 'eu')
+            while E['relogio']['dia'] == dia: quieto(ato.dormir, E, 'eu', 3, para=False)
+            while eu()['corpo']['fome'] >= 2: quieto(ato.comer, E, 'eu')
+            dias += 1
+        R['prova'] = (ch[1], r_pv is None, aberta, r_ac is None)
+        R['fiel'] = (dias, E['relogio']['dia'], cl().get('chave') == 'fiel_santuario' and cl().get('degrau') == 1)
+        R['linha'] = classe.linha(E, 'eu').strip(); R['tipos'] = _tipos(E, n0); R['valida'] = estado.valida(E)
+    finally:
+        teste.secrets = s0; shutil.rmtree(pasta, ignore_errors=True)
+    return R
+
+
+def cl13(n):
+    A = _cl13_forja(1300); C = _cl13_fiel(1310)
+    fora = sorted((set(A['tipos']) | set(C['tipos'])) & set(FORA_DO_JOGO))
+    of, fi, ma, pl, te, pv, fl = A['oferta'], A['firmada'], A['malho'], A['plena'], A['temperador'], C['prova'], C['fiel']
+    ok = (of[2] and fi[2] and ma[2] and pl[0] == 'acertou' and pl[2] == TC.PLENA['dureza'] and pl[3] and pl[4] and pl[5] and te[0] and te[4]
+          and all(pv[1:]) and fl[2] and not fora and not A['valida'] and not C['valida'])
+    s_ = lambda b: 'sim' if b else 'NÃO'
+    return [("CL13 O DEGRAU PELO JOGO (Fase 4): num mundo de prova, só pelo jogo (nenhum evento do Mestre depois do nascimento), o Malhador da oferta à Plena (o feito de dureza 5 "
+             "que vira notícia: a obra Única, a notícia dela no mesmo evento), o Temperador do exame à Firmada e o Fiel do Santuário da prova à Firmada; o estado inteiro",
+             f"o Malhador: a oferta depois de {of[0]} obras Comuns (Dia {of[1]}): {s_(of[2])}; Firmada depois de {fi[0]} Incomuns (Dia {fi[1]}): {s_(fi[2])}; o Malho Quente no "
+             f"{H.GRAUS[TC.grau_degrau(TC.CLASSES['malhador'], 'malho_quente', 2)]} depois de {ma[0]} obras (Dia {ma[1]}): {s_(ma[2])}; a obra Única (as faces do remate postas, SÓ NA PROVA): "
+             f"{pl[0]} no Dia {pl[1]}, o feito de dureza {pl[2]} que vira notícia: {s_(pl[3])}, a notícia da obra no mesmo evento: {s_(pl[4])}; Plena: {s_(pl[5])} · o Temperador: o exame "
+             f"diante de Simão e a oferta: {s_(te[0])}; Firmada em {te[1]} dias de trabalho (a Paciência acesa, {te[2]} peças lidas, uma obra por dia; Dia {te[3]}): {s_(te[4])} "
+             f"({A['linha'][:170]}) · o Fiel do Santuário: a chance mostrada ({pv[0]}), a prova declarada com o cenário: {s_(pv[1])}, a luta dele abre a oferta: {s_(pv[2])}, o aceito "
+             f"com o voto: {s_(pv[3])}; Firmada em {fl[0]} dias (as lutas do dia, a conversa e o Penhor cumprido; Dia {fl[1]}): {s_(fl[2])} ({C['linha'][:150]}) · os eventos depois "
+             f"do nascimento: {', '.join(sorted(set(A['tipos']) | set(C['tipos'])))}; fora do jogo: {', '.join(fora) if fora else 'nenhum'}; o estado inteiro: "
+             f"{s_(not A['valida'] and not C['valida'])} (as lutas com o fim e a dureza postos, como no CL6)", ok)]
+
+
+# ---------- CL14 O TRIBUTO DA SEGUNDA CLASSE (os itens 3 e 4) ----------
+def _aprende_b(E, k, origem, grau=0, marcas=None):
+    """(SÓ NO BANCO) a habilidade posta pela mão do Mestre: a origem, o grau e as marcas"""
+    _mestre(E, [['pessoa', 'eu', 'habilidade', 'aprende', dict(chave=k, origem=origem, **({'grau': grau} if grau else {}))]], f'{habilidade.nome(k)} de prova')
+    falta = (marcas or 0) - E['gente']['eu']['habilidades'][k].get('marcas', 0)
+    if falta > 0: _mestre(E, [['pessoa', 'eu', f'hab.{k}', 'soma', falta]], 'as marcas de prova')
+
+
+def _mundo_tributo(s, seg='sanhudo', voto2='nao_recua', forca=None):
+    """(o CL14) a vila de prova: o Fiel do Santuário Pleno (o voto do escudo) e a segunda classe (seg), postos pelo Mestre (SÓ NO BANCO: o tributo é o que se mede); as
+    assinaturas: o Golpe de Voto no Perito com as marcas do Mestre (sem feito), a Chama de Voto no Adepto, as da segunda no Adepto; o Tranco (de um mestre, não é assinatura) no
+    Adepto. forca: a Força posta ao nascer (o teto 100)"""
+    E = _mundo_vila(s)
+    if forca is not None: E['gente']['eu']['atributos']['Força'] = forca          # (o gerador: o atributo não tem verbo no gravador)
+    _mestre(E, [['pessoa', 'eu', 'maestria.fé', 'poe', 4], ['pessoa', 'eu', 'maestria.espada', 'poe', 6],
+                ['pessoa', 'eu', 'classe', 'toma', dict(chave='fiel_santuario', via='gera', voto='escudo')], ['pessoa', 'eu', 'classe', 'degrau', 1], ['pessoa', 'eu', 'classe', 'degrau', 2]],
+            'o Fiel do Santuário Pleno de prova')
+    if seg: _mestre(E, [['pessoa', 'eu', 'classe2', 'toma', dict(chave=seg, via='gera', voto=voto2)]], 'a segunda classe de prova')
+    p = E['gente']['eu']
+    _aprende_b(E, 'golpe_voto', 'classe:fiel_santuario', 3, habilidade.pede_marcas(p, 'golpe_voto', 4))
+    _aprende_b(E, 'chama_voto', 'classe:fiel_santuario', 2)
+    for h in (TC.CLASSES[seg]['assin'] if seg else ()):
+        if not TC.propria_solta((h, H.HABILIDADES[h])): _aprende_b(E, h, f'classe:{seg}', 2)
+    _aprende_b(E, 'tranco', 'mestre', 2)
+    return E
+
+
+def _marcas_de(efs, k): return sum(x[4] for x in efs if len(x) == 5 and x[:3] == ['pessoa', 'eu', f'hab.{k}'] and x[3] == 'soma')
+
+
+def _obra_tributo(seg):
+    """(o item 3 na obra: o habilidade.marca_obra, no evento do remate) a oficina do CL13 com o Mestre de Molde Pleno (a Têmpera Certa no Perito, que vale fora do teto) e, se
+    seg, a Insone da Forja de segunda (o Malho Quente e a Paciência no Adepto), postos pelo Mestre (SÓ NO BANCO); a Paciência e a Têmpera acesas, uma obra Incomum pelo jogo, com o
+    mesmo dado → (os efeitos das habilidades na obra, o estado inteiro)"""
+    import provas_oficio as PO
+    s0 = teste.secrets; teste.secrets = _Dado(1401)
+    try:
+        E, _ = _mundo_forja(13)
+        _mestre(E, [['pessoa', 'eu', 'classe', 'toma', dict(chave='mestre_molde', via='gera', voto=None)], ['pessoa', 'eu', 'classe', 'degrau', 1], ['pessoa', 'eu', 'classe', 'degrau', 2]],
+                'o Mestre de Molde Pleno de prova')
+        _aprende_b(E, 'tempera_certa', 'classe:mestre_molde', 3)
+        if seg:
+            _mestre(E, [['pessoa', 'eu', 'classe2', 'toma', dict(chave='insone_forja', via='gera', voto=None)]], 'a Insone da Forja de segunda, de prova')
+            for k in ('malho_quente', 'paciencia'): _aprende_b(E, k, 'classe:insone_forja', 2)
+        for k in ('paciencia', 'tempera_certa'):
+            if k in E['gente']['eu']['habilidades']: quieto(habilidade.de_dia, E, 'eu', k)
+        n0 = len(E['_novos']); _obra13(E, PO.espada(1))
+        return [x for e in E['_novos'][n0:] for x in e['efeitos'] if isinstance(x, list) and len(x) == 5 and str(x[2]).startswith('hab.')], not estado.valida(E)
+    finally: teste.secrets = s0
+
+
+def _sobe_dias(E, dias):
+    """(o item 4) um dia de luta por subida: a luta vencida contra três que o personagem feriu (40 de experiência cada, pela régua; o teto do evento e do dia, 100: um nível), e
+    o dia que anda → [(o nível, a Força, a Afinidade, os pontos por pôr, marca.tributo_pontos, marca.par)]. A dureza 2: a vencida de dureza 4 acenderia a classe apagada (a
+    penitência da luta), e a apagada é uma das conferências"""
+    import ato
+    out = []
+    for _ in range(dias):
+        dia = E['relogio']['dia']; _luta_posta(E, [gente(x) for x in ('Ari', 'Bia', 'Cid')], dureza=2, feriu=True)
+        p = E['gente']['eu']; mk = p.get('marca') or {}
+        out.append((p['nivel'], p['atributos']['Força'], p['atributos']['Afinidade'], p.get('pontos', 0), mk.get('tributo_pontos'), [list(y) for y in mk.get('par') or []]))
+        while E['relogio']['dia'] == dia: quieto(ato.dormir, E, 'eu', 3, para=False)
+        while E['gente']['eu']['corpo']['fome'] >= 2: quieto(ato.comer, E, 'eu')
+    return out
+
+
+def cl14(n):
+    import copy as cp, nivel
+    s0 = teste.secrets; teste.secrets = _Dado(1400); luta.semente(1400); ok = {}; L = []
+    try:
+        # O ITEM 3, na luta (o habilidade.volta, no evento da luta): a marca da cena às assinaturas da classe mais usada; no empate, a primeira; a que não é assinatura, sempre
+        E0 = _mundo_tributo(14); g = lambda E_, k: habilidade.grau_de(E_['gente']['eu']['habilidades'][k])
+        mc = lambda E_, k, u, d=4: habilidade.marca_cena(d, u, True, k, g(E_, k))
+        cenas = (('a segunda mais usada', {'golpe_voto': 1, 'sanha': 2, 'tranco': 1}, ('golpe_voto',)),
+                 ('a primeira mais usada', {'golpe_voto': 2, 'chama_voto': 1, 'sanha': 2}, ('sanha',)),
+                 ('o empate (fica a primeira)', {'golpe_voto': 2, 'sanha': 2}, ('sanha',)),
+                 ('só a segunda', {'sanha': 3, 'tranco': 1}, ()),
+                 ('só a primeira', {'golpe_voto': 1, 'chama_voto': 2}, ()))
+        certas = 0; diz = []
+        for nm_, u, cortadas in cenas:
+            E = cp.deepcopy(E0); efs = _luta_posta(E, [gente('Ari')], usos=u)
+            dadas = {k: _marcas_de(efs, k) for k in u}; quer = {k: 0 if k in cortadas else mc(E0, k, u[k]) for k in u}
+            certas += dadas == quer and all(quer[k] > 0 for k in u if k not in cortadas) and not estado.valida(E)
+            diz.append(f"{nm_}: {', '.join(f'{habilidade.nome(k)} {v}' for k, v in dadas.items())}")
+        ok['luta'] = certas == len(cenas)
+        L.append(f"o item 3 na luta (dureza 4, vencida; o Fiel do Santuário e o Sanhudo de segunda): {certas} de {len(cenas)} cenas certas ({'; '.join(diz)})")
+        # o feito não é cortado: a luta de dureza 5 vencida com o Golpe de Voto (do lado menos usado), com as marcas do Mestre já feitas: sem marca, com o feito
+        E = cp.deepcopy(E0); efs = _luta_posta(E, [gente('Ari')], dureza=5, usos={'golpe_voto': 1, 'sanha': 2})
+        fe = [x for x in efs if len(x) == 5 and x[:4] == ['pessoa', 'eu', 'hab.golpe_voto', 'feito']]
+        ok['feito'] = _marcas_de(efs, 'golpe_voto') == 0 and len(fe) == 1 and _marcas_de(efs, 'sanha') == mc(E0, 'sanha', 2, 5) and not estado.valida(E)
+        L.append(f"o feito não é cortado (dureza 5): o Golpe de Voto sem marca e com o feito: {'sim' if ok['feito'] else 'NÃO'}")
+        # a segunda apagada (o voto quebrado), ou uma classe só: nada sai; a luta marca como sempre
+        E = cp.deepcopy(E0); _mestre(E, [['pessoa', 'eu', 'classe2', 'apaga', dict(dia=E['relogio']['dia'], motivo='a prova')]])
+        ap = habilidade.tributo_fora(E['gente']['eu'], {'golpe_voto': 1, 'sanha': 2}); efs = _luta_posta(E, [gente('Ari')], usos={'golpe_voto': 1, 'tranco': 1})
+        E1 = _mundo_tributo(14, seg=None); efs1 = _luta_posta(E1, [gente('Ari')], usos={'golpe_voto': 1, 'chama_voto': 2, 'tranco': 1})
+        ok['sem_tributo'] = (not ap and _marcas_de(efs, 'golpe_voto') == mc(E0, 'golpe_voto', 1) and not habilidade.tributo_fora(E1['gente']['eu'], {'golpe_voto': 1, 'chama_voto': 2})
+                             and all(_marcas_de(efs1, k) == mc(E1, k, u) for k, u in (('golpe_voto', 1), ('chama_voto', 2), ('tranco', 1))) and not estado.valida(E) and not estado.valida(E1))
+        L.append(f"a segunda apagada, ou uma classe só: nada sai: {'sim' if ok['sem_tributo'] else 'NÃO'}")
+        # o item 3 na obra: a Têmpera Certa (do Mestre de Molde, a primeira) e o Malho Quente e a Paciência (da Insone da Forja, a segunda, mais usada): a Têmpera é gasta, sem marca
+        (e2, v2), (e1, v1) = _obra_tributo(True), _obra_tributo(False); usada = lambda efs: any(x[2] == 'hab.tempera_certa' and x[3] == 'usada' for x in efs)
+        ok['obra'] = (_marcas_de(e2, 'tempera_certa') == 0 and usada(e2) and _marcas_de(e2, 'malho_quente') > 0 and _marcas_de(e2, 'paciencia') > 0
+                      and _marcas_de(e1, 'tempera_certa') > 0 and usada(e1) and v1 and v2)
+        L.append(f"o item 3 na obra (o Mestre de Molde e a Insone da Forja de segunda): a Têmpera Certa gasta e sem marca ({_marcas_de(e2, 'tempera_certa')}; sem a segunda, "
+                 f"{_marcas_de(e1, 'tempera_certa')}), o Malho Quente {_marcas_de(e2, 'malho_quente')}, a Paciência {_marcas_de(e2, 'paciencia')}: {'sim' if ok['obra'] else 'NÃO'}")
+        # O ITEM 4, pela subida de verdade (a experiência da luta; um nível por dia, o teto do dia): o Sanhudo leva a Força, o 2º e o 4º ponto, primeiro e sozinho (no jogador, sem a ordem)
+        E = cp.deepcopy(E0); f0 = E['gente']['eu']['atributos']['Força']; nv0 = E['gente']['eu']['nivel']; s4 = _sobe_dias(E, 4)
+        par = list(nivel.par_de(nivel.caminho_da_arma('espada')))
+        forca = [x[1] - f0 for x in s4]; conta = [x[4] for x in s4]; pend = [x[3] for x in s4]
+        ok['sanhudo'] = ([x[0] - nv0 for x in s4] == [1, 2, 3, 4] and forca == [0, 1, 1, 2] and conta == [1, 2, 3, 4] and pend == [1, 1, 2, 2]
+                         and all(y == par for y in s4[-1][5]) and nivel.postos(E['gente']['eu']).get('Força', 0) == 2 and not estado.valida(E))
+        L.append(f"o item 4 (o Sanhudo, a Força): quatro subidas pela luta; a Força +{'/+'.join(map(str, forca))}, a conta {conta}, os pontos do par por pôr {pend}: "
+                 f"{'sim' if ok['sanhudo'] else 'NÃO'}")
+        # o Marcador leva a Afinidade; a segunda que a tabela não escreve (o Malheiro), a apagada e a classe só: nada vai ao tributo
+        Em = _mundo_tributo(14, seg='marcador', voto2=None); a0 = Em['gente']['eu']['atributos']['Afinidade']; sm = _sobe_dias(Em, 2)
+        ok['marcador'] = [x[2] - a0 for x in sm] == [0, 1] and [x[4] for x in sm] == [1, 2] and not estado.valida(Em)
+        nada = []
+        for nm_, Ex in (('o Malheiro', _mundo_tributo(14, seg='malheiro', voto2=None)), ('a apagada', cp.deepcopy(E0)), ('a classe só', _mundo_tributo(14, seg=None))):
+            if nm_ == 'a apagada': _mestre(Ex, [['pessoa', 'eu', 'classe2', 'apaga', dict(dia=Ex['relogio']['dia'], motivo='a prova')]])
+            fx = Ex['gente']['eu']['atributos']['Força']; sx = _sobe_dias(Ex, 2)
+            nada.append(nivel.tributo_atributo(Ex['gente']['eu']) is None and all(x[4] is None for x in sx) and sx[-1][1] == fx and sx[-1][3] == 2
+                        and all(y == par for y in sx[-1][5]) and not estado.valida(Ex))
+        ok['nada'] = all(nada)
+        # o teto 100: a Força em 100, o ponto do tributo fica no par do caminho (não se perde); a conta anda
+        Et = _mundo_tributo(14, forca=100); st = _sobe_dias(Et, 2)
+        ok['teto'] = st[-1][1] == 100 and [x[4] for x in st] == [1, 2] and st[-1][3] == 2 and all(y == par for y in st[-1][5]) and not estado.valida(Et)
+        L.append(f"o Marcador leva a Afinidade (+{'/+'.join(str(x[2] - a0) for x in sm)}): {'sim' if ok['marcador'] else 'NÃO'}; o Malheiro de segunda, a segunda apagada e a "
+                 f"classe só: nada ao tributo ({', '.join('sim' if x else 'NÃO' for x in nada)}); a Força em 100: o ponto fica no par ({'sim' if ok['teto'] else 'NÃO'})")
+    finally: teste.secrets = s0
+    falhas = [k for k, v in ok.items() if not v]
+    return [("CL14 O TRIBUTO DA SEGUNDA CLASSE (Fase 4, os itens 3 e 4): a marca da cena (a luta e a obra) vai às assinaturas da classe mais usada nela (no empate, a primeira; a que não é "
+             "assinatura, sempre; o feito não é cortado; com a segunda apagada ou uma classe só, nada sai); metade dos pontos de subida desde a segunda vai ao atributo dela (o "
+             "Sanhudo, a Força; o Marcador, a Afinidade), primeiro e sozinho, e o que o teto não leva fica no par; a classe que a tabela não escreve, a apagada e a classe só: nada",
+             f"{sum(ok.values())} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)})" if falhas else '') + f"; {'; '.join(L)}", not falhas)]
+
+
 # ---------- B0, B2, B3 ----------
 def b0(n):
     """B0 A LUTA DE SEMPRE (fase 4): as lutas de hoje, sem nada novo (gente, bichos e magia, ao acaso, com semente fixa), no motor de antes da fase 4 (B0_REF) e no de agora,
@@ -1119,7 +1411,7 @@ def b3(n):
 
 
 METAS = (('B0', b0), ('CL1', cl1), ('CL2', cl2), ('CL3', cl3), ('CL4', cl4), ('CL5', cl5), ('CL6', cl6), ('CL7', cl7), ('CL8', cl8), ('CL9', cl9), ('CL10', cl10), ('CL11', cl11),
-         ('CL12', cl12), ('B2', b2), ('B3', b3))
+         ('CL12', cl12), ('CL13', cl13), ('CL14', cl14), ('B2', b2), ('B3', b3))
 
 
 def main(a=None):
@@ -1127,7 +1419,7 @@ def main(a=None):
     n = next((int(x.split('=', 1)[1]) for x in a if x.startswith('N=')), None) or next((int(x) for x in a if x.isdigit()), N_PADRAO)
     so = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('so=')), None)
     os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(prefix='m10_classes_')          # os mundos de prova: numa pasta de rascunho (nada toca um save de verdade)
-    print(f'BANCO DAS CLASSES (a parte 2, fase 4: B0, B2, B3, CL1 a CL12) · {n} lutas por linha (decidido antes de ver o resultado)\n', flush=True)
+    print(f'BANCO DAS CLASSES (a parte 2, fase 4: B0, B2, B3, CL1 a CL14) · {n} lutas por linha (decidido antes de ver o resultado)\n', flush=True)
     ok = tot = nao = 0
     for nome_, f in METAS:
         if so and nome_ not in so: continue
