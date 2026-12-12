@@ -71,6 +71,8 @@ CAT_FERRAMENTA_MESTRE = 5   # (o conserto da fase 4) a ferramenta do mestre que 
 # de batalhar); quem tem família no lugar recusa a classe que o leva embora (o voto da Estrada, o fardo da estrada)
 NPC_ACEITA = 0.9
 NPC_ACEITA_RIVAL_SEM_LUTA = 0.25
+CAMPOS_LUTA_RIVAL = ('batalhar',)
+CAMPOS_LUTA_TRADICAO = ('lançar', 'curar')     # (o Mestre decidiu, junção da fase 4) o rival de tradição luta lançando e curando
 NPC_ACEITA_FAMILIA_ESTRADA = 0.1
 GRUPO = {c: ('mao' if c in TT.MAOS else 'tradicao' if c in TT.TRADICOES else 'oficio') for c in TT.CAMINHOS}
 ARMAS = tuple(TT.MAOS)      # ('fio', 'haste', 'peso', 'tiro')

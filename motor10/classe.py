@@ -348,7 +348,10 @@ def npc_aceita(E, pid, chave):
     sem o campo de batalhar); quem tem família viva no lugar recusa mais a classe que o leva embora. A semente conta as recusas: a oferta que volta pode ter outra resposta → True"""
     import gente
     p = E['gente'][pid]; r = rec(E, chave) or {}; ch = TC.NPC_ACEITA
-    if p.get('rival') and 'batalhar' not in (r.get('campos') or ()): ch = TC.NPC_ACEITA_RIVAL_SEM_LUTA
+    # (o Mestre decidiu, junção da fase 4) o rival de tradição (o mago e o clérigo aventureiros: o caminho dele é a tradição) luta lançando e curando: para ele, a classe
+    # de lançar ou de curar sobe a conta como a de batalhar. Antes, os 7 rivais que lançam recusavam 3 em 4 das classes da própria tradição
+    luta = set(TC.CAMPOS_LUTA_RIVAL) | (set(TC.CAMPOS_LUTA_TRADICAO) if TC.GRUPO.get(_caminho_papel(p)) == 'tradicao' else set())
+    if p.get('rival') and not (luta & set(r.get('campos') or ())): ch = TC.NPC_ACEITA_RIVAL_SEM_LUTA
     if 'estrada' in (r.get('voto') or ()) or chave in LEVA_EMBORA:
         aqui = estado.onde(E, pid)
         if any(estado.onde(E, q) == aqui for q in gente.parentes(E, pid)): ch = min(ch, TC.NPC_ACEITA_FAMILIA_ESTRADA)

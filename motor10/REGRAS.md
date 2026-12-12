@@ -2977,7 +2977,7 @@ Os números por grau estão no `tabelas_habilidades.py` (e no `habilidade.py ver
 - A validação confere a chave no catálogo, o grau e a origem (o teto dela; o apelão só de legado ou classe), o teto do talento, o feito do Mestre e do Grão-Mestre, as 6 vagas, as marcas de zero para cima, as 3 cópias, o escrito e o legado do item.
 
 ### 29.10 A mesa
-- Em "Você", a linha das habilidades (`habilidade.py mao`; a 🛠️ do turno): "HABILIDADES (3 de 6 vagas): **O Malho Quente** Aprendiz, 18 de 30 marcas (calor até 2: prumo 1 agora) · **A Sanha** Iniciante, 6 de 10 marcas (de luta: pronta) · ..." e o que trava ("tem as marcas para Mestre; falta o feito"). A de luta diz "gasta nesta luta" com a luta aberta; a de dia, "acesa hoje" (a Paciência, a Têmpera Certa) ou "usada hoje"; e a conversa aberta, "esta cena: +N" (as marcas que ela já deu).
+- Em "Você", a linha das habilidades (`habilidade.py mao`; a 🛠️ do turno): "HABILIDADES (3 de 6 vagas): **O Malho Quente** Aprendiz, 18 de 30 marcas (calor 2 de 2: prumo 1 agora) · **A Sanha** Iniciante, 6 de 10 marcas (de luta: pronta) · ..." e o que trava ("tem as marcas para Mestre; falta o feito"). A de luta diz "gasta nesta luta" com a luta aberta; a de dia, "acesa hoje" (a Paciência, a Têmpera Certa) ou "usada hoje"; e a conversa aberta, "esta cena: +N" (as marcas que ela já deu).
 - A subida aparece na saída do ato; o estalo, como "algo acendeu em ...".
 
 ### 29.11 As assinaturas de ofício e de fala (a parte 2, fase 4)

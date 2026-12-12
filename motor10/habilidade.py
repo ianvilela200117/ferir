@@ -1870,7 +1870,7 @@ def _linha_hab(E, p, pid, k, reg, fl=None):
         t += f" ({max(0, q - gastos)} de {q} d{l})"
     if k == 'malho_quente':
         mq = mk.get('malho') or {}; calor = mq.get('calor', 0) if mq.get('dia') == dia else 0
-        t += f" (calor até {H.num('malho_quente', 'calor', gr)}: prumo {calor // H.MALHO_PRUMO}{' agora' if calor else ''})"
+        t += f" (calor {calor} de {H.num('malho_quente', 'calor', gr)}: prumo {calor // H.MALHO_PRUMO} agora)"     # (o Mestre decidiu, junção da fase 4) antes: "(calor até 2: prumo 0)"
     if k == 'fio_conversa':
         fc = mk.get('fio') or {}; fios = fc.get('n', 0) if fc.get('dia') == dia and fc.get('lugar') == p['lugar'] else 0
         t += f" (fios {fios} de {H.num('fio_conversa', 'fios', gr)}" + ''.join('; ' + x for x in extra) + ')'; extra = []
