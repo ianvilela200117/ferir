@@ -8,6 +8,9 @@ A SUBIDA: 1 ponto de atributo (com o Sangue Largo, 2, até +20 a mais na vida) e
   o jogador deixa uma ORDEM QUE VALE SEMPRE (`nivel.py par forja=Vigor fio=Força`) e a mesa só relata; sem ordem, vira pergunta na MESA (`nivel.py poe ATRIBUTO`).
   A METADE: nenhum atributo leva mais da metade dos pontos de subida (os dois primeiros são livres). O TETO: a subida não leva atributo acima de 100. O NPC põe pelo molde.
   A LEI DO VALOR NÃO VÊ A SUBIDA: a Afinidade que entra na forja e no couro é a de antes (os pontos de subida moram em marca.postos).
+  (A parte 2, fase 4) O TRIBUTO DA SEGUNDA CLASSE: com a segunda classe acesa que escreve um atributo (tabelas_classes.ATRIBUTO_SEGUNDA: o Sanhudo, Força; o Marcador, Afinidade),
+  metade dos pontos de subida ganhos desde que ela paga o tributo (o 2º, o 4º...) vai a ele: o ponto [ATRIBUTO] entra na fila do par e vai primeiro, sozinho (no jogador também,
+  sem a ordem); o que a metade ou o teto 100 não deixam fica no par do caminho (marca.tributo_pontos conta os pontos).
 
 Uso (o personagem, ou quem=ID):
   python3 nivel.py ver                          o nível, a experiência, os pontos por pôr e a ordem do par
@@ -161,12 +164,39 @@ def sobe(E, pid, caminho, maior_feito=0, ja=()):
     if sl and k > TD.PONTOS_NIVEL:
         ef.append(['pessoa', pid, 'marca.raro_n', 'poe', n_sl + 1])
         if not mk.get('raro_visto'): ef.append(['pessoa', pid, 'marca.raro_visto', 'poe', dia])
-    par = par_de(caminho); pr0 = _sim(p, list(ja), pid)[3]
-    ef += [['pessoa', pid, 'pontos', 'soma', k], ['pessoa', pid, 'marca.par', 'poe', pr0 + [list(par) if par else ['*']] * k]]
+    par = par_de(caminho); at0, po0, _, pr0 = _sim(p, list(ja), pid)
+    a2, nt, conta2 = tributo(p, k, at0, po0, pr0)          # (a parte 2, fase 4) o tributo da segunda classe: metade dos pontos vai ao atributo escrito nela
+    ef += [['pessoa', pid, 'pontos', 'soma', k], ['pessoa', pid, 'marca.par', 'poe', pr0 + [[a2]] * nt + [list(par) if par else ['*']] * (k - nt)]]
+    if a2: ef.append(['pessoa', pid, 'marca.tributo_pontos', 'poe', conta2])
     d_sl = TD.RAROS['sangue_largo']['desperta']                # (o conserto da fase 3) o Sangue Largo desperto: N níveis fechados, do nível `desde` em diante, por feito do dobro
     if not raro(p) and nv_antes >= d_sl.get('desde', 0) and maior_feito >= 2 * nv_antes: ef += dons.desperta(E, pid, 'nivel_dobro', 1, ja=list(ja) + ef)
     ef += _poe_sozinho(E, pid, caminho, k, ja=list(ja) + ef)
     return ef
+
+
+def tributo_atributo(p):
+    """(a parte 2, fase 4) O TRIBUTO DA SEGUNDA CLASSE, o item 4 (DESENHO 8.3; D5 2.5): o atributo escrito na segunda classe acesa (tabelas_classes.ATRIBUTO_SEGUNDA: a Força
+    do Sanhudo, a Afinidade do Marcador), ou None (sem a segunda classe, com ela apagada, ou com a classe que a tabela ainda não escreve: aí nada muda)"""
+    import tabelas_classes as TC
+    c2 = p.get('classe2')
+    if not isinstance(c2, dict) or not c2.get('chave') or c2.get('apagada'): return None
+    a = TC.ATRIBUTO_SEGUNDA.get(c2['chave'])
+    return a if a in ATRS else None
+
+
+def tributo(p, k, at, po, pr):
+    """o tributo nesta subida de k pontos: (o atributo, quantos dos k pontos vão a ele, a conta nova de marca.tributo_pontos), ou (None, 0, None). A conta conta os pontos
+    ganhos desde que a segunda classe paga o tributo; a metade deles (o 2º, o 4º...; com o Sangue Largo, um de cada subida) vai ao atributo, se ele os leva (o teto 100 e a metade,
+    contando os do tributo que ainda esperam). O que não cabe fica no par do caminho (o ponto não se perde) e a mesa diz por quê"""
+    a2 = tributo_atributo(p)
+    if not a2: return None, 0, None
+    n0 = _m(p).get('tributo_pontos'); n0 = n0 if isinstance(n0, int) and not isinstance(n0, bool) and n0 >= 0 else 0
+    quer = (n0 + k) // 2 - n0 // 2; ja = sum(1 for y in pr if y == [a2]); n = 0
+    while n < quer and at.get(a2, 0) + ja + n + 1 <= TD.TETO_ATRIBUTO and TD.metade_ok(po, a2, ja + n + 1): n += 1
+    return a2, n, n0 + k
+
+
+def _e_tributo(y): return len(y) == 1 and y != ['*']          # o ponto por pôr do tributo: [ATRIBUTO] (o do par tem dois; o de qualquer atributo, ['*'])
 
 
 def _pv(pid, n): return [['pessoa', pid, 'pv', 'soma', n]] if n > 0 else []
@@ -187,7 +217,8 @@ def _sim(p, ja, pid):
             a = x[2].split('.', 1)[1]; at[a] = at.get(a, 0) + x[4]; po[a] = po.get(a, 0) + x[4]
             dois = raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade'); pt -= 2 * x[4] if dois else x[4]
             for _ in range(x[4]):
-                i = next((j for j, y in enumerate(pr) if a in y or y == ['*']), None)
+                i = next((j for j, y in enumerate(pr) if y == [a]), None)      # (fase 4) o do tributo primeiro, como o gravador
+                if i is None: i = next((j for j, y in enumerate(pr) if a in y or y == ['*']), None)
                 if i is not None: pr.pop(i)
                 if dois and pr: pr.pop(0)                   # (o conserto da fase 3) o ponto do Couro de Bigorna que custa dois gasta também o par do outro ponto (como o gravador)
     return at, po, pt, pr
@@ -206,9 +237,14 @@ def cabe(p, at, po, pt, pr, a, dobra=True):
 
 
 def _escolhe(p, at, po, pt, pr, caminho, dobra=True):
-    """o atributo em que o ponto vai sozinho: a ordem do jogador para este caminho (se cabe); no NPC, pelo molde (o do par com mais peso que cabe). None: vira pergunta na MESA"""
-    par = pr[0] if pr else None
-    cands = [a for a in (ATRS if not par or par == ['*'] else par) if cabe(p, at, po, pt, pr, a, dobra)]
+    """o atributo em que o ponto vai sozinho: a ordem do jogador para este caminho (se cabe); no NPC, pelo molde (o do par com mais peso que cabe). None: vira pergunta na MESA.
+    (Fase 4) O ponto do tributo da segunda classe vai primeiro e sozinho, no jogador também: é tributo, não escolha"""
+    so = next((y[0] for y in pr if _e_tributo(y) and cabe(p, at, po, pt, [y], y[0], dobra)), None)
+    if so: return so
+    resto = [y for y in pr if not _e_tributo(y)]
+    if pr and not resto: return None
+    par = resto[0] if resto else None
+    cands = [a for a in (ATRS if not par or par == ['*'] else par) if cabe(p, at, po, pt, resto, a, dobra)]
     if not cands: return None
     if p.get('jogador'):
         o = ordem_par(p).get(caminho)
@@ -288,6 +324,8 @@ def poe(E, pid, atributo):
     if not cabe(p, at, po, pt, pr, a):
         if _calado(p, pid) and cabe(p, at, po, pt, pr, a, dobra=False): return _nao_aceita(E, pid, a, pt)
         par = pr[0] if pr else None
+        if pr and not any(a in y or y == ['*'] for y in pr) and any(_e_tributo(y) for y in pr):      # (fase 4) o ponto do tributo da segunda classe na fila
+            sys.exit(f"o ponto por pôr vai a {' ou '.join(dict.fromkeys(x for y in pr for x in y))} (o par do feito que fechou o nível, ou o tributo da segunda classe): {a} não entra")
         if par and par != ['*'] and a not in par: sys.exit(f"o ponto deste nível é do par {' ou '.join(par)} (o caminho do feito que fechou o nível): {a} não entra")
         if at.get(a, 0) + 1 > TD.TETO_ATRIBUTO: sys.exit(f"{a} já está em {at[a]}: a subida não leva atributo acima de {TD.TETO_ATRIBUTO} (o ponto vai ao outro do par)")
         if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') and pt < 2 and not _calado(p, pid): sys.exit(f"o Couro de Bigorna: o ponto em {a} custa dois pontos ({p['nome']} tem {pt})")
@@ -344,10 +382,13 @@ def _poe_sozinho_todos(E, pid, ordem, ja):
     for _ in range(pontos(p)):
         at, po, pt, pr = _sim(p, list(ja) + ef, pid)
         if pt <= 0 or not pr: break
-        par_ = pr[0]
-        quer = [a for c, a in ordem.items() if (par_ == ['*'] and c in TD.QUALQUER) or (par_ != ['*'] and par_de(c) and tuple(par_) == tuple(par_de(c)))]
-        a = next((x for x in quer if cabe(p, at, po, pt, [par_], x)), None)
-        pesa = pesa or a != next((x for x in quer if cabe(p, at, po, pt, [par_], x, dobra=False)), None) or (a is not None and custo(p, a) > 1)
+        a = next((y[0] for y in pr if _e_tributo(y) and cabe(p, at, po, pt, [y], y[0])), None)      # (fase 4) o do tributo vai primeiro, sozinho
+        if a is None:
+            par_ = next((y for y in pr if not _e_tributo(y)), None)
+            if par_ is None: break
+            quer = [a for c, a in ordem.items() if (par_ == ['*'] and c in TD.QUALQUER) or (par_ != ['*'] and par_de(c) and tuple(par_) == tuple(par_de(c)))]
+            a = next((x for x in quer if cabe(p, at, po, pt, [par_], x)), None)
+            pesa = pesa or a != next((x for x in quer if cabe(p, at, po, pt, [par_], x, dobra=False)), None) or (a is not None and custo(p, a) > 1)
         if a is None: break
         ef += [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
     if pesa or _preso(p, *_sim(p, list(ja) + ef, pid)): ef += _mostra(E, pid, list(ja) + ef)
@@ -373,7 +414,8 @@ def _diz_pendentes(p):
     if not pd: return ''
     grupos = {}
     for x in pd: grupos[x] = grupos.get(x, 0) + 1
-    return '; '.join(f"{n} {'ponto' if n == 1 else 'pontos'} " + (f"em {' ou '.join(x)}" if x else 'em qualquer atributo') for x, n in grupos.items())
+    return '; '.join(f"{n} {'ponto' if n == 1 else 'pontos'} " + ((f"em {x[0]} (o tributo da segunda classe)" if len(x) == 1 else f"em {' ou '.join(x)}") if x else 'em qualquer atributo')
+                     for x, n in grupos.items())
 
 
 def diz_subida(E, pid, ef):
@@ -389,7 +431,16 @@ def diz_subida(E, pid, ef):
     t = f"+{g} de experiência ({exp} de {TD.XP_NIVEL})" if g else ''
     if subiu:
         t += f"; ★ SUBIU AO NÍVEL {nv}"
-        if pos: t += f" (o ponto foi para {', '.join(pos)}" + (', pela sua ordem)' if p.get('jogador') else ')')
+        a2 = tributo_atributo(p) if poe('marca.tributo_pontos', None) is not None else None      # (fase 4) o tributo da segunda classe nesta subida
+        nt = (sum(1 for y in (poe('marca.par', None) or []) if y == [a2]) - sum(1 for y in pares(p) if y == [a2])) if a2 else 0
+        n_tr = min(max(0, nt), pos.count(a2)) if a2 else 0; resto = list(pos)
+        for _ in range(n_tr): resto.remove(a2)
+        partes = ([f"{', '.join([a2] * n_tr)}: o tributo da segunda classe"] if n_tr else []) + ([', '.join(resto) + (', pela sua ordem' if p.get('jogador') else '')] if resto else [])
+        if partes: t += f" (o ponto foi para {'; '.join(partes)})"
+        if a2:
+            n0 = mk.get('tributo_pontos') if isinstance(mk.get('tributo_pontos'), int) and not isinstance(mk.get('tributo_pontos'), bool) else 0
+            falta = poe('marca.tributo_pontos', 0) // 2 - n0 // 2 - max(0, nt)
+            if falta > 0: t += f"; o tributo da segunda classe não coube em {a2} (a metade ou o teto 100): {'o ponto fica' if falta == 1 else 'os pontos ficam'} no par"
         if pontos(q): t += f"; {_diz_pendentes(q)} {PRESO if mk.get('raro_visto') or couro else PRESO_CALADO}" if preso(q) else f"; por pôr: {_diz_pendentes(q)} (`nivel.py poe ATRIBUTO`)"      # (a conferência do Dia 59) o ponto que o Couro prende não vira pergunta
         if couro: t += '; ' + couro_diz(p)
         if raro(p) == 'sangue_largo' and poe('marca.raro_n', None) is not None and not mk.get('raro_visto'):      # (a conferência do Dia 59) a subida que o mostra (o do talento vem com raro_n já contado)

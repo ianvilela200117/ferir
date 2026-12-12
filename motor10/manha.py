@@ -72,6 +72,13 @@ def _gato(p, teste):
     return dons.TD.PE_GATO if dons.tem_vicio(p, 'pe_gato') else 0
 
 
+def _passo(p, teste):
+    """(a parte 2, fase 4) o PASSO MANSO: o +N do grau no andar escondido e no escutar (0 sem ele, ou com a classe dele apagada: o dado de quem não o tem não muda)"""
+    if teste not in ('escondido', 'escutar'): return 0
+    import habilidade
+    return habilidade.passiva(p, 'passo_manso')
+
+
 def _povo(p, teste, pedra=False):
     """o +2 do povo no teste do ladino (povos.manha), com o teto por teste (tabelas_povos.MANHA_TETO: o mesmo do Grande Dom), conferido aqui também"""
     import povos
@@ -104,7 +111,7 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
     import estado, corpo, talento
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
-    return p['atributos'][atr] // 10 + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + _povo(p, teste, pedra) + mais
+    return p['atributos'][atr] // 10 + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + _povo(p, teste, pedra) + mais + _passo(p, teste)
 
 
 def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True):
@@ -135,7 +142,7 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=): a conta é de quem chama')
         contra, ferr = c
     atr, soma_mao = TM.TESTES[teste]
-    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + mais + _gato(p, teste)
+    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + mais + _gato(p, teste) + _passo(p, teste)      # (fase 4) o Passo Manso
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
@@ -159,7 +166,7 @@ def mais_barulhento(E, ids, luz=False):
         p = E['gente'][pid]; mais = TM.ESCONDIDO_LUZ if luz else 0
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) for it in tronco)
-        return p['atributos']['Agilidade'] // 10 + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
+        return p['atributos']['Agilidade'] // 10 + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + _passo(p, 'escondido') + mais, mais
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 

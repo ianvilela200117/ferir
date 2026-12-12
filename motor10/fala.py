@@ -240,11 +240,15 @@ def _marcas_fala(E, pid, c, usadas, ganhou=False, diante=None, usos=None, ja=())
     if cena.get('lugar') != lid or cena.get('dia') != dia: cena = dict(lugar=lid, dia=dia, dureza=0, usos={}, dadas={})
     else: cena = dict(cena, usos=dict(cena.get('usos') or {}), dadas=dict(cena.get('dadas') or {}))
     d = H.dureza(1 - c['passa']); cena['dureza'] = max(cena['dureza'], d); ef = []
+    us = dict(cena['usos'])                                 # (fase 4) o tributo da segunda classe (item 3): a classe menos usada na cena não marca as assinaturas dela
+    for k in usadas:
+        if isinstance(hb.get(k), dict): us[k] = us.get(k, 0) + int((usos or {}).get(k, 1))
+    fora = habilidade.tributo_fora(p, us)
     for k in usadas:
         reg = hb.get(k)
         if not isinstance(reg, dict): continue
         cena['usos'][k] = cena['usos'].get(k, 0) + int((usos or {}).get(k, 1))
-        m = habilidade.marca_cena(cena['dureza'], cena['usos'][k], ganhou and H.HABILIDADES[k]['ritmo'] == 'dia', k, reg.get('grau', 0)) - cena['dadas'].get(k, 0)
+        m = 0 if k in fora else habilidade.marca_cena(cena['dureza'], cena['usos'][k], ganhou and H.HABILIDADES[k]['ritmo'] == 'dia', k, reg.get('grau', 0)) - cena['dadas'].get(k, 0)
         if m > 0: ef.append(['pessoa', pid, f'hab.{k}', 'soma', m]); cena['dadas'][k] = cena['dadas'].get(k, 0) + m
         ef += habilidade.feito(E, pid, k, max(0, m), d, ganhou, f"ganhou com {habilidade.nome(k)} um pedido de dureza {d}", diante=diante, ja=list(ja) + ef)
     return ef + [['pessoa', pid, 'marca.fala_cena', 'poe', cena]]

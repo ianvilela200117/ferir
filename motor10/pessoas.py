@@ -288,6 +288,7 @@ def ficha(p):
     mt = (mm.get(trad, 0) if trad else max([mm.get(t, 0) for t in T.TRADICOES] + [0])) if isinstance(mm, dict) else (mm or 0)
     _magia_neutra(F, p, mt); F['tracos'] = _tracos(p, p.get('tracos') or [])
     if p.get('coragem'): F['coragem'] = p['coragem']                                # a coragem do povo do personagem (etapa 4b): soma no teste de coragem
+    if p.get('benzimento'): F['benzimento'] = p['benzimento']                        # (a parte 2, fase 4) o Benzimento de hoje: soma na coragem (luta._fixo, com o teto de P3)
     if isinstance(mm, dict) and (mm.get('manha') or 0) > 0: F['manha'] = mm['manha']       # a mão de manha (etapa 4b): o golpe pelas costas
     if p.get('maldicao'): F['maldicao'] = dict(p['maldicao'])
     _magia_ficha(F, p, eq, dorme)
@@ -462,7 +463,8 @@ def _dons_linha(F):
 def _povo_linha(F):
     """o que o povo do personagem põe na ficha (etapa 4b): os traços dele e a coragem; de quem não tem nada disso, nada (a linha de hoje sai igual)"""
     tp = [t for t in F.get('tracos') or [] if t in T.TRACOS_POVO]
-    return (f" · {', '.join(tp)}" if tp else '') + (f" · coragem {F['coragem']:+d}" if F.get('coragem') and not F.get('povo') else '') + (f" · manha de {T.MAESTRIAS.get(F['manha'], F['manha'])}" if F.get('manha') else '')
+    return (f" · {', '.join(tp)}" if tp else '') + (f" · coragem {F['coragem']:+d}" if F.get('coragem') and not F.get('povo') else '') + (f" · manha de {T.MAESTRIAS.get(F['manha'], F['manha'])}" if F.get('manha') else '') \
+        + (f" · a bênção de hoje: +{F['benzimento']} na coragem" if F.get('benzimento') else '')      # (fase 4) o Benzimento
 
 
 if __name__ == '__main__':

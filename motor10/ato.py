@@ -405,9 +405,11 @@ def luta_nova(E, arq_cenario, arq_luta):
     pessoa = lambda d: lutador_do_cenario(E, d)
     tempo = list(C.get('tempo') or [])
     if E['relogio']['bloco'] in M.ESCUROS and not C.get('luz') and 'escuro' not in tempo: tempo.append('escuro')
-    S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
     import habilidade
+    emb, surpresa = habilidade.emboscada(E, C)             # (a parte 2, fase 4) a EMBOSCADA declarada no cenário: o Passo Manso do Mestre a torna surpresa (senão, nada muda)
+    S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=surpresa, ermo=_ermo_da_luta(E, C))
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
+    if emb: habilidade.emboscada_usa(S, emb)               # o Passo Manso agiu: a marca vem no fim da luta (a dureza dela)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
     S['cenario'] = os.path.basename(arq_cenario)            # (a parte 2, fase 4) o cenário de onde a luta saiu: a prova da luta declarada nele, só ela a fecha
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
@@ -473,9 +475,10 @@ def luta_fecha(E, S, arq_luta=None):
         if iid in E['itens']['itens'] and it['dur'][0] != E['itens']['itens'][iid]['dur'][0]:
             ef.append(['item', iid, 'dur', 'soma', it['dur'][0] - E['itens']['itens'][iid]['dur'][0]])
             if it['dur'][0] <= 0: linhas.append(f"  {it['nome']} QUEBROU")
+    bz, bentos = habilidade.volta_bencao(E, S, ja=ef); ef += bz       # (a parte 2, fase 4) o Benzimento: quem benzeu marca pela coragem que as pessoas benzidas testaram nesta luta
     antes = {pid: corpo.faixas(E['gente'][pid]) for pid in quem}
     import luta
-    if ef: estado.aplica(E, 'luta', ef, onde=estado.onde(E, quem[0]) if quem else None, quem=quem, texto='luta: ' + luta.resultado_diz(S).split(' · feridas')[0])
+    if ef: estado.aplica(E, 'luta', ef, onde=estado.onde(E, quem[0]) if quem else None, quem=quem + [b for b in bentos if b not in quem], texto='luta: ' + luta.resultado_diz(S).split(' · feridas')[0])
     for i, pid, pv in pv_mesa:                              # (o conserto F) a linha do PV do personagem diz o PV que o estado guarda (o da subida, 31.2); a do NPC fica a da luta (a subida dele é do SÓ O MESTRE)
         if E['gente'][pid]['pv'] != pv: linhas[i] = linhas[i].replace(f": PV {pv}", f": PV {E['gente'][pid]['pv']}", 1)
     for pid in quem:
@@ -485,12 +488,12 @@ def luta_fecha(E, S, arq_luta=None):
     for pid, frase in S.get('hab_mesa') or []:             # (a parte 2, fase 2) o legado que ensinou: o do personagem à mesa; o da gente, ao SÓ O MESTRE
         if E['gente'][pid].get('jogador'): linhas.append(f"  {frase}")
         else: E['turno']['notas'].append(f"(só o Mestre) {frase}")
-    for pid in quem:                                        # (a parte 2, fase 2) a subida de grau do personagem aparece na saída do ato; a da gente do mundo, só no SÓ O MESTRE (6.4)
-        sb = habilidade.sobe(E, pid)
+    for l in E['turno']['lutas']:                           # (fase 4) a luta fecha no caderno ANTES da subida: o evento da subida ("habilidade") não entra com a luta aberta
+        if arq_luta and l['arq'] == estado.arq_guarda(arq_luta): l['fim'] = S['fim']
+    for pid in quem + [b for b in bentos if b not in quem]:      # (a parte 2, fase 2) a subida de grau do personagem aparece na saída do ato; a da gente do mundo, só no SÓ O MESTRE (6.4)
+        sb = habilidade.sobe(E, pid, None if pid in quem else 'benzimento')      # (fase 4) quem benzeu e não lutou: só o Benzimento
         if E['gente'][pid].get('jogador'): linhas += [f"  {x}" for x in sb]
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
-    for l in E['turno']['lutas']:
-        if arq_luta and l['arq'] == estado.arq_guarda(arq_luta): l['fim'] = S['fim']
     linhas += [f"  {x}" for x in classe.depois_da_luta(E, quem, abre)]      # (a parte 2, fase 4) a oferta da prova passada, e o fim do ato do personagem (o mundo o reconhece)
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 

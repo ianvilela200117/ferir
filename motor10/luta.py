@@ -344,7 +344,7 @@ def _fixo(S, f, qual, w=None, alvo=None, livre=''):
         rb = efeito(S, f, 'robusta'); vz = _voz(S, f)
         return min(TE.FIXO_TETO, (efeito(S, f, 'coragem') or 0) + (rb[0] // 2 if rb else 0) + f.get('coragem_escudo', 0) + (habilidade.coragem(S, f) if S.get('hab') else 0)
                    + (TD.PEITO if _raro(f) == 'peito_carvalho' else 0) + (TD.VOZ['coragem'] if vz else 0)      # (fase 3) o Peito de Carvalho; a Voz de Comando de um aliado a 3 casas
-                   + (_cl_numero(S, f, 'coragem') if S.get('cl') else 0))      # (fase 4) a coragem da classe, a Chama firme e o Pendão de um aliado
+                   + (_cl_numero(S, f, 'coragem') if S.get('cl') else 0) + f.get('benzimento', 0))      # (fase 4) a coragem da classe, a Chama firme e o Pendão de um aliado; o Benzimento de hoje
     if qual == 'resistencia':
         rb = efeito(S, f, 'robusta'); return min(TE.RESIST_TETO, rb[0] if rb else 0)
     return 0

@@ -8,6 +8,8 @@ As lutas são as do banco (o duelo de iguais: nível 50, mão de Mestre, tudo Ra
   · HB7 A FALA, A CONTA · HB8 A ESCOLHA DO JOGADOR · HB9 A MINA · HB10 A FORJA (e o B2) · HB11 COPIAR E O ESTALO · HB12 A MESA E A ORDEM · HB13 LANÇAR · B3 O ITEM DECIDE.
   (Fase 4) As nove assinaturas de ofício e de fala (o Ajuste Fino, o Ler a Peça, a Mão de Reparo, o Risco do Talho, o Traço Fiel, a Medida Certa, o Olho de Avaliador, a Voz da
   Praça, o Penhor): HB14 NADA MUDA SEM ELAS (antes e agora, dado por dado) · HB15 O GANCHO DE CADA UMA · HB16 A SUBIDA PELO JOGO (o feito da dureza 5 e o Mestre). Rápidas.
+  (Fase 4) As seis de campo, de luta, de cópia e de fé (o Faro de Trilha, o Passo Manso, a Picada, o Olho de Luta, o Colher o Jeito, o Benzimento) e o tributo da segunda
+  classe (os itens 3 e 4): HB17 NADA MUDA SEM ELAS (antes e agora, dado por dado) · HB18 O GANCHO DE CADA UMA (e o tributo) · HB19 A SUBIDA PELO JOGO. Rápidas.
 
 Uso: python3 provas_habilidades.py [N] [so=HB1,HB7]      N = lutas por linha da HB1 (padrão 8.000, o do contrato); as outras metas escalam com ele
      hb1=CHAVE,...   só essas habilidades na HB1 (a mesma semente do banco inteiro: a linha sai igual)
@@ -962,6 +964,385 @@ def hb16(n):
 F4_NOVE = ('ajuste_fino', 'ler_peca', 'reparo', 'risco_talho', 'traco_fiel', 'medida_certa', 'avaliador', 'voz_praca', 'penhor')
 
 
+# ---------- (Fase 4) HB17 a HB19: AS SEIS ASSINATURAS DE CAMPO, DE LUTA, DE CÓPIA E DE FÉ ----------
+F4B_REF = '3bcbb65'         # o motor de antes dos ganchos destas seis (as nove de ofício e de fala já ligadas): a HB17 roda as mesmas saídas, descidas, lutas e viradas nele e no de agora
+F4_SEIS = ('faro_trilha', 'passo_manso', 'picada', 'olho_luta', 'colher_jeito', 'benzimento')
+
+_HB17_SCRIPT = r"""
+import sys, os, json, random, tempfile, shutil, contextlib, io
+os.chdir(sys.argv[1]); sys.path.insert(0, sys.argv[1]); saida = sys.argv[2]
+d = tempfile.mkdtemp(prefix='m10_hb17_'); os.environ['MOTOR10_MUNDO'] = d
+import estado, teste, luta, ato, caca, maldicao, habilidade, nivel, vila_teste
+import masmorra as MS, provas_caca as PC, provas_masmorra as PMS
+class Dado:
+    def __init__(s, seed): s.r = random.Random(seed)
+    def randbelow(s, n): return s.r.randrange(n)
+out = []
+def faz(nome, f):
+    try:
+        with contextlib.redirect_stdout(io.StringIO()): r = f()
+        out.append([nome, r.get('texto') if isinstance(r, dict) else r])
+    except SystemExit as e: out.append([nome, 'RECUSA: ' + str(e)])
+def limpa():
+    for x in os.listdir(d):
+        q = os.path.join(d, x); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
+def evs(E):
+    p = os.path.join(d, 'eventos.jsonl')
+    return ([json.loads(l) for l in open(p, encoding='utf-8')] if os.path.exists(p) else []) + list(E['_novos'])
+def fim(nome, E):
+    out.append([nome + ': os eventos', [[e.get('tipo'), e.get('efeitos'), e.get('texto'), e.get('quem'), e.get('onde')] for e in evs(E)]])
+    out.append([nome + ': o estado', {k: E[k] for k in estado.ARQS}])
+    out.append([nome + ': os dados', E['turno']['dados']])
+limpa(); teste.secrets = Dado(1717); luta.semente(1717)
+E = PC.mundo(semente=2, habitat='floresta', perigo=3)
+estado.aplica(E, 'mestre', [['lugar', 'mata', 'longe', 'poe', 4]], texto='o ermo longe')
+R = {}
+def sai(q, f):
+    R['r'] = f(); return R['r']
+faz('sair', lambda: sai(1, lambda: caca.sair(E, 'eu', 'mata', alvo='corça', blocos=3)))
+faz('encerra', lambda: PC.encerra(E, 'eu', R.get('r')))
+faz('coletar', lambda: sai(2, lambda: caca.coletar(E, 'eu', 'madeira:0', 'mata', blocos=2)))
+faz('encerra a coleta', lambda: PC.encerra(E, 'eu', R.get('r')))
+fim('o ermo', E)
+limpa(); teste.secrets = Dado(1718); luta.semente(1718)
+with PMS.dado_semente(1718):
+    E = PMS.vila(8)
+    faz('descer', lambda: MS.descer(E, 'eu', 'cripta', com=[], ordem=['eu'], luz='tocha', quem_luz='eu'))
+    vz = MS._viz(E, MS.descida(E['gente']['eu'])['sala'])
+    faz('escutar', lambda: MS.escutar(E, 'eu', vz[0]))
+    faz('ir escondido', lambda: MS.ir(E, 'eu', vz[0], escondido=True))
+    fim('a descida à mão', E)
+limpa(); teste.secrets = Dado(1719); luta.semente(1719)
+with PMS.dado_semente(1719):
+    E = PMS.vila(3)
+    faz('o robô desce', lambda: json.dumps(PMS.desce(E, 'eu', []), sort_keys=True))
+    fim('a descida do robô', E)
+limpa(); teste.secrets = Dado(1720); luta.semente(1720)
+E = vila_teste.cria(semente=1); estado.grava(E)
+arq_c, arq_l = os.path.join(d, 'cen.json'), os.path.join(d, 'luta.json')
+json.dump(dict(inicio='perto', A=[dict(id='eu')], B=[dict(nome='o lobo grande', nivel=12, molde='comum'), dict(nome='o outro lobo', nivel=12, molde='comum')]), open(arq_c, 'w', encoding='utf-8'))
+faz('luta nova', lambda: ato.luta_nova(E, arq_c, arq_l))
+for i in range(80):
+    if json.load(open(arq_l, encoding='utf-8'))['fim']: break
+    faz(f'roda {i}', lambda: ato.luta_roda(E, arq_l, [])); estado.grava(E)
+fim('a luta', E)
+limpa(); teste.secrets = Dado(1721); luta.semente(1721)
+E = vila_teste.cria(semente=1); estado.grava(E)
+estado.aplica(E, 'mestre', [['pessoa', 'bento', 'habilidade', 'aprende', dict(chave='teima', origem='licao')], ['pessoa', 'eu', 'marca.vistas', 'poe', {'teima': 3}]], texto='a técnica vista')
+faz('a chance da cópia', lambda: habilidade.copia_chance(E, 'eu', 'teima', 'bento'))
+faz('a cópia', lambda: habilidade.copia(E, 'eu', 'teima', 'bento'))
+fim('a cópia', E)
+limpa(); teste.secrets = Dado(1722); luta.semente(1722)
+E = vila_teste.cria(semente=1); estado.grava(E)
+for q in ('eu', 'dalva'): estado.aplica(E, 'mestre', [['maldicao', q, 'poe', maldicao.registro(dict(nome='a Prova', cat=3, tipo='míngua', condicao=dict(tipo='cumprir')), 'feitiço')]], texto='a maldição')
+for i in range(8): faz(f'espera {i}', lambda: json.dumps(ato.passa(E, 'eu', 1, 'esperar', texto='espera')))
+fim('a virada', E)
+limpa(); teste.secrets = Dado(1723); luta.semente(1723)
+E = vila_teste.cria(semente=1); estado.grava(E)
+for i in range(3):
+    E['relogio']['dia'] += 1
+    for q in ('eu', 'bento'): faz(f'o feito {i} de {q}', lambda: nivel.canone(E, q, 'reino', 'faz um feito'))
+fim('a subida de nível', E)
+json.dump(out, open(saida, 'w', encoding='utf-8'), ensure_ascii=False, default=str, sort_keys=True)
+shutil.rmtree(d, ignore_errors=True)
+"""
+
+
+def hb17(n):
+    """HB17 NADA MUDA SEM ELAS (fase 4, as seis): quem não tem nenhuma das seis vê o motor de antes, dado por dado. As mesmas cenas, com o dado de semente fixa, no motor de antes
+    dos ganchos destas seis (F4B_REF, tirado do git) e no de agora: a saída de caça e a de coleta (o rastro, a ida e a volta pela mata), a descida à mão (o escutar e o andar
+    escondido) e a do robô, uma luta do cenário (sem a chave "emboscada"), a cópia sem o Colher o Jeito, a virada da maldição sem bênção e a subida de nível sem a segunda
+    classe. Iguais: os textos, os eventos, os dados e o estado no fim"""
+    aqui = os.path.dirname(os.path.abspath(__file__)); tmp = tempfile.mkdtemp(prefix='m10_hb17f_')
+    nm = 'HB17 NADA MUDA SEM ELAS (fase 4, as seis)'
+    try:
+        raiz = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=aqui, capture_output=True, text=True).stdout.strip()
+        arq = subprocess.run(['git', 'archive', F4B_REF, 'motor10'], cwd=raiz, capture_output=True) if raiz else None
+        if not raiz or arq.returncode: return [(nm, f'sem o motor de antes no git ({F4B_REF}): não conferido', False)]
+        subprocess.run(['tar', '-x', '-C', tmp], input=arq.stdout, check=True)
+        script = os.path.join(tmp, 'hb17.py'); open(script, 'w', encoding='utf-8').write(_HB17_SCRIPT)
+        res = {}
+        for nome_, pasta in (('antes', os.path.join(tmp, 'motor10')), ('agora', aqui)):
+            sai = os.path.join(tmp, f'{nome_}.json')
+            r = subprocess.run([sys.executable, script, pasta, sai], capture_output=True, text=True, env=dict(os.environ, TMPDIR=tmp))
+            if r.returncode: return [(nm, f'o motor {nome_} quebrou: {r.stderr[-300:]}', False)]
+            res[nome_] = json.load(open(sai, encoding='utf-8'))
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+    a, b = res['antes'], res['agora']
+    dif = [x[0] for x, y in zip(a, b) if x != y] + (['(o número de passos)'] if len(a) != len(b) else [])
+    passos = [x for x in b if not x[0].endswith((': os eventos', ': o estado', ': os dados'))]
+    dados = sum(len(x[1]) for x in b if x[0].endswith(': os dados')); evs = sum(len(x[1]) for x in b if x[0].endswith(': os eventos'))
+    recusas = sum(1 for x in passos if isinstance(x[1], str) and x[1].startswith('RECUSA'))
+    return [(f"{nm}: quem não tem nenhuma das seis vê o motor de antes ({F4B_REF}), dado por dado: as mesmas cenas, com o dado de semente fixa, nos dois motores (a saída de caça e a de "
+             f"coleta, a descida à mão e a do robô, uma luta do cenário, a cópia, a virada da maldição, a subida de nível): os textos, os eventos, os dados e o estado no fim",
+             f"{len(passos)} passos ({recusas} recusas do mundo, iguais), {evs} eventos, {dados} dados: " + ('iguais, texto por texto e evento por evento' if not dif else f"DIFERENTES: {', '.join(dif[:8])}"), not dif)]
+
+
+class _Dado:
+    """(SÓ NO BANCO) o dado de semente fixa no lugar do secrets do teste: a mesma prova sai igual em toda rodada"""
+    def __init__(s, seed): s.r = random.Random(seed)
+    def randbelow(s, n): return s.r.randrange(n)
+
+
+def _seis_mundo():
+    """a vila de teste inteira (vila_teste: Maro e oito vizinhos), gravada na pasta de rascunho"""
+    import vila_teste
+    E = quieto(vila_teste.cria, semente=1); estado.grava(E); return E
+
+
+def _da(E, pid, k, origem, grau=0, feitos=0, marcas=None, mao=None):
+    """a habilidade de prova em qualquer pessoa, pela mão do Mestre (o grau e os feitos ao nascer; as marcas e a mão postas)"""
+    fe = [dict(dia=1, como='a prova')] + [dict(dia=1, como='a prova', diante='Otelo')] * max(0, feitos - 1) if feitos else []
+    ef = [['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=origem, **({'grau': grau} if grau else {}), **({'feitos': fe} if fe else {}))]]
+    ef += [['pessoa', pid, f'maestria.{c}', 'poe', v] for c, v in (mao or {}).items()]
+    _mestre(E, ef, f'{habilidade.nome(k)} de prova')
+    if marcas is not None and marcas != _marcas(E, k, pid): _mestre(E, [['pessoa', pid, f'hab.{k}', 'soma', marcas - _marcas(E, k, pid)]], 'as marcas de prova')
+
+
+def _evs(E):
+    """os eventos do mundo de prova: o que já foi gravado no arquivo e o que ainda não foi"""
+    p = os.path.join(estado.pasta(), 'eventos.jsonl')
+    return ([json.loads(l) for l in open(p, encoding='utf-8')] if os.path.exists(p) else []) + list(E['_novos'])
+
+
+def _soma_hab(evs, pid, k, tipo=None):
+    """as marcas que os eventos deram a esta habilidade (de um tipo de evento, se dito)"""
+    return sum(x[4] for e in evs if tipo in (None, e['tipo']) for x in e['efeitos'] if isinstance(x, list) and len(x) == 5 and x[:4] == ['pessoa', pid, f'hab.{k}', 'soma'])
+
+
+def _ermo(semente=2, longe=4, **kw):
+    import provas_caca as PC
+    E = quieto(PC.mundo, semente=semente, habitat='floresta', perigo=3, **kw)
+    if longe: _mestre(E, [['lugar', 'mata', 'longe', 'poe', longe]], 'o ermo longe')
+    return E
+
+
+def _saida(E, pid='eu', com=(), alvo='corça', blocos=1, coleta=False):
+    """uma saída ao ermo pelo caca.py de verdade, fechada sem lutar (provas_caca.encerra): (a linha da ida, o texto da volta)"""
+    import caca, provas_caca as PC
+    R = quieto(caca.coletar, E, pid, 'madeira:0', 'mata', blocos=blocos, com=list(com)) if coleta else quieto(caca.sair, E, pid, 'mata', alvo=alvo, blocos=blocos, com=list(com))
+    ida = R['texto'].split('\n')[0]; R = PC.encerra(E, pid, R)
+    return ida, (R or {}).get('texto', '')
+
+
+def _luta_hab(E, usos=None, dureza=4, fim='A', mexe=None, aberta=False):
+    """uma luta do personagem posta à mão (o luta_fecha a fecha, como a HB15 e o provas_classes): a dureza, o fim e os usos das habilidades postos; devolve os eventos dela.
+    `aberta`: a luta está aberta no caderno do turno, como a do mundo (ato.luta_nova), e fecha por ele"""
+    import ato, provas_classes as PCl
+    S = luta.nova([estado.lutador(E, 'eu')], [PCl.gente('Ari')], quieto=True, inicio='perto')
+    f = S['L'][0]; f['hab_usos'] = dict(usos or {})
+    if isinstance(f.get('arma'), dict): S.setdefault('usadas', []).append(f['arma']['item'])
+    S['fim'] = fim; S['dureza'] = {'A': dureza, 'B': dureza}
+    if mexe: mexe(S, f)
+    arq = os.path.join(estado.pasta(), 'lutas', 'prova_luta.json') if aberta else None
+    if arq: E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq), fim=None))
+    n0 = len(E['_novos']); quieto(ato.luta_fecha, E, S, arq)
+    return E['_novos'][n0:]
+
+
+@contextlib.contextmanager
+def _cem_posto(passou=True):
+    """(SÓ NO BANCO) o d100 rolado de verdade, com o resultado posto à mão: a cópia pega (ou não) sem depender da sorte"""
+    real = teste.rola_cem
+    def posto(*a, **k):
+        r = real(*a, **k); r['passou'] = passou; return r
+    teste.rola_cem = posto
+    try: yield
+    finally: teste.rola_cem = real
+
+
+def hb18(n):
+    """HB18 O GANCHO DE CADA UMA (fase 4, as seis): o efeito do catálogo onde o motor já roda a ação, e a marca de 6.2, uma por cena: o Faro de Trilha (+N no rastro e no
+    sangue; a saída é a cena), o Passo Manso (+N no andar escondido e no escutar; a cena é o dia na masmorra; o oculto vai ao SÓ O MESTRE; a emboscada do Mestre é surpresa), a
+    Picada (a blocos de mata custam b, na ida e na volta; sem comitiva abaixo do Perito; a trilha do Mestre fica no ermo), o Olho de Luta (a janela do estalo é a cena; a classe
+    apagada dorme), o Colher o Jeito (a tentativa é a cena, no evento do treino) e o Benzimento (`benze`: +N na coragem e na Firmeza contra maldição por um dia; marca quando
+    serve: a coragem testada na luta e a virada). O gravador aceita as marcas nas cenas novas e a HB6 segue; e o tributo da segunda classe (itens 3 e 4)"""
+    import caca, manha, masmorra as MS, maldicao, ato, nivel, pessoas, provas_masmorra as PMS, provas_caca as PC, provas_classes as PCl
+    import tabelas_classes as TC, tabelas_mundo as M
+    ok = {}; L = []; dado0 = teste.secrets
+    try:
+        # o FARO DE TRILHA: o +N do grau no rastro; a saída com ele rola o mesmo dado, com o +N, e marca uma vez (no evento da saída)
+        E = _ermo(); p = E['gente']['eu']; vals = []
+        for g in range(6):
+            p['habilidades'] = {'faro_trilha': dict(grau=g, marcas=0, origem='classe:monteiro', classe=True)}       # (SÓ NO BANCO: o registro na ficha, para ler o número)
+            vals.append(caca.faro(p))
+        p['habilidades'] = {}; ok['faro_numeros'] = tuple(vals) == tuple(H.HABILIDADES['faro_trilha']['g']['mais']) and caca.faro(p) == 0
+        rs = []
+        for tem in (False, True):
+            E = _ermo(); teste.secrets = _Dado(1801)
+            if tem: _da(E, 'eu', 'faro_trilha', 'classe:monteiro')
+            _saida(E, blocos=3); ev = _evs(E)
+            rs.append(([x for x in E['turno']['dados'] if str(x.get('o_que', '')).startswith('rastrear')], _soma_hab(ev, 'eu', 'faro_trilha'), _soma_hab(ev, 'eu', 'faro_trilha', 'cacar'), estado.valida(E)))
+        (d0, _, _, v0), (d1, m1, mc1, v1) = rs
+        ok['faro_dado'] = bool(d0) and [x['dados'] for x in d0[:1]] == [x['dados'] for x in d1[:1]] and d1[0]['total'] - d0[0]['total'] == 1
+        ok['faro_marca'] = 1 <= m1 <= H.MARCA_MAX and m1 == mc1 and not v0 and not v1
+        L.append(f"o Faro de Trilha: +{'·+'.join(map(str, vals))} no rastro; a saída de prova marca {m1} (num evento da caça)")
+        # o PASSO MANSO: o +N no andar escondido e no escutar (só nestes); a marca do escutar é do SÓ O MESTRE, e a cena é o dia na masmorra (a 3ª escuta: +1)
+        p = E['gente']['eu']; vals = []
+        for g in range(6):
+            p['habilidades'] = {'passo_manso': dict(grau=g, marcas=0, origem='classe:esgueiro', classe=True)}
+            vals.append((manha._passo(p, 'escondido'), manha._passo(p, 'escutar'), manha._passo(p, 'gazua')))
+        p['habilidades'] = {}
+        ok['passo_numeros'] = [v[0] for v in vals] == list(H.HABILIDADES['passo_manso']['g']['mais']) and all(v[0] == v[1] and v[2] == 0 for v in vals)
+        with PMS.pasta(), PMS.dado_semente(1802):
+            E = PMS.vila(3); _da(E, 'eu', 'passo_manso', 'classe:esgueiro')
+            quieto(MS.descer, E, 'eu', 'cripta', com=[], ordem=['eu'], luz='tocha', quem_luz='eu'); vz = MS._viz(E, MS.descida(E['gente']['eu'])['sala'])
+            for _ in range(3): quieto(MS.escutar, E, 'eu', vz[0])
+            ev = _evs(E); m = _soma_hab(ev, 'eu', 'passo_manso', 'masmorra'); c = (E['gente']['eu'].get('marca') or {}).get('passo_cena') or {}
+            notas = [x for x in E['turno']['notas'] if x.startswith('(só o Mestre)') and 'Passo Manso' in x]
+            ok['passo_cena'] = m == c.get('dadas') and c.get('usos') == 3 and m == habilidade.marca_cena(c.get('dureza', 0), 3, False, 'passo_manso', 0) and bool(notas) and not estado.valida(E)
+        L.append(f"o Passo Manso: +{'·+'.join(str(v[0]) for v in vals)} no escondido e no escutar; três escutas no mesmo dia da cripta marcam {m} (uma cena; ao SÓ O MESTRE)")
+        # a emboscada: com o Passo Manso no Mestre, o outro lado é surpreendido (e a luta conta um uso); abaixo dele, a surpresa do cenário; o id de fora, recusado antes do dado
+        C = dict(A=[dict(id='eu')], B=[dict(nome='o bandido')], surpresa=None, emboscada='eu')
+        E = _seis_mundo(); g3 = habilidade.emboscada(E, C)
+        _da(E, 'eu', 'passo_manso', 'classe:torto:sete_dias_masmorra', grau=4, feitos=1); g4 = habilidade.emboscada(E, C)
+        rec = PM_recusa(lambda: habilidade.emboscada(E, dict(C, emboscada='zeca')))
+        ok['emboscada'] = g3 == (None, None) and g4 == ('eu', 'B') and bool(rec) and habilidade.emboscada(E, dict(A=C['A'], B=C['B'], surpresa='A')) == (None, 'A')
+        # a PICADA: a ida e a volta pela conta do grau (a blocos de mata custam b); a comitiva só do Perito em diante; a marca no fim da saída; a trilha do Mestre fica, e serve a outro
+        custos = [caca._mata(tuple(H.num('picada', 'mata', g)), 0, 4) + caca._mata(tuple(H.num('picada', 'mata', g)), 4, 4) for g in range(6)]
+        E = _ermo(); _da(E, 'eu', 'picada', 'licao'); ida, volta = _saida(E)
+        ev = _evs(E); mp = _soma_hab(ev, 'eu', 'picada', 'cacar')
+        E2 = _ermo(); PC.cacador(E2, 'ana', nome='Ana'); _da(E2, 'eu', 'picada', 'licao'); ida2, _ = _saida(E2, com=['ana'])
+        E3 = _ermo(); _da(E3, 'eu', 'picada', 'classe:chamador_ermo', grau=4, feitos=1, mao={'caça': 4}); _saida(E3); tr = E3['lugares']['mata'].get('trilha')
+        E4 = _ermo(); _mestre(E4, [['lugar', 'mata', 'trilha', 'poe', dict(por='otelo', dia=1)]], 'a trilha de outro'); ida4, _ = _saida(E4)
+        ok['picada'] = (custos == [6, 6, 6, 6, 6, 4] and '3 blocos de ida' in ida and 'a Picada: 4 blocos de mata custam 3' in ida and mp > 0 and '4 blocos de ida' in ida2
+                        and isinstance(tr, dict) and tr.get('por') == 'eu' and '3 blocos de ida' in ida4 and 'a trilha do ermo' in ida4
+                        and not any(estado.valida(x) for x in (E, E2, E3, E4)))
+        L.append(f"a Picada: ida e volta de 4 e 4 custam {'·'.join(map(str, custos))} (I a GM); a saída de prova marca {mp}; a trilha do Mestre fica e serve a quem vem depois")
+        # o OLHO DE LUTA: a janela do estalo é a cena (a marca no evento da luta); a classe apagada dorme (sem marca e sem o +N do estalo)
+        E = _seis_mundo(); _mestre(E, [['pessoa', 'eu', 'classe', 'toma', dict(chave='eco_ferida', via='gera')]]); _da(E, 'eu', 'olho_luta', 'classe:eco_ferida')
+        m_ol = _soma_hab(_luta_hab(E), 'eu', 'olho_luta', 'luta'); m_ol1 = _soma_hab(_luta_hab(E, dureza=1), 'eu', 'olho_luta')
+        _mestre(E, [['pessoa', 'eu', 'classe', 'apaga', dict(dia=E['relogio']['dia'], motivo='a prova')]]); m_ol2 = _soma_hab(_luta_hab(E), 'eu', 'olho_luta')
+        ok['olho'] = m_ol == habilidade.marca_cena(4, 1, True, 'olho_luta', 0) > 0 and m_ol1 == 0 and m_ol2 == 0 and habilidade.acordada(E['gente']['eu'], 'olho_luta') is None
+        L.append(f"o Olho de Luta: a janela de uma luta de dureza 4 marca {m_ol} (dureza 1: {m_ol1}; a classe apagada: {m_ol2})")
+        # o COLHER O JEITO: +5% por grau na chance; a tentativa marca, no evento do treino (pegue ou não)
+        E = _seis_mundo(); _mestre(E, [['pessoa', 'bento', 'habilidade', 'aprende', dict(chave='teima', origem='licao')], ['pessoa', 'eu', 'marca.vistas', 'poe', {'teima': 3}]])
+        c0 = habilidade.chance_copia(E['gente']['eu'], 'teima'); _da(E, 'eu', 'colher_jeito', 'mestre'); c1 = habilidade.chance_copia(E['gente']['eu'], 'teima')
+        n0 = len(_evs(E))
+        with _cem_posto(False): t = quieto(habilidade.copia, E, 'eu', 'teima', 'bento')
+        ev = _evs(E)[n0:]; mcj = _soma_hab(ev, 'eu', 'colher_jeito', 'treinar')
+        ok['colher'] = round(c1 - c0, 6) == H.num('colher_jeito', 'chance', 0) and mcj == habilidade.marca_cena(H.dureza(1 - c1), 1, False, 'colher_jeito', 0) > 0 \
+            and _soma_hab(ev, 'eu', 'colher_jeito', 'habilidade') == 0 and 'Colher o Jeito marca' in t and not estado.valida(E)
+        L.append(f"o Colher o Jeito: a chance {round(100 * c0)}% → {round(100 * c1)}%; a tentativa marca {mcj} (num evento do treino)")
+        # o BENZIMENTO: as recusas, o +N na Firmeza e na coragem (a ficha da luta e o grupo do novo, até +8), um dia só; quem benzeu marca quando serve (a luta e a virada)
+        E = _seis_mundo(); sem = PM_recusa(lambda: habilidade.benze(E, 'bento', ['eu']))
+        _da(E, 'bento', 'benzimento', 'classe:benzedor'); f0 = estado.firmeza(E, 'eu')
+        dois = PM_recusa(lambda: habilidade.benze(E, 'bento', ['eu', 'dalva'])); quieto(habilidade.benze, E, 'bento', ['eu'])
+        de_novo = PM_recusa(lambda: habilidade.benze(E, 'bento', ['dalva'])); f1 = estado.firmeza(E, 'eu')
+        F = pessoas.ficha(estado.lutador(E, 'eu')); S = luta.nova([estado.lutador(E, 'eu')], [PCl.gente('Ari')], quieto=True, inicio='perto')
+        cor = luta._fixo(S, S['L'][0], 'coragem')
+        ev_l = _luta_hab(E, fim='B', mexe=lambda S_, f_: f_.update(testou=['ferido_grave']))
+        m_bz = _soma_hab(ev_l, 'bento', 'benzimento', 'luta'); quem_l = next((e.get('quem') for e in ev_l if e['tipo'] == 'luta'), [])
+        quieto(ato.passa, E, 'eu', M.BLOCOS_DIA, 'esperar', texto='espera'); f2 = estado.firmeza(E, 'eu')
+        ok['benze'] = (bool(sem) and bool(dois) and bool(de_novo) and f1 - f0 == 1 and F.get('benzimento') == 1 and cor == 1 and f2 == f0
+                       and m_bz == habilidade.marca_cena(4, 1, False, 'benzimento', 0) and 'bento' in quem_l and not estado.valida(E))
+        E = _seis_mundo(); _da(E, 'bento', 'benzimento', 'classe:benzedor')
+        _mestre(E, [['maldicao', 'eu', 'poe', maldicao.registro(dict(nome='a Prova', cat=2, tipo='míngua', condicao=dict(tipo='cumprir')), 'feitiço')]])
+        quieto(habilidade.benze, E, 'bento', ['eu']); dz = H.dureza(maldicao.chance(E, 'eu', maldicao.minhas(E['gente']['eu'])[0]))
+        for _ in range(M.BLOCOS_DIA): quieto(ato.passa, E, 'eu', 1, 'esperar', texto='espera')
+        ev = _evs(E); m_vir = _soma_hab(ev, 'bento', 'benzimento', 'virada')
+        nv = [x for x in E['turno']['notas'] if x.startswith('(só o Mestre) Bento') and 'Benzimento' in x]
+        ok['benze_virada'] = m_vir == habilidade.marca_cena(dz, 1, False, 'benzimento', 0) > 0 and bool(nv) and not estado.valida(E)
+        L.append(f"o Benzimento: Firmeza {f0:g} → {f1:g} (no dia seguinte, {f2:g}); a coragem +{cor}; a luta em que quem foi benzido testou a coragem marca {m_bz} a quem benzeu; a virada, {m_vir}")
+        # o GRAVADOR: a marca e o feito nas cenas novas; a HB6 segue (o feito no "habilidade" e a marca na "compra", recusados)
+        E = _seis_mundo(); _da(E, 'eu', 'faro_trilha', 'classe:monteiro')
+        aceita = [t_ for t_ in ('cacar', 'coletar', 'masmorra', 'treinar', 'virada') if not PM_recusa(lambda: estado.aplica(E, t_, [['pessoa', 'eu', 'hab.faro_trilha', 'soma', 1]], texto='a prova'))]
+        fe = lambda t_: PM_recusa(lambda: estado.aplica(E, t_, [['pessoa', 'eu', 'hab.faro_trilha', 'feito', dict(dia=1, como='a prova')]], texto='a prova'))
+        ok['gravador'] = len(aceita) == 5 and bool(fe('habilidade')) and bool(PM_recusa(lambda: estado.aplica(E, 'compra', [['pessoa', 'eu', 'hab.faro_trilha', 'soma', 1]], texto='x'))) \
+            and not fe('virada') and not estado.valida(E)
+        # o TRIBUTO, o item 3: a marca da cena vai às assinaturas de uma classe só, a mais usada (no empate, a primeira); uma classe só, ou a outra apagada, nada muda
+        E = _seis_mundo()
+        _mestre(E, [['pessoa', 'eu', 'classe', 'toma', dict(chave='chamador_ermo', via='gera')], ['pessoa', 'eu', 'classe', 'degrau', 1], ['pessoa', 'eu', 'classe', 'degrau', 2]])
+        _mestre(E, [['pessoa', 'eu', 'classe2', 'toma', dict(chave='eco_ferida', via='gera')]])
+        for k, c in (('chamar_fera', 'chamador_ermo'), ('olho_luta', 'eco_ferida'), ('teima', 'eco_ferida')): _da(E, 'eu', k, f'classe:{c}')
+        tf = lambda u: sorted(habilidade.tributo_fora(E['gente']['eu'], u))
+        t3 = [tf({'chamar_fera': 1, 'olho_luta': 1}), tf({'chamar_fera': 1, 'teima': 2, 'olho_luta': 1}), tf({'chamar_fera': 3, 'teima': 1}), tf({'teima': 2}), tf({'chamar_fera': 2, 'roda': 5})]
+        hb_l = sorted({x[2] for e in _luta_hab(E, {'chamar_fera': 1, 'teima': 2}) for x in e['efeitos'] if isinstance(x, list) and len(x) == 5 and x[:2] == ['pessoa', 'eu']
+                       and str(x[2]).startswith('hab.') and x[3] == 'soma'})
+        ok['tributo_3'] = t3 == [['olho_luta'], ['chamar_fera'], ['teima'], [], []] and hb_l == ['hab.olho_luta', 'hab.teima']
+        # o TRIBUTO, o item 4: metade dos pontos de subida, desde que a segunda entra, vai ao atributo dela (o Sanhudo: a Força), primeiro e sozinho
+        E = _seis_mundo()
+        _mestre(E, [['pessoa', 'bento', 'classe', 'toma', dict(chave='malheiro', via='gera', voto=None)], ['pessoa', 'bento', 'classe', 'degrau', 1], ['pessoa', 'bento', 'classe', 'degrau', 2]])
+        sem2 = nivel.tributo_atributo(E['gente']['bento'])
+        _mestre(E, [['pessoa', 'bento', 'classe2', 'toma', dict(chave='sanhudo', via='gera', voto='nao_recua')]])
+        b = E['gente']['bento']; nv0 = b['nivel']; fs = []
+        for _ in range(15):                                 # (SÓ NO BANCO: o dia anda à mão, um feito do cânone por dia, até dois níveis)
+            if len(fs) >= 2: break
+            E['relogio']['dia'] += 1; quieto(nivel.canone, E, 'bento', 'reino', 'faz um feito'); b = E['gente']['bento']
+            while b['nivel'] - nv0 > len(fs): fs.append((nivel.postos(b).get('Força', 0), (b.get('marca') or {}).get('tributo_pontos'), sum(nivel.postos(b).values())))
+        ok['tributo_4'] = (sem2 is None and nivel.tributo_atributo(b) == 'Força' and len(fs) == 2 and fs[1][1] == fs[1][2] and fs[1][0] >= fs[1][1] // 2 >= 1
+                           and not estado.valida(E))
+        L.append(f"o tributo: a classe menos usada não marca ({t3[1]} fora quando a outra usou 3 contra 1); o Sanhudo leva a Força: depois de dois níveis, "
+                 f"{fs[-1][0] if fs else 0} dos {fs[-1][2] if fs else 0} pontos nela")
+    finally: teste.secrets = dado0
+    falhas = [k for k, v in ok.items() if not v]
+    return [("HB18 O GANCHO DE CADA UMA (fase 4, as seis): o número do catálogo em cada grau onde a ação já roda (o rastro, o escondido e o escutar, a ida e a volta pela mata, a chance "
+             "da cópia, a Firmeza e a coragem de quem foi benzido), a marca de 6.2 uma por cena e no evento da cena (a saída, o dia na masmorra, a janela do estalo, a tentativa, a luta e a virada), "
+             "a emboscada do Mestre, o `benze` e as recusas dele, o gravador nas cenas novas (a HB6 segue) e o tributo da segunda classe (itens 3 e 4)",
+             f"{sum(ok.values())} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)})" if falhas else '') + f"; {'; '.join(L)}", not falhas)]
+
+
+def hb19(n):
+    """HB19 A SUBIDA PELO JOGO (fase 4, as seis): o grau que a Plena das classes delas pede (o Perito do Esgueiro e do Benzedor, Comuns; o Mestre do Monteiro, do Chamador do Ermo e
+    do Eco de Ferida) sai do jogo: com as marcas do grau menos uma e a mão, uma cena com a habilidade dá a marca que falta (e, para o Mestre, a cena de dureza 5 vencida dá o feito,
+    no evento da cena), e ela sobe. Cada uma pelo caminho dela: o rastro (o Faro de Trilha), a escuta (o Passo Manso), a saída que venceu uma luta dura (a Picada), a luta (o Olho
+    de Luta), a tentativa que pega com pouca chance (o Colher o Jeito) e a virada (o Benzimento)"""
+    import caca, masmorra as MS, maldicao, ato, provas_masmorra as PMS
+    import tabelas_classes as TC, tabelas_mundo as M
+    ok = {}; L = []; dado0 = teste.secrets
+
+    def limiar(E, pid, k, origem, g, mao):
+        _da(E, pid, k, origem, grau=g - 1, mao=mao); _mestre(E, [['pessoa', pid, f'hab.{k}', 'soma', habilidade.pede_marcas(E['gente'][pid], k, g) - 1 - _marcas(E, k, pid)]], 'as marcas')
+    pede = {k: min(TC.PLENA['grau'], TC.teto_assin(c, k)) for k, c in (('passo_manso', 'esgueiro'), ('benzimento', 'benzedor'), ('faro_trilha', 'monteiro'), ('picada', 'monteiro'),
+                                                                        ('olho_luta', 'eco_ferida'), ('colher_jeito', 'eco_ferida'))}
+    try:
+        teste.secrets = _Dado(1901)                         # o dado de semente fixa: a meta sai igual em toda rodada
+        # o Faro de Trilha: o rastro de um bicho arisco que rareou (o basilisco, quase sumido), por quem tem pouca Percepção: dureza 5; o dado posto passa
+        at = dict(Força=50, Agilidade=50, Vigor=50, Vontade=50, Percepção=10, Afinidade=40)
+        E = _ermo(fauna={'basilisco': 100}, atributos=at); _mestre(E, [['lugar', 'mata', 'bichos.basilisco', 'poe', 1]], 'quase sumido')
+        limiar(E, 'eu', 'faro_trilha', 'classe:monteiro', pede['faro_trilha'], {'caça': 4})
+        with PMS.dado_posto([0]): ida, volta = _saida(E, alvo='basilisco')
+        r = _hab(E, 'faro_trilha'); ok['faro_trilha'] = r.get('grau') == pede['faro_trilha'] and len(r.get('feitos') or []) == 1 and not estado.valida(E)
+        # o Passo Manso: a escuta na cripta dá a marca que falta (ao SÓ O MESTRE)
+        with PMS.pasta(), PMS.dado_semente(1901):
+            E = PMS.vila(3); limiar(E, 'eu', 'passo_manso', 'classe:esgueiro', pede['passo_manso'], {'manha': 2})
+            quieto(MS.descer, E, 'eu', 'cripta', com=[], ordem=['eu'], luz='tocha', quem_luz='eu'); quieto(MS.escutar, E, 'eu', MS._viz(E, MS.descida(E['gente']['eu'])['sala'])[0])
+            ok['passo_manso'] = _hab(E, 'passo_manso').get('grau') == pede['passo_manso'] and any('SOBE' in x for x in E['turno']['notas']) and not estado.valida(E)
+        # a Picada: a saída em que quem comanda venceu uma luta de dureza 5 (s.dura, posta à mão como a luta acabada a põe) fecha com o feito
+        E = _ermo(); limiar(E, 'eu', 'picada', 'classe:monteiro', pede['picada'], {'caça': 4})
+        with PMS.dado_posto([0]): R = quieto(caca.sair, E, 'eu', 'mata', alvo='corça', blocos=1)     # o rastro passa: a saída para no encontro (sem rastro, ela volta sozinha)
+        s = caca.saida(E['gente']['eu'])
+        if s: E['gente']['eu']['marca']['caca'] = dict(s, dura=H.FEITO_DUREZA)      # (SÓ NO BANCO: o que o caca.acerta põe depois da luta vencida)
+        import provas_caca as PC
+        PC.encerra(E, 'eu', R); r = _hab(E, 'picada')
+        ok['picada'] = r.get('grau') == pede['picada'] and len(r.get('feitos') or []) == 1 and not estado.valida(E)
+        # o Olho de Luta: a luta de dureza 5 vencida, com a arma, de pé
+        E = _seis_mundo(); _mestre(E, [['pessoa', 'eu', 'classe', 'toma', dict(chave='eco_ferida', via='gera')]])
+        limiar(E, 'eu', 'olho_luta', 'classe:eco_ferida', pede['olho_luta'], {'espada': 4, 'martelo': 4, 'machado': 4, 'lança': 4})
+        _luta_hab(E, dureza=H.FEITO_DUREZA, aberta=True); r = _hab(E, 'olho_luta')       # a luta aberta no caderno, como a do mundo: a subida no fim dela entra
+        ok['olho_luta'] = r.get('grau') == pede['olho_luta'] and len(r.get('feitos') or []) == 1 and not estado.luta_aberta(E) and not estado.valida(E)
+        # o Colher o Jeito: pegar com 20% ou menos (a técnica de um caminho em que a mão é nada: o Estancar, da cura, forte) é a cena de dureza 5; a mão de Treinado na arma
+        E = _seis_mundo(); _mestre(E, [['pessoa', 'bento', 'habilidade', 'aprende', dict(chave='estanca', origem='mestre')], ['pessoa', 'eu', 'marca.vistas', 'poe', {'estanca': 3}]])
+        limiar(E, 'eu', 'colher_jeito', 'mestre', pede['colher_jeito'], {'espada': 4})
+        ch = habilidade.chance_copia(E['gente']['eu'], 'estanca')
+        with _cem_posto(True): quieto(habilidade.copia, E, 'eu', 'estanca', 'bento')
+        r = _hab(E, 'colher_jeito')
+        ok['colher_jeito'] = (H.dureza(1 - ch) >= H.FEITO_DUREZA and r.get('grau') == pede['colher_jeito'] and len(r.get('feitos') or []) == 1 and 'estanca' in E['gente']['eu']['habilidades']
+                              and not estado.valida(E))
+        # o Benzimento: a virada da maldição de quem foi benzido dá a marca que falta (ao SÓ O MESTRE)
+        E = _seis_mundo(); limiar(E, 'bento', 'benzimento', 'classe:benzedor', pede['benzimento'], {'fé': 2})
+        _mestre(E, [['maldicao', 'eu', 'poe', maldicao.registro(dict(nome='a Prova', cat=2, tipo='míngua', condicao=dict(tipo='cumprir')), 'feitiço')]])
+        quieto(habilidade.benze, E, 'bento', ['eu'])
+        for _ in range(M.BLOCOS_DIA): quieto(ato.passa, E, 'eu', 1, 'esperar', texto='espera')
+        ok['benzimento'] = _hab(E, 'benzimento', 'bento').get('grau') == pede['benzimento'] and not estado.valida(E)
+    finally: teste.secrets = dado0
+    falhas = [k for k, v in ok.items() if not v]
+    return [("HB19 A SUBIDA PELO JOGO (fase 4, as seis): com as marcas do grau que a Plena pede menos uma e a mão, uma cena com a habilidade a faz subir (o Mestre pede a cena de dureza "
+             "5 vencida, que dá o feito no evento dela): o rastro difícil, a escuta, a saída da luta dura, a luta (aberta no caderno do turno, como a do mundo: a subida no fim dela entra), a cópia de pouca chance e a virada",
+             f"{sum(ok.values())} de {len(ok)} sobem" + (f" (falham: {', '.join(falhas)})" if falhas else '') + "; o grau que a Plena pede: "
+             + ', '.join(f"{habilidade.nome(k)} {H.GRAUS[g]}" for k, g in pede.items()), not falhas)]
+
+
 # ---------- B0 ----------
 def b0(n):
     """B0 A LUTA DE SEMPRE (fase 2): as lutas de hoje, sem habilidade (gente, bichos e magia, ao acaso, com semente fixa), no motor de antes da fase 2 (B0_REF) e no de agora,
@@ -987,7 +1368,8 @@ def b0(n):
 
 
 METAS = (('B0', b0), ('HB1', hb1), ('HB2', hb2), ('HB3', hb3), ('HB4', hb4), ('HB5', hb5), ('HB6', hb6), ('HB7', hb7), ('HB8', hb8), ('HB9', hb9), ('HB10', hb10), ('HB11', hb11),
-         ('HB12', hb12), ('HB13', hb13), ('HB14', hb14), ('HB15', hb15), ('HB16', hb16))
+         ('HB12', hb12), ('HB13', hb13), ('HB14', hb14), ('HB15', hb15), ('HB16', hb16),
+         ('HB17', hb17), ('HB18', hb18), ('HB19', hb19))
 
 
 def main():
@@ -995,7 +1377,7 @@ def main():
     so = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('so=')), None)
     global HB1_SO; HB1_SO = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('hb1=')), None)
     os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(prefix='m10_hab_')          # os mundos de prova: numa pasta de rascunho (nada toca um save de verdade)
-    print(f'BANCO DAS HABILIDADES E DA FALA (a parte 2, fase 2: B0, HB1 a HB13, B3; fase 4: HB14 a HB16) · {n} lutas por linha da HB1\n', flush=True)
+    print(f'BANCO DAS HABILIDADES E DA FALA (a parte 2, fase 2: B0, HB1 a HB13, B3; fase 4: HB14 a HB19) · {n} lutas por linha da HB1\n', flush=True)
     ok = tot = 0
     for nome_, f in METAS:
         if so and nome_ not in so: continue

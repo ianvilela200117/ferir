@@ -34,6 +34,9 @@ ESCADA = {
 LENDARIA_OBRA_ATE = 3       # a Lendária entra no Iniciante e sobe 1 grau por obra da cadeia, até o Perito
 TETO_SEGUNDA = 4            # o tributo da segunda classe: as assinaturas dela param no Mestre
 TETO_EXCECAO = {('alferes', 'brado'): 4}      # o Brado do Alferes para no Mestre (o D5 mediu +35,5 no 3 contra 3 com ele no Grão-Mestre)
+# (a parte 2, fase 4) o tributo da segunda classe, o item 4 (D5 2.5; DESENHO 8.3): metade dos pontos de subida, desde que ela entra, vai ao atributo escrito nela (o nivel.sobe
+# põe o ponto [ATRIBUTO] na fila do par; ele vai primeiro e sozinho). O D5 escreve só estes dois; a classe que não está aqui não paga este item (o Mestre escreve as outras)
+ATRIBUTO_SEGUNDA = {'sanhudo': 'Força', 'marcador': 'Afinidade'}
 DEGRAUS = ('Recebida', 'Firmada', 'Plena')
 FIRMADA = dict(grau=2, dureza=3)            # todas as habilidades da classe no Adepto, e um feito de dureza 3 com ela
 PLENA = dict(grau=4, dureza=5)              # todas no Mestre (ou no teto, se menor), e um feito de dureza 5 que vira notícia

@@ -181,20 +181,24 @@ def confere(E, pid):
 def virada(E):
     """o dia virou: para toda gente viva com maldição, primeiro quebram as que tiveram a condição cumprida; depois o relógio de cada uma anda (o dado do mundo, oculto):
     o passo 5 come 10% do PV máximo, o passo 6 mata no mesmo evento. A maldição segurada (a poção) não anda no dia que a segurou."""
-    ontem = E['relogio']['dia'] - 1; eu = estado.eu(E)
+    ontem = E['relogio']['dia'] - 1; eu = estado.eu(E); bz = {}
     for pid in list(E['gente']):
         p = E['gente'][pid]
         if not isinstance(p, dict) or p.get('estado') != 'vivo' or not minhas(p): continue
         confere(E, pid); p = E['gente'][pid]
         if not minhas(p): continue
         fir = firmeza(E, pid); ef = []; morre = None; pv = p['pv']; notas = []
+        por = _benzeu(E, p)                                  # (a parte 2, fase 4) quem benzeu esta pessoa (o Benzimento vale hoje e está na Firmeza): a virada é a cena de quem benzeu
         for m in minhas(p):
             if m.get('suspensa') is not None and m['suspensa'] >= ontem: notas.append(f"{m['nome']} segurada pela poção: não anda"); continue
             if m['passo'] == 5:
                 perde = max(1, int(estado.pv_max(p) * W.FIM_PV)); pv -= perde; ef.append(['pessoa', pid, 'pv', 'soma', -perde])
                 if pv <= 0 and not morre: morre = m
+            dz = _dureza_virada(E, pid, m) if por else 0     # a chance de andar, antes do dado (a dureza do Benzimento: a maldição que ele segura)
             r = estado.sorte(E, f"maldicao|{pid}|{m['id']}"); a, b = _d20x(r), _d20x(r); tot = a + b + W.forca(m['cat']); anda = tot >= fir
             notas.append(f"{m['nome']}: {a} + {b} + {W.forca(m['cat'])} = {tot} contra {fir:g}: ".replace('.', ',') + (f"anda ao passo {m['passo'] + 1} ({PASSOS[min(5, m['passo'])]})" if anda else 'não anda'))
+            if por:
+                c = bz.setdefault(por, dict(usos=0, d=0, anda=False)); c['usos'] += 1; c['d'] = max(c['d'], dz); c['anda'] = c['anda'] or anda
             if anda:
                 ef.append(['maldicao', pid, m['id'], 'passo', 1])
                 if m['passo'] + 1 >= len(PASSOS) and not morre: morre = m
@@ -203,6 +207,33 @@ def virada(E):
         if morre: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         estado.aplica(E, 'virada', ef, onde=estado.onde(E, pid), quem=[pid],
                       texto=f"{p['nome']} morre da maldição: {morre['nome']} ({PASSOS[-1]})" if morre else 'o dia vira')
+    for b, c in bz.items(): _marca_benzimento(E, b, c)
+
+
+def _benzeu(E, p):
+    """(a parte 2, fase 4) quem benzeu esta pessoa, se o Benzimento vale agora nela e quem benzeu está vivo e o tem acordado (senão None: a virada de sempre)"""
+    if not estado.benzimento(E, p): return None
+    b = ((p.get('marca') or {}).get('benzimento') or {}).get('por'); q = E['gente'].get(b) if isinstance(b, str) else None
+    import habilidade
+    return b if isinstance(q, dict) and q.get('estado') == 'vivo' and habilidade.acordada(q, 'benzimento') else None
+
+
+def _dureza_virada(E, pid, m):
+    import tabelas_habilidades as H
+    return H.dureza(chance(E, pid, m))
+
+
+def _marca_benzimento(E, b, c):
+    """(a parte 2, fase 4) A MARCA DO BENZIMENTO NA VIRADA (a cena do catálogo: "contra maldição"): as maldições que a virada rolou nas pessoas que alguém benzeu são uma cena só dessa pessoa;
+    os usos, quantas rolaram; a dureza, a maior chance de andar; venceu, se nenhuma andou (o de dia: +1). O feito, numa maldição de dureza 5 que não andou (o segundo feito,
+    o da notícia, não vem da virada: ela é oculta). Num evento "virada" de quem benzeu; a linha e a subida vão ao SÓ O MESTRE (o dado da virada é oculto para todos)."""
+    import habilidade
+    if (E['gente'].get(b) or {}).get('estado') != 'vivo': return
+    venceu = not c['anda']
+    ef, _ = habilidade.marca_junta(E, b, 'benzimento', None, c['d'], c['usos'], venceu, f"segurou com {habilidade.nome('benzimento')} uma maldição de dureza {c['d']}")
+    if not ef: return
+    estado.aplica(E, 'virada', ef, onde=estado.onde(E, b), quem=[b], texto=f"o benzimento de {E['gente'][b]['nome']} serviu na virada")
+    habilidade.mesa_oculta(E, b, 'benzimento', habilidade.diz_marca(E, b, 'benzimento', ef, c['d']))
 
 
 # ---------- o lugar maldito, a cada bloco; e os dias longe dele ----------

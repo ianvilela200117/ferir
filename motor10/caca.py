@@ -300,6 +300,84 @@ def sobe(E, pid, oficio='caça'):
     return sob + (f' ({fr_n})' if fr_n else '') + txt
 
 
+# ---------- (a parte 2, fase 4) as assinaturas da saída: o FARO DE TRILHA e a PICADA ----------
+CORTE = tuple(k for k, v in T.FAMILIAS.items() if v.get('golpe') == 'corte')      # a lâmina que abre picada no mato: a espada, o machado, o montante, a alabarda
+PICADA_GRUPO_DESDE = 3      # do Perito em diante, a picada serve à comitiva (abaixo dele, só sem comitiva)
+PICADA_COMITIVA = 5         # a comitiva de até 5: quem comanda e quem vai junto
+PICADA_TRILHA = 4           # a trilha que fica no mapa: a do Mestre (e quem passa por ela paga o número do Mestre)
+
+
+def faro(p):
+    """o FARO DE TRILHA no rastro e no sangue: o +N do grau (0 sem ele, ou com a classe dele apagada: o dado de quem não o tem não muda)"""
+    import habilidade
+    return habilidade.passiva(p, 'faro_trilha')
+
+
+def _faro(E, pid, s, r):
+    """A MARCA DO FARO DE TRILHA (6.2): cada rastro e cada sangue que ele serviu é um teste da cena da saída (marca.caca.faro: {dureza, usos, dadas}); a dureza é a do teste
+    (a chance de errar), os usos somam, e a saída dá uma marca só (o que já deu sai da conta). O tributo da segunda classe corta a marca, não o feito. Devolve (a saída com a cena
+    do Faro, os efeitos, as linhas da mesa); quem não tem o Faro: None (nada muda)"""
+    import habilidade
+    p = E['gente'][pid]
+    if not habilidade.acordada(p, 'faro_trilha') or not isinstance(s, dict): return None
+    d = habilidade.H.dureza(habilidade.errar_de(r)); c0 = s.get('faro')
+    fora = habilidade.tributo_fora(p, {'faro_trilha': (c0 or {}).get('usos', 0) + 1, 'picada': s.get('picou') or 0})
+    ef, c = habilidade.marca_junta(E, pid, 'faro_trilha', c0, d, 1, r['passou'], f"achou com {habilidade.nome('faro_trilha')} um rastro de dureza {d}", corta='faro_trilha' in fora)
+    t = habilidade.diz_marca(E, pid, 'faro_trilha', ef, d)
+    return dict(s, faro=c), ef, ([t + '.'] if t else [])
+
+
+def _mesa_hab(E, pid, k, linhas, L, oculto=False):
+    """a linha da marca e a subida de grau (habilidade.sobe) da assinatura da saída: a do personagem vai à mesa; a da gente, e a da rolagem oculta, ao SÓ O MESTRE"""
+    import habilidade
+    p = E['gente'][pid]; linhas = list(linhas) + habilidade.sobe(E, pid, k)
+    if p.get('jogador') and not oculto: L.extend(linhas)
+    else: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in linhas)
+
+
+def _lamina(E, pid):
+    """a lâmina de corte inteira em uso (a arma, ou a segunda), que abre a picada; ou None"""
+    eq = estado.pecas(E, pid)
+    return next((it for it in (eq['arma'], eq['arma2']) if isinstance(it, dict) and it.get('familia') in CORTE and (it.get('dur') or [0])[0] > 0), None)
+
+
+def picada(E, pid, ermo, com=()):
+    """A PICADA (passiva, no ermo): (a, b) — a blocos de mata custam b — na ida e na volta da saída a este ermo, e se é a Picada de quem comanda; ou (None, False).
+    A de quem comanda pede a lâmina de corte inteira em uso; abaixo do Perito, só sem comitiva; do Perito em diante, a comitiva de até 5. A trilha que a Picada do Mestre
+    deixou no ermo (lugar.trilha) serve a quem passar por ela, seja quem for, pelo número do Mestre. Vale o mais barato. Sem nenhuma das duas, anda-se como sempre."""
+    import habilidade, tabelas_habilidades as H
+    p = E['gente'][pid]; op = []; propria = False
+    r = habilidade.acordada(p, 'picada')
+    if r and _lamina(E, pid):
+        g = habilidade.grau_de(r)
+        if not com or (g >= PICADA_GRUPO_DESDE and len(com) + 1 <= PICADA_COMITIVA): op.append(tuple(H.num('picada', 'mata', g))); propria = True
+    if isinstance(E['lugares'][ermo].get('trilha'), dict): op.append(tuple(H.num('picada', 'mata', PICADA_TRILHA)))
+    return (min(op, key=lambda x: (x[1] / x[0], x)), propria) if op else (None, False)
+
+
+def _mata(ab, c, n):
+    """os blocos que se pagam por n blocos de mata na trilha, com c já andados nela nesta saída (a cada a blocos, b): custo(c + n) − custo(c)"""
+    a, b = ab; custo = lambda x: (x // a) * b + x % a
+    return custo(c + n) - custo(c)
+
+
+def _picada_fecha(E, pid, s, mais=0):
+    """A MARCA DA PICADA (6.2), uma por saída, no evento que a fecha: a dureza é o perigo do ermo (1 a 3; sem perigo, 1), ou a da luta mais dura vencida na saída (s.dura),
+    a maior; os usos, os blocos de mata andados pela Picada de quem comanda (3 ou mais: +1). Do Mestre em diante, a trilha fica no mapa (lugar.trilha). Devolve (os efeitos,
+    as linhas da mesa)"""
+    import habilidade
+    p = E['gente'][pid]; r = habilidade.acordada(p, 'picada'); usos = int(s.get('picou') or 0) + int(mais)
+    if not r or usos <= 0: return [], []
+    l = E['lugares'][s['ermo']]; d = max(l.get('perigo') if l.get('perigo') in (1, 2, 3) else 1, int(s.get('dura') or 0))
+    fora = habilidade.tributo_fora(p, {'picada': usos, 'faro_trilha': (s.get('faro') or {}).get('usos', 0)})
+    ef, _ = habilidade.marca_junta(E, pid, 'picada', None, d, usos, True, f"abriu com {habilidade.nome('picada')} a trilha de uma saída de dureza {d}", corta='picada' in fora)
+    t = habilidade.diz_marca(E, pid, 'picada', ef, d); L = [t + '.'] if t else []
+    if habilidade.grau_de(r) >= PICADA_TRILHA and not isinstance(l.get('trilha'), dict):
+        ef.append(['lugar', s['ermo'], 'trilha', 'poe', dict(por=pid, dia=E['relogio']['dia'])])
+        L.append(f"A trilha que {p['nome']} abriu fica no mato {_em(E, s['ermo'])}: quem vier depois anda por ela, seja quem for.")
+    return ef, L
+
+
 # ---------- a saída ----------
 def _abre(E, pid, quer, ermo, alvo, blocos, com=()):
     p = _vivo(E, pid); aqui = p['lugar']
@@ -336,12 +414,17 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=()):
     for c in [pid] + com: estado.em_cena(E, c)                 # quem não é o personagem volta à cena: ANTES de mais nada, o tempo que passou em casa (comeu, dormiu, sarou)
     p = E['gente'][pid]; cansados = [x for x in (nao_inteiro(E, c) for c in com) if x]
     ida = longe(E, ermo); o_que = _o_que(alvo) if quer == 'caça' else _bem(alvo)
+    ab, propria = picada(E, pid, ermo, com); paga = _mata(ab, 0, ida) if ab else ida      # (fase 4) a Picada: a ida pela trilha
     s = dict(ermo=ermo, casa=aqui, quer=quer, alvo=alvo, restam=n, com=com, dia=E['relogio']['dia'], fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None)
+    if ab: s['mata'] = ida                                  # os blocos de mata andados pela trilha nesta saída (a volta paga o resto da conta)
+    if propria: s['picou'] = ida                            # ... e os da Picada de quem comanda (a marca dela)
     txt = f"{p['nome']} sai para {'caçar' if quer == 'caça' else 'tirar'} {o_que} {_em(E, ermo)}" + (f", com {_e(E['gente'][c]['nome'] for c in com)}" if com else '')
     estado.aplica(E, EVENTO[quer], [['pessoa', pid, 'marca.caca', 'poe', s]] + [['pessoa', c, 'marca.caca', 'poe', dict(de=pid, ermo=ermo)] for c in com], onde=ermo, quem=[pid] + com, texto=txt)
     antes = corpo.faixas(E['gente'][pid])
-    ato.passa(E, pid, ida, EVENTO[quer], esforco=K.ESFORCO['ida'], para=False, texto=f"{p['nome']} vai ao ermo ({l['nome']})", com=com)
-    L = ([aviso] if aviso else []) + [f"{txt}: {_bl(ida)} de ida, {n} de {'procura' if quer == 'caça' else 'coleta'}, {ida} de volta."]
+    ato.passa(E, pid, paga, EVENTO[quer], esforco=K.ESFORCO['ida'], para=False, texto=f"{p['nome']} vai ao ermo ({l['nome']})", com=com)
+    if ab: L = ([aviso] if aviso else []) + [f"{txt}: {_bl(paga)} de ida, {n} de {'procura' if quer == 'caça' else 'coleta'}, {_mata(ab, ida, ida)} de volta "
+                                            f"({'a Picada' if propria else 'a trilha do ermo'}: {ab[0]} blocos de mata custam {ab[1]}; sem ela, {ida} e {ida})."]
+    else: L = ([aviso] if aviso else []) + [f"{txt}: {_bl(ida)} de ida, {n} de {'procura' if quer == 'caça' else 'coleta'}, {ida} de volta."]
     if cansados: L.append(f"ATENÇÃO, quem vai junto não vai {_s(len(cansados), 'inteiro', 'inteiros')}: " + '; '.join(cansados) + '.')
     merenda(E, com, L)
     if E['gente'][pid]['estado'] == 'vivo' and corpo.cruzou(E['gente'][pid], antes): L.append(f"No caminho: {corpo.cruzou(E['gente'][pid], antes)}.")
@@ -419,8 +502,10 @@ def _bloco_caca(E, pid, L):
     contra = (rastro_contra(E, ermo, cv['especie']) if cv else K.RASTRO_BASE) + _tc_toca() if toca else rastro_contra(E, ermo, alvo)
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + faro(p), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
+    fs = _faro(E, pid, saida(E['gente'][pid]), r)          # (fase 4) o Faro de Trilha: a marca da cena da saída, num evento da saída (só de quem o tem)
+    if fs: _marca(E, pid, fs[0], f"{p['nome']} lê o rastro {_em(E, ermo)}", mais=fs[1]); _mesa_hab(E, pid, 'faro_trilha', fs[2], L, oculto=r.get('oculto'))
     if r['passou']:
         _acha(E, pid, ermo, L)
         if toca:
@@ -722,6 +807,7 @@ def acerta(E, pid):
     feridos = [dict(pv=f['pv'], feridas=f['feridas']) for f in bs if f['estado'] == 'fugiu' and f['feridas'] and f['pv'] > 0] if campo else []
     sg = dict(especie=esp, feridos=feridos, vezes=(enc.get('perseguiu') or 0), escuro=bool(enc.get('escuro')), quando=estado.agora(E)) if feridos else None
     s2 = dict(s, fase='procura', encontro=None, luta=None, sangue=sg) if vivo else None
+    if s2 is not None and campo and s.get('picou'): s2['dura'] = max(int(s.get('dura') or 0), int((S.get('dureza') or {}).get('A') or 0))      # (fase 4) a luta mais dura vencida na saída: a dureza da Picada
     quem_ficou = _e(E['gente'][c]['nome'] for c in ficaram)
     txt = (f"{quem_ficou} {_s(len(ficaram), 'fica', 'ficam')} com o campo {_em(E, ermo)}" if campo and ficaram else f"{p['nome']} " + (f"fica com o campo {_em(E, ermo)}" if campo else f"perde o campo {_em(E, ermo)}")) \
         + (f": {saem} {e['nome'] if saem == 1 else _plural(e['nome'])} a menos" if saem else '') + (f"; {_s(len(ficaram), 'leva', 'repartem')} {_lista(bens)}" if bens else '')
@@ -761,12 +847,16 @@ def sangue(E, pid):
     if sg.get('quando') is not None and sg['quando'] != estado.agora(E):          # o sangue é agora ou nunca: se o relógio andou, a presa ganhou o mato
         s = dict(s, sangue=None); _marca(E, pid, s, f"o rastro de sangue esfriou")
         return dict(fase='procura', texto=f"O rastro de sangue esfriou: o tempo andou, e {_nome(esp, len(sg['feridos']))} ganhou o mato. {_resta(s['restam'])}")
-    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
+    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0) + faro(p), quem=pid, **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L = [teste.diz(E, r)]
+    fs = _faro(E, pid, s, r)                                # (fase 4) o Faro de Trilha também serve ao sangue: a marca vai no evento de sempre
+    s, fef, flin = fs if fs else (s, [], [])
     if r['passou'] and fer:
-        s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} segue o sangue")
+        s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} segue o sangue", mais=fef)
+        if fs: _mesa_hab(E, pid, 'faro_trilha', flin, L)
         return _encontro(E, pid, dict(especie=esp, n=len(fer), viu='caçador', margem=int(r['total'] - contra), escuro=sg['escuro'], feridos=fer, perseguiu=sg['vezes'] + 1), L)
-    s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} perde o rastro de sangue")
+    s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} perde o rastro de sangue", mais=fef)
+    if fs: _mesa_hab(E, pid, 'faro_trilha', flin, L)
     L.append(f"O sangue some no mato: {_nome(esp, len(sg['feridos']))} {_s(len(sg['feridos']), 'escapou', 'escaparam')}. {_resta(s['restam'])}")
     return dict(fase='procura', texto='\n'.join(L))
 
@@ -788,15 +878,18 @@ def volta(E, pid, L=None, arrasta=False):
         L.append(R['texto'].rsplit('\n', 1)[0]); s = saida(E['gente'][pid])
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     if s['fase'] == 'encontro': sys.exit('há um bicho à sua frente: `caca.py atacar`, `caca.py deixar` ou `caca.py fugir` (fugir é o jeito de voltar agora)')
-    n = longe(E, s['ermo']) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
+    lg = longe(E, s['ermo']); ab, propria = picada(E, pid, s['ermo'], s['com'])      # (fase 4) a Picada: a volta pela trilha (o que ela ainda deve da conta da ida); o arrastar-se, fora dela
+    n = (_mata(ab, s.get('mata') or 0, lg) if ab else lg) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
+    pef, plin = _picada_fecha(E, pid, s, lg if propria else 0) if (propria or s.get('picou')) else ([], [])      # a marca da Picada, no evento que fecha a saída
     ato.passa(E, pid, n, EVENTO[s['quer']], esforco=K.ESFORCO['volta'], para=False, texto=f"{p['nome']} volta do ermo" + (' arrastando-se' if arrasta else ''), com=s['com'],
-              mais=lambda i: [['pessoa', pid, 'marca.caca', 'poe', None]] + _soltam(E, s) if i == n - 1 else [])
+              mais=lambda i: [['pessoa', pid, 'marca.caca', 'poe', None]] + _soltam(E, s) + pef if i == n - 1 else [])
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L, s)
-    if saida(p): _marca(E, pid, None, f"{p['nome']} chega do ermo")
+    if saida(p): _marca(E, pid, None, f"{p['nome']} chega do ermo", mais=pef)
     merenda(E, s['com'], L); p = E['gente'][pid]
     carga = {b: q for b, q in p.get('carga', {}).items() if q}
-    L.append(f"{p['nome']} volta ({_bl(n)}) e chega {_em(E, p['lugar'])}. Carrega: {_lista(carga)}" + (sobe(E, pid, of) or '.'))
+    L.append(f"{p['nome']} volta ({_bl(n)}" + (f"; {'a Picada' if propria else 'a trilha do ermo'}: {ab[0]} blocos de mata custam {ab[1]}" if ab else '') + f") e chega {_em(E, p['lugar'])}. Carrega: {_lista(carga)}" + (sobe(E, pid, of) or '.'))
+    if pef or plin: _mesa_hab(E, pid, 'picada', plin, L)
     if corpo.cruzou(p, antes): L.append(f"No caminho: {corpo.cruzou(p, antes)}.")
     return dict(fase='fim', texto='\n'.join(L))
 
@@ -907,7 +1000,7 @@ def ver(E, pid):
                  + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
     tr = p.get('treino') or {}
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
-             f"O rastro: 2d20 + {p['atributos']['Percepção'] // 10 + mao(p) + talento.dom_visto(p, 'caça') + corpo.pena(p, estado.agora(E))} contra {K.RASTRO_BASE} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
+             f"O rastro: 2d20 + {p['atributos']['Percepção'] // 10 + mao(p) + talento.dom_visto(p, 'caça') + faro(p) + corpo.pena(p, estado.agora(E))} contra {K.RASTRO_BASE} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
              f"A coleta: 2d20 + {p['atributos']['Força'] // 10 + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (minério, madeira) ou + {p['atributos']['Percepção'] // 10 + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (erva) contra {K.COLETA_BASE}, "
              f"mais {K.COLETA_CAT} por categoria, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−'))
     L.append(f"`caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a {K.PROCURA_MAX}, {K.PROCURA} se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a {K.COLETA_MAX})")

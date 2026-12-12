@@ -516,6 +516,18 @@ def le_encontro(E, pid):
     return [_txt(x) for x in L]
 
 
+def _passo(E, q, sid, r):
+    """(a parte 2, fase 4) a marca do PASSO MANSO de quem testou (a cena: o dia nesta masmorra). Devolve (os efeitos, a linha); ([], '') de quem não o tem"""
+    import habilidade
+    return habilidade.marca_passo(E, q, _mid(E, sid), r)
+
+
+def _passo_mesa(E, q, linha):
+    """a linha da marca e a subida do Passo Manso: a rolagem é oculta, então vão ao SÓ O MESTRE"""
+    import habilidade
+    habilidade.mesa_oculta(E, q, 'passo_manso', linha)
+
+
 def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
     """o grupo entra numa sala com gente: quem vê primeiro (o escondido do mais barulhento; a atenção de quem vai na frente). Devolve o encontro, ou None"""
     if not ocupada(E, sid): return None
@@ -532,7 +544,9 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
             v = D.vigilia(E, sid)
             if v is not None: contra = v
         r = mh.testa(E, q, 'escondido', contra=contra, o_que=f"andar escondido {_em(E, sid)}", oculto=True, mais=mais)
-        if r.get('efeitos'): estado.aplica(E, EVENTO, r['efeitos'], onde=sid, quem=[q], texto=f"{_pn(E, q)} percebe que tem um dom")
+        pe, pl = _passo(E, q, sid, r)                       # (fase 4) a marca do Passo Manso de quem anda no passo do grupo (só de quem o tem)
+        if r.get('efeitos') or pe: estado.aplica(E, EVENTO, list(r.get('efeitos') or []) + pe, onde=sid, quem=[q], texto=f"{_pn(E, q)} percebe que tem um dom" if r.get('efeitos') else f"{_pn(E, q)} anda às escondidas {_em(E, sid)}")
+        if pe: _passo_mesa(E, q, pl)
         L.append(teste.diz(E, r))
         if r['passou']:
             viu = 'grupo'; ouviu = not _alguem_ve(E, pid, d)
@@ -910,8 +924,9 @@ def escutar(E, pid, sala, quem=None):
     if not r['passou'] or not tot: ouve = 'silêncio'
     elif mortos: ouve = 'algo se mexe do outro lado, devagar, sem fôlego'
     else: ouve = f"vozes ou bichos do outro lado, de {K.ESCUTA[1] if tot <= K.ESCUTA[0] else K.ESCUTA[2]}"
-    d['lances'] = d.get('lances', 0) + K.CUSTO['escutar']; _treina(d, [q])
-    _marca(E, pid, d, f"{_pn(E, q)} escuta {_a_nome(_porta_diz(E, sid, sala, pid))}", mais=list(r.get('efeitos') or []))
+    d['lances'] = d.get('lances', 0) + K.CUSTO['escutar']; _treina(d, [q]); pe, pl = _passo(E, q, sid, r)      # (fase 4) o Passo Manso marca no escutar
+    _marca(E, pid, d, f"{_pn(E, q)} escuta {_a_nome(_porta_diz(E, sid, sala, pid))}", mais=list(r.get('efeitos') or []) + pe)
+    if pe: _passo_mesa(E, q, pl)
     L = [teste.diz(E, r), f"{_pn(E, q)} escuta ({_lances(K.CUSTO['escutar'])}): {ouve}."]
     R = _fecha_blocos(E, pid, L)
     return R or dict(fase='anda', texto='\n'.join(_txt(x) for x in L))
@@ -1189,16 +1204,18 @@ def punhado(E, pid, quem=None):
     if v is None: sys.exit('o dragão não está dormindo')
     mh = _manha(); qq, mais = mh.mais_barulhento(E, g, luz=_luz_de(E, pid, d) and not _sala(E, sid).get('acesa'))
     r = mh.testa(E, qq, 'escondido', contra=v, o_que=f"pegar um punhado {_em(E, sid)} sem acordar o dragão", oculto=True, mais=mais); L = [teste.diz(E, r)]
-    d['lances'] = d.get('lances', 0) + K.CUSTO['pegar']; _treina(d, g)
+    d['lances'] = d.get('lances', 0) + K.CUSTO['pegar']; _treina(d, g); pe, pl = _passo(E, qq, sid, r)      # (fase 4) o Passo Manso de quem anda no passo do grupo
     if r['passou']:
         ef, txt = D.punhado(E, sid, q)
-        _marca(E, pid, d, f"{_pn(E, q)} pega um punhado do tesouro {_em(E, sid)}", mais=list(r.get('efeitos') or []) + list(ef or []))
+        _marca(E, pid, d, f"{_pn(E, q)} pega um punhado do tesouro {_em(E, sid)}", mais=list(r.get('efeitos') or []) + pe + list(ef or []))
+        if pe: _passo_mesa(E, qq, pl)
         L.append(_txt(txt or f"{_pn(E, q)} pega um punhado, e o dragão segue dormindo."))
         R = _fecha_blocos(E, pid, L)
         return R or dict(fase='encontro', texto='\n'.join(L + le_encontro(E, pid)))
     dr = _dragao(E, sid); ini = K.INICIO['acorda']
     d['encontro'] = dict(enc, viu='eles', surpresa=None, inicio=ini, ouviu=False, onde=sid)      # o dragão que acorda não é surpreendido, e age antes de qualquer fuga
-    _marca(E, pid, d, f"o dragão acorda {_em(E, sid)}", mais=list(r.get('efeitos') or []) + list(D.acorda(E, sid) or []))
+    _marca(E, pid, d, f"o dragão acorda {_em(E, sid)}", mais=list(r.get('efeitos') or []) + pe + list(D.acorda(E, sid) or []))
+    if pe: _passo_mesa(E, qq, pl)
     L.append(_txt(f"{_cap(dr['nome'])} ACORDA, e não há tempo de fugir pelas galerias: a luta é ali."))
     return _luta_abre(E, pid, ini, None, sid, L)
 

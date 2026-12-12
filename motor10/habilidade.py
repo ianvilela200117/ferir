@@ -29,6 +29,9 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 habilidade.py talho ITEM EFEITO        (fase 4) o Risco do Talho: estuda a peça Rara ou melhor (a sua, ou a de quem está aqui); 1 dia por categoria; rolagem de verdade, uma vez
   python3 habilidade.py penhor OUVINTE "promessa" [missao=MID]   (fase 4) o Penhor: empenha a palavra a quem está aqui (um penhor aberto por pessoa)
   python3 habilidade.py penhor OUVINTE cumprida|quebrada   SÓ O MESTRE: o penhor se fecha (quem ouviu lembra; a cumprida marca)
+  python3 habilidade.py benze ALVO[,ALVO...]     (fase 4) o Benzimento: benze quem está aqui (quem benze também), uma vez por dia: +N na coragem e na Firmeza contra
+                                                 maldição por um dia (sem dado e sem bloco); marca quando serve (a coragem testada na luta, a maldição que a virada rola)
+  Cenário da luta (ato.py luta nova): "emboscada": "ID" diz quem armou a emboscada; com o Passo Manso no Mestre, ela é surpresa na 1ª rodada (sem ele, vale a "surpresa" dita)
   Na luta (luta.py roda / ato.py luta roda): "Nome: fazer roda [em ALVO] [fecho=fundo|tranco] [sempre] [postura]" · "Nome: fazer fecho" · "Nome: fazer sanha" ·
     "Nome: fazer tranco|corte|rasteira [em ALVO] [sempre]" · "Nome: fazer brado|rito|mira|varrida [sempre]" · "Nome: fazer ferro [ALIADO] [sempre]" · "Nome: fazer sopro ALIADO" ·
     "Nome: fazer voto [sempre]" (o Golpe de Voto de quem o jogador comanda só gasta a Mana com a ordem) · "Nome: sem voto" · "Nome: atar CAÍDO" (a Mão que Estanca do Mestre) ·
@@ -838,6 +841,150 @@ def marca_cena(dureza, usos, venceu, k, grau):
     return max(0, min(H.MARCA_MAX, m))
 
 
+# ---------- (Fase 4) as ajudas das assinaturas de campo, de luta, de cópia e de fé (o Faro de Trilha, o Passo Manso, a Picada, o Olho de Luta, o Colher o Jeito, o Benzimento) ----------
+def acordada(p, k):
+    """o registro da habilidade que a pessoa tem e que está acordada (a assinatura da classe apagada dorme, como na ficha de luta: pessoas._habs), ou None"""
+    r = (p.get('habilidades') or {}).get(k) if isinstance(p, dict) else None
+    if not isinstance(r, dict): return None
+    if r.get('classe') and str(r.get('origem')).startswith('classe:'):
+        import pessoas
+        if str(r['origem']).split(':', 1)[-1] in pessoas._classes_apagadas(p): return None
+    return r
+
+
+def passiva(p, k, campo='mais'):
+    """o número da passiva no grau da pessoa (o Faro de Trilha no rastro; o Passo Manso no andar escondido e no escutar), pela tabela g do catálogo; 0 para quem não a tem
+    (ou a tem dormindo): o dado de quem não a tem não muda"""
+    r = acordada(p, k)
+    return H.num(k, campo, grau_de(r)) if r else 0
+
+
+def errar_de(r):
+    """a chance de dar errado do teste que rolou (o r do teste.rola), pela conta exata do 2d20 que rola de novo no 20: a dureza da cena da passiva que serve a ele (6.2)"""
+    import oficio
+    return 1 - oficio.chance_de(r['contra'] - r['bonus'] - r['pena'] - r['mais'] - (r.get('dom') or 0))
+
+
+def marca_junta(E, pid, k, c, dureza, usos, venceu, como, diante=None, ja=(), corta=False):
+    """A MARCA DA CENA QUE SE JUNTA (a cena de mais de um teste: o dia da bancada, a saída ao ermo, o dia na masmorra): `c` é a cena até aqui ({dureza, usos, dadas}, e o que
+    mais ela guarde; None: começa agora); a dureza fica a maior, os usos somam (3 ou mais: +1), e o que a cena já deu sai da conta: uma marca por cena, de 0 a 6, com o
+    desconto do grau e o freio da dureza 1. O feito, pela dureza deste teste (vencer com ela uma cena de dureza 5; o segundo, diante de alguém com nome). `corta`: o tributo da
+    segunda classe tirou a marca desta vez (o feito não é cortado). Devolve (os efeitos, a cena nova); quem não tem a habilidade: ([], a cena)."""
+    r = _reg(E, pid, k)
+    c = dict(c) if isinstance(c, dict) else dict(dureza=0, usos=0, dadas=0)
+    if not r: return [], c
+    c['dureza'] = max(c.get('dureza', 0), int(dureza)); c['usos'] = c.get('usos', 0) + int(usos)
+    m = 0 if corta else max(0, marca_cena(c['dureza'], c['usos'], venceu, k, grau_de(r)) - c.get('dadas', 0))
+    ef = [['pessoa', pid, f'hab.{k}', 'soma', m]] if m else []
+    c['dadas'] = c.get('dadas', 0) + m
+    ef += feito(E, pid, k, m, int(dureza), venceu, como, diante=diante, ja=list(ja) + ef)
+    return ef, c
+
+
+def diz_marca(E, pid, k, ef, d):
+    """a linha curta da marca que a cena deu ("o Faro de Trilha marca 3 (dureza 4)"), ou '' (nenhuma)"""
+    m = sum(x[4] for x in ef if x[:4] == ['pessoa', pid, f'hab.{k}', 'soma'])
+    fe = any(x[:4] == ['pessoa', pid, f'hab.{k}', 'feito'] for x in ef)
+    return (f"{Nome(k)} marca {m} (dureza {d})" if m else '') + ('; e é FEITO' if fe and m else f"{Nome(k)}: FEITO (dureza {d})" if fe else '')
+
+
+def tributo_fora(p, usos):
+    """O TRIBUTO DA SEGUNDA CLASSE, o item 3 (DESENHO 8.3; D5 2.5): a marca da cena vai às assinaturas de UMA classe só, a mais usada na cena (quem faz duas coisas aprende
+    metade de cada). `usos`: {chave: os usos dela na cena}. Devolve as chaves que NÃO marcam nesta cena: as assinaturas da classe menos usada (no empate, fica a primeira).
+    Nada sai sem as duas classes acesas (quem tem uma classe só vê o de sempre), nem quando a cena só usou assinaturas de uma delas; a habilidade que não é assinatura nunca
+    sai, e o feito não é cortado. A assinatura é de uma classe pela origem (classe:X, com X a chave dela ou uma da linha)."""
+    import classe
+    c1, c2 = classe._slot(p, 'classe'), classe._slot(p, 'classe2')
+    if not c1 or not c2 or c1.get('apagada') or c2.get('apagada'): return set()
+    hb = p.get('habilidades') or {}
+
+    def assin(c):
+        xs = {c['chave']} | set(c.get('linha') or [])
+        return {k for k, u in usos.items() if u and isinstance(hb.get(k), dict) and hb[k].get('classe') and str(hb[k].get('origem')).startswith('classe:')
+                and str(hb[k]['origem']).split(':', 1)[1] in xs}
+    a1, a2 = assin(c1), assin(c2)
+    u1, u2 = sum(usos[k] for k in a1), sum(usos[k] for k in a2)
+    if u1 <= 0 or u2 <= 0: return set()
+    return a2 if u1 >= u2 else a1
+
+
+def marca_passo(E, q, lugar, r):
+    """A MARCA DO PASSO MANSO (6.2): cada andar escondido e cada escutar de quem o tem, na masmorra, é um teste da cena (a descida daquele dia naquela masmorra:
+    marca.passo_cena {lugar, dia, dureza, usos, dadas}); a dureza é a do teste (a chance de errar), uma marca por cena (marca_junta). O tributo da segunda classe corta a
+    marca, não o feito. Devolve (os efeitos, que vão no evento da ação; a linha da marca), ou ([], '') de quem não o tem (nada muda)."""
+    p = E['gente'][q]
+    if not acordada(p, 'passo_manso'): return [], ''
+    dia = E['relogio']['dia']; c = (p.get('marca') or {}).get('passo_cena')
+    c = dict(c) if isinstance(c, dict) and c.get('dia') == dia and c.get('lugar') == lugar else dict(lugar=lugar, dia=dia, dureza=0, usos=0, dadas=0)
+    d = H.dureza(errar_de(r)); fora = tributo_fora(p, {'passo_manso': c.get('usos', 0) + 1})
+    ef, c = marca_junta(E, q, 'passo_manso', c, d, 1, r['passou'], f"passou com {nome('passo_manso')} um teste de dureza {d}", corta='passo_manso' in fora)
+    return ef + [['pessoa', q, 'marca.passo_cena', 'poe', c]], diz_marca(E, q, 'passo_manso', ef, d)
+
+
+def mesa_oculta(E, q, k, linha):
+    """a linha da marca e a subida de grau de uma habilidade que marcou numa rolagem oculta: ao SÓ O MESTRE (a pessoa não sabe o número do teste)"""
+    sb = sobe(E, q, k); p = E['gente'][q]
+    E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in ([linha + '.'] if linha else []) + sb)
+
+
+def janela_olho(S, f):
+    """a janela do estalo que esta luta abriu (o OLHO DE LUTA olhou: a cena dele): quem a acaba de pé, usou a arma e lutou com dureza 2 ou mais (a mesma conta do estalo,
+    role ou não o d100)"""
+    return f.get('estado') == 'pe' and isinstance(f.get('arma'), dict) and f['arma'].get('item') in S.get('usadas', []) and (S.get('dureza') or {}).get(f.get('lado'), 0) >= 2
+
+
+PASSO_EMBOSCADA = 4         # (fase 4) o Passo Manso do Mestre: a emboscada que a pessoa arma é surpresa na 1ª rodada
+
+
+def emboscada(E, C):
+    """(Fase 4) A EMBOSCADA DO PASSO MANSO: o cenário da luta diz quem a armou ("emboscada": ID, alguém dos lados A ou B). Quem tem o Passo Manso no Mestre ou acima (acordado)
+    faz da emboscada surpresa: o outro lado perde o primeiro turno, no lugar da surpresa que o cenário dizia. Sem a chave, ou sem o grau, nada muda (a surpresa é a do cenário).
+    Conferido antes de qualquer dado. Devolve (quem armou, se o Passo Manso agiu, ou None; a surpresa)."""
+    emb = C.get('emboscada')
+    if emb is None: return None, C.get('surpresa')
+    lado = next((l for l in ('A', 'B') for x in C[l] if isinstance(x, dict) and x.get('id') == emb), None) if isinstance(emb, str) else None
+    if lado is None: sys.exit(f'a emboscada é de quem está na luta: "emboscada" diz o id de alguém dos lados A ou B (veio "{emb}")')
+    r = acordada(E['gente'].get(emb), 'passo_manso')
+    if not r or grau_de(r) < PASSO_EMBOSCADA: return None, C.get('surpresa')
+    return emb, 'B' if lado == 'A' else 'A'
+
+
+def emboscada_usa(S, emb):
+    """o Passo Manso agiu nesta luta (a emboscada do Mestre): conta um uso de quem a armou, e o fim da luta o marca com a dureza dela (volta)"""
+    f = next((x for x in S['L'] if x.get('id') == emb), None)
+    if f is not None: _usa(f, 'passo_manso')
+
+
+def volta_bencao(E, S, ja=()):
+    """(Fase 4) O BENZIMENTO QUE SERVIU NA LUTA (a metade da coragem; a leitura (b) do mapa, que o Mestre confirma): quem lutou com a bênção e testou a coragem nesta luta serviu
+    ao Benzimento de quem deu a bênção. A cena é a luta: os usos são as pessoas benzidas que testaram; a dureza, a maior dos lados delas; venceu, se o lado de alguma delas venceu (o de dia
+    está entre os de luta: +1). A marca vai a quem benzeu (vivo, com o Benzimento acordado), lute ou não; o feito, na luta de dureza 5 vencida (o segundo, diante de alguém com
+    nome do outro lado). O tributo da segunda classe olha também o que quem benzeu usou nesta luta, se lutou. Devolve (os efeitos, que vão no evento da luta; quem marcou).
+    Sem benzido que testou a coragem: ([], []), e a luta volta como sempre."""
+    grupos = {}
+    for f in S['L']:
+        pid = f.get('id')
+        if not pid or pid not in E['gente'] or not f.get('benzimento') or not (f.get('testou') or f.get('susto_r')): continue
+        b = ((E['gente'][pid].get('marca') or {}).get('benzimento') or {}).get('por')
+        if isinstance(b, str): grupos.setdefault(b, []).append(f)
+    ef = []; bentos = []
+    for b, fs in grupos.items():
+        q = E['gente'].get(b)
+        if not isinstance(q, dict) or q.get('estado') != 'vivo' or not acordada(q, 'benzimento'): continue
+        fb = next((x for x in S['L'] if x.get('id') == b), None)
+        if fb is not None and fb.get('estado') == 'morto': continue         # quem benzeu e morreu nesta luta não marca
+        lados = {f['lado'] for f in fs}
+        d = max((S.get('dureza') or {}).get(l, 0) for l in lados); venceu = S.get('fim') in lados
+        nomeado = next((x for x in S['L'] if x.get('id') in E['gente'] and x['lado'] not in lados), None)
+        hb = q.get('habilidades') or {}
+        U = {k: u for k, u in ((fb or {}).get('hab_usos') or {}).items() if u > 0 and isinstance(hb.get(k), dict)}
+        U['benzimento'] = U.get('benzimento', 0) + len(fs)
+        x, _ = marca_junta(E, b, 'benzimento', None, d, len(fs), venceu, f"benzeu quem venceu uma luta de dureza {d}", diante=nomeado['nome'] if nomeado else None,
+                           ja=list(ja) + ef, corta='benzimento' in tributo_fora(q, U))
+        if x: ef += x; bentos.append(b)
+    return ef, bentos
+
+
 def teto_de(p, k, reg=None):
     """até que grau esta habilidade sobe nesta pessoa: a origem (6.5), o talento (o Negado para no Adepto, o Lerdo no Mestre) e o apelão (só legado ou classe)"""
     import talento
@@ -921,10 +1068,13 @@ def volta(E, S, f, pid, ja=()):
         if q > 0: ef.append(['pessoa', pid, 'marca.trunfos', 'poe', dict(n=q, em=estado.agora(E))])
     venceu = S.get('fim') == f['lado']; d = (S.get('dureza') or {}).get(f['lado'], 0)
     nomeado = next((x for x in S['L'] if x.get('id') and x['lado'] != f['lado'] and x['id'] in E['gente']), None)      # o segundo feito: diante de alguém com nome (do outro lado)
-    for k, usos in (f.get('hab_usos') or {}).items():
+    U = dict(f.get('hab_usos') or {})                       # (fase 4) a conta desta luta, numa cópia: o classe.volta e as vistas leem o que a luta usou de verdade
+    if 'olho_luta' in hb and acordada(p, 'olho_luta') and janela_olho(S, f): U['olho_luta'] = max(1, U.get('olho_luta', 0))     # o OLHO DE LUTA olhou (a janela do estalo)
+    fora = tributo_fora(p, {k: u for k, u in U.items() if u > 0 and isinstance(hb.get(k), dict)})      # (fase 4) o tributo da segunda classe: a marca a uma classe só
+    for k, usos in U.items():
         reg = hb.get(k)
         if not isinstance(reg, dict) or usos <= 0: continue
-        gr = grau_de(reg); m = marca_cena(d, usos, venceu, k, gr)
+        gr = grau_de(reg); m = 0 if k in fora else marca_cena(d, usos, venceu, k, gr)
         if m > 0: ef.append(['pessoa', pid, f'hab.{k}', 'soma', m])
         ef += feito(E, pid, k, m, d, venceu, f"venceu com {nome(k)} uma luta de dureza {d}", diante=nomeado['nome'] if nomeado else None, ja=list(ja) + ef)
     for k in f.get('hab_dia') or []:
@@ -987,11 +1137,12 @@ def estalo(E, S, f, pid):
     fam = _familia(S, f['arma']); hb = p.get('habilidades') or {}
     novas = [k for k in H.ESTALO_LISTA.get(fam, ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
     if not novas or vagas_usadas(p) >= H.VAGAS: return [], '', ''
-    ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(hb['olho_luta'])) if 'olho_luta' in hb else 0)
+    ol = acordada(p, 'olho_luta')                          # (fase 4) o Olho de Luta da classe apagada dorme: não soma nem escolhe
+    ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(ol)) if ol else 0)
     r = teste.rola_cem(E, f"o estalo ({p['nome']}, na luta com {f['arma']['nome']})", ch, quem=pid, oculto=True)
     if not r['passou']: return [], '', ''
     rnd = estado.sorte_fixa(E, f"estalo|{pid}|{dia}")
-    if 'olho_luta' in hb and len(novas) >= 2 and p.get('jogador'): k, k2 = rnd.sample(novas, 2)        # o OLHO DE LUTA: escolhe entre duas da família (a primeira já entra)
+    if ol and len(novas) >= 2 and p.get('jogador'): k, k2 = rnd.sample(novas, 2)        # o OLHO DE LUTA: escolhe entre duas da família (a primeira já entra)
     else: k, k2 = rnd.choice(novas), None
     ef = [['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='estalo')], ['pessoa', pid, 'marca.estalo', 'poe', dia]]
     olho = 'marca' not in p or 'estalo' not in m
@@ -1017,7 +1168,7 @@ def chance_copia(p, k):
     pede = H.COPIA_PEDE.get(H.HABILIDADES[k]['teto'])
     if pede is None: return 0.0
     m = mao_no(p, k); dif = (m - pede) / 2; c = H.COPIA['base'] + (H.COPIA['acima'] * dif if dif > 0 else H.COPIA['abaixo'] * dif)
-    cj = (p.get('habilidades') or {}).get('colher_jeito')
+    cj = acordada(p, 'colher_jeito')                        # (fase 4) o Colher o Jeito da classe apagada dorme
     if cj is not None: c += H.num('colher_jeito', 'chance', grau_de(cj))
     return max(H.COPIA['min'], min(H.COPIA['max'], c))
 
@@ -1072,11 +1223,20 @@ def copia(E, pid, k, de):
     ef = [['pessoa', pid, f'copia.{k}', 'soma', 1]]; frase = ''
     if r['passou']:
         x, frase = _origem_nova(p, k, 'copia'); x[1] = pid; ef.append(x)
+    tem_cj = acordada(p, 'colher_jeito') is not None        # (quem já o tinha antes desta tentativa)
     estado.aplica(E, 'habilidade', ef, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} tenta colher o jeito {_contrai('de', k)}: {'pegou' if r['passou'] else 'não pegou'}")
-    try: nb, pq = ato.passa(E, pid, 2, 'treinar', esforco='pesado', texto=f"{p['nome']} treina para colher o jeito {_contrai('de', k)}")      # um dia de treino: a jornada (2 blocos)
+    cj = []; dcj = H.dureza(1 - ch)                         # (fase 4) o COLHER O JEITO marca na tentativa (a cena dele: a cópia), pela chance de não pegar; pegar com 20% ou menos é o feito
+    if tem_cj:
+        cj, _ = marca_junta(E, pid, 'colher_jeito', None, dcj, 1, r['passou'], f"colheu o jeito {_contrai('de', k)} com {round(100 * ch)}% de chance")
+    escrito = []
+    try: nb, pq = ato.passa(E, pid, 2, 'treinar', esforco='pesado', texto=f"{p['nome']} treina para colher o jeito {_contrai('de', k)}",       # um dia de treino: a jornada (2 blocos)
+                            mais=(lambda i: (escrito.append(1) or cj) if i == 0 else []) if cj else None)       # a marca do Colher o Jeito vai no primeiro bloco do treino
     except SystemExit as x: nb, pq = 0, str(x)
+    if cj and not escrito: estado.aplica(E, 'treinar', cj, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} tenta colher o jeito {_contrai('de', k)}")
+    sb = sobe(E, pid, 'colher_jeito') if cj else []
     return (pre + '\n' + teste.diz(E, r) + (f"\n{p['nome']} colheu o jeito: {frase} (a cópia para no Mestre)." if r['passou'] else
                                            f"\nNão pegou." + (' Fechou para sempre (três tentativas).' if t + 1 >= 3 else f' Restam {2 - t} tentativas.'))
+            + (f"\n{diz_marca(E, pid, 'colher_jeito', cj, dcj)}." if diz_marca(E, pid, 'colher_jeito', cj, dcj) else '') + ''.join(f"\n{x}" for x in sb)
             + (f"\n  (o treino parou: {pq})" if pq else ''))
 
 
@@ -1229,11 +1389,15 @@ def marca_obra(E, pid, h, errar, usou_tempera=False, venceu=False, oficio='forja
     import estado
     p = E['gente'][pid]; hb = p.get('habilidades') or {}; d = H.dureza(errar); ef = []
     q = olhando(E, pid, lid, oficio) if venceu and d >= H.FEITO_DUREZA else None
+    us = {}
+    for k, usos in h.get('usou') or []:
+        if (k != 'tempera_certa' or usou_tempera) and isinstance(hb.get(k), dict): us[k] = us.get(k, 0) + usos
+    fora = tributo_fora(p, us)                              # (fase 4) o tributo da segunda classe: a marca a uma classe só
     for k, usos in h.get('usou') or []:
         if k == 'tempera_certa' and not usou_tempera: continue
         reg = hb.get(k)
         if not isinstance(reg, dict): continue
-        mm = marca_cena(d, usos, venceu, k, grau_de(reg))
+        mm = 0 if k in fora else marca_cena(d, usos, venceu, k, grau_de(reg))
         if mm: ef.append(['pessoa', pid, f'hab.{k}', 'soma', mm])
         ef += feito(E, pid, k, mm, d, venceu, f"fez com {nome(k)} {obra} de dureza {d}", diante=q['nome'] if q else None, ja=ef)
     if usou_tempera: ef.append(['pessoa', pid, 'hab.tempera_certa', 'usada', E['relogio']['dia']])
@@ -1254,11 +1418,7 @@ def marca_dia(E, pid, k, dureza, usos, venceu, como, diante=None, ja=()):
     p = E['gente'][pid]; dia = E['relogio']['dia']; ck = CENA_DO_DIA[k]
     c = (p.get('marca') or {}).get(ck)
     c = dict(c) if isinstance(c, dict) and c.get('dia') == dia else dict(dia=dia, dureza=0, usos=0, dadas=0)
-    c['dureza'] = max(c.get('dureza', 0), int(dureza)); c['usos'] = c.get('usos', 0) + int(usos)
-    m = max(0, marca_cena(c['dureza'], c['usos'], venceu, k, grau_de(r)) - c.get('dadas', 0))
-    ef = [['pessoa', pid, f'hab.{k}', 'soma', m]] if m else []
-    c['dadas'] = c.get('dadas', 0) + m
-    ef += feito(E, pid, k, m, int(dureza), venceu, como, diante=diante, ja=list(ja) + ef)
+    ef, c = marca_junta(E, pid, k, c, dureza, usos, venceu, como, diante=diante, ja=ja)      # (a conta de sempre, na ajuda que as cenas de vários testes usam)
     return ef + [['pessoa', pid, f'marca.{ck}', 'poe', c]]
 
 
@@ -1468,6 +1628,38 @@ def penhor(E, pid, ouvinte, o_que=None, fecha=None, missao=None):
     return '\n'.join([f"O penhor de {p['nome']} a {o['nome']} ({x.get('o_que')}, Dia {x.get('dia')}) se fecha {fecha}: {lem}."] + (sobe(E, pid, 'penhor') if fecha == 'cumprida' else []))
 
 
+def benze(E, pid, alvos):
+    """(Fase 4) O BENZIMENTO (de dia; o serviço do Benzedor é sempre de graça, D5): quem o tem benze, uma vez por dia, até N pessoas no mesmo lugar (quem benze também pode ser uma delas;
+    no Grão-Mestre, sem conta: a casa inteira). Vale um dia (até este bloco de amanhã): +N do grau na coragem da luta (no grupo do que é novo: até +8, P3) e na Firmeza contra
+    maldição (a virada, o lugar maldito, a praga). Não rola dado nem gasta bloco; serve dentro e fora de casa (no ermo, na descida), como a bênção. A bênção que já vale e é
+    maior que a nova fica; a vencida, a menor ou a igual dá lugar à nova. A marca vem quando a bênção serve a um teste: a virada da maldição de quem foi benzido e a coragem
+    testada na luta (volta_bencao)."""
+    import estado, magia_mundo, tabelas_mundo as M_
+    p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
+    estado.sem_luta(E)
+    r = _reg(E, pid, 'benzimento') or sys.exit(f"{p['nome']} não tem {nome('benzimento')}")
+    if not acordada(p, 'benzimento'): sys.exit(f"{Nome('benzimento')} de {p['nome']} dorme: a classe que o dá está apagada")
+    dia = E['relogio']['dia']
+    if r.get('usada') == dia: sys.exit(f"{p['nome']} já benzeu hoje ({nome('benzimento')} é de dia): amanhã")
+    gr = grau_de(r); mais = H.num('benzimento', 'mais', gr); cabe = H.num('benzimento', 'pessoas', gr)
+    ids = list(dict.fromkeys(a.strip() for a in alvos if isinstance(a, str) and a.strip()))
+    if not ids: sys.exit('diga quem se benze: `habilidade.py benze ALVO[,ALVO...]` (a própria pessoa também)')
+    if len(ids) > cabe: sys.exit(f"{Nome('benzimento')} do {grau_diz(gr)} benze até {_tantos(cabe, 'pessoa', 'pessoas')} por dia (vieram {len(ids)})")
+    estado.em_cena(E, pid); p = E['gente'][pid]
+    qs = list(dict.fromkeys(magia_mundo._junto(E, pid, a) for a in ids))
+    ate = estado.agora(E) + M_.BLOCOS_DIA; ef = []; novos = []; ficam = []
+    for q in qs:
+        b = E['gente'][q]; v = estado.benzimento(E, b)
+        if v > mais: ficam.append(f"{b['nome']} já tem +{v}"); continue
+        ef.append(['pessoa', q, 'marca.benzimento', 'poe', dict(ate=ate, mais=mais, por=pid, dia=dia)]); novos.append(b['nome'])
+    if not ef: sys.exit(f"ninguém ganha com o benzimento de {p['nome']} (+{mais}): " + '; '.join(ficam) + ' (uma bênção maior, que ainda vale)')
+    ef.append(['pessoa', pid, 'hab.benzimento', 'usada', dia])
+    estado.aplica(E, 'habilidade', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid] + qs)), texto=f"{p['nome']} benze {', '.join(novos)}")
+    return (f"{p['nome']} benze {', '.join(novos)} ({nome('benzimento')}, {grau_diz(gr)}): +{mais} na coragem da luta e na Firmeza contra maldição, por um dia (até este bloco de amanhã)."
+            + (f" Fica a bênção maior que já valia: {'; '.join(ficam)}." if ficam else '') + " A marca vem quando a bênção serve: a coragem testada numa luta, ou a maldição que a virada rola.")
+
+
 # ---------- O TRATAR (a pilha do dia: a Mão que Esquenta; o Trato de Campo) ----------
 def trato(E, pid):
     r = _reg(E, pid, 'trato')
@@ -1494,12 +1686,14 @@ def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), p
         n_ = esq['n'] + 1
         ef.append(['pessoa', pid, 'marca.esquenta', 'poe', dict(dia=E['relogio']['dia'], n=n_, ate=estado.agora(E) + 1)])
         if n_ % H.ESQUENTA_CANSA_A_CADA == 0: ef.append(['pessoa', pid, 'cansaco', 'soma', 1])
+    c0 = (p.get('marca') or {}).get('trata_cena') or {}
+    fora = tributo_fora(p, {k: 1 for k in (chaves if marca else ()) if isinstance(hb.get(k), dict) and not (c0.get('dia') == E['relogio']['dia'] and k in (c0.get('dadas') or {}))})      # (fase 4) o tributo
     for k in (chaves if marca else ()):
         reg = hb.get(k)
         if not isinstance(reg, dict): continue
         cena = (p.get('marca') or {}).get('trata_cena') or {}
         if cena.get('dia') == E['relogio']['dia'] and k in (cena.get('dadas') or {}): continue      # uma marca por cena (o tratamento do dia)
-        mm = marca_cena(d, 1, False, k, grau_de(reg))
+        mm = 0 if k in fora else marca_cena(d, 1, False, k, grau_de(reg))
         if mm: ef.append(['pessoa', pid, f'hab.{k}', 'soma', mm])
     if marca and any(hb.get(k) for k in chaves):
         cena = (p.get('marca') or {}).get('trata_cena') or {}
@@ -1742,5 +1936,6 @@ if __name__ == '__main__':
     elif pos[0] == 'penhor' and len(pos) == 3 and pos[2] in ('cumprida', 'quebrada'): out = penhor(E, pid, pos[1], fecha=pos[2])
     elif pos[0] == 'penhor' and len(pos) == 3: out = penhor(E, pid, pos[1], pos[2], missao=op.get('missao'))
     elif pos[0] in ('paciencia', 'paciência', 'tempera', 'têmpera') and len(pos) == 1: out = de_dia(E, pid, 'paciencia' if pos[0].startswith('paci') else 'tempera_certa')
+    elif pos[0] == 'benze' and len(pos) == 2: out = benze(E, pid, pos[1].split(','))
     else: print(__doc__); sys.exit()
     estado.grava(E); print(out); print(ato.ultima_linha(E, pid))

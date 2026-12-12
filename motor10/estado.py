@@ -525,6 +525,7 @@ def _lugar_erro(E, raiz, sub, val):
     if raiz == 'bando': return None if _int(val) and val >= 0 else 'o bando da estrada é um número inteiro de zero para cima'
     if raiz == 'passa': return None if val is None or val in E['lugares'] else 'a estrada passa por um lugar que existe (um ermo), ou nada'
     if raiz == 'fechada': return None if val is None or (isinstance(val, dict) and isinstance(val.get('por'), str)) else 'a estrada fechada diz {por: quem ou o quê, dia}, ou nada'
+    if raiz == 'trilha': return None if val is None or (isinstance(val, dict) and isinstance(val.get('por'), str) and _int(val.get('dia'))) else 'a trilha do ermo (a Picada do Mestre) diz {por: quem a abriu, dia}, ou nada'
     return None
 
 
@@ -1286,8 +1287,10 @@ HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada')         # só nestes eventos a 
 # pessoa, e o feito é um só (os freios 2 e 6 no gravador). (Fase 4, as assinaturas comuns de trabalho) a marca e o feito também nas cenas delas: o conserto da bancada
 # ("consertar", a Mão de Reparo), o ajuste sob medida ("ajustar", o Ajuste Fino), a gravação ("encantar", o Traço Fiel) e a leva ("alquimia", a Medida Certa). A janela do Ler a
 # Peça e o estudo do Risco do Talho marcam no evento "forjar" (a cena do ofício da forja, como o calor do Malho Quente); o "habilidade" segue sem feito (é a subida, não a cena).
-HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia')
-HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia')
+# (Fase 4, as assinaturas de campo, de cópia e de fé) e nas cenas delas: a saída ao ermo ("cacar" e "coletar": o Faro de Trilha e a Picada), o dia na masmorra ("masmorra": o
+# Passo Manso), o treino da cópia ("treinar": o Colher o Jeito) e a virada da maldição ("virada": o Benzimento que segurou ou não segurou a maldição de quem foi benzido).
+HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia', 'cacar', 'coletar', 'masmorra', 'treinar', 'virada')
+HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre', 'consertar', 'ajustar', 'encantar', 'alquimia', 'cacar', 'coletar', 'masmorra', 'treinar', 'virada')
 HAB_SOBE_EVENTOS = ('habilidade', 'mestre')
 HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar', 'classe_mundo')      # (o conserto da fase 4) classe_mundo: a gente que toma ou perde a classe sozinha
 HAB_COPIA_EVENTOS = ('habilidade', 'mestre')
@@ -1719,8 +1722,11 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
             if (p.get('pontos') or 0) < custo: return _erro(ef, f'{p["nome"]} não tem pontos de subida por pôr ({p.get("pontos") or 0}; este pede {custo})')
             pr = [list(x) for x in m.get('par') or [] if isinstance(x, (list, tuple))]
             for _ in range(val):
-                i = next((j for j, y in enumerate(pr) if sub in y or y == ['*']), None)
-                if pr and i is None: return _erro(ef, f'o ponto por pôr é do par {" ou ".join(pr[0])} (o caminho do feito que fechou o nível): {sub} não entra')
+                i = next((j for j, y in enumerate(pr) if y == [sub]), None)       # (a parte 2, fase 4) o ponto do tributo da segunda classe ([ATRIBUTO], nivel.sobe) sai primeiro
+                if i is None: i = next((j for j, y in enumerate(pr) if sub in y or y == ['*']), None)
+                if pr and i is None:
+                    if all(len(y) != 1 for y in pr): return _erro(ef, f'o ponto por pôr é do par {" ou ".join(pr[0])} (o caminho do feito que fechou o nível): {sub} não entra')
+                    return _erro(ef, f'o ponto por pôr vai a {" ou ".join(dict.fromkeys(a for y in pr for a in y))} (o par do feito que fechou o nível, ou o tributo da segunda classe): {sub} não entra')
                 if i is not None: pr.pop(i)
                 if custo > val and pr: pr.pop(0)            # (o conserto da fase 3) o ponto do Couro de Bigorna que custa dois gasta também o par do outro ponto: os pontos e os pares andam juntos
             p['pontos'] = (p.get('pontos') or 0) - custo
@@ -2325,7 +2331,14 @@ def firmeza(E, pid, visivel=False):
     if isinstance(g, dict) and _int(g.get('ate')) and g['ate'] > agora(E) and _int(g.get('cat')): amu = max(g['cat'], amu if amu is not None else -1)
     tronco = max((it['cat'] for it in eq['veste'] if 'tronco' in (it.get('cobre') or []) and it['dur'][0] > 0), default=None)
     dm = talento.doms_vistos(p) if visivel else talento.doms(p)
-    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
+    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0])) + benzimento(E, p)     # (fase 4) e o Benzimento de hoje
+
+
+def benzimento(E, p):
+    """(a parte 2, fase 4) O BENZIMENTO que vale agora na pessoa (marca.benzimento: {ate, mais, por, dia}, posto pelo `habilidade.py benze`): o +N do grau de quem benzeu na
+    coragem (a ficha de luta) e na Firmeza contra maldição (o firmeza), por um dia; senão 0 (quem não foi benzido vê a conta de sempre)"""
+    b = (p.get('marca') or {}).get('benzimento') if isinstance(p, dict) else None
+    return b['mais'] if isinstance(b, dict) and _num(b.get('ate')) and b['ate'] > agora(E) and _int(b.get('mais')) and b['mais'] > 0 else 0
 
 
 def hoje(E, p, chave):
@@ -2405,6 +2418,8 @@ def lutador(E, pid, visivel=False, **mais):
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome não: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
+    bz2 = benzimento(E, p)                                  # (a parte 2, fase 4) o BENZIMENTO de hoje vai à luta: soma na coragem, no grupo do que é novo (P3: até +8; luta._fixo)
+    if bz2: d['benzimento'] = bz2
     d.update(mais)
     return d
 
@@ -2551,7 +2566,7 @@ def valida(E):
             for b, q in (l.get(teto) or {}).items():
                 e = _conta_erro(teto, b, q)
                 if e: P.append(f'{n}: {e}')
-        for campo in ('pop', 'oficina', 'preparo', 'longe', 'perigo', 'vizinhos', 'produz', 'alvo_pecas', 'botica', 'runas', 'santuario', 'maldito', 'covil') + CAMPOS_4B:
+        for campo in ('pop', 'oficina', 'preparo', 'longe', 'perigo', 'vizinhos', 'produz', 'alvo_pecas', 'botica', 'runas', 'santuario', 'maldito', 'covil', 'trilha') + CAMPOS_4B:
             if campo in l:
                 e = _lugar_erro(E, campo, None, l[campo])
                 if e: P.append(f'{n}: "{campo}" errado ({json.dumps(l[campo], ensure_ascii=False)[:60]}): {e}')
