@@ -12,9 +12,14 @@ O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por 
 2. `motor10/GUIA_MUNDO.md` (a cola do Mestre: a VOZ, a CENA E O MUNDO, os comandos) e, no `motor10/LEIA.md`, a seção "O MUNDO NOVO".
 3. Com o código do jogador: `python3 turno.py responde "..."` e `python3 turno.py abre`; ler a `mundo/MESA.md` inteira antes de narrar.
 4. Para o mundo novo NÃO se lê nada do Ferir (`MESTRE.md`, `protocolo_do_turno.md`, `BRIEFING.md`, `estado_vivo.md`, `RETOMAR_DIA407.md`, `compendio/`).
-   O `motor10/REGRAS.md` (257 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/saidas/` e é lida inteira quando decide algo.
+   O `motor10/REGRAS.md` (257 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/mundo/saidas/` e é lida inteira quando decide algo.
 5. O que nunca muda: todo dado sai de script e rola uma vez; o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
    no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
+6. O ARQUIVISTA (subagente; pedido do jogador, Dia 128): a leitura pesada que só serve para ACHAR uma resposta (um capítulo do `REGRAS.md`, os `projeto/`,
+   saídas e eventos velhos, o cânone do Ferir) vai ao subagente `arquivista` (`.claude/agents/arquivista.md`; só leitura), que devolve o trecho literal com arquivo:linha.
+   O Mestre confere o trecho citado (Read só daquelas linhas) antes de aplicar a regra. Se o tipo `arquivista` não estiver na lista da sessão, usar o `Explore` com o mesmo pedido.
+   NÃO vai a subagente: o RETOMAR, o GUIA, a MESA e a saída que decide a cena (luta, dado, encontro), que o Mestre lê inteiros; e NENHUM script do jogo roda em subagente
+   (o dado rola uma vez, na mão do Mestre). Busca de um termo só é mais barata direta (grep). O subagente também gasta o limite: o ganho é a conversa não encher.
 
 ## O FERIR (motor velho; parado: só se o jogador pedir)
 ## Ao abrir o Ferir (antes de responder qualquer coisa daquele jogo)
