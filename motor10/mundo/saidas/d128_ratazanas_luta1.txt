@@ -1,0 +1,35 @@
+— RODADA 1 —
+  ratazana 3 avança (2 casas)
+  ratazana 3 golpeia Ferord mirando a fresta: 29,5 contra 29,5, tronco: 9 (107/116)
+    a armadura de Ferord devolve 1 em ratazana 3 (41/42)
+  ratazana 3 golpeia Ferord mirando a fresta: 6,5 contra 29,5, erra
+  ratazana 4 avança (2 casas)
+  ratazana 4 golpeia Ferord: 15,5 contra 26,5, erra
+  ratazana 4 golpeia Ferord: 44,5 contra 26,5, cabeça: 19 (88/116)
+    a armadura de Ferord devolve 2 em ratazana 4 (40/42)
+  Ferord golpeia ratazana 4: 22,75 contra 30,5, erra
+  Ferord golpeia ratazana 4: 20,75 contra 30,5, erra
+  ratazana 1 avança (2 casas)
+  ratazana 1 golpeia Ferord: 29,5 contra 23,5, braços: 4 (84/116)
+  ratazana 1 golpeia Ferord: 19,5 contra 23,5, aparado
+  ratazana 2 avança (2 casas)
+  ratazana 2 golpeia Ferord mirando a fresta: 15,5 contra 20,5, erra
+  ratazana 2 golpeia Ferord mirando a fresta: 1,5 contra 20,5, erra
+— RODADA 2 —
+  ratazana 1 golpeia Ferord mirando a fresta: 11,5 contra 29,5, erra
+  ratazana 1 golpeia Ferord mirando a fresta: 1,5 contra 29,5, erra
+  ratazana 4 golpeia Ferord: 15,5 contra 26,5, erra
+  ratazana 4 golpeia Ferord: 50,5 contra 26,5, CRÍTICO, braços: 16 (68/116)
+    a armadura de Ferord devolve 2 em ratazana 4 (38/42)
+    FERIDA em Ferord, braços: −2 no acerto
+
+RODADA 2 · escuro
+A CASA:
+  Ferord                 de pé    PV   68/116  fôlego  3/9  casa   0 · feridas: braços
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  4/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 3             de pé    PV   41/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 4             de pé    PV   38/42   fôlego  4/9  casa   1 · bicho pequeno
+PAROU PORQUE: Ferord levou uma ferida (braços)
+Dia 128, madrugada (0h) · verão · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

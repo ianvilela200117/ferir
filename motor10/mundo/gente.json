@@ -13658,7 +13658,7 @@
     "restam": 1,
     "com": [],
     "dia": 127,
-    "fase": "encontro",
+    "fase": "luta",
     "encontro": {
      "especie": "ratazana",
      "n": 4,
@@ -13666,10 +13666,13 @@
      "margem": 0,
      "escuro": true,
      "investe": false,
-     "persegue": true
+     "persegue": true,
+     "inicio": "perto",
+     "vantagens": [],
+     "surpresa": null
     },
-    "luta": null,
-    "lutas": 0,
+    "luta": "lutas/caca_eu_d128b0_1_luta.json",
+    "lutas": 1,
     "parou": null,
     "sangue": null
    },
