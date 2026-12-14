@@ -1,0 +1,24 @@
+  Ferord golpeia ratazana 4: 19,75 contra 30,5, erra
+  Ferord toma fôlego (+4: 5/9)
+  ratazana 3 golpeia Ferord: 14,5 contra 25,5, erra
+  ratazana 3 golpeia Ferord: 20,5 contra 25,5, erra
+  ratazana 2 golpeia Ferord: 10,5 contra 22,5, erra
+  ratazana 2 golpeia Ferord: 34,5 contra 22,5, cabeça: 9 (59/116)
+    a armadura de Ferord devolve 1 em ratazana 2 (41/42)
+— RODADA 3 —
+  ratazana 4 golpeia Ferord mirando a fresta: 41,5 contra 31,5, CRÍTICO, braços: 58 (1/116)
+    a armadura de Ferord devolve 8 em ratazana 4 (30/42)
+    FERIDA GRAVE em Ferord, braços: −4 no acerto e larga a arma · sangra 11 por 5 rodadas
+    Ferord FRAQUEJA (por um fio: 17 contra 26)
+  ratazana 4 golpeia Ferord: 25,5 contra 27,5, erra
+
+RODADA 3 · escuro
+A CASA:
+  Ferord                 de pé    PV    1/116  fôlego  5/9  casa   0 · feridas: braços, braços (grave) · sangrando (11 por rodada) · fraquejou · sem a arma
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  4/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   41/42   fôlego  4/9  casa   1 · bicho pequeno
+  ratazana 3             de pé    PV   41/42   fôlego  4/9  casa   1 · bicho pequeno
+  ratazana 4             de pé    PV   30/42   fôlego  3/9  casa   1 · bicho pequeno
+PAROU PORQUE: Ferord levou uma ferida (braços, grave) · Ferord fraquejou (por um fio): seguir lutando assim ou recuar é escolha sua (ninguém se rende a um bicho) · Ferord está abaixo de 50% do PV · Ferord está abaixo de 25% do PV
+Dia 128, madrugada (0h) · verão · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

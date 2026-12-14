@@ -1,5 +1,5 @@
 {
- "r": 2,
+ "r": 3,
  "L": [
   {
    "nome": "Ferord",
@@ -16,8 +16,8 @@
    "agil_b": 5,
    "forca_b": 6,
    "dormem": [],
-   "pv": 68,
-   "fol": 3,
+   "pv": 1,
+   "fol": 5,
    "arma": {
     "nome": "Martelo Incomum de Ferord",
     "cat": 1,
@@ -196,38 +196,43 @@
     [
      "braços",
      false
+    ],
+    [
+     "braços",
+     true
     ]
    ],
-   "sangra": null,
+   "sangra": [
+    11,
+    5
+   ],
    "atordoado": 0,
    "chao": false,
    "preso": false,
-   "abalado": false,
+   "abalado": true,
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "ferido_grave"
+   ],
    "morte": [
     0,
     0
    ],
    "agressor": "ratazana 4",
    "recarga": 0,
-   "sem_arma": false,
-   "resguardo": false,
+   "sem_arma": true,
+   "resguardo": true,
    "fugiu": false,
    "golpeado": [
-    [
-     "ratazana 1",
-     false
-    ],
     [
      "ratazana 4",
      false
     ]
    ],
-   "ini": 42,
-   "pv_visto": 68,
+   "ini": 24,
+   "pv_visto": 1,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
@@ -256,6 +261,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -264,11 +270,11 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 3,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 2,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -296,7 +302,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 2,
+   "sangue_r": 3,
    "estanca": [
     0,
     -1
@@ -320,9 +326,10 @@
    "feriram": [
     "ratazana 3",
     "ratazana 4",
-    "ratazana 1"
+    "ratazana 1",
+    "ratazana 2"
    ],
-   "levou": 4,
+   "levou": 6,
    "golpeou_t": true,
    "_hg": {
     "mais": 0,
@@ -336,7 +343,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    3,
+    "ferido_grave"
+   ]
   },
   {
    "nome": "ratazana 1",
@@ -539,7 +550,7 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 58,
+   "ini": 23,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
@@ -671,8 +682,8 @@
     1
    ],
    "coragem": -2,
-   "pv": 42,
-   "fol": 5,
+   "pv": 41,
+   "fol": 4,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -846,12 +857,12 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 20,
+   "ini": 38,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 2,
+   "golpes": 4,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -875,6 +886,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -887,7 +899,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 2,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -916,7 +928,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -949,7 +961,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "feriram": [
+    "Ferord"
+   ],
+   "levou": 1
   },
   {
    "nome": "ratazana 3",
@@ -978,7 +994,7 @@
    ],
    "coragem": -2,
    "pv": 41,
-   "fol": 5,
+   "fol": 4,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1152,12 +1168,12 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 22,
+   "ini": 28,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 2,
+   "golpes": 4,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -1181,6 +1197,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1193,7 +1210,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 2,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1287,8 +1304,8 @@
     1
    ],
    "coragem": -2,
-   "pv": 38,
-   "fol": 4,
+   "pv": 30,
+   "fol": 3,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1462,12 +1479,12 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 46,
+   "ini": 59,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 4,
+   "golpes": 6,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -1504,7 +1521,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 2,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1533,7 +1550,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 2,
+   "sangue_r": 3,
    "estanca": [
     0,
     -1
@@ -1569,7 +1586,7 @@
    "feriram": [
     "Ferord"
    ],
-   "levou": 2,
+   "levou": 3,
    "avisou_fol": false
   }
  ],
@@ -1625,7 +1642,7 @@
    "cat": 1,
    "nome": "Malha de Ferord",
    "dur": [
-    18,
+    17,
     20
    ],
    "efeitos": [],
@@ -1744,33 +1761,25 @@
   "escuro"
  ],
  "log": [
-  "— RODADA 1 —",
-  "  ratazana 3 avança (2 casas)",
-  "  ratazana 3 golpeia Ferord mirando a fresta: 29,5 contra 29,5, tronco: 9 (107/116)",
-  "    a armadura de Ferord devolve 1 em ratazana 3 (41/42)",
-  "  ratazana 3 golpeia Ferord mirando a fresta: 6,5 contra 29,5, erra",
-  "  ratazana 4 avança (2 casas)",
-  "  ratazana 4 golpeia Ferord: 15,5 contra 26,5, erra",
-  "  ratazana 4 golpeia Ferord: 44,5 contra 26,5, cabeça: 19 (88/116)",
-  "    a armadura de Ferord devolve 2 em ratazana 4 (40/42)",
-  "  Ferord golpeia ratazana 4: 22,75 contra 30,5, erra",
-  "  Ferord golpeia ratazana 4: 20,75 contra 30,5, erra",
-  "  ratazana 1 avança (2 casas)",
-  "  ratazana 1 golpeia Ferord: 29,5 contra 23,5, braços: 4 (84/116)",
-  "  ratazana 1 golpeia Ferord: 19,5 contra 23,5, aparado",
-  "  ratazana 2 avança (2 casas)",
-  "  ratazana 2 golpeia Ferord mirando a fresta: 15,5 contra 20,5, erra",
-  "  ratazana 2 golpeia Ferord mirando a fresta: 1,5 contra 20,5, erra",
-  "— RODADA 2 —",
-  "  ratazana 1 golpeia Ferord mirando a fresta: 11,5 contra 29,5, erra",
-  "  ratazana 1 golpeia Ferord mirando a fresta: 1,5 contra 29,5, erra",
-  "  ratazana 4 golpeia Ferord: 15,5 contra 26,5, erra",
-  "  ratazana 4 golpeia Ferord: 50,5 contra 26,5, CRÍTICO, braços: 16 (68/116)",
-  "    a armadura de Ferord devolve 2 em ratazana 4 (38/42)",
-  "    FERIDA em Ferord, braços: −2 no acerto"
+  "  Ferord golpeia ratazana 4: 19,75 contra 30,5, erra",
+  "  Ferord toma fôlego (+4: 5/9)",
+  "  ratazana 3 golpeia Ferord: 14,5 contra 25,5, erra",
+  "  ratazana 3 golpeia Ferord: 20,5 contra 25,5, erra",
+  "  ratazana 2 golpeia Ferord: 10,5 contra 22,5, erra",
+  "  ratazana 2 golpeia Ferord: 34,5 contra 22,5, cabeça: 9 (59/116)",
+  "    a armadura de Ferord devolve 1 em ratazana 2 (41/42)",
+  "— RODADA 3 —",
+  "  ratazana 4 golpeia Ferord mirando a fresta: 41,5 contra 31,5, CRÍTICO, braços: 58 (1/116)",
+  "    a armadura de Ferord devolve 8 em ratazana 4 (30/42)",
+  "    FERIDA GRAVE em Ferord, braços: −4 no acerto e larga a arma · sangra 11 por 5 rodadas",
+  "    Ferord FRAQUEJA (por um fio: 17 contra 26)",
+  "  ratazana 4 golpeia Ferord: 25,5 contra 27,5, erra"
  ],
  "paradas": [
-  "Ferord levou uma ferida (braços)"
+  "Ferord levou uma ferida (braços, grave)",
+  "Ferord fraquejou (por um fio): seguir lutando assim ou recuar é escolha sua (ninguém se rende a um bicho)",
+  "Ferord está abaixo de 50% do PV",
+  "Ferord está abaixo de 25% do PV"
  ],
  "fim": null,
  "ordens": {
@@ -1782,9 +1791,10 @@
  "surpresa": null,
  "quieto": false,
  "fila": [
-  "Ferord",
+  "ratazana 2",
   "ratazana 3",
-  "ratazana 2"
+  "Ferord",
+  "ratazana 1"
  ],
  "comecou": true,
  "usadas": [
@@ -1797,10 +1807,10 @@
   "p6"
  ],
  "sem_dano": 0,
- "sem_parada": 1,
- "dano_r": 0.18555008210180624,
+ "sem_parada": 0,
+ "dano_r": 0.6904761904761905,
  "houve_parada": true,
- "fechada": 1,
+ "fechada": 2,
  "avisos": [],
  "ermo": [
   "aranha",
