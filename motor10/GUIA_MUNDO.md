@@ -5,7 +5,7 @@ O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5
 ## Abrir a sessão
 De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUNDO`):
 1. `cat mundo/RETOMAR.md` (o que houve, as PERGUNTAS ABERTAS, o SÓ O MESTRE) — no começo, ainda não há: a MESA é a da criação.
-2. `python3 turno.py responde "1a.2b"` (os códigos do jogador) e `python3 turno.py abre` (a `mundo/MESA.md`: tudo o que é preciso para narrar).
+2. `python3 turno.py responde "1a.2b"` (os códigos do jogador) e `python3 turno.py abre` (a `mundo/MESA.md`: tudo o que é preciso para narrar; a saída do `abre` já é a MESA inteira, não reler o arquivo).
 3. Jogar pelos comandos abaixo; todo dado sai de script e rola uma vez.
 4. Fechar: duas perguntas (`turno.py pergunta "..." "a=..." "b=..."`), `python3 turno.py fecha "o que houve" git` (guarda e envia).
 
@@ -71,3 +71,6 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
 - O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
 - A semente que reprova no banco do ano não vira save; o mundo de verdade é a semente 5.
+- A ECONOMIA DE TOKENS (o jogador, Dia 128: "economizar tokens sem perder a qualidade"): abrir lê só o RETOMAR, este guia e a saída do `abre`;
+  o `REGRAS.md` e os `projeto/` só pelo capítulo (grep, ou o arquivista); o `eventos.jsonl` e as `saidas/` velhas nunca inteiros; saída que decide a cena vai a `mundo/saidas/` e é lida inteira;
+  o `fecha` escreve os livros (o Mestre não os relê); e a cada uns 8 turnos (ou depois de um resumo da conversa) o Mestre sugere sessão nova.
