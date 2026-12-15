@@ -3180,6 +3180,12 @@
     "de": "eu",
     "o_que": "Ferord voltou a Ribeira com Filipa e disse que vai tirar o metal das Grutas do Vento com as próprias mãos, para forjar na minha bancada",
     "peso": 1
+   },
+   {
+    "dia": 129,
+    "de": "eu",
+    "o_que": "Ferord voltou das Grutas do Vento se arrastando, mordido por ratazanas; o metal que ia tirar com as próprias mãos ficou pela metade",
+    "peso": 0
    }
   ]
  },
@@ -6639,6 +6645,12 @@
     "de": "eu",
     "o_que": "Ferord me deixou os 56 feixes de madeira da Charneca, para a forja da casa, sem pedir nada por eles",
     "peso": 2
+   },
+   {
+    "dia": 129,
+    "de": "eu",
+    "o_que": "Ferord voltou das Grutas do Vento se arrastando, de manhã, com o braço aberto do cotovelo ao pulso; mordido por ratazanas no escuro; eu o vi chegar quase morto",
+    "peso": 1
    }
   ],
   "habilidades": {
@@ -13571,14 +13583,27 @@
    "comércio": 32,
    "coleta": 45
   },
-  "moedas": 1048,
+  "moedas": 1046,
   "corpo": {
-   "fome": 2,
-   "sono": 4,
-   "cansaco": 7
+   "fome": 3,
+   "sono": 0,
+   "cansaco": 0
   },
-  "pv": 116,
-  "feridas": [],
+  "pv": 21,
+  "feridas": [
+   {
+    "parte": "braços",
+    "grave": false,
+    "dia": 128,
+    "repouso": 0
+   },
+   {
+    "parte": "braços",
+    "grave": true,
+    "dia": 128,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "prep_receita": 1,
@@ -13594,7 +13619,7 @@
    "jornada_dia": 84,
    "jornada": 2,
    "cama": {
-    "ate": 761,
+    "ate": 770,
     "onde": "ribeira_da_nevoa"
    },
    "ensino_incomum": null,
@@ -13607,7 +13632,7 @@
     ]
    },
    "viagem": null,
-   "ermo_dia": 127,
+   "ermo_dia": 128,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_souto_negro",
@@ -13648,34 +13673,10 @@
     "pecas": 18,
     "graus": 2,
     "escuro": 1,
-    "obra3": 1
+    "obra3": 1,
+    "grave": 1
    },
-   "caca": {
-    "ermo": "grutas_do_vento",
-    "casa": "ribeira_da_nevoa",
-    "quer": "coleta",
-    "alvo": "metal:1",
-    "restam": 1,
-    "com": [],
-    "dia": 127,
-    "fase": "luta",
-    "encontro": {
-     "especie": "ratazana",
-     "n": 4,
-     "viu": "bicho",
-     "margem": 0,
-     "escuro": true,
-     "investe": false,
-     "persegue": true,
-     "inicio": "perto",
-     "vantagens": [],
-     "surpresa": null
-    },
-    "luta": "lutas/caca_eu_d128b0_1_luta.json",
-    "lutas": 1,
-    "parou": null,
-    "sangue": null
-   },
+   "caca": null,
    "feito_coleta": 1,
    "prep_ajudante": 1,
    "conheceu": [
@@ -13683,17 +13684,20 @@
     "souto_negro",
     "varzea_brava"
    ],
-   "luta_dia": 101,
+   "luta_dia": 128,
    "abates": 1,
    "feito_caça": 0,
    "primeiras": [
     2
-   ]
+   ],
+   "graves": 1,
+   "curou_dia": 129,
+   "curou": 2
   },
   "carga": {
    "couro:0": 2,
    "osso:0": 1,
-   "comida": 2,
+   "comida": 1,
    "metal:1": 2
   },
   "jogador": true,
@@ -13734,7 +13738,8 @@
     "dia_grau": null,
     "feitos": []
    }
-  }
+  },
+  "funda": 0
  },
  "salvador": {
   "nome": "Salvador",

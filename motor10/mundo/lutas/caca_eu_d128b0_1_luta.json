@@ -16,7 +16,7 @@
    "agil_b": 5,
    "forca_b": 6,
    "dormem": [],
-   "pv": 1,
+   "pv": -2,
    "fol": 5,
    "arma": {
     "nome": "Martelo Incomum de Ferord",
@@ -191,7 +191,7 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "pe",
+   "estado": "caido",
    "feridas": [
     [
      "braços",
@@ -217,10 +217,10 @@
     "ferido_grave"
    ],
    "morte": [
-    0,
-    0
+    3,
+    1
    ],
-   "agressor": "ratazana 4",
+   "agressor": "ratazana 3",
    "recarga": 0,
    "sem_arma": true,
    "resguardo": true,
@@ -228,6 +228,14 @@
    "golpeado": [
     [
      "ratazana 4",
+     false
+    ],
+    [
+     "ratazana 2",
+     false
+    ],
+    [
+     "ratazana 3",
      false
     ]
    ],
@@ -320,7 +328,7 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 3,
    "hab_feitas": [],
    "guarda": null,
    "feriram": [
@@ -329,7 +337,7 @@
     "ratazana 1",
     "ratazana 2"
    ],
-   "levou": 6,
+   "levou": 7,
    "golpeou_t": true,
    "_hg": {
     "mais": 0,
@@ -347,7 +355,8 @@
    "moral_r": [
     3,
     "ferido_grave"
-   ]
+   ],
+   "estavel": true
   },
   {
    "nome": "ratazana 1",
@@ -683,7 +692,7 @@
    ],
    "coragem": -2,
    "pv": 41,
-   "fol": 4,
+   "fol": 3,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -862,7 +871,7 @@
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 4,
+   "golpes": 6,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -899,7 +908,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 2,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -994,7 +1003,7 @@
    ],
    "coragem": -2,
    "pv": 41,
-   "fol": 4,
+   "fol": 3,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1173,7 +1182,7 @@
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 4,
+   "golpes": 6,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -1210,7 +1219,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 2,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1239,7 +1248,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 1,
+   "sangue_r": 3,
    "estanca": [
     0,
     -1
@@ -1596,7 +1605,7 @@
    "cat": 1,
    "nome": "Martelo Incomum de Ferord",
    "dur": [
-    19,
+    18,
     20
    ],
    "efeitos": [
@@ -1642,7 +1651,7 @@
    "cat": 1,
    "nome": "Malha de Ferord",
    "dur": [
-    17,
+    16,
     20
    ],
    "efeitos": [],
@@ -1669,7 +1678,7 @@
    "cat": 0,
    "nome": "Elmo de Malha de Ferord",
    "dur": [
-    9,
+    8,
     10
    ],
    "efeitos": [
@@ -1761,41 +1770,25 @@
   "escuro"
  ],
  "log": [
-  "  Ferord golpeia ratazana 4: 19,75 contra 30,5, erra",
-  "  Ferord toma fôlego (+4: 5/9)",
-  "  ratazana 3 golpeia Ferord: 14,5 contra 25,5, erra",
-  "  ratazana 3 golpeia Ferord: 20,5 contra 25,5, erra",
-  "  ratazana 2 golpeia Ferord: 10,5 contra 22,5, erra",
-  "  ratazana 2 golpeia Ferord: 34,5 contra 22,5, cabeça: 9 (59/116)",
-  "    a armadura de Ferord devolve 1 em ratazana 2 (41/42)",
-  "— RODADA 3 —",
-  "  ratazana 4 golpeia Ferord mirando a fresta: 41,5 contra 31,5, CRÍTICO, braços: 58 (1/116)",
-  "    a armadura de Ferord devolve 8 em ratazana 4 (30/42)",
-  "    FERIDA GRAVE em Ferord, braços: −4 no acerto e larga a arma · sangra 11 por 5 rodadas",
-  "    Ferord FRAQUEJA (por um fio: 17 contra 26)",
-  "  ratazana 4 golpeia Ferord: 25,5 contra 27,5, erra"
+  "  ratazana 2 golpeia Ferord: 20,5 contra 24,5, erra",
+  "  ratazana 2 golpeia Ferord: 18,5 contra 24,5, erra",
+  "  ratazana 3 golpeia Ferord: 11,5 contra 21,5, erra",
+  "  ratazana 3 golpeia Ferord: 28,5 contra 21,5, tronco: 3 (0/116)",
+  "    ▼ Ferord CAI"
  ],
  "paradas": [
-  "Ferord levou uma ferida (braços, grave)",
-  "Ferord fraquejou (por um fio): seguir lutando assim ou recuar é escolha sua (ninguém se rende a um bicho)",
-  "Ferord está abaixo de 50% do PV",
-  "Ferord está abaixo de 25% do PV"
+  "Ferord caiu"
  ],
- "fim": null,
+ "fim": "B",
  "ordens": {
   "Ferord": {
-   "acao": "atacar",
+   "acao": "recuar",
    "alvo": null
   }
  },
  "surpresa": null,
  "quieto": false,
- "fila": [
-  "ratazana 2",
-  "ratazana 3",
-  "Ferord",
-  "ratazana 1"
- ],
+ "fila": [],
  "comecou": true,
  "usadas": [
   "p7",
@@ -1808,9 +1801,9 @@
  ],
  "sem_dano": 0,
  "sem_parada": 0,
- "dano_r": 0.6904761904761905,
+ "dano_r": 0.7163382594417077,
  "houve_parada": true,
- "fechada": 2,
+ "fechada": 3,
  "avisos": [],
  "ermo": [
   "aranha",
@@ -1823,5 +1816,6 @@
   "A": 2,
   "B": 4
  },
- "mundo": true
+ "mundo": true,
+ "luta_fechada": true
 }

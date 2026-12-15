@@ -12683,7 +12683,7 @@
    "cat": 1,
    "nome": "Martelo Incomum de Ferord",
    "dur": [
-    19,
+    18,
     20
    ],
    "efeitos": [
@@ -13735,7 +13735,7 @@
    "cat": 1,
    "nome": "Malha de Ferord",
    "dur": [
-    19,
+    16,
     20
    ],
    "efeitos": [],
@@ -14164,7 +14164,7 @@
    "cat": 0,
    "nome": "Elmo de Malha de Ferord",
    "dur": [
-    9,
+    8,
     10
    ],
    "efeitos": [

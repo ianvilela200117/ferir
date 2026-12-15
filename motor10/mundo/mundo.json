@@ -4876,82 +4876,6 @@
   }
  },
  "noticias": {
-  "n00042": {
-   "dia": 38,
-   "onde": "coval_do_vento",
-   "texto": "Drastum cumpriu a missão de Coval do Vento: matar 3 ursos no Souto das Águas",
-   "peso": 1,
-   "tags": [
-    "missão"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     38,
-     0
-    ],
-    "penha_das_rosas": [
-     39,
-     1
-    ],
-    "varzea_da_nevoa": [
-     39,
-     1
-    ],
-    "castro_real": [
-     39,
-     1
-    ],
-    "vale_do_corvo": [
-     40,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     40,
-     2
-    ],
-    "castro_branco": [
-     40,
-     2
-    ],
-    "castro_do_sal": [
-     41,
-     3
-    ],
-    "pedra_velha": [
-     41,
-     3
-    ],
-    "pedra_verde": [
-     42,
-     4
-    ],
-    "souto_negro": [
-     42,
-     4
-    ],
-    "varzea_brava": [
-     42,
-     4
-    ],
-    "ponte_da_cruz": [
-     43,
-     5
-    ],
-    "ribeira_do_lobo": [
-     43,
-     5
-    ],
-    "ermida_verde": [
-     44,
-     6
-    ],
-    "pinhal_do_ferro": [
-     44,
-     6
-    ]
-   },
-   "janela": false
-  },
   "n00043": {
    "dia": 40,
    "onde": "castro_do_sal",
@@ -11006,6 +10930,30 @@
     "varzea_da_nevoa": [
      128,
      1
+    ],
+    "pedra_velha": [
+     129,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     129,
+     2
+    ],
+    "pedra_verde": [
+     129,
+     2
+    ],
+    "coval_do_vento": [
+     129,
+     2
+    ],
+    "penha_das_rosas": [
+     129,
+     2
+    ],
+    "castro_real": [
+     129,
+     2
     ]
    },
    "janela": false
@@ -11030,6 +10978,30 @@
     "varzea_da_nevoa": [
      128,
      1
+    ],
+    "pedra_velha": [
+     129,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     129,
+     2
+    ],
+    "pedra_verde": [
+     129,
+     2
+    ],
+    "coval_do_vento": [
+     129,
+     2
+    ],
+    "penha_das_rosas": [
+     129,
+     2
+    ],
+    "castro_real": [
+     129,
+     2
     ]
    },
    "janela": false
@@ -11050,6 +11022,10 @@
     "ribeira_do_lobo": [
      128,
      1
+    ],
+    "pedra_verde": [
+     129,
+     2
     ]
    },
    "janela": false
@@ -11075,6 +11051,14 @@
     "varzea_da_nevoa": [
      128,
      1
+    ],
+    "castro_real": [
+     129,
+     2
+    ],
+    "vale_do_corvo": [
+     129,
+     2
     ]
    },
    "janela": false

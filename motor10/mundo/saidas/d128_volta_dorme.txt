@@ -1,0 +1,4 @@
+Ferord come da própria carga (fome 0; resta 1 de comida)
+Dia 128, manhã (8h) · verão · PV 1/116 · sem fome (fome 0) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 1048 de prata
+Ferord dorme 6 blocos na cama (pagou 2 de prata pela cama)
+Dia 129, manhã (8h) · verão · PV 21/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1046 de prata
