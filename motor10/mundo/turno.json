@@ -25,6 +25,16 @@
     "b": "uma leva por vez, perguntando a cada uma",
     "c": "volta a tirar o metal nas Grutas para baratear a matéria, entre as levas"
    }
+  },
+  {
+   "n": 3,
+   "texto": "AS FERRAMENTAS (o jogador: 'quero melhorar minhas ferramentas'). Hoje: o Martelo de Forja e a Segunda Tenaz, Incomuns, +3 cada, sem efeito. A nova vale se for de categoria maior, ou da mesma com mais efeitos. Com matéria Incomum (de Ribeira), a ferramenta sai Rara 7% (+5, e a matéria não se perde no quase), Incomum 73% (com efeito em 64% das obras: a afinada dá +1 no total, o prumo dá efeitos às peças), Comum 21% (não serve). O que Ferord faz?",
+   "opcoes": {
+    "a": "a tenaz nova já, em Ribeira (1 dia; 1 de metal e 1 de madeira, uns 32 de prata; a receita prumo, afinada, fagulha escolhe os efeitos)",
+    "b": "a tenaz e o martelo novos (2 dias, uns 83 de prata; o martelo leva a mesma receita)",
+    "c": "tenta até sair uma Rara, uma obra por dia, alternando tenaz e martelo, até o teto de prata que você disser",
+    "d": "junta matéria Rara primeiro (28% de Rara; não se vende em loja: a coleta dela pede mão de Treinado, 160 blocos, e Ferord tem 45)"
+   }
   }
  ],
  "respondidas": [],
