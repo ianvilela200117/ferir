@@ -1,0 +1,20 @@
+início (as ferramentas do 153): Dia 153, bloco 2, ribeira_da_nevoa · 779 de prata · forja 309 · carga {'couro:0': 2, 'osso:0': 1}
+Dia 153 → 154: ribeira_da_nevoa · prata 779 → 741 · nível 10 (80 de 100) · forja 312 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    saiu do quadro: - m0063 · trazer 1 de sal a Iria · 10 de prata · prazo: Dia 153 · de Iria · contra uma frente
+Dia 154 → 155: ribeira_da_nevoa · prata 741 → 683 · nível 10 (90 de 100) · forja 315 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    missão: - m0071 · acabar com a ambição dos Astolan · 64 de prata · prazo: Dia 168 · de Iria · contra uma frente
+    rival em ribeira_da_nevoa: Ernesto caça para viver
+    rival em ribeira_da_nevoa: Aerion caça para viver
+    rival em ribeira_da_nevoa: Salvador caça para viver
+    rival em ribeira_da_nevoa: Aurora caça para viver
+    (só o Mestre) frente: a frente f08 (a corrida da Liga do Sino Rachado) anda ao passo 4: a guilda perde um dos seus lá embaixo
+Dia 155 → 156: ribeira_da_nevoa · prata 683 → 645 · nível 11 (0 de 100) · forja 318 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 156 (de Pedra Velha): Erado conta da história: no ano 827, morre Sílvia (de velho, na cama); Davi assume a casa dos Orirena.
+Dia 156 → 157: ribeira_da_nevoa · prata 645 → 585 · nível 11 (10 de 100) · forja 321 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 157 (de Coval do Vento): Lino conta da história: no ano 537, morre Sara (num desabamento); Júlia assume a casa dos Falaroz.
+AS OBRAS:
+  Dia 153: tenaz (a matéria 35; gasto 35 de 200) → i0860, Terceira Tenaz de Ferord (Incomum) · efeitos ['prumo']
+  Dia 154: martelo (a matéria 55; gasto 90 de 200) → i0861, Segundo Martelo de Forja de Ferord (Incomum) · efeitos []
+  Dia 155: tenaz (a matéria 35; gasto 125 de 200) → i0869, Quarta Tenaz de Ferord (Incomum) · efeitos ['prumo']
+  Dia 156: martelo (a matéria 57; gasto 182 de 200) → i0870, Terceiro Martelo de Forja de Ferord (Incomum) · efeitos ['prumo']
+PAROU: o teto de 200 de prata em matéria: já foram 182, e a tenaz pediria 36

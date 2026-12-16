@@ -1,5 +1,5 @@
 {
- "seq": 859,
+ "seq": 870,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -16290,8 +16290,245 @@
    "efeitos_livres": 2,
    "id": "i0859",
    "uso": null
+  },
+  "i0860": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 1,
+   "nome": "Terceira Tenaz de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 153: Ferord forjou em Ribeira da Névoa (a soma: 69; a obra era de matéria Incomum); faltaram 11 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 153: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 153,
+   "teto_efeitos": 4,
+   "id": "i0860",
+   "uso": null
+  },
+  "i0861": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Segundo Martelo de Forja de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "historia": [
+    "Dia 154: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 1, contam 24): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 154,
+   "teto_efeitos": 4,
+   "id": "i0861",
+   "uso": null
+  },
+  "i0862": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "id": "i0862",
+   "uso": null
+  },
+  "i0863": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0863",
+   "uso": null
+  },
+  "i0864": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "id": "i0864",
+   "uso": null
+  },
+  "i0865": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0865",
+   "uso": null
+  },
+  "i0866": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0866",
+   "uso": null
+  },
+  "i0867": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "espada",
+   "id": "i0867",
+   "uso": null
+  },
+  "i0868": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "adaga",
+   "id": "i0868",
+   "uso": null
+  },
+  "i0869": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 1,
+   "nome": "Quarta Tenaz de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 155: Ferord forjou em Ribeira da Névoa (a soma: 70; a obra era de matéria Incomum); faltaram 10 para a Rara (80) (com o prumo 1, contam 9): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 155: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 155,
+   "teto_efeitos": 4,
+   "id": "i0869",
+   "uso": null
+  },
+  "i0870": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Terceiro Martelo de Forja de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 156: Ferord forjou em Ribeira da Névoa (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80) (com o prumo 1, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 156: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 156,
+   "teto_efeitos": 4,
+   "id": "i0870",
+   "uso": null
   }
  },
- "oseq": 30,
+ "oseq": 34,
  "obras": {}
 }
