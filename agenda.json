@@ -1,5 +1,5 @@
 {
- "prox_id": 1138,
+ "prox_id": 1139,
  "itens": [
   {
    "id": 1,
@@ -15618,7 +15618,7 @@
    "oculto": true,
    "para": true,
    "origem": "mestre",
-   "feito": false,
+   "feito": true,
    "toca": true
   },
   {
@@ -16199,6 +16199,17 @@
     18,
     "FIEL (a célula da casa confirma)"
    ]
+  },
+  {
+   "id": 1138,
+   "dia": 580,
+   "texto": "A PROMESSA À BRARA (521, 3a): 'quando Levis estiver de pé, você vai' · prazo DUAS LUAS (até o 580) · Levis de pé = Comida e Dinheiro em 2 ou mais · ela NÃO ACREDITOU (BP21 [1]: 'rei promete') e vai cobrar no dia · falta escolher quem governa Levis depois dela · quebrar a promessa: a opinião dela cai e ela pode ir sem licença",
+   "tipo": "marco",
+   "oculto": false,
+   "para": false,
+   "origem": "mestre",
+   "feito": false,
+   "toca": true
   }
  ],
  "fios": [

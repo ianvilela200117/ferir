@@ -1,4 +1,4 @@
-# RETOMAR — noite do Dia 521, LEVIS: o grão do Ducirzino; a febre da lã; o plano da Brara (MOTOR 9b: G1 a G45)
+# RETOMAR — noite do Dia 521, LEVIS: a mesa da Brara (as duas obras, o Ducirzino, a promessa) (MOTOR 9b: G1 a G45)
 
 ## Primeiro
 1. `python3 contexto.py` e ler o BRIEFING.md, o MESTRE.md e o protocolo_do_turno.md (o MOTOR 7.2 e as regras da casa G1 a G10 estão no fim dele).
@@ -8,6 +8,9 @@
 5. O save canônico é o do Dia 396 em diante. O bloco 379-384 rolado num chat antigo sobre o save velho foi ANULADO.
 
 ## Onde paramos
+Noite do 521, LEVIS, a casa da Brara (a mesma noite; o tempo não andou). O rei NÍVEL 53 (XP 141.520; o 54 em 143.200), PV 275/275, Mana 105/120, Visão 2/2, Erudito 1/1, Fortuna 3/3, Revés 4/6. AS DUAS OBRAS (2 c,a) pagas e começadas: o CELEIRO DE PEDRA COM GUARDA (1.920; Comida +1 de vez) e o CARVÃO PARA A FUNDIÇÃO VELHA (1.440; Dinheiro +1 de vez), prontas no 535 (reino.py; a Mão que Governa: o pilar de cada obra sobe 1 na hora em que fica pronta: APLICAR À MÃO no 535). O DUCIRZINO (npcs.json, 28; GANANCIOSO, VAIDOSO): a Brara (saber sucesso) diz que agiu sozinho, sem outro porão nem sócio, e deve a meia cidade ((OCULTO) DZ21 [1]: é verdade); preso na casa dele com a guarda da Brara; o grão vai ao forno da Nanne de noite. A PROMESSA (3a): a Brara deixa Levis em DUAS LUAS (até o 580; o prazo é do Mestre, o jogador pode trocar), com Comida e Dinheiro de Levis em 2 ou mais; BP21 [1]: ela NÃO ACREDITOU ('rei promete'); agenda #1138. Abertas: o Ducirzino e o Rigr (a 4 não veio na resposta). O resto como no parágrafo de baixo (a barca no 522; os ocultos: Meor no 534, a notícia de Lumade no 530). Cofre 53.741.
+
+Antes (521, noite, antes da mesa):
 Noite do 521, LEVIS, a casa da Brara. O rei NÍVEL 53 (XP 141.520; o 54 em 143.200), PV 275/275, Mana 105/120 (o Purificar com vela na panela, 15, como no 515), Visão 2/2, Erudito 1/1, Fortuna 3/3, Revés 4/6. A casa: o Moreth 235, o Eiagrir 132, a ELIANE de pé (de bengala), o Gonde e 2, os 4 feridos, o TONDUNN (31, da casa, sob o Moreth). A carroça: a Matriz, o Martelo, o livro de sangue, a carta do conselho, os núcleos Épicos de Sorte e de Veneno, 20 doses do remédio do poço, vdaek ~1,75, nytheion 10. PRESOS: onze do Círculo (o Lior, o carvoeiro) e o RIGR (45; falou). OS NOVE DA LIGA NAS MINAS (139 forçados). LEVIS: Comida 0/4 (a ordem do grão: Comida +1 até o 534; o grão do DUCIRZINO achado no porão dele, no cais), Comércio 2, Dinheiro 0, Saúde 4, Ordem 4, Defesa 4; a FEBRE DA LÃ com remédio (40 doses, a receita com os curandeiros). A BRARA pediu para ir embora de Levis quando a cidade estiver de pé. A barca a Ireviel: sai no 522, chega por volta do 524. Esperam em Ireviel: o conselho (a petição do Porto, 5c), a torre velha dos Olhos Pintados (4a), o cais, o 'homem de dentro da Fornalha' (o Rigr acredita; (OCULTO) é FALSO: o Círculo vendeu as cartas à Leliel, T4R). (OCULTO) a Liga em Lumade foi posta para fora pelo Celocus (LG21) · MEOR (281) perto de Ireviel no 534 (#1134; G44) · a notícia de Lumade no 530 (#1135). Cofre 57.101.
 
 Antes (520, a chegada a Levis):
@@ -518,11 +521,13 @@ Antes (noite do 427, o cais; Levis ficou para depois por causa do rio cheio):
 ## RESPONDIDO (520 → 521): 1 'vão todos às minas pegar os piores trabalhos para aprender' (os nove da Liga) · 2 'tirar toda informação possível' (o Rigr) · 3b o Tondunn com o Moreth · 4a ficar um dia · 'planejar com a Brara tudo o que a cidade precisa' · 'quero que sua história tenha mais vida, como se eu estivesse lendo um livro com vários personagens' (a G45)
 - CM20 o Rigr resiste · IN20 ganho (ele fala; a falha feia no 4º: a crença errada do homem de dentro) · BR20 o terceiro fugiu · CL21/SB o grão do Ducirzino · DL21/SB extraordinário a febre da lã · RM21 ganho (40 doses) · LG21 (oculto).
 
+## RESPONDIDO (521, a mesa da Brara): 1 'tem outros pontos?' (pergunta dentro do jogo: G10 pelo saber da Brara) · 2 c,a o carvão da fundição e o celeiro · 3a prometer, com um prazo (o Mestre pôs duas luas: o 580) · a 4 sem resposta
+- o saber da Brara: sucesso (31 × 25): sozinho, só aquele porão, deve a meia cidade · DZ21 (oculto) · DZ21n 28 · DZ21t VAIDOSO · BP21 [1] não acredita · cofre −3.360 · reino.py: as duas obras no 535.
+
 ## PERGUNTAS ABERTAS (o jogador ainda NÃO respondeu; esperar a resposta antes de rolar)
-1. O DUCIRZINO (escondeu o grão de Levis para vender a 188): a) tomar o grão para o povo e ele às minas (G41) · b) tomar o grão e uma multa grande · c) enforcar na praça do cais (exemplo) · d) outra.
-2. O PLANO DA BRARA (escolher quantas; os preços já com o desconto dos forçados, G6): a) CELEIRO DE PEDRA COM GUARDA: Comida +1 de vez · 1.920 · 14 dias · b) POSTOS NA ESTRADA DE LUMADE (os trolls; o pacto de forja passa por Levis): Comércio +1 de vez · 1.600 · 21 dias · c) CARVÃO PARA A FUNDIÇÃO VELHA (a pedra que a Brara mais empurra): Dinheiro +1 de vez · 1.440 · 14 dias · d) A CASA DOS DE FORA (abrigo e trabalho para os imigrantes): Dinheiro +1 por 4 semanas e a Ordem firme · 900 · 7 dias.
-3. O PEDIDO DA BRARA ('quando Levis estiver de pé, eu queria ir embora daqui'): a) prometer, com um prazo · b) 'Levis precisa de você' · c) perguntar para onde ela quer ir.
-4. O RIGR (falou; acredita que alguém de dentro da Fornalha avisou a Leliel): a) às minas (G41) · b) a Ireviel, ao conselho · c) outra · e dizer: procurar o 'homem de dentro' ao chegar a Ireviel?
+1. O DUCIRZINO (escondeu o grão de Levis para vender a 188; agiu sozinho; deve a meia cidade; o grão dele já vai ao forno): a) às minas (G41) · b) uma multa grande · c) enforcar na praça do cais (exemplo) · d) vender os bens dele (a casa e o porão) e pagar com isso a quem ele deve · e) outra.
+2. O RIGR (falou; acredita que alguém de dentro da Fornalha avisou a Leliel): a) às minas (G41) · b) a Ireviel, ao conselho · c) outra · e dizer: procurar o 'homem de dentro' ao chegar a Ireviel?
+3. A PROMESSA À BRARA (ela não acreditou e vai cobrar no 580): a) deixar como está · b) jurar pelo ELO DE JURAMENTO (Elo 4º, 20 de Mana: os dois juram e o mundo cobra a quebra de quem quebrar; a Brara jura também, ficar até Levis estar de pé) · c) perguntar a ela quem deixaria no lugar.
 
 ## Regras do jogador em vigor
 - Formato: ⏳ PENDENTE · 🕰️ RELÓGIO · 🎲 ROLAGEM · 🎭 CENA · 👁️ O QUE VOCÊ VÊ · 🏙️ CIDADE E FORJA · 🧵 FIOS · 🛠️ HABILIDADES À MÃO (G24: avisar antes, com o custo) · 🎯 PERGUNTAS · 📊 ESTADO · 📜 REGISTRO. O jogador responde "1a.2b…"; "conselho" quer dizer que o conselho decide por voto.

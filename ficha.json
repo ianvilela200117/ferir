@@ -68,7 +68,7 @@
    "texto": "o Martelo de Zeieth (Primordial) passa a render inteiro (requisito 260 − 30)."
   }
  ],
- "cofre": 57101,
+ "cofre": 53741,
  "livro": {
   "renda_casa": 6457,
   "despesa": 8930,
@@ -549,6 +549,18 @@
    "valor": -150,
    "motivo": "521: casca de salgueiro e sal para o remédio da febre da lã (RM21), Levis",
    "saldo": 57101
+  },
+  {
+   "dia": 521,
+   "valor": -1920,
+   "motivo": "521: a obra do CELEIRO DE PEDRA COM GUARDA em Levis (2.400; G6: 1.920), pela ordem do rei à Brara (2a)",
+   "saldo": 55181
+  },
+  {
+   "dia": 521,
+   "valor": -1440,
+   "motivo": "521: a obra do CARVÃO PARA A FUNDIÇÃO VELHA de Levis (1.800; G6: 1.440), pela ordem do rei à Brara (2c)",
+   "saldo": 53741
   }
  ],
  "materiais": {
