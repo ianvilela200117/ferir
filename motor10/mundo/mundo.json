@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 13,
   "missao": 69,
-  "noticia": 141
+  "noticia": 143
  },
  "frentes": {
   "f01": {
@@ -4334,7 +4334,7 @@
    "dono": "masmorra:ruinas_do_urso",
    "onde": "penha_das_rosas",
    "meta": "acordar o que está selado",
-   "passo": 2,
+   "passo": 1,
    "forca": 4,
    "passos": [
     "luzes nas ruínas de noite",
@@ -4351,7 +4351,11 @@
    "alvo": "ruinas_do_urso",
    "cat": 2,
    "barra": "limpa",
-   "ermo": "souto_das_aguas"
+   "ermo": "souto_das_aguas",
+   "exposta": {
+    "dia": 151,
+    "quem": "raul"
+   }
   },
   "f13": {
    "nome": "Fome da Serra, o que dorme",
@@ -4382,21 +4386,6 @@
   }
  },
  "missoes": {
-  "m0038": {
-   "de": "nororado",
-   "onde": "castro_do_sal",
-   "tipo": "matar",
-   "alvo": "dragao:penhascos_das_aguas",
-   "n": 1,
-   "paga": 157,
-   "prazo": 90,
-   "frente": "f04",
-   "estado": "falhou",
-   "quem": "mirys",
-   "desde": 71,
-   "cat": 2,
-   "nome_alvo": "o dragão Brasa"
-  },
   "m0039": {
    "de": "gilela",
    "onde": "vale_do_corvo",
@@ -4426,21 +4415,6 @@
    "desde": 78,
    "cat": 2,
    "nome_alvo": "o dragão Brasa"
-  },
-  "m0041": {
-   "de": "nororao",
-   "onde": "coval_do_vento",
-   "tipo": "caça",
-   "alvo": "lobo",
-   "n": 3,
-   "paga": 24,
-   "prazo": 91,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "nynena",
-   "desde": 78,
-   "cat": 0,
-   "ermo": "souto_das_aguas"
   },
   "m0042": {
    "de": "gilela",
@@ -4719,7 +4693,7 @@
    "paga": 52,
    "prazo": 150,
    "frente": "f05",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 127,
    "cat": 2,
@@ -4854,7 +4828,7 @@
    "paga": 52,
    "prazo": 176,
    "frente": "f12",
-   "estado": "tomada",
+   "estado": "cumprida",
    "quem": "raul",
    "desde": 148,
    "cat": 2,
@@ -10250,6 +10224,34 @@
     "castro_real": [
      150,
      2
+    ],
+    "souto_negro": [
+     151,
+     3
+    ],
+    "varzea_brava": [
+     151,
+     3
+    ],
+    "castro_branco": [
+     151,
+     3
+    ],
+    "ponte_da_cruz": [
+     151,
+     3
+    ],
+    "ribeira_do_lobo": [
+     151,
+     3
+    ],
+    "ermida_verde": [
+     152,
+     4
+    ],
+    "pinhal_do_ferro": [
+     152,
+     4
     ]
    },
    "janela": false
@@ -10298,6 +10300,34 @@
     "penha_das_rosas": [
      150,
      2
+    ],
+    "souto_negro": [
+     151,
+     3
+    ],
+    "varzea_brava": [
+     151,
+     3
+    ],
+    "pedra_verde": [
+     151,
+     3
+    ],
+    "ponte_da_cruz": [
+     152,
+     4
+    ],
+    "ribeira_do_lobo": [
+     152,
+     4
+    ],
+    "ermida_verde": [
+     153,
+     5
+    ],
+    "pinhal_do_ferro": [
+     153,
+     5
     ]
    },
    "janela": false
@@ -10338,6 +10368,42 @@
     "coval_do_vento": [
      150,
      2
+    ],
+    "souto_negro": [
+     151,
+     3
+    ],
+    "varzea_brava": [
+     151,
+     3
+    ],
+    "vale_do_corvo": [
+     151,
+     3
+    ],
+    "pedra_verde": [
+     151,
+     3
+    ],
+    "penha_das_rosas": [
+     151,
+     3
+    ],
+    "ponte_da_cruz": [
+     152,
+     4
+    ],
+    "ribeira_do_lobo": [
+     152,
+     4
+    ],
+    "ermida_verde": [
+     153,
+     5
+    ],
+    "pinhal_do_ferro": [
+     153,
+     5
     ]
    },
    "janela": false
@@ -10382,6 +10448,38 @@
     "pedra_velha": [
      150,
      2
+    ],
+    "pinhal_do_ferro": [
+     151,
+     3
+    ],
+    "vale_do_corvo": [
+     151,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     151,
+     3
+    ],
+    "varzea_da_nevoa": [
+     152,
+     4
+    ],
+    "castro_branco": [
+     152,
+     4
+    ],
+    "castro_real": [
+     152,
+     4
+    ],
+    "coval_do_vento": [
+     153,
+     5
+    ],
+    "penha_das_rosas": [
+     153,
+     5
     ]
    },
    "janela": false
@@ -10406,6 +10504,50 @@
     "pedra_verde": [
      150,
      2
+    ],
+    "ponte_da_cruz": [
+     151,
+     3
+    ],
+    "varzea_brava": [
+     151,
+     3
+    ],
+    "castro_do_sal": [
+     151,
+     3
+    ],
+    "ermida_verde": [
+     152,
+     4
+    ],
+    "souto_negro": [
+     152,
+     4
+    ],
+    "pedra_velha": [
+     152,
+     4
+    ],
+    "vale_do_corvo": [
+     152,
+     4
+    ],
+    "ribeira_da_nevoa": [
+     152,
+     4
+    ],
+    "varzea_da_nevoa": [
+     153,
+     5
+    ],
+    "castro_branco": [
+     153,
+     5
+    ],
+    "castro_real": [
+     153,
+     5
     ]
    },
    "janela": false
@@ -10499,6 +10641,58 @@
     "vale_do_corvo": [
      150,
      0
+    ],
+    "castro_do_sal": [
+     151,
+     1
+    ],
+    "varzea_da_nevoa": [
+     151,
+     1
+    ],
+    "pedra_velha": [
+     152,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     152,
+     2
+    ],
+    "pedra_verde": [
+     152,
+     2
+    ],
+    "coval_do_vento": [
+     152,
+     2
+    ],
+    "penha_das_rosas": [
+     152,
+     2
+    ],
+    "castro_real": [
+     152,
+     2
+    ],
+    "souto_negro": [
+     153,
+     3
+    ],
+    "varzea_brava": [
+     153,
+     3
+    ],
+    "castro_branco": [
+     153,
+     3
+    ],
+    "ponte_da_cruz": [
+     153,
+     3
+    ],
+    "ribeira_do_lobo": [
+     153,
+     3
     ]
    },
    "janela": false,
@@ -10507,6 +10701,103 @@
     "nome": "o Campeão do Rei",
     "boa": true
    }
+  },
+  "n00142": {
+   "dia": 151,
+   "onde": "vale_do_corvo",
+   "texto": "Sílvia, aventureiro, a Mesa do Corvo Branco, morreu em Vale do Corvo (caçando para viver)",
+   "peso": 2,
+   "tags": [
+    "morte",
+    "rival"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     151,
+     0
+    ],
+    "castro_do_sal": [
+     152,
+     1
+    ],
+    "varzea_da_nevoa": [
+     152,
+     1
+    ],
+    "pedra_velha": [
+     153,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     153,
+     2
+    ],
+    "pedra_verde": [
+     153,
+     2
+    ],
+    "coval_do_vento": [
+     153,
+     2
+    ],
+    "penha_das_rosas": [
+     153,
+     2
+    ],
+    "castro_real": [
+     153,
+     2
+    ]
+   },
+   "janela": false
+  },
+  "n00143": {
+   "dia": 151,
+   "onde": "vale_do_corvo",
+   "texto": "Raul cumpriu a missão de Vale do Corvo: descobrir o que há por trás das luzes das Ruínas do Urso",
+   "peso": 1,
+   "tags": [
+    "missão"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     151,
+     0
+    ],
+    "castro_do_sal": [
+     152,
+     1
+    ],
+    "varzea_da_nevoa": [
+     152,
+     1
+    ],
+    "pedra_velha": [
+     153,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     153,
+     2
+    ],
+    "pedra_verde": [
+     153,
+     2
+    ],
+    "coval_do_vento": [
+     153,
+     2
+    ],
+    "penha_das_rosas": [
+     153,
+     2
+    ],
+    "castro_real": [
+     153,
+     2
+    ]
+   },
+   "janela": false
   }
  },
  "ranking": {

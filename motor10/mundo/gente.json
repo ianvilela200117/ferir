@@ -190,7 +190,7 @@
    "espada": 160,
    "lança": 160
   },
-  "moedas": 87,
+  "moedas": 35,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -240,6 +240,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "raul",
+    "o_que": "cumpriu a missão que eu paguei (descobrir o que há por trás das luzes das Ruínas do Urso)",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -1945,6 +1951,12 @@
     "de": "lesoril",
     "o_que": "tomou a minha missão e largou",
     "peso": -2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2029,6 +2041,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2089,6 +2107,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2143,6 +2167,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2198,6 +2228,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2268,6 +2304,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2336,6 +2378,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2413,6 +2461,12 @@
     "de": "leonor",
     "o_que": "tentou me roubar e a guarda pegou",
     "peso": -3
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2483,6 +2537,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2539,6 +2599,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2602,6 +2668,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2681,6 +2753,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "voto": {
@@ -2764,6 +2842,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2839,6 +2923,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -2926,6 +3016,12 @@
     "de": "eu",
     "o_que": "Ferord, de Pedra Velha, na bancada de Inácio, não tinha sal para o meu pedido",
     "peso": 0
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3001,6 +3097,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -3074,6 +3176,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3130,6 +3238,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -3192,6 +3306,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -3257,6 +3377,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -3358,6 +3484,12 @@
     "de": "eu",
     "o_que": "Ferord voltou das Grutas do Vento se arrastando, mordido por ratazanas; o metal que ia tirar com as próprias mãos ficou pela metade",
     "peso": 0
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3412,6 +3544,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -3489,6 +3627,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3559,6 +3703,12 @@
     "de": "eu",
     "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e contei a quem entrou",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3627,6 +3777,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -3697,6 +3853,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3763,6 +3925,12 @@
     "de": "eu",
     "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e não acreditei",
     "peso": 0
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -3821,6 +3989,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -3909,6 +4083,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "voto": {
@@ -3973,6 +4153,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -4046,6 +4232,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -4125,6 +4317,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4193,6 +4391,12 @@
     "de": "eu",
     "o_que": "ouvi que Ferord, de Pedra Velha, tirou uma Rara de matéria Incomum na bancada de Inácio, e apostei a rodada que era verdade",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4245,6 +4449,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -4324,6 +4534,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4389,6 +4605,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4452,6 +4674,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4517,6 +4745,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4581,6 +4815,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4639,6 +4879,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4723,6 +4969,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4809,6 +5061,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4863,6 +5121,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4926,6 +5190,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -4986,6 +5256,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5054,6 +5330,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5106,6 +5388,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5168,6 +5456,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ],
@@ -5245,6 +5539,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5321,6 +5621,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5383,6 +5689,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5438,6 +5750,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -5498,6 +5816,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -5580,6 +5904,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5641,6 +5971,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5691,6 +6027,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -5765,6 +6107,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5817,6 +6165,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -5865,6 +6219,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -5940,6 +6300,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6077,6 +6443,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -6133,6 +6505,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6198,6 +6576,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -6253,6 +6637,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6341,6 +6731,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -6395,6 +6791,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6454,6 +6856,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6516,6 +6924,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6589,6 +7003,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -6643,6 +7063,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6701,6 +7127,12 @@
     "dia": 95,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -6837,6 +7269,12 @@
     "de": "eu",
     "o_que": "Ferord passou três semanas de cama em Ribeira, com o braço aberto pelas ratazanas; fiquei com ele até a ferida fechar",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -6912,6 +7350,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -6973,6 +7417,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -7054,6 +7504,12 @@
     "de": "eu",
     "o_que": "Ferord me deixou ajudar a empilhar a madeira da Charneca junto da forja e me ensinou a ver o veio bom",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7108,6 +7564,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -7194,6 +7656,12 @@
     "de": "eu",
     "o_que": "Ferord rapou a madeira da Charneca dos Sinos em dezoito dias; com o machado batendo, as corças fogem mais longe",
     "peso": -1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -7276,6 +7744,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7347,6 +7821,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7408,6 +7888,12 @@
     "de": "eu",
     "o_que": "Ferord quis ouvir de mim a guerra dos Dois Rios, de 1093, e o saque das Grutas do Vento",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7487,6 +7973,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7549,6 +8041,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -7621,6 +8119,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7676,6 +8180,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -7733,6 +8243,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -7815,6 +8331,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7873,6 +8395,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -7944,6 +8472,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -7992,6 +8526,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -8047,6 +8587,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8101,6 +8647,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8161,6 +8713,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8262,6 +8820,12 @@
     "de": "drastum",
     "o_que": "cumpriu a missão que eu paguei (matar 3 aranha-de-tocas nas Grutas do Vento)",
     "peso": 3
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -8346,6 +8910,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8398,6 +8968,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8447,6 +9023,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -8530,6 +9112,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8586,6 +9174,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -8637,6 +9231,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -9055,6 +9655,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -9121,6 +9727,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -9209,6 +9821,12 @@
     "de": "nynena",
     "o_que": "cumpriu a missão que eu paguei (matar 3 ursos no Souto das Águas)",
     "peso": 3
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -9292,6 +9910,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -9347,6 +9971,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -9399,6 +10029,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -9459,6 +10095,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -9541,6 +10183,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ],
@@ -9695,6 +10343,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -9753,6 +10407,12 @@
     "dia": 94,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -9819,6 +10479,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -9876,6 +10542,12 @@
     "dia": 94,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -9944,6 +10616,12 @@
     "dia": 94,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -10302,6 +10980,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10358,6 +11042,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10412,6 +11102,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10476,6 +11172,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10530,6 +11232,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10599,6 +11307,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10623,7 +11337,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 394,
+  "moedas": 418,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10640,10 +11354,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10689,7 +11400,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 347,
+  "moedas": 370,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10705,10 +11416,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10737,6 +11445,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10759,7 +11473,7 @@
   "treino": {
    "fé": 40
   },
-  "moedas": 458,
+  "moedas": 480,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10775,10 +11489,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10842,7 +11553,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 401,
+  "moedas": 416,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10858,10 +11569,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10886,6 +11594,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10910,7 +11624,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 336,
+  "moedas": 351,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10927,10 +11641,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -10950,6 +11661,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -10972,7 +11689,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 406,
+  "moedas": 425,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10988,10 +11705,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11050,7 +11764,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 383,
+  "moedas": 400,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11066,10 +11780,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   },
+   "plano": null,
    "cena": 672
   },
   "carga": {},
@@ -11123,7 +11834,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 417,
+  "moedas": 437,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11139,10 +11850,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11163,6 +11871,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -11185,7 +11899,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 406,
+  "moedas": 435,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11201,10 +11915,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11264,7 +11975,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 451,
+  "moedas": 460,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11281,10 +11992,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11305,6 +12013,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -11329,7 +12043,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 371,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11337,7 +12051,7 @@
   },
   "pv": 124,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "fio": 40,
@@ -11380,7 +12094,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "morte": {
+   "dia": 151,
+   "bloco": 0,
+   "onde": "vale_do_corvo",
+   "prata": 371,
+   "carga": {},
+   "vestia": [
+    "i0557",
+    "i0558"
+   ]
+  }
  },
  "veseleu": {
   "nome": "Veseleu",
@@ -11401,7 +12126,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 353,
+  "moedas": 363,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11417,10 +12142,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11441,6 +12163,12 @@
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -11503,6 +12231,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -11525,7 +12259,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 281,
+  "moedas": 304,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11541,10 +12275,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11636,6 +12367,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -11658,7 +12395,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 428,
+  "moedas": 444,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11674,10 +12411,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11701,6 +12435,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -11723,7 +12463,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 390,
+  "moedas": 401,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11739,10 +12479,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -11769,6 +12506,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -11776,9 +12519,9 @@
   "nome": "Raul",
   "lugar": "varzea_brava",
   "grau_oficio": "oficial",
-  "nivel": 28,
+  "nivel": 29,
   "atributos": {
-   "Força": 59,
+   "Força": 60,
    "Agilidade": 84,
    "Vigor": 65,
    "Vontade": 52,
@@ -11793,7 +12536,7 @@
    "adaga": 160,
    "manha": 160
   },
-  "moedas": 1204,
+  "moedas": 1256,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11810,12 +12553,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "missao",
-    "alvo": "m0069",
-    "ate": 151,
-    "c": 0.58
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_varzea_brava",
@@ -11824,9 +12562,12 @@
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ],
    "xp_dia": [
-    87,
+    151,
     20
-   ]
+   ],
+   "postos": {
+    "Força": 1
+   }
   },
   "carga": {},
   "talento": {
@@ -11844,7 +12585,7 @@
   },
   "idade": 44,
   "sobre": "aventureiro de ofício, anda sozinho",
-  "fama": 22,
+  "fama": 25,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -11869,12 +12610,18 @@
    "corte_limpo",
    "pe_gato"
   ],
-  "experiencia": 80,
+  "experiencia": 0,
   "memoria": [
    {
     "dia": 96,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 153,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]
@@ -12139,7 +12886,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 448,
+  "moedas": 478,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12155,10 +12902,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -12225,7 +12969,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 571,
+  "moedas": 589,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12242,10 +12986,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   },
+   "plano": null,
    "andou": [
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ]
@@ -12269,6 +13010,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -12291,7 +13038,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 471,
+  "moedas": 482,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12307,10 +13054,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -12443,7 +13187,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 418,
+  "moedas": 429,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12459,10 +13203,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 153
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -12531,7 +13272,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 519,
+  "moedas": 527,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12547,10 +13288,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -12593,6 +13331,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -12657,6 +13401,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -12679,7 +13429,7 @@
   "treino": {
    "montante": 160
   },
-  "moedas": 492,
+  "moedas": 505,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12695,10 +13445,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -12859,7 +13606,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 567,
+  "moedas": 579,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12875,10 +13622,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 152
-   },
+   "plano": null,
    "andou": [
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal",
@@ -12969,7 +13713,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 558,
+  "moedas": 588,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12985,10 +13729,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -13041,6 +13782,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ],
@@ -13130,6 +13877,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -13152,7 +13905,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 384,
+  "moedas": 406,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13168,10 +13921,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 152
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -13229,6 +13979,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ],
   "voto": {
@@ -13256,7 +14012,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 592,
+  "moedas": 608,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13272,10 +14028,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -13347,7 +14100,7 @@
   "treino": {
    "espada": 500
   },
-  "moedas": 613,
+  "moedas": 636,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13363,10 +14116,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 152
-   },
+   "plano": null,
    "andou": [
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal",
@@ -13635,7 +14385,7 @@
   "treino": {
    "martelo": 500
   },
-  "moedas": 341,
+  "moedas": 347,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13651,10 +14401,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_verde_ribeira_do_lobo",
@@ -13744,7 +14491,7 @@
   "treino": {
    "martelo": 1500
   },
-  "moedas": 277,
+  "moedas": 304,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13760,10 +14507,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   },
+   "plano": null,
    "cena": 336,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -13815,6 +14559,12 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 1
+   },
+   {
+    "dia": 151,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
+    "peso": 2
    }
   ]
  },
@@ -13896,12 +14646,12 @@
    "coleta": 2
   },
   "treino": {
-   "forja": 300,
+   "forja": 309,
    "martelo": 62,
-   "comércio": 32,
+   "comércio": 35,
    "coleta": 45
   },
-  "moedas": 951,
+  "moedas": 779,
   "corpo": {
    "fome": 2,
    "sono": 0,
@@ -13919,16 +14669,16 @@
    "talento_novos": [
     "manha"
    ],
-   "pesados_dia": 127,
+   "pesados_dia": 152,
    "pesados": 3,
    "jornada_dia": 84,
    "jornada": 2,
    "cama": {
-    "ate": 899,
+    "ate": 917,
     "onde": "ribeira_da_nevoa"
    },
    "ensino_incomum": null,
-   "negocio_dia": 107,
+   "negocio_dia": 152,
    "receita": {
     "tenaz": [
      "prumo",
@@ -13971,7 +14721,7 @@
     "filipa": 92
    },
    "xp_dia": [
-    125,
+    152,
     10
    ],
    "desperta": {
@@ -14005,8 +14755,7 @@
   },
   "carga": {
    "couro:0": 2,
-   "osso:0": 1,
-   "metal:1": 2
+   "osso:0": 1
   },
   "jogador": true,
   "talento": {
@@ -14036,7 +14785,7 @@
   "vicios": [
    "olho_fogo"
   ],
-  "experiencia": 50,
+  "experiencia": 70,
   "habilidades": {
    "reparo": {
     "grau": 0,
@@ -14067,7 +14816,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 161,
+  "moedas": 176,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14083,10 +14832,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 151
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -14107,6 +14853,12 @@
     "dia": 97,
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
+    "peso": 2
+   },
+   {
+    "dia": 152,
+    "de": "drastum",
+    "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
   ]

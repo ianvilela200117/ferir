@@ -1,5 +1,5 @@
 {
- "seq": 856,
+ "seq": 859,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -10050,12 +10050,14 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "silvia",
+   "historia": [
+    "Dia 151: ficou com o corpo de Sílvia em Vale do Corvo"
+   ],
+   "dono": "vesanado",
    "onde": null,
    "familia": "adaga",
    "id": "i0557",
-   "uso": "arma"
+   "uso": null
   },
   "i0558": {
    "tipo": "armadura",
@@ -10067,8 +10069,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "silvia",
+   "historia": [
+    "Dia 151: ficou com o corpo de Sílvia em Vale do Corvo"
+   ],
+   "dono": "vesanado",
    "onde": null,
    "material": "couro",
    "cobre": [
@@ -10077,7 +10081,7 @@
     "pernas"
    ],
    "id": "i0558",
-   "uso": "veste"
+   "uso": null
   },
   "i0559": {
    "tipo": "gazua",
@@ -10088,8 +10092,10 @@
    ],
    "efeitos": [],
    "cat": 1,
-   "historia": [],
-   "dono": "silvia",
+   "historia": [
+    "Dia 151: ficou com o corpo de Sílvia em Vale do Corvo"
+   ],
+   "dono": "vesanado",
    "onde": null,
    "id": "i0559",
    "uso": null
@@ -16215,8 +16221,77 @@
    "familia": "espada",
    "id": "i0856",
    "uso": null
+  },
+  "i0857": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 150: Ferord forjou em Ribeira da Névoa (a soma: 48; a obra era de matéria Incomum); faltaram 7 para a Incomum (55): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 150,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "id": "i0857",
+   "uso": null
+  },
+  "i0858": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 151: Ferord forjou em Ribeira da Névoa (a soma: 74; a obra era de matéria Incomum); faltaram 6 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 151,
+   "teto_efeitos": 4,
+   "efeitos_livres": 2,
+   "id": "i0858",
+   "uso": null
+  },
+  "i0859": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Machado de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 152: Ferord forjou em Ribeira da Névoa (a soma: 73; a obra era de matéria Incomum); faltaram 7 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "familia": "machado",
+   "feito_por": "eu",
+   "dia": 152,
+   "teto_efeitos": 4,
+   "efeitos_livres": 2,
+   "id": "i0859",
+   "uso": null
   }
  },
- "oseq": 27,
+ "oseq": 30,
  "obras": {}
 }
