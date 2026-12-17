@@ -1,0 +1,638 @@
+$ python3 magia_mundo.py lancar cura alvo=eu quem=zeno
+Zeno lança cura em Ferord: 1d8 = 1, × 6 × 3^(foco Comum − ferida Comum) = 6; cura 0 (o teto da cura de hoje). PV 79/116. Mana de Zeno: 8 de 17. Ferord pagou 3 de prata
+Dia 129, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 103 de prata
+Ferord, que esperava: PV 79/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1037 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 0; restam 0 de comida)
+Dia 129, manhã (8h) · verão · PV 79/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1037 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 129, noite (20h) · verão · PV 79/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1037 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1036 de prata)
+Dia 129, noite (20h) · verão · PV 79/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1036 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 130, noite (20h))
+Dia 130, manhã (8h) · verão · PV 89/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1034 de prata
+(saída 0)
+---
+$ python3 magia_mundo.py lancar cura alvo=eu quem=zeno
+Zeno lança cura em Ferord: 1d8 = 4, × 6 × 3^(foco Comum − ferida Comum) = 24; cura 24. PV 113/116. Mana de Zeno: 14 de 17. Ferord pagou 3 de prata
+Dia 130, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 106 de prata
+Ferord, que esperava: PV 113/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1031 de prata
+(saída 0)
+---
+$ python3 magia_mundo.py lancar cura alvo=eu quem=zeno
+Zeno lança cura em Ferord: 1d8 = 4, × 6 × 3^(foco Comum − ferida Comum) = 24; cura 3. PV 116/116. Mana de Zeno: 11 de 17. Ferord pagou 3 de prata
+Dia 130, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 109 de prata
+Ferord, que esperava: PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1028 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1027 de prata)
+Dia 130, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1027 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 130, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1027 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1026 de prata)
+Dia 130, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1026 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 131, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 131, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1024 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 131, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 131, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1024 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 131, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 131, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1024 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1023 de prata)
+Dia 131, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1023 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 131, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1023 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1022 de prata)
+Dia 131, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1022 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 132, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 132, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1020 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 132, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 132, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1020 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 132, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 132, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1020 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1019 de prata)
+Dia 132, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1019 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 132, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1019 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1018 de prata)
+Dia 132, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1018 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 133, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 133, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1016 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 133, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 133, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1016 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 133, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 133, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1016 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1015 de prata)
+Dia 133, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1015 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 133, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1015 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1014 de prata)
+Dia 133, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1014 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 134, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 134, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1012 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 134, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 134, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1012 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 134, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 134, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1012 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1011 de prata)
+Dia 134, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1011 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 134, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1011 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1010 de prata)
+Dia 134, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1010 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 135, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 135, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1008 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 135, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 135, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1008 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 135, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 135, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1008 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1007 de prata)
+Dia 135, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1007 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 135, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1007 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1006 de prata)
+Dia 135, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1006 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 136, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 136, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1004 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 136, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 136, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1004 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 136, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 136, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1004 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1003 de prata)
+Dia 136, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1003 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 136, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 1003 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1002 de prata)
+Dia 136, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 1002 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 137, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 137, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1000 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 137, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 137, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1000 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 137, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 137, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 1000 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 999 de prata)
+Dia 137, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 999 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 137, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 999 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 998 de prata)
+Dia 137, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 998 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 138, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 138, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 996 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 138, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 138, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 996 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 138, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 138, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 996 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 995 de prata)
+Dia 138, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 995 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 138, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 995 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 994 de prata)
+Dia 138, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 994 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 139, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 139, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 992 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 139, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 139, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 992 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 139, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 139, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 992 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 991 de prata)
+Dia 139, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 991 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 139, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 991 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 990 de prata)
+Dia 139, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 990 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 140, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 140, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 988 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 140, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 140, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 988 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 140, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 140, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 988 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 987 de prata)
+Dia 140, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 987 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 140, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 987 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 986 de prata)
+Dia 140, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 986 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 141, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 141, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 984 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 141, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 141, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 984 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 141, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 141, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 984 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 983 de prata)
+Dia 141, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 983 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 141, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 983 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 982 de prata)
+Dia 141, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 982 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 142, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 142, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 980 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 142, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 142, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 980 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 142, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 142, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 980 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 979 de prata)
+Dia 142, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 979 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 142, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 979 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 978 de prata)
+Dia 142, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 978 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 143, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 143, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 976 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 143, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 143, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 976 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 143, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 143, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 976 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 975 de prata)
+Dia 143, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 975 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 143, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 975 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 974 de prata)
+Dia 143, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 974 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 144, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 144, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 972 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 144, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 144, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 972 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 144, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 144, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 972 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 971 de prata)
+Dia 144, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 971 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 144, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 971 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 970 de prata)
+Dia 144, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 970 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 145, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 145, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 968 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 145, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 145, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 968 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 145, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 145, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 968 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 967 de prata)
+Dia 145, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 967 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 145, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 967 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 966 de prata)
+Dia 145, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 966 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 146, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 146, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 964 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 146, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 146, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 964 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 146, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 146, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 964 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 963 de prata)
+Dia 146, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 963 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 146, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 963 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 962 de prata)
+Dia 146, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 962 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 147, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 147, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 960 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 147, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 147, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 960 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 147, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 147, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 960 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 959 de prata)
+Dia 147, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 959 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 147, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 959 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 958 de prata)
+Dia 147, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 958 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 148, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 148, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 956 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 148, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 148, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 956 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 148, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 148, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 956 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 955 de prata)
+Dia 148, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 955 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 148, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 955 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 954 de prata)
+Dia 148, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 954 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 149, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 149, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 952 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 149, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 149, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 952 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 149, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 149, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 952 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 951 de prata)
+Dia 149, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 951 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Ferord descansa 3 blocos
+Dia 149, noite (20h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 951 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 950 de prata)
+Dia 149, noite (20h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 950 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 150, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 150, madrugada (0h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 948 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 150, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 150, alvorada (4h) · verão · PV 116/116 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 948 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 150, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 150, manhã (8h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 948 de prata
+(saída 0)
+---

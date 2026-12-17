@@ -15,7 +15,7 @@ Os números moram todos nas páginas `tabelas*.py`. Nenhuma regra vale antes de 
 
 1.1 **Atributos.** Seis: Força, Agilidade, Vigor, Vontade, Percepção, Afinidade. O bônus de um atributo é o atributo ÷ 10.
 
-1.2 **Nível.** Cada nível dá 1 ponto de atributo e um quarto de ponto de PV. Fora isso, o nível não soma em nada na luta: nem no acerto, nem no dano, nem nas ações.
+1.2 **Nível.** O nível sobe pela **experiência dos feitos** (a parte 2, fase 3, a variante A: a obra, o inimigo vencido, o grau novo, a missão, o feito do cânone, o lugar novo; 100 de experiência = 1 nível, no máximo um por dia; a régua, 31.1). Cada nível dá **1 ponto de atributo** (no par do caminho do feito que o fechou, dentro da metade e do teto de 100: 31.2; com o Sangue Largo, 2) e um quarto de ponto de PV. Quando a subida levanta o PV máximo (esse quarto, a cada 4 níveis; 2 por ponto posto em Vigor), o PV atual sobe o mesmo tanto, no mesmo evento (31.2). Fora isso, o nível não soma em nada na luta: nem no acerto, nem no dano, nem nas ações. Os pontos de subida não entram na Afinidade da Lei do Valor (a forja e o couro: 31.2).
 
 1.3 **Maestria** na arma: Leigo 0, Iniciante 2, Treinado 4, Mestre 6, Lendário 8. Vem de treino e de feito, não de nível. Um grau de maestria (2 pontos) vale +2 no acerto e +1 na Defesa.
 
@@ -121,6 +121,7 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 - **O dono é uma pessoa, não um nome:** a peça ajustada no mundo guarda quem é o dono. Na mão de outra pessoa de mesmo nome, é peça de outro.
 
 2.9 **Sintonia.** A pessoa sustenta **Vontade ÷ 20** peças Épicas ou melhores (no mínimo uma), as melhores primeiro. Cada peça que passa disso **dorme**: rende uma categoria abaixo e os efeitos dela não valem (nem o "leve", nem o "não quebra"). Vontade 55 sustenta duas: quem quer o conjunto inteiro treina a Vontade.
+(A parte 2, fase 1b: só **um apelão de regra fica acordado por pessoa**, e **a peça dele ocupa 2 lugares**; a outra peça de apelão tem o apelão dormindo, só ele, e ocupa 1 lugar, como toda peça alta: o resto dela vale. Ferord, de Vontade 50, sustenta uma peça de apelão acordado e mais nenhuma Épica. Capítulo 28.8.)
 
 2.10 **Durabilidade.** O aço gasta o aço.
 - **Aparado:** o golpe que erra por não mais que o bônus do escudo (ou da arma que apara) foi aparado. Dos dois aços que se encontraram, o de categoria **menor** perde 1.
@@ -132,17 +133,7 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 - As mãos e a peça com "não quebra" não gastam. Consertar é ofício de ferreiro, fora da luta.
 - A durabilidade gasta volta ao Livro de Itens a cada vez que a luta é guardada.
 
-2.11 **Efeitos.** Uma peça só leva efeito que a luta sabe rodar, e só no tipo de peça certo:
-
-| Efeito | O que faz | Vale em |
-| --- | --- | --- |
-| sangra | a ferida que ela abre sangra por cinco rodadas | arma |
-| critico_19 | o 19 também é crítico | arma |
-| derruba | uma vez por luta, o golpe que fere derruba (não derruba quem é maior que quem bate: 6.5) | arma |
-| devolve N | quem golpeia o dono corpo a corpo leva N (o teto é 4 por degrau da categoria: Comum 4, Raro 12, Lendário 24) | armadura |
-| firme | o dono não é derrubado | armadura, escudo |
-| leve / pesa | pede 20 a menos / a mais de atributo | todas |
-| nao_quebra | não perde durabilidade | todas |
+2.11 **Efeitos.** Uma peça só leva efeito que a luta sabe rodar, e só no tipo de peça certo. **Da parte 2, fase 1b, os efeitos de luta são os do catálogo do capítulo 28** (os 21 de número, que crescem com a categoria, e os 26 de regra, com força e porta; os números moram no `tabelas_efeitos.py`, e a peça nunca guarda o número: ele sai da categoria que ela rende). Os de antes: o **derruba**, o **firme**, o **leve**, o **pesa** e o **não quebra** seguem, no catálogo (o derruba agora dá o calejo de pernas); o **devolve N** fixo virou o Devolve, o % do dano levado (o evento de entrada da 1b converte a peça antiga); o **sangra** virou a Sangria Comum (a ferida sangra 5 rodadas: na peça Comum, a chave `sangria`; acima da Comum ele fica, na peça que já o tem, porque a Sangria da categoria seria mais forte); o **critico_19** (o 19 também é crítico: 19/11, o Crítico da Épica) fica na peça que já o tem, o Martelo Incomum de Ferord (a resposta 2a do jogador: o que nasceu, nasceu); nenhuma peça nova ganha um efeito de antes, e o Crítico não entra na peça que tem o critico_19 (28.9).
 
 2.12 **A janela do item** aparece na cena quando a peça nasce, muda de mão ou quebra (`python3 itens.py janela ID`).
 
@@ -162,10 +153,10 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 - **levantar-se**, **apanhar a arma**, **recarregar**, **esperar** (+2 na Defesa).
 
 3.4 **O golpe.** 2d20 + acerto contra a Defesa.
-- **Crítico:** um dado deu 20 e o outro, 11 ou mais. Acerta sempre, os dados do dano dobram e a proteção vale a metade.
+- **Crítico:** um dado deu 20 e o outro, 11 ou mais. Acerta sempre, os dados do dano dobram e a proteção vale a metade. (Fase 1b: o crítico é uma **faixa**, a face alta e o mínimo do outro dado; o efeito Crítico a melhora pela categoria, de 20/9 na Comum a 17/7 na Primordial; o critico_19 de antes é 19/11; o Golpe do Fim, 17/11 e os dados 4 vezes. Vale a melhor faixa, nunca melhor que 17/7: 28.2.)
 - **Dois 1:** erra, e a arma perde 1 de durabilidade.
 - **Onde cai** (d10): 1 cabeça · 2-3 braços · 4-7 tronco · 8-10 pernas.
-- **O dano:** dado × 4 × o valor da arma ÷ a proteção da parte atingida, vezes a força do golpe.
+- **O dano:** dado × 4 × o valor da arma ÷ a proteção da parte atingida, vezes a força do golpe. (Fase 1b: e os efeitos, pela pilha, no fim, para baixo uma vez; o golpe inteiro nunca passa de 7 vezes o mesmo golpe pela regra de hoje: 28.2.)
 
 3.5 **Mirar a fresta.** Contra armadura de categoria maior que a arma, quem golpeia pode mirar: **−8 no acerto**, e se acertar a armadura conta **uma categoria abaixo**. O script mira sozinho quando compensa (quem tem acerto de sobra mira; quem mal acerta, não). É o que o mestre faz contra o encouraçado, e é por isso que só a armadura não segura um nível muito maior.
 
@@ -208,12 +199,12 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 
 | Parte | Ferida | Grave |
 | --- | --- | --- |
-| cabeça | atordoado: perde 1 ação | perde 2 ações |
+| cabeça | atordoado: perde 1 ação | perde 2 ações (numa luta com carga de cabeça, conta como turno perdido e dá a cabeça firme: 28.5) |
 | braços | −2 no acerto | −4, e larga a arma |
 | tronco | perde 3 de fôlego e sangra | perde 6 e sangra |
 | pernas | vai ao chão | vai ao chão e fica com a perna presa: levanta-se, mas não sai mais do lugar (−2 na Defesa) |
 
-**O sangue:** a ferida do tronco, a ferida grave e a da arma que "sangra" tiram, por rodada, um quinto do golpe que as abriu, por 3 rodadas (5, se grave ou da arma que sangra). O que o sangue tira (e o que o veneno tira, 6.6) sai escrito no registro, no fim de cada rodada ("Cira sangra 13 (37/121)"): a conta dos golpes fecha com o quadro. No chão: −4 na Defesa, e levantar gasta uma ação. A ferida fica depois da luta; o fim da luta lista só as feridas abertas nela.
+**O sangue:** a ferida do tronco, a ferida grave e a da arma com a Sangria Comum (o "sangra" de antes) tiram, por rodada, um quinto do golpe que as abriu, por 3 rodadas (5, se grave ou da arma com a Sangria Comum). Esse é o **filete da ferida**, um só, o maior. (Fase 1b: só os efeitos abrem filetes a mais, a Sangria da Incomum para cima e a Brasa; até 3 filetes, contando o da ferida; `atar` corta o mais forte: 28.3. A luta sem efeito sangra como antes.) O que o sangue tira (e o que o veneno tira, 6.6) sai escrito no registro, no fim de cada rodada ("Cira sangra 13 (37/121)"): a conta dos golpes fecha com o quadro. No chão: −4 na Defesa, e levantar gasta uma ação. A ferida fica depois da luta; o fim da luta lista só as feridas abertas nela.
 
 3.13 **Cair e morrer.** A zero de PV a pessoa cai. Se o golpe que a derrubou tirou mais da metade do PV máximo, ela morre na hora. Caída, rola 1d20 por rodada contra 12: três falhas, morre; três sucessos, fica estável. **No fim da luta,** os caídos do lado que ficou com o campo são estancados pelos seus; os outros rolam até o fim.
 
@@ -226,11 +217,11 @@ O fio abre o couro e escorrega no metal; a ponta abre o elo da malha; o malho am
 | metade do seu lado caiu | 26 |
 | o líder caiu ou fugiu | 29 |
 
-Falhou por pouco: **fraqueja**, e segue na luta com o ânimo abalado (−2 no acerto). Falhou de novo, ou por 10 ou mais: **quebra**. Quem quebra foge (e leva um golpe livre de quem está colado), ou **se rende** se está muito ferido ou sem saída. Rendido é prisioneiro, com nome.
+**A escada do medo** (a parte 2, fase 1b: a única mudança da fase que toca toda luta de gente): falhou por menos de 10, **fraqueja** (ABALADO: −2 no acerto, até o fim da luta); falhou por 10 ou mais, **quebra**. Já abalado, falhou por menos de 5: fica **ACUADO** (−4 no acerto, no lugar dos −2; não avança contra quem o assustou: só segura, guarda, toma fôlego ou recua; desce a abalado depois de 2 rodadas sem susto novo); por 5 ou mais, quebra. Acuado, falhou: quebra. Quem quebra foge (e leva um golpe livre de quem está colado), ou **se rende** se está muito ferido ou sem saída. Rendido é prisioneiro, com nome. (As fontes novas de medo, o Medo e o Temível das peças, testam juntas: 28.6.)
 - **Quem fugia e leva, de costas, o golpe que o põe no chão (ou lhe prende a perna) não sai:** segue na luta, onde caiu.
 - **Ninguém se rende a um bicho:** quem quebraria se rendendo foge; sem saída, fica abalado e luta.
 - **Quem ficou com o campo não testa a coragem:** sem inimigo de pé, ninguém foge nem se rende.
-**Quem o jogador comanda nunca foge nem se rende pelo dado:** ele fraqueja (fica abalado), a luta para, e a escolha é do jogador.
+**Quem o jogador comanda nunca foge nem se rende pelo dado:** ele fraqueja (fica abalado: para no abalado, nunca acuado), a luta para, e a escolha é do jogador: seguir, recuar, ou render-se (a ordem `render`, 3.16; contra um lado só de bichos, a parada oferece só seguir ou recuar: ninguém se rende a um bicho). A rendição pela ordem para a luta ali, antes de o próximo da fila agir.
 
 3.15 **O impasse e a retirada.** Oito rodadas seguidas sem ninguém ferir ninguém de verdade (menos de 2% do PV, somado), e os dois lados se separam. A luta que chega a 60 rodadas acaba em empate.
 **Sair da luta:** quem tem ordem de recuar anda para trás enquanto houver inimigo de pé a menos de 8 casas, e, se acaba a rodada a 8 casas ou mais de todo inimigo de pé, saiu da luta. Quem persegue anda o mesmo que quem foge: só se sai com alguém segurando a passagem, com o chão a favor, ou se o outro lado não vier atrás.
@@ -240,12 +231,12 @@ Falhou por pouco: **fraqueja**, e segue na luta com o ânimo abalado (−2 no ac
 - a luta vai começar;
 - alguém da casa cai, morre, foge, se rende, ou tem uma peça quebrada;
 - o líder do outro lado cai ou foge, ou alguém de lá se rende;
-- quem o jogador comanda é ferido, passa de metade ou de um quarto do PV, fica sem fôlego, fraqueja, perde o alvo, ou está segurando onde só apanha;
+- quem o jogador comanda é ferido, passa de metade ou de um quarto do PV, fica sem fôlego, fraqueja, perde o alvo, ou está segurando onde só apanha; (fase 1b) fica atordoado pela carga; o Imortal segura alguém da casa de pé;
 - quem o jogador mandou tomar fôlego encheu o fôlego (a ordem acabou);
 - passam três rodadas sem novidade.
 
 O jogador então dá a ordem de quem ele comanda, e a ordem do grupo (só o lado dele recebe ordem; nome ou ação que não existe é recusado, com a lista do que vale):
-`atacar [alvo]` (se o alvo está longe, vai até ele, contornando se a linha deixar) · `segurar` (não anda; bate em quem chega) · `avancar` · `recuar` (a retirada: anda para trás até ficar a 8 casas de todo inimigo de pé, 3.15) · `folego` · `guardar NOME`, e no fim a postura.
+`atacar [alvo]` (se o alvo está longe, vai até ele, contornando se a linha deixar) · `segurar` (não anda; bate em quem chega) · `avancar` · `recuar` (a retirada: anda para trás até ficar a 8 casas de todo inimigo de pé, 3.15) · `folego` · `guardar NOME` · (fase 1b) `atar [ALIADO]` (1 ação, em si ou num aliado colado: corta o filete mais forte) · `animar` (o Escudo que Conta) · (a conferência do Dia 59) `render` (a rendição pela ordem, no molde da rendição pelo dado: vale já, quando a luta volta a andar, antes de qualquer um agir; rendido é prisioneiro, com nome, e sai da luta vivo, nas mãos do outro lado; o script grava a luta e as contas de sempre, e o que os vencedores fazem com ele é do Mestre; o líder que se rende abala os seus; **ninguém se rende a um bicho**: a ordem é recusada; quem jurou o Corpo de Pedra, a luta para e pergunta: `Nome: render quebra`, 31.6), e no fim a postura.
 A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
 **A ordem `folego` acaba quando o fôlego enche:** daí em diante a pessoa segura (bate em quem chega), e a luta para e pergunta. Ninguém fica tomando fôlego de fôlego cheio enquanto o inimigo chega.
 
@@ -254,7 +245,7 @@ A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
 ## 4. O banco de provas
 
 Toda mudança de regra ou de número roda `python3 provas.py`. Meta que falha: a mudança não entra, ou a meta muda com a palavra do jogador.
-A medição completa está em `dados/provas_saida.txt` (600 lutas por meta). **114 de 114 passam:** as 54 metas deste capítulo, as 26 dos bichos (6.14) e as 34 da magia na luta (11.13). O banco do mundo (`python3 provas_mundo.py`, saída em `dados/provas_mundo_saida.txt`) passa 222 de 222: as etapas 1 e 2, os dons e os talentos (10), a magia do mundo (12 a 14), as criaturas (15 e 16) e a etapa 4b (17 a 20: o alicerce, a masmorra, o ladino, os povos, os dragões e a integração, cada banco com a saída dele em `dados/`). O `python3 estresse.py 1500` roda lutas ao acaso (e 500 de magia) e confere os invariantes (`dados/estresse_saida.txt`).
+A medição completa está em `dados/provas_saida.txt` (600 lutas por meta; as da fase 1b, 2.000 por linha). **179 de 180 passam:** as 54 metas deste capítulo, as 26 dos bichos (6.14), as 34 da magia na luta (11.13) e as 66 da fase 1b (28.11: B0, EF1 a EF8 e B3; a que não passa é a linha do EF3 da Rara com a Escancara do degrau emprestado, na borda: 73,95% contra os 74 da meta, e ela espera a decisão do Mestre: DESENHO 12.3). **Desde a fase 1b, a escada do medo (28.6) vale em toda luta de gente:** as medidas deste capítulo, do 6.14 e do 11.13 andaram alguns pontos (quem fraqueja fica mais vezes, acuado, em vez de fugir), e as metas seguem passando; os números abaixo são os de agora. O banco do mundo (`python3 provas_mundo.py`, saída em `dados/provas_mundo_saida.txt`) passa, com a fase 1b, **268 de 268**: as etapas 1 e 2, os dons e os talentos (10), a magia do mundo (12 a 14), as criaturas (15 e 16), a etapa 4b (17 a 20: o alicerce, a masmorra, o ladino, os povos, os dragões e a integração, cada banco com a saída dele em `dados/`), a etapa final e o ano (o B1 da parte 2). O DR2 do dragão jovem, que a escada do medo tirava da faixa (o jovem da serra a 76%), volta com o pavor do jovem 29 (20.3): 74% no banco, 71-72% em 1.000 lutas. O `python3 estresse.py 1500` roda lutas ao acaso (e 500 de magia), com efeitos de item ao acaso, e confere os invariantes, os da pilha e da carga também (`dados/estresse_saida.txt`).
 
 ### Quem vence
 
@@ -276,10 +267,10 @@ A medição completa está em `dados/provas_saida.txt` (600 lutas por meta). **1
 | só a armadura uma acima, mesmo nível | 75 a 97% | 92% |
 | só a armadura duas acima contra 100 níveis (50 × 150) | 75 a 100% | 93% |
 | o conjunto duas acima (com Vontade para ele), 50 × 500 | 95 a 100% | 100% |
-| **um nível 50 de conjunto Lendário × dez de nível 275 de Raro** | 85 a 100% | **92%** |
+| **um nível 50 de conjunto Lendário × dez de nível 275 de Raro** | 85 a 100% | **87%** (92% antes da escada) |
 | um nível 90 de conjunto Mítico × dez de nível 275 de Raro | 90 a 100% | 100% |
-| o mesmo, só com a arma Mítica (armadura Rara) | 0 a 40% | 12% |
-| um nível 120 de Lendário × dez de nível 60 de Único (uma categoria abaixo) | 15 a 60% | 49% |
+| o mesmo, só com a arma Mítica (armadura Rara) | 0 a 40% | 7% |
+| um nível 120 de Lendário × dez de nível 60 de Único (uma categoria abaixo) | 15 a 60% | 36% |
 | o mesmo, com os dez na mesma categoria | 0 a 5% | 0% |
 | o mesmo, com o um DUAS categorias acima | 90 a 100% | 100% |
 | um nível 120 de Lendário × dez soldados Comuns | 97 a 100% | 100% |
@@ -297,30 +288,30 @@ A medição completa está em `dados/provas_saida.txt` (600 lutas por meta). **1
 
 ### As armas entre si
 
-Cada arma de guerra, com cada armadura, todas Raras, no nível 60, contra todas as outras. A meta: nenhuma montagem com média abaixo de 35% nem acima de 65%. Medido: a melhor 62% (malho e placa), a pior 36% (machado, escudo e couro). Nenhuma escolha é a única certa: o impacto vence a placa, a ponta vence a malha, o couro age primeiro, a lança manda no corredor.
+Cada arma de guerra, com cada armadura, todas Raras, no nível 60, contra todas as outras. A meta: nenhuma montagem com média abaixo de 35% nem acima de 65%. Medido: a melhor 63% (malho e placa), a pior 36% (machado, escudo e couro). Nenhuma escolha é a única certa: o impacto vence a placa, a ponta vence a malha, o couro age primeiro, a lança manda no corredor.
 
 ### Os módulos (cada coisa que interfere, interfere para o lado certo)
 
 | Módulo | O que se mediu |
 | --- | --- |
-| alcance | três lanças contra três espadas: 70% num corredor de um, 40% em campo aberto |
-| distância | a arqueira contra o infante: 34% começando longe, 16% começando colada |
-| tempo | a mesma arqueira: 11% na neblina, 34% com tempo limpo, 59% na lama |
-| lugar | um contra quatro: 48% em campo aberto, 85% num corredor de um |
-| golpe contra armadura | contra a placa: o malho 78%, o montante 46% |
+| alcance | três lanças contra três espadas: 75% num corredor de um, 38% em campo aberto |
+| distância | a arqueira contra o infante: 33% começando longe, 14% começando colada |
+| tempo | a mesma arqueira: 10% na neblina, 33% com tempo limpo, 61% na lama |
+| lugar | um contra quatro: 45% em campo aberto, 83% num corredor de um |
+| golpe contra armadura | contra a placa: o malho 78%, o montante 44% |
 | requisito | placa em quem não tem Força: Defesa 28,5 contra 36,5; fôlego 5 por rodada contra 1 |
 | fôlego | quem começa o turno a zero faz uma ação só |
 | sob medida | a mesma peça: +28 e × 304 no dono; +19 e × 101 na mão de outro |
-| sintonia | o conjunto Épico contra três de nível 100: 62% com Vontade para as quatro peças, 20% sem |
+| sintonia | o conjunto Épico contra três de nível 100: 59% com Vontade para as quatro peças, 14% sem |
 | parte do corpo | o mesmo guerreiro sem o elmo, contra o de elmo: 32% |
 | durabilidade | o mestre de nível 300 com espada Comum quebra a espada na armadura Única em 98% das lutas |
 | impasse | espada Comum contra armadura Épica dos dois lados: os lados se separam em 100% |
-| moral | seis contra um muito mais forte: alguém foge ou se rende em 42% das lutas; quem o jogador comanda, nunca |
+| moral | seis contra um muito mais forte: alguém foge ou se rende em 41% das lutas (com a escada do medo; o EF7 mede 40% em 3.000 lutas); quem o jogador comanda, nunca |
 | cerco e contorno | dez contra um: 4 batem por rodada; sete contra uma linha de um: os que sobram chegam em quem está atrás em 100% |
-| para e pergunta | para antes da 1ª rodada; cumpre a ordem; em 95% das lutas houve parada no meio da rodada |
+| para e pergunta | para antes da 1ª rodada; cumpre a ordem; em 97% das lutas houve parada no meio da rodada |
 | a ordem de fôlego | 60 lutas com a ordem dada de fôlego cheio e o inimigo longe: nenhuma ação gasta tomando fôlego à toa; a luta parou e avisou nas 60 |
-| o registro na ordem | 120 lutas de um lanceiro contra dois de adaga, 95 golpes de "o alcance bate primeiro": em nenhuma a linha do passo veio depois do golpe (ninguém avança, no registro, depois de cair ou de morrer) |
-| retirada | com dois guardas segurando o corredor, quem recebe ordem de recuar sai da luta em 83% (nas outras, os guardas vencem antes de ele chegar a 8 casas, e ele fica com o campo) |
+| o registro na ordem | 120 lutas de um lanceiro contra dois de adaga, 93 golpes de "o alcance bate primeiro": em nenhuma a linha do passo veio depois do golpe (ninguém avança, no registro, depois de cair ou de morrer) |
+| retirada | com dois guardas segurando o corredor, quem recebe ordem de recuar sai da luta em 92% (nas outras, os guardas vencem antes de ele chegar a 8 casas, e ele fica com o campo) |
 | a retirada só com inimigo de pé | 150 lutas de dois contra um ladrão, com um dos dois recuando: ninguém "sai da luta" depois de o último inimigo cair (antes do acerto, 135 vezes), e quem recuava fica com o campo |
 | cenário conferido | nome repetido e tempo que não existe: recusado antes de qualquer dado |
 
@@ -401,7 +392,7 @@ Os números deste capítulo moram no `tabelas_mundo.py`; as provas, no `provas_m
 
 5.14 **O relógio é um só, e o corpo de cada um.**
 - **O tempo passa para o personagem, aja quem agir.** Quando o relógio anda por ato de outra pessoa (`quem=ID`), o corpo do personagem passa os mesmos blocos, no mesmo evento, como quem espera: a fome e o sono sobem, e a virada do dia cobra dele igual. As paradas do corpo valem para ele também: se ele cruza um limiar, ou cai no sono (5.2), o ato do outro para, e o comando diz por quê. Não vale para quem morreu, e não dobra quando o personagem já está no ato (vai junto na saída: aí o corpo dele já passa os blocos). A última linha do comando diz como ficou quem agiu e, embaixo, como ficou o personagem.
-- **Quem não é o personagem cuida de si quando não está em cena** (o descanso em casa). Cada pessoa com ficha guarda o bloco em que o corpo dela foi mexido pela última vez (o último bloco em que esteve em cena). Quando ela volta a agir (um ato com `quem=`, a entrada numa saída com `com=`, a entrada numa luta), **antes de mais nada** o motor acerta, num evento só, o tempo que passou desde esse bloco:
+- **Quem não é o personagem cuida de si quando não está em cena** (o descanso em casa). Cada pessoa com ficha guarda o bloco em que o corpo dela foi mexido pela última vez (o último bloco em que esteve em cena). O PV que só acompanha o máximo (a subida do nível, 31.2, que sobe os dois juntos) não é corpo mexido: o que conta é o quanto falta. Quando ela volta a agir (um ato com `quem=`, a entrada numa saída com `com=`, a entrada numa luta), **antes de mais nada** o motor acerta, num evento só, o tempo que passou desde esse bloco:
 
 | Desde o último bloco em cena passaram | O que muda |
 | --- | --- |
@@ -481,7 +472,7 @@ Mirar a fresta (3.5) vale contra o bicho de categoria maior que a arma, menos co
 | agarra | O golpe que fere quem está **colado** agarra (um de cada vez). O agarrado não anda, não recua, não troca de lugar, e tem −4 no acerto e −4 na Defesa. O bicho bate primeiro em quem agarrou, e só solta quando passa um turno sem feri-lo, cai, foge ou se afasta. |
 | voa | Arma de alcance 1 tem −6 contra ele. A linha não o segura, não leva golpe livre ao se afastar nem ao fugir, e não pisa a lama nem a água. Num corredor, no chão ou agarrado, não voa. |
 | regenera | No começo de cada turno dele, recupera 15% do PV máximo. |
-| apavora | Quando a luta começa, quem não é de ferro, do outro lado, testa a coragem contra 28 (3.14). |
+| apavora | Quando a luta começa, quem não é de ferro, do outro lado, testa a coragem contra 28 (3.14); contra o dragão jovem, 29 (20.3). |
 | couraça | Não tem fresta: ninguém mira a fresta nele, e o crítico não corta a proteção dele pela metade. |
 | sopro | Uma rodada sim, uma não, por 3 de fôlego: um ataque em cada inimigo a até 4 casas, de 1d8 com o valor da categoria do corpo e força fixa de 1,2. Não se apara (conta só a Defesa sem escudo e sem arma), não olha o material da armadura, e ninguém se põe na frente. O tempo e a cobertura valem como num tiro. O bicho sopra quando pega dois ou mais, ou quando não alcança ninguém de outro jeito. |
 
@@ -572,7 +563,7 @@ O bicho não tem ficha no mundo: a luta que volta ao estado (5.9) não o grava, 
 Na `MESA.md` (`bichos.mesa`), cada espécie contada no lugar do personagem ou num vizinho aparece uma vez, com o resumo dela: sem a contagem e sem os chefes.
 No registro da luta, o golpe que cai nos braços ou nas pernas de um bicho é dito "patas da frente" e "patas de trás"; a regra é a mesma (3.4).
 
-6.14 **Medido** (`python3 provas.py`, 600 lutas por meta; o bloco OS BICHOS: 26 de 26).
+6.14 **Medido** (`python3 provas.py`, 600 lutas por meta; o bloco OS BICHOS: 26 de 26). (Desde a fase 1b, com a escada do medo, os números andaram alguns pontos, e as 26 passam: a saída de agora em `dados/provas_saida.txt`.)
 
 | O que se mede | Meta | Medido |
 | --- | --- | --- |
@@ -610,21 +601,83 @@ Os números moram no `tabelas_oficio.py`; as provas, no `provas_oficio.py`. O co
 7.2 **A bancada.** Bloco de bancada é bloco **pesado**: um bloco de forjar, de consertar, de ajustar ou de jornal. Cada um soma 1 ao treino do ofício.
 Há dois ofícios de bancada: **forja** (armas, malha, placa, escudos) e **couro** (a armadura de couro). Cada um tem a sua maestria.
 
-7.3 **Forjar.** Sem requisito de nível e sem tranca de maestria: quem tem a matéria e uma oficina pode abrir a obra.
+7.3 **Forjar: a LEI DO VALOR** (decisão do jogador, no Dia 30 do mundo novo: a regra da forja do Ferir, `../obra_valor.py`, com os números do Motor 10; o desenho e a medida em `projeto/etapa_efeitos/LEI_DO_VALOR_juiz.txt`). Na **forja** e no **couro**, a categoria da peça **não se escolhe**: escolhe-se a peça e o que entra nela (a matéria; do Épico para cima, a matéria Rara e um **núcleo** da categoria). Rola-se **2d20 explosivos** e soma-se tudo:
 
-| Categoria | Blocos de bancada | O teste é contra | Matéria | A mão que a obra pede |
-| --- | --- | --- | --- | --- |
-| Comum | 1 | 28 | da categoria | Leigo |
-| Incomum | 3 | 34 | da categoria | Leigo |
-| Raro | 9 | 40 | da categoria | Iniciante |
-| Épico | 27 | 46 | matéria Rara e um **núcleo** Épico | Treinado |
-| Único | 81 | 52 | matéria Rara e um núcleo Único | Mestre |
-| Lendário | 243 | 58 | matéria Rara e um núcleo Lendário | Lendário |
+**TOTAL = 2d20 explosivos + maestria (0, 2, 4, 6, 8) + Afinidade ÷ 10 + a oficina (0 a 4) + o preparo (até +8) + a obra + o martelo de forja + a tenaz − a pena do corpo**
 
-- **O teste final** é um só, no último bloco: **2d20 + maestria do ofício + Afinidade ÷ 10 + a oficina (0 a 4) + o preparo (até +8)**, contra **28 + 6 por categoria**. A pena do corpo entra, como em todo teste.
-- **A mão que a obra pede** é conselho, não tranca: abaixo dela a conta quase não fecha, e o comando avisa antes de abrir. (Para consertar sozinho, ela é o que se pede: 7.10.)
-- **O núcleo** é item do Livro de Itens (tipo `nucleo`), da categoria da obra, na mão de quem forja. Um núcleo só entra numa obra por vez.
-- Acima do Lendário ninguém forja (ainda).
+| A obra (o que entra) | Blocos de bancada | A obra soma | O teto |
+| --- | --- | --- | --- |
+| matéria Comum | 1 | 0 | Incomum (sem a mão de Treinado: Comum) |
+| matéria Incomum | 3 | +15 | Rara (sem a mão de Treinado: Incomum) |
+| matéria Rara | 9 | +30 | Rara |
+| matéria Rara e núcleo Épico | 27 | +45 | Épica (com a ferramenta Lendária: Única) |
+| matéria Rara e núcleo Único | 81 | +60 | Única (com a ferramenta Lendária: Lendária) |
+| matéria Rara e núcleo Lendário | 243 | +75 | Lendária |
+
+- **A peça sai na MAIOR categoria cuja CD o total alcança**, até o teto: **Comum 22 · Incomum 55 · Rara 80 · Épica 105 · Única 130 · Lendária 155** ("a Comum pede 22, a Incomum 55, e daí mais 25 por categoria"). **Abaixo de 22, a matéria se perde**, e o núcleo junto.
+- **O teto.** Com núcleo, a categoria dele. Sem núcleo, uma acima da matéria e nunca acima da Rara: **a Rara não nasce de matéria Comum**, e nada passa da Rara sem núcleo. O total que passa da CD do teto não sobe a peça.
+- **A porta do degrau.** Subir acima da matéria pede **mão de Treinado** no ofício: o Leigo e o Iniciante fazem o que a matéria dá ("o aprendiz faz o que a matéria dá; a mão de oficial já faz a peça subir").
+- **O preparo** compara o alcance com a categoria da OBRA (a da matéria; do Épico para cima, a do núcleo), como antes.
+- **O tempo** são 3^k blocos pela categoria da obra; a peça que sai acima ou abaixo não muda o tempo. A Lendária custa 243 blocos (uns 70 dias) e um núcleo Lendário por tentativa.
+- **A mão que a obra pede** (Iniciante na Rara, Treinado na Épica, Mestre na Única, Lendário na Lendária) segue como conselho, não tranca.
+- **O núcleo** é item do Livro de Itens (tipo `nucleo`), da categoria da obra, na mão de quem forja; um núcleo só entra numa obra por vez, e se gasta em qualquer saída.
+- **O encanto** (o foco e o amuleto, na mesa de runas), a alquimia, a gravação e o ajuste seguem com a categoria escolhida e o **teste de passar**: 2d20 + maestria + Afinidade ÷ 10 + a bancada + o preparo, contra 28 + 6 por categoria (7.6, a tabela de baixo).
+
+**Medido** (a conta exata do 2d20 explosivo; `python3 provas_oficio.py`, AS METAS DA LEI DO VALOR):
+
+| Quem forja | A obra | O que sai |
+| --- | --- | --- |
+| Ferord no Dia 34 (Treinado, Afinidade 70, forja de vila, preparo +6 até o Incomum, jogo de forja Comum afinado: 2d20 + 21) | matéria Comum | Comum 88,4% · Incomum 11,4% · perde 0,25% |
+| o mesmo (2d20 + 36) | matéria Incomum | Comum 39,5% · Incomum 56,6% · Rara 3,7% · perde 0,25% |
+| um iniciante (Iniciante, Afinidade 50, forja de vila, nada mais: 2d20 + 8) | matéria Comum | Comum 80,5% · perde 19,5% (a porta: nunca Incomum) |
+| um Mestre (Afinidade 80, grande forja, preparo +8, martelo e tenaz Raros: 2d20 + 65) | matéria Rara | Rara 73,8% · Incomum 20% · Comum 6% |
+| o mesmo (2d20 + 80) | núcleo Épico | Épica 35,4% · Rara 55,3% · Incomum 9,1% |
+| o melhor possível (Lendário, Afinidade 100, forja mestra, preparo +8, martelo e tenaz Lendários: 2d20 + 127) | núcleo Lendário | Lendária 25,4% · Única 65,2% · Épica 9,2% |
+
+**A FAIXA: os efeitos saem de quanto faltou para a CD de cima** (a parte 2, fase 1a; o contrato: `projeto/etapa_efeitos/DESENHO.md`, seção 5; a pergunta 1 ficou sem resposta, e vale a régua recomendada, a (a): a (b), ao pé da letra do exemplo, fica escrita ao lado no `tabelas_oficio.py`). A categoria sai como acima, e **nada aqui muda a chance dela**. Depois olha-se quanto faltou para a CD da categoria de cima: quanto mais perto dela, sem passar, mais efeitos. Passou, é a categoria de cima.
+
+| Faltou para a CD de cima | Efeitos da faixa | À mesa |
+| --- | --- | --- |
+| 17 ou mais | 0 | o terço de baixo |
+| 9 a 16 | 1 | o terço do meio |
+| 6 a 8 | 2 | o terço de cima |
+| 3 a 5 | 3 | colada |
+| 1 ou 2 | 4 | no fio |
+
+| Faixa | 0 efeito | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| Comum (22 a 54) | 22–38 | 39–46 | 47–49 | 50–52 | 53–54 |
+| Incomum (55 a 79) | 55–63 | 64–71 | 72–74 | 75–77 | 78–79 |
+| Rara (80 a 104) | 80–88 | 89–96 | 97–99 | 100–102 | 103–104 |
+| Épica (105 a 129) | 105–113 | 114–121 | 122–124 | 125–127 | 128–129 |
+| Única (130 a 154) | 130–138 | 139–146 | 147–149 | 150–152 | 153–154 |
+| Lendária (155 a 179) | 155–163 | 164–171 | 172 em diante (sempre no teto: para em 2) | — | — |
+
+- **No teto, a régua para em 2.** Na categoria do teto da obra (a de cima está trancada: a matéria sem núcleo, a porta do degrau, o núcleo, a Lendária), faltou 17 ou mais dá 0; de 9 a 16, 1; 8 ou menos, 2; e **passar da CD trancada dá 2**. A colada e o fio só existem onde a CD de cima pode ser alcançada: são o prêmio de quem arrisca passar. Tirar mais no dado nunca dá menos efeito (o banco conferiu 11.196 totais).
+- **Os efeitos da obra = os da faixa + 1 por cada 20 dos dados (o que abre e os da cadeia) + o quase (7.14) + a fagulha (7.14), até o TETO DE EFEITOS** da categoria em que a peça sai: **Comum 2 · Incomum e Rara 4 · Épica e Única 5 · Lendária e Mítica 6 · Primordial 7** ("a Comum leva 2; a Incomum e a Rara, 4; e daí +1 a cada duas categorias").
+- **O CHEIO.** O que passa do teto de efeitos não se perde: cada efeito a mais enche UM efeito de número com o número da categoria de cima (um cheio por efeito; só nos de número; sem efeito de número para encher, a sobra se perde). O efeito do molde de mestre, se é de número, também pode levar cheio (leva o primeiro). A peça cheia empata no efeito com a magra de cima e nunca passa: a categoria segue mandando (×3).
+- **Fora do teto de efeitos, no máximo dois:** a obra-prima no teto (7.6) e o molde de mestre (7.14).
+- **A peça nasce guardando** os efeitos por escolher, os cheios por escolher, o teto de efeitos dela (gravado ao nascer) e, com a ferramenta do sinete, o sinete de quem a forjou. A peça de antes desta regra (sem o teto gravado) usa o da categoria; nenhuma ganha efeito para trás. **Na ferramenta, o cheio que não tem efeito de número onde cair se perde já ao nascer** (o prumo e a têmpera são os de número: a Comum não tem nenhum; a Incomum e a Rara, só o prumo; com o degrau emprestado, mais um da força de cima), e o remate diz a sobra que se perde ("2 efeitos por escolher (o teto da Comum: 2); a sobra de 2 cheios se perde: não há efeito de número onde cair numa ferramenta Comum"). Depois de nascer, **o cheio não se perde calado** (7.16).
+- **O gravador** só deixa a peça sair de um evento dentro da regra: os efeitos escolhidos e os por escolher até o teto dela, os cheios até os por escolher, o cheio só com um cheio por escolher e só em efeito de número, a porta pela força, o degrau em peça de até 3 efeitos, um apelão de regra por peça.
+- **A REGRA DA FASE 1a: só a FERRAMENTA escolhe os efeitos agora** (7.16). A faixa vale para toda obra, mas a arma, a armadura, o escudo e o resto guardam os seus (os efeitos e os cheios por escolher) até o catálogo de luta chegar, na próxima fase; a mesa diz "efeitos por escolher: N (o catálogo de luta chega na próxima fase)". Nada da luta muda. **Da fase 1b**, as peças de luta escolhem do catálogo do capítulo 28 (7.16), e a mesa diz "Efeitos por escolher: N (cheios: C) (`oficio.py efeito ID` mostra o que cabe)".
+- **O remate diz a faixa**, assim: "a peça sai Incomum; faltaram 2 para a Rara (80): no fio, 4 da faixa, 1 dos 20 = 5: 4 efeitos por escolher (o teto da Incomum: 4), e 1 cheio". O `oficio.py pede ...` mostra, antes de abrir a obra, a régua de cada faixa até o teto (com a fagulha e o quase, se a ferramenta os tem), os efeitos por obra, a obra com efeito e a peça colada; na obra de uma ferramenta, conta só o cheio que ela guarda.
+
+**A faixa, medida** (a conta exata do 2d20 explosivo; `python3 provas_oficio.py faixa`). "Ferord hoje" é a soma que a mesa mostra no Dia 35: Treinado na forja (4) + Afinidade 75 (7) + forja de vila (1) + preparo +6 + martelo de forja Incomum (3) + jogo Comum afinado (1, e mais 1 da afinada): **2d20 + 23 na matéria Comum, 2d20 + 38 na Incomum** (a obra da tenaz). Os números são % por obra; "cheios", por 100 obras.
+
+| Ferord, matéria Comum (teto Incomum) | chance | 0 efeito | 1 | 2 | 3 | 4 | 5+ | cheios |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Comum | 84,6% | 26,0 | 34,2 | 24,4 | · | · | · | 19,1 |
+| Incomum (no teto) | 15,1% | 7,0 | 3,1 | 2,9 | 1,4 | 0,4 | 0,2 | · |
+
+| Ferord, a tenaz: matéria Incomum (teto Rara) | chance | 0 efeito | 1 | 2 | 3 | 4 | 5+ | cheios |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Comum | 32,2% | 2,0 | 6,9 | 23,4 | · | · | · | 23,8 |
+| Incomum | 63,0% | 35,5 | 19,1 | 4,5 | 1,7 | 2,1 | · | 0,9 |
+| Rara (no teto) | 4,5% | · | 2,9 | 0,9 | 0,2 | 0,3 | 0,2 | · |
+
+- Na matéria Comum: 0,99 efeito por obra (antes, 0,10), obra com efeito 66,8% (antes, 9,8%). Na tenaz: 1,03 efeito por obra, obra com efeito 62,3%. **A Incomum de 3 ou 4 efeitos, colada na Rara, sai em 3,8% das obras da tenaz:** é o prêmio do pedido. **A Incomum típica sai sem efeito** (35,5 das 63,0): a soma típica, perto de 60, cai no terço de baixo; os efeitos vêm de passar perto da Rara.
+- Os outros (efeitos por obra · obra com efeito): um Iniciante (2d20 + 8, a porta) 0,28 · 19% (23% das peças); um Mestre com matéria Rara (2d20 + 65) 1,24 · 62%; o mesmo com núcleo Épico (2d20 + 80) 1,47 · 70%; o melhor possível com núcleo Lendário (2d20 + 127) 1,60 · 70%, **e a Lendária dele segue em 25,4%**. Abaixo da mão não é mina: o Mestre com matéria Comum tira 0,76 vez os efeitos da obra de núcleo dele; o melhor, com matéria Comum, 0,96 vez; com matéria Rara sem núcleo, 1,15 vez.
+- **A chance de cada categoria não mudou:** o banco compara o motor novo com a regra de antes em 2.982 casos (soma de −10 a 200, teto 0 a 5, sem ferramenta e com cada uma) e em mais 990 com os efeitos de ferramenta ligados: a maior diferença é 1e−13 (o arredondamento da conta). As metas T1 a T5, a escada e a Lendária de 1 em 4 ficam como estão.
 
 7.4 **A matéria de cada peça** (na categoria da obra; do Épico para cima, matéria Rara):
 
@@ -653,7 +706,18 @@ O ato de trabalhar para quando o corpo cruza um limiar (5.6). O teste só sai qu
 **Largar a obra:** com zero blocos, a matéria volta; com um bloco ou mais, a matéria se perde. O núcleo fica com o dono: só o teste o gasta.
 A obra de quem morreu se desfaz na hora (5.11): a matéria se perde, e o núcleo que estava nela cai solto com o resto do que era dele.
 
-7.6 **Falhar custa.**
+7.6 **Os dados especiais e a falha.**
+**Na forja e no couro (a Lei do Valor)**, as faces de partida dos dois d20 decidem, sem dado a mais:
+
+| Os dados | O que fazem |
+| --- | --- |
+| cada 20 (o que abre, e os da cadeia) | **+1 efeito**, somado aos da faixa (7.3), até o teto de efeitos da categoria (Comum 2 · Incomum e Rara 4 · Épica e Única 5 · Lendária e Mítica 6 · Primordial 7); o que passa vira cheio. O 20 que joga a peça no fundo da faixa de cima é compensado por ele. Ao menos um 20 sai em perto de 10% das obras |
+| os dois abrindo em 20 | **OBRA-PRIMA:** a peça sobe uma categoria se o teto deixa, **e a faixa fica** (a do total); no teto, +1 efeito, que pode passar do teto de efeitos |
+| um abrindo em 1 | a peça sai **uma categoria abaixo** do que o total deu; a Comum sai **tosca** (metade da durabilidade). **A faixa fica:** o 1 tira a categoria, não os efeitos |
+| os dois abrindo em 1 | a matéria e o núcleo **se perdem**, qualquer que seja o total (a ferramenta Épica segura: a peça sai Comum, tosca, **sem efeito**) |
+| o total abaixo de 22 | a matéria e o núcleo se perdem (a ferramenta Rara segura até 5 abaixo: Comum, tosca, **sem efeito**) |
+
+**No encanto** (o foco e o amuleto), com a categoria escolhida:
 
 | O teste | O que sai |
 | --- | --- |
@@ -680,7 +744,7 @@ Sugestão para quem gera o mundo (não é regra): o fogo e a bigorna de uma forj
 A peça que sai uma categoria abaixo conta como obra da categoria em que saiu.
 
 7.10 **Consertar** devolve durabilidade a uma peça sua. Não tem teste.
-- **Você, na bancada:** 5 pontos por bloco, e 1 de matéria principal da peça (metal, couro ou madeira, na categoria dela; Rara, do Épico para cima) a cada 10 pontos ou parte. Pede a mão que a categoria pede (7.3).
+- **Você, na bancada:** 5 pontos por bloco (com o REMENDO de uma ferramenta em uso, 8: 7.14), e 1 de matéria principal da peça (metal, couro ou madeira, na categoria dela; Rara, do Épico para cima) a cada 10 pontos ou parte. Pede a mão que a categoria pede (7.3).
 - **Pago ao ferreiro do lugar:** **2% do preço da peça por ponto**, em prata inteira (arredonda para cima: um ponto de uma peça Comum custa 1 de prata), que vai para o estoque do lugar; um bloco de espera a cada 10 pontos ou parte, **por peça** (mandar consertar quatro peças leva quatro blocos). A oficina conserta até a categoria do nível dela mais um (7.1). O preço da peça segue o tamanho dela (8.8): a armadura, o que cobre (consertar um elmo custa um quarto); a arma, a matéria que leva (consertar uma adaga custa um terço; um montante, cinco terços).
 
 | Categoria | Preço de tabela (a espada, o escudo, a armadura inteira) | Conserto pago, por ponto | 10 pontos |
@@ -694,7 +758,7 @@ A peça que sai uma categoria abaixo conta como obra da categoria em que saiu.
 
 7.11 **Ajustar (sob medida, 2.8)** grava um dono numa peça. Quem vai usar tem de estar ali; a peça é dele ou de quem ajusta.
 - **O grau** sai da mão de quem ajusta: Iniciante 1, Treinado 2, Mestre 3, Lendário 4. Leigo não ajusta.
-- **Custa** um bloco de bancada por degrau da categoria (Comum 1 ... Lendário 6) e, no fim, um teste com a mesma soma da forja, contra **22 + 6 por categoria**.
+- **Custa** um bloco de bancada por degrau da categoria (Comum 1 ... Lendário 6) e, no fim, um teste com a mesma soma da forja, contra **22 + 6 por categoria**. Com a MÃO DE MEDIDA de uma ferramenta em uso (7.14), a metade dos blocos (para cima) e +2 no teste.
 - Passou: o nome e o grau ficam gravados (e apagam o ajuste antigo). Falhou por 1 a 4: fica como estava. Falhou por 5 ou mais: a peça perde 5 de durabilidade.
 
 7.12 **O jornal.** Servir na bancada da oficina do lugar (o conserto miúdo do povo). O bloco conta como bancada.
@@ -715,7 +779,7 @@ A peça que sai uma categoria abaixo conta como obra da categoria em que saiu.
 **Como ler:** cada grau de maestria vale 2 pontos; a oficina, até 4; o preparo, até 8. O dado pesa mais que tudo isso. Do Épico para cima, mesmo o melhor ferreiro perde núcleos: é para doer.
 
 7.13 **Medido** (`python3 provas_oficio.py`; 15 de 15. A prova da Lendária julga duas coisas: o dia em que a primeira obra fecha, e a peça rara de propósito, que nasce em pelo menos uma e em menos da metade das vidas. Os números da tabela vêm de 21 rodadas: treze da medida, cinco da conferência e três do acerto). O dado é o de verdade, e a medida muda de uma rodada para outra: por isso a tabela diz o centro do que se viu ("cerca de") e a faixa vista. **Uma rodada nova pode sair um pouco fora da faixa vista; o que não pode é sair da meta.** O robô ferreiro vive de verdade: dorme na cama e paga uma noite por dia, come e paga, vive do jornal, faz 3,5 blocos de bancada por dia. Sobe um degrau de cada vez, e só abre a obra quando tem a mão que ela pede.
-**Com que a escada vale:** na forja mestra (+4), com os quatro preparos (+8) desde o Dia 1, e com matéria e núcleo novos a cada obra.
+**Com que a escada vale:** na forja mestra (+4), com os quatro preparos (+8) desde o Dia 1, e com matéria e núcleo novos a cada obra; **desde a Lei do Valor (Dia 34 do mundo novo), também com o martelo de forja e a tenaz da categoria que o robô mira**, entregues como a matéria e o núcleo (sem eles, que valem até 22 pontos, a Épica nascia no Dia 146 e a Lendária não nascia). Medido de novo com a Lei do Valor: Rara no Dia 17, Épica no Dia 59, Única no Dia 177 e a primeira obra Lendária no Dia 356, todas nas janelas; a Lendária segue rara de propósito.
 
 | A primeira peça | Meta (o dia) | Medido (o dia em que metade das vidas já a tinha; na Lendária, o dia em que a primeira obra fecha) | A primeira obra fecha | Núcleos por vida | Com um núcleo só, nasce em |
 | --- | --- | --- | --- | --- | --- |
@@ -741,6 +805,55 @@ A peça que sai uma categoria abaixo conta como obra da categoria em que saiu.
 - **O que a meta mede** são duas coisas. O dia em que a primeira tentativa fecha: Dia 356, no melhor caminho. E a raridade: a peça tem de nascer em pelo menos uma vida do robô e em menos da metade delas (se a chance subisse, ou se a peça deixasse de nascer, a prova falharia). Até o Dia 450 cabem duas tentativas, e a peça nasce em cerca de um quarto das vidas do robô. Em média, uma Lendária custa quatro tentativas ao melhor ferreiro do mundo: perto de 280 dias de bancada e quatro núcleos Lendários.
 **A escada só anda assim com núcleo à vontade.** O mundo dá 6 núcleos Épicos e 2 Únicos por ano (`PROJETO.md`). Na forja de cidade, sem preparo, a primeira Épica sai perto do Dia 100.
 
+
+7.14 **As ferramentas do ofício: o MARTELO DE FORJA e a TENAZ** (a etapa dos efeitos, parte 1; refeita na Lei do Valor; e na parte 2, fase 1a, com a faixa e os efeitos de ferramenta). São peças do Livro de Itens (tipo `ferramenta`), forjadas na oficina como qualquer peça (a matéria, os blocos, a soma da Lei do Valor, **a faixa**; do Épico para cima, matéria Rara e um núcleo). Não se vestem: **quem as tem, inteiras, soma as duas na Lei do Valor** (e no teste do ajuste), fora do teto do preparo e sem alcance (somam em qualquer obra).
+
+| A ferramenta | Matéria | Comum | Incomum | Rara | Épica | Única | Lendária |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| martelo de forja (`forjar ferramenta martelo CAT`) | 2 de metal, 1 de madeira | +1 | +3 | +5 | +7 | +9 | +11 |
+| tenaz (`forjar ferramenta tenaz CAT`) | 1 de metal, 1 de madeira | +1 | +3 | +5 | +7 | +9 | +11 |
+| o jogo (o par de uma vez: `forjar ferramenta forja CAT`; no couro, `ferramenta couro CAT`) | 3 de metal e 2 de madeira (o de couro: 1 de metal e 1 de couro) | vale nos dois lugares | | | | | |
+
+**Em cada lugar vale a de maior categoria; no empate, a de mais efeitos; depois, a afinada** (a de outra pessoa, a de outro ofício e a quebrada não valem). Valem os efeitos das duas em uso (a do lugar do martelo e a do lugar da tenaz); o jogo que é o melhor nos dois lugares vale uma vez. Martelo e tenaz separados levam até o dobro de efeitos do jogo. **Os poderes** vêm da maior das duas, e os de cima trazem os de baixo:
+- **Rara:** a matéria não se perde se o total ficou a 5 ou menos abaixo de 22 (a peça sai Comum, tosca, sem efeito); não vale contra os dois 1.
+- **Épica:** a matéria **nunca** se perde, nem nos dois 1 (sai Comum, tosca, sem efeito).
+- **Única:** o **QUASE**: +1 efeito quando faltaram 6 ou menos para a CD de cima, **só se ela pode ser alcançada** (abaixo do teto da obra), com ou sem dado especial.
+- **Lendária, ACIMA DO FERRO:** na obra com núcleo, o teto sobe uma categoria (até a Lendária, sem núcleo a mais). Sem núcleo, não.
+
+**Os doze efeitos de ferramenta.** A ferramenta nasce pela faixa (7.3) e escolhe os efeitos dela (7.16). Cada efeito tem uma FORÇA, e só cabe na ferramenta cuja categoria abre a porta dele: **fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária**. O número, quando há, sai da categoria da ferramenta (nunca se guarda na peça); **cheio**, é o da categoria de cima (o prumo cheio de uma tenaz Incomum é 2).
+
+| Efeito | Força | O que faz | Número pela categoria da ferramenta | Vale (pontos de feitio por obra: efeitos + metade dos cheios, a média de cinco ferreiros) |
+| --- | --- | --- | --- | --- |
+| AFINADA | fraco | +1 no total do ofício, uma vez por obra: a única que mexe no total (é a de antes); não cresce | +1 | +0,02; e +2,8 pontos na chance da Incomum da tenaz |
+| FAGULHA | fraco | o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) | — | +0,09 |
+| RECOBRO | fraco | a obra perdida devolve a metade da matéria, arredondada para cima no total, a começar pela principal: de cada matéria, a metade para baixo, e a meia unidade que sobra volta das de conta ímpar, a principal primeiro (a tenaz, 1 de metal e 1 de madeira: volta 1 de metal; o martelo de forja, 2 e 1: volta 1 e 1; a espada, 3: volta 2). O núcleo se perde como sempre | — | matéria |
+| REMENDO | fraco | o conserto na bancada devolve 8 pontos por bloco, não 5 | 8 | tempo |
+| MÃO DE MEDIDA (`mao_de_medida`) | fraco | o ajuste sob medida leva metade dos blocos (para cima) e soma +2 no teste | — | tempo |
+| SINETE | fraco | a peça nasce com o sinete de quem a forjou: a janela diz, e a notícia de um feito com ela leva o nome dele (a arma em uso de quem vence na estrada, ou do rival que mata um chefe: "..., com a espada Rara, que leva o sinete de Ferord") | — | assinatura |
+| PRUMO | normal | o que falta para a CD de cima conta N a menos, só para os efeitos (no teto, até 2) | Incomum 1 · Rara 2 · Épica 3 · Única 4 · Lendária 5 | +0,14 · +0,27 · +0,41 · +0,54 · +0,68 |
+| POUPA-FERRO (`poupa_ferro`) | normal | a obra gasta 1 de metal a menos, se o metal é a matéria principal da peça e ela leva 3 ou mais dele (a espada sai com 2 de metal; o arco e a armadura de couro não poupam: é o ferro que ele poupa). Por isso **não cabe na ferramenta de couro** (a obra do couro não leva metal). É uma leitura do contrato, que diz "a matéria principal": o Mestre confirma (DESENHO 12.2) | — | um terço da espada |
+| LASTRO | forte | a peça que alcança uma categoria nasce com pelo menos 1 efeito da faixa | — | +0,35 |
+| TÊMPERA (`tempera`) | forte | na peça que ela forja, N efeitos de número nascem cheios | Épica 1 · Única 2 · Lendária 3 | +0,32 · +0,46 · +0,54 |
+| MOLDE DE MESTRE (`molde`) | apelão | ao abrir a obra, diz-se um efeito (`oficio.py forjar ... molde=CHAVE`): se a peça sai na categoria da obra ou acima, nasce com ele, fora do teto de efeitos; se sai abaixo, o molde se perde | — | +0,60 |
+| DEGRAU EMPRESTADO (`degrau`) | apelão | a peça que ela forja nasce podendo ter UM efeito da força de cima (o forte na Incomum e na Rara; o apelão na Épica e na Única), com o número da categoria dela; só em peça de até 3 efeitos (`oficio.py efeito ITEM CHAVE emprestado`) | — | dentro da régua da força de cima |
+
+- **O mesmo efeito em duas ferramentas não soma: vale o maior. O PRUMO é a exceção:** soma de todas as fontes, até 5.
+- **Um apelão de regra por peça** (4.5 do contrato): o MOLDE DE MESTRE e o DEGRAU EMPRESTADO são os dois apelões de regra da ferramenta (sem número), e uma peça leva um só deles; a lista do que cabe não oferece o segundo, e o gravador o recusa.
+- **A oficina mostra** os efeitos das ferramentas em uso (o prumo, o lastro, a fagulha, a têmpera, a afinada, o recobro, o sinete, o poupa-ferro, o remendo, a mão de medida, o molde, o degrau), e a linha do ajuste diz os blocos e o teste com a mão de medida.
+- **A régua das ferramentas:** o efeito, no número da categoria da ferramenta, não passa do teto da força que essa categoria abre: **Comum 0,15 · Incomum e Rara 0,30 · Épica e Única 0,60 · Lendária 1,20** pontos de feitio por obra (o passo ×2 da régua do duelo, 5 · 10 · 20 · 40). Todos cabem (o banco mede cada um, FJ7).
+- **Ficaram de fora, de propósito:** o que mexe no total (mudaria a escada), o que encurta o tempo da obra (a escada é em dias) e o que devolve o núcleo (o freio de 6 Épicos e 2 Únicos por ano).
+- **A tenaz Incomum de Ferord** (a obra de matéria Incomum, 2d20 + 38): Incomum em 63% (com efeito em 27% das obras), Comum em 32% (quase sempre com 1 ou 2 efeitos fracos), Rara em 4,5% (sempre com efeito). Incomum ou Rara, ela leva até 4: os fracos e os normais (o prumo: 1 na Incomum, 2 na Rara, um a mais se cheio; o poupa-ferro). Comum, até 2, só os fracos. A ordem que o contrato recomenda: prumo, depois afinada, depois fagulha (`oficio.py receita tenaz prumo,afinada,fagulha`).
+
+7.15 **Os efeitos da forja e o do encanto.** Na forja e no couro, os efeitos vêm da **faixa** e dos dados (7.3 e 7.6): a régua pelo que faltou para a CD de cima, cada 20, o quase, a fagulha; até o teto de efeitos (**Comum 2 · Incomum e Rara 4 · Épica e Única 5 · Lendária e Mítica 6 · Primordial 7**); o que passa vira cheio. **No encanto** (o foco e o amuleto, com a categoria escolhida), a obra-prima segue pela margem: a peça que passa por 10, 20 ou 30 ganha 1, 2 ou 3 efeitos, até o mesmo teto (o foco Comum pode levar 2). Na fase 1a, os do encanto também ficam por escolher, até o catálogo de luta.
+
+7.16 **Escolher os efeitos** (`oficio.py efeito ITEM [CHAVE|auto] [cheio] [emprestado] [perde] [contra=TIPO]`). Na fase 1a, só a ferramenta escolhia; **da fase 1b, a arma, a armadura, o escudo, o foco e o amuleto escolhem do catálogo de luta** (capítulo 28: a lista diz o número da categoria e o cheio de cada um; a Caçadora pede `contra=bicho|morto|povo|gente|dragão`); a receita do jogador vale para elas (`oficio.py receita arma gume,critico,certeira`; a Caçadora, `cacadora:bicho`), e a gente do mundo escolhe pelo papel do dono (28.1) ou pelo jeito do ferreiro.
+- **Quem tem a peça escolhe**, um efeito por vez, e cada escolha é um evento e entra na história da peça; na forja, quem forjou. Sem CHAVE, o comando lista o que cabe (a porta pela força, o número na categoria da peça, o número cheio e o que vale); com `cheio`, o efeito de número leva o número da categoria de cima (só enquanto houver cheio por escolher); com `emprestado`, o efeito da força de cima (só na peça que nasceu com o degrau emprestado). O efeito vale no tipo de peça certo, não se repete, e o `pesa` não se escolhe; um apelão de regra por peça (7.14); o poupa-ferro não cabe na ferramenta de couro.
+- **O CHEIO NÃO SE PERDE CALADO.** O efeito de número escolhido sem `cheio`, quando o cheio não teria outro lugar, **leva o cheio sozinho** ("o cheio foi junto, sozinho: sem ele, o cheio se perdia"). A escolha que deixaria um cheio sem efeito de número onde cair (escolher a afinada quando só resta um lugar e o cheio ainda espera o prumo) é **recusada, com a frase**, que diz onde o cheio cai e como seguir; com `perde`, entra assim mesmo, e a peça (a história e a mesa) diz "1 cheio se perde: não há mais efeito de número onde cair". Enquanto houver cheio por escolher, a mesa diz onde ele cai ("1 cheio: só cai em prumo").
+- **A SUA RECEITA** (`oficio.py receita TIPO chave,chave`; TIPO: martelo, tenaz, jogo, ou ferramenta para todas): uma ordem que vale sempre, e você troca quando quiser (`nada` apaga; sem nada, mostra as suas). A ferramenta que nasce com efeitos **escolhe por ela, na hora**, e a mesa só relata ("Pela sua receita: prumo (cheio) e afinada"); o que não couber (a porta, o repetido, um apelão de regra a mais) fica para você escolher. **A receita para antes de jogar um cheio fora** e pergunta: "a receita para antes de recobro: ele deixaria 1 cheio sem efeito de número onde cair (o cheio só cai em: prumo). Escolha você: `oficio.py efeito ID prumo cheio` (o de número leva o cheio), ou `oficio.py efeito ID recobro perde` (o cheio se perde)". `auto` escolhe pela sua receita (sem ela, pela receita da guarda), e para do mesmo jeito.
+- **O mundo escolhe sozinho** quando a peça nasce na mão de quem não é o jogador: pelo **jeito** do ferreiro, sorteado pela semente e pelo id dele (não muda com o dia): **do gume** (mais efeito e mais forte: fagulha, molde, degrau), **da guarda** (não perder: lastro, recobro, afinada), **do fôlego** (poupar: poupa-ferro, mão de medida, remendo) e **do tranco** (a peça certa e o nome nela: afinada, fagulha, sinete). A receita do jeito põe primeiro os efeitos de número (o prumo e a têmpera, na ordem da semente: para o cheio ter onde cair) e desfaz o empate pela semente: mesma semente, mesma escolha (o jeito e a ordem saem da semente e do id, nunca do dia: `estado.sorte_fixa`). As receitas dos jeitos na ferramenta são desenho da construção: o contrato só define os jeitos para os efeitos de luta. **A loja escolherá ao comprar**, pela receita do lugar (o jeito dela), quando passar a negociar peça com efeito por escolher: hoje ela não negocia ferramenta (a função existe: `oficio.escolhe_sozinho` com o id do lugar).
+- **A peça que muda de mão** com efeito por escolher: quem a recebe escolhe.
+
+**Medido** (`python3 provas_oficio.py`: as provas AS FERRAMENTAS E A OBRA-PRIMA e as metas da fase 1a, B2 e FJ1 a FJ10; os números de cada uma no `MUDANCAS.md`): a tabela do bônus; a melhor ferramenta da pessoa vale, e a de outro ofício, a quebrada e a de outra pessoa não; a afinada soma 1; a forja da ferramenta; a faixa pela conta exata e com o dado de verdade; a monotonia; o teto; o teto de efeitos e o cheio; a escolha (a porta, o repetido, o dono, um evento por escolha, a receita, o jeito, a função da loja; o cheio que vai sozinho, a escolha que o jogaria fora recusada sem `perde`, a receita que para); o gravador (o teto com os por escolher, o cheio sem cheio por escolher, o segundo apelão de regra); a régua de feitio de cada efeito de ferramenta; o recobro (a metade, para cima no total), o poupa-ferro, o remendo, a mão de medida e o sinete (na janela e na notícia); o mesmo efeito em duas; o prumo que para em 5; a loja que segue sem ser mina com a tenaz de poupa-ferro; o dom escondido pela faixa e pelo cheio; a mesa (e a ferramenta Comum que diz a sobra que se perde).
 ---
 
 ## 8. O mercado (etapa 2)
@@ -1184,7 +1297,7 @@ O dom de tradição soma também na Mana máxima de verdade; a mesa só mostra a
 
 10.6 **Ninguém nasce sabendo.**
 - **O talento aparece fazendo:** 20 blocos no caminho depois de rolado, a MESA, em "Você", diz: "Com as armas de fio você pega depressa (Jeitoso): o que os outros firmam em 160 blocos, você firma em 107." Antes disso, só o Mestre sabe.
-- **O dom fica escondido** até o primeiro teste em que foi ele que fez a diferença. Escondido, ele entra no dado, mas não na conta que vai à mesa: a mesa vê o total sem ele, e o veredito é o mesmo. Quando decide, a saída diz "sem o dom, não passava" (ou "saía pior", na bancada), e a MESA passa a dizê-lo. Na luta, o golpe que só passou por causa dele diz "acerta por pouco: sem o dom, errava". No comércio, a primeira venda em que ele pagou a mais diz "o comprador paga mais do que costuma: você tem jeito para o negócio". Também se mostra quando alguém o lê (o feitiço `ler`, ou um clérigo).
+- **O dom fica escondido** até o primeiro teste em que foi ele que fez a diferença. Escondido, ele entra no dado, mas não na conta que vai à mesa: a mesa vê o total sem ele, e o veredito é o mesmo. Quando decide, a saída diz "sem o dom, não passava" (ou "saía pior", na bancada), e a MESA passa a dizê-lo. **Na forja e no couro (a Lei do Valor), ele decide também quando muda o número de efeitos da faixa** (7.3): "sem o dom, saía com menos efeitos" (um Treinado com Dom +1 se mostra em 2,0% das obras pela categoria e em 8,2% pela faixa; com Grande Dom, 3,8% e 16,4%); **e quando muda só o cheio que a peça guarda**: "sem o dom, saía com menos cheios" (a soma que a mesa mostra tem de bater com o que a peça leva; em mais 5,5% das obras com Dom +1, e 10,5% com Grande Dom). Na luta, o golpe que só passou por causa dele diz "acerta por pouco: sem o dom, errava". No comércio, a primeira venda em que ele pagou a mais diz "o comprador paga mais do que costuma: você tem jeito para o negócio". Também se mostra quando alguém o lê (o feitiço `ler`, ou um clérigo).
 - Dos outros, a MESA não diz nada; o SÓ O MESTRE mostra o talento e o dom de quem está com o personagem.
 
 10.7 **Dentro da lei "o item decide"** (medido no banco, 4.000 lutas por linha, nível 50, tudo Raro; com 8.000: o Dom 56%, o Grande Dom 61%): o Dom contra o gêmeo vence de 51 a 58%; o Grande Dom, de 54 a 64%; o Grande Dom contra o gêmeo com a arma uma categoria acima, até 15%; o Mestre com Grande Dom contra o Lendário sem dom, de 42 a 58%. O Grande Dom vale um grau de maestria e nada mais; uma categoria de peça vale muitas vezes isso.
@@ -1310,7 +1423,7 @@ O dono solta o feitiço gravado **uma vez por luta**, com as ações do feitiço
 | sem vida | não sangra, o veneno não pega, não testa a coragem, não cansa, não faz a ação a mais; a zero de PV se desfaz |
 | ossos | o corte e a ponta valem metade; o impacto, inteiro |
 | dreno | recupera metade do que o golpe do corpo tira (o sopro também é golpe do corpo: drena de cada um que pega) |
-| ardente | quem o golpeia de perto leva o fogo de volta (o teto do "devolve" da categoria); a ferida que o corpo abre queima 5 rodadas |
+| ardente | quem o golpeia de perto leva o fogo de volta (4 por degrau da categoria do corpo: o número do `devolve` fixo de antes, que fica só para o corpo que arde); a ferida que o corpo abre queima 5 rodadas |
 | noturno | o escuro não tira nada do golpe, do tiro nem do feitiço que voa |
 
 ### 11.10 As fases do chefe
@@ -1339,6 +1452,7 @@ Do lutador do mundo: a Mana que sobrou, as poções bebidas e as doses gastas, o
 **O que vem do mundo para a luta:** a bênção dada antes dela (`magia_mundo.py lancar bênção`: a luta que abrir até o fim do bloco seguinte tem a pessoa benzida), a poção de guarda bebida antes (vale amuleto da categoria dela até o fim do bloco), a pena do laço do druida e a pena das maldições. Quem vem de um cenário, fora do mundo, veste também foco e amuleto (`"foco": ["cajado", "Raro"]`, `"amuleto": "Raro"`).
 
 ### 11.13 As metas (o banco: `python3 provas.py 600`; só a magia: `python3 provas.py 600 magia`)
+(Desde a fase 1b, com a escada do medo, os números andaram alguns pontos, e as 34 passam: a saída de agora em `dados/provas_saida.txt`.)
 
 Nível 50, tudo Raro, quando não diz outra coisa. 600 lutas por meta no duelo e no grupo, mais onde a faixa é estreita.
 
@@ -1477,7 +1591,7 @@ O SÓ O MESTRE vê tudo de todos (a força, a Firmeza, a chance de andar amanhã
 
 14.3 **A Mana fora da luta**, por bloco: dormindo, um quarto da máxima; descansando, um oitavo; acordado e leve (ou parado), 1; no bloco pesado, nada. A tradição muda isto (14.2). A maldição do passo 4 não deixa a Mana voltar. **Quem não é o personagem recobra a Mana no descanso em casa** (5.14): quando volta à cena, cada dia inteiro que passou em casa vale 2 blocos dormidos e 4 parados (Anselmo, de Mana 0, volta com 14 dos 19 depois de um dia); o druida segue o lugar onde mora; a bruxa, sozinha, só até a metade; o clérigo de voto inteiro reza a prece do dia em casa (onde há santuário, enche; longe, volta a metade), e essa é a prece do dia. Gastar a Mana também é estar em cena: o dia já contado não enche de novo. A Mana máxima é (Afinidade + Vontade) ÷ 10 + a maestria da melhor tradição + o dom nela (a mesa mostra a que a pessoa conhece: sem o dom que ela ainda não viu).
 
-14.4 **Lançar fora da luta** (`magia_mundo.py lancar FEITICO [alvo=ID]`; não gasta bloco): a **cura** (1d8 × 6 × 3^(a categoria do foco − a ferida mais funda), dentro do teto do dia; o foco de outra tradição rende uma categoria abaixo, e sem foco, Comum), a **bênção** antes da luta (a luta que abrir até o fim do bloco seguinte leva o benzido), a **seiva** (a cura dos blocos dormidos do dia seguinte vale em dobro). A cura em quem está com o PV cheio é recusada antes de gastar a Mana. O resto só muda número na luta. O feitiço custa a Mana da tabela; o de pacto de grau 2 para cima soma dívida, fora ou dentro da luta (a luta a devolve ao estado).
+14.4 **Lançar fora da luta** (`magia_mundo.py lancar FEITICO [alvo=ID]`; não gasta bloco): a **cura** (1d8 × 6 × 3^(a categoria do foco − a ferida mais funda), dentro do teto do dia; o foco de outra tradição rende uma categoria abaixo, e sem foco, Comum), a **bênção** antes da luta (a luta que abrir até o fim do bloco seguinte leva o benzido), a **seiva** (a cura dos blocos dormidos do dia seguinte vale em dobro). A cura em quem está com o PV cheio é recusada antes de gastar a Mana. O resto só muda número na luta. O feitiço custa a Mana da tabela; o de pacto de grau 2 para cima soma dívida, fora ou dentro da luta (a luta a devolve ao estado). (A conferência do Dia 59) **Quem jurou o Sangue no Feitiço** (31.6) não paga Mana no `lancar`, nem precisa dela: o feitiço abre uma ferida leve no braço, e a cura sai um degrau de dado acima (2d8); os ritos (14.5) seguem custando Mana, e a Mana dele só volta pela poção e pela prece. (O conserto E) **A luz da masmorra também é feitiço** (17.4): ele a sustenta sem Mana, com o sangue do braço, uma ferida leve por bloco em que ela arde (o grau acima não vale para ela: a luz não tem grau).
 
 14.5 **Os ritos** (1 bloco leve cada):
 - **a prece** do clérigo (uma por dia);
@@ -1758,7 +1872,7 @@ python3 masmorra.py escutar SALA [quem=ID]                  1 lance; rolagem ocu
 python3 masmorra.py procurar [quem=ID]                      2 lances; uma rolagem oculta para cada coisa escondida da sala
 python3 masmorra.py abrir SALA|guardado [chave|gazua|grampo|força] [quem=ID]     1 lance por tentativa
 python3 masmorra.py desarmar [N] [quem=ID] · contornar [N] · disparar [N]       1 lance
-python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem] · esperar · recuar
+python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] · esperar · recuar [quebra]      (`quebra`: o "quebro" da Jura do Corpo de Pedra, 31.6)
 python3 masmorra.py luta ["Nome: ordem"]                    a luta aberta (o ato.py luta roda); acabada, as contas saem sozinhas
 python3 masmorra.py pegar [tudo|prata|ITEM] [quem=ID]       1 lance (quem fica com a peça paga a parte dos outros nela)
 python3 masmorra.py descansar N [vigia=ID] · ordem ID,ID,... · luz tocha|feitiço|nada [quem=ID]
@@ -1793,7 +1907,7 @@ O relógio só anda em blocos. Lá dentro cada ação custa **lances de 20 minut
 | | O que faz |
 | --- | --- |
 | a tocha | um bem da carga (a loja a vende). Arde um bloco: quando o bloco fecha, gasta-se uma de quem leva a luz. A última que começa a arder, a mesa avisa; acabada, a luz acaba (outra tocha de outro: `luz tocha quem=ID`) |
-| o feitiço luz | 4 de Mana por bloco, de quem o sabe; sem Mana para o bloco seguinte, apaga |
+| o feitiço luz | 4 de Mana por bloco, de quem o sabe; sem Mana para o bloco seguinte, apaga. (O conserto E) Quem jurou o Sangue no Feitiço (31.6) o sustenta sem Mana, só se pedir (`luz=feitiço`, `luz feitiço`; sem dizer, não): cada bloco em que a luz dele arde abre uma ferida leve no braço, no evento do bloco ("o feitiço de NOME arde no sangue do braço"), e a Mana fica. A ferida não tira PV e não vira grave, mas soma −2 no golpe e na Conjuração a cada uma, sem teto, e só sara com 7 dias de repouso fora da masmorra |
 | sem luz | quem não vê no escuro anda no dobro dos lances (o grupo anda no passo de quem não vê: ir, recuar e voltar), não procura, não abre fechadura e não desarma (arromba, sim); a luta tem o escuro (−4 no golpe, −8 no tiro) |
 | quem vê no escuro | anda, procura, abre e desarma sem luz; na luta, o escuro tira dele só a metade do golpe (−2); no tiro e no feitiço que voa pesa inteiro (−8), como em todos (capítulo 19) |
 | a sala acesa | a luz é de todos |
@@ -1814,7 +1928,7 @@ Quando o grupo entra numa sala com gente (ou gente chega a ele), a descida **par
 3. **A porta fechada** com gente atrás: quem está do outro lado ouve, e a luta começa colada.
 4. **Puxar para o corredor**: quem não foi pego desprevenido e entrou vindo de um corredor de um pode esperar na boca dele (`atacar passagem`): a luta é na largura do corredor, e eles vêm um a um.
 
-**Recuar**: sem ser visto, ninguém vem atrás. Visto, as feras e o povo vêm atrás pela índole da espécie (a tabela da caça); o morto lento não sai da sala dele. Quem vem atrás chega na sala de trás, e a luta abre ali. **O dragão acordado vem sempre**: a luta abre na sala para onde o grupo recuou (fora da casa dele: ferido, o que voa pode fugir pelo ar).
+**Recuar**: sem ser visto, ninguém vem atrás. Visto, as feras e o povo vêm atrás pela índole da espécie (a tabela da caça); o morto lento não sai da sala dele. Quem vem atrás chega na sala de trás, e a luta abre ali. **O dragão acordado vem sempre**: a luta abre na sala para onde o grupo recuou (fora da casa dele: ferido, o que voa pode fugir pelo ar). (A conferência do Dia 59) **Diante de quem apareceu, recuar quebra a Jura do Corpo de Pedra** de quem a jurou no grupo (quem comanda ou quem vai junto), e o `atacar passagem` também (é recuar à boca): a descida para e pergunta antes de qualquer lance, "(a) quebro: `masmorra.py recuar quebra` (ou `atacar passagem quebra`) · (b) fico: `masmorra.py atacar` (ou `esperar`, se não o viram)"; com o "quebro", a jura quebra no evento do recuo (31.6). O recuo da armadilha achada não é fuga: não pergunta.
 
 **O dragão que dorme** (capítulo 20): entrar na câmara dele é andar escondido contra a vigília dele (e não contra o vigia da sala). Passou, o grupo vê primeiro (atacar com ele dormindo, pegar um punhado, esperar, recuar). Não passou, ou entrou sem se esconder: **ele acorda, não é surpreendido, e a luta abre ali, perto, antes de qualquer fuga.** O punhado que falha faz o mesmo.
 
@@ -2227,7 +2341,7 @@ python3 povos.py ver POVO           os atributos, os traços, a coragem, o corpo
 | PO4 | a soma dos atributos, todos os começos e moldes | a do humano | sempre (186 nascimentos) |
 | PO5 | a tendência, 20.000 nascimentos por povo | a favor 20 a 25%; contra 20 a 25%; o resto como hoje | de 21,9 a 23,0%; os outros caminhos sem diferença |
 | PO6 | o corpo: a recusa, o ajuste, a arma e o escudo | sempre | sim |
-| PO7 | o pequenino de nível 50 diante do que apavora | foge até 6% | a conta: 3,75% (o humano, 13,75%); medido contra o dragão jovem da serra, 4,2% |
+| PO7 | o pequenino de nível 50 diante do que apavora | foge até 6% | a conta: 3,75% (o humano, 13,75%), contra o pavor de 28; medido contra o dragão jovem da serra, 4,2% (desde a fase 1b, com o pavor do jovem 29, 5,2%) |
 | PO8 | a idade: ninguém passa do povo; o personagem nasce adulto | sempre | sim |
 
 ### 19.14 O que mudou do projeto, e por quê
@@ -2274,7 +2388,7 @@ São quinze dragões ao todo (os três tipos nas cinco idades): `python3 dragoes
 ### 20.3 Na luta
 
 **O dragão é um bicho:** a luta o roda com os traços que já tem (o sopro, o voa, o apavora, a couraça, o resiste, o veneno, o agarra, o noturno), e vale a regra de ouro de sempre: conta a categoria da arma contra a da escama. O sopro pega o grupo inteiro a até 4 casas, a cada duas rodadas, sem aparo.
-**O filhote é bicho de verdade:** ferido, testa a coragem e pode fugir; encurralado, luta até o fim. **Do jovem para cima, o dragão é chefe:** não foge pelo susto, e só a fase o tira da luta.
+**O filhote é bicho de verdade:** ferido, testa a coragem e pode fugir; encurralado, luta até o fim. **Do jovem para cima, o dragão é chefe:** não foge pelo susto, e só a fase o tira da luta. **O pavor do jovem é 29** (o dos outros que apavoram, 28: `tabelas_dragoes.PAVOR`; a parte 2, fase 1b: a escada do medo segura no acuado quem antes quebrava, e o grupo de 4 do degrau passava a vencer o jovem da serra em 76-77%, fora da faixa da DR2; com o 29, 71-72%).
 
 **A fase (o dragão ferido).** Quando o PV cai abaixo da fração do tipo, o dragão muda (a tabela de 20.1), e a luta para e pergunta.
 **A fuga do que voa (a resposta E3 a do jogador).** O dragão da serra ferido, **fora do covil**, foge pelo ar: precisa estar no ar (não no chão, não agarrado, não num corredor) e ter por onde sair. Sai sem levar golpe, e a luta para e pergunta. **No covil ele não tem por onde sair** (defende o ouro) e a fase vale como fúria: luta até morrer. O dragão que fugiu volta ao covil com o PV que tinha, **dorme até sarar** (10% do PV por dia de sono) e **lembra de quem o feriu**. O verme e o dragão das grutas não voam: nunca fogem.
@@ -2373,7 +2487,7 @@ As lutas são as do motor, em ensaio; o grupo é o homem do degrau das criaturas
 | Meta | O que se mede | Faixa | Medido |
 | --- | --- | --- | --- |
 | DR1 | o filhote (foge ferido) contra um homem do degrau, cada tipo em casa | de 40 a 65% | de 52 a 63% (ele foge em 20 a 31%) |
-| DR2 | do jovem ao ancião, em casa, no covil, contra 4 do degrau | jovem 50 a 75; adulto 45 a 70; velho 25 a 50; ancião 5 a 25 | jovem 57 a 70; adulto 53 a 64; velho 32 a 41; ancião 12 a 18 |
+| DR2 | do jovem ao ancião, em casa, no covil, contra 4 do degrau | jovem 50 a 75; adulto 45 a 70; velho 25 a 50; ancião 5 a 25 | jovem 57 a 70; adulto 53 a 64; velho 32 a 41; ancião 12 a 18. **Com a escada do medo (fase 1b): o jovem da serra ia a 76% (fora da faixa; sem a escada, 73% em 1.000 lutas); com o pavor do jovem 29 (20.3), jovem 57 a 74 (a serra, 71-72% em 1.000 lutas); adulto 55 a 69; velho 35 a 43; ancião 9 a 17** |
 | DR3 | o ancião contra 6 do degrau | de 65 a 90% | de 78 a 84% |
 | DR4 | o conjunto uma acima; uma abaixo | 90% ou mais; 10% ou menos | 100%; 0% |
 | DR5 | um homem do degrau sozinho contra o jovem ou maior | até 5% | de 0 a 0,5% (ele morre em mais da metade) |
@@ -2400,13 +2514,678 @@ As lutas são as do motor, em ensaio; o grupo é o homem do degrau das criaturas
 
 ---
 
+## 21. A região e a estrada (etapa final)
+
+O mundo novo é uma REGIÃO: 16 lugares de povo (a capital de uns 4.000, 2 cidades de 1.500, 5 vilas de 400, 5 aldeias e 3 postos de 120), 6 ermos com bichos e matéria
+contados, 8 masmorras e 24 estradas. Os números moram no `tabelas_regiao.py`; o contrato, no `projeto/ETAPA_FINAL.md`. O mundo sem região (a vila de teste, o `ensaio/`)
+não tem nada deste capítulo e joga como antes.
+
+**21.1 A estrada é um lugar** (`tipo: "estrada"`): liga dois lugares de povo (`ponta`), leva de 1 a 6 blocos (`longe`), tem o perigo que o povo conta (1 tranquila,
+2 de assalto às vezes, 3 perigosa), os salteadores contados nela (`bando`), o ermo por onde passa (`passa`) e pode estar FECHADA (por uma frente). O que cai nela fica nela;
+quem morre nela fica nela. A estrada não é vizinha de ninguém (a caça nunca a lista).
+
+**21.2 A viagem** (`viagem.py ir DESTINO [com=ID,ID]`): andar a estrada bloco a bloco, esforço leve, com quem vai junto. Enquanto a viagem está aberta (`marca.viagem`),
+a gente está NA ESTRADA: os atos da vila são recusados, come-se da carga, dorme-se no chão (`viagem.py acampa N`). Viagem, saída de caça e descida nunca juntas.
+
+**21.3 O encontro**, a cada bloco, pelo acaso do mundo: a chance é a base do perigo (2%, 5%, 9%) mais 1,2% por salteador na estrada, vezes 1,5 de noite. Quem aparece sai da
+conta real: os SALTEADORES (de 2 a 5, do nível do perigo; pedem pedágio: 4 de prata por cabeça de quem viaja, mais 1 por salteador) ou, num terço das vezes, um BICHO do ermo
+por onde a estrada passa. Diante do encontro: `pagar` (a prata vai para o bando: o estoque da estrada é a bolsa dele), `atacar` (a luta do `ato.py luta`, com paradas) ou
+`fugir` (2d20 + Agilidade ÷ 10 contra 20 + quantos são; falhando, a luta abre com quem viaja surpreendido).
+
+**21.4 As contas da luta na estrada**: o salteador morto sai do bando; a bolsa dele (a parte da prata da estrada que era dele) vai a quem ficou com o campo, em partes iguais;
+o bicho morto sai da conta do ermo, e o despojo vai à carga. Quem perde o campo é roubado (os salteadores levam metade da prata de cada vivo) e volta ao lugar de onde saiu.
+
+**21.5 O povo em número**: cada lugar tem o povo (`pop`), a produção e o consumo da etapa 2. Com o celeiro abaixo de 8 dias de comida, o povo começa a sair para o vizinho mais
+farto (meio por cento por dia), um faminto pode virar salteador nas estradas do lugar, e nasce a FRENTE DA FOME; sem comida nenhuma, morre um por cento por dia. A produção
+acompanha o povo que fica.
+
+**21.6 O comércio entre lugares** (os mercadores, em número): por estrada aberta e sem bando grosso, quando o preço de um bem do outro lado passa de 1,35 vezes o daqui, uma
+parte do estoque daqui vai para lá, e a prata faz o caminho de volta, no preço do meio. Nada nasce: a comida, o metal, o sal andam de onde sobram para onde faltam.
+
+**21.7 A guarda** (em número) de cada lugar patrulha as estradas dele: às vezes tira um salteador.
+
+## 22. A gente com nome: a memória, o querer, a notícia e a caixa (etapa final)
+
+**22.1 A memória**: cada nomeado guarda até 12 fatos com peso (de −5 a 5): de quem, o quê, quando (`gente.lembra`). Passando de 12, sai o de menor peso (entre iguais,
+o mais velho). A OPINIÃO de alguém sobre outro é a soma dos pesos dele sobre o outro (de −10 a 10), e os porquês são os três fatos de maior peso. A MESA mostra o que a
+gente do lugar lembra do personagem. Os laços (pai/mãe, filho/filha, irmão/irmã, cônjuge, aprendiz, mestre, jurado, amigo, rival, inimigo) moram em `lacos`.
+
+**22.2 O querer da semana**: no primeiro dia de cada semana, cada nomeado quer uma coisa do papel dele (`tabelas_regiao.QUERER`), e o querer vira ato com efeito: o ferreiro
+forja para a loja (o metal sai do estoque, a peça entra na prateleira, a loja paga 40%), o caçador caça (a contagem do ermo cai, a carne e o couro entram), o guarda patrulha
+(o bando cai; às vezes ele morre na emboscada), o senhor cobra o imposto e paga a missão contra a frente, o ladino furta, o velho conta a história (uma linha da crônica vira
+notícia)... Querer que não cabe (falta a matéria, falta a prata) não acontece.
+
+**22.3 A notícia**: todo evento que importa nasce como notícia num lugar de povo e anda UMA ESTRADA POR DIA, pelas estradas abertas; do quarto salto em diante é BOATO ("dizem
+que..."); some 90 dias depois de nascer. O personagem só lê o que chegou aonde ele está (a MESA mostra as 6 mais novas). A JANELA DO MUNDO chega a todo lugar no mesmo dia:
+a primeira limpeza de uma masmorra, a peça Única ou maior que nasce, a Lenda que morre, a frente que acaba, o torneio.
+
+**22.4 A caixa de entrada**: o que toca o personagem chega como pedido com prazo (`{de, pede, prazo, opções, padrão}`). Só escreve quem tem motivo no estado (o ferreiro com
+menos da metade do metal que a loja quer ter, o parente com fome...). Cabem 7; o oitavo força o mais velho. VENCIDO O PRAZO, VALE O PADRÃO, sempre com custo (quem pediu lembra
+que você calou, −2; o cliente vai ao rival). `caixa.py pergunta XID` abre a pergunta do turno ligada ao pedido; o `turno.py fecha` recusa fechar com pedido vencendo hoje ou
+amanhã sem pergunta ligada; `caixa.py responde XID LETRA` cumpre a escolha do jogador.
+
+## 23. As missões (etapa final)
+
+Cada lugar de povo tem um QUADRO (a capital aguenta 6 missões abertas; a cidade, 4; a vila, 2; a aldeia e o posto, 1). Quem tem motivo põe a missão e paga da bolsa dele
+(até 60% dela): o caçador contra os bichos que rondam, o mercador que quer escolta, o senhor e o capitão contra a frente que ameaça as terras deles, contra a masmorra ao lado.
+Os tipos: CAÇA (matar N de uma espécie num ermo: conta pelo registro, nos eventos em que quem tomou estava), ENTREGA (levar N de um bem a quem pediu), LIMPAR (a masmorra até o
+chefe do fundo), MATAR (o dono da frente), ESCOLTA (levar alguém até um lugar, vivo) e INVESTIGAR (abrir o que a frente esconde). Qualquer um cumpre: o personagem e os rivais.
+**LIMPAR contra a horda da toca** (a frente que se barra pelo covil; o alvo é a espécie, não um lugar; a conferência do Dia 59): "limpar a toca dos goblins do Souto das Águas, até não sobrar
+goblin ali" (o chefe não precisa morrer: sem cabeças na toca, ele cai ou foge com ela, e some na virada; a junção ao jogo). Está cumprida quando o dono da frente caiu (a toca sem cabeças) ou a frente foi barrada, **e** quem tomou (ou o grupo dele, nos eventos em que ele estava) tomou parte: matou
+da espécie desde que tomou, ou estava no evento em que o chefe ou as cabeças da toca caíram. O rival não a toma (a conta dele não tem a toca como alvo: medido, com o rival tomando-a,
+uma frente a mais do Dia 1 era barrada em todo ano, e o banco do ano, o AN6, saía da faixa).
+Tomar só se toma no quadro (`missoes.py toma MID`); cumprida (`missoes.py entrega MID`), a paga sai da bolsa de quem pediu, a fama sobe e quem pediu lembra (+3).
+A MISSÃO CONTRA A FRENTE, cumprida, tira um passo dela; cumprida com a frente no zero, a barra. Quem toma e não cumpre no prazo perde 1 de fama, e quem pediu lembra (−2).
+
+## 24. A corrida: os rivais, o ranking, o torneio, o leilão (etapa final)
+
+**24.1 Os 40 rivais**: aventureiros nativos, de novatos (nível 5 a 12) a três Lendas vivas (120 a 200, com as Lendárias), em 6 guildas e soltos. Disputam a mesma escada, pela
+mesma regra. POR SEMANA escolhem um plano: a missão do quadro, a masmorra que ninguém limpou, o chefe do ermo (o núcleo), a forja do núcleo, o descanso (se estão feridos), ou a
+caça para viver; cada um só aceita o que a ousadia dele deixa (a chance mínima: novato 25%, oficial 33%, veterano 50%, Lenda 60%) e escolhe o de maior valor esperado.
+A guilda vai junto (até 4 da mesma casa).
+
+**24.2 A conta rápida** (`conta.py`): longe do personagem, a luta não roda rodada a rodada: a chance de vencer sai de uma curva (o tempo que cada lado leva para derrubar o
+outro, pela regra de ouro do triplo por categoria; a diferença de categoria; quantos são; a defesa; a mão; a força; e os traços que pesam: o sopro, o veneno, o regenera...),
+AFINADA CONTRA O `luta.py` em 1.500 casos de 48 lutas cada: erra uns 5 pontos em casos novos (a meta: menos de 8). Quem perde a luta da conta pode morrer (70% vezes o quanto
+a luta era ruim; quem vai junto, 60% disso) ou sair ferido; MORRE DE VEZ, e o que levava fica onde caiu (a guilda recolhe o corpo e as peças; o solto, o povo acha na semana).
+A caça para viver também mata (por semana: novato 0,8%, oficial 0,5%, veterano 0,3%, Lenda 0,1%).
+
+**24.3 A escada dos rivais**: limpando a masmorra, levam o tesouro (a prata livre das salas e as peças guardadas) e, do chefe do Épico para cima, o núcleo; matando o chefe
+do ermo (a serpe, a hidra, o dragão), o núcleo dele. Com o núcleo e 40% do preço da obra na mão, levam-no ao mestre ferreiro da capital (forja 6): a peça sai inteira em
+60% (cada categoria acima do Épico, vezes 0,75), uma categoria abaixo em mais 25%, e senão o núcleo se perde; a obra leva 3 elevado à categoria dias (o Épico, 27) e custa 8%
+do valor da peça. A cada estação entra gente nova (metade dos que faltam para 40), com a prata que a família dá.
+
+**24.4 O ranking** sai toda semana: a fama mais 5 por categoria da melhor arma e da melhor armadura em uso. **O torneio do rei**, no dia 150 de cada ano, na capital: os 8
+do ranking em chave, um contra um pela conta rápida; o vencedor leva 20 de fama e o prêmio da bolsa do senhor da capital. **O leilão da capital**, a cada estação: o que é
+Único ou maior e os núcleos que os rivais guardam sem usar vão a lance; o personagem dá o dele com `rivais.py lance ITEM PRATA` (vale se ele estiver na capital no dia).
+
+## 25. O medo: as frentes, a calamidade, a morte e o herdeiro, o diretor (etapa final)
+
+**25.1 As frentes**: 13 no Dia 1 (4 ameaças: o bando da estrada, a horda da toca, os mortos da cripta, o dragão jovem; 4 ambições: a casa que quer a coroa, o cartel do
+metal, o culto, a guilda que corre atrás da masmorra funda; 2 faltas sorteadas entre a seca, a mina que alaga, a praga do gado e a falta de sal; 2 mistérios: os sumiços e as
+luzes; e a calamidade). Cada uma tem dono, meta e um RELÓGIO DE 6 PASSOS; cada passo faz efeito em número (`tabelas_regiao.FRENTES`: o estoque, a prata, o povo, a
+estrada fechada, o bando, os bichos, a produção, a morte de alguém com nome, a missão posta, a fama) e manda o SINAL pela notícia. Por semana, 2d10 + a força da frente
+contra 17 + a resistência do lugar (+1 a cada 20 da guarda; 3 a menos nos dois primeiros passos). O passo 6 é o DESFECHO, sem volta. O chão faz nascer outras: o celeiro
+abaixo de 8 dias faz nascer a FOME.
+**25.2 Barrar uma frente**: o dono que cai (a pessoa, a toca vazia, o chefe morto, o dragão morto, a criatura caçada), a masmorra limpa, ou as missões contra ela (cada uma
+tira um passo; a que é cumprida com a frente no zero a barra). Investigar (`frentes.py investigar FID`, um bloco: 2d20 + Percepção ÷ 10 + manha contra 22 + 2 por categoria)
+abre um campo oculto por vez (o relógio, o dono, a meta, o centro); o rival que a investiga a EXPÕE (aí ela perde um passo, e o quadro passa a pedir o dono).
+**25.3 A calamidade**: o dragão ancião dorme no covil sobre a peça Mítica; a frente dele rola a cada 28 dias; no passo 6 ele acorda e passa a cobrar do lugar mais perto.
+**25.4 A morte, o herdeiro e o nêmesis**: a vida é uma só. Em vida, `cria.py herdeiro PID` nomeia quem segue (um parente, aprendiz ou jurado, vivo). Morto o personagem,
+`cria.py herda` passa o jogo ao herdeiro: a cadeira do jogador, a casa, as peças do morto que o matador não levou (a família recolhe), e a memória dos outros pela metade
+("é do sangue de..."). Não herda o nível nem a mão. Quem matou fica com o que o morto vestia e vira a frente NÊMESIS da casa. Sem herdeiro vivo, o jogo recomeça com um
+estranho no mesmo mundo (`cria.py ofertas`).
+**25.5 O diretor** (`diretor.py`) só escolhe até 3 frentes que podem entrar em cena no dia (as que andaram nesta semana e as mais adiantadas, a até 2 estradas do personagem)
+e dois fatos do mundo que não tocam o personagem; depois de uma queda (ferida grave nos últimos 3 dias, ou o PV abaixo de um terço) prefere a ambição e o mistério à ameaça.
+NÃO GRAVA NADA: o banco prova que o mundo sai idêntico com ele e sem ele. Fica no SÓ O MESTRE.
+
+## 26. A história e o mundo gerado (etapa final)
+
+**26.1 A história** (`historia.py`, uma função pura da semente): de 400 a 1.000 anos, ano a ano. Os reinos (o de hoje e de 1 a 3 que caíram); as casas nobres (6 a 9), com a
+linhagem inteira (quem mandou, de quando a quando, como morreu) e as que caíram (sem herdeiro, ou na guerra); as guerras (1 a 3 por século: quem contra quem, o lugar saqueado,
+quem venceu, as peças tomadas); as pestes e as fomes; as lendas mortas (o feito, onde morreram, a peça que deixaram) e as três LENDAS VIVAS; as PEÇAS ALTAS (12 Épicas, 4 Únicas,
+3 Lendárias, 1 Mítica) com a CADEIA DE DONOS ano a ano (a mão segura de 6 a 45 anos e passa: herança, guerra, compra, roubo, o corpo; às vezes se perde numa masmorra e alguém
+a acha); a ORIGEM de cada masmorra; e a CRÔNICA (umas 300 linhas: o Mestre lê inteira no `mundo.json`; a gente conta pedaços).
+**26.2 O gerador** (`gera.py PASTA [semente=N]`): o mapa (os lugares longe e perto do centro; a árvore mais curta de estradas e as mais curtas que faltam até 24), os ermos, a
+história, as masmorras (do Épico para cima, só as peças da história: o raro é contado), os mercados (com a prateleira pelo tamanho; a capital tem Raras), a gente com nome
+(uns 150: o papel, a casa, o povo pela fração do lugar, a família, o talento e o dom, as peças), os 40 rivais e as 6 guildas, os dragões (o jovem que cobra e o ancião que
+dorme), os covis, as peças altas a quem a história manda, as frentes, as missões e as notícias do Dia 1. O mundo nasce inteiro em menos de 1 segundo. Os nomes saem do
+`nomes.py` (os do humano são da terra; os dos outros povos, sílabas do motor; o que bate num nome famoso da fantasia, ou num palavrão, é trocado).
+**26.3 O banco do ano** (`provas_ano.py`): o mundo anda 364 dias sem personagem em 20 sementes (uns 20 segundos cada), e as metas do PROJETO são medidas: a conta fecha,
+os rivais (de 4 a 12 mortes, as peças altas em mãos vivas, o ranking que troca), a primeira Épica nova (dia 40 a 110), as frentes (3 a 6 desfechos, 2 a 5 barradas), o grão
+(0,6 a 2,2 da base, a fome em 20 a 60% dos mundos), o tempo e a semente; e os robôs (o parado, o afoito, o mudo). A semente que reprova não vira save: o mundo de verdade
+(`motor10/mundo/`) é a semente 5, a primeira que passou em todas as faixas.
+
+## 27. A criação do personagem (etapa final)
+
+O personagem nasce num mundo que já é velho, DENTRO DE UMA CASA. `cria.py ofertas` mostra os 6 povos, os 6 BERÇOS tirados das famílias do mundo (a forja de uma vila, os
+caçadores de uma aldeia, a casa da guarda, a casa de comércio da capital, o santuário que cria um enjeitado, a casa nobre que manda num lugar: o lugar, o chefe da família,
+os parentes vivos, o que se leva) e os 17 caminhos da inclinação. As perguntas ficam abertas no turno (`cria.py perguntas`): 1 o povo, 2 o berço, 3 a inclinação, 4 a segunda
+(só do humano); o nome, o jogador diz por extenso. `cria.py nasce "1a.2c.3e.4r" nome=NOME`: o personagem nasce pelo dado do mundo, uma vez: nível 5, os atributos do berço
+(soma 340) mais os do povo, e o dado troca 5 pontos entre dois pares; o talento e o dom com a inclinação; a idade de adulto do povo mais 1d10; as peças, a prata (que sai da
+casa: nada nasce) e a carga do berço; a mão de Iniciante no ofício da família, com o treino que a explica; os laços com a família (dos dois lados) e a memória dela ("é do meu
+sangue"). O povo que não é o da família nasce de criação. A MESA da criação mostra tudo isso antes de o personagem existir.
+
+## 28. Os efeitos de item e a base da luta (a parte 2, fase 1b)
+
+O contrato é o `projeto/etapa_efeitos/DESENHO.md` (seções 3 e 4; o detalhe, `projeto/etapa_efeitos/desenho/D1_luta_e_efeitos.md`). Os números moram no `tabelas_efeitos.py` (nenhum número de efeito fora dele); o `efeitos.py` mostra (28.10). **A luta sem nada novo é a de antes, dado por dado, salvo a escada do medo** (28.6): a meta B0 roda as mesmas lutas no motor de antes e no de agora, com a escada desligada, e elas saem iguais.
+
+### 28.1 Como se lê
+
+| Categoria da peça | A força mais alta que cabe | Pontos de vitória |
+| --- | --- | --- |
+| Comum | fraco | até 5 |
+| Incomum, Rara | normal | até 10 |
+| Épica, Única | forte | até 20 |
+| Lendária, Mítica, Primordial | apelão | até 40 |
+
+- **Os pontos de vitória** são o quanto o efeito põe acima dos 50% no duelo de iguais (nível 50, tudo Raro, começando perto, a mão típica do nível; o duelo espelhado, cada lado começando metade das vezes). A régua tem a folga de 1 nas bordas.
+- **Efeito de NÚMERO** (21): um valor por categoria, cada um dentro da faixa dela. **A peça nunca guarda o número:** ele sai da categoria que ela rende agora (a sob medida na mão de outro rende uma abaixo; a que dorme na sintonia tem os efeitos dormindo; a quebrada não tem efeito nenhum). Na peça fica só a chave (`{"chave": "gume"}`, e `"cheio": true`, e na Caçadora `"contra": "bicho"`).
+- **O CHEIO** (7.15) põe o valor da categoria de cima, e se mede na faixa de cima (o Gume cheio de uma Rara é o da Épica, +30%, e cabe nos 20 da Épica). A Primordial cheia fica na Primordial. O de regra não tem cheio.
+- **Efeito de REGRA** (26 nesta fase; o poder de lenda, a Sede e o vidro, os outros 3 dos 29 do contrato, são da fase 5): força fixa; só entra da porta para cima (fraco da Comum, normal da Incomum, forte da Épica, apelão da Lendária; o degrau emprestado da ferramenta abre um degrau, 7.14). **A força de cada um é a que o banco mede (28.11), nos dois sentidos** (o EF2 confere o piso e o teto de todo efeito que tem cenário): **a Luz é forte e a Aparadora é normal** (o contrato as punha no fraco); **a Desforra, o Atar, o Escudo que Conta e a Guardiã são fracos** (o contrato punha a Desforra no normal e os outros três no forte), e **o Domínio é forte** (o contrato o punha no apelão). O DESENHO 12.3 registra a leitura; o Mestre confirma ou manda voltar (a volta é afinar a regra de cada um, e os números estão lá).
+- **Onde vale:** cada efeito diz as peças em que cabe (a arma, a armadura, o escudo, o foco, o amuleto). No arco e na besta valem os de arma, menos o Fôlego, a Varredura e a Tempestade, que são de perto. O Devolve só pega quem golpeia de perto. O bicho não tem peça: o corpo dele não leva efeito.
+- **Quem escolhe:** o dono, na forja, um evento por escolha (`oficio.py efeito ITEM CHAVE [cheio] [contra=TIPO]`; sem CHAVE, a lista do que cabe, com o número da categoria); a receita do jogador (`oficio.py receita arma gume,critico,certeira`; a Caçadora, `cacadora:bicho`) escolhe por ele nas obras que nascem com efeitos; a gente do mundo escolhe sozinha pelo papel (o guerreiro: Gume, Crítico, Certeira; o guarda: Couraça, Guarda, Devolve; o caçador: Caçadora contra o bicho, Gume, Sangria; o mago e o sacerdote: Chama, Foco Certeiro) ou, sem papel de luta, pelo jeito do ferreiro (7.16). O **Pesa** é defeito (não se escolhe); o `critico_19` e o `sangra` de antes também não (28.9), e o Crítico não entra na peça que já tem o `critico_19` (os dois são um efeito só: P5).
+
+### 28.2 A pilha: o dano é uma conta só, no fim
+- **P1.** dano = o de hoje (dado × 4 × valor da arma ÷ proteção × força) × (1 + PEÇAS) × (1 + TÉCNICA) × (1 + DOM) × ESTADOS × (1 − COURAÇA), para baixo uma vez. **PEÇAS:** o Gume e a Caçadora (contra o tipo dela), somados, até +100%; no feitiço, a Chama. **ESTADOS:** o alvo EXPOSTO ×1,5, quem bate AMOLECIDO ×0,75 (um de cada). **COURAÇA:** a do alvo, em curva, até 75%; no feitiço, a Guarda Mágica. A TÉCNICA (até +40%) e o DOM (até +60%) chegam nas fases 2 e 3.
+- **O TETO DA PILHA:** o golpe com tudo o que é novo nunca tira mais que **7 vezes** o mesmo golpe pela regra de hoje, com os mesmos dados (no crítico, o crítico de hoje). O script corta e diz: "o teto da pilha segura o golpe".
+- **P2. Os dados:** a arma rola o MAIOR entre o crítico (2 vezes), o golpe especial de hoje (o fecho) e o Golpe do Fim (4): nunca somam, nunca mais de 4. O crítico segue cortando a proteção pela metade.
+- **P3. Os fixos novos:** acerto (a Certeira, a Desforra), Defesa (a Guarda do escudo), Firmeza (o amuleto), Conjuração (o Foco Certeiro) e coragem (a Coragem, metade da Robusta, o Escudo que Conta) somam **até +8 cada**; a resistência à carga, até +16. O de hoje fica fora (o corpo, a mão, o talento, o líder, a matilha, o benzido). As penas novas de Defesa no alvo não somam entre si: vale a pior.
+- **P4. Em curva:** duas couraças somam 1 − (1 − a) × (1 − b) (duas de 25% cortam 44%); teto 75%. Ninguém é imune por efeito.
+- **P5. O mesmo efeito de duas fontes vale o maior** (a Couraça de duas peças de armadura, o corpo e o elmo, não soma: vale a maior); efeitos diferentes do mesmo grupo somam (o Gume e a Caçadora). A Perfura e a mira na fresta são um efeito só: vale o maior, e a proteção nunca cai abaixo de um terço. **O salvamento de 1 PV é um só por dia**, venha de onde vier.
+- **P6. O crítico** vale a melhor faixa entre as fontes, nunca melhor que 17/7 (a faixa é a face alta de um dado e o mínimo do outro: a de hoje, 20/11; o Crítico pela categoria, de 20/9 a 17/7; o Golpe do Fim, 17/11 e os dados 4 vezes).
+- **P7.** Toda cura (a Vampira, a Regenera, a poção, o feitiço) cabe no teto do dia: metade do PV máximo (11.7).
+- **P8. O golpe extra** (o Segundo Golpe, a Ceifadora, a Varredura, a Tempestade e o golpe livre de hoje) não puxa outro golpe extra e põe metade da carga (no mínimo 1).
+- **P9.** O estado tem potência fixa, e o prazo soma até 3 rodadas (contando a de agora); o % nunca soma. **Aplicar de novo é numa rodada nova:** o mesmo estado, no mesmo alvo, soma prazo uma vez por rodada (somando a cada golpe, quem bate 3 ou 4 vezes no turno deixava o alvo exposto o tempo todo).
+
+### 28.3 Os estados novos e os filetes de sangue
+- **EXPOSTO:** leva +50% no dano de golpe e de feitiço; pelo Expõe, até o fim da rodada; pela Escancara, até o fim da seguinte. **AMOLECIDO:** faz −25% de dano, até o fim da rodada seguinte. Os dois não tiram ação e não têm calejo: o freio é a potência fixa e o "um de cada" da pilha.
+- **ATADO** (o Atar, pela carga de mana): o nó de hoje (a Mana não volta; cada feitiço custa 1 a mais), 2 turnos. A carga de mana só enche numa luta de magia, em quem tem Mana (o golpe do Atar em quem não lança não diz nada nem calejeia).
+- **SANGRANDO, EM FILETES.** O **filete da ferida** é o sangue de hoje (3.12: um quinto do golpe por 3 rodadas; 5 se grave ou se a arma tem a Sangria Comum), um só, o maior. **Só os efeitos abrem filetes a mais:** a Sangria da Incomum e da Rara abre um filete que se renova (o mesmo filete fica com o maior tanto e o maior prazo); a da Épica para cima, e a Brasa, abrem filetes que somam. **Até 3 filetes, contando o da ferida**; o quarto toma o lugar do mais fraco. Quem não tem vida não sangra (a Sangria não o pega), mas a Brasa queima; a água apaga o fogo, e o amparo da fé estanca todos, como hoje.
+- **ATAR** (a ordem `atar [ALIADO]`): 1 ação, em si ou num aliado colado; corta o filete mais forte (o da Sangria da Lendária para cima não se ata: corta o próximo). Quem o jogador não comanda ata a si quando o sangue que se ata (a ferida e os filetes que se atam) tira 5% do PV por rodada e não há inimigo colado: o filete que não se ata não o faz parar para atar.
+
+### 28.4 Os efeitos de NÚMERO (21)
+
+| Efeito | Peça | Com | Inc | Rar | Épi | Úni | Len | Mít | Pri | O que faz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Gume (`gume`) | arma | 10% | 15% | 20% | 30% | 40% | 50% | 75% | 100% | dano a mais (PEÇAS) |
+| Certeira (`certeira`) | arma | 1 | 2 | 2 | 3 | 4 | 5 | 6 | 8 | acerto a mais |
+| Crítico (`critico`) | arma | 20/9 | 20/7 | 20/6 | 19/11 | 19/9 | 18/9 | 17/9 | 17/7 | a faixa do crítico (de hoje, 20/11) |
+| Caçadora (`cacadora`) | arma | 10% | 15% | 20% | 30% | 40% | 50% | 75% | 100% | dano a mais contra o tipo escolhido na forja (bicho, morto, povo, gente, dragão); soma com o Gume |
+| Vampira (`vampira`) | arma | 15% | 25% | 35% | 50% | 60% | 75% | 90% | 100% | cura essa parte do dano que tira (no teto do dia) |
+| Sangria (`sangria`) | arma | a ferida, 5 r | 1/5 × 2 r | 1/5 × 3 r | 1/5 × 3 r, somam | 1/4 × 4 r, somam | 1/4 × 5 r, somam, não se ata | 1/3 × 5 r, idem | 1/3 × 6 r, idem | da Incomum para cima, cada golpe que fere abre um filete (a parte do golpe por rodada, as rodadas) |
+| Aturdir (`aturdir`) | arma | — | 3 | 4 | 6 | 8 | 10 | 12 | 15 | carga de cabeça por golpe que fere (28.5) |
+| Medo (`medo`) | arma | — | 17 | 18 | 20 | 22 | 24 | 26 | 29 | quem ela fere testa a coragem contra isso, uma vez por rodada, junto das outras fontes (28.6) |
+| Segundo Golpe (`segundo_golpe`) | arma | 1 | 2 | 2 | 3 | 4 | 5 | 6 | 8 | vezes por luta em que o golpe que acerta dá outro, de graça, no mesmo alvo |
+| Perfura (`perfura`) | arma | 0,9 | 0,8 | 0,67 | 0,6 | 0,55 | 0,45 | 0,4 | 0,35 | contra armadura de categoria maior que a arma, a proteção conta isso (nunca abaixo de 1/3); com a mira na fresta, vale o maior, e a escolha de mirar é a de hoje |
+| Couraça (`couraca`) | armadura | 5% | 10% | 12% | 20% | 25% | 33% | 40% | 50% | dano de golpe recebido a menos (em curva; teto 75%) |
+| Devolve (`devolve`) | armadura | 10% | 15% | 20% | 30% | 40% | 50% | 65% | 80% | essa parte do dano levado (o PV que o dono perdeu) volta em quem golpeia de perto |
+| Regenera (`regenera`) | armadura | 1% | 2% | 3% | 4% | 5% | 6% | 7% | 8% | do PV máximo, no fim de cada rodada (no teto do dia) |
+| Temível (`temivel`) | armadura, escudo | 20 | 22 | 24 | 26 | 29 | 31 | 33 | 35 | quem começa a luta contra o dono testa a coragem contra isso, na 1ª rodada |
+| Robusta (`robusta`) | armadura | +3, fôlego +1 | +4, +2 | +6, +2 | +8, +3 | +10, +3 | +12, +4 | +14, +4 | +16, +5 | resistência à carga (metade na coragem) e fôlego máximo a mais |
+| Guarda (`guarda`) | escudo | 1 | 2 | 2 | 3 | 4 | 5 | 6 | 8 | Defesa a mais (o escudo em uso) |
+| Firmeza (`firmeza`) | amuleto | 1 | 2 | 2 | 3 | 4 | 5 | 6 | 8 | Firmeza a mais (contra o feitiço) |
+| Coragem (`coragem`) | amuleto | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 8 | coragem a mais |
+| Guarda Mágica (`guarda_magica`) | amuleto | 5% | 10% | 12% | 20% | 25% | 33% | 40% | 50% | dano de feitiço recebido a menos (em curva) |
+| Chama (`chama`) | foco | 10% | 15% | 20% | 30% | 40% | 50% | 75% | 100% | dano de feitiço a mais |
+| Foco Certeiro (`foco_certeiro`) | foco | 1 | 2 | 2 | 3 | 4 | 5 | 6 | 8 | Conjuração a mais |
+
+**O que o efeito vale no nível do dono:** o `efeitos.py ver ITEM` (e a lista do `oficio.py efeito`) diz, peça por peça, "no seu nível, perto de +X pontos de vitória" (a tabela do banco por nível, 10, 20, 50 e 150: `tabelas_efeitos.PONTOS`; 28.11). No duelo de iguais de cada nível, tudo Raro, o banco **não** viu os % renderem menos no nível baixo (o D1 contava o Gume Incomum no nível 10 em +2,8; o banco mediu +8,4, e +5,8 no 50): a tabela diz o medido. No nível 150 a Perfura quase não vale (o robô de lá já mira a fresta), e a Vampira e a Regenera param no teto da cura do dia.
+
+### 28.5 A carga, o calejo e a cabeça firme
+- **A CARGA:** o Aturdir e o Atar **não rolam chance por golpe**. Cada golpe que tira PV soma a carga do efeito na **barra da família**, no alvo (cabeça: o Aturdir; mana: o Atar; pernas: o derrubar das técnicas, fase 2). Contra armadura de categoria maior que a arma, a carga entra pela metade; na parte nua, em dobro; no golpe extra, metade (no mínimo 1). Quando a barra chega à RESISTÊNCIA, o estado pega, a barra zera e o alvo ganha um calejo daquela família. **A mesa vê a barra do inimigo** ("carga de cabeça 6/10").
+- **RESISTÊNCIA = 6 + bônus de Vigor ÷ 2 + 4 por calejo da família** (+4 de saída no chefe e no bicho grande; a Robusta soma, até +16). No nível 50 do banco, perto de 10. **O chefe**, entre a gente, é o de moral firme (o que as fontes novas de medo não tocam, 3.6) ou o das fases; o líder de um bando não é chefe por ser líder. O bicho grande é o grande e o enorme, e o bicho chefe da tabela. O +4 de saída vale só na resistência à carga, e não como calejo na Firmeza (o chefe com +4 na Firmeza contra o prender mudaria a luta de magia de hoje).
+- **ATORDOADO pela carga:** perde o turno seguinte inteiro e fica ABERTO (−4 na Defesa) até o fim da rodada seguinte; a luta para (quem o jogador comanda). A ferida na cabeça segue atordoando 1 ação (grave, 2), como hoje; numa luta em que alguém traz carga de cabeça, a grave conta como turno perdido.
+- **Os freios contra a cadeia:** a carga tira o turno uma vez e zera; **a cabeça firme** (do atordoar até o fim do segundo turno em que o alvo volta a agir, nada soma carga de cabeça e nada lhe tira o turno pela cabeça); o calejo; o chefe começa com +4; e **ninguém perde mais de 1 turno em cada 3 seguidos** (a barra que enche quando não pode pegar fica cheia, sem calejo, e atordoa no próximo golpe que puder; a mesa diz). A cabeça firme só existe numa luta com carga de cabeça: a luta sem nada novo segue a de hoje.
+- **O calejo por família:** o controle de arma que pega (a carga cheia, e o Derruba de hoje) dá +4 na resistência daquela família e +4 na Firmeza contra o feitiço da mesma família (prender e raízes: pernas; o nó: mana); o feitiço de controle que pega dá o calejo de hoje (+4 na Firmeza) e +4 na resistência à carga da família dele. Os +4 na Firmeza dos dois caminhos não somam: vale o maior. Família diferente não calejeia.
+
+### 28.6 A escada do medo (a única mudança que toca toda luta de gente)
+
+| Degrau | O que faz | Como se chega |
+| --- | --- | --- |
+| firme | nada | — |
+| ABALADO (o "fraqueja" de 3.14) | −2 no acerto, até o fim da luta | firme, falhar a coragem por menos de 10 |
+| ACUADO (novo) | −4 no acerto (no lugar do −2); não avança: só segura (bate em quem está ao alcance), guarda, toma fôlego ou recua | abalado, falhar por menos de 5 |
+| QUEBRA (a de hoje) | foge ou se rende | firme e falhar por 10 ou mais; abalado e falhar por 5 ou mais; acuado e falhar |
+
+- O acuado desce a abalado depois de 2 rodadas sem susto novo. **Quem o jogador comanda para no abalado** (nunca fica acuado), e a luta para e pergunta, uma vez só: já abalado, ele não testa mais as fontes novas naquela luta. Quem passa a ser comandado sai do acuado. **O bicho que falha foge**, como hoje.
+- **As fontes novas de medo** (o Medo da arma, em quem ela tirou PV na rodada, e o Temível, na 1ª rodada) **testam juntas: um teste por alvo por rodada, no fim dela**, contra a maior CD, +1 por fonte a mais (até +2). Contra moral firme (o chefe) não agem; o sem vida não sente medo. **O calejo de ânimo:** cada degrau que uma fonte nova faz pegar dá +4 na coragem contra as fontes novas, até o fim da luta. Os sustos de hoje (o líder que cai, a metade que cai, o golpe terrível, a ferida grave, o pavor do bicho, o feitiço de medo) seguem como hoje, à parte, e descem a mesma escada.
+- **O Escudo que Conta** (a ordem `animar`, 1 ação, uma vez por luta): os aliados a 2 casas descem um degrau (o acuado a abalado, o abalado a firme) e ganham +2 na coragem até o fim da luta.
+
+### 28.7 Os efeitos de REGRA (26)
+
+| Efeito | Força (porta) | Peça | O que faz |
+| --- | --- | --- | --- |
+| Leve (`leve`) | fraco (da Comum) | arma, armadura, escudo, foco | pede 20 a menos de atributo |
+| Pesa (`pesa`) | fraco (da Comum) | arma, armadura, escudo, foco | pede 20 a mais de atributo (é defeito: não se escolhe) |
+| Não Quebra (`nao_quebra`) | fraco (da Comum) | todas | não perde durabilidade |
+| Derruba (`derruba`) | fraco (da Comum) | arma | uma vez por luta, o golpe que fere derruba (6.5: não quem é maior que quem bate), e dá o calejo de pernas |
+| Firme (`firme`) | fraco (da Comum) | armadura, escudo | o dono não é derrubado |
+| Luz (`luz`) | **forte (da Épica)**: o banco (+12,1) | todas | o escuro não pesa no golpe do dono (no tiro, metade): tirar o −4 do escuro vale uma Certeira +4 |
+| Fio Manso (`fio_manso`) | fraco (da Comum) | arma | o golpe que mataria quem já estava abaixo de 1/4 do PV o deixa caído, vivo (para fazer preso) |
+| Arrancada (`arrancada`) | fraco (da Comum) | arma, armadura | uma ação a mais na primeira rodada |
+| Aparadora (`aparadora`) | **normal (da Incomum)**: o banco (+9,8) | escudo, espada, montante | quem tem o golpe aparado pelo dono perde 1 de fôlego |
+| Expõe (`expoe`) | normal (da Incomum) | arma | o golpe que fere deixa o alvo exposto até o fim da rodada |
+| Ponta Certa (`ponta_certa`) | normal (da Incomum) | arma | uma vez por luta, o golpe que errou por 5 ou menos acerta |
+| Desforra (`desforra`) | **fraco (da Comum)**: o banco (+3,4) | arma | ferido por alguém, +2 no acerto contra ele até o fim do turno seguinte |
+| Escancara (`escancara`) | forte (da Épica) | arma | o golpe que fere deixa o alvo exposto até o fim da rodada seguinte |
+| Amolece (`amolece`) | forte (da Épica) | arma | o golpe que fere deixa o alvo amolecido até o fim da rodada seguinte |
+| Fôlego (`folego`) | forte (da Épica) | arma pesada (machado, martelo, montante, alabarda, malho) | o golpe custa 1 de fôlego a menos |
+| Ceifadora (`ceifadora`) | forte (da Épica) | arma | quem derruba (caído ou morto) um inimigo golpeia de graça outro que alcança |
+| Varredura (`varredura`) | forte (da Épica) | arma de corte ou impacto, de perto | cada golpe que acerta pega também outro inimigo colado, com metade do dano (rola o acerto dele) |
+| Brasa (`brasa`) | forte (da Épica) | arma | cada golpe que fere abre um filete de fogo (1/5 do golpe por 3 rodadas; os de fogo somam) |
+| Atar (`atar`) | **fraco (da Comum)**: o banco (+3,2, o clérigo contra o mago) | arma | carga de mana 4 por golpe que fere, em quem tem Mana: cheia, o alvo fica atado 2 turnos |
+| Refletora (`refletora`) | forte (da Épica) | escudo | uma vez por luta, o feitiço contra o dono volta em quem lançou (rola de novo, contra a defesa dele; o dano devolvido leva a Chama de quem lançou) |
+| Escudo que Conta (`escudo_que_conta`) | **fraco (da Comum)**: o banco (−0,5) | escudo | uma vez por luta, `animar` (28.6) |
+| Guardiã (`guardia`) | **fraco (da Comum)**: o banco (+2,3) | escudo | guardar um aliado colado não gasta a reação, uma vez por rodada |
+| Golpe do Fim (`golpe_do_fim`) | apelão (da Lendária) | arma | o crítico é 17/11 e rola os dados 4 vezes, não 2 |
+| Tempestade (`tempestade`) | apelão (da Lendária) | arma de corte ou impacto, de perto | cada golpe que acerta pega também outro inimigo colado, com o dano inteiro |
+| Imortal (`imortal`) | apelão (da Lendária) | armadura, amuleto | uma vez por dia, o dono fica com 1 PV em vez de cair (a luta para e diz; o uso gasto volta ao estado) |
+| Domínio (`dominio`) | **forte (da Épica)**: o banco (+11,3) | foco | uma vez por luta, um feitiço que o dono sabe sai sem Mana, sem ser longo, com os dados rolados duas vezes (`lancar FEITICO ... dominio`) |
+
+### 28.8 A sintonia e os freios do apelão
+- **Um apelão de regra por peça** (o gravador recusa o segundo). **Só um apelão de regra fica acordado por pessoa**, e **a peça dele ocupa 2 lugares na sintonia** (2.9): é a primeira peça de apelão, na ordem da sintonia (a de categoria maior; no empate, a arma, a segunda arma, o escudo, as armaduras, o foco, o amuleto), que cabe com os 2 lugares. **A outra peça de apelão tem o apelão dormindo, só ele, e ocupa 1 lugar**, como toda peça alta: o resto dela vale. (Com Vontade 60, a arma Lendária de Golpe do Fim e a armadura Lendária de Imortal e Couraça ficam as duas acordadas, a Couraça valendo e o Imortal dormindo, como com Vontade 100.) A ficha e as peças à mesa dizem o apelão que dorme.
+- **O escudo só vale com a arma de uma mão em uso** (a Guarda, a Refletora, a Guardiã, o Escudo que Conta, o Temível do escudo): com a arma de duas mãos, o escudo vestido não guarda, como no aparo de hoje.
+- O Imortal é um salvamento por dia (P5): a ficha do dia seguinte o devolve; gasto, o evento da luta grava o dia (`["item", ID, "efeito", "gasta", "imortal"]`).
+- As peças do mundo (o tesouro, a loja, o rival) com efeito chegam na fase 5; até lá, só a forja dá efeito de luta.
+
+### 28.9 A transição: o que muda na peça de antes, e o evento de entrada
+- O **`devolve N`** fixo vira o **Devolve** (o % da categoria); o **`sangra`** vira a **Sangria Comum** (a ferida sangra 5 rodadas, como antes): na peça Comum, a chave nova `sangria` (que é isso mesmo); **na peça acima da Comum o `sangra` fica** (a chave `sangria` ali daria a Sangria da categoria, filetes mais fortes que o de antes), como o **`critico_19`** (19/11), que **fica na peça que já o tem** (a resposta 2a do jogador: o Martelo Incomum de Ferord); o **`derruba`** segue, e agora calejeia as pernas.
+- **Nenhuma peça nova ganha um efeito de antes**, antes ou depois da entrada (o gravador recusa o `critico_19` e o `sangra` em `item nasce` e em `efeito junta`: a obra-prima não dá mais o 19). Até o evento de entrada, o gravador aceita na peça que já os tem as chaves e os valores que ele converte (o `devolve N`, o `sangra` da Comum), e o save de hoje carrega e valida sem mudar.
+- **O evento de entrada da fase:** `python3 estado.py entrada 1b`, uma vez, no mesmo commit da fase. Ele grava o marco e converte, num evento só, o `devolve N` e o `sangra` das peças Comuns do mundo (o `critico_19` e o `sangra` acima da Comum ficam). No save de hoje não há peça com `devolve` nem `sangra`: o evento só grava o marco. Depois dele, o `devolve N` e o `sangra` da Comum também são recusados.
+
+### 28.10 Os comandos
+```
+python3 efeitos.py ver ITEM [nivel=N]            os efeitos da peça, com o número da categoria que ela rende, a força, o cheio, o usado no dia e "no seu nível, perto de +X"
+python3 efeitos.py lista [TIPO] [CATEGORIA]      o catálogo de luta (TIPO: arma, armadura, escudo, foco, amuleto), com os números de cada categoria
+python3 oficio.py efeito ITEM [CHAVE|auto] [cheio] [emprestado] [perde] [contra=TIPO]      a escolha do efeito na peça de luta (7.16); a Caçadora pede o tipo
+python3 oficio.py receita arma gume,critico,certeira  ·  receita armadura couraca,robusta  ·  receita arma cacadora:bicho,gume      a receita do jogador
+python3 estado.py entrada 1b                     o evento de entrada da fase (28.9), uma vez
+python3 provas.py 2000 efeitos                   só o banco da fase 1b (B0, EF1 a EF8, B3); `provas.py 2000 efeitos tabela`: a tabela por nível (28.11)
+```
+Na luta, as ordens novas: `atar [ALIADO]` (28.3), `animar` (28.6) e `lancar FEITICO ... dominio` (28.7). O quadro mostra a barra de carga de cada família, os filetes, o exposto, o amolecido, o atordoado e o acuado (e, na rodada 0, ninguém exposto: os prazos nascem vencidos). **O número à mesa é o da categoria que a peça rende para o dono** (o `ato.py pecas` e o `efeitos.py ver` leem a ficha dele): a sob medida de outro rende uma abaixo; a que dorme na sintonia diz "DORME na sintonia (os efeitos dormem)"; o apelão de regra que não é o acordado diz que dorme (a linha da ficha também: "O APELÃO DORME"). A janela do item (`itens.py ver`) mostra a peça em si, com o número da categoria dela.
+
+### 28.11 O banco da fase 1b
+`python3 provas.py 2000 efeitos` (as 66 metas; 2.000 lutas por linha e 20.000 no modo longo, como no contrato; no `provas.py 600` inteiro, as mesmas 66, também com 2.000). **65 de 66 passam: a que não passa é a linha da Escancara emprestada da EF3, na borda (73,95% contra os 74 da meta), e espera a decisão do Mestre (DESENHO 12.3).** O padrão: o duelo de iguais do nível 50, tudo Raro, perto, espelhado; a folga de 1 ponto nas bordas.
+
+- **B0 A luta de sempre:** 666 lutas ao acaso sem nada novo (gente, bichos e magia), no motor de antes (o da fase 1a) e no de agora, com a escada do medo desligada: **666 de 666 iguais, linha por linha.** Com a escada ligada, as metas de antes passam (o capítulo 4, o 6.14 e o 11.13 andaram alguns pontos; a DR2 do dragão jovem da serra saía da faixa, 76%, e volta com o pavor do jovem 29: 20.3). As metas de semente fixa da etapa 4b (o B2 do `provas_4b.py` e o CO2 do `provas_povos.py`) rodam, como o B0, com a escada desligada.
+- **EF1 A régua dos números** (cada efeito nas 8 categorias, no cenário dele; * = remedida no modo longo): nenhuma coluna acima do teto da faixa (5 · 10 · 10 · 20 · 20 · 40 · 40 · 40, com a folga), nenhuma coluna menor que a da esquerda (com a folga).
+
+| Efeito (cenário) | Com | Inc | Rar | Épi | Úni | Len | Mít | Pri |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Gume (duelo) | +4,9 | +5,8 | +7,5 | +13,7 | +18,0 | +20,5 | +26,8 | +31,2 |
+| Certeira (duelo) | +3,2 | +7,8 | +7,8 | +10,8 | +13,5 | +18,2 | +20,4 | +24,2 |
+| Crítico (duelo) | +3,9 | +5,0 | +5,0 | +14,1 | +16,5 | +22,8 | +29,2 | +34,3 |
+| Caçadora (duelo) | +4,6 | +7,5 | +8,2 | +14,1 | +18,2 | +21,0 | +26,4 | +32,3 |
+| Vampira (duelo) | +3,2 | +4,8 | +6,0 | +11,3 | +12,2* | +13,5* | +14,1* | +13,7 |
+| Sangria (duelo) | +1,7 | +7,3 | +6,4 | +13,1 | +13,3 | +14,1 | +18,2 | +18,1 |
+| Aturdir (duelo) | — | +6,5 | +7,4 | +10,1 | +11,4 | +16,0 | +16,0 | +18,2 |
+| Medo (duelo) | — | +3,0* | +4,1* | +6,3 | +9,2 | +15,6 | +19,6 | +28,6 |
+| Segundo Golpe (duelo) | +2,0 | +6,1 | +6,1 | +10,2 | +13,3 | +15,8 | +17,9 | +17,2 |
+| Perfura (acima) | +1,6 | +3,4 | +5,6 | +11,1 | +13,5 | +23,2 | +30,1 | +35,4 |
+| Couraça (duelo) | +2,9 | +5,0 | +6,2 | +12,1 | +15,0 | +19,5 | +27,2 | +34,7 |
+| Devolve (duelo) | +4,9 | +7,8 | +9,5 | +13,3 | +16,1 | +22,5 | +30,6 | +36,3 |
+| Regenera (duelo) | +2,1 | +5,4 | +6,9 | +8,5 | +10,8 | +12,1 | +12,9 | +13,7 |
+| Temível (duelo) | +5,5 | +5,5 | +8,5 | +10,7 | +13,5 | +17,5 | +22,0 | +24,2 |
+| Robusta (carga) | +1,2 | +2,6 | +4,0* | +5,1* | +6,8* | +7,1* | +6,3 | +8,7 |
+| Guarda (duelo) | +4,0 | +6,6 | +6,6 | +8,1 | +11,5 | +14,3 | +16,9 | +21,0 |
+| Firmeza (magia) | +2,6 | +4,6 | +4,6 | +5,0 | +7,6 | +10,2 | +13,3 | +17,5 |
+| Coragem (medo) | +1,3 | +2,4 | +5,2 | +5,4 | +11,2 | +14,2 | +16,7 | +21,1 |
+| Guarda Mágica (magia) | +2,2 | +3,0 | +3,9 | +7,9 | +11,8 | +18,0 | +21,9 | +29,3 |
+| Chama (magia) | +5,1 | +5,6 | +5,5 | +8,7 | +12,7 | +14,0 | +17,7 | +21,0 |
+| Foco Certeiro (magia) | +5,8 | +9,5 | +9,5 | +11,7 | +14,9 | +18,6 | +19,8 | +25,0 |
+
+  O cenário: a Perfura contra a armadura uma categoria acima; os de foco e de amuleto no mago contra mago; a Robusta contra a carga 6 (o Aturdir Épico, a medida do contrato; contra o Aturdir da mesma categoria a linha descia de verdade); a Coragem contra o Medo da mesma categoria. A Vampira e a Regenera param perto de +14: o teto da cura do dia as segura. **A Perfura não muda a escolha de mirar a fresta** (a de hoje): com a escolha refeita por ela, o robô deixava de mirar no nível 150 e a Perfura Comum tirava 15 pontos de quem a tinha.
+- **EF2 A régua das regras** (do piso ao teto da força, com a folga, em todo efeito que tem cenário, seja ele medido (m), de conta (c) ou de desenho (d) no contrato; fora da faixa, o modo longo antes de reprovar): Derruba +4,2 (o contrato: +3,2) · Firme +5,9 · Arrancada +2,4 (+2,7) · **Luz +12,1 no escuro: forte, da Épica** · **Aparadora +9,8 no duelo de escudo: normal, da Incomum** · Expõe +7,6 (+7,1) · Ponta Certa +4,6 (+5,1) · **Desforra +3,4: fraco, da Comum** (o contrato contava +5, no normal) · Escancara +17,2 (+15,5) · Amolece +13,1 (+11,5) · Fôlego +11,5 no martelo (+13,3) · Ceifadora +17,6 no um contra dez (+15,8) · Varredura +17,7 no um contra dez (+14,6) · Brasa +10,1 (+14,5) · **Atar +3,2 (o clérigo de maça contra o mago): fraco, da Comum** · Refletora +20,0 (contra a maga) · **Escudo que Conta −0,5 e Guardiã +2,3 (no 3 contra 3): fracos, da Comum** · Golpe do Fim +35,2 (+35,2) · Tempestade +26,7 no um contra dez (+20,6) · **Domínio +11,3 (o mago contra o mago): forte, da Épica** · Imortal +4,0 (compra a vida, não a vitória). O Leve, o Pesa, o Não Quebra e o Fio Manso não têm vitória a medir. **A força de cada um é a que o banco mede, nos dois sentidos** (28.1; DESENHO 12.3, com o que daria a outra saída: a regra afinada na porta do contrato).
+- **EF3 A peça magra de cima** (a arma uma acima, sem efeito, contra a de baixo com efeitos, a mesma gente): contra a Rara de 4 cheios, a Épica vence 79,9% (com a Vampira) e 81,0% (com o Medo); **contra a Rara de 3 cheios e a Escancara do degrau emprestado, 73,95% no modo longo (a meta, 75 com a folga, pede 74; o contrato mediu 74,7 e a chamou "na borda"; com outras sementes, na revisão, 73,76 e 74,04): não passa por cinco centésimos, e espera o Mestre (DESENHO 12.3: o degrau emprestado só em peça de até 3 efeitos, ou a borda aceita)** · o teto inteiro (6 cheios, os mais fortes): 67,2%; com o Gume de +40% do vidro, 63,1% (espelhada, como as outras linhas) · o degrau emprestado em peça de 6: recusado · os quatro pares: a Rara magra × a Incomum de 4 (2 cheios) 86,6%, a Épica × a Rara cheia 79,9%, a Única × a Épica cheia 70,0%, a Lendária × a Única cheia 59,5% (no modo longo; a meta pede 59) · o conjunto uma acima contra a arma de 4 cheios: 98,9%. (À parte, sem meta: a Lendária magra contra a Única com os cinco mais fortes, Gume, Certeira, Crítico, Medo e Aturdir cheios: 40,2%.)
+- **EF4 A pilha:** 10.000 golpes com as piores combinações: o pior, ×7,00 do golpe de hoje (o teto cortou 254 golpes); os dados no máximo 4 vezes; a couraça no máximo 50%; o crítico no máximo 24% (17/7); os fixos empilhados no teto (acerto, Defesa e coragem +8; a resistência +16).
+- **EF5 O atordoar não trava:** nenhuma janela de 3 turnos com 2 perdidos (a carga 15 contra Vigor 50: 2.553 janelas, 31% dos turnos perdidos; o chefe: 5.491, 26%; o 3 contra 3: 8.041, 24%; com a ferida grave na cabeça: 75, 33%). O 3 contra 3 remedido: a carga 4 dá +18,8 e a 6, +22,0 (o contrato: +18,0 e +21,8).
+- **EF6 O calejo:** os golpes que tiram PV até o 1º atordoar e entre o 1º e o 2º, com a cabeça firme: 3,0 e 5,9 (×1,96; a meta: 1,4; 234 de 10.000 lutas chegam ao 2º); só os que enchem a barra (o calejo sozinho), 3 e 4 (×1,33: com a carga 4, o golpe é inteiro; o "40% mais" vale na carga); a resistência 10, 14, 18. **O calejo por família na Firmeza:** o de pernas dá +4 contra o prender e as raízes e nada contra o nó; o de mana, +4 contra o nó; com o calejo de hoje, vale o maior.
+- **EF7 A escada do medo:** o módulo 8, 40% em 3.000 lutas (a meta: 30% ou mais; o contrato mediu 39%, e antes da escada 52%) · quem o jogador comanda contra o Medo 29: 0 fugas e 0 rendições em 1.000 lutas, a luta para uma vez só (827 paradas) · a Coragem da mesma categoria corta o Medo: o Raro de +3,4 para −0,6, o Único de +9,6 para +2,4, o Lendário de +13,2 para +2,2, o Primordial de +26,6 para +8,7 · o pior acúmulo de uma build Rara (o Temível 24 e o Medo 20 cheio; o Brado e os trunfos são da fase 2) contra Vontade 50: 20% de quebra em 4 rodadas (a meta: até 60%).
+- **EF8 Os freios do apelão:** com dois apelões, só o da melhor peça acorda (o Imortal da armadura dorme, o resto dela vale); a peça do apelão acordado ocupa 2 lugares (Vontade 50: ela e mais nenhuma Épica), e a outra peça de apelão, 1 (Vontade 60: as duas Lendárias acordadas, a Couraça valendo, o Imortal dormindo); o Imortal salva uma vez por dia, venha da armadura ou do amuleto, e salva de novo no outro dia (no mundo de prova, pela luta que volta ao estado).
+- **B3 O item decide:** o conjunto Raro com tudo cheio (a arma com Gume, Certeira, Crítico e Medo; a armadura com Couraça, Devolve, Regenera e Robusta; o escudo com Guarda e Temível) contra o conjunto uma acima sem nada: o de cima vence 90,1% (a meta: 60%); contra o DUAS acima, 99,2% (85%). **O Devolve conta o dano levado** (o PV que o dono perdeu): sem isso, o golpe enorme na cabeça sem elmo voltava inteiro em quem bateu, e o de cima vencia só 61% e 78%.
+- **A tabela por nível** (`tabelas_efeitos.PONTOS`, o "no seu nível, perto de +X" do `efeitos.py ver`): `python3 provas.py 2000 efeitos tabela` (cada efeito de número, nos níveis 10, 20, 50 e 150, no cenário do EF1), alisada (a linha não desce de uma categoria para a de cima, e não tem negativo). No nível 150 a Perfura quase não vale (o robô já mira a fresta).
+- **O estresse** (`python3 estresse.py 1500`): as lutas ao acaso com efeitos ao acaso conferem os invariantes da pilha e da carga (o dano nunca acima de 7 vezes o de hoje, os dados no máximo 4 vezes, a couraça até 75%, os fixos até +8, a barra abaixo da resistência, ninguém com 2 turnos perdidos em 3, até 3 filetes, os prazos até 3 rodadas, o acuado só em quem está abalado e nunca em quem o jogador comanda, a cura do dia no teto).
+
+## 29. As habilidades (a parte 2, fase 2)
+
+O contrato é o `projeto/etapa_efeitos/DESENHO.md` (seção 6; o detalhe, `projeto/etapa_efeitos/desenho/D3_habilidades.md`; as leituras da construção, 12.4). Os números moram no `tabelas_habilidades.py` (nenhum número de habilidade fora dele); o `habilidade.py` faz o resto (a luta, o grau, as origens, a mesa). **A luta sem habilidade é a de antes, dado por dado** (o B0 da fase confere: as mesmas lutas no motor da 1b e no de agora, iguais linha por linha).
+
+### 29.1 O que é uma habilidade
+Um jeito de fazer, com nome, que muda um número ou uma regra quando a pessoa age. Cada uma tem:
+
+| Traço | Os valores |
+| --- | --- |
+| campo | batalhar (16) · curar (7) · convencer (7) · trabalhar (10) · copiar (4) · mover (5) · lançar (3): **52** |
+| tipo | ativa (uma ordem) · passiva (vale sempre) · reação (gasta a reação, sozinha) · postura (a palavra do fim da ordem: `bigorna`) · acesa (a Roda, a Sanha, o Rito de Veia) · declarada (o Tranco, o Corte Fundo, a Rasteira) · de cargas (os Trunfos) |
+| ritmo | de mão (quantas vezes quiser, pagando) · de luta (N por luta) · de dia (uma por dia; não acumula) · de cena |
+| custo | fôlego · Mana · vida (PV que nada reduz) · cargas · cansaço depois · Defesa ou acerto enquanto dura |
+| caminho | um dos 17: a mão nele segura o grau (as de arma, a maior mão de arma; as de lançar, a melhor tradição) |
+| teto | a força no Grão-Mestre (fraco, normal, forte, apelão) |
+| origem | de onde veio: diz até que grau sobe (29.6) |
+
+- **As vagas:** até **6** habilidades por pessoa (as de classe, na fase 4, não ocupam vaga); a sétima pede esquecer uma (`habilidade.py esquece CHAVE`), e as marcas dela se perdem.
+- **Uma acesa por vez:** acender outra apaga a primeira (na Sanha não se dança). **Uma de cargas por luta** (os Trunfos).
+- **A pilha:** o dano a mais vai ao grupo **TÉCNICA** (até +40%; 28.3); o acerto, a Defesa e a coragem, ao teto de **+8** de tudo o que é novo (P3); o fecho fundo multiplica os dados da arma (o maior entre ele, o crítico e o Golpe do Fim, nunca mais de 4); o **dado somado** (o trunfo no dano, o Rito de Veia) entra uma vez e não dobra no crítico; e tudo dentro do teto da pilha (×7).
+- O catálogo inteiro, grau a grau: `python3 habilidade.py ver` (a lista) e `python3 habilidade.py ver CHAVE` (uma habilidade: o que faz, os números por grau, a medida do contrato).
+
+### 29.2 O grau pelo uso
+
+| Grau | Marcas | Desconto da marca | A mão que segura o grau | O feito | A força que cabe |
+| --- | --- | --- | --- | --- | --- |
+| Iniciante | 0 | 0 | — | — | até o fraco (5) |
+| Aprendiz | 10 | 0 | — | — | até o normal (10) |
+| Adepto | 30 | 1 | — | — | até o normal (10) |
+| Perito | 80 | 1 | Iniciante no caminho | — | até o forte (20) |
+| Mestre | 200 | 2 | Treinado | vencer com ela uma cena de dureza 5 | até o forte (20) |
+| Grão-Mestre | 500 | 2 | Mestre | um segundo feito, diante de alguém com nome | até o teto dela |
+
+- **A marca da cena** (uma por cena, de 0 a 6): **dureza + 1** (se a habilidade agiu 3 vezes ou mais na cena, ou se a de luta ou de dia venceu a cena) **− o desconto do grau**. A **dureza** (1 a 5) é a chance de dar errado, que o script já sabe antes do dado: menos de 10% · 10 a 29% · 30 a 54% · 55 a 79% · 80% ou mais. Na luta, a conta rápida ao abrir (`S['dureza']`: entre iguais, 3); na obra, sair abaixo da categoria da obra ou perder; na fala, falhar o pedido; no tratamento, a ferida leve 2 e a grave 3.
+- **A cena** é a luta (a marca volta ao estado com ela, no evento "luta"), a obra que remata, a conversa (os pedidos no mesmo lugar no dia), o tratamento do dia.
+- **Os sete freios:** (1) só conta o uso com risco (o treino na vila marca maestria, não habilidade); (2) uma marca por cena; (3) o desconto pelo próprio grau; (4) a dureza 1 dá marca só até o Adepto; (5) **um grau por dia**; (6) a mão segura o grau, e Mestre e Grão-Mestre pedem o feito (a mesa diz "tem as marcas para Mestre; falta o feito"); (7) o talento apressa e tranca: as marcas que o grau pede vezes o talento do caminho (o Prodígio, a metade; o Negado, o dobro), e o Negado para no Adepto, o Lerdo no Mestre.
+- **O feito** (o do Mestre e o do Grão-Mestre) entra sozinho quando a pessoa **vence com a habilidade uma cena de dureza 5** — a luta, a obra que remata (sair na categoria, com 80% ou mais de chance de errar) ou a conversa (ganhar o pedido com 80% ou mais de chance de falhar) — **e já tem as marcas do grau que ele abre** (o primeiro, as do Mestre; o segundo, as do Grão-Mestre, contando as desta cena). O segundo pede **alguém com nome diante** (na luta, do outro lado; na obra, um rival ou um mestre de forja com nome olhando; na fala, quem ouve) e **vira notícia**. O tratamento não chega à dureza 5 (a ferida leve 2, a grave 3): ali o feito é do Mestre, por evento ("mestre": `['pessoa', id, 'hab.CHAVE', 'feito', {dia, como}]`).
+- **A subida** sai no fim do ato que deu a marca (a luta, a obra, a fala, o tratar), num evento "habilidade", e aparece na saída: "★ A RODA DO MALHO SOBE: Adepto → Perito (teto 4 batidas; abre o ABRIR)". `habilidade.py sobe` confere à mão. A subida da gente do mundo vai só ao SÓ O MESTRE (as notas do turno). O grau é conferido em todo evento, o do Mestre também (as marcas, a mão, o feito, o teto da origem e do talento): o Mestre que quer pôr um grau escreve, no mesmo evento, as marcas e o feito que ele pede.
+- **O ritmo** (o banco, HB5; sem as portas da mão e do feito): quem luta 3 vezes por semana chega a Aprendiz perto do dia 7, Adepto no 20, Perito no 62, Mestre no 166, Grão-Mestre perto do 579; quem luta uma vez por semana, 18, 57, 177, 492, 1.734.
+
+### 29.3 A pilha da cena ("toda vez que usa, dá mais")
+O grau sobe para sempre (29.2), e a pilha sobe dentro da cena: **o grau é o teto da pilha**.
+
+| Habilidade | A pilha cresce com | Cada ponto dá | Teto (I·Ap·Ad·P·M·GM) | Quebra | O preço |
+| --- | --- | --- | --- | --- | --- |
+| RODA DO MALHO | cada golpe da Roda, acerte ou não (o aparado também é batida) | +5% de dano; a cada 2, +1 no acerto | 2·3·3·4·5·6 batidas | o golpe que fere quem dança tira 1 batida; dois 1, ou outra ação que não golpear ou tomar fôlego, zera | o fôlego do martelo |
+| SANHA | 1 no começo de cada turno; 1 por golpe que tira PV, dado ou levado | +5% de dano; a cada 2, +1 no acerto | 2·3·4·5·6·8 | a rodada sem sangue perde metade; tomar fôlego (ou recuar) apaga (só a ação que acontece: a ação a mais que o freio do esforço larga não apaga nada) | −1 na Defesa (também contra o feitiço); no fim, +1 de cansaço a cada 2 pontos |
+| MÃO QUE ESTANCA | cada atadura seguida na luta | a atadura cura 4% do PV máximo, +3% por ponto (no teto do dia) | 1·1·2·2·3·4 | uma rodada sem atar | a ação |
+| MÃO QUE ESQUENTA | cada paciente tratado no dia | +½ dia de repouso no próximo | 1·1·2·2·3·4 | um bloco sem tratar | +1 de cansaço a cada 2 tratados |
+| O FIO DA CONVERSA | cada pedido ganho no mesmo lugar no dia | +2 no próximo; com 3 fios, o pedido vale um degrau acima sem subir a CD | 1·1·2·2·3·3 | falhou, o fio rompe e quem ouviu lembra (−1) | no 3º fio, −1 na opinião de quem ouve |
+| O MALHO QUENTE | cada bloco seguido na mesma obra, no dia | a obra que fecha quente ganha prumo igual a metade do calor | 2·2·3·4·5·6 | outro ato no meio, ou a noite | +1 de cansaço a cada 2 de calor |
+| A CORRENTE | cada feitiço seguido | +1 na Conjuração (no teto de +8) e +5% de dano de feitiço | 2·3·3·4·5·6 | golpear, andar ou ser atordoado zera | — |
+
+### 29.4 A luta
+**Só numa luta em que alguém traz habilidade** a luta usa os ganchos (`S['hab']`), como a magia.
+- **A ordem** (só de quem o jogador comanda; conferida inteira antes de qualquer dado, e a recusada não deixa nada pela metade; a errada é recusada com a frase: a habilidade que não tem, a arma errada, a de luta gasta, os trunfos acabados ou que não abrem, a Mana que não paga, a Sanha — acesa ou armada — com a postura defensiva ou a bigorna):
+  - `Nome: fazer roda [em ALVO] [fecho=fundo|tranco] [sempre] [postura]`: acende a Roda (a arma de peso, ou a peça do legado dela); cada golpe dela é uma batida. A acesa vale até apagar (o `sempre` não muda nada nela); refazer a ordem com a Roda acesa só troca o fecho: as batidas ficam, e a entrada quente do Mestre é a da primeira batida da luta. `Nome: fazer fecho`: a próxima batida é o fecho (com 3 ou mais; sem a ordem, sai sozinho aos 4, ou no teto se ele é menor).
+  - `Nome: fazer sanha`: arma a Sanha, que acende sem ação no primeiro golpe que tira PV de alguém ao alcance (o golpe dela, o que ela leva, o de um colado).
+  - `Nome: fazer tranco|corte|rasteira [em ALVO] [sempre]`: o primeiro golpe de cada turno (no alvo dito) é o da técnica; sem `sempre`, uma vez.
+  - `Nome: fazer brado` · `fazer rito` · `fazer mira` · `fazer ferro [ALIADO]` · `fazer sopro ALIADO` (as de uma ação: sem `sempre`, uma vez, e volta a ordem de antes; com `sempre`, até acabar o que paga — a Mira Firme mira e atira, mira e atira; o Ferro em Brasa estanca quando há sangue) · `fazer varrida [sempre]`.
+  - `Nome: fazer voto [sempre]`: o Golpe de Voto de quem o jogador comanda só gasta a Mana com a ordem (no próximo acerto, ou em todos); `sem voto` desliga (o robô o usa sozinho).
+  - `Nome: atar CAÍDO`: a Mão que Estanca do Mestre em diante ata o caído colado: ele fica firme (não rola mais a morte); no Grão-Mestre, uma vez por luta, ele levanta com 10% do PV (no teto do dia).
+  - `Nome: trunfo=USO [se CONDIÇÃO[, senão USO]]` (os usos: dano, rasteira do Iniciante, corte do Adepto, tranco do Perito, ameaça do Mestre, nao; as condições: `carga>=N` (a barra de cabeça do alvo), `pernas>=N`, `abalado`, `metade`): o script resolve, um por turno, no primeiro golpe que acerta e cumpre a condição. **O trunfo nunca para a luta** (só "os trunfos acabaram"). Sem dizer, no dano.
+  - `Nome: sem riposta` · `com riposta` (as reações saem sozinhas quando cabem). A postura nova é a palavra do fim: `bigorna`.
+  - A ordem de recuar, guardar ou lançar com a Sanha acesa a apaga (a escolha do jogador vale; a Sanha paga o cansaço). A postura defensiva e a bigorna, não: são recusadas (na fúria não se guarda).
+  - O Rito de Veia vale por N turnos, e o turno de abrir é o primeiro deles (o golpe que sobra nele já leva o dado).
+- **O que a luta faz:** no golpe, o acerto (as batidas, a Sanha, a Teima, a mira da Mira Firme, o Manter à Distância, no teto de +8; as penas: a declarada −2, a Riposta, a bigorna), a Defesa (a bigorna no teto de +8; a Sanha −1; o ABRIR da Roda, que vale a pior com o aberto do atordoado), os dados (o fecho fundo; o trunfo e o Rito somados), o dano (TÉCNICA) e o depois (a batida, o fecho tranco, o ABRIR, a Sanha, o trunfo de efeito, a declarada). **A Mira Firme do Perito em diante** mira a fresta do tiro (a armadura acima da arma) a −5, não a −8 de todos, quando vale. A Guarda de Bigorna vale também contra o feitiço que voa (não contra a área), e conta o uso a cada golpe em que a Defesa dela conta (a marca e o grau). O **Tranco** que acerta tira o turno seguinte e dá o calejo de cabeça (do Mestre, não dá), **nunca na cabeça firme e nunca além de 1 turno em cada 3** (28.5): o uso só se gasta quando o alvo pode perder o turno. A **carga de pernas** cheia (a Rasteira, o trunfo de rasteira) põe ao chão (a peça Firme e a bigorna do Adepto seguram).
+- **Os outros (o robô):** a Roda sempre que a arma deixa, com o fecho aos 4; a Sanha armada no começo do turno, quando colado e acima de metade do PV; o Tranco no mais forte; o Corte Fundo e a Rasteira no primeiro golpe de cada turno; o trunfo no dano (na ameaça contra quem fraquejou); a riposta sempre; a bigorna sempre; o Brado no começo, quando há dois inimigos a 3 casas (ou todos os que há, se são menos de dois); o Rito de Veia com o inimigo ao alcance; a Mira Firme não mira (no duelo de arqueiros, mirar custa um tiro em dois: a mira é da ordem do jogador, `fazer mira`), mas a fresta do Perito sai sozinha; a atadura que cura (a Mão que Estanca) num colado abaixo de 60% do PV, sem inimigo colado (do Mestre, antes, o caído colado: firma; no Grão-Mestre, levanta); o Sopro de Volta no caído ao lado, uma vez por dia (gasto numa luta de hoje, não sai na seguinte); o Golpe de Voto em todo acerto que a Mana paga.
+- **As paradas novas:** a Sanha apagou · o fecho errou (a Roda perdeu metade) · os trunfos acabaram · o outro lado acendeu a Sanha ou está com o fecho pronto · a habilidade da ordem não pôde.
+- **O quadro:** "Roda 3/4 batidas, fecho pronto" · "Sanha 4/6 pontos" · "trunfos 2 de d6 (no tranco se carga>=6, senão dano)" · "declarou o Tranco" · "gastou o Brado" · "Corrente 2/3" · "na bigorna".
+- **O que volta ao estado** (no evento da luta, `ato.py luta roda`): as marcas de cada habilidade usada, o feito, a de dia gasta, o cansaço da Sanha e do Ferro em Brasa, os trunfos gastos (voltam no bloco seguinte), as técnicas que o outro lado usou (`marca.vistas`, para colher o jeito: 29.6), a luta que conta para o legado (29.6) e o **estalo** (29.6), em rolagem oculta. À mesa vai o do personagem; o estalo e a subida da gente do mundo vão ao SÓ O MESTRE (à mesa, no máximo "algo acendeu em X", sem o nome, se o personagem está na luta).
+
+### 29.5 O catálogo
+Os números por grau estão no `tabelas_habilidades.py` (e no `habilidade.py ver CHAVE`). As de luta, com a medida do banco (HB1, 8.000 lutas por grau no duelo de iguais, nível 50, tudo Raro; 4.000 pareadas nas de cena própria; as casas de borda, decididas antes de rodar, 2,5 vezes isso; cada casa medida uma vez: a vitória a mais, em pontos, I·Ap·Ad·P·M·GM; todas na força que o grau deixa):
+
+| Habilidade | O que faz (o grau sobe os números) | O banco (HB1) |
+| --- | --- | --- |
+| A RODA DO MALHO (apelão; legado ou classe Lendária) | as batidas; do Adepto o FECHO (fundo: os dados 1 + batidas÷2 vezes; tranco: carga de cabeça 3 por batida; errou, perde metade); do Perito o ABRIR (−2 na Defesa do alvo); o Mestre entra quente (1); o Grão-Mestre entra com 2 e o golpe que o fere não tira batida | +4,2 · +5,4 · +9,2 · +15,9 · +17,8 · +25,1 (martelo) |
+| A SANHA (forte) | a pilha de 29.3; +4 na coragem; com 3 pontos, a ferida leve na cabeça não atordoa; uma por luta (duas no Mestre) | +4,3 · +5,6 · +9,0 · +10,9 · +13,9 · +15,8 |
+| OS TRUNFOS (forte) | os dados por luta: 1d4 · 1d6 · 2d4 · 2d6 · 2d8 · 3d6, um por turno, no dano ou no efeito | +5,3 · +7,1 · +9,8 · +13,3 · +17,9 · +18,2 |
+| O TRANCO DE LUTA (forte) | usos 1·1·1·2·2·3; acerto −2·−1·0·0·0·0 | +3,5 · +3,4 · +4,6 · +7,6 · +7,6 · +9,0 (martelo) |
+| O CORTE FUNDO (normal) | o primeiro golpe do turno (−2) abre um filete: 1/5 por 3 a 1/2 por 4 | +1,9 · +3,1 · +4,1 · +5,3 · +7,7 · +7,1 |
+| A RASTEIRA (normal) | o primeiro golpe do turno (−2) põe carga de pernas 3 a 8 | −0,7 · −1,0 · −1,1 · −0,3 · −1,8 · −0,5 (o duelo de lança: o ganho é o da cena) |
+| A RIPOSTA (normal) | o golpe que erra você por pouco (2 a 8) e que você apara devolve um golpe livre | +3,4 · +4,0 · +5,7 · +5,8 · +8,6 · +10,5 |
+| O GOLPE DE QUEBRA (normal) | contra armadura maior que a arma, a proteção ×0,8 · ×0,75 · ×0,67 · ×0,6 · ×0,57 · ×0,55 (vale o maior com a Perfura); +1 de fôlego no golpe em que vale | +1,9 · +0,7 · +4,4 · +7,7 · +9,1 · +9,8 (contra a armadura uma acima) |
+| A GUARDA DE BIGORNA (forte) | a postura: Defesa +1 a +4, acerto −1 (0 do Mestre); do Adepto, firme | +0,0 · +3,2 · +2,8 · +6,7 · +9,4 · +13,1 |
+| O BRADO DE GUERRA (forte) | quem está a 3 casas testa a coragem (contra 20 a 29), uma fonte nova de medo (28.7) | +1,1 · +2,3 · +2,8 · +4,0 · +7,8 · +12,5 |
+| A TEIMA (normal) | abaixo de metade do PV, acerto +1 a +4 | +1,0 · +0,4 · +2,9 · +2,6 · +3,7 · +5,9 |
+| A VARRIDA (normal) | o golpe pega mais um colado, com metade do dano (no GM, inteiro); usos 1·1·2·2·3·3 | +1,1 · +0,3 · +2,2 · +1,4 · +2,4 · +2,7 (o montante contra três) |
+| O MANTER À DISTÂNCIA (normal) | o golpe livre em quem entra no alcance, +1 a +4; do Perito, se fere, ele não entra | −0,5 · +0,4 · +0,8 · +0,1 · −1,0 · +0,4 (a lança contra a espada que vem de longe) |
+| A MIRA FIRME (normal) | 1 ação mirando (a ordem `fazer mira`): +2 a +5 no próximo tiro; do Perito, a fresta a −5 (não −8), sozinha | +0,0 · +0,0 · +0,0 · +8,7 · +9,1 · +7,8 (arco contra o arqueiro de couro uma acima: a fresta; o robô não mira) |
+| O GOLPE DE VOTO (normal; forte contra o maldito) | depois do acerto, 2 de Mana: +10% a +30% (TÉCNICA); do Perito em diante, o dobro contra o maldito (no teto da TÉCNICA, +40%); de quem o jogador comanda, só com a ordem `fazer voto` | contra o igual vivo: +2,9 · +4,1 · +6,6 · +6,7 · +7,5 · +9,2; contra o maldito (a peça maldita na mão): +1,3 · +3,8 · +9,0 · +13,7 · +11,9 · +14,5 |
+| O RITO DE VEIA (forte) | 1 ação e 1d6 de PV (no GM, 1d4): +1d4 por 1 turno, 1d4 por 2, 1d6 por 2, 1d6 por 3, 1d8 por 3 (Mestre e Grão-Mestre) em cada golpe e feitiço, o turno de abrir sendo o primeiro (o golpe que sobra nele já leva o dado); a cura de magia em quem o abriu vale metade | +0,2 · +6,1 · +10,1 · +15,7 · +20,2 · +21,3 |
+
+- **Curar:** a Mão que Estanca (no `atar`: corta 1 a todos os filetes e cura; do Mestre, `atar CAÍDO` firma o caído colado; no Grão-Mestre, uma vez por luta, ele levanta com 10% do PV; a HB1, no 3 contra 3: perto de 0 em todos os graus, porque o robô só ata sem inimigo colado), a Mão que Esquenta e o Trato de Campo (no `tratar`, 29.7; o Trato do Perito trata dois no bloco), o Ferro em Brasa (na luta do Adepto: estanca todo o sangue; dói; fora da luta, `habilidade.py ferro PACIENTE`: 1 bloco, a ferida leve sara com 1 dia de repouso, no Grão-Mestre também a grave, com 3; +1 de cansaço em quem o leva), o Sopro de Volta (de dia: o caído desta luta levanta com 5% a 20% do PV; uma vez por dia, não por luta), a Vigília (a reação que firma o aliado que cai ao lado), o Benzimento.
+- **Convencer:** o Fio da Conversa, a Língua de Feira, a Palavra Firme, a Ameaça Surda (no teste de fala, 30), a Voz da Praça, o Olho de Avaliador, o Penhor (no catálogo; o gancho delas é do Mestre, em cena).
+- **Trabalhar** (nunca no total): o Malho Quente, a Paciência, a Têmpera Certa, o Brio de Oficina (29.7), a Mão de Reparo (o conserto por bloco: 6 a 10, vale a melhor fonte), o Ajuste Fino (menos blocos e +1 a +3 no ajuste); o Ler a Peça, o Faro de Trilha, o Traço Fiel e a Medida Certa (no catálogo; a classe as traz na fase 4).
+- **Copiar:** o Colher o Jeito (+5% por grau na cópia), o Olho de Luta (o estalo com chance a mais), o Risco do Talho e o Eco de Golpe (no catálogo).
+- **Mover:** o Pé de Lebre (no recuo, 3 ou 4 casas; do Adepto, o golpe livre de quem fica −4; do Perito, sai da luta a 6 casas; no GM, a 4), a Picada, o Passo Manso, o Romper a Linha, a Marcha Longa.
+- **Lançar** (só numa luta de magia): a Corrente (29.3), a Mão no Rito (o longo perdido devolve metade da Mana; do Adepto, o longo sai de uma vez, uma vez por luta; do Mestre, as duas coisas), a Mana Curta (o primeiro feitiço da luta custa 1 ou 2 a menos).
+
+### 29.6 Como se ganha, e copiar
+
+| Origem | Como | Sobe até |
+| --- | --- | --- |
+| a classe | fase 4 (até lá, só por evento do Mestre: `classe:NOME`) | a da raridade |
+| o mestre | quem tem a habilidade no Perito ou mais ensina a quem estima (a opinião dele +3; +6 no forte), **ou a quem lhe pediu pela fala e ganhou** (Dia 59, a resposta 1c: o pedido médio, 30; com preço, depois de pago; o Mestre põe a marca `ensino_aceito` por evento, `['pessoa', PID, 'marca.ensino_aceito', 'poe', {mestre, chave, dia}]`, e ela sai no último bloco; **para voltar:** a função `habilidade.aceito`), com os blocos de treino juntos (10, 20 e 40, pelo teto dela): `habilidade.py ensina PID CHAVE [blocos=N]` — os dois no mesmo lugar, o tempo passa para os dois (uma jornada de 2 blocos por vez), a conta fica em `marca.ensino`, e ela nasce no último bloco; ninguém vivo ensina um apelão | Mestre |
+| a lição | a primeira vez que o gatilho escrito acontece: `habilidade.py licao CHAVE "como"` (SÓ O MESTRE): "da cena nasceu uma habilidade" | Perito |
+| o estalo | em luta de verdade com a arma, rolagem oculta (8% com dureza 3 ou mais, 4% com 2; o Olho de Luta soma); uma técnica da lista curta da família da arma (com o Olho de Luta, o personagem escolhe entre duas: a pergunta do turno); no máximo um por semana; "algo acendeu" | Perito |
+| o livro | o escrito com a técnica (`tecnica`): 10 blocos de estudo (o normal) ou 30 (o forte): `habilidade.py estuda ITEM` | Mestre |
+| o legado | a peça, o caderno ou a oficina de um mestre morto: a peça com `legado: {tecnica, de}` (o Mestre a põe por evento: `['item', id, 'legado', 'poe', {...}]`) usada em **5 lutas de verdade** (conta em `marca.legado`, no evento da luta), ou o caderno (o escrito com `legado`) estudado **30 blocos** (`habilidade.py estuda ITEM`); a oficina, o Mestre em cena (`legado:PID`) | Grão-Mestre |
+| a cópia | colher o jeito (abaixo) | Mestre |
+
+- **O apelão só nasce de legado ou de classe Lendária**, sem exceção (a validação recusa). Se a mesma habilidade vem depois por origem maior, o teto sobe e as marcas ficam (o `ensina`, o `estuda`, a `licao`, a `copia` e o legado aceitam a que a pessoa já tem por origem menor; por origem igual ou maior, recusam).
+- **A lista curta do estalo:** martelo e maça, o Tranco e o Golpe de Quebra (o malho, também a Varrida) · espada, a Riposta e o Corte Fundo (o montante, também a Varrida) · adaga, o Corte Fundo · machado, o Corte Fundo e a Varrida · lança e alabarda, a Rasteira e o Manter à Distância · arco e besta, a Mira Firme (por isso a Mira Firme tem a origem E: DESENHO 12.4). **O primeiro estalo** da pessoa traz também o Olho de Luta (a origem E dele), se há vaga.
+- **Colher o jeito** (`habilidade.py copia CHAVE de=PID chance` mostra a chance e as tentativas que restam, sem rolar; `habilidade.py copia CHAVE de=PID` tenta: um dia de treino, 2 blocos pesados; tudo é conferido antes do dado, a chance vai na linha de cima dele, e a tentativa vale num evento logo depois do dado, ande o treino ou não): pede a técnica **vista em 3 lutas de verdade** (a luta do mundo escreve `marca.vistas`, uma vez por luta) **ou vencer quem a usa** (`marca.vencidas`); a cena que o motor não viu, o Mestre escreve por evento (`['pessoa', id, 'marca.vistas', 'poe', {CHAVE: n}]`). A **chance = 40% + 10% por grau de mão acima do que a técnica pede − 15% por grau abaixo + 5% por grau de Colher o Jeito, entre 5% e 90%** (pede: o fraco, Iniciante; o normal, Treinado; o forte, Mestre). Três tentativas; falhou as três, fecha para sempre. A cópia nasce no Iniciante e para no Mestre; a assinatura de classe e o apelão não se copiam.
+- **As porcentagens** (o estalo, a cópia) rolam no **dado de cem** (`teste.rola_cem`: 1d100 com secrets, uma vez, escrito no turno como o 2d20; a oculta vai ao SÓ O MESTRE).
+
+### 29.7 O trabalho e o tratar
+- **Nunca no total:** as de trabalho mexem só no prumo (que soma de todas as fontes até 5, 7.15), no cheio e no tempo. A chance de cada categoria não muda (o B2 da fase: diferença 0 em 1.704 casos).
+- **O Malho Quente:** cada bloco seguido na mesma obra, no mesmo dia, sem outro ato no meio, esquenta 1 (até o teto do grau); a obra que fecha quente ganha prumo igual a metade do calor; +1 de cansaço a cada 2 de calor. **A Paciência** (`habilidade.py paciencia`, de dia; do Mestre, vale sempre): −1 de cansaço por bloco da obra, e do Adepto, prumo 1 (2 no GM). **A Têmpera Certa** (`habilidade.py tempera`, de dia, uma obra): os cheios de 1 a 3 na obra do dia (do Iniciante ao Adepto, só se a peça sai no teto); vale o maior com a têmpera da ferramenta. **O Brio de Oficina:** com um rival ou um mestre de forja com nome no lugar, prumo 1 a 3.
+- **A marca da obra** sai no remate: a dureza pela chance de sair abaixo da categoria da obra ou perder; a obra que acertou conta como cena vencida para a de dia.
+- **O tratar** (`magia_mundo.py tratar PACIENTE [e=OUTRO]`): a Mão que Esquenta soma +½ dia por paciente já tratado no dia (seguidos), até o teto; o Trato de Campo soma +½ a +2 dias; do Perito, trata dois no mesmo bloco (`e=OUTRO`: cada um com o remédio e o preço dele); do Mestre, a ferida grave pede só a mão de Treinado. A marca: uma por dia (a ferida leve, dureza 2; a grave, 3). O feito não sai do tratamento (a dureza não chega a 5).
+
+### 29.8 A gente do mundo
+- **As habilidades que a mão e a vida explicam** (função pura da semente e da pessoa: `habilidade.da_vida`): a mão de Treinado ou mais numa família de arma explica uma técnica da lista curta dela (origem estalo); num ofício ou numa tradição, uma da lista da mãe (8.7 do contrato, sem as que só a classe dá; da lição, do livro ou do mestre); quem vive da luta (o rival, o guarda, o capitão...) com a mão de Mestre numa arma, metade das vezes, uma técnica de mestre (a Sanha, os Trunfos, a Guarda de Bigorna, a Teima). O grau sai da mão (Treinado, Aprendiz; Mestre ou Lendário, Perito), no teto da origem e do talento. O personagem não ganha nenhuma (a primeira nasce em cena).
+- **O mundo novo** as recebe no `gera.py` (e o novato que chega à idade de pegar em armas, no `rivais.py`, pela mesma função); **o mundo que já existe**, no evento de entrada da fase: `python3 estado.py entrada 2` (do Mestre, ao juntar a fase no save que se joga; uma vez só; no save de hoje, numa cópia: 101 habilidades a 78 pessoas, 18 dos 40 rivais — 13 delas a Mira Firme dos arqueiros —, o personagem nenhuma).
+- **A conta rápida** (`conta.py`) leva a acesa de luta (a Roda com arma de peso, a Sanha, o Rito de Veia) por cima da curva, pelo grau.
+- **SÓ O MESTRE** vê as marcas da gente do mundo e as habilidades dos rivais (a lista do turno, e o `rivais.py mestre`), as rolagens do estalo e da cópia, e o estalo, a subida e o legado da gente do mundo (vão às notas do turno, não à saída da luta).
+
+### 29.9 Os dados e os verbos
+- A pessoa: `habilidades: {CHAVE: {grau 0–5, marcas, origem, desde, dia_grau, feitos: [{dia, como}], usada}}` · `copias: {CHAVE: tentativas}` · `talhos: [CHAVE_DE_EFEITO]` · as marcas da cena em `marca` (`trunfos`, `malho`, `fio`, `esquenta`, `paciencia`, `tempera_certa`, `estalo`, `fala_cena`, `trata_cena`, `regateio`, `regateio_dia`, `surdo`, `nao`, `manso`, `vistas`, `vencidas`, `ensino`, `estudo_hab`, `legado`). O item: o escrito da técnica (`tecnica`) e a peça, o caderno ou a ferramenta do legado (`legado: {tecnica, de, classe?}`), conferidos ao nascer e no `poe`.
+- Os verbos (`estado.py`): `['pessoa', id, 'habilidade', 'aprende', {chave, origem, grau?, feitos?}]` (o grau ao nascer só em gera, mestre ou entrada; o Mestre e o Grão-Mestre nascem só com os feitos) · `['pessoa', id, 'habilidade', 'esquece', CHAVE]` · `['pessoa', id, 'hab.CHAVE', 'soma', marcas]` · `['pessoa', id, 'hab.CHAVE', 'grau', g]` (só +1 por evento, um por dia, com as marcas vezes o talento, a mão, o feito e o teto da origem e do talento) · `['pessoa', id, 'hab.CHAVE', 'feito', {dia, como}]` · `['pessoa', id, 'hab.CHAVE', 'usada', dia]` · `['pessoa', id, 'copia.CHAVE', 'soma', 1]` (3 fecha) · `['pessoa', id, 'talho', 'junta', CHAVE]`. Os eventos novos: "habilidade" e "fala".
+- **Os tipos de evento de cada verbo** (o gravador recusa fora deles): nascer e esquecer, em habilidade, classe, mestre, gera, entrada, luta (o estalo e o legado) e estudar (o livro e o caderno) · a marca e a de dia usada, em luta, forjar, fala, cura, habilidade e mestre · o feito, em luta, forjar, fala e mestre · o grau, em habilidade e mestre · a cópia e o talho, em habilidade e mestre. **Fora do "mestre", a marca de uma cena vai de 0 a 6 por pessoa e habilidade, e o feito é um só** (os freios 2 e 6 no gravador). O grau é conferido em todo evento (o do Mestre também). A ferida ganha `['ferida', id, 'repousa', n, indice]` (o repouso numa ferida só: o Ferro em Brasa).
+- A validação confere a chave no catálogo, o grau e a origem (o teto dela; o apelão só de legado ou classe), o teto do talento, o feito do Mestre e do Grão-Mestre, as 6 vagas, as marcas de zero para cima, as 3 cópias, o escrito e o legado do item.
+
+### 29.10 A mesa
+- Em "Você", a linha das habilidades (`habilidade.py mao`; a 🛠️ do turno): "HABILIDADES (3 de 6 vagas): **O Malho Quente** Aprendiz, 18 de 30 marcas (calor até 2: prumo 1 agora) · **A Sanha** Iniciante, 6 de 10 marcas (de luta: pronta) · ..." e o que trava ("tem as marcas para Mestre; falta o feito"). A de luta diz "gasta nesta luta" com a luta aberta; a de dia, "acesa hoje" (a Paciência, a Têmpera Certa) ou "usada hoje"; e a conversa aberta, "esta cena: +N" (as marcas que ela já deu).
+- A subida aparece na saída do ato; o estalo, como "algo acendeu em ...".
+
+## 30. O teste de fala (a parte 2, fase 2)
+
+O contrato é o `projeto/etapa_efeitos/DESENHO.md` (6.6, e a resposta 5a do jogador); os números moram no `tabelas_habilidades.py`; o `fala.py` faz o teste.
+
+### 30.1 O gatilho
+**O teste só rola no pedido que o jogador declara, em dois passos** (a resposta 5a: o degrau e a chance antes do dado): (1) `fala.py conta PID DEGRAU [jeito=] [caminho=] [ameaca]` mostra a conta e a chance de cada faixa, sem rolar, e guarda no caderno do turno o pedido que foi mostrado; o jogador decide; (2) `fala.py pede PID DEGRAU "o quê" [jeito=] [caminho=] [ameaca]` rola só o pedido que foi mostrado, no mesmo bloco e com a mesma chance (senão recusa: "mostre antes") — o caderno do turno fecha com o turno: se a resposta do jogador vem no turno seguinte, roda-se o `conta` de novo (não rola nada) e depois o `pede`. O regateio, a caixa e a missão também: `... conta` mostra, e sem ela rola o que foi mostrado. A conversa comum segue como antes, pela opinião e pela memória (22). **O Mestre nunca rola fala pelo personagem sem a ordem dele.**
+
+### 30.2 A conta
+**2d20 + o bônus de Vontade (no jeito duro de ameaça, `ameaca`, o de Força) + a mão do caminho + a opinião dele sobre você + as habilidades de fala (até +8) − a pena do corpo**, contra **22 + 6 por degrau + metade do bônus de Vontade de quem ouve** (o jeito mexe na CD). Rolado uma vez, pelo `teste.rola`.
+- **A mão do caminho** (`caminho=`): `negocio` (comércio) · `oficio[:OFICIO]` (a mão do ofício quando se fala dele) · `sermao` (fé) · `mentira` (manha). Sem caminho, nenhuma.
+- **A opinião** (−10 a +10, 22.1) soma inteira; **com −6 ou menos, ele não ouve pedido nenhum** (recusado antes do dado). Quem foi ofendido não ouve pedido seu até o dia seguinte.
+- **As habilidades de fala** (até +8): o Fio da Conversa (+2 por fio), a Língua de Feira (no regateio, +2 a +5), a Ameaça Surda (no duro de ameaça, +0 a +3); a Palavra Firme baixa o que o duro sobe (+3 a 0) e, do Mestre, o duro que falha por menos de 5 não ofende.
+
+### 30.3 O degrau e o jeito
+
+| Degrau | CD (+ metade da Vontade dele) | Exemplos |
+| --- | --- | --- |
+| pequeno | 22 | o que não custa a ele: uma informação comum, 1 passo de preço, um dia a mais de prazo, deixar passar |
+| médio | 28 | o que custa algo: 2 passos de preço, um adiantamento, emprestar uma ferramenta, ir junto por metade da diária |
+| grande | 34 | o que custa caro: 3 passos de preço, arriscar a pele, vender o que não queria, a paga da missão +50% |
+| absurdo | 40 | o que vai contra ele: dar de graça o que vale muito, trair o senhor, abrir a porta |
+
+- **O jeito**, dito antes: **manso** (CD −4; nunca ofende; ganhou bem, ele lembra +1, uma vez por semana por pessoa) · **firme** · **duro** (CD +4; ganhou bem, sobe um degrau e ele não age contra você no dia; lembra −1 mesmo ganhando; **falhar ofende sempre** — só a Palavra Firme do Mestre deixa o duro que falha por menos de 5 no "não", com o −1 do duro).
+
+### 30.4 As faixas e a memória
+
+| Resultado | O pedido | A opinião dele |
+| --- | --- | --- |
+| passou por 6 ou mais | ganha, e leva mais um passo | +1 se manso (uma vez por semana) |
+| passou por 0 a 5 | ganha com um preço: a mesa abre a pergunta (um favor, um prazo, prata, ou desiste) | — |
+| falhou por 1 a 9 | não ganha | −1 se o pedido era grande ou absurdo, ou o jeito duro |
+| falhou por 10 ou mais (no duro, por 1 ou mais) | não ganha, e ofende (no manso, é só "não") | −3, e não ouve pedido seu até o dia seguinte |
+
+- **A memória, só pelas faixas: uma linha por conversa** (a mesma pessoa, no mesmo dia): o que as falas do dia põem **soma** nessa linha (o Fio que rompe e o terceiro fio também; no teto de um fato, ±5): ganhar um pedido manso (+1) e depois ofender (−3) deixa a linha em −2.
+- **O "não" vale no dia:** depois de um "não", a mesma pessoa não ouve outro pedido do mesmo degrau ou menor até o dia seguinte (um maior, pode; o jeito não muda isso); depois de uma ofensa, nenhum.
+- **A marca da cena** da fala (os pedidos no mesmo lugar no dia): a maior dureza do dia (pela chance de falhar), para cada habilidade de fala que agiu (o Fio da Conversa, quando havia fio em jogo ou ele andou; a de dia que ganhou soma 1); e o feito (29.2), no pedido de dureza 5 ganho.
+- **Ferord hoje** (Vontade 50, comércio Leigo; quem ouve com Vontade 50, opinião 0): passa no pequeno 62% (bem 36, com preço 26; ofende 9%), no médio 36%, no grande 18%, no absurdo 8% (o banco, HB7: a conta da mesa bate com a exata).
+
+### 30.5 O preço, a caixa e a missão
+- **O regateio** (`fala.py regateia BEM|ITEM [passos=1|2|3] [jeito=]`): um pedido pequeno, médio ou grande (1, 2 ou 3 passos de preço) ao mercador com nome da loja daqui (sem ele, a loja: Vontade 50); **uma vez por loja por dia**. Ganhou, o passo vale na próxima venda ou compra daquele bem ou peça nesta loja, hoje (passou bem: um passo a mais; com 3 fios do Fio da Conversa, mais um, sem subir a CD). **Um passo é 5 pontos** no que a loja paga (nunca acima de 80% pelos bens, 60% pelas peças) ou no que ela cobra (na compra, nunca abaixo da base: até dois passos). A peça da prateleira só se regateia com a Língua de Feira do Perito em diante (até dois passos). O banco da mina (HB9) segue de pé.
+- **Na caixa** (`fala.py caixa XID prazo|paga [DEGRAU]`): mais prazo (pequeno: +2 dias) ou mais paga (médio +25%, grande +50%, na prata que o personagem recebe), a quem pediu. Ganhar muda o pedido; perder deixa como era.
+- **Na missão** (`fala.py missao MID`): a paga +50% (grande), a quem a posta, uma vez, nunca acima de 60% da bolsa dele.
+
+### 30.6 A fala da gente no personagem
+Quando a gente do mundo pede ao personagem (`fala.py gente PID DEGRAU "o quê" [caminho=]`, SÓ O MESTRE), o script rola a fala dela (o dado dela, uma vez) pela mesma conta do pedido (a Vontade dela, a mão do caminho — o do mercador é o negócio, com a Língua de Feira —, os fios dela, a pena do corpo) contra 22 + 6 por degrau + metade da Vontade dele; **se passa, a mesa diz o preço de recusar** ("recusar custa −2 na opinião dele"; o mercador: "ele baixa 10% se você aceitar agora"), e a pergunta do turno guarda a escolha. **Nada muda no personagem sem a resposta: aceitar ou recusar é sempre do jogador** (o banco, HB8: 200 falas, nenhuma mudou o personagem).
+
+
+## 31. Os dons e o nível (a parte 2, fase 3)
+
+O contrato é o `projeto/etapa_efeitos/DESENHO.md` (seção 7 e 8.8; o detalhe, `projeto/etapa_efeitos/desenho/D4_dons_e_nivel.md`; as leituras da construção, 12.5). O nível é o da **variante A** (a resposta 3a do jogador: a experiência pelos feitos); os três dons pedidos, na leitura **"toda vez que"**. Os números moram no `tabelas_dons.py` (nenhum número de dom ou de nível fora dele); o `nivel.py` faz a experiência e a subida; o `dons.py`, o resto (o dom raro, o feito primeiro, a jura, a alcunha, o vício, a medida). **A luta sem dom é a de antes, dado por dado** (o B0 da fase confere: as mesmas lutas no motor da fase 2 e no de agora, iguais linha por linha).
+
+### 31.1 A experiência (a variante A)
+Todo feito tem um **nível**. Contra o nível de quem fez:
+
+| O feito, contra o seu nível | Experiência |
+| --- | --- |
+| o dobro ou mais | 40 |
+| acima do seu (até o dobro) | 20 |
+| de 2/3 do seu até o seu | 10 |
+| abaixo de 2/3 | nada |
+
+**100 de experiência = 1 nível** (todo nível pede os mesmos 100). **No máximo 100 por evento e 100 por dia**: nunca mais de um nível de uma vez. A experiência entra **no evento do feito** (a luta, a obra, o grau, a viagem, a missão, o plano do rival), não depois.
+
+| O feito | O nível do feito |
+| --- | --- |
+| a obra (forja, couro, encanto, alquimia), pela categoria que SAIU | Comum 5 · Incomum 10 · Rara 20 · Épica 40 · Única 80 · Lendária 160; **a primeira de cada categoria, da Rara para cima, conta o dobro** |
+| o inimigo vencido (caiu, morreu, fugiu, rendeu-se), para **cada um que o feriu** na luta | o nível dele, dobrado a cada categoria que o conjunto dele passa o seu (pela metade a cada uma abaixo); o conjunto é a maior categoria entre a arma e a armadura do tronco |
+| o grau novo de maestria, em qualquer dos 17 caminhos | Iniciante 10 · Treinado 25 · Mestre 50 · Lendário 150 |
+| o aprendiz que firma um grau com o seu ensino (o laço "mestre") | o nível do grau dele |
+| a missão cumprida | 10, dobrado a cada categoria do alvo |
+| o feito do cânone (o Mestre o escreve: `nivel.py canone`) | pequeno 10 · do lugar 25 · da região 50 · do reino 100 · de lenda 200 |
+| a primeira chegada a um lugar de povo; a primeira descida a uma masmorra | **10 fixos**, fora da régua |
+| o feito primeiro do mundo (31.5) | o da região (50) |
+
+- **Não dão experiência:** o conserto, o ajuste, o jornal, a venda, o treino (dão maestria, que é outra escada), a luta perdida sem ninguém vencido, o bicho que só se colhe.
+- **Quem vive de feitos de nível D para logo acima de 1,5 × D:** forjar Comum para de dar no nível 8, Incomum no 16, Rara no 31 (o banco, NV2; bate com o mundo gerado).
+- **O ritmo** (o banco, NV1: 300 carreiras desde o Dia 35, nível 5): o ferreiro chega ao 10 perto do Dia 62 e ao 20 perto do 188; o que caça meio a meio, ao 20 perto do 116 e ao 40 perto do 359. **Esse é o ritmo do robô do NV1**, que forja mais de uma obra por dia em 3 de cada 4 dias e não paga a matéria nem a prata (a meta NV1 fica como medida dele). **O ritmo de verdade de um ferreiro que paga o metal** (Ferord no Dia 59, nível 5, 400 rolagens pela régua, com o teto do dia e do evento: `mundo/saidas/d59_ritmo_experiencia.txt`, a junção ao jogo): 1 obra Incomum a cada 10 dias dá o nível 10 perto do Dia 308 e o 20 nunca; 1 por semana, o 10 perto do 233; a Incomum mais barata a cada 3 dias, o 10 perto do 133 e o 20 perto do 1336; 1 Incomum por dia, o 10 perto do 83 e o 20 perto do 489; a toca dos goblins e a caça no ermo, um dia sim outro não (vencendo toda luta), o 10 perto do 73 e o 20 perto do 109. A obra sozinha sobe devagar; a luta e a missão sobem depressa.
+- **A gente do mundo:** quem luta numa luta que volta ao estado ganha o que a régua dá, no mesmo evento "luta"; os rivais, pelo plano cumprido (a masmorra limpa, o chefe, o dragão, a missão: um feito do nível do alvo, para cada um do grupo); ninguém sobe sozinho. Na **entrada da fase** todos começam com experiência 0 no nível que têm: o que já fizeram não conta para trás.
+
+### 31.2 A subida
+Fechou 100: **+1 nível** (e o quarto de PV de sempre, 1.2) e **1 ponto de atributo** (com o Sangue Largo, 2, até +20 a mais na vida).
+- **O PV acompanha o máximo** (a conferência do Dia 59): quando a subida levanta o PV máximo (2 × Vigor + nível ÷ 4: o quarto de PV a cada 4 níveis; 2 de PV por ponto posto em Vigor, seja pela ordem, pelo `poe`, pelo `par` ou pelo molde do NPC), o PV atual sobe o mesmo tanto, no mesmo evento, sem passar do máximo. De vida cheia, fica cheia; ferido, sobe o mesmo tanto (como o Sangue Largo do talento, 2 de PV por ponto de Vigor).
+- **O par do caminho:** o ponto vai a um dos dois atributos do caminho do feito que fechou o nível: fio Agilidade·Força · haste e peso Força·Vigor · tiro Agilidade·Percepção · **forja Força·Vigor** · **couro Agilidade·Vigor** · caça Percepção·Agilidade · coleta Percepção·Vigor · comércio Vontade·Percepção · cura, encanto e arcano Afinidade·Vontade · alquimia Afinidade·Percepção · manha Agilidade·Percepção · fé Vontade·Vigor · verde e a estrada Vigor·Percepção · pacto Vontade·Afinidade · a luta, o par da arma usada (sem arma, Força·Vigor) · a missão e o feito do cânone, **qualquer um**.
+- **A ordem que vale sempre:** `nivel.py par forja=Vigor fio=Força missao=Vigor` (troca quando quiser; `par limpa` tira). Com ordem, o ponto vai sozinho e a MESA só relata ("o ponto foi para Vigor, pela sua ordem"); sem ordem (ou se ela não cabe), o ponto fica **por pôr** e a MESA pergunta: `nivel.py poe ATRIBUTO`. O NPC põe pelo molde.
+- **A metade:** nenhum atributo recebe mais da metade dos pontos de subida já postos, **arredondada para cima** (os dois primeiros são livres; com 3 postos, até 2 num atributo). **O teto:** a subida não leva atributo acima de 100 (o ponto que não cabe vai ao outro do par). **O Couro de Bigorna:** o ponto em Força ou Agilidade custa dois pontos e gasta o par dos dois. Com um ponto só do par Agilidade·Força (ou de um par em que o outro atributo não cabe, pelo teto ou pela metade), ele fica **preso**: espera o próximo nível, que traz o ponto que falta, e a linha do nível diz "espera o próximo nível (o Couro de Bigorna: Força e Agilidade custam dois)"; não vira pergunta (a conferência do Dia 59). **O Couro escondido se mostra quando o fardo pesa** (o conserto E): o fardo age em segredo, como o ganho, e nenhuma frase, linha da MESA ou recusa diz o nome do dom nem o custo dobrado antes de ele se mostrar. Ele se mostra (a marca, no mesmo evento, uma vez só, e a frase "há alguma coisa em NOME: o Couro de Bigorna (...; o fardo: ...)" ao lado da do ponto) no primeiro evento em que o custo dobrado muda o que acontece com um ponto de subida: a subida, o `poe` ou o `par` que deixa um ponto preso; a ordem do par (no NPC, o molde) que pedia Força ou Agilidade e não foi porque o ponto custa dois; o ponto em Força ou Agilidade que gasta os dois pontos; e o `poe` em Força ou Agilidade sem os dois pontos, que não recusa calado: grava um evento "nivel" só com a marca (nenhum ponto muda) e diz "o corpo de NOME não aceita: é o Couro de Bigorna (...). Força e Agilidade custam dois pontos de subida; NOME tem 1. O ponto fica por pôr."; mostrado o dom, a recusa é a de sempre. O NPC leva a marca do mesmo jeito, sem frase para o jogador. No save velho com o ponto preso e o dom ainda escondido, o texto diz só "espera o próximo nível", sem o nome.
+- **O gravador amarra o nível** (fora do evento do Mestre, do gera, do talento e da entrada): de 1 a 100 de experiência por evento; o nível só +1, só no evento do feito, com os 100 fechados no mesmo evento e os pontos dele (1; com o Sangue Largo, 2); os pontos só com o nível que sobe. No teto do nível (300), a experiência para em 99.
+- **A Lei do Valor não vê a subida:** os pontos de subida moram à parte (`marca.postos`); a Afinidade que entra na forja e no couro é a de antes deles (a do nascimento e a dos eventos do Mestre). O ponto que a subida põe na Afinidade vale na magia, no encanto, na cura e na alquimia. Assim a escada de 10.8 e a Lendária de 1 em 4 não andam (o banco, NV5 e NV6).
+- **O item decide:** o nível 40 contra o 5 de peças iguais (a mão igual) vence perto de 62% (o 40 pelo molde) e 68% no pior que o par e a metade deixam; contra o 5 de arma uma categoria acima, perto de 10% (o banco, NV3 e NV4).
+
+### 31.3 O dom raro (14)
+**Um por pessoa.** Nasce com ela (o d1000 do mundo, pela semente: até 20; os rivais e o personagem rolam dois e vale o melhor: 2% do povo, 4% dos rivais e do personagem; peso 3 no dom que combina com a vida dela, a luta ou o ofício) ou **desperta por um feito dela** (abaixo: a conta anda em `marca.desperta`; uma vez na vida, só em quem não tem dom raro; "algo acordou em você", já mostrado). Quem já existia na entrada da fase rolou uma vez, num evento **"talento"** (rolagem oculta: só o SÓ O MESTRE diz quem).
+- **Escondido até se mostrar:** entra no dado, não na conta da mesa. Os que mudam o que se vê (o Sangue Largo, o Peso, o pé, o Olho de Liga) **se mostram na primeira vez que agem**; os outros, **quando decidem** (o golpe, o teste, a obra que, sem ele, sairia de outro jeito). O rito de **ler** (`magia_mundo.py ler dom PID`) o mostra.
+  **Nem nos números da MESA** (a conferência do Dia 59): a ficha do personagem não conta o fôlego do Fôlego de Mula nem a pele do Couro de Bigorna; o painel da luta mostra o fôlego sem os +2 do Fôlego de Mula até ele decidir (daí, o de verdade); a linha do NÍVEL não põe na "subida posta" os pontos do Sangue Largo de nascença (esses pontos são atributos de verdade, que a pessoa tem desde que nasceu: a ficha os mostra, com o PV e o acerto que dão; o que fica escondido é o dom; o dom posto sem pontos de nascença, como pelo evento do Mestre, não apaga a subida que o jogador pôs); a linha da ferida (a MESA e o `corpo.py ver`) diz os dias de repouso sem o dia a mais do Osso Duro escondido (o sarar conta com ele: o fardo age em segredo até o dom se mostrar).
+  **A Mão de Ourives** (e a Fome de Crescer no ofício do desejo) escondida: o prumo dela entra no dado da obra, não na régua nem no prumo que a mesa mostra; mostra-se na obra que, sem ela, sairia com menos efeitos ou cheios ("sem o dom, a peça saía com N efeitos"), e aí o texto da faixa conta o prumo dela ("com o prumo 2, contam N"); na obra em que ela não decide, o texto da faixa (a mesa e a história da peça) é o de sem o dom. **O Olho de Liga** escondido se mostra no primeiro olhar numa peça da loja (comprar ou vender): a leitura e o fardo, no mesmo negócio; antes, a conta da mesa não mostra o fardo (a prateleira diz o preço sem ele, e a recusa por falta de prata também, na compra e na venda à loja sem prata, sem mostrar o dom); mostrado, a prateleira diz o preço que a compra cobra, com o fardo, e a parte das peças o desconta (40% vira 37,5%).
+
+| Dom | O que faz | O fardo | Desperta por |
+| --- | --- | --- | --- |
+| o Sangue Largo | cada subida dá 2 pontos, até +20 a mais na vida | a fome sobe a cada bloco, não a cada 2 (pede duas refeições por dia: quem trabalha a jornada paga; quem ganha 2 de prata por dia, não) | cinco níveis fechados, do nível 40 em diante, por feitos de nível pelo menos o dobro do seu |
+| o Peso da Mão | a técnica de dano que acerta põe 1 peso (até 3; da Roda, o fecho); cada peso, +20% em todo golpe (o grupo DOM); o turno em que golpeia sem acertar técnica tira 1; um turno sem golpe tira todos | no fim da luta, +1 de cansaço por peso | 30 técnicas de dano que acertam, em lutas de dureza 3 ou mais (as mesmas que põem peso: da Roda, só o fecho) |
+| o Pé que Cresce | as fugas que contam fazem o pé (31.4) | −2 na coragem; da 3ª fuga vista, a alcunha ruim "o Pé-de-Vento" | 3 fugas que contam, de lutas de dureza 4 ou mais |
+| o Couro de Bigorna | a armadura protege um décimo a mais; a pele conta como couro Comum onde não há peça | o ponto de subida em Força ou Agilidade custa dois (escondido, o fardo age em segredo e mostra o dom no primeiro evento em que muda o que acontece com um ponto: 31.2; o conserto E) | levar 40 golpes que tiram PV em lutas de dureza 3 ou mais, e viver |
+| o Osso Duro | a primeira ferida grave de cada dia vira leve | a ferida sara com um dia de repouso a mais | viver a 5 feridas graves |
+| o Peito de Carvalho | +4 na coragem | quebra fugindo, não se rendendo | ficar de pé até o fim em 5 lutas de dureza 4 ou mais |
+| o Sono de Lebre | nunca é surpreendido (age na primeira rodada; o golpe pelas costas e o susto do bote não o pegam) | a cama tira 2 de sono por bloco, não 3 | ser surpreendido em 3 lutas e viver |
+| o Olho de Gato | no escuro, o golpe perde só a metade (o tiro, inteiro); com o que Voltou do Fundo, vale o maior | no calor, −1 no tiro | vencer 8 lutas no escuro |
+| o Fôlego de Mula | +2 de fôlego máximo | a fome sobe 1 a mais por dia | vencer 8 lutas de 6 rodadas ou mais |
+| o Sangue Quente | abaixo de metade do PV, +3 no acerto | abaixo de 1/4, recuar ou guardar apaga o +3 e dá +1 de cansaço (o NPC não recua) | vencer 3 lutas abaixo de 1/4 do PV |
+| a Voz de Comando | os aliados a 3 casas: +2 na coragem | quem pode escolher alvo o escolhe primeiro | vencer 5 lutas com 3 ou mais do seu lado, sem perder nenhum |
+| o Olho de Liga | lê a categoria, os efeitos e o dono de uma peça só de olhar (a saída do negócio diz o que ele leu) | a loja paga 2,5 pontos a menos e cobra 2,5 a mais pelas peças | negociar 30 peças em loja |
+| a Mão de Ourives | prumo +2 na forja e no couro (só nos efeitos) | o conserto e o jornal contam metade dos blocos para a maestria | 10 peças de 3 efeitos ou mais, da própria forja |
+| a Fome de Crescer | o desejo declarado (`dons.py desejo CAMINHO "frase"`): os blocos desse caminho rendem um degrau de talento acima (nunca além do Prodígio); se o caminho do desejo é a forja ou o couro, em vez do degrau, prumo +2 nas obras desse ofício, só nele (com o desejo noutro caminho, nenhum prumo) | cumprido ou trocado o desejo, apaga para sempre | firmar 3 graus de maestria |
+
+- **Nenhum dom raro de luta passa de um grau de maestria** (o Grande Dom, no mesmo cenário: o banco, DN1, nos níveis 10, 20, 50 e 150). **Nenhum dom toca a categoria da obra nem a escada:** o prumo dos dons soma só na faixa, com o das ferramentas e das habilidades, até 5 (o banco, B2).
+
+### 31.4 Os três pedidos ("toda vez que")
+- **O SANGUE LARGO** ("toda vez que sobe de nível, ganha 2 atributos"): cada subida dá 2 pontos, até +20 a mais na vida, pelo par, pela metade e pelo teto. Se mostra na 1ª subida, dizendo que para em +20 (o que veio do evento talento também: a frase da subida diz que ele se mostrou); daí a mesa mostra o contador ("o Sangue Largo: +12 de 20"). Quem nasce com ele traz os pontos do nível que já tem (até +20), contados como de subida (escondido, a linha do NÍVEL não os mostra como "subida posta"; a ficha mostra os atributos).
+- **O PESO DA MÃO** ("toda vez que usa uma skill de dano, 20% a mais de dano"): a **técnica de dano** é o golpe de uma habilidade de batalhar que soma dano ou dado (o fecho da Roda, a declarada, o trunfo no dano, o Golpe de Voto, o golpe no Rito de Veia; a batida da Roda, não: nem no peso, nem na conta do Peso desperto, a leitura do Mestre na conferência do Dia 59). Cada uma que acerta põe 1 peso, até 3; cada peso, +20% em todo golpe; **o turno em que ele golpeia sem acertar técnica de dano tira 1 peso, e um turno inteiro sem golpear tira todos**; no fim da luta, +1 de cansaço por peso. (O conserto da fase 3: com a batida da Roda a pôr peso e sem o turno que tira 1, o Peso passava do Grande Dom com a Roda e com os Trunfos; o DN1 mede o pior que se joga. Os Trunfos do Grão-Mestre no nível 150 ainda passam: o ABERTO de DESENHO 12.5.)
+- **O PÉ QUE CRESCE** ("toda vez que foge, consegue ir mais"): as **fugas que contam** (sair da luta, fugir pela moral de uma luta em que corria perigo, passar no teste de fuga da estrada ou da caça; **uma por dia**) fazem o pé: de 0 a 2, +1 casa no recuo e +2 no teste de fuga · de 3 a 9, e o golpe livre contra ele −4, +4 · de 10 a 24, +2 casas, +6 · 25 ou mais, +8, e na estrada o salteador a pé não o alcança. **O pé vale só no turno em que ele não golpeia nem atira.** O banco (DN4): quem recua desde o começo sai da luta em 91% com o pé (50% sem); quem recua quando a luta vira cai ou morre em 23% com o pé (38% sem), e a vitória fica igual (27% e 28%).
+
+### 31.5 Os dons de feito primeiro (11; 7 por mundo)
+**O primeiro do mundo a fazer** ganha o dom, para sempre; ninguém mais (`mundo.feitos`: o dono, o dia). **Os 7 que valem** num mundo saem da semente (nada se grava; o SÓ O MESTRE os mostra: `dons.py mestre`); a crônica já fechou 1 ou 2 deles (o morto que os fez primeiro, numa linha da crônica). **Até dois por pessoa:** o terceiro feito dá a experiência (a da região) e a alcunha, não o dom. O feito vira notícia, e a alcunha anda com ela.
+
+| O feito | O dom |
+| --- | --- |
+| matar sozinho um bicho de grau C ou maior com uma arma que ele mesmo forjou | **A Mão que Fez**: +2 no acerto com as armas da própria forja (no teto de +8) |
+| sobreviver a uma luta contra quem tinha o conjunto duas categorias acima (e o feriu) | **O que o Ferro Não Matou**: o golpe que o derrubaria o deixa com 1 PV (o salvamento de 1 PV é um só por dia, venha de onde vier) |
+| fazer render um bando inteiro (3 ou mais) sem matar nenhum (ele os dobrou: feriu algum deles, ou usou a Voz) | **A Voz que Dobra**: com 1 ação (a ordem `dobrar`), todo inimigo a 3 casas testa a coragem contra 24 |
+| firmar três que rolavam a morte, no mesmo dia | **As Mãos que Puxam**: com 1 ação (`puxar ALIADO`), quem caiu colado fica estável e para de sangrar |
+| andar todas as estradas do mapa | **O Pé de Estrada**: cada trecho leva 1 bloco a menos (no mínimo 1); o bando da estrada não o surpreende |
+| vencer de mãos nuas quem empunhava arma Rara ou melhor | **O Punho de Malho**: as mãos batem como maça da categoria da melhor peça que veste, até Rara |
+| vender numa loja, por 1.000 de prata ou mais, uma peça que ele forjou | **O Nome de Praça**: a loja paga 5 pontos a mais pelas peças da forja dele (até 60%) |
+| forjar uma peça com o núcleo de um bicho que ele mesmo matou | **O Laço de Núcleo**: essa peça nasce com +1 efeito (no teto; a sobra enche) |
+| forjar uma peça com 4 efeitos ou mais | **O Fogo Guardado**: numa obra por dia, prumo +5 |
+| descer ao último nível de uma masmorra (a sala do fundo) e voltar sozinho | **O que Voltou do Fundo**: na masmorra, o escuro não pesa no golpe (no tiro, metade); +4 para achar armadilha |
+| ferir um dragão e viver | **O Lambido do Fogo**: o fogo (o sopro do dragão de fogo, a brasa, o feitiço de fogo; o bafo do verme e da serpe, não) tira dele um terço a menos |
+
+- Nenhum dom de feito de luta passa de dois graus de maestria (o dom +4: o banco, DN2).
+
+### 31.6 As juras (6)
+Uma regra trocada por um preço absoluto. **Uma por pessoa**, escolhida em cena, **diante de um santuário ou de uma testemunha com nome** (`dons.py jura CHAVE [testemunha=PID]`, um evento "jura").
+
+| Jura | O que dá | O preço |
+| --- | --- | --- |
+| a Mão Certa | o golpe e o tiro que erram por 1 a 5 acertam | na luta, o dado dele nunca explode nem dá crítico (o do golpe, do tiro, do feitiço e da coragem) |
+| o Corpo de Pedra | não sangra, não se envenena (o veneno do bicho, da lâmina e do feitiço), a perna ferida não o derruba, a ferida do tronco não lhe tira fôlego | nunca recua, nunca foge (na luta, na estrada, na caça, na masmorra), nunca se rende (a ordem `render`, 3.16) |
+| o Sangue no Feitiço | o feitiço custa uma ferida leve no braço em vez da Mana (−2 na Conjuração, como toda ferida no braço) e sai um grau acima no efeito (o dado um degrau acima: 1d8 → 2d8 → 2d12 → 3d12; o prazo, uma rodada a mais; nunca acima do grau 4); na luta e fora dela (a conferência do Dia 59: o `lancar` de fora da luta, a cura, a bênção e a seiva, não pede nem tira Mana: abre a ferida leve no braço, e a cura sai com 2d8; o conserto E: a luz da masmorra também, uma ferida leve por bloco em que arde, 17.4) | a Mana dele não volta sozinha, nem na luta, nem dormindo, nem em casa (só a poção e o rito: a prece, o rito no escuro); os ritos (ler, a praga, a água benta, benzer a arma, quebrar a maldição: 14.5) não são feitiço e seguem custando Mana; e a Mão no Rito não devolve, do longo perdido, a Mana que o braço pagou |
+| o Nome Calado | nenhum feito dele vira notícia (nem o plano do rival, nem o torneio), nenhuma peça leva o sinete, a cobiça pela peça alta não o acha | nunca tem alcunha nem fama; a loja paga a ele como a um estranho |
+| o Ferro Dado | prumo +4 na forja e no couro (só nos efeitos) | nunca vende nem troca o que forja: dá, ou guarda |
+| a Última Guarda | com um aliado caído na luta, +2 no acerto e não testa a coragem | não recua nem foge enquanto houver um caído vivo do seu lado |
+
+- **A ordem que quebraria a jura não é recusada: a luta PARA e pergunta** ("(a) quebro: `Nome: recuar quebra` · (b) fico"); a ordem do grupo, também (`grupo: recuar quebra`: todos recuam · `grupo: recuar fica`: quem jurou fica); fugir na estrada e na caça com o Corpo de Pedra, também (`viagem.py fugir quebra`, `caca.py fugir quebra`), e recuar na masmorra diante de quem apareceu, e o `atacar passagem`, que recua à boca (a conferência do Dia 59: `masmorra.py recuar quebra`, `masmorra.py atacar passagem quebra`; o recuo da armadilha não pergunta); **a ordem do grupo que quebraria a jura de um aliado para e pergunta também fora da luta** (a conferência do Dia 59: na estrada, na caça e na masmorra, a jura de quem vai junto também; com o "quebro", a de cada um que jurou quebra no evento da fuga, e quem viu é o resto do grupo); render-se com o Corpo de Pedra, também (`Nome: render quebra`: a jura quebra quando ele se rende); a venda da peça da própria forja com o Ferro Dado, também (`mercado.py vender ID quebra`). **Na luta, a jura quebra quando o recuo acontece**, não na ordem (trocada a ordem antes de agir, ou acabada a luta, ela fica). **Quebrar:** o ganho acaba, quem viu lembra −2, aquela jura não se faz de novo, e vem a alcunha ruim ("o Perjuro"). O robô que jurou guarda a jura (não recua; com a moral quebrada, fica acuado). **Desfazer por vontade** custa um ano de vida (`dons.py desfaz ano`: a idade +1, até a que o povo vive) ou um núcleo Épico ou melhor (`dons.py desfaz nucleo=ID`: o núcleo dele some; o que está dentro de uma obra aberta não paga: largue a obra antes, `oficio.py larga OBRA`), cobrado no mesmo evento (o gravador recusa o desfaz sem o preço, e com o núcleo de uma obra aberta), sem a vergonha. O registro da jura só o Mestre apaga (e a quebrada fica fechada). A gente do mundo que luta nasce com uma jura em 1 de cada 100.
+
+### 31.7 As alcunhas
+Nascem de um **feito público que vira notícia** (a obra Única ou maior, a masmorra limpa pela primeira vez, o dono de uma frente morto por ele (a pessoa; ou o bicho, na frente de dono "esp:BICHO@LUGAR", os sumiços e o nêmesis bicho, morto por ele naquele lugar), o chefe de masmorra dono de frente, o dragão, o torneio, o feito primeiro; o nome de **Mata-...** é o substantivo de quem morreu: Mata-Guardião, Mata-Bruxa, Mata-Xamã, Mata-Lobisomem, não a última palavra do nome; a ruim: alguém da guarda morto por ele, o Peito de Carvalho que se rendeu (e −2 em quem viu), a fuga vista pela terceira vez, a jura quebrada; o furto visto, quando houver furto: o motor ainda não o tem) e **andam com a notícia**: onde ela chega, quem tem nome lembra "ouviu falar de NOME, ALCUNHA" (o conserto E: quem viu, e já lembra o que viu, no mesmo evento, a rendição do Peito de Carvalho ou a jura quebrada, não ganha também o "ouviu falar" da mesma alcunha, nem onde a notícia chegar depois). **Até 3** (a nova, boa ou ruim, tira a boa mais velha; com as três ruins, a ruim nova toma o lugar da ruim mais velha; a ruim sai com um feito bom no mesmo lugar, na hora, ou depois de um ano, na virada da semana). A boa se recusa (`dons.py alcunha tira NOME`); a ruim, não. **A alcunha de ofício** (o Ferreiro da Única...) faz a loja daquele lugar, onde a notícia chegou, pagar 2,5 pontos a mais pelas peças da forja dele. As Lendas nascem com 1 ou 2 alcunhas da crônica; os veteranos, com uma, metade das vezes. A Jura do Nome Calado: nunca há alcunha.
+
+### 31.8 Os vícios de ofício (17)
+Um jeito pequeno que o caminho deixa **no Treinado** (o vício entra no mesmo evento em que a mão chega lá, se há vaga). **Três vagas, +1 no primeiro Mestre**; trocar leva um dia na oficina do caminho (`dons.py vicio CHAVE,CHAVE`).
+
+| Caminho | O vício | O que faz |
+| --- | --- | --- |
+| fio | o corte limpo | a ferida que ele abre sangra 1 rodada a mais |
+| haste | o cabo comprido | +2 no golpe livre do alcance |
+| peso | o pé plantado | +2 contra ir ao chão (a resistência à carga de pernas) |
+| tiro | o olho que mede o vento | a chuva e o vento tiram 1 a menos no tiro |
+| forja | o olho do fogo | lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco |
+| couro | a costura dupla | a armadura de couro que ele veste perde 1 de durabilidade a menos por luta |
+| caça | o rastro fresco | +1 no rastro |
+| coleta | a mão que acha | +1 na coleta |
+| comércio | a primeira venda | +1 ponto no que a loja paga, na primeira venda do dia |
+| cura | a atadura firme | a atadura corta 1 filete a mais |
+| alquimia | a dose certa | a poção de cura que ele dá (ou bebe) cura +1 |
+| encanto | a runa paciente | o encanto que falha tira 5 de durabilidade a menos |
+| manha | o pé de gato | +1 para andar escondido |
+| arcano | a reserva | +1 de Mana máxima |
+| fé | a reza curta | o primeiro feitiço da fé de cada luta custa 1 de Mana a menos |
+| verde | o cheiro do mato | no ermo do laço, o bicho não o surpreende |
+| pacto | a praga comprida | o mau-olhado dele dura 1 rodada a mais |
+
+### 31.9 As medidas e o sinal
+O script conta, **toda semana** (um evento "medida"), duas medidas do mundo: **as feridas graves vividas** e **as estradas andadas**. Quem lidera uma delas no fim da estação leva o **SINAL** da seguinte (e a notícia): **O Couro Mais Cortado** (a primeira ferida grave de cada luta vira leve) e **O Pé Mais Andado** (nunca é surpreendido na estrada).
+- **Os rivais andam estradas** (a leitura do Mestre na conferência do Dia 59; o botão: `tabelas_dons.MEDIDA_ESTRADAS_RIVAIS`): o plano que leva o grupo a um lugar (a masmorra, o ermo do chefe, a missão: a masmorra que se limpa, a toca da horda, onde está o dono da frente ou o dragão, o ermo da caça, o lugar que se investiga; a forja, na capital) põe em `marca.andou` de cada um do grupo as estradas do caminho mais curto da casa até lá (se o destino não fica numa ponta de estrada, o lugar de povo da região dele), no evento que fecha o plano. É só a conta das estradas: não dá experiência nem é primeira chegada (o descanso e a caça para viver ficam em casa). Sem isto, só o personagem enchia a medida, e o sinal saía de graça para ele com as 2 estradas de antes da regra. Medido numa cópia do save do Dia 59, com Ferord parado até o Dia 93: no Dia 92, Raul lidera com 5 estradas (Ernesto, Aerion e Drastum, 3; Ferord, 2) e leva o sinal.
+- A medida e o sinal da semana são o mundo andando sozinho: não entram nos fatos do turno do RETOMAR (a notícia do sinal anda pelas notícias).
+
+### 31.10 A gente do mundo e a conta rápida
+- O mundo gerado nasce com os dons pela semente (o acaso do gerador não anda): o dom raro de cada um, os vícios de quem é Treinado, as alcunhas das Lendas e dos veteranos, a jura rara; e a crônica fecha os feitos primeiros dela.
+- **A conta rápida** (`conta.py`, a luta de longe dos rivais) leva, por cima da curva, o que o dom de luta, o dom de feito e a jura valem no duelo de iguais (os pontos do banco, `tabelas_dons.DOM_PONTOS`), como a acesa da fase 2.
+- O rival que perde e volta com ferida grave conta a grave vivida (a medida e o Osso Duro desperto); o Osso Duro dele também salva a primeira grave do dia.
+
+### 31.11 Os dados e os verbos
+- A pessoa: `experiencia` (0 a 99), `pontos` (os de subida por pôr), `dom_raro`, `dons_feito` (até 2), `juramento` ({chave, dia, onde, testemunha?; quebra ou desfeita}), `alcunhas` ([{nome, boa, dia, tipo, oficio?}], até 3), `vicios` (as chaves). Na `marca`: `xp_dia`, `postos` (os pontos de subida por atributo), `par` (o par de cada ponto por pôr), `ordem_par`, `raro_visto`, `raro_n` (o contador do Sangue Largo e do pé), `desperta`, `desperto`, `usos` (os de dia dos dons de feito), `fuga_dia`, `fugas`, `graves`, `osso`, `primeiras` (as categorias de obra já feitas), `conheceu`, `desceu`, `desejo`, `juras_fechadas`. O mundo: `mundo.feitos` (o feito primeiro: o dono, ou o morto da crônica) e `mundo.medidas`.
+- Os verbos (`estado.py`): `['pessoa', id, 'experiencia', 'soma', n]` · `['pessoa', id, 'nivel', 'soma', 1]` (no mesmo evento em que a experiência passa de 99, e ela volta 100) · `['pessoa', id, 'pontos', 'soma', n]` · `['pessoa', id, 'atributos.A', 'soma', 1]` (o ponto de subida: o par, a metade, o teto; o `poe` é a base, do Mestre) · `['pessoa', id, 'dom_raro', 'poe', CHAVE]` (fora do gera, do talento e do Mestre, só pelo desperto: a conta fechada; o Mestre o tira com `None`) · `['pessoa', id, 'dons_feito', 'junta', CHAVE]` (com o feito do mundo no mesmo evento) · `['pessoa', id, 'juramento', 'poe'|'quebra'|'desfaz', ...]` · `['pessoa', id, 'alcunha', 'junta'|'tira', ...]` · `['pessoa', id, 'vicio', 'poe', [CHAVES]]` · `['mundo', 'feitos', CHAVE, 'poe', {quem, dia, ev, dom}]` (o feito com dono recusa o segundo, fora do evento do Mestre). Os eventos novos: **"nivel"**, **"jura"**, **"vicio"** e **"medida"**.
+- **Os tipos de evento** (o gravador recusa fora deles): a experiência e os pontos, nos eventos do feito (luta, forjar, encantar, alquimia, treinar, viagem, masmorra, missao, rival, mestre, nivel, venda, despojo, cacar), e o nível que sobe também; o ponto de subida sem pontos, só no gera, no talento e na entrada (o Sangue Largo de quem nasce, um ponto por efeito, cada um dentro da metade); a jura, em jura, gera, mestre, entrada (quebrar: também luta, venda, viagem, cacar, coletar e, desde a conferência do Dia 59, masmorra; desfazer, com o preço no mesmo evento: a idade +1, que o evento "jura" aceita só com o desfaz, ou o núcleo que some); o vício, nos do feito, em vicio, gera e entrada.
+- **A entrada da fase** (`estado.py entrada 3`, uma vez, no mesmo commit): a gente viva recebe, pela semente, os vícios e as alcunhas (e a jura rara); o personagem, o vício do caminho em que é Treinado; todos com experiência 0; os feitos primeiros da crônica entram no mundo (e na crônica); logo depois, o evento "talento" (o dom raro de quem já existe, oculto).
+
+### 31.12 A mesa
+- Em "Você": a linha do NÍVEL ("NÍVEL 7 · 60 de 100 de experiência (hoje 40 de 100) · pontos por pôr: 1 (em Força ou Vigor) · ordem do par: forja → Vigor") e a dos DONS (o dom que já se mostrou, com o contador; os dons de feito; a jura; as alcunhas; os vícios com as vagas). A subida e o dom que se mostra aparecem na saída do ato ("algo mudou em ...", "algo acordou em ...", "há alguma coisa em ..."): na luta, na obra (a forja, a alquimia, o encanto, e a peça do encanto: o amuleto e o foco), no grau novo (o treino, o ofício, a caça, o comércio, a magia, a manha; a manha também lá dentro da masmorra: o bloco, abrir, desarmar), no feito do cânone, na loja (o Olho de Liga); a da missão vai às notas do turno. (A conferência do Dia 59) **A frase é uma só, sobre toda a experiência do evento**: a do ato e a do feito primeiro que ele fecha (a luta, a obra, a chegada, a venda, a volta do fundo), e a conta dela é a da linha do nível; os graus que sobem de uma vez saem juntos, com a experiência de todos numa frase só; o grau que firma depois do evento (o comércio na venda e na compra de peça, o Mestre na obra que é o feito dele) sai depois da frase do evento, e a última conta que se lê é a do estado (quando nenhuma frase do evento vem depois da linha da obra, como no teto do dia cheio, na gravação que falha e na obra do NPC, o grau vai na mesma linha, sem repetir o ponto; com uma frase do evento, a experiência, o feito primeiro ou o dom que acordou, o grau vem por último, numa linha só dele: a junção ao jogo); o ponto que a ordem já pôs não aparece como por pôr. Na volta da luta, a linha do PV do personagem diz o PV que o estado guarda, com o da subida. Os PONTOS POR PÔR sem ordem que os cubra viram pergunta do Mestre no 🎯 do turno (o ponto que o Couro de Bigorna prende, que "espera o próximo nível", não vira).
+- No SÓ O MESTRE (`dons.py mestre`): os feitos primeiros que valem neste mundo, o que pede cada um dos abertos ("o primeiro a ...") e quem tem os fechados (o conserto E: a MESA leva só os nomes, "(aberto)" nos abertos e o dono nos fechados, e no fim a dica "(o que cada aberto pede: `dons.py mestre`)"; o "o primeiro a ..." dos abertos e o que pediam os fechados saem só no comando, porque a MESA tem de caber: os 8.000 bytes da MESA de prova do banco da caça e os 22 KB da MESA e do RETOMAR do robô do banco do ano); o dom raro de quem está com o personagem (escondido ou não); a conta do dom desperto do personagem; quem lidera cada medida; e, só no comando, **a pista de cada dom raro** (a frase do feito que o desperta, "dizem que quem foge três vezes de luta brava acorda com o pé mais leve"), que o Mestre usa como boato, uma de cada vez, nunca a lista (DESENHO 7.5 e 7.10; a conferência do Dia 59). `dons.py mestre todos`: o dom raro de toda a gente viva (o nome, o dom, se está escondido, onde está). O dom raro que o evento "talento" deu vai às notas do turno uma vez, e mora no `mestre todos`; o evento do Mestre que põe ou tira um dom raro é segredo (vai ao SÓ O MESTRE do RETOMAR).
+
 ## Os comandos
 
 ```
-python3 provas.py 600                                as provas da luta, dos itens e dos bichos
+python3 provas.py 600                                as provas da luta, dos itens e dos bichos (e as da fase 1b, com 2.000 lutas por linha; só elas: provas.py 2000 efeitos)
 python3 provas_mundo.py                              as provas do mundo: a etapa 1, o alicerce da etapa 2, o mercado, o ofício, a caça
 python3 provas_caca.py coleta                        só as metas da coleta (K1 a K4) e a vila de teste contra a tabela
 python3 estresse.py 1500                             lutas ao acaso, com bichos misturados
+python3 provas_habilidades.py [N] [so=HB1,HB7] [hb1=CHAVE]   as provas da fase 2 (as habilidades e a fala): B0, HB1 a HB13, B3 (N lutas por linha da HB1; padrão 8.000)
+python3 provas_dons.py [N] [so=DN1,NV3]               as provas da fase 3 (os dons e o nível): B0, B2, B3, DN1 a DN10, NV1 a NV6 (N lutas por linha; padrão 4.000)
+python3 nivel.py ver | poe ATRIBUTO | par CAMINHO=ATRIBUTO ... | par limpa      o nível, a experiência, os pontos por pôr; o ponto à mão; a ordem que vale sempre (31.2)
+python3 nivel.py canone PID pequeno|lugar|regiao|reino|lenda "o que fez"      SÓ O MESTRE: o feito do cânone (31.1)
+python3 dons.py ver | juras | jura CHAVE [testemunha=PID] | desfaz ano|nucleo=ID | vicio CHAVE,... | alcunha tira NOME | desejo CAMINHO "frase"      os dons, as juras, os vícios, as alcunhas (31.3 a 31.8)
+python3 dons.py mestre [todos] | talento             SÓ O MESTRE: os feitos que valem no mundo (o que cada um pede), os dons escondidos (todos: de toda a gente viva), as medidas, as pistas do dom desperto · o evento talento (31.3)
+python3 estado.py entrada 3                          a entrada da fase 3 no save (uma vez; 31.11)
+python3 habilidade.py ver [CHAVE]                    o catálogo das 52 habilidades, ou uma grau a grau · habilidade.py mao: a linha do turno (29)
+python3 habilidade.py esquece CHAVE | sobe | paciencia | tempera | estuda ITEM | ferro PACIENTE      (29.6, 29.7)
+python3 habilidade.py copia CHAVE de=PID chance  ·  copia CHAVE de=PID      a chance de colher o jeito, sem rolar · a tentativa (29.6)
+python3 habilidade.py ensina PID CHAVE [blocos=N]  ·  licao CHAVE "como"      o mestre ensina (juntos, no mesmo lugar) · SÓ O MESTRE: a lição (29.6)
+python3 fala.py conta PID DEGRAU [jeito=] [caminho=] [ameaca]  ·  fala.py pede PID DEGRAU "o quê" [jeito=] [caminho=] [ameaca]      a chance (o 1º passo) · o pedido (o 2º; 30)
+python3 fala.py regateia BEM|ITEM [passos=N] [jeito=] [conta] · caixa XID prazo|paga [DEGRAU] [conta] · missao MID [conta] · gente PID DEGRAU "o quê" (SÓ O MESTRE)      (30.5, 30.6)
+python3 magia_mundo.py tratar PACIENTE [e=OUTRO]     o Trato de Campo do Perito trata dois no bloco (29.7)
 python3 vila_teste.py PASTA [comeco=ferreiro|cacador|guerreiro] [nome=NOME] [semente=N]      a vila de teste (GUIA_VILA.md)
 export MOTOR10_MUNDO=PASTA                           o save em que os comandos abaixo mexem (sem isso: a pasta mundo/)
 
@@ -2418,6 +3197,7 @@ python3 ato.py luta nova CENARIO.json LUTA.json  ·  ato.py luta roda LUTA.json 
 python3 teste.py "o que se tenta" Força contra=26 [mais=N] [quem=ID] [oculto]
 python3 estado.py valida | eventos [N] | pessoa ID | lugar ID  ·  corpo.py ver [ID]
 python3 estado.py mestre '[["pessoa","eu","moedas","soma",5]]' "achou cinco moedas"      o que o Mestre decide em cena, por evento
+python3 estado.py entrada 1a | 1b | 2      o evento de entrada de uma fase da parte 2 (o marco no save; DESENHO 9.5), uma vez, no mesmo commit da fase (a 1b converte o devolve fixo e o sangra: 28.9; a 2 dá à gente viva as habilidades da vida: 29.8)
 
 python3 mercado.py ver | preco BEM [N] | comprar BEM N | vender BEM N|tudo | vender tudo | comprar ITEM | vender ITEM
 python3 mercado.py funda POVO "como foi"             o Mestre abre um mercado onde a pessoa está
@@ -2425,6 +3205,9 @@ python3 mercado.py funda POVO "como foi"             o Mestre abre um mercado on
 python3 oficio.py ver | pede arma espada Raro
 python3 oficio.py forjar arma espada Raro "Nome" [blocos=N] [nucleo=ID]  ·  forjar armadura malha Raro "Nome" [cobre=cabeça]  ·  forjar escudo Raro "Nome"
 python3 oficio.py continua [OBRA] [blocos=N]  ·  larga OBRA  ·  consertar ITEM [pontos=N] [pago]  ·  ajustar ITEM [para=ID]  ·  jornal N
+python3 oficio.py pede ferramenta martelo|tenaz|forja|couro CATEGORIA  ·  forjar ferramenta martelo|tenaz|forja|couro CATEGORIA ["Nome"] [molde=CHAVE]      (a ferramenta do ofício: 7.14)
+python3 oficio.py efeito ITEM [CHAVE|auto] [cheio] [emprestado] [perde] [contra=TIPO]  ·  receita [TIPO chave,chave|nada]      (a faixa e a escolha dos efeitos: 7.3, 7.15, 7.16; da fase 1b, as peças de luta escolhem do catálogo do capítulo 28)
+python3 efeitos.py ver ITEM [nivel=N] | lista [TIPO] [CATEGORIA]      os efeitos de luta da peça, com o número da categoria dela (28.10)
 python3 oficio.py preparo receita|ajudante|fogo|bigorna CATEGORIA "como foi"  ·  oficio.py oficina NIVEL "como foi"      (o Mestre registra)
 
 python3 caca.py ver | sair [ERMO] [alvo=ESPECIE] [blocos=N] [com=ID,ID] | coletar BEM [ERMO] [blocos=N]      (procura: N de 1 a 6; coleta: N de 1 a 4)
@@ -2481,7 +3264,7 @@ python3 vila_teste.py fantasia PASTA [inclinacao2=CAMINHO]      acrescenta a eta
 
 python3 masmorra.py ver | descer [MASMORRA] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
 python3 masmorra.py ir SALA [escondido] | escutar SALA | procurar | abrir SALA|guardado [chave|gazua|grampo|força] | desarmar [N] | contornar [N] | disparar [N]      (quem=ID: quem faz)
-python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem] | esperar | recuar | luta ["Nome: ordem"] ["grupo: ordem"] | pegar [tudo|prata|ITEM] | punhado
+python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] | esperar | recuar [quebra] | luta ["Nome: ordem"] ["grupo: ordem"] | pegar [tudo|prata|ITEM] | punhado
 python3 masmorra.py descansar N [vigia=ID] | ordem ID,ID,... | luz tocha|feitiço|nada [quem=ID] | voltar | sair
 python3 masmorra.py mapa [MASMORRA] | gera MOLDE "Nome" [vizinho=LUGAR] [niveis=N] [cat=K] [longe=N] | larga "por quê"      (SÓ O MESTRE)
 python3 manha.py ver [ID] | chance TESTE CATEGORIA | treinar N | furtar ALVO (recusa: o furto é da etapa 3)
@@ -2494,3 +3277,19 @@ python3 dragoes.py covil [LUGAR] | covil poe LUGAR TIPO IDADE "Nome" [vila=LUGAR
 
 Na luta, ninguém dá ordem nova: o golpe pelas costas (18.9) sai sozinho para quem tem a manha de Treinado contra o lado surpreendido; a fase "foge" (20.3) é do dragão que voa.
 No cenário, quem não vem do mundo pode trazer `"tracos": ["vê no escuro"]` (e `"resiste a veneno"`) e `"coragem"`; o dragão entra como o bicho: `{"bicho": "dragão-da-serra-jovem", "nome": "o Tição", "pv": 350}`.
+
+**A etapa final (o mundo novo; capítulos 21 a 27):**
+```
+python3 gera.py PASTA [semente=N]                    o mundo novo inteiro numa pasta nova (o de verdade: motor10/mundo/, semente 5)
+python3 cria.py ofertas | perguntas | nasce "1a.2c.3e.4r" nome=NOME | herdeiro PID | herda
+python3 viagem.py ver | ir DESTINO [com=ID,ID] | pagar | atacar [inicio=] | fugir | luta "Nome: ordem" | segue | volta | acampa N | larga "por quê"
+python3 regiao.py ver | estradas [LUGAR] | anda N (só sem personagem)
+python3 gente.py ver PID | quem [LUGAR] | lembra PID "fato" PESO [de=QUEM]
+python3 noticias.py ver [LUGAR] | todas (SÓ O MESTRE)
+python3 caixa.py ver | responde XID LETRA | pergunta XID
+python3 missoes.py ver | toma MID | entrega MID | larga MID
+python3 frentes.py ver | investigar FID | mestre (SÓ O MESTRE)
+python3 rivais.py ranking | ver PID | leilao | lance ITEM PRATA | mestre (SÓ O MESTRE)
+python3 diretor.py pauta (SÓ O MESTRE) · python3 historia.py SEMENTE (só olha) · python3 nomes.py gente POVO N · python3 conta.py afina | confere
+python3 provas_regiao.py · python3 provas_ano.py [SEMENTES] [robos=N]
+```

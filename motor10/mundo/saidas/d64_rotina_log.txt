@@ -1,0 +1,19 @@
+início (venda): Dia 64, bloco 2 · 17 de prata · nível 7 (0 de 100) · forja 208
+Dia 64: prata 17 → 16 · nível 7 (10 de 100) · forja 211 · carga {}
+Dia 65: prata 16 → 9 · nível 7 (20 de 100) · forja 214 · carga {}
+    notícia: - Dia 66 (de Ribeira do Lobo): Drastum mata serpe nos Penhascos das Águas
+    saiu do quadro: - m0023 · trazer 1 de comida a Alba · 10 de prata · prazo: Dia 65 · de Alba · contra uma frente
+  Dia 66: sem obra de lucro (o melhor: alabarda, 11.0 esperado, a prata 20): o bloco vai ao treino do martelo
+Dia 66: prata 9 → 18 · nível 7 (20 de 100) · forja 216 · carga {}
+    notícia: - Dia 67 (de Castro Branco): Selelina conta da história: no ano 662, morre Cosme (de febre); Valentina assume a casa dos Astasal.
+    notícia: - Dia 67 (de Ponte da Cruz): Gilelina conta da história: no ano 992, morre Fernão (de febre); Fernanda assume a casa dos Terigar.
+    notícia: - Dia 67 (de Souto Negro): Vicente conta da história: no ano 803, morre Celora (num desabamento); Sílvia assume a casa dos Orirena.
+Dia 67: prata 18 → 131 · nível 7 (40 de 100) · forja 219 · carga {}
+    notícia: - Dia 68 (de Pedra Verde): Taskin, a Lenda, a Liga do Sino Rachado, morreu em Pedra Verde (na missão m0035)
+    saiu de Vale do Corvo: taskin
+    evento em Vale do Corvo: rival: a guilda recolhe o corpo de Taskin, e Jorarino fica com as peças dele
+AS OBRAS:
+  Dia 64: alabarda (lucro esperado 17.0: a venda 27.0, a matéria 10; a loja paga {0: 0, 1: 120}) → i0740, Alabarda de Ferord (Comum), a loja paga 0: fica na carga
+  Dia 65: alabarda (lucro esperado 11.0: a venda 27.0, a matéria 16; a loja paga {0: 0, 1: 120}) → i0741, Alabarda de Ferord (Comum), a loja paga 0: fica na carga
+  Dia 67: alabarda (lucro esperado 11.0: a venda 27.0, a matéria 16; a loja paga {0: 0, 1: 120}) → i0742, Alabarda de Ferord (Incomum), a loja paga 120: VENDIDA
+PAROU: a prata chegou a 131 (a meta, 75)

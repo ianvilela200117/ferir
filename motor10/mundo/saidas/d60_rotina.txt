@@ -1,0 +1,100 @@
+$ python3 habilidade.py ensina simao reparo
+Simão ensina a Mão de Reparo a Ferord: 2 de 10 blocos de treino juntos. PAROU: Ferord está com fome
+Dia 60, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 15 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 60, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 15 de prata
+(saída 0)
+---
+$ python3 habilidade.py ensina simao reparo blocos=1
+Simão ensina a Mão de Reparo a Ferord: 3 de 10 blocos de treino juntos.
+Dia 60, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 15 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 61, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 61, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 13 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 61, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 13 de prata
+(saída 0)
+---
+$ python3 habilidade.py ensina simao reparo
+Simão ensina a Mão de Reparo a Ferord: 5 de 10 blocos de treino juntos. PAROU: Ferord está com fome
+Dia 61, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 13 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; restam 0 de comida)
+Dia 61, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 13 de prata
+(saída 0)
+---
+$ python3 habilidade.py ensina simao reparo blocos=1
+Simão ensina a Mão de Reparo a Ferord: 6 de 10 blocos de treino juntos.
+Dia 61, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 13 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 62, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 62, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 11 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 62, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 11 de prata
+(saída 0)
+---
+$ python3 habilidade.py ensina simao reparo
+Simão ensina a Mão de Reparo a Ferord: 8 de 10 blocos de treino juntos. PAROU: Ferord está com fome
+Dia 62, entardecer (16h) · primavera · PV 111/111 · com fome (fome 4) · sem sono (sono 3) · com forças (cansaço 4) · pena −2 em todo teste · fôlego máximo −1 · 11 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 1; 10 de prata)
+Dia 62, entardecer (16h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 10 de prata
+(saída 0)
+---
+$ python3 habilidade.py ensina simao reparo blocos=1
+Simão ensina a Mão de Reparo a Ferord: 9 de 10 blocos de treino juntos.
+Dia 62, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 10 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 63, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 63, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 8 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 63, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 8 de prata
+(saída 0)
+---
+$ python3 habilidade.py ensina simao reparo
+Simão ensina a Mão de Reparo a Ferord: 10 de 10 blocos de treino juntos. A Mão de Reparo nasce no Iniciante (de um mestre: sobe até o Mestre).
+Dia 63, tarde (12h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 2) · com forças (cansaço 2) · 8 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 7 de prata)
+Dia 63, tarde (12h) · primavera · PV 111/111 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 2
+Ferord serve 2 blocos na bancada da oficina e recebe 12 de prata.
+Dia 63, noite (20h) · primavera · PV 111/111 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 19 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 64, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 64, alvorada (4h) · primavera · PV 111/111 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 17 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Ferord descansa 1 bloco
+Dia 64, manhã (8h) · primavera · PV 111/111 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 17 de prata
+(saída 0)
+---

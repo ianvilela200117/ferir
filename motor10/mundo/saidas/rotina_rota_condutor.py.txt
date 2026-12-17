@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Condutor da ROTA DE VENDA E DA COLETA de Ferord (Dia 85, o turno 26: as respostas 1c, 1d e 2a; fora do repositório).
+FASE 1, em Vale do Corvo, um dia por obra: compra a matéria que falta, forja a peça Incomum da LISTA (3 blocos na grande forja; se o corpo parar no meio, come e
+  continua), come, dorme 3, descansa até as 8h. A lista (a conta do Dia 85): alabarda, alabarda, arco. Não abre a obra se a prata não cobre a matéria e a RESERVA.
+FASE 2: a estrada a Castro do Sal (viagem.py ir). Lá, vende o que a PARTILHA manda; come; dorme na cama; descansa até as 8h.
+FASE 3: a estrada a Pedra Velha. Vende o resto que a partilha manda; compra 2 de comida para o ermo; come; dorme; descansa até as 8h.
+FASE 4: a primeira saída de coleta à Charneca dos Sinos (caca.py coletar madeira:0 charneca_dos_sinos blocos=2); na volta, come e dorme. E para.
+A PARTILHA: cada peça que Ferord carrega (as da obra e as Comuns) vai à loja que, somada a venda inteira, dá mais prata: a conta é a do motor (mercado.paga_peca),
+  peça a peça, na ordem em que se vende (a mais valiosa primeiro), com a prateleira que cresce a cada venda. A peça que nenhuma das duas paga fica na carga.
+O dado de cada obra, da estrada e da coleta é o do motor, rolado uma vez; nada aqui rola dado.
+PARA: encontro na estrada ou no ermo (qualquer coisa que pare a viagem ou a saída), comando que falha, PAROU do corpo fora do comum, perda de vida,
+  pedido na caixa, notícia que toca Ferord.
+Uso: python3 rotina_rota_condutor.py"""
+import copy, itertools, json, os, re, subprocess, sys
+
+MOTOR = '/home/user/ferir/motor10'
+PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
+SAIDA = os.path.join(PASTA, 'saidas/d85_rota.txt')
+sys.path.insert(0, MOTOR); os.chdir(MOTOR)
+LISTA = ['alabarda', 'alabarda', 'arco']
+RESERVA = 25
+LOJAS = ('castro_do_sal', 'pedra_velha')
+PALAVRAS = ('Pedra Velha', 'Castro do Sal', 'ferreir', 'forja', 'Simão', 'Filipa', 'Berareu', 'núcleo', 'Charneca', 'Ferord')
+PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
+BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa',
+            'forjar', 'compra', 'venda', 'missao', 'viajar', 'coletar'}
+
+
+def roda(args):
+    r = subprocess.run(['python3'] + list(args), capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    with open(SAIDA, 'a', encoding='utf-8') as f: f.write(f"$ python3 {' '.join(args)}\n{out}\n(saída {r.returncode})\n---\n")
+    return r.returncode, out
+
+
+def carrega():
+    import importlib, estado
+    importlib.reload(estado); return estado.carrega()
+
+
+def modulos():
+    import importlib, estado, oficio, mercado, caixa, noticias, missoes
+    for m in (estado, oficio, mercado, caixa, noticias, missoes): importlib.reload(m)
+    return estado, oficio, mercado, caixa, noticias, missoes
+
+
+def foto():
+    estado, oficio, mercado, caixa, noticias, missoes = modulos()
+    E = estado.carrega(); p = E['gente']['eu']
+    return dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], lugar=p['lugar'], prata=p['moedas'], pv=p['pv'], pvmax=estado.pv_max(p), nivel=p['nivel'],
+                xp=p.get('experiencia') or 0, forja=p['treino'].get('forja'), coleta=(p.get('treino') or {}).get('coleta', 0), carga=dict(p.get('carga') or {}),
+                caixa=caixa.mesa(E), noticias=noticias.mesa(E), missoes=missoes.mesa(E), eventos=E['relogio']['eventos'])
+
+
+def eventos_desde(n):
+    L = []
+    with open(os.path.join(PASTA, 'eventos.jsonl'), encoding='utf-8') as f:
+        for i, l in enumerate(f):
+            if i >= n: L.append(json.loads(l))
+    return L
+
+
+def pecas_minhas(E):
+    """as peças que Ferord carrega e pode vender (não as que veste, nem as ferramentas, nem a arma em uso)"""
+    return [i for i, it in E['itens']['itens'].items() if it.get('dono') == 'eu' and not it.get('uso') and it.get('tipo') == 'arma']
+
+
+def vende_em(E0, lid, ids):
+    """a prata da venda destas peças nesta loja, na ordem da mais valiosa para a menos, com a prateleira que cresce a cada venda (a conta do motor)"""
+    import mercado
+    E = dict(E0); E['itens'] = dict(E0['itens']); E['itens']['itens'] = dict(E0['itens']['itens']); tot = 0; seq = []      # a cópia rasa: só a peça vendida muda
+    for i in sorted(ids, key=lambda i: -mercado.valor(E['itens']['itens'][i])):
+        it = E['itens']['itens'][i]; v = mercado.paga_peca(E, 'eu', it, lid=lid)
+        if v < 1: continue
+        tot += v; seq.append((i, v)); E['itens']['itens'][i] = dict(it, dono=None, onde=lid)
+    return tot, seq
+
+
+def partilha(E):
+    """a partilha das peças entre as duas lojas (e a carga) que dá mais prata somada"""
+    ids = pecas_minhas(E); melhor = None
+    for dest in itertools.product((0, 1, 2), repeat=len(ids)):
+        g = {k: [i for i, d in zip(ids, dest) if d == n] for n, k in enumerate(LOJAS)}
+        t0, s0 = vende_em(E, LOJAS[0], g[LOJAS[0]]); t1, s1 = vende_em(E, LOJAS[1], g[LOJAS[1]])
+        if melhor is None or t0 + t1 > melhor[0]: melhor = (t0 + t1, {LOJAS[0]: s0, LOJAS[1]: s1})
+    return melhor
+
+
+def vende_aqui(lid, plano_lid, log):
+    """vende nesta loja as peças que a partilha mandou, na ordem dela"""
+    for iid, v in plano_lid:
+        rc, o = roda(['mercado.py', 'vender', iid])
+        if rc != 0: return f'a venda de {iid} falhou: {o[-300:]}'
+        log.append(f'  vendeu {iid} em {lid} (a conta dizia {v}): ' + (o.splitlines()[0] if o else ''))
+    return None
+
+
+def checa(out, args):
+    for pq in re.findall(r'PAROU: ([^\n]+)', out):
+        if not any(ok in pq for ok in PAROU_OK): return f'"{" ".join(args)}" PAROU: {pq}'
+    return None
+
+
+def ate_8h(log):
+    E = carrega(); falta = (2 - E['relogio']['bloco']) % 6
+    if falta:
+        rc, out = roda(['ato.py', 'descansar', str(falta)])
+        if rc != 0: return f'o descanso até as 8h falhou: {out[-300:]}'
+    return None
+
+
+def noite(log, cama=True):
+    """come (da carga, se há), dorme 3, e o resto da noite até as 8h; a fome da madrugada: come de novo e volta a dormir"""
+    E = carrega(); cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+    rc, out = roda(['ato.py', 'comer'] + (['carga'] if cc >= 1 else []))
+    if rc != 0: return f'comer falhou: {out[-300:]}'
+    rc, out = roda(['ato.py', 'dormir', '3'])
+    if rc != 0: return f'dormir falhou: {out[-300:]}'
+    p = checa(out, ['ato.py', 'dormir', '3'])
+    if p: return p
+    if 'está com fome' in out:
+        E = carrega(); cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+        rc, o2 = roda(['ato.py', 'comer'] + (['carga'] if cc >= 1 else []))
+        if rc != 0: return f'a fome da noite: {o2[-200:]}'
+        R0 = carrega()['relogio']; resto = (2 - R0['bloco']) % 6
+        if resto:
+            rc, out = roda(['ato.py', 'dormir', str(resto)])
+            if rc != 0: return f'dormir de novo falhou: {out[-300:]}'
+    return ate_8h(log)
+
+
+def olha(antes, log):
+    """o que mudou desde a última foto: para nas coisas que pedem o jogador"""
+    agora = foto(); avisos = []; parar = None
+    if agora['caixa']: parar = 'chegou pedido na caixa: ' + ' | '.join(agora['caixa'][1:])
+    for n in [n for n in agora['noticias'][1:] if n not in antes['noticias']]:
+        avisos.append('notícia: ' + n)
+        if any(w in n for w in PALAVRAS) and 'conta da história' not in n and 'cumpriu a missão' not in n: parar = parar or f'notícia que toca Ferord: {n}'
+    for mm in [m for m in agora['missoes'] if m not in antes['missoes'] and m.startswith('- ')]: avisos.append('missão: ' + mm)
+    for mm in [m for m in antes['missoes'] if m not in agora['missoes'] and m.startswith('- ')]: avisos.append('saiu do quadro: ' + mm)
+    if agora['pv'] < agora['pvmax']: parar = parar or f"Ferord perdeu vida: {agora['pv']}/{agora['pvmax']}"
+    for e in eventos_desde(antes['eventos']):
+        tx = e.get('texto') or ''
+        if e['tipo'] == 'frente': avisos.append(f"(só o Mestre) frente: {tx}")
+        elif e.get('onde') == agora['lugar'] and 'eu' not in (e.get('quem') or []) and e['tipo'] not in BENIGNOS and e['tipo'] != 'rival':
+            avisos.append(f"evento em {agora['lugar']}: {e['tipo']}: {tx}")
+            if e['tipo'] != 'mestre': parar = parar or f"aconteceu em {agora['lugar']}: {e['tipo']}: {tx}"
+        elif e['tipo'] == 'rival' and e.get('onde') == agora['lugar']: avisos.append(f"rival em {agora['lugar']}: {tx}")
+    log.append(f"Dia {antes['dia']} → {agora['dia']}: {agora['lugar']} · prata {antes['prata']} → {agora['prata']} · nível {agora['nivel']} ({agora['xp']} de 100) · forja {agora['forja']} · coleta {agora['coleta']} · carga {agora['carga']}"
+               + ('' if not avisos else '\n    ' + '\n    '.join(avisos)))
+    return agora, parar
+
+
+def viaja(dest, log):
+    rc, out = roda(['viagem.py', 'ir', dest])
+    if rc != 0: return f'a viagem a {dest} falhou: {out[-300:]}'
+    E = carrega(); p = E['gente']['eu']
+    if p['lugar'] != dest or (p.get('marca') or {}).get('viagem'): return f'a viagem a {dest} parou na estrada: {out[-600:]}'
+    log.append(f'  chegou a {dest}: ' + out.splitlines()[-1])
+    return None
+
+
+log = []; obras = []; parar = None
+antes = foto()
+log.append(f"início (rota): Dia {antes['dia']}, bloco {antes['bloco']}, {antes['lugar']} · {antes['prata']} de prata · nível {antes['nivel']} ({antes['xp']} de 100) · forja {antes['forja']} · coleta {antes['coleta']}")
+# ---------- FASE 1: as obras em Vale do Corvo ----------
+for fam in LISTA:
+    if parar: break
+    estado, oficio, mercado, *_ = modulos()
+    E = estado.carrega(); p = E['gente']['eu']
+    if p['lugar'] != 'vale_do_corvo': parar = f"Ferord não está em Vale do Corvo ({p['lugar']})"; break
+    peca = oficio.molde('arma', 1, None, familia=fam); mat = oficio.materia_da_obra(E, 'eu', peca); carga = p.get('carga') or {}
+    falta = {k: max(0, n - carga.get(k, 0)) for k, n in mat.items()}; custo = sum(mercado.custa(E, 'vale_do_corvo', k, n) for k, n in falta.items() if n)
+    if p['moedas'] < custo + RESERVA:
+        log.append(f"  Dia {E['relogio']['dia']}: a {fam} pede {custo} de matéria; com {p['moedas']} de prata e a reserva de {RESERVA}, não se abre a obra"); break
+    for k, n in falta.items():
+        if n:
+            rc, o = roda(['mercado.py', 'comprar', k, str(n)])
+            if rc != 0: parar = f'a compra de {n} de {k} falhou: {o[-200:]}'; break
+    if parar: break
+    nome = f"{fam[:1].upper() + fam[1:]} de Ferord"
+    args = ['oficio.py', 'forjar', 'arma', fam, 'Incomum', nome, 'blocos=3']
+    rc, out = roda(args)
+    if rc != 0: parar = f'a obra falhou: {out[-300:]}'; break
+    for volta in range(3):                              # o corpo parou no meio (a fome): come e continua
+        estado, oficio, *_ = modulos(); E = estado.carrega()
+        if not oficio.obras_de(E, 'eu'): break
+        p = checa(out, args)
+        if p: parar = p; break
+        cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+        rc, o2 = roda(['ato.py', 'comer'] + (['carga'] if cc >= 1 else []))
+        if rc != 0: parar = f'comer no meio da obra falhou: {o2[-200:]}'; break
+        args = ['oficio.py', 'continua', 'blocos=3']; rc, out = roda(args)
+        if rc != 0: parar = f'continuar a obra falhou: {out[-300:]}'; break
+    if parar: break
+    m = re.search(r'Entrou no Livro de Itens: (i\d+)', out)
+    if m:
+        E = carrega(); it = E['itens']['itens'].get(m.group(1))
+        obras.append(f"Dia {E['relogio']['dia']}: {fam} (a matéria {custo}) → {m.group(1)}, {it['nome']} ({['Comum', 'Incomum', 'Rara', 'Épica'][it['cat']]})")
+    else:
+        parar = f'a obra da {fam} não fechou: {out[-400:]}'; break
+    parar = noite(log)
+    if parar: break
+    antes, parar = olha(antes, log)
+# ---------- FASE 2: Castro do Sal ----------
+if not parar:
+    E = carrega(); total, plano = partilha(E)
+    log.append(f"A PARTILHA (a conta do motor, antes de sair): {total} de prata somadas · Castro do Sal {plano['castro_do_sal']} · Pedra Velha {plano['pedra_velha']}")
+    parar = viaja('castro_do_sal', log)
+    if not parar:
+        E = carrega(); total, plano = partilha(E)                 # de novo, com a prateleira de agora
+        log.append(f"A PARTILHA em Castro do Sal: {total} · Castro do Sal {plano['castro_do_sal']} · Pedra Velha {plano['pedra_velha']}")
+        parar = vende_aqui('castro_do_sal', plano['castro_do_sal'], log)
+    if not parar: parar = noite(log)
+    if not parar: antes, parar = olha(antes, log)
+# ---------- FASE 3: Pedra Velha ----------
+if not parar:
+    parar = viaja('pedra_velha', log)
+    if not parar:
+        E = carrega(); total, plano = partilha(E)
+        log.append(f"A PARTILHA em Pedra Velha: {total} · o que fica para Pedra Velha {plano['pedra_velha']} · (Castro do Sal já passou: {plano['castro_do_sal']})")
+        parar = vende_aqui('pedra_velha', plano['pedra_velha'], log)
+    if not parar:
+        rc, o = roda(['mercado.py', 'comprar', 'comida', '2'])
+        if rc != 0: parar = f'a comida do ermo: {o[-200:]}'
+    if not parar: parar = noite(log)
+    if not parar: antes, parar = olha(antes, log)
+# ---------- FASE 4: a primeira saída de coleta ----------
+if not parar:
+    args = ['caca.py', 'coletar', 'madeira:0', 'charneca_dos_sinos', 'blocos=2']
+    rc, out = roda(args)
+    if rc != 0: parar = f'a coleta falhou: {out[-300:]}'
+    else:
+        E = carrega(); p = E['gente']['eu']
+        if (p.get('marca') or {}).get('caca'): parar = f'a saída de coleta parou no ermo: {out[-800:]}'
+        else:
+            log.append('  a coleta: ' + ' / '.join(l for l in out.splitlines() if 'Tirou' in l or 'rendeu' in l or 'esgotou' in l))
+            parar = checa(out, args) or noite(log)
+            if not parar: antes, parar = olha(antes, log)
+    parar = parar or 'a rota e a primeira coleta feitas'
+
+print('\n'.join(log)); print('AS OBRAS:'); print('\n'.join('  ' + o for o in obras)); print('PAROU:', parar)

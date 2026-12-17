@@ -1,0 +1,25 @@
+Zeno não tem o poder: a fé pede um voto inteiro (`magia_mundo.py voto`)
+Ernesto não tem o poder: a fé pede um voto inteiro (`magia_mundo.py voto`)
+Aerion não tem o poder: a fé pede um voto inteiro (`magia_mundo.py voto`)
+### lance 1 (zeno)
+Zeno lança cura em Ferord: 1d8 = 5, × 6 × 3^(foco Comum − ferida Comum) = 30; cura 30. PV 51/116. Mana de Zeno: 14 de 17. Ferord pagou 3 de prata
+Dia 129, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 97 de prata
+Ferord, que esperava: PV 51/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1043 de prata
+### lance 2 (zeno)
+Zeno lança cura em Ferord: 1d8 = 7, × 6 × 3^(foco Comum − ferida Comum) = 42; cura 28 (o teto da cura de hoje). PV 79/116. Mana de Zeno: 11 de 17. Ferord pagou 3 de prata
+Dia 129, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 100 de prata
+Ferord, que esperava: PV 79/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1040 de prata
+### lance 3 (zeno)
+Zeno lança cura em Ferord: 1d8 = 7, × 6 × 3^(foco Comum − ferida Comum) = 42; cura 0 (o teto da cura de hoje). PV 79/116. Mana de Zeno: 8 de 17. Ferord pagou 3 de prata
+Dia 129, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 103 de prata
+Ferord, que esperava: PV 79/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1037 de prata
+### lance 4 (zeno)
+Zeno lança cura em Ferord: 1d8 = 6, × 6 × 3^(foco Comum − ferida Comum) = 36; cura 0 (o teto da cura de hoje). PV 79/116. Mana de Zeno: 5 de 17. Ferord pagou 3 de prata
+Dia 129, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 106 de prata
+Ferord, que esperava: PV 79/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1034 de prata
+### lance 5 (zeno)
+Zeno lança cura em Ferord: 1d8 = 5, × 6 × 3^(foco Comum − ferida Comum) = 30; cura 0 (o teto da cura de hoje). PV 79/116. Mana de Zeno: 2 de 17. Ferord pagou 3 de prata
+Dia 129, manhã (8h) · verão · PV 152/152 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 109 de prata
+Ferord, que esperava: PV 79/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1031 de prata
+### lance 6 (zeno)
+Cura custa 3 de Mana; Zeno tem 2 de 17

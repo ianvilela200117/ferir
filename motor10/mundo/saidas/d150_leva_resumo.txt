@@ -1,0 +1,24 @@
+início (a leva do 150): Dia 150, bloco 2, ribeira_da_nevoa · 951 de prata · forja 300 · carga {'couro:0': 2, 'osso:0': 1, 'metal:1': 2}
+Dia 150 → 151: ribeira_da_nevoa · prata 951 → 901 · nível 10 (50 de 100) · forja 303 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 151 (de Ponte da Cruz): Gilelina conta da história: no ano 821, aldo morre em Ribeira da Névoa.
+    rival em ribeira_da_nevoa: Aurora vende o que caçou
+    rival em ribeira_da_nevoa: Aurora volta para casa
+    (só o Mestre) frente: a frente f12 recua um passo: a missão m0069 cumprida por Raul
+    rival em ribeira_da_nevoa: Ernesto vende o que caçou
+    rival em ribeira_da_nevoa: Ernesto volta para casa
+    rival em ribeira_da_nevoa: Salvador vende o que caçou
+    rival em ribeira_da_nevoa: Salvador volta para casa
+Dia 151 → 152: ribeira_da_nevoa · prata 901 → 837 · nível 10 (60 de 100) · forja 306 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 152 (de Vale do Corvo): Drastum vence o torneio do rei em Vale do Corvo: agora o chamam de o Campeão do Rei
+    notícia: - Dia 152 (de Pinhal do Ferro): dizem que helena conta da história: no ano 1057, morre Perado (de peste); Rosa assume a casa dos Orirena.
+    rival em ribeira_da_nevoa: Aerion vende o que caçou
+    rival em ribeira_da_nevoa: Aerion volta para casa
+Dia 152 → 153: ribeira_da_nevoa · prata 837 → 779 · nível 10 (70 de 100) · forja 309 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 153 (de Vale do Corvo): Sílvia, aventureiro, a Mesa do Corvo Branco, morreu em Vale do Corvo (caçando para viver)
+    notícia: - Dia 153 (de Vale do Corvo): Raul cumpriu a missão de Vale do Corvo: descobrir o que há por trás das luzes das Ruínas do Urso
+A PARTILHA (só a conta, nada vendido): 211 · ribeira_da_nevoa [] · castro_branco [('i0858', 108), ('i0857', 22)] · castro_real [('i0859', 81)] · castro_do_sal []
+AS OBRAS:
+  Dia 150: alabarda (a matéria 47) → i0857, Alabarda de Ferord (Comum)
+  Dia 151: besta (a matéria 61) → i0858, Besta de Ferord (Incomum)
+  Dia 152: machado (a matéria 55) → i0859, Machado de Ferord (Incomum)
+PAROU: a leva forjada em Ribeira (a venda espera o jogador)

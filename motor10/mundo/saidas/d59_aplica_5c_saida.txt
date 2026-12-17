@@ -1,0 +1,21 @@
+
+== Ferord [eu] ==
+a conta para trás desde o Dia 1 (a resposta 5c do jogador): Ferord, do nível 5 (0 de 100) ao nível 7 (0 de 100), +200 de experiência em 11 feitos, pela régua contra o nível que tinha na hora: #454 Dia 1, a obra Elmo de Ferord (Comum, nível 5, contra o nível 5): +10 · #1503 Dia 16, o grau novo: Treinado em forja (nível 25, contra o nível 5): +40 · #1624 Dia 18, a obra Martelo Incomum de Ferord (Incomum, nível 10, contra o nível 5): +40 · #2097 Dia 24, a obra Jogo de Forja de Ferord (Comum, nível 5, contra o nível 5): +10, fecha os 100 e SOBE AO NÍVEL 6; o ponto do par da forja (Força ou Vigor) vai a Força pela ordem forja=Força (65 para 66) · #2174 Dia 25, a obra Jogo de Forja Incomum de Ferord, que era Incomum e saiu Comum (Comum, nível 5, contra o nível 6): +10 · #2822 Dia 34, a obra Martelo de Forja de Ferord (Incomum, nível 10, contra o nível 6): +20 · #3227 Dia 39, a obra Tenaz de Ferord, de matéria Incomum, que saiu Comum (Comum, nível 5, contra o nível 6): +10 · #3704 Dia 45, a obra Segunda Tenaz de Ferord (Incomum, nível 10, contra o nível 6): +20 · #4316 Dia 53, a primeira chegada a Castro do Sal (10 fixos, fora da régua): +10 · #4385 Dia 54, a primeira chegada a Vale do Corvo (10 fixos, fora da régua): +10 · #4743 Dia 58, a obra Malha de Ferord (Incomum, nível 10, contra o nível 6): +20, fecha os 100 e SOBE AO NÍVEL 7; o ponto do par da forja (Força ou Vigor) vai a Força pela ordem forja=Força (66 para 67). O PV máximo segue 111 (o quarto de PV do nível não chega a um inteiro novo do 5 ao 7, e nenhum ponto foi a Vigor): PV 111 de 111. Só a experiência e o que ela sobe entram.
+os efeitos (19): [["pessoa", "eu", "experiencia", "soma", 10], ["pessoa", "eu", "experiencia", "soma", 40], ["pessoa", "eu", "experiencia", "soma", 40], ["pessoa", "eu", "experiencia", "soma", 10], ["pessoa", "eu", "nivel", "soma", 1], ["pessoa", "eu", "pontos", "soma", 1], ["pessoa", "eu", "marca.par", "poe", [["Força", "Vigor"]]], ["pessoa", "eu", "atributos.Força", "soma", 1], ["pessoa", "eu", "experiencia", "soma", 10], ["pessoa", "eu", "experiencia", "soma", 20], ["pessoa", "eu", "experiencia", "soma", 10], ["pessoa", "eu", "experiencia", "soma", 20], ["pessoa", "eu", "experiencia", "soma", 10], ["pessoa", "eu", "experiencia", "soma", 10], ["pessoa", "eu", "experiencia", "soma", 20], ["pessoa", "eu", "nivel", "soma", 1], ["pessoa", "eu", "pontos", "soma", 1], ["pessoa", "eu", "marca.par", "poe", [["Força", "Vigor"]]], ["pessoa", "eu", "atributos.Força", "soma", 1]]
+
+== Raul [raul] ==
+a conta para trás desde o Dia 1 (a resposta 5c do jogador): Raul, do nível 28 (0 de 100) ao nível 28 (20 de 100), +20 de experiência em 1 feito, pela régua contra o nível que tinha na hora: #3277 Dia 40, a missão m0019 cumprida (descobrir o que há por trás dos sumiços da Charneca dos Sinos) (categoria Rara, nível 40, contra o nível 28): +20 (tomou-a sozinho: o grupo é só ele). Nenhuma subida, nenhum ponto. Só a experiência e o que ela sobe entram.
+os efeitos (1): [["pessoa", "raul", "experiencia", "soma", 20]]
+
+== Lesoril [lesoril] ==
+a conta para trás desde o Dia 1 (a resposta 5c do jogador): Lesoril, do nível 24 (0 de 100) ao nível 24 (20 de 100), +20 de experiência em 1 feito, pela régua contra o nível que tinha na hora: #3284 Dia 40, a missão m0018 cumprida (descobrir o que há por trás da ambição dos Astolan) (categoria Rara, nível 40, contra o nível 24): +20 (o grupo: só ele; Mendo, Dora e Herelino voltaram para casa antes: #3268, #3271, #3280). Nenhuma subida, nenhum ponto. Só a experiência e o que ela sobe entram.
+os efeitos (1): [["pessoa", "lesoril", "experiencia", "soma", 20]]
+
+GRAVADO em /home/user/ferir/motor10/mundo
+  #4791 Dia 59 · mestre · eu · 19 efeitos
+  #4792 Dia 59 · rival · raul · 1 efeitos
+  #4793 Dia 59 · rival · lesoril · 1 efeitos
+  Ferord: nível 5 (0 de 100) -> nível 7 (0 de 100) · pontos por pôr 0 · subida posta {'Força': 2} · Força 65 -> 67 · Vigor 55 · PV 111/111
+  Raul: nível 28 (0 de 100) -> nível 28 (20 de 100) · pontos por pôr 0 · subida posta nenhuma · Força 59 -> 59 · Vigor 65 · PV 137/137
+  Lesoril: nível 24 (0 de 100) -> nível 24 (20 de 100) · pontos por pôr 0 · subida posta nenhuma · Força 48 -> 48 · Vigor 61 · PV 128/128
+  NÍVEL 7 · 0 de 100 de experiência (hoje 0 de 100) · subida posta: Força +2 · ordem do par: forja → Força

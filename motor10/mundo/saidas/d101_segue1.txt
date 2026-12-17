@@ -1,0 +1,4 @@
+#2 Ferord, tirar madeira Comum na Charneca dos Sinos: 16 e 16, +6 de Força, −2 do corpo = 36 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+PAROU: Ferord está no limite das forças. Resta 1 bloco: `caca.py segue` ou `caca.py volta`.
+Dia 101, alvorada (4h) · verão · PV 114/114 · sem fome (fome 2) · sem sono (sono 5) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 316 de prata

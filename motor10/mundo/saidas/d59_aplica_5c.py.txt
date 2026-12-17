@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""aplica_5c.py — A RESPOSTA 5c DO JOGADOR: a experiência contada desde o Dia 1 (a fase 3, REGRAS 31.1 e 31.2), posta no save por eventos (o de Ferord, do Mestre; os dos rivais, 'rival', como a experiência de todo dia, fora dos fatos do turno).
+
+A conta (feita três vezes, e as três batem: A simulando com o motor, B à mão, C pelos ganchos de agora sobre o mundo refeito do zero):
+  para cada pessoa VIVA hoje, a experiência que o motor de agora teria dado por cada feito do registro antes da entrada (#4788), com a régua contra o nível
+  NA HORA, no máximo 100 por evento e por dia, um nível de cada vez; o ponto de cada subida no par do caminho do feito que fechou o nível (Ferord: a ordem
+  forja=Força, #4790); só a experiência e o que ela sobe (o nível, os pontos, o PV) entram (R2); quem morreu fica de fora (R3).
+  Ganham: Ferord (5 -> 7, 0 de 100, Força 65 -> 67), Raul (28, 0 -> 20 de 100), Lesoril (24, 0 -> 20 de 100). Ninguém mais.
+  Os feitos que não dão nada (o nível do feito abaixo de 2/3 do de quem fez, com o conjunto NA HORA): #1080 Nynena mata a serpe (nível 100, Épica, contra o
+  meu 5 do Martelo do Lobo: 25 contra 165); #2887 Drastum mata Sara (28, conjunto Incomum, contra o meu 5: 1,75 contra 130); #4441 Drastum mata o lobisomem
+  (55, Rara: 6,875 contra 130); as missões de categoria Comum (nível 10) de Drastum (130) e Taskin (120): #1739, #2088, #2161, #2885, #3155, #3357, #3959.
+  O grupo de cada plano é o do código (rivais.resolve: o líder e quem ainda tem o plano "junto" dele na hora): nos 12 planos, só o líder (quem saiu junto
+  voltou para casa antes, no virada; o quem do cumpre traz quem postou a missão, que não é grupo).
+
+Uso (de dentro de motor10/, com o save escolhido no MOTOR10_MUNDO; sem ele, recusa):
+  MOTOR10_MUNDO=PASTA python3 CAMINHO/aplica_5c.py            aplica (3 eventos, um por pessoa: o de Ferord do Mestre, os dos rivais 'rival') e grava
+  MOTOR10_MUNDO=PASTA python3 CAMINHO/aplica_5c.py ensaio     só mostra o que faria (não grava nada)
+
+Os efeitos são os que o motor produz: cada feito passa pelo nivel.feito (o gancho de agora: a régua, o teto do evento e do dia, o nivel.sobe com o par, o PV
+que acompanha o máximo e o _poe_sozinho pela ordem), numa cópia do estado com o dia de cada feito, e o evento do Mestre leva, na ordem, os efeitos de todos
+os feitos da pessoa. Fica fora a marca.xp_dia (o teto do dia: a experiência é de dias passados e não gasta o teto de hoje) e o que não é experiência (R2:
+a marca.conheceu da chegada, a conta do dom desperto e o vício do grau, a alcunha e a fama do plano). O marca.postos entra pelo próprio verbo do ponto
+(['pessoa', id, 'atributos.Força', 'soma', 1] põe o ponto no atributo e no marca.postos, e gasta o ponto e o par).
+"""
+import copy, json, os, sys
+
+MARCA = 'a conta para trás desde o Dia 1 (a resposta 5c do jogador)'
+
+if not os.environ.get('MOTOR10_MUNDO', '').strip():
+    sys.exit('aplica_5c.py: o MOTOR10_MUNDO não está definido. Diga em que save aplicar (MOTOR10_MUNDO=PASTA): sem ele o motor usaria o mundo/ de verdade, e este '
+             'script não o toca sem que alguém o peça com todas as letras.')
+if not os.path.exists(os.path.join(os.getcwd(), 'estado.py')) or not os.path.exists(os.path.join(os.getcwd(), 'nivel.py')):
+    sys.exit('aplica_5c.py: rode de dentro de motor10/ (é de lá que vêm o estado.py e o nivel.py).')
+sys.path.insert(0, os.getcwd())
+import estado, nivel                                    # noqa: E402
+import tabelas_dons as TD                               # noqa: E402
+
+ENSAIO = sys.argv[1:] == ['ensaio']
+if sys.argv[1:] and not ENSAIO: sys.exit(__doc__)
+
+# ---------- a conta final (os feitos de cada um, na ordem do registro) ----------
+# cada feito: (evento, dia, o que foi, o nível do feito como o gancho o calcula, o caminho do par, os 10 fixos, o tipo do evento do gancho, a experiência que tem de dar)
+CAT = ['Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária']
+
+
+def obra(ev, dia, nome, cat, como=''):
+    return dict(ev=ev, dia=dia, o_que=f"a obra {nome}" + (f", {como}" if como else ''), cat=cat, caminho='forja', tipo='forjar', diz=f"{CAT[cat]}, nível {TD.NIVEL_OBRA[cat]}")
+
+
+CONTA = [
+    dict(pid='eu', antes=dict(nivel=5, experiencia=0, Força=65, Vigor=55), depois=dict(nivel=7, experiencia=0, Força=67, Vigor=55, postos={'Força': 2}), feitos=[
+        dict(obra(454, 1, 'Elmo de Ferord', 0), xp=10),
+        dict(ev=1503, dia=16, o_que='o grau novo: Treinado em forja', niveis=[TD.NIVEL_GRAU[4]], caminho='forja', tipo='treinar', diz=f"nível {TD.NIVEL_GRAU[4]}", xp=40),
+        dict(obra(1624, 18, 'Martelo Incomum de Ferord', 1), xp=40),
+        dict(obra(2097, 24, 'Jogo de Forja de Ferord', 0), xp=10),
+        dict(obra(2174, 25, 'Jogo de Forja Incomum de Ferord', 0, 'que era Incomum e saiu Comum'), xp=10),
+        dict(obra(2822, 34, 'Martelo de Forja de Ferord', 1), xp=20),
+        dict(obra(3227, 39, 'Tenaz de Ferord', 0, 'de matéria Incomum, que saiu Comum'), xp=10),
+        dict(obra(3704, 45, 'Segunda Tenaz de Ferord', 1), xp=20),
+        dict(ev=4316, dia=53, o_que='a primeira chegada a Castro do Sal', niveis=[], fixo=TD.LUGAR_NOVO, caminho='estrada', tipo='viagem', diz=f"{TD.LUGAR_NOVO} fixos", xp=10),
+        dict(ev=4385, dia=54, o_que='a primeira chegada a Vale do Corvo', niveis=[], fixo=TD.LUGAR_NOVO, caminho='estrada', tipo='viagem', diz=f"{TD.LUGAR_NOVO} fixos", xp=10),
+        dict(obra(4743, 58, 'Malha de Ferord', 1), xp=20),
+    ]),
+    dict(pid='raul', antes=dict(nivel=28, experiencia=0), depois=dict(nivel=28, experiencia=20), feitos=[
+        dict(ev=3277, dia=40, missao='m0019', o_que='a missão m0019 cumprida (descobrir o que há por trás dos sumiços da Charneca dos Sinos)', nota='tomou-a sozinho: o grupo é só ele',
+             caminho='missao', tipo='rival', xp=20)]),
+    dict(pid='lesoril', antes=dict(nivel=24, experiencia=0), depois=dict(nivel=24, experiencia=20), feitos=[
+        dict(ev=3284, dia=40, missao='m0018', o_que='a missão m0018 cumprida (descobrir o que há por trás da ambição dos Astolan)',
+             nota='o grupo: só ele; Mendo, Dora e Herelino voltaram para casa antes: #3268, #3271, #3280', caminho='missao', tipo='rival', xp=20)]),
+]
+PAR_DIZ = dict(forja='da forja', estrada='da estrada', missao='da missão', luta='da luta')
+FICA = ('experiencia', 'nivel', 'pontos', 'marca.par', 'pv')         # o que entra: a experiência e o que ela sobe (R2); e o ponto (atributos.X)
+
+
+def entra(x): return isinstance(x, list) and len(x) == 5 and x[0] == 'pessoa' and (x[2] in FICA or str(x[2]).startswith('atributos.'))
+
+
+def postos(p): return {k: v for k, v in ((p.get('marca') or {}).get('postos') or {}).items() if v}
+
+
+def foto(p): return dict(nivel=p['nivel'], experiencia=p.get('experiencia') or 0, pontos=p.get('pontos') or 0, atributos=dict(p['atributos']), postos=postos(p),
+                         par=(p.get('marca') or {}).get('par'), pv=p['pv'], pv_max=estado.pv_max(p))
+
+
+# ---------- o estado tem de ser o da entrada (a conta foi feita contra ele) ----------
+E = estado.carrega()
+erros = []
+if E['relogio']['dia'] != 59: erros.append(f"o relógio está no Dia {E['relogio']['dia']}, e a conta é do Dia 59")
+if ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/3') != 59: erros.append('a entrada da fase 3 (Dia 59) não está no save')
+arq = os.path.join(estado.pasta(), 'eventos.jsonl')
+if any(MARCA in (json.loads(l).get('texto') or '') for l in open(arq, encoding='utf-8')): erros.append('a conta 5c já foi aplicada neste save (há evento com o texto dela): nada a fazer')
+for c in CONTA:
+    p = E['gente'].get(c['pid'])
+    if not isinstance(p, dict): erros.append(f"não há a pessoa {c['pid']}"); continue
+    nm = p['nome']; a = c['antes']
+    if p.get('estado') != 'vivo': erros.append(f"{nm} não está vivo (R3: quem morreu fica de fora; refaça a conta)")
+    if p['nivel'] != a['nivel'] or (p.get('experiencia') or 0) != a['experiencia']: erros.append(f"{nm} está no nível {p['nivel']} com {p.get('experiencia') or 0} de 100, e a conta parte do nível {a['nivel']} com {a['experiencia']}")
+    if p.get('pontos') or (p.get('marca') or {}).get('par'): erros.append(f"{nm} tem pontos de subida por pôr: a conta parte de nenhum")
+    if postos(p): erros.append(f"{nm} já tem pontos de subida postos ({postos(p)}): a conta parte de nenhum")
+    xd = (p.get('marca') or {}).get('xp_dia')
+    if isinstance(xd, list) and xd[:1] == [E['relogio']['dia']]: erros.append(f"{nm} já ganhou experiência hoje ({xd}): a conta parte do estado da entrada")
+    if p.get('dom_raro') in ('sangue_largo', 'couro_bigorna'): erros.append(f"{nm} tem um dom que muda a subida ({p['dom_raro']}): refaça a conta")
+    for at in ('Força', 'Vigor'):
+        if at in a and p['atributos'][at] != a[at]: erros.append(f"{nm} tem {at} {p['atributos'][at]}, e a conta parte de {a[at]}")
+eu = E['gente'].get('eu') or {}
+if (eu.get('marca') or {}).get('ordem_par') != {'forja': 'Força'}: erros.append(f"a ordem do par de Ferord não é forja=Força (é {(eu.get('marca') or {}).get('ordem_par')}): o ponto da conta vai pela ordem (R4)")
+if eu.get('pv') != estado.pv_max(eu): erros.append(f"o PV de Ferord é {eu.get('pv')} de {estado.pv_max(eu)}: a conta parte de vida cheia")
+if erros: sys.exit('aplica_5c.py: recusado, nada mudou.\n- ' + '\n- '.join(erros))
+
+# ---------- a conta pelo motor: cada feito pelo gancho, numa cópia, no dia dele ----------
+S = copy.deepcopy(E); S['_novos'] = []; S['turno']['lutas'] = []          # a cópia não é gravada; no passado não havia luta aberta
+EF = {}; ANTES = {}; LINHAS = {}
+for c in CONTA:
+    pid = c['pid']; ANTES[pid] = foto(E['gente'][pid]); EF[pid] = []; LINHAS[pid] = []
+    for f in c['feitos']:
+        S['relogio']['dia'] = f['dia']; q = S['gente'][pid]
+        if 'cat' in f:
+            if nivel.primeira_obra(q, f['cat']): sys.exit(f"aplica_5c.py: recusado: #{f['ev']} seria a primeira obra {CAT[f['cat']]} (o dobro): a conta não a previa")
+            niveis = [nivel.nivel_obra(f['cat'], primeira=False)]
+        elif 'missao' in f:
+            m = E['mundo']['missoes'][f['missao']]
+            if m.get('estado') != 'cumprida' or m.get('quem') != pid: sys.exit(f"aplica_5c.py: recusado: a missão {f['missao']} não está cumprida por {pid} no save")
+            niveis = [nivel.nivel_missao(m.get('cat') or 0)]
+            f['diz'] = f"categoria {CAT[m.get('cat') or 0]}, nível {niveis[0]}"
+        else: niveis = f['niveis']
+        nv0 = q['nivel']
+        ef = nivel.feito(S, pid, niveis, f['caminho'], f['o_que'], fixo=f.get('fixo', 0))
+        g = sum(y[4] for y in ef if y[:3] == ['pessoa', pid, 'experiencia'])
+        if g != f['xp']: sys.exit(f"aplica_5c.py: recusado: #{f['ev']} ({f['o_que']}) dá {g} pelo motor de agora, e a conta diz {f['xp']}")
+        fora = [y for y in ef if not entra(y) and y[2] != 'marca.xp_dia']
+        if fora: sys.exit(f"aplica_5c.py: recusado: #{f['ev']} traz efeitos que a conta não previa: {fora}")
+        if ef: estado.aplica(S, f['tipo'], ef, onde=estado.onde(S, pid), quem=[pid], texto=f"(a conta 5c, na cópia) #{f['ev']}: {f['o_que']}")      # o gravador aceita o feito como evento de verdade
+        EF[pid] += [y for y in ef if entra(y)]
+        q = S['gente'][pid]; t = f"#{f['ev']} Dia {f['dia']}, {f['o_que']} ({f['diz']}" + (', fora da régua' if f.get('fixo') else f", contra o nível {nv0}") + f"): +{g}" + (f" ({f['nota']})" if f.get('nota') else '')
+        if q['nivel'] > nv0:
+            pos = [y[2].split('.', 1)[1] for y in ef if str(y[2]).startswith('atributos.')]
+            par = ' ou '.join(TD.PARES[f['caminho']]) if f['caminho'] in TD.PARES else 'qualquer atributo'
+            t += (f", fecha os 100 e SOBE AO NÍVEL {q['nivel']}; o ponto do par {PAR_DIZ.get(f['caminho'], 'de ' + f['caminho'])} ({par}) vai a "
+                  + (', '.join(f"{a} " + (f"pela ordem {f['caminho']}={a}" if q.get('jogador') else 'pelo molde') + f" ({q['atributos'][a] - 1} para {q['atributos'][a]})" for a in pos) if pos else 'nada: fica por pôr'))
+            pv = sum(y[4] for y in ef if y[:3] == ['pessoa', pid, 'pv'])
+            if pv: t += f"; o PV sobe {pv} com o máximo"
+        LINHAS[pid].append(t)
+    d = c['depois']; q = S['gente'][pid]
+    pv_conta = min(estado.pv_max(q), ANTES[pid]['pv'] + estado.pv_max(q) - ANTES[pid]['pv_max'])      # (31.2) o PV acompanha o máximo
+    ok = q['nivel'] == d['nivel'] and (q.get('experiencia') or 0) == d['experiencia'] and not q.get('pontos') and all(q['atributos'][a] == d[a] for a in ('Força', 'Vigor') if a in d) \
+        and postos(q) == d.get('postos', {}) and q['pv'] == pv_conta
+    if not ok: sys.exit(f"aplica_5c.py: recusado: o motor deixa {q['nome']} em {foto(q)}, e a conta diz {d}")
+
+# ---------- os eventos do Mestre: um por pessoa, no Dia 59 de agora ----------
+def texto(c):
+    pid = c['pid']; p = E['gente'][pid]; q = S['gente'][pid]; g = sum(y[4] for y in EF[pid] if y[2] == 'experiencia')
+    n = len(c['feitos']); a0 = ANTES[pid]
+    t = (f"{MARCA}: {p['nome']}, do nível {a0['nivel']} ({a0['experiencia']} de 100) ao nível {q['nivel']} ({q.get('experiencia') or 0} de 100), "
+         f"+{g} de experiência em {n} {'feito' if n == 1 else 'feitos'}, pela régua contra o nível que tinha na hora: " + ' · '.join(LINHAS[pid]) + '.')
+    if q['nivel'] > a0['nivel']:
+        m0, m1 = a0['pv_max'], estado.pv_max(q)
+        t += (f" O PV máximo segue {m1} (o quarto de PV do nível não chega a um inteiro novo do {a0['nivel']} ao {q['nivel']}, e nenhum ponto foi a Vigor): PV {q['pv']} de {m1}." if m1 == m0
+              else f" O PV máximo vai de {m0} a {m1}, e o PV acompanha: {q['pv']} de {m1}.")
+    else: t += ' Nenhuma subida, nenhum ponto.'
+    return t + ' Só a experiência e o que ela sobe entram.'
+
+
+feitos_ev = []
+for c in CONTA:
+    pid = c['pid']; t = texto(c)
+    print(f"\n== {E['gente'][pid]['nome']} [{pid}] ==\n{t}\nos efeitos ({len(EF[pid])}): {json.dumps(EF[pid], ensure_ascii=False)}")
+    if ENSAIO: continue
+    tipo = 'mestre' if E['gente'][pid].get('jogador') else 'rival'      # (o conferente) a experiência dos rivais vai num evento 'rival', como a de todo dia: conta do mundo, fora dos fatos do turno e da VOZ
+    ev = estado.aplica(E, tipo, EF[pid], onde=estado.onde(E, pid), quem=[pid], texto=t)
+    if not ev: sys.exit(f'aplica_5c.py: o evento de {pid} não mudou nada (recusado pelo gravador como vazio); nada foi gravado')
+    feitos_ev.append(ev)
+    a, b = foto(E['gente'][pid]), foto(S['gente'][pid])
+    if {k: v for k, v in a.items() if k != 'pv_max'} != {k: v for k, v in b.items() if k != 'pv_max'}: sys.exit(f'aplica_5c.py: o save não ficou como a conta ({a} contra {b}); nada foi gravado')
+
+if ENSAIO:
+    print('\n(ensaio: nada foi gravado)')
+    sys.exit()
+estado.grava(E)
+print('\nGRAVADO em', estado.pasta())
+for ev in feitos_ev: print(f"  #{ev['id']} Dia {ev['dia']} · {ev['tipo']} · {', '.join(ev['quem'])} · {len(ev['efeitos'])} efeitos")
+for c in CONTA:
+    pid = c['pid']; a, b = ANTES[pid], foto(E['gente'][pid])
+    print(f"  {E['gente'][pid]['nome']}: nível {a['nivel']} ({a['experiencia']} de 100) -> nível {b['nivel']} ({b['experiencia']} de 100) · pontos por pôr {b['pontos']} · "
+          f"subida posta {b['postos'] or 'nenhuma'} · Força {a['atributos']['Força']} -> {b['atributos']['Força']} · Vigor {b['atributos']['Vigor']} · PV {b['pv']}/{b['pv_max']}")
+print('  ' + nivel.linha(E, 'eu'))

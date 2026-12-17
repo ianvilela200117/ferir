@@ -1,0 +1,10 @@
+A LUTA ABRE: Ferord contra 2 corças, começando perto.
+RODADA 0 · escuro
+A CASA:
+  Ferord                 de pé    PV  114/114  fôlego  9/9  casa   0
+O OUTRO LADO:
+  corça 1                de pé    PV   91/91   fôlego 10/10 casa   3 · bicho médio
+  corça 2                de pé    PV   91/91   fôlego 10/10 casa   3 · bicho médio
+PAROU PORQUE: a luta vai começar
+Siga com `caca.py luta "Ferord: atacar"` (ou `ato.py luta roda lutas/caca_eu_d101b0_1_luta.json "Ferord: ordem"`); acabada a luta, `caca.py segue` ou `caca.py volta`.
+Dia 101, madrugada (0h) · verão · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

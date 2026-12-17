@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Condutor da COLETA DE METAL INCOMUM NAS GRUTAS DO VENTO, a partir de Ribeira da Névoa (Dia 127, o turno 30: a resposta 1a; fora do repositório; cópia em saidas/).
+Antes de tudo, dorme até as 8h. Cada volta: às 8h, come na cidade, compra 2 de comida para o ermo (se a carga não tiver) e sai:
+  caca.py coletar metal:1 grutas_do_vento blocos=4 (1 bloco de ida, 4 de coleta, 1 de volta: 2d20 + 8 contra 28, mais o que rarear; 1 de metal por bloco que passa).
+  Na volta (8h do dia seguinte): come, dorme 3 na cama e dorme até as 8h. Filipa fica em Ribeira (veio para a leva).
+PARA: há 6 de metal Incomum na carga (a matéria de uma leva: a pergunta do que forjar); encontro no ermo ou a saída que pausa (a marca de caça aberta:
+  o Mestre lê a ameaça e o jogador escolhe); comando que falha; PAROU do corpo fora do comum; perda de vida; pedido na caixa; notícia que toca Ferord; 4 voltas.
+O dado de cada bloco é o do motor, rolado uma vez; nada aqui rola dado.
+Uso: python3 rotina_grutas_condutor.py"""
+import itertools, json, os, re, subprocess, sys
+
+MOTOR = '/home/user/ferir/motor10'
+PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
+SAIDA = os.path.join(PASTA, 'saidas/d127_grutas.txt')
+sys.path.insert(0, MOTOR); os.chdir(MOTOR)
+META = 6
+VOLTAS = 4
+PALAVRAS = ('Pedra Velha', 'Ribeira da Névoa', 'ferreir', 'forja', 'Simão', 'Filipa', 'Berareu', 'Adelaide', 'Inácio', 'núcleo', 'Grutas do Vento', 'Brejo do Ferro', 'Ferord')
+PAROU_OK = ('no limite das forças', 'acorda com o sono em dia', 'está com fome')
+BENIGNOS = {'producao', 'consumo', 'virada', 'noticia', 'regiao', 'semana', 'trabalhar', 'comer', 'dormir', 'querer', 'descansar', 'habilidade', 'treinar', 'casa',
+            'forjar', 'compra', 'venda', 'missao', 'viajar', 'coletar'}
+
+def roda(args):
+    r = subprocess.run(['python3'] + list(args), capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    with open(SAIDA, 'a', encoding='utf-8') as f: f.write(f"$ python3 {' '.join(args)}\n{out}\n(saída {r.returncode})\n---\n")
+    return r.returncode, out
+
+
+def modulos():
+    import importlib, estado, oficio, mercado, caixa, noticias, missoes
+    for m in (estado, oficio, mercado, caixa, noticias, missoes): importlib.reload(m)
+    return estado, oficio, mercado, caixa, noticias, missoes
+
+
+def carrega():
+    estado, *_ = modulos(); return estado.carrega()
+
+
+def foto():
+    estado, oficio, mercado, caixa, noticias, missoes = modulos()
+    E = estado.carrega(); p = E['gente']['eu']
+    return dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], lugar=p['lugar'], prata=p['moedas'], pv=p['pv'], pvmax=estado.pv_max(p), nivel=p['nivel'],
+                xp=p.get('experiencia') or 0, forja=p['treino'].get('forja'), coleta=(p.get('treino') or {}).get('coleta', 0), carga=dict(p.get('carga') or {}),
+                caixa=caixa.mesa(E), noticias=noticias.mesa(E), missoes=missoes.mesa(E), eventos=E['relogio']['eventos'])
+
+
+def _txt(linha):
+    """o texto da notícia, sem o prefixo da mesa ('- Dia N (de LUGAR): ') e sem o 'dizem que' do boato: a mesma notícia em qualquer lugar"""
+    t = re.sub(r'^- Dia \d+(?: \([^)]*\))?: ', '', linha)
+    return re.sub(r'^dizem que ', '', t)
+
+
+VISTAS = set()
+
+
+def eventos_desde(n):
+    L = []
+    with open(os.path.join(PASTA, 'eventos.jsonl'), encoding='utf-8') as f:
+        for i, l in enumerate(f):
+            if i >= n: L.append(json.loads(l))
+    return L
+
+
+
+def checa(out, args):
+    for pq in re.findall(r'PAROU: ([^\n]+)', out):
+        if not any(ok in pq for ok in PAROU_OK): return f'"{" ".join(args)}" PAROU: {pq}'
+    return None
+
+
+def come():
+    E = carrega(); cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+    rc, out = roda(['ato.py', 'comer'] + (['carga'] if cc >= 1 else []))
+    return None if rc == 0 else f'comer falhou: {out[-300:]}'
+
+
+def ate_8h():
+    """o resto da noite até as 8h, DORMINDO (a revisão do Dia 92: descansar acordado soma sono, e a saída longa precisa sair com sono 0); a cama paga vale
+    um dia, e no chão é de graça. A fome que acorda no meio: come e volta a dormir. O laço para se o relógio não anda."""
+    for _ in range(8):
+        E = carrega(); falta = (2 - E['relogio']['bloco']) % 6; t0 = E['relogio'].get('eventos')
+        if not falta: return None
+        rc, out = roda(['ato.py', 'dormir', str(falta)])
+        if rc != 0: return f'dormir até as 8h falhou: {out[-300:]}'
+        p = checa(out, ['ato.py', 'dormir', str(falta)])
+        if p: return p
+        if 'está com fome' in out:
+            r = come()
+            if r: return r
+        E2 = carrega()
+        if (2 - E2['relogio']['bloco']) % 6 == falta and E2['relogio'].get('eventos') == t0: return f'a noite não anda (bloco {E2["relogio"]["bloco"]})'
+    return 'a noite não chegou às 8h em 8 voltas'
+
+
+def noite():
+    """come, dorme 3 (na cama, se há; senão no chão), e o resto da noite até as 8h"""
+    r = come()
+    if r: return r
+    rc, out = roda(['ato.py', 'dormir', '3'])
+    if rc != 0: return f'dormir falhou: {out[-300:]}'
+    p = checa(out, ['ato.py', 'dormir', '3'])
+    if p: return p
+    if 'está com fome' in out:
+        r = come()
+        if r: return r
+    return ate_8h()
+
+
+
+def olha(antes, log):
+    """o que mudou desde a última foto: para nas coisas que pedem o jogador"""
+    agora = foto(); avisos = []; parar = None
+    if agora['caixa']: parar = 'chegou pedido na caixa: ' + ' | '.join(agora['caixa'][1:])
+    for n in agora['noticias'][1:]:
+        tx = _txt(n)
+        if tx in VISTAS: continue
+        VISTAS.add(tx); avisos.append('notícia: ' + n)
+        if any(w in tx for w in PALAVRAS) and 'conta da história' not in tx and 'cumpriu a missão' not in tx: parar = parar or f'notícia que toca Ferord: {n}'
+    for mm in [m for m in agora['missoes'] if m not in antes['missoes'] and m.startswith('- ')]: avisos.append('missão: ' + mm)
+    for mm in [m for m in antes['missoes'] if m not in agora['missoes'] and m.startswith('- ')]: avisos.append('saiu do quadro: ' + mm)
+    if agora['pv'] < agora['pvmax']: parar = parar or f"Ferord perdeu vida: {agora['pv']}/{agora['pvmax']}"
+    for e in eventos_desde(antes['eventos']):
+        tx = e.get('texto') or ''
+        if e['tipo'] == 'frente': avisos.append(f"(só o Mestre) frente: {tx}")
+        elif e.get('onde') == agora['lugar'] and 'eu' not in (e.get('quem') or []) and e['tipo'] not in BENIGNOS and e['tipo'] != 'rival':
+            avisos.append(f"evento em {agora['lugar']}: {e['tipo']}: {tx}")
+            if e['tipo'] != 'mestre': parar = parar or f"aconteceu em {agora['lugar']}: {e['tipo']}: {tx}"
+        elif e['tipo'] == 'rival' and e.get('onde') == agora['lugar']: avisos.append(f"rival em {agora['lugar']}: {tx}")
+    log.append(f"Dia {antes['dia']} → {agora['dia']}: {agora['lugar']} · prata {antes['prata']} → {agora['prata']} · nível {agora['nivel']} ({agora['xp']} de 100) · forja {agora['forja']} · coleta {agora['coleta']} · carga {agora['carga']}"
+               + ('' if not avisos else '\n    ' + '\n    '.join(avisos)))
+    return agora, parar
+
+
+
+log = []; parar = None
+parar = ate_8h()
+antes = foto()
+VISTAS.update(_txt(n) for n in antes['noticias'][1:])      # o que já estava na mesa não é notícia nova
+log.append(f"início (grutas): Dia {antes['dia']}, bloco {antes['bloco']}, {antes['lugar']} · {antes['prata']} de prata · nível {antes['nivel']} ({antes['xp']} de 100) · coleta {antes['coleta']} · carga {antes['carga']}")
+for volta in range(1, VOLTAS + 1):
+    if parar: break
+    E = carrega(); p = E['gente']['eu']
+    if (p.get('carga') or {}).get('metal:1', 0) >= META: parar = f"há {p['carga']['metal:1']} de metal Incomum na carga: a matéria de uma leva"; break
+    if p['lugar'] != 'ribeira_da_nevoa': parar = f"Ferord não está em Ribeira ({p['lugar']})"; break
+    if E['relogio']['bloco'] != 2: parar = f'a volta {volta} não começa às 8h (bloco {E["relogio"]["bloco"]})'; break
+    rc, o = roda(['ato.py', 'comer'])
+    if rc != 0: parar = f'comer antes do ermo falhou: {o[-200:]}'; break
+    E = carrega(); cc = (E['gente']['eu'].get('carga') or {}).get('comida', 0)
+    if cc < 2:
+        rc, o = roda(['mercado.py', 'comprar', 'comida', str(2 - cc)])
+        if rc != 0: parar = f'a comida do ermo: {o[-200:]}'; break
+    c = E['gente']['eu']['corpo']; log.append(f"  volta {volta}, ao sair: fome {c['fome']}, sono {c['sono']}, cansaço {c['cansaco']}")
+    args = ['caca.py', 'coletar', 'metal:1', 'grutas_do_vento', 'blocos=4']
+    rc, out = roda(args)
+    if rc != 0: parar = f'a coleta falhou: {out[-300:]}'; break
+    E = carrega(); p = E['gente']['eu']
+    log.append('  a coleta: ' + ' / '.join(l.strip() for l in out.splitlines() if l.startswith('#') or 'PAROU' in l or 'volta (' in l))
+    if (p.get('marca') or {}).get('caca'): parar = f'a saída de coleta parou no ermo (volta {volta}): {out[-1500:]}'; break
+    parar = checa(out, args) or noite()
+    if parar: break
+    antes, parar = olha(antes, log)
+else:
+    parar = parar or f'{VOLTAS} voltas feitas'
+E = carrega(); p = E['gente']['eu']
+if not parar and (p.get('carga') or {}).get('metal:1', 0) >= META: parar = f"há {p['carga']['metal:1']} de metal Incomum na carga: a matéria de uma leva"
+print('\n'.join(log)); print('PAROU:', parar)

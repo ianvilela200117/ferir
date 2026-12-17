@@ -1,0 +1,14 @@
+início (bancada): Dia 75, bloco 2 · 164 de prata · forja 240 · o ensino {'mestre': 'simao', 'chave': 'reparo', 'n': 10}
+Dia 75: prata 164 → 169 · forja 243 · o ensino 10 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+Dia 76: prata 169 → 178 · forja 246 · o ensino 10 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+Dia 77: prata 178 → 187 · forja 249 · o ensino 10 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+    notícia: - Dia 78 (de Castro do Sal): Mirys, aventureiro, a Guarda das Sete Pedras, morreu em Castro do Sal (na missão m0038)
+    notícia: - Dia 78: O culto compra a casa velha em Vale do Corvo
+    missão: - m0039 · limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali · 356 de prata · prazo: Dia 105 · de Gilela · contra uma frente
+    evento em Vale do Corvo: frente: a frente f07 (o culto de Moninho) anda ao passo 2: o culto compra a casa velha
+    (só o Mestre) frente: a frente f07 (o culto de Moninho) anda ao passo 2: o culto compra a casa velha
+    (só o Mestre) a frente f07 foi do passo 1 ao 2
+PAROU: notícia que toca Ferord: - Dia 78 (de Castro do Sal): Mirys, aventureiro, a Guarda das Sete Pedras, morreu em Castro do Sal (na missão m0038)
+início (bancada): Dia 78, bloco 2 · 187 de prata · forja 249 · o ensino {'mestre': 'simao', 'chave': 'reparo', 'n': 10}
+Dia 78: prata 187 → 196 · forja 252 · o ensino 10 de 10 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0}
+PAROU: a forja chegou a 250 blocos

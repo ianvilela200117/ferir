@@ -35,8 +35,14 @@ def teto(p, chave): return TT.TALENTO[grau(p, chave)][2]                  # o gr
 
 
 def pede(p, chave, tabela, g):
-    """os blocos que o grau `g` de maestria pede a ESTA pessoa no caminho da chave (a tabela vezes o talento), ou None se o grau passa do teto dela"""
-    return None if g > teto(p, chave) else TT.blocos(tabela[g], grau(p, chave))
+    """os blocos que o grau `g` de maestria pede a ESTA pessoa no caminho da chave (a tabela vezes o talento), ou None se o grau passa do teto dela.
+    (A parte 2, fase 3) A Fome de Crescer: no caminho do desejo aceso, os blocos rendem um degrau de talento acima (nunca além do Prodígio; o teto não muda)"""
+    if g > teto(p, chave): return None
+    gr = grau(p, chave)
+    if p.get('dom_raro') == 'fome_crescer':
+        import dons
+        gr = dons.talento_fome(p, chave, gr)
+    return TT.blocos(tabela[g], gr)
 
 
 def doms(p): d = p.get('dom'); return dict(d) if isinstance(d, dict) else {}       # o dom de verdade

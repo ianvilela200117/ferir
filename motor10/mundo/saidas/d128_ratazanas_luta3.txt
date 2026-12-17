@@ -1,0 +1,25 @@
+  ratazana 2 golpeia Ferord: 20,5 contra 24,5, erra
+  ratazana 2 golpeia Ferord: 18,5 contra 24,5, erra
+  ratazana 3 golpeia Ferord: 11,5 contra 21,5, erra
+  ratazana 3 golpeia Ferord: 28,5 contra 21,5, tronco: 3 (0/116)
+    ▼ Ferord CAI
+
+RODADA 3 · escuro
+A CASA:
+  Ferord                 CAIU     PV    0/116  fôlego  5/9  casa   0 · feridas: braços, braços (grave) · fraquejou · sem a arma
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  4/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   41/42   fôlego  3/9  casa   1 · bicho pequeno
+  ratazana 3             de pé    PV   41/42   fôlego  3/9  casa   1 · bicho pequeno
+  ratazana 4             de pé    PV   30/42   fôlego  3/9  casa   1 · bicho pequeno
+PAROU PORQUE: Ferord caiu
+
+FIM: o outro lado fica com o campo, em 3 rodadas · caíram: Ferord · feridas: Ferord (braços e braços, grave)
+A LUTA VOLTOU AO ESTADO:
+  Ferord: PV 1, 2 feridas novas
+  Ferord está no limite das forças (a luta cansa)
+
+Ferord caiu, e o bicho largou o corpo por morto: volta arrastando-se.
+Ferord volta (2 blocos) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 2 de metal Incomum.
+No caminho: Ferord está com sono.
+Dia 128, manhã (8h) · verão · PV 1/116 · sem fome (fome 3) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 1048 de prata

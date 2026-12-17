@@ -65,6 +65,13 @@ def _arma_de_impacto(E, pid):
 
 
 # ---------- a conta ----------
+def _gato(p, teste):
+    """(a parte 2, fase 3) o VÍCIO DO PÉ DE GATO (manha): +1 para andar escondido"""
+    if teste != 'escondido': return 0
+    import dons
+    return dons.TD.PE_GATO if dons.tem_vicio(p, 'pe_gato') else 0
+
+
 def _povo(p, teste, pedra=False):
     """o +2 do povo no teste do ladino (povos.manha), com o teto por teste (tabelas_povos.MANHA_TETO: o mesmo do Grande Dom), conferido aqui também"""
     import povos
@@ -128,7 +135,7 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=): a conta é de quem chama')
         contra, ferr = c
     atr, soma_mao = TM.TESTES[teste]
-    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + mais
+    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + mais + _gato(p, teste)
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
@@ -152,7 +159,7 @@ def mais_barulhento(E, ids, luz=False):
         p = E['gente'][pid]; mais = TM.ESCONDIDO_LUZ if luz else 0
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) for it in tronco)
-        return p['atributos']['Agilidade'] // 10 + grau(p) + _povo(p, 'escondido') + mais, mais
+        return p['atributos']['Agilidade'] // 10 + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 
@@ -183,7 +190,9 @@ def treino(E, pid, blocos=1):
     if n <= 0: return []
     ef = [['pessoa', pid, 'treino.manha', 'soma', n]]
     g, _ = _chega(p, blocos_de(p) + n, feito_de(p))
-    if g > grau(p): ef.append(['pessoa', pid, 'maestria.manha', 'poe', g])
+    if g > grau(p):
+        import nivel
+        ef.append(['pessoa', pid, 'maestria.manha', 'poe', g]); ef += nivel.grau_novo(E, pid, 'manha', g, ja=ef)      # (a parte 2, fase 3) o grau novo é feito
     return ef
 
 
@@ -194,7 +203,9 @@ def feito(E, pid, cat):
     if cat is None or not isinstance(cat, int) or cat <= feito_de(p): return []
     ef = [['pessoa', pid, 'marca.feito_manha', 'poe', cat]]
     g, _ = _chega(p, blocos_de(p), cat)
-    if g > grau(p): ef.append(['pessoa', pid, 'maestria.manha', 'poe', g])
+    if g > grau(p):
+        import nivel
+        ef.append(['pessoa', pid, 'maestria.manha', 'poe', g]); ef += nivel.grau_novo(E, pid, 'manha', g, ja=ef)      # (a parte 2, fase 3) o grau novo é feito
     return ef
 
 
@@ -203,8 +214,10 @@ def sobe(E, pid):
     import estado
     p = E['gente'][pid]; g, txt = _chega(p, blocos_de(p), feito_de(p))
     if g > grau(p):
-        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.manha', 'poe', g]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[g]} em manha")
-        return f'. MAESTRIA: {T.MAESTRIAS[g]} em manha'
+        import nivel                                       # (a parte 2, fase 3) o grau novo é feito: a experiência, o vício do Treinado
+        gn = nivel.grau_novo(E, pid, 'manha', g); fr_n = nivel.frase(E, pid, gn)      # (o conserto da fase 3) a frase da subida e do dom que acordou
+        estado.aplica(E, 'treinar', [['pessoa', pid, 'maestria.manha', 'poe', g]] + gn, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} chega a {T.MAESTRIAS[g]} em manha")
+        return f'. MAESTRIA: {T.MAESTRIAS[g]} em manha' + (f' ({fr_n})' if fr_n else '')
     return txt
 
 

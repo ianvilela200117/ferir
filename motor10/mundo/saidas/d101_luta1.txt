@@ -1,0 +1,25 @@
+— RODADA 1 —
+  corça 1 avança (2 casas)
+  corça 1 golpeia Ferord mirando a fresta: 0,75 contra 29,5, erra
+  corça 1 golpeia Ferord mirando a fresta: 10,75 contra 29,5, erra
+  Ferord golpeia corça 1: 12,75 contra 28,5, erra
+  Ferord golpeia corça 1: 35,75 contra 28,5, patas de trás: 123 (0/91)
+    ☠ corça 1 MORRE
+    corça 2 FOGE (metade dos seus caiu: 9 contra 26)
+
+RODADA 1 · escuro
+A CASA:
+  Ferord                 de pé    PV  114/114  fôlego  3/9  casa   0
+O OUTRO LADO:
+  corça 1                MORREU   PV    0/91   fôlego  6/10 casa   1 · bicho médio
+  corça 2                fugiu    PV   91/91   fôlego 10/10 casa   3 · bicho médio
+
+FIM: a casa fica com o campo, em 1 rodada · morreram: corça 1 · fugiram: corça 2
+A LUTA VOLTOU AO ESTADO:
+  Ferord: PV 114
+
+A corça morreu: sai da contagem na Charneca dos Sinos.
+A corça fugiu: segue no ermo.
+DESPOJO (Ferord): 4 de comida, 2 de couro Comum, 1 de osso Comum.
+Restam 2 blocos de coleta: `caca.py segue` ou `caca.py volta`.
+Dia 101, madrugada (0h) · verão · PV 114/114 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 8) · fôlego máximo −2 · 316 de prata

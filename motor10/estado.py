@@ -13,12 +13,18 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
     ['lugar', id, campo ou campo.sub, 'soma'|'poe', valor]   um número ou uma marca do lugar (bichos.lobo, coleta.metal:0, oficina, pop); 'soma' nunca abaixo de zero;
                                                      o que é conta (bichos, teto, coleta, coleta_teto, produz, pop, oficina, preparo) só aceita número, na faixa dele
     ['lugar', 'nasce', id, registro]                 um lugar novo (nome; o resto tem padrão). Só em evento "gera" ou "mestre"
-    ['ferida', id, 'abre', parte, grave]  ·  ['ferida', id, 'repousa', n]  ·  ['ferida', id, 'sara', indice]
+    ['ferida', id, 'abre', parte, grave]  ·  ['ferida', id, 'repousa', n]  ·  ['ferida', id, 'repousa', n, indice] (uma ferida só)  ·  ['ferida', id, 'sara', indice]
     ['estoque', lugar, bem, 'soma', valor]
     ['item', id, campo, 'poe'|'soma', valor]         dono · uso · dur
     ['item', 'nasce', registro]                      uma peça nova entra no Livro de Itens (o id sai da sequência); também núcleos (tipo 'nucleo')
     ['item', id, 'onde', 'poe', lugar]  ·  ['item', id, 'solto', 'poe', True|None]  ·  ['item', id, 'sob_medida', 'poe', {dono, grau}]
     ['item', id, 'historia', 'junta', 'texto']  ·  ['item', id, 'some']
+    ['item', id, 'efeito', 'gasta'|'tira', chave]   (a parte 2, fase 1b: o uso do dia gasto, o Imortal; o efeito que sai) · os efeitos de luta pelo catálogo (tabelas_efeitos)
+    ['item', id, 'efeito', 'junta', {chave, cheio?, emprestado?, contra?}]  ·  ['item', id, 'efeitos_livres'|'cheios_livres', 'poe'|'soma', n]      (a parte 2, fase 1a: os efeitos de
+                                                     ferramenta pela porta da força e o teto de efeitos; os campos novos do item: teto_efeitos, cheios_livres, sinete, degrau;
+                                                     a obra aceita o molde: ['obra', 'abre', {..., molde}]. O save de antes passa como está: a peça sem teto_efeitos usa o da categoria;
+                                                     o cheio só com um cheio por escolher; um apelão de regra por peça; e o evento inteiro deixa a peça dentro do teto, contando
+                                                     os efeitos por escolher: a escolha entra como junta + cheios_livres + efeitos_livres −1, no mesmo evento)
     ['obra', 'abre', registro]  ·  ['obra', id, campo, 'soma'|'poe', valor]  ·  ['obra', id, 'fecha']      a obra em andamento (forja de vários dias; a leva da alquimia; a gravação)
   OS DA ETAPA DA MAGIA (a forma exata e o porquê de cada um: projeto/ETAPA_MAGIA.md, seção 7):
     ['pessoa', id, 'talento'|'dom', 'poe', {caminho: grau}] (só em gera, mestre ou talento) · ['pessoa', id, 'inclinacao', 'poe', caminho]
@@ -33,6 +39,13 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
     · ['pessoa', id, 'marca.masmorra', 'poe', {...}] (a descida aberta) · ['item', id, 'talhe', 'poe', 'miúdo' | None] (só armadura: o corpo para que foi feita)
     (os tipos novos de item: gazua, chave; o bem novo: tocha; no lugar: a masmorra e a sala (molde, niveis, entrada, portas, alarme, vagantes, limpa, origem; masmorra, nivel,
     largura, acesa, cat, atento, armadilhas, guardado, segredos, chefe, do_morto), a gente (povos) e o dragão (dragao))
+  OS DA ETAPA FINAL (a região, a gente, a corrida, o medo, a história; a forma exata: projeto/ETAPA_FINAL.md, seções 1 a 3):
+    ['mundo', SECAO, ID, 'poe', registro|None] · ['mundo', SECAO, ID, 'CAMPO', 'poe'|'soma'|'junta', valor] · ['mundo', SECAO, 'junta', valor] (cronica, janela)
+    · ['mundo', SECAO, 'CAMPO', 'poe'|'soma', valor] (meta, ranking, leilao, torneio, oculto, seq): o arquivo novo do save, mundo.json (ausente: o mundo vazio)
+    ['pessoa', id, 'casa'|'pais'|'papel'|'rival', 'poe', valor] (só em gera, mestre; a casa também em heranca) · ['pessoa', id, 'lacos.OUTRO', 'poe', tipo|None]
+    · ['pessoa', id, 'memoria', 'junta', {dia, de, o_que, peso}] · ['pessoa', id, 'fama', 'soma', n] · ['pessoa', id, 'querer'|'guilda', 'poe', valor]
+    · ['pessoa', id, 'herdeiro', 'poe', PID] (herdeiro, mestre) · ['pessoa', id, 'jogador', 'poe', True|None] (só em heranca: o herdeiro assume)
+    (o lugar novo: a estrada, tipo "estrada", com ponta, longe, perigo, bando, passa, fechada; quem viaja leva marca.viagem e está FORA, na estrada)
   QUEM ESTÁ NUMA DESCIDA (marca.masmorra) também está FORA: `fora()` diz a sala onde o grupo está. A morte lá dentro deixa tudo na sala; quem comanda e morre solta quem ia junto.
   A ARMADURA É FEITA PARA UM CORPO (o `talhe`: sem ele, de gente; "miúdo"): a que não serve no corpo do dono não entra em uso. (O `corpo` de uma peça solta é outra coisa: de quem era o morto.)
   A PEÇA MALDITA NÃO SAI: enquanto o dono tem uma maldição andando que veio dela, a peça não sai de uso nem muda de dono. O morto não tem maldição andando
@@ -55,6 +68,24 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
 
 Uso (para olhar): python3 estado.py valida | python3 estado.py eventos [N] | python3 estado.py pessoa ID | python3 estado.py lugar ID
      (o Mestre): python3 estado.py mestre '[["pessoa","eu","moedas","soma",5]]' "achou cinco moedas na estrada"      um evento "mestre", com os efeitos em JSON
+     (o Mestre): python3 estado.py entrada 1a          o evento de ENTRADA de uma fase da parte 2 (DESENHO 9.5), no mesmo commit dela: o marco no save (mundo.oculto)
+     (o Mestre): python3 estado.py entrada 1b          (a fase 1b) o marco e a conversão: o devolve fixo vira %, o sangra vira a Sangria Comum (acima da Comum, fica); o critico_19 fica (a resposta 2a)
+     (o Mestre): python3 estado.py entrada 2           (a fase 2) o marco e as habilidades que a mão e a vida explicam, pela semente, aos rivais e aos nomeados vivos (o personagem não)
+  OS DA PARTE 2, FASE 2 (as habilidades e a fala; DESENHO 9.1 e 9.5; os números no tabelas_habilidades.py):
+    ['pessoa', id, 'habilidade', 'aprende', {chave, origem, grau?}] · ['pessoa', id, 'habilidade', 'esquece', CHAVE]      (o grau ao nascer, só em gera, mestre ou entrada)
+    · ['pessoa', id, 'hab.CHAVE', 'soma', marcas] · ['pessoa', id, 'hab.CHAVE', 'grau', g] (só +1 por evento, um por dia, com as marcas vezes o talento, a mão, o feito, o teto da
+      origem e do talento) · ['pessoa', id, 'hab.CHAVE', 'feito', {dia, como}] · ['pessoa', id, 'hab.CHAVE', 'usada', dia] (a de dia)
+    · ['pessoa', id, 'copia.CHAVE', 'soma', 1] (3 fecha) · ['pessoa', id, 'talho', 'junta', CHAVE_DE_EFEITO] (o livro do Risco do Talho). Os eventos novos: "fala" e "habilidade".
+  OS DA PARTE 2, FASE 3 (os dons e o nível, a variante A; DESENHO 9.1, 9.3 e 9.5; os números no tabelas_dons.py):
+    ['pessoa', id, 'experiencia', 'soma', n] (1 a 100; o evento não deixa passar de 99 sem o ['pessoa', id, 'nivel', 'soma', 1] junto, que tira os 100) · ['pessoa', id, 'pontos', 'soma', ±n]
+    · ['pessoa', id, 'atributos.X', 'soma', n] (o PONTO DE SUBIDA: gasta os pontos, dentro do par do feito que fechou o nível (marca.par), da metade e do teto 100; conta em marca.postos,
+      que a Lei do Valor não vê; no gera, no talento e na entrada, sem pontos: o Sangue Largo de quem nasce) · ['pessoa', id, 'atributos.X', 'poe', v] (só o Mestre: a base, fora da subida)
+    · ['pessoa', id, 'dom_raro', 'poe', CHAVE] (um por pessoa; fora do gera, do talento e do Mestre, só o desperto, com a conta do feito fechada em marca.desperta)
+    · ['pessoa', id, 'dons_feito', 'junta', CHAVE] com ['mundo', 'feitos', CHAVE, 'poe', {quem, dia, ev}] no mesmo evento (até dois; o feito com dono recusa o segundo)
+    · ['pessoa', id, 'juramento', 'poe'|'quebra'|'desfaz', ...] · ['pessoa', id, 'alcunha', 'junta'|'tira', ...] (até 3) · ['pessoa', id, 'vicio', 'poe', [CHAVE, ...]] (os do Treinado, nas vagas)
+    · ['mundo', 'medidas', MEDIDA, 'poe', {valores, lider, desde}]. Os eventos novos: "nivel", "jura", "vicio" e "medida".
+     (o Mestre): python3 estado.py entrada 3           (a fase 3) o marco, os vícios e as alcunhas da gente viva pela semente (experiência 0 no nível que tem), os feitos que a crônica fecha;
+                                                        e, logo depois, o evento "talento": o dom raro de quem já existe (rolagem oculta, pela semente)
 """
 import copy, hashlib, json, os, random, sys
 import tabelas as T
@@ -63,9 +94,9 @@ import tabelas_bichos as TB
 import tabelas_talento as TT
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-ARQS = ('relogio', 'lugares', 'gente', 'itens', 'turno')
+ARQS = ('relogio', 'lugares', 'gente', 'itens', 'turno', 'mundo')        # mundo: o arquivo da etapa final (ausente no save antigo: o mundo vazio)
 PARTES_VESTE = ('arma', 'arma2', 'escudo', 'veste', 'foco', 'pescoco')
-TIPOS_ITEM = ('arma', 'armadura', 'escudo', 'nucleo', 'foco', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave')      # os tipos do Livro de Itens (foco a escrito: etapa da magia; gazua e chave: etapa 4b)
+TIPOS_ITEM = ('arma', 'armadura', 'escudo', 'nucleo', 'foco', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave', 'ferramenta')      # os tipos do Livro de Itens (foco a escrito: etapa da magia; gazua e chave: etapa 4b)
 USO_DO_TIPO = dict(arma='arma', arma2='arma', escudo='escudo', veste='armadura', foco='foco', pescoco='amuleto')     # onde cada uso pede que tipo de peça
 COM_ENCANTO = ('arma', 'armadura', 'escudo')        # as peças que levam encanto (o foco e o amuleto já são magia)
 TALENTO_EVENTOS = ('gera', 'mestre', 'talento')     # só nestes eventos se grava o talento e o dom (o talento já rolado, só em "mestre")
@@ -78,15 +109,17 @@ def pasta(): return os.environ.get('MOTOR10_MUNDO') or os.path.join(AQUI, 'mundo
 def carrega():
     p = pasta()
     if not os.path.exists(os.path.join(p, 'relogio.json')): sys.exit(f'não há mundo em {p} (falta o relogio.json)')
-    E = {k: json.load(open(os.path.join(p, k + '.json'), encoding='utf-8')) for k in ARQS}
+    E = {k: json.load(open(os.path.join(p, k + '.json'), encoding='utf-8')) for k in ARQS if k != 'mundo' or os.path.exists(os.path.join(p, k + '.json'))}
+    E.setdefault('mundo', {})                               # o save de antes da etapa final não tem o mundo.json: o mundo vazio
     E['_novos'] = []
     return E
 
 
 def grava(E):
     """escreve o estado inteiro (cada arquivo de uma vez, por troca) e junta os eventos novos ao histórico"""
-    p = pasta(); os.makedirs(p, exist_ok=True)
+    p = pasta(); os.makedirs(p, exist_ok=True); E.setdefault('mundo', {})
     for k in ARQS:
+        if k == 'mundo' and not E['mundo'] and not os.path.exists(os.path.join(p, 'mundo.json')): continue      # o save antigo segue sem o arquivo novo enquanto o mundo estiver vazio
         tmp = os.path.join(p, k + '.json.tmp')
         json.dump(E[k], open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         os.replace(tmp, os.path.join(p, k + '.json'))
@@ -99,7 +132,7 @@ def grava(E):
 def novo(semente=1):
     """um estado vazio (o gerador e as provas partem daqui)"""
     return dict(relogio=dict(semente=semente, dia=1, bloco=2, eventos=0), lugares={}, gente={}, itens=dict(seq=0, itens={}, oseq=0, obras={}),
-                turno=dict(n=1, aberto=dict(dia=1, bloco=2), dados=[], lutas=[], perguntas=[], respondidas=[], notas=[]), _novos=[])
+                turno=dict(n=1, aberto=dict(dia=1, bloco=2), dados=[], lutas=[], perguntas=[], respondidas=[], notas=[]), mundo={}, _novos=[])
 
 
 # ---------- o tempo e o acaso do mundo ----------
@@ -115,6 +148,67 @@ def sorte(E, chave):
     return random.Random(int.from_bytes(h[:8], 'big'))
 
 
+ENTRADAS = {'1a': 'a faixa da forja e os efeitos de ferramenta (a parte 2). Nada a converter: a peça de antes, sem teto_efeitos, usa o da categoria, '
+                  'e as duas peças com efeito de hoje cabem nos tetos novos',
+            '1b': 'a base da luta e os efeitos de item (a parte 2). O devolve fixo vira o % da categoria; o sangra vira a Sangria Comum (na peça Comum, a chave nova; acima, fica o de antes); o derruba segue, e entra no calejo de pernas; '
+                  'o critico_19 fica na peça que já o tem (a resposta 2a: o que nasceu, nasceu); as armas e armaduras da 1a escolhem do catálogo de luta',
+            '2': 'as habilidades e o teste de fala (a parte 2). Os rivais e os nomeados vivos recebem, pela semente, as habilidades que a mão e a vida explicam; o personagem, nenhuma (a primeira nasce em cena)',
+            '3': 'os dons e o nível (a parte 2, a variante A). A gente viva recebe, pela semente, os vícios de ofício e as alcunhas (e a jura, em 1 de cada 100 dos que lutam); o personagem, o vício do caminho em que é Treinado; '
+                 'todos começam com experiência 0 no nível que têm (o que já fizeram não conta para trás); os feitos primeiros que a crônica fecha entram no mundo'}      # (DESENHO 9.5) o evento de ENTRADA de cada fase, no mesmo commit dela
+
+
+def entrada(E, fase):
+    """(a parte 2, DESENHO 9.5) o evento de ENTRADA da fase: o marco, no save, de quando a regra dela passou a valer (mundo.oculto['entrada/FASE'] = o dia; no oculto, e não no
+    meta, porque o meta diz se o mundo tem região). A fase que converte algo junta aqui os efeitos dela; a 1a não converte nada. Uma vez só: a segunda não muda nada e não
+    entra no registro (devolve None)."""
+    if fase not in ENTRADAS: sys.exit(f'não há entrada da fase "{fase}" (as que há: {", ".join(ENTRADAS)})')
+    if ((E.get('mundo') or {}).get('oculto') or {}).get(f'entrada/{fase}') is not None: return None
+    ef = [['mundo', 'oculto', f'entrada/{fase}', 'poe', E['relogio']['dia']]]
+    if fase == '1b': ef += converte_1b(E)
+    if fase == '2':
+        import habilidade
+        ef += habilidade.entrada(E)
+    if fase == '3':
+        import dons
+        ef += dons.entrada(E)
+    ev = aplica(E, 'entrada', ef, texto=f'a entrada da fase {fase}: {ENTRADAS[fase]}')
+    if fase == '3' and ev:                                  # (9.5) o dom raro de quem já existe: o evento "talento", logo depois (rolagem oculta, pela semente; rolar de novo não muda nada)
+        import dons
+        ev = dict(ev, talento=dons.talento(E))              # (uma cópia: o evento do registro fica como foi gravado)
+    return ev
+
+
+def converte_1b(E):
+    """(a parte 2, fase 1b; DESENHO 3.7) o que a entrada da 1b converte nas peças do mundo, efeito por efeito (o marco da entrada vai antes, no mesmo evento: daí a validação já
+    é a nova): o `devolve N` fixo vira o Devolve (o % da categoria); o `sangra` vira a SANGRIA COMUM (3.7.3: a ferida sangra 5 rodadas): na peça Comum, a chave `sangria`, que é
+    isso mesmo; na peça acima da Comum a chave `sangria` daria a Sangria da categoria dela (os filetes, mais forte que o de antes), e por isso o `sangra` FICA, como o critico_19:
+    é a Sangria Comum de antes, na peça que já o tem, e nenhuma peça nova o ganha. O `derruba` segue como está (a luta o põe no calejo de pernas); o `critico_19` fica (a
+    resposta 2a). A peça Comum que já tinha os dois (o sangra e a Sangria) perde só o de antes."""
+    ef = []
+    for iid, it in sorted(E['itens']['itens'].items()):
+        efs = [e for e in it.get('efeitos') or [] if isinstance(e, dict)]; tem_ = {e.get('chave') for e in efs}
+        for e in efs:
+            if e.get('chave') == 'devolve' and 'valor' in e: ef += [['item', iid, 'efeito', 'tira', 'devolve'], ['item', iid, 'efeito', 'junta', {'chave': 'devolve'}]]
+            elif e.get('chave') == 'sangra' and it.get('cat') == 0:
+                ef.append(['item', iid, 'efeito', 'tira', 'sangra'])
+                if 'sangria' not in tem_: ef.append(['item', iid, 'efeito', 'junta', {'chave': 'sangria'}])
+        if ef and ef[-1][1] == iid: ef.append(['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: a regra nova da luta (a fase 1b) converteu os efeitos de antes"])
+    return ef
+
+
+def legado_1b(E):
+    """(a transição da fase 1b, DESENHO 3.7 e 9.5) a validação ainda aceita os efeitos de antes que a entrada converte (o devolve fixo, o sangra da peça Comum)? Até o evento de
+    entrada da 1b (o critico_19 e o sangra acima da Comum ficam sempre, só na peça que já os tem)"""
+    return ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/1b') is None
+
+
+def sorte_fixa(E, chave):
+    """o acaso do mundo que NÃO muda com o dia (a parte 2, fase 1a: o jeito de um ferreiro, a ordem dos efeitos de uma peça): sai só da semente e da chave.
+    Mesma semente, mesma escolha, em qualquer dia (o `sorte` de cima muda a cada bloco: o jeito de uma pessoa não pode mudar)."""
+    h = hashlib.sha256(f"{E['relogio']['semente']}|{chave}".encode()).digest()
+    return random.Random(int.from_bytes(h[:8], 'big'))
+
+
 def eu(E):
     """o id do personagem do jogador"""
     return next((k for k, p in E['gente'].items() if p.get('jogador')), None)
@@ -127,7 +221,26 @@ def fora(E, pid):
     s = (E['gente'][pid].get('marca') or {}).get('caca')
     if isinstance(s, dict) and s.get('ermo') in E['lugares']: return s['ermo']
     d = descida(E, pid)
-    return d['sala'] if d else None
+    if d: return d['sala']
+    v = viagem(E, pid)
+    return v['estrada'] if v else None
+
+
+def viajante(E, pid):
+    """o id de quem comanda a viagem aberta em que a pessoa está (ela mesma, se comanda), ou None (etapa final: marca.viagem; quem vai junto tem {"de": quem comanda})"""
+    p = E['gente'].get(pid) if isinstance(pid, str) else None
+    v = (p.get('marca') or {}).get('viagem') if isinstance(p, dict) and isinstance(p.get('marca'), dict) else None
+    if not isinstance(v, dict): return None
+    if v.get('de') is None: return pid if isinstance(E['lugares'].get(v.get('estrada')), dict) else None
+    q = E['gente'].get(v['de']) if isinstance(v['de'], str) else None
+    vq = (q.get('marca') or {}).get('viagem') if isinstance(q, dict) and isinstance(q.get('marca'), dict) else None
+    return v['de'] if isinstance(vq, dict) and vq.get('de') is None and isinstance(E['lugares'].get(vq.get('estrada')), dict) else None
+
+
+def viagem(E, pid):
+    """a viagem aberta em que a pessoa está: o registro de quem comanda (marca.viagem: "estrada", "sai", "para", "feitos", "longe", "com", "fase"...), ou None"""
+    k = viajante(E, pid)
+    return E['gente'][k]['marca']['viagem'] if k else None
 
 
 def quem_desce(E, pid):
@@ -213,8 +326,10 @@ def luta_diz(E):
     if not arq: return None
     dono = next((k for k, p in E['gente'].items() if isinstance(p, dict) and isinstance((p.get('marca') or {}).get('caca'), dict) and p['marca']['caca'].get('luta') == arq), None)
     desce = None if dono else next((k for k, p in E['gente'].items() if isinstance(p, dict) and isinstance((p.get('marca') or {}).get('masmorra'), dict) and p['marca']['masmorra'].get('luta') == arq), None)
-    quem = f' quem={dono or desce}' if (dono or desce) and (dono or desce) != eu(E) else ''
-    if desce: acaba, solta = f'`masmorra.py luta "Nome: ordem"{quem}`', f'`masmorra.py larga "por quê"{quem}`'
+    anda = None if dono or desce else next((k for k, p in E['gente'].items() if isinstance(p, dict) and isinstance((p.get('marca') or {}).get('viagem'), dict) and p['marca']['viagem'].get('luta') == arq), None)
+    quem = f' quem={dono or desce or anda}' if (dono or desce or anda) and (dono or desce or anda) != eu(E) else ''
+    if anda: acaba, solta = f'`viagem.py luta "Nome: ordem"{quem}`', f'`viagem.py larga "por quê"{quem}`'
+    elif desce: acaba, solta = f'`masmorra.py luta "Nome: ordem"{quem}`', f'`masmorra.py larga "por quê"{quem}`'
     elif dono: acaba, solta = f'`caca.py luta "Nome: ordem"{quem}`', f'`caca.py larga "por quê"{quem}`'
     else: acaba, solta = f'`ato.py luta roda {arq} "Nome: ordem"`', f'`ato.py luta larga {arq} "por quê"`'
     return f"há uma luta aberta ({arq}): enquanto ela não acabar, nada mais anda no mundo. Para seguir a luta: {acaba}. Se o arquivo se perdeu ou a cena mudou, o Mestre a solta: {solta}."
@@ -229,7 +344,7 @@ def sem_luta(E):
 def _nota_da_luta(E, efeitos):
     """os efeitos são só a nota da saída de caça (ou da descida, etapa 4b) dizendo que ela está NAQUELA luta aberta? (é o que se escreve logo ao abrir a luta: não mexe em tempo, prata nem peça)"""
     abertas = [l['arq'] for l in E['turno'].get('lutas', []) if not l.get('fim')]
-    return bool(efeitos) and all(isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in ('marca.caca', 'marca.masmorra') and ef[3] == 'poe' and isinstance(ef[4], dict)
+    return bool(efeitos) and all(isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in ('marca.caca', 'marca.masmorra', 'marca.viagem') and ef[3] == 'poe' and isinstance(ef[4], dict)
                                  and ef[4].get('fase') == 'luta' and ef[4].get('luta') in abertas for ef in efeitos)
 
 
@@ -239,6 +354,7 @@ def presente(E, pid, o_que='agir aqui'):
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {morte_diz(E, p)}")
     sem_luta(E)
     f = fora(E, pid)
+    if f and viajante(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na viagem (a viagem está aberta): não pode {o_que}. `viagem.py ver` diz o que há à frente; `viagem.py segue` continua o caminho.")
     if f and quem_desce(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na descida (a descida está aberta): não pode {o_que}. `masmorra.py ver` diz onde o grupo está; `masmorra.py sair` volta para casa.")
     if f: sys.exit(f"{p['nome']} está fora, {em(E, f)} (a saída está aberta): não pode {o_que}. `caca.py ver` diz o que há à frente; `caca.py volta` fecha a saída.")
     em_cena(E, pid)
@@ -394,6 +510,10 @@ def _lugar_erro(E, raiz, sub, val):
     if raiz == 'perigo': return None if _int(val) and 1 <= val <= M.PERIGO_MAX else f'o perigo vai de 1 a {M.PERIGO_MAX}'
     if raiz == 'vizinhos': return None if isinstance(val, list) and all(v in E['lugares'] for v in val) else 'os vizinhos são uma lista de lugares que existem'
     if raiz == 'cama': return None if isinstance(val, bool) else 'a cama é sim ou não'
+    if raiz == 'ponta': return None if isinstance(val, list) and len(val) == 2 and val[0] != val[1] and all(v in E['lugares'] for v in val) else 'a ponta da estrada são dois lugares que existem, diferentes'
+    if raiz == 'bando': return None if _int(val) and val >= 0 else 'o bando da estrada é um número inteiro de zero para cima'
+    if raiz == 'passa': return None if val is None or val in E['lugares'] else 'a estrada passa por um lugar que existe (um ermo), ou nada'
+    if raiz == 'fechada': return None if val is None or (isinstance(val, dict) and isinstance(val.get('por'), str)) else 'a estrada fechada diz {por: quem ou o quê, dia}, ou nada'
     return None
 
 
@@ -513,6 +633,8 @@ def _morre(E, pid):
     p = E['gente'][pid]; lid = onde(E, pid); l = E['lugares'][lid]; dia = E['relogio']['dia']
     p['morte'] = dict(dia=dia, bloco=E['relogio']['bloco'], onde=lid, prata=p['moedas'] if _int(p.get('moedas')) and p['moedas'] > 0 else 0,
                       carga={b: q for b, q in (p.get('carga') or {}).items() if _num(q) and q > 0})       # o que ele deixou (a MESA de quem morreu diz); save antigo: sem estes dois campos, não se diz quanto
+    vestia = [i for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('uso')]
+    if vestia and (E.get('mundo') or {}).get('meta'): p['morte']['vestia'] = vestia      # o que estava em uso (etapa final, só no mundo com região: o nêmesis fica com isto)
     if p.get('maldicoes'): p['morte']['maldicoes'] = p['maldicoes']; p['maldicoes'] = []       # o morto não tem maldição andando: ficam escritas na morte dele
     for oid in [k for k, o in E['itens'].get('obras', {}).items() if o.get('quem') == pid]: del E['itens']['obras'][oid]
     for it in E['itens']['itens'].values():
@@ -534,6 +656,12 @@ def _morre(E, pid):
         for q in E['gente'].values():
             dq = (q.get('marca') or {}).get('masmorra') if isinstance(q, dict) and isinstance(q.get('marca'), dict) else None
             if isinstance(dq, dict) and dq.get('de') == pid: q['marca'].pop('masmorra')
+    v = (p.get('marca') or {}).get('viagem')                 # A VIAGEM (etapa final): quem ia junto e morre sai dela; quem comanda e morre solta quem ia junto (cena do Mestre);
+    if isinstance(v, dict) and v.get('de') is not None: p['marca'].pop('viagem')        # a viagem de quem comandava fica escrita, para a viagem.py fazer as contas
+    elif isinstance(v, dict):
+        for q in E['gente'].values():
+            vq = (q.get('marca') or {}).get('viagem') if isinstance(q, dict) and isinstance(q.get('marca'), dict) else None
+            if isinstance(vq, dict) and vq.get('de') == pid: q['marca'].pop('viagem')
 
 
 def _nasce_pessoa(E, ef):
@@ -553,7 +681,7 @@ def _nasce_pessoa(E, ef):
     if not isinstance(ca, dict) or any(not _num(v) or v <= 0 for v in ca.values()): return _erro(ef, 'a carga é {bem: quanto}, acima de zero')
     if not _int(mo) or mo < 0: return _erro(ef, 'a prata é um número inteiro de zero para cima')
     if r.get('jogador') and any(q.get('jogador') for q in E['gente'].values()): return _erro(ef, 'já há um personagem do jogador')
-    ruins = [k for k in r if k not in ('nome', 'nivel', 'atributos', 'lugar', 'grau_oficio', 'maestria', 'treino', 'carga', 'moedas', 'jogador', 'marca', 'sobre') + NASCE_MAGIA + PESSOA_4B]
+    ruins = [k for k in r if k not in ('nome', 'nivel', 'atributos', 'lugar', 'grau_oficio', 'maestria', 'treino', 'carga', 'moedas', 'jogador', 'marca', 'sobre', 'lacos') + NASCE_MAGIA + PESSOA_4B + NASCE_REGIAO + NASCE_DONS]
     if ruins: return _erro(ef, f'a pessoa não tem o campo "{ruins[0]}"')
     p = dict(nome=r['nome'], lugar=r['lugar'], grau_oficio=of, nivel=r['nivel'], atributos={a: at[a] for a in T.ATRIBUTOS}, maestria=dict(ma), treino=dict(tr), moedas=mo,
              corpo={m: 0 for m in M.MEDIDORES}, pv=0, feridas=[], estado='vivo', marca=copy.deepcopy(r.get('marca') or {}), carga=dict(ca))
@@ -570,6 +698,19 @@ def _nasce_pessoa(E, ef):
             if e: return _erro(ef, e)
             p[k] = r[k]
     if r.get('sobre'): p['sobre'] = str(r['sobre'])
+    for k in NASCE_REGIAO:                                  # a etapa final: a casa, os pais, o papel, a guilda, o rival, a fama, a memória
+        if r.get(k) is not None:
+            e = _regiao_erro(E, pid, p, k, r[k])
+            if e: return _erro(ef, e)
+            p[k] = copy.deepcopy(r[k])
+    if r.get('lacos'):
+        if not isinstance(r['lacos'], dict) or any(k not in E['gente'] or v not in M.LACOS for k, v in r['lacos'].items()): return _erro(ef, f'os laços são {{pessoa que existe: um de {", ".join(M.LACOS)}}}')
+        p['lacos'] = dict(r['lacos'])
+    for k in NASCE_DONS:                                    # (a parte 2, fase 3) o dom raro de quem nasce (pela semente), a experiência, os vícios, as alcunhas, a jura
+        if r.get(k) is not None:
+            e = _dons_erro(E, p, k, r[k])
+            if e: return _erro(ef, e)
+            p[k] = copy.deepcopy(r[k])
     E['gente'][pid] = p
 
 
@@ -604,6 +745,9 @@ def _um(E, ef):
         if not p: return _erro(ef, f'não há a pessoa "{pid}"')
         if not isinstance(campo, str): return _erro(ef, 'o campo é um nome')
         raiz, _, sub = campo.partition('.')
+        if campo in PESSOA_REGIAO or raiz == 'lacos': return _pessoa_regiao(E, pid, p, campo, raiz, sub, op, val, ef)
+        if campo in ('habilidade', 'talho') or raiz in ('hab', 'copia'): return _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 2) as habilidades
+        if campo in PESSOA_DONS or raiz == 'atributos': return _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 3) os dons e o nível
         if campo in PESSOA_MAGIA: return _pessoa_magia(E, pid, p, campo, op, val, ef)
         if campo in PESSOA_4B:
             if op != 'poe': return _erro(ef, f'"{campo}" só aceita "poe"')
@@ -615,6 +759,7 @@ def _um(E, ef):
         if raiz == 'carga':
             if not sub or op != 'soma' or not _int(val): return _erro(ef, "a carga muda por ['pessoa', id, 'carga.BEM', 'soma', número inteiro]")
             if not bem_conhecido(sub): return _erro(ef, f'não se carrega "{sub}" (carregam-se: {", ".join(M.BENS)}; e a matéria com a categoria, de 0 a {M.MATERIA_ATE}: metal:0, couro:1...)')
+            if val > 0 and p['estado'] == 'morto': return _erro(ef, f'{p["nome"]} morreu: não recebe carga (quem morre não fica com nada)')
             d = p.setdefault('carga', {}); q = d.get(sub, 0) + val
             if q < 0: return _erro(ef, f'{p["nome"]} só carrega {d.get(sub, 0)} de {sub}')
             if q: d[sub] = q
@@ -622,12 +767,15 @@ def _um(E, ef):
             return
         if raiz in ('treino', 'maestria', 'marca'):
             if not sub: return _erro(ef, f'"{raiz}" pede o nome depois do ponto (treino.espada)')
-            if raiz == 'marca' and sub in ('caca', 'masmorra') and op == 'poe' and val is not None:      # UMA SAÍDA E UMA DESCIDA NÃO ANDAM JUNTAS (etapa 4b)
-                outra = 'masmorra' if sub == 'caca' else 'caca'
-                if isinstance((p.get('marca') or {}).get(outra), dict): return _erro(ef, f"{p['nome']} já está n{'a descida' if outra == 'masmorra' else 'uma saída ao ermo'} aberta: feche-a antes")
+            if raiz == 'marca' and sub in ('caca', 'masmorra', 'viagem') and op == 'poe' and val is not None:      # UMA SAÍDA, UMA DESCIDA E UMA VIAGEM NÃO ANDAM JUNTAS (etapas 4b e final)
+                for outra in [x for x in ('caca', 'masmorra', 'viagem') if x != sub]:
+                    if isinstance((p.get('marca') or {}).get(outra), dict): return _erro(ef, f"{p['nome']} já está n{dict(masmorra='a descida', caca='uma saída ao ermo', viagem='a viagem')[outra]} aberta: feche-a antes")
                 if sub == 'masmorra':
                     e = _descida_erro(E, val, pid)
                     if e: return _erro(ef, f'a descida (marca.masmorra) {e}')
+                if sub == 'viagem':
+                    e = _viagem_erro(E, val, pid)
+                    if e: return _erro(ef, f'a viagem (marca.viagem) {e}')
             if raiz != 'marca' and sub not in T.FAMILIAS and sub not in M.OFICIOS: return _erro(ef, f'arma ou ofício desconhecido: "{sub}"')
             if raiz != 'marca' and not _num(val): return _erro(ef, f'"{campo}" é um número')
             d = p.setdefault(raiz, {})
@@ -653,11 +801,16 @@ def _um(E, ef):
             if val not in M.SALARIO: return _erro(ef, f'grau de ofício desconhecido: "{val}" (os que há: {", ".join(M.SALARIO)})')
             p['grau_oficio'] = val
         elif campo in M.MEDIDORES: p['corpo'][campo] = max(0, min(M.MED_MAX, p['corpo'][campo] + val))
+        elif campo == 'nivel':                              # (a parte 2, fase 3) o nível que sobe tira os 100 da experiência que o fecharam (a variante A)
+            if not _int(val) or p['nivel'] + val < 1: return _erro(ef, 'o nível é um número inteiro, de 1 para cima')
+            p['nivel'] += val; x = p.get('experiencia') or 0
+            if val > 0 and _int(x) and x >= _tdn().XP_NIVEL: p['experiencia'] = x - _tdn().XP_NIVEL * min(val, x // _tdn().XP_NIVEL)
         elif campo == 'pv':
             p['pv'] = max(0, min(pv_max(p), p['pv'] + val))
             if p['pv'] >= pv_max(p): p.pop('funda', None)        # a ferida funda some quando o PV enche
         elif campo == 'moedas':
             if not _int(val): return _erro(ef, 'a prata é inteira')
+            if val > 0 and p['estado'] == 'morto': return _erro(ef, f'{p["nome"]} morreu: não recebe prata (quem morre não fica com nada)')
             if p['moedas'] + val < 0: return _erro(ef, f'{p["nome"]} tem {p["moedas"]} de prata e não paga {-val}')
             p['moedas'] += val
         else: p[campo] += val
@@ -671,10 +824,13 @@ def _um(E, ef):
         if ef[2] == 'repousa' and len(ef) == 4 and _num(ef[3]):
             for f in p['feridas']: f['repouso'] += ef[3]
             return
+        if ef[2] == 'repousa' and len(ef) == 5 and _num(ef[3]) and ef[3] >= 0:      # (a parte 2, fase 2) o repouso numa ferida só (o Ferro em Brasa fora da luta)
+            if not _int(ef[4]) or not 0 <= ef[4] < len(p['feridas']): return _erro(ef, 'não há essa ferida')
+            p['feridas'][ef[4]]['repouso'] += ef[3]; return
         if ef[2] == 'sara' and len(ef) == 4:
             if not _int(ef[3]) or not 0 <= ef[3] < len(p['feridas']): return _erro(ef, 'não há essa ferida')
             p['feridas'].pop(ef[3]); return
-        return _erro(ef, "use ['ferida', id, 'abre', parte, grave], ['ferida', id, 'repousa', n] ou ['ferida', id, 'sara', indice]")
+        return _erro(ef, "use ['ferida', id, 'abre', parte, grave], ['ferida', id, 'repousa', n[, indice]] ou ['ferida', id, 'sara', indice]")
     if v == 'maldicao': return _maldicao(E, ef)
     if v == 'lugar' and len(ef) > 1 and ef[1] == 'nasce': return _nasce_lugar(E, ef)
     if v == 'lugar':
@@ -704,6 +860,7 @@ def _um(E, ef):
             if not isinstance(o, dict) or o.get('quem') not in E['gente']: return _erro(ef, 'a obra pede um registro com "quem" (uma pessoa que existe)')
             if o.get('lugar') not in E['lugares']: return _erro(ef, 'a obra pede o "lugar" onde está a bancada (um lugar que existe)')
             if not _num(o.get('pede')) or o['pede'] < 1 or not _num(o.get('blocos', 0)) or not 0 <= o.get('blocos', 0) <= o['pede']: return _erro(ef, 'a obra pede "pede" (blocos, 1 ou mais) e "blocos" entre zero e isso')
+            if o.get('molde') is not None and not _molde_obra_ok(o['molde']): return _erro(ef, 'o molde da obra (a parte 2, fase 1a) é a chave de um efeito do catálogo (o molde de mestre: molde=CHAVE)')
             E['itens']['oseq'] = E['itens'].get('oseq', 0) + 1; o['id'] = f"o{E['itens']['oseq']:04d}"; o.setdefault('blocos', 0); o.setdefault('dia', E['relogio']['dia']); O[o['id']] = o; return
         o = O.get(ef[1]) if len(ef) > 2 and isinstance(ef[1], str) else None
         if not o: return _erro(ef, 'não há essa obra')
@@ -737,8 +894,10 @@ def _um(E, ef):
         it = copy.deepcopy(ef[2])
         if not isinstance(it, dict) or it.get('tipo') not in TIPOS_ITEM or 'dur' not in it or 'cat' not in it or not it.get('nome'): return _erro(ef, 'o registro tem de sair do itens.item() (ou ser um núcleo: tipo, cat, nome, dur)')
         if not _int(it['cat']) or not 0 <= it['cat'] < len(T.CATS): return _erro(ef, f'categoria fora da tabela: {it["cat"]} (vai de 0, Comum, a {len(T.CATS) - 1})')
-        e = _item_magia_erro(it) or _item4b_erro(it)
+        e = _item_magia_erro(it, legado_1b(E)) or _item4b_erro(it) or _item_hab_erro(it)
         if e: return _erro(ef, e)
+        if any(isinstance(x, dict) and x.get('chave') in ('critico_19', 'sangra') for x in it.get('efeitos') or []):       # (fase 1b) a peça nova segue o catálogo, antes ou depois da entrada (a resposta 2a)
+            return _erro(ef, 'o efeito de antes (o critico_19, o sangra) não nasce em peça nova: fica só na peça que já o tem (a resposta 2a: o que nasceu, nasceu), e a peça nova leva o Crítico pela categoria ou a Sangria')
         if not (isinstance(it['dur'], list) and len(it['dur']) == 2 and all(_int(x) for x in it['dur']) and 0 <= it['dur'][0] <= it['dur'][1]): return _erro(ef, 'a durabilidade é [quanto tem, quanto cabe]')
         if it.get('dono') is not None and it['dono'] not in E['gente']: return _erro(ef, f'não há a pessoa "{it["dono"]}"')
         if it.get('dono') is not None and E['gente'][it['dono']]['estado'] != 'vivo': return _erro(ef, f'{E["gente"][it["dono"]]["nome"]} morreu: não recebe peça')
@@ -759,9 +918,17 @@ def _um(E, ef):
         if campo in ('dono', 'uso') and op == 'poe' and it.get(campo) and val != it.get(campo) and _presa(E, it):
             return _erro(ef, f'a mão não larga {it["nome"]}: a maldição que veio dela anda em {E["gente"][it["dono"]]["nome"]} (quebre-a antes, no mesmo evento)')
         if campo == 'encanto': return _encanto(E, it, op, val, ef)
+        if campo in ('tecnica', 'legado') and op == 'poe':     # (a parte 2, fase 2) o escrito da técnica; a peça, o caderno ou a ferramenta de um mestre morto
+            x = dict(it); x[campo] = val
+            if val is None: x.pop(campo, None)
+            e = _item_hab_erro(x)
+            if e: return _erro(ef, e)
+            if val is None: it.pop(campo, None)
+            else: it[campo] = copy.deepcopy(val)
+            return
         if campo in ('maldita', 'benta', 'veneno') and op == 'poe':
             if val is None: it.pop(campo, None); return
-            x = dict(it); x[campo] = val; e = _item_magia_erro(x)
+            x = dict(it); x[campo] = val; e = _item_magia_erro(x, legado_1b(E))
             if e: return _erro(ef, e)
             it[campo] = copy.deepcopy(val); return
         if campo == 'dono' and op == 'poe':
@@ -794,6 +961,39 @@ def _um(E, ef):
             else: it['talhe'] = val
             return
         if campo == 'historia' and op == 'junta': it.setdefault('historia', []).append(str(val)); return
+        if campo == 'efeito' and op == 'junta':              # (a etapa dos efeitos) um efeito novo na peça: {chave, cheio?, emprestado?, contra?} (de ferramenta e, da fase 1b, de luta: o catálogo)
+            import itens as IT
+            if not isinstance(val, dict) or val.get('chave') not in IT.EFEITOS: return _erro(ef, f'o efeito é {{chave, cheio?, emprestado?, contra?}}, com a chave de um dos que há ({", ".join(IT.EFEITOS)})')
+            if it['tipo'] not in IT.EFEITOS[val['chave']][1]: return _erro(ef, f'o efeito "{val["chave"]}" não vale em {it["tipo"]} (vale em: {", ".join(IT.EFEITOS[val["chave"]][1])})')
+            if any(isinstance(e, dict) and e.get('chave') == val['chave'] for e in it.get('efeitos') or []): return _erro(ef, f'{it["nome"]} já tem o efeito "{val["chave"]}"')
+            e = _efeito_erro(it, val, novo=True, legado=legado_1b(E))
+            if e: return _erro(ef, e)
+            it.setdefault('efeitos', []).append(copy.deepcopy(val)); return
+        if campo == 'efeito' and op in ('gasta', 'tira'):    # (fase 1b, 9.5) gasta: marca um uso do dia (o Imortal: um por dia; recusa se o dia já não dá) · tira: o efeito sai (o erro desfeito; na fase 5, o vidro partido, a Sede quebrada)
+            import tabelas_efeitos as TE
+            i = next((n for n, e in enumerate(it.get('efeitos') or []) if isinstance(e, dict) and e.get('chave') == val), None)
+            if i is None: return _erro(ef, f'{it["nome"]} não tem o efeito "{val}"')
+            if op == 'tira': it['efeitos'].pop(i); return
+            x = it['efeitos'][i]
+            if (TE.EFEITOS.get(val) or {}).get('usos') != 'dia': return _erro(ef, f'"{val}" não tem uso do dia (o Imortal tem um por dia; o que é por luta não volta ao estado)')
+            g = x.get('gasto') if isinstance(x.get('gasto'), dict) else None; dia = E['relogio']['dia']
+            if g and g.get('dia') == dia: return _erro(ef, f'o {TE.EFEITOS[val]["nome"]} de {it["nome"]} já foi gasto hoje (um por dia)')
+            x['gasto'] = dict(dia=dia, n=1); return
+        if campo == 'efeitos_livres' and op in ('poe', 'soma'):     # os efeitos que a faixa (ou a obra-prima) ainda deixa escolher
+            q = (val if op == 'poe' else (it.get('efeitos_livres') or 0) + val) if _int(val) else None
+            if q is None or q < 0: return _erro(ef, 'os efeitos por escolher são um número inteiro, de zero para cima')
+            if q < (it.get('cheios_livres') or 0): return _erro(ef, f'{it["nome"]} ficaria com mais cheios ({it.get("cheios_livres")}) do que efeitos por escolher ({q}): tire os cheios antes, no mesmo evento')
+            if (len(it.get('efeitos') or []) + q) > _teto_ef(it): return _erro(ef, f'{it["nome"]} passaria do teto de efeitos dela ({_teto_ef(it)})')
+            if q: it['efeitos_livres'] = q
+            else: it.pop('efeitos_livres', None)
+            return
+        if campo == 'cheios_livres' and op in ('poe', 'soma'):      # (a parte 2, fase 1a) quantos dos efeitos por escolher podem ser cheios (o número da categoria de cima)
+            q = (val if op == 'poe' else (it.get('cheios_livres') or 0) + val) if _int(val) else None
+            if q is None or q < 0: return _erro(ef, 'os cheios por escolher são um número inteiro, de zero para cima')
+            if q > (it.get('efeitos_livres') or 0): return _erro(ef, f'{it["nome"]} não tem tantos efeitos por escolher para encher ({it.get("efeitos_livres") or 0}): um cheio por efeito')
+            if q: it['cheios_livres'] = q
+            else: it.pop('cheios_livres', None)
+            return
         if campo == 'nome' and op == 'poe' and val: it['nome'] = str(val); return
         if campo == 'uso' and op == 'poe':
             if val not in (None,) + PARTES_VESTE: return _erro(ef, f'uso desconhecido: "{val}" (arma, arma2, escudo, veste, foco, pescoco ou nada)')
@@ -806,8 +1006,194 @@ def _um(E, ef):
         if campo == 'dur' and op == 'soma' and _num(val):
             if it['tipo'] in ('nucleo', 'elixir', 'escrito', 'chave'): return _erro(ef, f'{it["tipo"]} não gasta nem se conserta')
             it['dur'][0] = max(0, min(it['dur'][1], it['dur'][0] + int(val))); return
-        return _erro(ef, 'no item muda-se: dono, uso, onde, solto, sob_medida, nome, maldita, benta, veneno, talhe (poe) · dur (soma) · historia (junta) · encanto (grava, gasta, apaga)')
-    return _erro(ef, f'verbo desconhecido: "{v}" (os que existem: relogio, pessoa, ferida, estoque, lugar, item, obra, maldicao)')
+        return _erro(ef, 'no item muda-se: dono, uso, onde, solto, sob_medida, nome, maldita, benta, veneno, talhe, tecnica, legado (poe) · dur (soma) · historia, efeito (junta, gasta, tira) · efeitos_livres, cheios_livres (poe, soma) · encanto (grava, gasta, apaga)')
+    if v == 'mundo': return _mundo(E, ef)
+    return _erro(ef, f'verbo desconhecido: "{v}" (os que existem: relogio, pessoa, ferida, estoque, lugar, item, obra, maldicao, mundo)')
+
+
+# ---------- a etapa final no gravador (as formas: projeto/ETAPA_FINAL.md, seções 1 a 3) ----------
+PESSOA_REGIAO = ('casa', 'pais', 'memoria', 'fama', 'querer', 'papel', 'guilda', 'rival', 'herdeiro', 'jogador')
+NASCE_REGIAO = ('casa', 'pais', 'memoria', 'fama', 'querer', 'papel', 'guilda', 'rival')       # o que a pessoa pode trazer ao nascer (os laços, à parte)
+REGIAO_EVENTOS = dict(casa=('gera', 'mestre', 'heranca'), pais=('gera', 'mestre'), papel=('gera', 'mestre'), rival=('gera', 'mestre'),
+                      herdeiro=('herdeiro', 'mestre', 'heranca'), jogador=('heranca',))      # os campos que só entram em certos eventos (os outros: em todos)
+
+
+def _secao(E, nome):
+    """uma seção do mundo.json (o dicionário ou a lista; ausente: vazia)"""
+    W = E.get('mundo') or {}
+    return W.get(nome) or ([] if nome in M.SECOES_LISTA else {})
+
+
+def _memoria_ok(x):
+    return isinstance(x, dict) and _int(x.get('dia')) and isinstance(x.get('o_que'), str) and x['o_que'] and _int(x.get('peso')) and -M.MEMORIA_PESO <= x['peso'] <= M.MEMORIA_PESO \
+        and (x.get('de') is None or isinstance(x['de'], str))
+
+
+def _regiao_erro(E, pid, p, campo, v):
+    """o que um campo da etapa final aceita na pessoa (None: aceita). Serve ao gravador, ao nascer e aos invariantes."""
+    if campo == 'casa': return None if v is None or v in _secao(E, 'casas') else f'não há a casa "{v}" (mundo.casas)'
+    if campo == 'pais': return None if isinstance(v, list) and len(v) <= 2 and all(isinstance(x, str) and x for x in v) else 'os pais são uma lista de até dois ids'
+    if campo == 'memoria': return None if isinstance(v, list) and len(v) <= M.MEMORIA_MAX and all(_memoria_ok(x) for x in v) else f'a memória é uma lista de até {M.MEMORIA_MAX} fatos {{dia, de, o_que, peso de −{M.MEMORIA_PESO} a {M.MEMORIA_PESO}}}'
+    if campo == 'fama': return None if _num(v) else 'a fama é um número'
+    if campo == 'querer': return None if v is None or (isinstance(v, dict) and isinstance(v.get('o_que'), str) and v['o_que']) else 'o querer é {o_que, alvo, ate}, ou nada'
+    if campo == 'papel': return None if v is None or v in M.PAPEIS else f'o papel é um de: {", ".join(M.PAPEIS)}'
+    if campo == 'guilda': return None if v is None or v in _secao(E, 'guildas') else f'não há a guilda "{v}" (mundo.guildas)'
+    if campo in ('rival', 'jogador'): return None if v in (None, True, False) else f'"{campo}" é sim (True) ou nada'
+    if campo == 'herdeiro':
+        if v is None: return None
+        if not p.get('jogador'): return 'só o personagem do jogador nomeia herdeiro'
+        q = E['gente'].get(v) if isinstance(v, str) else None
+        if not isinstance(q, dict) or v == pid: return f'o herdeiro é outra pessoa que existe (veio "{v}")'
+        if q.get('estado') != 'vivo': return f'{q["nome"]} morreu: não herda'
+        return None
+    return None
+
+
+def _pessoa_regiao(E, pid, p, campo, raiz, sub, op, val, ef):
+    """os verbos da etapa final na pessoa: os laços, a memória (junta), a fama (soma), o resto (poe)"""
+    if raiz == 'lacos':
+        if not sub or op != 'poe': return _erro(ef, "os laços mudam por ['pessoa', id, 'lacos.OUTRO', 'poe', tipo ou None]")
+        if sub not in E['gente'] or sub == pid: return _erro(ef, f'o laço é com outra pessoa que existe (veio "{sub}")')
+        if val is not None and val not in M.LACOS: return _erro(ef, f'o laço é um de: {", ".join(M.LACOS)}')
+        d = p.setdefault('lacos', {})
+        if val is None: d.pop(sub, None)
+        else: d[sub] = val
+        if not d: p.pop('lacos', None)
+        return
+    if campo == 'memoria' and op == 'junta':
+        if not _memoria_ok(val): return _erro(ef, f'o fato da memória é {{dia, de, o_que, peso de −{M.MEMORIA_PESO} a {M.MEMORIA_PESO}}}')
+        L = list(p.get('memoria') or []) + [copy.deepcopy(val)]
+        while len(L) > M.MEMORIA_MAX: L.pop(min(range(len(L)), key=lambda i: (abs(L[i]['peso']), L[i]['dia'])))      # sai o de menor peso; entre iguais, o mais velho
+        p['memoria'] = L; return
+    if campo == 'fama' and op == 'soma':
+        if not _num(val): return _erro(ef, 'a fama soma um número')
+        p['fama'] = (p.get('fama') or 0) + val; return
+    if op != 'poe': return _erro(ef, f'"{campo}" só aceita "poe"' + (' (e "junta")' if campo == 'memoria' else ' (e "soma")' if campo == 'fama' else ''))
+    if campo == 'jogador' and val:
+        if any(q.get('jogador') and q.get('estado') == 'vivo' for k, q in E['gente'].items() if k != pid and isinstance(q, dict)): return _erro(ef, 'o personagem do jogador está vivo: ninguém assume no lugar dele')
+        if p.get('estado') != 'vivo': return _erro(ef, f'{p["nome"]} morreu: não assume')
+    e = _regiao_erro(E, pid, p, campo, val)
+    if e: return _erro(ef, e)
+    if val is None: p.pop(campo, None)
+    else: p[campo] = copy.deepcopy(val)
+
+
+def _viagem_erro(E, v, pid=None):
+    """a forma da viagem aberta (marca.viagem): o texto do erro, ou None"""
+    if not isinstance(v, dict): return 'é um registro {estrada, sai, para, feitos, longe, com, fase...} (em quem vai junto: {de: quem comanda})'
+    if v.get('de') is not None: return None if v['de'] in E['gente'] and v['de'] != pid else f'diz que foi junto com quem não há: "{v["de"]}"'
+    s = E['lugares'].get(v.get('estrada')) if isinstance(v.get('estrada'), str) else None
+    if not isinstance(s, dict) or s.get('tipo') != 'estrada': return f'não diz uma estrada que existe ("{v.get("estrada")}")'
+    pt = s.get('ponta') or []
+    if v.get('sai') not in pt or v.get('para') not in pt or v.get('sai') == v.get('para'): return 'não sai de uma ponta da estrada para a outra'
+    if not (_int(v.get('longe')) and v['longe'] >= 1 and _int(v.get('feitos', 0)) and 0 <= v.get('feitos', 0) <= v['longe']): return 'tem os blocos fora da conta (feitos de zero até o longe)'
+    if not isinstance(v.get('com', []), list) or any(c not in E['gente'] for c in v.get('com', [])): return 'tem em "com" quem não existe'
+    if v.get('fase', 'anda') not in ('anda', 'encontro', 'luta'): return 'tem a fase torta (anda, encontro ou luta)'
+    if v.get('fase') == 'luta' and not isinstance(v.get('luta'), str): return 'está em luta sem o arquivo dela'
+    return None
+
+
+def _mundo_forma(E, sec, rid, r):
+    """a forma de um registro de uma seção do mundo.json (None: certo). As ligações com o resto do mundo são do valida."""
+    Ls = E['lugares']
+    if sec in M.SECOES_LISTA:
+        if sec == 'cronica': return None if isinstance(r, dict) and _int(r.get('ano')) and isinstance(r.get('texto'), str) and r['texto'] else 'a crônica junta {ano, texto, onde, tags}'
+        return None if isinstance(r, dict) and _int(r.get('dia')) and isinstance(r.get('texto'), str) and r['texto'] else 'a janela junta {dia, texto}'
+    if not isinstance(r, dict): return f'o registro de "{sec}" é um dicionário'
+    if sec in ('casas', 'reinos', 'guildas') and not (isinstance(r.get('nome'), str) and r['nome']): return f'o registro de "{sec}" pede um nome'
+    if sec == 'casas' and r.get('tipo', 'comum') not in ('nobre', 'comum'): return 'a casa é nobre ou comum'
+    if sec == 'guildas' and r.get('sede') not in Ls: return 'a guilda tem sede num lugar que existe'
+    if sec == 'frentes':
+        if r.get('tipo') not in M.FRENTE_TIPOS: return f'a frente é de um tipo: {", ".join(M.FRENTE_TIPOS)}'
+        if not (_int(r.get('passo')) and 0 <= r['passo'] <= M.FRENTE_PASSOS): return f'o passo da frente vai de 0 a {M.FRENTE_PASSOS}'
+        if not (isinstance(r.get('nome'), str) and r['nome']): return 'a frente pede um nome'
+        if r.get('fim') not in (None,) + M.FRENTE_FINS: return 'o fim da frente é desfecho ou barrada, ou nada'
+        if r.get('onde') is not None and r['onde'] not in Ls: return 'a frente acontece num lugar que existe'
+        ps = r.get('passos')
+        if not (isinstance(ps, list) and len(ps) == M.FRENTE_PASSOS and all(isinstance(x, str) for x in ps)): return f'a frente traz os {M.FRENTE_PASSOS} passos (textos)'
+        return None
+    if sec == 'missoes':
+        if r.get('tipo') not in M.MISSAO_TIPOS: return f'a missão é de um tipo: {", ".join(M.MISSAO_TIPOS)}'
+        if r.get('estado') not in M.MISSAO_ESTADOS: return f'o estado da missão é um de: {", ".join(M.MISSAO_ESTADOS)}'
+        if r.get('onde') not in Ls: return 'a missão está num quadro de um lugar que existe'
+        if not (_int(r.get('paga')) and r['paga'] >= 0 and _int(r.get('prazo'))): return 'a missão tem paga (prata, inteira) e prazo (o dia)'
+        return None
+    if sec == 'caixa':
+        op = r.get('opcoes')
+        if not (isinstance(r.get('pede'), str) and r['pede'] and _int(r.get('prazo'))): return 'o pedido da caixa tem o que pede e o prazo (o dia)'
+        if not (isinstance(op, dict) and len(op) >= 2 and all(isinstance(k, str) and len(k) == 1 and k.isalpha() and isinstance(t, str) for k, t in op.items())): return 'o pedido tem pelo menos duas opções, cada uma com uma letra'
+        if r.get('padrao') not in op: return 'o padrão do pedido é uma das opções dele'
+        ef = r.get('efeitos') or {}
+        if not (isinstance(ef, dict) and all(k in op and isinstance(v, list) for k, v in ef.items())): return 'os efeitos do pedido são {letra: [efeitos]}'
+        if r.get('fim') is not None and r['fim'] not in op: return 'o pedido resolvido diz a letra que valeu'
+        return None
+    if sec == 'feitos':                                     # (a parte 2, fase 3) o feito primeiro ganho: {quem, dia, ev} (ou o morto da crônica: {quem: None, morto, ano, cronica: True})
+        TD = _tdn()
+        if rid not in TD.FEITOS: return f'o feito primeiro é um do banco ({", ".join(TD.FEITOS)})'
+        if r.get('cronica'): return None if isinstance(r.get('morto'), str) and r['morto'] else 'o feito que a crônica fecha diz o morto que o fez'
+        return None if isinstance(r.get('quem'), str) and r['quem'] in E['gente'] and _int(r.get('dia')) else 'o feito primeiro é {quem (uma pessoa que existe), dia, ev}'
+    if sec == 'medidas':
+        if rid not in _tdn().MEDIDAS: return f'a medida é uma de: {", ".join(_tdn().MEDIDAS)}'
+        v = r.get('valores')
+        if not (isinstance(v, dict) and all(isinstance(k, str) and _num(x) for k, x in v.items())): return 'a medida é {valores: {PID: n}, lider, desde}'
+        return None if r.get('lider') is None or r['lider'] in E['gente'] else 'o líder da medida é uma pessoa que existe'
+    if sec == 'noticias':
+        if not (_int(r.get('dia')) and r.get('onde') in Ls and isinstance(r.get('texto'), str) and r['texto']): return 'a notícia é {dia, onde (um lugar que existe), texto, peso, chegou}'
+        ch = r.get('chegou') or {}
+        if not (isinstance(ch, dict) and all(k in Ls and isinstance(x, list) and len(x) == 2 and all(_int(y) for y in x) for k, x in ch.items())): return 'a notícia diz onde chegou: {lugar: [dia, saltos]}'
+        return None
+    return None
+
+
+def _mundo(E, ef):
+    """o verbo do mundo.json (a forma: projeto/ETAPA_FINAL.md, seção 1)"""
+    W = E.setdefault('mundo', {})
+    if len(ef) < 4 or ef[1] not in M.SECOES_MUNDO: return _erro(ef, f'a seção do mundo é uma de: {", ".join(M.SECOES_MUNDO)}')
+    sec = ef[1]
+    if sec in M.SECOES_LISTA:
+        if len(ef) != 4 or ef[2] != 'junta': return _erro(ef, f"use ['mundo', '{sec}', 'junta', registro]")
+        e = _mundo_forma(E, sec, None, ef[3])
+        if e: return _erro(ef, e)
+        W[sec] = list(W.get(sec) or []) + [copy.deepcopy(ef[3])]; return
+    if sec in M.SECOES_UNICAS:
+        if len(ef) != 5 or not isinstance(ef[2], str) or not ef[2] or ef[3] not in ('poe', 'soma'): return _erro(ef, f"use ['mundo', '{sec}', 'CAMPO', 'poe'|'soma', valor]")
+        d = W.setdefault(sec, {}); raiz, _, sub = ef[2].partition('.')
+        if sub and not isinstance(d.get(raiz, {}), dict): return _erro(ef, f'"{raiz}" não tem partes')
+        alvo = d.setdefault(raiz, {}) if sub else d; k = sub or raiz
+        if ef[3] == 'soma':
+            if not _num(ef[4]) or not _num(alvo.get(k, 0)): return _erro(ef, f'"{ef[2]}" não é número: não se soma')
+            alvo[k] = alvo.get(k, 0) + ef[4]
+        elif ef[4] is None: alvo.pop(k, None)
+        else: alvo[k] = copy.deepcopy(ef[4])
+        return
+    D = W.setdefault(sec, {})
+    if len(ef) == 5:
+        _, _, rid, op, reg = ef
+        if op != 'poe' or not isinstance(rid, str) or not rid: return _erro(ef, f"use ['mundo', '{sec}', ID, 'poe', registro ou None]")
+        if reg is None: D.pop(rid, None); return
+        e = _mundo_forma(E, sec, rid, reg)
+        if e: return _erro(ef, e)
+        D[rid] = copy.deepcopy(reg); return
+    if len(ef) == 6:
+        _, _, rid, campo, op, val = ef
+        r = D.get(rid) if isinstance(rid, str) else None
+        if not isinstance(r, dict): return _erro(ef, f'não há "{rid}" em mundo.{sec}')
+        if not isinstance(campo, str) or not campo or op not in ('poe', 'soma', 'junta'): return _erro(ef, f"use ['mundo', '{sec}', ID, 'CAMPO', 'poe'|'soma'|'junta', valor]")
+        novo = copy.deepcopy(r); raiz, _, sub = campo.partition('.')
+        if sub and not isinstance(novo.get(raiz, {}), dict): return _erro(ef, f'"{raiz}" não tem partes')
+        alvo = novo.setdefault(raiz, {}) if sub else novo; k = sub or raiz
+        if op == 'soma':
+            if not _num(val) or not _num(alvo.get(k, 0)): return _erro(ef, f'"{campo}" não é número: não se soma')
+            alvo[k] = alvo.get(k, 0) + val
+        elif op == 'junta':
+            if not isinstance(alvo.get(k, []), list): return _erro(ef, f'"{campo}" não é lista: não se junta')
+            alvo[k] = list(alvo.get(k) or []) + [copy.deepcopy(val)]
+        elif val is None: alvo.pop(k, None)
+        else: alvo[k] = copy.deepcopy(val)
+        e = _mundo_forma(E, sec, rid, novo)
+        if e: return _erro(ef, e)
+        D[rid] = novo; return
+    return _erro(ef, f"use ['mundo', '{sec}', ID, 'poe', registro] ou ['mundo', '{sec}', ID, 'CAMPO', 'poe'|'soma'|'junta', valor]")
 
 
 # ---------- a etapa da magia no gravador (as formas: projeto/ETAPA_MAGIA.md, seções 1 a 7) ----------
@@ -823,7 +1209,7 @@ def _magia_erro(E, p, campo, v):
     if campo == 'dom': return None if isinstance(v, dict) and len(v) <= 1 and all(k in TT.CAMINHOS and _int(g) and g in TT.DOM for k, g in v.items()) else 'o dom é {caminho: 1 ou 2}, num caminho só ({}: sem dom)'
     if campo == 'inclinacao':
         if v is not None and v not in TT.CAMINHOS: return f'a inclinação é um caminho ({", ".join(TT.CAMINHOS)})'
-        return None if v is None or p.get('jogador') else 'só o personagem do jogador tem inclinação'
+        return None if v is None or p.get('jogador') or p.get('estado') == 'morto' else 'só o personagem do jogador tem inclinação'      # o personagem que morreu (e passou a vez ao herdeiro) guarda a dele
     if campo == 'mana': return None if _num(v) and 0 <= v <= mana_max(p) else f'a Mana vai de 0 a {mana_max(p)}'
     if campo == 'feiticos': return None if isinstance(v, list) and all(x in T.FEITICOS for x in v) and len(set(v)) == len(v) else 'os feitiços sabidos são uma lista de nomes da tabela (tabelas.FEITICOS), sem repetir'
     if campo == 'tradicao': return None if v is None or v in T.TRADICOES else f'a tradição é uma de: {", ".join(T.TRADICOES)}'
@@ -863,6 +1249,339 @@ def _pessoa_magia(E, pid, p, campo, op, val, ef):
     else: p[campo] = copy.deepcopy(val)
 
 
+# ---------- a parte 2, fase 2: as habilidades (DESENHO 9.1 e 9.5; os números no tabelas_habilidades.py) ----------
+HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada')         # só nestes eventos a habilidade nasce acima do Iniciante (a vida que a mão explica; a mão do Mestre)
+# (9.5, com os tipos que o motor usa de fato) em que eventos cada verbo de habilidade entra: a marca e a de dia usada, nas cenas com risco (a luta, a obra que remata, a fala,
+# o tratamento) e na subida; o feito, nas cenas que podem ter dureza 5 (a luta, a obra, a fala); o grau, só na subida (o evento "habilidade") e na mão do Mestre; nascer e
+# esquecer, nos eventos das origens (o estalo e o legado vão no evento da luta; o livro, no do estudo). Fora do "mestre", a marca de uma cena vai de 0 a 6 por habilidade e por
+# pessoa, e o feito é um só (os freios 2 e 6 no gravador).
+HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre')
+HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre')
+HAB_SOBE_EVENTOS = ('habilidade', 'mestre')
+HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar')
+HAB_COPIA_EVENTOS = ('habilidade', 'mestre')
+
+
+def _hab_tipo_erro(tipo, ef):
+    """o verbo de habilidade cabe neste tipo de evento? (None: cabe)"""
+    campo, op = ef[2], ef[3]; raiz = campo.partition('.')[0]
+    if campo == 'habilidade': ok = HAB_APRENDE_EVENTOS; o_que = 'nascer ou esquecer uma habilidade'
+    elif campo == 'talho' or raiz == 'copia': ok = HAB_COPIA_EVENTOS; o_que = 'a tentativa de cópia e o talho'
+    elif op == 'grau': ok = HAB_SOBE_EVENTOS; o_que = 'o grau'
+    elif op == 'feito': ok = HAB_FEITO_EVENTOS; o_que = 'o feito'
+    else: ok = HAB_MARCA_EVENTOS; o_que = 'a marca e a de dia usada'
+    return None if tipo in ok else f'{o_que} só entra em evento ' + ', '.join(ok)
+
+
+def _th():
+    import tabelas_habilidades as H
+    return H
+
+
+def _hab_kind(org): return str(org or '').split(':')[0]
+
+
+def _hab_reg_erro(p, k, r):
+    """o que um registro de habilidade aceita (None: aceita). Serve ao gravador e aos invariantes."""
+    H = _th()
+    if k not in H.HABILIDADES: return f'habilidade desconhecida: "{k}"'
+    if not isinstance(r, dict): return f'{k}: o registro é {{grau, marcas, origem, desde, dia_grau, feitos, usada}}'
+    g = r.get('grau', 0); kind = _hab_kind(r.get('origem'))
+    if not _int(g) or not 0 <= g <= H.GM: return f'{k}: o grau vai de 0 (Iniciante) a {H.GM} (Grão-Mestre)'
+    if not _num(r.get('marcas', 0)) or r.get('marcas', 0) < 0: return f'{k}: as marcas nunca ficam abaixo de zero'
+    if kind not in H.ORIGEM_TETO: return f'{k}: a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{r.get("origem")}")'
+    if H.apelao(k) and kind not in H.APELAO_SO_DE: return f'{k}: o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção'
+    if g > H.ORIGEM_TETO[kind]: return f'{k}: a origem ({H.ORIGEM_DIZ[kind]}) para no {H.GRAUS[H.ORIGEM_TETO[kind]]}'
+    if not isinstance(r.get('feitos', []), list): return f'{k}: os feitos são uma lista'
+    if g >= 4 and len(r.get('feitos') or []) < g - 3: return f'{k}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]}): {len(r.get("feitos") or [])} de {g - 3}'
+    if p is not None and isinstance(p.get('maestria'), dict):
+        import habilidade, talento
+        tt = H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, k)))
+        if tt is not None and g > tt: return f'{k}: o talento em {habilidade.caminho_hab(p, k)} para no {H.GRAUS[tt]}'
+    return None
+
+
+def _grau_erro(E, pid, k):
+    """(depois do evento ensaiado) o grau novo da habilidade cabe? as marcas vezes o talento, a mão no caminho, o feito do Mestre e do Grão-Mestre, o teto da origem e do talento"""
+    import habilidade
+    H = _th(); p = E['gente'][pid]; r = (p.get('habilidades') or {}).get(k) or {}; g = r.get('grau', 0)
+    if g > habilidade.teto_de(p, k, r): return f'{H.HABILIDADES[k]["nome"]} para no {H.GRAUS[habilidade.teto_de(p, k, r)]} nesta pessoa (a origem ou o talento)'
+    if r.get('marcas', 0) < habilidade.pede_marcas(p, k, g): return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede {habilidade.pede_marcas(p, k, g)} marcas (tem {r.get("marcas", 0)})'
+    if habilidade.mao_no(p, k) < H.MAO_DO_GRAU[g]: return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede a mão de {T.MAESTRIAS[H.MAO_DO_GRAU[g]]} em {habilidade.caminho_hab(p, k)}'
+    if g >= 4 and len(r.get('feitos') or []) < g - 3: return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]})'
+    return None
+
+
+def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
+    """os verbos das habilidades na pessoa (9.5): aprende, esquece, a marca, o grau (só +1 e um por dia), o feito, a de dia usada, a cópia (3 fecha), o talho"""
+    H = _th(); dia = E['relogio']['dia']; hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else None
+    if p.get('estado') == 'morto' and op not in ('esquece',): return _erro(ef, f'{p["nome"]} morreu: não aprende nem sobe')
+    if campo == 'habilidade':
+        if op == 'esquece':
+            if not hb or val not in hb: return _erro(ef, f'{p["nome"]} não tem a habilidade "{val}"')
+            hb.pop(val); return
+        if op != 'aprende' or not isinstance(val, dict): return _erro(ef, "use ['pessoa', id, 'habilidade', 'aprende', {chave, origem, grau?}] ou 'esquece', CHAVE")
+        k = val.get('chave'); org = val.get('origem'); kind = _hab_kind(org); g = val.get('grau', 0)
+        if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}" (o catálogo: tabelas_habilidades.HABILIDADES)')
+        if kind not in H.ORIGEM_TETO: return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')
+        if kind not in H.letras_origem(k) + ('classe', 'copia'): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
+        if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')
+        if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
+        hb = p.setdefault('habilidades', {})
+        if k in hb:
+            velha = _hab_kind(hb[k].get('origem'))
+            if H.ORIGEM_TETO[kind] > H.ORIGEM_TETO.get(velha, 0): hb[k]['origem'] = org; return      # a mesma habilidade por origem maior: o teto sobe e as marcas ficam (6.5)
+            return _erro(ef, f'{p["nome"]} já tem {H.HABILIDADES[k]["nome"]}')
+        if kind != 'classe' and sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) >= H.VAGAS:
+            return _erro(ef, f'{p["nome"]} já guarda {H.VAGAS} habilidades: a sétima pede esquecer uma (DESENHO 6.1)')
+        if not _int(g) or not 0 <= g <= H.GM: return _erro(ef, 'o grau vai de 0 a 5')
+        fs = val.get('feitos') or []
+        if not isinstance(fs, list) or not all(isinstance(x, dict) and _int(x.get('dia')) and isinstance(x.get('como'), str) for x in fs): return _erro(ef, 'os feitos ao nascer são uma lista de {dia, como}')
+        reg = dict(grau=g, marcas=H.MARCAS[g], origem=org, desde=dia, dia_grau=None, feitos=[dict(x) for x in fs])
+        if kind == 'classe': reg['classe'] = True
+        e = _hab_reg_erro(p, k, reg)
+        if e: return _erro(ef, e)
+        hb[k] = reg; return
+    if campo == 'talho':
+        import tabelas_efeitos as TE
+        if op != 'junta' or not TE.de_luta(val) or TE.de_numero(val): return _erro(ef, "use ['pessoa', id, 'talho', 'junta', CHAVE] (um efeito de regra do catálogo)")
+        L = p.setdefault('talhos', [])
+        if val not in L: L.append(val)
+        return
+    k = sub
+    if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}"')
+    if raiz == 'copia':
+        if op != 'soma' or val != 1: return _erro(ef, "a tentativa de cópia é ['pessoa', id, 'copia.CHAVE', 'soma', 1]")
+        c = p.setdefault('copias', {})
+        if c.get(k, 0) >= H.COPIA['tentativas']: return _erro(ef, f'{p["nome"]} já tentou {H.COPIA["tentativas"]} vezes copiar {H.HABILIDADES[k]["nome"]}: fechou para sempre')
+        c[k] = c.get(k, 0) + 1; return
+    if not hb or k not in hb: return _erro(ef, f'{p["nome"]} não tem {H.HABILIDADES[k]["nome"]}')
+    r = hb[k]
+    if op == 'soma':
+        if not _int(val): return _erro(ef, 'as marcas são um número inteiro')
+        if r.get('marcas', 0) + val < 0: return _erro(ef, 'as marcas nunca ficam abaixo de zero')
+        r['marcas'] = r.get('marcas', 0) + val; return
+    if op == 'grau':
+        if not _int(val) or val != r.get('grau', 0) + 1 or val > H.GM: return _erro(ef, f'o grau sobe só +1 por evento (de {r.get("grau", 0)} a {r.get("grau", 0) + 1})')
+        if r.get('dia_grau') == dia: return _erro(ef, 'um grau por dia: o que sobra espera o dia seguinte (DESENHO 6.2, o freio 5)')
+        r['grau'] = val; r['dia_grau'] = dia; return
+    if op == 'feito':
+        if not isinstance(val, dict) or not _int(val.get('dia')) or not isinstance(val.get('como'), str): return _erro(ef, 'o feito é {dia, como}')
+        r.setdefault('feitos', []).append(dict(val)); return
+    if op == 'usada':
+        if not _int(val): return _erro(ef, 'a de dia guarda o dia em que foi usada')
+        r['usada'] = val; return
+    return _erro(ef, 'use soma (as marcas), grau, feito ou usada')
+
+
+# ---------- a parte 2, fase 3: os dons e o nível (DESENHO 9.1 e 9.5; os números no tabelas_dons.py) ----------
+PESSOA_DONS = ('experiencia', 'pontos', 'dom_raro', 'dons_feito', 'juramento', 'alcunha', 'vicio')
+_TIPO = [None]              # o tipo do evento que o aplica está ensaiando (o ponto de subida sem pontos só no gera, no talento e na entrada)
+NASCE_DONS = ('dom_raro', 'experiencia', 'pontos', 'vicios', 'alcunhas', 'juramento', 'dons_feito')
+XP_EVENTOS = ('luta', 'forjar', 'encantar', 'alquimia', 'treinar', 'viagem', 'masmorra', 'missao', 'rival', 'mestre', 'nivel', 'venda', 'despojo', 'cacar')      # onde a experiência entra (o evento do feito)
+SUBIDA_LIVRE = ('gera', 'talento', 'entrada')         # o ponto de atributo sem pontos (o Sangue Largo de quem nasce, ou de quem rola o dom no evento "talento")
+JURA_EVENTOS = dict(poe=('jura', 'gera', 'mestre', 'entrada'), quebra=('jura', 'luta', 'venda', 'viagem', 'cacar', 'coletar', 'masmorra', 'mestre'), desfaz=('jura', 'mestre'))      # (o conserto: a fuga da estrada e da caça quebra o Corpo de Pedra no evento dela; a conferência do Dia 59: o recuo da masmorra, também)
+VICIO_EVENTOS = XP_EVENTOS + ('vicio', 'gera', 'entrada')      # (o vício do caminho entra junto com a mão de Treinado, no evento em que ela sobe)
+
+
+def _tdn():
+    import tabelas_dons as TD
+    return TD
+
+
+def _postos(p): d = (p.get('marca') or {}).get('postos'); return {k: v for k, v in d.items() if isinstance(v, int)} if isinstance(d, dict) else {}
+
+
+def _dons_erro(E, p, campo, v):
+    """o que um campo da fase 3 aceita na pessoa (None: aceita). Serve ao nascer e aos invariantes."""
+    TD = _tdn()
+    if campo == 'experiencia': return None if _int(v) and 0 <= v < TD.XP_NIVEL else f'a experiência vai de 0 a {TD.XP_NIVEL - 1} (o que passa vira nível)'
+    if campo == 'pontos': return None if _int(v) and v >= 0 else 'os pontos por pôr são um número inteiro, de zero para cima'
+    if campo == 'dom_raro': return None if v in TD.RAROS else f'o dom raro é um de: {", ".join(TD.RAROS)}'
+    if campo == 'dons_feito': return None if isinstance(v, list) and len(v) <= TD.FEITOS_POR_PESSOA and all(k in TD.FEITOS for k in v) and len(set(v)) == len(v) else f'os dons de feito são uma lista de até {TD.FEITOS_POR_PESSOA} chaves do banco (sem repetir)'
+    if campo == 'juramento':
+        return None if isinstance(v, dict) and v.get('chave') in TD.JURAS and _int(v.get('dia', 0)) and (v.get('onde') is None or v['onde'] in E['lugares']) else f'a jura é {{chave: uma de {", ".join(TD.JURAS)}, dia, onde, testemunha?, quebra?}}'
+    if campo == 'alcunhas':
+        return None if isinstance(v, list) and len(v) <= TD.ALCUNHA_MAX and all(isinstance(a, dict) and isinstance(a.get('nome'), str) and a['nome'] and isinstance(a.get('boa'), bool) for a in v) and len({a['nome'] for a in v}) == len(v) \
+            else f'as alcunhas são uma lista de até {TD.ALCUNHA_MAX} {{nome, boa, dia, tipo}}, sem repetir'
+    if campo == 'vicios':
+        import dons
+        if not isinstance(v, list) or any(k not in TD.VICIO_DE for k in v) or len(set(v)) != len(v): return 'os vícios são uma lista de chaves do tabelas_dons.VICIOS (sem repetir)'
+        if len(v) > dons.vagas(p): return f'os vícios passam das vagas ({dons.vagas(p)}: três, +1 no primeiro Mestre)'
+        fora = [k for k in v if k not in dons.devidos(p)]
+        return f'o vício "{fora[0]}" é do caminho {TD.VICIO_DE[fora[0]]}, e a pessoa não tem a mão de Treinado nele' if fora else None
+    return None
+
+
+def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
+    """os verbos da fase 3 na pessoa (9.5): a experiência e os pontos, o ponto de subida (atributos.X), o dom raro, o dom de feito, a jura, a alcunha, o vício"""
+    TD = _tdn()
+    if p.get('estado') == 'morto' and campo not in ('alcunha',): return _erro(ef, f'{p["nome"]} morreu: não sobe, não jura, não ganha dom')
+    if campo == 'experiencia':
+        if op != 'soma' or not _int(val) or not 1 <= val <= TD.XP_EVENTO: return _erro(ef, f"a experiência entra por ['pessoa', id, 'experiencia', 'soma', n], com n de 1 a {TD.XP_EVENTO}")
+        p['experiencia'] = (p.get('experiencia') or 0) + val; return       # (passar de 99 só com o nível que sobe no mesmo evento: o aplica confere no fim)
+    if campo == 'pontos':
+        if op != 'soma' or not _int(val) or not val: return _erro(ef, "os pontos mudam por ['pessoa', id, 'pontos', 'soma', ±n]")
+        q = (p.get('pontos') or 0) + val
+        if q < 0: return _erro(ef, f'{p["nome"]} tem {p.get("pontos") or 0} pontos por pôr')
+        if q: p['pontos'] = q
+        else: p.pop('pontos', None)
+        return
+    if raiz == 'atributos':
+        if sub not in T.ATRIBUTOS: return _erro(ef, f'atributo desconhecido: "{sub}" (os seis: {", ".join(T.ATRIBUTOS)})')
+        if op == 'poe':
+            if not _int(val) or val < 1: return _erro(ef, 'o atributo é um número inteiro, de 1 para cima')
+            p['atributos'][sub] = val; return              # (o Mestre: a base, fora da subida; o tipo do evento o aplica confere)
+        if op != 'soma' or not _int(val) or val < 1: return _erro(ef, "o ponto de subida é ['pessoa', id, 'atributos.X', 'soma', n] (n de 1 para cima)")
+        if not isinstance(p.get('marca'), dict): p['marca'] = {}
+        m = p['marca']; po = dict(_postos(p))
+        if p['atributos'][sub] + val > TD.TETO_ATRIBUTO: return _erro(ef, f'{sub} passaria de {TD.TETO_ATRIBUTO} pela subida (o ponto vai ao outro do par)')
+        if not TD.metade_ok(po, sub, val): return _erro(ef, f'a metade: {sub} levaria mais da metade dos pontos de subida (os dois primeiros são livres)')
+        if _TIPO[0] not in SUBIDA_LIVRE:                  # (no gera, no talento e na entrada: o ponto de quem nasce não gasta pontos nem par)
+            custo = val * (2 if p.get('dom_raro') == 'couro_bigorna' and sub in ('Força', 'Agilidade') else 1)
+            if (p.get('pontos') or 0) < custo: return _erro(ef, f'{p["nome"]} não tem pontos de subida por pôr ({p.get("pontos") or 0}; este pede {custo})')
+            pr = [list(x) for x in m.get('par') or [] if isinstance(x, (list, tuple))]
+            for _ in range(val):
+                i = next((j for j, y in enumerate(pr) if sub in y or y == ['*']), None)
+                if pr and i is None: return _erro(ef, f'o ponto por pôr é do par {" ou ".join(pr[0])} (o caminho do feito que fechou o nível): {sub} não entra')
+                if i is not None: pr.pop(i)
+                if custo > val and pr: pr.pop(0)            # (o conserto da fase 3) o ponto do Couro de Bigorna que custa dois gasta também o par do outro ponto: os pontos e os pares andam juntos
+            p['pontos'] = (p.get('pontos') or 0) - custo
+            if not p['pontos']: p.pop('pontos')
+            if pr: m['par'] = pr
+            else: m.pop('par', None)
+        po[sub] = po.get(sub, 0) + val; m['postos'] = po; p['atributos'][sub] += val; return
+    if campo == 'dom_raro':
+        if op == 'poe' and val is None and _TIPO[0] == 'mestre': p.pop('dom_raro', None); return      # o Mestre tira o dom raro à mão (a correção; nenhum outro evento o tira)
+        if op != 'poe' or val not in TD.RAROS: return _erro(ef, f"o dom raro é ['pessoa', id, 'dom_raro', 'poe', CHAVE] (os 14: {', '.join(TD.RAROS)}; só o evento do Mestre o tira, com None)")
+        if p.get('dom_raro') and p['dom_raro'] != val: return _erro(ef, f'{p["nome"]} já tem um dom raro ({p["dom_raro"]}): um por pessoa, de nascença ou desperto')
+        p['dom_raro'] = val; return
+    if campo == 'dons_feito':
+        if op != 'junta' or val not in TD.FEITOS: return _erro(ef, f"o dom de feito é ['pessoa', id, 'dons_feito', 'junta', CHAVE] (o banco: {', '.join(TD.FEITOS)})")
+        L = list(p.get('dons_feito') or [])
+        if val in L: return _erro(ef, f'{p["nome"]} já tem esse dom de feito')
+        if len(L) >= TD.FEITOS_POR_PESSOA: return _erro(ef, f'{p["nome"]} já tem {TD.FEITOS_POR_PESSOA} dons de feito: o terceiro feito dá a experiência e a alcunha, não o dom')
+        p['dons_feito'] = L + [val]; return
+    if campo == 'juramento':
+        j = p.get('juramento')
+        if op == 'poe':
+            if val is None:                                 # (o conserto da fase 3) só o Mestre apaga o registro da jura; a quebrada vai às fechadas (aquela jura não se faz de novo)
+                if _TIPO[0] != 'mestre': return _erro(ef, 'o registro da jura só o Mestre apaga (a quebra e o desfaz têm o verbo deles)')
+                if isinstance(j, dict) and j.get('quebra') and j.get('chave'):
+                    if not isinstance(p.get('marca'), dict): p['marca'] = {}
+                    fe = list(p['marca'].get('juras_fechadas') or [])
+                    if j['chave'] not in fe: p['marca']['juras_fechadas'] = fe + [j['chave']]
+                p.pop('juramento', None); return
+            e = _dons_erro(E, p, 'juramento', val)
+            if e: return _erro(ef, e)
+            if isinstance(j, dict) and not j.get('quebra') and not j.get('desfeita'): return _erro(ef, f'{p["nome"]} já tem uma jura: uma por pessoa')
+            if val['chave'] in ((p.get('marca') or {}).get('juras_fechadas') or []) or (isinstance(j, dict) and j.get('quebra') and j.get('chave') == val['chave']): return _erro(ef, 'aquela jura já se quebrou: não se faz de novo')
+            p['juramento'] = copy.deepcopy(val); return
+        if op in ('quebra', 'desfaz'):
+            if not isinstance(j, dict) or j.get('quebra') or j.get('desfeita'): return _erro(ef, f'{p["nome"]} não tem jura de pé')
+            j['quebra' if op == 'quebra' else 'desfeita'] = dict(dia=E['relogio']['dia'], como=str(val)); return
+        return _erro(ef, "a jura: ['pessoa', id, 'juramento', 'poe', {chave, dia, onde}] · 'quebra' · 'desfaz', 'como'")
+    if campo == 'alcunha':
+        L = [dict(a) for a in p.get('alcunhas') or []]
+        if op == 'junta':
+            if not (isinstance(val, dict) and isinstance(val.get('nome'), str) and val['nome'] and isinstance(val.get('boa'), bool)): return _erro(ef, 'a alcunha é {nome, boa, dia, tipo}')
+            if any(a['nome'] == val['nome'] for a in L): return _erro(ef, f'{p["nome"]} já tem a alcunha {val["nome"]}')
+            if len(L) >= TD.ALCUNHA_MAX: return _erro(ef, f'{p["nome"]} já tem {TD.ALCUNHA_MAX} alcunhas (a quarta boa tira a boa mais velha, no mesmo evento)')
+            p['alcunhas'] = L + [copy.deepcopy(val)]; return
+        if op == 'tira':
+            if not any(a['nome'] == val for a in L): return _erro(ef, f'{p["nome"]} não tem a alcunha "{val}"')
+            L = [a for a in L if a['nome'] != val]
+            if L: p['alcunhas'] = L
+            else: p.pop('alcunhas', None)
+            return
+        return _erro(ef, "a alcunha: ['pessoa', id, 'alcunha', 'junta', {nome, boa, dia, tipo}] · 'tira', NOME")
+    if campo == 'vicio':
+        if op != 'poe': return _erro(ef, "os vícios: ['pessoa', id, 'vicio', 'poe', [CHAVE, ...]]")
+        e = _dons_erro(E, p, 'vicios', val)
+        if e: return _erro(ef, e)
+        if val: p['vicios'] = list(val)
+        else: p.pop('vicios', None)
+        return
+    return _erro(ef, f'campo desconhecido: "{campo}"')
+
+
+def _ano_da_jura(E, efeitos, ef):
+    """(o conserto da fase 3) este efeito de idade é o ANO DE VIDA que paga o desfaz da jura no mesmo evento? (a idade de agora +1, e o desfaz da mesma pessoa no evento)"""
+    q = E['gente'].get(ef[1]) if isinstance(ef[1], str) else None
+    return ef[2] == 'idade' and ef[3] == 'poe' and isinstance(q, dict) and _int(q.get('idade')) and ef[4] == q['idade'] + 1 \
+        and any(isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:4]) == ['pessoa', ef[1], 'juramento', 'desfaz'] for x in efeitos)
+
+
+def _desfaz_pago(E, pid, efeitos):
+    """(o conserto da fase 3, DESENHO 7.8) o desfaz da jura traz o preço no mesmo evento? O ano de vida (a idade +1) ou um núcleo da pessoa, Épico ou melhor, que some"""
+    q = E['gente'].get(pid) or {}
+    for x in efeitos:
+        if not (isinstance(x, (list, tuple)) and len(x) >= 3): continue
+        if len(x) == 5 and list(x[:4]) == ['pessoa', pid, 'idade', 'poe'] and _int(q.get('idade')) and x[4] == q['idade'] + 1: return True
+        if len(x) == 3 and x[0] == 'item' and x[2] == 'some':
+            it = E['itens']['itens'].get(x[1]) if isinstance(x[1], str) else None
+            if isinstance(it, dict) and it.get('tipo') == 'nucleo' and it.get('dono') == pid and (it.get('cat') or 0) >= 3 \
+                    and x[1] not in {o.get('nucleo') for o in E['itens'].get('obras', {}).values()}: return True      # (a conferência do Dia 59) o núcleo de uma obra aberta não paga
+    return False
+
+
+def _dons_tipo_erro(tipo, ef):
+    """o verbo da fase 3 cabe neste tipo de evento? (None: cabe)"""
+    campo, op = ef[2], ef[3]; raiz = campo.partition('.')[0]
+    if campo == 'experiencia' or campo == 'pontos':
+        ok = XP_EVENTOS + (('gera', 'talento', 'entrada') if campo == 'pontos' else ()); o_que = 'a experiência e os pontos'
+    elif raiz == 'atributos': ok = (('mestre',) if op == 'poe' else XP_EVENTOS + SUBIDA_LIVRE); o_que = 'o atributo' + (' posto (a base)' if op == 'poe' else ' (o ponto de subida)')
+    elif campo == 'juramento': ok = JURA_EVENTOS.get(op, ('jura', 'mestre')); o_que = 'a jura'
+    elif campo == 'vicio': ok = VICIO_EVENTOS; o_que = 'o vício'
+    else: return None
+    return None if tipo in ok else f'{o_que} só entra em evento ' + ', '.join(ok)
+
+
+def _dons_evento_erro(E, ensaio, tipo, efeitos):
+    """(depois do evento ensaiado) o que a fase 3 confere no evento inteiro: a experiência não passa de 99 sem o nível; o dom raro fora do gera, do talento e do Mestre só pelo desperto
+    (a conta fechada); o dom de feito com o feito do mundo no mesmo evento, e o feito com um dono só"""
+    TD = _tdn()
+    for pid in sorted({ef[1] for ef in efeitos if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in ('experiencia', 'nivel', 'dom_raro', 'dons_feito')}):
+        p = ensaio['gente'].get(pid)
+        if not isinstance(p, dict): continue
+        x = p.get('experiencia') or 0
+        if x >= TD.XP_NIVEL: return f'{p["nome"]} ficaria com {x} de experiência: o que passa de {TD.XP_NIVEL - 1} vira nível, no mesmo evento (["pessoa", id, "nivel", "soma", 1])'
+        k = p.get('dom_raro'); antes = (E['gente'].get(pid) or {}).get('dom_raro')
+        if k and k != antes and tipo not in ('gera', 'talento', 'mestre'):
+            d = TD.RAROS[k]['desperta']; n = ((p.get('marca') or {}).get('desperta') or {}).get(d['conta'], 0)
+            if n < d['n']: return f'{p["nome"]}: o dom raro, fora do gera, do talento e do Mestre, só desperta pelo feito ({d["como"]}: {n} de {d["n"]})'
+        for k2 in set(p.get('dons_feito') or []) - set((E['gente'].get(pid) or {}).get('dons_feito') or []):
+            f = ((ensaio.get('mundo') or {}).get('feitos') or {}).get(k2)
+            if not isinstance(f, dict) or f.get('quem') != pid: return f'{p["nome"]}: o dom de feito ({k2}) entra com o feito no mundo, no mesmo evento (["mundo", "feitos", CHAVE, "poe", {{quem, dia, ev}}])'
+    if tipo not in ('mestre', 'gera', 'talento', 'entrada'):        # (o conserto da fase 3, DESENHO 9.5) O NÍVEL, A EXPERIÊNCIA E OS PONTOS ANDAM JUNTOS: de 1 a 100 de experiência por evento;
+        xp = {}; nv = {}; pt = {}                                   # o nível só +1, só no evento do feito, com os 100 fechados e os pontos dele; os pontos só com o nível
+        for ef in efeitos:
+            if not (isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[3] == 'soma' and _int(ef[4])): continue
+            if ef[2] == 'experiencia': xp[ef[1]] = xp.get(ef[1], 0) + ef[4]
+            elif ef[2] == 'nivel': nv[ef[1]] = nv.get(ef[1], 0) + ef[4]
+            elif ef[2] == 'pontos': pt[ef[1]] = pt.get(ef[1], 0) + ef[4]
+        for pid in sorted(set(xp) | set(nv) | set(pt)):
+            q = ensaio['gente'].get(pid) or {}; q0 = E['gente'].get(pid) or {}; nome = q.get('nome', pid)
+            if xp.get(pid, 0) > TD.XP_EVENTO: return f'{nome}: {xp[pid]} de experiência num evento só (no máximo {TD.XP_EVENTO}: nunca mais de um nível de uma vez)'
+            if nv.get(pid, 0):
+                if tipo not in XP_EVENTOS: return f'{nome}: o nível só sobe no evento do feito ({", ".join(XP_EVENTOS)})'
+                if nv[pid] != 1: return f'{nome}: o nível sobe de um em um ({nv[pid]:+d} num evento só)'
+                if (q0.get('experiencia') or 0) + xp.get(pid, 0) < TD.XP_NIVEL: return f'{nome}: o nível sobe só com os {TD.XP_NIVEL} de experiência fechados no mesmo evento'
+                if pt.get(pid, 0) < 1: return f'{nome}: o nível que sobe traz os pontos dele, no mesmo evento (["pessoa", id, "pontos", "soma", 1])'
+            if pt.get(pid, 0):
+                teto = TD.PONTOS_NIVEL + (1 if q.get('dom_raro') == 'sangue_largo' else 0)
+                if not nv.get(pid, 0) or not 1 <= pt[pid] <= teto: return f'{nome}: os pontos de subida só entram com o nível que sobe, {TD.PONTOS_NIVEL} por nível ({TD.PONTOS_NIVEL + 1} com o Sangue Largo)'
+    if tipo != 'mestre':                                    # (o conserto da fase 3) desfazer a jura por vontade custa um ano de vida ou um núcleo Épico ou melhor, NO MESMO EVENTO
+        for ef in efeitos:
+            if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] == 'juramento' and ef[3] == 'desfaz' and not _desfaz_pago(E, ef[1], efeitos):
+                return f'desfazer a jura custa {TD.JURA_DESFAZ}, no mesmo evento (["pessoa", id, "idade", "poe", a idade +1] ou ["item", NÚCLEO, "some"], o núcleo fora de obra aberta)'
+    for ef in efeitos:
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[:2] == ['mundo', 'feitos'] and isinstance(ef[4], dict):
+            velho = ((E.get('mundo') or {}).get('feitos') or {}).get(ef[2])
+            if isinstance(velho, dict) and velho != ef[4] and tipo != 'mestre': return f'o feito primeiro "{ef[2]}" já tem dono: o primeiro do mundo leva, e ninguém mais'
+    return None
+
+
 # ---------- a etapa 4b na pessoa e no item (as formas: projeto/ETAPA_4B.md, seções 1, 3 e 6) ----------
 PESSOA_4B = ('povo', 'idade', 'inclinacao2')     # o povo primeiro: a idade e a segunda inclinação dependem dele
 POVO_EVENTOS = ('gera', 'mestre')               # só nestes eventos se grava o povo e a idade (a segunda inclinação: os do talento)
@@ -879,7 +1598,7 @@ def _pessoa4b_erro(E, p, campo, v):
         return None if mx is None or v <= mx else f'{p.get("nome", "?")} não vive {v} anos: o povo {povo(p)} vive até {mx}'
     if campo == 'inclinacao2':
         if v not in TT.CAMINHOS: return f'a segunda inclinação é um caminho ({", ".join(TT.CAMINHOS)})'
-        if not p.get('jogador'): return 'só o personagem do jogador tem inclinação'
+        if not p.get('jogador') and p.get('estado') != 'morto': return 'só o personagem do jogador tem inclinação'
         if povo(p) != 'humano': return 'a segunda inclinação é só do personagem humano (E2 b)'
         if v == p.get('inclinacao'): return 'a segunda inclinação é outro caminho, não o da primeira'
     return None
@@ -897,6 +1616,22 @@ def _descida_erro(E, d, pid=None):
     if not (_int(d.get('lances', 0)) and d.get('lances', 0) >= 0): return 'tem os lances fora da conta (um inteiro de zero para cima)'
     if not isinstance(d.get('fase', ''), str): return 'tem a fase torta (é texto)'
     if d.get('fase') == 'luta' and not isinstance(d.get('luta'), str): return 'está em luta sem o arquivo dela'
+    return None
+
+
+def _item_hab_erro(it):
+    """(a parte 2, fase 2; 9.2) o escrito da técnica (`tecnica`: uma habilidade que nasce do livro) e a peça, o caderno ou a ferramenta do legado (`legado`: {tecnica, de, classe?},
+    de um mestre morto: uma habilidade que nasce do legado). None: aceita."""
+    H = _th()
+    if it.get('tecnica') is not None:
+        k = it['tecnica']
+        if it.get('tipo') != 'escrito': return 'só o escrito traz a técnica (tecnica)'
+        if k not in H.HABILIDADES or 'Lv' not in H.HABILIDADES[k]['origens']: return f'o escrito traz uma técnica que nasce do livro (veio "{k}")'
+    if it.get('legado') is not None:
+        lg = it['legado']
+        if not isinstance(lg, dict) or lg.get('tecnica') not in H.HABILIDADES or 'Lg' not in H.HABILIDADES[lg['tecnica']]['origens']: return 'o legado é {tecnica (uma que nasce do legado), de (o mestre morto), classe?}'
+        if not isinstance(lg.get('de'), str) or not lg['de']: return 'o legado diz de quem era (de: o mestre morto)'
+        if lg.get('classe') is not None and not isinstance(lg['classe'], str): return 'a classe do legado é um nome'
     return None
 
 
@@ -989,7 +1724,7 @@ def _maldicao(E, ef):
 def _encanto_erro(x): return not (isinstance(x, dict) and x.get('feitico') in T.FEITICOS and _int(x.get('grau')) and 0 <= x['grau'] <= 4 and (x.get('gasto') is None or _int(x['gasto'])))
 
 
-def _item_magia_erro(it):
+def _item_magia_erro(it, legado=True):
     """o que os tipos e os campos novos de item pedem (None: certo)"""
     t = it.get('tipo')
     if t == 'foco' and it.get('forma') not in T.FOCOS: return f'o foco pede a forma ({", ".join(T.FOCOS)})'
@@ -1003,9 +1738,92 @@ def _item_magia_erro(it):
     if it.get('maldita') is not None:
         e = _molde_erro(it['maldita'])
         if e: return 'a peça maldita leva um molde de maldição: ' + e
+    if t == 'ferramenta':                                    # (a etapa dos efeitos, parte 1) a ferramenta do ofício
+        import tabelas_oficio as TO
+        if it.get('oficio') not in TO.FERRAMENTA_OFICIOS: return f'a ferramenta é de um ofício ({", ".join(TO.FERRAMENTA_OFICIOS)})'
+        if it.get('forma') is not None and it['forma'] not in TO.FERRAMENTA_FORMAS: return f'a forma da ferramenta é uma de: {", ".join(TO.FERRAMENTA_FORMAS)}'
+    el = it.get('efeitos_livres')
+    if el is not None and (not _int(el) or el < 0): return 'os efeitos por escolher são um número inteiro, de zero para cima'
+    e = _campos_faixa_erro(it, legado)                       # (a parte 2, fases 1a e 1b) o teto de efeitos, os cheios, o sinete, o degrau, e cada efeito na porta dele
+    if e: return e
     if it.get('benta') is not None and (t != 'arma' or not _int(it['benta'])): return 'só a arma fica benta (até um bloco)'
     v = it.get('veneno')
     if v is not None and (t != 'arma' or not isinstance(v, dict) or not _int(v.get('cat')) or not 0 <= v['cat'] <= M.POCAO_ATE or not _int(v.get('ate'))): return f'o veneno na lâmina é {{cat: de 0 a {M.POCAO_ATE}, ate: um bloco}}, só em arma'
+    return None
+
+
+def _molde_obra_ok(k):
+    import itens as IT
+    return isinstance(k, str) and k in IT.EFEITOS and k not in IT.ESCOLHE_NAO
+
+
+def _teto_ef(it):
+    """(a parte 2, fase 1a) o teto de efeitos da peça: o gravado ao nascer; a peça antiga sem o campo, o da categoria (tabelas_oficio.EFEITOS_MAX)"""
+    import tabelas_oficio as TO
+    t = it.get('teto_efeitos'); return t if _int(t) else TO.efeitos_max(it['cat'] if _int(it.get('cat')) else 0)
+
+
+def _efeito_erro(it, val, novo=False, legado=True):
+    """(a parte 2, fases 1a e 1b) o que um efeito pede para estar nesta peça (None: certo). O de FERRAMENTA: a porta pela força (com o degrau emprestado, uma acima: só com o direito
+    que a peça trouxe ao nascer, um só, e em peça de até 4 efeitos); o cheio só em efeito de número. O de LUTA (fase 1b): o catálogo (itens.efeito_erro: o tipo, a arma certa,
+    a porta, a Caçadora com `contra`, o cheio só em número, um apelão de regra, uma porta adiantada); os de antes (o devolve fixo, o sangra) até o evento de entrada da 1b
+    (`legado`), e o critico_19 sempre, na peça que já o tem (a resposta 2a). `novo`: o efeito está entrando (conta ele no teto de efeitos)."""
+    import tabelas_oficio as TO
+    k = val.get('chave'); cat = it['cat'] if _int(it.get('cat')) else 0
+    if k in TO.FERRAMENTA_EFEITOS:
+        sobra = set(val) - {'chave', 'cheio', 'emprestado'}
+        if sobra: return f'o efeito de ferramenta "{k}" é {{chave, cheio?, emprestado?}} (veio também: {", ".join(sorted(sobra))}): o número nunca se guarda, sai da categoria'
+        forca = TO.FERRAMENTA_EFEITOS[k][0]; emp = bool(val.get('emprestado'))
+        if not TO.cabe_forca(forca, cat, emp): return f'"{k}" é {forca}: a porta da peça {T.CATS[cat]} não abre essa força' + (' (nem com o degrau emprestado)' if emp else ' (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
+        if emp:
+            if not it.get('degrau'): return f'"{k}" emprestado pede o degrau emprestado, que a peça traz ao nascer (a ferramenta que o dá em uso na forja)'
+            if TO.cabe_forca(forca, cat): return f'"{k}" já cabe na porta da peça: não é do degrau emprestado'
+            outros = [e for e in it.get('efeitos') or [] if isinstance(e, dict) and e.get('emprestado') and e is not val]
+            if outros: return 'a peça já tem um efeito do degrau emprestado: a porta adiantada é uma só'
+            livres = it.get('efeitos_livres') or 0
+            if len(it.get('efeitos') or []) + (max(livres, 1) if novo else livres) > TO.DEGRAU_ATE: return f'o degrau emprestado só entra em peça de até {TO.DEGRAU_ATE} efeitos'      # (o que entra está entre os por escolher; o gravado, entre os efeitos)
+        if val.get('cheio') is not None and val['cheio'] is not True: return 'o cheio é True, ou não vem'
+        if val.get('cheio') and not TO.de_numero(k): return f'"{k}" não tem número: o cheio só vale em efeito de número (o prumo, a têmpera)'
+        if novo and val.get('cheio') and not (it.get('cheios_livres') or 0) >= 1: return f'"{k}" cheio pede um cheio por escolher na peça (o cheio nasce do que passa do teto de efeitos, e da têmpera): ela não tem'
+        if TO.apelao_de_regra(k):                            # UM APELÃO DE REGRA POR PEÇA (4.5 e 9.5 do contrato): o molde de mestre e o degrau emprestado não andam juntos
+            outros = [e.get('chave') for e in it.get('efeitos') or [] if isinstance(e, dict) and e is not val and e.get('chave') != k and TO.apelao_de_regra(e.get('chave'))]
+            if outros: return f'"{k}" é apelão de regra, e a peça já leva um ({outros[0]}): um apelão de regra por peça'
+        if k == 'poupa_ferro' and it.get('oficio') == 'couro': return 'o poupa-ferro poupa o metal, e a obra do couro (a armadura de couro) não leva metal: na ferramenta de couro ele nunca agiria'
+    else:
+        import itens as IT
+        x = IT.efeito_erro(it, val, novo=novo, legado=legado)
+        if x: return x
+        if novo and val.get('cheio') and not (it.get('cheios_livres') or 0) >= 1: return f'"{k}" cheio pede um cheio por escolher na peça (o cheio nasce do que passa do teto de efeitos, e da têmpera): ela não tem'
+    if novo and len(it.get('efeitos') or []) + 1 > _teto_ef(it): return f'a peça já tem os efeitos que o teto dela deixa ({_teto_ef(it)})'
+    return None
+
+
+def _campos_faixa_erro(it, legado=True):
+    """(a parte 2, fase 1a) os campos novos do item: teto_efeitos (de o da categoria a ele mais 2: a obra-prima no teto e o molde), cheios_livres (até os por escolher), sinete,
+    degrau; os efeitos (escolhidos e por escolher) até o teto; cada efeito de ferramenta na porta dele. O save de antes (sem os campos) passa como está."""
+    import tabelas_oficio as TO
+    cat = it['cat'] if _int(it.get('cat')) else 0; te = it.get('teto_efeitos')
+    if te is not None and not (_int(te) and TO.efeitos_max(cat) <= te <= TO.efeitos_max(cat) + 2): return f'o teto de efeitos de uma peça {T.CATS[cat]} vai de {TO.efeitos_max(cat)} a {TO.efeitos_max(cat) + 2} (a obra-prima no teto e o molde)'
+    ch = it.get('cheios_livres')
+    if ch is not None and (not _int(ch) or ch < 0 or ch > (it.get('efeitos_livres') or 0)): return 'os cheios por escolher são um número inteiro, de zero até os efeitos por escolher'
+    if it.get('sinete') is not None and not (isinstance(it['sinete'], str) and it['sinete']): return 'o sinete é o id de quem forjou a peça'
+    if it.get('degrau') is not None and it['degrau'] is not True: return 'o degrau emprestado da peça é True, ou não vem'
+    efs = it.get('efeitos')
+    if efs is None: return None
+    if not isinstance(efs, list) or not all(isinstance(e, dict) for e in efs): return 'os efeitos da peça são uma lista de {chave, ...}'
+    if len(efs) + (it.get('efeitos_livres') or 0) > _teto_ef(it): return f'a peça tem mais efeitos (escolhidos e por escolher: {len(efs) + (it.get("efeitos_livres") or 0)}) do que o teto dela ({_teto_ef(it)})'
+    if sum(1 for e in efs if e.get('emprestado')) > 1: return 'a peça tem mais de um efeito do degrau emprestado'
+    import itens as IT
+    for e in efs:
+        if e.get('chave') in TO.FERRAMENTA_EFEITOS:
+            if it.get('tipo') != 'ferramenta': return f'o efeito "{e["chave"]}" é de ferramenta'
+            x = _efeito_erro(it, e)
+            if x: return x
+        elif e.get('chave') in IT.EFEITOS:                    # (fase 1b) os de luta, pelo catálogo; os de antes, até a entrada da 1b (o critico_19, sempre)
+            x = _efeito_erro(it, e, legado=legado)
+            if x: return x
+        else: return f'o efeito "{e.get("chave")}" não está no catálogo'
+    if sum(1 for e in efs if IT.EFEITOS.get(e.get('chave')) and __import__('tabelas_efeitos').apelao_de_regra(e.get('chave'))) > 1: return 'a peça leva mais de um apelão de regra (um por peça)'
     return None
 
 
@@ -1036,6 +1854,70 @@ def _encanto(E, it, op, val, ef):
     return _erro(ef, "use ['item', id, 'encanto', 'grava', registro] ou ['item', id, 'encanto', 'gasta'|'apaga', indice]")
 
 
+# O ENSAIO COPIA SÓ O QUE O EVENTO MEXE (etapa final: o mundo grande). Cada efeito diz o que pode tocar; o registro que nenhum efeito toca segue sendo o mesmo objeto,
+# só lido (ninguém o muda em lugar: quem muda, muda a cópia). O efeito que pode mexer em mais coisas (a morte, a maldição, o encanto...) copia tudo, como antes.
+_ITEM_LEVE = ('dono', 'uso', 'onde', 'solto', 'dur', 'historia', 'nome', 'sob_medida', 'talhe', 'maldita', 'benta', 'veneno', 'efeito', 'efeitos_livres', 'cheios_livres')
+
+
+def _toca(ef):
+    """o que um efeito pode mexer: [(arquivo, chave)] (chave None: o arquivo inteiro; '+': só a lista do arquivo, para nascer ou sumir alguém), ou None (copia tudo)"""
+    if not isinstance(ef, (list, tuple)) or not ef: return None
+    v = ef[0]; n = len(ef)
+    if v == 'relogio': return [('relogio', None)]
+    if v == 'estoque' and n == 5 and isinstance(ef[1], str): return [('lugares', ef[1])]
+    if v == 'lugar' and n >= 3: return [('lugares', '+')] if ef[1] == 'nasce' else [('lugares', ef[1])] if isinstance(ef[1], str) else None
+    if v == 'pessoa' and n >= 3:
+        if ef[1] == 'nasce': return [('gente', '+')]
+        if n == 5 and isinstance(ef[1], str) and isinstance(ef[2], str) and ef[2] != 'estado': return [('gente', ef[1])]
+        return None
+    if v == 'ferida' and n >= 3 and isinstance(ef[1], str): return [('gente', ef[1])]
+    if v == 'item' and n >= 3:
+        if ef[1] == 'nasce' or (n == 3 and ef[2] == 'some'): return [('itens', '+')]
+        if n == 5 and isinstance(ef[1], str) and ef[2] in _ITEM_LEVE: return [('itens', ef[1])]
+        return None
+    if v == 'obra': return [('itens', 'obras')]
+    if v == 'mundo' and n >= 4 and isinstance(ef[1], str):
+        return [('mundo', (ef[1], ef[2] if n in (5, 6) and ef[1] not in M.SECOES_UNICAS and ef[1] not in M.SECOES_LISTA and isinstance(ef[2], str) else None))]
+    return None
+
+
+def _ensaio(E, efeitos):
+    """a cópia de ensaio do estado: só o que os efeitos podem mexer é copiado a fundo; o resto é o mesmo objeto (só se lê)"""
+    alvo = {}
+    for ef in efeitos:
+        t = _toca(ef)
+        if t is None: return {k: copy.deepcopy(E[k]) for k in ARQS}
+        for arq, chave in t: alvo.setdefault(arq, set()).add(chave)
+    ens = {k: E[k] for k in ARQS}
+    for arq, chaves in alvo.items():
+        if None in chaves and arq != 'mundo': ens[arq] = copy.deepcopy(E[arq]); continue
+        if arq == 'itens':
+            d = dict(E['itens'])
+            if 'obras' in chaves: d['obras'] = copy.deepcopy(E['itens'].get('obras', {}))
+            resto = chaves - {'obras'}
+            if resto:
+                d['itens'] = dict(E['itens']['itens'])
+                for k in resto - {'+'}:
+                    if k in d['itens']: d['itens'][k] = copy.deepcopy(d['itens'][k])
+            ens['itens'] = d
+        elif arq == 'mundo':
+            d = dict(E['mundo'])
+            for sec, rid in chaves:
+                velho = E['mundo'].get(sec)
+                if rid is None: d[sec] = copy.deepcopy(velho) if velho is not None and sec not in M.SECOES_LISTA else (list(velho) if velho is not None else velho)
+                else:
+                    if d.get(sec) is velho: d[sec] = dict(velho) if isinstance(velho, dict) else velho
+                    if isinstance(d.get(sec), dict) and rid in d[sec]: d[sec][rid] = copy.deepcopy(d[sec][rid])
+                if d.get(sec) is None: d.pop(sec, None)
+            ens['mundo'] = d
+        else:
+            d = dict(E[arq])
+            for k in chaves - {'+'}:
+                if k in d: d[k] = copy.deepcopy(d[k])
+            ens[arq] = d
+    return ens
+
+
 def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
     """A ÚNICA PORTA. Ensaia todos os efeitos numa cópia; se um falha, NADA muda e o erro sai com o motivo.
     O evento cujos efeitos não mudam nada (somar no que já está no teto, pôr o que já está posto) não aconteceu: não entra no registro, e devolve None.
@@ -1043,24 +1925,69 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
     if tipo not in M.EVENTOS: sys.exit(f'evento desconhecido: "{tipo}" (os que existem: {", ".join(M.EVENTOS)})')
     if not efeitos: sys.exit(f'evento "{tipo}" sem efeito: recusado. O que não muda número não aconteceu.')
     if tipo not in M.NA_LUTA and luta_aberta(E) and not _nota_da_luta(E, efeitos): sys.exit(luta_diz(E))
-    ensaio = {k: copy.deepcopy(E[k]) for k in ARQS}
+    E.setdefault('mundo', {})
+    ensaio = _ensaio(E, efeitos); _TIPO[0] = tipo
     for ef in efeitos:
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in REGIAO_EVENTOS and tipo not in REGIAO_EVENTOS[ef[2]]:
+            sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "este campo só se grava em evento " + " ou ".join(REGIAO_EVENTOS[ef[2]]))}')
+        if isinstance(ef, (list, tuple)) and len(ef) >= 4 and ef[0] == 'mundo' and tipo not in M.NASCE and (ef[1] in M.SECOES_GERA or (ef[1] == 'meta' and str(ef[2]).split('.')[0] in ('ano0', 'anos', 'nome'))) \
+                and not (tipo == 'entrada' and ef[1:3] == ['cronica', 'junta']):      # (a parte 2, fase 3) a entrada junta à crônica a linha do feito primeiro que ela fecha
+            sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "a história (as casas, os reinos, a crônica, o ano) só se escreve em evento " + " ou ".join(M.NASCE))}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in ('talento', 'dom'):
             if tipo not in TALENTO_EVENTOS: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "o talento e o dom só se gravam em evento " + ", ".join(TALENTO_EVENTOS))}')
             q = E['gente'].get(ef[1]) if isinstance(ef[1], str) else None
             if ef[2] == 'talento' and isinstance(q, dict) and q.get('talento') is not None and tipo != 'mestre' and not _so_acrescenta(q, ef[4]):
                 sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, q["nome"] + " já tem o talento rolado: só o Mestre o troca (o caminho novo que falta entra pelo talento.rola_caminho)")}')
-        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in PESSOA_4B and tipo not in (TALENTO_EVENTOS if ef[2] == 'inclinacao2' else POVO_EVENTOS):
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in PESSOA_4B and tipo not in (TALENTO_EVENTOS if ef[2] == 'inclinacao2' else POVO_EVENTOS) \
+                and not (tipo == 'jura' and _ano_da_jura(E, efeitos, ef)):      # (o conserto da fase 3) o ano de vida que desfaz a jura: a idade +1, no evento "jura" com o desfaz
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "este campo só se grava em evento " + " ou ".join(TALENTO_EVENTOS if ef[2] == "inclinacao2" else POVO_EVENTOS))}')
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in ('habilidade', 'talho') or ef[2].partition('.')[0] in ('hab', 'copia')):
+            e = _hab_tipo_erro(tipo, ef)
+            if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, e)}')
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in PESSOA_DONS or ef[2].startswith('atributos.')):
+            e = _dons_tipo_erro(tipo, ef)                   # (a parte 2, fase 3) o verbo dos dons e do nível no tipo de evento certo
+            if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, e)}')
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] == 'habilidade' and ef[3] == 'aprende' and isinstance(ef[4], dict) and ef[4].get('grau') and tipo not in HAB_GRAU_EVENTOS:
+            sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "a habilidade nasce no Iniciante: o grau ao nascer, só em evento " + ", ".join(HAB_GRAU_EVENTOS) + " (depois, sobe pelo uso)")}')
         if tipo not in M.NASCE and isinstance(ef, (list, tuple)) and len(ef) > 1 and ef[0] in ('pessoa', 'lugar') and ef[1] == 'nasce':
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "gente e lugar só nascem em evento " + " ou ".join(M.NASCE))}')
         try: e = _um(ensaio, ef)
         except (TypeError, KeyError, IndexError, AttributeError, ValueError) as x: e = _erro(ef, f'efeito malformado ({type(x).__name__})')
         if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {e}')
+    graus = [(ef[1], ef[2]) for ef in efeitos if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and ef[2].startswith('hab.') and ef[3] == 'grau']
+    if len(graus) != len(set(graus)): sys.exit(f'evento "{tipo}" recusado, nada mudou: o grau de uma habilidade sobe só +1 por evento (DESENHO 9.5)')
+    if tipo != 'mestre':                                    # (a parte 2, fase 2) os freios 2 e 6 no gravador: a marca de uma cena vai de 0 a 6, e o feito é um só, por pessoa e habilidade
+        somas = {}; feitos = {}
+        for ef in efeitos:
+            if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and ef[2].startswith('hab.'):
+                if ef[3] == 'soma' and _int(ef[4]):
+                    if ef[4] < 0: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "a marca de uma cena nunca é negativa (só o Mestre tira marcas)")}')
+                    somas[(ef[1], ef[2])] = somas.get((ef[1], ef[2]), 0) + ef[4]
+                    if somas[(ef[1], ef[2])] > _th().MARCA_MAX: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, f"a marca de uma cena vai de 0 a {_th().MARCA_MAX} (o freio 2: uma por cena)")}')
+                if ef[3] == 'feito':
+                    feitos[(ef[1], ef[2])] = feitos.get((ef[1], ef[2]), 0) + 1
+                    if feitos[(ef[1], ef[2])] > 1: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "um feito por cena")}')
+    e = _dons_evento_erro(E, ensaio, tipo, efeitos)        # (a parte 2, fase 3) a experiência que passa de 99 sem o nível; o dom desperto sem o feito; o dom de feito sem o feito do mundo
+    if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {e}')
+    for ef in efeitos:                                      # o grau conferido com o resto do evento (depois das marcas e do feito do mesmo evento), no evento do Mestre também
+        if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and ef[2].startswith('hab.') and ef[3] == 'grau':
+            e = _grau_erro(ensaio, ef[1], ef[2][4:])
+            if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, e)}')
+    # (a parte 2, fase 1a) O EVENTO INTEIRO DEIXA A PEÇA CERTA: a peça cujos efeitos o evento mexe (o efeito que entra, os por escolher, os cheios) tem de sair dele dentro da regra:
+    # os efeitos escolhidos e os por escolher até o teto dela, os cheios até os por escolher, o degrau em peça de até 4, um apelão de regra. A escolha (o efeito entra e sai um por
+    # escolher, no mesmo evento) passa; o efeito do Mestre que entra a mais numa peça que ainda tem os seus por escolher, não.
+    tocadas = sorted({ef[1] for ef in efeitos if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'item' and isinstance(ef[1], str) and ef[2] in ('efeito', 'efeitos_livres', 'cheios_livres')})
+    for iid in tocadas:
+        it = ensaio['itens']['itens'].get(iid)
+        e = _campos_faixa_erro(it, legado_1b(ensaio)) if isinstance(it, dict) else None
+        if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. A peça {iid} ({it.get("nome")}) sairia do evento fora da regra: {e}')
     if all(ensaio[k] == E[k] for k in ARQS): return None
+    if sum(1 for p in ensaio['gente'].values() if isinstance(p, dict) and p.get('jogador')) > 1 and tipo == 'heranca': sys.exit(f'evento "{tipo}" recusado, nada mudou: ficariam dois personagens do jogador (tire o do morto no mesmo evento)')
     for pid, p in ensaio['gente'].items() if tipo != 'casa' else ():       # quem não é o personagem guarda O BLOCO EM QUE o corpo foi mexido pela última vez (o bloco deste evento: o relógio de antes de ele andar): o descanso em casa conta daí (em_cena).
         a = E['gente'].get(pid)                             # O próprio acerto do descanso (evento "casa") não é "estar em cena": ele não marca o bloco (as noites já contadas, o corpo.casa desconta à parte)
-        if isinstance(a, dict) and isinstance(p, dict) and not p.get('jogador') and p.get('estado') == 'vivo' and any(a.get(k) != p.get(k) for k in ('corpo', 'pv', 'feridas', 'mana')):      # a Mana gasta também é estar em cena: as noites de antes não voltam a encher
+        if a is p: continue                                 # o registro que o evento não tocou é o mesmo objeto (o ensaio só copia o que muda)
+        if isinstance(a, dict) and isinstance(p, dict) and not p.get('jogador') and p.get('estado') == 'vivo' and (any(a.get(k) != p.get(k) for k in ('corpo', 'feridas', 'mana'))      # a Mana gasta também é estar em cena: as noites de antes não voltam a encher
+                                                                                                             or (a.get('pv') != p.get('pv') and _falta(a) != _falta(p))):      # (o conserto F) o PV que só acompanha o máximo (a subida do nível, 31.2) não é corpo mexido: o que conta é o quanto falta
             if not isinstance(p.get('marca'), dict): p['marca'] = {}
             p['marca']['cena'] = agora(E)
     ev = dict(id=E['relogio']['eventos'] + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], tipo=tipo, onde=onde, quem=list(quem), efeitos=[list(x) for x in efeitos], texto=texto)
@@ -1071,6 +1998,10 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
 
 # ---------- ler o estado (ninguém guarda cópia: tudo sai daqui) ----------
 def pv_max(p): return T.pv_max(p['atributos']['Vigor'], p['nivel'])
+def _falta(p):
+    """(o conserto F) o quanto falta para o PV cheio: a marca da cena olha isto, e não o PV (a subida que sobe o máximo e o atual juntos não é corpo mexido)"""
+    try: return pv_max(p) - p['pv']
+    except (KeyError, TypeError): return None
 
 
 def mana_max(p, visivel=False):
@@ -1079,7 +2010,7 @@ def mana_max(p, visivel=False):
     import talento
     at = p['atributos']; ma = p.get('maestria') or {}; dm = talento.doms_vistos(p) if visivel else talento.doms(p)
     melhor = max([(ma.get(t, 0) if isinstance(ma, dict) else 0) + dm.get(t, 0) for t in T.TRADICOES] + [0])
-    return T.mana_max(at['Afinidade'], at['Vontade'], melhor)
+    return T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
 
 
 def mana(p, visivel=False):
@@ -1150,11 +2081,29 @@ def lutador(E, pid, visivel=False, **mais):
              carga={b: q for b, q in (p.get('carga') or {}).items() if e_pocao(b) and _num(q) and q > 0},
              elixires=[dict(id=i, pocao=it.get('pocao'), cat=it['cat'], nome=it['nome']) for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('tipo') == 'elixir'])
     m = p.get('marca') or {}; bz = m.get('bencao'); gd = m.get('guarda')
+    if isinstance(p.get('habilidades'), dict) and p['habilidades']:
+        d['habilidades'] = copy.deepcopy(p['habilidades'])      # (a parte 2, fase 2) as habilidades vão à luta; e as de dia já gastas hoje (o Sopro de Volta: uma por dia, não uma por luta)
+        H = _th(); dd = [k for k, r in p['habilidades'].items() if k in H.HABILIDADES and H.HABILIDADES[k]['ritmo'] == 'dia' and isinstance(r, dict) and r.get('usada') == E['relogio']['dia']]
+        if dd: d['hab_dia'] = dd
+    tg = m.get('trunfos')
+    if isinstance(tg, dict) and tg.get('em') == t and _int(tg.get('n')): d['trunfos_gastos'] = tg['n']       # os trunfos gastos voltam com um bloco (o bloco seguinte ao da luta)
     if isinstance(bz, dict) and _num(bz.get('ate')) and bz['ate'] >= t: d['benzido'] = True                      # a bênção dada antes da luta (vale do bloco em que foi dada ao seguinte)
     if isinstance(gd, dict) and _num(gd.get('ate')) and gd['ate'] > t and _int(gd.get('cat')): d['guarda_p'] = gd['cat']      # a poção de guarda: amuleto da categoria dela enquanto dura
     if not visivel and mana_max(p, True) != d['mana_max']: d['mana_vista'] = mana_max(p, True)                # o dom de tradição escondido: a luta usa a Mana de verdade, a mesa mostra a que a pessoa conhece
     pl = sum(m.pena_laco(E, pid) for m in modulos('pena_laco'))
     if pl: d['pena_laco'] = pl                                                              # o laço do druida com o ermo caçado até o fim tira da Conjuração dele
+    dia = E['relogio']['dia']                               # (fase 1b) o salvamento de 1 PV é um só por dia, venha de onde vier: o Imortal gasto hoje, em qualquer peça da pessoa, tira os outros
+    if any(isinstance(x, dict) and x.get('chave') == 'imortal' and isinstance(x.get('gasto'), dict) and x['gasto'].get('dia') == dia
+           for it in E['itens']['itens'].values() if it.get('dono') == pid for x in it.get('efeitos') or []): d['salvo_dia'] = True
+    import dons                                             # (a parte 2, fase 3) o dom raro (e se já se mostrou), a jura, os dons de feito, os vícios, os usos do dia, o sinal das feridas
+    for k in ('dom_raro', 'juramento', 'dons_feito', 'vicios'):        # (a conferência do Dia 59) a ficha da MESA (visivel) só leva o dom raro que já se mostrou
+        if p.get(k) and not (k == 'dom_raro' and visivel and not m.get('raro_visto')): d[k] = copy.deepcopy(p[k])
+    if d.get('dom_raro'): d['marca'] = {x: m[x] for x in ('raro_visto', 'raro_n') if x in m}
+    if m.get('osso') == dia: d['osso_dia'] = True
+    if dons.usos_hoje(E, p, 'voz_dobra'): d['voz_dia'] = dons.usos_hoje(E, p, 'voz_dobra')
+    if dons.usos_hoje(E, p, 'maos_puxam'): d['maos_dia'] = dons.usos_hoje(E, p, 'maos_puxam')
+    if dons.usos_hoje(E, p, 'ferro_nao_matou'): d['salvo_dia'] = True        # o salvamento de 1 PV é um só por dia, venha de onde vier (P5)
+    if dons.sinal(E, pid, 'feridas'): d['sinal'] = 'feridas'
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome não: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
@@ -1204,6 +2153,25 @@ def valida(E):
         usos = [it.get('uso') for it in L.values() if isinstance(it, dict) and it.get('dono') == pid and it.get('uso') in ('arma', 'arma2', 'escudo', 'foco', 'pescoco')]
         for u in set(usos):
             if usos.count(u) > 1: P.append(f'{n} tem duas peças em "{u}"')
+        hb = p.get('habilidades')                           # (a parte 2, fase 2) as habilidades: o catálogo, o grau e a origem, as 6 vagas, as 3 cópias
+        if hb is not None:
+            if not isinstance(hb, dict): P.append(f'{n} tem as habilidades tortas (não é um dicionário)')
+            else:
+                for k, r in hb.items():
+                    e = _hab_reg_erro(p, k, r)
+                    if e: P.append(f'{n}: {e}')
+                if sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) > _th().VAGAS: P.append(f'{n} guarda mais de {_th().VAGAS} habilidades')
+        if any(not _int(v) or v > _th().COPIA['tentativas'] for v in (p.get('copias') or {}).values()): P.append(f'{n} tem tentativas de cópia fora da conta (até {_th().COPIA["tentativas"]})')
+        for k in NASCE_DONS:                                # (a parte 2, fase 3) a experiência, os pontos, o dom raro, os dons de feito, a jura, as alcunhas, os vícios
+            if p.get(k) is not None:
+                e = _dons_erro(E, p, k, p[k])
+                if e: P.append(f'{n}: {e}')
+        for a, q in _postos(p).items():
+            if a not in T.ATRIBUTOS or q < 0: P.append(f'{n} tem os pontos de subida tortos (marca.postos: {a} {q})')
+            elif q and p['atributos'].get(a, 0) > _tdn().TETO_ATRIBUTO: P.append(f'{n} tem {a} {p["atributos"][a]}, acima de {_tdn().TETO_ATRIBUTO}, com pontos de subida nele (a subida para em {_tdn().TETO_ATRIBUTO})')
+        for k in p.get('dons_feito') or []:
+            f = ((E.get('mundo') or {}).get('feitos') or {}).get(k)
+            if E.get('mundo') and not (isinstance(f, dict) and f.get('quem') == pid): P.append(f'{n} tem o dom de feito "{k}" e o mundo não diz que o feito é dele (mundo.feitos)')
         for k in PESSOA_4B:                                 # a etapa 4b: o povo, a idade, a segunda inclinação
             if p.get(k) is not None:
                 e = _pessoa4b_erro(E, p, k, p[k])
@@ -1237,7 +2205,7 @@ def valida(E):
     def item_(iid, it):
         n = f'{it.get("nome", "?")} ({iid})'; dono = it.get('dono')
         if it.get('tipo') not in TIPOS_ITEM: P.append(f'{n} tem tipo desconhecido: {it.get("tipo")}')
-        e = _item_magia_erro(it) if it.get('tipo') in TIPOS_ITEM else None
+        e = _item_magia_erro(it, legado_1b(E)) if it.get('tipo') in TIPOS_ITEM else None
         if e: P.append(f'{n}: {e}')
         if it.get('uso') in USO_DO_TIPO and it.get('tipo') != USO_DO_TIPO[it['uso']]: P.append(f'{n} é {it.get("tipo")} e está em "{it["uso"]}"')
         if not _int(it['cat']) or not 0 <= it['cat'] < len(T.CATS): P.append(f'{n} tem categoria fora da tabela: {it["cat"]}')
@@ -1251,7 +2219,7 @@ def valida(E):
         if it.get('solto') and (dono or it.get('onde') is None): P.append(f'{n} consta no chão (sem dono) e tem dono, ou não tem lugar')
         if it.get('uso') and it.get('uso') not in PARTES_VESTE: P.append(f'{n} tem uso desconhecido: {it["uso"]}')
         if it.get('tipo') == 'nucleo' and (it['dur'][0] != it['dur'][1] or it.get('uso')): P.append(f'{n} é núcleo e está gasto ou em uso')
-        e = _item4b_erro(it)                                # a etapa 4b: a gazua, a chave, o talhe da armadura
+        e = _item4b_erro(it) or _item_hab_erro(it)         # a etapa 4b: a gazua, a chave, o talhe da armadura; a fase 2: o escrito da técnica, a peça do legado
         if e: P.append(f'{n}: {e}')
         if it.get('tipo') == 'chave' and not _abre_ok(E, it.get('abre')): P.append(f'{n} abre o que não existe: "{it.get("abre")}" (uma porta das portas da masmorra, ou o guardado de uma sala)')
         if it.get('uso') == 'veste' and dono in E['gente'] and not serve(it, E['gente'][dono]): P.append(f'{n} está em uso e não serve no corpo de {E["gente"][dono]["nome"]} ({corpo_de(E["gente"][dono])})')
@@ -1266,6 +2234,7 @@ def valida(E):
             if not isinstance(nu, dict) or nu.get('tipo') != 'nucleo': P.append(f'a obra {oid} pede um núcleo que não está no Livro de Itens: {o["nucleo"]}')
             elif nu.get('dono') != o.get('quem'): P.append(f'o núcleo da obra {oid} não está na mão de quem forja')
         if o.get('tipo') == 'ajustar' and o.get('item') not in L: P.append(f'o ajuste {oid} é de uma peça que não está no Livro de Itens')
+        if o.get('molde') is not None and not _molde_obra_ok(o['molde']): P.append(f'a obra {oid} tem um molde que não é efeito do catálogo: {o["molde"]}')
         for b, q in (o.get('materia') or {}).items():
             if not _num(q) or q < 0: P.append(f'a obra {oid} tem matéria errada: {q} de {b}')
     for oid, o in O.items(): tenta(f'a obra {oid}', lambda: obra(oid, o))
@@ -1337,7 +2306,76 @@ def valida(E):
     for lid, l in E['lugares'].items(): tenta(f'o lugar {lid}', lambda: lugar(lid, l))
     nomes = [x['dragao']['nome'] for x in E['lugares'].values() if isinstance(x, dict) and isinstance(x.get('dragao'), dict) and isinstance(x['dragao'].get('nome'), str)]
     for nm in sorted({x for x in nomes if nomes.count(x) > 1}): P.append(f'o dragão {nm} mora em dois lugares')
+    tenta('a região', lambda: _valida_regiao(E, P))
     return P
+
+
+def _valida_regiao(E, P):
+    """OS INVARIANTES DA ETAPA FINAL: a estrada, a viagem, os campos novos da pessoa e o mundo.json (projeto/ETAPA_FINAL.md). O mundo sem região não tem nada disto."""
+    Ls = E['lugares']; G = E['gente']; W = E.get('mundo') or {}
+    pares = {}
+    for lid, l in Ls.items():
+        if not isinstance(l, dict): continue
+        n = l.get('nome', lid)
+        for v in l.get('vizinhos') or []:
+            if isinstance(Ls.get(v), dict) and Ls[v].get('tipo') == 'estrada': P.append(f'{n} tem uma estrada por vizinha ({v}): a estrada liga pela ponta dela, não pelos vizinhos (a caça nunca a lista)')
+        if l.get('tipo') != 'estrada': continue
+        pt = l.get('ponta')
+        if not (isinstance(pt, list) and len(pt) == 2 and pt[0] != pt[1] and all(isinstance(Ls.get(x), dict) and Ls[x].get('tipo') in M.POVOADOS for x in pt)):
+            P.append(f'{n} é estrada e a ponta dela não são dois lugares de povo ({", ".join(M.POVOADOS)})'); continue
+        k = '|'.join(sorted(pt))
+        if k in pares: P.append(f'{n} e {Ls[pares[k]]["nome"]} ligam os mesmos dois lugares'); 
+        pares[k] = lid
+        if any(l.get(c) for c in ('vizinhos', 'bichos', 'teto', 'coleta', 'coleta_teto')): P.append(f'{n} é estrada e tem vizinhos, bichos ou coleta (a caça a listaria como ermo)')
+        if not (_int(l.get('longe')) and M.ESTRADA_LONGE[0] <= l['longe'] <= M.ESTRADA_LONGE[1]): P.append(f'{n} tem os blocos fora da faixa ({M.ESTRADA_LONGE[0]} a {M.ESTRADA_LONGE[1]})')
+        if not (_int(l.get('bando', 0)) and l.get('bando', 0) >= 0): P.append(f'{n} tem o bando torto')
+        if l.get('passa') is not None and l['passa'] not in Ls: P.append(f'{n} passa por um lugar que não existe: {l["passa"]}')
+    casas = W.get('casas') or {}; guildas = W.get('guildas') or {}
+    for pid, p in G.items():
+        if not isinstance(p, dict): continue
+        n = p.get('nome', pid)
+        for k in PESSOA_REGIAO:
+            if p.get(k) is not None and k != 'herdeiro':
+                e = _regiao_erro(E, pid, p, k, p[k])
+                if e: P.append(f'{n}: {e}')
+        for o, t in (p.get('lacos') or {}).items():
+            if o not in G or t not in M.LACOS: P.append(f'{n} tem um laço torto: {o} ({t})')
+        h = p.get('herdeiro')
+        if h is not None and (h not in G or h == pid or not p.get('jogador')): P.append(f'{n} tem um herdeiro que não serve: {h}')
+        v = (p.get('marca') or {}).get('viagem')
+        if v is None: continue
+        if isinstance((p.get('marca') or {}).get('caca'), dict) or isinstance((p.get('marca') or {}).get('masmorra'), dict): P.append(f'{n} tem viagem e saída (ou descida) abertas ao mesmo tempo')
+        e = _viagem_erro(E, v, pid)
+        if e: P.append(f'{n} tem a viagem (marca.viagem) torta: {e}')
+        elif v.get('de') is not None:
+            d = G.get(v['de']); dv = (d.get('marca') or {}).get('viagem') if isinstance(d, dict) else None
+            if p['estado'] == 'morto' or not isinstance(dv, dict) or dv.get('de') is not None or pid not in (dv.get('com') or []) or d.get('estado') != 'vivo':
+                P.append(f'{n} foi junto numa viagem que não existe mais (marca.viagem)')
+        elif p['estado'] == 'morto': P.append(f'{n} morreu com a viagem aberta: `viagem.py larga "por quê" quem={pid}` fecha (as contas da estrada)')
+    for cid, c in casas.items():
+        if isinstance(c, dict) and c.get('sede') is not None and c['sede'] not in Ls: P.append(f'a casa {c.get("nome", cid)} tem sede num lugar que não existe')
+    for gid, g in guildas.items():
+        if isinstance(g, dict) and g.get('lider') is not None and g['lider'] not in G: P.append(f'a guilda {g.get("nome", gid)} tem um líder que não existe')
+    for fid, f in (W.get('frentes') or {}).items():
+        e = _mundo_forma(E, 'frentes', fid, f)
+        if e: P.append(f'a frente {fid}: {e}')
+    for mid, m in (W.get('missoes') or {}).items():
+        e = _mundo_forma(E, 'missoes', mid, m)
+        if e: P.append(f'a missão {mid}: {e}')
+        elif m.get('quem') is not None and m['quem'] not in G: P.append(f'a missão {mid} foi tomada por quem não existe: {m["quem"]}')
+    abertos = 0
+    for xid, x in (W.get('caixa') or {}).items():
+        e = _mundo_forma(E, 'caixa', xid, x)
+        if e: P.append(f'o pedido {xid} da caixa: {e}')
+        elif x.get('fim') is None: abertos += 1
+    if abertos > M.CAIXA_MAX: P.append(f'a caixa tem {abertos} pedidos abertos (cabem {M.CAIXA_MAX})')
+    for nid, x in (W.get('noticias') or {}).items():
+        e = _mundo_forma(E, 'noticias', nid, x)
+        if e: P.append(f'a notícia {nid}: {e}')
+    for sec in ('feitos', 'medidas'):                       # (a parte 2, fase 3) os feitos primeiros ganhos e as medidas
+        for k, x in (W.get(sec) or {}).items():
+            e = _mundo_forma(E, sec, k, x)
+            if e: P.append(f'{"o feito" if sec == "feitos" else "a medida"} {k}: {e}')
 
 
 if __name__ == '__main__':
@@ -1393,5 +2431,10 @@ if __name__ == '__main__':
         ev = aplica(E, 'mestre', ef, quem=[x[1] for x in ef if x[:1] == ['pessoa'] and len(x) > 1 and x[1] in E['gente']][:1], texto=a[2])
         if not ev: print('nada mudou: os efeitos já eram verdade. Nenhum evento foi registrado.'); sys.exit()
         grava(E); print(f"evento #{ev['id']} (mestre): {ev['texto']} · {tantos(len(ev['efeitos']), 'efeito')}"); P = valida(E)
+        if P: print('ATENÇÃO, o estado ficou com problema:\n  ' + '\n  '.join(P))
+    elif a[:1] == ['entrada'] and len(a) == 2:
+        E = carrega(); ev = entrada(E, a[1])
+        if not ev: print(f'a entrada da fase {a[1]} já estava no save: nada mudou.'); sys.exit()
+        grava(E); print(f"evento #{ev['id']} (entrada): {ev['texto']}" + (f"\n{ev['talento']}" if ev.get('talento') else '')); P = valida(E)
         if P: print('ATENÇÃO, o estado ficou com problema:\n  ' + '\n  '.join(P))
     else: print(__doc__)

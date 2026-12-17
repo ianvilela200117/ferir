@@ -1,0 +1,39 @@
+"""a experiência de Ferord para trás, pela régua de verdade (tabelas_dons.xp), a partir de um dia"""
+import json, sys, os
+sys.path.insert(0, os.getcwd())
+import tabelas_dons as TD
+ARQ = 'mundo/eventos.jsonl'
+desde = int(sys.argv[1])
+feitos = []  # (dia, id, rótulo, nível do feito ou None, fixo)
+lugares_conhecidos = {'pedra_velha'}
+for l in open(ARQ):
+    e = json.loads(l)
+    if e['dia'] < desde or e['dia'] > 59: continue
+    ef = e.get('efeitos') or []
+    txt = e.get('texto') or ''
+    if e['tipo'] == 'forjar':
+        for x in ef:
+            if x[0] == 'item' and x[1] == 'nasce' and x[2].get('feito_por') == 'eu':
+                feitos.append((e['dia'], e['id'], f"obra {x[2]['nome']} ({['Comum','Incomum','Rara','Épica'][x[2]['cat']]})", ('obra', x[2]['cat']), 0))
+    for x in ef:
+        if isinstance(x, list) and len(x) == 5 and x[0] == 'pessoa' and x[1] == 'eu' and str(x[2]).startswith('maestria.') and x[3] == 'poe':
+            feitos.append((e['dia'], e['id'], f"grau novo {x[2]} = {x[4]}", ('grau', x[4]), 0))
+        if isinstance(x, list) and len(x) == 5 and x[:3] == ['pessoa', 'eu', 'lugar'] and x[3] == 'poe' and e['tipo'] == 'viagem':
+            if x[4] not in lugares_conhecidos:
+                lugares_conhecidos.add(x[4]); feitos.append((e['dia'], e['id'], f"primeira chegada a {x[4]}", None, TD.LUGAR_NOVO))
+nv = 5; xp = 0; primeiras = set(); dia_xp = {}
+print(f"desde o Dia {desde}: Ferord nível {nv}, 0 de experiência")
+for dia, eid, rot, f, fixo in feitos:
+    if f and f[0] == 'obra':
+        cat = f[1]; prim = cat >= TD.PRIMEIRA_DESDE and cat not in primeiras
+        nf = TD.NIVEL_OBRA[cat] * (2 if prim else 1); primeiras.add(cat)
+    elif f and f[0] == 'grau':
+        nf = TD.NIVEL_GRAU.get(f[1], 0)
+    else:
+        nf = None
+    g = (TD.xp(nf, nv) if nf else 0) + fixo
+    hoje = dia_xp.get(dia, 0); g = max(0, min(g, TD.XP_EVENTO, TD.XP_DIA - hoje)); dia_xp[dia] = hoje + g
+    xp += g; sub = ''
+    if xp >= TD.XP_NIVEL: xp -= TD.XP_NIVEL; nv += 1; sub = f'  ★ sobe ao {nv}'
+    print(f"  Dia {dia} (#{eid}) {rot}: nível do feito {nf if nf else '-'}{' +fixo ' + str(fixo) if fixo else ''} → +{g}  = nível {nv}, {xp}/100{sub}")
+print(f"no Dia 59: nível {nv}, {xp} de 100")

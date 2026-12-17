@@ -23,19 +23,34 @@ def d20x():
     return t
 
 
-def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None):
+def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, bonus=None):
     """`rotulo`: quando o bônus do atributo e o `mais` são, juntos, uma conta só (a Conjuração da fé, no rito), a mesa vê a soma com esse nome ("+10 de Conjuração da fé"),
-    e não o atributo inteiro com o resto à parte. O total não muda."""
+    e não o atributo inteiro com o resto à parte. O total não muda. `bonus`: o bônus do atributo, quando não é o atributo ÷ 10 de agora (a parte 2, fase 3: a Afinidade da forja e do
+    couro sem os pontos de subida, que a Lei do Valor não vê)."""
     pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     if atributo not in T.ATRIBUTOS: sys.exit(f'atributo desconhecido: "{atributo}" (use: {", ".join(T.ATRIBUTOS)})')
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não testa nada: {estado.morte_diz(E, p)}")
     estado.em_cena(E, pid); p = E['gente'][pid]             # quem não é o personagem e volta a agir: antes de mais nada, o descanso em casa (a pena do corpo é a de agora)
-    a, b = d20x(), d20x(); bonus = p['atributos'][atributo] // 10; pena = corpo.pena(p, estado.agora(E))
+    a, b = d20x(), d20x(); bonus = p['atributos'][atributo] // 10 if bonus is None else bonus; pena = corpo.pena(p, estado.agora(E))
     total = sum(a) + sum(b) + bonus + pena + mais + dom
     r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo=atributo, dados=[a, b],
              bonus=bonus, pena=pena, mais=mais, total=total, contra=contra, passou=total >= contra, oculto=bool(oculto))
     if rotulo: r['rotulo'] = rotulo
     if dom: r['dom'] = dom; r['fez'] = total >= contra and total - dom < contra       # o dom escondido: fez passar? (o teste de três faixas, quem chama acerta r['fez'])
+    E['turno']['dados'].append(r)
+    return r
+
+
+GERADOR_CEM = None          # só o banco põe aqui um random.Random de semente fixa (a meta do estalo reproduzível); no jogo é sempre o secrets
+
+
+def rola_cem(E, o_que, chance, quem=None, oculto=False):
+    """(a parte 2, fase 2) O DADO DE CEM, para a chance que o contrato diz em por cento (o estalo, colher o jeito, o eco de golpe): 1d100 com secrets, declarado antes (a chance
+    vai à mesa, ou ao SÓ O MESTRE na oculta), rolado uma vez e escrito no turno, como o 2d20. Passa com o dado até a chance (8% passa com 1 a 8)."""
+    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    d = (GERADOR_CEM.randrange(100) if GERADOR_CEM is not None else secrets.randbelow(100)) + 1; contra = max(0, min(100, round(100 * chance)))
+    r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo='d100', dados=[[d]], bonus=0, pena=0, mais=0,
+             total=d, contra=contra, passou=d <= contra, oculto=bool(oculto), cem=True)
     E['turno']['dados'].append(r)
     return r
 
@@ -48,14 +63,16 @@ def total_visto(r):
 
 def diz(E, r, mestre=False):
     if r['oculto'] and not mestre: return f"#{r['n']} rolagem oculta ({r['o_que']})"
-    p = E['gente'][r['quem']]; partes = f"{'+'.join(map(str, r['dados'][0]))} e {'+'.join(map(str, r['dados'][1]))}, "
+    p = E['gente'][r['quem']]
+    if r.get('cem'): return f"#{r['n']} {p['nome']}, {r['o_que']}: d100 {r['total']} contra {r['contra']}%: {'PASSA' if r['passou'] else 'FALHA'}" + (' (OCULTA)' if r['oculto'] else '')
+    partes = f"{'+'.join(map(str, r['dados'][0]))} e {'+'.join(map(str, r['dados'][1]))}, "
     if r.get('rotulo'): partes += f"{r['bonus'] + r['mais']:+d} de {r['rotulo']}".replace('-', '−')       # a conta inteira com o nome dela (o atributo já está dentro)
     else: partes += f"+{r['bonus']} de {r['atributo']}"
     if r['pena']: partes += f", −{-r['pena']} do corpo"
     if r['mais'] and not r.get('rotulo'): partes += f", {r['mais']:+d}".replace('-', '−')
     d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))
     if mostra: partes += f", +{d} do dom" + ('' if r.get('fez') else ' (escondido: não decidiu)')
-    fez = f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'não passava'})" if d and r.get('fez') else ''
+    fez = f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'saía com menos efeitos' if r.get('fez') == 'efeitos' else 'saía com menos cheios' if r.get('fez') == 'cheio' else 'não passava'})" if d and r.get('fez') else ''
     return f"#{r['n']} {p['nome']}, {r['o_que']}: {partes} = {r['total'] if mostra else total_visto(r)} contra {r['contra']}: {'PASSA' if r['passou'] else 'FALHA'}" + fez + (' (OCULTA)' if r['oculto'] else '')
 
 

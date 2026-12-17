@@ -2320,3 +2320,4 @@ OPINIÃO: Moreth +5 (507: no túmulo, o rei parou a frente um passo antes do fos
 - COFRE [Dia 521]: 57.251 − 150 (521: casca de salgueiro e sal para o remédio da febre da lã (RM21), Levis) → **57.101**
 - FERIR [Dia 521]: XP +300 (521: o remédio da febre da lã em Levis (RM21 ganho; uma cidade com doença)) → 141.520
 - [Dia 521, 17:39] PARADA: NOITE DO 521, LEVIS · os nove nas minas · o Rigr falou · o grão do Ducirzino · a febre da lã com remédio · o plano da Brara · PERGUNTAS: 1 o Ducirzino · 2 as obras de Levis · 3 o pedido da Brara · 4 o Rigr e o homem de dentro · a barca no 522 · cofre 57.101
+- [Dia 521, 03:52] Dia 521 (fora do jogo): G46, a LEITURA ENXUTA, pedido do jogador ('otimizando tokens, sem perder nada de qualidade'). O RETOMAR ficou só com o turno vivo; os estados antigos e as respostas roladas foram palavra por palavra para o RETOMAR_arquivo.md. Nada do jogo mudou; as perguntas 1 a 4 do 521 seguem abertas.

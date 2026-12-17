@@ -1,0 +1,360 @@
+$ python3 ato.py comer
+Ferord come (fome 0; 1101 de prata)
+Dia 108, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1101 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 2
+Ferord compra 2 de comida por 4 de prata em Pedra Velha. O preço do dia: 1,43 → 1,43.
+Dia 108, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.097 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#1 Ferord, tirar madeira Comum na Charneca dos Sinos: 5 e 14, +6 de Força = 25 contra 20: PASSA
+  Tirou 2 de madeira Comum.
+#2 Ferord, tirar madeira Comum na Charneca dos Sinos: 10 e 9, +6 de Força = 25 contra 20: PASSA
+  Tirou 2 de madeira Comum.
+#3 Ferord, tirar madeira Comum na Charneca dos Sinos: 7 e 17, +6 de Força = 30 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+#4 Ferord, tirar madeira Comum na Charneca dos Sinos: 19 e 15, +6 de Força, −2 do corpo = 38 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 18 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 109, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1097 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 109, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1097 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 110, entardecer (16h))
+Dia 110, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1095 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 110, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 110, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1095 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1094 de prata)
+Dia 110, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1094 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,41 → 1,41.
+Dia 110, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.092 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#5 Ferord, tirar madeira Comum na Charneca dos Sinos: 4 e 10, +6 de Força = 20 contra 21: FALHA
+  Não rendeu nada.
+#6 Ferord, tirar madeira Comum na Charneca dos Sinos: 2 e 19, +6 de Força = 27 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+#7 Ferord, tirar madeira Comum na Charneca dos Sinos: 14 e 2, +6 de Força = 22 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+#8 Ferord, tirar madeira Comum na Charneca dos Sinos: 14 e 15, +6 de Força, −2 do corpo = 33 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 24 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 111, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1092 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 111, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1092 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 112, entardecer (16h))
+Dia 112, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1090 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 112, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 112, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1090 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1089 de prata)
+Dia 112, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1089 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,39 → 1,39.
+Dia 112, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.087 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#9 Ferord, tirar madeira Comum na Charneca dos Sinos: 6 e 10, +6 de Força = 22 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+#10 Ferord, tirar madeira Comum na Charneca dos Sinos: 7 e 10, +6 de Força = 23 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+#11 Ferord, tirar madeira Comum na Charneca dos Sinos: 15 e 7, +6 de Força = 28 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+#12 Ferord, tirar madeira Comum na Charneca dos Sinos: 17 e 4, +6 de Força, −2 do corpo = 25 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 32 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 113, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1087 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 113, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1087 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 114, entardecer (16h))
+Dia 114, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1085 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 114, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 114, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1085 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1084 de prata)
+Dia 114, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1084 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,38 → 1,38.
+Dia 114, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.082 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#13 Ferord, tirar madeira Comum na Charneca dos Sinos: 10 e 12, +6 de Força = 28 contra 24: PASSA
+  Tirou 2 de madeira Comum.
+#14 Ferord, tirar madeira Comum na Charneca dos Sinos: 5 e 20+17, +6 de Força = 48 contra 24: PASSA
+  Tirou 2 de madeira Comum.
+#15 Ferord, tirar madeira Comum na Charneca dos Sinos: 1 e 5, +6 de Força = 12 contra 24: FALHA
+  Não rendeu nada.
+#16 Ferord, tirar madeira Comum na Charneca dos Sinos: 17 e 1, +6 de Força, −2 do corpo = 22 contra 24: FALHA
+  Não rendeu nada.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 36 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 115, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1082 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 115, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1082 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 116, entardecer (16h))
+Dia 116, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1080 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 116, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 116, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1080 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1079 de prata)
+Dia 116, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1079 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,36 → 1,36.
+Dia 116, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.077 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#17 Ferord, tirar madeira Comum na Charneca dos Sinos: 3 e 4, +6 de Força = 13 contra 24: FALHA
+  Não rendeu nada.
+#18 Ferord, tirar madeira Comum na Charneca dos Sinos: 19 e 6, +6 de Força = 31 contra 24: PASSA
+  Tirou 2 de madeira Comum.
+#19 Ferord, tirar madeira Comum na Charneca dos Sinos: 7 e 1, +6 de Força = 14 contra 24: FALHA
+  Não rendeu nada.
+#20 Ferord, tirar madeira Comum na Charneca dos Sinos: 8 e 6, +6 de Força, −2 do corpo = 18 contra 24: FALHA
+  Não rendeu nada.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 38 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 117, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1077 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 117, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1077 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 118, entardecer (16h))
+Dia 118, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1075 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 118, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 118, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1075 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1074 de prata)
+Dia 118, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1074 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,34 → 1,35.
+Dia 118, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.072 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#21 Ferord, tirar madeira Comum na Charneca dos Sinos: 10 e 6, +6 de Força = 22 contra 24: FALHA
+  Não rendeu nada.
+#22 Ferord, tirar madeira Comum na Charneca dos Sinos: 10 e 10, +6 de Força = 26 contra 24: PASSA
+  Tirou 2 de madeira Comum.
+#23 Ferord, tirar madeira Comum na Charneca dos Sinos: 16 e 12, +6 de Força = 34 contra 24: PASSA
+  Tirou 2 de madeira Comum.
+#24 Ferord, tirar madeira Comum na Charneca dos Sinos: 5 e 16, +6 de Força, −2 do corpo = 25 contra 25: PASSA
+  Tirou 2 de madeira Comum.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 44 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 119, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1072 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 119, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1072 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 120, entardecer (16h))
+Dia 120, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1070 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 120, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 120, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1070 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1069 de prata)
+Dia 120, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1069 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,33 → 1,33.
+Dia 120, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.067 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#25 Ferord, tirar madeira Comum na Charneca dos Sinos: 18 e 4, +6 de Força = 28 contra 25: PASSA
+  Tirou 2 de madeira Comum.
+#26 Ferord, tirar madeira Comum na Charneca dos Sinos: 15 e 1, +6 de Força = 22 contra 25: FALHA
+  Não rendeu nada.
+#27 Ferord, tirar madeira Comum na Charneca dos Sinos: 14 e 4, +6 de Força = 24 contra 25: FALHA
+  Não rendeu nada.
+#28 Ferord, tirar madeira Comum na Charneca dos Sinos: 3 e 10, +6 de Força, −2 do corpo = 17 contra 25: FALHA
+  Não rendeu nada.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 46 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 121, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1067 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 121, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1067 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 122, entardecer (16h))
+Dia 122, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1065 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 122, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 122, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1065 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1064 de prata)
+Dia 122, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1064 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,32 → 1,32.
+Dia 122, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.062 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#29 Ferord, tirar madeira Comum na Charneca dos Sinos: 18 e 12, +6 de Força = 36 contra 25: PASSA
+  Tirou 2 de madeira Comum.
+#30 Ferord, tirar madeira Comum na Charneca dos Sinos: 14 e 4, +6 de Força = 24 contra 26: FALHA
+  Não rendeu nada.
+#31 Ferord, tirar madeira Comum na Charneca dos Sinos: 20+13 e 11, +6 de Força = 50 contra 26: PASSA
+  Tirou 2 de madeira Comum.
+#32 Ferord, tirar madeira Comum na Charneca dos Sinos: 18 e 6, +6 de Força, −2 do corpo = 28 contra 26: PASSA
+  Tirou 2 de madeira Comum.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 52 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida.
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 123, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1062 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 123, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1062 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 124, entardecer (16h))
+Dia 124, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1060 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 124, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 124, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1060 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 1059 de prata)
+Dia 124, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1059 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Pedra Velha. O preço do dia: 1,31 → 1,31.
+Dia 124, manhã (8h) · verão · PV 116/116 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1.057 de prata
+(saída 0)
+---
+$ python3 caca.py coletar madeira:0 charneca_dos_sinos blocos=4
+Ferord sai para tirar madeira Comum na Charneca dos Sinos: 2 blocos de ida, 4 de coleta, 2 de volta.
+#33 Ferord, tirar madeira Comum na Charneca dos Sinos: 19 e 7, +6 de Força = 32 contra 26: PASSA
+  Tirou 2 de madeira Comum.
+#34 Ferord, tirar madeira Comum na Charneca dos Sinos: 15 e 14, +6 de Força = 35 contra 27: PASSA
+  Tirou 2 de madeira Comum.
+#35 Ferord, tirar madeira Comum na Charneca dos Sinos: 5 e 4, +6 de Força = 15 contra 27: FALHA
+  Não rendeu nada.
+#36 Ferord, tirar madeira Comum na Charneca dos Sinos: 8 e 9, +6 de Força, −2 do corpo = 21 contra 27: FALHA
+  Não rendeu nada.
+Ferord volta (2 blocos) e chega em Pedra Velha. Carrega: 56 de madeira Comum, 2 de couro Comum, 1 de osso Comum, 2 de comida. MAESTRIA: Iniciante em coleta (+10 de experiência (50 de 100))
+No caminho: Ferord está com fome e está caindo de sono.
+Dia 125, entardecer (16h) · verão · PV 116/116 · com fome (fome 4) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1057 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 1; resta 1 de comida)
+Dia 125, entardecer (16h) · verão · PV 116/116 · sem fome (fome 1) · caindo de sono (sono 8) · no limite das forças (cansaço 10) · pena −4 em todo teste · fôlego máximo −3 · 1057 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 126, entardecer (16h))
+Dia 126, alvorada (4h) · verão · PV 116/116 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 1) · 1055 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 126, entardecer (16h)). PAROU: Ferord acorda com o sono em dia
+Dia 126, manhã (8h) · verão · PV 116/116 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 1055 de prata
+(saída 0)
+---
