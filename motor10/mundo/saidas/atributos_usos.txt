@@ -1,0 +1,109 @@
+alquimia.py:101:    r = teste.rola(E, o.get('nome', 'a leva'), 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
+alquimia.py:188:    n = estado.hoje(E, b, 'doses'); limite = T.doses_dia(b['atributos']['Vigor']); ef = list(gasta) + [['pessoa', q, 'marca.doses', 'poe', dict(dia=dia, n=n + 1)]]
+alquimia.py:191:        r = teste.rola(E, f"aguentar mais uma poção ({n + 1}ª do dia)", 'Vigor', T.ENJOO[0] + T.ENJOO[1] * (n - limite + 1), quem=q)
+alquimia.py:265:    n = estado.hoje(E, p, 'doses'); cur = estado.hoje(E, p, 'curado'); lim = T.doses_dia(p['atributos']['Vigor'])
+ato.py:94:            r = estado.sorte(E, f'sono|{pid}'); t = r.randint(1, 20) + r.randint(1, 20) + p['atributos']['Vontade'] // 10
+ato.py:106:                    r = estado.sorte(E, f'sono|{ve}'); t = r.randint(1, 20) + r.randint(1, 20) + x['atributos']['Vontade'] // 10
+caca.py:422:    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+caca.py:545:        agil = _E(esp)['atributos']['Agilidade'] // 10
+caca.py:629:            contra = K.FUGA_BASE + _E(esp)['atributos']['Agilidade'] // 10
+caca.py:632:            r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
+caca.py:757:    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
+caca.py:903:             f"O rastro: 2d20 + {p['atributos']['Percepção'] // 10 + mao(p) + talento.dom_visto(p, 'caça') + corpo.pena(p, estado.agora(E))} contra {K.RASTRO_BASE} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
+caca.py:904:             f"A coleta: 2d20 + {p['atributos']['Força'] // 10 + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (minério, madeira) ou + {p['atributos']['Percepção'] // 10 + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (erva) contra {K.COLETA_BASE}, "
+dons.py:126:            if ordem.count('Vigor'): ef.append(['pessoa', pid, 'pv', 'soma', 2 * ordem.count('Vigor')])
+dragoes.py:66:    return int(T.pv_max(e['atributos']['Vigor'], e['nivel']) * TB.TAMANHOS[e['tamanho']]['pv'])
+dragoes.py:153:    return V['base'] + e['atributos']['Percepção'] // 10 + V['leve'] + V['sobe'] * max(0, int(d.get('punhados') or 0))
+dragoes.py:311:    p = padrao(nome, nivel, molde='guerreiro', atributos={'Vontade': vontade} if vontade else None)
+encanto.py:94:    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
+estado.py:1441:            custo = val * (2 if p.get('dom_raro') == 'couro_bigorna' and sub in ('Força', 'Agilidade') else 1)
+estado.py:2000:def pv_max(p): return T.pv_max(p['atributos']['Vigor'], p['nivel'])
+estado.py:2013:    return T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
+estado.py:2035:    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
+estado.py:2304:                mx = int(T.pv_max(esp['atributos']['Vigor'], esp['nivel']) * TB.TAMANHOS[esp['tamanho']]['pv'])
+fala.py:82:    vb_o = ((o['atributos']['Vontade'] if o else (vont_ouvinte or 50)) // 10)
+fala.py:83:    atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = p['atributos'][atrib] // 10
+frentes.py:319:    t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Percepção'] // 10 + ma + corpo.pena(p, estado.agora(E)); contra = R.INVESTIGA['contra'] + R.INVESTIGA['cat'] * f.get('cat', 1)
+itens.py:291:    if it['tipo'] in ('nucleo', 'amuleto', 'elixir', 'escrito', 'gazua', 'chave', 'ferramenta'): return 'Força', 0       # o núcleo não se empunha; o amuleto não pede nada; o elixir, o escrito, a gazua, a chave e a ferramenta não se vestem
+itens.py:296:        return f.get('atributo', 'Força'), PEDE_PESO[f['peso']] + aj
+itens.py:297:    if it['tipo'] == 'armadura': return 'Força', MATERIAIS[it['material']]['pede'] + aj
+itens.py:298:    return 'Força', PEDE_PESO['media'] + aj
+luta.py:705:    return TE.resistencia((e.get('atributos') or {}).get('Vigor', 50), e['calejo_f'][fam] + e['calejo_m'][fam], _chefe(e), min(TE.RESIST_TETO, _fixo(S, e, 'resistencia') + pp))
+magia.py:75:    at = f.setdefault('atributos', {'Afinidade': 40, 'Vontade': f['vontade_b'] * 10, 'Vigor': 50})
+magia.py:76:    f.setdefault('m_trad', {t: f.get('maestria', 0) for t in T.TRADICOES}); f.setdefault('cat_corpo', 0); f.setdefault('pena', 0); f.setdefault('afin_b', at.get('Afinidade', 40) // 10)
+magia.py:82:        if not f.get('mana_max'): f['mana_max'] = T.mana_max(at.get('Afinidade', 40), at.get('Vontade', 45), f.get('maestria', 0))
+magia.py:118:        base = TM.ENCANTO['por_grau'] * e['grau'] + f.get('afin_b', 4) / 2 + T.BON[c]; return base + f.get('pena', 0) + penas(S, f), c, 1.0, 0, T.forca_mult(at.get('Afinidade', 40))
+magia.py:119:    trad = trad_de(f, k); c, mais, vezes = foco(S, f, trad); a = at.get('Afinidade' if f.get('bicho') else T.TRADICOES[trad], 40)
+magia.py:661:    a['doses'] = a.get('doses', 0) + 1; at = a.get('atributos') or {}; lim = T.doses_dia(at.get('Vigor', 50))
+magia.py:663:        cd = T.ENJOO[0] + T.ENJOO[1] * (a['doses'] - lim); t = sum(L.d20x()) + sum(L.d20x()) + at.get('Vigor', 50) // 10
+magia.py:765:            if not e.get('mana_max'): at = e.get('atributos') or {}; e['mana_max'] = T.mana_max(at.get('Afinidade', 40), at.get('Vontade', 45), e.get('maestria', 0)); e['mana'] = 0
+magia.py:926:    if f.get('doses', 0) >= T.doses_dia((f.get('atributos') or {}).get('Vigor', 50)): return None
+magia_mundo.py:320:    return f"{p['nome']} faz o pacto: deve {W.PACTO_ABRE}. A dívida acima de {p['atributos']['Vontade'] // W.DIVIDA_LIMITE} vira maldição."
+magia_mundo.py:518:    vis, real = conjuracao(E, pid, 'pacto', visivel=True), conjuracao(E, pid, 'pacto'); p = E['gente'][pid]; atr = p['atributos']['Afinidade'] // 10
+magia_mundo.py:520:    r = teste.rola(E, f"a praga em {b['nome']}", 'Afinidade', math.ceil(fir), mais=int(vis) - atr, quem=pid, rotulo='Conjuração do pacto', **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
+magia_mundo.py:657:        p = E['gente'][pid]; dv = p.get('divida') or 0; lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
+magia_mundo.py:676:    if t == 'pacto' or p.get('divida'): partes.append(f"dívida {p.get('divida') or 0} (acima de {p['atributos']['Vontade'] // W.DIVIDA_LIMITE} vira maldição)")
+maldicao.py:282:    c = E['gente'][quem]; atr = c['atributos']['Vontade'] // 10
+maldicao.py:283:    r = teste.rola(E, f"quebrar {m['nome'] if degrau(m) == 2 else 'a maldição'} de {q['nome']}", 'Vontade', contra, mais=int(vis) - atr, quem=quem, rotulo='Conjuração da fé', **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
+manha.py:162:        return p['atributos']['Agilidade'] // 10 + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
+masmorra.py:437:    per = max(x['atributos']['Percepção'] for x in todos) // 10; agi = max(x['atributos']['Agilidade'] for x in todos) // 10
+masmorra.py:566:        contra = F.get('firmeza') or 22 + F['atributos']['Vontade'] // 20 if a['escapa'] == 'Firmeza' else F['def_fixa']
+masmorra.py:920:    q = quem or max(g, key=lambda c: (E['gente'][c]['atributos']['Percepção'] // 10 + mh.grau(E['gente'][c]), c == pid))
+masmorra.py:1047:    q = quem or max(g, key=lambda c: (E['gente'][c]['atributos']['Agilidade'] // 10 + mh.grau(E['gente'][c]) + (mh.gazua_de(E, c) or {}).get('cat', -1) * 8, c == pid))
+masmorra.py:1073:            r = teste.rola(E, f"pular o fosso {_em(E, sid)}", 'Agilidade', K.ESQUIVA[0] + K.ESQUIVA[1] * a['cat'], quem=c); L.append(teste.diz(E, r))
+nivel.py:39:    return p['atributos']['Afinidade'] - postos(p).get('Afinidade', 0)
+nivel.py:175:    return _pv(pid, T.pv_max(1, 0) - T.pv_max(0, 0)) if a == 'Vigor' else []
+nivel.py:188:            dois = raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade'); pt -= 2 * x[4] if dois else x[4]
+nivel.py:198:    return 2 if dobra and raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') else 1
+nivel.py:253:    return not any(cabe(p, at, po, pt, pr, a) for a in ATRS) and any(cabe(p, at, po, 2, pr, a) for a in ('Força', 'Agilidade'))
+nivel.py:293:        if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') and pt < 2 and not _calado(p, pid): sys.exit(f"o Couro de Bigorna: o ponto em {a} custa dois pontos ({p['nome']} tem {pt})")
+oficio.py:199:    return (nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade']) // 10
+oficio.py:205:    return {'bonus': c['afinidade']} if c['afinidade'] != p['atributos']['Afinidade'] // 10 else {}
+oficio.py:698:    r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(p, c), **({'dom': c['oculto']} if c['oculto'] else {}))
+oficio.py:875:    r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **({'dom': c['oculto']} if c['oculto'] else {}))
+oficio.py:1049:    r = teste.rola(E, f"ajustar {it['nome']} para {a['nome']}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(E['gente'][pid], c), **({'dom': c['oculto']} if c['oculto'] else {}))
+pessoas.py:118:                acerto=T.acerto_base(_maestria(p, it['familia']), at['Força'], at['Agilidade']) + T.BON[c] + mais - falta // T.FALTA_ACERTO + (T.QUEBRADA if quebrada else 0) + p.get('pena', 0) + dom,
+pessoas.py:121:                fmult=T.BESTA_FORCA if it['familia'] == 'besta' else T.forca_mult(at[f.get('atributo', 'Força')]),
+pessoas.py:133:    c = 0 if quebrada else max(0, it['cat'] - (T.SINTONIA_ABAIXO if dorme else 0)); falta = max(0, T.PEDE_PESO['leve'] - at['Força'])
+pessoas.py:135:                mult=T.MULT[c] * fo['vezes'], acerto=T.acerto_base(_maestria(p, 'maça'), at['Força'], at['Agilidade']) + T.BON[c] - falta // T.FALTA_ACERTO + (T.QUEBRADA if quebrada else 0) + p.get('pena', 0) + _dom(p, 'maça'),
+pessoas.py:136:                aparo=0 if quebrada else T.BON[c], folego=1 + falta // T.FALTA_FOLEGO, fmult=T.forca_mult(at['Força']), efeitos=_efeitos(it, dorme, c, apelao), item=it)
+pessoas.py:155:    if mx is None: mx = T.mana_max(at['Afinidade'], at['Vontade'], tradicao_m, dt) if (fe or p.get('mana') is not None) else 0      # quem traz feitiços sem Mana começa com a cheia
+pessoas.py:173:    acerto = T.acerto_base(m, at['Força'], at['Agilidade']) + T.BON[c] + p.get('pena', 0)
+pessoas.py:177:                    acerto=acerto, aparo=T.BON[c], folego=a['folego'], fmult=T.forca_mult(at['Força']), efeitos={'nao_quebra': True}, corpo=True, item=corpo)
+pessoas.py:178:    F = dict(nome=p['nome'], nivel=p['nivel'], maestria=m, pvmax=int(T.pv_max(at['Vigor'], p['nivel']) * tam['pv']), folmax=max(T.FOLEGO_MIN, T.folego_max(at['Vigor']) - p.get('fol_menos', 0)),
+pessoas.py:179:             esforcos=T.esforcos(m), reacoes=T.reacoes(m), vontade_b=at['Vontade'] // 10, percep_b=at['Percepção'] // 10, agil_b=at['Agilidade'] // 10, forca_b=at['Força'] // 10, dormem=[],
+pessoas.py:188:    F['def_fixa'] = T.defesa_base(m, at['Agilidade']) + mat['defesa'] + tam['defesa'] + p.get('pena', 0)
+pessoas.py:193:    F['firmeza'] = T.firmeza(at['Vontade'], m, c if 'resiste' in F['tracos'] else None, None if 'resiste' in F['tracos'] else c)       # o corpo do bicho: metade do bônus (com resiste, inteiro)
+pessoas.py:194:    F.update(atributos=dict(at), afin_b=at['Afinidade'] // 10, pena=p.get('pena', 0), benzido=bool(p.get('benzido')), m_trad={t: m for t in T.TRADICOES}, cat_corpo=c,
+pessoas.py:195:             foco_cat=None, foco_falta=0, amuleto_cat=None, encantos=[], maldito=False, firmeza0=T.firmeza(at['Vontade'], m))      # o bicho que lança: o corpo é o foco, o instinto é a mão
+pessoas.py:241:    limite = max(1, at['Vontade'] // T.SINTONIA); usados = 0; sono = set(); escolhida = None
+pessoas.py:248:    F = dict(nome=p['nome'], nivel=p['nivel'], maestria=m, pvmax=T.pv_max(at['Vigor'], p['nivel']), folmax=max(T.FOLEGO_MIN, T.folego_max(at['Vigor']) - p.get('fol_menos', 0)),
+pessoas.py:249:             esforcos=T.esforcos(m), reacoes=T.reacoes(m), vontade_b=at['Vontade'] // 10, percep_b=at['Percepção'] // 10, agil_b=at['Agilidade'] // 10,
+pessoas.py:250:             forca_b=at['Força'] // 10, dormem=[it['nome'] for it in altas if id(it) in sono])
+pessoas.py:273:    F['def_fixa'] = T.defesa_base(m, at['Agilidade']) + corpo['defesa'] - falta_arm // T.FALTA_ACERTO + p.get('pena', 0)      # a pena do corpo (fome, sono, cansaço)
+pessoas.py:359:    F.update(atributos=dict(at), afin_b=at['Afinidade'] // 10, pena=p.get('pena', 0), benzido=bool(p.get('benzido')), guarda_p=p.get('guarda_p'), pena_laco=p.get('pena_laco', 0), cat_corpo=0,
+pessoas.py:376:    dmt = max([F['dom'].get(t, 0) for t in T.TRADICOES] + [0]); F['firmeza0'] = T.firmeza(p['atributos']['Vontade'], maior, None, None, dmt)
+rivais.py:123:            c = min(0.8, R.RIVAL['olho'] + (p['atributos']['Percepção'] - 50) / 100 + 0.06 * (p.get('maestria') or {}).get('manha', 0))
+rivais.py:319:        q = E['gente'][pid]; c = min(0.8, R.RIVAL['olho'] + (q['atributos']['Percepção'] - 50) / 100 + 0.06 * (q.get('maestria') or {}).get('manha', 0)); fid = m.get('frente')
+tabelas.py:18:ATRIBUTOS = ['Força', 'Agilidade', 'Vigor', 'Vontade', 'Percepção', 'Afinidade']
+tabelas.py:33:    'adaga':    dict(dado='1d4',  golpe='ponta',   alcance=1,  maos=1, peso='leve', atributo='Agilidade'),
+tabelas.py:42:    'arco':     dict(dado='1d8',  golpe='ponta',   alcance=12, maos=2, peso='media', distancia=True, atributo='Agilidade'),
+tabelas.py:161:TRADICOES = {'arcano': 'Afinidade', 'fé': 'Vontade', 'verde': 'Percepção', 'pacto': 'Afinidade'}     # as quatro tradições e o atributo da Conjuração de cada uma
+tabelas.py:163:    'varinha': dict(maos=1, vezes=1.0, pede=('Afinidade', 40), de=('arcano',)),
+tabelas.py:164:    'cajado':  dict(maos=2, vezes=DUAS_MAOS, pede=('Afinidade', 60), de=('arcano', 'verde'), apara=True, dado='1d6', golpe='impacto'),     # o cajado apara (o bônus da categoria) e bate como arma leve
+tabelas.py:165:    'símbolo': dict(maos=1, vezes=1.0, pede=('Vontade', 60), de=('fé',)),
+tabelas.py:166:    'talismã': dict(maos=1, vezes=1.0, pede=('Vontade', 40), de=('pacto',)),
+tabelas_caca.py:90:    'metal':   dict(atributo='Força',     rende=1, volta=0.004, nome='minério'),
+tabelas_caca.py:91:    'madeira': dict(atributo='Força',     rende=2, volta=0.02,  nome='madeira'),
+tabelas_caca.py:92:    'erva':    dict(atributo='Percepção', rende=1, volta=0.04,  nome='erva'),
+tabelas_dons.py:45:PARES = {'fio': ('Agilidade', 'Força'), 'haste': ('Força', 'Vigor'), 'peso': ('Força', 'Vigor'), 'tiro': ('Agilidade', 'Percepção'), 'forja': ('Força', 'Vigor'),
+tabelas_dons.py:46:         'couro': ('Agilidade', 'Vigor'), 'caça': ('Percepção', 'Agilidade'), 'coleta': ('Percepção', 'Vigor'), 'comércio': ('Vontade', 'Percepção'),
+tabelas_dons.py:47:         'cura': ('Afinidade', 'Vontade'), 'encanto': ('Afinidade', 'Vontade'), 'arcano': ('Afinidade', 'Vontade'), 'alquimia': ('Afinidade', 'Percepção'),
+tabelas_dons.py:48:         'manha': ('Agilidade', 'Percepção'), 'fé': ('Vontade', 'Vigor'), 'verde': ('Vigor', 'Percepção'), 'pacto': ('Vontade', 'Afinidade'),
+tabelas_dons.py:49:         'estrada': ('Vigor', 'Percepção'), 'luta': ('Força', 'Vigor')}
+tabelas_manha.py:11:TESTES = {'escondido': ('Agilidade', True), 'escutar': ('Percepção', True), 'achar': ('Percepção', True), 'gazua': ('Agilidade', True), 'desarmar': ('Agilidade', True),
+tabelas_manha.py:12:          'arrombar': ('Força', False), 'atencao': ('Percepção', True)}
+tabelas_masmorra.py:42:    'fosso':  dict(dado='2d6',  golpe='impacto', pega='um',      escapa='Agilidade', parte='pernas', estacas_desde=1, barulho=1, diz='a laje cede: um fosso'),
+tabelas_masmorra.py:43:    'pedra':  dict(dado='2d8',  golpe='impacto', pega='um',      escapa='Agilidade', cabeca=0.3, barulho=1, diz='uma pedra presa no teto'),
+tabelas_masmorra.py:44:    'gás':    dict(dado='1d6',  golpe='guarda',  pega='todos',   escapa='Vigor',     metade=True, barulho=0, diz='bicos de barro nas frestas: gás'),
+viagem.py:180:    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Agilidade'] // 10 + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0)
