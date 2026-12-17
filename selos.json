@@ -1,5 +1,9 @@
 {
  "ordem": [
+  "476-laco-quem",
+  "476-laco",
+  "476-chamado",
+  "476-vinculos",
   "FD76",
   "IS76",
   "FN77",
@@ -395,13 +399,236 @@
   "LG21",
   "CL21",
   "DL21",
-  "RM21d",
-  "DZ21",
-  "DZ21n",
-  "BP21",
-  "DZ21t"
+  "RM21d"
  ],
  "selos": {
+  "476-laco-quem": {
+   "id": "476-laco-quem",
+   "dia": 476,
+   "hora": "13:21:40",
+   "titulo": "LAÇO da semana: quem",
+   "dado": [
+    1,
+    6,
+    0
+   ],
+   "tabela": [
+    {
+     "tipo": "num",
+     "a": 1,
+     "b": 1,
+     "res": "o HERKALD"
+    },
+    {
+     "tipo": "num",
+     "a": 2,
+     "b": 2,
+     "res": "a NOULIEL"
+    },
+    {
+     "tipo": "num",
+     "a": 3,
+     "b": 3,
+     "res": "a TILDE"
+    },
+    {
+     "tipo": "num",
+     "a": 4,
+     "b": 4,
+     "res": "o ULURVE"
+    },
+    {
+     "tipo": "num",
+     "a": 5,
+     "b": 5,
+     "res": "a BRARA"
+    },
+    {
+     "tipo": "num",
+     "a": 6,
+     "b": 6,
+     "res": "a AELIAE"
+    }
+   ],
+   "oculto": false,
+   "x": 1,
+   "nomes": [],
+   "estado": "rolado",
+   "rolagens": [
+    {
+     "dados": [
+      2
+     ],
+     "total": 2,
+     "res": "a NOULIEL",
+     "txt": "[2] → a NOULIEL"
+    }
+   ],
+   "hora_rolado": "13:21:40"
+  },
+  "476-laco": {
+   "id": "476-laco",
+   "dia": 476,
+   "hora": "13:21:40",
+   "titulo": "LAÇO da semana: o quê",
+   "dado": [
+    1,
+    6,
+    0
+   ],
+   "tabela": [
+    {
+     "tipo": "num",
+     "a": 1,
+     "b": 2,
+     "res": "ATRITO"
+    },
+    {
+     "tipo": "num",
+     "a": 3,
+     "b": 6,
+     "res": "MOMENTO"
+    }
+   ],
+   "oculto": false,
+   "x": 1,
+   "nomes": [],
+   "estado": "rolado",
+   "rolagens": [
+    {
+     "dados": [
+      4
+     ],
+     "total": 4,
+     "res": "MOMENTO",
+     "txt": "[4] → MOMENTO"
+    }
+   ],
+   "hora_rolado": "13:21:40"
+  },
+  "476-chamado": {
+   "id": "476-chamado",
+   "dia": 476,
+   "hora": "13:21:40",
+   "titulo": "CHAMADO (chega alguém digno à casa?)",
+   "dado": [
+    1,
+    20,
+    3
+   ],
+   "tabela": [
+    {
+     "tipo": "num",
+     "a": 1,
+     "b": 12,
+     "res": "ninguém digno"
+    },
+    {
+     "tipo": "num",
+     "a": 13,
+     "b": 17,
+     "res": "chega 1"
+    },
+    {
+     "tipo": "num",
+     "a": 18,
+     "b": 23,
+     "res": "chegam 2"
+    },
+    {
+     "tipo": "nat",
+     "a": 20,
+     "res": "SURPRESA"
+    }
+   ],
+   "oculto": false,
+   "x": 1,
+   "nomes": [],
+   "estado": "rolado",
+   "rolagens": [
+    {
+     "dados": [
+      4
+     ],
+     "total": 7,
+     "res": "ninguém digno",
+     "txt": "[4] +3 = 7 → ninguém digno"
+    }
+   ],
+   "hora_rolado": "13:21:40"
+  },
+  "476-vinculos": {
+   "id": "476-vinculos",
+   "dia": 476,
+   "hora": "13:21:40",
+   "titulo": "VÍNCULOS que se movem (a direção vem dos dois d20 do tick, na ordem)",
+   "dado": [
+    1,
+    6,
+    0
+   ],
+   "tabela": [
+    {
+     "tipo": "num",
+     "a": 1,
+     "b": 1,
+     "res": "Nouliel–Herkald"
+    },
+    {
+     "tipo": "num",
+     "a": 2,
+     "b": 2,
+     "res": "Tilde–Iorin"
+    },
+    {
+     "tipo": "num",
+     "a": 3,
+     "b": 3,
+     "res": "Moreth–Eiagrir"
+    },
+    {
+     "tipo": "num",
+     "a": 4,
+     "b": 4,
+     "res": "Krernos–Graur"
+    },
+    {
+     "tipo": "num",
+     "a": 5,
+     "b": 5,
+     "res": "Thuron–Erymir"
+    },
+    {
+     "tipo": "num",
+     "a": 6,
+     "b": 6,
+     "res": "Brara–Thugek"
+    }
+   ],
+   "oculto": false,
+   "x": 2,
+   "nomes": [],
+   "estado": "rolado",
+   "rolagens": [
+    {
+     "dados": [
+      1
+     ],
+     "total": 1,
+     "res": "Nouliel–Herkald",
+     "txt": "#1 [1] → Nouliel–Herkald"
+    },
+    {
+     "dados": [
+      4
+     ],
+     "total": 4,
+     "res": "Krernos–Graur",
+     "txt": "#2 [4] → Krernos–Graur"
+    }
+   ],
+   "hora_rolado": "13:21:40"
+  },
   "FD76": {
    "id": "FD76",
    "dia": 476,
@@ -20636,286 +20863,6 @@
     }
    ],
    "hora_rolado": "17:37:42"
-  },
-  "DZ21": {
-   "id": "DZ21",
-   "dia": 521,
-   "hora": "22:29:30",
-   "titulo": "(OCULTO, a verdade antes da pergunta) O QUE MAIS HÁ COM O DUCIRZINO (o mercador de grão do cais de Levis que escondeu o grão do celeiro para vender a 188, CL21 [4]; 'tem outros pontos?')",
-   "dado": [
-    1,
-    6,
-    0
-   ],
-   "tabela": [
-    {
-     "tipo": "num",
-     "a": 1,
-     "b": 2,
-     "res": "SÓ O PORÃO: ele agiu sozinho; o grão do porão é tudo; deve na praça a meia cidade"
-    },
-    {
-     "tipo": "num",
-     "a": 3,
-     "b": 4,
-     "res": "UM SEGUNDO DEPÓSITO: no moinho velho rio abaixo, mais sacas (uma semana de pão a mais para Levis)"
-    },
-    {
-     "tipo": "num",
-     "a": 5,
-     "b": 5,
-     "res": "UM SÓCIO DE DENTRO: o escrivão do celeiro da Brara deu a chave e leva a parte dele"
-    },
-    {
-     "tipo": "num",
-     "a": 6,
-     "b": 6,
-     "res": "OS DOIS: o moinho velho e o escrivão do celeiro"
-    }
-   ],
-   "oculto": true,
-   "x": 1,
-   "nomes": [],
-   "estado": "rolado",
-   "rolagens": [
-    {
-     "dados": [
-      1
-     ],
-     "total": 1,
-     "res": "SÓ O PORÃO: ele agiu sozinho; o grão do porão é tudo; deve na praça a meia cidade",
-     "txt": "[1] → SÓ O PORÃO: ele agiu sozinho; o grão do porão é tudo; deve na praça a meia cidade"
-    }
-   ],
-   "hora_rolado": "22:29:30"
-  },
-  "DZ21n": {
-   "id": "DZ21n",
-   "dia": 521,
-   "hora": "22:29:30",
-   "titulo": "O NÍVEL DO DUCIRZINO (mercador de grão do cais de Levis, gente comum; a ficha nasce agora)",
-   "dado": [
-    1,
-    20,
-    10
-   ],
-   "tabela": [
-    {
-     "tipo": "num",
-     "a": 11,
-     "b": 30,
-     "res": "o nível"
-    }
-   ],
-   "oculto": false,
-   "x": 1,
-   "nomes": [],
-   "estado": "rolado",
-   "rolagens": [
-    {
-     "dados": [
-      18
-     ],
-     "total": 28,
-     "res": "o nível",
-     "txt": "[18] +10 = 28 → o nível"
-    }
-   ],
-   "hora_rolado": "22:29:30"
-  },
-  "BP21": {
-   "id": "BP21",
-   "dia": 521,
-   "hora": "22:29:30",
-   "titulo": "A BRARA OUVE A PROMESSA DO REI (3a: 'quando Levis estiver de pé, você vai'; o prazo: duas luas, até o 580, e Levis com Comida e Dinheiro em 2 ou mais; a Brara: TEIMOSA, HONESTA, CORAJOSA; o desejo dela é SAIR DA CIDADE; o medo, perder a mão do ofício; opinião +10; o rei acabou de dar as duas obras que ela pediu)",
-   "dado": [
-    1,
-    6,
-    0
-   ],
-   "tabela": [
-    {
-     "tipo": "num",
-     "a": 1,
-     "b": 1,
-     "res": "NÃO ACREDITA: 'rei promete'; aceita seca, a opinião não sobe, e ela vai cobrar no dia"
-    },
-    {
-     "tipo": "num",
-     "a": 2,
-     "b": 4,
-     "res": "ACEITA: a opinião sobe +10 (o desejo dela, até o 580)"
-    },
-    {
-     "tipo": "num",
-     "a": 5,
-     "b": 6,
-     "res": "ACEITA E DÁ UM NOME: a opinião sobe +10 e ela diz quem deixaria no lugar dela (alguém de Levis que ela já ensina)"
-    }
-   ],
-   "oculto": false,
-   "x": 1,
-   "nomes": [],
-   "estado": "rolado",
-   "rolagens": [
-    {
-     "dados": [
-      1
-     ],
-     "total": 1,
-     "res": "NÃO ACREDITA: 'rei promete'; aceita seca, a opinião não sobe, e ela vai cobrar no dia",
-     "txt": "[1] → NÃO ACREDITA: 'rei promete'; aceita seca, a opinião não sobe, e ela vai cobrar no dia"
-    }
-   ],
-   "hora_rolado": "22:29:30"
-  },
-  "DZ21t": {
-   "id": "DZ21t",
-   "dia": 521,
-   "hora": "22:29:49",
-   "titulo": "O SEGUNDO TRAÇO DO DUCIRZINO (o primeiro, GANANCIOSO, é o fato do CL21 [4]: escondeu o grão para vender a 188; tirados da lista os que o fato desmente: HONESTO, JUSTO, GENEROSO, e os repetidos: DISCIPLINADO, PREGUICOSO, SABIO, VINGATIVO)",
-   "dado": [
-    1,
-    20,
-    0
-   ],
-   "tabela": [
-    {
-     "tipo": "num",
-     "a": 1,
-     "b": 1,
-     "res": "AMBICIOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 2,
-     "b": 2,
-     "res": "AVARENTO"
-    },
-    {
-     "tipo": "num",
-     "a": 3,
-     "b": 3,
-     "res": "CALCULISTA"
-    },
-    {
-     "tipo": "num",
-     "a": 4,
-     "b": 4,
-     "res": "CINICO"
-    },
-    {
-     "tipo": "num",
-     "a": 5,
-     "b": 5,
-     "res": "CORAJOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 6,
-     "b": 6,
-     "res": "COVARDE"
-    },
-    {
-     "tipo": "num",
-     "a": 7,
-     "b": 7,
-     "res": "CRUEL"
-    },
-    {
-     "tipo": "num",
-     "a": 8,
-     "b": 8,
-     "res": "CURIOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 9,
-     "b": 9,
-     "res": "DESCONFIADO"
-    },
-    {
-     "tipo": "num",
-     "a": 10,
-     "b": 10,
-     "res": "DILIGENTE"
-    },
-    {
-     "tipo": "num",
-     "a": 11,
-     "b": 11,
-     "res": "FRIO"
-    },
-    {
-     "tipo": "num",
-     "a": 12,
-     "b": 12,
-     "res": "HUMILDE"
-    },
-    {
-     "tipo": "num",
-     "a": 13,
-     "b": 13,
-     "res": "IMPULSIVO"
-    },
-    {
-     "tipo": "num",
-     "a": 14,
-     "b": 14,
-     "res": "LEAL"
-    },
-    {
-     "tipo": "num",
-     "a": 15,
-     "b": 15,
-     "res": "MISERICORDIOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 16,
-     "b": 16,
-     "res": "ORGULHOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 17,
-     "b": 17,
-     "res": "PACIENTE"
-    },
-    {
-     "tipo": "num",
-     "a": 18,
-     "b": 18,
-     "res": "RELIGIOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 19,
-     "b": 19,
-     "res": "TEIMOSO"
-    },
-    {
-     "tipo": "num",
-     "a": 20,
-     "b": 20,
-     "res": "VAIDOSO"
-    }
-   ],
-   "oculto": false,
-   "x": 1,
-   "nomes": [],
-   "estado": "rolado",
-   "rolagens": [
-    {
-     "dados": [
-      20
-     ],
-     "total": 20,
-     "res": "VAIDOSO",
-     "txt": "[20] → VAIDOSO"
-    }
-   ],
-   "hora_rolado": "22:29:49"
   }
  }
 }

@@ -457,20 +457,7 @@
     "base": 400,
     "custo": 350
    },
-   "obras": [
-    {
-     "nome": "o CELEIRO DE PEDRA COM GUARDA (a ordem do rei, 521)",
-     "custo": 1920,
-     "pronta": 535,
-     "efeito": "Comida +1 de vez em Levis; e a Mão que Governa (talento do 10): o pilar Comida sobe 1 quando ficar pronta"
-    },
-    {
-     "nome": "o CARVÃO PARA A FUNDIÇÃO VELHA (a ordem do rei, 521)",
-     "custo": 1440,
-     "pronta": 535,
-     "efeito": "Dinheiro +1 de vez em Levis; e a Mão que Governa (talento do 10): o pilar Dinheiro sobe 1 quando ficar pronta"
-    }
-   ],
+   "obras": [],
    "log": [
     "332: tomada pela coalizão; anexada; a casa manda comida (−400 por semana enquanto a Comida estiver abaixo de 2)",
     "335: a Brara governadora",

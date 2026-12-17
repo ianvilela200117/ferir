@@ -1548,8 +1548,7 @@
    "+500 Tick 490: SURPRESA (gerador) (GOVERNADORA DE LEVIS (335))",
    "+500 Tick 497: PASSO (GOVERNADORA DE LEVIS (335))",
    "+500 Tick 511: SURPRESA (gerador) (GOVERNADORA DE LEVIS (335))",
-   "+1000 Tick 518: MISSÃO/FEITO (GOVERNADORA DE LEVIS (335))",
-   "Dia 521: 521 (noite): o rei deu as duas obras do plano dela (o celeiro de pedra com guarda e o carvão da fundição velha; prontas no 535) e PROMETEU que ela vai embora quando Levis estiver de pé, em duas luas (até o 580). BP21 [1]: ela NÃO ACREDITOU ('rei promete'); aceitou seca e vai cobrar no dia. A opinião não subiu."
+   "+1000 Tick 518: MISSÃO/FEITO (GOVERNADORA DE LEVIS (335))"
   ],
   "classe": "Fundidora (FORJA, Incomum) · Forja Mestre · TEIMOSA, HONESTA, CORAJOSA",
   "ocupacao": "GOVERNADORA DE LEVIS (335)",
@@ -8420,21 +8419,6 @@
   "tracos": [
    "GENEROSO",
    "TEIMOSO"
-  ]
- },
- "Ducirzino": {
-  "nivel": 28,
-  "xp": 0,
-  "log": [
-   "Dia 521: entra no livro (nível 28)",
-   "Dia 521: 521: o grão do celeiro de Levis achado no porão dele, debaixo de redes velhas; agiu SOZINHO, só aquele porão; deve na praça a meia cidade (a Brara, saber G10 sucesso). Espera a palavra do rei.",
-   "Dia 521: 521 (noite): a Brara diz ao rei: agiu sozinho, só aquele porão; deve na praça a meia cidade (o padeiro, os barqueiros, os carroceiros)."
-  ],
-  "classe": "Mercador",
-  "ocupacao": "mercador de grão do cais de Levis (escondeu o grão do celeiro no porão para vender a 188; preso na casa dele à espera da palavra do rei)",
-  "tracos": [
-   "GANANCIOSO",
-   "VAIDOSO"
   ]
  }
 }
