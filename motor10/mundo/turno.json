@@ -9,23 +9,6 @@
  "lutas": [],
  "perguntas": [
   {
-   "n": 1,
-   "texto": "OS DOIS PONTOS DO NÍVEL (11 e 12). Um vai a um dos três da forja (Força, Vigor ou Percepção); o outro, a qualquer atributo. A Força pesa na forja e na luta; a Percepção, nas investigações do fio (contra 24 e 22); o Vigor, no PV.",
-   "opcoes": {
-    "a": "Força e Percepção",
-    "b": "Força e Vigor",
-    "c": "os dois na Força"
-   }
-  },
-  {
-   "n": 2,
-   "texto": "A CLASSE DO MALHADOR (Comum). Dá: o Malho Quente (cada bloco seguido na mesma obra esquenta; a obra que fecha quente ganha prumo), o Olho de Oficina (lê a categoria e a durabilidade da peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um povoado, o conserto rende metade e o Malho não esquenta. Recusada, a oferta volta em 28 dias.",
-   "opcoes": {
-    "a": "aceita o Malhador",
-    "b": "recusa (volta em 28 dias)"
-   }
-  },
-  {
    "n": 3,
    "texto": "OS DOIS PEDIDOS DE CONFIANÇA. Filipa: guardar um segredo que ela lhe confia e trazê-lo de volta na hora certa (até o Dia 248; 25 de prata). Inácio: ir ver como estão as coisas no ossário da Cripta dos Vericor (até o Dia 193; 25 de prata; é uma masmorra).",
    "opcoes": {
@@ -45,6 +28,19 @@
    }
   }
  ],
- "respondidas": [],
+ "respondidas": [
+  {
+   "n": 1,
+   "texto": "OS DOIS PONTOS DO NÍVEL (11 e 12). Um vai a um dos três da forja (Força, Vigor ou Percepção); o outro, a qualquer atributo. A Força pesa na forja e na luta; a Percepção, nas investigações do fio (contra 24 e 22); o Vigor, no PV.",
+   "cod": "a",
+   "opcao": "Força e Percepção"
+  },
+  {
+   "n": 2,
+   "texto": "A CLASSE DO MALHADOR (Comum). Dá: o Malho Quente (cada bloco seguido na mesma obra esquenta; a obra que fecha quente ganha prumo), o Olho de Oficina (lê a categoria e a durabilidade da peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um povoado, o conserto rende metade e o Malho não esquenta. Recusada, a oferta volta em 28 dias.",
+   "cod": "a",
+   "opcao": "aceita o Malhador"
+  }
+ ],
  "notas": []
 }

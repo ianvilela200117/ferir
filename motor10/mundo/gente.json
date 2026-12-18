@@ -19681,7 +19681,7 @@
    "Agilidade": 50,
    "Vigor": 61,
    "Vontade": 50,
-   "Percepção": 52,
+   "Percepção": 53,
    "Afinidade": 75,
    "Inteligência": 53,
    "Sabedoria": 58,
@@ -19758,7 +19758,8 @@
    },
    "postos": {
     "Força": 3,
-    "Vigor": 2
+    "Vigor": 2,
+    "Percepção": 1
    },
    "fala_cena": {
     "lugar": "pedra_velha",
@@ -19812,11 +19813,6 @@
    },
    "par": [
     [
-     "Força",
-     "Vigor",
-     "Percepção"
-    ],
-    [
      "*"
     ]
    ],
@@ -19837,13 +19833,7 @@
     "lutas": 1
    },
    "vistos_ev": 13144,
-   "ofertas": {
-    "malhador": {
-     "dia": 157,
-     "pronta": true,
-     "segunda": false
-    }
-   },
+   "ofertas": {},
    "missoes": {
     "filipa": {
      "tipo": "segredo",
@@ -19916,9 +19906,18 @@
     "desde": 63,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:malhador",
+    "desde": 165,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
-  "pontos": 2,
+  "pontos": 1,
   "treino_at": {
    "Força": 151,
    "Vigor": 5,
@@ -19942,7 +19941,18 @@
     "tipo": "feito",
     "onde": "ribeira_da_nevoa"
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 165,
+   "via": "oferta",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "salvador": {
   "nome": "Salvador",
