@@ -519,7 +519,7 @@ def _gravador_do_nivel():
     ef = nivel.feito(E, 'eu', [], 'forja', 'a prova', fixo=40); teto = not recusa('forjar', ef) and E['gente']['eu']['experiencia'] == TD.XP_NIVEL - 1
     # (o conserto F) a subida do NPC fora de cena (o PV que acompanha o máximo) não marca a cena: o descanso em casa que ele tinha a receber fica
     import corpo
-    E = _vila(92); q = 'zeca'; _mestre(E, [['pessoa', 'nasce', q, dict(nome='Zeca', nivel=7, atributos={a: 50 for a in T.ATRIBUTOS}, lugar='vila', grau_oficio='diarista', moedas=0, maestria={})]])      # o 8 traz o quarto de PV
+    E = _vila(92); q = 'zeca'; _mestre(E, [['pessoa', 'nasce', q, dict(nome='Zeca', nivel=7, atributos={a: 50 for a in T.ATRIBUTOS[:6]}, lugar='vila', grau_oficio='diarista', moedas=0, maestria={})]])      # o 8 traz o quarto de PV
     _mestre(E, [['pessoa', q, 'pv', 'soma', -30], ['pessoa', q, 'experiencia', 'soma', 95]]); cena0 = E['gente'][q]['marca'].get('cena'); _mestre(E, [['relogio', 12]])
     pv0 = E['gente'][q]['pv']; _mestre(E, nivel.feito(E, q, [25], 'canone', 'a prova')); x = E['gente'][q]
     cena = x['nivel'] == 8 and x['pv'] > pv0 and x['marca'].get('cena') == cena0 and corpo.fora_de_cena(E, q) == 12 and any(y[2] == 'pv' for y in corpo.casa(E, q))
@@ -534,7 +534,7 @@ def dn6(n):
     for s in range(1, 21):                          # 10.000 nascidos de cada (500 por semente, 20 sementes), pela função da semente
         E = estado.novo(s)
         for i in range(500):
-            base = dict(nome=f'P{i}', nivel=20, atributos={a: 50 for a in T.ATRIBUTOS}, maestria={'espada': 4} if i % 2 else {}, grau_oficio='oficial' if i % 3 == 0 else 'diarista')
+            base = dict(nome=f'P{i}', nivel=20, atributos={a: 50 for a in T.ATRIBUTOS[:6]}, maestria={'espada': 4} if i % 2 else {}, grau_oficio='oficial' if i % 3 == 0 else 'diarista')
             for tipo, extra in (('povo', {}), ('rival', {'rival': True}), ('jogador', {'jogador': True})):
                 k = dons.rola_raro(E, f'p{s}_{i}_{tipo}', dict(base, **extra))
                 if k: conta[tipo] += 1; por_dom[k] = por_dom.get(k, 0) + 1
@@ -558,7 +558,7 @@ def dn6(n):
     # (o conserto da fase 3) o evento talento dá o Sangue Largo a quem já é alto (nível 50 e 150): os pontos um a um, dentro da metade, e o evento é aceito
     alto = []
     for nv_ in (6, 50, 150):
-        E = _vila(70 + nv_); _mestre(E, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=nv_, atributos={a: 50 for a in T.ATRIBUTOS}, lugar='vila', grau_oficio='diarista', maestria={'espada': 6}, moedas=0)]])
+        E = _vila(70 + nv_); _mestre(E, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=nv_, atributos={a: 50 for a in T.ATRIBUTOS[:6]}, lugar='vila', grau_oficio='diarista', maestria={'espada': 6}, moedas=0)]])
         orig = dons.rola_raro; dons.rola_raro = lambda E_, pid, p_=None: 'sangue_largo' if pid == 'zeca' else None
         try: quieto(dons.talento, E); z = E['gente']['zeca']; alto.append(z.get('dom_raro') == 'sangue_largo' and sum(z['atributos'].values()) - 300 == min(TD.SANGUE_TETO, nv_ - 1) and estado.valida(E) == [])
         except SystemExit: alto.append(False)
@@ -797,7 +797,7 @@ def _couro_escondido():
     ordem = len(marcas(ef)) == 1 and 'há alguma coisa em' in t and nivel.pontos(E['gente']['eu']) == 1
     E = _vila(3); _mestre(E, couro + [['pessoa', 'eu', 'pontos', 'soma', 1], ['pessoa', 'eu', 'marca.par', 'poe', [['Agilidade', 'Força']]]])      # o save velho
     velho = nivel.preso(E['gente']['eu']) and 'espera o próximo nível' in nivel.linha(E, 'eu') and not nomeia(nivel.linha(E, 'eu') + jog(E))
-    E = _vila(3); base = dict(nivel=10, atributos={a: 50 for a in T.ATRIBUTOS}, lugar='vila', grau_oficio='diarista', moedas=0)
+    E = _vila(3); base = dict(nivel=10, atributos={a: 50 for a in T.ATRIBUTOS[:6]}, lugar='vila', grau_oficio='diarista', moedas=0)
     _mestre(E, [['pessoa', 'nasce', 'zeca', dict(base, nome='Zeca', maestria={})], ['pessoa', 'nasce', 'ivo', dict(base, nome='Ivo', maestria={'espada': 4})]])
     _mestre(E, [['pessoa', q, 'dom_raro', 'poe', 'couro_bigorna'] for q in ('zeca', 'ivo')]); npc = []
     for q, cam in (('zeca', 'fio'), ('ivo', 'forja'), ('zeca', 'forja')):
@@ -985,7 +985,7 @@ def dn8(n):
         E = _vila(s); abertos = [k for k in dons.feitos_vale(E) if dons.feito_aberto(E, k)]
         if len(abertos) < 3: continue
         mundos += 1
-        _mestre(E, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=10, atributos={a: 50 for a in T.ATRIBUTOS}, lugar='vila', grau_oficio='diarista', maestria={}, moedas=0)]])
+        _mestre(E, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=10, atributos={a: 50 for a in T.ATRIBUTOS[:6]}, lugar='vila', grau_oficio='diarista', maestria={}, moedas=0)]])
         k1, k2, k3 = abertos[:3]
         for k in (k1, k2, k3):
             _amanha(E); ef = dons.feito(E, 'eu', k, 'vila')

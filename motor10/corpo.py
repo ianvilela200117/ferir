@@ -77,7 +77,11 @@ def bloco(E, pid, esforco='nada', dorme=None):
     if dorme:
         q = M.SONO_CAMA if dorme == 'cama' else M.SONO_CHAO
         if rr == 'sono_lebre' and dorme == 'cama': q = -_TD().SONO_CAMA       # (fase 3) o fardo do Sono de Lebre: a cama tira 2 de sono por bloco, não 3
-        ef.append(['pessoa', pid, 'sono', 'soma', q]); ef.append(['pessoa', pid, 'cansaco', 'soma', M.CANSACO_CAMA if dorme == 'cama' else M.SONO_CHAO])
+        sab = 0
+        if dorme == 'chao' and estado.doze(E):              # (a etapa dos atributos) a Sabedoria na estrada: acampar e dormir no chão tiram 1 de cansaço a mais a cada 20 acima de 50
+            import atributos, tabelas_atributos as TA
+            sab = TA.sono(atributos.le(E, p, 'Sabedoria'))
+        ef.append(['pessoa', pid, 'sono', 'soma', q]); ef.append(['pessoa', pid, 'cansaco', 'soma', M.CANSACO_CAMA if dorme == 'cama' else M.SONO_CHAO - sab])
         hoje = p.get('marca', {}); curou = hoje.get('curou', 0) if hoje.get('curou_dia') == E['relogio']['dia'] else 0
         if p['corpo']['fome'] < M.LIMIARES['fome'][0] and curou < M.CURA_DIA and p['pv'] < estado.pv_max(p) and passo_maldicao(p) < M.MALDICAO_SEM_NOITE:
             ef.append(['pessoa', pid, 'pv', 'soma', max(1, int(estado.pv_max(p) * M.CURA_BLOCO))])

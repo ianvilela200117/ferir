@@ -31,6 +31,7 @@ import tabelas as T
 import tabelas_talento as TT
 import tabelas_magia as TM
 import tabelas_efeitos as TE
+import tabelas_atributos as TA
 from itens import item, cat_i, pede
 
 
@@ -39,8 +40,11 @@ def padrao(nome, nivel, molde='guerreiro', maestria=None, atributos=None, **mais
     molde = 'clérigo' if molde == 'clerigo' else molde
     if molde not in T.MOLDES and molde not in TM.MOLDES: sys.exit(f'molde desconhecido: "{molde}" (use: {", ".join(list(T.MOLDES) + list(TM.MOLDES))})')
     base, pts = T.MOLDES[molde] if molde in T.MOLDES else TM.MOLDES[molde]      # os de quem lança (mago, clérigo, druida, bruxa) moram na página da magia
-    at = {k: base[k] + int(nivel * pts[k]) for k in T.ATRIBUTOS}
-    at.update(atributos or {})
+    at = {k: base[k] + int(nivel * pts[k]) for k in T.ATRIBUTOS[:6]}
+    dados = atributos or {}
+    if not all(k in dados for k in TA.ANTIGOS) or any(k in dados for k in TA.NOVOS):       # quem traz os seis inteiros (o bicho, a ficha do cenário) fica com os seis dele
+        at.update({k: TA.PADRAO_BASE + int(nivel * TA.PTS_NOVOS[k]) for k in TA.NOVOS})  # (a etapa dos atributos) os seis novos da gente gerada: sem dado (não lutam; o mundo dos doze os rola ao nascer)
+    at.update(dados)
     p = dict(nome=nome, nivel=nivel, atributos=at, maestria=T.maestria_tipica(nivel) if maestria is None else maestria, equip={})
     p.update(mais)
     return p

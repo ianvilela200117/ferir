@@ -22,7 +22,7 @@ Uso (o personagem, ou quem=ID):
   python3 dons.py mestre [todos]             SÓ O MESTRE: os feitos que valem neste mundo (o que cada um pede), os dons raros da gente (de quem está com o personagem; `todos`: de todo vivo),
                                              as medidas, e a pista de cada dom raro (para o boato)
 """
-import sys
+import math, sys
 import tabelas as T
 import tabelas_dons as TD
 import tabelas_talento as TT
@@ -71,7 +71,7 @@ def rola_raro(E, pid, p=None):
     import estado
     p = p if p is not None else E['gente'][pid]; r = estado.sorte_fixa(E, f'dom_raro|{pid}')
     d = min(r.randint(1, 1000) for _ in range(max(1, dados_de(p))))
-    if d > TD.RARO_ATE: return None
+    if d > TD.RARO_ATE * sorte_vezes(E, p): return None      # (a etapa dos atributos) com Sorte 70 ou mais, a chance do dom raro vezes 1,5
     luta_, ofi = _vive_da_luta(p), _de_oficio(p)
     ks = sorted(TD.RAROS); w = [TD.RARO_PESO if (TD.RAROS[k]['combina'] == 'luta' and luta_) or (TD.RAROS[k]['combina'] == 'oficio' and ofi) else 1 for k in ks]
     return r.choices(ks, weights=w)[0]
@@ -83,7 +83,7 @@ def sangue_ordem(p, nivel=None):
     import nivel as NV
     n = min(TD.SANGUE_TETO, max(0, (nivel or p['nivel']) - 1)); w = NV.molde_de(p); out = []; at = dict(p['atributos']); po = dict(NV.postos(p)); po0 = dict(po)
     for _ in range(n):
-        cands = [a for a in T.ATRIBUTOS if at[a] + 1 <= TD.TETO_ATRIBUTO and TD.metade_ok(po, a)]
+        cands = [a for a in T.ATRIBUTOS[:6] if at[a] + 1 <= TD.TETO_ATRIBUTO and TD.metade_ok(po, a)]      # (a etapa dos atributos) o Sangue Largo segue como é: nos seis de antes
         if not cands: break
         meus = {k: v - po0.get(k, 0) for k, v in po.items()}
         a = max(cands, key=lambda x: (w.get(x, 0) - meus.get(x, 0) / (sum(meus.values()) + 1), x)); at[a] += 1; po[a] = po.get(a, 0) + 1; out.append(a)
@@ -138,6 +138,23 @@ def talento(E):
     return f"o evento talento: {len(quem)} pessoas com dom raro (rolagem oculta: o SÓ O MESTRE diz quem)."
 
 
+def sorte_vezes(E, p):
+    """(a etapa dos atributos, a porta da Sorte) O RARO DO MUNDO: quem tem Sorte 70 ou mais tem a chance do dom raro e do dom que desperta vezes 1,5 (no mundo dos doze); os outros, 1"""
+    import atributos, tabelas_atributos as TA
+    return TA.SORTE_RARO_VEZES if isinstance(p, dict) and estado_doze(E) and atributos.le(E, p, 'Sorte') >= TA.SORTE_RARO else 1
+
+
+def estado_doze(E):
+    import estado
+    return estado.doze(E)
+
+
+def desperta_n(E, p, k):
+    """quantos feitos o dom desperto pede desta pessoa: o da tabela; com Sorte 70 ou mais, dividido por 1,5 (a chance vezes 1,5), arredondado para cima"""
+    n = TD.RAROS[k]['desperta']['n']; v = sorte_vezes(E, p)
+    return n if v == 1 else max(1, math.ceil(n / v))
+
+
 # ---------- O DOM DESPERTO (7.5) ----------
 def _desperta_de(conta):
     return next((k for k, d in TD.RAROS.items() if d['desperta']['conta'] == conta), None)
@@ -157,7 +174,7 @@ def desperta(E, pid, conta, n=1, dureza=None, ja=()):
         if isinstance(x, list) and x[:3] == ['pessoa', pid, 'marca.desperta'] and isinstance(x[4], dict): cont = dict(x[4])
     cont[conta] = cont.get(conta, 0) + n
     ef = [['pessoa', pid, 'marca.desperta', 'poe', cont]]
-    if cont[conta] >= d['n']: ef += [['pessoa', pid, 'dom_raro', 'poe', k], ['pessoa', pid, 'marca.raro_visto', 'poe', E['relogio']['dia']], ['pessoa', pid, 'marca.desperto', 'poe', E['relogio']['dia']]]
+    if cont[conta] >= desperta_n(E, p, k): ef += [['pessoa', pid, 'dom_raro', 'poe', k], ['pessoa', pid, 'marca.raro_visto', 'poe', E['relogio']['dia']], ['pessoa', pid, 'marca.desperto', 'poe', E['relogio']['dia']]]
     return ef
 
 

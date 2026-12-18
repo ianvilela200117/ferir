@@ -183,9 +183,9 @@ def rola(E, pid, inclinacao=None, inclinacao2=None):
     return ef
 
 
-def nasce(E, pid, registro, inclinacao=None, inclinacao2=None):
+def nasce(E, pid, registro, inclinacao=None, inclinacao2=None, berco=None):
     """o registro de quem nasce agora (['pessoa', 'nasce', pid, registro]) com o talento e o dom já rolados pelo dado do mundo (com a tendência do povo do registro, e a
-    segunda inclinação do personagem humano)"""
+    segunda inclinação do personagem humano); (a etapa dos atributos) no mundo dos doze, também os seis novos pelo dado do mundo, com o papel (ou o berço do personagem) puxando"""
     if (inclinacao is not None or inclinacao2 is not None) and not registro.get('jogador'): sys.exit('só o personagem do jogador tem inclinação')
     if inclinacao2 is not None and (registro.get('povo') or 'humano') != 'humano': sys.exit('a segunda inclinação é só do personagem humano')
     r = dict(registro); tal, dm = _sorteia(E, pid, inclinacao, inclinacao2, registro.get('povo')); r['talento'] = tal
@@ -193,7 +193,8 @@ def nasce(E, pid, registro, inclinacao=None, inclinacao2=None):
     r['marca'] = dict(r.get('marca') or {}, talento_base=base(r.get('treino')), talento_novos=list(TT.NOVOS))
     if inclinacao: r['inclinacao'] = inclinacao
     if inclinacao2: r['inclinacao2'] = inclinacao2
-    return r
+    import atributos
+    return atributos.nasce(E, pid, r, berco)
 
 
 def rola_caminho(E, pid, caminho='manha', inclinacao2=None):

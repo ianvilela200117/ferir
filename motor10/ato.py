@@ -53,13 +53,16 @@ def espera(E, pid, com=()):
     return eu if eu and eu != pid and eu not in com and E['gente'][eu]['estado'] == 'vivo' else None
 
 
-def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None, para=True, com=()):
+def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None, para=True, com=(), uso=None):
     """anda o mundo `blocos` blocos com a pessoa fazendo isto: um evento por bloco. Devolve (blocos feitos, por que parou ou None).
     com: quem vai junto (a saída ao ermo): passa os mesmos blocos, com o mesmo esforço, no mesmo evento.
     O TEMPO PASSA PARA O PERSONAGEM, AJA QUEM AGIR: se o ato é de outra pessoa e o personagem não está nele, o corpo dele passa os mesmos blocos, no mesmo evento, como quem
     espera (esforço `nada`); as paradas do corpo valem para ele também.
-    Com `para`, o ato para quando o corpo cruza um limiar; e quem cai no sono (sono 8 ou mais, Vontade falhada) dorme ali mesmo, no chão, até o sono baixar do primeiro limiar."""
-    feitos = 0; porque = None
+    Com `para`, o ato para quando o corpo cruza um limiar; e quem cai no sono (sono 8 ou mais, Vontade falhada) dorme ali mesmo, no chão, até o sono baixar do primeiro limiar.
+    (A etapa dos atributos) `uso`: o que o bloco treina em quem faz (atributos.bloco): 'estrada', 'coleta', 'caça' (quem vai junto treina também), ('bancada', OFÍCIO), 'estudo',
+    'prece', ('luta', ARMA); só no mundo dos doze."""
+    feitos = 0; porque = None; f_uso, of_uso = (uso if isinstance(uso, tuple) else (uso, None))
+    if f_uso and not estado.doze(E): f_uso = None
     if blocos > 0:
         estado.sem_luta(E)                                  # com uma luta aberta, o relógio não anda
         for q in [pid] + [c for c in com if c != pid]: estado.em_cena(E, q)      # quem não é o personagem e volta a agir: antes de mais nada, o descanso em casa
@@ -74,6 +77,9 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         for c in junto: ef += corpo.bloco(E, c, esforco, dorme) + _bloco_dos_modulos(E, c, esforco, dorme)
         if ve: ef += corpo.bloco(E, ve, 'nada') + _bloco_dos_modulos(E, ve, 'nada', None)
         ef += (mais(i) if mais else [])
+        if f_uso:                                           # (a etapa dos atributos) quem faz, treina: no evento do bloco
+            import atributos
+            for q in [pid] + (junto if f_uso in ('estrada', 'coleta', 'caça') else []): ef += atributos.bloco(E, q, f_uso, ef, of_uso)
         if not ultimo: estado.aplica(E, tipo, ef + [['relogio', 1]], onde=lid, quem=[pid] + junto, texto=texto)
         else:                                               # o último bloco do dia: o bloco, e depois a virada (com o relógio)
             if ef: estado.aplica(E, tipo, ef, onde=lid, quem=[pid] + junto, texto=texto)
@@ -207,7 +213,7 @@ def trabalhar(E, pid, blocos):
 def treinar(E, pid, blocos, arma):
     if arma not in T.FAMILIAS: sys.exit(f'arma desconhecida: "{arma}" (use: {", ".join(T.FAMILIAS)})')
     p = estado.presente(E, pid, 'treinar na vila')
-    n, pq = passa(E, pid, blocos, 'treinar', esforco='pesado', mais=lambda i: [['pessoa', pid, 'treino.' + arma, 'soma', 1]], texto=f"{p['nome']} treina com {arma}")
+    n, pq = passa(E, pid, blocos, 'treinar', esforco='pesado', mais=lambda i: [['pessoa', pid, 'treino.' + arma, 'soma', 1]], texto=f"{p['nome']} treina com {arma}", uso=('luta', arma))
     return f"{p['nome']} treina {estado.tantos(n, 'bloco')} com {arma}" + _sobe_maestria(E, pid, arma) + (f'. PAROU: {pq}' if pq else '')
 
 
@@ -441,7 +447,10 @@ def luta_fecha(E, S, arq_luta=None):
         if p.get('jogador'): estalos += dl
         elif dl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in dl)
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
-        else: ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
+        else:
+            ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
+            import atributos                                 # (a etapa dos atributos) a luta treina os três da luta (o par da mão da arma e a Vontade): 1 por rodada, até 6
+            ef += atributos.luta(E, pid, atributos.familia_de(E, f), S.get('r') or 1, ja=ef)
         novas = len(f['feridas']) - f['feridas_antes']
         mana_txt = next((f", Mana {min(x[4], estado.mana_max(p, True))} de {estado.mana_max(p, True)}" for x in mg if x[:3] == ['pessoa', pid, 'mana']), '') if not morto else ''       # a conta que vai à mesa: sem o dom que a pessoa não viu
         if p.get('jogador') and not morto: pv_mesa.append((len(linhas), pid, pv))      # (o conserto F) o PV do personagem que a linha diz é o do estado depois do evento (a subida, no mesmo evento, sobe o PV junto)

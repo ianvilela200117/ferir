@@ -213,7 +213,9 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     c = dict(maestria=mao(p, oficio), afinidade=_afin(p, oficio), oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)), pena=corpo.pena(p, estado.agora(E)), contra=O.contra(cat) if contra is None else contra)
     c['oculto'] = min(O.PREPARO_MAX, prep + talento.dom(p, oficio)) - c['preparo']
     vm, vt, fc = valor_ferramentas(E, pid, oficio); c['ferramenta'] = vm + vt; c['ferramenta_cat'] = fc       # o martelo de forja e a tenaz somam também no teste de passar (o ajuste)
-    c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
+    import atributos                                        # (a etapa dos atributos) a leva da alquimia (fora da Lei do Valor): a Inteligência soma por cima
+    c['intel'] = atributos.por_cima(E, p, 'Inteligência') if oficio == 'alquimia' else 0
+    c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
     c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'])
     return c
@@ -668,7 +670,7 @@ def continua(E, pid, oid=None, blocos=None):
     import habilidade
     calor0 = habilidade.calor(E, pid, oid); calma = habilidade.paciencia_hoje(E, pid)      # (a parte 2, fase 2) o Malho Quente esquenta nos blocos seguidos; a Paciência tira o cansaço do bloco pesado
     feitos, pq = ato.passa(E, pid, n, evento_de(of, o['tipo']), esforco='pesado', texto=f"{p['nome']} trabalha na obra: {nome}",
-                           mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -1]] if calma else []))
+                           mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -1]] if calma else []), uso=('bancada', of))
     o = E['itens']['obras'][oid]; p = E['gente'][pid]
     if feitos and o['tipo'] == 'forjar': habilidade.esquenta(E, pid, oid, calor0, feitos)
     R = dict(obra=oid, feitos=feitos, parou=pq, fim=None, item=None, rolagem=None)
@@ -988,7 +990,7 @@ def consertar(E, pid, iid, pontos=None, pago=False):
         antes = i * pb; agora = min(pb, q - antes); un = math.ceil((antes + agora) / O.CONSERTO_MATERIA) - math.ceil(antes / O.CONSERTO_MATERIA)
         return [['item', iid, 'dur', 'soma', agora], ['pessoa', pid, 'treino.' + of, 'soma', tb]] + ([['pessoa', pid, 'carga.' + chave, 'soma', -un]] if un else [])
     antes = it['dur'][0]; tinha = p.get('carga', {}).get(chave, 0)
-    n, pq = ato.passa(E, pid, math.ceil(q / pb), 'consertar', esforco='pesado', mais=mais, texto=f"{p['nome']} conserta {it['nome']}")
+    n, pq = ato.passa(E, pid, math.ceil(q / pb), 'consertar', esforco='pesado', mais=mais, texto=f"{p['nome']} conserta {it['nome']}", uso=('bancada', of))
     it = E['itens']['itens'][iid]; p = E['gente'][pid]; feito = it['dur'][0] - antes
     return dict(pontos=feito, custo=0, feitos=n, parou=pq, texto=f"{p['nome']} conserta {it['nome']}: {tantos(feito, 'ponto')} em {tantos(n, 'bloco')}, com {tinha - p.get('carga', {}).get(chave, 0)} de {_mat(chave)}" + (f" (o remendo: {pb} por bloco)" if pb != O.CONSERTO_BLOCO else '') + f". Durabilidade {it['dur'][0]}/{it['dur'][1]}"
                 + sobe(E, pid, of) + (f'. PAROU: {pq}' if pq else '.') + sobra)
@@ -1078,7 +1080,7 @@ def jornal(E, pid, blocos, oficio='forja'):
         if ato.jornada(E, pid) < M.JORNADA and E['lugares'][lid]['estoque'].get('prata', 0) >= paga: ef += ato.paga_bloco(E, pid, lid, paga)      # depois da jornada, e sem prata, a oficina não paga
         return ef
     onde_serve = dict(encanto='na mesa de runas', alquimia='na botica', fé='no santuário').get(oficio, 'na bancada da oficina')
-    n, pq = ato.passa(E, pid, int(blocos), 'trabalhar', esforco=O.JORNAL_ESFORCO if oficio in ('forja', 'couro') else 'leve', mais=mais, texto=f"{p['nome']} serve {onde_serve} ({grau})")
+    n, pq = ato.passa(E, pid, int(blocos), 'trabalhar', esforco=O.JORNAL_ESFORCO if oficio in ('forja', 'couro') else 'leve', mais=mais, texto=f"{p['nome']} serve {onde_serve} ({grau})", uso=('bancada', oficio))
     ganhou = E['gente'][pid]['moedas'] - tinha
     sobe_txt = sobe(E, pid, oficio) if oficio in ('forja', 'couro', 'alquimia', 'encanto') else __import__('magia_mundo').sobe(E, pid, oficio)       # a fé sobe pela tabela das armas (magia_mundo)
     return dict(feitos=n, parou=pq, ganhou=ganhou, texto=f"{p['nome']} serve {tantos(n, 'bloco')} {onde_serve} e recebe {ganhou} de prata" + ('' if ganhou == n * paga else f' (o lugar paga {M.JORNADA} blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga)')
@@ -1167,8 +1169,16 @@ def receita_de(E, pid, it):
     (Fase 1b) Na peça de luta: a do tipo (arma, armadura, escudo, foco, amuleto)."""
     rc = (E['gente'][pid].get('marca') or {}).get('receita')
     if not isinstance(rc, dict) or not escolhe_agora(it): return None
-    if it.get('tipo') in TE.PECAS_LUTA: return rc.get(it['tipo'])
-    return rc.get(it.get('forma') or 'jogo') or rc.get('ferramenta')
+    x = rc.get(it['tipo']) if it.get('tipo') in TE.PECAS_LUTA else rc.get(it.get('forma') or 'jogo') or rc.get('ferramenta')
+    cap = receita_cabe(E, pid)                              # (a etapa dos atributos) a receita guarda tantos efeitos quanto a Inteligência deixa (o resto da lista fica, sem valer)
+    return x[:cap] if x and cap is not None else x
+
+
+def receita_cabe(E, pid):
+    """(a etapa dos atributos, a porta da Inteligência) quantos efeitos a receita guarda: 4 com Inteligência 50, mais (Inteligência − 50) ÷ 20, nunca menos que 2. Fora do mundo
+    dos doze, sem teto (None), como antes"""
+    import atributos, tabelas_atributos as TA
+    return TA.receita(TA.RECEITA_HOJE, atributos.le(E, E['gente'][pid], 'Inteligência')) if estado.doze(E) else None
 
 
 def _diz_um(k, cat, cheio=False, emprestado=False, contra=None):
@@ -1190,6 +1200,9 @@ def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contr
     frase = _diz_um(k, it['cat'], cheio, emprestado, contra); nome = E['gente'][quem]['nome'] if quem in E['gente'] else (E['lugares'][quem]['nome'] if quem in E['lugares'] else 'o mundo')
     perde_txt = f" ({tantos(perdidos, 'cheio se perde', 'cheios se perdem')}: não há mais efeito de número onde cair)" if perdidos else ''
     ef.append(['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {nome} deu à peça o efeito: {frase}" + (f" ({como})" if como else '') + perde_txt])
+    if quem in E['gente']:                                  # (a etapa dos atributos) escolher o efeito treina a Inteligência (2 por escolha)
+        import atributos, tabelas_atributos as TA
+        ef += atributos.treina(E, quem, {'Inteligência': TA.ESCOLHA}, ef)
     estado.aplica(E, 'forjar', ef, onde=E['gente'][quem]['lugar'] if quem in E['gente'] else quem if quem in E['lugares'] else None, quem=[quem] if quem in E['gente'] else [],
                   texto=f"{nome} escolhe o efeito de {it['nome']}: {frase}" + (f" ({como})" if como else '') + perde_txt)
     return frase + perde_txt
@@ -1397,8 +1410,11 @@ def receita(E, pid, tipo=None, chaves=None):
             ruins = [x for x in novo if x not in O.FERRAMENTA_EFEITOS]
             if ruins: sys.exit(f'não são efeitos de ferramenta: {", ".join(ruins)} (os que há: {", ".join(O.FERRAMENTA_EFEITOS)})')
         if len(set(novo)) != len(novo): sys.exit('a receita não repete efeito')
+        cap = receita_cabe(E, pid)
+        if cap is not None and len(novo) > cap: sys.exit(f"a receita de {p['nome']} guarda até {cap} efeitos (4 com Inteligência 50, um a mais a cada 20 acima): {len(novo)} não cabem")
         rc[tipo] = novo
-    if not estado.aplica(E, 'forjar', [['pessoa', pid, 'marca.receita', 'poe', rc or None]], onde=p['lugar'], quem=[pid],
+    import atributos, tabelas_atributos as TA                # (a etapa dos atributos) pôr a receita treina a Inteligência (2); apagar, não
+    if not estado.aplica(E, 'forjar', [['pessoa', pid, 'marca.receita', 'poe', rc or None]] + (atributos.treina(E, pid, {'Inteligência': TA.ESCOLHA}) if novo and rc.get(tipo) != ((p.get('marca') or {}).get('receita') or {}).get(tipo) else []), onde=p['lugar'], quem=[pid],
                          texto=f"{p['nome']} " + (f"apaga a receita de {tipo}" if novo is None else f"põe a receita de {tipo}: {', '.join(novo)}")): return 'A receita já era essa: nada mudou.'
     if not novo: return f"Receita de {tipo} apagada."
     artigo = dict(martelo='O martelo de forja', tenaz='A tenaz', jogo='O jogo', ferramenta='A ferramenta', arma='A arma', armadura='A armadura', escudo='O escudo',

@@ -695,7 +695,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None):
     ef0 = [['pessoa', pid, 'marca.masmorra', 'poe', d]] + [['pessoa', c, 'marca.masmorra', 'poe', dict(de=pid)] for c in com]; mesa = _primeira_descida(E, g, mid, ef0)
     estado.aplica(E, EVENTO, ef0, onde=ent, quem=g, texto=_txt(txt))
     ida = _longe(E, mid); antes = corpo.faixas(E['gente'][pid])
-    ato.passa(E, pid, ida, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} vai {_a(E, mid, 'a')}"), com=com)
+    ato.passa(E, pid, ida, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} vai {_a(E, mid, 'a')}"), com=com, uso='estrada')
     L = [_txt(f"{txt}. A ida: {caca._bl(ida)}.")] + ([_cap(E['lugares'][ent]['sobre']) + '.'] if E['lugares'][ent].get('sobre') else []) + mesa
     if cansados: L.append('ATENÇÃO, quem vai junto não vai inteiro: ' + '; '.join(cansados) + '.')
     caca.merenda(E, com, L)
@@ -1332,6 +1332,9 @@ def acerta(E, pid):
         import dons                                             # (fase 3) a primeira limpeza dá a alcunha (boa) a quem comanda, se lutou até o fim; a notícia leva o nome
         if pid in ficaram: ef += dons.alcunha(E, pid, 'masmorra', mid, ja=ef, texto=f"{p['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez", lugar=E['lugares'][mid]['nome'])
     partes = {c: {} for c in ficaram}
+    import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
+    mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
+    if leva and mat and atributos.achado(E, leva, f"despojo|{sid}|{d.get('lutas', 0)}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {_pn(E, leva)}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
     if leva:
         vez = 0
         for k2, v in bens.items():
@@ -1425,6 +1428,9 @@ def pegar(E, pid, o_que='tudo', quem=None):
             n = cada + (1 if (j - vez) % len(g) < resto else 0)
             if n: partes[c][b] = n; ef.append(['pessoa', c, 'moedas' if b == 'prata' else f'carga.{b}', 'soma', n])
         vez = (vez + resto) % len(g)
+    import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no tesouro: 1 de matéria a mais da categoria (a prata, nunca), com a chance da Sorte de quem pega
+    mat = sorted(b for b in est if b != 'prata' and M.le_materia(b)[1] is not None); sorte_ = None
+    if mat and atributos.achado(E, q, f"tesouro|{sid}|{estado.agora(E)}"): sorte_ = mat[0]; partes[q][sorte_] = partes[q].get(sorte_, 0) + 1; ef += [['pessoa', q, f'carga.{sorte_}', 'soma', 1]] + atributos.achou(E, q, ef)
     bolsa = E['gente'][q]['moedas'] + partes[q].get('prata', 0); leva, deixa, paga = [], [], {}      # A PARTE DE QUEM VAI JUNTO NAS PEÇAS: quem fica com a peça paga a dos outros
     for it in sorted(its, key=lambda it: (-parte_peca(E, it, len(g), d.get('casa')), it['id'])):
         pp = parte_peca(E, it, len(g), d.get('casa')); custo = pp * (len(g) - 1)
@@ -1559,7 +1565,7 @@ def sair(E, pid):
             x = dons.feito(E, pid, 'voltou_fundo', d['masmorra'], ja=ef); ef += x; fez.extend(x)
             if x and E['gente'][pid].get('jogador'): fr.append(nivel.diz_subida(E, pid, x))      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha, antes do evento (depois dele, contaria em dobro)
         return ef
-    ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com, mais=fim)
+    ato.passa(E, pid, n, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} volta {_de(E, d['masmorra'])}"), com=com, mais=fim, uso='estrada')
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L, d)
     if descida(p): _marca(E, pid, None, f"{p['nome']} chega de volta")

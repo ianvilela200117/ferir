@@ -619,6 +619,7 @@ def main():
                          ('provas_4b', 'etapa 4b: o alicerce (o vocabulário comum: os campos, os verbos, os invariantes; o despojo pela categoria; o 17º caminho; a luta de quem tem o traço)'),
                          ('provas_masmorra', 'etapa 4b: a masmorra'), ('provas_manha', 'etapa 4b: o ladino'), ('provas_povos', 'etapa 4b: os povos'), ('provas_dragoes', 'etapa 4b: os dragões'),
                          ('provas_fantasia', 'etapa 4b: a integração (vila_teste.py fantasia, povo=, o covil pela masmorra, quem vê no escuro, a mina)'),
+                         ('provas_atributos', 'a etapa dos atributos: os doze (AT1 a AT10: a luta não muda, a lei não anda, ninguém perde, o uso, a prata, o Carisma, o caminho largo, a entrada, a Sorte, o tempo)'),
                          ('provas_regiao', 'etapa final: as peças (o gravador novo, o mundo gerado, a história, a viagem, a notícia, a caixa, a missão, a gente, as frentes, o diretor, a conta rápida, a criação, o herdeiro, o turno)'),
                          ('provas_ano', 'etapa final: o ano (364 dias sem personagem em 20 sementes, e os robôs em 3)')):     # os que ainda não existem ficam de fora
         try: mod = importlib.import_module(nome)

@@ -67,7 +67,7 @@ def _povo(nome, artigo, povo, cat, grau, nivel, maestria, postos, bando_postos, 
     """uma espécie de POVO (a ficha de gente: criaturas.criatura). postos: {posto: _posto(...)}; bando_postos: [(posto, fração)] o bando que anda no ermo (o primeiro leva o que sobra);
     toca_postos: como se reparte quem fica na toca (sem dizer, o mesmo do bando)"""
     P = POVOS[povo]
-    at = {k: P['base'][k] + int(nivel * P['pts'][k]) for k in T.ATRIBUTOS}
+    at = {k: P['base'][k] + int(nivel * P['pts'][k]) for k in T.ATRIBUTOS[:6]}      # (a etapa dos atributos) a criatura tem os seis do corpo: os novos não lutam
     armas = list(dict.fromkeys(p['arma'][0] for p in postos.values()))
     return dict(nome=nome, artigo=artigo, plural=plural or nome + 's', cat=cat, grau=grau, nivel=nivel, instinto=maestria, atributos=at, armas=armas, couro=P['couro'],
                 tamanho=P['tamanho'], tracos=list(P['tracos']), coragem=P['coragem'], moral='testa', bando=tuple(bando), despojo=dict(despojo), nucleo=False, chefe=chefe,

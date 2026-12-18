@@ -18,10 +18,15 @@ import estado
 def tem(E): return bool((E.get('mundo') or {}).get('meta'))
 
 
-def lembra(E, pid, de, o_que, peso):
-    """o efeito que põe um fato na memória de alguém (vai no evento de quem causa). [] se a pessoa não há, morreu ou é o personagem"""
+def lembra(E, pid, de, o_que, peso, ajudou=False):
+    """o efeito que põe um fato na memória de alguém (vai no evento de quem causa). [] se a pessoa não há, morreu ou é o personagem. (A etapa dos atributos) o fato bom pesa +1
+    quando quem o causou tem Carisma 70 ou mais; e o de quem foi ajudado no pedido que fez (`ajudou`), +1 com a Empatia 70 ou mais de quem ajudou"""
     p = E['gente'].get(pid) if isinstance(pid, str) else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or p.get('jogador') or pid == de: return []
+    q = E['gente'].get(de) if isinstance(de, str) else None
+    if peso > 0 and isinstance(q, dict) and estado.doze(E):
+        import atributos, tabelas_atributos as TA
+        peso += (atributos.le(E, q, 'Carisma') >= TA.FAMA_CARISMA) + (ajudou and atributos.le(E, q, 'Empatia') >= TA.EMPATIA_LE)
     return [['pessoa', pid, 'memoria', 'junta', dict(dia=E['relogio']['dia'], de=de, o_que=o_que, peso=max(-M.MEMORIA_PESO, min(M.MEMORIA_PESO, int(peso))))]]
 
 
@@ -217,7 +222,7 @@ def _q_pede_materia(E, pid, p, rs):
     if opiniao(E, pid, eu)[0] < -2 or E['lugares'][p['lugar']]['estoque'].get('metal:0', 0) >= mercado.alvo(E, p['lugar'], 'metal:0') * 0.5: return      # o motivo: a loja com menos da metade do metal que quer ter
     n = 3; paga = int(n * mercado.preco(E, p['lugar'], 'metal:0') * 1.3) + 2; prazo = E['relogio']['dia'] + rs.randint(*R.CAIXA_PRAZO)
     rival = next((k for k in _vivos_nomeados(E) if k != pid and E['gente'][k]['papel'] in ('mineiro', 'mercador') and E['gente'][k]['lugar'] == p['lugar']), None)
-    efs = dict(a=[['pessoa', eu, 'carga.metal:0', 'soma', -n], ['estoque', p['lugar'], 'metal:0', 'soma', n], ['pessoa', pid, 'moedas', 'soma', -paga], ['pessoa', eu, 'moedas', 'soma', paga]] + lembra(E, pid, eu, 'me trouxe o metal quando faltou', 2),
+    efs = dict(a=[['pessoa', eu, 'carga.metal:0', 'soma', -n], ['estoque', p['lugar'], 'metal:0', 'soma', n], ['pessoa', pid, 'moedas', 'soma', -paga], ['pessoa', eu, 'moedas', 'soma', paga]] + lembra(E, pid, eu, 'me trouxe o metal quando faltou', 2, ajudou=True),
                b=lembra(E, pid, eu, 'disse que não tinha o metal', -1),
                c=lembra(E, pid, eu, 'calou quando pedi o metal', -R.CAIXA_CUSTO) + (lembra(E, pid, rival, 'me arranjou o metal', 1) if rival else []))
     caixa.nova(E, pid, f"{n} de metal Comum (paga {paga} de prata)", prazo, dict(a='entrega o metal', b='diz que não tem', c='cala'), efs, 'c', motivo=f"a forja {estado.de(E, p['lugar'])} está sem metal")
@@ -238,7 +243,13 @@ def mesa(E):
         if k == eu or q.get('estado') != 'vivo' or q.get('lugar') != lid or estado.fora(E, k): continue
         v, pq = opiniao(E, k, eu); laco = lacos_de(E, eu).get(k)
         if v or laco: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f" — {'; '.join(pq)}" if pq else ''))
-    return ['**O que a gente daqui lembra de você:**'] + L if L else []
+    L = ['**O que a gente daqui lembra de você:**'] + L if L else []
+    import atributos, tabelas_atributos as TA               # (a etapa dos atributos) LER O QUERER: com Empatia 70 ou mais, o querer da semana de quem está à frente, em palavras
+    if estado.doze(E) and atributos.le(E, E['gente'][eu], 'Empatia') >= TA.EMPATIA_LE:
+        qs = [f"{q['nome']}: {q['querer'].get('o_que')}" for k, q in E['gente'].items() if k != eu and q.get('estado') == 'vivo' and q.get('lugar') == lid and not estado.fora(E, k)
+              and isinstance(q.get('querer'), dict) and q['querer'].get('o_que')]
+        if qs: L += ['**O que a gente daqui quer nesta semana** (a sua Empatia lê): ' + ' · '.join(qs[:TA.EMPATIA_QUANTOS]) + (f" · e mais {len(qs) - TA.EMPATIA_QUANTOS}" if len(qs) > TA.EMPATIA_QUANTOS else '')]
+    return L
 
 
 def ver(E, pid):

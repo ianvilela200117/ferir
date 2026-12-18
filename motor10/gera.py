@@ -444,6 +444,7 @@ class Gerador:
 
     def tudo(self):
         self.lugares(); self.ermos(); self.estradas(); self.poe_estradas(); self.plano_masmorras(); self.historia(); self.masmorras(); self.mercados()
+        self.ap([['mundo', 'oculto', 'entrada/atributos', 'poe', self.E['relogio']['dia']]], 'o mundo nasce na regra dos doze atributos (a etapa dos atributos)')
         self.gente(); self.rivais(); self.habilidades(); self.dons(); self.feras(); self.pecas_altas(); self.comeco()
         P = estado.valida(self.E)
         if P: sys.exit('O MUNDO NASCEU QUEBRADO (não foi gravado):\n  ' + '\n  '.join(P[:30]))

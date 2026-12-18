@@ -85,7 +85,8 @@ def conjuracao(E, pid, t, visivel=False):
     """a Conjuração fora da luta (a base comum, tabelas.conjuracao): a maestria da tradição, o dom nela (o que a pessoa viu, com `visivel`), metade do bônus do atributo
     da tradição, e o foco. A luta tem a dela (a frente da luta)."""
     p = E['gente'][pid]; dom = talento.dom_visto(p, t) if visivel else talento.dom(p, t)
-    return mao(p, t) + dom + (p['atributos'][T.TRADICOES[t]] // 10) / 2 + bonus_foco(E, pid, t)
+    import atributos, tabelas_atributos as TA               # (a etapa dos atributos) fora da luta, o atributo novo da tradição soma por cima: o arcano, a Inteligência; a fé e o verde, a Sabedoria
+    return mao(p, t) + dom + (p['atributos'][T.TRADICOES[t]] // 10) / 2 + bonus_foco(E, pid, t) + (atributos.por_cima(E, p, TA.CONJURA[t]) if t in TA.CONJURA else 0)
 
 
 def mana_vista(p):
@@ -198,7 +199,7 @@ def _paga(E, de, para, preco):
 
 def _rito(E, pid, mais, texto, com=(), esforco='leve'):
     """o bloco do rito (1 bloco leve); recusa se o corpo não deixou fazer"""
-    n, pq = ato.passa(E, pid, W.RITO_BLOCOS, 'rito', esforco=esforco, mais=lambda i: mais, com=tuple(c for c in com if c != pid), texto=texto)
+    n, pq = ato.passa(E, pid, W.RITO_BLOCOS, 'rito', esforco=esforco, mais=lambda i: mais, com=tuple(c for c in com if c != pid), texto=texto, uso='prece')
     if not n: sys.exit(f"o rito não se fez: {pq}")
     return pq
 
@@ -243,6 +244,7 @@ def estudar(E, pid, f, fonte, blocos=None):
     pq = poder(E, p, t) if T.FEITICOS[f]['de'] != 'todas' else None
     if pq: sys.exit(f"{p['nome']} não tem o poder: {pq}")
     mestre = _fonte(E, pid, f, t, fonte); grau = T.FEITICOS[f]['grau']; quer = talento.blocos(p, t, W.ESTUDO[grau])
+    import atributos; quer = atributos.estudo(E, pid, quer, mestre)      # (a etapa dos atributos) a Inteligência encurta o estudo; com quem ensina, a Empatia também (até 40%)
     preco = M.SALARIO[E['gente'][mestre].get('grau_oficio', 'diarista')] if mestre else 0
     feitos = 0; pq = None; pagou = 0; alvo = None if blocos is None else int(blocos)
     while alvo is None or feitos < alvo:
@@ -258,7 +260,7 @@ def estudar(E, pid, f, fonte, blocos=None):
             if not E['gente'][pid].get('tradicao') and T.FEITICOS[f]['de'] != 'todas': ef.append(['pessoa', pid, 'tradicao', 'poe', t])
             if mestre: ef += [['pessoa', pid, 'moedas', 'soma', -preco], ['pessoa', mestre, 'moedas', 'soma', preco], ['pessoa', mestre, 'marca.jornada_dia', 'poe', E['relogio']['dia']], ['pessoa', mestre, 'marca.jornada', 'poe', ato.jornada(E, mestre) + 1]]
             return ef
-        n, pq = ato.passa(E, pid, 1, 'estudar', esforco=W.ESTUDO_ESFORCO, mais=mais, com=(mestre,) if mestre else (), texto=f"{p['nome']} estuda {_nf(f)}" + (f" com {E['gente'][mestre]['nome']}" if mestre else ''))
+        n, pq = ato.passa(E, pid, 1, 'estudar', esforco=W.ESTUDO_ESFORCO, mais=mais, com=(mestre,) if mestre else (), texto=f"{p['nome']} estuda {_nf(f)}" + (f" com {E['gente'][mestre]['nome']}" if mestre else ''), uso='estudo')
         feitos += n; pagou += preco * n
         if not n or pq: break
     p = E['gente'][pid]; ja = int(((p.get('marca') or {}).get('estudo') or {}).get(f, 0)); txt = f"{p['nome']} estuda {_nf(f)} {tantos(feitos, 'bloco')}" + (f" (pagou {pagou} de prata)" if pagou else '')
@@ -443,9 +445,11 @@ def lancar(E, pid, f, alvo=None, paga_=None):
     para = '' if q == pid else f" em {b['nome']}"
     if f == 'cura':
         dd = TD.SANGUE_DADO['1d8'] if sangue else '1d8'; nd, fd = (int(x) for x in dd.split('d'))
-        c = cat_foco(E, pid, t); dado = sum(d(fd) for _ in range(nd)); bruto = int(T.cura(dado, c, b.get('funda'))); teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado'))
+        import atributos                                    # (a etapa dos atributos) fora da luta, a Sabedoria de quem cura soma por cima no dado da cura (nunca abaixo de 1)
+        c = cat_foco(E, pid, t); dado = max(1, sum(d(fd) for _ in range(nd)) + atributos.por_cima(E, p, 'Sabedoria')); bruto = int(T.cura(dado, c, b.get('funda'))); teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado'))
         cura = max(0, min(bruto, teto, estado.pv_max(b) - b['pv']))
         if cura: ef += [['pessoa', q, 'pv', 'soma', cura], ['pessoa', q, 'marca.curado', 'poe', dict(dia=dia, n=estado.hoje(E, b, 'curado') + cura)]]
+        import tabelas_atributos as TA; ef += atributos.treina(E, pid, atributos.de(TA.PRECE), ef)      # (a etapa dos atributos) a cura treina a Sabedoria e a Vontade de quem cura
         txt = f"{p['nome']} lança cura{para}: {dd} = {dado}, × 6 × 3^(foco {T.CATS[c]} − ferida {T.CATS[b.get('funda') or 0]}) = {bruto}; cura {cura}" + (' (o teto da cura de hoje)' if cura == teto and cura < bruto else '') + f". PV {b['pv'] + cura}/{estado.pv_max(b)}"
     elif f == 'bênção':
         ef.append(['pessoa', q, 'marca.bencao', 'poe', dict(ate=estado.agora(E) + W.BENCAO_DURA, por=pid)])
@@ -562,6 +566,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     if segundo and not tr['dois']: sys.exit(f"tratar dois no mesmo bloco pede o Trato de Campo do Perito em diante ({p['nome']} {'não o tem' if not habilidade._reg(E, pid, 'trato') else 'o tem abaixo do Perito'})")
     if len(set(qs)) < len(qs): sys.exit('dois pacientes, duas pessoas')
     esq = habilidade.esquenta_pilha(E, pid); dom = talento.dom(p, 'cura'); ef = []; feitos = []; remedios = {}
+    import atributos, tabelas_atributos as TA
     for i, q in enumerate(qs):
         b = E['gente'][q]
         if not b['feridas']: sys.exit(f"{b['nome']} não tem ferida aberta")
@@ -576,12 +581,14 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
         e_ = esq if i == 0 else dict(n=esq['n'] + 1, dias=habilidade.H.ESQUENTA_DIAS * min(habilidade.H.num('esquenta', 'pilha', habilidade.grau_de(habilidade._reg(E, pid, 'esquenta'))), esq['n'] + 1)) if habilidade._reg(E, pid, 'esquenta') else esq
         dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias']
+        sb = atributos.por_cima(E, p, 'Sabedoria')          # (a etapa dos atributos) a Sabedoria de quem trata soma por cima: meio dia de repouso por passo (nunca abaixo de meio dia)
+        if sb: dias = max(TA.TRATA_MIN, dias + TA.TRATA_DIA * sb)
         ef += [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)
         ef += habilidade.marca_tratar(E, pid, b, e_, tr, marca=(i == 0))
         feitos.append((q, b, preco, dias, e_))
     if dom: ef += talento.mostra(E, pid)
     junto = tuple(q for q in qs if q != pid)
-    n, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=junto, texto=f"{p['nome']} trata as feridas de " + ' e de '.join(b['nome'] for _, b, _, _, _ in feitos) + (f" (por {sum(x[2] for x in feitos)} de prata)" if any(x[2] for x in feitos) else ''))
+    n, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=junto, texto=f"{p['nome']} trata as feridas de " + ' e de '.join(b['nome'] for _, b, _, _, _ in feitos) + (f" (por {sum(x[2] for x in feitos)} de prata)" if any(x[2] for x in feitos) else ''), uso='prece')
     if not n: sys.exit(f"o tratamento não se fez: {pq}")
     partes = []
     for q, b0, preco, dias, e_ in feitos:

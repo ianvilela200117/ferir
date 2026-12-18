@@ -1073,14 +1073,15 @@ def ensina(E, pid, mestre, k, blocos=None):
     ac = aceito(p, mestre, k)                               # (Dia 59, a resposta 1c) o pedido de ensino ganho pela fala abre o ensino sem a estima (REGRAS 29.6)
     if op < quer and not ac: sys.exit(f"{o['nome']} não estima {p['nome']} o bastante (a opinião {op}; pede {quer}); ou peça a ele, pela fala (o pedido médio, `fala.py conta {mestre} medio`)")
     x, frase = _origem_nova(p, k, f'mestre:{mestre}'); x[1] = pid
-    bl = H.ENSINA_BLOCOS[H.HABILIDADES[k]['teto']]; m = (p.get('marca') or {}).get('ensino') or {}
+    import atributos
+    bl = atributos.estudo(E, pid, H.ENSINA_BLOCOS[H.HABILIDADES[k]['teto']], mestre); m = (p.get('marca') or {}).get('ensino') or {}      # (a etapa dos atributos) a Inteligência e a Empatia de quem aprende encurtam o ensino
     feito = m.get('n', 0) if (m.get('mestre'), m.get('chave')) == (mestre, k) else 0
     vez = max(1, min(int(blocos) if blocos else 2, bl - feito))
     def mais(i):
         n_ = feito + i + 1
         return [['pessoa', pid, 'marca.ensino', 'poe', dict(mestre=mestre, chave=k, n=n_)]] + ([x] + ([['pessoa', pid, 'marca.ensino_aceito', 'poe', None]] if ac else []) if n_ >= bl else [])
     estado.em_cena(E, mestre)
-    nb, pq = ato.passa(E, pid, vez, 'habilidade', esforco='pesado', mais=mais, com=(mestre,), texto=f"{o['nome']} ensina {nome(k)} a {p['nome']}")
+    nb, pq = ato.passa(E, pid, vez, 'habilidade', esforco='pesado', mais=mais, com=(mestre,), texto=f"{o['nome']} ensina {nome(k)} a {p['nome']}", uso='estudo')
     fim = feito + nb >= bl
     return f"{o['nome']} ensina {nome(k)} a {p['nome']}: {feito + nb} de {bl} blocos de treino juntos" + (f". {frase}." if fim else '.') + (f' PAROU: {pq}' if pq else '')
 
@@ -1111,12 +1112,13 @@ def estuda(E, pid, iid):
         if k not in H.HABILIDADES or 'Lv' not in H.HABILIDADES[k]['origens']: sys.exit(f"o escrito não ensina uma técnica de livro")
         bl = H.LIVRO_BLOCOS[H.HABILIDADES[k]['teto']]
     x, frase = _origem_nova(p, k, org); x[1] = pid
+    import atributos; bl = atributos.estudo(E, pid, bl)      # (a etapa dos atributos) a Inteligência encurta o estudo do livro
     m = (p.get('marca') or {}).get('estudo_hab') or {}
     feito = m.get('n', 0) if m.get('item') == iid else 0; vez = min(2, bl - feito)
     def mais(i):
         n_ = feito + i + 1
         return [['pessoa', pid, 'marca.estudo_hab', 'poe', dict(item=iid, n=n_)]] + ([x] if n_ >= bl else [])
-    nb, pq = ato.passa(E, pid, vez, 'estudar', esforco='leve', mais=mais, texto=f"{p['nome']} estuda {it['nome']}")
+    nb, pq = ato.passa(E, pid, vez, 'estudar', esforco='leve', mais=mais, texto=f"{p['nome']} estuda {it['nome']}", uso='estudo')
     fim = feito + nb >= bl
     return f"{p['nome']} estuda {it['nome']}: {feito + nb} de {bl} blocos" + (f". {frase}." if fim else '.') + (f' PAROU: {pq}' if pq else '')
 
@@ -1307,7 +1309,7 @@ def ferro(E, pid, paciente):
     if not ef: sys.exit(f"as feridas de {b['nome']} já saram com {H.FERRO_LEVE_DIAS} dia de repouso: o ferro não as adianta")
     ef.append(['pessoa', q, 'cansaco', 'soma', H.FERRO_CANSA])
     ef += marca_tratar(E, pid, dict(feridas=[b['feridas'][i] for i in alvos]), dict(n=0, dias=0), None, chaves=('ferro_brasa',), pilha=False)
-    nb, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} passa o ferro em brasa nas feridas de {b['nome']}")
+    nb, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} passa o ferro em brasa nas feridas de {b['nome']}", uso='prece')
     if not nb: sys.exit(f"o ferro não se passou: {pq}")
     sb = sobe(E, pid)
     return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {H.FERRO_LEVE_DIAS} dia de repouso"

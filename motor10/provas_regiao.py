@@ -296,7 +296,7 @@ def rg13():
     for i, povo in enumerate(TP.POVOS):
         E = mundo(3); p0 = mercado.prata_do_mundo(E); berco = i % 6; b = cria.bercos(E)[berco]
         quieto(cria.nasce, E, povo, berco, 'fio', 'Prova', 'forja' if povo == 'humano' else None)
-        p = E['gente']['eu']; soma = sum(p['atributos'].values()); at0 = sum(R.BERCOS[b['molde']][3].values())
+        p = E['gente']['eu']; soma = sum(p['atributos'][a] for a in T.ATRIBUTOS[:6]); at0 = sum(R.BERCOS[b['molde']][3].values())      # (a etapa dos atributos) a soma dos seis de antes: os novos nascem à parte
         lacos = all(E['gente'][k].get('lacos', {}).get('eu') for k in p.get('lacos', {})); mem = any(m.get('de') == 'eu' for m in E['gente'][b['chefe']].get('memoria') or [])
         miudo = TP.POVOS[povo]['corpo'] != 'miúdo' or all(it.get('talhe') == 'miúdo' for it in E['itens']['itens'].values() if it.get('dono') == 'eu' and it['tipo'] == 'armadura')
         c = estado.valida(E) == [] and soma == at0 and lacos and mem and miudo and mercado.prata_do_mundo(E) == p0

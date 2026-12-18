@@ -276,7 +276,7 @@ def rito(E, quem, alvo, mid=None, paga=None):
     custo = T.FEITICOS['quebrar-maldição']['mana']; contra = W.QUEBRAR[0] + W.forca(m['cat']) + W.QUEBRAR[1] * (m['passo'] - 1)
     pg = [['pessoa', alvo, 'moedas', 'soma', -preco], ['pessoa', quem, 'moedas', 'soma', preco]] if preco else []
     def mais(i): return [['pessoa', quem, 'mana', 'soma', -custo], ['pessoa', quem, 'marca.quebrar_dia', 'poe', dia], ['pessoa', quem, 'treino.fé', 'soma', 1]] + pg
-    n, pq = ato.passa(E, quem, W.RITO_BLOCOS, 'rito', esforco='leve', mais=mais, com=[alvo] if alvo != quem else (), texto=f"{c['nome']} faz o rito de quebrar a maldição de {q['nome']}" + (f" (por {preco} de prata)" if preco else ''))
+    n, pq = ato.passa(E, quem, W.RITO_BLOCOS, 'rito', esforco='leve', mais=mais, com=[alvo] if alvo != quem else (), texto=f"{c['nome']} faz o rito de quebrar a maldição de {q['nome']}" + (f" (por {preco} de prata)" if preco else ''), uso='prece')
     if not n: sys.exit(f"o rito não se fez: {pq}")
     vis, real = magia_mundo.conjuracao(E, quem, 'fé', visivel=True), magia_mundo.conjuracao(E, quem, 'fé')
     c = E['gente'][quem]; atr = c['atributos']['Vontade'] // 10

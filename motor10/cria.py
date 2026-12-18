@@ -100,7 +100,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos], texto='o personagem morto sai da cadeira do jogador')
     r = estado.sorte(E, 'cria|nasce'); at = dict(at0)
     for _ in range(2):                                      # o dado do mundo: dois pares de atributos trocam 5 pontos (a soma não muda)
-        a, c = r.sample(T.ATRIBUTOS, 2); at[a] += 5; at[c] -= 5
+        a, c = r.sample(T.ATRIBUTOS[:6], 2); at[a] += 5; at[c] -= 5      # (a etapa dos atributos) só entre os seis de antes: os novos nascem à parte (atributos.nasce)
     lugar = b['lugar']; chefe = b['chefe']; ch = E['gente'][chefe]
     reg = dict(nome=nome.strip(), nivel=R.NIVEL_PERSONAGEM, atributos=at, lugar=lugar, grau_oficio=grau, maestria=dict(ma), treino=vila_teste.treino_da_mao(ma),
                marca={'prep_receita': 0} if b['molde'] == 'forja' else {}, carga=dict(carga), moedas=0, jogador=True,
@@ -108,7 +108,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
                pais=[chefe] if laco == 'pai' else [])
     reg = povos.nasce(E, 'eu', reg, povo)
     if mag: reg['feiticos'] = list(mag['feiticos'])
-    reg = talento.nasce(E, 'eu', reg, inclinacao, inclinacao2)
+    reg = talento.nasce(E, 'eu', reg, inclinacao, inclinacao2, berco=papel)      # (a etapa dos atributos) os seis novos pelo dado do mundo, com o berço puxando
     import dons
     reg = dons.nasce(E, 'eu', reg)                          # (a parte 2, fase 3) o dom raro pela semente (o personagem, dois dados: vale o melhor), escondido até agir
     if reg.get('casa') is None: reg.pop('casa')

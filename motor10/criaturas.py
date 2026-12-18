@@ -106,7 +106,7 @@ def criatura(esp, nome=None, posto=None, **mais):
     po = ps[posto]; pm = dict(po['mais']); c = cat_i(mais.pop('cat', e['cat']))
     nivel = mais.pop('nivel') if 'nivel' in mais else pm.pop('nivel', None) if 'nivel' in pm else _nivel_de(e, c, {})
     m = mais.pop('maestria') if 'maestria' in mais else pm.pop('maestria', e['instinto'] if c == e['cat'] else min(6, T.maestria_tipica(nivel)))
-    at = {k: P['base'][k] + int(nivel * P['pts'][k]) for k in T.ATRIBUTOS}; at.update(mais.pop('atributos', None) or {})
+    at = {k: P['base'][k] + int(nivel * P['pts'][k]) for k in T.ATRIBUTOS[:6]}; at.update(mais.pop('atributos', None) or {})
     p = dict(nome=nome or (po['nome'] if po['nome'].startswith(('o ', 'a ')) else f"{e['artigo']} {po['nome']}"), nivel=nivel, atributos=at, maestria=m, equip={},
              povo=dict(especie=esp, povo=e['povo'], tamanho=P['tamanho'], tracos=list(P['tracos']), coragem=P['coragem'], couro=P['couro'], cat=c))
     def faz(x): return None if not x else _tosca(item('arma', min(7, c + x[1]), familia=x[0]))

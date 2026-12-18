@@ -38,6 +38,7 @@ def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rot
     if rotulo: r['rotulo'] = rotulo
     if dom: r['dom'] = dom; r['fez'] = total >= contra and total - dom < contra       # o dom escondido: fez passar? (o teste de três faixas, quem chama acerta r['fez'])
     E['turno']['dados'].append(r)
+    if estado.doze(E): E.setdefault('_uso', []).append((pid, atributo))      # (a etapa dos atributos) o teste treina o atributo dele: 1, no evento do ato que vem logo depois
     return r
 
 
@@ -90,4 +91,7 @@ if __name__ == '__main__':
         try: return int(v)
         except (TypeError, ValueError): sys.exit(f'"{k}=" pede um número inteiro (veio "{v}")')
     r = rola(E, pos[0], pos[1], num('contra'), mais=num('mais', 0), quem=op.get('quem'), oculto='oculto' in pos)
+    if E.get('_uso'):                                       # (a etapa dos atributos) o teste solto do Mestre: o treino dele vai num evento só dele
+        import atributos; ef = atributos.dos_testes(E, E.pop('_uso'), [])
+        if ef: estado.aplica(E, 'mestre', ef, onde=estado.onde(E, r['quem']), quem=[r['quem']], texto=f"o teste treina {pos[1]}: {pos[0]}")
     estado.grava(E); print(diz(E, r))

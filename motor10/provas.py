@@ -400,7 +400,7 @@ def bichos(n):
         if any(k not in d for k in API + ('nivel', 'instinto', 'atributos', 'armas', 'couro', 'tracos', 'moral', 'coragem', 'chefe')): mal.append(e); continue
         lo, hi = d['bando']; mat = [M.le_materia(b) for b in d['despojo'] if ':' in b]
         if not (d['grau'] in TB.GRAU_DA_CAT[d['cat']] and d['tamanho'] in TB.TAMANHOS and d['couro'] in TB.COUROS and d['armas'] and all(x in TB.ARMAS_CORPO for x in d['armas']) and all(t in TB.TRACOS for t in d['tracos'])
-                and set(d['atributos']) == set(T.ATRIBUTOS) and d['instinto'] in T.MAESTRIAS and 1 <= lo <= hi and d['habitat'] and d['nucleo'] == d['chefe'] and (d['moral'] == 'firme') == d['chefe']
+                and set(d['atributos']) == set(T.ATRIBUTOS[:6]) and d['instinto'] in T.MAESTRIAS and 1 <= lo <= hi and d['habitat'] and d['nucleo'] == d['chefe'] and (d['moral'] == 'firme') == d['chefe']
                 and d['despojo'] and all(isinstance(q, int) and q >= 1 for q in d['despojo'].values()) and all(b in M.BENS for b in d['despojo'] if ':' not in b)
                 and all(nome in M.MATERIAS and c == min(d['cat'], M.MATERIA_ATE) for nome, c in mat)): mal.append(e)
     cats = {d['cat'] for d in ES.values()}; graus = {d['grau'] for d in ES.values()}; chefes = {d['cat'] for d in ES.values() if d['chefe']}; usados = {t for d in ES.values() for t in d['tracos']}

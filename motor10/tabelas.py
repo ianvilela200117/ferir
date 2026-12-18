@@ -15,7 +15,8 @@ A ESCALA (a regra de ouro do Motor 10, "o item decide"):
 """
 
 CATS = ['Comum', 'Incomum', 'Raro', 'Épico', 'Único', 'Lendário', 'Mítico', 'Primordial']
-ATRIBUTOS = ['Força', 'Agilidade', 'Vigor', 'Vontade', 'Percepção', 'Afinidade']
+ATRIBUTOS = ['Força', 'Agilidade', 'Vigor', 'Vontade', 'Percepção', 'Afinidade', 'Inteligência', 'Sabedoria', 'Carisma', 'Astúcia', 'Empatia', 'Sorte']      # (a etapa dos atributos) os doze: os seis de antes,
+                            # na ordem de antes (nada que conta por índice muda), e os seis novos, que não entram na luta (os números deles: tabelas_atributos.py)
 
 # ---------- a categoria ----------
 MULT = [1, 3, 9, 27, 81, 243, 729, 2187]       # o valor da arma: o triplo a cada categoria

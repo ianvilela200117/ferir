@@ -8,6 +8,8 @@ A SUBIDA: 1 ponto de atributo (com o Sangue Largo, 2, até +20 a mais na vida) e
   o jogador deixa uma ORDEM QUE VALE SEMPRE (`nivel.py par forja=Vigor fio=Força`) e a mesa só relata; sem ordem, vira pergunta na MESA (`nivel.py poe ATRIBUTO`).
   A METADE: nenhum atributo leva mais da metade dos pontos de subida (os dois primeiros são livres). O TETO: a subida não leva atributo acima de 100. O NPC põe pelo molde.
   A LEI DO VALOR NÃO VÊ A SUBIDA: a Afinidade que entra na forja e no couro é a de antes (os pontos de subida moram em marca.postos).
+  (A ETAPA DOS ATRIBUTOS) No mundo dos doze, o ponto vai a um dos TRÊS do caminho (o caminho largo: tabelas_atributos.TRIOS; a missão e o cânone, qualquer um dos doze), e a
+  Lei do Valor também não vê o uso (marca.uso). No save de antes da entrada, o par de antes e os seis de antes. `ver` mostra também os doze, o treino e o custo de cada um.
 
 Uso (o personagem, ou quem=ID):
   python3 nivel.py ver                          o nível, a experiência, os pontos por pôr e a ordem do par
@@ -19,6 +21,7 @@ import sys
 import tabelas as T
 import tabelas_dons as TD
 import tabelas_talento as TT
+import tabelas_atributos as TA
 
 ATRS = T.ATRIBUTOS
 
@@ -35,8 +38,10 @@ def raro(p): return p.get('dom_raro') if p.get('dom_raro') in TD.RAROS else None
 
 
 def afinidade_lei(p):
-    """(7.4; NV6) A Afinidade que a Lei do Valor vê na forja e no couro: a de agora, sem os pontos de subida (a de antes da regra e a dos eventos do Mestre)"""
-    return p['atributos']['Afinidade'] - postos(p).get('Afinidade', 0)
+    """(7.4; NV6) A Afinidade que a Lei do Valor vê na forja e no couro: a de agora, sem os pontos de subida (a de antes da regra e a dos eventos do Mestre); (a etapa dos atributos)
+    e sem os pontos do uso (marca.uso): a lei vê só a do nascimento e a do Mestre"""
+    u = _m(p).get('uso'); u = u.get('Afinidade', 0) if isinstance(u, dict) and isinstance(u.get('Afinidade', 0), int) else 0
+    return p['atributos']['Afinidade'] - postos(p).get('Afinidade', 0) - u
 
 
 def caminho_da_arma(familia):
@@ -46,9 +51,20 @@ def caminho_da_arma(familia):
     return c if c in TD.PARES else 'luta'
 
 
-def par_de(caminho):
-    """o par do caminho, ou None (a missão e o feito do cânone: qualquer atributo)"""
-    return None if caminho in TD.QUALQUER else TD.PARES.get(caminho, TD.PARES['luta'])
+def par_de(caminho, doze=False):
+    """o par do caminho, ou None (a missão e o feito do cânone: qualquer atributo); (a etapa dos atributos) no mundo dos doze, o TRIO do caminho (o caminho largo)"""
+    if caminho in TD.QUALQUER: return None
+    return TA.TRIOS.get(caminho, TA.TRIOS['luta']) if doze else TD.PARES.get(caminho, TD.PARES['luta'])
+
+
+def _dz(E):
+    import estado
+    return estado.doze(E)
+
+
+def livres(dz):
+    """os atributos que o ponto de "qualquer um" (a missão, o cânone) pode levar: os doze no mundo dos doze; antes da entrada, os seis de antes"""
+    return ATRS if dz else TA.ANTIGOS
 
 
 def caminho_diz(c): return TD.CAMINHO_DIZ.get(c, c)
@@ -161,7 +177,7 @@ def sobe(E, pid, caminho, maior_feito=0, ja=()):
     if sl and k > TD.PONTOS_NIVEL:
         ef.append(['pessoa', pid, 'marca.raro_n', 'poe', n_sl + 1])
         if not mk.get('raro_visto'): ef.append(['pessoa', pid, 'marca.raro_visto', 'poe', dia])
-    par = par_de(caminho); pr0 = _sim(p, list(ja), pid)[3]
+    par = par_de(caminho, _dz(E)); pr0 = _sim(p, list(ja), pid)[3]
     ef += [['pessoa', pid, 'pontos', 'soma', k], ['pessoa', pid, 'marca.par', 'poe', pr0 + [list(par) if par else ['*']] * k]]
     d_sl = TD.RAROS['sangue_largo']['desperta']                # (o conserto da fase 3) o Sangue Largo desperto: N níveis fechados, do nível `desde` em diante, por feito do dobro
     if not raro(p) and nv_antes >= d_sl.get('desde', 0) and maior_feito >= 2 * nv_antes: ef += dons.desperta(E, pid, 'nivel_dobro', 1, ja=list(ja) + ef)
@@ -201,19 +217,21 @@ def custo(p, a, dobra=True):
 def cabe(p, at, po, pt, pr, a, dobra=True):
     """o ponto de subida em `a` cabe agora? (o par do primeiro ponto por pôr que o aceita, a metade, o teto 100, os pontos; no Couro de Bigorna, Força e Agilidade custam 2)"""
     if pt < custo(p, a, dobra): return False
+    if a not in at: return False                            # (a etapa dos atributos) o atributo novo de quem ainda não o tem (o save de antes da entrada) não recebe ponto
     if pr and not any(a in y or y == ['*'] for y in pr): return False
     return at.get(a, 0) + 1 <= TD.TETO_ATRIBUTO and TD.metade_ok(po, a)
 
 
-def _escolhe(p, at, po, pt, pr, caminho, dobra=True):
-    """o atributo em que o ponto vai sozinho: a ordem do jogador para este caminho (se cabe); no NPC, pelo molde (o do par com mais peso que cabe). None: vira pergunta na MESA"""
+def _escolhe(p, at, po, pt, pr, caminho, dobra=True, dz=False):
+    """o atributo em que o ponto vai sozinho: a ordem do jogador para este caminho (se cabe); no NPC, pelo molde (o do par com mais peso que cabe; no mundo dos doze, o molde dos
+    novos também pesa). None: vira pergunta na MESA"""
     par = pr[0] if pr else None
-    cands = [a for a in (ATRS if not par or par == ['*'] else par) if cabe(p, at, po, pt, pr, a, dobra)]
+    cands = [a for a in (livres(dz) if not par or par == ['*'] else par) if cabe(p, at, po, pt, pr, a, dobra)]
     if not cands: return None
     if p.get('jogador'):
         o = ordem_par(p).get(caminho)
         return o if o in cands else None
-    w = molde_de(p)
+    w = dict(TA.PTS_NOVOS, **molde_de(p)) if dz else molde_de(p)
     return max(cands, key=lambda a: (w.get(a, 0), a))
 
 
@@ -221,11 +239,11 @@ def _poe_sozinho(E, pid, caminho, k, ja=()):
     """os pontos que vão sozinhos: os do NPC (pelo molde) e os do jogador com a ordem do caminho; o resto fica por pôr (a MESA pergunta). (O conserto E) o Couro de Bigorna
     escondido se mostra neste evento se o custo dobrado muda o que acontece com um ponto: a ordem (ou o molde) que pedia Força ou Agilidade e não foi, o ponto que custou dois,
     o ponto que fica preso"""
-    p = E['gente'][pid]; ef = []; pesa = False
+    p = E['gente'][pid]; ef = []; pesa = False; dz = _dz(E)
     for _ in range(k):
         at, po, pt, pr = _sim(p, list(ja) + ef, pid)
-        a = _escolhe(p, at, po, pt, pr, caminho)
-        pesa = pesa or a != _escolhe(p, at, po, pt, pr, caminho, dobra=False) or (a is not None and custo(p, a) > 1)
+        a = _escolhe(p, at, po, pt, pr, caminho, dz=dz)
+        pesa = pesa or a != _escolhe(p, at, po, pt, pr, caminho, dobra=False, dz=dz) or (a is not None and custo(p, a) > 1)
         if a is None: break
         ef += [['pessoa', pid, f'atributos.{a}', 'soma', 1]] + _pv_do(pid, a)
     if pesa or _preso(p, *_sim(p, list(ja) + ef, pid)): ef += _mostra(E, pid, list(ja) + ef)
@@ -282,13 +300,14 @@ def poe(E, pid, atributo):
     custa dois, ou o que deixa outro preso, mostra o dom no evento do ponto"""
     import estado
     p = E['gente'][pid]
-    a = next((x for x in ATRS if x.lower() == str(atributo).lower()), None) or sys.exit(f'atributo desconhecido: "{atributo}" (os seis: {", ".join(ATRS)})')
+    a = next((x for x in ATRS if x.lower() == str(atributo).lower()), None) or sys.exit(f'atributo desconhecido: "{atributo}" (os doze: {", ".join(ATRS)})')
+    if a not in p['atributos'] or (a in TA.NOVOS and not _dz(E)): sys.exit(f'{a} é um dos seis novos: vale depois da entrada dos atributos (`python3 atributos.py entrada`)')
     if pontos(p) <= 0: sys.exit(f"{p['nome']} não tem ponto de subida por pôr (nível {p['nivel']}, {experiencia(p)} de {TD.XP_NIVEL})")
     at, po, pt, pr = _sim(p, [], pid)
     if not cabe(p, at, po, pt, pr, a):
         if _calado(p, pid) and cabe(p, at, po, pt, pr, a, dobra=False): return _nao_aceita(E, pid, a, pt)
         par = pr[0] if pr else None
-        if par and par != ['*'] and a not in par: sys.exit(f"o ponto deste nível é do par {' ou '.join(par)} (o caminho do feito que fechou o nível): {a} não entra")
+        if par and par != ['*'] and a not in par: sys.exit(f"o ponto deste nível é {'do trio' if len(par) > 2 else 'do par'} {' ou '.join(par)} (o caminho do feito que fechou o nível): {a} não entra")
         if at.get(a, 0) + 1 > TD.TETO_ATRIBUTO: sys.exit(f"{a} já está em {at[a]}: a subida não leva atributo acima de {TD.TETO_ATRIBUTO} (o ponto vai ao outro do par)")
         if raro(p) == 'couro_bigorna' and a in ('Força', 'Agilidade') and pt < 2 and not _calado(p, pid): sys.exit(f"o Couro de Bigorna: o ponto em {a} custa dois pontos ({p['nome']} tem {pt})")
         sys.exit(f"a metade: {a} já leva {po.get(a, 0)} dos {sum(po.values())} pontos de subida postos; nenhum atributo leva mais da metade (os dois primeiros são livres)")
@@ -312,7 +331,7 @@ def _nao_aceita(E, pid, a, pt):
 def par(E, pid, ordens):
     """a ORDEM QUE VALE SEMPRE (7.3): {CAMINHO: ATRIBUTO}; o atributo tem de ser do par do caminho (a missão e o cânone: qualquer um). Os pontos por pôr que ela cobre vão na hora."""
     import estado
-    p = E['gente'][pid]; o = ordem_par(p)
+    p = E['gente'][pid]; o = ordem_par(p); dz = _dz(E)
     if ordens == ['limpa']: novo = {}
     else:
         novo = dict(o)
@@ -321,9 +340,10 @@ def par(E, pid, ordens):
             c = c.strip().lower(); a = next((y for y in ATRS if y.lower() == a.strip().lower()), None)
             c = {'comercio': 'comércio', 'caca': 'caça', 'fe': 'fé', 'missão': 'missao', 'cânone': 'canone'}.get(c, c)
             if c not in TD.PARES and c not in TD.QUALQUER: sys.exit(f'caminho desconhecido: "{c}" (os que há: {", ".join(list(TD.PARES) + list(TD.QUALQUER))})')
-            if not a: sys.exit(f'atributo desconhecido em "{x}" (os seis: {", ".join(ATRS)})')
-            pr = par_de(c)
-            if pr and a not in pr: sys.exit(f"o par {de_caminho(c)} é {' ou '.join(pr)}: {a} não entra")
+            if not a: sys.exit(f'atributo desconhecido em "{x}" (os doze: {", ".join(ATRS)})')
+            if a in TA.NOVOS and (not dz or a not in p['atributos']): sys.exit(f'{a} é um dos seis novos: vale depois da entrada dos atributos (`python3 atributos.py entrada`)')
+            pr = par_de(c, dz)
+            if pr and a not in pr: sys.exit(f"{'o trio' if dz else 'o par'} {de_caminho(c)} é {' ou '.join(pr)}: {a} não entra")
             novo[c] = a
     if novo == o: return 'a ordem já era essa: nada mudou.'
     ef = [['pessoa', pid, 'marca.ordem_par', 'poe', novo or None]]
@@ -340,12 +360,12 @@ def de_caminho(c): return f"da {caminho_diz(c)}" if c in TD.CAMINHO_DIZ else f"d
 def _poe_sozinho_todos(E, pid, ordem, ja):
     """com a ordem nova, os pontos por pôr que ela cobre (o par do ponto tem o atributo da ordem de algum caminho dele). (O conserto E) o Couro de Bigorna escondido se mostra
     se o custo dobrado muda o que acontece com um ponto (a ordem que pedia Força ou Agilidade e não foi, o ponto que custou dois, o ponto que fica preso), como no _poe_sozinho"""
-    p = E['gente'][pid]; ef = []; pesa = False
+    p = E['gente'][pid]; ef = []; pesa = False; dz = _dz(E)
     for _ in range(pontos(p)):
         at, po, pt, pr = _sim(p, list(ja) + ef, pid)
         if pt <= 0 or not pr: break
         par_ = pr[0]
-        quer = [a for c, a in ordem.items() if (par_ == ['*'] and c in TD.QUALQUER) or (par_ != ['*'] and par_de(c) and tuple(par_) == tuple(par_de(c)))]
+        quer = [a for c, a in ordem.items() if (par_ == ['*'] and c in TD.QUALQUER) or (par_ != ['*'] and par_de(c, dz) and tuple(par_) == tuple(par_de(c, dz)))]
         a = next((x for x in quer if cabe(p, at, po, pt, [par_], x)), None)
         pesa = pesa or a != next((x for x in quer if cabe(p, at, po, pt, [par_], x, dobra=False)), None) or (a is not None and custo(p, a) > 1)
         if a is None: break
@@ -439,7 +459,11 @@ if __name__ == '__main__':
     op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = [x for x in a if not x.startswith('quem=')]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
-    if pos[0] == 'ver': print(linha(E, pid)); sys.exit()
+    if pos[0] == 'ver':
+        print(linha(E, pid))
+        import atributos
+        if estado.doze(E): print(atributos.ver(E, pid))       # (a etapa dos atributos) os doze, o treino de cada um e o custo do próximo ponto: só aqui, não na MESA
+        sys.exit()
     if pos[0] == 'poe' and len(pos) == 2: out = poe(E, pid, pos[1])
     elif pos[0] == 'par' and len(pos) >= 2: out = par(E, pid, pos[1:])
     elif pos[0] == 'canone' and len(pos) == 4: out = canone(E, pos[1], pos[2], pos[3])

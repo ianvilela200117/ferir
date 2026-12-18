@@ -104,7 +104,8 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
     import estado, corpo, talento
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
-    return p['atributos'][atr] // 10 + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + _povo(p, teste, pedra) + mais
+    import atributos, tabelas_atributos as TA               # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
+    return p['atributos'][atr] // 10 + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + _povo(p, teste, pedra) + mais + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0)
 
 
 def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True):
@@ -230,7 +231,7 @@ def treinar(E, pid, blocos):
     if n < 1: sys.exit(f'diga quantos blocos de treino, em número inteiro (1 ou mais): `python3 manha.py treinar 2` (veio "{blocos}"). Um bloco são 4 horas.')
     if TM.TREINO_PEDE_GAZUA and not gazua_de(E, pid):
         sys.exit(f"{p['nome']} não leva gazua inteira: o treino da manha em casa pede uma (a fechadura velha, o passo macio no pátio). A loja vende; a forja faz (`oficio.py forjar gazua Comum`).")
-    feitos, pq = ato.passa(E, pid, n, 'treinar', esforco=TM.TREINO_ESFORCO, mais=lambda i: [['pessoa', pid, 'treino.manha', 'soma', 1]], texto=f"{p['nome']} treina a manha")
+    feitos, pq = ato.passa(E, pid, n, 'treinar', esforco=TM.TREINO_ESFORCO, mais=lambda i: [['pessoa', pid, 'treino.manha', 'soma', 1]], texto=f"{p['nome']} treina a manha", uso=('luta', 'manha'))
     return f"{p['nome']} treina a manha {estado.tantos(feitos, 'bloco')}" + sobe(E, pid) + (f'. PAROU: {pq}' if pq else '')
 
 

@@ -86,12 +86,20 @@ Uso (para olhar): python3 estado.py valida | python3 estado.py eventos [N] | pyt
     · ['mundo', 'medidas', MEDIDA, 'poe', {valores, lider, desde}]. Os eventos novos: "nivel", "jura", "vicio" e "medida".
      (o Mestre): python3 estado.py entrada 3           (a fase 3) o marco, os vícios e as alcunhas da gente viva pela semente (experiência 0 no nível que tem), os feitos que a crônica fecha;
                                                         e, logo depois, o evento "talento": o dom raro de quem já existe (rolagem oculta, pela semente)
+  OS DA ETAPA DOS ATRIBUTOS (os doze; projeto/etapa_atributos/DESENHO.md; os números no tabelas_atributos.py):
+    A pessoa tem os DOZE atributos (os seis de antes e Inteligência, Sabedoria, Carisma, Astúcia, Empatia, Sorte); o save de antes da entrada aceita os seis de antes. A REGRA DOS DOZE
+    vale no save com o marco mundo.oculto['entrada/atributos'] (doze(E)): o evento "entrada" do `atributos.py entrada`, ou o mundo que o gera.py faz. Sem o marco, nada novo vale.
+    ['pessoa', id, 'treino_at.X', 'soma', n] (o TREINO de um atributo, no evento do ato que treina; só na regra dos doze, em quem vive)
+    · ['pessoa', id, 'atributos.X', 'uso', n] (o PONTO DO USO: o treino paga o custo do valor de agora, ponto a ponto, até 100; conta em marca.uso, que a Lei do Valor não vê;
+      o evento que deixa o treino no custo sem o ponto é recusado) · ['pessoa', id, 'atributos.X', 'poe', v] também na entrada (só os seis novos, a quem não os tem)
+    · o teste rolado (teste.rola) treina o atributo dele: o treino vai no próximo evento (E['_uso']); o teste solto do `teste.py`, num evento "mestre" dele
 """
 import copy, hashlib, json, os, random, sys
 import tabelas as T
 import tabelas_mundo as M
 import tabelas_bichos as TB
 import tabelas_talento as TT
+import tabelas_atributos as TA
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 ARQS = ('relogio', 'lugares', 'gente', 'itens', 'turno', 'mundo')        # mundo: o arquivo da etapa final (ausente no save antigo: o mundo vazio)
@@ -200,6 +208,12 @@ def legado_1b(E):
     """(a transição da fase 1b, DESENHO 3.7 e 9.5) a validação ainda aceita os efeitos de antes que a entrada converte (o devolve fixo, o sangra da peça Comum)? Até o evento de
     entrada da 1b (o critico_19 e o sangra acima da Comum ficam sempre, só na peça que já os tem)"""
     return ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/1b') is None
+
+
+def doze(E):
+    """(a etapa dos atributos) este save vive pela regra dos doze? (o marco mundo.oculto['entrada/atributos']: a entrada, ou o mundo que o gera.py fez desde a etapa).
+    Sem o marco, tudo segue como antes: os seis novos se leem 50, o ponto do nível vai ao par, ninguém ganha uso."""
+    return ((E.get('mundo') or {}).get('oculto') or {}).get(TA.MARCO) is not None
 
 
 def sorte_fixa(E, chave):
@@ -671,7 +685,8 @@ def _nasce_pessoa(E, ef):
     if not r.get('nome') or not isinstance(r['nome'], str): return _erro(ef, 'a pessoa pede um nome')
     if not _int(r.get('nivel')) or r['nivel'] < 1: return _erro(ef, 'a pessoa pede um nível (1 ou mais)')
     at = r.get('atributos')
-    if not isinstance(at, dict) or set(at) != set(T.ATRIBUTOS) or not all(_num(v) and v > 0 for v in at.values()): return _erro(ef, f'a pessoa pede os seis atributos ({", ".join(T.ATRIBUTOS)})')
+    if not isinstance(at, dict) or set(at) not in (set(TA.ANTIGOS), set(T.ATRIBUTOS)) or not all(_num(v) and v > 0 for v in at.values()): return _erro(ef, f'a pessoa pede os doze atributos ({", ".join(T.ATRIBUTOS)}; o save de antes da entrada aceita os seis de antes)')
+    if doze(E) and set(at) != set(T.ATRIBUTOS): return _erro(ef, f'neste mundo vale a regra dos doze: a pessoa nasce com os doze atributos ({", ".join(TA.NOVOS)} também)')
     if r.get('lugar') not in E['lugares']: return _erro(ef, f'não há o lugar "{r.get("lugar")}"')
     of = r.get('grau_oficio', 'diarista')
     if of not in M.SALARIO: return _erro(ef, f'grau de ofício desconhecido: "{of}" (os que há: {", ".join(M.SALARIO)})')
@@ -683,7 +698,7 @@ def _nasce_pessoa(E, ef):
     if r.get('jogador') and any(q.get('jogador') for q in E['gente'].values()): return _erro(ef, 'já há um personagem do jogador')
     ruins = [k for k in r if k not in ('nome', 'nivel', 'atributos', 'lugar', 'grau_oficio', 'maestria', 'treino', 'carga', 'moedas', 'jogador', 'marca', 'sobre', 'lacos') + NASCE_MAGIA + PESSOA_4B + NASCE_REGIAO + NASCE_DONS]
     if ruins: return _erro(ef, f'a pessoa não tem o campo "{ruins[0]}"')
-    p = dict(nome=r['nome'], lugar=r['lugar'], grau_oficio=of, nivel=r['nivel'], atributos={a: at[a] for a in T.ATRIBUTOS}, maestria=dict(ma), treino=dict(tr), moedas=mo,
+    p = dict(nome=r['nome'], lugar=r['lugar'], grau_oficio=of, nivel=r['nivel'], atributos={a: at[a] for a in T.ATRIBUTOS if a in at}, maestria=dict(ma), treino=dict(tr), moedas=mo,
              corpo={m: 0 for m in M.MEDIDORES}, pv=0, feridas=[], estado='vivo', marca=copy.deepcopy(r.get('marca') or {}), carga=dict(ca))
     p['pv'] = pv_max(p)
     if r.get('jogador'): p['jogador'] = True
@@ -747,6 +762,7 @@ def _um(E, ef):
         raiz, _, sub = campo.partition('.')
         if campo in PESSOA_REGIAO or raiz == 'lacos': return _pessoa_regiao(E, pid, p, campo, raiz, sub, op, val, ef)
         if campo in ('habilidade', 'talho') or raiz in ('hab', 'copia'): return _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 2) as habilidades
+        if raiz == 'treino_at': return _pessoa_treino(E, pid, p, sub, op, val, ef)       # (a etapa dos atributos) o treino de cada atributo (o uso)
         if campo in PESSOA_DONS or raiz == 'atributos': return _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 3) os dons e o nível
         if campo in PESSOA_MAGIA: return _pessoa_magia(E, pid, p, campo, op, val, ef)
         if campo in PESSOA_4B:
@@ -1416,7 +1432,7 @@ def _dons_erro(E, p, campo, v):
 def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
     """os verbos da fase 3 na pessoa (9.5): a experiência e os pontos, o ponto de subida (atributos.X), o dom raro, o dom de feito, a jura, a alcunha, o vício"""
     TD = _tdn()
-    if p.get('estado') == 'morto' and campo not in ('alcunha',): return _erro(ef, f'{p["nome"]} morreu: não sobe, não jura, não ganha dom')
+    if p.get('estado') == 'morto' and campo not in ('alcunha',) and not (raiz == 'atributos' and op == 'poe' and _TIPO[0] == 'entrada'): return _erro(ef, f'{p["nome"]} morreu: não sobe, não jura, não ganha dom')
     if campo == 'experiencia':
         if op != 'soma' or not _int(val) or not 1 <= val <= TD.XP_EVENTO: return _erro(ef, f"a experiência entra por ['pessoa', id, 'experiencia', 'soma', n], com n de 1 a {TD.XP_EVENTO}")
         p['experiencia'] = (p.get('experiencia') or 0) + val; return       # (passar de 99 só com o nível que sobe no mesmo evento: o aplica confere no fim)
@@ -1428,10 +1444,24 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
         else: p.pop('pontos', None)
         return
     if raiz == 'atributos':
-        if sub not in T.ATRIBUTOS: return _erro(ef, f'atributo desconhecido: "{sub}" (os seis: {", ".join(T.ATRIBUTOS)})')
+        if sub not in T.ATRIBUTOS: return _erro(ef, f'atributo desconhecido: "{sub}" (os doze: {", ".join(T.ATRIBUTOS)})')
         if op == 'poe':
             if not _int(val) or val < 1: return _erro(ef, 'o atributo é um número inteiro, de 1 para cima')
-            p['atributos'][sub] = val; return              # (o Mestre: a base, fora da subida; o tipo do evento o aplica confere)
+            if _TIPO[0] == 'entrada' and (sub not in TA.NOVOS or sub in p['atributos']): return _erro(ef, f'a entrada dos atributos só dá os seis novos a quem não os tem ({sub} não entra)')
+            if sub not in p['atributos'] and sub in TA.NOVOS and _TIPO[0] != 'entrada': return _erro(ef, f'{p["nome"]} ainda não tem os seis novos: eles entram pela entrada dos atributos (`python3 atributos.py entrada`)')
+            p['atributos'][sub] = val; return              # (o Mestre: a base, fora da subida; o tipo do evento o aplica confere; a entrada dos atributos: os seis novos)
+        if sub not in p['atributos'] or (sub in TA.NOVOS and not doze(E)):
+            return _erro(ef, f'{sub} é um dos seis novos: vale depois da entrada dos atributos (`python3 atributos.py entrada`)')
+        if op == 'uso':                                     # (a etapa dos atributos) O PONTO DO USO: o treino de X paga o custo do valor de agora, um ponto por vez; mora em marca.uso
+            if not _int(val) or val < 1: return _erro(ef, "o ponto do uso é ['pessoa', id, 'atributos.X', 'uso', n] (n de 1 para cima)")
+            if not isinstance(p.get('marca'), dict): p['marca'] = {}
+            tr = p.setdefault('treino_at', {}); u = dict(p['marca'].get('uso') or {})
+            for _ in range(val):
+                v = p['atributos'][sub]; c = TA.custo(v)
+                if v + 1 > TA.TETO_USO: return _erro(ef, f'{sub} já está em {v}: o uso não leva atributo acima de {TA.TETO_USO}')
+                if tr.get(sub, 0) < c: return _erro(ef, f'{p["nome"]} tem {tr.get(sub, 0)} de treino em {sub}: o ponto do uso pede {c} (o custo de {v} para {v + 1})')
+                tr[sub] -= c; p['atributos'][sub] = v + 1; u[sub] = u.get(sub, 0) + 1
+            p['marca']['uso'] = u; return
         if op != 'soma' or not _int(val) or val < 1: return _erro(ef, "o ponto de subida é ['pessoa', id, 'atributos.X', 'soma', n] (n de 1 para cima)")
         if not isinstance(p.get('marca'), dict): p['marca'] = {}
         m = p['marca']; po = dict(_postos(p))
@@ -1505,6 +1535,31 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
     return _erro(ef, f'campo desconhecido: "{campo}"')
 
 
+def _pessoa_treino(E, pid, p, sub, op, val, ef):
+    """(a etapa dos atributos) o TREINO de um atributo: ['pessoa', id, 'treino_at.X', 'soma', n] (n de 1 para cima), no evento do ato que treina. Só na regra dos doze, só em quem
+    tem o atributo e está vivo. O treino que chega ao custo vira ponto no mesmo evento (['pessoa', id, 'atributos.X', 'uso', 1]: o aplica confere no fim)"""
+    if sub not in T.ATRIBUTOS: return _erro(ef, f'atributo desconhecido: "{sub}" (os doze: {", ".join(T.ATRIBUTOS)})')
+    if not doze(E): return _erro(ef, 'o treino dos atributos vale depois da entrada dos atributos (`python3 atributos.py entrada`)')
+    if sub not in p['atributos']: return _erro(ef, f'{p["nome"]} não tem {sub}: a entrada dos atributos dá os seis novos a todos')
+    if p.get('estado') == 'morto': return _erro(ef, f'{p["nome"]} morreu: não treina')
+    if op != 'soma' or not _int(val) or val < 1: return _erro(ef, "o treino de um atributo entra por ['pessoa', id, 'treino_at.X', 'soma', n] (n de 1 para cima)")
+    tr = p.setdefault('treino_at', {}); tr[sub] = tr.get(sub, 0) + val
+
+
+def _uso_evento_erro(ensaio, efeitos):
+    """(a etapa dos atributos, depois do evento ensaiado) o treino que chegou ao custo virou ponto no mesmo evento: quem teve treino ou ponto do uso neste evento sai dele com o treino
+    de cada atributo abaixo do custo do valor de agora (o teto 100 guarda o treino)"""
+    for pid in sorted({ef[1] for ef in efeitos if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str)
+                       and (ef[2].startswith('treino_at.') or (ef[2].startswith('atributos.') and ef[3] == 'uso'))}):
+        p = ensaio['gente'].get(pid)
+        if not isinstance(p, dict): continue
+        for a, t in sorted((p.get('treino_at') or {}).items()):
+            v = (p.get('atributos') or {}).get(a)
+            if _int(v) and v < TA.TETO_USO and _int(t) and t >= TA.custo(v):
+                return f'{p["nome"]}: o treino de {a} ({t}) chegou ao custo de {v} para {v + 1} ({TA.custo(v)}): o ponto do uso entra no mesmo evento (["pessoa", id, "atributos.{a}", "uso", 1])'
+    return None
+
+
 def _ano_da_jura(E, efeitos, ef):
     """(o conserto da fase 3) este efeito de idade é o ANO DE VIDA que paga o desfaz da jura no mesmo evento? (a idade de agora +1, e o desfaz da mesma pessoa no evento)"""
     q = E['gente'].get(ef[1]) if isinstance(ef[1], str) else None
@@ -1530,7 +1585,8 @@ def _dons_tipo_erro(tipo, ef):
     campo, op = ef[2], ef[3]; raiz = campo.partition('.')[0]
     if campo == 'experiencia' or campo == 'pontos':
         ok = XP_EVENTOS + (('gera', 'talento', 'entrada') if campo == 'pontos' else ()); o_que = 'a experiência e os pontos'
-    elif raiz == 'atributos': ok = (('mestre',) if op == 'poe' else XP_EVENTOS + SUBIDA_LIVRE); o_que = 'o atributo' + (' posto (a base)' if op == 'poe' else ' (o ponto de subida)')
+    elif raiz == 'atributos' and op == 'uso': return None           # (a etapa dos atributos) o ponto do uso vai no evento do ato que o treinou, seja qual for
+    elif raiz == 'atributos': ok = (('mestre', 'entrada') if op == 'poe' else XP_EVENTOS + SUBIDA_LIVRE); o_que = 'o atributo' + (' posto (a base)' if op == 'poe' else ' (o ponto de subida)')
     elif campo == 'juramento': ok = JURA_EVENTOS.get(op, ('jura', 'mestre')); o_que = 'a jura'
     elif campo == 'vicio': ok = VICIO_EVENTOS; o_que = 'o vício'
     else: return None
@@ -1548,8 +1604,9 @@ def _dons_evento_erro(E, ensaio, tipo, efeitos):
         if x >= TD.XP_NIVEL: return f'{p["nome"]} ficaria com {x} de experiência: o que passa de {TD.XP_NIVEL - 1} vira nível, no mesmo evento (["pessoa", id, "nivel", "soma", 1])'
         k = p.get('dom_raro'); antes = (E['gente'].get(pid) or {}).get('dom_raro')
         if k and k != antes and tipo not in ('gera', 'talento', 'mestre'):
-            d = TD.RAROS[k]['desperta']; n = ((p.get('marca') or {}).get('desperta') or {}).get(d['conta'], 0)
-            if n < d['n']: return f'{p["nome"]}: o dom raro, fora do gera, do talento e do Mestre, só desperta pelo feito ({d["como"]}: {n} de {d["n"]})'
+            import dons
+            d = TD.RAROS[k]['desperta']; n = ((p.get('marca') or {}).get('desperta') or {}).get(d['conta'], 0); quer = dons.desperta_n(ensaio, p, k)      # (a etapa dos atributos) a Sorte 70 pede menos
+            if n < quer: return f'{p["nome"]}: o dom raro, fora do gera, do talento e do Mestre, só desperta pelo feito ({d["como"]}: {n} de {quer})'
         for k2 in set(p.get('dons_feito') or []) - set((E['gente'].get(pid) or {}).get('dons_feito') or []):
             f = ((ensaio.get('mundo') or {}).get('feitos') or {}).get(k2)
             if not isinstance(f, dict) or f.get('quem') != pid: return f'{p["nome"]}: o dom de feito ({k2}) entra com o feito no mundo, no mesmo evento (["mundo", "feitos", CHAVE, "poe", {{quem, dia, ev}}])'
@@ -1926,6 +1983,10 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
     if not efeitos: sys.exit(f'evento "{tipo}" sem efeito: recusado. O que não muda número não aconteceu.')
     if tipo not in M.NA_LUTA and luta_aberta(E) and not _nota_da_luta(E, efeitos): sys.exit(luta_diz(E))
     E.setdefault('mundo', {})
+    pend = E.get('_uso') or []
+    if pend:                                                # (a etapa dos atributos) o teste rolado treina o atributo dele: o treino vai no evento do ato que vem logo depois
+        import atributos
+        efeitos = list(efeitos) + atributos.dos_testes(E, pend, efeitos)
     ensaio = _ensaio(E, efeitos); _TIPO[0] = tipo
     for ef in efeitos:
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in REGIAO_EVENTOS and tipo not in REGIAO_EVENTOS[ef[2]]:
@@ -1969,6 +2030,8 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
                     if feitos[(ef[1], ef[2])] > 1: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "um feito por cena")}')
     e = _dons_evento_erro(E, ensaio, tipo, efeitos)        # (a parte 2, fase 3) a experiência que passa de 99 sem o nível; o dom desperto sem o feito; o dom de feito sem o feito do mundo
     if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {e}')
+    e = _uso_evento_erro(ensaio, efeitos)                   # (a etapa dos atributos) o treino que chega ao custo vira ponto no mesmo evento
+    if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {e}')
     for ef in efeitos:                                      # o grau conferido com o resto do evento (depois das marcas e do feito do mesmo evento), no evento do Mestre também
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and ef[2].startswith('hab.') and ef[3] == 'grau':
             e = _grau_erro(ensaio, ef[1], ef[2][4:])
@@ -1981,6 +2044,7 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
         it = ensaio['itens']['itens'].get(iid)
         e = _campos_faixa_erro(it, legado_1b(ensaio)) if isinstance(it, dict) else None
         if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. A peça {iid} ({it.get("nome")}) sairia do evento fora da regra: {e}')
+    if pend: E['_uso'] = []                                 # (a etapa dos atributos) o treino dos testes foi neste evento (ou não mudava nada)
     if all(ensaio[k] == E[k] for k in ARQS): return None
     if sum(1 for p in ensaio['gente'].values() if isinstance(p, dict) and p.get('jogador')) > 1 and tipo == 'heranca': sys.exit(f'evento "{tipo}" recusado, nada mudou: ficariam dois personagens do jogador (tire o do morto no mesmo evento)')
     for pid, p in ensaio['gente'].items() if tipo != 'casa' else ():       # quem não é o personagem guarda O BLOCO EM QUE o corpo foi mexido pela última vez (o bloco deste evento: o relógio de antes de ele andar): o descanso em casa conta daí (em_cena).
@@ -2166,6 +2230,18 @@ def valida(E):
             if p.get(k) is not None:
                 e = _dons_erro(E, p, k, p[k])
                 if e: P.append(f'{n}: {e}')
+        at_ = p.get('atributos') if isinstance(p.get('atributos'), dict) else {}      # (a etapa dos atributos) os doze, o treino de cada um e o uso
+        if any(a not in T.ATRIBUTOS or not _int(v) or v < 1 for a, v in at_.items()) or set(at_) not in (set(TA.ANTIGOS), set(T.ATRIBUTOS)): P.append(f'{n} tem os atributos tortos (os doze, ou os seis de antes)')
+        elif doze(E) and set(at_) != set(T.ATRIBUTOS): P.append(f'{n} não tem os doze atributos: a entrada dos atributos dá os seis novos a todos (`atributos.py entrada`)')
+        tra = p.get('treino_at')
+        if tra is not None:
+            if not isinstance(tra, dict) or any(a not in at_ or not _int(t) or t < 0 for a, t in tra.items()): P.append(f'{n} tem o treino dos atributos torto (treino_at)')
+            else:
+                for a, t in tra.items():
+                    if at_[a] < TA.TETO_USO and t >= TA.custo(at_[a]): P.append(f'{n} tem {t} de treino em {a}, acima do custo de {at_[a]} ({TA.custo(at_[a])}): o ponto do uso não entrou')
+        uso_ = (p.get('marca') or {}).get('uso')
+        if uso_ is not None and (not isinstance(uso_, dict) or any(a not in at_ or not _int(q) or q < 0 for a, q in uso_.items())): P.append(f'{n} tem o uso dos atributos torto (marca.uso)')
+        elif 'Afinidade' in at_ and at_['Afinidade'] - _postos(p).get('Afinidade', 0) - (uso_ or {}).get('Afinidade', 0) < 1: P.append(f'{n} tem a Afinidade da Lei do Valor abaixo de 1 (a subida e o uso passam do que ela tem)')
         for a, q in _postos(p).items():
             if a not in T.ATRIBUTOS or q < 0: P.append(f'{n} tem os pontos de subida tortos (marca.postos: {a} {q})')
             elif q and p['atributos'].get(a, 0) > _tdn().TETO_ATRIBUTO: P.append(f'{n} tem {a} {p["atributos"][a]}, acima de {_tdn().TETO_ATRIBUTO}, com pontos de subida nele (a subida para em {_tdn().TETO_ATRIBUTO})')

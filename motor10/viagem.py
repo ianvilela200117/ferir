@@ -100,7 +100,7 @@ def anda(E, pid):
     while v['feitos'] < v['longe']:
         com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
         enc = _encontro(E, pid, v)
-        k, pq = ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} anda {estado.em(E, v['estrada'])}", com=com)
+        k, pq = ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} anda {estado.em(E, v['estrada'])}", com=com, uso='estrada')
         v = minha(E, pid) if isinstance((_p(E, pid).get('marca') or {}).get('viagem'), dict) else v
         if _p(E, pid)['estado'] != 'vivo': return f"{p['nome']} morreu na estrada."
         v['feitos'] += k
@@ -177,7 +177,8 @@ def fugir(E, pid, quebra=False):
     jura_ef, quebraram = dons.quebra_grupo(E, todos, quebra, 'fugir', 'viagem.py fugir quebra', "`viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' else ''),
                                            'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
-    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Agilidade'] // 10 + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0)
+    import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
+    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + p['atributos']['Agilidade'] // 10 + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia')
     contra = R.VIAGEM['fuga'] + enc.get('n', 1)
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
@@ -308,7 +309,7 @@ def acampa(E, pid, n):
     com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
     for i in range(n):
         enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i))
-        ato.passa(E, pid, 1, 'dormir', dorme='chao', texto=f"{_p(E, pid)['nome']} dorme {estado.em(E, v['estrada'])}", com=com, para=False)
+        ato.passa(E, pid, 1, 'dormir', dorme='chao', texto=f"{_p(E, pid)['nome']} dorme {estado.em(E, v['estrada'])}", com=com, para=False, uso='estrada')
         if enc:
             v.update(fase='encontro', encontro=dict(enc, viu='eles')); _marca(E, pid, v, f"{_diz_enc(E, enc)} no acampamento")
             return f"No meio do sono: {le(E, pid)}"

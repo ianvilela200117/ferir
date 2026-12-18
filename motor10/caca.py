@@ -340,7 +340,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=()):
     txt = f"{p['nome']} sai para {'caçar' if quer == 'caça' else 'tirar'} {o_que} {_em(E, ermo)}" + (f", com {_e(E['gente'][c]['nome'] for c in com)}" if com else '')
     estado.aplica(E, EVENTO[quer], [['pessoa', pid, 'marca.caca', 'poe', s]] + [['pessoa', c, 'marca.caca', 'poe', dict(de=pid, ermo=ermo)] for c in com], onde=ermo, quem=[pid] + com, texto=txt)
     antes = corpo.faixas(E['gente'][pid])
-    ato.passa(E, pid, ida, EVENTO[quer], esforco=K.ESFORCO['ida'], para=False, texto=f"{p['nome']} vai ao ermo ({l['nome']})", com=com)
+    ato.passa(E, pid, ida, EVENTO[quer], esforco=K.ESFORCO['ida'], para=False, texto=f"{p['nome']} vai ao ermo ({l['nome']})", com=com, uso='estrada')
     L = ([aviso] if aviso else []) + [f"{txt}: {_bl(ida)} de ida, {n} de {'procura' if quer == 'caça' else 'coleta'}, {ida} de volta."]
     if cansados: L.append(f"ATENÇÃO, quem vai junto não vai {_s(len(cansados), 'inteiro', 'inteiros')}: " + '; '.join(cansados) + '.')
     merenda(E, com, L)
@@ -409,7 +409,7 @@ def _bloco_caca(E, pid, L):
     """um bloco de procura: o tempo passa, e sai o teste do rastro. Devolve o que parou a procura, ou None."""
     p = E['gente'][pid]; s = dict(saida(p)); ermo = s['ermo']; alvo = s['alvo']; escuro = E['relogio']['bloco'] in M.ESCUROS
     s.update(restam=s['restam'] - 1, parou=None, sangue=None)
-    _, pq = ato.passa(E, pid, 1, 'cacar', esforco=K.ESFORCO['procura'], texto=f"{p['nome']} procura rastro {_em(E, ermo)}", com=s['com'],
+    _, pq = ato.passa(E, pid, 1, 'cacar', esforco=K.ESFORCO['procura'], texto=f"{p['nome']} procura rastro {_em(E, ermo)}", com=s['com'], uso='caça',
                       mais=lambda i: [['pessoa', pid, 'treino.caça', 'soma', 1], ['pessoa', pid, 'marca.caca', 'poe', s]])
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return None
@@ -497,7 +497,7 @@ def _bloco_coleta(E, pid, L):
     """um bloco de coleta: o tempo passa, sai o teste, e o que se tira sai do ermo e entra na carga no mesmo evento. Pode aparecer bicho."""
     p = E['gente'][pid]; s = dict(saida(p)); ermo = s['ermo']; bem = s['alvo']; nome, cat = M.le_materia(bem); tab = K.COLETA[nome]; escuro = E['relogio']['bloco'] in M.ESCUROS
     s.update(restam=s['restam'] - 1, parou=None, sangue=None)
-    _, pq = ato.passa(E, pid, 1, 'coletar', esforco=K.ESFORCO['coleta'], texto=f"{p['nome']} tira {tab['nome']} {_em(E, ermo)}", com=s['com'],
+    _, pq = ato.passa(E, pid, 1, 'coletar', esforco=K.ESFORCO['coleta'], texto=f"{p['nome']} tira {tab['nome']} {_em(E, ermo)}", com=s['com'], uso='coleta',
                       mais=lambda i: [['pessoa', pid, 'treino.coleta', 'soma', 1], ['pessoa', pid, 'marca.caca', 'poe', s]])
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return None
@@ -507,11 +507,14 @@ def _bloco_coleta(E, pid, L):
     r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha'), quem=pid, **talento.kw(p, 'coleta')); m = r['total'] - contra
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     q = coleta_rende(bem, m, ha)
+    import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte
+    sorte = q > 0 and ha > q and atributos.achado(E, pid, f'coleta|{ermo}|{estado.agora(E)}')
+    if sorte: q += 1
     if q > 0:
-        ef = [['lugar', ermo, 'coleta.' + bem, 'soma', -q], ['pessoa', pid, 'carga.' + bem, 'soma', q]]
+        ef = [['lugar', ermo, 'coleta.' + bem, 'soma', -q], ['pessoa', pid, 'carga.' + bem, 'soma', q]] + (atributos.achou(E, pid) if sorte else [])
         if p.get('marca', {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', pid, 'marca.feito_coleta', 'poe', cat])
-        estado.aplica(E, 'coletar', ef, onde=ermo, quem=[pid], texto=f"{p['nome']} tira {q} de {_bem(bem)} {_em(E, ermo)}")
-        L.append(f"  Tirou {q} de {_bem(bem)}.")
+        estado.aplica(E, 'coletar', ef, onde=ermo, quem=[pid], texto=f"{p['nome']} tira {q} de {_bem(bem)} {_em(E, ermo)}" + (' (a sorte: 1 a mais)' if sorte else ''))
+        L.append(f"  Tirou {q} de {_bem(bem)}" + (' (a sorte: 1 a mais).' if sorte else '.'))
     else: L.append('  Não rendeu nada.' if ha else f"  Não há mais {_bem(bem)} aqui: esgotou.")
     rs = estado.sorte(E, f'caca|{pid}|acaso'); B = bichos_de(E, ermo)
     if rs.random() < acaso(E, ermo):
@@ -686,6 +689,9 @@ def acerta(E, pid):
         if nuc:
             como = TB.contrai(f"tirado de {_nome(esp)} por {E['gente'][leva]['nome']}" if leva else f"ficou na carcaça de {_nome(esp)}")
             ef.append(['item', 'nasce', dict(nuc, dono=leva, onde=None if leva else ermo, **({'abatido': leva} if leva else dict(solto=True)), historia=[f"Dia {E['relogio']['dia']}: {como} {_em(E, ermo)}"])]); nucleos += 1      # (fase 3) abatido: quem matou (o Laço de Núcleo)
+    import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
+    mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
+    if leva and mat and atributos.achado(E, leva, f"despojo|{ermo}|{s['lutas']}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {E['gente'][leva]['nome']}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
     if leva:
         vez = 0                                             # a vez de quem recebe o que sobra da divisão: roda de um bem para o outro, a começar por quem comanda
         for k, v in bens.items():
@@ -782,7 +788,7 @@ def volta(E, pid, L=None, arrasta=False):
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     if s['fase'] == 'encontro': sys.exit('há um bicho à sua frente: `caca.py atacar`, `caca.py deixar` ou `caca.py fugir` (fugir é o jeito de voltar agora)')
     n = longe(E, s['ermo']) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
-    ato.passa(E, pid, n, EVENTO[s['quer']], esforco=K.ESFORCO['volta'], para=False, texto=f"{p['nome']} volta do ermo" + (' arrastando-se' if arrasta else ''), com=s['com'],
+    ato.passa(E, pid, n, EVENTO[s['quer']], esforco=K.ESFORCO['volta'], para=False, texto=f"{p['nome']} volta do ermo" + (' arrastando-se' if arrasta else ''), com=s['com'], uso='estrada',
               mais=lambda i: [['pessoa', pid, 'marca.caca', 'poe', None]] + _soltam(E, s) if i == n - 1 else [])
     p = E['gente'][pid]
     if p['estado'] != 'vivo': return _morreu(E, pid, L, s)

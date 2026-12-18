@@ -32,7 +32,7 @@ De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUN
   roda o `conta` de novo, que não rola nada, e o `pede`). O regateio, a caixa e a missão: `regateia|caixa|missao ... conta`, depois sem o `conta`. SÓ O MESTRE: `fala.py gente PID DEGRAU "o quê"`.
   O Mestre nunca rola fala pelo personagem sem a ordem dele; a conversa comum segue pela opinião e pela memória.
 - O nível e os dons (REGRAS 31; a resposta 3a): `nivel.py ver` (a linha do nível). Com PONTOS POR PÔR e sem a ordem do par que os cubra, o Mestre faz a pergunta no 🎯 do turno (`nivel.py poe ATRIBUTO`),
-  ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. O ponto que o Couro de Bigorna
+  ou o jogador deixa a ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO ...`; desde a etapa dos atributos, o ponto vai a um dos TRÊS do caminho: a forja é Força, Vigor, Percepção, REGRAS 32.4); o `turno.py fecha` não cobra isso: é o Mestre que pergunta. O ponto que o Couro de Bigorna
   prende (a linha diz "espera o próximo nível": Força e Agilidade custam dois) NÃO vira pergunta: ele entra com o ponto do nível seguinte. O Couro ESCONDIDO não se nomeia
   (nem o custo dobrado): ele se mostra, no mesmo evento ("há alguma coisa em NOME: o Couro de Bigorna ..."), na primeira vez que o fardo muda o que acontece com um ponto (a subida
   que o prende, a ordem que pedia Força ou Agilidade e não foi, o ponto que gasta os dois, ou o `poe` em Força ou Agilidade sem os dois pontos: esse grava só a marca e diz o dom;
@@ -66,6 +66,10 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 ## O MAPA E A HISTÓRIA (o jogador, Dia 85: "queria ver um mapa do mundo"; "o mundo deve ter uma história antes do meu personagem ter nascido")
 - **O mapa:** `python3 mapa.py` escreve `mundo/MAPA.svg` (os povoados pelo tamanho, as estradas com os blocos e o perigo, os ermos, as masmorras junto do vizinho, a estrela onde o personagem está, o ✓ onde já esteve). Só o público: nem frente, nem dragão, nem o que há numa masmorra. Refazer quando o personagem andar estrada nova, e mandar ao jogador quando ele pedir.
 - **A história:** `python3 historia_publica.py` escreve `mundo/HISTORIA.md` (os reinos, a linha do tempo, as guerras, as casas e a linhagem, as lendas, as pestes e as fomes, os lugares). Fica fora o que a crônica marca `ruína` (a origem das masmorras), `peça` (os mestres ferreiros e as peças de nome: Ferord falhou duas vezes ao perguntar, nos Dias 25 e 26) e `feito` (o primeiro de cada feito), e a peça que ficou com o corpo da lenda. Dois blocos são do Mestre e sobrevivem quando o livro é refeito: a história contada (`MESTRE:contada`) e o que o personagem já ouviu (`MESTRE:ouviu`). O que ele ouvir de novo (das peças, das masmorras, dos mestres) entra no bloco `ouviu`, com quem contou e o dia.
+
+## OS DOZE ATRIBUTOS (o jogador, Dia 157: "tem que ser alguma coisa mais complexa"; REGRAS 1.1 e 32)
+- Doze em quatro grupos; os seis novos (Inteligência, Sabedoria, Carisma, Astúcia, Empatia, Sorte) não entram na luta nem na Lei do Valor: entram pelas portas do 32.3 (a receita, o estudo, a loja, a barganha, o achado...).
+- Sobem pelo nível (um dos três do caminho) e pelo USO (o que se faz treina; o custo dobra a cada 10). A linha "Pelo uso: ..." da MESA vai à VOZ ([+1 em Percepção, pelo uso: 53.]). `atributos.py ver` mostra o treino e o custo do próximo ponto.
 
 ## O PESO DA HISTÓRIA (o jogador, Dia 157: "as primeiras histórias tinham peso demais"; o relato em `projeto/inspiracao/AS_DUAS_PRIMEIRAS_HISTORIAS.md`)
 O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora do estado (o que a cena cria entra por evento do Mestre):

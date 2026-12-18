@@ -81,6 +81,8 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     p = E['gente'][pid]; o = E['gente'].get(ouvinte) if ouvinte else None; jeito = _jeito(jeito); degrau = degrau_de(degrau)
     vb_o = ((o['atributos']['Vontade'] if o else (vont_ouvinte or 50)) // 10)
     atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = p['atributos'][atrib] // 10
+    import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 10
+    novos = [(a, atributos.por_cima(E, p, a)) for a in (['Carisma'] if jeito == 'manso' else []) + (['Astúcia'] if caminho == 'negocio' else [])]; nv = sum(v for _, v in novos)
     mao, mao_diz = _mao(p, caminho); op = opiniao(E, ouvinte, pid) if o else 0
     habs = []; hv = 0
     gf = _hab(p, 'fio_conversa'); fios = min(_fios(E, pid, estado.onde(E, pid)), H.num('fio_conversa', 'fios', gf)) if gf is not None else 0
@@ -93,21 +95,27 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     j_cd = H.FALA_JEITOS[jeito] if not (jeito == 'duro' and gp is not None) else H.num('palavra_firme', 'duro', gp)
     cd = H.FALA_DEGRAUS[degrau] + vb_o // 2 + j_cd
     pena = corpo.pena(p, estado.agora(E))
-    soma = base + mao + op + hv + pena; precisa = cd - soma
+    soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     ch = lambda x: oficio.chance_de(x)
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
     if jeito == 'manso': ofende = 0.0
     elif jeito == 'duro': ofende = 1 - ch(precisa - (H.FALA_PALAVRA_FIRME - 1)) if pf else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme do Mestre salva quem falha por menos de 5
     else: ofende = 1 - ch(precisa - H.FALA_OFENDE + 1)
     return dict(pid=pid, ouvinte=ouvinte, degrau=degrau, jeito=jeito, atributo=atrib, base=base, mao=mao, mao_diz=mao_diz, opiniao=op, hab=hv, habs=habs, pena=pena, cd=cd, j_cd=j_cd,
-                mais=mao + op + hv, soma=soma, passa=passa, bem=bem, preco=passa - bem, nao=1 - passa - ofende, ofende=ofende, fios=fios, ameaca=ameaca, caminho=caminho,
+                novos=novos, mais=mao + op + hv + nv, soma=soma, passa=passa, bem=bem, preco=passa - bem, nao=1 - passa - ofende, ofende=ofende, fios=fios, ameaca=ameaca, caminho=caminho,
                 surdo=op <= H.FALA_SURDO, pf=pf)
+
+
+def _treina_jeito(E, quem, c):
+    """(a etapa dos atributos) a conversa treina o atributo do jeito usado: o Carisma no manso, a Astúcia na barganha (o teste já treina a Vontade, ou a Força), no evento que vem"""
+    if estado.doze(E):
+        for a, _ in c.get('novos') or []: E.setdefault('_uso', []).append((quem, a))
 
 
 def diz_conta(E, c):
     """a conta como vai à mesa, antes de rolar"""
     p = E['gente'][c['pid']]; o = E['gente'].get(c['ouvinte']); nm = o['nome'] if o else 'quem ouve'
-    partes = [f"+{c['base']} de {c['atributo']}"] + ([f"+{c['mao']} da {c['mao_diz']}"] if c['mao'] else []) + ([f"{_sinal(c['opiniao'])} da opinião de {nm}"] if c['opiniao'] else [])
+    partes = [f"+{c['base']} de {c['atributo']}"] + [f"{_sinal(v)} de {a}" for a, v in c.get('novos') or [] if v] + ([f"+{c['mao']} da {c['mao_diz']}"] if c['mao'] else []) + ([f"{_sinal(c['opiniao'])} da opinião de {nm}"] if c['opiniao'] else [])
     partes += [x for x in c['habs']] + ([f"−{-c['pena']} do corpo"] if c['pena'] else [])
     t = (f"O PEDIDO ({H.FALA_DIZ[c['degrau']]}, jeito {c['jeito']}): 2d20 " + ' '.join(partes) + f", contra {c['cd']} (22 + 6 por degrau + metade da Vontade de {nm}"
          + (f", {_sinal(c['j_cd'])} do jeito {c['jeito']}" if c['jeito'] != 'firme' else '') + ')')
@@ -204,7 +212,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca)), c,
            como or f"fala.py conta {ouvinte} {degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else ''))
     pre = diz_conta(E, c)
-    r = teste.rola(E, f"pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid)
+    r = teste.rola(E, f"pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     margem = r['total'] - r['contra']; fx = _faixa(margem, c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
     peso = 0; diz = []
     if fx == 'bem':
@@ -305,7 +313,7 @@ def regateia(E, pid, alvo, passos=1, jeito='firme', so_conta=False):
         if not R['ganhou']: estado.aplica(E, 'fala', [dia_ef], onde=lid, quem=[pid], texto=f"{p['nome']} regateou e não ganhou")
         return txt + (f"\n  O regateio vale na próxima {onde}: {passos + (1 if R['faixa'] == 'bem' else 0) + fio3} passo(s) de 5 pontos" + (' (com o terceiro fio)' if fio3 else '') + '.' if R['ganhou'] else '')
     _visto(E, pid, chave, c, como); pre = diz_conta(E, c)
-    r = teste.rola(E, f"{o_que} na loja ({H.FALA_DIZ[degrau]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid)
+    r = teste.rola(E, f"{o_que} na loja ({H.FALA_DIZ[degrau]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     fx = _faixa(r['total'] - r['contra'], c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
     ef = [dia_ef] + (efb if fx == 'bem' else efp if fx == 'preco' else []) + _marcas_fala(E, pid, c, ['lingua'] if mais else [], ganhou)
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid], texto=f"{p['nome']} {o_que}: {'ganha' if ganhou else 'não ganha'}")
@@ -397,7 +405,7 @@ def da_gente(E, quem, degrau, o_que, pid=None, caminho=None):
     caminho = caminho or ('negocio' if vende else None)
     gl = _hab(o, 'lingua'); mais = (H.num('lingua', 'mais', gl), f"a Língua de Feira +{H.num('lingua', 'mais', gl)}") if gl is not None and caminho == 'negocio' else 0
     c = conta(E, quem, pid, degrau, 'firme', caminho, mais_hab=mais)
-    r = teste.rola(E, f"pede a {p['nome']}: {o_que} ({H.FALA_DIZ[degrau]})", c['atributo'], c['cd'], mais=c['mais'], quem=quem, rotulo=f"{c['atributo']} e a conta da fala")
+    r = teste.rola(E, f"pede a {p['nome']}: {o_que} ({H.FALA_DIZ[degrau]})", c['atributo'], c['cd'], mais=c['mais'], quem=quem, rotulo=f"{c['atributo']} e a conta da fala"); _treina_jeito(E, quem, c)
     preco = H.PRECO_RECUSA[degrau]
     if r['passou']:
         txt = f"{o['nome']} foi convincente: recusar custa {_sinal(preco)} na opinião de {o['nome']} sobre {p['nome']}" + (" (e, se for a loja que vende a você, ela baixa 10% se você aceitar agora)" if vende else '') + '.'
