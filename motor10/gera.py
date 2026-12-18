@@ -430,6 +430,18 @@ class Gerador:
         self.L.append(f"Os dons: {sum(1 for p in G if dons.raro(p))} pessoas com dom raro (pela semente), {sum(1 for p in G if dons.vicios(p))} com vícios de ofício, "
                       f"{sum(1 for p in G if dons.alcunhas(p))} com alcunha, {sum(1 for p in G if dons.jura(p))} com jura; a crônica fecha {sum(1 for x in fc if x[1] == 'feitos')} feito(s) primeiro(s).")
 
+    def classes(self):
+        """(a parte 2, fase 4) a gente nasce com a classe que a mão e a vida explicam (classe.da_vida: a função pura da semente; o acaso do gerador não anda), e o marco
+        da regra das classes; os feitos tortos deste mundo vão ao oculto (nada mais se grava: o catálogo é a função pura)"""
+        import classe, tabelas_classes as TC
+        self.ap([['mundo', 'oculto', classe.MARCO, 'poe', self.E['relogio']['dia']], ['mundo', 'oculto', 'tortos', 'poe', TC.tortos_vale(self.E['relogio']['semente'])]],
+                'o mundo nasce na regra das classes (a fase 4)')
+        ef, conta = classe.gente_entra(self.E, 'gera')
+        if ef: self.ap(ef, 'a gente nasce com a classe que a mão e a vida explicam')
+        por = {}
+        for k, n in conta.items(): por[TC.raridade(k)] = por.get(TC.raridade(k), 0) + n
+        self.L.append(f"As classes: {len(classe.catalogo(self.E))} no catálogo deste mundo (a função pura da semente); {sum(conta.values())} pessoas com classe (" + ', '.join(f"{r} {por[r]}" for r in TC.RARIDADES if r in por) + ').')
+
     def comeco(self):
         import importlib
         for nome in ('frentes', 'missoes', 'noticias', 'rivais', 'gente'):
@@ -445,7 +457,7 @@ class Gerador:
     def tudo(self):
         self.lugares(); self.ermos(); self.estradas(); self.poe_estradas(); self.plano_masmorras(); self.historia(); self.masmorras(); self.mercados()
         self.ap([['mundo', 'oculto', 'entrada/atributos', 'poe', self.E['relogio']['dia']]], 'o mundo nasce na regra dos doze atributos (a etapa dos atributos)')
-        self.gente(); self.rivais(); self.habilidades(); self.dons(); self.feras(); self.pecas_altas(); self.comeco()
+        self.gente(); self.rivais(); self.habilidades(); self.dons(); self.classes(); self.feras(); self.pecas_altas(); self.comeco()
         P = estado.valida(self.E)
         if P: sys.exit('O MUNDO NASCEU QUEBRADO (não foi gravado):\n  ' + '\n  '.join(P[:30]))
         conta = {}

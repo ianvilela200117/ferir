@@ -362,11 +362,29 @@ def _entrada_em(src):
                     novos={a: E['gente'][eu]['atributos'][a] for a in T.ATRIBUTOS} if eu else {}, uso=atributos.uso(E['gente'][eu]) if eu else {})
 
 
+def _ja_entrou(src):
+    """o save `src` (só lido, numa cópia) que já tem o marco da entrada: o que ela deixou. None se ainda não entrou"""
+    import atributos
+    with rascunho() as d:
+        shutil.copytree(src, d, dirs_exist_ok=True)
+        E = estado.carrega(); W = (E.get('mundo') or {}).get('oculto') or {}
+        if W.get(TA.MARCO) is None: return None
+        try: atributos.entrada(estado.carrega()); duas = False
+        except SystemExit: duas = True
+        return dict(n=len(E['gente']), dia=W[TA.MARCO], todos=all(atributos.tem_doze(p) for p in E['gente'].values()), duas=duas, P=estado.valida(E))
+
+
 def at8(n):
     out = []; ok = True
     for nome in ('ensaio', 'mundo'):
         src = os.path.join(AQUI, nome)
         if not os.path.exists(os.path.join(src, 'relogio.json')): out.append(f"{nome}/: não há save"); continue
+        j = _ja_entrou(src)
+        if j:                                   # (a fase 4) o save que já recebeu a entrada (o Mestre a rodou e guardou): confere-se o que ela deixou, e que a segunda recusa
+            bom = j['todos'] and j['duas'] and not j['P']; ok = ok and bom
+            out.append(f"{nome}/ ({j['n']} pessoas): a entrada já rodou neste save (Dia {j['dia']}); os doze em {'todos' if j['todos'] else 'NEM TODOS'}; "
+                       f"a segunda vez {'recusa' if j['duas'] else 'NÃO RECUSA'}; o estado {'inteiro' if not j['P'] else 'QUEBRADO: ' + j['P'][0]}")
+            continue
         r = _entrada_em(src); bom = not r['ruins'] and r['todos'] and r['duas'] and r['explica'] and not r['P'] and r['cresce'] <= TA.MESA_MAIS; ok = ok and bom
         out.append(f"{nome}/ ({r['n']} pessoas, {r['dt']:.1f}s): os seis de antes iguais em todos{'' if not r['ruins'] else ' MENOS ' + ', '.join(r['ruins'][:5])}; os doze em {'todos' if r['todos'] else 'NEM TODOS'}; "
                    f"a segunda vez {'recusa' if r['duas'] else 'NÃO RECUSA'}; {r['eu'] or 'sem personagem'}" + (f" com o uso dos dias vividos ({', '.join(f'{a} +{v}' for a, v in r['uso'].items()) or 'nenhum ponto'}) explicado {'atributo por atributo' if r['explica'] else 'PELA METADE'}" if r['eu'] else '')

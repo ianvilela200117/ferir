@@ -299,8 +299,13 @@ def ficha(p):
     _fx(F, p)
     _firmeza(F, p)
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
+    if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
     if hb: F['hab'] = hb
     dons.ficha(F, p)                                        # (a parte 2, fase 3) os dons, a jura, os vícios, os dons de feito (F['dons']; quem não tem nada disso: a ficha de antes)
+    if p.get('classe') or p.get('classe2'):                 # (a parte 2, fase 4) as passivas e as próprias da classe que a luta lê, e o voto (F['classe']; quem não tem classe: a ficha de antes)
+        import classe
+        classe.ficha(F, p)
+    if p.get('conta_golpes'): F['conta_golpes'] = True      # (fase 4) a Bigorna-Viva: os golpes dados na luta (o estado.lutador põe no personagem do mundo das classes)
     for k in ('trunfos_gastos', 'trunfo_ordem', 'sem_riposta', 'hab_dia'):
         if p.get(k): F[k] = p[k]
     # (fase 1b) o que cada peça com id RENDE agora para esta pessoa (a mesa mostra o número do efeito por ela: a sob medida na mão de outro rende uma abaixo; a que dorme na
@@ -319,6 +324,13 @@ def _habs(p):
         gr = v if isinstance(v, int) and not isinstance(v, bool) else (v.get('grau', 0) if isinstance(v, dict) else None)
         if gr is not None: out[k] = max(0, min(5, int(gr)))
     return out
+
+
+def _habs_acesas(p, hb):
+    """(fase 4) as habilidades sem as da classe apagada (o voto quebrado: as assinaturas dormem até a penitência)"""
+    fora = {f"classe:{p[c]['chave']}" for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and p[c].get('apagada')}
+    if not fora: return hb
+    return {k: g for k, g in hb.items() if str(((p.get('habilidades') or {}).get(k) or {}).get('origem') or '') not in fora}
 
 
 def _tem_apelao(it): return bool(it) and any(isinstance(e, dict) and TE.apelao_de_regra(e.get('chave')) for e in it.get('efeitos') or [])

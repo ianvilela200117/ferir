@@ -764,6 +764,7 @@ def _um(E, ef):
         if campo in ('habilidade', 'talho') or raiz in ('hab', 'copia'): return _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 2) as habilidades
         if raiz == 'treino_at': return _pessoa_treino(E, pid, p, sub, op, val, ef)       # (a etapa dos atributos) o treino de cada atributo (o uso)
         if campo in PESSOA_DONS or raiz == 'atributos': return _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 3) os dons e o nível
+        if campo in PESSOA_CLASSE: return _pessoa_classe(E, pid, p, campo, op, val, ef)      # (a parte 2, fase 4) as classes
         if campo in PESSOA_MAGIA: return _pessoa_magia(E, pid, p, campo, op, val, ef)
         if campo in PESSOA_4B:
             if op != 'poe': return _erro(ef, f'"{campo}" só aceita "poe"')
@@ -1148,8 +1149,11 @@ def _mundo_forma(E, sec, rid, r):
         if rid not in TD.FEITOS: return f'o feito primeiro é um do banco ({", ".join(TD.FEITOS)})'
         if r.get('cronica'): return None if isinstance(r.get('morto'), str) and r['morto'] else 'o feito que a crônica fecha diz o morto que o fez'
         return None if isinstance(r.get('quem'), str) and r['quem'] in E['gente'] and _int(r.get('dia')) else 'o feito primeiro é {quem (uma pessoa que existe), dia, ev}'
+    if sec == 'classes':                                    # (a parte 2, fase 4) só o que mudou: {dono, fechada, ofertas, ...} (as geradas se calculam na hora)
+        if not _tcl().existe(rid): return f'não há a classe "{rid}"'
+        return None if r.get('dono') is None or r['dono'] in E['gente'] else 'o dono da classe é uma pessoa que existe'
     if sec == 'medidas':
-        if rid not in _tdn().MEDIDAS: return f'a medida é uma de: {", ".join(_tdn().MEDIDAS)}'
+        if rid not in _tdn().MEDIDAS and rid not in _tcl().MEDIDAS: return f'a medida é uma de: {", ".join(list(_tdn().MEDIDAS) + list(_tcl().MEDIDAS))}'
         v = r.get('valores')
         if not (isinstance(v, dict) and all(isinstance(k, str) and _num(x) for k, x in v.items())): return 'a medida é {valores: {PID: n}, lider, desde}'
         return None if r.get('lider') is None or r['lider'] in E['gente'] else 'o líder da medida é uma pessoa que existe'
@@ -1266,7 +1270,7 @@ def _pessoa_magia(E, pid, p, campo, op, val, ef):
 
 
 # ---------- a parte 2, fase 2: as habilidades (DESENHO 9.1 e 9.5; os números no tabelas_habilidades.py) ----------
-HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada')         # só nestes eventos a habilidade nasce acima do Iniciante (a vida que a mão explica; a mão do Mestre)
+HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada', 'classe')      # só nestes eventos a habilidade nasce acima do Iniciante (a vida que a mão explica; a mão do Mestre; (fase 4) a classe põe a assinatura no grau da raridade)
 # (9.5, com os tipos que o motor usa de fato) em que eventos cada verbo de habilidade entra: a marca e a de dia usada, nas cenas com risco (a luta, a obra que remata, a fala,
 # o tratamento) e na subida; o feito, nas cenas que podem ter dureza 5 (a luta, a obra, a fala); o grau, só na subida (o evento "habilidade") e na mão do Mestre; nascer e
 # esquecer, nos eventos das origens (o estalo e o legado vão no evento da luta; o livro, no do estudo). Fora do "mestre", a marca de uma cena vai de 0 a 6 por habilidade e por
@@ -1306,8 +1310,9 @@ def _hab_reg_erro(p, k, r):
     if not _int(g) or not 0 <= g <= H.GM: return f'{k}: o grau vai de 0 (Iniciante) a {H.GM} (Grão-Mestre)'
     if not _num(r.get('marcas', 0)) or r.get('marcas', 0) < 0: return f'{k}: as marcas nunca ficam abaixo de zero'
     if kind not in H.ORIGEM_TETO: return f'{k}: a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{r.get("origem")}")'
-    if H.apelao(k) and kind not in H.APELAO_SO_DE: return f'{k}: o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção'
+    if H.apelao(k) and (kind not in H.APELAO_SO_DE or (kind == 'classe' and not _classe_lendaria(r.get('origem')))): return f'{k}: o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção'
     if g > H.ORIGEM_TETO[kind]: return f'{k}: a origem ({H.ORIGEM_DIZ[kind]}) para no {H.GRAUS[H.ORIGEM_TETO[kind]]}'
+    if kind == 'classe' and g > _teto_classe(p, k, r.get('origem')): return f'{k}: a classe ({_tcl().raridade(str(r.get("origem")).split(":", 1)[-1]) or "?"}) para no {H.GRAUS[_teto_classe(p, k, r.get("origem"))]}'
     if not isinstance(r.get('feitos', []), list): return f'{k}: os feitos são uma lista'
     if g >= 4 and len(r.get('feitos') or []) < g - 3: return f'{k}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]}): {len(r.get("feitos") or [])} de {g - 3}'
     if p is not None and isinstance(p.get('maestria'), dict):
@@ -1340,12 +1345,19 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         k = val.get('chave'); org = val.get('origem'); kind = _hab_kind(org); g = val.get('grau', 0)
         if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}" (o catálogo: tabelas_habilidades.HABILIDADES)')
         if kind not in H.ORIGEM_TETO: return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')
-        if kind not in H.letras_origem(k) + ('classe', 'copia'): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
+        if kind not in H.letras_origem(k) + ('classe', 'copia') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
         if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')
         if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
         hb = p.setdefault('habilidades', {})
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
+            if kind in ('classe', 'legado') and (H.ORIGEM_TETO[kind] >= H.ORIGEM_TETO.get(velha, 0) or kind == 'classe'):      # (fase 4) a classe toma a habilidade que a pessoa já tem:
+                if H.apelao(k) and kind == 'classe' and not _classe_lendaria(org): return _erro(ef, 'o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção')
+                r0 = hb[k]; r0['origem'] = org                  # a origem passa à classe (o teto da raridade; sem vaga), e o grau sobe ao da raridade se estava abaixo (as marcas ficam, no mínimo as do grau)
+                if kind == 'classe': r0['classe'] = True
+                else: r0.pop('classe', None)
+                if _int(g) and g > r0.get('grau', 0): r0['grau'] = g; r0['marcas'] = max(r0.get('marcas', 0), H.MARCAS[g])
+                return
             if H.ORIGEM_TETO[kind] > H.ORIGEM_TETO.get(velha, 0): hb[k]['origem'] = org; return      # a mesma habilidade por origem maior: o teto sobe e as marcas ficam (6.5)
             return _erro(ef, f'{p["nome"]} já tem {H.HABILIDADES[k]["nome"]}')
         if kind != 'classe' and sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) >= H.VAGAS:
@@ -1388,6 +1400,120 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if not _int(val): return _erro(ef, 'a de dia guarda o dia em que foi usada')
         r['usada'] = val; return
     return _erro(ef, 'use soma (as marcas), grau, feito ou usada')
+
+
+# ---------- a parte 2, fase 4: as classes (DESENHO 8 e 9; os números no tabelas_classes.py; classe.py) ----------
+PESSOA_CLASSE = ('classe', 'classe2', 'classes_fechadas')
+CLASSE_EVENTOS = dict(toma=('classe', 'gera', 'entrada', 'mestre'), degrau=('classe', 'mestre'), apaga=('classe', 'luta', 'mestre'), acende=('classe', 'mestre'),
+                      deixa=('classe', 'luta', 'gera', 'mestre', 'virada'), fecha=('classe', 'luta', 'mestre', 'virada'))      # (9.5) em que eventos cada verbo de classe entra (a morte leva todas: o "virada")
+CLASSE_VIAS = ('oferta', 'prova', 'segredo', 'medida', 'legado', 'torto', 'gera', 'entrada', 'mestre')
+
+
+def _tcl():
+    import tabelas_classes as TC
+    return TC
+
+
+def _classe_lendaria(org):
+    """a origem "classe:CHAVE" é de uma classe Lendária ou maior? (o apelão de habilidade só nasce de legado ou de classe Lendária)"""
+    TC = _tcl(); k = str(org or '').split(':', 1)[-1] if ':' in str(org or '') else ''
+    if not TC.existe(k): return True        # a origem de classe que não é do catálogo (o rótulo livre de antes da fase 4): a regra de antes, a origem decide
+    return TC.nivel(k) >= TC.NIVEL['Lendária']
+
+
+def _teto_classe(p, k, org):
+    """o teto da assinatura de classe nesta pessoa: o da raridade (Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre), a exceção da ficha (o Brado do Alferes no Mestre)
+    e o TRIBUTO da segunda classe (para no Mestre)"""
+    TC = _tcl(); ck = str(org or '').split(':', 1)[-1] if ':' in str(org or '') else ''
+    if not TC.existe(ck): return 5
+    t = TC.teto(ck)
+    if ck in TC.NUCLEO: t = min(t, TC.NUCLEO[ck]['teto'].get(k, 5))
+    c2 = (p or {}).get('classe2') if isinstance((p or {}).get('classe2'), dict) else None
+    if c2 and c2.get('chave') == ck: t = min(t, TC.SEGUNDA_TETO)
+    return t
+
+
+def _classe_reg_erro(E, p, campo, v):
+    """o que o campo de classe aceita na pessoa (None: aceita). Serve ao gravador e aos invariantes."""
+    TC = _tcl()
+    if campo == 'classes_fechadas': return None if isinstance(v, list) and all(isinstance(x, str) and TC.existe(x) for x in v) else 'as classes fechadas são uma lista de chaves'
+    if not isinstance(v, dict) or not TC.existe(v.get('chave')): return f'a {campo} é {{chave (uma classe que existe), nome, rar, desde, via, degrau 0–2, voto, apagada, linha}}'
+    if v.get('degrau', 0) not in (0, 1, 2): return 'o degrau da classe é 0 (Recebida), 1 (Firmada) ou 2 (Plena)'
+    if v.get('via') not in TC_VIAS(): return f'a via da classe é uma de: {", ".join(CLASSE_VIAS)}'
+    if v.get('voto') is not None and v['voto'] not in TC.VOTOS: return f'o voto da classe é um de: {", ".join(TC.VOTOS)}'
+    if not isinstance(v.get('linha', []), list): return 'a linha da classe é uma lista de chaves'
+    a = v.get('apagada')
+    if a is not None and not (isinstance(a, dict) and _int(a.get('dia')) and _int(a.get('ate'))): return 'a classe apagada é {dia, ate, motivo}'
+    return None
+
+
+def TC_VIAS(): return CLASSE_VIAS
+
+
+def _dono_de(E, k, menos=None):
+    """quem tem viva a classe k (a Única e a Lendária têm um dono só)"""
+    for q, x in E['gente'].items():
+        if q == menos or not isinstance(x, dict) or x.get('estado') != 'vivo': continue
+        for c in ('classe', 'classe2'):
+            if isinstance(x.get(c), dict) and x[c].get('chave') == k: return q
+    return None
+
+
+def _pessoa_classe(E, pid, p, campo, op, val, ef):
+    """os verbos das classes na pessoa (9.5): toma, degrau (só +1), apaga, acende (um degrau abaixo, nunca abaixo de Recebida), deixa, fecha"""
+    TC = _tcl(); tipo = _TIPO[0]; dia = E['relogio']['dia']
+    if campo == 'classes_fechadas':
+        return _erro(ef, "as classes fecham por ['pessoa', id, 'classe', 'fecha', CHAVE]")
+    if op not in CLASSE_EVENTOS: return _erro(ef, f"use ['pessoa', id, '{campo}', 'toma'|'degrau'|'apaga'|'acende'|'deixa'|'fecha', valor]")
+    if tipo not in CLASSE_EVENTOS[op]: return _erro(ef, f'o verbo de classe "{op}" só entra em evento ' + ', '.join(CLASSE_EVENTOS[op]))
+    if p.get('estado') == 'morto' and op not in ('deixa', 'fecha'): return _erro(ef, f'{p["nome"]} morreu: a morte leva todas as classes')
+    if op == 'fecha':
+        if not TC.existe(val): return _erro(ef, f'não há a classe "{val}"')
+        L = p.setdefault('classes_fechadas', [])
+        if val not in L: L.append(val)
+        return
+    c = p.get(campo) if isinstance(p.get(campo), dict) else None
+    if op == 'toma':
+        if not isinstance(val, dict) or not TC.existe(val.get('chave')): return _erro(ef, f"use ['pessoa', id, '{campo}', 'toma', {{chave, via, voto?, linha?}}] com uma classe que existe")
+        k = val['chave']; rar = TC.raridade(k)
+        if c: return _erro(ef, f'{p["nome"]} já tem {"a segunda classe" if campo == "classe2" else "uma classe"} ({c.get("nome") or c["chave"]}): aceitar outra deixa a de antes (o "deixa" vem antes, no mesmo evento)')
+        if k in (p.get('classes_fechadas') or []): return _erro(ef, f'a classe {k} fechou para {p["nome"]}: nada fechado volta a abrir')
+        if val.get('via', 'oferta') not in CLASSE_VIAS: return _erro(ef, f'a via da classe é uma de: {", ".join(CLASSE_VIAS)}')
+        if rar in ('Única', 'Lendária') and _dono_de(E, k, menos=pid): return _erro(ef, f'a classe {k} ({rar}) já tem dono vivo: uma viva por vez')
+        if rar in ('Mítica', 'Primordial') and tipo != 'mestre': return _erro(ef, f'a classe {rar} só chega por evento do Mestre')
+        if campo == 'classe2':
+            c1 = p.get('classe') if isinstance(p.get('classe'), dict) else None
+            if not c1 or TC.nivel(c1['chave']) < TC.SEGUNDA_DESDE or TC.nivel(k) < TC.SEGUNDA_DESDE or c1.get('degrau', 0) < 2:
+                return _erro(ef, 'a segunda classe só com as duas Rara ou maior e a primeira Plena (DESENHO 8.3)')
+            if c1['chave'] == k: return _erro(ef, 'a segunda classe é outra')
+        elif isinstance(p.get('classe2'), dict) and p['classe2'].get('chave') == k: return _erro(ef, 'esta já é a segunda classe')
+        if p.get('jogador') and tipo == 'classe':           # (9.5) do personagem, só com a oferta aberta e o "aceito" dele (o comando classe.py aceita)
+            of = ((p.get('marca') or {}).get('ofertas') or {}).get(k)
+            if not isinstance(of, dict) or not of.get('pronta'): return _erro(ef, f'não há oferta aberta de {k} para {p["nome"]}: nada entra sem a oferta e o "aceito"')
+        voto = val.get('voto')
+        if voto is not None and voto not in TC.VOTOS: return _erro(ef, f'o voto é um de: {", ".join(TC.VOTOS)}')
+        reg = dict(chave=k, nome=val.get('nome') or (TC.NUCLEO[k]['nome'] if k in TC.NUCLEO else k), rar=rar, desde=dia, via=val.get('via', 'oferta'), degrau=0, voto=voto,
+                   apagada=None, linha=list(val.get('linha') or []))
+        if val.get('de'): reg['de'] = val['de']
+        for x in ('P', 'ps'):                               # a gerada guarda as próprias e as passivas (a luta as lê sem a semente)
+            if isinstance(val.get(x), list) and all(y in (TC.PROPRIAS if x == 'P' else TC.PASSIVAS) for y in val[x]): reg[x] = list(val[x])
+        p[campo] = reg; return
+    if not c: return _erro(ef, f'{p["nome"]} não tem {"a segunda classe" if campo == "classe2" else "classe"}')
+    if op == 'degrau':
+        if not _int(val) or val != c.get('degrau', 0) + 1 or val > 2: return _erro(ef, f'o degrau sobe só +1 (de {c.get("degrau", 0)} a {c.get("degrau", 0) + 1}; Plena é o 2)')
+        if c.get('apagada'): return _erro(ef, 'a classe apagada não sobe de degrau')
+        c['degrau'] = val; return
+    if op == 'apaga':
+        if not isinstance(val, dict) or not isinstance(val.get('motivo'), str): return _erro(ef, "use ['pessoa', id, 'classe', 'apaga', {motivo, ate?}]")
+        if c.get('apagada'): return _erro(ef, 'a classe já está apagada')
+        c['apagada'] = dict(dia=dia, ate=val.get('ate') if _int(val.get('ate')) else dia + TC.PENITENCIA['dias'], motivo=val['motivo']); return
+    if op == 'acende':
+        if not c.get('apagada'): return _erro(ef, 'a classe não está apagada')
+        c['apagada'] = None; c['degrau'] = max(0, c.get('degrau', 0) - 1); return
+    if op == 'deixa':
+        if campo == 'classe' and isinstance(p.get('classe2'), dict) and tipo != 'virada': return _erro(ef, 'deixar a primeira classe com a segunda viva: deixe a segunda antes')
+        p.pop(campo, None); return
+    return _erro(ef, 'verbo de classe desconhecido')
 
 
 # ---------- a parte 2, fase 3: os dons e o nível (DESENHO 9.1 e 9.5; os números no tabelas_dons.py) ----------
@@ -2168,6 +2294,9 @@ def lutador(E, pid, visivel=False, **mais):
     if dons.usos_hoje(E, p, 'maos_puxam'): d['maos_dia'] = dons.usos_hoje(E, p, 'maos_puxam')
     if dons.usos_hoje(E, p, 'ferro_nao_matou'): d['salvo_dia'] = True        # o salvamento de 1 PV é um só por dia, venha de onde vier (P5)
     if dons.sinal(E, pid, 'feridas'): d['sinal'] = 'feridas'
+    for k in ('classe', 'classe2'):                         # (a parte 2, fase 4) a classe vai à luta (as passivas, as próprias, o voto; a apagada dorme)
+        if isinstance(p.get(k), dict): d[k] = copy.deepcopy(p[k])
+    if p.get('jogador') and m.get('vistos_ev') and (d.get('classe') or ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/4') is not None): d['conta_golpes'] = True
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome não: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
@@ -2230,6 +2359,11 @@ def valida(E):
             if p.get(k) is not None:
                 e = _dons_erro(E, p, k, p[k])
                 if e: P.append(f'{n}: {e}')
+        for k in PESSOA_CLASSE:                             # (a parte 2, fase 4) a classe, a segunda, as fechadas
+            if p.get(k) is not None:
+                e = _classe_reg_erro(E, p, k, p[k])
+                if e: P.append(f'{n}: {e}')
+        if isinstance(p.get('classe2'), dict) and not isinstance(p.get('classe'), dict): P.append(f'{n} tem a segunda classe sem a primeira')
         at_ = p.get('atributos') if isinstance(p.get('atributos'), dict) else {}      # (a etapa dos atributos) os doze, o treino de cada um e o uso
         if any(a not in T.ATRIBUTOS or not _int(v) or v < 1 for a, v in at_.items()) or set(at_) not in (set(TA.ANTIGOS), set(T.ATRIBUTOS)): P.append(f'{n} tem os atributos tortos (os doze, ou os seis de antes)')
         elif doze(E) and set(at_) != set(T.ATRIBUTOS): P.append(f'{n} não tem os doze atributos: a entrada dos atributos dá os seis novos a todos (`atributos.py entrada`)')

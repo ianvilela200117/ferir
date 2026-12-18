@@ -116,6 +116,9 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
                         porque = ' · '.join(y for y in (porque, f"{x['nome']}, que esperava, cai no sono onde está (Vontade {t} contra {M.SONO_CAI[1]}) e dorme {estado.tantos(k, 'bloco')} no chão") if y); break
             if pq: porque = ' · '.join(y for y in (porque, pq) if y)
         if porque and para: break
+    if feitos and pid == estado.eu(E):                      # (a parte 2, fase 4) no fim de cada ato do personagem, o mundo o reconhece (as classes; o pedido de confiança)
+        import classe
+        if classe.vale(E): classe.fim_do_ato(E, pid)
     return feitos, porque
 
 
@@ -481,6 +484,8 @@ def luta_fecha(E, S, arq_luta=None):
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
     for l in E['turno']['lutas']:
         if arq_luta and l['arq'] == estado.arq_guarda(arq_luta): l['fim'] = S['fim']
+    import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
+    if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 

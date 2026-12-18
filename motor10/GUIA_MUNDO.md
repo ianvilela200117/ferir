@@ -71,6 +71,10 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 - Doze em quatro grupos; os seis novos (Inteligência, Sabedoria, Carisma, Astúcia, Empatia, Sorte) não entram na luta nem na Lei do Valor: entram pelas portas do 32.3 (a receita, o estudo, a loja, a barganha, o achado...).
 - Sobem pelo nível (um dos três do caminho) e pelo USO (o que se faz treina; o custo dobra a cada 10). A linha "Pelo uso: ..." da MESA vai à VOZ ([+1 em Percepção, pelo uso: 53.]). `atributos.py ver` mostra o treino e o custo do próximo ponto.
 
+## AS CLASSES E A MISSÃO OCULTA (o jogador, Dia 157: "habilidades, classes secretas, épicas, lendárias, míticas"; REGRAS 33)
+- O mundo reconhece e OFERECE a classe quando as chaves fecham (o `reconhece` do fim do ato); o jogador aceita (`classe.py aceita CHAVE`) ou recusa. A oferta e a pista vão à mesa; a secreta, o feito torto e o selado, nunca.
+- A missão oculta: o pedido de confiança de cada nomeado abre com a opinião +4 e o feito (a mão de Treinado no caminho dele); `classe.py missao` mostra a janela; o recado, o segredo e a vingança o Mestre julga (`classe.py missao cumpre PID` num evento do Mestre).
+
 ## O PESO DA HISTÓRIA (o jogador, Dia 157: "as primeiras histórias tinham peso demais"; o relato em `projeto/inspiracao/AS_DUAS_PRIMEIRAS_HISTORIAS.md`)
 O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora do estado (o que a cena cria entra por evento do Mestre):
 - **O mundo chega até ele.** O que o MUNDO conta não fica longe: a frente que anda puxa alguém, um preço, uma estrada ou um pedido até o lugar do personagem

@@ -817,6 +817,9 @@ def teto_de(p, k, reg=None):
     org = str((reg or {}).get('origem') or 'licao').split(':')[0]
     t = H.ORIGEM_TETO.get(org, 3)
     t = min(t, H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k)), H.GM))
+    if org == 'classe':                                     # (fase 4) a classe: o teto da raridade, a exceção da ficha e o tributo da segunda (estado._teto_classe)
+        import estado
+        t = min(t, estado._teto_classe(p, k, (reg or {}).get('origem')))
     return t
 
 
