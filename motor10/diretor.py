@@ -25,17 +25,19 @@ def pauta(E):
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
     perto = regiao.saltos(E, regiao_lugar(E, estado.onde(E, pid)), so_abertas=False); hoje = E['relogio']['dia']
-    cand = []
+    cand = []; import peso
     for fid, f in frentes.ativas(E).items():
         d = perto.get(f['onde'], 99)
         if d > 2: continue
         recente = f.get('ult') is not None and hoje - f['ult'] <= 7
-        cand.append(((0 if recente else 1), d, -f['passo'], fid, f))
+        if peso.vale(E):                                    # (a etapa do peso) O DIRETOR ESCOLHE PELO PESO: o passo, a força, a distância, se andou, e se toca alguém de laço dele
+            w, toca = peso.peso_da_frente(E, f, d, recente); cand.append(((-w, fid), recente, d, toca, fid, f))
+        else: cand.append((((0 if recente else 1), d, -f['passo'], fid), recente, d, False, fid, f))
     if caiu(E, pid):
-        leves = [c for c in cand if c[4]['tipo'] not in ('ameaça', 'calamidade', 'nêmesis')]
+        leves = [c for c in cand if c[5]['tipo'] not in ('ameaça', 'calamidade', 'nêmesis')]
         if leves: cand = leves
-    cand.sort()
-    return [(fid, f"{f['nome']} (passo {f['passo']}, a {d} estrada(s) daqui" + (', andou nesta semana' if r == 0 else '') + ')') for r, d, _, fid, f in cand[:3]]
+    cand.sort(key=lambda c: c[0])
+    return [(fid, f"{f['nome']} (passo {f['passo']}, a {d} estrada(s) daqui" + (', andou nesta semana' if r else '') + (', toca gente dele' if toca else '') + ')') for _, r, d, toca, fid, f in cand[:3]]
 
 
 def regiao_lugar(E, lid):

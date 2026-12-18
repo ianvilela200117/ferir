@@ -87,7 +87,7 @@ def contra_frente(E, pid, lid):
     import regiao
     perto = regiao.saltos(E, lid)
     for fid, f in (E['mundo'].get('frentes') or {}).items():
-        if f.get('fim') or f.get('onde') is None or perto.get(regiao_lugar(E, f['onde']), 99) > 2 or f['passo'] < 2: continue
+        if f.get('fim') or f.get('onde') is None or perto.get(regiao_lugar(E, f['onde']), 99) > 2 or f['passo'] < 2 or f.get('tipo') == 'fio': continue      # (a etapa do peso) o fio não vai ao quadro: o nome do inimigo é da camada que o abre
         tipo = 'matar' if f.get('exposta') and f.get('barra') == 'dono' else {'mistério': 'investigar'}.get(f['tipo'], 'matar' if f.get('alvo_missao') == 'matar' else f.get('alvo_missao') or 'investigar')
         if tipo == 'investigar' and f.get('exposta'): continue      # o que já veio à luz não se investiga de novo
         alvo = f.get('alvo') or fid

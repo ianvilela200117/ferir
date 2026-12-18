@@ -1,6 +1,6 @@
 # GUIA DO MUNDO NOVO (o Motor 10 inteiro)
 
-O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 31. Este guia é a cola do Mestre.
+O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 34. Este guia é a cola do Mestre.
 
 ## Abrir a sessão
 De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUNDO`):
@@ -85,7 +85,11 @@ O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora d
 - **Toda vitória mostra o custo** na mesma cena, e **a morte tem nome**: quem morre deixa alguém, e o Mestre mostra quem.
 - **O segredo vem em camadas:** o rastro aparece antes da resposta (uma conta que não fecha, um silêncio, uma marca numa peça velha).
 - **A rotina não engole a história:** num turno de muitos dias de bancada, o mundo interrompe ao menos uma vez com algo que pede escolha.
-- **Para voltar:** tirar esta seção.
+- **O motor do peso (REGRAS 34):** o FIO (`fio.py ver/investigar/mestre`: o antepassado da crônica, o erro, o inimigo em camadas com relógio que anda sozinho; as cinco chaves abrem
+  pelo estado), os LAÇOS (`gente.py presente/corte/pede/paga`: o afeto e o rancor de cada nomeado, o cônjuge, o companheiro que quer e pode trair; a mesa mostra o GESTO, nunca o número)
+  e o PERIGO (o diretor escolhe pelo peso; a frente no passo 4 se espalha; o mundo não fica quieto perto dele). A frente do fio não vai às "frentes que você conhece":
+  o Mestre mostra o EFEITO do passo (o metal comprado, o aprendiz levado, o preço na cabeça), e o nome do inimigo só depois da terceira camada.
+- **Para voltar:** tirar esta seção (o motor do peso fica; só a voz muda).
 
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.

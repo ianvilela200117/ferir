@@ -132,6 +132,8 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     mem = []
     for k, t in lacos.items(): mem += gente.lembra(E, k, 'eu', 'é do meu sangue' if t in ('pai', 'irmão', 'parente') else 'criei no santuário', 4 if t in ('pai', 'mestre') else 2)
     if mem: estado.aplica(E, 'gera', mem, onde=lugar, quem=['eu'], texto=f"a família de {nome}")
+    import peso
+    peso.nasce_fio(E, 'eu')                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
     E['turno']['perguntas'] = [q for q in E['turno']['perguntas'] if not q.get('cria')]
     P = estado.valida(E)
     if P: sys.exit('O PERSONAGEM NASCEU TORTO:\n  ' + '\n  '.join(P))

@@ -180,7 +180,7 @@ def _memoria(E, pid, ouvinte, peso, o_que):
     if i is None: return gente.lembra(E, ouvinte, pid, f"a conversa: {o_que}", peso)
     novo = max(-M.MEMORIA_PESO, min(M.MEMORIA_PESO, int(mem[i]['peso']) + int(peso)))
     mem[i] = dict(mem[i], peso=novo, o_que=(mem[i]['o_que'] + f"; {o_que}")[:300])
-    return [['pessoa', ouvinte, 'memoria', 'poe', mem]]
+    return [['pessoa', ouvinte, 'memoria', 'poe', mem]] + gente.afeto_ef(E, ouvinte, pid, novo - int(o.get('memoria')[i]['peso']))      # (a etapa do peso) o afeto lê o peso que a conversa somou
 
 
 def _marcas_fala(E, pid, c, usadas, ganhou=False, diante=None):

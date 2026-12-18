@@ -48,10 +48,18 @@ def vivo_dono(E, f):
     return True
 
 
-def nasce(E, molde, dono, onde, alvo=None, cat=1, ermo=None, estrada=None, especie=None, texto=None, tipo_ev='frente', forca=None, mais=None):
-    """faz nascer uma frente (um evento; o nascimento é segredo do Mestre: o primeiro sinal é o passo 1). Devolve o id."""
-    tp, nome, meta, passos, efeitos, alvo_m, barra = R.FRENTES[molde]
-    W = E['mundo']; n = ((W.get('seq') or {}).get('frente') or 0) + 1; fid = f'f{n:02d}'
+def molde_de(m):
+    """o molde de uma frente: o do tabelas_regiao, os da etapa do peso (a peste, a guerra: tabelas_lacos) e o do fio (tabelas_fio)"""
+    if m in R.FRENTES: return R.FRENTES[m]
+    import tabelas_lacos as TL, tabelas_fio as TF
+    return TL.FRENTES[m] if m in TL.FRENTES else TF.FRENTE if m == 'fio' else R.FRENTES[m]
+
+
+def registro(E, molde, dono, onde, alvo=None, cat=1, ermo=None, estrada=None, especie=None, forca=None, mais=None, ja=()):
+    """o registro de uma frente que nasce e os efeitos que a gravam (sem aplicar: a entrada do peso grava a frente do fio no evento dela). `ja`: os efeitos que vão antes no
+    mesmo evento (as outras frentes dele contam no número). Devolve (id, efeitos)."""
+    tp, nome, meta, passos, efeitos, alvo_m, barra = molde_de(molde)
+    W = E['mundo']; n = ((W.get('seq') or {}).get('frente') or 0) + 1 + sum(1 for x in ja if list(x[:3]) == ['mundo', 'seq', 'frente']); fid = f'f{n:02d}'
     rs = estado.sorte(E, f'frente|{fid}|nasce')
     reg = dict(nome=nome.format(dono=_dono_nome(E, dono)).replace('  ', ' '), publico=f"{passos[0].split(':')[0]} {estado.em(E, onde)}", tipo=tp, molde=molde, dono=dono, onde=onde,
                meta=meta, passo=0, forca=forca if forca is not None else rs.randint(*R.FRENTE_ROLA['forca']) + (R.FRENTE_ROLA['ambicao'] if tp == 'ambição' else 0), passos=list(passos), fim=None, desde=E['relogio']['dia'], ult=None,
@@ -60,7 +68,13 @@ def nasce(E, molde, dono, onde, alvo=None, cat=1, ermo=None, estrada=None, espec
     if estrada: reg['estrada'] = estrada
     if especie: reg['especie'] = especie
     reg.update(mais or {})
-    estado.aplica(E, tipo_ev, [['mundo', 'seq', 'frente', 'soma', 1], ['mundo', 'frentes', fid, 'poe', reg]], onde=onde, texto=texto or f"nasce a frente {fid}: {reg['nome']} (segredo do Mestre)")
+    return fid, [['mundo', 'seq', 'frente', 'soma', 1], ['mundo', 'frentes', fid, 'poe', reg]]
+
+
+def nasce(E, molde, dono, onde, alvo=None, cat=1, ermo=None, estrada=None, especie=None, texto=None, tipo_ev='frente', forca=None, mais=None):
+    """faz nascer uma frente (um evento; o nascimento é segredo do Mestre: o primeiro sinal é o passo 1). Devolve o id."""
+    fid, ef = registro(E, molde, dono, onde, alvo, cat, ermo, estrada, especie, forca, mais)
+    estado.aplica(E, tipo_ev, ef, onde=onde, texto=texto or f"nasce a frente {fid}: {ef[1][4]['nome']} (segredo do Mestre)")
     return fid
 
 
@@ -73,7 +87,7 @@ def _efeitos(E, fid, f, k):
     """os verbos do passo k, feitos em efeitos do gravador (o que não cabe, fica de fora)"""
     import regiao, missoes
     onde = f['onde']; l = E['lugares'][onde]; ef = []; txt = []; rs = estado.sorte(E, f'frente|{fid}|passo|{k}')
-    for v in R.FRENTES[f['molde']][4][k - 1]:
+    for v in molde_de(f['molde'])[4][k - 1]:
         verbo = v[0]
         if verbo == 'estoque':
             q = int(l['estoque'].get(v[1], 0) * v[2])
@@ -118,6 +132,10 @@ def _efeitos(E, fid, f, k):
         elif verbo == 'acorda':
             s = str(f['dono']).split(':', 1)[1]; d = dict((E['lugares'].get(s) or {}).get('dragao') or {})
             if d: d['dorme_ate'] = None; d['vila'] = onde; d['fama'] = sorted(set((d.get('fama') or []) + [onde])); ef.append(['lugar', s, 'dragao', 'poe', d])
+        elif verbo == 'fio':                                # (a etapa do peso) o passo do inimigo do fio: o que ele leva, de quem
+            import fio; e2, t2 = fio.verbo(E, fid, f, v[1], rs, ef); ef += e2; txt += t2
+        elif verbo in ('adoece', 'armas'):                  # (a etapa do peso) a peste que pega gente; a guerra que pede armas ao ferreiro
+            import peso; e2, t2 = peso.verbo(E, fid, f, verbo, rs, ef); ef += e2; txt += t2
         elif verbo == 'casa':
             cid = str(f['dono']).split(':', 1)[1]; cap = next((x for x, y in E['lugares'].items() if y.get('tipo') == 'capital'), None)
             if cap and cid in (E['mundo'].get('casas') or {}): ef += [['lugar', cap, 'casa', 'poe', cid]]
@@ -128,14 +146,17 @@ def passo(E, fid, porque='a semana'):
     """a frente anda um passo: os efeitos dele, o sinal na notícia; o sexto é o desfecho (e a janela do mundo)"""
     import noticias
     f = todas(E)[fid]; k = f['passo'] + 1; ef, txt = _efeitos(E, fid, f, k)
-    sinal = f['passos'][k - 1]; sinal_txt = f"{sinal[0].upper() + sinal[1:]} {estado.em(E, f['onde'])}" + (f" ({'; '.join(txt)})" if txt else '')
-    ef += [['mundo', 'frentes', fid, 'passo', 'poe', k], ['mundo', 'frentes', fid, 'ult', 'poe', E['relogio']['dia']]] + noticias.nova(E, f['onde'], sinal_txt, 2, ('frente', fid), ja=ef)
-    if k >= M.FRENTE_PASSOS: ef += [['mundo', 'frentes', fid, 'fim', 'poe', 'desfecho']] + _janela(E, f['onde'], f"{f['nome'][0].upper() + f['nome'][1:]}: {sinal}. Não tem volta.")
+    lw = f['onde'] if f.get('tipo') != 'fio' else ((E['gente'].get(f.get('fio')) or {}).get('lugar') if (E['gente'].get(f.get('fio')) or {}).get('lugar') in E['lugares'] else f['onde'])     # (a etapa do peso) o sinal do fio aparece onde o personagem mora (é lá que o passo mexe), não onde o inimigo está
+    sinal = f['passos'][k - 1]; sinal_txt = f"{sinal[0].upper() + sinal[1:]} {estado.em(E, lw)}" + (f" ({'; '.join(txt)})" if txt else '')
+    ef += [['mundo', 'frentes', fid, 'passo', 'poe', k], ['mundo', 'frentes', fid, 'ult', 'poe', E['relogio']['dia']]] + noticias.nova(E, lw, sinal_txt, 2, ('frente', fid), ja=ef)
+    if k >= M.FRENTE_PASSOS: ef += [['mundo', 'frentes', fid, 'fim', 'poe', 'desfecho']] + (_janela(E, lw, f"{f['nome'][0].upper() + f['nome'][1:]}: {sinal}. Não tem volta.") if f.get('tipo') != 'fio' else [])
     estado.aplica(E, 'frente', ef, onde=f['onde'], texto=f"a frente {fid} ({f['nome']}) anda ao passo {k}: {sinal}")
     if k >= M.FRENTE_PASSOS and f['molde'] == 'guilda':
         try: import rivais; rivais.limpa_da_guilda(E, str(f['dono']).split(':', 1)[1], f.get('alvo'))
         except (ModuleNotFoundError, AttributeError): pass
     if k >= M.FRENTE_PASSOS: _abre_estradas(E, fid)
+    if k >= M.FRENTE_PASSOS:                                # (a etapa do peso) o desfecho do trono vira guerra; o do fio fecha o erro
+        import peso; peso.desfecho(E, fid)
 
 
 def _abre_estradas(E, fid):
@@ -146,14 +167,18 @@ def _abre_estradas(E, fid):
 def barra(E, fid, porque):
     f = todas(E)[fid]
     if f.get('fim'): return
-    estado.aplica(E, 'frente', [['mundo', 'frentes', fid, 'fim', 'poe', 'barrada']] + _janela(E, f['onde'], f"{f['nome'][0].upper() + f['nome'][1:]} acabou: {porque}."), onde=f['onde'], texto=f"a frente {fid} é barrada: {porque}")
+    jan = _janela(E, f['onde'], f"{f['nome'][0].upper() + f['nome'][1:]} acabou: {porque}.") if f.get('tipo') != 'fio' else []      # (a etapa do peso) o fim do relógio do fio não vai à janela do mundo (é segredo)
+    estado.aplica(E, 'frente', [['mundo', 'frentes', fid, 'fim', 'poe', 'barrada']] + jan, onde=f['onde'], texto=f"a frente {fid} é barrada: {porque}")
     _abre_estradas(E, fid)
+    if f.get('tipo') == 'fio':                              # (a etapa do peso) o inimigo do fio caiu: a camada seguinte do inimigo, se houver
+        import fio; fio.inimigo_caiu(E, fid)
 
 
 def recua(E, fid, porque):
     """a missão contra a frente foi cumprida: um passo atrás; no zero (tendo andado), barrada"""
     f = todas(E).get(fid)
     if not f or f.get('fim'): return
+    if f['passo'] <= 0 and f.get('tipo') == 'fio': return  # (a etapa do peso) o relógio do fio no zero fica no zero: o fio só acaba com o inimigo
     if f['passo'] <= 0: return barra(E, fid, porque)       # no zero, a missão a acaba; antes, tira um passo
     estado.aplica(E, 'frente', [['mundo', 'frentes', fid, 'passo', 'soma', -1]], onde=f['onde'], texto=f"a frente {fid} recua um passo: {porque}")
 
@@ -187,7 +212,11 @@ def virada(E):
         rs = estado.sorte(E, f'frente|{fid}|rola|{hoje}'); l = E['lugares'][f['onde']]
         t = sum(rs.randint(1, FR['dado'][1]) for _ in range(FR['dado'][0])) + f['forca']
         contra = FR['contra'] + (l.get('resiste') or 0) + (l.get('guarda') or 0) // FR['resiste_guarda'] - (FR['comeco'] if f['passo'] < 2 else 0)
+        if f['tipo'] == 'fio':
+            import tabelas_fio as TF; contra += TF.CONTRA_MAIS  # (a etapa do peso) o fio anda mais devagar
         if t >= contra: passo(E, fid)
+    import peso
+    if peso.vale(E): peso.espalha(E)                       # (a etapa do peso) a frente que se espalha (o ramo) e o mundo que não fica quieto
 
 
 def limiar_fome(E, lid, dias):
@@ -294,7 +323,7 @@ def conhecidas(E, pid):
         tags = n.get('tags') or []
         if 'frente' in tags and lid in n.get('chegou', {}):
             fid = next((t for t in tags if t in todas(E)), None)
-            if fid: out[fid] = max(out.get(fid, 0), n['dia'])
+            if fid and todas(E)[fid].get('tipo') != 'fio': out[fid] = max(out.get(fid, 0), n['dia'])      # (a etapa do peso) o sinal do fio chega como notícia, mas não vira frente conhecida (o relógio é segredo)
     for c in (E['mundo'].get('oculto') or {}):
         if c.startswith('frente/'): out.setdefault(c.split('/')[1], 0)
     return out
@@ -312,6 +341,7 @@ def diz(E, pid, fid):
 def investigar(E, pid, fid):
     import ato, corpo
     p = estado.presente(E, pid, 'investigar'); f = todas(E).get(fid) or sys.exit(f'não há a frente "{fid}"')
+    if f.get('tipo') == 'fio': sys.exit('isto é do fio: o que se sabe dele sai do `fio.py ver` e do `fio.py investigar`')
     if fid not in conhecidas(E, pid): sys.exit(f'{p["nome"]} não sabe dessa frente (nenhum sinal dela chegou {estado.em(E, p["lugar"])})')
     falta = [c for c in R.INVESTIGA['campos'] if c not in sabe(E, pid, fid)]
     if not falta: sys.exit('já se sabe tudo o que dá para saber dela')

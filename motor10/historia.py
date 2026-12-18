@@ -189,6 +189,42 @@ def _povo_diz(p): return {'humano': 'humano', 'anão': 'anão', 'elfo': 'elfo', 
 def _cat_diz(c): return ['Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária', 'Mítica', 'Primordial'][c]
 
 
+# ---------- (a etapa do peso) a crônica lida: os mestres, as lendas mortas, as casas caídas (o fio do personagem sai daqui; leituras puras) ----------
+import re as _re
+_CATS = {'Épica': 3, 'Única': 4, 'Lendária': 5, 'Mítica': 6}
+
+
+def mestres(cronica):
+    """os mestres ferreiros da crônica ("O mestre X forja Y (Cat)."): [{nome, peca, cat, ano, onde}], na ordem dos anos (os anões da serra não são um mestre)"""
+    out = []
+    for c in cronica or []:
+        m = _re.match(r'O mestre (.+?) forja (.+) \((Épica|Única|Lendária|Mítica)\)\.$', c.get('texto') or '')
+        if m and 'peça' in (c.get('tags') or []): out.append(dict(nome=m.group(1), peca=m.group(2), cat=_CATS[m.group(3)], ano=c['ano'], onde=c.get('onde')))
+    return out
+
+
+def lendas_mortas(cronica):
+    """as lendas mortas da crônica: [{nome, feito, ano, onde, morre, morreu, peca}] (a peça que a lenda fez forjar, se fez)"""
+    L = {}
+    for c in cronica or []:
+        tg = c.get('tags') or []; tx = c.get('texto') or ''
+        if 'lenda' in tg and 'morte' not in tg and 'viva' not in tg:
+            nome = _re.split(r',| (matou|segurou|desceu|fechou|levou|venceu|quebrou|expulsou|achou|curou) ', tx, maxsplit=1)[0].strip()
+            L.setdefault(nome, dict(nome=nome, feito=tx, ano=c['ano'], onde=c.get('onde'), morre=None, morreu=None, peca=None))
+        elif 'lenda' in tg and 'morte' in tg:
+            nome = tx.split(' morre')[0].strip()
+            if nome in L: L[nome].update(morre=c['ano'], morreu=c.get('onde'))
+        elif 'peça' in tg and ' faz forjar ' in tx:
+            nome, _, resto = tx.partition(' faz forjar ')
+            if nome in L: L[nome]['peca'] = resto.rsplit(' (', 1)[0]
+    return [x for x in L.values() if x['morre'] is not None]
+
+
+def casas_caidas(casas):
+    """as casas que caíram (a crônica e o mundo.casas): [(id, registro)], da mais velha para a mais nova"""
+    return sorted(((k, c) for k, c in (casas or {}).items() if not c.get('viva') and c.get('caiu')), key=lambda x: x[1]['caiu'])
+
+
 def exemplo(semente=1):
     """um mapa de exemplo (para olhar a história sem gerar o mundo)"""
     r = random.Random(semente); N = NM.Nomes(r)

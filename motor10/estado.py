@@ -765,6 +765,7 @@ def _um(E, ef):
         if raiz == 'treino_at': return _pessoa_treino(E, pid, p, sub, op, val, ef)       # (a etapa dos atributos) o treino de cada atributo (o uso)
         if campo in PESSOA_DONS or raiz == 'atributos': return _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 3) os dons e o nível
         if campo in PESSOA_CLASSE: return _pessoa_classe(E, pid, p, campo, op, val, ef)      # (a parte 2, fase 4) as classes
+        if raiz == 'afeto': return _pessoa_afeto(E, pid, p, sub, op, val, ef)      # (a etapa do peso) o afeto e o rancor por alguém
         if campo in PESSOA_MAGIA: return _pessoa_magia(E, pid, p, campo, op, val, ef)
         if campo in PESSOA_4B:
             if op != 'poe': return _erro(ef, f'"{campo}" só aceita "poe"')
@@ -1516,6 +1517,39 @@ def _pessoa_classe(E, pid, p, campo, op, val, ef):
     return _erro(ef, 'verbo de classe desconhecido')
 
 
+# ---------- a etapa do peso: o afeto e o rancor (projeto/etapa_peso/DESENHO.md, a parte B; os números no tabelas_lacos.py) ----------
+def _afeto_reg_erro(E, reg):
+    """o registro do afeto de alguém por outro: {a: 0–100, r: 0–100, da: o dia do último fato bom, pago?: o dia da última paga do querer}. None: certo."""
+    import tabelas_lacos as TL
+    if not isinstance(reg, dict) or not all(_int(reg.get(k)) and 0 <= reg[k] <= TL.TETO for k in ('a', 'r')): return f'o afeto é {{a, r}} (de 0 a {TL.TETO} cada), com da e pago (dias)'
+    if any(reg.get(k) is not None and not _int(reg[k]) for k in ('da', 'pago', 'presente')): return 'o dia do último fato bom, da última paga e do último presente são números'
+    return None
+
+
+def _pessoa_afeto(E, pid, p, sub, op, val, ef):
+    """['pessoa', PID, 'afeto.OUTRO', 'soma', {a, r}] (soma no afeto e no rancor, de 0 a 100; o afeto que sobe marca o dia: da) ·
+    ['pessoa', PID, 'afeto.OUTRO', 'poe', {a, r, da, pago} ou None] · ['pessoa', PID, 'afeto.OUTRO', 'pago'|'presente', DIA] (o dia da paga do querer, do presente)"""
+    import tabelas_lacos as TL
+    if not sub or sub == pid or (sub not in E['gente'] and op != 'poe'): return _erro(ef, f"o afeto é por outra pessoa que existe: ['pessoa', id, 'afeto.OUTRO', ...] (veio \"{sub}\")")
+    d = p.setdefault('afeto', {}); r = dict(d.get(sub) or dict(a=0, r=0))
+    if op == 'soma':
+        if not isinstance(val, dict) or not all(_int(val.get(k, 0)) for k in ('a', 'r')): return _erro(ef, "o afeto soma {a: n, r: n}")
+        if val.get('a', 0) > 0: r['da'] = E['relogio']['dia']
+        r['a'] = max(0, min(TL.TETO, r.get('a', 0) + val.get('a', 0))); r['r'] = max(0, min(TL.TETO, r.get('r', 0) + val.get('r', 0)))
+    elif op in ('pago', 'presente'):
+        if not _int(val): return _erro(ef, f'"{op}" é o dia')
+        r[op] = val
+    elif op == 'poe':
+        if val is None: d.pop(sub, None); r = None
+        else:
+            e = _afeto_reg_erro(E, val)
+            if e: return _erro(ef, e)
+            r = copy.deepcopy(val)
+    else: return _erro(ef, 'o afeto aceita soma, poe, pago e presente')
+    if r is not None: d[sub] = r
+    if not d: p.pop('afeto', None)
+
+
 # ---------- a parte 2, fase 3: os dons e o nível (DESENHO 9.1 e 9.5; os números no tabelas_dons.py) ----------
 PESSOA_DONS = ('experiencia', 'pontos', 'dom_raro', 'dons_feito', 'juramento', 'alcunha', 'vicio')
 _TIPO = [None]              # o tipo do evento que o aplica está ensaiando (o ponto de subida sem pontos só no gera, no talento e na entrada)
@@ -2136,7 +2170,8 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
             if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, e)}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] == 'habilidade' and ef[3] == 'aprende' and isinstance(ef[4], dict) and ef[4].get('grau') and tipo not in HAB_GRAU_EVENTOS:
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "a habilidade nasce no Iniciante: o grau ao nascer, só em evento " + ", ".join(HAB_GRAU_EVENTOS) + " (depois, sobe pelo uso)")}')
-        if tipo not in M.NASCE and isinstance(ef, (list, tuple)) and len(ef) > 1 and ef[0] in ('pessoa', 'lugar') and ef[1] == 'nasce':
+        if tipo not in M.NASCE and isinstance(ef, (list, tuple)) and len(ef) > 1 and ef[0] in ('pessoa', 'lugar') and ef[1] == 'nasce' \
+                and not (tipo == 'entrada' and ef[0] == 'pessoa' and len(ef) == 4 and isinstance(ef[3], dict) and ((ef[3].get('marca') or {}).get('fio_de')) and not ef[3].get('moedas')):      # (a etapa do peso) o herdeiro do erro que nasce na entrada (sem prata: a dele sai do lugar)
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "gente e lugar só nascem em evento " + " ou ".join(M.NASCE))}')
         try: e = _um(ensaio, ef)
         except (TypeError, KeyError, IndexError, AttributeError, ValueError) as x: e = _erro(ef, f'efeito malformado ({type(x).__name__})')
@@ -2359,6 +2394,12 @@ def valida(E):
             if p.get(k) is not None:
                 e = _dons_erro(E, p, k, p[k])
                 if e: P.append(f'{n}: {e}')
+        if p.get('afeto') is not None:                      # (a etapa do peso) o afeto e o rancor
+            if not isinstance(p['afeto'], dict): P.append(f'{n}: o afeto é {{OUTRO: {{a, r, da}}}}')
+            else:
+                for q, reg in p['afeto'].items():
+                    e = _afeto_reg_erro(E, reg)
+                    if e or q not in E['gente']: P.append(f'{n}: o afeto por "{q}": {e or "não há essa pessoa"}')
         for k in PESSOA_CLASSE:                             # (a parte 2, fase 4) a classe, a segunda, as fechadas
             if p.get(k) is not None:
                 e = _classe_reg_erro(E, p, k, p[k])

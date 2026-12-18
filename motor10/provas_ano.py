@@ -203,6 +203,10 @@ def provas(n=20, nr=5):
                     f"o mudo perde por calar (a opinião cai, o rival fica com o cliente): {sum(rb['mudo'])} de {nr}; a caixa nunca passou de 7 nem deixou pedido vencido: {sn(rb['caixa_ok'])}; "
                     f"a MESA e o RETOMAR do dia 90: até {max(rb['tam']) / 1000:.1f} KB (a faixa: 22)",
                     all(rb['parado']) and sum(rb['afoito']) >= 0.8 * nr and sum(rb['mudo']) >= 0.6 * nr and rb['caixa_ok'] and max(rb['tam']) <= 22000))
+        try: import provas_peso                             # (a etapa do peso) o PS7: o morador robô, um ano com o peso (o perigo que chega)
+        except ModuleNotFoundError: provas_peso = None
+        if provas_peso:
+            with provas_peso.rascunho(): out.append(provas_peso.ps7(nr))
     return out
 
 

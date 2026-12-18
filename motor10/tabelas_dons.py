@@ -254,6 +254,7 @@ ALCUNHA_VETERANO = 0.5      # os veteranos, com uma, metade das vezes
 ALCUNHAS = {                # os moldes de frase (o script tira o nome do feito; o jogador recusa a boa, a ruim não)
     'obra': ('boa', 'o {agente} da {cat}'), 'masmorra': ('boa', 'o que limpou {lugar}'), 'frente': ('boa', 'Mata-{alvo}'), 'torneio': ('boa', 'o Campeão do Rei'),
     'dragao': ('boa', 'Mata-Serpe'), 'chefe': ('boa', 'Mata-{alvo}'), 'feito': ('boa', '{alcunha}'),
+    'fio': ('boa', 'o Sangue {de}'),         # (a etapa do peso) a quarta camada do fio: o nome do antepassado volta a andar com o personagem
     'furto': ('ruim', 'Mão-Leve'), 'fuga': ('ruim', 'o Pé-de-Vento'), 'guarda': ('ruim', 'o Matador da Guarda'), 'jura': ('ruim', 'o Perjuro'), 'rendeu': ('ruim', 'o que se Rendeu'),
 }
 AGENTE = {'forja': 'Ferreiro', 'couro': 'Coureiro', 'encanto': 'Runeiro', 'alquimia': 'Boticário'}

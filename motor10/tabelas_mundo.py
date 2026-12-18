@@ -120,7 +120,8 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'entrada',       # a parte 2 (projeto/etapa_efeitos/DESENHO.md, 9.5): o evento de entrada de cada fase (`estado.py entrada FASE`: o marco no mundo.oculto, e o que a fase converte; a 1a não converte nada)
            'fala', 'habilidade',       # a parte 2, fase 2 (9.5): o teste de fala no pedido declarado; a habilidade que nasce, sobe, se esquece, a lição, a cópia, o ensino
            'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
-           'classe']        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")
+           'classe',        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")
+           'fio', 'laco']   # a etapa do peso: o fio do personagem (a camada aberta, a investigação, o que o passo do inimigo faz) · os laços com peso (o presente, a paga, a corte, o pedido, a festa, quem vai embora, a traição)
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
@@ -131,7 +132,7 @@ OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia',
                             # (maestria.forja, treino.caça); da etapa da magia: a alquimia e o encanto (sobem pela tabela da forja) e as quatro tradições (sobem pela das armas);
                             # da etapa 4b: a manha, o ofício do ladino (sobe pela das armas)
 MODULOS = ['mercado', 'oficio', 'caca', 'talento', 'magia', 'magia_mundo', 'alquimia', 'encanto', 'maldicao', 'criaturas', 'masmorra', 'manha', 'povos', 'dragoes',
-           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
+           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe', 'fio', 'peso']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
 # os módulos do mundo (o que ainda não existe fica de fora sem quebrar nada: estado.modulos). Cada um pode ter: virada(E) (roda quando o dia vira) · bloco(E, pid, esforco, dorme)
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
@@ -173,7 +174,7 @@ SECOES_MUNDO = ('meta', 'casas', 'reinos', 'cronica', 'frentes', 'guildas', 'mis
 SECOES_LISTA = ('cronica', 'janela')                            # ['mundo', SECAO, 'junta', valor]
 SECOES_UNICAS = ('meta', 'ranking', 'leilao', 'torneio', 'oculto', 'seq')      # um registro só: ['mundo', SECAO, CAMPO, 'poe'|'soma', valor]
 SECOES_GERA = ('casas', 'reinos', 'cronica')                    # só o gerador (ou o Mestre) escreve a história
-FRENTE_TIPOS = ('ameaça', 'ambição', 'falta', 'mistério', 'calamidade', 'nêmesis')
+FRENTE_TIPOS = ('ameaça', 'ambição', 'falta', 'mistério', 'calamidade', 'nêmesis', 'fio')      # (a etapa do peso) o fio: o relógio do inimigo do personagem
 FRENTE_PASSOS = 6           # o relógio da frente: o passo 6 é o desfecho, sem volta
 FRENTE_FINS = ('desfecho', 'barrada')
 MISSAO_TIPOS = ('caça', 'entrega', 'limpar', 'matar', 'escolta', 'investigar')
