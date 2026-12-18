@@ -10853,7 +10853,22 @@
   "entrada/1b": 46,
   "entrada/2": 53,
   "entrada/3": 59,
-  "entrada/atributos": 157
+  "entrada/atributos": 157,
+  "entrada/4": 157,
+  "tortos": [
+   "tres_feras",
+   "tres_noites",
+   "sem_mestre",
+   "tres_covas",
+   "coracao_serpe",
+   "fome_longa",
+   "noite_escura",
+   "mil_blocos",
+   "peste_vivida",
+   "mentira_reino",
+   "morte_volta",
+   "sangue_dado"
+  ]
  },
  "feitos": {
   "laco_nucleo": {
@@ -10890,6 +10905,12 @@
    },
    "lider": "raul",
    "desde": 92
+  }
+ },
+ "classes": {
+  "lamina_mor": {
+   "dono": "drastum",
+   "desde": 157
   }
  }
 }

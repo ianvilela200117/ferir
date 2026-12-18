@@ -97,15 +97,27 @@
    "riposta": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:pelejador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "hilda": {
   "nome": "Hilda",
@@ -179,7 +191,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "nuno": {
   "nome": "Nuno",
@@ -282,12 +316,32 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "leandro": {
   "nome": "Leandro",
@@ -421,7 +475,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herorino": {
   "nome": "Herorino",
@@ -495,7 +571,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "pedro": {
   "nome": "Pedro",
@@ -633,7 +731,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "simao": {
   "nome": "Simão",
@@ -703,6 +823,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "tempera_certa": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:mestre_molde",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "risco_talho": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:mestre_molde",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "memoria": [
@@ -739,7 +877,18 @@
   ],
   "vicios": [
    "olho_fogo"
-  ]
+  ],
+  "classe": {
+   "chave": "mestre_molde",
+   "nome": "o Mestre de Molde",
+   "rar": "Épica",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tome": {
   "nome": "Tomé",
@@ -800,10 +949,11 @@
    "malho_quente": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:malhador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -822,7 +972,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "urko": {
   "nome": "Urko",
@@ -889,6 +1050,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "ajuste_fino": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:curtidor",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -907,7 +1077,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "curtidor",
+   "nome": "o Curtidor",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "graca": {
   "nome": "Graça",
@@ -970,6 +1151,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -988,7 +1187,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "fausto": {
   "nome": "Fausto",
@@ -1052,6 +1262,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1070,7 +1298,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "selina": {
   "nome": "Selina",
@@ -1132,6 +1371,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1150,7 +1407,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "moninho": {
   "nome": "Moninho",
@@ -1226,7 +1494,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "tisso": {
   "nome": "Tisso",
@@ -1299,7 +1589,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "agueda": {
   "nome": "Águeda",
@@ -1370,7 +1682,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "sancho": {
   "nome": "Sancho",
@@ -1445,7 +1779,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "fabio": {
   "nome": "Fábio",
@@ -1513,10 +1869,20 @@
    "mao_rito": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:I:fé",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "corrente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:fé",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1540,6 +1906,21 @@
    "qual": "socorro",
    "santuario": "vale_do_corvo",
    "dia": 129
+  },
+  "classe": {
+   "chave": "I:fé",
+   "nome": "o Romeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "mao_casa"
+   ]
   }
  },
  "nara": {
@@ -1611,6 +1992,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:C:arcano",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1629,7 +2019,23 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "C:arcano",
+   "nome": "o Conjurador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "ps_arc_truque",
+    "ps_trad_mana"
+   ]
+  }
  },
  "ursula": {
   "nome": "Úrsula",
@@ -1695,6 +2101,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "passo_manso": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:esgueiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -1713,7 +2128,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "esgueiro",
+   "nome": "o Esgueiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "isabel": {
   "nome": "Isabel",
@@ -1845,7 +2271,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "alba": {
   "nome": "Alba",
@@ -2083,6 +2531,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2114,7 +2580,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "cosme": {
   "nome": "Cosme",
@@ -2191,6 +2668,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2210,7 +2696,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "hereu": {
   "nome": "Hereu",
@@ -2282,7 +2779,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "crispim": {
   "nome": "Crispim",
@@ -2348,7 +2867,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "bento": {
   "nome": "Bento",
@@ -2415,7 +2956,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "jorarado": {
   "nome": "Jorarado",
@@ -2479,6 +3042,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:malhador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2497,7 +3069,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "jorano": {
   "nome": "Jorano",
@@ -2555,10 +3138,20 @@
    "ajuste_fino": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:I:couro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "reparo": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:couro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2577,7 +3170,22 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "I:couro",
+   "nome": "o Seleiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "mao_correia"
+   ]
+  }
  },
  "teodoro": {
   "nome": "Teodoro",
@@ -2638,10 +3246,20 @@
    "fio_conversa": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:pregoeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2666,7 +3284,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "garcia": {
   "nome": "Garcia",
@@ -2730,6 +3359,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2748,7 +3395,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "prisca": {
   "nome": "Prisca",
@@ -2816,7 +3474,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "neminho": {
   "nome": "Neminho",
@@ -2891,7 +3571,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "mafalda": {
   "nome": "Mafalda",
@@ -2960,10 +3662,20 @@
    "corrente": {
     "grau": 1,
     "marcas": 10,
-    "origem": "livro",
+    "origem": "classe:I:fé",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "mao_rito": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:fé",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -2987,6 +3699,21 @@
    "qual": "socorro",
    "santuario": "varzea_da_nevoa",
    "dia": 129
+  },
+  "classe": {
+   "chave": "I:fé",
+   "nome": "o Romeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "mao_casa"
+   ]
   }
  },
  "tomasia": {
@@ -3055,10 +3782,20 @@
    "mao_rito": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:I:arcano",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "corrente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:arcano",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3077,7 +3814,22 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "I:arcano",
+   "nome": "o Sabedor",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "ps_trad_mana"
+   ]
+  }
  },
  "leonor": {
   "nome": "Leonor",
@@ -3142,10 +3894,20 @@
    "romper_linha": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:I:manha",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "passo_manso": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:manha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3164,7 +3926,22 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "I:manha",
+   "nome": "o Sorrateiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "cara_ninguem"
+   ]
+  }
  },
  "iria": {
   "nome": "Iria",
@@ -3226,18 +4003,20 @@
    "corte_fundo": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:X:fio+haste",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "rasteira": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:X:fio+haste",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3263,7 +4042,24 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "X:fio+haste",
+   "nome": "o Talhador do Pique",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [
+    "mao_dupla"
+   ],
+   "ps": [
+    "cara_briga"
+   ]
+  }
  },
  "madalena": {
   "nome": "Madalena",
@@ -3355,10 +4151,11 @@
    "rasteira": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:X:fio+haste",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "riposta": {
     "grau": 1,
@@ -3367,12 +4164,38 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corte_fundo": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:X:fio+haste",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "X:fio+haste",
+   "nome": "o Talhador do Pique",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [
+    "mao_dupla"
+   ],
+   "ps": [
+    "cara_briga"
+   ]
+  }
  },
  "damiao": {
   "nome": "Damião",
@@ -3504,7 +4327,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "gervasio": {
   "nome": "Gervásio",
@@ -3578,7 +4423,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "valentina": {
   "nome": "Valentina",
@@ -3655,7 +4522,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "inacio": {
   "nome": "Inácio",
@@ -3725,6 +4614,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "paciencia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3767,7 +4674,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "nome": "o Temperador",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "isidoro": {
   "nome": "Isidoro",
@@ -3900,10 +4818,11 @@
    "ajuste_fino": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:curtidor",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -3922,7 +4841,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "curtidor",
+   "nome": "o Curtidor",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "rosareu": {
   "nome": "Rosareu",
@@ -4004,7 +4934,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "estela": {
   "nome": "Estela",
@@ -4067,6 +5019,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4085,7 +5046,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "pascoal": {
   "nome": "Pascoal",
@@ -4148,6 +5120,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4166,7 +5156,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "policarpo": {
   "nome": "Policarpo",
@@ -4244,7 +5245,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "baltasar": {
   "nome": "Baltasar",
@@ -4315,7 +5338,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "zeno": {
   "nome": "Zeno",
@@ -4396,6 +5441,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "benzimento": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:benzedor",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4420,7 +5474,18 @@
    "santuario": "ribeira_da_nevoa",
    "dia": 129
   },
-  "mana": 11
+  "mana": 11,
+  "classe": {
+   "chave": "benzedor",
+   "nome": "o Benzedor",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "rosarado": {
   "nome": "Rosarado",
@@ -4491,7 +5556,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "roma": {
   "nome": "Roma",
@@ -4558,6 +5645,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "corrente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:arcano",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "mao_rito": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:I:arcano",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4576,7 +5681,22 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "I:arcano",
+   "nome": "o Sabedor",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [],
+   "ps": [
+    "ps_trad_mana"
+   ]
+  }
  },
  "justa": {
   "nome": "Justa",
@@ -4648,6 +5768,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "passo_manso": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:esgueiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4666,7 +5795,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "esgueiro",
+   "nome": "o Esgueiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "davi": {
   "nome": "Davi",
@@ -4746,7 +5886,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "gilanado": {
   "nome": "Gilanado",
@@ -4883,6 +6045,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:malhador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -4901,7 +6072,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "branca": {
   "nome": "Branca",
@@ -4978,7 +6160,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "danano": {
   "nome": "Danano",
@@ -5130,7 +6334,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "guiomar": {
   "nome": "Guiomar",
@@ -5206,7 +6432,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "erarina": {
   "nome": "Erarina",
@@ -5276,7 +6524,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "teresa": {
   "nome": "Teresa",
@@ -5341,10 +6611,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "pe_lebre": {
     "grau": 1,
@@ -5353,6 +6624,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5372,7 +6652,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "nome": "o Espreitador",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "serafina": {
   "nome": "Serafina",
@@ -5439,10 +6730,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "picada": {
     "grau": 1,
@@ -5451,6 +6743,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5470,7 +6771,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "nome": "o Espreitador",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "genoveva": {
   "nome": "Genoveva",
@@ -5611,7 +6923,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "rogrin": {
   "nome": "Rogrin",
@@ -5745,6 +7079,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -5763,7 +7115,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "boskul": {
   "nome": "Boskul",
@@ -5911,11 +7274,31 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nicolau": {
   "nome": "Nicolau",
@@ -5990,7 +7373,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herarina": {
   "nome": "Herarina",
@@ -6059,6 +7464,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:malhador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6078,7 +7492,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "gilina": {
   "nome": "Gilina",
@@ -6152,7 +7577,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "tito": {
   "nome": "Tito",
@@ -6292,7 +7739,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "sancha": {
   "nome": "Sancha",
@@ -6354,10 +7823,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "pe_lebre": {
     "grau": 1,
@@ -6366,6 +7836,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6385,7 +7864,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "nome": "o Espreitador",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "vesao": {
   "nome": "Vesão",
@@ -6458,7 +7948,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herado": {
   "nome": "Herado",
@@ -6588,6 +8100,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6606,7 +8127,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "perina": {
   "nome": "Perina",
@@ -6800,6 +8332,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6818,7 +8368,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "elvira": {
   "nome": "Elvira",
@@ -6950,10 +8511,20 @@
    "paciencia": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:temperador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "ler_peca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:temperador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -6972,7 +8543,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "temperador",
+   "nome": "o Temperador",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "joaquim": {
   "nome": "Joaquim",
@@ -7117,7 +8699,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "amaro": {
   "nome": "Amaro",
@@ -7185,7 +8789,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "afonso": {
   "nome": "Afonso",
@@ -7253,10 +8879,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "picada": {
     "grau": 1,
@@ -7265,6 +8892,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7284,7 +8920,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "nome": "o Espreitador",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "benedita": {
   "nome": "Benedita",
@@ -7496,7 +9143,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "louao": {
   "nome": "Louão",
@@ -7562,6 +9231,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -7580,7 +9258,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "celinia": {
   "nome": "Celinia",
@@ -7873,12 +9562,32 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:malhador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_fogo"
   ],
-  "experiencia": 10
+  "experiencia": 10,
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "berareu": {
   "nome": "Berareu",
@@ -8025,7 +9734,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "adelaide": {
   "nome": "Adelaide",
@@ -8184,7 +9915,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "nora": {
   "nome": "Nora",
@@ -8286,10 +10039,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "picada": {
     "grau": 1,
@@ -8298,12 +10052,32 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "nome": "o Espreitador",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "paio": {
   "nome": "Paio",
@@ -8375,7 +10149,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "tania": {
   "nome": "Tânia",
@@ -8440,6 +10236,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "lingua": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -8458,7 +10263,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "erado": {
   "nome": "Erado",
@@ -8598,6 +10414,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -8622,7 +10447,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "dalva": {
   "nome": "Dalva",
@@ -8697,7 +10533,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "eulalia": {
   "nome": "Eulália",
@@ -8762,6 +10620,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:malhador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -8780,7 +10647,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "jorelada": {
   "nome": "Jorelada",
@@ -8848,7 +10726,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "sebastiao": {
   "nome": "Sebastião",
@@ -8917,7 +10817,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "terelao": {
   "nome": "Terelão",
@@ -8991,6 +10913,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:mateiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -9010,7 +10941,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "nome": "o Mateiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "irania": {
   "nome": "Irania",
@@ -9081,7 +11023,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "onofre": {
   "nome": "Onofre",
@@ -9141,10 +11105,20 @@
    "fio_conversa": {
     "grau": 1,
     "marcas": 10,
-    "origem": "mestre",
+    "origem": "classe:pregoeiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -9163,7 +11137,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "felicia": {
   "nome": "Felícia",
@@ -9558,12 +11543,32 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:mateiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "nome": "o Mateiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "ines": {
   "nome": "Inês",
@@ -9637,7 +11642,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "irene": {
   "nome": "Irene",
@@ -9826,10 +11853,11 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:espreitador",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "pe_lebre": {
     "grau": 1,
@@ -9838,6 +11866,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:espreitador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -9857,7 +11894,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "espreitador",
+   "nome": "o Espreitador",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "jordao": {
   "nome": "Jordão",
@@ -10203,10 +12251,20 @@
    "picada": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:monteiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:monteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -10226,7 +12284,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "monteiro",
+   "nome": "o Monteiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "clara": {
   "nome": "Clara",
@@ -10297,7 +12366,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "tropeiro",
+   "nome": "o Tropeiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "lingua": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:tropeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "louinia": {
   "nome": "Louinia",
@@ -10568,7 +12659,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "nororao": {
   "nome": "Nororão",
@@ -10691,12 +12804,32 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:mateiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "mateiro",
+   "nome": "o Mateiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "ferorada": {
   "nome": "Ferorada",
@@ -10769,7 +12902,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "herania": {
   "nome": "Herania",
@@ -10973,7 +13128,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "selelada": {
   "nome": "Selelada",
@@ -11080,16 +13257,37 @@
    "picada": {
     "grau": 1,
     "marcas": 10,
-    "origem": "licao",
+    "origem": "classe:monteiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "faro_trilha": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:monteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "olho_vento",
    "rastro_fresco"
-  ]
+  ],
+  "classe": {
+   "chave": "monteiro",
+   "nome": "o Monteiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "irino": {
   "nome": "Irino",
@@ -11219,6 +13417,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11238,7 +13454,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "grumbo": {
   "nome": "Grumbo",
@@ -11309,7 +13536,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "olimpia": {
   "nome": "Olímpia",
@@ -11386,7 +13635,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "quiteria": {
   "nome": "Quitéria",
@@ -11518,6 +13789,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11536,7 +13825,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nelo": {
   "nome": "Nelo",
@@ -11617,10 +13917,11 @@
    "corte_fundo": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:X:fio+haste",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "manter": {
     "grau": 1,
@@ -11629,12 +13930,38 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "rasteira": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:X:fio+haste",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
    "cabo_comprido",
    "corte_limpo"
-  ]
+  ],
+  "classe": {
+   "chave": "X:fio+haste",
+   "nome": "o Talhador do Pique",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": [],
+   "P": [
+    "mao_dupla"
+   ],
+   "ps": [
+    "cara_briga"
+   ]
+  }
  },
  "magrok": {
   "nome": "Magrok",
@@ -11703,7 +14030,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "bernardo": {
   "nome": "Bernardo",
@@ -11774,7 +14123,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "rolko": {
   "nome": "Rolko",
@@ -11837,6 +14208,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11856,7 +14245,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 1
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "targo": {
   "nome": "Targo",
@@ -11934,6 +14334,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -11953,7 +14371,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tambum": {
   "nome": "Tambum",
@@ -12087,7 +14516,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "vesino": {
   "nome": "Vesino",
@@ -12163,7 +14614,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "erveiro",
+   "nome": "o Erveiro",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "esquenta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:erveiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "mauro": {
   "nome": "Mauro",
@@ -12292,6 +14765,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "fio_conversa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "voz_praca": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pregoeiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -12310,7 +14801,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pregoeiro",
+   "nome": "o Pregoeiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "duarte": {
   "nome": "Duarte",
@@ -12384,7 +14886,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "aurora": {
   "nome": "Aurora",
@@ -12466,7 +14990,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "hurgar": {
   "nome": "Hurgar",
@@ -12555,6 +15101,28 @@
    "qual": "socorro",
    "santuario": "vale_do_corvo",
    "dia": 129
+  },
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
   }
  },
  "lenael": {
@@ -12633,7 +15201,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "mendo": {
   "nome": "Mendo",
@@ -12709,7 +15299,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "jonas": {
   "nome": "Jonas",
@@ -12793,7 +15405,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "braggok": {
   "nome": "Braggok",
@@ -12872,7 +15506,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "iroro": {
   "nome": "Iroro",
@@ -12946,7 +15602,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "rodrigo": {
   "nome": "Rodrigo",
@@ -13029,7 +15707,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "borvin": {
   "nome": "Borvin",
@@ -13106,7 +15806,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "silvia": {
   "nome": "Sílvia",
@@ -13272,7 +15994,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "dora": {
   "nome": "Dora",
@@ -13345,7 +16089,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "laura": {
   "nome": "Laura",
@@ -13422,7 +16188,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "kazzu": {
   "nome": "Kazzu",
@@ -13496,7 +16284,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "kaggul": {
   "nome": "Kaggul",
@@ -13573,7 +16383,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "norado": {
   "nome": "Norado",
@@ -13653,7 +16485,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "raul": {
   "nome": "Raul",
@@ -13753,6 +16607,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -13773,7 +16636,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "caio": {
   "nome": "Caio",
@@ -14100,10 +16974,20 @@
    "mira_firme": {
     "grau": 1,
     "marcas": 10,
-    "origem": "estalo",
+    "origem": "classe:besteiro",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
+   },
+   "pe_lebre": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:besteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -14122,7 +17006,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "besteiro",
+   "nome": "o Besteiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "lesoril": {
   "nome": "Lesoril",
@@ -14202,7 +17097,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "vesanado": {
   "nome": "Vesanado",
@@ -14272,6 +17189,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -14290,7 +17225,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "tarvok": {
   "nome": "Tarvok",
@@ -14366,7 +17312,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "taskar": {
   "nome": "Taskar",
@@ -14442,6 +17410,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -14460,7 +17446,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "roque": {
   "nome": "Roque",
@@ -14538,6 +17535,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -14556,7 +17562,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "flora": {
   "nome": "Flora",
@@ -14632,7 +17649,29 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "guarda_linha",
+   "nome": "o Guarda-Linha",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "bigorna": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:guarda_linha",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  },
  "fupo": {
   "nome": "Fupo",
@@ -14703,6 +17742,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -14721,7 +17769,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "mirys": {
   "nome": "Mirys",
@@ -14846,7 +17905,8 @@
    "Sorte": 51
   },
   "maestria": {
-   "fé": 6
+   "fé": 6,
+   "lança": 4
   },
   "treino": {
    "fé": 500
@@ -14909,6 +17969,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "mira_firme": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:besteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pe_lebre": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:besteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -14940,6 +18018,17 @@
    "qual": "socorro",
    "santuario": "vale_do_corvo",
    "dia": 129
+  },
+  "classe": {
+   "chave": "besteiro",
+   "nome": "o Besteiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
   }
  },
  "ernesto": {
@@ -14962,7 +18051,8 @@
    "Sorte": 48
   },
   "maestria": {
-   "fé": 6
+   "fé": 6,
+   "lança": 4
   },
   "treino": {
    "fé": 500
@@ -15029,6 +18119,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "golpe_voto": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:fiel",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "penhor": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:fiel",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15052,6 +18160,17 @@
    "qual": "socorro",
    "santuario": "ribeira_da_nevoa",
    "dia": 129
+  },
+  "classe": {
+   "chave": "fiel",
+   "nome": "o Fiel do Santuário",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": "lamina",
+   "apagada": null,
+   "linha": []
   }
  },
  "aemine": {
@@ -15074,7 +18193,8 @@
    "Sorte": 58
   },
   "maestria": {
-   "machado": 6
+   "machado": 6,
+   "lança": 4
   },
   "treino": {
    "machado": 500
@@ -15121,6 +18241,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15147,7 +18285,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "aerion": {
   "nome": "Aerion",
@@ -15169,7 +18318,8 @@
    "Sorte": 59
   },
   "maestria": {
-   "fé": 6
+   "fé": 6,
+   "adaga": 4
   },
   "treino": {
    "fé": 500
@@ -15232,6 +18382,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "mira_firme": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:besteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "pe_lebre": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:besteiro",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15263,6 +18431,17 @@
    "qual": "socorro",
    "santuario": "ribeira_da_nevoa",
    "dia": 129
+  },
+  "classe": {
+   "chave": "besteiro",
+   "nome": "o Besteiro",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
   }
  },
  "mushag": {
@@ -15285,7 +18464,8 @@
    "Sorte": 51
   },
   "maestria": {
-   "lança": 6
+   "lança": 6,
+   "arco": 4
   },
   "treino": {
    "lança": 500
@@ -15334,6 +18514,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15360,7 +18558,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "quirino": {
   "nome": "Quirino",
@@ -15382,7 +18591,8 @@
    "Sorte": 53
   },
   "maestria": {
-   "espada": 6
+   "espada": 6,
+   "arco": 4
   },
   "treino": {
    "espada": 500
@@ -15432,6 +18642,24 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   },
+   "vigilia": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "classe:anteparo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15458,7 +18686,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "anteparo",
+   "nome": "o Anteparo",
+   "rar": "Incomum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "louado": {
   "nome": "Louado",
@@ -15688,7 +18927,8 @@
    "Sorte": 50
   },
   "maestria": {
-   "martelo": 6
+   "martelo": 6,
+   "arco": 4
   },
   "treino": {
    "martelo": 500
@@ -15741,12 +18981,13 @@
   "rival": true,
   "habilidades": {
    "teima": {
-    "grau": 2,
-    "marcas": 30,
-    "origem": "licao",
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:lamina_mor",
     "desde": 53,
     "dia_grau": null,
-    "feitos": []
+    "feitos": [],
+    "classe": true
    },
    "tranco": {
     "grau": 3,
@@ -15755,6 +18996,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "riposta": {
+    "grau": 2,
+    "marcas": 30,
+    "origem": "classe:lamina_mor",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15781,7 +19031,18 @@
     "tipo": "torneio",
     "onde": "vale_do_corvo"
    }
-  ]
+  ],
+  "classe": {
+   "chave": "lamina_mor",
+   "nome": "a Lâmina-Mor",
+   "rar": "Única",
+   "desde": 157,
+   "via": "medida",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  },
  "nynena": {
   "nome": "Nynena",
@@ -15803,7 +19064,8 @@
    "Sorte": 51
   },
   "maestria": {
-   "martelo": 8
+   "martelo": 8,
+   "adaga": 4
   },
   "treino": {
    "martelo": 1500
@@ -15857,6 +19119,15 @@
     "desde": 53,
     "dia_grau": null,
     "feitos": []
+   },
+   "sanha": {
+    "grau": 3,
+    "marcas": 80,
+    "origem": "classe:sanhudo",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "vicios": [
@@ -15883,7 +19154,18 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "sanhudo",
+   "nome": "o Sanhudo",
+   "rar": "Rara",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": "nao_recua",
+   "apagada": null,
+   "linha": []
+  }
  },
  "chefe_sara": {
   "nome": "Sara",
@@ -16098,6 +19380,39 @@
     "Vigor": 3,
     "Percepção": 7,
     "Sabedoria": 1
+   },
+   "vistos": {
+    "obras": 47,
+    "viagens": 11,
+    "vendas": 10,
+    "colheitas": 14,
+    "saidas_ermo": 1,
+    "servicos": 3,
+    "lutas": 1
+   },
+   "vistos_ev": 12493,
+   "ofertas": {
+    "malhador": {
+     "dia": 157,
+     "pronta": true,
+     "segunda": false
+    }
+   },
+   "missoes": {
+    "filipa": {
+     "tipo": "segredo",
+     "prazo": 91,
+     "dureza": 2,
+     "paga": 25,
+     "segredo": true,
+     "n": 4,
+     "cat": 1,
+     "sorte": 0.4779348826303732,
+     "alvo": "ruinas_da_garca_2",
+     "dia": 157,
+     "ate": 248,
+     "abates0": 1
+    }
    }
   },
   "carga": {
@@ -16230,6 +19545,28 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "classe": {
+   "chave": "pelejador",
+   "nome": "o Pelejador",
+   "rar": "Comum",
+   "desde": 157,
+   "via": "entrada",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  },
+  "habilidades": {
+   "riposta": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:pelejador",
+    "desde": 157,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
+   }
+  }
  }
 }

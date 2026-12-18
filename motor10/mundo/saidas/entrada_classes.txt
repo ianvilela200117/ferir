@@ -1,0 +1,26 @@
+A ENTRADA DAS CLASSES (a fase 4) · Dia 157 · semente 5
+
+O catálogo deste mundo: 956 classes (calculadas na hora; nada gravado além do que mudou).
+A gente viva (nomeados e rivais): 187; com classe 145 (77.5%) · sem classe 42
+Por raridade: Comum 99 (52.9%) · Incomum 33 (17.6%) · Rara 11 (5.9%) · Épica 1 (0.5%) · Única 1 (0.5%)
+Por classe: a Lâmina-Mor 1, o Mestre de Molde 1, o Espreitador 6, o Talhador do Pique 3, o Fiel do Santuário 1, o Sanhudo 1, o Pregoeiro 11, o Anteparo 9, o Besteiro 3, o Romeiro 2, o Temperador 2, o Sabedor 2, o Monteiro 2, o Seleiro 1, o Sorrateiro 1, o Guarda-Linha 26, o Pelejador 20, o Tropeiro 19, o Erveiro 19, o Malhador 6, o Mateiro 3, o Curtidor 2, o Esgueiro 2, o Conjurador 1, o Benzedor 1
+
+O PERSONAGEM: Ferord · a mão: peso Iniciante, forja Treinado, coleta Iniciante, comércio Iniciante
+O trabalho visto até hoje (lido do registro): colheitas 14, lutas de verdade vencidas 1, obras rematadas 47, saídas ao ermo com rastro 1, serviços 3, viagens de negócio com lucro 10, viagens 11; bancada de forja 321 blocos
+
+O QUE AS CHAVES DELE JÁ FECHAM (a oferta; nada entra sem o "aceito"):
+  O MUNDO RECONHECE. O Malhador (Comum): `classe.py ver` diz o que dá, o que custa e o que deixa
+  UM PEDIDO DE CONFIANÇA. Filipa confia em você e pede: guardar um segredo que lhe confia e trazê-lo de volta na hora certa (até o Dia 248; paga 25 de prata)
+  O Malhador (Comum, da forja)
+  Dá: O Malho Quente (habilidade, no Iniciante: cada bloco seguido na mesma obra, no dia, esquenta 1; a obra que fecha quente ganha prumo igual a metade do calor (outro ato no meio, ou a noite, esfria)) · O Olho de Oficina (passiva: lê à vista a categoria e a durabilidade de uma peça) · A Mão de Vila (passiva: o conserto devolve 7 por bloco, não 5 (com a ferramenta de mão de reparo, vale o maior))
+  Custa: fraqueza: longe de um lugar de povo, o conserto rende a metade e o Malho não esquenta
+  (a) aceito: `classe.py aceita malhador` · (b) agora não: `classe.py recusa malhador` (a oferta volta em 28 dias)
+
+O que a mão dele já abre e o que falta (o Mestre; à mesa vai só a pista):
+  o Guarda-Linha (Comum): falta o trabalho visto: 30 dias de guarda (0) ou 5 lutas defendendo um lugar de povo (0) ou 8 lutas de verdade vencidas (1)
+  o Erveiro (Comum): falta o trabalho visto: 20 colheitas (14) ou 10 tratamentos (0)
+  o Temperador (Incomum): falta o exame: a obra-mestra: uma peça Incomum ou melhor, com efeito, que ele forjou, mostrada a quem tem a mão de Mestre
+
+Os feitos tortos deste mundo (SÓ O MESTRE): tres_feras, tres_noites, sem_mestre, tres_covas, coracao_serpe, fome_longa, noite_escura, mil_blocos, peste_vivida, mentira_reino, morte_volta, sangue_dado
+
+O evento: #12492 (346 efeitos). O estado: inteiro.
