@@ -314,3 +314,7 @@ O `luta.py` só chama a magia numa luta com magia (`S['magia']`). Os consertos d
 (b) A lança fica 2d8 (a régua do grau 2 aceita +8,4 como exceção escrita) e a M2 fica como está (medido 41%, 26%, 16%).
 (c) A lança sobe pela queima (a ferida que ela abre queima como a Brasa, um filete que soma) e a M2 se mede de novo na construção.
 **Recomendo (a):** a régua manda em tudo (a decisão 1) e a magia deve mudar a luta (o pedido 24); o item continua decidindo (M4 a M7 passam), e o mago de longe empatar com o guerreiro de amuleto é o que um lançador de verdade deve conseguir. A meta só muda com a palavra do jogador: por isso a pergunta.
+
+## 10. As respostas do jogador (Dia 157, fora do jogo)
+**1a · 2a · 3a**, as três recomendadas: o preço do grau 5 em três moedas fora da luta (o núcleo Lendário ou maior, um décimo da vida do povo em anos, ou a Mana máxima à metade por 28 dias; na luta, 10 de Mana); o Modo Rubro e a Jura do Sangue param no grau 4 (no grau 5 o sangue paga só os 10 de Mana); a lança de fogo sobe para 2d10 e a M2 abre para 30–55% · 12–30% · 4–20%.
+A construção da 5b começa depois da 5a (as duas mexem no `luta.py`).
