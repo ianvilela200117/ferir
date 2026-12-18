@@ -1,0 +1,12 @@
+A ENTRADA DA MAGIA DE GRAU 5 (SÓ O MESTRE: o jogador sabe que a magia de grau 5 existe e que ninguém vivo a ensina; onde estão os escritos, ele descobre por boato, pelo `ler` ou achando)
+Dia 157, evento 12497. O marco: mundo.oculto['entrada/magia5'].
+
+OS CINCO ESCRITOS (Únicos, um feitiço cada; a semente escolheu qual vai a qual lugar):
+  i0871 o Livro da Chuva de Brasa (Único; ensina a Chuva de Brasa, arcano): a câmara do tesouro, no Covil dos Sinos (covil_dos_sinos_3; o covil da calamidade)
+  i0872 o Códice da Hora Parada (Único; ensina a Hora Parada, arcano): a sala do senhor, nas Ruínas do Urso (ruinas_do_urso_34; o fundo da masmorra mais funda)
+  i0873 a Ladainha do Chamado de Volta (Único; ensina o Chamado de Volta, fé): a câmara do túmulo, na Cripta dos Vericor (cripta_dos_vericor_8; o túmulo da crônica)
+  i0874 a Casca do Ermo em Armas (Único; ensina o Ermo em Armas, verde): a câmara do túmulo, na Cripta dos Miraves (cripta_dos_miraves_3; o túmulo da crônica)
+  i0875 o Rol da Dívida Passada (Único; ensina a Dívida Passada, pacto): a sala do senhor, nas Ruínas da Garça (ruinas_da_garca_35; o fundo de outra masmorra)
+
+QUEM SABE UM GRAU 5: ninguém (como o desenho manda).
+A PORTA (quem acha um escrito): a mão Lendária na tradição e o feito de tradição (o Mestre põe marca.feito5_TRADICAO); 486 blocos de estudo, vezes o talento.

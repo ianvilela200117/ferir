@@ -1,5 +1,5 @@
 {
- "seq": 870,
+ "seq": 875,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -16895,6 +16895,91 @@
    "dia": 156,
    "teto_efeitos": 4,
    "id": "i0870",
+   "uso": null
+  },
+  "i0871": {
+   "tipo": "escrito",
+   "feiticos": [
+    "chuva-de-brasa"
+   ],
+   "nome": "o Livro da Chuva de Brasa",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 4,
+   "historia": [],
+   "dono": null,
+   "onde": "covil_dos_sinos_3",
+   "id": "i0871",
+   "uso": null
+  },
+  "i0872": {
+   "tipo": "escrito",
+   "feiticos": [
+    "hora-parada"
+   ],
+   "nome": "o Códice da Hora Parada",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 4,
+   "historia": [],
+   "dono": null,
+   "onde": "ruinas_do_urso_34",
+   "id": "i0872",
+   "uso": null
+  },
+  "i0873": {
+   "tipo": "escrito",
+   "feiticos": [
+    "chamado-de-volta"
+   ],
+   "nome": "a Ladainha do Chamado de Volta",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 4,
+   "historia": [],
+   "dono": null,
+   "onde": "cripta_dos_vericor_8",
+   "id": "i0873",
+   "uso": null
+  },
+  "i0874": {
+   "tipo": "escrito",
+   "feiticos": [
+    "ermo-em-armas"
+   ],
+   "nome": "a Casca do Ermo em Armas",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 4,
+   "historia": [],
+   "dono": null,
+   "onde": "cripta_dos_miraves_3",
+   "id": "i0874",
+   "uso": null
+  },
+  "i0875": {
+   "tipo": "escrito",
+   "feiticos": [
+    "dívida-passada"
+   ],
+   "nome": "o Rol da Dívida Passada",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 4,
+   "historia": [],
+   "dono": null,
+   "onde": "ruinas_da_garca_35",
+   "id": "i0875",
    "uso": null
   }
  },
