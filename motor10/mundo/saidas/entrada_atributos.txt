@@ -1,0 +1,33 @@
+A ENTRADA DOS ATRIBUTOS · Dia 157 · semente 5
+
+A gente: 198 pessoas ganharam os seis novos (34 + 2d10 pelo dado do mundo, chave por pessoa; +10 nos dois do papel; os pontos do nível pelo molde dos novos). Os seis de antes não mudaram em ninguém (o personagem só ganha o uso, abaixo).
+
+O PERSONAGEM: Ferord (o berço: ferreiro, que puxa Inteligência e Sabedoria)
+Os seis novos ao nascer: Inteligência 53 (dado 43, berço +10) · Sabedoria 57 (dado 47, berço +10) · Carisma 45 (dado 45) · Astúcia 52 (dado 52) · Empatia 48 (dado 48) · Sorte 38 (dado 38)
+
+O USO RETROATIVO (o que os dias vividos deram, lido do registro de eventos; a mesma régua de custo):
+  a bancada: Força 271, Vigor 271, Percepção 271
+  a coleta: Vigor 45, Percepção 45, Sabedoria 45
+  a escolha: Inteligência 20
+  a estrada: Vigor 72, Percepção 72, Sabedoria 72
+  o estudo: Inteligência 10, Empatia 10
+  a luta: Força 4, Vigor 4, Vontade 4
+  o negócio: Carisma 39, Astúcia 39
+  o teste: Força 45, Vontade 4, Afinidade 33
+  o treino: Força 22, Vigor 22, Vontade 22
+
+Atributo por atributo (de onde veio cada ponto):
+  Força 68 → 69: treino 342 (271 a bancada, 4 a luta, 45 o teste, 22 o treino); os pontos custaram 209; sobra 133 de 224 para o próximo
+  Agilidade 50 → 50: treino 0; nenhum ponto; sobra 0 de 60 para o próximo
+  Vigor 57 → 60: treino 414 (271 a bancada, 45 a coleta, 72 a estrada, 4 a luta, 22 o treino); os pontos custaram 97, 104, 112; sobra 101 de 120 para o próximo
+  Vontade 50 → 50: treino 30 (4 a luta, 4 o teste, 22 o treino); nenhum ponto; sobra 30 de 60 para o próximo
+  Percepção 45 → 52: treino 388 (271 a bancada, 45 a coleta, 72 a estrada); os pontos custaram 42, 45, 49, 52, 56, 60, 64; sobra 20 de 69 para o próximo
+  Afinidade 75 → 75: treino 33 (33 o teste); nenhum ponto; sobra 33 de 339 para o próximo
+  Inteligência 53 → 53: treino 30 (20 a escolha, 10 o estudo); nenhum ponto; sobra 30 de 74 para o próximo
+  Sabedoria 57 → 58: treino 117 (45 a coleta, 72 a estrada); os pontos custaram 97; sobra 20 de 104 para o próximo
+  Carisma 45 → 45: treino 39 (39 o negócio); nenhum ponto; sobra 39 de 42 para o próximo
+  Astúcia 52 → 52: treino 39 (39 o negócio); nenhum ponto; sobra 39 de 69 para o próximo
+  Empatia 48 → 48: treino 10 (10 o estudo); nenhum ponto; sobra 10 de 52 para o próximo
+  Sorte 38 → 38: treino 0; nenhum ponto; sobra 0 de 26 para o próximo
+
+O evento: #12491 (1205 efeitos). O estado: inteiro.

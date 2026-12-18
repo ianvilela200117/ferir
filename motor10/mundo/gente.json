@@ -10,7 +10,13 @@
    "Vigor": 77,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 50,
+   "Carisma": 57,
+   "Astúcia": 55,
+   "Empatia": 44,
+   "Sorte": 43
   },
   "maestria": {
    "espada": 4
@@ -112,7 +118,13 @@
    "Vigor": 77,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 44,
+   "Carisma": 58,
+   "Astúcia": 47,
+   "Empatia": 43,
+   "Sorte": 44
   },
   "maestria": {
    "espada": 2
@@ -180,7 +192,13 @@
    "Vigor": 86,
    "Vontade": 56,
    "Percepção": 56,
-   "Afinidade": 43
+   "Afinidade": 43,
+   "Inteligência": 47,
+   "Sabedoria": 59,
+   "Carisma": 51,
+   "Astúcia": 45,
+   "Empatia": 42,
+   "Sorte": 48
   },
   "maestria": {
    "espada": 4,
@@ -282,7 +300,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 49,
+   "Carisma": 40,
+   "Astúcia": 44,
+   "Empatia": 49,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {},
@@ -344,7 +368,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 42,
+   "Sabedoria": 59,
+   "Carisma": 48,
+   "Astúcia": 58,
+   "Empatia": 45,
+   "Sorte": 44
   },
   "maestria": {
    "lança": 2
@@ -404,7 +434,13 @@
    "Vigor": 77,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 59,
+   "Carisma": 43,
+   "Astúcia": 61,
+   "Empatia": 49,
+   "Sorte": 49
   },
   "maestria": {
    "lança": 2
@@ -472,7 +508,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 44,
+   "Sabedoria": 50,
+   "Carisma": 54,
+   "Astúcia": 47,
+   "Empatia": 59,
+   "Sorte": 52
   },
   "maestria": {},
   "treino": {},
@@ -535,7 +577,13 @@
    "Vigor": 77,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 58,
+   "Carisma": 52,
+   "Astúcia": 55,
+   "Empatia": 38,
+   "Sorte": 46
   },
   "maestria": {
    "lança": 2
@@ -598,7 +646,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 64,
+   "Sabedoria": 60,
+   "Carisma": 44,
+   "Astúcia": 51,
+   "Empatia": 45,
+   "Sorte": 42
   },
   "maestria": {
    "forja": 6,
@@ -698,7 +752,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 55,
+   "Sabedoria": 48,
+   "Carisma": 37,
+   "Astúcia": 41,
+   "Empatia": 53,
+   "Sorte": 47
   },
   "maestria": {
    "forja": 4,
@@ -775,7 +835,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 36
+   "Afinidade": 36,
+   "Inteligência": 62,
+   "Sabedoria": 47,
+   "Carisma": 51,
+   "Astúcia": 42,
+   "Empatia": 43,
+   "Sorte": 50
   },
   "maestria": {
    "couro": 4
@@ -854,7 +920,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 41,
+   "Sabedoria": 54,
+   "Carisma": 61,
+   "Astúcia": 51,
+   "Empatia": 41,
+   "Sorte": 45
   },
   "maestria": {
    "comércio": 4
@@ -929,7 +1001,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 40,
+   "Sabedoria": 46,
+   "Carisma": 57,
+   "Astúcia": 59,
+   "Empatia": 38,
+   "Sorte": 46
   },
   "maestria": {
    "comércio": 4
@@ -1005,7 +1083,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 42,
+   "Sabedoria": 46,
+   "Carisma": 47,
+   "Astúcia": 49,
+   "Empatia": 42,
+   "Sorte": 51
   },
   "maestria": {
    "comércio": 4
@@ -1079,7 +1163,13 @@
    "Vigor": 55,
    "Vontade": 51,
    "Percepção": 48,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 41,
+   "Sabedoria": 53,
+   "Carisma": 58,
+   "Astúcia": 40,
+   "Empatia": 51,
+   "Sorte": 47
   },
   "maestria": {
    "comércio": 2,
@@ -1149,7 +1239,13 @@
    "Vigor": 57,
    "Vontade": 53,
    "Percepção": 50,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 42,
+   "Sabedoria": 39,
+   "Carisma": 50,
+   "Astúcia": 43,
+   "Empatia": 55,
+   "Sorte": 45
   },
   "maestria": {
    "comércio": 2,
@@ -1216,7 +1312,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 46,
+   "Carisma": 55,
+   "Astúcia": 42,
+   "Empatia": 49,
+   "Sorte": 43
   },
   "maestria": {
    "comércio": 2,
@@ -1281,7 +1383,13 @@
    "Vigor": 55,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 46,
+   "Sabedoria": 52,
+   "Carisma": 44,
+   "Astúcia": 38,
+   "Empatia": 59,
+   "Sorte": 37
   },
   "maestria": {
    "cura": 2,
@@ -1350,7 +1458,13 @@
    "Vigor": 71,
    "Vontade": 79,
    "Percepção": 53,
-   "Afinidade": 54
+   "Afinidade": 54,
+   "Inteligência": 52,
+   "Sabedoria": 51,
+   "Carisma": 46,
+   "Astúcia": 48,
+   "Empatia": 56,
+   "Sorte": 43
   },
   "maestria": {
    "fé": 4,
@@ -1439,7 +1553,13 @@
    "Vigor": 58,
    "Vontade": 71,
    "Percepção": 58,
-   "Afinidade": 77
+   "Afinidade": 77,
+   "Inteligência": 50,
+   "Sabedoria": 57,
+   "Carisma": 42,
+   "Astúcia": 49,
+   "Empatia": 50,
+   "Sorte": 44
   },
   "maestria": {
    "arcano": 4
@@ -1522,7 +1642,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 69,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 53,
+   "Sabedoria": 47,
+   "Carisma": 51,
+   "Astúcia": 61,
+   "Empatia": 43,
+   "Sorte": 62
   },
   "maestria": {
    "manha": 4,
@@ -1600,7 +1726,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 51,
+   "Sabedoria": 55,
+   "Carisma": 45,
+   "Astúcia": 45,
+   "Empatia": 46,
+   "Sorte": 42
   },
   "maestria": {},
   "treino": {},
@@ -1657,7 +1789,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 43,
+   "Sabedoria": 45,
+   "Carisma": 61,
+   "Astúcia": 51,
+   "Empatia": 59,
+   "Sorte": 43
   },
   "maestria": {
    "comércio": 2,
@@ -1720,7 +1858,13 @@
    "Vigor": 87,
    "Vontade": 56,
    "Percepção": 56,
-   "Afinidade": 43
+   "Afinidade": 43,
+   "Inteligência": 43,
+   "Sabedoria": 49,
+   "Carisma": 64,
+   "Astúcia": 55,
+   "Empatia": 44,
+   "Sorte": 46
   },
   "maestria": {
    "espada": 6
@@ -1811,7 +1955,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 56,
+   "Carisma": 41,
+   "Astúcia": 47,
+   "Empatia": 61,
+   "Sorte": 48
   },
   "maestria": {},
   "treino": {},
@@ -1871,7 +2021,13 @@
    "Vigor": 78,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 58,
+   "Carisma": 51,
+   "Astúcia": 50,
+   "Empatia": 41,
+   "Sorte": 39
   },
   "maestria": {
    "espada": 4,
@@ -1971,7 +2127,13 @@
    "Vigor": 86,
    "Vontade": 56,
    "Percepção": 56,
-   "Afinidade": 43
+   "Afinidade": 43,
+   "Inteligência": 47,
+   "Sabedoria": 52,
+   "Carisma": 57,
+   "Astúcia": 47,
+   "Empatia": 42,
+   "Sorte": 40
   },
   "maestria": {
    "espada": 4,
@@ -2061,7 +2223,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 48,
+   "Carisma": 45,
+   "Astúcia": 40,
+   "Empatia": 55,
+   "Sorte": 44
   },
   "maestria": {
    "cura": 2,
@@ -2127,7 +2295,13 @@
    "Vigor": 76,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 40,
+   "Sabedoria": 57,
+   "Carisma": 44,
+   "Astúcia": 51,
+   "Empatia": 51,
+   "Sorte": 50
   },
   "maestria": {
    "lança": 2
@@ -2187,7 +2361,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 41,
+   "Sabedoria": 52,
+   "Carisma": 48,
+   "Astúcia": 59,
+   "Empatia": 36,
+   "Sorte": 41
   },
   "maestria": {
    "lança": 2
@@ -2248,7 +2428,13 @@
    "Vigor": 77,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 53,
+   "Sabedoria": 55,
+   "Carisma": 49,
+   "Astúcia": 36,
+   "Empatia": 41,
+   "Sorte": 47
   },
   "maestria": {
    "forja": 4,
@@ -2324,7 +2510,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 57,
+   "Sabedoria": 47,
+   "Carisma": 46,
+   "Astúcia": 51,
+   "Empatia": 50,
+   "Sorte": 41
   },
   "maestria": {
    "couro": 4
@@ -2398,7 +2590,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 51,
+   "Sabedoria": 40,
+   "Carisma": 58,
+   "Astúcia": 50,
+   "Empatia": 49,
+   "Sorte": 48
   },
   "maestria": {
    "comércio": 4
@@ -2481,7 +2679,13 @@
    "Vigor": 55,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 47,
+   "Sabedoria": 43,
+   "Carisma": 55,
+   "Astúcia": 61,
+   "Empatia": 48,
+   "Sorte": 49
   },
   "maestria": {
    "comércio": 4
@@ -2557,7 +2761,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 46,
+   "Carisma": 53,
+   "Astúcia": 42,
+   "Empatia": 49,
+   "Sorte": 39
   },
   "maestria": {
    "comércio": 2,
@@ -2619,7 +2829,13 @@
    "Vigor": 56,
    "Vontade": 52,
    "Percepção": 49,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 43,
+   "Sabedoria": 54,
+   "Carisma": 46,
+   "Astúcia": 43,
+   "Empatia": 54,
+   "Sorte": 42
   },
   "maestria": {
    "cura": 2,
@@ -2688,7 +2904,13 @@
    "Vigor": 69,
    "Vontade": 76,
    "Percepção": 52,
-   "Afinidade": 53
+   "Afinidade": 53,
+   "Inteligência": 44,
+   "Sabedoria": 56,
+   "Carisma": 49,
+   "Astúcia": 44,
+   "Empatia": 55,
+   "Sorte": 43
   },
   "maestria": {
    "fé": 4,
@@ -2778,7 +3000,13 @@
    "Vigor": 62,
    "Vontade": 76,
    "Percepção": 62,
-   "Afinidade": 84
+   "Afinidade": 84,
+   "Inteligência": 52,
+   "Sabedoria": 57,
+   "Carisma": 37,
+   "Astúcia": 43,
+   "Empatia": 40,
+   "Sorte": 46
   },
   "maestria": {
    "arcano": 4
@@ -2862,7 +3090,13 @@
    "Vigor": 63,
    "Vontade": 51,
    "Percepção": 67,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 44,
+   "Sabedoria": 52,
+   "Carisma": 50,
+   "Astúcia": 60,
+   "Empatia": 42,
+   "Sorte": 50
   },
   "maestria": {
    "manha": 4,
@@ -2943,7 +3177,13 @@
    "Vigor": 78,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 53,
+   "Sabedoria": 52,
+   "Carisma": 57,
+   "Astúcia": 51,
+   "Empatia": 49,
+   "Sorte": 42
   },
   "maestria": {
    "espada": 4,
@@ -3036,7 +3276,13 @@
    "Vigor": 77,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 43,
+   "Sabedoria": 60,
+   "Carisma": 63,
+   "Astúcia": 47,
+   "Empatia": 42,
+   "Sorte": 42
   },
   "maestria": {
    "espada": 4,
@@ -3139,7 +3385,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 44,
+   "Sabedoria": 53,
+   "Carisma": 44,
+   "Astúcia": 48,
+   "Empatia": 57,
+   "Sorte": 49
   },
   "maestria": {},
   "treino": {},
@@ -3196,7 +3448,13 @@
    "Vigor": 77,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 59,
+   "Carisma": 45,
+   "Astúcia": 56,
+   "Empatia": 40,
+   "Sorte": 42
   },
   "maestria": {
    "lança": 2
@@ -3259,7 +3517,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 48,
+   "Carisma": 40,
+   "Astúcia": 55,
+   "Empatia": 48,
+   "Sorte": 49
   },
   "maestria": {
    "lança": 2
@@ -3327,7 +3591,13 @@
    "Vigor": 52,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 39,
+   "Sabedoria": 49,
+   "Carisma": 47,
+   "Astúcia": 45,
+   "Empatia": 52,
+   "Sorte": 41
   },
   "maestria": {
    "cura": 2,
@@ -3398,7 +3668,13 @@
    "Vigor": 80,
    "Vontade": 54,
    "Percepção": 54,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 53,
+   "Sabedoria": 51,
+   "Carisma": 45,
+   "Astúcia": 41,
+   "Empatia": 46,
+   "Sorte": 40
   },
   "maestria": {
    "forja": 4,
@@ -3504,7 +3780,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 45,
+   "Sabedoria": 50,
+   "Carisma": 40,
+   "Astúcia": 48,
+   "Empatia": 58,
+   "Sorte": 58
   },
   "maestria": {},
   "treino": {},
@@ -3565,7 +3847,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 59,
+   "Sabedoria": 46,
+   "Carisma": 49,
+   "Astúcia": 45,
+   "Empatia": 40,
+   "Sorte": 46
   },
   "maestria": {
    "couro": 4
@@ -3647,7 +3935,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 36,
+   "Carisma": 58,
+   "Astúcia": 36,
+   "Empatia": 56,
+   "Sorte": 45
   },
   "maestria": {
    "comércio": 2,
@@ -3723,7 +4017,13 @@
    "Vigor": 55,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 45,
+   "Sabedoria": 48,
+   "Carisma": 58,
+   "Astúcia": 53,
+   "Empatia": 43,
+   "Sorte": 44
   },
   "maestria": {
    "comércio": 4
@@ -3798,7 +4098,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 44,
+   "Sabedoria": 47,
+   "Carisma": 57,
+   "Astúcia": 60,
+   "Empatia": 45,
+   "Sorte": 44
   },
   "maestria": {
    "comércio": 4
@@ -3873,7 +4179,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 53,
+   "Carisma": 62,
+   "Astúcia": 39,
+   "Empatia": 56,
+   "Sorte": 45
   },
   "maestria": {
    "comércio": 2,
@@ -3945,7 +4257,13 @@
    "Vigor": 55,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 47,
+   "Sabedoria": 61,
+   "Carisma": 45,
+   "Astúcia": 45,
+   "Empatia": 52,
+   "Sorte": 47
   },
   "maestria": {
    "cura": 2,
@@ -4010,7 +4328,13 @@
    "Vigor": 72,
    "Vontade": 80,
    "Percepção": 53,
-   "Afinidade": 55
+   "Afinidade": 55,
+   "Inteligência": 49,
+   "Sabedoria": 53,
+   "Carisma": 43,
+   "Astúcia": 46,
+   "Empatia": 52,
+   "Sorte": 43
   },
   "maestria": {
    "fé": 4,
@@ -4109,7 +4433,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 44,
+   "Sabedoria": 46,
+   "Carisma": 49,
+   "Astúcia": 43,
+   "Empatia": 50,
+   "Sorte": 43
   },
   "maestria": {
    "comércio": 2,
@@ -4174,7 +4504,13 @@
    "Vigor": 63,
    "Vontade": 78,
    "Percepção": 62,
-   "Afinidade": 80
+   "Afinidade": 80,
+   "Inteligência": 54,
+   "Sabedoria": 47,
+   "Carisma": 50,
+   "Astúcia": 43,
+   "Empatia": 46,
+   "Sorte": 41
   },
   "maestria": {
    "arcano": 4
@@ -4253,7 +4589,13 @@
    "Vigor": 67,
    "Vontade": 53,
    "Percepção": 70,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 48,
+   "Sabedoria": 37,
+   "Carisma": 50,
+   "Astúcia": 52,
+   "Empatia": 44,
+   "Sorte": 57
   },
   "maestria": {
    "manha": 4,
@@ -4337,7 +4679,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 53,
+   "Sabedoria": 45,
+   "Carisma": 59,
+   "Astúcia": 47,
+   "Empatia": 55,
+   "Sorte": 48
   },
   "maestria": {
    "comércio": 2,
@@ -4411,7 +4759,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 50,
+   "Sabedoria": 48,
+   "Carisma": 38,
+   "Astúcia": 45,
+   "Empatia": 52,
+   "Sorte": 54
   },
   "maestria": {},
   "treino": {},
@@ -4470,7 +4824,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 56,
+   "Sabedoria": 54,
+   "Carisma": 45,
+   "Astúcia": 43,
+   "Empatia": 39,
+   "Sorte": 46
   },
   "maestria": {
    "forja": 4,
@@ -4554,7 +4914,13 @@
    "Vigor": 55,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 48,
+   "Sabedoria": 60,
+   "Carisma": 38,
+   "Astúcia": 38,
+   "Empatia": 49,
+   "Sorte": 50
   },
   "maestria": {
    "cura": 2,
@@ -4625,7 +4991,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 56,
+   "Sabedoria": 45,
+   "Carisma": 38,
+   "Astúcia": 45,
+   "Empatia": 56,
+   "Sorte": 40
   },
   "maestria": {},
   "treino": {
@@ -4694,7 +5066,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 45,
+   "Sabedoria": 43,
+   "Carisma": 53,
+   "Astúcia": 52,
+   "Empatia": 57,
+   "Sorte": 45
   },
   "maestria": {
    "comércio": 2,
@@ -4765,7 +5143,13 @@
    "Vigor": 55,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 48,
+   "Sabedoria": 61,
+   "Carisma": 43,
+   "Astúcia": 39,
+   "Empatia": 59,
+   "Sorte": 45
   },
   "maestria": {
    "cura": 2,
@@ -4835,7 +5219,13 @@
    "Vigor": 76,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 57,
+   "Carisma": 52,
+   "Astúcia": 48,
+   "Empatia": 52,
+   "Sorte": 42
   },
   "maestria": {
    "lança": 2
@@ -4899,7 +5289,13 @@
    "Vigor": 64,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 61,
+   "Carisma": 44,
+   "Astúcia": 49,
+   "Empatia": 46,
+   "Sorte": 45
   },
   "maestria": {
    "arco": 4,
@@ -4989,7 +5385,13 @@
    "Vigor": 63,
    "Vontade": 51,
    "Percepção": 67,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 40,
+   "Sabedoria": 54,
+   "Carisma": 39,
+   "Astúcia": 56,
+   "Empatia": 38,
+   "Sorte": 42
   },
   "maestria": {
    "arco": 4,
@@ -5081,7 +5483,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 43,
+   "Sabedoria": 43,
+   "Carisma": 45,
+   "Astúcia": 49,
+   "Empatia": 57,
+   "Sorte": 51
   },
   "maestria": {},
   "treino": {},
@@ -5141,7 +5549,13 @@
    "Vigor": 55,
    "Vontade": 52,
    "Percepção": 45,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 49,
+   "Sabedoria": 52,
+   "Carisma": 42,
+   "Astúcia": 49,
+   "Empatia": 56,
+   "Sorte": 44
   },
   "maestria": {
    "cura": 2,
@@ -5210,7 +5624,13 @@
    "Vigor": 53,
    "Vontade": 50,
    "Percepção": 43,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 58,
+   "Sabedoria": 44,
+   "Carisma": 50,
+   "Astúcia": 45,
+   "Empatia": 50,
+   "Sorte": 47
   },
   "maestria": {},
   "treino": {
@@ -5276,7 +5696,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 39,
+   "Sabedoria": 43,
+   "Carisma": 54,
+   "Astúcia": 54,
+   "Empatia": 42,
+   "Sorte": 43
   },
   "maestria": {
    "comércio": 4
@@ -5350,7 +5776,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 36
+   "Afinidade": 36,
+   "Inteligência": 57,
+   "Sabedoria": 50,
+   "Carisma": 46,
+   "Astúcia": 43,
+   "Empatia": 40,
+   "Sorte": 47
   },
   "maestria": {},
   "treino": {},
@@ -5408,7 +5840,13 @@
    "Vigor": 81,
    "Vontade": 54,
    "Percepção": 54,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 42,
+   "Sabedoria": 41,
+   "Carisma": 53,
+   "Astúcia": 53,
+   "Empatia": 38,
+   "Sorte": 46
   },
   "maestria": {
    "espada": 4
@@ -5490,7 +5928,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 56,
+   "Sabedoria": 46,
+   "Carisma": 59,
+   "Astúcia": 47,
+   "Empatia": 40,
+   "Sorte": 44
   },
   "maestria": {
    "espada": 2
@@ -5559,7 +6003,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 61,
+   "Sabedoria": 58,
+   "Carisma": 47,
+   "Astúcia": 48,
+   "Empatia": 45,
+   "Sorte": 50
   },
   "maestria": {
    "forja": 4,
@@ -5641,7 +6091,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 45,
+   "Sabedoria": 38,
+   "Carisma": 58,
+   "Astúcia": 46,
+   "Empatia": 57,
+   "Sorte": 37
   },
   "maestria": {
    "comércio": 2,
@@ -5709,7 +6165,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 41,
+   "Sabedoria": 56,
+   "Carisma": 49,
+   "Astúcia": 42,
+   "Empatia": 51,
+   "Sorte": 43
   },
   "maestria": {},
   "treino": {},
@@ -5771,7 +6233,13 @@
    "Vigor": 78,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 58,
+   "Carisma": 37,
+   "Astúcia": 52,
+   "Empatia": 40,
+   "Sorte": 50
   },
   "maestria": {
    "lança": 2
@@ -5837,7 +6305,13 @@
    "Vigor": 62,
    "Vontade": 51,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 46,
+   "Sabedoria": 54,
+   "Carisma": 42,
+   "Astúcia": 52,
+   "Empatia": 53,
+   "Sorte": 44
   },
   "maestria": {
    "arco": 4,
@@ -5924,7 +6398,13 @@
    "Vigor": 55,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 43,
+   "Sabedoria": 53,
+   "Carisma": 39,
+   "Astúcia": 45,
+   "Empatia": 55,
+   "Sorte": 45
   },
   "maestria": {
    "cura": 2,
@@ -5991,7 +6471,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 61,
+   "Carisma": 45,
+   "Astúcia": 45,
+   "Empatia": 60,
+   "Sorte": 45
   },
   "maestria": {},
   "treino": {},
@@ -6048,7 +6534,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 46,
+   "Sabedoria": 46,
+   "Carisma": 49,
+   "Astúcia": 52,
+   "Empatia": 45,
+   "Sorte": 52
   },
   "maestria": {
    "comércio": 4
@@ -6127,7 +6619,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 41,
+   "Sabedoria": 56,
+   "Carisma": 45,
+   "Astúcia": 44,
+   "Empatia": 61,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {},
@@ -6185,7 +6683,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 55,
+   "Sabedoria": 62,
+   "Carisma": 47,
+   "Astúcia": 40,
+   "Empatia": 45,
+   "Sorte": 48
   },
   "maestria": {},
   "treino": {},
@@ -6240,7 +6744,13 @@
    "Vigor": 76,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 42,
+   "Sabedoria": 45,
+   "Carisma": 56,
+   "Astúcia": 52,
+   "Empatia": 50,
+   "Sorte": 44
   },
   "maestria": {
    "espada": 4
@@ -6321,7 +6831,13 @@
    "Vigor": 73,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 59,
+   "Sabedoria": 49,
+   "Carisma": 55,
+   "Astúcia": 44,
+   "Empatia": 46,
+   "Sorte": 40
   },
   "maestria": {
    "espada": 2
@@ -6383,7 +6899,13 @@
    "Vigor": 76,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 57,
+   "Sabedoria": 55,
+   "Carisma": 45,
+   "Astúcia": 41,
+   "Empatia": 46,
+   "Sorte": 45
   },
   "maestria": {
    "forja": 4,
@@ -6463,7 +6985,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 56,
+   "Sabedoria": 46,
+   "Carisma": 42,
+   "Astúcia": 44,
+   "Empatia": 57,
+   "Sorte": 40
   },
   "maestria": {},
   "treino": {
@@ -6526,7 +7054,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 48,
+   "Sabedoria": 41,
+   "Carisma": 56,
+   "Astúcia": 50,
+   "Empatia": 59,
+   "Sorte": 46
   },
   "maestria": {
    "comércio": 2,
@@ -6596,7 +7130,13 @@
    "Vigor": 76,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 51,
+   "Carisma": 43,
+   "Astúcia": 63,
+   "Empatia": 48,
+   "Sorte": 42
   },
   "maestria": {
    "lança": 2
@@ -6658,7 +7198,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 49,
+   "Sabedoria": 56,
+   "Carisma": 44,
+   "Astúcia": 53,
+   "Empatia": 42,
+   "Sorte": 42
   },
   "maestria": {
    "arco": 4,
@@ -6751,7 +7297,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 46,
+   "Sabedoria": 53,
+   "Carisma": 47,
+   "Astúcia": 46,
+   "Empatia": 56,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {},
@@ -6812,7 +7364,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 52,
+   "Sabedoria": 44,
+   "Carisma": 43,
+   "Astúcia": 39,
+   "Empatia": 54,
+   "Sorte": 44
   },
   "maestria": {},
   "treino": {
@@ -6877,7 +7435,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 64,
+   "Carisma": 54,
+   "Astúcia": 49,
+   "Empatia": 57,
+   "Sorte": 45
   },
   "maestria": {
    "cura": 2,
@@ -6945,7 +7509,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 40,
+   "Sabedoria": 48,
+   "Carisma": 51,
+   "Astúcia": 59,
+   "Empatia": 45,
+   "Sorte": 48
   },
   "maestria": {
    "comércio": 4
@@ -7023,7 +7593,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 50,
+   "Sabedoria": 59,
+   "Carisma": 42,
+   "Astúcia": 52,
+   "Empatia": 47,
+   "Sorte": 49
   },
   "maestria": {},
   "treino": {},
@@ -7084,7 +7660,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 51,
+   "Sabedoria": 41,
+   "Carisma": 44,
+   "Astúcia": 48,
+   "Empatia": 54,
+   "Sorte": 39
   },
   "maestria": {},
   "treino": {
@@ -7148,7 +7730,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 53,
+   "Sabedoria": 56,
+   "Carisma": 42,
+   "Astúcia": 51,
+   "Empatia": 49,
+   "Sorte": 43
   },
   "maestria": {
    "forja": 4,
@@ -7303,7 +7891,13 @@
    "Vigor": 52,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 44,
+   "Sabedoria": 51,
+   "Carisma": 36,
+   "Astúcia": 44,
+   "Empatia": 53,
+   "Sorte": 47
   },
   "maestria": {},
   "treino": {},
@@ -7370,7 +7964,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 45,
+   "Sabedoria": 46,
+   "Carisma": 57,
+   "Astúcia": 42,
+   "Empatia": 62,
+   "Sorte": 45
   },
   "maestria": {
    "comércio": 2,
@@ -7438,7 +8038,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 52,
+   "Sabedoria": 45,
+   "Carisma": 54,
+   "Astúcia": 45,
+   "Empatia": 55,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {
@@ -7524,7 +8130,13 @@
    "Vigor": 78,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 55,
+   "Carisma": 45,
+   "Astúcia": 56,
+   "Empatia": 48,
+   "Sorte": 45
   },
   "maestria": {
    "lança": 2
@@ -7585,7 +8197,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 51,
+   "Carisma": 50,
+   "Astúcia": 57,
+   "Empatia": 51,
+   "Sorte": 47
   },
   "maestria": {
    "arco": 4,
@@ -7698,7 +8316,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 57,
+   "Carisma": 50,
+   "Astúcia": 48,
+   "Empatia": 53,
+   "Sorte": 45
   },
   "maestria": {
    "cura": 2,
@@ -7764,7 +8388,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 42,
+   "Sabedoria": 44,
+   "Carisma": 56,
+   "Astúcia": 60,
+   "Empatia": 45,
+   "Sorte": 39
   },
   "maestria": {
    "comércio": 4
@@ -7841,7 +8471,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 55,
+   "Sabedoria": 55,
+   "Carisma": 41,
+   "Astúcia": 43,
+   "Empatia": 45,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {},
@@ -7908,7 +8544,13 @@
    "Vigor": 82,
    "Vontade": 55,
    "Percepção": 55,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 47,
+   "Sabedoria": 44,
+   "Carisma": 52,
+   "Astúcia": 57,
+   "Empatia": 48,
+   "Sorte": 39
   },
   "maestria": {
    "espada": 4
@@ -7993,7 +8635,13 @@
    "Vigor": 72,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 57,
+   "Sabedoria": 45,
+   "Carisma": 51,
+   "Astúcia": 50,
+   "Empatia": 38,
+   "Sorte": 42
   },
   "maestria": {
    "espada": 2
@@ -8062,7 +8710,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 59,
+   "Sabedoria": 53,
+   "Carisma": 46,
+   "Astúcia": 47,
+   "Empatia": 42,
+   "Sorte": 38
   },
   "maestria": {
    "forja": 4,
@@ -8139,7 +8793,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 48,
+   "Sabedoria": 42,
+   "Carisma": 46,
+   "Astúcia": 49,
+   "Empatia": 49,
+   "Sorte": 43
   },
   "maestria": {
    "comércio": 2,
@@ -8201,7 +8861,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 48,
+   "Sabedoria": 49,
+   "Carisma": 46,
+   "Astúcia": 61,
+   "Empatia": 43,
+   "Sorte": 51
   },
   "maestria": {
    "lança": 2
@@ -8264,7 +8930,13 @@
    "Vigor": 63,
    "Vontade": 51,
    "Percepção": 67,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 49,
+   "Sabedoria": 62,
+   "Carisma": 52,
+   "Astúcia": 52,
+   "Empatia": 45,
+   "Sorte": 51
   },
   "maestria": {
    "arco": 4,
@@ -8351,7 +9023,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 44,
+   "Sabedoria": 52,
+   "Carisma": 45,
+   "Astúcia": 49,
+   "Empatia": 54,
+   "Sorte": 46
   },
   "maestria": {
    "cura": 2,
@@ -8416,7 +9094,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 45,
+   "Sabedoria": 38,
+   "Carisma": 58,
+   "Astúcia": 51,
+   "Empatia": 46,
+   "Sorte": 47
   },
   "maestria": {
    "comércio": 4
@@ -8492,7 +9176,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 56,
+   "Sabedoria": 55,
+   "Carisma": 45,
+   "Astúcia": 44,
+   "Empatia": 45,
+   "Sorte": 49
   },
   "maestria": {},
   "treino": {},
@@ -8547,7 +9237,13 @@
    "Vigor": 55,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 60,
+   "Sabedoria": 57,
+   "Carisma": 47,
+   "Astúcia": 52,
+   "Empatia": 47,
+   "Sorte": 43
   },
   "maestria": {},
   "treino": {},
@@ -8607,7 +9303,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 55,
+   "Sabedoria": 52,
+   "Carisma": 44,
+   "Astúcia": 48,
+   "Empatia": 55,
+   "Sorte": 45
   },
   "maestria": {},
   "treino": {
@@ -8667,7 +9369,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 54,
+   "Sabedoria": 41,
+   "Carisma": 47,
+   "Astúcia": 47,
+   "Empatia": 58,
+   "Sorte": 41
   },
   "maestria": {},
   "treino": {
@@ -8733,7 +9441,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 44,
+   "Sabedoria": 51,
+   "Carisma": 47,
+   "Astúcia": 58,
+   "Empatia": 44,
+   "Sorte": 37
   },
   "maestria": {
    "arco": 4,
@@ -8862,7 +9576,13 @@
    "Vigor": 73,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 42,
+   "Sabedoria": 50,
+   "Carisma": 39,
+   "Astúcia": 43,
+   "Empatia": 45,
+   "Sorte": 50
   },
   "maestria": {
    "martelo": 2,
@@ -8930,7 +9650,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 57,
+   "Sabedoria": 37,
+   "Carisma": 43,
+   "Astúcia": 53,
+   "Empatia": 49,
+   "Sorte": 43
   },
   "maestria": {},
   "treino": {
@@ -8988,7 +9714,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 57,
+   "Sabedoria": 55,
+   "Carisma": 43,
+   "Astúcia": 46,
+   "Empatia": 50,
+   "Sorte": 43
   },
   "maestria": {},
   "treino": {},
@@ -9044,7 +9776,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 69,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 43,
+   "Sabedoria": 55,
+   "Carisma": 40,
+   "Astúcia": 52,
+   "Empatia": 39,
+   "Sorte": 45
   },
   "maestria": {
    "arco": 4,
@@ -9132,7 +9870,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 47,
+   "Sabedoria": 38,
+   "Carisma": 42,
+   "Astúcia": 44,
+   "Empatia": 53,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {
@@ -9194,7 +9938,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 49,
+   "Sabedoria": 52,
+   "Carisma": 37,
+   "Astúcia": 47,
+   "Empatia": 61,
+   "Sorte": 38
   },
   "maestria": {},
   "treino": {},
@@ -9252,7 +10002,13 @@
    "Vigor": 55,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 57,
+   "Sabedoria": 59,
+   "Carisma": 38,
+   "Astúcia": 45,
+   "Empatia": 51,
+   "Sorte": 51
   },
   "maestria": {},
   "treino": {},
@@ -9316,7 +10072,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 39,
+   "Sabedoria": 49,
+   "Carisma": 51,
+   "Astúcia": 43,
+   "Empatia": 56,
+   "Sorte": 50
   },
   "maestria": {},
   "treino": {},
@@ -9377,7 +10139,13 @@
    "Vigor": 62,
    "Vontade": 51,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 42,
+   "Sabedoria": 52,
+   "Carisma": 48,
+   "Astúcia": 54,
+   "Empatia": 43,
+   "Sorte": 51
   },
   "maestria": {
    "arco": 4,
@@ -9471,7 +10239,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 44,
+   "Sabedoria": 42,
+   "Carisma": 50,
+   "Astúcia": 45,
+   "Empatia": 51,
+   "Sorte": 43
   },
   "maestria": {
    "comércio": 2,
@@ -9536,7 +10310,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 47,
+   "Sabedoria": 47,
+   "Carisma": 40,
+   "Astúcia": 44,
+   "Empatia": 59,
+   "Sorte": 56
   },
   "maestria": {},
   "treino": {},
@@ -9596,7 +10376,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 51,
+   "Carisma": 37,
+   "Astúcia": 47,
+   "Empatia": 55,
+   "Sorte": 47
   },
   "maestria": {},
   "treino": {},
@@ -9652,7 +10438,13 @@
    "Vigor": 53,
    "Vontade": 47,
    "Percepção": 47,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 54,
+   "Sabedoria": 54,
+   "Carisma": 37,
+   "Astúcia": 36,
+   "Empatia": 48,
+   "Sorte": 48
   },
   "maestria": {},
   "treino": {},
@@ -9711,7 +10503,13 @@
    "Vigor": 54,
    "Vontade": 48,
    "Percepção": 48,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 51,
+   "Sabedoria": 63,
+   "Carisma": 45,
+   "Astúcia": 47,
+   "Empatia": 55,
+   "Sorte": 47
   },
   "maestria": {
    "cura": 2,
@@ -9783,7 +10581,13 @@
    "Vigor": 64,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 57,
+   "Carisma": 48,
+   "Astúcia": 48,
+   "Empatia": 40,
+   "Sorte": 43
   },
   "maestria": {
    "arco": 4,
@@ -9905,7 +10709,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 40,
+   "Sabedoria": 57,
+   "Carisma": 47,
+   "Astúcia": 47,
+   "Empatia": 43,
+   "Sorte": 54
   },
   "maestria": {
    "machado": 2,
@@ -9972,7 +10782,13 @@
    "Vigor": 50,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 53,
+   "Sabedoria": 52,
+   "Carisma": 43,
+   "Astúcia": 52,
+   "Empatia": 50,
+   "Sorte": 46
   },
   "maestria": {},
   "treino": {
@@ -10033,7 +10849,13 @@
    "Vigor": 56,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 43
+   "Afinidade": 43,
+   "Inteligência": 47,
+   "Sabedoria": 57,
+   "Carisma": 40,
+   "Astúcia": 38,
+   "Empatia": 53,
+   "Sorte": 42
   },
   "maestria": {},
   "treino": {},
@@ -10092,7 +10914,13 @@
    "Vigor": 55,
    "Vontade": 49,
    "Percepção": 49,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 49,
+   "Sabedoria": 51,
+   "Carisma": 48,
+   "Astúcia": 50,
+   "Empatia": 57,
+   "Sorte": 46
   },
   "maestria": {
    "cura": 2,
@@ -10158,7 +10986,13 @@
    "Vigor": 62,
    "Vontade": 51,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 40,
+   "Sabedoria": 62,
+   "Carisma": 45,
+   "Astúcia": 55,
+   "Empatia": 44,
+   "Sorte": 41
   },
   "maestria": {
    "arco": 4,
@@ -10268,7 +11102,13 @@
    "Vigor": 51,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 51,
+   "Sabedoria": 55,
+   "Carisma": 43,
+   "Astúcia": 42,
+   "Empatia": 47,
+   "Sorte": 48
   },
   "maestria": {},
   "treino": {},
@@ -10317,7 +11157,13 @@
    "Vigor": 86,
    "Vontade": 56,
    "Percepção": 56,
-   "Afinidade": 43
+   "Afinidade": 43,
+   "Inteligência": 49,
+   "Sabedoria": 54,
+   "Carisma": 54,
+   "Astúcia": 45,
+   "Empatia": 44,
+   "Sorte": 43
   },
   "maestria": {
    "espada": 4,
@@ -10405,7 +11251,13 @@
    "Vigor": 76,
    "Vontade": 56,
    "Percepção": 49,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 44,
+   "Sabedoria": 56,
+   "Carisma": 36,
+   "Astúcia": 58,
+   "Empatia": 52,
+   "Sorte": 47
   },
   "maestria": {
    "lança": 2
@@ -10470,7 +11322,13 @@
    "Vigor": 75,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 39,
+   "Sabedoria": 49,
+   "Carisma": 47,
+   "Astúcia": 48,
+   "Empatia": 40,
+   "Sorte": 60
   },
   "maestria": {
    "martelo": 2,
@@ -10541,7 +11399,13 @@
    "Vigor": 51,
    "Vontade": 45,
    "Percepção": 45,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 60,
+   "Sabedoria": 48,
+   "Carisma": 53,
+   "Astúcia": 43,
+   "Empatia": 53,
+   "Sorte": 37
   },
   "maestria": {},
   "treino": {
@@ -10605,7 +11469,13 @@
    "Vigor": 56,
    "Vontade": 53,
    "Percepção": 46,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 51,
+   "Sabedoria": 43,
+   "Carisma": 57,
+   "Astúcia": 49,
+   "Empatia": 49,
+   "Sorte": 46
   },
   "maestria": {
    "comércio": 4
@@ -10679,7 +11549,13 @@
    "Vigor": 77,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 44,
+   "Sabedoria": 59,
+   "Carisma": 54,
+   "Astúcia": 36,
+   "Empatia": 39,
+   "Sorte": 46
   },
   "maestria": {
    "espada": 4,
@@ -10771,7 +11647,13 @@
    "Vigor": 78,
    "Vontade": 57,
    "Percepção": 50,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 41,
+   "Sabedoria": 58,
+   "Carisma": 39,
+   "Astúcia": 50,
+   "Empatia": 39,
+   "Sorte": 44
   },
   "maestria": {
    "lança": 2
@@ -10834,7 +11716,13 @@
    "Vigor": 72,
    "Vontade": 50,
    "Percepção": 50,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 47,
+   "Sabedoria": 53,
+   "Carisma": 46,
+   "Astúcia": 38,
+   "Empatia": 50,
+   "Sorte": 52
   },
   "maestria": {
    "martelo": 2,
@@ -10899,7 +11787,13 @@
    "Vigor": 53,
    "Vontade": 51,
    "Percepção": 44,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 47,
+   "Sabedoria": 45,
+   "Carisma": 55,
+   "Astúcia": 57,
+   "Empatia": 41,
+   "Sorte": 38
   },
   "maestria": {
    "comércio": 4
@@ -10975,7 +11869,13 @@
    "Vigor": 83,
    "Vontade": 59,
    "Percepção": 52,
-   "Afinidade": 42
+   "Afinidade": 42,
+   "Inteligência": 52,
+   "Sabedoria": 49,
+   "Carisma": 53,
+   "Astúcia": 42,
+   "Empatia": 51,
+   "Sorte": 45
   },
   "maestria": {
    "espada": 4,
@@ -11066,7 +11966,13 @@
    "Vigor": 52,
    "Vontade": 50,
    "Percepção": 43,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 45,
+   "Sabedoria": 44,
+   "Carisma": 44,
+   "Astúcia": 45,
+   "Empatia": 59,
+   "Sorte": 49
   },
   "maestria": {},
   "treino": {},
@@ -11128,7 +12034,13 @@
    "Vigor": 76,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 41,
+   "Sabedoria": 56,
+   "Carisma": 46,
+   "Astúcia": 57,
+   "Empatia": 37,
+   "Sorte": 43
   },
   "maestria": {
    "lança": 2
@@ -11188,7 +12100,13 @@
    "Vigor": 73,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 40,
+   "Sabedoria": 52,
+   "Carisma": 42,
+   "Astúcia": 48,
+   "Empatia": 42,
+   "Sorte": 54
   },
   "maestria": {
    "martelo": 2,
@@ -11258,7 +12176,13 @@
    "Vigor": 52,
    "Vontade": 46,
    "Percepção": 46,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 45,
+   "Sabedoria": 56,
+   "Carisma": 45,
+   "Astúcia": 45,
+   "Empatia": 50,
+   "Sorte": 43
   },
   "maestria": {},
   "treino": {},
@@ -11318,7 +12242,13 @@
    "Vigor": 53,
    "Vontade": 42,
    "Percepção": 52,
-   "Afinidade": 51
+   "Afinidade": 51,
+   "Inteligência": 43,
+   "Sabedoria": 51,
+   "Carisma": 53,
+   "Astúcia": 53,
+   "Empatia": 49,
+   "Sorte": 46
   },
   "maestria": {
    "comércio": 4
@@ -11393,7 +12323,13 @@
    "Vigor": 61,
    "Vontade": 50,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 40,
+   "Sabedoria": 51,
+   "Carisma": 41,
+   "Astúcia": 51,
+   "Empatia": 38,
+   "Sorte": 58
   },
   "maestria": {
    "adaga": 2,
@@ -11461,7 +12397,13 @@
    "Vigor": 56,
    "Vontade": 66,
    "Percepção": 56,
-   "Afinidade": 72
+   "Afinidade": 72,
+   "Inteligência": 48,
+   "Sabedoria": 46,
+   "Carisma": 42,
+   "Astúcia": 50,
+   "Empatia": 50,
+   "Sorte": 57
   },
   "maestria": {
    "arcano": 2
@@ -11537,7 +12479,13 @@
    "Vigor": 69,
    "Vontade": 78,
    "Percepção": 49,
-   "Afinidade": 51
+   "Afinidade": 51,
+   "Inteligência": 46,
+   "Sabedoria": 45,
+   "Carisma": 51,
+   "Astúcia": 55,
+   "Empatia": 40,
+   "Sorte": 56
   },
   "maestria": {
    "fé": 2
@@ -11620,7 +12568,13 @@
    "Vigor": 69,
    "Vontade": 41,
    "Percepção": 59,
-   "Afinidade": 45
+   "Afinidade": 45,
+   "Inteligência": 44,
+   "Sabedoria": 48,
+   "Carisma": 46,
+   "Astúcia": 62,
+   "Empatia": 38,
+   "Sorte": 54
   },
   "maestria": {
    "machado": 2
@@ -11692,7 +12646,13 @@
    "Vigor": 61,
    "Vontade": 50,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 50,
+   "Sabedoria": 41,
+   "Carisma": 46,
+   "Astúcia": 56,
+   "Empatia": 48,
+   "Sorte": 59
   },
   "maestria": {
    "adaga": 2,
@@ -11762,7 +12722,13 @@
    "Vigor": 56,
    "Vontade": 67,
    "Percepção": 56,
-   "Afinidade": 73
+   "Afinidade": 73,
+   "Inteligência": 41,
+   "Sabedoria": 54,
+   "Carisma": 46,
+   "Astúcia": 56,
+   "Empatia": 45,
+   "Sorte": 54
   },
   "maestria": {
    "arcano": 2
@@ -11840,7 +12806,13 @@
    "Vigor": 72,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 35
+   "Afinidade": 35,
+   "Inteligência": 42,
+   "Sabedoria": 46,
+   "Carisma": 46,
+   "Astúcia": 53,
+   "Empatia": 50,
+   "Sorte": 62
   },
   "maestria": {
    "espada": 2
@@ -11913,7 +12885,13 @@
    "Vigor": 72,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 54,
+   "Sabedoria": 44,
+   "Carisma": 43,
+   "Astúcia": 59,
+   "Empatia": 44,
+   "Sorte": 57
   },
   "maestria": {
    "machado": 2
@@ -11981,7 +12959,13 @@
    "Vigor": 55,
    "Vontade": 66,
    "Percepção": 55,
-   "Afinidade": 71
+   "Afinidade": 71,
+   "Inteligência": 52,
+   "Sabedoria": 45,
+   "Carisma": 46,
+   "Astúcia": 49,
+   "Empatia": 52,
+   "Sorte": 53
   },
   "maestria": {
    "arcano": 2
@@ -12058,7 +13042,13 @@
    "Vigor": 63,
    "Vontade": 55,
    "Percepção": 63,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 46,
+   "Sabedoria": 50,
+   "Carisma": 42,
+   "Astúcia": 52,
+   "Empatia": 46,
+   "Sorte": 63
   },
   "maestria": {
    "adaga": 2,
@@ -12129,7 +13119,13 @@
    "Vigor": 61,
    "Vontade": 50,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 38,
+   "Sabedoria": 37,
+   "Carisma": 49,
+   "Astúcia": 55,
+   "Empatia": 45,
+   "Sorte": 59
   },
   "maestria": {
    "adaga": 2,
@@ -12214,7 +13210,13 @@
    "Vigor": 62,
    "Vontade": 51,
    "Percepção": 66,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 43,
+   "Sabedoria": 41,
+   "Carisma": 49,
+   "Astúcia": 47,
+   "Empatia": 45,
+   "Sorte": 54
   },
   "maestria": {
    "arco": 2
@@ -12283,7 +13285,13 @@
    "Vigor": 73,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 47,
+   "Sabedoria": 48,
+   "Carisma": 43,
+   "Astúcia": 50,
+   "Empatia": 43,
+   "Sorte": 61
   },
   "maestria": {
    "lança": 2
@@ -12350,7 +13358,13 @@
    "Vigor": 73,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 43,
+   "Sabedoria": 49,
+   "Carisma": 40,
+   "Astúcia": 54,
+   "Empatia": 45,
+   "Sorte": 54
   },
   "maestria": {
    "espada": 2
@@ -12421,7 +13435,13 @@
    "Vigor": 73,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 35
+   "Afinidade": 35,
+   "Inteligência": 39,
+   "Sabedoria": 50,
+   "Carisma": 39,
+   "Astúcia": 52,
+   "Empatia": 48,
+   "Sorte": 63
   },
   "maestria": {
    "machado": 2
@@ -12489,7 +13509,13 @@
    "Vigor": 74,
    "Vontade": 51,
    "Percepção": 51,
-   "Afinidade": 35
+   "Afinidade": 35,
+   "Inteligência": 47,
+   "Sabedoria": 54,
+   "Carisma": 45,
+   "Astúcia": 58,
+   "Empatia": 51,
+   "Sorte": 56
   },
   "maestria": {
    "espada": 2
@@ -12560,7 +13586,13 @@
    "Vigor": 58,
    "Vontade": 70,
    "Percepção": 58,
-   "Afinidade": 76
+   "Afinidade": 76,
+   "Inteligência": 39,
+   "Sabedoria": 40,
+   "Carisma": 47,
+   "Astúcia": 57,
+   "Empatia": 49,
+   "Sorte": 55
   },
   "maestria": {
    "arcano": 2
@@ -12634,7 +13666,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 69,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 50,
+   "Carisma": 41,
+   "Astúcia": 51,
+   "Empatia": 45,
+   "Sorte": 51
   },
   "maestria": {
    "adaga": 4,
@@ -12748,7 +13786,13 @@
    "Vigor": 63,
    "Vontade": 51,
    "Percepção": 67,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 46,
+   "Sabedoria": 40,
+   "Carisma": 46,
+   "Astúcia": 53,
+   "Empatia": 44,
+   "Sorte": 54
   },
   "maestria": {
    "adaga": 2,
@@ -12815,7 +13859,13 @@
    "Vigor": 57,
    "Vontade": 69,
    "Percepção": 57,
-   "Afinidade": 75
+   "Afinidade": 75,
+   "Inteligência": 40,
+   "Sabedoria": 50,
+   "Carisma": 52,
+   "Astúcia": 49,
+   "Empatia": 48,
+   "Sorte": 57
   },
   "maestria": {
    "arcano": 2
@@ -12897,7 +13947,13 @@
    "Vigor": 59,
    "Vontade": 73,
    "Percepção": 59,
-   "Afinidade": 79
+   "Afinidade": 79,
+   "Inteligência": 47,
+   "Sabedoria": 39,
+   "Carisma": 45,
+   "Astúcia": 58,
+   "Empatia": 49,
+   "Sorte": 61
   },
   "maestria": {
    "arcano": 4
@@ -12989,7 +14045,13 @@
    "Vigor": 65,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 47,
+   "Sabedoria": 39,
+   "Carisma": 39,
+   "Astúcia": 49,
+   "Empatia": 44,
+   "Sorte": 54
   },
   "maestria": {
    "arco": 4
@@ -13073,7 +14135,13 @@
    "Vigor": 61,
    "Vontade": 42,
    "Percepção": 76,
-   "Afinidade": 46
+   "Afinidade": 46,
+   "Inteligência": 53,
+   "Sabedoria": 44,
+   "Carisma": 44,
+   "Astúcia": 58,
+   "Empatia": 51,
+   "Sorte": 49
   },
   "maestria": {
    "adaga": 2,
@@ -13147,7 +14215,13 @@
    "Vigor": 79,
    "Vontade": 53,
    "Percepção": 53,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 45,
+   "Sabedoria": 47,
+   "Carisma": 46,
+   "Astúcia": 49,
+   "Empatia": 48,
+   "Sorte": 48
   },
   "maestria": {
    "lança": 4
@@ -13229,7 +14303,13 @@
    "Vigor": 78,
    "Vontade": 57,
    "Percepção": 50,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 46,
+   "Sabedoria": 43,
+   "Carisma": 46,
+   "Astúcia": 52,
+   "Empatia": 46,
+   "Sorte": 56
   },
   "maestria": {
    "montante": 2
@@ -13299,7 +14379,13 @@
    "Vigor": 80,
    "Vontade": 58,
    "Percepção": 51,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 49,
+   "Sabedoria": 44,
+   "Carisma": 38,
+   "Astúcia": 58,
+   "Empatia": 38,
+   "Sorte": 49
   },
   "maestria": {
    "espada": 4
@@ -13387,7 +14473,13 @@
    "Vigor": 59,
    "Vontade": 73,
    "Percepção": 59,
-   "Afinidade": 79
+   "Afinidade": 79,
+   "Inteligência": 53,
+   "Sabedoria": 47,
+   "Carisma": 43,
+   "Astúcia": 53,
+   "Empatia": 42,
+   "Sorte": 55
   },
   "maestria": {
    "arcano": 4
@@ -13477,7 +14569,13 @@
    "Vigor": 64,
    "Vontade": 52,
    "Percepção": 68,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 43,
+   "Sabedoria": 49,
+   "Carisma": 48,
+   "Astúcia": 52,
+   "Empatia": 44,
+   "Sorte": 60
   },
   "maestria": {
    "arco": 2
@@ -13547,7 +14645,13 @@
    "Vigor": 79,
    "Vontade": 57,
    "Percepção": 54,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 40,
+   "Sabedoria": 50,
+   "Carisma": 44,
+   "Astúcia": 57,
+   "Empatia": 48,
+   "Sorte": 58
   },
   "maestria": {
    "montante": 4
@@ -13630,7 +14734,13 @@
    "Vigor": 91,
    "Vontade": 49,
    "Percepção": 67,
-   "Afinidade": 49
+   "Afinidade": 49,
+   "Inteligência": 41,
+   "Sabedoria": 52,
+   "Carisma": 38,
+   "Astúcia": 55,
+   "Empatia": 52,
+   "Sorte": 51
   },
   "maestria": {
    "espada": 6
@@ -13727,7 +14837,13 @@
    "Vigor": 81,
    "Vontade": 94,
    "Percepção": 58,
-   "Afinidade": 62
+   "Afinidade": 62,
+   "Inteligência": 50,
+   "Sabedoria": 43,
+   "Carisma": 49,
+   "Astúcia": 54,
+   "Empatia": 47,
+   "Sorte": 51
   },
   "maestria": {
    "fé": 6
@@ -13837,7 +14953,13 @@
    "Vigor": 84,
    "Vontade": 99,
    "Percepção": 59,
-   "Afinidade": 64
+   "Afinidade": 64,
+   "Inteligência": 46,
+   "Sabedoria": 50,
+   "Carisma": 44,
+   "Astúcia": 63,
+   "Empatia": 47,
+   "Sorte": 48
   },
   "maestria": {
    "fé": 6
@@ -13943,7 +15065,13 @@
    "Vigor": 85,
    "Vontade": 47,
    "Percepção": 65,
-   "Afinidade": 48
+   "Afinidade": 48,
+   "Inteligência": 49,
+   "Sabedoria": 49,
+   "Carisma": 43,
+   "Astúcia": 53,
+   "Empatia": 52,
+   "Sorte": 58
   },
   "maestria": {
    "machado": 6
@@ -14032,7 +15160,13 @@
    "Vigor": 75,
    "Vontade": 80,
    "Percepção": 64,
-   "Afinidade": 65
+   "Afinidade": 65,
+   "Inteligência": 44,
+   "Sabedoria": 41,
+   "Carisma": 47,
+   "Astúcia": 60,
+   "Empatia": 44,
+   "Sorte": 59
   },
   "maestria": {
    "fé": 6
@@ -14142,7 +15276,13 @@
    "Vigor": 87,
    "Vontade": 57,
    "Percepção": 57,
-   "Afinidade": 38
+   "Afinidade": 38,
+   "Inteligência": 48,
+   "Sabedoria": 49,
+   "Carisma": 45,
+   "Astúcia": 51,
+   "Empatia": 44,
+   "Sorte": 51
   },
   "maestria": {
    "lança": 6
@@ -14233,7 +15373,13 @@
    "Vigor": 90,
    "Vontade": 58,
    "Percepção": 58,
-   "Afinidade": 44
+   "Afinidade": 44,
+   "Inteligência": 46,
+   "Sabedoria": 37,
+   "Carisma": 41,
+   "Astúcia": 58,
+   "Empatia": 49,
+   "Sorte": 53
   },
   "maestria": {
    "espada": 6
@@ -14325,7 +15471,13 @@
    "Vigor": 69,
    "Vontade": 89,
    "Percepção": 69,
-   "Afinidade": 98
+   "Afinidade": 98,
+   "Inteligência": 50,
+   "Sabedoria": 41,
+   "Carisma": 39,
+   "Astúcia": 60,
+   "Empatia": 46,
+   "Sorte": 52
   },
   "maestria": {
    "arcano": 6
@@ -14424,7 +15576,13 @@
    "Vigor": 86,
    "Vontade": 67,
    "Percepção": 81,
-   "Afinidade": 46
+   "Afinidade": 46,
+   "Inteligência": 47,
+   "Sabedoria": 51,
+   "Carisma": 42,
+   "Astúcia": 60,
+   "Empatia": 47,
+   "Sorte": 56
   },
   "maestria": {
    "arco": 6
@@ -14521,7 +15679,13 @@
    "Vigor": 104,
    "Vontade": 68,
    "Percepção": 61,
-   "Afinidade": 46
+   "Afinidade": 46,
+   "Inteligência": 47,
+   "Sabedoria": 47,
+   "Carisma": 46,
+   "Astúcia": 61,
+   "Empatia": 43,
+   "Sorte": 50
   },
   "maestria": {
    "martelo": 6
@@ -14630,7 +15794,13 @@
    "Vigor": 108,
    "Vontade": 56,
    "Percepção": 74,
-   "Afinidade": 53
+   "Afinidade": 53,
+   "Inteligência": 47,
+   "Sabedoria": 46,
+   "Carisma": 46,
+   "Astúcia": 62,
+   "Empatia": 44,
+   "Sorte": 51
   },
   "maestria": {
    "martelo": 8
@@ -14726,7 +15896,13 @@
    "Vigor": 77,
    "Vontade": 52,
    "Percepção": 52,
-   "Afinidade": 41
+   "Afinidade": 41,
+   "Inteligência": 50,
+   "Sabedoria": 43,
+   "Carisma": 44,
+   "Astúcia": 54,
+   "Empatia": 43,
+   "Sorte": 62
   },
   "maestria": {
    "lança": 4
@@ -14779,12 +15955,18 @@
   "grau_oficio": "aprendiz",
   "nivel": 11,
   "atributos": {
-   "Força": 68,
+   "Força": 69,
    "Agilidade": 50,
-   "Vigor": 57,
+   "Vigor": 60,
    "Vontade": 50,
-   "Percepção": 45,
-   "Afinidade": 75
+   "Percepção": 52,
+   "Afinidade": 75,
+   "Inteligência": 53,
+   "Sabedoria": 58,
+   "Carisma": 45,
+   "Astúcia": 52,
+   "Empatia": 48,
+   "Sorte": 38
   },
   "maestria": {
    "forja": 4,
@@ -14804,7 +15986,7 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 116,
+  "pv": 122,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -14907,9 +16089,16 @@
    "par": [
     [
      "Força",
-     "Vigor"
+     "Vigor",
+     "Percepção"
     ]
-   ]
+   ],
+   "uso": {
+    "Força": 1,
+    "Vigor": 3,
+    "Percepção": 7,
+    "Sabedoria": 1
+   }
   },
   "carga": {
    "couro:0": 2,
@@ -14954,7 +16143,19 @@
     "feitos": []
    }
   },
-  "pontos": 1
+  "pontos": 1,
+  "treino_at": {
+   "Força": 133,
+   "Vigor": 101,
+   "Vontade": 30,
+   "Percepção": 20,
+   "Afinidade": 33,
+   "Inteligência": 30,
+   "Sabedoria": 20,
+   "Carisma": 39,
+   "Astúcia": 39,
+   "Empatia": 10
+  }
  },
  "salvador": {
   "nome": "Salvador",
@@ -14967,7 +16168,13 @@
    "Vigor": 72,
    "Vontade": 50,
    "Percepção": 50,
-   "Afinidade": 40
+   "Afinidade": 40,
+   "Inteligência": 49,
+   "Sabedoria": 41,
+   "Carisma": 50,
+   "Astúcia": 56,
+   "Empatia": 46,
+   "Sorte": 58
   },
   "maestria": {
    "espada": 2
