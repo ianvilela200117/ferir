@@ -888,6 +888,13 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu": {
+    "a": 18,
+    "r": 0,
+    "da": 79
+   }
   }
  },
  "tome": {
@@ -4685,6 +4692,13 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu": {
+    "a": 12,
+    "r": 0,
+    "da": 128
+   }
   }
  },
  "isidoro": {
@@ -4955,6 +4969,13 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   }
+  },
+  "afeto": {
+   "eu": {
+    "a": 6,
+    "r": 0,
+    "da": 105
    }
   }
  },
@@ -5907,6 +5928,13 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   }
+  },
+  "afeto": {
+   "eu": {
+    "a": 6,
+    "r": 0,
+    "da": 105
    }
   }
  },
@@ -9587,6 +9615,13 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu": {
+    "a": 100,
+    "r": 0,
+    "da": 150
+   }
   }
  },
  "berareu": {
@@ -9660,7 +9695,14 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "afeto": {
+   "eu": {
+    "a": 32,
+    "r": 0,
+    "da": 1
+   }
+  }
  },
  "felix": {
   "nome": "Félix",
@@ -9848,7 +9890,14 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "afeto": {
+   "eu": {
+    "a": 30,
+    "r": 0,
+    "da": 126
+   }
+  }
  },
  "osorino": {
   "nome": "Osorino",
@@ -10077,6 +10126,12 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu": {
+    "a": 0,
+    "r": 8
+   }
   }
  },
  "paio": {
@@ -10347,7 +10402,14 @@
     "o_que": "ouviu falar de Drastum, o Campeão do Rei",
     "peso": 2
    }
-  ]
+  ],
+  "afeto": {
+   "eu": {
+    "a": 12,
+    "r": 0,
+    "da": 126
+   }
+  }
  },
  "orlando": {
   "nome": "Orlando",

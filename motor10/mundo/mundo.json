@@ -4013,7 +4013,7 @@
   }
  },
  "seq": {
-  "frente": 13,
+  "frente": 14,
   "missao": 73,
   "noticia": 148
  },
@@ -4383,6 +4383,33 @@
    "cat": 5,
    "barra": "nunca",
    "ermo": "penhascos_das_aguas"
+  },
+  "f14": {
+   "nome": "o herdeiro do erro",
+   "publico": "alguém compra todo o metal da praça em Várzea da Névoa",
+   "tipo": "fio",
+   "molde": "fio",
+   "dono": "lesoril",
+   "onde": "varzea_da_nevoa",
+   "meta": "fechar o que o antepassado abriu, e tomar a herança",
+   "passo": 0,
+   "forca": 5,
+   "passos": [
+    "alguém compra todo o metal da praça",
+    "um aprendiz some da oficina",
+    "há preço na cabeça de alguém do lugar",
+    "um amigo some sem deixar recado",
+    "a herança muda de mão",
+    "o erro se fecha sobre o sangue: não tem volta"
+   ],
+   "fim": null,
+   "desde": 157,
+   "ult": null,
+   "alvo_missao": "matar",
+   "alvo": "lesoril",
+   "cat": 2,
+   "barra": "dono",
+   "fio": "eu"
   }
  },
  "missoes": {
@@ -10868,7 +10895,72 @@
    "mentira_reino",
    "morte_volta",
    "sangue_dado"
-  ]
+  ],
+  "entrada/peso": 157,
+  "fio/eu": {
+   "pid": "eu",
+   "dia": 157,
+   "tipo": "mestre",
+   "berco": "forja",
+   "antepassado": {
+    "nome": "Guiomar",
+    "diz": "o mestre Guiomar",
+    "ano": 1060,
+    "onde": "ermida_verde",
+    "peca": "o Martelo da Fome",
+    "cat": 3,
+    "classe": null
+   },
+   "heranca": {
+    "tipo": "bigorna",
+    "nome": "a bigorna do mestre Guiomar",
+    "masmorra": "ruinas_da_garca"
+   },
+   "erro": {
+    "k": "prende",
+    "diz": "a peça prende alguma coisa, e quem a quer quer o que ela prende solto"
+   },
+   "inimigos": [
+    "lesoril",
+    "jorarino"
+   ],
+   "titulos": [
+    "o mago que estuda a prisão",
+    "o que quer abrir a porta"
+   ],
+   "ativo": 0,
+   "frente": "f14",
+   "raiz": null,
+   "camadas": [
+    {
+     "k": "lembra",
+     "quem": "ofelia",
+     "onde": "castro_do_sal"
+    },
+    {
+     "k": "investiga",
+     "onde": "ermida_verde",
+     "contra": 24
+    },
+    {
+     "k": "feito",
+     "cat": 2
+    },
+    {
+     "k": "lugar",
+     "contra": 22
+    },
+    {
+     "k": "heranca"
+    }
+   ],
+   "abertas": 0,
+   "dias": [],
+   "perdido": null,
+   "tomada": null,
+   "desfeito": null,
+   "fim": null
+  }
  },
  "feitos": {
   "laco_nucleo": {

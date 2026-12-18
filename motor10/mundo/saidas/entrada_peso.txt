@@ -1,0 +1,20 @@
+A ENTRADA DO PESO (SÓ O MESTRE: o Mestre lê para narrar; nada disto vai à mesa)
+Dia 157, evento 12495.
+
+SÓ O MESTRE — O FIO DE FERORD (tirado no Dia 157; o berço: forja; o tipo: um mestre ferreiro da crônica)
+O ANTEPASSADO: o mestre Guiomar (ano 1060, Ermida Verde); fez o Martelo da Fome
+A HERANÇA: a bigorna do mestre Guiomar (bigorna) · hoje: as Ruínas da Garça
+O ERRO: prende: a peça prende alguma coisa, e quem a quer quer o que ela prende solto
+AS CAMADAS DO INIMIGO: 1. Lesoril [lesoril] (o mago que estuda a prisão; nível 24, vivo, Várzea da Névoa) ← agora → 2. Jorarino [jorarino] (o que quer abrir a porta; nível 81, vivo, Vale do Corvo)
+O RELÓGIO: a frente f14, passo 0 de 6, força 5
+AS CINCO CAMADAS (a chave · o que dá):
+  1. Ofélia [ofelia] conta, se a opinião sobre o personagem for 0 ou mais (onde mora: `fio.py investigar`) · dá: o antepassado e o erro (e a receita do mestre)
+  2. investigar em Ermida Verde: Percepção contra 24 · dá: o caminho até a herança
+  3. forjar uma peça Rara ou melhor depois da segunda camada · dá: o nome do inimigo
+  4. investigar onde a herança está: Percepção contra 22 · dá: uma alcunha
+  5. a herança na mão (a masmorra limpa, com ele nela), ou o erro desfeito (as camadas do inimigo mortas) · dá: a herança na mão
+A PISTA QUE ELE VÊ: Ofélia em Castro do Sal conheceu gente do seu sangue, e lembra
+
+O AFETO E O RANCOR: 8 nomeados com afeto pelo personagem, 1 com rancor (o que a memória e o laço já explicavam).
+  os maiores afetos: Filipa 100 (amigo do peito), Berareu 32 (conhecido), Adelaide 30 (conhecido), Simão 18 (conhecido), Inácio 12 (conhecido), Erado 12 (conhecido), Rosareu 6 (conhecido), Davi 6 (conhecido)
+  os maiores rancores: Nora 8 (conhecido)
