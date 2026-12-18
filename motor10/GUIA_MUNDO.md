@@ -67,6 +67,18 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 - **O mapa:** `python3 mapa.py` escreve `mundo/MAPA.svg` (os povoados pelo tamanho, as estradas com os blocos e o perigo, os ermos, as masmorras junto do vizinho, a estrela onde o personagem está, o ✓ onde já esteve). Só o público: nem frente, nem dragão, nem o que há numa masmorra. Refazer quando o personagem andar estrada nova, e mandar ao jogador quando ele pedir.
 - **A história:** `python3 historia_publica.py` escreve `mundo/HISTORIA.md` (os reinos, a linha do tempo, as guerras, as casas e a linhagem, as lendas, as pestes e as fomes, os lugares). Fica fora o que a crônica marca `ruína` (a origem das masmorras), `peça` (os mestres ferreiros e as peças de nome: Ferord falhou duas vezes ao perguntar, nos Dias 25 e 26) e `feito` (o primeiro de cada feito), e a peça que ficou com o corpo da lenda. Dois blocos são do Mestre e sobrevivem quando o livro é refeito: a história contada (`MESTRE:contada`) e o que o personagem já ouviu (`MESTRE:ouviu`). O que ele ouvir de novo (das peças, das masmorras, dos mestres) entra no bloco `ouviu`, com quem contou e o dia.
 
+## O PESO DA HISTÓRIA (o jogador, Dia 157: "as primeiras histórias tinham peso demais"; o relato em `projeto/inspiracao/AS_DUAS_PRIMEIRAS_HISTORIAS.md`)
+O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora do estado (o que a cena cria entra por evento do Mestre):
+- **O mundo chega até ele.** O que o MUNDO conta não fica longe: a frente que anda puxa alguém, um preço, uma estrada ou um pedido até o lugar do personagem
+  quando houver motivo no estado. O ofício dele toca o mundo: quem usa a arma dele volta, ajuda, cobra ou quer o que é dele.
+- **A gente quer e esconde.** Toda pessoa com nome que aparece quer uma coisa e esconde outra; a mestra cobra, o aliado tem ganância, o amigo discorda.
+  A opinião e a memória (`gente.py`) pesam no tom: quem foi magoado responde seco, quem gosta diz a verdade que dói.
+- **Um retorno por turno:** um nome, uma peça, uma dívida, um favor ou uma ofensa de mais de 30 dias volta com consequência.
+- **Toda vitória mostra o custo** na mesma cena, e **a morte tem nome**: quem morre deixa alguém, e o Mestre mostra quem.
+- **O segredo vem em camadas:** o rastro aparece antes da resposta (uma conta que não fecha, um silêncio, uma marca numa peça velha).
+- **A rotina não engole a história:** num turno de muitos dias de bancada, o mundo interrompe ao menos uma vez com algo que pede escolha.
+- **Para voltar:** tirar esta seção.
+
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
 - O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
