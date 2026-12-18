@@ -8,7 +8,7 @@ na sintonia tem os efeitos dormindo; o apelão de regra que não é o acordado d
 Uso:
   python3 efeitos.py ver ITEM [nivel=N]        os efeitos da peça (do Livro de Itens do mundo, ou do solto), com o número da categoria dela e o que valem no nível do dono
   python3 efeitos.py lista [TIPO] [CATEGORIA]  o catálogo de luta (TIPO: arma, armadura, escudo, foco, amuleto), com os números de cada categoria (ou só os da CATEGORIA)
-(Na fase 5: `efeitos.py semente ITEM`, o que a semente dá às peças da história; só olha.)
+  python3 efeitos.py semente ITEM              (fase 5a) os efeitos que a semente dá a uma peça da história (função pura da semente e do nome; só olha)
 """
 import os, sys
 import tabelas as T
@@ -41,8 +41,9 @@ def linhas(it, nivel=None, dono=None, rende=None):
     for e in it.get('efeitos') or []:
         k = e.get('chave')
         if k in TE.EFEITOS:
-            x = TE.EFEITOS[k]; v = TE.pontos(k, c, nivel or 50, bool(e.get('cheio')))
-            s = f"- {IT.frase_efeito(e, c)} [{TE.forca(k, c + (1 if e.get('cheio') else 0)) if x['tipo'] == 'numero' else x['forca']}"
+            x = TE.EFEITOS[k]; cv = c + (__import__('tabelas_pecas').VIDRO['numero'] if e.get('vidro') and x['tipo'] == 'numero' else 0)      # (fase 5a) o número de vidro: o de duas acima
+            v = TE.pontos(k, cv, nivel or 50, bool(e.get('cheio')))
+            s = f"- {IT.frase_efeito(e, c)} [{TE.forca(k, cv + (1 if e.get('cheio') else 0)) if x['tipo'] == 'numero' else x['forca']}"
             s += (f"; o cheio se mede na faixa da categoria de cima ({T.CATS[min(c + 1, len(T.CATS) - 1)]})" if e.get('cheio') else '') + ']'
             if x.get('usos') == 'dia' and isinstance(e.get('gasto'), dict): s += f" (gasto no Dia {e['gasto'].get('dia')})"
             if v is not None: s += f" · no seu nível, perto de {v:+.1f} pontos de vitória".replace('.', ',')
@@ -52,6 +53,10 @@ def linhas(it, nivel=None, dono=None, rende=None):
         elif k in TE.LEGADO: s = f"- {IT.frase_efeito(e, c)} [" + ('fica na peça que já o tem: a resposta 2a do jogador; nenhuma peça nova o ganha' if k == 'critico_19'
                                                               else 'a Sangria Comum de antes: fica na peça que já o tem (na peça Comum, a entrada da fase 1b o troca pela Sangria, igual); nenhuma peça nova o ganha') + ']'
         elif k in O.FERRAMENTA_EFEITOS: s = f"- {IT.frase_efeito(e, c)} [efeito de ferramenta: {O.FERRAMENTA_EFEITOS[k][0]}]"
+        elif IT.de_preco(k):                                 # (fase 5a) o poder de lenda e a Sede (tabelas_pecas)
+            s = f"- {IT.frase_efeito(e, c)} [" + ('apelão de regra: o poder de lenda da peça; ocupa 2 lugares na sintonia, e só um apelão de regra fica acordado por pessoa' if k.startswith('lenda_')
+                                                   else 'com preço: a peça é maldita enquanto a Sede dura; cada luta em que acorda anda um passo da maldição') + ']'
+            if k.startswith('lenda_') and rende and rende.get('apelao_dorme'): s += ' · ESTE DORME: o apelão acordado do dono é o de outra peça'
         else: s = f"- {k} (fora do catálogo)"
         L.append(s)
     if it.get('efeitos_livres'): L.append(f"- e {it['efeitos_livres']} por escolher" + (f" ({it['cheios_livres']} cheio(s))" if it.get('cheios_livres') else '') + f" (`oficio.py efeito {it.get('id', 'ITEM')}` mostra o que cabe)")
@@ -95,6 +100,8 @@ def main(a=None):
         print(f"{itens.rotulo(it)} · a porta: {TE.forca_da_cat(_cat(it))}; o teto de efeitos: {it.get('teto_efeitos') or O.efeitos_max(_cat(it))}"
               + (f" · de {dono['nome']}, nível {nv}" if dono else f" · no nível {nv}") + ('' if not dono or rende else ' (fora de uso: os números são os da categoria da peça)'))
         print('\n'.join(linhas(it, nv, dono, rende))); return
+    if pos[0] == 'semente' and len(pos) > 1:                # (fase 5a, 4.7) os efeitos que a semente dá a uma peça de história: função pura, só lê
+        import pecas; pecas.main(['semente', pos[1]]); return
     print(__doc__)
 
 

@@ -183,8 +183,19 @@ def _q_forja(E, pid, p, rs):
     lid = p['lugar']; est = E['lugares'][lid]['estoque']
     if est.get('metal:0', 0) < 3: return
     fam = rs.choice(['espada', 'lança', 'machado', 'adaga', 'maça']); it = itens.item('arma', 0, familia=fam, onde=lid)
-    v = int(mercado.valor(it) * 0.4)
+    import pecas
+    if pecas.vale(E):                                       # (fase 5a, 4.7) O FERREIRO DO MUNDO PELA LEI: a obra Comum rola a Lei do Valor com a faixa; perdida, o metal se vai
+        lei = pecas.obra(E, pid, 0, lid, rs, teto=0)      # (LEITURA) a peça da loja é Comum: a lei decide se sai, tosca e os efeitos
+        if lei['cat'] is None:
+            _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3]], f"{p['nome']} perde o metal numa obra que não saiu"); return
+        it['teto_efeitos'] = lei['teto']; it['feito_por'] = pid
+        if lei['livres']: it['efeitos_livres'] = lei['livres']
+        if lei['cheios']: it['cheios_livres'] = lei['cheios']
+        if lei['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * __import__('tabelas_oficio').TOSCA))
+    v = int(mercado.valor(it) * 0.4); s0 = E['itens']['seq']
     _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3], ['item', 'nasce', it]] + _paga(E, lid, pid, v), f"{p['nome']} forja {it['nome']} para a loja {estado.de(E, lid)}")
+    if it.get('efeitos_livres'):                            # o mundo escolhe sozinho: pelo jeito do ferreiro (a peça não tem dono)
+        import oficio; oficio.escolhe_sozinho(E, f"i{s0 + 1:04d}", quem=pid)
 
 
 def _q_curte(E, pid, p, rs):

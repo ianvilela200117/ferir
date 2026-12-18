@@ -442,6 +442,9 @@ def vender_peca(E, pid, iid, quebra=False):
         if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in fe): mesa.append(__import__('nivel').diz_subida(E, pid, fe) + '.')      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha (a venda não dá outra)
     txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt)
+    import pecas
+    if pecas.vale(E) and E['itens']['itens'][iid].get('efeitos_livres'):      # (fase 5a, 5.7) a peça com efeito por escolher que muda de mão: a loja escolhe ao comprar, pelo jeito do lugar
+        import oficio; oficio.escolhe_sozinho(E, iid, quem=lid)
     gr = sobe(E, pid); jm = ''.join(' ' + x for x in mesa)      # (o conserto F) o grau de comércio firma DEPOIS do evento da venda: a frase do feito (a conta da venda) vem antes, e a do grau (a conta de agora) por último
     fim = (gr or '.') if not mesa else '.' + jm + ' ' + gr[2:] + '.' if gr.startswith('. ') else gr + '.' + jm
     return dict(item=iid, prata=prata, iguais=k, sobra=sb, texto=txt + (f" (a loja já tinha {farta}: pagou menos)" if farta and C.FARTA < 1 else '') + fim)

@@ -447,13 +447,22 @@ def _r_forja(E, pid, ids, pl):
     cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), p['lugar'])
     ferr = max((k for k, q in E['gente'].items() if q.get('papel') == 'ferreiro' and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get('forja', 0), default=None)
     ma = (E['gente'][ferr].get('maestria') or {}).get('forja', 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
-    rs = estado.sorte(E, f"rival|forja|{pid}|{pl['alvo']}"); x = rs.random(); cat = nu['cat']
+    rs = estado.sorte(E, f"rival|forja|{pid}|{pl['alvo']}"); cat = nu['cat']
+    import pecas
+    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) else None      # (fase 5a, 4.7) A OBRA PELA LEI: a soma do ferreiro, 2d20 explosivos, a faixa (sai a chance fixa)
+    x = rs.random() if lei is None else None
     usa = next((it for it in pecas_em_uso(E, pid) if it['tipo'] in ('arma', 'foco')), None)
-    novo_cat = cat if x < ch else cat - 1 if x < ch + 0.25 else None
+    novo_cat = (cat if x < ch else cat - 1 if x < ch + 0.25 else None) if lei is None else lei['cat']
     ef = [['item', pl['alvo'], 'some']]
     if novo_cat is not None:
         kw = dict(familia=usa.get('familia')) if usa and usa['tipo'] == 'arma' else dict(familia='espada')
         it = itens.item('arma', novo_cat, f"{(usa or {}).get('familia', 'espada').capitalize()} de {p['nome']}", dono=pid, historia=[f"Dia {E['relogio']['dia']}: forjada na capital com um núcleo, para {p['nome']}"], **kw)
+        if lei is not None:                                  # a faixa: os efeitos por escolher (o mundo escolhe sozinho, abaixo), os cheios, o teto; a peça tosca
+            it['teto_efeitos'] = lei['teto']
+            if lei['livres']: it['efeitos_livres'] = lei['livres']
+            if lei['cheios']: it['cheios_livres'] = lei['cheios']
+            if lei['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * __import__('tabelas_oficio').TOSCA))
+            if ferr: it['feito_por'] = ferr
         paga = int(min(p['moedas'], mercado.valor(itens.item('arma', nu['cat'], familia='espada')) * R.RIVAL['forja_paga'])); s0 = E['itens']['seq']
         ef += [['item', 'nasce', it]] + [['item', x['id'], 'uso', 'poe', None] for x in pecas_em_uso(E, pid) if x.get('uso') == 'arma'] + [['item', f"i{s0 + 1:04d}", 'uso', 'poe', 'arma']]
         if paga and ferr: ef += [['pessoa', pid, 'moedas', 'soma', -paga], ['pessoa', ferr, 'moedas', 'soma', paga]]
@@ -461,6 +470,8 @@ def _r_forja(E, pid, ids, pl):
         if novo_cat >= 4: ef += [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}")]] + noticias.nova(E, cap, f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}, de {p['nome']}", 3, ('janela', 'peça'), janela=True)
     else: txt = f"o núcleo de {p['nome']} se perde na forja"
     estado.aplica(E, 'rival', ef, onde=cap, quem=[pid] + ([ferr] if ferr else []), texto=txt)
+    if lei is not None and novo_cat is not None and lei['livres']:      # (fase 5a, 5.7) o mundo escolhe sozinho: pelo papel do dono, senão pelo jeito do ferreiro
+        import oficio; oficio.escolhe_sozinho(E, f"i{s0 + 1:04d}", quem=ferr)
 
 
 # ---------- gente nova, ranking, torneio, leilão, janela ----------

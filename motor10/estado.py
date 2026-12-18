@@ -879,6 +879,7 @@ def _um(E, ef):
             if o.get('lugar') not in E['lugares']: return _erro(ef, 'a obra pede o "lugar" onde está a bancada (um lugar que existe)')
             if not _num(o.get('pede')) or o['pede'] < 1 or not _num(o.get('blocos', 0)) or not 0 <= o.get('blocos', 0) <= o['pede']: return _erro(ef, 'a obra pede "pede" (blocos, 1 ou mais) e "blocos" entre zero e isso')
             if o.get('molde') is not None and not _molde_obra_ok(o['molde']): return _erro(ef, 'o molde da obra (a parte 2, fase 1a) é a chave de um efeito do catálogo (o molde de mestre: molde=CHAVE)')
+            if o.get('rancor') is not None and o['rancor'] not in E['gente']: return _erro(ef, 'o rancor da obra (fase 5a: a Sede) é alguém com nome (uma pessoa que existe, viva ou morta)')
             E['itens']['oseq'] = E['itens'].get('oseq', 0) + 1; o['id'] = f"o{E['itens']['oseq']:04d}"; o.setdefault('blocos', 0); o.setdefault('dia', E['relogio']['dia']); O[o['id']] = o; return
         o = O.get(ef[1]) if len(ef) > 2 and isinstance(ef[1], str) else None
         if not o: return _erro(ef, 'não há essa obra')
@@ -1885,7 +1886,10 @@ def _molde_erro(m):
     if not _int(m.get('cat')) or not 0 <= m['cat'] < len(T.CATS): return 'a categoria da maldição vai de 0 a 7'
     if m.get('tipo') not in M.MALDICAO_TIPOS: return f'o tipo da maldição é um de: {", ".join(M.MALDICAO_TIPOS)}'
     c = m.get('condicao')
-    if not isinstance(c, dict) or c.get('tipo') not in M.MALDICAO_CONDICOES: return f'a condição é {{tipo: {" | ".join(M.MALDICAO_CONDICOES)}, ...}}'
+    if not isinstance(c, dict) or c.get('tipo') not in M.CONDICOES_VALEM: return f'a condição é {{tipo: {" | ".join(M.MALDICAO_CONDICOES)}, ...}}'
+    if m.get('anda') is not None and m['anda'] != 'uso': return '"anda" da maldição é "uso" (a Sede: anda pelo uso, não na virada), ou não vem'
+    if m.get('desce') is not None and not (_int(m['desce']) and m['desce'] >= 1): return '"desce" da maldição é um número de dias (a Sede: um passo a menos a cada 7 dias sem ela)'
+    if c.get('tipo') == 'contrapeca' and not (_int(c.get('cat')) and 0 <= c['cat'] < len(T.CATS)): return 'a contrapeça pede a categoria (cat)'
     return None
 
 
@@ -1900,6 +1904,7 @@ def _maldicao_erro(E, r):
     if not _int(r.get('sabe', 0)) or not 0 <= r.get('sabe', 0) <= M.MALDICAO_SABE: return f'o saber vai de 0 a {M.MALDICAO_SABE}'
     if r.get('suspensa') is not None and not _int(r['suspensa']): return '"suspensa" é um dia, ou nada'
     if r.get('desde') is not None and not _int(r['desde']): return '"desde" é um dia'
+    if r.get('usada') is not None and not _int(r['usada']): return '"usada" é um dia (a Sede: o último dia em que acordou)'
     return None
 
 
@@ -1932,10 +1937,13 @@ def _maldicao(E, ef):
     if campo == 'suspensa':
         if val is not None and not _int(val): return _erro(ef, '"suspensa" é um dia, ou nada')
         m['suspensa'] = val; return
+    if campo == 'usada':                                   # (fase 5a) a Sede: o dia em que acordou pela última vez (desce um passo a cada 7 dias sem ela)
+        if not _int(val): return _erro(ef, '"usada" é um dia')
+        m['usada'] = val; return
     if campo == 'condicao':
-        if not isinstance(val, dict) or val.get('tipo') not in M.MALDICAO_CONDICOES: return _erro(ef, f'a condição é {{tipo: {" | ".join(M.MALDICAO_CONDICOES)}, ...}}')
+        if not isinstance(val, dict) or val.get('tipo') not in M.CONDICOES_VALEM: return _erro(ef, f'a condição é {{tipo: {" | ".join(M.MALDICAO_CONDICOES)}, ...}}')
         m['condicao'] = copy.deepcopy(val); return
-    return _erro(ef, 'na maldição muda-se: passo, quebra, sabe, suspensa, condicao')
+    return _erro(ef, 'na maldição muda-se: passo, quebra, sabe, suspensa, condicao, usada')
 
 
 def _encanto_erro(x): return not (isinstance(x, dict) and x.get('feitico') in T.FEITICOS and _int(x.get('grau')) and 0 <= x['grau'] <= 4 and (x.get('gasto') is None or _int(x['gasto'])))
@@ -2011,8 +2019,12 @@ def _efeito_erro(it, val, novo=False, legado=True):
         x = IT.efeito_erro(it, val, novo=novo, legado=legado)
         if x: return x
         if novo and val.get('cheio') and not (it.get('cheios_livres') or 0) >= 1: return f'"{k}" cheio pede um cheio por escolher na peça (o cheio nasce do que passa do teto de efeitos, e da têmpera): ela não tem'
-    if novo and len(it.get('efeitos') or []) + 1 > _teto_ef(it): return f'a peça já tem os efeitos que o teto dela deixa ({_teto_ef(it)})'
+    if novo and not _lenda_k(k) and _n_ef(it) + 1 > _teto_ef(it): return f'a peça já tem os efeitos que o teto dela deixa ({_teto_ef(it)})'
     return None
+
+
+def _lenda_k(k): return isinstance(k, str) and k.startswith('lenda_')      # (fase 5a) o poder de lenda fica fora do teto de efeitos (como o molde: é da peça da história)
+def _n_ef(it): return sum(1 for e in it.get('efeitos') or [] if not (isinstance(e, dict) and _lenda_k(e.get('chave'))))
 
 
 def _campos_faixa_erro(it, legado=True):
@@ -2028,8 +2040,9 @@ def _campos_faixa_erro(it, legado=True):
     efs = it.get('efeitos')
     if efs is None: return None
     if not isinstance(efs, list) or not all(isinstance(e, dict) for e in efs): return 'os efeitos da peça são uma lista de {chave, ...}'
-    if len(efs) + (it.get('efeitos_livres') or 0) > _teto_ef(it): return f'a peça tem mais efeitos (escolhidos e por escolher: {len(efs) + (it.get("efeitos_livres") or 0)}) do que o teto dela ({_teto_ef(it)})'
+    if _n_ef(it) + (it.get('efeitos_livres') or 0) > _teto_ef(it): return f'a peça tem mais efeitos (escolhidos e por escolher: {_n_ef(it) + (it.get("efeitos_livres") or 0)}) do que o teto dela ({_teto_ef(it)})'
     if sum(1 for e in efs if e.get('emprestado')) > 1: return 'a peça tem mais de um efeito do degrau emprestado'
+    if sum(1 for e in efs if e.get('emprestado') or e.get('vidro') or e.get('chave') == 'sede') > 1: return 'a peça tem mais de uma porta adiantada (o vidro, a Sede, o degrau emprestado: uma por peça)'
     import itens as IT
     for e in efs:
         if e.get('chave') in TO.FERRAMENTA_EFEITOS:
@@ -2332,6 +2345,10 @@ def lutador(E, pid, visivel=False, **mais):
     for k in ('classe', 'classe2'):                         # (a parte 2, fase 4) a classe vai à luta (as passivas, as próprias, o voto; a apagada dorme)
         if isinstance(p.get(k), dict): d[k] = copy.deepcopy(p[k])
     if p.get('jogador') and m.get('vistos_ev') and (d.get('classe') or ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/4') is not None): d['conta_golpes'] = True
+    if any(isinstance(x, dict) and x.get('chave') == 'lenda_juramento' for it in (eq['arma'], eq['arma2'], eq['escudo'], eq['foco'], eq['pescoco'], *eq['veste']) if it for x in it.get('efeitos') or []):
+        import pecas as PC                                      # (fase 5a) o voto que segura: quem o dono jurou vai à luta
+        j = PC.jurados(E, pid)
+        if j: d['jurados'] = j
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome não: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']

@@ -1,6 +1,6 @@
 # GUIA DO MUNDO NOVO (o Motor 10 inteiro)
 
-O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 34. Este guia é a cola do Mestre.
+O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 35. Este guia é a cola do Mestre.
 
 ## Abrir a sessão
 De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUNDO`):
@@ -74,6 +74,11 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 ## AS CLASSES E A MISSÃO OCULTA (o jogador, Dia 157: "habilidades, classes secretas, épicas, lendárias, míticas"; REGRAS 33)
 - O mundo reconhece e OFERECE a classe quando as chaves fecham (o `reconhece` do fim do ato); o jogador aceita (`classe.py aceita CHAVE`) ou recusa. A oferta e a pista vão à mesa; a secreta, o feito torto e o selado, nunca.
 - A missão oculta: o pedido de confiança de cada nomeado abre com a opinião +4 e o feito (a mão de Treinado no caminho dele); `classe.py missao` mostra a janela; o recado, o segredo e a vingança o Mestre julga (`classe.py missao cumpre PID` num evento do Mestre).
+
+## AS PEÇAS DO MUNDO E OS PREÇOS (a fase 5a; REGRAS 35)
+- As peças altas da crônica têm efeitos pela semente (`pecas.py ver|semente`, SÓ O MESTRE); da Lendária para cima, um poder de lenda. O jogador descobre o que cada uma tem ao VER a peça ou por boato.
+- O tesouro Raro ou melhor pode sair com efeito (rolagem oculta). O rival e o ferreiro do mundo forjam pela mesma Lei do Valor, com a oficina da mão deles (Ferord, com as ferramentas do save).
+- A SEDE (`oficio.py forjar arma ... rancor=QUEM`): a arma do rancor, +50% de dano ao acordar, a mão não larga e a maldição anda por luta; sai com a contrapeça. O VIDRO (`oficio.py efeito ITEM CHAVE vidro`): o efeito de cima que se parte quando o dono cai.
 
 ## O PESO DA HISTÓRIA (o jogador, Dia 157: "as primeiras histórias tinham peso demais"; o relato em `projeto/inspiracao/AS_DUAS_PRIMEIRAS_HISTORIAS.md`)
 O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora do estado (o que a cena cria entra por evento do Mestre):

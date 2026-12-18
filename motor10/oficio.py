@@ -52,6 +52,10 @@ Uso (o personagem do jogador, ou quem=ID):
                                                           escudo, foco, amuleto: `oficio.py receita arma gume,critico,certeira`; a Caçadora com o tipo, cacadora:bicho): a peça que nasce com efeitos
                                                           escolhe por ela, na hora, e a mesa só relata (`oficio.py receita tenaz prumo,afinada,fagulha`); sem nada, mostra as suas
   python3 oficio.py forjar ... molde=CHAVE                (com o MOLDE DE MESTRE de uma ferramenta Lendária em uso) o efeito dito ao abrir: a peça que sai na categoria da obra ou acima nasce com ele
+  python3 oficio.py forjar arma ... rancor=QUEM          (fase 5a) A OBRA COM RANCOR (a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima,
+                                                          com um efeito por escolher, nasce com a SEDE (ele toma esse lugar) e maldita (a maldição só anda pelo uso; quebra com a contrapeça)
+  python3 oficio.py efeito ITEM CHAVE vidro               (fase 5a) O EFEITO DE VIDRO: um de regra da força de cima, ou um de número com o valor de duas categorias acima; quando o dono cai
+                                                          numa luta, a peça se parte (durabilidade 0) e o efeito de vidro some. Uma porta adiantada por peça (o vidro, a Sede ou o degrau)
   python3 oficio.py preparo receita|ajudante|fogo|bigorna CATEGORIA|nada "como foi ganho" [oficio=alquimia|encanto]     o Mestre registra um preparo ganho no mundo
                                                           (a alquimia: receita, ajudante, fogo, vidraria; o encanto: receita, ajudante, tinta, pedra)
   python3 oficio.py oficina NIVEL|nada "como foi"         o Mestre registra a oficina do lugar onde a pessoa está (0 a 4; nada: o lugar fica sem)
@@ -622,7 +626,7 @@ def _molde_ok(E, pid, peca, chave):
     return k
 
 
-def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None):
+def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None):
     """abre a obra (a matéria sai da carga e entra nela) e trabalha `blocos` blocos (None: até fechar, ou até o corpo parar; 0: só abre).
     (fase 1a) Com o POUPA-FERRO de uma ferramenta em uso, a obra gasta 1 a menos da matéria principal (se a peça leva 3 ou mais dela); com o MOLDE DE MESTRE, molde=CHAVE."""
     p = _vivo(E, pid); lid = p['lugar']; cat = peca['cat']; of = oficio_de(peca)
@@ -634,6 +638,10 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None):
     if nucleo and not nid: sys.exit(f'uma obra {FEM[cat]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     reg = dict(quem=pid, lugar=lid, tipo='forjar', oficio=of, peca=dict(peca), cat=cat, blocos=0, pede=O.blocos(cat), materia=mat, nucleo=nid)
     if km: reg['molde'] = km
+    if rancor:                                              # (fase 5a, 4.6) A OBRA COM RANCOR (rancor=QUEM: a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima nasce com a Sede, maldita
+        if rancor not in E['gente'] or rancor == pid: sys.exit(f'rancor= pede alguém com nome (o id de uma pessoa, viva ou morta, que não seja quem forja): "{rancor}" não serve')
+        if peca['tipo'] != 'arma': sys.exit('a Sede é de arma: a obra com rancor é uma arma')
+        reg['rancor'] = rancor
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou na obra de {peca['nome']}"])
     poupa = ' (o poupa-ferro poupou 1 de metal)' if mat != materia_de(peca) else ''; diz_molde = f'; o molde: {km}' if km else ''
@@ -731,6 +739,11 @@ def _remata_valor(E, o):
         it['teto_efeitos'] = ce['teto']                      # (fase 1a) o teto de efeitos, gravado ao nascer: o da categoria, mais a obra-prima no teto e o molde
         do_molde, livres, cheios, perdidos = _guarda(peca['tipo'], sai, ce, km, degrau)     # o MOLDE DE MESTRE (fora do teto; o de número leva o primeiro cheio); os cheios que a peça guarda
         it['efeitos'].extend(do_molde)
+        sede = _sede(o, peca, sai, livres)                   # (fase 5a, 4.6) A SEDE: a obra com rancor, arma Épica ou acima, com um efeito por escolher: a Sede toma o lugar dele, e a peça sai maldita
+        if sede:
+            it['efeitos'].append(dict(chave='sede')); livres -= 1; cheios = min(cheios, livres); it['maldita'] = sede; it['obra_rancor'] = o['rancor']; degrau = False
+            como += f"; forjada com rancor contra {E['gente'][o['rancor']]['nome']}: nasce com a SEDE, e maldita"
+        elif o.get('rancor'): como += f"; forjada com rancor contra {E['gente'][o['rancor']]['nome']}, mas a Sede não pegou (só na arma Épica ou acima, com um efeito para tomar)"
         if livres: it['efeitos_livres'] = livres
         if cheios: it['cheios_livres'] = cheios
         if fx.get('sinete') and not dons.calado(E, pid): it['sinete'] = pid              # o SINETE: a peça leva o nome de quem a forjou (o conserto da fase 3: a Jura do Nome Calado, nenhuma peça o leva)
@@ -799,6 +812,15 @@ def _dons_da_obra(E, pid, of, lid, it, nid, c, ef):
     if t: L.append(t)
     if sai >= 4: ef += dons.alcunha(E, pid, 'obra', lid, ja=ef, texto=f"{p['nome']} forjou uma peça {FEM[sai]}", agente=dons.TD.AGENTE.get(of, 'Ferreiro'), cat=FEM[sai], oficio=of)
     return '\n'.join(x for x in L if x)
+
+
+def _sede(o, peca, sai, livres):
+    """(fase 5a, 4.6) o molde da maldição da Sede, se a obra com rancor a dá: arma, da porta Épica para cima, com um efeito por escolher para a Sede tomar; senão, None.
+    A maldição anda pelo uso (cada luta em que a Sede acorda), desce um passo a cada 7 dias sem ela, e sai com a CONTRAPEÇA (uma arma da mesma categoria, forjada em paz)."""
+    import tabelas_pecas as TP
+    if not o.get('rancor') or peca.get('tipo') != 'arma' or sai is None or sai < TP.SEDE['porta'] or livres < 1: return None
+    x = TP.SEDE['maldicao']
+    return dict(nome=x['nome'], cat=sai, tipo=x['tipo'], condicao=dict(tipo='contrapeca', cat=sai), anda='uso', desce=TP.SEDE['desce_dias'])
 
 
 def _guarda(tipo, sai, ce, km=None, degrau=False):
@@ -1181,23 +1203,24 @@ def receita_cabe(E, pid):
     return TA.receita(TA.RECEITA_HOJE, atributos.le(E, E['gente'][pid], 'Inteligência')) if estado.doze(E) else None
 
 
-def _diz_um(k, cat, cheio=False, emprestado=False, contra=None):
+def _diz_um(k, cat, cheio=False, emprestado=False, contra=None, vidro=False):
     import itens as IT
-    return IT.frase_efeito({'chave': k, 'cheio': cheio, 'emprestado': emprestado, **({'contra': contra} if contra else {})}, cat)
+    return IT.frase_efeito({'chave': k, 'cheio': cheio, 'emprestado': emprestado, **({'contra': contra} if contra else {}), **({'vidro': True} if vidro else {})}, cat)
 def IT_frase(k, cat): import itens as IT; return IT.frase_efeito({'chave': k}, cat, nome=False)
 
 
-def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contra=None):
+def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contra=None, vidro=False):
     """UMA escolha, UM evento: o efeito entra na peça, sai um dos por escolher (e um cheio, se cheio); o cheio que não tem mais onde cair se perde. Sem conferir quem é o dono
     (quem chama confere: o comando, a receita, o ferreiro do mundo, a loja). (Fase 1b) A Caçadora leva `contra`."""
     it = E['itens']['itens'][iid]; reg = {'chave': k}
     if cheio: reg['cheio'] = True
     if emprestado: reg['emprestado'] = True
     if contra: reg['contra'] = contra
+    if vidro: reg['vidro'] = True                           # (fase 5a) o efeito de vidro
     perdidos = perde_cheio(it, k, cheio, emprestado)                                    # o cheio sem efeito de número para encher se perde: e a peça diz
     cheios = max(0, (it.get('cheios_livres') or 0) - (1 if cheio else 0) - perdidos)
     ef = [['item', iid, 'efeito', 'junta', reg], ['item', iid, 'cheios_livres', 'poe', cheios], ['item', iid, 'efeitos_livres', 'soma', -1]]      # (nesta ordem: o junta confere o cheio antes de ele sair)
-    frase = _diz_um(k, it['cat'], cheio, emprestado, contra); nome = E['gente'][quem]['nome'] if quem in E['gente'] else (E['lugares'][quem]['nome'] if quem in E['lugares'] else 'o mundo')
+    frase = _diz_um(k, it['cat'], cheio, emprestado, contra, vidro); nome = E['gente'][quem]['nome'] if quem in E['gente'] else (E['lugares'][quem]['nome'] if quem in E['lugares'] else 'o mundo')
     perde_txt = f" ({tantos(perdidos, 'cheio se perde', 'cheios se perdem')}: não há mais efeito de número onde cair)" if perdidos else ''
     ef.append(['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {nome} deu à peça o efeito: {frase}" + (f" ({como})" if como else '') + perde_txt])
     if quem in E['gente']:                                  # (a etapa dos atributos) escolher o efeito treina a Inteligência (2 por escolha)
@@ -1310,7 +1333,7 @@ def _diz_cabem_luta(E, pid, it, iid=None):
     return '\n'.join([cab] + (L or ['- nada (a peça já tem tudo o que a porta dela abre)']))
 
 
-def efeito(E, pid, iid, chave=None, cheio=False, emprestado=False, perde=False, contra=None):
+def efeito(E, pid, iid, chave=None, cheio=False, emprestado=False, perde=False, contra=None, vidro=False):
     """quem tem a peça escolhe UM dos efeitos por escolher (cada escolha, um evento): a ferramenta (fase 1a) e, da fase 1b, a peça de luta, pelo catálogo de luta (a Caçadora
     pede `contra=TIPO`). Sem chave: a lista do que cabe. chave 'auto': pela receita do jogador (ou, sem ela, pela receita da guarda; na arma, a do gume).
     O CHEIO NÃO SE PERDE CALADO: o efeito de número escolhido sem `cheio`, quando o cheio não teria outro lugar, leva o cheio sozinho (e a mesa diz); a escolha que deixaria um
@@ -1328,7 +1351,8 @@ def efeito(E, pid, iid, chave=None, cheio=False, emprestado=False, perde=False, 
         it = E['itens']['itens'][iid]; resta = it.get('efeitos_livres') or 0
         return (f"{it['nome']}, " + ('pela sua receita' if rc else f'pela receita {O.JEITO_DIZ[jt]}') + ': ' + (' e '.join(feitos) if feitos else 'nada coube')
                 + (f" (não couberam: {', '.join(fora)})" if fora else '') + (f"; {diz_parou(E, iid, parou)}" if parou else '') + '.' + (f" Ainda há {resta} por escolher." if resta else ''))
-    if luta_: return _efeito_luta(E, pid, it, iid, TE.chave(chave), cheio, emprestado, perde, contra)
+    if vidro and not luta_: sys.exit('o vidro é de peça de luta (fase 5a, 4.6)')
+    if luta_: return _efeito_luta(E, pid, it, iid, TE.chave(chave), cheio, emprestado, perde, contra, vidro)
     k = O.chave_efeito(chave)
     if k not in O.FERRAMENTA_EFEITOS: sys.exit(f'"{chave}" não é efeito de ferramenta. ' + diz_cabem(E, pid, it, iid))
     if k in {e.get('chave') for e in it.get('efeitos') or []}: sys.exit(f"{it['nome']} já tem {k}: o mesmo efeito não se repete na peça")
@@ -1358,7 +1382,7 @@ def efeito(E, pid, iid, chave=None, cheio=False, emprestado=False, perde=False, 
     return (f"{it['nome']} ganha o efeito: {frase}{sozinho}." + (f" Ainda há {resta} por escolher" + (f" ({tantos(it['cheios_livres'], 'cheio')}: só cai em {onde_cai_cheio(it)})" if it.get('cheios_livres') else '') + '.' if resta else ''))
 
 
-def _efeito_luta(E, pid, it, iid, k, cheio, emprestado, perde, contra):
+def _efeito_luta(E, pid, it, iid, k, cheio, emprestado, perde, contra, vidro=False):
     """(fase 1b) a escolha de UM efeito de luta: o catálogo (o tipo de peça, a arma certa, a porta pela força; com o degrau emprestado, a de cima, em peça de até 3 efeitos),
     sem repetir, o cheio só em número, a Caçadora com contra, um apelão de regra por peça; o cheio não se perde calado (como na ferramenta)"""
     n = it.get('efeitos_livres') or 0
@@ -1369,7 +1393,12 @@ def _efeito_luta(E, pid, it, iid, k, cheio, emprestado, perde, contra):
         if _tem_emprestado(it): sys.exit(f"{it['nome']} já tem um efeito do degrau emprestado: é a porta adiantada dela, uma só")
         if TE.cabe(k, it['tipo'], it['cat'], it.get('familia')) is None: sys.exit(f"{TE.EFEITOS[k]['nome']} já cabe na porta da {FEM[it['cat']]}: não precisa do degrau emprestado")
         if len(it.get('efeitos') or []) + n > O.DEGRAU_ATE: sys.exit(f"o degrau emprestado só entra em peça de até {O.DEGRAU_ATE} efeitos; {it['nome']} terá {len(it.get('efeitos') or []) + n}")
-    x = TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado)
+    if vidro:                                               # (fase 5a, 4.6) A PEÇA DE VIDRO: a regra da força de cima, ou o número de duas categorias acima; some quando o dono cai numa luta
+        import itens as IT
+        x = IT.efeito_erro(it, dict(chave=k, vidro=True, **({'contra': contra} if k == 'cacadora' else {})), novo=True)
+        if x: sys.exit(x)
+        if cheio or emprestado: sys.exit('o efeito de vidro não leva cheio nem degrau emprestado (a porta adiantada é uma só)')
+    x = TE.cabe(k, it['tipo'], it['cat'], it.get('familia'), emprestado or (vidro and not TE.de_numero(k)))
     if x: sys.exit(x)
     if cheio and not TE.de_numero(k): sys.exit(f"{TE.EFEITOS[k]['nome']} é de regra: o cheio só vale em efeito de número")
     if cheio and not it.get('cheios_livres'): sys.exit(f"{it['nome']} não tem cheio por escolher (o cheio nasce do que passa do teto de efeitos, e da têmpera)")
@@ -1384,9 +1413,10 @@ def _efeito_luta(E, pid, it, iid, k, cheio, emprestado, perde, contra):
         sys.exit(f"escolher {TE.EFEITOS[k]['nome']} agora deixa {tantos(n_perde, 'cheio')} sem efeito de número onde cair (o cheio só cai em: {onde_cai_cheio(it)}): "
                  f"{'ele se perderia' if n_perde == 1 else 'eles se perderiam'}. Escolha antes o de número" + (f" (`oficio.py efeito {iid} {ks[0]} cheio`)" if ks else '')
                  + f", ou diga `perde` para escolher assim mesmo: `oficio.py efeito {iid} {k}{' emprestado' if emprestado else ''} perde`")
-    frase = _escolhe(E, iid, k, cheio=cheio, emprestado=emprestado, quem=pid, contra=contra if k == 'cacadora' else None)
+    frase = _escolhe(E, iid, k, cheio=cheio, emprestado=emprestado, quem=pid, contra=contra if k == 'cacadora' else None, vidro=vidro)
     it = E['itens']['itens'][iid]; resta = it.get('efeitos_livres') or 0
-    return (f"{it['nome']} ganha o efeito: {frase}{sozinho}." + _vale_no_nivel(E, pid, k, it['cat'], cheio).replace('; no', ' No') + ('.' if _vale_no_nivel(E, pid, k, it['cat'], cheio) else '')
+    cv = it['cat'] + (__import__('tabelas_pecas').VIDRO['numero'] if vidro and TE.de_numero(k) else 0)      # (fase 5a) o número de vidro vale o de duas categorias acima
+    return (f"{it['nome']} ganha o efeito: {frase}{sozinho}." + _vale_no_nivel(E, pid, k, cv, cheio).replace('; no', ' No') + ('.' if _vale_no_nivel(E, pid, k, cv, cheio) else '')
             + (f" Ainda há {resta} por escolher" + (f" ({tantos(it['cheios_livres'], 'cheio')}: só cai em {onde_cai_cheio(it)})" if it.get('cheios_livres') else '') + '.' if resta else ''))
 
 
@@ -1550,7 +1580,7 @@ def main(a=None):
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 oficio.py {exemplo}`')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
     if pos[0] == 'pede': print(pede(E, pid, peca(1))); return
-    if pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'))['texto']
+    if pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'))['texto']
     elif pos[0] == 'continua': out = continua(E, pid, pos[1] if len(pos) > 1 else None, blocos=inteiro('blocos'))['texto']
     elif pos[0] == 'larga': out = larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual obra largar (o id dela: `oficio.py ver` mostra)', 'larga o0001'))['texto']
     elif pos[0] == 'consertar': out = consertar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça consertar (o id dela)', 'consertar i0007 pago'), pontos=inteiro('pontos'), pago='pago' in pos[2:])['texto']
@@ -1559,9 +1589,9 @@ def main(a=None):
     elif pos[0] == 'efeito':
         if len(pos) < 2: falta('diga a peça (e o efeito; sem efeito, a lista do que cabe)', 'efeito i0007 prumo cheio')
         if 'valor' in op: sys.exit('valor= era do efeito de luta de antes (o devolve fixo): o número do efeito sai da categoria da peça (com `cheio`, da de cima): tire o valor=')
-        resto = [x for x in pos[2:] if x not in ('cheio', 'emprestado', 'perde')]
+        resto = [x for x in pos[2:] if x not in ('cheio', 'emprestado', 'perde', 'vidro')]
         if len(pos) < 3 or not resto: print(efeito(E, pid, pos[1])); return            # a lista do que cabe: só olha, não grava
-        out = efeito(E, pid, pos[1], resto[0], cheio='cheio' in pos[2:], emprestado='emprestado' in pos[2:], perde='perde' in pos[2:], contra=op.get('contra'))
+        out = efeito(E, pid, pos[1], resto[0], cheio='cheio' in pos[2:], emprestado='emprestado' in pos[2:], perde='perde' in pos[2:], contra=op.get('contra'), vidro='vidro' in pos[2:])
     elif pos[0] == 'receita':
         if len(pos) < 2: print(receita(E, pid)); return                                 # mostra as receitas: só olha
         out = receita(E, pid, pos[1], pos[2] if len(pos) > 2 else None)

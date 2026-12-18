@@ -96,10 +96,10 @@ def _efeitos(it, dorme, cat=None, apelao=True, salvo=False):
     c = it['cat'] if cat is None else cat; out = {}
     for e in it.get('efeitos', []):
         k = e['chave']
+        if TE.apelao_de_regra(k) and not apelao: continue    # (fase 5a) o poder de lenda é o apelão de regra da peça: dorme como ele
         if k in TE.EFEITOS:
-            if TE.apelao_de_regra(k) and not apelao: continue
             if k == 'imortal' and salvo: continue
-            v = TE.valor(k, c, bool(e.get('cheio')))
+            v = TE.valor(k, c, bool(e.get('cheio')), bool(e.get('vidro')))
             if v is None: continue
             out[k] = (v, e.get('contra')) if k == 'cacadora' else v
         else: out[k] = e.get('valor', True)
@@ -297,6 +297,12 @@ def ficha(p):
     _magia_ficha(F, p, eq, dorme)
     if p.get('povo'): _povo(F, p)
     _fx(F, p)
+    vd = [it for it in todas if any(isinstance(e, dict) and e.get('vidro') for e in it.get('efeitos') or [])]
+    if vd: F['vidros'] = vd                                 # (fase 5a) as peças de vidro que ele veste (partem quando ele cai)
+    if any(((w or {}).get('efeitos') or {}).get('sede') for w in (F['arma'], F.get('arma2'))): F['sede_arma'] = True      # (fase 5a) a Sede na arma acordada
+    lk = _lenda(F)                                          # (fase 5a) o PODER DE LENDA acordado (um por pessoa: é apelão de regra) e quem o dono jurou (o voto que segura)
+    if lk: F['lenda'] = lk
+    if lk and p.get('jurados'): F['jurados'] = list(p['jurados'])
     _firmeza(F, p)
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
@@ -331,6 +337,14 @@ def _habs_acesas(p, hb):
     fora = {f"classe:{p[c]['chave']}" for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and p[c].get('apagada')}
     if not fora: return hb
     return {k: g for k, g in hb.items() if str(((p.get('habilidades') or {}).get(k) or {}).get('origem') or '') not in fora}
+
+
+def _lenda(F):
+    """(fase 5a) a chave do poder de lenda que vale agora (na arma em mão ou numa fonte acordada), ou None"""
+    for d in [(F.get('arma') or {}).get('efeitos') or {}] + [s['efeitos'] for s in F.get('fontes') or []]:
+        k = next((x for x in d if isinstance(x, str) and x.startswith('lenda_')), None)
+        if k: return k
+    return None
 
 
 def _tem_apelao(it): return bool(it) and any(isinstance(e, dict) and TE.apelao_de_regra(e.get('chave')) for e in it.get('efeitos') or [])

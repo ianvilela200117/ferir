@@ -137,7 +137,7 @@ def chave(k):
     return APELIDOS.get(k, APELIDOS.get(k2, k2.replace(' ', '_')))
 def de_luta(k): return k in EFEITOS
 def de_numero(k): return k in EFEITOS and EFEITOS[k]['tipo'] == 'numero'
-def apelao_de_regra(k): return k in EFEITOS and EFEITOS[k]['tipo'] == 'regra' and EFEITOS[k]['forca'] == 'apelão'      # a peça leva um só; ocupa 2 lugares na sintonia
+def apelao_de_regra(k): return (k in EFEITOS and EFEITOS[k]['tipo'] == 'regra' and EFEITOS[k]['forca'] == 'apelão') or (isinstance(k, str) and k.startswith('lenda_'))      # a peça leva um só; ocupa 2 lugares na sintonia (fase 5a: o poder de lenda é o apelão da peça dela)
 def porta(k):
     """a categoria em que o efeito começa a caber: o de regra, a da força dele; o de número, a primeira em que ele tem valor (o Aturdir e o Medo, a Incomum)"""
     e = EFEITOS[k]
@@ -147,13 +147,13 @@ def forca(k, cat):
     """a força do efeito nesta categoria: a do de regra é fixa; a do de número é a que a categoria abre"""
     e = EFEITOS[k]; return e['forca'] if e['tipo'] == 'regra' else forca_da_cat(cat)
 def escolhe_nao(k): return bool(EFEITOS.get(k, {}).get('defeito')) or k in LEGADO      # o defeito (o Pesa) e os de antes não se escolhem
-def valor(k, cat, cheio=False):
+def valor(k, cat, cheio=False, vidro=False):
     """O NÚMERO do efeito na peça que rende esta categoria (cheio: o da categoria de cima; a Primordial cheia fica na Primordial). O de regra: True. None: o efeito não tem
     número nesta categoria (o Aturdir e o Medo na Comum). É a única fonte do número: a peça nunca o guarda."""
     e = EFEITOS.get(k)
     if e is None: return LEGADO[k].get('critico', True) if k in LEGADO else None
     if e['tipo'] == 'regra': return True
-    return e['valores'][max(0, min(cat + (1 if cheio else 0), len(CATS) - 1))]
+    return e['valores'][max(0, min(cat + (1 if cheio else 0) + (2 if vidro else 0), len(CATS) - 1))]      # (fase 5a) o de vidro: o número de duas categorias acima (tabelas_pecas.VIDRO)
 def cabe(k, tipo, cat, familia=None, emprestado=False):
     """o efeito cabe nesta peça? (o tipo, a arma certa, a porta pela força; com o degrau emprestado, a força de cima, com o número da categoria da peça). Devolve None ou a frase do porquê."""
     e = EFEITOS.get(k)
@@ -171,10 +171,10 @@ def cabe(k, tipo, cat, familia=None, emprestado=False):
     if not cabe_forca(e['forca'], cat, emprestado):
         return f'{e["nome"]} é {e["forca"]}: a porta da peça {FEM[cat]} não abre essa força' + (' (nem com o degrau emprestado)' if emprestado else ' (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
     return None
-def frase(k, cat, cheio=False, contra=None):
-    """o efeito em palavras, com o número da categoria (o cheio: o da de cima)"""
+def frase(k, cat, cheio=False, contra=None, vidro=False):
+    """o efeito em palavras, com o número da categoria (o cheio: o da de cima; o de vidro: o de duas acima)"""
     if k in LEGADO: return LEGADO[k]['faz']
-    e = EFEITOS[k]; v = valor(k, cat, cheio)
+    e = EFEITOS[k]; v = valor(k, cat, cheio, vidro)
     return e['nome'] + ': ' + e['faz'].format(v=diz_valor(k, v), contra=contra or 'o tipo escolhido')
 def diz_valor(k, v):
     """o número à mesa: "+15%", "+2", "19/11", "carga 6", "1/5 do golpe por 3 rodadas" """

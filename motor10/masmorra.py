@@ -1856,6 +1856,10 @@ def _id(E, nome):
     return x
 
 
+def _pecas():
+    import pecas; return pecas
+
+
 def _peca(rs, cat, onde):
     import itens
     t = rs.choice(('arma', 'arma', 'armadura', 'escudo'))
@@ -1953,6 +1957,7 @@ def gera(E, molde, nome, vizinho, niveis=None, cat=None, longe=None, origem=''):
         for j in range(npecas):
             s = tes[j % len(tes)]; pc = min(len(T.CATS) - 1, c + (1 if s == esc or (ultimo and s == ids[-1]) else 0))
             it = _peca(rs, pc, s)
+            if _pecas().vale(E): it = _pecas().tesouro(E, it, f'{mid}|{j}')      # (fase 5a) o tesouro com efeito, pela chance da categoria (o dado à parte: a masmorra é a mesma)
             if rs.random() < K.TESOURO['maldita']:
                 try:
                     import maldicao
@@ -1991,7 +1996,7 @@ def _covil_dragao(E, rs, mid, nome, vizinho, f, c, nome_sala):
     ef = D.poe(E2, f, tipo, idade, nm, vila=vila, tesouro=tes, dorme=sono)
     if idade in TD.TESOURO:
         _, (lo, hi), melhor = TD.TESOURO[idade]
-        for _ in range(rs.randint(lo, hi)): ef.append(['item', 'nasce', _peca(rs, rs.randint(max(0, melhor - 2), melhor), f)])
+        for i_ in range(rs.randint(lo, hi)): ef.append(['item', 'nasce', _pecas().tesouro(E, _peca(rs, rs.randint(max(0, melhor - 2), melhor), f), f'{mid}|covil|{i_}')])      # (fase 5a) e o do dragão
     return ef
 
 

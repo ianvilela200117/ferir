@@ -49,8 +49,11 @@ def _d20x(r):
 # ---------- pôr ----------
 def registro(molde, de, fonte=None, quem=None, condicao=None, passo=1, sabe=0):
     """o registro de uma maldição (sem id: o gravador dá) a partir de um MOLDE {nome, cat, tipo, condicao}"""
-    return dict(nome=molde['nome'], cat=molde['cat'], tipo=molde['tipo'], passo=passo, de=de, fonte=fonte, quem=quem,
-                condicao=json.loads(json.dumps(condicao or molde['condicao'])), sabe=sabe, suspensa=None)
+    r = dict(nome=molde['nome'], cat=molde['cat'], tipo=molde['tipo'], passo=passo, de=de, fonte=fonte, quem=quem,
+             condicao=json.loads(json.dumps(condicao or molde['condicao'])), sabe=sabe, suspensa=None)
+    for k in ('anda', 'desce'):                              # (fase 5a) a Sede: anda pelo uso (não na virada) e desce um passo a cada `desce` dias sem ela
+        if molde.get(k) is not None: r[k] = molde[k]
+    return r
 
 
 def poe(E, pid, molde, de, fonte=None, quem=None, condicao=None, passo=1, sabe=0):
@@ -163,7 +166,20 @@ def cumpridas(E, pid):
         elif t == 'sair' and estado.onde(E, pid) != c.get('lugar') and isinstance(c.get('visto'), int) and dia - c['visto'] >= W.SAIR_DIAS: out.append((m, f"{W.SAIR_DIAS} dias longe de {_lugar(E, c.get('lugar'))}"))
         elif t == 'matar' and c.get('especie') and _matou(E, pid, c['especie'], c.get('ermo'), m.get('desde')): out.append((m, f"{c['especie']} morreu pela mão de {p['nome']}"))
         elif t == 'devolver' and c.get('item') in L and not L[c['item']].get('dono') and L[c['item']].get('onde') == c.get('onde'): out.append((m, 'a peça voltou ao lugar dela'))
+        elif t == 'contrapeca':                              # (fase 5a) A CONTRAPEÇA: uma arma da mesma categoria (ou acima), forjada em paz (com sinete, sem Sede, não maldita), na mão de quem carrega o ferro
+            cp = contrapeca(E, pid, c.get('cat', 0), m.get('fonte'))
+            if cp: out.append((m, f"a contrapeça ({L[cp]['nome']}) na mão de {p['nome']}"))
     return out
+
+
+def contrapeca(E, pid, cat, fonte=None):
+    """(fase 5a) o id da contrapeça que quebra a Sede, ou None: uma arma de quem carrega o ferro, de categoria igual ou maior, forjada em paz (tem sinete e não tem a Sede),
+    não maldita, em uso (na mão: a arma ou a segunda arma)"""
+    for iid, it in sorted(E['itens']['itens'].items()):
+        if iid == fonte or it.get('dono') != pid or it.get('tipo') != 'arma' or it.get('uso') not in ('arma', 'arma2') or it.get('cat', 0) < cat: continue
+        if it.get('maldita') or not it.get('sinete') or any(isinstance(e, dict) and e.get('chave') == 'sede' for e in it.get('efeitos') or []): continue
+        return iid
+    return None
 
 
 def confere(E, pid):
@@ -172,7 +188,13 @@ def confere(E, pid):
     if not p or p['estado'] != 'vivo': return []
     q = cumpridas(E, pid)
     if not q: return []
-    estado.aplica(E, 'maldicao', [['maldicao', pid, m['id'], 'quebra', como] for m, como in q], onde=estado.onde(E, pid), quem=[pid],
+    mais = []
+    for m, como in q:                                        # (fase 5a) a Sede quebrada pela contrapeça: o efeito sai da peça, e ela deixa de ser maldita
+        if (m.get('condicao') or {}).get('tipo') == 'contrapeca' and m.get('fonte') in E['itens']['itens']:
+            it = E['itens']['itens'][m['fonte']]
+            if any(isinstance(e, dict) and e.get('chave') == 'sede' for e in it.get('efeitos') or []): mais.append(['item', m['fonte'], 'efeito', 'tira', 'sede'])
+            if it.get('maldita'): mais.append(['item', m['fonte'], 'maldita', 'poe', None])
+    estado.aplica(E, 'maldicao', [['maldicao', pid, m['id'], 'quebra', como] for m, como in q] + mais, onde=estado.onde(E, pid), quem=[pid],
                   texto='; '.join(f"a maldição de {p['nome']} se desfaz ({como})" for m, como in q))
     return [f"A maldição se desfaz: {como}." for m, como in q]
 
@@ -193,6 +215,12 @@ def virada(E):
             if m['passo'] == 5:
                 perde = max(1, int(estado.pv_max(p) * W.FIM_PV)); pv -= perde; ef.append(['pessoa', pid, 'pv', 'soma', -perde])
                 if pv <= 0 and not morre: morre = m
+            if m.get('anda') == 'uso':                       # (fase 5a) A SEDE: não anda na virada (anda pela luta em que acorda); desce um passo a cada `desce` dias sem ela; no passo 6, mata
+                if m['passo'] >= len(PASSOS) and not morre: morre = m
+                dias = ontem - (m.get('usada') if m.get('usada') is not None else m.get('desde') or ontem)
+                if m['passo'] > 1 and dias > 0 and dias % (m.get('desce') or 7) == 0:
+                    ef.append(['maldicao', pid, m['id'], 'passo', -1]); notas.append(f"{m['nome']}: {dias} dias sem ela, desce ao passo {m['passo'] - 1}")
+                continue
             r = estado.sorte(E, f"maldicao|{pid}|{m['id']}"); a, b = _d20x(r), _d20x(r); tot = a + b + W.forca(m['cat']); anda = tot >= fir
             notas.append(f"{m['nome']}: {a} + {b} + {W.forca(m['cat'])} = {tot} contra {fir:g}: ".replace('.', ',') + (f"anda ao passo {m['passo'] + 1} ({PASSOS[min(5, m['passo'])]})" if anda else 'não anda'))
             if anda:

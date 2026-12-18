@@ -351,6 +351,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     if colados:                                                  # lançar com o inimigo colado: ele bate antes
         pv0 = f['pv']; L._golpe_livre(S, f, 'lança com o inimigo colado', quem=colados)
         if f['estado'] != 'pe': return
+        if S.get('lenda') and L._calado(S, f): L.diz(S, f"    o silêncio corta a voz de {f['nome']}: o feitiço não sai"); conta(S, 'calado_cortou'); return      # (fase 5a) o silêncio
         if f['pv'] < pv0:
             f['canaliza'] = dict(nome=k, trad=trad_de(f, k)); ok = concentra(S, f, pv0 - f['pv'] >= f['pvmax'] * T.FERIDA)
             if not ok: return

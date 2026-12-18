@@ -145,6 +145,7 @@ VOTOS = ('lâmina', 'pobreza', 'socorro')       # os votos do clérigo: não põ
 MALDICAO_TIPOS = ('míngua', 'chaga', 'azar', 'insônia', 'marca')      # o sinal e a cor da maldição (o relógio é um só, de 6 passos)
 MALDICAO_ORIGENS = ('feitiço', 'bicho', 'lugar', 'peça', 'juramento')
 MALDICAO_CONDICOES = ('devolver', 'matar', 'perdao', 'morte', 'sair', 'cumprir', 'queimar', 'divida')       # o que a quebra (o tipo da condição; os campos são de quem a põe)
+CONDICOES_VALEM = MALDICAO_CONDICOES + ('contrapeca',)      # (fase 5a) e a CONTRAPEÇA, que quebra a Sede (só a Sede a põe: o sorteio de condição segue nas oito de cima)
 MALDICAO_PASSOS = ['a marca', 'o peso', 'a míngua', 'a chaga', 'o fim à vista', 'a morte']                 # os passos 1 a 6 do relógio
 MALDICAO_PENA = {2: -1, 3: -2, 4: -2, 5: -4}   # a pena em todo teste, pelo passo (das penas de magia vale a pior; ela soma com a pena do corpo)
 MALDICAO_SEM_NOITE = 3      # deste passo em diante, a noite dormida não devolve PV
