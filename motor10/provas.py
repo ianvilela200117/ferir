@@ -499,7 +499,7 @@ def magia_luta(n):
     x = v(M(), lambda: [mago('o mago')])
     ok('M1 MAGO CONTRA MAGO (iguais, perto): de 44 a 56%', f'{x}%', 44 <= x <= 56)
     c = [v(M(), W(amuleto=R), inicio=i) for i in ('longe', 'perto', 'colado')]; s = [v(M(), W(), inicio=i) for i in ('longe', 'perto', 'colado')]
-    ok('M2 MAGO CONTRA O GUERREIRO COM AMULETO: de longe 28 a 45%, de perto 12 a 28%, colado 4 a 16% (o mago é um arqueiro que gasta Mana)', f'{c[0]}%, {c[1]}% e {c[2]}%', 28 <= c[0] <= 45 and 12 <= c[1] <= 28 and 4 <= c[2] <= 16)
+    ok('M2 MAGO CONTRA O GUERREIRO COM AMULETO: de longe 30 a 55%, de perto 12 a 30%, colado 4 a 20% (o mago é um arqueiro que gasta Mana; a faixa da fase 5b, pergunta 3a)', f'{c[0]}%, {c[1]}% e {c[2]}%', 30 <= c[0] <= 55 and 12 <= c[1] <= 30 and 4 <= c[2] <= 20)
     ok('M3 SEM AMULETO A MAGIA PESA: contra o guerreiro sem amuleto (a armadura guarda 0,6) o mago ganha de 15 a 35 pontos, de longe e de perto (custa como lutar sem elmo)',
        f'de longe {s[0]}% (+{s[0] - c[0]}), de perto {s[1]}% (+{s[1] - c[1]}), colado {s[2]}% (+{s[2] - c[2]})', 15 <= s[0] - c[0] <= 35 and 15 <= s[1] - c[1] <= 35)
     a, b = v(M(foco=R + 1, arm=R), W(amuleto=R), inicio='longe'), v(M(foco=R + 1, arm=R), W(amuleto=R))
@@ -1149,10 +1149,14 @@ def b0(n):
             r = subprocess.run([sys.executable, script, pasta, str(k), sai], capture_output=True, text=True)
             if r.returncode: return [('B0 A LUTA DE SEMPRE', f'o motor {nome} quebrou: {r.stderr[-300:]}', False)]
             res[nome] = json.load(open(sai, encoding='utf-8'))
-        dif = [a['i'] for a, b in zip(res['antes'], res['agora']) if a['h'] != b['h']]
+        # (fase 5b) a luta COM magia muda pelo desenho (a régua dos 24 e o robô: DESENHO da magia 5, 3 e 5.3); a que se confere dado por dado é a luta SEM magia
+        mg = [b.get('mg') for b in res['agora']]
+        dif = [a['i'] for a, b in zip(res['antes'], res['agora']) if a['h'] != b['h'] and not b.get('mg')]
+        dif_mg = [a['i'] for a, b in zip(res['antes'], res['agora']) if a['h'] != b['h'] and b.get('mg')]
     finally: shutil.rmtree(tmp, ignore_errors=True)
-    return [(f'B0 A LUTA DE SEMPRE: {k} lutas ao acaso sem nada novo (gente, bichos e magia), no motor de antes ({B0_REF}) e no de agora, com a escada do medo desligada: iguais, dado por dado (o resto do banco confere que as metas de hoje passam com a escada ligada)',
-             f'{k - len(dif)} de {k} lutas iguais, linha por linha' + (f'; DIFERENTES: {dif[:10]}' if dif else ''), not dif)]
+    sem = k - sum(1 for x in mg if x)
+    return [(f'B0 A LUTA DE SEMPRE: {k} lutas ao acaso sem nada novo (gente, bichos e magia), no motor de antes ({B0_REF}) e no de agora, com a escada do medo desligada: as SEM magia iguais, dado por dado (as com magia mudam pela régua da fase 5b: contadas, não julgadas; o resto do banco confere que as metas de hoje passam com a escada ligada)',
+             f'{sem - len(dif)} de {sem} lutas sem magia iguais, linha por linha' + (f'; DIFERENTES: {dif[:10]}' if dif else '') + f'; com magia: {k - sem - len(dif_mg)} de {k - sem} iguais (a régua nova)', not dif)]
 
 
 _B0_SCRIPT = r"""
@@ -1165,7 +1169,7 @@ from itens import item
 if hasattr(luta, 'ESCADA'): luta.ESCADA = False
 R = random.Random(77)
 FAM = [f for f in T.FAMILIAS if f != 'punho']; MAT = list(T.MATERIAIS); ESP = list(TB.ESPECIES); TRADS = list(T.TRADICOES)
-POR_TRAD = {t: [k for k, v in T.FEITICOS.items() if v['de'] in (t, 'todas') and TM.FEITICOS[k]['tipo'] != 'rito'] for t in TRADS}
+POR_TRAD = {t: [k for k, v in T.FEITICOS.items() if v['de'] in (t, 'todas') and v.get('grau', 0) <= 4 and TM.FEITICOS[k]['tipo'] != 'rito'] for t in TRADS}   # (fase 5b) o grau 5 fora: a mesma lista nos dois motores
 FORMA = {'arcano': ['varinha', 'cajado'], 'fé': ['símbolo'], 'verde': ['cajado'], 'pacto': ['talismã']}
 def pessoa(nome):
     niv = R.choice([1, 5, 12, 20, 35, 50, 80, 150, 300]); fam = R.choice(FAM); cat = R.randint(0, 7); kw = {}
@@ -1205,7 +1209,7 @@ for i in range(N):
     luta.semente(5000 + i); A, B, kw = cena(i)
     S = luta.nova(A, B, quieto=False, **kw); luta.corre(S)
     txt = '\n'.join(S['log']) + f"\nFIM {S['fim']} {S['r']}"
-    out.append(dict(i=i, h=hashlib.sha1(txt.encode()).hexdigest()))
+    out.append(dict(i=i, h=hashlib.sha1(txt.encode()).hexdigest(), mg=bool(S.get('magia'))))
 json.dump(out, open(saida, 'w'), ensure_ascii=False)
 """
 
@@ -1254,6 +1258,218 @@ def tabela_pontos(n):
     return tab
 
 
+# ---------- (a parte 2, fase 5b) O GRAU 5 E A RÉGUA DOS 24: o bloco `provas.py [N] magia5` (MU6, MU7, MU9 a MU12; o desenho: projeto/etapa_magia5/DESENHO.md, 7) ----------
+KIT5 = dict(arcano=['seta', 'prender', 'escudo', 'lança-de-fogo'], fé=['cura'], verde=['raízes', 'espinho'], pacto=['mau-olhado', 'sangria'])      # o kit do banco (M1, M13)
+BASE5 = dict(arcano=['seta'], fé=[], verde=['espinho'], pacto=['sangria'])     # o kit-base: a ARMA de quem lança (o ataque de grau 1 da tradição; no clérigo, a maça)
+
+
+def lanc5(trad, sabe, nome, **kw):
+    """o lançador do banco de cada tradição (o mago, o clérigo, o druida, a bruxa), sabendo `sabe`"""
+    if trad == 'arcano': return mago(nome, sabe=tuple(sabe), **kw)
+    if trad == 'fé': return clerigo(nome, sabe=tuple(sabe), **kw)
+    if trad == 'verde': return mago(nome, molde='druida', trad='verde', sabe=tuple(sabe), **kw)
+    b = bruxa(nome, **kw); b['feiticos'] = list(sabe); return b
+
+
+def _par5(k):
+    """(tradição, com, sem): o kit-base com o feitiço e sem ele (o que já está no kit-base mede-se tirando-o)"""
+    t = T.FEITICOS[k]['de']; b = list(BASE5[t])
+    return (t, b, [x for x in b if x != k]) if k in b else (t, b + [k], b)
+
+
+def regua24(n, seed=9100):
+    """MU6: cada feitiço de luta no cenário dele (o desenho, 2.2 e 3.2), sobre o kit-base da tradição. Devolve [(feitiço, grau, cenário, pontos, faixa ou None)]"""
+    import bichos as B
+    W_ = lambda: [gm('o guerreiro', amuleto=R)]
+    def duelo(k, **kw):
+        t, com, sem = _par5(k); return lambda: _pontos(lambda: [lanc5(t, com, 'com')], lambda: [lanc5(t, sem, 'sem')], n, seed, **kw)
+    def contra(k, quem, **kw):
+        t, com, sem = _par5(k); return lambda: _delta(lambda: [lanc5(t, com, 'com')], lambda: [lanc5(t, sem, 'sem')], quem, n, seed, **kw)
+    def tres(k):
+        t, com, sem = _par5(k); li = {} if t == 'fé' else dict(linha='trás')
+        return lambda: _pontos(lambda: [lanc5(t, com, 'com', **li), gm('a1', amuleto=R), gm('a2', amuleto=R)], lambda: [lanc5(t, sem, 'sem', **li), gm('b1', amuleto=R), gm('b2', amuleto=R)], n, seed)
+    def cinco(k):
+        t, com, sem = _par5(k); meus = lambda sabe, nm: [lanc5(t, sabe, nm, linha='trás')] + [gm(f'{nm}{i}', amuleto=R) for i in range(4)]
+        return lambda: _delta(lambda: meus(com, 'com'), lambda: meus(sem, 'sem'), lambda: [gm(f'b{i}', amuleto=R) for i in range(5)], n, seed)
+    def guarda():
+        t, com, sem = _par5('guarda'); meus = lambda sabe, nm: [lanc5(t, sabe, nm), gm(f'{nm}1'), gm(f'{nm}2')]
+        return lambda: _delta(lambda: meus(com, 'com'), lambda: meus(sem, 'sem'), lambda: [mago('m', linha='trás', sabe=('seta', 'lança-de-fogo', 'bola-de-fogo')), gm('b1', amuleto=R), gm('b2', amuleto=R)], n, seed)
+    maldito = lambda: [dict(clerigo('o maldito', sabe=()), maldicoes=[dict(nome='a marca', tipo='míngua', passo=1, cat=2)])]
+    C = [('prender', 'contra o guerreiro com amuleto, de longe', contra('prender', W_, inicio='longe')),
+         ('escudo', 'contra o guerreiro com amuleto, de longe', contra('escudo', W_, inicio='longe')),
+         ('lança-de-fogo', 'contra o guerreiro com amuleto, de longe', contra('lança-de-fogo', W_, inicio='longe')),
+         ('bola-de-fogo', 'o grupo de cinco contra cinco', cinco('bola-de-fogo')),
+         ('raio', 'contra o guerreiro com amuleto, de longe', contra('raio', W_, inicio='longe')),
+         ('cura', 'duelo, clérigo contra clérigo', duelo('cura')),
+         ('bênção', '3 contra 3 (o clérigo na linha)', tres('bênção')),
+         ('amparo', '3 contra 3', tres('amparo')),
+         ('castigo', 'duelo, contra o clérigo maldito', contra('castigo', maldito)),
+         ('guarda', '3 contra 3: os dele sem amuleto, contra um lado com mago', guarda()),
+         ('raízes', 'contra o guerreiro com amuleto, de longe', contra('raízes', W_, inicio='longe')),
+         ('névoa', 'contra o guerreiro com amuleto, de longe', contra('névoa', W_, inicio='longe')),
+         ('afugentar', 'contra a pantera, de longe', contra('afugentar', lambda: [B.bicho('pantera')], inicio='longe')),
+         ('seiva', '3 contra 3 (o druida atrás)', tres('seiva')),
+         ('chamar', 'duelo no ermo das panteras (a categoria do foco)', duelo('chamar', ermo=['pantera'] * 6)),
+         ('mau-olhado', 'duelo, bruxa contra bruxa', duelo('mau-olhado')),
+         ('medo', 'contra o guerreiro com amuleto, de longe', contra('medo', W_, inicio='longe')),
+         ('nó', 'contra o mago, perto', contra('nó', lambda: [mago('o mago')]))]
+    CURA = ('cura', 'amparo', 'seiva')
+    return [(k, T.FEITICOS[k]['grau'], nm, f(), None if k in CURA else (5, 20) if T.FEITICOS[k]['grau'] == 1 else (10, 20)) for k, nm, f in C]
+
+
+G5_TRAD = {'hora-parada': 'arcano', 'chuva-de-brasa': 'arcano', 'chamado-de-volta': 'fé', 'ermo-em-armas': 'verde', 'dívida-passada': 'pacto'}
+
+
+def lanc5L(trad, sabe, nome, **kw):
+    """o lançador do grau 5: a mão Lendária na tradição (a porta), o kit do banco inteiro (quem chega ao grau 5 sabe o resto)"""
+    kw.setdefault('m', TM_MAO5()); return lanc5(trad, sabe, nome, **kw)
+
+
+def TM_MAO5():
+    import tabelas_magia as TM
+    return TM.MAO[5]
+
+
+def grau5_cenas(n, seed=7700):
+    """MU7: os cinco, cada um no cenário do desenho (4.2), e o item que decide (o Raro com o grau 5 contra o igual de foco, couro e amuleto Épicos, sem ele: a vitória do Épico)"""
+    def duelo(k, **kw):
+        t = G5_TRAD[k]; return lambda: _pontos(lambda: [lanc5L(t, [k] + KIT5[t], 'com')], lambda: [lanc5L(t, KIT5[t], 'sem')], n, seed, **kw)
+    def tres(k):
+        t = G5_TRAD[k]; li = dict(linha='trás')
+        return lambda: _pontos(lambda: [lanc5L(t, [k] + KIT5[t], 'com', **li), gm('a1', amuleto=R), gm('a2', amuleto=R)], lambda: [lanc5L(t, KIT5[t], 'sem', **li), gm('b1', amuleto=R), gm('b2', amuleto=R)], n, seed)
+    def cinco(k):
+        t = G5_TRAD[k]
+        return lambda: _pontos(lambda: [lanc5L(t, [k] + KIT5[t], 'com', linha='trás')] + [gm(f'a{i}', amuleto=R) for i in range(4)],
+                               lambda: [lanc5L(t, KIT5[t], 'sem', linha='trás')] + [gm(f'b{i}', amuleto=R) for i in range(4)], n, seed)
+    def contra(k, quem, **kw):
+        t = G5_TRAD[k]; return lambda: _delta(lambda: [lanc5L(t, [k] + KIT5[t], 'com')], lambda: [lanc5L(t, KIT5[t], 'sem')], quem, n, seed, **kw)
+    def decide(k, **kw):
+        t = G5_TRAD[k]
+        epico = lambda: [lanc5L(t, KIT5[t], 'sem', foco=R + 1, arm=R + 1) if t in ('arcano', 'verde') else lanc5L(t, KIT5[t], 'sem', c=R + 1)]
+        return lambda: 100 * _vence(epico, lambda: [lanc5L(t, [k] + KIT5[t], 'com')], n, seed, **kw)
+    cenas = [('hora-parada', 'duelo, mago contra mago', duelo('hora-parada')),
+             ('chuva-de-brasa', '3 contra 3', tres('chuva-de-brasa')),
+             ('chamado-de-volta', 'o grupo de cinco (o clérigo atrás)', cinco('chamado-de-volta')),
+             ('ermo-em-armas', 'duelo no ermo dos lobos (foco Raro, bicho Incomum)', duelo('ermo-em-armas', ermo=['lobo'] * 6)),
+             ('dívida-passada', 'contra o guerreiro com amuleto, de longe', contra('dívida-passada', lambda: [gm('g', amuleto=R)], inicio='longe'))]
+    dec = [('hora-parada', decide('hora-parada')), ('chuva-de-brasa', decide('chuva-de-brasa')), ('dívida-passada', decide('dívida-passada')), ('ermo-em-armas', decide('ermo-em-armas', ermo=['lobo'] * 6))]
+    return [(k, nm, f()) for k, nm, f in cenas], [(k, f()) for k, f in dec]
+
+
+def _janelas5(faz_a, faz_b, nn, seed, lado='B'):
+    """(janelas de 3 turnos com 2 perdidos, janelas, a fração de turnos perdidos, calejos de cabeça por luta, turnos tirados por luta) do lado `lado`"""
+    D0 = luta.D; luta.semente(seed); mal = jan = perd = turnos = cal = tir = 0
+    try:
+        for _ in range(nn):
+            S = luta.nova(faz_a(), faz_b(), quieto=True, inicio='perto'); S['mede_turnos'] = {}; luta.corre(S)
+            tir += (S.get('conta') or {}).get('turno_tirado', 0)
+            for nome, h in S['mede_turnos'].items():
+                f = luta.por_nome(S, nome)
+                if f['lado'] != lado: continue
+                turnos += len(h); perd += sum(h); cal += f['calejo_f']['cabeca']
+                for i in range(len(h) - 2): jan += 1; mal += sum(h[i:i + 3]) >= 2
+    finally: luta.D = D0
+    return mal, jan, perd / max(1, turnos), cal / max(1, nn), tir / max(1, nn)
+
+
+def magia5(n, minimo=4000):
+    """O BLOCO DA FASE 5b (o desenho, 7): MU6 a régua dos 24; MU7 o grau 5; MU9 o calejo; MU10 os freios (na luta); MU11 o robô; MU12 o sangue no grau 5.
+    A MU8 (o preço no mundo), a entrada e as partes de mundo da MU10 e da MU11 estão no provas_magia5.py. Devolve [(o que se mede, o que deu, passou?)]"""
+    import magia as MG, tabelas_magia as TM, tabelas_efeitos as TE_
+    import luta as L
+    luta.semente(2055); out = []; ok = lambda nome, deu, passa: out.append((nome, deu, bool(passa)))
+    nn = max(n, minimo); fx = lambda v: f'{v:+.1f}'.replace('.', ','); sn = lambda x: 'sim' if x else 'NÃO'
+    # MU6
+    R6 = regua24(nn); fora6 = [k for k, g, _, v, fa in R6 if fa and not fa[0] - 1 <= v <= fa[1] + 1]
+    ok('MU6 A RÉGUA DOS 24: cada feitiço de luta no cenário dele, sobre o kit-base da tradição: grau 1 de 5 a 20, graus 2 e 3 de 10 a 20 (a folga de 1); a cura, o amparo e a seiva sem faixa (mostrados); '
+       'a arma, os ritos e o truque fora da régua',
+       ' · '.join(f"{T.nome_feitico(k)} (g{g}) {fx(v)}" + ('' if fa else ' [sem faixa]') for k, g, _, v, fa in R6) + (f" · FORA: {', '.join(fora6)}" if fora6 else ''), not fora6)
+    # MU7
+    cen, dec = grau5_cenas(nn); fora7 = [k for k, _, v in cen if not 19 <= v <= 41]; fracos = [k for k, v in dec if v < 60]
+    ok('MU7 O GRAU 5: os cinco, cada um no cenário do desenho (4.2), com a mão Lendária e o preço pago fora da luta: de 20 a 40 pontos cada (a folga de 1)',
+       ' · '.join(f"{T.nome_feitico(k)} {fx(v)} ({nm})" for k, nm, v in cen) + (f" · FORA: {', '.join(fora7)}" if fora7 else ''), not fora7)
+    ok('MU7 O ITEM DECIDE: o lançador Raro com o grau 5 contra o igual de foco, couro e amuleto Épicos, sem ele: o Épico vence 60% ou mais',
+       ' · '.join(f"{T.nome_feitico(k)} {v:.1f}%".replace('.', ',') for k, v in dec), not fracos)
+    # MU9
+    hr = lambda nm, **kw: lanc5L('arcano', ['hora-parada', 'raio'] + KIT5['arcano'], nm, **kw)
+    cenas = [('o igual (o guerreiro com amuleto)', lambda: [hr('o mago')], lambda: [gm('o alvo', amuleto=R)], 'B'),
+             ('o chefe (líder, de moral firme)', lambda: [hr('o mago')], lambda: [gm('o chefe', amuleto=R, lider=True, moral='firme')], 'B'),
+             ('o 3 contra 3', lambda: [hr('o mago', linha='trás'), gm('a1', amuleto=R), gm('a2', amuleto=R)], lambda: [gm(f'b{i}', amuleto=R) for i in range(3)], 'B')]
+    res = [(nm,) + _janelas5(a, b, nn // 2, 5901 + i, lado) for i, (nm, a, b, lado) in enumerate(cenas)]
+    ok('MU9 O CALEJO DA CABEÇA: a Hora Parada e o raio no mesmo alvo (o mago Lendário que sabe os dois): em cada janela de 3 turnos o alvo age em 2 (EF5: nenhuma janela com 2 perdidos); '
+       'o chefe só exposto (nenhum turno perdido, nenhum calejo); quem perde ganha o calejo de cabeça',
+       ' · '.join(f"{nm}: {mal} de {jan} janelas com 2 perdidos, {100 * pt:.1f}% dos turnos perdidos, {c:.2f} calejos de cabeça por luta".replace('.', ',') for nm, mal, jan, pt, c, t in res),
+       all(r[1] == 0 for r in res) and res[1][3] == 0 and res[1][4] == 0 and res[0][4] > 0 and res[2][4] > 0)
+    # MU10 (na luta)
+    luta.semente(5951)
+    def recusa(f):
+        try: f(); return None
+        except SystemExit as e: return str(e)
+    def cena10(**kw):
+        a = lanc5L('arcano', ['hora-parada'] + KIT5['arcano'], 'a maga', **kw); S = luta.nova([a], [gm('g', amuleto=R)], quieto=True, inicio='perto'); return S, luta.por_nome(S, 'a maga')
+    S, f = cena10(m=6); r_forc = MG.pode5(S, f, 'hora-parada')
+    S, f = cena10(); MG.lanca(S, f, 'hora-parada', 'g'); r_seg = MG.pode5(S, f, 'hora-parada')
+    S, f = cena10(); r_enc = MG.pode5(S, f, 'hora-parada', fonte=0)
+    S, f = cena10(); r_dom = recusa(lambda: MG._confere5(S, f, 'hora-parada', ['dominio'], []))
+    S, f = cena10(); f['g5_moedas'] = [dict(m='mana', dias=28), dict(m='anos', anos=9, mata=False)]; r_preco = recusa(lambda: MG._confere5(S, f, 'hora-parada', [], []))
+    S, f = cena10(); f['g5_moedas'] = []; r_sem = MG.pode5(S, f, 'hora-parada')
+    S, f = cena10(); f['mana'] = 3; r_mana = MG.custo(f, 'hora-parada') > f['mana']
+    D0 = luta.D; luta.semente(5961); lances = retros = 0
+    try:
+        for i in range(nn):
+            S = luta.nova([lanc5L('arcano', ['hora-parada'] + KIT5['arcano'], 'com')], [lanc5L('arcano', KIT5['arcano'], 'sem')], quieto=True, inicio='perto'); luta.corre(S)
+            c = S.get('conta') or {}; lances += c.get('g5_lances', 0); retros += c.get('retro5', 0)
+            if c.get('g5_lances', 0) > 1: lances = -10 ** 9
+    finally: luta.D = D0
+    pr = 100 * retros / max(1, lances)
+    ok('MU10 OS FREIOS NA LUTA: o grau 5 forçado, o segundo na mesma luta, o encanto e sem moeda recusados antes do dado; o Domínio não o solta; sem a moeda dita, a ordem pergunta; '
+       'a Mana da luta paga só os 10 (o preço é à parte); o retrochoque de 4 a 6% dos lances (um 1 no primeiro dado: 5%)',
+       f"forçado: {r_forc!r}; o segundo: {r_seg!r}; o encanto: {r_enc!r}; sem moeda: {r_sem!r}; o Domínio: {r_dom!r}; sem preço dito: {(r_preco or '')[:90]!r}; "
+       f"sem os 10 de Mana não sai: {sn(r_mana)}; {lances} lances em {nn} lutas (nunca dois numa), {retros} retrochoques ({pr:.1f}%)".replace('.', ','),
+       r_forc and r_seg and r_enc and r_sem and r_dom and r_preco and 'preco=' in r_preco and r_mana and lances > 0 and 4 <= pr <= 6)
+    # MU11
+    alvos = {}; lanc0 = MG.lanca
+    def espia(S, f, k, alvo=None, *a, **kw):
+        e = L.por_nome(S, alvo) if isinstance(alvo, str) else None
+        alvos.setdefault(k, []).append(bool(e and e.get('feiticos')))
+        return lanc0(S, f, k, alvo, *a, **kw)
+    MG.lanca = espia
+    try:
+        nl = max(1000, n); luta.semente(5971)
+        for _ in range(nl):
+            S = luta.nova([lanc5('arcano', ['prender', 'seta', 'escudo'], 'o mago')], [lanc5('arcano', ['seta', 'lança-de-fogo'], 'o outro')], quieto=True, inicio='longe'); luta.corre(S)
+            S = luta.nova([lanc5('arcano', ['prender', 'seta'], 'o mago')], [lanc5('arcano', ['seta'], 'o outro'), gm('g', amuleto=R)], quieto=True, inicio='longe'); luta.corre(S)
+            S = luta.nova([lanc5('verde', ['raízes', 'espinho'], 'o druida')], [lanc5('pacto', ['mau-olhado', 'sangria'], 'a bruxa'), gm('g', amuleto=R)], quieto=True, inicio='longe'); luta.corre(S)
+            S = luta.nova([lanc5('verde', ['raízes', 'névoa', 'espinho'], 'o druida')], [lanc5('pacto', ['mau-olhado', 'sangria'], 'a bruxa')], quieto=True, inicio='longe'); luta.corre(S)
+            S = luta.nova([lanc5('verde', ['névoa', 'espinho'], 'o druida')], [gm('g', amuleto=R)], quieto=True, inicio='longe'); luta.corre(S)
+            S = luta.nova([lanc5('verde', ['seiva', 'espinho'], 'o druida', linha='trás'), gm('a1', amuleto=R), gm('a2', amuleto=R)], [gm(f'b{i}', amuleto=R) for i in range(3)], quieto=True, inicio='perto'); luta.corre(S)
+            S = luta.nova([lanc5('verde', ['chamar', 'espinho'], 'o druida')], [lanc5('verde', ['espinho'], 'o outro')], quieto=True, inicio='longe', ermo=['pantera'] * 6); luta.corre(S)
+    finally: MG.lanca = lanc0
+    preso_mago = sum(alvos.get('prender', [])) + sum(alvos.get('raízes', [])); por = lambda k: len(alvos.get(k, [])) / nl
+    ok('MU11 O ROBÔ: o prender e as raízes nunca em quem lança; a névoa, a seiva e o chamar saem quando cabem; o escudo sai no duelo de magos',
+       f"{nl} lutas de cada: o prender e as raízes em quem lança {preso_mago} vezes (de {len(alvos.get('prender', [])) + len(alvos.get('raízes', []))}); por luta: a névoa {por('névoa'):.2f}, "
+       f"a seiva {por('seiva'):.2f}, o chamar {por('chamar'):.2f}, o escudo {por('escudo'):.2f}".replace('.', ','),
+       preso_mago == 0 and len(alvos.get('prender', [])) + len(alvos.get('raízes', [])) > nl and por('névoa') > 0.3 and por('seiva') > 0.3 and por('chamar') > 0.3 and por('escudo') > 0.3)
+    # MU12
+    luta.semente(5981)
+    def jura(k, extra=()):
+        a = lanc5L('arcano', [k] + list(extra) + KIT5['arcano'], 'a maga', juramento={'chave': 'sangue_feitico'}); S = luta.nova([a], [gm('g', amuleto=R)], quieto=True, inicio='perto')
+        f = luta.por_nome(S, 'a maga'); f['_restam'] = 2; m0 = f['mana']; fb0 = len(f['feridas']); MG.lanca(S, f, k, 'g'); return S, f, m0, fb0
+    dados = []; d0 = MG._dano
+    def espia_dano(S, f, e, dado, *a, **kw): dados.append(dado); return d0(S, f, e, dado, *a, **kw)
+    MG._dano = espia_dano
+    try: S, f, m0, fb0 = jura('chuva-de-brasa')
+    finally: MG._dano = d0
+    sangue5 = f['mana'] == m0 and len(f['feridas']) == fb0 + 1 and (f.get('g5_pagos') or [{}])[0].get('moeda') == 'banco'
+    sobe5 = [d for d in dados if d != TM.FEITICOS['chuva-de-brasa']['dado']]
+    sp = TM.FEITICOS['chuva-de-brasa']
+    g4 = not any(T.FEITICOS[k]['grau'] == 4 for k in T.FEITICOS)
+    ok('MU12 O SANGUE NO GRAU 5: a Jura do Sangue no Feitiço paga os 10 de Mana com o braço (a ferida leve) e o preço é cobrado igual; o efeito do grau 5 não sobe; o "um grau acima" para no grau 4 (só do grau 1 ao 3)',
+       f"no grau 5: a Mana {m0} → {f['mana']}, {len(f['feridas']) - fb0} ferida nova, o preço {'pago' if f.get('g5_pagos') else 'NÃO PAGO'}; o dado da chuva {sp['dado']} (sem subida: {sn(not sobe5)}); "
+       f"o sobe só abaixo do 4 (magia.resolve: grau < 4); nenhum feitiço de grau 4 na tabela: {sn(g4)}", sangue5 and not sobe5 and g4)
+    return out
+
+
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 600
     luta.semente(10); ok = 0; tot = 0
@@ -1263,6 +1479,13 @@ def main():
             print(f'A TABELA POR NÍVEL (tabelas_efeitos.PONTOS) · {n} lutas por célula\n'); tab = tabela_pontos(n); print('\nPONTOS = ' + repr(tab)); return True
         print(f'BANCO DE PROVAS DO MOTOR 10 · só A FASE 1b (a base da luta e os efeitos de item: B0, EF1 a EF8, B3) · {n} lutas por linha\n')
         for nome, deu, passa in efeitos(n):
+            ok += passa; tot += 1
+            print(f"  {'passa' if passa else 'FALHA'}  {nome}: {deu}", flush=True)
+        print(f'\n{ok} de {tot} metas passam.')
+        return ok == tot
+    if sys.argv[2:3] == ['magia5']:                         # (a parte 2, fase 5b) só o bloco do grau 5 e da régua dos 24 (MU6, MU7, MU9 a MU12); N lutas por linha (4.000 no mínimo, o padrão do desenho)
+        print(f'BANCO DE PROVAS DO MOTOR 10 · só A FASE 5b (o grau 5 e a régua dos 24: MU6, MU7, MU9 a MU12) · {max(n, 4000)} lutas por linha\n')
+        for nome, deu, passa in magia5(n):
             ok += passa; tot += 1
             print(f"  {'passa' if passa else 'FALHA'}  {nome}: {deu}", flush=True)
         print(f'\n{ok} de {tot} metas passam.')

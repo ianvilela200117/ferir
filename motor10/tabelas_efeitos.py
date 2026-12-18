@@ -108,7 +108,7 @@ EFEITOS = {
     'brasa':         dict(tipo='regra', forca='forte', pecas=('arma',), nome='Brasa', faz='cada golpe que fere abre um filete de fogo (1/5 do golpe por 3 rodadas; os de fogo somam); queima também quem não tem vida; a água e o amparo apagam', medida='+14,5 (m)'),
     'atar':          dict(tipo='regra', forca='fraco', pecas=('arma',), nome='Atar', faz='carga de mana 4 por golpe que fere (só em quem tem Mana): cheia, o alvo fica atado (o nó) 2 turnos', familia='mana', cena='magia',
                           medida='(d; o mago contra mago); o banco: +3,2 (o clérigo de maça contra o mago: o nó de hoje pesa pouco numa luta), e por isso fraco, da Comum (o contrato o punha no forte; a porta pelo banco: DESENHO 12.3)'),
-    'refletora':     dict(tipo='regra', forca='forte', pecas=('escudo',), nome='Refletora', faz='uma vez por luta, o feitiço contra o dono volta em quem lançou (rola de novo, contra a defesa dele)', usos='luta', medida='(d)', cena='magia'),
+    'refletora':     dict(tipo='regra', forca='forte', pecas=('escudo',), nome='Refletora', faz='uma vez por luta, o feitiço contra o dono volta em quem lançou (rola de novo, contra a defesa dele; o dano volta a um quarto)', usos='luta', medida='(d)', cena='magia'),
     'escudo_que_conta': dict(tipo='regra', forca='fraco', pecas=('escudo',), nome='Escudo que Conta', faz='uma vez por luta (1 ação, a ordem `animar`), os aliados a 2 casas descem um degrau do medo e ganham +2 na coragem', usos='luta',
                           medida='(d; 3 contra 3); o banco: −0,5 no 3 contra 3 de Medo 20 (2.000 lutas), e por isso fraco, da Comum (o contrato o punha no forte; a porta pelo banco: DESENHO 12.3)'),
     'guardia':       dict(tipo='regra', forca='fraco', pecas=('escudo',), nome='Guardiã', faz='guardar um aliado colado não gasta a reação, uma vez por rodada',
@@ -116,7 +116,7 @@ EFEITOS = {
     'golpe_do_fim':  dict(tipo='regra', forca='apelão', pecas=('arma',), nome='Golpe do Fim', faz='o crítico é 17/11 e rola os dados 4 vezes, não 2', medida='+35,2 (m)'),
     'tempestade':    dict(tipo='regra', forca='apelão', pecas=('arma',), golpes=('corte', 'impacto'), perto=True, nome='Tempestade', faz='cada golpe que acerta pega também um outro inimigo colado, com o dano inteiro', medida='+20,6 no um contra dez (m)', cena='dez'),
     'imortal':       dict(tipo='regra', forca='apelão', pecas=('armadura', 'amuleto'), nome='Imortal', faz='uma vez por dia, o dono fica com 1 PV em vez de cair (o salvamento de 1 PV é um só por dia, venha de onde vier)', usos='dia', medida='+5,6 (m): compra a vida, não a vitória'),
-    'dominio':       dict(tipo='regra', forca='forte', pecas=('foco',), nome='Domínio', faz='uma vez por luta, um feitiço que o dono sabe sai sem Mana, sem ser longo, com os dados rolados duas vezes', usos='luta', cena='magia',
+    'dominio':       dict(tipo='regra', forca='forte', pecas=('foco',), nome='Domínio', faz='uma vez por luta, um feitiço que o dono sabe sai sem Mana, sem ser longo, com +3 na Conjuração e os dados rolados duas vezes', usos='luta', cena='magia',
                           medida='(c); o banco: +11,3 no mago contra o mago (com 2 usos, +16,6; com 3, +17,6: não chega ao apelão), e por isso forte, da Épica (o contrato o punha no apelão; a porta pelo banco: DESENHO 12.3)'),
 }
 # OS DE ANTES (a transição, 3.7 e 9.2): nenhuma peça nova os ganha (a resposta 2a). O critico_19 fica para sempre na peça que já o tem (o Martelo Incomum de Ferord). O `sangra`
@@ -240,6 +240,8 @@ LUZ = (1.0, 0.5)            # a Luz: a parte do escuro que ela tira do golpe do 
 APARADORA_RODADA = None     # a Aparadora: None, a cada golpe aparado; 'rodada', uma vez por rodada; 'luta', uma vez por luta (o fôlego que o golpe aparado tira)
 GUARDIA_RODADA = 1          # a Guardiã: quantas guardas por rodada sem gastar a reação
 DOMINIO_USOS = 1            # o Domínio: vezes por luta
+DOMINIO_CONJ = 3            # (fase 5b) o Domínio: o que soma na Conjuração do feitiço que ele solta (o duelo de magos de escudo erguido)
+REFLETORA_DANO = 0.25        # (fase 5b) a Refletora: a fração do dano com que o feitiço devolvido volta em quem lançou
 
 # ---------- A CARGA (3.4) e O CALEJO POR FAMÍLIA (3.5) ----------
 FAMILIAS = ('cabeca', 'pernas', 'mana')     # as barras de carga (o ânimo tem a escada no lugar da barra)

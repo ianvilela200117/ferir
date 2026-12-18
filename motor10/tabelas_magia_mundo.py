@@ -9,7 +9,7 @@ import tabelas as T
 import tabelas_mundo as M
 
 # ---------- estudar um feitiço (conta B.7) ----------
-ESTUDO = [3, 6, 18, 54, 162]        # blocos LEVES de estudo por grau do feitiço (0 é o truque), vezes o talento na tradição dele. Contam como treino da tradição
+ESTUDO = [3, 6, 18, 54, 162, 486]   # blocos LEVES de estudo por grau do feitiço (0 é o truque), vezes o talento na tradição dele. Contam como treino da tradição (fase 5b: o grau 5, 486)
 ESTUDO_ESFORCO = 'leve'
 TRUQUE_TRADICAO = 'arcano'          # o truque (luz, de todas as tradições) estudado por quem não segue tradição nenhuma conta como treino desta
 # AS FONTES: quem saiba o feitiço e queira ensinar (cobra o salário do grau de ofício dele por bloco, tabelas_mundo.SALARIO, e só ensina dentro da jornada dele:
@@ -35,7 +35,7 @@ VOTO_POBREZA = 50                   # o voto da pobreza: na virada, a prata acim
 FARTURA = [(0.10, -4), (0.40, -2)]  # o laço do druida: a fartura do ermo (contagem ÷ teto) abaixo disto tira isto da Conjuração (a luta lê: magia_mundo.pena_laco)
 PACTO_ABRE = 1                      # o pacto nasce devendo isto
 PACTO_BLOCOS = (0, 5)               # o pacto só se faz no escuro (madrugada ou noite)
-DIVIDA_GRAU = {2: 1, 3: 2, 4: 3}    # a dívida que um feitiço de pacto soma ao ser lançado, pelo grau
+DIVIDA_GRAU = {2: 1, 3: 2, 4: 3, 5: 4}      # a dívida que um feitiço de pacto soma ao ser lançado, pelo grau (fase 5b: o grau 5, 4)
 DIVIDA_PRAGA = 1                    # a praga soma a categoria dela mais isto
 DIVIDA_PV = 0.05                    # pagar a dívida em PV (rito de 1 bloco): 1 ponto a cada tantos do PV máximo...
 DIVIDA_MATERIA = 4                  # ... ou queimando tantas unidades de osso ou de erva (da categoria do foco) por ponto
@@ -116,3 +116,30 @@ def preco_quebrar(cat): return 10 * M.PECA_VEZES ** cat      # o serviço do cl�
 # ---------- os serviços de pessoa a pessoa (evento "servico": a prata só muda de mão) ----------
 SERVICO = dict(ler=10, cura=3, bencao=5, tratar=2, agua=4, benzer=5, praga=10)      # o que cobra quem presta, por vez (ler: o rito; cura: o lance; bênção: por pessoa;
                                                                                      # tratar: mais o remédio; água benta: cada uma; benzer a arma; a praga, mais a dívida dela)
+
+# ---------- (a parte 2, fase 5b) O GRAU 5 NO MUNDO (o desenho: projeto/etapa_magia5/DESENHO.md, 4.3, 4.4 e 8; a regra: o capítulo 36) ----------
+# A PORTA: a mão Lendária na tradição (tabelas_magia.MAO[5]) e o FEITO DE TRADIÇÃO (marca.feito5_TRADICAO, que o Mestre põe: o feito que vira notícia, com a tradição, diante de
+# alguém com nome). O grau 5 nunca se lança forçado. AS FONTES: só o ESCRITO achado e o TÚMULO de um mestre morto que o sabia (estudar ali, onde ele jaz); ninguém vivo ensina.
+GRAU5_GRAU = 5      # o grau que é o quinto degrau (tabelas.FEITICOS)
+GRAU5 = dict(
+    mao=8,              # A PORTA: a mão Lendária na tradição (a mesma do tabelas_magia.MAO[5])
+    nucleo=5,           # O NÚCLEO: um núcleo desta categoria ou maior (Lendário) se desfaz na hora
+    anos=0.1,           # OS ANOS: esta fração do máximo da vida do povo soma à idade (humano 9, anão 30, elfo 80, meio-orc 7, pequenino 13, gnomo 40); quem passa do máximo morre no fim da luta
+    mana=0.5,           # A MANA FUNDA: a Mana máxima cai a esta fração...
+    mana_dias=28,       # ... por tantos dias (a lua); o segundo grau 5 no prazo não paga com ela
+    maldito_dias=91,    # O LUGAR onde se lança fica maldito por tantos dias (uma estação), da categoria do foco
+    maldito_tipo='azar',
+    noticia=3,          # A NOTÍCIA corre (o peso dela; vai a todo povoado: o rei e as guildas ficam sabendo quem foi)
+    fartura=0.25,       # O ERMO EM ARMAS: o ermo perde esta fração dos bichos de cada espécie (a fartura de uma estação); os chamados que morrem saem da contagem
+)
+def anos_grau5(vida_max): return int(vida_max * GRAU5['anos'])      # os anos que o grau 5 cobra, pelo máximo da vida do povo
+# O EVENTO DE ENTRADA (8): os cinco escritos vão aos tesouros que o mundo já tem, pela semente. O nome de cada escrito (provisório) e a categoria: a do escrito de grau 5 (Único)
+ESCRITOS5 = {
+    'hora-parada':      'o Códice da Hora Parada',
+    'chuva-de-brasa':   'o Livro da Chuva de Brasa',
+    'chamado-de-volta': 'a Ladainha do Chamado de Volta',
+    'ermo-em-armas':    'a Casca do Ermo em Armas',
+    'dívida-passada':   'o Rol da Dívida Passada',
+}
+NOMES5 = {'hora-parada': 'a Hora Parada', 'chuva-de-brasa': 'a Chuva de Brasa', 'chamado-de-volta': 'o Chamado de Volta', 'ermo-em-armas': 'o Ermo em Armas', 'dívida-passada': 'a Dívida Passada'}      # o nome com o artigo (a notícia, o rastro)
+MARCO5 = 'entrada/magia5'           # o marco da entrada no mundo.oculto (o dia)

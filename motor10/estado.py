@@ -30,7 +30,7 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
     ['pessoa', id, 'talento'|'dom', 'poe', {caminho: grau}] (só em gera, mestre ou talento) · ['pessoa', id, 'inclinacao', 'poe', caminho]
     · ['pessoa', id, 'mana', 'soma'|'poe', n] · ['pessoa', id, 'feitico', 'aprende'|'esquece', nome] · ['pessoa', id, 'tradicao', 'poe', t]
     · ['pessoa', id, 'voto', 'poe', {qual, santuario, dia}] · ['pessoa', id, 'voto', 'quebra', 'como'] · ['pessoa', id, 'laco', 'poe', {ermo, dia}]
-    · ['pessoa', id, 'divida', 'soma', n] · ['pessoa', id, 'funda', 'poe', categoria]
+    · ['pessoa', id, 'divida', 'soma', n] · ['pessoa', id, 'funda', 'poe', categoria] · ['pessoa', id, 'mana_funda', 'poe', DIA|None] (fase 5b: a Mana máxima à metade até o dia)
     ['maldicao', id, 'poe', registro]  ·  ['maldicao', id, MID, 'passo'|'quebra'|'sabe'|'suspensa'|'condicao', valor]
     ['item', id, 'encanto', 'grava', registro] · ['item', id, 'encanto', 'gasta'|'apaga', indice] · ['item', id, 'maldita'|'benta'|'veneno', 'poe', valor]
     (os tipos novos de item: foco, amuleto, elixir, escrito; os usos novos: foco, pescoco; no lugar: botica, runas, santuario, maldito, covil)
@@ -1219,7 +1219,7 @@ def _mundo(E, ef):
 
 
 # ---------- a etapa da magia no gravador (as formas: projeto/ETAPA_MAGIA.md, seções 1 a 7) ----------
-PESSOA_MAGIA = ('talento', 'dom', 'inclinacao', 'mana', 'feitico', 'tradicao', 'voto', 'laco', 'divida', 'funda')
+PESSOA_MAGIA = ('talento', 'dom', 'inclinacao', 'mana', 'feitico', 'tradicao', 'voto', 'laco', 'divida', 'funda', 'mana_funda')
 NASCE_MAGIA = ('talento', 'dom', 'inclinacao', 'feiticos', 'tradicao', 'voto', 'laco', 'divida', 'mana')     # o que a pessoa pode trazer ao nascer (a Mana por último: o máximo depende do resto)
 
 
@@ -1240,6 +1240,7 @@ def _magia_erro(E, p, campo, v):
     if campo == 'laco': return None if v is None or (isinstance(v, dict) and v.get('ermo') in E['lugares'] and _int(v.get('dia', 0))) else 'o laço é {ermo: um lugar que existe, dia}'
     if campo == 'divida': return None if _num(v) and v >= 0 else 'a dívida é um número de zero para cima'
     if campo == 'funda': return None if v is None or (_int(v) and 0 <= v < len(T.CATS)) else 'a ferida funda é uma categoria (0 a 7), ou nada'
+    if campo == 'mana_funda': return None if v is None or (_int(v) and v >= 0) else 'a Mana funda (o preço do grau 5) é o dia em que ela acaba (um inteiro), ou nada'
     return None
 
 
@@ -1267,8 +1268,9 @@ def _pessoa_magia(E, pid, p, campo, op, val, ef):
     e = _magia_erro(E, p, campo, val)
     if e: return _erro(ef, e)
     if campo == 'talento': p['talento'] = {k: g for k, g in val.items() if g}
-    elif val is None and campo in ('funda',): p.pop(campo, None)
+    elif val is None and campo in ('funda', 'mana_funda'): p.pop(campo, None)
     else: p[campo] = copy.deepcopy(val)
+    if campo == 'mana_funda' and _num(p.get('mana')) and p['mana'] > mana_max(p): p['mana'] = mana_max(p)      # (fase 5b) a Mana funda: a de agora cabe na máxima nova
 
 
 # ---------- a parte 2, fase 2: as habilidades (DESENHO 9.1 e 9.5; os números no tabelas_habilidades.py) ----------
@@ -1728,6 +1730,17 @@ def _ano_da_jura(E, efeitos, ef):
         and any(isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:4]) == ['pessoa', ef[1], 'juramento', 'desfaz'] for x in efeitos)
 
 
+def _anos_do_grau5(E, ef):
+    """(fase 5b) este efeito de idade é o preço do grau 5 pago em anos (no evento "luta")? A idade de agora mais um décimo da vida do povo (no máximo, o máximo do povo: quem passa
+    morre no fim da luta), de quem sabe um feitiço de grau 5"""
+    import tabelas_magia_mundo as W
+    q = E['gente'].get(ef[1]) if isinstance(ef[1], str) else None
+    if not (ef[2] == 'idade' and ef[3] == 'poe' and isinstance(q, dict) and _int(q.get('idade')) and _int(ef[4])): return False
+    if not any(k in T.FEITICOS and T.FEITICOS[k]['grau'] >= 5 for k in q.get('feiticos') or []): return False
+    mx = (_povo_reg(q).get('vida') or _tp().POVOS['humano']['vida'])[2]
+    return ef[4] == min(q['idade'] + W.anos_grau5(mx), mx)
+
+
 def _desfaz_pago(E, pid, efeitos):
     """(o conserto da fase 3, DESENHO 7.8) o desfaz da jura traz o preço no mesmo evento? O ano de vida (a idade +1) ou um núcleo da pessoa, Épico ou melhor, que some"""
     q = E['gente'].get(pid) or {}
@@ -1946,7 +1959,8 @@ def _maldicao(E, ef):
     return _erro(ef, 'na maldição muda-se: passo, quebra, sabe, suspensa, condicao, usada')
 
 
-def _encanto_erro(x): return not (isinstance(x, dict) and x.get('feitico') in T.FEITICOS and _int(x.get('grau')) and 0 <= x['grau'] <= 4 and (x.get('gasto') is None or _int(x['gasto'])))
+def _encanto_erro(x): return not (isinstance(x, dict) and x.get('feitico') in T.FEITICOS and T.FEITICOS[x['feitico']]['grau'] < 5 and _int(x.get('grau'))      # (fase 5b) o grau 5 não se grava
+                                      and 0 <= x['grau'] <= 4 and (x.get('gasto') is None or _int(x['gasto'])))
 
 
 def _item_magia_erro(it, legado=True):
@@ -2173,7 +2187,8 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
             if ef[2] == 'talento' and isinstance(q, dict) and q.get('talento') is not None and tipo != 'mestre' and not _so_acrescenta(q, ef[4]):
                 sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, q["nome"] + " já tem o talento rolado: só o Mestre o troca (o caminho novo que falta entra pelo talento.rola_caminho)")}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in PESSOA_4B and tipo not in (TALENTO_EVENTOS if ef[2] == 'inclinacao2' else POVO_EVENTOS) \
-                and not (tipo == 'jura' and _ano_da_jura(E, efeitos, ef)):      # (o conserto da fase 3) o ano de vida que desfaz a jura: a idade +1, no evento "jura" com o desfaz
+                and not (tipo == 'jura' and _ano_da_jura(E, efeitos, ef)) \
+                and not (tipo == 'luta' and _anos_do_grau5(E, ef)):      # (o conserto da fase 3) o ano de vida que desfaz a jura: a idade +1, no evento "jura" com o desfaz; (fase 5b) os anos do grau 5
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "este campo só se grava em evento " + " ou ".join(TALENTO_EVENTOS if ef[2] == "inclinacao2" else POVO_EVENTOS))}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in ('habilidade', 'talho') or ef[2].partition('.')[0] in ('hab', 'copia')):
             e = _hab_tipo_erro(tipo, ef)
@@ -2248,7 +2263,11 @@ def mana_max(p, visivel=False):
     import talento
     at = p['atributos']; ma = p.get('maestria') or {}; dm = talento.doms_vistos(p) if visivel else talento.doms(p)
     melhor = max([(ma.get(t, 0) if isinstance(ma, dict) else 0) + dm.get(t, 0) for t in T.TRADICOES] + [0])
-    return T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
+    mx = T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
+    if p.get('mana_funda') is not None:                     # (fase 5b) A MANA FUNDA: o preço do grau 5 deixa a máxima à metade até o dia (a virada a tira)
+        import tabelas_magia_mundo as W
+        mx = int(mx * W.GRAU5['mana'])
+    return mx
 
 
 def mana(p, visivel=False):
@@ -2349,11 +2368,27 @@ def lutador(E, pid, visivel=False, **mais):
         import pecas as PC                                      # (fase 5a) o voto que segura: quem o dono jurou vai à luta
         j = PC.jurados(E, pid)
         if j: d['jurados'] = j
+    if any(k in T.FEITICOS and T.FEITICOS[k]['grau'] >= 5 for k in d['feiticos']): d.update(grau5_da_luta(E, pid))      # (fase 5b) o preço do grau 5 e a dívida
+    if m.get('voltou'): d['voltou'] = True                  # (fase 5b) o Chamado de Volta: uma vez na vida de cada um
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome não: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     d.update(mais)
     return d
+
+
+def grau5_da_luta(E, pid):
+    """(fase 5b) o que o grau 5 leva à luta de quem sabe um: as moedas do preço que a pessoa pode pagar agora (g5_moedas: o núcleo Lendário ou maior que é dela e não está
+    numa obra aberta; os anos, um décimo da vida do povo, se a idade está escrita, com `mata` se passam do máximo; a Mana funda, se não está paga) e a dívida de agora (divida0)"""
+    import tabelas_magia_mundo as W
+    p = E['gente'][pid]; G = W.GRAU5; ms = []; obras = {o.get('nucleo') for o in E['itens'].get('obras', {}).values()}
+    nu = sorted((it['cat'], i) for i, it in E['itens']['itens'].items() if isinstance(it, dict) and it.get('dono') == pid and it.get('tipo') == 'nucleo'
+                and _int(it.get('cat')) and it['cat'] >= G['nucleo'] and i not in obras)
+    if nu: ms.append(dict(m='nucleo', item=nu[0][1], nome=E['itens']['itens'][nu[0][1]]['nome']))      # o menor que paga
+    vida = _povo_reg(p).get('vida') or _tp().POVOS['humano']['vida']
+    if _int(p.get('idade')): n = W.anos_grau5(vida[2]); ms.append(dict(m='anos', anos=n, mata=p['idade'] + n > vida[2]))
+    if p.get('mana_funda') is None: ms.append(dict(m='mana', dias=G['mana_dias']))
+    return dict(g5_moedas=ms, divida0=p.get('divida') or 0)
 
 
 def valida(E):
@@ -2383,7 +2418,7 @@ def valida(E):
         if p.get('grau_oficio', 'diarista') not in M.SALARIO: P.append(f'{n} tem grau de ofício desconhecido: {p.get("grau_oficio")}')
         for k, v in (p.get('maestria') or {}).items():
             if v not in T.MAESTRIAS: P.append(f'{n} tem maestria fora da tabela em {k}: {v}')
-        for k in ('talento', 'dom', 'inclinacao', 'tradicao', 'voto', 'laco', 'divida', 'funda', 'feiticos'):       # a etapa da magia
+        for k in ('talento', 'dom', 'inclinacao', 'tradicao', 'voto', 'laco', 'divida', 'funda', 'mana_funda', 'feiticos'):       # a etapa da magia
             if p.get(k) is not None:
                 e = _magia_erro(E, p, k, p[k])
                 if e: P.append(f'{n}: {e}')

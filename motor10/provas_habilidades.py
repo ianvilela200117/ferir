@@ -652,10 +652,13 @@ def b0(n):
             r = subprocess.run([sys.executable, script, pasta, str(k), sai], capture_output=True, text=True)
             if r.returncode: return [('B0 A LUTA DE SEMPRE (fase 2)', f'o motor {nome_} quebrou: {r.stderr[-300:]}', False)]
             res[nome_] = json.load(open(sai, encoding='utf-8'))
-        dif = [a['i'] for a, b in zip(res['antes'], res['agora']) if a['h'] != b['h']]
+        # (fase 5b) a luta COM magia muda pelo desenho (a régua dos 24 e o robô: DESENHO da magia 5, 3 e 5.3); a que se confere dado por dado é a luta SEM magia
+        sem = sum(1 for x in res['agora'] if not x.get('mg'))
+        dif = [a['i'] for a, b in zip(res['antes'], res['agora']) if a['h'] != b['h'] and not b.get('mg')]
+        dif_mg = [a['i'] for a, b in zip(res['antes'], res['agora']) if a['h'] != b['h'] and b.get('mg')]
     finally: shutil.rmtree(tmp, ignore_errors=True)
-    return [(f'B0 A LUTA DE SEMPRE (fase 2): {k} lutas ao acaso sem habilidade (gente, bichos e magia), no motor de antes da fase 2 ({B0_REF}) e no de agora, com a escada do medo ligada: iguais, dado por dado',
-             f'{k - len(dif)} de {k} lutas iguais, linha por linha' + (f'; DIFERENTES: {dif[:10]}' if dif else ''), not dif)]
+    return [(f'B0 A LUTA DE SEMPRE (fase 2): {k} lutas ao acaso sem habilidade (gente, bichos e magia), no motor de antes da fase 2 ({B0_REF}) e no de agora, com a escada do medo ligada: as SEM magia iguais, dado por dado (as com magia mudam pela régua da fase 5b: contadas, não julgadas)',
+             f'{sem - len(dif)} de {sem} lutas sem magia iguais, linha por linha' + (f'; DIFERENTES: {dif[:10]}' if dif else '') + f'; com magia: {k - sem - len(dif_mg)} de {k - sem} iguais (a régua nova)', not dif)]
 
 
 METAS = (('B0', b0), ('HB1', hb1), ('HB2', hb2), ('HB3', hb3), ('HB4', hb4), ('HB5', hb5), ('HB6', hb6), ('HB7', hb7), ('HB8', hb8), ('HB9', hb9), ('HB10', hb10), ('HB11', hb11),

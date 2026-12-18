@@ -84,7 +84,7 @@ PROPRIAS = {
     'parentela':     dict(nome='a Parentela', campo='batalhar', fam=('ânimo',), faz='2 peças da mesma fera: +2 na resistência a uma carga e na coragem; 4 peças: o pavor daquela espécie não pega'),
     'vigilia_brasa': dict(nome='a Vigília da Brasa', campo='trabalhar', faz='trabalha de noite sem a pena do sono na bancada'),
     # Épicas
-    'modo_rubro':    dict(nome='o Modo Rubro', campo='lançar', fam=('sangue', 'mana'), faz='o feitiço custa vida a 80% e sobe um grau de efeito (nunca acima do 4 até a fase 5); aceso, a cura recebida vale um décimo',
+    'modo_rubro':    dict(nome='o Modo Rubro', campo='lançar', fam=('sangue', 'mana'), faz='o feitiço custa vida a 80% e sobe um grau de efeito (nunca acima do 4; no grau 5 paga só os 10 de Mana, nunca o preço, e o efeito não sobe); aceso, a cura recebida vale um décimo',
                           luta=dict(dano=_g(0.05, 0.05, 0.05, 0.05, 0.05, 0.05))),
     'gotas':         dict(nome='as Gotas', campo='lançar', fam=('sangue',), faz='guarda até 5, do sangue de quem caiu sangrando perto; cada uma paga um rito sem PV'),
     'molde':         dict(nome='o Molde', campo='trabalhar', faz='ao abrir a obra, diz um efeito; a peça que sai na categoria da obra ou acima, com efeito da faixa, ganha o dito, dentro do teto (um molde por obra)'),

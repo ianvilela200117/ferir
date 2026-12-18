@@ -217,7 +217,15 @@ FEITICOS = {
     'ler':              dict(de='pacto',  grau=1, mana=2, fora=True),     # rito de 1 bloco: lê uma maldição, um dom ou uma peça
     'nó':               dict(de='pacto',  grau=2, mana=4, fora=False),
     'praga':            dict(de='pacto',  grau=3, mana=6, fora=True),     # rito de 1 bloco, com um laço: põe uma maldição (e soma dívida)
+    # (a parte 2, fase 5b) O GRAU 5: um por tradição (o arcano tem dois), outra regra que dobra a luta por um instante; só na luta, 10 de Mana e O PREÇO fora dela
+    # (o núcleo, os anos ou a Mana funda: tabelas_magia_mundo.GRAU5). Ninguém vivo ensina: só o escrito achado e o túmulo de um mestre (capítulo 36). Nomes provisórios.
+    'hora-parada':      dict(de='arcano', grau=5, mana=10, fora=False),
+    'chuva-de-brasa':   dict(de='arcano', grau=5, mana=10, fora=False),
+    'chamado-de-volta': dict(de='fé',     grau=5, mana=10, fora=False),
+    'ermo-em-armas':    dict(de='verde',  grau=5, mana=10, fora=False),
+    'dívida-passada':   dict(de='pacto',  grau=5, mana=10, fora=False),
 }
+GRAU_MAX = 5                # o grau mais alto de feitiço (o 4 não tem feitiço: é onde chega o "um grau acima" do sangue; o 5, o apelão)
 def nome_feitico(k): return k if k == 'mau-olhado' else k.replace('-', ' ')      # o nome à mesa: "lança de fogo", "quebrar maldição", "mau-olhado"
 # OS TRAÇOS NOVOS (a lista fechada que a luta roda nesta etapa). NÃO entram no tabelas_bichos.TRACOS (a meta da etapa 2 sobre a lista dos bichos fica como está):
 # a frase de cada um mora na página das criaturas (tabelas_criaturas.TRACOS); os números, na página da magia na luta (tabelas_magia)

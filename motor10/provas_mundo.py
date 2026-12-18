@@ -623,6 +623,7 @@ def main():
                          ('provas_classes', 'a parte 2, fase 4: as classes (CL1 a CL12, o B3 de todos juntos, a missão oculta)'),
                          ('provas_peso', 'a etapa do peso: o fio, os laços e o perigo (PS1 a PS9; o PS7, o morador de um ano, roda no provas_ano)'),
                          ('provas_pecas', 'a parte 2, fase 5a: as peças do mundo (MU1 a MU5: as peças da história, o tesouro, o rival que forja, os preços, os poderes de lenda)'),
+                         ('provas_magia5', 'a parte 2, fase 5b: o grau 5 no mundo (MU8 o preço, MU10 os freios no mundo, MU13 a entrada; a parte da luta: `provas.py N magia5`)'),
                          ('provas_regiao', 'etapa final: as peças (o gravador novo, o mundo gerado, a história, a viagem, a notícia, a caixa, a missão, a gente, as frentes, o diretor, a conta rápida, a criação, o herdeiro, o turno)'),
                          ('provas_ano', 'etapa final: o ano (364 dias sem personagem em 20 sementes, e os robôs em 3)')):     # os que ainda não existem ficam de fora
         try: mod = importlib.import_module(nome)

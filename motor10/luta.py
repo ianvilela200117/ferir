@@ -1339,6 +1339,8 @@ def _turno(S, f):
     base = T.ACOES
     if S['r'] == 1 and not zerado and _arrancada(S, f): custos = [1] + custos; base += 1; diz(S, f"  {f['nome']} sai na arrancada (uma ação a mais)")      # (fase 1b) a Arrancada
     elif not zerado and S.get('lenda') and _ld(f, 'aurora') and S['r'] <= TPC.LENDAS['lenda_aurora']['rodadas']: custos = [1] + custos; base += 1; diz(S, f"  {f['nome']} anda na primeira luz (uma ação a mais)")      # (fase 5a) a primeira luz
+    hm = f.pop('_hora_mais', 0) if mg else 0
+    if hm and not zerado: custos = [1] * hm + custos; base += hm      # (fase 5b) o turno a mais da Hora Parada, com as ações a mais dela
     if f.get('bicho'): _turno_do_bicho(S, f)
     if mg: magia.comeco(S, f)                                  # a Mana volta, o campo se paga, o feitiço longo sai (ou se perde)
     if S.get('hab'): habilidade.comeco(S, f)                   # (fase 2) a Sanha soma, o Rito conta, a declarada fica pronta, o robô acende e declara
@@ -1352,7 +1354,7 @@ def _turno(S, f):
     pagou = False; feitas = 0
     for mult in custos:
         if f['estado'] != 'pe' or S['fim']: break
-        if mg: f['_restam'] = max(0, T.ACOES - feitas)
+        if mg: f['_restam'] = max(0, base - feitas) if hm else max(0, T.ACOES - feitas)
         ac = _decide(S, f, pagou); w = arma_de(S, f)
         if feitas >= base:                                     # a ação A MAIS (o esforço): só para golpear, e guardando um terço do fôlego (a postura agressiva gasta tudo)
             if ac[0] != 'golpe' or f['postura'] == 'defensiva': break
@@ -1407,6 +1409,9 @@ def _turno(S, f):
     if f.get('bicho'): _turno_do_bicho(S, f, fim=True)
     if f['fol'] > 0: f['avisou_fol'] = False
     elif f['estado'] == 'pe' and f.get('controla') and not f.get('avisou_fol'): f['avisou_fol'] = True; _para(S, f, f"{f['nome']} está sem fôlego")
+    hx = f.pop('_hora_extra', None) if mg else None
+    if hx is not None and f['estado'] == 'pe' and not S['fim']:      # (fase 5b) A HORA PARADA: quem a lançou age de novo, um turno inteiro (e `hx` ações a mais nele), logo depois deste
+        diz(S, f"  (a hora parada: {f['nome']} age de novo)"); f['_hora_mais'] = hx; _turno(S, f)
 
 
 def _arrancada(S, f):

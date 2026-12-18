@@ -23,8 +23,8 @@ SEM_MANA_PV = 0.05          # lançar NO OSSO (sem Mana): cada ponto que falta c
 SEM_FOCO = -4               # sem foco: lança-se com as mãos, como foco Comum com isto
 FOCO_OUTRA = 1              # foco de outra tradição rende esta quantidade de categorias abaixo (abaixo do Comum: sem foco)
 FALTA = 5                   # cada tantos pontos que faltam do atributo que o foco pede: −1 na Conjuração (requisito por atributo, nunca por nível)
-MAO = {0: 0, 1: 2, 2: 4, 3: 6, 4: 8}            # a mão que cada grau pede: truque (quem o sabe), Iniciante, Treinado, Mestre, Lendário
-ACOES = {0: 1, 1: 1, 2: 2, 3: 2, 4: 2}          # as ações que o lance gasta no turno em que começa (2: o turno inteiro, não anda)
+MAO = {0: 0, 1: 2, 2: 4, 3: 6, 4: 8, 5: 8}      # a mão que cada grau pede: truque (quem o sabe), Iniciante, Treinado, Mestre, Lendário; o grau 5, Lendário (e o feito: capítulo 36)
+ACOES = {0: 1, 1: 1, 2: 2, 3: 2, 4: 2, 5: 2}    # as ações que o lance gasta no turno em que começa (2: o turno inteiro, não anda). O grau 5 sai na hora (não é longo: o desenho 5b, 4.2)
 LONGO = {3: 1, 4: 2}        # o feitiço LONGO só sai no começo do turno seguinte (grau 3) ou do outro (grau 4); até lá, quem canaliza testa a concentração se apanhar
 AREA_ALVOS = 4              # a área pega até tantos na casa, amigo ou inimigo
 MANA_AVISO = 1 / 3          # a luta para quando a Mana de quem o jogador comanda cai abaixo desta fração do máximo
@@ -33,7 +33,7 @@ MANA_AVISO = 1 / 3          # a luta para quando a Mana de quem o jogador comand
 # "fúria" e o "benzido" do brado, em rodadas; o "benzido" da bênção e o "mau-olhado" duram até o fim da luta.
 ESTADOS = dict(
     cego=dict(golpe=-4, tiro=-8),               # o escuro só para ele: no golpe; no tiro e no feitiço que voa
-    guardado=dict(defesa=4),                    # o escudo do mago
+    guardado=dict(defesa=6),                    # o escudo do mago (fase 5b: +6; era +4, e o escudo mal somava: a régua do grau 1 pede de 5 a 20)
     benzido=dict(acerto=2, coragem=2),          # a bênção do clérigo (e o brado do chefe). O projeto dizia +4 na coragem: benzer os quatro antes da luta rendia 15 pontos, acima da meta (5 a 14)
     olhado=dict(acerto=-4, defesa=-4, conj=-4), # o mau-olhado da bruxa (as penas de magia não somam: de mau-olhado, veneno e maldição vale a pior). O projeto dizia −2, mas mediu a bruxa
                                                 # com um cajado que valia inteiro; com o talismã (o foco dela) e −2, a bruxa no grupo dava 38 a 40% (meta M13: 42 a 58); com −3, 42 a 43%; com −4, 49% (e sozinha 14%, M14: 5 a 20)
@@ -51,30 +51,33 @@ FEITICOS = {
     'seta':             dict(tipo='dano', alc=8, dado='1d8'),
     'prender':          dict(tipo='poe', alc=6, poe='preso', dur=2),
     'escudo':           dict(tipo='escudo', alc=4, dur=4),
-    'lança-de-fogo':    dict(tipo='dano', alc=8, dado='2d8', queima=True),          # a ferida que abrir queima (como a que sangra, 5 rodadas)
+    'lança-de-fogo':    dict(tipo='dano', alc=8, dado='2d10', queima=True),         # a ferida que abrir queima (como a que sangra, 5 rodadas). (Fase 5b, a resposta 3a: 2d8 → 2d10, e a M2 abre)
     'bola-de-fogo':     dict(tipo='area', alc=8, dado='1d8'),
-    'raio':             dict(tipo='dano', alc=8, dado='2d10', atordoa=1),          # se abrir ferida, atordoa 1 ação
+    'raio':             dict(tipo='dano', alc=8, dado='2d10', tira_turno=True),    # (fase 5b) o raio que tira PV tira o turno inteiro do alvo (a família cabeça, com os freios dela: RAIO)
     'cura':             dict(tipo='cura', alc=1, dado='1d8'),
-    'bênção':           dict(tipo='bencao', alc=4),
+    'bênção':           dict(tipo='bencao', alc=4),                                 # (fase 5b) em área: todos os aliados a até 4 casas de quem lança
     'amparo':           dict(tipo='amparo', alc=1),                                 # estanca o sangue; tira veneno até a categoria do foco; firma quem caiu
     'castigo':          dict(tipo='dano', alc=6, dado='2d8', dado_outro='1d4'),    # 2d8 em quem é maldito; nos outros, 1d4 (a fé não fere de longe quem não é maldito)
-    'guarda':           dict(tipo='guarda', alc=0, dur=4),                          # até 4 na casa de quem lança: contam como tendo amuleto da categoria do foco
+    'guarda':           dict(tipo='guarda', alc=0, dur=PRAZO_SEM_FIM),              # até 4 na casa de quem lança: contam como tendo amuleto da categoria do foco, e com a Guarda Mágica dela
+                                                                                    # (fase 5b: até o fim da luta; era 4 turnos)
     'quebrar-maldição': dict(tipo='rito'),
     'raízes':           dict(tipo='poe', alc=6, poe='preso', dur=2),
     'espinho':          dict(tipo='dano', alc=6, dado='1d6', veneno=(0.25, 3)),    # e envenena: um quarto do golpe por 3 rodadas (e o −2 no acerto do veneno)
     'névoa':            dict(tipo='campo', alc=0, poe_campo=('neblina', 'lama')),  # quem lança escolhe: neblina (a primeira) ou lama
     'afugentar':        dict(tipo='medo', alc=6, so_bicho=True),                    # o bicho testa a coragem (o chefe, de moral firme, não)
-    'seiva':            dict(tipo='seiva', alc=1, dur=5),
-    'chamar':           dict(tipo='chamar', alc=0),                                 # só no ermo: um bicho da contagem do ermo, até a categoria do foco, vem lutar ao lado
+    'seiva':            dict(tipo='seiva', alc=1, dur=5, area=2),                   # (fase 5b) em área: todos os aliados a até 2 casas de quem lança
+    'chamar':           dict(tipo='chamar', alc=0, pv=1 / 3),                       # só no ermo: um bicho da contagem do ermo, até a categoria do foco, vem lutar ao lado
+                                                                                    # (fase 5b) com um terço do PV: vem de longe, ferido da caça
     'mau-olhado':       dict(tipo='poe', alc=6, poe='olhado', dur=PRAZO_SEM_FIM),
     'medo':             dict(tipo='medo', alc=6),
-    'sangria':          dict(tipo='dano', alc=4, dado='1d6', rouba=0.5),           # e quem lança recupera metade do que tirou (não é cura: é troca)
+    'sangria':          dict(tipo='dano', alc=6, dado='1d6', rouba=0.5),           # e quem lança recupera metade do que tirou (não é cura: é troca). (Fase 5b: a 6 casas, era 4)
     'ler':              dict(tipo='rito'),
-    'nó':               dict(tipo='poe', alc=6, poe='no', dur=4),                   # a Mana do alvo não volta, e cada feitiço dele custa 1 a mais
+    'nó':               dict(tipo='poe', alc=6, poe='no', dur=4),                   # a Mana do alvo não volta, e cada feitiço dele custa NO_CUSTO a mais; o nó que pega seca NO_SECA da Mana
     'praga':            dict(tipo='rito'),
 }
-MEDO = 26                   # o teste de coragem de quem o medo (ou o afugentar) pegou
-NO_CUSTO = 1                # com o nó, cada feitiço custa isto a mais
+MEDO = 25                   # o teste de coragem de quem o medo (ou o afugentar) pegou (fase 5b: 26 → 25; o medo era o único acima do teto do grau 1)
+NO_CUSTO = 2                # com o nó, cada feitiço custa isto a mais (fase 5b: era 1)
+NO_SECA = 0.5               # (fase 5b) o nó que pega seca esta fração da Mana que o alvo tem (uma vez por pega; o calejo de mana segura o segundo)
 
 # A POÇÃO NA LUTA (beber é 1 ação; dar de beber a um aliado colado, também). Quantas por dia e o enjoo: tabelas.doses_dia e tabelas.ENJOO.
 POCAO_CURA = '1d8'          # a cura da poção: este dado × 6 × 3^(categoria da poção − categoria da ferida mais funda) (tabelas.cura), com o teto do dia
@@ -99,10 +102,36 @@ MALDICAO_BICHO = dict(nome='a marca de {quem}', tipo='míngua', condicao=dict(ti
 BRADO = 3                   # o brado: os do lado dele ficam benzidos por tantas rodadas
 ERGUE_PV = 0.5              # o morto erguido levanta com esta fração do PV máximo, como "sem vida", do lado de quem o ergueu
 
+# (FASE 5b) O GRAU 5 NA LUTA (o desenho: projeto/etapa_magia5/DESENHO.md, 4; a regra: o capítulo 36). Cada um é outra regra, e sai na hora (o turno inteiro, 10 de Mana).
+# hora: os outros perdem o próximo turno (a família cabeça: o freio de 1 em 3, a cabeça firme; o chefe e o bicho grande não perdem: ficam só expostos) e os inimigos ficam
+#       expostos `expoe` rodada(s) além desta (1: até o fim da rodada seguinte); quem lançou age de novo logo depois deste turno (um turno inteiro a mais, com `mais` ações a mais)
+# chuva: o dado em todo INIMIGO de três casas seguidas (a casa do alvo e as duas do lado), contra a Defesa sem escudo e sem arma, como a área; a ferida queima
+# volta: quem caiu nesta luta do lado de quem lança, mesmo morto nela, volta de pé com o PV inteiro e sem as feridas da luta (uma vez na vida de cada um); quem está de pé
+#       recobra `de_pe` do PV máximo (fora do teto do dia)
+# ermo: `bichos` bichos do ermo, até `abaixo` categoria(s) abaixo do foco, vêm lutar ao lado, inteiros (o ermo perde a fartura: capítulo 36)
+# divida: contra a Firmeza; pegou, o alvo perde `por_ponto` do PV máximo por ponto da dívida de quem lança (no mínimo `minimo`) e fica com o mau-olhado; não pegou, metade;
+#       a dívida de quem lança passa ao alvo (zera nela) e vira nele a maldição da Conta, da categoria do foco; `expoe`: pegou, o alvo fica exposto tantas rodadas além desta
+FEITICOS.update({
+    'hora-parada':      dict(tipo='hora', alc=8, expoe=1, mais=1),
+    'chuva-de-brasa':   dict(tipo='chuva', alc=8, dado='3d8', casas=1, queima=True),
+    'chamado-de-volta': dict(tipo='volta', alc=4, de_pe=0.75),
+    'ermo-em-armas':    dict(tipo='ermo', alc=0, bichos=3, abaixo=1),
+    'dívida-passada':   dict(tipo='divida', alc=6, por_ponto=0.12, minimo=4, expoe=1),
+})
+GRAU5 = dict(por_luta=1,    # um grau 5 por luta, por pessoa
+             retro=1,       # o RETROCHOQUE do grau 5: um 1 no PRIMEIRO dado (1 em 20; o de hoje, dois 1, 1 em 400). O feitiço pega quem lançou; o preço já foi
+             moedas=('nucleo', 'anos', 'mana'))     # as três moedas do preço, na ordem em que o robô escolhe (a primeira que tem); o número de cada uma: tabelas_magia_mundo.GRAU5
+RAIO = dict(cabeca=True, expoe=1)    # (fase 5b) o turno que o raio tira é o da família cabeça (o mesmo freio da Hora Parada: quem perde ganha o calejo de cabeça); `expoe`: e fica exposto tantas rodadas (o botão do desenho, 6.2)
+
 # A REGRA CURTA DE QUEM O JOGADOR NÃO COMANDA (magia.escolhe)
 ROBO = dict(bebe=0.5,       # bebe a poção de cura abaixo desta fração do PV
             cura=0.5,       # cura o aliado abaixo desta fração do PV
             seiva=0.75,     # dá seiva abaixo desta
+            bencao=2,       # (fase 5b) a bênção em área sai quando tantos aliados ao alcance (quem lança conta) estão sem ela
+            guarda=1,       # (fase 5b) a guarda sai contra quem lança quando tantos na casa estão desguardados (era 2)
+            nevoa=2,        # (fase 5b) a lama contra quem vem a pé, de tantas casas para lá
+            escudo=4,       # (fase 5b) o escudo em si quando algum inimigo lança, atira, ou está a tantas casas
+            volta=0.4,      # (fase 5b) o Chamado de Volta sai quando alguém do lado caiu, ou quando os de pé perderam mais que esta fração do PV do lado inteiro
             calejo=2,       # não tenta controlar quem já foi controlado tantas vezes
             antidoto=0.10)  # bebe o antídoto quando o veneno que falta correr tira esta fração do PV
 

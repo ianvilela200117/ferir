@@ -21,6 +21,8 @@
 Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py ver [ID]                           a magia de alguém: a Mana, a tradição, o que sabe, o que estuda, o voto, o laço, a dívida
   python3 magia_mundo.py estudar FEITICO com=PESSOA|escrito=ITEM|santuario|ermo [blocos=N]     estuda um feitiço (sem N: até aprender, ou até o corpo parar)
+      (fase 5b) o GRAU 5: só escrito=ITEM ou tumulo=MORTO (o túmulo de um mestre morto que o sabia, onde ele jaz); pede a mão de Lendário e o feito de tradição
+      (marca.feito5_TRADICAO, do Mestre); 486 blocos. Na luta, `lancar FEITICO [em ALVO] preco=nucleo|anos|mana`: o preço fica no mundo (o capítulo 36)
   python3 magia_mundo.py voto lâmina|pobreza|socorro       faz o voto da fé, num santuário (1 bloco)
   python3 magia_mundo.py laco ERMO                          faz o laço do verde com um ermo vizinho (1 bloco)
   python3 magia_mundo.py pacto                              faz o pacto (no escuro: madrugada ou noite; 1 bloco): a bruxa nasce devendo
@@ -206,8 +208,16 @@ def _rito(E, pid, mais, texto, com=(), esforco='leve'):
 
 # ---------- estudar ----------
 def _fonte(E, pid, f, t, fonte):
-    """confere a fonte do estudo e diz quem ensina (ou None). fonte: {'com': id} | {'escrito': id} | 'santuario' | 'ermo'"""
+    """confere a fonte do estudo e diz quem ensina (ou None). fonte: {'com': id} | {'escrito': id} | 'santuario' | 'ermo' | (fase 5b, só o grau 5) {'tumulo': id do morto}"""
     p = E['gente'][pid]
+    if T.FEITICOS[f]['grau'] >= W.GRAU5_GRAU:                 # (fase 5b) O GRAU 5: ninguém vivo ensina; só o escrito achado ou o túmulo de um mestre morto
+        if isinstance(fonte, dict) and fonte.get('tumulo'):
+            mid = fonte['tumulo']; m = E['gente'].get(mid) or sys.exit(f'não há a pessoa "{mid}"')
+            if m.get('estado') != 'morto': sys.exit(f"{m['nome']} vive: o grau 5, ninguém vivo ensina (o túmulo é de um mestre morto)")
+            if m.get('lugar') != p['lugar']: sys.exit(f"o túmulo de {m['nome']} não é aqui: estuda-se no lugar dele")
+            if f not in (m.get('feiticos') or []): sys.exit(f"{m['nome']} não sabia {_nf(f)}: o túmulo não ensina o que o morto não sabia")
+            return None
+        if not (isinstance(fonte, dict) and fonte.get('escrito')): sys.exit(f"{_nf(f).capitalize()} é de grau 5: ninguém vivo o ensina (só um escrito achado, escrito=ITEM, ou o túmulo de um mestre morto, tumulo=PESSOA)")
     if isinstance(fonte, dict) and fonte.get('com'):
         mid = fonte['com']; m = E['gente'].get(mid) or sys.exit(f'não há a pessoa "{mid}"')
         if mid == pid: sys.exit('ninguém se ensina: estude por um escrito, num santuário ou no ermo do laço')
@@ -243,6 +253,9 @@ def estudar(E, pid, f, fonte, blocos=None):
         sys.exit(f"{_nf(f).capitalize()} é do {t}: entra-se nele " + dict(fé='pelo voto, num santuário (`magia_mundo.py voto`)', verde='pelo laço com um ermo (`magia_mundo.py laco ERMO`)', pacto='pelo pacto (`magia_mundo.py pacto`)')[t])
     pq = poder(E, p, t) if T.FEITICOS[f]['de'] != 'todas' else None
     if pq: sys.exit(f"{p['nome']} não tem o poder: {pq}")
+    if T.FEITICOS[f]['grau'] >= W.GRAU5_GRAU:                 # (fase 5b) A PORTA do grau 5: a mão Lendária na tradição e um feito de tradição (o Mestre o registra: marca.feito5_TRADICAO)
+        if mao(p, t) < W.GRAU5['mao']: sys.exit(f"{_nf(f).capitalize()} é de grau 5: pede a mão de {T.MAESTRIAS[W.GRAU5['mao']]} no {t} ({p['nome']} tem a de {T.MAESTRIAS.get(mao(p, t), 'Leigo')})")
+        if not (p.get('marca') or {}).get(f'feito5_{t}'): sys.exit(f"{_nf(f).capitalize()} é de grau 5: pede um feito de tradição no {t} (o feito que vira notícia, diante de alguém com nome; o Mestre o registra: marca.feito5_{t})")
     mestre = _fonte(E, pid, f, t, fonte); grau = T.FEITICOS[f]['grau']; quer = talento.blocos(p, t, W.ESTUDO[grau])
     import atributos; quer = atributos.estudo(E, pid, quer, mestre)      # (a etapa dos atributos) a Inteligência encurta o estudo; com quem ensina, a Empatia também (até 40%)
     preco = M.SALARIO[E['gente'][mestre].get('grau_oficio', 'diarista')] if mestre else 0
@@ -651,6 +664,43 @@ def vestiu(E, pid, iid):
     return f"{p['nome']} QUEBROU O VOTO DA LÂMINA ao pôr em uso {it['nome']}: a Mana se apaga, e fica uma marca (o Voto Quebrado)."
 
 
+# ---------- (a parte 2, fase 5b) o grau 5: o preço que fica no mundo ----------
+def volta5(E, S, f, pid, ja=()):
+    """O QUE O GRAU 5 DEIXA NO MUNDO quando a luta volta ao estado (ato.luta_fecha): o preço pago (o núcleo some; a idade soma o décimo do povo, e quem passa do máximo morre no fim
+    da luta; a Mana máxima à metade por 28 dias), o lugar maldito por uma estação (se ainda não é), a notícia que corre a todo povoado, a marca de quem lançou; o Ermo em Armas tira a
+    fartura de uma estação do ermo, e os chamados que morreram saem da contagem; quem o Chamado de Volta ergueu fica marcado (uma vez na vida). Devolve (efeitos, morre, linhas)."""
+    import noticias, maldicao, tabelas_magia as TM
+    p = E['gente'][pid]; dia = E['relogio']['dia']; ef = []; morre = False; linhas = []; G = W.GRAU5
+    if f.get('_voltou_agora'): ef.append(['pessoa', pid, 'marca.voltou', 'poe', dia])
+    for x in f.get('g5_pagos') or []:
+        k = x['feitico']; lid = estado.onde(E, pid); l = E['lugares'][lid]
+        if x['moeda'] == 'nucleo' and E['itens']['itens'].get(x.get('item'), {}).get('dono') == pid:
+            ef.append(['item', x['item'], 'some']); linhas.append(f"{p['nome']} pagou {_nf(k)} com {E['itens']['itens'][x['item']]['nome']}: o núcleo se desfez")
+        elif x['moeda'] == 'anos' and isinstance(p.get('idade'), int):
+            mx = (estado._povo_reg(p).get('vida') or (0, 0, 90))[2]; n = W.anos_grau5(mx); morre = p['idade'] + n > mx
+            ef.append(['pessoa', pid, 'idade', 'poe', min(p['idade'] + n, mx)])
+            linhas.append(f"{p['nome']} pagou {_nf(k)} com {n} anos de vida: " + (f"passou do que o povo {estado.povo(p)} vive ({mx}) e MORRE no fim da luta" if morre else f"tem agora {p['idade'] + n} anos"))
+        elif x['moeda'] == 'mana':
+            ef.append(['pessoa', pid, 'mana_funda', 'poe', dia + G['mana_dias']])
+            linhas.append(f"{p['nome']} pagou {_nf(k)} com a Mana funda: a Mana máxima fica à metade até o Dia {dia + G['mana_dias']}")
+        else: continue
+        if not isinstance(l.get('maldito'), dict):          # O LUGAR fica maldito por uma estação, da categoria do foco (a virada o tira)
+            mo = maldicao.molde(f"o rastro {estado.de_nome(W.NOMES5.get(k, _nf(k)))}", x.get('cat') or 0, G['maldito_tipo'], dict(tipo='sair', lugar=lid))
+            ef.append(['lugar', lid, 'maldito', 'poe', dict(mo, ate=dia + G['maldito_dias'], grau5=k)])
+        ef += noticias.nova(E, lid, f"{p['nome']} lançou {W.NOMES5.get(k, _nf(k))} {estado.em(E, lid)}: o lugar ficou maldito", peso=G['noticia'], tags=('magia', 'grau5'), janela=True, ja=list(ja) + ef, quem=pid)
+        ef.append(['pessoa', pid, 'marca.grau5', 'poe', dict(dia=dia, feitico=k, moeda=x['moeda'])])
+        if TM.FEITICOS[k]['tipo'] == 'ermo' and isinstance(l.get('bichos'), dict):      # O ERMO EM ARMAS: a fartura de uma estação; os chamados que morreram saem da contagem
+            mortos = {}
+            for c in S.get('chamados') or []:
+                if c['nome'] in (S.get('ermo5') or []) and any(o['nome'] == c['nome'] and o['estado'] == 'morto' for o in S['L']): mortos[c['especie']] = mortos.get(c['especie'], 0) + 1
+            for esp, q in sorted(l['bichos'].items()):
+                if not isinstance(q, (int, float)) or q <= 0: continue
+                perde = min(q, round((l.get('teto') or {}).get(esp, q) * G['fartura']) + mortos.get(esp, 0))
+                if perde: ef.append(['lugar', lid, f'bichos.{esp}', 'soma', -perde])
+            linhas.append(f"{l['nome']} perdeu a fartura de uma estação" + (f" (e os chamados que morreram: {sum(mortos.values())})" if mortos else ''))
+    return ef, morre, linhas
+
+
 def virada(E):
     """o dia virou: o voto da pobreza leva ao santuário a prata acima de 50; a dívida acima de Vontade ÷ 10 vira maldição em quem deve (a Conta)"""
     import maldicao
@@ -666,6 +716,12 @@ def virada(E):
             c = min(len(T.CATS) - 1, (dv - lim - 1) // max(1, lim))
             estado.aplica(E, 'maldicao', maldicao.poe(E, pid, dict(nome='a Conta', cat=c, tipo='míngua', condicao=dict(tipo='divida')), 'juramento', fonte='pacto', sabe=2), onde=estado.onde(E, pid), quem=[pid],
                           texto=f"a dívida de {p['nome']} vira maldição")
+        if p.get('mana_funda') is not None and p['mana_funda'] <= E['relogio']['dia']:      # (fase 5b) a Mana funda acabou: a máxima volta inteira
+            estado.aplica(E, 'virada', [['pessoa', pid, 'mana_funda', 'poe', None]], onde=estado.onde(E, pid), quem=[pid], texto=f"a Mana de {p['nome']} volta a encher inteira")
+    for lid, l in list(E['lugares'].items()):               # (fase 5b) o lugar maldito pelo grau 5 passou a estação: a marca sai
+        mo = l.get('maldito') if isinstance(l, dict) else None
+        if isinstance(mo, dict) and mo.get('grau5') and isinstance(mo.get('ate'), int) and mo['ate'] <= E['relogio']['dia']:
+            estado.aplica(E, 'virada', [['lugar', lid, 'maldito', 'poe', None]], onde=lid, texto=f"o rastro do grau 5 sai de {l['nome']}")
 
 
 # ---------- a mesa ----------
@@ -680,6 +736,7 @@ def diz(E, pid, mestre=False):
     v = p.get('voto')
     if isinstance(v, dict): partes.append(f"voto {'do' if v['qual'] == 'socorro' else 'da'} {v['qual']} ({estado.em(E, v['santuario']) if v.get('santuario') in E['lugares'] else ''})" + (f": QUEBRADO no Dia {v['quebrado']}" if v.get('quebrado') is not None else ''))
     if laco_vale(E, p): partes.append(f"laço com {E['lugares'][p['laco']['ermo']]['nome']} (fartura {fartura(E, p['laco']['ermo']):.0%}" + (f"; a força cai {pena_laco(E, pid)}" if pena_laco(E, pid) else '') + ')')
+    if p.get('mana_funda') is not None: partes.append(f"a Mana funda (o preço do grau 5): a máxima à metade até o Dia {p['mana_funda']}")
     if t == 'pacto' or p.get('divida'): partes.append(f"dívida {p.get('divida') or 0} (acima de {p['atributos']['Vontade'] // W.DIVIDA_LIMITE} vira maldição)")
     foco = foco_de(E, pid)
     if foco: partes.append(f"foco: {foco['nome']}")
@@ -737,7 +794,7 @@ def main(a=None):
         print(diz(E, q) or f"{E['gente'][q]['nome']} não tem magia nenhuma (nem tradição, nem feitiço)."); return
     if pos[0] == 'estudar':
         if len(pos) < 2: falta('diga o feitiço e a fonte', 'estudar seta com=anselmo')
-        fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
+        fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
         out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos'))['texto']
     elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else falta('diga o voto', 'voto lâmina'))
     elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else falta('diga o ermo', 'laco mata'))

@@ -241,7 +241,7 @@ if COM_BICHOS:
 # ---------- A MAGIA: as lutas de magia, com um acaso à parte ----------
 RM = random.Random(1110)
 TRADS = list(T.TRADICOES)
-POR_TRAD = {t: [k for k, v in T.FEITICOS.items() if v['de'] in (t, 'todas') and TM.FEITICOS[k]['tipo'] != 'rito'] for t in TRADS}
+POR_TRAD = {t: [k for k, v in T.FEITICOS.items() if v['de'] in (t, 'todas') and v['grau'] <= 4 and TM.FEITICOS[k]['tipo'] != 'rito'] for t in TRADS}
 FORMA = {'arcano': ['varinha', 'cajado'], 'fé': ['símbolo'], 'verde': ['cajado'], 'pacto': ['talismã']}
 POCAO = ['cura', 'mana', 'antídoto', 'guarda', 'fúria']
 

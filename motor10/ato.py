@@ -438,10 +438,14 @@ def luta_fecha(E, S, arq_luta=None):
         pid = f.get('id')
         if not pid or pid not in E['gente']: continue
         p = E['gente'][pid]; quem.append(pid); morto = f['estado'] == 'morto'
+        g5, morre5, l5 = ([], False, [])
+        if f.get('g5_pagos') or f.get('_voltou_agora'):     # (a parte 2, fase 5b) o preço do grau 5 que fica no mundo; quem passou do máximo do povo pelos anos morre no fim da luta
+            import magia_mundo; g5, morre5, l5 = magia_mundo.volta5(E, S, f, pid, ja=ef); morto = morto or morre5
         pv = 0 if morto else max(1, f['pv'])               # quem caiu e foi estancado fica com 1
         if pv != p['pv']: ef.append(['pessoa', pid, 'pv', 'soma', pv - p['pv']])
         for parte, grave in f['feridas'][f['feridas_antes']:]: ef.append(['ferida', pid, 'abre', parte, grave])
         mg = _magia_volta(E, pid, p, f, pv); ef += mg                 # a etapa da magia: a Mana, as poções, os elixires, os encantos, as maldições postas, as marcas (antes da morte)
+        ef += g5; linhas += [f"  {x}" for x in l5]
         ef += habilidade.volta(E, S, f, pid, ja=ef)                   # (a parte 2, fase 2) as marcas das habilidades, o feito, a de dia, o cansaço da Sanha, os trunfos gastos, o legado
         es, frase, so_mestre = habilidade.estalo(E, S, f, pid); ef += es      # o estalo (rolagem oculta): a técnica que acende (a do personagem vai à mesa; a da gente, ao SÓ O MESTRE)
         if frase: estalos.append(frase)

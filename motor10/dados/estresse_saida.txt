@@ -3,5 +3,5 @@ por que a luta parou e perguntou (as mais comuns): a luta vai começar 1500, alg
 (fase 1b) o que a base nova fez nessas lutas: atordoa 34, turnos_perdidos 19, carga_mana 0, filetes 310, filetes_pv 2129, exposto 150, amolecido 102, acuado 176, medo_testes 1156, medo_falhas 579, segundo_golpe 168, varredura 19, tempestade 10, ceifadora 41, vampira 1150, regenera 3814, imortal 59, atar 17, escudo_que_conta 0
 lutas com bicho: 674 · em quantas cada traço esteve em campo: matilha 233, bote 238, investida 170, veneno 425, agarra 175, voa 247, regenera 243, apavora 247, couraça 264, sopro 241
 em quantas lutas com bicho se viu acontecer (pelo registro): matilha 3, bote 126, investida 49, veneno 152, agarra 14, voa 45, regenera 65, apavora 193, couraça 31, sopro 147, foge 332, encurralado 50, apertado 110, veneno depois da luta 29
-lutas de magia: 500 · erros 0 · como acabaram: o outro lado ficou com o campo 306, a casa ficou com o campo 170, impasse 23, empate 1 · ordens tortas recusadas: 183
-o que a magia fez nelas: lances 2043, retrochoque 41, longos 138, conc_perdidos 42, pocoes 135, doses_lamina 57, maldicoes 33, fases 68, erguidos 28, bencaos 53, cura_lances 22, refletora 2, dominio 5
+lutas de magia: 500 · erros 0 · como acabaram: o outro lado ficou com o campo 265, a casa ficou com o campo 187, impasse 45, empate 3 · ordens tortas recusadas: 194
+o que a magia fez nelas: lances 2329, retrochoque 71, longos 128, conc_perdidos 41, pocoes 150, doses_lamina 64, maldicoes 43, fases 71, erguidos 18, bencaos 76, cura_lances 32, refletora 1, dominio 8

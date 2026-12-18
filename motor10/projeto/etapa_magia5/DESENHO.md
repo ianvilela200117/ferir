@@ -318,3 +318,21 @@ O `luta.py` só chama a magia numa luta com magia (`S['magia']`). Os consertos d
 ## 10. As respostas do jogador (Dia 157, fora do jogo)
 **1a · 2a · 3a**, as três recomendadas: o preço do grau 5 em três moedas fora da luta (o núcleo Lendário ou maior, um décimo da vida do povo em anos, ou a Mana máxima à metade por 28 dias; na luta, 10 de Mana); o Modo Rubro e a Jura do Sangue param no grau 4 (no grau 5 o sangue paga só os 10 de Mana); a lança de fogo sobe para 2d10 e a M2 abre para 30–55% · 12–30% · 4–20%.
 A construção da 5b começa depois da 5a (as duas mexem no `luta.py`).
+
+## 11. Notas da construção
+A 5b foi construída sobre este desenho, com as respostas 1a · 2a · 3a. O rascunho do capítulo é `projeto/etapa_magia5/regras_magia5.md` (o capítulo 36, com as LEITURAs juntas em 36.12).
+- **Os botões de 6.2 que o banco pediu** (4.000 lutas por linha, a semente do banco): a Hora Parada media +13,9 só com o turno a mais (+16,5 com os expostos de duas rodadas);
+  ficou **com uma ação a mais no turno a mais**: +24,6. O Chamado de Volta media +18,0; ficou com **três quartos** do PV aos de pé e o robô que o solta quando os de pé perderam
+  **40%** do PV do lado: **+19,0** (na folga). A Dívida Passada media +19,3; ficou **com o mau-olhado e o exposto**: +26,2. O raio media +8,1; ficou **com o turno e o exposto**: +11,7.
+  A Chuva (+32,8) e o Ermo (+29,9) ficaram como estão.
+- **Por que abaixo do protótipo:** o kit do banco subiu com a régua (a lança 2d10, o escudo +6), e o grau 5 ganhou o retrochoque de 1 em 20 (o protótipo não o tinha: na Hora, −2,9).
+- **O escudo** mede +4,2 (na folga do grau 1); o desenho mediu +6,1 com o kit de antes.
+- **O estresse:** as linhas sem magia saem iguais; as duas linhas da magia mudam (as mesmas lutas sorteadas, os feitiços valendo a régua nova e o robô novo). O grau 5 fica fora do sorteio dele.
+- **A B0 (nos três bancos: `provas.py`, `provas_dons.py`, `provas_habilidades.py`):** ela sorteia gente, bichos E lançadores, e a régua nova muda a luta com magia; a B0 passou a conferir
+  dado por dado só a luta SEM magia (as com magia são contadas, não julgadas), como o 5.3 diz. O grau 5 fica fora do sorteio dela (a mesma lista nos dois motores).
+- **A EF2, fora da faixa (aberta para o jogador):** a **Refletora** do escudo (forte, 10 a 20) foi de +20,0 a **+26,8** (a lança 2d10 que volta; com a lança 2d8, +24,6; sem o escudo
+  do robô, +22,2). O **Domínio** do foco (forte) foi de +11,3 a **+7,1**: no duelo de magos os dois erguem o escudo (R4) e a lança do Domínio bate no +6 (sem o escudo do robô,
+  +15,2; com a lança 2d8, +8,1; o robô que guarda o Domínio para quem não tem o escudo, +2,5). Não mexi: a força é da tabela dos efeitos (a porta pelo banco, 12.3 da fase 1b).
+- **A HB13 (provas_habilidades), fora da faixa (aberta):** a Corrente no grau 0 (teto 5 + 1,5) mede +8,6 (antes, +5,9); sem o escudo do robô no duelo, +5,1. É o mesmo escudo de R4.
+- **A decisão do Mestre sobre as três (a faixa de hoje; volta o efeito):** a Refletora devolve **um quarto do dano** (`TE.REFLETORA_DANO = 0.25`): +17,4. O Domínio soma **+3 na
+  Conjuração** (`TE.DOMINIO_CONJ = 3`): +13,3. A Corrente no grau 0 empilha **1** (`pilha = (1, 3, 3, 4, 5, 6)`): +5,1. A régua dos 24 e o grau 5 ficam como medidos.

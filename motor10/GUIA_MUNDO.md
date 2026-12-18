@@ -1,6 +1,6 @@
 # GUIA DO MUNDO NOVO (o Motor 10 inteiro)
 
-O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 35. Este guia é a cola do Mestre.
+O mundo de verdade mora em `motor10/mundo/` (gerado por `gera.py mundo semente=5`). A regra: `REGRAS.md`, capítulos 1 a 36. Este guia é a cola do Mestre.
 
 ## Abrir a sessão
 De dentro de `motor10/` (o mundo novo é o padrão; não precisa de `MOTOR10_MUNDO`):
@@ -79,6 +79,11 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 - As peças altas da crônica têm efeitos pela semente (`pecas.py ver|semente`, SÓ O MESTRE); da Lendária para cima, um poder de lenda. O jogador descobre o que cada uma tem ao VER a peça ou por boato.
 - O tesouro Raro ou melhor pode sair com efeito (rolagem oculta). O rival e o ferreiro do mundo forjam pela mesma Lei do Valor, com a oficina da mão deles (Ferord, com as ferramentas do save).
 - A SEDE (`oficio.py forjar arma ... rancor=QUEM`): a arma do rancor, +50% de dano ao acordar, a mão não larga e a maldição anda por luta; sai com a contrapeça. O VIDRO (`oficio.py efeito ITEM CHAVE vidro`): o efeito de cima que se parte quando o dono cai.
+
+## O GRAU 5 DA MAGIA (a fase 5b; REGRAS 36; o jogador: 1a · 2a · 3a)
+- Cinco feitiços de grau 5 (a Hora Parada, a Chuva de Brasa, o Chamado de Volta, o Ermo em Armas, a Dívida Passada): ninguém vivo os ensina; os cinco escritos jazem em tesouros e túmulos (onde, `magia5.py ver`, SÓ O MESTRE). O jogador sabe que existem.
+- O preço, fora da luta, a cada lance: um núcleo Lendário ou maior, um décimo da vida do povo em anos, ou a Mana máxima à metade por 28 dias; na luta, 10 de Mana. O lance deixa o lugar maldito e vira notícia.
+- O Modo Rubro e a Jura do Sangue param no grau 4 (no grau 5, só pagam os 10 de Mana). A lança de fogo é 2d10. A Refletora devolve o feitiço a um quarto do dano; o Domínio dá +3 na Conjuração.
 
 ## O PESO DA HISTÓRIA (o jogador, Dia 157: "as primeiras histórias tinham peso demais"; o relato em `projeto/inspiracao/AS_DUAS_PRIMEIRAS_HISTORIAS.md`)
 O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora do estado (o que a cena cria entra por evento do Mestre):

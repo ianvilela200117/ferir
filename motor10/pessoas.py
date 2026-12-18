@@ -314,6 +314,8 @@ def ficha(p):
     if p.get('conta_golpes'): F['conta_golpes'] = True      # (fase 4) a Bigorna-Viva: os golpes dados na luta (o estado.lutador põe no personagem do mundo das classes)
     for k in ('trunfos_gastos', 'trunfo_ordem', 'sem_riposta', 'hab_dia'):
         if p.get(k): F[k] = p[k]
+    for k in ('g5_moedas', 'divida0', 'voltou'):            # (a parte 2, fase 5b) o preço do grau 5 que a pessoa pode pagar agora, a dívida de agora e o Chamado de Volta já gasto
+        if p.get(k) is not None: F[k] = [dict(x) for x in p[k]] if isinstance(p[k], list) else p[k]
     # (fase 1b) o que cada peça com id RENDE agora para esta pessoa (a mesa mostra o número do efeito por ela: a sob medida na mão de outro rende uma abaixo; a que dorme na
     # sintonia rende uma abaixo e tem os efeitos dormindo; a quebrada não tem efeito; o apelão de regra que não é o acordado dorme sozinho)
     F['rende'] = {it['id']: dict(cat=0 if it['dur'][0] <= 0 else _assenta(it, p, dorme(it))[0], dorme=dorme(it), quebrada=it['dur'][0] <= 0, apelao_dorme=_tem_apelao(it) and not apelao(it) and not dorme(it))

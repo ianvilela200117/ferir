@@ -264,7 +264,7 @@ HABILIDADES = {
                          g=dict(cansaco=(1,) * 6), medido=None, mede='d', cena='a estrada', faz='a estrada pesa menos: −1 de cansaço por dia de estrada'),
     # ---- LANÇAR ----
     'corrente': dict(nome='a Corrente', campo='lançar', tipo='passiva', ritmo='cena', custo='golpear, andar ou ser atordoado zera', caminho='magia', teto='forte', origens=('C', 'Me', 'Lv'), armas=None, ordem=None,
-                     g=dict(pilha=(2, 3, 3, 4, 5, 6)), medido=None, mede='d', cena='mago contra mago',
+                     g=dict(pilha=(1, 3, 3, 4, 5, 6)), medido=None, mede='d', cena='mago contra mago',      # (fase 5b) o grau 0 de 2 para 1: com o escudo do robô no duelo (R4), media +8,6 (teto 5)
                      faz='cada feitiço seguido dá +1 na Conjuração (no teto de +8) e +5% de dano de feitiço (TÉCNICA)'),
     'mao_rito': dict(nome='a Mão no Rito', campo='lançar', tipo='passiva', ritmo='mao', custo='—', caminho='magia', teto='normal', origens=('C', 'Me'), armas=None, ordem=None,
                      g=dict(devolve=(True, True, False, False, True, True), cedo=(0, 0, 1, 1, 1, 1)), medido=None, mede='d', cena='mago contra mago',
