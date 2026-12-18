@@ -1,5 +1,5 @@
 {
- "seq": 875,
+ "seq": 888,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -8026,12 +8026,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "amaro",
-   "onde": null,
+   "historia": [
+    "Dia 162: ficou com o corpo de Amaro em Pedra Verde"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
    "familia": "lança",
    "id": "i0447",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "amaro"
   },
   "i0448": {
    "tipo": "armadura",
@@ -8043,9 +8047,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "amaro",
-   "onde": null,
+   "historia": [
+    "Dia 162: ficou com o corpo de Amaro em Pedra Verde"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -8053,7 +8059,9 @@
     "pernas"
    ],
    "id": "i0448",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "amaro"
   },
   "i0449": {
    "tipo": "armadura",
@@ -8065,15 +8073,19 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "amaro",
-   "onde": null,
+   "historia": [
+    "Dia 162: ficou com o corpo de Amaro em Pedra Verde"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
    "material": "malha",
    "cobre": [
     "cabeça"
    ],
    "id": "i0449",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "amaro"
   },
   "i0450": {
    "tipo": "escudo",
@@ -8085,11 +8097,15 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "amaro",
-   "onde": null,
+   "historia": [
+    "Dia 162: ficou com o corpo de Amaro em Pedra Verde"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
    "id": "i0450",
-   "uso": "escudo"
+   "uso": null,
+   "solto": true,
+   "corpo": "amaro"
   },
   "i0451": {
    "tipo": "arma",
@@ -13364,9 +13380,10 @@
    ],
    "efeitos": [],
    "historia": [
-    "Dia 34: Ferord forjou em Pedra Velha (a soma: 62; a obra era de matéria Incomum)"
+    "Dia 34: Ferord forjou em Pedra Velha (a soma: 62; a obra era de matéria Incomum)",
+    "Dia 157: Ferord deu o martelo de forja a Filipa, para a forja da casa"
    ],
-   "dono": "eu",
+   "dono": "filipa",
    "onde": null,
    "feito_por": "eu",
    "dia": 34,
@@ -16599,18 +16616,28 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "cacadora",
+     "contra": "bicho"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 150: Ferord forjou em Ribeira da Névoa (a soma: 48; a obra era de matéria Incomum); faltaram 7 para a Incomum (55): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 150: Ferord forjou em Ribeira da Névoa (a soma: 48; a obra era de matéria Incomum); faltaram 7 para a Incomum (55): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +10%",
+    "Dia 157: Ferord deu à peça o efeito: Caçadora: dano a mais contra o bicho: +10% (soma com o Gume)",
+    "Dia 157: Ferord vendeu à loja de Castro Branco, por 22 de prata"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "castro_branco",
    "familia": "alabarda",
    "feito_por": "eu",
    "dia": 150,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
    "id": "i0857",
    "uso": null
   },
@@ -16622,18 +16649,27 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "sangria"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 151: Ferord forjou em Ribeira da Névoa (a soma: 74; a obra era de matéria Incomum); faltaram 6 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 151: Ferord forjou em Ribeira da Névoa (a soma: 74; a obra era de matéria Incomum); faltaram 6 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +15%",
+    "Dia 157: Ferord deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas",
+    "Dia 157: Ferord vendeu à loja de Castro Branco, por 106 de prata"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "castro_branco",
    "familia": "besta",
    "feito_por": "eu",
    "dia": 151,
    "teto_efeitos": 4,
-   "efeitos_livres": 2,
    "id": "i0858",
    "uso": null
   },
@@ -16645,18 +16681,27 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 152: Ferord forjou em Ribeira da Névoa (a soma: 73; a obra era de matéria Incomum); faltaram 7 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 152: Ferord forjou em Ribeira da Névoa (a soma: 73; a obra era de matéria Incomum); faltaram 7 para a Rara (80): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 157: Ferord deu à peça o efeito: Gume: dano a mais: +15%",
+    "Dia 157: Ferord deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça",
+    "Dia 157: Ferord vendeu à loja de Castro Branco, por 64 de prata"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "castro_branco",
    "familia": "machado",
    "feito_por": "eu",
    "dia": 152,
    "teto_efeitos": 4,
-   "efeitos_livres": 2,
    "id": "i0859",
    "uso": null
   },
@@ -16677,9 +16722,10 @@
    ],
    "historia": [
     "Dia 153: Ferord forjou em Ribeira da Névoa (a soma: 69; a obra era de matéria Incomum); faltaram 11 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 153: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 153: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 157: Ferord deu a tenaz a Filipa, para a forja da casa"
    ],
-   "dono": "eu",
+   "dono": "filipa",
    "onde": null,
    "feito_por": "eu",
    "dia": 153,
@@ -16981,8 +17027,354 @@
    "onde": "ruinas_da_garca_35",
    "id": "i0875",
    "uso": null
+  },
+  "i0876": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 1,
+   "nome": "Quinta Tenaz de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "historia": [
+    "Dia 159: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 2, contam 23): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 159,
+   "teto_efeitos": 4,
+   "id": "i0876",
+   "uso": null
+  },
+  "i0877": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Quarto Martelo de Forja de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    },
+    {
+     "chave": "afinada"
+    }
+   ],
+   "historia": [
+    "Dia 160: Ferord forjou em Ribeira da Névoa (a soma: 72; a obra era de matéria Incomum); faltaram 8 para a Rara (80) (com o prumo 2, contam 6): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 160: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 160: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 160,
+   "teto_efeitos": 4,
+   "id": "i0877",
+   "uso": null
+  },
+  "i0878": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 1,
+   "nome": "Sexta Tenaz de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    },
+    {
+     "chave": "afinada"
+    },
+    {
+     "chave": "fagulha"
+    }
+   ],
+   "historia": [
+    "Dia 161: Ferord forjou em Ribeira da Névoa (a soma: 75; a obra era de matéria Incomum); faltaram 5 para a Rara (80) (com o prumo 2, contam 3): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher",
+    "Dia 161: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 161: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
+    "Dia 161: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 161,
+   "teto_efeitos": 4,
+   "id": "i0878",
+   "uso": null
+  },
+  "i0879": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 162: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 162: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0879",
+   "uso": null
+  },
+  "i0880": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 162: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0880",
+   "uso": null
+  },
+  "i0881": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0881",
+   "uso": null
+  },
+  "i0882": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 162: Jorarado deu à peça o efeito: Gume: dano a mais: +10% (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i0882",
+   "uso": null
+  },
+  "i0883": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0883",
+   "uso": null
+  },
+  "i0884": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0884",
+   "uso": null
+  },
+  "i0885": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i0885",
+   "uso": null
+  },
+  "i0886": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Quinto Martelo de Forja de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 162: Ferord forjou em Ribeira da Névoa (a soma: 68; a obra era de matéria Incomum); faltaram 12 para a Rara (80) (com o prumo 2, contam 10): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 162: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 162,
+   "teto_efeitos": 4,
+   "id": "i0886",
+   "uso": null
+  },
+  "i0887": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 1,
+   "nome": "Sétima Tenaz de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 163: Ferord forjou em Ribeira da Névoa (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80) (com o prumo 2, contam 16): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 163: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 163,
+   "teto_efeitos": 4,
+   "id": "i0887",
+   "uso": null
+  },
+  "i0888": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Sexto Martelo de Forja de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo",
+     "cheio": true
+    },
+    {
+     "chave": "afinada"
+    },
+    {
+     "chave": "fagulha"
+    },
+    {
+     "chave": "recobro"
+    }
+   ],
+   "historia": [
+    "Dia 164: Ferord forjou em Ribeira da Névoa (a soma: 78; a obra era de matéria Incomum); faltaram 2 para a Rara (80) (com o prumo 2, contam 0): no fio, 4 da faixa, 0 dos 20, 1 da fagulha = 5: 4 efeitos por escolher (o teto da Incomum: 4), e 1 cheio (o número da categoria de cima num efeito de número)",
+    "Dia 164: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 2 a menos, só para os efeitos (no teto, até 2) (cheio: o número da categoria de cima) (pela sua receita)",
+    "Dia 164: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
+    "Dia 164: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)",
+    "Dia 165: Ferord deu à peça o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 164,
+   "teto_efeitos": 4,
+   "id": "i0888",
+   "uso": null
   }
  },
- "oseq": 34,
+ "oseq": 40,
  "obras": {}
 }

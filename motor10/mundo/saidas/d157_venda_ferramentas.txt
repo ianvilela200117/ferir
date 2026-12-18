@@ -1,0 +1,280 @@
+$ python3 ato.py comer
+Ferord come (fome 0; 584 de prata)
+Dia 157, manhã (8h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 584 de prata
+(saída 0)
+---
+$ python3 viagem.py ir castro_branco com=filipa
+Ferord e Filipa chegaram a Castro Branco (Dia 157, noite (20h) · verão).
+o lugar novo: +10 de experiência (20 de 100)
+(saída 0)
+---
+$ python3 mercado.py vender i0858
+Ferord vende Besta de Ferord (Incomum, 20/20) por 106 de prata em Castro Branco.
+Dia 157, noite (20h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 690 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0859
+Ferord vende Machado de Ferord (Incomum, 20/20) por 64 de prata em Castro Branco (a loja já tinha 1 peça Incomum além das que quer ter: pagou menos).
+Dia 157, noite (20h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 754 de prata
+(saída 0)
+---
+$ python3 mercado.py vender i0857
+Ferord vende Alabarda de Ferord (Comum, 10/10) por 22 de prata em Castro Branco.
+Dia 157, noite (20h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 776 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 775 de prata)
+Dia 157, noite (20h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 775 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos no chão. PAROU: Ferord acorda com o sono em dia
+Dia 158, alvorada (4h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 775 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco no chão. PAROU: Ferord acorda com o sono em dia
+Dia 158, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 775 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 774 de prata)
+Dia 158, manhã (8h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 774 de prata
+(saída 0)
+---
+$ python3 viagem.py ir ribeira_da_nevoa com=filipa
+Ferord e Filipa chegaram a Ribeira da Névoa (Dia 158, noite (20h) · verão).
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 773 de prata)
+Dia 158, noite (20h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 773 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 159, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 159, madrugada (0h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 771 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 159, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 159, alvorada (4h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 771 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 159, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 159, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 771 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 1
+Ferord compra 1 de metal Incomum por 22 de prata em Ribeira da Névoa. O preço do dia: 19,16 → 19,31.
+Dia 159, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 749 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 1
+Ferord compra 1 de madeira Incomum por 14 de prata em Ribeira da Névoa. O preço do dia: 12,59 → 12,64.
+Dia 159, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 735 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar ferramenta tenaz Incomum Quinta Tenaz de Ferord blocos=3
+Obra o0035 aberta: Quinta Tenaz de Ferord (Incomum). Entraram 1 de metal Incomum, 1 de madeira Incomum.
+Ferord trabalha 3 blocos na obra o0035, Quinta Tenaz de Ferord (Incomum): 3 de 3 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
+#1 Ferord, forjar Quinta Tenaz de Ferord (Incomum): 8 e 5, +7 de Afinidade, +35 = 55 contra 55: PASSA
+  (o +35: maestria 4, matéria 15, martelo de forja 3, tenaz 3, oficina 2, preparo 8) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro) · os efeitos das suas ferramentas: prumo 2
+Ferord forja Quinta Tenaz de Ferord: soma 55, a peça sai Incomum; faltaram 25 para a Rara (80) (com o prumo 2, contam 23): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito. Entrou no Livro de Itens: i0876 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
++10 de experiência (30 de 100)
+Dia 159, noite (20h) · verão · PV 122/122 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 735 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 734 de prata)
+Dia 159, noite (20h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 734 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 160, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 160, alvorada (4h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 732 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 160, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 160, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 732 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 2
+Ferord compra 2 de metal Incomum por 43 de prata em Ribeira da Névoa. O preço do dia: 19,31 → 19,61.
+Dia 160, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 689 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 1
+Ferord compra 1 de madeira Incomum por 14 de prata em Ribeira da Névoa. O preço do dia: 12,64 → 12,68.
+Dia 160, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 675 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar ferramenta martelo Incomum Quarto Martelo de Forja de Ferord blocos=3
+Obra o0036 aberta: Quarto Martelo de Forja de Ferord (Incomum). Entraram 2 de metal Incomum, 1 de madeira Incomum.
+Ferord trabalha 3 blocos na obra o0036, Quarto Martelo de Forja de Ferord (Incomum): 3 de 3 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
+#2 Ferord, forjar Quarto Martelo de Forja de Ferord (Incomum): 15 e 15, +7 de Afinidade, +35 = 72 contra 55: PASSA
+  (o +35: maestria 4, matéria 15, martelo de forja 3, tenaz 3, oficina 2, preparo 8) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro) · os efeitos das suas ferramentas: prumo 2
+Ferord forja Quarto Martelo de Forja de Ferord: soma 72, a peça sai Incomum; faltaram 8 para a Rara (80) (com o prumo 2, contam 6): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher. Entrou no Livro de Itens: i0877. Pela sua receita: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) e afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
++10 de experiência (40 de 100)
+Dia 160, noite (20h) · verão · PV 122/122 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 675 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 674 de prata)
+Dia 160, noite (20h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 674 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 161, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 161, alvorada (4h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 672 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 161, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 161, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 672 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 1
+Ferord compra 1 de metal Incomum por 22 de prata em Ribeira da Névoa. O preço do dia: 19,76 → 19,92.
+Dia 161, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 650 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 1
+Ferord compra 1 de madeira Incomum por 14 de prata em Ribeira da Névoa. O preço do dia: 12,64 → 12,68.
+Dia 161, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 636 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar ferramenta tenaz Incomum Sexta Tenaz de Ferord blocos=3
+Obra o0037 aberta: Sexta Tenaz de Ferord (Incomum). Entraram 1 de metal Incomum, 1 de madeira Incomum.
+Ferord trabalha 3 blocos na obra o0037, Sexta Tenaz de Ferord (Incomum): 3 de 3 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
+#3 Ferord, forjar Sexta Tenaz de Ferord (Incomum): 16 e 16, +7 de Afinidade, +36 = 75 contra 55: PASSA
+  (o +36: maestria 4, matéria 15, martelo de forja 4, tenaz 3, oficina 2, preparo 8) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro) · os efeitos das suas ferramentas: prumo 2, afinada +1
+Ferord forja Sexta Tenaz de Ferord: soma 75, a peça sai Incomum; faltaram 5 para a Rara (80) (com o prumo 2, contam 3): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher. Entrou no Livro de Itens: i0878. Pela sua receita: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) e afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) e fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
++10 de experiência (50 de 100)
+Dia 161, noite (20h) · verão · PV 122/122 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 636 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 635 de prata)
+Dia 161, noite (20h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 635 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 162, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 162, alvorada (4h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 633 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 162, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 162, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 633 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 2
+Ferord compra 2 de metal Incomum por 45 de prata em Ribeira da Névoa. O preço do dia: 20,08 → 20,42.
+Dia 162, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 588 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 1
+Ferord compra 1 de madeira Incomum por 14 de prata em Ribeira da Névoa. O preço do dia: 12,68 → 12,73.
+Dia 162, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 574 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar ferramenta martelo Incomum Quinto Martelo de Forja de Ferord blocos=3
+Obra o0038 aberta: Quinto Martelo de Forja de Ferord (Incomum). Entraram 2 de metal Incomum, 1 de madeira Incomum.
+Ferord trabalha 3 blocos na obra o0038, Quinto Martelo de Forja de Ferord (Incomum): 3 de 3 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
+#4 Ferord, forjar Quinto Martelo de Forja de Ferord (Incomum): 14 e 11, +7 de Afinidade, +36 = 68 contra 55: PASSA
+  (o +36: maestria 4, matéria 15, martelo de forja 4, tenaz 3, oficina 2, preparo 8) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro) · os efeitos das suas ferramentas: prumo 2, fagulha, afinada +1
+Ferord forja Quinto Martelo de Forja de Ferord: soma 68, a peça sai Incomum; faltaram 12 para a Rara (80) (com o prumo 2, contam 10): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i0886. Pela sua receita: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
++10 de experiência (60 de 100)
+Dia 162, noite (20h) · verão · PV 122/122 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 574 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 573 de prata)
+Dia 162, noite (20h) · verão · PV 122/122 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 573 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 163, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 163, alvorada (4h) · verão · PV 122/122 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 571 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 163, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 163, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 571 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 1
+Ferord compra 1 de metal Incomum por 23 de prata em Ribeira da Névoa. O preço do dia: 20,25 → 20,42.
+Dia 163, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 548 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 1
+Ferord compra 1 de madeira Incomum por 15 de prata em Ribeira da Névoa. O preço do dia: 12,73 → 12,78.
+Dia 163, manhã (8h) · verão · PV 122/122 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 533 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar ferramenta tenaz Incomum Sétima Tenaz de Ferord blocos=3
+Obra o0039 aberta: Sétima Tenaz de Ferord (Incomum). Entraram 1 de metal Incomum, 1 de madeira Incomum.
+Ferord trabalha 3 blocos na obra o0039, Sétima Tenaz de Ferord (Incomum): 3 de 3 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
+#5 Ferord, forjar Sétima Tenaz de Ferord (Incomum): 7 e 12, +7 de Afinidade, +36 = 62 contra 55: PASSA
+  (o +36: maestria 4, matéria 15, martelo de forja 4, tenaz 3, oficina 2, preparo 8) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro) · os efeitos das suas ferramentas: prumo 2, fagulha, afinada +1
+Ferord forja Sétima Tenaz de Ferord: soma 62, a peça sai Incomum; faltaram 18 para a Rara (80) (com o prumo 2, contam 16): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i0887. Pela sua receita: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
++10 de experiência (70 de 100)
+Dia 163, noite (20h) · verão · PV 124/124 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 533 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 532 de prata)
+Dia 163, noite (20h) · verão · PV 124/124 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 532 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 164, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 164, alvorada (4h) · verão · PV 124/124 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 530 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 164, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 164, manhã (8h) · verão · PV 124/124 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 530 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar metal:1 2
+Ferord compra 2 de metal Incomum por 45 de prata em Ribeira da Névoa. O preço do dia: 20,25 → 20,60.
+Dia 164, manhã (8h) · verão · PV 124/124 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 485 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar madeira:1 1
+Ferord compra 1 de madeira Incomum por 15 de prata em Ribeira da Névoa. O preço do dia: 12,78 → 12,82.
+Dia 164, manhã (8h) · verão · PV 124/124 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 470 de prata
+(saída 0)
+---
+$ python3 oficio.py forjar ferramenta martelo Incomum Sexto Martelo de Forja de Ferord blocos=3
+Obra o0040 aberta: Sexto Martelo de Forja de Ferord (Incomum). Entraram 2 de metal Incomum, 1 de madeira Incomum.
+Ferord trabalha 3 blocos na obra o0040, Sexto Martelo de Forja de Ferord (Incomum): 3 de 3 (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
+#6 Ferord, forjar Sexto Martelo de Forja de Ferord (Incomum): 16 e 19, +7 de Afinidade, +36 = 78 contra 55: PASSA
+  (o +36: maestria 4, matéria 15, martelo de forja 4, tenaz 3, oficina 2, preparo 8) · as CDs: Comum 22 · Incomum 55 · Raro 80 (o teto: Raro) · os efeitos das suas ferramentas: prumo 2, fagulha, afinada +1
+Ferord forja Sexto Martelo de Forja de Ferord: soma 78, a peça sai Incomum; faltaram 2 para a Rara (80) (com o prumo 2, contam 0): no fio, 4 da faixa, 0 dos 20, 1 da fagulha = 5: 4 efeitos por escolher (o teto da Incomum: 4), e 1 cheio (o número da categoria de cima num efeito de número). Entrou no Livro de Itens: i0888. Pela sua receita: prumo: o que falta para a CD de cima conta 2 a menos, só para os efeitos (no teto, até 2) (cheio: o número da categoria de cima) e afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) e fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo). 1 efeito por escolher: `oficio.py efeito i0888` mostra o que cabe (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão)
++50 de experiência (20 de 100); ★ SUBIU AO NÍVEL 12; por pôr: 1 ponto em Força ou Vigor ou Percepção; 1 ponto em qualquer atributo (`nivel.py poe ATRIBUTO`)
+algo mudou em Ferord: foi o primeiro do mundo a forjar uma peça com 4 efeitos ou mais — O Fogo Guardado (numa obra por dia, prumo +5)
+Dia 164, noite (20h) · verão · PV 125/125 · sem fome (fome 3) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 470 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 469 de prata)
+Dia 164, noite (20h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 6) · fôlego máximo −2 · 469 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 165, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 165, alvorada (4h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 467 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 165, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 165, manhã (8h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 467 de prata
+(saída 0)
+---

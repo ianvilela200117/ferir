@@ -1,0 +1,51 @@
+início (o turno 35): Dia 157, bloco 2, ribeira_da_nevoa · 585 de prata
+A PARTILHA antes de sair (Castro Branco): 192 · {'castro_branco': [('i0858', 106), ('i0859', 64), ('i0857', 22)]}
+  chegou a castro_branco, com Filipa: o lugar novo: +10 de experiência (20 de 100)
+Dia 157 → 157: castro_branco · prata 585 → 584 · nível 11 (20 de 100) · forja 321 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    saiu do quadro: - m0071 · acabar com a ambição dos Astolan · 64 de prata · prazo: Dia 168 · de Iria · contra uma frente
+A PARTILHA em Castro Branco: 192 · {'castro_branco': [('i0858', 106), ('i0859', 64), ('i0857', 22)]}
+  vendeu i0858 em castro_branco (a conta dizia 106): Ferord vende Besta de Ferord (Incomum, 20/20) por 106 de prata em Castro Branco.
+  vendeu i0859 em castro_branco (a conta dizia 64): Ferord vende Machado de Ferord (Incomum, 20/20) por 64 de prata em Castro Branco (a loja já tinha 1 peça Incomum além das que quer ter: pagou menos).
+  vendeu i0857 em castro_branco (a conta dizia 22): Ferord vende Alabarda de Ferord (Comum, 10/10) por 22 de prata em Castro Branco.
+Dia 157 → 158: castro_branco · prata 584 → 775 · nível 11 (20 de 100) · forja 321 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 158 (de Penha das Rosas): A guilda perde um dos seus lá embaixo em Penha das Rosas
+  chegou a ribeira_da_nevoa, com Filipa: Ferord e Filipa chegaram a Ribeira da Névoa (Dia 158, noite (20h) · verão).
+Dia 158 → 158: ribeira_da_nevoa · prata 775 → 774 · nível 11 (20 de 100) · forja 321 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    missão: - m0071 · acabar com a ambição dos Astolan · 64 de prata · prazo: Dia 168 · de Iria · contra uma frente
+Dia 158 → 159: ribeira_da_nevoa · prata 774 → 771 · nível 11 (20 de 100) · forja 321 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 159 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+    notícia: - Dia 159 (de Pinhal do Ferro): dizem que helena conta da história: no ano 902, os Valedel não se levantam mais: a casa cai com a guerra.
+    rival em ribeira_da_nevoa: Ernesto vende o que caçou
+    rival em ribeira_da_nevoa: Ernesto volta para casa
+    rival em ribeira_da_nevoa: Salvador vende o que caçou
+    rival em ribeira_da_nevoa: Salvador volta para casa
+de volta a Ribeira com 771 de prata: o teto das ferramentas, a metade: 385
+Dia 159 → 160: ribeira_da_nevoa · prata 771 → 732 · nível 11 (30 de 100) · forja 324 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    rival em ribeira_da_nevoa: Aurora vende o que caçou
+    rival em ribeira_da_nevoa: Aurora volta para casa
+Dia 160 → 161: ribeira_da_nevoa · prata 732 → 672 · nível 11 (40 de 100) · forja 327 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+Dia 161 → 162: ribeira_da_nevoa · prata 672 → 633 · nível 11 (50 de 100) · forja 330 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    rival em ribeira_da_nevoa: Ernesto caça para viver
+    rival em ribeira_da_nevoa: Aerion caça para viver
+    rival em ribeira_da_nevoa: Salvador caça para viver
+    rival em ribeira_da_nevoa: Aurora caça para viver
+    (só o Mestre) frente: a frente f05 (a ambição dos Astolan) anda ao passo 5: a guarda do rei é emboscada
+    (só o Mestre) frente: a frente f07 (o culto de Moninho) anda ao passo 2: o culto compra a casa velha
+    (só o Mestre) frente: a frente f08 (a corrida da Liga do Sino Rachado) anda ao passo 5: a guilda chega ao fundo
+Dia 162 → 163: ribeira_da_nevoa · prata 633 → 571 · nível 11 (60 de 100) · forja 333 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 163 (de Castro do Sal): Ofélia conta da história: no ano 514, maskia, dos anões, quebrou o cerco de Pedra Verde.
+Dia 163 → 164: ribeira_da_nevoa · prata 571 → 530 · nível 11 (70 de 100) · forja 336 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 164 (de Pedra Verde): A guarda do rei é emboscada em Pedra Verde (Amaro morreu)
+    notícia: - Dia 164 (de Vale do Corvo): O culto compra a casa velha em Vale do Corvo
+    notícia: - Dia 164 (de Souto Negro): Vicente conta da história: no ano 491, alba morre em Vale do Corvo.
+Dia 164 → 165: ribeira_da_nevoa · prata 530 → 467 · nível 12 (20 de 100) · forja 339 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 165 (de Penha das Rosas): A guilda chega ao fundo em Penha das Rosas
+    notícia: - Dia 164: Ferord foi o primeiro do mundo a forjar uma peça com 4 efeitos ou mais: agora o chamam de o do Fogo Guardado
+AS OBRAS:
+  Dia 159: tenaz (a matéria 36; gasto 36 de 385) → i0876, Quinta Tenaz de Ferord (Incomum) · efeitos []
+  Dia 160: martelo (a matéria 57; gasto 93 de 385) → i0877, Quarto Martelo de Forja de Ferord (Incomum) · efeitos ['prumo', 'afinada']
+  Dia 161: tenaz (a matéria 36; gasto 129 de 385) → i0878, Sexta Tenaz de Ferord (Incomum) · efeitos ['prumo', 'afinada', 'fagulha']
+  Dia 162: martelo (a matéria 59; gasto 188 de 385) → i0886, Quinto Martelo de Forja de Ferord (Incomum) · efeitos ['prumo']
+  Dia 163: tenaz (a matéria 38; gasto 226 de 385) → i0887, Sétima Tenaz de Ferord (Incomum) · efeitos ['prumo']
+  Dia 164: martelo (a matéria 60; gasto 286 de 385) → i0888, Sexto Martelo de Forja de Ferord (Incomum) · efeitos ['prumo', 'afinada', 'fagulha']
+PAROU: notícia que toca Ferord: - Dia 164: Ferord foi o primeiro do mundo a forjar uma peça com 4 efeitos ou mais: agora o chamam de o do Fogo Guardado
