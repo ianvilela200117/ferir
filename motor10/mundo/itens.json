@@ -57,7 +57,11 @@
     30,
     30
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "leve"
+    }
+   ],
    "sob_medida": null,
    "historia": [],
    "dono": null,
@@ -11553,7 +11557,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "amolece"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 462: Alba forjou",
@@ -11592,7 +11612,8 @@
     "Ano 1156: Brás tomou em guerra",
     "Ano 1182: Herinino herdou",
     "Ano 1212: Mirys a herdou, e a tem hoje",
-    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa"
+    "Dia 77: ficou com o corpo de Mirys em Ribeira da Névoa",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "ernesto",
    "onde": null,
@@ -11608,7 +11629,29 @@
     60,
     60
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "medo"
+    },
+    {
+     "chave": "ponta_certa"
+    },
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "perfura"
+    },
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "lenda_noite"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 520: Maskia forjou",
@@ -11642,7 +11685,8 @@
     "Ano 1176: Isidoro herdou",
     "Ano 1208: Elias roubou",
     "Ano 1214: Taskin a herdou, e a tem hoje",
-    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "jorarino",
    "onde": null,
@@ -11658,7 +11702,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "perfura"
+    },
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "amolece"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 604: Fuma forjou",
@@ -11688,7 +11748,8 @@
     "Ano 1167: Grumbek roubou",
     "Ano 1181: perdeu-se na Cripta dos Vericor, com quem a levava",
     "Ano 1197: Namara achou na Cripta dos Vericor",
-    "Ano 1217: Jorarino a tomou de quem a tinha, e a tem hoje"
+    "Ano 1217: Jorarino a tomou de quem a tinha, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "jorarino",
    "onde": null,
@@ -11704,7 +11765,23 @@
     50,
     50
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "folego"
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 613: Tarnin forjou",
@@ -11735,7 +11812,8 @@
     "Ano 1172: Veseli herdou",
     "Ano 1211: Nororado comprou",
     "Ano 1211: Taskin a ganhou, e a tem hoje",
-    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "jorarino",
    "onde": null,
@@ -11751,7 +11829,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "devolve"
+    },
+    {
+     "chave": "firme"
+    },
+    {
+     "chave": "couraca"
+    },
+    {
+     "chave": "robusta"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 729: Valelado forjou",
@@ -11771,7 +11865,8 @@
     "Ano 1151: Tito tomou em guerra",
     "Ano 1182: Rorgin roubou",
     "Ano 1206: Jorelada achou",
-    "Ano 1216: Ernesto a comprou, e a tem hoje"
+    "Ano 1216: Ernesto a comprou, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "ernesto",
    "onde": null,
@@ -11792,7 +11887,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "brasa"
+    },
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "amolece"
+    },
+    {
+     "chave": "perfura"
+    },
+    {
+     "chave": "gume"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 785: Aldo forjou",
@@ -11810,7 +11921,8 @@
     "Ano 1155: Brás herdou",
     "Ano 1169: Bargek herdou",
     "Ano 1184: Rosarino ganhou do senhor",
-    "Ano 1208: Aemine a herdou, e a tem hoje"
+    "Ano 1208: Aemine a herdou, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "aemine",
    "onde": null,
@@ -11826,7 +11938,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "temivel"
+    },
+    {
+     "chave": "firme"
+    },
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "regenera"
+    },
+    {
+     "chave": "arrancada"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 816: Genoveva forjou",
@@ -11845,7 +11973,8 @@
     "Ano 1056: Selarina herdou",
     "Ano 1062: Nylvys roubou",
     "Ano 1105: Valorada herdou",
-    "Ano 1142: perdeu-se na Toca do Touro, com quem a levava"
+    "Ano 1142: perdeu-se na Toca do Touro, com quem a levava",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "toca_do_touro_14",
@@ -11866,7 +11995,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "brasa"
+    },
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "escancara"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 836: Aerine forjou",
@@ -11886,7 +12031,8 @@
     "Ano 1197: Hurkek recebeu como dote",
     "Ano 1216: Gilino herdou",
     "Ano 1216: Taskin a tomou de quem a tinha, e a tem hoje",
-    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "jorarino",
    "onde": null,
@@ -11902,7 +12048,23 @@
     50,
     50
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "robusta"
+    },
+    {
+     "chave": "regenera"
+    },
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "luz"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 840: Marana forjou",
@@ -11919,7 +12081,8 @@
     "Ano 1135: Quitéria roubou",
     "Ano 1166: Rosarino tomou em guerra",
     "Ano 1187: Valinado herdou",
-    "Ano 1207: Drastum a herdou, e a tem hoje"
+    "Ano 1207: Drastum a herdou, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "drastum",
    "onde": null,
@@ -11940,7 +12103,23 @@
     50,
     50
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "chama"
+    },
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "dominio"
+    },
+    {
+     "chave": "luz"
+    }
+   ],
    "cat": 4,
    "historia": [
     "Ano 966: Marelão forjou",
@@ -11956,7 +12135,8 @@
     "Ano 1144: Herinia comprou",
     "Ano 1177: Rosarino tirou do corpo",
     "Ano 1199: Jorelada tirou do corpo",
-    "Ano 1203: Gilela a ganhou, e a tem hoje"
+    "Ano 1203: Gilela a ganhou, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "gilela",
    "onde": null,
@@ -11971,7 +12151,23 @@
     50,
     50
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "guarda"
+    },
+    {
+     "chave": "escudo_que_conta"
+    },
+    {
+     "chave": "guardia"
+    },
+    {
+     "chave": "firme"
+    },
+    {
+     "chave": "nao_quebra"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 1063: Fiddana forjou",
@@ -11983,7 +12179,8 @@
     "Ano 1183: Jorelada tomou em guerra",
     "Ano 1201: Valinado tomou em guerra",
     "Ano 1215: Gilela achou",
-    "Ano 1215: perdeu-se na Cripta dos Miraves, com quem a levava"
+    "Ano 1215: perdeu-se na Cripta dos Miraves, com quem a levava",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "cripta_dos_miraves_3",
@@ -11997,7 +12194,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "coragem"
+    },
+    {
+     "chave": "firmeza"
+    },
+    {
+     "chave": "luz"
+    },
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "guarda_magica"
+    }
+   ],
    "cat": 3,
    "historia": [
     "Ano 1077: Pilela forjou",
@@ -12007,7 +12220,8 @@
     "Ano 1155: Afonso tomou em guerra",
     "Ano 1172: Valão tirou do corpo",
     "Ano 1200: Esion herdou",
-    "Ano 1212: Orlando a tomou de quem a tinha, e a tem hoje"
+    "Ano 1212: Orlando a tomou de quem a tinha, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "orlando",
    "onde": null,
@@ -12022,7 +12236,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "ponta_certa"
+    },
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "aturdir"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 1091: Mapi forjou",
@@ -12033,7 +12263,8 @@
     "Ano 1184: Jorelada tomou em guerra",
     "Ano 1201: Valinado tomou em guerra",
     "Ano 1214: Orlando ganhou do senhor",
-    "Ano 1214: Nororado a tomou de quem a tinha, e a tem hoje"
+    "Ano 1214: Nororado a tomou de quem a tinha, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "nororado",
    "onde": null,
@@ -12049,13 +12280,30 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "atar"
+    },
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "medo"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 1130: Brarku forjou",
     "Ano 1165: Domingas herdou",
     "Ano 1210: Gilela tirou do corpo",
-    "Ano 1210: perdeu-se nas Ruínas do Urso, com quem a levava"
+    "Ano 1210: perdeu-se nas Ruínas do Urso, com quem a levava",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "ruinas_do_urso_34",
@@ -12071,7 +12319,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "escancara"
+    },
+    {
+     "chave": "amolece"
+    },
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "medo"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 1060: o mestre Guiomar forjou",
@@ -12079,7 +12343,8 @@
     "Ano 1188: Berara achou nas Ruínas da Garça",
     "Ano 1199: Gileu herdou",
     "Ano 1216: Gilela herdou",
-    "Ano 1216: perdeu-se na Mina da Névoa, com quem a levava"
+    "Ano 1216: perdeu-se na Mina da Névoa, com quem a levava",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "mina_da_nevoa_11",
@@ -12095,7 +12360,24 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "aturdir"
+    },
+    {
+     "chave": "medo"
+    },
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "cacadora",
+     "contra": "bicho"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 556: o mestre Ninkel forjou",
@@ -12126,7 +12408,8 @@
     "Ano 1181: perdeu-se nas Ruínas do Urso, com quem a levava",
     "Ano 1196: Celorão achou nas Ruínas do Urso",
     "Ano 1213: Valada tomou em guerra",
-    "Ano 1213: perdeu-se na Mina da Névoa, com quem a levava"
+    "Ano 1213: perdeu-se na Mina da Névoa, com quem a levava",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "mina_da_nevoa_11",
@@ -12142,7 +12425,23 @@
     40,
     40
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "expoe"
+    },
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "varredura"
+    },
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "amolece"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 786: o mestre Borda forjou",
@@ -12164,7 +12463,8 @@
     "Ano 1151: Brás ganhou do senhor",
     "Ano 1173: Braskok herdou",
     "Ano 1198: Celino recebeu como dote",
-    "Ano 1207: foi parar no tesouro do Brasa"
+    "Ano 1207: foi parar no tesouro do Brasa",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "penhascos_das_aguas",
@@ -12180,7 +12480,29 @@
     60,
     60
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "luz"
+    },
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "varredura"
+    },
+    {
+     "chave": "desforra"
+    },
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "lenda_aurora"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 493: o mestre Constança forjou",
@@ -12213,7 +12535,8 @@
     "Ano 1165: Ferelino tirou do corpo",
     "Ano 1191: Orlando herdou",
     "Ano 1213: Nororado achou",
-    "Ano 1213: Drastum a tomou de quem a tinha, e a tem hoje"
+    "Ano 1213: Drastum a tomou de quem a tinha, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "drastum",
    "onde": null,
@@ -12229,7 +12552,29 @@
     60,
     60
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "varredura"
+    },
+    {
+     "chave": "arrancada"
+    },
+    {
+     "chave": "luz"
+    },
+    {
+     "chave": "brasa"
+    },
+    {
+     "chave": "fio_manso"
+    },
+    {
+     "chave": "lenda_lobo"
+    }
+   ],
    "sob_medida": null,
    "historia": [
     "Ano 1049: o mestre Urka forjou",
@@ -12240,7 +12585,8 @@
     "Ano 1179: Valinado herdou",
     "Ano 1184: Jorelada tomou em guerra",
     "Ano 1201: Valinado tomou em guerra",
-    "Ano 1211: Nynena a herdou, e a tem hoje"
+    "Ano 1211: Nynena a herdou, e a tem hoje",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": "nynena",
    "onde": null,
@@ -12256,7 +12602,29 @@
     80,
     80
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "chama"
+    },
+    {
+     "chave": "foco_certeiro"
+    },
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "luz"
+    },
+    {
+     "chave": "nao_quebra"
+    },
+    {
+     "chave": "dominio"
+    },
+    {
+     "chave": "lenda_inverno"
+    }
+   ],
    "cat": 6,
    "historia": [
     "Ano 544: os anões da serra forjou",
@@ -12285,7 +12653,8 @@
     "Ano 1160: Basku comprou",
     "Ano 1192: Drardur tirou do corpo",
     "Ano 1203: Braldia herdou",
-    "Ano 1203: jaz sob a Fome da Serra, que dorme sobre o tesouro"
+    "Ano 1203: jaz sob a Fome da Serra, que dorme sobre o tesouro",
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
    ],
    "dono": null,
    "onde": "covil_dos_sinos_3",

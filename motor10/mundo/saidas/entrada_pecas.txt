@@ -1,0 +1,33 @@
+A ENTRADA DAS PEÇAS DO MUNDO (SÓ O MESTRE: o jogador sabe que as peças da história ganharam efeitos; o que cada uma tem, ele descobre ao ver a peça ou por boato)
+Dia 157, evento 12496. O marco: mundo.oculto['entrada/5a'].
+
+AS PEÇAS DA HISTÓRIA: 20 ganharam efeitos (de 20; 0 já tinham efeito e ficaram como estavam).
+  i0636 A Lança da Promessa (Épico; Ernesto): Não Quebra, Gume +30%, Aturdir 6, Leve, Amolece
+  i0637 O Arco da Última Noite (Lendário; Jorarino): Medo 24, Ponta Certa, Gume +50%, Leve, Perfura 0,45, Derruba, poder de lenda: a noite que não acaba
+  i0638 A Maça da Maré (Épico; Jorarino): Arrancada, Derruba, Perfura 0,6, Fio Manso, Amolece
+  i0639 A Acha da Promessa (Único; Jorarino): Não Quebra, Aturdir 8, Sangria 1/4 por 4, Fôlego, Arrancada
+  i0640 A Couraça do Exílio (Épico; Ernesto): Arrancada, Devolve 30%, Firme, Couraça 20%, Robusta +8
+  i0641 A Acha das Cinzas (Épico; Aemine): Brasa, Derruba, Amolece, Perfura 0,6, Gume +30%
+  i0642 A Couraça do Eclipse (Épico; no trono de pedra): Temível 26, Firme, Não Quebra, Regenera 4%, Arrancada
+  i0643 O Arco do Rei Velho (Épico; Jorarino): Derruba, Brasa, Aturdir 6, Segundo Golpe ×3, Escancara
+  i0644 O Arnês do Juramento (Único; Drastum): Robusta +10, Regenera 5%, Leve, Arrancada, Luz
+  i0645 O Bordão da Viúva (Único; Gilela): Chama +40%, Não Quebra, Leve, Domínio, Luz
+  i0646 O Escudo do Rei Velho (Único; na câmara do túmulo): Guarda +4, Escudo que Conta, Guardiã, Firme, Não Quebra
+  i0647 O Selo do Sangue Antigo (Épico; Orlando): Coragem +5, Firmeza +3, Luz, Não Quebra, Guarda Mágica 20%
+  i0648 O Arco da Maré (Épico; Nororado): Arrancada, Ponta Certa, Fio Manso, Derruba, Aturdir 6
+  i0649 O Malho do Silêncio (Épico; na sala do senhor): Atar, Gume +30%, Não Quebra, Fio Manso, Medo 20
+  i0650 O Martelo da Fome (Épico; no salão fundo): Sangria 1/5 por 3, Escancara, Amolece, Aturdir 6, Medo 20
+  i0651 O Martelo do Rei Velho (Épico; no salão fundo): Derruba, Aturdir 6, Medo 20, Certeira +3, Caçadora +30% contra bicho
+  i0652 O Gume do Inverno (Épico; nos Penhascos das Águas): Expõe, Arrancada, Varredura, Não Quebra, Amolece
+  i0653 O Martelo da Aurora (Lendário; Drastum): Luz, Gume +50%, Derruba, Varredura, Desforra, Crítico 18/9, poder de lenda: a primeira luz
+  i0654 O Martelo do Lobo (Lendário; Nynena): Sangria 1/4 por 5, Varredura, Arrancada, Luz, Brasa, Fio Manso, poder de lenda: a lâmina que lembra
+  i0655 O Bordão da Serra (Mítico; na câmara do tesouro): Chama +75%, Foco Certeiro +6, Leve, Luz, Não Quebra, Domínio, poder de lenda: o frio que prende
+
+O PODER DE LENDA (da Lendária para cima): 4.
+  O Arco da Última Noite (Lendário): a noite que não acaba — "o escuro é do dono": no escuro, o escuro não pesa no golpe nem no tiro do dono, e pesa 3 vezes no dos inimigos dele
+  O Martelo da Aurora (Lendário): a primeira luz — "quem anda com o dono não treme, e ele sai antes de todos": a luta inteira, o dono tem uma ação a mais por rodada (a Arrancada que não acaba) e quem o enfrenta tem a luz nos olhos (−8 no acerto); no começo de cada rodada, os aliados a 2 casas saem do abalado e do acuado
+  O Martelo do Lobo (Lendário): a lâmina que lembra — "o terceiro golpe no mesmo corpo não acha armadura": do 3º golpe que acerta o mesmo alvo em seguida (sem trocar de alvo; o erro não quebra a conta), a armadura não conta
+  O Bordão da Serra (Mítico): o frio que prende — "o que o frio toca não anda": o golpe que fere deixa o alvo exposto até o fim da rodada seguinte e preso (não anda; −Defesa do preso) enquanto exposto
+
+O TESOURO QUE JÁ JAZ (Rara ou melhor, sem dono, nas salas): 15 peças; 1 saíram com efeito (rolagem oculta, a chance da categoria).
+  i0004 escudo Raro (Raro; no nicho escondido): Leve
