@@ -4013,9 +4013,9 @@
   }
  },
  "seq": {
-  "frente": 14,
-  "missao": 75,
-  "noticia": 155
+  "frente": 15,
+  "missao": 77,
+  "noticia": 159
  },
  "frentes": {
   "f01": {
@@ -4134,7 +4134,7 @@
    "dono": "casa:c_astolan",
    "onde": "pedra_verde",
    "meta": "tomar a coroa",
-   "passo": 5,
+   "passo": 6,
    "forca": 5,
    "passos": [
     "a casa junta aliados",
@@ -4144,9 +4144,9 @@
     "a guarda do rei é emboscada",
     "a casa toma o lugar do rei"
    ],
-   "fim": null,
+   "fim": "desfecho",
    "desde": 1,
-   "ult": 162,
+   "ult": 169,
    "alvo_missao": "investigar",
    "alvo": "casa:c_astolan",
    "cat": 2,
@@ -4410,39 +4410,36 @@
    "cat": 2,
    "barra": "dono",
    "fio": "eu"
+  },
+  "f15": {
+   "nome": "a guerra dos Astolan",
+   "publico": "os recrutadores levam os moços em Vale do Corvo",
+   "tipo": "ameaça",
+   "molde": "guerra",
+   "dono": "casa:c_astolan",
+   "onde": "vale_do_corvo",
+   "meta": "tomar a terra pela espada",
+   "passo": 0,
+   "forca": 5,
+   "passos": [
+    "os recrutadores levam os moços",
+    "as estradas fecham para o exército",
+    "o metal e o pão sobem de preço",
+    "o exército passa e come o que acha",
+    "o senhor pede armas ao ferreiro",
+    "o saque: o lugar queima"
+   ],
+   "fim": null,
+   "desde": 169,
+   "ult": null,
+   "alvo_missao": "matar",
+   "alvo": "valada",
+   "cat": 2,
+   "barra": "dono",
+   "de_frente": "f05"
   }
  },
  "missoes": {
-  "m0042": {
-   "de": "gilela",
-   "onde": "vale_do_corvo",
-   "tipo": "investigar",
-   "alvo": "moninho",
-   "n": 1,
-   "paga": 160,
-   "prazo": 111,
-   "frente": "f07",
-   "estado": "cumprida",
-   "quem": "raul",
-   "desde": 85,
-   "cat": 2,
-   "nome_alvo": "o culto de Moninho"
-  },
-  "m0043": {
-   "de": "iria",
-   "onde": "ribeira_da_nevoa",
-   "tipo": "entrega",
-   "alvo": "sal",
-   "n": 1,
-   "paga": 10,
-   "prazo": 108,
-   "frente": "f10",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 85,
-   "cat": 0,
-   "nome_alvo": "a falta de sal de Castro Branco"
-  },
   "m0045": {
    "de": "alba",
    "onde": "vale_do_corvo",
@@ -4457,35 +4454,6 @@
    "desde": 92,
    "cat": 0,
    "nome_alvo": "a seca de Pedra Verde"
-  },
-  "m0047": {
-   "de": "orlando",
-   "onde": "varzea_brava",
-   "tipo": "limpar",
-   "alvo": "toca_do_sal",
-   "n": 1,
-   "paga": 360,
-   "prazo": 110,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 92,
-   "cat": 1
-  },
-  "m0048": {
-   "de": "noemia",
-   "onde": "castro_branco",
-   "tipo": "caça",
-   "alvo": "aranha",
-   "n": 3,
-   "paga": 24,
-   "prazo": 112,
-   "frente": null,
-   "estado": "falhou",
-   "quem": "ernesto",
-   "desde": 92,
-   "cat": 0,
-   "ermo": "grutas_do_vento"
   },
   "m0050": {
    "de": "noemia",
@@ -4765,7 +4733,7 @@
    "paga": 260,
    "prazo": 167,
    "frente": "f02",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 148,
    "cat": 1,
@@ -4810,7 +4778,7 @@
    "paga": 64,
    "prazo": 168,
    "frente": "f05",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 155,
    "cat": 2,
@@ -4875,315 +4843,39 @@
    "desde": 162,
    "cat": 0,
    "ermo": "souto_das_aguas"
+  },
+  "m0076": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "limpar",
+   "alvo": "goblin",
+   "n": 1,
+   "paga": 218,
+   "prazo": 191,
+   "frente": "f02",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 169,
+   "cat": 1,
+   "nome_alvo": "a horda da toca do Souto das Águas"
+  },
+  "m0077": {
+   "de": "alba",
+   "onde": "vale_do_corvo",
+   "tipo": "matar",
+   "alvo": "moninho",
+   "n": 1,
+   "paga": 265,
+   "prazo": 183,
+   "frente": "f07",
+   "estado": "tomada",
+   "quem": "nynena",
+   "desde": 169,
+   "cat": 2,
+   "nome_alvo": "o culto de Moninho"
   }
  },
  "noticias": {
-  "n00078": {
-   "dia": 77,
-   "onde": "castro_do_sal",
-   "texto": "Mirys, aventureiro, a Guarda das Sete Pedras, morreu em Castro do Sal (na missão m0038)",
-   "peso": 2,
-   "tags": [
-    "morte",
-    "rival"
-   ],
-   "chegou": {
-    "castro_do_sal": [
-     77,
-     0
-    ],
-    "pedra_velha": [
-     78,
-     1
-    ],
-    "vale_do_corvo": [
-     78,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     78,
-     1
-    ],
-    "pedra_verde": [
-     78,
-     1
-    ],
-    "souto_negro": [
-     79,
-     2
-    ],
-    "varzea_brava": [
-     79,
-     2
-    ],
-    "varzea_da_nevoa": [
-     79,
-     2
-    ],
-    "castro_branco": [
-     79,
-     2
-    ],
-    "castro_real": [
-     79,
-     2
-    ],
-    "ponte_da_cruz": [
-     79,
-     2
-    ],
-    "ribeira_do_lobo": [
-     79,
-     2
-    ],
-    "coval_do_vento": [
-     80,
-     3
-    ],
-    "penha_das_rosas": [
-     80,
-     3
-    ],
-    "ermida_verde": [
-     80,
-     3
-    ],
-    "pinhal_do_ferro": [
-     80,
-     3
-    ]
-   },
-   "janela": false
-  },
-  "n00079": {
-   "dia": 78,
-   "onde": "castro_real",
-   "texto": "Boskul conta da história: no ano 493, o mestre Constança forja o Martelo da Aurora (Lendária).",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_real": [
-     78,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     79,
-     1
-    ],
-    "castro_branco": [
-     79,
-     1
-    ],
-    "varzea_da_nevoa": [
-     79,
-     1
-    ],
-    "coval_do_vento": [
-     79,
-     1
-    ],
-    "pedra_velha": [
-     80,
-     2
-    ],
-    "castro_do_sal": [
-     80,
-     2
-    ],
-    "vale_do_corvo": [
-     80,
-     2
-    ],
-    "penha_das_rosas": [
-     80,
-     2
-    ],
-    "souto_negro": [
-     81,
-     3
-    ],
-    "varzea_brava": [
-     81,
-     3
-    ],
-    "pedra_verde": [
-     81,
-     3
-    ],
-    "ponte_da_cruz": [
-     82,
-     4
-    ],
-    "ribeira_do_lobo": [
-     82,
-     4
-    ],
-    "ermida_verde": [
-     83,
-     5
-    ],
-    "pinhal_do_ferro": [
-     83,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00080": {
-   "dia": 78,
-   "onde": "vale_do_corvo",
-   "texto": "O culto compra a casa velha em Vale do Corvo",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f07"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     78,
-     0
-    ],
-    "castro_do_sal": [
-     79,
-     1
-    ],
-    "varzea_da_nevoa": [
-     79,
-     1
-    ],
-    "pedra_velha": [
-     80,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     80,
-     2
-    ],
-    "pedra_verde": [
-     80,
-     2
-    ],
-    "coval_do_vento": [
-     80,
-     2
-    ],
-    "penha_das_rosas": [
-     80,
-     2
-    ],
-    "castro_real": [
-     80,
-     2
-    ],
-    "souto_negro": [
-     81,
-     3
-    ],
-    "varzea_brava": [
-     81,
-     3
-    ],
-    "castro_branco": [
-     81,
-     3
-    ],
-    "ponte_da_cruz": [
-     81,
-     3
-    ],
-    "ribeira_do_lobo": [
-     81,
-     3
-    ],
-    "ermida_verde": [
-     82,
-     4
-    ],
-    "pinhal_do_ferro": [
-     82,
-     4
-    ]
-   },
-   "janela": false
-  },
-  "n00081": {
-   "dia": 80,
-   "onde": "coval_do_vento",
-   "texto": "Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas",
-   "peso": 1,
-   "tags": [
-    "missão"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     80,
-     0
-    ],
-    "penha_das_rosas": [
-     81,
-     1
-    ],
-    "varzea_da_nevoa": [
-     81,
-     1
-    ],
-    "castro_real": [
-     81,
-     1
-    ],
-    "vale_do_corvo": [
-     82,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     82,
-     2
-    ],
-    "castro_branco": [
-     82,
-     2
-    ],
-    "castro_do_sal": [
-     83,
-     3
-    ],
-    "pedra_velha": [
-     83,
-     3
-    ],
-    "pedra_verde": [
-     84,
-     4
-    ],
-    "souto_negro": [
-     84,
-     4
-    ],
-    "varzea_brava": [
-     84,
-     4
-    ],
-    "ponte_da_cruz": [
-     85,
-     5
-    ],
-    "ribeira_do_lobo": [
-     85,
-     5
-    ],
-    "ermida_verde": [
-     86,
-     6
-    ],
-    "pinhal_do_ferro": [
-     86,
-     6
-    ]
-   },
-   "janela": false
-  },
   "n00082": {
    "dia": 85,
    "onde": "varzea_brava",
@@ -10673,6 +10365,14 @@
     "ribeira_do_lobo": [
      167,
      5
+    ],
+    "ermida_verde": [
+     168,
+     6
+    ],
+    "pinhal_do_ferro": [
+     168,
+     6
     ]
    },
    "janela": false
@@ -10741,6 +10441,14 @@
     "ribeira_do_lobo": [
      167,
      3
+    ],
+    "ermida_verde": [
+     168,
+     4
+    ],
+    "pinhal_do_ferro": [
+     168,
+     4
     ]
    },
    "janela": false,
@@ -10786,13 +10494,261 @@
     "castro_branco": [
      167,
      2
+    ],
+    "castro_do_sal": [
+     168,
+     3
+    ],
+    "pedra_velha": [
+     168,
+     3
+    ],
+    "pedra_verde": [
+     169,
+     4
+    ],
+    "souto_negro": [
+     169,
+     4
+    ],
+    "varzea_brava": [
+     169,
+     4
+    ],
+    "ponte_da_cruz": [
+     170,
+     5
+    ],
+    "ribeira_do_lobo": [
+     170,
+     5
+    ],
+    "ermida_verde": [
+     171,
+     6
+    ],
+    "pinhal_do_ferro": [
+     171,
+     6
     ]
    },
    "janela": false
+  },
+  "n00156": {
+   "dia": 169,
+   "onde": "coval_do_vento",
+   "texto": "Lino conta da história: no ano 544, os anões da serra forjam o Bordão da Serra (Mítica).",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "coval_do_vento": [
+     169,
+     0
+    ],
+    "penha_das_rosas": [
+     170,
+     1
+    ],
+    "varzea_da_nevoa": [
+     170,
+     1
+    ],
+    "castro_real": [
+     170,
+     1
+    ],
+    "vale_do_corvo": [
+     171,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     171,
+     2
+    ],
+    "castro_branco": [
+     171,
+     2
+    ],
+    "castro_do_sal": [
+     172,
+     3
+    ],
+    "pedra_velha": [
+     172,
+     3
+    ],
+    "pedra_verde": [
+     173,
+     4
+    ],
+    "souto_negro": [
+     173,
+     4
+    ],
+    "varzea_brava": [
+     173,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00157": {
+   "dia": 169,
+   "onde": "pedra_verde",
+   "texto": "A ambição dos Astolan: a casa toma o lugar do rei. Não tem volta.",
+   "peso": 3,
+   "tags": [
+    "janela"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     169,
+     0
+    ],
+    "varzea_da_nevoa": [
+     169,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     169,
+     0
+    ],
+    "castro_real": [
+     169,
+     0
+    ],
+    "castro_do_sal": [
+     169,
+     0
+    ],
+    "pedra_verde": [
+     169,
+     0
+    ],
+    "pedra_velha": [
+     169,
+     0
+    ],
+    "varzea_brava": [
+     169,
+     0
+    ],
+    "castro_branco": [
+     169,
+     0
+    ],
+    "ponte_da_cruz": [
+     169,
+     0
+    ],
+    "pinhal_do_ferro": [
+     169,
+     0
+    ],
+    "coval_do_vento": [
+     169,
+     0
+    ],
+    "souto_negro": [
+     169,
+     0
+    ],
+    "ribeira_do_lobo": [
+     169,
+     0
+    ],
+    "ermida_verde": [
+     169,
+     0
+    ],
+    "penha_das_rosas": [
+     169,
+     0
+    ]
+   },
+   "janela": true
+  },
+  "n00159": {
+   "dia": 169,
+   "onde": "vale_do_corvo",
+   "texto": "A guerra: os Astolan toma armas pela coroa",
+   "peso": 3,
+   "tags": [
+    "janela"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     169,
+     0
+    ],
+    "varzea_da_nevoa": [
+     169,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     169,
+     0
+    ],
+    "castro_real": [
+     169,
+     0
+    ],
+    "castro_do_sal": [
+     169,
+     0
+    ],
+    "pedra_verde": [
+     169,
+     0
+    ],
+    "pedra_velha": [
+     169,
+     0
+    ],
+    "varzea_brava": [
+     169,
+     0
+    ],
+    "castro_branco": [
+     169,
+     0
+    ],
+    "ponte_da_cruz": [
+     169,
+     0
+    ],
+    "pinhal_do_ferro": [
+     169,
+     0
+    ],
+    "coval_do_vento": [
+     169,
+     0
+    ],
+    "souto_negro": [
+     169,
+     0
+    ],
+    "ribeira_do_lobo": [
+     169,
+     0
+    ],
+    "ermida_verde": [
+     169,
+     0
+    ],
+    "penha_das_rosas": [
+     169,
+     0
+    ]
+   },
+   "janela": true
   }
  },
  "ranking": {
-  "semana": 24,
+  "semana": 25,
   "lista": [
    [
     "drastum",
@@ -10800,7 +10756,7 @@
    ],
    [
     "nynena",
-    330
+    331
    ],
    [
     "ernesto",
@@ -10858,6 +10814,14 @@
   {
    "dia": 150,
    "texto": "Drastum vence o torneio do rei em Vale do Corvo"
+  },
+  {
+   "dia": 169,
+   "texto": "A ambição dos Astolan: a casa toma o lugar do rei. Não tem volta."
+  },
+  {
+   "dia": 169,
+   "texto": "A guerra: os Astolan toma armas pela coroa"
   }
  ],
  "oculto": {
@@ -10940,15 +10904,20 @@
      "k": "heranca"
     }
    ],
-   "abertas": 0,
-   "dias": [],
+   "abertas": 1,
+   "dias": [
+    172
+   ],
    "perdido": null,
    "tomada": null,
    "desfeito": null,
    "fim": null
   },
   "entrada/5a": 157,
-  "entrada/magia5": 157
+  "entrada/magia5": 157,
+  "missoes_fechadas": [
+   "filipa"
+  ]
  },
  "feitos": {
   "laco_nucleo": {

@@ -1,5 +1,5 @@
 {
- "seq": 890,
+ "seq": 901,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -17427,8 +17427,283 @@
    "teto_efeitos": 4,
    "id": "i0890",
    "uso": null
+  },
+  "i0891": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Alabarda de Ferord",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 167: Ferord forjou em Ribeira da Névoa (a soma: 59; a obra era de matéria Incomum); faltaram 21 para a Rara (80) (com o prumo 5, contam 16): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; um dado abrindo em 1: a peça sai uma categoria abaixo (a faixa fica)",
+    "Dia 171: Ferord vendeu à loja de Castro Real, por 3 de prata",
+    "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "alabarda",
+   "feito_por": "eu",
+   "dia": 167,
+   "teto_efeitos": 2,
+   "id": "i0891",
+   "uso": null
+  },
+  "i0892": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Montante de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 168: Ferord forjou em Ribeira da Névoa (a soma: 60; a obra era de matéria Incomum); faltaram 20 para a Rara (80) (com o prumo 5, contam 15): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 171: Ferord vendeu à loja de Castro Real, por 133 de prata",
+    "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +15% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "montante",
+   "feito_por": "eu",
+   "dia": 168,
+   "teto_efeitos": 4,
+   "id": "i0892",
+   "uso": null
+  },
+  "i0893": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume",
+     "cheio": true
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 169: Simão deu à peça o efeito: Gume: dano a mais: +15% (cheio: o número da categoria de cima) (o jeito do gume (dano, crítico, sangue))",
+    "Dia 169: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0893",
+   "uso": null
+  },
+  "i0894": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0894",
+   "uso": null
+  },
+  "i0895": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0895",
+   "uso": null
+  },
+  "i0896": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0896",
+   "uso": null
+  },
+  "i0897": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i0897",
+   "uso": null
+  },
+  "i0898": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0898",
+   "uso": null
+  },
+  "i0899": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "fernao",
+   "id": "i0899",
+   "uso": null
+  },
+  "i0900": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 169: Herarina deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i0900",
+   "uso": null
+  },
+  "i0901": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Besta de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "gume",
+     "cheio": true
+    },
+    {
+     "chave": "critico"
+    },
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 169: Ferord forjou em Ribeira da Névoa (a soma: 74; a obra era de matéria Incomum); faltaram 6 para a Rara (80) (com o prumo 5, contam 1): no fio, 4 da faixa, 0 dos 20, 1 da fagulha = 5: 4 efeitos por escolher (o teto da Incomum: 4), e 1 cheio (o número da categoria de cima num efeito de número)",
+    "Dia 171: Ferord vendeu à loja de Castro Real, por 85 de prata",
+    "Dia 171: Castro Real deu à peça o efeito: Gume: dano a mais: +20% (cheio: o número da categoria de cima) (o jeito do gume (dano, crítico, sangue))",
+    "Dia 171: Castro Real deu à peça o efeito: Crítico: o crítico é 20/7 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))",
+    "Dia 171: Castro Real deu à peça o efeito: Sangria: cada golpe que fere abre um filete de 1/5 do golpe por 2 rodadas (o jeito do gume (dano, crítico, sangue))",
+    "Dia 171: Castro Real deu à peça o efeito: Certeira: acerto: +2 (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "besta",
+   "feito_por": "eu",
+   "dia": 169,
+   "teto_efeitos": 4,
+   "id": "i0901",
+   "uso": null
   }
  },
- "oseq": 42,
+ "oseq": 45,
  "obras": {}
 }

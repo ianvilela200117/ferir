@@ -1,0 +1,34 @@
+início (o turno 37): Dia 167, bloco 2, ribeira_da_nevoa · 361 de prata
+Dia 167 → 168: ribeira_da_nevoa · prata 361 → 258 · nível 12 (40 de 100) · forja 348 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    rival em ribeira_da_nevoa: Aurora vende o que caçou
+    rival em ribeira_da_nevoa: Aurora volta para casa
+    rival em ribeira_da_nevoa: Aerion vende o que caçou
+    rival em ribeira_da_nevoa: Aerion volta para casa
+Dia 168 → 169: ribeira_da_nevoa · prata 258 → 133 · nível 12 (50 de 100) · forja 351 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 169 (de Pedra Verde): A ambição dos Astolan: a casa toma o lugar do rei. Não tem volta.
+    notícia: - Dia 169 (de Vale do Corvo): A guerra: os Astolan toma armas pela coroa
+    saiu do quadro: - m0071 · acabar com a ambição dos Astolan · 64 de prata · prazo: Dia 168 · de Iria · contra uma frente
+    rival em ribeira_da_nevoa: Ernesto caça para viver
+    rival em ribeira_da_nevoa: Aerion caça para viver
+    rival em ribeira_da_nevoa: Salvador caça para viver
+    rival em ribeira_da_nevoa: Aurora caça para viver
+    (só o Mestre) frente: a frente f05 (a ambição dos Astolan) anda ao passo 6: a casa toma o lugar do rei
+    (só o Mestre) frente: o desfecho de a ambição dos Astolan vira guerra: f15 (segredo do Mestre; o primeiro sinal anda)
+Dia 169 → 170: ribeira_da_nevoa · prata 133 → 60 · nível 12 (60 de 100) · forja 354 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+A PARTILHA antes de sair (Castro Real): 221 · {'castro_real': [('i0892', 133), ('i0901', 85), ('i0891', 3)]}
+  chegou a castro_real, com Filipa: o lugar novo: +10 de experiência (70 de 100)
+Dia 170 → 171: castro_real · prata 60 → 59 · nível 12 (70 de 100) · forja 354 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 170 (de Coval do Vento): Lino conta da história: no ano 544, os anões da serra forjam o Bordão da Serra (Mítica).
+A PARTILHA em Castro Real: 221 · {'castro_real': [('i0892', 133), ('i0901', 85), ('i0891', 3)]}
+  vendeu i0892 em castro_real (a conta dizia 133): Ferord vende Montante de Ferord (Incomum, 20/20) por 133 de prata em Castro Real.
+  vendeu i0901 em castro_real (a conta dizia 85): Ferord vende Besta de Ferord (Incomum, 20/20) por 85 de prata em Castro Real (a loja já tinha 1 peça Incomum além das que quer ter: pagou menos).
+  vendeu i0891 em castro_real (a conta dizia 3): Ferord vende Alabarda de Ferord (Comum, 10/10) por 3 de prata em Castro Real (a loja já tinha 8 peças Comuns além das que quer ter: pagou menos).
+Dia 171 → 171: castro_real · prata 59 → 277 · nível 12 (70 de 100) · forja 354 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+  chegou a ribeira_da_nevoa, com Filipa: Ferord e Filipa chegaram a Ribeira da Névoa (Dia 172, madrugada (0h) · verão).
+Dia 171 → 172: ribeira_da_nevoa · prata 277 → 276 · nível 12 (70 de 100) · forja 354 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+Dia 172 → 172: ribeira_da_nevoa · prata 276 → 273 · nível 12 (70 de 100) · forja 354 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+AS OBRAS:
+  Dia 167: alabarda (a matéria 100) → i0891, Alabarda de Ferord (Comum) · efeitos livres 1
+  Dia 168: montante (a matéria 122) → i0892, Montante de Ferord (Incomum) · efeitos livres 1
+  Dia 169: besta (a matéria 70) → i0901, Besta de Ferord (Incomum) · efeitos livres 4
+PAROU: None
