@@ -1,5 +1,5 @@
 {
- "n": 44,
+ "n": 45,
  "aberto": {
   "dia": 183,
   "bloco": 4
@@ -90,6 +90,15 @@
     "a": "a luta fica a de antes; a força na luta vem da build (o banco da build passa inteiro)",
     "b": "o bônus dobrado entra na luta, sem os d4, e o Mestre reafina a magia e o bicho até as metas passarem de novo (o Mestre recomenda: é o seu 'em tudo', com equilíbrio)",
     "c": "o bônus dobrado e os d4 entram na luta como estão; as metas mudam com a sua palavra (os bichos e os magos ficam bem mais fortes)"
+   }
+  },
+  {
+   "n": 6,
+   "texto": "A MAGIA QUE NÃO SE VÊ (o jogador: 'joguei um tempo e não vi sequer uma pessoa capaz de usar magia'). Hoje: 14 de 185 vivos sabem magia, só nas três cidades (um sacerdote e um mago em cada) e entre alguns aventureiros; ninguém do verde nem do pacto; todo mago sabe os mesmos cinco feitiços; em 183 dias, o único feitiço lançado no mundo foi a cura de Zeno em Ferord (Dias 129 e 130), que o Mestre contou como 'a cura paga'. Os rivais lutam pela conta rápida, sem feitiço, e a história não fala de magia.",
+   "opcoes": {
+    "a": "mostrar o que já existe: a cena e o mundo contam a magia (a prece, a torre da maga, o fogo do rival na notícia), a luta dos rivais lança de verdade e vira notícia; a quantidade fica",
+    "b": "mais magia no mundo: o curandeiro de vila, o druida e a bruxa nos ermos, o aprendiz do mago, um berço mágico para o novo personagem, cada mago com os seus feitiços; e tudo isso mostrado como no a (o Mestre recomenda)",
+    "c": "a magia fica rara e escondida como está (o mundo é de ferro), mas o Mestre passa a contá-la quando ela aparece"
    }
   }
  ],
