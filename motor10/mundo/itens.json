@@ -1,5 +1,5 @@
 {
- "seq": 907,
+ "seq": 925,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -17889,6 +17889,398 @@
    "feito_por": "filipa",
    "id": "i0907",
    "uso": null
+  },
+  "i0908": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume",
+     "cheio": true
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 183: Simão deu à peça o efeito: Gume: dano a mais: +15% (cheio: o número da categoria de cima) (o jeito do gume (dano, crítico, sangue))",
+    "Dia 183: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0908",
+   "uso": null
+  },
+  "i0909": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 183: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0909",
+   "uso": null
+  },
+  "i0910": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0910",
+   "uso": null
+  },
+  "i0911": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 183: Jorarado deu à peça o efeito: Segundo Golpe: 1 vez(es) por luta, o golpe que acerta dá outro, de graça (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 183: Jorarado deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i0911",
+   "uso": null
+  },
+  "i0912": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0912",
+   "uso": null
+  },
+  "i0913": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "perfura"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 183: Inácio deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))",
+    "Dia 183: Inácio deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i0913",
+   "uso": null
+  },
+  "i0914": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0914",
+   "uso": null
+  },
+  "i0915": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i0915",
+   "uso": null
+  },
+  "i0916": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_branco",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "filipa",
+   "id": "i0916",
+   "uso": null
+  },
+  "i0917": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i0917",
+   "uso": null
+  },
+  "i0918": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Machado de Brites",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "brites",
+   "onde": null,
+   "familia": "machado",
+   "id": "i0918",
+   "uso": "arma"
+  },
+  "i0919": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Brites",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "brites",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0919",
+   "uso": "veste"
+  },
+  "i0920": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Machado de Gilino",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "gilino",
+   "onde": null,
+   "familia": "machado",
+   "id": "i0920",
+   "uso": "arma"
+  },
+  "i0921": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Gilino",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "gilino",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0921",
+   "uso": "veste"
+  },
+  "i0922": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Espada de Valter",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "valter",
+   "onde": null,
+   "familia": "espada",
+   "id": "i0922",
+   "uso": "arma"
+  },
+  "i0923": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Valter",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "valter",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0923",
+   "uso": "veste"
+  },
+  "i0924": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Espada de Celão",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "celao",
+   "onde": null,
+   "familia": "espada",
+   "id": "i0924",
+   "uso": "arma"
+  },
+  "i0925": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Celão",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "celao",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0925",
+   "uso": "veste"
   }
  },
  "oseq": 45,

@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 15,
-  "missao": 79,
-  "noticia": 170
+  "missao": 82,
+  "noticia": 176
  },
  "frentes": {
   "f01": {
@@ -4334,7 +4334,7 @@
    "dono": "masmorra:ruinas_do_urso",
    "onde": "penha_das_rosas",
    "meta": "acordar o que está selado",
-   "passo": 1,
+   "passo": 2,
    "forca": 4,
    "passos": [
     "luzes nas ruínas de noite",
@@ -4346,7 +4346,7 @@
    ],
    "fim": null,
    "desde": 1,
-   "ult": 127,
+   "ult": 183,
    "alvo_missao": "investigar",
    "alvo": "ruinas_do_urso",
    "cat": 2,
@@ -4419,7 +4419,7 @@
    "dono": "casa:c_astolan",
    "onde": "vale_do_corvo",
    "meta": "tomar a terra pela espada",
-   "passo": 1,
+   "passo": 2,
    "forca": 5,
    "passos": [
     "os recrutadores levam os moços",
@@ -4431,7 +4431,7 @@
    ],
    "fim": null,
    "desde": 169,
-   "ult": 176,
+   "ult": 183,
    "alvo_missao": "matar",
    "alvo": "valada",
    "cat": 2,
@@ -4469,21 +4469,6 @@
    "desde": 113,
    "cat": 1,
    "nome_alvo": "a horda da toca do Souto das Águas"
-  },
-  "m0053": {
-   "de": "alba",
-   "onde": "vale_do_corvo",
-   "tipo": "matar",
-   "alvo": "casa:c_astolan",
-   "n": 1,
-   "paga": 265,
-   "prazo": 122,
-   "frente": "f05",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 113,
-   "cat": 2,
-   "nome_alvo": "a ambição dos Astolan"
   },
   "m0054": {
    "de": "rosa",
@@ -4873,621 +4858,53 @@
    "desde": 176,
    "cat": 0,
    "ermo": "souto_das_aguas"
+  },
+  "m0080": {
+   "de": "alba",
+   "onde": "vale_do_corvo",
+   "tipo": "limpar",
+   "alvo": "cripta_dos_miraves",
+   "n": 1,
+   "paga": 120,
+   "prazo": 206,
+   "frente": "f03",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 183,
+   "cat": 0,
+   "nome_alvo": "os mortos da Cripta dos Miraves"
+  },
+  "m0081": {
+   "de": "rosa",
+   "onde": "varzea_da_nevoa",
+   "tipo": "entrega",
+   "alvo": "sal",
+   "n": 1,
+   "paga": 10,
+   "prazo": 193,
+   "frente": "f10",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 183,
+   "cat": 0,
+   "nome_alvo": "a falta de sal de Castro Branco"
+  },
+  "m0082": {
+   "de": "orlando",
+   "onde": "varzea_brava",
+   "tipo": "limpar",
+   "alvo": "toca_do_sal",
+   "n": 1,
+   "paga": 360,
+   "prazo": 206,
+   "frente": null,
+   "estado": "aberta",
+   "quem": null,
+   "desde": 183,
+   "cat": 1
   }
  },
  "noticias": {
-  "n00087": {
-   "dia": 92,
-   "onde": "vale_do_corvo",
-   "texto": "Josefa conta da história: no ano 1179, louorina foi o primeiro do mundo a forjar uma peça com o núcleo de um bicho que ele mesmo matou: o que vier depois dele não ganha o dom",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     92,
-     0
-    ],
-    "castro_do_sal": [
-     93,
-     1
-    ],
-    "varzea_da_nevoa": [
-     93,
-     1
-    ],
-    "pedra_velha": [
-     94,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     94,
-     2
-    ],
-    "pedra_verde": [
-     94,
-     2
-    ],
-    "coval_do_vento": [
-     94,
-     2
-    ],
-    "penha_das_rosas": [
-     94,
-     2
-    ],
-    "castro_real": [
-     94,
-     2
-    ],
-    "souto_negro": [
-     95,
-     3
-    ],
-    "varzea_brava": [
-     95,
-     3
-    ],
-    "castro_branco": [
-     95,
-     3
-    ],
-    "ponte_da_cruz": [
-     95,
-     3
-    ],
-    "ribeira_do_lobo": [
-     95,
-     3
-    ],
-    "ermida_verde": [
-     96,
-     4
-    ],
-    "pinhal_do_ferro": [
-     96,
-     4
-    ]
-   },
-   "janela": false
-  },
-  "n00088": {
-   "dia": 92,
-   "onde": "castro_real",
-   "texto": "Boskul conta da história: no ano 785, aldo faz forjar a Acha das Cinzas (Épica).",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_real": [
-     92,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     93,
-     1
-    ],
-    "castro_branco": [
-     93,
-     1
-    ],
-    "varzea_da_nevoa": [
-     93,
-     1
-    ],
-    "coval_do_vento": [
-     93,
-     1
-    ],
-    "pedra_velha": [
-     94,
-     2
-    ],
-    "castro_do_sal": [
-     94,
-     2
-    ],
-    "vale_do_corvo": [
-     94,
-     2
-    ],
-    "penha_das_rosas": [
-     94,
-     2
-    ],
-    "souto_negro": [
-     95,
-     3
-    ],
-    "varzea_brava": [
-     95,
-     3
-    ],
-    "pedra_verde": [
-     95,
-     3
-    ],
-    "ponte_da_cruz": [
-     96,
-     4
-    ],
-    "ribeira_do_lobo": [
-     96,
-     4
-    ],
-    "ermida_verde": [
-     97,
-     5
-    ],
-    "pinhal_do_ferro": [
-     97,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00089": {
-   "dia": 92,
-   "onde": "castro_do_sal",
-   "texto": "Ofélia conta da história: no ano 574, morre Iria (num duelo); Dulce assume a casa dos Orirena.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "castro_do_sal": [
-     92,
-     0
-    ],
-    "pedra_velha": [
-     93,
-     1
-    ],
-    "vale_do_corvo": [
-     93,
-     1
-    ],
-    "ribeira_da_nevoa": [
-     93,
-     1
-    ],
-    "pedra_verde": [
-     93,
-     1
-    ],
-    "souto_negro": [
-     94,
-     2
-    ],
-    "varzea_brava": [
-     94,
-     2
-    ],
-    "varzea_da_nevoa": [
-     94,
-     2
-    ],
-    "castro_branco": [
-     94,
-     2
-    ],
-    "castro_real": [
-     94,
-     2
-    ],
-    "ponte_da_cruz": [
-     94,
-     2
-    ],
-    "ribeira_do_lobo": [
-     94,
-     2
-    ],
-    "coval_do_vento": [
-     95,
-     3
-    ],
-    "penha_das_rosas": [
-     95,
-     3
-    ],
-    "ermida_verde": [
-     95,
-     3
-    ],
-    "pinhal_do_ferro": [
-     95,
-     3
-    ]
-   },
-   "janela": false
-  },
-  "n00090": {
-   "dia": 92,
-   "onde": "coval_do_vento",
-   "texto": "Lino conta da história: no ano 1119, pilela morre em Penha das Rosas.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     92,
-     0
-    ],
-    "penha_das_rosas": [
-     93,
-     1
-    ],
-    "varzea_da_nevoa": [
-     93,
-     1
-    ],
-    "castro_real": [
-     93,
-     1
-    ],
-    "vale_do_corvo": [
-     94,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     94,
-     2
-    ],
-    "castro_branco": [
-     94,
-     2
-    ],
-    "castro_do_sal": [
-     95,
-     3
-    ],
-    "pedra_velha": [
-     95,
-     3
-    ],
-    "pedra_verde": [
-     96,
-     4
-    ],
-    "souto_negro": [
-     96,
-     4
-    ],
-    "varzea_brava": [
-     96,
-     4
-    ],
-    "ponte_da_cruz": [
-     97,
-     5
-    ],
-    "ribeira_do_lobo": [
-     97,
-     5
-    ],
-    "ermida_verde": [
-     98,
-     6
-    ],
-    "pinhal_do_ferro": [
-     98,
-     6
-    ]
-   },
-   "janela": false
-  },
-  "n00091": {
-   "dia": 92,
-   "onde": "pedra_verde",
-   "texto": "A casa arma gente em Pedra Verde",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f05"
-   ],
-   "chegou": {
-    "pedra_verde": [
-     92,
-     0
-    ],
-    "ponte_da_cruz": [
-     93,
-     1
-    ],
-    "ribeira_do_lobo": [
-     93,
-     1
-    ],
-    "varzea_brava": [
-     93,
-     1
-    ],
-    "castro_do_sal": [
-     93,
-     1
-    ],
-    "ermida_verde": [
-     94,
-     2
-    ],
-    "souto_negro": [
-     94,
-     2
-    ],
-    "pinhal_do_ferro": [
-     94,
-     2
-    ],
-    "pedra_velha": [
-     94,
-     2
-    ],
-    "vale_do_corvo": [
-     94,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     94,
-     2
-    ],
-    "varzea_da_nevoa": [
-     95,
-     3
-    ],
-    "castro_branco": [
-     95,
-     3
-    ],
-    "castro_real": [
-     95,
-     3
-    ],
-    "coval_do_vento": [
-     96,
-     4
-    ],
-    "penha_das_rosas": [
-     96,
-     4
-    ]
-   },
-   "janela": false
-  },
-  "n00092": {
-   "dia": 92,
-   "onde": "castro_branco",
-   "texto": "A carne do inverno se perde em Castro Branco",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f10"
-   ],
-   "chegou": {
-    "castro_branco": [
-     92,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     93,
-     1
-    ],
-    "castro_real": [
-     93,
-     1
-    ],
-    "pedra_velha": [
-     94,
-     2
-    ],
-    "castro_do_sal": [
-     94,
-     2
-    ],
-    "varzea_da_nevoa": [
-     94,
-     2
-    ],
-    "coval_do_vento": [
-     94,
-     2
-    ],
-    "souto_negro": [
-     95,
-     3
-    ],
-    "varzea_brava": [
-     95,
-     3
-    ],
-    "vale_do_corvo": [
-     95,
-     3
-    ],
-    "pedra_verde": [
-     95,
-     3
-    ],
-    "penha_das_rosas": [
-     95,
-     3
-    ],
-    "ponte_da_cruz": [
-     96,
-     4
-    ],
-    "ribeira_do_lobo": [
-     96,
-     4
-    ],
-    "ermida_verde": [
-     97,
-     5
-    ],
-    "pinhal_do_ferro": [
-     97,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00093": {
-   "dia": 92,
-   "onde": "penha_das_rosas",
-   "texto": "Luzes nas ruínas de noite em Penha das Rosas",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f12"
-   ],
-   "chegou": {
-    "penha_das_rosas": [
-     92,
-     0
-    ],
-    "coval_do_vento": [
-     93,
-     1
-    ],
-    "varzea_da_nevoa": [
-     93,
-     1
-    ],
-    "castro_real": [
-     94,
-     2
-    ],
-    "vale_do_corvo": [
-     94,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     95,
-     3
-    ],
-    "castro_branco": [
-     95,
-     3
-    ],
-    "castro_do_sal": [
-     95,
-     3
-    ],
-    "pedra_velha": [
-     96,
-     4
-    ],
-    "pedra_verde": [
-     96,
-     4
-    ],
-    "souto_negro": [
-     97,
-     5
-    ],
-    "varzea_brava": [
-     97,
-     5
-    ],
-    "ponte_da_cruz": [
-     97,
-     5
-    ],
-    "ribeira_do_lobo": [
-     97,
-     5
-    ],
-    "ermida_verde": [
-     98,
-     6
-    ],
-    "pinhal_do_ferro": [
-     98,
-     6
-    ]
-   },
-   "janela": false
-  },
-  "n00094": {
-   "dia": 92,
-   "onde": "varzea_brava",
-   "texto": "dizem que Raul é agora O Pé Mais Andado (as estradas andadas: 5)",
-   "peso": 1,
-   "tags": [
-    "medida",
-    "estradas"
-   ],
-   "chegou": {
-    "varzea_brava": [
-     92,
-     0
-    ],
-    "ponte_da_cruz": [
-     93,
-     1
-    ],
-    "pedra_velha": [
-     93,
-     1
-    ],
-    "souto_negro": [
-     93,
-     1
-    ],
-    "pedra_verde": [
-     93,
-     1
-    ],
-    "ermida_verde": [
-     94,
-     2
-    ],
-    "castro_do_sal": [
-     94,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     94,
-     2
-    ],
-    "ribeira_do_lobo": [
-     94,
-     2
-    ],
-    "vale_do_corvo": [
-     95,
-     3
-    ],
-    "castro_branco": [
-     95,
-     3
-    ],
-    "castro_real": [
-     95,
-     3
-    ],
-    "pinhal_do_ferro": [
-     95,
-     3
-    ],
-    "varzea_da_nevoa": [
-     96,
-     4
-    ],
-    "coval_do_vento": [
-     96,
-     4
-    ],
-    "penha_das_rosas": [
-     97,
-     5
-    ]
-   },
-   "janela": false
-  },
   "n00095": {
    "dia": 94,
    "onde": "castro_branco",
@@ -11034,6 +10451,14 @@
     "castro_branco": [
      182,
      2
+    ],
+    "pedra_velha": [
+     183,
+     3
+    ],
+    "castro_do_sal": [
+     183,
+     3
     ]
    },
    "janela": false
@@ -11074,21 +10499,141 @@
     "coval_do_vento": [
      182,
      2
+    ],
+    "souto_negro": [
+     183,
+     3
+    ],
+    "varzea_brava": [
+     183,
+     3
+    ],
+    "pedra_verde": [
+     183,
+     3
+    ],
+    "vale_do_corvo": [
+     183,
+     3
+    ],
+    "penha_das_rosas": [
+     183,
+     3
+    ]
+   },
+   "janela": false
+  },
+  "n00171": {
+   "dia": 183,
+   "onde": "pedra_verde",
+   "texto": "Celinia conta da história: no ano 1097, acaba a guerra dos Dois Rios de 1093: vencem os Astasal.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "pedra_verde": [
+     183,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00172": {
+   "dia": 183,
+   "onde": "ponte_da_cruz",
+   "texto": "Gilelina conta da história: no ano 706, morre Mécia (de febre); Graça assume a casa dos Astolan.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     183,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00173": {
+   "dia": 183,
+   "onde": "penha_das_rosas",
+   "texto": "Os bichos fogem do mato em Penha das Rosas",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f12"
+   ],
+   "chegou": {
+    "penha_das_rosas": [
+     183,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00174": {
+   "dia": 183,
+   "onde": "vale_do_corvo",
+   "texto": "As estradas fecham para o exército em Vale do Corvo",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f15"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     183,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00175": {
+   "dia": 183,
+   "onde": "varzea_brava",
+   "texto": "dizem que Veseleu é agora O Couro Mais Cortado (as feridas graves vividas: 1)",
+   "peso": 1,
+   "tags": [
+    "medida",
+    "feridas"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     183,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00176": {
+   "dia": 183,
+   "onde": "castro_branco",
+   "texto": "dizem que Ferord é agora O Pé Mais Andado (as estradas andadas: 9)",
+   "peso": 1,
+   "tags": [
+    "medida",
+    "estradas"
+   ],
+   "chegou": {
+    "castro_branco": [
+     183,
+     0
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 26,
+  "semana": 27,
   "lista": [
    [
     "drastum",
-    384
+    385
    ],
    [
     "nynena",
-    337
+    338
    ],
    [
     "ernesto",
@@ -11103,14 +10648,6 @@
     98
    ],
    [
-    "quirino",
-    96
-   ],
-   [
-    "jorarino",
-    91
-   ],
-   [
     "mushag",
     88
    ],
@@ -11121,6 +10658,14 @@
    [
     "lesoril",
     58
+   ],
+   [
+    "norado",
+    53
+   ],
+   [
+    "vesanado",
+    43
    ]
   ],
   "lider": "drastum",
@@ -11276,13 +10821,14 @@
  "medidas": {
   "feridas": {
    "valores": {
+    "veseleu": 1,
     "taskar": 1,
     "ernesto": 1,
     "drastum": 1,
     "eu": 1
    },
-   "lider": null,
-   "desde": null
+   "lider": "veseleu",
+   "desde": 183
   },
   "estradas": {
    "valores": {
@@ -11292,12 +10838,12 @@
     "flora": 1,
     "ernesto": 4,
     "aerion": 4,
-    "drastum": 5,
-    "nynena": 4,
+    "drastum": 7,
+    "nynena": 6,
     "eu": 9
    },
-   "lider": "raul",
-   "desde": 92
+   "lider": "eu",
+   "desde": 183
   },
   "ranking": {
    "valores": {
@@ -11306,19 +10852,19 @@
     "ernesto": 8,
     "aerion": 7,
     "aemine": 6,
-    "mushag": 3,
-    "tarvok": 2,
-    "lesoril": 1
+    "mushag": 5,
+    "tarvok": 4,
+    "lesoril": 3
    },
-   "lider": null,
-   "desde": null
+   "lider": "drastum",
+   "desde": 183
   },
   "caca": {
    "valores": {
     "eu": 1
    },
-   "lider": null,
-   "desde": null
+   "lider": "eu",
+   "desde": 183
   }
  },
  "classes": {
