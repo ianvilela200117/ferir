@@ -1,72 +1,72 @@
-# MESA · turno 36 · Dia 165, manhã (8h) · verão
+# MESA · turno 37 · Dia 167, manhã (8h) · verão
 
 ## Você
-**Ferord**, nível 12 · PV 125/125 · 467 de prata · em Ribeira da Névoa
+**Ferord**, nível 12 · PV 125/125 · 361 de prata · em Ribeira da Névoa
 Corpo: sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0)
 ```
 Ferord (nível 12, mão de Iniciante) · PV 125/125 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
   Martelo Incomum de Ferord: acerto +6,75 · 1d10 × 3 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 29,5 · proteção: tronco 3 · braços 3 · pernas 3 · cabeça 1 · O Fogo Guardado
 ```
-Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0659 Couro de Ferord (Comum, 10/10) · na guarda · i0660 Elmo de Ferord (Comum, 10/10) · na guarda · i0677 Martelo Incomum de Ferord (Incomum, 18/20) · EM USO, na mão · o crítico é 19/11 (o de antes: o que nasceu, nasceu) · i0682 Jogo de Forja de Ferord (Comum, 10/10) · ferramenta, na carga · afinada · i0701 Tenaz de Ferord (Comum, 10/10) · ferramenta, na carga · afinada · i0713 Segunda Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · i0731 Malha de Ferord (Incomum, 16/20) · EM USO, no corpo · i0753 Elmo de Malha de Ferord (Comum, 8/10) · EM USO, na cabeça · Devolve 15% (cheio) · Couraça 5% · i0861 Segundo Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0869 Quarta Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · e mais 7
+Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0659 Couro de Ferord (Comum, 10/10) · na guarda · i0660 Elmo de Ferord (Comum, 10/10) · na guarda · i0677 Martelo Incomum de Ferord (Incomum, 18/20) · EM USO, na mão · o crítico é 19/11 (o de antes: o que nasceu, nasceu) · i0682 Jogo de Forja de Ferord (Comum, 10/10) · ferramenta, na carga · afinada · i0701 Tenaz de Ferord (Comum, 10/10) · ferramenta, na carga · afinada · i0713 Segunda Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · i0731 Malha de Ferord (Incomum, 16/20) · EM USO, no corpo · i0753 Elmo de Malha de Ferord (Comum, 8/10) · EM USO, na cabeça · Devolve 15% (cheio) · Couraça 5% · i0861 Segundo Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0869 Quarta Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · e mais 9
 Carga: 2 de couro Comum, 1 de osso Comum
-Treino: forja: 339 blocos (Treinado) · martelo: 62 blocos (Iniciante) · comércio: 46 dias de negócio (Iniciante) · coleta: 45 blocos (Iniciante)
+Treino: forja: 345 blocos (Treinado) · martelo: 62 blocos (Iniciante) · comércio: 48 dias de negócio (Iniciante) · coleta: 45 blocos (Iniciante)
 As armas de peso (maça, martelo, malho) lhe custa (Lerdo): o que os outros firmam em 160 blocos, você firma em 240; a mão não passa de Mestre.
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 20 anos: a medida de todos.
-HABILIDADES (1 de 6 vagas): **A Mão de Reparo** Iniciante, 0 de 7 marcas
+HABILIDADES (1 de 6 vagas): **A Mão de Reparo** Iniciante, 0 de 7 marcas · **O Malho Quente** Iniciante, 4 de 7 marcas (calor até 2: prumo 0)
 CORPO: Força 69 (+6), Agilidade 50 (+5), Vigor 61 (+6)
-MENTE: Inteligência 53 (+5), Sabedoria 58 (+5), Percepção 52 (+5)
+MENTE: Inteligência 53 (+5), Sabedoria 58 (+5), Percepção 53 (+5)
 PRESENÇA: Carisma 46 (+4), Astúcia 52 (+5), Empatia 48 (+4)
-ESPÍRITO: Vontade 50 (+5), Sorte 38 (+3), Afinidade 75 (+7)
-NÍVEL 12 · 20 de 100 de experiência (hoje 0 de 100) · PONTOS POR PÔR: 2 (1 ponto em Força ou Vigor ou Percepção; 1 ponto em qualquer atributo: `nivel.py poe ATRIBUTO`) · subida posta: Força +3, Vigor +2 · ordem do par: forja → Força
+ESPÍRITO: Vontade 50 (+5), Sorte 39 (+3), Afinidade 75 (+7)
+NÍVEL 12 · 40 de 100 de experiência (hoje 0 de 100) · subida posta: Força +3, Vigor +2, Percepção +1, Sorte +1 · ordem do par: forja → Força
 DOM DE FEITO: O Fogo Guardado (numa obra por dia, prumo +5)
 ALCUNHAS: o do Fogo Guardado (a boa se recusa: `dons.py alcunha tira NOME`)
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
-OFERTA DE CLASSE: o Malhador (Comum) · `classe.py ver` diz o que dá, custa e deixa · `classe.py aceita malhador` ou `recusa malhador`
+CLASSE: o Malhador (Comum) · Recebida · o Malho Quente no Iniciante · para Firmada: o Malho Quente no Adepto; um feito de dureza 3 com a classe
 PISTA: Inácio fala do Temperador (Incomum): «a obra-mestra: uma peça Incomum ou melhor, com efeito, que ele forjou, mostrada a quem tem a mão de Mestre»
 PEDIDO: Filipa confia em você e pede: guardar um segredo que lhe confia e trazê-lo de volta na hora certa (até o Dia 248; paga 25 de prata)
 PEDIDO: Inácio confia em você e pede: ir ver como estão as coisas em o ossário (até o Dia 193; paga 25 de prata)
 **O fio** (`fio.py ver`): 0 de 5 camadas · Ofélia em Castro do Sal conheceu gente do seu sangue, e lembra
 
 ## Aqui
-**Ribeira da Névoa** · comida no lugar: 67.249 · há cama
+**Ribeira da Névoa** · comida no lugar: 67.743 · há cama
 Quem está aqui: Iria (o capitão da guarda de Ribeira da Névoa), Madalena (o capitão da guarda de Ribeira da Névoa), Damião (lavra a terra), Terinada (da guarda de Ribeira da Névoa), Gervásio (da guarda de Ribeira da Névoa), Valentina (cura ferida e colhe erva), Inácio (o ferreiro; conserta e vende o que forja), Isidoro (criança da casa), Eloi (o coureiro; curte o couro e faz armadura dele), Rosareu (da taverna; sabe de tudo o que se conta), Estela (mercador; compra e vende, e leva carga pela estrada), Pascoal (mercador; compra e vende, e leva carga pela estrada), Policarpo (da taverna; sabe de tudo o que se conta), Baltasar (cura ferida e colhe erva), Zeno (do santuário; cura e benze), Rosarado (da taverna; sabe de tudo o que se conta) e mais 9
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 165, noite (20h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 167, noite (20h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Ribeira da Névoa** · 1.519 de povo · a loja tem 5.324 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 65% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante); o seu Carisma: 1% a menos
+**Ribeira da Névoa** · 1.519 de povo · a loja tem 5.384 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 65% do preço pelos bens e 45% do valor pelas peças (a sua mão em comércio: Iniciante); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 67.249 | 1,16 (× 1,16) | 10 por 13 | 7 por 10 |  |
-| lenha | 15.785 | 0,85 (× 0,85) | 10 por 10 | 5 por 10 |  |
-| carvão | 910 | 2,00 (× 1,00) | 10 por 23 | 12 por 10 |  |
+| comida | 67.743 | 1,16 (× 1,16) | 10 por 13 | 7 por 10 |  |
+| lenha | 15.860 | 0,85 (× 0,85) | 10 por 10 | 5 por 10 |  |
+| carvão | 909 | 2,00 (× 1,00) | 10 por 23 | 12 por 10 |  |
 | sal | 907 | 3,01 (× 1,00) | 10 por 34 | 19 por 10 |  |
 | pano | 453 | 5,01 (× 1,00) | 1 por 6 | 3 por 1 |  |
 | remédio | 260 | 7,49 (× 0,94) | 1 por 9 | 4 por 1 |  |
-| ferramenta | 223 | 12,13 (× 1,01) | 1 por 14 | 7 por 1 |  |
-| metal Comum | 438 | 3,06 (× 1,02) | 10 por 34 | 19 por 10 |  |
-| couro Comum | 474 | 1,96 (× 0,98) | 10 por 22 | 12 por 10 | 2 |
-| osso Comum | 230 | 1,00 (× 1,00) | 10 por 12 | 6 por 10 | 1 |
+| ferramenta | 224 | 12,10 (× 1,01) | 1 por 14 | 7 por 1 |  |
+| metal Comum | 440 | 3,05 (× 1,02) | 10 por 34 | 19 por 10 |  |
+| couro Comum | 478 | 1,95 (× 0,98) | 10 por 22 | 12 por 10 | 2 |
+| osso Comum | 231 | 0,99 (× 0,99) | 10 por 12 | 6 por 10 | 1 |
 | madeira Comum | 910 | 2,00 (× 1,00) | 10 por 23 | 12 por 10 |  |
 | erva Comum | 452 | 2,01 (× 1,00) | 10 por 23 | 12 por 10 |  |
-| metal Incomum | 58 | 20,60 (× 1,14) | 1 por 23 | 13 por 1 |  |
-| couro Incomum | 77 | 11,92 (× 0,99) | 1 por 14 | 7 por 1 |  |
-| osso Incomum | 41 | 5,77 (× 0,96) | 1 por 7 | 3 por 1 |  |
-| madeira Incomum | 133 | 12,82 (× 1,07) | 1 por 15 | 8 por 1 |  |
-| erva Incomum | 82 | 11,55 (× 0,96) | 1 por 13 | 7 por 1 |  |
+| metal Incomum | 56 | 20,96 (× 1,16) | 1 por 24 | 13 por 1 |  |
+| couro Incomum | 75 | 12,08 (× 1,01) | 1 por 14 | 7 por 1 |  |
+| osso Incomum | 42 | 5,71 (× 0,95) | 1 por 7 | 3 por 1 |  |
+| madeira Incomum | 132 | 12,87 (× 1,07) | 1 por 15 | 8 por 1 |  |
+| erva Incomum | 81 | 11,62 (× 0,97) | 1 por 13 | 7 por 1 |  |
 
 **A magia** (as poções até a Rara; a água benta; a peçonha):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| poção de cura Comum | 21 | 6,25 (× 1,04) | 1 por 7 | 3 por 1 |  |
+| poção de cura Comum | 22 | 6,11 (× 1,02) | 1 por 7 | 3 por 1 |  |
 | antídoto Comum | 13 | 4,63 (× 0,77) | 1 por 6 | 2 por 1 |  |
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 3 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 3 por 1 |  |
@@ -81,7 +81,7 @@ Quem está aqui: Iria (o capitão da guarda de Ribeira da Névoa), Madalena (o c
 **A descida** (a tocha arde um bloco na masmorra):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| tocha | 459 | 1,00 (× 1,00) | 10 por 12 | 6 por 10 |  |
+| tocha | 458 | 1,00 (× 1,00) | 10 por 12 | 6 por 10 |  |
 
 **A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 40 peças Comuns além das 22 que ela quer ter e 2 peças Incomuns além das 14 que ela quer ter e 1 peça Rara além das 0 que ela quer ter:
 - novas, a 8 de prata cada (Comum): i0118 elmo de couro Comum · i0120 elmo de malha Comum
@@ -101,7 +101,7 @@ Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM 
 
 ## A oficina
 **Ribeira da Névoa:** forja de cidade (+2) · conserta, pago, até o Épico
-Mão: forja Treinado (339 blocos de bancada; Mestre aos 250 e uma obra Épica)
+Mão: forja Treinado (345 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Incomum · ajudante: até o Incomum · fogo: até o Raro · bigorna: até o Raro
 Ferramentas (somam na Lei do Valor): martelo de forja: i0888 Sexto Martelo de Forja de Ferord (Incomum), +4 · tenaz: i0878 Sexta Tenaz de Ferord (Incomum), +3
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): prumo 3, fagulha, afinada +1, recobro
@@ -152,7 +152,7 @@ De outros povos, aqui: Roma (do povo dos pequeninos), Aerion (do povo dos elfos)
 - para Castro Real: 4 blocos; de assalto às vezes
 
 **O que a gente daqui lembra de você:**
-- Iria: gosta de você (+2) — ouviu falar de Ferord, o do Fogo Guardado; Ferord, de Pedra Velha, na bancada de Inácio, não tinha sal para o meu pedido
+- Iria: gosta de você (+2) — ouviu falar de Ferord, o do Fogo Guardado; Dia 166: fui à bancada de Inácio mandar afiar as lâminas da guarda depois da notícia de Pedra Verde; Ferord, o do Fogo Guardado, estava lá; disse a ele que, se a guerra vier, quem forja vai forjar para alguém; Ferord, de Pedra Velha, na bancada de Inácio, não tinha sal para o meu pedido
 - Madalena: gosta de você (+2) — ouviu falar de Ferord, o do Fogo Guardado
 - Damião: gosta de você (+2) — ouviu falar de Ferord, o do Fogo Guardado
 - Terinada: gosta de você (+2) — ouviu falar de Ferord, o do Fogo Guardado
@@ -191,18 +191,16 @@ De outros povos, aqui: Roma (do povo dos pequeninos), Aerion (do povo dos elfos)
 - f03 · os mortos da masmorra se mexem em Várzea da Névoa
 
 **Notícias que chegaram aqui** (as mais novas):
+- Dia 167 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
 - Dia 165 (de Penha das Rosas): A guilda chega ao fundo em Penha das Rosas
 - Dia 164 (de Pedra Verde): A guarda do rei é emboscada em Pedra Verde (Amaro morreu)
 - Dia 164 (de Vale do Corvo): O culto compra a casa velha em Vale do Corvo
 - Dia 164: Ferord foi o primeiro do mundo a forjar uma peça com 4 efeitos ou mais: agora o chamam de o do Fogo Guardado
 - Dia 164 (de Souto Negro): Vicente conta da história: no ano 491, alba morre em Vale do Corvo.
-- Dia 163 (de Castro do Sal): Ofélia conta da história: no ano 514, maskia, dos anões, quebrou o cerco de Pedra Verde.
 
 ## Perguntas abertas
-1. OS DOIS PONTOS DO NÍVEL (11 e 12). Um vai a um dos três da forja (Força, Vigor ou Percepção); o outro, a qualquer atributo. A Força pesa na forja e na luta; a Percepção, nas investigações do fio (contra 24 e 22); o Vigor, no PV.  **a)** Força e Percepção · **b)** Força e Vigor · **c)** os dois na Força
-2. A CLASSE DO MALHADOR (Comum). Dá: o Malho Quente (cada bloco seguido na mesma obra esquenta; a obra que fecha quente ganha prumo), o Olho de Oficina (lê a categoria e a durabilidade da peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um povoado, o conserto rende metade e o Malho não esquenta. Recusada, a oferta volta em 28 dias.  **a)** aceita o Malhador · **b)** recusa (volta em 28 dias)
-3. OS DOIS PEDIDOS DE CONFIANÇA. Filipa: guardar um segredo que ela lhe confia e trazê-lo de volta na hora certa (até o Dia 248; 25 de prata). Inácio: ir ver como estão as coisas no ossário da Cripta dos Vericor (até o Dia 193; 25 de prata; é uma masmorra).  **a)** aceita os dois · **b)** só o de Filipa · **c)** só o de Inácio · **d)** nenhum, por ora
-4. O QUE VEM (Dia 165, 467 de prata). Do teto das ferramentas (385) sobram 99: duas obras. Saíram seis Incomuns, nenhuma Rara; a melhor ficou a 2 da Rara. O dom novo, o Fogo Guardado, dá prumo +5 numa obra por dia (mais efeitos na peça, não a categoria). Castro do Sal fica a 3 blocos.  **a)** as duas ferramentas que o teto ainda cobre, e depois decide · **b)** vai a Castro do Sal atrás de Ofélia (o fio) · **c)** uma leva nova para vender (a besta e o machado pagaram bem em Castro Branco)
+1. A LEVA (Dia 167, 361 de prata). Castro Branco está sem prata (84 na loja); Castro do Sal está farta (a besta Incomum pagaria 68, o que custa a matéria dela). Só Castro Real paga bem, a 4 blocos e fora do caminho de Castro do Sal: a alabarda 133, o montante 106 em seguida, a besta 68. Com a matéria comprada aqui (alabarda 100, montante 118, besta 67: 285), as três Incomuns dariam 307; e cada peça sai Comum em 18%. Com o metal das Grutas, a matéria fica só a madeira.  **a)** a leva com a matéria comprada aqui, para vender em Castro Real (quase empata; dá experiência e blocos de forja) · **b)** as Grutas do Vento pelo metal primeiro (uma saída a cada dois dias, como antes; as ratazanas que o morderam seguem lá), depois a leva para Castro Real · **c)** deixa a leva e vai já a Castro do Sal atrás de Ofélia (o fio)
+2. CASTRO DO SAL E O SEGREDO DE FILIPA. Filipa lhe confiou o segredo do avô e pediu que lhe trouxesse primeiro o que ouvir de Ofélia. Quando Ferord for a Castro do Sal:  **a)** vai sozinho; Filipa volta a Pedra Velha, à forja da casa, e ele leva a ela o que ouvir · **b)** leva Filipa junto (ela nunca foi; ouve com ele; a estrada de 3 blocos tem assalto às vezes)
 
 ## SÓ O MESTRE
 - a contagem no Brejo do Ferro: javali 40/40 · ratazana 90/90 · surucucu 8/8 · trasgo 2/2 · acaso 4% por bloco
@@ -246,12 +244,12 @@ De outros povos, aqui: Roma (do povo dos pequeninos), Aerion (do povo dos elfos)
 - os laços: os amigos do peito: Filipa
 - as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 3) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 5) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2) · f08 a corrida da Liga do Sino Rachado (passo 5) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 5) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 1) · f13 Fome da Serra, o que dorme (passo 0) · f14 o herdeiro do erro (passo 0)
 - a pauta do diretor (o que pode entrar em cena hoje): a ambição dos Astolan (passo 5, a 2 estrada(s) daqui, andou nesta semana) · a falta de sal de Castro Branco (passo 5, a 1 estrada(s) daqui) · o culto de Moninho (passo 2, a 2 estrada(s) daqui, andou nesta semana)
-- dois fatos que não tocam o personagem (para a cena): A guilda chega ao fundo em Penha das Rosas · Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+- dois fatos que não tocam o personagem (para a cena): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
 - habilidades da gente do mundo (as mais altas): Aemine: o Corte Fundo P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Aerion: a Mana Curta P 80m, a Mira Firme Ap 10m, o Pé de Lebre Ap 10m · Alba: a Riposta P 80m · Drastum: a Teima P 80m, o Tranco de Luta P 80m, a Riposta Ad 30m · Ernesto: a Mão no Rito P 80m, o Golpe de Voto P 80m, o Penhor P 80m · Jorarino: a Mana Curta P 80m, a Mira Firme Ap 10m, o Pé de Lebre Ap 10m · Mushag: o Manter à Distância P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Nynena: o Tranco de Luta P 80m, a Sanha P 80m (ao todo, 145 pessoas com habilidade)
 - os feitos primeiros deste mundo (a semente): O que o Ferro Não Matou (aberto), O Fogo Guardado (de Ferord), O Laço de Núcleo (de Louorina), As Mãos que Puxam (aberto), O Nome de Praça (aberto), O Punho de Malho (aberto), O que Voltou do Fundo (aberto) (o que cada aberto pede: `dons.py mestre`)
 - a conta do dom desperto do personagem: pecas 21, graus 2, escuro 1, obra3 3, grave 1
 - O Pé Mais Andado (as estradas andadas): Raul
 - classes: os feitos tortos deste mundo: tres_feras, tres_noites, sem_mestre, tres_covas, coracao_serpe, fome_longa, noite_escura, mil_blocos, peste_vivida, mentira_reino, morte_volta, sangue_dado
-- classes: pedidos selados perto de abrir: Baltasar (2: visita), Beatriz (2: recado), Boskul (2: visita), Branca (2: visita), Damião (2: caca)
+- classes: pedidos selados perto de abrir: Afonso (2: visita), Águeda (2: segredo), Alba (2: recado), Baltasar (2: visita), Beatriz (2: recado)
 - o fio: o mestre Guiomar · erro prende · o inimigo Lesoril (1/2), relógio 0/6 · a próxima chave: lembra
 - o estado está inteiro.

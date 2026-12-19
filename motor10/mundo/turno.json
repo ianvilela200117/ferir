@@ -1,40 +1,31 @@
 {
- "n": 36,
+ "n": 37,
  "aberto": {
-  "dia": 165,
+  "dia": 167,
   "bloco": 2
  },
- "evento0": 13148,
+ "evento0": 13299,
  "dados": [],
  "lutas": [],
- "perguntas": [],
- "respondidas": [
+ "perguntas": [
   {
    "n": 1,
-   "texto": "OS DOIS PONTOS DO NÍVEL (11 e 12). Um vai a um dos três da forja (Força, Vigor ou Percepção); o outro, a qualquer atributo. A Força pesa na forja e na luta; a Percepção, nas investigações do fio (contra 24 e 22); o Vigor, no PV.",
-   "cod": "a",
-   "opcao": "Força e Percepção"
+   "texto": "A LEVA (Dia 167, 361 de prata). Castro Branco está sem prata (84 na loja); Castro do Sal está farta (a besta Incomum pagaria 68, o que custa a matéria dela). Só Castro Real paga bem, a 4 blocos e fora do caminho de Castro do Sal: a alabarda 133, o montante 106 em seguida, a besta 68. Com a matéria comprada aqui (alabarda 100, montante 118, besta 67: 285), as três Incomuns dariam 307; e cada peça sai Comum em 18%. Com o metal das Grutas, a matéria fica só a madeira.",
+   "opcoes": {
+    "a": "a leva com a matéria comprada aqui, para vender em Castro Real (quase empata; dá experiência e blocos de forja)",
+    "b": "as Grutas do Vento pelo metal primeiro (uma saída a cada dois dias, como antes; as ratazanas que o morderam seguem lá), depois a leva para Castro Real",
+    "c": "deixa a leva e vai já a Castro do Sal atrás de Ofélia (o fio)"
+   }
   },
   {
    "n": 2,
-   "texto": "A CLASSE DO MALHADOR (Comum). Dá: o Malho Quente (cada bloco seguido na mesma obra esquenta; a obra que fecha quente ganha prumo), o Olho de Oficina (lê a categoria e a durabilidade da peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um povoado, o conserto rende metade e o Malho não esquenta. Recusada, a oferta volta em 28 dias.",
-   "cod": "a",
-   "opcao": "aceita o Malhador"
-  },
-  {
-   "n": 3,
-   "texto": "OS DOIS PEDIDOS DE CONFIANÇA. Filipa: guardar um segredo que ela lhe confia e trazê-lo de volta na hora certa (até o Dia 248; 25 de prata). Inácio: ir ver como estão as coisas no ossário da Cripta dos Vericor (até o Dia 193; 25 de prata; é uma masmorra).",
-   "cod": "a",
-   "opcao": "aceita os dois"
-  },
-  {
-   "n": 4,
-   "texto": "O QUE VEM (Dia 165, 467 de prata). Do teto das ferramentas (385) sobram 99: duas obras. Saíram seis Incomuns, nenhuma Rara; a melhor ficou a 2 da Rara. O dom novo, o Fogo Guardado, dá prumo +5 numa obra por dia (mais efeitos na peça, não a categoria). Castro do Sal fica a 3 blocos.",
-   "cod": "livre",
-   "opcao": "a, c e depois b: primeiro as duas ferramentas que o teto cobre, depois uma leva nova para vender, depois Castro do Sal atrás de Ofélia"
+   "texto": "CASTRO DO SAL E O SEGREDO DE FILIPA. Filipa lhe confiou o segredo do avô e pediu que lhe trouxesse primeiro o que ouvir de Ofélia. Quando Ferord for a Castro do Sal:",
+   "opcoes": {
+    "a": "vai sozinho; Filipa volta a Pedra Velha, à forja da casa, e ele leva a ela o que ouvir",
+    "b": "leva Filipa junto (ela nunca foi; ouve com ele; a estrada de 3 blocos tem assalto às vezes)"
+   }
   }
  ],
- "notas": [
-  "Turno 36 (respostas do jogador, Dia 165): 1a (Percepção 53; a Força recusada pela metade; o jogador mandou o ponto livre à Sorte: 39 — ainda abaixo de 40, o achado não vale), 2a (o Malhador aceito), 3a (aceita os dois pedidos de confiança: o segredo de Filipa até o Dia 248 e o ossário de Inácio, cripta_dos_vericor_9, até o Dia 193; a cena da confiança vem no turno 36, o Mestre julga com classe.py missao cumpre), 4 livre: as duas ferramentas que o teto cobre (sobram 99), depois uma leva nova para vender, depois Castro do Sal atrás de Ofélia. O jogador perguntou o que pesa na forja: a Lei do Valor soma 2d20 + maestria + Afinidade ÷ 10 (sem a subida) + oficina + preparo + matéria + ferramentas; os três do caminho (Força, Vigor, Percepção) recebem os pontos de nível; a Sorte dá o achado na coleta e no tesouro (acima de 40). Dizer isso ao jogador."
- ]
+ "respondidas": [],
+ "notas": []
 }

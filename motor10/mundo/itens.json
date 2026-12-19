@@ -1,5 +1,5 @@
 {
- "seq": 888,
+ "seq": 890,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -17373,8 +17373,62 @@
    "teto_efeitos": 4,
    "id": "i0888",
    "uso": null
+  },
+  "i0889": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 1,
+   "nome": "Oitava Tenaz de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 165: Ferord forjou em Ribeira da Névoa (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80) (com o prumo 5, contam 9): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 165: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 165,
+   "teto_efeitos": 4,
+   "id": "i0889",
+   "uso": null
+  },
+  "i0890": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Sétimo Martelo de Forja de Ferord",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "prumo"
+    }
+   ],
+   "historia": [
+    "Dia 166: Ferord forjou em Ribeira da Névoa (a soma: 64; a obra era de matéria Incomum); faltaram 16 para a Rara (80) (com o prumo 5, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 166: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+   ],
+   "dono": "eu",
+   "onde": null,
+   "feito_por": "eu",
+   "dia": 166,
+   "teto_efeitos": 4,
+   "id": "i0890",
+   "uso": null
   }
  },
- "oseq": 40,
+ "oseq": 42,
  "obras": {}
 }

@@ -1,0 +1,5 @@
+início (o turno 36): Dia 165, bloco 2, ribeira_da_nevoa · 467 de prata · o teto que sobra: 99
+Dia 165 → 166: ribeira_da_nevoa · prata 467 → 426 · nível 12 (30 de 100) · forja 342 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+AS OBRAS:
+  Dia 165: tenaz (a matéria 38; gasto 38 de 99) → i0889, Oitava Tenaz de Ferord (Incomum) · efeitos ['prumo'] · livres None
+PAROU: o teto de 99: já foram 38, e a martelo pediria 62

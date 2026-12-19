@@ -4413,21 +4413,6 @@
   }
  },
  "missoes": {
-  "m0039": {
-   "de": "gilela",
-   "onde": "vale_do_corvo",
-   "tipo": "limpar",
-   "alvo": "goblin",
-   "n": 1,
-   "paga": 356,
-   "prazo": 105,
-   "frente": "f02",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 78,
-   "cat": 1,
-   "nome_alvo": "a horda da toca do Souto das Águas"
-  },
   "m0042": {
    "de": "gilela",
    "onde": "vale_do_corvo",
@@ -4458,21 +4443,6 @@
    "cat": 0,
    "nome_alvo": "a falta de sal de Castro Branco"
   },
-  "m0044": {
-   "de": "gilela",
-   "onde": "vale_do_corvo",
-   "tipo": "matar",
-   "alvo": "casa:c_astolan",
-   "n": 1,
-   "paga": 260,
-   "prazo": 106,
-   "frente": "f05",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 92,
-   "cat": 2,
-   "nome_alvo": "a ambição dos Astolan"
-  },
   "m0045": {
    "de": "alba",
    "onde": "vale_do_corvo",
@@ -4487,21 +4457,6 @@
    "desde": 92,
    "cat": 0,
    "nome_alvo": "a seca de Pedra Verde"
-  },
-  "m0046": {
-   "de": "mateus",
-   "onde": "castro_real",
-   "tipo": "escolta",
-   "alvo": "coval_do_vento",
-   "n": 1,
-   "paga": 15,
-   "prazo": 106,
-   "frente": null,
-   "estado": "venceu",
-   "quem": null,
-   "desde": 92,
-   "cat": 0,
-   "quem_vai": "mateus"
   },
   "m0047": {
    "de": "orlando",
@@ -10479,6 +10434,22 @@
     "ribeira_do_lobo": [
      165,
      3
+    ],
+    "varzea_da_nevoa": [
+     166,
+     4
+    ],
+    "coval_do_vento": [
+     166,
+     4
+    ],
+    "pinhal_do_ferro": [
+     166,
+     4
+    ],
+    "penha_das_rosas": [
+     167,
+     5
     ]
    },
    "janela": false
@@ -10548,6 +10519,14 @@
     "castro_real": [
      165,
      3
+    ],
+    "coval_do_vento": [
+     166,
+     4
+    ],
+    "penha_das_rosas": [
+     166,
+     4
     ]
    },
    "janela": false
@@ -10617,6 +10596,14 @@
     "ribeira_do_lobo": [
      165,
      3
+    ],
+    "ermida_verde": [
+     166,
+     4
+    ],
+    "pinhal_do_ferro": [
+     166,
+     4
     ]
    },
    "janela": false
@@ -10662,6 +10649,30 @@
     "castro_do_sal": [
      165,
      3
+    ],
+    "pedra_velha": [
+     166,
+     4
+    ],
+    "pedra_verde": [
+     166,
+     4
+    ],
+    "souto_negro": [
+     167,
+     5
+    ],
+    "varzea_brava": [
+     167,
+     5
+    ],
+    "ponte_da_cruz": [
+     167,
+     5
+    ],
+    "ribeira_do_lobo": [
+     167,
+     5
     ]
    },
    "janela": false
@@ -10694,6 +10705,42 @@
     "castro_do_sal": [
      165,
      1
+    ],
+    "souto_negro": [
+     166,
+     2
+    ],
+    "varzea_brava": [
+     166,
+     2
+    ],
+    "varzea_da_nevoa": [
+     166,
+     2
+    ],
+    "coval_do_vento": [
+     166,
+     2
+    ],
+    "vale_do_corvo": [
+     166,
+     2
+    ],
+    "pedra_verde": [
+     166,
+     2
+    ],
+    "ponte_da_cruz": [
+     167,
+     3
+    ],
+    "penha_das_rosas": [
+     167,
+     3
+    ],
+    "ribeira_do_lobo": [
+     167,
+     3
     ]
    },
    "janela": false,
@@ -10715,6 +10762,30 @@
     "coval_do_vento": [
      165,
      0
+    ],
+    "penha_das_rosas": [
+     166,
+     1
+    ],
+    "varzea_da_nevoa": [
+     166,
+     1
+    ],
+    "castro_real": [
+     166,
+     1
+    ],
+    "vale_do_corvo": [
+     167,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     167,
+     2
+    ],
+    "castro_branco": [
+     167,
+     2
     ]
    },
    "janela": false

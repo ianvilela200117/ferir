@@ -1,0 +1,10 @@
+início (o turno 36): Dia 166, bloco 2, ribeira_da_nevoa · 426 de prata · o teto que sobra: 62
+Dia 166 → 167: ribeira_da_nevoa · prata 426 → 361 · nível 12 (40 de 100) · forja 345 · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+    notícia: - Dia 167 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+    rival em ribeira_da_nevoa: Ernesto vende o que caçou
+    rival em ribeira_da_nevoa: Ernesto volta para casa
+    rival em ribeira_da_nevoa: Salvador vende o que caçou
+    rival em ribeira_da_nevoa: Salvador volta para casa
+AS OBRAS:
+  Dia 166: martelo (a matéria 62; gasto 62 de 62) → i0890, Sétimo Martelo de Forja de Ferord (Incomum) · efeitos ['prumo'] · livres None
+PAROU: None
