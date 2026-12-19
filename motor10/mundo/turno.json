@@ -1,5 +1,5 @@
 {
- "n": 43,
+ "n": 44,
  "aberto": {
   "dia": 183,
   "bloco": 4
@@ -10,38 +10,86 @@
  "perguntas": [
   {
    "n": 1,
-   "texto": "A BUILD, OS PONTOS: de onde vêm os pontos para gastar nas árvores?",
+   "texto": "Que povo? (o povo muda os atributos e dá os traços)",
    "opcoes": {
-    "a": "do nível: 1 ponto por nível, gasto na árvore de qualquer caminho em que você tenha mão",
-    "b": "do uso: cada grau de mão num caminho (Aprendiz, Treinado, Mestre...) dá pontos só para a árvore daquele caminho",
-    "c": "os dois: o nível dá 1 ponto livre, e a mão dá pontos só da própria árvore (o Mestre recomenda: você escolhe e o que você faz também conta)"
-   }
+    "a": "humano",
+    "b": "anão",
+    "c": "elfo",
+    "d": "meio-orc",
+    "e": "pequenino",
+    "f": "gnomo"
+   },
+   "cria": "povo"
   },
   {
    "n": 2,
-   "texto": "A BUILD, A FORMA: como as habilidades se organizam?",
+   "texto": "Que berço? (a família onde você nasce: `cria.py ofertas` conta cada uma)",
    "opcoes": {
-    "a": "uma árvore por caminho (17), três ramos em cada, uma forquilha (dois nós, só um) no meio de cada ramo, um selo no topo e os cruzamentos entre duas árvores (o Mestre recomenda)",
-    "b": "seis grandes escolas que juntam caminhos (menos árvores, mais fundas)",
-    "c": "uma teia só, estilo constelação: anda-se de nó vizinho em nó vizinho, e os caminhos são regiões da teia"
-   }
+    "a": "da casa dos Neiva, Fernão (ferreiro) em Castro Real; parentes vivos: Branca, Danano",
+    "b": "da casa dos Moleiro, Serafina (caçador) em Castro Real; parentes vivos: Genoveva",
+    "c": "da casa dos Godinho, Osoro (guarda) em Vale do Corvo",
+    "d": "da casa dos Pardo, Fausto (mercador) em Vale do Corvo",
+    "e": "criado no santuário por Zeno (sacerdote) em Ribeira da Névoa",
+    "f": "da casa dos Terigar, Orlando (senhor) em Várzea Brava; parentes vivos: Dalva"
+   },
+   "cria": "berco"
   },
   {
    "n": 3,
-   "texto": "A BUILD, AS VAGAS: hoje cabem 6 habilidades por pessoa. E na build?",
+   "texto": "Que inclinação? (o caminho em que o dado do talento rola duas vezes)",
    "opcoes": {
-    "a": "6 vagas para as ativas (o que se usa na luta e na bancada); os nós passivos da árvore não ocupam vaga",
-    "b": "as vagas crescem com o nível: 4 no começo, +1 a cada 10 níveis",
-    "c": "sem vaga: o limite é só o ponto"
-   }
+    "a": "fio",
+    "b": "haste",
+    "c": "peso",
+    "d": "tiro",
+    "e": "forja",
+    "f": "couro",
+    "g": "caça",
+    "h": "coleta",
+    "i": "comércio",
+    "j": "cura",
+    "k": "alquimia",
+    "l": "encanto",
+    "m": "manha",
+    "n": "arcano",
+    "o": "fé",
+    "p": "verde",
+    "q": "pacto"
+   },
+   "cria": "inclinacao"
   },
   {
    "n": 4,
-   "texto": "A BUILD, REFAZER: a escolha da forquilha pode ser desfeita?",
+   "texto": "Se humano, a segunda inclinação? (outro caminho; quem não é humano responde \"r\")",
    "opcoes": {
-    "a": "nunca: a escolha é para a vida (o mundo duro)",
-    "b": "com um mestre do caminho, dias de treino e prata; o nó desfeito perde as marcas",
-    "c": "livre, fora da luta"
+    "a": "fio",
+    "b": "haste",
+    "c": "peso",
+    "d": "tiro",
+    "e": "forja",
+    "f": "couro",
+    "g": "caça",
+    "h": "coleta",
+    "i": "comércio",
+    "j": "cura",
+    "k": "alquimia",
+    "l": "encanto",
+    "m": "manha",
+    "n": "arcano",
+    "o": "fé",
+    "p": "verde",
+    "q": "pacto",
+    "r": "nenhuma"
+   },
+   "cria": "inclinacao2"
+  },
+  {
+   "n": 5,
+   "texto": "O PESO DOS ATRIBUTOS NA LUTA. Fora da luta o peso novo já vale (5 + (atributo − 50) ÷ 5 e os d4). Dentro dela, o banco mediu: com o bônus dobrado, 11 metas caem (a magia: mais Mana e Conjuração para quem tem Afinidade alta; o homem perde do bicho do mesmo degrau, 38% em vez de 40 a 60%); com os d4 também, 23 caem (as lutas contra bicho acabam em 2 rodadas). Até você dizer, a luta segue a de antes.",
+   "opcoes": {
+    "a": "a luta fica a de antes; a força na luta vem da build (o banco da build passa inteiro)",
+    "b": "o bônus dobrado entra na luta, sem os d4, e o Mestre reafina a magia e o bicho até as metas passarem de novo (o Mestre recomenda: é o seu 'em tudo', com equilíbrio)",
+    "c": "o bônus dobrado e os d4 entram na luta como estão; as metas mudam com a sua palavra (os bichos e os magos ficam bem mais fortes)"
    }
   }
  ],
