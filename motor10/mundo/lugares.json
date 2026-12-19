@@ -716,14 +716,14 @@
    "metal:0": 52,
    "couro:0": 46,
    "osso:0": 14,
-   "madeira:0": 67,
+   "madeira:0": 123,
    "erva:0": 33,
    "metal:1": 15,
    "couro:1": 6,
    "osso:1": 3,
    "madeira:1": 17,
    "erva:1": 8,
-   "prata": 44,
+   "prata": 219,
    "tocha": 34
   },
   "x": 0.76,
@@ -2084,7 +2084,7 @@
     "fechadura": 2
    }
   },
-  "alarme": 0,
+  "alarme": 1,
   "vagantes": {
    "esqueleto": 0,
    "corpo-seco": 1
@@ -2111,13 +2111,28 @@
   "masmorra": "cripta_dos_vericor",
   "nivel": 1,
   "em": "na escada",
-  "estoque": {},
+  "estoque": {
+   "couro:0": 2,
+   "osso:0": 1,
+   "comida": 3,
+   "metal:1": 7,
+   "tocha": 3,
+   "prata": 258
+  },
   "vizinhos": [
    "cripta_dos_vericor_2",
    "cripta_dos_vericor_4"
   ],
   "bichos": {
    "esqueleto": 3
+  },
+  "do_morto": {
+   "couro:0": 2,
+   "osso:0": 1,
+   "comida": 3,
+   "metal:1": 7,
+   "tocha": 3,
+   "prata": 258
   }
  },
  "cripta_dos_vericor_2": {

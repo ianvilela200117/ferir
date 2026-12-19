@@ -1,5 +1,5 @@
 {
- "r": 2,
+ "r": 3,
  "L": [
   {
    "nome": "Ferord",
@@ -217,7 +217,7 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "caido",
+   "estado": "morto",
    "feridas": [
     [
      "braços",
@@ -237,27 +237,14 @@
    ],
    "morte": [
     0,
-    1
+    3
    ],
    "agressor": "esqueleto 2",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
-   "golpeado": [
-    [
-     "esqueleto 3",
-     false
-    ],
-    [
-     "esqueleto 1",
-     false
-    ],
-    [
-     "esqueleto 2",
-     false
-    ]
-   ],
+   "golpeado": [],
    "ini": 22,
    "pv_visto": 49,
    "veneno": null,
@@ -359,7 +346,6 @@
    ],
    "levou": 6,
    "golpeou_t": true,
-   "_restam": 0,
    "classe_golpes": 2,
    "_hg": {
     "mais": 0,
@@ -394,7 +380,7 @@
    "agil_b": 6,
    "forca_b": 7,
    "dormem": [],
-   "pv": 105,
+   "pv": -130,
    "fol": 5,
    "arma": {
     "nome": "Martelo de Filipa",
@@ -568,7 +554,7 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "pe",
+   "estado": "morto",
    "feridas": [
     [
      "braços",
@@ -601,7 +587,7 @@
      false
     ]
    ],
-   "ini": 18,
+   "ini": 43,
    "pv_visto": 105,
    "veneno": null,
    "agarrado": null,
@@ -671,7 +657,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 2,
+   "sangue_r": 3,
    "estanca": [
     0,
     -1
@@ -689,7 +675,7 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 3,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
@@ -697,7 +683,6 @@
    "guarda": null,
    "controla": true,
    "golpeou_t": true,
-   "_restam": 0,
    "classe_golpes": 3,
    "_hg": {
     "mais": 0,
@@ -715,7 +700,7 @@
    "feriram": [
     "esqueleto 1"
    ],
-   "levou": 1,
+   "levou": 3,
    "moral_r": [
     2,
     "metade_caiu"
@@ -884,17 +869,8 @@
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
-   "golpeado": [
-    [
-     "Ferord",
-     false
-    ],
-    [
-     "Filipa",
-     false
-    ]
-   ],
-   "ini": 18,
+   "golpeado": [],
+   "ini": 66,
    "pv_visto": 121,
    "veneno": null,
    "agarrado": null,
@@ -937,7 +913,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 2,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -966,7 +942,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 2,
+   "sangue_r": 3,
    "estanca": [
     0,
     -1
@@ -990,7 +966,6 @@
    "calejo": 0,
    "canaliza": null,
    "golpeou_t": true,
-   "_restam": 1,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -1169,7 +1144,7 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 15,
+   "ini": 30,
    "pv_visto": 121,
    "veneno": null,
    "agarrado": null,
@@ -1265,7 +1240,6 @@
    "calejo": 0,
    "canaliza": null,
    "golpeou_t": true,
-   "_restam": 1,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -1443,7 +1417,7 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 19,
+   "ini": 50,
    "pv_visto": 121,
    "veneno": null,
    "agarrado": null,
@@ -1539,7 +1513,6 @@
    "calejo": 0,
    "canaliza": null,
    "golpeou_t": true,
-   "_restam": 1,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -1565,7 +1538,7 @@
    "cat": 1,
    "nome": "Martelo Incomum de Ferord",
    "dur": [
-    18,
+    17,
     20
    ],
    "efeitos": [
@@ -1611,7 +1584,7 @@
    "cat": 1,
    "nome": "Malha de Ferord",
    "dur": [
-    15,
+    14,
     20
    ],
    "efeitos": [],
@@ -1638,7 +1611,7 @@
    "cat": 0,
    "nome": "Elmo de Malha de Ferord",
    "dur": [
-    8,
+    7,
     10
    ],
    "efeitos": [
@@ -1673,7 +1646,7 @@
    "cat": 0,
    "nome": "Martelo de Filipa",
    "dur": [
-    8,
+    7,
     10
    ],
    "efeitos": [],
@@ -1709,7 +1682,7 @@
    "cat": 0,
    "nome": "Armadura de couro de Filipa",
    "dur": [
-    9,
+    7,
     10
    ],
    "efeitos": [],
@@ -1731,7 +1704,7 @@
    "cat": 1,
    "nome": "espada Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -1766,7 +1739,7 @@
    "cat": 1,
    "nome": "escudo Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -1781,7 +1754,7 @@
    "cat": 1,
    "nome": "espada Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -1831,7 +1804,7 @@
    "cat": 1,
    "nome": "espada Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -1880,21 +1853,16 @@
  "lugar": {},
  "tempo": [],
  "log": [
-  "  esqueleto 2 golpeia Ferord: 70 contra 23,5, CRÍTICO, braços: 48 (1/125)",
-  "    a armadura de Ferord devolve 7 em esqueleto 2 (114/121)",
-  "    FERIDA em Ferord, braços: −2 no acerto",
-  "    Ferord FRAQUEJA (por um fio: 24 contra 26)",
-  "  esqueleto 2 golpeia Ferord: 44 contra 23,5, tronco: 20 (0/125)",
-  "    ▼ Ferord CAI",
-  "    Filipa FRAQUEJA (metade dos seus caiu: 11 contra 26)"
+  "— RODADA 3 —",
+  "  esqueleto 1 golpeia Filipa: 47 contra 29, tronco: 23 (82/152)",
+  "  esqueleto 1 golpeia Filipa: 45 contra 29, cabeça: 212 (0/152)",
+  "    ☠ Filipa MORRE",
+  "  ☠ Ferord não resiste aos ferimentos"
  ],
  "paradas": [
-  "Ferord levou uma ferida (braços)",
-  "Ferord fraquejou (por um fio): seguir lutando assim, recuar ou render-se (`Ferord: render`) é escolha sua",
-  "Ferord caiu",
-  "Filipa fraquejou (metade dos seus caiu): seguir lutando assim, recuar ou render-se (`Filipa: render`) é escolha sua"
+  "Filipa morreu"
  ],
- "fim": null,
+ "fim": "B",
  "ordens": {
   "Ferord": {
    "acao": "atacar",
@@ -1923,9 +1891,9 @@
  ],
  "sem_dano": 0,
  "sem_parada": 0,
- "dano_r": 1.595755980861244,
+ "dano_r": 1.5460526315789473,
  "houve_parada": true,
- "fechada": 2,
+ "fechada": 3,
  "avisos": [
   "Filipa está sem proteção em: cabeça"
  ],
@@ -1940,5 +1908,6 @@
   "B": 4
  },
  "masmorra": "cripta_dos_vericor",
- "mundo": true
+ "mundo": true,
+ "luta_fechada": true
 }

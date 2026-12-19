@@ -1,0 +1,25 @@
+— RODADA 3 —
+  esqueleto 1 golpeia Filipa: 47 contra 29, tronco: 23 (82/152)
+  esqueleto 1 golpeia Filipa: 45 contra 29, cabeça: 212 (0/152)
+    ☠ Filipa MORRE
+  ☠ Ferord não resiste aos ferimentos
+
+RODADA 3 · tempo limpo
+A CASA:
+  Ferord                 MORREU   PV    0/125  fôlego  6/12 casa   0 · feridas: braços · fraquejou
+  Filipa                 MORREU   PV    0/152  fôlego  5/13 casa   0 · feridas: braços · fraquejou
+O OUTRO LADO:
+  esqueleto 1            de pé    PV   73/121  fôlego 11/11 casa   1 · feridas: tronco
+  esqueleto 2            de pé    PV  114/121  fôlego 11/11 casa   1
+  esqueleto 3            de pé    PV  115/121  fôlego 11/11 casa   1
+PAROU PORQUE: Filipa morreu
+
+FIM: o outro lado fica com o campo, em 3 rodadas · morreram: Ferord, Filipa · feridas: Ferord (braços); Filipa (braços); esqueleto 1 (tronco)
+A LUTA VOLTOU AO ESTADO:
+  Ferord: MORREU, 1 ferida nova
+  Filipa: MORREU, 1 ferida nova
+
+Ferord morreu na escada: o que levava fica ali, com o corpo.
+Filipa morreu na escada: o que levava fica ali, com o corpo.
+Ferord morreu na escada. A descida acaba aqui (quem ia junto sai sozinho: cena do Mestre).
+Dia 183, entardecer (16h) · outono · Ferord morreu no Dia 183, na escada

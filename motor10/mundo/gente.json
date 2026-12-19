@@ -10658,15 +10658,22 @@
    "martelo": 40,
    "manha": 1
   },
-  "moedas": 175,
+  "moedas": 0,
   "corpo": {
    "fome": 1,
    "sono": 2,
    "cansaco": 2
   },
-  "pv": 152,
-  "feridas": [],
-  "estado": "vivo",
+  "pv": 0,
+  "feridas": [
+   {
+    "parte": "braços",
+    "grave": false,
+    "dia": 183,
+    "repouso": 0
+   }
+  ],
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "peso": 40,
@@ -10694,9 +10701,6 @@
     183,
     10
    ],
-   "masmorra": {
-    "de": "eu"
-   },
    "desceu": [
     "cripta_dos_vericor"
    ],
@@ -10710,9 +10714,7 @@
     }
    }
   },
-  "carga": {
-   "madeira:0": 56
-  },
+  "carga": {},
   "talento": {
    "arcano": -1
   },
@@ -10844,6 +10846,20 @@
    "Percepção": 24,
    "Sabedoria": 24,
    "Inteligência": 2
+  },
+  "funda": 1,
+  "morte": {
+   "dia": 183,
+   "bloco": 4,
+   "onde": "castro_branco",
+   "prata": 175,
+   "carga": {
+    "madeira:0": 56
+   },
+   "vestia": [
+    "i0455",
+    "i0456"
+   ]
   }
  },
  "berareu": {
@@ -21666,15 +21682,22 @@
    "coleta": 61,
    "manha": 1
   },
-  "moedas": 258,
+  "moedas": 0,
   "corpo": {
    "fome": 1,
    "sono": 2,
    "cansaco": 2
   },
-  "pv": 125,
-  "feridas": [],
-  "estado": "vivo",
+  "pv": 0,
+  "feridas": [
+   {
+    "parte": "braços",
+    "grave": false,
+    "dia": 183,
+    "repouso": 0
+   }
+  ],
+  "estado": "morto",
   "marca": {
    "prep_receita": 2,
    "talento_base": {
@@ -21794,9 +21817,10 @@
     "colheitas": 22,
     "saidas_ermo": 1,
     "servicos": 3,
-    "lutas": 1
+    "lutas": 1,
+    "descidas": 1
    },
-   "vistos_ev": 14680,
+   "vistos_ev": 14699,
    "ofertas": {},
    "missoes": {
     "inacio": {
@@ -21824,54 +21848,7 @@
    "segredos": [
     "caminho:forja"
    ],
-   "masmorra": {
-    "masmorra": "cripta_dos_vericor",
-    "sala": "cripta_dos_vericor_1",
-    "casa": "castro_branco",
-    "com": [
-     "filipa"
-    ],
-    "ordem": [
-     "eu",
-     "filipa"
-    ],
-    "lances": 0,
-    "blocos": 1,
-    "luz": {
-     "tipo": "tocha",
-     "quem": "eu"
-    },
-    "fase": "luta",
-    "luta": "lutas/masm_eu_d183b4_1_luta.json",
-    "lutas": 1,
-    "caminho": [
-     "cripta_dos_vericor_1"
-    ],
-    "encontro": {
-     "sala": "cripta_dos_vericor_1",
-     "onde": "cripta_dos_vericor_1",
-     "n": {
-      "esqueleto": 3
-     },
-     "chefe": null,
-     "dragao": null,
-     "viu": "eles",
-     "surpresa": "A",
-     "inicio": "perto",
-     "ouviu": false,
-     "vem": true,
-     "chegou": {
-      "esqueleto": 3
-     },
-     "chefe_nome": null,
-     "dragao_nome": null
-    },
-    "armadilha": null,
-    "dia": 183,
-    "treino": [],
-    "barulho": false,
-    "anterior": null
-   },
+   "masmorra": null,
    "desceu": [
     "cripta_dos_vericor"
    ],
@@ -21885,13 +21862,7 @@
     }
    }
   },
-  "carga": {
-   "couro:0": 2,
-   "osso:0": 1,
-   "comida": 3,
-   "metal:1": 7,
-   "tocha": 3
-  },
+  "carga": {},
   "jogador": true,
   "talento": {
    "fio": 2,
@@ -21975,6 +21946,25 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "funda": 1,
+  "morte": {
+   "dia": 183,
+   "bloco": 4,
+   "onde": "cripta_dos_vericor_1",
+   "prata": 258,
+   "carga": {
+    "couro:0": 2,
+    "osso:0": 1,
+    "comida": 3,
+    "metal:1": 7,
+    "tocha": 3
+   },
+   "vestia": [
+    "i0677",
+    "i0731",
+    "i0753"
+   ]
   }
  },
  "salvador": {

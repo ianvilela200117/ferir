@@ -8205,31 +8205,37 @@
    "cat": 0,
    "nome": "Martelo de Filipa",
    "dur": [
-    10,
+    7,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "filipa",
-   "onde": null,
+   "historia": [
+    "Dia 183: ficou com o corpo de Filipa em Castro Branco"
+   ],
+   "dono": null,
+   "onde": "castro_branco",
    "familia": "martelo",
    "id": "i0455",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "filipa"
   },
   "i0456": {
    "tipo": "armadura",
    "cat": 0,
    "nome": "Armadura de couro de Filipa",
    "dur": [
-    10,
+    7,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "filipa",
-   "onde": null,
+   "historia": [
+    "Dia 183: ficou com o corpo de Filipa em Castro Branco"
+   ],
+   "dono": null,
+   "onde": "castro_branco",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -8237,7 +8243,9 @@
     "pernas"
    ],
    "id": "i0456",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "filipa"
   },
   "i0457": {
    "tipo": "arma",
@@ -12803,10 +12811,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 1: da casa dos Dorneles"
+    "Dia 1: da casa dos Dorneles",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -12814,7 +12823,9 @@
     "pernas"
    ],
    "id": "i0659",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0660": {
    "tipo": "armadura",
@@ -12827,10 +12838,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 1: Ferord forjou em Pedra Velha"
+    "Dia 1: Ferord forjou em Pedra Velha",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "malha",
    "cobre": [
     "cabeça"
@@ -12838,7 +12850,9 @@
    "feito_por": "eu",
    "dia": 1,
    "id": "i0660",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0661": {
    "tipo": "arma",
@@ -13130,7 +13144,7 @@
    "cat": 1,
    "nome": "Martelo Incomum de Ferord",
    "dur": [
-    18,
+    17,
     20
    ],
    "efeitos": [
@@ -13142,15 +13156,18 @@
    "historia": [
     "Dia 18: Ferord forjou em Pedra Velha",
     "Dia 24: pela regra nova da obra-prima (REGRAS 7.15), a obra que passou por 40 é obra-prima; o Incomum leva 1 efeito",
-    "Dia 25: Ferord deu à peça de obra-prima o efeito: o 19 também é crítico"
+    "Dia 25: Ferord deu à peça de obra-prima o efeito: o 19 também é crítico",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "familia": "martelo",
    "feito_por": "eu",
    "dia": 18,
    "id": "i0677",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0678": {
    "tipo": "armadura",
@@ -13251,14 +13268,17 @@
    ],
    "historia": [
     "Dia 24: Ferord forjou em Pedra Velha; OBRA-PRIMA: passou por 17, 1 efeito por escolher",
-    "Dia 24: Ferord deu à peça de obra-prima o efeito: +1 no teste do ofício dela"
+    "Dia 24: Ferord deu à peça de obra-prima o efeito: +1 no teste do ofício dela",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 24,
    "id": "i0682",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0683": {
    "tipo": "ferramenta",
@@ -13429,14 +13449,17 @@
    "efeitos": [],
    "historia": [
     "Dia 34: Ferord forjou em Pedra Velha (a soma: 62; a obra era de matéria Incomum)",
-    "Dia 157: Ferord deu o martelo de forja a Filipa, para a forja da casa"
+    "Dia 157: Ferord deu o martelo de forja a Filipa, para a forja da casa",
+    "Dia 183: ficou com o corpo de Filipa em Castro Branco"
    ],
-   "dono": "filipa",
-   "onde": null,
+   "dono": null,
+   "onde": "castro_branco",
    "feito_por": "eu",
    "dia": 34,
    "id": "i0691",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "filipa"
   },
   "i0692": {
    "tipo": "arma",
@@ -13623,15 +13646,18 @@
    ],
    "historia": [
     "Dia 39: Ferord forjou em Pedra Velha (a soma: 43; a obra era de matéria Incomum); faltaram 12 para a Incomum (55): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 39: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)"
+    "Dia 39: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 39,
    "teto_efeitos": 2,
    "id": "i0701",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0702": {
    "tipo": "arma",
@@ -13849,15 +13875,18 @@
    ],
    "efeitos": [],
    "historia": [
-    "Dia 45: Ferord forjou em Pedra Velha (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+    "Dia 45: Ferord forjou em Pedra Velha (a soma: 58; a obra era de matéria Incomum); faltaram 22 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 45,
    "teto_efeitos": 4,
    "id": "i0713",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0714": {
    "tipo": "arma",
@@ -14183,16 +14212,17 @@
    "cat": 1,
    "nome": "Malha de Ferord",
    "dur": [
-    16,
+    14,
     20
    ],
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 58: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+    "Dia 58: Ferord forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -14203,7 +14233,9 @@
    "dia": 58,
    "teto_efeitos": 4,
    "id": "i0731",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0733": {
    "tipo": "arma",
@@ -14612,7 +14644,7 @@
    "cat": 0,
    "nome": "Elmo de Malha de Ferord",
    "dur": [
-    8,
+    7,
     10
    ],
    "efeitos": [
@@ -14628,10 +14660,11 @@
    "historia": [
     "Dia 74: Ferord forjou em Vale do Corvo (a soma: 51; a obra era de matéria Incomum); faltaram 4 para a Incomum (55): colada, 3 da faixa, 0 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2), e 1 cheio (o número da categoria de cima num efeito de número)",
     "Dia 79: Ferord deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)",
-    "Dia 79: Ferord deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%"
+    "Dia 79: Ferord deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "malha",
    "cobre": [
     "cabeça"
@@ -14640,7 +14673,9 @@
    "dia": 74,
    "teto_efeitos": 2,
    "id": "i0753",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0754": {
    "tipo": "arma",
@@ -16771,15 +16806,18 @@
    "historia": [
     "Dia 153: Ferord forjou em Ribeira da Névoa (a soma: 69; a obra era de matéria Incomum); faltaram 11 para a Rara (80): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
     "Dia 153: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 157: Ferord deu a tenaz a Filipa, para a forja da casa"
+    "Dia 157: Ferord deu a tenaz a Filipa, para a forja da casa",
+    "Dia 183: ficou com o corpo de Filipa em Castro Branco"
    ],
-   "dono": "filipa",
-   "onde": null,
+   "dono": null,
+   "onde": "castro_branco",
    "feito_por": "eu",
    "dia": 153,
    "teto_efeitos": 4,
    "id": "i0860",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "filipa"
   },
   "i0861": {
    "tipo": "ferramenta",
@@ -16793,15 +16831,18 @@
    ],
    "efeitos": [],
    "historia": [
-    "Dia 154: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 1, contam 24): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+    "Dia 154: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 1, contam 24): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 154,
    "teto_efeitos": 4,
    "id": "i0861",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0862": {
    "tipo": "arma",
@@ -16954,15 +16995,18 @@
    ],
    "historia": [
     "Dia 155: Ferord forjou em Ribeira da Névoa (a soma: 70; a obra era de matéria Incomum); faltaram 10 para a Rara (80) (com o prumo 1, contam 9): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 155: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 155: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 155,
    "teto_efeitos": 4,
    "id": "i0869",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0870": {
    "tipo": "ferramenta",
@@ -16981,15 +17025,18 @@
    ],
    "historia": [
     "Dia 156: Ferord forjou em Ribeira da Névoa (a soma: 65; a obra era de matéria Incomum); faltaram 15 para a Rara (80) (com o prumo 1, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 156: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 156: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 156,
    "teto_efeitos": 4,
    "id": "i0870",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0871": {
    "tipo": "escrito",
@@ -17088,15 +17135,18 @@
    ],
    "efeitos": [],
    "historia": [
-    "Dia 159: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 2, contam 23): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+    "Dia 159: Ferord forjou em Ribeira da Névoa (a soma: 55; a obra era de matéria Incomum); faltaram 25 para a Rara (80) (com o prumo 2, contam 23): o terço de baixo, 0 da faixa, 0 dos 20 = 0: nenhum efeito",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 159,
    "teto_efeitos": 4,
    "id": "i0876",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0877": {
    "tipo": "ferramenta",
@@ -17119,15 +17169,18 @@
    "historia": [
     "Dia 160: Ferord forjou em Ribeira da Névoa (a soma: 72; a obra era de matéria Incomum); faltaram 8 para a Rara (80) (com o prumo 2, contam 6): o terço de cima, 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
     "Dia 160: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
-    "Dia 160: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)"
+    "Dia 160: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 160,
    "teto_efeitos": 4,
    "id": "i0877",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0878": {
    "tipo": "ferramenta",
@@ -17154,15 +17207,18 @@
     "Dia 161: Ferord forjou em Ribeira da Névoa (a soma: 75; a obra era de matéria Incomum); faltaram 5 para a Rara (80) (com o prumo 2, contam 3): colada, 3 da faixa, 0 dos 20 = 3: 3 efeitos por escolher",
     "Dia 161: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
     "Dia 161: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
-    "Dia 161: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)"
+    "Dia 161: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 161,
    "teto_efeitos": 4,
    "id": "i0878",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0879": {
    "tipo": "arma",
@@ -17345,15 +17401,18 @@
    ],
    "historia": [
     "Dia 162: Ferord forjou em Ribeira da Névoa (a soma: 68; a obra era de matéria Incomum); faltaram 12 para a Rara (80) (com o prumo 2, contam 10): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 162: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 162: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 162,
    "teto_efeitos": 4,
    "id": "i0886",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0887": {
    "tipo": "ferramenta",
@@ -17372,15 +17431,18 @@
    ],
    "historia": [
     "Dia 163: Ferord forjou em Ribeira da Névoa (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80) (com o prumo 2, contam 16): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 163: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 163: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 163,
    "teto_efeitos": 4,
    "id": "i0887",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0888": {
    "tipo": "ferramenta",
@@ -17412,15 +17474,18 @@
     "Dia 164: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 2 a menos, só para os efeitos (no teto, até 2) (cheio: o número da categoria de cima) (pela sua receita)",
     "Dia 164: Ferord deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce) (pela sua receita)",
     "Dia 164: Ferord deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo) (pela sua receita)",
-    "Dia 165: Ferord deu à peça o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)"
+    "Dia 165: Ferord deu à peça o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 164,
    "teto_efeitos": 4,
    "id": "i0888",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0889": {
    "tipo": "ferramenta",
@@ -17439,15 +17504,18 @@
    ],
    "historia": [
     "Dia 165: Ferord forjou em Ribeira da Névoa (a soma: 66; a obra era de matéria Incomum); faltaram 14 para a Rara (80) (com o prumo 5, contam 9): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 165: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 165: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 165,
    "teto_efeitos": 4,
    "id": "i0889",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0890": {
    "tipo": "ferramenta",
@@ -17466,15 +17534,18 @@
    ],
    "historia": [
     "Dia 166: Ferord forjou em Ribeira da Névoa (a soma: 64; a obra era de matéria Incomum); faltaram 16 para a Rara (80) (com o prumo 5, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
-    "Dia 166: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)"
+    "Dia 166: Ferord deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2) (pela sua receita)",
+    "Dia 183: ficou com o corpo de Ferord na escada"
    ],
-   "dono": "eu",
-   "onde": null,
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "feito_por": "eu",
    "dia": 166,
    "teto_efeitos": 4,
    "id": "i0890",
-   "uso": null
+   "uso": null,
+   "solto": true,
+   "corpo": "eu"
   },
   "i0891": {
    "tipo": "arma",
