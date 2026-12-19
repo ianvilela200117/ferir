@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 16,
   "missao": 82,
-  "noticia": 176
+  "noticia": 178
  },
  "frentes": {
   "f01": {
@@ -4775,7 +4775,7 @@
    "paga": 10,
    "prazo": 183,
    "frente": "f09",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 155,
    "cat": 0,
@@ -4850,7 +4850,7 @@
    "paga": 265,
    "prazo": 183,
    "frente": "f07",
-   "estado": "tomada",
+   "estado": "falhou",
    "quem": "nynena",
    "desde": 169,
    "cat": 2,
@@ -10486,6 +10486,18 @@
     "castro_do_sal": [
      183,
      3
+    ],
+    "souto_negro": [
+     184,
+     4
+    ],
+    "varzea_brava": [
+     184,
+     4
+    ],
+    "pedra_verde": [
+     184,
+     4
     ]
    },
    "janela": false
@@ -10546,6 +10558,14 @@
     "penha_das_rosas": [
      183,
      3
+    ],
+    "ponte_da_cruz": [
+     184,
+     4
+    ],
+    "ribeira_do_lobo": [
+     184,
+     4
     ]
    },
    "janela": false
@@ -10562,6 +10582,22 @@
     "pedra_verde": [
      183,
      0
+    ],
+    "ponte_da_cruz": [
+     184,
+     1
+    ],
+    "ribeira_do_lobo": [
+     184,
+     1
+    ],
+    "varzea_brava": [
+     184,
+     1
+    ],
+    "castro_do_sal": [
+     184,
+     1
     ]
    },
    "janela": false
@@ -10578,6 +10614,22 @@
     "ponte_da_cruz": [
      183,
      0
+    ],
+    "ermida_verde": [
+     184,
+     1
+    ],
+    "pedra_verde": [
+     184,
+     1
+    ],
+    "varzea_brava": [
+     184,
+     1
+    ],
+    "souto_negro": [
+     184,
+     1
     ]
    },
    "janela": false
@@ -10595,6 +10647,14 @@
     "penha_das_rosas": [
      183,
      0
+    ],
+    "coval_do_vento": [
+     184,
+     1
+    ],
+    "varzea_da_nevoa": [
+     184,
+     1
     ]
    },
    "janela": false
@@ -10612,6 +10672,10 @@
     "vale_do_corvo": [
      183,
      0
+    ],
+    "varzea_da_nevoa": [
+     184,
+     1
     ]
    },
    "janela": false
@@ -10629,6 +10693,22 @@
     "varzea_brava": [
      183,
      0
+    ],
+    "ponte_da_cruz": [
+     184,
+     1
+    ],
+    "pedra_velha": [
+     184,
+     1
+    ],
+    "souto_negro": [
+     184,
+     1
+    ],
+    "pedra_verde": [
+     184,
+     1
     ]
    },
    "janela": false
@@ -10645,6 +10725,48 @@
    "chegou": {
     "castro_branco": [
      183,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     184,
+     1
+    ],
+    "castro_real": [
+     184,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00177": {
+   "dia": 184,
+   "onde": "castro_branco",
+   "texto": "Ferord morreu; ficam Berareu (parente)",
+   "peso": 1,
+   "tags": [
+    "morte",
+    "luto"
+   ],
+   "chegou": {
+    "castro_branco": [
+     184,
+     0
+    ]
+   },
+   "janela": false
+  },
+  "n00178": {
+   "dia": 184,
+   "onde": "castro_branco",
+   "texto": "Filipa morreu; ficam Berareu (irmão/irmã)",
+   "peso": 1,
+   "tags": [
+    "morte",
+    "luto"
+   ],
+   "chegou": {
+    "castro_branco": [
+     184,
      0
     ]
    },
@@ -10885,8 +11007,10 @@
      "k": "heranca"
     }
    ],
-   "abertas": 0,
-   "dias": [],
+   "abertas": 1,
+   "dias": [
+    183
+   ],
    "perdido": null,
    "tomada": null,
    "desfeito": null,

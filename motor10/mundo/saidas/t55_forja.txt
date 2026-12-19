@@ -1,0 +1,7 @@
+Obra o0046 aberta: martelo de forja Comum. Entraram 2 de metal Comum, 1 de madeira Comum.
+Fenrir trabalha 1 bloco na obra o0046, martelo de forja Comum: 1 de 1
+#1 Fenrir, forjar martelo de forja Comum: 20+4 e 11, +7 de Afinidade, +12 = 54 contra 22: PASSA
+  (o +12: maestria 2, matéria 0, oficina 1, preparo 6) · as CDs: Comum 22 (o teto: Comum, a porta do degrau)
+Fenrir forja martelo de forja Comum: soma 54, a peça sai Comum; a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum. Entrou no Livro de Itens: i0928. 2 efeitos por escolher: `oficio.py efeito i0928` mostra o que cabe
++10 de experiência (10 de 100)
+Dia 184, madrugada (0h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 3) · fôlego máximo −1 · 30 de prata

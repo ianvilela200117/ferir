@@ -1,29 +1,38 @@
 {
- "n": 55,
+ "n": 56,
  "aberto": {
-  "dia": 183,
-  "bloco": 4
+  "dia": 184,
+  "bloco": 1
  },
- "evento0": 14705,
+ "evento0": 14760,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O entardecer em Castro Real (16h): o que Fenrir faz primeiro?",
+   "texto": "O MARTELO DE FORJA (i0928, Comum, +1 na soma): 2 efeitos por escolher. Quais?",
    "opcoes": {
-    "a": "fica na forja com Fernão e faz a primeira obra com o metal da carga (4 metal, 2 madeira Comum)",
-    "b": "vai à taverna da Rute ouvir Boskul, o mais velho, que conheceu gente do seu sangue",
-    "c": "procura a guarda Erarina e pergunta pelo Guarda-Linha"
+    "a": "afinada (+1 no total, uma vez por obra) e fagulha (o 19 dá efeito como o 20): a receita velha da casa",
+    "b": "afinada e recobro (a obra perdida devolve metade da matéria)",
+    "c": "fagulha e sinete (a notícia de um feito com a peça leva o seu nome)"
    }
   },
   {
    "n": 2,
-   "texto": "Os pontos da BUILD (2 livres, mais 2 da mão só da forja): onde vão?",
+   "texto": "O DIA 184 (alvorada, 28 de prata; na carga 2 de metal e 1 de madeira Comum). O que Fenrir faz?",
    "opcoes": {
-    "a": "tudo na forja: o Olho de Matéria, a Têmpera Certa e a Liga Dura (+3 de soma da obra e uma técnica)",
-    "b": "os 2 da forja no Olho e na Têmpera; os 2 livres guardados para a árvore do Peso (a luta), que mostro quando pedir",
-    "c": "guarda os 4 até ver as outras árvores"
+    "a": "a segunda camada do fio: procura em Castro Real o rastro de Constança (1 bloco; Percepção contra uma dificuldade oculta) e depois a bancada",
+    "b": "a tenaz Comum com o metal que sobra (soma 2d20+20, Comum certa), e depois a jornada paga na forja de Fernão (2 blocos, 3 de prata cada)",
+    "c": "as duas: o rastro de manhã, a tenaz à tarde, e a noite em casa"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "OS 2 PONTOS DO PESO (só servem na árvore do Peso, a luta com martelo). Onde?",
+   "opcoes": {
+    "a": "a Batida Firme (+1 de acerto) e a Guarda de Bigorna (nasce Aprendiz, ocupa vaga)",
+    "b": "o Tranco de Luta (nasce Aprendiz) e a Batida Firme",
+    "c": "guarda os 2 para a Roda Larga (+6% de dano) ou o Calejo (+6% de PV) no ramo II"
    }
   }
  ],

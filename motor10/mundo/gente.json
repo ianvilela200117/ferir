@@ -2696,6 +2696,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 184,
+    "de": "nynena",
+    "o_que": "não cumpriu a missão no prazo",
+    "peso": -2
    }
   ],
   "habilidades": {
@@ -8172,8 +8178,21 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 184,
+    "de": "eu_2",
+    "o_que": "Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança",
+    "peso": 1
    }
-  ]
+  ],
+  "afeto": {
+   "eu_2": {
+    "a": 6,
+    "r": 0,
+    "da": 184
+   }
+  }
  },
  "nororado": {
   "nome": "Nororado",
@@ -10865,17 +10884,6 @@
    "olho_fogo"
   ],
   "experiencia": 50,
-  "classe": {
-   "chave": "malhador",
-   "nome": "o Malhador",
-   "rar": "Comum",
-   "desde": 157,
-   "via": "entrada",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
-  },
   "afeto": {
    "eu": {
     "a": 100,
@@ -10986,6 +10994,18 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 184,
+    "de": "eu",
+    "o_que": "a morte de Ferord",
+    "peso": 3
+   },
+   {
+    "dia": 184,
+    "de": "filipa",
+    "o_que": "a morte de Filipa",
+    "peso": 3
    }
   ],
   "afeto": {
@@ -21556,7 +21576,7 @@
   "povo": "elfo",
   "idade": 175,
   "sobre": "aventureiro de lenda, anda sozinho",
-  "fama": 318,
+  "fama": 317,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -21976,17 +21996,6 @@
     "onde": "ribeira_da_nevoa"
    }
   ],
-  "classe": {
-   "chave": "malhador",
-   "nome": "o Malhador",
-   "rar": "Comum",
-   "desde": 165,
-   "via": "oferta",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
-  },
   "funda": 1,
   "morte": {
    "dia": 183,
@@ -22358,12 +22367,12 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 50,
+   "forja": 51,
    "martelo": 40
   },
-  "moedas": 30,
+  "moedas": 28,
   "corpo": {
-   "fome": 0,
+   "fome": 1,
    "sono": 0,
    "cansaco": 0
   },
@@ -22371,18 +22380,37 @@
   "feridas": [],
   "estado": "vivo",
   "marca": {
-   "prep_receita": 0,
+   "prep_receita": 2,
    "talento_base": {
     "peso": 40,
     "forja": 50
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "vistos": {},
+   "vistos_ev": 0,
+   "ofertas": {
+    "malhador": {
+     "dia": 183,
+     "pronta": true,
+     "segunda": false
+    }
+   },
+   "pesados_dia": 183,
+   "pesados": 1,
+   "xp_dia": [
+    184,
+    10
+   ],
+   "cama": {
+    "ate": 1104,
+    "onde": "castro_real"
+   }
   },
   "carga": {
-   "metal:0": 4,
-   "madeira:0": 2
+   "metal:0": 2,
+   "madeira:0": 1
   },
   "jogador": true,
   "talento": {
@@ -22403,6 +22431,28 @@
    "fernao": "pai",
    "branca": "parente",
    "danano": "irmão"
-  }
+  },
+  "arvore": [
+   "forja_olho",
+   "forja_tempera",
+   "forja_dura"
+  ],
+  "habilidades": {
+   "tempera_certa": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "arvore",
+    "desde": 183,
+    "dia_grau": null,
+    "feitos": []
+   }
+  },
+  "treino_at": {
+   "Força": 1,
+   "Vigor": 1,
+   "Percepção": 1,
+   "Afinidade": 1
+  },
+  "experiencia": 10
  }
 }

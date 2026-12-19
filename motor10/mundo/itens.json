@@ -1,5 +1,5 @@
 {
- "seq": 927,
+ "seq": 928,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18395,8 +18395,31 @@
    ],
    "id": "i0927",
    "uso": "veste"
+  },
+  "i0928": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 0,
+   "nome": "martelo de forja Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "historia": [
+    "Dia 184: Fenrir forjou em Castro Real (a soma: 54; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "feito_por": "eu_2",
+   "dia": 184,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "id": "i0928",
+   "uso": null
   }
  },
- "oseq": 45,
+ "oseq": 46,
  "obras": {}
 }
