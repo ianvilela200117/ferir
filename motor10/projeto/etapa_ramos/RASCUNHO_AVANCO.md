@@ -54,3 +54,13 @@ e o banco NV1 e NV2 dizem o novo ritmo.
 - O peso novo DESLIGADO em tudo até a pergunta do peso (a obra e a coleta fora do equilíbrio).
 - O selo do Fio (a Lâmina que Lê): o dano +5% trocado pela iniciativa +2 (a AR2 do Fio cheia dava +37,5 a +43 para o teto de +40; agora +38,3 em 1.500 lutas).
 - O banco depois dos consertos (300 por linha): o ofício 35 de 35; a caça inteira; a build inteira (AR2 a 1.500); os dons: só a DN1, que pede 4.000 lutas por linha (a luta não mudou).
+
+## 9. As respostas do turno 49 e o que fica para a sessão nova
+- **5c com d6 (o peso inteiro entra):** a forma exata dos d6 está na pergunta de confirmação. Ligado, o Mestre sobe as dificuldades (os `contra` da forja, da coleta, do rastro, da fala, da manha),
+  os bichos e a magia na mesma medida, até o mundo seguir duro (o jogador: "quer mundo vivo e duro"); as metas que medem chance absoluta mudam com a palavra dele (5c), as que medem
+  o equilíbrio (o item vence o nível, a Lendária rara, o homem contra o bicho do mesmo degrau) se reafinam. As chaves: `tabelas.PESO_NOVO`, `PESO_NA_LUTA`, `D4_NA_LUTA`, `PESO_NA_OBRA`;
+  o d6 troca o `teste.d4s` e o `oficio.d4_dist` (o nome dos campos `d4` fica).
+- **6 mudada (FEITA no turno 49):** as FAIXAS (`tabelas_arvore.FAIXAS`): até o 150, 1 ponto livre a cada 2 níveis e 1 vaga a cada 25; do 151 ao 300, 1 por nível e 1 vaga a cada 15;
+  do 301 ao 500, 2 por nível e 1 vaga a cada 10. No 500: 625 pontos e 40 vagas. O Fio aparado mais um passo (o Peso do Montante, dano .06 → .03): a AR2 do Fio cheia +36,5.
+- **7b:** a experiência fica bem mais rápida: uma carreira boa chega ao 100 perto de um ano de jogo e ao 200 em uns três; a gente do mundo sobe junto. Mexe em `tabelas_dons`
+  (a experiência por feito, o XP_DIA, a régua NV1 e NV2) e no `gera`/`gente` (os níveis do mundo); ainda por fazer.

@@ -50,7 +50,7 @@ def custo(k):
     n = NOS[k]; return A.CUSTO[n['degrau']]
 
 
-def vagas(p): return A.VAGAS_BASE + int(p.get('nivel') or 0) // A.VAGAS_A_CADA
+def vagas(p): return A.vagas_do_nivel(p.get('nivel'))        # (turno 49) as faixas: os níveis altos dão mais
 
 
 def habs_ocupam(p):
@@ -68,7 +68,7 @@ def pontos(p, sem=None):
         else: gasto[n['arvore']] = gasto.get(n['arvore'], 0) + custo(k)
     arv = {a: (mao(p, a) * A.PONTO_MAO, gasto.get(a, 0)) for a in A.ARVORES}
     livres_gastos = cruz + sum(max(0, g - m) for m, g in arv.values())
-    return dict(livres=(int(p.get('nivel') or 0) * A.PONTO_NIVEL, livres_gastos), arvores=arv)
+    return dict(livres=(A.livres_do_nivel(p.get('nivel')), livres_gastos), arvores=arv)
 
 
 def disponivel(p, arv=None):
@@ -110,7 +110,7 @@ def recusa(p, k):
     hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
     novas = [h for h in hs if h not in hb]
     if novas and habs_ocupam(p) + len(novas) > vagas(p):
-        return f"{p['nome']} não tem vaga: {habs_ocupam(p)} de {vagas(p)} (a vaga nova vem a cada {A.VAGAS_A_CADA} níveis; ou esquecer uma habilidade que não seja da árvore)"
+        return f"{p['nome']} não tem vaga: {habs_ocupam(p)} de {vagas(p)} ({A.faixa_diz(p.get('nivel'))}; ou esquecer uma habilidade que não seja da árvore)"
     return None
 
 

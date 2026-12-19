@@ -78,7 +78,7 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 ## O PESO E A BUILD (o jogador, turnos 41 a 43: "os atributos e as habilidades são fracos"; "quero montar a build"; REGRAS 37)
 - O bônus do atributo é 5 + (atributo − 50) ÷ 5, em tudo; e cada 10 acima de 40 põe +1d4 no dado fora da luta (dentro dela, `tabelas.D4_NA_LUTA`: a pergunta do turno 43). **Turno 48: o peso novo está DESLIGADO em tudo** (`tabelas.PESO_NOVO = False`: o atributo ÷ 10 de antes, sem d4) até o jogador responder a pergunta do peso: o banco do nível e da caça mostrou a obra (a Lendária 1 em 5) e a coleta (98%) fora do equilíbrio. Quando ligar, a obra tem a chave dela (`tabelas.PESO_NA_OBRA`).
 - O nível vai até **500** (turno 48). Os AVANÇOS DE CLASSE no 100, 200, 300, 400 e 500 estão decididos e ainda não estão no motor (`projeto/etapa_ramos/RASCUNHO_AVANCO.md`).
-- A build: `arvore.py ver [CAMINHO]`, `pontos`, `poe CHAVE` (a forquilha é para a vida). Os pontos: 1 livre por nível e 1 por ponto de maestria na árvore do caminho. As vagas: 4, +1 a cada 10 níveis.
+- A build: `arvore.py ver [CAMINHO]`, `pontos`, `poe CHAVE` (a forquilha é para a vida). Os pontos: os livres pela FAIXA do nível (até o 150, 1 a cada 2 níveis; do 151 ao 300, 1 por nível; do 301 ao 500, 2 por nível) e 1 por ponto de maestria na árvore do caminho. As vagas: 4, e +1 a cada 25 níveis até o 150, a cada 15 até o 300, a cada 10 até o 500.
   A escolha é do jogador: o Mestre mostra a árvore e os pontos na pergunta, e só compra o nó que ele disser. Quando o nível ou a mão dão pontos novos, a linha BUILD da MESA mostra, e o Mestre pergunta.
 
 ## AS PEÇAS DO MUNDO E OS PREÇOS (a fase 5a; REGRAS 35)

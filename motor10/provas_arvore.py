@@ -106,7 +106,7 @@ def ar4():
     tenta('peso_batida', True); tenta('peso_larga', True)
     P = arvore.pontos(p)
     if P['arvores']['forja'] != (4, 6): erros.append(f"os pontos da forja: {P['arvores']['forja']} (esperado: 4 da mão, 6 gastos)")
-    if P['livres'] != (12, 2 + 1): erros.append(f"os livres: {P['livres']} (esperado: 12 do nível, 3 gastos: a forja passou 2 da mão; o peso, 3 de 4 da mão (2), 1 a mais)")
+    if P['livres'] != (arvore.A.livres_do_nivel(12), 2 + 1): erros.append(f"os livres: {P['livres']} (esperado: {arvore.A.livres_do_nivel(12)} do nível 12 (as faixas do turno 49), 3 gastos: a forja passou 2 da mão; o peso, 3 de 4 da mão (2), 1 a mais)")
     tenta('x_forja_peso', True)
     # as vagas: nível 12 = 5 vagas; a Mão de Reparo ocupa 1
     p['habilidades'].update({f'h{i}': {} for i in range(4)})

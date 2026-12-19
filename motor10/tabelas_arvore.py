@@ -13,7 +13,20 @@ CUSTO = {1: 1, 2: 2, 3: 3, 4: 4, 'selo': 5, 'cruz': 3}
 MAO_PEDE = {1: 0, 2: 2, 3: 4, 4: 6}          # a maestria no caminho que cada degrau pede (Leigo, Iniciante, Treinado, Mestre)
 GRAU_DO_DEGRAU = {1: 1, 2: 2, 3: 3, 4: 4}    # a habilidade nasce Aprendiz, Adepto, Perito, Mestre
 GRAU_APELAO = 0                  # o apelão (a Roda) nasce Iniciante e sobe pelo uso
-VAGAS_BASE, VAGAS_A_CADA = 4, 10             # 3b: 4 vagas, +1 a cada 10 níveis
+VAGAS_BASE, VAGAS_A_CADA = 4, 10             # 3b: 4 vagas, +1 a cada 10 níveis (até o turno 49; agora as FAIXAS)
+# (o jogador, turno 49, a 6 mudada) os níveis baixos dão menos, os altos mais: (até o nível, pontos livres por nível como fração (num, den), níveis por vaga nova)
+# no 5: 2 pontos e 4 vagas · no 100: 50 e 8 · no 150: 75 e 10 · no 300: 225 e 20 · no 500: 625 e 40 (as 17 árvores inteiras e os cruzamentos custam perto de 760)
+FAIXAS = ((150, (1, 2), 25), (300, (1, 1), 15), (500, (2, 1), 10))
+def _faixas(nivel):
+    n = int(nivel or 0); lo = 0; pts = vg = 0
+    for hi, (a, b), cada in FAIXAS:
+        k = max(0, min(n, hi) - lo); pts += k * a // b; vg += k // cada; lo = hi
+    return pts, vg
+def livres_do_nivel(nivel): return _faixas(nivel)[0]
+def vagas_do_nivel(nivel): return VAGAS_BASE + _faixas(nivel)[1]
+def faixa_diz(nivel):
+    n = int(nivel or 0); hi, (a, b), cada = next((f for f in FAIXAS if n < f[0]), FAIXAS[-1])
+    return f"nesta faixa (até o nível {hi}): {'1 ponto livre a cada ' + str(b) + ' níveis' if b > 1 else ('1 ponto livre' if a == 1 else str(a) + ' pontos livres') + ' por nível'}, 1 vaga a cada {cada} níveis"
 REFAZ = False                    # 4a: a escolha é para a vida (nada se desfaz)
 
 GANCHOS_LUTA = ('acerto', 'defesa', 'dano', 'pv', 'folego', 'ini', 'coragem', 'firmeza', 'mana', 'conjura')
@@ -39,7 +52,7 @@ ARVORES = {
     R('a Dança', N('fio_pe', 'o Pé Leve', M('defesa', 1)), N('fio_lebre', 'o Pé de Lebre', H('pe_lebre')), N('fio_primeiro', 'o Primeiro Sangue', M('ini', 4)),
       N('fio_esgrima', 'o Fôlego de Esgrima', M('defesa', 1), M('folego', 1)), N('fio_trunfos', 'os Trunfos', H('trunfos'))),
     R('o Largo', N('fio_varrida', 'a Varrida', H('varrida')), N('fio_teima', 'a Teima', H('teima')), N('fio_couro', 'o Couro Grosso', M('pv', .06)),
-      N('fio_peso', 'o Peso do Montante', M('dano', .06)), N('fio_brado', 'o Brado de Guerra', H('brado')))],
+      N('fio_peso', 'o Peso do Montante', M('dano', .03)), N('fio_brado', 'o Brado de Guerra', H('brado')))],
     selo=N('fio_selo', 'a Lâmina que Lê', M('acerto', 1), M('defesa', 1), M('ini', 2))),      # (turno 48) o dano .05 → a iniciativa 2: a AR2 do Fio ficava na beira do teto (+37,5 a +43)
  'haste': dict(nome='a Haste', ramos=[
     R('o Alcance', N('haste_manter', 'o Manter à Distância', H('manter')), N('haste_ponta', 'a Ponta Certa', M('acerto', 1)), N('haste_guarda', 'a Guarda Longa', M('defesa', 1)),
