@@ -1,5 +1,5 @@
 {
- "n": 46,
+ "n": 47,
  "aberto": {
   "dia": 183,
   "bloco": 4
@@ -90,32 +90,6 @@
     "a": "a luta fica a de antes; a força na luta vem da build (o banco da build passa inteiro)",
     "b": "o bônus dobrado entra na luta, sem os d4, e o Mestre reafina a magia e o bicho até as metas passarem de novo (o Mestre recomenda: é o seu 'em tudo', com equilíbrio)",
     "c": "o bônus dobrado e os d4 entram na luta como estão; as metas mudam com a sua palavra (os bichos e os magos ficam bem mais fortes)"
-   }
-  },
-  {
-   "n": 6,
-   "texto": "A Arte do guerreiro (a habilidade que ele solta como magia) gasta:",
-   "opcoes": {
-    "a": "a Mana, como o mago (todo mundo tem Mana; o guerreiro tem pouca)",
-    "b": "o fôlego (a Arte cansa; a Mana fica para o mago)",
-    "c": "a Arte pequena gasta fôlego e a grande gasta Mana (recomendo: o guerreiro solta muitas pequenas e poucas grandes)"
-   }
-  },
-  {
-   "n": 7,
-   "texto": "Quanta gente sabe magia no mundo:",
-   "opcoes": {
-    "a": "um em cada três",
-    "b": "metade",
-    "c": "quase todo mundo sabe um truque de casa (a luz, o fogo, a benzedura), e um em cada cinco sabe magia de luta (recomendo)"
-   }
-  },
-  {
-   "n": 8,
-   "texto": "A Arte entra na árvore da arma:",
-   "opcoes": {
-    "a": "como um 4º ramo, 'a Arte', em cada árvore de arma",
-    "b": "como nós dentro dos ramos que já existem: cada ramo ganha uma Arte no degrau II e outra no IV (recomendo: a Arte nasce do jeito de lutar)"
    }
   }
  ],
