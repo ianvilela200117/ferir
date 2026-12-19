@@ -11,7 +11,7 @@ Antes disso, no mesmo dia: "Parece que os atributos e habilidades são muito fra
 
 ## O que já está respondido (a etapa do PESO DOS ATRIBUTOS)
 - QUANTO PESA (livre): "um mix de A e C". A = o que passa de 50 conta dobrado: bônus = 5 + (atributo − 50) ÷ 5 (50 = +5, 69 = +8, 80 = +11; abaixo de 50 cai na mesma medida). C = acima de 60, cada 10 dá +1d4 no teste.
-  A leitura do Mestre a confirmar com o jogador: a base dobrada de A, e o dado de C só no que passa de 70 (ou a metade do A e o dado inteiro): medir as duas no banco.
+  CONFIRMADO (turno 41, a pergunta do mix, resposta 'c, porém o 1d4 é a cada 10 acima de 40'): o A inteiro (5 + (atributo − 50) ÷ 5) e +1d4 a cada 10 acima de 40 (Força 69: +8 e 2d4). Medir no banco antes de entrar.
 - ONDE VALE: a) em tudo (luta, testes, coleta e forja); as CDs da forja ficam (a forja fica mais fácil para quem tem Afinidade alta).
 
 ## O que o pedido grande pede (a leitura do Mestre, para virar perguntas)
