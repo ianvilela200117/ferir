@@ -42,3 +42,37 @@ O dado de script; o item decide (o foco e o amuleto; a arma da Arte); a Mana e o
 3. As Artes nas árvores de arma, medidas no banco da luta (cada Arte entre os números das habilidades de 29.5).
 4. O catálogo do mago dobrado, medido no banco da magia (M1 a M20).
 5. O nascimento, com a build.
+
+## 5. As respostas do jogador (turno 46, Dia 183): 6c.7c.8b; a forma decidida
+- **6c, o preço da Arte:** a Arte PEQUENA gasta fôlego, a GRANDE gasta Mana. Toda pessoa tem Mana (a de hoje, pela Afinidade e a Vontade); o guerreiro tem pouca e a guarda para a grande.
+- **7c, quanta gente:** quase todo mundo sabe um TRUQUE de casa (os feitiços do grau 0: a luz, o fogo de acender, a benzedura, o leite que não azeda);
+  uma pessoa em cada cinco sabe magia de LUTA (um feitiço de grau 1 ou mais, ou uma Arte). Os ofícios mágicos (sacerdote, maga, druida, bruxa, curandeiro) sabem muito mais.
+- **8b, onde a Arte entra:** dentro dos ramos que já existem. Cada ramo das quatro árvores de arma ganha uma Arte PEQUENA no degrau II (fôlego) e uma GRANDE no degrau IV (Mana):
+  24 Artes. O nó da Arte é um nó a mais no degrau (escolha, não troca: o ramo segue dando os números de hoje).
+
+| árvore | ramo | II: a Arte pequena (fôlego) | IV: a Arte grande (Mana) |
+|---|---|---|---|
+| o Fio | a Lâmina | o Corte de Brasa (o filete que queima) | a Lâmina de Vento (o corte que voa a 3 casas) |
+| o Fio | a Dança | o Passo Fantasma (golpe e recua sem dar abertura) | a Dança das Lâminas (dois golpes no turno) |
+| o Fio | o Largo | o Arco de Aço (golpe em todos os colados) | o Ciclone (o arco de aço com sangria) |
+| a Haste | o Alcance | a Estocada Longa (alcance +1 neste golpe) | a Lança de Luz (perfura em linha, até 4 casas) |
+| a Haste | o Derrubar | o Gancho (puxa ou derruba) | o Varrer da Terra (derruba todos a 2 casas) |
+| a Haste | a Muralha | a Guarda de Ponta (quem entra no alcance leva o golpe) | o Muro de Pontas (a guarda de ponta que também para quem entra) |
+| o Peso | a Roda | o Giro do Malho (golpe em todos os colados) | o Martelo que Volta (arremessa e volta à mão) |
+| o Peso | o Tranco | o Empurrão (afasta 2 casas) | o Trovão do Malho (área que atordoa os colados) |
+| o Peso | a Bigorna | a Pele de Ferro (a defesa sobe até o próximo turno) | o Golpe da Terra (a onda que derruba a 2 casas) |
+| o Tiro | a Mira | o Tiro Firme (o acerto sobe, gasta o movimento) | o Tiro que Não Erra (contra a Firmeza, não contra a Defesa) |
+| o Tiro | o Passo | o Tiro Andando (atira e se move sem perda) | a Chuva de Setas (a área) |
+| o Tiro | o Caçador | a Flecha de Brasa (queima) | a Flecha que Prende (a raiz de luz: preso, como o feitiço) |
+
+Os números (o fôlego e a Mana de cada Arte, o dano, a duração) saem do banco da luta: cada Arte fica entre as habilidades de 29.5 do mesmo grau,
+e a Arte grande fica abaixo do feitiço do mesmo grau (o mago tem mais e melhor; o guerreiro tem a arma e o corpo).
+
+## 6. A ordem para a sessão nova (o trabalho pesado)
+1. **O mundo com magia** (o 7c): os truques em quase todos; a magia de luta em um de cada cinco; em cada vila o curandeiro ou a benzedeira; nos ermos o druida (verde) e a bruxa (pacto), com aprendizes;
+   as listas de feitiços por pessoa (pela semente, não a mesma). Entra no mundo de hoje por um evento (como a gente nova entra), e o `gente.py`/`gera` já nasce assim. Banco do ano.
+2. **O berço mágico** em `cria.py`: o aprendiz da maga (arcano), o filho da bruxa (pacto), o criado pelo druida (verde); a oferta do berço no nascimento (pergunta 2 reaberta com eles).
+3. **As Artes** (o 6c e o 8b): o catálogo em `tabelas_arvore.py` (os 24 nós), o lance no motor da luta (o `magia.py` com a arma no lugar do foco), o fôlego ou a Mana; banco da luta.
+4. **Os rivais lançam e a notícia diz;** a cena conta a magia (o GUIA).
+5. **O catálogo do mago dobrado** (perto de 70), banco da magia M1 a M20.
+6. **O nascimento**, com a build (as perguntas 1 a 5).
