@@ -97,6 +97,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -183,7 +189,7 @@
   "lacos": {
    "gilela": "pai"
   },
-  "fama": 24,
+  "fama": 25,
   "memoria": [
    {
     "dia": 97,
@@ -201,6 +207,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -316,6 +328,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -382,7 +400,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 62,
+  "moedas": 64,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -432,6 +450,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -460,7 +484,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 40,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -468,7 +492,7 @@
   },
   "pv": 152,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "haste": 40
@@ -504,19 +528,14 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
-  "classe": {
-   "chave": "guarda_linha",
-   "nome": "o Guarda-Linha",
-   "rar": "Comum",
-   "desde": 157,
-   "via": "entrada",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
-  },
   "habilidades": {
    "bigorna": {
     "grau": 0,
@@ -527,6 +546,19 @@
     "feitos": [],
     "classe": true
    }
+  },
+  "morte": {
+   "dia": 176,
+   "bloco": 0,
+   "onde": "vale_do_corvo",
+   "prata": 40,
+   "carga": {},
+   "vestia": [
+    "i0305",
+    "i0306",
+    "i0307",
+    "i0308"
+   ]
   }
  },
  "herorino": {
@@ -605,6 +637,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -703,6 +741,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -778,6 +822,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -830,7 +880,7 @@
    "forja": 375,
    "martelo": 40
   },
-  "moedas": 1220,
+  "moedas": 1224,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -927,6 +977,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 182,
+    "de": "eu",
+    "o_que": "Dia 181: com os recrutadores levando os moços de Vale do Corvo e a grande forja cheia de encomenda de guerra, mandei recado a Ferord por Pascoal, o mercador de Ribeira: o favor da Mão de Reparo, uma mão na minha bigorna, sem paga",
+    "peso": 0
    }
   ],
   "vicios": [
@@ -945,13 +1007,13 @@
   },
   "afeto": {
    "eu": {
-    "a": 14,
+    "a": 12,
     "r": 0,
     "da": 79
    }
   },
   "treino_at": {
-   "Inteligência": 8
+   "Inteligência": 12
   }
  },
  "tome": {
@@ -1041,6 +1103,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -1083,7 +1151,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 368,
+  "moedas": 380,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1155,6 +1223,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -1194,7 +1268,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 279,
+  "moedas": 284,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1270,6 +1344,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -1388,6 +1468,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -1427,7 +1513,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 419,
+  "moedas": 425,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1503,6 +1589,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -1544,7 +1636,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 1632,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1552,7 +1644,7 @@
   },
   "pv": 113,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "fio": 40,
@@ -1596,19 +1688,14 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
-  "classe": {
-   "chave": "tropeiro",
-   "nome": "o Tropeiro",
-   "rar": "Comum",
-   "desde": 157,
-   "via": "entrada",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
-  },
   "habilidades": {
    "lingua": {
     "grau": 0,
@@ -1619,6 +1706,16 @@
     "feitos": [],
     "classe": true
    }
+  },
+  "morte": {
+   "dia": 174,
+   "bloco": 0,
+   "onde": "vale_do_corvo",
+   "prata": 1632,
+   "carga": {},
+   "vestia": [
+    "i0323"
+   ]
   }
  },
  "tisso": {
@@ -1648,7 +1745,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 208,
+  "moedas": 212,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1697,6 +1794,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "moninho",
+    "o_que": "a morte de Moninho",
+    "peso": 3
    }
   ],
   "classe": {
@@ -1749,7 +1858,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 224,
+  "moedas": 228,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -1795,6 +1904,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -1898,6 +2013,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -2027,6 +2148,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -2073,7 +2200,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 304
+   "arcano": 310
   },
   "moedas": 144,
   "corpo": {
@@ -2151,6 +2278,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2194,7 +2327,7 @@
    "adaga": 2
   },
   "treino": {
-   "manha": 220,
+   "manha": 226,
    "adaga": 40
   },
   "moedas": 60,
@@ -2265,6 +2398,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -2346,6 +2485,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -2420,6 +2565,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -2533,6 +2684,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -2570,7 +2727,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 55,
+  "moedas": 57,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2617,6 +2774,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -2748,6 +2911,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2870,6 +3039,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -2911,7 +3086,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 121,
+  "moedas": 125,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -2958,6 +3133,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -3053,6 +3234,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3147,6 +3334,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -3267,6 +3460,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3309,7 +3508,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 291,
+  "moedas": 303,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3377,6 +3576,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3420,7 +3625,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 159,
+  "moedas": 164,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3497,6 +3702,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3536,7 +3747,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 243,
+  "moedas": 248,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3614,6 +3825,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -3655,7 +3872,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 199,
+  "moedas": 203,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3698,6 +3915,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -3751,7 +3974,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 146,
+  "moedas": 150,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3801,6 +4024,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -3854,7 +4083,7 @@
    "fé": 160,
    "maça": 40
   },
-  "moedas": 132,
+  "moedas": 136,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -3931,6 +4160,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -3977,7 +4212,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 304
+   "arcano": 310
   },
   "moedas": 136,
   "corpo": {
@@ -4057,6 +4292,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -4099,7 +4340,7 @@
    "adaga": 2
   },
   "treino": {
-   "manha": 220,
+   "manha": 226,
    "adaga": 40
   },
   "moedas": 156,
@@ -4174,6 +4415,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -4303,6 +4550,12 @@
     "de": "eu",
     "o_que": "Dia 166: fui à bancada de Inácio mandar afiar as lâminas da guarda depois da notícia de Pedra Verde; Ferord, o do Fogo Guardado, estava lá; disse a ele que, se a guerra vier, quem forja vai forjar para alguém",
     "peso": 0
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -4413,6 +4666,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -4486,7 +4745,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 65,
+  "moedas": 67,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4530,6 +4789,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -4605,6 +4870,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -4708,6 +4979,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -4760,7 +5037,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 122,
+  "moedas": 126,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -4812,6 +5089,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -4971,6 +5254,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -4986,7 +5275,7 @@
   },
   "afeto": {
    "eu": {
-    "a": 8,
+    "a": 6,
     "r": 0,
     "da": 128
    }
@@ -5062,6 +5351,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -5090,7 +5385,7 @@
   "treino": {
    "couro": 150
   },
-  "moedas": 306,
+  "moedas": 318,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5157,6 +5452,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5198,7 +5499,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 213,
+  "moedas": 217,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5256,6 +5557,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5282,7 +5589,7 @@
   },
   "afeto": {
    "eu": {
-    "a": 2,
+    "a": 0,
     "r": 0,
     "da": 105
    }
@@ -5313,7 +5620,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 373,
+  "moedas": 376,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5381,6 +5688,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5420,7 +5733,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 322,
+  "moedas": 327,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5497,6 +5810,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 182,
+    "de": "eu",
+    "o_que": "Dia 181: levei a Ferord, em Ribeira, o recado do mestre Simão de Vale do Corvo: a dívida da Mão de Reparo",
+    "peso": 0
    }
   ],
   "classe": {
@@ -5538,7 +5863,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 207,
+  "moedas": 211,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5592,6 +5917,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -5644,7 +5975,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 136,
+  "moedas": 140,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5690,6 +6021,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -5743,7 +6080,7 @@
    "fé": 168,
    "maça": 40
   },
-  "moedas": 130,
+  "moedas": 134,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5827,6 +6164,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -5874,7 +6217,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 167,
+  "moedas": 171,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -5920,6 +6263,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -5969,7 +6318,7 @@
    "arcano": 4
   },
   "treino": {
-   "arcano": 304
+   "arcano": 310
   },
   "moedas": 133,
   "corpo": {
@@ -6051,6 +6400,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -6172,6 +6527,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6213,7 +6574,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 180,
+  "moedas": 184,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6269,6 +6630,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6295,7 +6662,7 @@
   },
   "afeto": {
    "eu": {
-    "a": 2,
+    "a": 0,
     "r": 0,
     "da": 105
    }
@@ -6369,6 +6736,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -6399,7 +6772,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 134,
+  "moedas": 138,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6473,6 +6846,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -6568,6 +6947,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6614,7 +6999,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 5,
   "corpo": {
@@ -6671,6 +7056,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -6701,7 +7092,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 164,
+  "moedas": 168,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -6753,6 +7144,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -6858,6 +7255,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6955,6 +7358,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -7090,6 +7499,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -7215,6 +7630,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -7298,6 +7719,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -7379,6 +7806,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -7425,7 +7858,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 2,
   "corpo": {
@@ -7479,6 +7912,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -7507,7 +7946,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 211,
+  "moedas": 214,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7582,6 +8021,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -7664,6 +8109,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -7692,7 +8143,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 347,
+  "moedas": 365,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7744,6 +8195,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -7840,7 +8297,7 @@
   "lacos": {
    "nororado": "irmão"
   },
-  "fama": 24,
+  "fama": 25,
   "memoria": [
    {
     "dia": 96,
@@ -7858,6 +8315,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -7984,6 +8447,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -8028,7 +8497,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 172,
+  "moedas": 176,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8078,6 +8547,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -8124,7 +8599,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 65,
+  "moedas": 67,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8173,6 +8648,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -8251,6 +8732,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -8383,6 +8870,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -8473,6 +8966,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -8519,7 +9018,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 66,
+  "moedas": 68,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8563,6 +9062,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -8664,6 +9169,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -8699,7 +9210,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 68,
+  "moedas": 70,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8744,6 +9255,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -8811,6 +9328,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -8922,6 +9445,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -9104,6 +9633,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -9139,7 +9674,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 2,
   "corpo": {
@@ -9189,6 +9724,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -9271,6 +9812,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -9501,6 +10048,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -9585,6 +10138,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -9609,7 +10168,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 10,
   "corpo": {
@@ -9661,6 +10220,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -9741,6 +10306,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -9863,6 +10434,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -9947,6 +10524,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -9971,7 +10554,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 5,
   "corpo": {
@@ -10023,12 +10606,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
  "filipa": {
   "nome": "Filipa",
-  "lugar": "castro_do_sal",
+  "lugar": "ribeira_da_nevoa",
   "grau_oficio": "oficial",
   "nivel": 16,
   "atributos": {
@@ -10053,7 +10642,7 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 151,
+  "moedas": 163,
   "corpo": {
    "fome": 1,
    "sono": 3,
@@ -10071,8 +10660,8 @@
     "manha"
    ],
    "viagem": null,
-   "ermo_dia": 172,
-   "cena": 1030,
+   "ermo_dia": 173,
+   "cena": 1036,
    "andou": [
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal",
@@ -10116,12 +10705,6 @@
     "de": "drastum",
     "o_que": "ouviu falar de Drastum, Mata-Serpe",
     "peso": 2
-   },
-   {
-    "dia": 126,
-    "de": "eu",
-    "o_que": "Ferord passou dezoito dias na Charneca tirando madeira; voltava a cada dois dias, jantava comigo e dormia como pedra",
-    "peso": 1
    },
    {
     "dia": 126,
@@ -10176,6 +10759,12 @@
     "de": "eu",
     "o_que": "Dia 172, em Castro do Sal: ouvi com Ferord o que Ofélia lembra do nosso sangue; o mestre Guiomar, o Martelo da Fome, e a peça que prende alguma coisa. Ferord não contou a mais ninguém",
     "peso": 1
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "habilidades": {
@@ -10220,9 +10809,10 @@
    }
   },
   "treino_at": {
-   "Vigor": 17,
-   "Percepção": 17,
-   "Sabedoria": 17
+   "Vigor": 20,
+   "Percepção": 20,
+   "Sabedoria": 20,
+   "Inteligência": 2
   }
  },
  "berareu": {
@@ -10246,7 +10836,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 57,
+  "moedas": 59,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10301,11 +10891,17 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "afeto": {
    "eu": {
-    "a": 28,
+    "a": 26,
     "r": 0,
     "da": 1
    }
@@ -10338,7 +10934,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 204,
+  "moedas": 208,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10388,6 +10984,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -10434,7 +11036,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 4,
   "corpo": {
@@ -10508,11 +11110,17 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "afeto": {
    "eu": {
-    "a": 26,
+    "a": 24,
     "r": 0,
     "da": 126
    }
@@ -10588,6 +11196,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -10640,7 +11254,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 136,
+  "moedas": 141,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10712,6 +11326,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -10792,7 +11412,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 154,
+  "moedas": 158,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10839,6 +11459,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -10890,7 +11516,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 377,
+  "moedas": 382,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -10959,6 +11585,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -11050,11 +11682,17 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "afeto": {
    "eu": {
-    "a": 8,
+    "a": 6,
     "r": 0,
     "da": 126
    }
@@ -11085,7 +11723,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 612,
+  "moedas": 615,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11163,6 +11801,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -11236,7 +11880,7 @@
   "lacos": {
    "orlando": "pai"
   },
-  "fama": 24,
+  "fama": 25,
   "memoria": [
    {
     "dia": 96,
@@ -11254,6 +11898,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -11375,6 +12025,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -11416,7 +12072,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 173,
+  "moedas": 177,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11459,6 +12115,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -11556,6 +12218,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -11687,6 +12355,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -11728,7 +12402,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 140,
+  "moedas": 144,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -11774,6 +12448,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -11895,6 +12575,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -11973,6 +12659,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -12045,6 +12737,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -12069,7 +12767,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 9,
   "corpo": {
@@ -12117,6 +12815,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -12141,7 +12845,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 2,
   "corpo": {
@@ -12195,6 +12899,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -12225,7 +12935,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 47,
+  "moedas": 23,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12314,6 +13024,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 180,
+    "de": "nynena",
+    "o_que": "cumpriu a missão que eu paguei (matar 3 ursos nas Grutas do Vento)",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -12386,7 +13108,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 116,
+  "moedas": 120,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12436,6 +13158,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -12482,7 +13210,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 6,
   "corpo": {
@@ -12527,6 +13255,12 @@
     "dia": 165,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -12595,6 +13329,12 @@
     "dia": 167,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -12706,6 +13446,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -12741,7 +13487,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 4,
   "corpo": {
@@ -12791,6 +13537,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -12815,7 +13567,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 56,
+  "moedas": 58,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -12860,6 +13612,12 @@
     "dia": 167,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -12937,6 +13695,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 1
    }
   ]
  },
@@ -13009,6 +13773,12 @@
     "dia": 168,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 1
    }
   ]
@@ -13126,6 +13896,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 1
    }
   ],
   "classe": {
@@ -13167,7 +13943,7 @@
    "comércio": 20,
    "adaga": 40
   },
-  "moedas": 179,
+  "moedas": 183,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13213,6 +13989,12 @@
     "dia": 168,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 1
    }
   ],
@@ -13308,6 +14090,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 1
    }
   ]
  },
@@ -13332,7 +14120,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 60,
+  "moedas": 62,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13375,6 +14163,12 @@
     "dia": 168,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 1
    }
   ]
@@ -13447,6 +14241,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -13477,7 +14277,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 127,
+  "moedas": 131,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13531,6 +14331,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -13583,7 +14389,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 9,
+  "moedas": 4,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13671,6 +14477,18 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
+   },
+   {
+    "dia": 180,
+    "de": "drastum",
+    "o_que": "cumpriu a missão que eu paguei (matar 3 lobos no Souto das Águas)",
+    "peso": 3
    }
   ],
   "habilidades": {
@@ -13743,7 +14561,7 @@
    "machado": 40,
    "coleta": 40
   },
-  "moedas": 91,
+  "moedas": 94,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -13792,6 +14610,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -13838,7 +14662,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 2,
   "corpo": {
@@ -13886,6 +14710,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -13958,6 +14788,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -13988,7 +14824,7 @@
    "cura": 40,
    "coleta": 40
   },
-  "moedas": 108,
+  "moedas": 111,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14035,6 +14871,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -14088,7 +14930,7 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 75,
+  "moedas": 80,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14157,6 +14999,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -14374,6 +15222,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -14462,6 +15316,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -14514,7 +15374,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 124,
+  "moedas": 128,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -14567,6 +15427,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -14613,7 +15479,7 @@
   },
   "maestria": {},
   "treino": {
-   "coleta": 144
+   "coleta": 150
   },
   "moedas": 8,
   "corpo": {
@@ -14664,6 +15530,12 @@
     "dia": 167,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -14769,6 +15641,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -14861,6 +15739,12 @@
     "dia": 168,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 1
    }
   ],
@@ -14986,6 +15870,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 1
    }
   ],
   "classe": {
@@ -15038,7 +15928,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 112,
+  "moedas": 116,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15084,6 +15974,12 @@
     "dia": 168,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 1
    }
   ],
@@ -15135,7 +16031,7 @@
   "treino": {
    "comércio": 80
   },
-  "moedas": 353,
+  "moedas": 356,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15212,6 +16108,12 @@
     "dia": 168,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 1
+   },
+   {
+    "dia": 178,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 1
    }
   ],
@@ -15345,6 +16247,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -15430,6 +16338,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -15502,6 +16416,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -15554,7 +16474,7 @@
    "martelo": 40,
    "coleta": 40
   },
-  "moedas": 124,
+  "moedas": 128,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15606,6 +16526,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -15652,7 +16578,7 @@
   },
   "maestria": {},
   "treino": {},
-  "moedas": 60,
+  "moedas": 62,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15699,6 +16625,12 @@
     "dia": 167,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ]
@@ -15805,6 +16737,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -15846,7 +16784,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 470,
+  "moedas": 478,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15892,6 +16830,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -15943,7 +16887,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 408,
+  "moedas": 449,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -15959,10 +16903,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -16002,6 +16943,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -16053,7 +17000,7 @@
   "treino": {
    "fé": 40
   },
-  "moedas": 530,
+  "moedas": 548,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16112,6 +17059,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -16167,7 +17120,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 488,
+  "moedas": 501,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16219,6 +17172,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -16272,7 +17231,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 411,
+  "moedas": 452,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16289,10 +17248,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -16323,6 +17279,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -16374,7 +17336,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 466,
+  "moedas": 484,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16433,6 +17395,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -16483,7 +17451,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 441,
+  "moedas": 487,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16499,10 +17467,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 174
-   },
+   "plano": null,
    "cena": 672
   },
   "carga": {},
@@ -16539,6 +17504,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -16590,7 +17561,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 514,
+  "moedas": 525,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16638,6 +17609,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -16689,7 +17666,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 498,
+  "moedas": 516,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16747,6 +17724,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -16799,7 +17782,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 516,
+  "moedas": 536,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -16848,6 +17831,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -16996,8 +17985,15 @@
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 126,
-  "feridas": [],
+  "pv": 63,
+  "feridas": [
+   {
+    "parte": "tronco",
+    "grave": true,
+    "dia": 179,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -17006,7 +18002,12 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null
+   "plano": null,
+   "graves": 1,
+   "desperta": {
+    "grave": 1
+   },
+   "cena": 1068
   },
   "carga": {},
   "talento": {
@@ -17039,6 +18040,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -17090,7 +18097,7 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 416,
+  "moedas": 455,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17106,10 +18113,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 174
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17140,6 +18144,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -17191,14 +18201,21 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 343,
+  "moedas": 375,
   "corpo": {
    "fome": 0,
    "sono": 0,
    "cansaco": 0
   },
-  "pv": 149,
-  "feridas": [],
+  "pv": 84,
+  "feridas": [
+   {
+    "parte": "cabeça",
+    "grave": false,
+    "dia": 176,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "talento_base": {
@@ -17207,10 +18224,8 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null,
+   "cena": 1050
   },
   "carga": {},
   "talento": {
@@ -17245,6 +18260,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -17296,7 +18317,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 419,
+  "moedas": 434,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17312,10 +18333,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 174
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17347,6 +18365,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -17398,7 +18422,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 481,
+  "moedas": 528,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17414,10 +18438,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17452,6 +18473,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -17503,7 +18530,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 426,
+  "moedas": 433,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17558,6 +18585,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -17610,7 +18643,7 @@
    "adaga": 160,
    "manha": 160
   },
-  "moedas": 1282,
+  "moedas": 1289,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17711,6 +18744,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -18010,7 +19049,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 526,
+  "moedas": 555,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18085,6 +19124,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -18126,7 +19171,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 633,
+  "moedas": 685,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18143,10 +19188,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 174
-   },
+   "plano": null,
    "andou": [
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ]
@@ -18181,6 +19223,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -18232,7 +19280,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 526,
+  "moedas": 586,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18248,10 +19296,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18316,6 +19361,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -18355,7 +19406,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 553,
+  "moedas": 581,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18405,6 +19456,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -18456,7 +19513,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 496,
+  "moedas": 510,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18543,6 +19600,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -18582,7 +19645,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 566,
+  "moedas": 587,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18598,10 +19661,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18665,6 +19725,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -18704,7 +19770,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 495,
+  "moedas": 503,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18754,6 +19820,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -18805,7 +19877,7 @@
   "treino": {
    "montante": 160
   },
-  "moedas": 544,
+  "moedas": 571,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18821,10 +19893,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18880,6 +19949,12 @@
     "dia": 166,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],
@@ -19000,7 +20075,7 @@
  },
  "jorarino": {
   "nome": "Jorarino",
-  "lugar": "vale_do_corvo",
+  "lugar": "ruinas_do_urso_1",
   "grau_oficio": "oficial",
   "nivel": 81,
   "atributos": {
@@ -19024,7 +20099,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 643,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19032,7 +20107,7 @@
   },
   "pv": 182,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "fé": 500
@@ -19040,7 +20115,10 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": null,
+   "plano": {
+    "o_que": "caca",
+    "ate": 181
+   },
    "andou": [
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal",
@@ -19128,6 +20206,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -19135,16 +20219,18 @@
    "santuario": "vale_do_corvo",
    "dia": 129
   },
-  "classe": {
-   "chave": "besteiro",
-   "nome": "o Besteiro",
-   "rar": "Incomum",
-   "desde": 157,
-   "via": "entrada",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
+  "morte": {
+   "dia": 176,
+   "bloco": 0,
+   "onde": "ruinas_do_urso_1",
+   "prata": 643,
+   "carga": {},
+   "vestia": [
+    "i0609",
+    "i0610",
+    "i0611",
+    "i0638"
+   ]
   }
  },
  "ernesto": {
@@ -19173,7 +20259,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 646,
+  "moedas": 669,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19273,6 +20359,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -19318,7 +20410,7 @@
   "treino": {
    "machado": 500
   },
-  "moedas": 596,
+  "moedas": 616,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19334,10 +20426,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 175
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19409,6 +20498,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 175,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -19449,7 +20544,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 436,
+  "moedas": 484,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19465,10 +20560,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 174
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -19556,6 +20648,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "voto": {
@@ -19601,7 +20699,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 657,
+  "moedas": 678,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19691,6 +20789,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
   "classe": {
@@ -19707,7 +20811,7 @@
  },
  "quirino": {
   "nome": "Quirino",
-  "lugar": "vale_do_corvo",
+  "lugar": "ruinas_do_urso_1",
   "grau_oficio": "oficial",
   "nivel": 81,
   "atributos": {
@@ -19731,7 +20835,7 @@
   "treino": {
    "espada": 500
   },
-  "moedas": 678,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19739,7 +20843,7 @@
   },
   "pv": 200,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "fio": 500
@@ -19749,7 +20853,7 @@
    ],
    "plano": {
     "o_que": "caca",
-    "ate": 175
+    "ate": 182
    },
    "andou": [
     "estrada_ribeira_da_nevoa_castro_branco",
@@ -19825,18 +20929,25 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 174,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ],
-  "classe": {
-   "chave": "anteparo",
-   "nome": "o Anteparo",
-   "rar": "Incomum",
-   "desde": 157,
-   "via": "entrada",
-   "degrau": 0,
-   "voto": null,
-   "apagada": null,
-   "linha": []
+  "morte": {
+   "dia": 176,
+   "bloco": 0,
+   "onde": "ruinas_do_urso_1",
+   "prata": 690,
+   "carga": {},
+   "vestia": [
+    "i0626",
+    "i0627",
+    "i0628"
+   ]
   }
  },
  "louado": {
@@ -20073,7 +21184,7 @@
   "treino": {
    "martelo": 500
   },
-  "moedas": 362,
+  "moedas": 367,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20095,7 +21206,9 @@
     "estrada_pedra_verde_ribeira_do_lobo",
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal",
-    "estrada_vale_do_corvo_castro_do_sal"
+    "estrada_vale_do_corvo_castro_do_sal",
+    "estrada_vale_do_corvo_varzea_da_nevoa",
+    "estrada_varzea_da_nevoa_penha_das_rosas"
    ],
    "graves": 1,
    "desperta": {
@@ -20113,7 +21226,7 @@
   "povo": "anão",
   "idade": 165,
   "sobre": "aventureiro de lenda, anda sozinho",
-  "fama": 349,
+  "fama": 350,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -20186,6 +21299,12 @@
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
     "peso": 2
+   },
+   {
+    "dia": 177,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
+    "peso": 2
    }
   ]
  },
@@ -20215,7 +21334,7 @@
   "treino": {
    "martelo": 1500
   },
-  "moedas": 321,
+  "moedas": 345,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20231,17 +21350,14 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "missao",
-    "alvo": "m0077",
-    "ate": 174,
-    "c": 1.0
-   },
+   "plano": null,
    "cena": 336,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
+    "estrada_castro_real_castro_branco",
     "estrada_vale_do_corvo_castro_do_sal",
     "estrada_vale_do_corvo_varzea_da_nevoa",
+    "estrada_varzea_da_nevoa_castro_real",
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ]
   },
@@ -20258,7 +21374,7 @@
   "povo": "elfo",
   "idade": 175,
   "sobre": "aventureiro de lenda, anda sozinho",
-  "fama": 311,
+  "fama": 318,
   "papel": "aventureiro",
   "rival": true,
   "habilidades": {
@@ -20289,6 +21405,13 @@
     "boa": true,
     "dia": 59,
     "tipo": "cronica"
+   },
+   {
+    "nome": "Mata-Moninho",
+    "boa": true,
+    "dia": 174,
+    "tipo": "frente",
+    "onde": "vale_do_corvo"
    }
   ],
   "memoria": [
@@ -20389,7 +21512,7 @@
  },
  "eu": {
   "nome": "Ferord",
-  "lugar": "castro_do_sal",
+  "lugar": "ribeira_da_nevoa",
   "grau_oficio": "aprendiz",
   "nivel": 12,
   "atributos": {
@@ -20397,7 +21520,7 @@
    "Agilidade": 50,
    "Vigor": 61,
    "Vontade": 50,
-   "Percepção": 53,
+   "Percepção": 54,
    "Afinidade": 75,
    "Inteligência": 53,
    "Sabedoria": 58,
@@ -20416,11 +21539,11 @@
    "forja": 354,
    "martelo": 62,
    "comércio": 52,
-   "coleta": 45
+   "coleta": 61
   },
-  "moedas": 294,
+  "moedas": 269,
   "corpo": {
-   "fome": 1,
+   "fome": 3,
    "sono": 0,
    "cansaco": 0
   },
@@ -20436,13 +21559,13 @@
    "talento_novos": [
     "manha"
    ],
-   "pesados_dia": 169,
-   "pesados": 3,
+   "pesados_dia": 181,
+   "pesados": 1,
    "jornada_dia": 84,
    "jornada": 2,
    "cama": {
-    "ate": 1038,
-    "onde": "castro_do_sal"
+    "ate": 1088,
+    "onde": "ribeira_da_nevoa"
    },
    "ensino_incomum": null,
    "negocio_dia": 171,
@@ -20459,7 +21582,7 @@
     ]
    },
    "viagem": null,
-   "ermo_dia": 172,
+   "ermo_dia": 181,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_souto_negro",
@@ -20534,20 +21657,20 @@
    "uso": {
     "Força": 1,
     "Vigor": 4,
-    "Percepção": 7,
+    "Percepção": 8,
     "Sabedoria": 1,
     "Carisma": 1
    },
    "vistos": {
     "obras": 60,
-    "viagens": 18,
+    "viagens": 19,
     "vendas": 12,
-    "colheitas": 14,
+    "colheitas": 22,
     "saidas_ermo": 1,
     "servicos": 3,
     "lutas": 1
    },
-   "vistos_ev": 13809,
+   "vistos_ev": 14490,
    "ofertas": {},
    "missoes": {
     "inacio": {
@@ -20578,7 +21701,9 @@
   },
   "carga": {
    "couro:0": 2,
-   "osso:0": 1
+   "osso:0": 1,
+   "comida": 1,
+   "metal:1": 7
   },
   "jogador": true,
   "talento": {
@@ -20629,13 +21754,13 @@
    }
   },
   "treino_at": {
-   "Força": 166,
-   "Vigor": 31,
+   "Força": 182,
+   "Vigor": 58,
    "Vontade": 30,
-   "Percepção": 70,
+   "Percepção": 23,
    "Afinidade": 44,
    "Inteligência": 68,
-   "Sabedoria": 37,
+   "Sabedoria": 64,
    "Carisma": 10,
    "Astúcia": 52,
    "Empatia": 10
@@ -20689,7 +21814,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 216,
+  "moedas": 241,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20705,10 +21830,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 174
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20741,6 +21863,12 @@
     "dia": 164,
     "de": "eu",
     "o_que": "ouviu falar de Ferord, o do Fogo Guardado",
+    "peso": 2
+   },
+   {
+    "dia": 176,
+    "de": "nynena",
+    "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
    }
   ],

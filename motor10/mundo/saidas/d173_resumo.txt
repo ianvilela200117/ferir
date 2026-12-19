@@ -1,0 +1,40 @@
+a estrada: Ferord e Filipa chegaram a Ribeira da Névoa (Dia 173, noite (20h) · verão).
+início (grutas): Dia 174, bloco 2, ribeira_da_nevoa · 290 de prata · nível 12 (70 de 100) · coleta 45 · carga {'couro:0': 2, 'osso:0': 1}
+  volta 1, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: #1 Ferord, tirar metal Incomum nas Grutas do Vento: 17 e 13, +6 de Força, +2 = 38 contra 28: PASSA / #2 Ferord, tirar metal Incomum nas Grutas do Vento: 15 e 19, +6 de Força, +2 = 42 contra 28: PASSA / #3 Ferord, tirar metal Incomum nas Grutas do Vento: 8 e 3, +6 de Força, +2 = 19 contra 29: FALHA / #4 Ferord, tirar metal Incomum nas Grutas do Vento: 19 e 18, +6 de Força, −2 do corpo, +2 = 43 contra 29: PASSA / Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 3 de metal Incomum.
+Dia 174 → 176: ribeira_da_nevoa · prata 290 → 284 · nível 12 (70 de 100) · forja 354 · coleta 49 · carga {'couro:0': 2, 'osso:0': 1, 'comida': 1, 'metal:1': 3}
+    notícia: - Dia 176 (de Penha das Rosas): A corrida da Liga do Sino Rachado: a guilda limpa a masmorra e leva o tesouro. Não tem volta.
+    notícia: - Dia 176 (de Vale do Corvo): Nynena matou Moninho: agora o chamam de Mata-Moninho
+    rival em ribeira_da_nevoa: Aurora vende o que caçou
+    rival em ribeira_da_nevoa: Aurora volta para casa
+    rival em ribeira_da_nevoa: Ernesto caça para viver
+    rival em ribeira_da_nevoa: Aerion caça para viver
+    rival em ribeira_da_nevoa: Salvador caça para viver
+    rival em ribeira_da_nevoa: Aurora caça para viver
+    (só o Mestre) frente: a frente f08 (a corrida da Liga do Sino Rachado) anda ao passo 6: a guilda limpa a masmorra e leva o tesouro
+    (só o Mestre) frente: a frente f15 (a guerra dos Astolan) anda ao passo 1: os recrutadores levam os moços
+  volta 2, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: #5 Ferord, tirar metal Incomum nas Grutas do Vento: 3 e 12, +6 de Força, +2 = 23 contra 29: FALHA / #6 Ferord, tirar metal Incomum nas Grutas do Vento: 2 e 2, +6 de Força, +2 = 12 contra 29: FALHA / #7 Ferord, tirar metal Incomum nas Grutas do Vento: 16 e 15, +6 de Força, +2 = 39 contra 29: PASSA / #8 Ferord, tirar metal Incomum nas Grutas do Vento: 10 e 11, +6 de Força, −2 do corpo, +2 = 27 contra 29: FALHA / Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 4 de metal Incomum.
+Dia 176 → 178: ribeira_da_nevoa · prata 284 → 279 · nível 12 (70 de 100) · forja 354 · coleta 53 · carga {'couro:0': 2, 'osso:0': 1, 'comida': 1, 'metal:1': 4}
+    notícia: - Dia 178 (de Vale do Corvo): Os recrutadores levam os moços em Vale do Corvo (Cecília morreu)
+    notícia: - Dia 177 (de Vale do Corvo): Moninho morreu; ficam Tisso (cônjuge)
+  volta 3, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: #9 Ferord, tirar metal Incomum nas Grutas do Vento: 1 e 16, +6 de Força, +2 = 25 contra 29: FALHA / #10 Ferord, tirar metal Incomum nas Grutas do Vento: 12 e 2, +6 de Força, +2 = 22 contra 29: FALHA / #11 Ferord, tirar metal Incomum nas Grutas do Vento: 4 e 1, +6 de Força, +2 = 13 contra 29: FALHA / #12 Ferord, tirar metal Incomum nas Grutas do Vento: 14 e 19, +6 de Força, −2 do corpo, +2 = 39 contra 29: PASSA / Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 5 de metal Incomum.
+Dia 178 → 180: ribeira_da_nevoa · prata 279 → 274 · nível 12 (70 de 100) · forja 354 · coleta 57 · carga {'couro:0': 2, 'osso:0': 1, 'comida': 1, 'metal:1': 5}
+    notícia: - Dia 179 (de Penha das Rosas): Jorarino, aventureiro, a Liga do Sino Rachado, morreu no pórtico (descendo das Ruínas do Urso)
+    notícia: - Dia 179 (de Penha das Rosas): Quirino, aventureiro, a Liga do Sino Rachado, morreu no pórtico (descendo das Ruínas do Urso)
+    notícia: - Dia 179 (de Ponte da Cruz): Gilelina conta da história: no ano 1194, começa a guerra do Trigo de 1194: os Orirena contra os Astolan; Vale do Corvo é saqueado.
+    rival em ribeira_da_nevoa: Ernesto vende o que caçou
+    rival em ribeira_da_nevoa: Ernesto volta para casa
+    rival em ribeira_da_nevoa: Aerion vende o que caçou
+    rival em ribeira_da_nevoa: Aerion volta para casa
+  volta 4, ao sair: fome 0, sono 0, cansaço 0
+  a coleta: #13 Ferord, tirar metal Incomum nas Grutas do Vento: 7 e 20+8, +6 de Força, +2 = 43 contra 29: PASSA / #14 Ferord, tirar metal Incomum nas Grutas do Vento: 3 e 7, +6 de Força, +2 = 18 contra 30: FALHA / #15 Ferord, tirar metal Incomum nas Grutas do Vento: 1 e 11, +6 de Força, +2 = 20 contra 30: FALHA / #16 Ferord, tirar metal Incomum nas Grutas do Vento: 20+7 e 17, +6 de Força, −2 do corpo, +2 = 50 contra 30: PASSA / Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 7 de metal Incomum.
+Dia 180 → 182: ribeira_da_nevoa · prata 274 → 269 · nível 12 (70 de 100) · forja 354 · coleta 61 · carga {'couro:0': 2, 'osso:0': 1, 'comida': 1, 'metal:1': 7}
+    notícia: - Dia 182 (de Coval do Vento): Drastum cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
+    notícia: - Dia 181 (de Castro Branco): Nynena cumpriu a missão de Castro Branco: matar 3 ursos nas Grutas do Vento
+    rival em ribeira_da_nevoa: Aurora vende o que caçou
+    rival em ribeira_da_nevoa: Aurora volta para casa
+    rival em ribeira_da_nevoa: Salvador vende o que caçou
+    rival em ribeira_da_nevoa: Salvador volta para casa
+PAROU: 4 voltas feitas

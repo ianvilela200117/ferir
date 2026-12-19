@@ -1,0 +1,229 @@
+$ python3 ato.py comer
+Ferord come (fome 0; 293 de prata)
+Dia 173, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 293 de prata
+(saída 0)
+---
+$ python3 viagem.py ir ribeira_da_nevoa com=filipa
+Ferord e Filipa chegaram a Ribeira da Névoa (Dia 173, noite (20h) · verão).
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 292 de prata)
+Dia 173, noite (20h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 3) · fôlego máximo −1 · 292 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 174, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 174, madrugada (0h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 290 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 174, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 174, alvorada (4h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 290 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 174, noite (20h)). PAROU: Ferord acorda com o sono em dia
+Dia 174, manhã (8h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 290 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 289 de prata)
+Dia 174, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 289 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 2
+Ferord compra 2 de comida por 3 de prata em Ribeira da Névoa. O preço do dia: 1,15 → 1,15.
+Dia 174, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 286 de prata
+(saída 0)
+---
+$ python3 caca.py coletar metal:1 grutas_do_vento blocos=4
+Ferord sai para tirar metal Incomum nas Grutas do Vento: 1 bloco de ida, 4 de coleta, 1 de volta.
+#1 Ferord, tirar metal Incomum nas Grutas do Vento: 17 e 13, +6 de Força, +2 = 38 contra 28: PASSA
+  Tirou 1 de metal Incomum.
+#2 Ferord, tirar metal Incomum nas Grutas do Vento: 15 e 19, +6 de Força, +2 = 42 contra 28: PASSA
+  Tirou 1 de metal Incomum.
+#3 Ferord, tirar metal Incomum nas Grutas do Vento: 8 e 3, +6 de Força, +2 = 19 contra 29: FALHA
+  Não rendeu nada.
+#4 Ferord, tirar metal Incomum nas Grutas do Vento: 19 e 18, +6 de Força, −2 do corpo, +2 = 43 contra 29: PASSA
+  Tirou 1 de metal Incomum.
+Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 3 de metal Incomum.
+No caminho: Ferord está com sono.
+Dia 175, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 286 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 0; resta 1 de comida)
+Dia 175, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 286 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 176, manhã (8h))
+Dia 175, noite (20h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 284 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 176, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 176, madrugada (0h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 284 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 176, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 176, alvorada (4h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 284 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga). PAROU: Ferord acorda com o sono em dia
+Dia 176, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 284 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 283 de prata)
+Dia 176, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 283 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Ribeira da Névoa. O preço do dia: 1,14 → 1,14.
+Dia 176, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 281 de prata
+(saída 0)
+---
+$ python3 caca.py coletar metal:1 grutas_do_vento blocos=4
+Ferord sai para tirar metal Incomum nas Grutas do Vento: 1 bloco de ida, 4 de coleta, 1 de volta.
+#5 Ferord, tirar metal Incomum nas Grutas do Vento: 3 e 12, +6 de Força, +2 = 23 contra 29: FALHA
+  Não rendeu nada.
+#6 Ferord, tirar metal Incomum nas Grutas do Vento: 2 e 2, +6 de Força, +2 = 12 contra 29: FALHA
+  Não rendeu nada.
+#7 Ferord, tirar metal Incomum nas Grutas do Vento: 16 e 15, +6 de Força, +2 = 39 contra 29: PASSA
+  Tirou 1 de metal Incomum.
+#8 Ferord, tirar metal Incomum nas Grutas do Vento: 10 e 11, +6 de Força, −2 do corpo, +2 = 27 contra 29: FALHA
+  Não rendeu nada.
+Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 4 de metal Incomum.
+No caminho: Ferord está com sono.
+Dia 177, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 281 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 0; resta 1 de comida)
+Dia 177, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 281 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 178, manhã (8h))
+Dia 177, noite (20h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 279 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 178, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 178, madrugada (0h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 279 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 178, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 178, alvorada (4h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 279 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga). PAROU: Ferord acorda com o sono em dia
+Dia 178, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 279 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 278 de prata)
+Dia 178, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 278 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Ribeira da Névoa. O preço do dia: 1,14 → 1,14.
+Dia 178, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 276 de prata
+(saída 0)
+---
+$ python3 caca.py coletar metal:1 grutas_do_vento blocos=4
+Ferord sai para tirar metal Incomum nas Grutas do Vento: 1 bloco de ida, 4 de coleta, 1 de volta.
+#9 Ferord, tirar metal Incomum nas Grutas do Vento: 1 e 16, +6 de Força, +2 = 25 contra 29: FALHA
+  Não rendeu nada.
+#10 Ferord, tirar metal Incomum nas Grutas do Vento: 12 e 2, +6 de Força, +2 = 22 contra 29: FALHA
+  Não rendeu nada.
+#11 Ferord, tirar metal Incomum nas Grutas do Vento: 4 e 1, +6 de Força, +2 = 13 contra 29: FALHA
+  Não rendeu nada.
+#12 Ferord, tirar metal Incomum nas Grutas do Vento: 14 e 19, +6 de Força, −2 do corpo, +2 = 39 contra 29: PASSA
+  Tirou 1 de metal Incomum.
+Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 5 de metal Incomum.
+No caminho: Ferord está com sono.
+Dia 179, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 276 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 0; resta 1 de comida)
+Dia 179, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 276 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 180, manhã (8h))
+Dia 179, noite (20h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 274 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 180, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 180, madrugada (0h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 274 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 180, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 180, alvorada (4h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 274 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga). PAROU: Ferord acorda com o sono em dia
+Dia 180, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 274 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Ferord come (fome 0; 273 de prata)
+Dia 180, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 273 de prata
+(saída 0)
+---
+$ python3 mercado.py comprar comida 1
+Ferord compra 1 de comida por 2 de prata em Ribeira da Névoa. O preço do dia: 1,14 → 1,14.
+Dia 180, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 271 de prata
+(saída 0)
+---
+$ python3 caca.py coletar metal:1 grutas_do_vento blocos=4
+Ferord sai para tirar metal Incomum nas Grutas do Vento: 1 bloco de ida, 4 de coleta, 1 de volta.
+#13 Ferord, tirar metal Incomum nas Grutas do Vento: 7 e 20+8, +6 de Força, +2 = 43 contra 29: PASSA
+  Tirou 1 de metal Incomum.
+#14 Ferord, tirar metal Incomum nas Grutas do Vento: 3 e 7, +6 de Força, +2 = 18 contra 30: FALHA
+  Não rendeu nada.
+#15 Ferord, tirar metal Incomum nas Grutas do Vento: 1 e 11, +6 de Força, +2 = 20 contra 30: FALHA
+  Não rendeu nada.
+#16 Ferord, tirar metal Incomum nas Grutas do Vento: 20+7 e 17, +6 de Força, −2 do corpo, +2 = 50 contra 30: PASSA
+  Tirou 1 de metal Incomum.
+Ferord volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de couro Comum, 1 de osso Comum, 2 de comida, 7 de metal Incomum.
+No caminho: Ferord está com sono.
+Dia 181, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 271 de prata
+(saída 0)
+---
+$ python3 ato.py comer carga
+Ferord come da própria carga (fome 0; resta 1 de comida)
+Dia 181, manhã (8h) · verão · PV 125/125 · sem fome (fome 0) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 271 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 182, manhã (8h))
+Dia 181, noite (20h) · verão · PV 125/125 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 1) · 269 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 182, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 182, madrugada (0h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 269 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 2
+Ferord dorme 1 bloco na cama (a cama já estava paga até o Dia 182, manhã (8h)). PAROU: Ferord acorda com o sono em dia
+Dia 182, alvorada (4h) · verão · PV 125/125 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 269 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 1
+Ferord dorme 1 bloco na cama (a cama já estava paga). PAROU: Ferord acorda com o sono em dia
+Dia 182, manhã (8h) · verão · PV 125/125 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 269 de prata
+(saída 0)
+---

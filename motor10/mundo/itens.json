@@ -1,5 +1,5 @@
 {
- "seq": 901,
+ "seq": 907,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -5398,12 +5398,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "cecilia",
-   "onde": null,
+   "historia": [
+    "Dia 176: ficou com o corpo de Cecília em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "familia": "lança",
    "id": "i0305",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "cecilia"
   },
   "i0306": {
    "tipo": "armadura",
@@ -5415,9 +5419,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "cecilia",
-   "onde": null,
+   "historia": [
+    "Dia 176: ficou com o corpo de Cecília em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -5425,7 +5431,9 @@
     "pernas"
    ],
    "id": "i0306",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "cecilia"
   },
   "i0307": {
    "tipo": "armadura",
@@ -5437,15 +5445,19 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "cecilia",
-   "onde": null,
+   "historia": [
+    "Dia 176: ficou com o corpo de Cecília em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "material": "malha",
    "cobre": [
     "cabeça"
    ],
    "id": "i0307",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "cecilia"
   },
   "i0308": {
    "tipo": "escudo",
@@ -5457,11 +5469,15 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "cecilia",
-   "onde": null,
+   "historia": [
+    "Dia 176: ficou com o corpo de Cecília em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "id": "i0308",
-   "uso": "escudo"
+   "uso": null,
+   "solto": true,
+   "corpo": "cecilia"
   },
   "i0309": {
    "tipo": "arma",
@@ -5740,12 +5756,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "moninho",
-   "onde": null,
+   "historia": [
+    "Dia 174: ficou com o corpo de Moninho em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "familia": "adaga",
    "id": "i0323",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "moninho"
   },
   "i0324": {
    "tipo": "arma",
@@ -11055,8 +11075,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "jorarino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "familia": "maça",
    "id": "i0608",
@@ -11072,11 +11095,14 @@
    ],
    "efeitos": [],
    "cat": 2,
-   "historia": [],
-   "dono": "jorarino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "id": "i0609",
-   "uso": "foco"
+   "uso": null
   },
   "i0610": {
    "tipo": "armadura",
@@ -11088,8 +11114,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "jorarino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -11098,7 +11127,7 @@
     "pernas"
    ],
    "id": "i0610",
-   "uso": "veste"
+   "uso": null
   },
   "i0611": {
    "tipo": "escudo",
@@ -11110,11 +11139,14 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "jorarino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "id": "i0611",
-   "uso": "escudo"
+   "uso": null
   },
   "i0612": {
    "tipo": "arma",
@@ -11378,12 +11410,14 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "quirino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "familia": "espada",
    "id": "i0626",
-   "uso": "arma"
+   "uso": null
   },
   "i0627": {
    "tipo": "armadura",
@@ -11395,8 +11429,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "quirino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -11405,7 +11441,7 @@
     "pernas"
    ],
    "id": "i0627",
-   "uso": "veste"
+   "uso": null
   },
   "i0628": {
    "tipo": "escudo",
@@ -11417,11 +11453,13 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "quirino",
+   "historia": [
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
+   ],
+   "dono": "laura",
    "onde": null,
    "id": "i0628",
-   "uso": "escudo"
+   "uso": null
   },
   "i0629": {
    "tipo": "foco",
@@ -11476,9 +11514,11 @@
    "efeitos": [],
    "sob_medida": null,
    "historia": [
-    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo"
+    "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
    ],
-   "dono": "jorarino",
+   "dono": "laura",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -11702,9 +11742,11 @@
     "Ano 1208: Elias roubou",
     "Ano 1214: Taskin a herdou, e a tem hoje",
     "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
-    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)",
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
    ],
-   "dono": "jorarino",
+   "dono": "laura",
    "onde": null,
    "familia": "arco",
    "id": "i0637",
@@ -11765,13 +11807,15 @@
     "Ano 1181: perdeu-se na Cripta dos Vericor, com quem a levava",
     "Ano 1197: Namara achou na Cripta dos Vericor",
     "Ano 1217: Jorarino a tomou de quem a tinha, e a tem hoje",
-    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)",
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
    ],
-   "dono": "jorarino",
+   "dono": "laura",
    "onde": null,
    "familia": "maça",
    "id": "i0638",
-   "uso": "arma"
+   "uso": null
   },
   "i0639": {
    "tipo": "arma",
@@ -11829,9 +11873,11 @@
     "Ano 1211: Nororado comprou",
     "Ano 1211: Taskin a ganhou, e a tem hoje",
     "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
-    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)",
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
    ],
-   "dono": "jorarino",
+   "dono": "laura",
    "onde": null,
    "familia": "machado",
    "id": "i0639",
@@ -12048,9 +12094,11 @@
     "Ano 1216: Gilino herdou",
     "Ano 1216: Taskin a tomou de quem a tinha, e a tem hoje",
     "Dia 68: ficou com o corpo de Taskin em Vale do Corvo",
-    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)"
+    "Dia 157: o que a crônica conta desta peça é verdade (os efeitos dela)",
+    "Dia 176: ficou com o corpo de Jorarino no pórtico",
+    "Dia 176: ficou com o corpo de Quirino no pórtico"
    ],
-   "dono": "jorarino",
+   "dono": "laura",
    "onde": null,
    "familia": "arco",
    "id": "i0643",
@@ -17701,6 +17749,145 @@
    "dia": 169,
    "teto_efeitos": 4,
    "id": "i0901",
+   "uso": null
+  },
+  "i0902": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 176: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 176: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0902",
+   "uso": null
+  },
+  "i0903": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0903",
+   "uso": null
+  },
+  "i0904": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0904",
+   "uso": null
+  },
+  "i0905": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0905",
+   "uso": null
+  },
+  "i0906": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "fernao",
+   "id": "i0906",
+   "uso": null
+  },
+  "i0907": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 176: Filipa deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "filipa",
+   "id": "i0907",
    "uso": null
   }
  },
