@@ -522,7 +522,7 @@ def corte(E, eu, k):
     if not (_livre(E, eu) and _livre(E, k)): sys.exit('os dois não estão livres')
     if (q.get('idade') or 99) < TL.CORTE_IDADE or (p.get('idade') or 99) < TL.CORTE_IDADE or q.get('papel') == 'criança': sys.exit('não há corte com criança')
     if _familia(E, eu, k): sys.exit(f"{q['nome']} é da família: não há corte")
-    contra = TL.CORTE_CONTRA - (a - TL.CORTE_AFETO) // 5
+    contra = T.cd(TL.CORTE_CONTRA) - (a - TL.CORTE_AFETO) // 5
     rr = teste.rola(E, f"a corte a {q['nome']}", 'Carisma', contra, bonus=T.bonus(atributos.le(E, p, 'Carisma')))
     cs = dict((p.get('marca') or {}).get('corte') or {})
     if rr['passou']: cs[k] = E['relogio']['dia']; ef = [['pessoa', eu, 'marca.corte', 'poe', cs]] + lembra(E, k, eu, 'me cortejou, e eu gostei', 2)

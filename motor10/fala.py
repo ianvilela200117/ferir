@@ -79,7 +79,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     """a conta do pedido, sem rolar: as parcelas, a CD, e a chance de cada faixa (exata: o 2d20 que explode do oficio._SOMAS). Serve aos dois lados: quem pede (pid) e quem ouve."""
     import oficio
     p = E['gente'][pid]; o = E['gente'].get(ouvinte) if ouvinte else None; jeito = _jeito(jeito); degrau = degrau_de(degrau)
-    vb_o = T.bonus(o['atributos']['Vontade'] if o else (vont_ouvinte or 50))
+    vb_o = T.passivo(o['atributos']['Vontade'] if o else (vont_ouvinte or 50))
     atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = T.bonus(p['atributos'][atrib])
     import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 10
     novos = [(a, atributos.por_cima(E, p, a)) for a in (['Carisma'] if jeito == 'manso' else []) + (['Astúcia'] if caminho == 'negocio' else [])]; nv = sum(v for _, v in novos)
@@ -93,7 +93,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     hv = min(H.FALA_HAB_TETO, hv)
     gp = _hab(p, 'palavra_firme')
     j_cd = H.FALA_JEITOS[jeito] if not (jeito == 'duro' and gp is not None) else H.num('palavra_firme', 'duro', gp)
-    cd = H.FALA_DEGRAUS[degrau] + vb_o // 2 + j_cd
+    cd = T.cd(H.FALA_DEGRAUS[degrau]) + vb_o // 2 + j_cd
     pena = corpo.pena(p, estado.agora(E))
     import arvore; av = arvore.mod(p, 'fala')                # (a build) a fala dos nós (a Boa Lábia...)
     if av: habs.append(f"a árvore +{av}")

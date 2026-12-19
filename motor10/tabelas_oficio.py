@@ -12,7 +12,11 @@ FORJA_ATE = 5               # forja-se até o Lendário (o índice da categoria)
 def blocos(cat): return 3 ** cat                # blocos PESADOS de bancada: Comum 1, Incomum 3, Raro 9, Épico 27, Único 81, Lendário 243
 TESTE_BASE = 28             # o teste final: 2d20 + maestria do ofício + Afinidade ÷ 10 + oficina + preparo, contra isto...
 TESTE_CAT = 6               # ... mais isto por categoria
-def contra(cat): return TESTE_BASE + TESTE_CAT * cat
+TESTE_CD_PESO = [31, 37, 44, 56, 70, 86]      # (o peso, turno 52; tabelas.PESO_NA_OBRA) o teste final com os d6 da Afinidade: o de baixo sobe 3 (o mediano como antes) e o topo estica, para o melhor
+                                              # ferreiro possível (Afinidade 100: +15 e 6d6) passar a Lendária na faixa da NV5 (15 a 30%); acima da Lendária, +16 por categoria
+def contra(cat):
+    if not T.PESO_NA_OBRA: return TESTE_BASE + TESTE_CAT * cat
+    return TESTE_CD_PESO[cat] if cat < len(TESTE_CD_PESO) else TESTE_CD_PESO[-1] + 16 * (cat - len(TESTE_CD_PESO) + 1)
 POR_POUCO = 5               # falhar por MENOS disto: a peça sai uma categoria abaixo. Por isto ou mais: a matéria some (o núcleo também)
 TOSCA = 0.5                 # abaixo do Comum não há categoria: o Comum que falha por pouco sai TOSCO (nasce com esta fração da durabilidade)
 
@@ -51,6 +55,9 @@ TALHES = (None, 'miúdo')    # (etapa 4b) a armadura se forja para um corpo: de 
 # com a categoria escolhida e o teste de passar (7.3 a 7.6). OS NÚMEROS ABAIXO SÃO OS DA ESPECIFICAÇÃO MEDIDA (projeto/etapa_efeitos/LEI_DO_VALOR.md).
 VALOR_OFICIOS = ('forja', 'couro')
 VALOR_CD = [22, 55, 80, 105, 130, 155]       # Comum, Incomum, Raro, Épico, Único, Lendário: "a Comum pede 22, a Incomum 55, e daí mais 25 por categoria"
+VALOR_CD_PESO = [22, 55, 80, 118, 150, 182]  # (o peso, turno 52; tabelas.PESO_NA_OBRA) a escada com os d6 da Afinidade: o de baixo fica (o jogador: "as CDs da forja ficam"; a forja
+                                             # fica mais fácil para quem tem Afinidade alta) e o topo estica, para a Lendária seguir rara (o melhor possível: 2,3% antes, 4,9% com o peso)
+if T.PESO_NA_OBRA: VALOR_CD = VALOR_CD_PESO
 VALOR_MATERIA = [0, 15, 30]                  # a matéria: Comum, Incomum, Rara ("a obra vale 15 por categoria")
 VALOR_NUCLEO = {3: 15, 4: 30, 5: 45}         # o núcleo, somado à matéria Rara que a obra leva: a obra inteira vale 45, 60, 75
 VALOR_MARTELO = [1, 3, 5, 7, 9, 11]          # o martelo de forja, pela categoria dele (1 + 2 por categoria)
@@ -125,7 +132,7 @@ REGUA_FAIXA = ((2, 4), (5, 3), (8, 2), (16, 1))     # (a) a proporcional (a reco
                                                     #     verdade: o melhor com matéria Rara sem núcleo tira 1,44 vez os efeitos da obra de núcleo dele, e a meta é 1,2: pede outro
                                                     #     TETO_FAIXA, ou outra meta); e a FJ9 e a FJ10, cujas contas e frases são os exemplos do contrato, medidos com a (a))
 TETO_FAIXA = 2              # NA CATEGORIA DO TETO (a de cima está trancada: a matéria, a porta do degrau, o núcleo, a Lendária) a régua para em 2, e passar da CD trancada dá 2
-VALOR_CD_ACIMA = 180        # a CD de cima da Lendária (a da Mítica, pelo passo de 25: ninguém forja Mítica): fecha a faixa da Lendária, que vive sempre no teto
+VALOR_CD_ACIMA = 214 if T.PESO_NA_OBRA else 180        # (o peso: 214, o passo de 32 da escada esticada) a CD de cima da Lendária (a da Mítica, pelo passo de 25: ninguém forja Mítica): fecha a faixa da Lendária, que vive sempre no teto
 FAIXA_NOME = ('o terço de baixo', 'o terço do meio', 'o terço de cima', 'colada', 'no fio')       # o nome à mesa de cada degrau da régua (0 a 4 efeitos da faixa)
 PRUMO_MAX = 5               # o prumo soma de todas as fontes (ferramentas; depois habilidades, dons e classe), até isto
 def cd_de_cima(k): return VALOR_CD[k + 1] if k + 1 < len(VALOR_CD) else VALOR_CD_ACIMA

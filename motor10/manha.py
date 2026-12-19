@@ -83,11 +83,11 @@ def _povo(p, teste, pedra=False):
 def contra(E, pid, teste, cat):
     """(o número contra o qual se rola, a ferramenta): achar contra 20 + 6 por categoria; abrir e desarmar contra 24 + 8 × (a categoria − a da gazua; sem gazua, −1);
     arrombar contra 24 + 8 × (a categoria da porta − a da arma de impacto em uso; o ombro, −1). Outro teste: None (o número é de quem chama)"""
-    if teste == 'achar': return TM.ACHAR[0] + TM.ACHAR[1] * cat, None
+    if teste == 'achar': return T.cd(TM.ACHAR[0]) + TM.ACHAR[1] * cat, None
     if teste in ('gazua', 'desarmar'):
-        g = gazua_de(E, pid); return TM.GAZUA[0] + TM.GAZUA[1] * (cat - (g['cat'] if g else TM.SEM_GAZUA)), (g['id'] if g else None)
+        g = gazua_de(E, pid); return T.cd(TM.GAZUA[0]) + TM.GAZUA[1] * (cat - (g['cat'] if g else TM.SEM_GAZUA)), (g['id'] if g else None)
     if teste == 'arrombar':
-        w = _arma_de_impacto(E, pid); return TM.ARROMBAR[0] + TM.ARROMBAR[1] * (cat - (w['cat'] if w else TM.OMBRO)), (w['id'] if w else None)
+        w = _arma_de_impacto(E, pid); return T.cd(TM.ARROMBAR[0]) + TM.ARROMBAR[1] * (cat - (w['cat'] if w else TM.OMBRO)), (w['id'] if w else None)
     return None
 
 
@@ -96,7 +96,7 @@ _contra = contra          # (o nome da função; dentro do testa, `contra` é o 
 
 def contra_escutar(material='madeira', mortos=False):
     """o número de escutar à porta: pelo material dela (o ferro e a pedra, 4 mais difícil), e mais 6 se quem está do outro lado são mortos (não respiram)"""
-    return TM.ESCUTAR.get(material, TM.ESCUTAR['madeira']) + (TM.ESCUTAR['mortos'] if mortos else 0)
+    return T.cd(TM.ESCUTAR.get(material, TM.ESCUTAR['madeira'])) + (TM.ESCUTAR['mortos'] if mortos else 0)
 
 
 def _soma(E, pid, teste, mais=0, pedra=False, vista=True):

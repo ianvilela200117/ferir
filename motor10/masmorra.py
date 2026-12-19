@@ -434,7 +434,7 @@ def _vigia(E, pid, d, sid):
     chefe_p, bs = _bando(E, pid, sid)
     todos = ([chefe_p] if chefe_p else []) + bs
     if not todos: return 0, 0, 0
-    per = T.bonus(max(x['atributos']['Percepção'] for x in todos)); agi = T.bonus(max(x['atributos']['Agilidade'] for x in todos))
+    per = T.passivo(max(x['atributos']['Percepção'] for x in todos)); agi = T.passivo(max(x['atributos']['Agilidade'] for x in todos))
     at = _sala(E, sid).get('atento', 0) or 0
     if (E['lugares'][d['masmorra']].get('alarme', 0) or 0) >= K.ALARME['alerta']: at = max(at, 1)
     if at < 0 and all(_sem_vida(e) for e in bichos_de(E, sid)) and not (chefe_p and not _sem_vida((chefe_p.get('povo') or {}).get('especie', ''))): at = 0
@@ -444,7 +444,7 @@ def _vigia(E, pid, d, sid):
 def _atencao(E, pid, d, sid, L):
     """quem vai na frente testa a atenção (oculto) contra 20 + a Agilidade ÷ 10 dos que vêm: falhou, o grupo é surpreendido. Devolve a surpresa ('A' ou None)"""
     _, agi, _ = _vigia(E, pid, d, sid); f = _frente(E, pid, d)
-    r = _manha().testa(E, f, 'atencao', contra=K.ATENCAO + agi, o_que=f"notar quem chega {_em(E, sid)}", oculto=True)
+    r = _manha().testa(E, f, 'atencao', contra=T.cd(K.ATENCAO) + agi, o_que=f"notar quem chega {_em(E, sid)}", oculto=True)
     if r.get('efeitos'): estado.aplica(E, EVENTO, r['efeitos'], onde=sid, quem=[f], texto=f"{_pn(E, f)} percebe que tem um dom")
     L.append(teste.diz(E, r))
     return None if r['passou'] else 'A'
@@ -527,7 +527,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
     ini = K.INICIO['porta'] if porta_fechada else K.INICIO['notou']
     if escondido and not porta_fechada:
         q, mais = mh.mais_barulhento(E, g, luz=luz)
-        contra = K.ESCONDIDO + per + K.ATENTO.get(at, 0)
+        contra = T.cd(K.ESCONDIDO) + per + K.ATENTO.get(at, 0)
         if dr and D:
             v = D.vigilia(E, sid)
             if v is not None: contra = v
@@ -570,7 +570,7 @@ def golpe(F, tipo, cat, r, esquiva=None):
             return int(rola(a['dado'], 2 if crit else 1) * T.K_DANO * T.MULT[cat] / (gd / (2 if crit else 1))), 'tronco', crit, False
         parte = T.ONDE[r.randint(1, 10)]
     else:
-        contra = K.ESQUIVA[0] + K.ESQUIVA[1] * cat
+        contra = T.cd(K.ESQUIVA[0]) + K.ESQUIVA[1] * cat
         passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + T.bonus(F['atributos'][a['escapa']]) + sum(r.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(F['atributos'][a['escapa']]))) >= contra
         if g == 'guarda':
             gd = T.guarda(F.get('amuleto_cat'), _tronco_cat(F)); dn = int(rola(a['dado']) * T.K_DANO * T.MULT[cat] / gd)
@@ -1070,7 +1070,7 @@ def contornar(E, pid, n=None):
     L = []; caiu = []
     if a['tipo'] == 'fosso' and _sala(E, sid).get('largura') == 1:
         for c in g:
-            r = teste.rola(E, f"pular o fosso {_em(E, sid)}", 'Agilidade', K.ESQUIVA[0] + K.ESQUIVA[1] * a['cat'], quem=c); L.append(teste.diz(E, r))
+            r = teste.rola(E, f"pular o fosso {_em(E, sid)}", 'Agilidade', T.cd(K.ESQUIVA[0]) + K.ESQUIVA[1] * a['cat'], quem=c); L.append(teste.diz(E, r))
             if not r['passou']: caiu.append(c)
     d['lances'] = d.get('lances', 0) + K.CUSTO['contornar']
     if isinstance(d.get('armadilha'), dict): d['armadilha']['contornadas'] = list(dict.fromkeys(list(d['armadilha'].get('contornadas') or []) + [i]))

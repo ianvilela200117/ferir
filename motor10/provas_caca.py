@@ -1060,9 +1060,9 @@ def _o_alvo_que_nao_vive(n):
         estado.aplica(E3, 'gera', [['lugar', 'mata', 'teto.serpe', 'poe', 1], ['lugar', 'mata', 'bichos.serpe', 'poe', 0]], onde='mata', texto='a serpe que viveu ali e morreu')
         # A SAÍDA INTEIRA, lida à mesa, é a mesma nos três mundos: com o dado preso (o rastro falha nos três), o texto sai igual, letra por letra. A rolagem atrás de chefe é OCULTA:
         # o número do rastro (30 com a serpe ali, 42 sem ela) fica só no caderno do Mestre
-        d20 = teste.d20x; teste.d20x = lambda: [1]
+        d20, d6 = teste.d20x, teste.d4s; teste.d20x = lambda: [1]; teste.d4s = lambda n: [1] * int(n or 0)      # (o peso, turno 52) os d6 do atributo presos também
         try: tres = [(W, quieto(caca.sair, W, 'eu', 'mata', alvo='serpe', blocos=1)['texto']) for W in ({k: copy.deepcopy(v) for k, v in X.items()} for X in (E, E2, E3))]
-        finally: teste.d20x = d20
+        finally: teste.d20x, teste.d4s = d20, d6
         rolagem = [next((l for l in t.split('\n') if l.startswith('#')), '') for _, t in tres]; numeros = [W['turno']['dados'][-1]['contra'] for W, _ in tres]; do_mestre = [teste.diz(W, W['turno']['dados'][-1], mestre=True) for W, _ in tres]
         oculta = (tres[0][1] == tres[1][1] == tres[2][1] and all(r == '#1 rolagem oculta (rastrear serpe na Mata de Prova)' for r in rolagem) and all(W['turno']['dados'][-1]['oculto'] for W, _ in tres)
                   and numeros[1] < numeros[0] == numeros[2] and all(f'contra {n}' in m for n, m in zip(numeros, do_mestre)))

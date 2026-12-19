@@ -86,6 +86,9 @@ DEF_BASE = 22               # Defesa = isto + Agilidade ÷ 20 + maestria ÷ 2 + 
 PESO_NOVO = False            # (turno 48: DESLIGADO até a pergunta do peso; o banco do nível e da caça mostrou a obra e a coleta fora do equilíbrio) a etapa do peso (turno 41, Dia 183): o bônus é 5 + (atributo − 50) ÷ 5, e cada 10 acima de 40 dá +1d4 no dado (em tudo). False: o ÷ 10 de antes
 def bonus(a): return 5 + (int(a) - 50) // 5 if PESO_NOVO else int(a) // 10
 PESO_NA_LUTA = False        # (o peso, turno 43) o bônus novo também nas contas da luta? O banco: com ele, 11 metas caem (a magia: a Mana e a Conjuração de quem tem Afinidade alta; o bicho do mesmo degrau). Até o jogador dizer: a luta pelo ÷ 10 de antes
+CD_PESO = 3                 # (o peso, turno 52) com o peso novo, as dificuldades fixas fora da luta sobem isto (a média do 1d6 de quem tem 50, para baixo): o mediano segue como antes, o de 40 perde e o alto ganha
+def cd(n): return n + (CD_PESO if PESO_NOVO else 0)
+def passivo(a): return bonus(a) + (dados_atr(a) * (DADO_ATR + 1)) // 2        # (o peso, turno 52) o atributo de quem NÃO rola, quando entra no número contra (o bicho de quem se foge, o ouvinte, o vigia, o dragão): o bônus e a média dos d6 dele
 def bonus_luta(a): return bonus(a) if PESO_NA_LUTA else int(a) // 10
 def dados_atr(a): return max(0, (int(a) - 40) // 10) if PESO_NOVO else 0        # quantos d4 o atributo põe no dado (50: 1; 69: 2; 75: 3)
 D4_NA_LUTA = False

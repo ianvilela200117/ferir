@@ -347,7 +347,7 @@ def investigar(E, pid, fid):
     if not falta: sys.exit('já se sabe tudo o que dá para saber dela')
     rs = estado.sorte(E, f'investiga|{pid}|{fid}|{estado.agora(E)}'); ma = (p.get('maestria') or {}).get('manha', 0)
     import atributos                                        # (a etapa dos atributos) a Inteligência soma por cima ((Inteligência − 50) ÷ 10: com 50, nada)
-    t = rs.randint(1, 20) + rs.randint(1, 20) + sum(rs.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(p['atributos']['Percepção']))) + T.bonus(p['atributos']['Percepção']) + ma + corpo.pena(p, estado.agora(E)) + atributos.por_cima(E, p, 'Inteligência'); contra = R.INVESTIGA['contra'] + R.INVESTIGA['cat'] * f.get('cat', 1)
+    t = rs.randint(1, 20) + rs.randint(1, 20) + sum(rs.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(p['atributos']['Percepção']))) + T.bonus(p['atributos']['Percepção']) + ma + corpo.pena(p, estado.agora(E)) + atributos.por_cima(E, p, 'Inteligência'); contra = T.cd(R.INVESTIGA['contra']) + R.INVESTIGA['cat'] * f.get('cat', 1)
     ok = t >= contra; c = falta[0]
     ato.passa(E, pid, 1, 'investigar', esforco='leve', texto=f"{p['nome']} investiga {f['publico']}", mais=lambda i: [['mundo', 'oculto', f'frente/{fid}/{c}', 'poe', E['relogio']['dia']]] if ok else [])
     return f"Investigou ({t} contra {contra}): " + (f"descobriu {dict(passo='o relógio dela', dono='quem está por trás', meta='o que ela quer', onde='o centro dela')[c]}. {diz(E, pid, fid)}" if ok else 'não achou nada de novo.')

@@ -90,6 +90,7 @@ _SOMAS = _somas()
 
 
 _D4 = {0: {0: 1.0}}
+_MEMO = {}                  # (o peso, turno 52) as contas exatas da Lei do Valor já feitas (dist_valor, dist_efeitos): puras, pelos números do tabelas_oficio
 def d4_dist(n):
     """(o peso, turno 41) a soma de n d4: {soma: chance}"""
     n = int(n or 0)
@@ -313,6 +314,12 @@ def conta_efeitos(x, n20=0, n19=0, fagulha=False, tempera=0, molde=False, molde_
 
 def dist_valor(soma, teto, fc=-1, n4=0):
     if n4: return _mistura(dist_valor, soma, n4, teto, fc)
+    k = ('v', soma, teto, fc)      # (o peso, turno 52) a conta é pura: guardada, para os d6 não a refazerem a cada soma
+    if k not in _MEMO: _MEMO[k] = _dist_valor(soma, teto, fc)
+    return dict(_MEMO[k])
+
+
+def _dist_valor(soma, teto, fc=-1):
     """a chance de cada categoria (e de perder: None) pela Lei do Valor, para quem soma `soma` ao 2d20 explosivo, com o teto e os dados especiais"""
     res = {}
     for a0 in range(1, 21):
@@ -360,6 +367,12 @@ _FACE = {(2, False): (1, 1), (1, False): (1, 9), (0, True): (20, 20), (0, False)
 
 def dist_efeitos(soma, teto, fc=-1, prumo=0, lastro=False, fagulha=False, tempera=0, molde_cat=None, detalhe=False, molde_num=False, n4=0):
     if n4: return _mistura(dist_efeitos, soma, n4, teto, fc, prumo, lastro, fagulha, tempera, molde_cat, detalhe, molde_num)
+    k = ('e', soma, teto, fc, prumo, lastro, fagulha, tempera, molde_cat, detalhe, molde_num)      # (o peso, turno 52) guardada, como a dist_valor
+    if k not in _MEMO: _MEMO[k] = _dist_efeitos(soma, teto, fc, prumo, lastro, fagulha, tempera, molde_cat, detalhe, molde_num)
+    return dict(_MEMO[k])
+
+
+def _dist_efeitos(soma, teto, fc=-1, prumo=0, lastro=False, fagulha=False, tempera=0, molde_cat=None, detalhe=False, molde_num=False):
     """(a parte 2, fase 1a) a conta exata da obra inteira: {(categoria ou None, efeitos, cheios): chance} para quem soma `soma` ao 2d20 explosivo, com o teto, a ferramenta
     (fc: o poder; prumo, lastro, fagulha, têmpera: os efeitos dela) e o molde (a categoria da obra: o molde vale na peça que sai nela ou acima; molde_num: o efeito do molde
     tem número). A categoria é a do dist_valor.

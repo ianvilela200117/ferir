@@ -150,7 +150,7 @@ def vigilia(E, lid):
     d = de(E, lid); e = _esp(d)
     if not e or acordado(E, lid): return None
     V = TD.VIGILIA
-    return V['base'] + T.bonus(e['atributos']['Percepção']) + V['leve'] + V['sobe'] * max(0, int(d.get('punhados') or 0))
+    return T.cd(V['base']) + T.passivo(e['atributos']['Percepção']) + V['leve'] + V['sobe'] * max(0, int(d.get('punhados') or 0))
 
 
 def punhado(E, lid, pid):

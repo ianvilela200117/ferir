@@ -15,6 +15,7 @@ O MESTRE ANTEPASSADO É O DO LEGATÁRIO: quando o antepassado é um mestre da cr
   python3 fio.py mestre              SÓ O MESTRE: o fio inteiro (as camadas, as chaves, o inimigo, as camadas do inimigo, o relógio)
 """
 import sys
+import tabelas as T
 import tabelas_fio as TF
 import tabelas_mundo as M
 import tabelas_regiao as R
@@ -300,15 +301,15 @@ def investigar(E, pid):
             return [f"{g['nome']} conta o que lembra."] + L
         lid = c.get('onde')                                 # quem lembrava morreu: o que ele deixou (a investigação no lugar dele)
         if not _no_lugar(E, pid, lid): sys.exit(pista(E, F))
-        contra = TF.INVESTIGA_CONTRA
+        contra = T.cd(TF.INVESTIGA_CONTRA)
     elif c['k'] == 'investiga':
         lid = c['onde']
         if not _no_lugar(E, pid, lid): sys.exit(pista(E, F))
-        contra = c.get('contra', TF.INVESTIGA_CONTRA)
+        contra = T.cd(c.get('contra', TF.INVESTIGA_CONTRA))
     else:
         lid, quem = onde_heranca(E, F)
         if not _no_lugar(E, pid, lid): sys.exit(pista(E, F))
-        contra = c.get('contra', TF.LUGAR_CONTRA)
+        contra = T.cd(c.get('contra', TF.LUGAR_CONTRA))
     rr = teste.rola(E, 'investigar o fio', 'Percepção', contra, mais=atributos.por_cima(E, p, 'Inteligência'))
     ef, L = abre_ef(E, F) if rr['passou'] else ([], [])
     ato.passa(E, pid, 1, 'investigar', esforco='leve', texto=f"{p['nome']} procura o que o sangue deixou {estado.em(E, lid)}", mais=lambda i: ef if i == 0 else [])

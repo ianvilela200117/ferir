@@ -301,7 +301,7 @@ def rito(E, quem, alvo, mid=None, paga=None):
     if (c.get('marca') or {}).get('quebrar_dia') == dia: sys.exit(f"{c['nome']} já tentou o rito hoje: uma tentativa por dia")
     preco = magia_mundo.preco_servico(E, alvo, quem, W.preco_quebrar(m['cat']), paga)
     if preco and q['moedas'] < preco: sys.exit(f"o rito de {c['nome']} custa {preco} de prata; {q['nome']} tem {q['moedas']}")
-    custo = T.FEITICOS['quebrar-maldição']['mana']; contra = W.QUEBRAR[0] + W.forca(m['cat']) + W.QUEBRAR[1] * (m['passo'] - 1)
+    custo = T.FEITICOS['quebrar-maldição']['mana']; contra = T.cd(W.QUEBRAR[0]) + W.forca(m['cat']) + W.QUEBRAR[1] * (m['passo'] - 1)
     pg = [['pessoa', alvo, 'moedas', 'soma', -preco], ['pessoa', quem, 'moedas', 'soma', preco]] if preco else []
     def mais(i): return [['pessoa', quem, 'mana', 'soma', -custo], ['pessoa', quem, 'marca.quebrar_dia', 'poe', dia], ['pessoa', quem, 'treino.fé', 'soma', 1]] + pg
     n, pq = ato.passa(E, quem, W.RITO_BLOCOS, 'rito', esforco='leve', mais=mais, com=[alvo] if alvo != quem else (), texto=f"{c['nome']} faz o rito de quebrar a maldição de {q['nome']}" + (f" (por {preco} de prata)" if preco else ''), uso='prece')

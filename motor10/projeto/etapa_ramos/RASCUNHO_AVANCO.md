@@ -65,3 +65,29 @@ e o banco NV1 e NV2 dizem o novo ritmo.
 - **7b:** a experiência fica bem mais rápida: uma carreira boa chega ao 100 perto de um ano de jogo e ao 200 em uns três; a gente do mundo sobe junto. Mexe em `tabelas_dons`
   (a experiência por feito, o XP_DIA, a régua NV1 e NV2) e no `gera`/`gente` (os níveis do mundo); ainda por fazer.
 - **5b (turno 50):** 1d6 a cada 10 acima do 40 (`tabelas.DADO_ATR = 6`, já no motor: o teste, a luta, a magia, a obra e as chances exatas). A chave `PESO_NOVO` segue desligada até o reajuste.
+
+## 10. O reajuste do peso, primeira parte (turno 52, Dia 183; o jogador: "5c. comece a trabalhar")
+O peso medido em três jeitos (as saídas em `mundo/saidas/t52_*`): hoje (tudo desligado) a luta passa 179 de 180 (o B0 só quebra fora do git); **com o peso inteiro dentro da luta, 111 de 179**
+(caem a arma que decide, a armadura, a fantasia, a duração, os bichos B1 a B8, a magia M2 a M20, a poção, o encanto, os EF1 a EF7). A raiz: a gente gerada passa do 100 (o nível 500 tem Força 220:
++16 e 18d6 no golpe; o 50, +5 e 4d6; antes, +9,5 contra +3,8), e uma categoria de arma vale 4. **A luta é a pergunta do jogador** (a lei "a arma decide" e o peso inteiro não cabem juntos).
+
+**Feito no motor (inerte com as chaves desligadas; com elas desligadas, o banco passa igual: caça 32/32, dragões 21/21, manha 12/12, ofício 35/35):**
+- `tabelas.cd(n)` e `tabelas.CD_PESO = 3`: com o peso, as dificuldades FIXAS fora da luta sobem 3 (a média do 1d6 do mediano): o rastro, a fuga do bicho, a manha (achar, gazua, arrombar, escutar),
+  a masmorra (atenção, escondido, esquiva, o fosso), a fala (os degraus), o fio, a corte, a investigação da frente, quebrar maldição, a vigília do dragão, a fuga na estrada, o sono que derruba.
+- `tabelas.passivo(a)`: o atributo de quem NÃO rola, quando entra no número contra, soma o bônus e a média dos d6 dele (o bicho de quem se foge, o ouvinte na fala, o vigia do bando na masmorra, o dragão que dorme).
+- A coleta: a base pelo `cd` (23) e o degrau por categoria 16 com o peso (`tabelas_caca.COLETA_CAT_PESO`): a Comum do mediano 77% → 79%, a do 40, 74% → 57%; o Treinado de 90 na Rara, 99% → 55% (K3 passa).
+  E um defeito consertado: a conta exata da coleta (`caca.coleta_conta`, a do robô e da mesa) esquecia os d6.
+- A obra: a escada da Lei do Valor com o peso, `tabelas_oficio.VALOR_CD_PESO = [22, 55, 80, 118, 150, 182]` (o de baixo fica, como o jogador disse; o topo estica) e a CD de cima 214;
+  o teste final, `TESTE_CD_PESO = [31, 37, 44, 56, 70, 86]`. A NV5 passa (o melhor possível acerta a Lendária em 22%; na Lei, 1,8%, como antes).
+- `oficio.dist_valor` e `dist_efeitos` guardadas (`oficio._MEMO`): com os d6, o banco do ofício levava horas; agora, minutos. O resultado é o mesmo.
+- Os bancos que conferiam a fórmula velha: a vigília do dragão (`provas_dragoes`), o dado preso do rastro (`provas_caca`: os d6 presos também), a conta exata da fala (`provas_habilidades`: os d6).
+
+**Com o peso ligado fora da luta, o que ainda cai (a sessão nova começa daqui):**
+- O ofício, 15 de 35 (`mundo/saidas/t52_provas_oficio_peso.txt`): as tabelas exatas do contrato (T1 Ferord hoje, T2 o Iniciante, T3 o Mestre, FJ1 as contas de 5.6, FJ9 o dom) medem as chances de antes:
+  pelo 5c, elas se reescrevem com os números novos (a forja fica mais fácil para quem tem Afinidade alta). As de EQUILÍBRIO se reafinam: a ESCADA (a primeira Única no Dia 399, a meta 130 a 200;
+  a Lendária), FJ1 "abaixo da mão não é mina" (1,49 vez), FJ8 e MA9 "a loja não é mina" (o ferreiro de loja ganha mais); FJ5, FJ6 e FJ10 quebram num cenário que espera um cheio (a obra sai acima).
+- A manha, 8 de 12 (`t52_provas_manha_peso.txt`): MA8 (a tabela do projeto A, de antes), a gazua pelo item (as faixas), o dado do ladino, MA9 (a loja).
+- As habilidades, 13 de 15 com o peso (`t52_provas_habilidades_peso.txt`; sem o peso, 14 de 15: o B0 só quebra fora do git): a HB9, a loja que vira mina (a mesma raiz da FJ8 e da MA9: o ferreiro de loja
+  com o peso na obra). A caça, os dragões e a masmorra passam com o peso (a MA6, por ruído: o Maro morre 3% com o ladino e 3% sem; hoje, 2% e 4%).
+- Depois: o banco inteiro (`provas_mundo.py`, com o ano), e só então `PESO_NOVO = True` e `PESO_NA_OBRA = True` no save.
+- A gente do mundo tem Afinidade baixa (Simão 41, Inácio 42): o peso quase não toca a forja dela; o personagem de Afinidade alta ganha muito (Ferord, 75: a Rara de 69% para 71%, a Épica de 5% para 28%).

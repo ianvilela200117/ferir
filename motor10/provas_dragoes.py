@@ -200,11 +200,12 @@ def PM_prata(E): return sum(p['moedas'] for p in E['gente'].values()) + sum((l.g
 def _roubo(n):
     R = {}
     E = _mundo_covil(dorme=30); d = dragoes.de(E, 'covil')
-    R['dormindo, a vigília do jovem é 29 (20 + 75 ÷ 10 + 2)'] = dragoes.vigilia(E, 'covil') == 29 and not dragoes.acordado(E, 'covil') and d['prata_sono'] == 300
+    vj = T.cd(20) + T.passivo(75) + 2      # (o peso, turno 52) a base sobe com as dificuldades fixas e a Percepção do dragão conta como a de quem não rola (o bônus e a média dos d6): sem o peso, 29
+    R[f'dormindo, a vigília do jovem é {vj} (20 + 75 ÷ 10 + 2' + (', com o peso: a base +3, o bônus novo e a média dos d6' if T.PESO_NOVO else '') + ')'] = dragoes.vigilia(E, 'covil') == vj and not dragoes.acordado(E, 'covil') and d['prata_sono'] == 300
     ef, txt = dragoes.punhado(E, 'covil', 'eu'); estado.aplica(E, 'masmorra', ef, onde='covil', texto='um punhado')
-    R['o punhado é a sexta parte da prata do sono (50), e a vigília sobe 2'] = E['gente']['eu']['moedas'] == 30 + 50 and dragoes.vigilia(E, 'covil') == 31
+    R['o punhado é a sexta parte da prata do sono (50), e a vigília sobe 2'] = E['gente']['eu']['moedas'] == 30 + 50 and dragoes.vigilia(E, 'covil') == vj + 2
     for _ in range(5): ef, txt = dragoes.punhado(E, 'covil', 'eu'); estado.aplica(E, 'masmorra', ef, onde='covil', texto='um punhado')
-    R['seis punhados levam a prata toda; a vigília chega a 41'] = E['gente']['eu']['moedas'] == 330 and dragoes.vigilia(E, 'covil') == 41
+    R[f'seis punhados levam a prata toda; a vigília chega a {vj + 12}'] = E['gente']['eu']['moedas'] == 330 and dragoes.vigilia(E, 'covil') == vj + 12
     ef, txt = dragoes.punhado(E, 'covil', 'eu'); estado.aplica(E, 'masmorra', ef, onde='covil', texto='um punhado')
     R['acabada a prata, o punhado é uma peça'] = sum(1 for it in E['itens']['itens'].values() if it.get('dono') == 'eu' and it.get('onde') is None and it['nome'] in ('a Espada do Morto', 'o escudo do morto')) == 1
     estado.aplica(E, 'masmorra', dragoes.acorda(E, 'covil'), onde='covil', texto='o dragão acorda')

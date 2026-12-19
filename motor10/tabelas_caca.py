@@ -93,6 +93,7 @@ COLETA = {                  # atributo do teste · quanto rende o bloco que pass
 }
 COLETA_BASE = 20
 COLETA_CAT = 8              # por categoria da matéria: Comum 20, Incomum 28, Rara 36
+COLETA_CAT_PESO = 16        # (o peso, turno 52) o mesmo degrau com o peso novo ligado (tabelas.PESO_NOVO): os d6 do atributo alto pedem o degrau maior, medido no K3
 COLETA_FALTA = 8
 # A MÃO QUE A MATÉRIA PEDE (a maestria de coleta, por categoria): Comum, Leigo; Incomum, Iniciante; Rara, Treinado. É TRANCA: sem ela não se tira (o comando recusa antes de gastar a saída)
 COLETA_MAO = [0, 2, 4]

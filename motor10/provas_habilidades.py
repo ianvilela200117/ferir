@@ -283,7 +283,7 @@ def PM_recusa(f):
 
 
 # ---------- HB7 A FALA, A CONTA e HB8 A ESCOLHA DO JOGADOR ----------
-def _exata(c):
+def _exata(c, n6=0):
     """as faixas pela conta exata do 2d20 que explode (independente da mesa: enumera os dois dados e a explosão até 3 vezes); o duro ofende em toda falha (a Palavra Firme do
     Mestre, só a partir de 5)"""
     um = {}
@@ -297,6 +297,11 @@ def _exata(c):
     s2 = {}
     for x, p in um.items():
         for y, q in um.items(): s2[x + y] = s2.get(x + y, 0) + p * q
+    for _ in range(n6):                 # (o peso, turno 52) os d6 do atributo, somados um a um (independente da mesa)
+        s3 = {}
+        for x, p in s2.items():
+            for f in range(1, T.DADO_ATR + 1): s3[x + f] = s3.get(x + f, 0) + p / T.DADO_ATR
+        s2 = s3
     m = lambda lim: sum(p for s, p in s2.items() if s + c['soma'] - c['cd'] >= lim)
     passa = m(0); bem = m(H.FALA_BEM)
     ofende = 0 if c['jeito'] == 'manso' else (1 - m(-(H.FALA_PALAVRA_FIRME - 1)) if c.get('pf') else 1 - passa) if c['jeito'] == 'duro' else 1 - m(-H.FALA_OFENDE + 1)
@@ -326,7 +331,7 @@ def hb7(n):
     habilidades de fala até +8; nenhum dado de fala do personagem sem o `fala.py pede`, e o pede só depois da conta mostrada (a resposta 5a)"""
     E = mundo_de_prova(); ok = {}; L_ = []
     for deg in H.FALA_ORDEM:
-        c = fala.conta(E, 'eu', 'otelo', deg); x = _exata(c); cd = fala.conta(E, 'eu', 'otelo', deg, 'duro'); xd = _exata(cd)
+        c = fala.conta(E, 'eu', 'otelo', deg); n6 = T.dados_atr(E['gente']['eu']['atributos'][c['atributo']]); x = _exata(c, n6); cd = fala.conta(E, 'eu', 'otelo', deg, 'duro'); xd = _exata(cd, n6)
         ok[f'exata_{deg}'] = all(abs(c[k] - x[k]) < 0.005 for k in ('bem', 'preco', 'nao', 'ofende')) and all(abs(cd[k] - xd[k]) < 0.005 for k in ('bem', 'preco', 'nao', 'ofende'))
         L_.append(f"{H.FALA_DIZ[deg]} passa {fala._pct(c['passa'])} (exata {fala._pct(x['passa'])}; duro: passa {fala._pct(cd['passa'])}, ofende {fala._pct(cd['ofende'])})")
     c = fala.conta(E, 'eu', 'otelo', 'pequeno'); conta_ = dict(bem=0, preco=0, nao=0, ofende=0); man = 0; nn = 400
@@ -359,7 +364,7 @@ def hb7(n):
     for mg in (-1, -4, -5, -12):
         _mestre(E, [['relogio', 6], ['pessoa', 'otelo', 'memoria', 'poe', []]], 'um dia passa (e Otelo esquece: cada caso parte da opinião 0)'); R_, _ = _pede(E, 'pequeno', f'o duro {mg}', 'duro', margem=mg); fx.append(R_['faixa'])
     ok['palavra_firme'] = fx == ['nao', 'nao', 'ofende', 'ofende']
-    cpf = fala.conta(E, 'eu', 'otelo', 'pequeno', 'duro'); ok['palavra_firme_conta'] = abs(cpf['ofende'] - _exata(cpf)['ofende']) < 0.005
+    cpf = fala.conta(E, 'eu', 'otelo', 'pequeno', 'duro'); ok['palavra_firme_conta'] = abs(cpf['ofende'] - _exata(cpf, T.dados_atr(E['gente']['eu']['atributos'][cpf['atributo']]))['ofende']) < 0.005
     _mestre(E, [['pessoa', 'eu', 'habilidade', 'aprende', dict(chave='fio_conversa', origem='classe:Pregoeiro', grau=5, feitos=[dict(dia=1, como='a prova')] * 2)],
                 ['pessoa', 'eu', 'habilidade', 'aprende', dict(chave='ameaca_surda', origem='classe:Cinza', grau=5, feitos=[dict(dia=1, como='a prova')] * 2)],
                 ['pessoa', 'eu', 'marca.fio', 'poe', dict(lugar='vila', dia=E['relogio']['dia'], n=3)]])
