@@ -1,5 +1,5 @@
 {
- "n": 53,
+ "n": 54,
  "aberto": {
   "dia": 183,
   "bloco": 4
@@ -82,15 +82,6 @@
     "r": "nenhuma"
    },
    "cria": "inclinacao2"
-  },
-  {
-   "n": 5,
-   "texto": "A LUTA COM O PESO (o seu 5c: o peso inteiro). Medido: com o bônus novo e os d6 dentro da luta, 67 das 179 metas da luta caem. A maior é 'a arma decide': o nível 500 tem Força 220 (+16 e 18d6 no golpe), o 50 tem +5 e 4d6, uns 60 pontos de distância, e uma categoria de arma vale 4. Como fica a luta?",
-   "opcoes": {
-    "a": "o peso só fora da luta: a luta segue como hoje (a arma decide, os bichos e a magia medidos); o peso vale em todo o resto",
-    "b": "na luta com teto: o d6 conta só até o atributo 100 (no máximo 6d6) e a Defesa ganha a média dos d6 de quem defende; 'a arma decide' passa a valer por uns 100 níveis, e não 450 (ainda não medido; duas sessões de trabalho) (recomendo)",
-    "c": "tudo na luta, sem teto: o nível e o atributo mandam; a arma decide só entre gente de nível perto; o Mestre reafina a duração, os bichos e a magia"
-   }
   }
  ],
  "respondidas": [],
