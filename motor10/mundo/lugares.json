@@ -2086,7 +2086,7 @@
   },
   "alarme": 0,
   "vagantes": {
-   "esqueleto": 3,
+   "esqueleto": 0,
    "corpo-seco": 1
   },
   "longe": 1,
@@ -2100,7 +2100,7 @@
  "cripta_dos_vericor_1": {
   "nome": "a escada",
   "cat": 1,
-  "atento": 0,
+  "atento": 1,
   "segredos": [
    {
     "para": "cripta_dos_vericor_5",
@@ -2115,7 +2115,10 @@
   "vizinhos": [
    "cripta_dos_vericor_2",
    "cripta_dos_vericor_4"
-  ]
+  ],
+  "bichos": {
+   "esqueleto": 3
+  }
  },
  "cripta_dos_vericor_2": {
   "nome": "o corredor dos nichos",

@@ -10655,13 +10655,14 @@
   },
   "treino": {
    "forja": 150,
-   "martelo": 40
+   "martelo": 40,
+   "manha": 1
   },
   "moedas": 175,
   "corpo": {
-   "fome": 0,
-   "sono": 1,
-   "cansaco": 1
+   "fome": 1,
+   "sono": 2,
+   "cansaco": 2
   },
   "pv": 152,
   "feridas": [],
@@ -10676,7 +10677,7 @@
    ],
    "viagem": null,
    "ermo_dia": 183,
-   "cena": 1094,
+   "cena": 1095,
    "andou": [
     "estrada_ribeira_da_nevoa_castro_branco",
     "estrada_ribeira_da_nevoa_castro_do_sal",
@@ -21662,13 +21663,14 @@
    "forja": 354,
    "martelo": 62,
    "comércio": 52,
-   "coleta": 61
+   "coleta": 61,
+   "manha": 1
   },
   "moedas": 258,
   "corpo": {
-   "fome": 0,
-   "sono": 1,
-   "cansaco": 1
+   "fome": 1,
+   "sono": 2,
+   "cansaco": 2
   },
   "pv": 125,
   "feridas": [],
@@ -21824,7 +21826,7 @@
    ],
    "masmorra": {
     "masmorra": "cripta_dos_vericor",
-    "sala": "cripta_dos_vericor_2",
+    "sala": "cripta_dos_vericor_1",
     "casa": "castro_branco",
     "com": [
      "filipa"
@@ -21833,8 +21835,8 @@
      "eu",
      "filipa"
     ],
-    "lances": 2,
-    "blocos": 0,
+    "lances": 0,
+    "blocos": 1,
     "luz": {
      "tipo": "tocha",
      "quem": "eu"
@@ -21843,30 +21845,30 @@
     "luta": null,
     "lutas": 0,
     "caminho": [
-     "cripta_dos_vericor_1",
-     "cripta_dos_vericor_2"
+     "cripta_dos_vericor_1"
     ],
     "encontro": {
-     "sala": "cripta_dos_vericor_2",
-     "onde": "cripta_dos_vericor_2",
+     "sala": "cripta_dos_vericor_1",
+     "onde": "cripta_dos_vericor_1",
      "n": {
-      "ratazana": 6
+      "esqueleto": 3
      },
      "chefe": null,
      "dragao": null,
-     "viu": "grupo",
-     "surpresa": null,
+     "viu": "eles",
+     "surpresa": "A",
      "inicio": "perto",
-     "ouviu": false
+     "ouviu": false,
+     "vem": true,
+     "chegou": {
+      "esqueleto": 3
+     }
     },
     "armadilha": null,
     "dia": 183,
-    "treino": [
-     "eu",
-     "filipa"
-    ],
+    "treino": [],
     "barulho": false,
-    "anterior": "cripta_dos_vericor_1"
+    "anterior": null
    },
    "desceu": [
     "cripta_dos_vericor"
@@ -21886,7 +21888,7 @@
    "osso:0": 1,
    "comida": 3,
    "metal:1": 7,
-   "tocha": 4
+   "tocha": 3
   },
   "jogador": true,
   "talento": {
@@ -21940,7 +21942,7 @@
    "Força": 182,
    "Vigor": 62,
    "Vontade": 30,
-   "Percepção": 27,
+   "Percepção": 28,
    "Afinidade": 44,
    "Inteligência": 68,
    "Sabedoria": 68,

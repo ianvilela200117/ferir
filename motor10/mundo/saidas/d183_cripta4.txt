@@ -1,0 +1,7 @@
+UM BLOCO FECHA (Dia 183, entardecer (16h) · outono): a tocha de Ferord se gasta (restam 3).
+#1 rolagem oculta (notar quem chega na escada)
+QUEM VAGUEIA CHEGA: 3 esqueletos.
+CHEGAM: 3 esqueletos. ELES PEGAM O GRUPO DESPREVENIDO: o grupo perde o primeiro turno.
+ESQUELETO · grau E (Comum): perigo de morte para quem está sozinho com peças Comuns · médio · são 3. É POVO: luta como gente, e veste peças Comuns gastas e malfeitas (esqueleto: espada, escudo). Traços: Sem vida: não sangra, o veneno não pega e não foge; não cansa, mas não faz a ação a mais; a zero de PV se desfaz. Ossos: o golpe de corte e o de ponta valem 50%; o de impacto, inteiro: pede maça ou martelo. Noturno: o escuro não tira nada do golpe nem do tiro. EM BANDO, o grau E é o de um só: 3 juntos valem grau D para quem está sozinho (perigo de morte para um homem armado, mesmo com peças Incomuns). Até 4 batem em você de perto na mesma rodada, e cada um que já bateu tira 3 da sua Defesa para o próximo. Sabe-se: a ponta e o fio passam entre os ossos: pede maça. Não foge, não cansa, não sangra. Não foge e não se rende: luta até se desfazer. A sua arma (Incomum) na armadura deles (Comum): o golpe vale o triplo. A arma deles (Comum) na sua armadura (Incomum): vale um terço.
+ESCOLHA: `masmorra.py atacar` (a luta começa perto) · `masmorra.py recuar` (volta à sala de onde veio; os mortos lentos não saem da sala deles)
+Dia 183, entardecer (16h) · outono · PV 125/125 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 2) · 258 de prata
