@@ -1,0 +1,13 @@
+A LUTA ABRE na escada (sala aberta), começando perto: o grupo perde o primeiro turno.
+RODADA 0 · tempo limpo
+A CASA:
+  Ferord                 de pé    PV  125/125  fôlego 12/12 casa   0
+  Filipa                 de pé    PV  152/152  fôlego 13/13 casa   0
+O OUTRO LADO:
+  esqueleto 1            de pé    PV  121/121  fôlego 11/11 casa   3
+  esqueleto 2            de pé    PV  121/121  fôlego 11/11 casa   3
+  esqueleto 3            de pé    PV  121/121  fôlego 11/11 casa   3
+AVISOS: Filipa está sem proteção em: cabeça
+PAROU PORQUE: a luta vai começar
+Siga com `masmorra.py luta "Ferord: atacar"` (ou `ato.py luta roda lutas/masm_eu_d183b4_1_luta.json "Ferord: ordem"`); acabada a luta, as contas saem sozinhas.
+Dia 183, entardecer (16h) · outono · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

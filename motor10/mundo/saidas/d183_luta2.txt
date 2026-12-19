@@ -1,0 +1,34 @@
+— RODADA 1 —
+  esqueleto 2 avança (2 casas)
+  esqueleto 2 golpeia Ferord: 26 contra 29,5, aparado
+  esqueleto 3 avança (2 casas)
+  esqueleto 3 golpeia Ferord: 42 contra 26,5, braços: 20 (105/125)
+    a armadura de Ferord devolve 3 em esqueleto 3 (118/121)
+  esqueleto 1 avança (2 casas)
+  esqueleto 1 golpeia Ferord: 34 contra 23,5, tronco: 20 (85/125)
+    a armadura de Ferord devolve 3 em esqueleto 1 (118/121)
+— RODADA 2 —
+  Ferord golpeia esqueleto 1: 33,75 contra 38, aparado
+  Ferord golpeia esqueleto 1: 21,75 contra 38, erra
+  esqueleto 3 golpeia Ferord: 24 contra 29,5, erra
+  esqueleto 3 golpeia Ferord: 39 contra 29,5, tronco: 20 (65/125)
+    a armadura de Ferord devolve 3 em esqueleto 3 (115/121)
+  Filipa golpeia esqueleto 1: 35,25 contra 35, tronco: 43 (75/121)
+    FERIDA em esqueleto 1, tronco: perde o fôlego (não sangra: não tem vida)
+  Filipa golpeia esqueleto 1: 29,25 contra 35, aparado
+  Filipa golpeia esqueleto 1: 28,25 contra 35, aparado
+  esqueleto 1 golpeia Filipa: 42 contra 29, braços: 47 (105/152)
+    FERIDA em Filipa, braços: −2 no acerto
+  esqueleto 1 golpeia Ferord: 42 contra 26,5, tronco: 16 (49/125)
+    a armadura de Ferord devolve 2 em esqueleto 1 (73/121)
+
+RODADA 2 · tempo limpo
+A CASA:
+  Ferord                 de pé    PV   49/125  fôlego  6/12 casa   0
+  Filipa                 de pé    PV  105/152  fôlego  5/13 casa   0 · feridas: braços
+O OUTRO LADO:
+  esqueleto 1            de pé    PV   73/121  fôlego 11/11 casa   1 · feridas: tronco
+  esqueleto 2            de pé    PV  121/121  fôlego 11/11 casa   1
+  esqueleto 3            de pé    PV  115/121  fôlego 11/11 casa   1
+PAROU PORQUE: Filipa levou uma ferida (braços) · Ferord está abaixo de 50% do PV
+Dia 183, entardecer (16h) · outono · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

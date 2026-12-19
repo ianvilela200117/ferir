@@ -21841,9 +21841,9 @@
      "tipo": "tocha",
      "quem": "eu"
     },
-    "fase": "encontro",
-    "luta": null,
-    "lutas": 0,
+    "fase": "luta",
+    "luta": "lutas/masm_eu_d183b4_1_luta.json",
+    "lutas": 1,
     "caminho": [
      "cripta_dos_vericor_1"
     ],
@@ -21862,7 +21862,9 @@
      "vem": true,
      "chegou": {
       "esqueleto": 3
-     }
+     },
+     "chefe_nome": null,
+     "dragao_nome": null
     },
     "armadilha": null,
     "dia": 183,
