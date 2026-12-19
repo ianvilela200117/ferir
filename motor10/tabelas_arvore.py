@@ -40,7 +40,7 @@ ARVORES = {
       N('fio_esgrima', 'o Fôlego de Esgrima', M('defesa', 1), M('folego', 1)), N('fio_trunfos', 'os Trunfos', H('trunfos'))),
     R('o Largo', N('fio_varrida', 'a Varrida', H('varrida')), N('fio_teima', 'a Teima', H('teima')), N('fio_couro', 'o Couro Grosso', M('pv', .06)),
       N('fio_peso', 'o Peso do Montante', M('dano', .06)), N('fio_brado', 'o Brado de Guerra', H('brado')))],
-    selo=N('fio_selo', 'a Lâmina que Lê', M('acerto', 1), M('defesa', 1), M('dano', .05))),
+    selo=N('fio_selo', 'a Lâmina que Lê', M('acerto', 1), M('defesa', 1), M('ini', 2))),      # (turno 48) o dano .05 → a iniciativa 2: a AR2 do Fio ficava na beira do teto (+37,5 a +43)
  'haste': dict(nome='a Haste', ramos=[
     R('o Alcance', N('haste_manter', 'o Manter à Distância', H('manter')), N('haste_ponta', 'a Ponta Certa', M('acerto', 1)), N('haste_guarda', 'a Guarda Longa', M('defesa', 1)),
       N('haste_primeiro', 'o Primeiro Toque', M('ini', 4)), N('haste_estocada', 'a Estocada Funda', M('dano', .08))),

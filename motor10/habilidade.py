@@ -1449,7 +1449,7 @@ def voce(E):
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
     import arvore
-    return [mao(E, pid), arvore.linha(p)]       # (a build) a linha da árvore: os pontos, as vagas, os nós
+    return [mao(E, pid), arvore.linha(E["gente"][pid])]       # (a build) a linha da árvore: os pontos, as vagas, os nós
 
 
 def so_mestre(E):

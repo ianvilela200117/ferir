@@ -222,13 +222,14 @@ def _afin(p, oficio):
     """(a parte 2, fase 3; DESENHO 7.4 e 5.5; NV6) o bônus de Afinidade da obra: na forja e no couro, a Afinidade SEM os pontos de subida (a Lei do Valor não vê a subida);
     nos outros ofícios, a de agora"""
     import nivel
-    return T.bonus(nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade'])
+    return T.bonus_obra(nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade'])
 
 
 def _bonus_lei(p, c):
     """(a parte 2, fase 3) o bônus de Afinidade que o dado da Lei do Valor leva, quando não é o de agora (a Afinidade com pontos de subida: a Lei do Valor não os vê). Sem pontos de
     subida na Afinidade, nada: o dado é chamado como sempre foi"""
-    return {'bonus': c['afinidade'], 'valor': nivel.afinidade_lei(p)} if c['afinidade'] != T.bonus(p['atributos']['Afinidade']) else {'valor': nivel.afinidade_lei(p)}      # (o peso) os d4 também são os da Afinidade da lei
+    import nivel
+    return {'bonus': c['afinidade'], 'n4': c.get('d4', 0)}      # (o peso, turno 48) o bônus e os d4 da obra, sempre os da conta (a Afinidade da lei; o peso da obra: T.PESO_NA_OBRA)
 
 
 def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
@@ -244,7 +245,7 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel'] + c['arvore']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
-    c['d4'] = T.dados_atr(p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade no dado
+    c['d4'] = T.dados_obra(p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade no dado (o peso da obra: T.PESO_NA_OBRA)
     c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'], c['d4'])
     return c
 
@@ -426,7 +427,8 @@ def valor(E, pid, cat, oficio='forja', lid=None):
     import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício (a Liga Dura, o selo...)
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['materia'] + c['nucleo'] + c['martelo'] + c['tenaz'] + c['arvore']
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']; c['ferramenta'] = vm + vt
-    c['d4'] = T.dados_atr(nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade (a da lei) no dado
+    import nivel
+    c['d4'] = T.dados_obra(nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade (a da lei) no dado
     c['chances'] = dist_valor(c['soma'], c['teto'], -1 if fc is None else fc, c['d4'])
     c['fx'] = efeitos_em_uso(E, pid, oficio)                                          # (fase 1a) os efeitos das ferramentas em uso: o prumo, o lastro, a fagulha, a têmpera...
     import habilidade                                       # (a parte 2, fase 2) as habilidades de trabalho: o prumo (soma de todas as fontes até 5) e a têmpera (vale o maior); nunca no total
@@ -926,7 +928,7 @@ def _remata_forja(E, o):
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; peca = o['peca']; lid = o['lugar']; of = o['oficio']; nid = o.get('nucleo'); L = E['itens']['itens']
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a obra não fecha (largue-a com `larga`)')
     c = conta(E, pid, cat, of, lid); nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca)
-    r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **({'dom': c['oculto']} if c['oculto'] else {}))
+    r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(p, c), **({'dom': c['oculto']} if c['oculto'] else {}))
     margem = r['total'] - r['contra']; fc = c.get('ferramenta_cat'); fc = -1 if fc is None else fc        # o poder da ferramenta que a pessoa tem (a categoria dela)
     por_pouco = O.POR_POUCO_RARA if fc >= 2 else O.POR_POUCO
     sai = cat if margem >= 0 else cat - 1 if (margem > -por_pouco or fc >= O.NADA_SE_PERDE) else None; ef = []; it = None

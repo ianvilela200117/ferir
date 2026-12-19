@@ -1249,7 +1249,7 @@ def _k3(n):
         with rascunho():
             E = mundo(40, pop=0, habitat=hab, perigo=2, fauna={}); estado.grava(E); teto = caca.coleta_teto(E, 'mata')[bem]; p = E['gente']['eu']
             pede = caca.coleta_pede(p, bem); exata = caca.coleta_conta(E, 'eu', 'mata', bem)[0]; falha = max(caca.coleta_rende(bem, -m, teto) for m in range(1, 80)); f, ps, fr = _blocos_de_prova(E, 'eu', bem, N)
-            leigo.append(dict(bem=bem, pede=pede, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr, soma=p['atributos'][K.COLETA[M.le_materia(bem)[0]]['atributo']] // 10, contra=caca.coleta_contra(E, 'mata', bem)))
+            leigo.append(dict(bem=bem, pede=pede, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr, soma=T.bonus(p['atributos'][K.COLETA[M.le_materia(bem)[0]]['atributo']]), contra=caca.coleta_contra(E, 'mata', bem)))
             E = mundo(41, pop=0, habitat=hab, perigo=2, fauna={}, atributos={'Força': at, 'Percepção': at}); E['gente']['eu']['maestria']['coleta'] = K3_QUEM['mao']; estado.grava(E)      # a mão do gerador: o Treinado da meta
             exata = caca.coleta_conta(E, 'eu', 'mata', bem)[0]; f, ps, fr = _blocos_de_prova(E, 'eu', bem, N)
             treinado.append(dict(bem=bem, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr))

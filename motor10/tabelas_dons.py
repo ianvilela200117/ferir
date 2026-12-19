@@ -39,7 +39,7 @@ CANONE_DIZ = dict(pequeno='pequeno', lugar='do lugar', regiao='da região', rein
 FEITO_PRIMEIRO = 'regiao'   # o feito primeiro do mundo dá a experiência de um feito do cânone da região (a leitura da construção: 12.5)
 LUGAR_NOVO = 10             # a primeira chegada a um lugar de povo; a primeira descida a uma masmorra: 10 fixos, fora da régua
 MASMORRA_NOVA = 10
-TETO_NIVEL = 300            # o nível da ficha não passa disto (a gente gerada vai até perto de 225)
+TETO_NIVEL = 500            # o nível da ficha não passa disto (o jogador, turno 48: "nível máximo 500"; a gente gerada vai até perto de 225; os avanços de classe no 100, 200, 300, 400 e 500)
 
 # OS PARES (7.4): o ponto vai a um dos dois atributos do caminho do feito que fechou o nível. A luta: o par da arma usada (sem arma, Força·Vigor). A missão e o feito do cânone: qualquer um.
 PARES = {'fio': ('Agilidade', 'Força'), 'haste': ('Força', 'Vigor'), 'peso': ('Força', 'Vigor'), 'tiro': ('Agilidade', 'Percepção'), 'forja': ('Força', 'Vigor'),

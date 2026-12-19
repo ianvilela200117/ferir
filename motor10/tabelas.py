@@ -83,12 +83,15 @@ SINTONIA_ABAIXO = 1         # a peça que passa do limite rende esta quantidade 
 
 # ---------- a pessoa ----------
 DEF_BASE = 22               # Defesa = isto + Agilidade ÷ 20 + maestria ÷ 2 + o da armadura + o escudo, ou o aparo da arma
-PESO_NOVO = True            # a etapa do peso (turno 41, Dia 183): o bônus é 5 + (atributo − 50) ÷ 5, e cada 10 acima de 40 dá +1d4 no dado (em tudo). False: o ÷ 10 de antes
+PESO_NOVO = False            # (turno 48: DESLIGADO até a pergunta do peso; o banco do nível e da caça mostrou a obra e a coleta fora do equilíbrio) a etapa do peso (turno 41, Dia 183): o bônus é 5 + (atributo − 50) ÷ 5, e cada 10 acima de 40 dá +1d4 no dado (em tudo). False: o ÷ 10 de antes
 def bonus(a): return 5 + (int(a) - 50) // 5 if PESO_NOVO else int(a) // 10
 PESO_NA_LUTA = False        # (o peso, turno 43) o bônus novo também nas contas da luta? O banco: com ele, 11 metas caem (a magia: a Mana e a Conjuração de quem tem Afinidade alta; o bicho do mesmo degrau). Até o jogador dizer: a luta pelo ÷ 10 de antes
 def bonus_luta(a): return bonus(a) if PESO_NA_LUTA else int(a) // 10
 def dados_atr(a): return max(0, (int(a) - 40) // 10) if PESO_NOVO else 0        # quantos d4 o atributo põe no dado (50: 1; 69: 2; 75: 3)
-D4_NA_LUTA = False          # (o peso) os d4 também no dado da luta (o golpe, o lance, o medo, a iniciativa)? O banco (turno 43): com eles, os bichos e a magia saem do equilíbrio; a pergunta ao jogador
+D4_NA_LUTA = False
+PESO_NA_OBRA = False        # (o peso, turno 48) a obra (a forja, o couro, o encanto, a alquimia: a Lei do Valor) fica no peso de antes até o jogador decidir: com o bônus novo e os d4, o melhor ferreiro possível fazia a Lendária em 1 de 5 (antes, 1 em 50; a NV5)
+def bonus_obra(a): return bonus(a) if PESO_NA_OBRA else int(a) // 10
+def dados_obra(a): return dados_atr(a) if PESO_NA_OBRA else 0          # (o peso) os d4 também no dado da luta (o golpe, o lance, o medo, a iniciativa)? O banco (turno 43): com eles, os bichos e a magia saem do equilíbrio; a pergunta ao jogador
 DEF_DADO = 2.5             # (o peso) a Defesa e a Firmeza ganham a média do 1d4 de quem tem 50: o mediano fica como antes, e quem passa de 50 acerta mais
 def acerto_base(maestria, forca, agil): return maestria + (bonus_luta(forca) + bonus_luta(agil)) / 4
 def defesa_base(maestria, agil): return DEF_BASE + (DEF_DADO if PESO_NOVO and D4_NA_LUTA else 0) + bonus_luta(agil) / 2 + maestria / 2

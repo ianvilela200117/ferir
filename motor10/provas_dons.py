@@ -873,8 +873,8 @@ def _na_cd(m=0):
     dentro: com m menor que o dom, sem ele a obra sairia pior (o dom decide)"""
     import teste
     real = teste.rola
-    def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, bonus=None):
-        r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, rotulo=rotulo, bonus=bonus)
+    def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, **kw):
+        r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, rotulo=rotulo, **kw); r.pop('d4', None)      # (o peso) as faces postas: sem os d4
         f = max(4, min(36, contra + m - (r['bonus'] + r['pena'] + mais + dom))); r['dados'] = [[f // 2], [f - f // 2]]
         r['total'] = f + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra
         if dom: r['fez'] = r['total'] >= contra and r['total'] - dom < contra
@@ -1194,7 +1194,7 @@ def nv6(n):
                     if cat == 2:                    # a Afinidade da subida vale no encanto (a magia, a cura, a alquimia): a régua da Afinidade de fora da Lei do Valor a vê
                         E2 = _vila(1); _ferreiro(E2, mao, afin); E2['gente']['eu']['atributos']['Afinidade'] = afin + k; E2['gente']['eu'].setdefault('marca', {})['postos'] = {'Afinidade': k}
                         E3 = _vila(1); _ferreiro(E3, mao, afin)
-                        magia_casos += 1; magia_vê += oficio._afin(E2['gente']['eu'], 'encanto') - oficio._afin(E3['gente']['eu'], 'encanto') == (afin + k) // 10 - afin // 10
+                        magia_casos += 1; magia_vê += oficio._afin(E2['gente']['eu'], 'encanto') - oficio._afin(E3['gente']['eu'], 'encanto') == T.bonus_obra(afin + k) - T.bonus_obra(afin)      # (o peso) a régua da obra (T.PESO_NA_OBRA)
     return [("NV6 A ESCADA NÃO ANDA: a Afinidade da subida (marca.postos) não entra na Lei do Valor da forja e do couro (a mesma soma, as mesmas chances, o mesmo teste: diferença 0), e entra no encanto; a escada de 10.8, que só lê essa conta, fica como está",
              f"{casos} contas (a mão de 0 a 8, a Afinidade de 30 a 70, de 5 a 25 pontos de subida nela, as seis categorias, forja e couro): iguais em {iguais}; no encanto, a subida conta em {magia_vê} de {magia_casos}",
              iguais == casos and magia_vê == magia_casos)]

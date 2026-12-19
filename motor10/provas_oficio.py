@@ -101,8 +101,8 @@ def retrato(E): return json.dumps({k: E[k] for k in estado.ARQS}, sort_keys=True
 def dado_posto(margens):
     """SÓ PARA A PROVA DAS MARGENS: o dado de verdade é rolado e anotado, mas o total é posto à mão (o número contra, mais a margem), para conferir cada saída"""
     real = teste.rola; fila = list(margens)
-    def posto(E, o_que, atributo, contra, mais=0, quem=None, oculto=False):
-        r = real(E, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto); m = fila.pop(0); r['total'] = contra + m; r['passou'] = m >= 0; r['posto_a_mao'] = True
+    def posto(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, **kw):
+        r = real(E, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, **kw); m = fila.pop(0); r['total'] = contra + m; r['passou'] = m >= 0; r['posto_a_mao'] = True
         return r
     teste.rola = posto
     try: yield
@@ -212,8 +212,8 @@ def _conta_fecha(n):
         estado.aplica(E, 'mestre', [['obra', oid, 'blocos', 'poe', O.blocos(3)]], texto='os blocos da prova')
         if i % 10 == 0:                                                                     # a Lei do Valor: com núcleo, só os dois 1 perdem a obra; numa obra em dez, eles são postos
             real = teste.rola
-            def dois_um(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None):
-                r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom); r['dados'] = [[1], [1]]; r['total'] = 2 + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra; return r
+            def dois_um(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, **kw):
+                r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, **kw); r.pop('d4', None); r['dados'] = [[1], [1]]; r['total'] = 2 + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra; return r
             teste.rola = dois_um
             try: F = oficio.remata(E, oid)
             finally: teste.rola = real
@@ -440,8 +440,8 @@ def _ferramentas(n):
     ok['recusa_forma'] = bool(recusa(lambda: oficio.molde('ferramenta', 1, oficio='alquimia')))
     real = teste.rola                                                                                                                   # os efeitos que os dados dão: um 20 que abre, e o quase
     def faces(a, b):
-        def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None):
-            r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom); r['dados'] = [a, b]; r['total'] = sum(a) + sum(b) + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra; return r
+        def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, **kw):
+            r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, **kw); r.pop('d4', None); r['dados'] = [a, b]; r['total'] = sum(a) + sum(b) + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra; return r
         return rola
     try:
         teste.rola = faces([20, 9], [12]); pv = espada(2); nv = entrega(E, pv); Rv = oficio.forjar(E, 'eu', pv, blocos=0, nucleo=nv)
@@ -616,8 +616,8 @@ def ferord(semente=1, prata=300):
 def com_dados(a, b):
     """SÓ NA PROVA: o dado de verdade é rolado e anotado, mas as faces são postas à mão (as listas da cadeia de cada d20: [20, 6] é um 20 que rolou de novo e deu 6)"""
     real = teste.rola
-    def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None):
-        r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom); r['dados'] = [list(a), list(b)]
+    def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, **kw):
+        r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, **kw); r['dados'] = [list(a), list(b)]; r.pop('d4', None)      # (o peso) as faces postas à mão: sem os d4
         r['total'] = sum(a) + sum(b) + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra
         if dom: r['fez'] = r['total'] >= contra and r['total'] - dom < contra
         return r
