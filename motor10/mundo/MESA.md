@@ -1,4 +1,4 @@
-# MESA · turno 50 · Dia 183, entardecer (16h) · outono
+# MESA · turno 51 · Dia 183, entardecer (16h) · outono
 
 ## Você
 **Ferord MORREU** (no Dia 183, na escada). Quem morreu não age: nenhum ato em nome de Ferord vale.
@@ -9,7 +9,6 @@ Com o corpo, na escada, ficaram soltas: Couro de Ferord (i0659), Elmo de Ferord 
 2. Que berço? (a família onde você nasce: `cria.py ofertas` conta cada uma)  **a)** da casa dos Neiva, Fernão (ferreiro) em Castro Real; parentes vivos: Branca, Danano · **b)** da casa dos Moleiro, Serafina (caçador) em Castro Real; parentes vivos: Genoveva · **c)** da casa dos Godinho, Osoro (guarda) em Vale do Corvo · **d)** da casa dos Pardo, Fausto (mercador) em Vale do Corvo · **e)** criado no santuário por Zeno (sacerdote) em Ribeira da Névoa · **f)** da casa dos Terigar, Orlando (senhor) em Várzea Brava; parentes vivos: Dalva
 3. Que inclinação? (o caminho em que o dado do talento rola duas vezes)  **a)** fio · **b)** haste · **c)** peso · **d)** tiro · **e)** forja · **f)** couro · **g)** caça · **h)** coleta · **i)** comércio · **j)** cura · **k)** alquimia · **l)** encanto · **m)** manha · **n)** arcano · **o)** fé · **p)** verde · **q)** pacto
 4. Se humano, a segunda inclinação? (outro caminho; quem não é humano responde "r")  **a)** fio · **b)** haste · **c)** peso · **d)** tiro · **e)** forja · **f)** couro · **g)** caça · **h)** coleta · **i)** comércio · **j)** cura · **k)** alquimia · **l)** encanto · **m)** manha · **n)** arcano · **o)** fé · **p)** verde · **q)** pacto · **r)** nenhuma
-5. OS d6 DO ATRIBUTO (o seu 5c). Você escreveu '1 d6 a cada 10 pontos até o 50, 1 d6 a cada 10 pontos a partir do 50': as duas metades ficaram iguais, então confirmo a forma (o dado vai no 2d20 de todo teste e golpe; o Mestre sobe as dificuldades e os bichos do mundo na mesma medida, para o mundo seguir duro):  **a)** 1d4 a cada 10 até o 50 e 1d6 a cada 10 acima do 50: o 50 rola 5d4 (média 12), o 70 rola 5d4+2d6 (19), o 100 rola 5d4+5d6 (30) · **b)** 1d6 a cada 10 acima do 40 (o de hoje, com o d6 no lugar do d4): o 50 rola 1d6 (3), o 70 rola 3d6 (10), o 100 rola 6d6 (21) (recomendo: o atributo baixo quase não rola, o alto pesa muito, e o d20 ainda conta) · **c)** 1d6 a cada 10 desde o zero: o 50 rola 5d6 (17), o 100 rola 10d6 (35): o dado do atributo pesa mais que os dois d20
 
 ## SÓ O MESTRE
 - a contagem nas Grutas do Vento: ratazana 83/90 · urso 0/3 · aranha-de-toca 2/6 · trasgo 2/2 · acaso 2% por bloco

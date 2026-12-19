@@ -1,5 +1,5 @@
 {
- "n": 50,
+ "n": 51,
  "aberto": {
   "dia": 183,
   "bloco": 4
@@ -82,15 +82,6 @@
     "r": "nenhuma"
    },
    "cria": "inclinacao2"
-  },
-  {
-   "n": 5,
-   "texto": "OS d6 DO ATRIBUTO (o seu 5c). Você escreveu '1 d6 a cada 10 pontos até o 50, 1 d6 a cada 10 pontos a partir do 50': as duas metades ficaram iguais, então confirmo a forma (o dado vai no 2d20 de todo teste e golpe; o Mestre sobe as dificuldades e os bichos do mundo na mesma medida, para o mundo seguir duro):",
-   "opcoes": {
-    "a": "1d4 a cada 10 até o 50 e 1d6 a cada 10 acima do 50: o 50 rola 5d4 (média 12), o 70 rola 5d4+2d6 (19), o 100 rola 5d4+5d6 (30)",
-    "b": "1d6 a cada 10 acima do 40 (o de hoje, com o d6 no lugar do d4): o 50 rola 1d6 (3), o 70 rola 3d6 (10), o 100 rola 6d6 (21) (recomendo: o atributo baixo quase não rola, o alto pesa muito, e o d20 ainda conta)",
-    "c": "1d6 a cada 10 desde o zero: o 50 rola 5d6 (17), o 100 rola 10d6 (35): o dado do atributo pesa mais que os dois d20"
-   }
   }
  ],
  "respondidas": [],
