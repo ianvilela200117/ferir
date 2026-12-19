@@ -523,7 +523,7 @@ def corte(E, eu, k):
     if (q.get('idade') or 99) < TL.CORTE_IDADE or (p.get('idade') or 99) < TL.CORTE_IDADE or q.get('papel') == 'criança': sys.exit('não há corte com criança')
     if _familia(E, eu, k): sys.exit(f"{q['nome']} é da família: não há corte")
     contra = TL.CORTE_CONTRA - (a - TL.CORTE_AFETO) // 5
-    rr = teste.rola(E, f"a corte a {q['nome']}", 'Carisma', contra, bonus=atributos.le(E, p, 'Carisma') // 10)
+    rr = teste.rola(E, f"a corte a {q['nome']}", 'Carisma', contra, bonus=T.bonus(atributos.le(E, p, 'Carisma')))
     cs = dict((p.get('marca') or {}).get('corte') or {})
     if rr['passou']: cs[k] = E['relogio']['dia']; ef = [['pessoa', eu, 'marca.corte', 'poe', cs]] + lembra(E, k, eu, 'me cortejou, e eu gostei', 2)
     else: ef = lembra(E, k, eu, 'a corte não me tocou', -1)

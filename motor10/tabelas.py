@@ -83,12 +83,19 @@ SINTONIA_ABAIXO = 1         # a peça que passa do limite rende esta quantidade 
 
 # ---------- a pessoa ----------
 DEF_BASE = 22               # Defesa = isto + Agilidade ÷ 20 + maestria ÷ 2 + o da armadura + o escudo, ou o aparo da arma
-def acerto_base(maestria, forca, agil): return maestria + (forca // 10 + agil // 10) / 4
-def defesa_base(maestria, agil): return DEF_BASE + (agil // 10) / 2 + maestria / 2
+PESO_NOVO = True            # a etapa do peso (turno 41, Dia 183): o bônus é 5 + (atributo − 50) ÷ 5, e cada 10 acima de 40 dá +1d4 no dado (em tudo). False: o ÷ 10 de antes
+def bonus(a): return 5 + (int(a) - 50) // 5 if PESO_NOVO else int(a) // 10
+PESO_NA_LUTA = False        # (o peso, turno 43) o bônus novo também nas contas da luta? O banco: com ele, 11 metas caem (a magia: a Mana e a Conjuração de quem tem Afinidade alta; o bicho do mesmo degrau). Até o jogador dizer: a luta pelo ÷ 10 de antes
+def bonus_luta(a): return bonus(a) if PESO_NA_LUTA else int(a) // 10
+def dados_atr(a): return max(0, (int(a) - 40) // 10) if PESO_NOVO else 0        # quantos d4 o atributo põe no dado (50: 1; 69: 2; 75: 3)
+D4_NA_LUTA = False          # (o peso) os d4 também no dado da luta (o golpe, o lance, o medo, a iniciativa)? O banco (turno 43): com eles, os bichos e a magia saem do equilíbrio; a pergunta ao jogador
+DEF_DADO = 2.5             # (o peso) a Defesa e a Firmeza ganham a média do 1d4 de quem tem 50: o mediano fica como antes, e quem passa de 50 acerta mais
+def acerto_base(maestria, forca, agil): return maestria + (bonus_luta(forca) + bonus_luta(agil)) / 4
+def defesa_base(maestria, agil): return DEF_BASE + (DEF_DADO if PESO_NOVO and D4_NA_LUTA else 0) + bonus_luta(agil) / 2 + maestria / 2
 def pv_max(vigor, nivel): return vigor * 2 + nivel // 4
-def folego_max(vigor): return 6 + vigor // 10
+def folego_max(vigor): return 6 + bonus_luta(vigor)
 FOLEGO_MIN = 2              # o cansaço do corpo não baixa o fôlego máximo além disto
-def forca_mult(atributo): return 1 + (atributo // 10) * 0.03      # a força empurra o que o aço abriu
+def forca_mult(atributo): return 1 + bonus_luta(atributo) * 0.03      # a força empurra o que o aço abriu
 MAESTRIAS = {0: 'Leigo', 2: 'Iniciante', 4: 'Treinado', 6: 'Mestre', 8: 'Lendário'}
 ACOES = 2                   # as ações de todo mundo, por rodada
 def esforcos(maestria):
@@ -176,14 +183,14 @@ def guarda(amuleto_cat=None, tronco_cat=None):
 FIRMEZA_BASE = 22           # a Firmeza é a Defesa da cabeça: a mesma forma da Defesa do corpo
 def conjuracao(maestria, atributo, foco_cat, dom=0):
     """o acerto de quem lança: a maestria da tradição, o dom nela, metade do bônus do atributo da tradição e o bônus do foco"""
-    return maestria + dom + (atributo // 10) / 2 + BON[foco_cat]
+    return maestria + dom + bonus_luta(atributo) / 2 + BON[foco_cat]
 def firmeza(vontade, maestria_maior, amuleto_cat=None, tronco_cat=None, dom=0):
     """contra o que prende, assusta ou amaldiçoa: 22, metade do bônus de Vontade, metade da maior maestria da pessoa, metade do dom de tradição, e o melhor entre o bônus
     do amuleto e metade do bônus da armadura do tronco (como na guarda: o amuleto fraco não tira o que a armadura boa já dava). O calejo da luta soma por cima (é da frente da luta)."""
     b = [BON[amuleto_cat]] if amuleto_cat is not None else []
     if tronco_cat is not None: b.append(BON[tronco_cat] / 2)
-    return FIRMEZA_BASE + (vontade // 10) / 2 + maestria_maior / 2 + dom / 2 + (max(b) if b else 0)
-def mana_max(afinidade, vontade, maestria, dom=0): return (afinidade + vontade) // 10 + maestria + dom      # o fôlego da magia: (Afinidade + Vontade) ÷ 10, a maestria da tradição e o dom nela
+    return FIRMEZA_BASE + (DEF_DADO if PESO_NOVO and D4_NA_LUTA else 0) + bonus_luta(vontade) / 2 + maestria_maior / 2 + dom / 2 + (max(b) if b else 0)
+def mana_max(afinidade, vontade, maestria, dom=0): return (bonus_luta(afinidade) + bonus_luta(vontade) if PESO_NOVO and PESO_NA_LUTA else (afinidade + vontade) // 10) + maestria + dom      # o fôlego da magia: (Afinidade + Vontade) ÷ 10, a maestria da tradição e o dom nela
 CURA_K = 6                  # a lei ao contrário: a cura devolve dado × 6 × 3 elevado a (categoria da cura − categoria da ferida mais funda)
 def cura(dado, cat_cura, cat_funda): return dado * CURA_K * 3 ** (cat_cura - (cat_funda or 0))
 CURA_TETO = 0.5             # por pessoa e por dia, feitiço e poção somados não devolvem mais que esta fração do PV máximo

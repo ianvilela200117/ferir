@@ -26,3 +26,9 @@ Antes disso, no mesmo dia: "Parece que os atributos e habilidades são muito fra
 ## A ordem (proposta do Mestre)
 Primeiro o peso dos atributos (já respondido), depois as habilidades em ramos (a build), depois a luta com manobras, a forja em ramos, a magia que se inventa.
 Cada parte com perguntas ao jogador antes de construir, o desenho aqui em projeto/, o banco que mede, e só então a entrada no save (como as etapas 32 a 36).
+
+## A build: as respostas do turno 42 (1c · 2a · 3b · 4a) e o que foi construído no turno 43
+- 1c: o nível dá 1 ponto livre; cada ponto de maestria dá 1 ponto da árvore do caminho. 2a: uma árvore por caminho, três ramos, a forquilha, o selo, os cruzamentos. 3b: 4 vagas, +1 a cada 10 níveis. 4a: nunca se refaz.
+- Construído: `tabelas_arvore.py` (as 17 árvores, 20 cruzamentos), `arvore.py`, os ganchos (a ficha da luta, a soma e o prumo da obra, a coleta, o rastro, a manha, a fala, os preços, o tratar), o evento "arvore" no gravador; REGRAS 37; o banco `provas_arvore.py` (AR1 a AR5: passa inteiro).
+- O peso dos atributos: fora da luta, inteiro (o bônus dobrado e os d4). Na luta, as chaves `tabelas.PESO_NA_LUTA` e `tabelas.D4_NA_LUTA`, desligadas até a resposta da pergunta 5 do turno 43 (o banco: o bônus dobrado derruba 11 metas, quase todas da magia; com os d4, 23).
+- Ainda por fazer: a build da gente do mundo (pela semente e pela vida); as portas de INVENTAR do rascunho (Fundir, a Segunda Chama, a Assinatura que inventa efeito, a Forma Nova) ficam para a forja em ramos; a luta com manobras; a magia que se inventa.

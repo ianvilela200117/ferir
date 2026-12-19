@@ -105,7 +105,8 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
     import atributos, tabelas_atributos as TA               # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
-    return p['atributos'][atr] // 10 + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + _povo(p, teste, pedra) + mais + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0)
+    import arvore
+    return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + mais + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0)
 
 
 def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True):
@@ -118,7 +119,7 @@ def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True
         c = _contra(E, pid, teste, cat) if cat is not None else None
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=)' + ('' if cat is not None else ' ou a categoria (cat=)'))
         contra, ferr = c
-    return oficio.chance_de(contra - _soma(E, pid, teste, mais, pedra, vista)), contra, ferr
+    return oficio.chance_de(contra - _soma(E, pid, teste, mais, pedra, vista), T.dados_atr(E['gente'][pid]['atributos'][TM.TESTES[teste][0]])), contra, ferr
 
 
 def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0, pedra=False):
@@ -160,7 +161,7 @@ def mais_barulhento(E, ids, luz=False):
         p = E['gente'][pid]; mais = TM.ESCONDIDO_LUZ if luz else 0
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) for it in tronco)
-        return p['atributos']['Agilidade'] // 10 + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
+        return T.bonus(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 

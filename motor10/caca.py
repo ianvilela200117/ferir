@@ -203,7 +203,7 @@ def coleta_conta(E, pid, lid, bem):
     Quem não tem a mão que a matéria pede não tira: (0, 0)."""
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
-    soma = p['atributos'][K.COLETA[nome]['atributo']] // 10 + mao(p, 'coleta') + corpo.pena(p, estado.agora(E))
+    soma = T.bonus(p['atributos'][K.COLETA[nome]['atributo']]) + mao(p, 'coleta') + corpo.pena(p, estado.agora(E))
     return chance(contra - soma), sum(pr * coleta_rende(bem, s + soma - contra, ha) for s, pr in _SOMAS.items())
 
 
@@ -419,7 +419,7 @@ def _bloco_caca(E, pid, L):
     contra = (rastro_contra(E, ermo, cv['especie']) if cv else K.RASTRO_BASE) + _tc_toca() if toca else rastro_contra(E, ermo, alvo)
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L)
@@ -504,7 +504,7 @@ def _bloco_coleta(E, pid, L):
     merenda(E, s['com'], L); p = E['gente'][pid]
     if pq and ato_caiu(pq, p): return _pausa(E, pid, pq, L) if s['restam'] > 0 else L.append(f'PAROU: {pq}.')        # caiu no sono no meio do bloco: não tirou nada
     contra = coleta_contra(E, ermo, bem); ha = int(coleta_de(E, ermo).get(bem, 0))
-    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha'), quem=pid, **talento.kw(p, 'coleta')); m = r['total'] - contra
+    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(p, 'coleta') + __import__('arvore').mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha'), quem=pid, **talento.kw(p, 'coleta')); m = r['total'] - contra
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     q = coleta_rende(bem, m, ha)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte
@@ -545,7 +545,7 @@ def _le_encontro(E, pid, enc, restam):
                  + (f" Terreno: {nv} {_s(nv, 'vantagem', 'vantagens')} à escolha: " + ' · '.join(f'{k} ({v})' for k, v in K.VANTAGEM_DIZ.items()) + '.' if nv else ' Sem vantagem de terreno.'))
         L.append(f"ESCOLHA: `caca.py atacar [inicio={'|'.join(inis)}]" + (f" [vantagem={'|'.join(K.VANTAGENS)}]" + (' (até duas, com vírgula)' if nv > 1 else '') if nv else '') + f"` · `caca.py deixar` ({'segue a procura: ' + _s(restam, 'resta', 'restam') + ' ' + _bl(restam) if restam > 0 else _s(n, 'deixa o bicho ir', 'deixa os bichos irem') + '; não resta bloco de procura: é a volta'}) · `caca.py fugir` (larga a caçada e volta)")
     else:
-        agil = _E(esp)['atributos']['Agilidade'] // 10
+        agil = T.bonus(_E(esp)['atributos']['Agilidade'])
         L.append(f"ESCOLHA: `caca.py atacar` (a luta começa {K.INICIO_ACASO}; ninguém é surpreendido) · `caca.py deixar` (fica onde está: {_s(n, 'ele pode', 'eles podem')} investir, e aí a luta é a mesma) · "
                  f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, Agilidade contra {K.FUGA_BASE + agil}: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
     return L
@@ -629,7 +629,7 @@ def fugir(E, pid, quebra=False):
     L += [f"{x} quebra {dons.nome_jura('corpo_pedra')}." for x in quebraram]
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
-            contra = K.FUGA_BASE + _E(esp)['atributos']['Agilidade'] // 10
+            contra = K.FUGA_BASE + T.bonus(_E(esp)['atributos']['Agilidade'])
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
@@ -760,7 +760,7 @@ def sangue(E, pid):
     if sg.get('quando') is not None and sg['quando'] != estado.agora(E):          # o sangue é agora ou nunca: se o relógio andou, a presa ganhou o mato
         s = dict(s, sangue=None); _marca(E, pid, s, f"o rastro de sangue esfriou")
         return dict(fase='procura', texto=f"O rastro de sangue esfriou: o tempo andou, e {_nome(esp, len(sg['feridos']))} ganhou o mato. {_resta(s['restam'])}")
-    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
+    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L = [teste.diz(E, r)]
     if r['passou'] and fer:
         s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} segue o sangue")
@@ -906,8 +906,8 @@ def ver(E, pid):
                  + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
     tr = p.get('treino') or {}
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
-             f"O rastro: 2d20 + {p['atributos']['Percepção'] // 10 + mao(p) + talento.dom_visto(p, 'caça') + corpo.pena(p, estado.agora(E))} contra {K.RASTRO_BASE} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
-             f"A coleta: 2d20 + {p['atributos']['Força'] // 10 + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (minério, madeira) ou + {p['atributos']['Percepção'] // 10 + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (erva) contra {K.COLETA_BASE}, "
+             f"O rastro: 2d20 + {T.bonus(p['atributos']['Percepção']) + mao(p) + talento.dom_visto(p, 'caça') + corpo.pena(p, estado.agora(E))} contra {K.RASTRO_BASE} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
+             f"A coleta: 2d20 + {T.bonus(p['atributos']['Força']) + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (minério, madeira) ou + {T.bonus(p['atributos']['Percepção']) + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (erva) contra {K.COLETA_BASE}, "
              f"mais {K.COLETA_CAT} por categoria, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−'))
     L.append(f"`caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a {K.PROCURA_MAX}, {K.PROCURA} se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a {K.COLETA_MAX})")
     return L

@@ -434,7 +434,7 @@ def _vigia(E, pid, d, sid):
     chefe_p, bs = _bando(E, pid, sid)
     todos = ([chefe_p] if chefe_p else []) + bs
     if not todos: return 0, 0, 0
-    per = max(x['atributos']['Percepção'] for x in todos) // 10; agi = max(x['atributos']['Agilidade'] for x in todos) // 10
+    per = T.bonus(max(x['atributos']['Percepção'] for x in todos)); agi = T.bonus(max(x['atributos']['Agilidade'] for x in todos))
     at = _sala(E, sid).get('atento', 0) or 0
     if (E['lugares'][d['masmorra']].get('alarme', 0) or 0) >= K.ALARME['alerta']: at = max(at, 1)
     if at < 0 and all(_sem_vida(e) for e in bichos_de(E, sid)) and not (chefe_p and not _sem_vida((chefe_p.get('povo') or {}).get('especie', ''))): at = 0
@@ -571,7 +571,7 @@ def golpe(F, tipo, cat, r, esquiva=None):
         parte = T.ONDE[r.randint(1, 10)]
     else:
         contra = K.ESQUIVA[0] + K.ESQUIVA[1] * cat
-        passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + F['atributos'][a['escapa']] // 10 >= contra
+        passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + T.bonus(F['atributos'][a['escapa']]) + sum(r.randint(1, 4) for _ in range(T.dados_atr(F['atributos'][a['escapa']]))) >= contra
         if g == 'guarda':
             gd = T.guarda(F.get('amuleto_cat'), _tronco_cat(F)); dn = int(rola(a['dado']) * T.K_DANO * T.MULT[cat] / gd)
             return (dn // 2 if passou and a.get('metade') else dn), 'tronco', False, passou
@@ -917,7 +917,7 @@ def escutar(E, pid, sala, quem=None):
 def procurar(E, pid, quem=None):
     """procura na sala (2 lances): cada armadilha não achada e cada passagem escondida, uma rolagem oculta. Achada a passagem, ela vira passagem como as outras."""
     p, d = _minha(E, pid, fases=('anda',)); estado.sem_luta(E); sid = d['sala']; g = _grupo(E, pid, d); mh = _manha()
-    q = quem or max(g, key=lambda c: (E['gente'][c]['atributos']['Percepção'] // 10 + mh.grau(E['gente'][c]), c == pid))
+    q = quem or max(g, key=lambda c: (T.bonus(E['gente'][c]['atributos']['Percepção']) + mh.grau(E['gente'][c]), c == pid))
     if q not in g: sys.exit(f'"{q}" não está no grupo')
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não procura nada (é preciso luz, ou ver no escuro)")
     l = _sala(E, sid); arms = json.loads(json.dumps(l.get('armadilhas') or [])); segs = json.loads(json.dumps(l.get('segredos') or [])); L = []; achou = []; ef = []
@@ -1044,7 +1044,7 @@ def desarmar(E, pid, n=None, quem=None):
     """desarma a armadilha achada (a conta da gazua contra a categoria dela; 1 lance). Falhar por 5 ou mais a dispara em quem desarmava."""
     p, d = _minha(E, pid, fases=('anda', 'armadilha')); estado.sem_luta(E); g = _grupo(E, pid, d); mh = _manha()
     sid, i, a = _escolhe_arm(E, pid, d, n)
-    q = quem or max(g, key=lambda c: (E['gente'][c]['atributos']['Agilidade'] // 10 + mh.grau(E['gente'][c]) + (mh.gazua_de(E, c) or {}).get('cat', -1) * 8, c == pid))
+    q = quem or max(g, key=lambda c: (T.bonus(E['gente'][c]['atributos']['Agilidade']) + mh.grau(E['gente'][c]) + (mh.gazua_de(E, c) or {}).get('cat', -1) * 8, c == pid))
     if q not in g: sys.exit(f'"{q}" não está no grupo')
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não desarma nada (é preciso luz, ou ver no escuro)")
     r = mh.testa(E, q, 'desarmar', cat=a['cat'], o_que=f"desarmar {_arm_nome(a)} {_arm_onde(E, sid, a)}"); L = [teste.diz(E, r)]; ef = list(r.get('efeitos') or [])

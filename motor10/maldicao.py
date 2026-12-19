@@ -307,7 +307,7 @@ def rito(E, quem, alvo, mid=None, paga=None):
     n, pq = ato.passa(E, quem, W.RITO_BLOCOS, 'rito', esforco='leve', mais=mais, com=[alvo] if alvo != quem else (), texto=f"{c['nome']} faz o rito de quebrar a maldição de {q['nome']}" + (f" (por {preco} de prata)" if preco else ''), uso='prece')
     if not n: sys.exit(f"o rito não se fez: {pq}")
     vis, real = magia_mundo.conjuracao(E, quem, 'fé', visivel=True), magia_mundo.conjuracao(E, quem, 'fé')
-    c = E['gente'][quem]; atr = c['atributos']['Vontade'] // 10
+    c = E['gente'][quem]; atr = T.bonus(c['atributos']['Vontade'])
     r = teste.rola(E, f"quebrar {m['nome'] if degrau(m) == 2 else 'a maldição'} de {q['nome']}", 'Vontade', contra, mais=int(vis) - atr, quem=quem, rotulo='Conjuração da fé', **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
     q = E['gente'][alvo]; m = next((x for x in minhas(q) if x['id'] == m['id']), None)
     if m is None: return dict(fim='sumiu', texto=teste.diz(E, r) + '\nA maldição já não estava lá quando o rito acabou.')

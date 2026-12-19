@@ -89,14 +89,36 @@ def _somas():
 _SOMAS = _somas()
 
 
-def chance_de(precisa):
-    """a chance de 2d20 (com o 20 que rola de novo) dar `precisa` ou mais"""
+_D4 = {0: {0: 1.0}}
+def d4_dist(n):
+    """(o peso, turno 41) a soma de n d4: {soma: chance}"""
+    n = int(n or 0)
+    if n not in _D4:
+        d = {}
+        for s, q in d4_dist(n - 1).items():
+            for x in range(1, 5): d[s + x] = d.get(s + x, 0) + q / 4
+        _D4[n] = d
+    return _D4[n]
+
+
+def _mistura(f, soma, n4, *a, **k):
+    """o dict de chances de f(soma + os d4, ...), exato: a média pesada pelas somas dos d4"""
+    if not n4: return f(soma, *a, **k)
+    out = {}
+    for s, w in d4_dist(n4).items():
+        for kk, q in f(soma + s, *a, **k).items(): out[kk] = out.get(kk, 0) + w * q
+    return out
+
+
+def chance_de(precisa, n4=0):
+    """a chance de 2d20 (com o 20 que rola de novo) e mais os n4 d4 do atributo dar `precisa` ou mais"""
+    if n4: return sum(w * chance_de(precisa - s) for s, w in d4_dist(n4).items())
     return min(1.0, sum(p for s, p in _SOMAS.items() if s >= precisa))
 
 
-def chances(soma, contra):
-    """(acerta, sai uma abaixo, perde tudo) para quem soma `soma` ao 2d20 contra `contra`"""
-    acerta = chance_de(contra - soma); pouco = chance_de(contra - soma - (O.POR_POUCO - 1)) - acerta
+def chances(soma, contra, n4=0):
+    """(acerta, sai uma abaixo, perde tudo) para quem soma `soma` ao 2d20 (e os n4 d4) contra `contra`"""
+    acerta = chance_de(contra - soma, n4); pouco = chance_de(contra - soma - (O.POR_POUCO - 1), n4) - acerta
     return acerta, pouco, max(0.0, 1 - acerta - pouco)
 
 
@@ -200,13 +222,13 @@ def _afin(p, oficio):
     """(a parte 2, fase 3; DESENHO 7.4 e 5.5; NV6) o bônus de Afinidade da obra: na forja e no couro, a Afinidade SEM os pontos de subida (a Lei do Valor não vê a subida);
     nos outros ofícios, a de agora"""
     import nivel
-    return (nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade']) // 10
+    return T.bonus(nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade'])
 
 
 def _bonus_lei(p, c):
     """(a parte 2, fase 3) o bônus de Afinidade que o dado da Lei do Valor leva, quando não é o de agora (a Afinidade com pontos de subida: a Lei do Valor não os vê). Sem pontos de
     subida na Afinidade, nada: o dado é chamado como sempre foi"""
-    return {'bonus': c['afinidade']} if c['afinidade'] != p['atributos']['Afinidade'] // 10 else {}
+    return {'bonus': c['afinidade'], 'valor': nivel.afinidade_lei(p)} if c['afinidade'] != T.bonus(p['atributos']['Afinidade']) else {'valor': nivel.afinidade_lei(p)}      # (o peso) os d4 também são os da Afinidade da lei
 
 
 def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
@@ -219,9 +241,11 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     vm, vt, fc = valor_ferramentas(E, pid, oficio); c['ferramenta'] = vm + vt; c['ferramenta_cat'] = fc       # o martelo de forja e a tenaz somam também no teste de passar (o ajuste)
     import atributos                                        # (a etapa dos atributos) a leva da alquimia (fora da Lei do Valor): a Inteligência soma por cima
     c['intel'] = atributos.por_cima(E, p, 'Inteligência') if oficio == 'alquimia' else 0
-    c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
+    import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício
+    c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel'] + c['arvore']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
-    c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'])
+    c['d4'] = T.dados_atr(p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade no dado
+    c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'], c['d4'])
     return c
 
 
@@ -286,7 +310,8 @@ def conta_efeitos(x, n20=0, n19=0, fagulha=False, tempera=0, molde=False, molde_
     return dict(n=n, faixa=x['faixa'], vintes=n20, fagulhas=fag, quase=q, laco=laco, livres=livres, cheios=cheios, molde=m, efeitos=livres + m, teto=cap + x.get('mais_efeito', 0) + m, sobra=max(0, n - cap))
 
 
-def dist_valor(soma, teto, fc=-1):
+def dist_valor(soma, teto, fc=-1, n4=0):
+    if n4: return _mistura(dist_valor, soma, n4, teto, fc)
     """a chance de cada categoria (e de perder: None) pela Lei do Valor, para quem soma `soma` ao 2d20 explosivo, com o teto e os dados especiais"""
     res = {}
     for a0 in range(1, 21):
@@ -332,7 +357,8 @@ def _dados():
 _FACE = {(2, False): (1, 1), (1, False): (1, 9), (0, True): (20, 20), (0, False): (9, 9)}     # as faces que o _resolve lê (os 1, os dois 20), postas por quem representa o grupo
 
 
-def dist_efeitos(soma, teto, fc=-1, prumo=0, lastro=False, fagulha=False, tempera=0, molde_cat=None, detalhe=False, molde_num=False):
+def dist_efeitos(soma, teto, fc=-1, prumo=0, lastro=False, fagulha=False, tempera=0, molde_cat=None, detalhe=False, molde_num=False, n4=0):
+    if n4: return _mistura(dist_efeitos, soma, n4, teto, fc, prumo, lastro, fagulha, tempera, molde_cat, detalhe, molde_num)
     """(a parte 2, fase 1a) a conta exata da obra inteira: {(categoria ou None, efeitos, cheios): chance} para quem soma `soma` ao 2d20 explosivo, com o teto, a ferramenta
     (fc: o poder; prumo, lastro, fagulha, têmpera: os efeitos dela) e o molde (a categoria da obra: o molde vale na peça que sai nela ou acima; molde_num: o efeito do molde
     tem número). A categoria é a do dist_valor.
@@ -397,9 +423,11 @@ def valor(E, pid, cat, oficio='forja', lid=None):
              pena=corpo.pena(p, estado.agora(E)), teto=O.teto(cat, mao(p, oficio), fc), cat=cat, contra=O.VALOR_CD[min(cat, len(O.VALOR_CD) - 1)])
     c['porta'] = cat <= M.MATERIA_ATE and c['maestria'] < O.PORTA_DEGRAU             # a porta do degrau: sem a mão de Treinado, a peça não passa da matéria
     c['oculto'] = min(O.PREPARO_MAX, prep + talento.dom(p, oficio)) - c['preparo']
-    c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['materia'] + c['nucleo'] + c['martelo'] + c['tenaz']
+    import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício (a Liga Dura, o selo...)
+    c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['materia'] + c['nucleo'] + c['martelo'] + c['tenaz'] + c['arvore']
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']; c['ferramenta'] = vm + vt
-    c['chances'] = dist_valor(c['soma'], c['teto'], -1 if fc is None else fc)
+    c['d4'] = T.dados_atr(nivel.afinidade_lei(p) if oficio in O.VALOR_OFICIOS else p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade (a da lei) no dado
+    c['chances'] = dist_valor(c['soma'], c['teto'], -1 if fc is None else fc, c['d4'])
     c['fx'] = efeitos_em_uso(E, pid, oficio)                                          # (fase 1a) os efeitos das ferramentas em uso: o prumo, o lastro, a fagulha, a têmpera...
     import habilidade                                       # (a parte 2, fase 2) as habilidades de trabalho: o prumo (soma de todas as fontes até 5) e a têmpera (vale o maior); nunca no total
     c['hab'] = habilidade.trabalho(E, pid, oficio, lid)
@@ -408,6 +436,8 @@ def valor(E, pid, cat, oficio='forja', lid=None):
     pd, quem, fogo = dons.prumo(E, pid, oficio); po, qo = dons.prumo_oculto(E, pid, oficio)
     c['dons'] = dict(prumo=pd, diz=quem, fogo=fogo, oculto=po, quem_oculto=qo)          # (o conserto da fase 3) o prumo do dom raro escondido vai no dado, não na conta da mesa
     if pd: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + pd))
+    pr, sobra = arvore.prumo(p, oficio, c['fx']['prumo'], O.PRUMO_MAX)      # (a build: nenhum nó morto) o prumo dos nós; o que passa do teto vira cheio
+    if pr != c['fx']['prumo'] or sobra: c['fx'] = dict(c['fx'], prumo=pr, tempera=c['fx'].get('tempera', 0) + sobra); c['arvore_cheio'] = sobra
     return c
 
 
@@ -422,7 +452,7 @@ def efeitos_de(c, molde_cat=None, ferramenta=False, molde_num=False):
     """(fase 1a) a conta exata dos efeitos desta conta da Lei do Valor (o valor() não a faz sozinho: é a conta mais pesada, e só a mesa a pede). ferramenta: a obra é de uma
     ferramenta, e os cheios de cada saída ficam nos que ela pode guardar (o resto se perde ao nascer: cheios_da_ferramenta)"""
     fx = c.get('fx') or {}; fc = -1 if c.get('ferramenta_cat') is None else c['ferramenta_cat']
-    d = dist_efeitos(c['soma'], c['teto'], fc, fx.get('prumo', 0), bool(fx.get('lastro')), bool(fx.get('fagulha')), fx.get('tempera', 0), molde_cat, detalhe=True, molde_num=molde_num)
+    d = dist_efeitos(c['soma'], c['teto'], fc, fx.get('prumo', 0), bool(fx.get('lastro')), bool(fx.get('fagulha')), fx.get('tempera', 0), molde_cat, detalhe=True, molde_num=molde_num, n4=c.get('d4', 0))
     if ferramenta:
         corta = {}
         for k, q in d.items():

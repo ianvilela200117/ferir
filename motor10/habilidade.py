@@ -1437,9 +1437,10 @@ def _agora(E):
 def mao(E, pid):
     """A LINHA DAS HABILIDADES (a 🛠️ do turno; a MESA a põe em "Você")"""
     p = E['gente'][pid]; hb = p.get('habilidades') or {}
-    if not hb: return f"HABILIDADES (0 de {H.VAGAS} vagas): nenhuma ainda (a primeira nasce em cena: o mestre, a lição, o estalo, o livro, o legado; a classe, na fase 4)"
+    import arvore; vg = arvore.vagas(p)                     # (a build, 3b) as vagas: 4, +1 a cada 10 níveis
+    if not hb: return f"HABILIDADES (0 de {vg} vagas): nenhuma ainda (a árvore, o mestre, a lição, o estalo, o livro, o legado, a classe)"
     fl = _luta_aberta_de(E, pid)
-    return f"HABILIDADES ({vagas_usadas(p)} de {H.VAGAS} vagas): " + ' · '.join(_linha_hab(E, p, pid, k, r, fl) for k, r in hb.items() if k in H.HABILIDADES)
+    return f"HABILIDADES ({vagas_usadas(p)} de {vg} vagas): " + ' · '.join(_linha_hab(E, p, pid, k, r, fl) for k, r in hb.items() if k in H.HABILIDADES)
 
 
 def voce(E):
@@ -1447,7 +1448,8 @@ def voce(E):
     import estado
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
-    return [mao(E, pid)]
+    import arvore
+    return [mao(E, pid), arvore.linha(p)]       # (a build) a linha da árvore: os pontos, as vagas, os nós
 
 
 def so_mestre(E):

@@ -87,6 +87,12 @@ def d20x():
     return t
 
 
+def d4s(n): return sum(D.d(4) for _ in range(int(n or 0))) if T.D4_NA_LUTA else 0        # (o peso) +1d4 a cada 10 acima de 40
+
+
+def d4_de(f, atr): return d4s(T.dados_atr((f.get('atributos') or {}).get(atr, 50)))
+
+
 def jogada(bonus, faixa=(20, T.CRIT_OUTRO)):
     """o dado do golpe: 2d20 que explodem. O CRÍTICO (fase 1b) é uma FAIXA: a face alta e o mínimo do outro dado (o de antes: 20/11; o critico_19, 19/11; o Crítico, pela categoria)"""
     a, b = d20x(), d20x(); n = (a[0], b[0])
@@ -521,6 +527,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if w['item'] not in S['usadas']: S['usadas'].append(w['item'])
     for pc in list(e['partes'].values()) + ([e['escudo']] if e['escudo'] else []):
         if pc['item'] not in S['usadas']: S['usadas'].append(pc['item'])
+    bon += d4s(w['d4']) if 'd4' in w else d4_de(a, 'Força')        # (o peso) os d4 do atributo da arma (a arma do corpo e o sopro: a Força)
     j = _jogada_certa(bon) if _jura(a) == 'mao_certa' and not w.get('area') else jogada(bon, faixa_critico(w))      # (fase 3) a Jura da Mão Certa: o dado nunca explode nem dá crítico
     cab = f"  {a['nome']} {'sopra em' if w.get('area') else 'atira em' if tiro else 'golpeia'} {e['nome']}" + (f' ({livre})' if livre and not w.get('area') else '') + (f" ({esp['nome']})" if esp else '') + (' mirando a fresta' if mira else '') + (' (no ar)' if not tiro and w['alcance'] < 2 and _no_ar(S, e) else '')
     if a.get('bicho') and not w.get('area'): a['golpes'] += 1; a['andou_t'] = 0
@@ -973,7 +980,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     bon += _fixo(S, f, 'coragem')                            # (fase 1b) a Coragem do amuleto, metade da Robusta e o Escudo que Conta (P3: até +8)
     if nova: bon += TE.CALEJO_ANIMO * f['calejo_f']['animo']                                           # o calejo de ânimo: +4 por degrau que uma fonte nova já fez pegar
     if _raro(f) == 'pe_ligeiro': bon += TD.PE_CORAGEM                                                  # (fase 3) o fardo do pé: −2 na coragem
-    t = (D.d(20) + D.d(20) if _jura(f) == 'mao_certa' else sum(d20x()) + sum(d20x())) + bon; que = SUSTOS.get(motivo, motivo.replace('_', ' '))      # (o conserto da fase 3) a Jura da Mão Certa: o dado dele nunca explode, nem no da coragem
+    t = (D.d(20) + D.d(20) if _jura(f) == 'mao_certa' else sum(d20x()) + sum(d20x())) + bon + d4_de(f, 'Vontade'); que = SUSTOS.get(motivo, motivo.replace('_', ' '))      # (o conserto da fase 3) a Jura da Mão Certa: o dado dele nunca explode, nem no da coragem
     if not nova: cd = T.MORAL[motivo] if motivo in T.MORAL else (cd_pavor or TB.PAVOR) if motivo == 'pavor' else TM.MEDO if motivo == 'medo' else TB.MORAL[motivo]
     if nova: _conta(S, 'medo_testes')
     if t >= cd:
@@ -1592,7 +1599,7 @@ def _abre_rodada(S):
     if S.get('lenda'): _lendas_rodada(S)                     # (fase 5a) a primeira luz firma os seus; o frio que prende solta quem não está mais exposto
     vivos = de_pe(S)
     for f in S['L']: f['golpeado'] = []
-    for f in vivos: f['ini'] = sum(d20x()) + sum(d20x()) + f['percep_b'] + f['agil_b'] + f['ini_mod'] + (TB.BOTE['ini'] if S['r'] == 1 and tem(f, 'bote') else 0)
+    for f in vivos: f['ini'] = sum(d20x()) + sum(d20x()) + d4_de(f, 'Percepção') + f['percep_b'] + f['agil_b'] + f['ini_mod'] + (TB.BOTE['ini'] if S['r'] == 1 and tem(f, 'bote') else 0)
     S['fila'] = [f['nome'] for f in sorted(vivos, key=lambda f: -f['ini'])]
 
 

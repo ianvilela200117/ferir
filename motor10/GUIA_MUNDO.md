@@ -75,6 +75,11 @@ O turno não se resume: a regra do tamanho e do que entra (a VOZ continua com os
 - O mundo reconhece e OFERECE a classe quando as chaves fecham (o `reconhece` do fim do ato); o jogador aceita (`classe.py aceita CHAVE`) ou recusa. A oferta e a pista vão à mesa; a secreta, o feito torto e o selado, nunca.
 - A missão oculta: o pedido de confiança de cada nomeado abre com a opinião +4 e o feito (a mão de Treinado no caminho dele); `classe.py missao` mostra a janela; o recado, o segredo e a vingança o Mestre julga (`classe.py missao cumpre PID` num evento do Mestre).
 
+## O PESO E A BUILD (o jogador, turnos 41 a 43: "os atributos e as habilidades são fracos"; "quero montar a build"; REGRAS 37)
+- O bônus do atributo é 5 + (atributo − 50) ÷ 5, em tudo; e cada 10 acima de 40 põe +1d4 no dado fora da luta (dentro dela, `tabelas.D4_NA_LUTA`: a pergunta do turno 43).
+- A build: `arvore.py ver [CAMINHO]`, `pontos`, `poe CHAVE` (a forquilha é para a vida). Os pontos: 1 livre por nível e 1 por ponto de maestria na árvore do caminho. As vagas: 4, +1 a cada 10 níveis.
+  A escolha é do jogador: o Mestre mostra a árvore e os pontos na pergunta, e só compra o nó que ele disser. Quando o nível ou a mão dão pontos novos, a linha BUILD da MESA mostra, e o Mestre pergunta.
+
 ## AS PEÇAS DO MUNDO E OS PREÇOS (a fase 5a; REGRAS 35)
 - As peças altas da crônica têm efeitos pela semente (`pecas.py ver|semente`, SÓ O MESTRE); da Lendária para cima, um poder de lenda. O jogador descobre o que cada uma tem ao VER a peça ou por boato.
 - O tesouro Raro ou melhor pode sair com efeito (rolagem oculta). O rival e o ferreiro do mundo forjam pela mesma Lei do Valor, com a oficina da mão deles (Ferord, com as ferramentas do save).

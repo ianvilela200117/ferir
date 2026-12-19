@@ -47,10 +47,10 @@ def pontos_do_grau(k, g): return TE.FORCA_PONTOS[forca_do_grau(k, g)]
 
 # ---------- AS ORIGENS (6.5): de onde veio diz até que grau sobe ----------
 ORIGENS = ('classe', 'mestre', 'licao', 'estalo', 'livro', 'legado')
-ORIGEM_DIZ = dict(classe='da classe', mestre='de um mestre', licao='da lição (a cena)', estalo='do estalo', livro='do livro', legado='do legado de um mestre morto', copia='da cópia (colher o jeito)')
-ORIGEM_TETO = dict(classe=5, mestre=4, licao=3, estalo=3, livro=4, legado=5, copia=4)      # a classe: Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre (fase 4: até lá, a do Mestre)
+ORIGEM_DIZ = dict(classe='da classe', mestre='de um mestre', licao='da lição (a cena)', estalo='do estalo', livro='do livro', legado='do legado de um mestre morto', copia='da cópia (colher o jeito)', arvore='da árvore (a build)')
+ORIGEM_TETO = dict(classe=5, mestre=4, licao=3, estalo=3, livro=4, legado=5, copia=4, arvore=5)      # (a build, turno 42) a árvore: até o Grão-Mestre      # a classe: Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre (fase 4: até lá, a do Mestre)
 ORIGEM_CURTA = dict(C='classe', Me='mestre', Li='licao', E='estalo', Lv='livro', Lg='legado')
-APELAO_SO_DE = ('legado', 'classe')         # o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção
+APELAO_SO_DE = ('legado', 'classe', 'arvore')      # (a build) o degrau IV do ramo da Roda: nasce Iniciante         # o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção
 ENSINA_DESDE = 3            # o mestre que ensina tem a habilidade no Perito ou mais
 ENSINA_OPINIAO = dict(fraco=3, normal=3, forte=6)    # a estima que o mestre pede (a opinião dele sobre o aprendiz); ninguém vivo ensina um apelão
 ENSINA_BLOCOS = dict(fraco=10, normal=20, forte=40)  # os blocos de treino juntos

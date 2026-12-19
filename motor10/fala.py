@@ -79,8 +79,8 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     """a conta do pedido, sem rolar: as parcelas, a CD, e a chance de cada faixa (exata: o 2d20 que explode do oficio._SOMAS). Serve aos dois lados: quem pede (pid) e quem ouve."""
     import oficio
     p = E['gente'][pid]; o = E['gente'].get(ouvinte) if ouvinte else None; jeito = _jeito(jeito); degrau = degrau_de(degrau)
-    vb_o = ((o['atributos']['Vontade'] if o else (vont_ouvinte or 50)) // 10)
-    atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = p['atributos'][atrib] // 10
+    vb_o = T.bonus(o['atributos']['Vontade'] if o else (vont_ouvinte or 50))
+    atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = T.bonus(p['atributos'][atrib])
     import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 10
     novos = [(a, atributos.por_cima(E, p, a)) for a in (['Carisma'] if jeito == 'manso' else []) + (['Astúcia'] if caminho == 'negocio' else [])]; nv = sum(v for _, v in novos)
     mao, mao_diz = _mao(p, caminho); op = opiniao(E, ouvinte, pid) if o else 0
@@ -95,8 +95,11 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     j_cd = H.FALA_JEITOS[jeito] if not (jeito == 'duro' and gp is not None) else H.num('palavra_firme', 'duro', gp)
     cd = H.FALA_DEGRAUS[degrau] + vb_o // 2 + j_cd
     pena = corpo.pena(p, estado.agora(E))
+    import arvore; av = arvore.mod(p, 'fala')                # (a build) a fala dos nós (a Boa Lábia...)
+    if av: habs.append(f"a árvore +{av}")
+    nv += av
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
-    ch = lambda x: oficio.chance_de(x)
+    n4 = T.dados_atr(p['atributos'][atrib]); ch = lambda x: oficio.chance_de(x, n4)      # (o peso) os d4 do atributo
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
     if jeito == 'manso': ofende = 0.0
     elif jeito == 'duro': ofende = 1 - ch(precisa - (H.FALA_PALAVRA_FIRME - 1)) if pf else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme do Mestre salva quem falha por menos de 5

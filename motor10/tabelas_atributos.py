@@ -29,6 +29,7 @@ POR_CIMA_MIN, POR_CIMA_MAX = -2, 5
 
 def por_cima(v):
     """(atributo − 50) ÷ 10, para baixo, de −2 a +5: o termo que um atributo novo soma por cima do que já existe"""
+    if T.PESO_NOVO: return max(2 * POR_CIMA_MIN, min(2 * POR_CIMA_MAX, T.bonus(v) - 5))      # (o peso, turno 41) o dobro: (atributo − 50) ÷ 5, de −4 a +10
     return max(POR_CIMA_MIN, min(POR_CIMA_MAX, math.floor((v - MEIO) / PASSO)))
 
 

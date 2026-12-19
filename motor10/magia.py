@@ -76,7 +76,7 @@ def prepara(S, f):
     f['carga'] = {b: q for b, q in (f.get('carga') or {}).items() if q}
     for i, x in enumerate(f['elixires']): x.setdefault('id', f"elixir {i + 1} de {f['nome']}")
     at = f.setdefault('atributos', {'Afinidade': 40, 'Vontade': f['vontade_b'] * 10, 'Vigor': 50})
-    f.setdefault('m_trad', {t: f.get('maestria', 0) for t in T.TRADICOES}); f.setdefault('cat_corpo', 0); f.setdefault('pena', 0); f.setdefault('afin_b', at.get('Afinidade', 40) // 10)
+    f.setdefault('m_trad', {t: f.get('maestria', 0) for t in T.TRADICOES}); f.setdefault('cat_corpo', 0); f.setdefault('pena', 0); f.setdefault('afin_b', T.bonus_luta(at.get('Afinidade', 40)))
     f.setdefault('firmeza0', T.FIRMEZA_BASE + f['vontade_b'] / 2 + f.get('maestria', 0) / 2); f.setdefault('doses', 0); f.setdefault('curado', 0)
     if f.get('benzido'): f['est']['benzido'] = TM.PRAZO_SEM_FIM
     if isinstance(f.get('guarda_p'), int) and not isinstance(f['guarda_p'], bool): f['est']['guarda_p'] = max(f['guarda_p'], f['est'].get('guarda_p', -1) if f['est'].get('guarda_p') is not None else -1)      # a poção de guarda bebida antes da luta (marca.guarda)
@@ -87,6 +87,13 @@ def prepara(S, f):
 
 
 # ---------- a conta ----------
+def _d4_lance(f, k):
+    """(o peso) os d4 do atributo da tradição no dado do lance (o bicho: a Afinidade)"""
+    try: atr = 'Afinidade' if f.get('bicho') else T.TRADICOES[trad_de(f, k)]
+    except Exception: atr = 'Afinidade'
+    return L.d4_de(f, atr)
+
+
 def trad_de(f, k):
     """a tradição pela qual se lança k: a do feitiço; o truque, a melhor mão de quem lança"""
     de = T.FEITICOS[k]['de']
@@ -124,7 +131,7 @@ def conj(S, f, k, fonte=None):
     dom = 0 if f.get('bicho') else int((f.get('dom') or {}).get(trad, 0) or 0)
     laco = (f.get('pena_laco') or 0) if trad == 'verde' else 0         # o druida cujo ermo do laço foi caçado até o fim perde a força (magia_mundo.pena_laco: o estado.lutador traz)
     fc = 0 if f.get('bicho') else min(TE.FIXO_TETO, (_fx_foco(S, f, 'foco_certeiro') or 0) + (f.get('corrente') or 0) * HT.CORRENTE_CONJ)       # (fase 1b) o Foco Certeiro do foco; (fase 2) a Corrente (P3: até +8)
-    return m + dom + (a // 10) / 2 + T.BON[c] + mais + laco + f.get('pena', 0) + penas(S, f) + fc, c, vezes, dom, T.forca_mult(a)
+    return m + dom + T.bonus_luta(a) / 2 + T.BON[c] + mais + laco + f.get('pena', 0) + penas(S, f) + fc + f.get('arv_conj', 0), c, vezes, dom, T.forca_mult(a)
 
 
 def _fx_foco(S, f, k):
@@ -284,7 +291,7 @@ def amaldicoa(S, a, e):
 def concentra(S, f, ferida):
     """quem canaliza e leva dano: 2d20 + bônus de Vontade + mão da tradição contra 28 (32 se o golpe abriu ferida). Falhou: perde o feitiço (a Mana já foi)."""
     c = f['canaliza']; m = f.get('maestria', 0) if f.get('bicho') else (f.get('m_trad') or {}).get(c['trad'], 0)
-    t = sum(L.d20x()) + sum(L.d20x()) + f['vontade_b'] + m; cd = TM.CONCENTRA + (TM.CONCENTRA_FERIDA if ferida else 0); conta(S, 'conc_testes')
+    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(f, 'Vontade') + f['vontade_b'] + m; cd = TM.CONCENTRA + (TM.CONCENTRA_FERIDA if ferida else 0); conta(S, 'conc_testes')
     if t >= cd: L.diz(S, f"    {f['nome']} segura o feitiço ({t} contra {cd})"); return True
     conta(S, 'conc_falhas'); perde(S, f, f'{t} contra {cd}'); return False
 
@@ -502,7 +509,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         if e is None: L.diz(S, f"  {f['nome']} lança {nome(k)}, mas não há em quem"); return
         e = _refletora(S, f, e, k); refl = e is f
         if t == 'dano':
-            j = jogada(bon + mira(S, f, e, False), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, False); conta(S, k + '_lances')
+            j = jogada(bon + _d4_lance(f, k) + mira(S, f, e, False), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, False); conta(S, k + '_lances')
             if retro(S, f, k, j, c, vezes, fm, forcado): return
             if j['total'] < df and not j['crit']: L.diz(S, f"  {f['nome']} lança {nome(k)} em {e['nome']}: {L._n(j['total'])} contra {L._n(df)}, erra"); return
             _dom_fez(S, f, dom, j, df)
@@ -519,7 +526,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
                 L.diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             return
         if t == 'medo' and sp.get('so_bicho') and not e.get('bicho'): L.diz(S, f"  {f['nome']} lança {nome(k)} em {e['nome']}: só o bicho se afugenta"); return
-        j = jogada(bon, forcado, L._jura(f) == 'mao_certa'); fz = firmeza(S, e, k); conta(S, k + '_lances')
+        j = jogada(bon + _d4_lance(f, k), forcado, L._jura(f) == 'mao_certa'); fz = firmeza(S, e, k); conta(S, k + '_lances')
         if retro(S, f, k, j, c, vezes, fm, forcado): return
         if j['total'] < fz and not j['crit']: L.diz(S, f"  {f['nome']} lança {nome(k)} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, não pega"); return
         _dom_fez(S, f, dom, j, fz); e['calejo'] = e.get('calejo', 0) + 1; conta(S, k + '_acertos')
@@ -539,7 +546,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         L.diz(S, f"  {f['nome']} lança {nome(k)} na casa {x}"); feitos = 0
         for e in [o for o in L.de_pe(S) if o['x'] == x and o is not f][:TM.AREA_ALVOS]:   # a área fere amigo e inimigo
             if f['estado'] != 'pe' or e['estado'] != 'pe': continue
-            j = jogada(bon + mira(S, f, e, True), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, True); conta(S, k + '_lances')
+            j = jogada(bon + _d4_lance(f, k) + mira(S, f, e, True), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, True); conta(S, k + '_lances')
             if retro(S, f, k, j, c, vezes, fm, forcado): return
             if j['total'] < df and not j['crit']: L.diz(S, f"    em {e['nome']}: {L._n(j['total'])} contra {L._n(df)}, erra"); continue
             _dom_fez(S, f, dom, j, df); feitos += 1
@@ -699,7 +706,7 @@ def paga5(S, f, k, preco=None):
 def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
     """o feitiço de grau 5 sai (na hora). O lance rola uma vez para o retrochoque (um 1 no primeiro dado); a Dívida usa o mesmo lance contra a Firmeza"""
     t = sp['tipo']; certa = L._jura(f) == 'mao_certa'
-    j = jogada(bon, False, certa, um=True); conta(S, 'g5_lances'); conta(S, k + '_lances')
+    j = jogada(bon + _d4_lance(f, k), False, certa, um=True); conta(S, 'g5_lances'); conta(S, k + '_lances')
     if j['falha']: retro5(S, f, k, sp, c, vezes, fm); return
     if t == 'hora':                       # A HORA PARADA: os outros perdem o próximo turno (a cabeça); os inimigos, expostos até o fim da rodada seguinte; quem lançou age de novo
         L.diz(S, f"  {f['nome']} lança {nome(k)}: a hora para, e só {f['nome']} se move")
@@ -715,7 +722,7 @@ def resolve5(S, f, k, sp, alvo, bon, c, vezes, dom, fm):
         x = e0['x']; L.diz(S, f"  {f['nome']} lança {nome(k)} sobre as casas {x - sp['casas']} a {x + sp['casas']}")
         for e in [o for o in L.inimigos(S, f) if abs(o['x'] - x) <= sp['casas']]:
             if f['estado'] != 'pe' or e['estado'] != 'pe': continue
-            jj = jogada(bon + mira(S, f, e, True), False, certa); df = defesa(S, f, e, True)
+            jj = jogada(bon + _d4_lance(f, k) + mira(S, f, e, True), False, certa); df = defesa(S, f, e, True)
             if jj['total'] < df and not jj['crit']: L.diz(S, f"    em {e['nome']}: {L._n(jj['total'])} contra {L._n(df)}, erra"); continue
             _dom_fez(S, f, dom, jj, df); L.diz(S, f"    em {e['nome']}: {L._n(jj['total'])} contra {L._n(df)}" + (', CRÍTICO' if jj['crit'] else ''))
             fere(S, f, e, _dano(S, f, e, sp['dado'], c, vezes, fm, jj['crit']), jj['crit'], k, c, sp.get('queima'))
@@ -833,7 +840,7 @@ def bebe(S, f, bem, alvo=None):
     conta(S, 'pocoes'); qp = nome_pocao(n, c); quem = f"{f['nome']} bebe {qp}" if a is f else f"{f['nome']} dá de beber {qp} a {a['nome']}"
     a['doses'] = a.get('doses', 0) + 1; at = a.get('atributos') or {}; lim = T.doses_dia(at.get('Vigor', 50))
     if a['doses'] > lim:
-        cd = T.ENJOO[0] + T.ENJOO[1] * (a['doses'] - lim); t = sum(L.d20x()) + sum(L.d20x()) + at.get('Vigor', 50) // 10
+        cd = T.ENJOO[0] + T.ENJOO[1] * (a['doses'] - lim); t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(a, 'Vigor') + T.bonus_luta(at.get('Vigor', 50))
         if t < cd: a.setdefault('est', {})['enjoo'] = True; L.diz(S, f"  {quem}: o corpo não aguenta mais hoje (Vigor {t} contra {cd}): não faz nada, e enjoa ({TM.ESTADOS['enjoo']} em tudo)".replace('-', '−')); return
         L.diz(S, f"  {a['nome']} já passou do que o corpo aguenta hoje, e aguenta mais esta (Vigor {t} contra {cd})")      # o dado que passou também vai à mesa
     if n == 'cura':

@@ -117,7 +117,7 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'talento', 'estudar', 'lancar', 'rito', 'beber', 'alquimia', 'encantar', 'maldicao', 'servico', 'covil',        # os da etapa da magia (projeto/ETAPA_MAGIA.md, seção 11)
            'masmorra', 'masmorra_vida', 'dragão',        # os da etapa 4b (projeto/ETAPA_4B.md, seção 5): os atos da descida; a vida da masmorra na virada; a vida do dragão
            'viagem', 'noticia', 'caixa', 'missao', 'rival', 'frente', 'semana', 'herdeiro', 'heranca', 'leilao', 'torneio', 'regiao', 'querer', 'investigar',      # os da etapa final (projeto/ETAPA_FINAL.md, seção 4)
-           'entrada',       # a parte 2 (projeto/etapa_efeitos/DESENHO.md, 9.5): o evento de entrada de cada fase (`estado.py entrada FASE`: o marco no mundo.oculto, e o que a fase converte; a 1a não converte nada)
+           'entrada', 'arvore',       # (a build, turno 42: o nó da árvore) · a parte 2 (projeto/etapa_efeitos/DESENHO.md, 9.5): o evento de entrada de cada fase (`estado.py entrada FASE`: o marco no mundo.oculto, e o que a fase converte; a 1a não converte nada)
            'fala', 'habilidade',       # a parte 2, fase 2 (9.5): o teste de fala no pedido declarado; a habilidade que nasce, sobe, se esquece, a lição, a cópia, o ensino
            'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
            'classe',        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")

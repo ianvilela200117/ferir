@@ -117,7 +117,8 @@ def carisma(E, pid):
     """(a etapa dos atributos) o Carisma na venda: a fração a mais (ou a menos) do que a loja paga (1% a cada 5 acima de 50, até +10%; abaixo de 50, até −5%). A prata sai da caixa
     da loja: nunca nasce, e a loja sem prata não paga"""
     import atributos, tabelas_atributos as TA
-    return TA.venda(atributos.le(E, E['gente'][pid], 'Carisma')) if pid in E['gente'] else 0.0
+    import arvore                                           # (a build) o preço de venda dos nós (a Banca Cheia...): prata da caixa da loja, nunca nova
+    return TA.venda(atributos.le(E, E['gente'][pid], 'Carisma')) + arvore.mod(E['gente'][pid], 'venda') if pid in E['gente'] else 0.0
 
 
 def compra_vezes(E, pid):
@@ -125,7 +126,9 @@ def compra_vezes(E, pid):
     import atributos, tabelas_atributos as TA
     if pid not in E['gente']: return C.COMPRA
     m = TA.compra(atributos.le(E, E['gente'][pid], 'Astúcia'), C.COMPRA - 1)
-    return C.COMPRA if m >= C.COMPRA - 1 else 1 + m
+    import arvore                                           # (a build) o desconto dos nós (o Olho de Compra...), até 10% abaixo do preço do dia
+    v = C.COMPRA if m >= C.COMPRA - 1 else 1 + m
+    return max(0.9, v - arvore.mod(E['gente'][pid], 'compra'))
 
 
 def _passos(E, pid, alvo):

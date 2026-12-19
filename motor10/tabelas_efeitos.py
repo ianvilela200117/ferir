@@ -258,7 +258,7 @@ FIRME_TURNOS = 2            # A CABEÇA FIRME: do atordoar até o fim do segundo
 JANELA_TURNOS = 3           # ninguém perde mais de 1 turno em cada 3 seguidos
 ABERTO = -4                 # o atordoado pela carga fica aberto (−4 na Defesa) até o fim da rodada seguinte (as penas novas de Defesa no alvo não somam: vale a pior)
 def resistencia(vigor, calejos=0, chefe=False, robusta=0):
-    return RESIST_BASE + (vigor // 10) / 2 + RESIST_CALEJO * calejos + (RESIST_CHEFE if chefe else 0) + min(RESIST_TETO, robusta)
+    return RESIST_BASE + T.bonus_luta(vigor) / 2 + RESIST_CALEJO * calejos + (RESIST_CHEFE if chefe else 0) + min(RESIST_TETO, robusta)
 
 # ---------- A ESCADA DO MEDO (3.6) ----------
 ACUADO = -4                 # o acuado: −4 no acerto (no lugar do −2 do abalado); não avança contra quem o assustou (só segura, guarda, toma fôlego ou recua)

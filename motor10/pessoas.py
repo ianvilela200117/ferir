@@ -124,6 +124,7 @@ def _arma(it, p, dorme, apelao=True):
                 folego=1 + (1 if f['peso'] == 'pesada' and not ef.get('folego') else 0) + falta // T.FALTA_FOLEGO,      # (fase 1b) o Fôlego: a arma pesada custa 1 a menos
                 fmult=T.BESTA_FORCA if it['familia'] == 'besta' else T.forca_mult(at[f.get('atributo', 'Força')]),
                 efeitos=ef, item=it)
+    w['d4'] = T.dados_atr(at[f.get('atributo', 'Força')])        # (o peso) os d4 do atributo da arma no dado do golpe
     if dom: w['dom'] = dom                                  # a luta sabe quando foi o dom que fez o golpe passar (marca.dom_visto)
     if isinstance(it.get('veneno'), dict) and not quebrada: w['veneno'] = it['veneno'].get('cat', 0)        # a dose de veneno na lâmina (a magia na luta)
     if it.get('encantos') or it.get('benta'): w['magica'] = True                                           # encantada ou benta: conta inteira contra o imaterial
@@ -180,7 +181,7 @@ def ficha_bicho(p):
         return dict(nome=f'{nome} {T.CATS[c]}', cat=c, dado=a['dado'], golpe=a['golpe'], alcance=tam['alcance'], distancia=False, maos=1, recarga=0, haste=False, mult=T.MULT[c],
                     acerto=acerto, aparo=T.BON[c], folego=a['folego'], fmult=T.forca_mult(at['Força']), efeitos={'nao_quebra': True}, corpo=True, item=corpo)
     F = dict(nome=p['nome'], nivel=p['nivel'], maestria=m, pvmax=int(T.pv_max(at['Vigor'], p['nivel']) * tam['pv']), folmax=max(T.FOLEGO_MIN, T.folego_max(at['Vigor']) - p.get('fol_menos', 0)),
-             esforcos=T.esforcos(m), reacoes=T.reacoes(m), vontade_b=at['Vontade'] // 10, percep_b=at['Percepção'] // 10, agil_b=at['Agilidade'] // 10, forca_b=at['Força'] // 10, dormem=[],
+             esforcos=T.esforcos(m), reacoes=T.reacoes(m), vontade_b=T.bonus_luta(at['Vontade']), percep_b=T.bonus_luta(at['Percepção']), agil_b=T.bonus_luta(at['Agilidade']), forca_b=T.bonus_luta(at['Força']), dormem=[],
              bicho=b.get('especie') or 'bicho', tamanho=b['tamanho'], tracos=list(b['tracos']), ocupa=tam['ocupa'], cerco=list(tam['cerco']), coragem=b.get('coragem', 0))
     F['pv'] = min(p.get('pv', F['pvmax']), F['pvmax']); F['fol'] = F['folmax']
     F['arma'] = arma(b['armas'][0]); F['arma2'] = None; F['punho'] = arma(b['armas'][0]); F['armas_corpo'] = [arma(x) for x in b['armas']]
@@ -195,7 +196,7 @@ def ficha_bicho(p):
         if k in p: F[k] = p[k]
     _magia_neutra(F, p, m)
     F['firmeza'] = T.firmeza(at['Vontade'], m, c if 'resiste' in F['tracos'] else None, None if 'resiste' in F['tracos'] else c)       # o corpo do bicho: metade do bônus (com resiste, inteiro)
-    F.update(atributos=dict(at), afin_b=at['Afinidade'] // 10, pena=p.get('pena', 0), benzido=bool(p.get('benzido')), m_trad={t: m for t in T.TRADICOES}, cat_corpo=c,
+    F.update(atributos=dict(at), afin_b=T.bonus_luta(at['Afinidade']), pena=p.get('pena', 0), benzido=bool(p.get('benzido')), m_trad={t: m for t in T.TRADICOES}, cat_corpo=c,
              foco_cat=None, foco_falta=0, amuleto_cat=None, encantos=[], maldito=False, firmeza0=T.firmeza(at['Vontade'], m))      # o bicho que lança: o corpo é o foco, o instinto é a mão
     if p.get('maldicao'): F['maldicao'] = dict(p['maldicao'])          # o molde da maldição que o traço "amaldiçoa" põe (senão, o da página da magia)
     return F
@@ -250,8 +251,8 @@ def ficha(p):
     dorme = lambda it: id(it) in sono
     apelao = lambda it: it is None or not _tem_apelao(it) or id(it) == escolhida
     F = dict(nome=p['nome'], nivel=p['nivel'], maestria=m, pvmax=T.pv_max(at['Vigor'], p['nivel']), folmax=max(T.FOLEGO_MIN, T.folego_max(at['Vigor']) - p.get('fol_menos', 0)),
-             esforcos=T.esforcos(m), reacoes=T.reacoes(m), vontade_b=at['Vontade'] // 10, percep_b=at['Percepção'] // 10, agil_b=at['Agilidade'] // 10,
-             forca_b=at['Força'] // 10, dormem=[it['nome'] for it in altas if id(it) in sono])
+             esforcos=T.esforcos(m), reacoes=T.reacoes(m), vontade_b=T.bonus_luta(at['Vontade']), percep_b=T.bonus_luta(at['Percepção']), agil_b=T.bonus_luta(at['Agilidade']),
+             forca_b=T.bonus_luta(at['Força']), dormem=[it['nome'] for it in altas if id(it) in sono])
     apelao_dorme = [it['nome'] for it in altas if id(it) not in sono and _tem_apelao(it) and id(it) != escolhida]
     if apelao_dorme: F['apelao_dorme'] = apelao_dorme       # (fase 1b) a peça acordada cujo apelão de regra dorme (um por pessoa)
     F['pv'] = p.get('pv', F['pvmax']); F['fol'] = F['folmax']
@@ -304,6 +305,7 @@ def ficha(p):
     if lk: F['lenda'] = lk
     if lk and p.get('jurados'): F['jurados'] = list(p['jurados'])
     _firmeza(F, p)
+    import arvore; arvore.ficha(F, p)                       # (a build, turno 42) os nós da árvore: o acerto e o dano por arma, a Defesa, o PV, o fôlego...
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
     if hb: F['hab'] = hb
@@ -388,7 +390,7 @@ def _magia_ficha(F, p, eq, dorme):
     """o que a luta de magia lê da ficha (capítulo 11): a mão de cada tradição, o foco e o amuleto com a categoria que rendem hoje (a sintonia: o que dorme rende uma abaixo;
     o que quebrou não vale), o que falta do atributo que o foco pede, os encantos das peças e quais dormem, e se a pessoa traz peça maldita"""
     at = p['atributos']; mm = p['maestria']
-    F.update(atributos=dict(at), afin_b=at['Afinidade'] // 10, pena=p.get('pena', 0), benzido=bool(p.get('benzido')), guarda_p=p.get('guarda_p'), pena_laco=p.get('pena_laco', 0), cat_corpo=0,
+    F.update(atributos=dict(at), afin_b=T.bonus_luta(at['Afinidade']), pena=p.get('pena', 0), benzido=bool(p.get('benzido')), guarda_p=p.get('guarda_p'), pena_laco=p.get('pena_laco', 0), cat_corpo=0,
              m_trad={t: (mm.get(t, 0) if isinstance(mm, dict) else (mm or 0)) for t in T.TRADICOES}, foco_cat=None, foco_falta=0, amuleto_cat=None, encantos=[])
     fo = eq.get('foco'); am = eq.get('amuleto')
     if fo and fo['dur'][0] > 0:
@@ -430,7 +432,7 @@ def conj_ficha(F, trad=None):
     if isinstance(fo, dict) and F.get('foco_cat') is not None:
         k = F['foco_cat'] - (0 if trad in T.FOCOS[fo['forma']]['de'] else TM.FOCO_OUTRA)
         if k >= 0: c, mais = k, -F.get('foco_falta', 0)
-    return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + (F['atributos'][T.TRADICOES[trad]] // 10) / 2 + T.BON[c] + mais + F.get('pena', 0)
+    return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0)
 
 
 def _magia_linha(F):

@@ -88,7 +88,8 @@ def conjuracao(E, pid, t, visivel=False):
     da tradição, e o foco. A luta tem a dela (a frente da luta)."""
     p = E['gente'][pid]; dom = talento.dom_visto(p, t) if visivel else talento.dom(p, t)
     import atributos, tabelas_atributos as TA               # (a etapa dos atributos) fora da luta, o atributo novo da tradição soma por cima: o arcano, a Inteligência; a fé e o verde, a Sabedoria
-    return mao(p, t) + dom + (p['atributos'][T.TRADICOES[t]] // 10) / 2 + bonus_foco(E, pid, t) + (atributos.por_cima(E, p, TA.CONJURA[t]) if t in TA.CONJURA else 0)
+    import arvore
+    return mao(p, t) + dom + arvore.mod(p, 'conjura') + T.bonus(p['atributos'][T.TRADICOES[t]]) / 2 + bonus_foco(E, pid, t) + (atributos.por_cima(E, p, TA.CONJURA[t]) if t in TA.CONJURA else 0)
 
 
 def mana_vista(p):
@@ -532,7 +533,7 @@ def praga(E, pid, alvo, tipo='míngua', nome=None):
     if q == pid: sys.exit('ninguém roga praga em si mesmo')
     b = E['gente'][q]; c = cat_foco(E, pid, 'pacto'); custo = T.FEITICOS['praga']['mana']
     _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'divida', 'soma', c + W.DIVIDA_PRAGA], ['pessoa', pid, 'treino.pacto', 'soma', 1]], f"{p['nome']} faz um rito", com=(q,))
-    vis, real = conjuracao(E, pid, 'pacto', visivel=True), conjuracao(E, pid, 'pacto'); p = E['gente'][pid]; atr = p['atributos']['Afinidade'] // 10
+    vis, real = conjuracao(E, pid, 'pacto', visivel=True), conjuracao(E, pid, 'pacto'); p = E['gente'][pid]; atr = T.bonus(p['atributos']['Afinidade'])
     fir = maldicao.firmeza(E, q)
     r = teste.rola(E, f"a praga em {b['nome']}", 'Afinidade', math.ceil(fir), mais=int(vis) - atr, quem=pid, rotulo='Conjuração do pacto', **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
     ef = []
@@ -593,7 +594,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         remedios[de] = remedios.get(de, 0) + 1
         preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
         e_ = esq if i == 0 else dict(n=esq['n'] + 1, dias=habilidade.H.ESQUENTA_DIAS * min(habilidade.H.num('esquenta', 'pilha', habilidade.grau_de(habilidade._reg(E, pid, 'esquenta'))), esq['n'] + 1)) if habilidade._reg(E, pid, 'esquenta') else esq
-        dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias']
+        dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias'] + __import__('arvore').mod(p, 'tratar')      # (a build) os nós do tratar (a Ferida Limpa...)
         sb = atributos.por_cima(E, p, 'Sabedoria')          # (a etapa dos atributos) a Sabedoria de quem trata soma por cima: meio dia de repouso por passo (nunca abaixo de meio dia)
         if sb: dias = max(TA.TRATA_MIN, dias + TA.TRATA_DIA * sb)
         ef += [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)

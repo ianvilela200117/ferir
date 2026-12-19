@@ -3765,6 +3765,28 @@ No mesmo evento da luta, de quem pagou o preço (`magia_mundo.volta5`):
     - **a Corrente** (HB13): o grau 0 empilha **1** feitiço seguido, não 2 (`tabelas_habilidades`, corrente, `pilha = (1, 3, 3, 4, 5, 6)`; era `(2, 3, 3, 4, 5, 6)`).
       O grau 0 media +8,6 (o teto é 5 + 1,5); agora **+5,1**. Os graus de cima ficam na escada de antes (+9,8 · +10,9 · +13,8 · +13,9 · +13,1, todos no teto).
 
+## 37. O peso dos atributos e a build (a etapa dos ramos, turnos 41 a 43)
+
+> O pedido: `projeto/etapa_ramos/PEDIDO.md`; o rascunho e o diagnóstico de Ferord: `projeto/etapa_ramos/RASCUNHO_BUILD.md`. Os números: `tabelas.py` (o peso), `tabelas_arvore.py` (a build). O motor: `arvore.py`. O banco: `provas_arvore.py` (AR1 a AR5) e o `provas.py` de sempre.
+
+37.1 **O peso dos atributos** (o jogador, turno 41: "um mix de A e C"; "c, porém o +1d4 é a cada 10 acima de 40"; "em tudo"). O bônus de um atributo é **5 + (atributo − 50) ÷ 5** (para baixo: 40 = +3, 50 = +5, 60 = +7, 69 = +8, 75 = +10, 80 = +11, 100 = +15), numa conta só (`tabelas.bonus`), em todo lugar onde antes era o ÷ 10: o teste, a coleta, a caça, a manha, a fala, a forja (as CDs ficam: a forja fica mais fácil para quem tem Afinidade alta), a Conjuração, e as fórmulas da luta (o acerto, a Defesa, o fôlego, a força do golpe, a firmeza, a Mana). A **soma por cima** dos seis novos dobra junto: (atributo − 50) ÷ 5, de −4 a +10.
+E **cada 10 acima de 40 põe +1d4 no dado** (`tabelas.dados_atr`: 50 = 1d4, 60 = 2d4, 69 = 2d4, 75 = 3d4, 100 = 6d4), rolado uma vez com o 2d20 e escrito no turno ("2d4 (3+1)"); as chances que a mesa mostra (a forja, a fala, a manha) contam os d4, exatas. Na forja, os d4 são os da Afinidade da lei.
+**Os d4 dentro da luta** (o golpe, o lance, o medo, a iniciativa): `tabelas.D4_NA_LUTA`. O banco do turno 43 mediu: com eles, 23 metas da luta caem (os bichos de atributo alto e a magia saem do equilíbrio; a luta contra o bicho do mesmo degrau acaba em 2 rodadas). Sem eles, a luta fica perto de antes. A escolha é do jogador (a pergunta do turno 43); até a resposta, **fora**.
+
+37.2 **A build** (as respostas do turno 42: 1c · 2a · 3b · 4a). **Uma árvore por caminho** (os 17), cada uma com **três ramos** de quatro degraus (I a IV), a **forquilha** no degrau II de cada ramo (dois nós, um só), o **selo** no topo (pede o IV em dois ramos) e os **cruzamentos** entre duas árvores (pedem o II nas duas; 20 hoje).
+- **Os pontos (1c):** cada nível dá **1 ponto livre**; cada ponto de maestria num caminho dá **1 ponto só para a árvore dele**. O nó gasta primeiro os da árvore, depois os livres; o cruzamento gasta os livres.
+- **O custo e a porta:** I 1 ponto (mão Leigo), II 2 (Iniciante), III 3 (Treinado), IV 4 (Mestre), o selo 5, o cruzamento 3. O degrau pede o de baixo no mesmo ramo.
+- **O nó** dá uma **habilidade do catálogo** (29; só as que o motor já usa) nascida no grau do degrau (I Aprendiz, II Adepto, III Perito, IV Mestre sem o feito; a Roda, o apelão, nasce Iniciante), que depois sobe pelo uso como toda habilidade (origem `arvore`, teto Grão-Mestre); ou **soma num número** (o gancho): na luta, o acerto, a Defesa, o dano, o PV máximo, o fôlego, a iniciativa, a coragem, a Firmeza, a Mana, a Conjuração; fora dela, a soma da obra e o prumo do ofício da árvore, a coleta, o rastro, a manha, a fala, o preço de venda, o desconto da compra, os dias do tratar. Nas árvores de arma, o gancho da luta vale só com a arma da família da árvore. Cada gancho tem teto (`tabelas_arvore.TETO`).
+- **Nenhum nó morto:** o que o teto engole vira outra coisa, escrita no nó: o prumo que passa de 5 vira cheio.
+- **As vagas (3b):** **4, mais 1 a cada 10 níveis**; a habilidade que o nó dá ocupa vaga; o nó de número, não; a da classe, não. A regra vale para todos (quem já tinha mais segue com o que tem).
+- **Refazer (4a): nunca.** A forquilha é para a vida; o nó não se tira.
+- **A gente do mundo:** a build dela vem depois, pela semente e pela vida (a próxima parte da etapa); até lá, só o personagem tem árvore.
+
+37.3 **O banco** (`provas_arvore.py`, metas escritas antes): AR1 cada ramo de arma cheio, de +3 a +30 pontos (medido: de +3,2, o Passo do tiro, a +27,4, a Mira do tiro); AR2 a árvore cheia, até +40 (o Fio +37,5, o Peso +36,1, o Tiro +34,1, a Haste +28,1); AR3 o item decide: a arma uma acima, sem árvore, vence a árvore cheia em 55% ou mais (57% o martelo a 78% o arco); AR4 as regras da compra; AR5 o gravador num mundo de prova.
+
+37.4 **Os comandos.** `arvore.py ver [CAMINHO]` · `arvore.py pontos` · `arvore.py poe CHAVE` (evento "arvore": o nó e a habilidade que ele dá) · `arvore.py cruzamentos`. A MESA mostra, em "Você", a linha "BUILD: N pontos livres; da mão: ...; vagas X de Y; nós: ...". O verbo: `['pessoa', id, 'arvore', 'poe', CHAVE]` (eventos arvore, mestre, gera, entrada).
+
+
 ## Os comandos
 
 ```

@@ -762,6 +762,7 @@ def _um(E, ef):
         raiz, _, sub = campo.partition('.')
         if campo in PESSOA_REGIAO or raiz == 'lacos': return _pessoa_regiao(E, pid, p, campo, raiz, sub, op, val, ef)
         if campo in ('habilidade', 'talho') or raiz in ('hab', 'copia'): return _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 2) as habilidades
+        if campo == 'arvore': return _pessoa_arvore(E, pid, p, op, val, ef)      # (a build, turno 42) o nó da árvore
         if raiz == 'treino_at': return _pessoa_treino(E, pid, p, sub, op, val, ef)       # (a etapa dos atributos) o treino de cada atributo (o uso)
         if campo in PESSOA_DONS or raiz == 'atributos': return _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef)      # (a parte 2, fase 3) os dons e o nível
         if campo in PESSOA_CLASSE: return _pessoa_classe(E, pid, p, campo, op, val, ef)      # (a parte 2, fase 4) as classes
@@ -1274,7 +1275,7 @@ def _pessoa_magia(E, pid, p, campo, op, val, ef):
 
 
 # ---------- a parte 2, fase 2: as habilidades (DESENHO 9.1 e 9.5; os números no tabelas_habilidades.py) ----------
-HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada', 'classe')      # só nestes eventos a habilidade nasce acima do Iniciante (a vida que a mão explica; a mão do Mestre; (fase 4) a classe põe a assinatura no grau da raridade)
+HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada', 'classe', 'arvore')      # só nestes eventos a habilidade nasce acima do Iniciante (a vida que a mão explica; a mão do Mestre; (fase 4) a classe põe a assinatura no grau da raridade)
 # (9.5, com os tipos que o motor usa de fato) em que eventos cada verbo de habilidade entra: a marca e a de dia usada, nas cenas com risco (a luta, a obra que remata, a fala,
 # o tratamento) e na subida; o feito, nas cenas que podem ter dureza 5 (a luta, a obra, a fala); o grau, só na subida (o evento "habilidade") e na mão do Mestre; nascer e
 # esquecer, nos eventos das origens (o estalo e o legado vão no evento da luta; o livro, no do estudo). Fora do "mestre", a marca de uma cena vai de 0 a 6 por habilidade e por
@@ -1282,7 +1283,7 @@ HAB_GRAU_EVENTOS = ('gera', 'mestre', 'entrada', 'classe')      # só nestes eve
 HAB_MARCA_EVENTOS = ('luta', 'forjar', 'fala', 'cura', 'habilidade', 'mestre')
 HAB_FEITO_EVENTOS = ('luta', 'forjar', 'fala', 'mestre')
 HAB_SOBE_EVENTOS = ('habilidade', 'mestre')
-HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar')
+HAB_APRENDE_EVENTOS = ('habilidade', 'classe', 'mestre', 'gera', 'entrada', 'luta', 'estudar', 'arvore')
 HAB_COPIA_EVENTOS = ('habilidade', 'mestre')
 
 
@@ -1318,7 +1319,7 @@ def _hab_reg_erro(p, k, r):
     if g > H.ORIGEM_TETO[kind]: return f'{k}: a origem ({H.ORIGEM_DIZ[kind]}) para no {H.GRAUS[H.ORIGEM_TETO[kind]]}'
     if kind == 'classe' and g > _teto_classe(p, k, r.get('origem')): return f'{k}: a classe ({_tcl().raridade(str(r.get("origem")).split(":", 1)[-1]) or "?"}) para no {H.GRAUS[_teto_classe(p, k, r.get("origem"))]}'
     if not isinstance(r.get('feitos', []), list): return f'{k}: os feitos são uma lista'
-    if g >= 4 and len(r.get('feitos') or []) < g - 3: return f'{k}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]}): {len(r.get("feitos") or [])} de {g - 3}'
+    if g >= 4 and len(r.get('feitos') or []) < g - 3 - (1 if kind == 'arvore' else 0): return f'{k}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]}): {len(r.get("feitos") or [])} de {g - 3}'      # (a build) o nó IV dá o Mestre sem o feito
     if p is not None and isinstance(p.get('maestria'), dict):
         import habilidade, talento
         tt = H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, k)))
@@ -1333,8 +1334,21 @@ def _grau_erro(E, pid, k):
     if g > habilidade.teto_de(p, k, r): return f'{H.HABILIDADES[k]["nome"]} para no {H.GRAUS[habilidade.teto_de(p, k, r)]} nesta pessoa (a origem ou o talento)'
     if r.get('marcas', 0) < habilidade.pede_marcas(p, k, g): return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede {habilidade.pede_marcas(p, k, g)} marcas (tem {r.get("marcas", 0)})'
     if habilidade.mao_no(p, k) < H.MAO_DO_GRAU[g]: return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede a mão de {T.MAESTRIAS[H.MAO_DO_GRAU[g]]} em {habilidade.caminho_hab(p, k)}'
-    if g >= 4 and len(r.get('feitos') or []) < g - 3: return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]})'
+    if g >= 4 and len(r.get('feitos') or []) < g - 3 - (1 if _hab_kind(r.get('origem')) == 'arvore' else 0): return f'{H.HABILIDADES[k]["nome"]}: o {H.GRAUS[g]} pede o feito ({H.FEITO_DO_GRAU[g]})'
     return None
+
+
+ARVORE_EVENTOS = ('arvore', 'mestre', 'gera', 'entrada')
+
+
+def _pessoa_arvore(E, pid, p, op, val, ef):
+    """(a build, REGRAS 37) ['pessoa', id, 'arvore', 'poe', CHAVE]: o nó comprado (tudo conferido: a forquilha, o degrau, a mão, os pontos, a vaga). Nada se desfaz (4a)."""
+    import arvore
+    if _TIPO[0] not in ARVORE_EVENTOS: return _erro(ef, 'o nó da árvore só entra em evento ' + ', '.join(ARVORE_EVENTOS))
+    if op != 'poe': return _erro(ef, "use ['pessoa', id, 'arvore', 'poe', CHAVE] (a escolha é para a vida: nada se tira)")
+    r = arvore.recusa(p, val)
+    if r: return _erro(ef, r)
+    p.setdefault('arvore', []).append(val)
 
 
 def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
@@ -1349,12 +1363,16 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         k = val.get('chave'); org = val.get('origem'); kind = _hab_kind(org); g = val.get('grau', 0)
         if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}" (o catálogo: tabelas_habilidades.HABILIDADES)')
         if kind not in H.ORIGEM_TETO: return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')
-        if kind not in H.letras_origem(k) + ('classe', 'copia') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
+        if kind not in H.letras_origem(k) + ('classe', 'copia', 'arvore') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
         if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')
         if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
         hb = p.setdefault('habilidades', {})
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
+            if kind == 'arvore':                            # (a build) o nó dá a que já existe: a origem passa à árvore, o grau sobe ao do degrau (as marcas, no mínimo as do grau)
+                r0 = hb[k]; r0['origem'] = org
+                if _int(g) and g > r0.get('grau', 0): r0['grau'] = g; r0['marcas'] = max(r0.get('marcas', 0), H.MARCAS[g])
+                return
             if kind in ('classe', 'legado') and (H.ORIGEM_TETO[kind] >= H.ORIGEM_TETO.get(velha, 0) or kind == 'classe'):      # (fase 4) a classe toma a habilidade que a pessoa já tem:
                 if H.apelao(k) and kind == 'classe' and not _classe_lendaria(org): return _erro(ef, 'o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção')
                 r0 = hb[k]; r0['origem'] = org                  # a origem passa à classe (o teto da raridade; sem vaga), e o grau sobe ao da raridade se estava abaixo (as marcas ficam, no mínimo as do grau)
@@ -1364,8 +1382,9 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
                 return
             if H.ORIGEM_TETO[kind] > H.ORIGEM_TETO.get(velha, 0): hb[k]['origem'] = org; return      # a mesma habilidade por origem maior: o teto sobe e as marcas ficam (6.5)
             return _erro(ef, f'{p["nome"]} já tem {H.HABILIDADES[k]["nome"]}')
-        if kind != 'classe' and sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) >= H.VAGAS:
-            return _erro(ef, f'{p["nome"]} já guarda {H.VAGAS} habilidades: a sétima pede esquecer uma (DESENHO 6.1)')
+        import arvore as _arv
+        if kind != 'classe' and sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) >= _arv.vagas(p):
+            return _erro(ef, f'{p["nome"]} já guarda {_arv.vagas(p)} habilidades (as vagas: 4, +1 a cada 10 níveis): a nova pede esquecer uma')
         if not _int(g) or not 0 <= g <= H.GM: return _erro(ef, 'o grau vai de 0 a 5')
         fs = val.get('feitos') or []
         if not isinstance(fs, list) or not all(isinstance(x, dict) and _int(x.get('dia')) and isinstance(x.get('como'), str) for x in fs): return _erro(ef, 'os feitos ao nascer são uma lista de {dia, como}')
@@ -2250,7 +2269,11 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
 
 
 # ---------- ler o estado (ninguém guarda cópia: tudo sai daqui) ----------
-def pv_max(p): return T.pv_max(p['atributos']['Vigor'], p['nivel'])
+def pv_max(p):
+    b = T.pv_max(p['atributos']['Vigor'], p['nivel'])
+    if p.get('arvore'):                                     # (a build) o PV dos nós (o mesmo número da ficha da luta)
+        import arvore; b = int(b * (1 + arvore.pv_frac(p)))
+    return b
 def _falta(p):
     """(o conserto F) o quanto falta para o PV cheio: a marca da cena olha isto, e não o PV (a subida que sobe o máximo e o atual juntos não é corpo mexido)"""
     try: return pv_max(p) - p['pv']
@@ -2440,7 +2463,7 @@ def valida(E):
                 for k, r in hb.items():
                     e = _hab_reg_erro(p, k, r)
                     if e: P.append(f'{n}: {e}')
-                if sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) > _th().VAGAS: P.append(f'{n} guarda mais de {_th().VAGAS} habilidades')
+                if sum(1 for r in hb.values() if not (isinstance(r, dict) and r.get('classe'))) > max(_th().VAGAS, __import__('arvore').vagas(p)): P.append(f'{n} guarda mais habilidades que as vagas')
         if any(not _int(v) or v > _th().COPIA['tentativas'] for v in (p.get('copias') or {}).values()): P.append(f'{n} tem tentativas de cópia fora da conta (até {_th().COPIA["tentativas"]})')
         for k in NASCE_DONS:                                # (a parte 2, fase 3) a experiência, os pontos, o dom raro, os dons de feito, a jura, as alcunhas, os vícios
             if p.get(k) is not None:

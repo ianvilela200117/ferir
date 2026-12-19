@@ -305,7 +305,7 @@ def entrada(E):
 # ---------- a ficha, o ver e a MESA ----------
 def grupos(E, p):
     """os doze nos quatro grupos, uma linha por grupo, com o bônus (atributo ÷ 10)"""
-    return [f"{g}: " + ', '.join(f"{a} {le(E, p, a)} (+{le(E, p, a) // 10})" for a in xs) for g, xs in TA.GRUPOS]
+    return [f"{g}: " + ', '.join(f"{a} {le(E, p, a)} (+{T.bonus(le(E, p, a))})" for a in xs) for g, xs in TA.GRUPOS]
 
 
 def ver(E, pid):
