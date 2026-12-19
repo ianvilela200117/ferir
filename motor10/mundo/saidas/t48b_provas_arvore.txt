@@ -1,0 +1,15 @@
+O BANCO DA BUILD (300 lutas por linha)
+  passa  AR4 AS REGRAS DA COMPRA: a forquilha, o degrau, a mão, os pontos, o selo, o cruzamento, as vagas e o prumo que vira cheio, como escrito
+  passa  AR5 O GRAVADOR (um mundo de prova): o nó entra pelo evento, a habilidade nasce no grau do degrau, a forquilha fechada recusa sem mudar nada, o estado inteiro
+  passa  AR1 O FIO (espada): a Lâmina (a) +20.3 · a Lâmina (b) +19.7 · a Dança (a) +23.3 · a Dança (b) +24.3 · o Largo (a) +11.0 · o Largo (b) +14.0
+  FALHA  AR2 O FIO CHEIA (a forquilha a, e o selo): +43.0 (até +40)
+  passa  AR3 O ITEM DECIDE (espada): a arma uma acima, sem árvore, contra a árvore cheia: vence 69% (55% ou mais)
+  passa  AR1 A HASTE (lança): o Alcance (a) +13.7 · o Alcance (b) +9.7 · o Derrubar (a) +17.7 · o Derrubar (b) +14.7 · a Muralha (a) +11.0 · a Muralha (b) +12.0
+  passa  AR2 A HASTE CHEIA (a forquilha a, e o selo): +33.3 (até +40)
+  passa  AR3 O ITEM DECIDE (lança): a arma uma acima, sem árvore, contra a árvore cheia: vence 76% (55% ou mais)
+  passa  AR1 O PESO (martelo): a Roda (a) +11.3 · a Roda (b) +3.0 · o Tranco (a) +25.3 · o Tranco (b) +17.0 · a Bigorna (a) +8.2 · a Bigorna (b) +9.7
+  passa  AR2 O PESO CHEIA (a forquilha a, e o selo): +37.0 (até +40)
+  passa  AR3 O ITEM DECIDE (martelo): a arma uma acima, sem árvore, contra a árvore cheia: vence 58% (55% ou mais)
+  passa  AR1 O TIRO (arco): a Mira (a) +24.3 · a Mira (b) +23.3 · o Passo (a) +5.7 · o Passo (b) +5.7 · o Caçador (a) +13.3 · o Caçador (b) +7.7
+  passa  AR2 O TIRO CHEIA (a forquilha a, e o selo): +32.7 (até +40)
+  passa  AR3 O ITEM DECIDE (arco): a arma uma acima, sem árvore, contra a árvore cheia: vence 80% (55% ou mais)

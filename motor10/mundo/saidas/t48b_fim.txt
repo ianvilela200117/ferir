@@ -1,0 +1,3 @@
+provas_oficio rc=1
+provas_caca rc=0
+provas_arvore rc=0

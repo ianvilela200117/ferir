@@ -1,0 +1,7 @@
+BANCO DOS DONS E DO NÍVEL (a parte 2, fase 3, com o conserto: B0, B2, B3, DN1 a DN10, NV1 a NV6; a variante A) · 300 lutas por linha
+
+  FALHA  DN7: A PROVA QUEBROU: TypeError: _na_cd.<locals>.rola() got an unexpected keyword argument 'valor' · File "/home/user/ferir/motor10/oficio.py", line 740, in _remata_valor
+  FALHA  NV5 A LENDÁRIA NÃO SOBE: o melhor ferreiro possível (o T9: a mão Lendária, Afinidade 100, a melhor oficina, o preparo todo, o Grande Dom), agora com todos os dons de prumo, acerta a Lendária de 15 a 30% (e igual ao de sem os dons): com os dons: 93,8% (sem: 93,8%); a chance da Lendária na Lei do Valor: 20,6% (sem: 20,6%); o prumo dos dons 5 (só nos efeitos)
+  FALHA  NV6 A ESCADA NÃO ANDA: a Afinidade da subida (marca.postos) não entra na Lei do Valor da forja e do couro (a mesma soma, as mesmas chances, o mesmo teste: diferença 0), e entra no encanto; a escada de 10.8, que só lê essa conta, fica como está: 540 contas (a mão de 0 a 8, a Afinidade de 30 a 70, de 5 a 25 pontos de subida nela, as seis categorias, forja e couro): iguais em 540; no encanto, a subida conta em 0 de 45
+
+0 de 3 metas passam.
