@@ -14,30 +14,21 @@
  ],
  "perguntas": [
   {
-   "n": 3,
-   "texto": "A LUTA NA ESCADA (rodada 2). Ferord 49/125 (fôlego 6/12), Filipa 105/152 com o braço ferido (−2 no acerto); o esqueleto 1 está a 73/121, o 2 inteiro (121), o 3 a 115. Nas duas rodadas os três bateram em Ferord: 76 de dano. No ritmo destas duas rodadas, Ferord cai em mais duas.",
+   "n": 6,
+   "texto": "FERORD CAIU (Dia 183, a escada da Cripta dos Vericor). Antes de a ordem de recuar valer, o esqueleto 2 tinha a vez dele na rodada: um CRÍTICO no braço (48) e um golpe no tronco (20): Ferord a 0 de PV, caído. Caído, ele rola 1d20 contra 12 a cada rodada: três falhas, morre; três acertos, fica estável. Se o outro lado ficar com o campo, o caído é rematado. Filipa está de pé (105/152, o braço ferido, −2), fraquejou ao ver você cair, e a ordem que vale para ela é a de recuar. Os três esqueletos: 73, 114 e 115 de 121. Os mortos não fazem prisioneiros. O que Filipa faz?",
    "opcoes": {
-    "a": "seguem lutando, os dois no esqueleto 1",
-    "b": "recuam lutando para o corredor dos nichos (a retirada; os mortos lentos não saem da sala deles, mas lá dormem as seis ratazanas)",
-    "c": "Filipa se põe na frente de Ferord (guardar Ferord) e os dois seguem no esqueleto 1"
+    "a": "fica e luta por cima de Ferord (guarda o corpo dele e bate no esqueleto 1, o mais ferido)",
+    "b": "recua e deixa Ferord (salva a si; ele fica com os esqueletos)",
+    "c": "se rende (os mortos não fazem prisioneiros: o Mestre julga o que os ossos fazem)"
    }
   },
   {
-   "n": 4,
-   "texto": "A ETAPA DOS ATRIBUTOS, primeira pergunta: QUANTO PESA. Hoje o bônus é o atributo ÷ 10 (Força 50 = +5, 69 = +6, 80 = +8). Vale para todo o mundo: gente, rivais e bichos.",
+   "n": 7,
+   "texto": "O MIX DE A E C (o peso dos atributos). A leitura do Mestre, para medir no banco antes de entrar: a base dobrada do A (5 + o que passa de 50 ÷ 5) e o dado do C por cima. Como o dado entra?",
    "opcoes": {
-    "a": "o que passa de 50 conta dobrado: bônus = 5 + (atributo − 50) ÷ 5 (50 = +5, 69 = +8, 80 = +11; abaixo de 50 cai na mesma medida)",
-    "b": "÷ 7 em vez de ÷ 10 (50 = +7, 69 = +9, 80 = +11: todo mundo sobe junto)",
-    "c": "o atributo vira dado: acima de 60, cada 10 dá +1d4 no teste (mais sorte, menos certeza)"
-   }
-  },
-  {
-   "n": 5,
-   "texto": "A ETAPA DOS ATRIBUTOS, segunda pergunta: ONDE VALE O PESO NOVO. A forja tem as CDs medidas para o bônus de hoje (a Afinidade 75 dá +7; com o peso dobrado daria +10, e a Rara de Ferord iria de 7,5% para perto de 14%).",
-   "opcoes": {
-    "a": "em tudo: a luta, os testes, a coleta e a forja (as CDs da forja ficam: a forja fica mais fácil para quem tem Afinidade alta)",
-    "b": "na luta, nos testes e na coleta; a forja fica como está",
-    "c": "em tudo, e o Mestre remede as CDs da forja para a Rara seguir difícil"
+    "a": "a base dobrada do A, e +1d4 a cada 10 acima de 70 (o dado só para quem é muito forte naquilo)",
+    "b": "metade do dobro do A (5 + o que passa de 50 ÷ 7) e +1d4 a cada 10 acima de 60",
+    "c": "o A inteiro e o C inteiro (o mais forte: Força 80 daria +11 e mais 2d4)"
    }
   }
  ],
@@ -53,6 +44,24 @@
    "texto": "OS ATRIBUTOS E AS HABILIDADES FRACOS (o jogador, Dia 183). Os números de hoje: o bônus é o atributo ÷ 10, então a Força 69 de Ferord dá +6 e a de quem tem 50 dá +5 (um ponto a mais num 2d20); a Afinidade 75 dá +7 na forja. O Malho Quente deu prumo 1 em cada obra, mas o prumo das ferramentas e do Fogo Guardado já batia o teto de 5: não somou nada. A Mão de Reparo está no Iniciante, 0 de 7 marcas. O que quer?",
    "cod": "c",
    "opcao": "as duas coisas, nesta ordem: atributos, depois habilidades"
+  },
+  {
+   "n": 3,
+   "texto": "A LUTA NA ESCADA (rodada 2). Ferord 49/125 (fôlego 6/12), Filipa 105/152 com o braço ferido (−2 no acerto); o esqueleto 1 está a 73/121, o 2 inteiro (121), o 3 a 115. Nas duas rodadas os três bateram em Ferord: 76 de dano. No ritmo destas duas rodadas, Ferord cai em mais duas.",
+   "cod": "b",
+   "opcao": "recuam lutando para o corredor dos nichos (a retirada; os mortos lentos não saem da sala deles, mas lá dormem as seis ratazanas)"
+  },
+  {
+   "n": 5,
+   "texto": "A ETAPA DOS ATRIBUTOS, segunda pergunta: ONDE VALE O PESO NOVO. A forja tem as CDs medidas para o bônus de hoje (a Afinidade 75 dá +7; com o peso dobrado daria +10, e a Rara de Ferord iria de 7,5% para perto de 14%).",
+   "cod": "a",
+   "opcao": "em tudo: a luta, os testes, a coleta e a forja (as CDs da forja ficam: a forja fica mais fácil para quem tem Afinidade alta)"
+  },
+  {
+   "n": 4,
+   "texto": "A ETAPA DOS ATRIBUTOS, primeira pergunta: QUANTO PESA. Hoje o bônus é o atributo ÷ 10 (Força 50 = +5, 69 = +6, 80 = +8). Vale para todo o mundo: gente, rivais e bichos.",
+   "cod": "livre",
+   "opcao": "um mix de A e C (o que passa de 50 conta dobrado, e o dado acima de 60)"
   }
  ],
  "notas": [

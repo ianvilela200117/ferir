@@ -16,7 +16,7 @@
    "agil_b": 5,
    "forca_b": 6,
    "dormem": [],
-   "pv": 49,
+   "pv": -19,
    "fol": 6,
    "arma": {
     "nome": "Martelo Incomum de Ferord",
@@ -217,22 +217,29 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "pe",
-   "feridas": [],
+   "estado": "caido",
+   "feridas": [
+    [
+     "braços",
+     false
+    ]
+   ],
    "sangra": null,
    "atordoado": 0,
    "chao": false,
    "preso": false,
-   "abalado": false,
+   "abalado": true,
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "ferido_grave"
+   ],
    "morte": [
     0,
-    0
+    1
    ],
-   "agressor": "esqueleto 1",
+   "agressor": "esqueleto 2",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
@@ -244,6 +251,10 @@
     ],
     [
      "esqueleto 1",
+     false
+    ],
+    [
+     "esqueleto 2",
      false
     ]
    ],
@@ -285,7 +296,7 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
@@ -335,7 +346,7 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 2,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
@@ -343,9 +354,10 @@
    "guarda": null,
    "feriram": [
     "esqueleto 3",
-    "esqueleto 1"
+    "esqueleto 1",
+    "esqueleto 2"
    ],
-   "levou": 4,
+   "levou": 6,
    "golpeou_t": true,
    "_restam": 0,
    "classe_golpes": 2,
@@ -361,7 +373,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "ferido_grave"
+   ]
   },
   {
    "nome": "Filipa",
@@ -563,11 +579,13 @@
    "atordoado": 0,
    "chao": false,
    "preso": false,
-   "abalado": false,
+   "abalado": true,
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "metade_caiu"
+   ],
    "morte": [
     0,
     0
@@ -621,7 +639,7 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
@@ -697,7 +715,11 @@
    "feriram": [
     "esqueleto 1"
    ],
-   "levou": 1
+   "levou": 1,
+   "moral_r": [
+    2,
+    "metade_caiu"
+   ]
   },
   {
    "nome": "esqueleto 1",
@@ -1003,7 +1025,7 @@
    "agil_b": 6,
    "forca_b": 6,
    "dormem": [],
-   "pv": 121,
+   "pv": 114,
    "fol": 11,
    "arma": {
     "nome": "espada Incomum",
@@ -1177,6 +1199,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1189,7 +1212,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 2,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1218,7 +1241,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -1255,7 +1278,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "feriram": [
+    "Ferord"
+   ],
+   "levou": 1
   },
   {
    "nome": "esqueleto 3",
@@ -1584,7 +1611,7 @@
    "cat": 1,
    "nome": "Malha de Ferord",
    "dur": [
-    16,
+    15,
     20
    ],
    "efeitos": [],
@@ -1853,33 +1880,19 @@
  "lugar": {},
  "tempo": [],
  "log": [
-  "— RODADA 1 —",
-  "  esqueleto 2 avança (2 casas)",
-  "  esqueleto 2 golpeia Ferord: 26 contra 29,5, aparado",
-  "  esqueleto 3 avança (2 casas)",
-  "  esqueleto 3 golpeia Ferord: 42 contra 26,5, braços: 20 (105/125)",
-  "    a armadura de Ferord devolve 3 em esqueleto 3 (118/121)",
-  "  esqueleto 1 avança (2 casas)",
-  "  esqueleto 1 golpeia Ferord: 34 contra 23,5, tronco: 20 (85/125)",
-  "    a armadura de Ferord devolve 3 em esqueleto 1 (118/121)",
-  "— RODADA 2 —",
-  "  Ferord golpeia esqueleto 1: 33,75 contra 38, aparado",
-  "  Ferord golpeia esqueleto 1: 21,75 contra 38, erra",
-  "  esqueleto 3 golpeia Ferord: 24 contra 29,5, erra",
-  "  esqueleto 3 golpeia Ferord: 39 contra 29,5, tronco: 20 (65/125)",
-  "    a armadura de Ferord devolve 3 em esqueleto 3 (115/121)",
-  "  Filipa golpeia esqueleto 1: 35,25 contra 35, tronco: 43 (75/121)",
-  "    FERIDA em esqueleto 1, tronco: perde o fôlego (não sangra: não tem vida)",
-  "  Filipa golpeia esqueleto 1: 29,25 contra 35, aparado",
-  "  Filipa golpeia esqueleto 1: 28,25 contra 35, aparado",
-  "  esqueleto 1 golpeia Filipa: 42 contra 29, braços: 47 (105/152)",
-  "    FERIDA em Filipa, braços: −2 no acerto",
-  "  esqueleto 1 golpeia Ferord: 42 contra 26,5, tronco: 16 (49/125)",
-  "    a armadura de Ferord devolve 2 em esqueleto 1 (73/121)"
+  "  esqueleto 2 golpeia Ferord: 70 contra 23,5, CRÍTICO, braços: 48 (1/125)",
+  "    a armadura de Ferord devolve 7 em esqueleto 2 (114/121)",
+  "    FERIDA em Ferord, braços: −2 no acerto",
+  "    Ferord FRAQUEJA (por um fio: 24 contra 26)",
+  "  esqueleto 2 golpeia Ferord: 44 contra 23,5, tronco: 20 (0/125)",
+  "    ▼ Ferord CAI",
+  "    Filipa FRAQUEJA (metade dos seus caiu: 11 contra 26)"
  ],
  "paradas": [
-  "Filipa levou uma ferida (braços)",
-  "Ferord está abaixo de 50% do PV"
+  "Ferord levou uma ferida (braços)",
+  "Ferord fraquejou (por um fio): seguir lutando assim, recuar ou render-se (`Ferord: render`) é escolha sua",
+  "Ferord caiu",
+  "Filipa fraquejou (metade dos seus caiu): seguir lutando assim, recuar ou render-se (`Filipa: render`) é escolha sua"
  ],
  "fim": null,
  "ordens": {
@@ -1890,13 +1903,12 @@
   "Filipa": {
    "acao": "atacar",
    "alvo": "esqueleto 1"
-  }
+  },
+  "grupo": "recuar"
  },
  "surpresa": "A",
  "quieto": false,
- "fila": [
-  "esqueleto 2"
- ],
+ "fila": [],
  "comecou": true,
  "usadas": [
   "p11",
@@ -1910,10 +1922,10 @@
   "p7"
  ],
  "sem_dano": 0,
- "sem_parada": 1,
- "dano_r": 0.9939047411918226,
+ "sem_parada": 0,
+ "dano_r": 1.595755980861244,
  "houve_parada": true,
- "fechada": 1,
+ "fechada": 2,
  "avisos": [
   "Filipa está sem proteção em: cabeça"
  ],
