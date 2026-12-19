@@ -1,5 +1,5 @@
 {
- "n": 45,
+ "n": 46,
  "aberto": {
   "dia": 183,
   "bloco": 4
@@ -94,11 +94,28 @@
   },
   {
    "n": 6,
-   "texto": "A MAGIA QUE NÃO SE VÊ (o jogador: 'joguei um tempo e não vi sequer uma pessoa capaz de usar magia'). Hoje: 14 de 185 vivos sabem magia, só nas três cidades (um sacerdote e um mago em cada) e entre alguns aventureiros; ninguém do verde nem do pacto; todo mago sabe os mesmos cinco feitiços; em 183 dias, o único feitiço lançado no mundo foi a cura de Zeno em Ferord (Dias 129 e 130), que o Mestre contou como 'a cura paga'. Os rivais lutam pela conta rápida, sem feitiço, e a história não fala de magia.",
+   "texto": "A Arte do guerreiro (a habilidade que ele solta como magia) gasta:",
    "opcoes": {
-    "a": "mostrar o que já existe: a cena e o mundo contam a magia (a prece, a torre da maga, o fogo do rival na notícia), a luta dos rivais lança de verdade e vira notícia; a quantidade fica",
-    "b": "mais magia no mundo: o curandeiro de vila, o druida e a bruxa nos ermos, o aprendiz do mago, um berço mágico para o novo personagem, cada mago com os seus feitiços; e tudo isso mostrado como no a (o Mestre recomenda)",
-    "c": "a magia fica rara e escondida como está (o mundo é de ferro), mas o Mestre passa a contá-la quando ela aparece"
+    "a": "a Mana, como o mago (todo mundo tem Mana; o guerreiro tem pouca)",
+    "b": "o fôlego (a Arte cansa; a Mana fica para o mago)",
+    "c": "a Arte pequena gasta fôlego e a grande gasta Mana (recomendo: o guerreiro solta muitas pequenas e poucas grandes)"
+   }
+  },
+  {
+   "n": 7,
+   "texto": "Quanta gente sabe magia no mundo:",
+   "opcoes": {
+    "a": "um em cada três",
+    "b": "metade",
+    "c": "quase todo mundo sabe um truque de casa (a luz, o fogo, a benzedura), e um em cada cinco sabe magia de luta (recomendo)"
+   }
+  },
+  {
+   "n": 8,
+   "texto": "A Arte entra na árvore da arma:",
+   "opcoes": {
+    "a": "como um 4º ramo, 'a Arte', em cada árvore de arma",
+    "b": "como nós dentro dos ramos que já existem: cada ramo ganha uma Arte no degrau II e outra no IV (recomendo: a Arte nasce do jeito de lutar)"
    }
   }
  ],
