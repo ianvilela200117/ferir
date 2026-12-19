@@ -1,0 +1,5 @@
+Fenrir nasceu em Castro Real: 17 anos, do povo dos humanos, cresceu na forja da família; tem a mão de Iniciante no martelo e na forja.
+Atributos: Força 65, Agilidade 45, Vigor 60, Vontade 50, Percepção 50, Afinidade 70, Inteligência 48, Sabedoria 52, Carisma 47, Astúcia 42, Empatia 49, Sorte 52 · PV 121 · 30 de prata.
+Família: Fernão (pai/mãe), Branca (parente), Danano (irmão/irmã).
+Inclinação: forja e encanto. O talento e o dom foram rolados (ninguém sabe ainda o que tem: aparece fazendo).
+A MESA se refez: `turno.py abre`.

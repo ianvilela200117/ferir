@@ -4013,7 +4013,7 @@
   }
  },
  "seq": {
-  "frente": 15,
+  "frente": 16,
   "missao": 82,
   "noticia": 176
  },
@@ -4437,6 +4437,33 @@
    "cat": 2,
    "barra": "dono",
    "de_frente": "f05"
+  },
+  "f16": {
+   "nome": "o herdeiro do erro",
+   "publico": "alguém compra todo o metal da praça em Ribeira da Névoa",
+   "tipo": "fio",
+   "molde": "fio",
+   "dono": "iria",
+   "onde": "ribeira_da_nevoa",
+   "meta": "fechar o que o antepassado abriu, e tomar a herança",
+   "passo": 0,
+   "forca": 4,
+   "passos": [
+    "alguém compra todo o metal da praça",
+    "um aprendiz some da oficina",
+    "há preço na cabeça de alguém do lugar",
+    "um amigo some sem deixar recado",
+    "a herança muda de mão",
+    "o erro se fecha sobre o sangue: não tem volta"
+   ],
+   "fim": null,
+   "desde": 183,
+   "ult": null,
+   "alvo_missao": "matar",
+   "alvo": "iria",
+   "cat": 2,
+   "barra": "dono",
+   "fio": "eu_2"
   }
  },
  "missoes": {
@@ -10802,7 +10829,69 @@
   "entrada/magia5": 157,
   "missoes_fechadas": [
    "filipa"
-  ]
+  ],
+  "fio/eu_2": {
+   "pid": "eu_2",
+   "dia": 183,
+   "tipo": "mestre",
+   "berco": "forja",
+   "antepassado": {
+    "nome": "Constança",
+    "diz": "o mestre Constança",
+    "ano": 493,
+    "onde": "castro_real",
+    "peca": "o Martelo da Aurora",
+    "cat": 5,
+    "classe": "L:constanca"
+   },
+   "heranca": {
+    "tipo": "bigorna",
+    "nome": "a bigorna do mestre Constança",
+    "masmorra": "cripta_dos_miraves"
+   },
+   "erro": {
+    "k": "guerra",
+    "diz": "a guerra que a peça causou: a casa que perdeu quer o sangue de quem a fez"
+   },
+   "inimigos": [
+    "iria"
+   ],
+   "titulos": [
+    "o velho que jurou a vingança"
+   ],
+   "ativo": 0,
+   "frente": "f16",
+   "raiz": null,
+   "camadas": [
+    {
+     "k": "lembra",
+     "quem": "boskul",
+     "onde": "castro_real"
+    },
+    {
+     "k": "investiga",
+     "onde": "castro_real",
+     "contra": 24
+    },
+    {
+     "k": "feito",
+     "cat": 2
+    },
+    {
+     "k": "lugar",
+     "contra": 22
+    },
+    {
+     "k": "heranca"
+    }
+   ],
+   "abertas": 0,
+   "dias": [],
+   "perdido": null,
+   "tomada": null,
+   "desfeito": null,
+   "fim": null
+  }
  },
  "feitos": {
   "laco_nucleo": {

@@ -6820,7 +6820,8 @@
   "papel": "ferreiro",
   "lacos": {
    "branca": "cônjuge",
-   "danano": "filho"
+   "danano": "filho",
+   "eu_2": "filho"
   },
   "habilidades": {
    "paciencia": {
@@ -6868,6 +6869,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 183,
+    "de": "eu_2",
+    "o_que": "é do meu sangue",
+    "peso": 4
    }
   ],
   "classe": {
@@ -6880,6 +6887,13 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu_2": {
+    "a": 74,
+    "r": 0,
+    "da": 183
+   }
   }
  },
  "branca": {
@@ -6942,7 +6956,8 @@
   "casa": "c_neiva_castro_real",
   "papel": "curandeiro",
   "lacos": {
-   "fernao": "cônjuge"
+   "fernao": "cônjuge",
+   "eu_2": "parente"
   },
   "memoria": [
    {
@@ -6968,6 +6983,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 183,
+    "de": "eu_2",
+    "o_que": "é do meu sangue",
+    "peso": 2
    }
   ],
   "classe": {
@@ -6990,6 +7011,13 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   }
+  },
+  "afeto": {
+   "eu_2": {
+    "a": 32,
+    "r": 0,
+    "da": 183
    }
   }
  },
@@ -7051,7 +7079,8 @@
   ],
   "papel": "aprendiz",
   "lacos": {
-   "fernao": "pai"
+   "fernao": "pai",
+   "eu_2": "irmão"
   },
   "memoria": [
    {
@@ -7077,8 +7106,21 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 183,
+    "de": "eu_2",
+    "o_que": "é do meu sangue",
+    "peso": 2
    }
-  ]
+  ],
+  "afeto": {
+   "eu_2": {
+    "a": 52,
+    "r": 0,
+    "da": 183
+   }
+  }
  },
  "rute": {
   "nome": "Rute",
@@ -21863,7 +21905,6 @@
    }
   },
   "carga": {},
-  "jogador": true,
   "talento": {
    "fio": 2,
    "peso": -1,
@@ -21887,7 +21928,6 @@
    "filipa": "pai",
    "berareu": "parente"
   },
-  "herdeiro": "filipa",
   "vicios": [
    "olho_fogo"
   ],
@@ -22293,5 +22333,76 @@
   "fama": 0,
   "papel": "aventureiro",
   "rival": true
+ },
+ "eu_2": {
+  "nome": "Fenrir",
+  "lugar": "castro_real",
+  "grau_oficio": "aprendiz",
+  "nivel": 5,
+  "atributos": {
+   "Força": 65,
+   "Agilidade": 45,
+   "Vigor": 60,
+   "Vontade": 50,
+   "Percepção": 50,
+   "Afinidade": 70,
+   "Inteligência": 48,
+   "Sabedoria": 52,
+   "Carisma": 47,
+   "Astúcia": 42,
+   "Empatia": 49,
+   "Sorte": 52
+  },
+  "maestria": {
+   "forja": 2,
+   "martelo": 2
+  },
+  "treino": {
+   "forja": 50,
+   "martelo": 40
+  },
+  "moedas": 30,
+  "corpo": {
+   "fome": 0,
+   "sono": 0,
+   "cansaco": 0
+  },
+  "pv": 121,
+  "feridas": [],
+  "estado": "vivo",
+  "marca": {
+   "prep_receita": 0,
+   "talento_base": {
+    "peso": 40,
+    "forja": 50
+   },
+   "talento_novos": [
+    "manha"
+   ]
+  },
+  "carga": {
+   "metal:0": 4,
+   "madeira:0": 2
+  },
+  "jogador": true,
+  "talento": {
+   "forja": 1,
+   "coleta": 1,
+   "arcano": -1
+  },
+  "inclinacao": "forja",
+  "povo": "humano",
+  "idade": 17,
+  "inclinacao2": "encanto",
+  "sobre": "cresceu na forja da família; tem a mão de Iniciante no martelo e na forja",
+  "casa": "c_neiva_castro_real",
+  "pais": [
+   "fernao"
+  ],
+  "lacos": {
+   "fernao": "pai",
+   "branca": "parente",
+   "danano": "irmão"
+  }
  }
 }

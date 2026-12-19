@@ -1,38 +1,32 @@
 {
- "n": 54,
+ "n": 55,
  "aberto": {
   "dia": 183,
   "bloco": 4
  },
- "evento0": 14701,
+ "evento0": 14705,
  "dados": [],
  "lutas": [],
- "perguntas": [],
- "respondidas": [
+ "perguntas": [
   {
    "n": 1,
-   "texto": "Que povo? (o povo muda os atributos e dá os traços)",
-   "cod": "a",
-   "opcao": "humano"
+   "texto": "O entardecer em Castro Real (16h): o que Fenrir faz primeiro?",
+   "opcoes": {
+    "a": "fica na forja com Fernão e faz a primeira obra com o metal da carga (4 metal, 2 madeira Comum)",
+    "b": "vai à taverna da Rute ouvir Boskul, o mais velho, que conheceu gente do seu sangue",
+    "c": "procura a guarda Erarina e pergunta pelo Guarda-Linha"
+   }
   },
   {
    "n": 2,
-   "texto": "Que berço? (a família onde você nasce: `cria.py ofertas` conta cada uma)",
-   "cod": "a",
-   "opcao": "da casa dos Neiva, Fernão (ferreiro) em Castro Real; parentes vivos: Branca, Danano"
-  },
-  {
-   "n": 3,
-   "texto": "Que inclinação? (o caminho em que o dado do talento rola duas vezes)",
-   "cod": "e",
-   "opcao": "forja"
-  },
-  {
-   "n": 4,
-   "texto": "Se humano, a segunda inclinação? (outro caminho; quem não é humano responde \"r\")",
-   "cod": "l",
-   "opcao": "encanto"
+   "texto": "Os pontos da BUILD (2 livres, mais 2 da mão só da forja): onde vão?",
+   "opcoes": {
+    "a": "tudo na forja: o Olho de Matéria, a Têmpera Certa e a Liga Dura (+3 de soma da obra e uma técnica)",
+    "b": "os 2 da forja no Olho e na Têmpera; os 2 livres guardados para a árvore do Peso (a luta), que mostro quando pedir",
+    "c": "guarda os 4 até ver as outras árvores"
+   }
   }
  ],
+ "respondidas": [],
  "notas": []
 }
