@@ -97,7 +97,9 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     if not isinstance(berco, int) or not 0 <= berco < len(bs): sys.exit(f'o berço vai de 0 a {len(bs) - 1} (ou a letra, nas respostas)')
     b = bs[berco]; papel, _, sobre, at0, ma, grau, pecas, prata, carga, laco, mag = R.BERCOS[b['molde']]
     mortos = [k for k, p in E['gente'].items() if p.get('jogador')]          # o que morreu sem herdeiro sai da cadeira do jogador antes (a vida segue com um estranho)
-    if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos], texto='o personagem morto sai da cadeira do jogador')
+    if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos] + [['pessoa', k, 'herdeiro', 'poe', None] for k in mortos if E['gente'][k].get('herdeiro')],      # (turno 53) o herdeiro morto também sai
+                             texto='o personagem morto sai da cadeira do jogador')
+    pid = 'eu' if 'eu' not in E['gente'] else next(f'eu_{k}' for k in range(2, 1000) if f'eu_{k}' not in E['gente'])      # (turno 53) o morto sem herdeiro guarda o id dele (a memória, as peças, a crônica): o estranho nasce com o primeiro livre
     r = estado.sorte(E, 'cria|nasce'); at = dict(at0)
     for _ in range(2):                                      # o dado do mundo: dois pares de atributos trocam 5 pontos (a soma não muda)
         a, c = r.sample(T.ATRIBUTOS[:6], 2); at[a] += 5; at[c] -= 5      # (a etapa dos atributos) só entre os seis de antes: os novos nascem à parte (atributos.nasce)
@@ -106,38 +108,38 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
                marca={'prep_receita': 0} if b['molde'] == 'forja' else {}, carga=dict(carga), moedas=0, jogador=True,
                sobre=sobre + (' (de criação: o sangue é de outro povo)' if povo != b['povo'] and b['molde'] != 'templo' else ''), casa=b['casa'] if b['molde'] != 'templo' else None,
                pais=[chefe] if laco == 'pai' else [])
-    reg = povos.nasce(E, 'eu', reg, povo)
+    reg = povos.nasce(E, pid, reg, povo)
     if mag: reg['feiticos'] = list(mag['feiticos'])
-    reg = talento.nasce(E, 'eu', reg, inclinacao, inclinacao2, berco=papel)      # (a etapa dos atributos) os seis novos pelo dado do mundo, com o berço puxando
+    reg = talento.nasce(E, pid, reg, inclinacao, inclinacao2, berco=papel)      # (a etapa dos atributos) os seis novos pelo dado do mundo, com o berço puxando
     import dons
-    reg = dons.nasce(E, 'eu', reg)                          # (a parte 2, fase 3) o dom raro pela semente (o personagem, dois dados: vale o melhor), escondido até agir
+    reg = dons.nasce(E, pid, reg)                          # (a parte 2, fase 3) o dom raro pela semente (o personagem, dois dados: vale o melhor), escondido até agir
     if reg.get('casa') is None: reg.pop('casa')
     lacos = {chefe: laco}
     for k, t in (ch.get('lacos') or {}).items():               # a família do chefe é a sua: os filhos dele são seus irmãos; o cônjuge, também da casa
         if E['gente'].get(k, {}).get('estado') == 'vivo' and t in ('filho', 'cônjuge', 'irmão') and laco == 'pai': lacos[k] = 'irmão' if t == 'filho' else 'parente'
     reg['lacos'] = lacos
     paga = min(prata, E['lugares'][lugar]['estoque'].get('prata', 0))      # a prata do berço sai da casa (do lugar): nada novo cria prata
-    ef = [['pessoa', 'nasce', 'eu', reg], ['estoque', lugar, 'prata', 'soma', -paga], ['pessoa', 'eu', 'moedas', 'soma', paga]]
+    ef = [['pessoa', 'nasce', pid, reg], ['estoque', lugar, 'prata', 'soma', -paga], ['pessoa', pid, 'moedas', 'soma', paga]]
     volta = {'pai': 'filho', 'mestre': 'aprendiz', 'irmão': 'irmão', 'parente': 'parente'}
     for k, t in lacos.items():
-        ef.append(['pessoa', k, 'lacos.eu', 'poe', volta.get(t, 'parente')])
+        ef.append(['pessoa', k, f'lacos.{pid}', 'poe', volta.get(t, 'parente')])
     s0 = E['itens']['seq']; miudo = TP.POVOS[povo]['corpo'] == 'miúdo'
     for i, (tipo, qual, cat, cobre, uso) in enumerate(pecas):
         nm = f"{(qual or tipo).capitalize()} de {nome}" if tipo != 'escudo' else f"Escudo de {nome}"
         kw = dict(familia=qual) if tipo == 'arma' else dict(material=qual, cobre=cobre, **({'talhe': 'miúdo'} if miudo else {})) if tipo == 'armadura' else {}
-        it = itens.item(tipo, cat, nm, dono='eu', historia=[f"Dia {E['relogio']['dia']}: da casa {estado.de_nome(E['mundo']['casas'].get(b['casa'], {}).get('nome', 'da família'))}" if b['casa'] else f"Dia {E['relogio']['dia']}: do santuário"], **kw)
+        it = itens.item(tipo, cat, nm, dono=pid, historia=[f"Dia {E['relogio']['dia']}: da casa {estado.de_nome(E['mundo']['casas'].get(b['casa'], {}).get('nome', 'da família'))}" if b['casa'] else f"Dia {E['relogio']['dia']}: do santuário"], **kw)
         ef.append(['item', 'nasce', it])
         if uso: ef.append(['item', f"i{s0 + i + 1:04d}", 'uso', 'poe', uso])
-    estado.aplica(E, 'gera', ef, onde=lugar, quem=['eu'], texto=f"{nome} nasce para o jogo: {sobre} (do povo dos {TP.PLURAL[povo]})")
+    estado.aplica(E, 'gera', ef, onde=lugar, quem=[pid], texto=f"{nome} nasce para o jogo: {sobre} (do povo dos {TP.PLURAL[povo]})")
     mem = []
-    for k, t in lacos.items(): mem += gente.lembra(E, k, 'eu', 'é do meu sangue' if t in ('pai', 'irmão', 'parente') else 'criei no santuário', 4 if t in ('pai', 'mestre') else 2)
-    if mem: estado.aplica(E, 'gera', mem, onde=lugar, quem=['eu'], texto=f"a família de {nome}")
+    for k, t in lacos.items(): mem += gente.lembra(E, k, pid, 'é do meu sangue' if t in ('pai', 'irmão', 'parente') else 'criei no santuário', 4 if t in ('pai', 'mestre') else 2)
+    if mem: estado.aplica(E, 'gera', mem, onde=lugar, quem=[pid], texto=f"a família de {nome}")
     import peso
-    peso.nasce_fio(E, 'eu')                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
+    peso.nasce_fio(E, pid)                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
     E['turno']['perguntas'] = [q for q in E['turno']['perguntas'] if not q.get('cria')]
     P = estado.valida(E)
     if P: sys.exit('O PERSONAGEM NASCEU TORTO:\n  ' + '\n  '.join(P))
-    p = E['gente']['eu']
+    p = E['gente'][pid]
     return (f"{nome} nasceu {estado.em(E, lugar)}: {p['idade']} anos, do povo dos {TP.PLURAL[povo]}, {sobre}.\n"
             f"Atributos: {', '.join(f'{k} {v}' for k, v in p['atributos'].items())} · PV {p['pv']} · {p['moedas']} de prata.\n"
             f"Família: {_familia_diz(E, lacos)}.\n"
