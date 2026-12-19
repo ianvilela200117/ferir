@@ -19688,7 +19688,7 @@
    "Carisma": 46,
    "Astúcia": 52,
    "Empatia": 48,
-   "Sorte": 38
+   "Sorte": 39
   },
   "maestria": {
    "forja": 4,
@@ -19759,7 +19759,8 @@
    "postos": {
     "Força": 3,
     "Vigor": 2,
-    "Percepção": 1
+    "Percepção": 1,
+    "Sorte": 1
    },
    "fala_cena": {
     "lugar": "pedra_velha",
@@ -19811,11 +19812,6 @@
     "dia": 130,
     "n": 27
    },
-   "par": [
-    [
-     "*"
-    ]
-   ],
    "uso": {
     "Força": 1,
     "Vigor": 4,
@@ -19917,7 +19913,6 @@
     "classe": true
    }
   },
-  "pontos": 1,
   "treino_at": {
    "Força": 151,
    "Vigor": 5,

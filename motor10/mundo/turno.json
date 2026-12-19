@@ -7,27 +7,7 @@
  "evento0": 13148,
  "dados": [],
  "lutas": [],
- "perguntas": [
-  {
-   "n": 3,
-   "texto": "OS DOIS PEDIDOS DE CONFIANÇA. Filipa: guardar um segredo que ela lhe confia e trazê-lo de volta na hora certa (até o Dia 248; 25 de prata). Inácio: ir ver como estão as coisas no ossário da Cripta dos Vericor (até o Dia 193; 25 de prata; é uma masmorra).",
-   "opcoes": {
-    "a": "aceita os dois",
-    "b": "só o de Filipa",
-    "c": "só o de Inácio",
-    "d": "nenhum, por ora"
-   }
-  },
-  {
-   "n": 4,
-   "texto": "O QUE VEM (Dia 165, 467 de prata). Do teto das ferramentas (385) sobram 99: duas obras. Saíram seis Incomuns, nenhuma Rara; a melhor ficou a 2 da Rara. O dom novo, o Fogo Guardado, dá prumo +5 numa obra por dia (mais efeitos na peça, não a categoria). Castro do Sal fica a 3 blocos.",
-   "opcoes": {
-    "a": "as duas ferramentas que o teto ainda cobre, e depois decide",
-    "b": "vai a Castro do Sal atrás de Ofélia (o fio)",
-    "c": "uma leva nova para vender (a besta e o machado pagaram bem em Castro Branco)"
-   }
-  }
- ],
+ "perguntas": [],
  "respondidas": [
   {
    "n": 1,
@@ -40,7 +20,21 @@
    "texto": "A CLASSE DO MALHADOR (Comum). Dá: o Malho Quente (cada bloco seguido na mesma obra esquenta; a obra que fecha quente ganha prumo), o Olho de Oficina (lê a categoria e a durabilidade da peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um povoado, o conserto rende metade e o Malho não esquenta. Recusada, a oferta volta em 28 dias.",
    "cod": "a",
    "opcao": "aceita o Malhador"
+  },
+  {
+   "n": 3,
+   "texto": "OS DOIS PEDIDOS DE CONFIANÇA. Filipa: guardar um segredo que ela lhe confia e trazê-lo de volta na hora certa (até o Dia 248; 25 de prata). Inácio: ir ver como estão as coisas no ossário da Cripta dos Vericor (até o Dia 193; 25 de prata; é uma masmorra).",
+   "cod": "a",
+   "opcao": "aceita os dois"
+  },
+  {
+   "n": 4,
+   "texto": "O QUE VEM (Dia 165, 467 de prata). Do teto das ferramentas (385) sobram 99: duas obras. Saíram seis Incomuns, nenhuma Rara; a melhor ficou a 2 da Rara. O dom novo, o Fogo Guardado, dá prumo +5 numa obra por dia (mais efeitos na peça, não a categoria). Castro do Sal fica a 3 blocos.",
+   "cod": "livre",
+   "opcao": "a, c e depois b: primeiro as duas ferramentas que o teto cobre, depois uma leva nova para vender, depois Castro do Sal atrás de Ofélia"
   }
  ],
- "notas": []
+ "notas": [
+  "Turno 36 (respostas do jogador, Dia 165): 1a (Percepção 53; a Força recusada pela metade; o jogador mandou o ponto livre à Sorte: 39 — ainda abaixo de 40, o achado não vale), 2a (o Malhador aceito), 3a (aceita os dois pedidos de confiança: o segredo de Filipa até o Dia 248 e o ossário de Inácio, cripta_dos_vericor_9, até o Dia 193; a cena da confiança vem no turno 36, o Mestre julga com classe.py missao cumpre), 4 livre: as duas ferramentas que o teto cobre (sobram 99), depois uma leva nova para vender, depois Castro do Sal atrás de Ofélia. O jogador perguntou o que pesa na forja: a Lei do Valor soma 2d20 + maestria + Afinidade ÷ 10 (sem a subida) + oficina + preparo + matéria + ferramentas; os três do caminho (Força, Vigor, Percepção) recebem os pontos de nível; a Sorte dá o achado na coleta e no tesouro (acima de 40). Dizer isso ao jogador."
+ ]
 }
