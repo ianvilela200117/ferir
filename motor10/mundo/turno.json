@@ -26,5 +26,7 @@
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [
+  "FERORD MORREU no Dia 183 (turno 41), com Filipa, na escada da Cripta dos Vericor (3 esqueletos, os que vagueiam; ficaram com o campo). Sem herdeiro vivo (era Filipa). As perguntas: o que vem (as etapas primeiro ou o novo já) e a regra do herdeiro. O novo personagem nasce pelo cria.py (ofertas, perguntas, nasce) no mesmo mundo; os corpos e as peças de Ferord e de Filipa ficam na escada da cripta (cripta_dos_vericor_1). A nota longa de Ferord (a Lei do Valor, Simão, o fio de Guiomar, os condutores das rotinas, as lojas) está no RETOMAR do turno 40 no git (git show HEAD~3:motor10/mundo/RETOMAR.md): o que dela é do MUNDO segue valendo (a Lei do Valor, as lojas, os condutores, a crônica dos mestres ferreiros, a guerra dos Astolan, a Fome da Serra); o que era de Ferord (o fio, o favor de Simão, os pedidos) morreu com ele. As etapas pedidas pelo jogador: projeto/etapa_ramos/PEDIDO.md (o peso dos atributos já respondido: a base 5 + (atributo − 50) ÷ 5 em tudo, as CDs da forja ficam, e +1d4 a cada 10 acima de 40; depois os ramos: a build, a luta com manobras, a forja em ramos, a magia que se inventa)."
+ ]
 }
