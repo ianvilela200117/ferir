@@ -23,7 +23,7 @@ def d20x():
     return t
 
 
-def d4s(n): return [secrets.randbelow(4) + 1 for _ in range(int(n or 0))]
+def d4s(n): return [secrets.randbelow(T.DADO_ATR) + 1 for _ in range(int(n or 0))]      # (turno 50) o dado do atributo: T.DADO_ATR (o d6)
 
 
 def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, bonus=None, valor=None, n4=None):
@@ -72,7 +72,7 @@ def diz(E, r, mestre=False):
     p = E['gente'][r['quem']]
     if r.get('cem'): return f"#{r['n']} {p['nome']}, {r['o_que']}: d100 {r['total']} contra {r['contra']}%: {'PASSA' if r['passou'] else 'FALHA'}" + (' (OCULTA)' if r['oculto'] else '')
     partes = f"{'+'.join(map(str, r['dados'][0]))} e {'+'.join(map(str, r['dados'][1]))}, "
-    if r.get('d4'): partes += f"{len(r['d4'])}d4 ({'+'.join(map(str, r['d4']))}), "
+    if r.get('d4'): partes += f"{len(r['d4'])}d{T.DADO_ATR} ({'+'.join(map(str, r['d4']))}), "
     if r.get('rotulo'): partes += f"{r['bonus'] + r['mais']:+d} de {r['rotulo']}".replace('-', '−')       # a conta inteira com o nome dela (o atributo já está dentro)
     else: partes += f"+{r['bonus']} de {r['atributo']}"
     if r['pena']: partes += f", −{-r['pena']} do corpo"

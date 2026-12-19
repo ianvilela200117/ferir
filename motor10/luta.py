@@ -87,7 +87,7 @@ def d20x():
     return t
 
 
-def d4s(n): return sum(D.d(4) for _ in range(int(n or 0))) if T.D4_NA_LUTA else 0        # (o peso) +1d4 a cada 10 acima de 40
+def d4s(n): return sum(D.d(T.DADO_ATR) for _ in range(int(n or 0))) if T.D4_NA_LUTA else 0        # (o peso) +1d4 a cada 10 acima de 40
 
 
 def d4_de(f, atr): return d4s(T.dados_atr((f.get('atributos') or {}).get(atr, 50)))

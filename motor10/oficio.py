@@ -96,7 +96,7 @@ def d4_dist(n):
     if n not in _D4:
         d = {}
         for s, q in d4_dist(n - 1).items():
-            for x in range(1, 5): d[s + x] = d.get(s + x, 0) + q / 4
+            for x in range(1, T.DADO_ATR + 1): d[s + x] = d.get(s + x, 0) + q / T.DADO_ATR      # (turno 50) o d6
         _D4[n] = d
     return _D4[n]
 

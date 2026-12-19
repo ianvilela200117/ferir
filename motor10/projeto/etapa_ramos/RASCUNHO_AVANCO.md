@@ -64,3 +64,4 @@ e o banco NV1 e NV2 dizem o novo ritmo.
   do 301 ao 500, 2 por nível e 1 vaga a cada 10. No 500: 625 pontos e 40 vagas. O Fio aparado mais um passo (o Peso do Montante, dano .06 → .03): a AR2 do Fio cheia +36,5.
 - **7b:** a experiência fica bem mais rápida: uma carreira boa chega ao 100 perto de um ano de jogo e ao 200 em uns três; a gente do mundo sobe junto. Mexe em `tabelas_dons`
   (a experiência por feito, o XP_DIA, a régua NV1 e NV2) e no `gera`/`gente` (os níveis do mundo); ainda por fazer.
+- **5b (turno 50):** 1d6 a cada 10 acima do 40 (`tabelas.DADO_ATR = 6`, já no motor: o teste, a luta, a magia, a obra e as chances exatas). A chave `PESO_NOVO` segue desligada até o reajuste.

@@ -571,7 +571,7 @@ def golpe(F, tipo, cat, r, esquiva=None):
         parte = T.ONDE[r.randint(1, 10)]
     else:
         contra = K.ESQUIVA[0] + K.ESQUIVA[1] * cat
-        passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + T.bonus(F['atributos'][a['escapa']]) + sum(r.randint(1, 4) for _ in range(T.dados_atr(F['atributos'][a['escapa']]))) >= contra
+        passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + T.bonus(F['atributos'][a['escapa']]) + sum(r.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(F['atributos'][a['escapa']]))) >= contra
         if g == 'guarda':
             gd = T.guarda(F.get('amuleto_cat'), _tronco_cat(F)); dn = int(rola(a['dado']) * T.K_DANO * T.MULT[cat] / gd)
             return (dn // 2 if passou and a.get('metade') else dn), 'tronco', False, passou
