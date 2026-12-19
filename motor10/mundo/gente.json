@@ -6881,6 +6881,12 @@
     "de": "eu_2",
     "o_que": "é do meu sangue",
     "peso": 4
+   },
+   {
+    "dia": 184,
+    "de": "eu_2",
+    "o_que": "Fenrir forjou o próprio martelo e a tenaz na bancada dele, as duas obras limpas",
+    "peso": 1
    }
   ],
   "classe": {
@@ -6896,9 +6902,9 @@
   },
   "afeto": {
    "eu_2": {
-    "a": 74,
+    "a": 80,
     "r": 0,
-    "da": 183
+    "da": 184
    }
   }
  },
@@ -22367,12 +22373,12 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 51,
+   "forja": 52,
    "martelo": 40
   },
-  "moedas": 28,
+  "moedas": 26,
   "corpo": {
-   "fome": 1,
+   "fome": 0,
    "sono": 0,
    "cansaco": 0
   },
@@ -22397,11 +22403,11 @@
      "segunda": false
     }
    },
-   "pesados_dia": 183,
+   "pesados_dia": 184,
    "pesados": 1,
    "xp_dia": [
     184,
-    10
+    20
    ],
    "cama": {
     "ate": 1104,
@@ -22409,8 +22415,7 @@
    }
   },
   "carga": {
-   "metal:0": 2,
-   "madeira:0": 1
+   "metal:0": 1
   },
   "jogador": true,
   "talento": {
@@ -22435,7 +22440,9 @@
   "arvore": [
    "forja_olho",
    "forja_tempera",
-   "forja_dura"
+   "forja_dura",
+   "peso_batida",
+   "peso_bigorna"
   ],
   "habilidades": {
    "tempera_certa": {
@@ -22445,14 +22452,23 @@
     "desde": 183,
     "dia_grau": null,
     "feitos": []
+   },
+   "bigorna": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "arvore",
+    "desde": 184,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "treino_at": {
-   "Força": 1,
-   "Vigor": 1,
-   "Percepção": 1,
-   "Afinidade": 1
+   "Força": 2,
+   "Vigor": 2,
+   "Percepção": 3,
+   "Afinidade": 2,
+   "Inteligência": 4
   },
-  "experiencia": 10
+  "experiencia": 20
  }
 }

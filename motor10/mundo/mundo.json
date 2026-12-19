@@ -10997,7 +10997,8 @@
     },
     {
      "k": "feito",
-     "cat": 2
+     "cat": 2,
+     "seq0": 928
     },
     {
      "k": "lugar",
@@ -11007,9 +11008,10 @@
      "k": "heranca"
     }
    ],
-   "abertas": 1,
+   "abertas": 2,
    "dias": [
-    183
+    183,
+    184
    ],
    "perdido": null,
    "tomada": null,

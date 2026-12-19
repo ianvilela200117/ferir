@@ -1,5 +1,5 @@
 {
- "seq": 928,
+ "seq": 929,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18406,9 +18406,40 @@
     10,
     10
    ],
+   "efeitos": [
+    {
+     "chave": "afinada"
+    },
+    {
+     "chave": "fagulha"
+    }
+   ],
+   "historia": [
+    "Dia 184: Fenrir forjou em Castro Real (a soma: 54; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum",
+    "Dia 184: Fenrir deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)",
+    "Dia 184: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "feito_por": "eu_2",
+   "dia": 184,
+   "teto_efeitos": 2,
+   "id": "i0928",
+   "uso": null
+  },
+  "i0929": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "tenaz",
+   "cat": 0,
+   "nome": "tenaz Comum",
+   "dur": [
+    10,
+    10
+   ],
    "efeitos": [],
    "historia": [
-    "Dia 184: Fenrir forjou em Castro Real (a soma: 54; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum"
+    "Dia 184: Fenrir forjou em Castro Real (a soma: 76; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum"
    ],
    "dono": "eu_2",
    "onde": null,
@@ -18416,10 +18447,10 @@
    "dia": 184,
    "teto_efeitos": 2,
    "efeitos_livres": 2,
-   "id": "i0928",
+   "id": "i0929",
    "uso": null
   }
  },
- "oseq": 46,
+ "oseq": 47,
  "obras": {}
 }

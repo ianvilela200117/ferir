@@ -1,38 +1,29 @@
 {
- "n": 56,
+ "n": 57,
  "aberto": {
   "dia": 184,
-  "bloco": 1
+  "bloco": 5
  },
- "evento0": 14760,
+ "evento0": 14773,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O MARTELO DE FORJA (i0928, Comum, +1 na soma): 2 efeitos por escolher. Quais?",
+   "texto": "A TENAZ (i0929, Comum, a soma 76): 2 efeitos por escolher. A afinada do martelo conta uma vez por obra (uma segunda afinada não soma). Quais?",
    "opcoes": {
-    "a": "afinada (+1 no total, uma vez por obra) e fagulha (o 19 dá efeito como o 20): a receita velha da casa",
-    "b": "afinada e recobro (a obra perdida devolve metade da matéria)",
-    "c": "fagulha e sinete (a notícia de um feito com a peça leva o seu nome)"
+    "a": "fagulha e recobro (a obra perdida devolve metade da matéria)",
+    "b": "afinada e fagulha (a receita velha, igual ao martelo)",
+    "c": "fagulha e sinete"
    }
   },
   {
    "n": 2,
-   "texto": "O DIA 184 (alvorada, 28 de prata; na carga 2 de metal e 1 de madeira Comum). O que Fenrir faz?",
+   "texto": "O QUE VEM (Dia 184, noite; 26 de prata; 1 de metal na carga). A terceira camada do fio pede uma peça Rara: a mão de Treinado (150 blocos de bancada; você tem 52) e matéria Incomum (metal a 21 a peça aqui). A bigorna de Constança jaz na Cripta dos Miraves, ao lado de Várzea da Névoa (4 blocos; mortos andam nela).",
    "opcoes": {
-    "a": "a segunda camada do fio: procura em Castro Real o rastro de Constança (1 bloco; Percepção contra uma dificuldade oculta) e depois a bancada",
-    "b": "a tenaz Comum com o metal que sobra (soma 2d20+20, Comum certa), e depois a jornada paga na forja de Fernão (2 blocos, 3 de prata cada)",
-    "c": "as duas: o rastro de manhã, a tenaz à tarde, e a noite em casa"
-   }
-  },
-  {
-   "n": 3,
-   "texto": "OS 2 PONTOS DO PESO (só servem na árvore do Peso, a luta com martelo). Onde?",
-   "opcoes": {
-    "a": "a Batida Firme (+1 de acerto) e a Guarda de Bigorna (nasce Aprendiz, ocupa vaga)",
-    "b": "o Tranco de Luta (nasce Aprendiz) e a Batida Firme",
-    "c": "guarda os 2 para a Roda Larga (+6% de dano) ou o Calejo (+6% de PV) no ramo II"
+    "a": "a jornada na forja de Fernão por uns dias (2 blocos pagos e o treino da forja no terceiro), até um teto de dias que você diz",
+    "b": "vai a Várzea da Névoa olhar a cripta de fora e ouvir o que se diz dela (estrada de assalto às vezes)",
+    "c": "compra metal e madeira Comum e forja peças para vender (a loja daqui está farta de Comuns)"
    }
   }
  ],
