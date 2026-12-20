@@ -6,7 +6,7 @@ import json, os, re, subprocess, sys
 
 MOTOR = '/home/user/ferir/motor10'
 PASTA = os.environ.get('MOTOR10_MUNDO') or os.path.join(MOTOR, 'mundo')
-SAIDA = os.path.join(PASTA, 'saidas/d185_castro.txt')
+SAIDA = os.path.join(PASTA, 'saidas/d190_castro.txt')
 sys.path.insert(0, MOTOR); os.chdir(MOTOR)
 META = int(sys.argv[1]) if len(sys.argv) > 1 else 77
 DIA_MAX = int(sys.argv[2]) if len(sys.argv) > 2 else 18

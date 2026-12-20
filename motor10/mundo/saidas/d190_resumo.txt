@@ -1,0 +1,20 @@
+início: Dia 190 · 10 de prata · forja 67 · metal Incomum (1.01, 18)
+Dia 190: prata 10 → 13 · forja 70 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+    notícia: - Dia 191 (de Coval do Vento): Lino conta da história: no ano 1021, morre Fernanda (de velho, na cama); Vesada assume a casa dos Terigar.
+Dia 191: prata 13 → 16 · forja 73 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+    (só o Mestre) frente: a frente f14 (o herdeiro do erro) anda ao passo 1: alguém compra todo o metal da praça
+    (só o Mestre) a frente f14 foi do passo 0 ao 1
+Dia 192: prata 16 → 19 · forja 76 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+    notícia: - Dia 193 (de Castro Branco): Alguém compra todo o metal da praça em Castro Branco
+    notícia: - Dia 193 (de Souto Negro): Vicente conta da história: no ano 1060, o mestre Guiomar forja o Martelo da Fome (Épica).
+Dia 193: prata 19 → 22 · forja 79 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+Dia 194: prata 22 → 25 · forja 82 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+Dia 195: prata 25 → 28 · forja 85 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+Dia 196: prata 28 → 31 · forja 88 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+    notícia: - Dia 197: Um aprendiz some da oficina em Castro Real (Rogrin foi embora)
+    saiu de Castro Real: rogrin
+    (só o Mestre) frente: a frente f02 (a horda da toca do Souto das Águas) anda ao passo 4: a horda ataca de dia
+    (só o Mestre) frente: a frente f16 (o herdeiro do erro) anda ao passo 2: um aprendiz some da oficina
+    (só o Mestre) a frente f02 foi do passo 3 ao 4
+    (só o Mestre) a frente f16 foi do passo 1 ao 2
+PAROU: notícia que toca Ferord: - Dia 197: Um aprendiz some da oficina em Castro Real (Rogrin foi embora)

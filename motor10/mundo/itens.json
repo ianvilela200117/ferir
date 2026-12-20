@@ -1,5 +1,5 @@
 {
- "seq": 935,
+ "seq": 944,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18437,16 +18437,24 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "fagulha"
+    },
+    {
+     "chave": "recobro"
+    }
+   ],
    "historia": [
-    "Dia 184: Fenrir forjou em Castro Real (a soma: 76; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum"
+    "Dia 184: Fenrir forjou em Castro Real (a soma: 76; a obra era de matéria Comum); a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum",
+    "Dia 190: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)",
+    "Dia 190: Fenrir deu à peça o efeito: recobro: a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)"
    ],
    "dono": "eu_2",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 184,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
    "id": "i0929",
    "uso": null
   },
@@ -18582,6 +18590,220 @@
    "teto_efeitos": 2,
    "feito_por": "herarina",
    "id": "i0935",
+   "uso": null
+  },
+  "i0936": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0936",
+   "uso": null
+  },
+  "i0937": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0937",
+   "uso": null
+  },
+  "i0938": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "segundo_golpe",
+     "cheio": true
+    },
+    {
+     "chave": "vampira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 197: Jorarado deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça (cheio: o número da categoria de cima) (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 197: Jorarado deu à peça o efeito: Vampira: cura 15% do dano que faz (no teto da cura do dia) (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i0938",
+   "uso": null
+  },
+  "i0939": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0939",
+   "uso": null
+  },
+  "i0940": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 197: Inácio deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i0940",
+   "uso": null
+  },
+  "i0941": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0941",
+   "uso": null
+  },
+  "i0942": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "fernao",
+   "id": "i0942",
+   "uso": null
+  },
+  "i0943": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 197: Valora deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i0943",
+   "uso": null
+  },
+  "i0944": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume",
+     "cheio": true
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 197: Eulália deu à peça o efeito: Gume: dano a mais: +15% (cheio: o número da categoria de cima) (o jeito do gume (dano, crítico, sangue))",
+    "Dia 197: Eulália deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i0944",
    "uso": null
   }
  },

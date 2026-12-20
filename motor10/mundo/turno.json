@@ -1,29 +1,29 @@
 {
- "n": 58,
+ "n": 59,
  "aberto": {
-  "dia": 190,
+  "dia": 197,
   "bloco": 2
  },
- "evento0": 15232,
+ "evento0": 15775,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A TENAZ (i0929, Comum, a soma 76): 2 efeitos por escolher. A afinada do martelo conta uma vez por obra (uma segunda afinada não soma). Quais?",
+   "texto": "ROGRIN SUMIU (Dia 197, 8h; 31 de prata). O aprendiz anão da vila foi embora de noite; Gruskek, a mãe dele, ficou. Depois do metal comprado no escuro, é a segunda coisa estranha em uma semana. O que Fenrir faz?",
    "opcoes": {
-    "a": "fagulha e recobro (a obra perdida devolve metade da matéria)",
-    "b": "afinada e fagulha (a receita velha, igual ao martelo)",
-    "c": "fagulha e sinete"
+    "a": "vai falar com Gruskek (1 bloco, sem dado: a conversa) e depois a bancada",
+    "b": "segue a jornada na bancada de Fernão até o Dia que você disser (sem dizer, o Mestre para no Dia 204)",
+    "c": "vai a Várzea da Névoa ouvir o que se diz da Cripta dos Miraves (4 blocos de estrada, de assalto às vezes; Fenrir vai sozinho)"
    }
   },
   {
    "n": 2,
-   "texto": "O METAL SUMIU (Dia 190, 8h; 41 de prata). Alguém levou 34 de metal da praça de Castro Real de uma vez; o metal Comum subiu (10 por 44). A sua forja está em 67 de 150 blocos.",
+   "texto": "A MATÉRIA COMPRADA (7 de metal e 2 de madeira Comum; a soma da obra agora é 2d20 + 22). O que vai para a bancada?",
    "opcoes": {
-    "a": "segue a jornada na bancada de Fernão (o teto: o Dia que você disser; sem dizer, o Mestre para no Dia 197)",
-    "b": "pergunta na praça e na taverna quem comprou o metal (Mateus, Rute; 1 bloco, sem dado: a conversa) e depois a bancada",
-    "c": "compra já o metal que sobrou para as obras de venda, antes que suba mais (10 por 44)"
+    "a": "um elmo de malha para você (1 de metal; a cabeça segue SEM PROTEÇÃO) e um martelo de guerra Comum para vender (3 de metal, 1 de madeira)",
+    "b": "duas armas Comuns para vender (a loja daqui está farta de Comuns: vender pede outra vila)",
+    "c": "o elmo e uma armadura de malha Comum para você (4 de metal): proteção antes da cripta"
    }
   }
  ],
