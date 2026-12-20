@@ -18839,10 +18839,19 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "leve"
+    },
+    {
+     "chave": "couraca"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 197: Fenrir forjou em Castro Real (a soma: 47; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 8 para a Incomum (55): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 197: Fenrir forjou em Castro Real (a soma: 47; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 8 para a Incomum (55): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 204: Fenrir deu à peça o efeito: Leve: pede 20 a menos de atributo",
+    "Dia 204: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 5%"
    ],
    "dono": "eu_2",
    "onde": null,
@@ -18855,7 +18864,6 @@
    "feito_por": "eu_2",
    "dia": 197,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
    "id": "i0946",
    "uso": "veste"
   },

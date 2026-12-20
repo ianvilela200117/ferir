@@ -1,20 +1,20 @@
-# MESA · turno 60 · Dia 204, manhã (8h) · outono
+# MESA · turno 61 · Dia 204, tarde (12h) · outono
 
 ## Você
-**Fenrir**, nível 5 · PV 121/121 · 58 de prata · em Castro Real
-Corpo: sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0)
+**Fenrir**, nível 5 · PV 121/121 · 57 de prata · em Castro Real
+Corpo: sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 0)
 ```
 Fenrir (nível 5, mão de Iniciante) · PV 121/121 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
   Martelo de Fenrir: acerto +1,5 · 1d10 × 1 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 25 · proteção: cabeça 1 · tronco 1 · braços 1 · pernas 1
 ```
-Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0926 Martelo de Fenrir (Comum, 10/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 10/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 10/10) · EM USO, no corpo · efeitos por escolher: 2 (`oficio.py efeito i0946` mostra o que cabe)
+Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0926 Martelo de Fenrir (Comum, 10/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 10/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 10/10) · EM USO, no corpo · Leve · Couraça 5%
 Carga: 2 de metal Comum, 2 de madeira Comum
 Treino: forja: 108 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 1 dia de negócio (Leigo)
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 17 anos: a medida de todos.
-HABILIDADES (2 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas
-BUILD: 2 ponto(s) livre(s); vagas 2 de 4; nós: o Olho de Matéria, a Têmpera Certa, a Liga Dura, a Batida Firme, a Guarda de Bigorna
+HABILIDADES (3 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **O Ajuste Fino** Aprendiz, 10 de 20 marcas
+BUILD: 1 ponto(s) livre(s); vagas 3 de 4; nós: o Olho de Matéria, a Têmpera Certa, a Liga Dura, a Batida Firme, a Guarda de Bigorna, o Ajuste Fino
 CORPO: Força 65 (+6), Agilidade 45 (+4), Vigor 60 (+6)
 MENTE: Inteligência 48 (+4), Sabedoria 52 (+5), Percepção 50 (+5)
 PRESENÇA: Carisma 47 (+4), Astúcia 42 (+4), Empatia 49 (+4)
@@ -27,7 +27,7 @@ PEDIDO: Fernão confia em você e pede: ir ver como estão as coisas em o pátio
 **O fio** (`fio.py ver`): 2 de 5 camadas · só quem forja uma peça Rara ou melhor lê o que o mestre Constança deixou escrito na obra
 
 ## Aqui
-**Castro Real** · comida no lugar: 28.488 · há cama
+**Castro Real** · comida no lugar: 28.487 · há cama
 Quem está aqui: Fernão (o ferreiro; conserta e vende o que forja), Branca (cura ferida e colhe erva), Danano (aprende o ofício da casa), Rute (da taverna; sabe de tudo o que se conta), Guiomar (cura ferida e colhe erva), Erarina (da guarda de Castro Real), Teresa (caça no ermo e vende o couro), Serafina (caça no ermo e vende o couro), Genoveva (criança da casa), Gruskek (cura ferida e colhe erva), Mateus (mercador; compra e vende, e leva carga pela estrada), Boskul (o mais velho do lugar; sabe das histórias antigas)
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
@@ -38,11 +38,11 @@ Quem está aqui: Fernão (o ferreiro; conserta e vende o que forja), Branca (cur
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Castro Real** · 367 de povo · a loja tem 1.427 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
+**Castro Real** · 367 de povo · a loja tem 1.428 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 28.488 | 0,88 (× 0,88) | 10 por 10 | 5 por 10 |  |
+| comida | 28.487 | 0,88 (× 0,88) | 10 por 10 | 5 por 10 |  |
 | lenha | 3.676 | 0,87 (× 0,87) | 10 por 10 | 5 por 10 |  |
 | carvão | 218 | 2,01 (× 1,01) | 10 por 23 | 11 por 10 |  |
 | sal | 212 | 3,06 (× 1,02) | 10 por 35 | 17 por 10 |  |
@@ -88,13 +88,12 @@ Mão: forja Treinado (108 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: não há · fogo: até o Incomum · bigorna: até o Incomum
 Ferramentas (somam na Lei do Valor): martelo de forja: i0928 martelo de forja Comum, +2 · tenaz: i0929 tenaz Comum, +1
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): fagulha, afinada +1, recobro
-Efeitos por escolher em i0946 Malha de Fenrir (Comum): 2 (`oficio.py efeito i0946` mostra o que cabe)
 Matéria na carga: 2 de metal Comum, 2 de madeira Comum
 
 **Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria e a chance antes de abrir):
 - forjar (a LEI DO VALOR: a soma decide a categoria): escolhe-se a peça e a matéria que entra; os blocos vêm da matéria (Comum 1, Incomum 3, Raro 9); do Épico para cima, a matéria Rara e um núcleo (Épico 27, Único 81, Lendário 243 blocos). A peça sai na maior categoria cuja CD a soma alcança (Comum 22 · Incomum 55 · Raro 80 · Épico 105 · Único 130 · Lendário 155), até o teto (sem núcleo, uma acima da matéria e nunca acima do Raro); abaixo da CD do Comum, a matéria se perde. `oficio.py pede ...` diz a chance de cada categoria.
 - o conserto pago (`oficio.py consertar ITEM pago`): 2% do preço da peça por ponto, em prata inteira (arredonda para cima: um ponto de uma espada Comum custa 1 de prata), e um bloco de espera por peça (a cada 10 pontos ou parte): mandar consertar quatro peças leva quatro blocos
-- ajustar (sob medida): grau 2; de 1 (Comum) a 6 blocos (Lendário) e um teste contra 22 + 6 por categoria
+- ajustar (sob medida): grau 2; de 1 (Comum) a 5 blocos (Lendário) e um teste contra 22 + 6 por categoria
 - jornal: 6 de prata por bloco de bancada a serviço da oficina (paga-se pelo que a mão vale: oficial), até a jornada (2 blocos pagos por dia; hoje: 0) (`oficio.py jornal N`)
 
 ## A magia daqui
@@ -116,11 +115,11 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - para Coval do Vento: 4 blocos; de assalto às vezes
 
 **O que a gente daqui lembra de você:**
-- Fernão (pai/mãe): confia em você (+5); abraça você — é do meu sangue; Fenrir forjou o próprio martelo e a tenaz na bancada dele, as duas obras limpas
+- Fernão (pai/mãe): confia em você (+6); abraça você — é do meu sangue; Fenrir contou a ele o que ouviu de Gruskek e do preço na cabeça; Fenrir forjou o próprio martelo e a tenaz na bancada dele, as duas obras limpas
 - Branca (parente): gosta de você (+2) — é do meu sangue
 - Danano (irmão/irmã): gosta de você (+2); sorri ao ver você — é do meu sangue
 - Gruskek: gosta de você (+1) — Fenrir veio ouvir dela no dia em que Rogrin foi embora
-- Boskul: gosta de você (+1) — Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança
+- Boskul: gosta de você (+2) — Fenrir veio com o pai perguntar do preço na cabeça; Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança
 
 **O ranking da semana 30** (fama e peças): 1. Drastum (385) · 2. Nynena (338) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
 
@@ -140,10 +139,8 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - Dia 200 (de Souto Negro): Vicente conta da história: no ano 1093, começa a guerra dos Dois Rios de 1093: os Astasal contra os Terigar; As Grutas do Vento é saqueada.
 
 ## Perguntas abertas
-1. O PREÇO NA CABEÇA (Dia 204, 8h; 58 de prata). Correu na vila que há prêmio pela cabeça de alguém de Castro Real; ninguém diz de quem. A estrada para Castro Branco ficou mais perigosa nesses dias. O que Fenrir faz?  **a)** procura Erarina, da guarda, e pergunta de quem é o preço (1 bloco, sem dado: a conversa) · **b)** conta a Fernão e a Boskul e ouve o que eles acham (1 bloco) · **c)** não mexe nisso e vai à bancada (a pergunta 2)
-2. A PEÇA RARA (a terceira camada do fio). A mão de Treinado chegou: agora a peça pode passar da matéria. Com matéria Incomum (metal 20, madeira 13 a peça aqui), a soma é 2d20 + 39: Rara 5%, Incomum 66%, Comum 29%. A forja de Ribeira (cidade, +2) seria melhor que a de Fernão (+1), mas fica a 4 blocos de estrada.  **a)** aqui, uma tenaz Incomum (1 metal e 1 madeira Incomum: 33 de prata; se sair Rara, abre a camada; se sair Incomum, é ferramenta melhor) e depois a bancada paga · **b)** aqui, junta prata na bancada (6 por bloco agora) e tenta o martelo de guerra Incomum (3 metal e 1 madeira: 73), a arma que você usaria · **c)** vai a Ribeira da Névoa forjar lá (+1 na soma; 4 blocos de estrada de assalto às vezes, Fenrir sozinho)
-3. A MALHA DE FENRIR (i0946, Comum, vestida com o elmo; Defesa 28 para 25, proteção 1 em tudo): 2 efeitos por escolher. Quais?  **a)** Devolve (10% do dano volta em quem bate de perto) e Robusta (+3 de resistência à carga, +1 de fôlego) · **b)** Temível (quem começa a luta contra você testa a coragem contra 20) e Devolve · **c)** Leve (pede 20 a menos de atributo: a Defesa perdida volta em parte) e Couraça (5% menos de dano de golpe)
-4. OS 2 PONTOS LIVRES DA BUILD (do nível). Onde vão?  **a)** na forja: o Ajuste Fino (nasce Aprendiz) e guarda 1 para o ramo III (a Mão Certa, +1 de soma, 3 pontos) · **b)** no Peso: a Roda Larga (+6% de dano) ou o Calejo (+6% de PV): diga qual · **c)** guarda os 2 para a Mão de Reparo (ramo III da Liga, 3 pontos, nasce Perito) quando vier o próximo
+1. A ESTRADA (Dia 204, 12h; 57 de prata; Defesa 25, cabeça coberta). As ferramentas de Ferord: duas Incomuns (o Martelo de Forja, +3, e a Terceira Tenaz, com prumo) ficaram com o corpo de Filipa em Castro Branco; as outras, na escada da Cripta dos Vericor, onde ele caiu (lá subiram 3 esqueletos). Para onde Fenrir vai?  **a)** Ribeira da Névoa, como disse: compra a matéria Incomum lá e forja a tenaz Incomum na forja da cidade (4 blocos, de assalto às vezes) · **b)** Castro Branco primeiro, atrás das duas ferramentas de Ferord (4 blocos pela estrada PERIGOSA, onde homens armados perguntam por nomes); com elas, a soma sobe uns +3 · **c)** fica em Castro Real mais uns dias na bancada (6 por bloco) e junta prata antes de qualquer estrada
+2. A HORA DE SAIR (se for à estrada): sai hoje à tarde e dorme na outra vila de noite, ou dorme em casa e sai amanhã às 8h?  **a)** sai amanhã cedo, descansado (a estrada de dia) · **b)** sai hoje à tarde (chega à noite)
 
 ## SÓ O MESTRE
 - talento e dom de Fernão: Lerdo em forja, Lerdo em coleta, Prodígio em cura, Lerdo em alquimia, Lerdo em encanto, Lerdo em manha
@@ -173,7 +170,7 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - O Couro Mais Cortado (as feridas graves vividas): Veseleu
 - O Pé Mais Andado (as estradas andadas): Ferord
 - classes: os feitos tortos deste mundo: tres_feras, tres_noites, sem_mestre, tres_covas, coracao_serpe, fome_longa, noite_escura, mil_blocos, peste_vivida, mentira_reino, morte_volta, sangue_dado
-- classes: pedidos selados perto de abrir: Branca (2: visita), Danano (2: recado)
+- classes: pedidos selados perto de abrir: Boskul (2: visita), Branca (2: visita), Danano (2: recado)
 - o fio: o mestre Constança · erro guerra · o inimigo Iria (1/1), relógio 3/6 · a próxima chave: feito
 - no chão em Castro Real (soltas; quem fica com elas entra por evento): i0656 Lança de Sara · i0657 Malha de Sara
 - o estado está inteiro.

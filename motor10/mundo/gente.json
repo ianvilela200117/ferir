@@ -6898,6 +6898,12 @@
     "de": "eu_2",
     "o_que": "Fenrir forjou o próprio martelo e a tenaz na bancada dele, as duas obras limpas",
     "peso": 1
+   },
+   {
+    "dia": 204,
+    "de": "eu_2",
+    "o_que": "Fenrir contou a ele o que ouviu de Gruskek e do preço na cabeça",
+    "peso": 1
    }
   ],
   "classe": {
@@ -6913,9 +6919,9 @@
   },
   "afeto": {
    "eu_2": {
-    "a": 80,
+    "a": 86,
     "r": 0,
-    "da": 184
+    "da": 204
    }
   },
   "treino_at": {
@@ -8224,13 +8230,19 @@
     "de": "eu_2",
     "o_que": "Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança",
     "peso": 1
+   },
+   {
+    "dia": 204,
+    "de": "eu_2",
+    "o_que": "Fenrir veio com o pai perguntar do preço na cabeça",
+    "peso": 1
    }
   ],
   "afeto": {
    "eu_2": {
-    "a": 6,
+    "a": 12,
     "r": 0,
-    "da": 184
+    "da": 204
    }
   }
  },
@@ -22419,10 +22431,10 @@
    "martelo": 40,
    "comércio": 1
   },
-  "moedas": 58,
+  "moedas": 57,
   "corpo": {
-   "fome": 3,
-   "sono": 1,
+   "fome": 0,
+   "sono": 2,
    "cansaco": 0
   },
   "pv": 121,
@@ -22508,7 +22520,8 @@
    "forja_tempera",
    "forja_dura",
    "peso_batida",
-   "peso_bigorna"
+   "peso_bigorna",
+   "forja_ajuste"
   ],
   "habilidades": {
    "tempera_certa": {
@@ -22526,6 +22539,14 @@
     "desde": 184,
     "dia_grau": null,
     "feitos": []
+   },
+   "ajuste_fino": {
+    "grau": 1,
+    "marcas": 10,
+    "origem": "arvore",
+    "desde": 204,
+    "dia_grau": null,
+    "feitos": []
    }
   },
   "treino_at": {
@@ -22533,7 +22554,7 @@
    "Vigor": 58,
    "Percepção": 59,
    "Afinidade": 4,
-   "Inteligência": 8,
+   "Inteligência": 12,
    "Carisma": 1,
    "Astúcia": 1
   },

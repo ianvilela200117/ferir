@@ -310,7 +310,7 @@
   "tipo": "vila",
   "cama": true,
   "estoque": {
-   "comida": 28488,
+   "comida": 28487,
    "lenha": 3676,
    "carvão": 218,
    "sal": 212,
@@ -327,7 +327,7 @@
    "osso:1": 2,
    "madeira:1": 41,
    "erva:1": 21,
-   "prata": 1427,
+   "prata": 1428,
    "cura:0": 0,
    "antídoto:0": 0,
    "mana:0": 1,
