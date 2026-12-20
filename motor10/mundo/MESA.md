@@ -1,8 +1,8 @@
-# MESA · turno 57 · Dia 184, noite (20h) · outono
+# MESA · turno 58 · Dia 190, manhã (8h) · outono
 
 ## Você
-**Fenrir**, nível 5 · PV 121/121 · 26 de prata · em Castro Real
-Corpo: sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0)
+**Fenrir**, nível 5 · PV 121/121 · 41 de prata · em Castro Real
+Corpo: sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0)
 ```
 Fenrir (nível 5, mão de Iniciante) · PV 121/121 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
   Martelo de Fenrir: acerto +1,5 · 1d10 × 1 (impacto), força × 1,18 · 3 de fôlego por golpe
@@ -10,7 +10,7 @@ Fenrir (nível 5, mão de Iniciante) · PV 121/121 · fôlego 12 · 2 ações (a
 ```
 Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0926 Martelo de Fenrir (Comum, 10/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · EM USO, no corpo · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · efeitos por escolher: 2 (`oficio.py efeito i0929` mostra o que cabe)
 Carga: 1 de metal Comum
-Treino: forja: 52 blocos (Iniciante) · martelo: 40 blocos (Iniciante)
+Treino: forja: 67 blocos (Iniciante) · martelo: 40 blocos (Iniciante)
 Do povo dos humanos, 17 anos: a medida de todos.
 HABILIDADES (2 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas
 BUILD: 0 ponto(s) livre(s); vagas 2 de 4; nós: o Olho de Matéria, a Têmpera Certa, a Liga Dura, a Batida Firme, a Guarda de Bigorna
@@ -18,43 +18,43 @@ CORPO: Força 65 (+6), Agilidade 45 (+4), Vigor 60 (+6)
 MENTE: Inteligência 48 (+4), Sabedoria 52 (+5), Percepção 50 (+5)
 PRESENÇA: Carisma 47 (+4), Astúcia 42 (+4), Empatia 49 (+4)
 ESPÍRITO: Vontade 50 (+5), Sorte 52 (+5), Afinidade 70 (+7)
-NÍVEL 5 · 20 de 100 de experiência (hoje 20 de 100) · ordem do par: nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)
+NÍVEL 5 · 20 de 100 de experiência (hoje 0 de 100) · ordem do par: nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)
 OFERTA DE CLASSE: o Malhador (Comum) · `classe.py ver` diz o que dá, custa e deixa · `classe.py aceita malhador` ou `recusa malhador`
 PISTA: Erarina fala do Guarda-Linha (Comum): «30 dias de guarda ou 5 lutas defendendo um lugar de povo ou 8 lutas de verdade vencidas»
 **O fio** (`fio.py ver`): 2 de 5 camadas · só quem forja uma peça Rara ou melhor lê o que o mestre Constança deixou escrito na obra
 
 ## Aqui
-**Castro Real** · comida no lugar: 17.887 · há cama
+**Castro Real** · comida no lugar: 21.539 · há cama
 Quem está aqui: Fernão (o ferreiro; conserta e vende o que forja), Branca (cura ferida e colhe erva), Danano (aprende o ofício da casa), Rute (da taverna; sabe de tudo o que se conta), Guiomar (cura ferida e colhe erva), Erarina (da guarda de Castro Real), Teresa (caça no ermo e vende o couro), Serafina (caça no ermo e vende o couro), Genoveva (criança da casa), Gruskek (cura ferida e colhe erva), Rogrin (aprende o ofício da casa), Mateus (mercador; compra e vende, e leva carga pela estrada), Boskul (o mais velho do lugar; sabe das histórias antigas)
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 185, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 190, noite (20h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Castro Real** · 367 de povo · a loja tem 1.435 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
+**Castro Real** · 367 de povo · a loja tem 1.511 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 17.887 | 1,11 (× 1,11) | 10 por 13 | 6 por 10 |  |
-| lenha | 3.952 | 0,83 (× 0,83) | 10 por 10 | 4 por 10 |  |
-| carvão | 220 | 2,00 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| sal | 213 | 3,05 (× 1,02) | 10 por 34 | 17 por 10 |  |
-| pano | 102 | 5,19 (× 1,04) | 1 por 6 | 3 por 1 |  |
+| comida | 21.539 | 1,01 (× 1,01) | 10 por 12 | 6 por 10 |  |
+| lenha | 3.864 | 0,84 (× 0,84) | 10 por 10 | 5 por 10 |  |
+| carvão | 218 | 2,01 (× 1,01) | 10 por 23 | 11 por 10 |  |
+| sal | 217 | 3,02 (× 1,01) | 10 por 34 | 17 por 10 |  |
+| pano | 103 | 5,17 (× 1,03) | 1 por 6 | 3 por 1 |  |
 | remédio | 51 | 8,31 (× 1,04) | 1 por 10 | 4 por 1 |  |
-| ferramenta | 53 | 12,23 (× 1,02) | 1 por 14 | 7 por 1 |  |
-| metal Comum | 104 | 3,09 (× 1,03) | 10 por 35 | 17 por 10 | 1 |
+| ferramenta | 54 | 12,12 (× 1,01) | 1 por 14 | 7 por 1 |  |
+| metal Comum | 69 | 3,79 (× 1,26) | 10 por 44 | 21 por 10 | 1 |
 | couro Comum | 108 | 2,02 (× 1,01) | 10 por 23 | 11 por 10 |  |
-| osso Comum | 60 | 0,96 (× 0,96) | 10 por 12 | 5 por 10 |  |
-| madeira Comum | 216 | 2,02 (× 1,01) | 10 por 23 | 11 por 10 |  |
-| erva Comum | 111 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| metal Incomum | 17 | 18,70 (× 1,04) | 1 por 21 | 10 por 1 |  |
-| couro Incomum | 21 | 11,22 (× 0,93) | 1 por 13 | 6 por 1 |  |
+| osso Comum | 59 | 0,97 (× 0,97) | 10 por 12 | 5 por 10 |  |
+| madeira Comum | 218 | 2,01 (× 1,01) | 10 por 23 | 11 por 10 |  |
+| erva Comum | 112 | 1,98 (× 0,99) | 10 por 23 | 11 por 10 |  |
+| metal Incomum | 18 | 18,17 (× 1,01) | 1 por 21 | 10 por 1 |  |
+| couro Incomum | 23 | 10,72 (× 0,89) | 1 por 12 | 6 por 1 |  |
 | osso Incomum | 3 | 10,49 (× 1,75) | 1 por 13 | 5 por 1 |  |
-| madeira Incomum | 35 | 12,29 (× 1,02) | 1 por 14 | 7 por 1 |  |
+| madeira Incomum | 36 | 12,12 (× 1,01) | 1 por 14 | 7 por 1 |  |
 | erva Incomum | 17 | 12,47 (× 1,04) | 1 por 14 | 7 por 1 |  |
 
 **A magia** (as poções até a Rara; a água benta; a peçonha):
@@ -63,9 +63,9 @@ Quem está aqui: Fernão (o ferreiro; conserta e vende o que forja), Branca (cur
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de fúria Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
-| água benta | 15 | 1,82 (× 0,61) | 10 por 26 | 9 por 10 |  |
+| água benta | 16 | 1,76 (× 0,59) | 10 por 25 | 9 por 10 |  |
 
-**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 10 peças Comuns além das 16 que ela quer ter e 2 peças Incomuns além das 4 que ela quer ter:
+**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 11 peças Comuns além das 16 que ela quer ter e 2 peças Incomuns além das 4 que ela quer ter:
 - novas, a 8 de prata cada (Comum): i0154 elmo de couro Comum · i0156 elmo de malha Comum
 - novas, a 10 de prata cada (Comum): i0147 adaga Comum · i0162 amuleto Comum · i0163 amuleto Comum · i0854 adaga Comum · i0906 adaga Comum
 - novas, a 30 de prata cada (Comum): i0148 espada Comum · i0149 maça Comum · i0150 machado Comum · i0151 lança Comum · i0152 arco Comum · i0153 armadura de couro Comum · i0155 armadura de malha Comum · i0157 escudo Comum · i0164 varinha Comum · i0165 símbolo Comum · i0166 Cartilha do arcano · i0675 lança Comum · i0681 espada Comum · i0750 espada Comum · e mais 4
@@ -73,6 +73,7 @@ Quem está aqui: Fernão (o ferreiro; conserta e vende o que forja), Branca (cur
 - novas, a 180 de prata cada (Incomum): i0158 espada Incomum · i0159 lança Incomum · i0160 armadura de couro Incomum · i0161 escudo Incomum
 - novas, a 240 de prata cada (Incomum): i0901 Besta de Ferord
 - novas, a 300 de prata cada (Incomum): i0892 Montante de Ferord
+- i0934 espada Comum (5/10): 27 de prata
 
 **As suas peças** (o que a loja paga: 40% do valor; 20% a menos por peça igual que ela já tem, e por peça da mesma categoria além das que quer ter; a que está em uso não se vende sem guardar): i0926 Martelo de Fenrir (Comum, 10/10) EM USO: 1 · i0927 Couro de Fenrir (Comum, 10/10) EM USO: 0
 
@@ -80,7 +81,7 @@ Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM 
 
 ## A oficina
 **Castro Real:** forja de vila (+1) · conserta, pago, até o Raro
-Mão: forja Iniciante (52 blocos de bancada; Treinado aos 150)
+Mão: forja Iniciante (67 blocos de bancada; Treinado aos 150)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: não há · fogo: até o Incomum · bigorna: até o Incomum
 Ferramentas (somam na Lei do Valor): martelo de forja: i0928 martelo de forja Comum, +2 · tenaz: i0929 tenaz Comum, +1
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): fagulha, afinada +1
@@ -117,26 +118,26 @@ De outros povos, aqui: Gruskek (do povo dos anões), Rogrin (do povo dos anões)
 - Danano (irmão/irmã): gosta de você (+2); sorri ao ver você — é do meu sangue
 - Boskul: gosta de você (+1) — Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança
 
-**O ranking da semana 27** (fama e peças): 1. Drastum (385) · 2. Nynena (338) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
+**O ranking da semana 28** (fama e peças): 1. Drastum (385) · 2. Nynena (337) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
+- f12 · luzes nas ruínas de noite em Penha das Rosas
 - f15 · os recrutadores levam os moços em Vale do Corvo
 - f08 · a guilda junta gente em Penha das Rosas (chegou ao fim)
 - f05 · a casa junta aliados em Pedra Verde (chegou ao fim)
 - f07 · gente some de noite em Vale do Corvo (barrada)
-- f12 · luzes nas ruínas de noite em Penha das Rosas
 
 **Notícias que chegaram aqui** (as mais novas):
-- Dia 184 (de Castro Branco): dizem que Ferord é agora O Pé Mais Andado (as estradas andadas: 9)
-- Dia 181 (de Coval do Vento): Drastum cumpriu a missão de Coval do Vento: matar 3 lobos no Souto das Águas
-- Dia 181 (de Castro Branco): Nynena cumpriu a missão de Castro Branco: matar 3 ursos nas Grutas do Vento
-- Dia 180 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 1194, começa a guerra do Trigo de 1194: os Orirena contra os Astolan; Vale do Corvo é saqueado.
-- Dia 178 (de Penha das Rosas): Jorarino, aventureiro, a Liga do Sino Rachado, morreu no pórtico (descendo das Ruínas do Urso)
-- Dia 178 (de Penha das Rosas): Quirino, aventureiro, a Liga do Sino Rachado, morreu no pórtico (descendo das Ruínas do Urso)
+- Dia 190: Alguém compra todo o metal da praça em Castro Real (34 de metal sai de Castro Real)
+- Dia 187 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 706, morre Mécia (de febre); Graça assume a casa dos Astolan.
+- Dia 186 (de Várzea Brava): dizem que Veseleu é agora O Couro Mais Cortado (as feridas graves vividas: 1)
+- Dia 186 (de Pedra Verde): Celinia conta da história: no ano 1097, acaba a guerra dos Dois Rios de 1093: vencem os Astasal.
+- Dia 185 (de Penha das Rosas): Os bichos fogem do mato em Penha das Rosas
+- Dia 185 (de Vale do Corvo): As estradas fecham para o exército em Vale do Corvo
 
 ## Perguntas abertas
 1. A TENAZ (i0929, Comum, a soma 76): 2 efeitos por escolher. A afinada do martelo conta uma vez por obra (uma segunda afinada não soma). Quais?  **a)** fagulha e recobro (a obra perdida devolve metade da matéria) · **b)** afinada e fagulha (a receita velha, igual ao martelo) · **c)** fagulha e sinete
-2. O QUE VEM (Dia 184, noite; 26 de prata; 1 de metal na carga). A terceira camada do fio pede uma peça Rara: a mão de Treinado (150 blocos de bancada; você tem 52) e matéria Incomum (metal a 21 a peça aqui). A bigorna de Constança jaz na Cripta dos Miraves, ao lado de Várzea da Névoa (4 blocos; mortos andam nela).  **a)** a jornada na forja de Fernão por uns dias (2 blocos pagos e o treino da forja no terceiro), até um teto de dias que você diz · **b)** vai a Várzea da Névoa olhar a cripta de fora e ouvir o que se diz dela (estrada de assalto às vezes) · **c)** compra metal e madeira Comum e forja peças para vender (a loja daqui está farta de Comuns)
+2. O METAL SUMIU (Dia 190, 8h; 41 de prata). Alguém levou 34 de metal da praça de Castro Real de uma vez; o metal Comum subiu (10 por 44). A sua forja está em 67 de 150 blocos.  **a)** segue a jornada na bancada de Fernão (o teto: o Dia que você disser; sem dizer, o Mestre para no Dia 197) · **b)** pergunta na praça e na taverna quem comprou o metal (Mateus, Rute; 1 bloco, sem dado: a conversa) e depois a bancada · **c)** compra já o metal que sobrou para as obras de venda, antes que suba mais (10 por 44)
 
 ## SÓ O MESTRE
 - talento e dom de Fernão: Lerdo em forja, Lerdo em coleta, Prodígio em cura, Lerdo em alquimia, Lerdo em encanto, Lerdo em manha
@@ -158,15 +159,15 @@ De outros povos, aqui: Gruskek (do povo dos anões), Rogrin (do povo dos anões)
 - a Fome da Serra (dragão ancião da serra, grau S) na câmara do tesouro: PV 1337 de 1337 · dorme até o Dia 421 (vigília 31, mais 2 por punhado; 0 tirados neste sono) · o tesouro: 1718 de prata; as peças: O Bordão da Serra e o Livro da Chuva de Brasa · sem vila (caça no ermo) (`dragoes.py covil covil_dos_sinos_3`)
 - os salteadores nas estradas daqui: a estrada de Ribeira da Névoa a Castro Real: 0; a estrada de Castro Real a Castro Branco: 0; a estrada de Várzea da Névoa a Castro Real: 0; a estrada de Castro Real a Coval do Vento: 0
 - os laços: os amigos do peito: Fernão
-- as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 3) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 6, desfecho) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2, barrada) · f08 a corrida da Liga do Sino Rachado (passo 6, desfecho) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 5) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 2) · f13 Fome da Serra, o que dorme (passo 0) · f14 o herdeiro do erro (passo 0) · f15 a guerra dos Astolan (passo 2) · f16 o herdeiro do erro (passo 0)
+- as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 3) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 6, desfecho) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2, barrada) · f08 a corrida da Liga do Sino Rachado (passo 6, desfecho) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 5) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 2) · f13 Fome da Serra, o que dorme (passo 0) · f14 o herdeiro do erro (passo 0) · f15 a guerra dos Astolan (passo 2) · f16 o herdeiro do erro (passo 1)
 - a pauta do diretor (o que pode entrar em cena hoje): a falta de sal de Castro Branco (passo 5, a 1 estrada(s) daqui) · a horda da toca do Souto das Águas (passo 3, a 2 estrada(s) daqui) · a guerra dos Astolan (passo 2, a 2 estrada(s) daqui, andou nesta semana)
-- dois fatos que não tocam o personagem (para a cena): dizem que Veseleu é agora O Couro Mais Cortado (as feridas graves vividas: 1) · Ferord morreu; ficam Berareu (parente)
+- dois fatos que não tocam o personagem (para a cena): Alguém compra todo o metal da praça em Castro Real (34 de metal sai de Castro Real)
 - habilidades da gente do mundo (as mais altas): Aemine: o Corte Fundo P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Aerion: a Mana Curta P 80m, a Mira Firme Ap 10m, o Pé de Lebre Ap 10m · Alba: a Riposta P 80m · Drastum: a Teima P 80m, o Tranco de Luta P 80m, a Riposta Ad 30m · Ernesto: a Mão no Rito P 80m, o Golpe de Voto P 80m, o Penhor P 80m · Mushag: o Manter à Distância P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Nynena: o Tranco de Luta P 80m, a Sanha P 80m · Simão: a Mão de Reparo P 80m, a Têmpera Certa P 80m, o Risco do Talho P 80m (ao todo, 140 pessoas com habilidade)
 - os feitos primeiros deste mundo (a semente): O que o Ferro Não Matou (aberto), O Fogo Guardado (de Ferord), O Laço de Núcleo (de Louorina), As Mãos que Puxam (aberto), O Nome de Praça (aberto), O Punho de Malho (aberto), O que Voltou do Fundo (aberto) (o que cada aberto pede: `dons.py mestre`)
 - O Couro Mais Cortado (as feridas graves vividas): Veseleu
 - O Pé Mais Andado (as estradas andadas): Ferord
 - classes: os feitos tortos deste mundo: tres_feras, tres_noites, sem_mestre, tres_covas, coracao_serpe, fome_longa, noite_escura, mil_blocos, peste_vivida, mentira_reino, morte_volta, sangue_dado
 - classes: pedidos selados perto de abrir: Branca (2: visita), Danano (2: recado)
-- o fio: o mestre Constança · erro guerra · o inimigo Iria (1/1), relógio 0/6 · a próxima chave: feito
+- o fio: o mestre Constança · erro guerra · o inimigo Iria (1/1), relógio 1/6 · a próxima chave: feito
 - no chão em Castro Real (soltas; quem fica com elas entra por evento): i0656 Lança de Sara · i0657 Malha de Sara
 - o estado está inteiro.

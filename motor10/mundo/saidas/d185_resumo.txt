@@ -1,0 +1,10 @@
+início: Dia 187 · 32 de prata · forja 58 · metal Incomum (1.04, 17)
+Dia 187: prata 32 → 35 · forja 61 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.04, 17)
+Dia 188: prata 35 → 38 · forja 64 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+Dia 189: prata 38 → 41 · forja 67 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+    notícia: - Dia 190: Alguém compra todo o metal da praça em Castro Real (34 de metal sai de Castro Real)
+    evento em Castro Real: forjar: Fernão escolhe o efeito de espada Comum: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))
+    evento em Castro Real: forjar: Fernão escolhe o efeito de espada Comum: Perfura: contra armadura de categoria maior, a proteção conta ×0,8 (nunca abaixo de um terço) (cheio: o número da categoria de cima) (o jeito do tranco (derrubar, atordoar, medo))
+    (só o Mestre) frente: a frente f16 (o herdeiro do erro) anda ao passo 1: alguém compra todo o metal da praça
+    (só o Mestre) a frente f16 foi do passo 0 ao 1
+PAROU: notícia que toca Ferord: - Dia 190: Alguém compra todo o metal da praça em Castro Real (34 de metal sai de Castro Real)

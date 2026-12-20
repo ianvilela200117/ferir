@@ -1,10 +1,10 @@
 {
- "n": 57,
+ "n": 58,
  "aberto": {
-  "dia": 184,
-  "bloco": 5
+  "dia": 190,
+  "bloco": 2
  },
- "evento0": 14773,
+ "evento0": 15232,
  "dados": [],
  "lutas": [],
  "perguntas": [
@@ -19,11 +19,11 @@
   },
   {
    "n": 2,
-   "texto": "O QUE VEM (Dia 184, noite; 26 de prata; 1 de metal na carga). A terceira camada do fio pede uma peça Rara: a mão de Treinado (150 blocos de bancada; você tem 52) e matéria Incomum (metal a 21 a peça aqui). A bigorna de Constança jaz na Cripta dos Miraves, ao lado de Várzea da Névoa (4 blocos; mortos andam nela).",
+   "texto": "O METAL SUMIU (Dia 190, 8h; 41 de prata). Alguém levou 34 de metal da praça de Castro Real de uma vez; o metal Comum subiu (10 por 44). A sua forja está em 67 de 150 blocos.",
    "opcoes": {
-    "a": "a jornada na forja de Fernão por uns dias (2 blocos pagos e o treino da forja no terceiro), até um teto de dias que você diz",
-    "b": "vai a Várzea da Névoa olhar a cripta de fora e ouvir o que se diz dela (estrada de assalto às vezes)",
-    "c": "compra metal e madeira Comum e forja peças para vender (a loja daqui está farta de Comuns)"
+    "a": "segue a jornada na bancada de Fernão (o teto: o Dia que você disser; sem dizer, o Mestre para no Dia 197)",
+    "b": "pergunta na praça e na taverna quem comprou o metal (Mateus, Rute; 1 bloco, sem dado: a conversa) e depois a bancada",
+    "c": "compra já o metal que sobrou para as obras de venda, antes que suba mais (10 por 44)"
    }
   }
  ],

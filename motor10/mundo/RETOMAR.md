@@ -1,26 +1,33 @@
-# RETOMAR · depois do turno 56
+# RETOMAR · depois do turno 57
 
-**Agora:** Dia 184, noite (20h) · outono · Fenrir em Castro Real · PV 121/121 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 26 de prata
+**Agora:** Dia 190, manhã (8h) · outono · Fenrir em Castro Real · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 41 de prata
 
-**O que houve no turno 56:** Turno 56 (Dia 184): o martelo de forja leva afinada e fagulha; Fenrir toma a Batida Firme e a Guarda de Bigorna; acha o rastro de Constança em Castro Real (27 contra 24): a bigorna dela jaz na Cripta dos Miraves; forja a tenaz (outro 20, soma 76, Comum com 2 efeitos)
+**O que houve no turno 57:** Turno 57 (Dias 185-190): Fenrir serve na bancada de Fernão (forja 52 a 67 blocos, 26 a 41 de prata); Fernão forja uma espada Comum; no Dia 190 alguém compra todo o metal da praça de Castro Real
 
-**Respondido:** O MARTELO DE FORJA (i0928, Comum, +1 na soma): 2 efeitos por escolher. Quais? → afinada (+1 no total, uma vez por obra) e fagulha (o 19 dá efeito como o 20): a receita velha da casa · O DIA 184 (alvorada, 28 de prata; na carga 2 de metal e 1 de madeira Comum). O que Fenrir faz? → as duas: o rastro de manhã, a tenaz à tarde, e a noite em casa · OS 2 PONTOS DO PESO (só servem na árvore do Peso, a luta com martelo). Onde? → a Batida Firme (+1 de acerto) e a Guarda de Bigorna (nasce Aprendiz, ocupa vaga)
+**Respondido:** O QUE VEM (Dia 184, noite; 26 de prata; 1 de metal na carga). A terceira camada do fio pede uma peça Rara: a mão de Treinado (150 blocos de bancada; você tem 52) e matéria Incomum (metal a 21 a peça aqui). A bigorna de Constança jaz na Cripta dos Miraves, ao lado de Várzea da Névoa (4 blocos; mortos andam nela). → a jornada na forja de Fernão por uns dias (2 blocos pagos e o treino da forja no terceiro), até um teto de dias que você diz
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 184, alvorada: Fenrir escolhe o efeito de martelo de forja Comum: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)
-- Dia 184, alvorada: Fenrir escolhe o efeito de martelo de forja Comum: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)
-- Dia 184, alvorada: Fenrir toma a Batida Firme
-- Dia 184, alvorada: Fenrir toma a Guarda de Bigorna
-- Dia 184, a rotina: Fenrir espera · Fenrir come em Castro Real (× 2) · Fenrir dorme (na cama)
-- Dia 184, manhã: Fenrir procura o que o sangue deixou em Castro Real
-- Dia 184, tarde: Fenrir abre a obra: tenaz Comum; entram 1 de metal Comum, 1 de madeira Comum
-- Dia 184, tarde: Fenrir trabalha na obra: tenaz Comum
-- Dia 184, entardecer: Fenrir forja tenaz Comum: soma 76, a peça sai Comum; a Comum é o teto desta obra e a soma passou da CD trancada (Incomum 55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum
-- Dia 184, noite: Fernão lembra: Fenrir forjou o próprio martelo e a tenaz na bancada dele, as duas obras limpas
+- Dia 184, a rotina: Fenrir descansa
+- Dia 185, a rotina: Fenrir descansa (× 2) · Fenrir come em Castro Real · Fenrir paga a cama · Fenrir dorme (na cama)
+- Dia 185, manhã a entardecer: Fenrir serve na bancada da oficina (aprendiz) (× 3)
+- Dia 186, a rotina: Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Castro Real · Fenrir paga a cama
+- Dia 186, manhã a entardecer: Fenrir serve na bancada da oficina (aprendiz) (× 3)
+- Dia 187, a rotina: Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Castro Real · Fenrir paga a cama
+- Dia 187, manhã a entardecer: Fenrir serve na bancada da oficina (aprendiz) (× 3)
+- Dia 188, a rotina: Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Castro Real · Fenrir paga a cama
+- Dia 188, manhã a entardecer: Fenrir serve na bancada da oficina (aprendiz) (× 3)
+- Dia 189, madrugada: a missão m0056 sai do quadro
+- Dia 189, a rotina: Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Castro Real · Fenrir paga a cama
+- Dia 189, manhã a entardecer: Fenrir serve na bancada da oficina (aprendiz) (× 3)
+- Dia 190, madrugada: Fernão escolhe o efeito de espada Comum: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))
+- Dia 190, madrugada: Fernão escolhe o efeito de espada Comum: Perfura: contra armadura de categoria maior, a proteção conta ×0,8 (nunca abaixo de um terço) (cheio: o número da categoria de cima) (o jeito do tranco (derrubar, atordoar, medo))
+- Dia 190, madrugada: a missão m0051 sai do quadro
+- Dia 190, a rotina: Fenrir dorme (na cama) · Fenrir descansa
+- Dia 190, manhã: Mateus lembra: Fenrir é o filho dos Neiva, que serve na bancada do pai
 
 ## PERGUNTAS ABERTAS
 1. A TENAZ (i0929, Comum, a soma 76): 2 efeitos por escolher. A afinada do martelo conta uma vez por obra (uma segunda afinada não soma). Quais?  **a)** fagulha e recobro (a obra perdida devolve metade da matéria) · **b)** afinada e fagulha (a receita velha, igual ao martelo) · **c)** fagulha e sinete
-2. O QUE VEM (Dia 184, noite; 26 de prata; 1 de metal na carga). A terceira camada do fio pede uma peça Rara: a mão de Treinado (150 blocos de bancada; você tem 52) e matéria Incomum (metal a 21 a peça aqui). A bigorna de Constança jaz na Cripta dos Miraves, ao lado de Várzea da Névoa (4 blocos; mortos andam nela).  **a)** a jornada na forja de Fernão por uns dias (2 blocos pagos e o treino da forja no terceiro), até um teto de dias que você diz · **b)** vai a Várzea da Névoa olhar a cripta de fora e ouvir o que se diz dela (estrada de assalto às vezes) · **c)** compra metal e madeira Comum e forja peças para vender (a loja daqui está farta de Comuns)
+2. O METAL SUMIU (Dia 190, 8h; 41 de prata). Alguém levou 34 de metal da praça de Castro Real de uma vez; o metal Comum subiu (10 por 44). A sua forja está em 67 de 150 blocos.  **a)** segue a jornada na bancada de Fernão (o teto: o Dia que você disser; sem dizer, o Mestre para no Dia 197) · **b)** pergunta na praça e na taverna quem comprou o metal (Mateus, Rute; 1 bloco, sem dado: a conversa) e depois a bancada · **c)** compra já o metal que sobrou para as obras de venda, antes que suba mais (10 por 44)
 
 ## SÓ O MESTRE
-- Turno 56 (Dia 184): o fio na camada 2 (a bigorna na Cripta dos Miraves, vizinha de Várzea da Névoa; vagantes: 1 corpo-seco, 2 esqueletos; porta de ferro trancada entre a sala 2 e a 3); a camada 3 é forjar Rara (a porta do degrau: mão de Treinado). Duas ferramentas Comuns: o martelo i0928 (afinada, fagulha; +2) e a tenaz i0929 (2 efeitos por escolher: a pergunta 1). O inimigo Iria (Ribeira) segue oculto; relógio f16.
+- Turno 57 (Dias 185-190): a jornada (2 pagos e 1 sem paga por dia; o condutor saidas/rotina_castro185_condutor.py.txt, o log saidas/d185_castro.txt; o id de Fenrir é eu_2, estado.eu(E)). Parou no Dia 190: a frente f16 (o herdeiro do erro, Iria, de Ribeira da Névoa) andou ao passo 1: alguém compra todo o metal da praça. O jogador vê só o efeito; o rastro dado na cena: um carreteiro de fora, a carroça para o lado da estrada de Ribeira, pago em prata velha. O nome do inimigo só depois da terceira camada. A tenaz i0929 segue com 2 efeitos por escolher (pergunta 1; o jogador perguntou o que é o sinete).
