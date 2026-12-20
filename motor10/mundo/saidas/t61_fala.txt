@@ -1,0 +1,24 @@
+== fernao
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma +6 da opinião de Fernão, contra 26 (22 + 6 por degrau + metade da Vontade de Fernão, −4 do jeito manso)
+  a chance: passa 74% (bem 48%, com um preço 26%) · não 26% · nunca ofende (manso)
+  (a conta foi à mesa: o jogador decide; o dado só rola com o pedido dito assim, neste bloco)
+== danano
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma +2 da opinião de Danano, contra 26 (22 + 6 por degrau + metade da Vontade de Danano, −4 do jeito manso)
+  a chance: passa 57% (bem 32%, com um preço 25%) · não 43% · nunca ofende (manso)
+  (a conta foi à mesa: o jogador decide; o dado só rola com o pedido dito assim, neste bloco)
+== erarina
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Erarina, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+  (a conta foi à mesa: o jogador decide; o dado só rola com o pedido dito assim, neste bloco)
+== teresa
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Teresa, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+  (a conta foi à mesa: o jogador decide; o dado só rola com o pedido dito assim, neste bloco)
+== serafina
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Serafina, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+  (a conta foi à mesa: o jogador decide; o dado só rola com o pedido dito assim, neste bloco)
+== boskul
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma +2 da opinião de Boskul, contra 26 (22 + 6 por degrau + metade da Vontade de Boskul, −4 do jeito manso)
+  a chance: passa 57% (bem 32%, com um preço 25%) · não 43% · nunca ofende (manso)
+  (a conta foi à mesa: o jogador decide; o dado só rola com o pedido dito assim, neste bloco)

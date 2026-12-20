@@ -4850,7 +4850,7 @@
    "paga": 21,
    "prazo": 204,
    "frente": "f15",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 190,
    "cat": 2,
@@ -10562,6 +10562,14 @@
     "pedra_verde": [
      204,
      4
+    ],
+    "ponte_da_cruz": [
+     205,
+     5
+    ],
+    "ribeira_do_lobo": [
+     205,
+     5
     ]
    },
    "janela": false
@@ -10578,6 +10586,22 @@
     "castro_real": [
      204,
      0
+    ],
+    "ribeira_da_nevoa": [
+     205,
+     1
+    ],
+    "castro_branco": [
+     205,
+     1
+    ],
+    "varzea_da_nevoa": [
+     205,
+     1
+    ],
+    "coval_do_vento": [
+     205,
+     1
     ]
    },
    "janela": false
@@ -10594,6 +10618,18 @@
     "castro_do_sal": [
      204,
      0
+    ],
+    "pedra_velha": [
+     205,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     205,
+     1
+    ],
+    "pedra_verde": [
+     205,
+     1
     ]
    },
    "janela": false
@@ -10610,6 +10646,14 @@
     "castro_branco": [
      204,
      0
+    ],
+    "ribeira_da_nevoa": [
+     205,
+     1
+    ],
+    "castro_real": [
+     205,
+     1
     ]
    },
    "janela": false
@@ -10626,6 +10670,22 @@
     "ponte_da_cruz": [
      204,
      0
+    ],
+    "ermida_verde": [
+     205,
+     1
+    ],
+    "pedra_verde": [
+     205,
+     1
+    ],
+    "varzea_brava": [
+     205,
+     1
+    ],
+    "souto_negro": [
+     205,
+     1
     ]
    },
    "janela": false
@@ -10642,6 +10702,10 @@
     "pinhal_do_ferro": [
      204,
      0
+    ],
+    "ribeira_do_lobo": [
+     205,
+     1
     ]
    },
    "janela": false
@@ -10659,6 +10723,22 @@
     "castro_real": [
      204,
      0
+    ],
+    "ribeira_da_nevoa": [
+     205,
+     1
+    ],
+    "castro_branco": [
+     205,
+     1
+    ],
+    "varzea_da_nevoa": [
+     205,
+     1
+    ],
+    "coval_do_vento": [
+     205,
+     1
     ]
    },
    "janela": false
@@ -10676,6 +10756,18 @@
     "coval_do_vento": [
      204,
      0
+    ],
+    "penha_das_rosas": [
+     205,
+     1
+    ],
+    "varzea_da_nevoa": [
+     205,
+     1
+    ],
+    "castro_real": [
+     205,
+     1
     ]
    },
    "janela": false

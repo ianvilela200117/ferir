@@ -22413,7 +22413,7 @@
    "Agilidade": 45,
    "Vigor": 60,
    "Vontade": 50,
-   "Percepção": 50,
+   "Percepção": 51,
    "Afinidade": 70,
    "Inteligência": 48,
    "Sabedoria": 52,
@@ -22427,14 +22427,14 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 108,
+   "forja": 110,
    "martelo": 40,
    "comércio": 1
   },
-  "moedas": 57,
+  "moedas": 66,
   "corpo": {
-   "fome": 0,
-   "sono": 2,
+   "fome": 2,
+   "sono": 0,
    "cansaco": 0
   },
   "pv": 121,
@@ -22458,17 +22458,17 @@
      "segunda": false
     }
    },
-   "pesados_dia": 203,
-   "pesados": 3,
+   "pesados_dia": 204,
+   "pesados": 2,
    "xp_dia": [
     201,
     40
    ],
    "cama": {
-    "ate": 1223,
+    "ate": 1229,
     "onde": "castro_real"
    },
-   "jornada_dia": 203,
+   "jornada_dia": 204,
    "jornada": 2,
    "negocio_dia": 190,
    "desperta": {
@@ -22489,6 +22489,9 @@
      "ate": 229,
      "abates0": 0
     }
+   },
+   "uso": {
+    "Percepção": 1
    }
   },
   "carga": {
@@ -22550,9 +22553,9 @@
    }
   },
   "treino_at": {
-   "Força": 58,
-   "Vigor": 58,
-   "Percepção": 59,
+   "Força": 60,
+   "Vigor": 60,
+   "Percepção": 1,
    "Afinidade": 4,
    "Inteligência": 12,
    "Carisma": 1,
