@@ -1,4 +1,4 @@
-# MESA · turno 62 · Dia 205, manhã (8h) · outono
+# MESA · turno 63 · Dia 205, manhã (8h) · outono
 
 ## Você
 **Fenrir**, nível 5 · PV 121/121 · 66 de prata · em Castro Real
@@ -118,6 +118,8 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - Fernão (pai/mãe): confia em você (+6); abraça você — é do meu sangue; Fenrir contou a ele o que ouviu de Gruskek e do preço na cabeça; Fenrir forjou o próprio martelo e a tenaz na bancada dele, as duas obras limpas
 - Branca (parente): gosta de você (+2) — é do meu sangue
 - Danano (irmão/irmã): gosta de você (+2); sorri ao ver você — é do meu sangue
+- Erarina: gosta de você (+1) — a conversa: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, ganhou)
+- Teresa: gosta de você (+1) — a conversa: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, ganhou)
 - Gruskek: gosta de você (+1) — Fenrir veio ouvir dela no dia em que Rogrin foi embora
 - Boskul: gosta de você (+2) — Fenrir veio com o pai perguntar do preço na cabeça; Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança
 
@@ -139,8 +141,8 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - Dia 201 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 813, brardar acha a Couraça do Exílio na Mina da Névoa.
 
 ## Perguntas abertas
-1. OS ALIADOS (Dia 205, 8h; 66 de prata). Pedir a alguém que vá junto a Castro Branco é um pedido médio (manso: recusar não ofende; quem recusa não aceita o mesmo pedido até amanhã). Quem Fenrir chama? Pode dizer dois, em ordem (ex.: 1b,c).  **a)** Fernão, o pai (ferreiro, nível 21): passa 74% (bem 48%, com um preço 26%); a forja fica sem ninguém · **b)** Erarina, da guarda (nível 26): passa 48% (bem 26%, com um preço 22%) · **c)** Teresa, a caçadora (nível 23): passa 48% (bem 26%, com um preço 22%) · **d)** Danano, o irmão (aprendiz, nível 7): passa 57% (bem 32%, com um preço 25%)
-2. SE NINGUÉM QUISER IR: o que Fenrir faz?  **a)** vai sozinho a Castro Branco mesmo assim · **b)** vai a Ribeira da Névoa no lugar (a estrada menos perigosa) e forja lá · **c)** fica na bancada e tenta de novo amanhã
+1. Fernão aceita o pedido (vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+2. O PASSO A MAIS (Erarina e Teresa aceitaram bem, e cada uma dá um passo a mais). O que Fenrir pede além da estrada?  **a)** que desçam com ele à escada da Cripta dos Vericor, onde ficaram as outras ferramentas de Ferord (os 3 esqueletos) · **b)** que fiquem com ele na ida e na volta, até Castro Real (a estrada do preço na cabeça, duas vezes) · **c)** nada além: a ida a Castro Branco basta
 
 ## SÓ O MESTRE
 - talento e dom de Fernão: Lerdo em forja, Lerdo em coleta, Prodígio em cura, Lerdo em alquimia, Lerdo em encanto, Lerdo em manha

@@ -7454,6 +7454,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 205,
+    "de": "eu_2",
+    "o_que": "a conversa: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, ganhou)",
+    "peso": 1
    }
   ],
   "classe": {
@@ -7476,6 +7482,13 @@
     "dia_grau": null,
     "feitos": [],
     "classe": true
+   }
+  },
+  "afeto": {
+   "eu_2": {
+    "a": 6,
+    "r": 0,
+    "da": 205
    }
   }
  },
@@ -7594,6 +7607,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 205,
+    "de": "eu_2",
+    "o_que": "a conversa: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, ganhou)",
+    "peso": 1
    }
   ],
   "classe": {
@@ -7606,6 +7625,13 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu_2": {
+    "a": 6,
+    "r": 0,
+    "da": 205
+   }
   }
  },
  "serafina": {
@@ -22492,6 +22518,17 @@
    },
    "uso": {
     "Percepção": 1
+   },
+   "fala_cena": {
+    "lugar": "castro_real",
+    "dia": 205,
+    "dureza": 3,
+    "usos": {},
+    "dadas": {}
+   },
+   "manso": {
+    "erarina": 205,
+    "teresa": 205
    }
   },
   "carga": {
@@ -22558,8 +22595,9 @@
    "Percepção": 1,
    "Afinidade": 4,
    "Inteligência": 12,
-   "Carisma": 1,
-   "Astúcia": 1
+   "Carisma": 4,
+   "Astúcia": 1,
+   "Vontade": 3
   },
   "experiencia": 80,
   "vicios": [

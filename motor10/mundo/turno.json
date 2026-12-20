@@ -1,30 +1,30 @@
 {
- "n": 62,
+ "n": 63,
  "aberto": {
   "dia": 205,
   "bloco": 2
  },
- "evento0": 16377,
+ "evento0": 16380,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "OS ALIADOS (Dia 205, 8h; 66 de prata). Pedir a alguém que vá junto a Castro Branco é um pedido médio (manso: recusar não ofende; quem recusa não aceita o mesmo pedido até amanhã). Quem Fenrir chama? Pode dizer dois, em ordem (ex.: 1b,c).",
+   "texto": "Fernão aceita o pedido (vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila), com um preço: qual?",
    "opcoes": {
-    "a": "Fernão, o pai (ferreiro, nível 21): passa 74% (bem 48%, com um preço 26%); a forja fica sem ninguém",
-    "b": "Erarina, da guarda (nível 26): passa 48% (bem 26%, com um preço 22%)",
-    "c": "Teresa, a caçadora (nível 23): passa 48% (bem 26%, com um preço 22%)",
-    "d": "Danano, o irmão (aprendiz, nível 7): passa 57% (bem 32%, com um preço 25%)"
+    "a": "um favor (ele cobra depois)",
+    "b": "um prazo (fica para outro dia)",
+    "c": "prata (o que ele pedir, dentro do justo)",
+    "d": "desisto do pedido"
    }
   },
   {
    "n": 2,
-   "texto": "SE NINGUÉM QUISER IR: o que Fenrir faz?",
+   "texto": "O PASSO A MAIS (Erarina e Teresa aceitaram bem, e cada uma dá um passo a mais). O que Fenrir pede além da estrada?",
    "opcoes": {
-    "a": "vai sozinho a Castro Branco mesmo assim",
-    "b": "vai a Ribeira da Névoa no lugar (a estrada menos perigosa) e forja lá",
-    "c": "fica na bancada e tenta de novo amanhã"
+    "a": "que desçam com ele à escada da Cripta dos Vericor, onde ficaram as outras ferramentas de Ferord (os 3 esqueletos)",
+    "b": "que fiquem com ele na ida e na volta, até Castro Real (a estrada do preço na cabeça, duas vezes)",
+    "c": "nada além: a ida a Castro Branco basta"
    }
   }
  ],

@@ -1,0 +1,22 @@
+  a chance: passa 74% (bem 48%, com um preço 26%) · não 26% · nunca ofende (manso)
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma +6 da opinião de Fernão, contra 26 (22 + 6 por degrau + metade da Vontade de Fernão, −4 do jeito manso)
+  a chance: passa 74% (bem 48%, com um preço 26%) · não 26% · nunca ofende (manso)
+#1 Fenrir, pede a Fernão: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, manso): 1 e 16, +5 de Vontade, +5 = 27 contra 26: PASSA
+  ganha COM UM PREÇO: a mesa dá dois ou três (um favor, um prazo, prata, uma promessa) e você escolhe um, ou desiste.
+  pergunta 1 aberta: é o número dela na lista do RETOMAR, e é com ele que o jogador responde (1a, 1b...). Até este turno fechar, o caderno a guarda como 3.
+Dia 205, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 66 de prata
+---
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Erarina, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+#2 Fenrir, pede a Erarina: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, manso): 16 e 12, +5 de Vontade, −1 = 32 contra 26: PASSA
+  ganha, e leva mais um passo (um degrau a mais, ou um passo de preço); Erarina lembra bem (+1).
+Dia 205, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 66 de prata
+---
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Teresa, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+#3 Fenrir, pede a Teresa: vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila (médio, manso): 18 e 19, +5 de Vontade, −1 = 41 contra 26: PASSA
+  ganha, e leva mais um passo (um degrau a mais, ou um passo de preço); Teresa lembra bem (+1).
+Dia 205, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 66 de prata
+---
