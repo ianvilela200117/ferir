@@ -1,0 +1,22 @@
+início: Dia 198 · 28 de prata · forja 90 · metal Incomum (0.98, 19)
+Dia 198: prata 28 → 31 · forja 93 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+    notícia: - Dia 199 (de Penha das Rosas): A horda ataca de dia em Penha das Rosas
+    notícia: - Dia 199 (de Castro do Sal): Ofélia conta da história: no ano 874, acaba a guerra da Ponte de 869: vencem os Terigar.
+Dia 199: prata 31 → 34 · forja 96 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+    notícia: - Dia 200 (de Pedra Verde): Celinia conta da história: no ano 1201, acaba a guerra do Trigo de 1194: vencem os Astolan.
+    notícia: - Dia 200 (de Souto Negro): Vicente conta da história: no ano 1093, começa a guerra dos Dois Rios de 1093: os Astasal contra os Terigar; As Grutas do Vento é saqueada.
+Dia 200: prata 34 → 37 · forja 99 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+    notícia: - Dia 201 (de Coval do Vento): Nynena cumpriu a missão de Coval do Vento: matar 3 javalis no Souto das Águas
+    notícia: - Dia 201 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 813, brardar acha a Couraça do Exílio na Mina da Névoa.
+Dia 201: prata 37 → 40 · forja 102 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+    a mão na forja subiu: 2 → 4
+Dia 202: prata 40 → 49 · forja 105 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+Dia 203: prata 49 → 58 · forja 108 · corpo {'fome': 3, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+    notícia: - Dia 204: Há preço na cabeça de alguém do lugar em Castro Real
+    notícia: - Dia 204: Boskul conta da história: no ano 1048, morre Celinino (à traição, por um parente); Catarina assume a casa dos Astasal.
+    (só o Mestre) frente: a frente f16 (o herdeiro do erro) anda ao passo 3: há preço na cabeça de alguém do lugar
+    (só o Mestre) frente: a frente f02 (a horda da toca do Souto das Águas) abre um ramo em Coval do Vento: f17 (segredo do Mestre; o primeiro sinal anda)
+    (só o Mestre) frente: a frente f17 (a horda da toca do Souto das Águas) anda ao passo 1: o bando da toca cresce
+    (só o Mestre) a frente f16 foi do passo 2 ao 3
+    (só o Mestre) a frente f17 foi do passo None ao 1
+PAROU: notícia que toca Ferord: - Dia 204: Há preço na cabeça de alguém do lugar em Castro Real

@@ -1,5 +1,5 @@
 {
- "seq": 944,
+ "seq": 956,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18394,7 +18394,7 @@
     "pernas"
    ],
    "id": "i0927",
-   "uso": "veste"
+   "uso": null
   },
   "i0928": {
    "tipo": "ferramenta",
@@ -18805,8 +18805,292 @@
    "feito_por": "eulalia",
    "id": "i0944",
    "uso": null
+  },
+  "i0945": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Elmo de Fenrir",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 197: Fenrir forjou em Castro Real (a soma: 37; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 18 para a Incomum (55): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_2",
+   "dia": 197,
+   "teto_efeitos": 2,
+   "id": "i0945",
+   "uso": "veste"
+  },
+  "i0946": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Malha de Fenrir",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 197: Fenrir forjou em Castro Real (a soma: 47; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 8 para a Incomum (55): 2 da faixa, 0 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 197,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "id": "i0946",
+   "uso": "veste"
+  },
+  "i0947": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 204: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 204: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0947",
+   "uso": null
+  },
+  "i0948": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 204: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0948",
+   "uso": null
+  },
+  "i0949": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0949",
+   "uso": null
+  },
+  "i0950": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 204: Jorarado deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i0950",
+   "uso": null
+  },
+  "i0951": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0951",
+   "uso": null
+  },
+  "i0952": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i0952",
+   "uso": null
+  },
+  "i0953": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0953",
+   "uso": null
+  },
+  "i0954": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "fernao",
+   "id": "i0954",
+   "uso": null
+  },
+  "i0955": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 204: Valora deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 204: Valora deu à peça o efeito: Segundo Golpe: 1 vez(es) por luta, o golpe que acerta dá outro, de graça (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i0955",
+   "uso": null
+  },
+  "i0956": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i0956",
+   "uso": null
   }
  },
- "oseq": 47,
+ "oseq": 49,
  "obras": {}
 }

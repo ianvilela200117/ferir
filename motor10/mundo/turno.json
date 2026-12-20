@@ -1,29 +1,47 @@
 {
- "n": 59,
+ "n": 60,
  "aberto": {
-  "dia": 197,
+  "dia": 204,
   "bloco": 2
  },
- "evento0": 15775,
+ "evento0": 16320,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "ROGRIN SUMIU (Dia 197, 8h; 31 de prata). O aprendiz anão da vila foi embora de noite; Gruskek, a mãe dele, ficou. Depois do metal comprado no escuro, é a segunda coisa estranha em uma semana. O que Fenrir faz?",
+   "texto": "O PREÇO NA CABEÇA (Dia 204, 8h; 58 de prata). Correu na vila que há prêmio pela cabeça de alguém de Castro Real; ninguém diz de quem. A estrada para Castro Branco ficou mais perigosa nesses dias. O que Fenrir faz?",
    "opcoes": {
-    "a": "vai falar com Gruskek (1 bloco, sem dado: a conversa) e depois a bancada",
-    "b": "segue a jornada na bancada de Fernão até o Dia que você disser (sem dizer, o Mestre para no Dia 204)",
-    "c": "vai a Várzea da Névoa ouvir o que se diz da Cripta dos Miraves (4 blocos de estrada, de assalto às vezes; Fenrir vai sozinho)"
+    "a": "procura Erarina, da guarda, e pergunta de quem é o preço (1 bloco, sem dado: a conversa)",
+    "b": "conta a Fernão e a Boskul e ouve o que eles acham (1 bloco)",
+    "c": "não mexe nisso e vai à bancada (a pergunta 2)"
    }
   },
   {
    "n": 2,
-   "texto": "A MATÉRIA COMPRADA (7 de metal e 2 de madeira Comum; a soma da obra agora é 2d20 + 22). O que vai para a bancada?",
+   "texto": "A PEÇA RARA (a terceira camada do fio). A mão de Treinado chegou: agora a peça pode passar da matéria. Com matéria Incomum (metal 20, madeira 13 a peça aqui), a soma é 2d20 + 39: Rara 5%, Incomum 66%, Comum 29%. A forja de Ribeira (cidade, +2) seria melhor que a de Fernão (+1), mas fica a 4 blocos de estrada.",
    "opcoes": {
-    "a": "um elmo de malha para você (1 de metal; a cabeça segue SEM PROTEÇÃO) e um martelo de guerra Comum para vender (3 de metal, 1 de madeira)",
-    "b": "duas armas Comuns para vender (a loja daqui está farta de Comuns: vender pede outra vila)",
-    "c": "o elmo e uma armadura de malha Comum para você (4 de metal): proteção antes da cripta"
+    "a": "aqui, uma tenaz Incomum (1 metal e 1 madeira Incomum: 33 de prata; se sair Rara, abre a camada; se sair Incomum, é ferramenta melhor) e depois a bancada paga",
+    "b": "aqui, junta prata na bancada (6 por bloco agora) e tenta o martelo de guerra Incomum (3 metal e 1 madeira: 73), a arma que você usaria",
+    "c": "vai a Ribeira da Névoa forjar lá (+1 na soma; 4 blocos de estrada de assalto às vezes, Fenrir sozinho)"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "A MALHA DE FENRIR (i0946, Comum, vestida com o elmo; Defesa 28 para 25, proteção 1 em tudo): 2 efeitos por escolher. Quais?",
+   "opcoes": {
+    "a": "Devolve (10% do dano volta em quem bate de perto) e Robusta (+3 de resistência à carga, +1 de fôlego)",
+    "b": "Temível (quem começa a luta contra você testa a coragem contra 20) e Devolve",
+    "c": "Leve (pede 20 a menos de atributo: a Defesa perdida volta em parte) e Couraça (5% menos de dano de golpe)"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "OS 2 PONTOS LIVRES DA BUILD (do nível). Onde vão?",
+   "opcoes": {
+    "a": "na forja: o Ajuste Fino (nasce Aprendiz) e guarda 1 para o ramo III (a Mão Certa, +1 de soma, 3 pontos)",
+    "b": "no Peso: a Roda Larga (+6% de dano) ou o Calejo (+6% de PV): diga qual",
+    "c": "guarda os 2 para a Mão de Reparo (ramo III da Liga, 3 pontos, nasce Perito) quando vier o próximo"
    }
   }
  ],

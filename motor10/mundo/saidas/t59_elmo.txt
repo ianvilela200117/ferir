@@ -1,0 +1,7 @@
+Obra o0048 aberta: Elmo de Fenrir (Comum). Entraram 1 de metal Comum.
+Fenrir trabalha 1 bloco na obra o0048, Elmo de Fenrir (Comum): 1 de 1
+#1 Fenrir, forjar Elmo de Fenrir (Comum): 6 e 9, +7 de Afinidade, +15 = 37 contra 22: PASSA
+  (o +15: maestria 2, matéria 0, martelo de forja 2, tenaz 1, oficina 1, preparo 6) · as CDs: Comum 22 (o teto: Comum, a porta do degrau) · os efeitos das suas ferramentas: fagulha, afinada +1, recobro
+Fenrir forja Elmo de Fenrir: soma 37, a peça sai Comum; a Comum é o teto desta obra (a régua para em 2): faltaram 18 para a Incomum (55): 0 da faixa, 0 dos 20 = 0: nenhum efeito. Entrou no Livro de Itens: i0945
++10 de experiência (30 de 100)
+Dia 197, entardecer (16h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 30 de prata
