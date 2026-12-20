@@ -1,0 +1,15 @@
+A LUTA ABRE na escada (sala aberta), começando perto.
+RODADA 0 · tempo limpo
+A CASA:
+  Erarina                de pé    PV  158/158  fôlego 13/13 casa   0
+  Fernão                 de pé    PV  155/155  fôlego 13/13 casa   0
+  Fenrir                 de pé    PV  121/121  fôlego 12/12 casa   0
+  Teresa                 de pé    PV  133/133  fôlego 12/12 casa  -1
+O OUTRO LADO:
+  esqueleto 1            de pé    PV  121/121  fôlego 11/11 casa   3
+  esqueleto 2            de pé    PV  121/121  fôlego 11/11 casa   3
+  esqueleto 3            de pé    PV  121/121  fôlego 11/11 casa   3
+AVISOS: Fernão está sem proteção em: cabeça · Teresa está sem proteção em: cabeça
+PAROU PORQUE: a luta vai começar
+Siga com `masmorra.py luta "Fenrir: atacar"` (ou `ato.py luta roda lutas/masm_eu_2_d206b3_1_luta.json "Fenrir: ordem"`); acabada a luta, as contas saem sozinhas.
+Dia 206, tarde (12h) · outono · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

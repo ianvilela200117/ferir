@@ -13452,14 +13452,12 @@
     "Dia 157: Ferord deu o martelo de forja a Filipa, para a forja da casa",
     "Dia 183: ficou com o corpo de Filipa em Castro Branco"
    ],
-   "dono": null,
-   "onde": "castro_branco",
+   "dono": "eu_2",
+   "onde": null,
    "feito_por": "eu",
    "dia": 34,
    "id": "i0691",
-   "uso": null,
-   "solto": true,
-   "corpo": "filipa"
+   "uso": null
   },
   "i0692": {
    "tipo": "arma",
@@ -16809,15 +16807,13 @@
     "Dia 157: Ferord deu a tenaz a Filipa, para a forja da casa",
     "Dia 183: ficou com o corpo de Filipa em Castro Branco"
    ],
-   "dono": null,
-   "onde": "castro_branco",
+   "dono": "eu_2",
+   "onde": null,
    "feito_por": "eu",
    "dia": 153,
    "teto_efeitos": 4,
    "id": "i0860",
-   "uso": null,
-   "solto": true,
-   "corpo": "filipa"
+   "uso": null
   },
   "i0861": {
    "tipo": "ferramenta",

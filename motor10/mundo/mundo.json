@@ -10570,6 +10570,14 @@
     "ribeira_do_lobo": [
      205,
      5
+    ],
+    "ermida_verde": [
+     206,
+     6
+    ],
+    "pinhal_do_ferro": [
+     206,
+     6
     ]
    },
    "janela": false
@@ -10602,6 +10610,22 @@
     "coval_do_vento": [
      205,
      1
+    ],
+    "pedra_velha": [
+     206,
+     2
+    ],
+    "castro_do_sal": [
+     206,
+     2
+    ],
+    "vale_do_corvo": [
+     206,
+     2
+    ],
+    "penha_das_rosas": [
+     206,
+     2
     ]
    },
    "janela": false
@@ -10630,6 +10654,30 @@
     "pedra_verde": [
      205,
      1
+    ],
+    "souto_negro": [
+     206,
+     2
+    ],
+    "varzea_brava": [
+     206,
+     2
+    ],
+    "castro_branco": [
+     206,
+     2
+    ],
+    "castro_real": [
+     206,
+     2
+    ],
+    "ponte_da_cruz": [
+     206,
+     2
+    ],
+    "ribeira_do_lobo": [
+     206,
+     2
     ]
    },
    "janela": false
@@ -10654,6 +10702,22 @@
     "castro_real": [
      205,
      1
+    ],
+    "pedra_velha": [
+     206,
+     2
+    ],
+    "castro_do_sal": [
+     206,
+     2
+    ],
+    "varzea_da_nevoa": [
+     206,
+     2
+    ],
+    "coval_do_vento": [
+     206,
+     2
     ]
    },
    "janela": false
@@ -10686,6 +10750,18 @@
     "souto_negro": [
      205,
      1
+    ],
+    "ribeira_do_lobo": [
+     206,
+     2
+    ],
+    "castro_do_sal": [
+     206,
+     2
+    ],
+    "pedra_velha": [
+     206,
+     2
     ]
    },
    "janela": false
@@ -10706,6 +10782,10 @@
     "ribeira_do_lobo": [
      205,
      1
+    ],
+    "pedra_verde": [
+     206,
+     2
     ]
    },
    "janela": false
@@ -10739,6 +10819,22 @@
     "coval_do_vento": [
      205,
      1
+    ],
+    "pedra_velha": [
+     206,
+     2
+    ],
+    "castro_do_sal": [
+     206,
+     2
+    ],
+    "vale_do_corvo": [
+     206,
+     2
+    ],
+    "penha_das_rosas": [
+     206,
+     2
     ]
    },
    "janela": false
@@ -10768,6 +10864,18 @@
     "castro_real": [
      205,
      1
+    ],
+    "vale_do_corvo": [
+     206,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     206,
+     2
+    ],
+    "castro_branco": [
+     206,
+     2
     ]
    },
    "janela": false

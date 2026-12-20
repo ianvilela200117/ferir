@@ -6779,7 +6779,7 @@
  },
  "fernao": {
   "nome": "Fernão",
-  "lugar": "castro_real",
+  "lugar": "castro_branco",
   "grau_oficio": "oficial",
   "nivel": 21,
   "atributos": {
@@ -6804,11 +6804,11 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 172,
+  "moedas": 192,
   "corpo": {
    "fome": 0,
-   "sono": 0,
-   "cansaco": 0
+   "sono": 1,
+   "cansaco": 1
   },
   "pv": 155,
   "feridas": [],
@@ -6820,7 +6820,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "viagem": null,
+   "ermo_dia": 206,
+   "cena": 1232,
+   "andou": [
+    "estrada_castro_real_castro_branco"
+   ],
+   "conheceu": [
+    "castro_branco"
+   ],
+   "xp_dia": [
+    206,
+    20
+   ],
+   "masmorra": {
+    "de": "eu_2"
+   },
+   "desceu": [
+    "cripta_dos_vericor"
+   ],
+   "mapa": {
+    "cripta_dos_vericor": {
+     "salas": [
+      "cripta_dos_vericor_1"
+     ],
+     "armadilhas": []
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -6925,8 +6952,12 @@
    }
   },
   "treino_at": {
-   "Inteligência": 4
-  }
+   "Inteligência": 4,
+   "Vigor": 5,
+   "Percepção": 5,
+   "Sabedoria": 5
+  },
+  "experiencia": 20
  },
  "branca": {
   "nome": "Branca",
@@ -7377,7 +7408,7 @@
  },
  "erarina": {
   "nome": "Erarina",
-  "lugar": "castro_real",
+  "lugar": "castro_branco",
   "grau_oficio": "oficial",
   "nivel": 26,
   "atributos": {
@@ -7403,8 +7434,8 @@
   "moedas": 18,
   "corpo": {
    "fome": 0,
-   "sono": 0,
-   "cansaco": 0
+   "sono": 1,
+   "cansaco": 1
   },
   "pv": 158,
   "feridas": [],
@@ -7415,7 +7446,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "viagem": null,
+   "ermo_dia": 206,
+   "cena": 1232,
+   "andou": [
+    "estrada_castro_real_castro_branco"
+   ],
+   "conheceu": [
+    "castro_branco"
+   ],
+   "xp_dia": [
+    206,
+    20
+   ],
+   "masmorra": {
+    "de": "eu_2"
+   },
+   "desceu": [
+    "cripta_dos_vericor"
+   ],
+   "mapa": {
+    "cripta_dos_vericor": {
+     "salas": [
+      "cripta_dos_vericor_1"
+     ],
+     "armadilhas": []
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -7490,11 +7548,17 @@
     "r": 0,
     "da": 205
    }
-  }
+  },
+  "treino_at": {
+   "Vigor": 5,
+   "Percepção": 6,
+   "Sabedoria": 5
+  },
+  "experiencia": 20
  },
  "teresa": {
   "nome": "Teresa",
-  "lugar": "castro_real",
+  "lugar": "castro_branco",
   "grau_oficio": "aprendiz",
   "nivel": 23,
   "atributos": {
@@ -7522,8 +7586,8 @@
   "moedas": 22,
   "corpo": {
    "fome": 0,
-   "sono": 0,
-   "cansaco": 0
+   "sono": 1,
+   "cansaco": 1
   },
   "pv": 133,
   "feridas": [],
@@ -7535,7 +7599,34 @@
    },
    "talento_novos": [
     "manha"
-   ]
+   ],
+   "viagem": null,
+   "ermo_dia": 206,
+   "cena": 1232,
+   "andou": [
+    "estrada_castro_real_castro_branco"
+   ],
+   "conheceu": [
+    "castro_branco"
+   ],
+   "xp_dia": [
+    206,
+    20
+   ],
+   "masmorra": {
+    "de": "eu_2"
+   },
+   "desceu": [
+    "cripta_dos_vericor"
+   ],
+   "mapa": {
+    "cripta_dos_vericor": {
+     "salas": [
+      "cripta_dos_vericor_1"
+     ],
+     "armadilhas": []
+    }
+   }
   },
   "carga": {},
   "talento": {
@@ -7632,7 +7723,13 @@
     "r": 0,
     "da": 205
    }
-  }
+  },
+  "treino_at": {
+   "Vigor": 5,
+   "Percepção": 5,
+   "Sabedoria": 5
+  },
+  "experiencia": 20
  },
  "serafina": {
   "nome": "Serafina",
@@ -22431,9 +22528,9 @@
  },
  "eu_2": {
   "nome": "Fenrir",
-  "lugar": "castro_real",
+  "lugar": "castro_branco",
   "grau_oficio": "aprendiz",
-  "nivel": 5,
+  "nivel": 6,
   "atributos": {
    "Força": 65,
    "Agilidade": 45,
@@ -22457,11 +22554,11 @@
    "martelo": 40,
    "comércio": 1
   },
-  "moedas": 66,
+  "moedas": 40,
   "corpo": {
-   "fome": 2,
-   "sono": 0,
-   "cansaco": 0
+   "fome": 0,
+   "sono": 1,
+   "cansaco": 1
   },
   "pv": 121,
   "feridas": [],
@@ -22487,8 +22584,8 @@
    "pesados_dia": 204,
    "pesados": 2,
    "xp_dia": [
-    201,
-    40
+    206,
+    20
    ],
    "cama": {
     "ate": 1229,
@@ -22529,11 +22626,86 @@
    "manso": {
     "erarina": 205,
     "teresa": 205
+   },
+   "viagem": null,
+   "ermo_dia": 206,
+   "andou": [
+    "estrada_castro_real_castro_branco"
+   ],
+   "conheceu": [
+    "castro_branco"
+   ],
+   "masmorra": {
+    "masmorra": "cripta_dos_vericor",
+    "sala": "cripta_dos_vericor_1",
+    "casa": "castro_branco",
+    "com": [
+     "fernao",
+     "erarina",
+     "teresa"
+    ],
+    "ordem": [
+     "erarina",
+     "fernao",
+     "eu_2",
+     "teresa"
+    ],
+    "lances": 0,
+    "blocos": 0,
+    "luz": {
+     "tipo": "tocha",
+     "quem": "eu_2"
+    },
+    "fase": "luta",
+    "luta": "lutas/masm_eu_2_d206b3_1_luta.json",
+    "lutas": 1,
+    "caminho": [
+     "cripta_dos_vericor_1"
+    ],
+    "encontro": {
+     "sala": "cripta_dos_vericor_1",
+     "onde": "cripta_dos_vericor_1",
+     "n": {
+      "esqueleto": 3
+     },
+     "chefe": null,
+     "dragao": null,
+     "viu": "eles",
+     "surpresa": null,
+     "inicio": "perto",
+     "ouviu": false,
+     "chefe_nome": null,
+     "dragao_nome": null
+    },
+    "armadilha": null,
+    "dia": 206,
+    "treino": [],
+    "barulho": false,
+    "anterior": null
+   },
+   "desceu": [
+    "cripta_dos_vericor"
+   ],
+   "par": [
+    [
+     "Vigor",
+     "Percepção",
+     "Sabedoria"
+    ]
+   ],
+   "mapa": {
+    "cripta_dos_vericor": {
+     "salas": [
+      "cripta_dos_vericor_1"
+     ],
+     "armadilhas": []
+    }
    }
   },
   "carga": {
    "metal:0": 2,
-   "madeira:0": 2
+   "madeira:0": 2,
+   "tocha": 3
   },
   "jogador": true,
   "talento": {
@@ -22591,17 +22763,19 @@
   },
   "treino_at": {
    "Força": 60,
-   "Vigor": 60,
-   "Percepção": 1,
+   "Vigor": 65,
+   "Percepção": 6,
    "Afinidade": 4,
    "Inteligência": 12,
    "Carisma": 4,
    "Astúcia": 1,
-   "Vontade": 3
+   "Vontade": 3,
+   "Sabedoria": 5
   },
-  "experiencia": 80,
+  "experiencia": 0,
   "vicios": [
    "olho_fogo"
-  ]
+  ],
+  "pontos": 1
  }
 }

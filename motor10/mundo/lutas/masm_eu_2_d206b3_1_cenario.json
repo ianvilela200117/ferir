@@ -1,0 +1,45 @@
+{
+ "inicio": "perto",
+ "lugar": {},
+ "surpresa": null,
+ "tempo": [],
+ "luz": true,
+ "ermo": "cripta_dos_vericor_1",
+ "masmorra": "cripta_dos_vericor",
+ "A": [
+  {
+   "id": "erarina"
+  },
+  {
+   "id": "fernao"
+  },
+  {
+   "id": "eu_2",
+   "controla": true
+  },
+  {
+   "id": "teresa",
+   "linha": "trás"
+  }
+ ],
+ "B": [
+  {
+   "bicho": "esqueleto",
+   "nome": "esqueleto 1",
+   "posto": "soldado",
+   "cat": 1
+  },
+  {
+   "bicho": "esqueleto",
+   "nome": "esqueleto 2",
+   "posto": "soldado",
+   "cat": 1
+  },
+  {
+   "bicho": "esqueleto",
+   "nome": "esqueleto 3",
+   "posto": "soldado",
+   "cat": 1
+  }
+ ]
+}
