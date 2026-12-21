@@ -20407,16 +20407,20 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "afinada"
+    }
+   ],
    "historia": [
-    "Dia 255: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Incomum); faltaram 13 para a Rara (80) (com o prumo 2, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+    "Dia 255: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Incomum); faltaram 13 para a Rara (80) (com o prumo 2, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 256: Fenrir deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)"
    ],
    "dono": "eu_2",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 255,
    "teto_efeitos": 4,
-   "efeitos_livres": 1,
    "id": "i1010",
    "uso": null
   }

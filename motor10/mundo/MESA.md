@@ -1,63 +1,63 @@
-# MESA · turno 76 · Dia 256, tarde (12h) · outono
+# MESA · turno 77 · Dia 258, manhã (8h) · outono
 
 ## Você
-**Fenrir**, nível 7 · PV 123/123 · 38 de prata · em Vale do Corvo
-Corpo: sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0)
+**Fenrir**, nível 7 · PV 123/123 · 51 de prata · em Vale do Corvo
+Corpo: sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0)
 ```
 Fenrir (nível 7, mão de Iniciante) · PV 123/123 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
-  Martelo de Fenrir: acerto +1,5 · 1d10 × 1 (impacto), força × 1,18 · 3 de fôlego por golpe
+  Martelo de Fenrir: acerto +2,5 · 1d10 × 1 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 25 · proteção: cabeça 1 · tronco 1 · braços 1 · pernas 1
 ```
-Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i0926 Martelo de Fenrir (Comum, 9/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 9/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 7/10) · EM USO, no corpo · Leve · Couraça 5% · i0986 Tenaz de Fenrir (Incomum, 20/20) · ferramenta, na carga · i1010 Martelo de Forja de Fenrir (Incomum, 20/20) · ferramenta, na carga · efeitos por escolher: 1 (`oficio.py efeito i1010` mostra o que cabe)
-Carga: 1 de madeira Comum, 2 de tocha, 1 de remédio, 3 de comida (`ato.py comer carga` come da sua comida)
-Treino: forja: 200 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 5 dias de negócio (Leigo)
+Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i0926 Martelo de Fenrir (Comum, 9/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 9/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 7/10) · EM USO, no corpo · Leve · Couraça 5% · i0986 Tenaz de Fenrir (Incomum, 20/20) · ferramenta, na carga · i1010 Martelo de Forja de Fenrir (Incomum, 20/20) · ferramenta, na carga · afinada
+Carga: 1 de madeira Comum, 2 de tocha, 1 de remédio, 2 de comida (`ato.py comer carga` come da sua comida)
+Treino: forja: 203 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 5 dias de negócio (Leigo)
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 17 anos: a medida de todos.
 HABILIDADES (3 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **O Ajuste Fino** Aprendiz, 10 de 20 marcas · **O Malho Quente** Iniciante, 6 de 7 marcas (calor até 2: prumo 0)
 BUILD: 2 ponto(s) livre(s); vagas 3 de 4; nós: o Olho de Matéria, a Têmpera Certa, a Liga Dura, a Batida Firme, a Guarda de Bigorna, o Ajuste Fino
-CORPO: Força 65 (+6), Agilidade 45 (+4), Vigor 61 (+6)
+CORPO: Força 66 (+6), Agilidade 45 (+4), Vigor 61 (+6)
 MENTE: Inteligência 48 (+4), Sabedoria 52 (+5), Percepção 53 (+5)
 PRESENÇA: Carisma 47 (+4), Astúcia 42 (+4), Empatia 49 (+4)
 ESPÍRITO: Vontade 50 (+5), Sorte 52 (+5), Afinidade 70 (+7)
-NÍVEL 7 · 0 de 100 de experiência (hoje 0 de 100) · PONTOS POR PÔR: 1 (1 ponto em Força ou Vigor ou Percepção: `nivel.py poe ATRIBUTO`) · subida posta: Percepção +1 · ordem do par: nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)
+NÍVEL 7 · 0 de 100 de experiência (hoje 0 de 100) · subida posta: Percepção +1, Força +1 · ordem do par: nenhuma (`nivel.py par forja=Vigor`; sem ordem, a MESA pergunta cada ponto)
 VÍCIOS DE OFÍCIO (1 de 3 vagas): o olho do fogo (forja): lê a categoria e a durabilidade de toda peça de metal à vista; o conserto rende 2 a mais por bloco
 CLASSE: o Malhador (Comum) · Recebida · o Malho Quente no Iniciante · para Firmada: o Malho Quente no Adepto; um feito de dureza 3 com a classe
 PISTA: Inácio fala do Temperador (Incomum): «a obra-mestra: uma peça Incomum ou melhor, com efeito, que ele forjou, mostrada a quem tem a mão de Mestre»
 **O fio** (`fio.py ver`): 2 de 5 camadas · só quem forja uma peça Rara ou melhor lê o que o mestre Constança deixou escrito na obra
 
 ## Aqui
-**Vale do Corvo** · comida no lugar: 500.794 · há cama
+**Vale do Corvo** · comida no lugar: 506.545 · há cama
 Quem está aqui: Gilela (o senhor de Vale do Corvo; manda na terra e na guarda), Hilda (da casa dos Orirena; herdeiro do nome), Nuno (o capitão da guarda de Vale do Corvo), Leandro (lavra a terra), Herorino (da guarda de Vale do Corvo), Pedro (criança da casa), Osoro (da guarda de Vale do Corvo), Simão (o mestre ferreiro da capital; faz a peça de núcleo para quem traz), Tomé (o ferreiro; conserta e vende o que forja), Urko (o coureiro; curte o couro e faz armadura dele), Graça (mercador; compra e vende, e leva carga pela estrada), Fausto (mercador; compra e vende, e leva carga pela estrada), Selina (mercador; compra e vende, e leva carga pela estrada), Tisso (da taverna; sabe de tudo o que se conta), Águeda (da taverna; sabe de tudo o que se conta), Sancho (cura ferida e colhe erva) e mais 19
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 257, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 259, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Vale do Corvo** · 3.977 de povo · a loja tem 9.916 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
+**Vale do Corvo** · 3.977 de povo · a loja tem 9.861 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 500.794 | 0,69 (× 0,69) | 10 por 8 | 4 por 10 | 3 |
-| lenha | 34.931 | 0,92 (× 0,92) | 10 por 11 | 5 por 10 |  |
-| carvão | 2.401 | 1,99 (× 1,00) | 10 por 22 | 11 por 10 |  |
-| sal | 2.399 | 2,99 (× 1,00) | 10 por 33 | 17 por 10 |  |
+| comida | 506.545 | 0,69 (× 0,69) | 10 por 8 | 4 por 10 | 2 |
+| lenha | 34.782 | 0,93 (× 0,93) | 10 por 11 | 5 por 10 |  |
+| carvão | 2.400 | 1,99 (× 1,00) | 10 por 22 | 11 por 10 |  |
+| sal | 2.398 | 2,99 (× 1,00) | 10 por 33 | 17 por 10 |  |
 | pano | 1.199 | 4,99 (× 1,00) | 1 por 6 | 2 por 1 |  |
-| remédio | 601 | 7,97 (× 1,00) | 1 por 9 | 4 por 1 | 1 |
-| ferramenta | 598 | 11,99 (× 1,00) | 1 por 14 | 7 por 1 |  |
-| metal Comum | 1.169 | 3,03 (× 1,01) | 10 por 34 | 17 por 10 |  |
+| remédio | 599 | 7,98 (× 1,00) | 1 por 9 | 4 por 1 | 1 |
+| ferramenta | 597 | 12,00 (× 1,00) | 1 por 14 | 7 por 1 |  |
+| metal Comum | 1.171 | 3,03 (× 1,01) | 10 por 34 | 17 por 10 |  |
 | couro Comum | 1.411 | 1,84 (× 0,92) | 10 por 21 | 10 por 10 |  |
-| osso Comum | 605 | 0,99 (× 0,99) | 10 por 11 | 5 por 10 |  |
-| madeira Comum | 2.399 | 1,99 (× 1,00) | 10 por 22 | 11 por 10 | 1 |
-| erva Comum | 1.205 | 1,99 (× 1,00) | 10 por 22 | 11 por 10 |  |
-| metal Incomum | 199 | 17,99 (× 1,00) | 1 por 20 | 10 por 1 |  |
-| couro Incomum | 200 | 11,97 (× 1,00) | 1 por 14 | 7 por 1 |  |
+| osso Comum | 606 | 0,99 (× 0,99) | 10 por 11 | 5 por 10 |  |
+| madeira Comum | 2.400 | 1,99 (× 1,00) | 10 por 22 | 11 por 10 | 1 |
+| erva Comum | 1.204 | 1,99 (× 1,00) | 10 por 22 | 11 por 10 |  |
+| metal Incomum | 198 | 18,04 (× 1,00) | 1 por 20 | 10 por 1 |  |
+| couro Incomum | 199 | 12,00 (× 1,00) | 1 por 14 | 7 por 1 |  |
 | osso Incomum | 96 | 6,11 (× 1,02) | 1 por 7 | 3 por 1 |  |
 | madeira Incomum | 398 | 12,00 (× 1,00) | 1 por 14 | 7 por 1 |  |
-| erva Incomum | 201 | 11,94 (× 0,99) | 1 por 14 | 7 por 1 |  |
+| erva Incomum | 203 | 11,88 (× 0,99) | 1 por 14 | 7 por 1 |  |
 
 **A magia** (as poções até a Rara; a água benta; a peçonha):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
@@ -67,24 +67,24 @@ Quem está aqui: Gilela (o senhor de Vale do Corvo; manda na terra e na guarda),
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de fúria Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
-| poção de vigília Comum | 7 | 7,83 (× 1,31) | 1 por 9 | 4 por 1 |  |
+| poção de vigília Comum | 8 | 7,33 (× 1,22) | 1 por 9 | 4 por 1 |  |
 | poção de quebra-maldição Comum | 18 | 4,88 (× 0,81) | 1 por 6 | 2 por 1 |  |
 | poção de cura Incomum | 6 | 46,34 (× 1,29) | 1 por 54 | 26 por 1 |  |
-| antídoto Incomum | 4 | 33,09 (× 0,92) | 1 por 39 | 18 por 1 |  |
+| antídoto Incomum | 5 | 29,60 (× 0,82) | 1 por 35 | 16 por 1 |  |
 | poção de Mana Incomum | 1 | 36,00 (× 1,00) | 1 por 57 | 17 por 1 |  |
 | poção de guarda Incomum | 1 | 36,00 (× 1,00) | 1 por 57 | 17 por 1 |  |
 | poção de fúria Incomum | 1 | 36,00 (× 1,00) | 1 por 57 | 17 por 1 |  |
-| poção de vigília Incomum | 3 | 29,31 (× 0,81) | 1 por 36 | 16 por 1 |  |
+| poção de vigília Incomum | 4 | 25,38 (× 0,71) | 1 por 30 | 14 por 1 |  |
 | poção de quebra-maldição Incomum | 4 | 25,38 (× 0,71) | 1 por 30 | 14 por 1 |  |
 | poção de Mana Rara | 1 | 216,00 (× 1,00) | 1 por 337 | 104 por 1 |  |
 | poção de guarda Rara | 1 | 216,00 (× 1,00) | 1 por 337 | 104 por 1 |  |
 | poção de fúria Rara | 1 | 216,00 (× 1,00) | 1 por 337 | 104 por 1 |  |
-| água benta | 60 | 2,99 (× 1,00) | 10 por 35 | 17 por 10 |  |
+| água benta | 59 | 3,02 (× 1,01) | 10 por 35 | 17 por 10 |  |
 
 **A descida** (a tocha arde um bloco na masmorra):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| tocha | 1.201 | 1,00 (× 1,00) | 10 por 11 | 5 por 10 | 2 |
+| tocha | 1.200 | 1,00 (× 1,00) | 10 por 11 | 5 por 10 | 2 |
 
 **A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 83 peças Comuns além das 23 que ela quer ter e 3 peças Incomuns além das 15 que ela quer ter:
 - novas, a 8 de prata cada (Comum): i0038 elmo de couro Comum · i0040 elmo de malha Comum
@@ -107,11 +107,10 @@ Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM 
 
 ## A oficina
 **Vale do Corvo:** grande forja (+3) · conserta, pago, até o Único
-Mão: forja Treinado (200 blocos de bancada; Mestre aos 250 e uma obra Épica)
+Mão: forja Treinado (203 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: até o Comum · fogo: até o Raro · bigorna: até o Raro
-Ferramentas (somam na Lei do Valor): martelo de forja: i1010 Martelo de Forja de Fenrir (Incomum), +3 · tenaz: i0860 Terceira Tenaz de Ferord (Incomum), +3
-Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): prumo 1
-Efeitos por escolher em i1010 Martelo de Forja de Fenrir (Incomum): 1 (`oficio.py efeito i1010` mostra o que cabe)
+Ferramentas (somam na Lei do Valor): martelo de forja: i1010 Martelo de Forja de Fenrir (Incomum), +4 · tenaz: i0860 Terceira Tenaz de Ferord (Incomum), +3
+Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): prumo 1, afinada +1
 Matéria na carga: 1 de madeira Comum
 
 **Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria e a chance antes de abrir):
@@ -154,17 +153,17 @@ De outros povos, aqui: Urko (do povo dos meio-orcs), Tisso (do povo dos pequenin
 - f15 · os recrutadores levam os moços em Vale do Corvo
 
 **Notícias que chegaram aqui** (as mais novas):
+- Dia 258 (de Pedra Verde): dizem que celinia conta da história: no ano 1197, namara acha a Maça da Maré na Cripta dos Vericor.
+- Dia 258 (de Várzea Brava): dizem que felícia conta da história: no ano 698, começa a guerra dos Dois Rios: os Astasal contra os Falaroz; Castro Real é saqueado.
+- Dia 258 (de Souto Negro): dizem que vicente conta da história: no ano 844, o inverno da fome em Pedra Verde: o povo come a semente.
+- Dia 257 (de Pedra Velha): dizem que erado conta da história: no ano 536, morre Salvador (de peste); Leonor assume a casa dos Terigar.
 - Dia 255 (de Coval do Vento): Um caçador não volta do mato em Coval do Vento (Nororão morreu)
 - Dia 253 (de Pinhal do Ferro): dizem que helena conta da história: no ano 649, tarnin morre em Ribeira do Lobo.
-- Dia 253: Josefa conta da história: no ano 1194, começa a guerra do Trigo de 1194: os Orirena contra os Astolan; Vale do Corvo é saqueado.
-- Dia 250 (de Pedra Velha): dizem que erado conta da história: no ano 869, cai o Reino de Ribeira Brava: a coroa se parte, as casas se matam pelo que sobra.
-- Dia 248 (de Coval do Vento): Lino conta da história: no ano 668, morre Odete (à traição, por um parente); Paula assume a casa dos Falaroz.
-- Dia 247 (de Várzea da Névoa): Roubam o celeiro de noite em Várzea da Névoa
 
 ## Perguntas abertas
-1. Simão aceita o pedido (olhar uma obra de Fenrir e dizer o que falta à mão dele), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
-2. O MARTELO DE FORJA DE FENRIR (i1010, Incomum, a soma 67: faltaram 13 para a Rara): 1 efeito por escolher (com o prumo do Malho Quente). Qual?  **a)** afinada (+1 no total: o martelo passa a dar +4, acima do de Ferord) · **b)** prumo (mais efeitos nas peças: soma com a tenaz de Ferord) · **c)** fagulha (o 19 dá efeito como o 20)
-3. O PONTO DO NÍVEL 7: Força, Vigor ou Percepção?  **a)** Força (65: a mão do martelo, na luta e no peso) · **b)** Vigor (o PV) · **c)** Percepção (52: o olho, a investigação do fio)
+1. O REFORÇO DO MARTELO (regra nova do Mestre, pelo seu pedido): a peça volta à bigorna com a matéria da obra (2 de metal e 1 de madeira Incomum, uns 54 de prata aqui; você tem 51), 3 blocos, e a MESMA soma da obra nova (2d20 + 45: Rara 10%, Incomum 75%, Comum 15%). Sai acima da peça: ela sobe, guarda os efeitos que tem e ganha os da faixa. Sai igual ou abaixo: a peça fica como estava e a matéria se gasta. O treino de bancada NÃO sobe a soma agora (a mão de Mestre pede 250 blocos E uma obra Épica, com núcleo): o treino é a jornada que paga a matéria. Qual martelo?  **a)** o Martelo de Forja de Ferord (i0691, Incomum, sem efeito): só a Rara o sobe (10% por tentativa); a jornada aqui (18 por dia) até ter a matéria, e tenta, de novo a cada leva de prata · **b)** o martelo de forja Comum (i0928, afinada e fagulha): a Incomum já o sobe (75%), a Rara 10%; depois segue no de Ferord · **c)** sem regra nova: segue a obra nova, como antes
+2. A BUILD (2 pontos livres na Forja; nenhum nó de 2 pontos soma na Lei do Valor: os de soma são a Mão Certa, +1, e a Mão de Reparo depois, de 3 pontos).  **a)** o Brio de Oficina (ocupa a última vaga): com Simão ou um rival de forja olhando, prumo a mais (1 no Iniciante); e abre a Mão Certa (+1 de soma) para o próximo ponto · **b)** guarda os 2 (o terceiro vem no nível 9 ou com a mão: a Mão de Reparo, no ramo da Liga)
+3. ENCANTAR O MARTELO DE FORJA: pela regra, a mesa de runas grava feitiço só em arma, armadura e escudo (a ferramenta não leva; e os feitiços que se ensinam aqui, luz, seta, escudo, lança de fogo, prender, são de luta: na bigorna não fazem nada). O que Fenrir faz?  **a)** desiste (a força do martelo vem da forja) · **b)** pede ao Mestre a RUNA DE OFÍCIO (regra nova): a mesa de runas grava na ferramenta UM efeito de ferramenta a mais (da força que a categoria dela abre), fora do teto; a essência (4 de osso, 2 de erva), 1 bloco, e o teste do encanto contra 40 (a sua mão de encanto é Leiga: 2d20 + 9, uns 20%); falhar por 10 ou mais AMALDIÇOA o martelo · **c)** aprende o encanto na oficina de runas daqui (a sua segunda inclinação), com a jornada da mesa de runas, para o amuleto e o foco, e a runa depois
 
 ## SÓ O MESTRE
 - talento e dom de Gilela: Lerdo em fio, Lerdo em tiro, Jeitoso em comércio, Jeitoso em arcano
@@ -215,7 +214,6 @@ De outros povos, aqui: Urko (do povo dos meio-orcs), Tisso (do povo dos pequenin
 - os salteadores nas estradas daqui: a estrada de Vale do Corvo a Castro do Sal: 0; a estrada de Vale do Corvo a Várzea da Névoa: 0
 - as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 5) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 6, desfecho) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2, barrada) · f08 a corrida da Liga do Sino Rachado (passo 6, desfecho) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 6, desfecho) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 3) · f13 Fome da Serra, o que dorme (passo 1) · f14 o herdeiro do erro (passo 2) · f15 a guerra dos Astolan (passo 2) · f16 o herdeiro do erro (passo 3) · f17 a horda da toca do Souto das Águas (passo 3) · f18 a horda da toca do Souto das Águas (passo 2)
 - a pauta do diretor (o que pode entrar em cena hoje): a horda da toca do Souto das Águas (passo 5, a 2 estrada(s) daqui) · a guerra dos Astolan (passo 2, a 0 estrada(s) daqui) · a horda da toca do Souto das Águas (passo 3, a 2 estrada(s) daqui, andou nesta semana)
-- dois fatos que não tocam o personagem (para a cena): A serra treme de noite em Ribeira do Lobo · Um caçador não volta do mato em Coval do Vento (Nororão morreu)
 - habilidades da gente do mundo (as mais altas): Aemine: o Corte Fundo P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Aerion: a Mana Curta P 80m, a Mira Firme Ap 10m, o Pé de Lebre Ap 10m · Alba: a Riposta P 80m · Drastum: a Teima P 80m, o Tranco de Luta P 80m, a Riposta Ad 30m · Ernesto: a Mão no Rito P 80m, o Golpe de Voto P 80m, o Penhor P 80m · Mushag: o Manter à Distância P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Nynena: o Tranco de Luta P 80m, a Sanha P 80m · Simão: a Mão de Reparo P 80m, a Têmpera Certa P 80m, o Risco do Talho P 80m (ao todo, 135 pessoas com habilidade)
 - os feitos primeiros deste mundo (a semente): O que o Ferro Não Matou (aberto), O Fogo Guardado (de Ferord), O Laço de Núcleo (de Louorina), As Mãos que Puxam (aberto), O Nome de Praça (aberto), O Punho de Malho (aberto), O que Voltou do Fundo (aberto) (o que cada aberto pede: `dons.py mestre`)
 - a conta do dom desperto do personagem: graus 1, grave 1

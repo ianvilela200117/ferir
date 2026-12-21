@@ -1,39 +1,37 @@
 {
- "n": 76,
+ "n": 77,
  "aberto": {
-  "dia": 256,
-  "bloco": 3
+  "dia": 258,
+  "bloco": 2
  },
- "evento0": 20346,
+ "evento0": 20466,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Simão aceita o pedido (olhar uma obra de Fenrir e dizer o que falta à mão dele), com um preço: qual?",
+   "texto": "O REFORÇO DO MARTELO (regra nova do Mestre, pelo seu pedido): a peça volta à bigorna com a matéria da obra (2 de metal e 1 de madeira Incomum, uns 54 de prata aqui; você tem 51), 3 blocos, e a MESMA soma da obra nova (2d20 + 45: Rara 10%, Incomum 75%, Comum 15%). Sai acima da peça: ela sobe, guarda os efeitos que tem e ganha os da faixa. Sai igual ou abaixo: a peça fica como estava e a matéria se gasta. O treino de bancada NÃO sobe a soma agora (a mão de Mestre pede 250 blocos E uma obra Épica, com núcleo): o treino é a jornada que paga a matéria. Qual martelo?",
    "opcoes": {
-    "a": "um favor (ele cobra depois)",
-    "b": "um prazo (fica para outro dia)",
-    "c": "prata (o que ele pedir, dentro do justo)",
-    "d": "desisto do pedido"
+    "a": "o Martelo de Forja de Ferord (i0691, Incomum, sem efeito): só a Rara o sobe (10% por tentativa); a jornada aqui (18 por dia) até ter a matéria, e tenta, de novo a cada leva de prata",
+    "b": "o martelo de forja Comum (i0928, afinada e fagulha): a Incomum já o sobe (75%), a Rara 10%; depois segue no de Ferord",
+    "c": "sem regra nova: segue a obra nova, como antes"
    }
   },
   {
    "n": 2,
-   "texto": "O MARTELO DE FORJA DE FENRIR (i1010, Incomum, a soma 67: faltaram 13 para a Rara): 1 efeito por escolher (com o prumo do Malho Quente). Qual?",
+   "texto": "A BUILD (2 pontos livres na Forja; nenhum nó de 2 pontos soma na Lei do Valor: os de soma são a Mão Certa, +1, e a Mão de Reparo depois, de 3 pontos).",
    "opcoes": {
-    "a": "afinada (+1 no total: o martelo passa a dar +4, acima do de Ferord)",
-    "b": "prumo (mais efeitos nas peças: soma com a tenaz de Ferord)",
-    "c": "fagulha (o 19 dá efeito como o 20)"
+    "a": "o Brio de Oficina (ocupa a última vaga): com Simão ou um rival de forja olhando, prumo a mais (1 no Iniciante); e abre a Mão Certa (+1 de soma) para o próximo ponto",
+    "b": "guarda os 2 (o terceiro vem no nível 9 ou com a mão: a Mão de Reparo, no ramo da Liga)"
    }
   },
   {
    "n": 3,
-   "texto": "O PONTO DO NÍVEL 7: Força, Vigor ou Percepção?",
+   "texto": "ENCANTAR O MARTELO DE FORJA: pela regra, a mesa de runas grava feitiço só em arma, armadura e escudo (a ferramenta não leva; e os feitiços que se ensinam aqui, luz, seta, escudo, lança de fogo, prender, são de luta: na bigorna não fazem nada). O que Fenrir faz?",
    "opcoes": {
-    "a": "Força (65: a mão do martelo, na luta e no peso)",
-    "b": "Vigor (o PV)",
-    "c": "Percepção (52: o olho, a investigação do fio)"
+    "a": "desiste (a força do martelo vem da forja)",
+    "b": "pede ao Mestre a RUNA DE OFÍCIO (regra nova): a mesa de runas grava na ferramenta UM efeito de ferramenta a mais (da força que a categoria dela abre), fora do teto; a essência (4 de osso, 2 de erva), 1 bloco, e o teste do encanto contra 40 (a sua mão de encanto é Leiga: 2d20 + 9, uns 20%); falhar por 10 ou mais AMALDIÇOA o martelo",
+    "c": "aprende o encanto na oficina de runas daqui (a sua segunda inclinação), com a jornada da mesa de runas, para o amuleto e o foco, e a runa depois"
    }
   }
  ],
