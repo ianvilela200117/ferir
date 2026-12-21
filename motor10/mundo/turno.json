@@ -30,14 +30,16 @@
   },
   {
    "n": 3,
-   "texto": "AS TRÊS MALHAS COMUNS NOVAS (i1049: 2 efeitos e 2 cheios; i1055, tosca: 1 efeito; i1063, tosca: 2 efeitos e 2 cheios). A loja daqui não paga nada por peça Comum.",
+   "texto": "AS TRÊS MALHAS COMUNS NOVAS (i1049: 2 efeitos e 2 cheios; i1055, tosca: 1 efeito; i1063, tosca: 2 efeitos e 2 cheios). A loja daqui não paga nada por peça Comum. A Couraça de uma malha não somaria com a do elmo novo (vale a maior).",
    "opcoes": {
     "a": "vão a Castro Real com os dois elmos (a 3a)",
-    "b": "veste a i1049 com Couraça cheia e Robusta, e as outras vão a Castro Real",
+    "b": "veste a i1049 com Robusta e Regenera, as duas cheias; as outras vão a Castro Real",
     "c": "guarda as três"
    }
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [
+  "o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: AS TRÊS MALHAS COMUNS NOVAS (i1049: 2 efeitos e 2 cheios; i1055, tosca: 1 efeito; i1063, tosca: 2 efeitos e 2 cheios). A loja daqui não paga nada por peça Comum.  a) vão a Castro Real com os dois elmos (a 3a) · b) veste a i1049 com Couraça cheia e Robusta, e as outras vão a Castro Real · c) guarda as três"
+ ]
 }

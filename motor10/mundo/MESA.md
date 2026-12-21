@@ -173,9 +173,10 @@ De outros povos, aqui: Urko (do povo dos meio-orcs), Tisso (do povo dos pequenin
 ## Perguntas abertas
 1. O PONTO DO NÍVEL 8 (Força 67, Vigor 61, Percepção 54; sem a ordem do par, cada ponto vira pergunta)  **a)** Força (o golpe e a forja) · **b)** Vigor (PV e fôlego) · **c)** Percepção · **d)** Força, e deixa a ordem forja=Força para os próximos
 2. A MALHA E A ESTRADA (Dia 297, 3 de prata). Vinte dias no ritmo das runas deram três malhas, todas Comuns (duas por 4 pontos). Cada tentativa custa uns 7 dias de runas; a Incomum sai em uns 43%. No quadro daqui, Gilela paga 120 por limpar a Cripta dos Miraves até o chefe do fundo (prazo: Dia 315).  **a)** segue o ritmo das runas até a malha Incomum · **b)** troca para a jornada de forja paga (12 por dia): uma tentativa a cada 2 dias · **c)** parte já para Castro Real com a malha Comum e os elmos (a 3a) · **d)** toma a missão da Cripta (com o que veste hoje)
-3. AS TRÊS MALHAS COMUNS NOVAS (i1049: 2 efeitos e 2 cheios; i1055, tosca: 1 efeito; i1063, tosca: 2 efeitos e 2 cheios). A loja daqui não paga nada por peça Comum.  **a)** vão a Castro Real com os dois elmos (a 3a) · **b)** veste a i1049 com Couraça cheia e Robusta, e as outras vão a Castro Real · **c)** guarda as três
+3. AS TRÊS MALHAS COMUNS NOVAS (i1049: 2 efeitos e 2 cheios; i1055, tosca: 1 efeito; i1063, tosca: 2 efeitos e 2 cheios). A loja daqui não paga nada por peça Comum. A Couraça de uma malha não somaria com a do elmo novo (vale a maior).  **a)** vão a Castro Real com os dois elmos (a 3a) · **b)** veste a i1049 com Robusta e Regenera, as duas cheias; as outras vão a Castro Real · **c)** guarda as três
 
 ## SÓ O MESTRE
+- nota: o Mestre consertou a pergunta 3 antes da resposta do jogador; a redação de antes: AS TRÊS MALHAS COMUNS NOVAS (i1049: 2 efeitos e 2 cheios; i1055, tosca: 1 efeito; i1063, tosca: 2 efeitos e 2 cheios). A loja daqui não paga nada por peça Comum.  a) vão a Castro Real com os dois elmos (a 3a) · b) veste a i1049 com Couraça cheia e Robusta, e as outras vão a Castro Real · c) guarda as três
 - talento e dom de Gilela: Lerdo em fio, Lerdo em tiro, Jeitoso em comércio, Jeitoso em arcano
 - talento e dom de Hilda: Jeitoso em couro, Jeitoso em alquimia, Negado em encanto
 - talento e dom de Nuno: Lerdo em haste, Lerdo em tiro, Lerdo em comércio, Lerdo em arcano
