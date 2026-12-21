@@ -108,6 +108,11 @@ O motor dá o rigor; o Mestre dá o peso. A cada turno, sem inventar fato fora d
   o Mestre mostra o EFEITO do passo (o metal comprado, o aprendiz levado, o preço na cabeça), e o nome do inimigo só depois da terceira camada.
 - **Para voltar:** tirar esta seção (o motor do peso fica; só a voz muda).
 
+## O REFORÇO E A RUNA DE OFÍCIO (o jogador, turnos 76 e 77: "treinar para reforçar o meu pior martelo para ele virar rara"; "quero tentar encantar meu martelo de forja"; as respostas 1b e 3b)
+- **O REFORÇO** (`oficio.py forjar ferramenta FORMA CAT reforca=ITEM`): a ferramenta própria volta à bigorna com a matéria da obra (a da obra nova da mesma peça), os blocos e a MESMA soma da Lei do Valor. Sai acima dela: ela sobe à categoria que saiu, guarda o nome (se tinha nome próprio), a história e os efeitos que tinha, e ganha os da faixa até o teto de efeitos (o que não cabe se perde). Sai igual, abaixo ou perdida: a peça fica como estava, a matéria se gasta (o recobro vale), e não há experiência. O ganho é não juntar ferramentas sem uso; a chance é a da obra nova. Só ferramenta, até o teto da obra.
+- **A RUNA DE OFÍCIO** (`encanto.py runa ITEM EFEITO [conta]`; `conta` mostra a chance sem rolar, e vai à mesa antes): a mesa de runas grava na ferramenta própria UM efeito de ferramenta que ela não tem, da força que a categoria dela abre, FORA do teto de efeitos (uma runa por ferramenta; a chave leva `runa: true`). Sem feitiço: a mão de encanto de quem grava. A essência e os blocos da gravação (até o Raro, 4 de osso e 2 de erva da categoria da peça; Incomum, 1 bloco) e o teste da gravação (2d20 + maestria de encanto + Afinidade ÷ 10 + runas + preparo, contra 28 + 6 por categoria). Falhou: a essência some; por 5 ou mais, −5 de durabilidade; por 10 ou mais, a peça sai MALDITA (quebra devolvendo-a à mesa onde se gravou). O prumo da runa soma com os outros (até 5); o mesmo efeito em duas ferramentas vale o maior.
+- **Para voltar:** tirar a seção e o `reforca=` do `oficio.py` e o `runa` do `encanto.py` (a peça que já leva a runa a guarda).
+
 ## O que o Mestre lembra
 - O mundo anda sozinho a cada dia que vira (os rivais, as frentes, as notícias, a gente): o personagem só sabe o que chegou aonde ele está.
 - O que a cena inventa entra por evento do Mestre (`estado.py mestre '[...]' "o que houve"`), com os mesmos verbos.
