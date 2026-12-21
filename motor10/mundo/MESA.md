@@ -1,4 +1,4 @@
-# MESA · turno 64 · Dia 206, tarde (12h) · outono
+# MESA · turno 65 · Dia 206, tarde (12h) · outono
 
 ## Você
 **Fenrir**, nível 6 · PV 1/121 · 40 de prata · FORA, na escada (mora em Castro Branco)
@@ -51,10 +51,8 @@ PEDIDO: Fernão confia em você e pede: ir ver como estão as coisas em o pátio
 **O ranking da semana 30** (fama e peças): 1. Drastum (385) · 2. Nynena (338) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
 
 ## Perguntas abertas
-1. A ESCADA (a luta aberta, rodada 1). Os esqueletos batem forte: dois golpes de 77 derrubaram Erarina (caída, 0 de 158, sangrando; caída, rola a cada rodada: três falhas e morre; se o grupo ficar com o campo, os seus a estancam). Fenrir quase não acerta (precisa de uns 30 nos dois dados contra a guarda deles); o martelo dele é a arma certa (osso cede ao impacto). Os três esqueletos estão inteiros (um com 114 de 121). O que Fenrir manda?  **a)** fica e luta por Erarina: Fenrir e Fernão na frente dela, Teresa atirando (se ganharem, ela vive) · **b)** recua para fora da cripta com Fernão e Teresa (os mortos não saem da sala deles); Erarina fica caída na escada e morre · **c)** Fenrir se põe sobre Erarina com a Guarda de Bigorna (a defesa, sem atacar) e Fernão e Teresa batem
-2. O PONTO DO NÍVEL 6 (a descida deu o nível): Vigor (PV), Percepção ou Sabedoria?  **a)** Vigor (60 para 61: PV máximo) · **b)** Percepção (50 para 51: o olho, o achado, a investigação do fio) · **c)** Sabedoria (52 para 53)
-3. A ESCADA, DEPOIS (Dia 206, 12h). Fenrir acorda no chão da escada com 1 de PV, o braço aberto (ferida grave: 21 dias de repouso), a tocha ainda acesa. Os três esqueletos voltaram à quietude no escuro da mesma sala. No chão: Fernão, Erarina e Teresa, mortos, e tudo o que levavam, e as coisas de Ferord. O que Fenrir faz?  **a)** sobe a escada e sai, sem tocar em nada (1 lance) · **b)** pega o martelo de Fernão antes de sair (1 lance a mais na sala dos esqueletos) · **c)** tenta arrastar o corpo do pai para fora (Força, vários lances na sala dos esqueletos)
-4. DEPOIS DE SAIR (se sair): para onde?  **a)** Castro Branco, tratar a ferida (Selelina; o repouso de 21 dias) e mandar a notícia a Castro Real · **b)** Castro Real, levar ele mesmo a notícia a Branca e Danano (4 blocos pela estrada perigosa, com 1 de PV)
+1. A ESCADA, DEPOIS (Dia 206, 12h). Fenrir acorda no chão da escada com 1 de PV, o braço aberto (ferida grave: 21 dias de repouso), a tocha ainda acesa. Os três esqueletos voltaram à quietude no escuro da mesma sala. No chão: Fernão, Erarina e Teresa, mortos, e tudo o que levavam, e as coisas de Ferord. O que Fenrir faz?  **a)** sobe a escada e sai, sem tocar em nada (1 lance) · **b)** pega o martelo de Fernão antes de sair (1 lance a mais na sala dos esqueletos) · **c)** tenta arrastar o corpo do pai para fora (Força, vários lances na sala dos esqueletos)
+2. DEPOIS DE SAIR (se sair): para onde?  **a)** Castro Branco, tratar a ferida (Selelina; o repouso de 21 dias) e mandar a notícia a Castro Real · **b)** Castro Real, levar ele mesmo a notícia a Branca e Danano (4 blocos pela estrada perigosa, com 1 de PV)
 
 ## SÓ O MESTRE
 - a contagem nas Grutas do Vento: ratazana 86/90 · urso 2/3 · aranha-de-toca 2/6 · trasgo 2/2 · acaso 3% por bloco
