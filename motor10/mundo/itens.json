@@ -1,5 +1,5 @@
 {
- "seq": 1041,
+ "seq": 1063,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18434,7 +18434,7 @@
    "onde": null,
    "familia": "martelo",
    "id": "i0926",
-   "uso": "arma"
+   "uso": null
   },
   "i0927": {
    "tipo": "armadura",
@@ -18862,7 +18862,7 @@
    "dia": 197,
    "teto_efeitos": 2,
    "id": "i0945",
-   "uso": "veste"
+   "uso": null
   },
   "i0946": {
    "tipo": "armadura",
@@ -20778,10 +20778,19 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 277: Fenrir deu à peça o efeito: Gume: dano a mais: +15%",
+    "Dia 277: Fenrir deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça"
    ],
    "dono": "eu_2",
    "onde": null,
@@ -20789,9 +20798,8 @@
    "feito_por": "eu_2",
    "dia": 269,
    "teto_efeitos": 4,
-   "efeitos_livres": 2,
    "id": "i1027",
-   "uso": null
+   "uso": "arma"
   },
   "i1028": {
    "tipo": "armadura",
@@ -21082,10 +21090,15 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "couraca"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 277: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 10%"
    ],
    "dono": "eu_2",
    "onde": null,
@@ -21096,11 +21109,550 @@
    "feito_por": "eu_2",
    "dia": 274,
    "teto_efeitos": 4,
-   "efeitos_livres": 1,
    "id": "i1041",
+   "uso": "veste"
+  },
+  "i1042": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 281: Tomé deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1042",
+   "uso": null
+  },
+  "i1043": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1043",
+   "uso": null
+  },
+  "i1044": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1044",
+   "uso": null
+  },
+  "i1045": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1045",
+   "uso": null
+  },
+  "i1046": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Inácio deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))",
+    "Dia 281: Inácio deu à peça o efeito: Gume: dano a mais: +10% (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1046",
+   "uso": null
+  },
+  "i1047": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1047",
+   "uso": null
+  },
+  "i1048": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Herarina deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1048",
+   "uso": null
+  },
+  "i1049": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de malha Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Fenrir forjou em Vale do Corvo (a soma: 51; a obra era de matéria Comum); faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 281,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "cheios_livres": 2,
+   "id": "i1049",
+   "uso": null
+  },
+  "i1050": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 288: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 288: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1050",
+   "uso": null
+  },
+  "i1051": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1051",
+   "uso": null
+  },
+  "i1052": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1052",
+   "uso": null
+  },
+  "i1053": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1053",
+   "uso": null
+  },
+  "i1054": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1054",
+   "uso": null
+  },
+  "i1055": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de malha Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 288: Fenrir forjou em Vale do Corvo (a soma: 37; a obra era de matéria Comum); a peça saiu tosca; faltaram 18 para a Incomum (55) (com o prumo 4, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 288,
+   "teto_efeitos": 2,
+   "efeitos_livres": 1,
+   "id": "i1055",
+   "uso": null
+  },
+  "i1056": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 295: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 295: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i1056",
+   "uso": null
+  },
+  "i1057": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 295: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 295: Tomé deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1057",
+   "uso": null
+  },
+  "i1058": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1058",
+   "uso": null
+  },
+  "i1059": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "sangria"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 295: Jorarado deu à peça o efeito: Sangria: a ferida que ela abre sangra 5 rodadas (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 295: Jorarado deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1059",
+   "uso": null
+  },
+  "i1060": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1060",
+   "uso": null
+  },
+  "i1061": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1061",
+   "uso": null
+  },
+  "i1062": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1062",
+   "uso": null
+  },
+  "i1063": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de malha Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 295: Fenrir forjou em Vale do Corvo (a soma: 51; a obra era de matéria Comum); a peça saiu tosca; faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número); um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 295,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "cheios_livres": 2,
+   "id": "i1063",
    "uso": null
   }
  },
- "oseq": 59,
+ "oseq": 62,
  "obras": {}
 }
