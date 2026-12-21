@@ -1,0 +1,292 @@
+$ ato.py comer
+Fenrir come (fome 0; 10 de prata)
+Dia 269, manhã (8h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 10 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 269, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 16 de prata
+
+$ mercado.py preco metal:0 3
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.171 (o alvo: 1.193)
+Comprar 3: 10 de prata
+Vender 3: a loja paga 5 de prata (60% do preço); você carrega 0
+
+$ mercado.py comprar metal:0 3
+Fenrir compra 3 de metal Comum por 10 de prata em Vale do Corvo. O preço do dia: 3,03 → 3,03.
+Dia 269, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 6 de prata
+
+$ oficio.py forjar arma martelo Comum
+Obra o0056 aberta: martelo Comum. Entraram 3 de metal Comum, 1 de madeira Comum.
+Fenrir trabalha 1 bloco na obra o0056, martelo Comum: 1 de 1
+#1 Fenrir, forjar martelo Comum: 4 e 20+11, +7 de Afinidade, +25 = 67 contra 22: PASSA
+  (o +25: maestria 4, matéria 0, martelo de forja 4, tenaz 3, oficina 3, preparo 8) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum) · os efeitos das suas ferramentas: prumo 4, fagulha, afinada +1
+Fenrir forja martelo Incomum: soma 67, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher. Entrou no Livro de Itens: i1027. 2 efeitos por escolher: `oficio.py efeito i1027` mostra o que cabe
+(as habilidades: o Brio de Oficina (Simão olha): prumo 2)
++20 de experiência (40 de 100)
+Dia 269, noite (20h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 6 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 5 de prata)
+Dia 269, noite (20h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 5 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 2 de prata)
+Dia 270, manhã (8h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 270, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 8 de prata
+
+$ mercado.py preco metal:0 1
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.168 (o alvo: 1.193)
+Comprar 1: 4 de prata
+Vender 1: a loja paga 1 de prata (60% do preço); você carrega 0
+
+$ mercado.py comprar metal:0 1
+Fenrir compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,03 → 3,03.
+Dia 270, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 4 de prata
+
+$ oficio.py forjar armadura malha Comum cobre=cabeça
+Obra o0057 aberta: elmo de malha Comum. Entraram 1 de metal Comum.
+Fenrir trabalha 1 bloco na obra o0057, elmo de malha Comum: 1 de 1
+#2 Fenrir, forjar elmo de malha Comum: 16 e 1, +7 de Afinidade, +25 = 49 contra 22: PASSA
+  (o +25: maestria 4, matéria 0, martelo de forja 4, tenaz 3, oficina 3, preparo 8) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum) · os efeitos das suas ferramentas: prumo 4, fagulha, afinada +1
+Fenrir forja elmo de malha Comum: soma 49, a peça sai Comum (tosca); faltaram 6 para a Incomum (55) (com o prumo 4, contam 2): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número); um dado abrindo em 1: a peça Comum sai tosca (a faixa fica). Entrou no Livro de Itens: i1028. 2 efeitos por escolher (2 cheios): `oficio.py efeito i1028` mostra o que cabe
+(as habilidades: o Brio de Oficina (Simão olha): prumo 2)
++10 de experiência (50 de 100)
+Dia 270, noite (20h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 4 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 3 de prata)
+Dia 270, noite (20h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 3 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 271, madrugada (0h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 3 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 272, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 271, alvorada (4h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 271, manhã (8h) · outono · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 0 de prata)
+Dia 271, manhã (8h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 0 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 271, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 6 de prata
+
+$ mercado.py preco metal:0 1
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.168 (o alvo: 1.193)
+Comprar 1: 4 de prata
+Vender 1: a loja paga 1 de prata (60% do preço); você carrega 0
+
+$ oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 271, noite (20h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 6 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 5 de prata)
+Dia 271, noite (20h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 5 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 272, madrugada (0h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 5 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 273, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 272, alvorada (4h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 3 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 272, manhã (8h) · outono · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 3 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 2 de prata)
+Dia 272, manhã (8h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 272, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 8 de prata
+
+$ mercado.py preco metal:0 1
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.169 (o alvo: 1.193)
+Comprar 1: 4 de prata
+Vender 1: a loja paga 1 de prata (60% do preço); você carrega 0
+
+$ mercado.py comprar metal:0 1
+Fenrir compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,03 → 3,03.
+Dia 272, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 4 de prata
+
+$ oficio.py forjar armadura malha Comum cobre=cabeça
+Obra o0058 aberta: elmo de malha Comum. Entraram 1 de metal Comum.
+Fenrir trabalha 1 bloco na obra o0058, elmo de malha Comum: 1 de 1
+#3 Fenrir, forjar elmo de malha Comum: 11 e 8, +7 de Afinidade, +25 = 51 contra 22: PASSA
+  (o +25: maestria 4, matéria 0, martelo de forja 4, tenaz 3, oficina 3, preparo 8) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum) · os efeitos das suas ferramentas: prumo 4, fagulha, afinada +1
+Fenrir forja elmo de malha Comum: soma 51, a peça sai Comum; faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número). Entrou no Livro de Itens: i1029. 2 efeitos por escolher (2 cheios): `oficio.py efeito i1029` mostra o que cabe
+(as habilidades: o Brio de Oficina (Simão olha): prumo 2)
++10 de experiência (60 de 100)
+Dia 272, noite (20h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 4 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 3 de prata)
+Dia 272, noite (20h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 3 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 273, madrugada (0h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 3 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 274, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 273, alvorada (4h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 273, manhã (8h) · outono · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 0 de prata)
+Dia 273, manhã (8h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 0 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 273, entardecer (16h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 6 de prata
+
+$ mercado.py preco metal:0 1
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.168 (o alvo: 1.193)
+Comprar 1: 4 de prata
+Vender 1: a loja paga 1 de prata (60% do preço); você carrega 0
+
+$ oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 273, noite (20h) · outono · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 6 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 5 de prata)
+Dia 273, noite (20h) · outono · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 5 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 274, madrugada (0h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 5 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 275, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 274, alvorada (4h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 3 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 274, manhã (8h) · inverno · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 3 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 2 de prata)
+Dia 274, manhã (8h) · inverno · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 274, entardecer (16h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 8 de prata
+
+$ mercado.py preco metal:0 1
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.168 (o alvo: 1.193)
+Comprar 1: 4 de prata
+Vender 1: a loja paga 1 de prata (60% do preço); você carrega 0
+
+$ mercado.py comprar metal:0 1
+Fenrir compra 1 de metal Comum por 4 de prata em Vale do Corvo. O preço do dia: 3,03 → 3,03.
+Dia 274, entardecer (16h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 4 de prata
+
+$ oficio.py forjar armadura malha Comum cobre=cabeça
+Obra o0059 aberta: elmo de malha Comum. Entraram 1 de metal Comum.
+Fenrir trabalha 1 bloco na obra o0059, elmo de malha Comum: 1 de 1
+#4 Fenrir, forjar elmo de malha Comum: 18 e 13, +7 de Afinidade, +25 = 63 contra 22: PASSA
+  (o +25: maestria 4, matéria 0, martelo de forja 4, tenaz 3, oficina 3, preparo 8) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum) · os efeitos das suas ferramentas: prumo 4, fagulha, afinada +1
+Fenrir forja elmo de malha Incomum: soma 63, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i1041. 1 efeito por escolher: `oficio.py efeito i1041` mostra o que cabe
+(as habilidades: o Brio de Oficina (Simão olha): prumo 2)
++20 de experiência (80 de 100)
+Dia 274, noite (20h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 4 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 3 de prata)
+Dia 274, noite (20h) · inverno · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 3 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 275, madrugada (0h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 3 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 276, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 275, alvorada (4h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 1 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 275, manhã (8h) · inverno · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 0 de prata)
+Dia 275, manhã (8h) · inverno · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 0 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 275, entardecer (16h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 6 de prata
+
+$ mercado.py preco metal:0 4
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.169 (o alvo: 1.193)
+Comprar 4: 14 de prata
+Vender 4: a loja paga 7 de prata (60% do preço); você carrega 0
+
+$ oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 275, noite (20h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 6 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 5 de prata)
+Dia 275, noite (20h) · inverno · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 5 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 276, madrugada (0h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 5 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 277, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 276, alvorada (4h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 3 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 276, manhã (8h) · inverno · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 3 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 2 de prata)
+Dia 276, manhã (8h) · inverno · PV 123/123 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+
+$ encanto.py jornal 2
+Fenrir serve 2 blocos na mesa de runas e recebe 6 de prata.
+Dia 276, entardecer (16h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 2) · 8 de prata
+
+$ mercado.py preco metal:0 4
+metal Comum em Vale do Corvo: base 3,00 · preço do dia 3,03 (× 1,01) · no lugar 1.169 (o alvo: 1.193)
+Comprar 4: 14 de prata
+Vender 4: a loja paga 7 de prata (60% do preço); você carrega 0
+
+$ oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 0 de prata (o lugar paga 2 blocos por dia a cada um, e só enquanto tem prata; o resto é serviço sem paga).
+Dia 276, noite (20h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 8 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 7 de prata)
+Dia 276, noite (20h) · inverno · PV 123/123 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 4) · fôlego máximo −1 · 7 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga)
+Dia 277, madrugada (0h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 1) · com forças (cansaço 1) · 7 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 278, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 277, alvorada (4h) · inverno · PV 123/123 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 5 de prata
+
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 277, manhã (8h) · inverno · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 5 de prata
+

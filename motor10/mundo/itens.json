@@ -1,5 +1,5 @@
 {
- "seq": 1026,
+ "seq": 1041,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -11046,12 +11046,14 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "fupo",
+   "historia": [
+    "Dia 270: ficou com o corpo de Fupo em Vale do Corvo"
+   ],
+   "dono": "vesanado",
    "onde": null,
    "familia": "montante",
    "id": "i0603",
-   "uso": "arma"
+   "uso": null
   },
   "i0604": {
    "tipo": "armadura",
@@ -11063,8 +11065,10 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "fupo",
+   "historia": [
+    "Dia 270: ficou com o corpo de Fupo em Vale do Corvo"
+   ],
+   "dono": "vesanado",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -11074,7 +11078,7 @@
    ],
    "talhe": "miúdo",
    "id": "i0604",
-   "uso": "veste"
+   "uso": null
   },
   "i0605": {
    "tipo": "arma",
@@ -20765,8 +20769,338 @@
    "feito_por": "valora",
    "id": "i1026",
    "uso": null
+  },
+  "i1027": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "martelo Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "familia": "martelo",
+   "feito_por": "eu_2",
+   "dia": 269,
+   "teto_efeitos": 4,
+   "efeitos_livres": 2,
+   "id": "i1027",
+   "uso": null
+  },
+  "i1028": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "elmo de malha Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 270: Fenrir forjou em Vale do Corvo (a soma: 49; a obra era de matéria Comum); a peça saiu tosca; faltaram 6 para a Incomum (55) (com o prumo 4, contam 2): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número); um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_2",
+   "dia": 270,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "cheios_livres": 2,
+   "id": "i1028",
+   "uso": null
+  },
+  "i1029": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "elmo de malha Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 272: Fenrir forjou em Vale do Corvo (a soma: 51; a obra era de matéria Comum); faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_2",
+   "dia": 272,
+   "teto_efeitos": 2,
+   "efeitos_livres": 2,
+   "cheios_livres": 2,
+   "id": "i1029",
+   "uso": null
+  },
+  "i1030": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1030",
+   "uso": null
+  },
+  "i1031": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1031",
+   "uso": null
+  },
+  "i1032": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1032",
+   "uso": null
+  },
+  "i1033": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1033",
+   "uso": null
+  },
+  "i1034": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 274: Valora deu à peça o efeito: Certeira: acerto: +1 (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1034",
+   "uso": null
+  },
+  "i1035": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Espada de Jororo",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "jororo",
+   "onde": null,
+   "familia": "espada",
+   "id": "i1035",
+   "uso": "arma"
+  },
+  "i1036": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Jororo",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "jororo",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1036",
+   "uso": "veste"
+  },
+  "i1037": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Arco de Ermelinda",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "ermelinda",
+   "onde": null,
+   "familia": "arco",
+   "id": "i1037",
+   "uso": "arma"
+  },
+  "i1038": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Ermelinda",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "ermelinda",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1038",
+   "uso": "veste"
+  },
+  "i1039": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Machado de Irorino",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "irorino",
+   "onde": null,
+   "familia": "machado",
+   "id": "i1039",
+   "uso": "arma"
+  },
+  "i1040": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Irorino",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "irorino",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1040",
+   "uso": "veste"
+  },
+  "i1041": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "elmo de malha Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_2",
+   "dia": 274,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i1041",
+   "uso": null
   }
  },
- "oseq": 55,
+ "oseq": 59,
  "obras": {}
 }
