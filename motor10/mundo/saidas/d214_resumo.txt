@@ -1,0 +1,25 @@
+início: Dia 214 · 2 de prata · forja 112 · metal Incomum (0.93, 21)
+Dia 214: prata 2 → 2 · forja 113 · corpo {'fome': 2, 'sono': 0, 'cansaco': 0} · metal Incomum (0.91, 22)
+Dia 215: prata 2 → 2 · forja 114 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+Dia 216: prata 2 → 2 · forja 115 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+Dia 217: prata 2 → 2 · forja 116 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+Dia 218: prata 2 → 2 · forja 117 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+    notícia: - Dia 219 (de Castro Branco): Selelina conta da história: no ano 925, morre Simão (de peste); Berela assume a casa dos Terigar.
+Dia 219: prata 2 → 2 · forja 118 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+    notícia: - Dia 220 (de Vale do Corvo): Josefa conta da história: no ano 996, morre Madalena (num desabamento); Bernardo assume a casa dos Orirena.
+Dia 220: prata 2 → 2 · forja 119 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+    notícia: - Dia 221 (de Pedra Verde): Celinia conta da história: no ano 844, o inverno da fome em Pedra Verde: o povo come a semente.
+Dia 221: prata 2 → 2 · forja 120 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+    notícia: - Dia 222 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 873, a peste chega a Castro Branco: morre um em cada três.
+Dia 222: prata 2 → 2 · forja 121 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.89, 23)
+Dia 223: prata 2 → 2 · forja 122 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+Dia 224: prata 2 → 2 · forja 123 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.91, 22)
+    (só o Mestre) frente: a frente f02 (a horda da toca do Souto das Águas) anda ao passo 5: a estrada fecha: a horda está nela
+    (só o Mestre) a frente f02 foi do passo 4 ao 5
+Dia 225: prata 2 → 2 · forja 124 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+Dia 226: prata 2 → 2 · forja 125 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+    notícia: - Dia 227 (de Penha das Rosas): A estrada fecha: a horda está nela em Penha das Rosas
+Dia 227: prata 2 → 2 · forja 126 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+    notícia: - Dia 228 (de Souto Negro): Vicente conta da história: no ano 1211, drastum, dos anões, achou o veio de ferro que fez a riqueza de Souto Negro: todo o reino sabe o nome.
+Dia 228: prata 2 → 2 · forja 127 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+PAROU: a ferida sarou

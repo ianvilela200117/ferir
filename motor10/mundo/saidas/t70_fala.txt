@@ -1,0 +1,4 @@
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma +2 da opinião de Boskul, contra 26 (22 + 6 por degrau + metade da Vontade de Boskul, −4 do jeito manso)
+  a chance: passa 57% (bem 32%, com um preço 25%) · não 43% · nunca ofende (manso)
+#1 Fenrir, pede a Boskul: chamar a gente da vila à taverna para decidir juntos quem guarda Castro Real; Fenrir forja e conserta as armas de graça (médio, manso): 3 e 2, +5 de Vontade, +1 = 11 contra 26: FALHA
+  não ganha (no manso, é só "não").

@@ -1,17 +1,16 @@
-# MESA · turno 70 · Dia 214, manhã (8h) · outono
+# MESA · turno 71 · Dia 229, manhã (8h) · outono
 
 ## Você
-**Fenrir**, nível 6 · PV 97/121 · 2 de prata · em Castro Real
+**Fenrir**, nível 6 · PV 121/121 · 2 de prata · em Castro Real
 Corpo: sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0)
-Ferida GRAVE: braços (Dia 206; 6 de 21 dias de repouso)
 ```
-Fenrir (nível 6, mão de Iniciante) · PV 97/121 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
+Fenrir (nível 6, mão de Iniciante) · PV 121/121 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
   Martelo de Fenrir: acerto +1,5 · 1d10 × 1 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 25 · proteção: cabeça 1 · tronco 1 · braços 1 · pernas 1
 ```
 Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i0926 Martelo de Fenrir (Comum, 9/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 9/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 7/10) · EM USO, no corpo · Leve · Couraça 5%
 Carga: 1 de madeira Comum, 2 de tocha, 1 de remédio
-Treino: forja: 112 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 2 dias de negócio (Leigo)
+Treino: forja: 127 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 2 dias de negócio (Leigo)
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 17 anos: a medida de todos.
 HABILIDADES (3 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **O Ajuste Fino** Aprendiz, 10 de 20 marcas · **O Malho Quente** Iniciante, 1 de 7 marcas (calor até 2: prumo 0)
@@ -28,38 +27,38 @@ PEDIDO: Fernão confia em você e pede: ir ver como estão as coisas em o pátio
 **O fio** (`fio.py ver`): 2 de 5 camadas · só quem forja uma peça Rara ou melhor lê o que o mestre Constança deixou escrito na obra
 
 ## Aqui
-**Castro Real** · comida no lugar: 32.622 · há cama
+**Castro Real** · comida no lugar: 37.977 · há cama
 Quem está aqui: Branca (cura ferida e colhe erva), Danano (aprende o ofício da casa), Rute (da taverna; sabe de tudo o que se conta), Guiomar (cura ferida e colhe erva), Serafina (caça no ermo e vende o couro), Genoveva (criança da casa), Gruskek (cura ferida e colhe erva), Mateus (mercador; compra e vende, e leva carga pela estrada), Boskul (o mais velho do lugar; sabe das histórias antigas)
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 215, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 230, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Castro Real** · 367 de povo · a loja tem 1.427 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
+**Castro Real** · 367 de povo · a loja tem 1.384 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 32.622 | 0,82 (× 0,82) | 10 por 10 | 4 por 10 |  |
-| lenha | 3.558 | 0,88 (× 0,88) | 10 por 10 | 5 por 10 |  |
-| carvão | 219 | 2,01 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| sal | 217 | 3,02 (× 1,01) | 10 por 34 | 17 por 10 |  |
-| pano | 102 | 5,19 (× 1,04) | 1 por 6 | 3 por 1 |  |
-| remédio | 51 | 8,31 (× 1,04) | 1 por 10 | 4 por 1 | 1 |
-| ferramenta | 56 | 11,90 (× 0,99) | 1 por 14 | 7 por 1 |  |
-| metal Comum | 84 | 3,43 (× 1,14) | 10 por 39 | 19 por 10 |  |
+| comida | 37.977 | 0,76 (× 0,76) | 10 por 9 | 4 por 10 |  |
+| lenha | 3.403 | 0,90 (× 0,90) | 10 por 10 | 5 por 10 |  |
+| carvão | 221 | 2,00 (× 1,00) | 10 por 23 | 11 por 10 |  |
+| sal | 219 | 3,01 (× 1,00) | 10 por 34 | 17 por 10 |  |
+| pano | 107 | 5,07 (× 1,01) | 1 por 6 | 3 por 1 |  |
+| remédio | 50 | 8,39 (× 1,05) | 1 por 10 | 4 por 1 | 1 |
+| ferramenta | 54 | 12,12 (× 1,01) | 1 por 14 | 7 por 1 |  |
+| metal Comum | 93 | 3,26 (× 1,09) | 10 por 37 | 18 por 10 |  |
 | couro Comum | 106 | 2,04 (× 1,02) | 10 por 23 | 11 por 10 |  |
-| osso Comum | 58 | 0,97 (× 0,97) | 10 por 12 | 5 por 10 |  |
-| madeira Comum | 219 | 2,01 (× 1,00) | 10 por 23 | 11 por 10 | 1 |
+| osso Comum | 57 | 0,98 (× 0,98) | 10 por 12 | 5 por 10 |  |
+| madeira Comum | 221 | 2,00 (× 1,00) | 10 por 23 | 11 por 10 | 1 |
 | erva Comum | 111 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| metal Incomum | 21 | 16,83 (× 0,93) | 1 por 19 | 9 por 1 |  |
-| couro Incomum | 18 | 12,12 (× 1,01) | 1 por 14 | 7 por 1 |  |
-| osso Incomum | 4 | 9,09 (× 1,51) | 1 por 11 | 5 por 1 |  |
-| madeira Incomum | 40 | 11,49 (× 0,96) | 1 por 13 | 6 por 1 |  |
-| erva Incomum | 22 | 10,96 (× 0,91) | 1 por 13 | 6 por 1 |  |
+| metal Incomum | 20 | 17,24 (× 0,96) | 1 por 20 | 10 por 1 |  |
+| couro Incomum | 14 | 13,74 (× 1,14) | 1 por 16 | 8 por 1 |  |
+| osso Incomum | 7 | 6,87 (× 1,14) | 1 por 8 | 3 por 1 |  |
+| madeira Incomum | 37 | 11,95 (× 1,00) | 1 por 14 | 7 por 1 |  |
+| erva Incomum | 19 | 11,79 (× 0,98) | 1 por 14 | 6 por 1 |  |
 
 **A magia** (as poções até a Rara; a água benta; a peçonha):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
@@ -67,7 +66,7 @@ Quem está aqui: Branca (cura ferida e colhe erva), Danano (aprende o ofício da
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de fúria Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
-| água benta | 16 | 1,76 (× 0,59) | 10 por 25 | 9 por 10 |  |
+| água benta | 12 | 2,03 (× 0,68) | 10 por 32 | 10 por 10 |  |
 
 **A descida** (a tocha arde um bloco na masmorra):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
@@ -90,7 +89,7 @@ Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM 
 
 ## A oficina
 **Castro Real:** forja de vila (+1) · conserta, pago, até o Raro
-Mão: forja Treinado (112 blocos de bancada; Mestre aos 250 e uma obra Épica)
+Mão: forja Treinado (127 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: não há · fogo: até o Incomum · bigorna: até o Incomum
 Ferramentas (somam na Lei do Valor): martelo de forja: i0691 Martelo de Forja de Ferord (Incomum), +3 · tenaz: i0860 Terceira Tenaz de Ferord (Incomum), +3
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): prumo 1
@@ -129,29 +128,28 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - Gruskek: gosta de você (+1) — Fenrir veio ouvir dela no dia em que Rogrin foi embora
 - Boskul: gosta de você (+2) — Fenrir veio com o pai perguntar do preço na cabeça; Fenrir veio à taverna ouvir do sangue dele; Boskul contou de Constança
 
-**O ranking da semana 31** (fama e peças): 1. Drastum (385) · 2. Nynena (338) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
+**O ranking da semana 33** (fama e peças): 1. Drastum (385) · 2. Nynena (338) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 0
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
+- f02 · o bando da toca cresce em Penha das Rosas
 - f12 · luzes nas ruínas de noite em Penha das Rosas
 - f17 · o bando da toca cresce em Coval do Vento
-- f02 · o bando da toca cresce em Penha das Rosas
 - f15 · os recrutadores levam os moços em Vale do Corvo
 - f08 · a guilda junta gente em Penha das Rosas (chegou ao fim)
 
 **Notícias que chegaram aqui** (as mais novas):
-- Dia 214 (de Pedra Verde): Celinia conta da história: no ano 869, cai o Reino de Ribeira Brava: a coroa se parte, as casas se matam pelo que sobra.
-- Dia 214 (de Várzea Brava): Felícia conta da história: no ano 728, morre Nuno (à traição, por um parente); Osarada assume a casa dos Orirena.
-- Dia 214 (de Souto Negro): Vicente conta da história: no ano 1128, huldo acha o Bordão da Serra na Toca do Touro.
-- Dia 213 (de Penha das Rosas): Um caçador volta louco em Penha das Rosas
-- Dia 213 (de Vale do Corvo): Josefa conta da história: no ano 562, maskia morre na Cripta dos Miraves; o Arco da Última Noite fica com o corpo.
-- Dia 212 (de Coval do Vento): Lino conta da história: no ano 677, morre Dora (num desabamento); Fausto assume a casa dos Terigar.
+- Dia 228 (de Souto Negro): Vicente conta da história: no ano 1211, drastum, dos anões, achou o veio de ferro que fez a riqueza de Souto Negro: todo o reino sabe o nome.
+- Dia 227 (de Penha das Rosas): A estrada fecha: a horda está nela em Penha das Rosas
+- Dia 222 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 873, a peste chega a Castro Branco: morre um em cada três.
+- Dia 221 (de Pedra Verde): Celinia conta da história: no ano 844, o inverno da fome em Pedra Verde: o povo come a semente.
+- Dia 220 (de Vale do Corvo): Josefa conta da história: no ano 996, morre Madalena (num desabamento); Bernardo assume a casa dos Orirena.
+- Dia 219 (de Castro Branco): Selelina conta da história: no ano 925, morre Simão (de peste); Berela assume a casa dos Terigar.
 
 ## Perguntas abertas
-1. A GUARDA DA VILA (Dia 214, 8h). Pedir é um teste de fala, com jeito manso (a recusa não ofende). Vigiar o portão em turnos é um pedido médio; ser a guarda da vila é um pedido grande. Fenrir oferece forjar e consertar as armas de graça. A quem pede? (pode dizer mais de um, em ordem)  **a)** Boskul, que chame a vila à taverna para decidir a guarda junto (médio: passa 57%); a reunião vem depois · **b)** Serafina, a caçadora, que vigie o portão em turnos (médio: passa 48%) · **c)** Guiomar, a curandeira (nível 27, a mais forte da vila), que vigie o portão em turnos (médio: passa 48%) · **d)** Serafina ou Guiomar, que seja a guarda da vila (grande: passa 26% cada)
-2. OS DIAS (a ferida: uns 14 dias ainda; 2 de prata; 1 bloco de bancada por dia rende 6, a cama e a comida levam 3, e Danano leva 2 nos dias em que trabalha junto).  **a)** segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · **b)** segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
+1. SARADO (Dia 229, 8h; PV 121/121; 2 de prata; a forja em 127 blocos; a bancada paga 6 por bloco, até 2 por dia). O que vem?  **a)** a jornada inteira (2 blocos pagos e o terceiro sem paga, que treina), com Danano a 2 por dia, até juntar a prata da matéria Incomum (a peça Rara do fio: uns 33 para a tenaz) · **b)** a jornada inteira, sem Danano nos dias sem obra, para juntar mais depressa · **c)** a jornada e, a cada dia, uma obra de venda com metal Comum comprado
+2. A GUARDA, DE NOVO (Boskul disse não no Dia 214). Pede a outro? (manso, a recusa não ofende; médio: vigiar o portão em turnos)  **a)** Serafina (passa 48%) · **b)** Guiomar (passa 48%) · **c)** Boskul de novo, que chame a vila (passa 57%) · **d)** ninguém por ora
 
 ## SÓ O MESTRE
-- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  a) segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · b) segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
 - talento e dom de Branca: Prodígio em forja, Lerdo em coleta, Lerdo em comércio, Jeitoso em cura, Lerdo em alquimia, Lerdo em encanto, Lerdo em verde
 - talento e dom de Danano: Lerdo em coleta (já aparece), Jeitoso em comércio, Jeitoso em encanto, Jeitoso em manha, Lerdo em fé, Jeitoso em verde, Dom em cura (escondido)
 - talento e dom de Rute: Lerdo em haste, Lerdo em peso, Jeitoso em alquimia, Lerdo em encanto, Lerdo em manha, Jeitoso em fé, Lerdo em verde
@@ -166,9 +164,8 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - peça maldita: i0022 montante Comum (a praga da Toca do Sal, Comum, míngua); quebra: devolver montante Comum ao lugar dela, na sala dos presos
 - a Fome da Serra (dragão ancião da serra, grau S) na câmara do tesouro: PV 1337 de 1337 · dorme até o Dia 421 (vigília 31, mais 2 por punhado; 0 tirados neste sono) · o tesouro: 1718 de prata; as peças: O Bordão da Serra e o Livro da Chuva de Brasa · sem vila (caça no ermo) (`dragoes.py covil covil_dos_sinos_3`)
 - os salteadores nas estradas daqui: a estrada de Ribeira da Névoa a Castro Real: 0; a estrada de Castro Real a Castro Branco: 2; a estrada de Várzea da Névoa a Castro Real: 0; a estrada de Castro Real a Coval do Vento: 0
-- as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 4) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 6, desfecho) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2, barrada) · f08 a corrida da Liga do Sino Rachado (passo 6, desfecho) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 6, desfecho) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 3) · f13 Fome da Serra, o que dorme (passo 0) · f14 o herdeiro do erro (passo 1) · f15 a guerra dos Astolan (passo 2) · f16 o herdeiro do erro (passo 3) · f17 a horda da toca do Souto das Águas (passo 1)
-- a pauta do diretor (o que pode entrar em cena hoje): a horda da toca do Souto das Águas (passo 4, a 2 estrada(s) daqui) · as luzes das Ruínas do Urso (passo 3, a 2 estrada(s) daqui, andou nesta semana) · o herdeiro do erro (passo 3, a 1 estrada(s) daqui)
-- dois fatos que não tocam o personagem (para a cena): Um caçador volta louco em Penha das Rosas · A falta de sal de Castro Branco: o lugar fica sem sal. Não tem volta.
+- as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 5) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 6, desfecho) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2, barrada) · f08 a corrida da Liga do Sino Rachado (passo 6, desfecho) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 6, desfecho) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 3) · f13 Fome da Serra, o que dorme (passo 0) · f14 o herdeiro do erro (passo 1) · f15 a guerra dos Astolan (passo 2) · f16 o herdeiro do erro (passo 3) · f17 a horda da toca do Souto das Águas (passo 1)
+- a pauta do diretor (o que pode entrar em cena hoje): a horda da toca do Souto das Águas (passo 5, a 2 estrada(s) daqui, andou nesta semana) · o herdeiro do erro (passo 3, a 1 estrada(s) daqui) · as luzes das Ruínas do Urso (passo 3, a 2 estrada(s) daqui)
 - habilidades da gente do mundo (as mais altas): Aemine: o Corte Fundo P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Aerion: a Mana Curta P 80m, a Mira Firme Ap 10m, o Pé de Lebre Ap 10m · Alba: a Riposta P 80m · Drastum: a Teima P 80m, o Tranco de Luta P 80m, a Riposta Ad 30m · Ernesto: a Mão no Rito P 80m, o Golpe de Voto P 80m, o Penhor P 80m · Mushag: o Manter à Distância P 80m, a Guarda de Bigorna P 80m, a Vigília Ap 10m · Nynena: o Tranco de Luta P 80m, a Sanha P 80m · Simão: a Mão de Reparo P 80m, a Têmpera Certa P 80m, o Risco do Talho P 80m (ao todo, 137 pessoas com habilidade)
 - os feitos primeiros deste mundo (a semente): O que o Ferro Não Matou (aberto), O Fogo Guardado (de Ferord), O Laço de Núcleo (de Louorina), As Mãos que Puxam (aberto), O Nome de Praça (aberto), O Punho de Malho (aberto), O que Voltou do Fundo (aberto) (o que cada aberto pede: `dons.py mestre`)
 - a conta do dom desperto do personagem: graus 1, grave 1

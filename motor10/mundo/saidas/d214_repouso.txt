@@ -1,0 +1,460 @@
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 214, manhã (8h) · outono · PV 97/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 214, tarde (12h) · outono · PV 97/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17075 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 214, noite (20h) · outono · PV 97/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 214, noite (20h) · outono · PV 97/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 3 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 216, madrugada (0h))
+Dia 215, manhã (8h) · outono · PV 115/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 215, manhã (8h) · outono · PV 115/121 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 215, tarde (12h) · outono · PV 115/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17139 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 215, noite (20h) · outono · PV 115/121 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 215, noite (20h) · outono · PV 115/121 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 217, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 216, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 216, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 216, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 216, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17210 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 216, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 216, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 218, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 217, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 217, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 217, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 217, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17270 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 217, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 217, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 219, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 218, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 218, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 218, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 218, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17443 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 218, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 218, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 220, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 219, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 219, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 219, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 219, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17493 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 219, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 219, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 221, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 220, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 220, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 220, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 220, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17542 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 220, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 220, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 222, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 221, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 221, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 221, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 221, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17609 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 221, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 221, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 223, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 222, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 222, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 222, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 222, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17675 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 222, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 222, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 224, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 223, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 223, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 223, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 223, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17742 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 223, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 223, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 225, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 224, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 224, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 224, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 224, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17809 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 224, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 224, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 226, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 225, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 225, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 225, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 225, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #17978 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 225, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 225, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 227, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 226, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 226, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 226, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 226, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #18031 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 226, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 226, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 228, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 227, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 227, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 227, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 227, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #18081 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 227, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 227, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 229, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 228, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 228, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 1 de prata)
+Dia 228, manhã (8h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 0) · 1 de prata
+(saída 0)
+---
+$ python3 oficio.py jornal 1
+Fenrir serve 1 bloco na bancada da oficina e recebe 6 de prata.
+Dia 228, tarde (12h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 2) · com forças (cansaço 2) · 7 de prata
+(saída 0)
+---
+evento #18145 (mestre): Fenrir paga a Danano os 2 de prata do dia de bancada juntos · 2 efeitos
+$ python3 ato.py descansar 2
+Fenrir descansa 2 blocos
+Dia 228, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 0) · 5 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 4 de prata)
+Dia 228, noite (20h) · outono · PV 121/121 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 0) · 4 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 2 blocos na cama (pagou 2 de prata pela cama, paga até o Dia 230, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 229, alvorada (4h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 1
+Fenrir descansa 1 bloco
+Dia 229, manhã (8h) · outono · PV 121/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+(saída 0)
+---

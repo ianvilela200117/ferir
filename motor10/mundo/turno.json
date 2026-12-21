@@ -1,34 +1,33 @@
 {
- "n": 70,
+ "n": 71,
  "aberto": {
-  "dia": 214,
+  "dia": 229,
   "bloco": 2
  },
- "evento0": 17071,
+ "evento0": 18215,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A GUARDA DA VILA (Dia 214, 8h). Pedir é um teste de fala, com jeito manso (a recusa não ofende). Vigiar o portão em turnos é um pedido médio; ser a guarda da vila é um pedido grande. Fenrir oferece forjar e consertar as armas de graça. A quem pede? (pode dizer mais de um, em ordem)",
+   "texto": "SARADO (Dia 229, 8h; PV 121/121; 2 de prata; a forja em 127 blocos; a bancada paga 6 por bloco, até 2 por dia). O que vem?",
    "opcoes": {
-    "a": "Boskul, que chame a vila à taverna para decidir a guarda junto (médio: passa 57%); a reunião vem depois",
-    "b": "Serafina, a caçadora, que vigie o portão em turnos (médio: passa 48%)",
-    "c": "Guiomar, a curandeira (nível 27, a mais forte da vila), que vigie o portão em turnos (médio: passa 48%)",
-    "d": "Serafina ou Guiomar, que seja a guarda da vila (grande: passa 26% cada)"
+    "a": "a jornada inteira (2 blocos pagos e o terceiro sem paga, que treina), com Danano a 2 por dia, até juntar a prata da matéria Incomum (a peça Rara do fio: uns 33 para a tenaz)",
+    "b": "a jornada inteira, sem Danano nos dias sem obra, para juntar mais depressa",
+    "c": "a jornada e, a cada dia, uma obra de venda com metal Comum comprado"
    }
   },
   {
    "n": 2,
-   "texto": "OS DIAS (a ferida: uns 14 dias ainda; 2 de prata; 1 bloco de bancada por dia rende 6, a cama e a comida levam 3, e Danano leva 2 nos dias em que trabalha junto).",
+   "texto": "A GUARDA, DE NOVO (Boskul disse não no Dia 214). Pede a outro? (manso, a recusa não ofende; médio: vigiar o portão em turnos)",
    "opcoes": {
-    "a": "segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano",
-    "b": "segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)"
+    "a": "Serafina (passa 48%)",
+    "b": "Guiomar (passa 48%)",
+    "c": "Boskul de novo, que chame a vila (passa 57%)",
+    "d": "ninguém por ora"
    }
   }
  ],
  "respondidas": [],
- "notas": [
-  "o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  a) segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · b) segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)"
- ]
+ "notas": []
 }
