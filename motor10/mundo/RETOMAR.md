@@ -1,56 +1,47 @@
-# RETOMAR · depois do turno 74
+# RETOMAR · depois do turno 75
 
-**Agora:** Dia 250, manhã (8h) · outono · Fenrir em Vale do Corvo · PV 123/123 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 52 de prata
+**Agora:** Dia 256, tarde (12h) · outono · Fenrir em Vale do Corvo · PV 123/123 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 38 de prata
 
-**O que houve no turno 74:** Turno 74 (Dias 238-250): Branca aceita a forja por um favor; Fenrir e Danano juntam 61 de prata; Fenrir parte e chega a Vale do Corvo, à grande forja do mestre Simão
+**O que houve no turno 75:** Turno 75 (Dias 250-256): Fenrir conta a Simão a morte de Ferord; Simão aceita olhar a obra dele, mas recusa a bancada e o ensino; a jornada na cidade junta 96 de prata; o martelo de forja Incomum sai na grande forja (sem a Rara); nível 7
 
-**Respondido:** Branca aceita o pedido (trabalhar com ele na forja da casa, para ela e Danano cuidarem da ferraria quando ele partir para se aprimorar), com um preço: qual? → um favor (ele cobra depois) · O QUE VEM (Dia 238, 8h; 4 de prata; a forja em 154 blocos; a Tenaz de Fenrir saiu Incomum sem efeito: a Rara do fio não veio). A Rara pede sorte (7% aqui) ou mais soma: a forja de cidade de Ribeira (+1 sobre a de vila), ou a grande forja de Simão em Vale do Corvo (+2; o mestre ferreiro do reino; as estradas do Vale estão fechadas ao exército). → juntar a prata e partir para se aprimorar com o mestre Simão em Vale do Corvo (longe; a guerra no caminho)
+**Respondido:** O MESTRE SIMÃO (Vale do Corvo, Dia 250, 8h; ele não conhece você: +0). Pedir é um teste de fala; com jeito manso e o caminho do ofício (ferreiro a ferreiro). O que Fenrir pede a ele? (um, ou mais em ordem) → pequeno: que olhe uma obra sua e diga o que falta à mão (passa 86%) · A RARA NA GRANDE FORJA (+3; 52 de prata; o metal Incomum a 20 e a madeira a 14 aqui). A tenaz Incomum aqui: Rara 8%, Incomum 75%, Comum 16%. → a jornada na grande forja (6 por bloco) para juntar, e tenta depois
 
 **Os fatos do turno** (do registro de eventos):
-- (ficaram de fora 41 fatos mais antigos, do Dia 238 ao Dia 246: o registro inteiro do turno sai com `python3 estado.py eventos 953`)
-- Dia 246, madrugada: Tomé escolhe o efeito de adaga Comum: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))
-- Dia 246, madrugada: Jorarado escolhe o efeito de lança Comum: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (o jeito da guarda (defesa, firmeza, aparar))
-- Dia 246, madrugada: Eulália escolhe o efeito de adaga Comum: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))
-- Dia 246, madrugada: a missão m0090 venceu no quadro, sem ninguém
-- Dia 246, madrugada: a missão m0078 sai do quadro
-- Dia 246, a rotina: Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Castro Real (× 2) · Fenrir paga a cama
-- Dia 246, manhã a tarde: Fenrir serve na bancada da oficina (oficial) (× 2)
-- Dia 246, entardecer: Fenrir paga a Danano os 2 de prata do dia de bancada juntos
-- Dia 246, entardecer: Fenrir serve na bancada da oficina (oficial)
-- Dia 247, a rotina: Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Castro Real (× 2) · Fenrir paga a cama
-- Dia 247, manhã a tarde: Fenrir serve na bancada da oficina (oficial) (× 2)
-- Dia 247, entardecer: Fenrir paga a Danano os 2 de prata do dia de bancada juntos
-- Dia 247, entardecer: Fenrir serve na bancada da oficina (oficial)
-- Dia 248, a rotina: Fenrir dorme (na cama) · Fenrir descansa · Fenrir come em Castro Real
-- Dia 248, manhã: Fenrir compra 3 de comida por 3 de prata em Castro Real
-- Dia 248, manhã: Fenrir sai de Castro Real pela estrada de Várzea da Névoa a Castro Real
-- Dia 248, manhã: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 248, tarde: Fenrir anda na estrada de Várzea da Névoa a Castro Real (1 de 4 blocos)
-- Dia 248, tarde: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 248, entardecer: Fenrir anda na estrada de Várzea da Névoa a Castro Real (2 de 4 blocos)
-- Dia 248, entardecer: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 248, noite: Fenrir anda na estrada de Várzea da Névoa a Castro Real (3 de 4 blocos)
-- Dia 248, noite: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 249, madrugada: a missão m0075 sai do quadro
-- Dia 249, madrugada: Fenrir anda na estrada de Várzea da Névoa a Castro Real (4 de 4 blocos)
-- Dia 249, madrugada: Fenrir chega a Várzea da Névoa
-- Dia 249, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir come em Várzea da Névoa
-- Dia 249, manhã: Fenrir sai de Várzea da Névoa pela estrada de Vale do Corvo a Várzea da Névoa
-- Dia 249, manhã: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 249, tarde: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (1 de 4 blocos)
-- Dia 249, tarde: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 249, entardecer: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (2 de 4 blocos)
-- Dia 249, entardecer: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 249, noite: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (3 de 4 blocos)
-- Dia 249, noite: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 250, madrugada: a missão m0093 venceu no quadro, sem ninguém
-- Dia 250, madrugada: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (4 de 4 blocos)
-- Dia 250, madrugada: Fenrir chega a Vale do Corvo
-- Dia 250, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2)
+- Dia 250, manhã: Simão lembra: Fenrir contou como Ferord morreu na escada dos Vericor e como as ferramentas dele chegaram de Castro Branco à sua mão
+- Dia 250, manhã: Fenrir pede a Simão: olhar uma obra de Fenrir e dizer o que falta à mão dele (pequeno, manso): ganha com um preço
+- Dia 250, manhã: Fenrir pede a Simão: aceitá-lo na bancada da grande forja como oficial, ao lado dele (médio, manso): não ganha
+- Dia 250, manhã: Fenrir pede a Simão: ensinar-lhe a Têmpera Certa (grande, manso): não ganha
+- Dia 250, a rotina: Fenrir come em Vale do Corvo (× 2) · Fenrir dorme (na cama)
+- Dia 250, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
+- Dia 251, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Vale do Corvo
+- Dia 251, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
+- Dia 252, madrugada: a missão m0094 venceu no quadro, sem ninguém
+- Dia 252, madrugada: a missão m0076 sai do quadro
+- Dia 252, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Vale do Corvo
+- Dia 252, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
+- Dia 253, madrugada: Tomé escolhe o efeito de maça Comum: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))
+- Dia 253, madrugada: Jorarado escolhe o efeito de espada Comum: Crítico: o crítico é 20/7 (a face alta / o mínimo do outro dado) (cheio: o número da categoria de cima) (o jeito da guarda (defesa, firmeza, aparar))
+- Dia 253, madrugada: Jorarado escolhe o efeito de espada Comum: Vampira: cura 15% do dano que faz (no teto da cura do dia) (o jeito da guarda (defesa, firmeza, aparar))
+- Dia 253, madrugada: Inácio escolhe o efeito de adaga Comum: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))
+- Dia 253, madrugada: a frente f17 (a horda da toca do Souto das Águas) anda ao passo 3: um caçador não volta do mato
+- Dia 253, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Vale do Corvo
+- Dia 253, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
+- Dia 254, madrugada: a missão m0081 sai do quadro
+- Dia 254, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Vale do Corvo
+- Dia 254, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
+- Dia 255, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir descansa · Fenrir come em Vale do Corvo (× 2)
+- Dia 255, manhã: Fenrir compra 2 de metal Incomum por 40 de prata em Vale do Corvo
+- Dia 255, manhã: Fenrir compra 1 de madeira Incomum por 14 de prata em Vale do Corvo
+- Dia 255, manhã: Fenrir abre a obra: Martelo de Forja de Fenrir (Incomum); entram 2 de metal Incomum, 1 de madeira Incomum
+- Dia 255, manhã a entardecer: Fenrir trabalha na obra: Martelo de Forja de Fenrir (Incomum) (× 3)
+- Dia 255, noite: o Malho Quente de Fenrir: calor 2
+- Dia 255, noite: Fenrir forja Martelo de Forja de Fenrir: soma 67, a peça sai Incomum; faltaram 13 para a Rara (80) (com o prumo 2, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher
+- Dia 256, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir descansa
 
 ## PERGUNTAS ABERTAS
-1. O MESTRE SIMÃO (Vale do Corvo, Dia 250, 8h; ele não conhece você: +0). Pedir é um teste de fala; com jeito manso e o caminho do ofício (ferreiro a ferreiro). O que Fenrir pede a ele? (um, ou mais em ordem)  **a)** pequeno: que olhe uma obra sua e diga o que falta à mão (passa 86%) · **b)** médio: que o aceite na bancada da grande forja como oficial, trabalhando ao lado dele (passa 66%) · **c)** grande: que lhe ensine a Têmpera Certa, que ele sabe como Perito (passa 40%)
-2. A RARA NA GRANDE FORJA (+3; 52 de prata; o metal Incomum a 20 e a madeira a 14 aqui). A tenaz Incomum aqui: Rara 8%, Incomum 75%, Comum 16%.  **a)** compra a matéria e tenta já (34 de prata) · **b)** guarda a prata (a cama e a comida aqui) e primeiro fala com Simão · **c)** a jornada na grande forja (6 por bloco) para juntar, e tenta depois
+1. Simão aceita o pedido (olhar uma obra de Fenrir e dizer o que falta à mão dele), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
+2. O MARTELO DE FORJA DE FENRIR (i1010, Incomum, a soma 67: faltaram 13 para a Rara): 1 efeito por escolher (com o prumo do Malho Quente). Qual?  **a)** afinada (+1 no total: o martelo passa a dar +4, acima do de Ferord) · **b)** prumo (mais efeitos nas peças: soma com a tenaz de Ferord) · **c)** fagulha (o 19 dá efeito como o 20)
+3. O PONTO DO NÍVEL 7: Força, Vigor ou Percepção?  **a)** Força (65: a mão do martelo, na luta e no peso) · **b)** Vigor (o PV) · **c)** Percepção (52: o olho, a investigação do fio)
 
 ## SÓ O MESTRE
-- Turno 74 (Dias 238-250): Branca: o preço é um favor (ela cobra depois). A jornada até 61 de prata (log saidas/d239_jornada.txt; Danano pago). A viagem: Castro Real, Várzea da Névoa (Dia 249), Vale do Corvo (Dia 250), sem encontro. O retorno para a cena: Fenrir traz o martelo de forja e a terceira tenaz de Ferord; Simão os conhece; Ferord devia a Simão o favor da Mão de Reparo (não pago; Ferord morreu) — Simão pode cobrar do herdeiro das ferramentas ou falar disso. As frentes: f14 ao passo 2 (Castro Branco perde um aprendiz); f18 (a horda em Várzea/Coval) ao passo 2.
+- Turno 75 (Dias 250-256): Fenrir contou a Simão a morte de Ferord (lembra +1). Os pedidos (saidas/t75_fala.txt): a) olhar uma obra: passa com um preço (25 contra 20: a pergunta); b) a bancada ao lado dele: não (25 contra 26; pode de novo amanhã); c) ensinar a Têmpera Certa: não (18 contra 32). A jornada na oficina da cidade (log saidas/d250_vale.txt) até 96. O Martelo de Forja de Fenrir i1010 (Incomum, 1 efeito por escolher). Nível 7. O favor de Ferord a Simão segue no ar (Simão não o cobrou de Fenrir: pode, numa cena).

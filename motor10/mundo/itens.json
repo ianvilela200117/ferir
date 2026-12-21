@@ -1,5 +1,5 @@
 {
- "seq": 1001,
+ "seq": 1010,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -8975,12 +8975,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "nororao",
-   "onde": null,
+   "historia": [
+    "Dia 253: ficou com o corpo de Nororão em Coval do Vento"
+   ],
+   "dono": null,
+   "onde": "coval_do_vento",
    "familia": "arco",
    "id": "i0494",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "nororao"
   },
   "i0495": {
    "tipo": "arma",
@@ -8992,12 +8996,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "nororao",
-   "onde": null,
+   "historia": [
+    "Dia 253: ficou com o corpo de Nororão em Coval do Vento"
+   ],
+   "dono": null,
+   "onde": "coval_do_vento",
    "familia": "adaga",
    "id": "i0495",
-   "uso": "arma2"
+   "uso": null,
+   "solto": true,
+   "corpo": "nororao"
   },
   "i0496": {
    "tipo": "armadura",
@@ -9009,9 +9017,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "nororao",
-   "onde": null,
+   "historia": [
+    "Dia 253: ficou com o corpo de Nororão em Coval do Vento"
+   ],
+   "dono": null,
+   "onde": "coval_do_vento",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -9019,7 +9029,9 @@
     "pernas"
    ],
    "id": "i0496",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "nororao"
   },
   "i0497": {
    "tipo": "arma",
@@ -20200,8 +20212,215 @@
    "feito_por": "eulalia",
    "id": "i1001",
    "uso": null
+  },
+  "i1002": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 253: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1002",
+   "uso": null
+  },
+  "i1003": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1003",
+   "uso": null
+  },
+  "i1004": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "critico",
+     "cheio": true
+    },
+    {
+     "chave": "vampira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 253: Jorarado deu à peça o efeito: Crítico: o crítico é 20/7 (a face alta / o mínimo do outro dado) (cheio: o número da categoria de cima) (o jeito da guarda (defesa, firmeza, aparar))",
+    "Dia 253: Jorarado deu à peça o efeito: Vampira: cura 15% do dano que faz (no teto da cura do dia) (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1004",
+   "uso": null
+  },
+  "i1005": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1005",
+   "uso": null
+  },
+  "i1006": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 253: Inácio deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1006",
+   "uso": null
+  },
+  "i1007": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1007",
+   "uso": null
+  },
+  "i1008": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1008",
+   "uso": null
+  },
+  "i1009": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1009",
+   "uso": null
+  },
+  "i1010": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Martelo de Forja de Fenrir",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "historia": [
+    "Dia 255: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Incomum); faltaram 13 para a Rara (80) (com o prumo 2, contam 11): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "feito_por": "eu_2",
+   "dia": 255,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i1010",
+   "uso": null
   }
  },
- "oseq": 52,
+ "oseq": 53,
  "obras": {}
 }

@@ -1,29 +1,39 @@
 {
- "n": 75,
+ "n": 76,
  "aberto": {
-  "dia": 250,
-  "bloco": 2
+  "dia": 256,
+  "bloco": 3
  },
- "evento0": 19869,
+ "evento0": 20346,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O MESTRE SIMÃO (Vale do Corvo, Dia 250, 8h; ele não conhece você: +0). Pedir é um teste de fala; com jeito manso e o caminho do ofício (ferreiro a ferreiro). O que Fenrir pede a ele? (um, ou mais em ordem)",
+   "texto": "Simão aceita o pedido (olhar uma obra de Fenrir e dizer o que falta à mão dele), com um preço: qual?",
    "opcoes": {
-    "a": "pequeno: que olhe uma obra sua e diga o que falta à mão (passa 86%)",
-    "b": "médio: que o aceite na bancada da grande forja como oficial, trabalhando ao lado dele (passa 66%)",
-    "c": "grande: que lhe ensine a Têmpera Certa, que ele sabe como Perito (passa 40%)"
+    "a": "um favor (ele cobra depois)",
+    "b": "um prazo (fica para outro dia)",
+    "c": "prata (o que ele pedir, dentro do justo)",
+    "d": "desisto do pedido"
    }
   },
   {
    "n": 2,
-   "texto": "A RARA NA GRANDE FORJA (+3; 52 de prata; o metal Incomum a 20 e a madeira a 14 aqui). A tenaz Incomum aqui: Rara 8%, Incomum 75%, Comum 16%.",
+   "texto": "O MARTELO DE FORJA DE FENRIR (i1010, Incomum, a soma 67: faltaram 13 para a Rara): 1 efeito por escolher (com o prumo do Malho Quente). Qual?",
    "opcoes": {
-    "a": "compra a matéria e tenta já (34 de prata)",
-    "b": "guarda a prata (a cama e a comida aqui) e primeiro fala com Simão",
-    "c": "a jornada na grande forja (6 por bloco) para juntar, e tenta depois"
+    "a": "afinada (+1 no total: o martelo passa a dar +4, acima do de Ferord)",
+    "b": "prumo (mais efeitos nas peças: soma com a tenaz de Ferord)",
+    "c": "fagulha (o 19 dá efeito como o 20)"
+   }
+  },
+  {
+   "n": 3,
+   "texto": "O PONTO DO NÍVEL 7: Força, Vigor ou Percepção?",
+   "opcoes": {
+    "a": "Força (65: a mão do martelo, na luta e no peso)",
+    "b": "Vigor (o PV)",
+    "c": "Percepção (52: o olho, a investigação do fio)"
    }
   }
  ],

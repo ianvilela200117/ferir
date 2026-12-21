@@ -1,0 +1,43 @@
+início: Dia 250 · 51 de prata · forja 182 · metal Incomum (1.0, 198)
+Dia 250: prata 51 → 60 · forja 185 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.0, 199)
+    evento em Vale do Corvo: rival: Jonas vende o que caçou
+    evento em Vale do Corvo: rival: Jonas volta para casa
+    evento em Vale do Corvo: rival: Braggok vende o que caçou
+    evento em Vale do Corvo: rival: Braggok volta para casa
+    evento em Vale do Corvo: rival: Rodrigo vende o que caçou
+    evento em Vale do Corvo: rival: Rodrigo volta para casa
+    evento em Vale do Corvo: rival: Lourenço vende o que caçou
+    evento em Vale do Corvo: rival: Lourenço volta para casa
+    evento em Vale do Corvo: rival: Mushag vende o que caçou
+    evento em Vale do Corvo: rival: Mushag volta para casa
+Dia 251: prata 60 → 69 · forja 188 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.0, 199)
+    saiu do quadro: - m0094 · acabar com a guerra dos Astolan · 265 de prata · prazo: Dia 251 · de Alba · contra uma frente
+    evento em Vale do Corvo: missao: a missão m0094 venceu no quadro, sem ninguém
+    evento em Vale do Corvo: rival: Tarvok vende o que caçou
+    evento em Vale do Corvo: rival: Tarvok volta para casa
+    evento em Vale do Corvo: rival: Gilino vende o que caçou
+    evento em Vale do Corvo: rival: Gilino volta para casa
+Dia 252: prata 69 → 78 · forja 191 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.0, 200)
+    notícia: - Dia 253 (de Pinhal do Ferro): dizem que helena conta da história: no ano 649, tarnin morre em Ribeira do Lobo.
+    notícia: - Dia 253: Josefa conta da história: no ano 1194, começa a guerra do Trigo de 1194: os Orirena contra os Astolan; Vale do Corvo é saqueado.
+    evento em Vale do Corvo: forjar: Tomé escolhe o efeito de maça Comum: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))
+    evento em Vale do Corvo: rival: Mushag caça para viver
+    evento em Vale do Corvo: rival: Vesanado caça para viver
+    evento em Vale do Corvo: rival: Taskar caça para viver
+    evento em Vale do Corvo: rival: Fupo caça para viver
+    evento em Vale do Corvo: rival: Lourenço caça para viver
+    evento em Vale do Corvo: rival: Tarvok caça para viver
+    evento em Vale do Corvo: rival: Laura caça para viver
+    evento em Vale do Corvo: rival: Jonas caça para viver
+    evento em Vale do Corvo: rival: Braggok caça para viver
+    evento em Vale do Corvo: rival: Duarte caça para viver
+    evento em Vale do Corvo: rival: Rodrigo caça para viver
+    evento em Vale do Corvo: rival: Gilino caça para viver
+    (só o Mestre) frente: a frente f13 (Fome da Serra, o que dorme) anda ao passo 1: a serra treme de noite
+    (só o Mestre) frente: a frente f17 (a horda da toca do Souto das Águas) anda ao passo 3: um caçador não volta do mato
+    (só o Mestre) a frente f13 foi do passo 0 ao 1
+    (só o Mestre) a frente f17 foi do passo 2 ao 3
+Dia 253: prata 78 → 87 · forja 194 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.0, 200)
+Dia 254: prata 87 → 96 · forja 197 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.99, 201)
+    notícia: - Dia 255 (de Coval do Vento): Um caçador não volta do mato em Coval do Vento (Nororão morreu)
+PAROU: a prata chegou a 96 (meta 90)
