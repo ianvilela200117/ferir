@@ -7129,7 +7129,7 @@
   "treino": {
    "coleta": 192
   },
-  "moedas": 39,
+  "moedas": 41,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -7841,7 +7841,7 @@
   "idade": 21,
   "sobre": "caça no ermo e vende o couro",
   "casa": "c_moleiro_castro_real",
-  "papel": "caçador",
+  "papel": "guarda",
   "lacos": {
    "genoveva": "filho"
   },
@@ -7901,6 +7901,12 @@
     "de": "nynena",
     "o_que": "ouviu falar de Nynena, Mata-Moninho",
     "peso": 2
+   },
+   {
+    "dia": 230,
+    "de": "eu_2",
+    "o_que": "a conversa: ser a guarda de Castro Real, revezando o portão com a outra, com a espada que Fenrir forjou e as armas consertadas de graça (médio, ganhou)",
+    "peso": 1
    }
   ],
   "classe": {
@@ -7913,6 +7919,13 @@
    "voto": null,
    "apagada": null,
    "linha": []
+  },
+  "afeto": {
+   "eu_2": {
+    "a": 6,
+    "r": 0,
+    "da": 230
+   }
   }
  },
  "genoveva": {
@@ -17139,7 +17152,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 583,
+  "moedas": 593,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17156,10 +17169,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17478,7 +17488,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 588,
+  "moedas": 592,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17494,10 +17504,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17697,7 +17704,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 628,
+  "moedas": 656,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17713,10 +17720,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17815,7 +17819,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 559,
+  "moedas": 581,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17831,10 +17835,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   },
+   "plano": null,
    "cena": 672
   },
   "carga": {},
@@ -18670,7 +18671,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 459,
+  "moedas": 461,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18686,10 +18687,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18886,7 +18884,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 458,
+  "moedas": 460,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18902,10 +18900,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20004,7 +19999,7 @@
   "treino": {
    "arcano": 160
   },
-  "moedas": 657,
+  "moedas": 660,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20020,10 +20015,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20906,7 +20898,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 630,
+  "moedas": 656,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20922,10 +20914,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -22420,7 +22409,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 70,
+  "moedas": 73,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22436,10 +22425,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 231
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22534,14 +22520,14 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 130,
+   "forja": 133,
    "martelo": 40,
    "comércio": 3
   },
-  "moedas": 0,
+  "moedas": 6,
   "corpo": {
-   "fome": 3,
-   "sono": 0,
+   "fome": 2,
+   "sono": 1,
    "cansaco": 0
   },
   "pv": 121,
@@ -22559,17 +22545,17 @@
    "vistos": {},
    "vistos_ev": 0,
    "ofertas": {},
-   "pesados_dia": 229,
+   "pesados_dia": 230,
    "pesados": 3,
    "xp_dia": [
     229,
     20
    ],
    "cama": {
-    "ate": 1374,
+    "ate": 1385,
     "onde": "castro_real"
    },
-   "jornada_dia": 229,
+   "jornada_dia": 230,
    "jornada": 2,
    "negocio_dia": 229,
    "desperta": {
@@ -22582,7 +22568,7 @@
    },
    "fala_cena": {
     "lugar": "castro_real",
-    "dia": 229,
+    "dia": 230,
     "dureza": 3,
     "usos": {},
     "dadas": {}
@@ -22590,7 +22576,8 @@
    "manso": {
     "erarina": 205,
     "teresa": 205,
-    "boskul": 229
+    "boskul": 229,
+    "serafina": 230
    },
    "viagem": null,
    "ermo_dia": 211,
@@ -22626,6 +22613,10 @@
     },
     "boskul": {
      "dia": 214,
+     "degrau": 1
+    },
+    "guiomar": {
+     "dia": 230,
      "degrau": 1
     }
    },
@@ -22700,14 +22691,14 @@
    }
   },
   "treino_at": {
-   "Força": 84,
-   "Vigor": 93,
-   "Percepção": 31,
+   "Força": 87,
+   "Vigor": 96,
+   "Percepção": 34,
    "Afinidade": 6,
-   "Inteligência": 16,
-   "Carisma": 10,
+   "Inteligência": 18,
+   "Carisma": 12,
    "Astúcia": 3,
-   "Vontade": 10,
+   "Vontade": 12,
    "Sabedoria": 10
   },
   "experiencia": 40,

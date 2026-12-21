@@ -4775,7 +4775,7 @@
    "paga": 58,
    "prazo": 230,
    "frente": "f15",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 211,
    "cat": 2,
@@ -10699,6 +10699,14 @@
     "pedra_verde": [
      230,
      5
+    ],
+    "ponte_da_cruz": [
+     231,
+     6
+    ],
+    "ribeira_do_lobo": [
+     231,
+     6
     ]
    },
    "janela": false

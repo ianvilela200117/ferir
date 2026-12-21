@@ -1,0 +1,12 @@
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Serafina, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+#1 Fenrir, pede a Serafina: ser a guarda de Castro Real, revezando o portão com a outra, com a espada que Fenrir forjou e as armas consertadas de graça (médio, manso): 18 e 18, +5 de Vontade, −1 = 40 contra 26: PASSA
+  ganha, e leva mais um passo (um degrau a mais, ou um passo de preço); Serafina lembra bem (+1).
+---
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+O PEDIDO (médio, jeito manso): 2d20 +5 de Vontade −1 de Carisma, contra 26 (22 + 6 por degrau + metade da Vontade de Guiomar, −4 do jeito manso)
+  a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+#2 Fenrir, pede a Guiomar: ser a guarda de Castro Real, revezando o portão com a outra, com a espada que Fenrir forjou e as armas consertadas de graça (médio, manso): 2 e 6, +5 de Vontade, −1 = 12 contra 26: FALHA
+  não ganha (no manso, é só "não").
+---

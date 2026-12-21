@@ -1,30 +1,29 @@
 {
- "n": 72,
+ "n": 73,
  "aberto": {
-  "dia": 230,
+  "dia": 231,
   "bloco": 2
  },
- "evento0": 18285,
+ "evento0": 18355,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A REUNIÃO NA TAVERNA (Boskul chamou a vila na noite do Dia 229 e falou por você: o passo a mais dele faz o pedido de SER A GUARDA valer como médio, não grande). A espada está na mesa. A quem Fenrir pede que seja a guarda de Castro Real? (manso; pode dizer mais de um, em ordem)",
+   "texto": "O PASSO A MAIS DE SERAFINA (ela aceitou bem: a guarda de Castro Real, com a espada). O que Fenrir pede além?",
    "opcoes": {
-    "a": "Serafina, a caçadora (passa 48%)",
-    "b": "Guiomar, a curandeira, a mais forte da vila (passa 48%)",
-    "c": "ele mesmo: Fenrir se oferece como guarda, além da forja (sem dado; Erarina falava do Guarda-Linha: 30 dias de guarda ou 5 lutas defendendo um lugar de povo)"
+    "a": "que ela mesma ache quem reveze o portão com ela (alguém da vila que ela escolha)",
+    "b": "que ela treine Danano no portão nas horas sem forja (o irmão aprende a segurar arma)",
+    "c": "que ela vá com ele, um dia, buscar o corpo de Fernão na escada dos Vericor (não agora: quando estiverem prontos)"
    }
   },
   {
    "n": 2,
-   "texto": "A ESPADA DA GUARDA DE CASTRO REAL (i0976, saiu INCOMUM, a soma 60): 1 efeito por escolher. Qual?",
+   "texto": "OS DIAS (Dia 231, 8h; 6 de prata; a forja em 132 blocos; Treinado aos 100, Mestre aos 250 e uma obra Épica). O que vem?",
    "opcoes": {
-    "a": "Certeira (+2 no acerto: para quem não é soldado)",
-    "b": "Gume (+15% de dano)",
-    "c": "Derruba (uma vez por luta, o golpe que fere derruba)",
-    "d": "Caçadora contra mortos (+15% de dano contra os mortos: os esqueletos da escada)"
+    "a": "a jornada (2 pagos e o terceiro de treino), Danano a 2, até juntar uns 40 de prata para a tenaz Incomum (a peça Rara do fio: 5%)",
+    "b": "o mesmo, mas a cada dia uma obra de venda com metal Comum (as Incomuns saem quase sempre agora; a loja daqui está farta: vender pede outra vila)",
+    "c": "a jornada, e o conserto de graça das armas de quem guardar o portão"
    }
   }
  ],

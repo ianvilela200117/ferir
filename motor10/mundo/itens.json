@@ -19576,18 +19576,22 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "certeira"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 229: Fenrir forjou em Castro Real (a soma: 60; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 20 para a Rara (80) (com o prumo 1, contam 19): 0 da faixa, 1 dos 20 = 1: 1 efeito por escolher"
+    "Dia 229: Fenrir forjou em Castro Real (a soma: 60; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 20 para a Rara (80) (com o prumo 1, contam 19): 0 da faixa, 1 dos 20 = 1: 1 efeito por escolher",
+    "Dia 230: Fenrir deu à peça o efeito: Certeira: acerto: +2"
    ],
-   "dono": "eu_2",
+   "dono": "serafina",
    "onde": null,
    "familia": "espada",
    "feito_por": "eu_2",
    "dia": 229,
    "teto_efeitos": 4,
-   "efeitos_livres": 1,
    "id": "i0976",
    "uso": null
   }
