@@ -2029,7 +2029,9 @@ def _efeito_erro(it, val, novo=False, legado=True):
     import tabelas_oficio as TO
     k = val.get('chave'); cat = it['cat'] if _int(it.get('cat')) else 0
     if k in TO.FERRAMENTA_EFEITOS:
-        sobra = set(val) - {'chave', 'cheio', 'emprestado'}
+        sobra = set(val) - {'chave', 'cheio', 'emprestado', 'runa'}
+        if val.get('runa') is not None and val['runa'] is not True: return 'a runa de ofício é True, ou não vem'
+        if val.get('runa') and (val.get('cheio') or val.get('emprestado')): return 'a runa de ofício grava o efeito na porta da peça: nem cheio, nem emprestado'
         if sobra: return f'o efeito de ferramenta "{k}" é {{chave, cheio?, emprestado?}} (veio também: {", ".join(sorted(sobra))}): o número nunca se guarda, sai da categoria'
         forca = TO.FERRAMENTA_EFEITOS[k][0]; emp = bool(val.get('emprestado'))
         if not TO.cabe_forca(forca, cat, emp): return f'"{k}" é {forca}: a porta da peça {T.CATS[cat]} não abre essa força' + (' (nem com o degrau emprestado)' if emp else ' (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária)')
@@ -2057,7 +2059,7 @@ def _efeito_erro(it, val, novo=False, legado=True):
 
 
 def _lenda_k(k): return isinstance(k, str) and k.startswith('lenda_')      # (fase 5a) o poder de lenda fica fora do teto de efeitos (como o molde: é da peça da história)
-def _n_ef(it): return sum(1 for e in it.get('efeitos') or [] if not (isinstance(e, dict) and _lenda_k(e.get('chave'))))
+def _n_ef(it): return sum(1 for e in it.get('efeitos') or [] if not (isinstance(e, dict) and (_lenda_k(e.get('chave')) or e.get('runa'))))      # (o turno 77) a RUNA DE OFÍCIO fica fora do teto de efeitos
 
 
 def _campos_faixa_erro(it, legado=True):
@@ -2074,6 +2076,8 @@ def _campos_faixa_erro(it, legado=True):
     if efs is None: return None
     if not isinstance(efs, list) or not all(isinstance(e, dict) for e in efs): return 'os efeitos da peça são uma lista de {chave, ...}'
     if _n_ef(it) + (it.get('efeitos_livres') or 0) > _teto_ef(it): return f'a peça tem mais efeitos (escolhidos e por escolher: {_n_ef(it) + (it.get("efeitos_livres") or 0)}) do que o teto dela ({_teto_ef(it)})'
+    if sum(1 for e in efs if e.get('runa')) > 1: return 'a peça leva mais de uma runa de ofício (uma por ferramenta)'
+    if any(e.get('runa') for e in efs) and it.get('tipo') != 'ferramenta': return 'a runa de ofício é de ferramenta'
     if sum(1 for e in efs if e.get('emprestado')) > 1: return 'a peça tem mais de um efeito do degrau emprestado'
     if sum(1 for e in efs if e.get('emprestado') or e.get('vidro') or e.get('chave') == 'sede') > 1: return 'a peça tem mais de uma porta adiantada (o vidro, a Sede, o degrau emprestado: uma por peça)'
     import itens as IT

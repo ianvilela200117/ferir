@@ -51,6 +51,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 oficio.py receita [TIPO chave,chave|nada]      a SUA RECEITA, uma ordem que vale sempre (TIPO: martelo, tenaz, jogo, ou ferramenta para todas; e, da fase 1b, arma, armadura,
                                                           escudo, foco, amuleto: `oficio.py receita arma gume,critico,certeira`; a Caçadora com o tipo, cacadora:bicho): a peça que nasce com efeitos
                                                           escolhe por ela, na hora, e a mesa só relata (`oficio.py receita tenaz prumo,afinada,fagulha`); sem nada, mostra as suas
+  python3 oficio.py forjar ferramenta FORMA CAT reforca=ITEM   (o turno 77) O REFORÇO: a ferramenta própria volta à bigorna com a matéria da obra; a soma é a da obra nova; sai acima dela: ela sobe e guarda os efeitos; senão fica como estava e a matéria se gasta
   python3 oficio.py forjar ... molde=CHAVE                (com o MOLDE DE MESTRE de uma ferramenta Lendária em uso) o efeito dito ao abrir: a peça que sai na categoria da obra ou acima nasce com ele
   python3 oficio.py forjar arma ... rancor=QUEM          (fase 5a) A OBRA COM RANCOR (a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima,
                                                           com um efeito por escolher, nasce com a SEDE (ele toma esse lugar) e maldita (a maldição só anda pelo uso; quebra com a contrapeça)
@@ -671,7 +672,7 @@ def _molde_ok(E, pid, peca, chave):
     return k
 
 
-def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None):
+def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, reforca=None):
     """abre a obra (a matéria sai da carga e entra nela) e trabalha `blocos` blocos (None: até fechar, ou até o corpo parar; 0: só abre).
     (fase 1a) Com o POUPA-FERRO de uma ferramenta em uso, a obra gasta 1 a menos da matéria principal (se a peça leva 3 ou mais dela); com o MOLDE DE MESTRE, molde=CHAVE."""
     p = _vivo(E, pid); lid = p['lugar']; cat = peca['cat']; of = oficio_de(peca)
@@ -683,6 +684,15 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None):
     if nucleo and not nid: sys.exit(f'uma obra {FEM[cat]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     reg = dict(quem=pid, lugar=lid, tipo='forjar', oficio=of, peca=dict(peca), cat=cat, blocos=0, pede=O.blocos(cat), materia=mat, nucleo=nid)
     if km: reg['molde'] = km
+    if reforca:                                             # (o turno 77, o pedido do jogador) O REFORÇO: a ferramenta volta à bigorna com a matéria da obra; a soma é a da obra nova
+        rv = E['itens']['itens'].get(reforca) or sys.exit(f'não há o item "{reforca}" no Livro de Itens')
+        if rv.get('dono') != pid: sys.exit(f"{rv['nome']} não é de {p['nome']}: só se reforça a peça própria")
+        if rv['tipo'] != 'ferramenta' or peca['tipo'] != 'ferramenta': sys.exit('o reforço é de ferramenta (o martelo de forja, a tenaz, o jogo): `forjar ferramenta FORMA CAT reforca=ITEM`')
+        if _fam(rv) != _fam(peca): sys.exit(f"o reforço pede a obra da mesma peça: {rv['nome']} é {_fam(rv)}, e a obra é {_fam(peca)}")
+        if rv['dur'][0] <= 0: sys.exit(f"{rv['nome']} está quebrada: conserte antes de reforçar")
+        if rv['cat'] >= O.teto(cat, mao(p, of), valor_ferramentas(E, pid, of)[2]): sys.exit(f"{rv['nome']} já está no teto desta obra: o reforço não a sobe")
+        if any(x.get('reforca') == reforca for x in E['itens'].get('obras', {}).values()): sys.exit(f"{rv['nome']} já está num reforço aberto")
+        reg['reforca'] = reforca
     if rancor:                                              # (fase 5a, 4.6) A OBRA COM RANCOR (rancor=QUEM: a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima nasce com a Sede, maldita
         if rancor not in E['gente'] or rancor == pid: sys.exit(f'rancor= pede alguém com nome (o id de uma pessoa, viva ou morta, que não seja quem forja): "{rancor}" não serve')
         if peca['tipo'] != 'arma': sys.exit('a Sede é de arma: a obra com rancor é uma arma')
@@ -690,6 +700,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None):
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou na obra de {peca['nome']}"])
     poupa = ' (o poupa-ferro poupou 1 de metal)' if mat != materia_de(peca) else ''; diz_molde = f'; o molde: {km}' if km else ''
+    if reforca: diz_molde += f"; o REFORÇO de {E['itens']['itens'][reforca]['nome']} ({reforca})"
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre a obra: {_peca(peca)}; entram {_lista(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else '') + poupa + diz_molde)
     oid = f"o{E['itens']['oseq']:04d}"
     R = continua(E, pid, oid, blocos)
@@ -801,6 +812,24 @@ def _remata_valor(E, o):
         it['historia'].append(como); ef.append(['item', 'nasce', it])
         for grau, quer in sorted(O.FEITO_OBRA.items()):                     # o feito: uma obra nascida da categoria certa (ou melhor)
             if it['cat'] >= quer and p.get('marca', {}).get(f'feito_{of}', 0) < grau: ef.append(['pessoa', pid, f'marca.feito_{of}', 'poe', grau])
+    ref = o.get('reforca'); ref_txt = ''
+    if ref:                                                  # (o turno 77) O REFORÇO: a peça sobe se a soma a passa; se não, fica como estava e a matéria se gasta
+        velho = L.get(ref)
+        if it is not None and velho is not None and velho.get('dono') == pid and it['cat'] > velho['cat']:
+            vpad = molde('ferramenta', velho['cat'], oficio=velho.get('forma') if velho.get('forma') in ('martelo', 'tenaz') else velho.get('oficio'))['nome']
+            if velho['nome'] != vpad: it['nome'] = velho['nome']
+            it['efeitos'] = [dict(e) for e in velho.get('efeitos') or []] + [e for e in it['efeitos'] if e.get('chave') not in {x.get('chave') for x in velho.get('efeitos') or []}]
+            cabe = max(0, it['teto_efeitos'] - sum(1 for e in it['efeitos'] if not e.get('runa')))
+            if (it.get('efeitos_livres') or 0) > cabe: it['efeitos_livres'] = cabe
+            if not it.get('efeitos_livres'): it.pop('efeitos_livres', None); it.pop('cheios_livres', None)
+            elif (it.get('cheios_livres') or 0) > it['efeitos_livres']: it['cheios_livres'] = it['efeitos_livres']
+            it['historia'] = list(velho.get('historia') or []) + [h + f"; REFORÇADA: era {velho['nome']} ({ref}, {T.CATS[velho['cat']]})" for h in it['historia']]
+            ef.append(['item', ref, 'some'])
+            ref_txt = f"o REFORÇO pega: {velho['nome']} volta da bigorna {FEM[sai]}, com os efeitos que tinha"
+        else:
+            ef = [e for e in ef if not (e[0] == 'item' and e[1] == 'nasce') and not (e[0] == 'pessoa' and str(e[2]).startswith('marca.feito_'))]
+            ref_txt = f"o REFORÇO não pega (a peça sairia {FEM[sai] if sai is not None else 'perdida'}): {velho['nome'] if velho else ref} fica como estava, e a matéria se gasta"
+            it = None
     volta = recobro(o.get('materia') or {}) if sai is None and fx.get('recobro') else {}       # o RECOBRO: a obra perdida devolve metade da matéria (para cima, no total)
     ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in volta.items()]
     if nid: ef.append(['item', nid, 'some'])
@@ -814,14 +843,16 @@ def _remata_valor(E, o):
     import habilidade                                       # (a parte 2, fase 2) a marca da obra (a cena), a Têmpera Certa gasta, o calor que esfria
     errar = sum(q for k, q in c['chances'].items() if k is None or k < cat)
     ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
-    dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if sai is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
+    dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if it is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
     conta_txt = f"soma {teste.total_visto(r)}"
-    if sai is None: txt = (f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
+    if sai is None: txt = (('o reforço: ' if ref else '') + f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
                            + (f"; o recobro devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
+    elif it is None: txt = f"{p['nome']} tenta o reforço: {conta_txt}; " + ref_txt
     else:
-        txt = f"{p['nome']} forja {peca['nome'] if nome else _peca(it)}: {conta_txt}, a peça sai {FEM[sai]}" + (' (tosca)' if x['tosca'] else '')
+        txt = f"{p['nome']} forja {it['nome'] if ref else peca['nome'] if nome else _peca(it)}: {conta_txt}, a peça sai {FEM[sai]}" + (' (tosca)' if x['tosca'] else '')
         txt += (f"; {faixa_txt}" if faixa_txt else '') + (f"; {x['como']}" if x['como'] else '')
         if it.get('sinete'): txt += '; leva o seu sinete'
+        if ref_txt: txt += '; ' + ref_txt
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     escolhas = _escolhe_ao_nascer(E, pid, iid) if iid else ''          # (fase 1a) a ferramenta escolhe na hora: pela receita do jogador, ou sozinha (quem não é o jogador)
@@ -1625,7 +1656,7 @@ def main(a=None):
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 oficio.py {exemplo}`')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
     if pos[0] == 'pede': print(pede(E, pid, peca(1))); return
-    if pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'))['texto']
+    if pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'), reforca=op.get('reforca'))['texto']
     elif pos[0] == 'continua': out = continua(E, pid, pos[1] if len(pos) > 1 else None, blocos=inteiro('blocos'))['texto']
     elif pos[0] == 'larga': out = larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual obra largar (o id dela: `oficio.py ver` mostra)', 'larga o0001'))['texto']
     elif pos[0] == 'consertar': out = consertar(E, pid, pos[1] if len(pos) > 1 else falta('diga qual peça consertar (o id dela)', 'consertar i0007 pago'), pontos=inteiro('pontos'), pago='pago' in pos[2:])['texto']

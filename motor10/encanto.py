@@ -16,6 +16,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 encanto.py pede foco FORMA CATEGORIA | amuleto CATEGORIA       o que a peça pede e a chance, sem abrir nada
   python3 encanto.py fazer foco FORMA CATEGORIA ["Nome"] [blocos=N] [nucleo=ID] · fazer amuleto CATEGORIA ["Nome"] ...
   python3 encanto.py gravar ITEM FEITICO [para=DONO] [com=QUEM_SABE] [blocos=N] [nucleo=ID]    grava um feitiço numa peça (sua, ou de quem está aqui)
+  python3 encanto.py runa ITEM EFEITO [conta]                (o turno 77) a RUNA DE OFÍCIO: um efeito de ferramenta a mais na ferramenta própria, fora do teto (uma por ferramenta); `conta` só mostra a chance
   python3 encanto.py continua [OBRA] [blocos=N] · python3 encanto.py larga OBRA
   python3 encanto.py jornal N                                  N blocos a serviço da mesa de runas do lugar (o salário da sua mão, até a jornada)
   python3 encanto.py runas NIVEL|nada "como foi"               o Mestre registra a mesa de runas do lugar (0 a 4)
@@ -82,11 +83,77 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None):
     return R
 
 
+def runa(E, pid, iid, chave, blocos=None, so_conta=False):
+    """(o turno 77, o pedido do jogador) A RUNA DE OFÍCIO: a mesa de runas grava na FERRAMENTA própria um efeito de ferramenta a mais, da força que a categoria dela abre,
+    fora do teto de efeitos (uma por ferramenta). Não pede feitiço: é a mão de encanto de quem grava. A essência e os blocos da gravação; o teste da gravação.
+    Falhou: a essência some; por 5 ou mais, a peça perde 5 de durabilidade; por 10 ou mais, sai MALDITA."""
+    p = oficio._vivo(E, pid); lid = p['lugar']; L = E['itens']['itens']
+    if oficio.banca(E, lid, 'encanto') is None: sys.exit(f"{E['lugares'][lid]['nome']} não tem mesa de runas: não se grava aqui")
+    it = L.get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
+    if it.get('dono') != pid: sys.exit(f"{it['nome']} não é de {p['nome']}")
+    if it['tipo'] != 'ferramenta': sys.exit(f"a runa de ofício é de ferramenta (a arma, a armadura e o escudo levam feitiço: `encanto.py gravar`)")
+    if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes")
+    if any(e.get('runa') for e in it.get('efeitos') or []): sys.exit(f"{it['nome']} já leva a runa de ofício (uma por ferramenta)")
+    if chave not in O.FERRAMENTA_EFEITOS: sys.exit(f'efeito de ferramenta desconhecido: "{chave}" (os que há: {", ".join(O.FERRAMENTA_EFEITOS)})')
+    if any(e.get('chave') == chave for e in it.get('efeitos') or []): sys.exit(f"{it['nome']} já tem {chave}: a runa grava um efeito que ela não tem")
+    x = estado._efeito_erro(it, {'chave': chave, 'runa': True}, novo=True)
+    if x: sys.exit(f"a runa não pega em {it['nome']}: {x}")
+    if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está numa obra aberta")
+    cat = it['cat']; mat = essencia(cat); k = oficio.conta(E, pid, cat, 'encanto', lid); soma = k['soma']; n4 = k.get('d4', 0)
+    passa = oficio.chance_de(k['contra'] - soma, n4); estraga = 1 - oficio.chance_de(k['contra'] - soma - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - soma - (W.MALDITA_FALHA - 1), n4)
+    conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {W.blocos_gravar(cat)} bloco(s) na mesa de runas; a essência: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items())}; "
+                 f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}) contra {k['contra']} · passa {oficio._pct(passa)} · "
+                 f"falha sem estrago {oficio._pct(1 - passa - estraga)} · perde 5 de durabilidade {oficio._pct(estraga - maldita)} · MALDITA {oficio._pct(maldita)}")
+    if so_conta: return dict(texto=conta_txt)
+    carga = p.get('carga', {}); falta = {kk: n - carga.get(kk, 0) for kk, n in mat.items() if carga.get(kk, 0) < n}
+    if falta: sys.exit(f"falta essência para a runa: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in falta.items())}")
+    nome = f"a runa de ofício ({chave}) em {it['nome']}"
+    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=pid, runa=chave, cat=cat, blocos=0, pede=W.blocos_gravar(cat), materia=mat, nucleo=None, nome=nome)
+    estado.aplica(E, 'encantar', [['pessoa', pid, 'carga.' + kk, 'soma', -n] for kk, n in mat.items()] + [['obra', 'abre', reg]], onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
+    oid = f"o{E['itens']['oseq']:04d}"
+    R = oficio.continua(E, pid, oid, blocos)
+    R['texto'] = f"Obra {oid} aberta: {nome}.\n" + R['texto']
+    return R
+
+
+def _remata_runa(E, o):
+    oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; lid = o['lugar']; L = E['itens']['itens']; iid = o['item']; dia = E['relogio']['dia']; ch = o['runa']
+    it = L.get(iid)
+    if not it or it.get('dono') != pid: sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a runa não fecha (largue-a com `larga`)")
+    k = oficio.conta(E, pid, cat, 'encanto', lid)
+    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
+    margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; fr_n = ''
+    if margem >= 0:
+        ef.append(['item', iid, 'efeito', 'junta', {'chave': ch, 'runa': True}])
+        ef.append(['item', iid, 'historia', 'junta', f"Dia {dia}: {p['nome']} gravou nela a runa de ofício ({ch}) {estado.em(E, lid)}"])
+        import nivel
+        xp = nivel.feito(E, pid, [nivel.nivel_obra(cat, primeira=nivel.primeira_obra(p, cat))], 'encanto', 'a gravação', ja=ef); ef += xp; fr_n = nivel.frase(E, pid, xp)
+        if nivel.primeira_obra(p, cat): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [cat]))])
+        fim = 'acertou'; txt = f"{p['nome']} grava a runa de ofício ({ch}) em {it['nome']} ({teste.total_visto(r)} contra {r['contra']}): o efeito fica, fora do teto"
+    else:
+        fim = 'perdeu'; txt = f"a runa de ofício ({ch}) falha ({teste.total_visto(r)} contra {r['contra']}): some a essência"
+        if margem <= -W.ESTRAGO:
+            import dons, tabelas_dons as TD
+            estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))
+            if estrago: ef.append(['item', iid, 'dur', 'soma', -min(estrago, it['dur'][0])]); txt += f", e {it['nome']} perde {estrago} de durabilidade"
+        if margem <= -W.MALDITA_FALHA:
+            rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
+            ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))]); fim = 'maldita'
+            txt += f". FALHOU POR {-margem}: a peça sai MALDITA (quem a puser em uso pega a maldição; quebra devolvendo-a {estado.em(E, lid)})"
+    ef.append(['obra', oid, 'fecha'])
+    if talento.decidiu(r): ef += talento.mostra(E, pid)
+    estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=txt)
+    gr = oficio.sobe(E, pid, 'encanto')
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), gr) + (f"\n{fr_n}" if fr_n else '')
+    return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
+
+
 encantar = gravar                                           # o nome que o contrato dá (projeto/ETAPA_MAGIA.md, seção 12)
 
 
 def remata(E, o):
     """os blocos da gravação fecharam: sai o teste (o da forja, com a mão de encanto), e a obra fecha (oficio.remata chama isto)"""
+    if o.get('runa'): return _remata_runa(E, o)            # (o turno 77) a runa de ofício
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; lid = o['lugar']; nid = o.get('nucleo'); L = E['itens']['itens']; iid = o['item']; dia = E['relogio']['dia']
     it = L.get(iid)
     if not it or it.get('dono') != o.get('para'): sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a gravação não fecha (largue-a com `larga`)")
@@ -154,7 +221,7 @@ def mesa(E):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    cmds = ('ver', 'pede', 'fazer', 'gravar', 'continua', 'larga', 'jornal', 'runas')
+    cmds = ('ver', 'pede', 'fazer', 'gravar', 'runa', 'continua', 'larga', 'jornal', 'runas')
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 encanto.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -175,6 +242,10 @@ def main(a=None):
     elif pos[0] == 'gravar':
         if len(pos) < 3: falta('diga a peça e o feitiço', 'gravar i0007 prender com=anselmo')
         out = gravar(E, pid, pos[1], pos[2], para=op.get('para'), com=op.get('com'), blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']
+    elif pos[0] == 'runa':
+        if len(pos) < 3: falta('diga a ferramenta e o efeito', 'runa i1010 prumo [conta]')
+        if len(pos) > 3 and pos[3] == 'conta': print(runa(E, pid, pos[1], pos[2], so_conta=True)['texto']); return
+        out = runa(E, pid, pos[1], pos[2], blocos=num('blocos'))['texto']
     elif pos[0] == 'continua': out = oficio.continua(E, pid, pos[1] if len(pos) > 1 else None, blocos=num('blocos'))['texto']
     elif pos[0] == 'larga': out = oficio.larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual obra largar', 'larga o0001'))['texto']
     elif pos[0] == 'jornal':
