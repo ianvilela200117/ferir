@@ -1,5 +1,5 @@
 {
- "seq": 975,
+ "seq": 976,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -19567,8 +19567,31 @@
    "feito_por": "herarina",
    "id": "i0975",
    "uso": null
+  },
+  "i0976": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "Espada da Guarda de Castro Real",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 229: Fenrir forjou em Castro Real (a soma: 60; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 20 para a Rara (80) (com o prumo 1, contam 19): 0 da faixa, 1 dos 20 = 1: 1 efeito por escolher"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "familia": "espada",
+   "feito_por": "eu_2",
+   "dia": 229,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i0976",
+   "uso": null
   }
  },
- "oseq": 50,
+ "oseq": 51,
  "obras": {}
 }

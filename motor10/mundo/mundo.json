@@ -10630,6 +10630,14 @@
     "pinhal_do_ferro": [
      229,
      4
+    ],
+    "vale_do_corvo": [
+     230,
+     5
+    ],
+    "penha_das_rosas": [
+     230,
+     5
     ]
    },
    "janela": false
@@ -10679,6 +10687,18 @@
     "castro_do_sal": [
      229,
      4
+    ],
+    "souto_negro": [
+     230,
+     5
+    ],
+    "varzea_brava": [
+     230,
+     5
+    ],
+    "pedra_verde": [
+     230,
+     5
     ]
    },
    "janela": false
@@ -10865,7 +10885,8 @@
   "entrada/5a": 157,
   "entrada/magia5": 157,
   "missoes_fechadas": [
-   "filipa"
+   "filipa",
+   "fernao"
   ],
   "fio/eu_2": {
    "pid": "eu_2",

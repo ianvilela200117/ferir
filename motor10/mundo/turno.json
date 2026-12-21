@@ -1,30 +1,30 @@
 {
- "n": 71,
+ "n": 72,
  "aberto": {
-  "dia": 229,
+  "dia": 230,
   "bloco": 2
  },
- "evento0": 18215,
+ "evento0": 18285,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "SARADO (Dia 229, 8h; PV 121/121; 2 de prata; a forja em 127 blocos; a bancada paga 6 por bloco, até 2 por dia). O que vem?",
+   "texto": "A REUNIÃO NA TAVERNA (Boskul chamou a vila na noite do Dia 229 e falou por você: o passo a mais dele faz o pedido de SER A GUARDA valer como médio, não grande). A espada está na mesa. A quem Fenrir pede que seja a guarda de Castro Real? (manso; pode dizer mais de um, em ordem)",
    "opcoes": {
-    "a": "a jornada inteira (2 blocos pagos e o terceiro sem paga, que treina), com Danano a 2 por dia, até juntar a prata da matéria Incomum (a peça Rara do fio: uns 33 para a tenaz)",
-    "b": "a jornada inteira, sem Danano nos dias sem obra, para juntar mais depressa",
-    "c": "a jornada e, a cada dia, uma obra de venda com metal Comum comprado"
+    "a": "Serafina, a caçadora (passa 48%)",
+    "b": "Guiomar, a curandeira, a mais forte da vila (passa 48%)",
+    "c": "ele mesmo: Fenrir se oferece como guarda, além da forja (sem dado; Erarina falava do Guarda-Linha: 30 dias de guarda ou 5 lutas defendendo um lugar de povo)"
    }
   },
   {
    "n": 2,
-   "texto": "A GUARDA, DE NOVO (Boskul disse não no Dia 214). Pede a outro? (manso, a recusa não ofende; médio: vigiar o portão em turnos)",
+   "texto": "A ESPADA DA GUARDA DE CASTRO REAL (i0976, saiu INCOMUM, a soma 60): 1 efeito por escolher. Qual?",
    "opcoes": {
-    "a": "Serafina (passa 48%)",
-    "b": "Guiomar (passa 48%)",
-    "c": "Boskul de novo, que chame a vila (passa 57%)",
-    "d": "ninguém por ora"
+    "a": "Certeira (+2 no acerto: para quem não é soldado)",
+    "b": "Gume (+15% de dano)",
+    "c": "Derruba (uma vez por luta, o golpe que fere derruba)",
+    "d": "Caçadora contra mortos (+15% de dano contra os mortos: os esqueletos da escada)"
    }
   }
  ],

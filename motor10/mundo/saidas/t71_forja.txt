@@ -1,0 +1,7 @@
+Obra o0051 aberta: Espada da Guarda de Castro Real (Comum). Entraram 3 de metal Comum.
+Fenrir trabalha 1 bloco na obra o0051, Espada da Guarda de Castro Real (Comum): 1 de 1
+#2 Fenrir, forjar Espada da Guarda de Castro Real (Comum): 11 e 20+2, +7 de Afinidade, +20 = 60 contra 22: PASSA
+  (o +20: maestria 4, matéria 0, martelo de forja 3, tenaz 3, oficina 1, preparo 6) · as CDs: Comum 22 · Incomum 55 (o teto: Incomum) · os efeitos das suas ferramentas: prumo 1
+Fenrir forja Espada da Guarda de Castro Real: soma 60, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 20 para a Rara (80) (com o prumo 1, contam 19): 0 da faixa, 1 dos 20 = 1: 1 efeito por escolher. Entrou no Livro de Itens: i0976. 1 efeito por escolher: `oficio.py efeito i0976` mostra o que cabe
++20 de experiência (40 de 100)
+Dia 229, noite (20h) · outono · PV 121/121 · sem fome (fome 1) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 0 de prata

@@ -7129,7 +7129,7 @@
   "treino": {
    "coleta": 192
   },
-  "moedas": 37,
+  "moedas": 39,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -8412,13 +8412,25 @@
     "de": "eu_2",
     "o_que": "Fenrir veio com o pai perguntar do preço na cabeça",
     "peso": 1
+   },
+   {
+    "dia": 229,
+    "de": "eu_2",
+    "o_que": "a conversa: chamar a gente da vila à taverna para decidir juntos quem guarda Castro Real; a forja já está aberta, e Fenrir faz a espada da guarda (médio, ganhou)",
+    "peso": 1
+   },
+   {
+    "dia": 230,
+    "de": "eu_2",
+    "o_que": "Fenrir abriu a forja e fez a espada da guarda antes de pedir: Boskul chamou a vila",
+    "peso": 1
    }
   ],
   "afeto": {
    "eu_2": {
-    "a": 12,
+    "a": 24,
     "r": 0,
-    "da": 204
+    "da": 230
    }
   }
  },
@@ -18137,7 +18149,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 614,
+  "moedas": 618,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18154,10 +18166,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18337,7 +18346,7 @@
   "treino": {
    "arco": 40
   },
-  "moedas": 408,
+  "moedas": 410,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18353,10 +18362,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -18555,7 +18561,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 478,
+  "moedas": 501,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18571,10 +18577,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   },
+   "plano": null,
    "cena": 1134
   },
   "carga": {},
@@ -18999,7 +19002,7 @@
    "adaga": 160,
    "manha": 160
   },
-  "moedas": 1315,
+  "moedas": 1317,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19016,10 +19019,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_varzea_brava",
@@ -19639,7 +19639,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 718,
+  "moedas": 731,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19655,10 +19655,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19768,7 +19765,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 706,
+  "moedas": 735,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19784,10 +19781,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22210,7 +22204,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 376,
+  "moedas": 396,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22226,10 +22220,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22319,7 +22310,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 110,
+  "moedas": 131,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22335,10 +22326,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 230
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22546,14 +22534,14 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 127,
+   "forja": 130,
    "martelo": 40,
-   "comércio": 2
+   "comércio": 3
   },
-  "moedas": 2,
+  "moedas": 0,
   "corpo": {
-   "fome": 2,
-   "sono": 1,
+   "fome": 3,
+   "sono": 0,
    "cansaco": 0
   },
   "pv": 121,
@@ -22571,52 +22559,38 @@
    "vistos": {},
    "vistos_ev": 0,
    "ofertas": {},
-   "pesados_dia": 228,
-   "pesados": 1,
+   "pesados_dia": 229,
+   "pesados": 3,
    "xp_dia": [
-    212,
+    229,
     20
    ],
    "cama": {
     "ate": 1374,
     "onde": "castro_real"
    },
-   "jornada_dia": 228,
-   "jornada": 1,
-   "negocio_dia": 212,
+   "jornada_dia": 229,
+   "jornada": 2,
+   "negocio_dia": 229,
    "desperta": {
     "graus": 1,
     "grave": 1
    },
-   "missoes": {
-    "fernao": {
-     "tipo": "visita",
-     "prazo": 28,
-     "dureza": 2,
-     "paga": 25,
-     "segredo": true,
-     "n": 2,
-     "cat": 2,
-     "sorte": 0.14239181435673987,
-     "alvo": "ruinas_do_urso_29",
-     "dia": 201,
-     "ate": 229,
-     "abates0": 0
-    }
-   },
+   "missoes": {},
    "uso": {
     "Percepção": 1
    },
    "fala_cena": {
     "lugar": "castro_real",
-    "dia": 214,
+    "dia": 229,
     "dureza": 3,
     "usos": {},
     "dadas": {}
    },
    "manso": {
     "erarina": 205,
-    "teresa": 205
+    "teresa": 205,
+    "boskul": 229
    },
    "viagem": null,
    "ermo_dia": 211,
@@ -22717,7 +22691,7 @@
    },
    "malho_quente": {
     "grau": 0,
-    "marcas": 1,
+    "marcas": 2,
     "origem": "classe:malhador",
     "desde": 211,
     "dia_grau": null,
@@ -22726,17 +22700,17 @@
    }
   },
   "treino_at": {
-   "Força": 81,
-   "Vigor": 90,
-   "Percepção": 28,
-   "Afinidade": 5,
+   "Força": 84,
+   "Vigor": 93,
+   "Percepção": 31,
+   "Afinidade": 6,
    "Inteligência": 16,
-   "Carisma": 8,
-   "Astúcia": 2,
-   "Vontade": 9,
+   "Carisma": 10,
+   "Astúcia": 3,
+   "Vontade": 10,
    "Sabedoria": 10
   },
-  "experiencia": 20,
+  "experiencia": 40,
   "vicios": [
    "olho_fogo"
   ],
