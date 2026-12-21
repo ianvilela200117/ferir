@@ -1,5 +1,5 @@
 {
- "r": 1,
+ "r": 3,
  "L": [
   {
    "nome": "Erarina",
@@ -212,7 +212,7 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "caido",
+   "estado": "morto",
    "feridas": [
     [
      "tronco",
@@ -238,28 +238,15 @@
     "ferido_grave"
    ],
    "morte": [
-    0,
-    0
+    2,
+    3
    ],
    "agressor": "esqueleto 3",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
-   "golpeado": [
-    [
-     "esqueleto 1",
-     false
-    ],
-    [
-     "esqueleto 2",
-     false
-    ],
-    [
-     "esqueleto 3",
-     false
-    ]
-   ],
+   "golpeado": [],
    "ini": 39,
    "pv_visto": 158,
    "veneno": null,
@@ -369,7 +356,6 @@
     "voto": 0
    },
    "golpeou_t": true,
-   "_restam": 0,
    "avisou_fol": false,
    "feriram": [
     "esqueleto 2",
@@ -396,7 +382,7 @@
    "agil_b": 6,
    "forca_b": 7,
    "dormem": [],
-   "pv": 155,
+   "pv": -35,
    "fol": 5,
    "arma": {
     "nome": "Martelo de Fernão",
@@ -488,7 +474,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 1,
    "fases": [],
    "maldicoes": [],
    "tracos": [],
@@ -572,7 +558,7 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "pe",
+   "estado": "morto",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -587,13 +573,13 @@
     0,
     0
    ],
-   "agressor": null,
+   "agressor": "esqueleto 3",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 22,
+   "ini": 31,
    "pv_visto": 155,
    "veneno": null,
    "agarrado": null,
@@ -663,7 +649,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -681,13 +667,12 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 2,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
    "canaliza": null,
    "golpeou_t": true,
-   "_restam": 0,
    "classe_golpes": 3,
    "_hg": {
     "mais": 0,
@@ -701,7 +686,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "feriram": [
+    "esqueleto 3"
+   ],
+   "levou": 1
   },
   {
    "nome": "Fenrir",
@@ -718,8 +707,8 @@
    "agil_b": 4,
    "forca_b": 6,
    "dormem": [],
-   "pv": 121,
-   "fol": 6,
+   "pv": -12,
+   "fol": 7,
    "arma": {
     "nome": "Martelo de Fenrir",
     "cat": 0,
@@ -823,7 +812,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 1,
    "fases": [],
    "maldicoes": [],
    "tracos": [],
@@ -901,29 +890,40 @@
    },
    "lado": "A",
    "x": 0,
-   "estado": "pe",
-   "feridas": [],
-   "sangra": null,
+   "estado": "caido",
+   "feridas": [
+    [
+     "braços",
+     true
+    ]
+   ],
+   "sangra": [
+    17,
+    5
+   ],
    "atordoado": 0,
    "chao": false,
    "preso": false,
-   "abalado": false,
+   "abalado": true,
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "metade_caiu",
+    "golpe_terrivel"
+   ],
    "morte": [
-    0,
+    3,
     0
    ],
-   "agressor": null,
+   "agressor": "esqueleto 1",
    "recarga": 0,
-   "sem_arma": false,
-   "resguardo": false,
-   "fugiu": false,
+   "sem_arma": true,
+   "resguardo": true,
+   "fugiu": true,
    "golpeado": [],
-   "ini": 25,
-   "pv_visto": 121,
+   "ini": 31,
+   "pv_visto": 36,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
@@ -952,6 +952,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -960,11 +961,11 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 2,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -992,7 +993,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -1010,14 +1011,13 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 2,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
    "canaliza": null,
    "guarda": null,
-   "golpeou_t": true,
-   "_restam": 0,
+   "golpeou_t": false,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -1030,7 +1030,17 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "golpe_terrivel"
+   ],
+   "feriram": [
+    "esqueleto 3",
+    "esqueleto 1"
+   ],
+   "levou": 2,
+   "estavel": true
   },
   {
    "nome": "Teresa",
@@ -1047,8 +1057,8 @@
    "agil_b": 8,
    "forca_b": 5,
    "dormem": [],
-   "pv": 133,
-   "fol": 8,
+   "pv": 0,
+   "fol": 0,
    "arma": {
     "nome": "Arco de Teresa",
     "cat": 1,
@@ -1158,7 +1168,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 1,
    "fases": [],
    "maldicoes": [],
    "tracos": [],
@@ -1250,10 +1260,18 @@
     }
    },
    "lado": "A",
-   "x": -1,
-   "estado": "pe",
-   "feridas": [],
-   "sangra": null,
+   "x": -13,
+   "estado": "morto",
+   "feridas": [
+    [
+     "tronco",
+     true
+    ]
+   ],
+   "sangra": [
+    19,
+    3
+   ],
    "atordoado": 0,
    "chao": false,
    "preso": false,
@@ -1261,18 +1279,21 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
-   "morte": [
-    0,
-    0
+   "testou": [
+    "metade_caiu",
+    "golpe_terrivel"
    ],
-   "agressor": null,
+   "morte": [
+    1,
+    3
+   ],
+   "agressor": "esqueleto 1",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 49,
+   "ini": 25,
    "pv_visto": 133,
    "veneno": null,
    "agarrado": null,
@@ -1302,6 +1323,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1310,11 +1332,11 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1334,7 +1356,9 @@
    "usos": {},
    "de_luta": [],
    "sem_riposta": false,
-   "hab_usos": {},
+   "hab_usos": {
+    "pe_lebre": 4
+   },
    "decl": null,
    "decl_ok": true,
    "roda_entrou": false,
@@ -1342,7 +1366,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -1358,15 +1382,14 @@
    "voto_r": -1,
    "voto_ordem": null,
    "levantou": false,
-   "recuos": 0,
+   "recuos": 4,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 3,
    "hab_feitas": [],
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "golpeou_t": true,
-   "_restam": 0,
+   "golpeou_t": false,
    "classe_golpes": 3,
    "_hg": {
     "mais": 0,
@@ -1380,7 +1403,15 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "golpe_terrivel"
+   ],
+   "feriram": [
+    "esqueleto 1"
+   ],
+   "levou": 1
   },
   {
    "nome": "esqueleto 1",
@@ -1521,7 +1552,7 @@
    "firmeza": 24.5,
    "rende": {},
    "lado": "B",
-   "x": 1,
+   "x": -4,
    "estado": "pe",
    "feridas": [],
    "sangra": null,
@@ -1542,21 +1573,8 @@
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
-   "golpeado": [
-    [
-     "Erarina",
-     false
-    ],
-    [
-     "Fenrir",
-     false
-    ],
-    [
-     "Fernão",
-     false
-    ]
-   ],
-   "ini": 69,
+   "golpeado": [],
+   "ini": 42,
    "pv_visto": 121,
    "veneno": null,
    "agarrado": null,
@@ -1586,6 +1604,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1598,7 +1617,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1627,7 +1646,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -1650,8 +1669,7 @@
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "golpeou_t": true,
-   "_restam": 1,
+   "golpeou_t": false,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -1659,7 +1677,7 @@
     "fecho": null,
     "fundo": 0,
     "decl": null,
-    "livre": "",
+    "livre": "no recuo",
     "extra": null,
     "trunfo": null,
     "voto": 0
@@ -1809,7 +1827,7 @@
    "firmeza": 24.5,
    "rende": {},
    "lado": "B",
-   "x": 1,
+   "x": -7,
    "estado": "pe",
    "feridas": [],
    "sangra": null,
@@ -1831,7 +1849,7 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 32,
+   "ini": 20,
    "pv_visto": 121,
    "veneno": null,
    "agarrado": null,
@@ -1861,6 +1879,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1873,7 +1892,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1925,8 +1944,7 @@
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "golpeou_t": true,
-   "_restam": 1,
+   "golpeou_t": false,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -2080,7 +2098,7 @@
    "firmeza": 24.5,
    "rende": {},
    "lado": "B",
-   "x": 1,
+   "x": -3,
    "estado": "pe",
    "feridas": [],
    "sangra": null,
@@ -2102,7 +2120,7 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 30,
+   "ini": 39,
    "pv_visto": 121,
    "veneno": null,
    "agarrado": null,
@@ -2132,6 +2150,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -2144,7 +2163,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -2173,7 +2192,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -2196,8 +2215,7 @@
    "est": {},
    "calejo": 0,
    "canaliza": null,
-   "golpeou_t": true,
-   "_restam": 1,
+   "golpeou_t": false,
    "_hg": {
     "mais": 0,
     "pena": 0,
@@ -2219,7 +2237,7 @@
    "cat": 0,
    "nome": "Lança de Erarina",
    "dur": [
-    8,
+    7,
     10
    ],
    "efeitos": [],
@@ -2255,7 +2273,7 @@
    "cat": 0,
    "nome": "Armadura de malha de Erarina",
    "dur": [
-    8,
+    7,
     10
    ],
    "efeitos": [],
@@ -2277,7 +2295,7 @@
    "cat": 0,
    "nome": "Elmo de malha de Erarina",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2297,7 +2315,7 @@
    "cat": 0,
    "nome": "Escudo de Erarina",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2313,7 +2331,7 @@
    "cat": 0,
    "nome": "Martelo de Fernão",
    "dur": [
-    9,
+    8,
     10
    ],
    "efeitos": [],
@@ -2349,7 +2367,7 @@
    "cat": 0,
    "nome": "Armadura de couro de Fernão",
    "dur": [
-    10,
+    8,
     10
    ],
    "efeitos": [],
@@ -2371,7 +2389,7 @@
    "cat": 0,
    "nome": "Martelo de Fenrir",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2409,7 +2427,7 @@
    "cat": 0,
    "nome": "Elmo de Fenrir",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2434,7 +2452,7 @@
    "cat": 0,
    "nome": "Malha de Fenrir",
    "dur": [
-    10,
+    7,
     10
    ],
    "efeitos": [
@@ -2470,7 +2488,7 @@
    "cat": 1,
    "nome": "Arco de Teresa",
    "dur": [
-    20,
+    19,
     20
    ],
    "efeitos": [],
@@ -2523,7 +2541,7 @@
    "cat": 0,
    "nome": "Armadura de couro de Teresa",
    "dur": [
-    10,
+    8,
     10
    ],
    "efeitos": [],
@@ -2545,7 +2563,7 @@
    "cat": 1,
    "nome": "espada Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2580,7 +2598,7 @@
    "cat": 1,
    "nome": "escudo Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2595,7 +2613,7 @@
    "cat": 1,
    "nome": "espada Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2630,7 +2648,7 @@
    "cat": 1,
    "nome": "escudo Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2645,7 +2663,7 @@
    "cat": 1,
    "nome": "espada Incomum",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -2694,42 +2712,40 @@
  "lugar": {},
  "tempo": [],
  "log": [
-  "— RODADA 1 —",
-  "  esqueleto 1 avança (2 casas)",
-  "  Erarina golpeia esqueleto 1 (o alcance bate primeiro): 23,25 contra 38, erra",
-  "  esqueleto 1 golpeia Erarina: 15 contra 30, erra",
-  "  Teresa atira em esqueleto 1: 24,25 contra 38, erra",
-  "  Teresa atira em esqueleto 1: 29,25 contra 38, erra",
-  "  Teresa atira em esqueleto 1: 36,25 contra 38, erra",
-  "  Erarina golpeia esqueleto 1: 33,25 contra 38, aparado",
-  "  Erarina golpeia esqueleto 1: 40,25 contra 38, tronco: 7 (114/121)",
-  "  Erarina golpeia esqueleto 1: 13,25 contra 38, erra",
+  "  esqueleto 1 avança (1 casa)",
+  "  esqueleto 1 golpeia Teresa: 43 contra 31, tronco: 95 (38/133)",
+  "    FERIDA GRAVE em Teresa, tronco: perde o fôlego · sangra 19 por 5 rodadas",
+  "  esqueleto 1 golpeia Teresa (no recuo): 24 contra 31, erra",
+  "  Teresa recua (3 casas)",
+  "  Teresa recua (3 casas)",
   "  esqueleto 2 avança (2 casas)",
-  "  Erarina golpeia esqueleto 2 (o alcance bate primeiro): 30,25 contra 38, aparado",
-  "  esqueleto 2 golpeia Erarina: 31 contra 28, tronco: 77 (81/158)",
-  "    FERIDA em Erarina, tronco: perde o fôlego · sangra 15 por 3 rodadas",
+  "  esqueleto 2 avança (2 casas)",
+  "  Teresa sangra 19 (19/133)",
+  "— RODADA 3 —",
+  "  esqueleto 1 avança (2 casas)",
+  "  esqueleto 1 avança (2 casas)",
   "  esqueleto 3 avança (2 casas)",
-  "  esqueleto 3 golpeia Erarina: 27 contra 25, pernas: 77 (4/158)",
-  "    FERIDA em Erarina, pernas: vai ao chão",
-  "    Erarina FRAQUEJA (por um fio: 23 contra 26)",
-  "  Fenrir golpeia esqueleto 1: 20,5 contra 35, erra",
-  "  Fenrir golpeia esqueleto 1: 15,5 contra 35, erra",
-  "  Fernão golpeia esqueleto 1: 29,25 contra 32, aparado",
-  "  Fernão golpeia esqueleto 1: 16,25 contra 32, erra",
-  "  Fernão golpeia esqueleto 1: 19,25 contra 32, erra",
-  "  Erarina sangra 15 (0/158)",
-  "  Erarina sangra até cair",
-  "    ▼ Erarina CAI"
+  "  esqueleto 3 avança (2 casas)",
+  "  Teresa recua (3 casas)",
+  "  Teresa recua (3 casas)",
+  "  esqueleto 2 avança (2 casas)",
+  "  esqueleto 2 avança (2 casas)",
+  "  Teresa sangra 19 (0/133)",
+  "  Teresa sangra até cair",
+  "    ▼ Teresa CAI",
+  "  ☠ Erarina não resiste aos ferimentos",
+  "  ☠ Teresa não resiste aos ferimentos"
  ],
  "paradas": [
-  "Erarina caiu"
+  "Teresa caiu"
  ],
- "fim": null,
+ "fim": "B",
  "ordens": {
   "Fenrir": {
-   "acao": "atacar",
+   "acao": "recuar",
    "alvo": null
-  }
+  },
+  "grupo": "recuar"
  },
  "surpresa": null,
  "quieto": false,
@@ -2747,13 +2763,17 @@
   "p20",
   "p23",
   "p9",
-  "p6"
+  "p6",
+  "p8",
+  "p11",
+  "p12",
+  "p16"
  ],
  "sem_dano": 0,
  "sem_parada": 0,
- "dano_r": 1.1274714928339784,
+ "dano_r": 0.14285714285714285,
  "houve_parada": true,
- "fechada": 1,
+ "fechada": 3,
  "avisos": [
   "Fernão está sem proteção em: cabeça",
   "Teresa está sem proteção em: cabeça"
@@ -2769,5 +2789,6 @@
   "B": 4
  },
  "masmorra": "cripta_dos_vericor",
- "mundo": true
+ "mundo": true,
+ "luta_fechada": true
 }

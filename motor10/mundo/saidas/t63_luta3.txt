@@ -1,0 +1,19 @@
+— RODADA 2 —
+  esqueleto 3 golpeia Fernão: 42 contra 29, tronco: 190 (0/155)
+    ☠ Fernão MORRE
+    Fenrir FRAQUEJA (metade dos seus caiu: 19 contra 26)
+  esqueleto 3 golpeia Fenrir: 28 contra 25, braços: 85 (36/121)
+    FERIDA GRAVE em Fenrir, braços: −4 no acerto e larga a arma · sangra 17 por 5 rodadas
+
+RODADA 2 · tempo limpo
+A CASA:
+  Erarina                CAIU     PV    0/158  fôlego  6/13 casa   0 · feridas: tronco, pernas · fraquejou · no chão
+  Fernão                 MORREU   PV    0/155  fôlego  5/13 casa   0
+  Fenrir                 de pé    PV   36/121  fôlego  6/12 casa   0 · feridas: braços (grave) · sangrando (17 por rodada) · fraquejou · sem a arma
+  Teresa                 de pé    PV  133/133  fôlego  8/12 casa  -1
+O OUTRO LADO:
+  esqueleto 1            de pé    PV  114/121  fôlego 11/11 casa   1
+  esqueleto 2            de pé    PV  121/121  fôlego 11/11 casa   1
+  esqueleto 3            de pé    PV  121/121  fôlego 11/11 casa   1
+PAROU PORQUE: Fernão morreu · Fenrir fraquejou (metade dos seus caiu): seguir lutando assim, recuar ou render-se (`Fenrir: render`) é escolha sua · Fenrir levou uma ferida (braços, grave) · Fenrir está abaixo de 50% do PV
+Dia 206, tarde (12h) · outono · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

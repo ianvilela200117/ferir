@@ -6804,15 +6804,15 @@
    "forja": 150,
    "martelo": 40
   },
-  "moedas": 192,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 1,
    "cansaco": 1
   },
-  "pv": 155,
+  "pv": 0,
   "feridas": [],
-  "estado": "vivo",
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "peso": 40,
@@ -6834,9 +6834,6 @@
     206,
     20
    ],
-   "masmorra": {
-    "de": "eu_2"
-   },
    "desceu": [
     "cripta_dos_vericor"
    ],
@@ -6957,7 +6954,19 @@
    "Percepção": 5,
    "Sabedoria": 5
   },
-  "experiencia": 20
+  "experiencia": 20,
+  "funda": 1,
+  "morte": {
+   "dia": 206,
+   "bloco": 3,
+   "onde": "cripta_dos_vericor_1",
+   "prata": 192,
+   "carga": {},
+   "vestia": [
+    "i0407",
+    "i0408"
+   ]
+  }
  },
  "branca": {
   "nome": "Branca",
@@ -7431,15 +7440,28 @@
   "treino": {
    "lança": 40
   },
-  "moedas": 18,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 1,
    "cansaco": 1
   },
-  "pv": 158,
-  "feridas": [],
-  "estado": "vivo",
+  "pv": 0,
+  "feridas": [
+   {
+    "parte": "tronco",
+    "grave": false,
+    "dia": 206,
+    "repouso": 0
+   },
+   {
+    "parte": "pernas",
+    "grave": false,
+    "dia": 206,
+    "repouso": 0
+   }
+  ],
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "haste": 40
@@ -7460,9 +7482,6 @@
     206,
     20
    ],
-   "masmorra": {
-    "de": "eu_2"
-   },
    "desceu": [
     "cripta_dos_vericor"
    ],
@@ -7554,7 +7573,21 @@
    "Percepção": 6,
    "Sabedoria": 5
   },
-  "experiencia": 20
+  "experiencia": 20,
+  "funda": 1,
+  "morte": {
+   "dia": 206,
+   "bloco": 3,
+   "onde": "cripta_dos_vericor_1",
+   "prata": 18,
+   "carga": {},
+   "vestia": [
+    "i0412",
+    "i0413",
+    "i0414",
+    "i0415"
+   ]
+  }
  },
  "teresa": {
   "nome": "Teresa",
@@ -7583,15 +7616,22 @@
    "arco": 160,
    "caça": 160
   },
-  "moedas": 22,
+  "moedas": 0,
   "corpo": {
    "fome": 0,
    "sono": 1,
    "cansaco": 1
   },
-  "pv": 133,
-  "feridas": [],
-  "estado": "vivo",
+  "pv": 0,
+  "feridas": [
+   {
+    "parte": "tronco",
+    "grave": true,
+    "dia": 206,
+    "repouso": 0
+   }
+  ],
+  "estado": "morto",
   "marca": {
    "talento_base": {
     "tiro": 160,
@@ -7613,9 +7653,6 @@
     206,
     20
    ],
-   "masmorra": {
-    "de": "eu_2"
-   },
    "desceu": [
     "cripta_dos_vericor"
    ],
@@ -7729,7 +7766,20 @@
    "Percepção": 5,
    "Sabedoria": 5
   },
-  "experiencia": 20
+  "experiencia": 20,
+  "funda": 1,
+  "morte": {
+   "dia": 206,
+   "bloco": 3,
+   "onde": "cripta_dos_vericor_1",
+   "prata": 22,
+   "carga": {},
+   "vestia": [
+    "i0416",
+    "i0417",
+    "i0418"
+   ]
+  }
  },
  "serafina": {
   "nome": "Serafina",
@@ -22536,7 +22586,7 @@
    "Agilidade": 45,
    "Vigor": 60,
    "Vontade": 50,
-   "Percepção": 51,
+   "Percepção": 52,
    "Afinidade": 70,
    "Inteligência": 48,
    "Sabedoria": 52,
@@ -22558,10 +22608,17 @@
   "corpo": {
    "fome": 0,
    "sono": 1,
-   "cansaco": 1
+   "cansaco": 3
   },
-  "pv": 121,
-  "feridas": [],
+  "pv": 1,
+  "feridas": [
+   {
+    "parte": "braços",
+    "grave": true,
+    "dia": 206,
+    "repouso": 0
+   }
+  ],
   "estado": "vivo",
   "marca": {
    "prep_receita": 2,
@@ -22595,7 +22652,8 @@
    "jornada": 2,
    "negocio_dia": 190,
    "desperta": {
-    "graus": 1
+    "graus": 1,
+    "grave": 1
    },
    "missoes": {
     "fernao": {
@@ -22650,48 +22708,27 @@
      "eu_2",
      "teresa"
     ],
-    "lances": 0,
+    "lances": 1,
     "blocos": 0,
     "luz": {
      "tipo": "tocha",
      "quem": "eu_2"
     },
-    "fase": "luta",
-    "luta": "lutas/masm_eu_2_d206b3_1_luta.json",
+    "fase": "anda",
+    "luta": null,
     "lutas": 1,
     "caminho": [
      "cripta_dos_vericor_1"
     ],
-    "encontro": {
-     "sala": "cripta_dos_vericor_1",
-     "onde": "cripta_dos_vericor_1",
-     "n": {
-      "esqueleto": 3
-     },
-     "chefe": null,
-     "dragao": null,
-     "viu": "eles",
-     "surpresa": null,
-     "inicio": "perto",
-     "ouviu": false,
-     "chefe_nome": null,
-     "dragao_nome": null
-    },
+    "encontro": null,
     "armadilha": null,
     "dia": 206,
     "treino": [],
-    "barulho": false,
+    "barulho": true,
     "anterior": null
    },
    "desceu": [
     "cripta_dos_vericor"
-   ],
-   "par": [
-    [
-     "Vigor",
-     "Percepção",
-     "Sabedoria"
-    ]
    ],
    "mapa": {
     "cripta_dos_vericor": {
@@ -22700,6 +22737,11 @@
      ],
      "armadilhas": []
     }
+   },
+   "graves": 1,
+   "luta_dia": 206,
+   "postos": {
+    "Percepção": 1
    }
   },
   "carga": {
@@ -22762,20 +22804,20 @@
    }
   },
   "treino_at": {
-   "Força": 60,
-   "Vigor": 65,
+   "Força": 64,
+   "Vigor": 68,
    "Percepção": 6,
    "Afinidade": 4,
    "Inteligência": 12,
    "Carisma": 4,
    "Astúcia": 1,
-   "Vontade": 3,
+   "Vontade": 6,
    "Sabedoria": 5
   },
   "experiencia": 0,
   "vicios": [
    "olho_fogo"
   ],
-  "pontos": 1
+  "funda": 1
  }
 }

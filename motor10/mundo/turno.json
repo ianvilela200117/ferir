@@ -1,49 +1,15 @@
 {
- "n": 63,
+ "n": 64,
  "aberto": {
-  "dia": 205,
-  "bloco": 2
+  "dia": 206,
+  "bloco": 3
  },
- "evento0": 16380,
- "dados": [
-  {
-   "n": 1,
-   "dia": 206,
-   "bloco": 3,
-   "quem": "erarina",
-   "o_que": "notar quem chega na escada",
-   "atributo": "Percepção",
-   "dados": [
-    [
-     19
-    ],
-    [
-     3
-    ]
-   ],
-   "bonus": 5,
-   "pena": 0,
-   "mais": 0,
-   "total": 27,
-   "contra": 26,
-   "passou": true,
-   "oculto": true,
-   "teste": "atencao",
-   "margem": 1,
-   "falhou_feio": false,
-   "ferramenta": null,
-   "efeitos": []
-  }
- ],
- "lutas": [
-  {
-   "arq": "lutas/masm_eu_2_d206b3_1_luta.json",
-   "fim": null
-  }
- ],
+ "evento0": 16449,
+ "dados": [],
+ "lutas": [],
  "perguntas": [
   {
-   "n": 3,
+   "n": 1,
    "texto": "A ESCADA (a luta aberta, rodada 1). Os esqueletos batem forte: dois golpes de 77 derrubaram Erarina (caída, 0 de 158, sangrando; caída, rola a cada rodada: três falhas e morre; se o grupo ficar com o campo, os seus a estancam). Fenrir quase não acerta (precisa de uns 30 nos dois dados contra a guarda deles); o martelo dele é a arma certa (osso cede ao impacto). Os três esqueletos estão inteiros (um com 114 de 121). O que Fenrir manda?",
    "opcoes": {
     "a": "fica e luta por Erarina: Fenrir e Fernão na frente dela, Teresa atirando (se ganharem, ela vive)",
@@ -52,28 +18,32 @@
    }
   },
   {
-   "n": 4,
+   "n": 2,
    "texto": "O PONTO DO NÍVEL 6 (a descida deu o nível): Vigor (PV), Percepção ou Sabedoria?",
    "opcoes": {
     "a": "Vigor (60 para 61: PV máximo)",
     "b": "Percepção (50 para 51: o olho, o achado, a investigação do fio)",
     "c": "Sabedoria (52 para 53)"
    }
-  }
- ],
- "respondidas": [
-  {
-   "n": 1,
-   "texto": "Fernão aceita o pedido (vir com ele a Castro Branco buscar as ferramentas de Ferord: quer crescer para trazer peças melhores à vila), com um preço: qual?",
-   "cod": "c",
-   "opcao": "prata (o que ele pedir, dentro do justo)"
   },
   {
-   "n": 2,
-   "texto": "O PASSO A MAIS (Erarina e Teresa aceitaram bem, e cada uma dá um passo a mais). O que Fenrir pede além da estrada?",
-   "cod": "a",
-   "opcao": "que desçam com ele à escada da Cripta dos Vericor, onde ficaram as outras ferramentas de Ferord (os 3 esqueletos)"
+   "n": 3,
+   "texto": "A ESCADA, DEPOIS (Dia 206, 12h). Fenrir acorda no chão da escada com 1 de PV, o braço aberto (ferida grave: 21 dias de repouso), a tocha ainda acesa. Os três esqueletos voltaram à quietude no escuro da mesma sala. No chão: Fernão, Erarina e Teresa, mortos, e tudo o que levavam, e as coisas de Ferord. O que Fenrir faz?",
+   "opcoes": {
+    "a": "sobe a escada e sai, sem tocar em nada (1 lance)",
+    "b": "pega o martelo de Fernão antes de sair (1 lance a mais na sala dos esqueletos)",
+    "c": "tenta arrastar o corpo do pai para fora (Força, vários lances na sala dos esqueletos)"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "DEPOIS DE SAIR (se sair): para onde?",
+   "opcoes": {
+    "a": "Castro Branco, tratar a ferida (Selelina; o repouso de 21 dias) e mandar a notícia a Castro Real",
+    "b": "Castro Real, levar ele mesmo a notícia a Branca e Danano (4 blocos pela estrada perigosa, com 1 de PV)"
+   }
   }
  ],
+ "respondidas": [],
  "notas": []
 }

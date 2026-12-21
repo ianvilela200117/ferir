@@ -7291,31 +7291,37 @@
    "cat": 0,
    "nome": "Martelo de Fernão",
    "dur": [
-    10,
+    8,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "fernao",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Fernão na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "familia": "martelo",
    "id": "i0407",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "fernao"
   },
   "i0408": {
    "tipo": "armadura",
    "cat": 0,
    "nome": "Armadura de couro de Fernão",
    "dur": [
-    10,
+    8,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "fernao",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Fernão na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -7323,7 +7329,9 @@
     "pernas"
    ],
    "id": "i0408",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "fernao"
   },
   "i0409": {
    "tipo": "arma",
@@ -7381,31 +7389,37 @@
    "cat": 0,
    "nome": "Lança de Erarina",
    "dur": [
-    10,
+    7,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "erarina",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Erarina na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "familia": "lança",
    "id": "i0412",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "erarina"
   },
   "i0413": {
    "tipo": "armadura",
    "cat": 0,
    "nome": "Armadura de malha de Erarina",
    "dur": [
-    10,
+    7,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "erarina",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Erarina na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -7413,60 +7427,74 @@
     "pernas"
    ],
    "id": "i0413",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "erarina"
   },
   "i0414": {
    "tipo": "armadura",
    "cat": 0,
    "nome": "Elmo de malha de Erarina",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "erarina",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Erarina na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "malha",
    "cobre": [
     "cabeça"
    ],
    "id": "i0414",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "erarina"
   },
   "i0415": {
    "tipo": "escudo",
    "cat": 0,
    "nome": "Escudo de Erarina",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "erarina",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Erarina na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "id": "i0415",
-   "uso": "escudo"
+   "uso": null,
+   "solto": true,
+   "corpo": "erarina"
   },
   "i0416": {
    "tipo": "arma",
    "cat": 1,
    "nome": "Arco de Teresa",
    "dur": [
-    20,
+    19,
     20
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "teresa",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Teresa na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "familia": "arco",
    "id": "i0416",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "teresa"
   },
   "i0417": {
    "tipo": "arma",
@@ -7478,26 +7506,32 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "teresa",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Teresa na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "familia": "adaga",
    "id": "i0417",
-   "uso": "arma2"
+   "uso": null,
+   "solto": true,
+   "corpo": "teresa"
   },
   "i0418": {
    "tipo": "armadura",
    "cat": 0,
    "nome": "Armadura de couro de Teresa",
    "dur": [
-    10,
+    8,
     10
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "teresa",
-   "onde": null,
+   "historia": [
+    "Dia 206: ficou com o corpo de Teresa na escada"
+   ],
+   "dono": null,
+   "onde": "cripta_dos_vericor_1",
    "material": "couro",
    "cobre": [
     "tronco",
@@ -7505,7 +7539,9 @@
     "pernas"
    ],
    "id": "i0418",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "teresa"
   },
   "i0419": {
    "tipo": "arma",
@@ -18354,7 +18390,7 @@
    "cat": 0,
    "nome": "Martelo de Fenrir",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -18807,7 +18843,7 @@
    "cat": 0,
    "nome": "Elmo de Fenrir",
    "dur": [
-    10,
+    9,
     10
    ],
    "efeitos": [],
@@ -18832,7 +18868,7 @@
    "cat": 0,
    "nome": "Malha de Fenrir",
    "dur": [
-    10,
+    7,
     10
    ],
    "efeitos": [

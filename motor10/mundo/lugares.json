@@ -2086,7 +2086,7 @@
     "fechadura": 2
    }
   },
-  "alarme": 0,
+  "alarme": 1,
   "vagantes": {
    "esqueleto": 0,
    "corpo-seco": 1
@@ -2119,7 +2119,7 @@
    "comida": 3,
    "metal:1": 7,
    "tocha": 3,
-   "prata": 258
+   "prata": 490
   },
   "vizinhos": [
    "cripta_dos_vericor_2",
@@ -2134,7 +2134,7 @@
    "comida": 3,
    "metal:1": 7,
    "tocha": 3,
-   "prata": 258
+   "prata": 490
   }
  },
  "cripta_dos_vericor_2": {

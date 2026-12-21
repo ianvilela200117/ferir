@@ -1,0 +1,50 @@
+  esqueleto 1 avança (1 casa)
+  esqueleto 1 golpeia Teresa: 43 contra 31, tronco: 95 (38/133)
+    FERIDA GRAVE em Teresa, tronco: perde o fôlego · sangra 19 por 5 rodadas
+  esqueleto 1 golpeia Teresa (no recuo): 24 contra 31, erra
+  Teresa recua (3 casas)
+  Teresa recua (3 casas)
+  esqueleto 2 avança (2 casas)
+  esqueleto 2 avança (2 casas)
+  Teresa sangra 19 (19/133)
+— RODADA 3 —
+  esqueleto 1 avança (2 casas)
+  esqueleto 1 avança (2 casas)
+  esqueleto 3 avança (2 casas)
+  esqueleto 3 avança (2 casas)
+  Teresa recua (3 casas)
+  Teresa recua (3 casas)
+  esqueleto 2 avança (2 casas)
+  esqueleto 2 avança (2 casas)
+  Teresa sangra 19 (0/133)
+  Teresa sangra até cair
+    ▼ Teresa CAI
+  ☠ Erarina não resiste aos ferimentos
+  ☠ Teresa não resiste aos ferimentos
+
+RODADA 3 · tempo limpo
+A CASA:
+  Erarina                MORREU   PV    0/158  fôlego  6/13 casa   0 · feridas: tronco, pernas · fraquejou · no chão
+  Fernão                 MORREU   PV    0/155  fôlego  5/13 casa   0
+  Fenrir                 CAIU     PV    0/121  fôlego  7/12 casa   0 · feridas: braços (grave) · fraquejou · sem a arma
+  Teresa                 MORREU   PV    0/133  fôlego  0/12 casa -13 · feridas: tronco (grave)
+O OUTRO LADO:
+  esqueleto 1            de pé    PV  114/121  fôlego 11/11 casa  -4
+  esqueleto 2            de pé    PV  121/121  fôlego 11/11 casa  -7
+  esqueleto 3            de pé    PV  121/121  fôlego 11/11 casa  -3
+PAROU PORQUE: Teresa caiu
+
+FIM: o outro lado fica com o campo, em 3 rodadas · morreram: Erarina, Fernão, Teresa · caíram: Fenrir · feridas: Erarina (tronco e pernas); Fenrir (braços, grave); Teresa (tronco, grave)
+A LUTA VOLTOU AO ESTADO:
+  Erarina: MORREU, 2 feridas novas
+  Fernão: MORREU
+  Fenrir: PV 1, 1 ferida nova
+  Teresa: MORREU, 1 ferida nova
+
+Fernão morreu na escada: o que levava fica ali, com o corpo.
+Erarina morreu na escada: o que levava fica ali, com o corpo.
+Teresa morreu na escada: o que levava fica ali, com o corpo.
+O grupo larga o campo e recua à escada.
+No chão, junto de um corpo: Martelo de Fernão, Armadura de couro de Fernão, Lança de Erarina, Armadura de malha de Erarina, Elmo de malha de Erarina, Escudo de Erarina, Arco de Teresa, Adaga de Teresa, Armadura de couro de Teresa, Couro de Ferord, Elmo de Ferord, Martelo Incomum de Ferord, Jogo de Forja de Ferord, Tenaz de Ferord, Segunda Tenaz de Ferord, Malha de Ferord, Elmo de Malha de Ferord, Segundo Martelo de Forja de Ferord, Quarta Tenaz de Ferord, Terceiro Martelo de Forja de Ferord, Quinta Tenaz de Ferord, Quarto Martelo de Forja de Ferord, Sexta Tenaz de Ferord, Quinto Martelo de Forja de Ferord, Sétima Tenaz de Ferord, Sexto Martelo de Forja de Ferord, Oitava Tenaz de Ferord, Sétimo Martelo de Forja de Ferord, 490 de prata, 2 de couro Comum, 1 de osso Comum, 3 de comida, 7 de metal Incomum e 3 de tocha (não muda de mão sozinho: é cena do Mestre).
+Passagens: cripta_dos_vericor_2 (uma passagem), cripta_dos_vericor_4 (uma passagem).
+Dia 206, tarde (12h) · outono · PV 1/121 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 40 de prata
