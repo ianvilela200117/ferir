@@ -1,5 +1,5 @@
 {
- "seq": 956,
+ "seq": 962,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -19128,6 +19128,145 @@
    "teto_efeitos": 2,
    "feito_por": "eulalia",
    "id": "i0956",
+   "uso": null
+  },
+  "i0957": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 211: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0957",
+   "uso": null
+  },
+  "i0958": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 211: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 211: Tomé deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0958",
+   "uso": null
+  },
+  "i0959": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0959",
+   "uso": null
+  },
+  "i0960": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0960",
+   "uso": null
+  },
+  "i0961": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0961",
+   "uso": null
+  },
+  "i0962": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i0962",
    "uso": null
   }
  },

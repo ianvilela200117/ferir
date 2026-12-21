@@ -1,0 +1,14 @@
+início: Dia 207 · 39 de prata · forja 110 · metal Incomum (0.57, 17)
+Dia 207: prata 39 → 37 · forja 110 · corpo {'fome': 2, 'sono': 0, 'cansaco': 0} · metal Incomum (0.57, 17)
+    notícia: - Dia 208 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 860, marana morre em Pedra Verde.
+Dia 208: prata 37 → 35 · forja 110 · corpo {'fome': 2, 'sono': 0, 'cansaco': 0} · metal Incomum (0.57, 17)
+    notícia: - Dia 209 (de Pinhal do Ferro): dizem que helena conta da história: no ano 857, morre Vicente (de uma flecha na estrada); Beatriz assume a casa dos Astolan.
+Dia 209: prata 35 → 33 · forja 110 · corpo {'fome': 2, 'sono': 0, 'cansaco': 0} · metal Incomum (0.57, 17)
+Dia 210: prata 33 → 31 · forja 110 · corpo {'fome': 2, 'sono': 0, 'cansaco': 0} · metal Incomum (0.57, 17)
+    notícia: - Dia 211: A falta de sal de Castro Branco: o lugar fica sem sal. Não tem volta.
+    evento em Castro Branco: frente: a frente f10 (a falta de sal de Castro Branco) anda ao passo 6: o lugar fica sem sal
+    (só o Mestre) frente: a frente f10 (a falta de sal de Castro Branco) anda ao passo 6: o lugar fica sem sal
+    (só o Mestre) frente: a frente f12 (as luzes das Ruínas do Urso) anda ao passo 3: um caçador volta louco
+    (só o Mestre) a frente f10 foi do passo 5 ao 6
+    (só o Mestre) a frente f12 foi do passo 2 ao 3
+PAROU: notícia que toca Ferord: - Dia 211: A falta de sal de Castro Branco: o lugar fica sem sal. Não tem volta.

@@ -1,28 +1,28 @@
 {
- "n": 65,
+ "n": 66,
  "aberto": {
-  "dia": 206,
-  "bloco": 3
+  "dia": 211,
+  "bloco": 2
  },
- "evento0": 16449,
+ "evento0": 16881,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A ESCADA, DEPOIS (Dia 206, 12h). Fenrir acorda no chão da escada com 1 de PV, o braço aberto (ferida grave: 21 dias de repouso), a tocha ainda acesa. Os três esqueletos voltaram à quietude no escuro da mesma sala. No chão: Fernão, Erarina e Teresa, mortos, e tudo o que levavam, e as coisas de Ferord. O que Fenrir faz?",
+   "texto": "O MUNDO OFERECE UMA CLASSE: o Malhador (Comum, da forja). Dá: o Malho Quente (blocos seguidos na mesma obra esquentam; a obra que fecha quente ganha prumo), o Olho de Oficina (lê à vista a categoria e a durabilidade de uma peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um lugar de povo, o conserto rende a metade e o Malho não esquenta.",
    "opcoes": {
-    "a": "sobe a escada e sai, sem tocar em nada (1 lance)",
-    "b": "pega o martelo de Fernão antes de sair (1 lance a mais na sala dos esqueletos)",
-    "c": "tenta arrastar o corpo do pai para fora (Força, vários lances na sala dos esqueletos)"
+    "a": "aceita o Malhador",
+    "b": "agora não (a oferta volta em 28 dias)"
    }
   },
   {
    "n": 2,
-   "texto": "DEPOIS DE SAIR (se sair): para onde?",
+   "texto": "CASTRO BRANCO SEM SAL (Dia 211, 8h; PV 67/121; a ferida grave do braço, 4 de 21 dias de repouso; 31 de prata; aqui se dorme no chão, sem quem trate ferida, e o dia custa uns 2). O que Fenrir faz?",
    "opcoes": {
-    "a": "Castro Branco, tratar a ferida (Selelina; o repouso de 21 dias) e mandar a notícia a Castro Real",
-    "b": "Castro Real, levar ele mesmo a notícia a Branca e Danano (4 blocos pela estrada perigosa, com 1 de PV)"
+    "a": "fica e segue o repouso aqui até sarar (17 dias: a prata acaba antes)",
+    "b": "volta a Castro Real devagar (4 blocos de estrada perigosa, esforço leve): lá há cama, a casa, Branca, Guiomar e Gruskek tratam ferida; e a família espera notícia",
+    "c": "fica uns dias mais aqui e só então volta (diga quantos)"
    }
   }
  ],

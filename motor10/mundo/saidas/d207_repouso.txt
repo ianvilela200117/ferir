@@ -1,0 +1,80 @@
+$ python3 ato.py comer
+Fenrir come (fome 0; 38 de prata)
+Dia 207, manhã (8h) · outono · PV 19/121 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 38 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Fenrir descansa 3 blocos
+Dia 207, noite (20h) · outono · PV 19/121 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 38 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 37 de prata)
+Dia 207, noite (20h) · outono · PV 19/121 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 37 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 3 blocos no chão
+Dia 208, manhã (8h) · outono · PV 31/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 37 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 36 de prata)
+Dia 208, manhã (8h) · outono · PV 31/121 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 36 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Fenrir descansa 3 blocos
+Dia 208, noite (20h) · outono · PV 31/121 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 36 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 35 de prata)
+Dia 208, noite (20h) · outono · PV 31/121 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 35 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 3 blocos no chão
+Dia 209, manhã (8h) · outono · PV 43/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 35 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 34 de prata)
+Dia 209, manhã (8h) · outono · PV 43/121 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 34 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Fenrir descansa 3 blocos
+Dia 209, noite (20h) · outono · PV 43/121 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 34 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 33 de prata)
+Dia 209, noite (20h) · outono · PV 43/121 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 33 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 3 blocos no chão
+Dia 210, manhã (8h) · outono · PV 55/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 33 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 32 de prata)
+Dia 210, manhã (8h) · outono · PV 55/121 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 32 de prata
+(saída 0)
+---
+$ python3 ato.py descansar 3
+Fenrir descansa 3 blocos
+Dia 210, noite (20h) · outono · PV 55/121 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 0) · 32 de prata
+(saída 0)
+---
+$ python3 ato.py comer
+Fenrir come (fome 0; 31 de prata)
+Dia 210, noite (20h) · outono · PV 55/121 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 0) · 31 de prata
+(saída 0)
+---
+$ python3 ato.py dormir 3
+Fenrir dorme 3 blocos no chão
+Dia 211, manhã (8h) · outono · PV 67/121 · sem fome (fome 2) · sem sono (sono 0) · com forças (cansaço 0) · 31 de prata
+(saída 0)
+---
