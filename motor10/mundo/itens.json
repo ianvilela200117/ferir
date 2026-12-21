@@ -1,5 +1,5 @@
 {
- "seq": 1010,
+ "seq": 1017,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18456,37 +18456,6 @@
    "id": "i0927",
    "uso": null
   },
-  "i0928": {
-   "tipo": "ferramenta",
-   "oficio": "forja",
-   "forma": "martelo",
-   "cat": 0,
-   "nome": "martelo de forja Comum",
-   "dur": [
-    10,
-    10
-   ],
-   "efeitos": [
-    {
-     "chave": "afinada"
-    },
-    {
-     "chave": "fagulha"
-    }
-   ],
-   "historia": [
-    "Dia 184: Fenrir forjou em Castro Real (a soma: 54; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum",
-    "Dia 184: Fenrir deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)",
-    "Dia 184: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)"
-   ],
-   "dono": "eu_2",
-   "onde": null,
-   "feito_por": "eu_2",
-   "dia": 184,
-   "teto_efeitos": 2,
-   "id": "i0928",
-   "uso": null
-  },
   "i0929": {
    "tipo": "ferramenta",
    "oficio": "forja",
@@ -20423,8 +20392,170 @@
    "teto_efeitos": 4,
    "id": "i1010",
    "uso": null
+  },
+  "i1011": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "martelo de forja Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "afinada"
+    },
+    {
+     "chave": "fagulha"
+    }
+   ],
+   "historia": [
+    "Dia 184: Fenrir forjou em Castro Real (a soma: 54; a obra era de matéria Comum); a Comum é o teto desta obra (a régua para em 2): faltaram 1 para a Incomum (55): 2 da faixa, 1 dos 20 = 3: 2 efeitos por escolher (o teto da Comum: 2); a sobra de 1 cheio se perde: não há efeito de número onde cair numa ferramenta Comum",
+    "Dia 184: Fenrir deu à peça o efeito: afinada: +1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)",
+    "Dia 184: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)",
+    "Dia 259: Fenrir forjou em Vale do Corvo (a soma: 62; a obra era de matéria Incomum); faltaram 18 para a Rara (80) (com o prumo 4, contam 14): o terço do meio, 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher; REFORÇADA: era martelo de forja Comum (i0928, Comum)"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "feito_por": "eu_2",
+   "dia": 259,
+   "teto_efeitos": 4,
+   "efeitos_livres": 1,
+   "id": "i1011",
+   "uso": null
+  },
+  "i1012": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1012",
+   "uso": null
+  },
+  "i1013": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1013",
+   "uso": null
+  },
+  "i1014": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1014",
+   "uso": null
+  },
+  "i1015": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1015",
+   "uso": null
+  },
+  "i1016": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1016",
+   "uso": null
+  },
+  "i1017": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 260: Eulália deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1017",
+   "uso": null
   }
  },
- "oseq": 53,
+ "oseq": 54,
  "obras": {}
 }

@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 18,
-  "missao": 100,
-  "noticia": 235
+  "missao": 102,
+  "noticia": 244
  },
  "frentes": {
   "f01": {
@@ -4053,7 +4053,7 @@
    "dono": "covil:souto_das_aguas",
    "onde": "penha_das_rosas",
    "meta": "crescer até tomar a terra",
-   "passo": 5,
+   "passo": 6,
    "forca": 5,
    "passos": [
     "o bando da toca cresce",
@@ -4063,9 +4063,9 @@
     "a estrada fecha: a horda está nela",
     "o lugar cai: a horda o toma"
    ],
-   "fim": null,
+   "fim": "desfecho",
    "desde": 1,
-   "ult": 225,
+   "ult": 260,
    "alvo_missao": "limpar",
    "alvo": "goblin",
    "cat": 1,
@@ -4474,7 +4474,7 @@
    "dono": "covil:souto_das_aguas",
    "onde": "coval_do_vento",
    "meta": "crescer até tomar a terra",
-   "passo": 3,
+   "passo": 4,
    "forca": 5,
    "passos": [
     "o bando da toca cresce",
@@ -4486,7 +4486,7 @@
    ],
    "fim": null,
    "desde": 204,
-   "ult": 253,
+   "ult": 260,
    "alvo_missao": "limpar",
    "alvo": "goblin",
    "cat": 1,
@@ -4822,237 +4822,39 @@
    "desde": 253,
    "cat": 0,
    "nome_alvo": "os mortos da Cripta dos Miraves"
+  },
+  "m0101": {
+   "de": "gilela",
+   "onde": "vale_do_corvo",
+   "tipo": "matar",
+   "alvo": "valada",
+   "n": 1,
+   "paga": 493,
+   "prazo": 273,
+   "frente": "f15",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 260,
+   "cat": 2,
+   "nome_alvo": "a guerra dos Astolan"
+  },
+  "m0102": {
+   "de": "madalena",
+   "onde": "ribeira_da_nevoa",
+   "tipo": "entrega",
+   "alvo": "comida",
+   "n": 1,
+   "paga": 10,
+   "prazo": 281,
+   "frente": "f09",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 260,
+   "cat": 0,
+   "nome_alvo": "a seca de Pedra Verde"
   }
  },
  "noticias": {
-  "n00156": {
-   "dia": 169,
-   "onde": "coval_do_vento",
-   "texto": "Lino conta da história: no ano 544, os anões da serra forjam o Bordão da Serra (Mítica).",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     169,
-     0
-    ],
-    "penha_das_rosas": [
-     170,
-     1
-    ],
-    "varzea_da_nevoa": [
-     170,
-     1
-    ],
-    "castro_real": [
-     170,
-     1
-    ],
-    "vale_do_corvo": [
-     171,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     171,
-     2
-    ],
-    "castro_branco": [
-     171,
-     2
-    ],
-    "castro_do_sal": [
-     172,
-     3
-    ],
-    "pedra_velha": [
-     172,
-     3
-    ],
-    "pedra_verde": [
-     173,
-     4
-    ],
-    "souto_negro": [
-     173,
-     4
-    ],
-    "varzea_brava": [
-     173,
-     4
-    ],
-    "ponte_da_cruz": [
-     174,
-     5
-    ],
-    "ribeira_do_lobo": [
-     174,
-     5
-    ],
-    "ermida_verde": [
-     175,
-     6
-    ],
-    "pinhal_do_ferro": [
-     175,
-     6
-    ]
-   },
-   "janela": false
-  },
-  "n00157": {
-   "dia": 169,
-   "onde": "pedra_verde",
-   "texto": "A ambição dos Astolan: a casa toma o lugar do rei. Não tem volta.",
-   "peso": 3,
-   "tags": [
-    "janela"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     169,
-     0
-    ],
-    "varzea_da_nevoa": [
-     169,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     169,
-     0
-    ],
-    "castro_real": [
-     169,
-     0
-    ],
-    "castro_do_sal": [
-     169,
-     0
-    ],
-    "pedra_verde": [
-     169,
-     0
-    ],
-    "pedra_velha": [
-     169,
-     0
-    ],
-    "varzea_brava": [
-     169,
-     0
-    ],
-    "castro_branco": [
-     169,
-     0
-    ],
-    "ponte_da_cruz": [
-     169,
-     0
-    ],
-    "pinhal_do_ferro": [
-     169,
-     0
-    ],
-    "coval_do_vento": [
-     169,
-     0
-    ],
-    "souto_negro": [
-     169,
-     0
-    ],
-    "ribeira_do_lobo": [
-     169,
-     0
-    ],
-    "ermida_verde": [
-     169,
-     0
-    ],
-    "penha_das_rosas": [
-     169,
-     0
-    ]
-   },
-   "janela": true
-  },
-  "n00159": {
-   "dia": 169,
-   "onde": "vale_do_corvo",
-   "texto": "A guerra: os Astolan toma armas pela coroa",
-   "peso": 3,
-   "tags": [
-    "janela"
-   ],
-   "chegou": {
-    "vale_do_corvo": [
-     169,
-     0
-    ],
-    "varzea_da_nevoa": [
-     169,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     169,
-     0
-    ],
-    "castro_real": [
-     169,
-     0
-    ],
-    "castro_do_sal": [
-     169,
-     0
-    ],
-    "pedra_verde": [
-     169,
-     0
-    ],
-    "pedra_velha": [
-     169,
-     0
-    ],
-    "varzea_brava": [
-     169,
-     0
-    ],
-    "castro_branco": [
-     169,
-     0
-    ],
-    "ponte_da_cruz": [
-     169,
-     0
-    ],
-    "pinhal_do_ferro": [
-     169,
-     0
-    ],
-    "coval_do_vento": [
-     169,
-     0
-    ],
-    "souto_negro": [
-     169,
-     0
-    ],
-    "ribeira_do_lobo": [
-     169,
-     0
-    ],
-    "ermida_verde": [
-     169,
-     0
-    ],
-    "penha_das_rosas": [
-     169,
-     0
-    ]
-   },
-   "janela": true
-  },
   "n00160": {
    "dia": 174,
    "onde": "vale_do_corvo",
@@ -10230,6 +10032,22 @@
     "pedra_verde": [
      258,
      5
+    ],
+    "ponte_da_cruz": [
+     259,
+     6
+    ],
+    "ribeira_do_lobo": [
+     259,
+     6
+    ],
+    "ermida_verde": [
+     260,
+     7
+    ],
+    "pinhal_do_ferro": [
+     260,
+     7
     ]
    },
    "janela": false
@@ -10603,6 +10421,14 @@
     "coval_do_vento": [
      258,
      5
+    ],
+    "vale_do_corvo": [
+     259,
+     6
+    ],
+    "penha_das_rosas": [
+     259,
+     6
     ]
    },
    "janela": false
@@ -10672,13 +10498,270 @@
     "ribeira_do_lobo": [
      258,
      5
+    ],
+    "ermida_verde": [
+     259,
+     6
+    ],
+    "pinhal_do_ferro": [
+     259,
+     6
+    ]
+   },
+   "janela": false
+  },
+  "n00236": {
+   "dia": 260,
+   "onde": "vale_do_corvo",
+   "texto": "Isabel conta da história: no ano 833, marana achou o veio de ferro que fez a riqueza de Castro Branco.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     260,
+     0
+    ],
+    "varzea_da_nevoa": [
+     261,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00237": {
+   "dia": 260,
+   "onde": "vale_do_corvo",
+   "texto": "Josefa conta da história: no ano 1091, morre Selinina (à traição, por um parente); Bera assume a casa dos Orirena.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     260,
+     0
+    ],
+    "varzea_da_nevoa": [
+     261,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00238": {
+   "dia": 260,
+   "onde": "castro_do_sal",
+   "texto": "Ofélia conta da história: no ano 1195, nynena, dos elfos, curou a peste em Vale do Corvo com o que sabia do mato: todo o reino sabe o nome.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_do_sal": [
+     260,
+     0
+    ],
+    "pedra_velha": [
+     261,
+     1
+    ],
+    "ribeira_da_nevoa": [
+     261,
+     1
+    ],
+    "pedra_verde": [
+     261,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00239": {
+   "dia": 260,
+   "onde": "varzea_brava",
+   "texto": "Felícia conta da história: no ano 587, morre Vera (de velho, na cama); Tomásia assume a casa dos Falaroz.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "varzea_brava": [
+     260,
+     0
+    ],
+    "ponte_da_cruz": [
+     261,
+     1
+    ],
+    "pedra_velha": [
+     261,
+     1
+    ],
+    "souto_negro": [
+     261,
+     1
+    ],
+    "pedra_verde": [
+     261,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00240": {
+   "dia": 260,
+   "onde": "castro_branco",
+   "texto": "Selelina conta da história: no ano 813, brardar acha a Couraça do Exílio na Mina da Névoa.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "castro_branco": [
+     260,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     261,
+     1
+    ],
+    "castro_real": [
+     261,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00241": {
+   "dia": 260,
+   "onde": "coval_do_vento",
+   "texto": "Lino conta da história: no ano 1183, começa a guerra das Torres: os Orirena contra os Astolan; Vale do Corvo é saqueado.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "coval_do_vento": [
+     260,
+     0
+    ],
+    "varzea_da_nevoa": [
+     261,
+     1
+    ],
+    "castro_real": [
+     261,
+     1
+    ]
+   },
+   "janela": false
+  },
+  "n00242": {
+   "dia": 260,
+   "onde": "penha_das_rosas",
+   "texto": "A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta.",
+   "peso": 3,
+   "tags": [
+    "janela"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     260,
+     0
+    ],
+    "varzea_da_nevoa": [
+     260,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     260,
+     0
+    ],
+    "castro_real": [
+     260,
+     0
+    ],
+    "castro_do_sal": [
+     260,
+     0
+    ],
+    "pedra_verde": [
+     260,
+     0
+    ],
+    "pedra_velha": [
+     260,
+     0
+    ],
+    "varzea_brava": [
+     260,
+     0
+    ],
+    "castro_branco": [
+     260,
+     0
+    ],
+    "ponte_da_cruz": [
+     260,
+     0
+    ],
+    "pinhal_do_ferro": [
+     260,
+     0
+    ],
+    "coval_do_vento": [
+     260,
+     0
+    ],
+    "souto_negro": [
+     260,
+     0
+    ],
+    "ribeira_do_lobo": [
+     260,
+     0
+    ],
+    "ermida_verde": [
+     260,
+     0
+    ],
+    "penha_das_rosas": [
+     260,
+     0
+    ]
+   },
+   "janela": true
+  },
+  "n00244": {
+   "dia": 260,
+   "onde": "coval_do_vento",
+   "texto": "A horda ataca de dia em Coval do Vento",
+   "peso": 2,
+   "tags": [
+    "frente",
+    "f17"
+   ],
+   "chegou": {
+    "coval_do_vento": [
+     260,
+     0
+    ],
+    "varzea_da_nevoa": [
+     261,
+     1
+    ],
+    "castro_real": [
+     261,
+     1
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 37,
+  "semana": 38,
   "lista": [
    [
     "drastum",
@@ -10764,6 +10847,10 @@
   {
    "dia": 211,
    "texto": "A falta de sal de Castro Branco: o lugar fica sem sal. Não tem volta."
+  },
+  {
+   "dia": 260,
+   "texto": "A horda da toca do Souto das Águas: o lugar cai: a horda o toma. Não tem volta."
   }
  ],
  "oculto": {
