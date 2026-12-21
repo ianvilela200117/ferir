@@ -1,5 +1,5 @@
 {
- "seq": 986,
+ "seq": 1001,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -9714,12 +9714,16 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "hurgar",
-   "onde": null,
+   "historia": [
+    "Dia 244: ficou com o corpo de Hurgar em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "familia": "maça",
    "id": "i0534",
-   "uso": "arma"
+   "uso": null,
+   "solto": true,
+   "corpo": "hurgar"
   },
   "i0535": {
    "tipo": "foco",
@@ -9731,11 +9735,15 @@
    ],
    "efeitos": [],
    "cat": 1,
-   "historia": [],
-   "dono": "hurgar",
-   "onde": null,
+   "historia": [
+    "Dia 244: ficou com o corpo de Hurgar em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "id": "i0535",
-   "uso": "foco"
+   "uso": null,
+   "solto": true,
+   "corpo": "hurgar"
   },
   "i0536": {
    "tipo": "armadura",
@@ -9747,9 +9755,11 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "hurgar",
-   "onde": null,
+   "historia": [
+    "Dia 244: ficou com o corpo de Hurgar em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "material": "malha",
    "cobre": [
     "tronco",
@@ -9757,7 +9767,9 @@
     "pernas"
    ],
    "id": "i0536",
-   "uso": "veste"
+   "uso": null,
+   "solto": true,
+   "corpo": "hurgar"
   },
   "i0537": {
    "tipo": "escudo",
@@ -9769,11 +9781,15 @@
    ],
    "efeitos": [],
    "sob_medida": null,
-   "historia": [],
-   "dono": "hurgar",
-   "onde": null,
+   "historia": [
+    "Dia 244: ficou com o corpo de Hurgar em Vale do Corvo"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
    "id": "i0537",
-   "uso": "escudo"
+   "uso": null,
+   "solto": true,
+   "corpo": "hurgar"
   },
   "i0538": {
    "tipo": "arma",
@@ -19835,6 +19851,354 @@
    "dia": 237,
    "teto_efeitos": 4,
    "id": "i0986",
+   "uso": null
+  },
+  "i0987": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume",
+     "cheio": true
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 239: Simão deu à peça o efeito: Gume: dano a mais: +15% (cheio: o número da categoria de cima) (o jeito do gume (dano, crítico, sangue))",
+    "Dia 239: Simão deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0987",
+   "uso": null
+  },
+  "i0988": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0988",
+   "uso": null
+  },
+  "i0989": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 239: Jorarado deu à peça o efeito: Gume: dano a mais: +10% (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i0989",
+   "uso": null
+  },
+  "i0990": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0990",
+   "uso": null
+  },
+  "i0991": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0991",
+   "uso": null
+  },
+  "i0992": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i0992",
+   "uso": null
+  },
+  "i0993": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i0993",
+   "uso": null
+  },
+  "i0994": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 246: Simão deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "simao",
+   "id": "i0994",
+   "uso": null
+  },
+  "i0995": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 246: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 246: Tomé deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i0995",
+   "uso": null
+  },
+  "i0996": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0996",
+   "uso": null
+  },
+  "i0997": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "lança Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "perfura"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 246: Jorarado deu à peça o efeito: Perfura: contra armadura de categoria maior, a proteção conta ×0,9 (nunca abaixo de um terço) (o jeito da guarda (defesa, firmeza, aparar))"
+   ],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "lança",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i0997",
+   "uso": null
+  },
+  "i0998": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0998",
+   "uso": null
+  },
+  "i0999": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i0999",
+   "uso": null
+  },
+  "i1000": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    5,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "pedra_verde",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "valora",
+   "id": "i1000",
+   "uso": null
+  },
+  "i1001": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 246: Eulália deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "varzea_brava",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "eulalia",
+   "id": "i1001",
    "uso": null
   }
  },

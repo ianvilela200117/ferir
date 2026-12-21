@@ -1,0 +1,27 @@
+início: Dia 239 · 7 de prata · forja 155 · metal Incomum (1.01, 18)
+Dia 239: prata 7 → 13 · forja 158 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+    notícia: - Dia 240 (de Coval do Vento): Roubam o celeiro de noite em Coval do Vento
+    notícia: - Dia 240 (de Várzea da Névoa): O bando da toca cresce em Várzea da Névoa
+    notícia: - Dia 240 (de Coval do Vento): Lino conta da história: no ano 1091, morre Nelo (caçando na serra); Terinada assume a casa dos Astolan.
+Dia 240: prata 13 → 19 · forja 161 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+    notícia: - Dia 241 (de Pedra Velha): Erado conta da história: no ano 1115, morre Filipa (de uma flecha na estrada); Herinia assume a casa dos Astasal.
+    (só o Mestre) frente: a frente f14 (o herdeiro do erro) anda ao passo 2: um aprendiz some da oficina
+    (só o Mestre) a frente f14 foi do passo 1 ao 2
+Dia 241: prata 19 → 25 · forja 164 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+    notícia: - Dia 242 (de Castro Branco): Um aprendiz some da oficina em Castro Branco
+Dia 242: prata 25 → 31 · forja 167 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+    notícia: - Dia 243 (de Ponte da Cruz): dizem que gilelina conta da história: no ano 996, morre Madalena (num desabamento); Bernardo assume a casa dos Orirena.
+Dia 243: prata 31 → 37 · forja 170 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+    notícia: - Dia 244 (de Pinhal do Ferro): dizem que helena conta da história: no ano 714, morre Tomé (afogado na travessia); Terino assume a casa dos Valedel.
+Dia 244: prata 37 → 43 · forja 173 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+Dia 245: prata 43 → 49 · forja 176 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.98, 19)
+    notícia: - Dia 246 (de Vale do Corvo): Hurgar, aventureiro, morreu em Vale do Corvo (caçando para viver)
+    (só o Mestre) frente: a frente f18 (a horda da toca do Souto das Águas) anda ao passo 2: roubam o celeiro de noite
+    (só o Mestre) a frente f18 foi do passo 1 ao 2
+Dia 246: prata 49 → 55 · forja 179 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.01, 18)
+    notícia: - Dia 247 (de Várzea da Névoa): Roubam o celeiro de noite em Várzea da Névoa
+    notícia: - Dia 247 (de Coval do Vento): Lino conta da história: no ano 668, morre Odete (à traição, por um parente); Paula assume a casa dos Falaroz.
+Dia 247: prata 55 → 61 · forja 182 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (1.04, 17)
+    notícia: - Dia 248 (de Vale do Corvo): Isabel conta da história: no ano 613, tarnin faz forjar a Acha da Promessa (Única).
+    notícia: - Dia 248 (de Pedra Velha): Erado conta da história: no ano 869, cai o Reino de Ribeira Brava: a coroa se parte, as casas se matam pelo que sobra.
+PAROU: a prata chegou a 61 (meta 60)
