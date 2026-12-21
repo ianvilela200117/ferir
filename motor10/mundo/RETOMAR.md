@@ -1,25 +1,25 @@
-# RETOMAR · depois do turno 68
+# RETOMAR · depois do turno 69
 
-**Agora:** Dia 213, manhã (8h) · outono · Fenrir em Castro Real · PV 85/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
+**Agora:** Dia 214, manhã (8h) · outono · Fenrir em Castro Real · PV 97/121 · sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0) · 2 de prata
 
-**O que houve no turno 68:** Turno 68 (Dias 212-213): Fenrir pede ajuda na forja: Branca recusa, Danano aceita com um preço; forja para Danano um martelo de forja que sai Incomum; a vila não tem guarda nem quem mande
+**O que houve no turno 69:** Turno 69 (Dia 213): Danano entra na forja por 2 de prata ao dia e fica com o martelo; Fenrir serve na bancada e pensa em como dar guarda a Castro Real
 
-**Respondido:** OS DIAS DE REPOUSO (Dia 212, 12h; a ferida grave, uns 16 dias ainda; 5 de prata; a cama custa 2 e a comida 1 por dia; ninguém em Castro Real trata ferida grave: pede mão de cura de Treinado). Como Fenrir vive até sarar? → 1 bloco de bancada por dia (6 de prata; um bloco pesado por dia ainda conta como repouso) e o resto descansando · A FORJA DA CASA (fechada desde o Dia 205; Castro Real sem ferreiro). Branca disse que teve mão para a forja e o avô não deixou; Danano reclamava do fole mas ficava. Fenrir pede ajuda a alguém na bancada? (o pedido é um teste de fala: mostro a conta no próximo turno, e só rola com a sua ordem) → pede a Branca que trabalhe com ele na forja
+**Respondido:** Danano aceita o pedido (trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro), com um preço: qual? → prata (o que ele pedir, dentro do justo) · O MARTELO DE FORJA DE DANANO (i0963, saiu INCOMUM da matéria Comum, a soma 69): 2 efeitos por escolher (o teto dele: 4). Quais? → prumo e fagulha (as obras com mais efeitos)
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 212, tarde: Fenrir pede a Branca: trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro (médio, manso): não ganha
-- Dia 212, tarde: Fenrir pede a Danano: trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro (médio, manso): ganha com um preço
-- Dia 212, tarde: Fenrir abre a obra: Martelo de Forja de Danano (Comum); entram 2 de metal Comum, 1 de madeira Comum
-- Dia 212, tarde: Fenrir trabalha na obra: Martelo de Forja de Danano (Comum)
-- Dia 212, entardecer: o Malho Quente de Fenrir: calor 1
-- Dia 212, entardecer: Fenrir forja Martelo de Forja de Danano: soma 69, a peça sai Incomum; a Incomum é o teto desta obra (a régua para em 2): faltaram 11 para a Rara (80) (com o prumo 1, contam 10): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher
-- Dia 212, a rotina: Fenrir come em Castro Real · Fenrir dorme (na cama) (× 2)
-- Dia 213, madrugada: a missão m0086 venceu no quadro, sem ninguém
-- Dia 213, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) · Fenrir descansa
+- Dia 213, manhã: Fenrir escolhe o efeito de Martelo de Forja de Danano: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2)
+- Dia 213, manhã: Fenrir escolhe o efeito de Martelo de Forja de Danano: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)
+- Dia 213, manhã: Fenrir dá a Danano o martelo de forja que fez para ele; o preço de Danano: 2 de prata por dia de bancada que trabalharem juntos, pagos da paga da forja
+- Dia 213, a rotina: Fenrir come em Castro Real (× 2) · Fenrir descansa · Fenrir dorme (na cama) (× 2)
+- Dia 213, manhã: Fenrir serve na bancada da oficina (oficial)
+- Dia 213, tarde: Fenrir paga a Danano os 2 de prata do dia de bancada juntos
+- Dia 214, madrugada: a missão m0085 venceu no quadro, sem ninguém
+- Dia 214, madrugada: a missão m0063 sai do quadro
+- Dia 214, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) · Fenrir descansa
 
 ## PERGUNTAS ABERTAS
-1. Danano aceita o pedido (trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
-2. O MARTELO DE FORJA DE DANANO (i0963, saiu INCOMUM da matéria Comum, a soma 69): 2 efeitos por escolher (o teto dele: 4). Quais?  **a)** prumo e fagulha (as obras com mais efeitos) · **b)** afinada e recobro (o ferreiro novo que perde menos) · **c)** prumo e poupa-ferro (gasta 1 de metal a menos nas peças de 3 ou mais)
+1. A GUARDA DA VILA (Dia 214, 8h). Pedir é um teste de fala, com jeito manso (a recusa não ofende). Vigiar o portão em turnos é um pedido médio; ser a guarda da vila é um pedido grande. Fenrir oferece forjar e consertar as armas de graça. A quem pede? (pode dizer mais de um, em ordem)  **a)** Boskul, que chame a vila à taverna para decidir a guarda junto (médio: passa 57%); a reunião vem depois · **b)** Serafina, a caçadora, que vigie o portão em turnos (médio: passa 48%) · **c)** Guiomar, a curandeira (nível 27, a mais forte da vila), que vigie o portão em turnos (médio: passa 48%) · **d)** Serafina ou Guiomar, que seja a guarda da vila (grande: passa 26% cada)
+2. OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  **a)** segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · **b)** segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
 
 ## SÓ O MESTRE
-- Turno 68 (Dias 212-213): os pedidos (saidas/t68_fala.txt): Branca não (18 contra 26; pode de novo só amanhã, ou um pedido maior; SÓ O MESTRE: ela é Prodígio em forja); Danano passa com um preço (26 contra 26: a pergunta). O Martelo de Forja de Danano i0963 nasceu Incomum (soma 69, 2 efeitos por escolher), com Fenrir até o preço se acertar. Castro Real NÃO tem guarda viva (Erarina era a única; nenhuma gente com papel de guarda no lugar): a pergunta do jogador 'tem um novo chefe?' respondida na cena: ninguém. Prata 2: o jornal paga 6 por bloco amanhã.
+- Turno 69 (Dia 213): o preço de Danano (1c): 2 de prata por dia de bancada juntos (pago no 213); o martelo i0963 (prumo, fagulha) é de Danano. O jogador: 'precisamos organizar a cidade, pelo menos a guarda': as contas sem rolar em saidas/t69_conta.txt (manso; médio e grande); a pergunta 1. Não há sistema de guarda no motor: quem aceitar vira guarda por evento do Mestre (o papel).

@@ -19279,16 +19279,24 @@
     20,
     20
    ],
-   "efeitos": [],
-   "historia": [
-    "Dia 212: Fenrir forjou em Castro Real (a soma: 69; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 11 para a Rara (80) (com o prumo 1, contam 10): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher"
+   "efeitos": [
+    {
+     "chave": "prumo"
+    },
+    {
+     "chave": "fagulha"
+    }
    ],
-   "dono": "eu_2",
+   "historia": [
+    "Dia 212: Fenrir forjou em Castro Real (a soma: 69; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 11 para a Rara (80) (com o prumo 1, contam 10): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 213: Fenrir deu à peça o efeito: prumo: o que falta para a CD de cima conta 1 a menos, só para os efeitos (no teto, até 2)",
+    "Dia 213: Fenrir deu à peça o efeito: fagulha: o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)"
+   ],
+   "dono": "danano",
    "onde": null,
    "feito_por": "eu_2",
    "dia": 212,
    "teto_efeitos": 4,
-   "efeitos_livres": 2,
    "id": "i0963",
    "uso": null
   }

@@ -1,0 +1,20 @@
+== serafina nível 17
+  a chance: passa 18% (bem 8%, com um preço 10%) · não 30% · ofende 52%
+== guiomar nível 27
+  a chance: passa 18% (bem 8%, com um preço 10%) · não 30% · ofende 52%
+== rute nível 20
+  a chance: passa 18% (bem 8%, com um preço 10%) · não 30% · ofende 52%
+== boskul nível 10
+  a chance: passa 23% (bem 10%, com um preço 13%) · não 34% · ofende 43%
+== mateus nível 9
+  a chance: passa 18% (bem 8%, com um preço 10%) · não 30% · ofende 52%
+== gruskek nível 18
+  a chance: passa 20% (bem 9%, com um preço 11%) · não 32% · ofende 48%
+serafina medio:   a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+serafina grande:   a chance: passa 26% (bem 12%, com um preço 14%) · não 74% · nunca ofende (manso)
+guiomar medio:   a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+guiomar grande:   a chance: passa 26% (bem 12%, com um preço 14%) · não 74% · nunca ofende (manso)
+rute medio:   a chance: passa 48% (bem 26%, com um preço 22%) · não 52% · nunca ofende (manso)
+rute grande:   a chance: passa 26% (bem 12%, com um preço 14%) · não 74% · nunca ofende (manso)
+boskul medio:   a chance: passa 57% (bem 32%, com um preço 25%) · não 43% · nunca ofende (manso)
+boskul grande:   a chance: passa 32% (bem 15%, com um preço 17%) · não 68% · nunca ofende (manso)

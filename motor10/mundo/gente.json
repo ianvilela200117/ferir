@@ -7117,7 +7117,7 @@
   "treino": {
    "coleta": 180
   },
-  "moedas": 5,
+  "moedas": 7,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17221,7 +17221,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 537,
+  "moedas": 545,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17237,10 +17237,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17460,7 +17457,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 571,
+  "moedas": 581,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17476,10 +17473,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17800,7 +17794,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 537,
+  "moedas": 546,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17816,10 +17810,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   },
+   "plano": null,
    "cena": 672
   },
   "carga": {},
@@ -18781,7 +18772,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 592,
+  "moedas": 602,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18797,10 +18788,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19008,7 +18996,7 @@
    "adaga": 160,
    "manha": 160
   },
-  "moedas": 1310,
+  "moedas": 1313,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19025,10 +19013,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_varzea_brava",
@@ -19542,7 +19527,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 755,
+  "moedas": 764,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19559,10 +19544,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   },
+   "plano": null,
    "andou": [
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ]
@@ -19654,7 +19636,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 676,
+  "moedas": 704,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19670,10 +19652,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19783,7 +19762,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 665,
+  "moedas": 689,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19799,10 +19778,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19893,7 +19869,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 575,
+  "moedas": 600,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19909,10 +19885,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -20266,7 +20239,7 @@
   "treino": {
    "montante": 160
   },
-  "moedas": 649,
+  "moedas": 661,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20282,10 +20255,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20651,7 +20621,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 763,
+  "moedas": 783,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20667,10 +20637,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 214
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -22591,7 +22558,7 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 111,
+   "forja": 112,
    "martelo": 40,
    "comércio": 2
   },
@@ -22601,13 +22568,13 @@
    "sono": 1,
    "cansaco": 0
   },
-  "pv": 85,
+  "pv": 97,
   "feridas": [
    {
     "parte": "braços",
     "grave": true,
     "dia": 206,
-    "repouso": 5
+    "repouso": 6
    }
   ],
   "estado": "vivo",
@@ -22623,18 +22590,18 @@
    "vistos": {},
    "vistos_ev": 0,
    "ofertas": {},
-   "pesados_dia": 212,
+   "pesados_dia": 213,
    "pesados": 1,
    "xp_dia": [
     212,
     20
    ],
    "cama": {
-    "ate": 1278,
+    "ate": 1284,
     "onde": "castro_real"
    },
-   "jornada_dia": 204,
-   "jornada": 2,
+   "jornada_dia": 213,
+   "jornada": 1,
    "negocio_dia": 212,
    "desperta": {
     "graus": 1,
@@ -22695,7 +22662,7 @@
    "postos": {
     "Percepção": 1
    },
-   "curou_dia": 213,
+   "curou_dia": 214,
    "curou": 1,
    "nao": {
     "branca": {
@@ -22774,11 +22741,11 @@
    }
   },
   "treino_at": {
-   "Força": 65,
-   "Vigor": 74,
-   "Percepção": 12,
+   "Força": 66,
+   "Vigor": 75,
+   "Percepção": 13,
    "Afinidade": 5,
-   "Inteligência": 12,
+   "Inteligência": 16,
    "Carisma": 7,
    "Astúcia": 2,
    "Vontade": 8,

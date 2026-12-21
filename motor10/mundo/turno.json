@@ -1,30 +1,29 @@
 {
- "n": 69,
+ "n": 70,
  "aberto": {
-  "dia": 213,
+  "dia": 214,
   "bloco": 2
  },
- "evento0": 16996,
+ "evento0": 17071,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Danano aceita o pedido (trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro), com um preço: qual?",
+   "texto": "A GUARDA DA VILA (Dia 214, 8h). Pedir é um teste de fala, com jeito manso (a recusa não ofende). Vigiar o portão em turnos é um pedido médio; ser a guarda da vila é um pedido grande. Fenrir oferece forjar e consertar as armas de graça. A quem pede? (pode dizer mais de um, em ordem)",
    "opcoes": {
-    "a": "um favor (ele cobra depois)",
-    "b": "um prazo (fica para outro dia)",
-    "c": "prata (o que ele pedir, dentro do justo)",
-    "d": "desisto do pedido"
+    "a": "Boskul, que chame a vila à taverna para decidir a guarda junto (médio: passa 57%); a reunião vem depois",
+    "b": "Serafina, a caçadora, que vigie o portão em turnos (médio: passa 48%)",
+    "c": "Guiomar, a curandeira (nível 27, a mais forte da vila), que vigie o portão em turnos (médio: passa 48%)",
+    "d": "Serafina ou Guiomar, que seja a guarda da vila (grande: passa 26% cada)"
    }
   },
   {
    "n": 2,
-   "texto": "O MARTELO DE FORJA DE DANANO (i0963, saiu INCOMUM da matéria Comum, a soma 69): 2 efeitos por escolher (o teto dele: 4). Quais?",
+   "texto": "OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).",
    "opcoes": {
-    "a": "prumo e fagulha (as obras com mais efeitos)",
-    "b": "afinada e recobro (o ferreiro novo que perde menos)",
-    "c": "prumo e poupa-ferro (gasta 1 de metal a menos nas peças de 3 ou mais)"
+    "a": "segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano",
+    "b": "segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)"
    }
   }
  ],

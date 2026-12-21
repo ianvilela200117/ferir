@@ -1,17 +1,17 @@
-# MESA · turno 69 · Dia 213, manhã (8h) · outono
+# MESA · turno 70 · Dia 214, manhã (8h) · outono
 
 ## Você
-**Fenrir**, nível 6 · PV 85/121 · 2 de prata · em Castro Real
+**Fenrir**, nível 6 · PV 97/121 · 2 de prata · em Castro Real
 Corpo: sem fome (fome 2) · sem sono (sono 1) · com forças (cansaço 0)
-Ferida GRAVE: braços (Dia 206; 5 de 21 dias de repouso)
+Ferida GRAVE: braços (Dia 206; 6 de 21 dias de repouso)
 ```
-Fenrir (nível 6, mão de Iniciante) · PV 85/121 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
+Fenrir (nível 6, mão de Iniciante) · PV 97/121 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
   Martelo de Fenrir: acerto +1,5 · 1d10 × 1 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 25 · proteção: cabeça 1 · tronco 1 · braços 1 · pernas 1
 ```
-Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i0926 Martelo de Fenrir (Comum, 9/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 9/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 7/10) · EM USO, no corpo · Leve · Couraça 5% · i0963 Martelo de Forja de Danano (Incomum, 20/20) · ferramenta, na carga · efeitos por escolher: 2 (`oficio.py efeito i0963` mostra o que cabe)
+Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i0926 Martelo de Fenrir (Comum, 9/10) · EM USO, na mão · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0928 martelo de forja Comum (10/10) · ferramenta, na carga · afinada · fagulha · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 9/10) · EM USO, na cabeça · i0946 Malha de Fenrir (Comum, 7/10) · EM USO, no corpo · Leve · Couraça 5%
 Carga: 1 de madeira Comum, 2 de tocha, 1 de remédio
-Treino: forja: 111 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 2 dias de negócio (Leigo)
+Treino: forja: 112 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 2 dias de negócio (Leigo)
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 17 anos: a medida de todos.
 HABILIDADES (3 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **O Ajuste Fino** Aprendiz, 10 de 20 marcas · **O Malho Quente** Iniciante, 1 de 7 marcas (calor até 2: prumo 0)
@@ -28,36 +28,36 @@ PEDIDO: Fernão confia em você e pede: ir ver como estão as coisas em o pátio
 **O fio** (`fio.py ver`): 2 de 5 camadas · só quem forja uma peça Rara ou melhor lê o que o mestre Constança deixou escrito na obra
 
 ## Aqui
-**Castro Real** · comida no lugar: 32.233 · há cama
+**Castro Real** · comida no lugar: 32.622 · há cama
 Quem está aqui: Branca (cura ferida e colhe erva), Danano (aprende o ofício da casa), Rute (da taverna; sabe de tudo o que se conta), Guiomar (cura ferida e colhe erva), Serafina (caça no ermo e vende o couro), Genoveva (criança da casa), Gruskek (cura ferida e colhe erva), Mateus (mercador; compra e vende, e leva carga pela estrada), Boskul (o mais velho do lugar; sabe das histórias antigas)
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, e a sua está paga até o Dia 214, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 215, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Castro Real** · 367 de povo · a loja tem 1.429 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
+**Castro Real** · 367 de povo · a loja tem 1.427 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 32.233 | 0,83 (× 0,83) | 10 por 10 | 4 por 10 |  |
-| lenha | 3.569 | 0,88 (× 0,88) | 10 por 10 | 5 por 10 |  |
-| carvão | 218 | 2,01 (× 1,01) | 10 por 23 | 11 por 10 |  |
-| sal | 218 | 3,02 (× 1,01) | 10 por 34 | 17 por 10 |  |
+| comida | 32.622 | 0,82 (× 0,82) | 10 por 10 | 4 por 10 |  |
+| lenha | 3.558 | 0,88 (× 0,88) | 10 por 10 | 5 por 10 |  |
+| carvão | 219 | 2,01 (× 1,00) | 10 por 23 | 11 por 10 |  |
+| sal | 217 | 3,02 (× 1,01) | 10 por 34 | 17 por 10 |  |
 | pano | 102 | 5,19 (× 1,04) | 1 por 6 | 3 por 1 |  |
 | remédio | 51 | 8,31 (× 1,04) | 1 por 10 | 4 por 1 | 1 |
-| ferramenta | 55 | 12,01 (× 1,00) | 1 por 14 | 7 por 1 |  |
+| ferramenta | 56 | 11,90 (× 0,99) | 1 por 14 | 7 por 1 |  |
 | metal Comum | 84 | 3,43 (× 1,14) | 10 por 39 | 19 por 10 |  |
 | couro Comum | 106 | 2,04 (× 1,02) | 10 por 23 | 11 por 10 |  |
 | osso Comum | 58 | 0,97 (× 0,97) | 10 por 12 | 5 por 10 |  |
 | madeira Comum | 219 | 2,01 (× 1,00) | 10 por 23 | 11 por 10 | 1 |
 | erva Comum | 111 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| metal Incomum | 20 | 17,24 (× 0,96) | 1 por 20 | 10 por 1 |  |
-| couro Incomum | 19 | 11,79 (× 0,98) | 1 por 14 | 6 por 1 |  |
-| osso Incomum | 5 | 8,13 (× 1,35) | 1 por 10 | 4 por 1 |  |
+| metal Incomum | 21 | 16,83 (× 0,93) | 1 por 19 | 9 por 1 |  |
+| couro Incomum | 18 | 12,12 (× 1,01) | 1 por 14 | 7 por 1 |  |
+| osso Incomum | 4 | 9,09 (× 1,51) | 1 por 11 | 5 por 1 |  |
 | madeira Incomum | 40 | 11,49 (× 0,96) | 1 por 13 | 6 por 1 |  |
 | erva Incomum | 22 | 10,96 (× 0,91) | 1 por 13 | 6 por 1 |  |
 
@@ -67,7 +67,7 @@ Quem está aqui: Branca (cura ferida e colhe erva), Danano (aprende o ofício da
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de fúria Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
-| água benta | 17 | 1,71 (× 0,57) | 10 por 23 | 8 por 10 |  |
+| água benta | 16 | 1,76 (× 0,59) | 10 por 25 | 9 por 10 |  |
 
 **A descida** (a tocha arde um bloco na masmorra):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
@@ -90,11 +90,10 @@ Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM 
 
 ## A oficina
 **Castro Real:** forja de vila (+1) · conserta, pago, até o Raro
-Mão: forja Treinado (111 blocos de bancada; Mestre aos 250 e uma obra Épica)
+Mão: forja Treinado (112 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: não há · fogo: até o Incomum · bigorna: até o Incomum
-Ferramentas (somam na Lei do Valor): martelo de forja: i0963 Martelo de Forja de Danano (Incomum), +3 · tenaz: i0860 Terceira Tenaz de Ferord (Incomum), +3
+Ferramentas (somam na Lei do Valor): martelo de forja: i0691 Martelo de Forja de Ferord (Incomum), +3 · tenaz: i0860 Terceira Tenaz de Ferord (Incomum), +3
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): prumo 1
-Efeitos por escolher em i0963 Martelo de Forja de Danano (Incomum): 2 (`oficio.py efeito i0963` mostra o que cabe)
 Matéria na carga: 1 de madeira Comum
 
 **Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria e a chance antes de abrir):
@@ -140,16 +139,16 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 - f08 · a guilda junta gente em Penha das Rosas (chegou ao fim)
 
 **Notícias que chegaram aqui** (as mais novas):
+- Dia 214 (de Pedra Verde): Celinia conta da história: no ano 869, cai o Reino de Ribeira Brava: a coroa se parte, as casas se matam pelo que sobra.
+- Dia 214 (de Várzea Brava): Felícia conta da história: no ano 728, morre Nuno (à traição, por um parente); Osarada assume a casa dos Orirena.
+- Dia 214 (de Souto Negro): Vicente conta da história: no ano 1128, huldo acha o Bordão da Serra na Toca do Touro.
 - Dia 213 (de Penha das Rosas): Um caçador volta louco em Penha das Rosas
 - Dia 213 (de Vale do Corvo): Josefa conta da história: no ano 562, maskia morre na Cripta dos Miraves; o Arco da Última Noite fica com o corpo.
 - Dia 212 (de Coval do Vento): Lino conta da história: no ano 677, morre Dora (num desabamento); Fausto assume a casa dos Terigar.
-- Dia 211 (de Castro Branco): A falta de sal de Castro Branco: o lugar fica sem sal. Não tem volta.
-- Dia 209 (de Pinhal do Ferro): dizem que helena conta da história: no ano 857, morre Vicente (de uma flecha na estrada); Beatriz assume a casa dos Astolan.
-- Dia 208 (de Castro Branco): Fernão morreu; ficam Branca (cônjuge), Danano (pai/mãe), Fenrir (pai/mãe)
 
 ## Perguntas abertas
-1. Danano aceita o pedido (trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro), com um preço: qual?  **a)** um favor (ele cobra depois) · **b)** um prazo (fica para outro dia) · **c)** prata (o que ele pedir, dentro do justo) · **d)** desisto do pedido
-2. O MARTELO DE FORJA DE DANANO (i0963, saiu INCOMUM da matéria Comum, a soma 69): 2 efeitos por escolher (o teto dele: 4). Quais?  **a)** prumo e fagulha (as obras com mais efeitos) · **b)** afinada e recobro (o ferreiro novo que perde menos) · **c)** prumo e poupa-ferro (gasta 1 de metal a menos nas peças de 3 ou mais)
+1. A GUARDA DA VILA (Dia 214, 8h). Pedir é um teste de fala, com jeito manso (a recusa não ofende). Vigiar o portão em turnos é um pedido médio; ser a guarda da vila é um pedido grande. Fenrir oferece forjar e consertar as armas de graça. A quem pede? (pode dizer mais de um, em ordem)  **a)** Boskul, que chame a vila à taverna para decidir a guarda junto (médio: passa 57%); a reunião vem depois · **b)** Serafina, a caçadora, que vigie o portão em turnos (médio: passa 48%) · **c)** Guiomar, a curandeira (nível 27, a mais forte da vila), que vigie o portão em turnos (médio: passa 48%) · **d)** Serafina ou Guiomar, que seja a guarda da vila (grande: passa 26% cada)
+2. OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  **a)** segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · **b)** segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
 
 ## SÓ O MESTRE
 - talento e dom de Branca: Prodígio em forja, Lerdo em coleta, Lerdo em comércio, Jeitoso em cura, Lerdo em alquimia, Lerdo em encanto, Lerdo em verde

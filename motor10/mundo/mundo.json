@@ -4497,21 +4497,6 @@
   }
  },
  "missoes": {
-  "m0063": {
-   "de": "iria",
-   "onde": "ribeira_da_nevoa",
-   "tipo": "entrega",
-   "alvo": "sal",
-   "n": 1,
-   "paga": 10,
-   "prazo": 153,
-   "frente": "f10",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 134,
-   "cat": 0,
-   "nome_alvo": "a falta de sal de Castro Branco"
-  },
   "m0066": {
    "de": "gilela",
    "onde": "vale_do_corvo",
@@ -4805,7 +4790,7 @@
    "paga": 265,
    "prazo": 213,
    "frente": "f02",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 197,
    "cat": 1,
@@ -10565,6 +10550,14 @@
     "castro_real": [
      213,
      2
+    ],
+    "ribeira_da_nevoa": [
+     214,
+     3
+    ],
+    "castro_branco": [
+     214,
+     3
     ]
    },
    "janela": false
@@ -10617,6 +10610,14 @@
     "ribeira_da_nevoa": [
      213,
      2
+    ],
+    "castro_branco": [
+     214,
+     3
+    ],
+    "castro_real": [
+     214,
+     3
     ]
    },
    "janela": false
@@ -10665,6 +10666,18 @@
     "ribeira_do_lobo": [
      213,
      2
+    ],
+    "castro_branco": [
+     214,
+     3
+    ],
+    "castro_real": [
+     214,
+     3
+    ],
+    "pinhal_do_ferro": [
+     214,
+     3
     ]
    },
    "janela": false
@@ -10705,6 +10718,14 @@
     "castro_branco": [
      213,
      2
+    ],
+    "pedra_velha": [
+     214,
+     3
+    ],
+    "castro_do_sal": [
+     214,
+     3
     ]
    },
    "janela": false
@@ -10749,6 +10770,18 @@
     "ermida_verde": [
      213,
      2
+    ],
+    "castro_branco": [
+     214,
+     3
+    ],
+    "castro_real": [
+     214,
+     3
+    ],
+    "ribeira_do_lobo": [
+     214,
+     3
     ]
    },
    "janela": false
@@ -10858,6 +10891,14 @@
     "vale_do_corvo": [
      213,
      2
+    ],
+    "ribeira_da_nevoa": [
+     214,
+     3
+    ],
+    "castro_branco": [
+     214,
+     3
     ]
    },
    "janela": false
