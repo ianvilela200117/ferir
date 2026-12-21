@@ -17195,7 +17195,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 720,
+  "moedas": 745,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17212,10 +17212,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17555,10 +17552,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17670,10 +17664,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17761,7 +17752,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 768,
+  "moedas": 784,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17777,10 +17768,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18008,10 +17996,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18100,7 +18085,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 759,
+  "moedas": 781,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18116,10 +18101,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18236,10 +18218,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18435,10 +18414,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -18640,7 +18616,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 578,
+  "moedas": 595,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18656,10 +18632,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   },
+   "plano": null,
    "cena": 1134
   },
   "carga": {},
@@ -18876,10 +18849,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18987,10 +18957,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19493,7 +19460,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 829,
+  "moedas": 847,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19509,10 +19476,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19859,7 +19823,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 866,
+  "moedas": 879,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19875,10 +19839,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20117,10 +20078,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20894,10 +20852,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -21173,7 +21128,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 927,
+  "moedas": 956,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21189,10 +21144,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -21661,7 +21613,7 @@
   "treino": {
    "martelo": 500
   },
-  "moedas": 421,
+  "moedas": 423,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21677,10 +21629,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
     "estrada_pedra_verde_ribeira_do_lobo",
@@ -22432,7 +22381,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 246,
+  "moedas": 264,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22448,10 +22397,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22490,7 +22436,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 267,
+  "moedas": 291,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22506,10 +22452,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22564,10 +22507,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 279
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22608,7 +22548,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 243,
+  "moedas": 264,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22624,10 +22564,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 278
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22645,7 +22582,7 @@
   "nome": "Fenrir",
   "lugar": "vale_do_corvo",
   "grau_oficio": "aprendiz",
-  "nivel": 7,
+  "nivel": 8,
   "atributos": {
    "Força": 67,
    "Agilidade": 45,
@@ -22665,18 +22602,18 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 235,
+   "forja": 241,
    "martelo": 40,
-   "comércio": 8,
+   "comércio": 9,
    "encanto": 22
   },
-  "moedas": 5,
+  "moedas": 7,
   "corpo": {
    "fome": 2,
    "sono": 1,
    "cansaco": 0
   },
-  "pv": 123,
+  "pv": 124,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -22691,19 +22628,19 @@
    "vistos": {},
    "vistos_ev": 0,
    "ofertas": {},
-   "pesados_dia": 276,
-   "pesados": 1,
+   "pesados_dia": 278,
+   "pesados": 3,
    "xp_dia": [
-    274,
+    278,
     20
    ],
    "cama": {
-    "ate": 1662,
+    "ate": 1674,
     "onde": "vale_do_corvo"
    },
-   "jornada_dia": 276,
+   "jornada_dia": 278,
    "jornada": 2,
-   "negocio_dia": 269,
+   "negocio_dia": 278,
    "desperta": {
     "graus": 1,
     "grave": 1,
@@ -22783,7 +22720,14 @@
     }
    },
    "malho": null,
-   "prep_ajudante": 0
+   "prep_ajudante": 0,
+   "par": [
+    [
+     "Força",
+     "Vigor",
+     "Percepção"
+    ]
+   ]
   },
   "carga": {
    "tocha": 2,
@@ -22845,7 +22789,7 @@
    },
    "malho_quente": {
     "grau": 1,
-    "marcas": 14,
+    "marcas": 15,
     "origem": "classe:malhador",
     "desde": 211,
     "dia_grau": 259,
@@ -22862,17 +22806,17 @@
    }
   },
   "treino_at": {
-   "Força": 7,
-   "Vigor": 86,
-   "Percepção": 1,
-   "Afinidade": 36,
+   "Força": 13,
+   "Vigor": 92,
+   "Percepção": 7,
+   "Afinidade": 37,
    "Inteligência": 44,
-   "Carisma": 23,
-   "Astúcia": 8,
+   "Carisma": 24,
+   "Astúcia": 9,
    "Vontade": 40,
    "Sabedoria": 18
   },
-  "experiencia": 80,
+  "experiencia": 0,
   "vicios": [
    "olho_fogo"
   ],
@@ -22886,7 +22830,8 @@
    "voto": null,
    "apagada": null,
    "linha": []
-  }
+  },
+  "pontos": 1
  },
  "jororo": {
   "nome": "Jororo",

@@ -1,5 +1,5 @@
 {
- "seq": 1041,
+ "seq": 1042,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -18434,7 +18434,7 @@
    "onde": null,
    "familia": "martelo",
    "id": "i0926",
-   "uso": "arma"
+   "uso": null
   },
   "i0927": {
    "tipo": "armadura",
@@ -18862,7 +18862,7 @@
    "dia": 197,
    "teto_efeitos": 2,
    "id": "i0945",
-   "uso": "veste"
+   "uso": null
   },
   "i0946": {
    "tipo": "armadura",
@@ -18898,7 +18898,7 @@
    "dia": 197,
    "teto_efeitos": 2,
    "id": "i0946",
-   "uso": "veste"
+   "uso": null
   },
   "i0947": {
    "tipo": "arma",
@@ -20791,7 +20791,7 @@
    "teto_efeitos": 4,
    "efeitos_livres": 2,
    "id": "i1027",
-   "uso": null
+   "uso": "arma"
   },
   "i1028": {
    "tipo": "armadura",
@@ -21098,9 +21098,36 @@
    "teto_efeitos": 4,
    "efeitos_livres": 1,
    "id": "i1041",
-   "uso": null
+   "uso": "veste"
+  },
+  "i1042": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "armadura de malha Incomum",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 278: Fenrir forjou em Vale do Corvo (a soma: 56; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 24 para a Rara (80) (com o prumo 4, contam 20): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 278,
+   "teto_efeitos": 4,
+   "id": "i1042",
+   "uso": "veste"
   }
  },
- "oseq": 59,
+ "oseq": 60,
  "obras": {}
 }

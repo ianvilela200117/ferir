@@ -1,37 +1,39 @@
 {
- "n": 80,
+ "n": 81,
  "aberto": {
-  "dia": 277,
+  "dia": 279,
   "bloco": 2
  },
- "evento0": 21904,
+ "evento0": 22037,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "OS EFEITOS DAS PEÇAS NOVAS: o martelo de luta i1027 (Incomum, 2 por escolher) e o elmo i1041 (Incomum, 1). Os números do motor, em pontos de vitória no seu nível: Gume +8,4 (dano +15%), Caçadora +7,9 (dano +15% contra um tipo), Sangria +7,2, Segundo Golpe +7,1, Crítico +6,8 (crítico 20/7), Certeira +5,9 (acerto +2); no elmo, Couraça +6,0 (10% a menos de dano), Temível +3,9, Devolve +3,4.",
+   "texto": "OS EFEITOS (a mesma pergunta, agora com o que cada um faz, na mesa): o martelo de luta i1027 (Incomum, 2 por escolher), o elmo i1041 (Incomum, 1) e os dois elmos Comuns que vão a Castro Real (i1028 e i1029: 2 e 2 cheios cada). Os números do motor, em pontos de vitória no seu nível: Gume +8,4, Caçadora +7,9, Sangria +7,2, Segundo Golpe +7,1, Crítico +6,8, Certeira +5,9; elmo Incomum: Couraça +6,0, Temível +3,9, Devolve +3,4; elmo Comum: Temível +3,1, Robusta +2,9, Devolve +2,5, Couraça +0,5. Pode dizer outra combinação.",
    "opcoes": {
-    "a": "martelo: Gume e Crítico · elmo: Couraça",
-    "b": "martelo: Gume e Segundo Golpe · elmo: Couraça",
-    "c": "martelo: Gume e Sangria · elmo: Couraça"
+    "a": "martelo: Gume e Crítico · elmo: Couraça · os Comuns: Temível e Devolve, cheios",
+    "b": "martelo: Gume e Segundo Golpe · elmo: Couraça · os Comuns: Temível e Devolve, cheios",
+    "c": "martelo: Gume e Sangria · elmo: Couraça · os Comuns: Temível e Devolve, cheios"
    }
   },
   {
    "n": 2,
-   "texto": "A MALHA E A ESTRADA (5 de prata; a malha de luta pede 4 de metal Comum, 14 de prata; no ritmo de agora, 2 de runas pagos, sobram uns 2 por dia: uns 6 dias por tentativa, Incomum em 43%). A viagem a Ribeira por Castro Real leva uns 3 dias e pede comida.",
+   "texto": "O PONTO DO NÍVEL 8 (Força, Vigor ou Percepção; os três cabem na metade; não há ordem do par, então cada ponto vira pergunta)",
    "opcoes": {
-    "a": "parte já com o martelo e o elmo novos (a malha Comum, 7/10, segue no corpo); a malha fica para Ribeira",
-    "b": "volta à jornada de forja paga (12 por dia) até a malha sair Incomum, e parte depois; as runas voltam em Ribeira",
-    "c": "segue o ritmo das runas até a malha, e parte depois"
+    "a": "Força 68 (o dano do martelo de luta sobe com ela)",
+    "b": "Vigor 62 (o PV máximo)",
+    "c": "Percepção 55 (a coleta usa Força ou Percepção)",
+    "d": "deixa uma ordem que vale sempre (diga qual: forja=Força, forja=Vigor ou forja=Percepção)"
    }
   },
   {
    "n": 3,
-   "texto": "OS DOIS ELMOS COMUNS QUE SOBRARAM (i1028 e i1029: cada um com 2 efeitos por escolher e 2 cheios; a loja daqui não paga nada por peça Comum)",
+   "texto": "A PARTIDA (Dia 279, 8h, 7 de prata; a cama paga até o Dia 280; a estrada a Ribeira por Várzea e Castro Real: 12 blocos, uns 3 dias, comida da carga: 6 de comida custam 5 aqui)",
    "opcoes": {
-    "a": "leva-os para Castro Real (Serafina e a guarda do portão, com a horda em Coval do Vento)",
-    "b": "guarda os dois"
+    "a": "parte hoje: compra 6 de comida e chega a Castro Real com uns 2 de prata",
+    "b": "mais 2 dias de jornada paga (uns 16 limpos) e parte no Dia 281 com uns 23",
+    "c": "mais 4 dias (uns 39) e parte no Dia 283"
    }
   }
  ],

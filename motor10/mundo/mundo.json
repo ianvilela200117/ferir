@@ -10099,6 +10099,22 @@
     "pedra_verde": [
      277,
      3
+    ],
+    "ponte_da_cruz": [
+     278,
+     4
+    ],
+    "ribeira_do_lobo": [
+     278,
+     4
+    ],
+    "ermida_verde": [
+     279,
+     5
+    ],
+    "pinhal_do_ferro": [
+     279,
+     5
     ]
    },
    "janela": false
@@ -10167,6 +10183,14 @@
     "pinhal_do_ferro": [
      277,
      3
+    ],
+    "vale_do_corvo": [
+     278,
+     4
+    ],
+    "penha_das_rosas": [
+     278,
+     4
     ]
    },
    "janela": false
@@ -10227,6 +10251,22 @@
     "castro_real": [
      277,
      3
+    ],
+    "varzea_da_nevoa": [
+     278,
+     4
+    ],
+    "coval_do_vento": [
+     278,
+     4
+    ],
+    "vale_do_corvo": [
+     279,
+     5
+    ],
+    "penha_das_rosas": [
+     279,
+     5
     ]
    },
    "janela": false
@@ -10291,6 +10331,18 @@
     "coval_do_vento": [
      277,
      3
+    ],
+    "pinhal_do_ferro": [
+     278,
+     4
+    ],
+    "vale_do_corvo": [
+     278,
+     4
+    ],
+    "penha_das_rosas": [
+     278,
+     4
     ]
    },
    "janela": false
@@ -10327,6 +10379,30 @@
     "castro_do_sal": [
      277,
      3
+    ],
+    "ermida_verde": [
+     278,
+     4
+    ],
+    "souto_negro": [
+     278,
+     4
+    ],
+    "pedra_velha": [
+     278,
+     4
+    ],
+    "ribeira_da_nevoa": [
+     278,
+     4
+    ],
+    "castro_branco": [
+     279,
+     5
+    ],
+    "castro_real": [
+     279,
+     5
     ]
    },
    "janela": false
@@ -10375,6 +10451,26 @@
     "castro_do_sal": [
      277,
      3
+    ],
+    "souto_negro": [
+     278,
+     4
+    ],
+    "varzea_brava": [
+     278,
+     4
+    ],
+    "pedra_verde": [
+     278,
+     4
+    ],
+    "ponte_da_cruz": [
+     279,
+     5
+    ],
+    "ribeira_do_lobo": [
+     279,
+     5
     ]
    },
    "janela": false
@@ -10431,6 +10527,26 @@
     "ribeira_do_lobo": [
      277,
      3
+    ],
+    "varzea_da_nevoa": [
+     278,
+     4
+    ],
+    "coval_do_vento": [
+     278,
+     4
+    ],
+    "pinhal_do_ferro": [
+     278,
+     4
+    ],
+    "vale_do_corvo": [
+     279,
+     5
+    ],
+    "penha_das_rosas": [
+     279,
+     5
     ]
    },
    "janela": false
@@ -10484,6 +10600,22 @@
     "ribeira_da_nevoa": [
      277,
      3
+    ],
+    "castro_branco": [
+     278,
+     4
+    ],
+    "castro_real": [
+     278,
+     4
+    ],
+    "varzea_da_nevoa": [
+     279,
+     5
+    ],
+    "coval_do_vento": [
+     279,
+     5
     ]
    },
    "janela": false
