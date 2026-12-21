@@ -1,29 +1,30 @@
 {
- "n": 68,
+ "n": 69,
  "aberto": {
-  "dia": 212,
-  "bloco": 3
+  "dia": 213,
+  "bloco": 2
  },
- "evento0": 16943,
+ "evento0": 16996,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "OS DIAS DE REPOUSO (Dia 212, 12h; a ferida grave, uns 16 dias ainda; 5 de prata; a cama custa 2 e a comida 1 por dia; ninguém em Castro Real trata ferida grave: pede mão de cura de Treinado). Como Fenrir vive até sarar?",
+   "texto": "Danano aceita o pedido (trabalhar com ele na forja da casa, agora que Fernão morreu e a vila está sem ferreiro), com um preço: qual?",
    "opcoes": {
-    "a": "1 bloco de bancada por dia (6 de prata; um bloco pesado por dia ainda conta como repouso) e o resto descansando",
-    "b": "repouso puro, dormindo no chão da casa (de graça; rende menos) e comendo o que der",
-    "c": "vende o remédio (a loja paga uns 4) e faz o a)"
+    "a": "um favor (ele cobra depois)",
+    "b": "um prazo (fica para outro dia)",
+    "c": "prata (o que ele pedir, dentro do justo)",
+    "d": "desisto do pedido"
    }
   },
   {
    "n": 2,
-   "texto": "A FORJA DA CASA (fechada desde o Dia 205; Castro Real sem ferreiro). Branca disse que teve mão para a forja e o avô não deixou; Danano reclamava do fole mas ficava. Fenrir pede ajuda a alguém na bancada? (o pedido é um teste de fala: mostro a conta no próximo turno, e só rola com a sua ordem)",
+   "texto": "O MARTELO DE FORJA DE DANANO (i0963, saiu INCOMUM da matéria Comum, a soma 69): 2 efeitos por escolher (o teto dele: 4). Quais?",
    "opcoes": {
-    "a": "pede a Branca que trabalhe com ele na forja",
-    "b": "pede a Danano que seja o ajudante dele",
-    "c": "ninguém por ora: abre a forja sozinho"
+    "a": "prumo e fagulha (as obras com mais efeitos)",
+    "b": "afinada e recobro (o ferreiro novo que perde menos)",
+    "c": "prumo e poupa-ferro (gasta 1 de metal a menos nas peças de 3 ou mais)"
    }
   }
  ],

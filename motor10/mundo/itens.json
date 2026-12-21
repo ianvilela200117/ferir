@@ -1,5 +1,5 @@
 {
- "seq": 962,
+ "seq": 963,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -19268,8 +19268,31 @@
    "feito_por": "eulalia",
    "id": "i0962",
    "uso": null
+  },
+  "i0963": {
+   "tipo": "ferramenta",
+   "oficio": "forja",
+   "forma": "martelo",
+   "cat": 1,
+   "nome": "Martelo de Forja de Danano",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "historia": [
+    "Dia 212: Fenrir forjou em Castro Real (a soma: 69; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 11 para a Rara (80) (com o prumo 1, contam 10): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "feito_por": "eu_2",
+   "dia": 212,
+   "teto_efeitos": 4,
+   "efeitos_livres": 2,
+   "id": "i0963",
+   "uso": null
   }
  },
- "oseq": 49,
+ "oseq": 50,
  "obras": {}
 }

@@ -22591,23 +22591,23 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 110,
+   "forja": 111,
    "martelo": 40,
    "comércio": 2
   },
-  "moedas": 5,
+  "moedas": 2,
   "corpo": {
-   "fome": 0,
+   "fome": 2,
    "sono": 1,
    "cansaco": 0
   },
-  "pv": 79,
+  "pv": 85,
   "feridas": [
    {
     "parte": "braços",
     "grave": true,
     "dia": 206,
-    "repouso": 4
+    "repouso": 5
    }
   ],
   "estado": "vivo",
@@ -22623,14 +22623,14 @@
    "vistos": {},
    "vistos_ev": 0,
    "ofertas": {},
-   "pesados_dia": 204,
-   "pesados": 2,
+   "pesados_dia": 212,
+   "pesados": 1,
    "xp_dia": [
-    206,
+    212,
     20
    ],
    "cama": {
-    "ate": 1272,
+    "ate": 1278,
     "onde": "castro_real"
    },
    "jornada_dia": 204,
@@ -22661,7 +22661,7 @@
    },
    "fala_cena": {
     "lugar": "castro_real",
-    "dia": 205,
+    "dia": 212,
     "dureza": 3,
     "usos": {},
     "dadas": {}
@@ -22695,12 +22695,18 @@
    "postos": {
     "Percepção": 1
    },
-   "curou_dia": 212,
-   "curou": 2
+   "curou_dia": 213,
+   "curou": 1,
+   "nao": {
+    "branca": {
+     "dia": 212,
+     "degrau": 1
+    }
+   },
+   "malho": null
   },
   "carga": {
-   "metal:0": 2,
-   "madeira:0": 2,
+   "madeira:0": 1,
    "tocha": 2,
    "remédio": 1
   },
@@ -22759,7 +22765,7 @@
    },
    "malho_quente": {
     "grau": 0,
-    "marcas": 0,
+    "marcas": 1,
     "origem": "classe:malhador",
     "desde": 211,
     "dia_grau": null,
@@ -22768,17 +22774,17 @@
    }
   },
   "treino_at": {
-   "Força": 64,
-   "Vigor": 73,
-   "Percepção": 11,
-   "Afinidade": 4,
+   "Força": 65,
+   "Vigor": 74,
+   "Percepção": 12,
+   "Afinidade": 5,
    "Inteligência": 12,
-   "Carisma": 5,
+   "Carisma": 7,
    "Astúcia": 2,
-   "Vontade": 6,
+   "Vontade": 8,
    "Sabedoria": 10
   },
-  "experiencia": 0,
+  "experiencia": 20,
   "vicios": [
    "olho_fogo"
   ],
