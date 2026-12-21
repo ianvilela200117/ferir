@@ -1,0 +1,4 @@
+Pagou 6 de prata. O bando abre o caminho.
+NA ESTRADA (4 de 4 blocos): 2 salteadores (nível perto de 14, espada ou lança e couro) fecham o caminho e pedem 6 de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (Agilidade contra 22).
+Pagou 6 de prata. O bando abre o caminho.
+Fenrir chegou a Castro Real (Dia 212, madrugada (0h) · outono).

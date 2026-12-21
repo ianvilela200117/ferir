@@ -7056,6 +7056,12 @@
     "de": "fernao",
     "o_que": "a morte de Fernão",
     "peso": 3
+   },
+   {
+    "dia": 212,
+    "de": "eu_2",
+    "o_que": "Fenrir voltou da escada dos Vericor e contou como Fernão morreu",
+    "peso": 1
    }
   ],
   "classe": {
@@ -7082,9 +7088,9 @@
   },
   "afeto": {
    "eu_2": {
-    "a": 30,
+    "a": 36,
     "r": 0,
-    "da": 183
+    "da": 212
    }
   }
  },
@@ -7185,13 +7191,19 @@
     "de": "fernao",
     "o_que": "a morte de Fernão",
     "peso": 3
+   },
+   {
+    "dia": 212,
+    "de": "eu_2",
+    "o_que": "Fenrir voltou da escada dos Vericor e contou como Fernão morreu",
+    "peso": 1
    }
   ],
   "afeto": {
    "eu_2": {
-    "a": 50,
+    "a": 56,
     "r": 0,
-    "da": 183
+    "da": 212
    }
   }
  },
@@ -22557,7 +22569,7 @@
  },
  "eu_2": {
   "nome": "Fenrir",
-  "lugar": "castro_branco",
+  "lugar": "castro_real",
   "grau_oficio": "aprendiz",
   "nivel": 6,
   "atributos": {
@@ -22581,15 +22593,15 @@
   "treino": {
    "forja": 110,
    "martelo": 40,
-   "comércio": 1
+   "comércio": 2
   },
-  "moedas": 30,
+  "moedas": 5,
   "corpo": {
    "fome": 0,
    "sono": 1,
-   "cansaco": 1
+   "cansaco": 0
   },
-  "pv": 67,
+  "pv": 79,
   "feridas": [
    {
     "parte": "braços",
@@ -22618,12 +22630,12 @@
     20
    ],
    "cama": {
-    "ate": 1229,
+    "ate": 1272,
     "onde": "castro_real"
    },
    "jornada_dia": 204,
    "jornada": 2,
-   "negocio_dia": 190,
+   "negocio_dia": 212,
    "desperta": {
     "graus": 1,
     "grave": 1
@@ -22658,23 +22670,7 @@
     "erarina": 205,
     "teresa": 205
    },
-   "viagem": {
-    "estrada": "estrada_castro_real_castro_branco",
-    "sai": "castro_branco",
-    "para": "castro_real",
-    "feitos": 1,
-    "longe": 4,
-    "com": [],
-    "fase": "encontro",
-    "encontro": {
-     "tipo": "bando",
-     "n": 2,
-     "nivel": 17,
-     "taxa": 6,
-     "viu": "eles",
-     "escuro": false
-    }
-   },
+   "viagem": null,
    "ermo_dia": 211,
    "andou": [
     "estrada_castro_real_castro_branco"
@@ -22699,13 +22695,14 @@
    "postos": {
     "Percepção": 1
    },
-   "curou_dia": 211,
+   "curou_dia": 212,
    "curou": 2
   },
   "carga": {
    "metal:0": 2,
    "madeira:0": 2,
-   "tocha": 2
+   "tocha": 2,
+   "remédio": 1
   },
   "jogador": true,
   "talento": {
@@ -22772,14 +22769,14 @@
   },
   "treino_at": {
    "Força": 64,
-   "Vigor": 70,
-   "Percepção": 8,
+   "Vigor": 73,
+   "Percepção": 11,
    "Afinidade": 4,
    "Inteligência": 12,
-   "Carisma": 4,
-   "Astúcia": 1,
+   "Carisma": 5,
+   "Astúcia": 2,
    "Vontade": 6,
-   "Sabedoria": 7
+   "Sabedoria": 10
   },
   "experiencia": 0,
   "vicios": [

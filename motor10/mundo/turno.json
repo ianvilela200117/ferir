@@ -1,28 +1,29 @@
 {
- "n": 67,
+ "n": 68,
  "aberto": {
-  "dia": 211,
+  "dia": 212,
   "bloco": 3
  },
- "evento0": 16886,
+ "evento0": 16943,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "NA ESTRADA (Dia 211, 1 de 4 blocos para Castro Real). Dois salteadores (nível perto de 17, espada ou lança, couro) fecham o caminho e pedem 6 de prata para deixar passar. Fenrir tem 30 de prata, PV 67/121 e o braço do martelo ferido (−4 no acerto).",
+   "texto": "OS DIAS DE REPOUSO (Dia 212, 12h; a ferida grave, uns 16 dias ainda; 5 de prata; a cama custa 2 e a comida 1 por dia; ninguém em Castro Real trata ferida grave: pede mão de cura de Treinado). Como Fenrir vive até sarar?",
    "opcoes": {
-    "a": "paga os 6 e segue",
-    "b": "foge (Agilidade contra 22; falhou, eles atacam)",
-    "c": "ataca"
+    "a": "1 bloco de bancada por dia (6 de prata; um bloco pesado por dia ainda conta como repouso) e o resto descansando",
+    "b": "repouso puro, dormindo no chão da casa (de graça; rende menos) e comendo o que der",
+    "c": "vende o remédio (a loja paga uns 4) e faz o a)"
    }
   },
   {
    "n": 2,
-   "texto": "EM CASTRO REAL (quando chegar): o que Fenrir faz primeiro?",
+   "texto": "A FORJA DA CASA (fechada desde o Dia 205; Castro Real sem ferreiro). Branca disse que teve mão para a forja e o avô não deixou; Danano reclamava do fole mas ficava. Fenrir pede ajuda a alguém na bancada? (o pedido é um teste de fala: mostro a conta no próximo turno, e só rola com a sua ordem)",
    "opcoes": {
-    "a": "vai à casa, a Branca e Danano, e conta como Fernão morreu",
-    "b": "paga o tratamento da ferida (Branca, Guiomar ou Gruskek: 2 de prata e um remédio) e só então vai à casa"
+    "a": "pede a Branca que trabalhe com ele na forja",
+    "b": "pede a Danano que seja o ajudante dele",
+    "c": "ninguém por ora: abre a forja sozinho"
    }
   }
  ],

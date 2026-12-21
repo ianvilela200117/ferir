@@ -10525,6 +10525,14 @@
     "ribeira_do_lobo": [
      211,
      4
+    ],
+    "ermida_verde": [
+     212,
+     5
+    ],
+    "pinhal_do_ferro": [
+     212,
+     5
     ]
    },
    "janela": false
@@ -10541,6 +10549,10 @@
     "vale_do_corvo": [
      211,
      0
+    ],
+    "varzea_da_nevoa": [
+     212,
+     1
     ]
    },
    "janela": false
@@ -10557,6 +10569,22 @@
     "pedra_verde": [
      211,
      0
+    ],
+    "ponte_da_cruz": [
+     212,
+     1
+    ],
+    "ribeira_do_lobo": [
+     212,
+     1
+    ],
+    "varzea_brava": [
+     212,
+     1
+    ],
+    "castro_do_sal": [
+     212,
+     1
     ]
    },
    "janela": false
@@ -10573,6 +10601,22 @@
     "varzea_brava": [
      211,
      0
+    ],
+    "ponte_da_cruz": [
+     212,
+     1
+    ],
+    "pedra_velha": [
+     212,
+     1
+    ],
+    "souto_negro": [
+     212,
+     1
+    ],
+    "pedra_verde": [
+     212,
+     1
     ]
    },
    "janela": false
@@ -10589,6 +10633,18 @@
     "coval_do_vento": [
      211,
      0
+    ],
+    "penha_das_rosas": [
+     212,
+     1
+    ],
+    "varzea_da_nevoa": [
+     212,
+     1
+    ],
+    "castro_real": [
+     212,
+     1
     ]
    },
    "janela": false
@@ -10605,6 +10661,18 @@
     "souto_negro": [
      211,
      0
+    ],
+    "pedra_velha": [
+     212,
+     1
+    ],
+    "varzea_brava": [
+     212,
+     1
+    ],
+    "ponte_da_cruz": [
+     212,
+     1
     ]
    },
    "janela": false
@@ -10698,6 +10766,14 @@
     "penha_das_rosas": [
      211,
      0
+    ],
+    "coval_do_vento": [
+     212,
+     1
+    ],
+    "varzea_da_nevoa": [
+     212,
+     1
     ]
    },
    "janela": false
