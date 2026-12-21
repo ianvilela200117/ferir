@@ -148,9 +148,10 @@ De outros povos, aqui: Gruskek (do povo dos anões), Boskul (do povo dos meio-or
 
 ## Perguntas abertas
 1. A GUARDA DA VILA (Dia 214, 8h). Pedir é um teste de fala, com jeito manso (a recusa não ofende). Vigiar o portão em turnos é um pedido médio; ser a guarda da vila é um pedido grande. Fenrir oferece forjar e consertar as armas de graça. A quem pede? (pode dizer mais de um, em ordem)  **a)** Boskul, que chame a vila à taverna para decidir a guarda junto (médio: passa 57%); a reunião vem depois · **b)** Serafina, a caçadora, que vigie o portão em turnos (médio: passa 48%) · **c)** Guiomar, a curandeira (nível 27, a mais forte da vila), que vigie o portão em turnos (médio: passa 48%) · **d)** Serafina ou Guiomar, que seja a guarda da vila (grande: passa 26% cada)
-2. OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  **a)** segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · **b)** segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
+2. OS DIAS (a ferida: uns 14 dias ainda; 2 de prata; 1 bloco de bancada por dia rende 6, a cama e a comida levam 3, e Danano leva 2 nos dias em que trabalha junto).  **a)** segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · **b)** segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
 
 ## SÓ O MESTRE
+- nota: o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  a) segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · b) segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)
 - talento e dom de Branca: Prodígio em forja, Lerdo em coleta, Lerdo em comércio, Jeitoso em cura, Lerdo em alquimia, Lerdo em encanto, Lerdo em verde
 - talento e dom de Danano: Lerdo em coleta (já aparece), Jeitoso em comércio, Jeitoso em encanto, Jeitoso em manha, Lerdo em fé, Jeitoso em verde, Dom em cura (escondido)
 - talento e dom de Rute: Lerdo em haste, Lerdo em peso, Jeitoso em alquimia, Lerdo em encanto, Lerdo em manha, Jeitoso em fé, Lerdo em verde

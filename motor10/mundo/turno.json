@@ -20,7 +20,7 @@
   },
   {
    "n": 2,
-   "texto": "OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).",
+   "texto": "OS DIAS (a ferida: uns 14 dias ainda; 2 de prata; 1 bloco de bancada por dia rende 6, a cama e a comida levam 3, e Danano leva 2 nos dias em que trabalha junto).",
    "opcoes": {
     "a": "segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano",
     "b": "segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)"
@@ -28,5 +28,7 @@
   }
  ],
  "respondidas": [],
- "notas": []
+ "notas": [
+  "o Mestre consertou a pergunta 2 antes da resposta do jogador; a redação de antes: OS DIAS (a ferida: uns 14 dias ainda; 5 de prata; 1 bloco de bancada por dia rende 6, e Danano leva 2 nos dias em que trabalha junto).  a) segue assim até sarar, e com a prata que sobrar compra metal para a tenaz de Danano · b) segue assim, mas Danano trabalha só nos dias de obra (a jornada paga fica toda com você)"
+ ]
 }
