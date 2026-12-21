@@ -1,0 +1,11 @@
+início: Dia 231 · 6 de prata · forja 133 · metal Incomum (0.93, 21)
+Dia 231: prata 6 → 12 · forja 136 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+Dia 232: prata 12 → 18 · forja 139 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+Dia 233: prata 18 → 24 · forja 142 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+    notícia: - Dia 234 (de Pedra Velha): Erado conta da história: no ano 1134, o que sobrou de Vale da Bruma, saqueada no ano 1134 na guerra do Sal de 1133, e nunca mais erguida.
+Dia 234: prata 24 → 30 · forja 145 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+    notícia: - Dia 235 (de Pedra Verde): Celinia conta da história: no ano 873, morre Iranado (de uma flecha na estrada); Dalva assume a casa dos Terigar.
+Dia 235: prata 30 → 36 · forja 148 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.93, 21)
+    notícia: - Dia 236 (de Pedra Velha): Nynena cumpriu a missão de Pedra Velha: matar 3 lobos na Charneca dos Sinos
+Dia 236: prata 36 → 42 · forja 151 · corpo {'fome': 2, 'sono': 1, 'cansaco': 0} · metal Incomum (0.96, 20)
+PAROU: a prata chegou a 42 (meta 40)

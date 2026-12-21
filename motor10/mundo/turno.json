@@ -1,29 +1,30 @@
 {
- "n": 73,
+ "n": 74,
  "aberto": {
-  "dia": 231,
-  "bloco": 2
+  "dia": 238,
+  "bloco": 3
  },
- "evento0": 18355,
+ "evento0": 18916,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O PASSO A MAIS DE SERAFINA (ela aceitou bem: a guarda de Castro Real, com a espada). O que Fenrir pede além?",
+   "texto": "Branca aceita o pedido (trabalhar com ele na forja da casa, para ela e Danano cuidarem da ferraria quando ele partir para se aprimorar), com um preço: qual?",
    "opcoes": {
-    "a": "que ela mesma ache quem reveze o portão com ela (alguém da vila que ela escolha)",
-    "b": "que ela treine Danano no portão nas horas sem forja (o irmão aprende a segurar arma)",
-    "c": "que ela vá com ele, um dia, buscar o corpo de Fernão na escada dos Vericor (não agora: quando estiverem prontos)"
+    "a": "um favor (ele cobra depois)",
+    "b": "um prazo (fica para outro dia)",
+    "c": "prata (o que ele pedir, dentro do justo)",
+    "d": "desisto do pedido"
    }
   },
   {
    "n": 2,
-   "texto": "OS DIAS (Dia 231, 8h; 6 de prata; a forja em 132 blocos; Treinado aos 100, Mestre aos 250 e uma obra Épica). O que vem?",
+   "texto": "O QUE VEM (Dia 238, 8h; 4 de prata; a forja em 154 blocos; a Tenaz de Fenrir saiu Incomum sem efeito: a Rara do fio não veio). A Rara pede sorte (7% aqui) ou mais soma: a forja de cidade de Ribeira (+1 sobre a de vila), ou a grande forja de Simão em Vale do Corvo (+2; o mestre ferreiro do reino; as estradas do Vale estão fechadas ao exército).",
    "opcoes": {
-    "a": "a jornada (2 pagos e o terceiro de treino), Danano a 2, até juntar uns 40 de prata para a tenaz Incomum (a peça Rara do fio: 5%)",
-    "b": "o mesmo, mas a cada dia uma obra de venda com metal Comum (as Incomuns saem quase sempre agora; a loja daqui está farta: vender pede outra vila)",
-    "c": "a jornada, e o conserto de graça das armas de quem guardar o portão"
+    "a": "mais uma semana de jornada (uns 40 de prata) e outra tentativa aqui",
+    "b": "juntar a prata e ir a Ribeira da Névoa forjar lá (4 blocos de estrada; Danano e Branca cuidam da forja)",
+    "c": "juntar a prata e partir para se aprimorar com o mestre Simão em Vale do Corvo (longe; a guerra no caminho)"
    }
   }
  ],
