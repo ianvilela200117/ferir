@@ -4014,8 +4014,8 @@
  },
  "seq": {
   "frente": 18,
-  "missao": 103,
-  "noticia": 257
+  "missao": 105,
+  "noticia": 260
  },
  "frentes": {
   "f01": {
@@ -4526,21 +4526,6 @@
   }
  },
  "missoes": {
-  "m0087": {
-   "de": "nororao",
-   "onde": "coval_do_vento",
-   "tipo": "caça",
-   "alvo": "javali",
-   "n": 3,
-   "paga": 4,
-   "prazo": 224,
-   "frente": null,
-   "estado": "cumprida",
-   "quem": "nynena",
-   "desde": 197,
-   "cat": 0,
-   "ermo": "souto_das_aguas"
-  },
   "m0088": {
    "de": "alba",
    "onde": "vale_do_corvo",
@@ -4728,7 +4713,7 @@
    "paga": 58,
    "prazo": 280,
    "frente": "f03",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 253,
    "cat": 0,
@@ -4758,7 +4743,7 @@
    "paga": 10,
    "prazo": 281,
    "frente": "f09",
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 260,
    "cat": 0,
@@ -4773,319 +4758,43 @@
    "paga": 360,
    "prazo": 281,
    "frente": null,
-   "estado": "aberta",
+   "estado": "venceu",
    "quem": null,
    "desde": 267,
    "cat": 1
+  },
+  "m0104": {
+   "de": "cosme",
+   "onde": "varzea_da_nevoa",
+   "tipo": "matar",
+   "alvo": "valada",
+   "n": 1,
+   "paga": 58,
+   "prazo": 298,
+   "frente": "f15",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 281,
+   "cat": 2,
+   "nome_alvo": "a guerra dos Astolan"
+  },
+  "m0105": {
+   "de": "madalena",
+   "onde": "ribeira_da_nevoa",
+   "tipo": "limpar",
+   "alvo": "goblin",
+   "n": 1,
+   "paga": 65,
+   "prazo": 308,
+   "frente": "f17",
+   "estado": "aberta",
+   "quem": null,
+   "desde": 281,
+   "cat": 1,
+   "nome_alvo": "a horda da toca do Souto das Águas"
   }
  },
  "noticias": {
-  "n00179": {
-   "dia": 190,
-   "onde": "coval_do_vento",
-   "texto": "Lino conta da história: no ano 1021, morre Fernanda (de velho, na cama); Vesada assume a casa dos Terigar.",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "coval_do_vento": [
-     190,
-     0
-    ],
-    "penha_das_rosas": [
-     191,
-     1
-    ],
-    "varzea_da_nevoa": [
-     191,
-     1
-    ],
-    "castro_real": [
-     191,
-     1
-    ],
-    "vale_do_corvo": [
-     192,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     192,
-     2
-    ],
-    "castro_branco": [
-     192,
-     2
-    ],
-    "pedra_velha": [
-     193,
-     3
-    ],
-    "castro_do_sal": [
-     193,
-     3
-    ],
-    "souto_negro": [
-     194,
-     4
-    ],
-    "varzea_brava": [
-     194,
-     4
-    ],
-    "pedra_verde": [
-     194,
-     4
-    ],
-    "ponte_da_cruz": [
-     195,
-     5
-    ],
-    "ribeira_do_lobo": [
-     195,
-     5
-    ],
-    "ermida_verde": [
-     196,
-     6
-    ],
-    "pinhal_do_ferro": [
-     196,
-     6
-    ]
-   },
-   "janela": false
-  },
-  "n00180": {
-   "dia": 190,
-   "onde": "souto_negro",
-   "texto": "Vicente conta da história: no ano 1060, o mestre Guiomar forja o Martelo da Fome (Épica).",
-   "peso": 0,
-   "tags": [
-    "história"
-   ],
-   "chegou": {
-    "souto_negro": [
-     190,
-     0
-    ],
-    "pedra_velha": [
-     191,
-     1
-    ],
-    "varzea_brava": [
-     191,
-     1
-    ],
-    "ponte_da_cruz": [
-     191,
-     1
-    ],
-    "castro_do_sal": [
-     192,
-     2
-    ],
-    "ribeira_da_nevoa": [
-     192,
-     2
-    ],
-    "pedra_verde": [
-     192,
-     2
-    ],
-    "ermida_verde": [
-     192,
-     2
-    ],
-    "castro_branco": [
-     193,
-     3
-    ],
-    "castro_real": [
-     193,
-     3
-    ],
-    "ribeira_do_lobo": [
-     193,
-     3
-    ],
-    "varzea_da_nevoa": [
-     194,
-     4
-    ],
-    "coval_do_vento": [
-     194,
-     4
-    ],
-    "pinhal_do_ferro": [
-     194,
-     4
-    ],
-    "vale_do_corvo": [
-     195,
-     5
-    ],
-    "penha_das_rosas": [
-     195,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00181": {
-   "dia": 190,
-   "onde": "castro_real",
-   "texto": "Alguém compra todo o metal da praça em Castro Real (34 de metal sai de Castro Real)",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f16"
-   ],
-   "chegou": {
-    "castro_real": [
-     190,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     191,
-     1
-    ],
-    "castro_branco": [
-     191,
-     1
-    ],
-    "varzea_da_nevoa": [
-     191,
-     1
-    ],
-    "coval_do_vento": [
-     191,
-     1
-    ],
-    "pedra_velha": [
-     192,
-     2
-    ],
-    "castro_do_sal": [
-     192,
-     2
-    ],
-    "vale_do_corvo": [
-     192,
-     2
-    ],
-    "penha_das_rosas": [
-     192,
-     2
-    ],
-    "souto_negro": [
-     193,
-     3
-    ],
-    "varzea_brava": [
-     193,
-     3
-    ],
-    "pedra_verde": [
-     193,
-     3
-    ],
-    "ponte_da_cruz": [
-     194,
-     4
-    ],
-    "ribeira_do_lobo": [
-     194,
-     4
-    ],
-    "ermida_verde": [
-     195,
-     5
-    ],
-    "pinhal_do_ferro": [
-     195,
-     5
-    ]
-   },
-   "janela": false
-  },
-  "n00182": {
-   "dia": 192,
-   "onde": "castro_branco",
-   "texto": "Alguém compra todo o metal da praça em Castro Branco",
-   "peso": 2,
-   "tags": [
-    "frente",
-    "f14"
-   ],
-   "chegou": {
-    "castro_branco": [
-     192,
-     0
-    ],
-    "ribeira_da_nevoa": [
-     193,
-     1
-    ],
-    "castro_real": [
-     193,
-     1
-    ],
-    "pedra_velha": [
-     194,
-     2
-    ],
-    "castro_do_sal": [
-     194,
-     2
-    ],
-    "varzea_da_nevoa": [
-     194,
-     2
-    ],
-    "coval_do_vento": [
-     194,
-     2
-    ],
-    "souto_negro": [
-     195,
-     3
-    ],
-    "varzea_brava": [
-     195,
-     3
-    ],
-    "pedra_verde": [
-     195,
-     3
-    ],
-    "vale_do_corvo": [
-     195,
-     3
-    ],
-    "penha_das_rosas": [
-     195,
-     3
-    ],
-    "ponte_da_cruz": [
-     196,
-     4
-    ],
-    "ribeira_do_lobo": [
-     196,
-     4
-    ],
-    "ermida_verde": [
-     197,
-     5
-    ],
-    "pinhal_do_ferro": [
-     197,
-     5
-    ]
-   },
-   "janela": false
-  },
   "n00183": {
    "dia": 197,
    "onde": "castro_do_sal",
@@ -10403,6 +10112,22 @@
     "castro_real": [
      279,
      5
+    ],
+    "varzea_da_nevoa": [
+     280,
+     6
+    ],
+    "coval_do_vento": [
+     280,
+     6
+    ],
+    "vale_do_corvo": [
+     281,
+     7
+    ],
+    "penha_das_rosas": [
+     281,
+     7
     ]
    },
    "janela": false
@@ -10471,6 +10196,14 @@
     "ribeira_do_lobo": [
      279,
      5
+    ],
+    "ermida_verde": [
+     280,
+     6
+    ],
+    "pinhal_do_ferro": [
+     280,
+     6
     ]
    },
    "janela": false
@@ -10616,13 +10349,197 @@
     "coval_do_vento": [
      279,
      5
+    ],
+    "vale_do_corvo": [
+     280,
+     6
+    ],
+    "penha_das_rosas": [
+     280,
+     6
+    ]
+   },
+   "janela": false
+  },
+  "n00258": {
+   "dia": 281,
+   "onde": "vale_do_corvo",
+   "texto": "Isabel conta da história: no ano 857, morre Vicente (de uma flecha na estrada); Beatriz assume a casa dos Astolan.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     281,
+     0
+    ],
+    "varzea_da_nevoa": [
+     282,
+     1
+    ],
+    "coval_do_vento": [
+     283,
+     2
+    ],
+    "penha_das_rosas": [
+     283,
+     2
+    ],
+    "castro_real": [
+     283,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     284,
+     3
+    ],
+    "castro_branco": [
+     284,
+     3
+    ],
+    "pedra_velha": [
+     285,
+     4
+    ],
+    "castro_do_sal": [
+     285,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00259": {
+   "dia": 281,
+   "onde": "pedra_verde",
+   "texto": "Celinia conta da história: no ano 888, o inverno da fome em Coval do Vento: o povo come a semente.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "pedra_verde": [
+     281,
+     0
+    ],
+    "ponte_da_cruz": [
+     282,
+     1
+    ],
+    "ribeira_do_lobo": [
+     282,
+     1
+    ],
+    "varzea_brava": [
+     282,
+     1
+    ],
+    "castro_do_sal": [
+     282,
+     1
+    ],
+    "ermida_verde": [
+     283,
+     2
+    ],
+    "souto_negro": [
+     283,
+     2
+    ],
+    "pinhal_do_ferro": [
+     283,
+     2
+    ],
+    "pedra_velha": [
+     283,
+     2
+    ],
+    "ribeira_da_nevoa": [
+     283,
+     2
+    ],
+    "castro_branco": [
+     284,
+     3
+    ],
+    "castro_real": [
+     284,
+     3
+    ],
+    "varzea_da_nevoa": [
+     285,
+     4
+    ],
+    "coval_do_vento": [
+     285,
+     4
+    ]
+   },
+   "janela": false
+  },
+  "n00260": {
+   "dia": 281,
+   "onde": "ponte_da_cruz",
+   "texto": "Gilelina conta da história: no ano 644, morre Dimas (de peste); Gilão assume a casa dos Valedel.",
+   "peso": 0,
+   "tags": [
+    "história"
+   ],
+   "chegou": {
+    "ponte_da_cruz": [
+     281,
+     0
+    ],
+    "ermida_verde": [
+     282,
+     1
+    ],
+    "pedra_verde": [
+     282,
+     1
+    ],
+    "varzea_brava": [
+     282,
+     1
+    ],
+    "souto_negro": [
+     282,
+     1
+    ],
+    "ribeira_do_lobo": [
+     283,
+     2
+    ],
+    "castro_do_sal": [
+     283,
+     2
+    ],
+    "pedra_velha": [
+     283,
+     2
+    ],
+    "pinhal_do_ferro": [
+     284,
+     3
+    ],
+    "ribeira_da_nevoa": [
+     284,
+     3
+    ],
+    "castro_branco": [
+     285,
+     4
+    ],
+    "castro_real": [
+     285,
+     4
     ]
    },
    "janela": false
   }
  },
  "ranking": {
-  "semana": 40,
+  "semana": 41,
   "lista": [
    [
     "drastum",

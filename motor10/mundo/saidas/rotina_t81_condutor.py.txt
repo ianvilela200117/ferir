@@ -1,0 +1,42 @@
+import sys; sys.path.insert(0, '.')
+import subprocess, json, sys
+LOG = open('mundo/saidas/t81_dias.txt', 'a')
+def run(*a):
+    r = subprocess.run(['python3', *a], capture_output=True, text=True); out = r.stdout + r.stderr
+    LOG.write(f"$ {' '.join(a)}\n{out}\n"); LOG.flush(); return out
+def st():
+    import importlib, estado; importlib.reload(estado); E = estado.carrega(); p = E['gente'][estado.eu(E)]
+    return E, p
+FILA = []
+feitos = []; dias = int(sys.argv[1])
+for d in range(dias):
+    E, p = st(); print('DIA', E['relogio']['dia'], E['relogio']['bloco'], p['moedas'], flush=True)
+    run('ato.py', 'comer')
+    run('oficio.py', 'jornal', '2')
+    E, p = st()
+    if FILA:
+        nome, peca, mat = FILA[0]
+        custo = 0; preco = {}
+        for k, n in mat.items():
+            o = run('mercado.py', 'preco', k, str(n)); c = int(o.split('Comprar')[1].split(':')[1].split('de prata')[0]); custo += c
+        if p['moedas'] - custo >= 4:
+            for k, n in mat.items(): run('mercado.py', 'comprar', k, str(n))
+            o = run('oficio.py', 'forjar', *peca)
+            sai = 'Incomum' if 'a peça sai Incomum' in o else 'Comum' if 'a peça sai Comum' in o else '?'
+            iid = o.split('Entrou no Livro de Itens: ')[1][:5] if 'Entrou no Livro de Itens: ' in o else None
+            feitos.append((E['relogio']['dia'], nome, sai, iid)); print('  forja', nome, sai, iid, flush=True)
+            if sai == 'Incomum': FILA.pop(0)
+        else:
+            run('oficio.py', 'jornal', '1'); print('  sem prata para a matéria: bancada sem paga', flush=True)
+    else:
+        run('oficio.py', 'jornal', '1')
+    run('ato.py', 'comer')
+    for _ in range(4):
+        E, p = st(); b = E['relogio']['bloco']
+        if b == 2 and E['relogio']['dia'] > feitos_dia if False else False: break
+        if b == 2: break
+        o = run('ato.py', 'dormir', '1') if p['corpo']['sono'] > 0 or b in (5, 0) else run('ato.py', 'esperar', '1')
+        if 'recus' in o or 'não ' in o.split('\n')[0][:40]: run('ato.py', 'esperar', '1')
+    E, p = st()
+    if p['estado'] != 'vivo': break
+print(feitos)

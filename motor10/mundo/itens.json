@@ -1,5 +1,5 @@
 {
- "seq": 1042,
+ "seq": 1049,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -20778,10 +20778,19 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher"
+    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 279: Fenrir deu à peça o efeito: Gume: dano a mais: +15%",
+    "Dia 279: Fenrir deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça"
    ],
    "dono": "eu_2",
    "onde": null,
@@ -20789,7 +20798,6 @@
    "feito_por": "eu_2",
    "dia": 269,
    "teto_efeitos": 4,
-   "efeitos_livres": 2,
    "id": "i1027",
    "uso": "arma"
   },
@@ -20801,12 +20809,23 @@
     5,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "temivel",
+     "cheio": true
+    },
+    {
+     "chave": "devolve",
+     "cheio": true
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 270: Fenrir forjou em Vale do Corvo (a soma: 49; a obra era de matéria Comum); a peça saiu tosca; faltaram 6 para a Incomum (55) (com o prumo 4, contam 2): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número); um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)"
+    "Dia 270: Fenrir forjou em Vale do Corvo (a soma: 49; a obra era de matéria Comum); a peça saiu tosca; faltaram 6 para a Incomum (55) (com o prumo 4, contam 2): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número); um dado abrindo em 1: a peça Comum sai tosca (a faixa fica)",
+    "Dia 279: Fenrir deu à peça o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 22 (cheio: o número da categoria de cima)",
+    "Dia 279: Fenrir deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)"
    ],
-   "dono": "eu_2",
+   "dono": "boskul",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -20815,8 +20834,6 @@
    "feito_por": "eu_2",
    "dia": 270,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
-   "cheios_livres": 2,
    "id": "i1028",
    "uso": null
   },
@@ -20828,12 +20845,23 @@
     10,
     10
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "temivel",
+     "cheio": true
+    },
+    {
+     "chave": "devolve",
+     "cheio": true
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 272: Fenrir forjou em Vale do Corvo (a soma: 51; a obra era de matéria Comum); faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número)"
+    "Dia 272: Fenrir forjou em Vale do Corvo (a soma: 51; a obra era de matéria Comum); faltaram 4 para a Incomum (55) (com o prumo 4, contam 0): no fio, 4 da faixa, 0 dos 20 = 4: 2 efeitos por escolher (o teto da Comum: 2), e 2 cheios (o número da categoria de cima num efeito de número)",
+    "Dia 279: Fenrir deu à peça o efeito: Temível: quem começa a luta contra o dono testa a coragem contra 22 (cheio: o número da categoria de cima)",
+    "Dia 279: Fenrir deu à peça o efeito: Devolve: 15% do dano levado volta em quem golpeia o dono de perto (cheio: o número da categoria de cima)"
    ],
-   "dono": "eu_2",
+   "dono": "serafina",
    "onde": null,
    "material": "malha",
    "cobre": [
@@ -20842,8 +20870,6 @@
    "feito_por": "eu_2",
    "dia": 272,
    "teto_efeitos": 2,
-   "efeitos_livres": 2,
-   "cheios_livres": 2,
    "id": "i1029",
    "uso": null
   },
@@ -21082,10 +21108,15 @@
     20,
     20
    ],
-   "efeitos": [],
+   "efeitos": [
+    {
+     "chave": "couraca"
+    }
+   ],
    "sob_medida": null,
    "historia": [
-    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher"
+    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 279: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 10%"
    ],
    "dono": "eu_2",
    "onde": null,
@@ -21096,7 +21127,6 @@
    "feito_por": "eu_2",
    "dia": 274,
    "teto_efeitos": 4,
-   "efeitos_livres": 1,
    "id": "i1041",
    "uso": "veste"
   },
@@ -21126,6 +21156,174 @@
    "teto_efeitos": 4,
    "id": "i1042",
    "uso": "veste"
+  },
+  "i1043": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "maça Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "critico"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Tomé deu à peça o efeito: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))",
+    "Dia 281: Tomé deu à peça o efeito: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))"
+   ],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "familia": "maça",
+   "teto_efeitos": 2,
+   "feito_por": "tome",
+   "id": "i1043",
+   "uso": null
+  },
+  "i1044": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1044",
+   "uso": null
+  },
+  "i1045": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "machado Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "familia": "machado",
+   "teto_efeitos": 2,
+   "feito_por": "jorarado",
+   "id": "i1045",
+   "uso": null
+  },
+  "i1046": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1046",
+   "uso": null
+  },
+  "i1047": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "espada Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    },
+    {
+     "chave": "certeira"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Inácio deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))",
+    "Dia 281: Inácio deu à peça o efeito: Certeira: acerto: +1 (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "familia": "espada",
+   "teto_efeitos": 2,
+   "feito_por": "inacio",
+   "id": "i1047",
+   "uso": null
+  },
+  "i1048": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "armadura de couro Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1048",
+   "uso": null
+  },
+  "i1049": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "adaga Comum",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "derruba"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 281: Herarina deu à peça o efeito: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))"
+   ],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "familia": "adaga",
+   "teto_efeitos": 2,
+   "feito_por": "herarina",
+   "id": "i1049",
+   "uso": null
   }
  },
  "oseq": 60,
