@@ -706,7 +706,7 @@
   "tipo": "aldeia",
   "cama": false,
   "estoque": {
-   "comida": 9450,
+   "comida": 9449,
    "lenha": 1073,
    "carvão": 67,
    "sal": 37,
@@ -723,7 +723,7 @@
    "osso:1": 2,
    "madeira:1": 16,
    "erva:1": 5,
-   "prata": 242,
+   "prata": 243,
    "tocha": 30
   },
   "x": 0.76,

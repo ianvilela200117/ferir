@@ -22583,11 +22583,11 @@
    "martelo": 40,
    "comércio": 1
   },
-  "moedas": 31,
+  "moedas": 30,
   "corpo": {
-   "fome": 2,
-   "sono": 0,
-   "cansaco": 0
+   "fome": 0,
+   "sono": 1,
+   "cansaco": 1
   },
   "pv": 67,
   "feridas": [
@@ -22610,13 +22610,7 @@
    ],
    "vistos": {},
    "vistos_ev": 0,
-   "ofertas": {
-    "malhador": {
-     "dia": 183,
-     "pronta": true,
-     "segunda": false
-    }
-   },
+   "ofertas": {},
    "pesados_dia": 204,
    "pesados": 2,
    "xp_dia": [
@@ -22664,8 +22658,24 @@
     "erarina": 205,
     "teresa": 205
    },
-   "viagem": null,
-   "ermo_dia": 206,
+   "viagem": {
+    "estrada": "estrada_castro_real_castro_branco",
+    "sai": "castro_branco",
+    "para": "castro_real",
+    "feitos": 1,
+    "longe": 4,
+    "com": [],
+    "fase": "encontro",
+    "encontro": {
+     "tipo": "bando",
+     "n": 2,
+     "nivel": 17,
+     "taxa": 6,
+     "viu": "eles",
+     "escuro": false
+    }
+   },
+   "ermo_dia": 211,
    "andou": [
     "estrada_castro_real_castro_branco"
    ],
@@ -22749,23 +22759,43 @@
     "desde": 204,
     "dia_grau": null,
     "feitos": []
+   },
+   "malho_quente": {
+    "grau": 0,
+    "marcas": 0,
+    "origem": "classe:malhador",
+    "desde": 211,
+    "dia_grau": null,
+    "feitos": [],
+    "classe": true
    }
   },
   "treino_at": {
    "Força": 64,
-   "Vigor": 69,
-   "Percepção": 7,
+   "Vigor": 70,
+   "Percepção": 8,
    "Afinidade": 4,
    "Inteligência": 12,
    "Carisma": 4,
    "Astúcia": 1,
    "Vontade": 6,
-   "Sabedoria": 6
+   "Sabedoria": 7
   },
   "experiencia": 0,
   "vicios": [
    "olho_fogo"
   ],
-  "funda": 1
+  "funda": 1,
+  "classe": {
+   "chave": "malhador",
+   "nome": "o Malhador",
+   "rar": "Comum",
+   "desde": 211,
+   "via": "oferta",
+   "degrau": 0,
+   "voto": null,
+   "apagada": null,
+   "linha": []
+  }
  }
 }

@@ -1,28 +1,28 @@
 {
- "n": 66,
+ "n": 67,
  "aberto": {
   "dia": 211,
-  "bloco": 2
+  "bloco": 3
  },
- "evento0": 16881,
+ "evento0": 16886,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O MUNDO OFERECE UMA CLASSE: o Malhador (Comum, da forja). Dá: o Malho Quente (blocos seguidos na mesma obra esquentam; a obra que fecha quente ganha prumo), o Olho de Oficina (lê à vista a categoria e a durabilidade de uma peça) e a Mão de Vila (o conserto devolve 7 por bloco, não 5). Custa: longe de um lugar de povo, o conserto rende a metade e o Malho não esquenta.",
+   "texto": "NA ESTRADA (Dia 211, 1 de 4 blocos para Castro Real). Dois salteadores (nível perto de 17, espada ou lança, couro) fecham o caminho e pedem 6 de prata para deixar passar. Fenrir tem 30 de prata, PV 67/121 e o braço do martelo ferido (−4 no acerto).",
    "opcoes": {
-    "a": "aceita o Malhador",
-    "b": "agora não (a oferta volta em 28 dias)"
+    "a": "paga os 6 e segue",
+    "b": "foge (Agilidade contra 22; falhou, eles atacam)",
+    "c": "ataca"
    }
   },
   {
    "n": 2,
-   "texto": "CASTRO BRANCO SEM SAL (Dia 211, 8h; PV 67/121; a ferida grave do braço, 4 de 21 dias de repouso; 31 de prata; aqui se dorme no chão, sem quem trate ferida, e o dia custa uns 2). O que Fenrir faz?",
+   "texto": "EM CASTRO REAL (quando chegar): o que Fenrir faz primeiro?",
    "opcoes": {
-    "a": "fica e segue o repouso aqui até sarar (17 dias: a prata acaba antes)",
-    "b": "volta a Castro Real devagar (4 blocos de estrada perigosa, esforço leve): lá há cama, a casa, Branca, Guiomar e Gruskek tratam ferida; e a família espera notícia",
-    "c": "fica uns dias mais aqui e só então volta (diga quantos)"
+    "a": "vai à casa, a Branca e Danano, e conta como Fernão morreu",
+    "b": "paga o tratamento da ferida (Branca, Guiomar ou Gruskek: 2 de prata e um remédio) e só então vai à casa"
    }
   }
  ],

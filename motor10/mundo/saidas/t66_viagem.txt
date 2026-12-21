@@ -1,0 +1,1 @@
+NA ESTRADA (1 de 4 blocos): 2 salteadores (nível perto de 17, espada ou lança e couro) fecham o caminho e pedem 6 de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (Agilidade contra 22).
