@@ -1,16 +1,16 @@
-# MESA · turno 84 · Dia 296, manhã (8h) · inverno
+# MESA · turno 85 · Dia 304, manhã (8h) · inverno
 
 ## Você
-**Fenrir**, nível 8 · PV 126/126 · 75 de prata · em Ribeira da Névoa
-Corpo: sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0)
+**Fenrir**, nível 8 · PV 126/126 · 91 de prata · em Ribeira da Névoa
+Corpo: sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0)
 ```
 Fenrir (nível 8, mão de Iniciante) · PV 126/126 · fôlego 12 · 2 ações (a mais: 1 pelo dobro do fôlego)
   martelo Incomum: acerto +6,5 · 1d10 × 3 (impacto), força × 1,18 · 3 de fôlego por golpe
   Defesa 29 · proteção: cabeça 3 · tronco 3 · braços 3 · pernas 3
 ```
 Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): i0691 Martelo de Forja de Ferord (Incomum, 20/20) · ferramenta, na carga · i0860 Terceira Tenaz de Ferord (Incomum, 20/20) · ferramenta, na carga · prumo 1 · i0926 Martelo de Fenrir (Comum, 9/10) · na guarda · i0927 Couro de Fenrir (Comum, 10/10) · na guarda · i0929 tenaz Comum (10/10) · ferramenta, na carga · fagulha · recobro · i0945 Elmo de Fenrir (Comum, 9/10) · na guarda · i0946 Malha de Fenrir (Comum, 7/10) · na guarda · Leve · Couraça 5% · i0986 Tenaz de Fenrir (Incomum, 20/20) · ferramenta, na carga · i1010 Martelo de Forja de Fenrir (Incomum, 20/20) · ferramenta, na carga · afinada · i1011 martelo de forja Incomum (20/20) · ferramenta, na carga · afinada · fagulha · prumo 1 · e mais 3
-Carga: 2 de tocha, 1 de remédio, 10 de comida, 9 de madeira Comum (`ato.py comer carga` come da sua comida)
-Treino: forja: 265 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 9 dias de negócio (Leigo) · encanto: 22 blocos (Leigo) · coleta: 4 blocos (Leigo)
+Carga: 2 de tocha, 1 de remédio, 10 de comida, 22 de madeira Comum (`ato.py comer carga` come da sua comida)
+Treino: forja: 273 blocos (Treinado) · martelo: 40 blocos (Iniciante) · comércio: 9 dias de negócio (Leigo) · encanto: 26 blocos (Leigo) · coleta: 12 blocos (Leigo)
 Com a forja você pega depressa (Jeitoso): o que os outros firmam em 375 blocos, você firma em 250.
 Do povo dos humanos, 17 anos: a medida de todos.
 HABILIDADES (4 de 4 vagas): **A Têmpera Certa** Aprendiz, 10 de 20 marcas (de dia: pronta) · **A Guarda de Bigorna** Aprendiz, 10 de 30 marcas · **O Ajuste Fino** Aprendiz, 10 de 20 marcas · **O Malho Quente** Aprendiz, 15 de 20 marcas (calor até 2: prumo 0) · **O Brio de Oficina** Adepto, 32 de 54 marcas
@@ -26,49 +26,49 @@ PISTA: Inácio fala do Temperador (Incomum): «a obra-mestra: uma peça Incomum 
 **O fio** (`fio.py ver`): 2 de 5 camadas · só quem forja uma peça Rara ou melhor lê o que o mestre Constança deixou escrito na obra
 
 ## Aqui
-**Ribeira da Névoa** · comida no lugar: 176.005 · há cama
+**Ribeira da Névoa** · comida no lugar: 163.828 · há cama
 Quem está aqui: Iria (o capitão da guarda de Ribeira da Névoa), Madalena (o capitão da guarda de Ribeira da Névoa), Damião (lavra a terra), Terinada (da guarda de Ribeira da Névoa), Gervásio (da guarda de Ribeira da Névoa), Valentina (cura ferida e colhe erva), Inácio (o ferreiro; conserta e vende o que forja), Isidoro (criança da casa), Eloi (o coureiro; curte o couro e faz armadura dele), Rosareu (da taverna; sabe de tudo o que se conta), Estela (mercador; compra e vende, e leva carga pela estrada), Pascoal (mercador; compra e vende, e leva carga pela estrada), Policarpo (da taverna; sabe de tudo o que se conta), Baltasar (cura ferida e colhe erva), Zeno (do santuário; cura e benze), Rosarado (da taverna; sabe de tudo o que se conta) e mais 10
 
 **O que dá para fazer, e o que custa** (1 bloco = 4 horas):
 - comer: 1 de prata, fome −3 (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)
-- dormir: cama por 2 de prata, que vale 6 blocos (um dia) a contar de quando se paga; cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
+- dormir: cama por 2 de prata, e a sua está paga até o Dia 305, madrugada (0h); cada bloco tira 3 de sono e de cansaço (no chão, 2) e devolve PV (`ato.py dormir N`)
 - trabalhar (aprendiz): 3 de prata por bloco, esforço pesado; a jornada são 2 blocos pagos por dia (hoje: 0 de 2) (`ato.py trabalhar N`)
 - treinar com uma arma: esforço pesado; a maestria sobe aos 40, 160, 500, 1.500 blocos (`ato.py treinar N ARMA`)
 - descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)
 
 ## O mercado
-**Ribeira da Névoa** · 1.519 de povo · a loja tem 3.177 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
+**Ribeira da Névoa** · 1.519 de povo · a loja tem 3.046 de prata (sem prata, ela não compra) · comprar custa 10% a mais · a loja paga 60% do preço pelos bens e 40% do valor pelas peças (a sua mão em comércio: Leigo); o seu Carisma: 1% a menos
 
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| comida | 176.005 | 0,72 (× 0,72) | 10 por 8 | 4 por 10 | 10 |
-| lenha | 8.872 | 1,13 (× 1,13) | 10 por 13 | 6 por 10 |  |
-| carvão | 916 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| sal | 897 | 3,02 (× 1,01) | 10 por 34 | 17 por 10 |  |
+| comida | 163.828 | 0,75 (× 0,75) | 10 por 9 | 4 por 10 | 10 |
+| lenha | 7.852 | 1,20 (× 1,20) | 10 por 14 | 7 por 10 |  |
+| carvão | 915 | 2,00 (× 1,00) | 10 por 23 | 11 por 10 |  |
+| sal | 900 | 3,02 (× 1,01) | 10 por 34 | 17 por 10 |  |
 | pano | 456 | 5,00 (× 1,00) | 1 por 6 | 2 por 1 |  |
-| remédio | 256 | 7,55 (× 0,94) | 1 por 9 | 4 por 1 | 1 |
-| ferramenta | 230 | 11,94 (× 1,00) | 1 por 14 | 7 por 1 |  |
+| remédio | 258 | 7,52 (× 0,94) | 1 por 9 | 4 por 1 | 1 |
+| ferramenta | 228 | 12,00 (× 1,00) | 1 por 14 | 7 por 1 |  |
 | metal Comum | 444 | 3,04 (× 1,01) | 10 por 34 | 17 por 10 |  |
 | couro Comum | 503 | 1,90 (× 0,95) | 10 por 22 | 11 por 10 |  |
-| osso Comum | 232 | 0,99 (× 0,99) | 10 por 12 | 5 por 10 |  |
-| madeira Comum | 916 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 | 9 |
-| erva Comum | 460 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 |  |
-| metal Incomum | 75 | 18,11 (× 1,01) | 1 por 20 | 10 por 1 |  |
+| osso Comum | 231 | 0,99 (× 0,99) | 10 por 12 | 5 por 10 |  |
+| madeira Comum | 916 | 1,99 (× 1,00) | 10 por 23 | 11 por 10 | 22 |
+| erva Comum | 457 | 2,00 (× 1,00) | 10 por 23 | 11 por 10 |  |
+| metal Incomum | 78 | 17,76 (× 0,99) | 1 por 20 | 10 por 1 |  |
 | couro Incomum | 76 | 12,00 (× 1,00) | 1 por 14 | 7 por 1 |  |
 | osso Incomum | 40 | 5,85 (× 0,97) | 1 por 7 | 3 por 1 |  |
 | madeira Incomum | 147 | 12,20 (× 1,02) | 1 por 14 | 7 por 1 |  |
-| erva Incomum | 79 | 11,77 (× 0,98) | 1 por 13 | 6 por 1 |  |
+| erva Incomum | 75 | 12,08 (× 1,01) | 1 por 14 | 7 por 1 |  |
 
 **A magia** (as poções até a Rara; a água benta; a peçonha):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| poção de cura Comum | 18 | 6,75 (× 1,13) | 1 por 8 | 3 por 1 |  |
-| antídoto Comum | 4 | 8,35 (× 1,39) | 1 por 10 | 4 por 1 |  |
+| poção de cura Comum | 17 | 6,95 (× 1,16) | 1 por 8 | 4 por 1 |  |
+| antídoto Comum | 3 | 9,64 (× 1,61) | 1 por 12 | 5 por 1 |  |
 | poção de Mana Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de guarda Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
 | poção de fúria Comum | 1 | 6,00 (× 1,00) | 1 por 10 | 2 por 1 |  |
-| poção de vigília Comum | 5 | 5,73 (× 0,95) | 1 por 7 | 3 por 1 |  |
-| poção de quebra-maldição Comum | 4 | 6,40 (× 1,07) | 1 por 8 | 3 por 1 |  |
+| poção de vigília Comum | 6 | 5,23 (× 0,87) | 1 por 7 | 2 por 1 |  |
+| poção de quebra-maldição Comum | 3 | 7,39 (× 1,23) | 1 por 9 | 4 por 1 |  |
 | poção de Mana Incomum | 1 | 36,00 (× 1,00) | 1 por 57 | 17 por 1 |  |
 | poção de guarda Incomum | 1 | 36,00 (× 1,00) | 1 por 57 | 17 por 1 |  |
 | poção de fúria Incomum | 1 | 36,00 (× 1,00) | 1 por 57 | 17 por 1 |  |
@@ -77,12 +77,12 @@ Quem está aqui: Iria (o capitão da guarda de Ribeira da Névoa), Madalena (o c
 **A descida** (a tocha arde um bloco na masmorra):
 | bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |
 | --- | --- | --- | --- | --- | --- |
-| tocha | 458 | 1,00 (× 1,00) | 10 por 12 | 5 por 10 | 2 |
+| tocha | 459 | 1,00 (× 1,00) | 10 por 12 | 5 por 10 | 2 |
 
-**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 70 peças Comuns além das 22 que ela quer ter e 2 peças Incomuns além das 14 que ela quer ter e 1 peça Rara além das 0 que ela quer ter:
+**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre). A loja está farta: tem 71 peças Comuns além das 22 que ela quer ter e 2 peças Incomuns além das 14 que ela quer ter e 1 peça Rara além das 0 que ela quer ter:
 - novas, a 8 de prata cada (Comum): i0118 elmo de couro Comum · i0120 elmo de malha Comum
 - novas, a 10 de prata cada (Comum): i0111 adaga Comum · i0131 amuleto Comum · i0132 amuleto Comum · i0144 gazua Comum · i0145 gazua Comum · i0708 adaga Comum · i0802 adaga Comum · i0847 adaga Comum · i0852 adaga Comum · i0868 adaga Comum · i0940 adaga Comum · i1006 adaga Comum
-- novas, a 30 de prata cada (Comum): i0112 espada Comum · i0113 maça Comum · i0114 machado Comum · i0115 lança Comum · i0116 arco Comum · i0117 armadura de couro Comum · i0119 armadura de malha Comum · i0121 escudo Comum · i0133 varinha Comum · i0134 símbolo Comum · i0135 Cartilha do arcano · i0137 talismã Comum · i0141 Breviário da fé · i0142 Folhas do verde · e mais 62
+- novas, a 30 de prata cada (Comum): i0112 espada Comum · i0113 maça Comum · i0114 machado Comum · i0115 lança Comum · i0116 arco Comum · i0117 armadura de couro Comum · i0119 armadura de malha Comum · i0121 escudo Comum · i0133 varinha Comum · i0134 símbolo Comum · i0135 Cartilha do arcano · i0137 talismã Comum · i0141 Breviário da fé · i0142 Folhas do verde · e mais 63
 - novas, a 50 de prata cada (Comum): i0136 cajado Comum
 - novas, a 45 de prata cada (Incomum): i0130 elmo de malha Incomum
 - novas, a 60 de prata cada (Incomum): i0138 amuleto Incomum · i0146 gazua Incomum
@@ -98,11 +98,11 @@ Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM 
 
 ## A oficina
 **Ribeira da Névoa:** forja de cidade (+2) · conserta, pago, até o Épico
-Mão: forja Treinado (265 blocos de bancada; Mestre aos 250 e uma obra Épica)
+Mão: forja Treinado (273 blocos de bancada; Mestre aos 250 e uma obra Épica)
 Preparo (+2 cada, na obra que ele alcança): receita: até o Raro · ajudante: até o Comum · fogo: até o Raro · bigorna: até o Raro
 Ferramentas (somam na Lei do Valor): martelo de forja: i1011 martelo de forja Incomum, +4 · tenaz: i0860 Terceira Tenaz de Ferord (Incomum), +3
 Os efeitos das ferramentas em uso (o mesmo efeito em duas vale o maior; o prumo soma, até 5): prumo 2, fagulha, afinada +1
-Matéria na carga: 9 de madeira Comum
+Matéria na carga: 22 de madeira Comum
 
 **Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria e a chance antes de abrir):
 - forjar (a LEI DO VALOR: a soma decide a categoria): escolhe-se a peça e a matéria que entra; os blocos vêm da matéria (Comum 1, Incomum 3, Raro 9); do Épico para cima, a matéria Rara e um núcleo (Épico 27, Único 81, Lendário 243 blocos). A peça sai na maior categoria cuja CD a soma alcança (Comum 22 · Incomum 55 · Raro 80 · Épico 105 · Único 130 · Lendário 155), até o teto (sem núcleo, uma acima da matéria e nunca acima do Raro); abaixo da CD do Comum, a matéria se perde. `oficio.py pede ...` diz a chance de cada categoria.
@@ -116,7 +116,7 @@ Matéria na carga: 9 de madeira Comum
 ## A caça e a coleta
 - **o Brejo do Ferro** (brejo, interior), a 1 bloco [`brejo_do_ferro`] · caça: javali (há fartura), ratazana (há fartura), surucucu (há fartura), trasgo (há pouco, e sempre foi assim) · tira-se: erva Comum (há fartura), madeira Comum (há fartura), erva Incomum (há fartura; pede mão de Iniciante), erva Rara (é coisa pouca, e sempre foi assim; pede mão de Treinado)
 - **as Grutas do Vento** (caverna, interior), a 1 bloco [`grutas_do_vento`] · caça: ratazana (há fartura), urso (há pouco, e sempre foi assim), aranha-de-toca (é raro ver), trasgo (há pouco, e sempre foi assim) · tira-se: metal Comum (há fartura), metal Incomum (há fartura; pede mão de Iniciante), metal Raro (é coisa pouca, e sempre foi assim; pede mão de Treinado)
-- A sua mão: caça Leigo (0 blocos), coleta Leigo (4 blocos). O rastro: 2d20 + 5 contra 20 ou mais (o bicho arisco e o que rareou pedem mais; de noite, −4). A coleta: 2d20 + 6 (minério, madeira) ou + 5 (erva) contra 20, mais 8 por categoria, e o que rareou pede mais; o bloco que passa rende 1 de minério, 2 de madeira ou 1 de erva, e o que falha não rende.
+- A sua mão: caça Leigo (0 blocos), coleta Leigo (12 blocos). O rastro: 2d20 + 5 contra 20 ou mais (o bicho arisco e o que rareou pedem mais; de noite, −4). A coleta: 2d20 + 6 (minério, madeira) ou + 5 (erva) contra 20, mais 8 por categoria, e o que rareou pede mais; o bloco que passa rende 1 de minério, 2 de madeira ou 1 de erva, e o que falha não rende.
 - `caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a 6, 2 se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a 4)
 
 ## Os bichos daqui (o que todo mundo sabe; a frase inteira: `bichos.py ameaca ESPECIE`)
@@ -138,7 +138,7 @@ Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz
 
 ## O encanto
 **Ribeira da Névoa:** mesa de runas (+1) · faz-se foco e amuleto (`encanto.py pede amuleto Comum`) e grava-se feitiço em peça (`encanto.py gravar ITEM FEITICO`)
-Mão de encanto: Leigo (22 blocos de runas)
+Mão de encanto: Leigo (26 blocos de runas)
 
 De outros povos, aqui: Roma (do povo dos pequeninos), Rogrin (do povo dos anões), Aerion (do povo dos elfos).
 
@@ -151,7 +151,7 @@ De outros povos, aqui: Roma (do povo dos pequeninos), Rogrin (do povo dos anões
 **O quadro de missões daqui** (`missoes.py toma MID`):
 - m0105 · limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali · 65 de prata · prazo: Dia 308 · de Madalena · contra uma frente
 
-**O ranking da semana 43** (fama e peças): 1. Drastum (387) · 2. Nynena (339) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 10
+**O ranking da semana 44** (fama e peças): 1. Drastum (387) · 2. Nynena (339) · 3. Ernesto (118) · 4. Aerion (104) · 5. Aemine (98) · você: 10
 
 **As frentes que você conhece** (pelos sinais; `frentes.py investigar FID`):
 - f12 · luzes nas ruínas de noite em Penha das Rosas
@@ -161,20 +161,20 @@ De outros povos, aqui: Roma (do povo dos pequeninos), Rogrin (do povo dos anões
 - f02 · o bando da toca cresce em Penha das Rosas (chegou ao fim)
 
 **Notícias que chegaram aqui** (as mais novas):
+- Dia 303 (de Castro do Sal): Ofélia conta da história: no ano 874, acaba a guerra da Ponte de 869: vencem os Terigar.
+- Dia 303 (de Pedra Velha): Erado conta da história: no ano 874, acaba a guerra da Ponte de 869: vencem os Terigar.
+- Dia 297 (de Souto Negro): Vicente conta da história: no ano 1060, o mestre Guiomar forja o Martelo da Fome (Épica).
 - Dia 296 (de Pedra Velha): Erado conta da história: no ano 1002, paio acha o Martelo da Aurora na Cripta dos Miraves.
 - Dia 296 (de Castro Branco): Selelina conta da história: no ano 961, morre Hilda (num duelo); Alino assume a casa dos Astasal.
 - Dia 293 (de Castro Branco): Drastum cumpriu a missão de Castro Branco: matar 3 aranha-de-tocas nas Grutas do Vento
-- Dia 291 (de Vale do Corvo): Josefa conta da história: no ano 1035, joaquim acha a Maça da Maré na Toca do Touro.
-- Dia 291 (de Ponte da Cruz): Gilelina conta da história: no ano 889, morre Berelina (de uma flecha na estrada); Herareu assume a casa dos Orirena.
-- Dia 290 (de Pedra Verde): Celinia conta da história: no ano 830, duldia acha o Bordão da Serra na Toca do Sal.
 
 ## Perguntas abertas
-1. O RITMO EM RIBEIRA (Dia 296, 75 de prata, 9 de madeira). A saída longa (4 blocos de coleta) emendou o dia e a noite: Fenrir voltou no limite das forças. A coleta é Leiga, 4 de 40 blocos para a mão de Iniciante, que abre o metal Incomum das Grutas e a erva Incomum do Brejo (o metal Incomum vale uns 18 aqui). Cada dia tem uns 4 blocos de trabalho, mais o sono. A forja de cidade paga 6 o bloco (2 por dia); as runas, 3 o bloco.  **a)** coleta todo dia: ida, 2 blocos de coleta e volta (uns 4 de madeira por dia; Iniciante em uns 18 dias; quase nada de prata entra) · **b)** alterna: um dia de coleta, um dia de forja paga e runas (Iniciante em uns 36 dias; uns 4 limpos a cada 2 dias) · **c)** as runas e a forja (2 de runas pagos e 1 de forja), e a coleta só num dia por semana
-2. A MADEIRA (9 de madeira Comum na carga; a loja daqui paga 10 de prata pelas 9)  **a)** vende o que colher, a cada volta · **b)** guarda para as obras (o cabo do martelo, a haste, a besta)
+1. A MATÉRIA RARA (o seu pedido). O martelo de Ferord (i0691, Incomum) só sobe a Raro no reforço. Aqui, com matéria Incomum (2 de metal e 1 de madeira, 54 de prata), sai Raro em 8%; com matéria Rara (2 de metal Raro e 1 de madeira Rara), em 52%. A Rara não se vende em loja: tira-se do ermo, e pede a mão de coleta Treinado (160 blocos; você tem 12; a Iniciante, aos 40, já abre o metal Incomum das Grutas). O metal Raro há nas Grutas do Vento, aqui do lado (coisa pouca); a madeira Rara, Rosareu diz que só no Bosque do Urso, longe, para os lados de Ermida Verde. 91 de prata.  **a)** coleta todo dia (2 blocos por dia): Iniciante em uns 14 dias, Treinado em uns 74; quase não entra prata (comida e cama, uns 4 por dia) · **b)** segue o alternado (o 1b): Iniciante em uns 28 dias, Treinado em uns 148; uns 4 limpos a cada 2 dias · **c)** tenta já o Raro com matéria Incomum comprada (8%, 54 de prata: uma tentativa) e segue o alternado
+2. O MARTELO DA AURORA (a obra de Constança, do seu sangue): na feira de Ribeira se diz que ele vai ao próximo leilão da capital, posto por Drastum. Peça Lendária: o lance passa de milhares de prata.  **a)** quer saber mais: quando é o leilão, quem dá lance, e por que Drastum o vende (pergunta na taverna e na feira, sem custo) · **b)** deixa para depois
 
 ## SÓ O MESTRE
 - a contagem no Brejo do Ferro: javali 40/40 · ratazana 90/90 · surucucu 8/8 · trasgo 2/2 · acaso 4% por bloco
-- a contagem nas Grutas do Vento: ratazana 82/90 · urso 2/3 · aranha-de-toca 1/6 · trasgo 2/2 · acaso 2% por bloco
+- a contagem nas Grutas do Vento: ratazana 81/90 · urso 2/3 · aranha-de-toca 1/6 · trasgo 2/2 · acaso 2% por bloco
 - junto do corpo de Louado nas Grutas do Vento (não muda de mão sozinho: quem fica com o quê entra por evento): 450 de prata
 - talento e dom de Iria: Jeitoso em haste, Jeitoso em tiro, Jeitoso em manha
 - talento e dom de Madalena: Lerdo em fio, Jeitoso em peso, Jeitoso em fé, Lerdo em verde
@@ -203,13 +203,13 @@ De outros povos, aqui: Roma (do povo dos pequeninos), Rogrin (do povo dos anões
 - talento e dom de Brites: Lerdo em cura, Lerdo em alquimia, Jeitoso em pacto
 - talento e dom de Fenrir: Jeitoso em forja (já aparece), Jeitoso em coleta, Lerdo em arcano · inclinação do jogador: forja · segunda inclinação: encanto
 - magia de Zeno: Mana 11 de 17 · a fé: Treinado (168 blocos) · sabe: luz, cura, bênção, amparo · voto do socorro (em Ribeira da Névoa) · foco: Símbolo de Zeno
-- magia de Roma: Mana 20 de 20 · o arcano: Treinado (412 blocos) · sabe: luz, seta, escudo, prender, lança de fogo · foco: Cajado de Roma
+- magia de Roma: Mana 20 de 20 · o arcano: Treinado (418 blocos) · sabe: luz, seta, escudo, prender, lança de fogo · foco: Cajado de Roma
 - magia de Aurora: Mana 15 de 15 · o arcano: Iniciante (40 blocos) · sabe: luz, seta, escudo, lança de fogo, prender · foco: Cajado de Aurora
 - magia de Ernesto: Mana 22 de 22 · a fé: Mestre (500 blocos) · sabe: luz, cura, bênção, castigo, amparo · voto do socorro (em Ribeira da Névoa) · foco: Símbolo de Ernesto
 - magia de Aerion: Mana 20 de 20 · a fé: Mestre (500 blocos) · sabe: luz, cura, bênção, castigo, amparo · voto do socorro (em Ribeira da Névoa) · foco: Símbolo de Aerion
 - peça maldita: i0009 malho Raro (a praga da Mina da Névoa, Rara, insônia); quebra: devolver malho Raro ao lugar dela, no poço velho
 - peça maldita: i0022 montante Comum (a praga da Toca do Sal, Comum, míngua); quebra: devolver montante Comum ao lugar dela, na sala dos presos
-- a manha de Justa: Treinado (256 blocos); gazua: gazua Incomum (Incomum)
+- a manha de Justa: Treinado (262 blocos); gazua: gazua Incomum (Incomum)
 - a Fome da Serra (dragão ancião da serra, grau S) na câmara do tesouro: PV 1337 de 1337 · dorme até o Dia 421 (vigília 31, mais 2 por punhado; 0 tirados neste sono) · o tesouro: 1718 de prata; as peças: O Bordão da Serra e o Livro da Chuva de Brasa · sem vila (caça no ermo) (`dragoes.py covil covil_dos_sinos_3`)
 - os salteadores nas estradas daqui: a estrada de Ribeira da Névoa a Pedra Velha: 0; a estrada de Ribeira da Névoa a Castro Branco: 0; a estrada de Ribeira da Névoa a Castro Real: 0; a estrada de Ribeira da Névoa a Castro do Sal: 0
 - as frentes: f01 o bando de Sara na estrada (passo 2, barrada) · f02 a horda da toca do Souto das Águas (passo 6, desfecho) · f03 os mortos da Cripta dos Miraves (passo 2) · f04 o dragão Brasa (passo 3, barrada) · f05 a ambição dos Astolan (passo 6, desfecho) · f06 o cartel de Selina (passo 1) · f07 o culto de Moninho (passo 2, barrada) · f08 a corrida da Liga do Sino Rachado (passo 6, desfecho) · f09 a seca de Pedra Verde (passo 4) · f10 a falta de sal de Castro Branco (passo 6, desfecho) · f11 os sumiços da Charneca dos Sinos (passo 2, barrada) · f12 as luzes das Ruínas do Urso (passo 4) · f13 Fome da Serra, o que dorme (passo 1) · f14 o herdeiro do erro (passo 2) · f15 a guerra dos Astolan (passo 2) · f16 o herdeiro do erro (passo 3) · f17 a horda da toca do Souto das Águas (passo 4) · f18 a horda da toca do Souto das Águas (passo 2)

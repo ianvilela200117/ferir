@@ -1,28 +1,28 @@
 {
- "n": 84,
+ "n": 85,
  "aberto": {
-  "dia": 296,
+  "dia": 304,
   "bloco": 2
  },
- "evento0": 23393,
+ "evento0": 23964,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O RITMO EM RIBEIRA (Dia 296, 75 de prata, 9 de madeira). A saída longa (4 blocos de coleta) emendou o dia e a noite: Fenrir voltou no limite das forças. A coleta é Leiga, 4 de 40 blocos para a mão de Iniciante, que abre o metal Incomum das Grutas e a erva Incomum do Brejo (o metal Incomum vale uns 18 aqui). Cada dia tem uns 4 blocos de trabalho, mais o sono. A forja de cidade paga 6 o bloco (2 por dia); as runas, 3 o bloco.",
+   "texto": "A MATÉRIA RARA (o seu pedido). O martelo de Ferord (i0691, Incomum) só sobe a Raro no reforço. Aqui, com matéria Incomum (2 de metal e 1 de madeira, 54 de prata), sai Raro em 8%; com matéria Rara (2 de metal Raro e 1 de madeira Rara), em 52%. A Rara não se vende em loja: tira-se do ermo, e pede a mão de coleta Treinado (160 blocos; você tem 12; a Iniciante, aos 40, já abre o metal Incomum das Grutas). O metal Raro há nas Grutas do Vento, aqui do lado (coisa pouca); a madeira Rara, Rosareu diz que só no Bosque do Urso, longe, para os lados de Ermida Verde. 91 de prata.",
    "opcoes": {
-    "a": "coleta todo dia: ida, 2 blocos de coleta e volta (uns 4 de madeira por dia; Iniciante em uns 18 dias; quase nada de prata entra)",
-    "b": "alterna: um dia de coleta, um dia de forja paga e runas (Iniciante em uns 36 dias; uns 4 limpos a cada 2 dias)",
-    "c": "as runas e a forja (2 de runas pagos e 1 de forja), e a coleta só num dia por semana"
+    "a": "coleta todo dia (2 blocos por dia): Iniciante em uns 14 dias, Treinado em uns 74; quase não entra prata (comida e cama, uns 4 por dia)",
+    "b": "segue o alternado (o 1b): Iniciante em uns 28 dias, Treinado em uns 148; uns 4 limpos a cada 2 dias",
+    "c": "tenta já o Raro com matéria Incomum comprada (8%, 54 de prata: uma tentativa) e segue o alternado"
    }
   },
   {
    "n": 2,
-   "texto": "A MADEIRA (9 de madeira Comum na carga; a loja daqui paga 10 de prata pelas 9)",
+   "texto": "O MARTELO DA AURORA (a obra de Constança, do seu sangue): na feira de Ribeira se diz que ele vai ao próximo leilão da capital, posto por Drastum. Peça Lendária: o lance passa de milhares de prata.",
    "opcoes": {
-    "a": "vende o que colher, a cada volta",
-    "b": "guarda para as obras (o cabo do martelo, a haste, a besta)"
+    "a": "quer saber mais: quando é o leilão, quem dá lance, e por que Drastum o vende (pergunta na taverna e na feira, sem custo)",
+    "b": "deixa para depois"
    }
   }
  ],

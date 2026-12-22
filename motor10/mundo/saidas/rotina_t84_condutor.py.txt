@@ -1,0 +1,27 @@
+import sys; sys.path.insert(0, '.')
+import subprocess
+LOG = open('mundo/saidas/t84_dias.txt', 'a')
+def run(*a):
+    r = subprocess.run(['python3', *a], capture_output=True, text=True); out = r.stdout + r.stderr
+    LOG.write(f"$ {' '.join(a)}\n{out}\n"); LOG.flush(); return out
+def st():
+    import importlib, estado; importlib.reload(estado); E = estado.carrega(); return E, E['gente'][estado.eu(E)]
+dias = int(sys.argv[1]); forja = sys.argv[2] == 'forja'
+for d in range(dias):
+    E, p = st(); print('DIA', E['relogio']['dia'], 'forja' if forja else 'coleta', p['moedas'], flush=True)
+    run('ato.py', 'comer')
+    if forja:
+        run('oficio.py', 'jornal', '2'); run('encanto.py', 'jornal', '1')
+    else:
+        o = run('caca.py', 'coletar', 'madeira:0', 'brejo_do_ferro', 'blocos=2')
+        print('  ', ' | '.join(l for l in o.splitlines() if 'Tirou' in l or 'FALHA' in l or 'aparece' in l.lower() or 'luta' in l.lower())[:300], flush=True)
+        if 'volta (' not in o: print('PARA: a coleta não voltou'); print(o[-1500:]); break
+    run('ato.py', 'comer')
+    for _ in range(5):
+        E, p = st()
+        if E['relogio']['bloco'] == 2: break
+        run('ato.py', 'dormir', '1') if p['corpo']['sono'] > 0 or E['relogio']['bloco'] in (5, 0, 1) else run('ato.py', 'esperar', '1')
+    E, p = st()
+    if p['estado'] != 'vivo': print('PARA: estado', p['estado']); break
+    forja = not forja
+E, p = st(); print('FIM', E['relogio']['dia'], E['relogio']['bloco'], p['moedas'])
