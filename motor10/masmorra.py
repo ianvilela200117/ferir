@@ -623,6 +623,7 @@ def _dispara(E, pid, sid, i, alvos, L, porque=''):
             if not r['passou'] and E['gente'][q].get('classe'): import unica_gente; return unica_gente.armadilha(E, q, a, at, contra, linhas, ef)      # (a etapa 310, a parte 10) a armadilha que já disparou: quem a segura pelo pé
             return r['passou']
         dano, parte, crit, escapou = golpe(F, a['tipo'], a['cat'], rs, esquiva)
+        if dano > 0 and A['escapa'] in ('acerto', 'Firmeza') and E['gente'][q].get('classe') and __import__('unica_gente').armadilha(E, q, a, 'Agilidade', T.cd(K.ESQUIVA[0]) + K.ESQUIVA[1] * a['cat'], linhas, ef): dano, escapou = 0, True      # (a parte 10) o Clique: a que acertou, ele segura pelo fio
         if dano <= 0: linhas.append(f"{qn} escapa." if escapou else f"{qn}: o golpe não passa."); continue
         e2, diz = _fere(E, q, dano, parte, crit); ef += e2
         linhas.append(f"{qn}: {dano} {caca.NA_PARTE.get(parte, 'no corpo') if parte else ''}{' (CRÍTICO)' if crit else ''}: {diz}.")

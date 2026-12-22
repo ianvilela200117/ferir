@@ -1754,6 +1754,13 @@ def _ano_da_jura(E, efeitos, ef):
         and any(isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:4]) == ['pessoa', ef[1], 'juramento', 'desfaz'] for x in efeitos)
 
 
+def _ano_da_unica(E, efeitos, ef):
+    """(a etapa 310, a parte 10) este efeito de idade é o ANO DE VIDA que paga a Marca-Mãe? (a idade de agora +1, e o uso da única da mesma pessoa no evento)"""
+    q = E['gente'].get(ef[1]) if isinstance(ef[1], str) else None
+    return ef[2] == 'idade' and ef[3] == 'poe' and isinstance(q, dict) and _int(q.get('idade')) and ef[4] == q['idade'] + 1 \
+        and any(isinstance(x, (list, tuple)) and len(x) == 5 and list(x[:4]) == ['pessoa', ef[1], 'marca.unicas', 'soma'] and isinstance(x[4], dict) and any(str(k).split('@')[0] == 'marca_mae' for k in x[4]) for x in efeitos)
+
+
 def _anos_do_grau5(E, ef):
     """(fase 5b) este efeito de idade é o preço do grau 5 pago em anos (no evento "luta")? A idade de agora mais um décimo da vida do povo (no máximo, o máximo do povo: quem passa
     morre no fim da luta), de quem sabe um feitiço de grau 5"""
@@ -2216,6 +2223,7 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
                 sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, q["nome"] + " já tem o talento rolado: só o Mestre o troca (o caminho novo que falta entra pelo talento.rola_caminho)")}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and ef[2] in PESSOA_4B and tipo not in (TALENTO_EVENTOS if ef[2] == 'inclinacao2' else POVO_EVENTOS) \
                 and not (tipo == 'jura' and _ano_da_jura(E, efeitos, ef)) \
+                and not (tipo == 'encantar' and _ano_da_unica(E, efeitos, ef)) \
                 and not (tipo == 'luta' and _anos_do_grau5(E, ef)):      # (o conserto da fase 3) o ano de vida que desfaz a jura: a idade +1, no evento "jura" com o desfaz; (fase 5b) os anos do grau 5
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "este campo só se grava em evento " + " ou ".join(TALENTO_EVENTOS if ef[2] == "inclinacao2" else POVO_EVENTOS))}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in ('habilidade', 'talho') or ef[2].partition('.')[0] in ('hab', 'copia')):

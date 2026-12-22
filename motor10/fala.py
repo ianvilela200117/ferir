@@ -256,7 +256,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     ef += _marcas_fala(E, pid, c, usadas, ganhou, diante=o['nome'])
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
-    un = unica_gente.falou(E, pid, ouvinte, c, fx, ef)
+    un = unica_gente.falou(E, pid, ouvinte, dict(c, margem=margem), fx, ef)
     if un: diz.append(un)
     estado.aplica(E, tipo, ef, onde=lid, quem=[pid, ouvinte], texto=f"{p['nome']} pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {jeito}): {['não ganha', 'ganha'][ganhou]}" + (' com um preço' if fx == 'preco' else ''))
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
