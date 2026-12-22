@@ -196,3 +196,12 @@ texto: nenhum código as lê, fora os números soltos do campo `luta`.
 4. O MOTOR É POR DADOS: na luta, o mesmo executor das Artes (seção 8); fora dela, um gancho por domínio (obra, coleta, rastro, fala, preço, cura, manha, viagem, estudo), num módulo `unica.py`, lido no ponto de conta (o molde: `arvore.mod`, `povos.mod`).
 5. O EQUILÍBRIO: a régua de valor por raridade da `ESCADA` (Comum 1 a 5 pontos ao entrar, até 10; Incomum 3 a 7, até 12; Rara 5 a 10, até 20; ...) segue como teto; o item continua decidindo.
 6. A MESA MOSTRA: a única aparece na parada da luta (as ordens de agora), na ficha, na oferta da classe, na oferta do nascimento (cada build diz a classe e a única dela) e na apresentação de quem se conhece. O robô, o rival e a gente do mundo a usam.
+
+### 10.1 O catálogo e as decisões (depois da crítica)
+O catálogo está em `projeto/etapa_310/classes/` (`comuns.json`, `altas.json`, `cruzadas.json`; a crítica e a lista fechada de efeitos, gatilhos, preços e limites em `CRITICA.md`): 322 habilidades escritas, as 940 classes da semente 5 com a sua. Os números de força NÃO foram medidos: a prova decide.
+- OS DADOS NA MESA: a obra pára com os quatro dados à vista (a peça ainda rubra) SÓ quando quem forja tem uma única que mexe neles; os outros fecham num passo só, como sempre. O dado já rolado não se rola outra vez ao retomar (fica gravado na obra).
+- `vezes` (fora do grupo TÉCNICA): aceito só nas quatro que o têm, uma ou duas vezes por luta, dentro do teto da pilha.
+- A CARGA NA LUTA: o lutador leva a erva, o remédio, o couro, a água benta e as flechas da carga, e o fecho da luta desconta o que se gastou.
+- `classe_bateu` passa a ser gravado (o +1 "no primeiro golpe" valia a luta inteira) e a passiva de número 1 deixa de zerar na Recebida (o número vem por degrau, do catálogo). Muda a luta de quem tem a classe: é conserto, e a prova diz de quem.
+- A chave com acento de hoje (`resiste_cabeça`, `resiste_ânimo`) fica como apelido: o save não quebra.
+- Nenhuma única entra no save sem passar por três medidas: a de luta (o duelo e o 3 contra 3, contra a faixa da raridade), a de mercado (uma estação inteira: nenhuma vira mina) e a CL-TEXTO (muda um número ou uma cena).
