@@ -193,7 +193,7 @@ def firmeza(S, e, k=None, fam=None):
     tr = e['partes'].get('tronco')
     if tr and L.inteiro(S, tr['item']): b = max(b, T.BON[tr['cat']] * (1 if tem(e, 'resiste') else 0.5))
     fam = fam or TE.FEITICO_FAMILIA.get(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
-    return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, L.efeito(S, e, 'firmeza') or 0)
+    return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (e.get('firmeza_fria') or 0))      # (firmeza_fria: a peça da Forja Fria)
 
 
 def defesa_mais(S, e):
@@ -262,9 +262,10 @@ def fogo_de_volta(S, a, e, w):
 def feriu(S, a, e, w, dano, abriu):
     """o golpe de aço tirou PV: a dose da lâmina, o dreno, a maldição de quem amaldiçoa, a concentração de quem canaliza e a fase do chefe"""
     if w.get('veneno') is not None and not w.get('corpo') and not w.get('area'):
-        if e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra':            # A DOSE NA LÂMINA: a primeira vez que a arma tira sangue envenena; numa lâmina acima da dose, um terço por degrau (fase 3: a Jura do Corpo de Pedra não se envenena)
-            fr = TM.VENENO_LAMINA['fracao'] * TM.VENENO_LAMINA['acima'] ** max(0, w['cat'] - w['veneno']) * (TP.VENENO if tem(e, 'resiste a veneno') else 1); q = max(1, int(dano * fr)); ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
-            e['veneno'] = [max(q, ant[0]), TM.VENENO_LAMINA['rodadas']]; e['veneno_cat'] = max(e.get('veneno_cat', 0), w['veneno'])
+        if ((w.get('un') or {}).get('dono') or {}).get('dono', e.get('id')) != e.get('id'): L.diz(S, f"    a dose na lâmina não tem o nome de {e['nome']}: é água")      # (a parte 10) o Veneno com Dono
+        elif e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra':            # A DOSE NA LÂMINA: a primeira vez que a arma tira sangue envenena; numa lâmina acima da dose, um terço por degrau (fase 3: a Jura do Corpo de Pedra não se envenena)
+            fr = TM.VENENO_LAMINA['fracao'] * TM.VENENO_LAMINA['acima'] ** max(0, w['cat'] - w['veneno']) * (TP.VENENO if tem(e, 'resiste a veneno') else 1); q = max(1, int(dano * fr)); vd = (w.get('un') or {}).get('dono'); q = int(q * vd['vezes']) if vd else q; q = __import__('unica_oficio').morde(e, 'veneno', q) if e.get('males') else q; ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
+            e['veneno'] = [max(q, ant[0]), TM.VENENO_LAMINA['rodadas']]; e['veneno_cat'] = max(e.get('veneno_cat', 0), w['veneno'] + bool(vd and vd.get('sem_gosto')))      # (o sem gosto: o antídoto tem de ser uma categoria acima)
             L.diz(S, f"    o veneno da lâmina entra em {e['nome']} ({e['veneno'][0]} por rodada)")
         iid = S['itens'][w['item']].get('id'); w['veneno'] = None; conta(S, 'doses_lamina')
         if iid: _lista(a, 'venenos_gastos').append(iid)
@@ -456,6 +457,7 @@ def _dano(S, f, e, dado, c, vezes, fm, crit, dominio=False, chama=False):
 def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     """o fim de um feitiço que tira PV: a ferida, a queda, a moral, a concentração e a fase (como o fim do golpe de aço)"""
     if dano > 0 and e.get('dons') and k in FOGO and L._fdom(e, 'lambido_fogo'): dano = int(dano * TD.LAMBIDO)      # (fase 3) o Lambido do Fogo: o fogo tira dele um terço a menos
+    if e.get('males') and a is not e and dano > 0: import unica_oficio; dano = min(unica_oficio.morde(e, 'feitiço', dano), unica_oficio.morde(e, 'fogo', dano) if k in FOGO else dano)      # (a parte 10) o couro que aprendeu
     e['pv'] -= dano; e['agressor'] = a['nome']; conta(S, k + '_acertos'); conta(S, k + '_dano', dano); conta(S, k + '_frac', dano / e['pvmax'])
     if dano > 0 and a is not e: L._feriu(a, e)                                # (fase 3) feriram
     L.diz(S, f"    {nome(k)}: {dano} em {e['nome']} ({max(e['pv'], 0)}/{e['pvmax']})")

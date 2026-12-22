@@ -545,6 +545,8 @@ def presa(E, pid, nome):
     """(a Presa Jurada) jura uma presa: o nome de quem ele caça; o dano a mais vale contra ela até jurar outra (o Mestre registra a jura que o jogador declara)"""
     p = E['gente'][pid]
     if not any(isinstance(p.get(c), dict) and 'presa_jurada' in [x for _, x in TC.assinaturas(ficha_de(E, p[c]['chave']))] for c in ('classe', 'classe2')): sys.exit('ele não tem a Presa Jurada')
+    import unica
+    if unica.tem(p, 'presa_jurada', E): return __import__('unica_oficio').presa_diz(E, pid, nome)      # (a parte 10) o prazo de trocar, a espécie inteira na Firmada
     estado.aplica(E, 'mestre', [['pessoa', pid, 'marca.presa', 'poe', nome]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} jura a presa: {nome}")
     return [f"a presa jurada: {nome}"]
 
@@ -639,6 +641,10 @@ def ficha(F, p):
                     if kk == 'defesa_guarda' and n.get('reacao') == 0: out['guarda_livre'] = True
         out['dano'] += min(d, TC.ESCADA[TC.raridade(k) or 'Comum']['dano'])
     F['classe'] = out
+    if p.get('acerto1'): out['acerto1'] += p['acerto1']            # (a Isca no Frasco) o primeiro golpe em quem veio pelo cheiro
+    if p.get('alerta'): F['sono_viu'] = True                       # (o Cheiro de Gente) ele sentiu a tocaia: não perde o primeiro turno, ainda que os outros percam
+    pj = unica.tem(p, 'presa_jurada') if (p.get('marca') or {}).get('presa') else None      # (a Presa Jurada) o que a jura vale na luta, do degrau dela
+    if pj: n = pj[2]; out.update(presa=n['dano'] - 1, presa_acerto=n['acerto'], presa_outros=n['acerto_fora'], presa_ignora=bool(n['ignora_cobertura']))
     pr = (p.get('marca') or {}).get('presa') or p.get('presa')     # (a Presa Jurada) a presa que ele jurou: o nome (o Mestre a põe na marca, pelo `classe.py presa`)
     if pr and out.get('presa'): F['presa'] = pr
     if p.get('rastreou') and out.get('acerto_rastreou'): F['rastreou'] = p['rastreou']      # (o Bicho Lido) o que ele veio rastreando
@@ -647,12 +653,17 @@ def ficha(F, p):
 def _numeros(k, degrau): o = TC.U.hab(k); return TC.U.graus(o)[max(0, min(2, degrau))] if o else {}
 
 
+def _e_este(e, x): return x in (e.get('nome'), e.get('especie'), e.get('bicho'), e.get('povo'), e.get('id'))      # o alvo é aquele (o nome), ou da espécie dita
+def sem_cobertura(a, e): c = a.get('classe') or {}; return bool(c.get('presa_ignora') and a.get('presa') and _e_este(e, a['presa']))      # (a Presa Jurada, na Plena) o tiro nela não vê muro nem corpo no meio
+
+
 def luta_acerto(S, f, w=None, e=None):
     c = f['classe']; v = c.get('acerto', 0)
     if c.get('acerto1') and not f.get('classe_bateu'): v += c['acerto1']                          # (o Primeiro Talho) o primeiro golpe da luta, e só ele: o luta._golpe acende classe_bateu
     if c.get('acerto_tiro') and (w or {}).get('distancia') and not (w or {}).get('area'):        # (o Olho de Seteiro) só o tiro
         lg = c.get('tiro_longe'); v += lg[1] if lg and e is not None and abs(f['x'] - e['x']) < lg[0] else c['acerto_tiro']
-    if c.get('acerto_rastreou') and e is not None and f.get('rastreou') and f['rastreou'] in (e.get('especie'), e.get('nome')): v += c['acerto_rastreou']      # (o Bicho Lido) contra o que ele rastreou
+    if c.get('acerto_rastreou') and e is not None and f.get('rastreou') and _e_este(e, f['rastreou']): v += c['acerto_rastreou']      # (o Bicho Lido) contra o que ele rastreou
+    if c.get('presa_outros') and e is not None and f.get('presa'): v += c['presa_acerto'] if _e_este(e, f['presa']) else c['presa_outros']      # (a Presa Jurada) contra ela, e contra quem não é ela
     return v
 
 
@@ -678,7 +689,7 @@ def luta_dano(S, a, e, w):
     """o dano fixo da classe no grupo TÉCNICA (o teto da raridade; contra a presa jurada, o número dela)"""
     c = a['classe']; d = c.get('dano', 0.0)
     if c.get('dano_propria') and (w or {}).get('propria'): d += c['dano_propria']
-    if c.get('presa') and a.get('presa') == e.get('nome'): d += c['presa']
+    if c.get('presa') and a.get('presa') and _e_este(e, a['presa']): d += c['presa']
     return d
 
 

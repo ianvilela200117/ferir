@@ -1589,7 +1589,7 @@ def _presa(E, pid, k, n, alvo=None, morreu=None, **x):
     if a and _dia(E) - (m.get('presa_dia') or -99) < n['troca_dias']: _nada(f"{_nome(k)}: {n['presas']} presa por vez, e a de agora é {a}: troca-se no Dia {m['presa_dia'] + n['troca_dias']}, ou quando ela morrer")
     esp = _especie(alvo); nome = esp or alvo
     _est().aplica(E, 'mestre', [['pessoa', pid, 'marca.presa', 'poe', nome], ['pessoa', pid, 'marca.presa_dia', 'poe', _dia(E)]], onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} jura a presa: {alvo}")
-    return [f"a presa jurada: {alvo} ({n['vale_para']}). Contra ela: +{_pct(n['dano'] - 1)} de dano" + (f", {_mais(n['acerto'])} no acerto" if n['acerto'] else '') + f", {_mais(n['rastro'])} no rastro" + (', e o tiro nela não vê cobertura' if n['ignora_cobertura'] else '') + '. Contra os outros, −2 no acerto.']
+    return [f"a presa jurada: {alvo} ({n['vale_para']}). Contra ela: +{_pct(n['dano'] - 1)} de dano" + (f", {_mais(n['acerto'])} no acerto" if n['acerto'] else '') + f", {_mais(n['rastro'])} no rastro" + (', e o tiro nela não vê cobertura' if n['ignora_cobertura'] else '') + f". Contra os outros, {_mais(n['acerto_fora'])} no acerto."]
 
 
 @unica.faz('marca_ser')
@@ -2232,6 +2232,81 @@ def _oleo(E, pid, k, n, alvo=None, frasco=None, **x):
 def _limalha(E, p, n, oficio=None, c=None, **x):
     """a única do feito torto usada hoje: a obra que fecha hoje ganha prumo (uma vez por dia; na Plena, cada obra)"""
     m = p.get('marca') or {}; return 0 if c is None or m.get('unica_dia') != _dia(E) or (n['usos'] and n['por'] != 'uso' and m.get('limalha_dia') == _dia(E)) else n['prumo']
+
+# ================================================================ NA LUTA: o que a peça marcada e o corpo marcado levam (quem não tem marca luta dado por dado como antes) ================================================================
+def leva_a_luta(E, pid, d, p):
+    """(estado.lutador) a presa jurada, as flechas de coruja, e a parte que a Marca não deixa vestir"""
+    m = p.get('marca') or {}; c = m.get('coruja'); s = m.get('marca_ser')
+    if m.get('presa'): d['presa'] = m['presa']
+    if isinstance(c, dict) and c.get('n', 0) > 0 and c.get('ate', 0) >= _dia(E): d['coruja'] = dict(c)
+    x = _tem(E, pid, 'marca_ser') if isinstance(s, dict) and s.get('parte') else None
+    if x and x[2].get('parte_nua'):
+        for a in d['equip']['armaduras']:
+            if s['parte'] in (a.get('cobre') or ()): a['cobre'] = [y for y in a['cobre'] if y != s['parte']]
+        d['equip']['armaduras'] = [a for a in d['equip']['armaduras'] if a.get('cobre') != []]
+
+
+def ficha(F, p, eq):
+    """(pessoas.ficha) o que as peças ensinam ao corpo: o couro fervido (o fogo, o veneno, o feitiço mordem menos), o ferro frio (a Firmeza). E as flechas de coruja"""
+    ms = {}; fr = 0
+    for it in [x for x in (eq.get('arma'), eq.get('arma2'), eq.get('escudo')) if x] + [x for x in eq.get('armaduras') or [] if x]:
+        for k, r in (it.get('unicas') or {}).items():
+            if k == 'couro_fervido' and it['dur'][0] > 0:
+                for z in r['males']: ms[z] = max(ms.get(z, 0), r['resiste'])
+            if k == 'forja_fria' and it['dur'][0] > 0: fr = max(fr, r.get('resist') or 0)
+    if ms: F['males'] = ms
+    if fr: F['firmeza_fria'] = fr
+    if p.get('coruja'): F['coruja'] = dict(p['coruja'])
+
+
+def na_arma(it, w):
+    """(pessoas._arma) a marca que a arma traz: o fio assentado, o óleo do altar, o dente na liga, o ferro frio, a dose com dono"""
+    u = it.get('unicas') or {}; un = {}
+    if 'fio_assentado' in u: un['fio'] = [u['fio_assentado']['dano'] - 1, u['fio_assentado'].get('sangra')]
+    if 'oleo_do_altar' in u: un['oleo'] = [u['oleo_do_altar']['golpes'], u['oleo_do_altar']['dano']]
+    if 'dente_na_liga' in u: un['dente'] = [u['dente_na_liga']['especie'], u['dente_na_liga']['acerto']]
+    if 'forja_fria' in u: w['magica'] = True; un.update(dict(fria=1) if u['forja_fria'].get('gasta_menos') else {})
+    if isinstance(it.get('veneno'), dict) and it['veneno'].get('dono'): un['dono'] = {k: it['veneno'].get(k) for k in ('dono', 'vezes', 'sem_gosto')}
+    if un: w['un'] = un
+
+
+def _maldito(e): return 'sem vida' in (e.get('tracos') or ()) or 'imaterial' in (e.get('tracos') or ()) or bool(e.get('maldito'))
+def golpe_acerto(f, w, e): u = (w or {}).get('un') or {}; import classe; return (u['dente'][1] if u.get('dente') and e is not None and classe._e_este(e, u['dente'][0]) else 0) + (f['coruja']['acerto'] if f.get('coruja') and (w or {}).get('distancia') and not w.get('area') else 0)      # (luta._fixo)
+def golpe_pecas(e, w): u = w['un']; return (u['fio'][0] if u.get('fio') else 0) + (u['oleo'][1] if u.get('oleo') and u['oleo'][0] > 0 and _maldito(e) else 0)      # (luta._pilha) no grupo PEÇAS
+
+
+def tirou(S, a, e, w):
+    """(luta._golpe, com o dado já rolado) a flecha de coruja voou: gasta-se, e quem a leva não reage nesta rodada"""
+    c = a['coruja']; c['n'] -= 1; a['coruja_foi'] = a.get('coruja_foi', 0) + 1
+    if c.get('sem_reacao'): e['reac'] = 0
+    if c['n'] <= 0: a.pop('coruja')
+
+
+def golpe_feriu(S, a, e, w, dano, abriu):
+    """(luta._golpe, depois do dano) o óleo do altar se gasta no que morde; na Plena, a primeira ferida que o fio assentado abre também sangra"""
+    import luta
+    u = w['un']
+    if u.get('oleo') and u['oleo'][0] > 0 and _maldito(e): u['oleo'][0] -= 1
+    if abriu and u.get('fio') and u['fio'][1] and e['estado'] == 'pe' and not luta.tem(e, 'sem vida'): q, r = u['fio'][1]; u['fio'][1] = None; luta._filete(S, e, max(1, int(dano * q)), r, f"fio:{a['nome']}"); luta.diz(S, f"    o fio assentado abre sangue em {e['nome']}")
+
+
+def morde(e, mal, q):
+    """o que este mal tira de quem veste o couro que aprendeu"""
+    r = (e.get('males') or {}).get(mal, 0); return max(1, int(q * (1 - r))) if r and q > 0 else q
+
+
+def da_luta(E, S, f, pid):
+    """(ato.luta_fecha) a luta gastou: o fio assentado, os golpes do óleo, as flechas de coruja; e o feito torto que usou a única dele hoje"""
+    ef = []
+    for w in (f.get('arma'), f.get('arma2')):
+        u = (w or {}).get('un') or {}; it = S['itens'].get(w['item']) if u else None; iid = (it or {}).get('id')
+        if iid not in E['itens']['itens'] or w['item'] not in S['usadas']: continue
+        un = E['itens']['itens'][iid].get('unicas') or {}
+        if u.get('fio') and un.get('fio_assentado'): ef.append(['item', iid, 'unica.fio_assentado', 'poe', None])
+        if u.get('oleo') and un.get('oleo_do_altar') and u['oleo'][0] != un['oleo_do_altar']['golpes']: ef.append(['item', iid, 'unica.oleo_do_altar', 'poe', dict(un['oleo_do_altar'], golpes=u['oleo'][0]) if u['oleo'][0] > 0 else None])
+    if f.get('coruja_foi'): c = _p(E, pid)['marca']['coruja']; ef.append(['pessoa', pid, 'marca.coruja', 'poe', dict(c, n=c['n'] - f['coruja_foi']) if c['n'] > f['coruja_foi'] else None])
+    return ef
+
 
 # ---------- a virada do dia: o que tinha prazo, vence ----------
 def virada(E):
