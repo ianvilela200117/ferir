@@ -443,8 +443,11 @@ def _as_escolhas(n):
 
 def _peso_e_obra(n):
     """Q5 O PESO NÃO MEXE NA OBRA: com o tabelas.PESO_NOVO ligado e desligado, a conta da obra de quatro partes é a mesma; e nas obras que seguem no teste de passar (o ajuste, o encanto, a
-    alquimia), o dado de verdade soma exatamente a conta que a mesa mostrou, sem dado de atributo"""
-    import encanto, alquimia
+    alquimia), o dado de verdade soma exatamente a conta que a mesa mostrou, sem dado de atributo. (A junção, Dia 310) A Inteligência da leva entra pela régua da bancada (÷ 10), e a frase do
+    fim diz todas as parcelas: a Inteligência, a árvore e o povo (o gnomo soma no encanto, o meio-orc tira)"""
+    import encanto, alquimia, povos, re
+    def fecha(txt):                                         # as parcelas escritas depois de "(o +N:" somam N?
+        m = re.search(r'\(o \+(\d+): ([^)]*)\)', txt); return bool(m) and int(m[1]) == sum(int(x.replace('−', '-')) for x in re.findall(r'−?\d+', m[2]))
     ruins = []; contas = {}; era = T.PESO_NOVO
     try:
         for liga in (False, True):
@@ -456,8 +459,18 @@ def _peso_e_obra(n):
                 estado.aplica(E, 'gera', [['pessoa', 'eu', f'maestria.{of}', 'poe', 2], ['lugar', 'vila', 'runas', 'poe', 1]], onde='vila', texto='a bancada da prova'); peca = oficio.molde('amuleto', 0, 'Amuleto de prova'); c = oficio.conta(E, 'eu', 0, of)
                 r = obra_de(E, peca)['rolagem']
                 if r['bonus'] + r['mais'] + r['pena'] != c['soma'] or r.get('d4'): ruins.append((liga, of, r['bonus'], r['mais'], c['soma']))
+            for pv in ('gnomo', 'meio-orc'):                # o povo de quem encanta, na conta e na frase
+                E['gente']['eu']['povo'] = pv; c = oficio.conta(E, 'eu', 0, 'encanto'); d = oficio.diz_conta(c); R = obra_de(E, oficio.molde('amuleto', 0, 'Amuleto de prova')); v = povos.mod(E['gente']['eu'], 'encanto')
+                if not v or c['povo'] != v or f"{'+' if v > 0 else '−'} o povo {abs(v)}" not in d or not fecha(R['texto']) or f"o povo {'−' if v < 0 else ''}{abs(v)}" not in R['texto']: ruins.append((liga, pv, d, R['texto'][-240:]))
+            E['gente']['eu'].pop('povo'); intel = []
+            for it_ in (50, 85, 30):                        # a leva: a Inteligência pela régua da bancada, a mesma com o peso ligado e desligado
+                E['gente']['eu']['atributos']['Inteligência'] = it_; mat = alquimia.materia_leva('cura', 0)
+                estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.alquimia', 'poe', 2], ['lugar', 'vila', 'botica', 'poe', 1]] + [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in mat.items()], onde='vila', texto='a botica da prova')
+                c = oficio.conta(E, 'eu', 0, 'alquimia'); intel.append(c['intel']); R = alquimia.fazer(E, 'eu', 'cura', 0); r = R['rolagem']
+                if r['bonus'] + r['mais'] != c['soma'] - c['pena'] or r.get('d4') or not fecha(R['texto']): ruins.append((liga, 'leva', it_, r['bonus'], r['mais'], c['soma'], R['texto'][-240:]))
+            if intel != [0, 3, -2]: ruins.append((liga, 'a Inteligência na leva', intel))
     finally: T.PESO_NOVO = era
-    return ('Q5 O PESO NÃO MEXE NA OBRA: ligado ou desligado, a conta da obra de quatro partes é a mesma, e no ajuste e no encanto (o teste de passar) o dado soma a conta que a mesa mostrou (o ajuste, pela média da Força e da Agilidade)',
+    return ('Q5 O PESO NÃO MEXE NA OBRA: ligado ou desligado, a conta da obra de quatro partes é a mesma, e no ajuste, no encanto e na leva (o teste de passar) o dado soma a conta que a mesa mostrou (o ajuste, pela média da Força e da Agilidade; a leva, com a Inteligência pela régua da bancada), e a frase do fim diz todas as parcelas, a do povo também',
             f"as somas do Treinado de build, da matéria Comum ao núcleo Lendário: {contas[False]} sem o peso, {contas[True]} com ele; {len(ruins)} contas que não batem" + (f' ({ruins[:3]})' if ruins else ''), contas[False] == contas[True] and not ruins)
 
 

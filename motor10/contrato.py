@@ -308,8 +308,8 @@ def efeitos_coletores(E):
         for k, q in E['gente'].items():
             if q['estado'] != 'vivo' or q.get('jogador') or q.get('rival') or k in ja or q.get('papel') in C.CONTRATO_NAO or _mao(q, 'coleta') < 2 or talento.teto(q, 'coleta') < C.COLETOR_MAO: continue
             d = _perto(E, q['lugar'], bem)
-            if d: ops.append((q.get('papel') != papel, d, -q['atributos'][at], k))
-        for _, _, _, k in sorted(ops)[:quantos]:
+            if d: ops.append((_mao(q, 'coleta') < C.COLETOR_MAO, q.get('papel') != papel, d, -q['atributos'][at], k))      # quem já é Treinado vem primeiro: ele conta, e a segunda entrada não acha o que fazer
+        for *_, k in sorted(ops)[:quantos]:
             q = E['gente'][k]; ja.add(k)
             if _mao(q, 'coleta') >= C.COLETOR_MAO: continue
             bl = talento.pede(q, 'coleta', K.COLETA_BLOCOS, C.COLETOR_MAO) or K.COLETA_BLOCOS[C.COLETOR_MAO]
