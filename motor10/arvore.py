@@ -12,6 +12,7 @@ import sys
 import tabelas as T
 import tabelas_arvore as A
 import tabelas_talento as TT
+import tabelas_habilidades as TH
 
 
 # ---------- o índice dos nós ----------
@@ -22,6 +23,8 @@ def _indice():
             for d, ns in r['nos'].items():
                 for n in ns:
                     I[n['chave']] = dict(n, arvore=arv, ramo=ri, degrau=d, irmao=[x['chave'] for x in ns if x is not n], tipo='no')
+            for d, n in (r.get('artes') or {}).items():      # (a etapa 310) a Arte do degrau: um nó a mais, sem forquilha
+                I[n['chave']] = dict(n, arvore=arv, ramo=ri, degrau=d, irmao=[], tipo='no')
         s = a['selo']; I[s['chave']] = dict(s, arvore=arv, ramo=None, degrau='selo', irmao=[], tipo='selo')
     for c in A.CRUZAMENTOS:
         I[c['chave']] = dict(c, arvore=None, ramo=None, degrau='cruz', irmao=[], tipo='cruz')
@@ -78,11 +81,12 @@ def disponivel(p, arv=None):
 
 
 def degrau_no_ramo(p, arv, ri):
-    return max([NOS[k]['degrau'] for k in tem(p) if NOS[k]['arvore'] == arv and NOS[k]['ramo'] == ri] + [0])
+    """o degrau mais alto que a pessoa tem no ramo (a Arte não conta: é escolha, não troca; o ramo sobe pelos nós de sempre)"""
+    return max([NOS[k]['degrau'] for k in tem(p) if NOS[k]['arvore'] == arv and NOS[k]['ramo'] == ri and not NOS[k].get('arte')] + [0])
 
 
 def degrau_na_arvore(p, arv):
-    return max([NOS[k]['degrau'] for k in tem(p) if NOS[k]['arvore'] == arv and isinstance(NOS[k]['degrau'], int)] + [0])
+    return max([NOS[k]['degrau'] for k in tem(p) if NOS[k]['arvore'] == arv and isinstance(NOS[k]['degrau'], int) and not NOS[k].get('arte')] + [0])
 
 
 def recusa(p, k):
@@ -231,6 +235,9 @@ def ver_arvore(p, arv):
                 marca = '■' if n['chave'] in t else ('✗' if any(x['chave'] in t for x in ns if x is not n) else '□')
                 fq = (' ou' if j == 0 and len(ns) > 1 else '') if len(ns) > 1 else ''
                 L.append(f"    {marca} {ROMANO[d]:>3} {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}]: {_ef_diz(n)}{fq}")
+            if d in (r.get('artes') or {}):                  # (a etapa 310) a Arte do degrau: a mais, sem forquilha
+                n = r['artes'][d]; h = TH.ARTES[n['ef'][0][1]]
+                L.append(f"    {'■' if n['chave'] in t else '□'} {ROMANO[d]:>3} ARTE {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}; paga {TH.arte_custo_diz(h)}]: {h['faz']} (nasce {TH.GRAUS[A.GRAU_DO_DEGRAU[d]]}; ocupa vaga)")
     s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s)}")
     cz = [c for c in A.CRUZAMENTOS if arv in c['arvores']]
     if cz: L.append('  cruzamentos: ' + ' · '.join(f"{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c)}" for c in cz))

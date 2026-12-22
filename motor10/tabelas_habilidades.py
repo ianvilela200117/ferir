@@ -106,7 +106,7 @@ FERRO_CANSA = 1             # o Ferro em Brasa dói: +1 de cansaço em quem o le
 FERRO_LEVE_DIAS = 1         # fora da luta (1 bloco), a ferida leve sara com 1 dia de repouso; no Grão-Mestre, a grave com 3
 FERRO_GRAVE_DIAS = 3
 
-# ---------- O CATÁLOGO (52) ----------
+# ---------- O CATÁLOGO (52, e as 24 Artes) ----------
 # chave: nome (à mesa), campo, tipo, ritmo, custo, caminho, teto, origens (as letras do contrato), armas (as famílias em que vale; None: todas), ordem (a palavra do `fazer`),
 # g (os números por grau, I·Ap·Ad·P·M·GM), medido (os pontos de vitória do contrato por grau, ou None), mede ('m' medido, 'c' conta, 'd' desenho; 'remede': a HB1 remede pelas regras
 # de P2 e P3), cena (onde o banco a mede), licao (o gatilho da lição), faz (a frase).
@@ -273,6 +273,119 @@ HABILIDADES = {
                        g=dict(menos=(1, 1, 1, 1, 2, 2)), medido=None, mede='d', cena='mago contra mago', faz='o primeiro feitiço de cada luta custa menos Mana'),
 }
 
+# ---------- AS ARTES (a etapa 310, a parte 8; as respostas 6c e 8b do jogador): A MAGIA DO GUERREIRO ----------
+# Cada Arte é UMA LINHA desta tabela, lida por um executor só (habilidade.arte_faz). Uma PEQUENA (degrau II da árvore, paga fôlego) e uma GRANDE (degrau IV, paga Mana) em cada ramo
+# das quatro árvores de arma. A arma na mão é o foco: a Arte só sai com a arma da família dela.
+#   arvore, ramo (0 a 2, na ordem do tabelas_arvore) · porte · alvo: um · colados · volta (todos a `alc` casas) · linha (do lado do alvo, até `alc` casas) · casa (a casa dita, amigo e
+#   inimigo) · si (em si, até o próximo turno) · alc: None (o da arma), '+N' (o da arma e mais N) ou as casas · folego (além do que a arma cobra) ou mana (não volta na luta)
+#   acoes: 0 (sem ação) · 1 · 2 (o turno) · 'resto' (o que sobra do turno; e quem a faz espera, com a Defesa de quem se resguarda)
+#   contra (só na grande): defesa (inteira) · area (sem escudo nem arma) · firmeza
+#   g, por grau (I·Ap·Ad·P·M·GM): acerto · dano (× o golpe da arma; acima de 1 entra na TÉCNICA, até +40%) · dado (a grande: a conta do feitiço, com a arma no lugar do foco) ·
+#   golpes · alvos (o máximo) · queima e sangra ((a fração do dano, as rodadas)) · pernas e cabeca (a carga) · puxa, afasta, recua, anda (casas) · defesa · derruba · tonteia (ações
+#   perdidas) · turno (tira o turno inteiro, com os freios) · prende (turnos) · segura (quem entra e leva o golpe fica fora)
+ARTE_GRANDE_RESERVA = 0     # a Mana que o robô guarda ao soltar a Arte grande
+ARTE_ROBO_FOLEGO = 2        # o fôlego que o robô guarda ao soltar a Arte pequena
+_G6 = lambda x: (x,) * 6
+ARTES = {
+    # ---- o FIO ----
+    'corte_brasa': dict(nome='o Corte de Brasa', arvore='fio', ramo=0, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o duelo de espada',
+                        g=dict(acerto=(1, 1, 2, 2, 3, 3), dano=_G6(1.0), queima=((.30, 3), (.30, 3), (.35, 3), (.40, 3), (.45, 3), (.50, 3))),
+                        faz='o golpe que fere deixa um filete de fogo: queima por 3 rodadas (ata-se como um corte; a água o apaga)'),
+    'lamina_vento': dict(nome='a Lâmina de Vento', arvore='fio', ramo=0, porte='grande', alvo='um', alc=3, mana=4, acoes=2, contra='defesa', voa=True, cena='o duelo de espada',
+                         g=dict(acerto=(0, 0, 0, 0, 0, 1), dado=('1d8', '1d10', '1d12', '2d6', '2d8', '2d10')),
+                         faz='o corte que voa: fere um inimigo a até 3 casas, e só o amuleto (ou parte da armadura) guarda dele'),
+    'passo_fantasma': dict(nome='o Passo Fantasma', arvore='fio', ramo=1, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o duelo de espada',
+                           g=dict(acerto=(2, 2, 3, 4, 4, 5), dano=(1.15, 1.15, 1.2, 1.3, 1.35, 1.4), recua=(3, 3, 3, 3, 3, 4)),
+                           faz='golpeia e recua sem dar abertura: ninguém o golpeia no recuo, e quem o quer tem de andar'),
+    'danca_laminas': dict(nome='a Dança das Lâminas', arvore='fio', ramo=1, porte='grande', alvo='um', alc=None, mana=4, acoes=2, contra='defesa', cena='o duelo de espada',
+                          g=dict(acerto=(0, 0, 0, 0, 1, 1), dado=('1d4', '1d6', '1d6', '1d8', '1d8', '1d8'), golpes=(2, 2, 2, 2, 2, 3)),
+                          faz='dois golpes de luz no turno (três no Grão-Mestre); se o primeiro derruba, o outro vai no próximo ao alcance'),
+    'arco_aco': dict(nome='o Arco de Aço', arvore='fio', ramo=2, porte='pequena', alvo='colados', alc=1, folego=1, acoes=1, cena='um contra quatro mais fracos',
+                     g=dict(acerto=(-1, -1, 0, 0, 0, 1), dano=(.6, .65, .65, .7, .75, .8), alvos=(3, 3, 3, 4, 4, 5)),
+                     faz='um golpe só em todos os inimigos colados'),
+    'ciclone': dict(nome='o Ciclone', arvore='fio', ramo=2, porte='grande', alvo='colados', alc=1, mana=5, acoes=2, contra='area', cena='um contra quatro mais fracos',
+                    g=dict(acerto=_G6(0), dado=('1d4', '1d6', '1d6', '1d6', '1d8', '1d10'), alvos=(3, 3, 3, 4, 4, 6), sangra=((.10, 3), (.10, 3), (.12, 3), (.15, 3), (.20, 3), (.25, 3))),
+                    faz='gira e corta todos os colados (o escudo não apara), e cada um que ferir sangra por 3 rodadas'),
+    # ---- a HASTE ----
+    'estocada_longa': dict(nome='a Estocada Longa', arvore='haste', ramo=0, porte='pequena', alvo='um', alc='+1', folego=1, acoes=1, cena='a lança contra a espada',
+                           g=dict(acerto=(3, 3, 4, 4, 5, 5), dano=(1.25, 1.3, 1.3, 1.35, 1.4, 1.4)),
+                           faz='a haste vai uma casa além do alcance dela neste golpe'),
+    'lanca_luz': dict(nome='a Lança de Luz', arvore='haste', ramo=0, porte='grande', alvo='linha', alc=4, mana=4, acoes=2, contra='defesa', voa=True, cena='o duelo de lança',
+                      g=dict(acerto=(1, 1, 1, 1, 1, 2), dado=('1d10', '1d12', '1d12', '2d6', '2d8', '2d10'), alvos=_G6(4)),
+                      faz='perfura em linha: todos os inimigos do lado do alvo, até 4 casas (quem está na frente não cobre quem está atrás)'),
+    'gancho': dict(nome='o Gancho', arvore='haste', ramo=1, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o duelo de lança',
+                   g=dict(acerto=(3, 3, 3, 4, 4, 5), dano=(1.05, 1.05, 1.1, 1.15, 1.2, 1.25), pernas=(9, 10, 10, 11, 12, 14), puxa=_G6(1)),
+                   faz='puxa e derruba: quem está longe vem para junto, e o golpe que fere põe carga de pernas (a barra cheia o põe no chão)'),
+    'varrer_terra': dict(nome='o Varrer da Terra', arvore='haste', ramo=1, porte='grande', alvo='volta', alc=2, mana=4, acoes=2, contra='firmeza', cena='um contra quatro mais fracos',
+                         g=dict(dado=_G6('1d4'), acerto=(-2, -1, 0, 1, 2, 4), alvos=_G6(8), derruba=_G6(True)),
+                         faz='varre o chão: todo inimigo a até 2 casas que a Firmeza não segura leva a pancada e vai ao chão'),
+    'guarda_ponta': dict(nome='a Guarda de Ponta', arvore='haste', ramo=2, porte='pequena', alvo='si', alc=None, folego=1, acoes='resto', cena='um contra quatro que vêm de longe',
+                         g=dict(acerto=(1, 1, 2, 2, 3, 4), dano=(1.0, 1.0, 1.0, 1.1, 1.2, 1.3), ponta=_G6(True)),
+                         faz='até o próximo turno, cada inimigo que entrar no alcance leva o golpe (sem gastar a reação, seja qual for a arma dele)'),
+    'muro_pontas': dict(nome='o Muro de Pontas', arvore='haste', ramo=2, porte='grande', alvo='si', alc=None, mana=3, acoes='resto', contra='defesa', cena='um contra quatro que vêm de longe',
+                        g=dict(acerto=(0, 0, 1, 1, 2, 3), dado=('1d6', '1d6', '1d8', '1d8', '1d10', '1d12'), ponta=_G6(True), segura=_G6(True)),
+                        faz='até o próximo turno, cada inimigo que entrar no alcance leva a ponta de luz e, se ela o pega, fica do lado de fora'),
+    # ---- o PESO ----
+    'giro_malho': dict(nome='o Giro do Malho', arvore='peso', ramo=0, porte='pequena', alvo='colados', alc=1, folego=1, acoes=1, cena='um contra quatro mais fracos',
+                       g=dict(acerto=(-1, -1, 0, 0, 1, 1), dano=(.6, .6, .65, .65, .7, .8), alvos=(3, 3, 3, 4, 4, 5), afasta=_G6(1)),
+                       faz='o malho gira e abre a roda: bate em todos os colados, e quem ele fere recua 1 casa'),
+    'martelo_volta': dict(nome='o Martelo que Volta', arvore='peso', ramo=0, porte='grande', alvo='um', alc=5, mana=4, acoes=2, contra='defesa', voa=True, cena='o duelo de martelo',
+                          g=dict(acerto=(0, 0, 0, 0, 0, 1), dado=('1d8', '1d10', '1d10', '1d12', '2d8', '2d10'), cabeca=(3, 3, 4, 4, 5, 6)),
+                          faz='arremessa a arma a até 5 casas, e ela volta à mão: fere e enche a carga de cabeça'),
+    'empurrao': dict(nome='o Empurrão', arvore='peso', ramo=1, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o duelo de martelo',
+                     g=dict(acerto=(3, 3, 3, 4, 4, 5), dano=(1.15, 1.15, 1.2, 1.3, 1.35, 1.4), afasta=_G6(2)),
+                     faz='o golpe que fere joga o alvo 2 casas para trás (não quem é maior, nem quem está firme)'),
+    'trovao_malho': dict(nome='o Trovão do Malho', arvore='peso', ramo=1, porte='grande', alvo='colados', alc=1, mana=4, acoes=2, contra='firmeza', cena='um contra quatro mais fracos',
+                         g=dict(dado=_G6('1d4'), acerto=(-1, 0, 1, 2, 2, 3), alvos=_G6(6), tonteia=(1, 1, 1, 1, 1, 1), turno=(False, False, False, False, True, True)),
+                         faz='o malho no chão troveja: cada colado que a Firmeza não segura leva a pancada e perde 1 ação (do Mestre em diante, o turno inteiro)'),
+    'pele_ferro': dict(nome='a Pele de Ferro', arvore='peso', ramo=2, porte='pequena', alvo='si', alc=None, folego=1, acoes=0, cena='um contra quatro mais fracos',
+                       g=dict(defesa=(2, 3, 4, 5, 6, 7)),
+                       faz='a Defesa sobe até o próximo turno (sem gastar ação; no teto de +8 com a Guarda)'),
+    'golpe_terra': dict(nome='o Golpe da Terra', arvore='peso', ramo=2, porte='grande', alvo='linha', alc=2, mana=4, acoes=2, contra='firmeza', cena='um contra quatro mais fracos',
+                        g=dict(acerto=(-1, 0, 1, 2, 3, 4), dado=('1d4', '1d4', '1d4', '1d4', '1d6', '1d6'), alvos=_G6(6), derruba=_G6(True)),
+                        faz='a onda corre 2 casas para um lado: quem a Firmeza não segura leva a pancada e vai ao chão'),
+    # ---- o TIRO ----
+    'tiro_firme': dict(nome='o Tiro Firme', arvore='tiro', ramo=0, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o duelo de arco',
+                       g=dict(acerto=(3, 4, 5, 6, 7, 8), dano=(1.0, 1.0, 1.1, 1.1, 1.2, 1.3), planta=_G6(True)),
+                       faz='o acerto sobe; gasta o movimento (só quem ainda não andou no turno; e, depois do tiro, não anda mais nele)'),
+    'tiro_certo': dict(nome='o Tiro que Não Erra', arvore='tiro', ramo=0, porte='grande', alvo='um', alc=None, mana=4, acoes=2, contra='firmeza', voa=True, cena='o duelo de arco',
+                       g=dict(acerto=(1, 2, 3, 4, 5, 6), dado=('2d6', '2d6', '2d6', '2d8', '2d8', '2d10')),
+                       faz='vai contra a Firmeza, não contra a Defesa: nem o escudo, nem a cobertura, nem quem está no caminho o param'),
+    'tiro_andando': dict(nome='o Tiro Andando', arvore='tiro', ramo=1, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o arco contra a espada que chega',
+                         g=dict(acerto=(-3, -2, -2, -1, 0, 2), dano=(.85, .85, .9, .95, 1.0, 1.1), anda=_G6(2)),
+                         faz='recua e atira na mesma ação, sem o golpe livre de quem estava colado e sem a pena de quem atira fugindo'),
+    'chuva_setas': dict(nome='a Chuva de Setas', arvore='tiro', ramo=1, porte='grande', alvo='casa', alc=None, mana=4, acoes=2, contra='area', voa=True, cena='o arqueiro no grupo',
+                        g=dict(acerto=(0, 0, 0, 0, 0, 2), dado=('1d4', '1d4', '1d6', '1d6', '1d8', '1d8'), alvos=(3, 3, 3, 4, 4, 4)),
+                        faz='as setas caem numa casa e ferem quem estiver nela, amigo ou inimigo (o escudo não apara)'),
+    'flecha_brasa': dict(nome='a Flecha de Brasa', arvore='tiro', ramo=2, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='o duelo de arco',
+                         g=dict(acerto=(0, 0, 0, 0, 1, 1), dano=_G6(1.0), queima=((.10, 4), (.12, 4), (.15, 4), (.20, 4), (.24, 4), (.28, 4))),
+                         faz='a flecha acesa: o tiro que fere queima por 4 rodadas'),
+    'flecha_prende': dict(nome='a Flecha que Prende', arvore='tiro', ramo=2, porte='grande', alvo='um', alc=6, mana=3, acoes=2, contra='firmeza', voa=True, cena='o arco contra a espada que chega',
+                          g=dict(acerto=(0, 1, 0, 2, 4, 6), prende=(1, 1, 2, 2, 2, 2)),
+                          faz='a raiz de luz: quem a Firmeza não segura fica PRESO e não anda, como no feitiço de prender'),
+}
+# a medida de cada Arte na cena dela (os pontos de vitória a mais, I·Ap·Ad·P·M·GM; o guerreiro de nível 50, mão de Mestre, tudo Raro; 1.500 lutas por casa, ±1,3 no duelo e ±1,8 nas outras cenas): para a conta
+# rápida e para a mesa (`habilidade.py ver`); a prova é a HB14
+ARTE_MEDIDO = dict(
+    corte_brasa=(0.5, 2.5, 4.1, 5.9, 10.2, 11.2), lamina_vento=(4.8, 8.2, 12.5, 12.8, 18.3, 23.9), passo_fantasma=(1.5, 0.1, 3.6, 8.4, 9.7, 11.3),
+    danca_laminas=(4.7, 6.9, 9.9, 15.5, 17.6, 25.4), arco_aco=(3.3, 2.1, 2.7, 12.9, 13.5, 18.7), ciclone=(10.3, 16.7, 16.9, 20.0, 25.8, 27.5),
+    estocada_longa=(0.8, -0.5, 4.3, 5.2, 6.2, 3.7), lanca_luz=(5.1, 10.0, 8.5, 9.6, 15.2, 19.9), gancho=(0.2, 1.9, 4.4, 5.3, 7.3, 11.1), varrer_terra=(21.7, 17.9, 21.5, 23.0, 25.3, 22.1),
+    guarda_ponta=(8.3, 12.5, 8.5, 9.4, 14.7, 13.3), muro_pontas=(15.9, 14.5, 17.9, 17.1, 18.5, 16.5), giro_malho=(0.3, 2.7, 3.5, 10.0, 16.4, 18.9),
+    martelo_volta=(4.1, 5.8, 7.9, 11.1, 15.5, 23.2), empurrao=(1.6, 2.7, 1.7, 2.8, 7.1, 6.7), trovao_malho=(16.5, 16.8, 17.7, 20.8, 23.9, 23.7), pele_ferro=(1.7, 7.6, 9.8, 8.9, 13.0, 15.5),
+    golpe_terra=(17.3, 20.3, 16.2, 21.3, 24.7, 27.1), tiro_firme=(-0.8, 1.9, 4.3, 5.5, 7.1, 12.9), tiro_certo=(3.0, 2.7, 3.9, 15.2, 14.3, 19.9),
+    tiro_andando=(11.3, 13.9, 14.0, 11.5, 15.4, 22.3), chuva_setas=(5.2, 8.9, 19.8, 15.0, 25.7, 28.1), flecha_brasa=(0.9, 2.5, 2.0, 4.1, 8.5, 6.6),
+    flecha_prende=(1.3, 0.3, 15.3, 21.5, 21.9, 24.6))
+ARTE_ARMAS = dict(fio=FIO, haste=HASTE, peso=PESO, tiro=TIRO)
+
+
+def arte_custo_diz(h): return (f"{h['folego']} de fôlego" + (' (além do da arma)' if h['alvo'] != 'si' else '') if h['porte'] == 'pequena' else f"{h['mana']} de Mana (não volta na luta)") + {0: ', sem ação', 1: ', 1 ação', 2: ', 2 ações', 'resto': ', o resto do turno'}[h['acoes']]
+
+
+for _k, _h in ARTES.items():    # a Arte é uma habilidade do catálogo como as outras (o grau, as marcas, a vaga, o mestre, a cópia), com `arte=True`
+    HABILIDADES[_k] = dict(nome=_h['nome'], campo='batalhar', tipo='arte', ritmo='mao', custo=arte_custo_diz(_h), caminho=_h['arvore'], teto='normal' if _h['porte'] == 'pequena' else 'forte',
+                           origens=('Me', 'Li', 'Lv', 'Lg') if _h['porte'] == 'pequena' else ('Me', 'Lv', 'Lg'), armas=ARTE_ARMAS[_h['arvore']], ordem=_h['nome'].split(' ', 1)[1].lower(),
+                           g=_h['g'], medido=ARTE_MEDIDO.get(_k), mede='m', cena=_h['cena'], arte=True, porte=_h['porte'], faz=_h['faz'])
+
 APELIDOS = {'roda': 'roda', 'roda do malho': 'roda', 'sanha': 'sanha', 'trunfo': 'trunfos', 'trunfos': 'trunfos', 'tranco': 'tranco', 'corte': 'corte_fundo', 'corte fundo': 'corte_fundo',
             'rasteira': 'rasteira', 'riposta': 'riposta', 'quebra': 'golpe_quebra', 'golpe de quebra': 'golpe_quebra', 'bigorna': 'bigorna', 'guarda de bigorna': 'bigorna', 'brado': 'brado',
             'teima': 'teima', 'varrida': 'varrida', 'manter': 'manter', 'mira': 'mira_firme', 'mira firme': 'mira_firme', 'voto': 'golpe_voto', 'golpe de voto': 'golpe_voto', 'rito': 'rito_veia',
@@ -280,6 +393,10 @@ APELIDOS = {'roda': 'roda', 'roda do malho': 'roda', 'sanha': 'sanha', 'trunfo':
             'vigilia': 'vigilia', 'vigília': 'vigilia', 'benzimento': 'benzimento', 'fio': 'fio_conversa', 'fio da conversa': 'fio_conversa', 'lingua': 'lingua', 'língua': 'lingua',
             'língua de feira': 'lingua', 'malho': 'malho_quente', 'malho quente': 'malho_quente', 'paciência': 'paciencia', 'têmpera': 'tempera_certa', 'tempera': 'tempera_certa',
             'corrente': 'corrente', 'mana curta': 'mana_curta', 'mão no rito': 'mao_rito', 'pé de lebre': 'pe_lebre', 'lebre': 'pe_lebre'}
+for _k, _h in ARTES.items():                               # o nome inteiro sem acento e sem o artigo ("lamina de vento", "corte de brasa"), e a palavra curta que só uma Arte tem
+    APELIDOS.setdefault(''.join(c for c in __import__('unicodedata').normalize('NFD', _h['nome'].split(' ', 1)[1].lower()) if __import__('unicodedata').category(c) != 'Mn'), _k)
+APELIDOS.update({'passo fantasma': 'passo_fantasma', 'estocada': 'estocada_longa', 'muro': 'muro_pontas', 'giro': 'giro_malho', 'trovão': 'trovao_malho', 'trovao': 'trovao_malho', 'pele': 'pele_ferro',
+                 'chuva': 'chuva_setas', 'arco': 'arco_aco', 'lança de luz': 'lanca_luz', 'dança': 'danca_laminas', 'danca': 'danca_laminas'})
 CAMPOS = ('batalhar', 'curar', 'convencer', 'trabalhar', 'copiar', 'mover', 'lançar')
 ACESAS = tuple(k for k, h in HABILIDADES.items() if h['tipo'] == 'acesa')          # a Roda, a Sanha, o Rito de Veia: uma acesa por vez
 DECLARADAS = tuple(k for k, h in HABILIDADES.items() if h['tipo'] == 'declarada')  # o Tranco, o Corte Fundo, a Rasteira: o primeiro golpe do turno
