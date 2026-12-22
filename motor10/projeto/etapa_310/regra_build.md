@@ -20,43 +20,43 @@ Medido (1000 lutas por linha, o humano de nível 5, o robô dos dois lados), con
 
 | Berço | Build | A arma | As duas técnicas | A classe | contra o berço de antes | contra o guarda de antes |
 | --- | --- | --- | --- | --- | --- | --- |
-| forja | a) **Quebra-Escudo** | martelo | Golpe de Quebra · Empurrão | Maceiro | 51% | 19% |
-|  | b) **Muralha** | martelo e escudo | Tranco de Luta (nó) · Pele de Ferro | Guarda-Linha | 60% | 38% |
-|  | c) **Ferreiro de Batalha** | malho, de duas mãos | Tranco de Luta (nó) · Giro do Malho | Malhador | 63% | 26% |
-| caça | a) **Tocaia** | arco, com uma adaga de reserva | Mira Firme (nó) · Pé de Lebre | Mateiro | 49% | 42% |
-|  | b) **Seta Ligeira** | arco, com uma adaga de reserva | Tiro Andando · Flecha de Brasa | Seteiro | 51% | 41% |
-|  | c) **Espera de Javali** | lança e escudo | Guarda de Ponta · Gancho | Curtidor | 53% | 43% |
-| guarda | a) **Muro de Espada** | espada e escudo, em malha | Corte Fundo (nó) · Riposta | Guarda-Linha | 54% | 54% |
-|  | b) **Alabarda da Ronda** | alabarda, de duas mãos, em malha e elmo | Guarda de Ponta · Estocada Longa | Piqueiro | 57% | 56% |
-|  | c) **Maça da Ronda** | maça e escudo, em malha | Guarda de Bigorna (nó) · Golpe de Quebra | Maceiro | 62% | 59% |
-| mercador | a) **Faca de Balcão** | adaga | Passo Fantasma · Guarda de Bigorna | Tropeiro | 59% | 12% |
-|  | b) **Espada de Escolta** | espada | Corte Fundo (nó) · Arco de Aço | Pelejador | 51% | 11% |
-|  | c) **Cobrador** | maça | Golpe de Quebra · Empurrão | Maceiro | 62% | 14% |
-| templo | a) **Mão que Fecha** | maça | Mão que Estanca (nó) · Guarda de Bigorna (nó) | Erveiro | 53% | 16% |
-|  | b) **Martelo do Altar** | maça e símbolo da fé | Golpe de Voto (nó) · Empurrão | Benzedor | 59% | 16% |
-|  | c) **Porta do Santuário** | lança e escudo | Manter à Distância (nó) · Guarda de Ponta | Guarda-Linha | 55% | 21% |
-| nobre | a) **Duelista da Casa** | espada Incomum (a da família) e escudo, em malha | Corte Fundo (nó) · Passo Fantasma | Pelejador | 50% | 89% |
-|  | b) **Montante da Casa** | montante Incomum (o da família), de duas mãos, em malha e elmo | Riposta · Passo Fantasma | Esgrimeiro | 47% | 88% |
-|  | c) **Lança de Torneio** | lança Incomum (a da família) e escudo, em malha | Manter à Distância (nó) · Estocada Longa | Lanceiro | 64% | 92% |
-| torre | a) **Voz da Torre** | cajado e magia | Mana Curta (nó) · Pé de Lebre | Conjurador | 54% | 51% |
-|  | b) **Riscador da Torre** | cajado e magia | Corrente (nó) · Pé de Lebre | Riscador | 58% | 52% |
-|  | c) **Lâmina e Faísca** | adaga e varinha | Corrente (nó) · Passo Fantasma | Guarda-Linha | 56% | 49% |
-| bruxa | a) **Sangue Pago** | talismã, magia e adaga | Rito de Veia (nó) · Mana Curta (nó) | Selador | 56% | 46% |
-|  | b) **Erva Ruim** (de ofício) | talismã, magia e adaga | Mana Curta (nó) · Pé de Lebre | Erveiro | 49% | 30% |
-|  | c) **Faca da Encruzilhada** | adaga e talismã | Rito de Veia (nó) · Passo Fantasma | Gumeiro | 51% | 39% |
-| druida | a) **Casca e Espinho** | cajado e magia | Guarda de Bigorna · Pé de Lebre | Silvano | 60% | 43% |
-|  | b) **Flecha do Ermo** | arco | Tiro Firme · Pé de Lebre | Seteiro | 54% | 33% |
-|  | c) **Mão de Folha** | cajado e magia | Mão que Estanca (nó) · Corrente | Erveiro | 55% | 47% |
-| botica | a) **Faca e Frasco** (de ofício) | adaga | Corte Fundo (nó) · Pé de Lebre | Destilador | 51% | 9% |
-|  | b) **Flecha de Botica** | arco, com uma adaga de reserva | Flecha de Brasa · Tiro Firme | Seteiro | 55% | 21% |
-|  | c) **Foice Curta** | adaga | Passo Fantasma · Pé de Lebre | Erveiro | 49% | 10% |
-| rua | a) **Faca de Beco** | adaga | Corte Fundo (nó) · Passo Fantasma | Esgueiro | 55% | 10% |
-|  | b) **Flecha do Telhado** | arco, com uma adaga de reserva | Tiro Andando · Tiro Firme | Seteiro | 57% | 32% |
-|  | c) **Duelista de Taverna** | espada | Teima · Passo Fantasma | Pelejador | 51% | 15% |
+| forja | a) **Quebra-Escudo** | martelo | Golpe de Quebra · Empurrão | Maceiro | 49% | 14% |
+|  | b) **Muralha** | martelo e escudo | Tranco de Luta (nó) · Pele de Ferro | Guarda-Linha | 60% | 36% |
+|  | c) **Ferreiro de Batalha** | malho, de duas mãos | Tranco de Luta (nó) · Giro do Malho | Malhador | 63% | 25% |
+| caça | a) **Tocaia** | arco, com uma adaga de reserva | Mira Firme (nó) · Pé de Lebre | Mateiro | 54% | 39% |
+|  | b) **Seta Ligeira** | arco, com uma adaga de reserva | Tiro Andando · Flecha de Brasa | Seteiro | 56% | 40% |
+|  | c) **Espera de Javali** | lança e escudo | Guarda de Ponta · Gancho | Curtidor | 51% | 44% |
+| guarda | a) **Muro de Espada** | espada e escudo, em malha | Corte Fundo (nó) · Riposta | Guarda-Linha | 56% | 59% |
+|  | b) **Alabarda da Ronda** | alabarda, de duas mãos, em malha e elmo | Guarda de Ponta · Estocada Longa | Piqueiro | 59% | 59% |
+|  | c) **Maça da Ronda** | maça e escudo, em malha | Guarda de Bigorna (nó) · Golpe de Quebra | Maceiro | 54% | 60% |
+| mercador | a) **Faca de Balcão** | adaga | Passo Fantasma · Guarda de Bigorna | Tropeiro | 62% | 13% |
+|  | b) **Espada de Escolta** | espada | Corte Fundo (nó) · Arco de Aço | Pelejador | 48% | 11% |
+|  | c) **Cobrador** | maça | Golpe de Quebra · Empurrão | Maceiro | 59% | 14% |
+| templo | a) **Mão que Fecha** | maça | Mão que Estanca (nó) · Guarda de Bigorna (nó) | Erveiro | 57% | 18% |
+|  | b) **Martelo do Altar** | maça e símbolo da fé | Golpe de Voto (nó) · Empurrão | Benzedor | 52% | 15% |
+|  | c) **Porta do Santuário** | lança e escudo | Manter à Distância (nó) · Guarda de Ponta | Guarda-Linha | 59% | 25% |
+| nobre | a) **Duelista da Casa** | espada Incomum (a da família) e escudo, em malha | Corte Fundo (nó) · Passo Fantasma | Pelejador | 50% | 88% |
+|  | b) **Montante da Casa** | montante Incomum (o da família), de duas mãos, em malha e elmo | Riposta · Passo Fantasma | Esgrimeiro | 56% | 91% |
+|  | c) **Lança de Torneio** | lança Incomum (a da família) e escudo, em malha | Manter à Distância (nó) · Estocada Longa | Lanceiro | 66% | 92% |
+| torre | a) **Voz da Torre** | cajado e magia | Mana Curta (nó) · Pé de Lebre | Conjurador | 57% | 54% |
+|  | b) **Riscador da Torre** | cajado e magia | Corrente (nó) · Pé de Lebre | Riscador | 55% | 49% |
+|  | c) **Lâmina e Faísca** | adaga e varinha | Corrente (nó) · Passo Fantasma | Guarda-Linha | 53% | 45% |
+| bruxa | a) **Sangue Pago** | talismã, magia e adaga | Rito de Veia (nó) · Mana Curta (nó) | Selador | 62% | 44% |
+|  | b) **Erva Ruim** (de ofício) | talismã, magia e adaga | Mana Curta (nó) · Pé de Lebre | Erveiro | 50% | 33% |
+|  | c) **Faca da Encruzilhada** | adaga e talismã | Rito de Veia (nó) · Passo Fantasma | Gumeiro | 53% | 40% |
+| druida | a) **Casca e Espinho** | cajado e magia | Guarda de Bigorna · Pé de Lebre | Silvano | 60% | 57% |
+|  | b) **Flecha do Ermo** | arco | Tiro Firme · Pé de Lebre | Seteiro | 58% | 36% |
+|  | c) **Mão de Folha** | cajado e magia | Mão que Estanca (nó) · Corrente | Erveiro | 55% | 49% |
+| botica | a) **Faca e Frasco** (de ofício) | adaga | Corte Fundo (nó) · Pé de Lebre | Destilador | 54% | 6% |
+|  | b) **Flecha de Botica** | arco, com uma adaga de reserva | Flecha de Brasa · Tiro Firme | Seteiro | 58% | 24% |
+|  | c) **Foice Curta** | adaga | Passo Fantasma · Pé de Lebre | Erveiro | 55% | 10% |
+| rua | a) **Faca de Beco** | adaga | Corte Fundo (nó) · Passo Fantasma | Esgueiro | 60% | 16% |
+|  | b) **Flecha do Telhado** | arco, com uma adaga de reserva | Tiro Andando · Tiro Firme | Seteiro | 56% | 31% |
+|  | c) **Duelista de Taverna** | espada | Teima · Passo Fantasma | Pelejador | 48% | 17% |
 
 As faixas, escritas antes de medir: contra o berço de antes, a de luta de 50 a 72%, a de ofício de 30 a 72%; contra o guarda de antes, até 75%. A última não servia para a casa nobre, que com a arma Incomum da família já vencia o guarda de antes em 86 a 90%: para ela a conta é "no máximo 7 pontos acima do que já fazia". O item segue decidindo: a build dá de 0 a 14 pontos no berço dela; a arma da família dá 40.
 
-No piso da faixa, e dito sem enfeite: a Tocaia, o Montante da Casa e a Foice Curta empatam com o berço de antes (de 47 a 52%, conforme a rodada). As duas técnicas delas trocam o jeito de lutar, não a conta do duelo: o Montante paga o escudo, e a Tocaia e a Foice Curta gastam vaga no Pé de Lebre, que serve para sair vivo.
+No piso da faixa, e dito sem enfeite (a medida da junção, com as únicas já na luta; 600 lutas por linha, ±4 de ruído): o Quebra-Escudo, a Espada de Escolta, o Duelista da Casa, o Montante da Casa, o Duelista de Taverna e a Erva Ruim (esta, de ofício) ficam perto do empate com o berço de antes (de 46 a 56%, conforme a rodada). As duas técnicas delas trocam o jeito de lutar, não a conta do duelo: o Montante e a Espada de Escolta pagam o escudo, o Quebra-Escudo só rende contra quem veste ferro, e quem gasta vaga no Pé de Lebre ou no Passo Fantasma compra a saída com vida, que o duelo de robô não mede. A tabela acima é a dessa medida. A palavra do berço sobre a força na luta (forte, no meio, abaixo do meio, fraco) também é a dela: o druida, que com as únicas mede de 45 a 47% contra o guarda, passou a "no meio".
 
 ### 27.2 As perguntas e a criação reaberta (entra depois da 27.1)
 
