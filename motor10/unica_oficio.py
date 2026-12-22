@@ -381,7 +381,7 @@ def _gole(E, pid, n): return max(1, math.ceil(-n['pv'] * _est().pv_max(_p(E, pid
 def _aguenta(E, pid, n): return _p(E, pid)['pv'] - _gole(E, pid, n) >= 1
 
 
-def _sangue(E, pid, n, k):
+def _sangue_preso(E, pid, n, k):
     """os efeitos do PV que é preço e NÃO VOLTA por uns dias (pv_dias): o PV máximo fica menor até lá (marca.pv_preso; o estado.pv_max lê)"""
     q = _gole(E, pid, n); ant = [x for x in (_p(E, pid).get('marca') or {}).get('pv_preso') or []]
     if not _aguenta(E, pid, n): _nada(f"{_nome(k)}: pede {q} de PV, e o preço não pode matar ({_nm(E, pid)} tem {_p(E, pid)['pv']})")
@@ -395,7 +395,7 @@ def _sede(E, pid, k, n, alvo=None, parte=None, dados=None, **x):
         o, c, r = dados; g = o.get('goles', 0); sem = ('pv',) if n['divida_no_terceiro'] and g >= 2 else ('pv', 'divida'); ctx = dict(alvo=o['id'], sem=sem)
         if unica.pode(E, pid, k, **ctx) or not _aguenta(E, pid, n): return []
         if _somado(conta_obra(E, pid, o.get('un') or {}, o['oficio'], o['cat'], o['peca'], o.get('quarto'), o.get('capricho'), o['lugar'])) + (g + 1) * n['soma_parte'] > SOMA_OBRA: return []      # (o limite das únicas numa obra)
-        faz = lambda r0, q: (_troca(r0, q, None, n['soma_parte'], nota='o ferro bebeu'), _gasta(E, pid, k, **ctx) + _sangue(E, pid, n, k) + [['obra', o['id'], 'goles', 'poe', g + 1]])
+        faz = lambda r0, q: (_troca(r0, q, None, n['soma_parte'], nota='o ferro bebeu'), _gasta(E, pid, k, **ctx) + _sangue_preso(E, pid, n, k) + [['obra', o['id'], 'goles', 'poe', g + 1]])
         return [dict(parte=v['parte'], igual=i > 0, faz=(lambda r0, q=v['parte']: faz(r0, q)), saidas=[(1.0, _troca(r, v['parte'], None, n['soma_parte']))], ordem=f"oficio.py sede {o['id']} parte=PARTE",      # (a soma é a mesma em qualquer parte: a mesa a diz uma vez)
                      preco=f"+{n['soma_parte']} na parte que ele disser; {_pct(-n['pv'])} do PV máximo, que não volta por {n['pv_dias']} dias" + ('' if 'divida' in sem else f" e {n['divida']} de dívida")) for i, v in enumerate(r['partes'])]
     return _age_na_rubra(E, pid, alvo, k, parte or 'tecnica', f"{_p(E, pid)['nome']} sangra na bacia, e o ferro bebe")
@@ -810,7 +810,7 @@ def _forro(E, pid, k, n, obra=None, w=None, rec=None, nasce=None, **x):
     """uma tira da própria pele no forro: a MATÉRIA sobe, e a peça é só dele (volta, se lha tiram)"""
     if obra is not None:
         if obra['of'] != 'couro' or obra['peca']['tipo'] != 'armadura': _nada(f"{_nome(k)} é da armadura de couro, para ele mesmo")
-        obra['ef'] += _sangue(E, pid, n, k); return dict(diz='a pele dele no forro'), dict(sem=('pv',))      # (o PV sai uma vez só, no _sangue: não volta por uns dias)
+        obra['ef'] += _sangue_preso(E, pid, n, k); return dict(diz='a pele dele no forro'), dict(sem=('pv',))      # (o PV sai uma vez só, no _sangue_preso: não volta por uns dias)
     if w is not None: [_soma(w, q, k, n['soma_parte']) for q in n['parte']]; return
     if nasce:
         if nasce['it'] is None or not n['volta_ao_dono']: return ''
@@ -2487,7 +2487,7 @@ def _penhora(E, pid, k, n, alvo=None, cabe=None, outra=None, **x):
     import teste
     if cabe is not None: return unica.pode(E, pid, k, alvo=cabe['id'], sem=('pv', 'divida')) is None and _aguenta(E, pid, n) and bool(n['rola_de_novo'])
     o = outra[0] if outra else _falhada(E, pid, alvo, k, 'gravar'); r = copy.deepcopy(outra[1] if outra else o['dados'])
-    ef = _paga(E, pid, k, alvo=o['id'], sem=('pv', 'divida')) + _sangue(E, pid, n, k); i = min((0, 1), key=lambda j: sum(r['dados'][j])); velho = r['dados'][i]; novo = teste.d20x()
+    ef = _paga(E, pid, k, alvo=o['id'], sem=('pv', 'divida')) + _sangue_preso(E, pid, n, k); i = min((0, 1), key=lambda j: sum(r['dados'][j])); velho = r['dados'][i]; novo = teste.d20x()
     r['dados'][i] = novo; dif = sum(novo) - sum(velho) + (n.get('soma') or 0); r['mais'] += n.get('soma') or 0; r['total'] += dif; r['passou'] = r['total'] >= r['contra']; r['n'] = len(E['turno']['dados']) + 1; r['o_que'] = o['nome'] + ', com o nome dele penhorado'
     if r.get('dom'): r['fez'] = r['total'] >= r['contra'] > r['total'] - r['dom']
     E['turno']['dados'].append(copy.deepcopy(r)); caiu = r['total'] - r['contra'] <= -O.POR_POUCO
