@@ -50,10 +50,10 @@ BUILDS = {
              ma={'maça': 2}, pecas=[_arma('maça'), _ESCUDO, _MALHA], contra='não sabe ofício nenhum'),
     ],
     'mercador': [
-        dict(chave='faca_balcao', nome='Faca de Balcão', arma='adaga', quem='o filho do dono: vende sorrindo, com a faca debaixo do balcão', tec=['passo_fantasma', 'corte_brasa'], classe='tropeiro',
+        dict(chave='faca_balcao', nome='Faca de Balcão', arma='adaga', quem='o filho do dono: vende sorrindo, com a faca debaixo do balcão', tec=['passo_fantasma', 'bigorna'], classe='tropeiro',
              contra='a adaga é a arma mais fraca: vive de não ser pego'),
         dict(chave='espada_escolta', nome='Espada de Escolta', arma='espada', quem='o que aprendeu a guardar a própria carroça', tec=[('no', 'fio_corte'), 'arco_aco'], classe='pelejador',
-             ma={'comércio': 2, 'espada': 2}, pecas=[_arma('espada'), _COURO], prata=80, contra='sai com menos prata, e sem escudo'),
+             ma={'comércio': 2, 'espada': 2}, pecas=[_arma('espada'), _CAPUZ], prata=110, contra='a espada levou o que era do couro: sem escudo e sem armadura no corpo, até comprar'),
         dict(chave='cobrador', nome='Cobrador', arma='maça', quem='o que vai buscar o que devem à casa', tec=['golpe_quebra', 'empurrao'], classe='C:peso',
              ma={'comércio': 2, 'maça': 2}, pecas=[_arma('maça'), _COURO], prata=80, contra='sai com menos prata, e sem escudo'),
     ],
@@ -109,9 +109,9 @@ BUILDS = {
         dict(chave='faca_beco', nome='Faca de Beco', arma='adaga', quem='o que ninguém viu chegar', tec=[('no', 'manha_corte'), 'passo_fantasma'], classe='esgueiro',
              contra='em luta franca contra ferro, a adaga fere pouco'),
         dict(chave='flecha_telhado', nome='Flecha do Telhado', arma='arco, com uma adaga de reserva', quem='o que resolve de cima e some', tec=['tiro_andando', 'tiro_firme'], classe='C:tiro',
-             ma={'manha': 2, 'arco': 2}, pecas=[_arma('arco'), _arma('adaga', uso='arma2'), _COURO, ('gazua', None, 0, None, None)], prata=0, contra='colado nele, só tem a adaga; e nasce sem uma moeda'),
+             ma={'manha': 2, 'arco': 2}, pecas=[_arma('arco'), _arma('adaga', uso='arma2'), _CAPUZ, ('gazua', None, 0, None, None)], contra='sem armadura no corpo: colado nele, só tem a adaga, e pouco o segura'),
         dict(chave='duelista_taverna', nome='Duelista de Taverna', arma='espada', quem='o que aprendeu apanhando, e parou de apanhar', tec=['teima', 'passo_fantasma'], classe='pelejador',
-             ma={'manha': 2, 'espada': 2}, pecas=[_arma('espada'), _COURO, ('gazua', None, 0, None, None)], prata=5, contra='sem escudo, e a guarda já sabe o nome dele'),
+             ma={'manha': 2, 'espada': 2}, pecas=[_arma('espada'), _CAPUZ, ('gazua', None, 0, None, None)], contra='luta em mangas de camisa: sem escudo e sem armadura no corpo'),
     ],
 }
 
