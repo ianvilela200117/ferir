@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """provas_atributos.py — MOTOR 10, A ETAPA DOS ATRIBUTOS: O BANCO DOS DOZE (o contrato: projeto/etapa_atributos/DESENHO.md, seção 7, as metas AT1 a AT10).
 
-AT1 a luta não muda (os seis novos nos extremos, a mesma luta dado por dado) · AT2 a lei não anda (NV5, NV6 com o uso; a Afinidade da lei de quem forja um ano) · AT3 ninguém perde
+AT1 a luta não muda (os seis novos nos extremos, a mesma luta dado por dado) · AT2 a obra vê o que ele sobe (a NV5 e a NV6; quem forja um ano sobe a chance, dentro da faixa) · AT3 ninguém perde
 (toda porta com os novos em 50 dá o número de antes) · AT4 o uso anda, devagar (o ferreiro de 4 blocos por dia, um ano; o que vende 1 dia por semana) · AT5 a prata não nasce ·
 AT6 o Carisma não é mina · AT7 o caminho largo · AT8 a entrada (numa cópia do ensaio/ e do mundo/: nada se escreve neles) · AT9 a Sorte · AT10 o tempo do ano.
 O PESO NOVO FORA DA LUTA (Dia 310: projeto/etapa_310/DESENHO.md, seção 2): AT11 teste a teste (40, 50 e 70, antes e hoje) · AT12 a mesa diz o dado que rola · AT13 a fala não conta em dobro.
@@ -78,27 +78,30 @@ def at1(n):
              f"{casos} lutas de 1 a 3 de cada lado, níveis de 1 a 150, do Comum ao Lendário: iguais em {iguais}", iguais == casos)]
 
 
-# ---------- AT2 a lei não anda ----------
+# ---------- AT2 a obra vê o que ele sobe (o Dia 310: antes, "a lei não anda") ----------
 def at2(n):
-    import oficio, provas_dons, nivel
+    """(o Dia 310: a promessa virou do avesso, a pedido do jogador) a obra da forja e do couro vê o berço, a subida e o uso, nos nove atributos dela; quem forja um ano forja melhor por isso"""
+    import oficio, provas_dons, provas_oficio as PO
     nv5 = provas_dons.nv5(n)[0]; nv6 = provas_dons.nv6(n)[0]
-    casos = iguais = 0
+    casos = iguais = sobem = 0
     for mao in (0, 4, 8):
-        for afin in (30, 50, 70):
-            for k in (3, 12):
-                for cat in range(0, 6):
+        for base in (30, 50, 70):
+            for k in (5, 12):
+                for cat in (1, 4):
                     for of in ('forja', 'couro'):
-                        E0 = vila(1); E1 = vila(1)
-                        for E_ in (E0, E1): _mestre(E_, [['pessoa', 'eu', 'maestria.forja', 'poe', mao], ['pessoa', 'eu', 'maestria.couro', 'poe', mao]]); E_['gente']['eu']['atributos']['Afinidade'] = afin
-                        p1 = E1['gente']['eu']; p1['atributos']['Afinidade'] = afin + 2 * k; p1.setdefault('marca', {}).update(postos={'Afinidade': k}, uso={'Afinidade': k})      # a subida e o uso, k cada
-                        a = oficio.valor(E0, 'eu', cat, of); b = oficio.valor(E1, 'eu', cat, of); casos += 1
-                        iguais += a['soma'] == b['soma'] and a['chances'] == b['chances'] and oficio.conta(E0, 'eu', cat, of)['soma'] == oficio.conta(E1, 'eu', cat, of)['soma']
-    R = ano_ferreiro()
-    ok = nv5[2] and nv6[2] and iguais == casos and R['lei'] == R['lei0'] and R['afin'] > R['lei0']
-    return [('AT2 A LEI NÃO ANDA: NV5 e NV6 passam como hoje; com a subida E o uso na Afinidade, a Lei do Valor da forja e do couro fica igual (a mesma soma, as mesmas chances); '
-             'quem forja um ano ganha Afinidade pelo teste da forja, e a Afinidade da lei segue a do nascimento',
-             f"NV5: {'passa' if nv5[2] else 'FALHA'} · NV6: {'passa' if nv6[2] else 'FALHA'} · {casos} contas com a subida e o uso: iguais em {iguais} · "
-             f"o ferreiro de um ano: Afinidade {R['afin0']} → {R['afin']} (pelo uso: +{R['uso'].get('Afinidade', 0)}), a da lei {R['lei0']} → {R['lei']}", ok)]
+                        E0, E1, E2 = vila(1), vila(1), vila(1)
+                        for E_, v in ((E0, base), (E1, base + 2 * k), (E2, base + 2 * k)): _mestre(E_, [['pessoa', 'eu', 'maestria.forja', 'poe', mao], ['pessoa', 'eu', 'maestria.couro', 'poe', mao]]); E_['gente']['eu']['atributos'].update({x: v for x in PO.NOVE})
+                        E2['gente']['eu'].setdefault('marca', {}).update(postos={x: k for x in PO.NOVE}, uso={x: k for x in PO.NOVE})      # o mesmo valor: a subida e o uso, k cada, em vez do berço
+                        a, b, c = (oficio.valor(E_, 'eu', cat, of) for E_ in (E0, E1, E2)); casos += 1
+                        iguais += b['soma'] == c['soma'] and b['chances'] == c['chances'] and oficio.conta(E1, 'eu', cat, of)['soma'] == oficio.conta(E2, 'eu', cat, of)['soma']
+                        sobem += c['soma'] - a['soma'] == 8 * ((base + 2 * k - 50) // 5 - (base - 50) // 5)      # as quatro partes, dois atributos em cada (ou um em dobro)
+    R = ano_ferreiro(); ch = lambda c: sum(q for x, q in c['chances'].items() if x is not None and x >= 1)
+    subiu = ch(R['lei']) - ch(R['lei0'])
+    ok = nv5[2] and nv6[2] and iguais == casos == sobem and 0.10 <= subiu <= 0.30
+    return [('AT2 A OBRA VÊ O QUE ELE SOBE: NV5 e NV6 passam; com a subida E o uso nos nove atributos da obra, a Lei do Valor da forja e do couro dá o mesmo que a quem nasceu com eles, e cada um soma pela régua; '
+             'quem forja um ano, na mesma mão e na mesma oficina, faz a Incomum com 10 a 30 pontos a mais de chance, só pelo que treinou',
+             f"NV5: {'passa' if nv5[2] else 'FALHA'} · NV6: {'passa' if nv6[2] else 'FALHA'} · {casos} contas com a subida e o uso: iguais ao berço em {iguais}, a soma certa em {sobem} · "
+             f"o ferreiro de um ano: a obra Incomum {R['lei0']['soma']:+d} → {R['lei']['soma']:+d}, a chance de Incomum {_p(100 * ch(R['lei0']))} → {_p(100 * ch(R['lei']))} (pelo uso: {', '.join(f'{k} +{v}' for k, v in R['uso'].items() if v)})", ok)]
 
 
 # ---------- AT3 ninguém perde ----------
@@ -122,6 +125,9 @@ def at3(n):
         for cm in (None, 'negocio'): c(f'fala {j} {cm}', lambda E: fala.conta(E, 'eu', 'bera', 'medio', j, cm)['soma'])
     for cat in range(4): c(f'leva {cat}', lambda E: oficio.conta(E, 'eu', cat, 'alquimia', 'vila')['soma'])
     for cat in range(4): c(f'forja {cat}', lambda E: oficio.conta(E, 'eu', cat, 'forja', 'vila')['soma'])
+    def obra(E, cat):                                       # (o Dia 310) a obra de quatro partes: os novos em 50 somam o que o save de antes lê (os seis de antes iguais nos dois: o uso retroativo da entrada fica de fora)
+        F = copy.deepcopy(E); F['gente']['eu']['atributos'].update({x: A['gente']['eu']['atributos'][x] for x in T.ATRIBUTOS if x not in TA.NOVOS}); return oficio.valor(F, 'eu', cat, 'forja', 'vila')['soma']
+    for cat in range(4): c(f'a obra {cat}', lambda E: obra(E, cat))
     for t in T.TRADICOES: c(f'conjuração {t}', lambda E: magia_mundo.conjuracao(E, 'eu', t))
     for t in TMH.TESTES: c(f'manha {t}', lambda E: manha._soma(E, 'eu', t))
     for k in (10, 30, 40): c(f'estudo {k}', lambda E: (atributos.estudo(E, 'eu', k), atributos.estudo(E, 'eu', k, 'bera')))
@@ -244,7 +250,7 @@ def at9(n):
 
 # ---------- AT4 o uso anda, devagar ----------
 def ano_ferreiro(dias=365, semente=41, inteiro=False):
-    """o ferreiro de 4 blocos de bancada por dia, um ano (o jornal da oficina: o bloco pelo ato.passa, com o uso da bancada), o teste da forja uma vez por dia (Afinidade),
+    """o ferreiro de 4 blocos de bancada por dia, um ano (o jornal da oficina: o bloco pelo ato.passa, com o uso da bancada), uma obra fechada por dia (o dado das quatro partes, que treina o menor de cada par),
     e um dia de negócio por semana; os seis de antes como os do Ferord (Força 68, Vigor 57, Percepção 45, Afinidade 65)"""
     import ato, teste, mercado, nivel, atributos, tabelas_mercado as C
     _cache = getattr(ano_ferreiro, '_c', {})
@@ -258,11 +264,11 @@ def ano_ferreiro(dias=365, semente=41, inteiro=False):
 
 
 def _ano_ferreiro(dias, semente):
-    import ato, teste, mercado, nivel, atributos, tabelas_mercado as C
+    import ato, teste, mercado, atributos, oficio, tabelas_mercado as C
     with rascunho():
         E = vila(semente, prata=5000)
         p = E['gente']['eu']; p['atributos'].update(Força=68, Agilidade=50, Vigor=57, Percepção=45, Afinidade=65); p['pv'] = estado.pv_max(p)
-        a0 = dict(p['atributos']); lei0 = nivel.afinidade_lei(p)
+        a0 = dict(p['atributos']); lei0 = oficio.valor(E, 'eu', 1)
         oficina = lambda i: [['pessoa', 'eu', 'treino.forja', 'soma', 1]]
         def come():
             while E['gente']['eu']['corpo']['fome'] >= 3: quieto(ato.comer, E, 'eu')
@@ -271,25 +277,25 @@ def _ano_ferreiro(dias, semente):
         for d in range(dias):
             quieto(ato.dormir, E, 'eu', 2, para=False); come()
             blocos += quieto(ato.passa, E, 'eu', 2, 'trabalhar', esforco='pesado', para=False, mais=oficina, uso=('bancada', 'forja'), texto='o ferreiro na bancada')[0]
-            teste.rola(E, 'a peça do dia', 'Afinidade', 30, quem='eu'); come()
+            teste.rola_partes(E, 'a peça do dia', oficio.partes_da_obra(E, 'eu', 0), 80, quem='eu'); come()
             blocos += quieto(ato.passa, E, 'eu', 2, 'trabalhar', esforco='pesado', para=False, mais=oficina, uso=('bancada', 'forja'), texto='o ferreiro na bancada')[0]
             if d % 7 == 3: estado.aplica(E, 'venda', mercado._treino(E, 'eu', C.NEGOCIO_MIN), onde='vila', quem=['eu'], texto='o dia de negócio da semana')
             E['turno']['dados'] = []
         p = E['gente']['eu']
-        R = dict(a0=a0, a=dict(p['atributos']), uso=atributos.uso(p), lei0=lei0, lei=nivel.afinidade_lei(p), afin0=a0['Afinidade'], afin=p['atributos']['Afinidade'], blocos=blocos,
+        R = dict(a0=a0, a=dict(p['atributos']), uso=atributos.uso(p), lei0=lei0, lei=oficio.valor(E, 'eu', 1), blocos=blocos,
                  valida=estado.valida(E), vivo=p['estado'] == 'vivo', retrato=json.dumps({k: E[k] for k in estado.ARQS if k != 'turno'}, sort_keys=True, ensure_ascii=False))
     return R
 
 
 def at4(n):
     R = ano_ferreiro(); a0, a = R['a0'], R['a']; d = {k: a[k] - a0[k] for k in a}
-    parados = [k for k in ('Agilidade', 'Empatia', 'Sorte') if d[k]]
+    parados = [k for k in ('Vontade', 'Afinidade', 'Empatia') if d[k]]; obra = ('Agilidade', 'Inteligência', 'Sabedoria', 'Sorte')      # (o Dia 310) a obra de cada dia treina o menor de cada par
     confere = ano_ferreiro(60, 43)['retrato'] == ano_ferreiro(60, 43, inteiro=True)['retrato']      # o gravador por toque (o ensaio que copia só o que o efeito toca) contra o inteiro: o mesmo estado
-    ok = 60 <= a['Percepção'] <= 75 and 2 <= d['Força'] <= 6 and max(a.values()) <= 100 and not parados and not R['valida'] and R['vivo'] and confere
-    return [('AT4 O USO ANDA, DEVAGAR: o ferreiro que forja 4 blocos por dia, um ano (e vende 1 dia por semana): a Percepção de 45 chega a 60 a 75; a Força de 68 sobe 2 a 6; nenhum passa de 100; '
+    ok = 60 <= a['Percepção'] <= 75 and 2 <= d['Força'] <= 6 and max(a.values()) <= 100 and all(2 <= d[k] <= 10 for k in obra) and not parados and not R['valida'] and R['vivo'] and confere
+    return [('AT4 O USO ANDA, DEVAGAR: o ferreiro que forja 4 blocos por dia e fecha uma obra por dia, um ano (e vende 1 dia por semana): a Percepção de 45 chega a 60 a 75; a Força de 68 sobe 2 a 6; a Agilidade, a Inteligência, a Sabedoria e a Sorte, que só a obra treina, 2 a 10; nenhum passa de 100; '
              'quem não faz, não sobe',
-             f"{R['blocos']} blocos de bancada: Percepção 45 → {a['Percepção']} · Força 68 → {a['Força']} ({d['Força']:+d}) · Vigor 57 → {a['Vigor']} · Afinidade 65 → {a['Afinidade']} (o teste da forja) · "
-             f"Carisma {a0['Carisma']} → {a['Carisma']} e Astúcia {a0['Astúcia']} → {a['Astúcia']} (52 dias de negócio) · sem fazer: Agilidade, Empatia e Sorte {'paradas' if not parados else 'MEXERAM: ' + ', '.join(parados)} · "
+             f"{R['blocos']} blocos de bancada: Percepção 45 → {a['Percepção']} · Força 68 → {a['Força']} ({d['Força']:+d}) · Vigor 57 → {a['Vigor']} · pela obra: {', '.join(f'{k} {a0[k]} → {a[k]}' for k in obra)} · "
+             f"Carisma {a0['Carisma']} → {a['Carisma']} e Astúcia {a0['Astúcia']} → {a['Astúcia']} (52 dias de negócio) · sem fazer: Vontade, Afinidade e Empatia {'paradas' if not parados else 'MEXERAM: ' + ', '.join(parados)} · "
              f"o maior: {max(a.values())} · o estado {'inteiro' if not R['valida'] else 'QUEBRADO: ' + R['valida'][0]} · 60 dias com o gravador por toque e com o inteiro (a cópia de tudo): {'o mesmo estado, byte a byte' if confere else 'DIFERENTES'}", ok)]
 
 

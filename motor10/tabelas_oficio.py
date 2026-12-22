@@ -10,13 +10,10 @@ import tabelas_mundo as M
 # ---------- a obra (forjar) ----------
 FORJA_ATE = 5               # forja-se até o Lendário (o índice da categoria); acima disso, ninguém forja ainda
 def blocos(cat): return 3 ** cat                # blocos PESADOS de bancada: Comum 1, Incomum 3, Raro 9, Épico 27, Único 81, Lendário 243
-TESTE_BASE = 28             # o teste final: 2d20 + maestria do ofício + Afinidade ÷ 10 + oficina + preparo, contra isto...
+TESTE_BASE = 28             # O TESTE DE PASSAR (o encanto, a alquimia, a gravação, o ajuste): 2d20 + maestria do ofício + o atributo ÷ 10 + a bancada + o preparo, contra isto...
 TESTE_CAT = 6               # ... mais isto por categoria
-TESTE_CD_PESO = [31, 37, 44, 56, 70, 86]      # (o peso, turno 52; tabelas.PESO_NA_OBRA) o teste final com os d6 da Afinidade: o de baixo sobe 3 (o mediano como antes) e o topo estica, para o melhor
-                                              # ferreiro possível (Afinidade 100: +15 e 6d6) passar a Lendária na faixa da NV5 (15 a 30%); acima da Lendária, +16 por categoria
-def contra(cat):
-    if not T.PESO_NA_OBRA: return TESTE_BASE + TESTE_CAT * cat
-    return TESTE_CD_PESO[cat] if cat < len(TESTE_CD_PESO) else TESTE_CD_PESO[-1] + 16 * (cat - len(TESTE_CD_PESO) + 1)
+def contra(cat): return TESTE_BASE + TESTE_CAT * cat
+def bonus_teste(a): return int(a) // 10     # o bônus do atributo no teste de passar da bancada: a régua dele (÷ 10, sem dado do atributo), ligado ou não o peso novo (tabelas.PESO_NOVO): a CD de cima é medida com ela
 POR_POUCO = 5               # falhar por MENOS disto: a peça sai uma categoria abaixo. Por isto ou mais: a matéria some (o núcleo também)
 TOSCA = 0.5                 # abaixo do Comum não há categoria: o Comum que falha por pouco sai TOSCO (nasce com esta fração da durabilidade)
 
@@ -48,18 +45,36 @@ PECAS_LADINO = ('gazua',)   # (etapa 4b) a GAZUA se forja na oficina, como a ada
                             # do Épico para cima, matéria Rara e um núcleo (a lei da forja). Conserta-se na bancada como as outras peças. A chave não se forja
 TALHES = (None, 'miúdo')    # (etapa 4b) a armadura se forja para um corpo: de gente (sem talhe) ou miúda (o pequenino e o gnomo: `forjar armadura ... talhe=miúdo`); a matéria é a mesma
 
-# ---------- A LEI DO VALOR (decisão do jogador, Dia 30 do mundo novo: a regra da forja do Ferir, obra_valor.py, com os números do Motor 10) ----------
+# ---------- A LEI DO VALOR EM QUATRO PARTES (decisão do jogador, Dia 310: a forja de matéria, processo, técnica e acaso, onde tudo o que ele sobe conta) ----------
 # Na FORJA e no COURO a categoria da peça NÃO SE ESCOLHE: escolhe-se a peça e o que entra nela (a matéria da categoria dita; do Épico para cima, a matéria Rara e um
-# núcleo da categoria), rola-se 2d20 explosivos e soma-se TUDO: a mão, a matéria, o núcleo, o martelo de forja, a tenaz, a oficina, o preparo. A peça sai na MAIOR
-# categoria cuja CD o total alcança, até o TETO; abaixo da CD do Comum, a matéria se perde. O encanto (o foco e o amuleto), a alquimia, a gravação e o ajuste seguem
-# com a categoria escolhida e o teste de passar (7.3 a 7.6). OS NÚMEROS ABAIXO SÃO OS DA ESPECIFICAÇÃO MEDIDA (projeto/etapa_efeitos/LEI_DO_VALOR.md).
+# núcleo da categoria). A obra rola QUATRO dados, um por parte, cada um 1d20 que rola de novo no 20 e soma; cada parte soma o dado dela, os DOIS ATRIBUTOS dela, a MÃO
+# (a maestria, 0 a 8, em cada uma das quatro) e o que é dela (a matéria, o fogo, a ferramenta...). O TOTAL é a soma das quatro. A peça sai na MAIOR categoria cuja CD o
+# total alcança, até o TETO; abaixo da CD do Comum, a matéria se perde. O encanto (o foco e o amuleto), a alquimia, a gravação e o ajuste seguem com a categoria escolhida
+# e o teste de passar (7.3 a 7.6). Os números foram medidos pela conta exata (projeto/etapa_310/DESENHO.md, seção 1; as metas: provas_oficio, Q1 e Q2).
 VALOR_OFICIOS = ('forja', 'couro')
-VALOR_CD = [22, 55, 80, 105, 130, 155]       # Comum, Incomum, Raro, Épico, Único, Lendário: "a Comum pede 22, a Incomum 55, e daí mais 25 por categoria"
-VALOR_CD_PESO = [22, 55, 80, 118, 150, 182]  # (o peso, turno 52; tabelas.PESO_NA_OBRA) a escada com os d6 da Afinidade: o de baixo fica (o jogador: "as CDs da forja ficam"; a forja
-                                             # fica mais fácil para quem tem Afinidade alta) e o topo estica, para a Lendária seguir rara (o melhor possível: 2,3% antes, 4,9% com o peso)
-if T.PESO_NA_OBRA: VALOR_CD = VALOR_CD_PESO
-VALOR_MATERIA = [0, 15, 30]                  # a matéria: Comum, Incomum, Rara ("a obra vale 15 por categoria")
-VALOR_NUCLEO = {3: 15, 4: 30, 5: 45}         # o núcleo, somado à matéria Rara que a obra leva: a obra inteira vale 45, 60, 75
+PARTE_BASE, PARTE_MEIO, PARTE_PASSO, PARTE_ATE = 5, 50, 5, 100      # o bônus de um atributo na obra: 5 com 50, e mais (ou menos) 1 a cada 5 pontos (100: +15). Régua própria da obra: não olha o peso novo (tabelas.PESO_NOVO)
+def bonus_parte(a): return PARTE_BASE + (min(PARTE_ATE, int(a)) - PARTE_MEIO) // PARTE_PASSO
+PARTES = ('materia', 'processo', 'tecnica')         # as três de toda obra; a QUARTA é a que quem forja escolhe ao abrir (QUARTOS)
+QUARTOS = ('acaso', 'paciencia')
+PARTE_NOME = dict(materia='MATÉRIA', processo='PROCESSO', tecnica='TÉCNICA', acaso='ACASO', paciencia='PACIÊNCIA')
+PARTE_ATRIBUTOS = dict(materia=('Percepção', 'Inteligência'), processo=('Vigor', 'Sabedoria'), tecnica=('Força', 'Agilidade'), acaso=('Sorte', 'Sorte'), paciencia=('Vontade', 'Vontade'))
+PARTE_NUCLEO = ('Afinidade', 'Sabedoria')           # o PROCESSO da obra com núcleo: o núcleo se acorda, não se malha
+PARTE_COURO = ('Agilidade', 'Agilidade')            # a TÉCNICA do couro: a faca e a sovela são mão leve
+PREPARO_DA_PARTE = dict(receita='materia', fogo='processo', bigorna='tecnica', ajudante='quarto')      # onde soma cada um dos quatro preparos (+2)
+def atributos_da_parte(parte, oficio='forja', cat=0):
+    """os dois atributos de uma parte da obra, pelo ofício e pela matéria (com núcleo, o processo é outro). Quando os dois são o mesmo, ele vale dobrado"""
+    if parte == 'tecnica' and oficio == 'couro': return PARTE_COURO
+    if parte == 'processo' and pede_nucleo(cat): return PARTE_NUCLEO
+    return PARTE_ATRIBUTOS[parte]
+# AS ESCOLHAS DE QUEM FORJA (ditas ao abrir a obra e guardadas nela). O QUARTO: o ACASO (a Sorte; o 20 dele vale dois efeitos) ou a PACIÊNCIA (a Vontade; o dado dela não
+# explode, e nem o 1 nem o 20 dele pesam). O CAPRICHO: uma parte rola duas vezes e fica a melhor. A paciência e o capricho custam tempo: METADE a mais dos blocos cada um.
+ACASO_VINTE = 2
+TEMPO_A_MAIS = 0.5
+def blocos_a_mais(cat): return max(1, math.ceil(blocos(cat) * TEMPO_A_MAIS))      # quantos blocos custa cada uma das duas escolhas (para cima, no mínimo 1)
+def blocos_da_obra(cat, quarto='acaso', capricho=None): return blocos(cat) + blocos_a_mais(cat) * ((quarto == 'paciencia') + bool(capricho))
+VALOR_CD = [80, 120, 160, 204, 260, 324]     # Comum, Incomum, Raro, Épico, Único, Lendário (os quatro dados dão 44 em média, com desvio de 14)
+VALOR_MATERIA = [0, 20, 40]                  # a matéria: Comum, Incomum, Rara
+VALOR_NUCLEO = {3: 20, 4: 40, 5: 60}         # o núcleo, somado à matéria Rara que a obra leva: a obra inteira vale 60, 80, 100
 VALOR_MARTELO = [1, 3, 5, 7, 9, 11]          # o martelo de forja, pela categoria dele (1 + 2 por categoria)
 VALOR_TENAZ = [1, 3, 5, 7, 9, 11]            # a tenaz: a mesma tabela
 VALOR_AFINADA = 1                            # a ferramenta de obra-prima (afinada) soma mais isto, uma vez só por obra
@@ -76,15 +91,18 @@ def cat_do_total(total, teto_):
     for c in range(min(teto_, len(VALOR_CD) - 1) + 1):
         if total >= VALOR_CD[c]: k = c
     return k
-# OS DADOS (as faces de partida dos dois d20; sem 1d6): cada 20 da cadeia dá +1 efeito por escolher (somado aos da FAIXA, abaixo), até o teto de efeitos da categoria;
-# OS DOIS ABRINDO EM 20 são a OBRA-PRIMA: a peça sobe uma categoria se o teto deixa, e a faixa fica (a do total); no teto, +1 efeito, que pode passar do teto de efeitos;
-# UM ABRINDO EM 1: a peça sai uma categoria abaixo do que o total deu (a Comum, tosca), e a faixa fica (o 1 tira a categoria, não os efeitos); OS DOIS ABRINDO EM 1:
-# a matéria e o núcleo se perdem, qualquer que seja o total. A peça salva pela ferramenta (a Rara e a Épica, abaixo) sai sem efeito.
+# OS DADOS ESPECIAIS (as faces de partida dos quatro dados; o da paciência não conta): cada 20 da cadeia dá +1 efeito (o do acaso, ACASO_VINTE), somado aos da FAIXA, abaixo,
+# até o teto de efeitos da categoria. UM abrindo em 1: um efeito a menos. DOIS abrindo em 1: a peça sai uma categoria abaixo do que o total deu (a Comum, tosca), e a faixa
+# fica (o 1 tira a categoria, não os efeitos). TRÊS ou mais: a matéria e o núcleo se perdem, qualquer que seja o total. DOIS ou mais abrindo em 20: a OBRA-PRIMA, a peça sobe
+# uma categoria se o teto deixa, e a faixa fica; no teto, +1 efeito, que pode passar do teto de efeitos. Dois 1 e dois 20 na mesma obra: um apaga o outro.
+# A peça salva pela ferramenta (a Rara e a Épica, abaixo) sai sem efeito.
+UNS_TIRA, UNS_CAI, UNS_PERDE = 1, 2, 3
+VINTES_PRIMA = 2
 # OS PODERES DAS FERRAMENTAS (a maior das duas; os de cima trazem os de baixo): Rara, a matéria não se perde se o total ficou a VALOR_SEGURA ou menos abaixo da CD do Comum
-# (sai Comum, tosca; não vale contra os dois 1); Épica, a matéria nunca se perde, nem nos dois 1; Única, o QUASE (+1 efeito quando faltou QUASE_JANELA ou menos para a CD
+# (sai Comum, tosca; não vale contra os três 1); Épica, a matéria nunca se perde, nem nos três 1; Única, o QUASE (+1 efeito quando faltou QUASE_JANELA ou menos para a CD
 # de cima e ela podia ser alcançada, isto é, abaixo do teto; com ou sem dado especial); Lendária, ACIMA DO FERRO (na obra com núcleo, o teto sobe uma categoria).
-VALOR_SEGURA = 5
-QUASE_JANELA = 6
+VALOR_SEGURA = 8
+QUASE_JANELA = 9
 
 # ---------- AS FERRAMENTAS DO OFÍCIO e A OBRA-PRIMA (a etapa dos efeitos, parte 1) ----------
 # A FERRAMENTA é uma peça do Livro de Itens (tipo "ferramenta"), de um ofício: o JOGO DE FORJA (o martelo de forja e a tenaz) serve à forja; o JOGO DE COURO (a faca e a
@@ -105,7 +123,7 @@ def bonus_ferramenta(t, k):
 # (a Rara segura a matéria a VALOR_SEGURA, a Épica nunca a perde, a Única dá o QUASE, a Lendária sobe o teto da obra com núcleo: REGRAS 7.14); os números de baixo são
 # os da regra da categoria escolhida, que SÓ O ENCANTO (o foco e o amuleto, no teste de passar) ainda segue:
 POR_POUCO_RARA = 8          # (só o encanto, que segue no teste de passar) Rara ou melhor: a matéria só some se a obra falhar por isto ou mais
-NADA_SE_PERDE = 3           # Épica ou melhor: a matéria nunca some (na Lei do Valor: nem nos dois 1; a peça sai Comum, tosca, sem efeito); no encanto, a obra que falha feio sai uma abaixo
+NADA_SE_PERDE = 3           # Épica ou melhor: a matéria nunca some (na Lei do Valor: nem nos três 1; a peça sai Comum, tosca, sem efeito); no encanto, a obra que falha feio sai uma abaixo
 OBRA_PRIMA_FACIL = 4        # Única ou melhor: na Lei do Valor, o QUASE (QUASE_JANELA); (só o encanto) os degraus da obra-prima descem OBRA_PRIMA_DESCE
 ACIMA_DO_FERRO = 5          # Lendária: na Lei do Valor, o teto da obra com núcleo sobe uma categoria (teto()); (só o encanto) a peça que passa por ACIMA_MARGEM nasce uma acima
 ACIMA_MARGEM = 25
@@ -123,18 +141,15 @@ def efeitos_da_obra(margem, cat, facil=False):
 # ---------- A FAIXA DA FORJA (a parte 2, fase 1a; o contrato: projeto/etapa_efeitos/DESENHO.md, seção 5) ----------
 # Na forja e no couro (a Lei do Valor), a CATEGORIA sai como sempre (a maior CD que o total alcança, até o teto). Os EFEITOS saem de quanto FALTOU para a CD de cima:
 # quanto mais perto dela, sem passar, mais efeitos. Passou, é a categoria de cima. NADA DISTO MEXE NO TOTAL: a chance de cada categoria é a de antes, linha por linha.
-REGUA_FAIXA = ((2, 4), (5, 3), (8, 2), (16, 1))     # (a) a proporcional (a recomendação; pergunta 1 do contrato): faltou 1 ou 2 → 4 efeitos; 3 a 5 → 3; 6 a 8 → 2; 9 a 16 → 1; 17 ou mais → 0
-# REGUA_FAIXA = ((1, 4), (3, 3), (5, 2), (10, 1))   # (b) ao pé da letra dos números do exemplo do jogador: faltou 1 → 4; 2 ou 3 → 3; 4 ou 5 → 2; 6 a 10 → 1; 11 ou mais → 0
-                                                    #     (se o jogador escolher (b), troque a linha de cima por esta. O MOTOR segue igual. O BANCO (provas_oficio) confere a régua
-                                                    #     em vigor onde o contrato dá a referência: a FJ2 contra a conta exata; a FJ1 confere a tenaz pelos números da (b) (DESENHO
-                                                    #     12, pergunta 1 (b): a Incomum 63%, sem efeito 51,2 · 1 efeito 7,4 · 2 efeitos 2,3 · 3 ou 4 efeitos 2,1; 0,7 efeito por obra);
-                                                    #     a FJ3 a FJ6 não dependem da régua. COM A (b) REPROVAM, e o Mestre recalibra antes de a fase fechar: a FJ1 ABAIXO DA MÃO (de
-                                                    #     verdade: o melhor com matéria Rara sem núcleo tira 1,44 vez os efeitos da obra de núcleo dele, e a meta é 1,2: pede outro
-                                                    #     TETO_FAIXA, ou outra meta); e a FJ9 e a FJ10, cujas contas e frases são os exemplos do contrato, medidos com a (a))
+REGUA_FAIXA = ((3, 4), (8, 3), (13, 2), (25, 1))     # faltou até 3 → 4 efeitos; 4 a 8 → 3; 9 a 13 → 2; 14 a 25 → 1; 26 ou mais → 0 (a régua proporcional da fase 1a, no passo da escada de quatro partes)
 TETO_FAIXA = 2              # NA CATEGORIA DO TETO (a de cima está trancada: a matéria, a porta do degrau, o núcleo, a Lendária) a régua para em 2, e passar da CD trancada dá 2
-VALOR_CD_ACIMA = 214 if T.PESO_NA_OBRA else 180        # (o peso: 214, o passo de 32 da escada esticada) a CD de cima da Lendária (a da Mítica, pelo passo de 25: ninguém forja Mítica): fecha a faixa da Lendária, que vive sempre no teto
+VALOR_CD_ACIMA = 390        # a CD de cima da Lendária (a da Mítica, que ninguém forja): fecha a faixa da Lendária, que vive sempre no teto
 FAIXA_NOME = ('o terço de baixo', 'o terço do meio', 'o terço de cima', 'colada', 'no fio')       # o nome à mesa de cada degrau da régua (0 a 4 efeitos da faixa)
 PRUMO_MAX = 5               # o prumo soma de todas as fontes (ferramentas; depois habilidades, dons e classe), até isto
+PRUMO_CONTA = (0, 1, 3, 5, 7, 9)      # quanto cada prumo (0 a 5) tira do que FALTA para a CD de cima, na escada de quatro partes: a força de antes, em pontos de feitio (FJ7), menos a do prumo 1:
+                                      # com 2, ele passava do teto do efeito fraco (0,15) no primeiro grau do Malho Quente e do Brio de Oficina (HB10)
+def do_prumo(prumo): return PRUMO_CONTA[max(0, min(prumo or 0, PRUMO_MAX))]
+FAGULHA_PARTES = ('processo', 'tecnica')      # a FAGULHA (o dado que abre em 19) vale nestas duas partes, o fogo e o martelo: em dois dados de quatro, a força dela é a de antes
 def cd_de_cima(k): return VALOR_CD[k + 1] if k + 1 < len(VALOR_CD) else VALOR_CD_ACIMA
 def da_regua(falta):
     """quantos efeitos dá a régua para o que faltou à CD de cima (falta ≤ 0, que só existe no teto ou com o prumo, conta como colada no fio)"""
@@ -142,12 +157,12 @@ def da_regua(falta):
         if falta <= ate: return n
     return 0
 def faixa(total, k, teto_, prumo=0, lastro=False):
-    """os efeitos da FAIXA de uma obra cujo total deu a categoria k (antes dos dados especiais), com este teto: a régua pelo que faltou à CD de cima (o prumo conta N a menos);
+    """os efeitos da FAIXA de uma obra cujo total deu a categoria k (antes dos dados especiais), com este teto: a régua pelo que faltou à CD de cima (o prumo tira dela o PRUMO_CONTA);
     na categoria do teto, no máximo TETO_FAIXA (e TETO_FAIXA se o total passou da CD trancada); o LASTRO faz o 0 virar 1. Devolve (efeitos da faixa, o que faltou)."""
     if k is None: return 0, None
-    falta = cd_de_cima(k) - total
-    if k >= teto_: n = TETO_FAIXA if falta <= 0 else min(TETO_FAIXA, da_regua(falta - prumo))
-    else: n = da_regua(falta - prumo)
+    falta = cd_de_cima(k) - total; conta = falta - do_prumo(prumo)
+    if k >= teto_: n = TETO_FAIXA if falta <= 0 else min(TETO_FAIXA, da_regua(conta))
+    else: n = da_regua(conta)
     return (max(n, 1) if lastro else n), falta
 
 # AS FORÇAS DO EFEITO e a PORTA de cada uma: a categoria que abre a força (fraco na Comum, normal na Incomum, forte na Épica, apelão na Lendária). Só cabe na peça o efeito
@@ -176,17 +191,17 @@ def cabe_forca(forca, cat, emprestado=False):
 # Só o prumo e a têmpera têm número que cresce: são os efeitos de NÚMERO da ferramenta (só eles levam cheio). Os números da Comum e da Incomum na têmpera, e o da Comum
 # no prumo, só servem ao degrau emprestado (a força de cima, "com o número da categoria da peça").
 FERRAMENTA_EFEITOS = {
-    'afinada':       ('fraco', 0, None, '+1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)', '+0,02 efeito; +2,8 pontos na chance da Incomum da tenaz'),
-    'fagulha':       ('fraco', 0, None, 'o dado que abre em 19 dá +1 efeito, como o 20 (não rola de novo)', '+0,09'),
+    'afinada':       ('fraco', 0, None, '+1 no total do ofício, uma vez por obra (a única que mexe no total; não cresce)', '+1,8 ponto na chance da Incomum da tenaz; nos efeitos, quase nada'),
+    'fagulha':       ('fraco', 0, None, 'o dado do PROCESSO ou da TÉCNICA que abre em 19 dá +1 efeito, como o 20 (não rola de novo)', '+0,09'),
     'recobro':       ('fraco', 0, None, 'a obra perdida devolve metade da matéria, arredondada para cima no total, a começar pela principal (o núcleo se perde como sempre)', 'matéria'),
     'remendo':       ('fraco', 0, None, 'o conserto na bancada devolve 8 pontos por bloco, não 5', 'tempo'),
     'mao_de_medida': ('fraco', 0, None, 'o ajuste sob medida leva metade dos blocos e soma +2 no teste', 'tempo'),
     'sinete':        ('fraco', 0, None, 'a peça nasce com o sinete de quem a forjou: a janela diz, e a notícia de um feito com ela (a arma em uso) leva o nome dele', 'assinatura'),
-    'prumo':         ('normal', 1, (1, 1, 2, 3, 4, 5, 5, 5), 'o que falta para a CD de cima conta {valor} a menos, só para os efeitos (no teto, até 2)', '+0,14 · +0,27 · +0,41 · +0,54 · +0,68 (Incomum a Lendária)'),
+    'prumo':         ('normal', 1, (1, 1, 2, 3, 4, 5, 5, 5), '{valor} de prumo: o que falta para a CD de cima conta {falta} a menos, só para os efeitos (no teto, até 2)', '+0,08 · +0,25 · +0,41 · +0,57 · +0,73 (Incomum a Lendária)'),
     'poupa_ferro':   ('normal', 1, None, 'a obra gasta 1 de metal a menos, se o metal é a matéria principal da peça e ela leva 3 ou mais dele (o ferro: a madeira e o couro não; não cabe na ferramenta de couro)', 'um terço da espada'),
-    'lastro':        ('forte', 3, None, 'a peça que alcança uma categoria nasce com pelo menos 1 efeito da faixa', '+0,35'),
-    'tempera':       ('forte', 3, (1, 1, 1, 1, 2, 3, 3, 3), 'na peça que ela forja, até {valor} efeito(s) de número nasce(m) cheio(s) (o número da categoria de cima)', '+0,32 · +0,46 · +0,54 (Épica a Lendária)'),
-    'molde':         ('apelão', 5, None, 'ao abrir a obra, diz-se um efeito (molde=CHAVE): se a peça sai na categoria da obra ou acima, nasce com ele, fora do teto; se sai abaixo, o molde se perde', '+0,60'),
+    'lastro':        ('forte', 3, None, 'a peça que alcança uma categoria nasce com pelo menos 1 efeito da faixa', '+0,33'),
+    'tempera':       ('forte', 3, (1, 1, 1, 1, 2, 3, 3, 3), 'na peça que ela forja, até {valor} efeito(s) de número nasce(m) cheio(s) (o número da categoria de cima)', '+0,31 · +0,47 · +0,55 (Épica a Lendária)'),
+    'molde':         ('apelão', 5, None, 'ao abrir a obra, diz-se um efeito (molde=CHAVE): se a peça sai na categoria da obra ou acima, nasce com ele, fora do teto; se sai abaixo, o molde se perde', '+0,58'),
     'degrau':        ('apelão', 5, None, 'um efeito da peça que ela forja pode ser da força de cima, com o número da categoria da peça (o degrau emprestado; só em peça de até 3 efeitos)', 'dentro da régua da força de cima'),
 }
 REMENDO_BLOCO = 8           # o conserto por bloco com o remendo (hoje, sem ele: CONSERTO_BLOCO, 5)

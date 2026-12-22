@@ -2,9 +2,10 @@
 """atributos.py — MOTOR 10, A ETAPA DOS ATRIBUTOS: OS DOZE, O USO E A ENTRADA (o contrato: projeto/etapa_atributos/DESENHO.md; os números: tabelas_atributos.py).
 
 OS DOZE, em quatro grupos: CORPO (Força, Agilidade, Vigor) · MENTE (Inteligência, Sabedoria, Percepção) · PRESENÇA (Carisma, Astúcia, Empatia) · ESPÍRITO (Vontade, Sorte, Afinidade).
-  Os seis de antes fazem o que sempre fizeram; os seis novos não entram na luta nem na Lei do Valor: entram pelas PORTAS NOVAS, e "somam por cima" ((atributo − 50) ÷ 5).
+  Os seis de antes fazem o que sempre fizeram; os seis novos não entram na luta: entram pelas PORTAS NOVAS, e "somam por cima" ((atributo − 50) ÷ 5).
+  Na obra da forja e do couro (a Lei do Valor em quatro partes, o Dia 310) nove dos doze entram, pela régua dela (tabelas_oficio.bonus_parte): só o Carisma, a Astúcia e a Empatia ficam de fora.
 O USO: quem faz, treina. Cada atributo tem um treino (treino_at.X); o ponto vem quando o treino chega ao custo do valor de agora (dobra a cada 10), no evento do ato que treinou.
-  O uso mora em marca.uso (a Lei do Valor não o vê, como não vê a subida). Ganha uso quem age bloco a bloco pelo gravador; o querer da semana e a conta rápida dos rivais, não.
+  O uso mora em marca.uso, e conta em tudo o que lê o atributo. Ganha uso quem age bloco a bloco pelo gravador; o querer da semana e a conta rápida dos rivais, não.
 A ENTRADA (uma vez por save): a gente de antes ganha os seis novos pelo dado do mundo (em volta de 45, com o papel puxando, e os pontos do nível pelo molde); o personagem, pelo
   berço e com o uso retroativo dos dias vividos (lido do registro de eventos). O ponto do nível que espera passa do par ao trio. A saída inteira vai a saidas/entrada_atributos.txt.
 
@@ -319,7 +320,10 @@ def ver(E, pid):
     L.append('O treino de cada um (o que já tem, contra o custo do próximo ponto): ' + ' · '.join(f"{a} {tr.get(a, 0)}/{TA.custo(p['atributos'][a])}" for a in ATRS))
     if u: L.append('Pelo uso: ' + ', '.join(f"{a} +{n}" for a, n in u.items() if n))
     if po: L.append('Pela subida: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n))
-    L.append(f"A Afinidade da Lei do Valor (a forja, o couro, o ajuste): {nivel.afinidade_lei(p)} (sem a subida e sem o uso)")
+    import tabelas_oficio as TO
+    L.append('Na obra da forja e do couro, cada um soma 5 com 50 e mais 1 a cada 5 pontos: ' + ' · '.join(
+        f"{TO.PARTE_NOME[q]} " + (f"{a} em dobro {2 * TO.bonus_parte(le(E, p, a)):+d}" if a == b else f"{a} {TO.bonus_parte(le(E, p, a)):+d} e {b} {TO.bonus_parte(le(E, p, b)):+d}")
+        for q in TO.PARTES + TO.QUARTOS for a, b in [TO.atributos_da_parte(q)]).replace(' -', ' −') + ' (com núcleo, o processo é Afinidade e Sabedoria; a técnica do couro, a Agilidade em dobro)')
     return '\n'.join(L)
 
 

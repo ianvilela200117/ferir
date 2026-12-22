@@ -8,6 +8,8 @@
   Não existe rolar de novo: o comando declara e rola no mesmo passo, e o resultado vai para o caderno do turno.
   O DOM ESCONDIDO (etapa da magia; talento.py): o módulo que rola passa `dom=` com o dom que a pessoa ainda não viu. Ele entra no total; a mesa só o vê quando decidiu
   ("sem o dom, não passava"): senão a mesa vê o total sem ele, e o veredito é o mesmo. O Mestre vê sempre.
+  A OBRA DA FORJA E DO COURO (rola_partes; o Dia 310): QUATRO dados numa rolagem só, um por parte da obra (matéria, processo, técnica, e o acaso ou a paciência), cada um com a
+  soma dele; o total é a soma das quatro. Quem monta as partes é o oficio.valor; aqui só se rola, uma vez, e se escreve no turno.
 
 Uso:
   python3 teste.py "o que se tenta" ATRIBUTO contra=N [mais=N] [quem=ID] [oculto]
@@ -53,6 +55,48 @@ def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rot
     return r
 
 
+def rola_partes(E, o_que, partes, contra, quem=None, pena=0, dom=0):
+    """(o Dia 310) A OBRA EM QUATRO PARTES: um dado por parte (1d20 que rola de novo no 20 e soma), todos numa rolagem SÓ, escrita no turno como uma. `partes` são as do oficio.partes_da_obra:
+    cada uma {parte, nome, soma: o que se soma ao dado dela (a pena do corpo já dentro da técnica), seco: o dado não explode (a paciência), duas: rola duas vezes e fica a melhor (o capricho),
+    treina: o atributo que ela treina}. `pena` é só para o caderno (já está na soma da técnica); `dom`: o dom escondido, no total e fora das partes. O total = as quatro partes + o dom."""
+    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não testa nada: {estado.morte_diz(E, p)}")
+    um = lambda seco: [secrets.randbelow(20) + 1] if seco else d20x()
+    P = []
+    for x in partes:
+        d = um(x.get('seco')); outro = um(x.get('seco')) if x.get('duas') else None
+        if outro is not None and sum(outro) > sum(d): d, outro = outro, d
+        P.append(dict(parte=x['parte'], nome=x['nome'], dado=d, mais=x['soma'], soma=sum(d) + x['soma'], **({'outro': outro} if outro is not None else {}), **({'seco': True} if x.get('seco') else {})))
+    total = sum(x['soma'] for x in P) + dom
+    r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo='obra', dados=[x['dado'] for x in P],
+             bonus=0, pena=pena, mais=sum(x['mais'] for x in P), total=total, contra=contra, passou=total >= contra, oculto=False, partes=P)
+    if dom: r['dom'] = dom; r['fez'] = total >= contra and total - dom < contra
+    E['turno']['dados'].append(r)
+    if estado.doze(E): E.setdefault('_uso', []).extend((pid, x['treina']) for x in partes if x.get('treina'))      # cada parte treina o menor dos dois atributos dela: 1, no evento da obra
+    return r
+
+
+def palavra(x):
+    """o dado de uma parte em uma palavra, para a mesa: falhou feio (abriu em 1), fraca, firme, boa, brilhou (abriu em 20); o dado da paciência não falha feio nem brilha"""
+    a = x['dado'][0]
+    if not x.get('seco') and a == 1: return 'falhou feio'
+    if not x.get('seco') and a == 20: return 'BRILHOU'
+    return 'fraca' if a <= 7 else 'firme' if a <= 13 else 'boa'
+
+
+def diz_partes(E, r, mestre=False):
+    """a obra em quatro partes, na mesa: uma linha por parte (o dado, o que soma, a palavra) e o total; o dom escondido só aparece se decidiu (ou para o Mestre)"""
+    p = E['gente'][r['quem']]; d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))
+    L = [f"#{r['n']} {p['nome']}, {r['o_que']}: quatro partes, um dado em cada"]
+    for x in r['partes']:
+        larg = f"  {x['nome']:<10}{'+'.join(map(str, x['dado']))}" + (f" (e {'+'.join(map(str, x['outro']))}: o capricho fica com o melhor)" if x.get('outro') else '')
+        L.append(f"{larg} {x['mais']:+d} = {x['soma']}: {palavra(x)}".replace(' -', ' −'))
+    fez = (f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'saía com menos efeitos' if r.get('fez') == 'efeitos' else 'saía com menos cheios' if r.get('fez') == 'cheio' else 'não passava'})") if d and r.get('fez') else ''
+    L.append(f"  {'TOTAL':<10}" + ' + '.join(str(x['soma']) for x in r['partes']) + (f" + {d} do dom" + ('' if r.get('fez') else ' (escondido: não decidiu)') if mostra else '')
+             + f" = {r['total'] if mostra else total_visto(r)}" + fez)
+    return '\n'.join(L)
+
+
 GERADOR_CEM = None          # só o banco põe aqui um random.Random de semente fixa (a meta do estalo reproduzível); no jogo é sempre o secrets
 
 
@@ -75,6 +119,7 @@ def total_visto(r):
 
 def diz(E, r, mestre=False):
     if r['oculto'] and not mestre: return f"#{r['n']} rolagem oculta ({r['o_que']})"
+    if r.get('partes'): return diz_partes(E, r, mestre)
     p = E['gente'][r['quem']]
     if r.get('cem'): return f"#{r['n']} {p['nome']}, {r['o_que']}: d100 {r['total']} contra {r['contra']}%: {'PASSA' if r['passou'] else 'FALHA'}" + (' (OCULTA)' if r['oculto'] else '')
     partes = f"{'+'.join(map(str, r['dados'][0]))} e {'+'.join(map(str, r['dados'][1]))}, "

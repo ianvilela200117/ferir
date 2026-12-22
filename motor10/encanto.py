@@ -128,7 +128,7 @@ def _remata_runa(E, o):
     it = L.get(iid)
     if not it or it.get('dono') != pid: sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a runa não fecha (largue-a com `larga`)")
     k = oficio.conta(E, pid, cat, 'encanto', lid)
-    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
+    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; fr_n = ''
     if margem >= 0:
         ef.append(['item', iid, 'efeito', 'junta', {'chave': ch, 'runa': True}])
@@ -166,7 +166,7 @@ def remata(E, o):
     if not it or it.get('dono') != o.get('para'): sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a gravação não fecha (largue-a com `larga`)")
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a gravação não fecha (largue-a com `larga`)')
     k = oficio.conta(E, pid, cat, 'encanto', lid)
-    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
+    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']; fr_n = ''
     if margem > -O.POR_POUCO:
         g = o['grau'] if margem >= 0 else max(0, o['grau'] - 1)

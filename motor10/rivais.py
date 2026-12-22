@@ -459,7 +459,7 @@ def _r_forja(E, pid, ids, pl):
     ma = (E['gente'][ferr].get('maestria') or {}).get(oficio_, 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
     rs = estado.sorte(E, f"rival|forja|{pid}|{pl['alvo']}"); cat = nu['cat']
     import pecas
-    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) and not foco else None      # (fase 5a, 4.7) A OBRA PELA LEI: a soma do ferreiro, 2d20 explosivos, a faixa (sai a chance fixa)
+    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) and not foco else None      # (fase 5a, 4.7) A OBRA PELA LEI: os quatro dados e a soma do ferreiro, a faixa (sai a chance fixa)
     x = rs.random() if lei is None else None
     usa = next((it for it in pecas_em_uso(E, pid) if it['tipo'] in ('arma', 'foco')), None)
     novo_cat = (cat if x < ch else cat - 1 if x < ch + 0.25 else None) if lei is None else lei['cat']

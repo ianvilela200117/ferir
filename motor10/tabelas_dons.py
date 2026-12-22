@@ -3,7 +3,7 @@
 O NÍVEL, na VARIANTE A (a resposta 3a do jogador): sobe com a experiência dos feitos. Todo feito tem um nível; a régua dá 40, 20, 10 ou nada pelo nível do feito contra o de quem fez;
   100 = 1 nível, no máximo 100 por evento e 100 por dia. Cada nível dá 1 ponto de atributo (com o Sangue Largo, 2) e o quarto de PV de sempre. O ponto vai ao PAR do caminho do feito
   que fechou o nível, pela ordem que vale sempre (`nivel.py par CAMINHO=ATRIBUTO`); nenhum atributo leva mais da metade dos pontos de subida (os dois primeiros são livres); a subida
-  para em 100. A LEI DO VALOR NÃO VÊ A SUBIDA: a Afinidade que entra na forja e no couro é a de antes das subidas (marca.postos guarda os pontos de subida à parte).
+  para em 100. A LEI DO VALOR VÊ A SUBIDA (o Dia 310): a obra da forja e do couro lê os atributos de agora (marca.postos guarda os pontos de subida à parte, para a conta da metade).
   A VARIANTE B (a outra opção, sem código): o nível fica parado; cada grau novo de maestria e cada degrau de classe dá 2 pontos (4 com o Sangue Largo), pelo mesmo par.
 OS DONS RAROS (14, um por pessoa): nascem com a pessoa (o d1000 pela semente: até 20, 2%; os rivais e o personagem rolam dois e vale o melhor) ou DESPERTAM por um feito dela
   (uma vez na vida, só em quem não tem dom raro). Os três pedidos leem o "toda vez que" (7.5): o Sangue Largo, o Peso da Mão, o Pé que Cresce.
@@ -159,7 +159,7 @@ FEITOS = {
                        usos=None, medido='(d)', alcunha='Pé-de-Estrada'),
     'punho_malho': dict(o_que='vencer de mãos nuas quem empunhava arma Rara ou melhor', dom='O Punho de Malho', faz='as mãos batem como maça da categoria da melhor peça que veste, até Rara',
                         usos=None, medido='(d; é a maça)', alcunha='Punho-de-Malho'),
-    'nome_praca': dict(o_que='vender numa loja, por 1.000 de prata ou mais, uma peça que ele forjou', dom='O Nome de Praça', faz='a loja paga 5 pontos a mais pelas peças dele (até 60%)',
+    'nome_praca': dict(o_que='vender numa loja, por 1.000 de prata ou mais, uma peça que ele forjou', dom='O Nome de Praça', faz='a loja paga 5 pontos a mais pelas peças dele (até 53,3%)',
                        usos=None, medido='(c)', alcunha='o Nome da Praça', paga=0.05),
     'laco_nucleo': dict(o_que='forjar uma peça com o núcleo de um bicho que ele mesmo matou', dom='O Laço de Núcleo', faz='a peça com núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)',
                         usos=None, medido='(c)', alcunha='o do Núcleo'),

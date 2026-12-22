@@ -33,7 +33,7 @@ CRIME = ('veneno',)                                       # A LOJA NÃO NEGOCIA 
 # (mercado.funda_masmorra: a tocha que o povo gasta, e a gazua na prateleira), onde há masmorra perto (na vila de teste, pelo manha.na_vila)
 BASE_MASMORRA = {'tocha': 1}                              # a tocha: 1 de prata; arde um bloco (quem a gasta na descida é a masmorra)
 PECAS_LADINO = ('gazua',)                                 # a loja negocia a GAZUA como peça (ter gazua não é crime: é ferramenta de serralheiro). Vale pela matéria (a da adaga: Comum 10);
-                                                          # paga-se como peça (40%, mais a mão de comércio) e enche a prateleira junto com as peças da mesma categoria.
+                                                          # paga-se como peça (um terço, mais a mão de comércio) e enche a prateleira junto com as peças da mesma categoria.
                                                           # A CHAVE a loja não compra nem vende (abre uma porta só)
 
 
@@ -67,8 +67,10 @@ def bens():
 
 
 def parte(maestria): return min(PAGA + PAGA_GRAU * 4, PAGA + PAGA_GRAU * max(0, maestria) / 2)     # a fração do preço que a loja paga a quem tem esta maestria de comércio (0 a 8)
-PAGA_PECA = 0.40            # pelas PEÇAS (arma, armadura, escudo) a loja paga menos que pelos bens: esta fração do valor a quem é Leigo em comércio, e o mesmo PAGA_GRAU a mais por grau (até 60%).
-                            # É o que fecha a conta de quem forja para vender com o salário de quem trabalha: decisão do jogador (MUDANCAS.md, etapa 2, terceira volta)
+PAGA_PECA = 1 / 3           # pelas PEÇAS (arma, armadura, escudo) a loja paga menos que pelos bens: UM TERÇO do valor a quem é Leigo em comércio, e o mesmo PAGA_GRAU a mais por grau (até 53,3%).
+                            # É o que fecha a conta de quem forja para vender com o salário de quem trabalha: decisão do jogador (MUDANCAS.md, etapa 2, terceira volta).
+                            # Eram 40%. Na forja de quatro partes o ferreiro de começo faz a Incomum 2 vezes em 3 (era 1 em 4), e com 40% a loja virava mina (8,3 por dia nos 5 primeiros dias, FJ8);
+                            # com um terço ele volta aos 4,7 por dia de quando os 40% foram decididos. Quem cede é a loja, nunca a chance da obra
 def parte_peca(maestria): return min(PAGA_PECA + PAGA_GRAU * 4, PAGA_PECA + PAGA_GRAU * max(0, maestria) / 2)     # a fração do valor de uma PEÇA que a loja paga a quem tem esta maestria de comércio (0 a 8)
 
 
@@ -156,7 +158,7 @@ PRATELEIRA['aldeia'] = [('arma', 'adaga', 0, None), ('arma', 'lança', 0, None),
 PRATELEIRA['posto'] = [('arma', 'espada', 0, None), ('arma', 'lança', 0, None), ('armadura', 'malha', 0, None), ('armadura', 'malha', 0, ['cabeça']), ('escudo', None, 0, None), ('arma', 'espada', 1, None)]
 def prateleira_de(tipo): return PRATELEIRA.get(tipo, PRATELEIRA['vila'])        # a prateleira com que nasce a loja de um lugar deste tipo
 # A PRATELEIRA DA MAGIA (etapa da magia: mercado.funda_magia, no lugar que já tem mercado): (tipo, forma ou feitiços, categoria, nome). Conta junto no alvo de peças
-# da categoria (a loja farta): o foco, o amuleto e o escrito são peças para a loja, pagas como peça (40%, mais a mão de comércio), e também enchem a prateleira
+# da categoria (a loja farta): o foco, o amuleto e o escrito são peças para a loja, pagas como peça (um terço, mais a mão de comércio), e também enchem a prateleira
 PECAS_MAGIA = ('foco', 'amuleto', 'escrito')        # o que a loja negocia além de arma, armadura e escudo (o elixir não: é contado, sem loja; o núcleo também não)
 _MAGIA_VILA = [('amuleto', None, 0, None), ('amuleto', None, 0, None), ('foco', 'varinha', 0, None), ('foco', 'símbolo', 0, None), ('escrito', ['seta', 'luz'], 0, 'Cartilha do arcano')]
 PRATELEIRA_MAGIA = dict(vila=_MAGIA_VILA,
