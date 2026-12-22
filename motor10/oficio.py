@@ -64,6 +64,13 @@ Uso (o personagem do jogador, ou quem=ID):
                                                           com um efeito por escolher, nasce com a SEDE (ele toma esse lugar) e maldita (a maldição só anda pelo uso; quebra com a contrapeça)
   python3 oficio.py efeito ITEM CHAVE vidro               (fase 5a) O EFEITO DE VIDRO: um de regra da força de cima, ou um de número com o valor de duas categorias acima; quando o dono cai
                                                           numa luta, a peça se parte (durabilidade 0) e o efeito de vidro some. Uma porta adiantada por peça (o vidro, a Sede ou o degrau)
+  AS HABILIDADES ÚNICAS (a etapa 310, a parte 10; cada uma só para quem a tem, e `unica.py ver` diz quais; o `pede` com a mesma palavra diz a conta exata, com e sem ela):
+  python3 oficio.py pede|forjar ... firme | rebite | dente=BICHO | runa=FEITIÇO | azeda=FRASCO | sem_lenha | solda=MATÉRIA | casca | empenha | carcaca=SER | real | fria | uma_vez | fole | vigilia
+                                    | para=INIMIGO | para=QUEM promessa      o que se diz ao abrir a obra
+  python3 oficio.py martelada OBRA parte=P · avesso OBRA parte=P · cinza OBRA parte=P · brasa OBRA parte=P · sede OBRA parte=P      A PEÇA RUBRA: com os quatro dados na mesa, a obra
+                                    pára só para quem tem uma destas; `python3 oficio.py fecha OBRA` a deixa como está. Retomar não rola outra vez
+  python3 oficio.py atica OBRA · acende · hoste consertar|fazer [ARMA] · pedra ITEM · consertar ITEM junto=ITEM,ITEM · derrete ITEM      na bancada
+  python3 oficio.py assenta ITEM · empena · forrar ITEM · ferve ITEM contra=fogo|veneno|feitiço [em=FRASCO] · enterra ITEM[,ITEM]      o que se põe na peça pronta
   python3 oficio.py preparo receita|ajudante|fogo|bigorna CATEGORIA|nada "como foi ganho" [oficio=alquimia|encanto]     o Mestre registra um preparo ganho no mundo
                                                           (a alquimia: receita, ajudante, fogo, vidraria; o encanto: receita, ajudante, tinta, pedra)
   python3 oficio.py oficina NIVEL|nada "como foi"         o Mestre registra a oficina do lugar onde a pessoa está (0 a 4; nada: o lugar fica sem)

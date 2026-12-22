@@ -198,6 +198,7 @@ def obra(E, ferr, cat, lid, r, teto=None):
                 fc = max(fc, o['cat']); tt = TO.teto(cat, c['maestria'], fc)
     else:                                                   # ninguém com nome forja ali: gente de 50 em tudo, sem mão nem ferramenta, a matéria e o núcleo
         soma = TP.SEM_FERREIRO + TO.VALOR_MATERIA[min(cat, len(TO.VALOR_MATERIA) - 1)] + TO.VALOR_NUCLEO.get(cat, 0); fc = -1; tt = cat
+    import unica_oficio; soma += unica_oficio.do_mundo(E, ferr, 'obra') if ferr in E['gente'] else 0      # (a etapa 310, a parte 10) a única do ferreiro do mundo, na conta rápida
     ds = [(q, _d20x(r)) for q in TO.PARTES + (TO.QUARTOS[0],)]; total = soma + sum(sum(d) for _, d in ds)
     uns, vintes, _, n20 = oficio.le_dados(ds)
     x = oficio._resolve(total, uns, vintes, tt if teto is None else min(teto, tt), fc)

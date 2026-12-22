@@ -2423,7 +2423,7 @@ def lutador(E, pid, visivel=False, **mais):
         if j: d['jurados'] = j
     if any(k in T.FEITICOS and T.FEITICOS[k]['grau'] >= 5 for k in d['feiticos']): d.update(grau5_da_luta(E, pid))      # (fase 5b) o preço do grau 5 e a dívida
     if m.get('pv_preso'): d['pv_menos'] = pv_preso(p)        # (a etapa 310, a parte 10) o PV que uma única levou e ainda não voltou
-    if m.get('presa') or m.get('coruja') or m.get('marca_ser'): import unica_oficio; unica_oficio.leva_a_luta(E, pid, d, p)      # (a parte 10) a presa jurada, as flechas de coruja, a parte que a Marca despe
+    if m.get('presa') or m.get('coruja') or m.get('marca_ser') or m.get('doses_boas'): import unica_oficio; unica_oficio.leva_a_luta(E, pid, d, p)      # (a parte 10) a presa jurada, as flechas de coruja, a parte que a Marca despe, as doses do meio da fervura
     if m.get('voltou'): d['voltou'] = True                  # (fase 5b) o Chamado de Volta: uma vez na vida de cada um
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome vai em `povo_p`: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])

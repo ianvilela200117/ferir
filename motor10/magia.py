@@ -367,7 +367,12 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if f.get('tradicao') == 'pacto' and T.FEITICOS[k]['de'] == 'pacto' and g in W.DIVIDA_GRAU: f['divida'] = f.get('divida', 0) + W.DIVIDA_GRAU[g]      # o feitiço de pacto soma dívida, como fora da luta (volta ao estado)
         _aviso_mana(S, f)
     else:
-        e = f['encantos'][fonte]; e['carregado'] = False; iid = S['itens'][e['item']].get('id')
+        e = f['encantos'][fonte]; iid = S['itens'][e['item']].get('id')
+        if e.get('jura') and e['carregado']:                    # (a etapa 310, a parte 10) A JURA GRAVADA: a primeira soltura do dia é da palavra dada, e a carga da runa fica
+            for y in f['encantos']: y.pop('jura', None) if y['item'] == e['item'] else None
+            _lista(f, 'juras_gastas').append(iid)
+            iid = None
+        else: e['carregado'] = False
         if iid: _lista(f, 'encantos_gastos').append([iid, e['idx']])
         L.diz(S, f"  {f['nome']} solta o encanto de {e['nome']}")
     colados = [x for x in L.inimigos(S, f) if L.dist(f, x) <= 1]
@@ -602,11 +607,11 @@ def _um_a_mais(dado):
     nd, fd = dado.split('d'); return f"{int(nd) + 1}d{fd}"
 
 
-def cura(S, a, dado, c, mais=0):
+def cura(S, a, dado, c, mais=0, vezes=1):
     """devolve dado × 6 × 3^(categoria da cura − categoria da ferida mais funda), sem passar do PV máximo nem do teto do dia (metade do PV máximo, feitiço e poção somados).
     `mais`: o que soma depois da conta (fase 3: a dose certa, +1)"""
     teto = max(0, int(a['pvmax'] * T.CURA_TETO) - a.get('curado', 0))
-    g = max(0, min(a['pvmax'] - a['pv'], teto, int(T.cura(L.rola(dado), c, a.get('funda'))) + mais))
+    g = max(0, min(a['pvmax'] - a['pv'], teto, int(T.cura(L.rola(dado), c, a.get('funda')) * vezes) + mais))
     if S.get('hab') and (a.get('usos') or {}).get('rito_veia'): g //= 2           # (fase 2) o Rito de Veia: a cura de magia na cena vale metade em quem o abriu
     a['pv'] += g; a['curado'] = a.get('curado', 0) + g; S['dano_r'] -= g / a['pvmax']
     return g
@@ -853,7 +858,9 @@ def bebe(S, f, bem, alvo=None):
         if t < cd: a.setdefault('est', {})['enjoo'] = True; L.diz(S, f"  {quem}: o corpo não aguenta mais hoje (Vigor {t} contra {cd}): não faz nada, e enjoa ({TM.ESTADOS['enjoo']} em tudo)".replace('-', '−')); return
         L.diz(S, f"  {a['nome']} já passou do que o corpo aguenta hoje, e aguenta mais esta (Vigor {t} contra {cd})")      # o dado que passou também vai à mesa
     if n == 'cura':
-        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + ('' if g else ': a cura do dia já chegou ao teto'))      # (fase 3) a dose certa: quem dá a poção, +1
+        bo = (f.get('doses_boas') or {}).get(bem); vz = bo[1] if bo and bo[0] > 0 else 1      # (a etapa 310, a parte 10) a dose do meio da fervura cura mais
+        if vz != 1: bo[0] -= 1
+        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0, vezes=vz); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + ('' if g else ': a cura do dia já chegou ao teto'))      # (fase 3) a dose certa: quem dá a poção, +1
         if a['estado'] == 'caido': _firma(S, a)
     elif n == 'antídoto':
         ok = bool(a.get('veneno')) and a.get('veneno_cat', 0) <= c

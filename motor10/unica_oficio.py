@@ -1186,10 +1186,18 @@ def _come(E, pid, k, n, abre=None, colhe=None, **x):
 
 
 # ---------- a coleta ----------
+MUNDO = {'obra': (2, 4, 6), 'coleta': (1, 2, 3), 'rastro': (1, 2, 3), 'viagem': (1, 2, 3)}      # A CONTA RÁPIDA DE QUEM NÃO É O JOGADOR, por degrau: a soma da obra (perto do que o Rebite rende), e o décimo da semana de caça
+def do_mundo(E, pid, *quais):
+    """(pecas.obra, rivais._r_caca, a coleta do coletor a soldo) o que a única dele rende ao ferreiro, ao coletor, ao mateiro e ao rival do mundo, que não a dizem à mesa: um número só, pelo degrau (a melhor delas; as passivas já entram na conta de todos)"""
+    p = E['gente'].get(pid) or {}
+    if p.get('jogador') or not (p.get('classe') or p.get('classe2')): return 0
+    return max((MUNDO[h['dominio']][g] for h, g, _, _ in unica.de(p, E) if h['dominio'] in quais and h['quando'] == 'ativa' and (h['dominio'] != 'obra' or unica._base(h['chave']) in DADOS + tuple(PALAVRA_OBRA.values()))), default=0)
+
+
 def tira(E, p, bem):
     """o que soma no teste da coleta (o cristal que responde, no bloco em que o grupo cala)"""
     pid = _id(E, p) if p.get('classe') or p.get('classe2') else None; r = _un(E, pid, 'cristal_responde') if pid else None
-    return _cristal(E, pid, 'cristal_responde', _nun('cristal_responde', r), soma=True) if r and not r.get('foi') and _saida(E, pid).get('tira') in (None, pid) else 0
+    return _cristal(E, pid, 'cristal_responde', _nun('cristal_responde', r), soma=True) if r and not r.get('foi') and _saida(E, pid).get('tira') in (None, pid) else do_mundo(E, pid, 'coleta') if pid else 0
 
 
 def rendeu(E, pid, tq, bem, q, ha, ux=None, L=None):
@@ -2355,7 +2363,7 @@ def _jura_gravada(E, pid, k, n, obra=None, val=None, teste=None, gravou=None, re
         iid = gravou['o']['item']
         if not _da_unica(gravou['ef'], k, iid): return ''
         gravou['ef'].append(['item', iid, 'unica.' + k, 'poe', dict(jura=rec['jura'], quem=gravou['o']['para'], de=pid, solturas=n.get('solturas_mais') or 0, encanto=True)])
-        return f"A jura de {_nm(E, gravou['o']['para'])} está no ferro: \"{rec['jura']}\"" + (f"; enquanto a cumpre, a runa solta {n['solturas_mais']} vez a mais por luta" if n.get('solturas_mais') else '') + '. Quebrada, ela se apaga.'
+        return f"A jura de {_nm(E, gravou['o']['para'])} está no ferro: \"{rec['jura']}\"" + (f"; enquanto a cumpre, a runa solta {n['solturas_mais']} vez a mais por dia" if n.get('solturas_mais') else '') + '. Quebrada, ela se apaga.'
     _so_ao_abrir(k, 'encanto.py gravar ITEM FEITIÇO jura="..."')
 
 
@@ -2614,6 +2622,7 @@ def leva_a_luta(E, pid, d, p):
     """(estado.lutador) a presa jurada, as flechas de coruja, e a parte que a Marca não deixa vestir"""
     m = p.get('marca') or {}; c = m.get('coruja'); s = m.get('marca_ser')
     if m.get('presa'): d['presa'] = m['presa']
+    if m.get('doses_boas'): d['doses_boas'] = {b: [v['n'], v['vale']] for b, v in m['doses_boas'].items()}
     if isinstance(c, dict) and c.get('n', 0) > 0 and c.get('ate', 0) >= _dia(E): d['coruja'] = dict(c)
     x = _tem(E, pid, 'marca_ser') if isinstance(s, dict) and s.get('parte') else None
     if x and x[2].get('parte_nua'):
@@ -2630,9 +2639,13 @@ def ficha(F, p, eq):
             if k == 'couro_fervido' and it['dur'][0] > 0:
                 for z in r['males']: ms[z] = max(ms.get(z, 0), r['resiste'])
             if k == 'forja_fria' and it['dur'][0] > 0: fr = max(fr, r.get('resist') or 0)
+            if k == 'jura_gravada' and r.get('solturas') and not r.get('hoje'):      # (a Jura Gravada) enquanto a palavra vale, a runa solta uma vez a mais por dia: a primeira do dia é da jura, e a carga fica
+                for e in F.get('encantos') or []:
+                    if e['item'] is it: e['jura'] = True
     if ms: F['males'] = ms
     if fr: F['firmeza_fria'] = fr
     if p.get('coruja'): F['coruja'] = dict(p['coruja'])
+    if p.get('doses_boas'): F['doses_boas'] = {b: list(v) for b, v in p['doses_boas'].items()}      # (a Cabeça e a Cauda) as doses do meio da fervura que ele leva
 
 
 def na_arma(it, w):
@@ -2680,6 +2693,9 @@ def da_luta(E, S, f, pid):
         un = E['itens']['itens'][iid].get('unicas') or {}
         if u.get('fio') and un.get('fio_assentado'): ef.append(['item', iid, 'unica.fio_assentado', 'poe', None])
         if u.get('oleo') and un.get('oleo_do_altar') and u['oleo'][0] != un['oleo_do_altar']['golpes']: ef.append(['item', iid, 'unica.oleo_do_altar', 'poe', dict(un['oleo_do_altar'], golpes=u['oleo'][0]) if u['oleo'][0] > 0 else None])
+    ef += [['item', i, 'unica.jura_gravada', 'poe', dict(E['itens']['itens'][i]['unicas']['jura_gravada'], hoje=_dia(E))] for i in dict.fromkeys(f.get('juras_gastas') or []) if (E['itens']['itens'].get(i, {}).get('unicas') or {}).get('jura_gravada')]
+    db = (_p(E, pid).get('marca') or {}).get('doses_boas') or {}; fr = {b: dict(v, n=f['doses_boas'][b][0]) if b in (f.get('doses_boas') or {}) else v for b, v in db.items()}
+    if fr != db: ef.append(['pessoa', pid, 'marca.doses_boas', 'poe', {b: v for b, v in fr.items() if v['n'] > 0} or None])
     if f.get('coruja_foi'): c = _p(E, pid)['marca']['coruja']; ef.append(['pessoa', pid, 'marca.coruja', 'poe', dict(c, n=c['n'] - f['coruja_foi']) if c['n'] > f['coruja_foi'] else None])
     return ef
 
@@ -2691,15 +2707,16 @@ def virada(E):
     for i, it in list(L.items()):
         ef = []
         for k, r in list((it.get('unicas') or {}).items()):
+            if k == 'jura_gravada' and r.get('hoje') and r['hoje'] < dia: ef.append(['item', i, 'unica.' + k, 'poe', {z: v for z, v in r.items() if z != 'hoje'}])      # (a soltura a mais é do dia)
             if isinstance(r.get('ate'), int) and r['ate'] < dia: ef += [['item', i, 'unica.' + k, 'poe', None]] + vence(E, i, it, k, r)
             elif k == 'forro_de_carne' and r.get('dono') != it.get('dono') and _p(E, r.get('dono')).get('estado') == 'vivo': ef += [['item', i, 'dono', 'poe', r['dono']], ['item', i, 'historia', 'junta', f"Dia {dia}: voltou, sozinha, para {_nm(E, r['dono'])}"]]
-        if ef: est.aplica(E, 'mestre' if any(y[2] in ('dono', 'encanto') for y in ef) else 'virada', ef, quem=[it['dono']] if it.get('dono') else [], texto=f"{it['nome']}: o que a única pôs nela venceu" if ef[0][2] != 'dono' else f"{it['nome']} volta para quem a tem na pele")
+        if ef: est.aplica(E, 'mestre' if any(y[2] in ('dono', 'encanto') for y in ef) else 'virada', ef, quem=[it['dono']] if it.get('dono') else [], texto=(f"{it['nome']}: a jura vale de novo" if len(ef) == 1 and ef[0][2] == 'unica.jura_gravada' and ef[0][4] else f"{it['nome']}: o que a única pôs nela venceu") if ef[0][2] != 'dono' else f"{it['nome']} volta para quem a tem na pele")
     for q, p in list(E['gente'].items()):
         m = p.get('marca') if isinstance(p, dict) and p.get('estado') == 'vivo' else None
         if not isinstance(m, dict): continue
         ef = []; txt = []
         if m.get('pv_preso') and any(x['ate'] <= dia for x in m['pv_preso']): ef.append(['pessoa', q, 'marca.pv_preso', 'poe', [x for x in m['pv_preso'] if x['ate'] > dia] or None])
-        if m.get('brasas') and any(b['ate'] < dia for b in m['brasas']): fr = [b for b in m['brasas'] if b['ate'] >= dia]; ef.append(['pessoa', q, 'marca.brasas', 'poe', fr or None]); ef += [y for _ in range(len(m['brasas']) - len(fr)) for y in unica.solta(E, q, 'brasa_na_cinza')][:1] if not fr else []
+        if m.get('brasas') and any(b['ate'] < dia for b in m['brasas']): fr = [b for b in m['brasas'] if b['ate'] >= dia]; ef.append(['pessoa', q, 'marca.brasas', 'poe', fr or None])
         if m.get('coruja') and m['coruja']['ate'] < dia: ef.append(['pessoa', q, 'marca.coruja', 'poe', None])
         if _tem_curso(p): a, txt = _virada_dele(E, q, p, m); ef += a
         if ef: est.aplica(E, 'mestre' if any(y[0] == 'item' for y in ef) else 'virada', ef, quem=[q], texto=f"{p['nome']}: " + ('; '.join(txt) or 'o prazo de uma habilidade venceu'))

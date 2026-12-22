@@ -303,9 +303,10 @@ def _r_descansa(E, pid, ids, pl):
 
 def _r_caca(E, pid, ids, pl):
     p = E['gente'][pid]; rs = estado.sorte(E, f'rival|caca|{pid}'); lid = p['lugar']
-    if rs.random() < R.RIVAL['caca_morre'][faixa(p)]:          # a caça para viver também mata (a decisão 11: a de começo mata um em cada cinco por mês)
+    import unica_oficio; u = unica_oficio.do_mundo(E, pid, 'rastro', 'coleta', 'viagem') / 10      # (a etapa 310, a parte 10) o rival do mato vive melhor dele: morre menos na caça, e vende mais
+    if rs.random() < R.RIVAL['caca_morre'][faixa(p)] * (1 - u):          # a caça para viver também mata (a decisão 11: a de começo mata um em cada cinco por mês)
         return _perde(E, [pid], 0.0, lid, rs, 'caçando para viver')
-    v = rs.randint(*R.RIVAL['caca_rende'])
+    v = int(rs.randint(*R.RIVAL['caca_rende']) * (1 + u))
     v = int(min(v, E['lugares'][lid]['estoque'].get('prata', 0) * 0.02))
     if v > 0: estado.aplica(E, 'rival', [['estoque', lid, 'prata', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], ['estoque', lid, 'couro:0', 'soma', 2]], onde=lid, quem=[pid], texto=f"{p['nome']} vende o que caçou")
 

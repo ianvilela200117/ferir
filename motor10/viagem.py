@@ -14,6 +14,7 @@ os bichos do ermo). A prata dos salteadores é o estoque da estrada (o pedágio 
   python3 viagem.py luta ["Nome: ordem"]...      roda a luta aberta; no fim, as contas (quem morreu sai da conta; o despojo; a prata do bando)
   python3 viagem.py segue                        segue o caminho                · python3 viagem.py volta    dá meia-volta (anda de volta o que já andou)
   python3 viagem.py acampa N                     dorme N blocos na estrada, no chão (o encontro pode vir de noite)
+  (só quem tem a única: `unica.py ver`) ir DESTINO marcha | promessa · acampa N manto=QUEM,... · corvo · vereda · bate · calado · cuida QUEM · chao · cata · raizes [com=ID,ID] · vento larga|espera|colado
   python3 viagem.py larga "por quê"              SÓ O MESTRE: fecha a viagem sem as contas (todos ficam no lugar de onde saíram)
 """
 import json, os, sys
