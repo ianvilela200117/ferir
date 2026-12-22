@@ -102,6 +102,7 @@ def bloco(E, pid, esforco='nada', dorme=None):
             hoje = p.get('marca', {}); n = hoje.get('pesados', 0) if hoje.get('pesados_dia') == E['relogio']['dia'] else 0
             ef.append(['pessoa', pid, 'marca.pesados_dia', 'poe', E['relogio']['dia']]); ef.append(['pessoa', pid, 'marca.pesados', 'poe', n + 1])
     if p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.bloco(E, pid, esforco, dorme)      # (a etapa 310, a parte 10) as únicas
+    if p.get('classe') or p.get('classe2') or (p.get('marca') or {}).get('em_curso'): import unica_oficio; ef += unica_oficio.bloco(E, pid, esforco, dorme, ef)      # (a parte 10) a marcha, a raiz que tira a fome, o manto
     return ef
 
 

@@ -19,6 +19,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 encanto.py runa ITEM EFEITO [conta]                (o turno 77) a RUNA DE OFÍCIO: um efeito de ferramenta a mais na ferramenta própria, fora do teto (uma por ferramenta); `conta` só mostra a chance
   python3 encanto.py continua [OBRA] [blocos=N] · python3 encanto.py larga OBRA
   python3 encanto.py jornal N                                  N blocos a serviço da mesa de runas do lugar (o salário da sua mão, até a jornada)
+  (só quem tem a única: `unica.py ver quem=ID`) gravar ... remendo | tinta | jura="a palavra" · arranca de=PEÇA para=PEÇA · verniz ITEM FEITICO · brota ITEM FEITICO · retoca ITEM · penhora OBRA (a que falhou)
+  python3 encanto.py quebra ITEM "como foi"                    o Mestre registra que o dono quebrou a palavra gravada na peça (a runa se apaga)
   python3 encanto.py runas NIVEL|nada "como foi"               o Mestre registra a mesa de runas do lugar (0 a 4)
 FORMA: varinha cajado símbolo talismã · CATEGORIA: Comum Incomum Raro Épico Único Lendário
 """
@@ -52,7 +54,7 @@ def _quem_sabe(E, pid, f, com):
     sys.exit(f"{p['nome']} não sabe {_nf(f)}: grave com quem saiba ao lado (com=PESSOA)")
 
 
-def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None):
+def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=None):
     """abre a gravação (a essência sai da carga e entra na obra) e trabalha `blocos` blocos (None: até fechar)"""
     import magia_mundo
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {", ".join(T.FEITICOS)})')
@@ -72,16 +74,18 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None):
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está numa obra aberta")
     sabe = _quem_sabe(E, pid, f, com); s = E['gente'][sabe]; grau = min(4, magia_mundo.mao(s, magia_mundo.trad_de(s, f)) // 2); cat = it['cat']
     import unica_oficio; mat, pede = unica_oficio.gravacao(E, pid, grau, essencia(cat), W.blocos_gravar(cat))      # (a etapa 310, a parte 10) as únicas
+    A = unica_oficio.abre_teste(E, pid, un, dict(tipo='gravar', it=it, cat=cat, dono=dono, f=f, grau=grau, mat=dict(mat), pede=pede))      # as ditas nesta gravação (remendo, tinta, jura)
+    if A: mat, pede = A['mat'], A['pede']
     carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta essência para gravar: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in falta.items())} (pede {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())})")
     nid = oficio._nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) else None
     nome = f"a gravação de {_nf(f)} em {it['nome']}"
-    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome)
-    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
+    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome, **(dict(un=A['un']) if A else {}))
+    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + (A['ef'] if A else []) + [['obra', 'abre', reg]]
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
     R = oficio.continua(E, pid, oid, blocos)
-    R['texto'] = f"Obra {oid} aberta: {nome} (grau {grau}, de quem sabe o feitiço)." + (f" Entrou a essência: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())}." if mat else f" Entrou o núcleo {nid}.") + '\n' + R['texto']
+    R['texto'] = f"Obra {oid} aberta: {nome} (grau {grau}, de quem sabe o feitiço)." + (f" Entrou a essência: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())}." if mat else f" Entrou o núcleo {nid}." if nid else '') + (A['diz'].replace('; ', ' Com ', 1) + '.' if A else '') + '\n' + R['texto']
     return R
 
 
@@ -159,7 +163,7 @@ def _remata_runa(E, o):
 encantar = gravar                                           # o nome que o contrato dá (projeto/ETAPA_MAGIA.md, seção 12)
 
 
-def remata(E, o):
+def remata(E, o, fecha=False):
     """os blocos da gravação fecharam: sai o teste (o da forja, com a mão de encanto), e a obra fecha (oficio.remata chama isto)"""
     if o.get('runa'): return _remata_runa(E, o)            # (o turno 77) a runa de ofício
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; lid = o['lugar']; nid = o.get('nucleo'); L = E['itens']['itens']; iid = o['item']; dia = E['relogio']['dia']
@@ -167,7 +171,9 @@ def remata(E, o):
     if not it or it.get('dono') != o.get('para'): sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a gravação não fecha (largue-a com `larga`)")
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a gravação não fecha (largue-a com `larga`)')
     k = oficio.conta(E, pid, cat, 'encanto', lid)
-    r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
+    import unica_oficio; unica_oficio.soma_dita(E, o, k)      # (a etapa 310, a parte 10) o que as únicas ditas somam
+    r = unica_oficio.rola_teste(E, o, k, lambda: teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {})), fecha)
+    if r is None: return dict(obra=oid, fim=None, item=None, rolagem=E['itens']['obras'][oid]['dados'], rubra=True, texto=unica_oficio.mesa_falhou(E, E['itens']['obras'][oid]))      # falhou, e quem grava ainda tem o que tentar
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']; fr_n = ''
     if margem > -O.POR_POUCO:
         g = o['grau'] if margem >= 0 else max(0, o['grau'] - 1)
@@ -183,21 +189,21 @@ def remata(E, o):
         txt = f"{p['nome']} grava {_nf(f)} em {it['nome']} ({teste.total_visto(r)} contra {r['contra']})" + ('' if margem >= 0 else f": erra por pouco, e o encanto sai um grau abaixo (grau {g})")
     else:
         import dons, tabelas_dons as TD
-        estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))      # (fase 3) a runa paciente (o vício do encanto): o encanto falho tira 5 a menos
+        po = unica_oficio.poupa(o); estrago = 0 if po else max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))      # (fase 3) a runa paciente (o vício do encanto): o encanto falho tira 5 a menos
         if estrago: ef.append(['item', iid, 'dur', 'soma', -estrago])
         fim = 'perdeu'
-        txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" e o núcleo" if nid else '') + f", e {it['nome']} perde {estrago} de durabilidade"
-        if margem <= -W.MALDITA_FALHA:
+        txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" e o núcleo" if nid else '') + (f", e {it['nome']} perde {estrago} de durabilidade" if estrago else '')
+        if margem <= -W.MALDITA_FALHA and not po:
             rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
             ef.append(['item', iid, 'maldita', 'poe', dict(nome=W.NOMES[tipo], cat=cat, tipo=tipo, condicao=dict(tipo='devolver', item=iid, onde=lid))]); fim = 'maldita'
             txt += f". FALHOU POR {-margem}: a peça sai MALDITA (quem a puser em uso pega a maldição; quebra devolvendo-a {estado.em(E, lid)})"
     if nid: ef.append(['item', nid, 'some'])
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
-    import unica_oficio; txt += unica_oficio.gravou(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
+    txt += unica_oficio.gravou(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
     gr = oficio.sobe(E, pid, 'encanto'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da gravação: com a frase da obra, a do grau (a conta de agora) vem por último
-    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']}{_do_povo(k)})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']}{_do_povo(k)}{unica_oficio.diz_soma(k)})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
@@ -230,7 +236,8 @@ def mesa(E):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    cmds = ('ver', 'pede', 'fazer', 'gravar', 'runa', 'continua', 'larga', 'jornal', 'runas')
+    import unica_oficio; ordens = unica_oficio.ORDENS['encanto']      # (a etapa 310, a parte 10) as ordens das únicas da mesa de runas
+    cmds = ('ver', 'pede', 'fazer', 'gravar', 'runa', 'continua', 'larga', 'jornal', 'runas', 'quebra') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 encanto.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -250,7 +257,9 @@ def main(a=None):
     if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca(1), blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']
     elif pos[0] == 'gravar':
         if len(pos) < 3: falta('diga a peça e o feitiço', 'gravar i0007 prender com=anselmo')
-        out = gravar(E, pid, pos[1], pos[2], para=op.get('para'), com=op.get('com'), blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']
+        out = gravar(E, pid, pos[1], pos[2], para=op.get('para'), com=op.get('com'), blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'gravar', pos[3:], op))['texto']
+    elif pos[0] in ordens: out = unica_oficio.ordem(E, pid, 'encanto', pos, op)
+    elif pos[0] == 'quebra': out = unica_oficio.quebra_jura(E, pos[1] if len(pos) > 1 else falta('diga a peça', 'quebra i0007 "como foi"'), pos[2] if len(pos) > 2 else '')
     elif pos[0] == 'runa':
         if len(pos) < 3: falta('diga a ferramenta e o efeito', 'runa i1010 prumo [conta]')
         if len(pos) > 3 and pos[3] == 'conta': print(runa(E, pid, pos[1], pos[2], so_conta=True)['texto']); return
@@ -263,6 +272,7 @@ def main(a=None):
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da mesa de runas, de 0 a {len(W.RUNAS) - 1}, ou "nada"', 'runas 1 "como foi"')
         out = poe_runas(E, E['gente'][pid]['lugar'], None if pos[1] == 'nada' else int(pos[1]), como=pos[2] if len(pos) > 2 else '')
+    out = unica_oficio.ato_fecha(E, pid, out)               # (a etapa 310, a parte 10) o remate do trio
     estado.grava(E)
     print(out)
     print(ato.ultima_linha(E, pid))

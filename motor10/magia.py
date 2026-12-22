@@ -199,7 +199,7 @@ def firmeza(S, e, k=None, fam=None):
     if tr and L.inteiro(S, tr['item']): b = max(b, T.BON[tr['cat']] * (1 if tem(e, 'resiste') else 0.5))
     fam = fam or TE.FEITICO_FAMILIA.get(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
     if e.get('classe'): b += (e['classe'].get('resist_fam') or {}).get('mana', 0)      # (a Resistência da família mana) o que a classe põe na Firmeza
-    return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0))
+    return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0) + (e.get('firmeza_fria') or 0))      # (firmeza_fria: a peça da Forja Fria, dentro do mesmo teto)
 
 
 def defesa_mais(S, e):
@@ -270,9 +270,10 @@ def fogo_de_volta(S, a, e, w):
 def feriu(S, a, e, w, dano, abriu):
     """o golpe de aço tirou PV: a dose da lâmina, o dreno, a maldição de quem amaldiçoa, a concentração de quem canaliza e a fase do chefe"""
     if w.get('veneno') is not None and not w.get('corpo') and not w.get('area'):
-        if e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):            # A DOSE NA LÂMINA: a primeira vez que a arma tira sangue envenena; numa lâmina acima da dose, um terço por degrau (fase 3: a Jura do Corpo de Pedra não se envenena)
-            fr = TM.VENENO_LAMINA['fracao'] * TM.VENENO_LAMINA['acima'] ** max(0, w['cat'] - w['veneno']) * (TP.VENENO if tem(e, 'resiste a veneno') else 1); q = max(1, int(dano * fr)); ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
-            e['veneno'] = [max(q, ant[0]), max(1, TM.VENENO_LAMINA['rodadas'] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), w['veneno'])
+        if ((w.get('un') or {}).get('dono') or {}).get('dono', e.get('id')) != e.get('id'): L.diz(S, f"    a dose na lâmina não tem o nome de {e['nome']}: é água")      # (a parte 10) o Veneno com Dono
+        elif e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):            # A DOSE NA LÂMINA: a primeira vez que a arma tira sangue envenena; numa lâmina acima da dose, um terço por degrau (fase 3: a Jura do Corpo de Pedra não se envenena)
+            fr = TM.VENENO_LAMINA['fracao'] * TM.VENENO_LAMINA['acima'] ** max(0, w['cat'] - w['veneno']) * (TP.VENENO if tem(e, 'resiste a veneno') else 1); q = max(1, int(dano * fr)); vd = (w.get('un') or {}).get('dono'); q = int(q * vd['vezes']) if vd else q; q = __import__('unica_oficio').morde(e, 'veneno', q) if e.get('males') else q; ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
+            e['veneno'] = [max(q, ant[0]), max(1, TM.VENENO_LAMINA['rodadas'] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), w['veneno'] + bool(vd and vd.get('sem_gosto')))      # (o sem gosto: o antídoto tem de ser uma categoria acima)
             L.diz(S, f"    o veneno da lâmina entra em {e['nome']} ({e['veneno'][0]} por rodada)")
         iid = S['itens'][w['item']].get('id'); w['veneno'] = None; conta(S, 'doses_lamina')
         if iid: _lista(a, 'venenos_gastos').append(iid)
@@ -376,7 +377,12 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if f.get('tradicao') == 'pacto' and T.FEITICOS[k]['de'] == 'pacto' and g in W.DIVIDA_GRAU: f['divida'] = f.get('divida', 0) + W.DIVIDA_GRAU[g]      # o feitiço de pacto soma dívida, como fora da luta (volta ao estado)
         _aviso_mana(S, f)
     else:
-        e = f['encantos'][fonte]; e['carregado'] = False; iid = S['itens'][e['item']].get('id')
+        e = f['encantos'][fonte]; iid = S['itens'][e['item']].get('id')
+        if e.get('jura') and e['carregado']:                    # (a etapa 310, a parte 10) A JURA GRAVADA: a primeira soltura do dia é da palavra dada, e a carga da runa fica
+            for y in f['encantos']: y.pop('jura', None) if y['item'] == e['item'] else None
+            _lista(f, 'juras_gastas').append(iid)
+            iid = None
+        else: e['carregado'] = False
         if iid: _lista(f, 'encantos_gastos').append([iid, e['idx']])
         L.diz(S, f"  {f['nome']} solta o encanto de {e['nome']}")
         if S.get('unicas'): unica_luta.encanto(S, f, e)      # (a parte 10) a Runa que Volta
@@ -469,6 +475,7 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     """o fim de um feitiço que tira PV: a ferida, a queda, a moral, a concentração e a fase (como o fim do golpe de aço)"""
     if S.get('unicas'): dano = unica_luta.feitico(S, a, e, dano, k)      # (a parte 10) a haste que chama o raio, a mão que o fecha, o escudo no caminho
     if dano > 0 and e.get('dons') and k in FOGO and L._fdom(e, 'lambido_fogo'): dano = int(dano * TD.LAMBIDO)      # (fase 3) o Lambido do Fogo: o fogo tira dele um terço a menos
+    if e.get('males') and a is not e and dano > 0: import unica_oficio; dano = min(unica_oficio.morde(e, 'feitiço', dano), unica_oficio.morde(e, 'fogo', dano) if k in FOGO else dano)      # (a parte 10) o couro que aprendeu
     e['pv'] -= dano; e['agressor'] = a['nome']; conta(S, k + '_acertos'); conta(S, k + '_dano', dano); conta(S, k + '_frac', dano / e['pvmax'])
     if dano > 0 and a is not e: L._feriu(a, e)                                # (fase 3) feriram
     L.diz(S, f"    {nome(k)}: {dano} em {e['nome']} ({max(e['pv'], 0)}/{e['pvmax']})")
@@ -621,11 +628,11 @@ def _um_a_mais(dado):
     nd, fd = dado.split('d'); return f"{int(nd) + 1}d{fd}"
 
 
-def cura(S, a, dado, c, mais=0):
+def cura(S, a, dado, c, mais=0, vezes=1):
     """devolve dado × 6 × 3^(categoria da cura − categoria da ferida mais funda), sem passar do PV máximo nem do teto do dia (metade do PV máximo, feitiço e poção somados).
     `mais`: o que soma depois da conta (fase 3: a dose certa, +1)"""
     teto = max(0, int(a['pvmax'] * T.CURA_TETO) - a.get('curado', 0))
-    g = max(0, min(a['pvmax'] - a['pv'], teto, int(T.cura(L.rola(dado), c, a.get('funda'))) + mais))
+    g = max(0, min(a['pvmax'] - a['pv'], teto, int(T.cura(L.rola(dado), c, a.get('funda')) * vezes) + mais))
     if S.get('hab') and (a.get('usos') or {}).get('rito_veia'): g //= 2           # (fase 2) o Rito de Veia: a cura de magia na cena vale metade em quem o abriu
     if a.get('uni_rubro') and unica_luta.rubro(a): g = int(g * unica_luta.rubro(a)[5])      # (a parte 10) o sangue aceso não guarda cura
     a['pv'] += g; a['curado'] = a.get('curado', 0) + g; S['dano_r'] -= g / a['pvmax']
@@ -873,7 +880,9 @@ def bebe(S, f, bem, alvo=None):
         if t < cd: a.setdefault('est', {})['enjoo'] = True; L.diz(S, f"  {quem}: o corpo não aguenta mais hoje (Vigor {t} contra {cd}): não faz nada, e enjoa ({TM.ESTADOS['enjoo']} em tudo)".replace('-', '−')); return
         L.diz(S, f"  {a['nome']} já passou do que o corpo aguenta hoje, e aguenta mais esta (Vigor {t} contra {cd})")      # o dado que passou também vai à mesa
     if n == 'cura':
-        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + ('' if g else ': a cura do dia já chegou ao teto'))      # (fase 3) a dose certa: quem dá a poção, +1
+        bo = (f.get('doses_boas') or {}).get(bem); vz = bo[1] if bo and bo[0] > 0 else 1      # (a etapa 310, a parte 10) a dose do meio da fervura cura mais
+        if vz != 1: bo[0] -= 1
+        g = cura(S, a, TM.POCAO_CURA, c, mais=TD.DOSE_CERTA if L._vicio(f, 'dose_certa') else 0, vezes=vz); conta(S, 'pocao_pv', g); L.diz(S, f"  {quem} (+{g}: {a['pv']}/{a['pvmax']})" + ('' if g else ': a cura do dia já chegou ao teto'))      # (fase 3) a dose certa: quem dá a poção, +1
         if a['estado'] == 'caido': _firma(S, a)
     elif n == 'antídoto':
         ok = bool(a.get('veneno')) and a.get('veneno_cat', 0) <= c

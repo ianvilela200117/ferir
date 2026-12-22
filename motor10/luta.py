@@ -181,6 +181,7 @@ def nova(lado_a, lado_b, inicio='perto', lugar=None, tempo=None, surpresa=None, 
         S['hab'] = True
         for f in S['L']: habilidade.prepara(S, f)
     _marca_1b(S)
+    if any(f.get('coruja') for f in S['L']): S['coruja'] = True      # (a parte 10) há flecha que não canta: a luta ouve quem fez barulho
     if any(f.get('unicas') for f in S['L']): S['unicas'] = True; [unica_luta.prepara(S, f) for f in S['L'] if f.get('unicas')]      # (a etapa 310, a parte 10) A LUTA DAS ÚNICAS: alguém tem classe com única que se usa na luta; sem isso, a luta de sempre, dado por dado
     if any(f.get('lenda') or f.get('sede_arma') for f in S['L']): S['lenda'] = True       # (fase 5a) A LUTA DAS PEÇAS DO MUNDO: alguém traz poder de lenda (ou a Sede); sem isso, a luta de sempre, dado por dado
     if any(magia.tem_magia(f) for f in S['L']):             # A LUTA DE MAGIA: alguém traz feitiço, foco, amuleto, encanto, poção, traço novo ou fases
@@ -348,6 +349,7 @@ def _fixo(S, f, qual, w=None, alvo=None, livre=''):
         if ef.get('desforra') and alvo is not None and f['desforra'].get(alvo['nome']): v += TE.DESFORRA
         if S.get('hab'): v += habilidade.acerto_mais(S, f)                 # (fase 2) as batidas, a Sanha, a Teima, a Mira Firme, o Manter à Distância
         if _furia(f, w): v += f['furia_p'][0]                                 # (os povos, Dia 310) a fúria do meio-orc
+        if (w or {}).get('un') or f.get('coruja'): import unica_oficio; v += unica_oficio.golpe_acerto(f, w, alvo)      # (a parte 10) o dente na liga, a flecha de coruja
         if f.get('dons'): v += _dons_acerto(S, f, w, livre)                # (fase 3) o Sangue Quente, a Mão que Fez, a Última Guarda, o cabo comprido
         if f.get('classe'): v += classe.luta_acerto(S, f, w, alvo)           # (fase 4) a passiva e a própria da classe (o Primeiro Talho, a Mão Dupla)
         if S.get('unicas'): v += unica_luta.fixo(S, f, qual, w, alvo, livre)      # (a parte 10) as únicas: as dele, e o que elas puseram nele
@@ -468,6 +470,7 @@ def _pilha(S, a, e, w, extra):
     os ESTADOS (o alvo exposto ×1,5; quem bate amolecido ×0,75) e a COURAÇA do alvo (em curva, até 75%); a TÉCNICA e o DOM chegam nas fases 2 e 3. A varredura: metade."""
     ef = w.get('efeitos') or {}; pc = ef.get('gume') or 0; cz = ef.get('cacadora')
     if cz and cz[1] == tipo_alvo(e): pc += cz[0]
+    if w.get('un'): import unica_oficio; pc += unica_oficio.golpe_pecas(e, w)      # (a parte 10) o fio assentado, o óleo do altar
     if ef.get('sede') and a.get('sede_acesa'): pc += TPC.SEDE['dano']                       # (fase 5a) a Sede acesa: +50% no grupo PEÇAS
     m = 1 + min(TE.PILHA['pecas'], pc)
     if a.get('_arte') and a['_arte']['dano'] < 1: m *= a['_arte']['dano']      # (a etapa 310) a Arte que bate mais leve que o golpe (a que abre distância, a que pega todos)
@@ -520,8 +523,9 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if 'escuro' in S['tempo'] and S.get('lenda') and not _ld(a, 'noite') and any(_ld(o, 'noite') for o in de_pe(S, outro(a['lado']))):
         bon += T.TEMPO['escuro']['tiro' if tiro else 'acerto'] * (TPC.LENDAS['lenda_noite']['vezes'] - 1)      # (fase 5a) e pesa dobrado nos inimigos do dono
     if S['lugar'].get('alto') == a['lado']: bon += T.ALTO['tiro' if tiro else 'acerto']
-    if tiro and S['lugar'].get('cobertura') == e['lado']: bon += T.COBERTURA
-    if entre(S, a, e) and S['lugar'].get('alto') != a['lado'] and not w.get('area'): bon += T.ENTRE
+    limpo = tiro and bool(a.get('presa')) and bool(a.get('classe')) and __import__('classe').sem_cobertura(a, e)      # (a parte 10) a Presa Jurada na Plena
+    if tiro and S['lugar'].get('cobertura') == e['lado'] and not limpo: bon += T.COBERTURA
+    if entre(S, a, e) and S['lugar'].get('alto') != a['lado'] and not w.get('area') and not limpo: bon += T.ENTRE
     if w['haste'] and dist(a, e) <= 1: bon += T.HASTE_COLADO
     if tiro and a['fugiu']: bon += T.TIRO_FUGINDO
     esp = _golpe_especial(S, a, w, livre, e); mb, md = _dos_bichos(S, a, e, w, esp); bon += mb      # o bote e a investida; o que os traços e o tamanho mexem
@@ -552,6 +556,8 @@ def _golpe(S, a, e, w, livre='', extra=None):
         if pc['item'] not in S['usadas']: S['usadas'].append(pc['item'])
     bon += d4s(w['d4']) if 'd4' in w else d4_de(a, 'Força')        # (o peso) os d4 do atributo da arma (a arma do corpo e o sopro: a Força)
     j = _jogada_certa(bon) if _jura(a) == 'mao_certa' and not w.get('area') else jogada(bon, faixa_critico(w) if not ux else unica_luta.critico(S, a, e, faixa_critico(w)))      # (fase 3) a Jura da Mão Certa: o dado nunca explode nem dá crítico
+    if tiro and a.get('coruja') and not w.get('area'): import unica_oficio; unica_oficio.tirou(S, a, e, w)      # (a parte 10) a flecha de coruja voou
+    elif S.get('coruja'): S['ouviu'] = True                 # ... e o golpe que se ouve: o alarme da masmorra
     cab = f"  {a['nome']} {'sopra em' if w.get('area') else 'atira em' if tiro else 'golpeia'} {e['nome']}" + (f' ({livre})' if livre and not w.get('area') else '') + (f" ({esp['nome']})" if esp else '') + (' mirando a fresta' if mira else '') + (' (no ar)' if not tiro and w['alcance'] < 2 and _no_ar(S, e) else '')
     if a.get('bicho') and not w.get('area'): a['golpes'] += 1; a['andou_t'] = 0
     if S.get('unicas'): j = unica_luta.dado(S, a, e, w, j, df, bon)      # (a parte 10) a única que rola o dado de novo
@@ -641,6 +647,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if e['pv'] <= 0: _cai(S, e, dano, manso=bool((w.get('efeitos') or {}).get('fio_manso')) and pv0 < e['pvmax'] * TE.FIO_MANSO or bool(ux) and unica_luta.manso(a))
     elif dano >= e['pvmax'] * T.FERIDA or (j['crit'] and dano >= e['pvmax'] * T.FERIDA_MIN): _ferida(S, e, parte, terrivel, w, dano)
     _depois_1b(S, a, e, w, dano, pv0, pc, vestida, extra or livre)
+    if w.get('un'): import unica_oficio; unica_oficio.golpe_feriu(S, a, e, w, dano, len(e['feridas']) > abertas)
     if S.get('lenda') and a.get('lenda'): _lenda_feriu(S, a, e, w, dano, pc, vestida, extra or livre)      # (fase 5a) o frio que prende, o fogo que pula, o silêncio
     if hb: habilidade.acertou(S, a, e, w, j, dano, pv0, pc, vestida, extra or livre)      # (fase 2) a batida e o fecho, o abrir, a Sanha, o trunfo de efeito, a declarada
     if hb and habilidade.tecnica_dano(a): _peso_mao(S, a)                                  # (fase 3) a técnica de dano que acertou: o PESO DA MÃO (e a conta do dom desperto)
@@ -751,6 +758,7 @@ def _filete(S, e, q, rodadas, fonte, soma=True, sem_atar=False):
     A Sangria da Incomum e da Rara não soma: o filete dela se renova (o maior tanto e o maior prazo); da Épica para cima, e o fogo, somam."""
     if _jura(e) == 'corpo_pedra' or rodadas <= 0: return      # (fase 3) a Jura do Corpo de Pedra: não sangra
     if e.get('classe') and classe.aguenta(S, e, 'fogo' if fonte == 'fogo' else 'sangue', 'o fogo' if fonte == 'fogo' else 'o sangrar'): return
+    if fonte == 'fogo' and e.get('males'): import unica_oficio; q = unica_oficio.morde(e, 'fogo', q)      # (a parte 10) o couro que aprendeu o fogo
     if not soma:
         velho = next((x for x in e['filetes'] if x[2] == fonte), None)
         if velho: velho[0] = max(velho[0], q); velho[1] = max(velho[1], rodadas); return
@@ -873,7 +881,7 @@ def _depois_do_golpe(S, a, e, w, dano, esp, abriu):
         elif esp and esp['nome'] == 'bote': e['atordoado'] = max(e['atordoado'], TB.BOTE['atordoa'])           # pego de surpresa
     if w.get('corpo') and not w.get('area') and e['estado'] == 'pe':
         if tem(a, 'veneno') and not (S.get('magia') and tem(e, 'sem vida')) and _jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
-            q = max(1, int(dano * TB.VENENO['fracao'] * TP.VENENO)) if tem(e, 'resiste a veneno') else max(1, int(dano * TB.VENENO['fracao'])); ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
+            q = max(1, int(dano * TB.VENENO['fracao'] * TP.VENENO)) if tem(e, 'resiste a veneno') else max(1, int(dano * TB.VENENO['fracao'])); q = __import__('unica_oficio').morde(e, 'veneno', q) if e.get('males') else q; ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
             e['veneno'] = [max(q, ant[0]), max(1, TB.VENENO['rodadas'] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             if S.get('magia'): e['veneno_cat'] = max(e.get('veneno_cat', 0), w['cat'])        # a categoria do veneno (o antídoto tira até a dele)
         if tem(a, 'agarra') and a['estado'] == 'pe' and dist(a, e) <= 1 and e.get('ocupa', 1) <= a['ocupa'] and not any(o is not e and o['estado'] == 'pe' and _agarrado(S, o) is a for o in S['L']) \
@@ -887,6 +895,7 @@ def _depois_do_golpe(S, a, e, w, dano, esp, abriu):
 def _gasta(S, a, w, n):
     it = S['itens'][w['item']]
     if w['efeitos'].get('nao_quebra') or it['dur'][0] <= 0: return
+    if (w.get('un') or {}).get('fria'): n -= 1               # (a parte 10) a Forja Fria, na Plena: o aço dela não perde o fio num golpe só
     it['dur'][0] = max(0, it['dur'][0] - n)
     if it['dur'][0] == 0:
         diz(S, f"    ✖ {w['nome']} de {a['nome']} QUEBRA"); _para(S, a, f"{w['nome']} de {a['nome']} quebrou")

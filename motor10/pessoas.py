@@ -128,6 +128,7 @@ def _arma(it, p, dorme, apelao=True):
     w['d4'] = T.dados_atr(at[f.get('atributo', 'Força')])        # (o peso) os d4 do atributo da arma no dado do golpe
     if dom: w['dom'] = dom                                  # a luta sabe quando foi o dom que fez o golpe passar (marca.dom_visto)
     if isinstance(it.get('veneno'), dict) and not quebrada: w['veneno'] = it['veneno'].get('cat', 0)        # a dose de veneno na lâmina (a magia na luta)
+    if it.get('unicas') or isinstance(it.get('veneno'), dict) and it['veneno'].get('dono'): import unica_oficio; unica_oficio.na_arma(it, w)      # (a etapa 310, a parte 10) a marca que uma única deixou na arma
     if it.get('encantos') or it.get('benta'): w['magica'] = True                                           # encantada ou benta: conta inteira contra o imaterial
     return w
 
@@ -317,6 +318,7 @@ def ficha(p):
     if lk and p.get('jurados'): F['jurados'] = list(p['jurados'])
     _firmeza(F, p)
     import arvore; arvore.ficha(F, p)                       # (a build, turno 42) os nós da árvore: o acerto e o dano por arma, a Defesa, o PV, o fôlego...
+    if p.get('pv_menos'): F['pvmax'] = max(1, F['pvmax'] - p['pv_menos']); F['pv'] = min(F['pv'], F['pvmax'])      # (a etapa 310, a parte 10) o PV que uma única levou e ainda não voltou
     if p.get('povo_p'): import povos; povos.ficha(F, p)      # (a etapa do Dia 310) o povo do personagem: o acerto da mão de arma dele, a fúria, a Conjuração por tradição
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
@@ -327,6 +329,7 @@ def ficha(p):
         classe.ficha(F, p)
         import unica
         unica.ficha(F, p)                                    # (a etapa 310, a parte 10) F['unicas']: as habilidades únicas que têm número na luta (quem não tem classe: nada)
+    if p.get('coruja') or p.get('doses_boas') or any(x and x.get('unicas') for x in [eq.get('arma'), eq.get('arma2'), eq.get('escudo')] + list(eq.get('armaduras') or [])): import unica_oficio; unica_oficio.ficha(F, p, eq)      # (a parte 10) o couro que aprendeu, o ferro frio, as flechas de coruja
     if p.get('conta_golpes'): F['conta_golpes'] = True      # (fase 4) a Bigorna-Viva: os golpes dados na luta (o estado.lutador põe no personagem do mundo das classes)
     for k in ('trunfos_gastos', 'trunfo_ordem', 'sem_riposta', 'hab_dia'):
         if p.get(k): F[k] = p[k]
