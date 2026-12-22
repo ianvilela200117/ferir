@@ -68,7 +68,7 @@ toma_ferro          quem  casas propria
 golpe_cinza         ini   arma  golpe
 chama_morta         nada  0     todos
 eco                 ini   8     propria
-grilhao             ini   casas efeito
+grilhao             ini   arma  golpe
 nome_temido         -     0     reage
 golpe_mestre        ini   arma  golpe
 firmeza_mestre      -     0     reage
@@ -309,7 +309,7 @@ chao_calado         ini   arma  junto     aliado_colado
 sombra_alugada      ini   casas efeito
 """
 for _x in _TABELA.strip().splitlines(): _x = _x.split(); FEITIO[_x[0]] = (_x[1], _x[2], _x[3], tuple(_x[4:]))
-LANCE = ('runa_arrancada', 'luva_sem_mao', 'nome_no_caderno', 'nome_penhorado', 'porta_esquecida', 'grilhao', 'febre_na_pedra', 'sombra_alugada', 'semente_guardada')      # sem golpe e sem teste do outro: a Conjuração de quem faz contra a Firmeza do alvo
+LANCE = ('runa_arrancada', 'luva_sem_mao', 'nome_no_caderno', 'nome_penhorado', 'porta_esquecida', 'febre_na_pedra', 'sombra_alugada', 'semente_guardada')      # sem golpe e sem teste do outro: a Conjuração de quem faz contra a Firmeza do alvo
 SO_DELE = ('ferro_contou', 'escama_solta')      # o que ele acha no alvo só vale nos golpes dele
 NA_HORA = ('chama_morta', 'nome_temido', 'golpe_cinza')      # o medo que se testa na hora (o resto espera o fim da rodada, com as outras fontes)
 SEM_GRITO = ('morto', 'dragão')                  # a quem a palavra não chega (o que pede gente que o ouça)
@@ -401,8 +401,11 @@ def _prox(S, f, k, n, alvo=None, golpes=1, turnos=None, se=False, de=None, livre
     ps.append(dict(k=k, n=n, alvo=alvo, g=golpes, ate=SEMPRE if turnos is None else f['turnos_n'] + turnos - (1 if S.get('uni_vez') == f['nome'] else 0), se=se, de=de or f['nome'], livre=livre)); f['uni_prox'] = ps
 
 
+UMA_VOZ = ('pendao', 'formar')                       # (o Alferes) uma ordem de cada vez: a segunda recolhe a primeira
+
+
 def _aura(S, f, k, casas, t, c, x=None, **mais):
-    au = [a for a in S.get('uni_auras') or [] if a['k'] != k or a['de'] != f['nome']]
+    au = [a for a in S.get('uni_auras') or [] if a['de'] != f['nome'] or a['k'] != k and not (k in UMA_VOZ and a['k'] in UMA_VOZ)]
     au.append(dict(k=k, de=f['nome'], lado=f['lado'], casas=casas, x=x, ate=f['turnos_n'] + t - 1 if t is not None else SEMPRE, c=c, **mais)); S['uni_auras'] = au
 
 
@@ -1161,6 +1164,8 @@ def caiu(S, e):
     """alguém caiu: 'aliado_caiu' (os dele) e 'derrubei' (quem o derrubou) → True: a única de um dos seus o pôs de pé na hora"""
     antes = e['estado']; _todos(S, e['lado'], 'aliado_caiu', quem=e)
     if antes != 'pe' and e['estado'] == 'pe': return True
+    c = e.get('uni_caderno'); n = _n(e, 'nome_no_caderno') if c else None; o = L.por_nome(S, c[0]) if n else None
+    if n and n['divida'] and o and o['estado'] == 'pe' and o['turnos_n'] <= c[3]: e['uni_caderno'] = None; e['divida'] = e.get('divida', 0) + n['divida']; L.diz(S, f"    o nome de {o['nome']} fica aberto no caderno: a dívida de {e['nome']} dobra")
     a = _luta().por_nome(S, e.get('agressor') or '')
     if a and a.get('unicas') and a['lado'] != e['lado'] and a['estado'] == 'pe': ouve(S, 'derrubei', a, quem=e)
     for o in L.de_pe(S):                                    # a marca que pula, a gota que se guarda, a palavra dada
@@ -1988,17 +1993,20 @@ def _de_novo(S, g, k, cd, mais=0):
 def _solta_morte(S, f, k, n, quando, dano=0, **x):
     """cai, e a morte o solta: rola melhor o dado dela e, estável, levanta no fim da rodada; quem o derrubou vê (na Plena, na hora)"""
     if quando != 'eu_cai' or _pode(S, f, k, n): return None
-    unica.luta_gasta(S, f, _ch(f, k), n); f['uni_morte'] = max(f.get('uni_morte', 0), n['morte_mais']); f['uni_volta'] = [k, n['levanta_pct'], n.get('medo') or 0, f.get('agressor')]; return None
+    unica.luta_gasta(S, f, _ch(f, k), n); f['uni_morte'] = max(f.get('uni_morte', 0), n['morte_mais']); f['uni_volta'] = [k, n['levanta_pct'], n.get('medo') or 0, f.get('agressor'), n['golpe_livre']]; return None
 
 
 def _volta_da_morte(S, f):
     """(fim da rodada) o que a morte soltou levanta"""
-    k, q, cd, quem = f['uni_volta']
+    k, q, cd, quem, gl = f['uni_volta']
     if f['estado'] != 'caido':
         if f['estado'] != 'pe': f.pop('uni_volta', None)
         return
     if f['morte'][0] < 1 or f['morte'][1] >= 3: return      # ainda rola a morte
     f.pop('uni_volta'); _levanta(S, f, q, _nm(k)); e = L.por_nome(S, quem or '')
+    if gl:                          # levanta batendo: em quem o derrubou, se ainda o alcança; senão, no que está em cima dele
+        al = [x for x, _ in L.alvos(S, f, L.arma_de(S, f), cerco=False)]; g = e if e in al else al[0] if al else None
+        if g: _bate(S, f, g, k, {}, gl, 'levanta batendo')
     if cd and e and e['estado'] == 'pe': e['medo_fontes'][f"{k}:{f['nome']}"] = cd
 
 
@@ -2088,7 +2096,7 @@ def _torneio(S, f, k, n, quando, e=None, M=None, **x):
     if quando == 'golpe' and n.get('critico_em') and f.get('uni_topo') == e['nome']: M['crit'] = min(M['crit'] or 20, n['critico_em'])
     if quando != 'rodada_vira': return None
     e = next((x for x in L.inimigos(S, f) if x['nome'] == f.get('uni_homem')), None); so = [x for x in L.inimigos(S, f) if _colado(x, f)]
-    if e and so == [e]: f['uni_rodadas'] = min(f.get('uni_rodadas', 0) + n['acerto_por_conta'], n['acerto_teto']); _poe(S, f, k, f, 1, dict(acerto=f['uni_rodadas'], riposta_livre=1 - n['reacao']), contra=e['nome']); L.diz(S, f"  {_nm(k)}: {f['nome']} já sabe como {e['nome']} luta (+{f['uni_rodadas']} no acerto contra ele, {n['conta']})") if f['uni_rodadas'] < n['acerto_teto'] or f.get('uni_topo') != e['nome'] else None; f['uni_topo'] = e['nome'] if f['uni_rodadas'] >= n['acerto_teto'] else None
+    if e and so == [e]: f['uni_rodadas'] = min(f.get('uni_rodadas', 0) + n['acerto_por_conta'], n['acerto_teto']); _poe(S, f, k, f, 1, dict(acerto=f['uni_rodadas'], defesa=f['uni_rodadas'] // n['acerto_por_conta'] * n['defesa_por_conta'], riposta_livre=1 - n['reacao']), contra=e['nome']); L.diz(S, f"  {_nm(k)}: {f['nome']} já sabe como {e['nome']} luta (+{f['uni_rodadas']} no acerto e +{f['uni_rodadas'] // n['acerto_por_conta'] * n['defesa_por_conta']} na Defesa contra ele, {n['conta']})") if f['uni_rodadas'] < n['acerto_teto'] or f.get('uni_topo') != e['nome'] else None; f['uni_topo'] = e['nome'] if f['uni_rodadas'] >= n['acerto_teto'] else None
     else: f['uni_rodadas'] = 0; f['uni_homem'] = so[0]['nome'] if len(so) == 1 else None
     return None
 
@@ -2303,9 +2311,9 @@ def _paga_conta(S, a, e, d):
             f['uni_prata'] = f.get('uni_prata', 0) - p[2]
             if p[4]: _corre(S, a, e, 'cara_ou_corte', p[4], d)
     u = next((u for u in a.get('uni') or () if u['c'].get('divide_com') and u['ate'] >= a['turnos_n']), None)      # (o Nome no Caderno) quem fere o dono do caderno paga na própria carne
-    c = e.get('uni_caderno')
+    dono = e if e.get('uni_caderno') else next((o for o in L.de_pe(S, e['lado']) if o.get('uni_caderno') and o.get('uni_caderno_dos') and _colado(o, e)), e); c = dono.get('uni_caderno')
     if c and a['lado'] != e['lado'] and c[0] == a['nome'] and a['estado'] == 'pe' and a['turnos_n'] <= c[3]:
-        j = c[4] if c[5] == S['r'] else 0; q = min(int(d * c[1]), int(a['pvmax'] * c[2]) - j); e['uni_caderno'][4:] = [j + max(0, q), S['r']]
+        j = c[4] if c[5] == S['r'] else 0; q = min(int(d * c[1]), int(a['pvmax'] * c[2]) - j); dono['uni_caderno'][4:] = [j + max(0, q), S['r']]
         if q > 0: _paga_pv(S, a, q, f"{_nm('nome_no_caderno')}: {a['nome']} paga pelo que fez")
     l = next((u for u in e.get('uni') or () if u['k'] == 'decalque' and u['ate'] >= e['turnos_n']), None)      # (o Traço entre Dois) o que um leva, o outro leva
     if l:
@@ -2454,7 +2462,7 @@ def _boca(S, f, k, n, quando, alvo=None, casa=None, **x):
         return None
     fk = f['uni_guardada'][0]; f['uni_guardada'] = None; _anuncia(S, f, k, [alvo] if alvo else [], f' ({magia.nome(fk)})'); f['uni_conj'] = n['conjuracao']; f['uni_boca'] = fk
     try: magia.lanca(S, f, fk, alvo=alvo['nome'] if alvo else None, casa=casa if casa is not None else alvo['x'] if alvo and TM.FEITICOS[fk]['tipo'] == 'area' else None, preco=0)
-    finally: f.pop('uni_conj', None); f.pop('uni_boca', None)
+    finally: f.pop('uni_conj', None); f.pop('uni_boca', None); _poe(S, f, k + ':eu', f, 1, dict(defesa=n['defesa']))      # quem solta a palavra solta também a guarda
 
 
 @_pede('palavra_na_boca')
@@ -2487,8 +2495,8 @@ def _engole(S, f, k, n, quando, alvo=None, quem=None, ac=None, **x):
 def _caderno(S, f, k, n, quando, alvo=None, **x):
     """escreve o nome: por uns turnos, parte do que ele fizer ao dono do caderno, ele paga (_paga_conta; com teto por rodada)"""
     _anuncia(S, f, k, [alvo])
-    if not _lance(S, f, alvo, k): return 0
-    f['uni_caderno'] = [alvo['nome'], n['paga'], n['teto_do_pv_por_rodada'], alvo['turnos_n'] + min(n['turnos'], TE.PRAZO_MAX), 0, S['r']]; L.diz(S, f"    {alvo['nome']} paga {round(100 * n['paga'])}% de {n['conta']}"); _remate(S, f, alvo, k, 0, None, None, None)
+    if not _lance(S, f, alvo, k, n['conjuracao']): return 0
+    f['uni_caderno_dos'] = 'aliados' in n['conta']; f['uni_caderno'] = [alvo['nome'], n['paga'], n['teto_do_pv_por_rodada'], alvo['turnos_n'] + min(n['turnos'], TE.PRAZO_MAX), 0, S['r']]; L.diz(S, f"    {alvo['nome']} paga {round(100 * n['paga'])}% de {n['conta']}"); _remate(S, f, alvo, k, 0, None, None, None)
 
 
 @_pede('nome_no_caderno')
@@ -2515,7 +2523,7 @@ def _gotas(S, f, k, n, quando, alvo=None, e=None, **x):
         return None
     f['uni_gotas'] -= 1; _anuncia(S, f, k, [alvo] if alvo else [])
     if alvo: g = _cura(S, f, f['pvmax'] * n['cura_pct']); _fecha(S, f, n['fecha_filete']) if _sangrando(f) else None; L.diz(S, f"    a gota volta para o corpo (+{g}: {f['pv']}/{f['pvmax']}){', e fecha um filete' if n['fecha_filete'] else ''}")
-    else: q = n['mana'] * n['paga_rito']; f['mana'] = min(f['mana_max'], f['mana'] + q); f['uni_grau'] = n['grau_mais']; L.diz(S, f"    a gota paga o próximo rito (+{q} de Mana: {f['mana']}/{f['mana_max']}), e ele sai um grau mais forte")
+    else: q = n['mana'] * n['paga_rito']; f['mana'] = min(f['mana_max'], f['mana'] + q); f['uni_grau'] = n['grau_mais']; f['_uni_mais'] = f.get('_uni_mais', 0) + n['acoes_mais']; L.diz(S, f"    a gota paga o próximo rito (+{q} de Mana: {f['mana']}/{f['mana_max']}): sai um grau mais forte, e sem gastar a ação")
 
 
 @_pede('gotas')
@@ -3273,7 +3281,7 @@ def _julga(S, f, k, n, es):
         if 'defesa_de_longe' in n or 'cobertura' in n: return ([f], None, None) if any(L.arma_de(S, e)['distancia'] for e in es) else None
         if 'recua' in n: return ([f], None, None) if f['pv'] < f['pvmax'] * 0.35 and perto <= 1 and w['distancia'] else None
         return ([f] if quem in ('ali', 'si') else [], None, None) if perto <= max(2, w['alcance']) else None
-    if jeito == 'aura': c = n['casas']; return ([], None, next(iter(n['opcoes'])) if 'opcoes' in n else None) if perto <= 4 and (any(L.dist(f, g) <= c for g in ali) or not ali and set(n) & {'defesa', 'dano', 'acerto', 'opcoes'}) and not any(x['k'] == k and x['de'] == f['nome'] for x in S.get('uni_auras') or ()) else None
+    if jeito == 'aura': c = n['casas']; return ([], None, next(iter(n['opcoes'])) if 'opcoes' in n else None) if perto <= 4 and (any(L.dist(f, g) <= c for g in ali) or not ali and set(n) & {'defesa', 'dano', 'acerto', 'opcoes'}) and not any(x['de'] == f['nome'] and (x['k'] == k or k in UMA_VOZ and x['k'] in UMA_VOZ) for x in S.get('uni_auras') or ()) else None
     if jeito == 'todos': q = [e for e in es if L.dist(f, e) <= (n.get('casas') if isinstance(n.get('casas'), int) else a) and e.get('moral') != 'firme']; return ([], None, None) if len(q) >= min(2, len(es)) else None
     if jeito == 'chao':
         v = [e for e in es if L.dist(f, e) >= 2] or (es if n.get('folego_tira_por_turno') else [])
@@ -3321,18 +3329,18 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'venham_todos': lambda S, f, n, es, al, ali, p: _SI if f['pv'] > f['pvmax'] * 0.6 and ali and sum(L.dist(f, e) <= n['casas'] for e in es) >= 2 else None,
     'eu_jurei': lambda S, f, n, es, al, ali, p: ([], None, 'recuo') if p <= 2 else None,
     'gume_que_bebe': lambda S, f, n, es, al, ali, p: _SI if al else None,
-    'onde_a_seta_cai': lambda S, f, n, es, al, ali, p: ([], f['x'] - L.frente(f) * min(n['casas'], 3), None) if p <= 1 else None,
+    'onde_a_seta_cai': lambda S, f, n, es, al, ali, p: ([], f['x'] - L.frente(f) * min(n['casas'], 3), None) if p <= 2 and L.arma_de(S, f)['distancia'] else None,
     'capim_alto': lambda S, f, n, es, al, ali, p: _SI if any(L.arma_de(S, e)['distancia'] for e in es) else None,
-    'corta_corda': lambda S, f, n, es, al, ali, p: next((([e], None, 'arco' if L.arma_de(S, e)['distancia'] else 'escudo') for e in al if L.arma_de(S, e)['distancia'] and L.arma_de(S, e)['recarga'] or e.get('escudo') and not _st(S, e, 'sem_escudo')), None),
+    'corta_corda': lambda S, f, n, es, al, ali, p: next((([e], None, 'arco' if L.arma_de(S, e)['distancia'] else 'escudo') for e in al if L.arma_de(S, e)['distancia'] and e['recarga'] <= 0 or e.get('escudo') and not _st(S, e, 'sem_escudo')), None),
     'tombar_tronco': lambda S, f, n, es, al, ali, p: _SI if sum(0 < (e['x'] - f['x']) * L.frente(f) <= n['linha'] for e in es) >= 2 and not any(0 < (g['x'] - f['x']) * L.frente(f) <= n['linha'] for g in ali) else None,
     'sino_no_ar': lambda S, f, n, es, al, ali, p: _SI if any(g['abalado'] for g in ali + [f]) or any(_maldito(S, e) for e in es) else None,
-    'pele_emprestada': lambda S, f, n, es, al, ali, p: ([], None, 'javali' if 'javali' in n['opcoes'] and not L.arma_de(S, f)['distancia'] else 'lobo' if ali else 'urso' if 'urso' in n['opcoes'] else 'corça') if p <= 2 or ali and any(_colado(g, e) for g in ali for e in es) else None,
+    'pele_emprestada': lambda S, f, n, es, al, ali, p: ([], None, 'lobo' if ali else 'urso' if 'urso' in n['opcoes'] else 'javali' if 'javali' in n['opcoes'] and not L.arma_de(S, f)['distancia'] else 'corça') if p <= 2 or ali and any(_colado(g, e) for g in ali for e in es) else None,
     'ponto_mole': lambda S, f, n, es, al, ali, p: (lambda cs: ([max(cs, key=lambda c: (c[0], c[1]['pv']))[1]], None, None) if cs else None)([(q, e) for e in es if e.get('bicho') and L.dist(f, e) <= 8 and e['pv'] > e['pvmax'] * 0.5 for q in [sum(1 for g in [f] + ali if any(x[0] is e for x in L.alvos(S, g, L.arma_de(S, g), cerco=False)[:1]))] if q >= min(2, 1 + len(ali))]),
     'hora_emprestada': lambda S, f, n, es, al, ali, p: _SI if f['fol'] >= L.arma_de(S, f)['folego'] * 3 and any(e['pv'] < e['pvmax'] * (1 if not n['acoes_depois'] else 0.5) for e in al) else None,
     'palavra_na_boca': lambda S, f, n, es, al, ali, p: ([_melhor(f, es)] if TM.FEITICOS[f['uni_guardada'][0]]['tipo'] in ('dano', 'area', 'poe', 'medo') else [min(ali + [f], key=lambda g: g['pv'] / g['pvmax'])], None, None) if f.get('uni_guardada') and p <= 6 else None,
     'nome_no_caderno': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in sorted(es, key=lambda e: -e['nivel']) if (_gente(e) or 'bicho' in n['vale_para']) and L.dist(f, e) <= 8), None) if not f.get('uni_caderno') else None,
     'modo_rubro': lambda S, f, n, es, al, ali, p: _SI if (p <= 2 or f.get('feiticos') and p <= 8 and S['r'] >= 2) and not rubro(f) and f['pv'] > f['pvmax'] * 0.4 else None,
-    'gotas': lambda S, f, n, es, al, ali, p: None if f.get('uni_gotas', 0) <= 0 else ([f], None, None) if _sangrando(f) and n['fecha_filete'] or f['pv'] < f['pvmax'] * 0.6 else _SI if f.get('feiticos') and S['r'] >= 2 and p <= 8 and not f.get('uni_grau') or f.get('mana_max') and f['mana'] < f['mana_max'] * 0.4 else None,
+    'gotas': lambda S, f, n, es, al, ali, p: None if f.get('uni_gotas', 0) <= 0 else ([f], None, None) if f['pv'] < f['pvmax'] * 0.4 else _SI if f.get('feiticos') and p <= 8 and not f.get('uni_grau') or f.get('mana_max') and f['mana'] < f['mana_max'] * 0.4 else None,
     'acende_tudo': lambda S, f, n, es, al, ali, p: _SI if sum(len(g.get('encantos') or ()) for g in ali + [f] if L.dist(f, g) <= n['casas']) >= 1 and p <= 5 else None,
     'bolso_falso': lambda S, f, n, es, al, ali, p: _SI if f['pv'] < f['pvmax'] * 0.5 and (f.get('carga') or f.get('elixires')) and _que_frasco(f, None, True) else None,
     'nome_fica': lambda S, f, n, es, al, ali, p: _SI if f['sem_arma'] else None,
