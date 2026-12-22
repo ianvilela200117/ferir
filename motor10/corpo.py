@@ -144,6 +144,7 @@ def virada(E, pid):
     if _raro(p) == 'folego_mula': ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Fôlego de Mula: a fome sobe 1 a mais por dia
     rp = 1 if p['feridas'] and repousou(E, pid) else 0
     if p['feridas'] and (p.get('classe') or p.get('classe2') or _leva_unica(p)): import unica_gente; rp = unica_gente.repousa(E, pid, rp)      # (a etapa 310, a parte 10) as únicas: o dia no ermo ou de trabalho que conta em parte
+    if not rp and p['feridas'] and _leva_unica(p) and passo_maldicao(p) < M.MALDICAO_SEM_SARAR: ef += unica_gente.de_pe(E, pid)      # (a parte 10) a Segunda Pele: o dia de trabalho que conta para uma ferida
     if rp and passo_maldicao(p) < M.MALDICAO_SEM_SARAR: ef += _repouso(p, pid, rp)       # a maldição do passo 4 não deixa a ferida sarar
     return ef
 

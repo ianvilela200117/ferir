@@ -674,6 +674,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         ef += habilidade.marca_tratar(E, pid, b, e_, tr, marca=(i == 0))
         feitos.append((q, b, preco, dias, e_))
     if dom: ef += talento.mostra(E, pid)
+    ef += __import__('unica_gente').leva(feitos[0][3])                  # (a etapa 310, a parte 10) o que a única põe por cima do tratamento, no mesmo evento
     junto = tuple(q for q in qs if q != pid)
     n, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=junto, texto=f"{p['nome']} trata as feridas de " + ' e de '.join(b['nome'] for _, b, _, _, _ in feitos) + (f" (por {sum(x[2] for x in feitos)} de prata)" if any(x[2] for x in feitos) else ''), uso='prece')
     if not n: sys.exit(f"o tratamento não se fez: {pq}")

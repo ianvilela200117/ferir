@@ -755,6 +755,7 @@ def acerta(E, pid):
         if saem:
             ef.append(['pessoa', leva, 'marca.abates', 'soma', saem])
             if q.get('marca', {}).get('feito_caça', -1) < e['cat']: ef.append(['pessoa', leva, 'marca.feito_caça', 'poe', e['cat']])
+    if leva and saem: ef += __import__('unica_gente').abateu(E, pid, esp, max([c for c in cats if isinstance(c, int)] or [e['cat']]), saem, ermo, ficaram)      # (a parte 10) a carcaça da banha, a caça prometida
     if saem: L.append(f"{_nome(esp, saem).capitalize()} {_s(saem, 'morreu', 'morreram') if not rendidos else _s(saem, 'ficou', 'ficaram') + ' no campo (' + str(rendidos) + ' ' + _s(rendidos, 'rendido', 'rendidos') + ')'}: {_s(saem, 'sai', 'saem')} da contagem {_em(E, ermo)}.")
     if enc.get('toca'):                                     # A TOCA: o líder ou o chefe que caiu muda o covil; quem ficou com o campo leva o tesouro (o estoque do ermo)
         import criaturas
