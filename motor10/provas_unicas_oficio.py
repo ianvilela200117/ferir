@@ -377,3 +377,183 @@ def cu8(n):
 
 
 def TO_CAT(c): import tabelas as T; return T.CATS[c]
+
+
+# ---------- CU9 A ESTAÇÃO ----------
+ESTACAO = 91
+def _vale(E):
+    """o que ele leva em matéria e poção, ao preço de base (a medida da K1: o que chega em casa)"""
+    import tabelas_mercado as C, tabelas_mundo as M
+    return sum((C.base(b) or 0) * q for b, q in P(E)['carga'].items() if M.le_materia(b)[1] is not None)
+def _amanhece(E, dia):
+    """a manhã seguinte à do Dia `dia` chega (a volta tarde do ermo já pode ter passado da meia-noite)"""
+    import ato, estado, tabelas_mundo as M
+    b, virou = E['relogio']['bloco'], E['relogio']['dia'] > dia; n = 2 - b if virou else M.BLOCOS_DIA - b + 2
+    if n > 0: estado.aplica(E, 'tempo', [['relogio', n]], texto='a noite')
+    if not virou: _pu().quieto(ato._mundo_vira, E)
+    E['_novos'].clear(); descansa(E); P(E)['pv'] = estado.pv_max(P(E))
+def _saida(E, linha, *meio):
+    """uma saída ao ermo do começo ao fim, com as ordens do meio; o encontro ele larga (a conta favorece a única: ninguém o fere, ninguém o atrasa)"""
+    cmd(E, linha); meio = list(meio)
+    for _ in range(14):
+        if not isinstance(m(E, 'caca'), dict): return
+        sem_enc(E, None); descansa(E)
+        cmd(E, meio.pop(0) if meio else 'caca segue')
+    cmd(E, 'caca volta')
+def _planta(E, com):
+    _saida(E, 'caca sair devagar', *((['caca colhe'] + ['caca planta erva:1'] * 3) if com else []))
+def _campo(E, com):
+    import estado; cmd(E, 'caca sair devagar'); sem_enc(E, None); P(E)['marca']['campo'] = dict(quando=estado.agora(E), onde=estado.onde(E, estado.eu(E)), gente=True, mortos=[])
+    if com and E['relogio']['dia'] % 3 == 0: cmd(E, 'caca cata')      # (um campo de luta a cada três dias já é vida dura)
+    _saida(E, 'caca segue')
+def _toco(E, com):
+    cmd(E, 'caca sair devagar'); sem_enc(E, None); E['relogio']['bloco'] = max(4, E['relogio']['bloco'])
+    if com: cmd(E, 'caca toco metal:0 por=metal:1')
+    if isinstance(m(E, 'caca'), dict): cmd(E, 'caca volta')
+def _leva(pal, erva=True):
+    def f(E, com):
+        if erva: P(E)['marca']['colheu'] = {'erva:0': [E['relogio']['dia'], 9], 'erva:1': [E['relogio']['dia'], 9]}
+        t = cmd(E, 'alquimia fazer cura Comum' + (f' {pal}' if com else ''))
+        if 'RECUSA' in t: cmd(E, 'alquimia fazer cura Comum')
+        ate_fechar(E, None)
+    return f
+def _coleta(bem, pal, mais=0): return lambda E, com: _saida(E, f"caca coletar {bem} {pal if com else ''} blocos={2 + (mais if com else 0)}".replace('  ', ' '))
+CAMPO = {'golpe_veio': _coleta('metal:0', 'veio'), 'cristal_responde': _coleta('metal:0', 'responde'), 'dizimo_do_mato': _coleta('madeira:0', 'dizimo'), 'palmo_a_mais': _coleta('madeira:0', 'palmo'), 'onde_o_bicho_come': lambda E, com: _saida(E, 'caca sair' + (' come' if com else '')),
+         'olho_erva': lambda E, com: _saida(E, 'caca coletar erva:0 blocos=2'), 'sabor_coleta': lambda E, com: (P(E)['marca'].update(unica_dia=E['relogio']['dia']), _saida(E, 'caca coletar metal:0 blocos=2')),
+         'raiz_que_grita': lambda E, com: _saida(E, 'caca sair devagar', *(['caca arranca'] if com else [])), 'semente_guardada': _planta, 'pele_pedida': lambda E, com: _saida(E, 'caca sair devagar', *(['caca pede_pele'] if com else [])),
+         'ficou_no_chao': _campo, 'troca_no_toco': _toco, 'sumo_do_dia': _leva('sumo')}
+
+
+def estacao(k, g, com, s, dias=ESTACAO):
+    """uma estação de quem usa a única k todo dia em que ela deixa (com) ou não (sem): (o que ganhou por dia em matéria e poção, ao preço de base; a prata por dia, vendida na vila de sete em sete dias)"""
+    import luta, mercado, tabelas_mercado as C, tabelas_mundo as M
+    luta.semente(s * 101 + g); E, eu = mundo(k if com or k not in PASSIVAS else None, g); p = P(E); metal(E, eu); p['atributos']['Afinidade'] = 70
+    E['lugares']['mata']['coleta']['metal:0'] = E['lugares']['mata']['coleta_teto']['metal:0'] = 2000      # (a mina que não acaba na estação: a de verdade acaba, e aí a única da pedra não põe nada)
+    for of in ('coleta', 'alquimia'): p.setdefault('maestria', {})[of] = 4 if of == 'coleta' else 2
+    p['carga'].update({'metal:0': 300, 'erva:0': 300, 'erva:1': 30}); fixo = dict(p['carga']); vale = prata = 0
+    for d in range(dias):
+        dia = E['relogio']['dia']; v0 = _vale(E); CAMPO[k](E, com); vale += _vale(E) - v0
+        if isinstance(m(E, 'caca'), dict): cmd(E, 'caca volta')
+        if d % 7 == 6 or d == dias - 1:                     # o dia da feira: vende o que juntou (e a loja paga menos a cada unidade)
+            for b in list(P(E)['carga']):
+                q = int(P(E)['carga'][b] - fixo.get(b, 0))
+                while q > 0 and M.le_materia(b)[1] is not None and C.base(b):
+                    a = P(E)['moedas']; r = _pu().quieto(mercado.vender, E, eu, b, q) if q <= (mercado.cabe(E, eu, b) or 0) and mercado.paga(E, eu, b, q) >= 1 else None
+                    if r: prata += P(E)['moedas'] - a; break
+                    q -= 1
+            for b, q in fixo.items():                       # o que ele deu em troca, ou gastou, compra-se de volta (ao preço da loja; a reserva não é de graça)
+                f = q - P(E)['carga'].get(b, 0)
+                if f > 0 and C.base(b): prata -= C.base(b) * f; P(E)['carga'][b] = q
+        _amanhece(E, dia)
+    return vale / dias, prata / dias
+
+
+@contextlib.contextmanager
+def _troca(mod, **novos):
+    velhos = {k: getattr(mod, k) for k in novos}
+    for k, f in novos.items(): setattr(mod, k, f)
+    try: yield velhos
+    finally:
+        for k, f in velhos.items(): setattr(mod, k, f)
+
+
+@contextlib.contextmanager
+def _semente(n):
+    """o dado de verdade, mas o mesmo a cada vez que a prova roda (a média de poucas vidas não pode passar num dia e falhar no outro)"""
+    import luta; d = luta.D; luta.semente(n)
+    try: yield
+    finally: luta.D = d
+
+
+def _tenta(f, *a, **k):
+    try: return f(*a, **k)
+    except SystemExit: return None
+
+
+def ferreiro_com(k, s, g=2, perfil=None):
+    """o ferreiro de loja do provas_mercado, com a única k dita em toda obra em que ela cabe; na peça rubra, a ordem dela no melhor uso, e fecha. Devolve a vida dele. (k None: sem única; perfil: com a mão de um
+    dos ferreiros das metas Q1, para comparar)"""
+    import provas_mercado as PMe, vila_teste, oficio, unica_oficio as O
+    PU = _pu(); cria, forja, segue = vila_teste.cria, oficio.forjar, oficio.continua
+    def nasce_(*a, **q):
+        import provas_oficio as PO, estado; from itens import item
+        E = cria(*a, **q); p = E['gente']['eu']
+        if k: PU._veste(E, 'eu', classe_de(k), g)
+        if perfil:
+            f = PO.PERFIS[perfil]; PO.doze(E, f['at']); p.setdefault('maestria', {})['forja'] = f['mao']; p['arvore'] = list(f['nos'])
+            estado.aplica(E, 'gera', [['item', 'nasce', item('ferramenta', f['ferro'], forma=x, dono='eu')] for x in ('martelo', 'tenaz')], onde='vila', texto='as ferramentas de prova')
+        p['mana'] = estado.mana_max(p); p['pv'] = estado.pv_max(p); E['_novos'].clear(); return E
+    def abre(E, pid, peca, **q): return (_tenta(forja, E, pid, peca, un={k: True}, **q) if k in DITAS else None) or forja(E, pid, peca, **q)
+    def anda_(E, pid, oid=None, blocos=None, **q):
+        ja = set(E['itens']['itens']); R = segue(E, pid, oid, blocos, **q); o = next((x for x in E['itens']['obras'].values() if x.get('dados')), None)
+        if not o or R.get('fim'): return R
+        for _ in range(6):
+            if not any(_tenta(unica.feita(k, 'fora'), E, pid, k, unica.tem(P_(E, pid), k, E)[2], alvo=o['id'], parte=x) for x in [y['parte'] for y in sorted(o['dados']['partes'], key=lambda y: sum(y['dado']))] if o['id'] in E['itens']['obras']): break
+        if o['id'] not in E['itens']['obras']: return dict(R, fim=True, item=next((i for i, it in E['itens']['itens'].items() if i not in ja and it.get('dono') == pid), None))
+        return oficio.remata(E, o['id'], fecha=True)
+    with _semente(9000 + s), _troca(vila_teste, cria=nasce_), _troca(oficio, forjar=abre, continua=anda_): return PU.quieto(PMe.ferreiro_de_loja, s, (0, 1))
+def P_(E, pid): return E['gente'][pid]
+
+
+def alquimista_com(k, s, g=2, botica=1, comercio=0):
+    """a alquimista de loja do provas_magia, com a única k dita em toda leva em que ela cabe (e a conta dela a sabe: a matéria da mãe, a erva colhida do dia)"""
+    import provas_magia as PMg, alquimia, math
+    PU = _pu(); vila, faz, escolhe, pede = PMg.vila, alquimia.fazer, PMg._escolhe_leva, alquimia.materia_leva
+    def nasce_(*a, **q): E = vila(*a, **q); PU._veste(E, 'eu', classe_de(k), g); E['gente']['eu'].setdefault('maestria', {})['comércio'] = comercio; E['gente']['eu']['mana'] = __import__('estado').mana_max(E['gente']['eu']); E['_novos'].clear(); return E
+    def leva(E, pid, po, c, **q): return _tenta(faz, E, pid, po, c, un={k: True}, **q) or faz(E, pid, po, c, **q)
+    def olha(E, cats, teimosa=False):
+        import unica_oficio as O; ms = ((E['gente']['eu'].get('marca') or {}).get('maes') or {}) if k == 'mae_do_vinagre' else {}; x = O._num(k, g)
+        with _troca(alquimia, materia_leva=lambda po, c: {b: max(1, math.ceil(q * (1 - x['materia_menos']) - 1e-9)) for b, q in pede(po, c).items()} if po in ms else pede(po, c)): return escolhe(E, cats, teimosa)
+    with _semente(9500 + s), _troca(PMg, vila=nasce_, _escolhe_leva=olha), _troca(alquimia, fazer=leva): return PU.quieto(PMg._alquimista, s, (0, 1), botica)
+
+
+CAMPO_MAX = 8      # duas diárias: o que a mão Treinada tira num dia inteiro de coleta; nenhuma única do campo põe por cima disso mais do que outro dia
+FORJAM = ('rebite_dobrado', 'fogo_sem_lenha', 'ultima_martelada', 'ferro_com_sede')      # as que levantam a chance de toda obra (as outras pedem o que não há todo dia: a presa, o nome do dono, o inverno)
+
+
+def cu9(n):
+    import oficio, mercado, provas_mercado as PMe, tabelas_mercado as C, tabelas_mundo as M, math
+    PU = _pu(); out = []; md = lambda L: sum(L) / len(L); vz = lambda x, c=1: f'{x:.{c}f}'.replace('.', ','); sm = lambda x: ('+' if x >= 0 else '−') + vz(abs(x))
+    S = max(2, n // 100); mal = []; R = {}
+    with PU.rascunho():
+        for k in CAMPO:                                      # A · o campo: uma estação, todo dia em que ela deixa, com e sem, vendido na feira de sete em sete dias
+            for g in (0, 2):
+                a, b = ([estacao(k, g, com, s) for s in range(S)] for com in (True, False)); R[k, g] = tuple(md([x[i] for x in a]) - md([x[i] for x in b]) for i in (0, 1))
+                if R[k, g][0] > CAMPO_MAX or R[k, g][1] > PMe.MINA_DEPOIS: mal.append(f'{k} ({TC.DEGRAUS[g]}): {sm(R[k, g][0])} em matéria, {sm(R[k, g][1])} em prata')
+        L = sorted(((U.HABS[k]['nome'], v) for (k, g), v in R.items() if g == 2), key=lambda t: -t[1][1])
+        out.append((f'CU9 A ESTAÇÃO NO CAMPO: {ESTACAO} dias a usar a única todo dia em que ela deixa, descansado e sem encontro que o atrase; por cima do que ganharia sem ela, nenhuma põe mais de {CAMPO_MAX} por dia em matéria (ao preço de base) nem mais de {PMe.MINA_DEPOIS} em prata, vendida de verdade',
+                    f"{len(CAMPO)} habilidades, na Recebida e na Plena, {S} estações de cada; na Plena, por dia (matéria | prata): " + ' · '.join(f'{nm} {sm(a)} | {sm(b)}' for nm, (a, b) in L) + (f"; MINA: {' · '.join(mal)}" if mal else ''), not mal))
+        # B · a forja para a loja: ao nascer (a Recebida), as faixas do ferreiro de loja; na Plena, nunca o mês de quem está um degrau acima sem ela
+        s = max(PMe.MINA_SEMENTES, n // 10); mes = lambda V: V['rende'][0] * PMe.MINA_DIAS[0] + V['rende'][1] * (PMe.MINA_DIAS[1] - PMe.MINA_DIAS[0]); F = {}; mal = []
+        for k in (None,) + FORJAM:
+            for g in (0, 2) if k else (0,):
+                V = F[k, g] = [ferreiro_com(k, i, g) for i in range(1, s + 1)]
+                if not all(v['vivo'] and v['prata'] and v['inteiro'] for v in V): mal.append(f'{k}: o mundo não fecha')
+        cima = md([mes(ferreiro_com(None, i, 0, 'Treinado de build')) for i in range(1, 11)])
+        for (k, g), V in F.items():
+            a, p, b = md([v['rende'][0] for v in V]), max(v['rende'][0] for v in V), md([v['rende'][1] for v in V])
+            if g == 0 and (a > PMe.MINA_COMECO[0] or p > PMe.MINA_COMECO[1] or b > PMe.MINA_DEPOIS): mal.append(f'{k} (Recebida): {vz(a)} e {vz(b)} por dia')
+            if g == 2 and md([mes(v) for v in V]) > cima: mal.append(f'{k} (Plena): {vz(md([mes(v) for v in V]), 0)} no mês')
+        diz = lambda k, g: f"{vz(md([v['rende'][0] for v in F[k, g]]))} e {vz(md([v['rende'][1] for v in F[k, g]]))}"
+        out.append((f'CU9 FORJAR PARA A LOJA COM A ÚNICA: ao nascer, o ferreiro de começo fica nas faixas de quem não a tem (até {PMe.MINA_COMECO[0]} por dia nos {PMe.MINA_DIAS[0]} primeiros dias, até {PMe.MINA_DEPOIS} depois); na Plena, o mês dele não passa do mês do ferreiro um degrau acima sem ela',
+                    f"{s} vidas de cada; por dia, nos primeiros {PMe.MINA_DIAS[0]} e depois: sem ela {diz(None, 0)}; " + ' · '.join(f"{U.HABS[k]['nome']} {diz(k, 0)} (na Plena {diz(k, 2)}, {vz(md([mes(v) for v in F[k, 2]]), 0)} no mês)" for k in FORJAM) + f"; o mês do Treinado de build sem ela: {vz(cima, 0)}" + (f"; PASSA: {' · '.join(mal)}" if mal else ''), not mal))
+        # C · a botica, no melhor caso (a vila sem botica que produza, a melhor mão de comércio)
+        mal = []; B = {}
+        for k in ('mae_do_vinagre', 'sumo_do_dia', 'cabeca_cauda'):
+            V = [alquimista_com(k, i, 2, 0, 8) for i in range(1, s + 1)]; a, p, b = md([v['rende'][0] for v in V]), max(v['rende'][0] for v in V), md([v['rende'][1] for v in V]); B[k] = (a, b)
+            if a > PMe.MINA_COMECO[0] or p > PMe.MINA_COMECO[1] or b > PMe.MINA_DEPOIS or not all(v['vivo'] and v['prata'] and v['inteiro'] for v in V): mal.append(k)
+        # D · a conta exata do que troca uma coisa por outra: seis poções por uma, a peça pela matéria dela
+        E, eu = mundo('volta_ao_fogo', 2); gota = []; ferro = []
+        for g in (0, 1, 2):
+            q = U.HABS['gota_forte']['numeros'][U.GRAUS[g]]['doses_que_entram']
+            for po in M.POCOES:
+                for c in (0, 1):
+                    if po in C.POCAO_BASE and q * C.base(M.materia(po, c)) < C.base(M.materia(po, c + 1)): gota.append(f'{po} {c}')
+        r = U.HABS['volta_ao_fogo']['numeros']['plena']['materia_volta']
+        for c in (0, 1, 2):
+            for fam in __import__('tabelas_oficio').MATERIA_ARMA:
+                it = oficio.item('arma', c, familia=fam, dono=eu); q = sum(math.floor(r * v) * (C.base(b) or 0) for b, v in oficio.materia_de(oficio.molde('arma', c, familia=fam)).items() if b.startswith('metal'))
+                if q > C.PAGA_PECA * mercado.valor(it): ferro.append(f'{fam} {c}')
+        out.append(('CU9 A BOTICA E A TROCA: a leva com a única, na Plena, na vila sem botica e com a melhor mão de comércio, fica nas faixas de sempre; a Gota Forte nunca faz mais prata do que gastou, e derreter a peça nunca vale mais que vendê-la inteira',
+                    ' · '.join(f"{U.HABS[k]['nome']} {vz(a, 2)} e {vz(b, 2)} por dia" for k, (a, b) in B.items()) + f"; a gota: {'nenhuma receita ganha' if not gota else 'GANHAM ' + ', '.join(gota)}; a peça derretida: {'nenhuma vale mais que a venda' if not ferro else 'VALEM MAIS ' + ', '.join(ferro)}" + (f"; PASSA: {', '.join(mal)}" if mal else ''), not mal and not gota and not ferro))
+    return out

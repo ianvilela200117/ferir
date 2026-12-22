@@ -385,12 +385,12 @@ def _sangue(E, pid, n, k):
 def _sede(E, pid, k, n, alvo=None, parte=None, dados=None, **x):
     """um gole: o PV dele empurra UMA parte da obra; o terceiro na mesma obra deixa dívida"""
     if dados:
-        o, c, r = dados; g = o.get('goles', 0); sem = () if n['divida_no_terceiro'] and g >= 2 else ('divida',); ctx = dict(alvo=o['id'], sem=sem)
+        o, c, r = dados; g = o.get('goles', 0); sem = ('pv',) if n['divida_no_terceiro'] and g >= 2 else ('pv', 'divida'); ctx = dict(alvo=o['id'], sem=sem)
         if unica.pode(E, pid, k, **ctx) or not _aguenta(E, pid, n): return []
         if _somado(conta_obra(E, pid, o.get('un') or {}, o['oficio'], o['cat'], o['peca'], o.get('quarto'), o.get('capricho'), o['lugar'])) + (g + 1) * n['soma_parte'] > SOMA_OBRA: return []      # (o limite das únicas numa obra)
         faz = lambda r0, q: (_troca(r0, q, None, n['soma_parte'], nota='o ferro bebeu'), _gasta(E, pid, k, **ctx) + _sangue(E, pid, n, k) + [['obra', o['id'], 'goles', 'poe', g + 1]])
         return [dict(parte=v['parte'], igual=i > 0, faz=(lambda r0, q=v['parte']: faz(r0, q)), saidas=[(1.0, _troca(r, v['parte'], None, n['soma_parte']))], ordem=f"oficio.py sede {o['id']} parte=PARTE",      # (a soma é a mesma em qualquer parte: a mesa a diz uma vez)
-                     preco=f"+{n['soma_parte']} na parte que ele disser; {_pct(-n['pv'])} do PV máximo, que não volta por {n['pv_dias']} dias" + ('' if sem else f" e {n['divida']} de dívida")) for i, v in enumerate(r['partes'])]
+                     preco=f"+{n['soma_parte']} na parte que ele disser; {_pct(-n['pv'])} do PV máximo, que não volta por {n['pv_dias']} dias" + ('' if 'divida' in sem else f" e {n['divida']} de dívida")) for i, v in enumerate(r['partes'])]
     return _age_na_rubra(E, pid, alvo, k, parte or 'tecnica', f"{_p(E, pid)['nome']} sangra na bacia, e o ferro bebe")
 
 
@@ -803,7 +803,7 @@ def _forro(E, pid, k, n, obra=None, w=None, rec=None, nasce=None, **x):
     """uma tira da própria pele no forro: a MATÉRIA sobe, e a peça é só dele (volta, se lha tiram)"""
     if obra is not None:
         if obra['of'] != 'couro' or obra['peca']['tipo'] != 'armadura': _nada(f"{_nome(k)} é da armadura de couro, para ele mesmo")
-        obra['ef'] += _sangue(E, pid, n, k); return dict(diz='a pele dele no forro'), {}
+        obra['ef'] += _sangue(E, pid, n, k); return dict(diz='a pele dele no forro'), dict(sem=('pv',))      # (o PV sai uma vez só, no _sangue: não volta por uns dias)
     if w is not None: [_soma(w, q, k, n['soma_parte']) for q in n['parte']]; return
     if nasce:
         if nasce['it'] is None or not n['volta_ao_dono']: return ''
@@ -1301,7 +1301,7 @@ def _palmo(E, pid, k, n, abre=None, **x):
     r = teste.rola(E, f"{_nome(k)}: tirar {_bem(bem)} {_est().em(E, s['ermo'])}" + (f" ({_mais(n['acerto'])})" if n['acerto'] else ''), tab['atributo'], caca.coleta_contra(E, s['ermo'], bem), mais=caca._soma(E, p, 'coleta', bem) - caca.corpo.pena(p, _agora(E)) + n['acerto'], quem=pid, **talento.kw(p, 'coleta'))
     L = [teste.diz(E, r)]
     if r['total'] < r['contra']: _est().aplica(E, 'coletar', ef, onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} cava mais um palmo, e só acha pedra"); return '\n'.join(L) + '\n  Só pedra, e a cova chama.' + _perigo(E, pid)
-    y = min(ha, max(1, int(q * n['coleta_vezes']))); teto = {'Incomum': 1}.get(n.get('categoria_teto'), -1); up = M.materia(nome, cat + n['categoria_acima']) if n['categoria_acima'] and cat + n['categoria_acima'] <= teto else None
+    y = min(ha, max(1, int(q * n['coleta_vezes']))); teto = {'Incomum': 1}.get(n.get('categoria_teto'), -1); up = M.materia(nome, cat + n['categoria_acima']) if n['categoria_acima'] and cat + n['categoria_acima'] <= teto and _est().sorte(E, f'{k}|{pid}').random() < n['chance'] else None
     ef += [['lugar', s['ermo'], 'coleta.' + bem, 'soma', -y], ['pessoa', pid, 'carga.' + bem, 'soma', y]] + ([['pessoa', pid, 'carga.' + up, 'soma', n['unidades']]] if up else [])
     _est().aplica(E, 'coletar', ef, onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} cava mais um palmo e tira {y} de {_bem(bem)}" + (f" e {n['unidades']} de {_bem(up)}" if up else ''))
     return '\n'.join(L) + f"\n  Um palmo abaixo havia mais: {y} de {_bem(bem)}" + (f", e um punhado melhor do que o lugar costuma dar: {n['unidades']} de {_bem(up)}" if up else '') + '.'
@@ -1358,10 +1358,10 @@ def _toco(E, pid, k, n, alvo=None, por=None, **x):
     e = _no_mato(E, pid, k)['ermo']; (a, ca), (b, cb) = M.le_materia(alvo or ''), M.le_materia(por or ''); c = _p(E, pid).get('carga') or {}
     if ca is None or cb is None or a not in M.MATERIAS or b not in M.MATERIAS or a == b and ca == cb: _nada(f"{_nome(k)}: `python3 caca.py toco MATÉRIA por=MATÉRIA` (metal:0, couro:0, osso:0, madeira:0, erva:0)")
     import tabelas_mercado as TM
-    va, vb = TM.BASE_MATERIA.get(a, 1), TM.BASE_MATERIA.get(b, 1); tres = n.get('tres_por_uma_acima') and ca == 0 and cb == 1
-    if ca >= n['categoria_teto'] or cb != ca and not tres or cb > M.MATERIA_ATE: _nada(f"{_nome(k)}: o toco troca por coisa da mesma categoria, até a {_of().FEM[n['categoria_teto'] - 1]}" + ('; três Comuns por uma Incomum, no último degrau' if not n.get('tres_por_uma_acima') else ' (ou três Comuns por uma Incomum)'))
-    if tres and va < vb: _nada(f"{_nome(k)}: três por uma, só por coisa que não valha mais que a que ele deixa ({_bem(alvo)} vale {va}, {M.materia(b, 0) and _bem(M.materia(b, 0))} vale {vb})")
-    q = 3 if tres else min(n['unidades'], int(c.get(alvo, 0)))
+    va, vb = TM.BASE_MATERIA.get(a, 1), TM.BASE_MATERIA.get(b, 1); tres = n.get('cinco_por_uma_acima') and ca == 0 and cb == 1; pede = n['unidades']
+    if ca >= n['categoria_teto'] or cb != ca and not tres or cb > M.MATERIA_ATE: _nada(f"{_nome(k)}: o toco troca por coisa da mesma categoria, até a {_of().FEM[n['categoria_teto'] - 1]}" + ('; cinco Comuns por uma Incomum, no último degrau' if not n.get('cinco_por_uma_acima') else f' (ou {pede} Comuns por uma Incomum)'))
+    if tres and va < vb: _nada(f"{_nome(k)}: {pede} por uma, só por coisa que não valha mais que a que ele deixa ({_bem(alvo)} vale {va}, {M.materia(b, 0) and _bem(M.materia(b, 0))} vale {vb})")
+    q = pede if tres else min(pede, int(c.get(alvo, 0)))
     if not tres and q * va < vb: _nada(f"{_nome(k)}: {q} de {_bem(alvo)} não valem 1 de {_bem(por)}: o toco devolve o que vale o mesmo")
     if c.get(alvo, 0) < max(1, q): _nada(f"{_nome(k)}: pede {max(1, q)} de {_bem(alvo)} na carga")
     y = 1 if tres else min(q, q * va // vb); q = q if tres else math.ceil(y * vb / va); _ate_a_manha(E, pid, k, 'dormir', _paga(E, pid, k) + [['pessoa', pid, 'carga.' + alvo, 'soma', -q]], f"{_nm(E, pid)} deixa {q} de {_bem(alvo)} no toco e vira as costas")
@@ -2556,20 +2556,21 @@ def _sumo(E, pid, k, n, obra=None, teste=None, leva=None, **x):
 
 @unica.faz('mae_do_vinagre')
 def _mae(E, pid, k, n, obra=None, teste=None, rec=None, leva=None, **x):
-    """a pele viva no fundo do pote: a próxima leva da mesma poção pega mais fácil e pede menos matéria; uma dose de cada leva fica com ela"""
+    """a pele viva no fundo do pote: a próxima leva da mesma poção pega mais fácil e pede menos matéria; uma dose fica com ela ao nascer, e outra a cada semana"""
     if obra is not None:
         ms = (_p(E, pid).get('marca') or {}).get('maes') or {}; viva = obra['pocao'] in ms
         if obra['pocao'] == 'remédio' or obra['cat'] >= n['categoria_teto']: _nada(f"{_nome(k)}: é de poção, até a {_of().FEM[n['categoria_teto'] - 1]}")
         if viva: obra['mat'] = {b: max(1, math.ceil(q * (1 - n['materia_menos']) - 1e-9)) for b, q in obra['mat'].items()}
-        return dict(viva=viva, fica=n['materia_custa']['dose'], diz='a mãe lembra a receita' if viva else 'a mãe desta receita nasce com ela'), (dict(de_graca=True) if viva else dict(sem=('materia_custa',)))      # (a dose que fica no pote sai da leva, e não da carga)
+        fome = not viva or _dia(E) - ms[obra['pocao']].get('comeu', 0) >= n['dias']      # ela come ao nascer, e outra vez a cada semana
+        return dict(viva=viva, fica=n['materia_custa']['dose'] if fome else 0, diz=('a mãe lembra a receita' if viva else 'a mãe desta receita nasce com ela') + (', e uma dose fica no pote' if fome else '')), (dict(de_graca=True) if viva else dict(sem=('materia_custa',)))      # (a dose que fica no pote sai da leva, e não da carga)
     if teste: return n['soma'] if rec['viva'] else 0
     if leva:
         ms = dict((_p(E, pid).get('marca') or {}).get('maes') or {}); po = leva['o']['pocao']; y = _doses_da_leva(leva['ef'], pid, po)
         if leva['fim'] == 'perdeu' or not y:
             ms.pop(po, None); leva['ef'] += [['pessoa', pid, 'marca.maes', 'poe', ms or None]] + unica.solta(E, pid, k); return 'A mãe morre com a leva.'
-        y[4] -= rec['fica']; ms[po] = dict(dia=_dia(E)); leva['ef'].append(['pessoa', pid, 'marca.maes', 'poe', ms])
+        y[4] -= rec['fica']; ms[po] = dict(dia=_dia(E), comeu=_dia(E) if rec['fica'] else ms[po].get('comeu', 0)); leva['ef'].append(['pessoa', pid, 'marca.maes', 'poe', ms])
         if y[4] <= 0: leva['ef'].remove(y)
-        return f"{rec['fica']} dose fica no pote com a mãe: ficam {max(0, y[4])} para ele."
+        return f"{rec['fica']} dose fica no pote com a mãe: ficam {max(0, y[4])} para ele." if rec['fica'] else 'A mãe comeu há pouco: a leva fica inteira para ele.'
     _so_ao_abrir(k, 'alquimia.py fazer POÇÃO CATEGORIA mae')
 
 
