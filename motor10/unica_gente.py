@@ -306,17 +306,28 @@ def falou(E, pid, ouvinte, c, fx, ef):
     f = FALA.get('falou'); return f(E, pid, ouvinte, c, fx, ef) or '' if f else ''
 
 
+def quais(E, p, g, **x):
+    """[(a passiva, quanto)] do que soma no gancho: a mesa diz o nome ao lado da conta"""
+    if not _classe(p): return []
+    unica._dominios(); fs = unica.PASSIVAS.get(g) or {}; return [(h['nome'], v) for h, _, n, _ in unica.de(p, E) if h['chave'] in fs for v in (fs[h['chave']](E, p, n, **x),) if v]
+
+
+def _parcelas(L, vez=1, un=''): return f" ({', '.join(f'{nm} +{_virg(round(vez * v, 2))}{un}' for nm, v in L)})" if L else ''
+
+
 # ---------- O PREÇO (mercado.py): entra DENTRO do teto da casa, e com outro bônus de preço vale o maior ----------
 VENDA = {}                  # o MODO desta venda (o papel, o orvalho, o quente...): {preco: pontos na parte, sem_fartura, vendeu: a função}
 
 
-def parte(E, pid, it=None, lid=None, bem=None):
-    """os pontos a mais (ou a menos) na parte que a loja paga: a peça `it`, ou o bem. A maior das passivas e do modo desta venda; o modo que tira (o papel, o quente) tira por cima"""
-    p = _p(E, pid); v = unica.mod(E, p, 'venda', it=it, lid=lid, bem=bem, pid=pid); q = VENDA.get('preco') or 0; m = _hoje_de(E, p, 'lido'); s = ((_u(p, 'selo') or {}).get('P') or {}).get((it or {}).get('id'))
-    if m and m['quem'] == _mercador(E, lid or p['lugar']): v = max(v, m['preco'])      # (Ler o Bolso) o mercador lido hoje
-    if s: v = max(v, s['preco'])                             # (o Sinete de Mestre) a peça selada
-    v = max(v, _rem(E, p, 'comércio').get('v') or 0)         # (o remate do comércio) o dia em que a única dele pegou
-    return max(v, q) if q >= 0 else v + q
+def parte(E, pid, it=None, lid=None, bem=None): return _parte(E, pid, it, lid, bem)[0]
+def _parte(E, pid, it=None, lid=None, bem=None):
+    """(os pontos a mais, ou a menos, na parte que a loja paga: a peça `it`, ou o bem; o motivo). A maior das passivas e do modo desta venda; o modo que tira (o papel, o quente) tira por cima"""
+    p = _p(E, pid); q = VENDA.get('preco') or 0; m = _hoje_de(E, p, 'lido'); s = ((_u(p, 'selo') or {}).get('P') or {}).get((it or {}).get('id')); t = unica.GANCHOS.get('venda', ('soma', None))[1]
+    L = [(min(v, t) if t is not None else v, nm) for nm, v in quais(E, p, 'venda', it=it, lid=lid, bem=bem, pid=pid)]
+    if m and m['quem'] == _mercador(E, lid or p['lugar']): L.append((m['preco'], 'Ler o Bolso'))      # o mercador lido hoje
+    if s: L.append((s['preco'], 'o Sinete de Mestre'))       # a peça selada
+    L.append((_rem(E, p, 'comércio').get('v') or 0, 'o remate do comércio'))      # o dia em que a única dele pegou
+    v, nm = max(L); return (v, nm) if q >= 0 and v >= q else (q, None) if q >= 0 else (v + q, nm)
 
 
 def compra(E, pid):
@@ -328,6 +339,7 @@ def vendeu(E, pid, o_que, prata, ef):
     """(mercado.vender, vender_cesta, vender_peca) antes do evento da venda: o_que é o bem, a cesta {bem: quanto} ou a peça (dict) → o que a mesa lê a mais"""
     p = _p(E, pid); f = VENDA.get('vendeu'); t = f(E, pid, o_que, prata, ef) or '' if f else ''
     if not (_classe(p)): return t
+    v, nm = _parte(E, pid, **(dict(it=o_que) if isinstance(o_que, dict) and o_que.get('id') else {})); t += _parcelas([(nm, v)], 100, ' ponto, até o teto da casa' if v <= 0.01 else ' pontos, até o teto da casa') if nm and v > 0 else ''
     if _num(E, p, 'moeda_de_esmola'): ef.append(_poe(pid, 'vendido', dict(dia=_dia(E), prata=_hoje_de(E, p, 'vendido').get('prata', 0) + prata)))      # a décima do dia
     if isinstance(o_que, dict) and o_que.get('id'): t += _selo_vendeu(E, pid, o_que, ef)
     n = _num(E, p, 'sabor_comercio')
@@ -340,6 +352,11 @@ SIM_MAX = 0.95              # (fala.conta) a chance de um pedido, com a ajuda da
 
 # ---------- A MANHA (manha.py) ----------
 MANHA = {}                  # o que o ato de agora soma no teste (o caixote da feira, o telhado)
+
+
+def manha_diz(E, p, teste):
+    """[(a passiva, quanto)] que o personagem lê no dado do ladino (o dos outros não vai à mesa)"""
+    return quais(E, p, 'achar' if teste == 'achar' else 'notar' if teste in ('atencao', 'escutar') else teste, teste=teste, onde=MANHA.get('onde')) if p.get('jogador') else []
 
 
 def manha(E, p, teste, **x):
@@ -3231,7 +3248,10 @@ def lucra(E, pid): return _regua(E, pid, 'preço', 'lucra')      # (gente._q_luc
 def cura_dele(E, pid): return _regua(E, pid, 'cura', 'cura')      # (magia_mundo.tratar) os dias de repouso a mais
 
 
-def cura_diz(E, pid): v = cura_dele(E, pid); return f" ({_virg(v)} a mais pela mão de quem trata)" + _nome_dela(E, pid, 'cura') if v else ''
+def cura_diz(E, pid, q=None):
+    L = quais(E, _p(E, pid), 'repouso', em=q)
+    if _p(E, pid).get('jogador'): return _parcelas(L)
+    v = cura_dele(E, pid) + sum(x for _, x in L); return f" ({_virg(v)} a mais pela mão de quem trata)" + (_nome_dela(E, pid, 'cura') if cura_dele(E, pid) else '') if v else ''
 
 
 def poupa(E, lid):

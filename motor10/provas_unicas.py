@@ -878,7 +878,49 @@ def cu14(n):
     return [('CU14 O QUE SE LEVA À LUTA AGE LÁ (o giz, a runa, a palavra na boca, a faixa, o caldo, o santo, a tala, o tropeço, o clique, o pano, a cova, a Marca-Mãe; e o preço do sono de pedra), e as nove da gente que se usam na luta fazem o que dizem', f'{len(casos) - len(ruins)} de {len(casos)} casos em 2 degraus' + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CU14', cu14), ('CL-TEXTO', cl_texto))
+# ---------- CU15 A GENTE DO MUNDO ----------
+def cu15(n):
+    """quem não é o personagem usa a única sem ordem, pela régua do degrau: o curandeiro, o mercador, o ladrão; o personagem não ganha essa régua, e a prata do mundo não muda"""
+    import unica_gente, mercado, magia_mundo, gente
+    casos = []; caso = lambda nm, *fs: casos.append((nm, [q for q, ok in fs if not ok])); R_ = unica_gente.DO_MUNDO
+    def cena(k, g, quem='q'):                               # a mesma cena, com a única em outra pessoa: o personagem fica com a classe sem nada
+        c = _Cena(k, g if g is not None else 0); cl = dict(c.p['classe']); c.p['classe'] = dict(cl, chave='malhador', nome='o Malhador', rar='Comum', P=[], ps=[]); q = getattr(c, quem) if isinstance(quem, str) else quem(c)
+        c.E['gente'][q]['classe'] = cl if g is not None else None; g is None and c.E['gente'][q].pop('classe'); c.z = q; return c
+    with rascunho():
+        def trata(g):
+            c = cena('emplastro_mascado', g); b = c.E['gente'][c.z]; b['maestria'] = dict(b.get('maestria') or {}, cura=4); b['moedas'] = 100; b['carga'] = dict(b.get('carga') or {}, **{'remédio': 5}); c.fere(c.eu, grave=True); t = quieto(magia_mundo.tratar, c.E, c.z, c.eu)
+            return c.p['feridas'][0]['repouso'], c, t
+        r0 = trata(None)[0]
+        import fala
+        dono = lambda c: fala.mercador(c.E, c.p['lugar']) or c.q
+        def balcao(g): c = cena('fiado', g, dono); return mercado.compra_vezes(c.E, c.eu), mercado.parte_de(c.E, c.eu), mercado.parte_de(c.E, c.q2 if c.q2 != c.z else c.q), c
+        b0 = balcao(None)
+        for g in (0, 1, 2):
+            dg = U.GRAUS[g]; r, c, t = trata(g); caso(f'o curandeiro, {dg}', ('dá mais repouso: a régua e o Chá de Cama', abs(r - r0 - R_['cura'][g] - (cha := _num('cha_cama', g)['repouso_dias'])) < 0.06), ('a mesa diz quanto', f"({unica_gente._virg(R_['cura'][g] + cha)} a mais pela mão de quem trata)" in str(t)))
+            caso(f'a febre, {dg}', ('o lugar com curandeiro segura parte', unica_gente.poupa(c.E, c.p['lugar']) >= R_['febre'][g]))
+            b = balcao(g); caso(f'o mercador, {dg}', ('a compra sobe', abs(b[0] - b0[0] - R_['balcao'][g]) < 1e-6), ('a venda desce', abs(b0[1] - b[1] - R_['balcao'][g]) < 1e-6), ('só contra o personagem', b[2] == b0[2]))
+            c = b[3]; p0 = mercado.prata_do_mundo(c.E); m0 = c.E['gente'][c.z]['moedas']; quieto(gente._q_lucra, c.E, c.z, c.E['gente'][c.z], random.Random(5)); x = c.E['gente'][c.z]['moedas'] - m0
+            c = cena('fiado', None, dono); m0 = c.E['gente'][c.z]['moedas']; quieto(gente._q_lucra, c.E, c.z, c.E['gente'][c.z], random.Random(5)); caso(f'os negócios da semana, {dg}', ('ganha mais', x - (c.E['gente'][c.z]['moedas'] - m0) == R_['lucra'][g]), ('e sai do lugar', mercado.prata_do_mundo(b[3].E) == p0))
+            c = cena('casaco_vazio', g); caso(f'o ladrão, {dg}', ('escapa da guarda', abs(unica_gente.escapa(c.E, c.z) - (1 - R_['escapa'][g])) < 1e-9), ('o personagem não', unica_gente.escapa(c.E, c.eu) == 1))
+            c = _Cena('fiado', g); caso(f'o personagem mercador, {dg}', ('não ganha a régua do mundo', unica_gente.lucra(c.E, c.eu) == 0 and unica_gente.dele(c.E, c.eu, 'preço') is None))
+        c = cena('emplastro_mascado', 1); nome = U.HABS['emplastro_mascado']['nome']; b = c.E['gente'][c.z]
+        for k in ('conhece', 'conhecido', 'viu'): b.pop(k, None)
+        diz = {}
+        v = gente._conhecido
+        try:
+            for sabe in (True, False): gente._conhecido = lambda E, p, s=sabe: s; diz[sabe] = unica_gente._nome_dela(c.E, c.z, 'cura')
+            gente._conhecido = lambda E, p: True; b['classe'] = dict(b['classe'], chave='S:' + b['classe']['chave']); diz['secreta'] = unica_gente._nome_dela(c.E, c.z, 'cura')
+        finally: gente._conhecido = v
+        caso('o nome dela na mesa', ('quem se conhece, sim', nome in diz[True]), ('quem não, não', not diz[False]), ('a Secreta, nunca', not diz['secreta']))
+        import teste, manha
+        c = _Cena('emplastro_mascado', 1); c.fere(grave=True); caso('o Chá de Cama na conta', ('pelo nome', '(o Chá de Cama +' in quieto(magia_mundo.tratar, c.E, c.eu, c.q)))
+        c = _Cena('casaco_vazio', 1, 'masmorra'); caso('a Mão no Bolso na conta', ('pelo nome', 'com a Mão no Bolso +' in teste.diz(c.E, manha.testa(c.E, c.eu, 'achar', cat=1))))
+        c = _Cena('quem_da_mais', 1); caso('a Boca de Praça na conta', ('pelo nome', '(a Boca de Praça +' in quieto(mercado.vender_peca, c.E, c.eu, c.peca('arma', 1))['texto']))
+    ruins = [f"{k}: {', '.join(v)}" for k, v in casos if v]
+    return [('CU15 A GENTE DO MUNDO USA AS SUAS: o curandeiro adianta o repouso e segura a febre, o mercador puxa o balcão só contra o personagem e lucra do lugar, o ladrão escapa da guarda, pela régua do degrau; o personagem não a ganha; e o nome só vai à mesa de quem ele conhece. E a passiva do personagem está na conta pelo nome', f'{len(casos) - len(ruins)} de {len(casos)} casos' + (f"; RUINS: {' · '.join(ruins[:8])}" if ruins else ''), not ruins)]
+
+
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CU14', cu14), ('CU15', cu15), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]

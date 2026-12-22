@@ -682,7 +682,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     for q, b0, preco, dias, e_ in feitos:
         b = E['gente'][q]; sararam = sum(1 for x in ef if x[:2] == ['ferida', q] and x[2] == 'sara')
         t = f"{p['nome']} trata {b['nome']}: as feridas ganham {f'{dias:g}'.replace('.', ',')} {'dia' if dias == 1 else 'dias'} de repouso" + (f"; {tantos(sararam, 'ferida sara', 'feridas saram')}" if sararam else '')
-        t += __import__('unica_gente').cura_diz(E, pid)      # (a etapa 310, a parte 10) o curandeiro do mundo usa a sua
+        t += __import__('unica_gente').cura_diz(E, pid, q)      # (a etapa 310, a parte 10) a passiva de quem trata, pelo nome; e o curandeiro do mundo usa a sua
         if e_['dias'] or tr['dias']: t += ' (' + ' e '.join(x for x in (f"a Mão que Esquenta +{f'{e_['dias']:g}'.replace('.', ',')}" if e_['dias'] else '', f"o Trato de Campo +{f'{tr['dias']:g}'.replace('.', ',')}" if tr['dias'] else '') if x) + ')'
         partes.append(t + (f"; {b['nome']} pagou {preco} de prata" if preco else ''))
     out = '. '.join(partes) + (f" (o Trato de Campo: os dois no mesmo bloco)" if segundo else '')

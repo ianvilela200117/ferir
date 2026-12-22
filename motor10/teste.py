@@ -128,6 +128,7 @@ def diz(E, r, mestre=False):
     else: partes += f"{r['bonus']:+d} de {r['atributo']}".replace('-', '−')
     if r['pena']: partes += f", −{-r['pena']} do corpo"
     if r['mais'] and not r.get('rotulo'): partes += f", {r['mais']:+d}".replace('-', '−')
+    if r.get('unica'): partes += f" (com {', '.join(f'{nm} {v:+d}' for nm, v in r['unica'])})"      # (a etapa 310, a parte 10) a passiva da classe, pelo nome
     d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))
     if mostra: partes += f", +{d} do dom" + ('' if r.get('fez') else ' (escondido: não decidiu)')
     fez = f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'saía com menos efeitos' if r.get('fez') == 'efeitos' else 'saía com menos cheios' if r.get('fez') == 'cheio' else 'não passava'})" if d and r.get('fez') else ''
