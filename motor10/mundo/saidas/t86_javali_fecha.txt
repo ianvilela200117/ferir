@@ -1,0 +1,4 @@
+O javali morreu: sai da contagem no Brejo do Ferro.
+DESPOJO (Fenrir): 6 de comida, 2 de couro Comum, 1 de osso Comum.
+Resta 1 bloco de coleta: `caca.py segue` ou `caca.py volta`.
+Dia 310, entardecer (16h) · inverno · PV 120/126 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 5) · fôlego máximo −1 · 66 de prata

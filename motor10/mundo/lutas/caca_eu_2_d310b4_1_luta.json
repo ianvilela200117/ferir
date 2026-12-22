@@ -1,0 +1,845 @@
+{
+ "r": 1,
+ "L": [
+  {
+   "nome": "Fenrir",
+   "nivel": 8,
+   "maestria": 2,
+   "pvmax": 126,
+   "folmax": 11,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 5,
+   "percep_b": 5,
+   "agil_b": 4,
+   "forca_b": 6,
+   "dormem": [],
+   "pv": 120,
+   "fol": 8,
+   "arma": {
+    "nome": "martelo Incomum",
+    "cat": 1,
+    "dado": "1d10",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 3,
+    "acerto": 6.5,
+    "aparo": 4,
+    "folego": 3,
+    "fmult": 1.18,
+    "efeitos": {
+     "gume": 0.15,
+     "segundo_golpe": 2
+    },
+    "item": "p1",
+    "d4": 0
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "as mãos",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.18,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "item": "p2",
+    "d4": 0
+   },
+   "partes": {
+    "cabeça": {
+     "nome": "elmo de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p3"
+    },
+    "tronco": {
+     "nome": "armadura de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p4"
+    },
+    "braços": {
+     "nome": "armadura de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p4"
+    },
+    "pernas": {
+     "nome": "armadura de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p4"
+    }
+   },
+   "fontes": [
+    {
+     "item": "p3",
+     "efeitos": {
+      "couraca": 0.1
+     }
+    },
+    {
+     "item": "p4",
+     "efeitos": {}
+    }
+   ],
+   "nuas": [],
+   "def_fixa": 25.0,
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 0,
+   "id": "eu_2",
+   "controla": true,
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 12,
+   "mana": 12,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": 0,
+   "fases": [],
+   "maldicoes": [],
+   "tracos": [],
+   "atributos": {
+    "Força": 67,
+    "Agilidade": 45,
+    "Vigor": 62,
+    "Vontade": 50,
+    "Percepção": 56,
+    "Afinidade": 70,
+    "Inteligência": 49,
+    "Sabedoria": 53,
+    "Carisma": 47,
+    "Astúcia": 42,
+    "Empatia": 49,
+    "Sorte": 52
+   },
+   "afin_b": 7,
+   "pena": 0,
+   "benzido": false,
+   "guarda_p": null,
+   "pena_laco": 0,
+   "cat_corpo": 0,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "fx": {
+    "couraca": 0.1
+   },
+   "firmeza0": 26.5,
+   "firmeza": 28.5,
+   "hab": {
+    "tempera_certa": 1,
+    "bigorna": 1,
+    "ajuste_fino": 1,
+    "malho_quente": 1,
+    "brio": 2
+   },
+   "dons": {
+    "raro": null,
+    "visto": false,
+    "raro_n": 0,
+    "jura": null,
+    "feitos": [],
+    "vicios": [
+     "olho_fogo"
+    ]
+   },
+   "classe": {
+    "acerto": 0,
+    "acerto1": 0,
+    "defesa": 0,
+    "coragem": 0,
+    "resist": 0,
+    "dano": 0.0,
+    "dano_propria": 0.0,
+    "temivel": 0,
+    "grave_leve": 0,
+    "expoe": 0,
+    "voto": null,
+    "nomes": [
+     "o Malhador"
+    ]
+   },
+   "rende": {
+    "i1027": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i1041": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i1042": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    }
+   },
+   "lado": "A",
+   "x": 0,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": "o javali",
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [
+    [
+     "o javali",
+     false
+    ]
+   ],
+   "ini": 22,
+   "pv_visto": 120,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "moral": "testa",
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": true,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "guarda": null,
+   "feriram": [
+    "o javali"
+   ],
+   "levou": 1,
+   "golpeou_t": true,
+   "classe_golpes": 1,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false
+  },
+  {
+   "nome": "o javali",
+   "nivel": 10,
+   "maestria": 0,
+   "pvmax": 202,
+   "folmax": 16,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 5,
+   "percep_b": 4,
+   "agil_b": 5,
+   "forca_b": 7,
+   "dormem": [],
+   "bicho": "javali",
+   "tamanho": "médio",
+   "tracos": [
+    "investida"
+   ],
+   "ocupa": 1,
+   "cerco": [
+    4,
+    2
+   ],
+   "coragem": 4,
+   "pv": -243,
+   "fol": 12,
+   "arma": {
+    "nome": "presa Comum",
+    "cat": 0,
+    "dado": "1d6",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 3.0,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.21,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "presa Comum",
+    "cat": 0,
+    "dado": "1d6",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 3.0,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.21,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "armas_corpo": [
+    {
+     "nome": "presa Comum",
+     "cat": 0,
+     "dado": "1d6",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 3.0,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.21,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p5"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p5",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 27.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": 1,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 24.5,
+   "atributos": {
+    "Força": 70,
+    "Agilidade": 50,
+    "Vigor": 100,
+    "Vontade": 50,
+    "Percepção": 45,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 24.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "morto",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": "Fenrir",
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [
+    [
+     "Fenrir",
+     false
+    ]
+   ],
+   "ini": 28,
+   "pv_visto": 202,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 2,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": 1,
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false,
+   "feriram": [
+    "Fenrir"
+   ],
+   "levou": 1
+  }
+ ],
+ "itens": {
+  "p1": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "martelo Incomum",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 279: Fenrir deu à peça o efeito: Gume: dano a mais: +15%",
+    "Dia 279: Fenrir deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "familia": "martelo",
+   "feito_por": "eu_2",
+   "dia": 269,
+   "teto_efeitos": 4,
+   "id": "i1027",
+   "uso": "arma"
+  },
+  "p2": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "as mãos",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": null,
+   "familia": "punho"
+  },
+  "p3": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "elmo de malha Incomum",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "couraca"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 279: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 10%"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_2",
+   "dia": 274,
+   "teto_efeitos": 4,
+   "id": "i1041",
+   "uso": "veste"
+  },
+  "p4": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "armadura de malha Incomum",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 278: Fenrir forjou em Vale do Corvo (a soma: 56; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 24 para a Rara (80) (com o prumo 4, contam 20): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 278,
+   "teto_efeitos": 4,
+   "id": "i1042",
+   "uso": "veste"
+  },
+  "p5": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de o javali",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  }
+ },
+ "lugar": {},
+ "tempo": [],
+ "log": [
+  "— RODADA 1 —",
+  "  o javali avança (2 casas)",
+  "  o javali golpeia Fenrir (investida) mirando a fresta: 17 contra 29, erra",
+  "  o javali golpeia Fenrir: 32 contra 29, tronco: 6 (120/126)",
+  "  Fenrir golpeia o javali: 39,5 contra 27,5, CRÍTICO, tronco: 445 (0/202)",
+  "    ☠ o javali MORRE"
+ ],
+ "paradas": [],
+ "fim": "A",
+ "ordens": {
+  "Fenrir": {
+   "acao": "atacar",
+   "alvo": null
+  }
+ },
+ "surpresa": null,
+ "quieto": false,
+ "fila": [],
+ "comecou": true,
+ "usadas": [
+  "p5",
+  "p3",
+  "p4",
+  "p1"
+ ],
+ "sem_dano": 0,
+ "sem_parada": 1,
+ "dano_r": 2.2505893446487506,
+ "houve_parada": false,
+ "fechada": 1,
+ "avisos": [],
+ "ermo": [
+  "javali",
+  "ratazana",
+  "surucucu",
+  "trasgo"
+ ],
+ "hab": true,
+ "carga_cabeca": false,
+ "dureza": {
+  "A": 1,
+  "B": 5
+ },
+ "mundo": true,
+ "luta_fechada": true
+}

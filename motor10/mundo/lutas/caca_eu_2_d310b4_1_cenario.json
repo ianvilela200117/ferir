@@ -1,0 +1,44 @@
+{
+ "inicio": "perto",
+ "lugar": {},
+ "surpresa": null,
+ "tempo": [],
+ "luz": true,
+ "ermo": "brejo_do_ferro",
+ "A": [
+  {
+   "id": "eu_2",
+   "controla": true
+  }
+ ],
+ "B": [
+  {
+   "nome": "o javali",
+   "nivel": 10,
+   "atributos": {
+    "Força": 70,
+    "Agilidade": 50,
+    "Vigor": 100,
+    "Vontade": 50,
+    "Percepção": 45,
+    "Afinidade": 20
+   },
+   "maestria": 0,
+   "equip": {},
+   "moral": "testa",
+   "bicho": {
+    "especie": "javali",
+    "cat": 0,
+    "armas": [
+     "presa"
+    ],
+    "couro": "pelo",
+    "tamanho": "médio",
+    "tracos": [
+     "investida"
+    ],
+    "coragem": 4
+   }
+  }
+ ]
+}

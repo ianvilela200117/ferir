@@ -1,0 +1,28 @@
+A LUTA ABRE: Fenrir contra o javali, começando perto.
+RODADA 0 · tempo limpo
+A CASA:
+  Fenrir                 de pé    PV  126/126  fôlego 11/11 casa   0
+O OUTRO LADO:
+  o javali               de pé    PV  202/202  fôlego 16/16 casa   3 · bicho médio
+PAROU PORQUE: a luta vai começar
+Siga com `caca.py luta "Fenrir: atacar"` (ou `ato.py luta roda lutas/caca_eu_2_d310b4_1_luta.json "Fenrir: ordem"`); acabada a luta, `caca.py segue` ou `caca.py volta`.
+Dia 310, entardecer (16h) · inverno · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta
+Traceback (most recent call last):
+  File "/home/user/ferir/motor10/caca.py", line 1009, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/ferir/motor10/caca.py", line 995, in main
+    elif pos[0] == 'luta': R = luta_roda(E, pid, pos[1:])
+                               ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/user/ferir/motor10/caca.py", line 657, in luta_roda
+    out = ato.luta_roda(E, _arq(s), list(ordens))
+  File "/home/user/ferir/motor10/ato.py", line 429, in luta_roda
+    if fim == 'fim': out += '\n\nFIM: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
+                                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/user/ferir/motor10/ato.py", line 494, in luta_fecha
+    if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
+                                                    ~~~~~~~~~~~~~~^^^^^^
+  File "/home/user/ferir/motor10/classe.py", line 710, in da_luta
+    if venceu and dur >= 4 and _arma_da_luta(S, f) is None: novo.append('mao_vazia')
+                  ^^^^^^^^
+TypeError: '>=' not supported between instances of 'dict' and 'int'

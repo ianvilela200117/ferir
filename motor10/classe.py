@@ -681,7 +681,7 @@ def da_luta(E, S):
     f = next((x for x in S['L'] if x.get('id') == pid), None)
     if not f: return []
     p = E['gente'][pid]; ef = []; L = []; import habilidade
-    venceu = S.get('fim') == f['lado'] and f['estado'] == 'pe'; dur = habilidade.dureza_luta(S) if S.get('fim') else 0
+    venceu = S.get('fim') == f['lado'] and f['estado'] == 'pe'; dur = (S.get('dureza') or habilidade.dureza_luta(S)).get(f['lado'], 0) if S.get('fim') else 0      # (o conserto do turno 86) a dureza é por lado: a do lado do personagem, como em habilidade.volta
     v, ult = vistos(E, pid)
     if venceu and p.get('estado') == 'vivo': v['lutas'] = v.get('lutas', 0) + 1
     ef += [['pessoa', pid, 'marca.vistos', 'poe', v], ['pessoa', pid, 'marca.vistos_ev', 'poe', ult]]

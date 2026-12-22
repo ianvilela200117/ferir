@@ -1401,7 +1401,7 @@
   },
   "bichos": {
    "ratazana": 90,
-   "javali": 40,
+   "javali": 39,
    "surucucu": 8,
    "trasgo": 2
   },
@@ -1413,7 +1413,7 @@
   },
   "coleta": {
    "erva:0": 88,
-   "madeira:0": 36,
+   "madeira:0": 34,
    "erva:1": 20,
    "erva:2": 5
   },

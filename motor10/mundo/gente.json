@@ -22724,15 +22724,15 @@
    "martelo": 40,
    "comércio": 9,
    "encanto": 26,
-   "coleta": 25
+   "coleta": 26
   },
   "moedas": 66,
   "corpo": {
    "fome": 1,
-   "sono": 2,
-   "cansaco": 3
+   "sono": 3,
+   "cansaco": 7
   },
-  "pv": 126,
+  "pv": 120,
   "feridas": [],
   "estado": "vivo",
   "marca": {
@@ -22744,11 +22744,13 @@
    "talento_novos": [
     "manha"
    ],
-   "vistos": {},
+   "vistos": {
+    "lutas": 1
+   },
    "vistos_ev": 0,
    "ofertas": {},
    "pesados_dia": 310,
-   "pesados": 1,
+   "pesados": 2,
    "xp_dia": [
     294,
     10
@@ -22815,7 +22817,7 @@
     }
    },
    "graves": 1,
-   "luta_dia": 206,
+   "luta_dia": 310,
    "postos": {
     "Percepção": 2,
     "Força": 1
@@ -22854,31 +22856,42 @@
     "casa": "ribeira_da_nevoa",
     "quer": "coleta",
     "alvo": "madeira:0",
-    "restam": 1,
+    "restam": 0,
     "com": [],
     "dia": 310,
     "fase": "encontro",
     "encontro": {
-     "especie": "javali",
-     "n": 1,
+     "especie": "ratazana",
+     "n": 5,
      "viu": "bicho",
      "margem": 0,
      "escuro": false,
-     "investe": false,
+     "investe": true,
      "persegue": false
     },
     "luta": null,
-    "lutas": 0,
+    "lutas": 1,
     "parou": null,
     "sangue": null
    },
-   "feito_coleta": 0
+   "feito_coleta": 0,
+   "classe_feito": {
+    "chave": "malhador",
+    "dureza": 1,
+    "noticia": false,
+    "dia": 310,
+    "o_que": "a luta vencida"
+   },
+   "abates": 1,
+   "feito_caça": 0
   },
   "carga": {
    "tocha": 2,
    "remédio": 1,
-   "comida": 10,
-   "madeira:0": 44
+   "comida": 16,
+   "madeira:0": 46,
+   "couro:0": 2,
+   "osso:0": 1
   },
   "jogador": true,
   "talento": {
@@ -22953,15 +22966,15 @@
    }
   },
   "treino_at": {
-   "Força": 70,
-   "Vigor": 63,
-   "Percepção": 22,
+   "Força": 72,
+   "Vigor": 65,
+   "Percepção": 23,
    "Afinidade": 41,
    "Inteligência": 10,
    "Carisma": 24,
    "Astúcia": 9,
-   "Vontade": 44,
-   "Sabedoria": 17,
+   "Vontade": 45,
+   "Sabedoria": 18,
    "Sorte": 2
   },
   "experiencia": 20,
@@ -22978,7 +22991,8 @@
    "voto": null,
    "apagada": null,
    "linha": []
-  }
+  },
+  "funda": 0
  },
  "jororo": {
   "nome": "Jororo",
