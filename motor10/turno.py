@@ -140,12 +140,12 @@ def mesa(E):
 
 
 def _mesa_criacao(E):
-    """A MESA DA CRIAÇÃO: o mundo está pronto, o personagem não nasceu. O jogador responde as perguntas (o povo, o berço, a inclinação) e diz o nome; `cria.py nasce`."""
+    """A MESA DA CRIAÇÃO: o mundo está pronto, o personagem não nasceu. O jogador responde as perguntas (o povo, o berço, a inclinação, a build) e diz o nome; `cria.py nasce`."""
     import cria
     t = E['turno']; L = cria.mesa_criacao(E)
     L += ['', '## Perguntas abertas'] + (lista_perguntas(t) or ['(nenhuma: `cria.py perguntas` abre as da criação)'])
     if t['respondidas']: L += ['', '**Respondido neste turno:** ' + ' · '.join(f"{r['texto']} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]
-    L += ['', '**Para nascer:** `cria.py nasce "1a.2c.3e.4r" nome=NOME` (os códigos das respostas), e depois `turno.py abre`.', '', '## SÓ O MESTRE']
+    L += ['', '**Para nascer:** `turno.py responde "1a.2c.3e.4a"` e `cria.py nasce nome=NOME` (lê as respostas guardadas), ou de uma vez `cria.py nasce "1a.2c.3e.4a" nome=NOME`; sem a build, vale a primeira do berço; a 5, só o humano. Depois, `turno.py abre`.', '', '## SÓ O MESTRE']
     for linhas in _modulos(E, 'so_mestre'): L += [x if x.startswith('- ') else '- ' + x for x in linhas]
     W = E.get('mundo') or {}
     if W.get('cronica'): L += ['- a crônica tem ' + str(len(W['cronica'])) + ' linhas (`historia` no mundo.json): as últimas: ' + ' · '.join(f"{c['ano']}: {c['texto']}" for c in W['cronica'][-3:])]
@@ -198,10 +198,11 @@ def responde(E, codigos):
         if letra not in q['opcoes']: sys.exit(f'a pergunta {int(num)} não tem a opção "{letra}" (tem: {", ".join(q["opcoes"])}). Nada foi marcado.')
         pares.append((int(num), letra))
     if len({n for n, _ in pares}) != len(pares): sys.exit('a mesma pergunta foi respondida duas vezes. Nada foi marcado.')
-    out = []
     for n, letra in pares:
-        q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra])); out.append(f"{n}{letra}: {q['texto']} → {q['opcoes'][letra]}")
+        q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **({'cria': q['cria']} if q.get('cria') else {})))
     t['perguntas'] = [q for q in t['perguntas'] if q['n'] not in {n for n, _ in pares}]
+    if any(abertas[n].get('cria') in ('berco', 'build') for n, _ in pares): import cria; cria.respondeu(E)      # (a etapa do Dia 310) dito o berço, a pergunta da build mostra as três dele; dita a build, a resposta guarda o nome dela
+    out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]]
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
 
@@ -210,7 +211,7 @@ def livre(E, n, texto):
     t = E['turno']; abertas = {q['n']: q for q in numera(t)}
     if not texto.strip(): sys.exit('diga o que o jogador respondeu, entre aspas')
     if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + ')')
-    q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip()))
+    q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip(), **({'cria': q['cria']} if q.get('cria') else {})))
     t['perguntas'] = [x for x in t['perguntas'] if x['n'] != n]
     return f"{n} (livre): {q['texto']} → {texto.strip()}" + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
 

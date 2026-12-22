@@ -159,7 +159,7 @@ def papel_de(p):
     try: import tabelas_regiao as R
     except ModuleNotFoundError: return None
     s = p.get('sobre') or ''
-    return next((b[0] for b in R.BERCOS.values() if b[2] and s.startswith(b[2])), None)
+    return next((b[0] for b in R.BERCOS.values() if b[2] and s.startswith(b[2][:30])), None)      # (a etapa 310) pelo começo, como o fio.berco: a build troca o fim da frase (a mão, os feitiços)
 
 
 def novos(E, pid, p, papel=None, nivel_conta=True):

@@ -49,6 +49,12 @@ def mao(p, arv):
 def tem(p): return [k for k in (p.get('arvore') or []) if k in NOS]
 
 
+def nascenca(p):
+    """(a etapa 310, a parte 7) os nós que a pessoa trouxe do berço (marca.nascenca.nos): contam no ramo como qualquer outro, e não gastam ponto"""
+    m = p.get('marca'); n = m.get('nascenca') if isinstance(m, dict) else None
+    return tuple(n.get('nos') or ()) if isinstance(n, dict) else ()
+
+
 def custo(k):
     n = NOS[k]; return A.CUSTO[n['degrau']]
 
@@ -63,9 +69,9 @@ def habs_ocupam(p):
 
 def pontos(p, sem=None):
     """{'livres': (dados, gastos), 'arvores': {arv: (da mão, gastos)}}; `sem`: um nó a tirar da conta (não usado: nada se desfaz)"""
-    gasto = {}; cruz = 0
+    gasto = {}; cruz = 0; de_graca = nascenca(p)
     for k in tem(p):
-        if k == sem: continue
+        if k == sem or k in de_graca: continue              # (a etapa 310) o nó de nascença (a build) não gasta ponto
         n = NOS[k]
         if n['tipo'] == 'cruz': cruz += custo(k)
         else: gasto[n['arvore']] = gasto.get(n['arvore'], 0) + custo(k)
@@ -101,7 +107,7 @@ def recusa(p, k):
         if fechado: return f"a forquilha já foi escolhida: {NOS[fechado[0]]['nome']} (a escolha é para a vida)"
         if d > 1 and degrau_no_ramo(p, arv, n['ramo']) < d - 1: return f"{n['nome']} pede o degrau {d - 1} do ramo {A.ARVORES[arv]['ramos'][n['ramo']]['nome']} antes"
         if mao(p, arv) < A.MAO_PEDE[d]: return f"{n['nome']} (degrau {d}) pede a mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])} em {A.ARVORES[arv]['nome']} (tem {mao(p, arv)})"
-        if disponivel(p, arv) < custo(k): return f"faltam pontos: {n['nome']} custa {custo(k)}, há {disponivel(p, arv)} para {A.ARVORES[arv]['nome']}"
+        if k not in nascenca(p) and disponivel(p, arv) < custo(k): return f"faltam pontos: {n['nome']} custa {custo(k)}, há {disponivel(p, arv)} para {A.ARVORES[arv]['nome']}"
     elif n['tipo'] == 'selo':
         arv = n['arvore']; cheios = sum(1 for ri in range(3) if degrau_no_ramo(p, arv, ri) >= 4)
         if cheios < 2: return f"o selo {n['nome']} pede o degrau IV em dois ramos de {A.ARVORES[arv]['nome']} (tem {cheios})"

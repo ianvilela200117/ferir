@@ -517,11 +517,14 @@ def hb11(n):
     _mestre(E3, [['pessoa', 'eu', 'habilidade', 'esquece', 'roda'], ['pessoa', 'eu', 'habilidade', 'aprende', dict(chave='roda', origem='classe:Malhador')]], 'a Roda da classe')
     ef3 = habilidade.legado_luta(E3, Sx, fx, 'eu')
     ok['legado_classe'] = not any(x[2] == 'habilidade' for x in ef3) and not PM_recusa(lambda: estado.aplica(E3, 'luta', ef3, texto='mais uma luta com a peça'))
-    # (Dia 59, a resposta 1c) O MESTRE ENSINA (6.5; REGRAS 29.6): sem a estima (+3 na fraca), recusa; com o pedido de ensino ganho (a marca ensino_aceito, posta pelo Mestre
-    # depois do pedido), ensina; a marca de outro mestre não serve; os blocos juntos (10, o teto fraco), e no último a habilidade nasce, com a origem do mestre, e a marca sai
+    # (Dia 59, a resposta 1c) O MESTRE ENSINA (6.5; REGRAS 29.6): sem a estima (0 na fraca, desde o Dia 310) e sem a prata da lição, recusa; com o pedido de ensino ganho (a marca
+    # ensino_aceito, posta pelo Mestre depois do pedido), ensina de graça; a marca de outro mestre não serve; os blocos juntos (6, o teto fraco), e no último a habilidade nasce, com a
+    # origem do mestre, e a marca sai
     E4 = mundo_de_prova(); at4 = dict(Força=50, Agilidade=50, Vigor=50, Vontade=50, Percepção=50, Afinidade=50)
     _mestre(E4, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=20, atributos=at4, lugar='vila', moedas=0, papel='ferreiro', maestria={'forja': 6})],
-                 ['pessoa', 'zeca', 'habilidade', 'aprende', dict(chave='reparo', origem='mestre', grau=3)]], 'o mestre da prova')
+                 ['pessoa', 'zeca', 'habilidade', 'aprende', dict(chave='reparo', origem='mestre', grau=3)],
+                 ['pessoa', 'zeca', 'memoria', 'junta', dict(de='eu', o_que='o eu riu do trabalho dele', peso=-1, dia=E4['relogio']['dia'])],
+                 ['pessoa', 'eu', 'moedas', 'soma', -E4['gente']['eu']['moedas']]], 'o mestre da prova')
     sem = PM_recusa(lambda: habilidade.ensina(E4, 'eu', 'zeca', 'reparo'))
     _mestre(E4, [['pessoa', 'eu', 'marca.ensino_aceito', 'poe', dict(mestre='otelo', chave='reparo', dia=E4['relogio']['dia'])]], 'a marca de outro')
     outro = PM_recusa(lambda: habilidade.ensina(E4, 'eu', 'zeca', 'reparo'))

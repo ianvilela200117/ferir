@@ -18,8 +18,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 habilidade.py mao                      a linha 🛠️ do turno (as suas habilidades: grau, marcas, a de luta, a pilha da cena)
   python3 habilidade.py esquece CHAVE            esquece uma habilidade (a vaga volta; as marcas dela se perdem)
   python3 habilidade.py sobe                     confere a subida de grau (o fim do ato já confere sozinho)
-  python3 habilidade.py ensina PID CHAVE [blocos=N]   o mestre (PID), no mesmo lugar, ensina: uma jornada de treino juntos (2 blocos; 10, 20 ou 40 ao todo, pelo teto dela),
-                                                 com a estima e o grau dele conferidos; no último bloco, ela nasce
+  python3 habilidade.py ensina PID CHAVE [blocos=N]   o mestre (PID), no mesmo lugar, ensina: uma jornada de treino juntos (2 blocos; 6, 10 ou 20 ao todo, pelo teto dela),
+                                                 de graça a quem ele estima, ou pelo salário dele por bloco; no último bloco, ela nasce
   python3 habilidade.py estuda ITEM              estuda o escrito com a técnica (os blocos do livro), ou o caderno de um legado (30 blocos)
   python3 habilidade.py copia CHAVE de=PID chance    a chance de colher o jeito e as tentativas que restam, SEM ROLAR (mostre à mesa antes)
   python3 habilidade.py copia CHAVE de=PID       uma tentativa de colher o jeito (um dia de treino; a chance vai na linha de cima; rolagem de verdade, uma vez)
@@ -37,6 +37,7 @@ import math, re, sys
 if __name__ == '__main__': sys.modules.setdefault('habilidade', sys.modules[__name__])
 import tabelas as T
 import tabelas_habilidades as H
+import tabelas_mundo as M
 import tabelas_efeitos as TE
 import tabelas_talento as TT
 import luta as L
@@ -971,7 +972,7 @@ def _robo_arte(S, f, o, pagou):
 
 def _robo_quer(S, f, k, inim, pagou):
     """o robô quer soltar k agora? (alvo, casa), ou None"""
-    h = H.ARTES[k]; gd = h['g']; w = _arte_arma(S, f, k); alc = _arte_alc(k, w); fo, mn = _arte_custo(S, f, k, w); dois = 2 if h['alvo'] == 'casa' else min(2, len(inim))      # (num só, a chuva rende menos que duas setas)
+    h = H.ARTES[k]; gd = h['g']; w = _arte_arma(S, f, k); alc = _arte_alc(k, w); fo, mn = _arte_custo(S, f, k, w); dois = 2 if h['alvo'] == 'casa' or h['porte'] == 'pequena' else min(2, len(inim))      # (num só, a chuva rende menos que duas setas, e a de área pequena menos que o golpe: a parte 7 mediu −14 no duelo)
     if h['porte'] == 'pequena' and f['fol'] - (0 if pagou else L._peso(S, f)) - fo < H.ARTE_ROBO_FOLEGO: return None
     if mn and f['mana'] - mn < H.ARTE_GRANDE_RESERVA: return None
     if gd.get('ponta'):                                     # a guarda: ninguém ao alcance, e alguém de corpo a corpo a chegar; duas vezes seguidas sem ninguém entrar, vai ele
@@ -1094,7 +1095,8 @@ def ordem(S, f, resto):
 
 def _fazer(S, f, pal, hb, sanha):
     """a ordem `fazer HABILIDADE [em ALVO] [opções] [sempre] [postura]`: conferida antes de mexer; devolve o resto da ordem de sempre, ou None"""
-    if len(pal) < 2: sys.exit('fazer o quê? (fazer roda · fecho · sanha · tranco · corte · rasteira · brado · rito · mira · varrida · voto · ferro · sopro · o nome de uma Arte)'
+    if len(pal) > 1 and H.chave(' '.join(pal[1:])) == 'bigorna': sys.exit(f"a Guarda de Bigorna é uma postura: `{f['nome']}: atacar ALVO bigorna` (ou `segurar bigorna`)")
+    if len(pal) < 2 or len(pal) == 2 and pal[1] in RESERVADAS[1:]: sys.exit('fazer o quê? (fazer roda · fecho · sanha · tranco · corte · rasteira · brado · rito · mira · varrida · voto · ferro · sopro · o nome de uma Arte)'
                               + (f" As Artes de {f['nome']}: {', '.join(nome(x) for x in artes_de(f))}" if artes_de(f) else ''))
     post = pal.pop() if pal[-1] in RESERVADAS[1:] else None; sempre = 'sempre' in pal; pal = [x for x in pal if x != 'sempre']
     opc = {x.split('=', 1)[0]: x.split('=', 1)[1] for x in pal if '=' in x}; pal = [x for x in pal if '=' not in x]
@@ -1156,6 +1158,7 @@ def _fazer(S, f, pal, hb, sanha):
         if k == 'ferro_brasa' and g(f, 'ferro_brasa') < 2: sys.exit('o Ferro em Brasa vale na luta do Adepto em diante (antes, 1 bloco fora dela: `habilidade.py ferro PACIENTE`)')
         f['controla'] = True; S['ordens'][f['nome']] = dict(acao='fazer', hab=k, alvo=alvo, antes=ant, **({'sempre': True} if sempre else {}), **({'postura': post} if post else {})); return None
     if k == 'estanca': sys.exit('a Mão que Estanca age no `atar` (em si, ou num aliado colado)')
+    if k == 'pe_lebre': sys.exit(f"o Pé de Lebre age no recuo: `{f['nome']}: recuar`")
     sys.exit(f'{Nome(k)} não se faz por ordem: {"vale sozinha" if h["tipo"] in ("passiva", "reacao") else "fora da luta"}')
 
 
@@ -1368,7 +1371,7 @@ def estalo(E, S, f, pid):
     if isinstance(m.get('estalo'), int) and dia - m['estalo'] < H.ESTALO_SEMANA: return [], '', ''
     fam = _familia(S, f['arma']); hb = p.get('habilidades') or {}
     novas = [k for k in H.ESTALO_LISTA.get(fam, ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
-    if not novas or vagas_usadas(p) >= H.VAGAS: return [], '', ''
+    if not novas or vagas_livres(p) < 1: return [], '', ''
     ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(hb['olho_luta'])) if 'olho_luta' in hb else 0)
     r = teste.rola_cem(E, f"o estalo ({p['nome']}, na luta com {f['arma']['nome']})", ch, quem=pid, oculto=True)
     if not r['passou']: return [], '', ''
@@ -1377,7 +1380,7 @@ def estalo(E, S, f, pid):
     else: k, k2 = rnd.choice(novas), None
     ef = [['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='estalo')], ['pessoa', pid, 'marca.estalo', 'poe', dia]]
     olho = 'marca' not in p or 'estalo' not in m
-    olho = olho and 'olho_luta' not in hb and vagas_usadas(p) + 2 <= H.VAGAS        # o primeiro estalo abre o olho (a origem E do Olho de Luta), se cabe na vaga
+    olho = olho and 'olho_luta' not in hb and vagas_livres(p) >= 2        # o primeiro estalo abre o olho (a origem E do Olho de Luta), se cabe na vaga
     if olho: ef.insert(1, ['pessoa', pid, 'habilidade', 'aprende', dict(chave='olho_luta', origem='estalo')])
     frase = f"algo acendeu em {p['nome']}: {Nome(k)} (do estalo, no Iniciante)" + (f"; e, no primeiro estalo, {nome('olho_luta')} se abre" if olho else '')
     if k2:
@@ -1392,6 +1395,8 @@ def estalo(E, S, f, pid):
 
 # ---------- APRENDER, ESQUECER, ENSINAR, ESTUDAR, COPIAR ----------
 def vagas_usadas(p): return sum(1 for r in (p.get('habilidades') or {}).values() if not (isinstance(r, dict) and r.get('classe')))
+def vagas(p): import arvore; return arvore.vagas(p)          # (a etapa 310) as vagas são as do NÍVEL (a tabela da árvore: 4 no nível 5), a mesma conta do gravador: o ensino prometia 6 e o gravador recusava a quinta no último bloco
+def vagas_livres(p): return vagas(p) - vagas_usadas(p)
 
 
 def chance_copia(p, k):
@@ -1414,7 +1419,7 @@ def _origem_nova(p, k, origem, vaga=True):
         if H.ORIGEM_TETO.get(nova, 0) > H.ORIGEM_TETO.get(velha, 0):
             return ef, f"{p['nome']} já tinha {nome(k)} ({H.ORIGEM_DIZ.get(velha, velha)}): o teto sobe para o {grau_diz(H.ORIGEM_TETO[nova])}; as marcas ficam"
         sys.exit(f"{p['nome']} já tem {nome(k)} ({H.ORIGEM_DIZ.get(velha, velha)}, até o {grau_diz(H.ORIGEM_TETO.get(velha, 3))}): {H.ORIGEM_DIZ.get(nova, nova)} não sobe o teto")
-    if vaga and vagas_usadas(p) >= H.VAGAS: sys.exit(f"{p['nome']} já guarda {H.VAGAS} habilidades: esqueça uma antes (`habilidade.py esquece CHAVE`)")
+    if vaga and vagas_livres(p) < 1: sys.exit(f"{p['nome']} não tem vaga: já guarda {vagas_usadas(p)} habilidades, e no nível {p.get('nivel')} cabem {vagas(p)} (a da classe não ocupa): esqueça uma antes (`habilidade.py esquece CHAVE`)")
     return ef, f"{Nome(k)} nasce no Iniciante ({H.ORIGEM_DIZ.get(nova, nova)}: sobe até o {grau_diz(H.ORIGEM_TETO[nova])})"
 
 
@@ -1470,34 +1475,76 @@ def aceito(p, mestre, k):
     return isinstance(a, dict) and a.get('mestre') == mestre and a.get('chave') == k
 
 
+def ensino_conta(E, pid, mestre, k):
+    """o que este mestre pede a esta pessoa por esta habilidade: (None ou por que não ensina, a prata por bloco, os blocos). De graça a quem ele estima (a opinião 0, 1 ou 3, pela força dela) ou
+    a quem ganhou o pedido (aceito); ao outro, pelo salário do ofício dele; a quem ele quer mal, nem isso. A MESA (mestres) e o `ensina` leem daqui"""
+    import gente, atributos
+    p = E['gente'][pid]; o = E['gente'][mestre]; ro = (o.get('habilidades') or {}).get(k); teto = H.HABILIDADES[k]['teto']
+    if H.apelao(k): return 'ninguém vivo ensina um apelão (ele só nasce de legado ou de classe Lendária)', 0, 0
+    if ro is None or grau_de(ro) < H.ENSINA_DESDE: return f"{o['nome']} não tem {nome(k)} no {grau_diz(H.ENSINA_DESDE)} ou mais: não ensina", 0, 0
+    if 'Me' not in H.HABILIDADES[k]['origens']: return f"{Nome(k)} não se ensina (origens: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})", 0, 0
+    pv = __import__('povos').mod(p, 'opiniao', com=o); op = gente.opiniao(E, mestre, pid)[0] + pv; quer = H.ENSINA_OPINIAO[teto]      # (o Dia 310) a gente desconfia do meio-orc
+    bl = atributos.estudo(E, pid, H.ENSINA_BLOCOS[teto], mestre)      # (a etapa dos atributos) a Inteligência e a Empatia de quem aprende encurtam o ensino
+    if op >= quer or aceito(p, mestre, k): return None, 0, bl
+    diz = f"{o['nome']} não estima {p['nome']} o bastante para ensinar de graça (a opinião {op}" + (f', já com {pv} do povo' if pv else '') + f'; pede {quer})'
+    if op <= H.ENSINA_NUNCA: return f"{diz}, e quer-lhe mal: nem por prata. Só se ganhar o pedido pela fala (o médio, `fala.py conta {mestre} medio`)", 0, bl
+    preco = M.SALARIO[o.get('grau_oficio', 'diarista')]
+    if p.get('moedas', 0) < preco: return f"{diz}, e a lição custa {preco} de prata por bloco ({p['nome']} tem {p.get('moedas', 0)}); ou peça a ele, pela fala (o pedido médio, `fala.py conta {mestre} medio`)", preco, bl
+    return None, preco, bl
+
+
 def ensina(E, pid, mestre, k, blocos=None):
-    """o MESTRE ENSINA (6.5): quem tem a habilidade no Perito ou mais, a quem ele estima (a opinião +3, ou +6 no forte), com os blocos de treino JUNTOS (10, 20 e 40, pelo teto
-    dela): os dois no mesmo lugar, o tempo passa para os dois (`ato.passa` com o mestre junto), e a conta fica em marca.ensino; no último bloco, ela nasce (de um mestre: sobe até o
-    Mestre). Ninguém vivo ensina um apelão. Cada chamada é uma jornada (2 blocos), ou `blocos=N`."""
-    import estado, gente, ato
+    """o MESTRE ENSINA (6.5; a etapa do Dia 310 abriu a porta): quem tem a habilidade no Aprendiz ou mais ensina quem ele estima (a opinião 0, 1 ou 3, pela força dela), ou quem lhe paga o
+    salário do ofício dele por bloco (dentro da jornada dele), com os blocos de treino JUNTOS (6, 10 e 20, pelo teto dela): os dois no mesmo lugar, o tempo passa para os dois
+    (`ato.passa` com o mestre junto), e a conta fica em marca.ensino; no último bloco, ela nasce no Iniciante (de um mestre: sobe até o Mestre). Ninguém vivo ensina um apelão. Cada
+    chamada é uma jornada (2 blocos), ou `blocos=N`."""
+    import estado, ato
     p = estado.presente(E, pid, 'treinar com o mestre'); o = E['gente'].get(mestre) or sys.exit(f'não há a pessoa "{mestre}"'); k = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}"')
     if mestre == pid: sys.exit('ninguém ensina a si mesmo')
     if o['estado'] != 'vivo': sys.exit(f"{o['nome']} {estado.morte_diz(E, o)}")
     if estado.onde(E, mestre) != estado.onde(E, pid): sys.exit(f"{o['nome']} não está com {p['nome']}: o treino é junto, no mesmo lugar")
-    ro = (o.get('habilidades') or {}).get(k)
-    if ro is None or grau_de(ro) < H.ENSINA_DESDE: sys.exit(f"{o['nome']} não tem {nome(k)} no Perito ou mais: não ensina")
-    if H.apelao(k): sys.exit('ninguém vivo ensina um apelão (ele só nasce de legado ou de classe Lendária)')
-    if 'Me' not in H.HABILIDADES[k]['origens']: sys.exit(f"{Nome(k)} não se ensina (origens: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})")
-    pv = __import__('povos').mod(p, 'opiniao', com=o); op = gente.opiniao(E, mestre, pid)[0] + pv; quer = H.ENSINA_OPINIAO[H.HABILIDADES[k]['teto']]      # (o Dia 310) a gente desconfia do meio-orc
+    nao, preco, bl = ensino_conta(E, pid, mestre, k)
+    if nao: sys.exit(nao)
     ac = aceito(p, mestre, k)                               # (Dia 59, a resposta 1c) o pedido de ensino ganho pela fala abre o ensino sem a estima (REGRAS 29.6)
-    if op < quer and not ac: sys.exit(f"{o['nome']} não estima {p['nome']} o bastante (a opinião {op}" + (f', já com {pv} do povo' if pv else '') + f"; pede {quer}); ou peça a ele, pela fala (o pedido médio, `fala.py conta {mestre} medio`)")
-    x, frase = _origem_nova(p, k, f'mestre:{mestre}'); x[1] = pid
-    import atributos
-    bl = atributos.estudo(E, pid, H.ENSINA_BLOCOS[H.HABILIDADES[k]['teto']], mestre); m = (p.get('marca') or {}).get('ensino') or {}      # (a etapa dos atributos) a Inteligência e a Empatia de quem aprende encurtam o ensino
-    feito = m.get('n', 0) if (m.get('mestre'), m.get('chave')) == (mestre, k) else 0
-    vez = max(1, min(int(blocos) if blocos else 2, bl - feito))
+    x, frase = _origem_nova(p, k, f'mestre:{mestre}'); x[1] = pid; m = (p.get('marca') or {}).get('ensino') or {}
+    feito = m.get('n', 0) if (m.get('mestre'), m.get('chave')) == (mestre, k) else 0; bl = max(bl, feito + 1)      # quem parou de ser estimado, ou leu mais, no meio do ensino: falta ao menos um bloco
+    vez = max(1, min(int(blocos) if blocos else 2, bl - feito)); parou = None
+    if preco:                                               # pago: o que cabe na jornada dele e na bolsa de quem aprende (o molde: magia_mundo.estudar)
+        cabe = M.JORNADA - ato.jornada(E, mestre)
+        if cabe < 1: sys.exit(f"{o['nome']} já deu a jornada de hoje ({M.JORNADA} blocos pagos): ensina de novo amanhã")
+        pode = min(cabe, p['moedas'] // preco)
+        if pode < vez: vez = pode; parou = 'a jornada dele acabou' if pode == cabe else 'a prata acabou'
     def mais(i):
         n_ = feito + i + 1
-        return [['pessoa', pid, 'marca.ensino', 'poe', dict(mestre=mestre, chave=k, n=n_)]] + ([x] + ([['pessoa', pid, 'marca.ensino_aceito', 'poe', None]] if ac else []) if n_ >= bl else [])
+        paga = [['pessoa', pid, 'moedas', 'soma', -preco], ['pessoa', mestre, 'moedas', 'soma', preco], ['pessoa', mestre, 'marca.jornada_dia', 'poe', E['relogio']['dia']],
+                ['pessoa', mestre, 'marca.jornada', 'poe', ato.jornada(E, mestre) + 1]] if preco else []
+        return paga + [['pessoa', pid, 'marca.ensino', 'poe', dict(mestre=mestre, chave=k, n=n_)]] + ([x] + ([['pessoa', pid, 'marca.ensino_aceito', 'poe', None]] if ac else []) if n_ >= bl else [])
     estado.em_cena(E, mestre)
     nb, pq = ato.passa(E, pid, vez, 'habilidade', esforco='pesado', mais=mais, com=(mestre,), texto=f"{o['nome']} ensina {nome(k)} a {p['nome']}", uso='estudo')
-    fim = feito + nb >= bl
-    return f"{o['nome']} ensina {nome(k)} a {p['nome']}: {feito + nb} de {bl} blocos de treino juntos" + (f". {frase}." if fim else '.') + (f' PAROU: {pq}' if pq else '')
+    fim = feito + nb >= bl; pq = pq or (parou if not fim else None)
+    return (f"{o['nome']} ensina {nome(k)} a {p['nome']}: {feito + nb} de {bl} blocos de treino juntos" + (f' (pagou {preco * nb} de prata, {preco} o bloco)' if preco else '')
+            + (f". {frase}." if fim else '.') + (f' PAROU: {pq}' if pq else ''))
+
+
+def mestres(E):
+    """(a etapa do Dia 310) QUEM ENSINA O QUÊ NESTE LUGAR, numa linha da MESA: só o que o personagem ainda não tem e que serve à arma ou à mão dele (a arma primeiro); de graça a quem o mestre estima, ou por
+    quanto o bloco; com o teto de gente e de técnicas (ENSINA_MESA), e quantos mais há"""
+    import estado
+    pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
+    if not isinstance(p, dict) or p.get('estado') != 'vivo' or estado.fora(E, pid): return []
+    fam = {it.get('familia') for it in E['itens']['itens'].values() if isinstance(it, dict) and it.get('dono') == pid and it.get('uso') in ('arma', 'arma2')}; tem_ = p.get('habilidades') or {}; quem = []
+    for o, q in E['gente'].items():
+        if o == pid or q.get('estado') != 'vivo' or q.get('lugar') != p['lugar'] or q.get('rival') or not q.get('habilidades') or estado.fora(E, o): continue
+        ks = [k for k, r in q['habilidades'].items() if k not in tem_ and k in H.HABILIDADES and 'Me' in H.HABILIDADES[k]['origens'] and grau_de(r) >= H.ENSINA_DESDE and not H.apelao(k)]
+        serve = lambda k: bool(H.HABILIDADES[k]['armas'] and fam & set(H.HABILIDADES[k]['armas']))
+        ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0), key=lambda k: (not serve(k), k))
+        if ks: quem.append((not serve(ks[0]), o, q, ks))
+    if not quem: return []
+    quem.sort(key=lambda x: (x[0], x[1])); n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []
+    for _, o, q, ks in quem[:n]:
+        nao, preco, bl = ensino_conta(E, pid, o, ks[0])
+        L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
+    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - n}' if len(quem) > n else '')]
 
 
 def licao(E, pid, k, como):
@@ -1505,7 +1552,7 @@ def licao(E, pid, k, como):
     import estado
     p = E['gente'][pid]; k = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}"')
     if 'Li' not in H.HABILIDADES[k]['origens']: sys.exit(f"{Nome(k)} não nasce de lição")
-    if k not in (p.get('habilidades') or {}) and vagas_usadas(p) >= H.VAGAS: return f"da cena nasceria {nome(k)}, mas {p['nome']} já guarda {H.VAGAS} habilidades: não há vaga"
+    if k not in (p.get('habilidades') or {}) and vagas_livres(p) < 1: return f"da cena nasceria {nome(k)}, mas {p['nome']} já guarda {vagas_usadas(p)} habilidades (no nível {p.get('nivel')} cabem {vagas(p)}): não há vaga"
     x, frase = _origem_nova(p, k, 'licao'); x[1] = pid
     estado.aplica(E, 'habilidade', [x], onde=p['lugar'], quem=[pid], texto=f"da cena nasceu uma habilidade: {nome(k)} ({como})")
     return f"Da cena nasceu uma habilidade: {frase}."
@@ -1550,7 +1597,7 @@ def legado_luta(E, S, f, pid):
         n_ = int(m.get(iid, 0)) + 1; novo[iid] = n_
         reg = (p.get('habilidades') or {}).get(k)
         ja = isinstance(reg, dict) and H.ORIGEM_TETO.get(str(reg.get('origem') or '').split(':')[0], 0) >= H.ORIGEM_TETO['legado']      # já a tem por origem igual ou maior: o legado não sobe o teto (e o gravador recusaria a luta)
-        if n_ >= H.LEGADO_LUTAS and not ja and (reg is not None or vagas_usadas(p) < H.VAGAS):
+        if n_ >= H.LEGADO_LUTAS and not ja and (reg is not None or vagas_livres(p) > 0):
             ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=f"legado:{lg.get('de')}")])
             S.setdefault('hab_mesa', []).append((pid, f"a peça do mestre ensinou {Nome(k)} a {p['nome']} ({it['nome']}: {n_} lutas de verdade; do legado, sobe até o Grão-Mestre)"))
     return ([['pessoa', pid, 'marca.legado', 'poe', novo]] if novo != m else []) + ef
@@ -1757,7 +1804,7 @@ def da_vida(E, pid):
     if not isinstance(ma, dict) or p.get('jogador'): return {}
     r = estado.sorte_fixa(E, f'habilidades|{pid}'); out = {}
     def poe(k, org, gr):
-        if k in out or k in (p.get('habilidades') or {}) or org is None or len(out) + vagas_usadas(p) >= H.VAGAS or H.apelao(k): return
+        if k in out or k in (p.get('habilidades') or {}) or org is None or len(out) >= vagas_livres(p) or H.apelao(k): return
         gr = min(gr, H.ORIGEM_TETO[org], H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k)), H.GM))
         while gr > 0 and talento.mao_no(p, caminho_hab(p, k)) < H.MAO_DO_GRAU[gr]: gr -= 1
         out[k] = (org, max(0, gr))
@@ -1771,7 +1818,7 @@ def da_vida(E, pid):
             k = r.choice(MAE[of]); poe(k, _origem_de(k, ('licao', 'livro', 'mestre')), GRAU_DA_MAO[v])
     if (p.get('rival') or p.get('papel') in VIVE_DA_LUTA) and armas and armas[0][0] >= 6 and r.random() < 0.5:
         cam = TT.caminho_de(armas[0][1]); k = r.choice(LUTA_DE_MESTRE.get(cam, ('teima',)))
-        poe(k, _origem_de(k, ('mestre', 'licao')), 2 if armas[0][0] == 6 else 3)
+        poe(k, _origem_de(k, ('licao', 'mestre')), 2 if armas[0][0] == 6 else 3)
     return out
 
 
@@ -1861,7 +1908,7 @@ def voce(E):
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
     import arvore
-    return [mao(E, pid), arvore.linha(E["gente"][pid])]       # (a build) a linha da árvore: os pontos, as vagas, os nós
+    return [mao(E, pid), arvore.linha(E["gente"][pid]), *mestres(E)]       # (a build) a linha da árvore: os pontos, as vagas, os nós
 
 
 def so_mestre(E):

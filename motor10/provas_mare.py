@@ -239,7 +239,7 @@ def mm7():
         for povo in (POVOS_[(i * 2) % len(POVOS_)], POVOS_[(i * 2 + 1) % len(POVOS_)]):
             E = mundo(1 + i); bs = cria.bercos(E); k = [b['molde'] for b in bs].index(molde); tot = prata(E); quieto(cria.nasce, E, povo, k, 'arcano', 'Prova'); p = E['gente']['eu']; b = R.BERCOS[molde]
             c = (estado.valida(E) == [] and prata(E) == tot and p.get('tradicao') == trad and sum(b[3].values()) == 340 and fio.berco(E, p) == molde and atributos.papel_de(p) == b[0] and b[0] in __import__('tabelas_atributos').PAPEL
-                 and all(x in p['maestria'] for x in b[4]) and (not trad or (MM.poder(E, p, trad) is None and any(it.get('dono') == 'eu' and it.get('uso') == 'foco' and it.get('forma') == R.FOCO_DE[trad] for it in E['itens']['itens'].values())
+                 and all(x in p['maestria'] for x in cria._da_build(molde, cria.TB.BUILDS[molde][0])[1]) and (not trad or (MM.poder(E, p, trad) is None and any(it.get('dono') == 'eu' and it.get('uso') == 'foco' and it.get('forma') == R.FOCO_DE[trad] for it in E['itens']['itens'].values())
                                                                         and all(talento.mao_no(p, trad) >= __import__('tabelas_magia').MAO[T.FEITICOS[f]['grau']] for f in p['feiticos'])
                                                                         and {T.FEITICOS[f]['grau'] for f in p['feiticos']} == {0, 1})) and bs[k]['chefe'] in p['lacos'] and E['gente'][bs[k]['chefe']]['lacos'].get('eu') == 'aprendiz' and not p.get('casa'))
             certo = certo and c
