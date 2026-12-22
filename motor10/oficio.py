@@ -1851,6 +1851,7 @@ def ver(E, pid):
     for oid, o in obras_de(E, pid).items():
         L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (' · RUBRA: os dados caíram e esperam por ele' if o.get('dados') else ''))
     mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[1] is not None}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
+    if p.get('classe') or p.get('classe2'): import unica_oficio; L += unica_oficio.oficina_a_vista(E, pid)      # (a parte 10) o Olho de Oficina
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
     if v is None: return L
     L += ['', '**Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria, as quatro partes, a chance e as escolhas antes de abrir):',

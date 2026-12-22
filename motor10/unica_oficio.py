@@ -136,8 +136,11 @@ def conta_obra(E, pid, un, of, cat, peca, q, cap, lid=None):
     return w
 
 
+SOMA_OBRA = 24      # O LIMITE: o que as únicas somam numa obra, todas juntas (a segunda classe traz outra): perto do que falta de um ferreiro ao de um degrau acima, para nenhuma pilha pular a escada (CU8)
 def _soma(w, parte, k, q):
-    if q: w['soma'].setdefault(parte, []).append((_nome(k), q))
+    q = min(q, SOMA_OBRA - _somado(w))
+    if q > 0: w['soma'].setdefault(parte, []).append((_nome(k), q))
+def _somado(w): return sum(q for L in w['soma'].values() for _, q in L)
 def _prumo(w, k, q):
     if q: w['prumo'].append((_nome(k), q))
 
@@ -384,6 +387,7 @@ def _sede(E, pid, k, n, alvo=None, parte=None, dados=None, **x):
     if dados:
         o, c, r = dados; g = o.get('goles', 0); sem = () if n['divida_no_terceiro'] and g >= 2 else ('divida',); ctx = dict(alvo=o['id'], sem=sem)
         if unica.pode(E, pid, k, **ctx) or not _aguenta(E, pid, n): return []
+        if _somado(conta_obra(E, pid, o.get('un') or {}, o['oficio'], o['cat'], o['peca'], o.get('quarto'), o.get('capricho'), o['lugar'])) + (g + 1) * n['soma_parte'] > SOMA_OBRA: return []      # (o limite das únicas numa obra)
         faz = lambda r0, q: (_troca(r0, q, None, n['soma_parte'], nota='o ferro bebeu'), _gasta(E, pid, k, **ctx) + _sangue(E, pid, n, k) + [['obra', o['id'], 'goles', 'poe', g + 1]])
         return [dict(parte=v['parte'], igual=i > 0, faz=(lambda r0, q=v['parte']: faz(r0, q)), saidas=[(1.0, _troca(r, v['parte'], None, n['soma_parte']))], ordem=f"oficio.py sede {o['id']} parte=PARTE",      # (a soma é a mesma em qualquer parte: a mesa a diz uma vez)
                      preco=f"+{n['soma_parte']} na parte que ele disser; {_pct(-n['pv'])} do PV máximo, que não volta por {n['pv_dias']} dias" + ('' if sem else f" e {n['divida']} de dívida")) for i, v in enumerate(r['partes'])]
@@ -1037,9 +1041,10 @@ def _no_mato(E, pid, k):
     _livre_agora(E, pid, k); return s
 
 
+ACIMA_ATE = 1      # o que uma única faz "vir uma categoria acima" vai até a Incomum (medido na CU9: com a Rara, o palmo e o toco pagavam mais por dia que a forja inteira)
 def _acima(E, pid, k, n, bem, chave):
-    """a unidade que vem uma categoria acima da que se tira (None: não veio). O dado é o do mundo, uma vez"""
-    nome, c = M.le_materia(bem); return M.materia(nome, c + 1) if n.get('chance') and c < M.MATERIA_ATE and _est().sorte(E, f'{k}|{pid}|{chave}').random() < n['chance'] else None
+    """a unidade que vem uma categoria acima da que se tira, até a Incomum (None: não veio): a Rara não brota de única nenhuma, é da mina e da feira dela. O dado é o do mundo, uma vez"""
+    nome, c = M.le_materia(bem); return M.materia(nome, c + 1) if n.get('chance') and c < ACIMA_ATE and _est().sorte(E, f'{k}|{pid}|{chave}').random() < n['chance'] else None
 
 
 # ================================================================ O ERMO (caca.py) ================================================================
@@ -1296,7 +1301,7 @@ def _palmo(E, pid, k, n, abre=None, **x):
     r = teste.rola(E, f"{_nome(k)}: tirar {_bem(bem)} {_est().em(E, s['ermo'])}" + (f" ({_mais(n['acerto'])})" if n['acerto'] else ''), tab['atributo'], caca.coleta_contra(E, s['ermo'], bem), mais=caca._soma(E, p, 'coleta', bem) - caca.corpo.pena(p, _agora(E)) + n['acerto'], quem=pid, **talento.kw(p, 'coleta'))
     L = [teste.diz(E, r)]
     if r['total'] < r['contra']: _est().aplica(E, 'coletar', ef, onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} cava mais um palmo, e só acha pedra"); return '\n'.join(L) + '\n  Só pedra, e a cova chama.' + _perigo(E, pid)
-    y = min(ha, max(1, int(q * n['coleta_vezes']))); teto = {'Rara': 2}.get(n.get('categoria_teto'), -1); up = M.materia(nome, cat + n['categoria_acima']) if n['categoria_acima'] and cat + n['categoria_acima'] <= teto else None
+    y = min(ha, max(1, int(q * n['coleta_vezes']))); teto = {'Incomum': 1}.get(n.get('categoria_teto'), -1); up = M.materia(nome, cat + n['categoria_acima']) if n['categoria_acima'] and cat + n['categoria_acima'] <= teto else None
     ef += [['lugar', s['ermo'], 'coleta.' + bem, 'soma', -y], ['pessoa', pid, 'carga.' + bem, 'soma', y]] + ([['pessoa', pid, 'carga.' + up, 'soma', n['unidades']]] if up else [])
     _est().aplica(E, 'coletar', ef, onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} cava mais um palmo e tira {y} de {_bem(bem)}" + (f" e {n['unidades']} de {_bem(up)}" if up else ''))
     return '\n'.join(L) + f"\n  Um palmo abaixo havia mais: {y} de {_bem(bem)}" + (f", e um punhado melhor do que o lugar costuma dar: {n['unidades']} de {_bem(up)}" if up else '') + '.'
@@ -1349,14 +1354,17 @@ def _raiz(E, pid, k, n, **x):
 
 @unica.faz('troca_no_toco')
 def _toco(E, pid, k, n, alvo=None, por=None, **x):
-    """deixa a mercadoria no toco e vira as costas: de manhã há outra coisa no lugar, do mesmo peso"""
+    """deixa a mercadoria no toco e vira as costas: de manhã há outra coisa no lugar, que vale o mesmo"""
     e = _no_mato(E, pid, k)['ermo']; (a, ca), (b, cb) = M.le_materia(alvo or ''), M.le_materia(por or ''); c = _p(E, pid).get('carga') or {}
     if ca is None or cb is None or a not in M.MATERIAS or b not in M.MATERIAS or a == b and ca == cb: _nada(f"{_nome(k)}: `python3 caca.py toco MATÉRIA por=MATÉRIA` (metal:0, couro:0, osso:0, madeira:0, erva:0)")
-    tres = n.get('tres_por_uma_acima') and cb == ca + 1
-    if ca >= n['categoria_teto'] or cb != ca and not tres or cb > M.MATERIA_ATE: _nada(f"{_nome(k)}: o toco troca por coisa da mesma categoria, até a {_of().FEM[n['categoria_teto'] - 1]}" + ('; três por uma de cima, no último degrau' if not n.get('tres_por_uma_acima') else ' (ou três por uma da categoria de cima)'))
+    import tabelas_mercado as TM
+    va, vb = TM.BASE_MATERIA.get(a, 1), TM.BASE_MATERIA.get(b, 1); tres = n.get('tres_por_uma_acima') and ca == 0 and cb == 1
+    if ca >= n['categoria_teto'] or cb != ca and not tres or cb > M.MATERIA_ATE: _nada(f"{_nome(k)}: o toco troca por coisa da mesma categoria, até a {_of().FEM[n['categoria_teto'] - 1]}" + ('; três Comuns por uma Incomum, no último degrau' if not n.get('tres_por_uma_acima') else ' (ou três Comuns por uma Incomum)'))
+    if tres and va < vb: _nada(f"{_nome(k)}: três por uma, só por coisa que não valha mais que a que ele deixa ({_bem(alvo)} vale {va}, {M.materia(b, 0) and _bem(M.materia(b, 0))} vale {vb})")
     q = 3 if tres else min(n['unidades'], int(c.get(alvo, 0)))
+    if not tres and q * va < vb: _nada(f"{_nome(k)}: {q} de {_bem(alvo)} não valem 1 de {_bem(por)}: o toco devolve o que vale o mesmo")
     if c.get(alvo, 0) < max(1, q): _nada(f"{_nome(k)}: pede {max(1, q)} de {_bem(alvo)} na carga")
-    y = 1 if tres else q; _ate_a_manha(E, pid, k, 'dormir', _paga(E, pid, k) + [['pessoa', pid, 'carga.' + alvo, 'soma', -q]], f"{_nm(E, pid)} deixa {q} de {_bem(alvo)} no toco e vira as costas")
+    y = 1 if tres else min(q, q * va // vb); q = q if tres else math.ceil(y * vb / va); _ate_a_manha(E, pid, k, 'dormir', _paga(E, pid, k) + [['pessoa', pid, 'carga.' + alvo, 'soma', -q]], f"{_nm(E, pid)} deixa {q} de {_bem(alvo)} no toco e vira as costas")
     _est().aplica(E, 'coletar', [['pessoa', pid, 'carga.' + por, 'soma', y]], onde=e, quem=[pid], texto=f"no toco há {y} de {_bem(por)}")
     return f"De manhã, no toco, há {y} de {_bem(por)}. Ninguém viu quem trocou." + _perigo(E, pid)
 
@@ -2616,6 +2624,39 @@ def _oleo(E, pid, k, n, alvo=None, frasco=None, **x):
 def _limalha(E, p, n, oficio=None, c=None, **x):
     """a única do feito torto usada hoje: a obra que fecha hoje ganha prumo (uma vez por dia; na Plena, cada obra)"""
     m = p.get('marca') or {}; return 0 if c is None or m.get('unica_dia') != _dia(E) or (n['usos'] and n['por'] != 'uso' and m.get('limalha_dia') == _dia(E)) else n['prumo']
+
+def em_curso_diz(E, pid):
+    """(classe.linha_classe: a ficha e a MESA) o que as únicas do ofício deixaram valendo agora no corpo e na mão dele, com o prazo; vazio: nada"""
+    p = _p(E, pid); m = p.get('marca') or {}; d = _dia(E); L = []; est = _est(); dia = lambda x: f"até o Dia {x['ate']}" if x.get('ate') is not None else ('neste sono' if x.get('cama') else 'até o fim do bloco') if x.get('fim') is not None else 'nesta saída'
+    for e in _curso(E, pid):
+        q = [f"{_mais(e['rastro'])} no rastro" + (f" de {e['especie']}" if e.get('especie') else '')] if e.get('rastro') else []
+        q += [f"menos {_pct(e['encontro'])} de encontro"] if (e.get('encontro') or 0) > 0 else []; q += [f"{_mais(e['escondido'])} escondido"] if e.get('escondido') else []
+        q += [t for k, t in (('sem_fome', 'sem fome'), ('sem_cansaco', 'sem sono nem cansaço'), ('cama', 'dorme como em cama')) if e.get(k)] + (['o escuro não pesa'] if e.get('escuro') == 0 else []) + (['a estrada cansa menos'] if e.get('cansaco') else [])
+        L.append(f"{_nome(e['de'])} ({', '.join(q + [dia(e)])})")
+    for b in _brasas(E, pid): L.append(f"brasa guardada ({b['oficio']}, matéria {T.CATS[b['cat']]}, entra valendo {b['vale']}, até o Dia {b['ate']})")
+    if m.get('coruja') and m['coruja'].get('ate', 0) >= d: L.append(f"{est.tantos(m['coruja']['n'], 'flecha')} de pena de coruja (até o Dia {m['coruja']['ate']})")
+    for b, v in (m.get('doses_boas') or {}).items(): L.append(f"{v['n']} de {_bem(b)} do meio da fervura (cada uma cura {_vezes(v['vale'])} vezes)")
+    if m.get('liga'): L.append(f"a liga da peça derretida ({_bem(m['liga']['bem'])}: prumo na próxima obra com ela)")
+    if m.get('veio'): L.append(f"a matéria do veio ({_bem(m['veio']['bem'])}: marcada para uma obra)")
+    for c in m.get('canteiros') or []: L.append(f"canteiro de {_bem(c['bem'])} {est.em(E, c['ermo'])} ({'maduro' if c['pronto'] <= d else 'maduro no Dia ' + str(c['pronto'])})")
+    if m.get('pv_preso'): L.append(f"{sum(x['q'] for x in m['pv_preso'])} de PV presos até o Dia {max(x['ate'] for x in m['pv_preso'])}")
+    f = E['lugares'].get(p.get('lugar'), {}).get('fole')
+    if isinstance(f, dict) and f.get('quem') == pid and f.get('ate', 0) >= d: L.append(f"o fogo primeiro arde aqui até o Dia {f['ate']}")
+    return ['EM CURSO: ' + ' · '.join(L)] if L else []
+
+
+def oficina_a_vista(E, pid):
+    """(oficio.ver; o Olho de Oficina) as peças em uso de quem está na frente dele: a categoria, na Firmada a durabilidade, na Plena quem forjou"""
+    x = _tem(E, pid, 'olho_oficina'); p = _p(E, pid); L = []
+    if not x or _est().fora(E, pid): return []
+    le = _olho_oficina(E, p, x[2], peca=True); G = {}
+    for i, it in E['itens']['itens'].items():
+        q = it.get('dono')
+        if q != pid and it.get('uso') and q in E['gente'] and _p(E, q).get('estado') == 'vivo' and _p(E, q).get('lugar') == p['lugar'] and not _est().fora(E, q) and it.get('tipo') in _of().PECAS: G.setdefault(q, []).append(it)
+    for q, its in sorted(G.items(), key=lambda t: (-max(i['cat'] for i in t[1]), t[0]))[:6]:
+        L.append(f"{_nm(E, q)}: " + ', '.join(f"{i['nome']} ({T.CATS[i['cat']]}" + (f", {i['dur'][0]}/{i['dur'][1]}" if 'durabilidade' in le else '') + (f", da mão de {_nm(E, i['feito_por']) if i['feito_por'] in E['gente'] else i['feito_por']}" if 'forjou' in le and i.get('feito_por') else '') + ')' for i in its[:4]))
+    return [f"{_nome('olho_oficina')[0].upper() + _nome('olho_oficina')[1:]} lê as peças de quem está aqui: " + ' · '.join(L)] if L else []
+
 
 # ================================================================ NA LUTA: o que a peça marcada e o corpo marcado levam (quem não tem marca luta dado por dado como antes) ================================================================
 def leva_a_luta(E, pid, d, p):

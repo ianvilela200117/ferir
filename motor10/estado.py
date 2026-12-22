@@ -1650,7 +1650,7 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
             return _erro(ef, f'{sub} é um dos seis novos: vale depois da entrada dos atributos (`python3 atributos.py entrada`)')
         if op == 'perde':                                   # (a etapa 310, a parte 10) o preço que não volta: a única que leva um ponto do atributo de vez (a Obra de uma Vez)
             if not _int(val) or val < 1 or p['atributos'][sub] - val < 1: return _erro(ef, "o ponto que se perde é ['pessoa', id, 'atributos.X', 'perde', n] (n de 1 para cima, e o atributo não desce de 1)")
-            p['atributos'][sub] -= val; return
+            p['atributos'][sub] -= val; p['pv'] = min(p['pv'], pv_max(p)); return      # (o PV não passa do que o corpo que ficou aguenta)
         if op == 'uso':                                     # (a etapa dos atributos) O PONTO DO USO: o treino de X paga o custo do valor de agora, um ponto por vez; mora em marca.uso
             if not _int(val) or val < 1: return _erro(ef, "o ponto do uso é ['pessoa', id, 'atributos.X', 'uso', n] (n de 1 para cima)")
             if not isinstance(p.get('marca'), dict): p['marca'] = {}

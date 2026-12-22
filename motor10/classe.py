@@ -1115,7 +1115,7 @@ def linha_classe(E, pid, campo='classe'):
     hs = _h_da(p, c['chave']); fal = _falta_degrau(E, pid, campo)
     hd = ', '.join(f"{H.HABILIDADES[h]['nome']} no {H.GRAUS[r.get('grau', 0)]}" for h, r in hs.items())
     return [f"CLASSE{' 2' if campo == 'classe2' else ''}: {c['nome']} ({c['rar']}) · {TC.DEGRAUS[c.get('degrau', 0)]}" + (f" · {hd}" if hd else '') + (f" · voto: {TC.VOTOS[c['voto']]['nome']}" if c.get('voto') else '')
-            + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')] + _unicas_linha(E, pid, c)
+            + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')] + _unicas_linha(E, pid, c) + (__import__('unica_oficio').em_curso_diz(E, pid) if campo == 'classe' else [])
 
 
 def pista(E, pid):
