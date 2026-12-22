@@ -201,7 +201,7 @@ CONTRATO_GRACA = 7                          # com esta opinião ("faria tudo por
 CONTRATO_FALA = 'medio'                     # o pedido de fala que baixa a diária um passo (fala.py): bem passado, um passo inteiro (dobro → cheia → 0,8); passado por pouco, meio passo
 CONTRATO_NAO = ('senhor', 'capitão', 'mestre de guilda', 'nobre', 'criança', 'ancião')      # quem não larga o que faz por diária de ermo
 CONTRATO_LUTO = -3                          # o peso, na memória da família, de quem levou um dos seus a soldo e não o trouxe de volta
-CONTRATO_MESA = 5                           # quantas linhas o "Quem se contrata aqui" põe na MESA (o resto: `contrato.py ver`)
+CONTRATO_MESA = 3                           # quantas pessoas o "Quem se contrata aqui" põe na MESA, numa linha só (o resto: `contrato.py ver`)
 # OS COLETORES TREINADOS (contrato.efeitos_coletores): quantos o mundo tem de cada papel, e a matéria Rara de que cada um tem de morar perto
 COLETORES = [('mineiro', 'metal', 2), ('lenhador', 'madeira', 1), ('curandeiro', 'erva', 1)]
 COLETOR_MAO = 4                             # a mão deles (Treinado: a que a Rara pede)

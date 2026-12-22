@@ -1455,7 +1455,7 @@ def _o_contrato(n):
         cheia = contrato.pede(E0, eu, k); esp = M.SALARIO['oficial'] * M.JORNADA * C.CONTRATO_RISCO[contrato.perigo(E0, p['lugar'])]
         if cheia != esp: F.append(f'a diária de {k} é {cheia}, e a conta (o oficial, a jornada, o risco) dá {esp}')
         m = '\n'.join(contrato.mesa(E0)); V['mesa'] = next((l for l in m.splitlines() if f'`{k}`' in l), '')
-        if not (f'{cheia} por dia' in V['mesa'] and 'coleta Treinado (tira até a Rara)' in V['mesa'] and m in turno.mesa(E0) and len(m.encode()) <= 1200): F.append(f"a mesa não diz quem, quanto e o que sabe: {V['mesa']}")
+        if not (f'{cheia} por dia' in V['mesa'] and 'coleta Treinado (tira até a Rara)' in V['mesa'] and m in turno.mesa(E0) and len(m.encode()) <= 600): F.append(f"a mesa não diz quem, quanto e o que sabe: {V['mesa']}")
         # o estranho não vai de graça, e nada muda
         a = retrato(E0); r1 = recusa(lambda: caca.coletar(E0, eu, 'metal:2', ermo, 4, [], k)); r2 = recusa(lambda: caca.sair(E0, eu, ermo, com=[k])); r3 = recusa(lambda: caca.coletar(E0, eu, 'metal:2', ermo, 4))
         if not (r1 and f'pede {cheia} de prata' in r1 and r2 and f'pede {cheia} de prata' in r2 and r3 and 'contrata-se' in r3 and retrato(E0) == a): F.append(f'o estranho foi de graça, ou a recusa não diz o preço: {r1} | {r2} | {r3}')

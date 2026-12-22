@@ -609,8 +609,8 @@ def _linha_rara(E, pid, lid):
     l = E['lugares'][lid]; carga = E['gente'][pid].get('carga', {}); out = []
     for b in raras(E, lid):
         tem = l['estoque'].get(b, 0); leva = carga.get(b, 0)
-        out.append(f"{nome_bem(b)}: " + (f"há {_m(tem)}, a {_m(custa(E, lid, b, 1, pid))}" if tem >= 1 else 'acabou') + f"; paga {_m(paga(E, pid, b, 1, vista=True))}" + (f"; você leva {_m(leva)}" if leva else ''))
-    return ['', '**A feira rara** (o que as caravanas trazem: pouco e caro; cada unidade comprada encarece a seguinte, e a reposição leva semanas): ' + ' · '.join(out)] if out else []
+        out.append(f"{nome_bem(b)} " + (f"{_m(tem)}, a {_m(custa(E, lid, b, 1, pid))}" if tem >= 1 else 'acabou') + f" (paga {_m(paga(E, pid, b, 1, vista=True))}" + (f"; você leva {_m(leva)}" if leva else '') + ')')
+    return ['', '**A feira rara** (pouca; cada uma encarece a seguinte, e volta em semanas): ' + ' · '.join(out)] if out else []
 
 
 def raras(E, lid): return [M.materia(n, C.FEIRA_RARA_CAT) for n in C.BASE_MATERIA] if E['lugares'][lid].get('feira_rara') else []      # a matéria Rara que vai na linha da feira rara (e não na tabela)

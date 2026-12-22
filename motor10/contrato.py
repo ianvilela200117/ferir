@@ -251,15 +251,23 @@ def coletor_mais_perto(E, eu):
     return min(((_volta_dias(E, E['gente'][eu]['lugar'], E['gente'][k]['lugar']), S[E['gente'][k]['lugar']], k) for k in ks), default=None)
 
 
+def _curta(E, eu, k):
+    """a pessoa que se contrata, em meia linha (a MESA tem de caber): quem é, o que sabe, quanto pede"""
+    q = E['gente'][k]; dia = pede(E, eu, k)
+    return f"{q['nome']} [`{k}`], nível {q['nivel']}, {sabe(q)}, " + ('não vai: odeia você' if dia is None else f'{dia} por dia')
+
+
 def _linhas(E, eu, teto=None):
+    """as linhas do contrato: com `teto` (a MESA), uma linha só com os primeiros; sem ele (`contrato.py ver`), uma por pessoa"""
     L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])})" for k in _a_soldo(E, eu)]
     ks = lista(E, eu)
-    if ks:
+    if ks and teto: L.append('**Quem se contrata aqui** (`caca.py contrata ID dias=N`' + (f'; todos os {len(ks)}: `contrato.py ver`' if len(ks) > teto else '') + '): ' + ' · '.join(_curta(E, eu, k) for k in ks[:teto]))
+    elif ks:
         L.append('**Quem se contrata aqui** (a prata adiantada; o estranho não vai de graça ao ermo): `caca.py contrata ID dias=N`; por menos, com a fala: `jeito=firme conta`')
-        L += [_linha(E, eu, k) for k in ks[:teto]] + ([f"- e mais {len(ks) - teto}: `contrato.py ver`"] if teto and len(ks) > teto else [])
+        L += [_linha(E, eu, k) for k in ks]
     if not any(_mao(E['gente'][k], 'coleta') >= C.COLETOR_MAO for k in [eu] + ks + _a_soldo(E, eu)):      # ninguém aqui tira a Rara: a mesa diz onde mora o mais perto
         m = coletor_mais_perto(E, eu)
-        if m: L.append(f"Coletor Treinado (tira a Rara), aqui não há: o mais perto é {E['gente'][m[2]]['nome']} [`{m[2]}`], {E['gente'][m[2]].get('papel', 'gente da terra')}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({_dias(m[0])} de estrada).")
+        if m: L.append(f"Quem tira a Rara, aqui não há: o mais perto é {E['gente'][m[2]]['nome']} [`{m[2]}`], {E['gente'][m[2]].get('papel', 'gente da terra')}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({_dias(m[0])} de estrada).")
     return L
 
 

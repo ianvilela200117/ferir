@@ -31,7 +31,7 @@ As caravanas trazem **55% do que o povo de lá gasta** dela; por isso o estoque 
 - Na MESA, a feira é **uma linha só**, com o que há, o preço e o que a loja paga. Os comandos são os de sempre: `mercado.py comprar metal:2 3`.
 - Não se abre duas vezes, nem em vila, nem em lugar sem mercado. A prata não mexe.
 
-N.2 **QUEM SE CONTRATA.** Quem mora no lugar onde o personagem está e tem mão de Iniciante ou mais em **coleta**, em **caça** ou em **arma**. A MESA diz: o nome, o nível, **o que sabe** (e até que categoria tira) e **quanto pede por dia**.
+N.2 **QUEM SE CONTRATA.** Quem mora no lugar onde o personagem está e tem mão de Iniciante ou mais em **coleta**, em **caça** ou em **arma**. A MESA diz, numa linha, os três primeiros (`contrato.py ver` diz todos): o nome, o nível, **o que sabe** (e até que categoria tira) e **quanto pede por dia**.
 Se ninguém ali tira a Rara, ela diz quem é o coletor Treinado mais perto, e a quantos dias de estrada. Não vai a soldo: quem manda (o senhor, o capitão, o nobre, o mestre de guilda), a criança, o ancião, o aventureiro do ranking, quem está ferido, quem já tem contrato com outro.
 O mundo tem **quatro coletores de mão Treinada** ao nascer: dois mineiros, um lenhador e um ervateiro, dos que moram mais perto do ermo que dá a Rara do ofício deles. São gente: morrem, e aí faltam.
 
@@ -66,11 +66,11 @@ N.6 **O risco, medido.** Na cópia do save, o recém-nascido que sai de Castro B
 
 | Quem vai com ele | Morre | Volta com metal Raro | Por ida |
 | --- | --- | --- | --- |
-| Inês (tira) e Noémia (escolta), 72 de prata | em 1,5 a 3% | em 71 a 81% | 1,2 |
-| só Inês, 36 de prata | em 3 a 6% | em 71 a 85% | 1,1 |
+| Inês (tira) e Noémia (escolta), 72 de prata | em 1,5 a 3,5% | em 71 a 81% | 1,2 |
+| só Inês, 36 de prata | em 3 a 6% | em 70 a 85% | 1,1 |
 
 O bicho aparece em perto de uma ida em nove. Nem o acaso do ermo nem o preço precisaram ceder. **Não é mina:** o veio das Grutas tem 6 de metal Raro e volta 0,4% por dia. O robô que contrata sempre que a conta paga, sem nenhum bicho no caminho e sem errar a forja,
-ganha em média 17 a 20 de prata por dia nos 30 primeiros dias só com o coletor, e 5 por dia em 120 (o jornal do oficial são 12); com a escolta, 5 por dia e nada. O contrato é para quem precisa da matéria, não para quem quer vendê-la: cada metal Raro sai por perto de 60 de prata a dois, contra mais de 200 na feira.
+ganha em média 17 a 20 de prata por dia nos 30 primeiros dias só com o coletor, e 5 por dia em 120 (o jornal do oficial são 12); com a escolta, 5 a 8 por dia nos 30 primeiros, e perto de nada em 120. O contrato é para quem precisa da matéria, não para quem quer vendê-la: cada metal Raro sai por perto de 60 de prata a dois, contra mais de 200 na feira.
 
 N.7 **A entrada no save** (`contrato.efeitos_entrada_materia`, chamada pelo `etapa310.py entrada`): por eventos do Mestre, abre a feira rara na capital e nas cidades e põe a mão de Treinado em coleta em dois mineiros, um lenhador e um ervateiro que já vivem no mundo. No save do Dia 310:
 Vale do Corvo, Várzea da Névoa e Ribeira da Névoa; Inês (Castro Branco), Olímpia (Ribeira do Lobo), Ferorada (Coval do Vento) e Baltasar (Ribeira da Névoa). Nenhuma prata, gente ou peça nasce; o que nasce é a matéria da feira.
