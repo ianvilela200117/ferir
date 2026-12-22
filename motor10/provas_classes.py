@@ -126,6 +126,7 @@ def cl1(n):
 # ---------- CL2 e B3 O ITEM DECIDE ----------
 def cl2_b3(n):
     import provas_dons as PD
+    n = max(n, CL1_LUTAS // 2)          # (a etapa 310, a parte 10: com 100 a 300 lutas o ruído, 3 a 5 pontos, decidia a prova)
     leg = com_classe('legatario', True, dict(TC.NUCLEO['legatario'], chave='legatario')); fam = leg.pop('fam')
     dupla = com_classe('legatario', True, dict(TC.NUCLEO['legatario'], chave='legatario'), segunda='malheiro'); dupla.pop('fam')
     tudo = dict(dupla); tudo['habilidades'] = dict(tudo['habilidades'], trunfos=5, sanha=5, tranco=5)
@@ -155,6 +156,7 @@ def cl3(n):
 # ---------- CL4 A SEGUNDA CLASSE ----------
 def cl4(n):
     import provas_dons as PD
+    n = max(n, CL1_LUTAS)
     d = com_classe('legatario', True, dict(TC.NUCLEO['legatario'], chave='legatario'), segunda='malheiro'); fam = d.pop('fam')
     v = PD.pool([dict(nivel=50, com=dict(d, fam=fam), sem=dict(fam=fam), n=n)], 83000)[0]
     # o tributo: o teto da segunda no Mestre (o estado recusa o Grão-Mestre na assinatura da segunda)

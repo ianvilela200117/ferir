@@ -199,7 +199,7 @@ def guarda(n, q='luta'):
     open(MEDIDA, 'w', encoding='utf-8').write('{\n' + ',\n'.join(f'{json.dumps(k, ensure_ascii=False)}: {json.dumps(G[k])}' for k in sorted(G)) + '\n}\n')
 
 
-SO_TETO = {'peca_mao': 'o que ela vale é a sintonia (o poder de lenda sem pedir lugar dobrado); na luta, um golpe por dia', 'firmeza_mestre': 'o +4 é de sempre: é passiva de fato, e o que ela segura só vem de quem sacode ou assusta'}      # as que valem fora da cena medida: a entrada não se cobra, só o teto
+SO_TETO = {'golpe_mestre': 'o Legatário, só com as habilidades e as passivas, já entra em +17, e a régua da classe inteira (CL1, CL4) para antes: o golpe leva o que sobra', 'peca_mao': 'o que ela vale é a sintonia (o poder de lenda sem pedir lugar dobrado); na luta, um golpe por dia', 'firmeza_mestre': 'o +4 é de sempre: é passiva de fato, e o que ela segura só vem de quem sacode ou assusta'}      # as que valem fora da cena medida, ou que a classe inteira segura: a entrada não se cobra, só o teto
 
 
 def a_ordem(S, f, k, teima=False):
