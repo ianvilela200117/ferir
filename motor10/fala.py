@@ -100,9 +100,13 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import povos; pv = povos.mod(p, 'fala', com=o) + (povos.mod(p, 'opiniao', com=o) if o else 0)      # (o Dia 310) o povo: a gente desconfia do meio-orc (a fala, e a opinião de quem ele não é do povo)
     if pv: habs.append(f"{_sinal(pv)} do povo ({povos.de(p)}: a gente desconfia)"); nv += pv
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
-    for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_
+    un = 0
+    for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
+    sobra = 0
+    while un > 0 and ch(precisa) > unica_gente.SIM_MAX: precisa += 1; soma -= 1; un -= 1; sobra += 1      # (a etapa 310, a parte 10) a única ajuda, e nunca garante o sim: o que passaria de 95% não entra
+    if sobra: habs.append(f"−{sobra}: a única não compra o sim"); nv -= sobra
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
     if jeito == 'manso': ofende = 0.0
     elif jeito == 'duro': ofende = 1 - ch(precisa - (H.FALA_PALAVRA_FIRME - 1)) if pf else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme do Mestre salva quem falha por menos de 5

@@ -726,7 +726,52 @@ def cu12(n):
     return [('CU12 A DÍVIDA COBRA: a palavra tem dia, está na MESA, alguém se lembra, e na virada cobra sozinha (o fiado, o caderno, o contrato em sangue, a encomenda, a caça prometida, o papel, o favor)', f'{len(casos) - len(ruins)} de {len(casos)} casos' + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CL-TEXTO', cl_texto))
+# ---------- CU13 A CURA E A FALA: o peso fica, e ninguém compra o sim ----------
+CURA_USO = {'mao_firme_p': 'reino', 'tala_de_ferro': 'tala', 'segunda_pele': 'pele', 'ponto_escrito': 'ponto', 'febre_na_pedra': 'pedra', 'paga_quando_sarar': 'sem_cobrar'}      # as que entram na ordem de tratar
+
+
+def _dias_da_ferida(k, g):
+    """a ferida GRAVE de outro, com quem trata (mão de Treinado) todo dia, e a única sempre que o limite deixa: em quantos dias sara (o teto da conta: 40)"""
+    import ato, magia_mundo
+    c = _Cena(k or 'fiado', g); c.p['maestria']['cura'] = 4; c.fere(grave=True)
+    if not k: c.p['classe'].update(chave='malhador', P=[], ps=[])
+    for d in range(40):
+        if not c.E['gente'][c.q]['feridas'] or c.E['gente'][c.q]['estado'] != 'vivo': return d
+        c.p['carga']['remédio'] = 9; c.p['moedas'] = 5000; c.p.pop('mana', None); L = {'emplastro_mascado': ('cura', f'emplastro {c.q}'), 'costura_em_pe': ('cura', f'costura {c.q}'), 'mal_em_mim': ('magia_mundo', f'mal {c.q}'), 'ferida_repartida': ('magia_mundo', f'reparte {c.q} com={c.eu}'),
+             'vela_pelo_doente': ('magia_mundo', f'vela {c.q}'), 'cadeira_da_cama': ('habilidade', f'cadeira {c.q}')}
+        for o in ([('magia_mundo', f'tratar {c.q} {CURA_USO[k]}')] if k in CURA_USO else [L[k]] if k in L else []) + [None]:
+            if not c.E['gente'][c.q]['feridas']: break
+            foto = c.E
+            try: c.manda(*o) if o else quieto(magia_mundo.tratar, c.E, c.eu, c.q)
+            except SystemExit: pass
+        for q in (c.eu, c.q): c.E['gente'][q]['corpo'].update({m: 0 for m in c.E['gente'][q]['corpo']})
+        b = c.E['relogio']['bloco']; quieto(ato.passa, c.E, c.eu, 6 - b if b < 6 else 6, 'esperar', esforco='leve')
+    return 40
+
+
+def cu13(n):
+    import re
+    ruins = []; linhas = []; graus = (0, 1, 2) if n >= 300 else (0, 2)
+    with rascunho():
+        base = _dias_da_ferida(None, 0)
+        for k in list(CURA_USO) + ['emplastro_mascado', 'costura_em_pe', 'mal_em_mim', 'ferida_repartida', 'vela_pelo_doente', 'cadeira_da_cama', 'mao_firme', 'cha_cama']:
+            v = [_dias_da_ferida(k, g) for g in graus]; linhas.append(f"{k} {'/'.join(map(str, v))}"); min(v) < max(2, base / 2) and ruins.append(f'{k}: {v} dias (a sem única: {base})')
+        F = {'nada': '', 'outra_cara': ' cara=Zé', 'letra_miuda': ' miuda', 'quanto_te_pagam': '', 'ler_o_bolso': '', 'copo_batizado': '', 'moeda_de_esmola': '', 'cara_briga': '', 'ps_voz_tropa': '', 'ps_nome_abre': '', 'pecado_contado': ''}; antes = {'ler_o_bolso': lambda c: c.manda('fala', f'le {c.q}'), 'copo_batizado': lambda c: c.manda('manha', f'copo {c.q}'), 'moeda_de_esmola': _cenas_gente()['moeda_de_esmola'][2]}; falas = []; b = {}
+        for k, op in F.items():
+            for vontade in (50, 90):
+                import fala
+                c = _Cena(k if k != 'nada' else 'fiado', 2); c.p['atributos'].update({a: 50 for a in c.p['atributos']}, Vontade=vontade); c.p['fama'] = 0
+                if k in antes: antes[k](c)
+                p = {}
+                for deg in ('medio', 'grande'):
+                    t = c.manda('fala', f'conta {c.q} {deg}{op}') if op else fala.diz_conta(c.E, fala.conta(c.E, c.eu, c.q, deg)); p[deg] = int(re.search(r'passa (\d+)%', t).group(1))
+                b.setdefault(vontade, p); falas.append(f"{k} {p['medio']}/{p['grande']}" + (' (V 90)' if vontade == 90 else ''))
+                if p['grande'] > max(95, b[vontade]['grande']) or vontade == 50 and p['grande'] > 60: ruins.append(f"{k}, Vontade {vontade}: o pedido grande passa {p['grande']}%")
+    return [('CU13 A CURA E A FALA: com a única de cura usada todo dia, a ferida grave ainda leva pelo menos metade dos dias que leva com o tratamento de todo dia (e nunca sara no mesmo dia); e nenhuma única de fala garante o sim (o pedido grande passa no máximo 60% a quem tem Vontade 50; e a única nunca leva ninguém acima de 95%)',
+             f"dias da grave, sem única {base}: {', '.join(linhas)} · a fala na Plena (médio/grande, %): {', '.join(falas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+
+
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]

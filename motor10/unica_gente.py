@@ -335,6 +335,9 @@ def vendeu(E, pid, o_que, prata, ef):
     return t
 
 
+SIM_MAX = 0.95              # (fala.conta) a chance de um pedido, com a ajuda da única, para aqui: quem já passava disso sem ela, passa
+
+
 # ---------- A MANHA (manha.py) ----------
 MANHA = {}                  # o que o ato de agora soma no teste (o caixote da feira, o telhado)
 
