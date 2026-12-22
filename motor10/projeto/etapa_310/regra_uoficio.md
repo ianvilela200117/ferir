@@ -47,7 +47,7 @@ As que valem sempre (o Bicho Lido, o Ermo Conhecido, o Fogo Certo, a Mão de Cor
 - **A Troca no Toco** devolve o que vale o mesmo, nunca mais; na Plena, cinco Comuns por uma Incomum.
 - **A Jura Gravada:** quem decide se o jogador a quebrou é o Mestre, pela cena, e diz (`encanto.py quebra ITEM`). Da Firmada em diante a runa jurada lança uma vez a mais por dia, sem gastar carga.
 
-#### Medido (`python3 provas_unicas.py 100 so=CU7,CU8,CU9`)
+#### Medido (N = 300; `python3 provas_unicas.py 300 so=CU7,CU8,CU9`)
 
 A obra (a conta exata; quem forja, a obra, sem → com a única no melhor caso, na Plena):
 
@@ -74,16 +74,16 @@ A estação (91 dias a usar a única todo dia em que ela deixa, sem encontro que
 | a Pele Pedida | +6,0 | +2,6 |
 | o que Ficou no Chão (uma briga a cada três dias) | +4,3 | +2,4 |
 | o Olho do Veio, a Mão Cheia (numa mina que não acaba) | +6,0 | +2,1 |
-| o Sumo do Dia | +5,3 | +1,3 |
+| o Sumo do Dia | +5,8 | +1,4 |
 | o Cristal Responde | +3,0 | +1,1 |
 | o Olho da Erva | +2,0 | +0,8 |
 | a Troca no Toco | +3,0 | −8,2 (troca o que se vende pelo que se quer) |
 
 O limite posto: 8 por dia em matéria e 4 em prata. O bloco do oficial paga 6 por jornal, e o de mestre, 10.
 
-A forja para a loja (o ferreiro de começo, com a única dita em toda obra): por dia, nos cinco primeiros e depois: sem ela 3,7 e 2,2; o Rebite 3,6 e 2,0; o Fogo sem Lenha 3,8 e 1,8; a Última Martelada 3,7 e 1,9; o Ferro com Sede 3,8 e 3,0. As faixas de sempre (6 e 4) ficam de pé ao nascer. **Na Plena o Ferro com Sede passa da faixa de quem começa** (6,7 por dia, 186 no mês, contra 4 por dia), e fica bem abaixo do mês do ferreiro Treinado sem ela (675): é o que se mediu, e o preço dele (o PV que não volta por dias) o robô paga sem lutar.
+A forja para a loja (o ferreiro de começo, com a única dita em toda obra): por dia, nos cinco primeiros e depois: sem ela 3,7 e 2,3; o Rebite 3,7 e 2,0; o Fogo sem Lenha 3,6 e 2,2; a Última Martelada 3,5 e 1,9; o Ferro com Sede 3,6 e 3,7. Ao nascer, as faixas de sempre (6 e 4) ficam de pé. **Na Plena duas passam da faixa de quem começa** (4 por dia): o Ferro com Sede, 7,1 por dia (197 no mês), e a Última Martelada, 4,3 (127 no mês). Ficam bem abaixo do mês do ferreiro Treinado sem única nenhuma (541), e o preço do Ferro com Sede (o PV que não volta por dias) o robô paga sem ter de lutar.
 
-A botica, na vila sem botica e com a melhor mão de comércio que existe: a Mãe do Vinagre 0,07 e 0,28 de prata por dia; o Sumo do Dia 0,08 e 0,27; Nem Cabeça nem Cauda 0,08 e −0,16 (perde prata: é de quem bebe). A Gota Forte nunca faz mais prata do que gastou, e derreter uma peça nunca vale mais que vendê-la inteira.
+A botica, na vila sem botica e com a melhor mão de comércio que existe: a Mãe do Vinagre 0,01 e 0,65 de prata por dia (nos cinco primeiros e depois); o Sumo do Dia 0,07 e 0,31; Nem Cabeça nem Cauda 0,06 e −0,11 (perde prata: é de quem bebe). A Gota Forte nunca faz mais prata do que gastou, e derreter uma peça nunca vale mais que vendê-la inteira.
 
 ## 2. As linhas velhas a trocar
 
