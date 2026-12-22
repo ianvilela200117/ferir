@@ -783,7 +783,7 @@ def _sem_escolha(of, quarto, capricho):
 def _diz_escolha(q, cap):
     """a escolha que não é a do padrão, em palavras (ou '')"""
     P = (['a paciência no lugar do acaso'] if q == 'paciencia' else []) + ([f"capricho {_na(cap).lower()}"] if cap else [])
-    return f" ({' e '.join(P)}: metade a mais dos blocos cada {'um' if len(P) < 2 else 'uma das duas'})" if P else ''
+    return f" ({' e '.join(P)}: metade a mais dos blocos{', cada uma' if len(P) > 1 else ''})" if P else ''
 
 
 # ---------- a maestria ----------
@@ -1778,12 +1778,11 @@ def ver(E, pid):
     mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[1] is not None}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
     if v is None: return L
-    L += ['', '**Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria e a chance antes de abrir):',
-          '- forjar (a LEI DO VALOR em quatro partes: a soma decide a categoria): escolhe-se a peça e a matéria que entra; os blocos vêm da matéria (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1))
+    L += ['', '**Na bancada** (bloco pesado; `oficio.py pede ...` diz a matéria, as quatro partes, a chance e as escolhas antes de abrir):',
+          '- forjar (a LEI DO VALOR): escolhe-se a peça e a matéria; os blocos vêm dela (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1))
           + f'); do {T.CATS[M.MATERIA_ATE + 1]} para cima, a matéria Rara e um núcleo (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1, O.FORJA_ATE + 1)) + ' blocos). '
-          + 'Um dado por parte: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} +{x['soma']}" for x in partes_da_obra(E, pid, 0)) + ' (na obra Comum, hoje e aqui). '
-          + 'A peça sai na maior categoria cuja CD a soma alcança (' + ' · '.join(f'{T.CATS[c]} {O.VALOR_CD[c]}' for c in range(len(O.VALOR_CD))) + f'), até o teto (sem núcleo, uma acima da matéria e nunca acima do {T.CATS[M.MATERIA_ATE]}); abaixo da CD do Comum, a matéria se perde. '
-          + '`oficio.py pede ...` diz as quatro partes, a chance de cada categoria, o atributo que mais paga e as escolhas (quarto=paciencia, capricho=PARTE).']
+          + 'Quatro dados: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} {_sinal(x['soma'])}" for x in partes_da_obra(E, pid, 0)) + ' (obra Comum, hoje). '
+          + 'A soma dá a categoria (' + ' · '.join(f'{T.CATS[c]} {O.VALOR_CD[c]}' for c in range(len(O.VALOR_CD))) + f'), até o teto (sem núcleo, uma acima da matéria e nunca acima do {T.CATS[M.MATERIA_ATE]}); abaixo de {O.VALOR_CD[0]}, a matéria se perde.']
     gastas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
     for i, it in gastas[:4]:
         q = it['dur'][1] - it['dur'][0]; of = oficio_de(it); chave = _materia_conserto(it); pode = chave and it['cat'] < len(O.MAO_DA_OBRA) and mao(p, of) >= O.MAO_DA_OBRA[it['cat']]
