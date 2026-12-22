@@ -2722,6 +2722,121 @@ def _b_remate(E, pid, p, esforco, dorme):
     return ef + [_poe(pid, 'rem', fica or None)] if ef else []
 
 
+# ==================== AS DA GENTE QUE TAMBÉM SÃO DA LUTA (o Mal em Mim, a Costura em Pé, Já Estava Atrás, Bebe do Meu) ====================
+# O que elas gastam da carga na luta (o remédio, a água benta) entra contado quando a luta abre (f['uni_leva']) e sai da carga na volta (f['uni_usei']).
+LEVA_NA_LUTA = {'mal_em_mim': 'água benta', 'costura_em_pe': 'remédio'}
+
+
+def _leva_da_luta(f, p):
+    q = {b: int((p.get('carga') or {}).get(b, 0)) for k, b in LEVA_NA_LUTA.items() if k in (f.get('unicas') or {})}
+    if q: f['uni_leva'] = q
+
+
+def _tem_na_luta(f, b): return (f.get('uni_leva') or {}).get(b, 0) - (f.get('uni_usei') or {}).get(b, 0) > 0
+def _usa_na_luta(f, b): u = f.setdefault('uni_usei', {}); u[b] = u.get(b, 0) + 1
+
+
+def _males(e):
+    """o que está nele e a mão puxa, do pior ao menor: [(o que é, quanto)]"""
+    est = e.get('est') or {}; L_ = []
+    if e.get('veneno'): L_.append(('veneno', e['veneno'][0] * e['veneno'][1]))
+    fs = [y for y in [e.get('sangra')] + list(e.get('filetes') or []) if y]
+    if fs: L_.append(('filete', max(y[0] * y[1] for y in fs)))
+    if e.get('abalado') or e.get('acuado'): L_.append(('medo', 0.04 * e['pvmax']))
+    if est.get('olhado'): L_.append(('olhado', 0.03 * e['pvmax']))
+    return sorted(L_, key=lambda y: -y[1])
+
+
+@unica.faz('mal_em_mim', onde='luta')
+def _mal_na_luta(S, f, k, n, quando, alvo=None, **x):
+    """`fazer mal em ALIADO`: puxa para si o pior mal do outro (o veneno, o filete que sangra ou queima, o medo, o olhado) e fica com a parte dele; o que já é dele, a água benta leva inteiro"""
+    import luta as L
+    if quando != 'ordem': return None
+    e = alvo or next((o for o in sorted(L.de_pe(S, f['lado']), key=lambda o: -(_males(o) or [('', 0)])[0][1]) if _males(o) and L.dist(o, f) <= n['casas'] and o is not f), None); m_ = _males(e) if e else []; si = e is f
+    m = 'ninguém dos seus, ao alcance da mão, tem mal que se puxe' if not e or e['lado'] != f['lado'] else f"{e['nome']} não está de pé" if e['estado'] != 'pe' else f"{e['nome']} está longe da mão dele" if L.dist(f, e) > n['casas'] else f"{e['nome']} não tem mal que se puxe" if not m_ else 'o mal que já é dele só passa para a água benta, e não há nenhuma na carga' if si and not _tem_na_luta(f, 'água benta') else unica.luta_pode(S, f, k, n)
+    if m: L.diz(S, f"  {f['nome']}, o Mal em Mim: {m}"); return None
+    unica.luta_gasta(S, f, k, n); q = m_[0][0]; v = n['divide']; fica = ''
+    if q == 'veneno':
+        a, c = e['veneno'], e.get('veneno_cat', 0); e['veneno'] = None
+        if not si: b = f.get('veneno') or [0, 0]; t = max(1, round(a[0] * v)); f['veneno'] = [max(b[0], t), max(b[1], a[1])]; f['veneno_cat'] = max(f.get('veneno_cat', 0), c); fica = f'{t} por {a[1]} rodadas'
+    elif q == 'filete':
+        fs = [y for y in [e.get('sangra')] + list(e.get('filetes') or []) if y]; a = max(fs, key=lambda y: y[0] * y[1]); fogo = len(a) > 2 and a[2] == 'fogo' or a is e.get('sangra') and e.get('queimando')
+        if a is e.get('sangra'): e['sangra'] = None; e.pop('queimando', None)
+        else: e['filetes'].remove(a)
+        if not si: t = max(1, round(a[0] * v)); L._filete(S, f, t, a[1], 'fogo' if fogo else 'puxou'); fica = f'{t} por {a[1]} rodadas'
+        q = 'fogo' if fogo else 'sangue'
+    elif q == 'medo':
+        e['abalado'] = False; e['acuado'] = False
+        if not si:                                                             # o medo não se parte: fica com ele, ou não, pela parte que é dele
+            d = L.D.d(100); f['abalado'] = f['abalado'] or d <= 100 * v; fica = 'ele fraqueja' if d <= 100 * v else 'ele o engole'
+    else:
+        r = e['est'].pop('olhado')
+        if not si: f.setdefault('est', {})['olhado'] = max(f['est'].get('olhado') or 0, r); fica = 'inteiro: o olhado não se divide'
+    nome = {'veneno': 'o veneno', 'sangue': 'o sangue que corria', 'fogo': 'o fogo', 'medo': 'o medo', 'olhado': 'o olhado'}[q]
+    if si: _usa_na_luta(f, 'água benta'); L.diz(S, f"  {f['nome']}: O MAL EM MIM: {nome} passa para a água benta, e some"); return None
+    L.diz(S, f"  {f['nome']}: O MAL EM MIM: puxa {nome} de {e['nome']} para si ({fica})"); return None
+
+
+@unica.faz('costura_em_pe', onde='luta')
+def _costura_na_luta(S, f, k, n, quando, alvo=None, **x):
+    """`fazer costura em ALVO`: a ferida fica, e para de cobrar até o fim da luta; a grave que a linha ainda não cala pesa como leve"""
+    import luta as L
+    if quando != 'ordem': return None
+    e = alvo or f; ja = (e.get('da_gente') or {}).get('costurada') or []; peso = {'braços': 3, 'pernas': 2, 'tronco': 1, 'cabeça': 0}
+    pode = [i for i, (parte, gr) in enumerate(e['feridas']) if i not in ja]; m = f"{e['nome']} não é dos seus" if e['lado'] != f['lado'] else f"{e['nome']} não está de pé" if e['estado'] != 'pe' else f"{e['nome']} está longe da linha" if L.dist(f, e) > n['casas'] else f"{e['nome']} não tem ferida aberta que a linha cale" if not pode else unica.luta_pode(S, f, k, n)
+    if m: L.diz(S, f"  {f['nome']}, a Costura em Pé: {m}"); return None
+    unica.luta_gasta(S, f, k, n); i = max(pode, key=lambda i: (e['feridas'][i][1], peso.get(e['feridas'][i][0], 0))); parte, gr = e['feridas'][i]; g = e.setdefault('da_gente', {}); g['costurada'] = ja + [i]; custo = ''
+    if _tem_na_luta(f, 'remédio'): _usa_na_luta(f, 'remédio')
+    else: d = min(L.D.d(6), e['pv'] - 1); e['pv'] -= d; custo = f', sem remédio: {d} de PV'
+    v = 0.0 if ('grave' if gr else 'leve') in n['cala'] else 0.5; e['sangra'] = None; e.pop('queimando', None)
+    if parte == 'cabeça': e['atordoado'] = 0; e.pop('turno_cabeca', None)
+    else: _alivia(e, parte, gr, v)
+    if parte == 'pernas': e['chao'] = False
+    L.diz(S, f"  {f['nome']}: A COSTURA EM PÉ em {e['nome']}: a ferida {__import__('caca').NA_PARTE.get(parte, parte)}{' (grave)' if gr else ''} {'se cala' if not v else 'pesa como leve'} até o fim da luta{custo}"); return None
+
+
+@unica.faz('ja_estava_atras', onde='luta')
+def _atras_na_luta(S, f, k, n, quando, alvo=None, **x):
+    """`fazer atras em ALVO`, dito antes da 1ª rodada: nela ninguém o acha e ele não age; quando a 2ª abre, está colado nas costas de quem escolheu, e bate antes de todos"""
+    import luta as L
+    if quando == 'luta_comeca':
+        o = S['ordens'].get(f['nome']) or {}; e = L.por_nome(S, (o.get('alvos') or [''])[0]) if o.get('acao') == 'unica' and o.get('unica') == k else None
+        if not e or e['lado'] == f['lado'] or e['estado'] != 'pe': return None
+        if not any(o2 is not f for o2 in L.de_pe(S, f['lado'])): L.diz(S, f"  {f['nome']} está sozinho: não há entre quem sumir"); return None
+        f['uni_some'] = e['nome']; L.diz(S, f"  Ninguém do outro lado contou {f['nome']}"); return None
+    if quando == 'ordem':
+        if not f.get('uni_some'): L.diz(S, f"  {f['nome']}: Já Estava Atrás se diz antes da primeira rodada, com um dos seus na frente"); return -1
+        unica.luta_gasta(S, f, k, n); return 9                                 # não age: a rodada inteira é dar a volta
+    if quando != 'rodada_vira' or not f.get('uni_some') or S['r'] < n['rodada']: return None
+    e = L.por_nome(S, f.pop('uni_some')); e = e if e and e['estado'] == 'pe' else min(L.inimigos(S, f), key=lambda o: L.dist(o, f), default=None)
+    if not e or f['estado'] != 'pe': return None
+    f['x'] = e['x']; w = L.arma_de(S, f); f.setdefault('da_gente', {})['fio'] = n['dado']; S['da_gente'] = True; L.diz(S, f"  {f['nome']} JÁ ESTAVA ATRÁS de {e['nome']}"); L.golpe(S, f, e, dict(w, acerto=w['acerto'] + n['acerto']), livre='pelas costas'); f['da_gente'].pop('fio', None)
+    if n['exposto'] and e['estado'] == 'pe': L._prazo(S, e, 'exposto', n['exposto']); L.diz(S, f"    {e['nome']} fica exposto, virado para os dois lados")
+    return None
+
+
+@unica.faz('bebe_do_meu', onde='luta')
+def _bebe_na_luta(S, f, k, n, quando, alvo=None, como=None, **x):
+    """`fazer sangue em ALIADO`: o PV sai dele e entra no outro, um por um, e quem caiu abre os olhos; `fazer sangue si`: 8% do PV por 3 de fôlego"""
+    import luta as L
+    if quando != 'ordem': return None
+    e = alvo
+    if como == 'si' or e is f:
+        o = n['opcoes']['si']; nn = dict(usos=n['usos'], por='luta', pv=o['pv']); m = unica.luta_pode(S, f, k, nn) or (f"{f['nome']} já está inteiro de fôlego" if f['fol'] >= f['folmax'] else None)
+        if m: L.diz(S, f"  {f['nome']}, Bebe do Meu: {m}"); return None
+        unica.luta_gasta(S, f, k, nn); f['fol'] = min(f['folmax'], f['fol'] + o['folego']); L.diz(S, f"  {f['nome']} bebe do próprio pulso: +{o['folego']} de fôlego ({f['pv']}/{f['pvmax']})"); return None
+    tira = min(int(f['pvmax'] * n['pv_teto']), f['pv'] - 1)
+    m = 'em quem?' if not e else f"{e['nome']} não é dos seus" if e['lado'] != f['lado'] else f"{e['nome']} já está fora da luta" if e['estado'] not in ('pe', 'caido') else f"{e['nome']} está longe do pulso dele" if L.dist(f, e) > n['casas'] else 'corpo sem vida não bebe' if 'sem vida' in (e.get('tracos') or ()) else unica.luta_pode(S, f, k, n)
+    q = min(tira, e['pvmax'] - max(0, e['pv']), max(0, int(e['pvmax'] * T.CURA_TETO) - e.get('curado', 0))) if not m else 0
+    if m or q < 1: L.diz(S, f"  {f['nome']}, Bebe do Meu: {m or e['nome'] + ' já bebeu o que o corpo aguenta nesta luta'}"); return None
+    unica.luta_gasta(S, f, k, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q; de = e['estado'] == 'caido'
+    if de: e.update(estado='pe', pv=0, chao=False, morte=[0, 0], atordoado=0, perde_turno=False)
+    e['pv'] += q; e['curado'] = e.get('curado', 0) + q
+    if n.get('folego'): e['fol'] = min(e['folmax'], e['fol'] + n['folego'])
+    if n.get('coragem'): e['coragem'] = e.get('coragem', 0) + n['coragem']; e['abalado'] = False; e['acuado'] = False
+    L.diz(S, f"  {f['nome']}: BEBE DO MEU em {e['nome']}: {q} de PV passam de um para o outro ({f['pv']}/{f['pvmax']} e {e['pv']}/{e['pvmax']})" + ('; ele abre os olhos' if de else '')); return None
+
+
 # ==================== O QUE SE LEVOU À LUTA ====================
 # O giz, a palavra na boca, a faixa, o caldo, o santo, a tala e o ponto (a ferida que pesa menos), a runa na pele, a pedra de tropeço, a armadilha no bolso, o pano, a cova, o nome da peça: a marca u_* que
 # ainda vale entra UMA vez, quando a luta abre (ato.luta_nova), já no número do lutador. Só o que espera um golpe ou um feitiço fica em f['da_gente'] e liga as portas da luta (S['da_gente']): a luta de quem
@@ -2737,6 +2852,18 @@ def _com_magia(S):
     if not S.get('magia'): S['magia'] = True; [magia.prepara(S, f) for f in S['L']]
 
 
+def _alivia(f, parte, grave, v):
+    """a ferida passa a pesar `v` do que pesa (0: cala): o braço no acerto e na Conjuração, o tronco no fôlego, a perna grave deixa andar. False: não há o que aliviar"""
+    if parte == 'braços':
+        q = round((1 - v) * -T.FERIDAS['braços'][1 if grave else 0])
+        for w in {id(w): w for w in (f.get('arma'), f.get('arma2'), f.get('punho')) if w}.values(): w['acerto'] += q
+        f['arv_conj'] = f.get('arv_conj', 0) + q
+    elif parte == 'tronco': f['fol'] = min(f['folmax'], f['fol'] + round((1 - v) * T.FERIDAS['tronco'][1 if grave else 0]))
+    elif parte == 'pernas' and grave and v <= 0.5 and sum(p == 'pernas' and g for p, g in f['feridas']) == 1: f['preso'] = False
+    else: return False
+    return True
+
+
 def _sem_peso(f, L_):
     """a ferida com a tala, o ponto ou a mão do reino pesa menos: o braço no acerto e na Conjuração, o tronco no fôlego, a perna (grave) deixa andar"""
     fir = 0; out = []; vz = {(y['parte']): y for y in L_}
@@ -2745,13 +2872,7 @@ def _sem_peso(f, L_):
         if not y: continue
         v = y['vezes'] if y.get('vezes') is not None else 1; fir = max(fir, y.get('firmeza') or 0)
         if v >= 1: continue
-        if parte == 'braços':
-            q = round((1 - v) * -T.FERIDAS['braços'][1 if grave else 0])
-            for w in {id(w): w for w in (f.get('arma'), f.get('arma2'), f.get('punho')) if w}.values(): w['acerto'] += q
-            f['arv_conj'] = f.get('arv_conj', 0) + q
-        elif parte == 'tronco': f['fol'] = min(f['folmax'], f['fol'] + round((1 - v) * T.FERIDAS['tronco'][1 if grave else 0]))
-        elif parte == 'pernas' and grave and v <= 0.5 and not any(p == 'pernas' and g for p, g in f['feridas'][f['feridas'].index([parte, grave]) + 1:]): f['preso'] = False
-        else: continue
+        if not _alivia(f, parte, grave, v): continue
         out.append(f"a ferida {__import__('caca').NA_PARTE.get(parte, parte)} pesa menos ({y.get('com', 'atada')})")
     if fir and f.get('firmeza0') is not None: f['firmeza0'] += fir; out.append(f'+{fir} de Firmeza pelo ponto escrito')
     return out
@@ -2792,6 +2913,7 @@ def luta_abre(E, S):
         pid = f.get('id'); p = E['gente'].get(pid) if pid else None
         if not p: continue
         if (f.get('unicas') or {}) and unica.tem(p, 'quanto_te_pagam', E): f['uni_bolsa'] = p['moedas']
+        _leva_da_luta(f, p)
         its = E['itens']['itens']; usa = {i for i, it in its.items() if it.get('dono') == pid and it.get('uso')}
         for e in list(f.get('encantos') or []):                                 # (a Marca-Mãe) o nome da peça solta o feitiço dela uma vez a mais
             i = S['itens'][e['item']].get('id') if isinstance(e.get('item'), str) else None
@@ -2859,6 +2981,8 @@ def _estala(S, f, e, k):
 # ---------- as portas da luta (sempre atrás de S.get('da_gente')) ----------
 def golpe(S, a, e, w, dano):
     """(luta, antes de sair do PV) o giz de pedra: o primeiro golpe levado tira menos"""
+    h = a.get('da_gente') or {}
+    if dano > 0 and h.get('fio'): import luta as L; q, _, l = h.pop('fio').partition('d'); v = sum(L.D.d(int(l)) for _ in range(int(q))); L.diz(S, f'    pelas costas: +{v}'); dano += v      # (Já Estava Atrás)
     g = e.get('da_gente') or {}
     if dano > 0 and g.get('pedra'): q = int(dano * g.pop('pedra')); __import__('luta').diz(S, f"    o giz de pedra segura {q} do golpe em {e['nome']}"); return dano - q
     return dano
@@ -3014,6 +3138,9 @@ def volta(E, S, f, pid, ja=()):
     """(ato.luta_fecha) o que a luta gastou do que ele levava; a prata que pagou, quem soltou, o duelo, a fúria que pede sono, o uso de hoje (para o sabor do feito torto)"""
     p = E['gente'][pid]; g = f.get('da_gente') or {}; ef = []; diz = lambda t: S.setdefault('hab_mesa', []).append([pid, t])
     if g.get('giz'): ef.append(_poe(pid, 'giz', None))
+    for bem, q in (f.get('uni_usei') or {}).items():                          # (o Mal em Mim, a Costura) o que saiu da carga na luta, até o que ainda há nela
+        q = min(q, int((p.get('carga') or {}).get(bem, 0)) + sum(y[4] for y in ja if len(y) > 4 and y[:4] == ['pessoa', pid, 'carga.' + bem, 'soma']))
+        if q > 0: ef.append(['pessoa', pid, 'carga.' + bem, 'soma', -q])
     b = _u(p, 'boca')
     if g.get('boca') and b:
         cab = any(parte == 'cabeça' for parte, _ in f['feridas'][f['feridas_antes']:])

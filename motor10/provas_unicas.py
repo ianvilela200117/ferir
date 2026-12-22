@@ -772,8 +772,8 @@ def cu13(n):
              f"dias da grave, sem única {base}: {', '.join(linhas)} · a fala na Plena (médio/grande, %): {', '.join(falas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 
-# ---------- CU14 O QUE SE LEVA À LUTA AGE LÁ, E AS CINCO DA GENTE NA LUTA ----------
-def _briga(c, ordens=('atacar',), com=(), B=None, mexe=None, inicio='perto', seed=1, rod=40, de=None):
+# ---------- CU14 O QUE SE LEVA À LUTA AGE LÁ, E AS NOVE DA GENTE NA LUTA ----------
+def _briga(c, ordens=('atacar',), com=(), B=None, mexe=None, inicio='perto', seed=1, rod=40, de=None, olha=None):
     """uma luta de verdade, pela porta do ato: devolve o que a mesa leu (a abertura com ela); `mexe` põe a cena no número antes da primeira rodada"""
     import ato, estado, luta
     luta.semente(seed); d = os.path.join(estado.pasta(), 'lutas'); os.makedirs(d, exist_ok=True); a = os.path.join(d, 't_cenario.json'); b = os.path.join(d, 't_luta.json')
@@ -784,6 +784,7 @@ def _briga(c, ordens=('atacar',), com=(), B=None, mexe=None, inicio='perto', see
         if out[-1].find('VOLTOU AO ESTADO') >= 0 or 'FIM:' in out[-1]: break
         try: out.append(quieto(ato.luta_roda, c.E, estado.arq_abre(g), [f'{nome}: {ordens[i] if i < len(ordens) else "atacar"}']))
         except SystemExit as e: out.append(f'(recusa) {e}'); out.append(quieto(ato.luta_roda, c.E, estado.arq_abre(g), []))
+    if olha is not None: olha.update({f['nome']: f for f in json.load(open(estado.arq_abre(g)))['L']})      # como cada um ficou
     return '\n'.join(out)
 
 
@@ -828,7 +829,7 @@ def cu14(n):
                 c.poe(['pessoa', c.eu, 'marca.viagem', 'poe', v]); return c, quieto(viagem.atacar, c.E, c.eu, 'perto')
             c, t = _acha(cova, lambda c, t: 'cai na cova' in t); caso(f'a cova de lobo, {dg}', ('testa', t.count('a cova: ') == _num('cova_de_lobo', g)['presos']), ('cai quem falha', 'cai na cova' in t))
             c = _Cena('marca_mae', g); i = c.usa_arma(); (c.E['itens']['itens'][i].get('encantos') or c.poe(['item', i, 'encanto', 'grava', dict(feitico='seta', grau=1, por=c.eu)])); c.manda('encanto', ['mae', i, 'Aurora']); c.E['itens']['itens'][i]['encantos'][0]['carregado'] = True; t = _briga(c, ('usar arma', 'usar arma'), inicio='longe', seed=4); caso(f'a Marca-Mãe, {dg}', ('solta duas vezes', t.count('encanto') >= 2 and '(recusa)' not in t))
-            # as cinco da gente que se usam na luta
+            # as nove da gente que se usam na luta
             def tripa(s): c = _Cena('linha_tripa', g); q = c.E['gente'][c.q]['nome']; return c, _briga(c, (f'fazer tripa em {q}',), com=[c.q], B=um, mexe=lambda L, S: (L[q].update(pv=60, sangra=[9, 4]), L[c.p['nome']].update(x=L[q]['x'], uni_fresco=[0, 60])), seed=s)
             c, t = _acha(tripa, lambda c, t: 'TRIPA em' in t); caso(f'a linha de tripa, {dg}', ('fecha', 'TRIPA em' in t))
             def hoje(s): c = _Cena('hoje_nao', g); c.poe(['pessoa', c.q, 'pv', 'soma', -(c.E['gente'][c.q]['pv'] - 8)]); return c, _briga(c, ('folego', 'folego'), com=[c.q], seed=s)
@@ -838,9 +839,19 @@ def cu14(n):
             def paga(s): c = _Cena('quanto_te_pagam', g); return c, _briga(c, ('fazer bolsa em Rufo',), seed=s)
             c, t = _acha(paga, lambda c, t: 'sai da luta' in t); caso(f'o Quanto Te Pagam, {dg}', ('ele larga a luta', 'sai da luta' in t), ('e a prata saiu', c.p['moedas'] < 5000))
             c = _Cena('ja_tive', g); t = _briga(c, ('fazer passa em Rufo',), mexe=lambda L, S: L[c.p['nome']].update(veneno=[9, 3], sangra=[8, 4], x=L['Rufo']['x'] - 1), seed=2); caso(f'o Já Tive, {dg}', ('passa', 'passa' in t.split('RODADA 1', 1)[-1] and '(recusa)' not in t))
+            for mal, poe_, some in (('o veneno', dict(veneno=[9, 3]), lambda e: not e['veneno']), ('o sangue', dict(sangra=[9, 4]), lambda e: not e['sangra']), ('o medo', dict(abalado=True), lambda e: not e['abalado'])):
+                c = _Cena('mal_em_mim', g); q = c.E['gente'][c.q]['nome']; eu = c.p['nome']; viu = {}; t = _briga(c, (f'fazer mal em {q}',), com=[c.q], B=um, inicio='longe', mexe=lambda L, S: L[q].update(poe_), rod=1, olha=viu); v = _num('mal_em_mim', g)['divide']; fica = [x for x in t.split('\n') if 'O MAL EM MIM' in x]
+                caso(f'o Mal em Mim, {dg}: {mal}', ('puxa', bool(fica) and some(viu[q])), ('e fica com a parte', bool(fica) and (mal == 'o medo' or f'{max(1, round(9 * v))} por' in fica[0])))
+            c = _Cena('mal_em_mim', g); c.p['carga']['água benta'] = 1; eu = c.p['nome']; t = _briga(c, (f'fazer mal em {eu}',), B=um, inicio='longe', mexe=lambda L, S: L[eu].update(veneno=[9, 3])); caso(f'o Mal em Mim, {dg}: o dele, na água benta', ('some', 'passa para a água benta' in t), ('e gasta', not c.p['carga'].get('água benta') or c.p['estado'] != 'vivo'))
+            c = _Cena('costura_em_pe', g); c.fere(grave=True); c.p['carga']['remédio'] = 2; q = c.E['gente'][c.q]['nome']; antes = {}; viu = {}; t = _briga(c, (f'fazer costura em {q}',), com=[c.q], B=um, inicio='longe', mexe=lambda L, S: (antes.update(L[q]), antes.update(ac=L[q]['arma']['acerto'])), rod=1, olha=viu); ali = viu[q]['arma']['acerto'] - antes['ac']
+            caso(f'a Costura em Pé, {dg}', ('cala a parte do degrau', ali == (4 if g == 2 else 2)), ('a ferida fica', viu[q]['feridas'][:1] == [['braços', True]]))
+            def atras(s): c = _Cena('ja_estava_atras', g); return c, _briga(c, ('fazer atras em Rufo',), com=[c.q], B=um, seed=s, rod=4)
+            c, t = _acha(atras, lambda c, t: 'pelas costas: +' in t); r1 = t.split('RODADA 1', 1)[-1].split('RODADA 2 —', 1)[0]; caso(f'Já Estava Atrás, {dg}', ('ninguém o acha', 'Ninguém do outro lado contou' in t and f"golpeia {c.p['nome']}" not in r1), ('não age', f"  {c.p['nome']} golpeia" not in r1), ('bate por trás', 'JÁ ESTAVA ATRÁS' in t and 'pelas costas: +' in t))
+            c = _Cena('bebe_do_meu', g); q = c.E['gente'][c.q]['nome']; eu = c.p['nome']; viu = {}; t = _briga(c, (f'fazer sangue em {q}',), com=[c.q], B=um, inicio='longe', mexe=lambda L, S: (L[q].update(pv=20),), rod=1, olha=viu); caso(f'Bebe do Meu, {dg}', ('passa', 'BEBE DO MEU em' in t), ('um por um', viu[q]['pv'] - 20 == 121 - viu[eu]['pv'] > 0))
+            c = _Cena('bebe_do_meu', g); eu = c.p['nome']; viu = {}; t = _briga(c, ('fazer sangue si',), B=um, inicio='longe', mexe=lambda L, S: L[eu].update(fol=2), rod=1, olha=viu); caso(f'Bebe do Meu, {dg}: si', ('fôlego por PV', 'bebe do próprio pulso' in t))
     import luta; luta.D = luta.Dados()                      # (a semente era só da prova)
     ruins = [f"{k}: {', '.join(v)}" for k, v in casos if v]
-    return [('CU14 O QUE SE LEVA À LUTA AGE LÁ (o giz, a runa, a palavra na boca, a faixa, o caldo, o santo, a tala, o tropeço, o clique, o pano, a cova, a Marca-Mãe; e o preço do sono de pedra), e as cinco da gente que se usam na luta fazem o que dizem', f'{len(casos) - len(ruins)} de {len(casos)} casos em 2 degraus' + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+    return [('CU14 O QUE SE LEVA À LUTA AGE LÁ (o giz, a runa, a palavra na boca, a faixa, o caldo, o santo, a tala, o tropeço, o clique, o pano, a cova, a Marca-Mãe; e o preço do sono de pedra), e as nove da gente que se usam na luta fazem o que dizem', f'{len(casos) - len(ruins)} de {len(casos)} casos em 2 degraus' + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 
 BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CU14', cu14), ('CL-TEXTO', cl_texto))

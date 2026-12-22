@@ -275,7 +275,7 @@ def _feriu(a, e):
     if a['nome'] not in fr: fr.append(a['nome'])
     e['levou'] = e.get('levou', 0) + 1
 def outro(lado): return 'B' if lado == 'A' else 'A'
-def inimigos(S, f): return de_pe(S, outro(f['lado']))
+def inimigos(S, f): return [o for o in de_pe(S, outro(f['lado'])) if not o.get('uni_some')]      # (a etapa 310, a parte 10) quem Já Estava Atrás: na primeira rodada, ninguém o acha
 def dist(a, b): return abs(a['x'] - b['x'])
 def frente(f): return 1 if f['lado'] == 'A' else -1
 def entre(S, a, b): return any(min(a['x'], b['x']) < o['x'] < max(a['x'], b['x']) for o in de_pe(S) if o is not a and o is not b)
