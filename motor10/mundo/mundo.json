@@ -4526,21 +4526,6 @@
   }
  },
  "missoes": {
-  "m0088": {
-   "de": "alba",
-   "onde": "vale_do_corvo",
-   "tipo": "limpar",
-   "alvo": "cripta_dos_miraves",
-   "n": 1,
-   "paga": 120,
-   "prazo": 225,
-   "frente": "f03",
-   "estado": "venceu",
-   "quem": null,
-   "desde": 211,
-   "cat": 0,
-   "nome_alvo": "os mortos da Cripta dos Miraves"
-  },
   "m0089": {
    "de": "cosme",
    "onde": "varzea_da_nevoa",
@@ -10405,6 +10390,26 @@
     "castro_do_sal": [
      285,
      4
+    ],
+    "souto_negro": [
+     286,
+     5
+    ],
+    "varzea_brava": [
+     286,
+     5
+    ],
+    "pedra_verde": [
+     286,
+     5
+    ],
+    "ponte_da_cruz": [
+     287,
+     6
+    ],
+    "ribeira_do_lobo": [
+     287,
+     6
     ]
    },
    "janela": false
@@ -10473,6 +10478,14 @@
     "coval_do_vento": [
      285,
      4
+    ],
+    "vale_do_corvo": [
+     286,
+     5
+    ],
+    "penha_das_rosas": [
+     286,
+     5
     ]
    },
    "janela": false
@@ -10533,6 +10546,22 @@
     "castro_real": [
      285,
      4
+    ],
+    "varzea_da_nevoa": [
+     286,
+     5
+    ],
+    "coval_do_vento": [
+     286,
+     5
+    ],
+    "vale_do_corvo": [
+     287,
+     6
+    ],
+    "penha_das_rosas": [
+     287,
+     6
     ]
    },
    "janela": false

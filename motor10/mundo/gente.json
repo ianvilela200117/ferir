@@ -6994,7 +6994,7 @@
  },
  "branca": {
   "nome": "Branca",
-  "lugar": "castro_real",
+  "lugar": "coval_do_vento",
   "grau_oficio": "aprendiz",
   "nivel": 28,
   "atributos": {
@@ -7021,9 +7021,9 @@
   },
   "moedas": 36,
   "corpo": {
-   "fome": 0,
-   "sono": 0,
-   "cansaco": 0
+   "fome": 2,
+   "sono": 4,
+   "cansaco": 4
   },
   "pv": 117,
   "feridas": [],
@@ -7035,6 +7035,19 @@
    },
    "talento_novos": [
     "manha"
+   ],
+   "viagem": null,
+   "ermo_dia": 285,
+   "cena": 1709,
+   "andou": [
+    "estrada_castro_real_coval_do_vento"
+   ],
+   "conheceu": [
+    "coval_do_vento"
+   ],
+   "xp_dia": [
+    286,
+    10
    ]
   },
   "carga": {},
@@ -7103,6 +7116,12 @@
     "de": "eu_2",
     "o_que": "Aceitou a forja da casa com Danano; Fenrir lhe deve um favor, que ela cobra quando quiser",
     "peso": 1
+   },
+   {
+    "dia": 287,
+    "de": "eu_2",
+    "o_que": "Fenrir pagou o favor: trouxe-a a Coval do Vento e ficou de guarda enquanto ela tratava os feridos da horda",
+    "peso": 1
    }
   ],
   "classe": {
@@ -7129,11 +7148,17 @@
   },
   "afeto": {
    "eu_2": {
-    "a": 36,
+    "a": 42,
     "r": 0,
-    "da": 238
+    "da": 287
    }
-  }
+  },
+  "treino_at": {
+   "Vigor": 4,
+   "Percepção": 4,
+   "Sabedoria": 4
+  },
+  "experiencia": 10
  },
  "danano": {
   "nome": "Danano",
@@ -17207,7 +17232,7 @@
    "adaga": 40,
    "manha": 40
   },
-  "moedas": 745,
+  "moedas": 760,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -17224,10 +17249,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17567,10 +17589,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -17682,10 +17701,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18103,7 +18119,7 @@
   "treino": {
    "arcano": 40
   },
-  "moedas": 781,
+  "moedas": 799,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18119,10 +18135,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18546,10 +18559,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -18637,7 +18647,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 595,
+  "moedas": 607,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -18653,10 +18663,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   },
+   "plano": null,
    "cena": 1134
   },
   "carga": {},
@@ -18978,10 +18985,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19095,10 +19099,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   },
+   "plano": null,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
     "estrada_pedra_velha_varzea_brava",
@@ -19487,7 +19488,7 @@
   "treino": {
    "arco": 160
   },
-  "moedas": 847,
+  "moedas": 859,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19503,10 +19504,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19721,7 +19719,7 @@
   "treino": {
    "lança": 160
   },
-  "moedas": 845,
+  "moedas": 868,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19737,10 +19735,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19850,7 +19845,7 @@
   "treino": {
    "montante": 40
   },
-  "moedas": 879,
+  "moedas": 901,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19866,10 +19861,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -19960,7 +19952,7 @@
   "treino": {
    "espada": 160
   },
-  "moedas": 757,
+  "moedas": 776,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -19976,10 +19968,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   },
+   "plano": null,
    "graves": 1,
    "desperta": {
     "grave": 1
@@ -20111,10 +20100,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -20239,10 +20225,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   },
+   "plano": null,
    "andou": [
     "estrada_varzea_da_nevoa_penha_das_rosas"
    ]
@@ -20718,7 +20701,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 932,
+  "moedas": 958,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -20734,10 +20717,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -21006,7 +20986,7 @@
   "treino": {
    "fé": 500
   },
-  "moedas": 808,
+  "moedas": 824,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21022,10 +21002,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   },
+   "plano": null,
    "cena": 630,
    "andou": [
     "estrada_castro_do_sal_pedra_verde",
@@ -21164,7 +21141,7 @@
   "treino": {
    "lança": 500
   },
-  "moedas": 956,
+  "moedas": 980,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -21180,10 +21157,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -21820,10 +21794,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   },
+   "plano": null,
    "cena": 336,
    "andou": [
     "estrada_castro_do_sal_pedra_velha",
@@ -22314,7 +22285,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 497,
+  "moedas": 508,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22330,10 +22301,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22423,7 +22391,7 @@
   "treino": {
    "machado": 40
   },
-  "moedas": 264,
+  "moedas": 288,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22439,10 +22407,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22552,10 +22517,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 287
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22596,7 +22558,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 264,
+  "moedas": 286,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22612,10 +22574,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {
@@ -22631,7 +22590,7 @@
  },
  "eu_2": {
   "nome": "Fenrir",
-  "lugar": "castro_real",
+  "lugar": "coval_do_vento",
   "grau_oficio": "aprendiz",
   "nivel": 8,
   "atributos": {
@@ -22653,14 +22612,14 @@
    "martelo": 2
   },
   "treino": {
-   "forja": 253,
+   "forja": 255,
    "martelo": 40,
    "comércio": 9,
    "encanto": 22
   },
-  "moedas": 28,
+  "moedas": 40,
   "corpo": {
-   "fome": 3,
+   "fome": 1,
    "sono": 0,
    "cansaco": 0
   },
@@ -22679,17 +22638,17 @@
    "vistos": {},
    "vistos_ev": 0,
    "ofertas": {},
-   "pesados_dia": 282,
-   "pesados": 3,
+   "pesados_dia": 286,
+   "pesados": 2,
    "xp_dia": [
-    278,
-    20
+    286,
+    10
    ],
    "cama": {
     "ate": 1710,
     "onde": "castro_real"
    },
-   "jornada_dia": 282,
+   "jornada_dia": 286,
    "jornada": 2,
    "negocio_dia": 278,
    "desperta": {
@@ -22718,14 +22677,16 @@
     "serafina": 231
    },
    "viagem": null,
-   "ermo_dia": 284,
+   "ermo_dia": 285,
    "andou": [
     "estrada_castro_real_castro_branco",
+    "estrada_castro_real_coval_do_vento",
     "estrada_vale_do_corvo_varzea_da_nevoa",
     "estrada_varzea_da_nevoa_castro_real"
    ],
    "conheceu": [
     "castro_branco",
+    "coval_do_vento",
     "vale_do_corvo",
     "varzea_da_nevoa"
    ],
@@ -22772,12 +22733,15 @@
     }
    },
    "malho": null,
-   "prep_ajudante": 0
+   "prep_ajudante": 0,
+   "ordem_par": {
+    "forja": "Percepção"
+   }
   },
   "carga": {
    "tocha": 2,
    "remédio": 1,
-   "comida": 7
+   "comida": 4
   },
   "jogador": true,
   "talento": {
@@ -22852,17 +22816,17 @@
    }
   },
   "treino_at": {
-   "Força": 25,
-   "Vigor": 112,
-   "Percepção": 27,
+   "Força": 27,
+   "Vigor": 118,
+   "Percepção": 33,
    "Afinidade": 37,
    "Inteligência": 6,
    "Carisma": 24,
    "Astúcia": 9,
    "Vontade": 40,
-   "Sabedoria": 26
+   "Sabedoria": 30
   },
-  "experiencia": 0,
+  "experiencia": 10,
   "vicios": [
    "olho_fogo"
   ],
@@ -22903,7 +22867,7 @@
   "treino": {
    "espada": 40
   },
-  "moedas": 20,
+  "moedas": 42,
   "corpo": {
    "fome": 0,
    "sono": 0,
@@ -22919,10 +22883,7 @@
    "talento_novos": [
     "manha"
    ],
-   "plano": {
-    "o_que": "caca",
-    "ate": 286
-   }
+   "plano": null
   },
   "carga": {},
   "talento": {

@@ -1,30 +1,29 @@
 {
- "n": 82,
+ "n": 83,
  "aberto": {
-  "dia": 285,
-  "bloco": 2
+  "dia": 287,
+  "bloco": 1
  },
- "evento0": 22508,
+ "evento0": 22645,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "O FAVOR DE BRANCA (devido desde o Dia 238, quando ela aceitou a forja da casa; ela cobra agora): ela quer ir a Coval do Vento tratar os feridos da horda que ataca de dia, e pede que Fenrir a leve e a guarde na estrada e lá (4 blocos, de assalto às vezes; a horda da toca está forte por lá)",
+   "texto": "A COLETA (o seu pedido: pensar em coleta). Daqui, o Souto das Águas fica a 2 blocos (a borda da floresta): madeira Comum e erva Comum, com fartura. A sua mão de coleta é Leiga (0 blocos): cada bloco é um teste, perto de 8 em 10 passam (a madeira rende 2, a erva 1); a mão sobe com os blocos. No Souto andam goblins em fartura (bando de 2 a 4, de noite), javali, surucucu (veneno) e urso. Branca ainda não disse que basta.",
    "opcoes": {
-    "a": "aceita: leva Branca a Coval do Vento e fica até ela dizer que basta",
-    "b": "propõe outro preço, com jeito manso: fica uns dias na forja da casa consertando e forjando para a guarda do portão (médio: passa 81%: bem 57%, com um preço 23%; não 20%)",
-    "c": "recusa e segue para Ribeira (o favor fica por pagar, e a recusa pesa no que ela pensa de você)"
+    "a": "vai ao Souto com Branca, de dia (ela colhe erva para os remédios; dois juntos), 4 blocos de coleta por saída, e volta à vila para dormir",
+    "b": "vai sozinho, de dia; Branca fica tratando na vila, com Dulce",
+    "c": "fica na bancada da vila (12 de prata por dia) até Branca dizer que basta; a coleta fica para Ribeira (as Grutas do Vento e o Brejo do Ferro)"
    }
   },
   {
    "n": 2,
-   "texto": "A ORDEM DO NÍVEL (para o ponto não virar pergunta a cada subida; o ponto da forja vai a Força, Vigor ou Percepção, dentro da metade)",
+   "texto": "O QUE COLHER (se for ao Souto)",
    "opcoes": {
-    "a": "forja=Percepção",
-    "b": "forja=Força",
-    "c": "forja=Vigor",
-    "d": "segue perguntando a cada nível"
+    "a": "madeira Comum (2 por bloco que passa; a loja paga uns 1 por unidade)",
+    "b": "erva Comum (1 por bloco; Branca usa para remédio, e a runa de ofício numa ferramenta Comum pede 2 de erva da categoria dela)",
+    "c": "metade de cada"
    }
   }
  ],

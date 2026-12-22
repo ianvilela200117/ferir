@@ -1,56 +1,33 @@
-# RETOMAR · depois do turno 81
+# RETOMAR · depois do turno 82
 
-**Agora:** Dia 285, manhã (8h) · inverno · Fenrir em Castro Real · PV 124/124 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 28 de prata
+**Agora:** Dia 287, alvorada (4h) · inverno · Fenrir em Coval do Vento · PV 124/124 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 40 de prata
 
-**O que houve no turno 81:** Turno 81 (Dias 279-285): os efeitos escolhidos, o ponto em Percepção; quatro dias de jornada na grande forja (39 de prata); a estrada por Várzea a Castro Real; os elmos vão à guarda do portão; Branca cobra o favor
+**O que houve no turno 82:** Turno 82 (Dias 285-287): Fenrir leva Branca a Coval do Vento, pagando o favor; um dia na bancada da vila e de guarda; a horda está quieta; a coleta no Souto das Águas é a pergunta
 
-**Respondido:** OS EFEITOS (a mesma pergunta, agora com o que cada um faz, na mesa): o martelo de luta i1027 (Incomum, 2 por escolher), o elmo i1041 (Incomum, 1) e os dois elmos Comuns que vão a Castro Real (i1028 e i1029: 2 e 2 cheios cada). Os números do motor, em pontos de vitória no seu nível: Gume +8,4, Caçadora +7,9, Sangria +7,2, Segundo Golpe +7,1, Crítico +6,8, Certeira +5,9; elmo Incomum: Couraça +6,0, Temível +3,9, Devolve +3,4; elmo Comum: Temível +3,1, Robusta +2,9, Devolve +2,5, Couraça +0,5. Pode dizer outra combinação. → martelo: Gume e Segundo Golpe · elmo: Couraça · os Comuns: Temível e Devolve, cheios · O PONTO DO NÍVEL 8 (Força, Vigor ou Percepção; os três cabem na metade; não há ordem do par, então cada ponto vira pergunta) → Percepção 55 (a coleta usa Força ou Percepção) · A PARTIDA (Dia 279, 8h, 7 de prata; a cama paga até o Dia 280; a estrada a Ribeira por Várzea e Castro Real: 12 blocos, uns 3 dias, comida da carga: 6 de comida custam 5 aqui) → mais 4 dias (uns 39) e parte no Dia 283
+**Respondido:** O FAVOR DE BRANCA (devido desde o Dia 238, quando ela aceitou a forja da casa; ela cobra agora): ela quer ir a Coval do Vento tratar os feridos da horda que ataca de dia, e pede que Fenrir a leve e a guarde na estrada e lá (4 blocos, de assalto às vezes; a horda da toca está forte por lá) → aceita: leva Branca a Coval do Vento e fica até ela dizer que basta · A ORDEM DO NÍVEL (para o ponto não virar pergunta a cada subida; o ponto da forja vai a Força, Vigor ou Percepção, dentro da metade) → forja=Percepção
 
 **Os fatos do turno** (do registro de eventos):
-- (ficaram de fora 13 fatos mais antigos, do Dia 279 ao Dia 281: o registro inteiro do turno sai com `python3 estado.py eventos 471`)
-- Dia 281, madrugada: Tomé escolhe o efeito de maça Comum: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))
-- Dia 281, madrugada: Inácio escolhe o efeito de espada Comum: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))
-- Dia 281, madrugada: Inácio escolhe o efeito de espada Comum: Certeira: acerto: +1 (o jeito do tranco (derrubar, atordoar, medo))
-- Dia 281, madrugada: Herarina escolhe o efeito de adaga Comum: Derruba: uma vez por luta, o golpe que fere derruba (e dá o calejo de pernas) (o jeito do tranco (derrubar, atordoar, medo))
-- Dia 281, madrugada: a missão m0100 venceu no quadro, sem ninguém
-- Dia 281, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir espera · Fenrir come em Vale do Corvo (× 2)
-- Dia 281, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
-- Dia 282, madrugada: a missão m0102 venceu no quadro, sem ninguém
-- Dia 282, madrugada: a missão m0103 venceu no quadro, sem ninguém
-- Dia 282, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir espera · Fenrir come em Vale do Corvo (× 2)
-- Dia 282, manhã a entardecer: Fenrir serve na bancada da oficina (oficial) (× 3)
-- Dia 283, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) · Fenrir espera · Fenrir come em Vale do Corvo
-- Dia 283, manhã: Fenrir compra 8 de comida por 6 de prata em Vale do Corvo
-- Dia 283, manhã: Fenrir sai de Vale do Corvo pela estrada de Vale do Corvo a Várzea da Névoa
-- Dia 283, manhã: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 283, tarde: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (1 de 4 blocos)
-- Dia 283, tarde: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 283, entardecer: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (2 de 4 blocos)
-- Dia 283, entardecer: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 283, noite: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (3 de 4 blocos)
-- Dia 283, noite: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa
-- Dia 284, madrugada: Fenrir anda na estrada de Vale do Corvo a Várzea da Névoa (4 de 4 blocos)
-- Dia 284, madrugada: Fenrir chega a Várzea da Névoa
-- Dia 284, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir come da própria carga
-- Dia 284, manhã: Fenrir sai de Várzea da Névoa pela estrada de Várzea da Névoa a Castro Real
-- Dia 284, manhã: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 284, tarde: Fenrir anda na estrada de Várzea da Névoa a Castro Real (1 de 4 blocos)
-- Dia 284, tarde: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 284, entardecer: Fenrir anda na estrada de Várzea da Névoa a Castro Real (2 de 4 blocos)
-- Dia 284, entardecer: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 284, noite: Fenrir anda na estrada de Várzea da Névoa a Castro Real (3 de 4 blocos)
-- Dia 284, noite: Fenrir anda na estrada de Várzea da Névoa a Castro Real
-- Dia 285, madrugada: a missão m0087 sai do quadro
-- Dia 285, madrugada: Fenrir anda na estrada de Várzea da Névoa a Castro Real (4 de 4 blocos)
-- Dia 285, madrugada: Fenrir chega a Castro Real
-- Dia 285, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2)
-- Dia 285, manhã: Fenrir chega a Castro Real e dá os dois elmos de malha que forjou em Vale do Corvo à guarda do portão: o inteiro (Temível e Devolve, cheios) a Serafina, o tosco e gasto a Boskul, para a noite
-- Dia 285, manhã: Serafina lembra: Fenrir voltou e trouxe um elmo para a guarda do portão, de presente
-- Dia 285, manhã: Boskul lembra: Fenrir trouxe um elmo para a guarda da noite, de presente
+- Dia 285, manhã: Fenrir deixa a ordem do par: forja=Percepção
+- Dia 285, a rotina: Fenrir come da própria carga
+- Dia 285, manhã: Fenrir sai de Castro Real pela estrada de Castro Real a Coval do Vento, com Branca
+- Dia 285, manhã: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 285, tarde: Fenrir anda na estrada de Castro Real a Coval do Vento (1 de 4 blocos)
+- Dia 285, tarde: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 285, entardecer: Fenrir anda na estrada de Castro Real a Coval do Vento (2 de 4 blocos)
+- Dia 285, entardecer: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 285, noite: Fenrir anda na estrada de Castro Real a Coval do Vento (3 de 4 blocos)
+- Dia 285, noite: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 286, madrugada: a missão m0088 sai do quadro
+- Dia 286, madrugada: Fenrir anda na estrada de Castro Real a Coval do Vento (4 de 4 blocos)
+- Dia 286, madrugada: Fenrir e Branca chegam a Coval do Vento
+- Dia 286, a rotina: Fenrir dorme (no chão) (× 3) · Fenrir come da própria carga (× 2) · Fenrir espera
+- Dia 286, manhã a tarde: Fenrir serve na bancada da oficina (oficial) (× 2)
+- Dia 287, a rotina: Fenrir dorme (no chão)
+- Dia 287, alvorada: Branca lembra: Fenrir pagou o favor: trouxe-a a Coval do Vento e ficou de guarda enquanto ela tratava os feridos da horda
 
 ## PERGUNTAS ABERTAS
-1. O FAVOR DE BRANCA (devido desde o Dia 238, quando ela aceitou a forja da casa; ela cobra agora): ela quer ir a Coval do Vento tratar os feridos da horda que ataca de dia, e pede que Fenrir a leve e a guarde na estrada e lá (4 blocos, de assalto às vezes; a horda da toca está forte por lá)  **a)** aceita: leva Branca a Coval do Vento e fica até ela dizer que basta · **b)** propõe outro preço, com jeito manso: fica uns dias na forja da casa consertando e forjando para a guarda do portão (médio: passa 81%: bem 57%, com um preço 23%; não 20%) · **c)** recusa e segue para Ribeira (o favor fica por pagar, e a recusa pesa no que ela pensa de você)
-2. A ORDEM DO NÍVEL (para o ponto não virar pergunta a cada subida; o ponto da forja vai a Força, Vigor ou Percepção, dentro da metade)  **a)** forja=Percepção · **b)** forja=Força · **c)** forja=Vigor · **d)** segue perguntando a cada nível
+1. A COLETA (o seu pedido: pensar em coleta). Daqui, o Souto das Águas fica a 2 blocos (a borda da floresta): madeira Comum e erva Comum, com fartura. A sua mão de coleta é Leiga (0 blocos): cada bloco é um teste, perto de 8 em 10 passam (a madeira rende 2, a erva 1); a mão sobe com os blocos. No Souto andam goblins em fartura (bando de 2 a 4, de noite), javali, surucucu (veneno) e urso. Branca ainda não disse que basta.  **a)** vai ao Souto com Branca, de dia (ela colhe erva para os remédios; dois juntos), 4 blocos de coleta por saída, e volta à vila para dormir · **b)** vai sozinho, de dia; Branca fica tratando na vila, com Dulce · **c)** fica na bancada da vila (12 de prata por dia) até Branca dizer que basta; a coleta fica para Ribeira (as Grutas do Vento e o Brejo do Ferro)
+2. O QUE COLHER (se for ao Souto)  **a)** madeira Comum (2 por bloco que passa; a loja paga uns 1 por unidade) · **b)** erva Comum (1 por bloco; Branca usa para remédio, e a runa de ofício numa ferramenta Comum pede 2 de erva da categoria dela) · **c)** metade de cada
 
 ## SÓ O MESTRE
-- Turno 81 (Dias 279-285): 1b (Gume e Segundo Golpe no martelo i1027; Couraça no elmo i1041; Temível e Devolve cheios nos Comuns), 2c (Percepção 55), 3c (4 dias de jornada: 279-282, 12 por dia e 1 bloco sem paga; 39 de prata). O condutor: saidas/rotina_t81_condutor.py.txt (log saidas/t81_dias.txt). A forja tem os 250 blocos de Mestre; falta a obra Épica. Dia 283: comeu, 8 de comida (6), a Várzea (chega 284 0h, cama 2), a Castro Real (chega 285 0h, cama). Os elmos: i1029 a Serafina, i1028 a Boskul (evento #22506; memórias +1). O RETORNO do turno: Branca cobra o favor do Dia 238 (decisão do Mestre, pelo GUIA 'um retorno por turno'): levá-la a Coval do Vento (4 blocos) para tratar os feridos da horda f17 (passo 4). A troca (b) foi mostrada pelo fala.py conta branca medio jeito=manso caminho=oficio:forja (81%); se o jogador disser b, rodar a conta de novo e o pede. Recusar: o Mestre põe o rancor e a memória por evento.
+- Turno 82 (Dias 285-287): 1a (o favor de Branca: escoltá-la a Coval do Vento e ficar até ela dizer basta), 2a (nivel.py par forja=Percepção). 'Pensar em coleta' (o jogador, junto do código): virou a pergunta 1. Estrada Castro Real a Coval sem encontro (chegam 286 0h); Coval: pop 122, guarda 2, sem cama, bancada +0 (jornal 12). Dia 286: jornal 2, 1 bloco de guarda. A horda f17 (passo 4, força 5, dono covil:souto_das_aguas, a toca dos goblins no Souto das Águas, a 2 blocos: a coleta lá é ao lado da toca). Nenhum ataque nos dias 286-287. Branca nível 28 (Prodígio em forja, Lerdo em coleta: SÓ O MESTRE). Quando ela diz basta: o Mestre decide pela frente (se a horda passar ao 5, a estrada fecha). O talento 'Jeitoso em coleta' de Fenrir está escondido: não dizer. Dia 287, 4h, 40 de prata, 4 de comida.

@@ -1,0 +1,18 @@
+$ ato.py dormir 2
+Fenrir dorme 2 blocos no chão. PAROU: Fenrir acorda com o sono em dia
+Dia 286, manhã (8h) · inverno · PV 124/124 · sem fome (fome 3) · sem sono (sono 0) · com forças (cansaço 0) · 28 de prata
+$ ato.py comer carga
+Fenrir come da própria carga (fome 0; restam 5 de comida)
+Dia 286, manhã (8h) · inverno · PV 124/124 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 28 de prata
+$ oficio.py jornal 2
+Fenrir serve 2 blocos na bancada da oficina e recebe 12 de prata (tem os blocos para Mestre em forja; falta o feito: uma obra Épica, ou melhor, nascida da sua mão).
+Dia 286, entardecer (16h) · inverno · PV 124/124 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 4) · fôlego máximo −1 · 40 de prata
+$ ato.py esperar 1
+Fenrir espera 1 bloco
+Dia 286, noite (20h) · inverno · PV 124/124 · sem fome (fome 1) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 40 de prata
+$ ato.py comer carga
+Fenrir come da própria carga (fome 0; restam 4 de comida)
+Dia 286, noite (20h) · inverno · PV 124/124 · sem fome (fome 0) · sem sono (sono 3) · com forças (cansaço 4) · fôlego máximo −1 · 40 de prata
+$ ato.py dormir 3
+Fenrir dorme 2 blocos no chão. PAROU: Fenrir acorda com o sono em dia
+Dia 287, alvorada (4h) · inverno · PV 124/124 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 40 de prata
