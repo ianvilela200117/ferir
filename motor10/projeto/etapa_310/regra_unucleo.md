@@ -49,7 +49,7 @@ Escrito pela parte ÚNICAS-NÚCLEO para quem junta. O pedido do jogador: "Cada c
 
 | A classe | antes | agora | por quê |
 | --- | --- | --- | --- |
-| o Guarda-Linha | −0,0 · +5,8 | −0,6 · +5,4 (longe do posto) | o Posto só vale na luta do lugar onde ele mora |
+| o Guarda-Linha | −0,0 · +5,8 | −0,6 · +5,4 longe do posto; +0,3 · +9,6 no posto dele (8.000 lutas) | o Posto só vale na luta do lugar onde ele mora |
 | o Pelejador | +3,4 · +10,4 | +3,4 · +7,7 | o Primeiro Talho valia em todo golpe; agora é +1, +2, +3 só no primeiro |
 | o Anteparo | +2,5 · +10,6 | +2,5 · +5,8 | o Corpo na Frente dava Defesa sempre; agora só a quem se põe na frente de um dos seus |
 

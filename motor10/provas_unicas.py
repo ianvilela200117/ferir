@@ -122,14 +122,6 @@ def _veste(E, pid, k, g):
     p['classe'] = dict(chave=k, nome=f['nome'], rar=f['rar'], desde=1, via='mestre', degrau=g, voto=None, apagada=None, linha=[], P=list(f['P']), ps=list(f['ps']))
 
 
-def _dono(k):
-    """uma classe que dá a habilidade k"""
-    o = U.HABS[k]
-    for c, ch in U.DE_CLASSE.items():
-        if k in ch: return c
-    return None
-
-
 SALTO = {'dia': 1, 'pessoa por dia': 1, 'noite': 1, 'semana': 7, 'estacao': 91}      # os dias que passam até a janela seguinte (o que o núcleo tem de achar sozinho)
 
 
@@ -327,7 +319,6 @@ def cu5(n):
             S, f = cena()                                   # o que não se lê, não se aceita, e nada muda
             for torta in (f'Eu: fazer {w} em ninguém', f'Eu: fazer {w} casa muitas') + ((f'Eu: fazer {w} xyz em Rui',) if not solta else ()):
                 if recusa(luta.ordem, S, torta) is None: ruins.append(f'{k}: passou `{torta}`')
-    S = None
     return [('CU5 A ORDEM: `Nome: fazer PALAVRA [como] [em ALVO | casa N]` chega uma vez a quem a faz, com o alvo e a palavra; a que não gasta ação deixa sair o golpe da ordem de antes; a ordem torta se recusa',
              f"{casos} ordens ({semacao} sem gastar ação); {len(ruins)} erradas{': ' + '; '.join(ruins[:6]) if ruins else ''}", not ruins)]
 
