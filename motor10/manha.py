@@ -169,7 +169,8 @@ def mais_barulhento(E, ids, luz=False):
     def conta(pid):
         p = E['gente'][pid]; mais = TM.ESCONDIDO_LUZ if luz else 0
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
-        if tronco: mais += min(TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) for it in tronco)
+        if tronco: mais += min(min(0, TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) + (__import__('unica_oficio').calada(it) if it.get('unicas') else 0)) for it in tronco)      # (a etapa 310, a parte 10) o forro que não canta tira da pena da armadura, nunca passa dela
+        if (p.get('marca') or {}).get('em_curso'): mais += __import__('unica_oficio').escondido(E, p)      # o Chão Calado; a correia que amarra uns aos outros
         return T.media_atr(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _unica(E, p, 'escondido') + _gato(p, 'escondido') + mais, mais
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
