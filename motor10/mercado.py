@@ -575,6 +575,19 @@ def _linha_bem(E, pid, lid, bem):
     q = paga(E, pid, bem, un, vista=True); return f"| {nome_bem(bem)} | {_m(tem)} | {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) | {compra} | {_m(q)} por {un} | {_m(carrega) if carrega else ''} |"
 
 
+def _linhas_iguais(E, pid, lid, bens):
+    """(a etapa do Dia 310) as linhas da magia, com as poções da mesma categoria que têm o mesmo tanto e o mesmo preço numa linha só ("antídoto, poção de Mana, de guarda Incomum (de cada)"):
+    há poção em todo lugar, e a MESA não cresce uma linha por frasco"""
+    grupos = {}
+    for b in bens: grupos.setdefault((M.le_materia(b)[1], _linha_bem(E, pid, lid, b).split(' | ', 1)[1]), []).append(b)
+    out = []
+    for (cat, resto), bs in grupos.items():
+        if cat is None or len(bs) == 1: out += [_linha_bem(E, pid, lid, b) for b in bs]; continue
+        ns = [nome_bem(b).rsplit(' ', 1)[0] for b in bs]; ns = [n[6:] if n.startswith('poção ') and any(x.startswith('poção ') for x in ns[:i]) else n for i, n in enumerate(ns)]
+        out.append(f"| {', '.join(ns)} {T.CATS[cat]} (de cada) | {resto}")
+    return out
+
+
 def ver(E, pid):
     """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga"""
     p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; pop = povo(E, lid)
@@ -588,7 +601,7 @@ def ver(E, pid):
     if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
-    if mg: L += ['', '**A magia** (as poções até a Rara; a água benta; a peçonha):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in mg]
+    if mg: L += ['', '**A magia** (as poções até a Rara; a água benta; a peçonha):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg)
     ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga
     if ms: L += ['', '**A descida** (a tocha arde um bloco na masmorra):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in ms]
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
