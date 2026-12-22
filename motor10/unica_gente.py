@@ -704,7 +704,7 @@ def _bolso_falso(E, pid, k, n, peca=None, guarda=None, **x):
     it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.'); dono = it.get('dono')
     if it['tipo'] != 'armadura' or it.get('material') not in ('couro', 'pano', None): sys.exit('o bolso vai em peça de couro ou de pano. Nada mudou.')
     if dono not in E['gente']: sys.exit(f"{it['nome']} não tem dono. Nada mudou.")
-    b = _gente(E, pid, dono); velho = (_u(b, 'bolso') or {}).get(peca); g = _lista(guarda); prata = sum(int(y[5:]) for y in g if y.startswith('prata') and y[5:].isdigit()); g = [y for y in g if not (y.startswith('prata') and y[5:].isdigit())]
+    b = _gente(E, pid, dono); velho = (_u(b, 'bolso') or {}).get(peca); g = [y.replace('prata:', 'prata') for y in _lista(guarda)]; prata = sum(int(y[5:]) for y in g if y.startswith('prata') and y[5:].isdigit()); g = [y for y in g if not (y.startswith('prata') and y[5:].isdigit())]
     num = velho or n
     if len(g) > num['coisas']: sys.exit(f"o bolso guarda até {num['coisas']} {_s(num['coisas'], 'coisa', 'coisas')}. Nada mudou.")
     if prata > num['ate_prata']: sys.exit(f"o bolso guarda até {num['ate_prata']} de prata. Nada mudou.")
@@ -1725,12 +1725,13 @@ def palavra(E, pid, bicho=None, com=None, **x):
     p = _p(E, pid); m = _u(p, 'trato') or sys.exit('não há caça prometida. Nada mudou.')
     if not m.get('tem'): sys.exit(f"o trato é {estado.especie(m['bicho'])['nome']}, e ainda não caiu nenhum. Nada mudou.")
     b = _gente(E, pid, m['com']); cat = estado.especie(m['bicho'])['cat']; bens = {q: v for q, v in (p.get('carga') or {}).items() if (q == 'comida' or M.le_materia(q)[0] in ('couro', 'osso', 'garra', 'presa')) and (M.le_materia(q)[1] is None or M.le_materia(q)[1] <= cat)}
-    leva = {}; prata = 0
+    leva = {}; prata = 0.0; lid = estado.onde(E, pid); dia_ = lambda q: mercado.preco(E, lid, q) if mercado.tem_mercado(E, lid) else mercado.C.base(q)      # o preço do dia do lugar: a casa paga por ele, e o freguês acima dela
     for q, v in sorted(bens.items(), key=lambda y: -mercado.C.base(y[0])):
-        k = min(int(v), 4); u = min(1.0, mercado.parte_de(E, pid) + m['preco']) * mercado.C.base(q)
-        while k and prata + math.floor(u * k) > b['moedas']: k -= 1
-        if k: leva[q] = k; prata += math.floor(u * k)
+        k = min(int(v), 6); u = min(1.0, mercado.parte_de(E, pid) + m['preco']) * dia_(q)
+        while k and int(prata + u * k) > b['moedas']: k -= 1
+        if k: leva[q] = k; prata += u * k
         if len(leva) >= 3: break
+    prata = int(prata)
     if prata < 1: sys.exit(f"{p['nome']} não traz o couro nem a carne do bicho, ou {b['nome']} não tem com que pagar. Nada mudou.")
     ef = [['pessoa', pid, 'carga.' + q, 'soma', -v] for q, v in leva.items()] + [['pessoa', m['com'], 'carga.' + q, 'soma', v] for q, v in leva.items()] + [['pessoa', m['com'], 'moedas', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], _poe(pid, 'trato', None)] + unica.solta(E, pid, 'vendido_no_mato') + _lembra(E, m['com'], pid, 'prometeu a caça e trouxe', 1)
     estado.aplica(E, 'venda', ef, onde=estado.onde(E, pid), quem=[pid, m['com']], texto=f"{p['nome']} entrega a caça prometida a {b['nome']} por {prata}")
@@ -3105,6 +3106,51 @@ def cura_diz(E, pid): v = cura_dele(E, pid); return f" ({_virg(v)} a mais pela m
 def poupa(E, lid):
     """(febre) quanto da febre o curandeiro do lugar segura: a mão mais firme que houver ali"""
     return max((_regua(E, q, 'cura', 'febre') for q, p in E['gente'].items() if p.get('estado') == 'vivo' and p.get('lugar') == lid and _classe(p)), default=0)
+
+
+# ==================== A MESA: o que se prometeu, o que lhe devem, o que está armado ====================
+# Toda marca com dia que o jogador precisa saber tem uma linha aqui (a CU12 confere): a palavra com prazo, a prata que lhe devem, o favor, o que espera a luta ou a porta.
+def _it(E, i): return (E['itens']['itens'].get(i) or {}).get('nome', i)
+def _lista_de(p, k): return (_u(p, k) or {}).get('L') or []
+
+
+TRATOS = {                                                  # {a marca: f(E, p) → [linhas]}: a palavra e a dívida, dos dois lados, cada uma com o dia
+    'trato': lambda E, p: [f"prometeu a {_nm(E, m['com'])} {m.get('n', '')} {estado_nome(m)}".replace('  ', ' ').rstrip() + f", até o Dia {m['ate']} (`mercado.py palavra entrega`)" for m in [_u(p, 'trato')] if m],
+    'obra': lambda E, p: [f"a encomenda: {m.get('familia') or m['tipo']} {T.CATS[m['cat']]}, por {m['prata']} de prata, em {E['lugares'][m['lugar']]['nome']}, até o Dia {m['ate']} (`oficio.py entrega PEÇA`)" for m in _lista_de(p, 'obra')],
+    'sangue': lambda E, p: [f"{_nm(E, m['com'])} assinou em sangue: {m['prata']} de prata no Dia {m['ate']}" for m in _lista_de(p, 'sangue')],
+    'favor': lambda E, p: [f"{_nm(E, m['quem'])} lhe deve um favor ({m['porque']}; `fala.py pede {m['quem']} DEGRAU \"o quê\" favor`)" for m in _lista_de(p, 'favor')],
+    'soltos': lambda E, p: [f"{m['nome']} lhe deve {_s(m['q'], '1 verdade', str(m['q']) + ' verdades')} (`fala.py verdade {m['nome']} \"pergunta\"`)" for m in _lista_de(p, 'soltos') if m['q'] > 0],
+    'troca': lambda E, p: [f"o que trocou de {_nm(E, m['dono'])} ({m['nome']}): até o Dia {m['ate']} ninguém dá pela falta" for m in _lista_de(p, 'troca') if not m.get('soube')],
+}
+PRONTAS = {                                                 # {a marca: f(E, p) → [linhas]}: o que está armado ou guardado
+    'runa': lambda E, p: [f"a runa na pele ({T.nome_feitico(m['feitico'])}, até o Dia {m['ate_dia']}; na luta, `usar runa`)" for m in [_u(p, 'runa')] if _vale(E, m)],
+    'arma_guardada': lambda E, p: [f"a armadilha de {m['tipo']} no bolso (estala no primeiro da próxima luta)" for m in [_u(p, 'arma_guardada')] if m],
+    'tropeco': lambda E, p: [f"a pedra de tropeço em {E['lugares'].get(m['lugar'], {}).get('nome', m['lugar'])} ({T.nome_feitico(m['feitico'])}, até o Dia {m['ate']})" for m in _lista_de(p, 'tropeco')],
+    'dente': lambda E, p: [f"{_s(len(_u(p, 'dente') or {}), 'uma chave de um dente', str(len(_u(p, 'dente') or {})) + ' chaves de um dente')} (`masmorra.py abrir SALA dente`)"] if _u(p, 'dente') else [],
+    'bolso': lambda E, p: [f"o bolso falso em {_it(E, i)}: " + (', '.join([_it(E, y) if y in E['itens']['itens'] else __import__('estado').nome_bem(y) for y in m['guarda']] + ([f"{m['prata']} de prata"] if m['prata'] else [])) or 'vazio') for i, m in (_u(p, 'bolso') or {}).items()],
+    'selo': lambda E, p: [f"{_it(E, i)} com o sinete" for i in (_u(p, 'selo') or {}).get('P') or {} if (E['itens']['itens'].get(i) or {}).get('dono')],
+    'lido': lambda E, p: [f"leu {_nm(E, m['quem'])} hoje (a conversa e o preço com ele)" for m in [_u(p, 'lido')] if m and m['dia'] == _dia(E)],
+    'cara': lambda E, p: [f"a cara de {m['nome']} (hoje)" for m in [_u(p, 'cara')] if m and m['dia'] == _dia(E)],
+    'esmola': lambda E, p: [f"a rua de {E['lugares'][l]['nome']} fala bem dele até o Dia {m['ate'] - 1}" for l, m in (_u(p, 'esmola') or {}).items() if _dia(E) < m['ate']],
+    'pena': lambda E, p: [f"a ferida {__import__('caca').NA_PARTE.get(m['parte'], m['parte'])} com {m['com']} (até o Dia {m['ate_dia']})" for m in _lista_de(p, 'pena') if _vale(E, m)],
+    'sola': lambda E, p: [f"a sola virada (até o Dia {m['ate_dia']})" for m in [_u(p, 'sola')] if _vale(E, m)],
+}
+
+
+def estado_nome(m): return str(m.get('bicho') or m.get('o_que') or m.get('bem') or 'a caça')
+
+
+@porta_(VOCE)
+def _m_tratos(E, pid, p):
+    a = [x for f in TRATOS.values() for x in f(E, p)]; b = [x for f in PRONTAS.values() for x in f(E, p)]
+    return ([f"A palavra dada e o que lhe devem: {'; '.join(a)}."] if a else []) + ([f"Tem pronto: {'; '.join(b)}."] if b else [])
+
+
+@porta_(VIRADA)
+def _v_caderno(E, pid, p):
+    """a palavra escrita no caderno que venceu e ninguém disse se cumpriu: o Mestre tem 7 dias; depois, quebrou, e os que souberam lembram"""
+    for m in _lista_de(p, 'caderno'):
+        if _dia(E) > m['ate'] + 7 and m['quem'] in E['gente']: _mestre(E, caderno(E, pid, alvo=m['quem'], promessa='quebrou') + ' (o caderno cobrou sozinho: 7 dias do prazo)')
 
 
 

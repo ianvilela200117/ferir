@@ -320,7 +320,7 @@ def cu5(n):
             for torta in (f'Eu: fazer {w} em ninguém', f'Eu: fazer {w} casa muitas') + ((f'Eu: fazer {w} xyz em Rui',) if not solta else ()):
                 if recusa(luta.ordem, S, torta) is None: ruins.append(f'{k}: passou `{torta}`')
     return [('CU5 A ORDEM: `Nome: fazer PALAVRA [como] [em ALVO | casa N]` chega uma vez a quem a faz, com o alvo e a palavra; a que não gasta ação deixa sair o golpe da ordem de antes; a ordem torta se recusa',
-             f"{casos} ordens ({semacao} sem gastar ação); {len(ruins)} erradas{': ' + '; '.join(ruins[:6]) if ruins else ''}", not ruins)]
+             f"{casos} ordens ({semacao} sem gastar ação); {len(ruins)} erradas{': ' + '; '.join(ruins[:99]) if ruins else ''}", not ruins)]
 
 
 # ---------- CL-TEXTO NENHUM TEXTO MORTO ----------
@@ -393,7 +393,340 @@ def cl_texto(n):
              f"{tudo - len({(d, k) for d, k, _, _ in F})} de {tudo} feitas; faltam {len(F)}" + (': ' + ' · '.join(f"{d} {len(v)} ({', '.join(k for k, _ in v[:4])}{'...' if len(v) > 4 else ''})" for d, v in sorted(por.items(), key=lambda x: -len(x[1]))) + ' (a lista: `provas_unicas.py falta`)' if F else ''), not F)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CL-TEXTO', cl_texto))
+# ==================== AS ÚNICAS ENTRE A GENTE (unica_gente.py): CU10 as ordens, CU11 a estação da prata, CU12 a dívida ====================
+_GENTE = {}
+DOM_GENTE = ('cura', 'fala', 'preço', 'manha', 'estudo', 'magia')
+
+
+def _mundo_gente(s=1):
+    """o mundo gerado e o personagem nele, uma vez por prova; cada caso leva a sua cópia"""
+    import gera, cria
+    if s not in _GENTE: E, _ = quieto(gera.mundo, s); quieto(cria.nasce, E, 'humano', 0, 'fio', 'Tino'); _GENTE[s] = E
+    E = copy.deepcopy(_GENTE[s]); E['mundo']['cronica'] = CRONICA_GENTE; return E
+
+
+CRONICA_GENTE = CRONICA + [dict(ano=120, texto='Nara Branca, venceu a peste de Belogar', tags=['lenda', 'peste']), dict(ano=141, texto='Nara Branca morre velha', tags=['lenda', 'morte'])]
+
+
+def _dono_gente(E, k):
+    """uma classe do catálogo deste mundo que tenha a única `k`"""
+    s = E['relogio']['semente']
+    if ('dono', s) not in _GENTE:
+        d = _GENTE[('dono', s)] = {}
+        for c in TC.catalogo(s, CRONICA_GENTE):
+            for o in unica.da_classe(c, E): d.setdefault(o['chave'].split('+')[0], c)
+    return _GENTE[('dono', s)].get(k)
+
+
+class _Cena:
+    """o caso: E (a cópia), eu (com a única no degrau g, e com que pagar), q (alguém do lugar), q2 (outro)"""
+    def __init__(c, k, g, onde='vila', s=1):
+        import estado
+        c.E = E = _mundo_gente(s); c.eu = eu = estado.eu(E); c.k = k; c.g = g; c.estado = estado; o = U.HABS[k]['classe']
+        ch = _dono_gente(E, k) or (o.replace('S:*', 'S:peste_vivida').replace(':*', ':forja') if o.startswith('S') else o.replace('*', 'marca')); f = TC.gera(E['relogio']['semente'], ch, CRONICA_GENTE)      # (a Secreta não está no catálogo: a chave dela é a do dado)
+        E['gente'][eu]['classe'] = dict(chave=ch, nome=f['nome'], rar=f['rar'], desde=1, via='mestre', degrau=g, voto=None, apagada=None, linha=[], P=list(f['P']), ps=list(f['ps']))
+        assert unica.tem(E['gente'][eu], k, E), f'{ch} não tem {k}'
+        if onde == 'masmorra': c._desce()
+        elif onde in ('estrada', 'só'): import viagem; c._gente(); _rico(E, eu); quieto(viagem.ir, E, eu, next(iter(x for x in ('poco_bravo',) if x in E['lugares']), None) or c._destino(), [c.q] if onde == 'estrada' else []); E['gente'][eu]['marca']['viagem'].update(fase='anda', encontro=None)
+        else: c._gente()
+        _rico(E, eu); E['gente'][eu]['maestria']['cura'] = 8; E['gente'][eu]['moedas'] = 5000; c.nasceu = 0; c.antes = json.dumps(E['gente'], sort_keys=True, default=str)
+        for f in ('seta', 'prender'):
+            if f not in (c.p.get('feiticos') or []): c.poe(['pessoa', eu, 'feitico', 'aprende', f])
+
+    p = property(lambda c: c.E['gente'][c.eu])              # (o gravador troca a pessoa a cada evento: nunca se guarda a de antes)
+    d = property(lambda c: c.E['gente'][c.eu]['marca']['masmorra'])
+
+    def _destino(c):
+        import regiao; return next(o for _, o in regiao.estradas(c.E, c.E['gente'][c.eu]['lugar'], abertas=True))
+
+    def _gente(c):
+        g = c.E['gente']; L = [q for q, x in g.items() if q != c.eu and x['estado'] == 'vivo' and x['lugar'] == g[c.eu]['lugar'] and (x.get('idade') or 30) > 16]; c.q, c.q2 = L[0], L[1]; c.todos = L
+
+    def _desce(c):
+        import masmorra, contrato
+        E = c.E; g = E['gente']; c.mid, v = next((i, v) for i, l in E['lugares'].items() if l.get('tipo') == 'masmorra' and len(l.get('portas') or {}) >= 2 for v in l['vizinhos'] if any(x['lugar'] == v and x['estado'] == 'vivo' for x in g.values()))
+        c.poe(['pessoa', c.eu, 'lugar', 'poe', v]); c._gente(); _rico(E, c.eu); velho = contrato.confere; contrato.confere = lambda *a, **k: None
+        try: quieto(masmorra.descer, E, c.eu, c.mid, [c.q])
+        finally: contrato.confere = velho
+        c.luz(); c.sala = masmorra._viz(E, c.d['sala'])[0]; c.salas = masmorra._viz(E, c.d['sala'])
+
+    def poe(c, *ef, tipo='mestre'):
+        c.nasceu = getattr(c, 'nasceu', 0) + sum(e[4] for e in ef if e[2:4] == ['moedas', 'soma'])
+        c.estado.aplica(c.E, tipo, [list(e) for e in ef], onde=c.E['gente'][c.eu]['lugar'], quem=[c.eu], texto='(a prova)')
+
+    def fere(c, q=None, parte='braços', grave=False, pv=0): c.poe(['ferida', q or c.q, 'abre', parte, grave], *([['pessoa', q or c.q, 'pv', 'soma', -pv]] if pv else []))
+
+    def luz(c): c.d['luz'] = dict(tipo='tocha', quem=c.eu)
+
+    def tranca(c, est='trancada'):
+        import masmorra
+        ps = c.E['lugares'][c.mid]['portas']; k = masmorra._pk(c.d['sala'], c.sala); ps[k] = dict(ps.get(k) or dict(material='madeira'), estado=est, cat=1, tranca=1); return c.sala
+
+    def armadilha(c, tipo, **k): c.E['lugares'][c.d['sala']]['armadilhas'] = [dict(tipo=tipo, cat=1, onde='chão', **k)]
+
+    def peca(c, tipo='arma', cat=1, dono=None, **k):
+        """uma peça nova dele, solta (sem uso)"""
+        I = c.E['itens']['itens']; b = copy.deepcopy(next(x for x in I.values() if x['tipo'] == tipo)); i = f'i9{len(I):03d}'
+        b = {a: v for a, v in b.items() if a not in ('uso', 'maldita', 'sob_medida', 'onde')}; b.update(id=i, dono=dono or c.eu, cat=cat, feito_por=c.eu, dur=[20, 20], historia=['Dia 1: forjada'], efeitos=[], encantos=[]); b.update(k); I[i] = b; return i
+
+    def usa_arma(c): return next(i for i, x in c.E['itens']['itens'].items() if x.get('dono') == c.eu and x['tipo'] == 'arma' and x.get('uso'))
+
+    def manda(c, script, *linha, quem=None):
+        """a ordem como o jogador a escreve, sem o disco: o main do script passa por aqui primeiro"""
+        import unica_gente
+        a, b = c.estado.carrega, c.estado.grava; c.estado.carrega = lambda *x, **k: c.E; c.estado.grava = lambda *x, **k: None; o = io.StringIO(); l = [y for x in linha for y in (x if isinstance(x, list) else x.split(' '))]
+        try:
+            with contextlib.redirect_stdout(o): ok = unica_gente.comando(script, l + ([f'quem={quem}'] if quem else []))
+        finally: c.estado.carrega, c.estado.grava = a, b
+        if not ok: raise AssertionError(f"ninguém pegou `{script}.py {' '.join(l)}`")
+        return o.getvalue().strip()
+
+    def vira(c, dias=1):
+        import unica_gente
+        for _ in range(dias): c.E['relogio']['dia'] += 1; quieto(unica_gente.virada, c.E)
+
+    def carga(c, bem, n): c.p.setdefault('carga', {})[bem] = n
+
+
+def _cenas_gente():
+    """{única: (onde, o que se arruma antes, as ordens)}: cada uma pela ordem que está no dado dela. A ordem é texto, ou uma função da cena"""
+    doente = lambda *qs: lambda c: c.poe(*[x for q in qs for x in (['pessoa', getattr(c, q), 'marca.u_doente', 'poe', dict(desde=1, dano=4)], ['pessoa', getattr(c, q), 'pv', 'soma', -4])])
+    fere = lambda **k: lambda c: c.fere(**k); nada = lambda c: None
+    trata = lambda w, **k: ('vila', fere(**k), lambda c: c.manda('magia_mundo', f'tratar {c.q} {w}'))
+    def junto(q):                                           # dá prata a quem tem de pagar
+        return lambda c: c.poe(['pessoa', c.q, 'moedas', 'soma', q])
+    def abate(c): import unica_gente; ef = unica_gente.abateu(c.E, c.eu, 'javali', 1, 2, c.estado.onde(c.E, c.eu), [c.eu, c.q]); ef and c.poe(*ef)
+    def mato(c): r = c.manda('mercado', f'palavra javali com={c.q}'); abate(c); c.poe(['pessoa', c.q, 'moedas', 'soma', 90]); return r + c.manda('mercado', 'palavra entrega')
+    def quente(c): import mercado; return c.manda('mercado', f'quente {c.peca()}')
+    def rei(c): import caixa; quieto(unica.usa, c.E, c.eu, 'encomenda_rei'); return str(quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'))
+    def brecha(c):
+        import caixa
+        caixa.nova(c.E, c.q, '10 de prata', c.E['relogio']['dia'] + 5, dict(a='dá', b='nega'), dict(a=[['pessoa', c.eu, 'moedas', 'soma', -10], ['pessoa', c.q, 'moedas', 'soma', 10]], b=[['pessoa', c.q, 'memoria', 'junta', dict(dia=1, de=c.eu, o_que='negou', peso=-2)]]), 'b')
+        return c.manda('caixa', f"brecha {list(c.E['mundo']['caixa'])[-1]} b")
+    def casaco(c): import unica_gente; r = unica_gente._falha(c.E, c.eu, [['pessoa', c.q, 'pv', 'soma', -1]], 'viram ele', [c.q]); return r + c.manda('manha', 'casaco larga=prata')
+    def clique(c):
+        import masmorra, unica_gente
+        for s in range(8):                                  # até o dado passar (é a armadilha que já disparou)
+            E2 = copy.deepcopy(c.E); E2['relogio']['semente'] = f"{E2['relogio']['semente']}{s}"; L = []; quieto(masmorra._dispara, E2, c.eu, c.d['sala'], 0, [c.eu], L); t = ' '.join(L)
+            if (E2['gente'][c.eu]['marca'].get('u_arma_guardada') or 'Clique' in t): c.E = E2; return t
+        return t
+    def moita(c): c.p['marca']['viagem'].update(fase='encontro', encontro=dict(tipo='bicho', especie='lobo', n=2, viu='nós'))
+    def orvalho(c): import unica_gente; ef = unica_gente.colheu(c.E, c.eu, 'erva:0', 4); ef and c.poe(*ef)
+    def luva(c): c.tranca()
+    def miuda(w): return lambda c: c.manda('fala', f'conta {c.q} medio {w}') + c.manda('fala', ['pede', c.q, 'medio', 'um lugar na carroça', w])
+    def bolsa(c): c.q = min((q for q in c.todos if c.E['gente'][q].get('papel') not in ('senhor', 'nobre', 'capitão')), key=lambda q: c.E['gente'][q]['moedas'])
+    def runa(c): i = c.peca(cat=3, encantos=[dict(feitico='seta', grau=1)], teto_efeitos=6); return c.manda('encanto', ['mae', i, 'Aurora'])
+    def nome(c): i = c.peca(cat=2, dur=[9, 20]); r = c.manda('encanto', f'nomeia {i}'); c.vira(); return r + c.manda('encanto', f'nomeia {i} solta')
+    def decalque(c): i = next(i for i, x in c.E['itens']['itens'].items() if x['tipo'] == 'arma' and x.get('dono') in c.todos and x.get('uso')); c.E['itens']['itens'][i]['encantos'] = [dict(feitico='seta', grau=1)]; return c.manda('encanto', f'decalque {i}')
+    def esmola(c): import mercado; c.carga('pano', 20); quieto(mercado.vender, c.E, c.eu, 'pano', 15); return c.manda('mercado', 'esmola')
+    def papel(c): import unica_gente, mercado; c.carga('metal:0', 30); l = next(y for _, y in unica_gente._perto(c.E, c.estado.onde(c.E, c.eu)) if mercado.tem_mercado(c.E, y)); return c.manda('mercado', f'vender metal:0 6 papel={l}')
+    def caderno(c): return c.manda('fala', ['caderno', c.q, 'trazer a corda', 'dias=3'])
+    def gemea(c): r = c.manda('encanto', f'gemea {c.q}'); return r + c.manda('encanto', f'aperta {c.eu} volta', quem=c.q)
+    def bando(c): c.d.update(fase='encontro', encontro=dict(viu='grupo', sala=c.d['sala'], n={'lobo': 2}, chefe=None))
+    def sangue(c): c.carga('pano', 5); c.poe(['pessoa', c.q, 'moedas', 'soma', 90]); return c.manda('mercado', f'vender pano 5 sangue com={c.q}')
+    def confissao(c): r = c.manda('fala', f'confissao {c.q}'); return r
+    def morto(c): c.poe(['pessoa', c.q, 'estado', 'poe', 'morto'])
+    def nua(c): c.poe(*[['item', i, 'uso', 'poe', None] for i, x in c.E['itens']['itens'].items() if x.get('dono') == c.eu and x.get('uso')])
+    def leilao(c): i = c.peca(); c.poe(*[['pessoa', q, 'moedas', 'soma', 300] for q in c.todos[:4]]); return c.manda('mercado', f'leilao {i}')
+    def aldeia(c):                                          # (a Recebida) onde não há loja: a aldeia e o posto
+        E = c.E; l = next(i for i, x in E['lugares'].items() if x.get('tipo') in ('aldeia', 'posto') and sum(q['lugar'] == i and q['estado'] == 'vivo' for q in E['gente'].values()) >= 2); c.poe(['pessoa', c.eu, 'lugar', 'poe', l]); c._gente(); c.carga('comida', 30); c.poe(['estoque', l, 'prata', 'soma', -int(E['lugares'][l]['estoque'].get('prata', 0))], *[['pessoa', q, 'moedas', 'soma', 40] for q in c.todos])
+    def telhado(c): return c.manda('manha', f'telhado {c.q}')
+    return {
+        'sono_pedra': ('vila', lambda c: c.poe(['pessoa', c.eu, 'marca.u_sanha', 'poe', dict(dia=1)], ['pessoa', c.eu, 'pv', 'soma', -40], ['pessoa', c.eu, 'cansaco', 'soma', 6]), lambda c: c.manda('ato', 'dormir 3 pedra')),
+        'brecha': ('vila', nada, brecha), 'sinete': ('vila', nada, lambda c: c.manda('oficio', f'sela {c.peca(cat=2)}')), 'encomenda_rei': ('vila', nada, rei), 'marca_mae': ('vila', nada, runa), 'nome_fica': ('vila', nada, nome),
+        'desafio': ('vila', nada, lambda c: c.manda('classe', f'desafio {c.q}')), 'jura_prende': ('vila', nada, lambda c: c.manda('fala', ['jura', c.q, 'quem matou?'])), 'mortos_falam': ('vila', morto, lambda c: c.manda('magia_mundo', 'ouvir')),
+        'dois_pesos': ('vila', lambda c: c.carga('pano', 5), lambda c: c.manda('mercado', 'vender pano 5 peso=dois')), 'quanto_te_pagam': ('vila', bolsa, lambda c: c.manda('fala', f'compra {c.q}')), 'mao_firme_p': trata('reino', grave=True),
+        'o_clique': ('masmorra', lambda c: c.armadilha('lâmina'), clique), 'runa_pele': ('vila', nada, lambda c: c.manda('encanto', f'pele {c.q} seta')), 'golpe_peste': ('vila', doente('q', 'q2'), lambda c: c.manda('magia_mundo', f'tratar {c.q},{c.q2} peste')),
+        'pedra_conta': ('masmorra', nada, lambda c: c.manda('masmorra', f'escutar {c.sala} pedra')), 'ja_tive': ('vila', doente('q'), lambda c: c.manda('cura', f'doente {c.q}')), 'outra_cara': ('vila', nada, miuda('cara=Zé')),
+        'ferro_contou': ('vila', nada, lambda c: c.manda('itens', f'escuta {c.peca(cat=2)}')), 'bebe_do_meu': ('vila', lambda c: c.poe(['pessoa', c.q, 'pv', 'soma', -60]), lambda c: c.manda('magia_mundo', f'tratar {c.q} sangue')),
+        'risco_giz': ('vila', nada, lambda c: c.manda('encanto', f'giz {c.usa_arma()} brasa')), 'emplastro_mascado': ('vila', fere(pv=30), lambda c: c.manda('cura', f'emplastro {c.q}')), 'fiado': ('vila', nada, lambda c: c.manda('mercado', 'comprar comida 5 fiado')),
+        'mal_em_mim': ('vila', fere(), lambda c: c.manda('magia_mundo', f'mal {c.q}')), 'casaco_vazio': ('vila', nada, casaco), 'costura_em_pe': ('vila', fere(grave=True), lambda c: c.manda('cura', f'costura {c.q}')), 'quem_da_mais': ('vila', nada, leilao),
+        'palavra_na_boca': ('vila', nada, lambda c: c.manda('magia_mundo', 'guarda seta')), 'bolso_falso': ('vila', nada, lambda c: c.manda('oficio', f"bolso {c.peca('armadura', material='couro')} guarda=prata:20")), 'ja_estava_atras': ('masmorra', bando, lambda c: c.manda('manha', 'atras')),
+        'nome_no_caderno': ('vila', nada, caderno), 'vendido_quente': ('vila', nada, quente), 'tala_de_ferro': trata('tala', grave=True), 'chave_um_dente': ('masmorra', luva, lambda c: c.manda('manha', f'chave {c.sala}') + (c.luz() or '') + c.manda('masmorra', f'abrir {c.sala} dente')),
+        'medida_do_fregues': ('vila', junto(4000), lambda c: c.manda('mercado', f"medida {c.peca('armadura', cat=2)} para={c.q}")), 'segunda_pele': trata('pele', grave=True), 'sola_virada': ('masmorra', nada, lambda c: c.manda('manha', f'sola com={c.q}')),
+        'luva_sem_mao': ('masmorra', luva, lambda c: c.manda('manha', f'luva {c.sala}')), 'vendido_no_mato': ('vila', nada, mato), 'banha_de_caca': ('vila', abate, lambda c: c.manda('caca', 'banha')), 'cova_de_lobo': ('estrada', nada, lambda c: c.manda('viagem', 'acampa 4 cova')),
+        'ainda_com_orvalho': ('vila', orvalho, lambda c: c.manda('mercado', 'vender erva:0 2 orvalho')), 'virar_moita': ('só', moita, lambda c: c.manda('manha', 'moita')), 'paga_quando_sarar': trata('sem_cobrar', grave=True),
+        'gole_de_prova': ('vila', nada, lambda c: c.manda('mercado', 'vender cura:0 5 prova')), 'letra_miuda': ('vila', nada, miuda('miuda')), 'ler_o_bolso': ('vila', nada, lambda c: c.manda('fala', f'le {c.q}')), 'moeda_de_esmola': ('vila', nada, esmola),
+        'assinado_em_sangue': ('vila', nada, sangue), 'meia_dose': ('vila', lambda c: c.poe(['pessoa', c.eu, 'pv', 'soma', -40], ['pessoa', c.q, 'pv', 'soma', -40]), lambda c: c.manda('alquimia', f'beber cura:0 com={c.q} meia')), 'ponto_escrito': trata('ponto', grave=True),
+        'sono_no_pano': ('vila', nada, lambda c: c.manda('manha', f'pano {c.q}')), 'febre_na_pedra': ('vila', lambda c: (c.fere(grave=True), c.poe(['pessoa', c.q, 'marca.enjoo', 'poe', dict(ate=99)])), lambda c: c.manda('magia_mundo', f'tratar {c.q} pedra')), 'vela_pelo_doente': ('vila', fere(grave=True), lambda c: c.manda('magia_mundo', f'vela {c.q}')),
+        'cama_de_musgo': ('estrada', fere(grave=True), lambda c: c.manda('viagem', f'acampa 4 musgo={c.q}')), 'ferida_repartida': ('vila', fere(grave=True), lambda c: c.manda('magia_mundo', f'reparte {c.q} com={c.eu}')), 'copo_batizado': ('vila', nada, lambda c: c.manda('manha', f'copo {c.q}')),
+        'frasco_de_centelha': ('vila', lambda c: c.p.update(mana=max(0, c.estado.mana_max(c.p) - 6)), lambda c: c.manda('alquimia', 'centelha') + c.manda('alquimia', 'beber centelha')), 'cegar_a_runa': ('masmorra', lambda c: c.armadilha('runa', achada=1), lambda c: c.manda('manha', 'cega')),
+        'pedra_de_tropeco': ('vila', nada, lambda c: c.manda('encanto', 'tropeco seta')), 'porta_esquecida': ('masmorra', luva, lambda c: c.manda('manha', f'esquece {c.sala}')), 'pecado_contado': ('vila', nada, confissao),
+        'sombra_alugada': ('masmorra', nada, lambda c: c.manda('manha', f'sombra {c.sala}')), 'porta_abaixo': ('masmorra', luva, lambda c: c.manda('masmorra', f'abrir {c.sala} marreta')), 'olha_a_freguesia': ('vila', nada, lambda c: c.manda('fala', 'feira')), 'papel_prata': ('vila', nada, papel),
+        'faixa_vespera': ('vila', nada, lambda c: c.manda('habilidade', f'faixa {c.q}')), 'caldo_grosso': ('vila', nada, lambda c: c.manda('habilidade', f'caldo {c.q}')), 'pedra_gemea': ('vila', nada, gemea), 'santo_de_pau': ('vila', nada, lambda c: c.manda('encanto', f'santo {c.q}')),
+        'pelo_telhado': ('vila', nada, telhado), 'um_pelo_outro': ('vila', nua, lambda c: c.manda('manha', ['troca', 'a carta', 'em', c.q])), 'fala_no_adro': ('vila', nada, lambda c: c.manda('fala', 'adro')),
+        'lamparina_acesa': ('masmorra', nada, lambda c: c.manda('masmorra', 'descansar 2 vela')), 'porta_em_porta': ('vila', aldeia, lambda c: c.manda('mercado', 'porta comida 10')), 'cadeira_da_cama': ('vila', fere(grave=True), lambda c: c.manda('habilidade', f'cadeira {c.q}')),
+        'decalque': ('vila', nada, decalque)}
+
+
+SO_DESDE = {'costura_em_pe': 1}      # (a Costura em Pé da Recebida é só da luta: o texto dela o diz)
+SERVE_SEM = ('ja_tive', 'o_clique')      # a febre qualquer mão de cura trata (a única rola dois dados), e a armadilha dispara em qualquer um: sem a única a ordem acontece, e nada dela entra
+
+
+def _foto(c): return json.dumps([c.E['gente'], c.E['itens'], c.E['mundo'], c.E['lugares']], sort_keys=True, default=str)
+
+
+def _bolso(c): p = c.p; return json.dumps([p['corpo'], p.get('mana'), {a: v for a, v in (p.get('marca') or {}).items() if a == 'unicas' or a.startswith('u_')}], sort_keys=True)      # o que a única gasta e o que ela deixa
+
+
+def _so_dela():
+    """as únicas ativas da gente que têm função fora da luta (as que são só da luta provam-se com a luta)"""
+    unica._dominios(); return [k for k, o in U.HABS.items() if o['dominio'] in DOM_GENTE and o['quando'] != 'passiva' and unica.feita(k, 'fora')]
+
+
+def cu10(n):
+    """cada ordem, nos três degraus: faz (um evento, pelo menos), paga, e não faz prata; quem não a tem recebe a recusa, e nada muda"""
+    import mercado
+    C = _cenas_gente(); ks = _so_dela(); ruins = [f'{k}: sem cena na prova' for k in ks if k not in C]; feitas = 0; recusou = 0; graus = (0, 1, 2) if n >= 100 else (0, 2)
+    with rascunho():
+        for k in ks:
+            if k not in C: continue
+            onde, arruma, ordem = C[k]; ok = 0
+            for g in graus:
+                if g < SO_DESDE.get(k, 0): ok += 1; continue
+                try:
+                    c = _Cena(k, g, onde); arruma(c); c.nasceu = 0; prata = mercado.prata_do_mundo(c.E); antes = _foto(c); t = ordem(c)
+                    dep = mercado.prata_do_mundo(c.E) - c.nasceu; usou = _foto(c) != antes
+                    if dep > prata: ruins.append(f'{k} na {U.GRAUS[g]}: nasceu prata ({prata} → {dep})')
+                    elif not t or not usou: ruins.append(f'{k} na {U.GRAUS[g]}: {"nada mudou no mundo" if t else "não disse nada"}')
+                    else: ok += 1
+                except SystemExit as e: ruins.append(f'{k} na {U.GRAUS[g]}: RECUSOU ({str(e)[:110]})')
+                except Exception as e: ruins.append(f'{k} na {U.GRAUS[g]}: {type(e).__name__} {str(e)[:110]}')
+            feitas += ok == len(graus)
+            try:                                            # quem não a tem
+                c = _Cena(k, 0, onde); arruma(c); P = c.E['gente'][c.eu]['classe']; P['P'] = [y for y in P['P'] if y != k]; P['chave'] = 'malhador'; P['P'] = []; P['ps'] = []; antes = _bolso(c); ordem(c); u = c.p.get('marca') or {}
+                if k not in SERVE_SEM or any(y.startswith(k) for y in u.get('unicas') or {}) or u.get('u_arma_guardada'): ruins.append(f'{k}: quem não a tem a usou')
+                else: recusou += 1
+            except SystemExit as e: recusou += 1; _bolso(c) == antes or ruins.append(f'{k}: a recusa mudou a pessoa')
+            except Exception as e: ruins.append(f'{k}, sem ela: {type(e).__name__} {str(e)[:90]}')
+    return [('CU10 AS ORDENS DA GENTE: cada única de fala, preço, cura, manha, estudo e magia funciona pela ordem dela, nos três degraus, sem fazer prata; e recusa quem não a tem sem mudar nada', f'{feitas} de {len(ks)} em {len(graus)} degraus; {recusou} recusas limpas' + (f"; RUINS {len(ruins)}: {' · '.join(ruins[:6])}" if ruins else ''), not ruins)]
+
+
+# ---------- CU11 A ESTAÇÃO DA PRATA ----------
+ESTACAO = 91
+def _oferta(c, dia, o_que):
+    """o que o ofício dele põe na mão naquele dia: a peça do ferreiro (uma Comum a cada 4 dias, a cada 12 uma Incomum), a erva da colheita (4, dia sim, dia não), a caça (um javali a cada 4), as doses (6 por semana), o pano (12 por semana; na `gaveta`, com a loja sem prata)"""
+    if o_que == 'peça': 
+        if dia % 4: return None
+        t = ('arma', 'armadura', 'escudo', 'arma')[dia // 4 % 4]; I = c.E['itens']['itens']; fs = sorted({(x.get('familia'), x.get('material')) for x in I.values() if x['tipo'] == t and x['cat'] <= 1}, key=str); f, m = fs[dia // 4 % len(fs)]      # (o ferreiro que varia: a loja paga menos pela igual)
+        return c.peca(t, familia=f, material=m, nome=f'{f or t} de {m}', cat=1 if dia % 12 == 0 else 0, historia=[f"Dia {c.E['relogio']['dia']}: forjada"])
+    bem, n, cada = dict(erva=('erva:0', 4, 2), caça=('couro:0', 2, 4), dose=('cura:0', 6, 7), pano=('pano', 12, 7), gaveta=('pano', 12, 7))[o_que]
+    for x in list(c.p['carga']): c.p['carga'][x] = 9 if x == 'remédio' else 0
+    if dia % cada: return None
+    if o_que == 'caça': c.carga('comida', 6)
+    if o_que == 'gaveta': l = c.p['lugar']; c.poe(['estoque', l, 'prata', 'soma', -int(c.E['lugares'][l]['estoque'].get('prata', 0))])      # a loja quer o pano e não tem prata
+    c.carga(bem, n); return bem
+
+
+def _vende_tudo(c, o_que, x):
+    import mercado
+    if o_que == 'peça': quieto(mercado.vender_peca, c.E, c.eu, x); return
+    for bem in list(c.p['carga']):
+        n = int(c.p['carga'].get(bem) or 0)
+        if n and bem != 'remédio': quieto(mercado.vender, c.E, c.eu, bem, n)
+
+
+def _politica():
+    """{única: (o que ele faz para viver, como a usa quando pode)}: a política de quem quer a prata: usa sempre que o limite deixa, e vende o resto como todo mundo"""
+    import mercado
+    def quente(c, x): c.manda('mercado', f'quente {x}')
+    def selo(c, x): c.manda('oficio', f'sela {x}'); quieto(mercado.vender_peca, c.E, c.eu, x)
+    def medida(c, x): q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas'] if c.E['gente'][q]['estado'] == 'vivo' else -1); c.manda('mercado', f'medida {x} para={q}')
+    def le(c, x):
+        import fala
+        m = fala.mercador(c.E, c.p['lugar']); m and c.manda('fala', f'le {m}'); quieto(mercado.vender_peca, c.E, c.eu, x)
+    def orvalho(c, x): import unica_gente; ef = unica_gente.colheu(c.E, c.eu, 'erva:0', 4); ef and c.poe(*ef); c.manda('mercado', f"vender erva:0 {min(4, (3, 5, 8)[c.g])} orvalho")
+    def mato(c, x):
+        import unica_gente
+        q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas']); c.manda('mercado', f'palavra javali com={q}'); ef = unica_gente.abateu(c.E, c.eu, 'javali', 1, 2, c.estado.onde(c.E, c.eu), [c.eu]); ef and c.poe(*ef); c.manda('mercado', 'palavra entrega')
+    def sangue(c, x): q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas']); c.manda('mercado', f'vender pano 12 sangue com={q}')
+    def papel(c, x):
+        import unica_gente
+        m = c.p['marca'].get('u_papel')
+        if m: l0 = c.p['lugar']; c.poe(['pessoa', c.eu, 'lugar', 'poe', m['lugar']]); c.manda('mercado', 'recebe'); c.poe(['pessoa', c.eu, 'lugar', 'poe', l0])      # vai receber lá, e volta (a viagem não se conta: é o melhor caso)
+        l = next(y for _, y in unica_gente._perto(c.E, c.p['lugar']) if mercado.tem_mercado(c.E, y)); c.manda('mercado', f'vender pano 12 papel={l}'); c.papel = l
+    def esmola(c, x): _vende_tudo(c, 'pano', x); c.manda('mercado', 'esmola')
+    def rei(c, x):
+        import caixa
+        quieto(unica.usa, c.E, c.eu, 'encomenda_rei'); quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]; i = c.peca(m['tipo'], m['cat'], familia=m['familia']) if m.get('familia') else c.peca(m['tipo'], m['cat'])
+        l0 = c.p['lugar']; c.rei = mercado.valor(c.E['itens']['itens'][i]) * mercado.parte_peca_de(c.E, c.eu, c.E['itens']['itens'][i]); c.poe(['pessoa', c.eu, 'lugar', 'poe', m['lugar']]); c.manda('oficio', f'entrega {i}'); c.poe(['pessoa', c.eu, 'lugar', 'poe', l0])
+    return {'quem_da_mais': ('peça', lambda c, x: c.manda('mercado', f'leilao {x}')), 'vendido_quente': ('peça', quente), 'sinete': ('peça', selo), 'medida_do_fregues': ('peça', medida), 'ler_o_bolso': ('peça', le), 'boca_de_praca': ('peça', None),
+            'ainda_com_orvalho': ('erva', orvalho), 'vendido_no_mato': ('caça', mato), 'gole_de_prova': ('dose', lambda c, x: c.manda('mercado', 'vender cura:0 5 prova')), 'dois_pesos': ('pano', lambda c, x: c.manda('mercado', 'vender pano 12 peso=dois')),
+            'porta_em_porta': ('gaveta', lambda c, x: c.manda('mercado', 'porta pano 12')), 'papel_prata': ('gaveta', papel), 'assinado_em_sangue': ('pano', sangue), 'moeda_de_esmola': ('pano', esmola), 'encomenda_rei': ('peça', rei)}
+
+
+def _estacao_de(k, g, o_que, usa):
+    """91 dias no mesmo lugar, com o mundo andando: quanta prata ele fez. `usa` None: vende como todo mundo → (a prata, os usos, quanto ainda lhe devem)"""
+    import ato, mercado
+    c = _Cena(k, g); c.rei = 0
+    if usa is None and k != 'boca_de_praca' or usa == 'nada': c.p['classe'].update(chave='malhador', P=[], ps=[])
+    c.p['moedas'] = 5000; c.nasceu = 0; usos = 0; rei = 0
+    for dia in range(ESTACAO):
+        x = _oferta(c, dia, o_que)
+        if x and callable(usa):
+            foto = copy.deepcopy(c.E)
+            try: usa(c, x); usos += 1; rei += c.rei; c.rei = 0
+            except SystemExit: c.E = foto                   # não pode hoje (o limite, a bolsa vazia, o trato aberto): vende como todo mundo
+        if x: 
+            if o_que != 'peça' or c.E['itens']['itens'].get(x, {}).get('dono') == c.eu:
+                try: _vende_tudo(c, o_que, x)
+                except SystemExit: pass                     # a gaveta vazia: a peça fica
+        c.p['corpo'].update({m: 0 for m in c.p['corpo']}); quieto(ato.passa, c.E, c.eu, 6, 'esperar', esforco='leve')
+        if c.p['pv'] < 1: break
+    dev = sum(y.get('prata', 0) for m in ('u_papel', 'u_sangue') for y in ((c.p['marca'].get(m) or {}).get('L') or ([c.p['marca'][m]] if c.p['marca'].get(m) else [])) if isinstance(y, dict))
+    return c.p['moedas'] - 5000 - c.nasceu - rei, usos, dev
+
+
+def cu11(n, so=None):
+    """a prata a mais que cada única de preço dá numa estação, contra o mesmo homem que vende o mesmo à loja: o teto é a paga de quem trabalha a estação inteira (o aprendiz, o oficial, o mestre: um por degrau)"""
+    import tabelas_mundo as M
+    P = _politica(); linhas = []; ruins = []; base = {}; graus = (0, 1, 2) if n >= 300 else (0, 2); teto = [M.SALARIO[x] * M.JORNADA * ESTACAO for x in ('aprendiz', 'oficial', 'mestre')]
+    with rascunho():
+        for k, (o_que, usa) in P.items():
+            if so and k not in so: continue
+            v = []
+            for g in graus:
+                if o_que not in base: base[o_que] = _estacao_de('fiado', 0, o_que, 'nada')[0]
+                x, u, dev = _estacao_de(k, g, o_que, usa); mais = x + dev - base[o_que]; v.append(mais)
+                if mais > teto[g]: ruins.append(f'{k} na {U.GRAUS[g]}: {mais:+d} (o teto é {teto[g]})')
+            if v[-1] < 0: ruins.append(f'{k} na {U.GRAUS[graus[-1]]} dá prejuízo: {v[-1]:+d}')
+            linhas.append(f"{k} {' / '.join(f'{x:+d}' for x in v)}")
+    return [(f'CU11 A ESTAÇÃO DA PRATA: 91 dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha a estação ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma, na Plena, dá prejuízo',
+             f"a prata a mais, em {len(graus)} degraus (vendendo à loja: {', '.join(f'{a} {b}' for a, b in base.items())}): {'; '.join(linhas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+
+
+# ---------- CU12 A DÍVIDA COBRA ----------
+def _opina_de(c, q): import gente; return gente.opiniao(c.E, q, c.eu)[0]
+
+
+def cu12(n):
+    """a palavra tem dia, alguém que se lembra, e cobra sozinha na virada; e a MESA diz o que se deve, e até quando"""
+    import unica_gente, mercado
+    casos = []; mesa = lambda c: ' '.join(quieto(unica_gente.voce, c.E))
+    def caso(nome, *passos): casos.append((nome, [k for k, v in passos if not v]))
+    with rascunho():
+        for g in (0, 2):
+            c = _Cena('fiado', g); quieto(c.manda, 'mercado', 'comprar comida 5 fiado'); x = c.p['marca']['u_deve']['L'][0]; d = f"Dia {x['ate']}"; m = x['com']; na_mesa = d in mesa(c); a = _opina_de(c, m); c.vira(x['ate'] - c.E['relogio']['dia']); antes = c.p['marca']['u_deve']['L'][0]['vencida']
+            c.vira(); y = c.p['marca']['u_deve']['L'][0]; fechada = recusa(mercado.comprar, c.E, c.eu, 'comida', 1); noticia = any('fiado' in str(z) for z in (c.E['mundo'].get('noticias') or {}).values()) if isinstance(c.E['mundo'].get('noticias'), dict) else 'fiado' in json.dumps(c.E['mundo'].get('noticias'), default=str)
+            caiu = _opina_de(c, m) < a; tem = c.p['moedas']; c.manda('mercado', 'pagar'); caso(f'o Fiado na {U.GRAUS[g]}', ('a mesa', na_mesa), ('não cobra antes', not antes), ('vence', y['vencida']), ('a loja fecha', fechada), ('a opinião cai', caiu), ('a notícia corre', noticia), ('paga e abre', c.p['moedas'] == tem - x['prata'] and recusa(mercado.comprar, c.E, c.eu, 'comida', 1) is None))
+        c = _Cena('nome_no_caderno', 2); c.manda('fala', ['caderno', c.q, 'trazer a corda', 'dias=3']); na_mesa = 'Dia 4' in mesa(c); quem = unica_gente._moradores(c.E, c.E['gente'][c.q]['lugar'], (c.q,))[:3]; import gente; a = [gente.opiniao(c.E, z, c.q)[0] for z in quem]; c.vira(4); so = 'cumpriu ou quebrou' in ' '.join(quieto(unica_gente.so_mestre, c.E)); c.vira(8)
+        caso('o Nome no Caderno', ('a mesa', na_mesa), ('o Mestre é perguntado', so), ('cobra sozinho', not c.p['marca'].get('u_caderno')), ('os que souberam lembram', all(gente.opiniao(c.E, z, c.q)[0] < b for z, b in zip(quem, a))))
+        paga = calote = 0
+        for s in range(12):
+            c = _Cena('assinado_em_sangue', 0); c.E['relogio']['semente'] = f'{s}'; c.carga('pano', 5); c.poe(['pessoa', c.q, 'moedas', 'soma', 90]); c.manda('mercado', f'vender pano 5 sangue com={c.q}'); m = c.p['marca']['u_sangue']['L'][0]; na_mesa = f"Dia {m['ate']}" in mesa(c); tem = c.p['moedas']; c.vira(m['ate'] - 1)
+            ok = not c.p['marca'].get('u_sangue'); mal = bool(c.E['gente'][c.q].get('maldicoes')); paga += c.p['moedas'] == tem + m['prata'] and not mal; calote += c.p['moedas'] == tem and mal
+            if not (na_mesa and ok): break
+        caso('o Contrato em Sangue', ('a mesa', na_mesa), ('fecha no dia', ok), ('paga, ou acorda com a praga', paga + calote == 12), ('paga quase sempre', paga >= 6))
+        c = _Cena('encomenda_rei', 2); import caixa; quieto(unica.usa, c.E, c.eu, 'encomenda_rei'); quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]; na_mesa = f"Dia {m['ate']}" in mesa(c); f0 = c.p.get('fama', 0); a = _opina_de(c, m['de']); c.vira(m['ate'])
+        caso('a Encomenda do Rei', ('a mesa', na_mesa), ('vence', not c.p['marca'].get('u_obra')), ('o senhor lembra', _opina_de(c, m['de']) < a))
+        c = _Cena('vendido_no_mato', 1); c.manda('mercado', f'palavra javali com={c.q}'); m = c.p['marca']['u_trato']; na_mesa = f"Dia {m['ate']}" in mesa(c); a = _opina_de(c, c.q); c.vira(m['ate']); caso('a caça prometida', ('a mesa', na_mesa), ('vence', not c.p['marca'].get('u_trato')), ('o freguês lembra', _opina_de(c, c.q) < a))
+        c = _Cena('papel_prata', 0); c.carga('metal:0', 30); l = next(y for _, y in unica_gente._perto(c.E, c.p['lugar']) if mercado.tem_mercado(c.E, y)); c.manda('mercado', f'vender metal:0 4 papel={l}'); m = c.p['marca']['u_papel']; na_mesa = f"Dia {m['ate']}" in mesa(c); c.vira(m['ate']); caso('o Papel que Vale Prata', ('a mesa', na_mesa), ('vence e é papel', not c.p['marca'].get('u_papel')))
+        c = _Cena('quanto_te_pagam', 2); c.q = min((q for q in c.todos if c.E['gente'][q].get('papel') not in ('senhor', 'nobre', 'capitão')), key=lambda q: c.E['gente'][q]['moedas']); c.manda('fala', f'compra {c.q}'); caso('o favor comprado', ('a mesa', 'lhe deve um favor' in mesa(c)))
+    ruins = [f"{k}: {', '.join(v)}" for k, v in casos if v]
+    return [('CU12 A DÍVIDA COBRA: a palavra tem dia, está na MESA, alguém se lembra, e na virada cobra sozinha (o fiado, o caderno, o contrato em sangue, a encomenda, a caça prometida, o papel, o favor)', f'{len(casos) - len(ruins)} de {len(casos)} casos' + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+
+
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]
