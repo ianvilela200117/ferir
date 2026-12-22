@@ -81,7 +81,9 @@ def _unica(classe):
         u = next((x for k in irmas for x in _TEXTOS if x.get('classe') == k and x.get('quando') != 'passiva'), None)
     else: u = (unica.da_classe(classe) or [None])[0]
     if not u: return '', ''
-    f = str(u.get('faz') or ''); f = f.split('. ')[0].rstrip('.')
+    fs = [x.rstrip('.') for x in str(u.get('faz') or '').split('. ')]; f = fs[0]      # a primeira frase; e a seguinte, se a primeira é curta demais para dizer o que ela faz (o que é da Firmada e da Plena fica para a mesa)
+    if len(f) < 80 and fs[1:] and not re.search(r'\bna (Firmada|Plena)\b', fs[1], re.I): f += '. ' + fs[1]
+    f = TB.no_degrau(f)
     return u['nome'], f + ('; tem também o uso dela na luta' if u.get('luta_extra') and u.get('quando') != 'passiva' and not str(u.get('ordem') or '').startswith('fazer') else '')
 
 
@@ -249,7 +251,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
     p = E['gente'][pid]
     return (f"{nome} nasceu {estado.em(E, lugar)}: {p['idade']} anos, do povo dos {TP.PLURAL[povo]}, {sobre}.\n"
             f"A build:\n" + '\n'.join('  ' + x for x in build_linhas(E, bd)) + "\n"
-            f"Atributos: {', '.join(f'{k} {v}' for k, v in p['atributos'].items())} · PV {p['pv']} · {p['moedas']} de prata.\n"
+            f"Atributos: {', '.join(f'{k} {v}' for k, v in p['atributos'].items())} · PV {p['pv']} · {p['moedas']} de prata" + (f' (a casa só tinha isso: o berço dava {prata})' if paga < prata else '') + '.\n'
             f"Família: {_familia_diz(E, lacos)}.\n"
             f"Inclinação: {inclinacao}" + (f" e {inclinacao2}" if inclinacao2 else '') + ". O talento e o dom foram rolados (ninguém sabe ainda o que tem: aparece fazendo).")
 

@@ -3,16 +3,17 @@ antes: "só há o ataque básico"). O contrato: projeto/etapa_310/DESENHO.md, se
 
 TRÊS BUILDS POR BERÇO, 33 ao todo. Cada uma: o nome; quem ele é; a arma (ou o foco) com que nasce e em que tem a mão de Iniciante; DUAS TÉCNICAS de luta que servem a ela; os
 feitiços, se é mágica; e UMA CLASSE Comum (Recebida), com a habilidade única dela. Tudo de presente: nada disso gasta ponto da árvore (marca.nascenca); as duas técnicas ocupam vaga
-(das 4 do nível 5), a da classe não. A primeira build de cada berço guarda a mão e as peças que o berço sempre deu: é a que vale para quem não diz a build.
+(das 4 do nível 5), a da classe não. A primeira build de cada berço guarda a mão e as peças que o berço sempre deu (a da botica troca a mão na coleta pela da adaga, para nascer sabendo usá-la): é a que vale para quem não diz a build.
 O que a build NÃO muda: os atributos do berço, o lugar, a família, a tradição (o Martelo do Altar é o único que abre uma: a fé, com o voto que ela pede).
 
   ma        a mão de Iniciante (None: a do berço). A soma é a do berço; a torre, que só tem uma mão, paga a segunda com um feitiço e com a prata
   pecas     as peças (None: as do berço); prata, carga, feiticos, tradicao: o mesmo
   tec       as duas técnicas: ('no', NÓ) o nó de degrau I da árvore (fica comprado, e abre o degrau II), ou (HABILIDADE) a técnica ou a Arte pequena; nascem no Aprendiz
   classe    a chave da classe Comum (tabelas_classes: a mão dela tem de fechar com `ma`)
-  luta      False: a build é de OFÍCIO (na luta perde de quem nasceu para ela, e a oferta o diz)
+  luta      False: a build é de OFÍCIO (na luta é a mais fraca das três do berço, e a oferta o diz)
   contra    a desvantagem da build, dita na oferta (a da classe vai ao lado, e sai da ficha dela)
 """
+import re
 GRAU = 1                    # as duas técnicas nascem no Aprendiz: o grau do nó de degrau I (tabelas_arvore.GRAU_DO_DEGRAU), para as duas valerem o mesmo
 
 _COURO = ('armadura', 'couro', 0, None, 'veste')
@@ -157,6 +158,11 @@ def na_luta(molde): return next(d for v, d in NA_LUTA if v == BERCO_LUTA[molde])
 FAIXA_LUTA = (50, 72)
 FAIXA_OFICIO = (30, 72)
 FAIXA_GUARDA = 75
+
+
+def no_degrau(t, g=0):
+    """o texto do catálogo das únicas escreve os três degraus juntos ("+2 / +3 / +4"): fica só o número do degrau g (0 Recebida, 1 Firmada, 2 Plena)"""
+    n = r'([+−-]?\d+(?:[.,]\d+)?%?)'; return re.sub(f'{n} / {n} / {n}', lambda m: m.group(max(0, min(2, g)) + 1), t)
 
 
 def tecs(b): return [_hab(x) for x in b['tec']]

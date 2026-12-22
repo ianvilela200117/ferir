@@ -232,8 +232,12 @@ def bn5(n):
         lo, hi = TB.FAIXA_LUTA if b.get('luta', True) else TB.FAIXA_OFICIO
         if not lo - d <= x <= hi + d: P.append(f"{b['nome']} {x:.0f}% contra o berço")
         if y > (max(TB.FAIXA_GUARDA, ge + 7) if m == 'nobre' else TB.FAIXA_GUARDA) + d: P.append(f"{b['nome']} {y:.0f}% contra o guarda")
+    vs = sorted(v for v, _ in TB.NA_LUTA) + [101]
+    for m in TB.BUILDS:                                     # a palavra da oferta ("na luta, começa ...") contra a medida
+        md = sum(y for a, _, _, _, y in M_ if a == m) / 3; v = TB.BERCO_LUTA[m]
+        if not v - 4 <= md <= vs[vs.index(v) + 1] + 4: P.append(f"{m}: a oferta diz \"{TB.na_luta(m).split(':')[0]}\", e a medida é {md:.0f}%")
     fora = [f"{b['nome']} {x:.1f}" for m, i, b, x, y in M_ if b.get('luta', True) and not TB.FAIXA_LUTA[0] <= x <= TB.FAIXA_LUTA[1]]; xs = sorted(M_, key=lambda z: z[3])
-    return (f'BN5 A MEDIDA: cada build contra o humano do mesmo berço, como ele nascia antes (sem técnica nem classe): de luta, de {TB.FAIXA_LUTA[0]} a {TB.FAIXA_LUTA[1]}%; de ofício, de {TB.FAIXA_OFICIO[0]} a {TB.FAIXA_OFICIO[1]}%; contra o guarda de antes, até {TB.FAIXA_GUARDA}% (a casa nobre, que com a espada Incomum já fazia {ge:.0f}%, até 7 a mais)',
+    return (f'BN5 A MEDIDA: cada build contra o humano do mesmo berço, como ele nascia antes (sem técnica nem classe): de luta, de {TB.FAIXA_LUTA[0]} a {TB.FAIXA_LUTA[1]}%; de ofício, de {TB.FAIXA_OFICIO[0]} a {TB.FAIXA_OFICIO[1]}%; contra o guarda de antes, até {TB.FAIXA_GUARDA}% (a casa nobre, que com a espada Incomum já fazia {ge:.0f}%, até 7 a mais); e a palavra da oferta sobre a força do berço é a da medida',
             f"{N} lutas por linha (± {d:.1f} de ruído): de {xs[0][3]:.0f}% ({xs[0][2]['nome']}) a {xs[-1][3]:.0f}% ({xs[-1][2]['nome']}), a média {sum(z[3] for z in M_) / len(M_):.0f}%" + (f"; dentro do ruído, mas fora do número seco: {', '.join(fora)}" if fora and not P else '') + (': FORA: ' + ' · '.join(P) if P else ''), not P)
 
 
@@ -274,10 +278,10 @@ def bn6(n):
 
 # ---------- BN7 reabrir a criação no save ----------
 def _luta_do_save(E, pid, b, r):
-    """o personagem luta uma luta (contra um lobo, e outra vez se ela acabar antes) mandando as duas técnicas: devolve as que usou de verdade e as que valem sozinhas e estavam acesas"""
+    """o personagem luta uma luta (contra um lobo, ou dois; e outra, se ela acabar antes de as duas saírem) mandando as duas técnicas: devolve as que usou de verdade e as que valem sozinhas e estavam acesas"""
     ts = TB.tecs(b); usou = set()
-    for _ in range(12):
-        fa = dict(estado.lutador(E, pid), controla=True); fa['nome'] = 'Prova'; S = luta.nova([fa], [dict(bichos.bicho('lobo'), nome='lobo 1'), dict(bichos.bicho('lobo'), nome='lobo 2')], 'longe', quieto=True); k = 0
+    for z in range(16):
+        fa = dict(estado.lutador(E, pid), controla=True); fa['nome'] = 'Prova'; S = luta.nova([fa], [dict(bichos.bicho('lobo'), nome=f'lobo {j + 1}') for j in range(2 if z % 4 == 3 else 1)], 'longe' if z % 2 else 'perto', quieto=True); k = 0
         while luta.corre(S, interativo=True) == 'parada' and k < 40:
             k += 1; f = luta.por_nome(S, 'Prova')
             if f['estado'] != 'pe': continue
@@ -301,15 +305,15 @@ def bn7(n):
         antes_mare = [b['molde'] for b in cria.bercos(E)]
         if not mare.vale(E):
             for tipo, ef, texto in quieto(mare.efeitos_entrada_magia, E): estado.aplica(E, tipo, ef, texto=texto)
-        n_ev = len(E.get('_novos') or []); st = json.dumps(E['relogio'], sort_keys=True); outras = [q['texto'] for q in E['turno']['perguntas'] if not q.get('cria')]
+        hora = lambda: json.dumps({k: v for k, v in E['relogio'].items() if k != 'eventos'}, sort_keys=True); st = hora(); outras = [q['texto'] for q in E['turno']['perguntas'] if not q.get('cria')]
         diz = quieto(cria.reabre, E); t = E['turno']['perguntas']; ns = [(q['n'], q.get('cria')) for q in t]
         if ns[:5] != list(enumerate(cria.CAMPOS, 1)): P.append(f'as perguntas não abriram de 1 a 5: {ns[:6]}')
         if [q['texto'] for q in t if not q.get('cria')] != outras: P.append('uma pergunta que não é da criação se perdeu')
-        if json.dumps(E['relogio'], sort_keys=True) != st or estado.valida(E): P.append('o relógio andou, ou o estado ficou torto')
+        if hora() != st or estado.valida(E): P.append('o relógio andou, ou o estado ficou torto')
         quieto(cria.reabre, E); ns2 = [(q['n'], q.get('cria')) for q in E['turno']['perguntas']]
         if ns2 != ns: P.append('reabrir duas vezes não dá no mesmo')
         estado.grava(E); E = estado.carrega(); proximo = 'eu' if 'eu' not in E['gente'] else next(f'eu_{i}' for i in range(2, 99) if f'eu_{i}' not in E['gente']); bs = [b['molde'] for b in cria.bercos(E)]
-        povos_ = list(TP.POVOS); combos = [(povos_[k % len(povos_)], k % len(bs), 'abc'[(k + k // 3) % 3]) for k in range(max(12, len(bs)))]; vistos = set()
+        povos_ = list(TP.POVOS); combos = [(povos_[k % len(povos_)], k % len(bs), 'abc'[(k + k // 3) % 3]) for k in range(max(12, len(bs)))]; vistos = set(); mesas = []
         for k, (povo, bi, qual) in enumerate(combos):
             F = copy.deepcopy(E); m = bs[bi]; cp, cb, ci = 'abcdef'[povos_.index(povo)], cria.LETRAS[bi], cria.LETRAS[k % 17]; cod = f'1{cp}.2{cb}.3{ci}.4{qual}' + (f'.5{cria.LETRAS[(k + 3) % 17]}' if povo == 'humano' else '')
             try:
@@ -322,7 +326,7 @@ def bn7(n):
             if estado.valida(F) or any(q.get('cria') for q in F['turno']['perguntas']): P.append(f'{cod}: o estado ficou torto, ou a pergunta ficou aberta')
             u = _luta_do_save(F, pid, b, r)
             if u != set(TB.tecs(b)): P.append(f"{cod} ({b['nome']}): na luta não saiu {set(TB.tecs(b)) - u}")
-            vistos.add((povo, m)); mesa = quieto(turno._mesa, F) if hasattr(turno, '_mesa') else ''
+            vistos.add((povo, m)); mesas.append(len(turno.mesa(F).encode()))
         F = copy.deepcopy(E); ds = cria._le_codigos(F, '1b.2a.3e'); quieto(cria.nasce, F, ds['povo'], ds['berco'], ds['inclinacao'], 'Prova', ds.get('inclinacao2'), ds.get('build')); p = F['gente'][estado.eu(F)]
         if p['marca']['nascenca']['build'] != TB.BUILDS[bs[0]][0]['chave'] or estado.valida(F): P.append('sem a build dita não nasceu a primeira do berço')
         quieto(estado.grava, F); G = estado.carrega()
@@ -330,7 +334,7 @@ def bn7(n):
     falta = {x for x in TP.POVOS} - {a for a, _ in vistos}, set(bs) - {b for _, b in vistos}
     if any(falta): P.append(f'faltou provar {falta}')
     return ('BN7 REABRIR A CRIAÇÃO NUMA CÓPIA DO SAVE: as perguntas de hoje na frente, de 1 a 5, e as outras depois; o relógio não anda; cada povo e cada berço, metade pelo `responde` e metade pelo código, nasce inteiro e usa as duas técnicas numa luta; sem a build dita, a primeira',
-            f"{len(combos)} combinações, {len({a for a, _ in vistos})} povos e {len({b for _, b in vistos})} berços (antes da Maré o save tinha {len(antes_mare)}); nasce como {proximo}; {len(outras)} outras perguntas guardadas" + (': ERRADO: ' + ' · '.join(P[:6]) if P else ''), not P)
+            f"{len(combos)} combinações, {len({a for a, _ in vistos})} povos e {len({b for _, b in vistos})} berços (antes da Maré o save tinha {len(antes_mare)}); nasce como {proximo}; {len(outras)} outras perguntas guardadas; a MESA de quem nasce: até {max(mesas or [0])} bytes" + (': ERRADO: ' + ' · '.join(P[:6]) if P else ''), not P)
 
 
 # ---------- BN8 os códigos ----------

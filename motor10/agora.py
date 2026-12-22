@@ -137,6 +137,25 @@ def _magia(S, f, al):
     return out
 
 
+def _da_ficha(S, f):
+    """a única pela ficha da luta (f['unicas'], DESENHO 10.2), enquanto o unica_luta não tem o `agora`: só a que o motor faz; a que não pode, com o porquê do unica.luta_pode"""
+    if not f.get('unicas'): return []
+    import unica, tabelas_unicas as U
+    al = _perto(S, f); out = []
+    for k, u in f['unicas'].items():
+        o = U.hab(k)
+        if not o or u.get('q') == 'passiva' or not unica.feita(k, 'luta'): continue
+        m = unica.luta_pode(S, f, k); nm, preco = _nm(o['nome']), str(o.get('preco') or ''); faz = o['faz']
+        if unica.onde_principal(k) != 'luta' and o.get('luta_extra'): nm2, _, faz = o['luta_extra'].partition(': '); nm, preco = (_nm(nm2), '') if faz else (nm, ''); faz = faz or nm2      # a que é de fora da luta tem nela um uso pequeno, com nome próprio
+        faz = TB.no_degrau(faz.split('. ')[0].rstrip('.'), u.get('g', 0)); faz = faz[:1].lower() + faz[1:]; preco = TB.no_degrau(preco, u.get('g', 0))
+        if u.get('q') == 'ativa' or u.get('pal') and not u.get('gat'):
+            od = next((x.strip().split(' (')[0] for x in str(o.get('ordem') or '').split(';') if x.strip().startswith('fazer ')), f"fazer {u['pal'][0]}" if u.get('pal') else '')
+            if al: od = od.replace('em ALVO e ALVO', f"em {al['nome']}").replace('em ALVO', f"em {al['nome']}").replace('casa N', f"casa {al['x']}")
+            out.append(dict(k=k, nome=nm, ordem=od, faz=faz, preco=preco, pode=not m, porque=_curto(m or '')))
+        else: out.append(dict(k=k, nome=nm, ordem='', faz=f"{nm} (só da classe; dispara sozinha): {faz}", preco='', pode=not m, porque=_curto(m or ''), pronta=True))
+    return out
+
+
 def _unicas(S, f):
     """O ENCAIXE DA ÚNICA (DESENHO 10): o unica_luta.agora(S, f), no molde do habilidade.artes_agora ({nome, ordem, preco, resta, pode, porque}, e `faz` se houver), ou linhas prontas"""
     try: import unica_luta
@@ -144,7 +163,8 @@ def _unicas(S, f):
         if x.name != 'unica_luta': raise
         return []
     fn = getattr(unica_luta, 'agora', None); out = []
-    for a in (fn(S, f) or []) if fn else []:
+    if not fn: return _da_ficha(S, f)
+    for a in fn(S, f) or []:
         if isinstance(a, str): out.append(dict(k='unica', nome='', ordem='', faz=a, preco='', pode=True, porque='', pronta=True)); continue
         out.append(dict(k=a.get('k', 'unica'), nome=_nm(a['nome']), ordem=a.get('ordem', ''), faz=a.get('faz', ''), preco=str(a.get('preco', '')) + (f", {'restam' if a['resta'] != 1 else 'resta'} {a['resta']}" if isinstance(a.get('resta'), int) else ''), pode=bool(a.get('pode', True)), porque=a.get('porque', ''), unica=True))
     return out

@@ -1,0 +1,118 @@
+# A BUILD DO NASCIMENTO E AS ORDENS DE AGORA (a etapa do Dia 310, a parte 7): o texto da regra, para a junção
+
+O jogador, Dia 310: "a habilidade devem ser de acordo com a build montada no nascimento" · "só há o ataque básico" · "Já viu um RPG sem habilidade?".
+O código está feito e provado (`tabelas_build.py`, `agora.py`, `cria.py`, `habilidade.py`, `provas_build.py`). Aqui: os textos novos do REGRAS (27.1, 27.2, 3.17, 29.6), as linhas velhas a trocar, as linhas do guia e a do diário.
+
+---
+
+## 1. OS TEXTOS NOVOS DO `REGRAS.md`
+
+### 27.1 A build do nascimento (entra no fim do capítulo 27)
+
+Quem nasce escolhe também **a build**: três por berço (a, b, c), 33 ao todo. A build diz a arma (ou o foco), **duas técnicas de luta** que servem a ela, os feitiços, se é mágica, e **uma classe Comum** (Recebida), com a habilidade única da classe.
+
+- **É presente, e tem conta.** As duas técnicas nascem no Aprendiz e não gastam ponto da árvore (`marca.nascenca = {build, nos, tec}`; `arvore.pontos` não conta esses nós). A que vem de um nó de degrau I deixa o nó comprado, e o degrau II do ramo já abre. As duas **ocupam vaga**: no nível 5, 2 das 4. A habilidade que a classe dá não ocupa, como sempre.
+- **O que a build não muda:** os atributos do berço, o lugar, a família, a tradição. A mão soma o que a do berço somava (4 pontos de Iniciante em dois caminhos, ou 2 num só), e o que se leva vale o que o berço dava, com no máximo uma peça Comum a mais (até 25 de prata de diferença): quem pede arma ou escudo a mais sai com menos prata. A prata continua saindo da casa: se o lugar não tem as moedas, nasce sem elas, e o texto do nascimento o diz.
+- **A primeira build de cada berço** é a do berço de sempre (a mão, as peças, os feitiços); só a da botica troca a mão na coleta pela da adaga, para nascer sabendo usar a arma. É ela que vale para quem não diz a build ("1a.2a.3e" continua valendo).
+- **A desvantagem é dita:** cada build traz na oferta o ponto fraco dela e a fraqueza da classe; o berço diz como começa na luta (forte, no meio, abaixo do meio, fraco), pela medida. Duas são **de ofício** (a Erva Ruim e a Faca e Frasco): na luta, a mais fraca das três do berço.
+
+Medido (600 lutas por linha, o humano de nível 5, o robô dos dois lados), contra o mesmo berço como nascia antes (a arma dele, sem técnica nem classe) e contra o guarda de antes:
+
+| Berço | Build | A arma | As duas técnicas | A classe | contra o berço de antes | contra o guarda de antes |
+| --- | --- | --- | --- | --- | --- | --- |
+| forja | a) **Quebra-Escudo** | martelo | Golpe de Quebra · Empurrão | Maceiro | 54% | 19% |
+|  | b) **Muralha** | martelo e escudo | Tranco de Luta (nó) · Pele de Ferro | Guarda-Linha | 61% | 34% |
+|  | c) **Ferreiro de Batalha** | malho, de duas mãos | Tranco de Luta (nó) · Giro do Malho | Malhador | 62% | 25% |
+| caça | a) **Tocaia** | arco, com uma adaga de reserva | Mira Firme (nó) · Pé de Lebre | Mateiro | 50% | 40% |
+|  | b) **Seta Ligeira** | arco, com uma adaga de reserva | Tiro Andando · Flecha de Brasa | Seteiro | 48% | 42% |
+|  | c) **Espera de Javali** | lança e escudo | Guarda de Ponta · Gancho | Curtidor | 51% | 43% |
+| guarda | a) **Muro de Espada** | espada e escudo, em malha | Corte Fundo (nó) · Riposta | Guarda-Linha | 57% | 58% |
+|  | b) **Alabarda da Ronda** | alabarda, de duas mãos, em malha e elmo | Guarda de Ponta · Estocada Longa | Lanceiro | 50% | 50% |
+|  | c) **Maça da Ronda** | maça e escudo, em malha | Guarda de Bigorna (nó) · Golpe de Quebra | Maceiro | 61% | 58% |
+| mercador | a) **Faca de Balcão** | adaga | Passo Fantasma · Corte de Brasa | Tropeiro | 50% | 6% |
+|  | b) **Espada de Escolta** | espada | Corte Fundo (nó) · Arco de Aço | Pelejador | 74% | 16% |
+|  | c) **Cobrador** | maça | Golpe de Quebra · Empurrão | Maceiro | 67% | 14% |
+| templo | a) **Mão que Fecha** | maça | Mão que Estanca (nó) · Guarda de Bigorna (nó) | Erveiro | 54% | 14% |
+|  | b) **Martelo do Altar** | maça e símbolo da fé | Golpe de Voto (nó) · Empurrão | Benzedor | 54% | 16% |
+|  | c) **Porta do Santuário** | lança e escudo | Manter à Distância (nó) · Guarda de Ponta | Guarda-Linha | 54% | 21% |
+| nobre | a) **Duelista da Casa** | espada Incomum (a da família) e escudo, em malha | Corte Fundo (nó) · Passo Fantasma | Pelejador | 53% | 87% |
+|  | b) **Montante da Casa** | montante Incomum (o da família), de duas mãos, em malha e elmo | Riposta · Passo Fantasma | Esgrimeiro | 50% | 90% |
+|  | c) **Lança de Torneio** | lança Incomum (a da família) e escudo, em malha | Manter à Distância (nó) · Estocada Longa | Lanceiro | 62% | 92% |
+| torre | a) **Voz da Torre** | cajado e magia | Mana Curta (nó) · Pé de Lebre | Conjurador | 57% | 51% |
+|  | b) **Riscador da Torre** | cajado e magia | Corrente (nó) · Pé de Lebre | Riscador | 56% | 51% |
+|  | c) **Lâmina e Faísca** | adaga e varinha | Corrente (nó) · Passo Fantasma | Guarda-Linha | 55% | 51% |
+| bruxa | a) **Sangue Pago** | talismã, magia e adaga | Rito de Veia (nó) · Mana Curta (nó) | Selador | 56% | 44% |
+|  | b) **Erva Ruim** (de ofício) | talismã, magia e adaga | Mana Curta (nó) · Pé de Lebre | Erveiro | 47% | 30% |
+|  | c) **Faca da Encruzilhada** | adaga e talismã | Rito de Veia (nó) · Passo Fantasma | Gumeiro | 50% | 41% |
+| druida | a) **Casca e Espinho** | cajado e magia | Guarda de Bigorna · Pé de Lebre | Silvano | 59% | 44% |
+|  | b) **Flecha do Ermo** | arco | Tiro Firme · Pé de Lebre | Seteiro | 58% | 30% |
+|  | c) **Mão de Folha** | cajado e magia | Mão que Estanca (nó) · Corrente | Erveiro | 52% | 47% |
+| botica | a) **Faca e Frasco** (de ofício) | adaga | Corte Fundo (nó) · Pé de Lebre | Destilador | 52% | 8% |
+|  | b) **Flecha de Botica** | arco, com uma adaga de reserva | Flecha de Brasa · Tiro Firme | Seteiro | 55% | 21% |
+|  | c) **Foice Curta** | adaga | Passo Fantasma · Pé de Lebre | Erveiro | 50% | 9% |
+| rua | a) **Faca de Beco** | adaga | Corte Fundo (nó) · Passo Fantasma | Esgueiro | 56% | 11% |
+|  | b) **Flecha do Telhado** | arco, com uma adaga de reserva | Tiro Andando · Tiro Firme | Seteiro | 69% | 37% |
+|  | c) **Duelista de Taverna** | espada | Teima · Passo Fantasma | Pelejador | 67% | 18% |
+
+As faixas, escritas antes de medir: contra o berço de antes, a de luta de 50 a 72%, a de ofício de 30 a 72%; contra o guarda de antes, até 75%. A última não servia para a casa nobre, que com a arma Incomum da família já vencia o guarda de antes em 86 a 90%: para ela a conta é "no máximo 7 pontos acima do que já fazia". O item segue decidindo: a build dá de 0 a 20 pontos no berço dela; a arma da família dá 40.
+
+### 27.2 As perguntas e a criação reaberta (entra depois da 27.1)
+
+- **As perguntas, hoje:** 1 o povo · 2 o berço · 3 a inclinação · 4 a build · 5 a segunda inclinação (só o humano). O nome vai por extenso. Cada código se lê **pela pergunta daquele número**, e não pela posição: "4b.3c.1b.2a" vale, "1a.2a.3e" vale (a primeira build do berço), e o caderno de antes da build (em que a 4 era a segunda inclinação) também se lê certo.
+- **De uma vez ou em duas:** a oferta (`cria.py ofertas`) já traz as três builds embaixo de cada berço, para responder tudo numa mensagem só. Se o jogador diz primeiro o berço, a pergunta 4 passa a mostrar, no caderno, só as três dele (`cria.py ofertas berco=LETRA` dá as mesmas três).
+- **`cria.py reabre`** (o mundo em curso em que o personagem morreu): ele deixa a cadeira do jogador, as perguntas da criação que estavam abertas saem, as de hoje se abrem de 1 a 5 e as outras perguntas do turno vêm depois, sem se perder. Nada rola, o relógio não anda. Com personagem vivo, recusa. O próximo nasce com o número seguinte (`eu_3`, no save do jogador).
+
+### 3.17 As ordens de agora (entra no fim do capítulo 3)
+
+A cada parada da luta, **depois do PAROU PORQUE**, o quadro mostra a quem o jogador comanda o que ele pode mandar fazer agora: uma linha por coisa (cada técnica, Arte, feitiço, poção, encanto e a única da classe), com **a ordem exata a escrever**, o que ela faz, o preço e o que resta. A que não pode sai como "não agora", com o porquê; as que não têm ordem (a Riposta, a Teima, o Pé de Lebre...) saem numa linha só, "valem sozinhas".
+
+- Só entra o que serve à arma na mão e à cena: a Mão que Estanca aparece quando há ferido ao alcance, o antídoto quando há veneno, a luz quando está escuro. Quem não traz nada disso, e quem o jogador não comanda, não ganha linha nenhuma.
+- **A ordem mostrada é sempre aceita:** cada uma é conferida pelo próprio `luta.ordem` numa cópia da luta. Ler o quadro não rola dado nem muda nada.
+- A Arte e o feitiço de alvo longe saem com "(longe: ele chega e faz)": a ordem fica de pé enquanto ele anda.
+- `fazer bigorna` e `fazer pé de lebre` (que não são ordens) respondem com a ordem certa: `atacar ALVO bigorna`, `recuar`.
+- O robô deixou de gastar a Arte pequena de área (o Giro do Malho, o Arco de Aço) num inimigo só: ela pede dois ao alcance, como o texto dela dizia (no duelo, valia 14 pontos a menos para quem a tinha).
+
+### 29.6, a linha "o mestre" da tabela (troca a `REGRAS.md:2938`)
+
+| o mestre | quem tem a habilidade no **Aprendiz** ou mais a ensina; ela nasce no Iniciante. **De graça**, a quem ele estima: a opinião 0 basta para a fraca, 1 para a normal, 3 para a forte (ou a quem lhe pediu pela fala e ganhou: a marca `ensino_aceito`, como antes). **Ou por prata:** sem essa estima, ele cobra o salário do dia dele por bloco, e só ensina dentro da jornada dele (2 blocos no dia); a prata só muda de mão. A quem ele quer mal (−3 ou menos), nem por prata. Os blocos de treino juntos: **6, 10 e 20** (a fraca, a normal, a forte): `habilidade.py ensina PID CHAVE [blocos=N]`, os dois no mesmo lugar, uma jornada de 2 blocos por vez, a conta em `marca.ensino`; ninguém vivo ensina um apelão | Mestre |
+
+E, na lista logo abaixo da tabela, uma linha nova:
+
+- **As que ninguém ensinava** (o Corte Fundo, o Golpe de Quebra, a Varrida, a Teima, o Brado) e as Artes pequenas têm agora a origem "mestre". A MESA diz numa linha, em "Você", quem ensina o quê no lugar ("Ensinam aqui: Ilane [ilane] o Corte Fundo (corte_fundo), de graça"): até 3 pessoas, 2 técnicas cada, só o que o personagem não tem e lhe serve.
+
+---
+
+## 2. AS LINHAS VELHAS A TROCAR
+
+- `REGRAS.md:2619`: "(`cria.py ofertas`)" passa a "(`cria.py reabre` abre as perguntas de novo; `cria.py ofertas`)".
+- `REGRAS.md:2643`: "os 6 povos, os 6 BERÇOS" passa a "os 6 povos, os BERÇOS (até 11), cada um com as três BUILDS dele (27.1),".
+- `REGRAS.md:2645` e `2646`: "3 a inclinação, 4 a segunda (só do humano)" passa a "3 a inclinação, 4 a build, 5 a segunda inclinação (só do humano)"; `cria.py nasce "1a.2c.3e.4r"` passa a `cria.py nasce "1a.2c.3e.4b.5h"`.
+- `REGRAS.md:2849` (29.2, as vagas): "até **6** habilidades por pessoa (as de classe, na fase 4, não ocupam vaga); a sétima pede esquecer uma" passa a "**as do nível** (4 no começo, e as da faixa: 37.2; as de classe não ocupam vaga); a que passa delas pede esquecer uma". (Desde a build do turno 42 o gravador já contava assim; as portas do mestre, da lição, do estalo e da saída da classe conferiam 6 fixo e deixavam a pessoa treinar para nada.)
+- `REGRAS.md:2938`: a linha acima (29.6).
+
+- `REGRAS.md:2957` (29.8): "a Guarda de Bigorna, a Teima)" ganha no fim: " As que passaram a se ensinar (29.6) não mudam o que a gente do mundo traz da vida."
+- `REGRAS.md:2966`: "as 6 vagas" passa a "as vagas do nível".
+- `REGRAS.md:2969`: "(3 de 6 vagas)" passa a "(3 de 4 vagas)".
+- `REGRAS.md:3279`: "fora das 6 vagas" passa a "fora das vagas".
+- `REGRAS.md:3785` (37.2, os pontos): juntar no fim " Os nós de nascença (27.1) não gastam ponto."
+- `REGRAS.md:3815` (Os comandos): "o mestre ensina (juntos, no mesmo lugar)" ganha ", de graça a quem estima ou pelo salário dele".
+- `REGRAS.md:3914`: a linha do `cria.py` passa a `python3 cria.py ofertas [berco=LETRA] | perguntas | nasce "1a.2c.3e.4b.5h" nome=NOME | reabre | herdeiro PID | herda`, e juntar em cima dela `python3 provas_build.py [N] [medir | bn1 ... bn8]`.
+- `LEIA.md:58`: "os seis berços (famílias do mundo)" passa a "os berços (famílias do mundo), com as três builds de cada um,".
+- `LEIA.md:59`: "1a.2c.3e.4r" passa a "1a.2c.3e.4b.5h" (povo, berço, inclinação, build; a 5, só o humano).
+
+## 3. AS LINHAS DO `GUIA_MUNDO.md`
+
+- **Linhas 13 a 16 (a criação), no lugar das de hoje:**
+  - `python3 cria.py ofertas` (os povos; os berços, cada um com as três builds dele; os caminhos) · `cria.py ofertas berco=c` (só as três de um) · `python3 cria.py perguntas` (já abertas no mundo novo).
+  - O jogador responde "1a.2c.3e.4b" (povo, berço, inclinação, build; e a 5, a segunda inclinação, se é humano) e diz o nome. Sem a 4, vale a primeira build do berço. Se ele diz só o berço, a pergunta 4 passa a mostrar as três dele.
+  - `python3 turno.py responde "1a.2c.3e.4b"` e `python3 cria.py nasce nome=NOME` (lê as respostas guardadas; ou `nasce "1a.2c.3e.4b" nome=NOME`); depois `turno.py abre`. O texto do nascimento diz a build inteira: a arma, as duas técnicas, a classe e a única. Contar isso ao jogador.
+  - Em vida: `cria.py herdeiro PID`. Morto o personagem: `cria.py herda`; sem herdeiro, `cria.py reabre` (as perguntas de hoje na frente, as outras guardadas).
+- **Linha 28 (as habilidades), o pedaço do `ensina`:** "`ensina PID CHAVE` (quem tem o Aprendiz ensina: de graça com a opinião 0, 1 ou 3, pela força da técnica; senão, pelo salário dele por bloco, dentro da jornada dele; 6, 10 ou 20 blocos; a MESA diz quem ensina o quê no lugar)".
+- **Linha nova, na luta (depois da 29):** "As ORDENS DE AGORA (no quadro, depois do PAROU PORQUE): contar ao jogador as que podem, com a palavra dele, em vez de perguntar só 'ataca?'. A ordem vai exatamente como está escrita ali."
+
+## 4. A LINHA DO `MUDANCAS.md`
+
+## Dia 310 do mundo novo (fora do jogo): a build do nascimento e as ordens de agora
+- **Por quê:** "só há o ataque básico"; "a habilidade devem ser de acordo com a build montada no nascimento".
+- **Novos:** `tabelas_build.py` (as 33 builds), `agora.py` (as ordens de agora), `provas_build.py` (BN1 a BN8). **Mexidos:** `cria.py` (a build, os códigos pela chave da pergunta, `reabre`), `habilidade.py` e `classe.py` (as vagas do nível em toda porta; o mestre que ensina do Aprendiz, por estima ou por prata; o robô e a Arte de área), `arvore.py` (os nós de nascença não gastam ponto), `luta.py` (o quadro), `turno.py` (a mesa da criação).
+- **As decisões do construtor, para confirmar:** o mestre só faz a técnica nascer (no Iniciante), não a sobe; a quem ele quer mal, nem por prata; o Romper a Linha e o Eco de Golpe não entram na oferta nem no quadro, porque a luta ainda não os lê; a faixa contra o guarda, para a casa nobre, é relativa ao que o berço já fazia.
