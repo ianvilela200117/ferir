@@ -49,9 +49,15 @@ def dado_posto(margens):
         r = real(E, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, **kw); m = fila.pop(0); r['total'] = contra + m; r['passou'] = m >= 0
         if dom: r['fez'] = r['total'] >= contra and r['total'] - dom < contra
         return r
-    teste.rola = posto
+    quatro = teste.rola_partes                              # (o Dia 310) a obra da forja e do couro rola quatro dados por outra porta: o total posto vale nela também
+    def obra(E, o_que, partes, contra, **kw):
+        r = quatro(E, o_que, partes, contra, **kw); m = fila.pop(0); r['total'] = contra + m; r['passou'] = m >= 0
+        for x in r['partes']: x['dado'] = [10]
+        r['dados'] = [[10] for _ in r['dados']]
+        return r
+    teste.rola, teste.rola_partes = posto, obra
     try: yield
-    finally: teste.rola = real
+    finally: teste.rola, teste.rola_partes = real, quatro
 
 
 def nasce(E, pid, nome, atributos=None, **mais):
