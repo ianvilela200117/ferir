@@ -655,13 +655,13 @@ def _politica():
             'porta_em_porta': ('gaveta', lambda c, x: c.manda('mercado', 'porta pano 12')), 'papel_prata': ('gaveta', papel), 'assinado_em_sangue': ('pano', sangue), 'moeda_de_esmola': ('pano', esmola), 'encomenda_rei': ('peça', rei)}
 
 
-def _estacao_de(k, g, o_que, usa):
-    """91 dias no mesmo lugar, com o mundo andando: quanta prata ele fez. `usa` None: vende como todo mundo → (a prata, os usos, quanto ainda lhe devem)"""
+def _estacao_de(k, g, o_que, usa, dias=ESTACAO):
+    """a estação no mesmo lugar, com o mundo andando: quanta prata ele fez. `usa` None: vende como todo mundo → (a prata, os usos, quanto ainda lhe devem)"""
     import ato, mercado
     c = _Cena(k, g); c.rei = 0
     if usa is None and k != 'boca_de_praca' or usa == 'nada': c.p['classe'].update(chave='malhador', P=[], ps=[])
     c.p['moedas'] = 5000; c.nasceu = 0; usos = 0; rei = 0
-    for dia in range(ESTACAO):
+    for dia in range(dias):
         x = _oferta(c, dia, o_que)
         if x and callable(usa):
             foto = copy.deepcopy(c.E)
@@ -674,25 +674,26 @@ def _estacao_de(k, g, o_que, usa):
         c.p['corpo'].update({m: 0 for m in c.p['corpo']}); quieto(ato.passa, c.E, c.eu, 6, 'esperar', esforco='leve')
         if c.p['pv'] < 1: break
     dev = sum(y.get('prata', 0) for m in ('u_papel', 'u_sangue') for y in ((c.p['marca'].get(m) or {}).get('L') or ([c.p['marca'][m]] if c.p['marca'].get(m) else [])) if isinstance(y, dict))
-    return c.p['moedas'] - 5000 - c.nasceu - rei, usos, dev
+    return round(c.p['moedas'] - 5000 - c.nasceu - rei + dev), usos
 
 
 def cu11(n, so=None):
-    """a prata a mais que cada única de preço dá numa estação, contra o mesmo homem que vende o mesmo à loja: o teto é a paga de quem trabalha a estação inteira (o aprendiz, o oficial, o mestre: um por degrau)"""
+    """a prata a mais que cada única de preço dá numa estação, contra o mesmo homem que vende o mesmo à loja: o teto é a paga de quem trabalha a estação inteira (o aprendiz, o oficial, o mestre: um por degrau). Com N < 300, só a Plena, em 28 dias"""
     import tabelas_mundo as M
-    P = _politica(); linhas = []; ruins = []; base = {}; graus = (0, 1, 2) if n >= 300 else (0, 2); teto = [M.SALARIO[x] * M.JORNADA * ESTACAO for x in ('aprendiz', 'oficial', 'mestre')]
+    dias, graus = (ESTACAO, (0, 1, 2)) if n >= 300 else (28, (2,))
+    P = _politica(); linhas = []; ruins = []; base = {}; teto = [M.SALARIO[x] * M.JORNADA * dias for x in ('aprendiz', 'oficial', 'mestre')]
     with rascunho():
         for k, (o_que, usa) in P.items():
             if so and k not in so: continue
-            v = []
+            v = []; us = []
             for g in graus:
-                if o_que not in base: base[o_que] = _estacao_de('fiado', 0, o_que, 'nada')[0]
-                x, u, dev = _estacao_de(k, g, o_que, usa); mais = x + dev - base[o_que]; v.append(mais)
-                if mais > teto[g]: ruins.append(f'{k} na {U.GRAUS[g]}: {mais:+d} (o teto é {teto[g]})')
+                if o_que not in base: base[o_que] = _estacao_de('fiado', 0, o_que, 'nada', dias)[0]
+                x, u = _estacao_de(k, g, o_que, usa, dias); v.append(x - base[o_que]); us.append(u)
+                if v[-1] > teto[g]: ruins.append(f'{k} na {U.GRAUS[g]}: {v[-1]:+d} (o teto é {teto[g]})')
             if v[-1] < 0: ruins.append(f'{k} na {U.GRAUS[graus[-1]]} dá prejuízo: {v[-1]:+d}')
-            linhas.append(f"{k} {' / '.join(f'{x:+d}' for x in v)}")
-    return [(f'CU11 A ESTAÇÃO DA PRATA: 91 dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha a estação ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma, na Plena, dá prejuízo',
-             f"a prata a mais, em {len(graus)} degraus (vendendo à loja: {', '.join(f'{a} {b}' for a, b in base.items())}): {'; '.join(linhas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+            linhas.append(f"{k} {' / '.join(f'{x:+d}' for x in v)}" + (f" ({'/'.join(map(str, us))} usos)" if any(us) else ''))
+    return [(f'CU11 A ESTAÇÃO DA PRATA: {dias} dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha esse tempo ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma, na Plena, dá prejuízo',
+             f"a prata a mais, em {len(graus)} {'degraus' if len(graus) > 1 else 'degrau'} (vendendo à loja: {', '.join(f'{a} {b}' for a, b in base.items())}): {'; '.join(linhas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 
 # ---------- CU12 A DÍVIDA COBRA ----------
@@ -771,7 +772,78 @@ def cu13(n):
              f"dias da grave, sem única {base}: {', '.join(linhas)} · a fala na Plena (médio/grande, %): {', '.join(falas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CL-TEXTO', cl_texto))
+# ---------- CU14 O QUE SE LEVA À LUTA AGE LÁ, E AS CINCO DA GENTE NA LUTA ----------
+def _briga(c, ordens=('atacar',), com=(), B=None, mexe=None, inicio='perto', seed=1, rod=40, de=None):
+    """uma luta de verdade, pela porta do ato: devolve o que a mesa leu (a abertura com ela); `mexe` põe a cena no número antes da primeira rodada"""
+    import ato, estado, luta
+    luta.semente(seed); d = os.path.join(estado.pasta(), 'lutas'); os.makedirs(d, exist_ok=True); a = os.path.join(d, 't_cenario.json'); b = os.path.join(d, 't_luta.json')
+    B = B or [dict(nome=x, nivel=3, veste=dict(arma=['espada', 'Comum'], armadura=['couro', 'Comum'])) for x in ('Rufo', 'Tato')]
+    json.dump(dict(inicio=inicio, A=[dict(id=c.eu, controla=True)] + [dict(id=x) for x in com], B=B), open(a, 'w')); out = [quieto(ato.luta_nova, c.E, a, b)]; g = c.E['turno']['lutas'][-1]['arq']; nome = de or c.p['nome']
+    if mexe: S = json.load(open(estado.arq_abre(g))); mexe({f['nome']: f for f in S['L']}, S); json.dump(S, open(estado.arq_abre(g), 'w'))
+    for i in range(rod):
+        if out[-1].find('VOLTOU AO ESTADO') >= 0 or 'FIM:' in out[-1]: break
+        try: out.append(quieto(ato.luta_roda, c.E, estado.arq_abre(g), [f'{nome}: {ordens[i] if i < len(ordens) else "atacar"}']))
+        except SystemExit as e: out.append(f'(recusa) {e}'); out.append(quieto(ato.luta_roda, c.E, estado.arq_abre(g), []))
+    return '\n'.join(out)
+
+
+def _acha(faz, serve, vezes=12):
+    """a mesma cena em outras sementes, até o dado dar a ocasião (o golpe pegar, o teste falhar)"""
+    t = ''
+    for s in range(1, vezes + 1):
+        c, t = faz(s)
+        if serve(c, t): return c, t
+    return c, t
+
+
+def _num(k, g): return U.HABS[k]['numeros'][U.GRAUS[g]]
+
+
+def cu14(n):
+    casos = []; caso = lambda nome, *ps: casos.append((nome, [k for k, v in ps if not v])); um = [dict(nome='Rufo', nivel=2, veste=dict(arma=['espada', 'Comum'], armadura=['couro', 'Comum']))]; import unica_gente
+    olha = lambda c, q=None: {k: v for k, v in c.E['gente'][q or c.eu]['marca'].items() if k.startswith('u_') and v}
+    with rascunho():
+        for g in (0, 2):
+            dg = U.GRAUS[g]
+            def boca(s): c = _Cena('palavra_na_boca', g); c.manda('magia_mundo', 'guarda seta'); return c, _briga(c, ('fazer solta em Rufo',), seed=s)
+            c, t = _acha(boca, lambda c, t: 'u_boca' not in olha(c), 6 if ('palavra_na_boca', 'luta') in unica.FEITAS else 1); caso(f'a palavra na boca, {dg}', ('entra', 'na boca' in t), ('sai', ('palavra_na_boca', 'luta') not in unica.FEITAS or 'u_boca' not in olha(c)))      # (soltar na luta é ordem da parte da luta)
+            def pele(s): c = _Cena('runa_pele', g); c.manda('encanto', f'pele {c.q} seta'); return c, _briga(c, ('usar runa',), com=[c.q], de=c.E['gente'][c.q]['nome'], inicio='longe', seed=s)
+            c, t = _acha(pele, lambda c, t: 'u_runa' not in olha(c, c.q)); caso(f'a runa na pele, {dg}', ('entra', 'na pele' in t), ('solta uma vez, e apaga', 'u_runa' not in olha(c, c.q)))
+            def giz(s): c = _Cena('risco_giz', g); c.manda('encanto', f'giz {c.usa_arma()} brasa'); return c, _briga(c, seed=s)
+            c, t = _acha(giz, lambda c, t: 'giz' in t.split('RODADA 1', 1)[-1]); caso(f'o risco de giz, {dg}', ('entra', 'o giz de brasa' in t), ('queima', 'giz' in t.split('RODADA 1', 1)[-1]), ('apaga', 'u_giz' not in olha(c)))
+            def faixa(s): c = _Cena('faixa_vespera', g); c.manda('habilidade', f'faixa {c.eu}'); return c, _briga(c, mexe=lambda L, S: L[c.p['nome']].update(sangra=[6, 4]), seed=s)
+            c, t = _acha(faixa, lambda c, t: 'segura o sangue' in t and c.p['estado'] == 'vivo'); caso(f'a faixa da véspera, {dg}', ('entra', 'as juntas atadas' in t), ('fecha', 'segura o sangue' in t), ('gasta', olha(c).get('u_faixa', {}).get('fecha_filete', 0) < _num('faixa_vespera', g)['fecha_filete']))
+            c = _Cena('caldo_grosso', g); c.manda('habilidade', f'caldo {c.eu}'); viu = {}; t = _briga(c, mexe=lambda L, S: viu.update(L[c.p['nome']]), rod=1); caso(f'o caldo grosso, {dg}', ('coragem', viu['coragem'] > 0 and 'de coragem' in t))
+            c = _Cena('santo_de_pau', g); c.manda('encanto', f'santo {c.eu}'); t = _briga(c, B=[dict(nome='Bruxo', nivel=5, molde='mago', feiticos=['seta'], veste=dict(foco=['cajado', 'Comum']))], inicio='longe', seed=4); caso(f'o santo de pau, {dg}', ('entra', 'o santo de pau' in t), ('racha', 'u_santo' not in olha(c)))
+            for k in ('ponto_escrito', 'tala_de_ferro', 'mao_firme_p'):
+                c0 = _Cena('fiado', 0); c0.fere(c0.eu, grave=True); sem = {}; _briga(c0, mexe=lambda L, S: sem.update(L[c0.p['nome']]), rod=1); c = _Cena(k, g); c.fere(c.eu, grave=True); c.manda('magia_mundo', f'tratar {c.eu} {CURA_USO[k]}'); tem = {}; t = _briga(c, mexe=lambda L, S: tem.update(L[c.p['nome']]), rod=1)
+                m = tem['arma']['acerto'] - sem['arma']['acerto']; v = _num(k, g).get('pena_da_ferida', 1); caso(f'{k}, {dg}: o braço ferido pesa menos', (f'{m:+g} no acerto (a pena é {v:g})', m > 0 if v < 1 else m == 0), ('não some', m <= 4))
+            c = _Cena('pedra_de_tropeco', g); c.manda('encanto', 'tropeco seta'); t = _briga(c, seed=4, rod=1); caso(f'a pedra de tropeço, {dg}', ('estala no primeiro', 'estala debaixo de' in t.split('RODADA 0')[0]), ('gasta', not olha(c).get('u_tropeco') or c.E['turno']['lutas'][-1]['fim'] is None))
+            c = _Cena('o_clique', g); c.poe(unica_gente._poe(c.eu, 'arma_guardada', dict(tipo='lâmina', cat=1, dia=1))); t = _briga(c, seed=4); caso(f'o clique, {dg}', ('estala no primeiro', 'solta o fio da armadilha' in t), ('gasta', 'u_arma_guardada' not in olha(c)))
+            c = _Cena('sono_no_pano', g); c.poe(unica_gente._poe(c.eu, 'pano', dict(lugar=unica_gente._aqui_mesmo(c.E, c.eu), ate=99))); t = _briga(c, seed=4); caso(f'o sono no pano, {dg}', ('um dorme', 'dorme, com o pano na cara' in t), ('só acorda com pancada', 'ACORDA' in t), ('gasta', 'u_pano' not in olha(c)))
+            c = _Cena('sono_pedra', g, 'estrada'); c.poe(unica_gente._poe(c.eu, 'pedra', dict(ate=c.estado.agora(c.E) + 3, surpreso=1))); t = _briga(c, rod=2); caso(f'o sono de pedra, {dg}: o preço', ('perde o primeiro turno', 'perde o primeiro turno' in t))
+            def cova(s):
+                import luta, viagem
+                luta.semente(s); c = _Cena('cova_de_lobo', g, 'estrada'); num = _num('cova_de_lobo', g); v = dict(c.p['marca']['viagem']); v.update(fase='encontro', encontro=dict(tipo='bando', n=3, nivel=5, taxa=11, viu='eles', escuro=False, cova=dict(n=num['presos'], turnos=num['turnos'], cd=num['cd'], teste=num['teste'])))
+                c.poe(['pessoa', c.eu, 'marca.viagem', 'poe', v]); return c, quieto(viagem.atacar, c.E, c.eu, 'perto')
+            c, t = _acha(cova, lambda c, t: 'cai na cova' in t); caso(f'a cova de lobo, {dg}', ('testa', t.count('a cova: ') == _num('cova_de_lobo', g)['presos']), ('cai quem falha', 'cai na cova' in t))
+            c = _Cena('marca_mae', g); i = c.usa_arma(); (c.E['itens']['itens'][i].get('encantos') or c.poe(['item', i, 'encanto', 'grava', dict(feitico='seta', grau=1, por=c.eu)])); c.manda('encanto', ['mae', i, 'Aurora']); c.E['itens']['itens'][i]['encantos'][0]['carregado'] = True; t = _briga(c, ('usar arma', 'usar arma'), inicio='longe', seed=4); caso(f'a Marca-Mãe, {dg}', ('solta duas vezes', t.count('encanto') >= 2 and '(recusa)' not in t))
+            # as cinco da gente que se usam na luta
+            def tripa(s): c = _Cena('linha_tripa', g); q = c.E['gente'][c.q]['nome']; return c, _briga(c, (f'fazer tripa em {q}',), com=[c.q], B=um, mexe=lambda L, S: (L[q].update(pv=60, sangra=[9, 4]), L[c.p['nome']].update(x=L[q]['x'], uni_fresco=[0, 60])), seed=s)
+            c, t = _acha(tripa, lambda c, t: 'TRIPA em' in t); caso(f'a linha de tripa, {dg}', ('fecha', 'TRIPA em' in t))
+            def hoje(s): c = _Cena('hoje_nao', g); c.poe(['pessoa', c.q, 'pv', 'soma', -(c.E['gente'][c.q]['pv'] - 8)]); return c, _briga(c, ('folego', 'folego'), com=[c.q], seed=s)
+            c, t = _acha(hoje, lambda c, t: 'HOJE N' in t.upper()); caso(f'o Hoje Não, {dg}', ('segura quem cai', 'HOJE N' in t.upper()))
+            def conta(s): c = _Cena('vai_conta', g); return c, _briga(c, ('fazer vai em Rufo', 'fazer vai em Tato'), mexe=lambda L, S: (L['Rufo'].update(pv=20), L['Tato'].update(pv=12)), seed=s)
+            c, t = _acha(conta, lambda c, t: 'VAI EMBORA' in t); m = (olha(c).get('u_soltos') or {}).get('L') or [{}]; caso(f'o Vai e Conta, {dg}', ('ele vai', 'VAI EMBORA' in t), ('e deve', bool(m[0]) or not _num('vai_conta', g).get('verdades')), ('e conta', not m[0] or 'verdade' in c.manda('fala', ['verdade', m[0]['nome'], 'quem mandou?']).lower()))
+            def paga(s): c = _Cena('quanto_te_pagam', g); return c, _briga(c, ('fazer bolsa em Rufo',), seed=s)
+            c, t = _acha(paga, lambda c, t: 'sai da luta' in t); caso(f'o Quanto Te Pagam, {dg}', ('ele larga a luta', 'sai da luta' in t), ('e a prata saiu', c.p['moedas'] < 5000))
+            c = _Cena('ja_tive', g); t = _briga(c, ('fazer passa em Rufo',), mexe=lambda L, S: L[c.p['nome']].update(veneno=[9, 3], sangra=[8, 4], x=L['Rufo']['x'] - 1), seed=2); caso(f'o Já Tive, {dg}', ('passa', 'passa' in t.split('RODADA 1', 1)[-1] and '(recusa)' not in t))
+    import luta; luta.D = luta.Dados()                      # (a semente era só da prova)
+    ruins = [f"{k}: {', '.join(v)}" for k, v in casos if v]
+    return [('CU14 O QUE SE LEVA À LUTA AGE LÁ (o giz, a runa, a palavra na boca, a faixa, o caldo, o santo, a tala, o tropeço, o clique, o pano, a cova, a Marca-Mãe; e o preço do sono de pedra), e as cinco da gente que se usam na luta fazem o que dizem', f'{len(casos) - len(ruins)} de {len(casos)} casos em 2 degraus' + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+
+
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CU14', cu14), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]

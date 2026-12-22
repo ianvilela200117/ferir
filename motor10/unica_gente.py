@@ -2796,7 +2796,8 @@ def luta_abre(E, S):
         for e in list(f.get('encantos') or []):                                 # (a Marca-Mãe) o nome da peça solta o feitiço dela uma vez a mais
             i = S['itens'][e['item']].get('id') if isinstance(e.get('item'), str) else None
             if i in its and any(h.startswith(MAE) for h in its[i].get('historia') or []): f['encantos'].append(_encanto_solto(S, e['nome'], e['feitico'], e['grau'], e['cat'], its[i]['tipo']))
-        if not any(k.startswith('u_') for k in p.get('marca') or {}): continue
+        vm = _marca(p, 'viagem'); cv = (vm.get('encontro') or {}).get('cova') if isinstance(vm, dict) else None      # a cova mora no encontro da viagem, não numa marca dela
+        if not cv and not any(k.startswith('u_') for k in p.get('marca') or {}): continue
         g = {}; v = lambda k: _u(p, k) if _vale(E, _u(p, k)) else None; diz = []
         for i, y in (_u(p, 'giz') or {}).items():                               # o risco de giz
             if not _vale(E, y) or i not in usa: continue
@@ -2826,7 +2827,6 @@ def luta_abre(E, S):
         if m and m['lugar'] == onde:
             e = min((e for e in L.inimigos(S, f) if not e.get('lider') and e.get('moral') != 'firme' and not e.get('da_gente')), key=lambda e: e['pvmax'], default=None); g['pano'] = True
             if e: e['da_gente'] = dict(dorme=True); e['chao'] = True; L.diz(S, f"  {e['nome']} dorme, com o pano na cara: só acorda com pancada")
-        cv = ((_marca(p, 'viagem') or {}).get('encontro') or {}).get('cova') if isinstance(_marca(p, 'viagem'), dict) else None
         if cv:
             for e in sorted(L.inimigos(S, f), key=lambda e: L.dist(e, f))[:cv['n']]:
                 if L.tem(e, 'voa'): L.diz(S, f"  {e['nome']} passa por cima da cova"); continue
