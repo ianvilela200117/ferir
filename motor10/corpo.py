@@ -17,12 +17,21 @@ import sys
 import tabelas_mundo as M
 
 
+def _tarda(p, m):
+    """(a etapa 310, a parte 10) quantos passos do medidor m a pessoa aguenta a mais antes de ele pesar (a Barriga Vazia, na fome); no topo do medidor pesa em todos"""
+    if m != 'fome' or not (p.get('classe') or p.get('classe2')): return 0
+    import unica; return unica.mod(None, p, 'fome')
+
+
+def limiar(p, m, l): return min(M.MED_MAX, l + _tarda(p, m))
+
+
 def pena_corpo(p):
     """a pena do corpo de hoje (0 ou negativa): vale o pior dos três medidores"""
     pior = 0
     for m, faixas in M.PENAS.items():
-        for limiar, v in faixas:
-            if p['corpo'][m] >= limiar: pior = min(pior, v); break
+        for lim, v in faixas:
+            if p['corpo'][m] >= limiar(p, m, lim): pior = min(pior, v); break
     return pior
 
 
@@ -47,7 +56,7 @@ def folego_menos(p): return p['corpo']['cansaco'] // M.CANSACO_FOLEGO
 
 def faixa(p, m):
     """em quantos limiares o medidor já passou (0, 1 ou 2): serve para saber quando a ação longa para"""
-    return sum(1 for l in M.LIMIARES[m] if p['corpo'][m] >= l)
+    return sum(1 for l in M.LIMIARES[m] if p['corpo'][m] >= limiar(p, m, l))
 
 
 def faixas(p): return {m: faixa(p, m) for m in M.MEDIDORES}       # o retrato dos limiares, para comparar depois (cruzou)
@@ -83,7 +92,7 @@ def bloco(E, pid, esforco='nada', dorme=None):
             sab = TA.sono(atributos.le(E, p, 'Sabedoria'))
         ef.append(['pessoa', pid, 'sono', 'soma', q]); ef.append(['pessoa', pid, 'cansaco', 'soma', M.CANSACO_CAMA if dorme == 'cama' else M.SONO_CHAO - sab])
         hoje = p.get('marca', {}); curou = hoje.get('curou', 0) if hoje.get('curou_dia') == E['relogio']['dia'] else 0
-        if p['corpo']['fome'] < M.LIMIARES['fome'][0] and curou < M.CURA_DIA and p['pv'] < estado.pv_max(p) and passo_maldicao(p) < M.MALDICAO_SEM_NOITE:
+        if p['corpo']['fome'] < limiar(p, 'fome', M.LIMIARES['fome'][0]) and curou < M.CURA_DIA and p['pv'] < estado.pv_max(p) and passo_maldicao(p) < M.MALDICAO_SEM_NOITE:
             ef.append(['pessoa', pid, 'pv', 'soma', max(1, int(estado.pv_max(p) * M.CURA_BLOCO))])
             ef.append(['pessoa', pid, 'marca.curou_dia', 'poe', E['relogio']['dia']]); ef.append(['pessoa', pid, 'marca.curou', 'poe', curou + 1])
     else:
@@ -137,7 +146,7 @@ def virada(E, pid):
     """os efeitos da virada do dia no corpo: a fome que come o PV, a ferida que sara com repouso"""
     import estado
     p = E['gente'][pid]; ef = []
-    if p['corpo']['fome'] >= M.LIMIARES['fome'][1]: ef.append(['pessoa', pid, 'pv', 'soma', -max(1, int(estado.pv_max(p) * M.FOME_PV))])
+    if p['corpo']['fome'] >= limiar(p, 'fome', M.LIMIARES['fome'][1]): ef.append(['pessoa', pid, 'pv', 'soma', -max(1, int(estado.pv_max(p) * M.FOME_PV))])
     if _raro(p) == 'folego_mula': ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Fôlego de Mula: a fome sobe 1 a mais por dia
     rp = 1 if p['feridas'] and repousou(E, pid) else 0
     if p['feridas'] and (p.get('classe') or p.get('classe2')): import unica_gente; rp = unica_gente.repousa(E, pid, rp)      # (a etapa 310, a parte 10) as únicas: o dia no ermo ou de trabalho que conta em parte

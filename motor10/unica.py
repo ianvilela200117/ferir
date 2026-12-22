@@ -15,7 +15,7 @@ O QUE ESTE MÓDULO DÁ (a interface fechada: projeto/etapa_310/DESENHO.md, 10.2)
   diz(chave, degrau, curto) · linhas(E, pid) · linhas_classe(ficha, degrau)
 QUEM FAZ (os três domínios) registra a função: `@unica.faz('convite')` (a principal), `@unica.faz('ultima_martelada', onde='luta')` (o uso pequeno na luta), `@unica.passiva('cara_briga', 'fala')`,
   `@unica.faz('remate:fé', onde='luta')`, `@unica.faz('liga:mao_dupla')`. O que não está registrado o motor não faz: `pode` recusa antes de qualquer preço, e a mesa o diz."""
-import math, re, sys
+import copy, math, re, sys
 import tabelas_unicas as U
 import tabelas_classes as TC
 
@@ -39,8 +39,8 @@ def onde_principal(k): o = U.HABS.get(_base(k)) or {}; return 'luta' if U.da_lut
 
 
 def faz(chave, onde=None):
-    """o decorador de quem faz a única (ou o remate, ou a liga)"""
-    def d(fn): FEITAS[(chave, onde or onde_principal(chave))] = fn; return fn
+    """o decorador de quem faz a única (ou o remate, ou a liga). Sem `onde`: o que os módulos do ofício e da gente registram é de fora da luta (a de magia que também se usa nela tem as duas funções); no resto, o lugar principal dela"""
+    def d(fn): FEITAS[(chave, onde or ('fora' if fn.__module__ in ('unica_oficio', 'unica_gente') else onde_principal(chave)))] = fn; return fn
     return d
 
 
@@ -381,6 +381,7 @@ def ficha(F, p):
             if any(str(k).startswith('sabor_') for k in ps): [out[k].update(torto=1) for k in P if k in out]
         F['unicas'] = out
         if p.get('unicas_dia'): F['unicas_dia'] = dict(p['unicas_dia'])
+        if p.get('unicas_traz'): F.update(copy.deepcopy(p['unicas_traz']))      # (o unica_luta.traz) o que ela leva do mundo à luta: a carga, a prata, a palavra guardada, as gotas, os troféus
 
 
 def do_dia(E, pid):

@@ -361,7 +361,9 @@ def falta():
     unica._dominios(); mod = _le_modulos(); out = []; ps = {}
     for g, d in unica.PASSIVAS.items():
         for k, fn in d.items(): ps.setdefault(k, []).append(fn)
+    import unica_luta
     def confere(k, o, q, onde, fns, dom, nucleo):
+        if onde == 'luta' and fns: a, b = unica_luta.le_por_todas(k); fns = fns + a + ([unica.FEITAS[(k, 'fora')]] if (k, 'fora') in unica.FEITAS and q == 'numeros' else []); nucleo = nucleo | b      # (o que o corredor da luta lê por ela; a de magia que tem as duas funções)
         if not fns: out.append((dom, k, o['nome'], 'sem código' if onde != 'luta' or q == 'numeros' else 'o uso na luta sem código')); return
         lidos = set().union(*(_lidos(fn, mod) for fn in fns)) | nucleo
         ks = {x for g in (o.get(q) or {}).values() for x, v in list(g.items()) + [y for e in (g.get('opcoes') or {}).values() for y in e.items()] if v not in (0, None, False, [], {}, '')}
@@ -371,9 +373,9 @@ def falta():
         onde = unica.onde_principal(k); fn = unica.feita(k)
         if o['quando'] == 'passiva':
             nl = TC.PASSIVA_LUTA.get(k); fs = ps.get(k, []) + ([fn] if fn else [])
-            if nl: confere(k, o, 'numeros', onde, fs or [len], o['dominio'], set(nl) | {'familia', 'conta', 'por', 'usos'})      # a passiva que é número na luta: o classe.ficha a lê
+            if nl: confere(k, o, 'numeros', onde, fs or [len], o['dominio'], set(nl) | {'familia', 'conta', 'por', 'usos', 'longe', 'reacao'})      # a passiva que é número na luta: o classe.ficha a lê
             else: confere(k, o, 'numeros', onde, fs, o['dominio'], {'usos', 'por'} if fs else set())
-        else: confere(k, o, 'numeros', onde, [fn] if fn else [], o['dominio'], DO_NUCLEO[onde])
+        else: confere(k, o, 'numeros', onde, [fn] + ps.get(k, []) if fn else [], o['dominio'], DO_NUCLEO[onde])      # (e a parte dela que vale sempre, por gancho)
         if o.get('luta_numeros') and o['dominio'] != 'luta' and k not in TC.PASSIVA_LUTA:
             fl = unica.feita(k, 'luta'); confere(k, o, 'luta_numeros', 'luta', [fl] if fl else [], 'luta', DO_NUCLEO['luta'])
     for c, r in U.REMATES.items():

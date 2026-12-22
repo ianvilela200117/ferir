@@ -800,7 +800,7 @@ def _carga(S, e, w, fam, q, pc, vestida, extra):
     e['barra'][fam] = antes + q
     if e['barra'][fam] < res: return
     e['barra'][fam] = 0; e['calejo_f'][fam] += 1; _conta(S, 'carga_' + fam)
-    if fam == 'cabeca' and e.get('unicas') and unica_luta.cabeca(S, e): e['atordoado'] = max(e['atordoado'], 1); return      # (a parte 10) a Vigília de Brasa
+    if e.get('unicas') and unica_luta.carga(S, e, fam): return      # (a parte 10) a Vigília de Brasa, a Firmeza do Mestre
     if fam == 'cabeca':
         e['perde_turno'] = True; e['aberto'] = S['r'] + 1; _conta(S, 'atordoa')
         if mc is not None: mc[e['nome']].append([0, 0])
@@ -908,6 +908,7 @@ def _ferida(S, e, parte, grave, w, dano):
     if grave and e.get('classe'): grave = classe.grave_leve(S, e)                               # (fase 4) a Pele de Brasa
     pedra = _jura(e) == 'corpo_pedra'                                                           # (fase 3) a Jura do Corpo de Pedra: não sangra; a perna não o derruba; o tronco não tira fôlego
     sangria5 = bool(w['efeitos'].get('sangra')) or w['efeitos'].get('sangria') == 'ferida'      # o `sangra` de antes, e a Sangria Comum (fase 1b): a ferida sangra 5 rodadas
+    if e.get('unicas'): unica_luta.ferida(S, e, parte)
     e['feridas'].append([parte, grave]); g = 1 if grave else 0; txt = f"    FERIDA{' GRAVE' if grave else ''} em {e['nome']}, {_parte(e, parte)}: "; sangra = grave or sangria5 or bool(w.get('queima'))
     if parte == 'cabeça':
         perde = T.FERIDAS['cabeça'][g]
@@ -1418,13 +1419,15 @@ def _turno(S, f):
         perde = min(len(custos), f['atordoado']); custos = custos[perde:]; f['atordoado'] = 0; diz(S, f"  {f['nome']} ainda sente o golpe: perde {_acoes(perde)}")
         if f.pop('turno_cabeca', False): perdeu = True; f['firme_cabeca'] = TE.FIRME_TURNOS; _conta(S, 'turnos_perdidos')      # a grave na cabeça, numa luta com carga de cabeça
     pagou = False; feitas = 0; resta = len(custos); pula = 0
-    for mult in custos:
+    for i_, mult in enumerate(custos):
         if f['estado'] != 'pe' or S['fim']: break
         if pula: pula -= 1; resta -= 1; continue             # (a etapa 310) a ação que a Arte de turno inteiro já gastou (a ação a mais do esforço fica)
         if S.get('artes'): f['_ra'] = max(0, min(base - feitas, resta))
+        if S.get('unicas'): f['_uni_ra'] = max(0, min(base - feitas, resta))      # (a parte 10) as ações que restam: a única de turno inteiro espera o turno que a cabe
         resta -= 1
         if mg: f['_restam'] = max(0, base - feitas) if hm else max(0, T.ACOES - feitas)
         ac = _decide(S, f, pagou); w = arma_de(S, f)
+        if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q      # (a parte 10) a ação a mais que a única deu agora mesmo
         if feitas >= base:                                     # a ação A MAIS (o esforço): só para golpear, e guardando um terço do fôlego (a postura agressiva gasta tudo)
             if ac[0] != 'golpe' or f['postura'] == 'defensiva': break
             if f['fol'] - w['folego'] * mult < (0 if f['postura'] == 'agressiva' else f['folmax'] // 3): break
@@ -1467,6 +1470,7 @@ def _turno(S, f):
         elif ac[0] == 'hab': habilidade.faz(S, f, ac)          # (fase 2) o Brado, o Rito de Veia, a Mira Firme, o Ferro em Brasa, o Sopro de Volta
         elif ac[0] == 'dobrar': _dobra(S, f)                    # (fase 3) a Voz que Dobra
         elif ac[0] == 'puxar': _puxa(S, f, ac[1])               # (fase 3) as Mãos que Puxam
+        if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q
         _fim(S)
         if ac[0] == 'hab' and (f.get('ponta') or {}).get('k') == ac[1]: break      # (a etapa 310) a Guarda e o Muro de Pontas levam o resto do turno (nem a ação a mais do esforço)
     if f.get('peso') and not f['golpeou_t'] and f['estado'] == 'pe':      # (fase 3) o Peso da Mão: um turno inteiro sem golpear tira todos
@@ -1932,6 +1936,9 @@ def ordem(S, txt):
     meus, deles = de_pe(S, 'A'), de_pe(S, 'B')
     f = acha(quem, meus)
     if not f: sys.exit(f'não há "{quem}" de pé do seu lado. De pé: {", ".join(x["nome"] for x in meus)}')
+    if f.get('unicas') and pal[0] != 'fazer':                # (a parte 10) `sem PALAVRA`, `com PALAVRA`, `deixa ir`: a única que dispara sozinha se cala, ou volta
+        resto = unica_luta.desarma(S, f, resto); pal = resto.split()
+        if not pal: return
     palavras = pal[0] == 'fazer' or bool(re.search(r'\btrunfo\s*=', resto)) or bool(re.search(r'\b(sem|com) (riposta|voto)\b', resto)) or pal[-1] == 'bigorna'
     sanha = S.get('hab') and f.get('hab') and (f.get('acesa') == 'sanha' or f.get('sanha_arma'))
     if pal[0] == 'fazer' and f.get('unicas') and unica_luta.ordem(S, f, resto.strip()): return      # (a parte 10) `fazer PALAVRA`: a única da classe dele vem antes das habilidades
