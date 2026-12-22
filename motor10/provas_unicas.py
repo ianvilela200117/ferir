@@ -574,8 +574,21 @@ def _so_dela():
     unica._dominios(); return [k for k, o in U.HABS.items() if o['dominio'] in DOM_GENTE and o['quando'] != 'passiva' and unica.feita(k, 'fora')]
 
 
+DUAS = {'mao_firme_p': 'carga.remédio', 'gole_de_prova': 'carga.cura:0', 'ainda_com_orvalho': 'carga.erva:0'}      # as que tiram duas vezes por regra: 1 remédio a mais por paciente grave · o frasco que se dá à roda · o que se vende e o que murcha na banca
+def _dobrado(c, ordem):
+    """(o que a ordem disse, o que o evento dela tirou duas vezes dele: a prata, o PV, a Mana e a carga saem uma vez só)"""
+    import collections
+    dobra = []; ap = c.estado.aplica
+    def espia(E, tipo, ef, *a, **kw):
+        v = collections.Counter(tuple(x[:3]) for x in ef or [] if len(x) > 4 and x[0] == 'pessoa' and x[1] == c.eu and x[3] == 'soma' and isinstance(x[4], (int, float)) and x[4] < 0 and (x[2] in ('moedas', 'pv', 'mana') or x[2].startswith('carga.')))
+        dobra.extend(k[2] for k, q in v.items() if q > 1); return ap(E, tipo, ef, *a, **kw)
+    c.estado.aplica = espia
+    try: return ordem(c), dobra
+    finally: c.estado.aplica = ap
+
+
 def cu10(n):
-    """cada ordem, nos três degraus: faz (um evento, pelo menos), paga, e não faz prata; quem não a tem recebe a recusa, e nada muda"""
+    """cada ordem, nos três degraus: faz (um evento, pelo menos), paga (e uma vez só), e não faz prata; quem não a tem recebe a recusa, e nada muda"""
     import mercado
     C = _cenas_gente(); ks = _so_dela(); ruins = [f'{k}: sem cena na prova' for k in ks if k not in C]; feitas = 0; recusou = 0; graus = (0, 1, 2) if n >= 100 else (0, 2)
     with rascunho():
@@ -585,10 +598,11 @@ def cu10(n):
             for g in graus:
                 if g < SO_DESDE.get(k, 0): ok += 1; continue
                 try:
-                    c = _Cena(k, g, onde); arruma(c); c.nasceu = 0; prata = mercado.prata_do_mundo(c.E); antes = _foto(c); t = ordem(c)
+                    c = _Cena(k, g, onde); arruma(c); c.nasceu = 0; prata = mercado.prata_do_mundo(c.E); antes = _foto(c); t, dobra = _dobrado(c, ordem)
                     dep = mercado.prata_do_mundo(c.E) - c.nasceu; usou = _foto(c) != antes
                     if dep > prata: ruins.append(f'{k} na {U.GRAUS[g]}: nasceu prata ({prata} → {dep})')
                     elif not t or not usou: ruins.append(f'{k} na {U.GRAUS[g]}: {"nada mudou no mundo" if t else "não disse nada"}')
+                    elif [y for y in dobra if y != DUAS.get(k)]: ruins.append(f"{k} na {U.GRAUS[g]}: o preço saiu duas vezes ({', '.join(dobra)})")
                     else: ok += 1
                 except SystemExit as e: ruins.append(f'{k} na {U.GRAUS[g]}: RECUSOU ({str(e)[:110]})')
                 except Exception as e: ruins.append(f'{k} na {U.GRAUS[g]}: {type(e).__name__} {str(e)[:110]}')
@@ -646,13 +660,16 @@ def _politica():
         if m: l0 = c.p['lugar']; c.poe(['pessoa', c.eu, 'lugar', 'poe', m['lugar']]); c.manda('mercado', 'recebe'); c.poe(['pessoa', c.eu, 'lugar', 'poe', l0])      # vai receber lá, e volta (a viagem não se conta: é o melhor caso)
         l = next(y for _, y in unica_gente._perto(c.E, c.p['lugar']) if mercado.tem_mercado(c.E, y)); c.manda('mercado', f'vender pano 12 papel={l}'); c.papel = l
     def esmola(c, x): _vende_tudo(c, 'pano', x); c.manda('mercado', 'esmola')
+    def porta(c, x):
+        if not c.g and c.E['lugares'][c.p['lugar']].get('tipo') not in ('aldeia', 'posto'): c.poe(['pessoa', c.eu, 'lugar', 'poe', next(i for i, y in c.E['lugares'].items() if y.get('tipo') in ('aldeia', 'posto') and sum(q['lugar'] == i and q['estado'] == 'vivo' for q in c.E['gente'].values()) >= 2)])      # a Recebida só bate onde não há loja
+        c.manda('mercado', f'porta pano {(5, 12, 12)[c.g]}')
     def rei(c, x):
         import caixa
         quieto(unica.usa, c.E, c.eu, 'encomenda_rei'); quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]; i = c.peca(m['tipo'], m['cat'], familia=m['familia']) if m.get('familia') else c.peca(m['tipo'], m['cat'])
         l0 = c.p['lugar']; c.rei = mercado.valor(c.E['itens']['itens'][i]) * mercado.parte_peca_de(c.E, c.eu, c.E['itens']['itens'][i]); c.poe(['pessoa', c.eu, 'lugar', 'poe', m['lugar']]); c.manda('oficio', f'entrega {i}'); c.poe(['pessoa', c.eu, 'lugar', 'poe', l0])
     return {'quem_da_mais': ('peça', lambda c, x: c.manda('mercado', f'leilao {x}')), 'vendido_quente': ('peça', quente), 'sinete': ('peça', selo), 'medida_do_fregues': ('peça', medida), 'ler_o_bolso': ('peça', le), 'boca_de_praca': ('peça', None),
             'ainda_com_orvalho': ('erva', orvalho), 'vendido_no_mato': ('caça', mato), 'gole_de_prova': ('dose', lambda c, x: c.manda('mercado', 'vender cura:0 5 prova')), 'dois_pesos': ('pano', lambda c, x: c.manda('mercado', 'vender pano 12 peso=dois')),
-            'porta_em_porta': ('gaveta', lambda c, x: c.manda('mercado', 'porta pano 12')), 'papel_prata': ('gaveta', papel), 'assinado_em_sangue': ('pano', sangue), 'moeda_de_esmola': ('pano', esmola), 'encomenda_rei': ('peça', rei)}
+            'porta_em_porta': ('gaveta', porta), 'papel_prata': ('gaveta', papel), 'assinado_em_sangue': ('pano', sangue), 'moeda_de_esmola': ('pano', esmola), 'encomenda_rei': ('peça', rei)}
 
 
 def _estacao_de(k, g, o_que, usa, dias=ESTACAO):
@@ -690,9 +707,9 @@ def cu11(n, so=None):
                 if o_que not in base: base[o_que] = _estacao_de('fiado', 0, o_que, 'nada', dias)[0]
                 x, u = _estacao_de(k, g, o_que, usa, dias); v.append(x - base[o_que]); us.append(u)
                 if v[-1] > teto[g]: ruins.append(f'{k} na {U.GRAUS[g]}: {v[-1]:+d} (o teto é {teto[g]})')
-            if v[-1] < 0: ruins.append(f'{k} na {U.GRAUS[graus[-1]]} dá prejuízo: {v[-1]:+d}')
+            if v[-1] < 0 and U.hab(k)['dominio'] == 'preço': ruins.append(f'{k} na {U.GRAUS[graus[-1]]} dá prejuízo: {v[-1]:+d}')
             linhas.append(f"{k} {' / '.join(f'{x:+d}' for x in v)}" + (f" ({'/'.join(map(str, us))} usos)" if any(us) else ''))
-    return [(f'CU11 A ESTAÇÃO DA PRATA: {dias} dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha esse tempo ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma, na Plena, dá prejuízo',
+    return [(f'CU11 A ESTAÇÃO DA PRATA: {dias} dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha esse tempo ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma de preço, na Plena, dá prejuízo (a esmola é da fala: a prata é o preço dela)',
              f"a prata a mais, em {len(graus)} {'degraus' if len(graus) > 1 else 'degrau'} (vendendo à loja: {', '.join(f'{a} {b}' for a, b in base.items())}): {'; '.join(linhas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 

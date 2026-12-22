@@ -906,7 +906,7 @@ def _porta_em_porta(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
     """`mercado.py porta COISA N`: vende onde não há loja, ou onde a gaveta está vazia: quem paga é a gente da casa, com a prata dela"""
     import estado, mercado
     p = estado.presente(E, pid, 'bater de porta em porta'); lid = p['lugar']; l = E['lugares'][lid]; vazia = mercado.caixa(E, lid) < n['ate_prata']; onde = n['onde']
-    if not (onde.startswith('qualquer') and _povoado(E, lid) or l.get('tipo') == 'posto' or l.get('tipo') == 'aldeia' and ('sem loja' not in onde or vazia) or 'gaveta' in onde and vazia and _povoado(E, lid)): sys.exit(f"neste degrau vende-se de porta em porta em: {onde}. Nada mudou.")
+    if not (onde.startswith('qualquer') and _povoado(E, lid) or l.get('tipo') in ('posto', 'aldeia') or 'gaveta' in onde and vazia and _povoado(E, lid)): sys.exit(f"neste degrau vende-se de porta em porta em: {onde}. Nada mudou.")
     q = mercado._quantos(n_ or 1); mercado._base(coisa); c = M.le_materia(coisa)[1]
     if (c or 0) > PORTA_COISA: sys.exit('de porta em porta vende-se coisa Comum e Incomum. Nada mudou.')
     if (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f"{p['nome']} não carrega {q} de {mercado.nome_bem(coisa)}. Nada mudou.")
@@ -1361,7 +1361,7 @@ def _mana(E, pid, n):
 
 def _paga(E, pid, k, n, **c):
     """o preço e o limite, com a Mana que o corpo cobre (recusa antes do dado)"""
-    sem, ef = _mana(E, pid, n); m = unica.pode(E, pid, k, **dict(c, sem=sem))
+    sem, ef = _mana(E, pid, n); sem = tuple(sem) + tuple(c.get('sem') or ()); m = unica.pode(E, pid, k, **dict(c, sem=sem))
     if m: sys.exit(m + '. Nada mudou.')
     return unica.gasta(E, pid, k, **dict(c, sem=sem)) + ef
 
