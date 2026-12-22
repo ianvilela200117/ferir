@@ -721,7 +721,7 @@ def _depois_1b(S, a, e, w, dano, pv0, pc, vestida, extra):
     if e['estado'] != 'pe': return
     sg = ef.get('sangria')
     if sg and sg != 'ferida' and not tem(e, 'sem vida'): _filete(S, e, max(1, int(dano * sg[0])), sg[1], f"sangria:{a['nome']}", soma=sg[2], sem_atar=sg[3])
-    if ef.get('brasa'): _filete(S, e, max(1, int(dano * TE.BRASA[0] * (TD.LAMBIDO if _fdom(e, 'lambido_fogo') else 1))), TE.BRASA[1], 'fogo', soma=True)
+    if ef.get('brasa'): _filete(S, e, max(1, int(dano * TE.BRASA[0] * (TD.LAMBIDO if _fdom(e, 'lambido_fogo') else 1))), TE.BRASA[1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0), 'fogo', soma=True)
     if ef.get('aturdir'): _carga(S, e, w, 'cabeca', ef['aturdir'], pc, vestida, extra)
     if ef.get('atar') and S.get('magia') and (e.get('mana_max') or 0) > 0: _carga(S, e, w, 'mana', TE.ATAR_CARGA, pc, vestida, extra)      # (o Atar só ata quem tem Mana a atar)
     if e['estado'] != 'pe': return
@@ -741,6 +741,7 @@ def _prazo(S, e, campo, dur):
     por turno deixava o alvo exposto o tempo todo: o Expõe (normal: até 10) dava +12,0; somando uma vez por rodada, +7,6, o medido do contrato (+7,1; a Escancara, +17,2)"""
     r = S['r']; pr = e.setdefault('prazo_r', {})
     if pr.get(campo) == r: return
+    if campo == 'exposto' and e.get('classe') and classe.aguenta(S, e, 'exposto', 'exposto'): pr[campo] = r; return
     pr[campo] = r; x = e[campo]; e[campo] = min(r + TE.PRAZO_MAX - 1, (x if x >= r else r - 1) + dur)
     _conta(S, campo)
 
@@ -748,7 +749,8 @@ def _prazo(S, e, campo, dur):
 def _filete(S, e, q, rodadas, fonte, soma=True, sem_atar=False):
     """um FILETE de sangue (ou de fogo): cada fonte é um filete, com o seu tanto por rodada e o seu prazo; até 3 contando o da ferida (o quarto toma o lugar do mais fraco).
     A Sangria da Incomum e da Rara não soma: o filete dela se renova (o maior tanto e o maior prazo); da Épica para cima, e o fogo, somam."""
-    if _jura(e) == 'corpo_pedra': return                 # (fase 3) a Jura do Corpo de Pedra: não sangra
+    if _jura(e) == 'corpo_pedra' or rodadas <= 0: return      # (fase 3) a Jura do Corpo de Pedra: não sangra
+    if e.get('classe') and classe.aguenta(S, e, 'fogo' if fonte == 'fogo' else 'sangue', 'o fogo' if fonte == 'fogo' else 'o sangrar'): return
     if not soma:
         velho = next((x for x in e['filetes'] if x[2] == fonte), None)
         if velho: velho[0] = max(velho[0], q); velho[1] = max(velho[1], rodadas); return
@@ -870,9 +872,9 @@ def _depois_do_golpe(S, a, e, w, dano, esp, abriu):
         if esp and esp['nome'] == 'bote' and _raro(e) == 'sono_lebre': e['raro_fez'] = True                  # (o conserto da fase 3) o Sono de Lebre: o bote não o pega de surpresa
         elif esp and esp['nome'] == 'bote': e['atordoado'] = max(e['atordoado'], TB.BOTE['atordoa'])           # pego de surpresa
     if w.get('corpo') and not w.get('area') and e['estado'] == 'pe':
-        if tem(a, 'veneno') and not (S.get('magia') and tem(e, 'sem vida')) and _jura(e) != 'corpo_pedra':      # (fase 3) a Jura do Corpo de Pedra: não se envenena
+        if tem(a, 'veneno') and not (S.get('magia') and tem(e, 'sem vida')) and _jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
             q = max(1, int(dano * TB.VENENO['fracao'] * TP.VENENO)) if tem(e, 'resiste a veneno') else max(1, int(dano * TB.VENENO['fracao'])); ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
-            e['veneno'] = [max(q, ant[0]), TB.VENENO['rodadas']]; diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
+            e['veneno'] = [max(q, ant[0]), max(1, TB.VENENO['rodadas'] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             if S.get('magia'): e['veneno_cat'] = max(e.get('veneno_cat', 0), w['cat'])        # a categoria do veneno (o antídoto tira até a dele)
         if tem(a, 'agarra') and a['estado'] == 'pe' and dist(a, e) <= 1 and e.get('ocupa', 1) <= a['ocupa'] and not any(o is not e and o['estado'] == 'pe' and _agarrado(S, o) is a for o in S['L']) \
                 and not (S.get('magia') and tem(e, 'imaterial')):
@@ -932,6 +934,7 @@ def _ferida(S, e, parte, grave, w, dano):
         txt += ('a perna cede, mas a peça firme segura de pé' if firme else 'vai ao chão') + ('; com a perna presa, não sai mais do lugar (levantar-se, pode)' if grave else '')
     if sangra and S.get('magia') and tem(e, 'sem vida'): sangra = False; txt += ' (não sangra: não tem vida)'
     if sangra and pedra and not w.get('queima'): sangra = False; txt += ' (não sangra: o Corpo de Pedra)'
+    if sangra and e.get('classe') and classe.aguenta(S, e, 'fogo' if w.get('queima') else 'sangue', 'o fogo' if w.get('queima') else 'o sangrar'): sangra = False
     if sangra:
         n = T.SANGRA_RODADAS[1 if grave or sangria5 or w.get('queima') else 0]; q = max(1, int(dano * T.SANGRA)); ant = e['sangra'] or [0, 0]
         ag = por_nome(S, e.get('agressor') or '')
@@ -1408,8 +1411,8 @@ def _turno(S, f):
     if mg: magia.comeco(S, f)                                  # a Mana volta, o campo se paga, o feitiço longo sai (ou se perde)
     if S.get('hab'): habilidade.comeco(S, f)                   # (fase 2) a Sanha soma, o Rito conta, a declarada fica pronta, o robô acende e declara
     if S.get('unicas'):                                       # (a parte 10) o que as únicas puseram nele vence, cobra ou prende; as ações a mais (e a menos) que elas dão
-        q = unica_luta.comeco(S, f)
-        if f['estado'] != 'pe': _fim(S); return
+        vivo = f['estado'] == 'pe'; q = unica_luta.comeco(S, f)
+        if vivo and f['estado'] != 'pe': _fim(S); return      # (o preço dela o derrubou)
         if q > 0 and not zerado: custos = [1] * q + custos; base += q
         elif q < 0: custos = custos[-q:]
     perdeu = False

@@ -33,6 +33,7 @@ import tabelas_efeitos as TE
 import tabelas_habilidades as HT
 import tabelas_dons as TD
 import luta as L
+import classe
 import unica_luta
 
 DANO_LONGE = ('seta', 'lança-de-fogo', 'bola-de-fogo', 'raio')      # quem sabe destes e não tem o que lançar, espera a Mana voltar em vez de ir ao corpo a corpo
@@ -197,6 +198,7 @@ def firmeza(S, e, k=None, fam=None):
     tr = e['partes'].get('tronco')
     if tr and L.inteiro(S, tr['item']): b = max(b, T.BON[tr['cat']] * (1 if tem(e, 'resiste') else 0.5))
     fam = fam or TE.FEITICO_FAMILIA.get(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
+    if e.get('classe'): b += (e['classe'].get('resist_fam') or {}).get('mana', 0)      # (a Resistência da família mana) o que a classe põe na Firmeza
     return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0))
 
 
@@ -268,9 +270,9 @@ def fogo_de_volta(S, a, e, w):
 def feriu(S, a, e, w, dano, abriu):
     """o golpe de aço tirou PV: a dose da lâmina, o dreno, a maldição de quem amaldiçoa, a concentração de quem canaliza e a fase do chefe"""
     if w.get('veneno') is not None and not w.get('corpo') and not w.get('area'):
-        if e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra':            # A DOSE NA LÂMINA: a primeira vez que a arma tira sangue envenena; numa lâmina acima da dose, um terço por degrau (fase 3: a Jura do Corpo de Pedra não se envenena)
+        if e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):            # A DOSE NA LÂMINA: a primeira vez que a arma tira sangue envenena; numa lâmina acima da dose, um terço por degrau (fase 3: a Jura do Corpo de Pedra não se envenena)
             fr = TM.VENENO_LAMINA['fracao'] * TM.VENENO_LAMINA['acima'] ** max(0, w['cat'] - w['veneno']) * (TP.VENENO if tem(e, 'resiste a veneno') else 1); q = max(1, int(dano * fr)); ant = e['veneno'] or [0, 0]      # quem resiste a veneno (o povo): a metade
-            e['veneno'] = [max(q, ant[0]), TM.VENENO_LAMINA['rodadas']]; e['veneno_cat'] = max(e.get('veneno_cat', 0), w['veneno'])
+            e['veneno'] = [max(q, ant[0]), max(1, TM.VENENO_LAMINA['rodadas'] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), w['veneno'])
             L.diz(S, f"    o veneno da lâmina entra em {e['nome']} ({e['veneno'][0]} por rodada)")
         iid = S['itens'][w['item']].get('id'); w['veneno'] = None; conta(S, 'doses_lamina')
         if iid: _lista(a, 'venenos_gastos').append(iid)
@@ -547,8 +549,8 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             if sp.get('tira_turno') and dano > 0 and tira_turno(S, e) and TM.RAIO.get('expoe'): e['exposto'] = max(e['exposto'], S['r'] + TM.RAIO['expoe'])      # (fase 5b) o raio que tira PV tira o turno inteiro (a família cabeça, com os freios dela); o botão: e o exposto
             if tirou > 0 and sp.get('rouba') and f['estado'] == 'pe' and f['pv'] < f['pvmax']:
                 g = min(f['pvmax'] - f['pv'], int(tirou * sp['rouba'])); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")
-            if tirou > 0 and sp.get('veneno') and e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra':      # (fase 3) a Jura do Corpo de Pedra: não se envenena
-                q = max(1, int(tirou * sp['veneno'][0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), sp['veneno'][1]]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
+            if tirou > 0 and sp.get('veneno') and e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
+                q = max(1, int(tirou * sp['veneno'][0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), max(1, sp['veneno'][1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
                 L.diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             return
         if t == 'medo' and sp.get('so_bicho') and not e.get('bicho'): L.diz(S, f"  {f['nome']} lança {nome(k)} em {e['nome']}: só o bicho se afugenta"); return

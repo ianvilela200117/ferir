@@ -488,11 +488,14 @@ def _fecha(S, g, q):
 def _sangrando(e): return bool(e.get('sangra') or e.get('filetes'))
 
 
+def menos_mal(S, e): return _passiva(S, e, 'couro_fervido', 'fogo', 0)      # (o Couro Fervido) quantas rodadas a menos o fogo ou o veneno que ia pegar nele dura; gasta o uso da luta
+
+
 def _corre(S, f, e, k, v, base, fogo=False, sem_atar=False):
     """um filete [fração do golpe, rodadas] em e: de sangue, ou de fogo"""
     if e['estado'] != 'pe' or base <= 0 or not fogo and 'sem vida' in (e.get('tracos') or ()): return
     q = max(1, int(base * v[0])); r = v[1] + (0 if fogo else _st(S, e, 'filete_mais'))
-    if fogo: r -= _passiva(S, e, 'couro_fervido', 'fogo', 0)
+    if fogo and e.get('unicas'): r -= menos_mal(S, e)
     if fogo: r -= _st(S, e, 'filete_menos'); _tira(e, 'brasa_na_cinza:x')
     if r <= 0: return
     if fogo and 'água' in S['tempo']: L.diz(S, '    a água não deixa o fogo pegar'); return
@@ -505,10 +508,11 @@ def _tira_acao(S, e, q=1):
     e['uni_tirou'] = e['turnos_n']; e['atordoado'] = max(e['atordoado'], q); L.diz(S, f"    {e['nome']} perde a próxima ação"); return True
 
 
-def _testa(S, e, atr, cd, que):
-    """e rola 2d20 + o atributo contra cd. True: falhou (e a única pega)"""
+def _testa(S, e, atr, cd, que, k=None):
+    """e rola 2d20 + o atributo contra cd. True: falhou (e a única pega). A Resistência da classe dele entra, se é da família do que a única `k` faz"""
     atr = 'Força' if atr.startswith('Força') else atr
-    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(e, atr) + T.bonus_luta((e.get('atributos') or {}).get(atr, 50))
+    rf = (e.get('classe') or {}).get('resist_fam') if k else None
+    t = sum(L.d20x()) + sum(L.d20x()) + L.d4_de(e, atr) + T.bonus_luta((e.get('atributos') or {}).get(atr, 50)) + (max([rf.get(U.sem_acento(x), 0) for x in U.familias(U.hab(k))] or [0]) if rf else 0)
     L.diz(S, f"    {que}: {atr} de {e['nome']}, {t} contra {cd}: {'aguenta' if t >= cd else 'falha'}"); return t < cd
 
 
@@ -1018,7 +1022,7 @@ REDUZ = {                   # a reação que tira do golpe levado: vale quando a
 def vai_golpear(S, a, e, w, livre):
     """antes do dado do golpe: o que os armados do outro lado fazem ('inimigo_golpeia'), em quem ele vai, e o que as únicas de quem bate põem nele.
     → {acerto, defesa (somam neste golpe, fora do teto dos fixos), alvo (outro leva), nega (o golpe não sai)}"""
-    ag = a.pop('uni_agora', None); a.pop('_uni', None); r = {}; area = w.get('area'); est = (a['estado'], e['estado']); mudou = lambda: (a['estado'], e['estado']) != est or S['fim']      # (o golpe pelas costas é em quem já fugiu)
+    ag = a['_uni_tec'] = a.pop('uni_agora', None); a.pop('_uni', None); r = {}; area = w.get('area'); est = (a['estado'], e['estado']); mudou = lambda: (a['estado'], e['estado']) != est or S['fim']      # (o golpe pelas costas é em quem já fugiu)
     if not area:
         us = _ests(S, a)
         if any(u['c'].get('nao_golpeia') and u['de'] == e['nome'] for u in us): L.diz(S, f"  {a['nome']} não levanta a mão contra {e['nome']}"); return dict(nega=True)
@@ -1261,7 +1265,7 @@ def pisa(S, f):
         if 'feitico' in n:                                  # (a Pedra de Tropeço) o feitiço guardado no chão sai, mesmo que quem o pôs já tenha caído
             import magia
             S['uni_chao'].remove(c); magia.resolve(S, d, n['feitico'], f['nome'], f['x'] if TM.FEITICOS[n['feitico']]['tipo'] == 'area' else None); para = f['estado'] != 'pe'; continue
-        if 'cd' in n and 'teste' in n and not _testa(S, f, n['teste'], n['cd'], _nm(k)): continue
+        if 'cd' in n and 'teste' in n and not _testa(S, f, n['teste'], n['cd'], _nm(k), k): continue
         if 'dano_quem_passa' in n: _fere(S, d, f, _medio(S, d, f) * n['dano_quem_passa'], _nm(k))
         if f['estado'] != 'pe': return True
         if 'sangra' in n and n['sangra']: _corre(S, d, f, k, n['sangra'], _medio(S, d, f))
@@ -1526,7 +1530,7 @@ def _efeito(S, f, k, n, als):
             if _joga(S, f, e, n['dado'], k) and n.get('segundo_alvo'):
                 v = next((x for x in L.inimigos(S, f) if x is not e and _colado(x, e)), None)
                 if v: _joga(S, f, v, n['dado'], k, n['segundo_alvo'])
-        elif 'teste' in n and k != 'grilhao' and not _testa(S, e, n['teste'], n['cd'], _nm(k)): continue
+        elif 'teste' in n and k != 'grilhao' and not _testa(S, e, n['teste'], n['cd'], _nm(k), k): continue
         pegou.append(e); _no_alvo(S, f, e, k, n)
     if 'recua' in n and k == 'um_pelo_outro': q = _anda_livre(S, f, -L.frente(f), n['recua']); L.diz(S, f"    {f['nome']} sai {q} casa{_s(q)}")
     return pegou
@@ -1604,7 +1608,7 @@ def _em_todos(S, f, k, n):
     es = _perto(S, f, n, L.outro(f['lado']))[:n.get('alvos', 99)]
     for e in es:
         if 'teste' in n and 'cd' in n:
-            if not _testa(S, e, n['teste'], n['cd'], _nm(k)):
+            if not _testa(S, e, n['teste'], n['cd'], _nm(k), k):
                 if 'opiniao_se_percebe' in n: f.setdefault('uni_viu', []).append([e['nome'], n['opiniao_se_percebe']])
                 continue
             if 'sem_reacao' in n: _poe(S, e, k + ':reac', f, 1, dict(sem_reacao=1)); e['reac'] = 0
@@ -2114,10 +2118,10 @@ def _orc(e): return 'orc' in (e.get('povo'), e.get('povo_p'), e.get('bicho')) or
 @_faz('licao_virada')
 def _licao(S, f, k, n, quando, de=None, w=None, livre=False, alvo=None, **x):
     """o inimigo solta uma técnica (o golpe de uma Arte, de uma única, o declarado): os dois rolam o acerto; se ele vence, ela não sai, e ele responde"""
-    if quando != 'inimigo_golpeia' or alvo is not f or livre or w['distancia'] or not (de.get('uni_agora') or de.get('arte_agora') or de.get('declarada') or de.get('_arte')) or L.dist(f, de) > max(1, L.arma_de(S, f)['alcance']) or _pode(S, f, k, n): return None
+    if quando != 'inimigo_golpeia' or alvo is not f or livre or w['distancia'] or not (de.get('_uni_tec') or de.get('arte_agora') or de.get('declarada') or de.get('_arte')) or L.dist(f, de) > max(1, L.arma_de(S, f)['alcance']) or _pode(S, f, k, n): return None
     _gasta(S, f, k, n); a = L.jogada(L.arma_de(S, f)['acerto'] + L._fixo(S, f, 'acerto', L.arma_de(S, f), de) + n['soma'])['total']; b = L.jogada(w['acerto'] + L._fixo(S, de, 'acerto', w, f))['total']; ok = a > b; L.diz(S, f"  {f['nome']}: {_nm(k).upper()}: conhece essa técnica ({L._n(a)} contra {L._n(b)}): {'não sai' if ok else 'sai assim mesmo'}")
     if not ok or not n['anula']: return None
-    m = de['uni_agora'][1] if n['devolve'] and de.get('uni_agora') else {}; de.pop('uni_agora', None); _bate(S, f, de, k, {a_: b_ for a_, b_ in m.items() if a_ in ('dano', 'acerto', 'quebra', 'sangra', 'derruba', 'atordoa', 'queima')}, n['golpe_livre'], _nm(k)); return dict(nega=True)
+    m = de['_uni_tec'][1] if n['devolve'] and de.get('_uni_tec') else {}; de['_uni_tec'] = None; _bate(S, f, de, k, {a_: b_ for a_, b_ in m.items() if a_ in ('dano', 'acerto', 'quebra', 'sangra', 'derruba', 'atordoa', 'queima')}, n['golpe_livre'], _nm(k)); return dict(nega=True)
 
 
 @_faz('quantos_faltam')
@@ -2191,7 +2195,7 @@ def _venham(S, f, k, n, quando, **x):
     """bate no peito e chama: quem falha na Vontade só pode bater nele"""
     _anuncia(S, f, k); q = 0
     for e in _perto(S, f, n, L.outro(f['lado'])):
-        if _testa(S, e, n['teste'], n['cd'], _nm(k)): _poe(S, e, k, f, n['turnos'], dict(so_bate=1)); q += 1
+        if _testa(S, e, n['teste'], n['cd'], _nm(k), k): _poe(S, e, k, f, n['turnos'], dict(so_bate=1)); q += 1
     _poe(S, f, k, f, n['turnos'], dict(defesa_por_colado=n['defesa_por_conta'], defesa_teto=n['defesa_teto'], erra_vizinho=n['erra_vizinho'])); L.diz(S, f"    {q} só {'pode' if q == 1 else 'podem'} bater nele; Defesa +{n['defesa_por_conta']} por {n['conta']} (até +{n['defesa_teto']})")
 
 
@@ -2869,7 +2873,7 @@ def _remata(S, f, e, z, n, d=0, w=None, parte=None, j=None):
         v = next((o for o in L.inimigos(S, f) if o is not e and _colado(o, e)), None)
         if v: _raio(S, f, v, n['dano_raio'], k)
     elif z == 'fé': [_poe(S, g, k, f, n['turnos'] + 1, dict(coragem=n['coragem'])) for g in L.de_pe(S, f['lado']) if L.dist(f, g) <= 3]
-    elif z == 'verde' and vivo and n['prende'] and _testa(S, e, n['teste'], n['cd'], 'a raiz'): _poe(S, e, k, f, n['prende'], dict(preso=1)); L.diz(S, f"    {e['nome']} fica preso")
+    elif z == 'verde' and vivo and n['prende'] and _testa(S, e, n['teste'], n['cd'], 'a raiz', k): _poe(S, e, k, f, n['prende'], dict(preso=1)); L.diz(S, f"    {e['nome']} fica preso")
     elif z == 'pacto':
         q = _cura(S, f, d * n['cura_do_dano']) if d else 0; f['fol'] = f['fol'] if d else min(f['folmax'], f['fol'] + 1); L.diz(S, f"    {f['nome']} recupera {q}" if d else f"    {f['nome']} toma 1 de fôlego")
 

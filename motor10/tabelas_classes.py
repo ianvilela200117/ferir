@@ -420,6 +420,7 @@ PASSIVA_LUTA = {            # a passiva que é NÚMERO na luta: a chave do núme
     'o_posto': dict(coragem='coragem_posto', defesa='defesa_posto'), 'ps_peso_ombro': dict(resist='resist_fam'), 'bicho_lido': dict(acerto='acerto_rastreou'), 'dano_propria': dict(dano='dano_propria'), 'dano_lenda': dict(dano='dano'),
 }
 for _f in FAMILIAS: PASSIVA_LUTA['resiste_' + U.sem_acento(_f)] = dict(resist='resist_fam')
+RESISTE_CD = 32             # (as Resistências) o sangrar, o exposto, o veneno e o fogo pegam sem teste: quem tem a família na classe rola 2d20 + Vigor + o número dela contra isto (perto de 4 em 10; nunca imune)
 
 
 def _passiva_luta(o):

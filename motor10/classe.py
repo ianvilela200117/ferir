@@ -665,6 +665,15 @@ def luta_defesa(S, f, w=None, a=None):
 
 
 def luta_coragem(S, f): return f['classe'].get('coragem', 0) + (f['classe'].get('resist_fam') or {}).get('animo', 0)
+def aguenta(S, f, fam, que):
+    """(as Resistências) o que pega sem teste (o sangrar, o exposto, o veneno, o fogo): quem tem a família na classe testa o Vigor, e só ele. True: não pegou"""
+    r = ((f.get('classe') or {}).get('resist_fam') or {}).get(fam, 0)
+    if not r or f['estado'] != 'pe': return False
+    import luta as L, tabelas as T
+    t = sum(L.d20x()) + sum(L.d20x()) + T.bonus_luta((f.get('atributos') or {}).get('Vigor', 50)) + r; ok = t >= TC.RESISTE_CD
+    L.diz(S, f"    {f['nome']} resiste ({que}): {t} contra {TC.RESISTE_CD}, {'não pega' if ok else 'pega'}"); return ok
+
+
 def luta_resist(S, f, fam=None): return f['classe'].get('resist', 0) + ((f['classe'].get('resist_fam') or {}).get(fam, 0) if fam else 0)      # (o Ombro de Malho, a Resistência da Lendária) só na família dela
 
 
