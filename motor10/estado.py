@@ -2360,7 +2360,7 @@ def lutador(E, pid, visivel=False, **mais):
     d = dict(id=pid, nome=p['nome'], nivel=p['nivel'], atributos=dict(p['atributos']), maestria=dict(p.get('maestria', {})), pv=p['pv'],
              feridas=[[f['parte'], f['grave']] for f in p['feridas']], pena=corpo.pena(p, t), fol_menos=corpo.folego_menos(p),
              equip=dict(arma=copia(eq['arma']), arma2=copia(eq['arma2']), escudo=copia(eq['escudo']), armaduras=[copia(x) for x in eq['veste']], foco=copia(eq['foco']), amuleto=copia(eq['pescoco'])))
-    d.update(feiticos=list(p.get('feiticos') or []), mana=mana(p, visivel), mana_max=mana_max(p, visivel), tradicao=p.get('tradicao'), dom=dict(talento.doms_vistos(p) if visivel else talento.doms(p)),
+    d.update(feiticos=[f for f in p.get('feiticos') or [] if f not in T.TRUQUES], mana=mana(p, visivel), mana_max=mana_max(p, visivel), tradicao=p.get('tradicao'), dom=dict(talento.doms_vistos(p) if visivel else talento.doms(p)),
              pena_magia=corpo.pena_maldicao(p), maldicoes=copy.deepcopy(p.get('maldicoes') or []), funda=p.get('funda'), doses=hoje(E, p, 'doses'), curado=hoje(E, p, 'curado'),
              carga={b: q for b, q in (p.get('carga') or {}).items() if e_pocao(b) and _num(q) and q > 0},
              elixires=[dict(id=i, pocao=it.get('pocao'), cat=it['cat'], nome=it['nome']) for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('tipo') == 'elixir'])

@@ -115,7 +115,7 @@ def escolhe(E, pid):
     if nuc:                                                 # a peça do núcleo: só quem tem a prata da obra a manda fazer (senão, junta antes)
         import mercado, itens
         cat = E['itens']['itens'][nuc]['cat']; custo = int(mercado.valor(itens.item('arma', cat, familia='espada')) * R.RIVAL['forja_paga'])
-        if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo ao ferreiro da capital")
+        if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo {'à mesa de runas' if p.get('tradicao') and any(it.get('uso') == 'foco' for it in pecas_em_uso(E, pid)) else 'ao ferreiro'} da capital")
     perto = regiao.saltos(E, regiao_lugar(E, p['lugar'])); op = []; longe = R.RIVAL['longe'][faixa(p)]
     for mid, m in missoes.abertas(E).items():                # as missões do quadro, ao alcance (a que já não tem alvo, ninguém toma)
         if perto.get(m['onde'], 99) > longe or m['tipo'] in ('entrega', 'escolta'): continue
@@ -402,7 +402,7 @@ def _limpa(E, pid, ids, mid, rs, ate=None):
         estado.aplica(E, 'rival', ef, onde=mid, quem=vivos, texto=f"{E['gente'][pid]['nome']} limpa o nível {nv['n']} {estado.de(E, mid)}" + (f" ({prata} de prata)" if prata else ''))
         feitos += 1
     if feitos == len(m['niveis']) and not E['lugares'][mid].get('limpa'):
-        vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']; txt = f"{E['gente'][pid]['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez"
+        vivos = [k for k in ids if E['gente'][k]['estado'] == 'vivo']; txt = f"{E['gente'][pid]['nome']} limpou {E['lugares'][mid]['nome']} pela primeira vez" + _magia_diz(E, pid)
         chefe = next((x['chefe']['qual'] for s in m['niveis'][-1]['salas'] if isinstance((x := E['lugares'][s]).get('chefe'), dict)), '')
         import dons
         ef0 = [['lugar', mid, 'limpa', 'poe', dict(dia=E['relogio']['dia'], quem=vivos, chefe=chefe)]] + dons.fama(E, pid, 10) \
@@ -424,13 +424,21 @@ def limpa_da_guilda(E, gid, mid):
         lider = max(ids, key=lambda k: E['gente'][k]['nivel']); _limpa(E, lider, [lider] + [k for k in ids if k != lider][:3], mid, estado.sorte(E, f'guilda|{gid}|{mid}'))
 
 
+def _magia_diz(E, pid):
+    """(a etapa do Dia 310) a notícia diz a magia quando ela decidiu: quem luta pelo foco (a conta rápida mede o golpe dele pela conjuração) vence com o feitiço mais forte que sabe. '' se não é o caso"""
+    import tabelas_magia_mundo as W
+    p = E['gente'][pid]; f = next((x for x in W.DECIDE if x in (p.get('feiticos') or [])), None)
+    cat = lambda u: max((it.get('cat') or 0 for it in pecas_em_uso(E, pid) if it.get('uso') == u), default=-1)
+    return f"; a magia decidiu ({T.nome_feitico(f)})" if f and cat('foco') >= max(0, cat('arma')) else ''
+
+
 def _r_chefe(E, pid, ids, pl):
     import itens, noticias
     e, _, esp = pl['alvo'].partition('|'); rs = estado.sorte(E, f"rival|chefe|{pid}|{e}")
     if (E['lugares'].get(e, {}).get('bichos') or {}).get(esp, 0) < 1: return
     c = chance_contra(E, ids, _bando(esp, 1, rs))
     if rs.random() < c:
-        cat = estado.especie(esp)['cat']; txt = f"{E['gente'][pid]['nome']} mata {estado.especie(esp)['nome']} {estado.em(E, e)}" + noticias.sinete(E, pid)       # (fase 1a) o sinete da arma vai na notícia
+        cat = estado.especie(esp)['cat']; txt = f"{E['gente'][pid]['nome']} mata {estado.especie(esp)['nome']} {estado.em(E, e)}" + (noticias.sinete(E, pid) or _magia_diz(E, pid))       # (fase 1a) o sinete da arma vai na notícia; (a etapa do Dia 310) ou a magia que decidiu
         xp = _xp_plano(E, ids, _bando(esp, 1, estado.sorte(E, f"rival|chefe_xp|{pid}|{e}")), f"o plano cumprido: {estado.especie(esp)['nome']}")      # (fase 3) a experiência do plano, para cada um do grupo
         import dons
         estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + [
@@ -440,16 +448,18 @@ def _r_chefe(E, pid, ids, pl):
 
 
 def _r_forja(E, pid, ids, pl):
-    """a peça do núcleo, pelo melhor ferreiro da capital: a chance pela maestria dele; inteira, a peça nasce na categoria do núcleo; por pouco, uma abaixo; senão, o núcleo se perde"""
+    """a peça do núcleo, pelo melhor ferreiro da capital: a chance pela maestria dele; inteira, a peça nasce na categoria do núcleo; por pouco, uma abaixo; senão, o núcleo se perde.
+    (A etapa do Dia 310) Quem luta pelo foco manda fazer um foco, não uma espada: na mesa de runas, pelo encantador da capital, com a chance fixa da mão dele (a Lei do Valor é da forja)."""
     import itens, mercado, noticias
     p = E['gente'][pid]; nu = E['itens']['itens'].get(pl['alvo'])
     if not nu or nu.get('dono') != pid: return
     cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), p['lugar'])
-    ferr = max((k for k, q in E['gente'].items() if q.get('papel') == 'ferreiro' and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get('forja', 0), default=None)
-    ma = (E['gente'][ferr].get('maestria') or {}).get('forja', 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
+    foco = next((it for it in pecas_em_uso(E, pid) if it.get('uso') == 'foco' and it.get('tipo') == 'foco'), None) if p.get('tradicao') else None; oficio_, papel = ('encanto', 'encantador') if foco else ('forja', 'ferreiro')
+    ferr = max((k for k, q in E['gente'].items() if q.get('papel') == papel and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get(oficio_, 0), default=None)
+    ma = (E['gente'][ferr].get('maestria') or {}).get(oficio_, 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
     rs = estado.sorte(E, f"rival|forja|{pid}|{pl['alvo']}"); cat = nu['cat']
     import pecas
-    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) else None      # (fase 5a, 4.7) A OBRA PELA LEI: a soma do ferreiro, 2d20 explosivos, a faixa (sai a chance fixa)
+    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) and not foco else None      # (fase 5a, 4.7) A OBRA PELA LEI: a soma do ferreiro, 2d20 explosivos, a faixa (sai a chance fixa)
     x = rs.random() if lei is None else None
     usa = next((it for it in pecas_em_uso(E, pid) if it['tipo'] in ('arma', 'foco')), None)
     novo_cat = (cat if x < ch else cat - 1 if x < ch + 0.25 else None) if lei is None else lei['cat']
@@ -457,6 +467,7 @@ def _r_forja(E, pid, ids, pl):
     if novo_cat is not None:
         kw = dict(familia=usa.get('familia')) if usa and usa['tipo'] == 'arma' else dict(familia='espada')
         it = itens.item('arma', novo_cat, f"{(usa or {}).get('familia', 'espada').capitalize()} de {p['nome']}", dono=pid, historia=[f"Dia {E['relogio']['dia']}: forjada na capital com um núcleo, para {p['nome']}"], **kw)
+        if foco: it = itens.item('foco', novo_cat, f"{(foco.get('forma') or 'foco').capitalize()} de {p['nome']}", dono=pid, forma=foco.get('forma'), historia=[f"Dia {E['relogio']['dia']}: feito na mesa de runas da capital com um núcleo, para {p['nome']}"])
         if lei is not None:                                  # a faixa: os efeitos por escolher (o mundo escolhe sozinho, abaixo), os cheios, o teto; a peça tosca
             it['teto_efeitos'] = lei['teto']
             if lei['livres']: it['efeitos_livres'] = lei['livres']
@@ -464,36 +475,60 @@ def _r_forja(E, pid, ids, pl):
             if lei['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * __import__('tabelas_oficio').TOSCA))
             if ferr: it['feito_por'] = ferr
         paga = int(min(p['moedas'], mercado.valor(itens.item('arma', nu['cat'], familia='espada')) * R.RIVAL['forja_paga'])); s0 = E['itens']['seq']
-        ef += [['item', 'nasce', it]] + [['item', x['id'], 'uso', 'poe', None] for x in pecas_em_uso(E, pid) if x.get('uso') == 'arma'] + [['item', f"i{s0 + 1:04d}", 'uso', 'poe', 'arma']]
+        ef += [['item', 'nasce', it]] + [['item', x['id'], 'uso', 'poe', None] for x in pecas_em_uso(E, pid) if x.get('uso') == ('foco' if foco else 'arma')] + [['item', f"i{s0 + 1:04d}", 'uso', 'poe', 'foco' if foco else 'arma']]
         if paga and ferr: ef += [['pessoa', pid, 'moedas', 'soma', -paga], ['pessoa', ferr, 'moedas', 'soma', paga]]
-        txt = f"o ferreiro da capital forja para {p['nome']} uma peça {T.CATS[novo_cat]}"
+        txt = f"o {papel} da capital {'faz' if foco else 'forja'} para {p['nome']} {'um foco' if foco else 'uma peça'} {T.CATS[novo_cat]}"
         if novo_cat >= 4: ef += [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}")]] + noticias.nova(E, cap, f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}, de {p['nome']}", 3, ('janela', 'peça'), janela=True)
-    else: txt = f"o núcleo de {p['nome']} se perde na forja"
+    else: txt = f"o núcleo de {p['nome']} se perde {'na mesa de runas' if foco else 'na forja'}"
     estado.aplica(E, 'rival', ef, onde=cap, quem=[pid] + ([ferr] if ferr else []), texto=txt)
     if lei is not None and novo_cat is not None and lei['livres']:      # (fase 5a, 5.7) o mundo escolhe sozinho: pelo papel do dono, senão pelo jeito do ferreiro
         import oficio; oficio.escolhe_sozinho(E, f"i{s0 + 1:04d}", quem=ferr)
 
 
 # ---------- gente nova, ranking, torneio, leilão, janela ----------
+def um_novo(E, rs, N, trad=None, faixa=(5, 10), ap=None):
+    """UM aventureiro novato chega à idade de pegar em armas, numa vila, cidade ou capital, com a prata que a família dá (sai do lugar). `trad`: a tradição dele (a etapa do Dia 310: três em
+    dez são de magia, das quatro tradições), com os feitiços da semente, o foco e o voto, o laço ou a dívida; None: de arma. `ap(ef, texto, onde, quem)`: quem aplica (a Maré guarda os
+    eventos); sem ele, o evento "gera" entra aqui, com as habilidades e a classe que a mão e a vida explicam. Devolve o id, ou None se nenhum lugar tem a prata."""
+    import gera, talento, pessoas, vila_teste, itens, regiao, dons, mare
+    lugares = [k for k in regiao.povoados(E) if E['lugares'][k]['tipo'] in ('vila', 'cidade', 'capital') and E['lugares'][k]['estoque'].get('prata', 0) > 50]
+    if not lugares: return None
+    lid = rs.choice(lugares); nome = N.gente('humano'); pid = gera.slug(nome, set(E['gente'])); nivel = rs.randint(*faixa); prata = 20
+    if trad:
+        molde, mae, fam, _, _, _ = next(x for x in R.ARQUETIPOS if x[5] and x[5]['tradicao'] == trad); mt = max(2, T.maestria_tipica(nivel)); ma = {trad: mt}
+        if fam: ma[fam] = 2
+    else:
+        fam = rs.choice(['espada', 'lança', 'machado', 'arco']); molde = 'arqueiro' if fam == 'arco' else 'guerreiro'; ma = {fam: 2}
+    reg = dict(nome=nome, nivel=nivel, atributos=pessoas.padrao(nome, nivel, molde=molde)['atributos'], lugar=lid, grau_oficio='oficial', maestria=ma, treino=vila_teste.treino_da_mao(ma), moedas=0,
+               sobre='aventureiro novato, anda sozinho', papel='aventureiro', rival=True, fama=0, idade=16 + rs.randint(0, 6))
+    if trad: reg.update(tradicao=trad, feiticos=mare.lista(E, pid, trad, ma[trad]), **mare.compromisso(E, pid, trad, lid, luta=True))
+    reg = dons.nasce(E, pid, talento.nasce(E, pid, reg))    # (a parte 2, fase 3) o dom raro pela semente (o rival, dois dados)
+    pecas = ([(itens.item('arma', 0, f'{fam.capitalize()} de {nome}', familia=fam, dono=pid), 'arma')] if fam else []) + \
+            ([(itens.item('foco', 0, f'{R.FOCO_DE[trad].capitalize()} de {nome}', forma=R.FOCO_DE[trad], dono=pid), 'foco')] if trad else []) + \
+            [(itens.item('armadura', 0, f'Couro de {nome}', material='couro', dono=pid), 'veste')]
+    s0 = E['itens']['seq']
+    ef = [['pessoa', 'nasce', pid, reg], ['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata]] + [['item', 'nasce', it] for it, _ in pecas] \
+        + [['item', f'i{s0 + i + 1:04d}', 'uso', 'poe', u] for i, (_, u) in enumerate(pecas)]
+    if ap: ap(ef, f"{nome} desce à estrada {estado.em(E, lid)}", lid, [pid]); return pid
+    ts = [f for f in mare.truques(E, pid, reg) if f not in (reg.get('feiticos') or [])]
+    ef += [['pessoa', pid, 'feitico', 'aprende', f] for f in ts]
+    estado.aplica(E, 'gera', ef, onde=lid, quem=[pid], texto=f"{nome} chega à idade de pegar em armas {estado.em(E, lid)}")
+    import habilidade                                       # (a parte 2, fase 2) e com as habilidades que a mão e a vida explicam, pela semente (o novato de mão Iniciante: nenhuma)
+    hv = habilidade.efeitos_da_vida(E, pid)
+    if hv: estado.aplica(E, 'gera', hv, onde=lid, quem=[pid], texto=f"{nome} traz da vida {len(hv)} habilidade(s)")
+    import classe                                           # (a etapa do Dia 310) e com a classe, no mundo que vive por elas: antes o novato entrava sem nenhuma
+    if classe.vale(E):
+        cv = classe.efeitos_da_vida(E, pid, 'gera')[0]
+        if cv: estado.aplica(E, 'gera', cv, onde=lid, quem=[pid], texto=f"{nome} entra com a classe que a mão explica")
+    return pid
+
+
 def novos(E):
-    """a cada estação, quem chega à idade de pegar em armas: novatos, nas vilas e cidades, com a prata que a família dá"""
-    import gera, nomes, talento, pessoas, vila_teste, itens, regiao
+    """a cada estação, quem chega à idade de pegar em armas: novatos, nas vilas e cidades (um_novo); (a etapa do Dia 310) com a chance NOVOS_MAGIA, de uma das quatro tradições"""
+    import nomes
     vivos = len(rivais(E)); falta = int((40 - vivos) * R.RIVAL['novos'])
     rs = estado.sorte(E, 'rival|novos'); N = nomes.Nomes(rs, usados=[g['nome'] for g in E['gente'].values()])
-    for _ in range(max(0, falta)):
-        lid = rs.choice([k for k in regiao.povoados(E) if E['lugares'][k]['tipo'] in ('vila', 'cidade', 'capital') and E['lugares'][k]['estoque'].get('prata', 0) > 50])
-        nome = N.gente('humano'); pid = gera.slug(nome, set(E['gente'])); nivel = rs.randint(5, 10); fam = rs.choice(['espada', 'lança', 'machado', 'arco'])
-        at = pessoas.padrao(nome, nivel, molde='arqueiro' if fam == 'arco' else 'guerreiro')['atributos']; ma = {fam: 2}; prata = 20
-        reg = talento.nasce(E, pid, dict(nome=nome, nivel=nivel, atributos=at, lugar=lid, grau_oficio='oficial', maestria=ma, treino=vila_teste.treino_da_mao(ma), moedas=0,
-                                         sobre='aventureiro novato, anda sozinho', papel='aventureiro', rival=True, fama=0, idade=16 + rs.randint(0, 6)))
-        import dons; reg = dons.nasce(E, pid, reg)          # (a parte 2, fase 3) o dom raro pela semente (o rival, dois dados)
-        s0 = E['itens']['seq']
-        estado.aplica(E, 'gera', [['pessoa', 'nasce', pid, reg], ['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata],
-                                  ['item', 'nasce', itens.item('arma', 0, f'{fam.capitalize()} de {nome}', familia=fam, dono=pid)], ['item', 'nasce', itens.item('armadura', 0, f'Couro de {nome}', material='couro', dono=pid)],
-                                  ['item', f'i{s0 + 1:04d}', 'uso', 'poe', 'arma'], ['item', f'i{s0 + 2:04d}', 'uso', 'poe', 'veste']], onde=lid, quem=[pid], texto=f"{nome} chega à idade de pegar em armas {estado.em(E, lid)}")
-        import habilidade                                   # (a parte 2, fase 2) e com as habilidades que a mão e a vida explicam, pela semente (o novato de mão Iniciante: nenhuma)
-        hv = habilidade.efeitos_da_vida(E, pid)
-        if hv: estado.aplica(E, 'gera', hv, onde=lid, quem=[pid], texto=f"{nome} traz da vida {len(hv)} habilidade(s)")
+    for _ in range(max(0, falta)): um_novo(E, rs, N, trad=rs.choice(sorted(T.TRADICOES)) if rs.random() < R.NOVOS_MAGIA else None)
 
 
 def ranking(E):
@@ -519,7 +554,7 @@ def torneio(E):
         rodada = prox
     v = rodada[0]; senhor = next((k for k, q in E['gente'].items() if q.get('papel') == 'senhor' and q['lugar'] == cap and q['estado'] == 'vivo'), None)
     premio = int(min(R.RIVAL['torneio_premio'], E['gente'][senhor]['moedas'])) if senhor else 0
-    txt = f"{E['gente'][v]['nome']} vence o torneio do rei {estado.em(E, cap)}"
+    txt = f"{E['gente'][v]['nome']} vence o torneio do rei {estado.em(E, cap)}" + _magia_diz(E, v)
     import dons
     ef = (dons.fama(E, v, 20) + ([['pessoa', senhor, 'moedas', 'soma', -premio], ['pessoa', v, 'moedas', 'soma', premio]] if premio else [])
           + ([] if dons.calado(E, v) else [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=txt)]]) + noticias.nova(E, cap, txt, 3, ('janela', 'torneio'), janela=True, quem=v))      # (o conserto) o Nome Calado: sem fama nem notícia

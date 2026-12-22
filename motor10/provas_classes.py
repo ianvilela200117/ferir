@@ -314,7 +314,9 @@ def cl8(n):
 
 # ---------- CL9 A GENTE ----------
 CL9_GENTE_MIN = 100          # (LEITURA) a faixa da CL9 se confere no save de 100 pessoas ou mais
-FAIXA_GENTE = dict(sem=(15, 30), Comum=(45, 65), Incomum=(12, 22), Rara=(3, 8), Épica=(0.2, 1.5))
+FAIXA_GENTE = dict(sem=(15, 30), Comum=(40, 60), Incomum=(15, 28), Rara=(4, 12), Épica=(0.5, 3))      # (a etapa do Dia 310: a lei velha era Comum 45–65, Incomum 12–22, Rara 3–8, Épica 0,2–1,5; o jogador
+                            # pediu "muitas classes diferentes", e o contrato, seção 6, subiu a parte das de cima)
+NOMES_GENTE = dict(media=60, menor=52, topo=8.0)      # (idem) nomes de classe diferentes entre os vivos de um mundo: na média das 20 sementes, e no pior; e a parte da gente com classe que a mais comum leva
 
 
 def _conta_gente(E):
@@ -346,13 +348,16 @@ def _entrada_em(src):
 
 def cl9(n):
     import gera
-    tot = {}; N = 0; U = []; Ls = 0
+    tot = {}; N = 0; U = []; Ls = 0; nomes = []; topo = []
     for s in range(1, 21):
         E, _ = quieto(gera.mundo, s); c, nn, u, l = _conta_gente(E); N += nn; U.append(u); Ls += l
         for k, v in c.items(): tot[k] = tot.get(k, 0) + v
+        cl = {}; [cl.__setitem__(p['classe']['chave'], cl.get(p['classe']['chave'], 0) + 1) for p in E['gente'].values() if p.get('estado') == 'vivo' and isinstance(p.get('classe'), dict)]
+        nomes.append(len(cl)); topo.append(100 * max(cl.values()) / sum(cl.values()))
     pc = {k: 100 * tot.get(k, 0) / N for k in FAIXA_GENTE}
-    ok = all(lo <= pc[k] <= hi for k, (lo, hi) in FAIXA_GENTE.items()) and max(U) <= 3 and Ls == 0
-    out = [f"o mundo gerado (20 sementes, {N} pessoas): " + ' · '.join(f"{k} {_p(pc[k])}" for k in FAIXA_GENTE) + f" · Únicas de {min(U)} a {max(U)} · Lendárias {Ls}"]
+    ok = all(lo <= pc[k] <= hi for k, (lo, hi) in FAIXA_GENTE.items()) and max(U) <= 3 and Ls == 0 \
+        and sum(nomes) / len(nomes) >= NOMES_GENTE['media'] and min(nomes) >= NOMES_GENTE['menor'] and max(topo) <= NOMES_GENTE['topo']
+    out = [f"o mundo gerado (20 sementes, {N} pessoas): " + ' · '.join(f"{k} {_p(pc[k])}" for k in FAIXA_GENTE) + f" · Únicas de {min(U)} a {max(U)} · Lendárias {Ls} · nomes de classe por mundo: média {_p(sum(nomes) / len(nomes))}, de {min(nomes)} a {max(nomes)}; a mais comum leva até {_p(max(topo))}% da gente com classe"]
     for nome in ('mundo', 'ensaio'):
         src = os.path.join(AQUI, nome)
         if not os.path.exists(os.path.join(src, 'relogio.json')): out.append(f"{nome}/: não há save"); continue
@@ -363,8 +368,8 @@ def cl9(n):
         out.append(f"{nome}/ depois da entrada{'' if r['ja'] is None else ' (já rodada neste save, Dia ' + str(r['ja']) + ')'} ({r['N']} pessoas{'' if conta else ', poucas para a faixa: só mostrada'}, {r['dt']:.1f}s): " + ' · '.join(f"{k} {_p(pc2[k])}" for k in FAIXA_GENTE) + f" · Únicas {r['u']} · Lendárias {r['l']}; "
                    f"a segunda vez {'recusa' if r['duas'] else 'NÃO RECUSA'}; o personagem {'TOMOU CLASSE SEM ACEITAR' if r['eu_cls'] else 'sem classe, com a oferta de ' + (', '.join(r['ofs']) or 'nada')}; "
                    f"a MESA ganhou {r['cresce']} bytes; o estado {'inteiro' if not r['P'] else 'QUEBRADO: ' + r['P'][0]}")
-    return [("CL9 A GENTE: o mundo gerado e o mundo de hoje depois do evento de entrada: sem classe de 15 a 30% · Comum de 45 a 65% · Incomum de 12 a 22% · Rara de 3 a 8% · Épica de 0,2 a 1,5% · "
-             "Única de 0 a 3 · Lendária 0 (a entrada numa CÓPIA do mundo/ e do ensaio/: nada se escreve neles)", ' · '.join(out), ok)]
+    return [("CL9 A GENTE: o mundo gerado e o mundo de hoje depois do evento de entrada: sem classe de 15 a 30% · Comum de 40 a 60% · Incomum de 15 a 28% · Rara de 4 a 12% · Épica de 0,5 a 3% · "
+             "Única de 0 a 3 · Lendária 0; e, no mundo gerado, 60 nomes de classe ou mais na média, nenhum com mais de 8% da gente (a entrada numa CÓPIA do mundo/ e do ensaio/: nada se escreve neles)", ' · '.join(out), ok)]
 
 
 # ---------- CL10 O VOTO ----------

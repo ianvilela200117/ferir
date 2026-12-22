@@ -4,7 +4,7 @@
 RG1 O GRAVADOR NOVO: o verbo mundo (as seções, a forma, a história só no gerador), os campos novos da pessoa (a memória que guarda 12, os laços, o herdeiro, o jogador
     só na herança), a estrada, o morto que não recebe; o save sem mundo.json abre e segue sem ele.
 RG2 O ENSAIO QUE COPIA SÓ O QUE MUDA: os mesmos eventos ao acaso, com a cópia inteira e com a cópia econômica, dão o mesmo mundo; o que o evento não toca é o mesmo objeto.
-RG3 O MUNDO GERADO (três sementes): inteiro; os 16 lugares de povo, as 24 estradas (o grafo é conexo), os 6 ermos, as 8 masmorras com origem; uns 150 nomeados e 40 rivais
+RG3 O MUNDO GERADO (três sementes): inteiro; os 16 lugares de povo, as 24 estradas (o grafo é conexo), os 6 ermos, as 8 masmorras com origem; uns 190 nomeados (165 a 225: a etapa do Dia 310, o mundo mágico que o jogador pediu, põe a gente da magia e a família dela; eram uns 150, de 130 a 185) e 40 rivais
     em 6 guildas; o raro contado (12 Épicas, 4 Únicas, 3 Lendárias, 1 Mítica); 13 frentes; mesma semente, mesmo mundo; nasce em menos de 5 segundos.
 RG4 A HISTÓRIA (a meta 5b): a cadeia de donos de toda peça Única ou maior, sem buraco; a origem de toda masmorra; ninguém vivo mais velho que o povo deixa; toda casa viva com gente viva.
 RG5 A VIAGEM: chega no tempo da estrada; o pedágio vai para o bando; a luta na estrada tira o morto da conta e reparte a bolsa; viagem e saída não andam juntas.
@@ -111,7 +111,7 @@ def rg3():
         cats = {}; [cats.__setitem__(it['cat'], cats.get(it['cat'], 0) + 1) for it in E['itens']['itens'].values() if it['tipo'] != 'nucleo']
         fr = E['mundo'].get('frentes') or {}
         c = (estado.valida(E) == [] and tipos == {t: v[0] for t, v in R.LUGARES.items()} and len(est) == R.ESTRADAS and conexo and len(ermos) >= 6 and len(ms) == 8 and origem
-             and 130 <= len(nom) <= 185 and len(riv) == 40 and len(E['mundo'].get('guildas') or {}) == 6 and cats.get(3) == 12 and cats.get(4) == 4 and cats.get(5) == 3 and cats.get(6) == 1
+             and 165 <= len(nom) <= 225 and len(riv) == 40 and len(E['mundo'].get('guildas') or {}) == 6 and cats.get(3) == 12 and cats.get(4) == 4 and cats.get(5) == 3 and cats.get(6) == 1
              and 45 <= cats.get(2, 0) <= 90 and len(fr) == 13)
         ok = ok and c
         L.append(f"semente {s}: {len(pov)} lugares, {len(est)} estradas (conexo: {sn(conexo)}), {len(ermos)} ermos, {len(ms)} masmorras (com origem: {sn(origem)}), {len(nom)} nomeados e {len(riv)} rivais, "
@@ -249,7 +249,8 @@ def rg9():
 
 def rg10():
     import frentes, regiao
-    E = mundo(1); fid = next(k for k, f in frentes.ativas(E).items() if f['molde'] == 'seca'); f = E['mundo']['frentes'][fid]
+    seca = lambda E: next((k for k, f in frentes.ativas(E).items() if f['molde'] == 'seca'), None)      # (a etapa do Dia 310) as faltas saem do sorteio do gerador: o primeiro mundo que tem a seca
+    E = next(m for m in map(mundo, range(1, 20)) if seca(m)); fid = seca(E); f = E['mundo']['frentes'][fid]
     p0 = (E['lugares'][f['onde']].get('produz') or {}).get('comida'); frentes.passo(E, fid); efeito = (E['lugares'][f['onde']]['produz'] or {}).get('comida') < p0
     sinal = any('frente' in (n.get('tags') or []) and fid in (n.get('tags') or []) for n in E['mundo']['noticias'].values())
     for _ in range(5): frentes.passo(E, fid)

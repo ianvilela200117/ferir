@@ -269,7 +269,7 @@ MEDO_MAIS_MAX = 2           # ... até +2
 CALEJO_ANIMO = 4            # cada degrau que uma fonte nova faz pegar dá +4 na coragem contra as fontes novas, até o fim da luta
 
 # ---------- QUEM ESCOLHE (5.7): o mundo escolhe sozinho pelo PAPEL do dono, se ele tem papel de luta; senão, pelo JEITO do ferreiro ----------
-PAPEL_LUTA = {'guarda': 'guarda', 'capitão': 'guerreiro', 'senhor': 'guerreiro', 'nobre': 'guerreiro', 'aventureiro': 'guerreiro', 'caçador': 'caçador', 'mago': 'lança', 'sacerdote': 'lança'}
+PAPEL_LUTA = {'guarda': 'guarda', 'capitão': 'guerreiro', 'senhor': 'guerreiro', 'nobre': 'guerreiro', 'aventureiro': 'guerreiro', 'caçador': 'caçador', 'mago': 'lança', 'sacerdote': 'lança', 'bruxa': 'lança', 'druida': 'lança', 'encantador': 'lança', 'benzedeira': 'lança'}
 RECEITA_PAPEL = dict(guerreiro=('gume', 'critico', 'certeira'), guarda=('couraca', 'guarda', 'devolve'), caçador=('cacadora', 'gume', 'sangria'), lança=('chama', 'foco_certeiro'))
 CONTRA_PAPEL = dict(caçador='bicho')        # a Caçadora que o mundo escolhe pelo papel: o caçador, contra o bicho (sem papel, o mundo não escolhe a Caçadora: ela pede um tipo)
 JEITO_LUTA = dict(gume=('gume', 'critico', 'sangria', 'certeira', 'vampira', 'chama', 'expoe', 'escancara'),            # o do gume: dano, crítico, sangue

@@ -1205,6 +1205,7 @@ def ordem(S, f, acao, pal):
         if not cab: sys.exit(f'lançar o quê? {f["nome"]} sabe: {", ".join(f.get("feiticos") or []) or "nenhum feitiço"}')
         k = _acha_feitico(f, cab)
         if k is None: sys.exit(f'feitiço desconhecido: "{" ".join(cab)}" (os que há: {", ".join(T.FEITICOS)})')
+        if k in T.TRUQUES: sys.exit(f'{nome(k)} é truque da casa: só fora da luta (`magia_mundo.py lancar {k}`)')      # (a etapa do Dia 310) a luta não os leva
         if k not in (f.get('feiticos') or []): sys.exit(f'{f["nome"]} não sabe {nome(k)} (sabe: {", ".join(f.get("feiticos") or []) or "nenhum feitiço"})')
         _confere_feitico(S, f, k, o)
         if grau(k) >= GRAU5: o['preco'] = _confere5(S, f, k, fl, pr)

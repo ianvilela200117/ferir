@@ -118,7 +118,8 @@ def merenda(E, com, L):
         q = E['gente'].get(c); n = 0
         if not q or q.get('jogador') or q['estado'] != 'vivo': continue
         while E['gente'][c]['corpo']['fome'] >= M.LIMIARES['fome'][0] and (E['gente'][c].get('carga') or {}).get('comida', 0) >= 1:
-            estado.aplica(E, 'comer', [['pessoa', c, 'carga.comida', 'soma', -1], ['pessoa', c, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, c), quem=[c], texto=f"{q['nome']} come da própria carga"); n += 1
+            import magia_mundo; rc, gasta = magia_mundo.racao(E, c)      # (a etapa do Dia 310) a comida conservada não se gasta nesta refeição
+            estado.aplica(E, 'comer', ([['pessoa', c, 'carga.comida', 'soma', -rc]] if rc else gasta) + [['pessoa', c, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, c), quem=[c], texto=f"{q['nome']} come da própria carga"); n += 1
         if n:
             q = E['gente'][c]; sobra = (q.get('carga') or {}).get('comida', 0)
             L.append(f"{q['nome']} come da própria carga ({estado.tantos(n, 'refeição', 'refeições')}; fome {q['corpo']['fome']}; {_s(sobra, 'resta', 'restam')} {sobra:g} de comida).")

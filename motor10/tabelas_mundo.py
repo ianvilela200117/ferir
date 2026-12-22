@@ -187,4 +187,5 @@ MEMORIA_MAX = 12            # os fatos que um nomeado guarda (sai o de menor pes
 MEMORIA_PESO = 5            # o peso de um fato vai de −5 a 5
 OPINIAO_MAX = 10            # a opinião de alguém sobre outro vai de −10 a 10 (a soma dos pesos)
 PAPEIS = ('senhor', 'capitão', 'guarda', 'ferreiro', 'coureiro', 'mercador', 'taverneiro', 'caçador', 'lenhador', 'mineiro', 'lavrador', 'pescador', 'curandeiro',
-          'sacerdote', 'mago', 'bruxa', 'druida', 'ladino', 'aprendiz', 'ancião', 'escriba', 'bardo', 'barqueiro', 'aventureiro', 'mestre de guilda', 'criança', 'nobre')
+          'sacerdote', 'mago', 'bruxa', 'druida', 'ladino', 'aprendiz', 'ancião', 'escriba', 'bardo', 'barqueiro', 'aventureiro', 'mestre de guilda', 'criança', 'nobre',
+          'alquimista', 'encantador', 'benzedeira')      # (a etapa do Dia 310) a gente da magia

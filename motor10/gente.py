@@ -565,6 +565,35 @@ def gera(E, r):
     return []
 
 
+# ---------- a apresentação (a etapa do Dia 310) ----------
+def _dela(p):
+    """o nome é de mulher? (só o do povo humano: a lista de nomes tem os dela depois de 'Alba'; o nome feito de sílabas, pela letra do fim)"""
+    import nomes as NM
+    if p.get('povo') not in (None, 'humano'): return False
+    a = (p.get('nome') or '').split(' ')[0]; D = NM.HUMANO_DADO
+    return D.index(a) >= D.index('Alba') if a in D else a.endswith('a')
+
+
+def oficio_visto(p):
+    """a classe e a magia que se VEEM numa pessoa: 'Benzedor; cura, bênção' ('' se não há). A Secreta não se vê; no máximo dois feitiços, os mais altos (só truque, o truque)"""
+    c = p.get('classe'); out = []
+    if isinstance(c, dict) and c.get('nome') and not c.get('apagada') and not str(c.get('chave', '')).startswith('S:'):
+        a, _, b = c['nome'].partition(' '); nm = b if a.lower() in ('o', 'a', 'os', 'as') and b else c['nome']; out.append(nm[0].upper() + nm[1:])
+    fs = sorted(p.get('feiticos') or [], key=lambda f: -T.FEITICOS.get(f, {}).get('grau', 0)); alto = [f for f in fs if T.FEITICOS.get(f, {}).get('grau', 0) >= 1]
+    if fs: out.append(', '.join(T.nome_feitico(f) for f in (alto or fs)[:2]))
+    return '; '.join(out)
+
+
+def apresenta(E, pid):
+    """como a mesa diz alguém: 'Fábio, sacerdote (Benzedor; cura, bênção)'. O papel, a classe e a magia que se veem; quem tem um dizer só seu (o rival da guilda, a bruxa do brejo, o nobre da casa)
+    fica com o dizer. Quem não tem papel (a vila de teste) sai como sempre: o nome e o `sobre`"""
+    p = E['gente'][pid]; s = p.get('sobre') or ''; pap = p.get('papel')
+    if not pap: return p['nome'] + (f' ({s})' if s else '')
+    padrao = (R.SOBRE.get(pap) or pap).split('{')[0]; v = oficio_visto(p)
+    if pap != 'nobre' and (not s or s.startswith(padrao)): return f"{p['nome']}, {R.PAPEL_ELA.get(pap, pap) if _dela(p) else pap}" + (f' ({v})' if v else '')
+    return p['nome'] + f" ({'; '.join(x for x in (s.split(';')[0], v) if x)})"
+
+
 # ---------- a mesa ----------
 def mesa(E):
     if not tem(E): return []
@@ -590,6 +619,7 @@ def mesa(E):
 def ver(E, pid):
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     eu = estado.eu(E); L = [f"{p['nome']} [{pid}] · {p.get('papel', '?')} · {estado.em(E, p['lugar'])} · " + (estado.morte_diz(E, p) if p['estado'] != 'vivo' else f"nível {p['nivel']}, {p.get('idade', '?')} anos")]
+    if p.get('papel') and oficio_visto(p): L.append(f"  classe e magia que se veem: {oficio_visto(p)}")
     if p.get('casa'): L.append(f"  casa: {(E['mundo'].get('casas') or {}).get(p['casa'], {}).get('nome', p['casa'])}")
     if p.get('lacos'): L.append('  laços: ' + ', '.join(f"{E['gente'][k]['nome']} ({laco_diz(t)})" for k, t in p['lacos'].items() if k in E['gente']))
     if eu and eu != pid:
@@ -642,7 +672,7 @@ if __name__ == '__main__':
         eu = estado.eu(E)
         for k, q in E['gente'].items():
             if q.get('lugar') == lid and q.get('estado') == 'vivo' and k != eu:
-                print(f"- {q['nome']} [{k}]: {q.get('sobre', '')}" + (f" · {diz(opiniao(E, k, eu)[0])}" if eu else ''))
+                print(f"- {q['nome']} [{k}]: {q.get('sobre', '')}" + (f" · {oficio_visto(q)}" if q.get('papel') and oficio_visto(q) else '') + (f" · {diz(opiniao(E, k, eu)[0])}" if eu else ''))
     else:
         op = dict(x.split('=', 1) for x in a[1:] if '=' in x); pos = [x for x in a[1:] if '=' not in x]
         if len(pos) != 3 or not pos[2].lstrip('-').isdigit(): sys.exit('use: `gente.py lembra PID "fato" PESO [de=QUEM]`')

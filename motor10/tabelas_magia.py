@@ -48,6 +48,7 @@ PRAZO_SEM_FIM = 99          # o prazo de quem fica assim "até o fim da luta"
 # alc: o alcance em casas (0: a casa de quem lança; 1: o toque, colado ou na mesma casa)
 FEITICOS = {
     'luz':              dict(tipo='campo', alc=0, tira='escuro'),
+    **{k: dict(tipo='rito', alc=1) for k in T.TRUQUES},                              # (a etapa do Dia 310) os truques da casa: só fora da luta (magia_mundo.truque)
     'seta':             dict(tipo='dano', alc=8, dado='1d8'),
     'prender':          dict(tipo='poe', alc=6, poe='preso', dur=2),
     'escudo':           dict(tipo='escudo', alc=4, dur=4),

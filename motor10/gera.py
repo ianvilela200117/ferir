@@ -209,7 +209,9 @@ class Gerador:
                    sobre=sobre, papel=papel, casa=casa)
         if povo != 'humano': reg['povo'] = povo
         reg['idade'] = idade if idade is not None else self._idade(povo, papel == 'criança')
-        if mag: reg.update(tradicao=mag['tradicao'], feiticos=list(mag['feiticos']))
+        if mag:                                             # (a etapa do Dia 310) a lista de feitiços é da semente e da pessoa (nem todo mago sabe a mesma coisa), e o voto, o laço ou a dívida nascem com ela
+            import mare
+            reg.update(tradicao=mag['tradicao'], feiticos=mare.lista(self.E, pid, mag['tradicao'], ma.get(mag['tradicao'], 2)), **mare.compromisso(self.E, pid, mag['tradicao'], lid))
         reg.update(extra or {})
         import dons
         return dons.nasce(self.E, pid, talento.nasce(self.E, pid, reg)), pecas      # (fase 3) o dom raro pela semente (o acaso do gerador não anda)
@@ -308,6 +310,8 @@ class Gerador:
         for q, nv, ca, cr, diz in R.RIVAIS: faixas += [(nv, ca, cr, diz)] * q
         lend = [it for it in H['itens'] if it['hoje'].startswith('lenda:')]; self.rival_ids = []; lendas_ids = []
         vagas = {g: r.randint(*R.GUILDA_TAMANHO) for g in gs}; ordem = list(range(len(faixas))); r.shuffle(ordem)
+        comuns = [i for i, x in enumerate(faixas) if x[3] != 'Lenda']; magos = set(r.sample(comuns, R.RIVAIS_MAGIA)); tr = sorted(T.TRADICOES); vez = r.randrange(len(tr))      # (a etapa do Dia 310) as quatro tradições, em roda
+        import mare
         for idx, (nv, ca, cr, diz) in enumerate(faixas):
             lenda = diz == 'Lenda'; li = len(lendas_ids) if lenda else None
             if lenda:
@@ -315,7 +319,9 @@ class Gerador:
                 minha = next((it for it in lend if it['hoje'] == f'lenda:{li}' and it['cat'] == 5), None)
                 arq = self._arquetipo_da(minha)
             else:
-                povo = r.choices(['humano', 'anão', 'elfo', 'meio-orc', 'pequenino', 'gnomo'], [62, 12, 10, 8, 5, 3])[0]; nome = self.N.gente(povo); idade = None; arq = r.choice(R.ARQUETIPOS)
+                povo = r.choices(['humano', 'anão', 'elfo', 'meio-orc', 'pequenino', 'gnomo'], [62, 12, 10, 8, 5, 3])[0]; nome = self.N.gente(povo); idade = None
+                arq = r.choice([x for x in R.ARQUETIPOS if not x[5]])
+                if idx in magos: arq = r.choice([x for x in R.ARQUETIPOS if x[5] and x[5]['tradicao'] == tr[vez % len(tr)]]); vez += 1
             molde, mae, fam, escudo, mat, mag = arq
             nivel = r.randint(*nv); pid = self._pid(nome)
             livres = [g for g in gs if vagas[g] > 0]; guilda = r.choice(livres) if livres and r.random() < 0.78 else None
@@ -333,12 +339,12 @@ class Gerador:
                        papel='aventureiro', rival=True, fama=fama, guilda=guilda)
             if povo != 'humano': reg['povo'] = povo
             reg['idade'] = idade if idade is not None else self._idade(povo)
-            if mag: reg.update(tradicao=mag['tradicao'], feiticos=list(mag['feiticos']))
+            if mag: reg.update(tradicao=mag['tradicao'], feiticos=mare.lista(self.E, pid, mag['tradicao'], ma[mag['tradicao']]), **mare.compromisso(self.E, pid, mag['tradicao'], lugar, luta=True))
             import dons
             reg = dons.nasce(self.E, pid, talento.nasce(self.E, pid, reg))      # (fase 3) o dom raro pela semente (o rival, dois dados)
             pecas = []; cats = []
             if fam: pecas.append(('arma', fam, ca, None, 'arma')); cats.append(r.randint(*ca))
-            if mag: pecas.append(('foco', 'cajado' if mag['tradicao'] == 'arcano' else 'símbolo', ca, None, 'foco')); cats.append(r.randint(*ca))
+            if mag: pecas.append(('foco', R.FOCO_DE[mag['tradicao']], ca, None, 'foco')); cats.append(r.randint(*ca))
             pecas.append(('armadura', mat, cr, None, 'veste')); cats.append(r.randint(*cr))
             if escudo: pecas.append(('escudo', None, cr, None, 'escudo')); cats.append(max(0, r.randint(*cr) - 1))
             if mae == 'adaga': pecas.append(('gazua', None, (0, 1), None, None)); cats.append(min(2, max(0, r.randint(*ca))))
@@ -356,6 +362,20 @@ class Gerador:
                 self.ap([['mundo', 'guildas', g, 'lider', 'poe', lid_], ['mundo', 'guildas', g, 'fama', 'poe', sum(self.E['gente'][k].get('fama', 0) for k in mem)]], 'o líder da guilda')
         self.lendas_ids = lendas_ids
         self.L.append(f"Os rivais: {len(self.rival_ids)} aventureiros, {len(gs)} guildas (" + ', '.join(self.E['mundo']['guildas'][g]['nome'] for g in gs) + f"); as Lendas vivas: " + ', '.join(self.E['gente'][k]['nome'] for k in lendas_ids) + '.')
+
+    # ---------- 8b. o mundo mágico (a etapa do Dia 310; mare.py): a gente da magia que falta em cada lugar, os truques da casa, a poção da curandeira ----------
+    def magia(self):
+        import mare
+        ap = lambda ef, texto, onde=None, quem=(): self.ap(ef, texto, onde=onde, quem=quem)
+        self.ap([['mundo', 'oculto', mare.W.MARCO_MARE, 'poe', self.E['relogio']['dia']]], 'o mundo nasce mágico (a etapa do Dia 310)')
+        novos = mare.gente_nova(self.E, ap, usados=self.N.usados)
+        for k in novos: self.N.usados.add(NM._sem_acento(self.E['gente'][k]['nome']))
+        ef = [x for xs in mare.magia_da_vida(self.E).values() for x in xs]
+        for pid in sorted(self.E['gente']): ef += mare.arte(self.E, pid, self.E['gente'][pid])
+        self.ap(ef, 'os truques da casa: quem tem jeito nasce sabendo um')
+        self.ap([x for p in self.pts for x in mare.pocoes(self.E, p['id'])], 'a poção de cura: as boticas, e a panela da curandeira na aldeia e no posto')
+        c = mare.conta(self.E)
+        self.L.append(f"A magia: {len(novos)} pessoas da magia além das dos lugares; de {c['n']} com nome, {c['truque']} sabem um truque da casa e {c['luta']} sabem magia que serve na luta.")
 
     def _arquetipo_da(self, it):
         if not it: return R.ARQUETIPOS[0]
@@ -464,7 +484,7 @@ class Gerador:
     def tudo(self):
         self.lugares(); self.ermos(); self.estradas(); self.poe_estradas(); self.plano_masmorras(); self.historia(); self.masmorras(); self.mercados()
         self.ap([['mundo', 'oculto', 'entrada/atributos', 'poe', self.E['relogio']['dia']]], 'o mundo nasce na regra dos doze atributos (a etapa dos atributos)')
-        self.gente(); self.coletores(); self.rivais(); self.habilidades(); self.dons(); self.classes(); self.feras(); self.pecas_altas(); self.comeco()
+        self.gente(); self.coletores(); self.rivais(); self.magia(); self.habilidades(); self.dons(); self.classes(); self.feras(); self.pecas_altas(); self.comeco()
         P = estado.valida(self.E)
         if P: sys.exit('O MUNDO NASCEU QUEBRADO (não foi gravado):\n  ' + '\n  '.join(P[:30]))
         conta = {}
