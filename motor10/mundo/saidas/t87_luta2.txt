@@ -1,0 +1,29 @@
+  Fenrir golpeia ratazana 1: 22,5 contra 30,5, erra
+  Fenrir golpeia ratazana 1: 25,5 contra 30,5, erra
+  ratazana 2 avança (2 casas)
+— RODADA 2 —
+  ratazana 5 golpeia Fenrir: 29,5 contra 29, tronco: 6 (50/126)
+  ratazana 5 golpeia Fenrir: 32,5 contra 29, tronco: 1 (49/126)
+  Fenrir golpeia ratazana 1: 31,5 contra 30,5, patas de trás: 202 (0/42)
+    ☠ ratazana 1 MORRE
+    ratazana 3 FOGE (o golpe terrível: 14 contra 24)
+  Fenrir golpeia ratazana 3 (pelas costas): 30,5 contra 30,5, tronco: 20 (22/42)
+    FERIDA em ratazana 3, tronco: perde o fôlego · sangra 4 por 3 rodadas
+    ratazana 5 FOGE (o golpe terrível: 21 contra 24)
+  Fenrir toma fôlego (+5: 7/10)
+  ratazana 2 golpeia Fenrir: 58,5 contra 28, CRÍTICO, tronco: 12 (37/126)
+    FERIDA em Fenrir, tronco: perde o fôlego · sangra 2 por 3 rodadas
+  ratazana 2 golpeia Fenrir: 13,5 contra 28, erra
+  ratazana 2 golpeia Fenrir: 37,5 contra 28, pernas: 1 (36/126)
+
+RODADA 2 · tempo limpo
+A CASA:
+  Fenrir                 de pé    PV   36/126  fôlego  4/10 casa   0 · feridas: braços, tronco · sangrando (2 por rodada)
+O OUTRO LADO:
+  ratazana 1             MORREU   PV    0/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 3             fugiu    PV   22/42   fôlego  2/9  casa   1 · feridas: tronco · bicho pequeno
+  ratazana 4             de pé    PV   42/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 5             fugiu    PV   42/42   fôlego  4/9  casa   1 · bicho pequeno
+PAROU PORQUE: Fenrir levou uma ferida (tronco)
+Dia 310, noite (20h) · inverno · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

@@ -1,0 +1,28 @@
+  ratazana 4 golpeia Fenrir: 19,5 contra 25, erra
+  ratazana 4 golpeia Fenrir: 20,5 contra 25, erra
+  Fenrir sangra 2 (34/126)
+— RODADA 3 —
+  ratazana 2 golpeia Fenrir: 24,5 contra 31, erra
+  ratazana 2 golpeia Fenrir: 22,5 contra 31, erra
+  ratazana 4 golpeia Fenrir: 21,5 contra 28, erra
+  ratazana 4 golpeia Fenrir: 10,5 contra 28, erra
+  Fenrir golpeia ratazana 2: 14,5 contra 30,5, erra
+  Fenrir toma fôlego (+3: 5/10)
+  Fenrir sangra 2 (32/126)
+— RODADA 4 —
+  ratazana 2 golpeia Fenrir: 13,5 contra 31, erra
+  ratazana 2 golpeia Fenrir: 8,5 contra 31, erra
+  Fenrir golpeia ratazana 2: 29,5 contra 30,5, erra
+  Fenrir golpeia ratazana 2: 23,5 contra 30,5, erra
+
+RODADA 4 · tempo limpo
+A CASA:
+  Fenrir                 de pé    PV   32/126  fôlego  0/10 casa   0 · feridas: braços, tronco · sangrando (2 por rodada)
+O OUTRO LADO:
+  ratazana 1             MORREU   PV    0/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  3/9  casa   1 · bicho pequeno
+  ratazana 3             fugiu    PV   22/42   fôlego  2/9  casa   1 · feridas: tronco · bicho pequeno
+  ratazana 4             de pé    PV   42/42   fôlego  3/9  casa   1 · bicho pequeno
+  ratazana 5             fugiu    PV   42/42   fôlego  4/9  casa   1 · bicho pequeno
+PAROU PORQUE: Fenrir está sem fôlego
+Dia 310, noite (20h) · inverno · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta

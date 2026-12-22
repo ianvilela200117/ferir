@@ -1,5 +1,5 @@
 {
- "r": 1,
+ "r": 4,
  "L": [
   {
    "nome": "Fenrir",
@@ -16,8 +16,8 @@
    "agil_b": 4,
    "forca_b": 6,
    "dormem": [],
-   "pv": 56,
-   "fol": 10,
+   "pv": 32,
+   "fol": 0,
    "arma": {
     "nome": "martelo Incomum",
     "cat": 1,
@@ -223,9 +223,16 @@
     [
      "braços",
      false
+    ],
+    [
+     "tronco",
+     false
     ]
    ],
-   "sangra": null,
+   "sangra": [
+    2,
+    1
+   ],
    "atordoado": 0,
    "chao": false,
    "preso": false,
@@ -238,31 +245,19 @@
     0,
     0
    ],
-   "agressor": "ratazana 1",
+   "agressor": "ratazana 2",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
    "golpeado": [
     [
-     "ratazana 4",
-     false
-    ],
-    [
-     "ratazana 5",
-     false
-    ],
-    [
-     "ratazana 3",
-     false
-    ],
-    [
-     "ratazana 1",
+     "ratazana 2",
      false
     ]
    ],
-   "ini": 26,
-   "pv_visto": 56,
+   "ini": 33,
+   "pv_visto": 32,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
@@ -290,7 +285,10 @@
    },
    "firme_cabeca": 0,
    "perde_turno": false,
-   "perdidos": [],
+   "perdidos": [
+    false,
+    false
+   ],
    "filetes": [],
    "exposto": -1,
    "amolecido": -1,
@@ -301,7 +299,7 @@
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 0,
+   "turnos_n": 4,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -323,13 +321,13 @@
    "sem_riposta": false,
    "hab_usos": {},
    "decl": null,
-   "decl_ok": false,
+   "decl_ok": true,
    "roda_entrou": false,
    "fecho_tipo": "fundo",
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -353,9 +351,25 @@
    "feriram": [
     "ratazana 4",
     "ratazana 5",
-    "ratazana 1"
+    "ratazana 1",
+    "ratazana 2"
    ],
-   "levou": 4
+   "levou": 8,
+   "golpeou_t": true,
+   "classe_golpes": 7,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": true
   },
   {
    "nome": "ratazana 1",
@@ -383,7 +397,7 @@
     1
    ],
    "coragem": -2,
-   "pv": 42,
+   "pv": -160,
    "fol": 5,
    "arma": {
     "nome": "dente Comum",
@@ -507,7 +521,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 1,
    "fases": [],
    "maldicoes": [],
    "firmeza": 23.5,
@@ -537,7 +551,7 @@
    "firmeza0": 23.5,
    "lado": "B",
    "x": 1,
-   "estado": "pe",
+   "estado": "morto",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -552,13 +566,13 @@
     0,
     0
    ],
-   "agressor": null,
+   "agressor": "Fenrir",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 27,
+   "ini": 37,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
@@ -628,7 +642,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -646,7 +660,7 @@
    "levantou": false,
    "recuos": 0,
    "vigiou_r": -1,
-   "caiu_r": null,
+   "caiu_r": 2,
    "hab_feitas": [],
    "golpeou_t": true,
    "_hg": {
@@ -661,7 +675,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "feriram": [
+    "Fenrir"
+   ],
+   "levou": 1
   },
   {
    "nome": "ratazana 2",
@@ -690,7 +708,7 @@
    ],
    "coragem": -2,
    "pv": 42,
-   "fol": 9,
+   "fol": 3,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -842,7 +860,7 @@
    "maldito": false,
    "firmeza0": 23.5,
    "lado": "B",
-   "x": 3,
+   "x": 1,
    "estado": "pe",
    "feridas": [],
    "sangra": null,
@@ -853,7 +871,9 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
@@ -863,13 +883,18 @@
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
-   "golpeado": [],
-   "ini": 24,
+   "golpeado": [
+    [
+     "Fenrir",
+     false
+    ]
+   ],
+   "ini": 68,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 0,
+   "golpes": 7,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -892,18 +917,21 @@
    },
    "firme_cabeca": 0,
    "perde_turno": false,
-   "perdidos": [],
+   "perdidos": [
+    false,
+    false
+   ],
    "filetes": [],
    "exposto": -1,
    "amolecido": -1,
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 0,
+   "turnos_n": 4,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -932,7 +960,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -951,7 +979,25 @@
    "recuos": 0,
    "vigiou_r": -1,
    "caiu_r": null,
-   "hab_feitas": []
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "golpe_terrivel"
+   ],
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   }
   },
   {
    "nome": "ratazana 3",
@@ -979,8 +1025,8 @@
     1
    ],
    "coragem": -2,
-   "pv": 42,
-   "fol": 5,
+   "pv": 22,
+   "fol": 2,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1103,7 +1149,7 @@
    "elixires": [],
    "doses": 0,
    "curado": 0,
-   "funda": null,
+   "funda": 1,
    "fases": [],
    "maldicoes": [],
    "firmeza": 23.5,
@@ -1133,9 +1179,17 @@
    "firmeza0": 23.5,
    "lado": "B",
    "x": 1,
-   "estado": "pe",
-   "feridas": [],
-   "sangra": null,
+   "estado": "fugiu",
+   "feridas": [
+    [
+     "tronco",
+     false
+    ]
+   ],
+   "sangra": [
+    4,
+    3
+   ],
    "atordoado": 0,
    "chao": false,
    "preso": false,
@@ -1143,18 +1197,20 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
    ],
-   "agressor": null,
+   "agressor": "Fenrir",
    "recarga": 0,
    "sem_arma": false,
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 37,
+   "ini": 19,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
@@ -1191,7 +1247,7 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
@@ -1224,7 +1280,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": -1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -1257,7 +1313,15 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "golpe_terrivel"
+   ],
+   "feriram": [
+    "Fenrir"
+   ],
+   "levou": 1
   },
   {
    "nome": "ratazana 4",
@@ -1286,7 +1350,7 @@
    ],
    "coragem": -2,
    "pv": 42,
-   "fol": 5,
+   "fol": 3,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1449,7 +1513,9 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
@@ -1460,12 +1526,12 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 42,
+   "ini": 26,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 2,
+   "golpes": 6,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -1489,6 +1555,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1497,11 +1564,11 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 3,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1563,7 +1630,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "golpe_terrivel"
+   ]
   },
   {
    "nome": "ratazana 5",
@@ -1592,7 +1663,7 @@
    ],
    "coragem": -2,
    "pv": 42,
-   "fol": 5,
+   "fol": 4,
    "arma": {
     "nome": "dente Comum",
     "cat": 0,
@@ -1745,7 +1816,7 @@
    "firmeza0": 23.5,
    "lado": "B",
    "x": 1,
-   "estado": "pe",
+   "estado": "fugiu",
    "feridas": [],
    "sangra": null,
    "atordoado": 0,
@@ -1755,7 +1826,9 @@
    "reac": 1,
    "postura": "firme",
    "usou": [],
-   "testou": [],
+   "testou": [
+    "golpe_terrivel"
+   ],
    "morte": [
     0,
     0
@@ -1766,12 +1839,12 @@
    "resguardo": false,
    "fugiu": false,
    "golpeado": [],
-   "ini": 42,
+   "ini": 63,
    "pv_visto": 42,
    "veneno": null,
    "agarrado": null,
    "encurralado": false,
-   "golpes": 2,
+   "golpes": 4,
    "andou_t": 0,
    "feriu_t": [],
    "sopro_r": 0,
@@ -1795,6 +1868,7 @@
    "firme_cabeca": 0,
    "perde_turno": false,
    "perdidos": [
+    false,
     false
    ],
    "filetes": [],
@@ -1803,11 +1877,11 @@
    "aberto": -1,
    "prazo_r": {},
    "acuado": false,
-   "susto_r": 0,
+   "susto_r": 2,
    "medo_fontes": {},
    "fx_usos": {},
    "desforra": {},
-   "turnos_n": 1,
+   "turnos_n": 2,
    "efeitos_gastos": [],
    "guardia_r": [
     0,
@@ -1836,7 +1910,7 @@
    "fecho_ja": false,
    "abrir_t": -1,
    "abrir_de": null,
-   "sangue_r": 1,
+   "sangue_r": 2,
    "estanca": [
     0,
     -1
@@ -1869,7 +1943,11 @@
     "trunfo": null,
     "voto": 0
    },
-   "avisou_fol": false
+   "avisou_fol": false,
+   "moral_r": [
+    2,
+    "golpe_terrivel"
+   ]
   }
  ],
  "itens": {
@@ -1958,7 +2036,7 @@
    "cat": 1,
    "nome": "armadura de malha Incomum",
    "dur": [
-    18,
+    17,
     20
    ],
    "efeitos": [],
@@ -2054,37 +2132,38 @@
  "lugar": {},
  "tempo": [],
  "log": [
-  "— RODADA 1 —",
-  "  ratazana 4 avança (2 casas)",
-  "  ratazana 4 golpeia Fenrir: 18,5 contra 29, erra",
-  "  ratazana 4 golpeia Fenrir: 32,5 contra 29, tronco: 1 (119/126)",
-  "  ratazana 5 avança (2 casas)",
-  "  ratazana 5 golpeia Fenrir: 21,5 contra 26, erra",
-  "  ratazana 5 golpeia Fenrir: 29,5 contra 26, tronco: 4 (115/126)",
-  "  ratazana 3 avança (2 casas)",
-  "  ratazana 3 golpeia Fenrir mirando a fresta: 22,5 contra 23, aparado",
-  "  ratazana 3 golpeia Fenrir mirando a fresta: 17,5 contra 23, erra",
-  "  ratazana 1 avança (2 casas)",
-  "  ratazana 1 golpeia Fenrir mirando a fresta: 27,5 contra 20, braços: 13 (102/126)",
-  "  ratazana 1 golpeia Fenrir mirando a fresta: 65,5 contra 20, CRÍTICO, braços: 46 (56/126)",
-  "    FERIDA em Fenrir, braços: −2 no acerto"
+  "  ratazana 4 golpeia Fenrir: 19,5 contra 25, erra",
+  "  ratazana 4 golpeia Fenrir: 20,5 contra 25, erra",
+  "  Fenrir sangra 2 (34/126)",
+  "— RODADA 3 —",
+  "  ratazana 2 golpeia Fenrir: 24,5 contra 31, erra",
+  "  ratazana 2 golpeia Fenrir: 22,5 contra 31, erra",
+  "  ratazana 4 golpeia Fenrir: 21,5 contra 28, erra",
+  "  ratazana 4 golpeia Fenrir: 10,5 contra 28, erra",
+  "  Fenrir golpeia ratazana 2: 14,5 contra 30,5, erra",
+  "  Fenrir toma fôlego (+3: 5/10)",
+  "  Fenrir sangra 2 (32/126)",
+  "— RODADA 4 —",
+  "  ratazana 2 golpeia Fenrir: 13,5 contra 31, erra",
+  "  ratazana 2 golpeia Fenrir: 8,5 contra 31, erra",
+  "  Fenrir golpeia ratazana 2: 29,5 contra 30,5, erra",
+  "  Fenrir golpeia ratazana 2: 23,5 contra 30,5, erra"
  ],
  "paradas": [
-  "Fenrir levou uma ferida (braços)",
-  "Fenrir está abaixo de 50% do PV"
+  "Fenrir está sem fôlego"
  ],
  "fim": null,
  "ordens": {
   "Fenrir": {
    "acao": "atacar",
-   "alvo": null
+   "alvo": null,
+   "postura": "firme"
   }
  },
  "surpresa": null,
  "quieto": false,
  "fila": [
-  "Fenrir",
-  "ratazana 2"
+  "ratazana 4"
  ],
  "comecou": true,
  "usadas": [
@@ -2093,13 +2172,15 @@
   "p4",
   "p9",
   "p7",
-  "p5"
+  "p5",
+  "p1",
+  "p6"
  ],
- "sem_dano": 0,
- "sem_parada": 0,
- "dano_r": 0.5079365079365079,
+ "sem_dano": 1,
+ "sem_parada": 1,
+ "dano_r": 0,
  "houve_parada": true,
- "fechada": 0,
+ "fechada": 3,
  "avisos": [],
  "ermo": [
   "javali",
