@@ -1794,6 +1794,8 @@ def situacao(S):
     if S.get('magia') and magia.campo(S): L.append(magia.campo(S))
     if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(S['avisos']))
     if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(S['paradas']))
+    if any(f.get('controla') and f['lado'] == 'A' and f['estado'] == 'pe' for f in S['L']) and not S.get('fim'):      # (a etapa 310, a parte 7) AS ORDENS DE AGORA de quem o jogador comanda (nada rola)
+        import agora; L += agora.linhas(S)
     return '\n'.join(L)
 
 

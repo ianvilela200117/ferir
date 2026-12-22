@@ -971,7 +971,7 @@ def _robo_arte(S, f, o, pagou):
 
 def _robo_quer(S, f, k, inim, pagou):
     """o robô quer soltar k agora? (alvo, casa), ou None"""
-    h = H.ARTES[k]; gd = h['g']; w = _arte_arma(S, f, k); alc = _arte_alc(k, w); fo, mn = _arte_custo(S, f, k, w); dois = 2 if h['alvo'] == 'casa' else min(2, len(inim))      # (num só, a chuva rende menos que duas setas)
+    h = H.ARTES[k]; gd = h['g']; w = _arte_arma(S, f, k); alc = _arte_alc(k, w); fo, mn = _arte_custo(S, f, k, w); dois = 2 if h['alvo'] == 'casa' or h['porte'] == 'pequena' else min(2, len(inim))      # (num só, a chuva rende menos que duas setas, e a de área pequena menos que o golpe: a parte 7 mediu −14 no duelo)
     if h['porte'] == 'pequena' and f['fol'] - (0 if pagou else L._peso(S, f)) - fo < H.ARTE_ROBO_FOLEGO: return None
     if mn and f['mana'] - mn < H.ARTE_GRANDE_RESERVA: return None
     if gd.get('ponta'):                                     # a guarda: ninguém ao alcance, e alguém de corpo a corpo a chegar; duas vezes seguidas sem ninguém entrar, vai ele
@@ -1094,7 +1094,8 @@ def ordem(S, f, resto):
 
 def _fazer(S, f, pal, hb, sanha):
     """a ordem `fazer HABILIDADE [em ALVO] [opções] [sempre] [postura]`: conferida antes de mexer; devolve o resto da ordem de sempre, ou None"""
-    if len(pal) < 2: sys.exit('fazer o quê? (fazer roda · fecho · sanha · tranco · corte · rasteira · brado · rito · mira · varrida · voto · ferro · sopro · o nome de uma Arte)'
+    if len(pal) > 1 and H.chave(' '.join(pal[1:])) == 'bigorna': sys.exit(f"a Guarda de Bigorna é uma postura: `{f['nome']}: atacar ALVO bigorna` (ou `segurar bigorna`)")
+    if len(pal) < 2 or len(pal) == 2 and pal[1] in RESERVADAS[1:]: sys.exit('fazer o quê? (fazer roda · fecho · sanha · tranco · corte · rasteira · brado · rito · mira · varrida · voto · ferro · sopro · o nome de uma Arte)'
                               + (f" As Artes de {f['nome']}: {', '.join(nome(x) for x in artes_de(f))}" if artes_de(f) else ''))
     post = pal.pop() if pal[-1] in RESERVADAS[1:] else None; sempre = 'sempre' in pal; pal = [x for x in pal if x != 'sempre']
     opc = {x.split('=', 1)[0]: x.split('=', 1)[1] for x in pal if '=' in x}; pal = [x for x in pal if '=' not in x]
@@ -1156,6 +1157,7 @@ def _fazer(S, f, pal, hb, sanha):
         if k == 'ferro_brasa' and g(f, 'ferro_brasa') < 2: sys.exit('o Ferro em Brasa vale na luta do Adepto em diante (antes, 1 bloco fora dela: `habilidade.py ferro PACIENTE`)')
         f['controla'] = True; S['ordens'][f['nome']] = dict(acao='fazer', hab=k, alvo=alvo, antes=ant, **({'sempre': True} if sempre else {}), **({'postura': post} if post else {})); return None
     if k == 'estanca': sys.exit('a Mão que Estanca age no `atar` (em si, ou num aliado colado)')
+    if k == 'pe_lebre': sys.exit(f"o Pé de Lebre age no recuo: `{f['nome']}: recuar`")
     sys.exit(f'{Nome(k)} não se faz por ordem: {"vale sozinha" if h["tipo"] in ("passiva", "reacao") else "fora da luta"}')
 
 

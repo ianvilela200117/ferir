@@ -69,7 +69,7 @@ def _da_build(molde, b):
 
 def _unica(classe):
     """(o nome, o que faz numa frase) da habilidade única da classe. O ENCAIXE da junção: do unica.py quando ele existe (a interface do DESENHO 10.2: `unica.da_classe`, a única primeiro);
-    enquanto não, do texto do contrato (projeto/etapa_310/classes/comuns.json). ('', ''): a classe ainda sem texto (as variantes, que outra parte escreve)"""
+    enquanto não, do texto do contrato (projeto/etapa_310/classes/comuns.json). ('', ''): a classe sem texto nenhum"""
     try: import unica
     except ModuleNotFoundError as x:
         if x.name != 'unica': raise
@@ -77,7 +77,8 @@ def _unica(classe):
         if _TEXTOS is None:
             arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'projeto', 'etapa_310', 'classes', 'comuns.json')
             _TEXTOS = json.load(open(arq, encoding='utf-8')) if os.path.exists(arq) else []
-        u = next((x for x in _TEXTOS if x.get('classe') == classe), None)
+        import tabelas_classes as TC; cat = TC.catalogo(1); irmas = [classe] + [k for k, c in cat.items() if c['rar'] == 'Comum' and c['maes'] == cat[classe]['maes']]      # a variante sem texto usa a da Comum de base, como o unica.py
+        u = next((x for k in irmas for x in _TEXTOS if x.get('classe') == k and x.get('quando') != 'passiva'), None)
     else: u = (unica.da_classe(classe) or [None])[0]
     if not u: return '', ''
     f = str(u.get('faz') or ''); f = f.split('. ')[0].rstrip('.')
@@ -91,8 +92,8 @@ def build_linhas(E, b, letra=''):
     """a build em três linhas, para quem lê no celular: quem é e a arma; as duas técnicas (o que fazem); a classe, a única e o ponto fraco"""
     import classe, habilidade as HB
     f = classe.ficha_de(E, b['classe']); nome, faz = _unica(b['classe']); hs = [HB.Nome(h).split(' ', 1)[-1] for h in f['H']]
-    return [f"{letra + ') ' if letra else ''}{b['nome'].upper()}, de {b['arma']}: {b['quem']}" + ('' if b.get('luta', True) else ' [de ofício: na luta, perde]'),
-            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.FAZ[k]}" for k in TB.tecs(b)),
+    return [f"{letra + ') ' if letra else ''}{b['nome'].upper()}, de {b['arma']}: {b['quem']}" + ('' if b.get('luta', True) else ' [de ofício: na luta, a mais fraca das três]'),
+            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, oferta=True)}" for k in TB.tecs(b)),
             f"Classe {_sem_artigo(f['nome'])} (dá {' e '.join(hs)})" + (f", e só dela {nome[:1].upper() + nome[1:]}: {faz[:1].lower() + faz[1:]}" if nome else '') + f". Contra: {b['contra']}" + (f"; {f['fraqueza']}" if f.get('fraqueza') else '')]
 
 
@@ -118,7 +119,7 @@ def ofertas(E):
           'classe com a habilidade que só ela tem, tudo de presente; dita a build, a arma e o que ela muda valem no lugar do que o berço leva):']
     for i, b in enumerate(bercos(E)):
         _, _, _, at, ma, _, pecas, prata, carga, _, mag = R.BERCOS[b['molde']]
-        L.append(f"  {LETRAS[i]}) {b['diz']} · leva: {', '.join((q or t) + ' ' + T.CATS[c] for t, q, c, _, _ in pecas)}, {prata} de prata" + (f", {', '.join(f'{v} de {estado.nome_bem(k)}' for k, v in carga.items())}" if carga else '')); L += builds(E, b['molde'])
+        L.append(f"  {LETRAS[i]}) {b['diz']} · leva: {', '.join((q or t) + ' ' + T.CATS[c] for t, q, c, _, _ in pecas)}, {prata} de prata" + (f", {', '.join(f'{v} de {estado.nome_bem(k)}' for k, v in carga.items())}" if carga else '') + f" · na luta, começa {TB.na_luta(b['molde'])}"); L += builds(E, b['molde'])
     L += ['', 'A INCLINAÇÃO (o caminho em que o dado do talento rola duas vezes e vale o melhor):']
     L += [f"  {LETRAS[i]}) {c}: {TT.O_QUE[c]}" for i, c in enumerate(TT.CAMINHOS)]
     return '\n'.join(L)

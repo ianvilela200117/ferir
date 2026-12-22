@@ -523,7 +523,7 @@ def hb11(n):
     E4 = mundo_de_prova(); at4 = dict(Força=50, Agilidade=50, Vigor=50, Vontade=50, Percepção=50, Afinidade=50)
     _mestre(E4, [['pessoa', 'nasce', 'zeca', dict(nome='Zeca', nivel=20, atributos=at4, lugar='vila', moedas=0, papel='ferreiro', maestria={'forja': 6})],
                  ['pessoa', 'zeca', 'habilidade', 'aprende', dict(chave='reparo', origem='mestre', grau=3)],
-                 ['pessoa', 'zeca', 'memoria', 'entra', dict(de='eu', o_que='o eu riu do trabalho dele', peso=-1, dia=E4['relogio']['dia'])],
+                 ['pessoa', 'zeca', 'memoria', 'junta', dict(de='eu', o_que='o eu riu do trabalho dele', peso=-1, dia=E4['relogio']['dia'])],
                  ['pessoa', 'eu', 'moedas', 'soma', -E4['gente']['eu']['moedas']]], 'o mestre da prova')
     sem = PM_recusa(lambda: habilidade.ensina(E4, 'eu', 'zeca', 'reparo'))
     _mestre(E4, [['pessoa', 'eu', 'marca.ensino_aceito', 'poe', dict(mestre='otelo', chave='reparo', dia=E4['relogio']['dia'])]], 'a marca de outro')
