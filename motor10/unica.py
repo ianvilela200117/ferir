@@ -211,14 +211,15 @@ def preco(E, pid, n, **ctx):
     """(o que falta para pagar ou None, os efeitos do preço). ctx: item= a peça que perde durabilidade; materia= {nome: bem da carga}; para= quem recebe a prata (sem ele, o lugar);
     sem= (chaves que o ato paga por conta dele)"""
     import estado
-    p = E['gente'][pid]; ef = []; sem = tuple(ctx.get('sem') or ())
+    p = E['gente'][pid]; ef = []; sem = tuple(ctx.get('sem') or ()); pontos, cada = ctx.get('sangue') or (0, 0); deve = 0
     for k in PAGOS:
         v = n.get(k)
         if not v or k in sem: continue
         if k in ('cansaco', 'sono', 'fome', 'divida'): ef.append(['pessoa', pid, k, 'soma', v])
         elif k == 'mana_custa':
+            if 0 < v - int(estado.mana(p)) <= pontos: q = v - int(estado.mana(p)); pontos -= q; deve += q; v -= q      # (o remate do pacto) o que falta sai do sangue
             if estado.mana(p) < v: return f'pede {v} de Mana, e {p["nome"]} tem {estado.mana(p)}', []
-            ef.append(['pessoa', pid, 'mana', 'soma', -v])
+            if v: ef.append(['pessoa', pid, 'mana', 'soma', -v])
         elif k == 'prata' and v < 0:
             if p['moedas'] < -v: return f'pede {-v} de prata, e {p["nome"]} tem {p["moedas"]}', []
             ef.append(['pessoa', pid, 'moedas', 'soma', v])
@@ -230,12 +231,17 @@ def preco(E, pid, n, **ctx):
         elif k == 'materia_custa':
             for m, q in v.items():
                 b = acha_materia(p, m, q, (ctx.get('materia') or {}).get(m))
+                if not b and q <= pontos and isinstance(q, int): pontos -= q; deve += q; continue
                 if not b: return f'pede {q} de {m} na carga', []
                 ef.append(['pessoa', pid, 'carga.' + b, 'soma', -q])
         elif k == 'durabilidade' and v < 0 and ctx.get('item'):
             it = E['itens']['itens'].get(ctx['item'])
             if not it or it['dur'][0] < -v: return f'a peça que paga ({(it or {}).get("nome") or ctx["item"]}) não aguenta perder {-v} de durabilidade', []
             ef.append(['item', ctx['item'], 'dur', 'soma', v])
+    if deve:
+        q = max(1, math.ceil(deve * cada * estado.pv_max(p)))
+        if p['pv'] + sum(x[4] for x in ef if x[:4] == ['pessoa', pid, 'pv', 'soma']) - q < 1: return f'pede {q} de PV pelo que falta, e o preço não pode matar ({p["nome"]} tem {p["pv"]})', []
+        ef.append(['pessoa', pid, 'pv', 'soma', -q])
     return None, ef
 
 
@@ -251,6 +257,12 @@ def _numeros_de(E, pid, chave, ctx):
     return x[0], x[1], x[3] if ctx.get('onde') == 'luta' else x[2]
 
 
+def _sangue(o, g, ctx):
+    """(o remate do pacto, no trio) o que faltar do preço sai do PV: o ctx do `preco` com sangue=(pontos, a fração por ponto)"""
+    if not o.get('remate') or ctx.get('onde') == 'luta': return ctx
+    import unica_gente; s = unica_gente.sangue(o, g); return dict(ctx, sangue=s) if s else ctx
+
+
 def pode(E, pid, chave, **ctx):
     """o motivo de não poder usar AGORA (em português), ou None. Antes de qualquer dado e de qualquer preço. ctx: alvo= (a obra, a peça, a ferida, a pessoa: o limite por alvo),
     e os do `preco`"""
@@ -261,14 +273,14 @@ def pode(E, pid, chave, **ctx):
     if (E['gente'][pid].get('marca') or {}).get('u_sem'): import unica_gente; m = unica_gente.sem_dom(E, E['gente'][pid], o['chave'])      # a que ele perdeu por quebrar o trato dela
     else: m = None
     if m: return f"{o['nome']}: {m}"
-    return _no_limite(E, pid, o, n, ctx.get('alvo')) or (lambda m: m and f'{o["nome"]} {m}')(preco(E, pid, n, **ctx)[0])
+    return _no_limite(E, pid, o, n, ctx.get('alvo')) or (lambda m: m and f'{o["nome"]} {m}')(preco(E, pid, n, **_sangue(o, g, ctx))[0])
 
 
 def gasta(E, pid, chave, **ctx):
     """os efeitos do preço e do limite, para o MESMO evento do ato (sem o preço pago, o ato não acontece; sem o ato, nada se paga). Quem chama já perguntou ao `pode`"""
     x = _numeros_de(E, pid, chave, ctx)
     if isinstance(x, str): sys.exit(x)
-    o, g, n = x; m, ef = preco(E, pid, n, **ctx)
+    o, g, n = x; m, ef = preco(E, pid, n, **_sangue(o, g, ctx))
     if m: sys.exit(f'{o["nome"]} {m}')
     c = conta(E, pid, o, n, ctx.get('alvo'), ctx.get('quantos', 1))
     return ef + ([['pessoa', pid, 'marca.unicas', 'soma', c]] if c else [])
@@ -278,7 +290,9 @@ def usa(E, pid, chave, **x):
     """(o comando) usa a única fora da luta: confere tudo antes, e chama quem a faz: `_f(E, pid, k, n, **x)` → o texto à mesa. Quem faz aplica UM evento, com o `gasta` dentro"""
     m = pode(E, pid, chave, **x)
     if m: sys.exit(m + '. Nada mudou.')
-    o, g, n = _numeros_de(E, pid, chave, {}); return feita(chave, 'fora')(E, pid, o['chave'], n, **x)
+    o, g, n = _numeros_de(E, pid, chave, {}); f = feita(chave, 'fora')
+    if not o.get('remate'): return f(E, pid, o['chave'], n, **x)
+    import unica_gente; a = unica_gente.antes(E, pid); return unica_gente.remate(E, pid, o, f(E, pid, o['chave'], n, **x), a, x)      # a do trio que pegou: o remate do terceiro caminho
 
 
 def conta(E, pid, o, n, alvo=None, quantos=1):

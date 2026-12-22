@@ -236,7 +236,7 @@ def _pedra_lembra(E, p, n, grau=1, mat=None, pede=None, **x):
 
 def gravacao(E, pid, f, mat, pede):
     """(encanto.gravar) a essência e os blocos que a gravação do feitiço `f` pede"""
-    n = _num(E, _p(E, pid), 'pedra_lembra'); return _pedra_lembra(E, _p(E, pid), n, T.FEITICOS[f]['grau'], mat, pede) if n else (mat, pede)
+    n = _num(E, _p(E, pid), 'pedra_lembra'); pede -= _rem(E, _p(E, pid), 'encanto').get('v') or 0; return _pedra_lembra(E, _p(E, pid), n, T.FEITICOS[f]['grau'], mat, pede) if n else (mat, pede)
 
 
 @unica.passiva('runa_volta', 'soltura')
@@ -315,12 +315,13 @@ def parte(E, pid, it=None, lid=None, bem=None):
     p = _p(E, pid); v = unica.mod(E, p, 'venda', it=it, lid=lid, bem=bem, pid=pid); q = VENDA.get('preco') or 0; m = _hoje_de(E, p, 'lido'); s = ((_u(p, 'selo') or {}).get('P') or {}).get((it or {}).get('id'))
     if m and m['quem'] == _mercador(E, lid or p['lugar']): v = max(v, m['preco'])      # (Ler o Bolso) o mercador lido hoje
     if s: v = max(v, s['preco'])                             # (o Sinete de Mestre) a peça selada
+    v = max(v, _rem(E, p, 'comércio').get('v') or 0)         # (o remate do comércio) o dia em que a única dele pegou
     return max(v, q) if q >= 0 else v + q
 
 
 def compra(E, pid):
     """a fração a menos no que ele paga à loja: a maior das passivas e da Moeda de Esmola dada aqui"""
-    p = _p(E, pid); e = (_u(p, 'esmola') or {}).get(p.get('lugar')); return max(unica.mod(E, p, 'compra'), e['compra'] if e and _dia(E) < e['ate'] else 0)
+    p = _p(E, pid); e = (_u(p, 'esmola') or {}).get(p.get('lugar')); return max(unica.mod(E, p, 'compra'), e['compra'] if e and _dia(E) < e['ate'] else 0, _rem(E, p, 'comércio').get('v') or 0)
 
 
 def vendeu(E, pid, o_que, prata, ef):
@@ -342,7 +343,7 @@ def manha(E, p, teste, **x):
     """o que as passivas e o ato de agora somam no teste do ladino"""
     g = 'escondido' if teste == 'escondido' else 'achar' if teste == 'achar' else 'notar' if teste in ('atencao', 'escutar') else teste
     v = unica.mod(E, p, g, teste=teste, onde=MANHA.get('onde'), **x) + (MANHA.get(teste) or 0)
-    f = _u(p, 'feira')
+    f = _u(p, 'feira'); r = _rem(E, p, 'manha'); v += r['v'] if teste == 'escondido' and r and r['b'] == _agora(E) else 0; v += (_rem(E, p, 'tiro').get('v') or 0) if g in ('achar', 'notar') else 0      # (os remates da manha e do tiro)
     return v + (f['soma'] if teste == 'escondido' and _vale(E, f) else 0)      # Olha a Freguesia: a praça olha para quem grita
 
 
@@ -1733,7 +1734,7 @@ def palavra(E, pid, bicho=None, com=None, **x):
     return f"{b['nome']} recebe {', '.join(f'{v} de {mercado.nome_bem(q)}' for q, v in leva.items())} e paga {prata} de prata: palavra cumprida."
 
 
-def rastro(E, pid, alvo): m = _u(_p(E, pid), 'trato'); return m['rastro'] if m and m['bicho'] == alvo and _dia(E) <= m['ate'] else 0      # (caca) sai sabendo o que procura
+def rastro(E, pid, alvo): m = _u(_p(E, pid), 'trato'); return (m['rastro'] if m and m['bicho'] == alvo and _dia(E) <= m['ate'] else 0) + (_rem(E, _p(E, pid), 'caça').get('v') or 0)      # (caca) sai sabendo o que procura
 
 
 @porta_(VIRADA)
@@ -2551,6 +2552,164 @@ def _a_clique(E, pid, a, atr, contra, linhas, ef):
     return bool(h and not unica.pode(E, pid, 'o_clique') and _clique(E, pid, 'o_clique', h[2], a, atr, contra, linhas, ef))
 
 
+# ==================== O REMATE DO TRIO, FORA DA LUTA ====================
+# A cruzada de três mães usa a única do par, um degrau acima; se a única PEGOU (nenhum dado dele falhou naquele ato), o caminho que sobrou dá o remate. Quem chama é o unica.usa, num evento só dele, logo
+# depois do ato. O que fica para o resto do dia mora na marca u_rem {caminho: {dia, ...}}; o que o paga já foi pago pela única.
+def _rem(E, p, w): m = (_u(p, 'rem') or {}).get(w); return m if m and m.get('dia') == _dia(E) else {}
+def _rem_poe(E, pid, w, **k): m = {q: v for q, v in (_u(_p(E, pid), 'rem') or {}).items() if q != w and (v.get('dia') == _dia(E) or v.get('fica'))}; return _poe(pid, 'rem', dict(m, **{w: dict(dia=_dia(E), **k)}))
+def antes(E, pid): return dict(n=len((E.get('turno') or {}).get('dados') or []), carga=dict(_p(E, pid).get('carga') or {}))      # (unica.usa) a carga e os dados de antes do ato
+
+
+def _grupo_dele(E, pid, x):
+    """quem estava com ele no ato: quem a ordem disse, e o grupo da estrada ou da descida"""
+    m = _p(E, pid).get('marca') or {}; g = [y for q in ('alvo', 'com', 'ids', 'para') if isinstance(x.get(q), str) for y in x[q].split(',')]
+    for q in ('masmorra', 'viagem'): g += list((m.get(q) or {}).get('com') or []) if isinstance(m.get(q), dict) else []
+    return [q for q in dict.fromkeys(g + [pid]) if (E['gente'].get(q) or {}).get('estado') == 'vivo']
+
+
+def remate(E, pid, o, t, a, x=None, solto=False):
+    """(unica.usa) o ato pegou? Então o remate do terceiro caminho, e a linha dele na saída"""
+    import estado
+    r = o.get('remate'); fn = r and unica.FEITAS.get((f"remate:{r['caminho']}", 'fora')); p = _p(E, pid)
+    if not fn or p.get('estado') != 'vivo' or estado.luta_aberta(E): return t
+    if any(y['quem'] == pid and not y['passou'] for y in ((E.get('turno') or {}).get('dados') or [])[a['n']:]): return t      # a única falhou: não há remate
+    g = unica.tem(p, o['chave'], E); n = r['numeros'][unica.GRAUS[g[1]]] if g else None
+    if not n: return t
+    ef, diz = fn(E, pid, p, n, a, x or {})
+    if not ef: return t
+    estado.aplica(E, 'habilidade', ef + ([_poe(pid, 'remate_solto', dict(dia=_dia(E)))] if solto else []), onde=estado.onde(E, pid), quem=[pid], texto=f"o remate ({r['palavra']}) de {p['nome']}: {diz}")
+    return t + f"\n  E {r['palavra']}: {diz}."
+
+
+def remate_solto(E, pid, **x):
+    """`classe.py remate`: (a Plena do trio) o remate sem a única, uma vez por dia, por 1 de cansaço"""
+    import estado
+    o = next((h for h, g, n, nl in unica.de(_p(E, pid), E) if h.get('remate') and n.get('remate_solto') and h['dominio'] != 'luta'), None) or sys.exit('o remate solto é da cruzada de três mães, na Plena, com a única de fora da luta. Nada mudou.')
+    if _hoje_de(E, _p(E, pid), 'remate_solto'): sys.exit('o remate solto é um por dia. Nada mudou.')
+    if o['remate']['caminho'] == 'pacto': sys.exit('o remate do pacto paga o que falta à única: sozinho, não tem o que pagar. Nada mudou.')
+    t = remate(E, pid, o, '', dict(antes(E, pid), solto=True), {}, solto=True)
+    if not t: sys.exit('o remate não tem, agora, em que pegar. Nada mudou.')
+    estado.aplica(E, 'habilidade', [['pessoa', pid, 'cansaco', 'soma', 1]], onde=estado.onde(E, pid), quem=[pid], texto=f"{_nm(E, pid)} remata sem a única"); return t.strip() + ' (1 de cansaço)'
+
+
+@unica.faz('remate:fio', onde='fora')
+def _r_fio(E, pid, p, n, a, x):
+    """corta certo: parte da matéria gasta no ato volta; a fração fica na conta até dar uma inteira"""
+    c = p.get('carga') or {}; m = (_u(p, 'rem') or {}).get('fio') or {}; fr = dict(m.get('fr') or {}); ef = []; diz = []
+    for b, q in a['carga'].items():
+        g = q - c.get(b, 0)
+        if g > 0 and M.le_materia(b)[1] is not None:
+            fr[b] = round(fr.get(b, 0) + g * n['materia_volta'], 3)
+            if fr[b] >= 1: ef.append(['pessoa', pid, 'carga.' + b, 'soma', int(fr[b])]); diz.append(f"volta {int(fr[b])} de {b.split(':')[0]}"); fr[b] = round(fr[b] - int(fr[b]), 3)
+    return (ef + [_rem_poe(E, pid, 'fio', fr=fr, fica=True)] if fr and fr != (m.get('fr') or {}) or ef else []), ', '.join(diz) or 'o que sobrou do corte fica guardado para a próxima'
+
+
+@unica.faz('remate:haste', onde='fora')
+def _r_haste(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'haste', v=n['encontro'])], f"vai à frente: {_pct(-n['encontro'])} menos encontro hoje"
+def acaso(E, pid, c): return max(0, c * (1 + (_rem(E, _p(E, pid), 'haste').get('v') or 0)))      # (viagem, caca) a chance do acaso
+
+
+@unica.faz('remate:peso', onde='fora')
+def _r_peso(E, pid, p, n, a, x): v = min(p['corpo'].get('cansaco', 0), -n['cansaco']); return ([['pessoa', pid, 'cansaco', 'soma', -v]] if v > 0 else []), f'carrega o que os outros não querem: −{v} de cansaço'
+
+
+@unica.faz('remate:tiro', onde='fora')
+def _r_tiro(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'tiro', v=n['soma'])], f"o olho mediu: +{n['soma']} em achar e em notar, hoje"
+
+
+@unica.faz('remate:forja', onde='fora')
+def _r_forja(E, pid, p, n, a, x):
+    """uma peça do grupo recobra durabilidade: a mais gasta"""
+    g = _grupo_dele(E, pid, x); L = [(i, it) for i, it in E['itens']['itens'].items() if it.get('dono') in g and isinstance(it.get('dur'), list) and 0 < it['dur'][0] < it['dur'][1]]
+    if not L or _rem(E, p, 'forja'): return [], ''
+    i, it = min(L, key=lambda y: y[1]['dur'][0] / y[1]['dur'][1]); v = min(n['durabilidade'], it['dur'][1] - it['dur'][0]); return [['item', i, 'dur', 'soma', v], _rem_poe(E, pid, 'forja')], f"{it['nome']} recobra {v} de durabilidade"
+
+
+@unica.faz('remate:couro', onde='fora')
+def _r_couro(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'couro', v=n['cansaco'], fica=True)], f"a próxima noite no chão tira {-n['cansaco']} a mais de cansaço"
+
+
+@unica.faz('remate:caça', onde='fora')
+def _r_caca(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'caça', v=n['rastro'])], f"fica com o cheiro: +{n['rastro']} no rastro de hoje"
+
+
+@unica.faz('remate:coleta', onde='fora')
+def _r_coleta(E, pid, p, n, a, x):
+    """acha uma erva ou madeira Comum onde estiver, uma vez por dia"""
+    if _rem(E, p, 'coleta'): return [], ''
+    import estado; b = estado.sorte(E, f"remate|{pid}|{_dia(E)}").choice(['erva:0', 'madeira:0']); return [['pessoa', pid, 'carga.' + b, 'soma', n['coleta_mais']], _rem_poe(E, pid, 'coleta')], f"acha {n['coleta_mais']} de {b.split(':')[0]} Comum"
+
+
+@unica.faz('remate:comércio', onde='fora')
+def _r_comercio(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'comércio', v=n['preco'])], f"hoje vende e compra {_virg(100 * n['preco'])} pontos melhor"
+
+
+@unica.faz('remate:cura', onde='fora')
+def _r_cura(E, pid, p, n, a, x):
+    """quem esteve com ele ganha repouso numa ferida, uma vez por dia"""
+    if _rem(E, p, 'cura'): return [], ''
+    qs = [q for q in _grupo_dele(E, pid, x) if _p(E, q).get('feridas')]; return ([['ferida', q, 'repousa', n['repouso_dias'], 0] for q in qs] + [_rem_poe(E, pid, 'cura')] if qs else []), f"{', '.join(_nm(E, q) for q in qs)}: {_virg(n['repouso_dias'])} de dia de repouso"
+
+
+@unica.faz('remate:alquimia', onde='fora')
+def _r_alquimia(E, pid, p, n, a, x):
+    """aproveita o resto: uma dose Comum a cada tantos usos"""
+    k = ((_u(p, 'rem') or {}).get('alquimia') or {}).get('k', 0) + 1
+    if k < n['a_cada_usos']: return [_rem_poe(E, pid, 'alquimia', k=k, fica=True)], f"guarda o resto ({k} de {n['a_cada_usos']} para uma dose)"
+    return [['pessoa', pid, 'carga.cura:0', 'soma', n['doses_mais']], _rem_poe(E, pid, 'alquimia', k=0, fica=True)], f"do resto sai {n['doses_mais']} dose de cura Comum"
+
+
+@unica.faz('remate:encanto', onde='fora')
+def _r_encanto(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'encanto', v=n['soma'])], f"a letra lembra: a gravação de hoje pede {n['soma']} a menos"
+
+
+@unica.faz('remate:manha', onde='fora')
+def _r_manha(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'manha', v=n['escondido'], b=_agora(E))], f"ninguém o viu fazer: escondido +{n['escondido']} até o fim do bloco"
+
+
+@unica.faz('remate:arcano', onde='fora')
+def _r_arcano(E, pid, p, n, a, x):
+    import estado
+    if _rem(E, p, 'arcano'): return [], ''
+    v = min(n['mana'], int(estado.mana_max(p) - estado.mana(p))); return ([['pessoa', pid, 'mana', 'soma', v], _rem_poe(E, pid, 'arcano')] if v > 0 else []), f'{v} de Mana volta'
+
+
+@unica.faz('remate:fé', onde='fora')
+def _r_fe(E, pid, p, n, a, x):
+    """quem viu guarda: 1 vez por semana"""
+    m = (_u(p, 'rem') or {}).get('fé') or {}; import estado
+    if _dia(E) - m.get('dia', -99) < 7: return [], ''
+    qs = ([q for q in _grupo_dele(E, pid, x) if q != pid] or _moradores(E, estado.onde(E, pid), (pid,)))[:n['pessoas']]
+    return ([y for q in qs for y in _lembra(E, q, pid, 'eu o vi trabalhar, e guardei', n['opiniao'])] + [_rem_poe(E, pid, 'fé', fica=True)] if qs else []), f"quem viu guarda: {', '.join(_nm(E, q) for q in qs)} (+{n['opiniao']})"
+
+
+@unica.faz('remate:verde', onde='fora')
+def _r_verde(E, pid, p, n, a, x): return [_rem_poe(E, pid, 'verde', v=n['repouso_dias'], fica=True)], 'no ermo, a próxima noite ajuda uma ferida leve dele'
+
+
+@unica.faz('remate:pacto', onde='fora')
+def _r_pacto(E, pid, p, n, a, x): return [], f"{n['pv_por_ponto']} {n['pontos']}"      # (o que ele faz é no preço: unica.preco, por `sangue`: o que falta de Mana ou de matéria Comum sai do PV)
+
+
+def sangue(o, g):
+    """(unica.pode, unica.gasta) o trio com o remate do pacto paga em sangue o que faltar: (até quantos pontos, a fração do PV máximo por ponto)"""
+    r = o.get('remate') or {}
+    if r.get('caminho') != 'pacto': return None
+    n = r['numeros'][unica.GRAUS[g]]; return n['pontos'], -n['pv_por_ponto']
+
+
+@porta_(BLOCO)
+def _b_remate(E, pid, p, esforco, dorme):
+    """a noite no chão depois do remate do couro; a noite no ermo depois do da raiz"""
+    m = _u(p, 'rem') or {}; ef = []
+    if not dorme or not (m.get('couro') or m.get('verde')) or not (_marca(p, 'viagem') or _marca(p, 'masmorra') or dorme == 'chao'): return []
+    if m.get('couro') and p['corpo'].get('cansaco', 0) > 0: ef.append(['pessoa', pid, 'cansaco', 'soma', max(m['couro']['v'], -p['corpo']['cansaco'])])
+    i = next((i for i, f in enumerate(p.get('feridas') or []) if not f.get('grave')), None)
+    if m.get('verde') and i is not None: ef.append(['ferida', pid, 'repousa', m['verde']['v'], i])
+    fica = {q: v for q, v in m.items() if not (q == 'couro' and ef or q == 'verde' and i is not None)}
+    return ef + [_poe(pid, 'rem', fica or None)] if ef else []
+
+
 
 
 # ==================== O SCRIPT E A PALAVRA ====================
@@ -2562,7 +2721,7 @@ COMANDOS = {
     'magia_mundo': {'mal': ('mal_em_mim', ('alvo',)), 'vela': ('vela_pelo_doente', ('alvo',)), 'reparte': ('ferida_repartida', ('alvo',)), 'guarda': ('palavra_na_boca', ('feitico',)), 'truque': (truque, ('feitico',)), 'ouvir': ('mortos_falam', ('alvo',))},
     'manha': {'casaco': ('casaco_vazio', ()), 'telhado': ('pelo_telhado', ('casa',)), 'troca': ('um_pelo_outro', ('coisa', '_em', 'em')), 'atras': ('ja_estava_atras', ()), 'escondido': (escondido, ()), 'luva': ('luva_sem_mao', ('que', 'qual')), 'chave': ('chave_um_dente', ('sala',)), 'esquece': ('porta_esquecida', ('sala',)), 'cega': ('cegar_a_runa', ('qual',)),
               'sombra': ('sombra_alugada', ('sala', 'sala2')), 'copo': ('copo_batizado', ('alvo',)), 'sola': ('sola_virada', ()), 'moita': ('virar_moita', ('como',)), 'pano': ('sono_no_pano', ('alvo',))},
-    'masmorra': {}, 'viagem': {}, 'ato': {}, 'alquimia': {'centelha': ('frasco_de_centelha', ())}, 'caca': {'banha': ('banha_de_caca', ())}, 'missoes': {'brecha': ('brecha', ('pedido',))}, 'caixa': {'brecha': ('brecha', ('pedido', 'letra'))}, 'classe': {'desafio': ('desafio', ('alvo',))}, 'itens': {'escuta': ('ferro_contou', ('peca',))},
+    'masmorra': {}, 'viagem': {}, 'ato': {}, 'alquimia': {'centelha': ('frasco_de_centelha', ())}, 'caca': {'banha': ('banha_de_caca', ())}, 'missoes': {'brecha': ('brecha', ('pedido',))}, 'caixa': {'brecha': ('brecha', ('pedido', 'letra'))}, 'classe': {'desafio': ('desafio', ('alvo',)), 'remate': (remate_solto, ())}, 'itens': {'escuta': ('ferro_contou', ('peca',))},
     'mercado': {'leilao': ('quem_da_mais', ('peca',)), 'porta': ('porta_em_porta', ('coisa', 'n_')), 'pagar': (pagar_devido, ('qual',)), 'recebe': (recebe, ()), 'quente': ('vendido_quente', ('peca',)), 'medida': ('medida_do_fregues', ('peca',)), 'palavra': (palavra, ('bicho',)), 'esmola': ('moeda_de_esmola', ())},
     'fala': {'feira': ('olha_a_freguesia', ('ids',)), 'adro': ('fala_no_adro', ()), 'caderno': (caderno, ('alvo', 'promessa')), 'le': ('ler_o_bolso', ('alvo',)), 'confissao': (confissao, ('alvo', 'espalha')), 'jura': ('jura_prende', ('alvo', 'pergunta')), 'compra': ('quanto_te_pagam', ('alvo',))},
     'oficio': {'bolso': ('bolso_falso', ('peca',)), 'sela': ('sinete', ('peca',)), 'entrega': (entrega, ('peca',))},

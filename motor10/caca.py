@@ -480,7 +480,7 @@ def _bloco_caca(E, pid, L):
             else: L.append('O rastro é velho: não há nada no fim dele.')
     else:
         rs = estado.sorte(E, f'caca|{pid}|acaso')
-        if rs.random() < unica_oficio.acaso(E, pid, acaso(E, ermo), ermo):
+        if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo)):
             esp = _sorteia({e: q * K.indole(e)[0] for e, q in B.items()}, rs)
             if esp: enc = dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro)
         if not enc: L.append('Nenhum rastro neste bloco.')
@@ -567,7 +567,7 @@ def _bloco_coleta(E, pid, L):
         L.append(f"  {t['nome'] + ' tirou' if tq != pid else 'Tirou'} {q} de {_bem(bem)}" + (' (a sorte: 1 a mais)' if sorte else '') + (f": fica com {p['nome']}." if tq != pid else '.'))
     else: L.append('  Não rendeu nada.' if ha else f"  Não há mais {_bem(bem)} aqui: esgotou.")
     rs = estado.sorte(E, f'caca|{pid}|acaso'); B = bichos_de(E, ermo)
-    if rs.random() < unica_oficio.acaso(E, pid, acaso(E, ermo), ermo):
+    if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo)):
         esp = _sorteia({e: n * K.indole(e)[0] for e, n in B.items()}, rs)
         if esp: return _encontro(E, pid, dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro), L + ([f'O corpo: {pq}.'] if pq else []))
     if pq and s['restam'] > 0: return _pausa(E, pid, pq, L)

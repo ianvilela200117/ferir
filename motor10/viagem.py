@@ -82,7 +82,7 @@ def _encontro(E, pid, v):
     """rola o encontro deste bloco (o acaso do mundo). Devolve o encontro, ou None"""
     l = E['lugares'][v['estrada']]; K = R.VIAGEM; rs = estado.sorte(E, f"viagem|{pid}|{v['estrada']}|{v['feitos']}")
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas da estrada: a noite, o encontro, o pedágio
-    if rs.random() >= unica_oficio.acaso(E, pid, _chance(E, l, pid), v['estrada']): return None
+    if rs.random() >= __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, _chance(E, l, pid), v['estrada'])): return None
     ermo = l.get('passa'); bichos_ = {}
     if ermo in E['lugares']:
         import caca
