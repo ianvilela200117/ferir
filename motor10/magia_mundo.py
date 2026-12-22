@@ -92,8 +92,8 @@ def conjuracao(E, pid, t, visivel=False):
     da tradição, e o foco. A luta tem a dela (a frente da luta)."""
     p = E['gente'][pid]; dom = talento.dom_visto(p, t) if visivel else talento.dom(p, t)
     import atributos, tabelas_atributos as TA               # (a etapa dos atributos) fora da luta, o atributo novo da tradição soma por cima: o arcano, a Inteligência; a fé e o verde, a Sabedoria
-    import arvore
-    return mao(p, t) + dom + arvore.mod(p, 'conjura') + T.bonus(p['atributos'][T.TRADICOES[t]]) / 2 + bonus_foco(E, pid, t) + (atributos.por_cima(E, p, TA.CONJURA[t]) if t in TA.CONJURA else 0)
+    import arvore, povos                                    # (a etapa do Dia 310) o povo: a Conjuração do verde custa ao anão
+    return mao(p, t) + dom + arvore.mod(p, 'conjura') + povos.mod(p, 'conjura', trad=t) + T.bonus(p['atributos'][T.TRADICOES[t]]) / 2 + bonus_foco(E, pid, t) + (atributos.por_cima(E, p, TA.CONJURA[t]) if t in TA.CONJURA else 0)
 
 
 def mana_vista(p):

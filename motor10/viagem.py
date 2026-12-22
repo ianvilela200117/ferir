@@ -185,7 +185,7 @@ def fugir(E, pid, quebra=False):
                                            'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
-    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia')
+    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia') + __import__('povos').mod(p, 'fuga')
     contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1)
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):

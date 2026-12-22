@@ -116,25 +116,27 @@ def frase_dom(c, g):
 
 # ---------- o nascimento ----------
 def _tendencia(povo):
-    """(o caminho a favor, o contra) do povo (etapa 4b: tabelas_povos.POVOS); o humano, nenhum"""
+    """(os caminhos fortes, o contra) do povo (tabelas_povos.POVOS); o humano, e quem não tem povo, nenhum: ((), None)"""
     try: import tabelas_povos as TP
     except ModuleNotFoundError as x:
         if x.name != 'tabelas_povos': raise
-        return None, None
+        return (), None
     r = TP.POVOS.get(povo or 'humano') or {}
-    return r.get('a_favor'), r.get('contra')
+    return tuple(r.get('fortes') or ()), r.get('contra')
 
 
 def _um(E, pid, c, inclinacao=None, inclinacao2=None, povo=None):
-    """o grau do talento num caminho, pelo dado do mundo (a chave de sempre: talento|PESSOA|CAMINHO). Rola uma vez; cada inclinação naquele caminho soma um dado
-    (vale o melhor); o caminho a favor do povo soma TENDENCIA dado (o melhor), o contra soma TENDENCIA dado (o pior); o que soma e o que tira se anulam."""
+    """o grau do talento num caminho, pelo dado do mundo (a chave de sempre: talento|PESSOA|CAMINHO). Rola uma vez; a inclinação naquele caminho soma INCLINACAO − 1 dados (vale o
+    melhor); o CAMINHO FORTE soma FORTE dados (o melhor), e nele ninguém nasce Lerdo nem Negado: os dois do povo, ou a segunda inclinação do personagem humano, que vale como um; o
+    contra do povo soma TENDENCIA dados (o pior). O que soma e o que tira se anulam."""
     import estado
-    fav, con = _tendencia(povo)
-    n = (TT.INCLINACAO - 1) * ((c == inclinacao) + (c == inclinacao2)) + TT.TENDENCIA * ((c == fav) - (c == con))
+    fortes, con = _tendencia(povo); forte = c in fortes or c == inclinacao2
+    n = (TT.INCLINACAO - 1) * (c == inclinacao) + TT.FORTE * forte - TT.TENDENCIA * (c == con)
     r = estado.sorte(E, f'talento|{pid}|{c}'); d = r.randint(1, 100)
     if n > 0: d = max([d] + [r.randint(1, 100) for _ in range(n)])
     elif n < 0: d = min([d] + [r.randint(1, 100) for _ in range(-n)])
-    return next(g for ate, g in TT.TALENTO_D100 if d <= ate)
+    g = next(g for ate, g in TT.TALENTO_D100 if d <= ate)
+    return max(0, g) if forte else g
 
 
 def _sorteia(E, pid, inclinacao=None, inclinacao2=None, povo=None):

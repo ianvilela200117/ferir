@@ -213,7 +213,7 @@ def coleta_conta(E, pid, lid, bem):
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
     a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + corpo.pena(p, estado.agora(E))
-    soma += __import__('arvore').mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha')      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
+    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha')      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
     D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
     return (sum(w * chance(contra - soma - d) for d, w in D.items()),
             sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items()))
@@ -462,7 +462,7 @@ def _bloco_caca(E, pid, L):
     contra = (rastro_contra(E, ermo, cv['especie']) if cv else T.cd(K.RASTRO_BASE)) + _tc_toca() if toca else rastro_contra(E, ermo, alvo)
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L)
@@ -549,7 +549,7 @@ def _bloco_coleta(E, pid, L):
     merenda(E, s['com'], L); p = E['gente'][pid]
     if pq and ato_caiu(pq, p): return _pausa(E, pid, pq, L) if s['restam'] > 0 else L.append(f'PAROU: {pq}.')        # caiu no sono no meio do bloco: não tirou nada
     contra = coleta_contra(E, ermo, bem); ha = int(coleta_de(E, ermo).get(bem, 0)); t = E['gente'][tq]
-    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha'), quem=tq, **talento.kw(t, 'coleta')); m = r['total'] - contra
+    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha'), quem=tq, **talento.kw(t, 'coleta')); m = r['total'] - contra
     _dom_mostra(E, tq, r, ermo); L.append(teste.diz(E, r))
     q = coleta_rende(bem, m, ha)
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte
@@ -675,7 +675,7 @@ def fugir(E, pid, quebra=False):
         if enc.get('persegue', False):
             contra = fuga_contra(esp)
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
-            pe = TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0
+            pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + __import__('povos').mod(p, 'fuga')      # (o Dia 310) e o povo: o pequenino foge bem; o anão, mal
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
             if r['passou']: fuga_ef = dons.fuga_conta(E, pid, 0, vista=False, ja=jura_ef)       # passar no teste de fuga da caça é fuga que conta (uma por dia)
             if not r['passou']:
@@ -804,7 +804,7 @@ def sangue(E, pid):
     if sg.get('quando') is not None and sg['quando'] != estado.agora(E):          # o sangue é agora ou nunca: se o relógio andou, a presa ganhou o mato
         s = dict(s, sangue=None); _marca(E, pid, s, f"o rastro de sangue esfriou")
         return dict(fase='procura', texto=f"O rastro de sangue esfriou: o tempo andou, e {_nome(esp, len(sg['feridos']))} ganhou o mato. {_resta(s['restam'])}")
-    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
+    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L = [teste.diz(E, r)]
     if r['passou'] and fer:
         s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} segue o sangue")

@@ -18,8 +18,10 @@ ANTIGOS = [c for c in CAMINHOS if c not in NOVOS]      # os 16 de antes: o dom s
 # ---------- o talento: cinco graus (nome · vezes os blocos de cada grau de maestria · o teto da mão) ----------
 TALENTO = {-2: ('Negado', 2.0, 2), -1: ('Lerdo', 1.5, 6), 0: ('Comum', 1.0, 8), 1: ('Jeitoso', 2 / 3, 8), 2: ('Prodígio', 0.5, 8)}       # M3 a: o Prodígio aprende com a metade
 TALENTO_D100 = [(2, -2), (12, -1), (88, 0), (98, 1), (100, 2)]      # o d100 do mundo em cada caminho: até 2, Negado; até 12, Lerdo; até 88, Comum; até 98, Jeitoso; 99 e 100, Prodígio
-INCLINACAO = 2              # no caminho que o jogador escolhe para o personagem, o d100 rola tantas vezes e vale o melhor (M2 b); vale também para a segunda inclinação do personagem humano (E2 b)
-TENDENCIA = 1               # a tendência do povo (etapa 4b): no caminho a favor, mais tantos dados (vale o melhor); no contra, mais tantos (vale o pior). O que soma e o que tira se anulam
+INCLINACAO = 2              # no caminho que o jogador escolhe para o personagem, o d100 rola tantas vezes e vale o melhor (M2 b)
+FORTE = 2                   # (a etapa do Dia 310) o CAMINHO FORTE: mais tantos dados (vale o melhor), e nele ninguém nasce Lerdo nem Negado. São os dois do povo (tabelas_povos: `fortes`); o humano não tem
+                            # nenhum: a SEGUNDA INCLINAÇÃO dele vale como caminho forte, à escolha (era um dado a mais). A inclinação do jogador soma a dela por cima
+TENDENCIA = 1               # o caminho CONTRA do povo: mais tantos dados (vale o pior). O que soma e o que tira se anulam
 APARECE = 20                # blocos feitos no caminho, depois de rolado, para o talento aparecer na MESA (quem aprende depressa percebe fazendo)
 def vezes(grau): return TALENTO[grau][1]
 def blocos(n, grau): return math.ceil(round(n * TALENTO[grau][1], 6))      # n blocos para quem tem este talento (arredondados para cima: o Jeitoso firma em 107 o que pede 160)

@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""provas_povos.py — MOTOR 10: O BANCO DE PROVAS DOS POVOS (etapa 4b, capítulo 19; as metas: projeto/etapa4b/projeto_b/PROJETO.md, seção 9; o contrato: projeto/ETAPA_4B.md).
+"""provas_povos.py — MOTOR 10: O BANCO DE PROVAS DOS POVOS (capítulo 19; a etapa 4b e a etapa do Dia 310: projeto/etapa_310/DESENHO.md, seção 4).
 
-A PESSOA COMUM SEGUE IGUAL (CO1 a CO4): o módulo dos povos não toca quem é humano (a MESA, o lutador, a ficha); as cinco lutas de semente fixa saem iguais com a gente
-feita pelo caminho dos povos; o humano que nasce pelo povos.nasce tem os mesmos atributos, talentos e dons da vila de teste de hoje; o save do jogador (numa cópia) abre,
-o Maro é humano, e a gente de outros povos só se acrescenta (recusa duas vezes).
-OS POVOS (PO1 a PO8): a lei (nenhum povo vence o humano de peças iguais acima de 60%, nem abaixo de 40%, em condição nenhuma; contra a arma uma acima, até 15%; o anão
-contra o veneno, até o Grande Dom mais 2); a soma dos atributos; a tendência nos talentos; o corpo e a armadura; a coragem contra o pavor; a idade.
+A PESSOA COMUM SEGUE IGUAL (CO1 a CO4): o módulo dos povos não toca quem não tem o povo escrito (a MESA, o lutador, a ficha), e o humano escrito luta igual; as cinco lutas de
+semente fixa saem iguais com a gente feita pelo caminho dos povos; o humano que nasce pelo povos.nasce tem os mesmos atributos, talentos e dons da vila de teste de hoje; o save do
+jogador (numa cópia) abre, e a gente de outros povos só se acrescenta (recusa duas vezes).
+A LEI NOVA (o jogador, Dia 310: "Cada coisa tem que ter uma vantagem muito grande e uma desvantagem muito grande"). A lei velha (a soma dos atributos igual à do humano, e nenhum
+povo acima do Grande Dom, de 40 a 60% em toda linha) SAIU a pedido dele, e as provas dela foram reescritas com a meta nova (PO1 a PO5): de peças iguais, cada povo de 30 a 68% contra
+o humano, e de 55 a 68% no caminho forte de arma dele (PO1); a arma uma categoria acima ainda decide, quem a tem vence 70% ou mais (PO2); cada povo vence os outros cinco por margem
+clara na coisa dele (PO9) e perde deles por margem clara na desvantagem (PO10), nos dois pesos do atributo; os ganchos ligados nos comandos de verdade (PO11); a oferta do nascimento
+diz tudo isso (PO12); o save do mundo novo, numa cópia, continua inteiro (PO13).
+O CORPO, A CORAGEM E A IDADE (PO6 a PO8) seguem como eram.
 As lutas são as do luta.py de verdade, com semente fixa (o mesmo número de lutas dá o mesmo resultado). O número de lutas por linha escala com N (4 × N, no mínimo 400;
 a meta pede 4.000: `python3 provas_povos.py 1000`).
-Os mundos são de rascunho, na memória (numa pasta temporária); o save do jogador (ensaio/) só é LIDO, numa cópia.
+Os mundos são de rascunho, na memória (numa pasta temporária); os saves do jogador (ensaio/, mundo/) só são LIDOS, numa cópia.
 Uso: python3 provas_povos.py [N]      (o provas_mundo.py também roda este banco)
 """
 import contextlib, copy, io, os, shutil, sys, tempfile
 import tabelas as T
 import tabelas_povos as TP
 import tabelas_talento as TT
-import estado, ato, turno, teste, talento, luta, bichos, oficio, povos
+import estado, ato, turno, teste, talento, luta, bichos, oficio, povos, caca, manha, fala, mercado, nivel, habilidade, magia_mundo, viagem, cria
 import provas_mundo as PM
 from itens import item
 from pessoas import veste, ficha, linha, padrao
@@ -72,7 +76,9 @@ def _co1(n):
     limpos = all('tracos' not in estado.lutador(V, k) and 'coragem' not in estado.lutador(V, k) for k in V['gente'])
     R_['ninguém da vila de teste vai à luta com traço ou coragem de povo'] = limpos
     a = estado.lutador(E, 'eu'); gera(E, [['pessoa', 'eu', 'povo', 'poe', 'humano']]); b = estado.lutador(E, 'eu')
-    R_['quem é humano por escrito luta igual a quem não tem o campo'] = a == b and linha(ficha(a)) == linha(ficha(b))
+    R_['quem é humano por escrito luta igual a quem não tem o campo'] = a == b and linha(ficha(a)) == linha(ficha(b)) and 'povo_p' not in b
+    ganchos = {g for r in TP.POVOS.values() for g in r['ganchos']}; X = PM.vila()['gente']['eu']
+    R_[f'os {len(ganchos)} ganchos dão zero a quem não tem o povo escrito'] = all(not povos.mod(X, g, oficio='forja', metal=True, bem='metal:0', teste='gazua', familia='arco', trad='verde') for g in ganchos)
     ruim = [k for k, v in R_.items() if not v]
     return [('CO1 A PESSOA COMUM NÃO MUDA (no banco: o módulo dos povos não toca quem é humano; os três bancos de hoje, provas.py 600, provas_mundo.py e estresse.py 1500, rodam à parte)',
              ' · '.join(R_) if not ruim else 'ERRADO: ' + ' · '.join(ruim), not ruim)]
@@ -186,101 +192,114 @@ def duelo(fa, fb, n, semente=7, **kw):
 
 
 ESPADA, ADAGA, ARCO = dict(), dict(familia='adaga', material='couro'), dict(familia='arco', material='couro', molde='arqueiro')
-LINHAS = [('espada', ESPADA, 'perto', None, 50), ('espada no escuro', ESPADA, 'perto', ['escuro'], 50), ('espada no nível 5', dict(arma=0, arm=0), 'perto', None, 5),
-          ('espada no nível 5, no escuro', dict(arma=0, arm=0), 'perto', ['escuro'], 5), ('adaga', ADAGA, 'perto', None, 50), ('adaga no escuro', ADAGA, 'perto', ['escuro'], 50),
-          ('arco, de longe', ARCO, 'longe', None, 50), ('arco, de longe, no escuro', ARCO, 'longe', ['escuro'], 50)]
+NIVEIS = ((5, 0), (20, 1), (50, 2))      # (o nível, a categoria das peças dos dois): o Comum, o Incomum e o Raro
+LINHAS = [(f"{nome}, nível {nv}{', no escuro' if tempo else ''}", dict(kw, nivel=nv, arma=c, arm=c), ini, tempo)
+          for nome, kw, ini in (('espada', ESPADA, 'perto'), ('adaga', ADAGA, 'perto'), ('arco', ARCO, 'longe')) for nv, c in NIVEIS for tempo in ((None, ['escuro']) if nv != 20 else (None,))]
+FORTE_ARMA = {'elfo': ['arco'], 'meio-orc': ['maça', 'martelo', 'malho']}      # o caminho forte de arma: o tiro do elfo (o arco; a besta pede o braço que ele não tem) e o peso do meio-orc
+PESADAS = ('elfo', 'pequenino', 'gnomo')      # para quem a arma pesada é a desvantagem: ela cai abaixo da faixa, e é essa a prova
 _LEI = {}
+
+
+def _arma(familia, nivel, cat): return dict(familia=familia, nivel=nivel, arma=cat, arm=cat, **(dict(material='couro', molde='arqueiro') if familia in ('arco', 'besta') else {}))
 
 
 def _lei(n):
     """as linhas da lei, medidas uma vez por N (PO1 e PO2 leem daqui)"""
     if n in _LEI: return _LEI[n]
     N = lutas(n); res = {}
+    contra = lambda pv, kw, kw2=None, ini='perto', tempo=None: duelo(lambda: [_gente(pv, pv, **kw)], lambda: [_gente(TP.HUMANO, 'o rival', **(kw2 or kw))], N, inicio=ini, tempo=tempo)
     for pv in OUTROS:
-        for nome, kw, ini, tempo, nv in LINHAS:
-            kw2 = dict(kw, nivel=nv)
-            res[(pv, nome)] = duelo(lambda: [_gente(pv, pv, **kw2)], lambda: [_gente(TP.HUMANO, 'o rival', **kw2)], N, inicio=ini, tempo=tempo)
-        res[(pv, 'acima')] = duelo(lambda: [_gente(pv, pv)], lambda: [_gente(TP.HUMANO, 'o rival', arma=R + 1)], N, inicio='perto')
+        for nome, kw, ini, tempo in LINHAS: res[(pv, nome)] = contra(pv, kw, None, ini, tempo)
+        for f in FORTE_ARMA.get(pv, ()) :
+            for nv, c in NIVEIS: res[(pv, 'forte', f, nv)] = contra(pv, _arma(f, nv, c), None, 'longe' if f == 'arco' else 'perto')
+        if pv in PESADAS:
+            for nv, c in NIVEIS: res[(pv, 'pesada', nv)] = contra(pv, _arma('malho', nv, c))
+        for f in dict.fromkeys(['espada', 'arco'] + FORTE_ARMA.get(pv, [])):
+            for nv, c in NIVEIS: res[(pv, 'acima', f, nv)] = contra(pv, _arma(f, nv, c), dict(_arma(f, nv, c), arma=c + 1), 'longe' if f == 'arco' else 'perto')
     res['dom'] = duelo(lambda: [_gente(TP.HUMANO, 'o do dom', dom={'fio': 2})], lambda: [_gente(TP.HUMANO, 'o gêmeo')], N, inicio='perto')
     _LEI[n] = (N, res); return _LEI[n]
 
 
-def _tiro_ligado():
-    """o luta.py já lê o ESCURO_TIRO (o tiro no escuro de quem vê no escuro)? Até o integrador ligar, o tiro usa a metade do escuro"""
-    try: return 'ESCURO_TIRO' in open(os.path.join(AQUI, 'luta.py'), encoding='utf-8').read()
-    except OSError: return False
-
-
 def _po1(n):
-    N, res = _lei(n); out = []
-    for titulo, linhas in (('PO1a CADA POVO CONTRA O HUMANO DE PEÇAS IGUAIS: espada, adaga e arco de dia; espada e adaga no escuro; nível 5 e 50 (a lei: de 40 a 60% em toda linha; o Grande Dom contra o gêmeo, medido na mesma rodada)',
-                            [x[0] for x in LINHAS if x[0] != 'arco, de longe, no escuro']),
-                           ('PO1b O ARCO NO ESCURO: o arqueiro que vê no escuro contra o arqueiro humano, de noite (de 40 a 60%; no tiro o escuro pesa inteiro: tabelas_povos.ESCURO_TIRO)', ['arco, de longe, no escuro'])):
-        fora = [f"{pv} {nome} {pct(res[(pv, nome)])}%" for pv in OUTROS for nome in linhas if not 40 <= res[(pv, nome)] <= 60]
-        faixa = ' · '.join(f"{pv} de {pct(min(res[(pv, x)] for x in linhas))} a {pct(max(res[(pv, x)] for x in linhas))}%" if len(linhas) > 1 else f"{pv} {pct(res[(pv, linhas[0])])}%" for pv in OUTROS)
-        deu = f"{faixa} · o Grande Dom contra o gêmeo: {pct(res['dom'])}% ({N} lutas por linha)"
-        if fora: deu += ' · FORA DA FAIXA: ' + ', '.join(fora)
-        if fora and titulo.startswith('PO1b') and not _tiro_ligado(): deu += ' · o luta.py ainda dá ao tiro a metade do escuro: falta ligar o ESCURO_TIRO (pedido ao integrador)'
-        out.append((titulo, deu, not fora))
+    N, res = _lei(n); out = []; faixa = lambda xs: f"de {pct(min(xs))} a {pct(max(xs))}%"
+    linhas = [x[0] for x in LINHAS]
+    fora = [f"{pv} {nome} {pct(res[(pv, nome)])}%" for pv in OUTROS for nome in linhas if not 30 <= res[(pv, nome)] <= 68]
+    out.append(('PO1a CADA POVO CONTRA O HUMANO DE PEÇAS IGUAIS: espada, adaga e arco, de dia e no escuro, níveis 5, 20 e 50 (a lei nova do Dia 310: de 30 a 68% em toda linha; era de 40 a 60%, e o jogador pediu a diferença grande)',
+                ' · '.join(f"{pv} {faixa([res[(pv, x)] for x in linhas])}" for pv in OUTROS) + f" · o Grande Dom contra o gêmeo: {pct(res['dom'])}% ({N} lutas por linha)" + (' · FORA DA FAIXA: ' + ', '.join(fora) if fora else ''), not fora))
+    fortes = {pv: {(f, nv): res[(pv, 'forte', f, nv)] for f in fs for nv, _ in NIVEIS} for pv, fs in FORTE_ARMA.items()}
+    fora = [f"{pv} {f} no nível {nv} {pct(v)}%" for pv, d in fortes.items() for (f, nv), v in d.items() if not 55 <= v <= 68]
+    out.append(('PO1b O CAMINHO FORTE DE ARMA contra o humano, a mesma arma, níveis 5, 20 e 50: o elfo no arco e o meio-orc na maça, no martelo e no malho (de 55 a 68%)',
+                ' · '.join(f"{pv}: " + ', '.join(f"{f} " + ' / '.join(pct(d[(f, nv)]) for nv, _ in NIVEIS) for f in FORTE_ARMA[pv]) for pv, d in fortes.items()) + f" ({N} lutas por linha)" + (' · FORA DA FAIXA: ' + ', '.join(fora) if fora else ''), not fora))
+    pes = {pv: [res[(pv, 'pesada', nv)] for nv, _ in NIVEIS] for pv in PESADAS}; esp = {pv: [res[(pv, f'espada, nível {nv}')] for nv, _ in NIVEIS] for pv in PESADAS}
+    out.append(('PO1c A ARMA PESADA NA MÃO DE QUEM NÃO TEM BRAÇO (o malho; o elfo, o pequenino e o gnomo): sai da faixa por baixo, até 35%, e pelo menos 5 pontos abaixo da espada na mesma mão: é a desvantagem deles',
+                ' · '.join(f"{pv} {' / '.join(pct(x) for x in pes[pv])}% (a espada: {' / '.join(pct(x) for x in esp[pv])}%)" for pv in PESADAS), all(x <= 35 and x <= y - 5 for pv in PESADAS for x, y in zip(pes[pv], esp[pv]))))
     return out
 
 
 def _po2(n):
-    N, res = _lei(n); mx = max(res[(pv, 'acima')] for pv in OUTROS)
-    return [('PO2 CADA POVO CONTRA O HUMANO COM A ARMA UMA ACIMA (a categoria decide: até 15%)', ' · '.join(f"{pv} {pct(res[(pv, 'acima')])}%" for pv in OUTROS) + f" ({N} lutas por linha)", mx <= 15)]
+    N, res = _lei(n); ch = [(k[0], k[2], k[3], v) for k, v in res.items() if isinstance(k, tuple) and k[1] == 'acima']; mx = max(ch, key=lambda x: x[3])
+    return [('PO2 A ARMA UMA CATEGORIA ACIMA AINDA DECIDE, contra qualquer povo, na mesma arma (a espada, o arco, e o caminho forte de cada um), níveis 5, 20 e 50: quem a tem vence 70% ou mais (o povo, até 30%; era até 15%, com a lei velha)',
+             ' · '.join(f"{pv} {pct(max(v for p, _, _, v in ch if p == pv))}%" for pv in OUTROS) + f" (o pior caso de cada um; o maior: {mx[0]}, {mx[1]}, nível {mx[2]}; {N} lutas por linha)", mx[3] <= 30)]
 
 
 def _po3(n):
     N = lutas(n); r = {}
     for nome, f in (('humano', lambda: [_gente(TP.HUMANO, 'o humano')]), ('anão', lambda: [_gente('anão', 'o anão')]), ('o Grande Dom', lambda: [_gente(TP.HUMANO, 'o do dom', dom={'fio': 2})])):
         r[nome] = duelo(f, lambda: [bichos.bicho('aranha')], N, inicio='perto')
-    ok = r['anão'] <= r['o Grande Dom'] + 2
-    return [('PO3 O VENENO: o anão (resiste a veneno) contra a aranha-de-toca, nível 50, espada, malha e escudo Raros (até o Grande Dom contra a aranha mais 2 pontos)',
+    ok = r['humano'] + 3 <= r['anão'] <= 95
+    return [('PO3 O VENENO: o anão (resiste a veneno, e mais duro) contra a aranha-de-toca, nível 50, espada, malha e escudo Raros: 3 pontos ou mais acima do humano, e a aranha ainda morde (até 95%; a lei velha o prendia ao Grande Dom mais 2)',
              ' · '.join(f"{k} {pct(v)}%" for k, v in r.items()) + f" ({N} lutas por linha)", ok)]
 
 
-# ---------------------------------------------------------------- A SOMA, A TENDÊNCIA, O CORPO, A CORAGEM, A IDADE ----------------------------------------------------------------
+# ---------------------------------------------------------------- OS ATRIBUTOS, OS CAMINHOS FORTES, O CORPO, A CORAGEM, A IDADE ----------------------------------------------------------------
 def _po4(n):
-    import vila_teste as VT, tabelas_magia as TM
+    import vila_teste as VT, tabelas_magia as TM, tabelas_regiao as RG, atributos
     E = estado.novo(1); ruins = []; conta = 0; baixo = 99
-    zero = [k for k, r in TP.POVOS.items() if sum((r.get('mods') or {}).values()) != 0]
-    bases = [(f'começo {k}', dict(c['atributos'])) for k, c in VT.COMECOS.items()]
+    bases = [(f'começo {k}', dict(c['atributos'])) for k, c in VT.COMECOS.items()] + [(f'berço {k}', dict(b[3])) for k, b in RG.BERCOS.items()]
     bases += [(f'molde {m} nível {nv}', padrao('x', nv, molde=m)['atributos']) for m in list(T.MOLDES) + list(TM.MOLDES) for nv in (1, 5, 50, 150)]
-    for pv in TP.POVOS:
+    for pv, reg in TP.POVOS.items():
         for nome, at in bases:
             r = povos.nasce(E, 'x', dict(nome='x', atributos=at), pv); conta += 1; baixo = min(baixo, min(r['atributos'].values()))
-            if sum(r['atributos'].values()) != sum(at.values()): ruins.append(f'{pv} ({nome})')
+            if any(r['atributos'][a] != max(TP.ATRIBUTO_MIN, v + reg['mods'].get(a, 0)) for a, v in at.items()): ruins.append(f'{pv} ({nome})')
+    novos = []                                              # os seis novos (o campo à parte, mods_novos): a mesma pessoa, com e sem o povo
+    for pv, reg in TP.POVOS.items():
+        for i in range(40):
+            q = dict(nome='x', nivel=10, papel='ferreiro'); a, _ = atributos.novos(E, f'n{i}', q); b, _ = atributos.novos(E, f'n{i}', dict(q, povo=pv))
+            if any(b[k] - a[k] != reg['mods_novos'].get(k, 0) for k in a): novos.append(f'{pv} {i}')
     W = PM.vila(); igual = []
     for pv in TP.POVOS:
-        pid = 'p_' + pv.replace('-', '_'); r = dict(nome=pid, nivel=50, atributos=padrao(pid, 50)['atributos'], lugar='vila')
-        gera(W, [['pessoa', 'nasce', pid, povos.nasce(W, pid, r, pv)]]); d = estado.lutador(W, pid); g = povos.gerado(pid, 50, pv)
-        igual.append(d['atributos'] == g['atributos'] and d.get('tracos') == g.get('tracos') and d.get('coragem') == g.get('coragem'))
+        pid = 'p_' + pv.replace('-', '_'); r = dict(nome=pid, nivel=50, atributos={a: v for a, v in padrao(pid, 50, molde='mago')['atributos'].items() if a in T.ATRIBUTOS[:6]}, lugar='vila', feiticos=['seta'], tradicao='arcano', maestria={'arcano': 4, 'arco': 4})
+        gera(W, [['pessoa', 'nasce', pid, povos.nasce(W, pid, r, pv)]]); d = estado.lutador(W, pid); g = povos.gerado(pid, 50, pv, molde='mago', maestria={'arcano': 4, 'arco': 4}, feiticos=['seta'], tradicao='arcano')
+        fd, fg = (ficha(veste(dict(x, equip={}), arma=('arco', 1), armadura=('couro', 1))) for x in (d, g))
+        igual.append(all(g['atributos'][a] == v for a, v in d['atributos'].items()) and all(d.get(k) == g.get(k) for k in ('tracos', 'coragem', 'povo_p'))
+                     and all(fd.get(k) == fg.get(k) for k in ('mana_max', 'pvmax', 'def_fixa', 'furia_p', 'povo_conj')) and all(fd['arma'][k] == fg['arma'][k] for k in ('acerto', 'mult', 'fmult')))
     gente = [k for k, g in TP.GENTE.items() if any(pv not in TP.POVOS or not 0 <= q <= 1 for pv, q in g.items()) or sum(g.values()) > 1 + 1e-9]
     gente += ['a vila de teste'] if sum(TP.VILA['povos'].values()) > 1 + 1e-9 or any(pv not in TP.POVOS for pv in TP.VILA['povos']) else []
-    ok = not zero and not ruins and baixo >= 1 and all(igual) and not gente
-    return [('PO4 A SOMA DOS ATRIBUTOS: a do humano, sempre (todos os povos, todos os começos e moldes, do nível 1 ao 150); o lutador de quem nasceu com o povo leva os mesmos números da pessoa gerada daquele povo',
-             f"{conta} nascimentos: " + ('a soma igual em todos' if not ruins else 'A SOMA MUDA: ' + ', '.join(ruins[:5])) + (f"; o povo que não soma zero: {', '.join(zero)}" if zero else '')
+    ok = not ruins and not novos and baixo >= TP.ATRIBUTO_MIN and all(igual) and not gente
+    return [('PO4 OS ATRIBUTOS: cada um dos seis é o do começo, do berço ou do molde mais o do povo, e os seis novos, os do dado mais os do povo (a soma zero saiu, a pedido do jogador), do nível 1 ao 150, sem ninguém abaixo do mínimo; '
+             'o lutador de quem nasceu com o povo leva os mesmos números da pessoa gerada daquele povo (os atributos, os traços, a Mana, o acerto e o dano do tiro, a fúria)',
+             f"{conta} nascimentos: " + ('certos em todos' if not ruins else 'ERRADOS: ' + ', '.join(ruins[:5])) + f"; os seis novos: {'certos' if not novos else 'ERRADOS: ' + ', '.join(novos[:5])}"
              + f"; o menor atributo: {baixo}; o lutador igual à pessoa gerada: {sn(all(igual))}; a gente de cada lugar (a página) soma até 1: " + (sn(True) if not gente else 'NÃO: ' + ', '.join(gente)), ok)]
 
 
 def _po5(n):
     nasc = 20000; E = estado.novo(3); linhas = []; ok = True
+    um = lambda c, bom, **k: sum((talento._um(E, f'p{i}', c, **k) >= 1) if bom else (talento._um(E, f'p{i}', c, **k) <= -1) for i in range(nasc)) / nasc * 100
     for pv in OUTROS:
-        fav, con = TP.POVOS[pv]['a_favor'], TP.POVOS[pv]['contra']
-        a = sum(talento._um(E, f'p{i}', fav, povo=pv) >= 1 for i in range(nasc)) / nasc * 100
-        c = sum(talento._um(E, f'p{i}', con, povo=pv) <= -1 for i in range(nasc)) / nasc * 100
-        ok = ok and 20 <= a <= 25 and 20 <= c <= 25; linhas.append(f"{pv}: {fav} Jeitoso ou melhor {pct(a)}%, {con} Lerdo ou pior {pct(c)}%")
-    h = sum(talento._um(E, f'p{i}', 'forja') >= 1 for i in range(nasc)) / nasc * 100
-    dif = 0
+        fs, con = TP.POVOS[pv]['fortes'], TP.POVOS[pv]['contra']; a = [um(c, True, povo=pv) for c in fs]; lerdo = sum(um(c, False, povo=pv) for c in fs); c = um(con, False, povo=pv)
+        ok = ok and all(29 <= x <= 35 for x in a) and lerdo == 0 and 20 <= c <= 25; linhas.append(f"{pv}: {' e '.join(f'{f} {pct(x)}%' for f, x in zip(fs, a))}, {con} Lerdo ou pior {pct(c)}%")
+    h = um('forja', True); h2 = um('forja', True, povo=TP.HUMANO, inclinacao2='forja'); h2l = um('forja', False, povo=TP.HUMANO, inclinacao2='forja'); af = um('forja', True, povo='anão', inclinacao='forja'); dif = 0
     for i in range(2000):
         base, _ = talento._sorteia(E, f'q{i}')
         if talento._sorteia(E, f'q{i}', povo=TP.HUMANO)[0] != base: dif += 1
         for pv in OUTROS:
-            t, _ = talento._sorteia(E, f'q{i}', povo=pv); fora = {TP.POVOS[pv]['a_favor'], TP.POVOS[pv]['contra']}
+            t, _ = talento._sorteia(E, f'q{i}', povo=pv); fora = set(TP.POVOS[pv]['fortes']) | {TP.POVOS[pv]['contra']}
             if {k: g for k, g in t.items() if k not in fora} != {k: g for k, g in base.items() if k not in fora}: dif += 1
-    ok = ok and 10.5 <= h <= 13.5 and dif == 0
-    return [('PO5 A TENDÊNCIA: no caminho a favor, Jeitoso ou melhor de 20 a 25%; no contra, Lerdo ou pior de 20 a 25%; os outros caminhos e o humano saem como hoje, caminho por caminho',
-             f"{nasc} nascimentos por povo: " + ' · '.join(linhas) + f" · o humano na forja: {pct(h)}% (hoje, 12%) · 2.000 nascidos conferidos nos outros caminhos: {dif} diferentes", ok)]
+    ok = ok and 10.5 <= h <= 13.5 and 29 <= h2 <= 35 and h2l == 0 and 37 <= af <= 43 and dif == 0
+    return [('PO5 OS CAMINHOS FORTES: nos dois do povo (três dados, vale o melhor), Jeitoso ou melhor de 29 a 35%, e nunca Lerdo nem Negado; no contra, Lerdo ou pior de 20 a 25%; a segunda inclinação do humano vale como um caminho forte; '
+             'a inclinação no caminho forte soma (37 a 43%); os outros caminhos, e o humano sem ela, saem como hoje, caminho por caminho (era um caminho a favor, de 20 a 25%)',
+             f"{nasc} nascimentos por povo: " + ' · '.join(linhas) + f" · o humano na forja: {pct(h)}% (hoje, 12%), com a segunda inclinação {pct(h2)}% (Lerdo: {pct(h2l)}%) · o anão com a inclinação na forja: {pct(af)}% · "
+             f"2.000 nascidos conferidos nos outros caminhos: {dif} diferentes", ok)]
 
 
 def _po6(n):
@@ -380,8 +399,284 @@ def _po8(n):
              ' · '.join(R_) if not ruim else 'ERRADO: ' + ' · '.join(ruim) + (f" ({', '.join(fora[:4])})" if fora else ''), not ruim)]
 
 
+# ---------------------------------------------------------------- A VANTAGEM E A DESVANTAGEM DE CADA UM (a etapa do Dia 310) ----------------------------------------------------------------
+@contextlib.contextmanager
+def peso(novo):
+    """as contas com o peso do atributo velho (÷ 10) ou o novo (5 + (A − 50) ÷ 5 e 1d6 a cada 10 acima de 40): o povo tem de valer nos dois"""
+    velho = T.PESO_NOVO; T.PESO_NOVO = novo
+    try: yield
+    finally: T.PESO_NOVO = velho
+
+
+def _seis():
+    """os seis povos lado a lado: a mesma pessoa mediana (os doze em 50, nível 5, mão nenhuma), cada uma com o seu povo; e o Aldric, sem povo escrito, por ouvinte e dono do lugar"""
+    E = PM.vila(); mercado.funda(E, 'vila', 400); E['lugares']['vila'].update(runas=1, oficina=1)
+    for pv, r in TP.POVOS.items():
+        pid = _pid(pv); gera(E, [['pessoa', 'nasce', pid, povos.nasce(E, pid, dict(nome=pv, nivel=5, atributos={a: 50 for a in T.ATRIBUTOS[:6]}, lugar='vila'), pv)]])
+        E['gente'][pid]['atributos'].update({a: 50 + r['mods_novos'].get(a, 0) for a in T.ATRIBUTOS[6:]})      # os seis novos em 50, sem dado: a comparação é só do povo
+    return E
+
+
+def _pid(pv): return 'x_' + pv.replace('-', '_')
+
+
+def _passa(E, atr, gancho, **k):
+    """a chance de cada povo num teste do atributo com o gancho dele (o 2d20 que explode, a conta exata), contra o número em que o humano fica mais perto da metade"""
+    gs = {pv: E['gente'][_pid(pv)] for pv in TP.POVOS}
+    f = lambda pv, c: oficio.chance_de(c - T.bonus(gs[pv]['atributos'][atr]) - povos.mod(gs[pv], gancho, **k), T.dados_atr(gs[pv]['atributos'][atr]))
+    return _meio(f)
+
+
+def _meio(f, faixa=range(0, 90)):
+    c = min(faixa, key=lambda c: abs(f(TP.HUMANO, c) - 0.5)); return {pv: 100 * f(pv, c) for pv in TP.POVOS}
+
+
+def _quatro_partes(E):
+    """a obra de metal pela conta do contrato da forja (DESENHO.md, 1.1): quatro dados que explodem, os nove atributos por 5 + (A − 50) ÷ 5 (a Sorte dobra), e o gancho do povo em cada uma das
+    três partes de trabalho. A chance de cada um contra o total em que o humano fica na metade"""
+    b = lambda a: 5 + (int(a) - 50) // 5; D = {0: 1.0}; um = {20 * v + x: 0.05 ** (v + 1) for v in range(4) for x in range(1, 20)}      # um d20 que rola de novo no 20 (até quatro voltas)
+    for _ in range(4):
+        N_ = {}
+        for k, v in D.items():
+            for x, w in um.items(): N_[k + x] = N_.get(k + x, 0) + v * w
+        D = N_
+    soma = {}
+    for pv in TP.POVOS:
+        p = E['gente'][_pid(pv)]; a = p['atributos']; soma[pv] = sum(b(a[x]) for x in ('Percepção', 'Inteligência', 'Vigor', 'Sabedoria', 'Força', 'Agilidade', 'Sorte', 'Sorte')) + 3 * povos.mod(p, 'obra', oficio='forja', metal=True)
+    return _meio(lambda pv, c: sum(w for t, w in D.items() if t + soma[pv] >= c), range(30, 160))
+
+
+def _dano(familia, ferido=False, nivel=20, cat=1):
+    """o dano esperado de um golpe (a chance de acertar × o multiplicador × a força) de cada povo com esta arma, contra a Defesa em que o humano acerta perto da metade; em vezes o do humano.
+    `ferido`: a média da luta inteira, metade dela abaixo de metade do PV (a fúria)"""
+    F = {pv: ficha(_gente(pv, pv, **{k: v for k, v in _arma(familia, nivel, cat).items()})) for pv in TP.POVOS}; df = F[TP.HUMANO]['arma']['acerto'] + 21; out = {}
+    for pv, f in F.items():
+        w = f['arma']; v = luta.chance(df - w['acerto']) * w['mult'] * w['fmult']; fu = f.get('furia_p')
+        out[pv] = (v + luta.chance(df - w['acerto'] - fu[0]) * w['mult'] * w['fmult'] * (1 + fu[1])) / 2 if fu and ferido and not w['distancia'] else v
+    return {pv: v / out[TP.HUMANO] for pv, v in out.items()}
+
+
+MARGEM, MARGEM_X = 10, 1.10      # a margem clara: 10 pontos de chance, ou 10% do número (o dano, o PV, a Mana, a experiência)
+
+
+def _coisas(E):
+    """{(o povo, a coisa): (os números de todos, em pontos de chance (True) ou em vezes)}, o que cada povo faz melhor que os outros cinco"""
+    enc = _meio(lambda pv, c: oficio.conta(E, _pid(pv), 0, 'encanto', contra=c)['acerta'], range(8, 60))
+    mana = {pv: estado.mana_max(E['gente'][_pid(pv)]) for pv in TP.POVOS}; xp = {pv: nivel.ganho(E, _pid(pv), fixo=40) for pv in TP.POVOS}
+    k = next(iter(habilidade.H.HABILIDADES)); mc = {pv: habilidade.pede_marcas({}, k, 3) / habilidade.pede_marcas(E['gente'][_pid(pv)], k, 3) for pv in TP.POVOS}      # (a pressa: em vezes a de quem não tem povo)
+    esc = _meio(lambda pv, c: manha.chance(E, _pid(pv), 'escondido', contra=c)[0])
+    return {('anão', 'a obra de metal'): (_quatro_partes(E), True), ('elfo', 'o tiro (o dano da flecha)'): (_dano('arco'), False), ('elfo', 'o rastro'): (_passa(E, 'Percepção', 'rastro'), True),
+            ('meio-orc', 'o dano na luta (a espada)'): (_dano('espada', True), False), ('meio-orc', 'o dano na luta (o malho)'): (_dano('malho', True), False),
+            ('pequenino', 'a fuga'): (_passa(E, 'Agilidade', 'fuga'), True), ('pequenino', 'andar escondido'): (esc, True),
+            ('gnomo', 'o encanto'): (enc, True), ('gnomo', 'a Mana'): (mana, False), ('gnomo', 'abrir fechadura'): (_passa(E, 'Agilidade', 'manha', teste='gazua'), True),
+            ('humano', 'a experiência'): (xp, False), ('humano', 'as marcas de habilidade (a pressa)'): (mc, False)}
+
+
+def _piores(E):
+    """{(o povo, a coisa): (os números, em pontos ou em vezes)}, o que cada povo faz pior que os outros cinco"""
+    pede = _meio(lambda pv, c: fala.conta(E, _pid(pv), 'eu', 'medio', vont_ouvinte=50, mais_hab=(28 - c, 'x'))['passa'], range(0, 57))      # o número contra é fixo: o que varia aqui é a soma
+    cj = {pv: magia_mundo.conjuracao(E, _pid(pv), 'verde') + 10 for pv in TP.POVOS}; preco = {pv: 1 / mercado.compra_vezes(E, _pid(pv)) for pv in TP.POVOS}
+    pv_ = {pv: T.pv_max(E['gente'][_pid(pv)]['atributos']['Vigor'], 5) for pv in TP.POVOS}
+    return {('anão', 'a fuga'): (_passa(E, 'Agilidade', 'fuga'), True), ('anão', 'colher erva'): (_passa(E, 'Percepção', 'coleta', bem='erva:0'), True), ('anão', 'a Conjuração do verde (mais 10)'): (cj, False),
+            ('elfo', 'o PV'): (pv_, False), ('meio-orc', 'o pedido'): (pede, True), ('meio-orc', 'a prata na loja'): (preco, None),
+            ('pequenino', 'a arma pesada (o dano do malho)'): (_dano('malho'), False), ('gnomo', 'tirar metal'): (_passa(E, 'Força', 'coleta', bem='metal:0'), True), ('gnomo', 'tirar madeira'): (_passa(E, 'Força', 'coleta', bem='madeira:0'), True)}
+
+
+def _tabela(ds, melhor):
+    """confere cada linha (o dono dela na frente, ou atrás, de todos os outros, pela margem clara) e a escreve"""
+    L = []; ruim = []
+    for (dono, coisa), (v, pontos) in ds.items():
+        fora = [x for pv, x in v.items() if pv != dono]; seg = max(fora) if melhor else min(fora)
+        ok = ((v[dono] - seg) if melhor else (seg - v[dono])) >= MARGEM if pontos else (v[dono] > seg if melhor else v[dono] < seg) if pontos is None else (v[dono] >= seg * MARGEM_X - 1e-9 if melhor else v[dono] * MARGEM_X <= seg + 1e-9)
+        diz = (lambda x: pct(x) + '%') if pontos else (lambda x: pct2(x))
+        L.append(f"{dono}, {coisa}: {diz(v[dono])} contra {diz(seg)}"); ruim += [] if ok else [f'{dono}, {coisa}']
+    return L, ruim
+
+
+def _po9(n):
+    E = _seis(); out = []
+    for novo in (False, True):
+        with peso(novo):
+            C = _coisas(E); L, ruim = _tabela(C, True)
+            hum = [c for (dono, c), (v, pontos) in C.items() if dono != TP.HUMANO and not ((max(v.values()) - v[TP.HUMANO] >= MARGEM) if pontos else max(v.values()) >= v[TP.HUMANO] * MARGEM_X - 1e-9)]
+        out.append((f"PO9{'b' if novo else 'a'} CADA POVO É O MELHOR NA COISA DELE, por margem clara sobre o segundo dos outros cinco (10 pontos de chance, ou 10% do número), com o peso {'novo' if novo else 'velho (÷ 10)'} do atributo: a mesma pessoa mediana, só o povo muda (a conta exata)",
+                    ' · '.join(L) + ('' if not ruim else ' · SEM MARGEM: ' + '; '.join(ruim)), not ruim))
+        if novo: fim = hum
+        else: fim0 = hum
+    fim += fim0; T_ = TP.POVOS[TP.HUMANO]
+    out.append(('PO9c O HUMANO PAGA A PRESSA: nas coisas dos outros cinco ele nunca é o melhor (sempre 10 pontos ou 10% atrás do dono), nenhum atributo acima, nenhum traço, cego no escuro, e nenhum caminho forte de sangue',
+                ('atrás em todas' if not fim else 'ENCOSTA EM: ' + '; '.join(fim)) + f"; atributos {T_['mods'] or 'nenhum'}, traços {T_['tracos'] or 'nenhum'}, caminhos fortes {T_['fortes'] or 'nenhum'}", not fim and not T_['mods'] and not T_['mods_novos'] and not T_['tracos'] and not T_['fortes']))
+    return out
+
+
+def _po10(n):
+    E = _seis(); out = []
+    for novo in (False, True):
+        with peso(novo): L, ruim = _tabela(_piores(E), False)
+        out.append((f"PO10{'b' if novo else 'a'} CADA POVO É O PIOR NA DESVANTAGEM DELE, por margem clara sob o penúltimo (10 pontos, ou 10% do número; na loja, o que paga mais caro), com o peso {'novo' if novo else 'velho (÷ 10)'} do atributo",
+                    ' · '.join(L) + ('' if not ruim else ' · SEM MARGEM: ' + '; '.join(ruim)), not ruim))
+    return out
+
+
+class _Parou(Exception): pass
+
+
+@contextlib.contextmanager
+def _espia(comeca):
+    """para no primeiro teste do dado cujo nome começa assim, antes do dado: guarda o que se somava (o `mais`)"""
+    real = teste.rola; visto = []
+    def olha(E, o_que, atributo, contra, mais=0, **k):
+        if o_que.startswith(comeca): visto.append(mais); raise _Parou()
+        return real(E, o_que, atributo, contra, mais=mais, **k)
+    teste.rola = olha
+    try: yield visto
+    finally: teste.rola = real
+
+
+def _soma_no_dado(faz, comeca, pv):
+    """a diferença do `mais` do dado de verdade, no comando de verdade, entre a mesma pessoa com e sem o povo (só o campo: os atributos são os mesmos)"""
+    r = []
+    for p in (pv, None):
+        E, f = faz()
+        if p: E['gente']['eu']['povo'] = p
+        with _espia(comeca) as visto:
+            try: quieto(f, E)
+            except _Parou: pass
+        if not visto: return None
+        r.append(visto[0])
+    return r[0] - r[1]
+
+
+def _po11(n):
+    """os ganchos ligados: em cada ponto de conta do motor, a mesma pessoa com e sem o povo escrito difere pelo número da página"""
+    import provas_caca as PC, tabelas_habilidades as TH
+    R_ = {}; G = lambda pv, g: TP.POVOS[pv]['ganchos'][g]
+    def mata(**k): return PC.mundo(1, 'serra', 1, materia={'metal:0': 40, 'madeira:0': 40, 'erva:0': 40}, **k)
+    R_['o rastro (caca.sair)'] = _soma_no_dado(lambda: (mata(), lambda E: caca.sair(E, 'eu', 'mata', None, 1)), 'rastrear', 'elfo') == G('elfo', 'rastro')
+    for pv, bem in (('anão', 'metal'), ('anão', 'erva'), ('gnomo', 'metal'), ('gnomo', 'madeira')):
+        R_[f'a coleta de {bem} do {pv} (caca.coletar)'] = _soma_no_dado(lambda: (mata(), lambda E: caca.coletar(E, 'eu', bem + ':0', 'mata', 1)), 'tirar', pv) == G(pv, 'coleta')[bem]
+    E = mata(); a = caca.coleta_conta(E, 'eu', 'mata', 'metal:0'); E['gente']['eu']['povo'] = 'anão'; b = caca.coleta_conta(E, 'eu', 'mata', 'metal:0'); R_['a conta da coleta (caca.coleta_conta) o vê'] = b[0] > a[0] and b[1] > a[1]
+    def bicho():
+        E = mata(); E['gente']['eu']['marca']['caca'] = dict(ermo='mata', alvo=None, restam=1, com=[], fase='encontro', sangue=None, parou=None, encontro=dict(especie='lobo', n=1, viu='bicho', persegue=True, escuro=False))
+        return E, lambda E: caca.fugir(E, 'eu')
+    for pv in ('pequenino', 'anão'): R_[f'a fuga do bicho do {pv} (caca.fugir)'] = _soma_no_dado(bicho, 'fugir', pv) == G(pv, 'fuga')
+    tot = {}
+    for pv in ('pequenino', 'anão', None):                  # a fuga da estrada: o dado do mundo é o mesmo (a mesma chave): só o povo muda o total
+        E = PC.mundo(1); E['lugares']['est'] = dict(nome='a Estrada', em='na Estrada', tipo='ermo', estoque={})
+        E['gente']['eu']['marca']['viagem'] = dict(sai='vila', estrada='est', com=[], feitos=1, fase='encontro', encontro=dict(tipo='bicho', especie='lobo', n=1))
+        if pv: E['gente']['eu']['povo'] = pv
+        real = viagem._luta_abre; viagem._luta_abre = lambda *a, **k: ''
+        try: t = quieto(viagem.fugir, E, 'eu')
+        finally: viagem._luta_abre = real
+        tot[pv] = int(t.split('(Agilidade ')[1].split(' ')[0])
+    R_['a fuga da estrada (viagem.fugir)'] = all(tot[pv] - tot[None] == G(pv, 'fuga') for pv in ('pequenino', 'anão'))
+    # a fala, o ensino, a loja, a experiência, as marcas, o encanto, a Mana, a Conjuração
+    E = PM.vila(); mercado.funda(E, 'vila', 400); E['lugares']['vila']['runas'] = 1; nasce(E, 'bento', 'Bento'); nasce(E, 'grug', 'Grug', 'meio-orc'); p = E['gente']['eu']
+    def com(pv, f):
+        velho = p.pop('povo', None)
+        if pv: p['povo'] = pv
+        try: return f()
+        finally:
+            p.pop('povo', None)
+            if velho: p['povo'] = velho
+    f0, f1 = (com(x, lambda: fala.conta(E, 'eu', 'bento', 'medio')) for x in (None, 'meio-orc')); quer = G('meio-orc', 'fala') + G('meio-orc', 'opiniao')
+    R_[f'o pedido (fala.conta): {quer}, escrito na conta'] = f1['soma'] - f0['soma'] == quer and any('do povo (meio-orc' in x for x in f1['habs']) and 'do povo (meio-orc' in fala.diz_conta(E, f1) and f1['opiniao'] == f0['opiniao']
+    R_['entre gente do mesmo povo a desconfiança não pesa'] = com('meio-orc', lambda: fala.conta(E, 'eu', 'grug', 'medio'))['soma'] == com(None, lambda: fala.conta(E, 'eu', 'grug', 'medio'))['soma']
+    k = next(x for x, r in TH.HABILIDADES.items() if 'Me' in r['origens'] and r['teto'] == 'normal'); E['gente']['bento']['habilidades'] = {k: dict(grau=3, marcas=80, origem='uso', desde=1, dia_grau=None, feitos=[])}
+    E['gente']['bento']['memoria'] = [dict(de='eu', o_que='x', peso=TH.ENSINA_OPINIAO['normal'], dia=1)]; real = ato.passa
+    def ensinou():
+        """o Bento aceita ensinar? (para no primeiro bloco de treino: só a porta da opinião interessa)"""
+        ato.passa = lambda *a, **q: (_ for _ in ()).throw(_Parou())
+        try: quieto(habilidade.ensina, E, 'eu', 'bento', k); return True
+        except _Parou: return True
+        except SystemExit as x: return 'não estima' not in str(x) and str(x)
+        finally: ato.passa = real
+    R_['o ensino: a opinião que basta ao humano não basta ao meio-orc (habilidade.ensina)'] = com(None, ensinou) is True and com('meio-orc', ensinou) is False
+    R_['a loja (mercado.compra_vezes e a peça da prateleira)'] = abs(com('meio-orc', lambda: mercado.compra_vezes(E, 'eu')) - com(None, lambda: mercado.compra_vezes(E, 'eu')) - G('meio-orc', 'preco')) < 1e-9 \
+        and com('meio-orc', lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) > com(None, lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) and 'a loja desconfia' in com('meio-orc', lambda: '\n'.join(mercado.ver(E, 'eu')))
+    R_['a experiência do humano (nivel.ganho: 40 vira 50, e o teto do dia fica)'] = com('humano', lambda: nivel.ganho(E, 'eu', fixo=40)) == 50 and com(None, lambda: nivel.ganho(E, 'eu', fixo=40)) == 40 and com('humano', lambda: nivel.ganho(E, 'eu', fixo=1000)) == com(None, lambda: nivel.ganho(E, 'eu', fixo=1000))
+    R_['as marcas do humano (habilidade.pede_marcas: 10 viram 8)'] = com('humano', lambda: habilidade.pede_marcas(p, k, 1)) == 8 and com(None, lambda: habilidade.pede_marcas(p, k, 1)) == 10
+    e0, eg, eo = (com(x, lambda: oficio.conta(E, 'eu', 1, 'encanto')) for x in (None, 'gnomo', 'meio-orc')); E['lugares']['vila']['botica'] = 1; fj = [com(x, lambda: oficio.conta(E, 'eu', 1, 'alquimia'))['mais'] for x in (None, 'gnomo')]
+    R_['o encanto (oficio.conta: só no encanto)'] = eg['mais'] - e0['mais'] == G('gnomo', 'encanto') and eo['soma'] - e0['soma'] == G('meio-orc', 'encanto') and eg['acerta'] > e0['acerta'] > eo['acerta'] and fj[0] == fj[1]
+    R_['a Mana do gnomo (estado.mana_max e o lutador)'] = com('gnomo', lambda: estado.mana_max(p)) - com(None, lambda: estado.mana_max(p)) == G('gnomo', 'mana') and com('gnomo', lambda: estado.lutador(E, 'eu')['mana_max']) == com('gnomo', lambda: estado.mana_max(p))
+    R_['a Conjuração do verde do anão, fora da luta e nela'] = com('anão', lambda: magia_mundo.conjuracao(E, 'eu', 'verde')) - com(None, lambda: magia_mundo.conjuracao(E, 'eu', 'verde')) == G('anão', 'conjura')['verde'] \
+        and com('anão', lambda: magia_mundo.conjuracao(E, 'eu', 'arcano')) == com(None, lambda: magia_mundo.conjuracao(E, 'eu', 'arcano')) and _conj_na_luta('verde') == G('anão', 'conjura')['verde'] and _conj_na_luta('arcano') == 0
+    # os dois que a FORJA chama: provados sozinhos
+    a, g = dict(povo='anão'), dict(povo='gnomo'); R_["povos.mod(p, 'obra', oficio=, metal=): só na obra de metal do anão"] = povos.mod(a, 'obra', oficio='forja', metal=True) == povos.mod(a, 'obra', oficio='forja') == G('anão', 'obra')['metal'] > 0 \
+        and povos.mod(a, 'obra', oficio='couro', metal=False) == povos.mod(a, 'obra', oficio='forja', metal=False) == povos.mod(a, 'obra', oficio='couro') == povos.mod(g, 'obra', oficio='forja', metal=True) == povos.mod({}, 'obra', oficio='forja', metal=True) == 0
+    # a fúria e a arma pesada, na ficha e na luta
+    f = ficha(_gente('meio-orc', 'o orc')); f['pv'] = f['pvmax']; w = f['arma']; cheio = luta._furia(f, w); f['pv'] = f['pvmax'] // 2 - 1; R_['a fúria: só abaixo de metade do PV, e só de perto'] = not cheio and luta._furia(f, w) and not luta._furia(f, dict(w, distancia=True)) and not luta._furia(ficha(_gente(TP.HUMANO, 'h')), w)
+    luta.semente(3); S = luta.nova([_gente('meio-orc', 'Grug')], [_gente(TP.HUMANO, 'o rival')], inicio='perto'); quieto(luta.corre, S); R_['a luta diz a fúria uma vez'] = sum('a FÚRIA de Grug' in x for x in S['log']) == 1
+    q = povos.gerado('p', 20, 'pequenino'); q['atributos']['Força'] = 80; h = dict(q, povo_p=None); ap, ah = (ficha(veste(dict(x), arma=('malho', 1)))['arma'] for x in (q, h)); ep, eh = (ficha(veste(dict(x), arma=('espada', 1)))['arma'] for x in (q, h))
+    R_['a arma pesada pede 10 de Força a mais ao pequenino (−2 no acerto, +1 de fôlego), e a espada não'] = ap['acerto'] == ah['acerto'] - TP.POVOS['pequenino']['ganchos']['peso_pesado'] // T.FALTA_ACERTO and ap['folego'] == ah['folego'] + 1 and ep['acerto'] == eh['acerto']
+    ruim = [k for k, v in R_.items() if not v]
+    return [('PO11 OS GANCHOS LIGADOS (povos.mod): em cada ponto de conta do motor, no comando de verdade, a mesma pessoa com e sem o povo escrito difere pelo número da página, e a mesa o diz',
+             f"{len(R_)} pontos: " + (' · '.join(R_) if not ruim else 'ERRADO: ' + ' · '.join(ruim)), not ruim)]
+
+
+def _conj_na_luta(trad):
+    """a diferença da Conjuração na luta (magia.conj) do anão para a mesma pessoa sem o povo"""
+    import magia
+    fe = next(k for k, r in T.FEITICOS.items() if r['de'] == trad); v = []
+    for pv in ('anão', None):
+        p = padrao('m', 20, molde='mago', maestria={trad: 4}); p.update(feiticos=[fe], tradicao=trad)
+        if pv: p['povo_p'] = pv
+        S = luta.nova([veste(p, arma=('adaga', 0))], [_gente(TP.HUMANO, 'o rival')], inicio='perto', quieto=True); v.append(magia.conj(S, S['L'][0], fe)[0])
+    return v[0] - v[1]
+
+
+def _po12(n):
+    """a oferta do nascimento: o jogador lê, de cada povo, a vantagem, a desvantagem, os números dos doze e os caminhos fortes; e o texto sai dos números da página"""
+    R_ = {}; faltam = []
+    for pv, r in TP.POVOS.items():
+        t = '\n'.join(povos.oferta(pv)); bem, mal = povos.diz_ganchos(pv)
+        quer = [r['vantagem'][0], r['desvantagem'][0], r['frase']] + [f"{a} {povos._sinal(v)}" for a, v in {**r['mods'], **r['mods_novos']}.items()] + [povos._caminho(c) for c in r['fortes']] + bem + mal + ([povos._caminho(r['contra'])] if r['contra'] else [])
+        faltam += [f'{pv}: {x}' for x in quer if x not in t]
+        ns = sum(len(v) if isinstance(v, dict) else 1 for v in r['ganchos'].values()) + len(r['tracos']) + bool(r['coragem']) + (r['corpo'] == 'miúdo')
+        if len(bem) + len(mal) != ns: faltam.append(f'{pv}: {ns} coisas, {len(bem) + len(mal)} ditas')
+        if not bem or not (mal or r['desvantagem'][1]): faltam.append(f'{pv}: sem os dois lados')
+    R_['cada povo com os dois lados, os números e os caminhos, e tudo o que ele soma'] = not faltam
+    E = _mundo_novo(); o = cria.ofertas(E); quieto(cria.perguntas, E); q = E['turno']['perguntas'][0]
+    R_['o cria.ofertas mostra os seis inteiros'] = all('\n'.join('   ' + x for x in povos.oferta(pv)[1:]) in o for pv in TP.POVOS) and all(f"{cria.LETRAS[i]}) {TP.POVOS[pv]['frase'] and pv}: {TP.POVOS[pv]['frase']}" in o for i, pv in enumerate(TP.POVOS))
+    R_['a pergunta do povo diz os dois lados'] = all(TP.POVOS[pv]['vantagem'][0].lower() in str(q) and TP.POVOS[pv]['desvantagem'][0].lower() in str(q) for pv in TP.POVOS)
+    R_['a segunda inclinação só do humano'] = bool(recusa(lambda: cria.nasce(E, 'anão', 0, 'fio', 'X', 'forja'))) and not recusa(lambda: cria.nasce(E, 'humano', 0, 'fio', 'Prova', 'forja'))
+    m = turno.mesa(E); R_['a MESA do nascido diz a vantagem e a desvantagem'] = f"Do povo dos humanos, {E['gente']['eu']['idade']} anos. " in m and 'a experiência rende 25% a mais' in m and not estado.valida(E)
+    ruim = [k for k, v in R_.items() if not v]
+    return [('PO12 A OFERTA DO NASCIMENTO: cada povo com a vantagem, a desvantagem, os números dos doze e os caminhos fortes, e o texto sai dos números (nenhuma coisa que ele soma fica por dizer)',
+             ' · '.join(R_) + f"; a oferta dos seis: {sum(len(x) for pv in TP.POVOS for x in povos.oferta(pv))} letras" if not ruim else 'ERRADO: ' + ' · '.join(ruim) + (': ' + ', '.join(faltam[:5]) if faltam else ''), not ruim)]
+
+
+def _mundo_novo():
+    """um mundo do gerador, sem personagem (o do banco da região)"""
+    import provas_regiao as PR
+    return PR.mundo(3)
+
+
+def _po13(n):
+    """O SAVE DO MUNDO NOVO, numa cópia: abre inteiro, ninguém muda de número, os ganchos valem na hora, e alguém de cada povo nasce nele"""
+    src = os.path.join(AQUI, 'mundo')
+    if not os.path.exists(os.path.join(src, 'relogio.json')): return [('PO13 O SAVE DO MUNDO NOVO', 'não há save em mundo/ para conferir', True)]
+    d = tempfile.mkdtemp(prefix='m10_povos_mundo_'); antes = os.environ.get('MOTOR10_MUNDO')
+    try:
+        shutil.copytree(src, os.path.join(d, 'save'), ignore=shutil.ignore_patterns('saidas', 'lutas')); os.environ['MOTOR10_MUNDO'] = os.path.join(d, 'save')
+        E = estado.carrega(); P0 = estado.valida(E); vivos = {k: p for k, p in E['gente'].items() if p['estado'] == 'vivo'}; outros = {k: p for k, p in vivos.items() if povos.de(p) != TP.HUMANO}
+        faixa = [k for k, p in outros.items() if p['pv'] > estado.pv_max(p) or estado.mana(p) > estado.mana_max(p) or (isinstance(p.get('idade'), int) and p['idade'] > TP.POVOS[p['povo']]['vida'][2])]
+        vale = all(estado.lutador(E, k).get('povo_p') == p['povo'] for k, p in outros.items()); mesa = turno.mesa(E); nasceram = []; tortos = []
+        if not any(p.get('jogador') and p['estado'] == 'vivo' for p in E['gente'].values()) and not estado.luta_aberta(E):
+            for i, pv in enumerate(TP.POVOS):
+                X = copy.deepcopy(E); r = recusa(lambda: cria.nasce(X, pv, i % len(cria.bercos(X)), 'fio', 'Prova', 'forja' if pv == TP.HUMANO else None)); P = estado.valida(X); nasceram.append(pv)
+                if r or P or f"Do povo dos {TP.PLURAL[pv]}" not in turno.mesa(X): tortos.append(f'{pv}: {r or P[:1] or "a mesa não o diz"}')
+        ok = not P0 and not faixa and vale and mesa and not tortos
+        return [('PO13 O SAVE DO MUNDO NOVO (o mundo/, numa cópia: nada é escrito nele): abre inteiro; a gente viva de outros povos segue na faixa do PV, da Mana e da idade, e o que o povo soma vale nela na hora; e, com a cadeira vaga, alguém de cada povo nasce nele com o estado inteiro',
+                 f"inteiro: {sn(not P0)}" + (f' ({P0[0]})' if P0 else '') + f"; {len(vivos)} vivos, {len(outros)} de outros povos, fora da faixa: {len(faixa)}; o povo na luta deles: {sn(vale)}; nasceram: {', '.join(nasceram) or 'ninguém (o personagem vive)'}" + (f"; TORTOS: {'; '.join(tortos)}" if tortos else ''), bool(ok))]
+    finally:
+        os.environ.pop('MOTOR10_MUNDO', None)
+        if antes is not None: os.environ['MOTOR10_MUNDO'] = antes
+        shutil.rmtree(d, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- o banco ----------------------------------------------------------------
-METAS = (_co1, _co2, _co3, _co4, _po1, _po2, _po3, _po4, _po5, _po6, _po7, _po8)
+METAS = (_co1, _co2, _co3, _co4, _po1, _po2, _po3, _po4, _po5, _po6, _po7, _po8, _po9, _po10, _po11, _po12, _po13)
 
 
 def provas(n=300):
@@ -400,7 +695,7 @@ def provas(n=300):
 
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 300
-    print(f'BANCO DE PROVAS DOS POVOS (etapa 4b; {lutas(n)} lutas por linha)\n')
+    print(f'BANCO DE PROVAS DOS POVOS (a etapa 4b e a do Dia 310; {lutas(n)} lutas por linha)\n')
     res = provas(n)
     for nome, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nome}: {deu}")
     print(f'\n{sum(p for _, _, p in res)} de {len(res)} provas passam.')

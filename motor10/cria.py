@@ -42,8 +42,9 @@ def bercos(E):
 
 
 def ofertas(E):
-    L = ['OS POVOS (o povo muda os atributos, com a soma igual, e dá os traços; só o humano tem a segunda inclinação):']
-    L += [f"  {LETRAS[i]}) {p}: {TP.POVOS[p]['frase']}" for i, p in enumerate(POVOS)]
+    import povos
+    L = [f'OS POVOS (cada um é o melhor numa coisa (+) e o pior noutra (−). {povos.diz_caminhos()[0].upper() + povos.diz_caminhos()[1:]}. Só o humano tem a segunda inclinação):']
+    for i, p in enumerate(POVOS): o = povos.oferta(p); L += [f"  {LETRAS[i]}) {o[0]}"] + ['   ' + x for x in o[1:]]
     L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva):']
     for i, b in enumerate(bercos(E)):
         _, _, _, at, ma, _, pecas, prata, carga, _, mag = R.BERCOS[b['molde']]
@@ -59,10 +60,10 @@ def perguntas(E):
     t = E['turno']
     if any(q.get('cria') for q in t['perguntas']): return 'as perguntas da criação já estão abertas.'
     bs = bercos(E); ops = []
-    ops.append(('Que povo? (o povo muda os atributos e dá os traços)', [f"{LETRAS[i]}={p}" for i, p in enumerate(POVOS)], 'povo'))
+    ops.append(('Que povo? (cada um é o melhor numa coisa e o pior noutra: `cria.py ofertas` conta tudo)', [f"{LETRAS[i]}={p}" + (f" (+ {TP.POVOS[p]['vantagem'][0].lower()} · − {TP.POVOS[p]['desvantagem'][0].lower()})") for i, p in enumerate(POVOS)], 'povo'))
     ops.append(('Que berço? (a família onde você nasce: `cria.py ofertas` conta cada uma)', [f"{LETRAS[i]}={b['diz'].split(' — ')[0]}" for i, b in enumerate(bs)], 'berco'))
     ops.append(('Que inclinação? (o caminho em que o dado do talento rola duas vezes)', [f"{LETRAS[i]}={c}" for i, c in enumerate(TT.CAMINHOS)], 'inclinacao'))
-    ops.append(('Se humano, a segunda inclinação? (outro caminho; quem não é humano responde "r")', [f"{LETRAS[i]}={c}" for i, c in enumerate(TT.CAMINHOS)] + [f"{LETRAS[len(TT.CAMINHOS)]}=nenhuma"], 'inclinacao2'))
+    ops.append(('Se humano, a segunda inclinação? (outro caminho, e ele vale como caminho forte: o dado do talento rola três vezes; quem não é humano responde "r")', [f"{LETRAS[i]}={c}" for i, c in enumerate(TT.CAMINHOS)] + [f"{LETRAS[len(TT.CAMINHOS)]}=nenhuma"], 'inclinacao2'))
     for txt, opc, campo in ops:
         turno.pergunta(E, txt, opc); t['perguntas'][-1]['cria'] = campo
     return 'as perguntas da criação estão abertas (e o nome, o jogador diz por extenso).'

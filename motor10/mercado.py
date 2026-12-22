@@ -131,7 +131,8 @@ def compra_vezes(E, pid):
     m = TA.compra(atributos.le(E, E['gente'][pid], 'Astúcia'), C.COMPRA - 1)
     import arvore                                           # (a build) o desconto dos nós (o Olho de Compra...), até 10% abaixo do preço do dia
     v = C.COMPRA if m >= C.COMPRA - 1 else 1 + m
-    return max(0.9, v - arvore.mod(E['gente'][pid], 'compra'))
+    import povos                                            # (o Dia 310) a loja cobra mais do meio-orc
+    return max(0.9, v - arvore.mod(E['gente'][pid], 'compra')) + povos.mod(E['gente'][pid], 'preco')
 
 
 def _passos(E, pid, alvo):
@@ -398,7 +399,7 @@ def preco_peca_de(E, pid, it, vista=False, passos=0):
     """(a conferência do Dia 59) o que a loja pede DESTA pessoa por esta peça (o comprar_peca cobra; a prateleira do `ver` mostra, `vista`): o preço de tabela, com o regateio
     ganho hoje (até dois passos de 5 pontos) e o fardo do Olho de Liga (no negócio, sempre; na conta da mesa, só depois de mostrado)"""
     import tabelas_habilidades as HT
-    lg = _liga(E['gente'][pid], vista); rg = HT.PASSO_PRECO * min(passos, HT.PASSOS_COMPRA) if passos else 0
+    lg = _liga(E['gente'][pid], vista) + __import__('povos').mod(E['gente'][pid], 'preco'); rg = HT.PASSO_PRECO * min(passos, HT.PASSOS_COMPRA) if passos else 0
     return max(1, math.ceil(round(valor(it) * (1 - rg + lg), 6))) if lg or rg else preco_peca(it)
 
 
@@ -641,8 +642,8 @@ def ver(E, pid):
     if estado.fora(E, pid): return [f"**{p['nome']} está fora, {_em(E, estado.fora(E, pid))}:** lá não há mercado. Vende-se o despojo na volta."]
     if not pop: return [f"**{l['nome']}:** não há mercado aqui (lugar sem povo contado: não se compra nem se vende)."]
     carga = p.get('carga', {}); itens = E['itens']['itens']
-    cv = compra_vezes(E, pid); ca = carisma(E, pid)         # (a etapa dos atributos) a Astúcia na compra e o Carisma na venda (com 50, nada: a frase de sempre)
-    L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa {_pct(cv - 1)} a mais" + (' (a sua Astúcia)' if cv != C.COMPRA else '') + ' · '
+    cv = compra_vezes(E, pid); pv = __import__('povos').mod(E['gente'].get(pid), 'preco'); pq = (['a sua Astúcia'] if abs(cv - pv - C.COMPRA) > 1e-9 else []) + ([f'{_pct(pv)} porque a loja desconfia de você'] if pv else []); ca = carisma(E, pid)         # (a etapa dos atributos) a Astúcia na compra e o Carisma na venda (com 50, nada: a frase de sempre)
+    L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa {_pct(cv - 1)} a mais" + (f" ({', '.join(pq)})" if pq else '') + ' · '
          f"a loja paga {parte(p, vista=True):.0%} do preço pelos bens e {_pct(parte_peca_vista(p))} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))})" + (f"; o seu Carisma: {_pct(ca)} {'a mais' if ca > 0 else 'a menos'}".replace('-', '') if ca else '')]
     fr = raras(E, lid); tem = [b for b in C.bens() if b not in fr and (l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0)]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
     if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]

@@ -1,43 +1,70 @@
-"""tabelas_povos.py — MOTOR 10, ETAPA 4b: TODOS os números dos povos do personagem (capítulo 19; o contrato: projeto/ETAPA_4B.md, seções 8 e 12).
+"""tabelas_povos.py — MOTOR 10: TODOS os números dos povos do personagem (capítulo 19; a etapa 4b e a etapa do Dia 310: projeto/etapa_310/DESENHO.md, seção 4).
 
-Seis povos: o humano (a medida de todos), o anão, o elfo, o meio-orc, o pequenino e o gnomo. Cada um mexe nos seis atributos COM A SOMA IGUAL (soma zero), tem de
-nenhum a dois traços da lista fechada (tabelas.TRACOS_POVO), uma coragem, um CORPO (gente ou miúdo: a armadura é feita para o corpo), uma TENDÊNCIA nos talentos (um caminho
-a favor, um contra), a vida longa, e um bônus de +2 num teste do ladino (o teto de +2 por teste).
-O NÚCLEO DO MOTOR LÊ ESTA PÁGINA DIRETO (o gravador, o lutador, o talento, a luta): os campos de POVOS (mods, tracos, coragem, corpo, a_favor, contra, vida, frase) e os
-números ESCURO e VENENO. Mudar um povo é mudar esta página e rodar `provas_povos.py` (o `provas_mundo.py` também o roda): a lei é que nenhum povo pese mais que o Grande Dom.
+A LEI (o jogador, Dia 310: "por que só pega humano e coloca forja? fica a mesma coisa. Cada coisa tem que ter uma vantagem muito grande e uma desvantagem muito grande"):
+cada povo é claramente O MELHOR numa coisa e claramente O PIOR noutra, e nenhum é o melhor escolhido para tudo. A lei velha (a soma dos atributos igual à do humano, e nenhum
+povo acima do Grande Dom) saiu. Ficam: a arma uma categoria acima ainda decide, contra qualquer povo; e, de peças iguais, nenhum duelo contra o humano passa de 68% nem cai de 30%.
+O NÚCLEO DO MOTOR LÊ ESTA PÁGINA DIRETO (o gravador, o lutador, o talento, a luta, o gerador do mundo): os campos de POVOS e os números ESCURO e VENENO. Quem soma o que o povo dá
+fora dos atributos é um ponto só, `povos.mod(p, gancho, ...)`, que lê o campo `ganchos`. Mudar um povo é mudar esta página e rodar `provas_povos.py` (o `provas_mundo.py` também o roda).
 
-COMO OS NÚMEROS FORAM AFINADOS (a frente P, com a luta de verdade: provas_povos.py, PO1 a PO3). O rascunho do projeto B tinha sido medido com o traço emulado. Construído,
-o banco achou três coisas, e os números abaixo são o acerto delas:
-  - o atributo pesa aos degraus de 10 (o golpe, a Defesa, a iniciativa); só o Vigor pesa ponto a ponto (o PV). O Vigor é a alavanca: +5 vale uns 3 a 4 pontos no duelo;
-  - com o Vigor +5, o anão e o meio-orc passavam rente aos 60% no escuro (59,2 e 58,8): o anão ficou com +2, o meio-orc com 0 (a força dele é a Força);
-  - com o Vigor −5, o gnomo caía a 39% no nível 5 (abaixo dos 40): ficou com 0; o elfo, com −3; o pequenino, com +3 (o nível 5 dele estava rente, a 42%);
-  - no tiro, a metade do escuro dava ao arqueiro que vê no escuro de 63 a 67% contra o arqueiro humano, de noite (passa do Grande Dom, 59,8%): no tiro e no feitiço que
-    voa, o escuro pesa inteiro (ESCURO_TIRO). De perto vale a metade, como o juízo decidiu (ESCURO).
+COMO OS NÚMEROS FORAM AFINADOS (provas_povos.py: PO1, PO2, PO9 e PO10; medido nos dois pesos do atributo, o ÷ 10 e o novo, `tabelas.PESO_NOVO`):
+  o duelo contra o humano de peças iguais (espada, adaga, arco; níveis 5, 20 e 50; 1.200 lutas por linha): anão de 46 a 61%, elfo de 33 a 63%, meio-orc de 52 a 67%, pequenino de 32 a
+  58%, gnomo de 32 a 49%. O Vigor pesa ponto a ponto (o PV); a Força e a Agilidade, aos degraus de 10. Com o elfo em Vigor −12, ele e o gnomo quase empatavam no menor PV: ficou em −15.
+  o tiro do elfo (+3 e +20%): 58 a 60% no arco; com +1 no acerto, o do contrato, o arqueiro elfo perdia do humano. No arco com a peça do rival uma acima, ele cai a 25%: a arma decide.
+  a fúria do meio-orc (+2 e +20%, de perto): 59 a 63% nas armas de peso; com +1 e +10%, o do contrato, 52 a 57%.
+  a obra de metal do anão (+4 por parte): 84% onde o segundo, o pequenino (a Sorte pesa no Acaso), tem 63%; com +2, a Agilidade −15 lhe comia a vantagem.
+  a fuga e o andar escondido (+8), a gazua (+10), a coleta do anão (+12) e a do gnomo (−6): com o peso novo do atributo, os 15 de Agilidade do elfo e os 20 de Força do meio-orc valem de
+  8 a 11 num teste; com os +4 do contrato, quem não tem o dom encostava em quem tem.
+  a arma pesada (o malho) na mão do elfo, do pequenino e do gnomo: de 17 a 31% contra o humano, fora da faixa de propósito: é a desvantagem deles.
 """
 
 # ---------- os povos ----------
-# mods: o que soma em cada atributo (a soma é zero) · tracos: a lista fechada (tabelas.TRACOS_POVO) · coragem: soma no teste de coragem · corpo: 'gente' ou 'miúdo'
-# a_favor / contra: o caminho da tendência (tabelas_talento.TENDENCIA: melhor de dois / pior de dois) · vida: (adulto aos, velho aos, o máximo) · frase: o que o jogador lê
+# mods: o que soma em cada um dos seis atributos da luta · mods_novos: o mesmo nos seis novos (à parte: os novos se rolam ao nascer, atributos.novos) · tracos: a lista fechada
+# (tabelas.TRACOS_POVO) · coragem: soma no teste de coragem · corpo: 'gente' ou 'miúdo' (a armadura é feita para o corpo) · fortes: os CAMINHOS FORTES (o dado do talento rola
+# tabelas_talento.FORTE vezes a mais e vale o melhor; nunca sai Lerdo nem Negado) · contra: o caminho em que o dado rola TENDENCIA vezes a mais e vale o pior · vida: (adulto aos,
+# velho aos, o máximo; NUNCA baixar o máximo: há gente viva) · frase: o que o jogador lê primeiro · vantagem e desvantagem: (o nome, o que é), a oferta do nascimento
+# ganchos: o que o povo soma fora dos atributos (povos.mod): um número, ou {qualidade: número}:
+#   obra {metal}: em CADA uma das três partes de trabalho da obra (Matéria, Processo e Técnica) · encanto: na soma do encanto · coleta {bem} · rastro · fuga · fala · opiniao (a de quem
+#   o conhece, na fala e no ensino: um termo à parte) · preco (a fração a mais que a loja cobra) · manha {teste} · mana (a máxima) · conjura {tradição} · acerto {mão de arma} ·
+#   furia (o acerto, a fração do dano, abaixo de que fração do PV) · peso_pesado (a Força a mais que a arma pesada pede) · xp e marcas (a fração a mais)
 POVOS = {
-    'humano':    dict(mods={}, tracos=[], coragem=0, corpo='gente', a_favor=None, contra=None, vida=(16, 60, 90),
-                      frase='a medida de todos: nada a mais, nada a menos'),
-    'anão':      dict(mods=dict(Vigor=2, Vontade=5, Agilidade=-5, Percepção=-2), tracos=['vê no escuro', 'resiste a veneno'], coragem=0, corpo='gente',
-                      a_favor='forja', contra='verde', vida=(30, 200, 300),
-                      frase='duro, teimoso e de vista curta; vê na penumbra das minas, e o veneno o pega pela metade'),
-    'elfo':      dict(mods=dict(Agilidade=10, Percepção=8, Afinidade=5, Vigor=-3, Força=-10, Vontade=-10), tracos=['vê no escuro'], coragem=0, corpo='gente',
-                      a_favor='tiro', contra='peso', vida=(80, 500, 800),
-                      frase='leve e de olho longo, frágil de corpo e de pouca paciência; vê na penumbra'),
-    'meio-orc':  dict(mods=dict(Força=5, Afinidade=-5), tracos=['vê no escuro'], coragem=0, corpo='gente',
-                      a_favor='peso', contra='encanto', vida=(14, 50, 75),
-                      frase='forte e de sangue quente; vê na penumbra, como o pai orc'),
-    'pequenino': dict(mods=dict(Força=-15, Agilidade=5, Percepção=2, Vigor=3, Vontade=5), tracos=[], coragem=4, corpo='miúdo',
-                      a_favor='manha', contra='haste', vida=(25, 80, 130),
-                      frase='miúdo, rijo e sem medo: o pavor pega pouco nele, e anda sem ser ouvido'),
-    'gnomo':     dict(mods=dict(Afinidade=10, Percepção=5, Força=-10, Vontade=-5), tracos=['vê no escuro'], coragem=0, corpo='miúdo',
-                      a_favor='encanto', contra='peso', vida=(35, 250, 400),
-                      frase='miúdo, curioso e de mão fina; vê na penumbra, e o mecanismo não tem segredo para ele'),
+    'humano':    dict(mods={}, mods_novos={}, tracos=[], coragem=0, corpo='gente', fortes=(), contra=None, vida=(16, 60, 90),
+                      ganchos=dict(xp=0.25, marcas=0.25),
+                      frase='o que aprende depressa, e aprende o que quiser',
+                      vantagem=('A SEGUNDA INCLINAÇÃO E A PRESSA', 'escolhe dois caminhos (os outros povos, um só), e o segundo, qualquer um, vale como caminho forte'),
+                      desvantagem=('NENHUM DOM DE SANGUE', 'nenhum atributo acima, nenhum traço, cego no escuro, e a vida curta')),
+    'anão':      dict(mods=dict(Vigor=10, Vontade=10, Força=5, Agilidade=-15), mods_novos=dict(Carisma=-5), tracos=['vê no escuro', 'resiste a veneno'], coragem=0, corpo='gente',
+                      fortes=('forja', 'coleta'), contra='verde', vida=(30, 200, 300),
+                      ganchos=dict(obra={'metal': 4}, coleta={'metal': 12, 'erva': -4}, fuga=-4, conjura={'verde': -3}, manha={'achar_pedra': 2}),
+                      frase='duro, teimoso e lento; o ferro lhe obedece, e do perigo ele não corre',
+                      vantagem=('A FORJA E A MINA', ''),
+                      desvantagem=('LENTO', 'a menor Agilidade de todos: age tarde e apanha mais')),
+    'elfo':      dict(mods=dict(Agilidade=15, Percepção=15, Afinidade=5, Força=-15, Vigor=-15), mods_novos={}, tracos=['vê no escuro'], coragem=0, corpo='gente',
+                      fortes=('tiro', 'verde'), contra='peso', vida=(80, 500, 800),
+                      ganchos=dict(acerto={'tiro': 3}, dano={'tiro': 0.20}, rastro=4, manha={'achar': 2}),
+                      frase='leve, de olho longo e de vida longa; acerta de longe, e quebra de perto',
+                      vantagem=('O TIRO E O OLHO', 'a maior Agilidade e a maior Percepção de todos, e a vida mais longa'),
+                      desvantagem=('FRÁGIL', 'o menor Vigor de todos (o PV), e pouca Força: a arma e a armadura pesadas lhe pesam')),
+    'meio-orc':  dict(mods=dict(Força=20, Vigor=5, Afinidade=-10), mods_novos=dict(Inteligência=-10, Carisma=-15), tracos=['vê no escuro'], coragem=0, corpo='gente',
+                      fortes=('peso', 'haste'), contra='encanto', vida=(14, 50, 75),
+                      ganchos=dict(furia=(2, 0.20, 0.5), fala=-4, opiniao=-2, preco=0.10, encanto=-3, manha={'arrombar': 2}),
+                      frase='forte como o pai orc, e mais perigoso quando sangra; ninguém confia nele',
+                      vantagem=('A FORÇA E A FÚRIA', 'a maior Força de todos'),
+                      desvantagem=('A GENTE DESCONFIA', 'o menor Carisma de todos')),
+    'pequenino': dict(mods=dict(Agilidade=10, Vontade=5, Vigor=3, Percepção=3, Força=-20), mods_novos=dict(Sorte=15), tracos=[], coragem=4, corpo='miúdo',
+                      fortes=('manha', 'comércio'), contra='haste', vida=(25, 80, 130),
+                      ganchos=dict(manha={'escondido': 8}, fuga=8, peso_pesado=10),
+                      frase='miúdo, sortudo e sem medo; ninguém o vê chegar, e ninguém o alcança',
+                      vantagem=('SEM MEDO E SEM SER VISTO', 'a maior Sorte de todos'),
+                      desvantagem=('MIÚDO', 'a menor Força de todos')),
+    'gnomo':     dict(mods=dict(Afinidade=20, Agilidade=5, Força=-15, Vigor=-8), mods_novos=dict(Inteligência=10), tracos=['vê no escuro'], coragem=0, corpo='miúdo',
+                      fortes=('encanto', 'arcano'), contra='peso', vida=(35, 250, 400),
+                      ganchos=dict(encanto=3, mana=4, manha={'gazua': 10, 'desarmar': 10}, coleta={'metal': -6, 'madeira': -6}),
+                      frase='miúdo, curioso e de mão fina; a runa e o mecanismo não têm segredo para ele',
+                      vantagem=('O ENCANTO E O MECANISMO', 'a maior Afinidade de todos'),
+                      desvantagem=('FRACO DE BRAÇO', 'pouco PV e pouca Força')),
 }
-HUMANO = 'humano'           # quem não tem o campo `povo` é humano (o save antigo, a gente de hoje)
+HUMANO = 'humano'           # quem não tem o campo `povo` é humano (o save antigo, a gente de hoje): luta e trabalha como sempre, e não ganha o que o humano ESCRITO ganha (a pressa)
+ATRIBUTO_MIN = 5            # o povo não deixa ninguém abaixo disto num atributo (a criança, o molde fraco)
 CORPOS = ('gente', 'miúdo')
 PLURAL = {'humano': 'humanos', 'anão': 'anões', 'elfo': 'elfos', 'meio-orc': 'meio-orcs', 'pequenino': 'pequeninos', 'gnomo': 'gnomos'}      # "do povo dos anões" (a mesa não sabe se é ele ou ela)
 FORMAS = {'humano': ('humano', 'humana'), 'anão': ('anão', 'anã'), 'elfo': ('elfo', 'elfa'), 'meio-orc': ('meio-orc',), 'pequenino': ('pequenino', 'pequenina'), 'gnomo': ('gnomo', 'gnoma')}      # como o povo se diz no começo do "sobre"
@@ -50,11 +77,23 @@ ESCURO_TIRO = 1.0           # a fração do escuro que pesa no TIRO e no feitiç
                             # o humano de 63 a 67% de noite). O luta.py e o magia.py passam a ler este número no lugar do ESCURO quando o golpe é de longe (pedido ao integrador)
 VENENO = 0.5                # a fração do veneno (o que entra por rodada) que pesa em quem resiste a veneno
 
-# ---------- o +2 do povo nos testes do ladino (os testes: tabelas_manha.TESTES; achar_pedra: o achar em lugar de pedra, a cripta, a mina, a ruína) ----------
-MANHA = {'pequenino': {'escondido': 2}, 'elfo': {'achar': 2}, 'anão': {'achar_pedra': 2}, 'gnomo': {'gazua': 2, 'desarmar': 2}, 'meio-orc': {'arrombar': 2}}
-MANHA_TETO = 2              # o povo não soma mais que isto num teste (um grau de maestria, o mesmo do Grande Dom)
+# ---------- o povo nos testes do ladino (os testes: tabelas_manha.TESTES; os números: o gancho `manha` de cada povo) ----------
+MANHA = {pv: dict(r['ganchos']['manha']) for pv, r in POVOS.items() if r['ganchos'].get('manha')}
+MANHA_TETO = 10             # o povo não soma (nem tira) mais que isto num teste (era 2: a etapa do Dia 310)
 MANHA_DIZ = {'escondido': 'andar escondido', 'escutar': 'escutar', 'achar': 'achar a armadilha e a passagem escondida', 'achar_pedra': 'achar a armadilha e a passagem na pedra (cripta, mina, ruína)',
              'gazua': 'abrir fechadura', 'desarmar': 'desarmar armadilha', 'arrombar': 'arrombar', 'atencao': 'vigiar'}
+
+# ---------- como se diz o que o povo soma (povos.diz_ganchos escreve a oferta, o `ver` e a mesa daqui: o texto nunca se afasta do número) ----------
+# {s}: o número com o sinal · {n}: o número sem sinal · {p}: a fração em % · os ganchos com qualidade dizem-se por "gancho.qualidade" (o da manha, pelo MANHA_DIZ)
+GANCHOS_DIZ = {
+    'obra.metal': '{s} em cada uma das três partes de trabalho da obra de metal (a Matéria, o Processo e a Técnica)', 'encanto': '{s} na soma do encanto', 'mana': '{s} de Mana',
+    'coleta.metal': '{s} ao tirar metal', 'coleta.madeira': '{s} ao tirar madeira', 'coleta.erva': '{s} ao colher erva', 'rastro': '{s} no rastro', 'fuga': '{s} ao fugir (do bicho e na estrada)',
+    'fala': '{s} em todo pedido', 'opiniao': 'a opinião de quem o conhece vale {n} a menos no pedido e no ensino (entre os seus, não)', 'preco': 'a loja cobra {p} a mais dele',
+    'conjura.verde': '{s} na Conjuração do verde', 'acerto.tiro': '{s} no acerto do arco e da besta', 'dano.tiro': '+{p} no dano do arco e da besta',
+    'peso_pesado': 'a arma pesada (o machado, o montante, a alabarda, o martelo, o malho) lhe pede {n} de Força a mais', 'xp': 'a experiência rende {p} a mais', 'marcas': 'as marcas de habilidade rendem {p} a mais',
+}
+FURIA_DIZ = 'ferido abaixo de {q} do PV, +{a} no acerto e +{p} no dano de perto (a fúria)'
+RUIM = ('preco', 'peso_pesado')      # os ganchos em que o número para cima é desvantagem
 
 # ---------- a idade de quem nasce agora (o personagem): a de adulto do povo mais um dado ----------
 IDADE_DADO = 10             # o personagem nasce com a idade de adulto do povo mais 1d10 anos (o dado do mundo: idade|PESSOA)

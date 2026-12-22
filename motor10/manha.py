@@ -73,11 +73,11 @@ def _gato(p, teste):
 
 
 def _povo(p, teste, pedra=False):
-    """o +2 do povo no teste do ladino (povos.manha), com o teto por teste (tabelas_povos.MANHA_TETO: o mesmo do Grande Dom), conferido aqui também"""
+    """o que o povo soma (ou tira) no teste do ladino (povos.manha), dentro do teto por teste (tabelas_povos.MANHA_TETO), conferido aqui também"""
     import povos
     try: import tabelas_povos as TP; teto = getattr(TP, 'MANHA_TETO', 2)
     except ModuleNotFoundError: teto = 2
-    return max(0, min(teto, povos.manha(p, teste, pedra)))
+    return max(-teto, min(teto, povos.manha(p, teste, pedra)))
 
 
 def _degrau(novo, antes, dif): return T.degrau_cd(novo, dif) if T.PESO_NOVO else antes[0] + antes[1] * dif      # o número pela diferença de categoria (a fechadura contra a gazua)

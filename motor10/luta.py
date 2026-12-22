@@ -344,6 +344,7 @@ def _fixo(S, f, qual, w=None, alvo=None, livre=''):
         ef = (w or {}).get('efeitos') or {}; v = ef.get('certeira') or 0
         if ef.get('desforra') and alvo is not None and f['desforra'].get(alvo['nome']): v += TE.DESFORRA
         if S.get('hab'): v += habilidade.acerto_mais(S, f)                 # (fase 2) as batidas, a Sanha, a Teima, a Mira Firme, o Manter à Distância
+        if _furia(f, w): v += f['furia_p'][0]                                 # (os povos, Dia 310) a fúria do meio-orc
         if f.get('dons'): v += _dons_acerto(S, f, w, livre)                # (fase 3) o Sangue Quente, a Mão que Fez, a Última Guarda, o cabo comprido
         if f.get('classe'): v += classe.luta_acerto(S, f, w)               # (fase 4) a passiva e a própria da classe (o Primeiro Talho, a Mão Dupla)
         return min(TE.FIXO_TETO, v)
@@ -360,6 +361,12 @@ def _fixo(S, f, qual, w=None, alvo=None, livre=''):
     if qual == 'resistencia':
         rb = efeito(S, f, 'robusta'); return min(TE.RESIST_TETO, (rb[0] if rb else 0) + (classe.luta_resist(S, f) if f.get('classe') else 0))
     return 0
+
+
+def _furia(f, w):
+    """(os povos, Dia 310) a FÚRIA do meio-orc (povos.ficha: furia_p = [o acerto, a fração do dano, abaixo de que fração do PV]) vale neste golpe? Ferido, ele acerta e bate mais, de
+    perto (a raiva é do braço: no tiro, não)"""
+    fp = f.get('furia_p'); return bool(fp) and f['pv'] < f['pvmax'] * fp[2] and not (w or {}).get('distancia')
 
 
 def _dons_acerto(S, f, w, livre=''):
@@ -458,6 +465,7 @@ def _pilha(S, a, e, w, extra):
     m = 1 + min(TE.PILHA['pecas'], pc)
     if S.get('hab') or a.get('classe'):                     # (fase 2) o grupo TÉCNICA: as batidas, a Sanha, o Golpe de Voto (até +40%); (fase 4) e o dano fixo da classe
         m *= 1 + min(TE.PILHA['tecnica'], (habilidade.tecnica(S, a, e, w) if S.get('hab') else 0) + (classe.luta_dano(S, a, e, w) if a.get('classe') else 0))
+    if _furia(a, w): m *= 1 + a['furia_p'][1]                  # (os povos, Dia 310) a fúria do meio-orc: um grupo dela, fora das vagas e dos outros
     if a.get('peso'): m *= 1 + min(TE.PILHA['dom'], TD.PESO['por'] * a['peso'])           # (fase 3) o grupo DOM: o PESO DA MÃO, +20% em todo golpe por peso (até +60%)
     if e['exposto'] >= S['r']: m *= TE.EXPOSTO
     if a['amolecido'] >= S['r']: m *= TE.AMOLECIDO
@@ -506,6 +514,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if tiro and a['fugiu']: bon += T.TIRO_FUGINDO
     esp = _golpe_especial(S, a, w, livre, e); mb, md = _dos_bichos(S, a, e, w, esp); bon += mb      # o bote e a investida; o que os traços e o tamanho mexem
     bon += _fixo(S, a, 'acerto', w, e, livre)                                                        # (fase 1b) a Certeira e a Desforra (P3: até +8); (fase 3) os dons
+    if a.get('furia_p') and not a.get('furia_dita') and _furia(a, w): a['furia_dita'] = True; diz(S, f"    a FÚRIA de {a['nome']}: ferido abaixo da metade, acerta e bate mais")      # (os povos) diz uma vez
     if (a.get('dons') or e.get('dons')) and not w.get('area'): bon += _dons_golpe(S, a, e, w, livre, tiro)       # (fase 3) o pé (o golpe livre do recuo), o vento, o calor do Olho de Gato
     if hb: bon += habilidade.acerto_pena(S, a)                                                       # (fase 2) o acerto a menos: a declarada, a Riposta, a bigorna
     df = md + (e['def_fixa'] if w.get('area') else defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)

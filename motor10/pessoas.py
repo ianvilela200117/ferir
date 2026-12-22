@@ -78,6 +78,7 @@ def _maestria(p, familia):
 def _assenta(it, p, dorme):
     """(a categoria que a peça rende, o que falta de atributo, o bônus de assento) para ESTA pessoa"""
     a, q = pede(it, dorme); c = it['cat'] - (T.SINTONIA_ABAIXO if dorme else 0); mais = 0
+    if p.get('povo_p') and it['tipo'] == 'arma' and T.FAMILIAS[it['familia']]['peso'] == 'pesada': import povos; q += povos.mod(p, 'peso_pesado')      # (os povos, Dia 310) o miúdo: a arma pesada lhe pede mais Força
     sm = it.get('sob_medida')
     if sm:
         # de quem é o ajuste: pelo ID da pessoa, quando a peça o guarda e quem veste tem ficha no mundo (dois de mesmo nome não dividem a peça); senão, pelo nome
@@ -152,12 +153,19 @@ def TB_TRACOS():
     return TB.TRACOS
 
 
+def _mana_povo(p):
+    """(os povos, Dia 310) a Mana do povo na pessoa GERADA (a do mundo traz a máxima pronta: estado.mana_max já a soma); sem o povo_p, 0"""
+    if not p.get('povo_p'): return 0
+    import povos
+    return povos.mod(p, 'mana')
+
+
 def _magia_neutra(F, p, tradicao_m=0):
     """os campos da magia na ficha, com valor neutro (a luta de magia os usa; quem não tem nada disso luta como hoje)"""
     at = p['atributos']; eq = p.get('equip') or {}; fe = list(p.get('feiticos') or []); dm = p.get('dom') if isinstance(p.get('dom'), dict) else {}
     dt = max([dm.get(t, 0) for t in T.TRADICOES] + [0])
     mx = p.get('mana_max')
-    if mx is None: mx = T.mana_max(at['Afinidade'], at['Vontade'], tradicao_m, dt) if (fe or p.get('mana') is not None) else 0      # quem traz feitiços sem Mana começa com a cheia
+    if mx is None: mx = T.mana_max(at['Afinidade'], at['Vontade'], tradicao_m, dt) + _mana_povo(p) if (fe or p.get('mana') is not None) else 0      # quem traz feitiços sem Mana começa com a cheia
     F.update(feiticos=fe, tradicao=p.get('tradicao'), mana_max=mx, mana=min(mx, p['mana']) if p.get('mana') is not None else mx, foco=eq.get('foco'), amuleto=eq.get('amuleto'),
              dom=dict(dm), pena_magia=p.get('pena_magia', 0), carga=dict(p.get('carga') or {}), elixires=[dict(x) for x in p.get('elixires') or []],
              doses=p.get('doses', 0), curado=p.get('curado', 0), funda=p.get('funda'), fases=[dict(x) for x in p.get('fases') or []], maldicoes=[dict(x) for x in p.get('maldicoes') or []])
@@ -306,6 +314,7 @@ def ficha(p):
     if lk and p.get('jurados'): F['jurados'] = list(p['jurados'])
     _firmeza(F, p)
     import arvore; arvore.ficha(F, p)                       # (a build, turno 42) os nós da árvore: o acerto e o dano por arma, a Defesa, o PV, o fôlego...
+    if p.get('povo_p'): import povos; povos.ficha(F, p)      # (a etapa do Dia 310) o povo do personagem: o acerto da mão de arma dele, a fúria, a Conjuração por tradição
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
     if hb: F['hab'] = hb
