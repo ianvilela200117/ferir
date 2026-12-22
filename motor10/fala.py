@@ -4,9 +4,9 @@
 O TESTE SÓ RODA NO PEDIDO QUE O JOGADOR DECLARA (a resposta 5a), EM DOIS PASSOS: `fala.py conta` mostra o degrau e a chance de cada faixa, sem rolar (e guarda no caderno do
 turno o pedido que foi mostrado); `fala.py pede` só rola o pedido que foi mostrado, no mesmo bloco e com a mesma conta (senão recusa: "mostre antes"). Assim o jogador vê a
 chance a tempo de desistir. A conversa comum segue como hoje, pela opinião e pela memória. O Mestre nunca rola fala pelo personagem sem a ordem dele.
-  A CONTA (declarada antes, rolada uma vez pelo teste.rola): 2d20 + bônus de Vontade (no jeito duro de ameaça, de Força) + a mão do caminho (comércio no negócio; a do ofício quando
+  A CONTA (declarada antes, rolada uma vez pelo teste.rola): 2d20 + os dados e o bônus da Vontade (no jeito duro de ameaça, da Força) + a mão do caminho (comércio no negócio; a do ofício quando
   se fala dele; fé no sermão; manha na mentira) + a opinião dele sobre você (−10 a +10; com −6 ou menos, ele não ouve pedido nenhum) + as habilidades de fala (até +8) − a pena do
-  corpo, contra 22 + 6 por degrau (pequeno, médio, grande, absurdo) + metade do bônus de Vontade de quem ouve. O JEITO: manso (CD −4, nunca ofende), firme, duro (CD +4; falhar
+  corpo, contra 25 + 6 por degrau (pequeno, médio, grande, absurdo) + metade da Vontade de quem ouve (que não rola: tabelas.passivo). O JEITO: manso (CD −4, nunca ofende), firme, duro (CD +4; falhar
   ofende sempre: só a Palavra Firme do Mestre salva o duro que falha por menos de 5).
   AS FAIXAS: passou por 6 ou mais, ganha e leva mais um passo · por 0 a 5, ganha com um preço (a mesa dá dois ou três e o jogador escolhe um, ou desiste) · falhou por 1 a 9, não
   ganha · por 10 ou mais (no duro, por 1 ou mais), não ganha e ofende (no manso, é só "não"). A MEMÓRIA, só pelas faixas: uma linha por conversa (a mesma pessoa, no mesmo dia):
@@ -76,12 +76,11 @@ def _firme_mestre(p): gp = _hab(p, 'palavra_firme'); return gp is not None and b
 
 
 def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, mais_hab=0, vont_ouvinte=None):
-    """a conta do pedido, sem rolar: as parcelas, a CD, e a chance de cada faixa (exata: o 2d20 que explode do oficio._SOMAS). Serve aos dois lados: quem pede (pid) e quem ouve."""
-    import oficio
+    """a conta do pedido, sem rolar: as parcelas, a CD, e a chance de cada faixa (exata: o 2d20 que explode e os dados do atributo, tabelas.chance_teste). Serve aos dois lados: quem pede (pid) e quem ouve."""
     p = E['gente'][pid]; o = E['gente'].get(ouvinte) if ouvinte else None; jeito = _jeito(jeito); degrau = degrau_de(degrau)
     vb_o = T.passivo(o['atributos']['Vontade'] if o else (vont_ouvinte or 50))
     atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = T.bonus(p['atributos'][atrib])
-    import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 10
+    import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 5
     novos = [(a, atributos.por_cima(E, p, a)) for a in (['Carisma'] if jeito == 'manso' else []) + (['Astúcia'] if caminho == 'negocio' else [])]; nv = sum(v for _, v in novos)
     mao, mao_diz = _mao(p, caminho); op = opiniao(E, ouvinte, pid) if o else 0
     habs = []; hv = 0
@@ -99,12 +98,12 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     if av: habs.append(f"a árvore +{av}")
     nv += av
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
-    n4 = T.dados_atr(p['atributos'][atrib]); ch = lambda x: oficio.chance_de(x, n4)      # (o peso) os d4 do atributo
+    va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
     if jeito == 'manso': ofende = 0.0
     elif jeito == 'duro': ofende = 1 - ch(precisa - (H.FALA_PALAVRA_FIRME - 1)) if pf else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme do Mestre salva quem falha por menos de 5
     else: ofende = 1 - ch(precisa - H.FALA_OFENDE + 1)
-    return dict(pid=pid, ouvinte=ouvinte, degrau=degrau, jeito=jeito, atributo=atrib, base=base, mao=mao, mao_diz=mao_diz, opiniao=op, hab=hv, habs=habs, pena=pena, cd=cd, j_cd=j_cd,
+    return dict(pid=pid, ouvinte=ouvinte, degrau=degrau, jeito=jeito, atributo=atrib, base=base, dados=T.dados_diz(va), vont=vb_o // 2, mao=mao, mao_diz=mao_diz, opiniao=op, hab=hv, habs=habs, pena=pena, cd=cd, j_cd=j_cd,
                 novos=novos, mais=mao + op + hv + nv, soma=soma, passa=passa, bem=bem, preco=passa - bem, nao=1 - passa - ofende, ofende=ofende, fios=fios, ameaca=ameaca, caminho=caminho,
                 surdo=op <= H.FALA_SURDO, pf=pf)
 
@@ -118,9 +117,9 @@ def _treina_jeito(E, quem, c):
 def diz_conta(E, c):
     """a conta como vai à mesa, antes de rolar"""
     p = E['gente'][c['pid']]; o = E['gente'].get(c['ouvinte']); nm = o['nome'] if o else 'quem ouve'
-    partes = [f"+{c['base']} de {c['atributo']}"] + [f"{_sinal(v)} de {a}" for a, v in c.get('novos') or [] if v] + ([f"+{c['mao']} da {c['mao_diz']}"] if c['mao'] else []) + ([f"{_sinal(c['opiniao'])} da opinião de {nm}"] if c['opiniao'] else [])
+    partes = [(f"+ {c['dados']} " if c.get('dados') else '') + f"{_sinal(c['base'])} de {c['atributo']}"] + [f"{_sinal(v)} de {a}" for a, v in c.get('novos') or [] if v] + ([f"+{c['mao']} da {c['mao_diz']}"] if c['mao'] else []) + ([f"{_sinal(c['opiniao'])} da opinião de {nm}"] if c['opiniao'] else [])
     partes += [x for x in c['habs']] + ([f"−{-c['pena']} do corpo"] if c['pena'] else [])
-    t = (f"O PEDIDO ({H.FALA_DIZ[c['degrau']]}, jeito {c['jeito']}): 2d20 " + ' '.join(partes) + f", contra {c['cd']} (22 + 6 por degrau + metade da Vontade de {nm}"
+    t = (f"O PEDIDO ({H.FALA_DIZ[c['degrau']]}, jeito {c['jeito']}): 2d20 " + ' '.join(partes) + f", contra {c['cd']} ({T.cd(H.FALA_DEGRAUS['pequeno'])} + 6 por degrau + {c['vont']} da Vontade de {nm}"
          + (f", {_sinal(c['j_cd'])} do jeito {c['jeito']}" if c['jeito'] != 'firme' else '') + ')')
     if c['surdo']: return t + f"\n  {nm} não suporta {p['nome']} (opinião {c['opiniao']}): não ouve pedido nenhum."
     ofd = {'manso': 'nunca ofende (manso)', 'duro': f"ofende {_pct(c['ofende'])} (no duro, falhar ofende" + (': a Palavra Firme salva quem falha por menos de 5)' if c['pf'] else ' sempre)')}.get(c['jeito'], f"ofende {_pct(c['ofende'])}")

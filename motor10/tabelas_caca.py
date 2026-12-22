@@ -19,7 +19,7 @@ COLETA_MAX = 4              # ... e uma saída de COLETA não passa disto: é se
 ESFORCO = dict(ida='leve', volta='leve', procura='leve', coleta='pesado')        # o que cada bloco pesa no corpo (tabelas_mundo.ESFORCO): procurar rastro é andar devagar; o que cansa é a luta. Tirar minério e madeira é serviço pesado
 
 # ---------- o rastro ----------
-# rastrear: 2d20 + Percepção ÷ 10 + maestria de caça (+ a pena do corpo), UMA vez por bloco de procura, contra a FARTURA do ermo:
+# rastrear: 2d20 + os dados e o bônus da Percepção + maestria de caça (+ a pena do corpo), UMA vez por bloco de procura, contra a FARTURA do ermo:
 RASTRO_BASE = 20            # o número contra, com a espécie no teto...
 RASTRO_ARISCO = [0, 2, 4, 6, 8, 10]      # ... mais isto pela categoria do bicho (o bicho raro é arisco)...
 RASTRO_CHEFE = 4            # ... mais isto se é chefe...
@@ -71,8 +71,9 @@ def indole(especie): return INDOLE.get(especie) or (getattr(_tc(), 'INDOLE', {})
 INVESTE_FUGA = 0.2          # quem corre chama o bicho: isto a mais na chance de ele vir atrás (até 1)
 
 # ---------- fugir ----------
-# 2d20 + Agilidade ÷ 10 (+ a pena do corpo) contra isto mais a Agilidade ÷ 10 do bicho. Só se testa contra o bicho que VIU o caçador (o acaso).
+# 2d20 + os dados e o bônus da Agilidade (+ a pena do corpo) contra isto mais a Agilidade do bicho (que não rola: tabelas.passivo). Só se testa contra o bicho que VIU o caçador (o acaso).
 FUGA_BASE = 20
+FUGA_BASE_PESO = 16         # (Dia 310) a mesma base com o peso novo ligado: o bicho é ágil (a ratazana, 70; o lobo, 75) e a metade do peso dele entra no número; com 16, quem tem Agilidade 50 foge como antes, e quem tem 70 foge mesmo
 
 # ---------- a virada: os bichos criam devagar ----------
 # por dia, de cada espécie nascem contagem × CRIA × (1 − contagem ÷ teto): muito devagar com poucos, devagar perto do teto, e nunca acima dele
@@ -84,16 +85,17 @@ def cria(cat): return CRIA[min(cat, len(CRIA) - 1)]
 def vem_de_fora(cat): return VEM_DE_FORA[min(cat, len(VEM_DE_FORA) - 1)]
 
 # ---------- a coleta (minério, madeira, erva): matéria com categoria, tirada do `coleta` do ermo ----------
-# um teste por bloco: 2d20 + atributo ÷ 10 + maestria de coleta, contra COLETA_BASE + COLETA_CAT × categoria + COLETA_FALTA × (1 − quanto há ÷ teto)
+# um teste por bloco: 2d20 + os dados e o bônus do atributo + maestria de coleta, contra o número da categoria (COLETA_PESO) + COLETA_FALTA × (1 − quanto há ÷ teto)
 # PASSOU, o bloco rende o da tabela, e só isso (passar por muito não rende mais). FALHOU, não rende nada.
 COLETA = {                  # atributo do teste · quanto rende o bloco que passa · a fração do teto que volta por dia · o nome do que se tira
     'metal':   dict(atributo='Força',     rende=1, volta=0.004, nome='minério'),
     'madeira': dict(atributo='Força',     rende=2, volta=0.02,  nome='madeira'),
     'erva':    dict(atributo='Percepção', rende=1, volta=0.04,  nome='erva'),
 }
-COLETA_BASE = 20
+COLETA_BASE = 20            # (os dois números de antes do peso novo: tabelas.PESO_NOVO desligado)
 COLETA_CAT = 8              # por categoria da matéria: Comum 20, Incomum 28, Rara 36
-COLETA_CAT_PESO = 16        # (o peso, turno 52) o mesmo degrau com o peso novo ligado (tabelas.PESO_NOVO): os d6 do atributo alto pedem o degrau maior, medido no K3
+COLETA_PESO = {0: 23, 1: 32, 2: 52, 'alto': 20}      # (Dia 310) com o peso novo, o número de cada categoria, medido uma por uma (tabelas.degrau_cd): a Comum e a Incomum ficam onde estavam para quem tem
+                            # Força 50; a Rara é de quem tem corpo e mão (o Treinado de Força 75 tira em 1 bloco de 3, o de 90 em 2 de 3): fora da cidade, é ela que falta
 COLETA_FALTA = 8
 # A MÃO QUE A MATÉRIA PEDE (a maestria de coleta, por categoria): Comum, Leigo; Incomum, Iniciante; Rara, Treinado. É TRANCA: sem ela não se tira (o comando recusa antes de gastar a saída)
 COLETA_MAO = [0, 2, 4]

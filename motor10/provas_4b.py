@@ -364,9 +364,9 @@ def _modulos(n):
     R['a MESA de hoje sai igual com os quatro módulos ligados'] = a == b
     gera(E, [['item', 'nasce', item('gazua', 0, dono='eu')]])
     with dado_posto([0, -5]): r1 = manha.testa(E, 'eu', 'gazua', cat=1); r2 = manha.testa(E, 'eu', 'escondido', contra=25, mais=-3, oculto=True)
-    R['o dado do ladino: a gazua contra a fechadura uma acima (24 + 8), o escondido com o número de quem vigia'] = r1['contra'] == 32 and r1['ferramenta'] == 'i0003' and r1['passou'] and r2['contra'] == 25 and r2['falhou_feio'] and r2['oculto'] \
+    R['o dado do ladino: a gazua contra a fechadura uma acima (39, com o peso novo do Dia 310; antes, 24 + 8), o escondido com o número de quem vigia'] = r1['contra'] == TMH.GAZUA_PESO[1] == 39 and r1['ferramenta'] == 'i0003' and r1['passou'] and r2['contra'] == 25 and r2['falhou_feio'] and r2['oculto'] \
         and all(k in r1 for k in ('teste', 'margem', 'falhou_feio', 'ferramenta', 'efeitos'))
-    R['sem gazua, um degrau abaixo do Comum'] = manha.contra(E, 'bento' if 'bento' in E['gente'] else 'eu', 'gazua', 0)[0] == 24 + 8 * (0 - TMH.SEM_GAZUA) if 'bento' in E['gente'] else True
+    R['sem gazua, um degrau abaixo do Comum'] = manha.contra(E, 'bento' if 'bento' in E['gente'] else 'eu', 'gazua', 0)[0] == TMH.GAZUA_PESO[0 - TMH.SEM_GAZUA] if 'bento' in E['gente'] else True
     R['o povo no teste do ladino, com o teto'] = povos.manha(dict(povo='gnomo'), 'gazua') == 2 and povos.manha(dict(povo='anão'), 'achar', pedra=True) == 2 and povos.manha(dict(povo='anão'), 'achar') == 0 and povos.manha({}, 'escondido') == 0
     R['nenhum dragão, nenhuma masmorra no esqueleto'] = dragoes.monta(E, 'vila') is None and masmorra.de(E, 'vila') is None
     ruim = [k for k, v in R.items() if not v]

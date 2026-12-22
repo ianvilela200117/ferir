@@ -97,7 +97,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         porque = corpo.cruzou(p, antes)
         if dorme and p['corpo']['sono'] == 0 and p['corpo']['cansaco'] == 0 and p['pv'] >= estado.pv_max(p): porque = porque or f"{p['nome']} acorda com o sono em dia"
         if not dorme and p['corpo']['sono'] >= M.SONO_CAI[0]:
-            r = estado.sorte(E, f'sono|{pid}'); t = r.randint(1, 20) + r.randint(1, 20) + sum(r.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(p['atributos']['Vontade']))) + T.bonus(p['atributos']['Vontade'])
+            r = estado.sorte(E, f'sono|{pid}'); t = r.randint(1, 20) + r.randint(1, 20) + T.dados_rola(p['atributos']['Vontade'], lambda n: r.randint(1, n)) + T.bonus(p['atributos']['Vontade'])
             if t < T.cd(M.SONO_CAI[1]) and para:
                 n = math.ceil((p['corpo']['sono'] - (M.LIMIARES['sono'][0] - 1)) / -M.SONO_CHAO)
                 k, _ = passa(E, pid, n, 'dormir', dorme='chao', texto=f"{p['nome']} cai no sono e dorme no chão", para=False, com=com)
@@ -109,7 +109,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
                 c = corpo.cruzou(x, antes_ve)
                 if c: pq = f"{c} (esperava: o tempo passa também para quem espera)"
                 if para and x['corpo']['sono'] >= M.SONO_CAI[0]:
-                    r = estado.sorte(E, f'sono|{ve}'); t = r.randint(1, 20) + r.randint(1, 20) + sum(r.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(x['atributos']['Vontade']))) + T.bonus(x['atributos']['Vontade'])
+                    r = estado.sorte(E, f'sono|{ve}'); t = r.randint(1, 20) + r.randint(1, 20) + T.dados_rola(x['atributos']['Vontade'], lambda n: r.randint(1, n)) + T.bonus(x['atributos']['Vontade'])
                     if t < T.cd(M.SONO_CAI[1]):
                         n = math.ceil((x['corpo']['sono'] - (M.LIMIARES['sono'][0] - 1)) / -M.SONO_CHAO)
                         k, _ = passa(E, ve, n, 'dormir', dorme='chao', texto=f"{x['nome']} cai no sono e dorme no chão", para=False)

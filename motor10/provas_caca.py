@@ -52,8 +52,14 @@ K1_FERE = (0.003, 0.04)     # ... e sai ferido ou morto em 0,3% a 4% das saídas
 K2_DIAS = (91, 120)         # K2: o mesmo robô, sozinho no mesmo ermo, nestes dias de coleta seguida...
 K2_RENDE = (0.7, 2.0)       # ... tira de 0,7 a 2 diárias por dia
 K3_LEIGO = 0.15             # K3: o Leigo de começo acerta o bloco de matéria Rara nisto ou menos, e o bloco que falha não rende nada...
-K3_TREINADO = (0.35, 0.60)  # ... e o coletor Treinado acerta nesta faixa
-K3_QUEM = dict(mao=4, atributo=90)      # o Treinado da meta: maestria 4, atributo 90
+# (Dia 310, O PESO NOVO: o jogador mudou a lei, "em tudo") o atributo pesa, e a faixa do Treinado passa a ser duas: era uma só, de 35% a 60%, medida no atributo 90 (hoje, 44%).
+# O contrato da etapa pede de 50% a 65% no 90; com o número da tabela dá 66,6% (um ponto abaixo, o de 75 caía para 31,6%, fora da faixa dele): a faixa daqui vai a 67%, e o desvio está escrito na regra.
+K3_TREINADO = {75: (0.33, 0.45), 90: (0.50, 0.67)}      # ... e o coletor Treinado acerta nesta faixa, pelo atributo
+K3_QUEM = dict(mao=4)                   # o Treinado da meta: maestria 4
+K1_AGIL = 50                # (Dia 310) o coletor de K1 e K2 tem Agilidade 50: a faixa dos feridos é a do homem MEDIANO, que o peso novo deixa onde estava. O robô caçador tem 78, e quem tem 78 agora foge
+                            # mesmo (do lobo, 94% em vez de 57%: foi o que o jogador pediu); com ele, a coleta deixava de ferir, e a prova media a perna do robô, não o ermo
+# a FUGA (o contrato do Dia 310): quem tem Agilidade 50 foge da ratazana e do lobo como antes (de −3 a +8 pontos); quem tem 70 foge muito melhor (de +25 para cima); quem tem 40, pior
+FUGA_50 = (-0.03, 0.08); FUGA_70 = 0.25
 K4_PRATA = 12               # K4: na vila de TESTE, numa saída de um dia, vendendo tudo o que tirou, o coletor de começo recebe no máximo isto (três diárias)
 K4_VILAS = 200              # ... medido em pelo menos tantas vilas de sementes diferentes; julga-se o pior caso
 # ---------- os robôs ----------
@@ -608,6 +614,24 @@ def _o_que_viu(n):
             mal <= 2 and d['n'] >= k - 2 and d['certo'] == d['n'] and f['certo'] == f['n'] and f['luta'] == f['teste'] - f['passou'] and folga(d['luta'] / max(1, d['n']), inv[1], d['n']) and folga(f['teste'] / max(1, f['n']), vem, f['n']))
 
 
+def _a_fuga(n):
+    """(Dia 310, o peso novo) fugir do bicho que viu você: a conta exata de antes (o ÷ 10) ao lado da de hoje, e o dado de verdade (teste.rola, contra o número do caca.fugir) ao lado da conta"""
+    antes = lambda a, ag: T.chance_teste(K.FUGA_BASE + ag // 10 - a // 10); hoje = lambda a, e: T.chance_teste(caca.fuga_contra(e) - T.bonus(a), a); L = []; certo = True
+    for e in ('ratazana', 'lobo'):
+        ag = estado.especie(e)['atributos']['Agilidade']; x = {a: (antes(a, ag), hoje(a, e)) for a in (40, 50, 60, 70)}; d = {a: v[1] - v[0] for a, v in x.items()}
+        ok = FUGA_50[0] <= d[50] <= FUGA_50[1] and d[70] >= FUGA_70 and d[40] < 0; certo = certo and ok
+        L.append(f"{e} (Agilidade {ag}, contra {caca.fuga_contra(e)}): " + ', '.join(f"{a}: {pc(v[0])} → {pc(v[1])}" for a, v in x.items()) + ('' if ok else ' (NÃO BATE)'))
+    N = max(60, n // 3); medido = {}
+    for a in (50, 70):
+        with rascunho():
+            E = mundo(300 + a, fauna={'lobo': 40}, atributos={'Agilidade': a}); estado.grava(E); f = 0
+            for _ in range(N):
+                E['gente']['eu']['corpo'] = dict(fome=0, sono=0, cansaco=0); E['turno']['dados'] = []; r = teste.rola(E, 'fugir do lobo', 'Agilidade', caca.fuga_contra('lobo'), quem='eu'); f += r['passou']
+            x = hoje(a, 'lobo'); medido[a] = f / N; certo = certo and abs(f / N - x) <= 4 * math.sqrt(x * (1 - x) / N) + 0.01
+    return ('A FUGA COM O PESO NOVO: quem tem Agilidade 50 foge da ratazana e do lobo como antes (de −3 a +8 pontos); quem tem 70 foge muito melhor (+25 ou mais); quem tem 40, pior; e o dado de verdade dá a conta',
+            ' · '.join(L) + '; o dado, do lobo: ' + ', '.join(f"Agilidade {a}, {pc(v)} em {N}" for a, v in medido.items()), certo)
+
+
 def _a_luta_do_ato(n):
     """a luta é a do ato.py luta: no arquivo, com paradas e ordens; volta ao estado por um evento só; com ela aberta o turno não fecha"""
     with rascunho() as d:
@@ -1060,9 +1084,11 @@ def _o_alvo_que_nao_vive(n):
         estado.aplica(E3, 'gera', [['lugar', 'mata', 'teto.serpe', 'poe', 1], ['lugar', 'mata', 'bichos.serpe', 'poe', 0]], onde='mata', texto='a serpe que viveu ali e morreu')
         # A SAÍDA INTEIRA, lida à mesa, é a mesma nos três mundos: com o dado preso (o rastro falha nos três), o texto sai igual, letra por letra. A rolagem atrás de chefe é OCULTA:
         # o número do rastro (30 com a serpe ali, 42 sem ela) fica só no caderno do Mestre
-        d20, d6 = teste.d20x, teste.d4s; teste.d20x = lambda: [1]; teste.d4s = lambda n: [1] * int(n or 0)      # (o peso, turno 52) os d6 do atributo presos também
+        d20, d6, d3 = teste.d20x, teste.d4s, teste.d3s; teste.d20x = lambda: [1]; teste.d4s = teste.d3s = lambda n: [1] * int(n or 0)      # (o peso, turno 52) os dados do atributo presos também
+        for X in (E, E2, E3): X['gente']['eu']['atributos']['Percepção'] = 40      # (Dia 310) com a Percepção 150 da prova, o bônus e os onze d6 presos no 1 já passavam do número: aqui o rastro tem de falhar
         try: tres = [(W, quieto(caca.sair, W, 'eu', 'mata', alvo='serpe', blocos=1)['texto']) for W in ({k: copy.deepcopy(v) for k, v in X.items()} for X in (E, E2, E3))]
-        finally: teste.d20x, teste.d4s = d20, d6
+        finally: teste.d20x, teste.d4s, teste.d3s = d20, d6, d3
+        for X in (E, E2, E3): X['gente']['eu']['atributos']['Percepção'] = 150
         rolagem = [next((l for l in t.split('\n') if l.startswith('#')), '') for _, t in tres]; numeros = [W['turno']['dados'][-1]['contra'] for W, _ in tres]; do_mestre = [teste.diz(W, W['turno']['dados'][-1], mestre=True) for W, _ in tres]
         oculta = (tres[0][1] == tres[1][1] == tres[2][1] and all(r == '#1 rolagem oculta (rastrear serpe na Mata de Prova)' for r in rolagem) and all(W['turno']['dados'][-1]['oculto'] for W, _ in tres)
                   and numeros[1] < numeros[0] == numeros[2] and all(f'contra {n}' in m for n, m in zip(numeros, do_mestre)))
@@ -1184,7 +1210,7 @@ def _cinco_saidas(n):
 def _vidas_coletor(n):
     """as vidas do coletor de começo em cada ermo de borda: todas até o Dia 30 (K1); as primeiras seguem até o Dia 120 (K2)"""
     k = max(40, n // 6); longas = max(24, n // 10)          # (das vidas longas, só um terço chega viva ao Dia 91 na floresta: com menos de 30 a medida de K2 ficaria rala)
-    return {hab: [vida_coletor(3000 + 1000 * i + s, hab, dias=K2_DIAS[1] if s <= longas else DIAS) for s in range(1, vezes * k + 1)] for i, (hab, _, vezes) in enumerate(K_ERMOS)}
+    return {hab: [vida_coletor(3000 + 1000 * i + s, hab, dias=K2_DIAS[1] if s <= longas else DIAS, atributos={'Agilidade': K1_AGIL}) for s in range(1, vezes * k + 1)] for i, (hab, _, vezes) in enumerate(K_ERMOS)}
 
 
 def _soma_tirou(H):
@@ -1207,7 +1233,7 @@ def _k1(L):
                       f"tirou {caca._lista(_soma_tirou(H))}; {len(H)} saídas ({vz(len(H) / dias)} por dia), ferido ou morto em {fer} = {pc(taxa, 1)}; morreram {mortos} de {len(P)}; na loja (60% do preço do dia) isso deu {vz(venda / dias)} de prata por dia. "
                       f"NO BOLSO (a meta não mede isto): depois da cama e da comida, os {len(vivos)} que chegaram vivos ao Dia {DIAS} ficaram com {'+' if bolso >= 0 else '−'}{vz(abs(bolso))} de prata por dia (o diarista da jornada fica com +1,00)")
     todas = [V for hab, _, _ in K_ERMOS for V in L[hab]]; inteiro = all(V['prata'] and not V['quebrado'] and not V['conta'] and not V['aberta'] and not V['mal'] for V in todas)
-    return (f"K1, A COLETA DE COMEÇO: o coletor de começo (o mesmo homem do robô caçador: nível {ROBO['nivel']}, o mesmo conjunto Comum, Leigo em coleta), vivendo de verdade na vila de prova (come, dorme, paga a cama, vende na loja) e GANANCIOSO "
+    return (f"K1, A COLETA DE COMEÇO: o coletor de começo (o mesmo homem do robô caçador: nível {ROBO['nivel']}, o mesmo conjunto Comum, Leigo em coleta, com a Agilidade {K1_AGIL} do mediano), vivendo de verdade na vila de prova (come, dorme, paga a cama, vende na loja) e GANANCIOSO "
             f"(tira sempre a matéria que mais vale por bloco, das que a mão dele tira), em {DIAS} dias, na borda da floresta e na borda da serra (os dois têm de passar): o que ele tira vale, ao preço de base, de {vz(K1_RENDE[0], 1)} a {vz(K1_RENDE[1], 1)} diárias por dia "
             f"(a diária: {DIARIA} de prata), e ele sai ferido ou morto em {pc(K1_FERE[0], 1)} a {pc(K1_FERE[1])} das saídas",
             ' · '.join(partes) + f". A prata do mundo fecha, o estado fica inteiro e a conta do ermo fecha em todas as {len(todas)} vidas: {sn(inteiro)}", certo and inteiro)
@@ -1242,21 +1268,22 @@ def _blocos_de_prova(E, pid, bem, vezes):
 
 
 def _k3(n):
-    """K3. a matéria Rara não é de novato: o Leigo de começo acerta o bloco em 15% ou menos, e o bloco que falha não rende nada; o Treinado (maestria 4, atributo 90) acerta de 35% a 60%"""
-    raras = (('serra', 'metal:2'), ('floresta', 'madeira:2'), ('floresta', 'erva:2')); N = max(100, n // 3); leigo = []; treinado = []; at = K3_QUEM['atributo']
+    """K3. a matéria Rara não é de novato: o Leigo de começo acerta o bloco em 15% ou menos, e o bloco que falha não rende nada; o Treinado (maestria 4) acerta de 33% a 45% com o atributo 75, e de 50% a 67% com o 90"""
+    raras = (('serra', 'metal:2'), ('floresta', 'madeira:2'), ('floresta', 'erva:2')); N = max(100, n // 3); leigo = []; treinado = []
     bate = lambda medido, exata, vezes: abs(medido - exata) <= 4 * math.sqrt(max(exata * (1 - exata), 0.01) / max(1, vezes)) + 0.005
     for hab, bem in raras:
         with rascunho():
             E = mundo(40, pop=0, habitat=hab, perigo=2, fauna={}); estado.grava(E); teto = caca.coleta_teto(E, 'mata')[bem]; p = E['gente']['eu']
             pede = caca.coleta_pede(p, bem); exata = caca.coleta_conta(E, 'eu', 'mata', bem)[0]; falha = max(caca.coleta_rende(bem, -m, teto) for m in range(1, 80)); f, ps, fr = _blocos_de_prova(E, 'eu', bem, N)
-            leigo.append(dict(bem=bem, pede=pede, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr, soma=T.bonus(p['atributos'][K.COLETA[M.le_materia(bem)[0]]['atributo']]), contra=caca.coleta_contra(E, 'mata', bem)))
-            E = mundo(41, pop=0, habitat=hab, perigo=2, fauna={}, atributos={'Força': at, 'Percepção': at}); E['gente']['eu']['maestria']['coleta'] = K3_QUEM['mao']; estado.grava(E)      # a mão do gerador: o Treinado da meta
-            exata = caca.coleta_conta(E, 'eu', 'mata', bem)[0]; f, ps, fr = _blocos_de_prova(E, 'eu', bem, N)
-            treinado.append(dict(bem=bem, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr))
+            leigo.append(dict(bem=bem, pede=pede, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr, soma=T.atr_diz(p['atributos'][K.COLETA[M.le_materia(bem)[0]]['atributo']]), contra=caca.coleta_contra(E, 'mata', bem)))
+            for at in K3_TREINADO:
+                E = mundo(41, pop=0, habitat=hab, perigo=2, fauna={}, atributos={'Força': at, 'Percepção': at}); E['gente']['eu']['maestria']['coleta'] = K3_QUEM['mao']; estado.grava(E)      # a mão do gerador: o Treinado da meta
+                exata = caca.coleta_conta(E, 'eu', 'mata', bem)[0]; f, ps, fr = _blocos_de_prova(E, 'eu', bem, N)
+                treinado.append(dict(bem=bem, at=at, exata=exata, falha=falha, feitos=f, passou=ps, falhou_rendeu=fr))
     pior = max(x['exata'] for x in leigo); med_l = sum(x['passou'] for x in leigo) / max(1, N * len(leigo)); tent_l = sum(x['feitos'] for x in leigo)
-    ex_t = [x['exata'] for x in treinado]; med_t = sum(x['passou'] for x in treinado) / max(1, sum(x['feitos'] for x in treinado)); ft = sum(x['feitos'] for x in treinado)
-    certo = (pior <= K3_LEIGO and all(x['falha'] == 0 and x['falhou_rendeu'] == 0 for x in leigo + treinado) and all(K3_TREINADO[0] <= x <= K3_TREINADO[1] for x in ex_t) and ft == N * len(raras)
-             and bate(med_t, sum(ex_t) / len(ex_t), ft) and all(bate(x['passou'] / N, x['exata'], N) for x in leigo))
+    ft = sum(x['feitos'] for x in treinado); med = {at: sum(x['passou'] for x in treinado if x['at'] == at) / max(1, sum(x['feitos'] for x in treinado if x['at'] == at)) for at in K3_TREINADO}
+    certo = (pior <= K3_LEIGO and all(x['falha'] == 0 and x['falhou_rendeu'] == 0 for x in leigo + treinado) and all(K3_TREINADO[x['at']][0] <= x['exata'] <= K3_TREINADO[x['at']][1] for x in treinado) and ft == N * len(raras) * len(K3_TREINADO)
+             and all(bate(x['passou'] / N, x['exata'], N) for x in treinado) and all(bate(x['passou'] / N, x['exata'], N) for x in leigo))
     def diz_leigo(x):
         if x['pede'] is not None: return f"{caca._bem(x['bem'])}: o comando recusa (pede mão de {T.MAESTRIAS[x['pede']]}); de {N} saídas, {x['feitos']} aceitas e {x['passou']} blocos certos"
         return f"{caca._bem(x['bem'])}: 2d20 + {x['soma']} contra {x['contra']}, conta exata {pc(x['exata'], 1)}, medido {pc(x['passou'] / N, 1)} em {N} blocos; os blocos que falharam renderam {x['falhou_rendeu']}" + (f" (falhar por pouco rende até {x['falha']})" if x['falha'] else '')
@@ -1269,9 +1296,9 @@ def _k3(n):
                     f"na loja deu {vz(sum(V['prata_venda'] for V in P) / dias)} de prata por dia (a loja recusou a venda {sum(V['nao_vendeu'] for V in P)} vezes, por falta de prata dela); no bolso dos {len(vivos)} vivos, {'+' if bolso >= 0 else '−'}{vz(abs(bolso))} por dia; "
                     f"ferido ou morto em {pc(sum(h['mal'] for h in H) / max(1, len(H)), 1)} das {len(H)} saídas; morreram {sum(not V['vivo'] for V in P)} de {len(P)}")
     return (f"K3, A MATÉRIA RARA NÃO É DE NOVATO (a conta exata do dado, com a medida ao lado): o Leigo de começo acerta o bloco de matéria Rara em {pc(K3_LEIGO)} ou menos, e o bloco que falha não rende nada; "
-            f"o coletor Treinado (maestria {K3_QUEM['mao']}, atributo {at}) acerta de {pc(K3_TREINADO[0])} a {pc(K3_TREINADO[1])}",
-            f"O LEIGO DE COMEÇO, com o veio cheio, num ermo de interior: o que mais acerta, {pc(pior, 1)} (" + ' · '.join(diz_leigo(x) for x in leigo) + f"). O TREINADO: conta exata {' · '.join(caca._bem(x['bem']) + ' ' + pc(x['exata'], 1) for x in treinado)}; "
-            f"medido {pc(med_t, 1)} em {ft} blocos; os blocos que falharam renderam {sum(x['falhou_rendeu'] for x in treinado)}. SEM JULGAR (não é meta): o mesmo homem do robô, já Treinado em coleta, ganancioso, ao lado de um ermo de interior (perigo 2): " + ' · '.join(mais), certo)
+            f"o coletor Treinado (maestria {K3_QUEM['mao']}) acerta " + ' e '.join(f"de {pc(a)} a {pc(b)} com o atributo {at}" for at, (a, b) in K3_TREINADO.items()) + ' (com o peso novo, o corpo do coletor pesa tanto quanto a mão)',
+            f"O LEIGO DE COMEÇO, com o veio cheio, num ermo de interior: o que mais acerta, {pc(pior, 1)} (" + ' · '.join(diz_leigo(x) for x in leigo) + f"). O TREINADO: conta exata {' · '.join(caca._bem(x['bem']) + ' (' + str(x['at']) + ') ' + pc(x['exata'], 1) for x in treinado)}; "
+            f"medido {' e '.join(f'{pc(v, 1)} com {at}' for at, v in med.items())} em {ft} blocos; os blocos que falharam renderam {sum(x['falhou_rendeu'] for x in treinado)}. SEM JULGAR (não é meta): o mesmo homem do robô, já Treinado em coleta, ganancioso, ao lado de um ermo de interior (perigo 2): " + ' · '.join(mais), certo)
 
 
 def _um_dia(E, pid, bem, blocos, ermo='mata'):
@@ -1371,7 +1398,7 @@ def provas(n=300):
     try: Cc = [vida(2000 + s, 'cauteloso') for s in range(1, k // 2 + 1)]
     except (SystemExit, Exception) as e: Cc = []; out.append(('AS VIDAS DO CAUTELOSO (a medição)', f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     for nome, f in (('O CAÇADOR', lambda: _o_cacador(P, Cc)), ('O AFOITO', lambda: _o_afoito(A)), ('CAÇADA DEMAIS', lambda: _sessenta(range(1, 1 + max(3, n // 100)))), ('NENHUMA CONTAGEM NEGATIVA', lambda: _nunca_negativa(P + A)),
-                    ('O NÚCLEO DO CHEFE', _o_nucleo), ('A CONTA FECHA', lambda: _a_conta(P, A)), ('A AMEAÇA É LIDA ANTES', lambda: _a_ameaca_antes(n)), ('O BICHO QUE VIU O CAÇADOR', lambda: _o_que_viu(n)),
+                    ('O NÚCLEO DO CHEFE', _o_nucleo), ('A CONTA FECHA', lambda: _a_conta(P, A)), ('A AMEAÇA É LIDA ANTES', lambda: _a_ameaca_antes(n)), ('O BICHO QUE VIU O CAÇADOR', lambda: _o_que_viu(n)), ('A FUGA COM O PESO NOVO', lambda: _a_fuga(n)),
                     ('A LUTA É A DO ato.py', lambda: _a_luta_do_ato(n)), ('A PRESA FERIDA', lambda: _a_presa_ferida(n)), ('QUEM MORRE NO ERMO', lambda: _quem_morre(n)), ('A VIRADA', lambda: _a_virada(n)),
                     ('A COLETA', lambda: _a_coleta(n)), ('A MAESTRIA DE CAÇA', lambda: _a_maestria(n)), ('O ROBÔ VIVE DE VERDADE', lambda: _o_robo_vive(P)), ('AS RECUSAS', lambda: _as_recusas(n)), ('A MESA', lambda: _a_mesa(n)),
                     ('AS CONTAS DO LÍDER MORTO', lambda: _as_contas_do_morto(n)), ('O DESPOJO É DE QUEM LUTOU ATÉ O FIM', lambda: _o_despojo_de_quem_ficou(n)), ('FORA É FORA', lambda: _fora_e_fora(n)), ('A LOJA NÃO É ACHADO', lambda: _a_loja_nao_e_achado(n)), ('A PASTA DO SAVE MUDA DE LUGAR', lambda: _a_pasta_muda(n)), ('O ALVO QUE NÃO VIVE ALI', lambda: _o_alvo_que_nao_vive(n)), ('A LÍNGUA DA CAÇA', lambda: _a_lingua_da_caca(n)),

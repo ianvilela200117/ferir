@@ -101,6 +101,7 @@ PREPAROS_ENCANTO = dict(receita=('pessoa', 'prep_encanto'), ajudante=('pessoa', 
 def forca(cat): return 2 + 4 * cat  # a força da maldição: na virada de cada dia, 2d20 + a força contra a Firmeza do amaldiçoado; venceu, anda um passo
 FIM_PV = 0.10                       # no passo 5 (o fim à vista), cada virada tira esta fração do PV máximo
 QUEBRAR = (28, 2)                   # o rito do clérigo (quebrar-maldição, 1 bloco, uma tentativa por dia): 2d20 + Conjuração contra 28 + a força + 2 por passo além do primeiro
+QUEBRAR_PESO = 33                   # (Dia 310) com o peso novo, 33 no lugar do 28: a Conjuração conta meio atributo, e o rito rola metade dos dados da Vontade (tabelas.dados_meia); medido no MG5 (o Mestre de Vontade 80, de 45 a 70%)
 QUEBRAR_MARCA = 5                   # o rito que falha por tanto ou mais: o clérigo leva a marca (a mesma maldição, no passo 1)
 SAIR_DIAS = 7                       # a maldição do lugar quebra quando a pessoa passa tantos dias sem pôr o pé nele
 SINAIS = {                          # o que a pessoa sente quando desconfia (do passo 2, ou quando alguém lhe disse que algo a tocou): sem tipo, sem categoria, sem prazo

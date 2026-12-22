@@ -14,7 +14,7 @@
   A VIDA DO DRAGÃO (evento "dragão", todo dia, o mundo sozinho): dorme semanas, e o ferido sara dormindo; acordado, o jovem ataca a vila dele de noite (o gado, um
   pouco de prata para o tesouro, às vezes um morto) e volta a dormir; do adulto para cima cobra o tributo da estação, e só ataca quem não paga. O filhote caça no ermo.
   O ROUBO DE QUEM DORME: cada punhado (a sexta parte da prata que havia quando ele adormeceu; acabada a prata, uma peça) é um teste de andar escondido (o do ladino)
-  contra a VIGÍLIA dele: 20 + Percepção ÷ 10 + 2 (dorme leve sobre o ouro), e mais 2 a cada punhado já tirado no mesmo sono. Falhou: ele acorda, e não é surpreendido.
+  contra a VIGÍLIA dele: 27 + a Percepção + 2 (dorme leve sobre o ouro), e mais 2 a cada punhado já tirado no mesmo sono. Falhou: ele acorda, e não é surpreendido.
   O QUE SE CONTA: a gente de um lugar sabe dos dragões que a fama dela alcança (o boato do último ataque, sem número). O registro inteiro é do SÓ O MESTRE.
 
 Uso em código (o que as outras frentes chamam; nada grava sozinho, a não ser virada, na_vila e o comando):
@@ -145,12 +145,12 @@ def monta(E, lid):
 
 
 def vigilia(E, lid):
-    """o número contra o qual o ladrão anda escondido na câmara do dragão que dorme: 20 + Percepção ÷ 10 + 2 (dorme leve sobre o ouro), mais 2 a cada punhado tirado
+    """o número contra o qual o ladrão anda escondido na câmara do dragão que dorme: 27 + a Percepção (tabelas.passivo) + 2 (dorme leve sobre o ouro), mais 2 a cada punhado tirado
     no mesmo sono. None se não há dragão ou se ele está acordado (acordado, ninguém rouba: o ladrão é visto)."""
     d = de(E, lid); e = _esp(d)
     if not e or acordado(E, lid): return None
     V = TD.VIGILIA
-    return T.cd(V['base']) + T.passivo(e['atributos']['Percepção']) + V['leve'] + V['sobe'] * max(0, int(d.get('punhados') or 0))
+    return T.pelo_peso(V['base_peso'], V['base']) + T.passivo(e['atributos']['Percepção']) + V['leve'] + V['sobe'] * max(0, int(d.get('punhados') or 0))
 
 
 def punhado(E, lid, pid):

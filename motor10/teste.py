@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """teste.py — MOTOR 10: O DADO DE QUEM ESTÁ EM CENA. Declarado ANTES, rolado UMA VEZ, e fica escrito no turno.
 
-  2d20 (cada 20 rola de novo e soma) + o bônus do atributo (atributo ÷ 10) + a pena do corpo + o que mais somar, contra um número.
+  2d20 (cada 20 rola de novo e soma) + os DADOS do atributo (1d6 a cada 10 acima de 40; o 5 do meio, 1d3) + o bônus dele (5 + (atributo − 50) ÷ 5) + a pena do corpo + o que mais
+  somar, contra um número. Quem tem 50 rola 2d20 + 1d6 + 5; quem tem 70, 2d20 + 3d6 + 9. (O peso novo: tabelas.PESO_NOVO. A luta e a obra têm a conta delas.)
+  O NÚMERO DO MESTRE (no teste solto, `contra=`): 23 o fácil (quem tem 50 passa em 4 de 5; quem tem 70, sempre), 27 o comum (2 em 3 · 9 em 10), 31 o difícil (1 em 2 · 5 em 6),
+  37 o duro (1 em 4 · 2 em 3), 43 o quase impossível (1 em 9 · 2 em 5).
   Não existe rolar de novo: o comando declara e rola no mesmo passo, e o resultado vai para o caderno do turno.
   O DOM ESCONDIDO (etapa da magia; talento.py): o módulo que rola passa `dom=` com o dom que a pessoa ainda não viu. Ele entra no total; a mesa só o vê quando decidiu
   ("sem o dom, não passava"): senão a mesa vê o total sem ele, e o veredito é o mesmo. O Mestre vê sempre.
@@ -24,22 +27,25 @@ def d20x():
 
 
 def d4s(n): return [secrets.randbelow(T.DADO_ATR) + 1 for _ in range(int(n or 0))]      # (turno 50) o dado do atributo: T.DADO_ATR (o d6)
+def d3s(n): return [secrets.randbelow(T.DADO_MEIO) + 1 for _ in range(int(n or 0))]      # (Dia 310) o meio dado do atributo que está no 5 do meio (tabelas.meio_dado)
 
 
 def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, bonus=None, valor=None, n4=None):
     """`rotulo`: quando o bônus do atributo e o `mais` são, juntos, uma conta só (a Conjuração da fé, no rito), a mesa vê a soma com esse nome ("+10 de Conjuração da fé"),
-    e não o atributo inteiro com o resto à parte. O total não muda. `bonus`: o bônus do atributo, quando não é o atributo ÷ 10 de agora (a parte 2, fase 3: a Afinidade da forja e do
-    couro sem os pontos de subida, que a Lei do Valor não vê)."""
+    e não o atributo inteiro com o resto à parte. O total não muda. `bonus`: o bônus do atributo, quando quem chama tem o dele (a obra: a conta da bancada). `valor`: o atributo que põe os
+    dados, se não é o de agora; `n4`: quantos d6 inteiros, e mais nada (a obra), ou o par (os d6, o meio dado) (o rito e a praga, que contam meio atributo: tabelas.dados_meia)."""
     pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     if atributo not in T.ATRIBUTOS: sys.exit(f'atributo desconhecido: "{atributo}" (use: {", ".join(T.ATRIBUTOS)})')
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não testa nada: {estado.morte_diz(E, p)}")
     estado.em_cena(E, pid); p = E['gente'][pid]             # quem não é o personagem e volta a agir: antes de mais nada, o descanso em casa (a pena do corpo é a de agora)
     a, b = d20x(), d20x(); bonus = T.bonus(p['atributos'][atributo]) if bonus is None else bonus; pena = corpo.pena(p, estado.agora(E))
-    q = d4s(n4 if n4 is not None else T.dados_atr(p['atributos'][atributo] if valor is None else valor))      # (o peso, turno 41) +1d4 a cada 10 acima de 40; n4: quantos, quando quem chama já contou (a obra: T.dados_obra)
+    v = p['atributos'][atributo] if valor is None else valor; n6, meio = n4 if isinstance(n4, tuple) else (n4, 0) if n4 is not None else (T.dados_atr(v), T.meio_dado(v))
+    q = d4s(n6) + d3s(meio)      # (o peso) os dados do atributo: 1d6 a cada 10 acima de 40, e 1d3 no 5 do meio; n4: quantos, quando quem chama já contou (a obra)
     total = sum(a) + sum(b) + sum(q) + bonus + pena + mais + dom
     r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo=atributo, dados=[a, b],
              bonus=bonus, pena=pena, mais=mais, total=total, contra=contra, passou=total >= contra, oculto=bool(oculto))
-    if q: r['d4'] = q
+    if q: r['d4'] = q                                       # os dados do atributo (o campo guarda o nome de quando eram d4); com `meio`, o último é o 1d3
+    if meio: r['meio'] = True
     if rotulo: r['rotulo'] = rotulo
     if dom: r['dom'] = dom; r['fez'] = total >= contra and total - dom < contra       # o dom escondido: fez passar? (o teste de três faixas, quem chama acerta r['fez'])
     E['turno']['dados'].append(r)
@@ -72,9 +78,9 @@ def diz(E, r, mestre=False):
     p = E['gente'][r['quem']]
     if r.get('cem'): return f"#{r['n']} {p['nome']}, {r['o_que']}: d100 {r['total']} contra {r['contra']}%: {'PASSA' if r['passou'] else 'FALHA'}" + (' (OCULTA)' if r['oculto'] else '')
     partes = f"{'+'.join(map(str, r['dados'][0]))} e {'+'.join(map(str, r['dados'][1]))}, "
-    if r.get('d4'): partes += f"{len(r['d4'])}d{T.DADO_ATR} ({'+'.join(map(str, r['d4']))}), "
+    if r.get('d4'): partes += f"{T.dados_txt(len(r['d4']) - bool(r.get('meio')), r.get('meio'))} ({'+'.join(map(str, r['d4']))}), "
     if r.get('rotulo'): partes += f"{r['bonus'] + r['mais']:+d} de {r['rotulo']}".replace('-', '−')       # a conta inteira com o nome dela (o atributo já está dentro)
-    else: partes += f"+{r['bonus']} de {r['atributo']}"
+    else: partes += f"{r['bonus']:+d} de {r['atributo']}".replace('-', '−')
     if r['pena']: partes += f", −{-r['pena']} do corpo"
     if r['mais'] and not r.get('rotulo'): partes += f", {r['mais']:+d}".replace('-', '−')
     d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))

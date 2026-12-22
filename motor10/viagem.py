@@ -150,12 +150,19 @@ def _diz_enc(E, enc):
     return f"aparece{'m' if enc['n'] > 1 else ''} {enc['n']} {nm}" + (' (viram vocês primeiro)' if enc['viu'] == 'eles' else ' (vocês viram primeiro)')
 
 
+def _fuga_diz(E, pid):
+    """a conta da fuga como a mesa a lê antes de rolar: os dados e o bônus da Agilidade, a pena do corpo, o pé que cresceu, o povo e a Astúcia por cima (as parcelas do fugir)"""
+    import dons, tabelas_dons as TD, atributos, povos
+    p = _p(E, pid); pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + getattr(povos, 'mod', lambda *a, **k: 0)(p, 'fuga')
+    return T.atr_diz(p['atributos']['Agilidade'], corpo.pena(p, estado.agora(E)) + pe + atributos.por_cima(E, p, 'Astúcia'))
+
+
 def le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
     if enc['tipo'] == 'bando':
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
-                f"{enc['taxa']} de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (Agilidade contra {R.VIAGEM['fuga'] + enc['n']}).")
+                f"{enc['taxa']} de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n']}).")
     import bichos
     return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir`."
 
@@ -178,7 +185,7 @@ def fugir(E, pid, quebra=False):
                                            'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
-    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + sum(rs.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(p['atributos']['Agilidade']))) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia')
+    rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia')
     contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1)
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):

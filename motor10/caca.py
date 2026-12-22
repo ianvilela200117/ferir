@@ -9,8 +9,8 @@ Tudo por evento (`cacar`, `coletar`, `despojo`, `ninhada`); os números moram no
     QUEM VAI JUNTO CUIDA DE SI: ao entrar na saída, o tempo que ele passou em casa é acertado antes de mais nada (estado.em_cena: passados 3 blocos ou mais do último
     bloco em cena, dois inteiros em casa, a fome, o sono e o cansaço voltam a zero; a cada 6, uma noite de cura). Se mesmo assim não vai inteiro (ferida aberta, PV abaixo de 90%, o corpo cobrando),
     a mesa diz. No ermo, quem vai junto e tem comida na carga come quando a fome cobra.
-  O RASTRO: um teste por bloco de procura, 2d20 + Percepção ÷ 10 + maestria de caça (+ a pena do corpo), contra a FARTURA do ermo:
-    20, mais o arisco da espécie, mais até 12 pelo que falta dela (contagem ÷ teto). De noite, −4.
+  O RASTRO: um teste por bloco de procura, 2d20 + os dados e o bônus da Percepção (o peso novo: tabelas.py) + maestria de caça (+ a pena do corpo), contra a FARTURA do ermo:
+    23, mais o arisco da espécie, mais até 12 pelo que falta dela (contagem ÷ teto). De noite, −4.
   O QUE APARECE SAI DA CONTAGEM REAL: um bicho, um bando (nunca mais do que há), ou nada. No bloco em que o rastro falha, pode
     aparecer o que não se procurava (o acaso do mundo), e esse VIU o caçador.
   ANTES DA LUTA O CAÇADOR LÊ A AMEAÇA (bichos.ameaca) e escolhe: atacar, deixar, fugir.
@@ -27,7 +27,7 @@ Tudo por evento (`cacar`, `coletar`, `despojo`, `ninhada`); os números moram no
     Quem fica com o quê é decisão de cena: o Mestre registra por evento (`itens.py dono ITEM PESSOA`, `estado.py mestre`). O herdeiro é da etapa 6.
   A PRESA FERIDA: o bicho que fugiu com ferida aberta deixa SANGUE. Quem ficou com o campo pode segui-lo na hora, sem gastar bloco: o rastro fica mais fácil,
     e quem passa acha o mesmo bicho, com o PV e as feridas com que fugiu. Cada nova perseguição no mesmo bloco é mais difícil. Quem segue a procura, larga-o.
-  A COLETA (minério, madeira, erva): um teste por bloco, 2d20 + Força ou Percepção ÷ 10 + maestria de coleta, contra 20, mais 8 por categoria, mais o que rareou.
+  A COLETA (minério, madeira, erva): um teste por bloco, 2d20 + os dados e o bônus da Força (a erva: da Percepção) + maestria de coleta, contra 23 a Comum, 32 a Incomum, 52 a Rara, mais o que rareou.
     O bloco que passa rende o da tabela, e só isso; o que falha não rende nada. O que se tira sai do `coleta` do ermo e entra na carga, no mesmo evento.
     A MATÉRIA PEDE MÃO: a Comum, qualquer um tira; a Incomum pede Iniciante em coleta; a Rara, Treinado. Sem a mão, o comando recusa antes de gastar a saída.
     A borda de um ermo só dá matéria Comum: a Incomum e a Rara só há do interior para cima.
@@ -166,10 +166,13 @@ def acaso(E, lid):
     return min(K.ACASO_MAX, sum(q * K.indole(e)[0] for e, q in bichos_de(E, lid).items()) / K.ACASO_CADA)
 
 
+def coleta_base(cat): return T.degrau_cd(K.COLETA_PESO, cat) if T.PESO_NOVO else K.COLETA_BASE + K.COLETA_CAT * cat      # o número da categoria, com a matéria no teto
+
+
 def coleta_contra(E, lid, bem):
     """o número da coleta desta matéria neste ermo, hoje"""
     _, cat = M.le_materia(bem); ha = coleta_de(E, lid).get(bem, 0)
-    return T.cd(K.COLETA_BASE) + (K.COLETA_CAT_PESO if T.PESO_NOVO else K.COLETA_CAT) * (cat or 0) + round(K.COLETA_FALTA * falta(ha, coleta_teto(E, lid).get(bem, 0)))
+    return coleta_base(cat or 0) + round(K.COLETA_FALTA * falta(ha, coleta_teto(E, lid).get(bem, 0)))
 
 
 def _somas():
@@ -185,9 +188,7 @@ def _somas():
     return dois
 _SOMAS = _somas()
 def chance(precisa): return min(1.0, sum(p for s, p in _SOMAS.items() if s >= precisa))       # a chance de 2d20 (com o 20 que rola de novo) dar `precisa` ou mais
-def _d6(n):
-    """(o peso, turno 52) a soma de n dados do atributo (T.DADO_ATR): {soma: chance}"""
-    import oficio; return oficio.d4_dist(n)
+def fuga_contra(esp): return T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + T.passivo(_E(esp)['atributos']['Agilidade'])      # o número de fugir desta espécie: a base e a Agilidade dela (quem não rola: metade do peso novo)
 
 
 def coleta_rende(bem, margem, ha):
@@ -207,9 +208,27 @@ def coleta_conta(E, pid, lid, bem):
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
     a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + corpo.pena(p, estado.agora(E))
-    D = _d6(T.dados_atr(a))      # (o peso, turno 52) os d6 do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
+    soma += __import__('arvore').mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha')      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
+    D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
     return (sum(w * chance(contra - soma - d) for d, w in D.items()),
             sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items()))
+
+
+def _soma(E, p, qual, bem=None):
+    """o que se soma aos dados e ao bônus do atributo no rastro, na coleta ou na fuga, para a conta que a mesa lê ANTES de rolar: as mesmas parcelas de quem rola (a mão, a árvore, o dom que
+    já se viu, o vício, o pé que cresceu, o povo, a pena do corpo)"""
+    import arvore, dons, tabelas_dons as TD, povos
+    povo = getattr(povos, 'mod', lambda *a, **k: 0); s = corpo.pena(p, estado.agora(E))
+    if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro')
+    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem)
+    return s + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga')
+
+
+def _coleta_diz(E, p):
+    """a conta da coleta de cada matéria, juntando as que somam igual ("1d6 + 9 (minério, madeira) ou + 1d6 + 7 (erva)")"""
+    por = {}
+    for k, t in K.COLETA.items(): por.setdefault(T.atr_diz(p['atributos'][t['atributo']], _soma(E, p, 'coleta', bem=f'{k}:0')), []).append(t['nome'])
+    return ' ou + '.join(f"{c} ({', '.join(ns)})" for c, ns in por.items())
 
 
 def posicao(enc):
@@ -550,9 +569,8 @@ def _le_encontro(E, pid, enc, restam):
                  + (f" Terreno: {nv} {_s(nv, 'vantagem', 'vantagens')} à escolha: " + ' · '.join(f'{k} ({v})' for k, v in K.VANTAGEM_DIZ.items()) + '.' if nv else ' Sem vantagem de terreno.'))
         L.append(f"ESCOLHA: `caca.py atacar [inicio={'|'.join(inis)}]" + (f" [vantagem={'|'.join(K.VANTAGENS)}]" + (' (até duas, com vírgula)' if nv > 1 else '') if nv else '') + f"` · `caca.py deixar` ({'segue a procura: ' + _s(restam, 'resta', 'restam') + ' ' + _bl(restam) if restam > 0 else _s(n, 'deixa o bicho ir', 'deixa os bichos irem') + '; não resta bloco de procura: é a volta'}) · `caca.py fugir` (larga a caçada e volta)")
     else:
-        agil = T.passivo(_E(esp)['atributos']['Agilidade'])
         L.append(f"ESCOLHA: `caca.py atacar` (a luta começa {K.INICIO_ACASO}; ninguém é surpreendido) · `caca.py deixar` (fica onde está: {_s(n, 'ele pode', 'eles podem')} investir, e aí a luta é a mesma) · "
-                 f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, Agilidade contra {T.cd(K.FUGA_BASE) + agil}: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
+                 f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, a sua Agilidade, 2d20 + {T.atr_diz(E['gente'][pid]['atributos']['Agilidade'], _soma(E, E['gente'][pid], 'fuga'))}, contra {fuga_contra(esp)}: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
     return L
 
 
@@ -634,7 +652,7 @@ def fugir(E, pid, quebra=False):
     L += [f"{x} quebra {dons.nome_jura('corpo_pedra')}." for x in quebraram]
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
-            contra = T.cd(K.FUGA_BASE) + T.passivo(_E(esp)['atributos']['Agilidade'])
+            contra = fuga_contra(esp)
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
@@ -911,9 +929,9 @@ def ver(E, pid):
                  + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
     tr = p.get('treino') or {}
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
-             f"O rastro: 2d20 + {T.bonus(p['atributos']['Percepção']) + mao(p) + talento.dom_visto(p, 'caça') + corpo.pena(p, estado.agora(E))} contra {T.cd(K.RASTRO_BASE)} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
-             f"A coleta: 2d20 + {T.bonus(p['atributos']['Força']) + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (minério, madeira) ou + {T.bonus(p['atributos']['Percepção']) + mao(p, 'coleta') + talento.dom_visto(p, 'coleta') + corpo.pena(p, estado.agora(E))} (erva) contra {T.cd(K.COLETA_BASE)}, "
-             f"mais {K.COLETA_CAT} por categoria, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−'))
+             f"O rastro: 2d20 + {T.atr_diz(p['atributos']['Percepção'], _soma(E, p, 'rastro'))} contra {T.cd(K.RASTRO_BASE)} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "
+             f"A coleta: 2d20 + {_coleta_diz(E, p)} contra {coleta_base(0)} na Comum, "
+             f"{coleta_base(1)} na Incomum e {coleta_base(2)} na Rara, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−'))
     L.append(f"`caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a {K.PROCURA_MAX}, {K.PROCURA} se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a {K.COLETA_MAX})")
     return L
 
