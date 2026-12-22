@@ -210,7 +210,7 @@ def mm6():
     lanca = all(not MM.poder(E, p, p['tradicao']) for p in mg); P = [x for x in estado.valida(E) if 'morto' not in x and 'morreu' not in x and 'morte' not in x]
     # a notícia
     E2 = mundo(1); a = next(k for k in rivais.rivais(E2) if E2['gente'][k].get('tradicao') == 'arcano'); b = next(k for k in rivais.rivais(E2) if not E2['gente'][k].get('tradicao')); na, nb = rivais._magia_diz(E2, a), rivais._magia_diz(E2, b)
-    # a peça do núcleo: quem luta pelo foco manda fazer um foco (na mesa de runas), não uma espada
+    # a peça do núcleo: quem luta pelo foco manda fazer um foco, não uma espada (o mesmo ferreiro, a mesma lei: MU3)
     import itens
     cap = next(k for k, l in E2['lugares'].items() if l['tipo'] == 'capital'); p2 = prata(E2); obras = []
     for i in range(12):
@@ -221,7 +221,7 @@ def mm6():
     ok = peca and all(x == 40 for x in n40) and all(10 <= a_ <= 16 and b_ == 4 for a_, b_ in trs.values()) and len(novos) >= 20 and 0.1 <= len(mg) / len(novos) <= 0.55 and len({p['tradicao'] for p in mg}) >= 3 and len(cl) >= 5 \
         and all(p.get('classe') for p in G) and foco and lanca and prata(E) == tot and not P and 'a magia decidiu' in na and nb == ''
     return ('MM6 OS RIVAIS', f"os 40 de cada mundo têm de {min(a_ for a_, _ in trs.values())} a {max(a_ for a_, _ in trs.values())} de magia, das quatro tradições; em 12 estações chegaram {len(novos)}: {len(mg)} de magia "
-            f"({', '.join(sorted({p['tradicao'] for p in mg}))}), {len(cl)} classes, o foco certo em uso: {sn(foco)}, podem lançar: {sn(lanca)}, a prata do mundo não mudou: {sn(prata(E) == tot)}; a notícia do mago diz \"{na.strip('; ')}\", a do guerreiro, nada: {sn(nb == '')}; o núcleo do mago vira foco, na mesa de runas ({len(obras)} de 12 obras), e a prata fecha: {sn(peca)}"
+            f"({', '.join(sorted({p['tradicao'] for p in mg}))}), {len(cl)} classes, o foco certo em uso: {sn(foco)}, podem lançar: {sn(lanca)}, a prata do mundo não mudou: {sn(prata(E) == tot)}; a notícia do mago diz \"{na.strip('; ')}\", a do guerreiro, nada: {sn(nb == '')}; o núcleo do mago vira foco ({len(obras)} de 12 obras), e a prata fecha: {sn(peca)}"
             + (f' · {P[0]}' if P else ''), ok)
 
 
@@ -280,8 +280,9 @@ def _entra(E):
 
 
 def _bom(d, cheio=True):
-    r = d['rar']
-    return (d['puro'] and not d['P'] and d['prata'] and 70 <= d['truque'] <= 85 and 17 <= d['luta'] <= 23 and 'não roda duas vezes' in d['duas'] and not d['sem_cura'] and d['noticia'] and d['mesma'] and d['conhecidos'] and d['jog'] and d['mesa'] <= 2500
+    """o que a Maré tem de deixar; `cheio`: o save (as metas todas, e as faixas do contrato); sem ele, um mundo só de prova, com a folga por mundo da MM2"""
+    r = d['rar']; lo, hi = (17, 23) if cheio else (15.5, 25)
+    return (d['puro'] and not d['P'] and d['prata'] and (70 if cheio else 66) <= d['truque'] <= (85 if cheio else 88) and lo <= d['luta'] <= hi and 'não roda duas vezes' in d['duas'] and not d['sem_cura'] and d['noticia'] and d['mesma'] and d['conhecidos'] and d['jog'] and d['mesa'] <= 2500
             and (not cheio or (d['nomes'] >= 55 and d['topo'] <= 8 and 15 <= r['sem'] <= 30 and 40 <= r['Comum'] <= 60 and 15 <= r['Incomum'] <= 28 and 4 <= r['Rara'] <= 12 and 0.4 <= r['Épica'] <= 3)))
 
 
@@ -311,25 +312,28 @@ def mm8():
 
 # ---------- MM9 O GANCHO DAS ARTES ----------
 def mm9():
-    import habilidade, talento, tabelas_habilidades as H
-    vazio = not mare.artes_do_catalogo(); antes = dict(H.HABILIDADES); E = mundo(1); sem = [k for k, p in _vivos(E) if mare.arte(E, k, p)]
-    molde = next(h for h in H.HABILIDADES.values() if h.get('campo') == 'batalhar' and h.get('tipo') == 'ativa' and not h.get('arte')) if any(h.get('tipo') == 'ativa' for h in H.HABILIDADES.values()) else next(h for h in H.HABILIDADES.values() if h.get('campo') == 'batalhar')
+    import talento, tabelas_habilidades as H
+    vazio = not mare.artes_do_catalogo(); antes = dict(H.HABILIDADES); sem = [k for k, p in _vivos(mundo(1)) if mare.arte_de(p)] if vazio else []
+    dada = rv = torto = luta = 0; P = []
     try:
-        for c in ('fio', 'haste', 'peso', 'tiro'):          # um catálogo de prova: uma Arte pequena e uma grande em cada caminho de arma
-            for porte in ('pequena', 'grande'): H.HABILIDADES[f'arte_prova_{c}_{porte}'] = dict(molde, nome=f'a Arte de prova do {c}', caminho=c, origens=('Me', 'Li', 'Lv'), arte=True, porte=porte)
-        dada = 0; rv = 0; torto = 0; P = []; luta = []
+        if vazio:                                           # um catálogo de prova: uma Arte pequena e uma grande em cada caminho de arma
+            molde = next(h for h in H.HABILIDADES.values() if h.get('campo') == 'batalhar' and 'Me' in (h.get('origens') or ()))
+            for c in ('fio', 'haste', 'peso', 'tiro'):
+                for porte in ('pequena', 'grande'): H.HABILIDADES[f'arte_prova_{c}_{porte}'] = dict(molde, nome=f'a Arte de prova do {c}', caminho=c, origens=('Me', 'Li', 'Lv'), arte=True, porte=porte)
         for s in range(1, 7):
-            E = mundo(s); c0 = mare.conta(E)['luta']; G = [(k, p) for k, p in _vivos(E) if p.get('rival') and not p.get('tradicao') and not mare.arte_de(p)]; rv += len(G)
+            E = mundo(s)
             for k, p in _vivos(E):
-                ef = mare.arte(E, k, p)
-                if not ef: continue
-                a = ef[0][4]['chave']; dada += 1; torto += not p.get('rival') or bool(p.get('tradicao')) or talento.mao_no(p, H.HABILIDADES[a]['caminho']) < W.ARTE_MAO[H.HABILIDADES[a]['porte']]
-                estado.aplica(E, 'gera', ef, texto='prova')
-            P += estado.valida(E); luta.append(mare.conta(E)['luta'] - c0)
+                if vazio:
+                    ef = mare.arte(E, k, p)
+                    if ef: estado.aplica(E, 'gera', ef, texto='prova'); p = E['gente'][k]
+                rv += bool(p.get('rival') and not p.get('tradicao')); As = [a for a in mare.arte_de(p) if (p['habilidades'][a] or {}).get('origem') != 'arvore']
+                if not As: continue
+                dada += 1; luta += mare.sabe_luta(p); torto += not p.get('rival') or bool(p.get('tradicao')) or any(talento.mao_no(p, H.HABILIDADES[a]['caminho']) < W.ARTE_MAO.get(H.HABILIDADES[a].get('porte'), 6) for a in As)
+            P += estado.valida(E)
     finally: H.HABILIDADES.clear(); H.HABILIDADES.update(antes)
-    ok = (not sem if vazio else True) and dada and not torto and not P and sum(luta) >= dada - len(luta) and pc(dada, rv) <= 100 * W.ARTE_FRACAO * 2
-    return ('MM9 O GANCHO DAS ARTES', f"o catálogo de hoje {'não tem Arte, e ninguém ganha nenhuma: ' + sn(not sem) if vazio else 'já tem Artes'}; com oito de prova, em 6 mundos {dada} de {rv} rivais de arma sabem uma ({pc(dada, rv):.0f}%), fora da mão que ela pede: {torto}; "
-            f"contam como magia de luta: {sn(sum(luta) >= dada - len(luta))}; o estado inteiro: {sn(not P)}{' (' + P[0] + ')' if P else ''}", bool(ok))
+    fr = 100 * W.ARTE_FRACAO; ok = not sem and dada and not torto and not P and luta == dada and fr / 3 <= pc(dada, rv) <= 2 * fr
+    return ('MM9 O GANCHO DAS ARTES', (f'o catálogo de hoje não tem Arte, e ninguém sabe nenhuma: {sn(not sem)}; com oito de prova, ' if vazio else f'o catálogo tem {len(mare.artes_do_catalogo())} Artes: ') + f"em 6 mundos {dada} de {rv} rivais de arma sabem uma ({pc(dada, rv):.0f}%; "
+            f"a conta: {fr:.0f}%), fora da mão que ela pede: {torto}; contam como magia de luta: {sn(luta == dada)}; o estado inteiro: {sn(not P)}{' (' + P[0] + ')' if P else ''}", bool(ok))
 
 
 def provas(n=300):

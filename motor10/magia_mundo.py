@@ -833,12 +833,13 @@ def mesa(E):
     for k, q in quem[:W.MESA_MAGIA['quem']]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
         fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = W.MESA_MAGIA['feiticos']
         L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + f" · ensina a {M.SALARIO[q.get('grau_oficio', 'diarista')]} de prata por bloco"
-                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs else '') + (' · trata ferida' if trata(q) else ''))
+                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (' · trata ferida' if trata(q) else ''))
     if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabem magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
-    so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]
-    if so:
+    so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]; vistos = all(q.get('papel') for k, q in aqui if q.get('feiticos') and not luta(q))
+    if so:                                                  # (quem tem papel já sai na lista "Quem está aqui" com o truque que sabe: gente.apresenta; não se repete)
         n = W.MESA_MAGIA['truque']
-        L.append(f"- um truque da casa ({W.SERVICO['truque']} de prata a vez; quem sabe ensina em {W.ESTUDO[0]} blocos, ao salário dele): " + ', '.join(f"{a} ({' e '.join(_nf(f) for f in fs)})" for a, fs in so[:n]) + (f' e mais {len(so) - n}' if len(so) > n else ''))
+        L.append(f"- um truque da casa ({W.SERVICO['truque']} de prata a vez; quem sabe ensina em {W.ESTUDO[0]} blocos, ao salário dele): " + (f"{len(so)} daqui sabem (quem e qual: \"Quem está aqui\")" if vistos and len(so) > 1 else
+                 ', '.join(f"{a} ({' e '.join(_nf(f) for f in fs)})" for a, fs in so[:n]) + (f' e mais {len(so) - n}' if len(so) > n else '')))
     ts = [q['nome'] for k, q in aqui if not luta(q) and trata(q)]
     if ts: L.append(f"- {', '.join(ts)}: trata ferida ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia)")
     if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")

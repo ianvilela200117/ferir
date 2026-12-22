@@ -30,13 +30,13 @@ no lugar de povo colado no ermo. A lista de feitiços de cada um sai da semente 
 3; de Treinado, 3 a 5; de Mestre, 4 a 5; de Lendário, 5 a 6). O sacerdote tem voto, o druida tem laço, a bruxa tem dívida.
 
 NN.4 **A poção de cura.** Em todo lugar de povo. A botica da vila faz a Comum; a das cidades e a da capital, também a Incomum. Onde não há botica, a curandeira a faz na panela: a prateleira
-da aldeia guarda de 2 a 4, e a primeira volta em 1 a 10 dias se alguém leva todas. O preço é o do estoque (a Comum vale 6 de tabela). A de Mana também se repõe, onde há botica. Na MESA, as
+da aldeia guarda de 2 a 4, e a repõe devagar: se alguém leva todas, a primeira volta em 1 a 10 dias, e duas em até sete semanas (medido). O preço é o do estoque (a Comum vale 6 de tabela). A de Mana também se repõe, onde há botica. Na MESA, as
 poções da mesma categoria com o mesmo tanto e o mesmo preço saem numa linha só ("antídoto, poção de Mana Comum (de cada)").
 
 NN.5 **Os rivais.** Dos 37 que não são Lenda, doze seguem uma das quatro tradições (três de cada), com o foco dela. De quem chega a cada estação, 3 em 10, e o novato já entra com
-classe. O núcleo de quem luta pelo foco vira um foco, na mesa de runas da capital (a chance pela mão do
-encantador: 40% com a de Treinado), e não uma espada. A notícia diz a magia quando ela decidiu ("mata o ogro no Brejo do Ferro; a magia decidiu (lança de fogo)"). O rival de arma sabe uma Arte 12 vezes em 100 (a pequena com a mão de Treinado, a grande com a de Mestre), quando o
-catálogo de habilidades a tem (`arte=True`).
+classe. O núcleo de quem luta pelo foco vira um foco, e não uma espada, pelo mesmo ferreiro da capital e pela mesma conta (24.3). A notícia diz a magia quando
+ela decidiu ("mata o ogro no Brejo do Ferro; a magia decidiu (lança de fogo)"). O rival de arma sabe uma Arte 12 vezes em 100 (a pequena com a mão de Treinado, a grande com a de Mestre),
+quando o catálogo de habilidades a tem (`arte=True`).
 
 NN.6 **As classes da gente.** A raridade sai da mão e da sorte (`tabelas_classes.GENTE`); a classe, pela semente, entre TODAS as da raridade que servem à pessoa (a do caminho do papel pesa 4, a
 do segundo caminho da mão 1), e a que já tem muita gente viva pesa menos (dividida pelo quadrado de um mais quantos a têm). As VARIANTES do molde (37: `C:caminho:N` e `I:caminho:N`) são

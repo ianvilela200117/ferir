@@ -115,7 +115,7 @@ def escolhe(E, pid):
     if nuc:                                                 # a peça do núcleo: só quem tem a prata da obra a manda fazer (senão, junta antes)
         import mercado, itens
         cat = E['itens']['itens'][nuc]['cat']; custo = int(mercado.valor(itens.item('arma', cat, familia='espada')) * R.RIVAL['forja_paga'])
-        if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo {'à mesa de runas' if p.get('tradicao') and any(it.get('uso') == 'foco' for it in pecas_em_uso(E, pid)) else 'ao ferreiro'} da capital")
+        if p['moedas'] >= custo * R.RIVAL['forja_sinal']: return _marca_plano(E, [pid], dict(o_que='forja', alvo=nuc, ate=hoje + 3 ** cat), f"{p['nome']} leva o núcleo ao ferreiro da capital")
     perto = regiao.saltos(E, regiao_lugar(E, p['lugar'])); op = []; longe = R.RIVAL['longe'][faixa(p)]
     for mid, m in missoes.abertas(E).items():                # as missões do quadro, ao alcance (a que já não tem alvo, ninguém toma)
         if perto.get(m['onde'], 99) > longe or m['tipo'] in ('entrega', 'escolta'): continue
@@ -449,17 +449,17 @@ def _r_chefe(E, pid, ids, pl):
 
 def _r_forja(E, pid, ids, pl):
     """a peça do núcleo, pelo melhor ferreiro da capital: a chance pela maestria dele; inteira, a peça nasce na categoria do núcleo; por pouco, uma abaixo; senão, o núcleo se perde.
-    (A etapa do Dia 310) Quem luta pelo foco manda fazer um foco, não uma espada: na mesa de runas, pelo encantador da capital, com a chance fixa da mão dele (a Lei do Valor é da forja)."""
+    (A etapa do Dia 310) Quem luta pelo foco manda fazer um foco, não uma espada: o mesmo ferreiro, a mesma lei, a mesma paga."""
     import itens, mercado, noticias
     p = E['gente'][pid]; nu = E['itens']['itens'].get(pl['alvo'])
     if not nu or nu.get('dono') != pid: return
     cap = next((k for k, l in E['lugares'].items() if l.get('tipo') == 'capital'), p['lugar'])
-    foco = next((it for it in pecas_em_uso(E, pid) if it.get('uso') == 'foco' and it.get('tipo') == 'foco'), None) if p.get('tradicao') else None; oficio_, papel = ('encanto', 'encantador') if foco else ('forja', 'ferreiro')
-    ferr = max((k for k, q in E['gente'].items() if q.get('papel') == papel and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get(oficio_, 0), default=None)
-    ma = (E['gente'][ferr].get('maestria') or {}).get(oficio_, 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
+    foco = next((it for it in pecas_em_uso(E, pid) if it.get('uso') == 'foco' and it.get('tipo') == 'foco'), None) if p.get('tradicao') else None
+    ferr = max((k for k, q in E['gente'].items() if q.get('papel') == 'ferreiro' and q['estado'] == 'vivo' and q['lugar'] == cap), key=lambda k: (E['gente'][k].get('maestria') or {}).get('forja', 0), default=None)
+    ma = (E['gente'][ferr].get('maestria') or {}).get('forja', 4) if ferr else 4; ch = R.RIVAL['forja_chance'].get(ma, 0.25) * (0.75 ** max(0, nu['cat'] - 3))      # cada categoria acima do Épico, mais difícil
     rs = estado.sorte(E, f"rival|forja|{pid}|{pl['alvo']}"); cat = nu['cat']
     import pecas
-    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) and not foco else None      # (fase 5a, 4.7) A OBRA PELA LEI: os quatro dados e a soma do ferreiro, a faixa (sai a chance fixa)
+    lei = pecas.obra(E, ferr, cat, cap, rs) if pecas.vale(E) else None      # (fase 5a, 4.7) A OBRA PELA LEI: os quatro dados e a soma do ferreiro, a faixa (sai a chance fixa)
     x = rs.random() if lei is None else None
     usa = next((it for it in pecas_em_uso(E, pid) if it['tipo'] in ('arma', 'foco')), None)
     novo_cat = (cat if x < ch else cat - 1 if x < ch + 0.25 else None) if lei is None else lei['cat']
@@ -467,7 +467,7 @@ def _r_forja(E, pid, ids, pl):
     if novo_cat is not None:
         kw = dict(familia=usa.get('familia')) if usa and usa['tipo'] == 'arma' else dict(familia='espada')
         it = itens.item('arma', novo_cat, f"{(usa or {}).get('familia', 'espada').capitalize()} de {p['nome']}", dono=pid, historia=[f"Dia {E['relogio']['dia']}: forjada na capital com um núcleo, para {p['nome']}"], **kw)
-        if foco: it = itens.item('foco', novo_cat, f"{(foco.get('forma') or 'foco').capitalize()} de {p['nome']}", dono=pid, forma=foco.get('forma'), historia=[f"Dia {E['relogio']['dia']}: feito na mesa de runas da capital com um núcleo, para {p['nome']}"])
+        if foco: it = itens.item('foco', novo_cat, f"{(foco.get('forma') or 'foco').capitalize()} de {p['nome']}", dono=pid, forma=foco.get('forma'), historia=[f"Dia {E['relogio']['dia']}: forjado na capital com um núcleo, para {p['nome']}"])
         if lei is not None:                                  # a faixa: os efeitos por escolher (o mundo escolhe sozinho, abaixo), os cheios, o teto; a peça tosca
             it['teto_efeitos'] = lei['teto']
             if lei['livres']: it['efeitos_livres'] = lei['livres']
@@ -477,9 +477,9 @@ def _r_forja(E, pid, ids, pl):
         paga = int(min(p['moedas'], mercado.valor(itens.item('arma', nu['cat'], familia='espada')) * R.RIVAL['forja_paga'])); s0 = E['itens']['seq']
         ef += [['item', 'nasce', it]] + [['item', x['id'], 'uso', 'poe', None] for x in pecas_em_uso(E, pid) if x.get('uso') == ('foco' if foco else 'arma')] + [['item', f"i{s0 + 1:04d}", 'uso', 'poe', 'foco' if foco else 'arma']]
         if paga and ferr: ef += [['pessoa', pid, 'moedas', 'soma', -paga], ['pessoa', ferr, 'moedas', 'soma', paga]]
-        txt = f"o {papel} da capital {'faz' if foco else 'forja'} para {p['nome']} {'um foco' if foco else 'uma peça'} {T.CATS[novo_cat]}"
+        txt = f"o ferreiro da capital forja para {p['nome']} {'um foco' if foco else 'uma peça'} {T.CATS[novo_cat]}"
         if novo_cat >= 4: ef += [['mundo', 'janela', 'junta', dict(dia=E['relogio']['dia'], texto=f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}")]] + noticias.nova(E, cap, f"Nasce uma peça {T.CATS[novo_cat]}: {it['nome']}, de {p['nome']}", 3, ('janela', 'peça'), janela=True)
-    else: txt = f"o núcleo de {p['nome']} se perde {'na mesa de runas' if foco else 'na forja'}"
+    else: txt = f"o núcleo de {p['nome']} se perde na forja"
     estado.aplica(E, 'rival', ef, onde=cap, quem=[pid] + ([ferr] if ferr else []), texto=txt)
     if lei is not None and novo_cat is not None and lei['livres']:      # (fase 5a, 5.7) o mundo escolhe sozinho: pelo papel do dono, senão pelo jeito do ferreiro
         import oficio; oficio.escolhe_sozinho(E, f"i{s0 + 1:04d}", quem=ferr)
