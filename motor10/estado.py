@@ -506,6 +506,10 @@ def _lugar_erro(E, raiz, sub, val):
     if raiz == 'alvo_pecas':                               # o alvo de peças da loja (mercado.py): {categoria: quantas peças ela quer ter na prateleira}
         d = {sub: val} if sub else val
         return None if isinstance(d, dict) and all(isinstance(k, str) and k.isdigit() and int(k) < len(T.CATS) and _int(v) and v >= 0 for k, v in d.items()) else 'o alvo de peças da loja é {categoria ("0", Comum, em diante): quantas peças ela quer ter na prateleira, de zero para cima}'
+    if raiz == 'balcao':                                    # o balcão da loja (a etapa do Dia 310; mercado.balcao): quantos lugares as peças compradas ocupam, e desde que dia conta
+        if val is None and not sub: return None
+        d = {'n': 0, 'dia': 1, sub: val} if sub else val if isinstance(val, dict) else None
+        return None if d and set(d) == {'n', 'dia'} and _int(d['n']) and d['n'] >= 0 and _int(d['dia']) and d['dia'] >= 1 else 'o balcão da loja é {n: os lugares ocupados (inteiro, de zero para cima), dia: o dia de que se conta}, ou nada'
     if raiz == 'covil':                                     # o covil (etapa da magia, frente das criaturas): um registro livre; não guarda prata (o tesouro é o estoque do ermo)
         d = {sub: val} if sub else val
         if d is None: return None
@@ -2584,7 +2588,7 @@ def valida(E):
             for b, q in (l.get(teto) or {}).items():
                 e = _conta_erro(teto, b, q)
                 if e: P.append(f'{n}: {e}')
-        for campo in ('pop', 'oficina', 'preparo', 'longe', 'perigo', 'vizinhos', 'produz', 'alvo_pecas', 'botica', 'runas', 'santuario', 'maldito', 'covil') + CAMPOS_4B:
+        for campo in ('pop', 'oficina', 'preparo', 'longe', 'perigo', 'vizinhos', 'produz', 'alvo_pecas', 'balcao', 'botica', 'runas', 'santuario', 'maldito', 'covil') + CAMPOS_4B:
             if campo in l:
                 e = _lugar_erro(E, campo, None, l[campo])
                 if e: P.append(f'{n}: "{campo}" errado ({json.dumps(l[campo], ensure_ascii=False)[:60]}): {e}')
@@ -2750,8 +2754,8 @@ if __name__ == '__main__':
         if isinstance(l.get('produz'), dict) and l['produz']: print('  produz por dia (antes de o preço e a estação mexerem): ' + conta(l['produz'], nome=bem))
         if isinstance(l.get('bichos'), dict) or isinstance(l.get('teto'), dict): print('  SÓ O MESTRE, os bichos (há/cabem): ' + conta(l.get('bichos') or {}, l.get('teto') or {}))
         if isinstance(l.get('coleta'), dict) or isinstance(l.get('coleta_teto'), dict): print('  SÓ O MESTRE, a matéria para tirar (há/cabe): ' + conta(l.get('coleta') or {}, l.get('coleta_teto') or {}, nome=bem))
-        if isinstance(l.get('alvo_pecas'), dict) and l['alvo_pecas']: print('  a loja quer ter na prateleira: ' + ' · '.join(f"{tantos(v, 'peça ' + FEM[int(k)], 'peças ' + (FEM[int(k)][:-1] + 'ns' if FEM[int(k)].endswith('m') else FEM[int(k)] + 's'))}" for k, v in sorted(l['alvo_pecas'].items()) if k.isdigit() and int(k) < len(FEM)) + ' (acima disso, paga menos)')
-        outros = {k: v for k, v in l.items() if k not in ('nome', 'em', 'tipo', 'habitat', 'perigo', 'longe', 'pop', 'cama', 'oficina', 'sobre', 'vizinhos', 'preparo', 'estoque', 'produz', 'bichos', 'teto', 'coleta', 'coleta_teto', 'alvo_pecas')}
+        if isinstance(l.get('alvo_pecas'), dict) and l['alvo_pecas']: print('  a loja abriu com, na prateleira: ' + ' · '.join(f"{tantos(v, 'peça ' + FEM[int(k)], 'peças ' + (FEM[int(k)][:-1] + 'ns' if FEM[int(k)].endswith('m') else FEM[int(k)] + 's'))}" for k, v in sorted(l['alvo_pecas'].items()) if k.isdigit() and int(k) < len(FEM)) + ' (acima disso, paga menos)')
+        outros = {k: v for k, v in l.items() if k not in ('nome', 'em', 'tipo', 'habitat', 'perigo', 'longe', 'pop', 'cama', 'oficina', 'sobre', 'vizinhos', 'preparo', 'estoque', 'produz', 'bichos', 'teto', 'coleta', 'coleta_teto', 'alvo_pecas', 'balcao')}
         if outros: print('  e mais: ' + ' · '.join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in outros.items()))
         for i, it in E['itens']['itens'].items():
             if it.get('onde') == a[1]: print(f"  {i} {rotulo(it)}" + ((' · NO CHÃO, junto de um corpo (quem fica com ela é decisão de cena)' if de_morto(it) else ' · NO CHÃO, de quem achar') if it.get('solto') else ' · na prateleira'))

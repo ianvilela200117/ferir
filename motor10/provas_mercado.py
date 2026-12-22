@@ -28,10 +28,15 @@ MINA_DIAS = (5, 30)         # as duas janelas: os 5 primeiros dias, e daí ao Di
 MINA_COMECO = (6, 12)       # nos 5 primeiros dias, o que a forja rende ao ferreiro de começo, em prata por dia: em média no máximo 6 (uma diária e meia), e no pior caso no máximo 12
 MINA_DEPOIS = 4             # do Dia 6 ao 30, em média no máximo 4 por dia (uma diária)
 MINA_SEMENTES = 30          # em pelo menos tantas vilas de teste, de sementes diferentes
+# a mão melhor enchendo uma loja nova (a etapa do Dia 310: com a forja de quatro partes ela rendia 35 e 61 por dia; na forja velha, 10 e 10): rende mais do que o soldo do ferreiro do senhor
+# (18 por dia), e nunca o triplo dele; e depois dos 5 dias não é renda. Humano e anão (o povo do metal)
+MINA_SOLDO = 18
+MINA_MAO = {4: 27, 6: 36}   # nos 5 primeiros dias, em média: o Treinado, até uma vez e meia o soldo; o Mestre, até o dobro
 # a feira rara (a etapa do Dia 310: o jogador pediu a matéria Rara à venda, pouca e cara; o contrato é o projeto/etapa_310/DESENHO.md, seção 5):
 FEIRA_METAL = dict(capital=(8, 12), cidade=(3, 5))      # o estoque médio de metal Raro num ano, sem ninguém comprar
 FEIRA_PRECO = (160, 260)    # e o preço médio dele, em prata (a base é 108)
-FEIRA_TRES = 432            # três de metal Raro (uma espada) custam mais do que a loja paga ao Leigo pela espada Rara: comprar para forjar arma e vender não paga
+FEIRA_TRES = 432            # três de metal Raro (uma espada) custam mais do que a loja paga ao Leigo pela espada Rara (432: os 40%): comprar para forjar arma e vender não paga
+FEIRA_PACIENTE = 20         # e o que só faz a peça quando o balcão paga bem (espera semanas entre uma e outra) nunca passa disto: o jornal do mestre
 FEIRA_MINA = 6              # quem compra Rara na capital, forja o que mais rende e vende ali mesmo ganha em 120 dias, em média, no máximo isto por dia (o jornal do oficial são 12), em qualquer mão de comércio
 
 
@@ -233,24 +238,25 @@ def _gasta_e_quebrada(n):
         certo = certo and iid in mercado.prateleira(E, 'vila') and L()[iid]['dono'] is None and L()[iid]['onde'] == 'vila' and mercado.preco_peca(L()[iid]) == vale[nome] and prata(E) == p0 and inteiro(E)
     certo = (certo and vale['nova'] == tabela == 1080 and vale['gasta'] == tabela - conserto == 756 and vale['quebrada'] == round(tabela * C.SUCATA) == 108 and vale['sob'] == C.preco_peca(1) == 180
              and pagou == {k: math.floor(round(C.PAGA_PECA * v, 6)) for k, v in vale.items()}        # a loja paga a parte dela nas PEÇAS (tabelas_mercado.PAGA_PECA) sobre o valor de cada uma
-             and pagou == dict(nova=360, gasta=252, quebrada=36, sob=60))                             # O NÚMERO ESCRITO: a loja paga um terço pelas peças a um Leigo (eram 40%: a conta que o jogador mandou fechar, refeita na forja de quatro partes). Com outro número na tabela, esta linha falha
-    return ('A PEÇA GASTA E A QUEBRADA: peça gasta vale menos que nova; peça quebrada vale sucata; pelas peças a loja paga um terço a um Leigo (360, 252, 36 e 60 pela espada Rara)',
+             and pagou == dict(nova=432, gasta=302, quebrada=43, sob=72))                             # A DECISÃO DO JOGADOR, ESCRITA: a loja paga 40% pelas peças a um Leigo. Com outro número na tabela, esta linha falha
+    return ('A PEÇA GASTA E A QUEBRADA: peça gasta vale menos que nova; peça quebrada vale sucata; pelas peças a loja paga 40% a um Leigo (432, 302, 43 e 72 pela espada Rara)',
             f"uma espada Rara: nova (30/30) vale {_m(vale['nova'])}; gasta (15/30), {vale['gasta']} (o preço menos os {conserto} do conserto que ela pede); quebrada (0/30), {vale['quebrada']} (a sucata: {pc(C.SUCATA)}); "
             f"sob medida para outro, {vale['sob']} (uma categoria abaixo); a loja pagou a um Leigo {pagou['nova']}, {pagou['gasta']}, {pagou['quebrada']} e {pagou['sob']}, e cada uma foi para a prateleira pelo valor dela; a prata fecha", certo)
 
 
 # ---------- as provas que o contrato não lista, mas o módulo deve ----------
 def _pelo_que_cobre(n):
-    """a armadura vale pelo que cobre (o preço de tabela é o da que cobre tronco, braços e pernas), e a loja farta conta por material, não por recorte"""
+    """a armadura vale pelo que cobre (o preço de tabela é o da que cobre tronco, braços e pernas), e a peça repetida conta por material, não por recorte"""
     E = vila(prata=50); pecas = [('o corpo inteiro (tronco, braços e pernas)', None), ('só o tronco', ['tronco']), ('o elmo', ['cabeça']), ('só os braços', ['braços']), ('o corpo e a cabeça', ['cabeça', 'tronco', 'braços', 'pernas'])]
     estado.aplica(E, 'gera', [['item', 'nasce', item('armadura', 1, material='placa', cobre=c, dono='eu')] for _, c in pecas] + [['item', 'nasce', item('armadura', 1, material='placa', cobre=['pernas'], dono='eu')]], texto='as placas de prova')
     ids = [i for i, it in E['itens']['itens'].items() if it.get('dono') == 'eu' and it.get('material') == 'placa']; L = E['itens']['itens']; vale = [mercado.preco_peca(L[i]) for i in ids[:5]]; p0 = prata(E)
-    conserto = [O_.conserto_pago(1, 10, M.peso_da_peca('armadura', c)) for _, c in pecas]; pagou = [mercado.vender_peca(E, 'eu', i)['prata'] for i in ids]      # a loja não tinha placa nenhuma: as seis são "iguais" entre si
-    cheio = [math.floor(round(C.PAGA_PECA * v * C.FARTA ** (k + k), 6)) for k, v in enumerate(vale + [mercado.preco_peca(L[ids[5]])])]       # a k-ésima acha k placas iguais e k peças Incomuns acima do alvo da loja
-    return ('A ARMADURA VALE PELO QUE COBRE: o preço de tabela é o da armadura de tronco, braços e pernas; a que cobre menos vale a proporção (o elmo, um quarto), no preço e no conserto; e a loja farta conta por material, não por recorte',
+    conserto = [O_.conserto_pago(1, 10, M.peso_da_peca('armadura', c)) for _, c in pecas]; pagou = []; nega = [recusa(lambda: pagou.append(mercado.vender_peca(E, 'eu', i)['prata'])) for i in ids]      # a loja não tinha placa nenhuma: as seis são "iguais" entre si (e a que não vale mais uma moeda, ela recusa)
+    cheio = [math.floor(round(C.PAGA_PECA * v * C.FARTA ** k * C.BALCAO ** (2 * k), 6)) for k, v in enumerate(vale + [mercado.preco_peca(L[ids[5]])])]       # a k-ésima acha k placas iguais na prateleira e 2k lugares ocupados do balcão (a Incomum ocupa 2)
+    cheio = [x for x in cheio if x >= 1]; certa = [bool(x) for x in nega] == [False] * len(cheio) + [True] * (len(ids) - len(cheio)) and len(cheio) >= 4
+    return ('A ARMADURA VALE PELO QUE COBRE: o preço de tabela é o da armadura de tronco, braços e pernas; a que cobre menos vale a proporção (o elmo, um quarto), no preço e no conserto; e a peça repetida conta por material, não por recorte',
             'placa Incomum (tabela 180): ' + '; '.join(f'{nome}, {v}' for (nome, _), v in zip(pecas, vale)) + f"; consertar 10 pontos de cada: {', '.join(map(str, conserto))} de prata; "
-            f"vendidas uma atrás da outra, a loja pagou {', '.join(map(str, pagou))} (cada recorte conta como mais uma placa igual, e como mais uma peça Incomum acima do alvo da loja: 20% a menos por cada uma das duas contas); a prata fecha",
-            vale == [180, 90, 45, 45, 225] and conserto == [36, 18, 9, 9, 45] and pagou == cheio and pagou[0] == math.floor(round(C.PAGA_PECA * 180, 6)) and pagou[1] < C.PAGA_PECA * 90 and prata(E) == p0 and inteiro(E))
+            f"vendidas uma atrás da outra, a loja pagou {', '.join(map(str, pagou))}{' e recusou o resto, que já não valia uma moeda' if len(pagou) < len(ids) else ''} (cada recorte conta como mais uma placa igual, 20% a menos, e ocupa dois lugares do balcão, 30% a menos por cada um); a prata fecha",
+            vale == [180, 90, 45, 45, 225] and conserto == [36, 18, 9, 9, 45] and pagou == cheio and certa and pagou[0] == math.floor(round(C.PAGA_PECA * 180, 6)) and pagou[1] < C.PAGA_PECA * 90 and prata(E) == p0 and inteiro(E))
 
 
 def _pela_materia(n):
@@ -296,32 +302,45 @@ def _pecas_do_livro(n):
             + f"; a peça caída no chão não entra na prateleira: {'sim' if fora_da_loja else 'NÃO'}; estado {'intacto' if igual else 'MUDOU'}; a prata fecha", todas and comprou and vendeu and fora_da_loja and len(rec) == len(casos) and igual and prata(E) == p0 and 1 - v['prata'] / c['prata'] >= PERDE)
 
 
-def _loja_farta(n):
-    """a loja paga menos pela peça que já tem na prateleira, e menos por toda peça de uma categoria de que a prateleira já passou do alvo: forjar para a loja sem parar não é mina"""
-    E = vila(prata=50); n_ad = 14; L = lambda: E['itens']['itens']; alvo = mercado.alvo_pecas(E, 'vila'); nasce = lambda q, **k: ['item', 'nasce', item(*q, dono='eu', **k)]
-    na_loja = lambda X, cat: sum(1 for it in mercado.prateleira(X, 'vila').values() if it['cat'] == cat); no_alvo = all(na_loja(E, c) == q for c, q in alvo.items()) and bool(alvo)
-    estado.aplica(E, 'gera', [nasce(('arma', 0), familia='adaga') for _ in range(n_ad)] + [nasce(('arma', 0), familia='malho'), nasce(('arma', 1), familia='arco'), nasce(('arma', 1), familia='machado')], texto='as peças de prova')
-    meu = lambda fam, cat=0: [i for i, it in L().items() if it.get('dono') == 'eu' and it.get('familia') == fam and it['cat'] == cat]; ids = meu('adaga'); malho = meu('malho')[0]; arco = meu('arco', 1)[0]; machado = meu('machado', 1)[0]
-    p0 = prata(E); ja = mercado.iguais(E, 'vila', L()[ids[0]]); metal = mercado.custa(E, 'vila', 'metal:0', 1); pagou = []; rec = 0; v_ad = mercado.valor(L()[ids[0]]); v_malho = mercado.valor(L()[malho])
+def _o_balcao(n):
+    """O BALCÃO (a etapa do Dia 310): a loja paga menos pela peça que já tem, e menos por TODA peça depois das que comprou há pouco; a primeira sai inteira sempre, com a prateleira cheia de peça
+    alheia ou não; o tempo desocupa o balcão; e a mesa diz tudo antes da venda"""
+    dose = lambda k, v, ig: math.floor(round(C.PAGA_PECA * v * C.FARTA ** ig * C.BALCAO ** k, 6)); R = {}; n_ad = 14; nasce = lambda q, **k: ['item', 'nasce', item(*q, **{'dono': 'eu', **k})]
+    E = vila(prata=50); L = lambda: E['itens']['itens']; meu = lambda fam, cat=0: [i for i, it in L().items() if it.get('dono') == 'eu' and it.get('familia') == fam and it['cat'] == cat]
+    estado.aplica(E, 'gera', [nasce(('arma', 0), familia='adaga') for _ in range(n_ad)] + [nasce(('arma', 0), familia='malho'), nasce(('arma', 1), familia='arco')], texto='as peças de prova'); ids = meu('adaga')
+    p0 = prata(E); ja = mercado.iguais(E, 'vila', L()[ids[0]]); metal = mercado.custa(E, 'vila', 'metal:0', 1); v_ad = mercado.valor(L()[ids[0]]); pagou = []; rec = []; t1 = ''
     for i in ids:
-        r = recusa(lambda: pagou.append(mercado.vender_peca(E, 'eu', i)['prata'])); rec += bool(r)
-    cheio = math.floor(round(C.PAGA_PECA * v_ad, 6)); espera = [math.floor(round(C.PAGA_PECA * v_ad * C.FARTA ** ((ja + k) + k), 6)) for k in range(n_ad)]; espera = [x for x in espera if x >= 1]     # a k-ésima acha ja + k iguais, e k peças Comuns acima do alvo
-    vendidas = len(pagou); outro = mercado.vender_peca(E, 'eu', malho)['prata']; outro_cheio = math.floor(round(C.PAGA_PECA * v_malho, 6)); outro_espera = math.floor(round(C.PAGA_PECA * v_malho * C.FARTA ** vendidas, 6))
-    inc = [mercado.vender_peca(E, 'eu', arco)['prata'], mercado.vender_peca(E, 'eu', machado)['prata']]; inc_cheio = math.floor(round(C.PAGA_PECA * C.preco_peca(1), 6))     # a outra categoria tem o alvo dela: a primeira peça Incomum sai inteira; a segunda acha uma acima do alvo
-    pede = {mercado.preco_peca(it) for it in mercado.prateleira(E, 'vila').values() if it.get('familia') == 'adaga'}
-    compensa = sum(1 for x in pagou if x > metal)
-    # quem compra da prateleira abre espaço de novo: o que a loja pagaria por uma alabarda, antes e depois de o personagem comprar de volta uma adaga
-    estado.aplica(E, 'gera', [nasce(('arma', 0), familia='alabarda'), ['pessoa', 'eu', 'moedas', 'soma', 50]], texto='mais uma peça de prova, e prata para comprar'); p1 = prata(E); alab = meu('alabarda')[0]
-    antes = mercado.paga_peca(E, 'eu', L()[alab]); sobra0 = mercado.sobra(E, 'vila', L()[alab]); mercado.comprar_peca(E, 'eu', ids[0]); depois = mercado.paga_peca(E, 'eu', L()[alab]); sobra1 = mercado.sobra(E, 'vila', L()[alab])
-    torto = [recusa(lambda ef=ef: estado.aplica(E, 'mestre', [ef], texto='o alvo torto')) for ef in (['lugar', 'vila', 'alvo_pecas.0', 'poe', -1], ['lugar', 'vila', 'alvo_pecas', 'poe', {'9': 2}], ['lugar', 'vila', 'alvo_pecas.0', 'soma', -99])]
-    certo = (no_alvo and alvo == {0: 11, 1: 4} and all(torto) and pagou == espera and rec == n_ad - len(espera) > 0 and all(a >= b for a, b in zip(pagou, pagou[1:])) and pagou[0] < cheio and outro == outro_espera < outro_cheio
-             and inc == [inc_cheio, math.floor(round(inc_cheio * C.FARTA, 6))] and compensa <= 6 and sum(pagou) < 0.3 * n_ad * cheio and pede == {math.ceil(round(v_ad, 6))}
-             and sobra1 == sobra0 - 1 and depois > antes and prata(E) == p1 and p1 == p0 + 50 and inteiro(E))
-    return ('A LOJA FARTA: a loja paga 20% a menos por cada peça igual que já tem na prateleira, e também 20% a menos por cada peça da mesma categoria que a prateleira tem acima do alvo do lugar (o que o gerador pôs nela ao abrir a loja); o que ela pede não muda; quem compra da prateleira abre espaço de novo',
-            f"a vila nasce com a prateleira no alvo ({alvo.get(0, 0)} peças Comuns e {alvo.get(1, 0)} Incomuns, guardado no lugar por evento). {n_ad} adagas Comuns novas (cada uma vale {vz(v_ad, 0)}) vendidas uma a uma, numa loja que já tinha {ja}: "
-            f"a loja paga {', '.join(map(str, pagou))} e recusa as outras {rec} (não valem uma moeda); ao todo {sum(pagou)} de prata (sem a regra seriam {n_ad * cheio}); {compensa} delas pagam mais que o metal de uma adaga ({metal} de prata); "
-            f"um malho, que a loja não tinha, já não sai pelos {outro_cheio} inteiros: sai por {outro} (há {vendidas} peças Comuns acima do alvo); a outra categoria tem o alvo dela: um arco Incomum sai pelos {inc[0]} inteiros, e um machado Incomum, logo depois, por {inc[1]}; "
-            f"na prateleira cada adaga segue a {vz(v_ad, 0)}; comprada de volta uma adaga, a loja passa de {antes} a {depois} pela mesma alabarda (uma peça a menos acima do alvo); o alvo torto (negativo, ou de categoria que não existe) é recusado pelo gravador: {sum(bool(x) for x in torto)} de {len(torto)}; a prata fecha", certo)
+        def vende(): V_ = mercado.vender_peca(E, 'eu', i); pagou.append(V_['prata']); return V_['texto']
+        x = []; rec += filter(None, [recusa(lambda: x.append(vende()))]); t1 = t1 or (x[0] if x else '')
+    espera = [x for x in (dose(k, v_ad, ja + k) for k in range(n_ad)) if x >= 1]; vendidas = len(pagou); cheio = dose(0, v_ad, 0)
+    R['a k-ésima adaga acha k iguais a mais e k lugares ocupados'] = pagou == espera and len(rec) == n_ad - len(espera) > 0 and mercado.balcao(E, 'vila') == vendidas and sum(1 for x in pagou if x > metal) <= 2 and sum(pagou) < 0.15 * n_ad * cheio
+    R['a recusa diz por quê'] = all('não vale uma moeda' in str(r) and 'iguais na prateleira' in str(r) and 'balcão' in str(r) for r in rec)
+    malho = meu('malho')[0]; pg = mercado.vender_peca(E, 'eu', malho)['prata']; R['a peça de outro feitio, logo depois, também paga menos'] = pg == dose(vendidas, mercado.valor(L()[malho]), 0) < dose(0, mercado.valor(L()[malho]), 0)
+    # UMA PEÇA SÓ: na loja que não a tem, os 40% inteiros, com 40 Comuns do povo do lugar na prateleira (as cidades do mundo ficam assim)
+    U = {}
+    for cheia in (False, True):
+        for t, k, cat in (('arma', dict(familia='malho'), 0), ('arma', dict(familia='arco'), 1), ('armadura', dict(material='placa'), 1), ('foco', dict(forma='cajado'), 2), ('gazua', {}, 0)):
+            X = vila(prata=50)
+            if cheia: estado.aplica(X, 'gera', [nasce(('arma', c), familia='lança', dono=None, onde='vila') for c in (0, 1) for _ in range(20)], texto='o ferreiro da vila enche a prateleira')
+            estado.aplica(X, 'gera', [nasce((t, cat), **k)], texto='a peça de prova'); iid = f"i{X['itens']['seq']:04d}"; it = X['itens']['itens'][iid]; U[(cheia, t, k.get('familia'))] = (mercado.vender_peca(X, 'eu', iid)['prata'], dose(0, mercado.valor(it), 0))
+    R['uma peça só, na loja que não a tem, rende os 40% inteiros, sempre'] = all(a == b for a, b in U.values()) and len(U) == 10
+    # o tempo: vendida uma Incomum (dois lugares) e, dias depois, uma Comum; o balcão desocupa um lugar por vez, e a venda nova não apaga os dias já corridos
+    G = vila(prata=50); anda = lambda d: G['relogio'].update(dia=G['relogio']['dia'] + d); estado.aplica(G, 'gera', [nasce(('arma', 1), familia='arco'), nasce(('arma', 0), familia='malho'), nasce(('arma', 0), familia='alabarda'), nasce(('arma', 0), familia='adaga', dono=None, onde='vila')], texto='as peças do tempo')
+    I = {it['familia']: i for i, it in G['itens']['itens'].items() if it.get('dono') == 'eu' and it.get('familia') in ('arco', 'malho', 'alabarda')}; ritmo = C.balcao_dias('vila'); conta = [mercado.balcao(G, 'vila')]; v_al = mercado.valor(G['itens']['itens'][I['alabarda']])
+    livre = next((x for x in mercado.ver(G, 'eu') if x.startswith('**O balcão**')), ''); mercado.vender_peca(G, 'eu', I['arco']); conta.append(mercado.balcao(G, 'vila')); anda(ritmo - 1); conta.append(mercado.balcao(G, 'vila')); mercado.vender_peca(G, 'eu', I['malho']); conta.append(mercado.balcao(G, 'vila'))
+    linha = next((x for x in mercado.ver(G, 'eu') if x.startswith('**O balcão**')), ''); pg3 = mercado.paga_peca(G, 'eu', G['itens']['itens'][I['alabarda']]); anda(1); conta.append(mercado.balcao(G, 'vila')); barata = next(i for i, it in mercado.prateleira(G, 'vila').items() if it.get('familia') == 'adaga'); mercado.comprar_peca(G, 'eu', barata); conta.append(mercado.balcao(G, 'vila'))
+    anda(2 * ritmo); conta.append(mercado.balcao(G, 'vila')); inteira = mercado.vender_peca(G, 'eu', I['alabarda'])
+    R['o tempo desocupa um lugar por vez, e comprar uma barata não limpa o balcão'] = conta == [0, 2, 2, 3, 2, 2, 0] and pg3 == dose(3, v_al, 0) and inteira['prata'] == dose(0, v_al, 0)
+    R['a mesa diz antes da venda'] = 'livre' in livre and '30% da seguinte' in livre and f'a cada {ritmo} dias' in livre and pc(round(C.BALCAO ** 3, 2)) in linha and f"em {2 * ritmo + 1} dias" in linha and 'agora a loja paga' in inteira['texto'] and 'agora a loja paga' in t1
+    torto = [recusa(lambda ef=ef: estado.aplica(E, 'mestre', [ef], texto='o balcão torto')) for ef in (['lugar', 'vila', 'balcao', 'poe', dict(n=-1, dia=1)], ['lugar', 'vila', 'balcao', 'poe', dict(n=2)], ['lugar', 'vila', 'balcao', 'poe', 3], ['lugar', 'vila', 'balcao.n', 'soma', -99], ['lugar', 'vila', 'alvo_pecas.0', 'poe', -1])]
+    R['o torto é recusado'] = all(torto); R['a prata fecha'] = prata(E) == p0 and inteiro(E) and inteiro(G)
+    ruim = [k for k, v in R.items() if not v]; pede = {mercado.preco_peca(it) for it in mercado.prateleira(E, 'vila').values() if it.get('familia') == 'adaga'}
+    return ('O BALCÃO: a loja paga 20% a menos por cada peça igual que já tem na prateleira, e 30% a menos por lugar ocupado do balcão dela (cada peça que ela compra ocupa: a Comum 1, a Incomum 2, a Rara 4), seja qual for a peça seguinte; '
+            'o tempo desocupa um lugar por vez; UMA PEÇA SÓ, na loja que não a tem, rende os 40% inteiros, sempre; a mesa diz antes da venda; o que ela pede não muda',
+            (f"{n_ad} adagas Comuns novas (cada uma vale {vz(v_ad, 0)}) vendidas uma a uma, numa loja que já tinha {ja}: a loja paga {', '.join(map(str, pagou))} e recusa as outras {len(rec)} (não valem uma moeda); ao todo {sum(pagou)} de prata (sem a regra seriam {n_ad * cheio}); o metal de uma custa {metal}; "
+             f"um malho, logo depois, sai por {pg} (inteiro: {dose(0, mercado.valor(L()[malho]), 0)}); uma peça só, com a prateleira normal ou com 40 peças a mais do povo do lugar: {', '.join(str(a) for a, _ in U.values())}, sempre a parte inteira; "
+             f"os lugares do balcão da vila ao vender um arco Incomum, esperar {ritmo - 1} dias, vender um malho Comum, esperar 1 dia, comprar uma adaga e esperar {2 * ritmo}: {', '.join(map(str, conta))}; na prateleira cada adaga segue a {' e '.join(str(x) for x in pede)}; o balcão torto é recusado {sum(bool(x) for x in torto)} de {len(torto)} vezes; a prata fecha")
+            if not ruim else 'ERRADO: ' + ' · '.join(ruim) + f" (pagou {pagou}, esperava {espera}; conta {conta}; uma só {U}; linha {linha!r}; livre {livre!r})", not ruim and pede == {math.ceil(round(v_ad, 6))})
 
 
 # ---------- o robô ferreiro de loja (a meta FORJAR PARA A LOJA NÃO É MINA) ----------
@@ -364,15 +383,17 @@ def _escolhe(E, cats, gazua=False):
     return melhor and melhor[1:]
 
 
-def ferreiro_de_loja(semente, cats, gazua=False, ferramenta=None):
+def ferreiro_de_loja(semente, cats, gazua=False, ferramenta=None, mao=None, povo=None):
     """uma vida do FERREIRO DE LOJA: o ferreiro de começo da vila de TESTE (`vila_teste.py comeco=ferreiro`), do Dia 1 ao Dia 30. Vive de verdade (come e paga, dorme na cama
     e paga) e é GANANCIOSO: em todo bloco de bancada que o corpo deixa, compra na loja a matéria da peça que mais rende hoje (`_escolhe`), forja e vende a peça à loja na hora.
     Quando nenhuma peça paga a matéria, serve o jornal da oficina (é disso que come). Devolve, por janela (os 5 primeiros dias; daí ao Dia 30): o que a loja pagou pelas peças,
     o que ele gastou em matéria, o jornal, as peças vendidas, as obras fechadas, e o bolso.
     Com `gazua` (etapa 4b, a meta MA9 do provas_manha): a loja abre a parte da masmorra (a tocha e a gazua na prateleira) e o robô põe a gazua na lista do que forja.
-    Com `ferramenta` (a parte 2, fase 1a: a meta FJ8 do provas_oficio): o robô começa com esta ferramenta na mão (a tenaz de poupa-ferro)."""
+    Com `ferramenta` (a parte 2, fase 1a: a meta FJ8 do provas_oficio): o robô começa com esta ferramenta na mão (a tenaz de poupa-ferro).
+    Com `mao` e `povo` (a etapa do Dia 310): o mesmo ferreiro com esta mão em forja (4 Treinado, 6 Mestre), deste povo (o anão, que rende mais no metal)."""
     import vila_teste
-    E = vila_teste.cria('ferreiro', semente=semente); lid = E['gente']['eu']['lugar']
+    E = vila_teste.cria('ferreiro', semente=semente, **({'povo': povo} if povo else {})); lid = E['gente']['eu']['lugar']
+    if mao is not None: estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.forja', 'poe', mao]], onde=lid, texto='a mão do ferreiro de loja')
     if gazua: mercado.funda_masmorra(E, lid)
     if ferramenta: estado.aplica(E, 'gera', [['item', 'nasce', dict(ferramenta, dono='eu')]], onde=lid, texto='a ferramenta do ferreiro de loja')
     p0 = prata(E); t0 = estado.agora(E)
@@ -434,6 +455,19 @@ def _forjar_nao_e_mina(n):
             + ('' if all(V['vivo'] for V in todas) else f"; MORRERAM {sum(not V['vivo'] for V in todas)}"), certo)
 
 
+def _mao_boa_nao_e_mina(n):
+    """A MÃO BOA NUMA LOJA NOVA (a etapa do Dia 310): o mesmo robô, já Treinado ou já Mestre em forja, humano ou anão, enchendo a loja de uma vila nova"""
+    sementes = max(MINA_SEMENTES, n // 10); media = lambda L: sum(L) / len(L)
+    R = {(mao, povo): [ferreiro_de_loja(s, (0, 1), mao=mao, povo=povo) for s in range(1, sementes + 1)] for mao in MINA_MAO for povo in (None, 'anão')}
+    m5 = {k: media([V['rende'][0] for V in vs]) for k, vs in R.items()}; p5 = {k: max(V['rende'][0] for V in vs) for k, vs in R.items()}; m30 = {k: media([V['rende'][1] for V in vs]) for k, vs in R.items()}
+    todas = [V for vs in R.values() for V in vs]; fecha = all(V['prata'] and V['inteiro'] and V['vivo'] for V in todas)
+    certo = all(m5[k] <= MINA_MAO[k[0]] and p5[k] <= 3 * MINA_SOLDO and m30[k] <= MINA_DEPOIS for k in R) and fecha
+    return (f"A MÃO BOA NUMA LOJA NOVA NÃO É MINA: o ferreiro de loja já Treinado ganha com a forja, nos {MINA_DIAS[0]} primeiros dias, em média até {MINA_MAO[4]} de prata por dia (uma vez e meia o soldo de {MINA_SOLDO}), e o já Mestre até {MINA_MAO[6]} (o dobro); "
+            f"no pior caso, até {3 * MINA_SOLDO} (o triplo); e do Dia {MINA_DIAS[0] + 1} ao {MINA_DIAS[1]}, em média até {MINA_DEPOIS}; humano ou anão",
+            f"{sementes} vilas de teste cada. " + ' · '.join(f"{T.MAESTRIAS[k[0]]}{' anão' if k[1] else ''}: {vz(m5[k])} por dia nos {MINA_DIAS[0]} primeiros (o pior: {vz(p5[k])}), com {vz(media([V['pecas'][0] for V in vs]), 1)} peças; {vz(m30[k])} depois" for k, vs in R.items())
+            + f"; a prata {'fecha' if fecha else 'NÃO FECHA (ou alguém morreu, ou o estado quebrou)'}", certo)
+
+
 def _anda_sozinho(A):
     """a virada: o preço anda sozinho (o que foi comprado a mais volta; a lenha encarece no inverno), e a prata não mexe"""
     E = vila(prata=3000); p0 = prata(E); tem = E['lugares']['vila']['estoque']['lenha']; c = mercado.comprar(E, 'eu', 'lenha', tem // 2); f0 = mercado.fator(E, 'vila', 'lenha'); F = {}
@@ -482,16 +516,16 @@ def _comercio(n):
     L, Ld = (vila(prata=50) for _ in range(2)); estado.aplica(Ld, 'gera', [['pessoa', 'eu', 'maestria.comércio', 'poe', 8]], texto='a mão de prova')
     for X in (L, Ld): da(X, lenha=100)
     q0 = prata(L), prata(Ld); leigo = mercado.vender(L, 'eu', 'lenha', 100)['prata']; lend = mercado.vender(Ld, 'eu', 'lenha', 100)['prata']; fecha = q0 == (prata(L), prata(Ld)) and inteiro(L) and inteiro(Ld)
-    partes_peca = [C.parte_peca(m) for m in (0, 2, 4, 6, 8)]; espada = {}                             # NAS PEÇAS a mão soma os mesmos 5 pontos por grau, de um terço a 53,3%: a mesma espada Rara, por um Leigo e por um Lendário em comércio
+    partes_peca = [C.parte_peca(m) for m in (0, 2, 4, 6, 8)]; espada = {}                             # NAS PEÇAS a mão soma os mesmos 5 pontos por grau, de 40 a 60%: a mesma espada Rara, por um Leigo e por um Lendário em comércio
     for nome, mao_ in (('leigo', 0), ('lendario', 8)):
         X = vila(prata=50)
         if mao_: estado.aplica(X, 'gera', [['pessoa', 'eu', 'maestria.comércio', 'poe', mao_]], texto='a mão de prova')
         estado.aplica(X, 'gera', [['item', 'nasce', item('arma', 2, 'Espada Rara de prova', familia='espada', dono='eu')]], texto='a peça de prova'); x0 = prata(X)
         espada[nome] = mercado.vender_peca(X, 'eu', f"i{X['itens']['seq']:04d}")['prata']; fecha = fecha and prata(X) == x0 and inteiro(X)
-    nas_pecas = all(abs(a - b) < 1e-9 for a, b in zip(partes_peca, [1 / 3 + g / 20 for g in range(5)])) and len(partes_peca) == 5 and espada == dict(leigo=360, lendario=576)
+    nas_pecas = all(abs(a - b) < 1e-9 for a, b in zip(partes_peca, [0.40, 0.45, 0.50, 0.55, 0.60])) and len(partes_peca) == 5 and espada == dict(leigo=432, lendario=648)
     certo = (nas_pecas and partes == [0.60, 0.65, 0.70, 0.75, 0.80] and (miudo, um) == (0, 1) and (antes, depois) == (0, 2) and 'MAESTRIA' in R['texto'] and abs(pct - 0.65) < 1e-9 and treinado == 4 and 'falta o feito' in falta
              and mestre == 6 and feito == 6 and leigo < lend and abs(lend / leigo - 80 / 60) < 0.03 and prata(E) == p0 and inteiro(E) and fecha)
-    return ('A MÃO DE COMÉRCIO: pelos bens a loja paga 60% a um Leigo e 5 pontos a mais por grau, até 80%; pelas PEÇAS, um terço e os mesmos 5 pontos por grau, até 53,3%; a mão sobe por dias de negócio, e de Mestre para cima pede um negócio grande',
+    return ('A MÃO DE COMÉRCIO: pelos bens a loja paga 60% a um Leigo e 5 pontos a mais por grau, até 80%; pelas PEÇAS, 40% e os mesmos 5 pontos por grau, até 60%; a mão sobe por dias de negócio, e de Mestre para cima pede um negócio grande',
             f"pelos bens a loja paga {', '.join(pc(x) for x in partes)} (Leigo a Lendário): 100 de lenha rendem {leigo} a um Leigo e {lend} a um Lendário; pelas peças paga {', '.join(pc(x) for x in partes_peca)}: "
             f"a mesma espada Rara (vale {_m(C.preco_peca(2))}) rende {espada['leigo']} a um Leigo e {espada['lendario']} a um Lendário em comércio; negócio de menos de {C.NEGOCIO_MIN} de prata não conta, dois no mesmo dia contam um; "
             f"com {C.COMERCIO_DIAS[2] - 1} dias de negócio: {T.MAESTRIAS[antes]}; com {C.COMERCIO_DIAS[2]}: {T.MAESTRIAS[depois]}; com {C.COMERCIO_DIAS[2] + C.COMERCIO_DIAS[6]} dias e nenhum negócio grande: {T.MAESTRIAS[treinado]} (falta o feito); "
@@ -599,7 +633,7 @@ def _rara_nao_e_mina(n):
     pecas = [('arma', dict(familia=f)) for f in O_.MATERIA_ARMA] + [('foco', dict(forma=f)) for f in M.MATERIA_FOCO] + [('amuleto', {}), ('gazua', {}), ('escudo', {})] + \
             [('armadura', dict(material=m, **c)) for m in ('couro', 'malha', 'placa') for c in ({}, dict(cobre=['cabeça']))]
     dias = 120; ocupa = math.ceil(O_.blocos(2) / M.JORNADA); R = {}
-    def vida(mao):
+    def vida(mao, limiar=0):
         E = _com_feira(prata=5000, mao=mao); p0 = prata(E); g0 = E['gente']['eu']['moedas']; feitas = []; livre = 0
         for d in range(dias):
             ops = []
@@ -608,20 +642,22 @@ def _rara_nao_e_mina(n):
                 if all(est.get(b, 0) >= q for b, q in m.items()):
                     pc_ = item(t, 2, f'Prova de {t}', dono='eu', **k); ops.append((mercado.paga_peca(E, 'eu', pc_) - sum(mercado.custa(E, 'capital', b, q, 'eu') for b, q in m.items()), len(ops), pc_, m))
             melhor = max(ops, key=lambda x: x[:2], default=None)
-            if melhor and melhor[0] > 0:
+            if melhor and melhor[0] > limiar:
                 for b, q in melhor[3].items(): mercado.comprar(E, 'eu', b, q)
                 estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + b, 'soma', -q] for b, q in melhor[3].items()] + [['item', 'nasce', melhor[2]]], texto='a obra de prova'); mercado.vender_peca(E, 'eu', f"i{E['itens']['seq']:04d}")
                 feitas.append((d + 1, melhor[0], melhor[2].get('familia') or melhor[2].get('forma') or melhor[2].get('material') or melhor[2]['tipo'])); livre = d + ocupa
             E['relogio']['dia'] += 1; mercado.virada(E); E['_novos'].clear()
         return E['gente']['eu']['moedas'] - g0, feitas, prata(E) == p0 and inteiro(E)
     for mao in (0, 4, 8): R[mao] = vida(mao)
+    P_ = {mao: max((vida(mao, lim) for lim in (40, 100, 180, 250)), key=lambda v: v[0]) for mao in (0, 4, 8)}      # o PACIENTE: só compra e forja quando o lucro passa do limiar (o melhor dos quatro)
     E = _com_feira(prata=3000); arma = item('arma', 2, 'Prova', familia='espada', dono='eu'); tres = mercado.custa(E, 'capital', 'metal:2', 3, 'eu'); loja = mercado.paga_peca(E, 'eu', arma)
     vai = [mercado.comprar(E, 'eu', b, 2) and 1 for b in mercado.raras(E, 'capital')]; m0 = E['gente']['eu']['moedas']; estado.aplica(E, 'mestre', [['pessoa', 'eu', 'lugar', 'poe', 'cidade']], texto='leva à cidade'); g = sum(mercado.paga(E, 'eu', b, 2) for b in mercado.raras(E, 'cidade')); gasto = 3000 - m0
-    ok = all(v[0] / dias <= FEIRA_MINA and v[2] for v in R.values()) and tres > loja and g < gasto and len(vai) == 5
+    ok = all(v[0] / dias <= FEIRA_MINA and v[2] for v in R.values()) and all(v[0] / dias <= FEIRA_PACIENTE and v[2] for v in P_.values()) and tres > loja and g < gasto and len(vai) == 5
     return (f"A FEIRA RARA NÃO É MINA: quem compra a matéria Rara na capital, faz sem errar a peça que mais rende e vende ali mesmo ganha em {dias} dias, em média, no máximo {FEIRA_MINA} de prata por dia (o jornal do oficial são {M.SALARIO['oficial'] * M.JORNADA}), em qualquer mão de comércio; "
+            f"e o que espera o balcão da loja desocupar entre uma peça e outra, no máximo {FEIRA_PACIENTE} (o jornal do mestre); "
             "três de metal custam mais do que a loja paga pela espada; e levar a Rara de uma cidade a outra perde prata",
             '; '.join(f"comércio {T.MAESTRIAS.get(k, k)}: {vz(v[0] / dias, 1)} por dia ({v[0]} em {dias} dias, {len(v[1])} peças: {', '.join(f'{x[2]} no Dia {x[0]}, +{x[1]}' for x in v[1][:4])})" for k, v in R.items())
-            + f"; três de metal: {tres}, a espada Rara: {loja}; duas de cada matéria compradas na capital por {gasto} vendem-se na cidade por {g}; a prata {'fecha' if all(v[2] for v in R.values()) else 'NÃO FECHA'}", bool(ok))
+            + '; o paciente: ' + ' · '.join(f"{T.MAESTRIAS.get(k, k)} {vz(v[0] / dias, 1)} por dia, {len(v[1])} peças" for k, v in P_.items()) + f"; três de metal: {tres}, a espada Rara: {loja}; duas de cada matéria compradas na capital por {gasto} vendem-se na cidade por {g}; a prata {'fecha' if all(v[2] for v in R.values()) else 'NÃO FECHA'}", bool(ok))
 
 
 def provas(n=300):
@@ -632,9 +668,9 @@ def provas(n=300):
     try: A = um_ano()
     except (SystemExit, Exception) as e: out.append(('O ANO (a medição)', f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     for nome, f in (('IDA E VOLTA', lambda: _ida_e_volta(n)), ('A PRATA FECHA', lambda: _duzentos(n)), ('A FAIXA E O CAIXA', lambda: _faixa_e_caixa(n)), ('O ANO', lambda: _o_ano(A)), ('O DIARISTA VIVE', lambda: _o_diarista(A)),
-                    ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('A LOJA FARTA', lambda: _loja_farta(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
+                    ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('O BALCÃO', lambda: _o_balcao(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
                     ('AS RECUSAS', lambda: _recusas(n)), ('A MESA', lambda: _a_mesa(n)), ('O MESMO MUNDO', lambda: _mesmo_mundo(A)),
-                    ('A FEIRA RARA', lambda: _a_feira_rara(n)), ('A FEIRA RARA NÃO É MINA', lambda: _rara_nao_e_mina(n))):
+                    ('A FEIRA RARA', lambda: _a_feira_rara(n)), ('A MÃO BOA NUMA LOJA NOVA', lambda: _mao_boa_nao_e_mina(n)), ('A FEIRA RARA NÃO É MINA', lambda: _rara_nao_e_mina(n))):
         roda(nome, f)
     return out
 

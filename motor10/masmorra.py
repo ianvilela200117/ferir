@@ -1397,19 +1397,20 @@ def _vem(E, pid, L):
 
 
 # ---------- pegar, descansar, a ordem, a luz ----------
-def parte_peca(E, it, n, casa=None):
-    """A PARTE DE CADA UM numa peça achada na descida: o que a loja de casa daria hoje por ela a quem é Leigo em comércio (o valor × tabelas_mercado.PAGA_PECA, com a loja
-    farta como ela está), vezes tabelas_masmorra.PARTILHA, dividido por quantos estão na descida (para baixo). A peça que a loja não negocia (a chave, o núcleo) não tem
+def parte_peca(E, it, n, casa=None, ja=0):
+    """A PARTE DE CADA UM numa peça achada na descida: o que a loja de casa daria hoje por ela a quem é Leigo em comércio (o valor × tabelas_mercado.PAGA_PECA, com as
+    iguais da prateleira e o balcão como estão, e mais os lugares `ja` que as peças pegas junto vão ocupar), vezes tabelas_masmorra.PARTILHA, dividido por quantos estão na descida (para baixo). A peça que a loja não negocia (a chave, o núcleo) não tem
     parte; sozinho, também não"""
     import mercado, tabelas_mercado as C
     if n < 2 or it.get('tipo') not in mercado.LOJA_PECAS: return 0
-    farta = C.FARTA ** (mercado.iguais(E, casa, it) + mercado.sobra(E, casa, it)) if casa in E['lugares'] and mercado.tem_mercado(E, casa) else 1
+    farta = mercado.farta(E, casa, it, ja) if casa in E['lugares'] and mercado.tem_mercado(E, casa) else 1
     return int(round(mercado.valor(it) * C.PAGA_PECA * farta * K.PARTILHA, 6)) // n
 
 
 def pegar(E, pid, o_que='tudo', quem=None):
     """pega o que a sala guarda (1 lance): a prata e os bens repartem-se em partes iguais entre quem está na descida; a peça fica com quem a pega (quem comanda, sem dizer),
     e QUEM FICA COM A PEÇA PAGA, ali mesmo, a cada um dos outros a parte dele nela (parte_peca), da prata que tem (com a que acabou de pegar). Sem a prata, a peça segue ali"""
+    import mercado
     p, d = _minha(E, pid, fases=('anda',)); estado.sem_luta(E); sid = d['sala']; g = _grupo(E, pid, d); q = quem or pid
     if q not in g: sys.exit(f'"{q}" não está no grupo')
     if ocupada(E, sid): sys.exit(f"há quem more aqui, de pé ({_diz_bando(bichos_de(E, sid), _chefe_vivo(E, sid), _dragao(E, sid))}): não se pega nada com eles olhando")
@@ -1432,11 +1433,11 @@ def pegar(E, pid, o_que='tudo', quem=None):
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no tesouro: 1 de matéria a mais da categoria (a prata, nunca), com a chance da Sorte de quem pega
     mat = sorted(b for b in est if b != 'prata' and M.le_materia(b)[1] is not None); sorte_ = None
     if mat and atributos.achado(E, q, f"tesouro|{sid}|{estado.agora(E)}"): sorte_ = mat[0]; partes[q][sorte_] = partes[q].get(sorte_, 0) + 1; ef += [['pessoa', q, f'carga.{sorte_}', 'soma', 1]] + atributos.achou(E, q, ef)
-    bolsa = E['gente'][q]['moedas'] + partes[q].get('prata', 0); leva, deixa, paga = [], [], {}      # A PARTE DE QUEM VAI JUNTO NAS PEÇAS: quem fica com a peça paga a dos outros
+    bolsa = E['gente'][q]['moedas'] + partes[q].get('prata', 0); leva, deixa, paga = [], [], {}; ja = 0      # A PARTE DE QUEM VAI JUNTO NAS PEÇAS: quem fica com a peça paga a dos outros (a segunda, a terceira... já contam o balcão que as de antes vão ocupar: `ja`)
     for it in sorted(its, key=lambda it: (-parte_peca(E, it, len(g), d.get('casa')), it['id'])):
-        pp = parte_peca(E, it, len(g), d.get('casa')); custo = pp * (len(g) - 1)
+        pp = parte_peca(E, it, len(g), d.get('casa'), ja); custo = pp * (len(g) - 1)
         if custo > bolsa: deixa.append((it, pp)); continue
-        bolsa -= custo; leva.append((it, pp))
+        bolsa -= custo; leva.append((it, pp)); ja += mercado.C.balcao_ocupa(it['cat']) if it.get('tipo') in mercado.LOJA_PECAS else 0
         for c in g:
             if c != q and pp: paga[c] = paga.get(c, 0) + pp
     if not est and not leva:

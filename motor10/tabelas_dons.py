@@ -159,7 +159,7 @@ FEITOS = {
                        usos=None, medido='(d)', alcunha='Pé-de-Estrada'),
     'punho_malho': dict(o_que='vencer de mãos nuas quem empunhava arma Rara ou melhor', dom='O Punho de Malho', faz='as mãos batem como maça da categoria da melhor peça que veste, até Rara',
                         usos=None, medido='(d; é a maça)', alcunha='Punho-de-Malho'),
-    'nome_praca': dict(o_que='vender numa loja, por 1.000 de prata ou mais, uma peça que ele forjou', dom='O Nome de Praça', faz='a loja paga 5 pontos a mais pelas peças dele (até 53,3%)',
+    'nome_praca': dict(o_que='vender numa loja, por 1.000 de prata ou mais, uma peça que ele forjou', dom='O Nome de Praça', faz='a loja paga 5 pontos a mais pelas peças dele (até 60%)',
                        usos=None, medido='(c)', alcunha='o Nome da Praça', paga=0.05),
     'laco_nucleo': dict(o_que='forjar uma peça com o núcleo de um bicho que ele mesmo matou', dom='O Laço de Núcleo', faz='a peça com núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)',
                         usos=None, medido='(c)', alcunha='o do Núcleo'),

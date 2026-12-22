@@ -30,7 +30,7 @@ def blocos(n, grau): return math.ceil(round(n * TALENTO[grau][1], 6))      # n b
 DOM = {1: ('Dom', 1), 2: ('Grande Dom', 2)}
 DOM_D1000 = [(5, 2), (50, 1)]       # o d1000 do mundo, um por pessoa: até 5, Grande Dom; até 50, Dom; o resto, nada. A pessoa tem no máximo um
 DOM_PESO = 3                # o caminho do dom sai entre os 16, com este peso onde a pessoa já é Jeitosa ou Prodígio
-DOM_COMERCIO = {1: 0.025, 2: 0.05}      # no comércio o dom soma isto na fração que a loja paga (sem passar do teto: 80% pelos bens, 53,3% pelas peças)
+DOM_COMERCIO = {1: 0.025, 2: 0.05}      # no comércio o dom soma isto na fração que a loja paga (sem passar do teto: 80% pelos bens, 60% pelas peças)
 # o nome do dom de cada caminho, para a mesa ("Há alguma coisa nas suas mãos: a mão que fecha")
 DOM_NOME = {'fio': 'o fio na mão', 'haste': 'a haste certa', 'peso': 'o braço pesado', 'tiro': 'o olho do tiro', 'forja': 'a mão do fogo', 'couro': 'a mão do couro',
             'caça': 'o faro', 'coleta': 'o olho da terra', 'comércio': 'a língua do negócio', 'cura': 'a mão que fecha', 'alquimia': 'o nariz da botica', 'encanto': 'a mão das runas',

@@ -33,7 +33,7 @@ CRIME = ('veneno',)                                       # A LOJA NÃO NEGOCIA 
 # (mercado.funda_masmorra: a tocha que o povo gasta, e a gazua na prateleira), onde há masmorra perto (na vila de teste, pelo manha.na_vila)
 BASE_MASMORRA = {'tocha': 1}                              # a tocha: 1 de prata; arde um bloco (quem a gasta na descida é a masmorra)
 PECAS_LADINO = ('gazua',)                                 # a loja negocia a GAZUA como peça (ter gazua não é crime: é ferramenta de serralheiro). Vale pela matéria (a da adaga: Comum 10);
-                                                          # paga-se como peça (um terço, mais a mão de comércio) e enche a prateleira junto com as peças da mesma categoria.
+                                                          # paga-se como peça (40%, mais a mão de comércio) e ocupa o balcão como as outras.
                                                           # A CHAVE a loja não compra nem vende (abre uma porta só)
 
 
@@ -67,10 +67,8 @@ def bens():
 
 
 def parte(maestria): return min(PAGA + PAGA_GRAU * 4, PAGA + PAGA_GRAU * max(0, maestria) / 2)     # a fração do preço que a loja paga a quem tem esta maestria de comércio (0 a 8)
-PAGA_PECA = 1 / 3           # pelas PEÇAS (arma, armadura, escudo) a loja paga menos que pelos bens: UM TERÇO do valor a quem é Leigo em comércio, e o mesmo PAGA_GRAU a mais por grau (até 53,3%).
-                            # É o que fecha a conta de quem forja para vender com o salário de quem trabalha: decisão do jogador (MUDANCAS.md, etapa 2, terceira volta).
-                            # Eram 40%. Na forja de quatro partes o ferreiro de começo faz a Incomum 2 vezes em 3 (era 1 em 4), e com 40% a loja virava mina (8,3 por dia nos 5 primeiros dias, FJ8);
-                            # com um terço ele volta aos 4,7 por dia de quando os 40% foram decididos. Quem cede é a loja, nunca a chance da obra
+PAGA_PECA = 0.40            # pelas PEÇAS (arma, armadura, escudo) a loja paga menos que pelos bens: esta fração do valor a quem é Leigo em comércio, e o mesmo PAGA_GRAU a mais por grau (até 60%).
+                            # É a decisão do jogador, e não muda: quem segura a mina da forja é O BALCÃO (abaixo), que pesa na repetição e nunca na primeira peça
 def parte_peca(maestria): return min(PAGA_PECA + PAGA_GRAU * 4, PAGA_PECA + PAGA_GRAU * max(0, maestria) / 2)     # a fração do valor de uma PEÇA que a loja paga a quem tem esta maestria de comércio (0 a 8)
 
 
@@ -132,10 +130,16 @@ SUCATA = 0.10               # a peça quebrada (durabilidade 0) vale esta fraç�
 # a armadura vale pelo que cobre (tabelas_mundo.PARTE_PESO): o preço de tabela é o da que cobre tronco, braços e pernas; o elmo vale um quarto; a manga, um quarto
 # a arma vale pela matéria que leva (tabelas_mundo.MATERIA_ARMA): o preço de tabela é o da espada (3 unidades); a adaga (1) vale um terço; o montante (5), cinco terços; o escudo (3), o de tabela
 # a loja negocia peças até o Épico (tabelas_mundo.PECA_LOJA_ATE); núcleo não se negocia em loja
-FARTA = 0.8                 # A LOJA FARTA: a loja paga isto vezes por cada peça IGUAL (mesmo tipo, mesma família ou material, mesma categoria; o recorte não conta) que já tem na prateleira,
-                            # E TAMBÉM isto vezes por cada peça DA MESMA CATEGORIA que a prateleira tem ACIMA DO ALVO do lugar (lugar.alvo_pecas: o que o gerador pôs na prateleira
-                            # ao abrir a loja, por categoria; categoria sem alvo: zero). Com uma igual, 80% do que pagaria; com cinco, um terço (1 desliga a regra).
-                            # O que ela PEDE pela peça não muda. Quem compra da prateleira abre espaço de novo.
+FARTA = 0.8                 # A PEÇA REPETIDA: a loja paga isto vezes por cada peça IGUAL (mesmo tipo, mesma família ou material, mesma categoria; o recorte não conta) que já tem na prateleira.
+                            # Com uma igual, 80% do que pagaria; com cinco, um terço (1 desliga a regra). O que ela PEDE pela peça não muda. Quem compra a igual da prateleira abre espaço de novo.
+# O BALCÃO (a etapa do Dia 310; no lugar da conta "além do alvo da categoria"): a loja compra peça de quem chega com a prata que gira no balcão. Cada peça que ela compra ocupa LUGARES do balcão até
+# achar quem a leve (a Comum, 1; a cada categoria acima, o dobro: a peça cara prende mais prata), e por lugar ocupado ela paga BALCAO vezes o preço da seguinte, SEJA QUAL FOR A PEÇA. O tempo
+# desocupa um lugar a cada tantos dias, mais depressa onde há mais gente. A primeira peça, no balcão livre, sai pelo preço inteiro; vender dez no mesmo dia, não. As peças que o povo do
+# lugar faz e as que a loja já tem não ocupam o balcão (com a prateleira cheia de peça alheia, uma peça que a loja não tem saía por nada). Guarda-se no lugar (lugar.balcao: {n: lugares, dia})
+BALCAO = 0.7
+BALCAO_DIAS = dict(aldeia=14, posto=14, vila=10, cidade=8, capital=7)       # em quantos dias o balcão desocupa um lugar (o tipo que não está aqui: como a vila)
+def balcao_ocupa(cat): return 2 ** max(0, cat)                              # os lugares do balcão que uma peça desta categoria ocupa: Comum 1, Incomum 2, Rara 4, Épica 8
+def balcao_dias(tipo): return BALCAO_DIAS.get(tipo, BALCAO_DIAS['vila'])
 
 
 def valor_peca(cat, dur, dur_max, sob_medida=False, peso=1.0):
@@ -150,7 +154,7 @@ def valor_peca(cat, dur, dur_max, sob_medida=False, peso=1.0):
 _COMUNS = [('arma', 'adaga', 0, None), ('arma', 'espada', 0, None), ('arma', 'maça', 0, None), ('arma', 'machado', 0, None), ('arma', 'lança', 0, None), ('arma', 'arco', 0, None),
            ('armadura', 'couro', 0, None), ('armadura', 'couro', 0, ['cabeça']), ('armadura', 'malha', 0, None), ('armadura', 'malha', 0, ['cabeça']), ('escudo', None, 0, None)]
 _INCOMUNS = [('arma', 'espada', 1, None), ('arma', 'lança', 1, None), ('armadura', 'couro', 1, None), ('escudo', None, 1, None)]
-# (o que o gerador põe aqui, por categoria, é também o ALVO de peças do lugar: a vila, 11 Comuns e 4 Incomuns; a cidade, 11 e 9)
+# (o que o gerador põe aqui, por categoria, fica guardado no lugar como alvo_pecas: a vila, 11 Comuns e 4 Incomuns; a cidade, 11 e 9)
 PRATELEIRA = dict(vila=_COMUNS + _INCOMUNS,
                   cidade=_COMUNS + _INCOMUNS + [('arma', 'machado', 1, None), ('arma', 'arco', 1, None), ('arma', 'montante', 1, None), ('armadura', 'malha', 1, None), ('armadura', 'malha', 1, ['cabeça'])])
 PRATELEIRA['capital'] = PRATELEIRA['cidade'] + [('arma', 'espada', 2, None), ('arma', 'arco', 2, None), ('armadura', 'malha', 2, None), ('escudo', None, 2, None)]      # a etapa final: a capital tem Raras na prateleira
@@ -158,7 +162,7 @@ PRATELEIRA['aldeia'] = [('arma', 'adaga', 0, None), ('arma', 'lança', 0, None),
 PRATELEIRA['posto'] = [('arma', 'espada', 0, None), ('arma', 'lança', 0, None), ('armadura', 'malha', 0, None), ('armadura', 'malha', 0, ['cabeça']), ('escudo', None, 0, None), ('arma', 'espada', 1, None)]
 def prateleira_de(tipo): return PRATELEIRA.get(tipo, PRATELEIRA['vila'])        # a prateleira com que nasce a loja de um lugar deste tipo
 # A PRATELEIRA DA MAGIA (etapa da magia: mercado.funda_magia, no lugar que já tem mercado): (tipo, forma ou feitiços, categoria, nome). Conta junto no alvo de peças
-# da categoria (a loja farta): o foco, o amuleto e o escrito são peças para a loja, pagas como peça (um terço, mais a mão de comércio), e também enchem a prateleira
+# da categoria: o foco, o amuleto e o escrito são peças para a loja, pagas como peça (40%, mais a mão de comércio), e ocupam o balcão como as outras
 PECAS_MAGIA = ('foco', 'amuleto', 'escrito')        # o que a loja negocia além de arma, armadura e escudo (o elixir não: é contado, sem loja; o núcleo também não)
 _MAGIA_VILA = [('amuleto', None, 0, None), ('amuleto', None, 0, None), ('foco', 'varinha', 0, None), ('foco', 'símbolo', 0, None), ('escrito', ['seta', 'luz'], 0, 'Cartilha do arcano')]
 PRATELEIRA_MAGIA = dict(vila=_MAGIA_VILA,
@@ -166,7 +170,7 @@ PRATELEIRA_MAGIA = dict(vila=_MAGIA_VILA,
                                               ('escrito', ['cura', 'bênção', 'amparo'], 0, 'Breviário da fé'), ('escrito', ['raízes', 'espinho', 'névoa'], 0, 'Folhas do verde'), ('escrito', ['lança-de-fogo'], 1, 'Tratado do fogo')])
 PRATELEIRA_MAGIA['capital'] = PRATELEIRA_MAGIA['cidade'] + [('amuleto', None, 2, None), ('foco', 'cajado', 1, None), ('escrito', ['escudo', 'prender'], 1, 'Manual do guarda-arcano')]      # a etapa final
 def prateleira_magia_de(tipo): return PRATELEIRA_MAGIA.get(tipo, PRATELEIRA_MAGIA['vila'])
-# A PRATELEIRA DO LADINO (etapa 4b: mercado.funda_masmorra): (tipo, nada, categoria, nome). Conta junto no alvo de peças da categoria (a loja farta), como a da magia
+# A PRATELEIRA DO LADINO (etapa 4b: mercado.funda_masmorra): (tipo, nada, categoria, nome). Conta junto no alvo de peças da categoria, como a da magia
 PRATELEIRA_LADINO = dict(vila=[('gazua', None, 0, None)], cidade=[('gazua', None, 0, None), ('gazua', None, 0, None), ('gazua', None, 1, None)])
 PRATELEIRA_LADINO['capital'] = PRATELEIRA_LADINO['cidade'] + [('gazua', None, 2, None)]      # a etapa final
 def prateleira_ladino_de(tipo): return PRATELEIRA_LADINO.get(tipo, PRATELEIRA_LADINO['vila'])
