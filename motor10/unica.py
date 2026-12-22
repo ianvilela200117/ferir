@@ -457,7 +457,7 @@ PCT = ('cura_pct', 'preco', 'pv', 'pv_pct_fim', 'pv_abaixo', 'pv_abaixo_eu', 'pv
 def _v(k, v):
     if isinstance(v, bool): return 'sim' if v else 'não'
     if isinstance(v, dict): return ', '.join(f'{q} de {b}' for b, q in v.items())
-    if k == 'sangra' and isinstance(v, (list, tuple)): return f'{round(100 * v[0])}% por {v[1]} rodadas'
+    if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], float) and isinstance(v[1], int): return f"{round(100 * v[0])}% por {v[1]} rodada{'s' if v[1] > 1 else ''}"      # (um filete: [fração, rodadas])
     if isinstance(v, (list, tuple)): return ', '.join(str(x) for x in v)
     if k in PCT and isinstance(v, float): return f'{round(100 * v):+d}%' if v < 0 or k in ('preco', 'protecao') else f'{round(100 * v)}%'
     if k == 'dano' and isinstance(v, (int, float)): return f'{round(100 * (v - 1)):+d}%'
@@ -466,14 +466,34 @@ def _v(k, v):
     return str(v)
 
 
+_SN = []
+def _sim_ou_nao():
+    """os números que são só sim ou não (no catálogo inteiro, nunca passam de 1): a mesa os diz sem o '1'"""
+    if not _SN:
+        mx = {}
+        for o in U.HABS.values():
+            for q in ('numeros', 'luta_numeros'):
+                for d in (o.get(q) or {}).values():
+                    for k, v in d.items(): mx[k] = max(mx.get(k, 0), abs(v) if isinstance(v, int) else 9)
+        _SN.append({k for k, v in mx.items() if v <= 1 and not re.search(r'quant|unidades|blocos|dias|vezes', U.vocabulario().get(k, ''))})
+    return _SN[0]
+
+
 def numeros_dizem(n):
     """os números de um degrau em português: 'acerto +2 · Defesa −1 · turnos 2'"""
     voc = U.vocabulario(); out = []
     for k, v in n.items():
-        if k in CALA or v in (0, None, [], '') or v == {}: continue
-        t = ROTULO.get(k) or re.split(r' \(|: |\. |; ', voc.get(k, k))[0]; frac = isinstance(v, float) and abs(v) <= 1 and voc.get(k, '').startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance'))      # (a legenda do vocabulário, até o primeiro parêntese)
-        if frac: out.append(f'{t}: {round(100 * v)}%'); continue
-        out.append(t if v == 1 and k not in ROTULO else f'{t} {_v(k, v)}' if k in ROTULO else f'{t}: {_v(k, v)}')
+        if k == 'quem_bate': out.append(f'em quem o golpeia de perto: {numeros_dizem(v)}'); continue
+        if v == 99 and k in ('turnos', 'casas'): out.append('até o fim da luta' if k == 'turnos' else 'a qualquer distância'); continue
+        if k == 'opcoes': out.append('; '.join(f"{'um nome' if nome.isupper() else nome}: {numeros_dizem(e)}" for nome, e in v.items())); continue      # (a escolha da ordem: brasa, pedra ou luz)
+        if v == 0 and '× isto' in voc.get(k, ''): out.append(voc[k].replace(' × isto', ': nenhuma')); continue      # (o que se multiplica por zero some: a pena do escuro)
+        if k in CALA or v in (0, None, [], '') or v == {} or k == 'dano' and v == 1: continue
+        t = ROTULO.get(k); d = voc.get(k, k)
+        if t: out.append(f'{t} {_v(k, v)}'); continue
+        t = re.split(r' \(|: |\. |; ', d)[0]                # a legenda do vocabulário, até o primeiro parêntese
+        if isinstance(v, (int, float)) and v < 0 and 'a menos' in t: v = -v
+        if isinstance(v, float) and abs(v) <= 1 and (d.startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance', 'dano a mais')) or k == 'dano_teto'): out.append(f'{t}: {round(100 * v)}%'); continue
+        out.append(t if v == 1 and k in _sim_ou_nao() else f'{t}: {_v(k, v)}')
     return ' · '.join(out).replace('-', '−')
 
 
