@@ -318,8 +318,8 @@ def so_mestre(E):
     for k, x in E['gente'].items():
         if k == pid or not isinstance(x, dict) or x.get('estado') != 'vivo' or estado.onde(E, k) != aqui or not grau(x): continue
         g = gazua_de(E, k)
-        L.append(f"a manha de {x['nome']}: {T.MAESTRIAS[grau(x)]} ({estado.tantos(blocos_de(x), 'bloco')}); gazua: {g['nome'] + ' (' + T.CATS[g['cat']] + ')' if g else 'nenhuma'}")
-    return L
+        L.append(f"{x['nome']}, {T.MAESTRIAS[grau(x)]} ({estado.tantos(blocos_de(x), 'bloco')}; {(g['nome'] if g['nome'].endswith(T.CATS[g['cat']]) else g['nome'] + ' (' + T.CATS[g['cat']] + ')') if g else 'sem gazua'})")
+    return ['a manha de quem está aqui: ' + ' · '.join(L)] if L else []
 
 
 # ---------- a linha de comando ----------

@@ -363,7 +363,7 @@ def mesa(E):
 
 def so_mestre(E):
     if not tem(E): return []
-    return ['as frentes: ' + ' · '.join(f"{k} {f['nome']} (passo {f['passo']}" + (f", {f['fim']}" if f.get('fim') else '') + ')' for k, f in todas(E).items())]
+    return ['as frentes: ' + ' · '.join(f"{k} {f['nome']} ({f.get('fim') or 'passo ' + str(f['passo'])})" for k, f in todas(E).items())]
 
 
 if __name__ == '__main__':

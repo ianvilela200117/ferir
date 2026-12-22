@@ -672,20 +672,20 @@ def ver(E, pid):
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid)
     mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
-    if mg: L += ['', '**A magia** (as poções até a Rara; a água benta; a peçonha):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg)
-    ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga
-    if ms: L += ['', '**A descida** (a tocha arde um bloco na masmorra):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in ms]
+    ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga. As duas numa tabela só (o Dia 310: a tocha não paga um cabeçalho sozinha)
+    if mg or ms: L += ['', ' e '.join((['**A magia** (as poções até a Rara; a água benta; a peçonha)'] if mg else []) + ([f"{'a' if mg else '**A'} descida{'' if mg else '**'} (a tocha arde um bloco na masmorra)"] if ms else [])) + ':',
+                       '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg) + [_linha_bem(E, pid, lid, b) for b in ms]
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
     loja = prateleira(E, lid)
     if loja:
         novas = {}; outras = []
-        L += ['', '**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre'
+        L += ['', '**A prateleira** (o preço de tabela, menos o desgaste'
               + (f"; para {p['nome']}, {_n(_liga(p, vista=True) * 100, 1)} pontos a mais: o fardo do Olho de Liga" if _liga(p, vista=True) else '') + '):']
         for i, it in loja.items():                          # (a conferência do Dia 59) o preço que o comprar_peca cobra desta pessoa (o Olho de Liga já mostrado conta o fardo; o escondido, não)
-            if it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], preco_peca_de(E, pid, it, vista=True)), []).append(f"{i} {it['nome']}")
+            if it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], preco_peca_de(E, pid, it, vista=True)), {}).setdefault(it['nome'].removesuffix(' ' + T.CATS[it['cat']]).removesuffix(' ' + FEM[it['cat']]), []).append(i)      # o nome sem a categoria (o título da linha já a diz), e as iguais juntas
             else: outras.append(f"- {i} {_diz_peca(it)}: {_m(preco_peca_de(E, pid, it, vista=True))} de prata")
-        L += [f"- novas, a {_m(pr)} de prata cada ({T.CATS[cat]}): " + ' · '.join(v[:14]) + (f' · e mais {len(v) - 14}' if len(v) > 14 else '') for (cat, pr), v in sorted(novas.items())]
+        L += [f"- novas, a {_m(pr)} de prata cada ({T.CATS[cat]}): " + ' · '.join(f"{', '.join(ids[:3])} {nome}" + (f' (e mais {len(ids) - 3})' if len(ids) > 3 else '') for nome, ids in list(v.items())[:14]) + (f' · e mais {len(v) - 14} feitios' if len(v) > 14 else '') for (cat, pr), v in sorted(novas.items(), key=lambda x: x[0])]
         L += outras[:8] + ([f"- ... e mais {estado.tantos(len(outras) - 8, 'peça gasta', 'peças gastas')}"] if len(outras) > 8 else [])
     minhas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and _e_peca(it)]
     bc = diz_balcao(E, lid)                                 # O BALCÃO dito antes da venda (a etapa do Dia 310): quanto a loja paga hoje e quando volta ao preço inteiro; livre, a regra numa frase
@@ -693,7 +693,7 @@ def ver(E, pid):
                      f"livre, paga o preço inteiro pela primeira; cada peça vendida tira {1 - C.BALCAO:.0%} da seguinte, seja qual for (a Incomum pesa por 2, a Rara por 4), e um lugar se desocupa a cada {C.balcao_dias(l.get('tipo'))} dias.")]
     if minhas: L += ['**As suas peças** (o que a loja paga hoje por uma; a que está em uso não se vende sem guardar): '
                      + ' · '.join(f"{i} {_diz_peca(it)}{' EM USO' if it.get('uso') else ''}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in minhas[:8]) + (f' · e mais {len(minhas) - 8}' if len(minhas) > 8 else '')]
-    L += ['', 'Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM N|tudo` · `mercado.py vender tudo` (a cesta: um troco só) · `mercado.py comprar ITEM` · `mercado.py vender ITEM` · `mercado.py preco BEM N` (só olha)']
+    L += ['', 'Negociar não gasta bloco (`python3 mercado.py ...`): `comprar BEM N` · `vender BEM N|tudo` · `vender tudo` (a cesta: um troco só) · `comprar ITEM` · `vender ITEM` · `preco BEM N` (só olha)']
     return L
 
 

@@ -391,8 +391,8 @@ def so_mestre(E):
     """toda maldição andando no mundo, e todo lugar e peça malditos (o Mestre vê tudo)"""
     L = [f"maldição de {diz(E, pid, m, mestre=True)}" for pid, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' for m in minhas(p)]
     L += [f"lugar maldito: {l['nome']} ({l['maldito']['nome']}, {FEM[l['maldito']['cat']]}, {l['maldito']['tipo']})" for l in E['lugares'].values() if isinstance(l.get('maldito'), dict)]
-    L += [f"peça maldita: {i} {it['nome']} ({it['maldita']['nome']}, {FEM[it['maldita']['cat']]}, {it['maldita']['tipo']}); quebra: {diz_condicao(E, it['maldita']['condicao'])}"
-          for i, it in E['itens']['itens'].items() if isinstance(it.get('maldita'), dict)]
+    pm = [f"{i} {it['nome']} ({it['maldita']['nome']}, {FEM[it['maldita']['cat']]}, {it['maldita']['tipo']}; quebra: {diz_condicao(E, it['maldita']['condicao'])})" for i, it in E['itens']['itens'].items() if isinstance(it.get('maldita'), dict)]
+    if pm: L.append(('peça maldita: ' if len(pm) == 1 else 'peças malditas: ') + ' · '.join(pm))
     return L
 
 

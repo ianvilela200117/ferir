@@ -603,7 +603,7 @@ def mesa(E):
     for k, q in E['gente'].items():
         if k == eu or q.get('estado') != 'vivo' or q.get('lugar') != lid or estado.fora(E, k): continue
         v, pq = opiniao(E, k, eu); laco = lacos_de(E, eu).get(k); gs = gesto(E, k, eu)      # (a etapa do peso) o degrau pelo gesto, nunca o número
-        if v or laco or gs: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f"; {gs}" if gs else '') + (f" — {'; '.join(pq)}" if pq else ''))
+        if v or laco or gs: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f"; {gs}" if gs else '') + (f" — {'; '.join(x + (f' (× {pq.count(x)})' if pq.count(x) > 1 else '') for x in dict.fromkeys(pq))}" if pq else ''))
     L = ['**O que a gente daqui lembra de você:**'] + L if L else []
     av = (E['gente'][eu].get('marca') or {}).get('aviso')                 # (a etapa do peso) a verdade que dói, do amigo do peito (uma semana)
     if isinstance(av, dict) and E['relogio']['dia'] - av.get('dia', 0) < M.SEMANA and av.get('quem') in E['gente'] and av.get('de') in E['gente']:
@@ -623,7 +623,7 @@ def ver(E, pid):
     if p.get('casa'): L.append(f"  casa: {(E['mundo'].get('casas') or {}).get(p['casa'], {}).get('nome', p['casa'])}")
     if p.get('lacos'): L.append('  laços: ' + ', '.join(f"{E['gente'][k]['nome']} ({laco_diz(t)})" for k, t in p['lacos'].items() if k in E['gente']))
     if eu and eu != pid:
-        v, pq = opiniao(E, pid, eu); L.append(f"  sobre você: {diz(v)} ({v:+d})" + (f" — {'; '.join(pq)}" if pq else ''))
+        v, pq = opiniao(E, pid, eu); L.append(f"  sobre você: {diz(v)} ({v:+d})" + (f" — {'; '.join(x + (f' (× {pq.count(x)})' if pq.count(x) > 1 else '') for x in dict.fromkeys(pq))}" if pq else ''))
     if p.get('memoria'): L.append('  SÓ O MESTRE, a memória: ' + ' · '.join(f"Dia {m['dia']}, {E['gente'].get(m['de'], {}).get('nome', m['de'])}: {m['o_que']} ({m['peso']:+d})" for m in p['memoria']))
     if p.get('querer'): L.append(f"  quer: {p['querer'].get('o_que')}")
     if eu and eu != pid and _vale(E):                       # (a etapa do peso) o afeto e o rancor: o número é SÓ O MESTRE; o personagem vê o gesto

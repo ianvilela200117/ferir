@@ -156,7 +156,7 @@ def _duzentos(n):
         if rec:
             recusados += 1
             if antes is not None and antes != retrato(E): certinho = False  # negócio recusado não muda nada
-        else: feitos[tipo] += 1; giro += abs(E['gente'][pid]['moedas'] - m0)
+        else: feitos[tipo] += 1; giro += abs(E['gente'][pid]['moedas'] - m0); E['relogio']['dia'] += 1      # o relógio anda um dia por negócio, sem virada (os bens não mexem): o balcão da loja desocupa, e a peça volta a ter preço
         certinho = certinho and na_faixa(E) and prata(E) == p0         # depois de cada negócio: todo preço na faixa, e a prata do mundo igual
     certo = sum(feitos.values()) == 200 and prata(E) == p0 and bens_do_mundo(E) == b0 and len(E['itens']['itens']) == i0 and inteiro(E) and certinho and all(feitos.values()) and recusados > 0
     depois = prata(E); b1 = bens_do_mundo(E); c0 = {l: E['lugares'][l]['estoque']['comida'] for l in ('vila', 'cidade')}; ev0 = E['relogio']['eventos']

@@ -271,10 +271,12 @@ def fatos(evs, teto=None, nasce=False):
         nasce = False
         if e['tipo'] in M.MUNDO_SOZINHO and not morte: continue
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
-        if not e.get('texto'): e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
+        mudo = not e.get('texto')
+        if mudo: e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
         if e['tipo'] in M.ROTINA and not morte:
             chave = ('rotina', e['dia'])
-            if chave not in onde: onde[chave] = dict(dia=e['dia'], rotina={}); linhas.append(onde[chave])
+            if chave not in onde: onde[chave] = dict(dia=e['dia'], rotina={}, mudos={}); linhas.append(onde[chave])
+            if mudo and e.get('id') is not None: onde[chave]['mudos'].setdefault(e['tipo'], []).append(e['id']); continue      # os da rotina juntam-se por tipo, com os números (o Dia 310: a mesma frase saía uma vez por evento)
             onde[chave]['rotina'][e['texto']] = onde[chave]['rotina'].get(e['texto'], 0) + 1
         else:
             if not (ultimo and ultimo['dia'] == e['dia'] and ultimo['texto'] == e['texto']):      # só se junta ao fato IGUAL que veio logo antes (a rotina e o mundo andando sozinho não contam como "entre os dois")
@@ -282,7 +284,7 @@ def fatos(evs, teto=None, nasce=False):
             ultimo['vezes'] += 1; ultimo['ate'] = e['bloco']
     vezes = lambda k: f' (× {k})' if k > 1 else ''
     def diz(x):
-        if 'rotina' in x: return f"- Dia {x['dia']}, a rotina: " + ' · '.join(txt + vezes(k) for txt, k in x['rotina'].items())
+        if 'rotina' in x: return f"- Dia {x['dia']}, a rotina: " + ' · '.join([txt + vezes(k) for txt, k in x['rotina'].items()] + [f"({'evento' if len(ids) == 1 else 'eventos'} {', '.join(f'#{i}' for i in ids)}, {tipo}, sem texto: `python3 estado.py eventos` mostra o que {'ele mudou' if len(ids) == 1 else 'mudaram'})" for tipo, ids in x['mudos'].items()])
         hora = M.BLOCOS[x['bloco']] + (f" a {M.BLOCOS[x['ate']]}" if x['ate'] != x['bloco'] else '')        # "manhã a noite": do primeiro ao último dos fatos juntados
         return f"- Dia {x['dia']}, {hora}: {x['texto']}{vezes(x['vezes'])}"
     if not linhas: return ['- (nenhum fato registrado neste turno)']
