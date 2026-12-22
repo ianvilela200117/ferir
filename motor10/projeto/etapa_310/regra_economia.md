@@ -28,7 +28,7 @@
 | o ferreiro de começo (FORJAR PARA A LOJA) | até 6 por dia nos 5 primeiros dias, o pior até 12; até 4 depois | 4,7 (o pior 4,8); 1,1 depois |
 | o mesmo com a tenaz Incomum de poupa-ferro (FJ8) | as mesmas | 5,6 (o pior 5,6); 1,5 depois |
 | o mesmo com a gazua na lista (MA9) | as mesmas | 4,8 (o pior 4,8); 0,8 depois |
-| o mesmo com a Língua de Feira no Grão-Mestre (HB9) | as mesmas | HB9_AQUI |
+| o mesmo com a Língua de Feira no Grão-Mestre (HB9) | as mesmas | 5,5 (o pior 6,2); 1,9 depois |
 | **quem já é Treinado** (meta nova) | até 27 (uma vez e meia o soldo de 18), o pior até 54; até 4 depois | 13,9 (o pior 32,0); o anão 22,9 (35,4); quase nada depois |
 | **quem já é Mestre** (meta nova) | até 36 (o dobro do soldo), o pior até 54; até 4 depois | 21,3 (o pior 35,0); o anão 29,2 (35,4); quase nada depois |
 | a feira rara: a peça que mais rende, na capital, 120 dias | até 6 por dia; quem espera o balcão, até 20 | de 2,2 a 4,2; o que espera, 3,0 (Leigo) a 11,8 (Lendário em comércio) |

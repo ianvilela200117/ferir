@@ -1609,7 +1609,7 @@ def _coletor_nao_e_mina(n):
     for esc in (False, True): R[esc] = [vida_(60 + s, esc) for s in range(vidas)]
     med = lambda L, i: sum(x[i] for x in L) / len(L); fecha_ = all(x[4] for L in R.values() for x in L)
     ok = all(med(L, 0) <= CT_RENDE[0] and med(L, 1) <= CT_RENDE[1] for L in R.values()) and fecha_
-    return (f"O COLETOR A SOLDO NÃO É MINA: contratar o coletor sempre que a conta paga, e vender o metal Raro ou a espada que sai dele, rende em média no máximo {CT_RENDE[0]} de prata por dia nos 30 primeiros dias (o veio virgem) e {CT_RENDE[1]} por dia em 120 (o veio seca e a loja farta; o jornal do oficial são 12)",
+    return (f"O COLETOR A SOLDO NÃO É MINA: contratar o coletor sempre que a conta paga, e vender o metal Raro ou a espada que sai dele, rende em média no máximo {CT_RENDE[0]} de prata por dia nos 30 primeiros dias (o veio virgem) e {CT_RENDE[1]} por dia em 120 (o veio seca e o balcão da loja enche; o jornal do oficial são 12)",
             '; '.join(f"{'com a escolta' if e else 'só o coletor'} ({vidas} vidas, sem nenhum bicho no caminho e sem errar a forja): {vz(med(L, 0), 1)} por dia nos 30 primeiros, {vz(med(L, 1), 1).replace('-', '−')} em 120; {vz(med(L, 2), 1)} idas, {vz(med(L, 3), 1)} espadas" for e, L in R.items()) + f"; a prata {'fecha' if fecha_ else 'NÃO FECHA'}", ok)
 
 

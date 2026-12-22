@@ -477,7 +477,7 @@ def _alquimista_de_loja(n):
 
 def _encantador_de_loja(n):
     """MG10 FAZER FOCO E AMULETO PARA A LOJA NÃO É MINA (P7): o encantador de começo (Iniciante, Afinidade 65, a receita Comum), na mesa de runas, compra a matéria, faz a peça que mais rende
-    e a vende à loja (a loja farta conta junto com as armas da mesma categoria)"""
+    e a vende à loja (o balcão da loja conta toda peça, a arma também)"""
     k = max(MINA_SEMENTES, n // 10)
     return _robo('MG10 FAZER FOCO E AMULETO PARA A LOJA NÃO É MINA', {'Comuns': [_encantador(s, (0,)) for s in range(1, k + 1)], 'Comuns e Incomuns': [_encantador(s, (0, 1)) for s in range(1, k + 1)]})
 
