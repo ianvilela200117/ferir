@@ -2399,6 +2399,7 @@ def lutador(E, pid, visivel=False, **mais):
     if d.get('classe') or d.get('classe2'):                 # (a etapa 310, a parte 10) as únicas: a luta de casa (o Posto), o que o dia já comeu dos usos, e a única do trio de um save de antes (tirada pela semente)
         import unica
         if not fora(E, pid): d['no_posto'] = True
+        import unica_luta; d['unicas_traz'] = unica_luta.traz(E, pid)
         ud = unica.do_dia(E, pid)
         if ud: d['unicas_dia'] = ud
         for k in ('classe', 'classe2'):

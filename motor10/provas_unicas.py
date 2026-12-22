@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # MOTOR 10 — AS PROVAS DAS HABILIDADES ÚNICAS (a etapa 310, a parte 10; o contrato: projeto/etapa_310/DESENHO.md, 10.2)
 """CU1 toda classe tem a sua, e nenhuma a de outra; ninguém a aprende sem a classe · CU2 os dados (o conferidor, e o que ele recusa) · CU3 os limites e os preços (o uso conta, volta na janela
-certa, o gravador recusa o que não fecha) · CU4 as portas (os gatilhos da luta acontecem; sem quem faça, a luta é a mesma, dado por dado) · CU5 a ordem (`Nome: fazer PALAVRA`) chega a quem a faz, uma vez, com o alvo e a palavra · CL-TEXTO nenhum texto morto: para cada habilidade,
+certa, o gravador recusa o que não fecha) · CU4 as portas (os gatilhos da luta acontecem; sem quem faça, a luta é a mesma, dado por dado) · CU5 a ordem (`Nome: fazer PALAVRA`) chega a quem a faz, uma vez, com o alvo e a palavra · LU1 toda única acontece na luta · LU2 as faixas da raridade · LU3 o robô as usa e não trava · LU4 o que elas gastam volta ao estado pelo fecho · CL-TEXTO nenhum texto morto: para cada habilidade,
 cada número dela é lido por quem a faz. A CL-TEXTO FALHA enquanto faltar código, e diz quais: `python3 provas_unicas.py falta [luta|obra|...]` lista.
   python3 provas_unicas.py [N] [so=CU1,CL-TEXTO]"""
 import ast, contextlib, copy, glob, inspect, io, json, os, random, shutil, sys, tempfile
@@ -323,6 +323,13 @@ def cu5(n):
              f"{casos} ordens ({semacao} sem gastar ação); {len(ruins)} erradas{': ' + '; '.join(ruins[:6]) if ruins else ''}", not ruins)]
 
 
+# ---------- LU1 A LU4 AS ÚNICAS NA LUTA (o banco da medida é o provas_unicas_luta.py: `mede` faz a tabela inteira) ----------
+def lu1(n): import provas_unicas_luta as PL; return PL.lu1(n)
+def lu2(n): import provas_unicas_luta as PL; return PL.lu2(n)
+def lu3(n): import provas_unicas_luta as PL; return PL.lu3(n)
+def lu4(n): import provas_unicas_luta as PL; return PL.lu4(n)
+
+
 # ---------- CL-TEXTO NENHUM TEXTO MORTO ----------
 # Os números que o NÚCLEO lê por todos (quem registra a função e passa pelo pode/gasta, luta_pode/luta_gasta os tem feitos): o limite, o descanso, o preço
 DO_NUCLEO = {'fora': set(unica.PAGOS) | {'usos', 'por', 'a_cada_dias', 'descanso_dias'}, 'luta': {'usos', 'por', 'uma_por_rodada', 'pv_abaixo', 'pv_abaixo_eu', 'folego_custa', 'mana_custa', 'reacao', 'pv', 'cansaco', 'divida', 'acao'}}
@@ -361,7 +368,9 @@ def falta():
     unica._dominios(); mod = _le_modulos(); out = []; ps = {}
     for g, d in unica.PASSIVAS.items():
         for k, fn in d.items(): ps.setdefault(k, []).append(fn)
+    import unica_luta
     def confere(k, o, q, onde, fns, dom, nucleo):
+        if onde == 'luta' and fns: a, b = unica_luta.le_por_todas(k); fns = fns + a + ([unica.FEITAS[(k, 'fora')]] if (k, 'fora') in unica.FEITAS and q == 'numeros' else []); nucleo = nucleo | b      # (o que o corredor da luta lê por ela; a de magia que tem as duas funções)
         if not fns: out.append((dom, k, o['nome'], 'sem código' if onde != 'luta' or q == 'numeros' else 'o uso na luta sem código')); return
         lidos = set().union(*(_lidos(fn, mod) for fn in fns)) | nucleo
         ks = {x for g in (o.get(q) or {}).values() for x, v in list(g.items()) + [y for e in (g.get('opcoes') or {}).values() for y in e.items()] if v not in (0, None, False, [], {}, '')}
@@ -371,9 +380,9 @@ def falta():
         onde = unica.onde_principal(k); fn = unica.feita(k)
         if o['quando'] == 'passiva':
             nl = TC.PASSIVA_LUTA.get(k); fs = ps.get(k, []) + ([fn] if fn else [])
-            if nl: confere(k, o, 'numeros', onde, fs or [len], o['dominio'], set(nl) | {'familia', 'conta', 'por', 'usos'})      # a passiva que é número na luta: o classe.ficha a lê
+            if nl: confere(k, o, 'numeros', onde, fs or [len], o['dominio'], set(nl) | {'familia', 'conta', 'por', 'usos', 'longe', 'reacao'})      # a passiva que é número na luta: o classe.ficha a lê
             else: confere(k, o, 'numeros', onde, fs, o['dominio'], {'usos', 'por'} if fs else set())
-        else: confere(k, o, 'numeros', onde, [fn] if fn else [], o['dominio'], DO_NUCLEO[onde])
+        else: confere(k, o, 'numeros', onde, [fn] + ps.get(k, []) if fn else [], o['dominio'], DO_NUCLEO[onde])      # (e a parte dela que vale sempre, por gancho)
         if o.get('luta_numeros') and o['dominio'] != 'luta' and k not in TC.PASSIVA_LUTA:
             fl = unica.feita(k, 'luta'); confere(k, o, 'luta_numeros', 'luta', [fl] if fl else [], 'luta', DO_NUCLEO['luta'])
     for c, r in U.REMATES.items():
@@ -393,7 +402,7 @@ def cl_texto(n):
              f"{tudo - len({(d, k) for d, k, _, _ in F})} de {tudo} feitas; faltam {len(F)}" + (': ' + ' · '.join(f"{d} {len(v)} ({', '.join(k for k, _ in v[:4])}{'...' if len(v) > 4 else ''})" for d, v in sorted(por.items(), key=lambda x: -len(x[1]))) + ' (a lista: `provas_unicas.py falta`)' if F else ''), not F)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CL-TEXTO', cl_texto))
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('LU1', lu1), ('LU2', lu2), ('LU3', lu3), ('LU4', lu4), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]
@@ -404,7 +413,7 @@ def main():
     if a and a[0] == 'falta':
         F = [x for x in falta() if len(a) < 2 or x[0] == a[1]]; print('\n'.join(f'{d} · {k} ({nm}): {q}' for d, k, nm, q in F) or 'nada falta'); return not F
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if x.isdigit()]; n = int(pos[0]) if pos else 300; so = op['so'].split(',') if op.get('so') else None
-    print(f'BANCO DAS HABILIDADES ÚNICAS (a etapa 310, a parte 10: CU1 a CU5, a CL-TEXTO) · N = {n}\n', flush=True); res = []
+    print(f'BANCO DAS HABILIDADES ÚNICAS (a etapa 310, a parte 10: CU1 a CU5, as da luta LU1 a LU4, a CL-TEXTO) · N = {n}\n', flush=True); res = []
     for k, f in BANCO:
         if so and k not in so: continue
         for r in f(n): res.append(r); print(f"  {'passa' if r[2] else 'FALHA'}  {r[0]}: {r[1]}", flush=True)

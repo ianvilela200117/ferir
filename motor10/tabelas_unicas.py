@@ -54,6 +54,17 @@ APELIDO = {HABS[k]['substitui']: k for k in sorted(_PASSIVAS) if HABS[k].get('su
 
 
 def passiva(k): return k in _PASSIVAS
+# AS DA MAGIA QUE SÃO DA LUTA: a ordem, o gatilho ou o custo delas é na luta, com os números do próprio degrau (as outras de magia são da banca, e na luta têm só o uso pequeno, em `luta_numeros`)
+NA_LUTA = ('modo_rubro', 'gotas', 'acende_tudo', 'mao_feitico', 'palavra_na_boca', 'pele_emprestada', 'hora_emprestada', 'palavra_engolida', 'cerca_viva', 'nome_no_caderno', 'mao_casa', 'ps_trad_mana', 'runa_volta')
+def da_luta(o): return bool(o) and (o.get('dominio') == 'luta' or o.get('chave') in NA_LUTA)
+_NL = {}
+def numeros_luta(o, g):
+    """os números da habilidade na luta, no degrau g (0 a 2): os dela mesma, se é da luta (com o que a linha disser só para a luta); senão, os do uso pequeno. {}: não tem uso na luta"""
+    if not da_luta(o): return ((o.get('luta_numeros') or {}).get(GRAUS[g])) or {}
+    if not o.get('luta_numeros'): return ((o.get('numeros') or {}).get(GRAUS[g])) or {}
+    k = (o['chave'], g); _NL[k] = _NL.get(k) or dict((o.get('numeros') or {}).get(GRAUS[g]) or {}, **(o['luta_numeros'].get(GRAUS[g]) or {})); return _NL[k]
+
+
 def graus(o, q='numeros'): return [((o.get(q) or {}).get(g) or {}) for g in GRAUS]
 
 
@@ -108,11 +119,14 @@ def hab(k):
     luta = par['dominio'] == 'luta'; rm = REMATES[z]['luta' if luta else 'fora']; sobe = TRIO['numeros']; o = dict(par, chave=k, base=b, raridade='Épica', nome=_nome_do_trio(par, z))
     for q in ('numeros', 'luta_numeros'):
         if par.get(q): o[q] = {g: dict(par[q].get(sobe[g][0]) or {}) for g in GRAUS}
+    if luta and b not in TRIO['so_o_remate'] and par['numeros']['recebida'].get('por') == 'luta' and 'usos' in par['numeros']['recebida']:       # (o caminho a mais dá mais um uso: sem ele, a Épica do trio valia na luta o que vale a Rara do par)
+        for g in GRAUS: o['numeros'][g]['usos'] += TRIO['usos_mais']
+        o['limite'] = f"{_um_antes(o['limite'])}; e {TRIO['usos_mais']} a mais, a do terceiro caminho"
     solto = 'numeros' if luta else 'luta_numeros'
     o['numeros']['plena']['remate_solto'] = 1
     o['remate'] = dict(caminho=z, palavra=REMATES[z]['palavras'][0], faz=rm['faz'], gancho=rm.get('gancho'), numeros={g: dict((rm['numeros'] or {}).get(sobe[g][1]) or {}) for g in GRAUS})
     for q in ('preco', 'limite', 'faz', 'luta_extra'):
-        if o.get(q): o[q] = _um_antes(o[q])
+        if o.get(q) and o[q] == par.get(q): o[q] = _um_antes(o[q])
     o['faz'] = o['faz'].rstrip() + (' E, se pegou: ' if luta else ' E, com ela feita: ') + rm['faz'].rstrip('.') + '.'
     o.pop('nome_trio', None); o.pop('classe', None); o.pop('nome_classe', None); _TRIO[k] = o
     return o

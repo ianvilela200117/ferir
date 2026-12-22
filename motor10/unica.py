@@ -15,7 +15,7 @@ O QUE ESTE MÓDULO DÁ (a interface fechada: projeto/etapa_310/DESENHO.md, 10.2)
   diz(chave, degrau, curto) · linhas(E, pid) · linhas_classe(ficha, degrau)
 QUEM FAZ (os três domínios) registra a função: `@unica.faz('convite')` (a principal), `@unica.faz('ultima_martelada', onde='luta')` (o uso pequeno na luta), `@unica.passiva('cara_briga', 'fala')`,
   `@unica.faz('remate:fé', onde='luta')`, `@unica.faz('liga:mao_dupla')`. O que não está registrado o motor não faz: `pode` recusa antes de qualquer preço, e a mesa o diz."""
-import math, re, sys
+import copy, math, re, sys
 import tabelas_unicas as U
 import tabelas_classes as TC
 
@@ -35,12 +35,12 @@ def _dominios():
 def _base(k): return str(k).split('+')[0]                    # a única do trio ('pedagio_sangue+fe') é a do par, com o remate: quem faz a do par a faz
 
 
-def onde_principal(k): o = U.HABS.get(_base(k)) or {}; return 'luta' if o.get('dominio') == 'luta' else 'fora'
+def onde_principal(k): o = U.HABS.get(_base(k)) or {}; return 'luta' if U.da_luta(o) else 'fora'
 
 
 def faz(chave, onde=None):
-    """o decorador de quem faz a única (ou o remate, ou a liga)"""
-    def d(fn): FEITAS[(chave, onde or onde_principal(chave))] = fn; return fn
+    """o decorador de quem faz a única (ou o remate, ou a liga). Sem `onde`: o que os módulos do ofício e da gente registram é de fora da luta (a de magia que também se usa nela tem as duas funções); no resto, o lugar principal dela"""
+    def d(fn): FEITAS[(chave, onde or ('fora' if fn.__module__ in ('unica_oficio', 'unica_gente') else onde_principal(chave)))] = fn; return fn
     return d
 
 
@@ -86,7 +86,7 @@ def de(p, E=None):
         P, ps = TC.do_registro(c, _semente(E)); g = max(0, min(2, c.get('degrau', 0) or 0))
         for k in tuple(P) + tuple(ps):
             o = U.hab(k)
-            if o and not any(o is x[0] for x in out): out.append((o, g, _grau(o, 'numeros', g), _grau(o, 'numeros' if o['dominio'] == 'luta' else 'luta_numeros', g)))
+            if o and not any(o is x[0] for x in out): out.append((o, g, _grau(o, 'numeros', g), U.numeros_luta(o, g)))
     return out
 
 
@@ -368,14 +368,22 @@ def valida(E, pid, p):
 def ficha(F, p):
     """(o gancho do pessoas.ficha) F['unicas'] = {chave: {g: o degrau, gat: [gatilhos], pal: [palavras da ordem], q: quando}}: as que têm número na luta. Quem não tem classe: nada.
     A passiva que é só número já está em F['classe'] (classe.ficha)"""
+    import unica_luta
     out = {}
     for o, g, n, nl in de(p):
         if not nl or o['chave'] in TC.PASSIVA_LUTA and o['chave'] != 'ps_haste_distancia': continue
-        gat = list(o.get('gatilho_id') or []) if o['dominio'] == 'luta' else []; gat += [x for x in o.get('gatilho_luta') or [] if x not in gat]
+        gat = list(o.get('gatilho_id') or []) if U.da_luta(o) else []; gat += [x for x in o.get('gatilho_luta') or [] if x not in gat]
         out[o['chave']] = dict(g=g, gat=gat, pal=list(U.palavras(o)), q=o['quando'])
+        if '+' in str(o.get('classe')): q = unica_luta.piso(p, o['chave']); out[o['chave']].update(piso=q) if q else None      # (a liga da Mão Dupla)
     if out:
+        for c in acesas(p):                                 # o feito torto (as Secretas): a única dele puxa o sabor do caminho de quem o fez
+            P, ps = TC.do_registro(c, None)
+            if any(str(k).startswith('sabor_') for k in ps): [out[k].update(torto=1) for k in P if k in out]
         F['unicas'] = out
+        if not F.get('mana_max') and any((U.numeros_luta(U.hab(k), u['g']) or {}).get('mana_custa') for k, u in out.items()):      # a Mana do corpo (a que o estado.lutador já lê de toda pessoa do mundo): a gente gerada sem feitiço vinha com 0, e a Chama de Voto nunca se pagava
+            import tabelas as T; at = F.get('atributos') or {}; F['mana_max'] = F['mana'] = T.mana_max(at.get('Afinidade', 50), at.get('Vontade', 50), 0)
         if p.get('unicas_dia'): F['unicas_dia'] = dict(p['unicas_dia'])
+        if p.get('unicas_traz'): F.update(copy.deepcopy(p['unicas_traz']))      # (o unica_luta.traz) o que ela leva do mundo à luta: a carga, a prata, a palavra guardada, as gotas, os troféus
 
 
 def do_dia(E, pid):
@@ -392,7 +400,7 @@ def do_dia(E, pid):
 
 def luta_n(f, chave):
     """os números da habilidade na luta, no degrau de quem a tem (do trio: os do par, um degrau acima)"""
-    u = f['unicas'][chave]; o = U.hab(chave); return _grau(o, 'numeros' if o['dominio'] == 'luta' else 'luta_numeros', u['g'])
+    u = f['unicas'][chave]; o = U.hab(chave); return U.numeros_luta(o, u['g'])
 
 
 def luta_pode(S, f, chave, n=None, alvo=None):

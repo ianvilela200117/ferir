@@ -252,8 +252,11 @@ def ficha(p):
     # da peça: arma, segunda arma, escudo, armaduras, foco, amuleto (o capítulo 28)
     altas = sorted([it for it in todas if it['cat'] >= T.SINTONIA_DESDE or it.get('encantos')], key=lambda i: -i['cat'])
     limite = max(1, at['Vontade'] // T.SINTONIA); usados = 0; sono = set(); escolhida = None
+    leve = 0
+    if p.get('classe') or p.get('classe2'): import unica; leve = unica.mod(None, p, 'sintonia')      # (a etapa 310, a parte 10) a Peça e a Mão: o poder de lenda não pede lugar dobrado a quem a peça conhece
     for it in altas:
-        if escolhida is None and _tem_apelao(it) and usados + 2 <= limite: escolhida = id(it); usados += 2
+        dois = 1 if leve and any(isinstance(x, dict) and str(x.get('chave')).startswith('lenda_') for x in it.get('efeitos') or []) else 2
+        if escolhida is None and _tem_apelao(it) and usados + dois <= limite: escolhida = id(it); usados += dois
         elif usados + 1 <= limite: usados += 1
         else: sono.add(id(it))
     dorme = lambda it: id(it) in sono
