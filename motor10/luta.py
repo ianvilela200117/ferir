@@ -291,7 +291,7 @@ def _agarrado(S, f):
     return None
 
 
-def _nao_anda(S, f): return bool(f['preso'] or _agarrado(S, f) or (S.get('magia') and (f.get('est') or {}).get('preso')))      # a perna presa, o bicho que agarra, o feitiço que prende
+def _nao_anda(S, f): return bool(f['preso'] or _agarrado(S, f) or (S.get('magia') and (f.get('est') or {}).get('preso')) or (S.get('artes') and f.get('plantado') == f['turnos_n']))      # a perna presa, o bicho que agarra, o feitiço que prende; (a etapa 310) o Tiro Firme, que gasta o movimento
 def _no_ar(S, f): return tem(f, 'voa') and not f['chao'] and not f['preso'] and not S['lugar'].get('largura') and not _agarrado(S, f)
 def _derruba(S, a, e): return e['estado'] == 'pe' and not efeito(S, e, 'firme') and e.get('ocupa', 1) <= a.get('ocupa', 1) and not (S.get('magia') and tem(e, 'imaterial')) and not (S.get('hab') and habilidade.firme(S, e))      # ninguém derruba quem é maior que ele (nem o imaterial)
 
@@ -463,6 +463,7 @@ def _pilha(S, a, e, w, extra):
     if cz and cz[1] == tipo_alvo(e): pc += cz[0]
     if ef.get('sede') and a.get('sede_acesa'): pc += TPC.SEDE['dano']                       # (fase 5a) a Sede acesa: +50% no grupo PEÇAS
     m = 1 + min(TE.PILHA['pecas'], pc)
+    if a.get('_arte') and a['_arte']['dano'] < 1: m *= a['_arte']['dano']      # (a etapa 310) a Arte que bate mais leve que o golpe (a que abre distância, a que pega todos)
     if S.get('hab') or a.get('classe'):                     # (fase 2) o grupo TÉCNICA: as batidas, a Sanha, o Golpe de Voto (até +40%); (fase 4) e o dano fixo da classe
         m *= 1 + min(TE.PILHA['tecnica'], (habilidade.tecnica(S, a, e, w) if S.get('hab') else 0) + (classe.luta_dano(S, a, e, w) if a.get('classe') else 0))
     if _furia(a, w): m *= 1 + a['furia_p'][1]                  # (os povos, Dia 310) a fúria do meio-orc: um grupo dela, fora das vagas e dos outros
@@ -1171,7 +1172,10 @@ def _anda(S, f, dx, recuo=False, ate=None):
         elif como == 'contorna': diz(S, f"  {f['nome']} contorna a linha")
         de = f['x']; f['x'] = nx; andou += 1
         if avanca:
-            gl = _golpe_livre(S, f, 'o alcance bate primeiro', vinha_de=de)
+            pt, fora = habilidade.na_ponta(S, f, de) if S.get('artes') else ([], False)      # (a etapa 310) a Guarda de Ponta e o Muro de Pontas: quem entra no alcance leva, sem a reação
+            if fora: f['x'] = de; andou -= 1; diz(S, f"    as pontas seguram {f['nome']} do lado de fora"); break
+            if f['estado'] != 'pe': break
+            gl = _golpe_livre(S, f, 'o alcance bate primeiro', quem=[e for e in inimigos(S, f) if e not in pt] if pt else None, vinha_de=de)
             if gl and S.get('hab') and f['estado'] == 'pe' and habilidade.segura(S, gl[0], gl[1]):      # (fase 2) o MANTER À DISTÂNCIA do Perito: ferido, não entra
                 f['x'] = de; andou -= 1; diz(S, f"    {gl[0]['nome']} mantém {f['nome']} à distância"); break
         if como != 'sim': break
@@ -1367,9 +1371,12 @@ def _turno(S, f):
     elif f['atordoado']:
         perde = min(len(custos), f['atordoado']); custos = custos[perde:]; f['atordoado'] = 0; diz(S, f"  {f['nome']} ainda sente o golpe: perde {_acoes(perde)}")
         if f.pop('turno_cabeca', False): perdeu = True; f['firme_cabeca'] = TE.FIRME_TURNOS; _conta(S, 'turnos_perdidos')      # a grave na cabeça, numa luta com carga de cabeça
-    pagou = False; feitas = 0
+    pagou = False; feitas = 0; resta = len(custos); pula = 0
     for mult in custos:
         if f['estado'] != 'pe' or S['fim']: break
+        if pula: pula -= 1; resta -= 1; continue             # (a etapa 310) a ação que a Arte de turno inteiro já gastou (a ação a mais do esforço fica)
+        if S.get('artes'): f['_ra'] = max(0, min(base - feitas, resta))
+        resta -= 1
         if mg: f['_restam'] = max(0, base - feitas) if hm else max(0, T.ACOES - feitas)
         ac = _decide(S, f, pagou); w = arma_de(S, f)
         if feitas >= base:                                     # a ação A MAIS (o esforço): só para golpear, e guardando um terço do fôlego (a postura agressiva gasta tudo)
@@ -1407,10 +1414,12 @@ def _turno(S, f):
         elif ac[0] == 'atar': _ata(S, f, ac[1])                 # (fase 1b) atar: corta o filete mais forte (em si ou num aliado colado)
         elif ac[0] == 'animar': _anima(S, f)                   # (fase 1b) o Escudo que Conta
         elif ac[0] == 'sede': _sede(S, f)                       # (fase 5a) a Sede acorda
+        elif ac[0] == 'hab' and ac[1] in habilidade.H.ARTES: pula = habilidade.arte_acoes_a_mais(S, f, ac); feitas += pula; habilidade.faz(S, f, ac)      # (a etapa 310) as Artes
         elif ac[0] == 'hab': habilidade.faz(S, f, ac)          # (fase 2) o Brado, o Rito de Veia, a Mira Firme, o Ferro em Brasa, o Sopro de Volta
         elif ac[0] == 'dobrar': _dobra(S, f)                    # (fase 3) a Voz que Dobra
         elif ac[0] == 'puxar': _puxa(S, f, ac[1])               # (fase 3) as Mãos que Puxam
         _fim(S)
+        if ac[0] == 'hab' and (f.get('ponta') or {}).get('k') == ac[1]: break      # (a etapa 310) a Guarda e o Muro de Pontas levam o resto do turno (nem a ação a mais do esforço)
     if f.get('peso') and not f['golpeou_t'] and f['estado'] == 'pe':      # (fase 3) o Peso da Mão: um turno inteiro sem golpear tira todos
         f['peso'] = 0; diz(S, f"  a mão de {f['nome']} esfria: o turno sem golpe tira o Peso")
     elif f.get('peso') and f['estado'] == 'pe' and f.get('peso_t') != f['turnos_n'] and TD.PESO.get('decai'):      # (o conserto da fase 3) golpeou sem acertar técnica de dano: cai um peso
@@ -1875,7 +1884,7 @@ def ordem(S, txt):
     sanha = S.get('hab') and f.get('hab') and (f.get('acesa') == 'sanha' or f.get('sanha_arma'))
     if palavras or (sanha and (pal[0] in ('recuar', 'guardar', 'lancar') or pal[-1] in ('defensiva', 'bigorna'))):      # (fase 2) as palavras das habilidades (e a ordem que apaga a Sanha, ou que ela recusa)
         if not S.get('hab') or not f.get('hab'): sys.exit(f'{f["nome"]} não tem habilidade de luta')
-        f['controla'] = True; resto2 = habilidade.ordem(S, f, resto.strip())
+        f['controla'] = True; f['acuado'] = False; resto2 = habilidade.ordem(S, f, resto.strip())      # (a etapa 310) a ordem da habilidade e da Arte também tira do acuado, como as outras
         if resto2 is None: return
         pal = resto2.split()
         if not pal: return

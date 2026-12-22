@@ -6,8 +6,11 @@ As lutas são as do banco (o duelo de iguais: nível 50, mão de Mestre, tudo Ra
   B0 A LUTA DE SEMPRE: as mesmas lutas ao acaso, sem habilidade, no motor de antes desta fase (o commit B0_REF, tirado do git) e no de agora: iguais, dado por dado.
   HB1 A RÉGUA (cada habilidade de luta em cada grau, 8.000 lutas por linha) · HB2 O ITEM DECIDE · HB3 A PILHA · HB4 O CONTROLE NÃO TRAVA · HB5 O RITMO · HB6 OS FREIOS
   · HB7 A FALA, A CONTA · HB8 A ESCOLHA DO JOGADOR · HB9 A MINA · HB10 A FORJA (e o B2) · HB11 COPIAR E O ESTALO · HB12 A MESA E A ORDEM · HB13 LANÇAR · B3 O ITEM DECIDE.
+  AS ARTES (a etapa 310, a parte 8; a meta escrita antes no projeto/etapa_310/DESENHO.md, seção 8): HB14 A RÉGUA DAS ARTES (cada uma na cena dela) · HB15 A ARTE GRANDE E O FEITIÇO
+  (por uso, nenhuma acima do feitiço na mão do mago) · HB16 AS ARTES NA MESA (a ordem, a recusa, o preço, o amuleto, a Firmeza, a luta sem Arte igual).
 
 Uso: python3 provas_habilidades.py [N] [so=HB1,HB7]      N = lutas por linha da HB1 (padrão 8.000, o do contrato); as outras metas escalam com ele
+     arte=CHAVE,...  só essas Artes na HB14
      hb1=CHAVE,...   só essas habilidades na HB1 (a mesma semente do banco inteiro: a linha sai igual)
 """
 import contextlib, io, json, math, os, random, shutil, statistics, subprocess, sys, tempfile
@@ -667,16 +670,186 @@ def b0(n):
              f'{sem - len(dif)} de {sem} lutas sem magia iguais, linha por linha' + (f'; DIFERENTES: {dif[:10]}' if dif else '') + f'; com magia: {k - sem - len(dif_mg)} de {k - sem} iguais (a régua nova)', not dif)]
 
 
+# ---------- AS ARTES (a etapa 310, a parte 8) ----------
+def arqueiro(nm, h=None): return veste(padrao(nm, 50, molde='arqueiro', **({'habilidades': dict(h)} if h else {})), arma=('arco', R), arma2=('adaga', R), armadura=('couro', R))
+
+
+def cena_da_arte(k, g, n, seed):
+    """(os pontos de vitória da Arte k no grau g, na cena dela (H.ARTES[k]['cena']), a folga do acaso (dois desvios de n lutas)). O duelo de iguais, espelhado; as outras cenas: a
+    vitória com ela − sem ela contra o mesmo lado, com as mesmas sementes"""
+    h = H.ARTES[k]; c = h['cena']; hb = {k: g}; um = 200 * math.sqrt(.25 / n); dois = um * math.sqrt(2)
+    quatro = lambda: [lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)]
+    if c in ('o duelo de espada', 'o duelo de lança', 'o duelo de martelo'): return pontos(hb, c.split()[-1], n, seed), um
+    if c == 'o duelo de arco':
+        com = lambda: [arqueiro('com', hb)]; sem = lambda: [arqueiro('sem')]
+        return 100 * (vence(com, sem, n // 2, seed, inicio='longe') + 1 - vence(sem, com, n - n // 2, seed + 7919, inicio='longe')) / 2 - 50, um
+    if c == 'a lança contra a espada': return delta(lambda: [lado('a', hb, 'lança')], lambda: [lado('a', None, 'lança')], lambda: [lado('b', None, 'espada')], n, seed, inicio='longe'), dois
+    if c in ('um contra quatro mais fracos', 'um contra quatro que vêm de longe'):
+        fam = {'fio': 'montante', 'haste': 'alabarda', 'peso': 'malho'}[h['arvore']]
+        return delta(lambda: [lado('a', hb, fam)], lambda: [lado('a', None, fam)], quatro, n, seed, inicio='longe' if 'longe' in c else 'perto'), dois
+    if c == 'o arco contra a espada que chega': return delta(lambda: [arqueiro('a', hb)], lambda: [arqueiro('a')], lambda: [lado('b', None, 'espada')], n, seed, inicio='longe'), dois
+    if c == 'o arqueiro no grupo':
+        tres = lambda x: [dict(arqueiro('a0', x), linha='trás')] + [lado(f'a{i}', None, 'espada') for i in (1, 2)]
+        return delta(lambda: tres(hb), lambda: tres(None), lambda: [lado(f'b{i}', None, 'espada') for i in range(3)], n, seed, inicio='longe'), dois
+    raise KeyError(c)
+
+
+ARTE_META = dict(pequena=(-1, 14), grande=(-1, 25))         # a meta do contrato (a etapa 310, seção 8), nos graus I a P
+ARTES_SO = None
+
+
+def hb14(n):
+    """HB14 A RÉGUA DAS ARTES: cada uma das 24 na cena dela, no Iniciante e no Perito (o modo longo, 4.000 lutas ou mais: nos quatro graus, I a P)"""
+    nn = max(1200, min(n, 8000)); graus = (0, 1, 2, 3) if n >= 4000 else (0, 3); out = []; seed = 81001
+    for arv in ('fio', 'haste', 'peso', 'tiro'):
+        for porte in ('pequena', 'grande'):
+            linhas = []; bom = True; lo, hi = ARTE_META[porte]
+            for k, h in H.ARTES.items():
+                if h['arvore'] != arv or h['porte'] != porte or (ARTES_SO and k not in ARTES_SO): continue
+                vs = []
+                for g in graus:
+                    seed += 7; v, fo = cena_da_arte(k, g, nn, seed); vs.append(v); bom = bom and lo - fo <= v <= hi + fo
+                linhas.append(f"{nome(k)} ({h['cena']}) " + ' · '.join(_f(v) for v in vs))
+            if linhas: out.append((f"HB14 A RÉGUA DAS ARTES, {arv.upper()}, a {porte}: de {_f(lo)} a {_f(hi)} pontos na cena dela (e o acaso de {nn} lutas, dois desvios), nos graus {' · '.join(H.CURTO[g] for g in graus)}",
+                                   '; '.join(linhas), bom))
+    return out
+
+
+def por_uso(faz_quem, usa, n, quantos=1, amuleto=True, longe=1):
+    """(a fração do PV que UM uso tira do alvo, somada nos alvos; a fração dos alvos que ele pegou): o igual de nível 50, malha e amuleto Raros (ou sem amuleto), `quantos` na mesma casa"""
+    t = pg = 0
+    for _ in range(n):
+        S = luta.nova([faz_quem()], [veste(padrao(f'b{i}', 50), arma=('espada', R), armadura=('malha', R), amuleto=R if amuleto else None) for i in range(quantos)], inicio='colado', quieto=True)
+        a = luta.por_nome(S, 'a'); bs = [x for x in S['L'] if x is not a]; a['turnos_n'] = 1; a['_ra'] = 2
+        for b in bs: b['x'] = a['x'] + longe
+        usa(S, a, bs)
+        t += sum((b['pvmax'] - max(0, b['pv'])) / b['pvmax'] for b in bs)
+        pg += sum(1 for b in bs if b['pv'] < b['pvmax'] or b['chao'] or b['perde_turno'] or b['atordoado'] or (b.get('est') or {}).get('preso')) / quantos
+    return t / n, pg / n
+
+
+def hb15(n):
+    """HB15 A ARTE GRANDE E O FEITIÇO: por uso, no mesmo alvo, a Arte do Perito (o guerreiro de nível 50) não passa do feitiço do mago do mesmo nível: a de um alvo, da Lança-de-fogo; a
+    que fere vários, da Bola-de-fogo em três; a que prende, do Prender. E a grande vale mais que a pequena, e mais que nada"""
+    import provas, magia
+    nn = max(400, n // 8); luta.semente(82001); linhas = []; bom = True
+    def feitico(k, q): return por_uso(lambda: provas.mago('a', sabe=(k,)), lambda S, a, bs: magia.lanca(S, a, k, bs[0]['nome'], None), nn, q, longe=4)
+    fogo = feitico('lança-de-fogo', 1)[0]; bola = feitico('bola-de-fogo', 3)[0]; prende = feitico('prender', 1)[1]
+    FAM = dict(fio='espada', haste='lança', peso='martelo')
+    for k, h in H.ARTES.items():
+        if h['porte'] != 'grande' or h['alvo'] == 'si': continue
+        quem = (lambda k=k: arqueiro('a', {k: 3})) if h['arvore'] == 'tiro' else (lambda k=k, h=h: lado('a', {k: 3}, FAM[h['arvore']])); casa = h['alvo'] == 'casa'
+        q = 1 if h['alvo'] == 'um' else 3
+        d, pg = por_uso(quem, lambda S, a, bs: habilidade.arte_faz(S, a, k, None, bs[0]['x'] if casa else None), nn, q, longe=4 if casa else 1)
+        folga = .03 if q == 1 else .06
+        ok_ = pg <= prende + .15 if 'prende' in h['g'] else d <= (fogo if q == 1 else bola) + folga; bom = bom and ok_
+        linhas.append(f"{nome(k)} " + (f"pega {100 * pg:.0f}%" if 'prende' in h['g'] else f"{100 * d:.0f}%") + ('' if ok_ else ' (ACIMA)'))
+    return [("HB15 A ARTE GRANDE E O FEITIÇO, por uso, no igual de amuleto Raro (a Arte do Perito, o guerreiro e o mago de nível 50): a de um alvo não passa da Lança-de-fogo, a de vários (em três) não passa da Bola-de-fogo, a que prende pega como o Prender (até 15 pontos a mais); a folga do acaso: 3 pontos num alvo, 6 em três",
+             f"do PV: a Lança-de-fogo {100 * fogo:.0f}%, a Bola-de-fogo em três {100 * bola:.0f}%, o Prender pega {100 * prende:.0f}%; {' · '.join(linhas)}", bom)]
+
+
+def hb16(n):
+    """HB16 AS ARTES NA MESA: cada Arte sai pela ordem e faz o que a linha dela diz; o preço sai do fôlego ou da Mana; o que falta recusa antes do dado; a ordem espera o alcance; uma por
+    turno; o amuleto guarda e a Firmeza caleja; a luta sem Arte é a mesma, dado por dado"""
+    ok = {}; H_ = habilidade
+    FAM = dict(fio='espada', haste='lança', peso='martelo', tiro='arco')
+    def luta_de(ha, fam='espada', fb='espada', inicio='colado', quantos=1, **kw):
+        a = arqueiro('Aldric', ha) if fam == 'arco' else lado('Aldric', ha, fam); a['controla'] = True
+        S = luta.nova([a], [lado(f'Bruto{i or ""}', None, fb, **kw) for i in range(quantos)], inicio=inicio, quieto=True); S['comecou'] = True
+        return S, luta.por_nome(S, 'Aldric'), luta.por_nome(S, 'Bruto')
+    def recusa(S, o):
+        r = PM_recusa(lambda: luta.ordem(S, o)); return r
+    # 1. cada Arte, pela ordem que a mesa mostra: sai uma vez, cobra o preço, e volta a ordem de antes
+    sai = []
+    luta.semente(83001)
+    for k, h in H.ARTES.items():
+        fam = FAM[h['arvore']]; saiu = ''
+        for _ in range(6):                                  # (a luta pode acabar antes de a vez chegar: um crítico, a fuga)
+            S, f, b = luta_de({k: 3}, fam, inicio='longe' if fam == 'arco' or h['g'].get('ponta') else 'perto'); m0 = f.get('mana') or 0; f['fol'] = f['folmax'] = 40
+            luta.ordem(S, 'Aldric: atacar Bruto'); a = next(x for x in H_.artes_agora(S, f) if x['k'] == k)
+            r = recusa(S, 'Aldric: ' + a['ordem'].replace('em ALVO', 'em Bruto').replace('casa N', 'em Bruto'))
+            for _ in range(12):
+                if S['fim'] or f['hab_feitas'] or r: break
+                b['pv'] = b['pvmax']; f['pv'] = f['pvmax']; luta.corre(S, interativo=True)
+            saiu = r or f['hab_feitas'].count(k)
+            if r or saiu: break
+        pagou = m0 - f['mana'] == h['mana'] if h['porte'] == 'grande' else True
+        if saiu != 1 or not pagou or (f.get('hab_usos') or {}).get(k, 0) < 1 or not a['preco'] or S['ordens'].get('Aldric', {}).get('hab') == k: sai.append(f'{k} ({saiu})')
+    ok['as_24_pela_ordem'] = not sai
+    # 2. as recusas, antes do dado
+    S, f, b = luta_de(dict(danca_laminas=3)); f['mana'] = 1; r1 = recusa(S, 'Aldric: fazer dança das lâminas em Bruto')
+    S, f, b = luta_de(dict(corte_brasa=3)); f['fol'] = 1; r2 = recusa(S, 'Aldric: fazer corte de brasa em Bruto')
+    r3 = recusa(S, 'Aldric: fazer gancho em Bruto'); S2, f2, b2 = luta_de(dict(gancho=3)); r4 = recusa(S2, 'Aldric: fazer gancho em Bruto')
+    r5 = recusa(S, 'Aldric: fazer corte de brasa casa 3'); ok['recusas'] = all((r1, r2, r3, r4, r5)) and 'Mana' in str(r1) and 'fôlego' in str(r2) and not S['ordens'].get('Aldric')
+    # 3. a ordem espera o alcance: ele vai até lá e ela sai; e uma Arte por turno
+    luta.semente(83003); S, f, b = luta_de(dict(corte_brasa=3), inicio='longe'); luta.ordem(S, 'Aldric: fazer corte de brasa em Bruto'); d0 = luta.dist(f, b)
+    for _ in range(6):
+        if S['fim'] or f['hab_feitas']: break
+        luta.corre(S, interativo=True)
+    ok['espera_o_alcance'] = d0 > 1 and f['hab_feitas'].count('corte_brasa') == 1
+    luta.semente(83004); S, f, b = luta_de(dict(corte_brasa=3)); f['fol'] = f['folmax'] = 60; luta.ordem(S, 'Aldric: fazer corte de brasa em Bruto sempre'); t0 = f['turnos_n']
+    for _ in range(4):
+        if S['fim']: break
+        b['pv'] = b['pvmax']; f['pv'] = f['pvmax']; luta.corre(S, interativo=True)
+    ok['uma_por_turno'] = 1 <= f['hab_feitas'].count('corte_brasa') <= f['turnos_n'] - t0
+    # 4. o amuleto guarda (o mesmo golpe, com e sem ele) e a Firmeza que perdeu caleja
+    luta.semente(83005); fz = lambda am: por_uso(lambda: lado('a', dict(danca_laminas=3), 'espada'), lambda S, a, bs: H_.arte_faz(S, a, 'danca_laminas'), 400, 1, amuleto=am)[0]
+    com, sem = fz(True), fz(False); ok['o_amuleto_guarda'] = sem > com * 1.25
+    luta.semente(83006); S, f, b = luta_de(dict(varrer_terra=5), 'lança'); f['turnos_n'] = 1; f['_ra'] = 2; import magia; fi0 = magia.firmeza(S, b, fam='pernas'); f['mana'] = 90
+    for _ in range(8):
+        H_.arte_faz(S, f, 'varrer_terra'); b['chao'] = False; b['pv'] = b['pvmax']; b['estado'] = 'pe'
+    ok['a_firmeza_caleja'] = magia.firmeza(S, b, fam='pernas') > fi0
+    # 5. a Mana gasta não volta na luta, e o estado a recebe
+    E = mundo_de_prova(); _mestre(E, [H_.efeito_arte('eu', 'corte_brasa', 1), H_.efeito_arte('eu', 'lamina_vento', 2, 'mestre')]); d = estado.lutador(E, 'eu')
+    ok['o_evento_da_arte'] = [d['habilidades'][k]['grau'] for k in ('corte_brasa', 'lamina_vento')] == [1, 2] and d['mana'] == d['mana_max'] > 0 and estado.valida(E) == []
+    S, f, b = luta_de(dict(danca_laminas=3)); m0 = f['mana']; f['turnos_n'] = 1; f['_ra'] = 2; H_.arte_faz(S, f, 'danca_laminas'); m1 = f['mana']; b['pv'] = b['pvmax']; b['estado'] = 'pe'
+    magia.comeco(S, f); ok['a_mana_nao_volta'] = m0 - m1 == H.ARTES['danca_laminas']['mana'] == m0 - f['mana']
+    ok['as_da_familia'] = all(len(H_.artes_da_familia(fa, d)) == 3 for fa in ('espada', 'adaga', 'lança', 'martelo', 'arco', 'montante', 'malho', 'alabarda', 'besta', 'machado', 'maça') for d in (2, 4)) \
+        and H_.artes_da_familia('punho', 2) == []
+    # 6. o grupo com Artes ao acaso, e o estado da luta indo ao arquivo e voltando a cada parada: a Mana e o fôlego na faixa, e a luta acaba
+    rr = random.Random(85); luta.semente(85000); inteiro = True; usadas = set()
+    for i in range(30):
+        gente = lambda pre: [(arqueiro if fa == 'arco' else lambda nm, h: lado(nm, h, fa))(f'{pre}{j}', {k: rr.randrange(6) for k in rr.sample([k for k, h in H.ARTES.items() if fa in H.ARTE_ARMAS[h['arvore']]], 3)})
+                             for j, fa in enumerate(rr.choices(list(FAM.values()), k=3))]
+        S = luta.nova(gente('a'), gente('b'), inicio=rr.choice(('perto', 'longe', 'colado')), quieto=True)
+        for _ in range(300):
+            st = luta.corre(S, interativo=True); S = json.loads(json.dumps(S))
+            inteiro = inteiro and all(0 <= (f.get('mana') or 0) <= (f.get('mana_max') or 0) and f['fol'] <= f['folmax'] and not f.get('_arte') for f in S['L'])
+            if st != 'parada': break
+        inteiro = inteiro and bool(S['fim']); usadas |= {k for f in S['L'] for k in f.get('hab_feitas') or () if k in H.ARTES}
+    ok['o_grupo_e_o_arquivo'] = inteiro and len(usadas) >= 20
+    # e a ordem da Arte tira do acuado quem o jogador passa a comandar, como toda ordem (o estresse achou: ficava com −4 e sem avançar)
+    luta.semente(86); S = luta.nova([lado('a', {'corte_brasa': 3}, 'espada')], [lado('b', None, 'espada')], inicio='colado', quieto=True)
+    fa = S['L'][0]; fa['abalado'] = fa['acuado'] = True; fa['controla'] = False; luta.ordem(S, 'a: fazer corte de brasa em b')
+    ok['a_ordem_tira_do_acuado'] = bool(fa['controla'] and not fa['acuado'] and fa['abalado'] and S['ordens']['a'].get('hab') == 'corte_brasa')
+    # 7. a luta sem Arte é a mesma: os ganchos ligados à força (S['artes']) não mudam um dado de quem não tem Arte
+    difer = 0
+    for i in range(60):
+        logs = []
+        for forca in (False, True):
+            luta.semente(84000 + i); hs = [None, dict(sanha=3), dict(roda=3), dict(manter=4), dict(tranco=2)][i % 5]; fam = ['espada', 'espada', 'martelo', 'lança', 'martelo'][i % 5]
+            S = luta.nova([lado('a', hs, fam), arqueiro('a2')], [lado('b', None, 'espada'), lado('b2', None, 'lança')], inicio=('perto', 'longe')[i % 2])
+            if forca: S['artes'] = True
+            with contextlib.redirect_stdout(io.StringIO()): luta.corre(S)
+            logs.append(S['log'])
+        difer += logs[0] != logs[1]
+    ok['sem_arte_igual'] = difer == 0
+    falhas = [k for k, v in ok.items() if not v]
+    return [("HB16 AS ARTES NA MESA: as 24 saem pela ordem que a mesa mostra e cobram o preço uma vez; a falta de Mana, de fôlego, de arma ou de habilidade recusa antes do dado; a ordem espera o alcance; uma por turno; o amuleto guarda; a Firmeza caleja; a Mana gasta não volta na luta; o evento que dá a Arte; as da família; e a luta sem Arte igual, dado por dado",
+             f"{len(ok) - len(falhas)} de {len(ok)} conferências" + (f" (falham: {', '.join(falhas)}{'; ' + '; '.join(sai) if sai else ''})" if falhas else '') + f"; o amuleto: {100 * com:.0f}% do PV com ele, {100 * sem:.0f}% sem", not falhas)]
+
+
 METAS = (('B0', b0), ('HB1', hb1), ('HB2', hb2), ('HB3', hb3), ('HB4', hb4), ('HB5', hb5), ('HB6', hb6), ('HB7', hb7), ('HB8', hb8), ('HB9', hb9), ('HB10', hb10), ('HB11', hb11),
-         ('HB12', hb12), ('HB13', hb13))
+         ('HB12', hb12), ('HB13', hb13), ('HB14', hb14), ('HB15', hb15), ('HB16', hb16))
 
 
 def main():
     a = sys.argv[1:]; n = int(a[0]) if a and a[0].isdigit() else 8000
     so = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('so=')), None)
+    global ARTES_SO; ARTES_SO = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('arte=')), None)
     global HB1_SO; HB1_SO = next((x.split('=', 1)[1].split(',') for x in a if x.startswith('hb1=')), None)
     os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(prefix='m10_hab_')          # os mundos de prova: numa pasta de rascunho (nada toca um save de verdade)
-    print(f'BANCO DAS HABILIDADES E DA FALA (a parte 2, fase 2: B0, HB1 a HB13, B3) · {n} lutas por linha da HB1\n', flush=True)
+    print(f'BANCO DAS HABILIDADES E DA FALA (a parte 2, fase 2: B0, HB1 a HB16, B3) · {n} lutas por linha da HB1\n', flush=True)
     ok = tot = 0
     for nome_, f in METAS:
         if so and nome_ not in so: continue

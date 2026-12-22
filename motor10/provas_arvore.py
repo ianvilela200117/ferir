@@ -7,6 +7,9 @@ As metas, escritas ANTES de rodar (o duelo de iguais do banco das habilidades: n
   AR3 O ITEM DECIDE: a árvore cheia contra a arma uma categoria acima (sem árvore): quem tem a arma vence em 55% ou mais.
   AR4 AS REGRAS DA COMPRA (sem dado): a forquilha fecha o irmão, o degrau pede o de baixo, a mão pede o degrau, os pontos (os da árvore primeiro, depois os livres),
       o selo pede o IV em dois ramos, o cruzamento pede o II nas duas, as vagas (4, +1 a cada 10 níveis), e nenhum nó morto (o prumo acima do teto vira cheio).
+  AR6 AS ARTES NA ÁRVORE (a etapa 310, a parte 8; sem dado): 24 nós, um pequeno no II e um grande no IV de cada ramo de arma; o degrau pede o de baixo, a mão e os pontos; a Arte não fecha
+      a forquilha nem abre o degrau de cima, o selo ou o cruzamento; ocupa vaga; e nasce no grau do degrau.
+  AR7 O RAMO COM AS ARTES: cada ramo de arma cheio (a forquilha a) com as duas Artes dele dá até +40 pontos (a AR1 e a AR2 medem sem a Arte, e seguem com a meta de sempre).
   AR5 O GRAVADOR (num mundo de prova, cópia do save): o nó entra pelo evento "arvore", a habilidade nasce no grau do degrau, a forquilha recusada não muda nada, o estado fica inteiro.
 
 Uso: python3 provas_arvore.py [N]       N = lutas por linha (padrão 2.000)"""
@@ -25,8 +28,8 @@ def quieto(f, *a, **k):
     with contextlib.redirect_stdout(io.StringIO()): return f(*a, **k)
 
 
-def build(arv, ramos, forq='a', selo=False):
-    """os nós e as habilidades (no grau do degrau) de quem enche estes ramos"""
+def build(arv, ramos, forq='a', selo=False, artes=False):
+    """os nós e as habilidades (no grau do degrau) de quem enche estes ramos (com `artes`, também a pequena e a grande de cada um)"""
     nos, hb = [], {}
     a = A.ARVORES[arv]
     for ri in ramos:
@@ -36,6 +39,8 @@ def build(arv, ramos, forq='a', selo=False):
             nos.append(n['chave'])
             for e in n['ef']:
                 if e[0] == 'hab': hb[e[1]] = max(hb.get(e[1], 0), arvore.grau_do(n['chave'], e[1]))
+        for n in (r.get('artes') or {}).values() if artes else ():
+            nos.append(n['chave']); hb[n['ef'][0][1]] = arvore.grau_do(n['chave'], n['ef'][0][1])
     if selo: nos.append(a['selo']['chave'])
     return nos, hb
 
@@ -120,6 +125,49 @@ def ar4():
     return L
 
 
+def ar6():
+    """AR6 AS ARTES NA ÁRVORE: os nós e as regras da compra deles"""
+    import tabelas_habilidades as H
+    erros = []; nos = {k: n for k, n in arvore.NOS.items() if n.get('arte')}
+    if len(nos) != 24 or {n['ef'][0][1] for n in nos.values()} != set(H.ARTES): erros.append(f'{len(nos)} nós de Arte (esperado: as 24 da tabela)')
+    for arv in FAM:
+        for ri, r in enumerate(A.ARVORES[arv]['ramos']):
+            a = r.get('artes') or {}
+            if {d: H.ARTES[n['ef'][0][1]]['porte'] for d, n in a.items()} != {2: 'pequena', 4: 'grande'}: erros.append(f"{r['nome']}: {a}")
+    p = dict(nome='Prova', nivel=60, estado='vivo', maestria={'espada': 6}, arvore=[], habilidades={})
+    def tenta(k, espera_ok):
+        r = arvore.recusa(p, k)
+        if (r is None) != espera_ok: erros.append(f"{k}: {'recusou: ' + r if r else 'aceitou'}")
+        elif r is None:
+            p['arvore'].append(k)
+            for e in arvore.NOS[k]['ef']:
+                if e[0] == 'hab': p['habilidades'][e[1]] = dict(grau=arvore.grau_do(k, e[1]), origem='arvore')
+    um, dois, tres, quatro = (A.ARVORES['fio']['ramos'][0]['nos'][d] for d in (1, 2, 3, 4))
+    tenta('arte_corte_brasa', False)                        # a Arte do II sem o I
+    tenta(um[0]['chave'], True); tenta('arte_corte_brasa', True)
+    tenta(tres[0]['chave'], False)                          # a Arte não é o degrau: o III ainda pede o II
+    tenta(dois[0]['chave'], True)                           # nem fechou a forquilha
+    tenta(dois[1]['chave'], False); tenta('arte_lamina_vento', False)      # a grande sem o III
+    tenta(tres[0]['chave'], True); tenta('arte_lamina_vento', True); tenta(quatro[0]['chave'], True)      # a grande não gasta o IV do ramo
+    g = {k: h['grau'] for k, h in p['habilidades'].items() if k in H.ARTES}
+    if g != dict(corte_brasa=A.GRAU_DO_DEGRAU[2], lamina_vento=A.GRAU_DO_DEGRAU[4]): erros.append(f'nasceram em {g}')
+    q = dict(p, arvore=['fio_corte'], habilidades={k: dict(grau=0, origem='licao') for k in list(H.HABILIDADES)[:arvore.vagas(p)]})
+    if arvore.recusa(q, 'arte_corte_brasa') is None: erros.append('a Arte entrou sem vaga')
+    return [f"  {ok(not erros)}  AR6 AS ARTES NA ÁRVORE: " + ('24 nós (a pequena no II, a grande no IV); o degrau, a mão, os pontos e a vaga pedidos; não fecham a forquilha nem contam como degrau; nascem no grau do degrau' if not erros else '; '.join(erros))]
+
+
+def ar7(N):
+    """AR7 O RAMO COM AS ARTES (até +40), e a árvore cheia com as seis (contada, não julgada: ninguém tem as vagas e a Mana para todas valerem)"""
+    out = []; seed = 9191
+    for arv, fam in FAM.items():
+        linhas = []; ini = 200 * (.25 / N) ** .5             # a folga: dois desvios de N lutas
+        for ri in range(3):
+            nos, hb = build(arv, [ri], 'a', artes=True); seed += 13; linhas.append((A.ARVORES[arv]['ramos'][ri]['nome'], pontos(fam, nos, hb, N, seed)))
+        nos, hb = build(arv, [0, 1, 2], 'a', selo=True, artes=True); seed += 13; v = pontos(fam, nos, hb, N, seed)
+        out.append(f"  {ok(all(x <= 40 + ini for _, x in linhas))}  AR7 {A.ARVORES[arv]['nome'].upper()} ({fam}), o ramo cheio com as duas Artes dele (até +40): " + ' · '.join(f"{n} {x:+.1f}" for n, x in linhas) + f" (a árvore cheia, com as seis: {v:+.1f})")
+    return out
+
+
 def ar5():
     import estado
     tmp = tempfile.mkdtemp(prefix='arvore_'); erros = []
@@ -160,5 +208,9 @@ if __name__ == '__main__':
         for l in ar4(): print(l)
     if not so or 'AR5' in so:
         for l in ar5(): print(l)
+    if not so or 'AR6' in so:
+        for l in ar6(): print(l)
     if not so or 'AR1' in so:
         for l in ar1_ar3(N): print(l, flush=True)
+    if not so or 'AR7' in so:
+        for l in ar7(N): print(l, flush=True)

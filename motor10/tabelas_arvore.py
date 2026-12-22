@@ -5,7 +5,10 @@ Uma árvore por caminho (os 17). Cada árvore: três ramos de quatro degraus (I 
 Um nó faz uma de duas coisas (ou as duas):
   ('hab', CHAVE)          dá a habilidade do catálogo (29), nascida no grau do degrau (I Aprendiz, II Adepto, III Perito, IV Mestre; o apelão nasce Iniciante); ocupa vaga
   ('mod', GANCHO, N)      soma N num número que o motor lê (o gancho); não ocupa vaga. NENHUM NÓ MORTO: o que o teto engole vira outra coisa (o prumo acima de 5 vira cheio).
-Os ganchos da luta valem, nas árvores de arma, só com a arma da família da árvore; nas outras, sempre."""
+Os ganchos da luta valem, nas árvores de arma, só com a arma da família da árvore; nas outras, sempre.
+(a etapa 310, as respostas 6c e 8b) AS ARTES: cada ramo das quatro árvores de arma tem dois nós a mais, `artes` = {2: a pequena, 4: a grande}. O nó de Arte é escolha, não troca: não
+fecha a forquilha, não abre o degrau de cima e não conta para o selo nem para o cruzamento (`arte=True`)."""
+import tabelas_habilidades as TH
 
 PONTO_NIVEL = 1                  # 1c: cada nível dá 1 ponto livre (qualquer árvore em que haja mão; a primeira compra de uma árvore pede só o degrau I)
 PONTO_MAO = 1                    # 1c: cada ponto de maestria no caminho (0 a 8) dá 1 ponto só para a árvore daquele caminho
@@ -185,6 +188,10 @@ ARVORES = {
       N('pacto_pv', 'a Carne Paga', M('pv', .05)), N('pacto_teima', 'a Teima', H('teima')))],
     selo=N('pacto_selo', 'o Credor', M('conjura', 1), M('dano', .05))),
 }
+
+# AS ARTES (a etapa 310): a linha de cada uma mora no tabelas_habilidades.ARTES (o motor é por dados); daqui sai só o nó: `arte_CHAVE`, no degrau II a pequena, no IV a grande
+for _k, _h in TH.ARTES.items():
+    ARVORES[_h['arvore']]['ramos'][_h['ramo']].setdefault('artes', {})[2 if _h['porte'] == 'pequena' else 4] = dict(N('arte_' + _k, _h['nome'], H(_k)), arte=True)
 
 # OS CRUZAMENTOS: pedem o degrau II (um nó de degrau 2 ou mais) nas duas árvores; custam CUSTO['cruz']
 CRUZAMENTOS = [

@@ -48,7 +48,7 @@ FOGO = ('lança-de-fogo', 'bola-de-fogo')       # (fase 3) os feitiços de fogo 
 def tem(f, t): return t in (f.get('tracos') or ())
 def ve(f, k): return (f.get('est') or {}).get(k)                     # o estado k (o prazo ou o valor), ou None
 def sem_vida(f): return tem(f, 'sem vida')
-def nome(k): return T.nome_feitico(k)
+def nome(k): return HT.ARTES[k]['nome'] if k in HT.ARTES else T.nome_feitico(k)      # (a etapa 310) a Arte grande fere pela mesma conta (fere)
 def _lista(f, k): return f.setdefault(k, [])
 def _s(n): return '' if n == 1 else 's'
 def conta(S, k, v=1): c = S.setdefault('conta', {}); c[k] = c.get(k, 0) + v          # os contadores que as provas leem
@@ -66,7 +66,12 @@ def tem_magia(f):
     """este lutador traz magia para a luta? (então a luta inteira é de magia: os outros também podem ser alvo dela)"""
     return bool(f.get('feiticos') or f.get('foco') or f.get('amuleto') or f.get('encantos') or f.get('carga') or f.get('elixires') or f.get('fases') or f.get('benzido')
                 or f.get('pena_magia') or f.get('maldito') or f.get('maldicoes') or any(t in T.TRACOS_NOVOS for t in f.get('tracos') or ())
-                or any(w and w.get('veneno') is not None for w in (f.get('arma'), f.get('arma2'))))
+                or any(w and w.get('veneno') is not None for w in (f.get('arma'), f.get('arma2'))) or _arte_grande(f))
+
+
+def _arte_grande(f):
+    """(a etapa 310) traz uma ARTE GRANDE (a magia do guerreiro: paga Mana, e o amuleto e a Firmeza valem contra ela)"""
+    return any(k in HT.ARTES and HT.ARTES[k]['porte'] == 'grande' for k in (f.get('hab') or ()))
 
 
 def prepara(S, f):
@@ -84,6 +89,8 @@ def prepara(S, f):
     if f['feiticos']:
         if not f.get('mana_max'): f['mana_max'] = T.mana_max(at.get('Afinidade', 40), at.get('Vontade', 45), f.get('maestria', 0))
         f['mana'] = f['mana_max'] if f.get('mana') is None else max(0, min(f['mana'], f['mana_max']))
+    elif _arte_grande(f) and not f.get('mana_max'):         # (a etapa 310) o guerreiro do banco e o que veio sem a conta do estado: a Mana de toda pessoa (a Afinidade e a Vontade; a mão na arma não a dá), cheia
+        f['mana'] = f['mana_max'] = T.mana_max(at.get('Afinidade', 40), at.get('Vontade', 45), 0)
 
 
 # ---------- a conta ----------
@@ -175,7 +182,7 @@ def guarda(S, e):
     return g, am
 
 
-def firmeza(S, e, k=None):
+def firmeza(S, e, k=None, fam=None):
     """a Firmeza na luta: a base (a Vontade, a maior mão, o dom de tradição) e o melhor entre o amuleto (ou a guarda) e metade da armadura do tronco
     (com "resiste", inteira); mais o calejo (cada controle que já pegou). (Fase 1b) Mais o efeito Firmeza do amuleto (P3: até +8); e o calejo POR FAMÍLIA: contra o feitiço k,
     vale o maior entre o calejo de hoje (+4 por controle de feitiço que pegou, geral) e o +4 por controle de arma da mesma família (a carga): os dois caminhos não somam (M21 igual)"""
@@ -185,7 +192,7 @@ def firmeza(S, e, k=None):
         if c is not None: b = max(b, T.BON[c])
     tr = e['partes'].get('tronco')
     if tr and L.inteiro(S, tr['item']): b = max(b, T.BON[tr['cat']] * (1 if tem(e, 'resiste') else 0.5))
-    fam = TE.FEITICO_FAMILIA.get(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
+    fam = fam or TE.FEITICO_FAMILIA.get(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
     return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, L.efeito(S, e, 'firmeza') or 0)
 
 
@@ -206,7 +213,7 @@ def defesa(S, a, e, area):
     df += sum(T.TEMPO[k].get('defesa', 0) for k in S['tempo']) + defesa_mais(S, e)
     if S.get('hab'):                                        # (fase 2) como no golpe: a Guarda de Bigorna contra o que voa (no teto de +8; contra a área, não, como o escudo), e o −1 da Sanha
         import habilidade
-        if not area and habilidade.defesa_mais(S, e): df += min(TE.FIXO_TETO, habilidade.defesa_mais(S, e)); habilidade._usa(e, 'bigorna')
+        if not area and habilidade.defesa_mais(S, e): df += min(TE.FIXO_TETO, habilidade.defesa_mais(S, e)); habilidade.guardou(e)
         df += habilidade.defesa_pena(S, a, e)
     return df - T.FLANCO * min(T.FLANCO_MAX, sum(1 for n, _ in e['golpeado'] if n != a['nome']))
 
@@ -1249,7 +1256,7 @@ def _confere_feitico(S, f, k, o):
 def linha(S, f):
     """o que a magia põe na linha do lutador no quadro: a Mana, o que canaliza, os estados com prazo"""
     L_ = []; s = f.get('est') or {}
-    if f.get('feiticos') and f.get('mana_max') and f['estado'] in ('pe', 'caido'): L_.append(f"Mana {mana_diz(f)}")
+    if (f.get('feiticos') or (_arte_grande(f) and (f['lado'] == 'A' or any(HT.ARTES.get(k, {}).get('porte') == 'grande' for k in f.get('hab_feitas') or ())))) and f.get('mana_max') and f['estado'] in ('pe', 'caido'): L_.append(f"Mana {mana_diz(f)}")      # (a etapa 310) o guerreiro do outro lado só mostra que tem Arte grande depois de a soltar
     if f['estado'] == 'pe':
         c = f.get('canaliza')
         if c: L_.append(f"CANALIZANDO {nome(c['nome'])}" + (f" em {c['alvo']}" if c.get('alvo') else ''))
