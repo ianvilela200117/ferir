@@ -127,7 +127,7 @@ A botica, na vila sem botica e com a melhor mão de comércio que existe: a Mãe
 | a Runa que Pega | cresce um grau, custa a essência e 1 de Mana por dia; um dia seco a mata |
 | a Jura Gravada | a quebra é dita pelo Mestre (`encanto.py quebra ITEM`): o motor não lê a cena |
 | a Runa Arrancada | paga a essência da categoria de baixo |
-| a Presa Jurada | contra os outros, −2 de acerto fora da caça; ganhou ordem e limite |
+| a Presa Jurada | contra os outros, −2 de acerto; ganhou ordem e limite; +1 de acerto contra a presa já na Recebida (com só o dano, o Espreitador ficava em +2,1 pontos de duelo, abaixo da faixa da Rara; agora +3,9 e +5,6; antes desta parte, +4,1 e +3,5) |
 | a Promessa de Estrada | saiu o "descalço" (não há pé calçado no motor); a meia-volta também a quebra; o dom cala 28 dias |
 | o Meio Pedágio | só com salteador, que é quem cobra |
 | o Golpe da Serra | a conta do sono, da fome e do cansaço vem junta no fim, na virada; a estrada nunca encurta mais que a metade |

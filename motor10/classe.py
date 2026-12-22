@@ -643,9 +643,9 @@ def ficha(F, p):
     F['classe'] = out
     if p.get('acerto1'): out['acerto1'] += p['acerto1']            # (a Isca no Frasco) o primeiro golpe em quem veio pelo cheiro
     if p.get('alerta'): F['sono_viu'] = True                       # (o Cheiro de Gente) ele sentiu a tocaia: não perde o primeiro turno, ainda que os outros percam
-    pj = unica.tem(p, 'presa_jurada') if (p.get('marca') or {}).get('presa') else None      # (a Presa Jurada) o que a jura vale na luta, do degrau dela
-    if pj: n = pj[2]; out.update(presa=n['dano'] - 1, presa_acerto=n['acerto'], presa_outros=n['acerto_fora'], presa_ignora=bool(n['ignora_cobertura']))
     pr = (p.get('marca') or {}).get('presa') or p.get('presa')     # (a Presa Jurada) a presa que ele jurou: o nome (o Mestre a põe na marca, pelo `classe.py presa`)
+    pj = unica.tem(p, 'presa_jurada') if pr else None              # ... e o que a jura vale na luta, do degrau dela
+    if pj: n = pj[2]; out.update(presa=n['dano'] - 1, presa_acerto=n['acerto'], presa_outros=n['acerto_fora'], presa_ignora=bool(n['ignora_cobertura']))
     if pr and out.get('presa'): F['presa'] = pr
     if p.get('rastreou') and out.get('acerto_rastreou'): F['rastreou'] = p['rastreou']      # (o Bicho Lido) o que ele veio rastreando
 
