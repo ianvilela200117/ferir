@@ -41,11 +41,11 @@ Escrito pela parte ÚNICAS-OFÍCIO para quem junta. O motor: `unica_oficio.py`. 
 As que valem sempre (o Fogo Certo, o Olho de Oficina, a Pele sem Furo, o Olho da Erva, o Meio Pedágio...) entram sozinhas na conta, e a mesa as diz nas parcelas.
 
 #### O que cada preço quer dizer
-- **O PV que não volta por uns dias** (o Ferro com Sede, o Forro de Carne, o Nome Penhorado) baixa o PV máximo até lá. Sai uma vez por gole. Nunca mata; quem sangra na bacia e não come, morre de fome mais depressa.
+- **O PV que não volta por uns dias** (o Ferro com Sede, o Forro de Carne, o Nome Penhorado) baixa o PV máximo até lá. Sai uma vez por gole. Não mata.
 - **A peça PROMETIDA** é de quem a ouviu prometer. Vendida, por quem for, o dom de quem a fez cala. A do Forro de Carne não se vende: volta para a pele dela.
 - **A Mãe do Vinagre** nasce na primeira leva dita com ela e come uma dose; depois, uma dose por semana. A leva que falha a mata.
 - **A Troca no Toco** devolve o que vale o mesmo, nunca mais; na Plena, cinco Comuns por uma Incomum.
-- **A Jura Gravada:** quem decide se o jogador a quebrou é o Mestre, pela cena, e diz (`encanto.py quebra ITEM`). A runa jurada lança uma vez a mais por dia, sem gastar carga.
+- **A Jura Gravada:** quem decide se o jogador a quebrou é o Mestre, pela cena, e diz (`encanto.py quebra ITEM`). Da Firmada em diante a runa jurada lança uma vez a mais por dia, sem gastar carga.
 
 #### Medido (`python3 provas_unicas.py 100 so=CU7,CU8,CU9`)
 
@@ -60,7 +60,7 @@ A obra (a conta exata; quem forja, a obra, sem → com a única no melhor caso, 
 | a Brasa na Cinza | Mestre tardio, obra Única: 42% → 67% | 98% |
 | a Bigorna Real | Mestre tardio, obra Única: 42% → 65% | 98% |
 
-O Rebite, a Têmpera Azeda, o Fogo sem Lenha e o Fogo do Vizinho dão de 5 a 18 pontos ao Mestre do mundo na Épica (27% → 32, 37 e 45%).
+As outras que somam, na Plena, no mesmo Mestre do mundo e na mesma Épica (27% sem nada): o Rebite, a Têmpera Azeda e o Fogo sem Lenha, 45%; o Fogo do Vizinho, 43%; o Olho do Veio (no metal que saiu dele), 36%; a Forja Fria, 32%. A Mão que Não Treme baixa a chance (21%): ela é contra o 1, não a favor do 20.
 
 A estação (91 dias a usar a única todo dia em que ela deixa, sem encontro que atrase: por cima do que se ganharia sem ela, na Plena, por dia, em matéria ao preço de base e em prata vendida de verdade):
 
@@ -125,6 +125,8 @@ A botica, na vila sem botica e com a melhor mão de comércio que existe: a Mãe
 | o Verniz de Runa | grava sem mesa por uns dias, com um pouco mais de mão; tantas peças de cada vez |
 | o Veneno com Dono | a dose tem o nome de um; o antídoto dela é um acima do comum |
 | a Runa que Pega | cresce um grau, custa a essência e 1 de Mana por dia; um dia seco a mata |
+| o Ferro do Inimigo | saiu "a Vontade dele rola para não baixar a mão" (nada rolava): a opinião dele sobe 2, 3 ou 4; quem anda com o ferreiro só se zanga se perceber (Percepção) |
+| o Ferro Enterrado | saiu "quem o vê enterrar pode desenterrar" (não acontecia): o preço é a Mana e a noite dormida no chão do ermo |
 | a Jura Gravada | a quebra é dita pelo Mestre (`encanto.py quebra ITEM`): o motor não lê a cena |
 | a Runa Arrancada | paga a essência da categoria de baixo |
 | a Presa Jurada | contra os outros, −2 de acerto; ganhou ordem e limite; +1 de acerto contra a presa já na Recebida (com só o dano, o Espreitador ficava em +2,1 pontos de duelo, abaixo da faixa da Rara; agora +3,9 e +5,6; antes desta parte, +4,1 e +3,5) |

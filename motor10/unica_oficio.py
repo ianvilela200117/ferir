@@ -2241,7 +2241,7 @@ def _enterra(E, pid, k, n, alvo=None, resto=(), **x):
         it = _da_mao(E, pid, i, k)
         if it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja' or it['dur'][0] >= it['dur'][1]: _nada(f"{_nome(k)}: {it['nome']} " + ('não é de ferro' if it['tipo'] not in oficio.FORJA or oficio.oficio_de(it) != 'forja' else 'não precisa da terra'))
     pg = _paga(E, pid, k, quantos=len(ids))
-    ja = ((_p(E, pid).get('marca') or {}).get('unicas') or {}).get(k); nt = unica.janela(E, pid, 'noite')
+    ja = next((v for q, v in ((_p(E, pid).get('marca') or {}).get('unicas') or {}).items() if unica._base(q) == k), None); nt = unica.janela(E, pid, 'noite')
     if ja and ja[0] == nt and ja[1] + len(ids) > n['usos']: _nada(f"{_nome(k)}: já foram {ja[1]} nesta noite")
     _ate_a_manha(E, pid, k, 'dormir', pg + [['item', i, 'dur', 'soma', n['durabilidade']] for i in ids], f"{_nm(E, pid)} enterra {_est().tantos(len(ids), 'peça', 'peças')} na terra do ermo")
     L = E['itens']['itens']; return "De manhã a terra devolve: " + ', '.join(f"{L[i]['nome']} {L[i]['dur'][0]}/{L[i]['dur'][1]}" for i in ids) + '. O ferro sai cheirando a chuva.' + _perigo(E, pid)

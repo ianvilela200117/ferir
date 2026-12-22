@@ -312,7 +312,7 @@ def cu7(n):
 ESCADA = [('recém-nascido', 1, 'Treinado de build'), ('recém-nascido', 2, 'Treinado de build'), ('Ferord', 1, 'Treinado de build'), ('Mestre do mundo', 3, 'Mestre de build'),
           ('Mestre tardio', 4, 'Lendário de build'), ('Lendário de build', 5, 'melhor possível')]      # (quem forja, a obra, quem está um degrau acima na mesma obra: os PERFIS das metas Q1; a obra Comum fica de fora: quase ninguém a perde)
 DITAS = {'rebite_dobrado': {}, 'nao_treme': {}, 'dente_na_liga': dict(especie='lobo'), 'tempera_azeda': dict(grau=1), 'fogo_sem_lenha': {}, 'obra_prometida': {}, 'forja_fria': {}, 'primeiro_fole': {}, 'ferro_inimigo': {},
-         'bigorna_real': {}, 'carcaca_unica': {}, 'fogo_do_vizinho': dict(quem='bento'), 'golpe_veio': dict(bem='metal:0'), 'volta_ao_fogo': dict(bem='metal:0'), 'vigilia_brasa': {}}
+         'bigorna_real': {}, 'carcaca_unica': {}, 'fogo_do_vizinho': dict(quem='eu'), 'golpe_veio': dict(bem='metal:0'), 'volta_ao_fogo': dict(bem='metal:0'), 'vigilia_brasa': {}}
 
 
 def _acima(ch, a): return sum(v for k, v in ch.items() if k is not None and k >= a)
