@@ -1367,7 +1367,7 @@ def estalo(E, S, f, pid):
     if isinstance(m.get('estalo'), int) and dia - m['estalo'] < H.ESTALO_SEMANA: return [], '', ''
     fam = _familia(S, f['arma']); hb = p.get('habilidades') or {}
     novas = [k for k in H.ESTALO_LISTA.get(fam, ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
-    if not novas or vagas_usadas(p) >= H.VAGAS: return [], '', ''
+    if not novas or vagas_livres(p) < 1: return [], '', ''
     ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(hb['olho_luta'])) if 'olho_luta' in hb else 0)
     r = teste.rola_cem(E, f"o estalo ({p['nome']}, na luta com {f['arma']['nome']})", ch, quem=pid, oculto=True)
     if not r['passou']: return [], '', ''
@@ -1376,7 +1376,7 @@ def estalo(E, S, f, pid):
     else: k, k2 = rnd.choice(novas), None
     ef = [['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='estalo')], ['pessoa', pid, 'marca.estalo', 'poe', dia]]
     olho = 'marca' not in p or 'estalo' not in m
-    olho = olho and 'olho_luta' not in hb and vagas_usadas(p) + 2 <= H.VAGAS        # o primeiro estalo abre o olho (a origem E do Olho de Luta), se cabe na vaga
+    olho = olho and 'olho_luta' not in hb and vagas_livres(p) >= 2        # o primeiro estalo abre o olho (a origem E do Olho de Luta), se cabe na vaga
     if olho: ef.insert(1, ['pessoa', pid, 'habilidade', 'aprende', dict(chave='olho_luta', origem='estalo')])
     frase = f"algo acendeu em {p['nome']}: {Nome(k)} (do estalo, no Iniciante)" + (f"; e, no primeiro estalo, {nome('olho_luta')} se abre" if olho else '')
     if k2:
@@ -1391,6 +1391,8 @@ def estalo(E, S, f, pid):
 
 # ---------- APRENDER, ESQUECER, ENSINAR, ESTUDAR, COPIAR ----------
 def vagas_usadas(p): return sum(1 for r in (p.get('habilidades') or {}).values() if not (isinstance(r, dict) and r.get('classe')))
+def vagas(p): import arvore; return arvore.vagas(p)          # (a etapa 310) as vagas são as do NÍVEL (a tabela da árvore: 4 no nível 5), a mesma conta do gravador: o ensino prometia 6 e o gravador recusava a quinta no último bloco
+def vagas_livres(p): return vagas(p) - vagas_usadas(p)
 
 
 def chance_copia(p, k):
@@ -1413,7 +1415,7 @@ def _origem_nova(p, k, origem, vaga=True):
         if H.ORIGEM_TETO.get(nova, 0) > H.ORIGEM_TETO.get(velha, 0):
             return ef, f"{p['nome']} já tinha {nome(k)} ({H.ORIGEM_DIZ.get(velha, velha)}): o teto sobe para o {grau_diz(H.ORIGEM_TETO[nova])}; as marcas ficam"
         sys.exit(f"{p['nome']} já tem {nome(k)} ({H.ORIGEM_DIZ.get(velha, velha)}, até o {grau_diz(H.ORIGEM_TETO.get(velha, 3))}): {H.ORIGEM_DIZ.get(nova, nova)} não sobe o teto")
-    if vaga and vagas_usadas(p) >= H.VAGAS: sys.exit(f"{p['nome']} já guarda {H.VAGAS} habilidades: esqueça uma antes (`habilidade.py esquece CHAVE`)")
+    if vaga and vagas_livres(p) < 1: sys.exit(f"{p['nome']} não tem vaga: já guarda {vagas_usadas(p)} habilidades, e no nível {p.get('nivel')} cabem {vagas(p)} (a da classe não ocupa): esqueça uma antes (`habilidade.py esquece CHAVE`)")
     return ef, f"{Nome(k)} nasce no Iniciante ({H.ORIGEM_DIZ.get(nova, nova)}: sobe até o {grau_diz(H.ORIGEM_TETO[nova])})"
 
 
@@ -1504,7 +1506,7 @@ def licao(E, pid, k, como):
     import estado
     p = E['gente'][pid]; k = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}"')
     if 'Li' not in H.HABILIDADES[k]['origens']: sys.exit(f"{Nome(k)} não nasce de lição")
-    if k not in (p.get('habilidades') or {}) and vagas_usadas(p) >= H.VAGAS: return f"da cena nasceria {nome(k)}, mas {p['nome']} já guarda {H.VAGAS} habilidades: não há vaga"
+    if k not in (p.get('habilidades') or {}) and vagas_livres(p) < 1: return f"da cena nasceria {nome(k)}, mas {p['nome']} já guarda {vagas_usadas(p)} habilidades (no nível {p.get('nivel')} cabem {vagas(p)}): não há vaga"
     x, frase = _origem_nova(p, k, 'licao'); x[1] = pid
     estado.aplica(E, 'habilidade', [x], onde=p['lugar'], quem=[pid], texto=f"da cena nasceu uma habilidade: {nome(k)} ({como})")
     return f"Da cena nasceu uma habilidade: {frase}."
@@ -1549,7 +1551,7 @@ def legado_luta(E, S, f, pid):
         n_ = int(m.get(iid, 0)) + 1; novo[iid] = n_
         reg = (p.get('habilidades') or {}).get(k)
         ja = isinstance(reg, dict) and H.ORIGEM_TETO.get(str(reg.get('origem') or '').split(':')[0], 0) >= H.ORIGEM_TETO['legado']      # já a tem por origem igual ou maior: o legado não sobe o teto (e o gravador recusaria a luta)
-        if n_ >= H.LEGADO_LUTAS and not ja and (reg is not None or vagas_usadas(p) < H.VAGAS):
+        if n_ >= H.LEGADO_LUTAS and not ja and (reg is not None or vagas_livres(p) > 0):
             ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=f"legado:{lg.get('de')}")])
             S.setdefault('hab_mesa', []).append((pid, f"a peça do mestre ensinou {Nome(k)} a {p['nome']} ({it['nome']}: {n_} lutas de verdade; do legado, sobe até o Grão-Mestre)"))
     return ([['pessoa', pid, 'marca.legado', 'poe', novo]] if novo != m else []) + ef
@@ -1756,7 +1758,7 @@ def da_vida(E, pid):
     if not isinstance(ma, dict) or p.get('jogador'): return {}
     r = estado.sorte_fixa(E, f'habilidades|{pid}'); out = {}
     def poe(k, org, gr):
-        if k in out or k in (p.get('habilidades') or {}) or org is None or len(out) + vagas_usadas(p) >= H.VAGAS or H.apelao(k): return
+        if k in out or k in (p.get('habilidades') or {}) or org is None or len(out) >= vagas_livres(p) or H.apelao(k): return
         gr = min(gr, H.ORIGEM_TETO[org], H.TETO_TALENTO.get(talento.grau(p, caminho_hab(p, k)), H.GM))
         while gr > 0 and talento.mao_no(p, caminho_hab(p, k)) < H.MAO_DO_GRAU[gr]: gr -= 1
         out[k] = (org, max(0, gr))

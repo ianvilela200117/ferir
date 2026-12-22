@@ -297,7 +297,7 @@ def _sai_da_classe(E, pid, k, campo='classe', na_linha=False):
     """os efeitos de deixar a classe k: o deixa e, fora da linha, as assinaturas viram comuns (lição, no máximo Perito; sem vaga, se perdem). Devolve (efeitos, frases)"""
     p = E['gente'][pid]; ef = []; L = []
     if not na_linha:
-        livres = H.VAGAS - sum(1 for r in (p.get('habilidades') or {}).values() if not (isinstance(r, dict) and r.get('classe')))
+        livres = habilidade.vagas_livres(p)      # (a etapa 310) as vagas do nível, como o gravador
         for h, r in sorted(_h_da(p, k).items(), key=lambda x: -x[1].get('grau', 0)):
             ef.append(['pessoa', pid, 'habilidade', 'esquece', h])
             if livres > 0 and not H.apelao(h):
