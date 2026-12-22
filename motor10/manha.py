@@ -83,6 +83,9 @@ def _povo(p, teste, pedra=False):
 def _degrau(novo, antes, dif): return T.degrau_cd(novo, dif) if T.PESO_NOVO else antes[0] + antes[1] * dif      # o número pela diferença de categoria (a fechadura contra a gazua)
 
 
+def _degrau(novo, antes, dif): return T.degrau_cd(novo, dif) if T.PESO_NOVO else antes[0] + antes[1] * dif      # o número pela diferença de categoria (a fechadura contra a gazua)
+
+
 def contra(E, pid, teste, cat):
     """(o número contra o qual se rola, a ferramenta): achar contra 23 + 6 por categoria; abrir e desarmar contra o número da diferença (a categoria − a da gazua; sem gazua, −1:
     tabelas_manha.GAZUA_PESO); arrombar, o da diferença (a categoria da porta − a da arma de impacto em uso; o ombro, −1: ARROMBAR_PESO). Outro teste: None (o número é de quem chama)"""
