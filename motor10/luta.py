@@ -1265,7 +1265,7 @@ def _decide(S, f, pagou):
     if f.get('dons'):                                       # (fase 3) as ações dos dons de feito (a ordem de quem o jogador comanda, ou a regra curta do robô)
         r = _decide_dons(S, f, o, acao, colado)
         if r: return r
-    if f['sem_arma'] and (not colado or f.get('uni_larga')): f.pop('uni_larga', None); return ('pega',)      # (a parte 10) a arma que a única derrubou está ao pé: apanha-se mesmo colado, e custa a ação
+    if f['sem_arma'] and (not colado or f.get('uni_larga')) and not f.get('uni_fincada', -1) >= f['turnos_n']: f.pop('uni_larga', None); return ('pega',)      # (a parte 10) a arma que a única derrubou está ao pé: apanha-se mesmo colado, e custa a ação
     preso = _nao_anda(S, f)                                     # a perna que não anda mais, ou o bicho que o agarra
     tras = -frente(f); pode_recuar = not preso and bool(_livre(S, f, f['x'] + tras, False))
     if acao == 'recuar':                                    # A RETIRADA: quem recua ANDA PARA TRÁS enquanto houver inimigo de pé a menos de RETIRADA casas (a 8 de todos, no fim da rodada, saiu da luta)
@@ -1442,7 +1442,7 @@ def _turno(S, f):
             fv, fm = _fol_visto(f); fv0 = max(tinha - (f['folmax'] - fm), 0)      # (a conferência do Dia 59) a mesa conta o fôlego sem o dom escondido
             diz(S, f"  {f['nome']} toma fôlego (+{fv - fv0}: {fv}/{fm})" if f['fol'] > tinha else f"  {f['nome']} se resguarda (o fôlego já está cheio: {fv}/{fm})")
         elif ac[0] == 'levanta': f['chao'] = False; diz(S, f"  {f['nome']} se levanta" + (' (com a perna presa: não sai do lugar)' if f['preso'] else ''))
-        elif ac[0] == 'pega': f['sem_arma'] = False; diz(S, f"  {f['nome']} apanha a arma")
+        elif ac[0] == 'pega': f['sem_arma'] = False; diz(S, f"  {f['nome']} apanha a arma"); unica_luta.arrancou(S, f) if f.get('uni_fincada') else None
         elif ac[0] == 'recarrega': f['recarga'] -= 1
         elif ac[0] == 'espera': f['resguardo'] = True; break
         elif ac[0] == 'anda':
