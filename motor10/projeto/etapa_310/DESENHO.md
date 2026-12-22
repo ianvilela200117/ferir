@@ -184,3 +184,15 @@ igual byte a byte (a B0).
 | ARTES | `tabelas_arvore.py`, `arvore.py`, `habilidade.py`, `tabelas_habilidades.py`, `luta.py`, `magia.py`, `provas_arvore.py`, `provas_habilidades.py` |
 | BUILD | `cria.py`, `habilidade.py` (o ensino, as vagas), `luta.py` (o texto da parada), `turno.py` (a mesa da criação), `provas_regiao.py` (RG13, RG15) |
 A entrada no save é UMA (`etapa310.py entrada`, o Mestre escreve na integração), que chama `efeitos_entrada_*` de cada parte, no padrão de `magia5.py:68` (o marco `entrada/310`, "não roda duas vezes").
+
+## 10. A HABILIDADE ÚNICA DE CADA CLASSE (parte CLASSES; o pedido do jogador depois do contrato: "cada classe também deve ter habilidades especiais, habilidades únicas; já viu um RPG sem habilidade?")
+O que há hoje (conferido no código): as 18 classes Comuns e Incomuns do núcleo e os 14 moldes NÃO têm nenhuma própria (só habilidades do catálogo, que qualquer um pode ter, e passivas); e a maior parte das próprias (P) e das passivas (ps) é só
+texto: nenhum código as lê, fora os números soltos do campo `luta`.
+1. TODA CLASSE TEM A SUA ÚNICA: pelo menos uma habilidade com nome, que nenhuma outra classe tem e que ninguém aprende, copia nem herda por outro caminho. A Comum e a Incomum têm uma (a da Incomum, mais forte); a Rara, a Épica e as de cima, as duas próprias de hoje (ou mais),
+   de verdade. A cruzada (o par, o trio) tem a dela pela gramática: o GESTO de um caminho com o SABOR do outro, sempre com nome próprio e efeito diferente do das outras.
+2. A ÚNICA SE USA: é uma ordem (na luta, na bancada, na estrada, na conversa, no leito), com preço (fôlego, Mana, 1 por luta, 1 por dia, 1 por obra...), que muda uma cena. Não é um +1 escondido. Vale desde o dia em que a classe entra e cresce com o degrau da classe
+   (Recebida, Firmada, Plena).
+3. NENHUM TEXTO MORTO: cada própria e cada passiva da tabela passa a ter código que a lê, ou dá lugar a outra que tem. Prova nova (CL-TEXTO): cada chave de PROPRIAS e PASSIVAS é lida por um gancho e muda um número ou uma cena medida.
+4. O MOTOR É POR DADOS: na luta, o mesmo executor das Artes (seção 8); fora dela, um gancho por domínio (obra, coleta, rastro, fala, preço, cura, manha, viagem, estudo), num módulo `unica.py`, lido no ponto de conta (o molde: `arvore.mod`, `povos.mod`).
+5. O EQUILÍBRIO: a régua de valor por raridade da `ESCADA` (Comum 1 a 5 pontos ao entrar, até 10; Incomum 3 a 7, até 12; Rara 5 a 10, até 20; ...) segue como teto; o item continua decidindo.
+6. A MESA MOSTRA: a única aparece na parada da luta (as ordens de agora), na ficha, na oferta da classe, na oferta do nascimento (cada build diz a classe e a única dela) e na apresentação de quem se conhece. O robô, o rival e a gente do mundo a usam.
