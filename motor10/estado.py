@@ -986,6 +986,15 @@ def _um(E, ef):
             else: it['talhe'] = val
             return
         if campo == 'historia' and op == 'junta': it.setdefault('historia', []).append(str(val)); return
+        if isinstance(campo, str) and campo.startswith('unica.') and op == 'poe':      # (a etapa 310, a parte 10) A MARCA que uma única deixa na peça (o fio assentado, o forro, o óleo do altar...): {o que ela vale, ate}; None a tira
+            import tabelas_unicas as TU
+            k_ = campo[6:]
+            if k_ not in TU.HABS: return _erro(ef, f'não há a habilidade única "{k_}"')
+            if val is not None and not isinstance(val, dict): return _erro(ef, 'a marca da única na peça é um registro {...}, ou nada')
+            if val is None: it.get('unicas', {}).pop(k_, None)
+            else: it.setdefault('unicas', {})[k_] = copy.deepcopy(val)
+            if not it.get('unicas'): it.pop('unicas', None)
+            return
         if campo == 'efeito' and op == 'junta':              # (a etapa dos efeitos) um efeito novo na peça: {chave, cheio?, emprestado?, contra?} (de ferramenta e, da fase 1b, de luta: o catálogo)
             import itens as IT
             if not isinstance(val, dict) or val.get('chave') not in IT.EFEITOS: return _erro(ef, f'o efeito é {{chave, cheio?, emprestado?, contra?}}, com a chave de um dos que há ({", ".join(IT.EFEITOS)})')
@@ -1031,7 +1040,7 @@ def _um(E, ef):
         if campo == 'dur' and op == 'soma' and _num(val):
             if it['tipo'] in ('nucleo', 'elixir', 'escrito', 'chave'): return _erro(ef, f'{it["tipo"]} não gasta nem se conserta')
             it['dur'][0] = max(0, min(it['dur'][1], it['dur'][0] + int(val))); return
-        return _erro(ef, 'no item muda-se: dono, uso, onde, solto, sob_medida, nome, maldita, benta, veneno, talhe, tecnica, legado (poe) · dur (soma) · historia, efeito (junta, gasta, tira) · efeitos_livres, cheios_livres (poe, soma) · encanto (grava, gasta, apaga)')
+        return _erro(ef, 'no item muda-se: dono, uso, onde, solto, sob_medida, nome, maldita, benta, veneno, talhe, tecnica, legado (poe) · unica.CHAVE (poe) · dur (soma) · historia, efeito (junta, gasta, tira) · efeitos_livres, cheios_livres (poe, soma) · encanto (grava, gasta, apaga)')
     if v == 'mundo': return _mundo(E, ef)
     return _erro(ef, f'verbo desconhecido: "{v}" (os que existem: relogio, pessoa, ferida, estoque, lugar, item, obra, maldicao, mundo)')
 
@@ -1639,6 +1648,9 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
             p['atributos'][sub] = val; return              # (o Mestre: a base, fora da subida; o tipo do evento o aplica confere; a entrada dos atributos: os seis novos)
         if sub not in p['atributos'] or (sub in TA.NOVOS and not doze(E)):
             return _erro(ef, f'{sub} é um dos seis novos: vale depois da entrada dos atributos (`python3 atributos.py entrada`)')
+        if op == 'perde':                                   # (a etapa 310, a parte 10) o preço que não volta: a única que leva um ponto do atributo de vez (a Obra de uma Vez)
+            if not _int(val) or val < 1 or p['atributos'][sub] - val < 1: return _erro(ef, "o ponto que se perde é ['pessoa', id, 'atributos.X', 'perde', n] (n de 1 para cima, e o atributo não desce de 1)")
+            p['atributos'][sub] -= val; return
         if op == 'uso':                                     # (a etapa dos atributos) O PONTO DO USO: o treino de X paga o custo do valor de agora, um ponto por vez; mora em marca.uso
             if not _int(val) or val < 1: return _erro(ef, "o ponto do uso é ['pessoa', id, 'atributos.X', 'uso', n] (n de 1 para cima)")
             if not isinstance(p.get('marca'), dict): p['marca'] = {}
@@ -2145,7 +2157,7 @@ def _toca(ef):
     if v == 'ferida' and n >= 3 and isinstance(ef[1], str): return [('gente', ef[1])]
     if v == 'item' and n >= 3:
         if ef[1] == 'nasce' or (n == 3 and ef[2] == 'some'): return [('itens', '+')]
-        if n == 5 and isinstance(ef[1], str) and ef[2] in _ITEM_LEVE: return [('itens', ef[1])]
+        if n == 5 and isinstance(ef[1], str) and (ef[2] in _ITEM_LEVE or str(ef[2]).startswith('unica.')): return [('itens', ef[1])]
         return None
     if v == 'obra': return [('itens', 'obras')]
     if v == 'mundo' and n >= 4 and isinstance(ef[1], str):
@@ -2282,7 +2294,8 @@ def pv_max(p):
     b = T.pv_max(p['atributos']['Vigor'], p['nivel'])
     if p.get('arvore'):                                     # (a build) o PV dos nós (o mesmo número da ficha da luta)
         import arvore; b = int(b * (1 + arvore.pv_frac(p)))
-    return b
+    return max(1, b - pv_preso(p)) if isinstance(p.get('marca'), dict) and p['marca'].get('pv_preso') else b
+def pv_preso(p): return sum(x.get('q', 0) for x in ((p.get('marca') or {}).get('pv_preso') or []) if isinstance(x, dict))      # (a etapa 310, a parte 10) o PV que uma única levou e que só volta no prazo dela: o máximo fica menor até lá (o unica_oficio.virada o solta)
 def _falta(p):
     """(o conserto F) o quanto falta para o PV cheio: a marca da cena olha isto, e não o PV (a subida que sobe o máximo e o atual juntos não é corpo mexido)"""
     try: return pv_max(p) - p['pv']
@@ -2409,6 +2422,7 @@ def lutador(E, pid, visivel=False, **mais):
         j = PC.jurados(E, pid)
         if j: d['jurados'] = j
     if any(k in T.FEITICOS and T.FEITICOS[k]['grau'] >= 5 for k in d['feiticos']): d.update(grau5_da_luta(E, pid))      # (fase 5b) o preço do grau 5 e a dívida
+    if m.get('pv_preso'): d['pv_menos'] = pv_preso(p)        # (a etapa 310, a parte 10) o PV que uma única levou e ainda não voltou
     if m.get('voltou'): d['voltou'] = True                  # (fase 5b) o Chamado de Volta: uma vez na vida de cada um
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome vai em `povo_p`: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])

@@ -64,9 +64,9 @@ def rola_partes(E, o_que, partes, contra, quem=None, pena=0, dom=0):
     um = lambda seco: [secrets.randbelow(20) + 1] if seco else d20x()
     P = []
     for x in partes:
-        d = um(x.get('seco')); outro = um(x.get('seco')) if x.get('duas') else None
+        d = [x['fixo']] if x.get('fixo') else um(x.get('seco') or x.get('firme')); outro = um(x.get('seco') or x.get('firme')) if x.get('duas') and not x.get('fixo') else None
         if outro is not None and sum(outro) > sum(d): d, outro = outro, d
-        P.append(dict(parte=x['parte'], nome=x['nome'], dado=d, mais=x['soma'], soma=sum(d) + x['soma'], **({'outro': outro} if outro is not None else {}), **({'seco': True} if x.get('seco') else {})))
+        P.append(dict(parte=x['parte'], nome=x['nome'], dado=d, mais=x['soma'], soma=sum(d) + x['soma'], **({'outro': outro} if outro is not None else {}), **({'seco': True} if x.get('seco') else {}), **{k: x[k] for k in ('anula', 'vinte2', 'calado', 'nota', 'bis') if x.get(k)}))      # (a etapa 310, a parte 10) as marcas das únicas: o 1 que não conta, o 20 que vale dois, o dado que não pesa
     total = sum(x['soma'] for x in P) + dom
     r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo='obra', dados=[x['dado'] for x in P],
              bonus=0, pena=pena, mais=sum(x['mais'] for x in P), total=total, contra=contra, passou=total >= contra, oculto=False, partes=P)
@@ -76,21 +76,29 @@ def rola_partes(E, o_que, partes, contra, quem=None, pena=0, dom=0):
     return r
 
 
+def rola_parte(E, o_que, x, quem=None):
+    """(a etapa 310, a parte 10) UMA parte da obra rolada de novo (a única que bate outra vez na peça rubra): um dado só, escrito no turno como os outros. Devolve a cadeia dele"""
+    d = [secrets.randbelow(20) + 1] if x.get('seco') or x.get('firme') else d20x(); p = dict(parte=x['parte'], nome=x['nome'], dado=d, mais=x['soma'], soma=sum(d) + x['soma'], **({'seco': True} if x.get('seco') else {}))
+    E['turno']['dados'].append(dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=quem or estado.eu(E), o_que=o_que, atributo='obra', dados=[d], bonus=0, pena=0, mais=x['soma'],
+                                    total=p['soma'], contra=0, passou=True, oculto=False, partes=[p]))
+    return d
+
+
 def palavra(x):
     """o dado de uma parte em uma palavra, para a mesa: falhou feio (abriu em 1), fraca, firme, boa, brilhou (abriu em 20); o dado da paciência não falha feio nem brilha"""
-    a = x['dado'][0]
-    if not x.get('seco') and a == 1: return 'falhou feio'
-    if not x.get('seco') and a == 20: return 'BRILHOU'
+    a = x['dado'][0]; quieto = x.get('seco') or x.get('calado')
+    if not quieto and a == 1: return 'falhou feio' if not x.get('anula') else 'o 1 não conta'
+    if not quieto and a == 20: return 'BRILHOU'
     return 'fraca' if a <= 7 else 'firme' if a <= 13 else 'boa'
 
 
 def diz_partes(E, r, mestre=False):
     """a obra em quatro partes, na mesa: uma linha por parte (o dado, o que soma, a palavra) e o total; o dom escondido só aparece se decidiu (ou para o Mestre)"""
     p = E['gente'][r['quem']]; d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))
-    L = [f"#{r['n']} {p['nome']}, {r['o_que']}: quatro partes, um dado em cada"]
+    L = [f"#{r['n']} {p['nome']}, {r['o_que']}: " + ('quatro partes, um dado em cada' if len(r['partes']) > 1 else 'uma parte só, de novo')]
     for x in r['partes']:
-        larg = f"  {x['nome']:<10}{'+'.join(map(str, x['dado']))}" + (f" (e {'+'.join(map(str, x['outro']))}: o capricho fica com o melhor)" if x.get('outro') else '')
-        L.append(f"{larg} {x['mais']:+d} = {x['soma']}: {palavra(x)}".replace(' -', ' −'))
+        larg = f"  {x['nome']:<10}{'+'.join(map(str, x['dado']))}" + (f" (e {'+'.join(map(str, x['outro']))}: {'a única' if x.get('bis') else 'o capricho'} fica com o melhor)" if x.get('outro') else '')
+        L.append(f"{larg} {x['mais']:+d} = {x['soma']}: {palavra(x)}".replace(' -', ' −') + (f" ({x['nota']})" if x.get('nota') else ''))
     fez = (f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'saía com menos efeitos' if r.get('fez') == 'efeitos' else 'saía com menos cheios' if r.get('fez') == 'cheio' else 'não passava'})") if d and r.get('fez') else ''
     L.append(f"  {'TOTAL':<10}" + ' + '.join(str(x['soma']) for x in r['partes']) + (f" + {d} do dom" + ('' if r.get('fez') else ' (escondido: não decidiu)') if mostra else '')
              + f" = {r['total'] if mostra else total_visto(r)}" + fez)

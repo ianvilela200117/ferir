@@ -314,6 +314,7 @@ def ficha(p):
     if lk and p.get('jurados'): F['jurados'] = list(p['jurados'])
     _firmeza(F, p)
     import arvore; arvore.ficha(F, p)                       # (a build, turno 42) os nós da árvore: o acerto e o dano por arma, a Defesa, o PV, o fôlego...
+    if p.get('pv_menos'): F['pvmax'] = max(1, F['pvmax'] - p['pv_menos']); F['pv'] = min(F['pv'], F['pvmax'])      # (a etapa 310, a parte 10) o PV que uma única levou e ainda não voltou
     if p.get('povo_p'): import povos; povos.ficha(F, p)      # (a etapa do Dia 310) o povo do personagem: o acerto da mão de arma dele, a fúria, a Conjuração por tradição
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
