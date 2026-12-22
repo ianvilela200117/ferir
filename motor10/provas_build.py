@@ -117,6 +117,7 @@ def bn1(n):
         if novo > velho + 25:                               # uma peça Comum a mais, se tanto (a outra arma de quem luta com outra arma); a prata do berço paga o resto
             e(f'leva mais do que o berço dava ({novo:.0f} contra {velho:.0f} de prata)')
         if soma(p) != soma_berco(E, p, m): e('os atributos não são os do berço')
+        if __import__('atributos').papel_de(p) != bz[0]: e('perdeu o papel do berço (os +10 em dois dos atributos novos)')      # (a MM7 achou: o papel se lia pelo `sobre` inteiro, e a build troca o fim dele)
         if estado.valida(E): e('o estado ficou torto')
         ch = (m, b['classe']) ; k2 = (arma, frozenset(ts)); ar.add(k2)
         if k2 in vistos: e(f'igual a {vistos[k2]} (a mesma arma e as mesmas técnicas)')

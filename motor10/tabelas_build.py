@@ -44,7 +44,7 @@ BUILDS = {
     'guarda': [
         dict(chave='muro_espada', nome='Muro de Espada', arma='espada e escudo, em malha', quem='o guarda que não sai do posto', tec=[('no', 'fio_corte'), 'riposta'], classe='guarda_linha',
              contra='não sabe ofício nenhum'),
-        dict(chave='alabarda_ronda', nome='Alabarda da Ronda', arma='alabarda, de duas mãos, em malha e elmo', quem='o que ninguém alcança sem passar pela ponta', tec=['guarda_ponta', 'estocada_longa'], classe='C:haste',
+        dict(chave='alabarda_ronda', nome='Alabarda da Ronda', arma='alabarda, de duas mãos, em malha e elmo', quem='o que ninguém alcança sem passar pela ponta', tec=['guarda_ponta', 'estocada_longa'], classe='C:haste:2',
              ma={'alabarda': 2}, pecas=[_arma('alabarda'), _MALHA, _ELMO], contra='sem escudo, e não sabe ofício nenhum'),
         dict(chave='maca_ronda', nome='Maça da Ronda', arma='maça e escudo, em malha', quem='o que quebra osso debaixo do ferro', tec=[('no', 'peso_bigorna'), 'golpe_quebra'], classe='C:peso',
              ma={'maça': 2}, pecas=[_arma('maça'), _ESCUDO, _MALHA], contra='não sabe ofício nenhum'),
