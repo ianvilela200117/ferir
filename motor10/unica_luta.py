@@ -2,7 +2,9 @@
 """O luta.py chama ESTAS portas, sempre atrás de `S.get('unicas')` (alguém nesta luta tem única): a luta de quem não tem classe fica igual, dado por dado.
 Quem faz uma única registra UMA função por habilidade: `@unica.faz('convite', onde='luta')` `def _convite(S, f, k, n, quando, **x)`:
   k: a chave (a do trio traz o remate: tabelas_unicas.hab(k)['remate']) · n: os números do degrau (unica.luta_n) · quando: 'ordem' ou o gatilho (os 20 do vocabulário) · x: o que a porta traz.
-  A ORDEM (`Nome: fazer PALAVRA [em ALVO | casa N]`) já vem conferida pelo unica.luta_pode; o preço e o uso, a função os paga com unica.luta_gasta(S, f, k) quando a coisa acontece.
+  A ORDEM (`Nome: fazer PALAVRA [COMO] [em ALVO | em ALVO e ALVO | em si | casa N]`) já vem conferida pelo unica.luta_pode; o preço e o uso, a função os paga com unica.luta_gasta(S, f, k)
+  quando a coisa acontece. O x da ordem: alvo (o lutador, ou None), alvos (a lista), casa (o número, ou None), como (a escolha: 'escudo', 'perna', a poção).
+  O `acao` do número diz quanto do turno ela gasta: 1 ou mais, a ordem é o turno (a função pode devolver ações a mais que gastou); sem `acao`, ela acontece e a ordem de antes (o golpe) sai no mesmo turno.
   O que a função devolve depende da porta (abaixo): None não muda nada."""
 import sys
 import tabelas_unicas as U
