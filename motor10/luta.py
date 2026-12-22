@@ -615,6 +615,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
         if w.get('golpe') == 'sopro' and _fdom(e, 'lambido_fogo') and str(a.get('bicho') or '').startswith('dragão'): dano = int(dano * TD.LAMBIDO)          # (fase 3) o LAMBIDO DO FOGO: o FOGO tira dele um terço a menos (o conserto: o sopro do dragão; o bafo do verme e da serpe, não)
         if _raro(e) == 'couro_bigorna' and vestida and 0 < dano < e['pvmax'] * T.FERIDA <= dano * TD.COURO: e['raro_fez'] = True      # o golpe que, sem o couro, abria ferida
     if S.get('unicas'): dano = unica_luta.dano(S, a, e, w, dano, j)      # (a parte 10) o que a única tira do golpe levado
+    if S.get('da_gente'): import unica_gente; dano = unica_gente.golpe(S, a, e, w, dano)      # (a parte 10) o que se levou pronto à luta: o giz de pedra
     # o aço gasta o aço
     if dano == 0: _gasta(S, a, w, 1)
     if vestida and (w['cat'] > pc['cat'] or j['crit']): _gasta_armadura(S, e, pc['nome'], pc['item'], 2 if w['cat'] >= pc['cat'] + 2 else 1)
@@ -652,6 +653,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if S.get('magia'): magia.feriu(S, a, e, w, dano, len(e['feridas']) > abertas)                # a dose da lâmina, o dreno, a maldição, a concentração de quem canaliza, a fase do chefe
     if S.get('lenda') and _ld(e, 'mare'): _volta_mare(S, a, e, w, livre)                          # (fase 5a) a volta da maré
     if S.get('unicas'): unica_luta.acertou(S, a, e, w, j, dano, parte, livre)      # (a parte 10) 'acertei' e 'levei_golpe'
+    if S.get('da_gente'): unica_gente.feriu(S, a, e, w, dano)      # (a parte 10) o giz de brasa, a faixa, quem dormia
     return dict(e=e, acertou=True, dano=dano, caiu=e['estado'] in ('caido', 'morto'))
 
 
@@ -1398,6 +1400,7 @@ def _turno(S, f):
     if S.get('hab'): habilidade.comeco(S, f)                   # (fase 2) a Sanha soma, o Rito conta, a declarada fica pronta, o robô acende e declara
     if f.get('unicas'): unica_luta.comeco(S, f)                # (a parte 10)
     perdeu = False
+    if S.get('da_gente') and __import__('unica_gente').dorme(S, f): f['perde_turno'] = True      # (a parte 10) o pano na cara: dorme até a pancada
     if f['perde_turno']:                                       # (fase 1b) ATORDOADO PELA CARGA: perde o turno inteiro; daí, a cabeça firme até o fim do segundo turno em que volta a agir
         f['perde_turno'] = False; f['atordoado'] = 0; custos = []; perdeu = True; f['firme_cabeca'] = TE.FIRME_TURNOS; f.pop('turno_cabeca', None)
         diz(S, f"  {f['nome']} está atordoado: perde o turno"); _conta(S, 'turnos_perdidos')

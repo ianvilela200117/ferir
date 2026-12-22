@@ -456,6 +456,7 @@ def _dano(S, f, e, dado, c, vezes, fm, crit, dominio=False, chama=False):
 def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     """o fim de um feitiço que tira PV: a ferida, a queda, a moral, a concentração e a fase (como o fim do golpe de aço)"""
     if dano > 0 and e.get('dons') and k in FOGO and L._fdom(e, 'lambido_fogo'): dano = int(dano * TD.LAMBIDO)      # (fase 3) o Lambido do Fogo: o fogo tira dele um terço a menos
+    if S.get('da_gente'): import unica_gente; dano = unica_gente.feitico(S, a, e, dano, k)      # (a etapa 310, a parte 10) o santo de pau
     e['pv'] -= dano; e['agressor'] = a['nome']; conta(S, k + '_acertos'); conta(S, k + '_dano', dano); conta(S, k + '_frac', dano / e['pvmax'])
     if dano > 0 and a is not e: L._feriu(a, e)                                # (fase 3) feriram
     L.diz(S, f"    {nome(k)}: {dano} em {e['nome']} ({max(e['pv'], 0)}/{e['pvmax']})")
@@ -540,6 +541,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         fam = TE.FEITICO_FAMILIA.get(k)
         if fam and isinstance(e.get('calejo_m'), dict): e['calejo_m'][fam] += 1        # (fase 1b) o feitiço de controle que pega dá também +4 na resistência à carga da família dele
         L.diz(S, f"  {f['nome']} lança {nome(k)} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, PEGA")
+        if S.get('da_gente') and __import__('unica_gente').santo(S, f, e, k): return      # (a etapa 310, a parte 10) o santo de pau fica com ele
         if t == 'medo': L._moral(S, e, 'medo'); return
         s = e.setdefault('est', {}); q = sp['poe']; ja = s.get(q); s[q] = max(s.get(q) or 0, sp['dur'])
         if q == 'no' and not ja and e.get('mana'):                  # (fase 5b) o nó que pega seca metade da Mana que o alvo tem

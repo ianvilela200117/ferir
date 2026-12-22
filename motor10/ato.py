@@ -404,9 +404,10 @@ def luta_nova(E, arq_cenario, arq_luta):
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
+    import unica_gente; leva = unica_gente.luta_abre(E, S)   # (a etapa 310, a parte 10) o que se trouxe pronto: o giz, a runa na pele, o santo, a cova...
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
-    return luta.situacao(S)
+    return (leva + '\n' if leva else '') + luta.situacao(S)
 
 
 def _ermo_da_luta(E, C):
@@ -455,6 +456,7 @@ def luta_fecha(E, S, arq_luta=None):
         if p.get('jogador'): estalos += dl
         elif dl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in dl)
         if f.get('unicas'): import unica_luta; ef += unica_luta.volta(E, S, f, pid, ja=ef)      # (a etapa 310, a parte 10) os usos das únicas que são do dia, da semana, da saída; e o que elas deixam no mundo
+        if f.get('da_gente') or p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.volta(E, S, f, pid, ja=ef)      # (a parte 10) o giz, a runa, o santo... que a luta gastou; o duelo, quem foi solto
         if S.get('lenda') or f.get('vidros_partidos'):       # (a parte 2, fase 5a) o vidro partido perde o efeito; a Sede que acordou anda um passo da maldição dela
             import pecas; ef += pecas.volta(E, S, f, pid)
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
