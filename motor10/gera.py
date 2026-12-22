@@ -184,6 +184,7 @@ class Gerador:
             self.ap(ef, f"as casas de ofício {de_nome(p['nome'])}", onde=lid)
             if p['botica'] is not None or p['santuario'] is not None: mercado.funda_magia(self.E, lid, como='o gerador da região')
             if any(lid in (self.E['lugares'][m['id']].get('vizinhos') or []) for m in self.masm_plano) or p['tipo'] in ('capital', 'cidade'): mercado.funda_masmorra(self.E, lid, como='o gerador da região')
+            if mercado.efeitos_rara(self.E, lid): mercado.funda_rara(self.E, lid, como='o gerador da região')      # (a etapa do Dia 310) a matéria Rara à venda, pouca e cara: só capital e cidade
 
     # ---------- 7. a gente com nome ----------
     def _idade(self, povo, crianca=False):
@@ -288,6 +289,12 @@ class Gerador:
         if r.random() < F['irmao']:
             nm = self.N.gente(povo); c = self._pid(nm); pp = r.choice(['lavrador', 'guarda', 'caçador', 'aprendiz'])
             rc, pc = self._registro(c, nm, pp, lid, povo, casa=cid); self._nasce(c, rc, pc, lacos={pid: 'irmão'}, mais_ef=[['pessoa', pid, f'lacos.{c}', 'poe', 'irmão']])
+
+    # ---------- 7b. os coletores Treinados (a etapa do Dia 310) ----------
+    def coletores(self):
+        """dois mineiros, um lenhador e um ervateiro, dos que moram mais perto da matéria Rara, têm mão de Treinado (contrato.efeitos_coletores: a mesma conta da entrada no save)"""
+        import contrato
+        for ef, txt in contrato.efeitos_coletores(self.E): self.ap(ef, txt, quem=[ef[0][1]])
 
     # ---------- 8. os rivais e as guildas ----------
     def rivais(self):
@@ -457,7 +464,7 @@ class Gerador:
     def tudo(self):
         self.lugares(); self.ermos(); self.estradas(); self.poe_estradas(); self.plano_masmorras(); self.historia(); self.masmorras(); self.mercados()
         self.ap([['mundo', 'oculto', 'entrada/atributos', 'poe', self.E['relogio']['dia']]], 'o mundo nasce na regra dos doze atributos (a etapa dos atributos)')
-        self.gente(); self.rivais(); self.habilidades(); self.dons(); self.classes(); self.feras(); self.pecas_altas(); self.comeco()
+        self.gente(); self.coletores(); self.rivais(); self.habilidades(); self.dons(); self.classes(); self.feras(); self.pecas_altas(); self.comeco()
         P = estado.valida(self.E)
         if P: sys.exit('O MUNDO NASCEU QUEBRADO (não foi gravado):\n  ' + '\n  '.join(P[:30]))
         conta = {}

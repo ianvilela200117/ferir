@@ -23,6 +23,8 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
   A DESCIDA NO MERCADO (etapa 4b): a TOCHA é bem como os outros (1 de prata de base; o povo a gasta), e a GAZUA a loja negocia como peça (vale pela matéria, a da adaga:
     Comum 10; paga-se 40%, mais a mão de comércio). A CHAVE a loja não compra nem vende. A parte da masmorra de um mercado abre-se à parte (`mercado.py masmorra`):
     a tocha no alvo, com a produção no consumo, e a gazua na prateleira. O "vender tudo" não leva a tocha (é de usar: venda pelo nome).
+  A FEIRA RARA (etapa do Dia 310): a capital e as cidades têm à venda um pouco da matéria Rara (metal, couro, osso, madeira, erva), que as caravanas trazem menos do que o povo de lá
+    gasta: o estoque se assenta em ~30% do alvo (~10 de metal na capital, 3 a 5 nas cidades) e o preço em ~1,8 da base (o metal a ~200). Nenhum outro lugar a tem. Abre-se à parte (`mercado.py rara`).
   A VIRADA DO DIA, em cada lugar com povo: o lugar produz (tudo acompanha o preço: falta, produz mais; sobra, menos; e a colheita, além disso, segue a estação)
     e o povo consome. A prata não mexe.
   LUGAR SEM POVO (sem o campo `pop`) NÃO TEM MERCADO: ali não se compra, não se vende, e a virada não faz nada.
@@ -40,6 +42,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 mercado.py magia ["como foi"]           o Mestre abre a parte da magia do mercado onde a pessoa está: as poções que a botica dali faz (e a água benta, se há
                                                   santuário), no alvo; e na prateleira, amuletos, focos e um escrito
   python3 mercado.py masmorra ["como foi"]        (etapa 4b) o Mestre abre a parte da masmorra do mercado onde a pessoa está: a tocha no alvo (o povo a gasta) e a gazua na prateleira
+  python3 mercado.py rara ["como foi"]            (etapa do Dia 310) o Mestre abre a feira rara onde a pessoa está (só capital e cidade): um pouco de matéria Rara, cara, e a reposição pequena
 BEM: comida lenha carvão sal pano remédio ferramenta · a matéria, com a categoria: metal:0 couro:1 osso:2 madeira:0 erva:1 peçonha:1 (0 Comum, 1 Incomum, 2 Raro)
      · as poções, com a categoria (até 2): cura:0 antídoto:0 mana:0 guarda:0 fúria:0 vigília:0 quebra-maldição:0 · água benta · tocha
 """
@@ -568,7 +571,51 @@ def funda_masmorra(E, lid, como=''):
     return txt + '.'
 
 
+def efeitos_rara(E, lid):
+    """(a etapa do Dia 310) os efeitos que abrem A FEIRA RARA neste lugar, sem aplicar nada (o gerador, o Mestre e a entrada da etapa usam os mesmos): a reposição pequena de cada matéria
+    Rara (tabelas_mercado.FEIRA_RARA_PRODUZ do que o povo gasta) e o estoque em que ela se assenta. Não tira o que o lugar já tenha. [] se o lugar não é de feira rara, ou já a tem."""
+    l = E['lugares'].get(lid) or {}
+    if l.get('tipo') not in C.FEIRA_RARA_EM or not tem_mercado(E, lid) or l.get('feira_rara'): return []
+    pop = povo(E, lid); est = l['estoque']; ef = []
+    for nome in C.BASE_MATERIA:
+        bem = M.materia(nome, C.FEIRA_RARA_CAT); c = pop * C.consumo(bem)
+        if not c: continue
+        quer = C.feira_rara_estoque(C.alvo_dias(bem) * c); ef.append(['lugar', lid, 'produz.' + bem, 'poe', round(C.FEIRA_RARA_PRODUZ * c, 4)])
+        if quer > est.get(bem, 0): ef.append(['estoque', lid, bem, 'soma', quer - est.get(bem, 0)])
+    return ef + [['lugar', lid, 'feira_rara', 'poe', E['relogio']['dia']]]
+
+
+def rara_diz(E, lid, ef):
+    """a frase da feira rara que abre (os efeitos de `efeitos_rara`): o que há de cada matéria"""
+    tem = {x[2]: x[4] for x in ef if x[0] == 'estoque'}
+    return f"{E['lugares'][lid]['nome']} abre a feira rara: " + ', '.join(f"{_m(E['lugares'][lid]['estoque'].get(b, 0) + q)} de {nome_bem(b)}" for b, q in tem.items())
+
+
+def funda_rara(E, lid, como=''):
+    """o gerador (ou o Mestre) abre A FEIRA RARA de um mercado que já existe, por um evento "gera" (a etapa do Dia 310, o pedido do jogador: a matéria Rara à venda, pouca e cara).
+    Só capital e cidade. Recusa abrir duas vezes, e recusa o lugar sem mercado. A prata não mexe."""
+    l = E['lugares'].get(lid) or sys.exit(f'não há o lugar "{lid}"')
+    if l.get('tipo') not in C.FEIRA_RARA_EM: sys.exit(f"{l['nome']} não tem feira rara: a matéria Rara só chega à capital e às cidades")
+    if not tem_mercado(E, lid): sys.exit(f"{l['nome']} não tem mercado: abra-o antes (`mercado.py funda POVO`)")
+    if l.get('feira_rara'): sys.exit(f"{l['nome']} já tem a feira rara (desde o Dia {l['feira_rara']}): não se abre por cima")
+    ef = efeitos_rara(E, lid); txt = rara_diz(E, lid, ef) + (f': {como}' if como else '')
+    estado.aplica(E, 'gera', ef, onde=lid, texto=txt)
+    return txt + '.'
+
+
 # ---------- a mesa ----------
+def _linha_rara(E, pid, lid):
+    """a feira rara numa linha só (a MESA da cidade não estoura): de cada matéria Rara, quanto há, o que custa uma e o que a loja paga por uma"""
+    l = E['lugares'][lid]; carga = E['gente'][pid].get('carga', {}); out = []
+    for b in raras(E, lid):
+        tem = l['estoque'].get(b, 0); leva = carga.get(b, 0)
+        out.append(f"{nome_bem(b)} " + (f"{_m(tem)}, a {_m(custa(E, lid, b, 1, pid))}" if tem >= 1 else 'acabou') + f" (paga {_m(paga(E, pid, b, 1, vista=True))}" + (f"; você leva {_m(leva)}" if leva else '') + ')')
+    return ['', '**A feira rara** (pouca; cada uma encarece a seguinte, e volta em semanas): ' + ' · '.join(out)] if out else []
+
+
+def raras(E, lid): return [M.materia(n, C.FEIRA_RARA_CAT) for n in C.BASE_MATERIA] if E['lugares'][lid].get('feira_rara') else []      # a matéria Rara que vai na linha da feira rara (e não na tabela)
+
+
 def _linha_bem(E, pid, lid, bem):
     p = E['gente'][pid]; tem = E['lugares'][lid]['estoque'].get(bem, 0); b = C.base(bem); un = 1 if b >= 5 else 10; carrega = p.get('carga', {}).get(bem, 0)
     k = min(un, int(tem)); compra = f'{k} por {_m(custa(E, lid, bem, k, pid))}' if k else 'não há'
@@ -584,9 +631,10 @@ def ver(E, pid):
     cv = compra_vezes(E, pid); ca = carisma(E, pid)         # (a etapa dos atributos) a Astúcia na compra e o Carisma na venda (com 50, nada: a frase de sempre)
     L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa {_pct(cv - 1)} a mais" + (' (a sua Astúcia)' if cv != C.COMPRA else '') + ' · '
          f"a loja paga {parte(p, vista=True):.0%} do preço pelos bens e {_pct(parte_peca_vista(p))} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))})" + (f"; o seu Carisma: {_pct(ca)} {'a mais' if ca > 0 else 'a menos'}".replace('-', '') if ca else '')]
-    tem = [b for b in C.bens() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
+    fr = raras(E, lid); tem = [b for b in C.bens() if b not in fr and (l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0)]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
     if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
+    L += _linha_rara(E, pid, lid)
     mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
     if mg: L += ['', '**A magia** (as poções até a Rara; a água benta; a peçonha):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in mg]
     ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga
@@ -635,8 +683,8 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a: print(__doc__); return
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    if not pos or pos[0] not in ('ver', 'preco', 'comprar', 'vender', 'funda', 'magia', 'masmorra'): print(__doc__); return
-    if pos[0] not in ('ver', 'magia', 'masmorra') and len(pos) < 2:                    # uma frase por erro, em vez do uso inteiro
+    if not pos or pos[0] not in ('ver', 'preco', 'comprar', 'vender', 'funda', 'magia', 'masmorra', 'rara'): print(__doc__); return
+    if pos[0] not in ('ver', 'magia', 'masmorra', 'rara') and len(pos) < 2:                    # uma frase por erro, em vez do uso inteiro
         sys.exit(dict(preco='diga de que bem quer o preço: `python3 mercado.py preco comida 10`', funda='diga quanta gente tem o lugar, em número inteiro (1 ou mais): `python3 mercado.py funda 400 "como foi"`')
                  .get(pos[0], f'diga o que {pos[0]}: um bem e quantas unidades (`python3 mercado.py {pos[0]} comida 3`) ou o id de uma peça (`python3 mercado.py {pos[0]} i0007`)'))
     if pos[0] == 'funda' and (not pos[1].isdigit() or int(pos[1]) < 1): sys.exit(f'o povo de um mercado é um número inteiro, 1 ou mais (veio "{pos[1]}"): `python3 mercado.py funda 400 "como foi"`')
@@ -647,6 +695,8 @@ def main(a=None):
         out = funda_magia(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return
     if pos[0] == 'masmorra':
         out = funda_masmorra(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return
+    if pos[0] == 'rara':
+        out = funda_rara(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return
     if pos[0] == 'preco': print(diz_preco(E, pid, pos[1], pos[2] if len(pos) > 2 else 1)); return
     e_item = pos[1] in E['itens']['itens']
     if pos[0] == 'vender' and pos[1:] == ['tudo']: out = vender_cesta(E, pid)['texto']

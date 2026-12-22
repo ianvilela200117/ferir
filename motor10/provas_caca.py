@@ -22,6 +22,7 @@ A LUTA de todo robô é a do `ato.py luta` (ato.luta_nova e ato.luta_roda, em ar
 Uso: python3 provas_caca.py [N]      N = o tamanho das amostras (padrão 300): N ÷ 4 vidas de 30 dias do caçador e do afoito (no mínimo 40), e metade disso do cauteloso
      As vidas do coletor (K1): N ÷ 6 na borda da floresta (no mínimo 40) e o triplo na borda da serra; as primeiras N ÷ 10 de cada ermo (no mínimo 24) seguem até o Dia 120 (K2).
      python3 provas_caca.py coleta [N]     só as metas da coleta (K1 a K4)
+     python3 provas_caca.py contrato [N]   só as metas da etapa do Dia 310 (o coletor e a escolta a soldo, contrato.py; duas delas rodam numa CÓPIA do mundo/, nunca nele)
      (o `python3 provas_mundo.py` também roda este banco)
 """
 import contextlib, copy, io, json, math, os, shutil, sys, tempfile
@@ -1345,6 +1346,289 @@ def _a_vila_segue_a_tabela(n):
             f"os começos {', '.join(vila_teste.COMECOS)}: " + ('; '.join(visto) + f"; a matéria igual à da tabela, a gente com os blocos de toda mão que tem ({', '.join(sorted(maos))}), o estado inteiro: sim" if not falhas else 'NÃO: ' + '; '.join(falhas[:4])), not falhas and 'cura' in maos)
 
 
+# ---------- a etapa do Dia 310: o coletor e a escolta a soldo (contrato.py; o contrato é o projeto/etapa_310/DESENHO.md, seção 5) ----------
+CT_IDAS = 200               # as idas de um dia inteiro ao ermo de metal Raro, com um coletor Treinado e uma escolta a soldo: o recém-nascido...
+CT_MORRE = 0.06             # ... morre em 6% ou menos
+CT_RARO = 0.40              # ... e volta com matéria Rara em 40% ou mais
+CT_RENDE = (24, 6)          # e não é mina: contratar o coletor e vender o que ele tira (ou a espada que sai dali) rende, em média, no máximo isto por dia: nos 30 primeiros dias (o veio
+                            # virgem, uma vez: o dobro do jornal do oficial, no caso ideal: nenhum bicho, nenhuma forja errada), e em 120 dias (a metade do jornal do oficial)
+AQUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def _mundo_com_coletor(semente=5, prata=300, berco='forja', E=None):
+    """um mundo gerado (ou o que se deu), com um personagem recém-nascido posto onde mora um coletor Treinado que se contrata, vizinho de um ermo com metal Raro:
+    (E, quem comanda, o coletor, a melhor escolta de lá ou None, o ermo), ou None se este mundo não tem tal lugar"""
+    import contrato, cria, gera
+    E = E or gera.mundo(semente)[0]; bs = cria.bercos(E); i = next((i for i, b in enumerate(bs) if b['molde'] == berco), 0)
+    quieto(cria.nasce, E, 'humano', i, berco if berco in ('forja', 'caça') else 'fio', 'Prova'); eu = estado.eu(E)
+    ops = sorted((E['lugares'][e]['perigo'], caca.longe(E, e), k != 'ines', -E['gente'][k]['atributos']['Força'], k, e) for k, q in E['gente'].items() if q['estado'] == 'vivo' and not q.get('jogador') and not contrato._nao_serve(E, eu, k)
+                 and K.coleta_mao(2) <= caca.mao(q, 'coleta') for e in caca.ermos(E, q['lugar']) if caca.coleta_de(E, e).get('metal:2', 0) >= 1)
+    if not ops: return None
+    k, ermo = ops[0][4:]; estado.aplica(E, 'mestre', [['pessoa', eu, 'lugar', 'poe', E['gente'][k]['lugar']], ['pessoa', eu, 'moedas', 'soma', prata]], texto='o personagem de prova chega aqui')
+    es = [x for x in contrato.lista(E, eu) if x != k]; es.sort(key=lambda x: (-max(caca.mao(E['gente'][x], 'caça'), contrato._arma(E['gente'][x])[1]), -E['gente'][x]['nivel'], x))
+    return E, eu, k, (es or [None])[0], ermo
+
+
+def _uma_ida(E, eu, ermo, com, tira, bem='metal:2', blocos=4):
+    """uma ida do recém-nascido, como a mesa jogaria: tira o dia inteiro; ao bicho que aparece, luta com quem veio; ferido de metade para baixo, volta. (morreu?, quanto tirou, quantos bichos)"""
+    antes = E['gente'][eu].get('carga', {}).get(bem, 0); R = quieto(caca.coletar, E, eu, bem, ermo, blocos, com, tira); bichos_ = 0
+    for _ in range(80):
+        if R['fase'] in ('fim', 'morto') or E['gente'][eu]['estado'] != 'vivo': break
+        if R['fase'] == 'encontro': bichos_ += 1; R = quieto(caca.atacar, E, eu)
+        elif R['fase'] == 'luta': R = quieto(caca.luta_roda, E, eu, [])
+        else: R = quieto(caca.segue if E['gente'][eu]['pv'] > estado.pv_max(E['gente'][eu]) / 2 else caca.volta, E, eu)
+    p = E['gente'][eu]; morto = p['estado'] != 'vivo'
+    return morto, 0 if morto else p.get('carga', {}).get(bem, 0) - antes, bichos_
+
+
+def _copia_do_save():
+    """(o caminho de uma CÓPIA do mundo/ numa pasta temporária, a pasta), ou (None, None) se não há save: o save de verdade nunca se toca"""
+    orig = os.path.join(AQUI, 'mundo')
+    if not os.path.exists(os.path.join(orig, 'relogio.json')): return None, None
+    d = tempfile.mkdtemp(prefix='m10_materia_'); cp = os.path.join(d, 'mundo'); shutil.copytree(orig, cp, ignore=shutil.ignore_patterns('saidas', 'lutas')); return cp, d
+
+
+@contextlib.contextmanager
+def _no_save():
+    """o save copiado, aberto por MOTOR10_MUNDO, já com a entrada da matéria aplicada na memória (se ele ainda não a teve); sem save, um mundo gerado"""
+    import contrato, gera
+    cp, d = _copia_do_save(); antes = os.environ.get('MOTOR10_MUNDO')
+    if cp: os.environ['MOTOR10_MUNDO'] = cp
+    try:
+        if cp:
+            E = estado.carrega()
+            for t, ef, txt in contrato.efeitos_entrada_materia(E): estado.aplica(E, t, ef, texto=txt)
+            k = estado.eu(E)
+            if E['gente'].get(k, {}).get('estado') == 'vivo': estado.aplica(E, 'mestre', [['pessoa', k, 'pv', 'soma', -9999], ['pessoa', k, 'estado', 'poe', 'morto']], texto='sai de cena, só nesta cópia de prova')
+            E['turno']['lutas'] = [l for l in E['turno'].get('lutas', []) if l.get('fim')]; yield E, True
+        else: yield gera.mundo(5)[0], False
+    finally:
+        if antes is None: os.environ.pop('MOTOR10_MUNDO', None)
+        else: os.environ['MOTOR10_MUNDO'] = antes
+        if d: shutil.rmtree(d, ignore_errors=True)
+
+
+def _ermo_acompanhado(n):
+    """O ERMO NÃO É MORTE CERTA PARA QUEM VAI ACOMPANHADO: 200 idas de um dia inteiro do recém-nascido ao ermo de metal Raro, na cópia do save (Inês e Noémia, nas Grutas do Vento)"""
+    import contrato
+    idas = max(60, min(CT_IDAS, round(n * CT_IDAS / 300)))
+    def mede(E0, eu, k, es, ermo, N, so=False):
+        com = [k] + ([es] if es and not so else []); pr = 0
+        for c in com:
+            if not contrato.de_graca(E0, eu, c): pr += contrato.pede(E0, eu, c); quieto(contrato.contrata, E0, eu, c, 2)
+        w = prata(E0); r = dict(morre=0, raro=0, tira=0, bichos=0, cai=0); E0['_novos'].clear(); E0['relogio']['bloco'] = 1
+        for i in range(N):
+            E = copy.deepcopy(E0); E['relogio']['semente'] = 7000 + i; m, q, b = _uma_ida(E, eu, ermo, com, k); r['morre'] += m; r['raro'] += q > 0; r['tira'] += q; r['bichos'] += b; r['cai'] += any(E['gente'][c]['estado'] != 'vivo' for c in com)
+            if prata(E) != w: r['prata'] = 'NÃO FECHA'
+        return r, pr, com
+    with _no_save() as (E, save):
+        t = _mundo_com_coletor(E=E, prata=600)
+        if not t: return ('O ERMO COM GENTE A SOLDO', 'não há coletor Treinado vizinho de um ermo com metal Raro neste mundo', False)
+        E, eu, k, es, ermo = t; nk, ne, onde, casa = E['gente'][k]['nome'], E['gente'][es]['nome'] if es else 'ninguém', estado.em(E, ermo), E['lugares'][E['gente'][k]['lugar']]['nome']; E1 = copy.deepcopy(E)
+        r, pr, com = mede(E, eu, k, es, ermo, idas); s_, _, _ = mede(E1, eu, k, es, ermo, idas // 2, so=True); so = idas // 2
+    outros = []
+    with rascunho():
+        for sem in range(1, 13):
+            if len(outros) >= 4: break
+            t = _mundo_com_coletor(sem, prata=900)
+            if t and t[3]: rr, pp, _ = mede(*t, max(20, idas // 8)); outros.append((sem, rr, pp, max(20, idas // 8)))
+    om = sum(x[1]['morre'] for x in outros); oi = sum(x[3] for x in outros); ora = sum(x[1]['raro'] for x in outros)
+    ok = r['morre'] / idas <= CT_MORRE and r['raro'] / idas >= CT_RARO and 'prata' not in r and len(com) == 2
+    return (f"O ERMO COM GENTE A SOLDO: o recém-nascido que vai um dia inteiro ao ermo de metal Raro com um coletor Treinado e uma escolta contratados morre em {pc(CT_MORRE)} das idas ou menos, e volta com matéria Rara em {pc(CT_RARO)} ou mais (os dois personagens do jogador que morreram foram sozinhos)",
+            f"{'na cópia do save' if save else 'sem save: num mundo gerado'}, saindo de {casa}, {onde}: {nk} tira, {ne} escolta, {pr} de prata por dia pelas duas; {idas} idas: morre em {pc(r['morre'] / idas, 1)}, volta com Raro em {pc(r['raro'] / idas, 1)} ({vz(r['tira'] / idas)} por ida); bicho em {pc(r['bichos'] / idas, 1)}; "
+            f"perde alguém dos que levou em {pc(r['cai'] / idas, 1)}; para comparar, só com o coletor ({so} idas): morre em {pc(s_['morre'] / so, 1)}, Raro em {pc(s_['raro'] / so, 1)}; em {len(outros)} mundos gerados ({oi} idas, a escolta que houver): morre em {pc(om / max(1, oi), 1)}, Raro em {pc(ora / max(1, oi), 1)}"
+            + (f"; a prata {r['prata']}" if 'prata' in r else '; a prata fecha'), ok)
+
+
+def _o_contrato(n):
+    """O CONTRATO: a prata sai de quem paga e entra em quem vai; o preço segue a opinião, sem recusa eterna; o estranho não vai de graça; acaba no dia; a mesa diz quem, quanto e o que sabe"""
+    import contrato, gente
+    F = []; V = {}
+    def op(E, k, de, alvo):                                 # a opinião de k sobre `de` passa a ser esta (um fato na memória, como o jogo escreve)
+        for i in range(12):                                 # (um fato só pesa pouco: são vários, até chegar lá)
+            d = alvo - gente.opiniao(E, k, de)[0]
+            if not d: return
+            estado.aplica(E, 'mestre', gente.lembra(E, k, de, f'um fato de prova ({i})', max(-2, min(2, d))), texto='a opinião de prova')
+    with rascunho():
+        E0, eu, k, es, ermo = _mundo_com_coletor(5, prata=400) or sys.exit('o mundo 5 não tem coletor Treinado vizinho do metal Raro'); p = E0['gente'][eu]
+        estado.aplica(E0, 'mestre', [['mundo', 'oculto', 'entrada/peso', 'poe', E0['relogio']['dia']]], texto='os laços com peso valem neste mundo de prova (o presente)')
+        cheia = contrato.pede(E0, eu, k); esp = M.SALARIO['oficial'] * M.JORNADA * C.CONTRATO_RISCO[contrato.perigo(E0, p['lugar'])]
+        if cheia != esp: F.append(f'a diária de {k} é {cheia}, e a conta (o oficial, a jornada, o risco) dá {esp}')
+        m = '\n'.join(contrato.mesa(E0)); V['mesa'] = next((l for l in m.splitlines() if f'`{k}`' in l), '')
+        if not (f'{cheia} por dia' in V['mesa'] and 'coleta Treinado (tira até a Rara)' in V['mesa'] and m in turno.mesa(E0) and len(m.encode()) <= 600): F.append(f"a mesa não diz quem, quanto e o que sabe: {V['mesa']}")
+        # o estranho não vai de graça, e nada muda
+        a = retrato(E0); r1 = recusa(lambda: caca.coletar(E0, eu, 'metal:2', ermo, 4, [], k)); r2 = recusa(lambda: caca.sair(E0, eu, ermo, com=[k])); r3 = recusa(lambda: caca.coletar(E0, eu, 'metal:2', ermo, 4))
+        if not (r1 and f'pede {cheia} de prata' in r1 and r2 and f'pede {cheia} de prata' in r2 and r3 and 'contrata-se' in r3 and retrato(E0) == a): F.append(f'o estranho foi de graça, ou a recusa não diz o preço: {r1} | {r2} | {r3}')
+        # a prata fecha; o prazo; renovar soma
+        E = copy.deepcopy(E0); w = prata(E); a1, b1 = E['gente'][eu]['moedas'], E['gente'][k]['moedas']; ag = estado.agora(E); quieto(contrato.contrata, E, eu, k, 2); c = E['gente'][k]['marca']['contrato']
+        if not (prata(E) == w and E['gente'][eu]['moedas'] == a1 - 2 * cheia and E['gente'][k]['moedas'] == b1 + 2 * cheia and c['de'] == eu and c['ate'] == ag + 2 * M.BLOCOS_DIA and not estado.valida(E)): F.append(f'o contrato não fechou: {c}')
+        if E['_novos'][-1]['tipo'] != 'servico' or f"{2 * cheia} de prata" not in E['_novos'][-1]['texto']: F.append('o contrato não ficou no registro')
+        quieto(contrato.contrata, E, eu, k, 1); c = E['gente'][k]['marca']['contrato']
+        if c['ate'] != ag + 3 * M.BLOCOS_DIA or c['paga'] != 3 * cheia: F.append(f'renovar não somou: {c}')
+        if 'A seu soldo' not in '\n'.join(contrato.mesa(E)) or not contrato.retomar(E): F.append('a mesa não diz quem está a soldo')
+        # acaba no dia, e o contrato curto não sai de casa
+        d = 0
+        while E['gente'][k]['marca'].get('contrato') and d < 9: dias_sem_ninguem(E, 1); d += 1
+        if d != 3 or not recusa(lambda: caca.sair(E, eu, ermo, com=[k])): F.append(f'o contrato de 3 dias acabou em {d}, ou ele seguiu indo de graça')
+        G = copy.deepcopy(E0); quieto(contrato.contrata, G, eu, k, 1); G['relogio']['bloco'] += 3; a = retrato(G); r = recusa(lambda: caca.coletar(G, eu, 'metal:2', ermo, 4, [], k))
+        if not (r and 'antes da volta' in r and retrato(G) == a): F.append(f'o contrato que acaba antes da volta saiu assim mesmo: {r}')
+        # morto quem pagou, ele está livre
+        G = copy.deepcopy(E0); quieto(contrato.contrata, G, eu, k, 5); estado.aplica(G, 'mestre', [['pessoa', eu, 'pv', 'soma', -9999], ['pessoa', eu, 'estado', 'poe', 'morto']], texto='morre, para a prova'); livre = contrato.vivo(G, k) is None; dias_sem_ninguem(G, 1)
+        if not livre or G['gente'][k]['marca'].get('contrato') or G['gente'][k]['estado'] != 'vivo': F.append('morto quem pagou, ele segue preso ao contrato')
+        # longe de casa, volta pela estrada
+        G = copy.deepcopy(E0); quieto(contrato.contrata, G, eu, k, 1); casa = G['gente'][k]['lugar']; longe_ = next(l for l, s_ in sorted(__import__('regiao').saltos(G, casa).items(), key=lambda x: x[1]) if s_ >= 1 and G['lugares'][l].get('pop'))
+        estado.aplica(G, 'mestre', [['pessoa', k, 'lugar', 'poe', longe_]], texto='foi com quem o contratou'); d = 0
+        while (G['gente'][k]['lugar'] != casa or G['gente'][k]['marca'].get('contrato')) and d < 30: dias_sem_ninguem(G, 1); d += 1
+        V['volta'] = d
+        if not 2 <= d < 30: F.append(f'quem ficou longe não voltou para casa ({d} dias)')
+        # a opinião: quem confia cobra menos, quem desconfia o dobro, quem odeia não vai, e o presente muda isso
+        P = {}
+        for v in (-8, -4, 0, 2, 5, 8): G = copy.deepcopy(E0); op(G, k, eu, v); P[v] = 'de graça' if contrato.de_graca(G, eu, k) else contrato.pede(G, eu, k)
+        if P != {-8: None, -4: 2 * cheia, 0: cheia, 2: cheia, 5: math.ceil(round(.8 * cheia, 6)), 8: 'de graça'}: F.append(f'a escada da opinião: {P}')
+        G = copy.deepcopy(E0); op(G, k, eu, -7); nao = recusa(lambda: contrato.contrata(G, eu, k, 1)); quieto(gente.presente, G, eu, k, 60); sim = contrato.pede(G, eu, k)
+        if not (nao and 'presente' in nao and sim == 2 * cheia and not recusa(lambda: contrato.contrata(G, eu, k, 1))): F.append(f'a recusa é eterna: depois do presente, pede {sim}')
+        # a fala: a conta não gasta nada; ganhou, paga menos; não ganhou, nada se assina e o preço de sempre continua de pé
+        meio, bem = contrato.pede(E0, eu, k, .5), contrato.pede(E0, eu, k, 1.0); Q = {bem: 0, meio: 0, 'não': 0, 'ofende': 0}; N = max(40, n // 5)
+        for i in range(N):
+            G = copy.deepcopy(E0); w = prata(G); a = json.dumps(G['gente'], sort_keys=True); quieto(contrato.contrata, G, eu, k, 1, 'firme', True)
+            if json.dumps(G['gente'], sort_keys=True) != a: F.append('a conta da fala mexeu em alguém'); break
+            m0 = G['gente'][eu]['moedas']; quieto(contrato.contrata, G, eu, k, 1, 'firme'); pg = m0 - G['gente'][eu]['moedas']; c = G['gente'][k]['marca'].get('contrato')
+            if (pg > 0) != bool(c) or prata(G) != w or pg not in (0, bem, meio) or G['turno']['perguntas'] != E0['turno']['perguntas']: F.append(f'a fala: pagou {pg}, contrato {c}'); break
+            surdo = ((G['gente'][eu].get('marca') or {}).get('surdo') or {}).get(k) is not None; Q[pg if pg else 'ofende' if surdo else 'não'] += 1
+            if not pg and not surdo and recusa(lambda: contrato.contrata(G, eu, k, 1)): F.append('perdida a fala, nem pelo preço cheio ele vai'); break
+        V['fala'] = Q
+        if not (Q[bem] + Q[meio] and Q['não'] + Q['ofende']): F.append(f'a fala não decide nada: {Q}')
+        # as recusas, sem nada mudar
+        G = copy.deepcopy(E0); estado.aplica(G, 'mestre', [['pessoa', eu, 'moedas', 'soma', -(G['gente'][eu]['moedas'] - 5)]], texto='gastou'); a = retrato(G)
+        fora_ = next(x for x, q in G['gente'].items() if q['estado'] == 'vivo' and q['lugar'] != p['lugar'] and contrato.mao(q) >= 2); senhor = next((x for x, q in G['gente'].items() if q.get('papel') in C.CONTRATO_NAO and q['estado'] == 'vivo'), None)
+        R = [recusa(f) for f in (lambda: contrato.contrata(G, eu, k, 1), lambda: contrato.contrata(G, eu, k, 8), lambda: contrato.contrata(G, eu, k, 0), lambda: contrato.contrata(G, eu, fora_, 1), lambda: contrato.contrata(G, eu, eu, 1), lambda: contrato.contrata(G, eu, 'ninguem', 1), lambda: contrato.favor(G, eu, k, 1, ''))]
+        if not all(R) or retrato(G) != a or (senhor and not contrato._nao_serve(G, eu, senhor)): F.append(f'aceitou o que não podia: {R}')
+        # quem morre a soldo: a família lembra
+        G = copy.deepcopy(E0); z = next(((x, y) for x in contrato.lista(G, eu) for y in gente.parentes(G, x) if G['gente'][y]['estado'] == 'vivo' and not G['gente'][y].get('jogador')), None)
+        if z is None:
+            z = (k, es or fora_); estado.aplica(G, 'mestre', [['pessoa', z[0], 'lacos.' + z[1], 'poe', 'irmão'], ['pessoa', z[1], 'lacos.' + z[0], 'poe', 'irmão']], texto='são irmãos, para a prova')
+        op0 = gente.opiniao(G, z[1], eu)[0]; quieto(contrato.contrata, G, eu, z[0], 1); estado.aplica(G, 'mestre', [['pessoa', z[0], 'pv', 'soma', -9999], ['pessoa', z[0], 'estado', 'poe', 'morto']], texto='morre no ermo, para a prova')
+        dias_sem_ninguem(G, 1); luto = gente.opiniao(G, z[1], eu)[0] - op0
+        naovai = 'não vai'
+        if luto > C.CONTRATO_LUTO or estado.valida(G): F.append(f'a família de quem morreu a soldo não lembra ({luto})')
+    return ('O CONTRATO (a etapa do Dia 310): a prata sai de quem paga e entra em quem vai, e a do mundo fecha; a diária é o salário do grau da mão vezes o risco do ermo, e segue a opinião (o presente a muda: não há recusa eterna); a fala baixa o preço, ou não assina nada; '
+            'o estranho não vai de graça, e a recusa diz o preço; o contrato acaba no dia, e quem está longe volta para casa; quem morre a soldo deixa luto; a mesa diz quem, por quanto e o que sabe',
+            (f"a mesa: «{V['mesa']}»; a diária cheia {cheia}, por opinião: {', '.join(f'{v:+d}: {x or naovai}' for v, x in P.items())}; a fala firme em {N} pedidos: vai por {bem} em {Q[bem]}, por {meio} em {Q[meio]}, não ganha em {Q['não']}, ofende em {Q['ofende']}; "
+             f"acaba no dia 3 de 3; de longe, volta para casa em {V['volta']} dias; o luto pesa {luto}; {len(R)} recusas, nada mudou") if not F else 'NÃO: ' + '; '.join(F[:4]), not F)
+
+
+def _quem_tira_e_o_outro(n):
+    """QUEM TIRA É O COLETOR: a trava da mão, o atributo, o dado, a sorte e o treino são dele; a carga é de quem paga; se ele morre, quem não tem mão volta"""
+    import contrato
+    F = []; tiras = []; N = max(20, n // 10)
+    with rascunho():
+        E = mundo(31, 'caverna', 2, pop=400, prata=6000, fauna={}, materia={'metal:2': 400}); cacador(E, 'ines', 13, nome='Inês'); E['gente']['ines']['maestria'] = {'coleta': 4}; E['gente']['ines']['atributos']['Força'] = 90; E['gente']['eu']['maestria']['coleta'] = 0
+        a = retrato(E); sem = recusa(lambda: caca.coletar(E, 'eu', 'metal:2')); gr = recusa(lambda: caca.coletar(E, 'eu', 'metal:2', tira='ines'))
+        if not (sem and 'não tem mão' in sem and gr and 'não tira de graça' in gr and retrato(E) == a): F.append(f'saiu sem mão, ou sem contrato: {sem} | {gr}')
+        cacador(E, 'bento', nome='Bento'); estado.aplica(E, 'mestre', [['pessoa', 'bento', 'marca.contrato', 'poe', dict(de='eu', desde=1, ate=9999, paga=0, casa='vila')]], texto='a soldo, para a prova')
+        semao = recusa(lambda: caca.coletar(E, 'eu', 'metal:2', tira='bento'))
+        if not (semao and 'Bento não tem mão' in semao): F.append(f'tirou quem não tem mão: {semao}')
+        ch, contra = caca.coleta_conta(E, 'ines', 'mata', 'metal:2'); w = prata(E); E['_novos'].clear(); pagou = blocos_ = 0
+        for i in range(N):
+            m0 = E['gente']['eu']['moedas']; quieto(contrato.contrata, E, 'eu', 'ines', 2); pagou += m0 - E['gente']['eu']['moedas']
+            quieto(caca.coletar, E, 'eu', 'metal:2', 'mata', 4, [], 'ines'); encerra(E, 'eu'); blocos_ += 4
+            for x in ('eu', 'ines'): E['gente'][x]['corpo'] = dict(fome=0, sono=0, cansaco=0)
+            E['relogio']['bloco'] = 1; E['relogio']['dia'] += 1
+        tr = {x: E['gente'][x].get('treino', {}).get('coleta', 0) for x in ('eu', 'ines')}; cg = {x: E['gente'][x].get('carga', {}).get('metal:2', 0) for x in ('eu', 'ines')}
+        Z = razao(E['_novos']); tirou = Z['tirado'].get('metal:2', 0)       # (a matéria também volta com os dias: a conta sai do registro)
+        if Z['mal']: F.append(f"evento torto: {Z['mal'][:2]}")
+        if not (tr['eu'] == 0 and tr['ines'] == blocos_): F.append(f'o treino não foi de quem tirou: {tr}')
+        if not (cg['eu'] == tirou > 0 and cg['ines'] == 0): F.append(f'a carga não é de quem paga: {cg}, saiu {tirou}')
+        if prata(E) != w or E['gente']['ines']['moedas'] < pagou or estado.valida(E): F.append('a prata não fechou')
+        dp = math.sqrt(max(1e-9, ch * (1 - ch) * blocos_)); por = tirou / blocos_; certo = abs(por - ch * 1.1) <= 4 * dp / blocos_ + .08       # (o achado da Sorte põe perto de um décimo a mais)
+        if not certo: F.append(f'a chance não é a dela: {vz(por)} por bloco, contra {vz(ch)}')
+        # o coletor morre no meio: quem não tem mão volta; quem tem segue
+        for mao_eu, quer in ((0, 'fim'), (4, 'tira')):
+            G = mundo(33, 'caverna', 2, prata=2000, fauna={}, materia={'metal:2': 400}); cacador(G, 'ines', 13, nome='Inês'); G['gente']['ines']['maestria'] = {'coleta': 4}; G['gente']['eu']['maestria']['coleta'] = mao_eu; quieto(contrato.contrata, G, 'eu', 'ines', 3)
+            s_ = dict(ermo='mata', casa='vila', quer='coleta', alvo='metal:2', restam=2, com=['ines'], dia=1, fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None, tira='ines')
+            estado.aplica(G, 'mestre', [['pessoa', 'eu', 'marca.caca', 'poe', s_], ['pessoa', 'ines', 'marca.caca', 'poe', dict(de='eu', ermo='mata')], ['pessoa', 'ines', 'pv', 'soma', -9999], ['pessoa', 'ines', 'estado', 'poe', 'morto']], texto='a Inês cai, para a prova')
+            t0 = G['gente']['eu'].get('treino', {}).get('coleta', 0); R = quieto(caca.segue, G, 'eu'); tr2 = G['gente']['eu'].get('treino', {}).get('coleta', 0) - t0
+            if quer == 'fim' and not (R['fase'] == 'fim' and tr2 == 0 and 'volta-se' in R['texto']): F.append(f"morta a coletora, quem não tem mão ficou: {R['fase']}, {R['texto'][:120]}")
+            if quer == 'tira' and tr2 < 1: F.append('morta a coletora, quem tem mão não tirou')
+    return ('QUEM TIRA É O COLETOR (`tira=`): a trava da mão, o atributo, o dado e o treino são de quem tira, e a carga é de quem paga; sem contrato ou sem mão, não sai; se o coletor morre, quem não tem mão volta para casa',
+            (f"{N} idas de 4 blocos com a Inês (Treinada, Força 90) por conta do Aldric (Leigo): {vz(por)} de metal Raro por bloco (a chance dela por bloco é {pc(ch, 1)}, mais o achado da sorte), tudo na carga dele ({cg['eu']:g}), nada na dela; o treino: ela {tr['ines']:g} blocos, ele {tr['eu']:g}; pagou {pagou} de prata, e a do mundo fecha; "
+             f"morta a coletora no ermo, o Leigo volta e o Treinado segue tirando") if not F else 'NÃO: ' + '; '.join(F[:4]), not F)
+
+
+def _coletor_nao_e_mina(n):
+    """O COLETOR A SOLDO NÃO É MINA: quem contrata o coletor sempre que a conta paga, e vende o metal (ou a espada que sai dele, sem nunca errar a forja), por 120 dias, sem nenhum bicho no caminho"""
+    import contrato
+    vidas = max(6, n // 25); R = {}
+    def vida_(sem, escolta):
+        with rascunho():
+            E = mundo(sem, 'caverna', 2, pop=1500, prata=1000, fauna={}); E['lugares']['vila']['tipo'] = 'cidade'; mercado.funda_rara(E, 'vila'); cacador(E, 'ines', 13, nome='Inês'); E['gente']['ines']['maestria'] = {'coleta': 4}; E['gente']['ines']['atributos']['Força'] = 73; ks = ['ines']
+            if escolta: cacador(E, 'noemia', 25, mao=4, nome='Noémia'); ks.append('noemia')
+            m0 = E['gente']['eu']['moedas']; w = prata(E); d = idas = pecas = 0; m30 = None
+            while d < 120:
+                p = E['gente']['eu']; p['corpo'].update(fome=0, sono=0, cansaco=0); p['pv'] = estado.pv_max(p); q = p.get('carga', {}).get('metal:2', 0); passo = 1
+                if q >= 3:
+                    it = item('arma', 2, 'Espada de prova', familia='espada', dono='eu')
+                    if mercado.paga_peca(E, 'eu', it) > mercado.paga(E, 'eu', 'metal:2', 3): estado.aplica(E, 'gera', [['item', 'nasce', it], ['pessoa', 'eu', 'carga.metal:2', 'soma', -3]], texto='a forja de prova'); mercado.vender_peca(E, 'eu', f"i{E['itens']['seq']:04d}"); pecas += 1; passo = 5
+                    else: mercado.vender(E, 'eu', 'metal:2', int(q))
+                else:
+                    ha = caca.coleta_de(E, 'mata').get('metal:2', 0); esp = min(ha, 4 * caca.coleta_conta(E, 'ines', 'mata', 'metal:2')[0] * 1.1)
+                    if ha >= 1 and esp * M.SALARIO['oficial'] * 24 > sum(contrato.pede(E, 'eu', k) for k in ks):
+                        for k in ks: quieto(contrato.contrata, E, 'eu', k, 1)
+                        quieto(caca.coletar, E, 'eu', 'metal:2', 'mata', 4, ks[1:], 'ines'); idas += 1; passo = 1
+                    elif q: mercado.vender(E, 'eu', 'metal:2', int(q))
+                dias_sem_ninguem(E, passo); d += passo
+                if d >= 30 and m30 is None: m30 = E['gente']['eu']['moedas'] - m0
+            return m30 / 30, (E['gente']['eu']['moedas'] - m0) / 120, idas, pecas, prata(E) == w and not estado.valida(E)
+    for esc in (False, True): R[esc] = [vida_(60 + s, esc) for s in range(vidas)]
+    med = lambda L, i: sum(x[i] for x in L) / len(L); fecha_ = all(x[4] for L in R.values() for x in L)
+    ok = all(med(L, 0) <= CT_RENDE[0] and med(L, 1) <= CT_RENDE[1] for L in R.values()) and fecha_
+    return (f"O COLETOR A SOLDO NÃO É MINA: contratar o coletor sempre que a conta paga, e vender o metal Raro ou a espada que sai dele, rende em média no máximo {CT_RENDE[0]} de prata por dia nos 30 primeiros dias (o veio virgem) e {CT_RENDE[1]} por dia em 120 (o veio seca e a loja farta; o jornal do oficial são 12)",
+            '; '.join(f"{'com a escolta' if e else 'só o coletor'} ({vidas} vidas, sem nenhum bicho no caminho e sem errar a forja): {vz(med(L, 0), 1)} por dia nos 30 primeiros, {vz(med(L, 1), 1).replace('-', '−')} em 120; {vz(med(L, 2), 1)} idas, {vz(med(L, 3), 1)} espadas" for e, L in R.items()) + f"; a prata {'fecha' if fecha_ else 'NÃO FECHA'}", ok)
+
+
+def _a_entrada_da_materia(n):
+    """A ENTRADA NO SAVE: os efeitos aplicados numa cópia do mundo/ e em mundos gerados sem a etapa: valida limpo, a prata igual, o Livro de Itens igual, ninguém nasce, a segunda vez não dá nada; e o mundo gerado já nasce com ela"""
+    import contrato, gera
+    F = []; diz_ = ''
+    cp, d = _copia_do_save(); antes = os.environ.get('MOTOR10_MUNDO')
+    try:
+        if cp:
+            os.environ['MOTOR10_MUNDO'] = cp; E = estado.carrega(); v0 = estado.valida(E); w = prata(E); g = set(E['gente']); it = json.dumps(E['itens'], sort_keys=True); m0 = len(turno.mesa(E).encode()); es = contrato.efeitos_entrada_materia(E)
+            igual = [x[2] for x in es] == [x[2] for x in contrato.efeitos_entrada_materia(E)]
+            for t, ef, txt in es: estado.aplica(E, t, ef, texto=txt)
+            feiras = [l for l in E['lugares'] if mercado.raras(E, l)]; cs = [k for k, q in E['gente'].items() if q['estado'] == 'vivo' and not q.get('rival') and not q.get('jogador') and caca.mao(q, 'coleta') >= C.COLETOR_MAO]
+            if v0 or estado.valida(E): F.append(f'o save não valida: {(v0 or estado.valida(E))[:2]}')
+            if prata(E) != w or set(E['gente']) != g or json.dumps(E['itens'], sort_keys=True) != it: F.append('nasceu prata, gente ou peça')
+            if contrato.efeitos_entrada_materia(E): F.append('a segunda vez deu efeitos')
+            if not igual or any(t != 'mestre' for t, _, _ in es): F.append('os efeitos mudam de uma chamada para outra, ou não são do Mestre')
+            if set(feiras) != {l for l, x in E['lugares'].items() if x.get('tipo') in C.FEIRA_RARA_EM and mercado.tem_mercado(E, l)} or len(cs) < sum(x[2] for x in C.COLETORES): F.append(f'faltou feira ou coletor: {feiras}, {cs}')
+            estado.grava(E); E2 = estado.carrega(); m1 = len(turno.mesa(E2).encode())
+            if estado.valida(E2) or contrato.efeitos_entrada_materia(E2): F.append('gravado e aberto de novo, não ficou inteiro')
+            diz_ = f"na cópia do save: {len(es)} eventos; a feira em {', '.join(E['lugares'][l]['nome'] for l in feiras)}; os coletores: {', '.join(E['gente'][k]['nome'] for k in cs)}; a MESA de {m0} a {m1} bytes; "
+        else: diz_ = 'sem mundo/ para copiar; '
+    finally:
+        if antes is None: os.environ.pop('MOTOR10_MUNDO', None)
+        else: os.environ['MOTOR10_MUNDO'] = antes
+        if d: shutil.rmtree(d, ignore_errors=True)
+    ger = []
+    with rascunho():
+        for sem in range(1, max(4, n // 50) + 1):
+            E = gera.mundo(sem)[0]; cs = [k for k, q in E['gente'].items() if not q.get('rival') and caca.mao(q, 'coleta') >= C.COLETOR_MAO]; fs = [l for l in E['lugares'] if mercado.raras(E, l)]
+            if len(cs) < 4 or not fs or contrato.efeitos_entrada_materia(E) or estado.valida(E): F.append(f'o mundo {sem} nasceu sem a etapa: {cs}, {fs}')
+            ger.append(len(cs))
+    return ('A ENTRADA DA MATÉRIA NO SAVE (`contrato.efeitos_entrada_materia`): só eventos do Mestre, o estado inteiro, a prata, a gente e as peças iguais, os efeitos sempre os mesmos, a segunda vez vazia; a feira na capital e nas cidades e quatro coletores Treinados vivos; e o mundo gerado já nasce assim',
+            diz_ + f"em {len(ger)} mundos gerados, {min(ger)} a {max(ger)} coletores Treinados de nascença, e a entrada não acha o que fazer" if not F else 'NÃO: ' + '; '.join(F[:4]), not F)
+
+
+def provas_contrato(n=300):
+    """as metas da etapa do Dia 310 (a matéria Rara e o coletor contratado)"""
+    out = []
+    for nome, f in (('O CONTRATO', lambda: _o_contrato(n)), ('QUEM TIRA É O COLETOR', lambda: _quem_tira_e_o_outro(n)), ('O ERMO COM GENTE A SOLDO', lambda: _ermo_acompanhado(n)), ('O COLETOR A SOLDO NÃO É MINA', lambda: _coletor_nao_e_mina(n)), ('A ENTRADA DA MATÉRIA', lambda: _a_entrada_da_materia(n))):
+        try: out.append(f())
+        except (SystemExit, Exception) as e: out.append((nome, f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
+    return out
+
+
 def provas_coleta(n=300):
     """só as metas da coleta (K1 a K4)"""
     out = []
@@ -1377,15 +1661,15 @@ def provas(n=300):
                     ('AS CONTAS DO LÍDER MORTO', lambda: _as_contas_do_morto(n)), ('O DESPOJO É DE QUEM LUTOU ATÉ O FIM', lambda: _o_despojo_de_quem_ficou(n)), ('FORA É FORA', lambda: _fora_e_fora(n)), ('A LOJA NÃO É ACHADO', lambda: _a_loja_nao_e_achado(n)), ('A PASTA DO SAVE MUDA DE LUGAR', lambda: _a_pasta_muda(n)), ('O ALVO QUE NÃO VIVE ALI', lambda: _o_alvo_que_nao_vive(n)), ('A LÍNGUA DA CAÇA', lambda: _a_lingua_da_caca(n)),
                     ('QUEM VAI JUNTO CUIDA DE SI', lambda: _quem_vai_junto(n)), ('CINCO SAÍDAS EM CINCO DIAS', lambda: _cinco_saidas(n))):
         roda(nome, f)
-    return out + provas_coleta(n)
+    return out + provas_coleta(n) + provas_contrato(n)
 
 
 def main():
-    a = sys.argv[1:]; so_coleta = a[:1] == ['coleta']; a = a[1:] if so_coleta else a
+    a = sys.argv[1:]; so_coleta = a[:1] == ['coleta']; so_contrato = a[:1] == ['contrato']; a = a[1:] if so_coleta or so_contrato else a
     if a and not a[0].isdigit(): print(__doc__); return True
     n = int(a[0]) if a else 300
     print('BANCO DE PROVAS DA CAÇA E DA COLETA · etapa 2: o ermo contado, o rastro, a ameaça, a luta, o despojo, a virada\n')
-    res = provas_coleta(n) if so_coleta else provas(n)
+    res = provas_coleta(n) if so_coleta else provas_contrato(n) if so_contrato else provas(n)
     for nome, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nome}: {deu}")
     print(f'\n{sum(p for _, _, p in res)} de {len(res)} provas passam.')
     return all(p for _, _, p in res)
