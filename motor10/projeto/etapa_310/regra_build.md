@@ -16,45 +16,47 @@ Quem nasce escolhe também **a build**: três por berço (a, b, c), 33 ao todo. 
 - **A primeira build de cada berço** é a do berço de sempre (a mão, as peças, os feitiços); só a da botica troca a mão na coleta pela da adaga, para nascer sabendo usar a arma. É ela que vale para quem não diz a build ("1a.2a.3e" continua valendo).
 - **A desvantagem é dita:** cada build traz na oferta o ponto fraco dela e a fraqueza da classe; o berço diz como começa na luta (forte, no meio, abaixo do meio, fraco), pela medida. Duas são **de ofício** (a Erva Ruim e a Faca e Frasco): na luta, a mais fraca das três do berço.
 
-Medido (600 lutas por linha, o humano de nível 5, o robô dos dois lados), contra o mesmo berço como nascia antes (a arma dele, sem técnica nem classe) e contra o guarda de antes:
+Medido (1000 lutas por linha, o humano de nível 5, o robô dos dois lados), contra o mesmo berço como nascia antes (a arma dele, sem técnica nem classe) e contra o guarda de antes:
 
 | Berço | Build | A arma | As duas técnicas | A classe | contra o berço de antes | contra o guarda de antes |
 | --- | --- | --- | --- | --- | --- | --- |
-| forja | a) **Quebra-Escudo** | martelo | Golpe de Quebra · Empurrão | Maceiro | 54% | 19% |
-|  | b) **Muralha** | martelo e escudo | Tranco de Luta (nó) · Pele de Ferro | Guarda-Linha | 61% | 34% |
-|  | c) **Ferreiro de Batalha** | malho, de duas mãos | Tranco de Luta (nó) · Giro do Malho | Malhador | 62% | 25% |
-| caça | a) **Tocaia** | arco, com uma adaga de reserva | Mira Firme (nó) · Pé de Lebre | Mateiro | 50% | 40% |
-|  | b) **Seta Ligeira** | arco, com uma adaga de reserva | Tiro Andando · Flecha de Brasa | Seteiro | 48% | 42% |
-|  | c) **Espera de Javali** | lança e escudo | Guarda de Ponta · Gancho | Curtidor | 51% | 43% |
-| guarda | a) **Muro de Espada** | espada e escudo, em malha | Corte Fundo (nó) · Riposta | Guarda-Linha | 57% | 58% |
-|  | b) **Alabarda da Ronda** | alabarda, de duas mãos, em malha e elmo | Guarda de Ponta · Estocada Longa | Lanceiro | 50% | 50% |
-|  | c) **Maça da Ronda** | maça e escudo, em malha | Guarda de Bigorna (nó) · Golpe de Quebra | Maceiro | 61% | 58% |
-| mercador | a) **Faca de Balcão** | adaga | Passo Fantasma · Corte de Brasa | Tropeiro | 50% | 6% |
-|  | b) **Espada de Escolta** | espada | Corte Fundo (nó) · Arco de Aço | Pelejador | 74% | 16% |
-|  | c) **Cobrador** | maça | Golpe de Quebra · Empurrão | Maceiro | 67% | 14% |
-| templo | a) **Mão que Fecha** | maça | Mão que Estanca (nó) · Guarda de Bigorna (nó) | Erveiro | 54% | 14% |
-|  | b) **Martelo do Altar** | maça e símbolo da fé | Golpe de Voto (nó) · Empurrão | Benzedor | 54% | 16% |
-|  | c) **Porta do Santuário** | lança e escudo | Manter à Distância (nó) · Guarda de Ponta | Guarda-Linha | 54% | 21% |
-| nobre | a) **Duelista da Casa** | espada Incomum (a da família) e escudo, em malha | Corte Fundo (nó) · Passo Fantasma | Pelejador | 53% | 87% |
-|  | b) **Montante da Casa** | montante Incomum (o da família), de duas mãos, em malha e elmo | Riposta · Passo Fantasma | Esgrimeiro | 50% | 90% |
-|  | c) **Lança de Torneio** | lança Incomum (a da família) e escudo, em malha | Manter à Distância (nó) · Estocada Longa | Lanceiro | 62% | 92% |
-| torre | a) **Voz da Torre** | cajado e magia | Mana Curta (nó) · Pé de Lebre | Conjurador | 57% | 51% |
-|  | b) **Riscador da Torre** | cajado e magia | Corrente (nó) · Pé de Lebre | Riscador | 56% | 51% |
-|  | c) **Lâmina e Faísca** | adaga e varinha | Corrente (nó) · Passo Fantasma | Guarda-Linha | 55% | 51% |
-| bruxa | a) **Sangue Pago** | talismã, magia e adaga | Rito de Veia (nó) · Mana Curta (nó) | Selador | 56% | 44% |
-|  | b) **Erva Ruim** (de ofício) | talismã, magia e adaga | Mana Curta (nó) · Pé de Lebre | Erveiro | 47% | 30% |
-|  | c) **Faca da Encruzilhada** | adaga e talismã | Rito de Veia (nó) · Passo Fantasma | Gumeiro | 50% | 41% |
-| druida | a) **Casca e Espinho** | cajado e magia | Guarda de Bigorna · Pé de Lebre | Silvano | 59% | 44% |
-|  | b) **Flecha do Ermo** | arco | Tiro Firme · Pé de Lebre | Seteiro | 58% | 30% |
-|  | c) **Mão de Folha** | cajado e magia | Mão que Estanca (nó) · Corrente | Erveiro | 52% | 47% |
-| botica | a) **Faca e Frasco** (de ofício) | adaga | Corte Fundo (nó) · Pé de Lebre | Destilador | 52% | 8% |
+| forja | a) **Quebra-Escudo** | martelo | Golpe de Quebra · Empurrão | Maceiro | 51% | 19% |
+|  | b) **Muralha** | martelo e escudo | Tranco de Luta (nó) · Pele de Ferro | Guarda-Linha | 60% | 38% |
+|  | c) **Ferreiro de Batalha** | malho, de duas mãos | Tranco de Luta (nó) · Giro do Malho | Malhador | 63% | 26% |
+| caça | a) **Tocaia** | arco, com uma adaga de reserva | Mira Firme (nó) · Pé de Lebre | Mateiro | 49% | 42% |
+|  | b) **Seta Ligeira** | arco, com uma adaga de reserva | Tiro Andando · Flecha de Brasa | Seteiro | 51% | 41% |
+|  | c) **Espera de Javali** | lança e escudo | Guarda de Ponta · Gancho | Curtidor | 53% | 43% |
+| guarda | a) **Muro de Espada** | espada e escudo, em malha | Corte Fundo (nó) · Riposta | Guarda-Linha | 54% | 54% |
+|  | b) **Alabarda da Ronda** | alabarda, de duas mãos, em malha e elmo | Guarda de Ponta · Estocada Longa | Piqueiro | 57% | 56% |
+|  | c) **Maça da Ronda** | maça e escudo, em malha | Guarda de Bigorna (nó) · Golpe de Quebra | Maceiro | 62% | 59% |
+| mercador | a) **Faca de Balcão** | adaga | Passo Fantasma · Guarda de Bigorna | Tropeiro | 59% | 12% |
+|  | b) **Espada de Escolta** | espada | Corte Fundo (nó) · Arco de Aço | Pelejador | 51% | 11% |
+|  | c) **Cobrador** | maça | Golpe de Quebra · Empurrão | Maceiro | 62% | 14% |
+| templo | a) **Mão que Fecha** | maça | Mão que Estanca (nó) · Guarda de Bigorna (nó) | Erveiro | 53% | 16% |
+|  | b) **Martelo do Altar** | maça e símbolo da fé | Golpe de Voto (nó) · Empurrão | Benzedor | 59% | 16% |
+|  | c) **Porta do Santuário** | lança e escudo | Manter à Distância (nó) · Guarda de Ponta | Guarda-Linha | 55% | 21% |
+| nobre | a) **Duelista da Casa** | espada Incomum (a da família) e escudo, em malha | Corte Fundo (nó) · Passo Fantasma | Pelejador | 50% | 89% |
+|  | b) **Montante da Casa** | montante Incomum (o da família), de duas mãos, em malha e elmo | Riposta · Passo Fantasma | Esgrimeiro | 47% | 88% |
+|  | c) **Lança de Torneio** | lança Incomum (a da família) e escudo, em malha | Manter à Distância (nó) · Estocada Longa | Lanceiro | 64% | 92% |
+| torre | a) **Voz da Torre** | cajado e magia | Mana Curta (nó) · Pé de Lebre | Conjurador | 54% | 51% |
+|  | b) **Riscador da Torre** | cajado e magia | Corrente (nó) · Pé de Lebre | Riscador | 58% | 52% |
+|  | c) **Lâmina e Faísca** | adaga e varinha | Corrente (nó) · Passo Fantasma | Guarda-Linha | 56% | 49% |
+| bruxa | a) **Sangue Pago** | talismã, magia e adaga | Rito de Veia (nó) · Mana Curta (nó) | Selador | 56% | 46% |
+|  | b) **Erva Ruim** (de ofício) | talismã, magia e adaga | Mana Curta (nó) · Pé de Lebre | Erveiro | 49% | 30% |
+|  | c) **Faca da Encruzilhada** | adaga e talismã | Rito de Veia (nó) · Passo Fantasma | Gumeiro | 51% | 39% |
+| druida | a) **Casca e Espinho** | cajado e magia | Guarda de Bigorna · Pé de Lebre | Silvano | 60% | 43% |
+|  | b) **Flecha do Ermo** | arco | Tiro Firme · Pé de Lebre | Seteiro | 54% | 33% |
+|  | c) **Mão de Folha** | cajado e magia | Mão que Estanca (nó) · Corrente | Erveiro | 55% | 47% |
+| botica | a) **Faca e Frasco** (de ofício) | adaga | Corte Fundo (nó) · Pé de Lebre | Destilador | 51% | 9% |
 |  | b) **Flecha de Botica** | arco, com uma adaga de reserva | Flecha de Brasa · Tiro Firme | Seteiro | 55% | 21% |
-|  | c) **Foice Curta** | adaga | Passo Fantasma · Pé de Lebre | Erveiro | 50% | 9% |
-| rua | a) **Faca de Beco** | adaga | Corte Fundo (nó) · Passo Fantasma | Esgueiro | 56% | 11% |
-|  | b) **Flecha do Telhado** | arco, com uma adaga de reserva | Tiro Andando · Tiro Firme | Seteiro | 69% | 37% |
-|  | c) **Duelista de Taverna** | espada | Teima · Passo Fantasma | Pelejador | 67% | 18% |
+|  | c) **Foice Curta** | adaga | Passo Fantasma · Pé de Lebre | Erveiro | 49% | 10% |
+| rua | a) **Faca de Beco** | adaga | Corte Fundo (nó) · Passo Fantasma | Esgueiro | 55% | 10% |
+|  | b) **Flecha do Telhado** | arco, com uma adaga de reserva | Tiro Andando · Tiro Firme | Seteiro | 57% | 32% |
+|  | c) **Duelista de Taverna** | espada | Teima · Passo Fantasma | Pelejador | 51% | 15% |
 
-As faixas, escritas antes de medir: contra o berço de antes, a de luta de 50 a 72%, a de ofício de 30 a 72%; contra o guarda de antes, até 75%. A última não servia para a casa nobre, que com a arma Incomum da família já vencia o guarda de antes em 86 a 90%: para ela a conta é "no máximo 7 pontos acima do que já fazia". O item segue decidindo: a build dá de 0 a 20 pontos no berço dela; a arma da família dá 40.
+As faixas, escritas antes de medir: contra o berço de antes, a de luta de 50 a 72%, a de ofício de 30 a 72%; contra o guarda de antes, até 75%. A última não servia para a casa nobre, que com a arma Incomum da família já vencia o guarda de antes em 86 a 90%: para ela a conta é "no máximo 7 pontos acima do que já fazia". O item segue decidindo: a build dá de 0 a 14 pontos no berço dela; a arma da família dá 40.
+
+No piso da faixa, e dito sem enfeite: a Tocaia, o Montante da Casa e a Foice Curta empatam com o berço de antes (de 47 a 52%, conforme a rodada). As duas técnicas delas trocam o jeito de lutar, não a conta do duelo: o Montante paga o escudo, e a Tocaia e a Foice Curta gastam vaga no Pé de Lebre, que serve para sair vivo.
 
 ### 27.2 As perguntas e a criação reaberta (entra depois da 27.1)
 
@@ -114,5 +116,5 @@ E, na lista logo abaixo da tabela, uma linha nova:
 
 ## Dia 310 do mundo novo (fora do jogo): a build do nascimento e as ordens de agora
 - **Por quê:** "só há o ataque básico"; "a habilidade devem ser de acordo com a build montada no nascimento".
-- **Novos:** `tabelas_build.py` (as 33 builds), `agora.py` (as ordens de agora), `provas_build.py` (BN1 a BN8). **Mexidos:** `cria.py` (a build, os códigos pela chave da pergunta, `reabre`), `habilidade.py` e `classe.py` (as vagas do nível em toda porta; o mestre que ensina do Aprendiz, por estima ou por prata; o robô e a Arte de área), `arvore.py` (os nós de nascença não gastam ponto), `luta.py` (o quadro), `turno.py` (a mesa da criação).
+- **Novos:** `tabelas_build.py` (as 33 builds), `agora.py` (as ordens de agora), `provas_build.py` (BN1 a BN8). **Mexidos:** `cria.py` (a build, os códigos pela chave da pergunta, `reabre`), `habilidade.py` e `classe.py` (as vagas do nível em toda porta; o mestre que ensina do Aprendiz, por estima ou por prata; o robô e a Arte de área), `arvore.py` (os nós de nascença não gastam ponto), `luta.py` (o quadro), `atributos.py` (o papel do berço se lê pelo começo do `sobre`, como no `fio.berco`: a build troca o fim da frase, e sem isto 20 das 33 perdiam os +10 em dois atributos novos), `turno.py` (a mesa da criação).
 - **As decisões do construtor, para confirmar:** o mestre só faz a técnica nascer (no Iniciante), não a sobe; a quem ele quer mal, nem por prata; o Romper a Linha e o Eco de Golpe não entram na oferta nem no quadro, porque a luta ainda não os lê; a faixa contra o guarda, para a casa nobre, é relativa ao que o berço já fazia.
