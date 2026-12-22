@@ -586,11 +586,11 @@ def _po11(n):
     E['gente']['bento']['memoria'] = [dict(de='eu', o_que='x', peso=TH.ENSINA_OPINIAO['normal'], dia=1)]; real = ato.passa
     def ensinou():
         """o Bento aceita ensinar? (para no primeiro bloco de treino: só a porta da opinião interessa)"""
-        ato.passa = lambda *a, **q: (_ for _ in ()).throw(_Parou())
+        ato.passa = lambda *a, **q: (_ for _ in ()).throw(_Parou()); bolsa = p['moedas']; p['moedas'] = 0      # (a etapa 310, a parte 7) sem prata: quem ele não estima pagaria a lição
         try: quieto(habilidade.ensina, E, 'eu', 'bento', k); return True
         except _Parou: return True
         except SystemExit as x: return 'não estima' not in str(x) and str(x)
-        finally: ato.passa = real
+        finally: ato.passa = real; p['moedas'] = bolsa
     R_['o ensino: a opinião que basta ao humano não basta ao meio-orc (habilidade.ensina)'] = com(None, ensinou) is True and com('meio-orc', ensinou) is False
     R_['a loja (mercado.compra_vezes e a peça da prateleira)'] = abs(com('meio-orc', lambda: mercado.compra_vezes(E, 'eu')) - com(None, lambda: mercado.compra_vezes(E, 'eu')) - G('meio-orc', 'preco')) < 1e-9 \
         and com('meio-orc', lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) > com(None, lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) and 'a loja desconfia' in com('meio-orc', lambda: '\n'.join(mercado.ver(E, 'eu')))

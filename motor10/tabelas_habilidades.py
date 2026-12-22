@@ -25,7 +25,7 @@ DUREZA_1_ATE = 2            # a dureza 1 dá marca até o Adepto; do Adepto em d
 DUREZA = (0.10, 0.30, 0.55, 0.80)           # a chance de dar errado: menos de 10% dureza 1 · 10 a 29% 2 · 30 a 54% 3 · 55 a 79% 4 · 80% ou mais 5
 DUREZA_TRATAR = dict(leve=2, grave=3, caido=4)  # sem chance a medir, a coisa diz: no tratamento, a ferida leve 2, a grave 3, quem caiu 4
 DUREZA_OBRA_SEM_RISCO = 1   # o conserto e o ajuste não falham: dureza 1 (dão marca até o Adepto)
-VAGAS = 6                   # cada pessoa guarda até 6 habilidades (as da classe não ocupam vaga); a sétima pede esquecer uma
+VAGAS = 6                   # o teto de ANTES da árvore, que só o validador ainda lê (o save velho pode guardar 6): as vagas de hoje são as do nível, 4 no nível 5 (habilidade.vagas)
 TETO_TALENTO = {-2: 2, -1: 4}               # o talento tranca: o Negado para no Adepto, o Lerdo no Mestre (os outros, no Grão-Mestre)
 UM_GRAU_POR_DIA = True
 GRAU_MAIS = 1               # cada grau acima do Iniciante dá +1 em todo teste que a própria habilidade rola (quando a tabela dela não diz outro número)
@@ -51,9 +51,11 @@ ORIGEM_DIZ = dict(classe='da classe', mestre='de um mestre', licao='da lição (
 ORIGEM_TETO = dict(classe=5, mestre=4, licao=3, estalo=3, livro=4, legado=5, copia=4, arvore=5)      # (a build, turno 42) a árvore: até o Grão-Mestre      # a classe: Comum Perito, Incomum Mestre, Rara para cima Grão-Mestre (fase 4: até lá, a do Mestre)
 ORIGEM_CURTA = dict(C='classe', Me='mestre', Li='licao', E='estalo', Lv='livro', Lg='legado')
 APELAO_SO_DE = ('legado', 'classe', 'arvore')      # (a build) o degrau IV do ramo da Roda: nasce Iniciante         # o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção
-ENSINA_DESDE = 3            # o mestre que ensina tem a habilidade no Perito ou mais
-ENSINA_OPINIAO = dict(fraco=3, normal=3, forte=6)    # a estima que o mestre pede (a opinião dele sobre o aprendiz); ninguém vivo ensina um apelão
-ENSINA_BLOCOS = dict(fraco=10, normal=20, forte=40)  # os blocos de treino juntos
+ENSINA_DESDE = 1            # (a etapa do Dia 310; era 3, o Perito) quem ensina tem a habilidade um grau acima do que ensina: ela nasce no Iniciante, e quem a tem no Aprendiz já a ensina
+ENSINA_OPINIAO = dict(fraco=0, normal=1, forte=3)    # (era 3/3/6) a estima que o mestre pede para ensinar de graça; sem ela, cobra o salário dele por bloco (tabelas_mundo.SALARIO). Ninguém vivo ensina um apelão
+ENSINA_NUNCA = -3           # a quem ele quer mal (a opinião −3 ou menos), nem por prata
+ENSINA_BLOCOS = dict(fraco=6, normal=10, forte=20)   # (era 10/20/40) os blocos de treino juntos
+ENSINA_MESA = dict(quem=3, quantas=2)                # a linha da MESA ("Ensinam aqui"): até 3 pessoas, com até 2 técnicas cada
 LIVRO_BLOCOS = dict(fraco=10, normal=10, forte=30)   # o estudo do escrito (teto normal: 10 blocos; forte: 30)
 LEGADO_LUTAS = 5            # o legado: 5 lutas de verdade com a peça do mestre morto, ou 30 blocos no caderno dele
 LEGADO_BLOCOS = 30
@@ -131,7 +133,7 @@ HABILIDADES = {
     'tranco': dict(nome='o Tranco de Luta', campo='batalhar', tipo='declarada', ritmo='luta', custo='os usos por luta', caminho='peso', teto='forte', origens=('E', 'Me'), armas=IMPACTO, ordem='tranco',
                    g=dict(usos=(1, 1, 1, 2, 2, 3), acerto=(-2, -1, 0, 0, 0, 0)), medido=(2.5, 3.7, 4.0, 8.7, 10.0, 12.3), mede='remede', cena='duelo de martelo',
                    faz='o golpe declarado que acerta tira o turno seguinte do alvo e lhe dá o calejo de cabeça (nunca na cabeça firme; ninguém perde mais de 1 turno em cada 3); do Mestre, esse calejo não sobe a resistência'),
-    'corte_fundo': dict(nome='o Corte Fundo', campo='batalhar', tipo='declarada', ritmo='mao', custo='−2 no acerto do golpe declarado', caminho='fio', teto='normal', origens=('E', 'C'), armas=FIO, ordem='corte',
+    'corte_fundo': dict(nome='o Corte Fundo', campo='batalhar', tipo='declarada', ritmo='mao', custo='−2 no acerto do golpe declarado', caminho='fio', teto='normal', origens=('E', 'C', 'Me'), armas=FIO, ordem='corte',
                         g=dict(filete=((0.20, 3), (0.25, 3), (1 / 3, 3), (1 / 3, 4), (0.50, 3), (0.50, 4)), acerto=(-2,) * 6), medido=(1.1, 1.4, 4.9, 4.1, 7.9, 7.3), mede='m', cena='duelo de espada',
                         faz='o primeiro golpe do turno (−2 no acerto) abre um filete de sangue'),
     'rasteira': dict(nome='a Rasteira', campo='batalhar', tipo='declarada', ritmo='mao', custo='−2 no acerto do golpe declarado', caminho='haste', teto='normal', origens=('E', 'Me'), armas=HASTE + PESO, ordem='rasteira',
@@ -140,19 +142,19 @@ HABILIDADES = {
     'riposta': dict(nome='a Riposta', campo='batalhar', tipo='reacao', ritmo='mao', custo='a reação', caminho='fio', teto='normal', origens=('E', 'Me', 'C'), armas=APARA, ordem=None,
                     g=dict(margem=(2, 3, 4, 5, 6, 8), acerto=(-2, -2, -1, -1, 0, 0)), medido=(3.5, 6.0, 6.7, 7.6, 9.5, 9.5), mede='m', cena='duelo de espada',
                     faz='o golpe que erra você por pouco (e que você apara) devolve um golpe livre'),
-    'golpe_quebra': dict(nome='o Golpe de Quebra', campo='batalhar', tipo='passiva', ritmo='mao', custo='+1 de fôlego no golpe em que vale', caminho='peso', teto='normal', origens=('E', 'C'), armas=IMPACTO, ordem=None,
+    'golpe_quebra': dict(nome='o Golpe de Quebra', campo='batalhar', tipo='passiva', ritmo='mao', custo='+1 de fôlego no golpe em que vale', caminho='peso', teto='normal', origens=('E', 'C', 'Me'), armas=IMPACTO, ordem=None,
                          g=dict(prot=(0.8, 0.75, 0.67, 0.6, 0.57, 0.55)), medido=(-0.4, 0.1, 2.5, 5.3, 6.9, 9.5), mede='m', cena='contra a armadura uma acima',      # (DESENHO 12.4: o Mestre e o GM, ×0,57 e ×0,55; o contrato, ×0,55 e ×0,5, mediu +9,6 e +12,7)
                          faz='contra armadura de categoria maior que a arma, a proteção conta menos (o mesmo efeito da Perfura e da mira na fresta: vale o maior)'),
     'bigorna': dict(nome='a Guarda de Bigorna', campo='batalhar', tipo='postura', ritmo='mao', custo='o acerto a menos', caminho='arma', teto='forte', origens=('C', 'Me'), armas=None, ordem='bigorna',
                     g=dict(defesa=(1, 2, 2, 3, 3, 4), acerto=(-1, -1, -1, -1, 0, 0)), medido=(-0.4, 2.9, 2.9, 6.7, 8.6, 11.9), mede='m', cena='duelo de espada',
                     faz='a postura `bigorna`: Defesa a mais, acerto a menos; do Adepto, firme (a perna ferida não derruba)'),
-    'brado': dict(nome='o Brado de Guerra', campo='batalhar', tipo='ativa', ritmo='luta', custo='1 ação, uma vez por luta', caminho='arma', teto='forte', origens=('C', 'Li'), armas=None, ordem='brado',
+    'brado': dict(nome='o Brado de Guerra', campo='batalhar', tipo='ativa', ritmo='luta', custo='1 ação, uma vez por luta', caminho='arma', teto='forte', origens=('C', 'Li', 'Me'), armas=None, ordem='brado',
                   g=dict(cd=(20, 21, 22, 24, 26, 29)), medido=(2.5, 2.0, 3.8, 5.2, 8.8, 13.5), mede='m', cena='duelo de espada', licao='vencer com metade dos seus no chão',
                   faz='quem está a 3 casas testa a coragem (a escada do medo; testa junto das outras fontes novas, no fim da rodada)'),
-    'teima': dict(nome='a Teima', campo='batalhar', tipo='passiva', ritmo='mao', custo='—', caminho='arma', teto='normal', origens=('Li', 'C'), armas=None, ordem=None,
+    'teima': dict(nome='a Teima', campo='batalhar', tipo='passiva', ritmo='mao', custo='—', caminho='arma', teto='normal', origens=('Li', 'C', 'Me'), armas=None, ordem=None,
                   g=dict(acerto=(1, 1, 2, 2, 3, 4)), medido=(2.1, 1.5, 3.9, 3.6, 4.8, 5.8), mede='m', cena='duelo de espada', licao='vencer abaixo de 1/4 do PV',
                   faz='abaixo de metade do PV, acerto a mais'),
-    'varrida': dict(nome='a Varrida', campo='batalhar', tipo='ativa', ritmo='luta', custo='os usos por luta', caminho='arma', teto='normal', origens=('E', 'C'), armas=('montante', 'machado', 'malho', 'alabarda'), ordem='varrida',
+    'varrida': dict(nome='a Varrida', campo='batalhar', tipo='ativa', ritmo='luta', custo='os usos por luta', caminho='arma', teto='normal', origens=('E', 'C', 'Me'), armas=('montante', 'machado', 'malho', 'alabarda'), ordem='varrida',
                     g=dict(usos=(1, 1, 2, 2, 3, 3), inteiro=(False, False, False, False, False, True)), medido=None, mede='c', cena='um contra três',
                     faz='o golpe que acerta pega também um outro inimigo colado, com metade do dano (no Grão-Mestre, o dano inteiro)'),
     'manter': dict(nome='o Manter à Distância', campo='batalhar', tipo='reacao', ritmo='mao', custo='a reação', caminho='haste', teto='normal', origens=('E', 'Me'), armas=HASTE, ordem=None,
