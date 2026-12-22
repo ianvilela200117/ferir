@@ -187,7 +187,7 @@ CASOS = {
     'dizimo_do_mato': (['caca coletar madeira:0 dizimo blocos=4', *([sem_enc, 'caca segue'] * 0)], lambda E, t, A: 'fica na pedra' in t),
     'palmo_a_mais': (['caca coletar madeira:0 devagar blocos=2', sem_enc, 'caca segue', sem_enc, 'caca palmo'], lambda E, t, A: retrato(E) != retrato(A)),
     'pele_pedida': (['caca sair devagar', sem_enc, 'caca pede_pele'], lambda E, t, A: P(E)['carga'].get('couro:0', 0) > P(A)['carga'].get('couro:0', 0) or retrato(E) != retrato(A)),
-    'semente_guardada': (['caca sair devagar', sem_enc, 'caca planta erva:0', lambda E, eu: E['relogio'].update(dia=E['relogio']['dia'] + 9), 'caca colhe'], lambda E, t, A: P(E)['carga']['erva:0'] >= P(A)['carga']['erva:0'] + 3 and not m(E, 'canteiros')),
+    'semente_guardada': (['caca sair devagar', sem_enc, 'caca planta erva:0', lambda E, eu: E['relogio'].update(dia=E['relogio']['dia'] + 10), 'caca colhe'], lambda E, t, A: P(E)['carga']['erva:0'] >= P(A)['carga']['erva:0'] + 3 and not m(E, 'canteiros')),
     'raiz_que_grita': (['caca sair devagar', sem_enc, 'caca arranca'], lambda E, t, A: retrato(E) != retrato(A)),
     'troca_no_toco': (['caca sair devagar', sem_enc, lambda E, eu: E['relogio'].update(bloco=4), 'caca toco couro:0 por=metal:0'], lambda E, t, A: P(E)['carga']['couro:0'] < P(A)['carga']['couro:0']),
     'ficou_no_chao': (['caca sair devagar', sem_enc, lambda E, eu: P(E)['marca'].update(campo=dict(quando=__import__('estado').agora(E), onde=__import__('estado').onde(E, eu), gente=True, mortos=[])), 'caca cata'], lambda E, t, A: retrato(E) != retrato(A)),
@@ -272,10 +272,12 @@ def _do_oficio():
 
 def cu7(n):
     import unica_oficio as O, estado
-    PU = _pu(); erra = []; rodou = 0; lim = [0, 0, []]; sem_c = [0, []]; pas = []
+    PU = _pu(); erra = []; rodou = 0; lim = [0, 0, []]; sem_c = [0, []]; pas = []; classe_de('x'); tres = {}
+    for q in _CL: tres.setdefault(unica._base(q), q) if '+' in q and unica._base(q) in CASOS else None      # a do trio ('ferro_enterrado+fio') é a do par com o remate: a mesma ordem, a mesma prova
+    CASOS.update({q: CASOS[b] for b, q in tres.items()})
     with PU.rascunho():
-        for k in CASOS:
-            for g in (0, 1, 2):
+        for k in list(CASOS):
+            for g in (0, 1, 2) if '+' not in k else (0, 2):
                 try: ok, d, E, ult = roda(k, g)
                 except Exception as e: ok, d, E, ult = False, f'{type(e).__name__}: {e}', None, None
                 rodou += 1
@@ -300,7 +302,7 @@ def cu7(n):
             for g in (0, 1, 2): E, eu = mundo(k, g); prep(E, eu); vs.append(conta(E, eu))
             if not all(v and v != v0 for v in vs): pas.append(f'{k}: sem {v0}, com {vs}')
     return [('CU7 AS ORDENS DO OFÍCIO: cada uma (a bancada, a runa, a botica, o ermo, a estrada, a masmorra) faz o que diz, nos três degraus, pelo comando do script dela, e o mundo confere depois',
-             f"{rodou - len(erra)} de {rodou} casos ({len(CASOS)} habilidades; as {len(RUBRAS)} da peça rubra estão na CU8)" + (f"; ERRAM: {' · '.join(erra[:8])}" if erra else '') + (f"; SEM PROVA: {', '.join(faltam)}" if faltam else ''), not erra and not faltam),
+             f"{rodou - len(erra)} de {rodou} casos ({len(CASOS) - len(tres)} habilidades, {len(tres)} delas também na mão de um trio; as {len(RUBRAS)} da peça rubra estão na CU8)" + (f"; ERRAM: {' · '.join(erra[:8])}" if erra else '') + (f"; SEM PROVA: {', '.join(faltam)}" if faltam else ''), not erra and not faltam),
             ('CU7 O LIMITE: a mesma ordem outra vez, na hora, ou ainda cabe ou recusa antes do dado, sem mudar nada no mundo', f"{lim[0]} recusas limpas, {lim[1]} que ainda cabiam" + (f"; MUDARAM O MUNDO: {', '.join(lim[2])}" if lim[2] else ''), lim[0] > 0 and not lim[2]),
             ('CU7 SEM A CLASSE: quem não a tem não usa ordem nem palavra nenhuma, e nada muda', f"{sem_c[0] - len(sem_c[1])} de {sem_c[0]} recusadas" + (f"; PASSARAM: {', '.join(sem_c[1])}" if sem_c[1] else ''), not sem_c[1]),
             ('CU7 AS PASSIVAS DO OFÍCIO entram na conta, nos três degraus (sem ela, o número de todos)', f"{len(PASSIVAS) - len(pas)} de {len(PASSIVAS)}" + (f"; NÃO ENTRAM: {' · '.join(pas)}" if pas else ''), not pas)]

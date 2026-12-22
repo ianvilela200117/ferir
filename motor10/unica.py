@@ -291,8 +291,9 @@ def conta(E, pid, o, n, alvo=None, quantos=1):
 def solta(E, pid, chave, alvo=None):
     """a coisa acabou (o contrato cumprido, a runa que pegou, o fiado pago): a vaga do "de cada vez" volta. Os efeitos (vazio: não havia)"""
     x = _numeros_de(E, pid, chave, {})
-    k = next((k for k in (f'{chave}@{alvo}', chave) if k in _marcas(E['gente'][pid])), None)
-    return [['pessoa', pid, 'marca.unicas', 'soma', {k: [_dia(E), -1]}]] if k and not isinstance(x, str) else []
+    if isinstance(x, str): return []
+    k = next((k for c in (x[0]['chave'], chave) for k in (f'{c}@{alvo}', c) if k in _marcas(E['gente'][pid])), None)      # (a do trio conta com o remate no nome, e quem a faz a chama pela do par)
+    return [['pessoa', pid, 'marca.unicas', 'soma', {k: [_dia(E), -1]}]] if k else []
 
 
 # ---------- O GRAVADOR (estado.py) ----------
