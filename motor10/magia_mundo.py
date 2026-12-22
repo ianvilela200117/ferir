@@ -524,8 +524,16 @@ def ler(E, pid, o_que, alvo=None, paga_=None):
     return (f"{b['nome']} tem um dom: " + '; '.join(talento.frase_dom(c, g) for c, g in ds.items())) if ds else f"{b['nome']} não tem dom nenhum."
 
 
+def praga_contra(E, q):
+    """o número da praga: a Firmeza do alvo. (O peso novo) A Firmeza é da luta e conta a Vontade ÷ 10; aqui quem roga rola metade dos dados da Afinidade (a Conjuração conta meio atributo), e quem recebe não rola: entra a
+    metade do que o peso daria à Vontade dele (tabelas.passivo; a Firmeza conta só metade da Vontade), e o +3 das dificuldades de fora da luta (tabelas.cd)"""
+    import maldicao
+    v = E['gente'][q]['atributos']['Vontade']; return T.cd(math.ceil(maldicao.firmeza(E, q) + (T.passivo(v) - v // 10) / 2))
+
+
 def praga(E, pid, alvo, tipo='míngua', nome=None):
-    """A PRAGA (rito de 1 bloco, 6 de Mana, pelo toque): a bruxa roga uma maldição da categoria do foco dela. 2d20 + Conjuração do pacto contra a Firmeza do alvo.
+    """A PRAGA (rito de 1 bloco, 6 de Mana, pelo toque): a bruxa roga uma maldição da categoria do foco dela. 2d20 + metade dos dados da Afinidade + Conjuração do pacto contra a Firmeza do
+    alvo e o peso da Vontade dele (praga_contra).
     Pegou: a maldição anda nele (quebra com o perdão dela, ou com a morte dela). A dívida sobe a categoria mais 1, pegue ou não."""
     import maldicao
     if tipo not in M.MALDICAO_TIPOS: sys.exit(f'o tipo da maldição é um de: {", ".join(M.MALDICAO_TIPOS)}')
@@ -534,13 +542,13 @@ def praga(E, pid, alvo, tipo='míngua', nome=None):
     b = E['gente'][q]; c = cat_foco(E, pid, 'pacto'); custo = T.FEITICOS['praga']['mana']
     _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', pid, 'divida', 'soma', c + W.DIVIDA_PRAGA], ['pessoa', pid, 'treino.pacto', 'soma', 1]], f"{p['nome']} faz um rito", com=(q,))
     vis, real = conjuracao(E, pid, 'pacto', visivel=True), conjuracao(E, pid, 'pacto'); p = E['gente'][pid]; atr = T.bonus(p['atributos']['Afinidade'])
-    fir = maldicao.firmeza(E, q)
-    r = teste.rola(E, f"a praga em {b['nome']}", 'Afinidade', math.ceil(fir), mais=int(vis) - atr, quem=pid, rotulo='Conjuração do pacto', **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
+    fir = maldicao.firmeza(E, q); contra = praga_contra(E, q)
+    r = teste.rola(E, f"a praga em {b['nome']}", 'Afinidade', contra, mais=int(vis) - atr, quem=pid, rotulo='Conjuração do pacto', n4=T.dados_meia(p['atributos']['Afinidade']), **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
     ef = []
     if r['passou']: ef += maldicao.poe(E, q, dict(nome=nome or W.NOMES[tipo], cat=c, tipo=tipo, condicao=dict(tipo='perdao', quem=pid)), 'feitiço', fonte=pid, quem=pid)
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     if ef: estado.aplica(E, 'rito', ef, onde=estado.onde(E, pid), quem=[pid, q], texto=f"{p['nome']} faz um rito")
-    return teste.diz(E, r) + f"\n  (Conjuração do pacto {int(vis)} contra a Firmeza de {b['nome']}, {fir:g})".replace('.', ',') + ('\nA praga pega: ' + (nome or W.NOMES[tipo]) + f", {FEM[c]}, no passo 1 ({b['nome']} ainda não sabe)." if r['passou'] else '\nA praga não pega.') + f" A dívida de {p['nome']}: {E['gente'][pid].get('divida', 0)}."
+    return teste.diz(E, r) + f"\n  (Conjuração do pacto {int(vis)}; contra {contra}: a Firmeza de {b['nome']}, {fir:g}" + (f", e o peso da Vontade, {contra - fir:g}" if contra > fir else '') + ')'.replace('.', ',') + ('\nA praga pega: ' + (nome or W.NOMES[tipo]) + f", {FEM[c]}, no passo 1 ({b['nome']} ainda não sabe)." if r['passou'] else '\nA praga não pega.') + f" A dívida de {p['nome']}: {E['gente'][pid].get('divida', 0)}."
 
 
 def agua(E, pid, n):

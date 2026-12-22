@@ -307,7 +307,7 @@ def apelao(k): return HABILIDADES[k]['teto'] == 'apelão'
 
 
 # ---------- O TESTE DE FALA (6.6) ----------
-FALA_DEGRAUS = dict(pequeno=22, medio=28, grande=34, absurdo=40)      # a CD de cada degrau (+ metade do bônus de Vontade de quem ouve); 22 + 6 por degrau
+FALA_DEGRAUS = dict(pequeno=22, medio=28, grande=34, absurdo=40)      # a CD de cada degrau (+ metade da Vontade de quem ouve, tabelas.passivo); 22 + 6 por degrau; com o peso novo, +3 (tabelas.cd)
 FALA_ORDEM = ('pequeno', 'medio', 'grande', 'absurdo')
 FALA_DIZ = dict(pequeno='pequeno', medio='médio', grande='grande', absurdo='absurdo')
 FALA_EXEMPLO = dict(pequeno='o que não custa a ele: uma informação comum, 1 passo de preço, um dia a mais de prazo, deixar passar',

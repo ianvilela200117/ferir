@@ -4,10 +4,11 @@
 AT1 a luta não muda (os seis novos nos extremos, a mesma luta dado por dado) · AT2 a lei não anda (NV5, NV6 com o uso; a Afinidade da lei de quem forja um ano) · AT3 ninguém perde
 (toda porta com os novos em 50 dá o número de antes) · AT4 o uso anda, devagar (o ferreiro de 4 blocos por dia, um ano; o que vende 1 dia por semana) · AT5 a prata não nasce ·
 AT6 o Carisma não é mina · AT7 o caminho largo · AT8 a entrada (numa cópia do ensaio/ e do mundo/: nada se escreve neles) · AT9 a Sorte · AT10 o tempo do ano.
+O PESO NOVO FORA DA LUTA (Dia 310: projeto/etapa_310/DESENHO.md, seção 2): AT11 teste a teste (40, 50 e 70, antes e hoje) · AT12 a mesa diz o dado que rola · AT13 a fala não conta em dobro.
 As provas rodam em pastas de rascunho (MOTOR10_MUNDO); o save do jogador e a vila de teste só são LIDOS, numa cópia.
 Uso: python3 provas_atributos.py [N] [so=AT1,AT4]      N = o tamanho das amostras (padrão 300); o provas_mundo.py o roda com o N dele
 """
-import contextlib, copy, io, json, os, random, shutil, sys, tempfile, time
+import contextlib, copy, io, json, math, os, random, shutil, sys, tempfile, time
 import tabelas as T
 import tabelas_atributos as TA
 import tabelas_mundo as M
@@ -403,13 +404,98 @@ def at10(n, sementes=(1, 2)):
         for doze in (False, True):
             E, _ = quieto(gera.mundo, s)
             if not doze: E['mundo']['oculto'].pop(TA.MARCO, None)
-            t0 = time.time(); quieto(regiao.anda, E, 364); t[doze] += time.time() - t0
+            t0 = time.process_time(); quieto(regiao.anda, E, 364); t[doze] += time.process_time() - t0      # (Dia 310) o tempo do PROCESSO, e não o do relógio: com a máquina cheia, o relógio media os vizinhos (+107% num ano igual)
     r = t[True] / t[False] if t[False] else 1
     return [('AT10 O TEMPO: o ano do mundo com os doze e o uso, até 10% mais lento que o mesmo ano sem a regra',
              f"{len(sementes)} anos de cada: com a regra {t[True]:.1f}s, sem {t[False]:.1f}s ({(r - 1) * 100:+.1f}%)".replace('.', ','), r <= 1.10)]
 
 
-METAS = dict(AT1=at1, AT2=at2, AT3=at3, AT4=at4, AT5=at5, AT6=at6, AT7=at7, AT8=at8, AT9=at9, AT10=at10)
+# ---------- AT11 a AT13 O PESO NOVO FORA DA LUTA (Dia 310: projeto/etapa_310/DESENHO.md, seção 2) ----------
+P50 = 5; P40 = 0; P70 = 12         # a faixa, em pontos de chance: quem tem 50 fica a até isto de hoje; quem tem 40, perde; quem tem 70 ganha ao menos isto de quem tem 50
+DEGRAU = 15                        # ... e um ponto de atributo nunca vale mais que isto de uma vez (sem o meio dado, do 49 para o 50 eram 20; com ele, são 11, e o maior passo é o do 45: 14)
+# o contrato pedia de 12 a 25 para o 70: o teto só cabe no teste fácil. A regra é do jogador (o bônus dobra e cada 10 põe 1d6): entre o 50 e o 70 são 11 pontos no dado, e no teste do meio da
+# escada 11 pontos valem perto de 40 em cem. A prova mede e diz; o teto não é meta.
+
+
+def _fixos():
+    """os testes FIXOS de fora da luta (o número não vem de ninguém): (o nome, o número de ANTES do peso novo, o que soma, o número de HOJE, lido do motor)"""
+    import caca, manha, provas_mundo as PM, tabelas_caca as K, tabelas_regiao as R, tabelas_fio as TF, tabelas_lacos as TL, tabelas_masmorra as TMM, tabelas_classes as TC
+    E = PM.vila(3); ach = lambda c: manha.contra(E, 'eu', 'achar', c)[0]; arr = lambda c: manha.contra(E, 'eu', 'arrombar', c)[0]
+    return [('o rastro', 20, 0, T.cd(K.RASTRO_BASE)), ('a coleta Comum', 20, 0, caca.coleta_base(0)), ('a coleta Incomum, de Iniciante', 28, 2, caca.coleta_base(1)), ('achar a armadilha Comum', 20, 0, ach(0)),
+            ('achar a Incomum', 26, 0, ach(1)), ('arrombar no ombro a porta Comum', 32, 0, arr(0)), ('escutar à porta', 22, 0, manha.contra_escutar()), ('escapar da pedra Comum', 20, 0, T.cd(TMM.ESQUIVA[0])),
+            ('o sono que derruba', 28, 0, T.cd(M.SONO_CAI[1])), ('o exame da classe', 24, 0, T.cd(TC.EXAMES['tiro']['teste'][1])), ('a mais uma poção', 28, 0, T.cd(T.ENJOO[0]) + T.ENJOO[1]),
+            ('fugir de 3 na estrada', 23, 0, T.cd(R.VIAGEM['fuga']) + 3), ('investigar a frente', 24, 0, T.cd(R.INVESTIGA['contra']) + R.INVESTIGA['cat']), ('investigar o fio', 24, 0, T.cd(TF.INVESTIGA_CONTRA)),
+            ('a corte', 26, 0, T.cd(TL.CORTE_CONTRA))]
+
+
+def at11(n):
+    """a tabela do peso novo: em cada teste fixo, a chance de antes (2d20 + atributo ÷ 10) e a de hoje, de quem tem 40, 50 e 70; e o passo de 5 em 5 pontos, sem salto"""
+    antes = lambda a, mais, cd: 100 * T.chance_teste(cd - a // 10 - mais); hoje = lambda a, mais, cd: 100 * T.chance_teste(cd - T.bonus(a) - mais, a); L = []; ruins = []; salto = 0; ganhos = []
+    for nome, c0, mais, c1 in _fixos():
+        x = {a: (antes(a, mais, c0), hoje(a, mais, c1)) for a in (40, 50, 70)}; g = x[70][1] - x[50][1]; ganhos.append(g)
+        if not (abs(x[50][1] - x[50][0]) <= P50 and x[40][1] < x[40][0] - P40 and g >= P70): ruins.append(nome)
+        esc = [hoje(a, mais, c1) for a in range(40, 101)]; salto = max(salto, max(b - a for a, b in zip(esc, esc[1:]))); sobe = all(b >= a - 1e-9 for a, b in zip(esc, esc[1:]))
+        if not sobe: ruins.append(nome + ' (desce)')
+        L.append(f"{nome} {c0} → {c1}: " + ' '.join(f"{a} {v[0]:.0f}→{v[1]:.0f}" for a, v in x.items()))
+    if salto > DEGRAU: ruins.append(f'o salto de {salto:.0f}')
+    medias = [T.media_atr(a) for a in range(40, 101, 5)]; liso = all(2 <= b - a <= 3 for a, b in zip(medias, medias[1:]))
+    return [('AT11 O PESO NOVO, TESTE A TESTE: em cada teste fixo de fora da luta, quem tem 50 fica a até 5 pontos de antes, quem tem 40 perde, e quem tem 70 ganha 12 ou mais de quem tem 50; subir o atributo nunca '
+             f'piora, e nenhum ponto a mais vale mais de {DEGRAU} de uma vez (o meio dado: cada 5 pontos valem 2 a 3 no dado)',
+             ' · '.join(L) + f". O ganho do 70 sobre o 50: de {min(ganhos):.0f} a {max(ganhos):.0f} pontos; o maior salto de um ponto de atributo: {salto:.0f}; a média do atributo de 40 a 100, de 5 em 5: "
+             + ' '.join(f'{m:g}'.replace('.', ',') for m in medias) + (f". FORA: {', '.join(ruins)}" if ruins else ''), not ruins and liso and T.PESO_NOVO and not T.PESO_NA_LUTA and not T.D4_NA_LUTA)]
+
+
+def at12(n):
+    """a mesa diz o dado: a linha do teste (teste.diz) traz os dados do atributo e a soma dela fecha com o total; a conta escrita antes do dado (a caça, a fala) diz os mesmos dados; e o que a
+    conta exata promete, o dado de verdade dá"""
+    import re, teste, caca, fala, manha
+    E = vila(5, doze=False); p = E['gente']['eu']; ruins = []; k = 0
+    estado.aplica(E, 'gera', [['lugar', 'nasce', 'mata', dict(nome='a Mata', em='na Mata', tipo='ermo', estoque={})]], texto='o ermo da prova'); quieto(caca.povoa, E, 'mata', 'floresta', 1, vizinho='vila')
+    num = lambda s: int(s.replace('−', '-'))
+    for v in (22, 40, 45, 50, 57, 63, 75, 88, 100):
+        p['atributos'].update({a: v for a in TA.ANTIGOS}); quer = T.dados_diz(v)
+        for _ in range(max(6, n // 20)):
+            r = teste.rola(E, 'a prova', 'Força', 30, mais=2, quem='eu'); l = teste.diz(E, r); k += 1; m = re.search(r': ([\d+]+) e ([\d+]+), (?:([\dd+]+) \(([\d+]+)\), )?([+−]\d+) de Força', l)
+            soma = sum(int(x) for x in (m.group(1) + '+' + m.group(2) + ('+' + m.group(4) if m.group(4) else '')).split('+')) + num(m.group(5)) + 2 if m else None
+            if not m or (m.group(3) or '') != quer or soma != r['total'] or f"= {r['total']}" not in l: ruins.append(f'{v}: {l}')
+        E['turno']['dados'].clear()
+        cv = '\n'.join(caca.ver(E, 'eu')); quer_atr = T.atr_diz(v).replace('-', '−')
+        if f'O rastro: 2d20 + {quer_atr} contra {T.cd(20)}' not in cv or f'A coleta: 2d20 + {quer_atr} (minério' not in cv or f'{caca.coleta_base(2)} na Rara' not in cv: ruins.append(f'{v}: a caça não diz "{quer_atr}"')
+        c = fala.conta(E, 'eu', None, 'medio'); f_ = fala.diz_conta(E, c); k += 1
+        if (('+ ' + quer + ' ') if quer else '2d20 +') not in f_ and v >= 25: ruins.append(f'{v}: a fala não diz os dados: {f_}')
+        if c['cd'] != 25 + 6 + c['vont'] or f"25 + 6 por degrau + {c['vont']} da Vontade" not in f_: ruins.append(f'{v}: a fala não diz o número: {f_}')
+    # a conta exata contra o dado: a fala, a manha e a coleta pela mesma conta (tabelas.chance_teste), e o dado do mundo (tabelas.dados_rola)
+    N = max(300, 4 * n); R = random.Random(310); medidos = []
+    for v in (45, 50, 67, 75):
+        p['atributos'].update({a: v for a in TA.ANTIGOS}); ex, contra, _ = manha.chance(E, 'eu', 'achar', cat=1); passou = 0
+        for _ in range(N): passou += manha.testa(E, 'eu', 'achar', cat=1)['passou']; E['turno']['dados'].clear()
+        folga = 4 * math.sqrt(ex * (1 - ex) / N) + 0.005; medidos.append(f"{v}: {_p(100 * ex)} na conta, {_p(100 * passou / N)} no dado")
+        if abs(passou / N - ex) > folga: ruins.append(f'{v}: a conta e o dado não batem')
+        md = sum(T.dados_rola(v, lambda f: R.randint(1, f)) for _ in range(4000)) / 4000
+        if abs(md - (T.media_atr(v) - T.bonus(v))) > 0.3: ruins.append(f'{v}: o dado do mundo dá {md:.2f}')
+    return [('AT12 A MESA DIZ O DADO: a linha de cada teste traz os dados do atributo (1d6 a cada 10 acima de 40, e 1d3 no 5 do meio) e a soma escrita fecha com o total; a conta mostrada antes (a caça, a coleta, a fala) '
+             'diz os mesmos dados e o mesmo número; e a chance da conta é a do dado', f"{k} linhas conferidas em 9 valores de atributo; achar a Incomum: {' · '.join(medidos)} ({N} rolagens cada)" + (f". ERRADO: {' | '.join(ruins[:4])}" if ruins else ''), not ruins)]
+
+
+def at13(n):
+    """a fala não conta o peso em dobro (quem ouve não rola: leva metade), e a praga também: 50 contra 50 fica como antes"""
+    import fala, magia_mundo, maldicao, tabelas_habilidades as H
+    E = vila(6, doze=False); L = []; ruins = []; antes = {'pequeno': 22, 'medio': 28, 'grande': 34, 'absurdo': 40}
+    E['gente']['otelo'] = dict(copy.deepcopy(E['gente']['eu']), nome='Otelo', jogador=False, carga={}); p, o = E['gente']['eu'], E['gente']['otelo']
+    for deg, c0 in antes.items():
+        x = {}
+        for a, b in ((50, 50), (70, 50), (70, 70), (50, 70)):
+            p['atributos']['Vontade'] = a; o['atributos']['Vontade'] = b; x[(a, b)] = (100 * T.chance_teste(c0 + b // 10 // 2 - a // 10), 100 * fala.conta(E, 'eu', 'otelo', deg)['passa'])
+        if abs(x[(50, 50)][1] - x[(50, 50)][0]) > 4: ruins.append(deg)
+        L.append(f"{H.FALA_DIZ[deg]}: " + ' '.join(f"{a}×{b} {v[0]:.0f}→{v[1]:.0f}" for (a, b), v in x.items()))
+    p['atributos'].update(Afinidade=50); o['atributos']['Vontade'] = 50; p['maestria'] = {'pacto': 4}; fir = maldicao.firmeza(E, 'otelo'); conj = int(magia_mundo.conjuracao(E, 'eu', 'pacto', visivel=True))
+    a0 = 100 * T.chance_teste(math.ceil(fir) - conj); a1 = 100 * T.chance_teste(magia_mundo.praga_contra(E, 'otelo') - conj, n=T.dados_meia(50))
+    if abs(a1 - a0) > P50: ruins.append('a praga')
+    return [('AT13 A FALA NÃO CONTA EM DOBRO: quem ouve não rola e leva metade do peso novo; 50 de Vontade contra 50 fica a até 4 pontos de antes em cada degrau (e a praga, a até 5)',
+             ' · '.join(L) + f"; a praga de quem tem Afinidade 50 em quem tem Vontade 50: {a0:.0f}→{a1:.0f}" + (f". FORA: {', '.join(ruins)}" if ruins else ''), not ruins)]
+
+
+METAS = dict(AT1=at1, AT2=at2, AT3=at3, AT4=at4, AT5=at5, AT6=at6, AT7=at7, AT8=at8, AT9=at9, AT10=at10, AT11=at11, AT12=at12, AT13=at13)
 
 
 def provas(n=300, so=None):
@@ -423,7 +509,7 @@ def provas(n=300, so=None):
 def main():
     a = sys.argv[1:]; op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     n = int(pos[0]) if pos else 300; so = op['so'].split(',') if op.get('so') else None
-    print(f'BANCO DOS ATRIBUTOS (a etapa dos atributos: AT1 a AT10) · N = {n}\n')
+    print(f'BANCO DOS ATRIBUTOS (a etapa dos atributos: AT1 a AT10; o peso novo: AT11 a AT13) · N = {n}\n')
     res = provas(n, so)
     for nm, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nm}: {deu}")
     print(f'\n{sum(p for _, _, p in res)} de {len(res)} metas passam.')

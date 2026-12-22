@@ -10,7 +10,7 @@
   A LUZ é a tocha (um bem da carga: arde um bloco) ou o feitiço luz (4 de Mana por bloco; quem jurou o Sangue no Feitiço o sustenta sem Mana, só se pedir: cada bloco abre
   uma ferida leve no braço, no evento do bloco, e a Mana fica — o conserto E). Sem luz, quem não vê no escuro anda no dobro dos lances, não procura,
   não abre com gazua e não desarma (arromba, sim); a luta tem o escuro (−4 no golpe, −8 no tiro).
-  O ENCONTRO: quem vê primeiro escolhe. O grupo que anda escondido rola o teste do mais barulhento (o dado do ladino) contra 20 + a Percepção ÷ 10 do melhor vigia
+  O ENCONTRO: quem vê primeiro escolhe. O grupo que anda escondido rola o teste do mais barulhento (o dado do ladino) contra 20 + a Percepção do melhor vigia
   da sala (alerta +4, dormindo −6; o morto não dorme): passou, vê primeiro (atacar com eles surpreendidos, esperar, recuar sem ser visto). Notado por quem está
   alerta (ou arma emboscada), quem vai na frente testa a atenção: falhou, o grupo é surpreendido. A porta fechada com gente atrás: a luta começa colada.
   A ARMADILHA bate como uma arma da categoria dela (a conta do aço). Quem vai na frente a vê de passagem, 6 mais difícil; procurar é a rolagem inteira (oculta).
@@ -430,7 +430,7 @@ def _chefe_pessoa(qual):
 
 
 def _vigia(E, pid, d, sid):
-    """o melhor vigia da sala: (Percepção ÷ 10, Agilidade ÷ 10 do mais ágil, atento): o morto não dorme; o alarme alto deixa todos alertas"""
+    """o melhor vigia da sala: (a Percepção, a Agilidade do mais ágil, atento), como contam os que não rolam (tabelas.passivo): o morto não dorme; o alarme alto deixa todos alertas"""
     chefe_p, bs = _bando(E, pid, sid)
     todos = ([chefe_p] if chefe_p else []) + bs
     if not todos: return 0, 0, 0
@@ -442,9 +442,9 @@ def _vigia(E, pid, d, sid):
 
 
 def _atencao(E, pid, d, sid, L):
-    """quem vai na frente testa a atenção (oculto) contra 20 + a Agilidade ÷ 10 dos que vêm: falhou, o grupo é surpreendido. Devolve a surpresa ('A' ou None)"""
+    """quem vai na frente testa a atenção (oculto) contra 20 + a Agilidade dos que vêm: falhou, o grupo é surpreendido. Devolve a surpresa ('A' ou None)"""
     _, agi, _ = _vigia(E, pid, d, sid); f = _frente(E, pid, d)
-    r = _manha().testa(E, f, 'atencao', contra=T.cd(K.ATENCAO) + agi, o_que=f"notar quem chega {_em(E, sid)}", oculto=True)
+    r = _manha().testa(E, f, 'atencao', contra=K.ATENCAO + agi, o_que=f"notar quem chega {_em(E, sid)}", oculto=True)
     if r.get('efeitos'): estado.aplica(E, EVENTO, r['efeitos'], onde=sid, quem=[f], texto=f"{_pn(E, f)} percebe que tem um dom")
     L.append(teste.diz(E, r))
     return None if r['passou'] else 'A'
@@ -527,7 +527,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
     ini = K.INICIO['porta'] if porta_fechada else K.INICIO['notou']
     if escondido and not porta_fechada:
         q, mais = mh.mais_barulhento(E, g, luz=luz)
-        contra = T.cd(K.ESCONDIDO) + per + K.ATENTO.get(at, 0)
+        contra = K.ESCONDIDO + per + K.ATENTO.get(at, 0)    # (o peso, Dia 310) sem o +3 das dificuldades fixas: o vigia já leva a parte dele no passivo
         if dr and D:
             v = D.vigilia(E, sid)
             if v is not None: contra = v
@@ -549,7 +549,7 @@ def golpe(F, tipo, cat, r, esquiva=None):
     """UM DISPARO contra a ficha F (pessoas.ficha): (dano, parte, crítico, escapou). A armadilha bate como uma arma da categoria dela: o dano é o da luta, dado × 4 ×
     o valor da categoria ÷ a proteção da parte que pega (o material contra o golpe; a parte nua conta um terço). O dardo e a lâmina rolam o acerto (2d20 + 6 + o bônus
     da categoria, contra a Defesa sem escudo); a runa, contra a Firmeza, e o dano dela (e o do gás) é pela guarda (o amuleto, ou 0,6 da armadura do tronco).
-    O fosso e a pedra: Agilidade contra 20 + 6 por categoria (passou, escapa); o gás: Vigor (passou, a metade).
+    O fosso e a pedra: Agilidade contra 23 + 6 por categoria (passou, escapa); o gás: Vigor (passou, a metade).
     r: random.Random dos dados da armadilha (o dado do mundo); esquiva(atributo, contra) → passou? (o teste de quem pega; sem ele, rola com r)"""
     a = K.ARMADILHAS[tipo]
     if not a.get('dado'): return 0, None, False, True
@@ -571,7 +571,7 @@ def golpe(F, tipo, cat, r, esquiva=None):
         parte = T.ONDE[r.randint(1, 10)]
     else:
         contra = T.cd(K.ESQUIVA[0]) + K.ESQUIVA[1] * cat
-        passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + T.bonus(F['atributos'][a['escapa']]) + sum(r.randint(1, T.DADO_ATR) for _ in range(T.dados_atr(F['atributos'][a['escapa']]))) >= contra
+        passou = esquiva(a['escapa'], contra) if esquiva else sum(d20x()) + sum(d20x()) + T.bonus(F['atributos'][a['escapa']]) + T.dados_rola(F['atributos'][a['escapa']], lambda n: r.randint(1, n)) >= contra
         if g == 'guarda':
             gd = T.guarda(F.get('amuleto_cat'), _tronco_cat(F)); dn = int(rola(a['dado']) * T.K_DANO * T.MULT[cat] / gd)
             return (dn // 2 if passou and a.get('metade') else dn), 'tronco', False, passou
@@ -917,7 +917,7 @@ def escutar(E, pid, sala, quem=None):
 def procurar(E, pid, quem=None):
     """procura na sala (2 lances): cada armadilha não achada e cada passagem escondida, uma rolagem oculta. Achada a passagem, ela vira passagem como as outras."""
     p, d = _minha(E, pid, fases=('anda',)); estado.sem_luta(E); sid = d['sala']; g = _grupo(E, pid, d); mh = _manha()
-    q = quem or max(g, key=lambda c: (T.bonus(E['gente'][c]['atributos']['Percepção']) + mh.grau(E['gente'][c]), c == pid))
+    q = quem or max(g, key=lambda c: (T.media_atr(E['gente'][c]['atributos']['Percepção']) + mh.grau(E['gente'][c]), c == pid))
     if q not in g: sys.exit(f'"{q}" não está no grupo')
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não procura nada (é preciso luz, ou ver no escuro)")
     l = _sala(E, sid); arms = json.loads(json.dumps(l.get('armadilhas') or [])); segs = json.loads(json.dumps(l.get('segredos') or [])); L = []; achou = []; ef = []
@@ -1044,7 +1044,7 @@ def desarmar(E, pid, n=None, quem=None):
     """desarma a armadilha achada (a conta da gazua contra a categoria dela; 1 lance). Falhar por 5 ou mais a dispara em quem desarmava."""
     p, d = _minha(E, pid, fases=('anda', 'armadilha')); estado.sem_luta(E); g = _grupo(E, pid, d); mh = _manha()
     sid, i, a = _escolhe_arm(E, pid, d, n)
-    q = quem or max(g, key=lambda c: (T.bonus(E['gente'][c]['atributos']['Agilidade']) + mh.grau(E['gente'][c]) + (mh.gazua_de(E, c) or {}).get('cat', -1) * 8, c == pid))
+    q = quem or max(g, key=lambda c: (T.media_atr(E['gente'][c]['atributos']['Agilidade']) + mh.grau(E['gente'][c]) + (mh.gazua_de(E, c) or {}).get('cat', -1) * 8, c == pid))
     if q not in g: sys.exit(f'"{q}" não está no grupo')
     if not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não desarma nada (é preciso luz, ou ver no escuro)")
     r = mh.testa(E, q, 'desarmar', cat=a['cat'], o_que=f"desarmar {_arm_nome(a)} {_arm_onde(E, sid, a)}"); L = [teste.diz(E, r)]; ef = list(r.get('efeitos') or [])
@@ -1064,7 +1064,7 @@ def desarmar(E, pid, n=None, quem=None):
 
 
 def contornar(E, pid, n=None):
-    """passa ao largo da armadilha achada do chão (1 lance, sem teste). O fosso num corredor de um pede pular: Agilidade contra 20 + 6 por categoria, cada um."""
+    """passa ao largo da armadilha achada do chão (1 lance, sem teste). O fosso num corredor de um pede pular: Agilidade contra 23 + 6 por categoria, cada um."""
     p, d = _minha(E, pid, fases=('anda', 'armadilha')); estado.sem_luta(E); g = _grupo(E, pid, d)
     sid, i, a = _escolhe_arm(E, pid, d, n, lambda a: a.get('onde', 'chão') == 'chão')
     L = []; caiu = []

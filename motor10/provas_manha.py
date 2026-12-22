@@ -71,13 +71,15 @@ def empunha(E, pid, familia, cat=0):
 
 # ---------------------------------------------------------------- MA8: A GAZUA PELO ITEM ----------------------------------------------------------------
 # a tabela do projeto A (seção 4.3, a conta exata): (quem, o atributo, a mão, as chances em %, da mesma categoria da ferramenta para cima; ou da Comum para cima, no achar)
-TAB_GAZUA = [('o Maro (Agilidade 60, Leigo)', 60, 0, [66, 32, 12, 5]), ('a Rute (Agilidade 82, Leiga)', 82, 0, [74, 40, 15, 5]),
-             ('o ladino Iniciante (Agilidade 70)', 70, 2, [77, 44, 18, 6]), ('o ladino Treinado (Agilidade 80)', 80, 4, [86, 57, 26, 9]),
-             ('o ladino Mestre (Agilidade 90)', 90, 6, [93, 70, 36, 13]), ('o ladino Lendário (Agilidade 100)', 100, 8, [98, 81, 48, 20])]
-TAB_ACHAR = [('o Maro (Percepção 50)', 50, 0, [77, 53, 29, 13, 6]), ('o ladino Iniciante (Percepção 60)', 60, 2, [86, 66, 40, 20, 9]),
-             ('o ladino Treinado (Percepção 60)', 60, 4, [91, 74, 48, 26, 12]), ('o ladino Mestre (Percepção 70)', 70, 6, [96, 84, 62, 36, 18])]
-TAB_ARROMBAR = [('o Maro e o Tomé (Força 70 a 79)', 70, [70, 36, 36, 13, 13]), ('um bruto de Força 100', 100, [81, 48, 48, 20, 20])]      # Comum com maça Comum, Comum no ombro, Incomum com maça, Incomum no ombro, Rara com maça
-MA8_FAIXA = dict(mesma=(0.55, 0.75), uma=(0.20, 0.40), duas=(0, 0.15), mestre_duas=(0, 0.40))      # a faixa da meta (projeto A, seção 12): não se mexe
+# (Dia 310, O PESO NOVO: o jogador mudou a lei, "em tudo") as tabelas são outras: o atributo rola dados, e a gazua e o arrombar têm o número da DIFERENÇA de categoria (tabelas_manha.GAZUA_PESO e
+# ARROMBAR_PESO). Estes números foram feitos à parte do motor (uma conta exata independente, não o manha.chance): se o jogo mudar calado, a prova cai. Ao lado, o de antes.
+TAB_GAZUA = [('o Maro (Agilidade 60, Leigo)', 60, 0, [73, 37, 3, 0]), ('a Rute (Agilidade 82, Leiga)', 82, 0, [97, 79, 10, 1]),      # antes: 66 32 12 5 · 74 40 15 5
+             ('o ladino Iniciante (Agilidade 70)', 70, 2, [93, 67, 6, 0]), ('o ladino Treinado (Agilidade 80)', 80, 4, [99, 90, 17, 1]),      # antes: 77 44 18 6 · 86 57 26 9
+             ('o ladino Mestre (Agilidade 90)', 90, 6, [100, 99, 39, 3]), ('o ladino Lendário (Agilidade 100)', 100, 8, [100, 100, 68, 7])]      # antes: 93 70 36 13 · 98 81 48 20
+TAB_ACHAR = [('o Maro (Percepção 50)', 50, 0, [79, 55, 31, 15, 7]), ('o ladino Iniciante (Percepção 60)', 60, 2, [96, 83, 61, 37, 18]),      # antes: 77 53 29 13 6 · 86 66 40 20 9
+             ('o ladino Treinado (Percepção 60)', 60, 4, [98, 88, 69, 44, 23]), ('o ladino Mestre (Percepção 70)', 70, 6, [100, 99, 91, 74, 51])]      # antes: 91 74 48 26 12 · 96 84 62 36 18
+TAB_ARROMBAR = [('quem tem Força 50', 50, [64, 31, 31, 4, 4]), ('o Maro e o Tomé (Força 70)', 70, [94, 74, 74, 15, 15]), ('um bruto de Força 100', 100, [100, 100, 100, 72, 72])]      # Comum com maça Comum, Comum no ombro, Incomum com maça, Incomum no ombro, Rara com maça
+MA8_FAIXA = dict(mesma=(0.55, 0.75), uma=(0.20, 0.40), duas=(0, 0.15), mestre_duas=(0, 0.40))      # a faixa da meta (projeto A, seção 12): não se mexe (o contrato do Dia 310 a manteve: quem mudou foi o número da gazua, pela tabela)
 MA8_TENTATIVAS = 6000       # as tentativas com o dado de verdade, repartidas pelas quatro linhas da meta
 MA8_FOLGA = 0.05            # o que se viu nas tentativas fica a até tantos pontos da conta exata (o dado de verdade: mais de 3 desvios de folga)
 
@@ -98,7 +100,7 @@ def _conta_do_projeto(n):
         tem = [round(100 * manha.chance(E, q, 'arrombar', cat=c, vista=False)[0]) for q, c in ((pid, 0), (sem, 0), (pid, 1), (sem, 1), (pid, 2))]
         if any(abs(a - b) > 1 for a, b in zip(tem, quer)): ruins.append(f'arrombar, {nome}: {tem} (o projeto: {quer})')
     linhas = len(TAB_GAZUA) + len(TAB_ACHAR) + len(TAB_ARROMBAR)
-    return ('MA8 A CONTA DO LADINO: o manha.chance (a conta exata do 2d20 que rola de novo no 20) bate, a um ponto, com a tabela do projeto A (abrir com a gazua, achar e arrombar, de quem é Leigo ao Lendário)',
+    return ('MA8 A CONTA DO LADINO: o manha.chance (a conta exata do 2d20 que rola de novo no 20) com os dados do atributo bate, a um ponto, com a tabela (abrir com a gazua, achar e arrombar, de quem é Leigo ao Lendário)',
             f'{linhas} linhas conferidas, todas iguais' if not ruins else 'DIFERENTE: ' + ' · '.join(ruins), not ruins)
 
 
@@ -137,9 +139,9 @@ def _dado(n):
     with dado_posto([-6]): ra = manha.testa(E, 'lad', 'arrombar', cat=0)
     R['arrombar: a Força e a maça em uso, sem a mão nem o dom; falhar feio gasta a maça'] = ra['atributo'] == 'Força' and ra['mais'] == povos.manha(p, 'arrombar') and not ra.get('dom') and ra['ferramenta'] == m and manha.gasta(ra) == [['item', m, 'dur', 'soma', -1]]
     mestre(E, [['item', g, 'dur', 'soma', -10]], 'a gazua quebra')
-    R['a gazua quebrada não conta: sem gazua, um degrau abaixo do Comum'] = manha.gazua_de(E, 'lad') is None and manha.contra(E, 'lad', 'gazua', 0) == (TM.GAZUA[0] + TM.GAZUA[1] * (0 - TM.SEM_GAZUA), None)
-    R['escutar: o número de quem chama (a madeira 22, o ferro 26, mais 6 se são mortos)'] = manha.contra_escutar() == 22 and manha.contra_escutar('ferro') == 26 and manha.contra_escutar('madeira', mortos=True) == 28 and manha.contra(E, 'lad', 'escutar', 0) is None
-    nasce(E, 'gui', 'Gui', dict(Agilidade=70)); gera(E, [['item', 'nasce', item('armadura', 0, material='malha', dono='gui')]]); gera(E, [['item', f"i{E['itens']['seq']:04d}", 'uso', 'poe', 'veste']])
+    R['a gazua quebrada não conta: sem gazua, um degrau abaixo do Comum'] = manha.gazua_de(E, 'lad') is None and manha.contra(E, 'lad', 'gazua', 0) == (T.degrau_cd(TM.GAZUA_PESO, 0 - TM.SEM_GAZUA), None)
+    R['escutar: o número de quem chama (a madeira 25, o ferro 29, mais 6 se são mortos)'] = manha.contra_escutar() == 25 and manha.contra_escutar('ferro') == 29 and manha.contra_escutar('madeira', mortos=True) == 31 and manha.contra(E, 'lad', 'escutar', 0) is None
+    nasce(E, 'gui', 'Gui', dict(Agilidade=60)); gera(E, [['item', 'nasce', item('armadura', 0, material='malha', dono='gui')]]); gera(E, [['item', f"i{E['itens']['seq']:04d}", 'uso', 'poe', 'veste']])
     q, mais = manha.mais_barulhento(E, ['eu', 'gui']); q2, mais2 = manha.mais_barulhento(E, ['eu', 'gui'], luz=True)
     R['o grupo anda no passo do mais barulhento: a malha tira 3, a luz mais 6'] = q == 'gui' and mais == TM.ESCONDIDO_ARMADURA['malha'] and q2 == 'gui' and mais2 == TM.ESCONDIDO_ARMADURA['malha'] + TM.ESCONDIDO_LUZ
     R['o dado do jogador fica escrito no turno'] = len(E['turno']['dados']) == 5

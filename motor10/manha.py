@@ -4,9 +4,9 @@
   A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura (e o furto, que fica escrito para a etapa 3).
   Um caminho só para tudo isso, porque é uma mão só. Sobe por blocos como as armas (40, 160, 500, 1.500, vezes o talento); de Mestre para cima pede um FEITO:
   abrir uma fechadura ou desarmar uma armadilha Rara de verdade (o Lendário, uma Épica), não no treino.
-  TODO TESTE DO LADINO é o dado do jogador (teste.rola: declarado e rolado uma vez): 2d20 + o atributo ÷ 10 + a mão de manha (Iniciante +2 ... Lendário +8)
+  TODO TESTE DO LADINO é o dado do jogador (teste.rola: declarado e rolado uma vez): 2d20 + os dados e o bônus do atributo (o peso novo: tabelas.py) + a mão de manha (Iniciante +2 ... Lendário +8)
   + o dom escondido ("a mão leve") + o +2 do povo (com teto), contra um número. A GAZUA É A ARMA, A FECHADURA É A ARMADURA: abrir e desarmar contam
-  24 + 8 × (a categoria da fechadura − a da gazua); sem gazua, um degrau abaixo do Comum. Achar é o olho: 20 + 6 por categoria. Arrombar é a Força e a arma de impacto
+  pela diferença (a categoria da fechadura − a da gazua): 30 no par, 39 uma acima, 61 duas; sem gazua, um degrau abaixo do Comum. Achar é o olho: 23 + 6 por categoria. Arrombar é a Força e a arma de impacto
   em uso (a mão não soma). Falhar por 5 ou mais entorta a gazua (ou gasta a arma de arrombar), e dispara a armadilha em quem desarmava.
   COMO SE APRENDE: na masmorra, cada bloco que fecha lá dentro em que a pessoa andou escondida, escutou, procurou, abriu ou desarmou soma 1 bloco de treino
   (no máximo 1 por bloco: quem conta é a masmorra, pelo `treino`); em casa, `manha.py treinar N`, com uma gazua (a fechadura velha, o passo macio no pátio): bloco pesado.
@@ -80,14 +80,17 @@ def _povo(p, teste, pedra=False):
     return max(0, min(teto, povos.manha(p, teste, pedra)))
 
 
+def _degrau(novo, antes, dif): return T.degrau_cd(novo, dif) if T.PESO_NOVO else antes[0] + antes[1] * dif      # o número pela diferença de categoria (a fechadura contra a gazua)
+
+
 def contra(E, pid, teste, cat):
-    """(o número contra o qual se rola, a ferramenta): achar contra 20 + 6 por categoria; abrir e desarmar contra 24 + 8 × (a categoria − a da gazua; sem gazua, −1);
-    arrombar contra 24 + 8 × (a categoria da porta − a da arma de impacto em uso; o ombro, −1). Outro teste: None (o número é de quem chama)"""
+    """(o número contra o qual se rola, a ferramenta): achar contra 23 + 6 por categoria; abrir e desarmar contra o número da diferença (a categoria − a da gazua; sem gazua, −1:
+    tabelas_manha.GAZUA_PESO); arrombar, o da diferença (a categoria da porta − a da arma de impacto em uso; o ombro, −1: ARROMBAR_PESO). Outro teste: None (o número é de quem chama)"""
     if teste == 'achar': return T.cd(TM.ACHAR[0]) + TM.ACHAR[1] * cat, None
     if teste in ('gazua', 'desarmar'):
-        g = gazua_de(E, pid); return T.cd(TM.GAZUA[0]) + TM.GAZUA[1] * (cat - (g['cat'] if g else TM.SEM_GAZUA)), (g['id'] if g else None)
+        g = gazua_de(E, pid); return _degrau(TM.GAZUA_PESO, TM.GAZUA, cat - (g['cat'] if g else TM.SEM_GAZUA)), (g['id'] if g else None)
     if teste == 'arrombar':
-        w = _arma_de_impacto(E, pid); return T.cd(TM.ARROMBAR[0]) + TM.ARROMBAR[1] * (cat - (w['cat'] if w else TM.OMBRO)), (w['id'] if w else None)
+        w = _arma_de_impacto(E, pid); return _degrau(TM.ARROMBAR_PESO, TM.ARROMBAR, cat - (w['cat'] if w else TM.OMBRO)), (w['id'] if w else None)
     return None
 
 
@@ -100,7 +103,7 @@ def contra_escutar(material='madeira', mortos=False):
 
 
 def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
-    """o que se soma ao 2d20 neste teste, sem rolar: o atributo ÷ 10, a pena do corpo, a mão (se o teste a leva), o dom (o que a pessoa já viu; ou o de verdade), o povo e o resto"""
+    """o que se soma ao 2d20 neste teste, sem rolar (os dados do atributo vão à parte: T.dados_dist): o bônus do atributo, a pena do corpo, a mão (se o teste a leva), o dom (o que a pessoa já viu; ou o de verdade), o povo e o resto"""
     import estado, corpo, talento
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
@@ -110,16 +113,15 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
 
 
 def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True):
-    """(a chance de passar, o número, a ferramenta), sem rolar nada: a conta exata do 2d20 que rola de novo no 20 (a da forja). `vista`: a conta que vai à mesa
+    """(a chance de passar, o número, a ferramenta), sem rolar nada: a conta exata do 2d20 que rola de novo no 20, com os dados do atributo. `vista`: a conta que vai à mesa
     (sem o dom que a pessoa ainda não viu); sem ela, a de verdade"""
-    import oficio
     if teste not in TM.TESTES: sys.exit(f'teste do ladino desconhecido: "{teste}" (os que há: {", ".join(TM.TESTES)})')
     ferr = None
     if contra is None:
         c = _contra(E, pid, teste, cat) if cat is not None else None
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=)' + ('' if cat is not None else ' ou a categoria (cat=)'))
         contra, ferr = c
-    return oficio.chance_de(contra - _soma(E, pid, teste, mais, pedra, vista), T.dados_atr(E['gente'][pid]['atributos'][TM.TESTES[teste][0]])), contra, ferr
+    return T.chance_teste(contra - _soma(E, pid, teste, mais, pedra, vista), E['gente'][pid]['atributos'][TM.TESTES[teste][0]]), contra, ferr
 
 
 def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0, pedra=False):
@@ -161,7 +163,7 @@ def mais_barulhento(E, ids, luz=False):
         p = E['gente'][pid]; mais = TM.ESCONDIDO_LUZ if luz else 0
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) for it in tronco)
-        return T.bonus(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
+        return T.media_atr(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 

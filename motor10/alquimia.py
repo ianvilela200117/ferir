@@ -188,7 +188,7 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     n = estado.hoje(E, b, 'doses'); limite = T.doses_dia(b['atributos']['Vigor']); ef = list(gasta) + [['pessoa', q, 'marca.doses', 'poe', dict(dia=dia, n=n + 1)]]
     linhas = []; quem_bebe = f"{b['nome']} bebe" if q == pid else f"{p['nome']} dá a {b['nome']}"
     if n >= limite:                                          # passou das doses do dia: o corpo pode recusar
-        r = teste.rola(E, f"aguentar mais uma poção ({n + 1}ª do dia)", 'Vigor', T.ENJOO[0] + T.ENJOO[1] * (n - limite + 1), quem=q)
+        r = teste.rola(E, f"aguentar mais uma poção ({n + 1}ª do dia)", 'Vigor', T.cd(T.ENJOO[0]) + T.ENJOO[1] * (n - limite + 1), quem=q)
         linhas.append(teste.diz(E, r))
         if not r['passou']:
             ef.append(['pessoa', q, 'marca.enjoo', 'poe', dict(ate=estado.agora(E) + W.ENJOO_DURA)])

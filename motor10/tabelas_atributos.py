@@ -1,8 +1,8 @@
 """tabelas_atributos.py — MOTOR 10, A ETAPA DOS ATRIBUTOS: TODOS os números dos doze atributos (o contrato: projeto/etapa_atributos/DESENHO.md; as regras: o capítulo dos atributos).
 
 OS DOZE, em quatro grupos: os seis de antes (Força, Agilidade, Vigor, Vontade, Percepção, Afinidade), na ordem de antes, e os seis novos (Inteligência, Sabedoria, Carisma, Astúcia,
-  Empatia, Sorte). O bônus é o atributo ÷ 10, como sempre. Os novos NÃO entram na luta, na Lei do Valor, no PV, no fôlego, na iniciativa, na firmeza nem no preço de tabela.
-AS PORTAS NOVAS: onde um atributo novo entra. "Soma por cima" é um termo a mais, (atributo − 50) ÷ 10 para baixo, de −2 a +5: com 50, o número é o de hoje.
+  Empatia, Sorte). Fora da luta e da obra, o atributo vale o bônus 5 + (atributo − 50) ÷ 5 e os dados (1d6 a cada 10 acima de 40: tabelas.PESO_NOVO); na luta e na obra, a conta delas. Os novos NÃO entram na luta, na Lei do Valor, no PV, no fôlego, na iniciativa, na firmeza nem no preço de tabela.
+AS PORTAS NOVAS: onde um atributo novo entra. "Soma por cima" é um termo a mais, (atributo − 50) ÷ 5 para baixo, de −4 a +10: com 50, nada.
 O MUNDO DOS DOZE: a regra nova vale no save que passou pela entrada (`atributos.py entrada`; o marco mundo.oculto['entrada/atributos']) e no mundo que o gera.py faz desde já.
   No save de antes (e na vila de teste que os bancos copiam), tudo segue como hoje: os seis novos se leem 50, o ponto do nível vai ao par, ninguém ganha uso.
 O CAMINHO LARGO: o ponto do nível vai a um dos TRÊS atributos do caminho do feito que fechou o nível (dentro da metade e do teto 100).
@@ -28,7 +28,7 @@ POR_CIMA_MIN, POR_CIMA_MAX = -2, 5
 
 
 def por_cima(v):
-    """(atributo − 50) ÷ 10, para baixo, de −2 a +5: o termo que um atributo novo soma por cima do que já existe"""
+    """(atributo − 50) ÷ 5, para baixo, de −4 a +10 (sem o peso novo: ÷ 10, de −2 a +5): o termo que um atributo novo soma por cima do que já existe"""
     if T.PESO_NOVO: return max(2 * POR_CIMA_MIN, min(2 * POR_CIMA_MAX, T.bonus(v) - 5))      # (o peso, turno 41) o dobro: (atributo − 50) ÷ 5, de −4 a +10
     return max(POR_CIMA_MIN, min(POR_CIMA_MAX, math.floor((v - MEIO) / PASSO)))
 

@@ -230,9 +230,9 @@ def _maldicao_mata(n):
 # ---------- 5. o clérigo quebra ----------
 def _clerigo(n):
     """MG5 O CLÉRIGO QUEBRA DE 45 A 70% POR RITO: o clérigo Mestre de símbolo Raro, na maldição da categoria do foco, nos passos 1 e 2 (a conta exata, e ritos de verdade)"""
-    conj = T.conjuracao(6, 80, 2)
-    exata = {k: oficio.chance_de(math.ceil(W.QUEBRAR[0] + W.forca(2) + W.QUEBRAR[1] * (k - 1) - conj)) for k in (1, 2, 3)}
-    acima = oficio.chance_de(math.ceil(W.QUEBRAR[0] + W.forca(3) - conj))
+    conj = int(6 + T.bonus(80) / 2 + T.BON[2]); ch = lambda x: T.chance_teste(x - conj, n=T.dados_meia(80))      # (Dia 310, o peso novo) o rito é de fora da luta: meio bônus e metade dos dados da Vontade, contra 33 (antes, contra 28 sem dado: 57%, 48% e 40%)
+    exata = {k: ch(W.QUEBRAR_PESO + W.forca(2) + W.QUEBRAR[1] * (k - 1)) for k in (1, 2, 3)}
+    acima = ch(W.QUEBRAR_PESO + W.forca(3))
     k = max(150, n // 2); quebrou = 0; marca = 0
     for s in range(k):
         E = vila(semente=s + 1, prata=500); gente(E, 'cl', 'Clérigo', dict(Força=50, Agilidade=40, Vigor=60, Vontade=80, Percepção=50, Afinidade=40), tradicao='fé', maestria={'fé': 6},
@@ -240,7 +240,7 @@ def _clerigo(n):
         veste(E, 'cl', (item('foco', 2, forma='símbolo'), 'foco'))
         estado.aplica(E, 'mestre', [['maldicao', 'eu', 'poe', maldicao.registro(dict(nome='a Prova', cat=2, tipo='míngua', condicao=dict(tipo='cumprir')), 'feitiço')]], texto='a maldição')
         R = maldicao.rito(E, 'cl', 'eu'); quebrou += R['fim'] == 'quebrou'; marca += R['fim'] == 'marca'
-    certo = all(0.45 <= exata[x] <= 0.70 for x in (1, 2)) and abs(quebrou / k - exata[1]) < 0.12
+    certo = all(0.45 <= exata[x] <= 0.70 for x in (1, 2)) and exata[3] < exata[2] < exata[1] and abs(quebrou / k - exata[1]) < 0.12
     return ('MG5 O CLÉRIGO QUEBRA DE 45 A 70% POR RITO: o clérigo Mestre (Vontade 80) de símbolo Raro, na maldição da categoria do foco (Rara), nos passos 1 e 2; a cada passo fica mais difícil',
             f"Conjuração {conj:g}; a conta exata: passo 1 {pc(exata[1])}, passo 2 {pc(exata[2])}, passo 3 {pc(exata[3])}; na maldição uma categoria acima (Épica), passo 1: {pc(acima)}; "
             f"{k} ritos de verdade no passo 1: quebrou {pc(quebrou / k)}, levou a marca {pc(marca / k)}", certo)

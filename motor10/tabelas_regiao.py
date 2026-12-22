@@ -223,7 +223,7 @@ FRENTES = {
 FRENTES_DIA1 = ['bando', 'horda', 'mortos', 'dragão', 'trono', 'cartel', 'culto', 'guilda', 'falta', 'falta', 'sumiços', 'luzes', 'calamidade']
 FALTAS_DIA1 = ['seca', 'mina', 'praga', 'sal']      # as duas faltas do Dia 1 saem destas, pelo acaso do mundo (a seca não está em todo mundo)
 FRENTE_ROLA = dict(dado=(2, 10), contra=17, comeco=3, forca=(2, 5), resiste_guarda=20, calamidade_cada=28, ambicao=2)     # por semana: 2d10 + força contra 17 (3 a menos nos dois primeiros passos: a frente aparece depressa) + a resistência do lugar (+1 a cada 20 da guarda); a ambição, +2 de força (mora em lugar forte); a calamidade rola a cada 28 dias
-INVESTIGA = dict(contra=22, cat=2, campos=('passo', 'dono', 'meta', 'onde'))      # investigar: 2d20 + Percepção ÷ 10 + manha contra 22 + 2 por categoria da frente; abre um campo por vez
+INVESTIGA = dict(contra=22, cat=2, campos=('passo', 'dono', 'meta', 'onde'))      # investigar: 2d20 + Percepção + manha contra 22 (com o peso novo, 25: tabelas.cd) + 2 por categoria da frente; abre um campo por vez
 
 # ---------- os rivais (rivais.py) ----------
 RIVAL = dict(ousadia={'novato': 0.25, 'oficial': 0.33, 'veterano': 0.5, 'Lenda': 0.6},     # a chance mínima de vencer que cada um aceita para ir

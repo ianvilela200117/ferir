@@ -11,7 +11,7 @@
     o feitiço (a praga da bruxa: magia_mundo); o bicho que amaldiçoa (a luta); o juramento quebrado (o voto do clérigo, a dívida da bruxa).
   COMO SE QUEBRA: cumprindo a CONDIÇÃO (devolver a peça ao lugar dela; matar o bicho naquele ermo; o perdão ou a morte de quem rogou; ficar 7 dias fora do lugar; a dívida
     zerada: o estado confere na virada; cumprir o jurado e queimar o laço, o Mestre atesta); o RITO DO CLÉRIGO (quebrar-maldição: 1 bloco, 6 de Mana, uma tentativa por dia,
-    2d20 + Conjuração contra 28 + a força + 2 por passo além do primeiro; falhou por 5 ou mais, ele leva a marca); a POÇÃO só ganha tempo (a de categoria maior quebra,
+    2d20 + metade dos dados da Vontade + Conjuração contra 33 + a força + 2 por passo além do primeiro; falhou por 5 ou mais, ele leva a marca); a POÇÃO só ganha tempo (a de categoria maior quebra,
     a igual recua 2 passos, a menor segura 1 dia). Dormir, comer, curar o PV e mudar de lugar não quebram.
   O QUE A MESA MOSTRA, em três degraus: não sabe (passo 1: nada); desconfia (do passo 2: o sinal e o que pesa, sem nome nem prazo); sabe (alguém leu: tudo).
     O SÓ O MESTRE vê tudo de todos. O RETOMAR leva as maldições do personagem que ele sente; o `turno.py fecha` recusa com uma no passo 4 sem pergunta aberta sobre ela.
@@ -290,7 +290,7 @@ def _alvo_presente(E, quem, alvo):
 
 def rito(E, quem, alvo, mid=None, paga=None):
     """O RITO DE QUEBRAR (1 bloco leve, 6 de Mana, uma tentativa por dia de quem o faz): quem sabe quebrar-maldição (e não quebrou o voto) tenta, na maldição dita (sem dizer:
-    a de passo mais alto). 2d20 + Conjuração da fé contra 28 + a força + 2 por passo além do primeiro. Falhou por 5 ou mais: quem tentou leva a marca (a mesma maldição, no passo 1).
+    a de passo mais alto). 2d20 + metade dos dados da Vontade + Conjuração da fé contra 33 + a força + 2 por passo além do primeiro. Falhou por 5 ou mais: quem tentou leva a marca (a mesma maldição, no passo 1).
     O personagem ajudado paga a quem faz (de pessoa a pessoa: o preço de tabela da categoria, se não disser); o rito pela gente do mundo sai sem cobrança (magia_mundo.preco_servico)."""
     import magia_mundo
     c = magia_mundo.lancador(E, quem, 'quebrar-maldição'); q = _alvo_presente(E, quem, alvo); dia = E['relogio']['dia']
@@ -301,14 +301,14 @@ def rito(E, quem, alvo, mid=None, paga=None):
     if (c.get('marca') or {}).get('quebrar_dia') == dia: sys.exit(f"{c['nome']} já tentou o rito hoje: uma tentativa por dia")
     preco = magia_mundo.preco_servico(E, alvo, quem, W.preco_quebrar(m['cat']), paga)
     if preco and q['moedas'] < preco: sys.exit(f"o rito de {c['nome']} custa {preco} de prata; {q['nome']} tem {q['moedas']}")
-    custo = T.FEITICOS['quebrar-maldição']['mana']; contra = T.cd(W.QUEBRAR[0]) + W.forca(m['cat']) + W.QUEBRAR[1] * (m['passo'] - 1)
+    custo = T.FEITICOS['quebrar-maldição']['mana']; contra = T.pelo_peso(W.QUEBRAR_PESO, W.QUEBRAR[0]) + W.forca(m['cat']) + W.QUEBRAR[1] * (m['passo'] - 1)
     pg = [['pessoa', alvo, 'moedas', 'soma', -preco], ['pessoa', quem, 'moedas', 'soma', preco]] if preco else []
     def mais(i): return [['pessoa', quem, 'mana', 'soma', -custo], ['pessoa', quem, 'marca.quebrar_dia', 'poe', dia], ['pessoa', quem, 'treino.fé', 'soma', 1]] + pg
     n, pq = ato.passa(E, quem, W.RITO_BLOCOS, 'rito', esforco='leve', mais=mais, com=[alvo] if alvo != quem else (), texto=f"{c['nome']} faz o rito de quebrar a maldição de {q['nome']}" + (f" (por {preco} de prata)" if preco else ''), uso='prece')
     if not n: sys.exit(f"o rito não se fez: {pq}")
     vis, real = magia_mundo.conjuracao(E, quem, 'fé', visivel=True), magia_mundo.conjuracao(E, quem, 'fé')
     c = E['gente'][quem]; atr = T.bonus(c['atributos']['Vontade'])
-    r = teste.rola(E, f"quebrar {m['nome'] if degrau(m) == 2 else 'a maldição'} de {q['nome']}", 'Vontade', contra, mais=int(vis) - atr, quem=quem, rotulo='Conjuração da fé', **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
+    r = teste.rola(E, f"quebrar {m['nome'] if degrau(m) == 2 else 'a maldição'} de {q['nome']}", 'Vontade', contra, mais=int(vis) - atr, quem=quem, rotulo='Conjuração da fé', n4=T.dados_meia(c['atributos']['Vontade']), **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
     q = E['gente'][alvo]; m = next((x for x in minhas(q) if x['id'] == m['id']), None)
     if m is None: return dict(fim='sumiu', texto=teste.diz(E, r) + '\nA maldição já não estava lá quando o rito acabou.')
     margem = r['total'] - r['contra']; ef = []
@@ -319,7 +319,7 @@ def rito(E, quem, alvo, mid=None, paga=None):
             ef += poe(E, quem, m, 'feitiço', fonte=alvo, condicao=dict(tipo='cumprir', texto='a marca do rito falhado: a penitência de um clérigo Mestre'), sabe=2); txt += f", e {c['nome']} leva a marca dela"      # quem fez o rito sabe que levou a marca
     if talento.decidiu(r): ef += talento.mostra(E, quem)
     if ef: estado.aplica(E, 'rito', ef, onde=estado.onde(E, quem), quem=list(dict.fromkeys([quem, alvo])), texto=txt)
-    return dict(fim='quebrou' if margem >= 0 else 'marca' if margem <= -W.QUEBRAR_MARCA else 'falhou', texto=teste.diz(E, r) + f"\n  (Conjuração da fé {int(vis)}; contra: 28 + força {W.forca(m['cat'])} + 2 por passo além do primeiro)\n" + txt[0].upper() + txt[1:] + '.')
+    return dict(fim='quebrou' if margem >= 0 else 'marca' if margem <= -W.QUEBRAR_MARCA else 'falhou', texto=teste.diz(E, r) + f"\n  (Conjuração da fé {int(vis)}; contra: {T.pelo_peso(W.QUEBRAR_PESO, W.QUEBRAR[0])} + força {W.forca(m['cat'])} + 2 por passo além do primeiro)\n" + txt[0].upper() + txt[1:] + '.')
 
 
 def devolver(E, pid, iid):
