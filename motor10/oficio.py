@@ -794,11 +794,11 @@ def materia_da_obra(E, pid, peca):
     return mat
 
 
-def pede(E, pid, peca, quarto=None, capricho=None, un=None):
+def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     """o que a obra pede e a conta de hoje, sem abrir nada (na forja e no couro, com o quarto e o capricho ditos: o padrão é o acaso, sem capricho)"""
     p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca(E, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})
     poupa = mat != materia_de(peca); lei = of in O.VALOR_OFICIOS; q, cap = escolha_ok(quarto, capricho) if lei else _sem_escolha(of, quarto, capricho)
-    import unica_oficio; A = unica_oficio.abre(E, pid, peca, of, q, cap, un) if lei else None      # (a etapa 310, a parte 10) as únicas ditas nesta obra: a conta já as leva
+    import unica_oficio; A = unica_oficio.abre(E, pid, peca, of, q, cap, un, None, molde) if lei else None      # (a etapa 310, a parte 10) as únicas ditas nesta obra: a conta já as leva
     if A: mat = A['muda'](mat); un = A['un']
     L = [f"{_peca(peca)} · ofício: {of} · {tantos(max(1, O.blocos_da_obra(cat, A['quarto_paga'] if A else q, cap) + (A['blocos'] if A else 0)) if lei else O.blocos(cat), 'bloco pesado', 'blocos pesados')} de bancada" + (_diz_escolha(q, cap) if lei else ''),
          'Matéria: ' + ', '.join(f"{n} de {_mat(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items())
@@ -1904,7 +1904,7 @@ def main(a=None):
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
     import unica_oficio; un = None; unica_oficio.ato_abre(E, pid)      # (a etapa 310, a parte 10) as únicas ditas ao abrir a obra (rebite, firme, dente=lobo...), e as ordens delas na bancada
     if pos[0] in ('pede', 'forjar'): un, pos = unica_oficio.ditas(E, pid, pos, op); un = un or None
-    if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un)); return
+    if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un, molde=op.get('molde'))); return
     if pos[0] == 'fecha': out = fecha(E, pid, pos[1] if len(pos) > 1 else None)['texto']
     elif pos[0] in unica_oficio.ORDENS_OFICIO: out = unica_oficio.ordem(E, pid, 'oficio', pos, op)
     elif pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'), reforca=op.get('reforca'), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un)['texto']

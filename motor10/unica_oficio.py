@@ -814,7 +814,7 @@ def _molde(E, pid, k, n, obra=None, val=None, w=None, rec=None, nasce=None, **x)
         import oficio
         if obra['cat'] >= n['categoria_teto']: _nada(f"{_nome(k)}: neste degrau, até a peça {oficio.FEM[n['categoria_teto'] - 1]}")
         ch = oficio._molde_ok(E, pid, obra['peca'], val, ferramenta=False); g = _peca_chave(obra['peca'], ch); tem_ = g in ((_p(E, pid).get('marca') or {}).get('moldes') or [])
-        obra['blocos'] += (0 if tem_ else n['blocos_mais']) - (n['blocos_menos'] if tem_ else 0); return dict(chave=ch, guarda=g, diz=f'{ch}' + (' (o molde guardado)' if tem_ else '')), {}
+        obra['blocos'] += (0 if tem_ else n['blocos_mais']) - (n['blocos_menos'] if tem_ else 0); return dict(chave=ch, guarda=g, diz=oficio._nome_ef(ch) + (' (o molde guardado)' if tem_ else '')), {}
     if w is not None: return
     if nasce:
         it = nasce['it']; ef = nasce['ef']; ms = list((_p(E, pid).get('marca') or {}).get('moldes') or []); g = rec['guarda']; racha = next((z['dado'][0] == 1 for z in nasce['r'].get('partes') or [] if z['parte'] == 'tecnica'), False)
@@ -822,13 +822,13 @@ def _molde(E, pid, k, n, obra=None, val=None, w=None, rec=None, nasce=None, **x)
             if g in ms: ef.append(['pessoa', pid, 'marca.moldes', 'poe', [z for z in ms if z != g] or None])
             return 'o molde rachou (a TÉCNICA abriu em 1)' if racha else 'o molde foi com a peça'
         if n['guarda_molde'] and g not in ms: ef.append(['pessoa', pid, 'marca.moldes', 'poe', (ms + [g])[-6:]])
-        if not n['efeito_dito'] or it['cat'] < nasce['o']['cat'] or not it.get('efeitos_livres') or any(e.get('chave') == rec['chave'] for e in it['efeitos']): return f"o molde de {rec['chave']} não pega (a peça saiu abaixo do pedido, ou sem efeito para dar)"
+        if not n['efeito_dito'] or it['cat'] < nasce['o']['cat'] or not it.get('efeitos_livres') or any(e.get('chave') == rec['chave'] for e in it['efeitos']): return f"o molde de {_of()._nome_ef(rec['chave'])} não pega (a peça saiu abaixo do pedido, ou sem efeito para dar)"
         import oficio; cheio = bool(it.get('cheios_livres')) and oficio.de_numero(rec['chave']); it['efeitos'].append(dict(chave=rec['chave'], **({'cheio': True} if cheio else {}))); it['efeitos_livres'] -= 1
         if cheio: it['cheios_livres'] -= 1
         for q in ('efeitos_livres', 'cheios_livres'):
             if q == 'cheios_livres' and it.get(q, 0) > it.get('efeitos_livres', 0): it[q] = it.get('efeitos_livres', 0)
             if not it.get(q): it.pop(q, None)
-        return f"o molde pega: nasce com {rec['chave']}"
+        return f"o molde pega: nasce com {_of()._nome_ef(rec['chave'])}"
     _so_ao_abrir(k, 'oficio.py forjar PEÇA CATEGORIA molde=EFEITO')
 
 
@@ -881,7 +881,7 @@ def _carcaca_unica(E, pid, k, n, obra=None, val=None, w=None, rec=None, c=None, 
         if cs is None or cs < M.MATERIA_ATE + 1 or O.VALOR_NUCLEO.get(obra['cat'], 0) > n['nucleo_vale']: _nada(f"{_nome(k)}: {esp} não é ser que valha o núcleo desta obra")
         obra['sem_nucleo'] = True; return dict(ser=esp, diz=f'a carcaça de {esp} no lugar do núcleo'), dict(alvo=U.sem_acento(esp))
     if w is not None:
-        w['nucleo'] = max(O.VALOR_NUCLEO.get(c['cat'], 0), min(n['nucleo_vale'], O.VALOR_NUCLEO.get(c['cat'], 0) + 20)); _prumo(w, k, n['prumo'])      # (a carcaça vale até um degrau de núcleo acima do que a obra pede: não pula a escada)
+        w['nucleo'] = min(n['nucleo_vale'], O.VALOR_NUCLEO.get(c['cat'], 0)); _prumo(w, k, n['prumo'])      # (a carcaça vale o núcleo DA OBRA, nunca mais: o que ela dá é poupar o núcleo e o dado da matéria; não pula a escada)
         if n.get('dado_fixo'): w['fixo'] += [(q, n['dado_fixo']) for q in n['parte']]
         elif n['rola_de_novo']: w['duas'] += list(n['parte'])
         return
@@ -2191,7 +2191,7 @@ def _fio(E, pid, k, n, alvo=None, **x):
     it = _da_mao(E, pid, alvo, k); lid = _p(E, pid)['lugar']
     if it['tipo'] != 'arma' or it['dono'] == pid: _nada(f"{_nome(k)}: é da arma de um aliado, nunca da dele ({it['nome']})")
     if _est().fora(E, pid) or oficio.oficina(E, lid) is None: _nada(f"{_nome(k)} pede uma bancada: {oficio._sem_banca(E, lid, 'forja')}")
-    if k in (it.get('unicas') or {}): _nada(f"{it['nome']} já está assentada")
+    if k in (it.get('unicas') or {}): _nada(f"{it['nome']} já tem o fio assentado")
     _faz(E, pid, k, 'consertar', _paga(E, pid, k) + [['item', alvo, 'unica.' + k, 'poe', dict(dano=n['dano'], **({'sangra': n['sangra']} if n.get('sangra') else {}))]], f"{_nm(E, pid)} assenta o fio de {it['nome']}", n['blocos'])
     return f"{it['nome']}, de {_nm(E, it['dono'])}, sai da pedra com o fio assentado: bate {_pct(n['dano'] - 1)} mais forte na próxima luta" + (', e a primeira ferida que ela abrir também sangra' if n.get('sangra') else '') + '.'
 
