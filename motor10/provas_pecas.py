@@ -195,7 +195,7 @@ def mu3(sementes=6, por=10):
                 ferr_esc += bool(it.get('efeitos'))
         P = estado.valida(E)
         if P: ruins.append(f's{s}: {P[:2]}')
-    # o mestre da capital com o núcleo Épico (a oficina do ferreiro do mundo: tabelas_pecas.OFICINA_MUNDO): 2.000 obras, o Épico de 30 a 50%; e o jogador não ganha a tabela
+    # o mestre da capital com o núcleo Épico (a oficina do ferreiro do mundo: tabelas_pecas.OFICINA_MUNDO): 2.000 obras, o Épico de 25 a 45% (o Dia 310: a meta do Mestre do mundo; antes, 30 a 50%); e o jogador não ganha a tabela
     epico = 0; nmed = 2000; mundos = [mundo(s) for s in range(1, 5)]; sem_of = 0
     for i in range(nmed):
         E = mundos[i % len(mundos)]; cap = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'capital')
@@ -204,10 +204,10 @@ def mu3(sementes=6, por=10):
         if i < 200:                                         # a mesma obra como se fosse o jogador: sem a oficina da tabela (as ferramentas dele são as do save)
             E['gente'][ferr]['jogador'] = True; sem_of += pecas.obra(E, ferr, 3, cap, random.Random(9100 + i))['cat'] == 3; E['gente'][ferr].pop('jogador')
     pe = 100 * epico / nmed; ps = 100 * sem_of / 200
-    if not 30 <= pe <= 50: ruins.append(f'o mestre da capital chega ao Épico em {pe:.1f}% (a faixa: 30 a 50)')
+    if not 25 <= pe <= 45: ruins.append(f'o mestre da capital chega ao Épico em {pe:.1f}% (a faixa: 25 a 45)')
     if ps >= pe: ruins.append('a oficina da tabela valeu para o jogador')
-    return [('MU3 O RIVAL QUE FORJA (e o ferreiro do mundo): a obra pela Lei do Valor (a soma do ferreiro da capital, 2d20 explosivos, com a oficina dele pela mão: tabelas_pecas.OFICINA_MUNDO) e pela faixa '
-             '(o teto, os efeitos e os cheios da conta); o mestre da capital leva o núcleo Épico ao Épico em 30 a 50% das obras (2.000); '
+    return [('MU3 O RIVAL QUE FORJA (e o ferreiro do mundo): a obra pela Lei do Valor (os quatro dados e a soma do ferreiro da capital, com a oficina dele pela mão: tabelas_pecas.OFICINA_MUNDO) e pela faixa '
+             '(o teto, os efeitos e os cheios da conta); o mestre da capital leva o núcleo Épico ao Épico em 25 a 45% das obras (2.000); '
              'perdida, o núcleo (ou o metal) se vai; o mundo escolhe sozinho, pelo papel do dono ou pelo jeito de quem forjou, e nada fica por escolher',
              f"o mestre da capital, núcleo Épico: Épico em {pe:.1f}% de {nmed} (sem a oficina, como o jogador sem ferramenta: {ps:.1f}% de 200) · ".replace('.', ',') +
              f"{obras} obras do rival: {perdidas} perdidas, as outras " + ', '.join(f"{'na categoria do núcleo' if d == 0 else f'{d:+d}'} {q}" for d, q in sorted(nasc.items())) +

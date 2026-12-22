@@ -7,9 +7,9 @@ A RÉGUA: todo feito tem um NÍVEL (a obra pela categoria que saiu; o inimigo ve
 A SUBIDA: 1 ponto de atributo (com o Sangue Largo, 2, até +20 a mais na vida) e o quarto de PV de sempre (1.2; o PV atual sobe com o máximo, e 2 por ponto em Vigor). O ponto vai ao PAR do caminho do feito que fechou o nível;
   o jogador deixa uma ORDEM QUE VALE SEMPRE (`nivel.py par forja=Vigor fio=Força`) e a mesa só relata; sem ordem, vira pergunta na MESA (`nivel.py poe ATRIBUTO`).
   A METADE: nenhum atributo leva mais da metade dos pontos de subida (os dois primeiros são livres). O TETO: a subida não leva atributo acima de 100. O NPC põe pelo molde.
-  A LEI DO VALOR NÃO VÊ A SUBIDA: a Afinidade que entra na forja e no couro é a de antes (os pontos de subida moram em marca.postos).
-  (A ETAPA DOS ATRIBUTOS) No mundo dos doze, o ponto vai a um dos TRÊS do caminho (o caminho largo: tabelas_atributos.TRIOS; a missão e o cânone, qualquer um dos doze), e a
-  Lei do Valor também não vê o uso (marca.uso). No save de antes da entrada, o par de antes e os seis de antes. `ver` mostra também os doze, o treino e o custo de cada um.
+  A LEI DO VALOR VÊ A SUBIDA (o Dia 310): a forja e o couro leem os atributos de agora, em quatro partes (oficio.partes_da_obra): o que ele sobe conta na obra. (Os pontos de subida moram em marca.postos.)
+  (A ETAPA DOS ATRIBUTOS) No mundo dos doze, o ponto vai a um dos TRÊS do caminho (o caminho largo: tabelas_atributos.TRIOS; a missão e o cânone, qualquer um dos doze); o uso
+  (marca.uso) também conta na obra. No save de antes da entrada, o par de antes e os seis de antes. `ver` mostra também os doze, o treino e o custo de cada um.
 
 Uso (o personagem, ou quem=ID):
   python3 nivel.py ver                          o nível, a experiência, os pontos por pôr e a ordem do par
@@ -35,13 +35,6 @@ def pares(p): d = _m(p).get('par'); return [list(x) for x in d if isinstance(x, 
 def ordem_par(p): d = _m(p).get('ordem_par'); return dict(d) if isinstance(d, dict) else {}
 def xp_hoje(E, p): d = _m(p).get('xp_dia'); return d[1] if isinstance(d, list) and len(d) == 2 and d[0] == E['relogio']['dia'] else 0
 def raro(p): return p.get('dom_raro') if p.get('dom_raro') in TD.RAROS else None
-
-
-def afinidade_lei(p):
-    """(7.4; NV6) A Afinidade que a Lei do Valor vê na forja e no couro: a de agora, sem os pontos de subida (a de antes da regra e a dos eventos do Mestre); (a etapa dos atributos)
-    e sem os pontos do uso (marca.uso): a lei vê só a do nascimento e a do Mestre"""
-    u = _m(p).get('uso'); u = u.get('Afinidade', 0) if isinstance(u, dict) and isinstance(u.get('Afinidade', 0), int) else 0
-    return p['atributos']['Afinidade'] - postos(p).get('Afinidade', 0) - u
 
 
 def caminho_da_arma(familia):

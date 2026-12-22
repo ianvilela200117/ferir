@@ -98,7 +98,7 @@ def remata(E, o):
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; c = o['cat']; pocao = o['pocao']; lid = o['lugar']; nid = o.get('nucleo'); L = E['itens']['itens']; dia = E['relogio']['dia']
     if nid and nid not in L: sys.exit(f'o núcleo da leva {oid} não está mais no Livro de Itens: a leva não fecha (largue-a com `larga`)')
     k = oficio.conta(E, pid, c, 'alquimia', lid); nuc = L[nid]['nome'] if nid else None
-    r = teste.rola(E, o.get('nome', 'a leva'), 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **({'dom': k['oculto']} if k['oculto'] else {}))
+    r = teste.rola(E, o.get('nome', 'a leva'), 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem)
     sai = c if margem >= 0 else c - 1 if margem > -O.POR_POUCO else None
     fim = 'acertou' if margem >= 0 else 'abaixo' if sai is not None else 'perdeu'

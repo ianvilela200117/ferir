@@ -75,7 +75,7 @@ def frase_efeito(e, cat, nome=True):
     else:
         txt = EFEITOS[k][0] if k in EFEITOS else k
         v = O.valor_ferramenta(k, cat, bool(e.get('cheio'))) if k in O.FERRAMENTA_EFEITOS else e.get('valor', '')
-        txt = txt.format(valor=v if v is not None else '')
+        txt = txt.format(valor=v if v is not None else '', falta=O.do_prumo(v) if k == 'prumo' else '')      # (o Dia 310) o prumo: quanto ele tira do que falta
         if k in O.FERRAMENTA_EFEITOS and nome: txt = f"{NOME_EFEITO.get(k, k)}: {txt}"
     return txt + (' (cheio: o número da categoria de cima)' if e.get('cheio') else '') + (' (do degrau emprestado)' if e.get('emprestado') else '') + (' (de VIDRO: some se o dono cai numa luta)' if e.get('vidro') else '')
 

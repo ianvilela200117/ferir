@@ -134,30 +134,37 @@ def _duelos(n):
 
 
 def _bancada(n):
-    """o dom na bancada, dentro do teto de +8 do preparo (a conta exata): o melhor ferreiro possível segue acertando a Lendária 1 vez em 4"""
-    def conta(mao, afin, oficina_, alcance, dom, cat, visto=True):
-        E = PM.vila(); ef = [['lugar', 'vila', 'oficina', 'poe', oficina_]] + ([['lugar', 'vila', 'preparo', 'poe', dict(fogo=alcance, bigorna=alcance)], ['pessoa', 'eu', 'marca.prep_receita', 'poe', alcance], ['pessoa', 'eu', 'marca.prep_ajudante', 'poe', alcance]] if alcance is not None else [])
-        ef += [['pessoa', 'eu', 'maestria.forja', 'poe', mao]] + ([['pessoa', 'eu', 'dom', 'poe', {'forja': dom}]] if dom else []) + ([['pessoa', 'eu', 'marca.dom_visto', 'poe', 1]] if dom and visto else [])
-        mestre(E, ef); E['gente']['eu']['atributos']['Afinidade'] = afin
-        return oficio.conta(E, 'eu', cat)
-    lend = conta(8, 100, 4, 5, 2, 5); fora = oficio.chances(lend['soma'] - lend['preparo'] + O.PREPARO_MAX + 2, lend['contra'])[0]
-    rara0 = conta(4, 60, 1, None, 0, 2); rara2 = conta(4, 60, 1, None, 2, 2); esc = conta(4, 60, 1, None, 2, 2, visto=False)
-    return [('T9 O MELHOR FERREIRO POSSÍVEL, COM GRANDE DOM, acerta a Lendária de 15 a 30% (preparo e dom juntos não passam de +8; por fora, seria 1 em 3); e o dom vale onde o preparo não está cheio (o Treinado na obra Rara sobe)',
-             f"Lendária: {lend['acerta']:.1%} (somando por fora: {fora:.1%}) · o Treinado na obra Rara, sem preparo: {rara0['acerta']:.1%} sem o dom, {rara2['acerta']:.1%} com o Grande Dom; escondido, a conta da mesa mostra {esc['acerta']:.1%} e o dado leva +{esc['oculto']}",
-             0.15 <= lend['acerta'] <= 0.30 and fora > 0.30 and rara2['acerta'] > rara0['acerta'] and esc['acerta'] == rara0['acerta'] and esc['oculto'] == 2)]
+    """o dom na bancada, dentro do teto de +8 do preparo (a conta exata): o melhor ferreiro possível (a obra de quatro partes, o Dia 310) não passa da meta dele por ter o Grande Dom"""
+    import provas_oficio as PO
+    def com(E, dom, visto=True):
+        mestre(E, [['pessoa', 'eu', 'dom', 'poe', {'forja': dom}]] + ([['pessoa', 'eu', 'marca.dom_visto', 'poe', 1]] if visto else [])); return E
+    lend0 = oficio.valor(PO.ferreiro_de('melhor possível'), 'eu', 5); lend = oficio.valor(com(PO.ferreiro_de('melhor possível'), 2), 'eu', 5)
+    fora = oficio.dist_valor(lend['soma'] + 2, lend['teto'], lend['ferramenta_cat']).get(5, 0); l_, l0 = lend['chances'].get(5, 0), lend0['chances'].get(5, 0)
+    treinado = lambda: PO.oficina_de_prova(1, nivel=1, mao=4); r = lambda c: c['chances'].get(2, 0)
+    rara0 = oficio.valor(treinado(), 'eu', 2); rara2 = oficio.valor(com(treinado(), 2), 'eu', 2); esc = oficio.valor(com(treinado(), 2, visto=False), 'eu', 2)
+    return [('T9 O MELHOR FERREIRO POSSÍVEL, COM GRANDE DOM, faz a Lendária de 60 a 85% (preparo e dom juntos não passam de +8; por fora, passaria do que faz sem o dom); e o dom vale onde o preparo não está cheio (o Treinado na obra Rara sobe)',
+             f"Lendária: {l_:.1%} (sem o dom: {l0:.1%}; somando por fora: {fora:.1%}) · o Treinado na obra Rara, sem preparo: {r(rara0):.1%} sem o dom, {r(rara2):.1%} com o Grande Dom; escondido, a conta da mesa mostra {r(esc):.1%} e o dado leva +{esc['oculto']}",
+             0.60 <= l_ <= 0.85 and l_ == l0 and fora > l_ and r(rara2) > r(rara0) and rara2['soma'] == rara0['soma'] + 2 and r(esc) == r(rara0) and esc['oculto'] == 2)]
 
 
 @contextlib.contextmanager
 def dado_posto(margens):
     """o dado de verdade é rolado, mas o total é posto à mão (contra + margem), com o dom escondido na conta: para conferir quando o dom decide e quando não"""
-    real = teste.rola; fila = list(margens)
+    real, quatro = teste.rola, teste.rola_partes; fila = list(margens)
     def posto(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, **kw):
         r = real(E, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, **kw); m = fila.pop(0); r['total'] = contra + m; r['passou'] = m >= 0; r['posto_a_mao'] = True
         if dom: r['fez'] = r['total'] >= contra and r['total'] - dom < contra
         return r
-    teste.rola = posto
+    def partes(*a_, **kw):                                   # (o Dia 310) a obra de quatro partes: o mesmo total, repartido em faces comuns pelos quatro dados
+        r = quatro(*a_, **kw); m = fila.pop(0); dom = r.get('dom', 0); P = r['partes']; f = r['contra'] + m - dom - sum(x['mais'] for x in P)
+        for i, x in enumerate(P): x['dado'] = [f // 4 + (i < f % 4)]; x['soma'] = x['dado'][0] + x['mais']; x.pop('outro', None)
+        r['dados'] = [x['dado'] for x in P]; r['total'] = r['contra'] + m; r['passou'] = m >= 0; r['posto_a_mao'] = True
+        assert all(2 <= x['dado'][0] <= 18 for x in P), 'o total posto não cabe em quatro faces comuns'
+        if dom: r['fez'] = m >= 0 and m - dom < 0
+        return r
+    teste.rola, teste.rola_partes = posto, partes
     try: yield
-    finally: teste.rola = real
+    finally: teste.rola, teste.rola_partes = real, quatro
 
 
 def _aparece(n):

@@ -8,7 +8,7 @@ verdade. O B1 (o ano) é o provas_ano, que o provas_mundo roda.
   B0 A LUTA DE SEMPRE: as mesmas lutas ao acaso, sem nada novo, no motor de antes desta fase (o commit B0_REF, tirado do git) e no de agora: iguais, dado por dado.
   B2 A CATEGORIA NÃO MUDA · B3 O ITEM DECIDE
   DN1 O DOM DE NASCENÇA · DN2 O DOM DE FEITO · DN3 A JURA · DN4 O PÉ SALVA, NÃO VENCE · DN5 O QUE CRESCE TEM TETO · DN6 A SORTE DE NASCER E O DESPERTAR · DN7 O ESCONDIDO SE MOSTRA
-  · DN8 O FEITO PRIMEIRO · NV1 O RITMO · NV2 O MUNDO FAZ SENTIDO · NV3 A SUBIDA NÃO VENCE O ITEM · NV4 OS PONTOS · NV5 A LENDÁRIA NÃO SOBE · NV6 A ESCADA NÃO ANDA
+  · DN8 O FEITO PRIMEIRO · NV1 O RITMO · NV2 O MUNDO FAZ SENTIDO · NV3 A SUBIDA NÃO VENCE O ITEM · NV4 OS PONTOS · NV5 A LENDÁRIA NÃO SOBE · NV6 A LEI DO VALOR VÊ TUDO O QUE ELE SOBE (o Dia 310: antes, "a escada não anda")
   (o conserto da fase 3) DN9 O FARDO SE PAGA (o Sangue Largo de quem trabalha a jornada) · DN10 OS VÍCIOS DE LUTA (três juntos, até +5)
 
 Uso: python3 provas_dons.py [N] [so=DN1,NV3]      N = lutas por linha (padrão 4.000: o do desenho, ±1,6); as outras metas escalam com ele (as de contagem têm o tamanho do contrato)
@@ -649,7 +649,7 @@ def _ourives_se_mostra():
 
 
 def _texto_da_obra():
-    """(a conferência do Dia 59) O TEXTO DO REMATE com a Mão de Ourives escondida, contra a mesma obra sem o dom, com os mesmos dados (todo par de faces, na Comum e na Incomum): nunca fala
+    """(a conferência do Dia 59) O TEXTO DO REMATE com a Mão de Ourives escondida, contra a mesma obra sem o dom, com os mesmos dados (todo par de faces na matéria e no processo, os outros dois postos, na Comum e na Incomum): nunca fala
     de lastro sem lastro; na obra em que o dom não decide (os mesmos efeitos e cheios, e ele não se mostra), o texto da mesa e a história da peça são os de sem o dom. Devolve (passou, a frase)"""
     import copy, oficio, teste, provas_oficio as PO
     faces = [[x] for x in range(1, 20)] + [[20, 5]]; falso = muda = iguais = revela = n = 0; d20x = teste.d20x
@@ -661,7 +661,7 @@ def _texto_da_obra():
                 for b in faces:
                     out = []
                     for Eb in (E0, E1):
-                        E = copy.deepcopy(Eb); fila = [list(a), list(b)]; teste.d20x = lambda: fila.pop(0)
+                        E = copy.deepcopy(Eb); fila = [list(a), list(b), [10], [9]]; teste.d20x = lambda: fila.pop(0)
                         R = quieto(oficio.remata, E, oid); it = E['itens']['itens'].get(R['item']) if R.get('item') else None
                         out.append((next((l for l in R['texto'].split('\n') if ' forja ' in l), ''), it['historia'][-1] if it else '',
                                     (it.get('efeitos_livres'), it.get('cheios_livres')) if it else None, dons.visto(E['gente']['eu'])))
@@ -860,7 +860,7 @@ def _grau_depois_da_obra():
             R = (quieto(oficio.forjar, E, 'eu', peca, blocos=0, nucleo=nid) if peca else quieto(alquimia.fazer, E, 'eu', 'cura', 3, blocos=0, nucleo=nid) if obra == 'leva'
                  else quieto(encanto.gravar, E, 'eu', iid, 'luz', blocos=0, nucleo=nid))
             _mestre(E, [['obra', R['obra'], 'blocos', 'poe', E['itens']['obras'][R['obra']]['pede'] if obra == 'gravação' else O.blocos(3)]])
-            with PO.com_dados([20, 20], [20, 20]): R = quieto(oficio.remata, E, R['obra'])
+            with PO.com_dados(*[[20, 20]] * 4): R = quieto(oficio.remata, E, R['obra'])
             t = R['texto']; q = E['gente']['eu']; contas = re.findall(r'\((\d+) de 100\)', t); i_m = t.find(f'MAESTRIA: Mestre em {of}')
             if xp is None: ok = ok and q['maestria'].get(of) == 6 and i_m >= 0 and not contas and nivel.experiencia(q) == 40 and not re.search(r'(?<!\.)\.\.(?!\.)', t); continue
             ok = ok and q['maestria'].get(of) == 6 and len(contas) >= 2 and int(contas[-1]) == nivel.experiencia(q) and i_m > t.find('de experiência (') >= 0
@@ -872,16 +872,22 @@ def _na_cd(m=0):
     """(o conserto H) SÓ NA PROVA: o dado de verdade é rolado e anotado, e as faces são postas (comuns, de 2 a 18: nenhum dado especial) para o total dar a CD + m, com o dom escondido
     dentro: com m menor que o dom, sem ele a obra sairia pior (o dom decide)"""
     import teste
-    real = teste.rola
+    real, quatro = teste.rola, teste.rola_partes
     def rola(E_, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rotulo=None, **kw):
         r = real(E_, o_que, atributo, contra, mais=mais, quem=quem, oculto=oculto, dom=dom, rotulo=rotulo, **kw); r.pop('d4', None)      # (o peso) as faces postas: sem os d4
         f = max(4, min(36, contra + m - (r['bonus'] + r['pena'] + mais + dom))); r['dados'] = [[f // 2], [f - f // 2]]
         r['total'] = f + r['bonus'] + r['pena'] + mais + dom; r['passou'] = r['total'] >= contra
         if dom: r['fez'] = r['total'] >= contra and r['total'] - dom < contra
         return r
-    teste.rola = rola
+    def rola_partes(*a, **kw):                              # (o Dia 310) a obra de quatro partes: o mesmo, repartido pelos quatro dados
+        r = quatro(*a, **kw); dom = r.get('dom', 0); P = r['partes']; f = max(8, min(72, r['contra'] + m - dom - sum(x['mais'] for x in P)))
+        for i, x in enumerate(P): x['dado'] = [f // 4 + (i < f % 4)]; x['soma'] = x['dado'][0] + x['mais']; x.pop('outro', None)
+        r['dados'] = [x['dado'] for x in P]; r['total'] = sum(x['soma'] for x in P) + dom; r['passou'] = r['total'] >= r['contra']
+        if dom: r['fez'] = r['passou'] and r['total'] - dom < r['contra']
+        return r
+    teste.rola, teste.rola_partes = rola, rola_partes
     try: yield
-    finally: teste.rola = real
+    finally: teste.rola, teste.rola_partes = real, quatro
 
 
 def _dom_que_decide_na_obra():
@@ -1145,7 +1151,7 @@ def _com_dons(E, raro='mao_ourives', jura_=True, fogo=True):
 def b2(n):
     import oficio
     dif = 0.0; casos = 0
-    for soma in range(-10, 201, 3):                 # a régua da faixa com o prumo de cada dom (e de todos juntos, no teto de 5): a categoria igual à do dist_valor
+    for soma in range(20, 341, 5):                  # a régua da faixa com o prumo de cada dom (e de todos juntos, no teto de 5): a categoria igual à do dist_valor
         for teto in range(0, 6):
             ref = oficio.dist_valor(soma, teto)
             for pr in sorted({TD.OURIVES, TD.FOME_PRUMO, TD.JURAS['ferro_dado']['prumo'], TD.FEITOS['fogo_guardado']['prumo'], O.PRUMO_MAX}):
@@ -1159,9 +1165,9 @@ def b2(n):
             c0 = oficio.valor(E0, 'eu', cat); c1 = oficio.valor(E1, 'eu', cat); vez += 1; prumos.add(c1['fx'].get('prumo', 0))
             iguais += c0['soma'] == c1['soma'] and c0['teto'] == c1['teto'] and c0['chances'] == c1['chances']
     laco_ok = 0; laco_n = 0                         # o Laço de Núcleo: +1 na conta dos efeitos (no teto; a sobra enche); a saída (a categoria) é a mesma
-    for total in range(0, 200, 7):
+    for total in range(40, 420, 11):
         for teto in range(0, 6):
-            x = oficio._resolve(total, 10, 10, teto, -1)[0][1]
+            x = oficio._resolve(total, 0, 0, teto, -1)
             if x['cat'] is None or x.get('salva'): continue
             a = oficio.conta_efeitos(x); b = oficio.conta_efeitos(x, laco=1); laco_n += 1
             laco_ok += b['n'] == a['n'] + 1 and b['livres'] + b['cheios'] >= a['livres'] + a['cheios'] and b['livres'] <= b['teto']
@@ -1171,33 +1177,40 @@ def b2(n):
 
 
 def nv5(n):
-    import oficio
-    E = _vila(1); _ferreiro(E, 8, 100, oficina=4, alcance=5, dom_forja=2); sem = oficio.conta(E, 'eu', 5); v0 = oficio.valor(E, 'eu', 5)
-    _com_dons(E); com = oficio.conta(E, 'eu', 5); v1 = oficio.valor(E, 'eu', 5)
-    return [("NV5 A LENDÁRIA NÃO SOBE: o melhor ferreiro possível (o T9: a mão Lendária, Afinidade 100, a melhor oficina, o preparo todo, o Grande Dom), agora com todos os dons de prumo, acerta a Lendária de 15 a 30% (e igual ao de sem os dons)",
-             f"com os dons: {_p(100 * com['acerta'])} (sem: {_p(100 * sem['acerta'])}); a chance da Lendária na Lei do Valor: {_p(100 * v1['chances'].get(5, 0))} (sem: {_p(100 * v0['chances'].get(5, 0))}); o prumo dos dons {v1['fx'].get('prumo', 0)} (só nos efeitos)",
-             0.15 <= com['acerta'] <= 0.30 and com['acerta'] == sem['acerta'] and v1['chances'] == v0['chances'])]
+    import oficio, provas_oficio as PO
+    E = PO.ferreiro_de('melhor possível'); v0 = oficio.valor(E, 'eu', 5); _com_dons(E); v1 = oficio.valor(E, 'eu', 5); s, c = v0['chances'].get(5, 0), v1['chances'].get(5, 0)
+    a0, a1 = PO._resumo(v0['soma'], v0['teto'], v0['ferramenta_cat'])['efeitos'], oficio.efeitos_de(v1)['efeitos']
+    return [("NV5 A LENDÁRIA NÃO SOBE: o melhor ferreiro possível (a mão Lendária, os atributos em 100, as ferramentas Lendárias, a melhor oficina, o preparo todo; a meta do Dia 310), agora com todos os dons de prumo, faz a Lendária de 60 a 85% (e igual ao de sem os dons: o prumo é só dos efeitos)",
+             f"com os dons: {_p(100 * c)} (sem: {_p(100 * s)}); a mesma soma ({v1['soma']:+d}); o prumo dos dons {v1['fx'].get('prumo', 0)} (só nos efeitos: {a0:.2f} → {a1:.2f} por obra)".replace('.', ','),
+             0.60 <= c <= 0.85 and v1['chances'] == v0['chances'] and v1['soma'] == v0['soma'] and a1 > a0)]
 
 
 def nv6(n):
-    import oficio
-    casos = 0; iguais = 0; magia_vê = 0; magia_casos = 0
-    for mao in (0, 2, 4, 6, 8):
-        for afin in (30, 50, 70):
+    """(o Dia 310: a promessa virou do avesso, a pedido do jogador: "nos outros saves até a Sorte que eu upava contava") antes, a Afinidade da subida não entrava na Lei do Valor"""
+    import oficio, provas_oficio as PO, tabelas_oficio as TO
+    casos = 0; ruins = []; magia_vê = magia_casos = 0
+    b = lambda v: 5 + (v - 50) // 5                                            # (a régua da obra, escrita aqui de novo)
+    for mao in (0, 4, 8):
+        for base in (40, 55, 70):
             for k in (5, 12, 25):
-                for cat in range(0, 6):
-                    for of in ('forja', 'couro'):
-                        E0 = _vila(1); _ferreiro(E0, mao, afin); E1 = _vila(1); _ferreiro(E1, mao, afin)
-                        E1['gente']['eu']['atributos']['Afinidade'] = afin + k; E1['gente']['eu'].setdefault('marca', {})['postos'] = {'Afinidade': k}     # a subida pôs k pontos na Afinidade
-                        a = oficio.valor(E0, 'eu', cat, of); b = oficio.valor(E1, 'eu', cat, of); casos += 1
-                        iguais += a['soma'] == b['soma'] and a['chances'] == b['chances'] and oficio.conta(E0, 'eu', cat, of)['soma'] == oficio.conta(E1, 'eu', cat, of)['soma']
-                    if cat == 2:                    # a Afinidade da subida vale no encanto (a magia, a cura, a alquimia): a régua da Afinidade de fora da Lei do Valor a vê
-                        E2 = _vila(1); _ferreiro(E2, mao, afin); E2['gente']['eu']['atributos']['Afinidade'] = afin + k; E2['gente']['eu'].setdefault('marca', {})['postos'] = {'Afinidade': k}
-                        E3 = _vila(1); _ferreiro(E3, mao, afin)
-                        magia_casos += 1; magia_vê += oficio._afin(E2['gente']['eu'], 'encanto') - oficio._afin(E3['gente']['eu'], 'encanto') == T.bonus_obra(afin + k) - T.bonus_obra(afin)      # (o peso) a régua da obra (T.PESO_NA_OBRA)
-    return [("NV6 A ESCADA NÃO ANDA: a Afinidade da subida (marca.postos) não entra na Lei do Valor da forja e do couro (a mesma soma, as mesmas chances, o mesmo teste: diferença 0), e entra no encanto; a escada de 10.8, que só lê essa conta, fica como está",
-             f"{casos} contas (a mão de 0 a 8, a Afinidade de 30 a 70, de 5 a 25 pontos de subida nela, as seis categorias, forja e couro): iguais em {iguais}; no encanto, a subida conta em {magia_vê} de {magia_casos}",
-             iguais == casos and magia_vê == magia_casos)]
+                for atr in PO.NOVE:
+                    for cat in (0, 3):
+                        for of in ('forja', 'couro'):
+                            for q in TO.QUARTOS:
+                                c = {}
+                                for como in ('sem', 'berço', 'subida', 'uso'):       # o mesmo valor, por três caminhos: nasceu assim, a subida pôs, o uso pôs
+                                    E = _vila(1); _ferreiro(E, mao, 50); PO.doze(E, {atr: base + (0 if como == 'sem' else k)}); p = E['gente']['eu']
+                                    if como in ('subida', 'uso'): p.setdefault('marca', {})['postos' if como == 'subida' else 'uso'] = {atr: k}
+                                    c[como] = oficio.valor(E, 'eu', cat, of, quarto=q)
+                                conta = sum(a == atr for x in c['sem']['partes'] for a, _, _ in x['atributos']); casos += 1        # em quantos lugares das quatro partes ele entra (2 no que é em dobro)
+                                if not (c['berço']['soma'] == c['subida']['soma'] == c['uso']['soma'] == c['sem']['soma'] + conta * (b(base + k) - b(base)) and c['berço']['chances'] == c['subida']['chances'] == c['uso']['chances']): ruins.append((mao, base, k, atr, cat, of, q))
+                for of in ('encanto', 'alquimia'):
+                    E2 = _vila(1); _ferreiro(E2, mao, base + k); E2['gente']['eu'].setdefault('marca', {})['postos'] = {'Afinidade': k}; E3 = _vila(1); _ferreiro(E3, mao, base)
+                    magia_casos += 1; magia_vê += oficio.conta(E2, 'eu', 0, of)['soma'] - oficio.conta(E3, 'eu', 0, of)['soma'] == (base + k) // 10 - base // 10
+    entra = {atr for of in ('forja', 'couro') for cat in (0, 3) for q in TO.PARTES + TO.QUARTOS for atr in TO.atributos_da_parte(q, of, cat)}
+    return [("NV6 A LEI DO VALOR VÊ TUDO O QUE ELE SOBE: os nove atributos da obra contam igual venham do berço, da subida (marca.postos) ou do uso (marca.uso), na forja e no couro (a mesma soma, as mesmas chances), e cada um soma o que a régua dele diz; no encanto e na alquimia, a Afinidade de agora também",
+             f"{casos} contas (a mão de 0 a 8, o atributo de 40 a 70 e de 5 a 25 pontos a mais, com e sem núcleo, o acaso e a paciência): {len(ruins)} erradas" + (f' ({ruins[:2]})' if ruins else '') + f"; os que entram: {', '.join(x for x in PO.NOVE if x in entra)}; no encanto e na alquimia, a subida conta em {magia_vê} de {magia_casos}",
+             not ruins and entra == set(PO.NOVE) and magia_vê == magia_casos)]
 
 
 # ---------- DN9 O FARDO SE PAGA (o conserto da fase 3) ----------

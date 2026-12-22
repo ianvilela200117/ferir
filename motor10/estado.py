@@ -78,8 +78,8 @@ Uso (para olhar): python3 estado.py valida | python3 estado.py eventos [N] | pyt
     · ['pessoa', id, 'copia.CHAVE', 'soma', 1] (3 fecha) · ['pessoa', id, 'talho', 'junta', CHAVE_DE_EFEITO] (o livro do Risco do Talho). Os eventos novos: "fala" e "habilidade".
   OS DA PARTE 2, FASE 3 (os dons e o nível, a variante A; DESENHO 9.1, 9.3 e 9.5; os números no tabelas_dons.py):
     ['pessoa', id, 'experiencia', 'soma', n] (1 a 100; o evento não deixa passar de 99 sem o ['pessoa', id, 'nivel', 'soma', 1] junto, que tira os 100) · ['pessoa', id, 'pontos', 'soma', ±n]
-    · ['pessoa', id, 'atributos.X', 'soma', n] (o PONTO DE SUBIDA: gasta os pontos, dentro do par do feito que fechou o nível (marca.par), da metade e do teto 100; conta em marca.postos,
-      que a Lei do Valor não vê; no gera, no talento e na entrada, sem pontos: o Sangue Largo de quem nasce) · ['pessoa', id, 'atributos.X', 'poe', v] (só o Mestre: a base, fora da subida)
+    · ['pessoa', id, 'atributos.X', 'soma', n] (o PONTO DE SUBIDA: gasta os pontos, dentro do par do feito que fechou o nível (marca.par), da metade e do teto 100; conta em marca.postos;
+      no gera, no talento e na entrada, sem pontos: o Sangue Largo de quem nasce) · ['pessoa', id, 'atributos.X', 'poe', v] (só o Mestre: a base, fora da subida)
     · ['pessoa', id, 'dom_raro', 'poe', CHAVE] (um por pessoa; fora do gera, do talento e do Mestre, só o desperto, com a conta do feito fechada em marca.desperta)
     · ['pessoa', id, 'dons_feito', 'junta', CHAVE] com ['mundo', 'feitos', CHAVE, 'poe', {quem, dia, ev}] no mesmo evento (até dois; o feito com dono recusa o segundo)
     · ['pessoa', id, 'juramento', 'poe'|'quebra'|'desfaz', ...] · ['pessoa', id, 'alcunha', 'junta'|'tira', ...] (até 3) · ['pessoa', id, 'vicio', 'poe', [CHAVE, ...]] (os do Treinado, nas vagas)
@@ -90,7 +90,7 @@ Uso (para olhar): python3 estado.py valida | python3 estado.py eventos [N] | pyt
     A pessoa tem os DOZE atributos (os seis de antes e Inteligência, Sabedoria, Carisma, Astúcia, Empatia, Sorte); o save de antes da entrada aceita os seis de antes. A REGRA DOS DOZE
     vale no save com o marco mundo.oculto['entrada/atributos'] (doze(E)): o evento "entrada" do `atributos.py entrada`, ou o mundo que o gera.py faz. Sem o marco, nada novo vale.
     ['pessoa', id, 'treino_at.X', 'soma', n] (o TREINO de um atributo, no evento do ato que treina; só na regra dos doze, em quem vive)
-    · ['pessoa', id, 'atributos.X', 'uso', n] (o PONTO DO USO: o treino paga o custo do valor de agora, ponto a ponto, até 100; conta em marca.uso, que a Lei do Valor não vê;
+    · ['pessoa', id, 'atributos.X', 'uso', n] (o PONTO DO USO: o treino paga o custo do valor de agora, ponto a ponto, até 100; conta em marca.uso;
       o evento que deixa o treino no custo sem o ponto é recusado) · ['pessoa', id, 'atributos.X', 'poe', v] também na entrada (só os seis novos, a quem não os tem)
     · o teste rolado (teste.rola) treina o atributo dele: o treino vai no próximo evento (E['_uso']); o teste solto do `teste.py`, num evento "mestre" dele
 """
@@ -2495,7 +2495,7 @@ def valida(E):
                     if at_[a] < TA.TETO_USO and t >= TA.custo(at_[a]): P.append(f'{n} tem {t} de treino em {a}, acima do custo de {at_[a]} ({TA.custo(at_[a])}): o ponto do uso não entrou')
         uso_ = (p.get('marca') or {}).get('uso')
         if uso_ is not None and (not isinstance(uso_, dict) or any(a not in at_ or not _int(q) or q < 0 for a, q in uso_.items())): P.append(f'{n} tem o uso dos atributos torto (marca.uso)')
-        elif 'Afinidade' in at_ and at_['Afinidade'] - _postos(p).get('Afinidade', 0) - (uso_ or {}).get('Afinidade', 0) < 1: P.append(f'{n} tem a Afinidade da Lei do Valor abaixo de 1 (a subida e o uso passam do que ela tem)')
+        elif 'Afinidade' in at_ and at_['Afinidade'] - _postos(p).get('Afinidade', 0) - (uso_ or {}).get('Afinidade', 0) < 1: P.append(f'{n} tem a Afinidade de base abaixo de 1 (a subida e o uso passam do que ela tem)')
         for a, q in _postos(p).items():
             if a not in T.ATRIBUTOS or q < 0: P.append(f'{n} tem os pontos de subida tortos (marca.postos: {a} {q})')
             elif q and p['atributos'].get(a, 0) > _tdn().TETO_ATRIBUTO: P.append(f'{n} tem {a} {p["atributos"][a]}, acima de {_tdn().TETO_ATRIBUTO}, com pontos de subida nele (a subida para em {_tdn().TETO_ATRIBUTO})')

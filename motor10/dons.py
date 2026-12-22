@@ -78,7 +78,7 @@ def rola_raro(E, pid, p=None):
 
 
 def sangue_ordem(p, nivel=None):
-    """O SANGUE LARGO DE QUEM NASCE COM ELE (D4 2.5): os pontos a mais do nível que já tem, até +20, pelo molde (contados como pontos de subida: a Lei do Valor não os vê), UM A UM,
+    """O SANGUE LARGO DE QUEM NASCE COM ELE (D4 2.5): os pontos a mais do nível que já tem, até +20, pelo molde (contados como pontos de subida), UM A UM,
     na ordem em que entram (cada passo dentro da metade, contando os pontos de subida que a pessoa já tem, e do teto 100). Devolve [atributo, ...]"""
     import nivel as NV
     n = min(TD.SANGUE_TETO, max(0, (nivel or p['nivel']) - 1)); w = NV.molde_de(p); out = []; at = dict(p['atributos']); po = dict(NV.postos(p)); po0 = dict(po)

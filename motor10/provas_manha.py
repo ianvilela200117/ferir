@@ -183,7 +183,7 @@ def _tocha_e_gazua(n):
     R[f'comprar 20 tochas ({c}) e vender de volta ({v}) perde {pc(1 - v / c)}'] = v <= (1 - PMC.PERDE) * c
     gz = next(i for i, it in mercado.prateleira(E, lid).items() if it['tipo'] == 'gazua')
     cg = mercado.comprar_peca(E, 'eu', gz)['prata']; vg = mercado.vender_peca(E, 'eu', gz)['prata']
-    R[f'a gazua Comum custa {cg} (a da adaga) e a loja a paga {vg} (40%)'] = cg == 10 and vg == 4
+    R[f'a gazua Comum custa {cg} (a da adaga) e a loja a paga {vg} (um terço)'] = cg == 10 and vg == 3
     gera(E, [['item', 'nasce', item('chave', 0, 'a chave de prova', abre='vila', dono='eu')]]); ch = f"i{E['itens']['seq']:04d}"
     R['a loja não compra a chave'] = 'chave' in (recusa(lambda: mercado.vender_peca(E, 'eu', ch)) or '')
     mestre(E, [['item', ch, 'some']], 'a chave de prova some')             # (a chave de prova não abre nada que exista: sai do Livro antes de conferir o estado)
@@ -198,7 +198,7 @@ def _tocha_e_gazua(n):
     R['recusa abrir duas vezes, e o lugar sem mercado'] = 'já tem' in (recusa(lambda: mercado.funda_masmorra(E, lid)) or '') and bool(recusa(lambda: mercado.funda_masmorra(PM.vila(), 'vila')))
     R['o estado segue inteiro'] = not estado.valida(E)
     ruim = [k for k, v in R.items() if not v]
-    return ('MA9 A TOCHA E A GAZUA NA LOJA: a tocha é bem como os outros (o povo a gasta; o preço sai do estoque), a gazua é peça (vale a da adaga, a loja paga 40%); comprar e vender de volta perde; '
+    return ('MA9 A TOCHA E A GAZUA NA LOJA: a tocha é bem como os outros (o povo a gasta; o preço sai do estoque), a gazua é peça (vale a da adaga, a loja paga um terço); comprar e vender de volta perde; '
             'a chave não se vende; a prata fecha', ' · '.join(R) if not ruim else 'ERRADO: ' + ' · '.join(ruim), not ruim)
 
 
