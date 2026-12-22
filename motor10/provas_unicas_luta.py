@@ -332,6 +332,31 @@ def lu3(n):
              f"{m} lutas; {len(erros)} erros{': ' + '; '.join(erros[:4]) if erros else ''}; {longas} sem fim no limite de rodadas; {len(usos)} únicas usadas, {sum(usos.values())} vezes ({sum(usos.values()) / m:.1f} por luta)", not erros and longas <= m * 0.02 and len(usos) >= (100 if m >= 500 else 40))]
 
 
+CARGA_LU4 = ('erva:0', 'madeira:0', 'couro:0', 'osso:0', 'metal:0', 'peçonha:0', 'cura:0', 'veneno:0', 'antídoto:0', 'comida', 'remédio', 'água benta')
+def lu4(n):
+    """a pessoa do mundo faz a única que gasta alguma coisa, e a luta volta ao estado pelo ato.luta_fecha: a carga, a prata, os usos do dia, o cansaço, a dívida"""
+    import gera, ato, estado, mercado, provas_unicas as P
+    E0, _ = P.quieto(gera.mundo, 1); r = random.Random('LU4'); dona = {}
+    for z, fx in TC.catalogo(1, E0['mundo'].get('cronica')).items(): [dona.setdefault(q, (z, fx)) for q in fx['P']]
+    ks = [k for k in unica_luta.FEITIO if k in dona for x in [U.numeros_luta(U.hab(k), 2)] if set(x) & {'materia_custa', 'prata', 'cansaco', 'divida', 'fome'} or x.get('por') == 'dia']
+    gs = sorted(p for p, g in E0['gente'].items() if g['estado'] == 'vivo' and not g.get('jogador') and g.get('pv') and isinstance(g.get('classe'), dict)); ruins = []; conta = dict(carga=0, prata=0, uso=0, cansaco=0); usou = 0
+    for i, k in enumerate(ks * (1 if n < 100 else 3)):
+        E = copy.deepcopy(E0); pid = r.choice(gs); p = E['gente'][pid]; o = U.hab(k); g = i // len(ks) if n >= 100 else 2; z, fx = dona[k]; p['classe'] = dict(p['classe'], chave=z, nome=fx['nome'], rar=fx['rar'], degrau=g, P=list(fx['P']), ps=list(fx['ps']), voto=None, apagada=None)
+        c = p.setdefault('carga', {}); [c.__setitem__(m, c.get(m, 0) + 4) for m in CARGA_LU4]; c0 = dict(c); prata0 = p['moedas']; total = mercado.prata_do_mundo(E); luta.semente(4000 + i)
+        try:
+            S, f = monta(cena(k), k, g, seguro=1); [c.__setitem__(m, 6) for m in ('cura:1', 'cura:2', 'veneno:1', 'veneno:2', 'mana:1', 'mana:2')]; c0 = dict(c); f['id'] = pid; f['leva'] = dict(carga=dict(c), prata=p['moedas']); S['mundo'] = True; luta.corre(S); f['pv'] = min(f['pv'], p['pv']); P.quieto(ato.luta_fecha, E, S); v = estado.valida(E)
+        except (Exception, SystemExit) as e: ruins.append(f'{k}: {type(e).__name__} {e}'[:120]); continue
+        n_ = (f.get('unica_usos') or {}).get(k, [0])[0]; usou += bool(n_); q = f.get('uni_gasto') or {}; p = E['gente'][pid]; d = f.get('uni_prata', 0)
+        conta['carga'] += bool(q); conta['prata'] += bool(d); conta['uso'] += k in ((p.get('marca') or {}).get('unicas') or {})
+        if v: ruins.append(f'{k}: o estado: {v[0]}'[:120])
+        if any(p['carga'].get(b, 0) > c0[b] - x for b, x in q.items()): ruins.append(f'{k}: a carga não desceu ({q})')
+        if d > 0 and p['moedas'] > prata0 - min(d, prata0): ruins.append(f'{k}: a prata não saiu ({d})')
+        if mercado.prata_do_mundo(E) != total: ruins.append(f'{k}: a prata do mundo mudou: {mercado.prata_do_mundo(E) - total:+}')
+        if n_ and f['estado'] != 'morto' and U.numeros_luta(o, g).get('por') == 'dia' and o['dominio'] == 'luta' and k not in ((p.get('marca') or {}).get('unicas') or {}): ruins.append(f'{k}: o uso do dia não voltou')
+    return [('LU4 O FECHO: a única que gasta matéria, prata, corpo ou o uso do dia, feita por gente do mundo, volta ao estado pelo ato.luta_fecha: a carga e a prata descem, a prata não some nem nasce, o uso do dia fica marcado, o estado inteiro',
+             f"{len(ks)} únicas; usadas em {usou} lutas; mexeram na carga {conta['carga']}, na prata {conta['prata']}, no uso do dia {conta['uso']}; {len(ruins)} erradas{': ' + '; '.join(ruins[:5]) if ruins else ''}", not ruins and usou > len(ks) // 2)]
+
+
 def _linhas(n, ks, cs, b, it):
     out = []
     for k in ks:

@@ -1,6 +1,6 @@
 # A regra das habilidades únicas na luta (a etapa 310, a parte 10)
 
-Escrito pela parte ÚNICAS NA LUTA para quem junta. O pedido do jogador: "Cada classe também deve ter habilidades especiais, habilidades únicas… Já viu um RPG sem habilidade?", "só há o ataque básico". O contrato: `DESENHO.md`, seções 10 a 10.2; a base: `regra_unucleo.md` (o 33.12). O motor: `unica_luta.py`. Os números: `dados/unicas/*.json`. O banco: `provas_unicas_luta.py` (a cena de cada uma, a medida) e as provas LU1 a LU3 do `provas_unicas.py`.
+Escrito pela parte ÚNICAS NA LUTA para quem junta. O pedido do jogador: "Cada classe também deve ter habilidades especiais, habilidades únicas… Já viu um RPG sem habilidade?", "só há o ataque básico". O contrato: `DESENHO.md`, seções 10 a 10.2; a base: `regra_unucleo.md` (o 33.12). O motor: `unica_luta.py`. Os números: `dados/unicas/*.json`. O banco: `provas_unicas_luta.py` (a cena de cada uma, a medida) e as provas LU1 a LU4 do `provas_unicas.py`.
 
 ## 1. O capítulo novo: 33.13 As únicas na luta (entra no `REGRAS.md` depois do 33.12)
 
@@ -38,7 +38,7 @@ Escrito pela parte ÚNICAS NA LUTA para quem junta. O pedido do jogador: "Cada c
 - `REGRAS.md:3322` a `3323` (33.11, "Os acertos da régua (LEITURA, pela CL1): o Primeiro Talho +1 (não +2); a Chama de Voto já +2 de Defesa no Aprendiz; a Chama do Reino +3 no Perito; o Troco +3% desde a entrada; a Presa Jurada +5% a +6%; o Anteparo com a Guarda de Bigorna até o Perito."): trocar por "Os acertos da régua (LEITURA, pela CL1): os números das únicas do núcleo estão nos dados (`dados/unicas/altas.json`), casados com a medida da classe inteira; o Anteparo com a Guarda de Bigorna até o Perito."
 - `REGRAS.md:2888` a `2894` (29.4, as ordens da luta): juntar uma linha: "`Nome: fazer PALAVRA ...` da habilidade única da classe: 33.12 e 33.13."
 - `REGRAS.md:3805` ("Os comandos"), depois das provas da fase 2: juntar `python3 provas_unicas_luta.py uma CHAVE GRAU [SEMENTE] | mede N [CHAVE,...] | guarda N [CHAVE,...]   a cena, a medida e a medida guardada das únicas de luta`.
-- No 33.12 do núcleo (`regra_unucleo.md`), "O banco": juntar "LU1 toda única acontece na luta · LU2 as faixas · LU3 o robô as usa e não trava".
+- No 33.12 do núcleo (`regra_unucleo.md`), "O banco": juntar "LU1 toda única acontece na luta · LU2 as faixas · LU3 o robô as usa e não trava · LU4 o que elas gastam volta ao estado pelo fecho".
 
 ## 3. As linhas para o `GUIA_MUNDO.md`
 
@@ -48,7 +48,7 @@ Escrito pela parte ÚNICAS NA LUTA para quem junta. O pedido do jogador: "Cada c
 ## 4. A linha para o `MUDANCAS.md`
 
 ## A etapa 310 (fora do jogo): as habilidades únicas na luta
-- **Por quê:** o jogador: "só há o ataque básico", "já viu um RPG sem habilidade?". O núcleo dizia quem tem a única e o que ela custa; na luta ela não acontecia. **O que entrou:** `unica_luta.py` (o executor por dados: a ordem conferida antes do dado, os 15 gatilhos da luta, os estados com prazo, as auras, o chão armado, o que se leva para a luta e o fecho desconta, o juízo do robô e as ordens de agora), a do trio com o remate, a Secreta com o sabor, as Resistências da Lendária nas oito famílias, a Mana de quem paga única em Mana, a conta rápida pela medida (`dados/medida_unicas.json`), o banco `provas_unicas_luta.py` e as provas LU1 a LU3. **O que mudou nos dados:** 191 habilidades com o número, o preço ou o texto acertado pela medida (a lista: `projeto/etapa_310/regra_uluta.md`, seção 6); a maior parte das que gastavam o turno perdia para o golpe que deixava de sair, e agora vai junto dele. **Mexidos:** `luta.py`, `magia.py`, `habilidade.py`, `classe.py`, `tabelas_classes.py` (a CD das Resistências), `conta.py`, `unica.py`, `provas_unicas.py`. **A luta de quem não tem única é a mesma, dado por dado (a B0).**
+- **Por quê:** o jogador: "só há o ataque básico", "já viu um RPG sem habilidade?". O núcleo dizia quem tem a única e o que ela custa; na luta ela não acontecia. **O que entrou:** `unica_luta.py` (o executor por dados: a ordem conferida antes do dado, os 15 gatilhos da luta, os estados com prazo, as auras, o chão armado, o que se leva para a luta e o fecho desconta, o juízo do robô e as ordens de agora), a do trio com o remate, a Secreta com o sabor, as Resistências da Lendária nas oito famílias, a Mana de quem paga única em Mana, a conta rápida pela medida (`dados/medida_unicas.json`), o banco `provas_unicas_luta.py` e as provas LU1 a LU4. **O que mudou nos dados:** 191 habilidades com o número, o preço ou o texto acertado pela medida (a lista: `projeto/etapa_310/regra_uluta.md`, seção 6); a maior parte das que gastavam o turno perdia para o golpe que deixava de sair, e agora vai junto dele. **Mexidos:** `luta.py`, `magia.py`, `habilidade.py`, `classe.py`, `tabelas_classes.py` (a CD das Resistências), `conta.py`, `unica.py`, `provas_unicas.py`. **A luta de quem não tem única é a mesma, dado por dado (a B0).**
 
 ## 5. A medida (N lutas por casa, na cena que serve a cada uma, contra a mesma pessoa sem ela; pontos de vitória)
 
@@ -91,4 +91,4 @@ Só o número, o preço ou o limite: o Passo do Raio, a Firmeza do Mestre, Rompe
   - `nome_no_caderno` e `palavra_na_boca`: o `numeros` da gente (o uso de fora da luta); o `numeros` deste ramo vai inteiro para o `luta_numeros` (na luta ele passa por cima: `tabelas_unicas.numeros_luta`), e o preço diz as duas coisas (fala, pede e regateia com −4; quem a solta abre a guarda, −6 na Defesa).
 - **`luta.py` e `magia.py`:** os dois lados valem, um depois do outro. O dano: `unica_luta.dano(..., hoje)` e depois `unica_gente.golpe`. A jogada: a do `unica_luta.critico`, e a linha da coruja logo abaixo. O fogo e o veneno: primeiro quem resiste (`classe.aguenta`), depois o `unica_oficio.morde`, com o `unica_luta.menos_mal` nas rodadas. A Firmeza: soma a peça da Forja Fria (`firmeza_fria`) dentro do mesmo teto.
 - **`provas_unicas.py`:** a lista `BANCO` com as provas dos três.
-- Depois de juntar: `python3 tabelas_unicas.py`, a LU1, a LU2 (a medida só fica velha se o número ou a cena de uma única de luta mudou), a LU3 e a B0.
+- Depois de juntar: `python3 tabelas_unicas.py`, a LU1, a LU2 (a medida só fica velha se o número ou a cena de uma única de luta mudou), a LU3, a LU4 e a B0.
