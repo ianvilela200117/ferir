@@ -378,6 +378,8 @@ def doses(E, pid, q): return int(unica.mod(E, _p(E, pid), 'doses_dia', em=q))   
 # ---------- A MAGIA DE FORA DA LUTA (magia_mundo.py) ----------
 def mana(E, p, f, custo): return max(1, custo - unica.mod(E, p, 'mana_menos', feitico=f)) if custo else custo      # a Mana que o feitiço custa fora da luta (nunca menos de 1)
 
+def mana_diz(E, pid, f): return ''.join(f' ({nm}: −{v} de Mana)' for nm, v in quais(E, _p(E, pid), 'mana_menos', feitico=f) if _p(E, pid).get('jogador') and T.FEITICOS.get(f, {}).get('mana', 2) > 1)
+
 
 def divida(E, pid, passou, limite):
     """(magia_mundo.virada) a dívida passou do limite nesta virada: True, espera (o Selo de Sangue dá os dias dele, contados do primeiro)"""
@@ -1351,6 +1353,15 @@ def falhou(E, pid, teste, r):
 
 def armadilha(E, pid, a, atr, contra, linhas, ef): return any(f(E, pid, a, atr, contra, linhas, ef) for f in ARMADILHA)
 def bebeu(E, pid, q, pocao, cat, ef): return ''.join(f(E, pid, q, pocao, cat, ef) or '' for f in BEBEU)
+
+
+@porta_(BEBEU)
+def _dose_medida_diz(E, pid, q, pocao, cat, ef):
+    """a dose que só coube no corpo porque quem a deu mede"""
+    import estado
+    b = _p(E, q); n = estado.hoje(E, b, 'doses'); t = T.doses_dia(b['atributos']['Vigor']); L = quais(E, _p(E, pid), 'doses_dia', em=q)
+    return f"O corpo aguenta mais esta ({', '.join(nm for nm, _ in L)}: {n + 1} no dia)." if L and t <= n < t + doses(E, pid, q) else ''
+
 def estudo(E, pid, t, blocos):
     for f in ESTUDO: blocos = f(E, pid, t, blocos) or blocos
     return blocos

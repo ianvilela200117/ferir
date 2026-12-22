@@ -483,7 +483,7 @@ def lancar(E, pid, f, alvo=None, paga_=None):
         ef.append(['pessoa', q, 'marca.seiva', 'poe', estado.agora(E) + M.BLOCOS_DIA])
         txt = f"{p['nome']} dá seiva a {b['nome']}: a cura dos próximos blocos dormidos (até um dia) vale em dobro"
     estado.aplica(E, 'servico' if preco else 'lancar', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{p['nome']} lança {_nf(f)}{para}" + (f" (por {preco} de prata)" if preco else ''))
-    return txt + (f". {p['nome']} paga com o sangue do braço (a Jura do Sangue no Feitiço: uma ferida leve, sem Mana)" if sangue else f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}") + (f". {b['nome']} pagou {preco} de prata" if preco else '') + sobe(E, pid, t)
+    return txt + (f". {p['nome']} paga com o sangue do braço (a Jura do Sangue no Feitiço: uma ferida leve, sem Mana)" if sangue else f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}{__import__('unica_gente').mana_diz(E, pid, f)}") + (f". {b['nome']} pagou {preco} de prata" if preco else '') + sobe(E, pid, t)
 
 
 def racao(E, pid):
@@ -637,7 +637,7 @@ def benzer(E, pid, iid, paga_=None):
     if estado.mana(p) < custa: sys.exit(f"benzer a arma custa {custa} de Mana; {p['nome']} tem {estado.mana(p)}")
     ate = estado.agora(E) + W.RITO_BLOCOS + M.BENTA_DURA
     _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custa], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + _paga(E, q, pid, preco), f"{p['nome']} benze {it['nome']}", com=(q,))
-    return f"{p['nome']} benze {it['nome']}: por 7 dias a arma conta inteira contra o que não tem corpo." + (f" {E['gente'][q]['nome']} pagou {preco} de prata." if preco else '')
+    return f"{p['nome']} benze {it['nome']}: por 7 dias a arma conta inteira contra o que não tem corpo.{__import__('unica_gente').mana_diz(E, pid, 'benzer')}" + (f" {E['gente'][q]['nome']} pagou {preco} de prata." if preco else '')
 
 
 def tratar(E, pid, paciente, paga_=None, segundo=None):
