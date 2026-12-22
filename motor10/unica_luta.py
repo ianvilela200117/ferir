@@ -1,0 +1,180 @@
+# MOTOR 10 — AS HABILIDADES ÚNICAS NA LUTA (a etapa 310, a parte 10): quem as faz. O núcleo (quem tem, o preço, o limite, o texto) é o unica.py; os números, dados/unicas.
+"""O luta.py chama ESTAS portas, sempre atrás de `S.get('unicas')` (alguém nesta luta tem única): a luta de quem não tem classe fica igual, dado por dado.
+Quem faz uma única registra UMA função por habilidade: `@unica.faz('convite', onde='luta')` `def _convite(S, f, k, n, quando, **x)`:
+  k: a chave (a do trio traz o remate: tabelas_unicas.hab(k)['remate']) · n: os números do degrau (unica.luta_n) · quando: 'ordem' ou o gatilho (os 20 do vocabulário) · x: o que a porta traz.
+  A ORDEM (`Nome: fazer PALAVRA [em ALVO | casa N]`) já vem conferida pelo unica.luta_pode; o preço e o uso, a função os paga com unica.luta_gasta(S, f, k) quando a coisa acontece.
+  O que a função devolve depende da porta (abaixo): None não muda nada."""
+import sys
+import tabelas_unicas as U
+import unica
+
+L = None                    # o módulo luta (posto por ele na primeira porta)
+
+
+def _luta():
+    global L
+    if L is None: import luta; L = luta
+    return L
+
+
+# ---------- quem ouve o quê ----------
+def ouve(S, quando, f, **x):
+    """o gatilho acontece para f: cada única armada nele responde, na ordem da ficha, até uma dizer algo. Devolve o que ela disse (None: nada)"""
+    for k, u in (f.get('unicas') or {}).items():
+        if quando not in u['gat']: continue
+        fn = unica.feita(k, 'luta')
+        if not fn or (f.get('unica_cala') or {}).get(k): continue      # (a mesa a desarmou: `sem PALAVRA`)
+        r = fn(S, f, k, unica.luta_n(f, k), quando, **x)
+        if r is not None: return r
+    return None
+
+
+def _todos(S, lado, quando, **x):
+    """o gatilho que os do lado `lado` de pé ouvem (o aliado que caiu, o inimigo que chega): o primeiro que responde"""
+    for o in _luta().de_pe(S, lado):
+        if o.get('unicas'):
+            r = ouve(S, quando, o, **x)
+            if r is not None: return r
+    return None
+
+
+def _dicts(*rs):
+    """junta o que duas respostas disseram ({acerto, defesa, alvo, nega...}): os números somam"""
+    out = {}
+    for r in rs:
+        for k, v in (r or {}).items() if isinstance(r, dict) else (): out[k] = out.get(k, 0) + v if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+    return out
+
+
+# ---------- AS PORTAS (quem chama: luta.py) ----------
+def prepara(S, f):
+    """a luta abre (ou alguém entra nela)"""
+    f.setdefault('unica_usos', {})
+
+
+def rodada(S):
+    """a rodada abre: 'luta_comeca' na primeira, 'rodada_vira' nas outras"""
+    for f in _luta().de_pe(S):
+        if f.get('unicas'): ouve(S, 'luta_comeca' if S['r'] == 1 else 'rodada_vira', f)
+
+
+def fim_rodada(S):
+    """a rodada fecha: o que vencia nela"""
+
+
+def comeco(S, f):
+    """o turno de f começa"""
+
+
+def passo(S, f, n, recuo): return n                          # quantas casas anda
+def fixo(S, f, qual, w=None, alvo=None, livre=''): return 0      # o número fixo ('acerto', 'defesa', 'coragem', 'resistencia'), dentro do teto do luta._fixo (+8)
+def tecnica(S, a, e, w): return 0                             # o dano fixo, no grupo TÉCNICA da pilha (o teto de +40% é o de lá)
+def protecao(S, a, e, w, prot, pc, vestida): return prot      # a proteção da peça atingida (nunca abaixo de um terço)
+def dano(S, a, e, w, d, j): return d                          # o dano pronto, antes de sair do PV
+
+
+def vai_golpear(S, a, e, w, livre):
+    """antes do dado do golpe: 'primeiro_golpe' (de quem bate) e 'inimigo_golpeia' (de quem o espera). → {acerto, defesa (somam neste golpe), alvo (outro leva), nega (o golpe não sai)}"""
+    r1 = ouve(S, 'primeiro_golpe', a, alvo=e, w=w, livre=livre) if a.get('unicas') and not a.get('classe_bateu') else None
+    r2 = ouve(S, 'inimigo_golpeia', e, de=a, w=w, livre=livre) if e.get('unicas') else None
+    return _dicts(r1, r2)
+
+
+def dado(S, a, e, w, j, df, bon):
+    """o dado caiu, antes de se ler: quem o rola de novo devolve o novo (um dado só se rola de novo uma vez)"""
+    return j
+
+
+def errou(S, a, e, w, j, df, livre):
+    """'errei' e 'erraram_em_mim'"""
+    if a.get('unicas'): ouve(S, 'errei', a, alvo=e, w=w, j=j, df=df, livre=livre)
+    if e.get('unicas') and e['estado'] == 'pe': ouve(S, 'erraram_em_mim', e, de=a, w=w, j=j, df=df, livre=livre)
+
+
+def acertou(S, a, e, w, j, d, parte, livre):
+    """'acertei' e 'levei_golpe' (d: o dano; 0 é o golpe que a armadura comeu); 'derrubei' é da porta `caiu`"""
+    if a.get('unicas') and a['estado'] == 'pe': ouve(S, 'acertei', a, alvo=e, w=w, j=j, dano=d, parte=parte, livre=livre)
+    if e.get('unicas') and e['estado'] == 'pe': ouve(S, 'levei_golpe', e, de=a, w=w, j=j, dano=d, parte=parte, livre=livre)
+
+
+def vai_cair(S, e, d): return bool(e.get('unicas') and ouve(S, 'eu_cai', e, dano=d))      # 'eu_cai', antes de cair → True: não cai
+
+
+def caiu(S, e):
+    """alguém caiu: 'aliado_caiu' (os dele) e 'derrubei' (quem o derrubou) → True: a única de um dos seus o pôs de pé na hora"""
+    antes = e['estado']; _todos(S, e['lado'], 'aliado_caiu', quem=e)
+    if antes != 'pe' and e['estado'] == 'pe': return True
+    a = _luta().por_nome(S, e.get('agressor') or '')
+    if a and a.get('unicas') and a['lado'] != e['lado'] and a['estado'] == 'pe': ouve(S, 'derrubei', a, quem=e)
+    return False
+
+
+def fraquejou(S, f, motivo, t, cd): return bool(_todos(S, f['lado'], 'falhou_a_coragem', quem=f, motivo=motivo, t=t, cd=cd))      # 'falhou_a_coragem' dele ou de um dos seus → True: o susto não pega
+
+
+def chega(S, f, de):
+    """f deu um passo para a frente (de: a casa de onde veio): 'inimigo_chega' → True: para ali"""
+    return bool(_todos(S, _luta().outro(f['lado']), 'inimigo_chega', quem=f, de=de))
+
+
+def recua(S, f, como):
+    """f vai recuar ('recuo') ou fugiu ('foge'): 'inimigo_recua' → True: não sai do lugar"""
+    return bool(_todos(S, _luta().outro(f['lado']), 'inimigo_recua', quem=f, como=como))
+
+
+def vai_lancar(S, f, ac):
+    """f vai lançar: 'inimigo_lanca' → True: o feitiço não sai (a ação vai junto)"""
+    return bool(_todos(S, _luta().outro(f['lado']), 'inimigo_lanca', quem=f, ac=ac))
+
+
+# ---------- A ORDEM: `Nome: fazer PALAVRA [em ALVO | casa N]` ----------
+def _da_palavra(f, palavra):
+    w = U.sem_acento(palavra); return next((k for k, u in (f.get('unicas') or {}).items() if w in u['pal'] or w == k), None)
+
+
+def ordem(S, f, resto):
+    """a ordem do jogador é de uma única dele? True: é, e está dada (conferida inteira, antes de qualquer dado). False: não é (segue o habilidade.ordem)"""
+    pal = resto.split()
+    if len(pal) < 2 or pal[0] != 'fazer': return False
+    k = _da_palavra(f, pal[1])
+    if not k: return False
+    o = U.hab(k); m = unica.luta_pode(S, f, k)
+    if m: sys.exit(m + '. Nada rolou.')
+    r = pal[2:]; alvo = casa = None
+    if r and r[0] == 'em':
+        nome = ' '.join(r[1:]); g = next((x for x in S['L'] if x['nome'].lower() == nome.lower() and x['estado'] in ('pe', 'caido')), None)
+        if not g: sys.exit(f'{o["nome"]} em quem? Não há "{nome}" na luta: {", ".join(x["nome"] for x in S["L"] if x["estado"] == "pe")}')
+        alvo = g['nome']
+    elif len(r) == 2 and r[0] == 'casa' and r[1].lstrip('-').isdigit(): casa = int(r[1])
+    elif r: sys.exit(f'a ordem é `{f["nome"]}: fazer {pal[1]} [em ALVO | casa N]` (veio "{" ".join(r)}")')
+    antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('fazer', 'unica', 'atar', 'animar', 'sede', 'dobrar', 'puxar') else antes
+    f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao='unica', unica=k, alvo=alvo, casa=casa, antes=antes); return True
+
+
+def decide(S, f, o, pagou):
+    """a ação de f é uma única? ('unica', chave, alvo, casa) ou None. A ordem do jogador; e a escolha de quem ele não comanda (o robô, o rival, a gente do mundo: a do domínio)"""
+    if f.get('controla'):
+        if o.get('acao') != 'unica': return None
+        ant = o.get('antes')
+        if ant: S['ordens'][f['nome']] = ant
+        else: S['ordens'].pop(f['nome'], None)
+        m = unica.luta_pode(S, f, o['unica'])
+        if m: _luta().diz(S, f"  {f['nome']}: {m}"); return None
+        return ('unica', o['unica'], o.get('alvo'), o.get('casa'))
+    return None
+
+
+def faz(S, f, ac):
+    """a única acontece. Devolve as ações A MAIS que ela gastou (0: a deste passo só)"""
+    k = ac[1]; n = unica.luta_n(f, k); fn = unica.feita(k, 'luta')
+    return (fn(S, f, k, n, 'ordem', alvo=_luta().por_nome(S, ac[2]) if ac[2] else None, casa=ac[3]) if fn else 0) or 0
+
+
+def linha(S, f):
+    """na linha do lutador, no quadro da parada: as únicas de quem o jogador comanda, prontas ou gastas (só as que o motor faz)"""
+    if not f.get('unicas') or not f.get('controla'): return ''
+    out = []
+    for k, u in f['unicas'].items():
+        if u['q'] == 'passiva' or not unica.feita(k, 'luta'): continue
+        o = U.hab(k); m = unica.luta_pode(S, f, k); out.append(o['nome'] + (f" (`fazer {u['pal'][0]}`)" if u['q'] == 'ativa' and u['pal'] and not m else ' (armada)' if not m else ' (não agora)'))
+    return ' · única: ' + ', '.join(out) if out else ''

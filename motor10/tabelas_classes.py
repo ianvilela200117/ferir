@@ -11,6 +11,7 @@ Mudar as classes é mudar esta página e rodar `provas_classes.py` (o `provas_mu
 """
 import hashlib, random, re, unicodedata
 import tabelas_talento as TT
+import tabelas_unicas as U                 # (a etapa 310, a parte 10) o catálogo das habilidades únicas
 
 # ---------- os caminhos (17: quatro mãos de arma, nove ofícios, quatro tradições) ----------
 MAOS = list(TT.MAOS)                        # fio, haste, peso, tiro
@@ -42,7 +43,7 @@ SEGUNDA_DESDE = 2           # a segunda classe: as duas Rara ou maior (o nível 
 DEGRAUS = ('Recebida', 'Firmada', 'Plena')
 FIRMADA = dict(grau=2, dureza=3)            # todas as assinaturas do catálogo no Adepto e um feito de dureza 3 com a classe
 PLENA = dict(grau=4, dureza=5)              # todas no Mestre (ou no teto) e um feito de dureza 5 que vira notícia
-PASSIVA_RECEBIDA = 0.5      # a passiva com número vale a metade até a classe ficar Firmada ("a passiva vai ao valor cheio")
+# (a etapa 310, a parte 10) a passiva tem o número de cada degrau no catálogo das únicas (dados/unicas): a metade da Recebida, que zerava a de número 1, saiu
 VOLTA = dict(Comum=28, Incomum=28, Rara=28, Épica=91)      # a oferta recusada volta em tantos dias (a Épica, uma vez por estação); a Secreta não volta
 FAMA = dict(Rara=5, Épica=10, Única=20, Lendária=30)       # a fama de ganhar a classe (e de novo ao ficar Plena)
 NOTICIA = ('Rara', 'Épica')                                # viram notícia no lugar; a Única e a Lendária vão à janela do mundo
@@ -410,6 +411,71 @@ UNICAS_GERADAS = {      # as Únicas que não estão no núcleo: o molde da medi
     'U:serpe': dict(nome='o Mata-Serpe', caminho='fio', P=('nome_temido', 'golpe_fera')),
 }
 PROPRIAS['mao_firme_p'] = dict(nome='a Mão do Reino', campo='curar', fam=('sangue',), faz='o tratamento dele soma 2 dias de repouso e fecha a ferida grave em 3')
+
+# ---------- (a etapa 310, a parte 10) O CATÁLOGO DAS ÚNICAS: cada classe tem a sua (dados/unicas, tabelas_unicas.py) ----------
+# As tabelas de cima são as de ANTES: as chaves velhas seguem lidas (os saves as têm). O que cada classe tem HOJE vem do catálogo: P (as próprias, a única primeiro) e ps (as
+# passivas, com o número por degrau). `luta` da própria velha é o número fixo que ela tinha: vale só enquanto a luta não faz a habilidade de verdade (unica.feita), sem dobrar.
+PASSIVA_LUTA = {            # a passiva que é NÚMERO na luta: a chave do número no catálogo → o que a classe.ficha põe (cada um com a sua condição, nos ganchos da classe.py)
+    'primeiro_talho': dict(acerto='acerto1'), 'ps_tiro_olho': dict(acerto='acerto_tiro'), 'ps_haste_distancia': dict(defesa='defesa_chega'), 'corpo_frente': dict(defesa='defesa_guarda'),
+    'o_posto': dict(coragem='coragem_posto', defesa='defesa_posto'), 'ps_peso_ombro': dict(resist='resist_fam'), 'bicho_lido': dict(acerto='acerto_rastreou'), 'dano_propria': dict(dano='dano_propria'), 'dano_lenda': dict(dano='dano'),
+}
+for _f in FAMILIAS: PASSIVA_LUTA['resiste_' + U.sem_acento(_f)] = dict(resist='resist_fam')
+
+
+def _passiva_luta(o):
+    """os números da passiva na luta, por degrau: {o que é: (Recebida, Firmada, Plena)} (o ×1,05 do dano vira 0,05: o grupo da pilha soma)"""
+    m = PASSIVA_LUTA.get(o['chave']) or {}
+    return {para: tuple(round(d.get(de, 1 if de == 'dano' else 0) - (1 if de == 'dano' else 0), 4) for d in U.graus(o)) for de, para in m.items()}
+
+
+_PASSIVAS_ANTES = sorted(PASSIVAS)          # a tirada da variedade (_variedade) segue sobre a lista de antes: a classe gerada de cada mundo não muda de passiva
+for _k, _o in U.HABS.items():
+    _t = PASSIVAS if U.passiva(_k) else PROPRIAS; _v = _t.get(_k) or (_t.get(_o.get('substitui')) if U.APELIDO.get(_o.get('substitui')) == _k else None) or {}
+    _t[_k] = dict(nome=_o['nome'], campo=_v.get('campo') or U.CAMPO_DO_DOMINIO[_o['dominio']], fam=tuple(dict.fromkeys(tuple(_v.get('fam') or ()) + U.familias(_o))), faz=_o['faz'],
+                  luta=_passiva_luta(_o) if U.passiva(_k) else (_v.get('luta') or {}), unica=True, **({'apelao': True} if _v.get('apelao') else {}))
+for _k, _n in U.APELIDO.items():            # a passiva que mudou de nome: a chave velha é a nova (o mesmo dict)
+    if _n in PASSIVAS: PASSIVAS[_k] = PASSIVAS[_n]
+
+
+def base_da_variante(chave):
+    """a classe de que a variante é a outra porta: a Comum (ou a Incomum) do caminho"""
+    r, c = str(chave).split(':')[:2]; rar = 'Comum' if r == 'C' else 'Incomum'
+    return next((k for k, n in NUCLEO.items() if n['rar'] == rar and (c in n['maes'] or rar == 'Incomum' and c in MAOS and 'arma' in n['maes'])), f'{r}:{c}')
+
+
+def proprias_de(chave, semente=None, P=(), ps=(), molde=None):
+    """o que a classe `chave` tem hoje: (P: as próprias, a única primeiro; ps: as passivas). P e ps são os da tabela (ou do registro de um save, com as chaves velhas): das
+    próprias só se lê o que a chave não diz (o molde da Lendária da crônica, a única do trio já tirada); as passivas ficam, com o nome de hoje, e entram as que faltam.
+    O trio de um save de antes pede a semente (a tirada da única dele): sem ela, nenhuma"""
+    p = str(chave).split(':'); P = tuple(P or ()); de = chave
+    if p[0] == 'L': molde = molde or next((x[6:] for x in P if x.startswith('golpe_') and x[6:] in MOLDES_LENDA), None); de = chave if molde else 'legatario'
+    pr, pa = U.do_padrao(de, molde)
+    if p[0] == 'X' and p[1].count('+') == 2:
+        t = next((x for x in P if '+' in x and U.hab(x)), None) or (U.chave_do_trio(semente, p[1].split('+')) if semente is not None else None); pr = (t,) if t else ()
+    if not pr and p[0] in ('C', 'I') and len(p) == 3: pr = U.do_padrao(base_da_variante(chave))[0][:1]      # a variante que ainda não tem a sua no catálogo (o variantes.json) usa a da classe de base
+    troca = {U.HABS[k].get('substitui'): k for k in pa if U.HABS[k].get('substitui')}
+    ps = [troca.get(x) or U.APELIDO.get(x) or x for x in ps or ()]
+    return pr, tuple(dict.fromkeys(ps + [x for x in pa if x not in ps]))
+
+
+for _k, _n in NUCLEO.items(): _n['P'], _n['ps'] = proprias_de(_k, P=_n['P'], ps=_n['ps'])
+
+
+def do_registro(c, semente=None):
+    """(P, ps) do registro da classe de alguém (p.classe): a do núcleo, da tabela; a gerada, da chave dela e do que o registro guarda"""
+    n = NUCLEO.get(c.get('chave'))
+    return (n['P'], n['ps']) if n else proprias_de(c.get('chave'), semente, c.get('P'), c.get('ps'), c.get('molde'))
+
+
+def _assin(t, k):
+    """a linha da própria ou da passiva (a do trio, montada pela regra)"""
+    d = (PROPRIAS if t == 'P' else PASSIVAS).get(k)
+    if d is None and t == 'P' and '+' in str(k):
+        o = U.hab(k)
+        if o: d = PROPRIAS[k] = dict(nome=o['nome'], campo=U.CAMPO_DO_DOMINIO[o['dominio']], fam=U.familias(o), faz=o['faz'], luta={}, unica=True)
+    return d
+
+
 UNICA_MAO = 6               # a oferta da Única só vai a quem tem a mão de Mestre no caminho dela
 
 # ---------- OS FEITOS TORTOS (o banco de 32; a semente tira 12 por mundo; quais valem fica no SÓ O MESTRE) ----------
@@ -762,7 +828,7 @@ def gera(semente, chave, cronica=None, usados=None):
     if chave in NUCLEO: return dict(NUCLEO[chave], chave=chave)
     p = str(chave).split(':')
     f = _gera(semente, chave, cronica, usados)
-    return _variedade(f) if f is not None and chave not in NUCLEO else f
+    return _com_unica(semente, _variedade(f)) if f is not None and chave not in NUCLEO else f
 
 
 def _gera(semente, chave, cronica=None, usados=None):
@@ -787,14 +853,20 @@ def _variedade(f):
     """(8.4: a variedade) a gerada que não chega ao mínimo da raridade ganha o que falta: uma passiva de outro campo (a das mães primeiro) e as famílias de estado na ordem"""
     esc = ESCADA.get(f['rar']) or ESCADA['Comum']
     if len(campos(f)) < esc['campos']:
-        cs = campos(f); cands = [x for m in f['maes'] if m in PASSIVAS_CAMINHO for x in PASSIVAS_CAMINHO[m]] + sorted(PASSIVAS)
+        cs = campos(f); cands = [x for m in f['maes'] if m in PASSIVAS_CAMINHO for x in PASSIVAS_CAMINHO[m]] + _PASSIVAS_ANTES
         x = next((x for x in cands if PASSIVAS[x]['campo'] not in cs and x not in f['ps'] and not x.startswith('resiste_') and x not in ('dano_lenda', 'dano_propria')), None)
-        if x: f = dict(f, ps=tuple(f['ps']) + (x,))
+        if x: f = dict(f, ps=tuple(f["ps"]) + (U.APELIDO.get(x, x),))
     fs = set(familias(f))
     for x in FAMILIAS:
         if len(fs) >= esc['fam']: break
         fs.add(x)
     return dict(f, fam=tuple(sorted(set(f.get('fam') or ()) | fs, key=FAMILIAS.index)))
+
+
+def _com_unica(semente, f):
+    """a gerada com as próprias e as passivas do catálogo das únicas (o sorteio, o nome e as assinaturas dela ficam como sempre foram)"""
+    P, ps = proprias_de(f['chave'] if f.get('base') is None else f['base'], semente, f['P'], f['ps'], f.get('molde'))
+    return _variedade(dict(f, P=P, ps=ps))
 
 
 def catalogo(semente, cronica=None):
@@ -813,13 +885,13 @@ def catalogo(semente, cronica=None):
     for t in tortos_vale(semente):
         if 'nucleo' in TORTOS[t]: continue
         for c in CAMINHOS: k = f"S:{t}:{c}"; out[k] = dict(ficha_secreta(semente, t, c), chave=k)
-    return {k: (f if k in NUCLEO else _variedade(f)) for k, f in out.items()}
+    return {k: (f if k in NUCLEO else _com_unica(semente, _variedade(f))) for k, f in out.items()}
 
 
 # ---------- os números das assinaturas na luta ----------
 def num(v, g):
-    """o número de uma assinatura no grau g (a tupla por grau, ou o número fixo)"""
-    return v[max(0, min(5, g))] if isinstance(v, tuple) else v
+    """o número de uma assinatura no grau g (a tupla por grau, ou o número fixo); a passiva do catálogo tem três: o degrau da classe"""
+    return v[max(0, min(len(v) - 1, g))] if isinstance(v, tuple) else v
 
 
 def assinaturas(f):
@@ -831,21 +903,21 @@ def nome_assin(t, k):
     if t == 'H':
         import tabelas_habilidades as H
         return H.HABILIDADES[k]['nome']
-    return (PROPRIAS if t == 'P' else PASSIVAS)[k]['nome']
+    return _assin(t, k)['nome']
 
 
 def faz_assin(t, k):
     if t == 'H':
         import tabelas_habilidades as H
         return H.HABILIDADES[k].get('faz', '')
-    return (PROPRIAS if t == 'P' else PASSIVAS)[k]['faz']
+    return _assin(t, k)['faz']
 
 
 def campos(f):
     import tabelas_habilidades as H
     cs = []
     for t, k in assinaturas(f):
-        c = H.HABILIDADES[k]['campo'] if t == 'H' else (PROPRIAS if t == 'P' else PASSIVAS)[k]['campo']
+        c = H.HABILIDADES[k]['campo'] if t == 'H' else _assin(t, k)['campo']
         if c not in cs: cs.append(c)
     return cs
 
@@ -853,7 +925,7 @@ def campos(f):
 def familias(f):
     fs = set(f.get('fam') or ())
     for t, k in assinaturas(f):
-        fs |= set(HAB_FAMILIAS.get(k, ()) if t == 'H' else ((PROPRIAS if t == 'P' else PASSIVAS)[k].get('fam') or ()))
+        fs |= set(HAB_FAMILIAS.get(k, ()) if t == 'H' else (_assin(t, k).get('fam') or ()))
     return [x for x in FAMILIAS if x in fs]
 
 
@@ -862,7 +934,7 @@ def dano_fixo(f, g=5):
     d = 0.0
     for t, k in assinaturas(f):
         if t == 'H': continue
-        L = ((PROPRIAS if t == 'P' else PASSIVAS)[k].get('luta') or {})
+        L = (_assin(t, k).get('luta') or {})
         if 'dano' in L: d += num(L['dano'], g)
     return round(d, 4)
 

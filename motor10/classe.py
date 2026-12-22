@@ -597,41 +597,73 @@ def _grau_proprias(p, k, f):
 
 
 def ficha(F, p):
-    """(o gancho do pessoas.ficha) F['classe']: o que a luta lê das classes acesas (as passivas e as próprias com número, o voto). Quem não tem classe: a ficha de antes, igual."""
+    """(o gancho do pessoas.ficha) F['classe']: o que a luta lê das classes acesas (as passivas e as próprias com número, o voto). Quem não tem classe: a ficha de antes, igual.
+    (a etapa 310, a parte 10) A passiva traz o número do DEGRAU da classe, do catálogo das únicas (dados/unicas), e cada um tem a sua condição (os ganchos de baixo); o número
+    fixo de antes da própria ativa só vale enquanto a luta não faz a habilidade (unica.feita): feita, ela tem ordem ou gatilho, e o fixo sai."""
     cs = [p[c] for c in ('classe', 'classe2') if isinstance(p.get(c), dict) and not p[c].get('apagada')]
     if not cs: return
+    import unica
     out = dict(acerto=0, acerto1=0, defesa=0, coragem=0, resist=0, dano=0.0, dano_propria=0.0, temivel=0, grave_leve=0, expoe=0, voto=None, nomes=[])
     for c in cs:
-        k = c['chave']; f = TC.NUCLEO.get(k) or dict(H=(), P=tuple(c.get('P') or ()), ps=tuple(c.get('ps') or ()))
-        g = c['g'] if isinstance(c.get('g'), int) else _grau_proprias(p, k, f); meio = TC.PASSIVA_RECEBIDA if c.get('degrau', 0) < 1 else 1
+        k = c['chave']; P, ps = TC.do_registro(c); f = TC.NUCLEO.get(k) or dict(H=(), P=P, ps=ps); dg = c.get('degrau', 0)
+        g = c['g'] if isinstance(c.get('g'), int) else _grau_proprias(p, k, f)
         out['nomes'].append(c.get('nome') or k); out['voto'] = out['voto'] or c.get('voto'); d = 0.0
-        for t, x in TC.assinaturas(f):
-            if t == 'H': continue
-            Lt = ((TC.PROPRIAS if t == 'P' else TC.PASSIVAS).get(x) or {}).get('luta') or {}
-            q = meio if t == 'ps' else 1
-            for kk, v in Lt.items():
+        for x in P:
+            if unica.feita(x): continue
+            for kk, v in ((TC._assin('P', x) or {}).get('luta') or {}).items():
                 if kk == 'grave_leve': out['grave_leve'] = max(out['grave_leve'], TC.num(v[0], g)); out['grave_cond'] = v[1]
-                elif kk == 'dano': d += TC.num(v, g) * q
+                elif kk == 'dano': d += TC.num(v, g)
                 elif kk == 'dano_contra': out['presa'] = min(TC.num(v[1], g), 2 * TC.ESCADA[TC.raridade(k) or 'Comum']['dano'])      # contra um só: o dobro do teto da raridade (8.1)
                 elif kk in ('temivel', 'expoe'): out[kk] = max(out[kk], v)
-                elif kk == 'coragem_posto': out['coragem'] += int(v * q)
-                elif kk in ('dano_propria',): out['dano_propria'] += TC.num(v, g) * q
-                else: out[kk] = out.get(kk, 0) + int(TC.num(v, g) * q)
+                else: out[kk] = out.get(kk, 0) + int(TC.num(v, g))
+        for x in ps:
+            n = _numeros(x, dg)
+            for kk, v in ((TC._assin('ps', x) or {}).get('luta') or {}).items():
+                v = TC.num(v, dg)
+                if not v: continue
+                if kk == 'dano': d += v
+                elif kk == 'resist_fam': r = out.setdefault('resist_fam', {}); fm = TC.U.sem_acento(n['familia']); r[fm] = r.get(fm, 0) + v
+                elif kk in ('coragem_posto', 'defesa_posto'):
+                    if p.get('no_posto'): out[kk.split('_')[0]] += v      # (o Posto) só na luta do lugar onde mora: o estado.lutador diz
+                else:
+                    out[kk] = out.get(kk, 0) + v
+                    if kk == 'acerto_tiro' and n.get('longe'): out['tiro_longe'] = [n['longe'], _numeros(x, dg - 1).get('acerto', 0)]      # o +2 é do tiro longo; o de perto fica no degrau de baixo
+                    if kk == 'defesa_guarda' and n.get('reacao') == 0: out['guarda_livre'] = True
         out['dano'] += min(d, TC.ESCADA[TC.raridade(k) or 'Comum']['dano'])
     F['classe'] = out
     pr = (p.get('marca') or {}).get('presa') or p.get('presa')     # (a Presa Jurada) a presa que ele jurou: o nome (o Mestre a põe na marca, pelo `classe.py presa`)
     if pr and out.get('presa'): F['presa'] = pr
+    if p.get('rastreou') and out.get('acerto_rastreou'): F['rastreou'] = p['rastreou']      # (o Bicho Lido) o que ele veio rastreando
 
 
-def luta_acerto(S, f, w=None):
+def _numeros(k, degrau): o = TC.U.hab(k); return TC.U.graus(o)[max(0, min(2, degrau))] if o else {}
+
+
+def luta_acerto(S, f, w=None, e=None):
     c = f['classe']; v = c.get('acerto', 0)
-    if c.get('acerto1') and not f.get('classe_bateu'): v += c['acerto1']
+    if c.get('acerto1') and not f.get('classe_bateu'): v += c['acerto1']                          # (o Primeiro Talho) o primeiro golpe da luta, e só ele: o luta._golpe acende classe_bateu
+    if c.get('acerto_tiro') and (w or {}).get('distancia') and not (w or {}).get('area'):        # (o Olho de Seteiro) só o tiro
+        lg = c.get('tiro_longe'); v += lg[1] if lg and e is not None and abs(f['x'] - e['x']) < lg[0] else c['acerto_tiro']
+    if c.get('acerto_rastreou') and e is not None and f.get('rastreou') and f['rastreou'] in (e.get('especie'), e.get('nome')): v += c['acerto_rastreou']      # (o Bicho Lido) contra o que ele rastreou
     return v
 
 
-def luta_defesa(S, f): return f['classe'].get('defesa', 0)
-def luta_coragem(S, f): return f['classe'].get('coragem', 0)
-def luta_resist(S, f): return f['classe'].get('resist', 0)
+def luta_defesa(S, f, w=None, a=None):
+    """a: quem golpeia (sem ele, só o que vale sempre)"""
+    c = f['classe']; v = c.get('defesa', 0)
+    if c.get('defesa_chega') and a is not None and a.get('chegou_r') == S.get('r') and not (w or {}).get('distancia') and abs(a['x'] - f['x']) <= 1: v += c['defesa_chega']      # (o Passo Medido) contra quem veio colar nesta rodada
+    if c.get('defesa_guarda') and f.get('guarda') and any(o['nome'] == f['guarda'] and o['estado'] == 'pe' and o['lado'] == f['lado'] for o in S.get('L') or ()): v += c['defesa_guarda']      # (o Corpo na Frente) enquanto guarda alguém
+    return v
+
+
+def luta_coragem(S, f): return f['classe'].get('coragem', 0) + (f['classe'].get('resist_fam') or {}).get('animo', 0)
+def luta_resist(S, f, fam=None): return f['classe'].get('resist', 0) + ((f['classe'].get('resist_fam') or {}).get(fam, 0) if fam else 0)      # (o Ombro de Malho, a Resistência da Lendária) só na família dela
+
+
+def guarda_livre(S, g):
+    """(o Corpo na Frente, da Firmada em diante) pôr-se na frente de um colado não gasta a reação, uma vez por rodada (a mesma conta da Guardiã: não soma com ela)"""
+    c = g.get('classe') or {}; gr = g.get('guardia_r') if isinstance(g.get('guardia_r'), list) else [0, 0]
+    return bool(c.get('guarda_livre')) and gr[0] != S['r']
 
 
 def luta_dano(S, a, e, w):
