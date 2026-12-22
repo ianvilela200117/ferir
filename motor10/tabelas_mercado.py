@@ -108,7 +108,8 @@ RESPOSTA = (0.5, 2.0)       # a produção do dia é a de tabela vezes o fator d
 SAFRA = ('comida',)         # os bens que são colheita: a produção do dia é, além disso, vezes a estação
 CELEIRO_DIAS = 47           # os dias de comida que um lugar equilibrado tem no celeiro no fim do inverno: o ponto em que o ciclo do ano se repete igual
                             # (é com isto que o gerador abre um mercado no Dia 1; mudou o alvo, a resposta ou a colheita, este número se mede de novo)
-PRODUZ_ATE = 1              # o povo de um lugar tira matéria até o Incomum; a Rara vem do ermo e da masmorra, pela mão de quem foi buscar
+PRODUZ_ATE = 1              # o povo de um lugar qualquer tira matéria até o Incomum; a Rara só se acha à venda na feira rara da capital e das cidades (FEIRA_RARA, no fim deste
+                            # arquivo), pouca e cara; no resto do mundo vem do ermo e da masmorra, pela mão de quem foi buscar (ou de quem se pagou para tirar: CONTRATO)
 PRATA_CABECA = 5            # a prata de um lugar quando o gerador abre o mercado: isto por pessoa (aldeia de 120: 600; vila de 400: 2.000; cidade de 1.500: 7.500)
 
 
@@ -177,3 +178,30 @@ def alvo_pecas(tipo):
 NEGOCIO_MIN = 10            # um negócio (compra ou venda) deste tanto de prata ou mais faz do dia um dia de negócio (conta um por dia)
 COMERCIO_DIAS = {2: 20, 4: 80, 6: 250, 8: 750}      # dias de negócio para cada grau
 FEITO_NEGOCIO = {6: 1000, 8: 10000}                 # de Mestre para cima, além dos dias, um FEITO: um negócio só deste tanto de prata ou mais
+
+
+# ---------- (a etapa do Dia 310) A FEIRA RARA: a matéria Rara à venda, pouca e cara (mercado.funda_rara) ----------
+# As caravanas trazem à capital e às cidades um pouco de metal, couro, osso, madeira e erva Raros: menos do que o povo de lá gasta. Por isso o estoque se assenta bem abaixo do alvo, e o
+# preço, bem acima da base (108 o metal): produz × fator = consumo, e o fator é √(alvo ÷ estoque); com 0,55 do consumo, o fator para em 1 ÷ 0,55 = 1,82 (o metal a ~196) e o estoque, em
+# 0,55² = 30% do alvo (na capital de 4.000, ~10 de metal; na cidade de 1.500, 3 a 5). Quem compra três para uma espada encarece a quarta, e a reposição é de semanas. A prata não nasce.
+FEIRA_RARA_EM = ('capital', 'cidade')       # os tipos de lugar que têm a feira rara
+FEIRA_RARA_CAT = 2                          # a categoria dela (2: Rara)
+FEIRA_RARA_PRODUZ = 0.55                    # o que chega por dia, como fração do que o povo do lugar gasta desta matéria (abaixo de 0,5 o estoque seca: a resposta do lugar vai até o dobro)
+def feira_rara_estoque(alvo): return max(1, round(alvo * FEIRA_RARA_PRODUZ ** 2))      # o estoque com que a feira abre: o ponto em que ela se assenta sozinha
+
+
+# ---------- (a etapa do Dia 310) O CONTRATO: o coletor e a escolta a soldo (contrato.py) ----------
+# A diária de quem se contrata: o salário oficial por bloco (tabelas_mundo.SALARIO) do grau que a mão dele tem (ou do grau de ofício, se maior), vezes a jornada, vezes o RISCO DO ERMO
+# (o do ermo vizinho mais perigoso do lugar onde ele mora). A prata sai de quem paga e entra em quem vai: a prata do mundo fecha.
+CONTRATO_GRAU = {0: 'diarista', 2: 'aprendiz', 4: 'oficial', 6: 'mestre', 8: 'mestre'}     # a mão (coleta, caça ou arma) e o salário dela
+CONTRATO_RISCO = {0: 2, 1: 2, 2: 3, 3: 4}   # o perigo do pior ermo vizinho (0: nenhum; 1 a borda, 2 o interior, 3 o coração): quantas vezes a jornada da vila
+CONTRATO_DIAS = 7                           # de cada vez, contrata-se por 1 a tantos dias (e renova-se quando se quer)
+CONTRATO_OPINIAO = [(-6, None), (-1, 2.0), (3, 1.0), (10, 0.8)]      # (a opinião dele sobre você, até; a diária vezes isto): quem odeia você não vai; quem desconfia pede o dobro; quem confia cobra menos
+CONTRATO_GRACA = 7                          # com esta opinião ("faria tudo por você") ele vai sem soldo, como vão os da família, os companheiros e os da mesma guilda
+CONTRATO_FALA = 'medio'                     # o pedido de fala que baixa a diária um passo (fala.py): bem passado, um passo inteiro (dobro → cheia → 0,8); passado por pouco, meio passo
+CONTRATO_NAO = ('senhor', 'capitão', 'mestre de guilda', 'nobre', 'criança', 'ancião')      # quem não larga o que faz por diária de ermo
+CONTRATO_LUTO = -3                          # o peso, na memória da família, de quem levou um dos seus a soldo e não o trouxe de volta
+CONTRATO_MESA = 5                           # quantas linhas o "Quem se contrata aqui" põe na MESA (o resto: `contrato.py ver`)
+# OS COLETORES TREINADOS (contrato.efeitos_coletores): quantos o mundo tem de cada papel, e a matéria Rara de que cada um tem de morar perto
+COLETORES = [('mineiro', 'metal', 2), ('lenhador', 'madeira', 1), ('curandeiro', 'erva', 1)]
+COLETOR_MAO = 4                             # a mão deles (Treinado: a que a Rara pede)

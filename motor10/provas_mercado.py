@@ -28,6 +28,11 @@ MINA_DIAS = (5, 30)         # as duas janelas: os 5 primeiros dias, e daí ao Di
 MINA_COMECO = (6, 12)       # nos 5 primeiros dias, o que a forja rende ao ferreiro de começo, em prata por dia: em média no máximo 6 (uma diária e meia), e no pior caso no máximo 12
 MINA_DEPOIS = 4             # do Dia 6 ao 30, em média no máximo 4 por dia (uma diária)
 MINA_SEMENTES = 30          # em pelo menos tantas vilas de teste, de sementes diferentes
+# a feira rara (a etapa do Dia 310: o jogador pediu a matéria Rara à venda, pouca e cara; o contrato é o projeto/etapa_310/DESENHO.md, seção 5):
+FEIRA_METAL = dict(capital=(8, 12), cidade=(3, 5))      # o estoque médio de metal Raro num ano, sem ninguém comprar
+FEIRA_PRECO = (160, 260)    # e o preço médio dele, em prata (a base é 108)
+FEIRA_TRES = 432            # três de metal Raro (uma espada) custam mais do que a loja paga ao Leigo pela espada Rara: comprar para forjar arma e vender não paga
+FEIRA_MINA = 6              # quem compra Rara na capital, forja o que mais rende e vende ali mesmo ganha em 120 dias, em média, no máximo isto por dia (o jornal do oficial são 12), em qualquer mão de comércio
 
 
 # ---------- montar um mundo de rascunho ----------
@@ -552,6 +557,73 @@ def mais(x, casas=2): return ('+' if x > 0 else '') + mercado._n(x, casas).repla
 def pc(x, casas=0): return f'{100 * x:.{casas}f}%'.replace('.', ',')        # 36,4%
 
 
+# ---------- a feira rara (a etapa do Dia 310) ----------
+def _com_feira(prata=30, mao=0, **outros):
+    """a vila de prova, uma cidade de 1.500 e uma capital de 4.000 com a feira rara aberta, e o personagem na capital, com esta mão de comércio"""
+    E = mais_um_lugar(vila(prata=prata)); E['lugares']['capital'] = dict(nome='a Capital de Prova', em='na Capital de Prova', tipo='capital', cama=True, estoque={}); mercado.funda(E, 'capital', 4000)
+    for lid in ('cidade', 'capital'): mercado.funda_rara(E, lid)
+    estado.aplica(E, 'mestre', [['pessoa', 'eu', 'lugar', 'poe', 'capital']] + ([['pessoa', 'eu', 'maestria.comércio', 'poe', mao]] if mao else []), texto='o Aldric na capital, para a prova')
+    return E
+
+
+def _a_feira_rara(n):
+    """A FEIRA RARA: a matéria Rara à venda, pouca e cara, só na capital e nas cidades; num ano de viradas ela se assenta sozinha; a prata não mexe; a MESA cabe"""
+    velha = mais_um_lugar(vila()); v0 = {l: {b: velha['lugares'][l]['estoque'].get(b, 0) for b in C.bens() if M.le_materia(b)[1] == 2} for l in ('vila', 'cidade')}; antes = bool(any(x for d in v0.values() for x in d.values()))
+    E = _com_feira(prata=3000); p0 = prata(E); abre = {l: dict((b, E['lugares'][l]['estoque'][b]) for b in mercado.raras(E, l)) for l in ('capital', 'cidade')}
+    vila_nao = recusa(lambda: mercado.funda_rara(E, 'vila')); outra = recusa(lambda: mercado.funda_rara(E, 'capital')); E['lugares']['ermida'] = dict(nome='a Ermida', tipo='cidade', estoque={}); sem = recusa(lambda: mercado.funda_rara(E, 'ermida')); del E['lugares']['ermida']
+    S = {l: {b: [] for b in abre[l]} for l in abre}; vazio = mercado.raras(E, 'vila') == [] and mercado.efeitos_rara(E, 'vila') == [] and mercado.efeitos_rara(E, 'capital') == []
+    for _ in range(M.ANO):
+        E['relogio']['dia'] += 1; mercado.virada(E); E['_novos'].clear()
+        for l in S:
+            for b in S[l]: S[l][b].append((E['lugares'][l]['estoque'].get(b, 0), mercado.preco(E, l, b)))
+    med = lambda l, b, i: sum(x[i] for x in S[l][b]) / len(S[l][b]); dura = all(x[0] >= 0 for d in S.values() for L in d.values() for x in L)
+    G = _com_feira(prata=3000); tres = mercado.custa(G, 'capital', 'metal:2', 3, 'eu'); um = mercado.custa(G, 'capital', 'metal:2', 1, 'eu'); c = mercado.comprar(G, 'eu', 'metal:2', 3); q = mercado.vender(G, 'eu', 'metal:2', 3); volta = [None, None]
+    H = _com_feira(prata=3000); mercado.comprar(H, 'eu', 'metal:2', 8); fica = H['lugares']['capital']['estoque']['metal:2']; quarta = mercado.custa(H, 'capital', 'metal:2', 1, 'eu')
+    for d in range(1, 121):
+        H['relogio']['dia'] += 1; mercado.virada(H); H['_novos'].clear()
+        if volta[0] is None and H['lugares']['capital']['estoque']['metal:2'] >= 6: volta[0] = d
+    txt = '\n'.join(mercado.ver(G, 'eu')); linha = next((x for x in txt.splitlines() if x.startswith('**A feira rara**')), ''); inteira = len(turno.mesa(G).encode()); cresce = len(linha.encode())
+    fecha = prata(E) == p0 and inteiro(E) and inteiro(G) and inteiro(H) and prata(G) == prata(H)
+    ok = (not antes and vila_nao and outra and sem and vazio and dura and all(FEIRA_METAL[l][0] <= abre[l]['metal:2'] <= FEIRA_METAL[l][1] and FEIRA_METAL[l][0] <= med(l, 'metal:2', 0) <= FEIRA_METAL[l][1] and FEIRA_PRECO[0] <= med(l, 'metal:2', 1) <= FEIRA_PRECO[1] for l in S)
+          and tres > FEIRA_TRES and quarta > um and volta[0] and volta[0] >= M.SEMANA and '| metal Raro |' not in txt and 'metal Raro' in linha and 'erva Rara' in linha and cresce <= 650 and inteira <= 8000 and fecha)
+    return (f"A FEIRA RARA (o pedido do jogador, Dia 310): a matéria Rara à venda só na capital e nas cidades, pouca e cara: num ano sem ninguém comprar, o metal Raro fica em {FEIRA_METAL['capital'][0]} a {FEIRA_METAL['capital'][1]} na capital e {FEIRA_METAL['cidade'][0]} a "
+            f"{FEIRA_METAL['cidade'][1]} na cidade, a {FEIRA_PRECO[0]} a {FEIRA_PRECO[1]} de prata cada (base 108); comprada, demora a voltar; não se abre duas vezes nem fora dali; a prata fecha; e a MESA cabe",
+            f"abre com {_m(abre['capital']['metal:2'])} de metal na capital e {_m(abre['cidade']['metal:2'])} na cidade; num ano, em média {vz(med('capital', 'metal:2', 0), 1)} a {vz(med('capital', 'metal:2', 1), 0)} de prata e {vz(med('cidade', 'metal:2', 0), 1)} a {vz(med('cidade', 'metal:2', 1), 0)}; "
+            f"das cinco matérias, em média na capital: {', '.join(mercado.nome_bem(b) + ' ' + vz(med('capital', b, 0), 1) + ' a ' + vz(med('capital', b, 1), 0) for b in S['capital'])}; "
+            f"uma custa {um}, três custam {tres} (a loja paga {q['prata'] if isinstance(q, dict) and 'prata' in q else '?'} pelas três de volta); depois de levar 8, a seguinte custa {quarta}, sobram {_m(fica)}, e a feira volta a ter 6 em {volta[0]} dias; na vila: {'recusada' if vila_nao else 'ACEITA'}; duas vezes: "
+            f"{'recusada' if outra else 'ACEITA'}; sem mercado: {'recusada' if sem else 'ACEITA'}; na MESA, uma linha de {cresce} bytes (a MESA inteira: {inteira}, o teto são 8.000); a prata {'fecha' if fecha else 'NÃO FECHA'}", bool(ok))
+
+
+def _rara_nao_e_mina(n):
+    """A FEIRA RARA NÃO É MINA: o mestre de ofício ideal (a obra sempre passa) que compra a Rara na capital, faz a peça que mais rende e vende ali mesmo, por 120 dias"""
+    pecas = [('arma', dict(familia=f)) for f in O_.MATERIA_ARMA] + [('foco', dict(forma=f)) for f in M.MATERIA_FOCO] + [('amuleto', {}), ('gazua', {}), ('escudo', {})] + \
+            [('armadura', dict(material=m, **c)) for m in ('couro', 'malha', 'placa') for c in ({}, dict(cobre=['cabeça']))]
+    dias = 120; ocupa = math.ceil(O_.blocos(2) / M.JORNADA); R = {}
+    def vida(mao):
+        E = _com_feira(prata=5000, mao=mao); p0 = prata(E); g0 = E['gente']['eu']['moedas']; feitas = []; livre = 0
+        for d in range(dias):
+            ops = []
+            for t, k in pecas if d >= livre else []:
+                m = {b: math.ceil(q) for b, q in O_.materia(t, 2, k.get('familia') or k.get('forma'), k.get('material'), k.get('cobre')).items()}; est = E['lugares']['capital']['estoque']
+                if all(est.get(b, 0) >= q for b, q in m.items()):
+                    pc_ = item(t, 2, f'Prova de {t}', dono='eu', **k); ops.append((mercado.paga_peca(E, 'eu', pc_) - sum(mercado.custa(E, 'capital', b, q, 'eu') for b, q in m.items()), len(ops), pc_, m))
+            melhor = max(ops, key=lambda x: x[:2], default=None)
+            if melhor and melhor[0] > 0:
+                for b, q in melhor[3].items(): mercado.comprar(E, 'eu', b, q)
+                estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + b, 'soma', -q] for b, q in melhor[3].items()] + [['item', 'nasce', melhor[2]]], texto='a obra de prova'); mercado.vender_peca(E, 'eu', f"i{E['itens']['seq']:04d}")
+                feitas.append((d + 1, melhor[0], melhor[2].get('familia') or melhor[2].get('forma') or melhor[2].get('material') or melhor[2]['tipo'])); livre = d + ocupa
+            E['relogio']['dia'] += 1; mercado.virada(E); E['_novos'].clear()
+        return E['gente']['eu']['moedas'] - g0, feitas, prata(E) == p0 and inteiro(E)
+    for mao in (0, 4, 8): R[mao] = vida(mao)
+    E = _com_feira(prata=3000); arma = item('arma', 2, 'Prova', familia='espada', dono='eu'); tres = mercado.custa(E, 'capital', 'metal:2', 3, 'eu'); loja = mercado.paga_peca(E, 'eu', arma)
+    vai = [mercado.comprar(E, 'eu', b, 2) and 1 for b in mercado.raras(E, 'capital')]; m0 = E['gente']['eu']['moedas']; estado.aplica(E, 'mestre', [['pessoa', 'eu', 'lugar', 'poe', 'cidade']], texto='leva à cidade'); g = sum(mercado.paga(E, 'eu', b, 2) for b in mercado.raras(E, 'cidade')); gasto = 3000 - m0
+    ok = all(v[0] / dias <= FEIRA_MINA and v[2] for v in R.values()) and tres > loja and g < gasto and len(vai) == 5
+    return (f"A FEIRA RARA NÃO É MINA: quem compra a matéria Rara na capital, faz sem errar a peça que mais rende e vende ali mesmo ganha em {dias} dias, em média, no máximo {FEIRA_MINA} de prata por dia (o jornal do oficial são {M.SALARIO['oficial'] * M.JORNADA}), em qualquer mão de comércio; "
+            "três de metal custam mais do que a loja paga pela espada; e levar a Rara de uma cidade a outra perde prata",
+            '; '.join(f"comércio {T.MAESTRIAS.get(k, k)}: {vz(v[0] / dias, 1)} por dia ({v[0]} em {dias} dias, {len(v[1])} peças: {', '.join(f'{x[2]} no Dia {x[0]}, +{x[1]}' for x in v[1][:4])})" for k, v in R.items())
+            + f"; três de metal: {tres}, a espada Rara: {loja}; duas de cada matéria compradas na capital por {gasto} vendem-se na cidade por {g}; a prata {'fecha' if all(v[2] for v in R.values()) else 'NÃO FECHA'}", bool(ok))
+
+
 def provas(n=300):
     out = []; A = {}
     def roda(nome, f):
@@ -561,7 +633,8 @@ def provas(n=300):
     except (SystemExit, Exception) as e: out.append(('O ANO (a medição)', f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     for nome, f in (('IDA E VOLTA', lambda: _ida_e_volta(n)), ('A PRATA FECHA', lambda: _duzentos(n)), ('A FAIXA E O CAIXA', lambda: _faixa_e_caixa(n)), ('O ANO', lambda: _o_ano(A)), ('O DIARISTA VIVE', lambda: _o_diarista(A)),
                     ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('A LOJA FARTA', lambda: _loja_farta(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
-                    ('AS RECUSAS', lambda: _recusas(n)), ('A MESA', lambda: _a_mesa(n)), ('O MESMO MUNDO', lambda: _mesmo_mundo(A))):
+                    ('AS RECUSAS', lambda: _recusas(n)), ('A MESA', lambda: _a_mesa(n)), ('O MESMO MUNDO', lambda: _mesmo_mundo(A)),
+                    ('A FEIRA RARA', lambda: _a_feira_rara(n)), ('A FEIRA RARA NÃO É MINA', lambda: _rara_nao_e_mina(n))):
         roda(nome, f)
     return out
 
