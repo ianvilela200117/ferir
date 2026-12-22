@@ -258,6 +258,9 @@ def pode(E, pid, chave, **ctx):
     if isinstance(x, str): return x
     o, g, n = x
     if not feita(o['chave'], ctx.get('onde')): return f'{o["nome"]}: o motor ainda não a faz'
+    if (E['gente'][pid].get('marca') or {}).get('u_sem'): import unica_gente; m = unica_gente.sem_dom(E, E['gente'][pid], o['chave'])      # a que ele perdeu por quebrar o trato dela
+    else: m = None
+    if m: return f"{o['nome']}: {m}"
     return _no_limite(E, pid, o, n, ctx.get('alvo')) or (lambda m: m and f'{o["nome"]} {m}')(preco(E, pid, n, **ctx)[0])
 
 

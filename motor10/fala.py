@@ -82,7 +82,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = T.bonus(p['atributos'][atrib])
     import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 5
     novos = [(a, atributos.por_cima(E, p, a)) for a in (['Carisma'] if jeito == 'manso' else []) + (['Astúcia'] if caminho == 'negocio' else [])]; nv = sum(v for _, v in novos)
-    mao, mao_diz = _mao(p, caminho); op = opiniao(E, ouvinte, pid) if o else 0
+    mao, mao_diz = _mao(p, caminho); op = __import__('unica_gente').opina(E, ouvinte, pid, opiniao(E, ouvinte, pid)) if o else 0      # (a etapa 310, a parte 10) a cara de outro não leva a opinião da dele
     habs = []; hv = 0
     gf = _hab(p, 'fio_conversa'); fios = min(_fios(E, pid, estado.onde(E, pid)), H.num('fio_conversa', 'fios', gf)) if gf is not None else 0
     if fios: habs.append(f"o Fio da Conversa +{fios * H.FIO_MAIS}"); hv += fios * H.FIO_MAIS

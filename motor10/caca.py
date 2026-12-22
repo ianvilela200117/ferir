@@ -465,7 +465,7 @@ def _bloco_caca(E, pid, L):
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas do ermo
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo) + __import__('unica_gente').rastro(E, pid, alvo), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L)
@@ -561,6 +561,7 @@ def _bloco_coleta(E, pid, L):
     if sorte: q += 1
     if q > 0:
         ef = [['lugar', ermo, 'coleta.' + bem, 'soma', -q], ['pessoa', pid, 'carga.' + bem, 'soma', q]] + (atributos.achou(E, tq) if sorte else [])
+        if tq == pid and t.get('classe'): ef += __import__('unica_gente').colheu(E, pid, bem, q)      # (a parte 10) o fresco de hoje
         if t.get('marca', {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', tq, 'marca.feito_coleta', 'poe', cat])
         estado.aplica(E, 'coletar', ef, onde=ermo, quem=list(dict.fromkeys([pid, tq])), texto=f"{t['nome']} tira {q} de {_bem(bem)} {_em(E, ermo)}" + (' (a sorte: 1 a mais)' if sorte else '') + (f", para {p['nome']}" if tq != pid else ''))
         L.append(f"  {t['nome'] + ' tirou' if tq != pid else 'Tirou'} {q} de {_bem(bem)}" + (' (a sorte: 1 a mais)' if sorte else '') + (f": fica com {p['nome']}." if tq != pid else '.'))
@@ -679,7 +680,7 @@ def fugir(E, pid, quebra=False):
     L += [f"{x} quebra {dons.nome_jura('corpo_pedra')}." for x in quebraram]
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
-            contra = fuga_contra(esp)
+            contra = fuga_contra(esp) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + __import__('povos').mod(p, 'fuga')      # (o Dia 310) e o povo: o pequenino foge bem; o anão, mal
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]

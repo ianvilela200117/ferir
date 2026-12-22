@@ -615,6 +615,7 @@ def _dispara(E, pid, sid, i, alvos, L, porque=''):
     ef = [['lugar', sid, 'armadilhas', 'poe', arms]] + _alarme_ef(E, mid, A.get('barulho', 0)); linhas = []; mortos = []
     rs = estado.sorte(E, f"masmorra|{sid}|armadilha|{i}")
     pega = _grupo(E, pid, d) if A['pega'] == 'todos' else alvos[:1] if A['pega'] == 'um' else []
+    if A['pega'] == 'um': pega = __import__('unica_gente').perigo(E, pid, a, pega, linhas)      # (a etapa 310, a parte 10) a Luva sem Mão
     for q in pega:
         F = ficha(estado.lutador(E, q)); qn = _pn(E, q)
         def esquiva(at, contra, q=q, qn=qn):
@@ -977,7 +978,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
     ch = _chave_de(E, g, chave_alvo)
     if como is None: como = 'chave' if ch else 'gazua' if estado_p == 'trancada' and mh.gazua_de(E, q) else 'grampo' if estado_p == 'trancada' else 'força' if estado_p == 'emperrada' else 'mão'
     if estado_p == 'fechada': como = 'mão'
-    if estado_p == 'emperrada' and como != 'força': sys.exit(f"{nome} está emperrada: só a força a abre (`masmorra.py abrir {alvo} força`)")
+    if estado_p == 'emperrada' and como != 'força' and not __import__('unica_gente').MANHA.get('barra'): sys.exit(f"{nome} está emperrada: só a força a abre (`masmorra.py abrir {alvo} força`)")
     if como == 'chave' and not ch: sys.exit(f"ninguém do grupo leva a chave d{'e' if alvo == 'guardado' else 'a porta'} ({nome})")
     if como == 'gazua' and not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não abre fechadura (é preciso luz, ou ver no escuro; arrombar, sim)")
     if como == 'gazua' and not mh.gazua_de(E, q): sys.exit(f"{_pn(E, q)} não leva gazua: com o grampo (a ponta da faca) a conta é um degrau abaixo do Comum (`masmorra.py abrir {alvo} grampo`), ou a força")

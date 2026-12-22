@@ -877,6 +877,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
         if peca['tipo'] != 'arma': sys.exit('a Sede é de arma: a obra com rancor é uma arma')
         reg['rancor'] = rancor
     ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
+    if lei and p.get('classe'): __import__('unica_gente').ouvido(E, pid, reg, ef)      # (a etapa 310, a parte 10) o Ferro Me Contou: o dado que já caiu vai com a obra
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou na obra de {peca['nome']}"])
     poupa = ' (o poupa-ferro poupou 1 de metal)' if mat != materia_de(peca) else ''; diz_molde = f'; o molde: {km}' if km else ''
     if reforca: diz_molde += f"; o REFORÇO de {E['itens']['itens'][reforca]['nome']} ({reforca})"
@@ -944,7 +945,7 @@ def _remata_valor(E, o):
     fx = c['fx']; prumo = fx['prumo']; lastro = bool(fx.get('lastro')); fagulha = bool(fx.get('fagulha')); tempera = fx['tempera']; km = o.get('molde')
     th = c['hab']['tempera']; so_teto = c['hab']['tempera_so_teto']                # (fase 2) a Têmpera Certa do dia (do Iniciante e do Aprendiz, só no teto); vale o maior com a da ferramenta
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas que mexem nos quatro dados param a obra com eles à vista
-    r = unica_oficio.dados(E, o, c, lambda: teste.rola_partes(E, f"forjar {_peca(peca)}", c['partes'], c['contra'], quem=pid, pena=c['pena'], dom=c['oculto']))
+    r = unica_oficio.dados(E, o, c, lambda: teste.rola_partes(E, f"forjar {_peca(peca)}", __import__('unica_gente').ouvidos(o, c['partes']), c['contra'], quem=pid, pena=c['pena'], dom=c['oculto']))
     uns, vintes, n19, n20 = (0, 0, 0, 0) if r.get('posto_a_mao') else le_dados([(x['parte'], x['dado']) for x in r['partes']])      # o dado posto à mão (só na prova): sem dado especial
     import dons                                             # (a parte 2, fase 3) o LAÇO DE NÚCLEO: a peça com o núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)
     laco = 1 if nid and 'laco_nucleo' in dons.feitos(p) and (L.get(nid) or {}).get('abatido') == pid else 0

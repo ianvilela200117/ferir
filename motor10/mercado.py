@@ -182,6 +182,7 @@ def refeicao(E, lid):
 def lote(E, lid, bem, n, compra=True):
     """a soma dos preços de n unidades, uma a uma. Cada unidade vale o preço com o estoque no MEIO do passo dela: por isso a ida e a volta passam pelos mesmos preços."""
     b = C.base(bem); a = alvo(E, lid, bem); s = E['lugares'][lid]['estoque'].get(bem, 0); sinal = -1 if compra else 1
+    if not compra and __import__('unica_gente').VENDA.get('sem_fartura'): return b * fator_de(a, s + 0.5) * int(n)      # (a etapa 310, a parte 10) o fresco, e o provado: o preço não cai a cada unidade desta venda
     return b * sum(fator_de(a, s + sinal * (k + 0.5)) for k in range(int(n)))
 
 

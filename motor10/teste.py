@@ -64,7 +64,7 @@ def rola_partes(E, o_que, partes, contra, quem=None, pena=0, dom=0):
     um = lambda seco: [secrets.randbelow(20) + 1] if seco else d20x()
     P = []
     for x in partes:
-        d = um(x.get('seco')); outro = um(x.get('seco')) if x.get('duas') else None
+        d = x.get('caiu') or um(x.get('seco')); outro = um(x.get('seco')) if x.get('duas') else None
         if outro is not None and sum(outro) > sum(d): d, outro = outro, d
         P.append(dict(parte=x['parte'], nome=x['nome'], dado=d, mais=x['soma'], soma=sum(d) + x['soma'], **({'outro': outro} if outro is not None else {}), **({'seco': True} if x.get('seco') else {})))
     total = sum(x['soma'] for x in P) + dom
