@@ -1,0 +1,12 @@
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 4 de coleta, 1 de volta.
+#1 Fenrir, tirar madeira Comum no Brejo do Ferro: 11 e 17, +6 de Força = 34 contra 20: PASSA
+  Tirou 2 de madeira Comum.
+#2 Fenrir, tirar madeira Comum no Brejo do Ferro: 14 e 1, +6 de Força = 21 contra 20: PASSA
+  Tirou 2 de madeira Comum.
+#3 Fenrir, tirar madeira Comum no Brejo do Ferro: 2 e 19, +6 de Força = 27 contra 20: PASSA
+  Tirou 2 de madeira Comum.
+#4 Fenrir, tirar madeira Comum no Brejo do Ferro: 11 e 20+13, +6 de Força, −2 do corpo = 48 contra 21: PASSA
+  Tirou 3 de madeira Comum (a sorte: 1 a mais).
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 9 de madeira Comum.
+No caminho: Fenrir está com sono.
+Dia 295, manhã (8h) · inverno · PV 126/126 · sem fome (fome 3) · com sono (sono 6) · no limite das forças (cansaço 10) · pena −2 em todo teste · fôlego máximo −3 · 78 de prata

@@ -1,33 +1,56 @@
-# RETOMAR · depois do turno 82
+# RETOMAR · depois do turno 83
 
-**Agora:** Dia 287, alvorada (4h) · inverno · Fenrir em Coval do Vento · PV 124/124 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 40 de prata
+**Agora:** Dia 296, manhã (8h) · inverno · Fenrir em Ribeira da Névoa · PV 126/126 · sem fome (fome 3) · sem sono (sono 1) · com forças (cansaço 0) · 75 de prata
 
-**O que houve no turno 82:** Turno 82 (Dias 285-287): Fenrir leva Branca a Coval do Vento, pagando o favor; um dia na bancada da vila e de guarda; a horda está quieta; a coleta no Souto das Águas é a pergunta
+**O que houve no turno 83:** Turno 83 (Dias 287-296): cinco dias na bancada de Coval do Vento; Branca diz que basta e Fenrir a leva de volta a Castro Real; segue a Ribeira da Névoa; a primeira coleta, 9 de madeira no Brejo do Ferro
 
-**Respondido:** O FAVOR DE BRANCA (devido desde o Dia 238, quando ela aceitou a forja da casa; ela cobra agora): ela quer ir a Coval do Vento tratar os feridos da horda que ataca de dia, e pede que Fenrir a leve e a guarde na estrada e lá (4 blocos, de assalto às vezes; a horda da toca está forte por lá) → aceita: leva Branca a Coval do Vento e fica até ela dizer que basta · A ORDEM DO NÍVEL (para o ponto não virar pergunta a cada subida; o ponto da forja vai a Força, Vigor ou Percepção, dentro da metade) → forja=Percepção
+**Respondido:** A COLETA (o seu pedido: pensar em coleta). Daqui, o Souto das Águas fica a 2 blocos (a borda da floresta): madeira Comum e erva Comum, com fartura. A sua mão de coleta é Leiga (0 blocos): cada bloco é um teste, perto de 8 em 10 passam (a madeira rende 2, a erva 1); a mão sobe com os blocos. No Souto andam goblins em fartura (bando de 2 a 4, de noite), javali, surucucu (veneno) e urso. Branca ainda não disse que basta. → fica na bancada da vila (12 de prata por dia) até Branca dizer que basta; a coleta fica para Ribeira (as Grutas do Vento e o Brejo do Ferro) · O QUE COLHER (se for ao Souto) → madeira Comum (2 por bloco que passa; a loja paga uns 1 por unidade)
 
 **Os fatos do turno** (do registro de eventos):
-- Dia 285, manhã: Fenrir deixa a ordem do par: forja=Percepção
-- Dia 285, a rotina: Fenrir come da própria carga
-- Dia 285, manhã: Fenrir sai de Castro Real pela estrada de Castro Real a Coval do Vento, com Branca
-- Dia 285, manhã: Fenrir anda na estrada de Castro Real a Coval do Vento
-- Dia 285, tarde: Fenrir anda na estrada de Castro Real a Coval do Vento (1 de 4 blocos)
-- Dia 285, tarde: Fenrir anda na estrada de Castro Real a Coval do Vento
-- Dia 285, entardecer: Fenrir anda na estrada de Castro Real a Coval do Vento (2 de 4 blocos)
-- Dia 285, entardecer: Fenrir anda na estrada de Castro Real a Coval do Vento
-- Dia 285, noite: Fenrir anda na estrada de Castro Real a Coval do Vento (3 de 4 blocos)
-- Dia 285, noite: Fenrir anda na estrada de Castro Real a Coval do Vento
-- Dia 286, madrugada: a missão m0088 sai do quadro
-- Dia 286, madrugada: Fenrir anda na estrada de Castro Real a Coval do Vento (4 de 4 blocos)
-- Dia 286, madrugada: Fenrir e Branca chegam a Coval do Vento
-- Dia 286, a rotina: Fenrir dorme (no chão) (× 3) · Fenrir come da própria carga (× 2) · Fenrir espera
-- Dia 286, manhã a tarde: Fenrir serve na bancada da oficina (oficial) (× 2)
-- Dia 287, a rotina: Fenrir dorme (no chão)
-- Dia 287, alvorada: Branca lembra: Fenrir pagou o favor: trouxe-a a Coval do Vento e ficou de guarda enquanto ela tratava os feridos da horda
+- (ficaram de fora 19 fatos mais antigos, do Dia 287 ao Dia 292: o registro inteiro do turno sai com `python3 estado.py eventos 748`)
+- Dia 292, tarde: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 292, entardecer: Fenrir anda na estrada de Castro Real a Coval do Vento (2 de 4 blocos)
+- Dia 292, entardecer: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 292, noite: Fenrir anda na estrada de Castro Real a Coval do Vento (3 de 4 blocos)
+- Dia 292, noite: Fenrir anda na estrada de Castro Real a Coval do Vento
+- Dia 293, madrugada: Fenrir anda na estrada de Castro Real a Coval do Vento (4 de 4 blocos)
+- Dia 293, madrugada: Fenrir e Branca chegam a Castro Real
+- Dia 293, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir come em Castro Real
+- Dia 293, manhã: Fenrir sai de Castro Real pela estrada de Ribeira da Névoa a Castro Real
+- Dia 293, manhã: Fenrir anda na estrada de Ribeira da Névoa a Castro Real
+- Dia 293, tarde: Fenrir anda na estrada de Ribeira da Névoa a Castro Real (1 de 4 blocos)
+- Dia 293, tarde: Fenrir anda na estrada de Ribeira da Névoa a Castro Real
+- Dia 293, entardecer: Fenrir anda na estrada de Ribeira da Névoa a Castro Real (2 de 4 blocos)
+- Dia 293, entardecer: Fenrir anda na estrada de Ribeira da Névoa a Castro Real
+- Dia 293, noite: Fenrir anda na estrada de Ribeira da Névoa a Castro Real (3 de 4 blocos)
+- Dia 293, noite: Fenrir anda na estrada de Ribeira da Névoa a Castro Real
+- Dia 294, madrugada: Fenrir anda na estrada de Ribeira da Névoa a Castro Real (4 de 4 blocos)
+- Dia 294, madrugada: Fenrir chega a Ribeira da Névoa
+- Dia 294, a rotina: Fenrir paga a cama · Fenrir dorme (na cama) (× 2) · Fenrir come em Ribeira da Névoa
+- Dia 294, manhã: Fenrir sai para tirar madeira Comum no Brejo do Ferro
+- Dia 294, manhã: Fenrir vai ao ermo (o Brejo do Ferro)
+- Dia 294, tarde: Fenrir tira madeira no Brejo do Ferro
+- Dia 294, entardecer: Fenrir tira 2 de madeira Comum no Brejo do Ferro
+- Dia 294, entardecer: Fenrir tira madeira no Brejo do Ferro
+- Dia 294, noite: Fenrir tira 2 de madeira Comum no Brejo do Ferro
+- Dia 294, noite: Fenrir tira madeira no Brejo do Ferro
+- Dia 295, madrugada: Simão escolhe o efeito de machado Comum: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))
+- Dia 295, madrugada: Simão escolhe o efeito de machado Comum: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))
+- Dia 295, madrugada: Tomé escolhe o efeito de adaga Comum: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))
+- Dia 295, madrugada: Tomé escolhe o efeito de adaga Comum: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito do gume (dano, crítico, sangue))
+- Dia 295, madrugada: Jorarado escolhe o efeito de lança Comum: Segundo Golpe: 1 vez(es) por luta, o golpe que acerta dá outro, de graça (o jeito da guarda (defesa, firmeza, aparar))
+- Dia 295, madrugada: Jorarado escolhe o efeito de lança Comum: Crítico: o crítico é 20/9 (a face alta / o mínimo do outro dado) (o jeito da guarda (defesa, firmeza, aparar))
+- Dia 295, madrugada: Fenrir tira 2 de madeira Comum no Brejo do Ferro
+- Dia 295, madrugada: Fenrir tira madeira no Brejo do Ferro
+- Dia 295, alvorada: Fenrir tira 3 de madeira Comum no Brejo do Ferro (a sorte: 1 a mais)
+- Dia 295, alvorada: Fenrir volta do ermo
+- Dia 295, a rotina: Fenrir come em Ribeira da Névoa · Fenrir paga a cama · Fenrir dorme (na cama) (× 4)
+- Dia 296, madrugada: a missão m0091 sai do quadro
+- Dia 296, a rotina: Fenrir dorme (na cama) · Fenrir espera
 
 ## PERGUNTAS ABERTAS
-1. A COLETA (o seu pedido: pensar em coleta). Daqui, o Souto das Águas fica a 2 blocos (a borda da floresta): madeira Comum e erva Comum, com fartura. A sua mão de coleta é Leiga (0 blocos): cada bloco é um teste, perto de 8 em 10 passam (a madeira rende 2, a erva 1); a mão sobe com os blocos. No Souto andam goblins em fartura (bando de 2 a 4, de noite), javali, surucucu (veneno) e urso. Branca ainda não disse que basta.  **a)** vai ao Souto com Branca, de dia (ela colhe erva para os remédios; dois juntos), 4 blocos de coleta por saída, e volta à vila para dormir · **b)** vai sozinho, de dia; Branca fica tratando na vila, com Dulce · **c)** fica na bancada da vila (12 de prata por dia) até Branca dizer que basta; a coleta fica para Ribeira (as Grutas do Vento e o Brejo do Ferro)
-2. O QUE COLHER (se for ao Souto)  **a)** madeira Comum (2 por bloco que passa; a loja paga uns 1 por unidade) · **b)** erva Comum (1 por bloco; Branca usa para remédio, e a runa de ofício numa ferramenta Comum pede 2 de erva da categoria dela) · **c)** metade de cada
+1. O RITMO EM RIBEIRA (Dia 296, 75 de prata, 9 de madeira). A saída longa (4 blocos de coleta) emendou o dia e a noite: Fenrir voltou no limite das forças. A coleta é Leiga, 4 de 40 blocos para a mão de Iniciante, que abre o metal Incomum das Grutas e a erva Incomum do Brejo (o metal Incomum vale uns 18 aqui). Cada dia tem uns 4 blocos de trabalho, mais o sono. A forja de cidade paga 6 o bloco (2 por dia); as runas, 3 o bloco.  **a)** coleta todo dia: ida, 2 blocos de coleta e volta (uns 4 de madeira por dia; Iniciante em uns 18 dias; quase nada de prata entra) · **b)** alterna: um dia de coleta, um dia de forja paga e runas (Iniciante em uns 36 dias; uns 4 limpos a cada 2 dias) · **c)** as runas e a forja (2 de runas pagos e 1 de forja), e a coleta só num dia por semana
+2. A MADEIRA (9 de madeira Comum na carga; a loja daqui paga 10 de prata pelas 9)  **a)** vende o que colher, a cada volta · **b)** guarda para as obras (o cabo do martelo, a haste, a besta)
 
 ## SÓ O MESTRE
-- Turno 82 (Dias 285-287): 1a (o favor de Branca: escoltá-la a Coval do Vento e ficar até ela dizer basta), 2a (nivel.py par forja=Percepção). 'Pensar em coleta' (o jogador, junto do código): virou a pergunta 1. Estrada Castro Real a Coval sem encontro (chegam 286 0h); Coval: pop 122, guarda 2, sem cama, bancada +0 (jornal 12). Dia 286: jornal 2, 1 bloco de guarda. A horda f17 (passo 4, força 5, dono covil:souto_das_aguas, a toca dos goblins no Souto das Águas, a 2 blocos: a coleta lá é ao lado da toca). Nenhum ataque nos dias 286-287. Branca nível 28 (Prodígio em forja, Lerdo em coleta: SÓ O MESTRE). Quando ela diz basta: o Mestre decide pela frente (se a horda passar ao 5, a estrada fecha). O talento 'Jeitoso em coleta' de Fenrir está escondido: não dizer. Dia 287, 4h, 40 de prata, 4 de comida.
+- Turno 83 (Dias 287-296): 1c (bancada em Coval até Branca dizer basta; a coleta fica para Ribeira), 2a (madeira). O condutor: saidas/rotina_t83_condutor.py.txt (log t83_dias.txt): 287-291 jornal 2 e 1 bloco de guarda; sem ataque (f17 parado no passo 4; o bando roubou 48 de comida de Penha das Rosas no 288). Branca colheu erva sozinha no Souto no 288 (querer do mundo). O Mestre: Branca diz basta no 292 (seis dias, os feridos tratados, a horda quieta). Fenrir a leva de volta a Castro Real (chega 293 0h) e segue a Ribeira (chega 294 0h; +10 exp). Dia 294: a coleta de madeira no Brejo do Ferro, blocos=4: 4 passam, 9 de madeira (o último com 20); volta 295 8h no limite (6 blocos seguidos): o condutor da coleta deve usar blocos=2. Dia 296, 8h, 75 de prata. A madeira do Brejo é Comum; a coleta Leiga: 4 de 40 blocos.

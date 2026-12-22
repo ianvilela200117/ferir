@@ -1,29 +1,28 @@
 {
- "n": 83,
+ "n": 84,
  "aberto": {
-  "dia": 287,
-  "bloco": 1
+  "dia": 296,
+  "bloco": 2
  },
- "evento0": 22645,
+ "evento0": 23393,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A COLETA (o seu pedido: pensar em coleta). Daqui, o Souto das Águas fica a 2 blocos (a borda da floresta): madeira Comum e erva Comum, com fartura. A sua mão de coleta é Leiga (0 blocos): cada bloco é um teste, perto de 8 em 10 passam (a madeira rende 2, a erva 1); a mão sobe com os blocos. No Souto andam goblins em fartura (bando de 2 a 4, de noite), javali, surucucu (veneno) e urso. Branca ainda não disse que basta.",
+   "texto": "O RITMO EM RIBEIRA (Dia 296, 75 de prata, 9 de madeira). A saída longa (4 blocos de coleta) emendou o dia e a noite: Fenrir voltou no limite das forças. A coleta é Leiga, 4 de 40 blocos para a mão de Iniciante, que abre o metal Incomum das Grutas e a erva Incomum do Brejo (o metal Incomum vale uns 18 aqui). Cada dia tem uns 4 blocos de trabalho, mais o sono. A forja de cidade paga 6 o bloco (2 por dia); as runas, 3 o bloco.",
    "opcoes": {
-    "a": "vai ao Souto com Branca, de dia (ela colhe erva para os remédios; dois juntos), 4 blocos de coleta por saída, e volta à vila para dormir",
-    "b": "vai sozinho, de dia; Branca fica tratando na vila, com Dulce",
-    "c": "fica na bancada da vila (12 de prata por dia) até Branca dizer que basta; a coleta fica para Ribeira (as Grutas do Vento e o Brejo do Ferro)"
+    "a": "coleta todo dia: ida, 2 blocos de coleta e volta (uns 4 de madeira por dia; Iniciante em uns 18 dias; quase nada de prata entra)",
+    "b": "alterna: um dia de coleta, um dia de forja paga e runas (Iniciante em uns 36 dias; uns 4 limpos a cada 2 dias)",
+    "c": "as runas e a forja (2 de runas pagos e 1 de forja), e a coleta só num dia por semana"
    }
   },
   {
    "n": 2,
-   "texto": "O QUE COLHER (se for ao Souto)",
+   "texto": "A MADEIRA (9 de madeira Comum na carga; a loja daqui paga 10 de prata pelas 9)",
    "opcoes": {
-    "a": "madeira Comum (2 por bloco que passa; a loja paga uns 1 por unidade)",
-    "b": "erva Comum (1 por bloco; Branca usa para remédio, e a runa de ofício numa ferramenta Comum pede 2 de erva da categoria dela)",
-    "c": "metade de cada"
+    "a": "vende o que colher, a cada volta",
+    "b": "guarda para as obras (o cabo do martelo, a haste, a besta)"
    }
   }
  ],
