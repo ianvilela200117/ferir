@@ -1400,7 +1400,7 @@ def _alvo_nao(S, f, e, k, pede, n):
 
 def _nao(S, f, k, n, als, casa, como=None):
     """por que a única não pode agora, antes de qualquer dado (None: pode; LONGE: o alvo está fora do alcance, e há como ir até ele)"""
-    quem, alc, jeito, pede = FEITIO[k]; w = L.arma_de(S, f); nm = _nm(k)
+    quem, alc, jeito, pede = FEITIO[k]; w = f['arma'] if k == 'onde_a_seta_cai' and not f['sem_arma'] else L.arma_de(S, f); nm = _nm(k)      # (a seta que ele solta no vazio sai mesmo com o inimigo colado: é para isso que ela serve)
     m = _pode(S, f, k, n, als[0] if als else None) or _falta(S, f, n)
     if m: return m if m.startswith((nm, f['nome'])) else f'{nm}: {m}'
     m = _mao_nao(S, f, pede, w)
@@ -2412,10 +2412,12 @@ def _pede_corda(S, f, n, als, casa, como):
 
 @_faz('onde_a_seta_cai')
 def _cai_ali(S, f, k, n, quando, casa=None, **x):
-    """ele está onde a flecha caiu, sem passar pelo meio; o golpe seguinte entra melhor (na Plena, leva um colado)"""
-    _anuncia(S, f, k, [], f' na casa {casa}'); g = next((g for g in L.de_pe(S, f['lado']) if g is not f and _colado(g, f)), None) if n.get('leva_aliado') else None; f['x'] = casa; f['agarrado'] = None if n['sem_golpe_livre'] else f.get('agarrado'); _prox(S, f, k, dict(acerto=n['acerto_depois']), None, 1, 2)
+    """ele está onde a flecha caiu, sem passar pelo meio; quem o seguia perde o passo (a Defesa) e o golpe seguinte dele entra melhor (na Plena, leva um colado)"""
+    _anuncia(S, f, k, [], f' na casa {casa}'); g = next((g for g in L.de_pe(S, f['lado']) if g is not f and _colado(g, f)), None) if n.get('leva_aliado') else None; f['x'] = casa; f['agarrado'] = None if n['sem_golpe_livre'] else f.get('agarrado'); _prox(S, f, k, dict(acerto=n['acerto_depois']), None, 1, 2); _poe(S, f, k, f, n['turnos'] + 1, dict(defesa=n['defesa']))      # (quem o tinha na mira ainda olha para onde ele estava)
     if g: g['x'] = casa; L.diz(S, f"    {g['nome']} vai junto")
     pisa(S, f)
+    e = _melhor(f, [e for e, _ in L.alvos(S, f, f['arma'], cerco=False)]) if f['estado'] == 'pe' and not S['fim'] and f['recarga'] <= 0 and L.arma_de(S, f)['distancia'] else None
+    if e: L.diz(S, '    e já tem outra na corda'); _bate(S, f, e, k, {}, n['golpe_livre'], _nm(k))
 
 
 @_faz('sino_no_ar')
@@ -3340,7 +3342,7 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'venham_todos': lambda S, f, n, es, al, ali, p: _SI if f['pv'] > f['pvmax'] * 0.6 and ali and sum(L.dist(f, e) <= n['casas'] for e in es) >= 2 else None,
     'eu_jurei': lambda S, f, n, es, al, ali, p: ([], None, 'recuo') if p <= 2 else None,
     'gume_que_bebe': lambda S, f, n, es, al, ali, p: _SI if al else None,
-    'onde_a_seta_cai': lambda S, f, n, es, al, ali, p: ([], f['x'] - L.frente(f) * min(n['casas'], 3), None) if p <= 2 and L.arma_de(S, f)['distancia'] else None,
+    'onde_a_seta_cai': lambda S, f, n, es, al, ali, p: ([], f['x'] - L.frente(f) * min(n['casas'], 4), None) if p <= 1 and f['arma']['distancia'] else None,
     'capim_alto': lambda S, f, n, es, al, ali, p: _SI if any(L.arma_de(S, e)['distancia'] for e in es) else None,
     'corta_corda': lambda S, f, n, es, al, ali, p: next((([e], None, 'arco' if L.arma_de(S, e)['distancia'] else 'escudo') for e in al if L.arma_de(S, e)['distancia'] and e['recarga'] <= 0 or e.get('escudo') and not _st(S, e, 'sem_escudo')), None),
     'tombar_tronco': lambda S, f, n, es, al, ali, p: _SI if sum(0 < (e['x'] - f['x']) * L.frente(f) <= n['linha'] for e in es) >= 2 and not any(0 < (g['x'] - f['x']) * L.frente(f) <= n['linha'] for g in ali) else None,

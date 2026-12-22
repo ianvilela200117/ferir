@@ -12,7 +12,7 @@ muda.
 (A PARTE 2, FASE 3) O DOM NA CONTA: o dom raro de luta, os dons de feito e as juras medidos no duelo de iguais (tabelas_dons.DOM_PONTOS*) entram do mesmo jeito, por cima da curva
 (o Peso da Mão só com uma técnica de dano; a Mão que Fez só com a arma da própria forja). Os casos do `afina` e do `confere` não têm dom: a meta 8 não muda.
 (A ETAPA 310, A PARTE 10) AS ÚNICAS NA CONTA: a habilidade única de luta entra do mesmo jeito, por cima da curva, com os pontos que o banco mediu para ela na cena que lhe serve
-(dados/unicas/medida_luta.json, o provas_unicas_luta.py), a UNICA_PESO deles (a luta do mundo não é sempre a cena dela). Quem não tem única: a conta de sempre.
+(dados/medida_unicas.json, o provas_unicas_luta.py), a UNICA_PESO deles (a luta do mundo não é sempre a cena dela). Quem não tem única: a conta de sempre.
 """
 import json, math, os, random, sys
 import tabelas as T
@@ -52,7 +52,7 @@ def _unica(f):
     """(a parte 10) os pontos das únicas de luta que ele traz, no degrau de cada uma (a Firmada, o meio entre a entrada e a Plena), somados, até 40"""
     global _MEDIDA
     if _MEDIDA is None:
-        try: _MEDIDA = json.load(open(os.path.join(AQUI, 'dados', 'unicas', 'medida_luta.json'), encoding='utf-8'))
+        try: _MEDIDA = json.load(open(os.path.join(AQUI, 'dados', 'medida_unicas.json'), encoding='utf-8'))
         except (OSError, ValueError): _MEDIDA = {}
     out = 0.0
     for k, u in f['unicas'].items():

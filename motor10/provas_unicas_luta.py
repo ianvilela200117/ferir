@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """O BANCO DAS ÚNICAS NA LUTA (a etapa 310, a parte 10): a cena que serve a cada única, e o que ela vale nela, em pontos de vitória contra a mesma pessoa sem ela.
     python3 provas_unicas_luta.py mede N [CHAVE,CHAVE|Comum|luta] [saida.json]      as faixas, uma linha por única (N lutas por casa)
-    python3 provas_unicas_luta.py guarda N [CHAVE,CHAVE|Comum|luta]                 mede e grava em dados/unicas/medida_luta.json (a LU2 e a conta rápida leem dela; rodar depois de mudar número ou cena)
+    python3 provas_unicas_luta.py guarda N [CHAVE,CHAVE|Comum|luta]                 mede e grava em dados/medida_unicas.json (a LU2 e a conta rápida leem dela; rodar depois de mudar número ou cena)
     python3 provas_unicas_luta.py uma CHAVE GRAU [SEMENTE]                          uma luta na cena dela, narrada
 As provas (LU1 a LU3) moram no provas_unicas.py, que chama este."""
 import copy, json, os, random, re, sys
@@ -62,12 +62,12 @@ CENA = {
     'nome_no_caderno': dict(TRES, eu='mago:pacto'), 'pele_emprestada': dict(TRES, eu='espada', ermo=['lobo', 'urso', 'javali']), 'fumo_na_ponta': dict(carga=1), 'fel_no_vento': dict(TRES, carga=1), 'cara_ou_corte': dict(prata=99), 'mao_goela': dict(eu='solta', deles=['mago:arcano']), 'escama_solta': dict(deles=['bicho:pantera']), 'golpe_orcs': dict(TRES, povo='orc'), 'golpe_cerco': QUATRO,
     'vale_cinco': QUATRO, 'venham_todos': dict(TRES), 'golpe_ponte': dict(meus=['arco', 'arco'], deles=['espada', 'espada', 'espada'], inicio='longe'), 'tombar_tronco': QUATRO, 'medo_para': dict(deles=['bicho:múmia']), 'nome_temido': dict(TRES), 'modo_rubro': dict(eu='mago:pacto'),
     'golpe_rito': dict(eu='espada'), 'pele_brasa': dict(sanha=1), 'troco': dict(), 'eco': dict(), 'grilhao': dict(TRES), 'toma_ferro': TRES, 'faca_no_rim': TRES, 'pancada_na_nuca': TRES, 'junta_no_lugar': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=1), 'guarda_do_caido': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1), 'talho_despedida': dict(TRES, eu='espada:arco'),
-    'ferida_repartida': TRES, 'ferro_partido': dict(), 'peca_mao': dict(), 'golpe_mestre': dict(), 'seta_de_arreio': TRES, 'seta_sem_ponta': TRES, 'ramo_cravado': dict(TRES), 'nome_na_seta': TRES, 'tres_pontas': TRES, 'seta_rancorosa': TRES, 'onde_a_seta_cai': dict(TRES, deles=['espada', 'espada', 'arco']), 'nao_treme': TRES,
+    'ferida_repartida': TRES, 'ferro_partido': dict(), 'peca_mao': dict(), 'golpe_mestre': dict(), 'seta_de_arreio': TRES, 'seta_sem_ponta': TRES, 'ramo_cravado': dict(TRES), 'nome_na_seta': TRES, 'tres_pontas': TRES, 'seta_rancorosa': TRES, 'onde_a_seta_cai': dict(deles=['espada']), 'nao_treme': TRES,
     'morte_solta': dict(TRES), 'minha_conta': dict(eu='lança', meus=['espada', 'espada'], deles=['espada', 'espada', 'arco']), 'quantos_faltam': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1, viu_cair=1), 'acerto_de_contas': dict(TRES), 'osso_por_osso': dict(), 'corte_penitencia': dict(), 'ninguem_recua': TRES, 'pendao': TRES, 'formar': TRES, 'de_pe': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=2),
     'chama_reino': TRES, 'chama_voto': TRES, 'fogo_todos': TRES, 'chama_morta': TRES, 'cuspir_brasa': dict(TRES), 'apaga_luz': dict(), 'golpe_torneio': dict(), 'eu_jurei': dict(), 'ja_morri': dict(), 'chao_devolve': dict(deles=['lança'], hab_deles=dict(rasteira=4)), 'licao_virada': dict(unica_deles='corta_fivela'), 'rente_a_orelha': dict(TRES),
     'fio_ultima_hora': dict(), 'roupa_de_espinho': dict(), 'ponta_garganta': dict(), 'casaco_vazio': dict(),
     'resiste_cabeca': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'ps_peso_ombro': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'vigilia_brasa': dict(tempo=['escuro'], deles=['martelo'], deles_fx=dict(aturdir=2)), 'firmeza_mestre': dict(deles=['martelo'], deles_fx=dict(aturdir=2)),
-    'resiste_pernas': dict(deles=['martelo'], unica_deles='baque_de_volta'), 'resiste_sangue': dict(unica_deles='ferro_partido'), 'resiste_animo': dict(deles=['bicho:múmia']), 'resiste_exposto': dict(deles_fx=dict(expoe=True)), 'resiste_mana': dict(deles=['mago:verde']), 'resiste_veneno': dict(deles=['bicho:surucucu']),
+    'resiste_pernas': dict(deles=['martelo'], unica_deles='baque_de_volta'), 'resiste_sangue': dict(unica_deles='ferro_partido'), 'resiste_animo': dict(deles=['bicho:múmia']), 'resiste_exposto': dict(deles_fx=dict(expoe=True)), 'resiste_mana': dict(deles=['mago:verde']), 'resiste_veneno': dict(deles=['bicho:surucucu'] * 4),
     'resiste_fogo': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'couro_fervido': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'bolso_falso': dict(carga=1), 'cheiro_do_bando': dict(deles=['bicho:pantera']), 'encomenda_rei': dict(soldado=1), 'lua_costas': dict(tempo=['escuro']), 'mao_casa': dict(TRES, eu='mago:fé'),
     'ps_trad_mana': dict(eu='mago:arcano'), 'marca_ser': dict(marcado='Outro1'), 'molde': dict(obra=1), 'mortos_falam': dict(deles=['bicho:múmia']), 'pedra_conta': dict(QUATRO, lugar=dict(largura=2)), 'porta_minha': dict(TRES, lugar=dict(largura=2)), 'pe_mato': dict(eu='arco', deles=['espada'], ermo=['lobo'], inicio='colado'), 'gotas': dict(TRES, eu='mago:pacto', gotas='guarda', eu_sangro=1),
     'isca_no_frasco': dict(deles=['bicho:pantera'], carga=1), 'refrao': dict(eu='mago:arcano'), 'corpo_frente': dict(TRES, guarda=1), 'copo_batizado': dict(carga=1), 'oleo_do_altar': dict(TRES, deles=['bicho:múmia'] * 2, carga=1), 'tempera_azeda': dict(carga=1), 'verniz_de_runa': dict(carga=1)}
@@ -179,7 +179,7 @@ def mede(n, q='luta', saida=None, fila=2):
 
 
 # ---------- AS PROVAS (LU1 a LU3; o provas_unicas.py as chama) ----------
-MEDIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dados', 'unicas', 'medida_luta.json')      # a medida guardada: {k: {n: lutas por casa, sig: a assinatura dos números, p: [entrada, plena]}}
+MEDIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dados', 'medida_unicas.json')      # a medida guardada: {k: {n: lutas por casa, sig: a assinatura dos números, p: [entrada, plena]}}
 
 
 def assina(k):
@@ -301,7 +301,7 @@ def lu2(n):
     for k in am:                                                # a amostra: a medida guardada é a de hoje
         c = cena(k); s = vitoria(c, None, 0, 2 * n, 77)[0]; x = vitoria(c, k, 2, n, 77)[0] - s
         if abs(x - G[k]['p'][1]) > 3.2 * er: longe.append(f"{k}: {x:+.1f}, a guardada {G[k]['p'][1]:+.1f}")
-    return [('LU2 AS FAIXAS (a tarefa a chamou CU5): cada única de luta, na cena que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da ESCADA da raridade, a Plena até o teto (a medida guardada em dados/unicas/medida_luta.json, com a assinatura dos números; e uma amostra medida agora)',
+    return [('LU2 AS FAIXAS (a tarefa a chamou CU5): cada única de luta, na cena que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da ESCADA da raridade, a Plena até o teto (a medida guardada em dados/medida_unicas.json, com a assinatura dos números; e uma amostra medida agora)',
              f"{len(ks)} medidas ({min((G[k]['n'] for k in ks if k in G), default=0)} lutas por casa, no mínimo); fora da faixa: {len(fora)}{': ' + '; '.join(fora[:10]) if fora else ''}; sem medida: {len(sem)}; medida velha: {len(velha)}{' (' + ', '.join(velha[:6]) + ')' if velha else ''}; a amostra de hoje: {len(am) - len(longe)} de {len(am)} a até 3 erros{': ' + '; '.join(longe) if longe else ''}",
              not (sem or velha or fora or longe))]
 
