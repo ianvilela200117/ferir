@@ -255,14 +255,15 @@ def _mina(n):
         pagou += E['gente']['cac1']['moedas'] - antes
     m4 = mundo(); passos.append(('a venda', m4 - m3, m4 == m3))
     estado.aplica(E, 'mestre', [['item', 'nasce', item('armadura', 3, 'a malha Épica do tesouro', material='malha', dono='cac2')]], texto='a peça Épica de um tesouro de adulto')
-    epica = [it['id'] for it in E['itens']['itens'].values() if it['nome'] == 'a malha Épica do tesouro'][0]; caixa1 = mercado.caixa(E, 'vila')
+    epica = [it['id'] for it in E['itens']['itens'].values() if it['nome'] == 'a malha Épica do tesouro'][0]; caixa1 = mercado.caixa(E, 'vila'); ocupado = mercado.balcao(E, 'vila')
+    if ocupado: estado.aplica(E, 'mestre', [['lugar', 'vila', 'balcao', 'poe', None]], texto='o balcão livre de novo: a prova é a da caixa (a etapa do Dia 310: com o balcão ocupado a loja pagaria menos, e a caixa daria)')
     try: quieto(mercado.vender_peca, E, 'cac2', epica); epica_recusada = False
     except SystemExit: epica_recusada = True
     out.append(('MI1 A PRATA DO MUNDO: pôr o dragão (o tesouro conta uma vez, no gera), um ano da vida dele, a luta, o tesouro levado e a venda: a mesma antes e depois de cada passo',
                 ' · '.join(f'{t}: {dx:+d}' for t, dx, _ in passos), all(ok for _, _, ok in passos)))
     cai = len(precos) >= 2 and all(a >= b for a, b in zip(precos, precos[1:])) and precos[-1] < precos[0]
     out.append(('MI2 O CORPO E O TESOURO DO JOVEM VENDIDOS EM PEDRA RASA: a loja paga até a caixa dela; o preço da matéria Rara cai a cada venda; a peça que a caixa não paga é recusada',
-                f"a loja pagou {pagou} (a caixa: {caixa0} → {caixa1}); o couro Raro, peça a peça: {', '.join(map(str, precos))}; a malha Épica (a caixa não a paga): recusada {sn(epica_recusada)}"
+                f"a loja pagou {pagou} (a caixa: {caixa0} → {caixa1}); o couro Raro, peça a peça: {', '.join(map(str, precos))}; o balcão ficou com {ocupado} lugares ocupados; a malha Épica, com o balcão livre de novo (a caixa não a paga): recusada {sn(epica_recusada)}"
                 + (f"; recusas no caminho: {'; '.join(recusas[:2])}" if recusas else ''), pagou <= caixa0 and cai and epica_recusada))
     # o dragão morto não volta
     _ano(E, M.ANO); tes2 = dragoes._prata(E, cov)
