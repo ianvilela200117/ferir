@@ -1,0 +1,34 @@
+OS POVOS (o povo muda os atributos, com a soma igual, e dá os traços; só o humano tem a segunda inclinação):
+  a) humano: a medida de todos: nada a mais, nada a menos
+  b) anão: duro, teimoso e de vista curta; vê na penumbra das minas, e o veneno o pega pela metade
+  c) elfo: leve e de olho longo, frágil de corpo e de pouca paciência; vê na penumbra
+  d) meio-orc: forte e de sangue quente; vê na penumbra, como o pai orc
+  e) pequenino: miúdo, rijo e sem medo: o pavor pega pouco nele, e anda sem ser ouvido
+  f) gnomo: miúdo, curioso e de mão fina; vê na penumbra, e o mecanismo não tem segredo para ele
+
+OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva):
+  a) da casa dos Matos, Eulália (ferreiro) em Várzea Brava — cresceu na forja da família; tem a mão de Iniciante no martelo e na forja · leva: martelo Comum, couro Comum, 30 de prata, 4 de metal Comum, 2 de madeira Comum
+  b) da casa dos Valente, Oselino (caçador) em Ponte da Cruz; parentes vivos: Jordão — cresceu no mato com a família de caçadores; tem a mão de Iniciante no rastro e no arco · leva: arco Comum, adaga Comum, couro Comum, 20 de prata, 3 de comida
+  c) da casa dos Amado, Crispim (guarda) em Várzea da Névoa — cresceu na casa da guarda; tem a mão de Iniciante na espada · leva: espada Comum, escudo Comum, malha Comum, 30 de prata
+  d) da casa dos Pardo, Fausto (mercador) em Vale do Corvo — cresceu atrás do balcão da casa de comércio; tem a mão de Iniciante no comércio e na adaga · leva: adaga Comum, couro Comum, 120 de prata, 4 de pano
+  e) criado no santuário por Fábio (sacerdote) em Vale do Corvo — deixado no santuário quando criança, e criado lá; tem a mão de Iniciante na cura e na maça, e sabe a luz · leva: maça Comum, couro Comum, 10 de prata, 3 de erva Comum
+  f) da casa dos Astolan, Valada (senhor) em Pedra Verde — da casa nobre que manda no lugar; tem a mão de Iniciante na espada, a espada da família e inimigos que nunca viu · leva: espada Incomum, escudo Comum, malha Comum, 80 de prata
+
+A INCLINAÇÃO (o caminho em que o dado do talento rola duas vezes e vale o melhor):
+  a) fio: as armas de fio (adaga, espada, machado, montante)
+  b) haste: as armas de haste (lança, alabarda)
+  c) peso: as armas de peso (maça, martelo, malho)
+  d) tiro: o arco e a besta
+  e) forja: a forja
+  f) couro: o couro
+  g) caça: a caça
+  h) coleta: a coleta
+  i) comércio: o comércio
+  j) cura: a cura
+  k) alquimia: a alquimia
+  l) encanto: o encanto
+  m) manha: a manha (andar escondido, escutar, achar e desarmar armadilha, abrir fechadura)
+  n) arcano: o arcano
+  o) fé: a fé
+  p) verde: o verde
+  q) pacto: o pacto

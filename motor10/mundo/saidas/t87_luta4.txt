@@ -1,0 +1,26 @@
+  ratazana 4 golpeia Fenrir mirando a fresta: 9,5 contra 22, erra
+  ratazana 4 golpeia Fenrir mirando a fresta: 39,5 contra 22, CRÍTICO, tronco: 55 (0/126)
+    ▼ Fenrir CAI
+  ☠ Fenrir não resiste aos ferimentos
+
+RODADA 4 · tempo limpo
+A CASA:
+  Fenrir                 MORREU   PV    0/126  fôlego  0/10 casa   0 · feridas: braços, tronco
+O OUTRO LADO:
+  ratazana 1             MORREU   PV    0/42   fôlego  5/9  casa   1 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  3/9  casa   1 · bicho pequeno
+  ratazana 3             fugiu    PV   22/42   fôlego  2/9  casa   1 · feridas: tronco · bicho pequeno
+  ratazana 4             de pé    PV   42/42   fôlego  2/9  casa   1 · bicho pequeno
+  ratazana 5             fugiu    PV   42/42   fôlego  4/9  casa   1 · bicho pequeno
+PAROU PORQUE: Fenrir caiu
+
+FIM: o outro lado fica com o campo, em 4 rodadas · morreram: Fenrir, ratazana 1 · fugiram: ratazana 3, ratazana 5 · feridas: Fenrir (braços e tronco); ratazana 3 (tronco)
+A LUTA VOLTOU AO ESTADO:
+  Fenrir: MORREU, 2 feridas novas
+
+A ratazana morreu: sai da contagem no Brejo do Ferro.
+2 ratazanas fugiram: seguem no ermo.
+A casa não ficou com o campo: a carcaça ficou no mato.
+Fenrir morreu no Brejo do Ferro: o que levava fica lá, com o corpo (as peças, soltas; a carga e a prata, no chão).
+Fenrir morreu no Brejo do Ferro. A saída acaba aqui.
+Dia 310, noite (20h) · inverno · Fenrir morreu no Dia 310, no Brejo do Ferro

@@ -22726,15 +22726,28 @@
    "encanto": 26,
    "coleta": 26
   },
-  "moedas": 66,
+  "moedas": 0,
   "corpo": {
    "fome": 1,
    "sono": 3,
    "cansaco": 7
   },
-  "pv": 120,
-  "feridas": [],
-  "estado": "vivo",
+  "pv": 0,
+  "feridas": [
+   {
+    "parte": "braços",
+    "grave": false,
+    "dia": 310,
+    "repouso": 0
+   },
+   {
+    "parte": "tronco",
+    "grave": false,
+    "dia": 310,
+    "repouso": 0
+   }
+  ],
+  "estado": "morto",
   "marca": {
    "prep_receita": 2,
    "talento_base": {
@@ -22851,32 +22864,7 @@
    "ordem_par": {
     "forja": "Percepção"
    },
-   "caca": {
-    "ermo": "brejo_do_ferro",
-    "casa": "ribeira_da_nevoa",
-    "quer": "coleta",
-    "alvo": "madeira:0",
-    "restam": 0,
-    "com": [],
-    "dia": 310,
-    "fase": "luta",
-    "encontro": {
-     "especie": "ratazana",
-     "n": 5,
-     "viu": "bicho",
-     "margem": 0,
-     "escuro": false,
-     "investe": true,
-     "persegue": false,
-     "inicio": "perto",
-     "vantagens": [],
-     "surpresa": null
-    },
-    "luta": "lutas/caca_eu_2_d310b5_2_luta.json",
-    "lutas": 2,
-    "parou": null,
-    "sangue": null
-   },
+   "caca": null,
    "feito_coleta": 0,
    "classe_feito": {
     "chave": "malhador",
@@ -22888,14 +22876,7 @@
    "abates": 1,
    "feito_caça": 0
   },
-  "carga": {
-   "tocha": 2,
-   "remédio": 1,
-   "comida": 16,
-   "madeira:0": 46,
-   "couro:0": 2,
-   "osso:0": 1
-  },
+  "carga": {},
   "jogador": true,
   "talento": {
    "forja": 1,
@@ -22995,7 +22976,26 @@
    "apagada": null,
    "linha": []
   },
-  "funda": 0
+  "funda": 0,
+  "morte": {
+   "dia": 310,
+   "bloco": 5,
+   "onde": "brejo_do_ferro",
+   "prata": 66,
+   "carga": {
+    "tocha": 2,
+    "remédio": 1,
+    "comida": 16,
+    "madeira:0": 46,
+    "couro:0": 2,
+    "osso:0": 1
+   },
+   "vestia": [
+    "i1027",
+    "i1041",
+    "i1042"
+   ]
+  }
  },
  "jororo": {
   "nome": "Jororo",

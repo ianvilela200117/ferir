@@ -1388,7 +1388,15 @@
   "nome": "o Brejo do Ferro",
   "em": "no Brejo do Ferro",
   "tipo": "ermo",
-  "estoque": {},
+  "estoque": {
+   "tocha": 2,
+   "remédio": 1,
+   "comida": 16,
+   "madeira:0": 46,
+   "couro:0": 2,
+   "osso:0": 1,
+   "prata": 66
+  },
   "x": 0.23,
   "y": -4.2,
   "habitat": "brejo",
@@ -1400,7 +1408,7 @@
    "trasgo": 2
   },
   "bichos": {
-   "ratazana": 90,
+   "ratazana": 89,
    "javali": 39,
    "surucucu": 8,
    "trasgo": 2
