@@ -35,10 +35,10 @@ Escrito pela parte ÚNICAS-OFÍCIO para quem junta. O motor: `unica_oficio.py`. 
 | Na mesa de runas (`encanto.py`) | `gravar ITEM FEITIÇO remendo` a Runa no Remendo · `... tinta` a Tinta de Raiz (e `retoca ITEM`) · `... "jura=o que ele jura"` a Jura Gravada (o Mestre diz a quebra: `quebra ITEM`) · `arranca de=PEÇA para=PEÇA` a Runa Arrancada · `verniz ITEM FEITIÇO` o Verniz de Runa · `brota ITEM FEITIÇO` a Runa que Pega · `penhora [OBRA]` o Nome Penhorado |
 | Na botica (`alquimia.py`) | `fazer POÇÃO CATEGORIA mae` a Mãe do Vinagre · `... sumo` o Sumo do Dia · `... meio` Nem Cabeça nem Cauda · `... dono=QUEM` o Veneno com Dono · `gota POÇÃO CATEGORIA` a Gota Forte · `ferve [OBRA]` a Segunda Fervura · `unge ITEM` o Óleo do Altar |
 | No ermo (`caca.py`) | ao sair: `sair ERMO alvo=BICHO lua` Lua nas Costas · `... certo` Não Há Toca · `sair ERMO come` Onde o Bicho Come · `coletar metal:N veio` o Olho do Veio · `coletar BEM responde` o Cristal Responde · `... dizimo` o Dízimo do Mato · `... palmo` o Palmo a Mais. Lá: `palmo` · `chao` o Chão Não Mente · `cata` o que Ficou no Chão · `raizes` Come do Chão · `bate` Um Trecho na Frente · `cuida QUEM` Sarou no Caminho · `calado` o Chão Calado · `vento larga\|espera\|colado` o Vento na Cara · `olha` o Laço Firme · `veste BICHO` o Cheiro do Bando · `pede_pele` a Pele Pedida · `isca BICHO` a Isca no Frasco · `sinal BICHO` o Sinal na Pegada · `agradece` a Caça Agradecida · `coracao` o Coração Cru · `planta MATÉRIA` e `colhe` a Semente Guardada · `arranca` a Raiz que Grita · `toco MATÉRIA por=MATÉRIA` a Troca no Toco · `marca SER ["pergunta=..."]` a Marca. A palavra `devagar` pára a cada bloco |
-| Na estrada (`viagem.py`) | `ir DESTINO marcha` o Golpe da Serra · `ir DESTINO promessa` a Promessa de Estrada · `bate` · `corvo` os Olhos de Corvo · `vereda` a Vereda da Corça · `calado` · `cuida QUEM` · `acampa N manto=QUEM` o Manto para Três · `cata` · `raizes` · `chao` · `vento ...` |
+| Na estrada (`viagem.py`) | `ir DESTINO marcha` a Marcha do Inverno · `ir DESTINO promessa` a Promessa de Estrada · `bate` · `corvo` os Olhos de Corvo · `vereda` a Vereda da Corça · `calado` · `cuida QUEM` · `acampa N manto=QUEM` o Manto para Três · `cata` · `raizes` · `chao` · `vento ...` |
 | Na masmorra (`masmorra.py`) | `fio` o Fio da Volta · `marca` a Porta que Eu Abri · `amarra [com=ID]` e `desamarra` a Correia na Cintura · `calado` · `chao` |
 
-As que valem sempre (o Fogo Certo, o Olho de Oficina, a Pele sem Furo, o Olho da Erva, o Meio Pedágio...) entram sozinhas na conta, e a mesa as diz nas parcelas.
+As que valem sempre (o Bicho Lido, o Ermo Conhecido, o Fogo Certo, a Mão de Correia, a Mão de Vila, o Meio Pedágio, o Olho da Erva, o Olho de Oficina, o Olho de Pele, a Peça que Canta, a Pele sem Furo, a Leva Limpa, a Noite Longa, o Faro do Bosque, o Vento Conta, a Mão Cheia, a Limalha) não têm ordem: entram sozinhas na conta, e a mesa as diz nas parcelas. As que esperam um gatilho (Cheiro de Gente, o Vento na Cara, a Correia na Cintura) cobram o preço na hora em que servem.
 
 #### O que cada preço quer dizer
 - **O PV que não volta por uns dias** (o Ferro com Sede, o Forro de Carne, o Nome Penhorado) baixa o PV máximo até lá. Sai uma vez por gole. Não mata.
@@ -132,7 +132,7 @@ A botica, na vila sem botica e com a melhor mão de comércio que existe: a Mãe
 | a Presa Jurada | contra os outros, −2 de acerto; ganhou ordem e limite; +1 de acerto contra a presa já na Recebida (com só o dano, o Espreitador ficava em +2,1 pontos de duelo, abaixo da faixa da Rara; agora +3,9 e +5,6; antes desta parte, +4,1 e +3,5) |
 | a Promessa de Estrada | saiu o "descalço" (não há pé calçado no motor); a meia-volta também a quebra; o dom cala 28 dias |
 | o Meio Pedágio | só com salteador, que é quem cobra |
-| o Golpe da Serra | a conta do sono, da fome e do cansaço vem junta no fim, na virada; a estrada nunca encurta mais que a metade |
+| a Marcha do Inverno | a conta do sono, da fome e do cansaço vem junta no fim, na virada; a estrada nunca encurta mais que a metade |
 | a Vereda da Corça | uma por viagem, e só onde a estrada passa pelo mato |
 | Sarou no Caminho | ganhou ordem (`cuida QUEM`): era passiva, e não dizia de quem |
 | o Chão Calado | acaba na primeira luta; vale no ermo e na masmorra também |
@@ -141,4 +141,4 @@ A botica, na vila sem botica e com a melhor mão de comércio que existe: a Mãe
 | o Fio da Volta | saiu o que somava no golpe e no escuro dobrado (o motor não os tem na masmorra) |
 | a Porta que Eu Abri | a porta marcada chama 1 vagante a mais, ao marcar e a cada passagem |
 | o Manto para Três | ganhou ordem (`acampa N manto=QUEM`) |
-| o Cristal Responde, o Coração Cru, a Jura, Onde o Bicho Come, a Semente | só a ordem ou o texto, para dizer o que o motor faz |
+| o Cristal Responde, o Coração Cru, a Jura Gravada, Onde o Bicho Come, a Semente Guardada | só a ordem ou o texto, para dizer o que o motor faz |
