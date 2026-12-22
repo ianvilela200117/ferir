@@ -391,10 +391,11 @@ def errou(S, a, e, w, j, df):
         else: a['batidas'] = min(teto, a['batidas'] + 1)
     he = e.get('hab') or {}
     if j['falha'] or w['distancia'] or hg.get('livre') or hg.get('extra') or 'riposta' not in he or e.get('sem_riposta'): return
-    if e['estado'] != 'pe' or a['estado'] != 'pe' or e['reac'] <= 0 or S['fim'] or not arma_ok(S, e, 'riposta'): return
+    import unica_luta; solta = bool(e.get('uni')) and unica_luta.riposta_livre(S, e, a)      # (a etapa 310, a parte 10) o Golpe do Torneio: contra aquele homem, a Riposta não gasta a reação
+    if e['estado'] != 'pe' or a['estado'] != 'pe' or e['reac'] <= 0 and not solta or S['fim'] or not arma_ok(S, e, 'riposta'): return
     falta = df - j['total']; we = L.arma_de(S, e)
     if 0 < falta <= n(e, 'riposta', 'margem') and L.dist(e, a) <= max(1, we['alcance']) and not we['distancia']:
-        e['reac'] -= 1; _usa(e, 'riposta'); _conta(S, 'riposta'); L.golpe(S, e, a, we, livre='a riposta')
+        e['reac'] -= 0 if solta else 1; _usa(e, 'riposta'); _conta(S, 'riposta'); L.golpe(S, e, a, we, livre='a riposta')
 
 
 def acertou(S, a, e, w, j, dano, pv0, pc, vestida, extra):

@@ -832,6 +832,13 @@ def rodada(S):
     """a rodada abre: 'luta_comeca' na primeira, 'rodada_vira' nas outras"""
     for f in _luta().de_pe(S):
         if f.get('unicas'): ouve(S, 'luta_comeca' if S['r'] == 1 else 'rodada_vira', f)
+        if S['r'] == 1 and f.get('uni_seta_espera'): _seta_acha(S, f)
+
+
+def _seta_acha(S, f):
+    """(o Nome na Seta, na Plena) ele fugiu ontem com a seta de nome riscado no ar: hoje ela o acha, antes de tudo"""
+    e = L.por_nome(S, f.pop('uni_seta_espera')); n = _n(f, 'nome_na_seta')
+    if n and e and e['lado'] != f['lado'] and e['estado'] == 'pe' and L.arma_de(S, f)['distancia']: L.diz(S, f"  a seta de ontem ainda procura {e['nome']}"); _bate(S, f, e, 'nome_na_seta', dict(acerto=n['acerto'], ignora_cobertura=1), 1, _nm('nome_na_seta'), dict(L.arma_de(S, f), alcance=n['casas']))
 
 
 def fim_rodada(S):
@@ -1108,6 +1115,9 @@ def acertou(S, a, e, w, j, d, parte, livre):
     if v and e['estado'] == 'pe' and a['estado'] == 'pe': _no_alvo(S, e, a, v[0], dict(derruba=v[1]['derruba']))
     if s and e['estado'] == 'pe': q = _anda_livre(S, e, -L.frente(e), s[0]); L.diz(S, f"    {e['nome']} já não estava ali ({q} casa{_s(q)} para trás)"); _prox(S, e, 'casaco_vazio', dict(acerto=s[1]), None, 1, 2) if s[1] else None
     S['uni_fundo'] -= 1
+
+
+def riposta_livre(S, e, a): return bool(_st(S, e, 'riposta_livre', a))      # (o Golpe do Torneio) a Riposta contra o homem que ele já sabe de cor não gasta a reação (habilidade.errou)
 
 
 def feitico(S, f, e, d, k):
@@ -1666,7 +1676,7 @@ def _dispara(S, f, k, n, quando, quem=None, de=None, **x):
         if quando != 'inimigo_chega' or not c or c['estado'] != 'caido' or L.dist(f, c) > n['casas'] or d > max(1, w['alcance']): return None
         c['uni_vigia_caido'][3] = S['r']; m = _sem(n, 'morte_mais')
     else:                                                   # os tiros que esperam
-        if f['recarga'] > 0 or f.get('uni_mira') and f['uni_mira'] != e['nome'] or not any(x_[0] is e for x_ in L.alvos(S, f, w, cerco=False)) or quando == 'inimigo_golpeia' and k == 'tiro_de_aviso' and x.get('livre'): return None
+        if f['recarga'] > 0 or f.get('uni_mira') and f['uni_mira'] != e['nome'] or k == 'virote_guardado' and MOVES.get(f.get('uni_espera'), quando) != quando or not any(x_[0] is e for x_ in L.alvos(S, f, w, cerco=False)) or quando == 'inimigo_golpeia' and k == 'tiro_de_aviso' and x.get('livre'): return None
         m = n
     q = (f.get('uni_resta') or {}).pop(k, None)              # (a Plena de algumas vale para um segundo homem, na mesma espera e pelo mesmo preço)
     if q is None: _gasta(S, f, k, n); q = n.get('golpes') or n.get('alvos') or 1
@@ -2245,7 +2255,7 @@ def _marca_faro(S, f, e, n): f['uni_faro'] = e['nome']; _poe(S, e, 'faro_sangue'
 @_faz('cara_ou_corte')
 def _aposta(S, f, k, n, quando, alvo=None, **x):
     """joga a moeda entre os dois: o primeiro sangue de um no outro decide quem treme, e de quem é a prata"""
-    _anuncia(S, f, k, [alvo], f": {-n['prata']} de prata no chão"); f['uni_aposta'] = [alvo['nome'], n['turnos'], -n['prata'], dict(acerto=n['acerto_alvo'], coragem=n['coragem_alvo']), n.get('sangra')]; f['uni_vale'] = n['vale_para']
+    _anuncia(S, f, k, [alvo], f": {-n['prata']} de prata no chão"); f['uni_aposta'] = [alvo['nome'], n['turnos'], -n['prata'], dict(acerto=n['acerto_alvo'], coragem=n['coragem_alvo']), n.get('sangra')]; L.diz(S, f"    ({n['vale_para']})")
 
 
 def _paga_conta(S, a, e, d):
@@ -2953,6 +2963,7 @@ def traz(E, pid):
     elif unica.tem(p, 'cabeca_parede'): d['trofeus'] = []
     if isinstance(m.get('marca_ser'), dict) and m['marca_ser'].get('ser'): d['ser_marcado'] = m['marca_ser']['ser']
     if unica.tem(p, 'parentela'): d['pecas_fera'] = sum(1 for it in E['itens']['itens'].values() if it.get('dono') == pid and it.get('uso') and it.get('material') in ('couro', 'osso'))
+    if isinstance(m.get('seta'), dict) and m['seta'].get('ate', 0) >= dia: d['uni_seta_espera'] = m['seta']['nome']
     if m.get('perjuro', 0) >= dia: d['unica_cala'] = {'eu_jurei': True}; d['uni_perjuro'] = m['perjuro'] - dia
     return d
 
@@ -2967,6 +2978,7 @@ def _deixa(E, S, f, pid, p):
         ts = list(m.get('trofeus') or []); novos = [e for e in dict.fromkeys(o['especie'] for o in S['L'] if o.get('especie') and o['lado'] != f['lado'] and o['estado'] in ('morto', 'caido') and o.get('agressor') == f['nome']) if e not in ts][:max(0, teto - len(ts))]
         if novos: ef.append(['pessoa', pid, 'marca.trofeus', 'poe', ts + novos])
     if f.get('uni_estudo'): est = dict(m.get('estudo') or {}); [est.__setitem__(x, est.get(x, 0) + q) for x, q in f['uni_estudo'].items() if x not in (p.get('feiticos') or [])]; ef += [['pessoa', pid, 'marca.estudo', 'poe', est]] if est else []
+    if f.get('uni_seta_dia') or m.get('seta'): ef.append(['pessoa', pid, 'marca.seta', 'poe', dict(nome=f['uni_seta_dia'][0], ate=dia + f['uni_seta_dia'][1]) if f.get('uni_seta_dia') else None])
     if f.get('uni_morto'):
         q, v = f['uni_morto']; ef += [['ferida', pid, 'repousa', q]] if p.get('feridas') else []
         if v: E['turno']['notas'].append(f"(só o Mestre) {p['nome']} segurou a peça do morto: esta noite sonha o que ele viveu, e o sonho responde {v} pergunta sobre o morto")
