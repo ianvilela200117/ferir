@@ -353,7 +353,7 @@ def bn8(n):
     import turno
     F = copy.deepcopy(E); quieto(turno.responde, F, '2c'); q4 = next(x for x in F['turno']['perguntas'] if x['cria'] == 'build'); nm = [b['nome'].upper() for b in TB.BUILDS[cria.bercos(F)[2]['molde']]]
     R_['dito só o berço, a pergunta da build mostra as três dele'] = all(nm[i] in q4['opcoes']['abc'[i]] for i in range(3))
-    quieto(turno.responde, F, '1b.3e.4b'); d = cria._le_codigos(F); R_['respondido em duas vezes, o `nasce` lê o que o caderno guardou'] = d == dict(povo=cria.POVOS[1], berco=2, inclinacao='forja', build='b')
+    dito = quieto(turno.responde, F, '1b.3e.4b'); R_['a resposta guardada diz o nome da build'] = 'Alabarda da Ronda' in dito and 'berço a:' not in dito; d = cria._le_codigos(F); R_['respondido em duas vezes, o `nasce` lê o que o caderno guardou'] = d == dict(povo=cria.POVOS[1], berco=2, inclinacao='forja', build='b')
     mau = [k for k, v in R_.items() if not v]
     return ('BN8 OS CÓDIGOS: cada resposta se lê pela pergunta daquele número (a chave), e não pela posição', f"{len(R_)} conferidas" + (': ERRADO: ' + ' · '.join(mau) if mau else ''), not mau)
 

@@ -145,16 +145,16 @@ def perguntas(E):
 
 def _txt_build(bs):
     """a pergunta da build cabe numa resposta só: ela diz as três de cada berço, pela letra do berço"""
-    return 'Que build? (a arma, as duas técnicas e a classe com que você nasce; as três do seu berço: ' + ' · '.join(f"berço {LETRAS[i]}: " + ', '.join(f"{'abc'[k]} {x['nome']}" for k, x in enumerate(TB.BUILDS[b['molde']])) for i, b in enumerate(bs)) + ')'
+    return 'Que build? (a arma, as duas técnicas e a classe com que você nasce; as três do seu berço: ' + ' · '.join(f"berço {LETRAS[i]}: " + ', '.join(f"{'abc'[k]}) {x['nome']}" for k, x in enumerate(TB.BUILDS[b['molde']])) for i, b in enumerate(bs)) + ')'
 
 
 def respondeu(E):
-    """(o turno.responde chama) o jogador respondeu o berço e a build ainda está aberta: a pergunta dela passa a dizer as três daquele berço, com o que cada uma faz"""
-    t = E['turno']; q = next((q for q in t['perguntas'] if q.get('cria') == 'build'), None); r = next((r for r in t.get('respondidas') or [] if r.get('cria') == 'berco'), None)
-    if not q or not r or len(r['cod']) != 1: return
-    bs = bercos(E); k = LETRAS.index(r['cod'])
-    if k >= len(bs): return
-    q['texto'] = 'Que build? (a arma, as duas técnicas e a classe com que você nasce)'; q['opcoes'] = {'abc'[i]: ' '.join(build_linhas(E, b)) for i, b in enumerate(TB.BUILDS[bs[k]['molde']])}
+    """(o turno.responde chama) dito o berço: a pergunta da build que ainda está aberta passa a dizer as três daquele berço, com o que cada uma faz; a já respondida guarda o nome da build, e não a letra dela"""
+    t = E['turno']; feitas = {r.get('cria'): r for r in t.get('respondidas') or []}; r = feitas.get('berco'); bs = bercos(E)
+    if not r or len(r['cod']) != 1 or LETRAS.index(r['cod']) >= len(bs): return
+    tres = TB.BUILDS[bs[LETRAS.index(r['cod'])]['molde']]; q = next((q for q in t['perguntas'] if q.get('cria') == 'build'), None); f = feitas.get('build')
+    if q: q['texto'] = 'Que build? (a arma, as duas técnicas e a classe com que você nasce)'; q['opcoes'] = {'abc'[i]: ' '.join(build_linhas(E, b)) for i, b in enumerate(tres)}
+    if f and f['cod'] in 'abc': b = tres['abc'.index(f['cod'])]; f['texto'] = 'Que build?'; f['opcao'] = f"{b['nome']}, de {b['arma']}"
 
 
 CAMPOS = ('povo', 'berco', 'inclinacao', 'build', 'inclinacao2')
