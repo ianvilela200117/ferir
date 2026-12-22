@@ -2,46 +2,1386 @@
 """AS PORTAS que o fala.py, o mercado.py, o manha.py, o corpo.py, o ato.py, o alquimia.py (beber) e o magia_mundo.py chamam. Quem não tem classe passa por elas sem mudar nada (o unica.mod
 devolve 0). Quem faz uma única daqui registra a função: a que se usa por comando (`python3 unica.py usa CHAVE [alvo=...]`), `@unica.faz('pecado_contado')` `def _f(E, pid, k, n, **x)` → o texto à
 mesa (ela mesma aplica o evento, com os efeitos do unica.gasta no MESMO evento); a passiva, `@unica.passiva('cara_briga', 'fala')` `def _f(E, p, n, **x)` → o que soma. O uso pequeno NA LUTA
-(luta_numeros) é `@unica.faz(chave, onde='luta')`: a forma é a do unica_luta.py."""
+(luta_numeros) é `@unica.faz(chave, onde='luta')`: a forma é a do unica_luta.py.
+
+COMO ESTE MÓDULO SE DIVIDE
+  as portas (o que os scripts chamam) · as ordens (COMANDOS: o script, a palavra → a única) · a dívida e a palavra (marca.u_deve: o prazo cobra sozinho na virada) · o que se leva à luta
+  (marca.u_*, e F['da_gente']) · as que são da luta mesmo (a Hora Emprestada, as Gotas...)
+A VERDADE que uma única tira de alguém o motor não inventa: diz ao Mestre (SÓ O MESTRE) qual é a pergunta e que a resposta é verdadeira; à mesa vai só que ela foi feita."""
+import math, sys
 import unica
+import tabelas as T
+import tabelas_mundo as M
 
 
+# ---------- AS AJUDAS ----------
 def _p(E, pid): return E['gente'].get(pid) or {}
+def _nm(E, q): return (E['gente'].get(q) or {}).get('nome') or str(q)
+def _classe(p): return bool(p and (p.get('classe') or p.get('classe2')))
+def _dia(E): return E['relogio']['dia']
+def _marca(p, k): return (p.get('marca') or {}).get(k)
+def _virg(x): return f'{x:g}'.replace('.', ',')
+def _s(n, um, muitos): return um if n == 1 else muitos
+def _lista(v): return [x for x in str(v or '').split(',') if x]
+def _pct(x): return f'{round(100 * x)}%'
 
 
+def _num(E, p, chave):
+    """os números do degrau, se a pessoa tem a habilidade acesa (None: não tem)"""
+    x = unica.tem(p, chave, E) if _classe(p) else None; return x[2] if x else None
+
+
+def _gente(E, pid, alvo, longe=False):
+    """a pessoa viva que está junto (longe=True: em qualquer lugar)"""
+    import estado
+    q = E['gente'].get(alvo) if alvo else None
+    if not isinstance(q, dict): sys.exit(f'não há a pessoa "{alvo}". Nada mudou.')
+    if q['estado'] != 'vivo': sys.exit(f"{q['nome']} {estado.morte_diz(E, q)}. Nada mudou.")
+    if not longe and estado.onde(E, alvo) != estado.onde(E, pid): sys.exit(f"{q['nome']} não está com {_nm(E, pid)}. Nada mudou.")
+    return q
+
+
+def _ids(E, pid, v, quantos, eu=True):
+    """a lista de gente de uma ordem (`ids=a,b`; vazia: ele mesmo), todos juntos, até `quantos`"""
+    ids = list(dict.fromkeys(_lista(v))) or ([pid] if eu else [])
+    if len(ids) > quantos: sys.exit(f"são no máximo {quantos} {_s(quantos, 'pessoa', 'pessoas')} neste degrau (vieram {len(ids)}). Nada mudou.")
+    for q in ids: _gente(E, pid, q)
+    return ids
+
+
+def _blocos(E, pid, n, ef, texto, tipo='habilidade', esforco='leve', com=(), dorme=None, quem=()):
+    """o ato de uma única: `n` blocos (0: não gasta tempo), com os efeitos no PRIMEIRO evento (o preço e o feito são um só). Recusa se o corpo não deixou; devolve por que parou (ou None)"""
+    import estado, ato
+    n = int(math.ceil(n or 0))
+    if not n:
+        estado.sem_luta(E); estado.aplica(E, tipo, ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, *com, *quem])), texto=texto); return None
+    feitos, pq = ato.passa(E, pid, n, tipo, esforco=esforco, dorme=dorme, mais=lambda i: ef if i == 0 else [], com=tuple(c for c in com if c != pid), texto=texto)
+    if not feitos: sys.exit(f'{_nm(E, pid)} não o faz agora: {pq}. Nada mudou.')
+    return pq
+
+
+def _parou(pq): return f'. PAROU: {pq}' if pq else '.'
+
+
+def _mestre(E, txt):
+    """a linha que é só do Mestre: vai às notas do turno (o SÓ O MESTRE da MESA), e a saída a repete com o rótulo"""
+    t = f'(só o Mestre) {txt}'; L = E.setdefault('turno', {}).setdefault('notas', [])
+    if t not in L: L.append(t)
+    return f'SÓ O MESTRE: {txt}'
+
+
+def _verdades(E, pid, q, n, de_quem, resta=''):
+    """as `n` verdades que uma única tirou: o motor não as inventa. A pergunta é do jogador; a resposta, do Mestre, e é verdadeira"""
+    return _mestre(E, f"{_nm(E, pid)} tem direito a {n} {_s(n, 'verdade', 'verdades')} de {de_quem} ({q}): o jogador pergunta, e a resposta é VERDADEIRA (ou \"não sei\", se quem responde não sabe){resta}.")
+
+
+def _povoado(E, lid):
+    """há gente no lugar (praça, feira, taverna)?"""
+    l = E['lugares'].get(lid) or {}; return bool(l.get('pop')) or any(isinstance(q, dict) and q.get('lugar') == lid and q.get('estado') == 'vivo' and not q.get('jogador') for q in E['gente'].values()) and l.get('tipo') in M.POVOADOS
+
+
+def _moradores(E, lid, menos=()):
+    return sorted(q for q, x in E['gente'].items() if isinstance(x, dict) and x.get('estado') == 'vivo' and x.get('lugar') == lid and not x.get('jogador') and q not in menos)
+
+
+def _lembra(E, quem, de, txt, peso):
+    """a memória de quem fica (o gente.lembra: ela e o afeto); de quem não é pessoa do mundo, nada"""
+    import gente
+    return gente.lembra(E, quem, de, txt, peso)
+
+
+def _noticia(E, onde, txt, peso=1, tags=(), quem=None, ja=()):
+    import noticias
+    return noticias.nova(E, onde, txt, peso, tags, quem=quem, ja=list(ja))
+
+
+def _u(p, k):
+    """a marca u_<k> que ainda vale (as que trazem `ate` acabam nesse bloco; as de `ate_dia`, no fim desse dia: quem chama passa o p de agora)"""
+    v = _marca(p, 'u_' + k); return v if isinstance(v, dict) else None
+
+
+def _vale(E, v): 
+    import estado
+    return bool(v) and (v.get('ate') is None or estado.agora(E) < v['ate']) and (v.get('ate_dia') is None or _dia(E) <= v['ate_dia'])
+
+
+def _poe(pid, k, v): return ['pessoa', pid, 'marca.u_' + k, 'poe', v]
+
+
+# ==================== AS PASSIVAS ====================
+# ---------- a fala ----------
+@unica.passiva('cara_briga', 'fala')
+def _cara_briga(E, p, n, jeito=None, margem=None, **x):
+    """a Cara de Briga: soma no jeito duro; e, com a margem (o `ofende` pergunta), diz se a falha pequena não ofende"""
+    if jeito != 'duro': return 0
+    if margem is None: return n['soma']
+    return 1 if n.get('falhou_nao_ofende_por') and margem >= -n['falhou_nao_ofende_por'] else 0
+
+
+SOLDADO = ('guarda', 'capitão', 'aventureiro')
+NOBREZA = ('senhor', 'nobre', 'mestre de guilda', 'mercador')
+@unica.passiva('ps_voz_tropa', 'fala')
+def _voz_tropa(E, p, n, com=None, **x):
+    return n['soma'] if com and (com.get('papel') in SOLDADO or com.get('grau_oficio') == 'soldado' or com.get('companheiro')) else 0
+
+
+@unica.passiva('ps_nome_abre', 'fala')
+def _nome_abre(E, p, n, com=None, **x):
+    """nobre e guilda que conhecem a marca: os do reino por onde o nome dele já andou (a fama que não é zero), ou quem se lembra dele"""
+    if not com or com.get('papel') not in NOBREZA: return 0
+    conhece = any((p.get('fama') or {}).values()) if isinstance(p.get('fama'), dict) else bool(p.get('fama'))
+    return n['soma'] if conhece or com.get('memoria') else 0
+
+
+# ---------- o preço ----------
+@unica.passiva('boca_de_praca', 'venda')
+def _boca_de_praca(E, p, n, it=None, **x): return n['preco'] if it else 0
+
+
+@unica.passiva('ps_marca_vista', 'venda')
+def _marca_vista(E, p, n, it=None, pid=None, **x):
+    return n['preco'] if it and any(isinstance(e, dict) and e.get('feito_por') == pid for e in it.get('encantos') or []) else 0
+
+
+@unica.passiva('preco_outro', 'preco_vizinho')
+def _preco_outro(E, p, n, **x): return n['lugares']
+
+
+def vizinhos(E, pid, bem):
+    """(mercado.diz_preco) o Preço do Outro Lado: quanto o bem vale hoje nos lugares vizinhos, dos mais perto aos mais longe"""
+    import mercado
+    p = _p(E, pid); k = unica.mod(E, p, 'preco_vizinho')
+    if not k: return ''
+    d = [(x, l) for x, l in _perto(E, p['lugar']) if mercado.tem_mercado(E, l)]
+    L = [f"{E['lugares'][l]['nome']} {mercado._n(mercado.preco(E, l, bem))} (tem {mercado._m(E['lugares'][l]['estoque'].get(bem, 0))})" for x, l in d[:int(k)]]
+    return f"\n  do outro lado (o Preço do Outro Lado): {', '.join(L)}" if L else ''
+
+
+def _perto(E, lid):
+    """[(blocos de estrada, o lugar povoado)] a que se chega pelas estradas abertas, do mais perto ao mais longe"""
+    import regiao, heapq
+    G = regiao.grafo(E); d = {lid: 0}; fila = [(0, lid)]
+    while fila:
+        x, l = heapq.heappop(fila)
+        if x > d[l]: continue
+        for y, _, bl, ab in G.get(l, []):
+            if ab and x + bl < d.get(y, 1e9): d[y] = x + bl; heapq.heappush(fila, (d[y], y))
+    return sorted((x, l) for l, x in d.items() if l != lid)
+
+
+# ---------- a manha ----------
+@unica.passiva('cara_na_multidao', 'escondido')
+def _cara_na_multidao(E, p, n, onde=None, **x): return n['escondido'] if _povoado(E, onde or p.get('lugar')) else 0
+
+
+@unica.passiva('mao_bolso', 'achar')
+def _mao_bolso(E, p, n, **x): return n['soma']
+
+
+@unica.passiva('olho_sentinela', 'notar')
+def _olho_sentinela(E, p, n, teste=None, onde=None, **x):
+    """só notar a emboscada (não o escutar), no lugar onde mora ou na estrada que sai dele"""
+    if teste != 'atencao': return 0
+    l = onde or p.get('lugar'); return n['soma'] if l == p.get('lugar') or p.get('lugar') in ((E['lugares'].get(l) or {}).get('ponta') or []) else 0
+
+
+# ---------- a cura ----------
+@unica.passiva('cha_cama', 'repouso')
+def _cha_cama(E, p, n, **x): return n['repouso_dias']
+
+
+@unica.passiva('mao_firme', 'repouso')
+def _mao_firme(E, p, n, **x): return n['repouso_dias']
+
+
+@unica.passiva('dose_medida', 'doses_dia')
+def _dose_medida(E, p, n, so_le=False, **x): return n['le'] if so_le else n.get('doses_a_mais') or 0
+
+
+@unica.passiva('ps_couro_grosso', 'ferida_leve')
+def _couro_grosso(E, p, n, **x): return n['dias_vezes']
+
+
+@unica.passiva('ps_frio_estanca', 'filete')
+def _frio_estanca(E, p, n, **x): return n['fecha_filete']
+
+
+# ---------- a magia ----------
+@unica.passiva('mao_casa', 'mana_menos')
+def _mao_casa(E, p, n, feitico=None, **x): return n['mana_menos'] if feitico in ('bênção', 'benzer') else 0
+
+
+@unica.passiva('ps_trad_mana', 'mana_menos')
+def _trad_mana(E, p, n, feitico=None, **x):
+    f = T.FEITICOS.get(feitico) or {}
+    return n['mana_menos'] if 1 <= f.get('grau', 0) <= n['grau_max'] and f.get('de') in ('todas', p.get('tradicao') or _tradicao(p)) else 0
+
+
+def _tradicao(p):
+    """a tradição de quem tem a classe do caminho dela e ainda não a escolheu"""
+    c = str((p.get('classe') or {}).get('chave') or ''); return next((t for t in T.TRADICOES if t in c.split(':')), None)
+
+
+@unica.passiva('ps_pacto_selo', 'divida_espera')
+def _pacto_selo(E, p, n, **x): return n['dias']
+
+
+@unica.passiva('pedra_lembra', 'grava')
+def _pedra_lembra(E, p, n, grau=1, mat=None, pede=None, **x):
+    """a Pedra que Lembra: (a essência, os blocos) da gravação de um feitiço de grau 1 (até o grau 2, na Plena): um bloco a menos; se já é um só, a essência cai"""
+    if not 1 <= grau <= (n.get('grau_max') or 1): return mat, pede
+    if pede > 1: return mat, pede - n['blocos_menos']
+    v = n['essencia_vezes']; return {k: max(1, math.ceil(q * v)) for k, q in (mat or {}).items()}, pede
+
+
+def gravacao(E, pid, f, mat, pede):
+    """(encanto.gravar) a essência e os blocos que a gravação do feitiço `f` pede"""
+    n = _num(E, _p(E, pid), 'pedra_lembra'); return _pedra_lembra(E, _p(E, pid), n, T.FEITICOS[f]['grau'], mat, pede) if n else (mat, pede)
+
+
+@unica.passiva('runa_volta', 'soltura')
+def _runa_volta(E, p, n, **x): return dict(voltas=n['solturas_mais'], forca=n['forca'], mana=n['mana_custa'])
+
+
+@unica.passiva('ps_arc_truque', 'nasce')
+def _arc_truque(E, p, n, **x):
+    """(quantos feitiços a classe lhe deu, até que grau)"""
+    return n['feiticos'], n['grau_max']
+
+
+@unica.passiva('mau_olhado', 've')
+def _mau_olhado(E, p, n, pid=None, **x):
+    """o que ele sente das maldições de quem está no mesmo lugar (`casas`: no lugar): que há alguém; quem é; quem é e o tipo"""
+    if not n.get('casas') and n['sente'].startswith('que há'): return ''
+    import estado
+    lid = estado.onde(E, pid); L = [(x['nome'], m) for q, x in sorted(E['gente'].items()) if q != pid and isinstance(x, dict) and x.get('estado') == 'vivo' and estado.onde(E, q) == lid for m in x.get('maldicoes') or [] if isinstance(m, dict)]
+    if not L: return ''
+    if n['sente'] == 'que há alguém': return 'há aqui alguém com maldição que anda'
+    if n['sente'] == 'quem é': return 'maldição que anda em ' + ', '.join(sorted({a for a, _ in L}))
+    return 'maldição que anda em ' + ', '.join(sorted({f"{a} (de {m.get('tipo')})" for a, m in L}))
+
+
+@unica.passiva('olho_runa', 've')
+def _olho_runa(E, p, n, it=None, **x):
+    """o encanto na peça dos outros: se há; o encanto e o grau; e se está carregado"""
+    import estado
+    en = [e for e in it.get('encantos') or [] if isinstance(e, dict)]
+    if not en: return 'sem encanto'
+    if n['le'] == 'se há encanto': return 'há encanto'
+    return ', '.join(f"{T.nome_feitico(e['feitico'])}, grau {e['grau']}" + (('' if 'carregado' not in n['le'] else ', carregado' if estado.encanto_carregado(E, e) else ', gasto')) for e in en)
+
+
+def _ve(E, pid):
+    """(a MESA) o que as passivas de ver mostram AGORA, sem dado"""
+    p = _p(E, pid); L = []
+    n = _num(E, p, 'mau_olhado'); t = _mau_olhado(E, p, n, pid=pid) if n else ''
+    if t: L.append(f'O Sente o Mau-Olhado: {t}.')
+    return L
+
+
+# ==================== AS PORTAS ====================
 # ---------- A FALA (fala.py) ----------
+FALA = {}                   # o MODO deste comando (a cara emprestada, a letra miúda): o main do fala.py o põe antes de contar e de pedir, e as duas contas saem iguais
+
+
 def fala(E, p, o, jeito, degrau, caminho=None, ameaca=False):
-    """[(o que a mesa lê, quanto)] do que as passivas somam neste pedido (o: quem ouve, ou None)"""
-    v = unica.mod(E, p, 'fala', com=o, jeito=jeito, degrau=degrau, caminho=caminho, ameaca=ameaca); return [('a classe', v)] if v else []
-def ofende(E, p, jeito, margem): return True                   # o pedido que falhou ofende? (False: a classe segura; só diz "não")
-def falou(E, pid, ouvinte, c, fx, ef): return ''               # (fala.pede) antes do evento: fx é 'bem', 'preco', 'nao' ou 'ofende' → o que a mesa lê a mais
+    """[(o que a mesa lê, quanto)] do que as únicas somam neste pedido (o: quem ouve, ou None). As passivas, uma a uma, dentro do teto do gancho"""
+    L = []; teto = unica.GANCHOS['fala'][1]
+    if _classe(p):
+        unica._dominios(); fs = unica.PASSIVAS.get('fala') or {}
+        for h, g, n, _ in unica.de(p, E):
+            v = min(teto, fs[h['chave']](E, p, n, com=o, jeito=jeito, degrau=degrau, caminho=caminho, ameaca=ameaca)) if h['chave'] in fs else 0
+            if v: L.append((h['nome'], v)); teto -= v
+    if _vale(E, _u(p, 'boca')): L.append(('a palavra na boca', -4))      # quem guarda o feitiço na boca quase não fala
+    return L + [x for x in FALA.get('soma') or []]
+
+
+def ofende(E, p, jeito, margem):
+    """o pedido que falhou ofende? (False: a classe segura; só diz "não")"""
+    n = _num(E, p, 'cara_briga'); return not (n and _cara_briga(E, p, n, jeito=jeito, margem=margem))
+
+
+def falou(E, pid, ouvinte, c, fx, ef):
+    """(fala.pede) antes do evento: fx é 'bem', 'preco', 'nao' ou 'ofende' → o que a mesa lê a mais"""
+    f = FALA.get('falou'); return f(E, pid, ouvinte, c, fx, ef) or '' if f else ''
 
 
 # ---------- O PREÇO (mercado.py): entra DENTRO do teto da casa, e com outro bônus de preço vale o maior ----------
-def parte(E, pid, it=None, lid=None, bem=None): return unica.mod(E, _p(E, pid), 'venda', it=it, lid=lid, bem=bem)      # os pontos a mais na parte que a loja paga (a peça `it`, ou o bem)
+VENDA = {}                  # o MODO desta venda (o papel, o orvalho, o quente...): {preco: pontos na parte, sem_fartura, vendeu: a função}
+
+
+def parte(E, pid, it=None, lid=None, bem=None):
+    """os pontos a mais (ou a menos) na parte que a loja paga: a peça `it`, ou o bem. A maior das passivas e do modo desta venda; o modo que tira (o papel, o quente) tira por cima"""
+    v = unica.mod(E, _p(E, pid), 'venda', it=it, lid=lid, bem=bem, pid=pid); q = VENDA.get('preco') or 0
+    return max(v, q) if q >= 0 else v + q
+
+
 def compra(E, pid): return unica.mod(E, _p(E, pid), 'compra')  # a fração a menos no que ele paga à loja
-def vendeu(E, pid, o_que, prata, ef): return ''                # (mercado.vender, vender_cesta, vender_peca) antes do evento da venda: o_que é o bem, a cesta {bem: quanto} ou a peça (dict) → o que a mesa lê a mais
+
+
+def vendeu(E, pid, o_que, prata, ef):
+    """(mercado.vender, vender_cesta, vender_peca) antes do evento da venda: o_que é o bem, a cesta {bem: quanto} ou a peça (dict) → o que a mesa lê a mais"""
+    f = VENDA.get('vendeu'); return f(E, pid, o_que, prata, ef) or '' if f else ''
 
 
 # ---------- A MANHA (manha.py) ----------
-def manha(E, p, teste, **x): return unica.mod(E, p, 'escondido' if teste == 'escondido' else 'achar' if teste == 'achar' else 'notar' if teste in ('atencao', 'escutar') else teste, teste=teste, **x)
+MANHA = {}                  # o que o ato de agora soma no teste (o caixote da feira, o telhado)
 
 
-def falhou(E, pid, teste, r): return r                         # (manha.testa) o teste do ladino falhou ('falhou_o_teste'): o r de agora (outro, se ele o rola de novo)
-def armadilha(E, pid, a, atr, contra, linhas, ef): return False      # (masmorra._dispara) a armadilha pegou ('armadilha'): True, escapou afinal; `linhas` é o que a mesa lê, `ef` o evento dela
+def manha(E, p, teste, **x):
+    """o que as passivas e o ato de agora somam no teste do ladino"""
+    g = 'escondido' if teste == 'escondido' else 'achar' if teste == 'achar' else 'notar' if teste in ('atencao', 'escutar') else teste
+    v = unica.mod(E, p, g, teste=teste, onde=MANHA.get('onde'), **x) + (MANHA.get(teste) or 0)
+    f = _u(p, 'feira')
+    return v + (f['soma'] if teste == 'escondido' and _vale(E, f) else 0)      # Olha a Freguesia: a praça olha para quem grita
 
 
 # ---------- A CURA, O SONO E O REPOUSO (corpo.py, ato.py, alquimia.beber, magia_mundo.tratar) ----------
-def bloco(E, pid, esforco, dorme): return []                   # (corpo.bloco) os efeitos de UM bloco no corpo: o sono, o esforço
 def dias_ferida(p, f, dias): return max(1, dias * (unica.mod(None, p, 'ferida_leve', f=f) or 1)) if not f.get('grave') else dias      # os dias de repouso que esta ferida pede
-def repousa(E, pid, dias): return dias                         # (corpo.virada) quanto o dia que acaba vale de repouso às feridas dele: 1 ou 0 pela regra (0: lutou, passou no ermo, dois blocos pesados)
 def trata(E, pid, q): return unica.mod(E, _p(E, pid), 'repouso', em=q)      # os dias de repouso a mais do tratamento
-def doses(E, pid, q): return 1 if unica.mod(E, _p(E, pid), 'doses_dia', em=q) else 0      # a dose a mais que o corpo aguenta de quem a preparou
-def bebeu(E, pid, q, pocao, cat, ef): return ''                # (alquimia.beber) antes do evento
 
 
-# ---------- A MAGIA DE FORA DA LUTA E O ESTUDO (magia_mundo.py) ----------
+def doses(E, pid, q): return int(unica.mod(E, _p(E, pid), 'doses_dia', em=q))      # a dose a mais que o corpo aguenta de quem a preparou
+
+
+# ---------- A MAGIA DE FORA DA LUTA (magia_mundo.py) ----------
 def mana(E, p, f, custo): return max(1, custo - unica.mod(E, p, 'mana_menos', feitico=f)) if custo else custo      # a Mana que o feitiço custa fora da luta (nunca menos de 1)
-def estudo(E, pid, t, blocos): return blocos                   # os blocos que o feitiço pede
-def divida(E, pid, passou, limite): return False               # a dívida passou do limite nesta virada: True, espera (ainda não vira maldição)
-def virada(E): return None                                     # o dia virou (o prazo que venceu, a promessa quebrada): aplica os eventos dela
+
+
+def divida(E, pid, passou, limite):
+    """(magia_mundo.virada) a dívida passou do limite nesta virada: True, espera (o Selo de Sangue dá os dias dele, contados do primeiro)"""
+    p = _p(E, pid); d = unica.mod(E, p, 'divida_espera')
+    if not d: return False
+    import estado
+    m = _u(p, 'selo')
+    if not m or m.get('ult') != _dia(E) - 1 and m.get('ult') != _dia(E): m = dict(desde=_dia(E), ult=_dia(E))
+    if _dia(E) - m['desde'] >= d: return False
+    estado.aplica(E, 'virada', [_poe(pid, 'selo', dict(m, ult=_dia(E)))], onde=estado.onde(E, pid), quem=[pid], texto=f"o Selo de Sangue de {p['nome']} segura a dívida mais um dia"); return True
+
+
+# ==================== AS ORDENS ====================
+import contextlib
+
+
+@contextlib.contextmanager
+def _modo(D, **k):
+    """o modo de UM comando (a venda por papel, o pedido com outra cara): entra, vale para as contas deste ato, e sai"""
+    a = dict(D); D.clear(); D.update(k)
+    try: yield
+    finally: D.clear(); D.update(a)
+
+
+def _paga_materia(E, pid, nome, q, k=''):
+    """os efeitos de `q` da matéria `nome` da carga (a mais barata que há), ou a recusa"""
+    b = unica.acha_materia(_p(E, pid), nome, q)
+    if not b: sys.exit(f"{k + ': ' if k else ''}pede {q} de {nome} na carga. Nada mudou.")
+    return [['pessoa', pid, 'carga.' + b, 'soma', -q]]
+
+
+def _cura(E, q, frac):
+    """(os efeitos, quanto) de devolver `frac` do PV máximo dentro do teto de cura do dia (metade do PV máximo, poção e feitiço somados)"""
+    import estado
+    b = _p(E, q); mx = estado.pv_max(b); teto = max(0, int(mx * T.CURA_TETO) - estado.hoje(E, b, 'curado')); v = max(0, min(math.ceil(mx * frac), teto, mx - b['pv']))
+    return ([['pessoa', q, 'pv', 'soma', v], ['pessoa', q, 'marca.curado', 'poe', dict(dia=_dia(E), n=estado.hoje(E, b, 'curado') + v)]] if v else []), v
+
+
+def _repousa(E, q, dias, i=None):
+    """(os efeitos, quantas saram) de `dias` dias de repouso nas feridas de alguém (ou só na ferida `i`): pela conta do corpo; a maldição do passo 4 não deixa sarar"""
+    import corpo
+    b = _p(E, q)
+    if not dias or not b.get('feridas') or corpo.passo_maldicao(b) >= M.MALDICAO_SEM_SARAR: return [], 0
+    if i is None: ef = corpo._repouso(b, q, dias)
+    else:
+        f = b['feridas'][i]; ef = [['ferida', q, 'repousa', dias, i]] + ([['ferida', q, 'sara', i]] if f['repouso'] + dias >= corpo.dias_ferida(b, f) else [])
+    return ef, sum(1 for x in ef if x[2] == 'sara')
+
+
+def _ferida_diz(f): return f"a ferida {'grave ' if f.get('grave') else ''}{__import__('caca').NA_PARTE.get(f.get('parte'), 'no corpo')}"
+
+
+# ---------- COMUNS E INCOMUNS ----------
+@unica.faz('emplastro_mascado')
+def _emplastro(E, pid, k, n, alvo=None, **x):
+    """`cura.py emplastro PACIENTE`: a erva mascada: o PV dentro do teto do dia, e o repouso que ela adianta"""
+    b = _gente(E, pid, alvo); ef = unica.gasta(E, pid, k, alvo=alvo); c, v = _cura(E, alvo, n['cura_pct']); r, sara = _repousa(E, alvo, n['repouso_dias'])
+    if not c and not r: sys.exit(f"{b['nome']} não tem ferida aberta nem PV a devolver (ou o teto de cura do dia já foi). Nada mudou.")
+    _blocos(E, pid, 0, ef + c + r, f"{_nm(E, pid)} põe o emplastro mascado em {b['nome']}", 'cura', quem=[alvo])
+    return f"{_nm(E, pid)} masca a folha e põe na ferida de {b['nome']}: PV +{v} ({_p(E, alvo)['pv']})" + (f", e {_virg(n['repouso_dias'])} dia de repouso nas feridas" + (f": {sara} {_s(sara, 'sara', 'saram')}" if sara else '') if r else '') + '.'
+
+
+@unica.faz('mal_em_mim')
+def _mal_em_mim(E, pid, k, n, alvo=None, o_que=None, **x):
+    """`magia_mundo.py mal PACIENTE [o_que=ferida|maldição]`: puxa para si uma ferida leve (com o repouso que o degrau poupa), ou faz a maldição recuar um passo"""
+    b = _gente(E, pid, alvo); p = _p(E, pid)
+    if alvo == pid: sys.exit('o mal já é dele: puxa-se o de outro. Nada mudou.')
+    ef = unica.gasta(E, pid, k, alvo=alvo); i = next((i for i, f in enumerate(b.get('feridas') or []) if n['ferida_fora'] == 'leve' and not f['grave']), None)
+    ms = [m for m in b.get('maldicoes') or [] if isinstance(m, dict) and m.get('passo', 1) > 1]
+    if o_que in ('maldição', 'maldicao') or i is None:
+        if not n.get('maldicao_recua'): sys.exit(f"{b['nome']} não tem ferida leve, e a maldição só recua na Plena. Nada mudou.")
+        if not ms: sys.exit(f"{b['nome']} não tem ferida leve, nem maldição acima do primeiro passo. Nada mudou.")
+        m = max(ms, key=lambda m: m['passo']); peso = math.ceil(4 * n['divide']); ef += [['maldicao', alvo, m['id'], 'passo', -n['maldicao_recua']], ['pessoa', pid, 'cansaco', 'soma', peso]]
+        _blocos(E, pid, 0, ef, f"{p['nome']} põe a mão na testa de {b['nome']}", 'cura', quem=[alvo])
+        return f"{p['nome']} puxa um passo da maldição de {b['nome']}, e fica com o peso dele: cansaço +{peso}."
+    f = b['feridas'][i]; import corpo; dias = corpo.dias_ferida(p, dict(f, repouso=0)); poupa = round((1 - n['divide']) * dias, 1); j = len(p.get('feridas') or [])
+    ef += [['ferida', alvo, 'sara', i], ['ferida', pid, 'abre', f['parte'], False]] + ([['ferida', pid, 'repousa', poupa, j]] if poupa else [])
+    _blocos(E, pid, 0, ef, f"{p['nome']} põe a mão na testa de {b['nome']} e fica com {_ferida_diz(f)}", 'cura', quem=[alvo])
+    return f"{p['nome']} puxa para si {_ferida_diz(f)} de {b['nome']}: a dele fecha; a que abre em {p['nome']} pede {_virg(dias - poupa)} dias de repouso."
+
+
+# o que se leva à luta: marca.u_<nome>, com `ate` (o bloco) ou `ate_dia`; o lutador() a põe no F['da_gente'], e a volta() a gasta
+def _amanhece(E): return _dia(E) * M.BLOCOS_DIA + 1        # o bloco em que o dia seguinte clareia (a madrugada é o bloco 0)
+
+
+@unica.faz('risco_giz')
+def _risco_giz(E, pid, k, n, peca=None, que=None, **x):
+    """`encanto.py giz PEÇA brasa|pedra|luz` (na Plena, também um feitiço de grau 1 que ele saiba): um bloco, e o traço dura até a próxima luta ou até amanhecer"""
+    import estado
+    it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.'); dono = it.get('dono')
+    if dono not in E['gente']: sys.exit(f"{it['nome']} não tem dono: o giz vai na peça de alguém. Nada mudou.")
+    _gente(E, pid, dono)
+    if it['tipo'] not in ('arma', 'armadura', 'escudo'): sys.exit('o giz risca arma, armadura ou escudo. Nada mudou.')
+    op = n['opcoes']; f = {'fogo': 'brasa'}.get(que, que)
+    if f in op: o = dict(op[f])
+    elif f in T.FEITICOS and n.get('grau_max') and 1 <= T.FEITICOS[f]['grau'] <= n['grau_max']:
+        if f not in (_p(E, pid).get('feiticos') or []): sys.exit(f"{_nm(E, pid)} não sabe {T.nome_feitico(f)}. Nada mudou.")
+        o = dict(feitico=f, grau=T.FEITICOS[f]['grau'])
+    else: sys.exit(f"o risco é um de: {', '.join(op)}{' (ou um feitiço de grau 1 que ele saiba)' if n.get('grau_max') else ''}. Nada mudou.")
+    ef = unica.gasta(E, pid, k); m = {i: v for i, v in (_u(_p(E, dono), 'giz') or {}).items() if _vale(E, v)}; m[peca] = dict(o, que=f, de=pid, ate=_amanhece(E))      # um risco por peça: o novo apaga o velho
+    pq = _blocos(E, pid, n['blocos'], ef + [_poe(dono, 'giz', m)], f"{_nm(E, pid)} risca {f} a giz em {it['nome']}", 'encantar')
+    diz = {'brasa': 'o primeiro golpe que ferir abre um filete de fogo', 'pedra': 'o primeiro golpe levado tira menos', 'luz': 'o escuro não pesa em quem a leva'}.get(f, 'quem a leva solta o feitiço uma vez, na luta')
+    return f"{_nm(E, pid)} risca {f} em {it['nome']}: {diz}. Vale até a próxima luta, ou até amanhecer" + _parou(pq)
+
+
+@unica.faz('palavra_na_boca')
+def _palavra_na_boca(E, pid, k, n, feitico=None, **x):
+    """`magia_mundo.py guarda FEITIÇO`: paga a Mana agora; na luta a palavra sai sem gastar ação (`fazer solta em ALVO`)"""
+    import estado
+    p = _p(E, pid); f = feitico
+    if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe \"{f}\". Nada mudou.")
+    if not 1 <= T.FEITICOS[f]['grau'] <= n['grau_max']: sys.exit(f"guarda-se na boca feitiço de grau 1{' ou 2' if n['grau_max'] > 1 else ''}. Nada mudou.")
+    if _vale(E, _u(p, 'boca')): sys.exit(f"{p['nome']} já tem {T.nome_feitico(_u(p, 'boca')['f'])} na boca: uma palavra por vez. Nada mudou.")
+    c = mana(E, p, f, T.FEITICOS[f]['mana'])
+    if estado.mana(p) < c: sys.exit(f"{T.nome_feitico(f)} custa {c} de Mana; {p['nome']} tem {estado.mana(p)}. Nada mudou.")
+    dura = 1 if n['dura'] == '1 bloco' else M.BLOCOS_DIA
+    _blocos(E, pid, 0, unica.gasta(E, pid, k) + [['pessoa', pid, 'mana', 'soma', -c], _poe(pid, 'boca', dict(f=f, conjuracao=n['conjuracao'], mana=c, ate=estado.agora(E) + dura))], f"{p['nome']} fecha a boca sobre uma palavra", 'lancar')
+    return f"{p['nome']} diz {T.nome_feitico(f)} inteiro menos a última sílaba ({c} de Mana) e fecha a boca: na luta, `{p['nome']}: fazer solta em ALVO`, sem gastar ação. Dura {n['dura']}; enquanto isso, fala com −4."
+
+
+@unica.faz('faixa_vespera')
+def _faixa(E, pid, k, n, ids=None, **x):
+    """`habilidade.py faixa [ID,ID]`: ata as juntas antes da briga"""
+    qs = _ids(E, pid, ids, n['pessoas']); ef = unica.gasta(E, pid, k, sem=('materia_custa',)) + _paga_materia(E, pid, 'erva', n['materia_custa']['erva'] * len(qs), 'a Faixa de Véspera')
+    ef += [_poe(q, 'faixa', dict(fecha_filete=n['fecha_filete'], resist=n['resist'], familia=n['familia'], ate_dia=_dia(E) + n['dias'] - 1)) for q in qs]
+    _blocos(E, pid, 0, ef, f"{_nm(E, pid)} ata as juntas de " + ' e '.join(_nm(E, q) for q in qs), 'cura', quem=qs)
+    return f"{_nm(E, pid)} ata {', '.join(_nm(E, q) for q in qs)}: até o fim do dia, {_s(n['fecha_filete'], 'o primeiro filete fecha sozinho', 'os dois primeiros filetes fecham sozinhos')} na mesma rodada, e a resistência às cargas de {n['familia']} é +{n['resist']}."
+
+
+@unica.faz('caldo_grosso')
+def _caldo(E, pid, k, n, ids=None, **x):
+    """`habilidade.py caldo [ID,ID]`: a panela da noite: o cansaço que sai no sono, a coragem do dia seguinte, e o repouso no ermo"""
+    qs = _ids(E, pid, ids, n['pessoas']); ef = unica.gasta(E, pid, k)
+    ef += [_poe(q, 'caldo', dict(cansaco=n['cansaco'], coragem=n['coragem'], repouso=n['repouso_ermo'], ate_dia=_dia(E) + n['dias'])) for q in qs]
+    pq = _blocos(E, pid, n['blocos'], ef, f"{_nm(E, pid)} faz o caldo grosso", 'comer', quem=qs, com=[q for q in qs if q != pid], esforco='nada')
+    return f"{_nm(E, pid)} dá o caldo a {', '.join(_nm(E, q) for q in qs)}: quem dormir acorda com {-n['cansaco']} de cansaço a menos, e +{n['coragem']} de coragem até a noite que vem; no ermo, a noite vale {_virg(n['repouso_ermo'])} dia de repouso" + _parou(pq)
+
+
+@unica.faz('olha_a_freguesia')
+def _freguesia(E, pid, k, n, ids=None, **x):
+    """`fala.py feira [ID,ID]`: grita a mercadoria, e a praça olha para ele enquanto os seus andam"""
+    import estado
+    lid = estado.onde(E, pid)
+    if not _povoado(E, lid): sys.exit('não há praça, feira nem taverna com gente aqui. Nada mudou.')
+    qs = [q for q in _ids(E, pid, ids, 12, eu=False) if q != pid]; ef = unica.gasta(E, pid, k)
+    ef += [_poe(q, 'feira', dict(soma=n['escondido'], quem=pid, opiniao=n['opiniao_se_percebe'], ate=estado.agora(E) + n['blocos'] + 1)) for q in qs]
+    pq = _blocos(E, pid, n['blocos'], ef, f"{_nm(E, pid)} sobe no caixote e grita a mercadoria {estado.em(E, lid)}", 'fala', quem=qs)
+    t = f"{_nm(E, pid)} grita, e a praça inteira olha para ele. " + (f"{', '.join(_nm(E, q) for q in qs)}: +{n['escondido']} no andar escondido até o fim deste bloco (`manha.py escondido [diante=QUEM] quem=ID`; vale para {n['vale_para']})" if qs else 'Ninguém dos seus trabalha enquanto isso') + _parou(pq)
+    return t + f"\n  A praça lhe conta {n['verdades']} {_s(n['verdades'], 'coisa', 'coisas')} sem dar por isso: pergunte.\n" + _verdades(E, pid, 'Olha a Freguesia', n['verdades'], 'quem está na praça ' + estado.de(E, lid))
+
+
+@unica.faz('fala_no_adro')
+def _adro(E, pid, k, n, alvo=None, **x):
+    """`fala.py adro`: fala para quem passa: a Vontade dele contra o número; quem ouviu lembra"""
+    import estado, teste
+    lid = estado.onde(E, pid); qs = _moradores(E, lid)
+    if not qs: sys.exit('não há quem pare para ouvir aqui. Nada mudou.')
+    estado.presente(E, pid, 'falar no adro'); s = estado.sorte(E, f'adro|{pid}|{lid}'); s.shuffle(qs); qs = sorted(qs[:n['pessoas']], key=lambda q: _nm(E, q)); ef = unica.gasta(E, pid, k, alvo=lid)
+    r = teste.rola(E, f"falar no adro {estado.de(E, lid)}", n['teste'].split()[0], n['cd'], quem=pid); v = n['opiniao'] if r['passou'] else n['opiniao_falha']; txt = ('falou no adro, e ficou bem dito' if r['passou'] else 'falou no adro, e foi conversa fiada')
+    for q in qs: ef += _lembra(E, q, pid, txt, v)
+    if r['passou']: ef += _noticia(E, lid, f"{_nm(E, pid)} falou no adro {estado.de(E, lid)}, e a gente parou para ouvir", 1, ('fala',), quem=pid, ja=ef)
+    pq = _blocos(E, pid, n['blocos'], ef, f"{_nm(E, pid)} fala no adro {estado.de(E, lid)}", 'fala')
+    return teste.diz(E, r) + f"\n{len(qs)} {_s(len(qs), 'pessoa ouviu', 'pessoas ouviram')} e {_s(len(qs), 'fica', 'ficam')} com {v:+d} de opinião: ".replace('-', '−') + ', '.join(_nm(E, q) for q in qs) + _parou(pq)
+
+
+@unica.faz('pedra_gemea')
+def _gemea(E, pid, k, n, para=None, **x):
+    """`encanto.py gemea para=ID`: parte uma pedra em duas; a do outro, apertada, aquece a dele, esteja onde estiver"""
+    b = _gente(E, pid, para); p = _p(E, pid)
+    if para == pid: sys.exit('a outra metade é de outro: `encanto.py gemea para=ID`. Nada mudou.')
+    L = [m for m in (_u(p, 'gemea') or {}).get('pares', []) if m['com'] != para]
+    if len(L) < len((_u(p, 'gemea') or {}).get('pares', [])): sys.exit(f"{b['nome']} já tem uma metade dele. Nada mudou.")
+    pq = _blocos(E, pid, n['blocos'], unica.gasta(E, pid, k) + [_poe(pid, 'gemea', dict(pares=L + [dict(com=para, ate=_dia(E) + n['dias'], le=n['le'], longe=bool(n['a_qualquer_distancia']))]))], f"{p['nome']} parte uma pedra em duas, e {b['nome']} fica com metade", 'encantar', com=[para])
+    return f"{p['nome']} dá a {b['nome']} metade da pedra: por {n['dias']} dias, se {b['nome']} a apertar (`encanto.py aperta quem={para}`; quem corre perigo aperta sozinho), {p['nome']} sabe {n['le']}, a qualquer distância" + _parou(pq)
+
+
+def aperta(E, pid, alvo=None, palavra=None, **x):
+    """`encanto.py aperta [ALVO]`: quem tem uma metade chama; a pedra que chamou racha"""
+    ds = [q for q, y in E['gente'].items() if isinstance(y, dict) and any(m['com'] == pid and _dia(E) <= m['ate'] for m in (_u(y, 'gemea') or {}).get('pares', []))]
+    d = alvo if alvo in ds else ds[0] if ds and not alvo else sys.exit(f"{_nm(E, pid)} não tem a metade da pedra {'de ' + _nm(E, alvo) if alvo else 'de ninguém'}. Nada mudou.")
+    return _chama(E, pid, d, palavra)
+
+
+def _chama(E, pid, d, palavra=None, porque=''):
+    """a pedra de `d` aquece: a de `pid` racha"""
+    import estado
+    m = next(m for m in _u(_p(E, d), 'gemea')['pares'] if m['com'] == pid); L = [y for y in _u(_p(E, d), 'gemea')['pares'] if y is not m]
+    estado.aplica(E, 'habilidade', [_poe(d, 'gemea', dict(pares=L) if L else None)] + unica.solta(E, d, 'pedra_gemea'), onde=estado.onde(E, pid), quem=[pid, d], texto=f"a pedra de {_nm(E, pid)} racha na mão; a de {_nm(E, d)} aquece")
+    a, b = E['lugares'].get(estado.onde(E, d)) or {}, E['lugares'].get(estado.onde(E, pid)) or {}; lado = ''
+    if 'lado' in m['le'] and 'x' in a and 'x' in b:
+        dx, dy = b['x'] - a['x'], b['y'] - a['y']; lado = ', do lado ' + (('do norte' if dy > 0 else 'do sul') if abs(dy) >= abs(dx) else ('do nascente' if dx > 0 else 'do poente')) if (dx or dy) else ', daqui mesmo'
+    dito = f': "{palavra}"' if palavra and 'palavra' in m['le'] else f' ({porque})' if porque and 'palavra' in m['le'] else ''
+    t = f"A PEDRA AQUECE no bolso de {_nm(E, d)}: {_nm(E, pid)} chamou{lado}{dito}. A pedra rachou."
+    _mestre(E, f"{_nm(E, pid)} apertou a pedra gêmea" + (f": {porque}" if porque else '') + '.'); return t
+
+
+@unica.faz('santo_de_pau')
+def _santo(E, pid, k, n, para=None, **x):
+    """`encanto.py santo [para=ID]`: o boneco que toma o primeiro feitiço no lugar do dono"""
+    q = para or pid; b = _gente(E, pid, q)
+    if _u(b, 'santo') and _vale(E, _u(b, 'santo')): sys.exit(f"{b['nome']} já tem um santo: um por pessoa. Nada mudou.")
+    pq = _blocos(E, pid, n['blocos'], unica.gasta(E, pid, k) + [_poe(q, 'santo', dict(reduz=n['reduz_feitico'], recua=n['maldicao_recua'], de=pid, ate_dia=_dia(E) + n['dias']))], f"{_nm(E, pid)} entalha um santo de pau com a cara de {b['nome']}", 'encantar', com=[q])
+    return f"{_nm(E, pid)} entalha o santo de {b['nome']}: por {n['dias']} dias, o primeiro feitiço que vier para {b['nome']} perde {_pct(n['reduz_feitico'])} no pau, e o santo racha" + ('; se era praga, pega uma categoria mais fraca' if n['maldicao_recua'] else '') + _parou(pq)
+
+
+def _santo_racha(E, q):
+    """(os efeitos, o registro) do santo de `q` que racha: a vaga volta a quem o fez. (None: não há santo)"""
+    m = _u(_p(E, q), 'santo')
+    return ([_poe(q, 'santo', None)] + (unica.solta(E, m['de'], 'santo_de_pau') if m.get('de') in E['gente'] else []), m) if _vale(E, m) else ([], None)
+
+
+def praga(E, q, reg):
+    """(magia_mundo.praga) a praga que pega em `q`: (o molde de agora, os efeitos, a frase): o Santo de Pau toma parte dela"""
+    ef, m = _santo_racha(E, q)
+    if not m: return reg, [], ''
+    return dict(reg, cat=max(0, reg['cat'] - m['recua'])), ef, f"\nO santo de pau de {_nm(E, q)} racha de cima a baixo" + (', e a praga pega mais fraca.' if m['recua'] else '.')
+
+
+# ---------- A MANHA FORA DA MASMORRA: o teste, a falha com dono e a falha sem dono ----------
+TELHADO = dict(contra=24, guarda=0.5)      # subir pelo telhado: o número, e meio ponto por guarda do lugar (até +6): a casa de quem tem guarda é mais vigiada
+NA_MAO = ('chave', 'amuleto', 'escrito', 'gazua', 'elixir')      # o que cabe na mão fechada (o Livro de Itens não tem anel nem carta: o que não é peça vai pelo nome, e o Mestre a guarda)
+
+
+def _falha(E, pid, ef, texto, com=()):
+    """a manha que falhou fora da masmorra: os efeitos dela acontecem; mas quem tem o Casaco Vazio PARA aqui e responde (`manha.py casaco larga=...`), antes de a falha ter dono"""
+    import estado
+    lid = estado.onde(E, pid)
+    if _num(E, _p(E, pid), 'casaco_vazio') and unica.pode(E, pid, 'casaco_vazio') is None:
+        estado.aplica(E, 'habilidade', [_poe(pid, 'casaco', dict(ef=ef, texto=texto, onde=lid, dia=_dia(E)))], onde=lid, quem=[pid], texto=f"a mão fecha no pano de {_nm(E, pid)}")
+        n = _num(E, _p(E, pid), 'casaco_vazio')
+        return f"FALHOU, e a mão já fecha no pano dele: O CASACO VAZIO? `manha.py casaco larga=prata` ({n['prata']} de prata) ou `larga=PEÇA` (uma que ele veste; podem reconhecê-la): a falha fica sem dono. `manha.py casaco nao`: é visto."
+    estado.aplica(E, 'habilidade', ef, onde=lid, quem=list(dict.fromkeys([pid, *com])), texto=texto); return texto[:1].upper() + texto[1:] + '.'
+
+
+def _masmorra_viu(E, pid):
+    """(o registro da descida, a sala) se o grupo foi visto agora porque o andar escondido dele falhou"""
+    import estado
+    d = estado.descida(E, pid)
+    if not d or d.get('fase') != 'encontro' or (d.get('encontro') or {}).get('viu') != 'eles': return None
+    r = next((r for r in reversed(E['turno'].get('dados') or []) if r.get('teste') == 'escondido'), None)
+    return d if r and not r['passou'] and r.get('dia') == _dia(E) else None
+
+
+@unica.faz('casaco_vazio')
+def _casaco(E, pid, k, n, larga=None, solto=(), **x):
+    """`manha.py casaco larga=PEÇA|prata` · `manha.py casaco nao`: a resposta, quando a manha falhou: a falha fica sem dono"""
+    import estado
+    p = _p(E, pid); m = _u(p, 'casaco'); d = _masmorra_viu(E, pid); lid = estado.onde(E, pid)
+    if not m and not d: sys.exit('o Casaco Vazio responde a uma manha que acabou de falhar: não há nenhuma em aberto. Nada mudou.')
+    if m and ('nao' in solto or 'não' in solto):
+        estado.aplica(E, 'habilidade', m['ef'] + [_poe(pid, 'casaco', None)], onde=m['onde'], quem=[pid], texto=m['texto']); return m['texto'][:1].upper() + m['texto'][1:] + '.'
+    if not larga: sys.exit('o que ele larga para trás? `larga=prata` ou `larga=PEÇA` (uma que ele veste). Nada mudou.')
+    ef = unica.gasta(E, pid, k); it = None
+    if larga == 'prata':
+        if p['moedas'] < n['prata']: sys.exit(f"{p['nome']} não tem {n['prata']} de prata para largar. Nada mudou.")
+        ef += [['pessoa', pid, 'moedas', 'soma', -n['prata']], ['estoque', lid, 'prata', 'soma', n['prata']]]
+    else:
+        it = E['itens']['itens'].get(larga)
+        if not it or it.get('dono') != pid or not it.get('uso'): sys.exit(f'"{larga}" não é peça que ele veste ou leva na mão. Nada mudou.')
+        ef += [['item', larga, 'uso', 'poe', None], ['item', larga, 'dono', 'poe', None], ['item', larga, 'onde', 'poe', lid], ['item', larga, 'historia', 'junta', f"Dia {_dia(E)}: largada {estado.em(E, lid)} por quem fugiu"]]
+    s = estado.sorte(E, f'casaco|{pid}|{_dia(E)}'); acha = it is not None and s.randint(1, 10) <= n['reconhecem_em_10']      # (o acaso do mundo, escondido) a peça largada tem cara: alguém a reconhece dias depois
+    ef += [_poe(pid, 'casaco', None), _poe(pid, 'nao_volta', dict(lugar=lid, dia=_dia(E)))] + ([_poe(pid, 'reconhece', dict(ate=_dia(E) + s.randint(1, 5), ef=(m or {}).get('ef') or [], texto=f"alguém reconhece {it['nome']}, largada {estado.em(E, lid)}: era de {p['nome']}", onde=lid))] if acha else [])
+    estado.aplica(E, 'habilidade', ef, onde=lid, quem=[pid], texto=f"alguém largou {it['nome'] if it else 'umas moedas'} {estado.em(E, lid)} e sumiu")
+    t = f"A mão fecha no pano, e o pano está vazio: {p['nome']} larga {it['nome'] if it else str(n['prata']) + ' de prata'}, e a falha fica sem dono: ninguém sabe quem foi" + ('.' if n['sem_dono'] else '')
+    if d:
+        import masmorra
+        q = dict(d, encontro=dict(d['encontro'], viu='grupo')); masmorra._marca(E, pid, q, 'o que se mexeu era só um casaco'); return t + '\n' + masmorra.recuar(E, pid)['texto'] + f" (Não volta ali hoje.)"
+    return t + f" Hoje não volta {estado.em(E, lid)} para isso."
+
+
+def nao_volta(E, pid, lid):
+    """(masmorra.ir, o telhado, a troca) quem largou o casaco ali não volta no mesmo dia"""
+    m = _u(_p(E, pid), 'nao_volta')
+    if m and m['lugar'] == lid and m['dia'] == _dia(E): sys.exit(f"{_nm(E, pid)} largou o casaco ali hoje: não volta àquele lugar no mesmo dia. Nada mudou.")
+
+
+def escondido(E, pid, diante=None, **x):
+    """`manha.py escondido [diante=QUEM]`: o andar escondido entre a gente (fora da masmorra): a Agilidade e a mão de manha contra os olhos de quem vigia"""
+    import estado, manha as mh, teste, tabelas_masmorra as K
+    p = _p(E, pid); estado.sem_luta(E); b = _gente(E, pid, diante) if diante else None; contra = K.ESCONDIDO + (T.passivo(b['atributos']['Percepção']) if b else 10)
+    r = mh.testa(E, pid, 'escondido', contra=contra, o_que='andar escondido ' + (f"diante de {b['nome']}" if b else 'entre a gente'), mais=mh.mais_barulhento(E, [pid], luz=False)[1])
+    if r['passou']:
+        if r.get('efeitos'): estado.aplica(E, 'habilidade', r['efeitos'], quem=[pid], texto=f"{p['nome']} anda sem ser visto")
+        return teste.diz(E, r) + f"\n{p['nome']} passa sem que o vejam."
+    f = _u(p, 'feira'); ef = list(r.get('efeitos') or [])
+    if _vale(E, f) and b: ef += _lembra(E, diante, f['quem'], f"gritava no caixote enquanto {p['nome']} bulia onde não devia", f['opiniao'])      # Olha a Freguesia: pegaram um dos seus, e sabem quem gritava
+    return teste.diz(E, r) + '\n' + _falha(E, pid, ef, f"{b['nome'] if b else 'alguém'} vê {p['nome']} onde não devia", com=[diante] if diante else [])
+
+
+@unica.faz('pelo_telhado')
+def _telhado(E, pid, k, n, casa=None, com=None, **x):
+    """`manha.py telhado CASA [com=ID,ID]`: entra por cima, com um teste de Agilidade só: a fechadura, a barra e quem guarda a porta não entram na conta"""
+    import estado, manha as mh, teste
+    p = estado.presente(E, pid, 'subir no telhado'); lid = p['lugar']; nao_volta(E, pid, lid)
+    if E['lugares'][lid].get('tipo') not in M.POVOADOS: sys.exit('aqui não há casa, muro nem paliçada (a masmorra não tem telhado). Nada mudou.')
+    if not casa: sys.exit('que casa? `manha.py telhado "a casa do ferreiro"`. Nada mudou.')
+    qs = _lista(com)
+    if len(qs) + 1 > n['grupo']: sys.exit(f"a corda serve a {n['grupo']} ao todo neste degrau. Nada mudou.")
+    for q in qs: _gente(E, pid, q)
+    ef = unica.gasta(E, pid, k); contra = T.cd(TELHADO['contra']) + int(min(6, (E['lugares'][lid].get('guarda') or 0) * TELHADO['guarda']))
+    with _modo(MANHA, onde=lid, escondido=n['soma']): r = mh.testa(E, pid, 'escondido', contra=contra, o_que=f'subir pelo telhado de {casa}')
+    ef += list(r.get('efeitos') or [])
+    if r['passou']:
+        _blocos(E, pid, 0, ef, f"{p['nome']} anda por {casa}", quem=qs)
+        return teste.diz(E, r) + f"\n{p['nome']} entra por cima em {casa}" + (f" e deixa a corda para {', '.join(_nm(E, q) for q in qs)}" if qs else '') + (', sem barulho' if n['silenciosa'] else '') + '.\n' + _mestre(E, f"{p['nome']} está dentro de {casa}, sem barulho: a fechadura, a barra e o guarda da porta não contaram. O que há lá dentro é com você.")
+    cai = max(1, math.ceil(-n['pv_se_cai'] * estado.pv_max(p))); cai = min(cai, p['pv'] - 1)      # a queda quebra, mas é o preço de uma única: não mata
+    return teste.diz(E, r) + '\n' + _falha(E, pid, ef + [['pessoa', pid, 'pv', 'soma', -cai]], f"{p['nome']} cai do telhado de {casa} ({cai} de PV), e a casa acorda", com=qs)
+
+
+@unica.faz('um_pelo_outro')
+def _troca(E, pid, k, n, coisa=None, em=None, **x):
+    """`manha.py troca COISA em PESSOA`: não rouba: troca. O dono só dá pela falta dias depois"""
+    import estado, manha as mh, teste, tabelas_manha as TMH
+    p = _p(E, pid); b = _gente(E, pid, em); lid = estado.onde(E, pid); nao_volta(E, pid, lid)
+    if em == pid: sys.exit('troca-se a coisa de outro. Nada mudou.')
+    it = E['itens']['itens'].get(coisa)
+    if it and (it.get('dono') != em or it['tipo'] not in NA_MAO): sys.exit(f"{it['nome']} não é de {b['nome']}, ou não cabe na mão fechada. Nada mudou.")
+    if not coisa: sys.exit('trocar o quê? `manha.py troca COISA em PESSOA` (o id da peça, ou o nome: "a carta"). Nada mudou.')
+    ef = unica.gasta(E, pid, k) + _paga_materia(E, pid, 'matéria', 1, 'Um pelo Outro (a coisa parecida que fica no lugar)'); F = TMH.FURTO
+    contra = T.cd(F['contra']) + T.passivo(b['atributos']['Percepção']) + (F['guarda'] if b.get('papel') in ('guarda', 'mercador', 'capitão') else 0); nome = it['nome'] if it else coisa
+    with _modo(MANHA, onde=lid, escondido=n['soma']): r = mh.testa(E, pid, 'escondido', contra=contra, o_que=f"trocar {nome} no bolso de {b['nome']}")
+    ef += list(r.get('efeitos') or [])
+    if r['passou']:
+        L = [y for y in (_u(p, 'troca') or {}).get('L', [])] + [dict(item=coisa if it else None, nome=nome, dono=em, ate=_dia(E) + n['prazo_dias'])]
+        if it: ef += ([['item', coisa, 'uso', 'poe', None]] if it.get('uso') else []) + [['item', coisa, 'dono', 'poe', pid]]
+        _blocos(E, pid, 0, ef + [_poe(pid, 'troca', dict(L=L))], f"{p['nome']} esbarra em {b['nome']}", quem=[em])
+        return teste.diz(E, r) + f"\n{nome[:1].upper() + nome[1:]} está na mão de {p['nome']}, e no bolso de {b['nome']} ficou uma coisa parecida: ele dá pela falta em {n['prazo_dias']} dias. Abre porta e prova história; não se vende (tem dono, e tem cara)."
+    txt = f"{b['nome']} percebe a mão de {p['nome']} no bolso"; ef += _lembra(E, em, pid, 'meteu a mão no meu bolso', n['opiniao_se_percebe']); ef += _noticia(E, lid, f"{p['nome']} foi pego com a mão no bolso de {b['nome']}, {estado.em(E, lid)}", 2, ('crime',), quem=pid, ja=ef)
+    return teste.diz(E, r) + '\n' + _falha(E, pid, ef, txt, com=[em])
+
+
+def vendavel(E, pid, iid):
+    """(mercado.vender_peca) a peça trocada não se vende: tem dono, e tem cara"""
+    if any(y.get('item') == iid for y in (_u(_p(E, pid), 'troca') or {}).get('L', [])): sys.exit(f"{E['itens']['itens'][iid]['nome']} saiu do bolso de outro: tem dono, e tem cara. A loja não a compra. Nada mudou.")
+    d = _nao_vende(E, _p(E, pid).get('lugar'), iid)
+    if d: sys.exit(f"{E['itens']['itens'][iid]['nome']} foi a leilão aqui e ninguém a quis: não vende neste lugar até o Dia {d}. Nada mudou.")
+
+
+@unica.faz('bolso_falso')
+def _bolso_falso(E, pid, k, n, peca=None, guarda=None, **x):
+    """`oficio.py bolso ARMADURA guarda=COISA,...`: o bolso que a revista não acha. Na luta, o que está ali sai sem gastar ação (`fazer bolso`)"""
+    import estado
+    it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.'); dono = it.get('dono')
+    if it['tipo'] != 'armadura' or it.get('material') not in ('couro', 'pano', None): sys.exit('o bolso vai em peça de couro ou de pano. Nada mudou.')
+    if dono not in E['gente']: sys.exit(f"{it['nome']} não tem dono. Nada mudou.")
+    b = _gente(E, pid, dono); velho = (_u(b, 'bolso') or {}).get(peca); g = _lista(guarda); prata = sum(int(y[5:]) for y in g if y.startswith('prata') and y[5:].isdigit()); g = [y for y in g if not (y.startswith('prata') and y[5:].isdigit())]
+    num = velho or n
+    if len(g) > num['coisas']: sys.exit(f"o bolso guarda até {num['coisas']} {_s(num['coisas'], 'coisa', 'coisas')}. Nada mudou.")
+    if prata > num['ate_prata']: sys.exit(f"o bolso guarda até {num['ate_prata']} de prata. Nada mudou.")
+    for y in g:
+        if not (E['itens']['itens'].get(y) or {}).get('dono') == dono and not (b.get('carga') or {}).get(y): sys.exit(f'{b["nome"]} não leva "{y}". Nada mudou.')
+    reg = dict({q: num[q] for q in ('coisas', 'revista_acha_com', 'ate_prata')}, guarda=g, prata=prata, placa=(velho or {}).get('placa', num.get('grave_vira_leve'))); m = dict(_u(b, 'bolso') or {}); m[peca] = reg
+    if velho: estado.sem_luta(E); estado.aplica(E, 'habilidade', [_poe(dono, 'bolso', m)], quem=[dono], texto=f"{b['nome']} arruma as coisas"); pq = None      # o bolso já existe: trocar o que ele guarda não custa nada
+    else: pq = _blocos(E, pid, n['blocos'], unica.gasta(E, pid, k, alvo=peca) + [_poe(dono, 'bolso', m)], f"{_nm(E, pid)} costura por dentro de {it['nome']}", 'ajustar')
+    return f"O bolso de {it['nome']} guarda: {', '.join(g + ([f'{prata} de prata'] if prata else [])) or 'nada ainda'}. A revista só o acha com {num['revista_acha_com']}" + _parou(pq)
+
+
+@unica.faz('ja_estava_atras')
+def _atras_fora(E, pid, k, n, **x):
+    """`manha.py atras`: diante de quem apareceu na masmorra, passa por eles sem luta; se falha, a luta começa com ele no meio"""
+    import estado, manha as mh, teste, masmorra, tabelas_masmorra as K
+    d = estado.descida(E, pid)
+    if not d or d.get('fase') != 'encontro': sys.exit('é diante de um grupo parado, na masmorra (o encontro aberto). Nada mudou.')
+    enc = d['encontro']; sid = enc.get('onde', enc['sala']); per, agi, at = masmorra._vigia(E, pid, d, sid); ef = unica.gasta(E, pid, k)
+    with _modo(MANHA, onde=sid, escondido=n['escondido']): r = mh.testa(E, pid, 'escondido', contra=K.ESCONDIDO + per + K.ATENTO.get(at, 0), o_que='passar por eles', mais=mh.mais_barulhento(E, [pid], luz=False)[1])
+    if r['passou']:
+        d2 = dict(d, fase='anda', encontro=None, lances=d.get('lances', 0) + 1); masmorra._marca(E, pid, d2, f"{_nm(E, pid)} passa por quem estava ali", mais=ef + list(r.get('efeitos') or []))
+        return teste.diz(E, r) + f"\n{_nm(E, pid)} já estava atrás deles, e ninguém contou quantos eram: o caminho está livre."
+    masmorra._marca(E, pid, dict(d, encontro=dict(enc, viu='eles', inicio='perto')), f"{_nm(E, pid)} é visto no meio deles", mais=ef + list(r.get('efeitos') or []))
+    return teste.diz(E, r) + '\nFoi visto no meio deles: `masmorra.py atacar`, e a luta começa com ele no meio (perto).'
+
+
+# ==================== A DÍVIDA E A PALAVRA ====================
+# marca.u_deve do que deve: {L: [{id, tipo, com, lugar, prata, ate, diz, vencida, ...}]}. Tem dia, tem quem lembre, e cobra sozinha na virada (cobra()). O que se deve não some: paga-se depois
+# do prazo também, mas o que a falta custou (a opinião, a notícia) fica.
+def _deve(p): return [dict(x) for x in (_u(p, 'deve') or {}).get('L', [])]
+def _deve_poe(pid, L): return _poe(pid, 'deve', dict(L=L) if L else None)
+def _novo_id(p): return 'd' + str(1 + max([int(x['id'][1:]) for x in _deve(p)] + [0]))
+
+
+def _deve_mais(E, pid, **reg):
+    """o efeito de anotar uma dívida nova (as que o MESMO evento já anotou não contam: um ato, uma dívida)"""
+    p = _p(E, pid); return _deve_poe(pid, _deve(p) + [dict(reg, id=_novo_id(p), desde=_dia(E), vencida=None)])
+
+
+PORTA_FECHA = ('fiado',)    # a dívida vencida que fecha a porta da loja
+
+
+def porta(E, pid, lid):
+    """(mercado._vivo) a loja a quem ele deve e não pagou não o atende (paga-se com `mercado.py pagar`)"""
+    x = next((x for x in _deve(_p(E, pid)) if x['tipo'] in PORTA_FECHA and x['vencida'] and x['lugar'] == lid), None)
+    if x: sys.exit(f"{_nm(E, x['com']) if x['com'] in E['gente'] else 'A loja'} não atende {_nm(E, pid)}: deve {x['prata']} de prata desde o Dia {x['ate']}. `mercado.py pagar {x['id']}` abre a porta. Nada mudou.")
+
+
+def _mercador(E, lid):
+    import fala
+    try: return fala.mercador(E, lid)
+    except SystemExit: return None
+
+
+@unica.faz('fiado')
+def _fiado(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
+    """`mercado.py comprar COISA [N] fiado`: leva hoje e paga na volta, com juro e com data. Nenhuma prata nasce"""
+    import estado, mercado
+    p = mercado._vivo(E, pid); lid = p['lugar']; l = mercado._loja(E, lid); it = E['itens']['itens'].get(coisa)
+    if it:
+        if it.get('dono') or it.get('onde') != lid or it.get('solto') or not mercado._e_peca(it): sys.exit(f"{it['nome']} não está à venda aqui. Nada mudou.")
+        base = max(1, math.ceil(round(mercado.preco_peca(it) * mercado.compra_vezes(E, pid) - 1e-9))) if hasattr(mercado, 'compra_vezes') else mercado.preco_peca(it); nome = it['nome']
+        leva = [['item', coisa, 'dono', 'poe', pid], ['item', coisa, 'historia', 'junta', f"Dia {_dia(E)}: {p['nome']} levou fiado da loja {estado.de(E, lid)}"]]
+    else:
+        q = mercado._quantos(n_ or 1); mercado._base(coisa); tem = l['estoque'].get(coisa, 0)
+        if tem < q: sys.exit(f"{l['nome']} só tem {mercado._m(tem)} de {mercado.nome_bem(coisa)}. Nada mudou.")
+        base = mercado.custa(E, lid, coisa, q, pid); nome = f"{q} de {mercado.nome_bem(coisa)}"; leva = [['estoque', lid, coisa, 'soma', -q], ['pessoa', pid, 'carga.' + coisa, 'soma', q]]
+    prata = math.ceil(round(base * (1 + n['juro']), 6))
+    if prata > n['ate_prata']: sys.exit(f"{nome} sai fiado por {prata} de prata: a palavra dele vale até {n['ate_prata']} em cada lugar. Nada mudou.")
+    m = _mercador(E, lid); ate = _dia(E) + n['dias']
+    ef = unica.gasta(E, pid, k, alvo=lid) + leva + [_deve_mais(E, pid, tipo='fiado', com=m or lid, lugar=lid, prata=prata, ate=ate, diz=f"o fiado de {nome} {estado.em(E, lid)}")]
+    estado.aplica(E, 'compra', ef, onde=lid, quem=[pid] + ([m] if m else []), texto=f"{p['nome']} leva {nome} fiado {estado.em(E, lid)}")
+    return f"{p['nome']} leva {nome} na palavra: deve {prata} de prata ({base} mais {_pct(n['juro'])}) até o Dia {ate}. Paga com `mercado.py pagar` ali. Vencido, a loja não o atende, a opinião de quem vendeu cai 3, e a notícia corre como a do ladrão." + (' (A palavra dele serve também no pedágio da estrada: `viagem.py pagar fiado`.)' if n['serve_no_pedagio'] else '')
+
+
+def pagar_devido(E, pid, qual=None, **x):
+    """`mercado.py pagar [ID]`: paga, no lugar onde deve, o fiado (o do pedágio, numa ponta da estrada), o copo, o que for de prata: a vaga da única volta"""
+    import estado
+    p = estado.presente(E, pid, 'pagar aqui'); lid = p['lugar']; L = _deve(p)
+    aqui = [x for x in L if x.get('prata') and (x['lugar'] == lid or lid in ((E['lugares'].get(x['lugar']) or {}).get('ponta') or []))]
+    x = next((x for x in aqui if x['id'] == qual), None) if qual else aqui[0] if aqui else None
+    if not x: sys.exit(f"{p['nome']} não deve prata aqui" + (' (deve: ' + '; '.join(_deve_diz(E, y) for y in L) + ')' if L else '') + '. Nada mudou.')
+    if p['moedas'] < x['prata']: sys.exit(f"{p['nome']} deve {x['prata']} e tem {p['moedas']} de prata. Nada mudou.")
+    ef = [['pessoa', pid, 'moedas', 'soma', -x['prata']], ['pessoa', x['recebe'], 'moedas', 'soma', x['prata']] if x.get('recebe') and _p(E, x['recebe']).get('estado') == 'vivo' else ['estoque', x['lugar'], 'prata', 'soma', x['prata']], _deve_poe(pid, [y for y in L if y['id'] != x['id']])]
+    if x['tipo'] == 'fiado': ef += unica.solta(E, pid, 'fiado', x['lugar'])
+    if x.get('com') in E['gente'] and not x['vencida']: ef += _lembra(E, x['com'], pid, f"pagou no prazo {x['diz']}", 1) if x['prata'] >= 10 else []
+    estado.aplica(E, 'compra', ef, onde=lid, quem=[pid], texto=f"{p['nome']} paga {x['diz']}: {x['prata']} de prata"); return f"{p['nome']} paga {x['diz']}: {x['prata']} de prata." + (' A porta abre de novo; o que lembraram dele, fica.' if x['vencida'] else '')
+
+
+def _deve_diz(E, x): return f"[{x['id']}] {x['diz']}" + (f": {x['prata']} de prata" if x.get('prata') else '') + (f", VENCIDO no Dia {x['ate']}" if x['vencida'] else f", até o Dia {x['ate']}")
+
+
+def cobra(E, pid):
+    """(a virada) o prazo que passou cobra sozinho: um evento por dívida, uma vez"""
+    import estado
+    for x in _deve(_p(E, pid)):
+        if x['vencida'] or _dia(E) <= x['ate']: continue
+        p = _p(E, pid); L = _deve(p); y = next(y for y in L if y['id'] == x['id']); y['vencida'] = _dia(E); ef = []; f = VENCE.get(x['tipo'])
+        fica = True
+        if f: fica, ef, txt = f(E, pid, x)
+        else: txt = f"venceu {x['diz']}"
+        estado.aplica(E, 'virada', ef + [_deve_poe(pid, L if fica else [z for z in L if z['id'] != x['id']])], onde=x['lugar'] if x['lugar'] in E['lugares'] else estado.onde(E, pid), quem=[pid], texto=txt)
+        _mestre(E, txt + '.')
+
+
+VENCE = {}                  # o tipo da dívida → f(E, pid, x) → (ela continua devida?, os efeitos, o que houve)
+def vence(tipo):
+    def d(fn): VENCE[tipo] = fn; return fn
+    return d
+
+
+@vence('fiado')
+def _vence_fiado(E, pid, x):
+    import estado
+    lid = x['lugar']; ef = _lembra(E, x['com'], pid, f"não pagou {x['diz']}", -3) if x['com'] in E['gente'] else []
+    onde = lid if (E['lugares'].get(lid) or {}).get('tipo') in M.POVOADOS else ((E['lugares'].get(lid) or {}).get('ponta') or [lid])[0]
+    ef += _noticia(E, onde, f"{_nm(E, pid)} levou fiado {estado.em(E, lid)} e não pagou: é ladrão com outro nome", 2, ('crime', 'dívida'), quem=pid, ja=ef)
+    return True, ef, f"venceu {x['diz']}: {x['prata']} de prata que {_nm(E, pid)} não pagou"
+
+
+def pedagio_fiado(E, pid):
+    """(viagem.py pagar fiado) na Firmada em diante a palavra serve no pedágio: a dívida é da estrada, e paga-se numa ponta dela"""
+    import estado, viagem
+    v = viagem.minha(E, pid); enc = v.get('encontro') or {}
+    if v.get('fase') != 'encontro' or enc.get('tipo') != 'bando': sys.exit('não há pedágio a pagar. Nada mudou.')
+    n = _num(E, _p(E, pid), 'fiado')
+    if not n or not n['serve_no_pedagio']: sys.exit('o fiado no pedágio pede o Fiado, na Firmada em diante. Nada mudou.')
+    e = v['estrada']; m = unica.pode(E, pid, 'fiado', alvo=e)
+    if m: sys.exit(m + '. Nada mudou.')
+    prata = math.ceil(enc['taxa'] * (1 + n['juro']))
+    if prata > n['ate_prata']: sys.exit(f"o pedágio fiado sai por {prata}: a palavra dele vale até {n['ate_prata']}. Nada mudou.")
+    ate = _dia(E) + n['dias']; v = dict(v, fase='anda', encontro=None)
+    viagem._marca(E, pid, v, f"{_nm(E, pid)} passa na palavra", mais=unica.gasta(E, pid, 'fiado', alvo=e) + [_deve_mais(E, pid, tipo='fiado', com=e, lugar=e, prata=prata, ate=ate, diz=f"o pedágio {estado.de(E, e)}")])
+    return f"O bando aceita a palavra: {prata} de prata até o Dia {ate}, pagos numa ponta da estrada (`mercado.py pagar`)."
+
+
+@unica.faz('papel_prata')
+def _papel(E, pid, k, n, coisa=None, n_=None, papel=None, **x):
+    """`mercado.py vender COISA N papel=LUGAR`: a mercadoria segue na caravana, e quem paga é a gaveta de lá"""
+    import estado, mercado
+    p = mercado._vivo(E, pid); lid = p['lugar']; l = mercado._loja(E, lid)
+    if papel not in E['lugares'] or papel == lid or not mercado.tem_mercado(E, papel): sys.exit(f'"{papel}" não é outra praça com loja. Nada mudou.')
+    if not any(y == papel for _, y in _perto(E, lid)): sys.exit(f"não há estrada aberta daqui a {E['lugares'][papel]['nome']}. Nada mudou.")
+    q = mercado._quantos(n_ or 1); mercado._base(coisa)
+    if (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f"{p['nome']} não carrega {q} de {mercado.nome_bem(coisa)}. Nada mudou.")
+    prata = math.floor(round(mercado.paga(E, pid, coisa, q) * (1 + n['preco']), 6))
+    if not 1 <= prata <= n['ate_prata']: sys.exit(f"o papel sairia por {prata} de prata: ele vale de 1 a {n['ate_prata']} neste degrau. Nada mudou.")
+    ate = _dia(E) + n['dias']; ef = unica.gasta(E, pid, k) + [['pessoa', pid, 'carga.' + coisa, 'soma', -q], ['estoque', papel, coisa, 'soma', q], _poe(pid, 'papel', dict(lugar=papel, prata=prata, ate=ate, de=lid))]
+    estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=f"{p['nome']} troca {q} de {mercado.nome_bem(coisa)} por um papel de {prata} de prata, a receber {estado.em(E, papel)}")
+    return f"{p['nome']} leva um papel com o sinal da casa: {prata} de prata, a receber {estado.em(E, papel)} até o Dia {ate} (`mercado.py recebe`). Passado o prazo, o papel é papel."
+
+
+def recebe(E, pid, **x):
+    """`mercado.py recebe`: o papel na praça onde ele vale: paga a gaveta de lá, até onde ela tem"""
+    import estado, mercado
+    p = mercado._vivo(E, pid); m = _u(p, 'papel'); lid = p['lugar']
+    if not m or m['lugar'] != lid: sys.exit(f"{p['nome']} não tem papel a receber aqui" + (f" (o dele é {estado.de(E, m['lugar'])})" if m else '') + '. Nada mudou.')
+    v = min(m['prata'], int(mercado.caixa(E, lid)))
+    if v < 1: sys.exit('a gaveta daqui está vazia: o papel espera (até o prazo dele). Nada mudou.')
+    r = m['prata'] - v; estado.aplica(E, 'venda', [['estoque', lid, 'prata', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], _poe(pid, 'papel', dict(m, prata=r) if r else None)] + ([] if r else unica.solta(E, pid, 'papel_prata')), onde=lid, quem=[pid], texto=f"{p['nome']} recebe {v} de prata do papel {estado.em(E, lid)}")
+    return f"{p['nome']} recebe {v} de prata" + (f": a gaveta não tinha mais, e o papel ainda vale {r}." if r else '. O papel fica com a casa.')
+
+
+@unica.faz('quem_da_mais')
+def _leilao(E, pid, k, n, peca=None, alvo=None, minimo=None, **x):
+    """`mercado.py leilao PEÇA [minimo=N]`: as bolsas mais gordas do lugar dão lance, e o maior leva. Ninguém dá o que não tem"""
+    import estado, mercado
+    p = mercado._vivo(E, pid); lid = p['lugar']; it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.')
+    if it.get('dono') != pid or it.get('uso') or it.get('maldita') or it['tipo'] not in mercado.LOJA_PECAS: sys.exit(f"{it['nome']} tem de ser dele, guardada, sem maldição, e coisa que se leiloe. Nada mudou.")
+    vendavel(E, pid, peca)
+    if _nao_vende(E, lid, peca): sys.exit(f"{it['nome']} já foi a leilão aqui e ninguém a quis: não vende neste lugar até o Dia {_nao_vende(E, lid, peca)}. Nada mudou.")
+    val = max(1, mercado.valor(it))
+    s = estado.sorte(E, f'leilao|{lid}|{peca}|{_dia(E)}'); qs = sorted(_moradores(E, lid), key=lambda q: (-_p(E, q)['moedas'], q))[:n['lances']]
+    lances = sorted(((min(int(_p(E, q)['moedas']), math.floor(val * n['ate_do_valor'] * s.uniform(0.5, 1))), q) for q in qs), reverse=True); lances = [(v, q) for v, q in lances if v >= 1]
+    mn = int(minimo) if str(minimo or '').isdigit() else mercado.paga_peca(E, pid, it, lid) if it['cat'] <= M.PECA_LOJA_ATE else math.floor(val * 0.4)
+    ef = unica.gasta(E, pid, k, alvo=lid); diz = ', '.join(f"{_nm(E, q)} {v}" for v, q in lances) or 'ninguém'
+    if not lances or lances[0][0] < mn:
+        pq = _blocos(E, pid, n['blocos'], ef + [_poe(pid, 'encalhe', dict(_u(p, 'encalhe') or {}, **{f'{lid}|{peca}': _dia(E) + 7}))], f"{p['nome']} leva {it['nome']} a leilão {estado.em(E, lid)}, e ninguém chega ao mínimo", 'venda')
+        return f"Lances: {diz}. Ninguém chega aos {mn} do mínimo: {it['nome']} volta com ele, e não vende em lugar nenhum dali por 7 dias" + _parou(pq)
+    v, q = lances[0]
+    ef += [['pessoa', q, 'moedas', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], ['item', peca, 'dono', 'poe', q], ['item', peca, 'historia', 'junta', f"Dia {_dia(E)}: arrematada por {_nm(E, q)} {estado.em(E, lid)}, por {v} de prata"]]
+    if len(lances) > 1: ef += _lembra(E, lances[1][1], q, f"levou {it['nome']} no leilão, na minha cara", -1)
+    ef += mercado._treino(E, pid, v); pq = _blocos(E, pid, n['blocos'], ef, f"{p['nome']} leiloa {it['nome']} {estado.em(E, lid)}: {_nm(E, q)} leva por {v} de prata", 'venda', quem=[q])
+    return f"{p['nome']} grita no caixote. Lances: {diz}. {_nm(E, q)} leva {it['nome']} por {v} de prata (vale {mercado._m(round(val))})" + (f"; {_nm(E, lances[1][1])} vai lembrar" if len(lances) > 1 else '') + _parou(pq)
+
+
+def _nao_vende(E, lid, peca):
+    """o dia até quando a peça encalhada no leilão não vende naquele lugar (None: vende)"""
+    ds = [d for q in E['gente'].values() if isinstance(q, dict) for k, d in (_u(q, 'encalhe') or {}).items() if k == f'{lid}|{peca}' and d > _dia(E)]
+    return max(ds) if ds else None
+
+
+PORTA_COISA = 1             # de porta em porta vendem-se coisas até esta categoria (Comuns e Incomuns)
+@unica.faz('porta_em_porta')
+def _porta_em_porta(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
+    """`mercado.py porta COISA N`: vende onde não há loja, ou onde a gaveta está vazia: quem paga é a gente da casa, com a prata dela"""
+    import estado, mercado
+    p = estado.presente(E, pid, 'bater de porta em porta'); lid = p['lugar']; l = E['lugares'][lid]; vazia = mercado.caixa(E, lid) < n['ate_prata']; onde = n['onde']
+    if not (onde.startswith('qualquer') and _povoado(E, lid) or l.get('tipo') == 'posto' or l.get('tipo') == 'aldeia' and ('sem loja' not in onde or vazia) or 'gaveta' in onde and vazia and _povoado(E, lid)): sys.exit(f"neste degrau vende-se de porta em porta em: {onde}. Nada mudou.")
+    q = mercado._quantos(n_ or 1); mercado._base(coisa); c = M.le_materia(coisa)[1]
+    if (c or 0) > PORTA_COISA: sys.exit('de porta em porta vende-se coisa Comum e Incomum. Nada mudou.')
+    if (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f"{p['nome']} não carrega {q} de {mercado.nome_bem(coisa)}. Nada mudou.")
+    ha = sorted(_moradores(E, lid), key=lambda y: (-_p(E, y)['moedas'], y)); prata = min(n['ate_prata'], mercado.paga(E, pid, coisa, q)); falta = prata; ef = unica.gasta(E, pid, k, alvo=lid); paga = []
+    if mercado.paga(E, pid, coisa, q) > n['ate_prata']: sys.exit(f"{q} de {mercado.nome_bem(coisa)} valem mais que os {n['ate_prata']} de prata que a ronda rende: leve menos. Nada mudou.")
+    for y in ha:                                            # cada casa compra um pouco: até um terço da bolsa, ninguém fica sem
+        v = min(falta, int(_p(E, y)['moedas'] // 3))
+        if v >= 1: ef.append(['pessoa', y, 'moedas', 'soma', -v]); paga.append(y); falta -= v
+        if falta <= 0: break
+    leva = prata - falta
+    if leva < 1: sys.exit('ninguém aqui tem prata que chegue para isto. Nada mudou.')
+    v = q if not falta else max(1, math.floor(q * leva / prata)); ef += [['pessoa', pid, 'moedas', 'soma', leva], ['pessoa', pid, 'carga.' + coisa, 'soma', -v]] + mercado._treino(E, pid, leva)
+    ef += [['estoque', lid, coisa, 'soma', v]]              # o que a casa comprou é do lugar: não some do mundo
+    pq = _blocos(E, pid, n['blocos'], ef, f"{p['nome']} vende {v} de {mercado.nome_bem(coisa)} de porta em porta {estado.em(E, lid)}, por {leva} de prata", 'venda')
+    return f"{p['nome']} vende {v} de {mercado.nome_bem(coisa)} por {leva} de prata, em {len(paga)} {_s(len(paga), 'casa', 'casas')}" + _parou(pq) + '\n' + _verdades(E, pid, 'de Porta em Porta', n['verdades'], 'quem abriu a porta ' + estado.em(E, lid))
+
+
+@unica.faz('cadeira_da_cama')
+def _cadeira(E, pid, k, n, ids=None, **x):
+    """`habilidade.py cadeira ID [ID]`: o dia ao pé da cama: cada dia vale mais repouso, e a doença tira menos"""
+    import estado
+    qs = _ids(E, pid, ids, n['pessoas'], eu=False); estado.presente(E, pid, 'ficar ao pé da cama')
+    if not qs or pid in qs: sys.exit('ao pé da cama de quem? `habilidade.py cadeira ID`. Nada mudou.')
+    if not any(_p(E, q).get('feridas') or _u(_p(E, q), 'doente') for q in qs): sys.exit('nenhum deles tem ferida nem doença. Nada mudou.')
+    ef = unica.gasta(E, pid, k, sem=('materia_custa',)) + _paga_materia(E, pid, 'erva', n['materia_custa']['erva'] * len(qs), 'a Cadeira ao Pé da Cama'); sara = 0
+    for q in qs:
+        e, s = _repousa(E, q, n['repouso_dias']); sara += s; ef += e
+        if _u(_p(E, q), 'doente'): ef += [_poe(q, 'doente', dict(_u(_p(E, q), 'doente'), resiste=n['resiste'], cuidado=_dia(E)))]
+    pq = _blocos(E, pid, n['blocos'], ef, f"{_nm(E, pid)} puxa a cadeira e fica ao pé da cama de {' e '.join(_nm(E, q) for q in qs)}", 'cura', quem=qs, esforco='nada')
+    return f"{_nm(E, pid)} não se levanta: {', '.join(_nm(E, q) for q in qs)} {_s(len(qs), 'ganha', 'ganham')} {_virg(n['repouso_dias'])} {_s(n['repouso_dias'], 'dia', 'dias')} de repouso" + (f"; {sara} {_s(sara, 'ferida sara', 'feridas saram')}" if sara else '') + f", e a febre tira {_pct(n['resiste'])} a menos hoje" + _parou(pq)
+
+
+@unica.faz('decalque')
+def _decalque(E, pid, k, n, peca=None, **x):
+    """`encanto.py decalque ITEM`: copia o traço; depois `encanto.py gravar OUTRO FEITIÇO decalque` grava sem saber o feitiço"""
+    import estado
+    it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.'); dono = it.get('dono'); p = _p(E, pid)
+    if it['cat'] > 3 if n['categoria_teto'] == 4 else it['cat'] >= n['categoria_teto']: sys.exit('a runa de peça acima da Épica não passa para a pele. Nada mudou.')
+    en = [(i, e) for i, e in enumerate(it.get('encantos') or []) if T.FEITICOS[e['feitico']]['grau'] <= n['grau_max']]
+    if not en: sys.exit(f"{it['nome']} não tem encanto de feitiço até o grau {n['grau_max']}. Nada mudou.")
+    if dono in E['gente'] and dono != pid: _gente(E, pid, dono)
+    elif dono is None and it.get('onde') != estado.onde(E, pid): sys.exit(f"{it['nome']} não está aqui. Nada mudou.")
+    L = (_u(p, 'decalque') or {}).get('L', [])
+    if len(L) >= n['guarda']: sys.exit(f"{p['nome']} já guarda {len(L)} {_s(len(L), 'decalque', 'decalques')}. Nada mudou.")
+    i, e = en[0]; ef = unica.gasta(E, pid, k) + [_poe(pid, 'decalque', dict(L=L + [dict(feitico=e['feitico'], grau=e['grau'], soma=n['soma'])]))]
+    ef += [['item', peca, 'encanto', 'gasta', i], _poe(pid, 'muda', dict(_u(p, 'muda') or {}, **{f'{peca}|{i}': _dia(E) + n['muda_dias']}))]
+    aviso = ''
+    if dono in E['gente'] and dono != pid:
+        import gente
+        if gente.opiniao(E, dono, pid)[0] < 3: ef += _lembra(E, dono, pid, f"copiou a runa de {it['nome']} sem me pedir", n['opiniao_se_percebe']); aviso = f" {_nm(E, dono)} não deixou, e lembra ({n['opiniao_se_percebe']})".replace('-', '−')
+    pq = _blocos(E, pid, n['blocos'], ef, f"{p['nome']} tira o decalque da runa de {it['nome']}", 'encantar')
+    return f"O carvão mostra {n['le']}: {T.nome_feitico(e['feitico'])}, grau {e['grau']}. O traço passa para a pele, e a runa de {it['nome']} fica muda um dia.{aviso}" + _parou(pq)
+
+
+def com_decalque(E, pid, f):
+    """(encanto.gravar … decalque) (o registro do decalque de `f`, o efeito de gastá-lo), ou a recusa"""
+    p = _p(E, pid); L = (_u(p, 'decalque') or {}).get('L', []); m = next((m for m in L if m['feitico'] == f), None)
+    if not m: sys.exit(f"{p['nome']} não guarda decalque de {T.nome_feitico(f)}. Nada mudou.")
+    L = list(L); L.remove(m); return m, _poe(pid, 'decalque', dict(L=L) if L else None)
+
+
+@unica.faz('nome_no_caderno')
+def _caderno_fora(E, pid, k, n, alvo=None, promessa=None, dias=None, **x):
+    """`fala.py caderno QUEM "a promessa" [dias=N]`: a promessa que o outro fez diante dele fica escrita, com dia: se a quebra, os que souberam lembram"""
+    b = _gente(E, pid, alvo); d = int(dias) if str(dias or '').isdigit() else 28
+    if not promessa: sys.exit('que promessa? `fala.py caderno QUEM "a promessa" [dias=N]`. Nada mudou.')
+    L = (_u(_p(E, pid), 'caderno') or {}).get('L', []); reg = dict(quem=alvo, diz=promessa, ate=_dia(E) + max(1, d), peso=n['opiniao_se_quebra'])
+    _blocos(E, pid, 0, unica.gasta(E, pid, k, alvo=alvo) + [_poe(pid, 'caderno', dict(L=L + [reg]))], f"{_nm(E, pid)} escreve o nome de {b['nome']} no caderno", 'fala', quem=[alvo])
+    return f"No caderno: {b['nome']}, \"{promessa}\", até o Dia {reg['ate']}. Cumpriu: `fala.py caderno {alvo} cumpriu`. Quebrou: `fala.py caderno {alvo} quebrou` (os que souberam lembram {n['opiniao_se_quebra']}).".replace('-', '−')
+
+
+def caderno(E, pid, alvo=None, promessa=None, dias=None, solto=(), **x):
+    """`fala.py caderno QUEM cumpriu|quebrou`: fecha a linha do caderno (o que houve é do Mestre; a conta é do motor); com outra coisa, escreve"""
+    import estado
+    if promessa not in ('cumpriu', 'quebrou'): return unica.usa(E, pid, 'nome_no_caderno', alvo=alvo, promessa=promessa, dias=dias)
+    L = (_u(_p(E, pid), 'caderno') or {}).get('L', []); m = next((m for m in L if m['quem'] == alvo), None) or sys.exit(f"não há linha de {_nm(E, alvo)} no caderno. Nada mudou.")
+    ef = [_poe(pid, 'caderno', dict(L=[y for y in L if y is not m]) if len(L) > 1 else None)]; lid = _p(E, alvo).get('lugar')
+    viram = [q for q in _moradores(E, lid, (alvo,))][:6] if promessa == 'quebrou' else []
+    for q in viram: ef += _lembra(E, q, alvo, f"quebrou a palavra: {m['diz']}", m['peso'])
+    estado.aplica(E, 'fala', ef, onde=lid, quem=[pid, alvo], texto=f"{_nm(E, alvo)} {promessa} a palavra: {m['diz']}")
+    return f"{_nm(E, alvo)} {promessa} a palavra (\"{m['diz']}\")" + (f": {len(viram)} dos que souberam lembram dele {m['peso']}".replace('-', '−') if viram else '') + '. A linha está riscada.'
+
+
+# ---------- O QUE ENTRA NO EVENTO DE OUTRO SCRIPT ----------
+JUNTA = []                  # os efeitos (o preço da única) que vão no PRÓXIMO evento do ato que ela abre por dentro (o masmorra.abrir, o encanto.gravar): um ato, um evento
+def leva():
+    """(o ato que recebe) os efeitos que a única deixou para o evento dele"""
+    out = list(JUNTA); JUNTA.clear(); return out
+
+
+@unica.faz('porta_abaixo')
+def _porta_abaixo(E, pid, k, n, sala=None, **x):
+    """`masmorra.py abrir SALA marreta`: não força a porta: derruba, com batente e tudo"""
+    import estado, masmorra, manha as mh
+    p, d = masmorra._minha(E, pid, fases=('anda',)); w = estado.pecas(E, pid)['arma']; sid = d['sala']; pt = masmorra.porta(E, sid, sala) if sala in masmorra._viz(E, sid) else None
+    if not pt or pt.get('estado') not in ('trancada', 'emperrada'): sys.exit('é na porta trancada ou emperrada de uma sala vizinha. Nada mudou.')
+    if not w or w.get('familia') not in mh.TM.ARROMBAR_ARMAS: sys.exit(f"{p['nome']} precisa de uma arma de peso na mão. Nada mudou.")
+    if pt.get('material', 'madeira') != 'madeira' and not n['vale_na_barra']: sys.exit('a porta de ferro e a de pedra só caem na Plena. Nada mudou.')
+    iid = next(i for i, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso') == 'arma'); mid = d['masmorra']
+    m = unica.pode(E, pid, k, item=iid)
+    if m: sys.exit(m + '. Nada mudou.')
+    JUNTA[:] = unica.gasta(E, pid, k, item=iid) + ([_poe(pid, 'derruba', dict(sala=sala, ate=estado.agora(E) + 1))] if n['surpresa'] else [])
+    try:
+        with _modo(MANHA, onde=sid, arrombar=n['abre'], perigo=n['perigo']): R = masmorra.abrir(E, pid, sala, 'força', pid)
+    finally: JUNTA.clear()
+    caiu = (masmorra.porta(E, sid, sala) or {}).get('estado') == 'arrombada'
+    return R['texto'] + (f"\nA porta vai ao chão com o batente (o alarme subiu mais {n['perigo']})." + (' Quem estava atrás fica debaixo dela: a luta ali abre com eles surpreendidos (entre já).' if n['surpresa'] else '') if caiu else f"\nO batente aguenta (o alarme subiu mais {n['perigo']}).")
+
+
+def alarme_mais(): return MANHA.get('perigo') or 0           # (masmorra.abrir) o que o derrubar soma no alarme, além do que o arrombar já soma
+
+
+def derrubou(E, pid, sid, viu, surp):
+    """(masmorra._ve_quem) a folha que caiu em cima de quem estava atrás: eles são os surpreendidos"""
+    m = _u(_p(E, pid), 'derruba'); return ('grupo', 'B') if _vale(E, m) and m['sala'] == sid else (viu, surp)
+
+
+def grava_decalque(E, pid, peca=None, feitico=None, para=None, blocos=None, nucleo=None, **x):
+    """`encanto.py gravar OUTRO FEITIÇO decalque`: grava o feitiço do decalque sem saber lançá-lo; o resto do preço é o de sempre"""
+    import encanto
+    m, ef = com_decalque(E, pid, feitico); JUNTA[:] = [ef]
+    try:
+        with _modo(GRAVA, decalque=m, pid=pid): R = encanto.gravar(E, pid, peca, feitico, para=para, blocos=int(blocos) if str(blocos or '').isdigit() else None, nucleo=nucleo)
+    finally: JUNTA.clear()
+    return R['texto'] + f"\n(o Decalque: o traço de grau {m['grau']}" + (f", +{m['soma']} na obra" if m['soma'] else '') + ')'
+
+
+GRAVA = {}                  # a gravação de agora: o decalque que a mão segue
+def decalcado(p, f):
+    """(encanto.gravar) o registro do decalque que esta gravação segue (None: grava quem sabe)"""
+    m = GRAVA.get('decalque'); return m if m and m['feitico'] == f else None
+
+
+# ---------- a vela, a noite dos outros ----------
+def _noite_vela(E, pid, n, dormem):
+    """os efeitos da vela: o preço da noite de quem fica, e o repouso de quem dorme ao lado"""
+    return unica.gasta(E, pid, 'lamparina_acesa') + [_poe(q, 'noite', dict(repouso=n['repouso_ermo'], ate_dia=_dia(E) + (1 if E['relogio']['bloco'] < M.BLOCOS_DIA - 1 else 0))) for q in dormem]
+
+
+@unica.faz('lamparina_acesa')
+def _lamparina(E, pid, k, n, blocos=2, **x):
+    """`viagem.py acampa N vela` · `masmorra.py descansar N vela`: fica acordado ao pé da luz para que os outros durmam (o alcance: `vale_para` todos os que dormem ali, menos ele)"""
+    import estado
+    if not n['vale_para'].startswith('todos'): return ''
+    if estado.descida(E, pid): return descansa_vela(E, pid, blocos)
+    return acampa_vela(E, pid, blocos)
+
+
+def _vela_de(E, pid, com):
+    if len(com) < 1: sys.exit('a vela é para o sono dos outros, e não há ninguém com ele. Nada mudou.')
+    m = unica.pode(E, pid, 'lamparina_acesa')
+    if m: sys.exit(m + '. Nada mudou.')
+    return _num(E, _p(E, pid), 'lamparina_acesa')
+
+
+def acampa_vela(E, pid, blocos=2, **x):
+    """dormem os outros; ele não. Ninguém é pego de surpresa: o encontro da noite é visto antes"""
+    import estado, viagem, ato, corpo
+    v = viagem.minha(E, pid); todos = viagem._todos(E, pid, v); com = [q for q in todos if q != pid]; b = int(blocos) if str(blocos).isdigit() else 0
+    if v['fase'] != 'anda': sys.exit('resolva antes o que está à frente. Nada mudou.')
+    if not 1 <= b <= M.BLOCOS_DIA: sys.exit(f'de 1 a {M.BLOCOS_DIA} blocos. Nada mudou.')
+    n = _vela_de(E, pid, com); eu = estado.eu(E); ator = eu if eu in com else com[0]; ef0 = _noite_vela(E, pid, n, com)
+    for i in range(b):
+        enc = viagem._encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i)); mao = [] if pid == eu else corpo.bloco(E, pid, 'nada')
+        ato.passa(E, ator, 1, 'dormir', dorme='chao', texto=f"os outros dormem {estado.em(E, v['estrada'])}, e {_nm(E, pid)} fica ao pé da vela", com=[q for q in com if q != ator], para=False, uso='estrada', mais=lambda _: (ef0 if i == 0 else []) + mao)
+        if enc:
+            v = dict(viagem.minha(E, pid), fase='encontro', encontro=dict(enc, viu='nós' if n['sem_surpresa'] and enc['tipo'] == 'bicho' else enc['viu'], vela=True)); viagem._marca(E, pid, v, f"{viagem._diz_enc(E, enc)} no acampamento")
+            return f"{_nm(E, pid)} vê primeiro, à luz da vela (ninguém é surpreendido): {viagem.le(E, pid)}"
+    return f"Os outros dormiram {b} {_s(b, 'bloco', 'blocos')} na estrada, e {_nm(E, pid)} não pregou o olho: a noite vale a eles {_virg(n['repouso_ermo'])} dia de repouso. `viagem.py segue` continua."
+
+
+def descansa_vela(E, pid, blocos=2, **x):
+    import estado, masmorra, ato
+    d = estado.descida(E, pid) or sys.exit('não há descida aberta. Nada mudou.'); com = [q for q in masmorra._grupo(E, pid, d) if q != pid]; n = _vela_de(E, pid, com)
+    ef = _noite_vela(E, pid, n, com); b = int(blocos) if str(blocos).isdigit() else 0
+    if not 1 <= b <= M.BLOCOS_DIA: sys.exit(f'de 1 a {M.BLOCOS_DIA} blocos. Nada mudou.')
+    if masmorra.ocupada(E, d['sala']): sys.exit('há quem more aqui, de pé: não se dorme com eles olhando. Nada mudou.')
+    estado.aplica(E, 'masmorra', ef, onde=d['sala'], quem=[pid] + com, texto=f"{_nm(E, pid)} acende a vela e fica acordado"); return masmorra.descansar(E, pid, b, vigia=pid)['texto'] + f"\nA vela: a noite vale a quem dormiu {_virg(n['repouso_ermo'])} dia de repouso."
+
+
+# ---------- a febre (a peste do mundo) ----------
+FEBRE = dict(contra=26, bloco=1, mao=2)      # tratar a febre: 2d20 + a Sabedoria (ou a Afinidade) + a mão de cura contra o número; a mão de Treinado
+def febre(E, q, dano):
+    """(peso.verbo 'adoece') o que a febre tira de `q`: menos, de quem tem alguém ao pé da cama; e ele fica doente (a marca). Devolve (o dano, os efeitos)"""
+    m = _u(_p(E, q), 'doente') or {}; v = int(dano * (1 - m['resiste'])) if m.get('resiste') and _dia(E) - m.get('cuidado', -99) <= 7 else dano
+    return v, [_poe(q, 'doente', dict(desde=_dia(E), dano=v))]
+
+
+def _dois_dados(E, pid):
+    """a única que rola a doença duas vezes e fica com a melhor (Já Tive Isso, sempre; o Golpe contra a Peste, dentro do limite do dia): (o nome, os efeitos do limite) ou None"""
+    n = _num(E, _p(E, pid), 'ja_tive')
+    if n and n['doenca_dois_dados']: return 'Já Tive Isso', []
+    n = _num(E, _p(E, pid), 'golpe_peste')
+    if n and n['doenca_dois_dados'] and unica.pode(E, pid, 'golpe_peste') is None: return 'o Golpe contra a Peste', unica.gasta(E, pid, 'golpe_peste')
+    return None
+
+
+def doente(E, pid, alvo=None, **x):
+    """`cura.py doente PACIENTE`: trata a febre: um bloco leve e um remédio; passou, a febre sai, e volta o PV que ela tirou. É de qualquer mão de cura de Treinado"""
+    import estado, teste
+    p = estado.presente(E, pid, 'tratar aqui'); b = _gente(E, pid, alvo); m = _u(b, 'doente')
+    if not m: sys.exit(f"{b['nome']} não tem a febre. Nada mudou.")
+    mao = (p.get('maestria') or {}).get('cura', 0) if isinstance(p.get('maestria'), dict) else 0
+    if mao < FEBRE['mao']: sys.exit(f"tratar a febre pede mão de cura de Treinado. Nada mudou.")
+    if m.get('tratado') == _dia(E): sys.exit(f"{b['nome']} já foi tratado hoje. Nada mudou.")
+    q = alvo if (b.get('carga') or {}).get('remédio', 0) >= 1 else pid
+    if (_p(E, q).get('carga') or {}).get('remédio', 0) < 1: sys.exit('tratar gasta 1 remédio, e nenhum dos dois leva. Nada mudou.')
+    atr = 'Sabedoria' if estado.doze(E) else 'Afinidade'; dd = _dois_dados(E, pid); ef = [['pessoa', q, 'carga.remédio', 'soma', -1], ['pessoa', pid, 'treino.cura', 'soma', 1]] + (dd[1] if dd else [])
+    rs = [teste.rola(E, f"tratar a febre de {b['nome']}" + (f" ({i + 1}º dado, declarado antes: {dd[0]})" if dd else ''), atr if atr in T.ATRIBUTOS else 'Afinidade', T.cd(FEBRE['contra']), mais=mao, quem=pid, rotulo=None) for i in range(2 if dd else 1)]; r = max(rs, key=lambda y: y['total'])
+    if r['passou']: ef += [_poe(alvo, 'doente', None), ['pessoa', alvo, 'pv', 'soma', min(m.get('dano', 0), estado.pv_max(b) - b['pv'])]] + (_lembra(E, alvo, pid, 'tirou a febre de mim', 2) if alvo != pid else [])
+    else: ef.append(_poe(alvo, 'doente', dict(m, tratado=_dia(E))))
+    pq = _blocos(E, pid, FEBRE['bloco'], ef, f"{p['nome']} trata a febre de {b['nome']}", 'cura', com=[alvo])
+    return '\n'.join(teste.diz(E, y) for y in rs) + f"\n" + (f"A febre de {b['nome']} quebra, e volta o que ela tinha levado (PV {_p(E, alvo)['pv']})" if r['passou'] else f"A febre não larga {b['nome']} hoje") + _parou(pq)
+
+
+# ---------- o que se vê sem dado, e o que a classe já deu ----------
+def olha(E, pid, alvo=None, **x):
+    """`encanto.py olha [PEÇA|PESSOA]`: o Olho de Runa: o encanto nas peças de quem está aqui (e na prateleira), sem gastar nada"""
+    import estado
+    n = _num(E, _p(E, pid), 'olho_runa') or sys.exit(f"{_nm(E, pid)} não tem o Olho de Runa. Nada mudou."); lid = estado.onde(E, pid); I = E['itens']['itens']
+    ids = [alvo] if alvo in I else [i for i, it in I.items() if (it.get('dono') == alvo if alvo else it.get('dono') and it['dono'] != pid and estado.onde(E, it['dono']) == lid or it.get('onde') == lid) and it['tipo'] in estado.COM_ENCANTO]
+    L = [(i, I[i], _olho_runa(E, _p(E, pid), n, it=I[i])) for i in ids]; L = [(i, it, t) for i, it, t in L if alvo or t != 'sem encanto']
+    return '\n'.join(f"  {it['nome']} [`{i}`]" + (f", de {_nm(E, it['dono'])}" if it.get('dono') in E['gente'] else '') + f": {t}" for i, it, t in L) or 'nenhuma peça à vista tem encanto.'
+
+
+def truque_falta(E, pid):
+    """[os feitiços que o Truque Guardado ainda lhe deve], e quantos"""
+    p = _p(E, pid); n = _num(E, p, 'ps_arc_truque')
+    if not n: return [], 0
+    q, g = _arc_truque(E, p, n); m = (_u(p, 'truque') or {}).get('n', 0); t = p.get('tradicao') or _tradicao(p)
+    return ([f for f, y in T.FEITICOS.items() if y['de'] == t and 1 <= y['grau'] <= g and f not in (p.get('feiticos') or [])], q - m) if m < q else ([], 0)
+
+
+def truque(E, pid, feitico=None, **x):
+    """`magia_mundo.py truque FEITIÇO`: o Truque Guardado: o feitiço de grau 1 da tradição que ele já nasceu sabendo (escolhe-se uma vez; dois, na Plena)"""
+    L, q = truque_falta(E, pid)
+    if not q or not L: sys.exit(f"{_nm(E, pid)} não tem feitiço guardado a escolher. Nada mudou.")
+    if feitico not in L: sys.exit(f"escolha um de: {', '.join(L)}. Nada mudou.")
+    p = _p(E, pid); _blocos(E, pid, 0, [['pessoa', pid, 'feitico', 'aprende', feitico], _poe(pid, 'truque', dict(n=(_u(p, 'truque') or {}).get('n', 0) + 1))] + ([] if p.get('tradicao') else [['pessoa', pid, 'tradicao', 'poe', _tradicao(p)]]), f"{p['nome']} sabe {T.nome_feitico(feitico)} desde sempre", 'estudar')
+    return f"{p['nome']} já sabia {T.nome_feitico(feitico)}, sem estudo." + (f" Falta escolher {q - 1}." if q > 1 else '')
+
+
+@unica.faz('costura_em_pe', onde='fora')
+def _costura_fora(E, pid, k, n, alvo=None, **x):
+    """`cura.py costura PACIENTE` (da Firmada em diante): a ferida grave, costurada em pé, vira leve. A ferida continua lá, com o repouso inteiro que falta à leve"""
+    b = _gente(E, pid, alvo); i = next((i for i, f in enumerate(b.get('feridas') or []) if f['grave']), None)
+    if i is None or not n['grave_vira_leve']: sys.exit(f"{b['nome']} não tem ferida grave a costurar. Nada mudou.")
+    pt = b['feridas'][i]['parte']
+    pq = _blocos(E, pid, 1, unica.gasta(E, pid, k, alvo=alvo) + [['ferida', alvo, 'sara', i], ['ferida', alvo, 'abre', pt, False], ['pessoa', pid, 'treino.cura', 'soma', 1]] + (_lembra(E, alvo, pid, 'me costurou em pé', 1) if alvo != pid else []), f"{_nm(E, pid)} costura {b['nome']} em pé", 'cura', com=[alvo] if alvo != pid else ())
+    return f"A ferida grave ({pt}) de {b['nome']}, costurada, vira leve: pesa menos, e ainda pede o repouso dela. Um bloco, e 1 remédio" + _parou(pq)
+
+
+# ---------- as portas das Raras para cima: cada uma se põe na lista, e quem lê é o script ----------
+FALHOU = []                 # f(E, pid, teste, r) → r: o teste do ladino que falhou, antes da consequência
+ARMADILHA = []              # f(E, pid, a, atr, contra, linhas, ef) → True (safou-se)
+BEBEU = []                  # f(E, pid, q, pocao, cat, ef) → texto
+ESTUDO = []                 # f(E, pid, t, blocos) → blocos
+def falhou(E, pid, teste, r):
+    for f in FALHOU: r = f(E, pid, teste, r) or r
+    return r
+
+
+def armadilha(E, pid, a, atr, contra, linhas, ef): return any(f(E, pid, a, atr, contra, linhas, ef) for f in ARMADILHA)
+def bebeu(E, pid, q, pocao, cat, ef): return ''.join(f(E, pid, q, pocao, cat, ef) or '' for f in BEBEU)
+def estudo(E, pid, t, blocos):
+    for f in ESTUDO: blocos = f(E, pid, t, blocos) or blocos
+    return blocos
+
+
+# ==================== AS PORTAS QUE LEEM O QUE FICOU ====================
+def do_corpo(p): return _classe(p) or any(k.startswith('u_') for k in p.get('marca') or {})      # (corpo.py) quem tem classe, ou quem leva coisa de uma única de outro (o caldo, a vela, a tala)
+
+
+BLOCO = []                  # f(E, pid, p, esforco, dorme) → efeitos de UM bloco
+REPOUSA = []                # f(E, pid, p) → quanto o dia que acaba vale de repouso (o maior vale)
+VIRADA = []                 # f(E, pid, p) → None: o que vence na virada, pessoa por pessoa (cada uma aplica o evento dela)
+VOCE = []                   # f(E, pid, p) → [linhas da MESA do personagem]
+MESTRE = []                 # f(E, pid, p) → [linhas do SÓ O MESTRE]
+def porta_(L):
+    def d(fn): L.append(fn); return fn
+    return d
+
+
+def bloco(E, pid, esforco, dorme):
+    """(corpo.bloco) os efeitos de UM bloco no corpo: o sono, o esforço"""
+    p = _p(E, pid); return [x for f in BLOCO for x in f(E, pid, p, esforco, dorme) or []]
+
+
+def repousa(E, pid, dias):
+    """(corpo.virada) quanto o dia que acaba vale de repouso às feridas dele: 1 ou 0 pela regra; no ermo, o que o caldo, a vela e o musgo derem. O dia em que lutou não repousa ninguém"""
+    if dias: return dias
+    p = _p(E, pid)
+    if _marca(p, 'luta_dia') == _dia(E): return 0
+    return max([0] + [f(E, pid, p) or 0 for f in REPOUSA])
+
+
+@porta_(BLOCO)
+def _dorme_do_caldo(E, pid, p, esforco, dorme):
+    m = _u(p, 'caldo')
+    if dorme and _vale(E, m) and not m.get('dormiu'): return [['pessoa', pid, 'cansaco', 'soma', m['cansaco']], _poe(pid, 'caldo', dict(m, dormiu=True))]
+
+
+@porta_(REPOUSA)
+def _repousa_ermo(E, pid, p): return max([m['repouso'] for m in (_u(p, 'caldo'), _u(p, 'noite')) if _vale(E, m) and m.get('repouso')] + [0])
+
+
+def virada(E):
+    """(magia_mundo.virada) o dia virou: os prazos das únicas (a dívida cobra, o papel vence, a pedra chama, a peça trocada dá pela falta)"""
+    unica._dominios()
+    for pid in list(E['gente']):
+        p = E['gente'][pid]
+        if not isinstance(p, dict) or p.get('estado') != 'vivo': continue
+        if any(k.startswith('u_') for k in p.get('marca') or {}):
+            for f in VIRADA: f(E, pid, E['gente'][pid])
+    for f in MUNDO: f(E)
+
+
+MUNDO = []                  # f(E): o que a gente do mundo faz com as únicas dela, uma vez por dia
+def _ap(E, pid, ef, texto, lid=None):
+    import estado
+    estado.aplica(E, 'virada', ef, onde=lid or estado.onde(E, pid), quem=[pid], texto=texto)
+
+
+@porta_(VIRADA)
+def _v_deve(E, pid, p):
+    if _u(p, 'deve'): cobra(E, pid)
+
+
+@porta_(VIRADA)
+def _v_casaco(E, pid, p):
+    m = _u(p, 'casaco')
+    if m and _dia(E) > m['dia']: _ap(E, pid, m['ef'] + [_poe(pid, 'casaco', None)], m['texto'], m['onde'])      # não respondeu no dia: foi visto
+
+
+@porta_(VIRADA)
+def _v_reconhece(E, pid, p):
+    m = _u(p, 'reconhece')
+    if m and _dia(E) >= m['ate']: _ap(E, pid, m['ef'] + [_poe(pid, 'reconhece', None)], m['texto'], m['onde']); _mestre(E, m['texto'] + '.')
+
+
+@porta_(VIRADA)
+def _v_troca(E, pid, p):
+    L = (_u(p, 'troca') or {}).get('L', []); v = [y for y in L if _dia(E) > y['ate'] and not y.get('soube')]
+    for y in v:
+        _ap(E, pid, [_poe(pid, 'troca', dict(L=[dict(z, soube=True) if z == y else z for z in (_u(_p(E, pid), 'troca') or {}).get('L', [])]))] + _noticia(E, _p(E, y['dono']).get('lugar'), f"sumiu {y['nome']} de {_nm(E, y['dono'])}, e no lugar havia outra coisa", 1, ('crime',)), f"{_nm(E, y['dono'])} dá pela falta de {y['nome']}")
+        _mestre(E, f"{_nm(E, y['dono'])} deu pela falta de {y['nome']} (está com {_nm(E, pid)}): desconfia, e não sabe de quem.")
+
+
+@porta_(VIRADA)
+def _v_papel(E, pid, p):
+    m = _u(p, 'papel')
+    if m and _dia(E) > m['ate']: _ap(E, pid, [_poe(pid, 'papel', None)] + unica.solta(E, pid, 'papel_prata'), f"o papel de {m['prata']} de prata de {p['nome']} venceu: é papel")
+
+
+@porta_(VIRADA)
+def _v_gemea(E, pid, p):
+    import estado
+    for m in list((_u(p, 'gemea') or {}).get('pares', [])):
+        q = _p(E, m['com']); P = [y for y in (_u(_p(E, pid), 'gemea') or {}).get('pares', []) if y['com'] != m['com']]
+        if q.get('estado') != 'vivo': _ap(E, pid, [_poe(pid, 'gemea', dict(pares=P) if P else None)] + unica.solta(E, pid, 'pedra_gemea'), f"a pedra gêmea de {q.get('nome', m['com'])} esfria de vez"); _mestre(E, f"a pedra gêmea que {_nm(E, m['com'])} levava esfriou de vez no bolso de {p['nome']}.")
+        elif _dia(E) > m['ate']: _ap(E, pid, [_poe(pid, 'gemea', dict(pares=P) if P else None)] + unica.solta(E, pid, 'pedra_gemea'), f"a pedra gêmea de {q['nome']} se esfarela")
+        elif not q.get('jogador') and (q['pv'] < estado.pv_max(q) * 0.5 or any(f['grave'] for f in q.get('feridas') or [])): E.setdefault('turno', {}).setdefault('notas', []).append(_chama(E, m['com'], pid, None, f"{q['nome']} está ferido"))
+
+
+@porta_(VIRADA)
+def _v_vencem(E, pid, p):
+    """o que só acaba: a marca sai do save (e a vaga do santo volta)"""
+    for k, volta in (('santo', None), ('giz', None), ('boca', None), ('faixa', None), ('caldo', None), ('feira', None), ('noite', None), ('derruba', None), ('nao_volta', None), ('muda', None), ('encalhe', None)) + tuple((k, None) for k in ACABAM):
+        m = _marca(_p(E, pid), 'u_' + k)
+        if not isinstance(m, dict): continue
+        if k == 'santo' and not _vale(E, m): _ap(E, pid, _santo_fim(E, pid, m), f"o santo de pau de {p['nome']} racha de velho")
+        elif k in ('giz',) or k in POR_PECA:
+            v = {i: y for i, y in m.items() if _vale(E, y)}
+            if len(v) < len(m): _ap(E, pid, [_poe(pid, k, v or None)], f"o que se riscou para {p['nome']} se apaga")
+        elif k in ('muda', 'encalhe'):
+            v = {i: d for i, d in m.items() if d > _dia(E)}
+            if len(v) < len(m): _ap(E, pid, [_poe(pid, k, v or None)], 'passou o prazo')
+        elif k == 'nao_volta':
+            if m['dia'] < _dia(E): _ap(E, pid, [_poe(pid, k, None)], 'passou o dia')
+        elif not _vale(E, m): _ap(E, pid, [_poe(pid, k, None)], f"passa o que {p['nome']} levava de ontem")
+
+
+ACABAM = []                 # as outras marcas com prazo (`ate`, `ate_dia`) que só acabam
+POR_PECA = []               # as que são {peça: {ate...}}
+
+
+def _santo_fim(E, q, m): return [_poe(q, 'santo', None)] + (unica.solta(E, m['de'], 'santo_de_pau') if m.get('de') in E['gente'] else [])
+
+
+# ---------- a MESA e o SÓ O MESTRE ----------
+@porta_(VOCE)
+def _m_deve(E, pid, p):
+    L = [_deve_diz(E, x) for x in _deve(p)]; out = [f"O que deve (a dívida e a palavra): {'; '.join(L)}."] if L else []
+    m = _u(p, 'papel')
+    if m: out.append(f"O papel que vale prata: {m['prata']} a receber {__import__('estado').em(E, m['lugar'])}, até o Dia {m['ate']} (`mercado.py recebe`, lá).")
+    c = (_u(p, 'caderno') or {}).get('L', [])
+    if c: out.append('No caderno: ' + '; '.join(f"{_nm(E, y['quem'])}: \"{y['diz']}\", até o Dia {y['ate']}" for y in c) + '.')
+    if _u(p, 'casaco'): out.append('A MÃO FECHOU NO PANO DELE: `manha.py casaco larga=PEÇA|prata`, ou `manha.py casaco nao` (até a virada do dia).')
+    return out
+
+
+LEVA_DIZ = {'boca': lambda E, m: f"{T.nome_feitico(m['f'])} na boca (`fazer solta em ALVO`)", 'faixa': lambda E, m: 'as juntas atadas', 'caldo': lambda E, m: f"o caldo grosso (+{m['coragem']} de coragem)", 'santo': lambda E, m: f"um santo de pau (até o Dia {m['ate_dia']})"}
+@porta_(VOCE)
+def _m_leva(E, pid, p):
+    """o que ele leva pronto para a luta (ou para a noite)"""
+    L = [f(E, _u(p, k)) for k, f in LEVA_DIZ.items() if _vale(E, _u(p, k))] + [f"o risco de {y['que']} em {E['itens']['itens'][i]['nome']}" for i, y in (_u(p, 'giz') or {}).items() if _vale(E, y) and i in E['itens']['itens']]
+    g = [y for y in (_u(p, 'gemea') or {}).get('pares', []) if _dia(E) <= y['ate']]
+    if g: L.append('a metade da pedra de ' + ', '.join(f"{_nm(E, y['com'])} (até o Dia {y['ate']})" for y in g))
+    d = (_u(p, 'decalque') or {}).get('L', [])
+    if d: L.append('o decalque de ' + ', '.join(f"{T.nome_feitico(y['feitico'])}, grau {y['grau']}" for y in d))
+    out = [f"Leva, das únicas: {'; '.join(L)}."] if L else []
+    q = truque_falta(E, pid)
+    if q[1] and q[0]: out.append(f"O Truque Guardado: escolha {q[1]} que já sabia: {', '.join(q[0])} (`magia_mundo.py truque FEITIÇO`).")
+    return out + _ve(E, pid)
+
+
+@porta_(MESTRE)
+def _s_ve(E, pid, p):
+    """o que as passivas de ver dão a ele sem dado: o Mestre diz quando houver"""
+    L = []; n = _num(E, p, 'dose_medida')
+    if n: L.append(f"a Dose Medida: {p['nome']} vê, só de olhar, {_dose_medida(E, p, n, so_le=True)}: diga quando houver")
+    if _num(E, p, 'olho_runa'): L.append(f"o Olho de Runa: `encanto.py olha [PEÇA|PESSOA]` diz o encanto da peça dos outros, sem dado")
+    c = [y for y in (_u(p, 'caderno') or {}).get('L', []) if _dia(E) >= y['ate']]
+    for y in c: L.append(f"o caderno: venceu a palavra de {_nm(E, y['quem'])} (\"{y['diz']}\"): cumpriu ou quebrou? (`fala.py caderno {y['quem']} cumpriu|quebrou`)")
+    return L
+
+
+def _eu_vivo(E):
+    import estado
+    pid = estado.eu(E); return pid if pid and _p(E, pid).get('estado') == 'vivo' else None
+
+
+def voce(E):
+    """(magia_mundo.voce) as linhas da MESA do personagem"""
+    pid = _eu_vivo(E); return [x for f in VOCE for x in f(E, pid, _p(E, pid)) or []] if pid and do_corpo(_p(E, pid)) else []
+
+
+def so_mestre(E):
+    """(magia_mundo.so_mestre) o que é só do Mestre"""
+    pid = _eu_vivo(E); return [x for f in MESTRE for x in f(E, pid, _p(E, pid)) or []] if pid and do_corpo(_p(E, pid)) else []
+
+
+# ==================== O SCRIPT E A PALAVRA ====================
+# {script: {palavra: (a única ou a função, os nomes do que vem depois dela)}}: `encanto.py giz i0007 brasa` chama o risco_giz com peca='i0007', que='brasa'. As opções (com=, para=...) passam como vieram.
+COMANDOS = {
+    'cura': {'costura': ('costura_em_pe', ('alvo',)), 'emplastro': ('emplastro_mascado', ('alvo',)), 'doente': (doente, ('alvo',))},
+    'habilidade': {'faixa': ('faixa_vespera', ('ids',)), 'caldo': ('caldo_grosso', ('ids',)), 'cadeira': ('cadeira_da_cama', ('ids', 'ids2', 'ids3'))},
+    'encanto': {'giz': ('risco_giz', ('peca', 'que')), 'gemea': ('pedra_gemea', ('para',)), 'aperta': (aperta, ('alvo', 'palavra')), 'santo': ('santo_de_pau', ('para',)), 'decalque': ('decalque', ('peca',)), 'olha': (olha, ('alvo',))},
+    'magia_mundo': {'mal': ('mal_em_mim', ('alvo',)), 'guarda': ('palavra_na_boca', ('feitico',)), 'truque': (truque, ('feitico',))},
+    'manha': {'casaco': ('casaco_vazio', ()), 'telhado': ('pelo_telhado', ('casa',)), 'troca': ('um_pelo_outro', ('coisa', '_em', 'em')), 'atras': ('ja_estava_atras', ()), 'escondido': (escondido, ())},
+    'masmorra': {}, 'viagem': {}, 'ato': {}, 'alquimia': {}, 'caca': {}, 'missoes': {}, 'caixa': {}, 'classe': {}, 'itens': {},
+    'mercado': {'leilao': ('quem_da_mais', ('peca',)), 'porta': ('porta_em_porta', ('coisa', 'n_')), 'pagar': (pagar_devido, ('qual',)), 'recebe': (recebe, ())},
+    'fala': {'feira': ('olha_a_freguesia', ('ids',)), 'adro': ('fala_no_adro', ()), 'caderno': (caderno, ('alvo', 'promessa'))},
+    'oficio': {'bolso': ('bolso_falso', ('peca',))},
+}
+# as que entram por dentro de uma ordem que já existe: {script: [(a palavra da ordem, o sinal (palavra solta, ou opção=), a única ou a função, os nomes)]}
+DENTRO = {
+    'mercado': [('comprar', 'fiado', 'fiado', ('coisa', 'n_')), ('vender', 'papel=', 'papel_prata', ('coisa', 'n_'))],
+    'viagem': [('acampa', 'vela', acampa_vela, ('blocos',)), ('pagar', 'fiado', lambda E, pid, **x: pedagio_fiado(E, pid), ())],
+    'masmorra': [('abrir', 'marreta', 'porta_abaixo', ('sala',)), ('descansar', 'vela', descansa_vela, ('blocos',))],
+    'encanto': [('gravar', 'decalque', grava_decalque, ('peca', 'feitico'))],
+}
+
+
+def _alvo_do_limite(E, pid, k, x):
+    """o limite que é por LUGAR não precisa que se diga em qual: é este"""
+    import estado
+    h = unica.tem(_p(E, pid), k, E)
+    por = {por for por, _ in unica.limites(h[2])} if h else set()
+    if not x.get('alvo') and por & {'lugar', 'descanso ali', 'masmorra'}: x['alvo'] = estado.onde(E, pid)
+    if not x.get('alvo') and por & {'peça', 'obra', 'fechadura', 'carcaça'}: x['alvo'] = x.get('peca') or x.get('coisa') or x.get('sala')      # o que é por peça conta a peça da ordem
+    return x
+
+
+def comando(script, a=None):
+    """(o main de cada script, na primeira linha) a ordem é de uma única da gente? Faz, grava, diz e devolve True"""
+    a = sys.argv[1:] if a is None else list(a)
+    pos = [y for y in a if '=' not in y]; op = dict(y.split('=', 1) for y in a if '=' in y)
+    if not pos: return False
+    c = COMANDOS.get(script, {}).get(pos[0]); solto = None
+    if not c:
+        d = next((d for d in DENTRO.get(script, []) if d[0] == pos[0] and (d[1] in pos[1:] or d[1][-1] == '=' and d[1][:-1] in op)), None)
+        if not d: return False
+        c = d[2:]; pos = [pos[0]] + [y for y in pos[1:] if y != d[1]]
+    import estado, ato
+    k, nomes = c; E = estado.carrega(); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    for nome, v in zip(nomes, pos[1:]): x.setdefault(nome, v)
+    x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
+    if 'ids2' in x: x['ids'] = ','.join(filter(None, (x['ids'], x.pop('ids2'), x.pop('ids3', None))))
+    unica._dominios()
+    t = unica.usa(E, pid, k, **_alvo_do_limite(E, pid, k, x)) if isinstance(k, str) else k(E, pid, **x)
+    estado.grava(E); print(t); print(ato.ultima_linha(E, pid)); return True

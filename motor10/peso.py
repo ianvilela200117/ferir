@@ -147,9 +147,9 @@ def verbo(E, fid, f, verbo, rs, ja=()):
     if verbo == 'adoece':
         xs = sorted(k for k, g in E['gente'].items() if isinstance(g, dict) and g.get('estado') == 'vivo' and g.get('lugar') == onde and not g.get('jogador') and not estado.fora(E, k))
         for x in rs.sample(xs, min(TL.PESTE_ADOECE, len(xs))):
-            g = E['gente'][x]; dano = int(estado.pv_max(g) * TL.PESTE_PV)
+            g = E['gente'][x]; dano, un = __import__('unica_gente').febre(E, x, int(estado.pv_max(g) * TL.PESTE_PV))      # (a etapa 310, a parte 10) quem tem alguém ao pé da cama perde menos; e fica doente
             if g['pv'] - dano <= 0: ef.append(['pessoa', x, 'estado', 'poe', 'morto']); txt.append(f"{g['nome']} morreu da febre")
-            else: ef.append(['pessoa', x, 'pv', 'soma', -dano])
+            else: ef += [['pessoa', x, 'pv', 'soma', -dano]] + un
     elif verbo == 'armas':
         q = f.get('alvo') if (E['gente'].get(f.get('alvo')) or {}).get('estado') == 'vivo' else None
         fs = sorted(k for k, g in E['gente'].items() if isinstance(g, dict) and g.get('estado') == 'vivo' and g.get('papel') == 'ferreiro' and g.get('lugar') == onde and not g.get('jogador'))

@@ -1902,6 +1902,7 @@ def ver(k=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('habilidade'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     if a[0] == 'ver': print(ver(a[1] if len(a) > 1 else None)); sys.exit()

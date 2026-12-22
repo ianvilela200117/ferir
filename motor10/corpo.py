@@ -92,8 +92,11 @@ def bloco(E, pid, esforco='nada', dorme=None):
         if esforco == 'pesado':
             hoje = p.get('marca', {}); n = hoje.get('pesados', 0) if hoje.get('pesados_dia') == E['relogio']['dia'] else 0
             ef.append(['pessoa', pid, 'marca.pesados_dia', 'poe', E['relogio']['dia']]); ef.append(['pessoa', pid, 'marca.pesados', 'poe', n + 1])
-    if p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.bloco(E, pid, esforco, dorme)      # (a etapa 310, a parte 10) as únicas
+    if p.get('classe') or p.get('classe2') or _leva_unica(p): import unica_gente; ef += unica_gente.bloco(E, pid, esforco, dorme)      # (a etapa 310, a parte 10) as únicas
     return ef
+
+
+def _leva_unica(p): return any(k.startswith('u_') for k in p.get('marca') or {})      # (a etapa 310, a parte 10) quem leva coisa de uma única de outro (o caldo, a vela, a tala)
 
 
 def repousou(E, pid):
@@ -140,7 +143,7 @@ def virada(E, pid):
     if p['corpo']['fome'] >= M.LIMIARES['fome'][1]: ef.append(['pessoa', pid, 'pv', 'soma', -max(1, int(estado.pv_max(p) * M.FOME_PV))])
     if _raro(p) == 'folego_mula': ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Fôlego de Mula: a fome sobe 1 a mais por dia
     rp = 1 if p['feridas'] and repousou(E, pid) else 0
-    if p['feridas'] and (p.get('classe') or p.get('classe2')): import unica_gente; rp = unica_gente.repousa(E, pid, rp)      # (a etapa 310, a parte 10) as únicas: o dia no ermo ou de trabalho que conta em parte
+    if p['feridas'] and (p.get('classe') or p.get('classe2') or _leva_unica(p)): import unica_gente; rp = unica_gente.repousa(E, pid, rp)      # (a etapa 310, a parte 10) as únicas: o dia no ermo ou de trabalho que conta em parte
     if rp and passo_maldicao(p) < M.MALDICAO_SEM_SARAR: ef += _repouso(p, pid, rp)       # a maldição do passo 4 não deixa a ferida sarar
     return ef
 

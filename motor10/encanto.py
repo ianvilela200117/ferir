@@ -70,14 +70,16 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None):
     if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes")
     if len(it.get('encantos') or []) >= M.encantos_max(it['cat']): sys.exit(f"{it['nome']} já tem os encantos que cabem numa peça {T.CATS[it['cat']]} ({M.encantos_max(it['cat'])})")
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está numa obra aberta")
-    sabe = _quem_sabe(E, pid, f, com); s = E['gente'][sabe]; grau = min(4, magia_mundo.mao(s, magia_mundo.trad_de(s, f)) // 2); cat = it['cat']
+    import unica_gente; dq = unica_gente.decalcado(p, f)     # (a etapa 310, a parte 10) o Decalque: a mão segue o traço, e ninguém precisa saber o feitiço
+    sabe = pid if dq else _quem_sabe(E, pid, f, com); s = E['gente'][sabe]; grau = dq['grau'] if dq else min(4, magia_mundo.mao(s, magia_mundo.trad_de(s, f)) // 2); cat = it['cat']
     import unica_oficio; mat, pede = unica_oficio.gravacao(E, pid, grau, essencia(cat), W.blocos_gravar(cat))      # (a etapa 310, a parte 10) as únicas
+    mat, pede = unica_gente.gravacao(E, pid, f, mat, pede)  # a Pedra que Lembra
     carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta essência para gravar: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in falta.items())} (pede {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())})")
     nid = oficio._nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) else None
     nome = f"a gravação de {_nf(f)} em {it['nome']}"
-    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome)
-    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
+    reg = dict(quem=pid, lugar=lid, tipo='gravar', oficio='encanto', item=iid, para=dono, feitico=f, grau=grau, sabe=sabe, cat=cat, blocos=0, pede=pede, materia=mat, nucleo=nid, nome=nome, **({'decalque': dq['soma']} if dq else {}))
+    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]] + unica_gente.leva()
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}")
     oid = f"o{E['itens']['oseq']:04d}"
     R = oficio.continua(E, pid, oid, blocos)
@@ -167,6 +169,7 @@ def remata(E, o):
     if not it or it.get('dono') != o.get('para'): sys.exit(f"a peça da obra {oid} mudou de mão ou saiu do Livro: a gravação não fecha (largue-a com `larga`)")
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a gravação não fecha (largue-a com `larga`)')
     k = oficio.conta(E, pid, cat, 'encanto', lid)
+    k['mais'] += o.get('decalque') or 0                     # (a etapa 310, a parte 10) o Decalque da Firmada em diante
     r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']; fr_n = ''
     if margem > -O.POR_POUCO:
@@ -270,4 +273,5 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('encanto'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

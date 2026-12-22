@@ -358,6 +358,7 @@ def mesa(E):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('viagem'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]; op = dict(x.split('=', 1) for x in a if '=' in x and not x.startswith('"')); pos = [x for x in a if x not in [f'{k}={v}' for k, v in op.items()]]
     cmds = ('ver', 'ir', 'pagar', 'atacar', 'fugir', 'luta', 'segue', 'volta', 'acampa', 'larga')
     if not pos or pos[0] not in cmds: print(__doc__); sys.exit()

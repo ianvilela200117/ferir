@@ -608,11 +608,11 @@ def praga(E, pid, alvo, tipo='míngua', nome=None):
     vis, real = conjuracao(E, pid, 'pacto', visivel=True), conjuracao(E, pid, 'pacto'); p = E['gente'][pid]; atr = T.bonus(p['atributos']['Afinidade'])
     fir = maldicao.firmeza(E, q); contra = praga_contra(E, q)
     r = teste.rola(E, f"a praga em {b['nome']}", 'Afinidade', contra, mais=int(vis) - atr, quem=pid, rotulo='Conjuração do pacto', n4=T.dados_meia(p['atributos']['Afinidade']), **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
-    ef = []
-    if r['passou']: ef += maldicao.poe(E, q, dict(nome=nome or W.NOMES[tipo], cat=c, tipo=tipo, condicao=dict(tipo='perdao', quem=pid)), 'feitiço', fonte=pid, quem=pid)
+    ef = []; un = ''
+    if r['passou']: mol, ef, un = __import__('unica_gente').praga(E, q, dict(nome=nome or W.NOMES[tipo], cat=c, tipo=tipo, condicao=dict(tipo='perdao', quem=pid))); ef += maldicao.poe(E, q, mol, 'feitiço', fonte=pid, quem=pid)      # (a etapa 310, a parte 10) o Santo de Pau toma parte dela
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     if ef: estado.aplica(E, 'rito', ef, onde=estado.onde(E, pid), quem=[pid, q], texto=f"{p['nome']} faz um rito")
-    return teste.diz(E, r) + f"\n  (Conjuração do pacto {int(vis)}; contra {contra}: a Firmeza de {b['nome']}, {fir:g}" + (f", e o peso da Vontade, {contra - fir:g}" if contra > fir else '') + ')'.replace('.', ',') + ('\nA praga pega: ' + (nome or W.NOMES[tipo]) + f", {FEM[c]}, no passo 1 ({b['nome']} ainda não sabe)." if r['passou'] else '\nA praga não pega.') + f" A dívida de {p['nome']}: {E['gente'][pid].get('divida', 0)}."
+    return teste.diz(E, r) + f"\n  (Conjuração do pacto {int(vis)}; contra {contra}: a Firmeza de {b['nome']}, {fir:g}" + (f", e o peso da Vontade, {contra - fir:g}" if contra > fir else '') + ')'.replace('.', ',') + ('\nA praga pega: ' + (nome or W.NOMES[tipo]) + f", {FEM[mol['cat']]}, no passo 1 ({b['nome']} ainda não sabe)." if r['passou'] else '\nA praga não pega.') + un + f" A dívida de {p['nome']}: {E['gente'][pid].get('divida', 0)}."
 
 
 def agua(E, pid, n):
@@ -633,9 +633,10 @@ def benzer(E, pid, iid, paga_=None):
     it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('tipo') != 'arma' or not it.get('dono'): sys.exit(f"{it['nome']} não é uma arma com dono")
     q = _junto(E, pid, it['dono']); preco = preco_servico(E, q, pid, W.SERVICO['benzer'], paga_)
-    if estado.mana(p) < W.BENZER_ARMA: sys.exit(f"benzer a arma custa {W.BENZER_ARMA} de Mana; {p['nome']} tem {estado.mana(p)}")
+    custa = __import__('unica_gente').mana(E, p, 'benzer', W.BENZER_ARMA)      # (a etapa 310, a parte 10) a Mão de Casa
+    if estado.mana(p) < custa: sys.exit(f"benzer a arma custa {custa} de Mana; {p['nome']} tem {estado.mana(p)}")
     ate = estado.agora(E) + W.RITO_BLOCOS + M.BENTA_DURA
-    _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -W.BENZER_ARMA], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + _paga(E, q, pid, preco), f"{p['nome']} benze {it['nome']}", com=(q,))
+    _rito(E, pid, [['pessoa', pid, 'mana', 'soma', -custa], ['item', iid, 'benta', 'poe', ate], ['pessoa', pid, 'treino.fé', 'soma', 1]] + _paga(E, q, pid, preco), f"{p['nome']} benze {it['nome']}", com=(q,))
     return f"{p['nome']} benze {it['nome']}: por 7 dias a arma conta inteira contra o que não tem corpo." + (f" {E['gente'][q]['nome']} pagou {preco} de prata." if preco else '')
 
 
@@ -821,7 +822,7 @@ def voce(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo': return []
     x = diz(E, pid)
-    return [f"Magia: {x.split(': ', 1)[1]}"] if x else []
+    return ([f"Magia: {x.split(': ', 1)[1]}"] if x else []) + __import__('unica_gente').voce(E)      # (a etapa 310, a parte 10) o que ele deve, o que leva pronto, o que vê
 
 
 def mesa(E):
@@ -863,6 +864,7 @@ def so_mestre(E):
         if k == pid or not cheia: L.append(f"magia de {x}")
         elif q.get('tradicao') and any(T.FEITICOS[f]['grau'] >= 1 for f in q.get('feiticos') or []): curtos.append(f"{q['nome']} ({q['tradicao']}, mão {mao(q, q['tradicao'])}, Mana {b})")
     n = W.MESA_MAGIA['mestre']
+    L += __import__('unica_gente').so_mestre(E)             # (a etapa 310, a parte 10) as verdades e os prazos das únicas
     return L + ([f"magia de quem está aqui, de Mana cheia (`magia_mundo.py ver PID`): {', '.join(curtos[:n])}" + (f' e mais {len(curtos) - n}' if len(curtos) > n else '')] if curtos else [])
 
 
@@ -913,4 +915,5 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('magia_mundo'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

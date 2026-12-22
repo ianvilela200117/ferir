@@ -103,6 +103,7 @@ def recusa_fecha(E):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('caixa'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]
     if not a or a[0] not in ('ver', 'responde', 'pergunta'): print(__doc__); sys.exit()
     E = estado.carrega()
