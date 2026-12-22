@@ -185,7 +185,7 @@ def _q_forja(E, pid, p, rs):
     fam = rs.choice(['espada', 'lança', 'machado', 'adaga', 'maça']); it = itens.item('arma', 0, familia=fam, onde=lid)
     import pecas
     if pecas.vale(E):                                       # (fase 5a, 4.7) O FERREIRO DO MUNDO PELA LEI: a obra Comum rola a Lei do Valor com a faixa; perdida, o metal se vai
-        lei = pecas.obra(E, pid, 0, lid, rs, teto=0)      # (LEITURA) a peça da loja é Comum: a lei decide se sai, tosca e os efeitos
+        lei = pecas.obra(E, pid, 0, lid, rs, teto=0, peca=it)      # (LEITURA) a peça da loja é Comum: a lei decide se sai, tosca e os efeitos
         if lei['cat'] is None:
             _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3]], f"{p['nome']} perde o metal numa obra que não saiu"); return
         it['teto_efeitos'] = lei['teto']; it['feito_por'] = pid

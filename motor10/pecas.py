@@ -185,12 +185,12 @@ def oficina_do_mundo(E, pid, lid):
     return dict(cat=tc, martelo=TO.VALOR_MARTELO[tc], tenaz=TO.VALOR_TENAZ[tc], preparo=min(TO.PREPARO_MAX, TO.PREPARO_CADA * x['preparos']), mao=T.MAESTRIAS.get(g, g))
 
 
-def obra(E, ferr, cat, lid, r, teto=None):
+def obra(E, ferr, cat, lid, r, teto=None, peca=None):
     """a obra de quem não é o jogador, pela LEI DO VALOR com a faixa (o mesmo _resolve e a mesma conta_efeitos da forja): a soma de quem forja (oficio.valor, na bancada do lugar,
-    com a matéria e o núcleo da obra), os mesmos QUATRO dados, do dado do mundo (r), com o acaso e sem capricho; o teto pela mão dele. Devolve {cat: a categoria que sai (None: perde), livres, cheios, teto, soma, como}"""
+    com a matéria e o núcleo da obra), os mesmos QUATRO dados, do dado do mundo (r), com o acaso e sem capricho; o teto pela mão dele. `peca`: o que se forja (o anão só soma no metal). Devolve {cat: a categoria que sai (None: perde), livres, cheios, teto, soma, como}"""
     import oficio
     if ferr in E['gente']:                                  # a conta da Lei do Valor de quem forja (oficio.valor: a mão, a bancada do lugar, a matéria e o núcleo, as ferramentas; o teto pela mão)
-        c = oficio.valor(E, ferr, cat, 'forja', lid); soma = c['soma']; fc = c.get('ferramenta_cat'); fc = -1 if fc is None else fc; tt = c['teto']
+        c = oficio.valor(E, ferr, cat, 'forja', lid, peca=peca); soma = c['soma']; fc = c.get('ferramenta_cat'); fc = -1 if fc is None else fc; tt = c['teto']
         if not E['gente'][ferr].get('jogador'):             # O FERREIRO DO MUNDO TRABALHA COM A OFICINA DELE (o que a ferramenta e o preparo dele dariam pela tabela; o melhor dos dois)
             o = oficina_do_mundo(E, ferr, lid)
             if o:
