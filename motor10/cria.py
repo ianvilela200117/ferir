@@ -5,6 +5,8 @@ A VIDA É UMA SÓ: em vida, nomeia-se um herdeiro (um parente, um aprendiz, um j
 
   python3 cria.py ofertas [berco=LETRA]                      os povos, os berços (as famílias do mundo, e quem cria o filho dos outros) com as três builds de cada um, e os caminhos da
                                                              inclinação; com berco=, só as três builds daquele berço
+  python3 cria.py ofertas curto                              a mesma oferta ENXUTA, para o Mestre mostrar no celular: uma linha por povo, uma por berço e uma por build (os nomes; o que cada
+                                                             coisa faz está na oferta inteira e no `ofertas berco=LETRA`)
   python3 cria.py perguntas                                  abre as perguntas da criação no caderno do turno (o jogador responde por código: "1a.2c.3e.4a.5b")
   python3 cria.py nasce ["1a.2c.3e[.4a][.5b]"] nome=NOME     o personagem nasce pelas respostas: 1 o povo · 2 o berço · 3 a inclinação · 4 a build do berço (não dita, vale a primeira) ·
                                                              5 a segunda inclinação (só do humano). Cada código se lê pela PERGUNTA daquele número; sem códigos, valem as que o `turno.py responde` guardou
@@ -374,6 +376,24 @@ def herda(E):
 
 
 # ---------- a MESA antes do personagem: a criação ----------
+def ofertas_curta(E):
+    """a oferta enxuta, para o celular: cada povo numa linha (o que tem de melhor e de pior), cada berço numa linha (onde, com quem, como começa na luta) e cada build numa linha
+    (a arma, as duas técnicas, a classe e a única dela, só os nomes). O que cada coisa FAZ está na oferta inteira (`ofertas`) e no `ofertas berco=LETRA`"""
+    import povos, classe, habilidade as HB
+    L = ['OS POVOS (1):']
+    for i, p in enumerate(POVOS):
+        o = povos.oferta(p); mais = next((x.strip()[2:].split(':')[0] for x in o if x.strip().startswith('+')), ''); menos = next((x.strip()[2:].split(':')[0] for x in o if x.strip().startswith('−')), '')
+        L.append(f"  {LETRAS[i]}) {p}: + {mais.lower()} · − {menos.lower()}")
+    L += ['', 'OS BERÇOS (2) E AS BUILDS DE CADA UM (4):']
+    for i, b in enumerate(bercos(E)):
+        L.append(f"  {LETRAS[i]}) {b['diz'].split(' — ')[0]} · na luta começa {TB.na_luta(b['molde']).split(':')[0]}")
+        for j, bd in enumerate(TB.BUILDS[b['molde']]):
+            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]
+            L.append(f"       {'abc'[j]}) {bd['nome']} ({bd['arma']}): {' + '.join(_sem_artigo(HB.nome(k)) for k in TB.tecs(bd))}; classe {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]'))
+    L += ['', 'A INCLINAÇÃO (3; o humano escolhe também a segunda, 5): ' + ' · '.join(f"{LETRAS[i]}) {c}" for i, c in enumerate(TT.CAMINHOS))]
+    return '\n'.join(L)
+
+
 def mesa_criacao(E):
     W = E['mundo']; meta = W.get('meta') or {}; Ls = E['lugares']
     pov = [k for k, l in Ls.items() if l.get('tipo') in M.POVOADOS]
@@ -392,7 +412,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]; op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if not pos or pos[0] not in ('ofertas', 'perguntas', 'nasce', 'reabre', 'herdeiro', 'herda'): print(__doc__); sys.exit()
     E = estado.carrega()
-    if pos[0] == 'ofertas': print('\n'.join([f"AS BUILDS DO BERÇO {LETRAS[_berco_letra(E, op['berco'])]}"] + builds(E, bercos(E)[_berco_letra(E, op['berco'])]['molde'], '')) if op.get('berco') else ofertas(E))
+    if pos[0] == 'ofertas': print('\n'.join([f"AS BUILDS DO BERÇO {LETRAS[_berco_letra(E, op['berco'])]}"] + builds(E, bercos(E)[_berco_letra(E, op['berco'])]['molde'], '')) if op.get('berco') else ofertas_curta(E) if 'curto' in pos[1:] else ofertas(E))
     elif pos[0] == 'reabre':
         out = reabre(E, 'mesmo' in pos[1:]); estado.grava(E)
         import turno; turno.abre(E); print(ofertas(E) + '\n\n' + '\n'.join(turno.lista_perguntas(E['turno'])) + '\n\n' + turno.retomar_perguntas(E) + '\n' + out)
