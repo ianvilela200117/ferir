@@ -127,7 +127,7 @@ def _fa2(n):
     for pv, r in TP.POVOS.items():
         for comeco in vila_teste.COMECOS:
             E = vila_teste.cria(comeco, semente=5, talentos=True, povo=pv); eu = E['gente']['eu']
-            soma = sum(eu['atributos'].values()) == sum(vila_teste.COMECOS[comeco]['atributos'].values())
+            soma = all(eu['atributos'][a] == max(TP.ATRIBUTO_MIN, v + r['mods'].get(a, 0)) for a, v in vila_teste.COMECOS[comeco]['atributos'].items())      # (o Dia 310) a soma não é mais a do humano: cada atributo é o do começo mais o do povo
             idade = r['vida'][0] < eu.get('idade', -1) <= r['vida'][0] + TP.IDADE_DADO
             arms = [it for it in E['itens']['itens'].values() if it.get('dono') == 'eu' and it['tipo'] == 'armadura']
             talhe = all((it.get('talhe') == 'miúdo') == (r.get('corpo') == 'miúdo') and it.get('uso') == 'veste' for it in arms)
@@ -137,7 +137,7 @@ def _fa2(n):
     duas = bool(recusa(lambda: vila_teste.cria('guerreiro', talentos=True, inclinacao='fio', inclinacao2='fio')))
     H2 = vila_teste.cria('guerreiro', semente=3, talentos=True, inclinacao='fio', inclinacao2='manha'); h2 = H2['gente']['eu']
     inc2 = h2.get('inclinacao2') == 'manha' and h2.get('inclinacao') == 'fio' and not estado.valida(H2)
-    # o +2 do povo nos testes do ladino (manha.testa soma povos.manha, cortado no MANHA_TETO): a mesma pessoa com e sem o povo
+    # o que o povo soma nos testes do ladino (manha.testa soma povos.manha, cortado no MANHA_TETO): a mesma pessoa com e sem o povo
     E = vila_teste.cria('guerreiro', semente=5, talentos=True); mh = []
     for pv in TP.POVOS:
         for t in TMH.TESTES:
@@ -145,11 +145,11 @@ def _fa2(n):
                 p = E['gente']['eu']; q = dict(p, povo=pv)
                 E['gente']['eu'] = q; com = manha._soma(E, 'eu', t, pedra=pedra); E['gente']['eu'] = p; sem = manha._soma(E, 'eu', t, pedra=pedra)
                 quer = min(TP.MANHA_TETO, (TP.MANHA.get(pv) or {}).get(t, 0) + ((TP.MANHA.get(pv) or {}).get('achar_pedra', 0) if t == 'achar' and pedra else 0))
-                if com - sem != quer or quer > TP.MANHA_TETO: mh.append(f'{pv}/{t}')
+                if com - sem != quer or abs(quer) > TP.MANHA_TETO: mh.append(f'{pv}/{t}')
     bonus = ', '.join(f"{pv}: " + ' e '.join(f"+{v} {k}" for k, v in (TP.MANHA.get(pv) or {}).items()) for pv in TP.POVOS if TP.MANHA.get(pv))
     ok = not ruim and so_humano and duas and inc2 and not mh
-    return [('FA2 A VILA NOVA COM `povo=` (os 6 povos, os 3 começos): a soma dos atributos é a do começo; a idade de adulto do povo; a armadura do corpo miúdo nasce miúda e em uso; '
-             'com povo=humano, os mesmos atributos, talentos e dons de sempre; a segunda inclinação só no humano, noutro caminho; o +2 do povo nos testes do ladino, no teto de +2',
+    return [('FA2 A VILA NOVA COM `povo=` (os 6 povos, os 3 começos): cada atributo é o do começo mais o do povo (a etapa do Dia 310: a soma igual saiu, a pedido do jogador); a idade de adulto do povo; a armadura do corpo miúdo nasce miúda e em uso; '
+             'com povo=humano, os mesmos atributos, talentos e dons de sempre; a segunda inclinação só no humano, noutro caminho; o que o povo soma nos testes do ladino, no teto dele',
              f"tortos: {', '.join(ruim) or 'nenhum'} ({soma0} de soma no guerreiro; " + ', '.join(linhas) + f"); a segunda inclinação no anão: {'recusada' if so_humano else 'ACEITA'}; igual à primeira: "
              f"{'recusada' if duas else 'ACEITA'}; o humano com fio e manha: {sn(inc2)}; o bônus do povo no dado do ladino ({bonus}): " + ('certo, no teto, em todos os testes' if not mh else 'ERRADO em ' + ', '.join(mh[:6])), ok)]
 

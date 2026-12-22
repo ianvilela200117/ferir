@@ -246,6 +246,7 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     c['intel'] = atributos.por_cima(E, p, 'Inteligência') if oficio == 'alquimia' else 0
     import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel'] + c['arvore']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
+    if oficio == 'encanto': import povos; c['povo'] = povos.mod(p, 'encanto'); c['mais'] += c['povo']      # (os povos, Dia 310) o encanto do gnomo (+) e o do meio-orc (−)
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
     c['d4'] = T.dados_obra(p['atributos']['Afinidade'])      # (o peso) os d4 da Afinidade no dado (o peso da obra: T.PESO_NA_OBRA)
     c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'], c['d4'])

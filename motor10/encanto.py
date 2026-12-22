@@ -83,6 +83,12 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None):
     return R
 
 
+def _do_povo(k):
+    """(os povos, Dia 310) o que o povo de quem grava soma ou tira, dito na conta (o oficio.conta o põe em c['povo']); nada, nada se diz"""
+    v = k.get('povo') or 0
+    return '' if not v else f", o povo {'+' if v > 0 else '−'}{abs(v)}"
+
+
 def runa(E, pid, iid, chave, blocos=None, so_conta=False):
     """(o turno 77, o pedido do jogador) A RUNA DE OFÍCIO: a mesa de runas grava na FERRAMENTA própria um efeito de ferramenta a mais, da força que a categoria dela abre,
     fora do teto de efeitos (uma por ferramenta). Não pede feitiço: é a mão de encanto de quem grava. A essência e os blocos da gravação; o teste da gravação.
@@ -102,7 +108,7 @@ def runa(E, pid, iid, chave, blocos=None, so_conta=False):
     cat = it['cat']; mat = essencia(cat); k = oficio.conta(E, pid, cat, 'encanto', lid); soma = k['soma']; n4 = k.get('d4', 0)
     passa = oficio.chance_de(k['contra'] - soma, n4); estraga = 1 - oficio.chance_de(k['contra'] - soma - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - soma - (W.MALDITA_FALHA - 1), n4)
     conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {W.blocos_gravar(cat)} bloco(s) na mesa de runas; a essência: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items())}; "
-                 f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}) contra {k['contra']} · passa {oficio._pct(passa)} · "
+                 f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}{_do_povo(k)}) contra {k['contra']} · passa {oficio._pct(passa)} · "
                  f"falha sem estrago {oficio._pct(1 - passa - estraga)} · perde 5 de durabilidade {oficio._pct(estraga - maldita)} · MALDITA {oficio._pct(maldita)}")
     if so_conta: return dict(texto=conta_txt)
     carga = p.get('carga', {}); falta = {kk: n - carga.get(kk, 0) for kk, n in mat.items() if carga.get(kk, 0) < n}
@@ -144,7 +150,7 @@ def _remata_runa(E, o):
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=txt)
     gr = oficio.sobe(E, pid, 'encanto')
-    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), gr) + (f"\n{fr_n}" if fr_n else '')
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']}{_do_povo(k)})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), gr) + (f"\n{fr_n}" if fr_n else '')
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 
@@ -188,7 +194,7 @@ def remata(E, o):
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
     gr = oficio.sobe(E, pid, 'encanto'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da gravação: com a frase da obra, a do grau (a conta de agora) vem por último
-    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']}{_do_povo(k)})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
 
 

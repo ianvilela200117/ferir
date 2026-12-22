@@ -122,6 +122,8 @@ def ganho(E, pid, niveis=(), fixo=0, ja=()):
     """a experiência que estes feitos dão agora (a régua, cada um; os fixos fora dela), dentro do teto do evento e do dia"""
     p = E['gente'][pid]; nv = p['nivel']
     g = sum(TD.xp(x, nv) for x in niveis) + fixo
+    import povos; mx = povos.mod(p, 'xp')                   # (o Dia 310) o humano (o povo escrito) aprende depressa: um quarto a mais, dentro dos mesmos tetos
+    if mx: g = int(g * (1 + mx) + 0.5)
     ja_ev = _ja(list(ja), pid, 'experiencia'); dia = xp_hoje(E, p) + max(0, ja_ev)
     return max(0, min(g, TD.XP_EVENTO - max(0, ja_ev), TD.XP_DIA - dia))
 

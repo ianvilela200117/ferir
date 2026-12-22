@@ -162,13 +162,14 @@ def papel_de(p):
 
 def novos(E, pid, p, papel=None, nivel_conta=True):
     """os seis novos de quem nasce (ou de quem os ganha na entrada): 34 + 2d10 pelo dado do mundo (chave por pessoa), +10 nos dois do papel, e os pontos do nível pelo molde
-    dos novos (o personagem não: os níveis dele já foram aos seis de antes). Devolve ({atributo: valor}, {atributo: (dado, papel, nível)})"""
+    dos novos (o personagem não: os níveis dele já foram aos seis de antes), mais os do povo (tabelas_povos: `mods_novos`). Devolve ({atributo: valor}, {atributo: (dado, papel, nível, povo)})"""
     r = estado.sorte(E, f'atributos|{pid}'); papel = papel if papel is not None else papel_de(p); sobe = TA.PAPEL.get(papel, ())
     nv = p.get('nivel') if isinstance(p.get('nivel'), int) else 1; out = {}; conta = {}
+    import tabelas_povos as TP; pv = (TP.POVOS.get(p.get('povo')) or {}).get('mods_novos') or {}      # (o Dia 310) o que o povo mexe nos seis novos (o Carisma do meio-orc, a Sorte do pequenino)
     for a in TA.NOVOS:
         d = TA.NASCE_BASE + sum(r.randint(1, TA.NASCE_DADOS[1]) for _ in range(TA.NASCE_DADOS[0]))
         pa = TA.PAPEL_SOBE if a in sobe else 0; nvl = int(nv * TA.PTS_NOVOS[a]) if nivel_conta and not p.get('jogador') else 0
-        out[a] = min(TA.TETO, d + pa + nvl); conta[a] = (d, pa, nvl)
+        out[a] = max(TP.ATRIBUTO_MIN, min(TA.TETO, d + pa + nvl + pv.get(a, 0))); conta[a] = (d, pa, nvl, pv.get(a, 0))
     return out, conta
 
 
@@ -286,7 +287,7 @@ def entrada(E):
         L += ['', f"O PERSONAGEM: {p['nome']} (o berço: {papel or 'nenhum'}" + (f", que puxa {' e '.join(TA.PAPEL[papel])}" if papel in TA.PAPEL else '') + ')']
         if conta_eu:
             nv, conta = conta_eu
-            L.append('Os seis novos ao nascer: ' + ' · '.join(f"{a} {nv[a]} (dado {conta[a][0]}" + (f", berço +{conta[a][1]}" if conta[a][1] else '') + ')' for a in TA.NOVOS))
+            L.append('Os seis novos ao nascer: ' + ' · '.join(f"{a} {nv[a]} (dado {conta[a][0]}" + (f", berço +{conta[a][1]}" if conta[a][1] else '') + (f", povo {conta[a][3]:+d}" if conta[a][3] else '') + ')' for a in TA.NOVOS))
         L += ['', 'O USO RETROATIVO (o que os dias vividos deram, lido do registro de eventos; a mesma régua de custo):']
         for f, d in sorted(fontes.items()): L.append(f"  {TA.FONTES.get(f, f)}: " + ', '.join(f"{a} {n}" for a, n in sorted(d.items(), key=lambda x: ATRS.index(x[0]))))
         at, tr = _sim(p, eu, ef[:len(ef) - len(uso_ef)])

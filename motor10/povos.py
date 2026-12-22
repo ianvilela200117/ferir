@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""povos.py — MOTOR 10, ETAPA 4b: OS POVOS DO PERSONAGEM (capítulo 19; os números no tabelas_povos.py; o contrato: projeto/ETAPA_4B.md, seções 1, 8 e 12).
+"""povos.py — MOTOR 10: OS POVOS DO PERSONAGEM (capítulo 19; os números no tabelas_povos.py; o contrato: projeto/etapa_310/DESENHO.md, seção 4).
 
-  Seis povos: o humano (a medida de todos: é a pessoa de hoje), o anão, o elfo, o meio-orc, o pequenino e o gnomo. O povo mexe nos atributos com a soma igual, dá
-  de nenhum a dois traços (vê no escuro, resiste a veneno), uma coragem, um corpo (gente ou miúdo: a armadura é feita para o corpo), uma tendência nos talentos, a vida
-  longa e um +2 num teste do ladino. Quem não tem o campo `povo` é humano. O povo não se troca depois de nascer.
+  Seis povos, cada um com UMA VANTAGEM MUITO GRANDE e UMA DESVANTAGEM MUITO GRANDE (o jogador, Dia 310): o humano (aprende depressa, e tem a segunda inclinação), o anão (a forja
+  e a mina; lento), o elfo (o tiro e o olho; frágil), o meio-orc (a força e a fúria; a gente desconfia), o pequenino (sem medo e sem ser visto; miúdo) e o gnomo (o encanto e o
+  mecanismo; fraco de braço). O povo mexe nos doze atributos, dá traços, uma coragem, um corpo (gente ou miúdo: a armadura é feita para o corpo), dois caminhos fortes nos talentos
+  (e um contra), a vida, e o que soma fora dos atributos. Quem não tem o campo `povo` é humano de antes: nada muda nele. O povo não se troca depois de nascer.
   O NÚCLEO (o gravador, o lutador, o talento, a luta) lê a página tabelas_povos direto; este módulo é o que as outras frentes chamam, o que vai à mesa e o que põe a gente
-  de outros povos na vila de teste. A lei, medida no banco (provas_povos.py): nenhum povo pesa mais que o Grande Dom, em condição nenhuma.
+  de outros povos na vila de teste. A lei, medida no banco (provas_povos.py): cada povo é o melhor na coisa dele e o pior na outra; a arma uma categoria acima ainda decide.
 
 Uso em código (o que as outras frentes chamam; nada aqui grava, a não ser o na_vila):
-  de(p) · tracos(p) (também traços) · ve_no_escuro(p) · coragem(p) · corpo(p) · serve(it, p) · manha(p, teste, pedra=False) · frase(povo)
-  nasce(E, pid, registro, povo) · talhe(povo) · gerado(nome, nivel, povo, molde='guerreiro')
+  mod(p, gancho, ...)                 O PONTO ÚNICO do que o povo soma fora dos atributos (o molde é o arvore.mod): 0 para quem não tem o povo escrito, ou não tem o gancho
+  de(p) · tracos(p) (também traços) · ve_no_escuro(p) · coragem(p) · corpo(p) · serve(it, p) · manha(p, teste, pedra=False) · frase(povo) · fortes(povo) · oferta(povo) · diz_ganchos(povo)
+  nasce(E, pid, registro, povo) · talhe(povo) · gerado(nome, nivel, povo, molde='guerreiro') · ficha(F, p) (a luta)
   ganchos: pode_vestir(E, pid, iid) · voce(E) · mesa(E) · so_mestre(E) · na_vila(E, vila='vila')
 Uso de linha de comando (só olha):
-  python3 povos.py lista              os povos, para o jogador escolher
-  python3 povos.py ver POVO           os atributos, os traços, o corpo, a tendência, a vida, o teste do ladino
+  python3 povos.py lista              os povos, para o jogador escolher: a vantagem, a desvantagem, os números dos doze, os caminhos fortes
+  python3 povos.py ver POVO           tudo de um povo: os atributos, os traços, o corpo, os caminhos, a vida, o que ele soma
 """
 import sys
 import tabelas_povos as TP
@@ -43,11 +45,52 @@ def serve(it, p):
     return estado.serve(it, p)
 
 
+def _quem(p):
+    """o povo ESCRITO da pessoa: o campo `povo` (a gente do mundo), ou o `povo_p` (o lutador: ali o `povo` é o corpo das criaturas). Sem nenhum dos dois: None (nada soma)"""
+    if not isinstance(p, dict): return None
+    return next((v for v in (p.get('povo_p'), p.get('povo')) if isinstance(v, str) and v in TP.POVOS), None)
+
+
+def mod(p, gancho, oficio=None, metal=None, bem=None, teste=None, pedra=False, familia=None, trad=None, com=None):
+    """O PONTO ÚNICO: o que o povo desta pessoa soma (ou tira) num ponto de conta, fora dos atributos. 0 para quem não tem o povo escrito, ou cujo povo não mexe ali.
+      'obra' (oficio=, metal=: a obra de metal; sem o metal dito, vale a forja): em CADA uma das três partes de trabalho da obra · 'encanto' · 'coleta' (bem=) · 'rastro' · 'fuga' ·
+      'fala' · 'opiniao' (com=: quem ouve; entre gente do mesmo povo, a desconfiança não pesa) · 'preco' (a fração a mais que a loja cobra) · 'manha' (teste=, pedra=) · 'mana' ·
+      'conjura' (trad=) · 'peso_pesado' (a Força a mais que a arma pesada pede) · 'acerto' e 'dano' (familia=; o dano é uma fração) · 'xp' e 'marcas' (a fração a mais) ·
+      'furia': (o acerto, a fração do dano, abaixo de que fração do PV)"""
+    v = (TP.POVOS.get(_quem(p)) or {}).get('ganchos', {}).get(gancho, 0)
+    if com is not None and _quem(com) == _quem(p): return 0
+    if not isinstance(v, dict): return v
+    if gancho == 'obra': return v.get('metal', 0) if (metal if metal is not None else oficio == 'forja') else v.get('outra', 0)
+    if gancho == 'coleta': return v.get((bem or '').split(':')[0], 0)
+    if gancho == 'manha': return max(-TP.MANHA_TETO, min(TP.MANHA_TETO, v.get(teste, 0) + (v.get('achar_pedra', 0) if teste == 'achar' and pedra else 0)))
+    if gancho == 'conjura': return v.get(trad, 0)
+    if gancho in ('acerto', 'dano'):
+        import tabelas_talento as TT
+        return v.get(TT.caminho_de(familia), 0)
+    return 0
+
+
 def manha(p, teste, pedra=False):
-    """o bônus do povo num teste do ladino (tabelas_manha.TESTES; no achar em lugar de pedra também conta o achar_pedra), de 0 a MANHA_TETO"""
-    m = TP.MANHA.get(de(p)) or {}
-    b = m.get(teste, 0) + (m.get('achar_pedra', 0) if teste == 'achar' and pedra else 0)
-    return max(0, min(TP.MANHA_TETO, b))
+    """o que o povo soma num teste do ladino (tabelas_manha.TESTES; no achar em lugar de pedra também conta o achar_pedra), entre −MANHA_TETO e MANHA_TETO"""
+    return mod(p, 'manha', teste=teste, pedra=pedra)
+
+
+def fortes(povo):
+    """os caminhos fortes do povo (o dado do talento rola a mais, e nunca sai Lerdo nem Negado); o humano não tem: a segunda inclinação dele vale como um, à escolha"""
+    return tuple((TP.POVOS.get(povo) or {}).get('fortes') or ())
+
+
+def ficha(F, p):
+    """A LUTA (o pessoas.ficha chama, com o lutador ou a pessoa gerada): o que o povo põe na ficha de quem tem o `povo_p`: o acerto e o dano da mão de arma dele, a fúria
+    (furia_p: a luta a lê no golpe) e a Conjuração por tradição (povo_conj: a magia a lê). A Mana entra pela conta da Mana. Quem não tem povo: nada (a ficha de sempre)"""
+    pv = _quem(p)
+    if pv is None: return
+    for w in (F.get('arma'), F.get('arma2'), F.get('punho')):
+        fam = ((w or {}).get('item') or {}).get('familia')
+        if w and fam: w['acerto'] += mod(p, 'acerto', familia=fam); w['mult'] *= 1 + mod(p, 'dano', familia=fam)
+    fu = mod(p, 'furia'); cj = TP.POVOS[pv]['ganchos'].get('conjura')
+    if fu: F['furia_p'] = list(fu)
+    if cj: F['povo_conj'] = dict(cj)
 
 
 def frase(povo):
@@ -64,24 +107,27 @@ def talhe(povo):
 
 # ---------- nascer ----------
 def nasce(E, pid, registro, povo):
-    """o registro de quem nasce com este povo: os atributos mais os do povo (a soma não muda), o "povo" e a "idade" (a de adulto do povo mais um d10, pelo dado do mundo).
-    Para o personagem: povos.nasce primeiro, depois talento.nasce (a tendência do povo já está no registro)."""
+    """o registro de quem nasce com este povo: os seis atributos da luta mais os do povo (nenhum abaixo de ATRIBUTO_MIN), o "povo" e a "idade" (a de adulto do povo mais um d10,
+    pelo dado do mundo). Os seis novos ganham os do povo quando se rolam, ao nascer (atributos.novos lê o `povo` do registro).
+    Para o personagem: povos.nasce primeiro, depois talento.nasce (os caminhos fortes do povo já estão no registro)."""
     import estado
     r = TP.POVOS.get(povo) or _desconhecido(povo)
     reg = dict(registro); at = dict(reg['atributos'])
-    for k, v in (r.get('mods') or {}).items(): at[k] = at[k] + v
+    for k, v in (r.get('mods') or {}).items(): at[k] = max(TP.ATRIBUTO_MIN, at[k] + v)
     reg['atributos'] = at; reg['povo'] = povo
     reg['idade'] = r['vida'][0] + estado.sorte(E, f'idade|{pid}').randint(1, TP.IDADE_DADO)
     return reg
 
 
 def gerado(nome, nivel, povo=TP.HUMANO, molde='guerreiro', **mais):
-    """a pessoa GERADA daquele nível e povo, pronta para vestir e lutar (o pessoas.padrao com os atributos do povo, os traços e a coragem dele): a mesma que o
-    estado.lutador dá de quem nasceu com o povo. O humano é o pessoas.padrao de hoje, sem tirar nem pôr."""
+    """a pessoa GERADA daquele nível e povo, pronta para vestir e lutar (o pessoas.padrao com os doze atributos do povo, os traços, a coragem e o `povo_p`): a mesma
+    que o estado.lutador dá de quem nasceu com o povo. O humano é o pessoas.padrao de hoje, sem tirar nem pôr (na luta ele não soma nada)."""
     import pessoas
     r = TP.POVOS.get(povo) or _desconhecido(povo)
     p = pessoas.padrao(nome, nivel, molde=molde, **mais)
-    for k, v in (r.get('mods') or {}).items(): p['atributos'][k] += v
+    for k, v in list((r.get('mods') or {}).items()) + list((r.get('mods_novos') or {}).items()):
+        if k in p['atributos']: p['atributos'][k] = max(TP.ATRIBUTO_MIN, p['atributos'][k] + v)
+    if povo != TP.HUMANO: p['povo_p'] = povo
     if r.get('tracos'): p['tracos'] = list(p.get('tracos') or []) + [t for t in r['tracos'] if t not in (p.get('tracos') or [])]
     if r.get('coragem'): p['coragem'] = r['coragem']
     return p
@@ -91,36 +137,67 @@ def gerado(nome, nivel, povo=TP.HUMANO, molde='guerreiro', **mais):
 def _sinal(v): return f"+{v}" if v > 0 else f"−{-v}"
 
 
-def diz(povo):
-    """as linhas que contam um povo ao jogador (o `ver`), em português simples"""
+def _pct(v): return f"{round(abs(v) * 100)}%"
+
+
+def diz_ganchos(povo):
+    """(as vantagens, as desvantagens) do povo em frases, escritas dos números da página (GANCHOS_DIZ): os traços, a coragem, o corpo, e o que ele soma ou tira"""
+    r = TP.POVOS.get(povo) or _desconhecido(povo); bem, mal = [], []
+    for g, v in (r.get('ganchos') or {}).items():
+        if g == 'furia': bem.append(TP.FURIA_DIZ.format(q='metade' if v[2] == 0.5 else _pct(v[2]), a=v[0], p=_pct(v[1]))); continue
+        for q, n in (v.items() if isinstance(v, dict) else [(None, v)]):
+            f = f"{_sinal(n)} em {TP.MANHA_DIZ.get(q, q)}" if g == 'manha' else TP.GANCHOS_DIZ[f'{g}.{q}' if q else g].format(s=_sinal(n) if isinstance(n, int) else '', n=abs(n), p=_pct(n))
+            (mal if (n < 0) != (g in TP.RUIM) else bem).append(f)
+    if r.get('coragem'): bem.append(f"coragem {_sinal(r['coragem'])} diante do que apavora")
+    if 'vê no escuro' in (r.get('tracos') or []): bem.append('vê no escuro')
+    if 'resiste a veneno' in (r.get('tracos') or []): bem.append('o veneno pega pela metade')
+    if r.get('corpo') == 'miúdo': mal.append('a armadura de gente grande não lhe serve até um ferreiro ajustar')
+    return bem, mal
+
+
+def _os_doze(povo):
+    r = TP.POVOS[povo]; return ', '.join(f"{k} {_sinal(v)}" for k, v in list((r.get('mods') or {}).items()) + list((r.get('mods_novos') or {}).items()) if v)
+
+
+def _lado(povo, qual):
+    """"NOME: o que é; o que soma" da vantagem ou da desvantagem"""
+    nome, livre = TP.POVOS[povo][qual]; fs = diz_ganchos(povo)[0 if qual == 'vantagem' else 1]
+    return f"{nome}: " + '; '.join(([livre] if livre else []) + fs)
+
+
+def _caminho(c):
+    import tabelas_talento as TT
+    return TT.O_QUE.get(c, c).split(' (')[0]
+
+
+def oferta(povo):
+    """as linhas de um povo na OFERTA DO NASCIMENTO (cria.ofertas; o `povos.py lista`): a frase, a vantagem, a desvantagem, os números dos doze e os caminhos fortes"""
     r = TP.POVOS.get(povo) or _desconhecido(povo)
-    L = [f"{povo.upper()}: {r.get('frase', '')}."]
-    mods = ', '.join(f"{k} {_sinal(v)}" for k, v in (r.get('mods') or {}).items() if v)
-    L.append(f"  Atributos (a soma é a mesma do humano): {mods}." if mods else '  Atributos: os de quem nasce, sem tirar nem pôr.')
+    fs = ('Caminhos fortes: ' + ' · '.join(_caminho(c) for c in r['fortes']) if r.get('fortes') else 'Caminho forte: o da segunda inclinação, à escolha') + (f" (o contra: {_caminho(r['contra'])})" if r.get('contra') else '')
+    return [frase(povo) + '.', f"  + {_lado(povo, 'vantagem')}.", f"  − {_lado(povo, 'desvantagem')}.", f"  Atributos: {_os_doze(povo) or 'os de quem nasce, sem tirar nem pôr'}. {fs}. Vive até {r['vida'][2]} anos."]
+
+
+def diz_caminhos():
+    """o que é o caminho forte e o contra, numa linha (a oferta e o `povos.py lista` a dizem uma vez)"""
+    import tabelas_talento as TT
+    return f"o caminho forte: o dado do talento rola {1 + TT.FORTE} vezes e vale o melhor, e ali ninguém nasce lerdo; o contra: rola {1 + TT.TENDENCIA} vezes e vale o pior"
+
+
+def diz(povo):
+    """as linhas que contam um povo inteiro ao jogador (o `ver`): a oferta, e o que cada traço, o corpo e a vida querem dizer"""
+    r = TP.POVOS.get(povo) or _desconhecido(povo); L = [povo.upper()] + oferta(povo)[1:]; L[0] += f": {r.get('frase', '')}."
     if r.get('tracos'): L.append('  Traços: ' + ' · '.join(f"{t}: {TP.TRACOS[t]}" for t in r['tracos']) + '.')
     if r.get('coragem'): L.append(f"  Coragem {_sinal(r['coragem'])} no teste de coragem (o pavor do dragão, o susto).")
-    L.append('  Corpo: ' + ('miúdo. Veste a armadura miúda; a de gente grande só serve depois que um ferreiro a ajusta (1 bloco). A arma e o escudo servem em todo corpo.'
+    L.append('  Corpo: ' + ('miúdo. Veste a armadura miúda; a de gente grande só serve depois que um ferreiro a ajusta (1 bloco). A arma e o escudo servem em todo corpo, mas a arma pesada lhe pesa.'
                             if r.get('corpo') == 'miúdo' else 'de gente. Veste a armadura de gente; a miúda só serve depois que um ferreiro a ajusta.'))
-    if r.get('a_favor') or r.get('contra'):
-        import tabelas_talento as TT
-        nome = lambda c: TT.O_QUE.get(c, c).split(' (')[0]
-        L.append('  Ao nascer: ' + '; '.join(x for x in (f"mais jeito para {nome(r['a_favor'])} (o dado do talento rola duas vezes e vale o melhor)" if r.get('a_favor') else '',
-                                                          f"menos para {nome(r['contra'])} (duas vezes, vale o pior)" if r.get('contra') else '') if x) + '.')
-    a, v, m = r['vida']; L.append(f"  Vida: adulto aos {a}, velho aos {v}, vive até {m} anos.")
-    mh = TP.MANHA.get(povo) or {}
-    if mh: L.append('  No ofício do ladino: ' + '; '.join(f"{_sinal(q)} em {TP.MANHA_DIZ.get(t, t)}" for t, q in mh.items()) + '.')
+    a, v, m = r['vida']; L.append(f"  Vida: adulto aos {a}, velho aos {v}, vive até {m} anos."); L.append(f"  ({diz_caminhos()}.)")
     return L
 
 
 def _diz_pessoa(p):
-    """o que o povo põe na linha de quem é de outro povo (a mesa: o Você)"""
-    pv = de(p); r = TP.POVOS[pv]; partes = []
-    if r.get('corpo') == 'miúdo': partes.append('corpo miúdo (a armadura de gente grande não serve até um ferreiro ajustar)')
-    if 'vê no escuro' in (r.get('tracos') or []): partes.append('vê na penumbra (de perto, o escuro pesa a metade; anda, procura, abre e desarma sem luz)')
-    if 'resiste a veneno' in (r.get('tracos') or []): partes.append('o veneno pega pela metade')
-    if r.get('coragem'): partes.append(f"coragem {_sinal(r['coragem'])} diante do que apavora")
-    partes += [f"{_sinal(q)} em {TP.MANHA_DIZ.get(t, t)}" for t, q in (TP.MANHA.get(pv) or {}).items()]
-    return partes
+    """o que o povo põe na linha de quem é dele (a mesa: o Você): a vantagem e a desvantagem, curtas"""
+    pv = de(p); bem, mal = diz_ganchos(pv)
+    return [f"{TP.POVOS[pv]['vantagem'][0].lower()}: {'; '.join(bem)}"] + ([f"{TP.POVOS[pv]['desvantagem'][0].lower()}: {'; '.join(mal)}"] if mal else [])
 
 
 # ---------- os ganchos ----------
@@ -134,13 +211,13 @@ def pode_vestir(E, pid, iid):
 
 
 def voce(E):
-    """o povo do personagem numa linha (no "Você"), só para quem tem algo de novo: o de outro povo, ou o que nasceu com a idade escrita. O humano de hoje: nada (a MESA sai igual)"""
+    """o povo do personagem numa linha (no "Você"), só para quem tem o povo escrito e a idade, ou é de outro povo. O humano de antes (sem o campo): nada (a MESA sai igual)"""
     import estado
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo': return []
     pv = de(p); idade = p.get('idade'); anos = f", {idade} anos" if isinstance(idade, int) else ''
-    if pv == TP.HUMANO: return [f"Do povo dos humanos{anos}: a medida de todos."] if anos else []
-    return [f"Do povo dos {TP.PLURAL[pv]}{anos}: " + '; '.join(_diz_pessoa(p)) + '.']
+    if _quem(p) is None or (pv == TP.HUMANO and not anos): return []
+    return [f"Do povo dos {TP.PLURAL[pv]}{anos}. " + '. '.join(x[0].upper() + x[1:] for x in _diz_pessoa(p)) + '.']
 
 
 def mesa(E):
@@ -210,8 +287,8 @@ def na_vila(E, vila='vila'):
 def main(a=None):
     a = sys.argv[1:] if a is None else a
     if a[:1] == ['lista']:
-        for k in TP.POVOS: print(frase(k))
-        print('\nPara ver um povo inteiro: python3 povos.py ver POVO')
+        for k in TP.POVOS: print('\n'.join(oferta(k)))
+        print(f'\n({diz_caminhos()}.)\nPara ver um povo inteiro: python3 povos.py ver POVO')
     elif a[:1] == ['ver'] and len(a) > 1: print('\n'.join(diz(a[1])))
     else: print(__doc__)
 

@@ -15,8 +15,8 @@ Cria, numa pasta NOVA (recusa escrever por cima de qualquer coisa), tudo por eve
   OS TALENTOS E OS DONS (etapa da magia): toda a gente da vila nova nasce com eles, pelo dado do mundo (talento.py). O personagem pode ter uma INCLINAÇÃO
     (inclinacao=fio, haste, peso, tiro, forja, couro, caça, coleta, comércio, cura, alquimia, encanto, arcano, fé, verde ou pacto): naquele caminho o dado rola duas vezes
     e vale o melhor. Ninguém sabe o que tem: o talento aparece fazendo, o dom quando decide um teste. O Mestre vê tudo no SÓ O MESTRE.
-  O POVO do personagem (etapa 4b): povo=humano, anão, elfo, meio-orc, pequenino ou gnomo (`python3 povos.py lista`). Sem povo=, humano, como sempre. O povo mexe nos atributos
-    (a soma é a mesma), dá os traços, a coragem, a idade e a tendência nos talentos; o personagem miúdo (pequenino, gnomo) nasce com a armadura feita para o corpo dele.
+  O POVO do personagem (etapa 4b): povo=humano, anão, elfo, meio-orc, pequenino ou gnomo (`python3 povos.py lista`). Sem povo=, humano, como sempre. Cada povo é o melhor
+    numa coisa e o pior noutra: mexe nos atributos, dá os traços, a coragem, a idade, os dois caminhos fortes e o contra; o personagem miúdo (pequenino, gnomo) nasce com a armadura feita para o corpo dele.
     O personagem HUMANO pode ter uma SEGUNDA INCLINAÇÃO (inclinacao2=CAMINHO, outro caminho que não o da primeira; os caminhos agora são 17, com a manha).
 Depois: MOTOR10_MUNDO=PASTA python3 turno.py abre      (o guia está no GUIA_VILA.md)
 

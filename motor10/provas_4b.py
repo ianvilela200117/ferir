@@ -65,13 +65,14 @@ def _vocabulario(n):
         bens='tocha' in M.BENS and estado.bem_conhecido('tocha') and abs(M.peso_da_peca('gazua') * M.PECA_BASE - 10) < 1e-9 and M.peso_da_peca('chave') == 0,
         itens={'gazua', 'chave'} <= set(estado.TIPOS_ITEM),
         tracos=not set(T.TRACOS_POVO) & set(TB.TRACOS) and not set(T.TRACOS_POVO) & set(T.TRACOS_NOVOS) and 8 <= len(TB.TRACOS) <= 12 and 12 <= len(TB.ESPECIES) <= 16,
-        povos=hum['mods'] == {} and hum['tracos'] == [] and hum['coragem'] == 0 and hum['corpo'] == 'gente' and hum['a_favor'] is None and hum['contra'] is None
-            and all(sum(r['mods'].values()) == 0 and set(r['tracos']) <= set(T.TRACOS_POVO) and r['corpo'] in TP.CORPOS for r in TP.POVOS.values()),
+        povos=hum['mods'] == {} and hum['tracos'] == [] and hum['coragem'] == 0 and hum['corpo'] == 'gente' and hum['fortes'] == () and hum['contra'] is None
+            and all(set(r['tracos']) <= set(T.TRACOS_POVO) and r['corpo'] in TP.CORPOS and set(r['mods']) <= set(T.ATRIBUTOS[:6]) and set(r['mods_novos']) <= set(T.ATRIBUTOS[6:])
+                    and set(r['fortes']) <= set(TT.CAMINHOS) and (pv == 'humano') == (len(r['fortes']) != 2) and r['vantagem'][0] and r['desvantagem'][0] for pv, r in TP.POVOS.items()),      # (o Dia 310) a soma zero saiu, a pedido do jogador: cada povo tem uma vantagem e uma desvantagem grandes
         paginas=set(TMS.ARMADILHAS) == set(M.ARMADILHAS) and set(TMS.MOLDES) == set(M.MOLDES) and set(TMH.TESTES) == {'escondido', 'escutar', 'achar', 'gazua', 'desarmar', 'arrombar', 'atencao'},
         costas=T.COSTAS == dict(desde=4, acerto=4, dados=3) and TB.NUCLEO_DESDE == 3)
     ruim = [k for k, v in certo.items() if not v]
     return [('B1 O VOCABULÁRIO COMUM (as páginas): 17 caminhos com a manha; os eventos masmorra, masmorra_vida e dragão; os quatro módulos; a tocha; a gazua (10 de prata) e a chave (sem preço); '
-             'os traços do povo fora das listas de hoje (o tabelas_bichos segue com 8 a 12 traços e 12 a 16 espécies); o humano neutro e a soma zero; as chaves das páginas da masmorra e do ladino; o golpe pelas costas e o núcleo do Épico',
+             'os traços do povo fora das listas de hoje (o tabelas_bichos segue com 8 a 12 traços e 12 a 16 espécies); o humano neutro nos atributos e sem caminho forte, os outros com dois caminhos fortes, a vantagem e a desvantagem escritas (a etapa do Dia 310: a soma zero saiu, a pedido do jogador); as chaves das páginas da masmorra e do ladino; o golpe pelas costas e o núcleo do Épico',
              'tudo certo' if not ruim else 'ERRADO: ' + ', '.join(ruim), not ruim)]
 
 
@@ -255,20 +256,23 @@ def _talento(n):
     R['não rola duas vezes'] = bool(recusa(lambda: talento.rola_caminho(E, 'eu', 'manha')))
     nasce(E, 'np', 'Nico'); gera(E, [['pessoa', 'np', 'talento', 'poe', {}]])
     R['a segunda inclinação de quem não é o personagem: recusada'] = bool(recusa(lambda: talento.rola_caminho(E, 'np', 'manha', inclinacao2='manha')))
+    lerdos = []                                             # (o Dia 310) o caminho forte: três dados, o melhor, e nunca Lerdo; a segunda inclinação do humano vale como um (era melhor de dois: 19 a 26%)
     def pct(povo=None, inc=None, inc2=None, c='manha', alto=True):
         k = 0; N = 20 * max(100, n)
         for s in range(20):
             E = estado.novo(500 + s)
             for i in range(N // 20):
                 g = talento._um(E, f'p{i}', c, inc, inc2, povo); k += (g >= 1) if alto else (g <= -1)
+                if c != 'haste' and g < 0 and (inc2 == c or c in ((TP.POVOS.get(povo) or {}).get('fortes') or ())): lerdos.append((povo, c, g))      # no caminho forte ninguém nasce Lerdo nem Negado
         return 100 * k / N
     h, i2, pf, pc, pfi, ac = pct(), pct(inc2='manha'), pct('pequenino'), pct('pequenino', c='haste', alto=False), pct('pequenino', inc='manha'), pct('anão', inc='verde', c='verde')
     R[f'o humano, Jeitoso ou mais na manha em {h:.1f}% (8 a 16)'] = 8 <= h <= 16
-    R[f'com a segunda inclinação, {i2:.1f}% (19 a 26)'] = 19 <= i2 <= 26
-    R[f'o pequenino a favor da manha, {pf:.1f}%; contra a haste, Lerdo ou pior em {pc:.1f}% (19 a 26)'] = 19 <= pf <= 26 and 19 <= pc <= 26
-    R[f'a inclinação no caminho a favor, {pfi:.1f}% (melhor de três: 27 a 37); no contra, {ac:.1f}% (anulam-se: 8 a 16)'] = 27 <= pfi <= 37 and 8 <= ac <= 16
+    R[f'com a segunda inclinação (o caminho forte do humano: melhor de três), {i2:.1f}% (27 a 37)'] = 27 <= i2 <= 37
+    R[f'o pequenino no caminho forte da manha (melhor de três), {pf:.1f}% (27 a 37); contra a haste, Lerdo ou pior em {pc:.1f}% (19 a 26)'] = 27 <= pf <= 37 and 19 <= pc <= 26
+    R[f'a inclinação no caminho forte, {pfi:.1f}% (melhor de quatro: 35 a 45); no contra, {ac:.1f}% (anulam-se: 8 a 16)'] = 35 <= pfi <= 45 and 8 <= ac <= 16
+    R[f'no caminho forte ninguém nasce Lerdo nem Negado ({len(lerdos)} casos)'] = not lerdos
     ruim = [k for k, v in R.items() if not v]
-    return [('B6 O 17º CAMINHO E A SEGUNDA INCLINAÇÃO: quem já nasceu rola só a manha (talento.rola_caminho), num evento gera, sem mexer nos 16 nem no dom; a segunda inclinação do personagem humano só no caminho rolado agora (E2 b); a tendência do povo e as inclinações no dado',
+    return [('B6 O 17º CAMINHO E A SEGUNDA INCLINAÇÃO: quem já nasceu rola só a manha (talento.rola_caminho), num evento gera, sem mexer nos 16 nem no dom; a segunda inclinação do personagem humano só no caminho rolado agora (E2 b); os caminhos fortes do povo, o contra e as inclinações no dado (a etapa do Dia 310)',
              ' · '.join(R) if not ruim else 'ERRADO: ' + ' · '.join(ruim), not ruim)]
 
 
@@ -367,7 +371,7 @@ def _modulos(n):
     R['o dado do ladino: a gazua contra a fechadura uma acima (24 + 8), o escondido com o número de quem vigia'] = r1['contra'] == 32 and r1['ferramenta'] == 'i0003' and r1['passou'] and r2['contra'] == 25 and r2['falhou_feio'] and r2['oculto'] \
         and all(k in r1 for k in ('teste', 'margem', 'falhou_feio', 'ferramenta', 'efeitos'))
     R['sem gazua, um degrau abaixo do Comum'] = manha.contra(E, 'bento' if 'bento' in E['gente'] else 'eu', 'gazua', 0)[0] == 24 + 8 * (0 - TMH.SEM_GAZUA) if 'bento' in E['gente'] else True
-    R['o povo no teste do ladino, com o teto'] = povos.manha(dict(povo='gnomo'), 'gazua') == 2 and povos.manha(dict(povo='anão'), 'achar', pedra=True) == 2 and povos.manha(dict(povo='anão'), 'achar') == 0 and povos.manha({}, 'escondido') == 0
+    R['o povo no teste do ladino, com o teto'] = povos.manha(dict(povo='gnomo'), 'gazua') == TP.MANHA['gnomo']['gazua'] == TP.MANHA_TETO and povos.manha(dict(povo='anão'), 'achar', pedra=True) == TP.MANHA['anão']['achar_pedra'] and povos.manha(dict(povo='anão'), 'achar') == 0 and povos.manha({}, 'escondido') == 0
     R['nenhum dragão, nenhuma masmorra no esqueleto'] = dragoes.monta(E, 'vila') is None and masmorra.de(E, 'vila') is None
     ruim = [k for k, v in R.items() if not v]
     return [('B9 OS MÓDULOS NOVOS (o esqueleto: masmorra, manha, povos, dragoes): as funções do contrato existem e são neutras; a MESA de hoje sai igual; o dado do ladino já faz a conta do projeto A, com o povo',

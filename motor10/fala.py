@@ -98,6 +98,8 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import arvore; av = arvore.mod(p, 'fala')                # (a build) a fala dos nós (a Boa Lábia...)
     if av: habs.append(f"a árvore +{av}")
     nv += av
+    import povos; pv = povos.mod(p, 'fala', com=o) + (povos.mod(p, 'opiniao', com=o) if o else 0)      # (o Dia 310) o povo: a gente desconfia do meio-orc (a fala, e a opinião de quem ele não é do povo)
+    if pv: habs.append(f"{_sinal(pv)} do povo ({povos.de(p)}: a gente desconfia)"); nv += pv
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     n4 = T.dados_atr(p['atributos'][atrib]); ch = lambda x: oficio.chance_de(x, n4)      # (o peso) os d4 do atributo
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)

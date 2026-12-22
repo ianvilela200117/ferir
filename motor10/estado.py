@@ -702,6 +702,7 @@ def _nasce_pessoa(E, ef):
              corpo={m: 0 for m in M.MEDIDORES}, pv=0, feridas=[], estado='vivo', marca=copy.deepcopy(r.get('marca') or {}), carga=dict(ca))
     p['pv'] = pv_max(p)
     if r.get('jogador'): p['jogador'] = True
+    if isinstance(r.get('povo'), str) and _tp() is not None and r['povo'] in _tp().POVOS: p['povo'] = r['povo']      # (os povos, Dia 310) o povo primeiro: a Mana máxima conta com ele (o laço da 4b confere a forma)
     for k in NASCE_MAGIA:                                   # a etapa da magia: o talento, o dom, a inclinação, os feitiços, a tradição, o voto, o laço, a dívida, a Mana
         if k in r:
             e = _magia_erro(E, p, 'feiticos' if k == 'feiticos' else k, r[k])
@@ -2291,6 +2292,7 @@ def mana_max(p, visivel=False):
     at = p['atributos']; ma = p.get('maestria') or {}; dm = talento.doms_vistos(p) if visivel else talento.doms(p)
     melhor = max([(ma.get(t, 0) if isinstance(ma, dict) else 0) + dm.get(t, 0) for t in T.TRADICOES] + [0])
     mx = T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
+    if p.get('povo'): import povos; mx += povos.mod(p, 'mana')      # (a etapa do Dia 310) o gnomo tem mais Mana
     if p.get('mana_funda') is not None:                     # (fase 5b) A MANA FUNDA: o preço do grau 5 deixa a máxima à metade até o dia (a virada a tira)
         import tabelas_magia_mundo as W
         mx = int(mx * W.GRAU5['mana'])
@@ -2397,9 +2399,10 @@ def lutador(E, pid, visivel=False, **mais):
         if j: d['jurados'] = j
     if any(k in T.FEITICOS and T.FEITICOS[k]['grau'] >= 5 for k in d['feiticos']): d.update(grau5_da_luta(E, pid))      # (fase 5b) o preço do grau 5 e a dívida
     if m.get('voltou'): d['voltou'] = True                  # (fase 5b) o Chamado de Volta: uma vez na vida de cada um
-    rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome não: o "povo" do lutador é o corpo das criaturas)
+    rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome vai em `povo_p`: o "povo" do lutador é o corpo das criaturas)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
+    if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
     d.update(mais)
     return d
 

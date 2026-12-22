@@ -131,7 +131,7 @@ def conj(S, f, k, fonte=None):
     dom = 0 if f.get('bicho') else int((f.get('dom') or {}).get(trad, 0) or 0)
     laco = (f.get('pena_laco') or 0) if trad == 'verde' else 0         # o druida cujo ermo do laço foi caçado até o fim perde a força (magia_mundo.pena_laco: o estado.lutador traz)
     fc = 0 if f.get('bicho') else min(TE.FIXO_TETO, (_fx_foco(S, f, 'foco_certeiro') or 0) + (f.get('corrente') or 0) * HT.CORRENTE_CONJ)       # (fase 1b) o Foco Certeiro do foco; (fase 2) a Corrente (P3: até +8)
-    return m + dom + T.bonus_luta(a) / 2 + T.BON[c] + mais + laco + f.get('pena', 0) + penas(S, f) + fc + f.get('arv_conj', 0), c, vezes, dom, T.forca_mult(a)
+    return m + dom + T.bonus_luta(a) / 2 + T.BON[c] + mais + laco + f.get('pena', 0) + penas(S, f) + fc + f.get('arv_conj', 0) + (f.get('povo_conj') or {}).get(trad, 0), c, vezes, dom, T.forca_mult(a)
 
 
 def _fx_foco(S, f, k):

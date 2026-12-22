@@ -824,9 +824,9 @@ def teto_de(p, k, reg=None):
 
 
 def pede_marcas(p, k, grau):
-    """as marcas que o grau pede nesta pessoa (vezes o talento do caminho: o Prodígio a metade, o Negado o dobro)"""
-    import talento
-    return math.ceil(round(H.MARCAS[grau] * TT.vezes(talento.grau(p, caminho_hab(p, k))), 6))
+    """as marcas que o grau pede nesta pessoa (vezes o talento do caminho: o Prodígio a metade, o Negado o dobro; o Dia 310: o humano, com o povo escrito, aprende um quarto mais depressa)"""
+    import talento, povos
+    return math.ceil(round(H.MARCAS[grau] * TT.vezes(talento.grau(p, caminho_hab(p, k))) / (1 + povos.mod(p, 'marcas')), 6))
 
 
 def falta_para(E, pid, k):
@@ -1072,9 +1072,9 @@ def ensina(E, pid, mestre, k, blocos=None):
     if ro is None or grau_de(ro) < H.ENSINA_DESDE: sys.exit(f"{o['nome']} não tem {nome(k)} no Perito ou mais: não ensina")
     if H.apelao(k): sys.exit('ninguém vivo ensina um apelão (ele só nasce de legado ou de classe Lendária)')
     if 'Me' not in H.HABILIDADES[k]['origens']: sys.exit(f"{Nome(k)} não se ensina (origens: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})")
-    op = gente.opiniao(E, mestre, pid)[0]; quer = H.ENSINA_OPINIAO[H.HABILIDADES[k]['teto']]
+    pv = __import__('povos').mod(p, 'opiniao', com=o); op = gente.opiniao(E, mestre, pid)[0] + pv; quer = H.ENSINA_OPINIAO[H.HABILIDADES[k]['teto']]      # (o Dia 310) a gente desconfia do meio-orc
     ac = aceito(p, mestre, k)                               # (Dia 59, a resposta 1c) o pedido de ensino ganho pela fala abre o ensino sem a estima (REGRAS 29.6)
-    if op < quer and not ac: sys.exit(f"{o['nome']} não estima {p['nome']} o bastante (a opinião {op}; pede {quer}); ou peça a ele, pela fala (o pedido médio, `fala.py conta {mestre} medio`)")
+    if op < quer and not ac: sys.exit(f"{o['nome']} não estima {p['nome']} o bastante (a opinião {op}" + (f', já com {pv} do povo' if pv else '') + f"; pede {quer}); ou peça a ele, pela fala (o pedido médio, `fala.py conta {mestre} medio`)")
     x, frase = _origem_nova(p, k, f'mestre:{mestre}'); x[1] = pid
     import atributos
     bl = atributos.estudo(E, pid, H.ENSINA_BLOCOS[H.HABILIDADES[k]['teto']], mestre); m = (p.get('marca') or {}).get('ensino') or {}      # (a etapa dos atributos) a Inteligência e a Empatia de quem aprende encurtam o ensino
