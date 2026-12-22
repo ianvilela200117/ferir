@@ -143,7 +143,7 @@ def lancador(E, pid, f, fora_ok=False):
     if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
     pq = poder(E, p, t)
     if pq: sys.exit(f"{p['nome']} não tem o poder: {pq}")
-    custo = T.FEITICOS[f]['mana']
+    custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana']) if fora_ok else T.FEITICOS[f]['mana']      # (a etapa 310, a parte 10) as únicas: a conta que o lancar cobra
     import dons                                             # (a conferência do Dia 59) o feitiço do `lancar` (fora_ok) de quem jurou o Sangue no Feitiço não pede Mana: paga com o braço. O rito, sim
     if estado.mana(p) < custo and not (fora_ok and dons.jura(p) == 'sangue_feitico'): sys.exit(f"{_nf(f).capitalize()} custa {custo} de Mana; {p['nome']} tem {diz_mana(p)}")
     return p
@@ -262,7 +262,7 @@ def estudar(E, pid, f, fonte, blocos=None):
         if mao(p, t) < W.GRAU5['mao']: sys.exit(f"{_nf(f).capitalize()} é de grau 5: pede a mão de {T.MAESTRIAS[W.GRAU5['mao']]} no {t} ({p['nome']} tem a de {T.MAESTRIAS.get(mao(p, t), 'Leigo')})")
         if not (p.get('marca') or {}).get(f'feito5_{t}'): sys.exit(f"{_nf(f).capitalize()} é de grau 5: pede um feito de tradição no {t} (o feito que vira notícia, diante de alguém com nome; o Mestre o registra: marca.feito5_{t})")
     mestre = _fonte(E, pid, f, t, fonte); grau = T.FEITICOS[f]['grau']; quer = talento.blocos(p, t, W.ESTUDO[grau])
-    import atributos; quer = atributos.estudo(E, pid, quer, mestre)      # (a etapa dos atributos) a Inteligência encurta o estudo; com quem ensina, a Empatia também (até 40%)
+    import atributos; quer = __import__('unica_gente').estudo(E, pid, t, atributos.estudo(E, pid, quer, mestre))      # (a etapa dos atributos) a Inteligência encurta o estudo; com quem ensina, a Empatia também (até 40%)
     preco = M.SALARIO[E['gente'][mestre].get('grau_oficio', 'diarista')] if mestre else 0
     feitos = 0; pq = None; pagou = 0; alvo = None if blocos is None else int(blocos)
     while alvo is None or feitos < alvo:
@@ -460,7 +460,7 @@ def lancar(E, pid, f, alvo=None, paga_=None):
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + dict(quebrar='maldicao.py rito ALVO quem=ID').get(f.split('-')[0], f'magia_mundo.py {f} ...') + '`')
     if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_)
     if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
-    p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = T.FEITICOS[f]['mana']
+    p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = __import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])      # (a etapa 310, a parte 10) as únicas
     import dons, tabelas_dons as TD
     sangue = dons.jura(p) == 'sangue_feitico'               # (a conferência do Dia 59) A JURA DO SANGUE NO FEITIÇO fora da luta, como na luta: o feitiço não tira Mana, abre a ferida leve no braço; a cura, um degrau de dado acima
     if f == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): a cura não faria nada ({'o braço fica' if sangue else 'a Mana fica'})")      # (o conserto F) o jurado não pagaria Mana
@@ -666,7 +666,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         remedios[de] = remedios.get(de, 0) + 1
         preco = preco_servico(E, q, pid, W.SERVICO['tratar'] + (C.base('remédio') if de == pid else 0), paga_)
         e_ = esq if i == 0 else dict(n=esq['n'] + 1, dias=habilidade.H.ESQUENTA_DIAS * min(habilidade.H.num('esquenta', 'pilha', habilidade.grau_de(habilidade._reg(E, pid, 'esquenta'))), esq['n'] + 1)) if habilidade._reg(E, pid, 'esquenta') else esq
-        dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias'] + __import__('arvore').mod(p, 'tratar')      # (a build) os nós do tratar (a Ferida Limpa...)
+        dias = W.TRATAR + W.TRATAR_DOM * dom + e_['dias'] + tr['dias'] + __import__('arvore').mod(p, 'tratar') + __import__('unica_gente').trata(E, pid, q)      # (a build) os nós do tratar (a Ferida Limpa...); (a parte 10) a classe de quem trata
         sb = atributos.por_cima(E, p, 'Sabedoria')          # (a etapa dos atributos) a Sabedoria de quem trata soma por cima: meio dia de repouso por passo (nunca abaixo de meio dia)
         if sb: dias = max(TA.TRATA_MIN, dias + TA.TRATA_DIA * sb)
         ef += [['pessoa', de, 'carga.remédio', 'soma', -1], ['pessoa', q, 'marca.tratado_dia', 'poe', dia], ['pessoa', pid, 'treino.cura', 'soma', 1]] + _paga(E, q, pid, preco) + corpo._repouso(b, q, dias)
@@ -776,7 +776,8 @@ def volta5(E, S, f, pid, ja=()):
 
 def virada(E):
     """o dia virou: o voto da pobreza leva ao santuário a prata acima de 50; a dívida acima de Vontade ÷ 10 vira maldição em quem deve (a Conta)"""
-    import maldicao
+    import maldicao, unica_gente
+    unica_gente.virada(E)                                   # (a etapa 310, a parte 10) as promessas e os prazos das únicas
     for pid in list(E['gente']):
         p = E['gente'][pid]
         if not isinstance(p, dict) or p.get('estado') != 'vivo': continue
@@ -785,7 +786,7 @@ def virada(E):
             x = p['moedas'] - W.VOTO_POBREZA
             estado.aplica(E, 'virada', [['pessoa', pid, 'moedas', 'soma', -x], ['estoque', v['santuario'], 'prata', 'soma', x]], onde=v['santuario'], quem=[pid], texto=f"o voto de {p['nome']} leva {x} de prata ao santuário")
         p = E['gente'][pid]; dv = p.get('divida') or 0; lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
-        if dv > lim and not any(isinstance(m, dict) and (m.get('condicao') or {}).get('tipo') == 'divida' for m in p.get('maldicoes') or []):
+        if dv > lim and not unica_gente.divida(E, pid, dv, lim) and not any(isinstance(m, dict) and (m.get('condicao') or {}).get('tipo') == 'divida' for m in p.get('maldicoes') or []):
             c = min(len(T.CATS) - 1, (dv - lim - 1) // max(1, lim))
             estado.aplica(E, 'maldicao', maldicao.poe(E, pid, dict(nome='a Conta', cat=c, tipo='míngua', condicao=dict(tipo='divida')), 'juramento', fonte='pacto', sabe=2), onde=estado.onde(E, pid), quem=[pid],
                           texto=f"a dívida de {p['nome']} vira maldição")

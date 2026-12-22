@@ -65,21 +65,24 @@ def ir(E, pid, alvo, com=()):
         estado.em_cena(E, c)
     import dons
     longe = max(1, l['longe'] - 1) if 'pe_estrada' in dons.feitos(p) else l['longe']        # (a parte 2, fase 3) o PÉ DE ESTRADA: cada trecho leva 1 bloco a menos (no mínimo 1)
-    v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=longe, com=com, fase='anda')
+    v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=longe, com=com, fase='anda', desde=estado.agora(E))
+    import unica_oficio; v = unica_oficio.parte(E, pid, v)      # (a etapa 310, a parte 10) as únicas
     _marca(E, pid, v, f"{p['nome']} sai {estado.de(E, lid)} pela {l['nome'][2:]}" + (f", com {', '.join(E['gente'][c]['nome'] for c in com)}" if com else ''),
            mais=[['pessoa', c, 'marca.viagem', 'poe', dict(de=pid)] for c in com])
     return anda(E, pid)
 
 
-def _chance(E, l):
+def _chance(E, l, pid=None):
     K = R.VIAGEM; c = K['base'].get(l.get('perigo', 1), 0.03) + l.get('bando', 0) * K['por_bando']
-    return c * (K['noite'] if E['relogio']['bloco'] in M.ESCUROS else 1)
+    if E['relogio']['bloco'] not in M.ESCUROS: return c
+    return c * (__import__('unica_oficio').noite(E, pid, K['noite']) if pid else K['noite'])
 
 
 def _encontro(E, pid, v):
     """rola o encontro deste bloco (o acaso do mundo). Devolve o encontro, ou None"""
     l = E['lugares'][v['estrada']]; K = R.VIAGEM; rs = estado.sorte(E, f"viagem|{pid}|{v['estrada']}|{v['feitos']}")
-    if rs.random() >= _chance(E, l): return None
+    import unica_oficio                                     # (a etapa 310, a parte 10) as únicas da estrada: a noite, o encontro, o pedágio
+    if rs.random() >= unica_oficio.acaso(E, pid, _chance(E, l, pid), v['estrada']): return None
     ermo = l.get('passa'); bichos_ = {}
     if ermo in E['lugares']:
         import caca
@@ -90,7 +93,7 @@ def _encontro(E, pid, v):
     if not l.get('bando'): return None
     n = min(l['bando'], rs.randint(*K['grupo'])); nivel = rs.randint(*K['nivel'].get(l.get('perigo', 1), (3, 8)))
     taxa = K['taxa_cabeca'] * len(_todos(E, pid, v)) + K['taxa_salteador'] * n
-    return dict(tipo='bando', n=n, nivel=nivel, taxa=taxa, viu='eles', escuro=E['relogio']['bloco'] in M.ESCUROS)
+    return dict(tipo='bando', n=n, nivel=nivel, taxa=unica_oficio.pedagio(E, pid, taxa), viu='eles', escuro=E['relogio']['bloco'] in M.ESCUROS)
 
 
 def anda(E, pid):
@@ -127,6 +130,7 @@ def chega(E, pid, L=()):
         if (x or xf) and E['gente'][q].get('jogador'): mesa.append(f"{' e '.join(n for n, z in (('o lugar novo', x), ('o feito', xf)) if z)}: {nivel.diz_subida(E, q, x + fe)}")      # (a conferência do Dia 59) UMA frase sobre toda a experiência da chegada: a do lugar novo e a do feito primeiro
         if t and E['gente'][q].get('jogador'): mesa.append(t)
     ef += [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]]
+    import unica_oficio; un = unica_oficio.chega(E, pid, v, ef); mesa += [un] if un else []      # (a etapa 310, a parte 10) as únicas
     _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
     return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)})."] + mesa)
 
@@ -211,7 +215,7 @@ def atacar(E, pid, inicio=None):
 
 
 def _luta_abre(E, pid, ini, surp):
-    import bichos
+    import bichos, unica_oficio; surp = unica_oficio.surpresa(E, pid, surp, estrada=True)      # (a etapa 310, a parte 10) as únicas
     v = minha(E, pid); enc = dict(v['encontro']); rs = estado.sorte(E, f"viagem|luta|{pid}|{v['estrada']}|{v['feitos']}")
     if enc['tipo'] == 'bando':
         cat = 1 if E['lugares'][v['estrada']].get('perigo', 1) >= 3 and rs.random() < 0.3 else 0

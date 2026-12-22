@@ -250,11 +250,19 @@ def fim_do_ato(E, pid):
 
 # ---------- a FICHA na mesa: o que dá, o que custa, o que deixa ----------
 def _assin_diz(f, g0):
+    """as HABILIDADES de sempre que a classe dá (as que qualquer um pode aprender); as que só ela dá saem no `_unicas_diz`"""
     out = []
     for t, k in TC.assinaturas(f):
-        n = TC.nome_assin(t, k)
-        out.append(f"{n[:1].upper() + n[1:]} ({'habilidade, no ' + H.GRAUS[g0] if t == 'H' else 'própria' if t == 'P' else 'passiva'}: {TC.faz_assin(t, k)})")
+        if t != 'H': continue
+        n = TC.nome_assin(t, k); out.append(f"{n[:1].upper() + n[1:]} (habilidade, no {H.GRAUS[g0]}: {TC.faz_assin(t, k)})")
     return out
+
+
+def _unicas_diz(f, degrau=None):
+    """(a etapa 310, a parte 10) A ÚNICA e o resto que só esta classe dá: a ordem, o preço, o limite, os números do degrau (sem degrau, os três)"""
+    import unica
+    hs = [o for o in (unica.U.hab(k) for k in tuple(f['P']) + tuple(f['ps'])) if o]
+    return ['SÓ ESTA CLASSE DÁ (ninguém ensina):'] + ['  ' + y for x in unica.linhas_classe(hs, degrau) for y in x.split('\n')] if hs else []
 
 
 FEM = ('haste', 'forja', 'caça', 'coleta', 'cura', 'alquimia', 'manha', 'fé', 'arma')
@@ -271,7 +279,7 @@ def oferta_diz(E, pid, k):
     """a oferta inteira (8.2): o que dá, o que custa (a fraqueza, o voto, o fardo, o preço da Lendária) e o que deixa"""
     p = E['gente'][pid]; f = ficha_de(E, k); g0 = TC.entra(k); o = _oferta(p, k)
     L = [f"{_nome(f)} ({'Secreta, ' + f['rar'] if f.get('secreta') else f['rar']}{', ' + ' e '.join(_de(c) for c in f['maes']) if f['maes'] else ''})" + (' · como SEGUNDA classe (o tributo: as assinaturas param no Mestre; as duas fraquezas e os dois votos valem)' if o.get('segunda') else '')]
-    L.append('Dá: ' + ' · '.join(_assin_diz(f, g0)))
+    L.append('Dá: ' + (' · '.join(_assin_diz(f, g0)) or 'só o que é dela')); L += _unicas_diz(f, 0)
     custo = [f"fraqueza: {f['fraqueza']}"]
     if f.get('voto'): custo.append('voto: ' + ' ou '.join(f"{TC.VOTOS[x]['nome']} ({TC.VOTOS[x]['diz']})" for x in f['voto']) + ('; escolha um: `voto=CHAVE`' if len(f['voto']) > 1 else ''))
     if f.get('fardo'): custo.append(f"fardo: {f['fardo']}")
@@ -1082,6 +1090,13 @@ def virada(E):
 
 
 # ---------- A MESA ----------
+def _unicas_linha(E, pid, c):
+    """(a etapa 310, a parte 10) a linha curta das únicas desta classe: o nome, a ordem, o limite, o que está gasto agora; as passivas, só o nome"""
+    import unica
+    P, ps = TC.do_registro(c, E['relogio']['semente']); at = unica.linhas(E, pid, so=P + ps); nomes = [unica.diz(k, None, True) for k in ps + P if (unica.U.hab(k) or {}).get('quando') == 'passiva']
+    return [f"ÚNICA{'S' if len(at) > 1 else ''}: " + ' · '.join(at) + (f" · sempre: {', '.join(nomes)}" if nomes else '')] if at else [f"SÓ DA CLASSE: {', '.join(nomes)}"] if nomes else []
+
+
 def linha_classe(E, pid, campo='classe'):
     p = E['gente'][pid]; c = p.get(campo)
     if not isinstance(c, dict): return []
@@ -1089,7 +1104,7 @@ def linha_classe(E, pid, campo='classe'):
     hs = _h_da(p, c['chave']); fal = _falta_degrau(E, pid, campo)
     hd = ', '.join(f"{H.HABILIDADES[h]['nome']} no {H.GRAUS[r.get('grau', 0)]}" for h, r in hs.items())
     return [f"CLASSE{' 2' if campo == 'classe2' else ''}: {c['nome']} ({c['rar']}) · {TC.DEGRAUS[c.get('degrau', 0)]}" + (f" · {hd}" if hd else '') + (f" · voto: {TC.VOTOS[c['voto']]['nome']}" if c.get('voto') else '')
-            + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')]
+            + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')] + _unicas_linha(E, pid, c)
 
 
 def pista(E, pid):
@@ -1161,6 +1176,8 @@ def so_mestre(E):
 
 def ver(E, pid):
     p = E['gente'][pid]; L = [f"AS CLASSES DE {p['nome'].upper()}"] + (linha_classe(E, pid) + linha_classe(E, pid, 'classe2') or ['sem classe'])
+    for c in ('classe', 'classe2'):                         # (a etapa 310, a parte 10) as únicas inteiras, com os números do degrau de agora
+        if isinstance(p.get(c), dict) and not p[c].get('apagada'): P, ps = TC.do_registro(p[c], E['relogio']['semente']); L += _unicas_diz(dict(P=P, ps=ps), p[c].get('degrau', 0))
     for k, o in (_m(p).get('ofertas') or {}).items():
         if o.get('pronta'): L += [''] + ['OFERTA: ' + x if i == 0 else '  ' + x for i, x in enumerate(oferta_diz(E, pid, k))]
         elif o.get('volta'): L.append(f"{ficha_de(E, k)['nome']}: recusada; volta no Dia {o['volta']}")
@@ -1174,7 +1191,7 @@ def ficha_diz(E, pid, k, mestre=False):
     p = E['gente'][pid]; f = ficha_de(E, k) or sys.exit(f'não há a classe "{k}"')
     conhece = mestre or k in (_m(p).get('ofertas') or {}) or any(isinstance(p.get(c), dict) and p[c]['chave'] == k for c in ('classe', 'classe2')) or (k in TC.NUCLEO and not f.get('secreta'))
     if not conhece: sys.exit('essa classe o personagem não conhece')
-    L = [f"{_nome(f)} ({f['rar']}{', Secreta' if f.get('secreta') else ''}) · mães: {', '.join(f['maes'])}", 'Assinaturas: ' + ' · '.join(_assin_diz(f, TC.entra(k))), f"Fraqueza: {f['fraqueza']}"]
+    L = [f"{_nome(f)} ({f['rar']}{', Secreta' if f.get('secreta') else ''}) · mães: {', '.join(f['maes'])}", 'Assinaturas: ' + (' · '.join(_assin_diz(f, TC.entra(k))) or 'só o que é dela')] + _unicas_diz(f) + [f"Fraqueza: {f['fraqueza']}"]
     if f.get('voto'): L.append('Voto: ' + ' ou '.join(TC.VOTOS[x]['nome'] for x in f['voto']))
     if f.get('fardo'): L.append(f"Fardo: {f['fardo']}")
     if mestre: L.append(f"As chaves: a mão {_num_diz(f)} · o feito {f['feito']} · {'o segredo' if f['rar'] == 'Épica' else ''}")

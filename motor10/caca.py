@@ -210,10 +210,11 @@ def coleta_pede(p, bem):
 def coleta_conta(E, pid, lid, bem):
     """a conta exata de UM bloco de coleta desta matéria, para esta pessoa, hoje: (a chance de o teste passar, as unidades que o bloco rende em média).
     Quem não tem a mão que a matéria pede não tira: (0, 0)."""
+    import unica_oficio
     p = E['gente'][pid]; nome, _ = M.le_materia(bem); contra = coleta_contra(E, lid, bem); ha = int(coleta_de(E, lid).get(bem, 0))
     if coleta_pede(p, bem) is not None: return 0.0, 0.0
     a = p['atributos'][K.COLETA[nome]['atributo']]; soma = T.bonus(a) + mao(p, 'coleta') + corpo.pena(p, estado.agora(E))
-    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha')      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
+    soma += __import__('arvore').mod(p, 'coleta') + __import__('povos').mod(p, 'coleta', bem=bem) + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + unica_oficio.tira(E, p, bem)      # (Dia 310) as outras parcelas do dado (a árvore, o dom já visto, o vício): a conta dita é a que rola
     D = T.dados_dist(a)          # (o peso) os dados do atributo entram na conta exata, como entram no dado (antes a conta os esquecia)
     return (sum(w * chance(contra - soma - d) for d, w in D.items()),
             sum(w * pr * coleta_rende(bem, s + d + soma - contra, ha) for d, w in D.items() for s, pr in _SOMAS.items()))
@@ -222,10 +223,10 @@ def coleta_conta(E, pid, lid, bem):
 def _soma(E, p, qual, bem=None):
     """o que se soma aos dados e ao bônus do atributo no rastro, na coleta ou na fuga, para a conta que a mesa lê ANTES de rolar: as mesmas parcelas de quem rola (a mão, a árvore, o dom que
     já se viu, o vício, o pé que cresceu, o povo, a pena do corpo)"""
-    import arvore, dons, tabelas_dons as TD, povos
+    import arvore, dons, tabelas_dons as TD, povos, unica_oficio
     povo = getattr(povos, 'mod', lambda *a, **k: 0); s = corpo.pena(p, estado.agora(E))
-    if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro')
-    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem)
+    if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro') + unica_oficio.rastro(E, p)
+    if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem) + unica_oficio.tira(E, p, bem)
     return s + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga')
 
 
@@ -369,8 +370,9 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None):
     for c in [pid] + com: estado.em_cena(E, c)                 # quem não é o personagem volta à cena: ANTES de mais nada, o tempo que passou em casa (comeu, dormiu, sarou)
     p = E['gente'][pid]; cansados = [x for x in (nao_inteiro(E, c) for c in com) if x]
     ida = longe(E, ermo); o_que = _o_que(alvo) if quer == 'caça' else _bem(alvo)
-    s = dict(ermo=ermo, casa=aqui, quer=quer, alvo=alvo, restam=n, com=com, dia=E['relogio']['dia'], fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None)
+    s = dict(ermo=ermo, casa=aqui, quer=quer, alvo=alvo, restam=n, com=com, dia=E['relogio']['dia'], desde=estado.agora(E), fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None)
     if tira: s['tira'] = tira
+    import unica_oficio; s = unica_oficio.ermo(E, pid, s)      # (a etapa 310, a parte 10) as únicas
     txt = f"{p['nome']} sai para {'caçar' if quer == 'caça' else 'tirar'} {o_que} {_em(E, ermo)}" + (f", com {_e(E['gente'][c]['nome'] for c in com)}" if com else '') + (f" (quem tira é {E['gente'][tira]['nome']})" if tira else '')
     estado.aplica(E, EVENTO[quer], [['pessoa', pid, 'marca.caca', 'poe', s]] + [['pessoa', c, 'marca.caca', 'poe', dict(de=pid, ermo=ermo)] for c in com], onde=ermo, quem=[pid] + com, texto=txt)
     antes = corpo.faixas(E['gente'][pid])
@@ -462,7 +464,8 @@ def _bloco_caca(E, pid, L):
     contra = (rastro_contra(E, ermo, cv['especie']) if cv else T.cd(K.RASTRO_BASE)) + _tc_toca() if toca else rastro_contra(E, ermo, alvo)
     o_que = _o_que(alvo); B = bichos_de(E, ermo); enc = None
     # ATRÁS DE CHEFE (OU DA TOCA) A ROLAGEM É OCULTA: o número do rastro muda com a contagem (há um, não há), e do chefe ninguém sabe de graça. À mesa sai só "rolagem oculta"; o número fica com o Mestre
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco'), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    import unica_oficio                                     # (a etapa 310, a parte 10) as únicas do ermo
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else ''), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L)
@@ -477,7 +480,7 @@ def _bloco_caca(E, pid, L):
             else: L.append('O rastro é velho: não há nada no fim dele.')
     else:
         rs = estado.sorte(E, f'caca|{pid}|acaso')
-        if rs.random() < acaso(E, ermo):
+        if rs.random() < unica_oficio.acaso(E, pid, acaso(E, ermo), ermo):
             esp = _sorteia({e: q * K.indole(e)[0] for e, q in B.items()}, rs)
             if esp: enc = dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro)
         if not enc: L.append('Nenhum rastro neste bloco.')
@@ -549,9 +552,10 @@ def _bloco_coleta(E, pid, L):
     merenda(E, s['com'], L); p = E['gente'][pid]
     if pq and ato_caiu(pq, p): return _pausa(E, pid, pq, L) if s['restam'] > 0 else L.append(f'PAROU: {pq}.')        # caiu no sono no meio do bloco: não tirou nada
     contra = coleta_contra(E, ermo, bem); ha = int(coleta_de(E, ermo).get(bem, 0)); t = E['gente'][tq]
-    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha'), quem=tq, **talento.kw(t, 'coleta')); m = r['total'] - contra
+    import unica_oficio
+    r = teste.rola(E, f"tirar {_bem(bem)} {_em(E, ermo)}", tab['atributo'], contra, mais=mao(t, 'coleta') + __import__('arvore').mod(t, 'coleta') + __import__('povos').mod(t, 'coleta', bem=bem) + talento.dom_visto(t, 'coleta') + _vicio(t, 'mao_acha') + unica_oficio.tira(E, t, bem), quem=tq, **talento.kw(t, 'coleta')); m = r['total'] - contra
     _dom_mostra(E, tq, r, ermo); L.append(teste.diz(E, r))
-    q = coleta_rende(bem, m, ha)
+    q = coleta_rende(bem, m, ha); q += unica_oficio.rendeu(E, pid, tq, bem, q, ha)      # (a parte 10) a unidade a mais da classe
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE: a coleta que passa rende 1 a mais (o que o ermo ainda tem), com a chance da Sorte
     sorte = q > 0 and ha > q and atributos.achado(E, tq, f'coleta|{ermo}|{estado.agora(E)}')
     if sorte: q += 1
@@ -562,7 +566,7 @@ def _bloco_coleta(E, pid, L):
         L.append(f"  {t['nome'] + ' tirou' if tq != pid else 'Tirou'} {q} de {_bem(bem)}" + (' (a sorte: 1 a mais)' if sorte else '') + (f": fica com {p['nome']}." if tq != pid else '.'))
     else: L.append('  Não rendeu nada.' if ha else f"  Não há mais {_bem(bem)} aqui: esgotou.")
     rs = estado.sorte(E, f'caca|{pid}|acaso'); B = bichos_de(E, ermo)
-    if rs.random() < acaso(E, ermo):
+    if rs.random() < unica_oficio.acaso(E, pid, acaso(E, ermo), ermo):
         esp = _sorteia({e: n * K.indole(e)[0] for e, n in B.items()}, rs)
         if esp: return _encontro(E, pid, dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro), L + ([f'O corpo: {pq}.'] if pq else []))
     if pq and s['restam'] > 0: return _pausa(E, pid, pq, L)
@@ -596,7 +600,7 @@ def _le_encontro(E, pid, enc, restam):
 
 
 def _encontro(E, pid, enc, L):
-    s0 = saida(E['gente'][pid]); enc = dict(enc)
+    s0 = saida(E['gente'][pid]); import unica_oficio; enc = dict(unica_oficio.acha(E, pid, enc, s0['ermo']))      # (a etapa 310, a parte 10) as únicas
     if enc['viu'] == 'bicho':                               # o acaso do mundo decide AGORA, no bloco em que o bicho aparece, e fica escrito: passar tempo não rola de novo
         ind = K.indole(enc['especie'])[1]
         enc['investe'] = estado.sorte(E, f"caca|{pid}|investe|{s0['restam']}|{s0['lutas']}").random() < ind
@@ -627,6 +631,7 @@ def _luta_abre(E, pid, ini, lugar, surp, vs, L):
     """monta o cenário (a casa: o caçador e quem veio junto; o outro lado: os bichos, tirados da contagem real) e chama o ato.luta_nova"""
     p = E['gente'][pid]; s = dict(saida(p)); enc = dict(s['encontro']); esp = enc['especie']; n = min(enc['n'], bichos_de(E, s['ermo']).get(esp, 0))
     if surp == 'A' and 'cheiro_mato' in (p.get('vicios') or []) and (p.get('laco') or {}).get('ermo') == s['ermo']: surp = None      # (fase 3) o vício do cheiro do mato: no ermo do laço, o bicho não o surpreende
+    import unica_oficio; surp = unica_oficio.surpresa(E, pid, surp, ermo=s['ermo'], especie=esp)      # (a etapa 310, a parte 10) as únicas
     if n < 1:                                               # não há mais nenhum (o Mestre mexeu na contagem no meio da saída): o encontro se desfaz
         s.update(fase='procura', encontro=None); _marca(E, pid, s, 'o bicho não está mais lá'); return _anda(E, pid, L + ['Não há mais nada ali.'])
     k = s['lutas'] + 1
@@ -639,6 +644,7 @@ def _luta_abre(E, pid, ini, lugar, surp, vs, L):
         B = [criaturas.no_cenario(b) for b in B]
     for b, fd in zip(B, enc.get('feridos') or []): b['pv'] = fd['pv']; b['feridas'] = [list(x) for x in fd['feridas']]       # a presa que fugiu ferida volta com o PV e as feridas com que fugiu
     A = [dict(id=pid, controla=True)] + [dict(id=c) for c in s['com'] if E['gente'].get(c, {}).get('estado') == 'vivo']
+    if enc['viu'] == 'caçador' and (p.get('classe') or p.get('classe2')): A[0]['rastreou'] = esp      # (a parte 10) o Bicho Lido: acerta melhor o bicho que ele mesmo rastreou
     pasta = os.path.join(estado.pasta(), 'lutas'); os.makedirs(pasta, exist_ok=True); base = os.path.join(pasta, f"caca_{pid}_d{E['relogio']['dia']}b{E['relogio']['bloco']}_{k}")
     escuro = bool(enc.get('escuro'))                           # a luz é a do bloco em que o bicho apareceu (o relógio já andou até o fim dele)
     json.dump(dict(inicio=ini, lugar=lugar, surpresa=surp, tempo=['escuro'] if escuro else [], luz=not escuro, ermo=s['ermo'], A=A, B=B), open(base + '_cenario.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)      # o ermo: o "chamar" do druida vale nele
@@ -736,6 +742,7 @@ def acerta(E, pid):
     import atributos                                        # (a etapa dos atributos) O ACHADO DA SORTE no despojo: 1 de matéria a mais da categoria, com a chance da Sorte de quem fica com o campo
     mat = sorted(k for k in bens if M.le_materia(k)[1] is not None)
     if leva and mat and atributos.achado(E, leva, f"despojo|{ermo}|{s['lutas']}"): bens[mat[0]] += 1; ef += atributos.achou(E, leva, ef); L.append(f"A sorte de {E['gente'][leva]['nome']}: 1 de {estado.nome_bem(mat[0])} a mais no despojo.")
+    if leva: import unica_oficio; bens = unica_oficio.carcaca(E, leva, esp, bens)      # (a etapa 310, a parte 10) as únicas
     if leva:
         vez = 0                                             # a vez de quem recebe o que sobra da divisão: roda de um bem para o outro, a começar por quem comanda
         for k, v in bens.items():
@@ -804,7 +811,7 @@ def sangue(E, pid):
     if sg.get('quando') is not None and sg['quando'] != estado.agora(E):          # o sangue é agora ou nunca: se o relógio andou, a presa ganhou o mato
         s = dict(s, sangue=None); _marca(E, pid, s, f"o rastro de sangue esfriou")
         return dict(fase='procura', texto=f"O rastro de sangue esfriou: o tempo andou, e {_nome(esp, len(sg['feridos']))} ganhou o mato. {_resta(s['restam'])}")
-    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0), quem=pid, **talento.kw(p, 'caça'))
+    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0) + __import__('unica_oficio').rastro(E, p, escuro=sg['escuro'], alvo=esp, sangue=True), quem=pid, **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L = [teste.diz(E, r)]
     if r['passou'] and fer:
         s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} segue o sangue")

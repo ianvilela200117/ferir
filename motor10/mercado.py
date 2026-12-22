@@ -103,7 +103,7 @@ def _vendeu(E, pid, ja=()):
 
 def parte_de(E, pid, vista=False):
     """a fração do preço que a loja paga a esta pessoa pelos bens, com o vício da primeira venda (no teto de hoje)"""
-    p = E['gente'][pid]; pv = _primeira(E, pid)
+    p = E['gente'][pid]; pv = _primeira(E, pid) + __import__('unica_gente').parte(E, pid)      # (a etapa 310, a parte 10) as únicas
     return min(C.parte(8), parte(p, vista) + pv) if pv else parte(p, vista)
 
 
@@ -112,7 +112,7 @@ def parte_peca_de(E, pid, it, lid=None, vista=False):
     da própria forja), o Olho de Liga (em todas: −2,5), a primeira venda do dia (+1); sem passar do teto de hoje"""
     import dons
     p = E['gente'][pid]; lid = lid or p['lugar']
-    dn = dons.loja_paga(E, pid, lid, propria=it.get('feito_por') == pid, vista=vista) + _primeira(E, pid)
+    dn = dons.loja_paga(E, pid, lid, propria=it.get('feito_por') == pid, vista=vista) + _primeira(E, pid) + __import__('unica_gente').parte(E, pid, it, lid)      # (a etapa 310, a parte 10) as únicas
     return min(C.parte_peca(8), parte_peca(p, vista) + dn) if dn else parte_peca(p, vista)
 
 
@@ -132,7 +132,7 @@ def compra_vezes(E, pid):
     import arvore                                           # (a build) o desconto dos nós (o Olho de Compra...), até 10% abaixo do preço do dia
     v = C.COMPRA if m >= C.COMPRA - 1 else 1 + m
     import povos                                            # (o Dia 310) a loja cobra mais do meio-orc
-    return max(0.9, v - arvore.mod(E['gente'][pid], 'compra')) + povos.mod(E['gente'][pid], 'preco')
+    return max(0.9, v - max(arvore.mod(E['gente'][pid], 'compra'), __import__('unica_gente').compra(E, pid))) + povos.mod(E['gente'][pid], 'preco')
 
 
 def _passos(E, pid, alvo):

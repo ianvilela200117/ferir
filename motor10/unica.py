@@ -98,9 +98,9 @@ def tem(p, chave, E=None):
 # O gancho: ('soma', teto) soma todas; ('maior', teto) fica com a maior (dois bônus de preço não se somam); ('menor', None) fica com a menor que não é 0 (o custo que baixa). O teto é o da
 # ferramenta já existente do lugar: quem chama soma isto DENTRO do teto dele
 GANCHOS = {
-    'prumo': ('soma', 2), 'conserto': ('maior', 8), 'essencia': ('menor', None), 'blocos_encanto': ('soma', 1), 'coleta': ('soma', 3), 'carcaca': ('soma', 3), 'rastro': ('soma', 5), 'surpresa': ('maior', 1), 'escuro_estrada': ('menor', None),
+    'prumo': ('soma', 2), 'conserto': ('maior', 8), 'coleta': ('soma', 3), 'rastro': ('soma', 5), 'surpresa': ('maior', 1), 'escuro_estrada': ('maior', 1),
     'pedagio': ('maior', 0.5), 'fala': ('soma', 4), 'venda': ('maior', 0.15), 'compra': ('maior', 0.15), 'escondido': ('soma', 6), 'achar': ('soma', 6), 'notar': ('soma', 6), 'repouso': ('soma', 2), 'ferida_leve': ('menor', None),
-    'filete': ('soma', 2), 'doses': ('soma', 1), 'mana_menos': ('soma', 2), 'divida_espera': ('maior', 2), 'recuo': ('soma', 1), 'recarga': ('maior', 2), 'fresta': ('maior', 0), 'soltura': ('maior', 1), 'materia_volta': ('maior', 0.75),
+    'filete': ('soma', 2), 'doses': ('soma', 1), 'doses_dia': ('maior', 1), 'mana_menos': ('soma', 2), 'divida_espera': ('maior', 2), 'recuo': ('soma', 1), 'recarga': ('maior', 2), 'fresta': ('maior', None), 'soltura': ('maior', 1), 'materia_volta': ('maior', 0.75),
     'le': ('maior', None), 'preco_vizinho': ('maior', None), 'encontro': ('maior', 1), 'estudo': ('maior', 1),
 }
 
@@ -501,20 +501,20 @@ def linhas_classe(habs, degrau=None, curto=False):
     return [diz(o['chave'], degrau, curto) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
 
 
-def linhas(E, pid):
-    """as linhas CURTAS da ficha e da MESA: a única (o nome, a ordem, o limite, o que já foi) e o que está gasto agora"""
+def linhas(E, pid, so=None):
+    """as linhas CURTAS da ficha e da MESA: a única (o nome, a ordem, o limite) e o que está gasto agora. so: só estas chaves (as de uma das duas classes)"""
     p = E['gente'][pid]; L = []
     for o, g, n, nl in de(p, E):
-        if o['quando'] == 'passiva': continue
+        if o['quando'] == 'passiva' or so is not None and o['chave'] not in so: continue
         m = _no_limite(E, pid, o, n, None) if not any(por in PEDE_ALVO or por in ('saida', 'viagem') for por, _ in limites(n)) else None
         L.append(diz(o['chave'], g, curto=True) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else ''))
     return L
 
 
-def a_vista(p, E=None):
-    """o que se vê de fora em quem tem classe (a apresentação de quem se conhece): o nome da única e o que ela faz, sem número"""
-    x = next((x for x in de(p, E) if x[0]['quando'] != 'passiva'), None)
-    return f"{x[0]['nome']}: {x[0]['faz'].split('. ')[0].rstrip('.')}." if x else ''
+def a_vista(p, E=None, nome=False):
+    """o que se vê de fora em quem tem classe (a apresentação de quem se conhece): o nome da única e o que ela faz, sem número. nome: só o nome"""
+    o = next((x[0] for x in de(p, E) if x[0]['quando'] != 'passiva'), None)
+    return '' if not o else o['nome'] if nome else f"{o['nome']}: {o['faz'].split('. ')[0].rstrip('.')}."
 
 
 def falta():

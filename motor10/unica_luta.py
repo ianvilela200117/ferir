@@ -178,3 +178,9 @@ def linha(S, f):
         if u['q'] == 'passiva' or not unica.feita(k, 'luta'): continue
         o = U.hab(k); m = unica.luta_pode(S, f, k); out.append(o['nome'] + (f" (`fazer {u['pal'][0]}`)" if u['q'] == 'ativa' and u['pal'] and not m else ' (armada)' if not m else ' (não agora)'))
     return ' · única: ' + ', '.join(out) if out else ''
+
+
+# ---------- O FIM ----------
+def volta(E, S, f, pid, ja=()):
+    """(ato.luta_fecha) a luta volta ao estado: a conta dos usos cujo limite é maior que a luta (o preço em cansaço e em dívida já vai pelos campos de sempre: cansa_mais, divida)"""
+    return unica.da_luta(E, f)
