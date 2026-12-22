@@ -74,7 +74,7 @@ CENA = {
 
 
 def cena(k):
-    c = dict(CENA.get(k) or ()); quem, _, _, pede = unica_luta.FEITIO.get(k) or ('', '', '', ())
+    k = unica_luta._b(k); c = dict(CENA.get(k) or ()); quem, _, _, pede = unica_luta.FEITIO.get(k) or ('', '', '', ())      # (a do trio: a cena da do par)
     if k not in CENA:                                           # quem não tem cena própria: a que o alvo e o que ela pede dizem
         if 'aliado' in pede or 'aliado_colado' in pede or 'travado' in pede or quem in ('soali', 'ali', 'caido', 'ini2'): c.update(TRES)
         if 'travado' in pede: c['seu_no_chao'] = 1
@@ -93,7 +93,7 @@ def monta(c, k=None, g=0, lado='A', controla=False, seguro=None):
     nossos = [pessoa('Dono', c['eu'], c.get('meu_nv', NV), c.get('meu_cat'), tras=c.get('tras'))] + [pessoa(f'Seu{i}', q) for i, q in enumerate(c['meus'], 2)]
     outros = [pessoa(f'Outro{i}', q, c.get('nv', NV), c.get('cat')) for i, q in enumerate(c['deles'], 1)]
     if c.get('hab_deles'): [p.update(habilidades=dict(c['hab_deles'])) for p in outros]
-    if k and (k not in unica_luta.FEITIO or k in TC.PASSIVA_LUTA): nossos[0]['classe'] = dict(chave='C:fio:9', nome='a prova', rar='Comum', degrau=g, voto=None, apagada=None, P=[], ps=[k])      # a passiva que a ficha da classe soma (classe.ficha)
+    if k and (unica_luta._b(k) not in unica_luta.FEITIO or k in TC.PASSIVA_LUTA): nossos[0]['classe'] = dict(chave='C:fio:9', nome='a prova', rar='Comum', degrau=g, voto=None, apagada=None, P=[], ps=[k])      # a passiva que a ficha da classe soma (classe.ficha)
     A, B = (nossos, outros) if lado == 'A' else (outros, nossos)
     
     if c.get('carga'): nossos[0]['carga'] = {'cura:2': 3, 'veneno:2': 1}
@@ -123,8 +123,8 @@ def monta(c, k=None, g=0, lado='A', controla=False, seguro=None):
     if c.get('unica_deles'):
         for x in S['L']:
             if x['lado'] != f['lado']: _da(S, x, c['unica_deles'], 2)
-    if k and k in unica_luta.FEITIO:
-        o = U.HABS[k]; _da(S, f, k, g)
+    if k and unica_luta._b(k) in unica_luta.FEITIO:
+        o = U.hab(k); _da(S, f, k, g)
         for a in ('uni_gotas', 'trofeus', 'pecas_fera'):
             if c.get(a.replace('uni_', '')): f[a] = c[a.replace('uni_', '')] if c[a.replace('uni_', '')] != 'guarda' else o['numeros'][U.GRAUS[g]]['guarda']      # (o frasco cheio: a gota se junta na luta de antes)
         if c.get('guardada'): f['uni_guardada'] = [c['guardada'], T.FEITICOS[c['guardada']]['grau'], T.FEITICOS[c['guardada']]['mana']]; f['mana'] -= T.FEITICOS[c['guardada']]['mana']      # (a Mana foi paga na hora de guardar)
@@ -138,7 +138,7 @@ def monta(c, k=None, g=0, lado='A', controla=False, seguro=None):
 
 def _da(S, f, k, g):
     """a única k no degrau g, posta em quem está na luta (sem passar pela classe)"""
-    o = U.HABS[k]; gat = (list(o.get('gatilho_id') or []) if U.da_luta(o) else []); gat += [x for x in o.get('gatilho_luta') or [] if x not in gat]
+    o = U.hab(k); gat = (list(o.get('gatilho_id') or []) if U.da_luta(o) else []); gat += [x for x in o.get('gatilho_luta') or [] if x not in gat]
     f['unicas'] = {k: dict(g=g, gat=gat, pal=list(U.palavras(o)), q=o['quando'])}; f.setdefault('leva', dict(carga={'metal': 3, 'erva': 3, 'óleo': 1}, prata=60)); S['unicas'] = True; unica_luta.prepara(S, f)
 
 
@@ -252,14 +252,36 @@ def _acontece(k, g, tentativas=60):
     return None, por
 
 
+def _juntos(cheio=True):
+    """o que vai junto da única de outro: os sabores do feito torto (o que é da luta), os 17 remates do trio e, cheio, a do trio de cada par de luta (gasta e remata). → (quantos, os que nunca saíram)"""
+    sab = [k for k, o in U.HABS.items() if k.startswith('sabor_') and U.da_luta(o)]; ruins = []
+    pares = [k for k in unica_luta.FEITIO if str(U.HABS[k].get('classe')).startswith('X:') and U.da_luta(U.HABS[k])] if cheio else []
+    for b in pares:
+        z = next(z for z in ('haste', 'peso', 'fio') if z not in U.HABS[b]['classe'][2:].split('+')); k = f'{b}+{z}'; ok = False
+        for s in range(1, 61):
+            luta.semente(s); S, f = monta(cena(b), k, 2, seguro=1); luta.corre(S)
+            if (f.get('unica_usos') or {}).get(k, [0])[0] and any('    o remate (' in l for l in S['log']): ok = True; break
+        if not ok: ruins.append(f'{k}: nunca rematou')
+    for k, b in [(s, 'duas_na_corda') for s in sab] + [(z, 'corte_penitencia' if z not in ('fio', 'fé') else 'raio_na_vara' if z == 'fio' else 'tombar_tronco') for z in U.REMATES]:
+        nm = unica_luta._nm(k) if k in sab else f"o remate ({U.REMATES[k]['palavras'][0]})"; saiu = False
+        for s in range(1, 61):
+            luta.semente(s); S, f = monta(dict(cena(b), **TRES), b if k in sab else f'{b}+{U.sem_acento(k)}', 2, seguro=1)
+            if k in sab: f['unicas'][b]['torto'] = True; f['unicas'][k] = dict(g=2, gat=[], pal=[], q='passiva')
+            luta.corre(S)
+            if any(nm in l for l in S['log']): saiu = True; break
+        if not saiu: ruins.append(k)
+    return len(sab) + len(U.REMATES) + len(pares), ruins
+
+
 def lu1(n):
     ks = sorted(unica_luta.FEITIO) + [k for k in mediveis() if k not in unica_luta.FEITIO]; ruins = []; jeitos = {}
     for k in ks:
         for g in ((0, 2) if n >= 100 else (2,)):
             j, s = _acontece(k, g); jeitos[j] = jeitos.get(j, 0) + 1
             if not j: ruins.append(f'{k} ({U.GRAUS[g]}): {s}')
-    return [('LU1 TODA ÚNICA ACONTECE NA LUTA (a tarefa a chamou CU4): uma luta para cada uma, na cena dela, no degrau de entrada e na Plena; a de ordem sai pela ordem do jogador, com o nome no registro e o efeito no campo; a que se arma sozinha e a passiva mudam a luta, com o mesmo dado',
-             f"{len(ks)} únicas; {', '.join(f'{b} de {a}' for a, b in jeitos.items() if a)}; {len(ruins)} mortas{': ' + '; '.join(ruins[:8]) if ruins else ''}", not ruins)]
+    q, mortos = _juntos(n >= 100); ruins += mortos
+    return [('LU1 TODA ÚNICA ACONTECE NA LUTA (a tarefa a chamou CU4): uma luta para cada uma, na cena dela, no degrau de entrada e na Plena; a de ordem sai pela ordem do jogador, com o nome no registro e o efeito no campo; a que se arma sozinha e a passiva mudam a luta, com o mesmo dado; e os sabores do feito torto, os remates e as do trio saem',
+             f"{len(ks)} únicas; {', '.join(f'{b} de {a}' for a, b in jeitos.items() if a)}; {q} sabores, remates e trios; {len(ruins)} mortas{': ' + '; '.join(ruins[:8]) if ruins else ''}", not ruins)]
 
 
 def fora_da_faixa(m, folga=TC.FOLGA):
