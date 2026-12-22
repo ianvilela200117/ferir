@@ -11,6 +11,8 @@ iguais pelo grau (os pontos do banco, provas_habilidades HB1: a vitória a mais 
 muda.
 (A PARTE 2, FASE 3) O DOM NA CONTA: o dom raro de luta, os dons de feito e as juras medidos no duelo de iguais (tabelas_dons.DOM_PONTOS*) entram do mesmo jeito, por cima da curva
 (o Peso da Mão só com uma técnica de dano; a Mão que Fez só com a arma da própria forja). Os casos do `afina` e do `confere` não têm dom: a meta 8 não muda.
+(A ETAPA 310, A PARTE 10) AS ÚNICAS NA CONTA: a habilidade única de luta entra do mesmo jeito, por cima da curva, com os pontos que o banco mediu para ela na cena que lhe serve
+(dados/unicas/medida_luta.json, o provas_unicas_luta.py), a UNICA_PESO deles (a luta do mundo não é sempre a cena dela). Quem não tem única: a conta de sempre.
 """
 import json, math, os, random, sys
 import tabelas as T
@@ -41,7 +43,22 @@ def _perfil(f):
     tr = (f.get('partes') or {}).get('tronco'); arm = tr['cat'] if isinstance(tr, dict) else -1
     esc = (f.get('escudo') or {}).get('bonus', 0) if isinstance(f.get('escudo'), dict) else 0
     return dict(atk=atk, arm=arm, pv=max(1, f.get('pv', f.get('pvmax', 1))), df=f.get('def_fixa', 20) + esc, ma=f.get('maestria', 0) or 0, fo=f.get('forca_b', 5) or 5,
-                tr=set(f.get('tracos') or []), oc=f.get('ocupa', 1) or 1, tras=f.get('linha') == 'trás' or (arma or {}).get('distancia', False), acesa=_acesa(f, arma), dom=_dom(f, arma))
+                tr=set(f.get('tracos') or []), oc=f.get('ocupa', 1) or 1, tras=f.get('linha') == 'trás' or (arma or {}).get('distancia', False), acesa=_acesa(f, arma), dom=_dom(f, arma), **({'unica': _unica(f)} if f.get('unicas') else {}))
+
+
+UNICA_PESO = 0.6           # quanto da medida vale longe da cena que serve à única
+_MEDIDA = None
+def _unica(f):
+    """(a parte 10) os pontos das únicas de luta que ele traz, no degrau de cada uma (a Firmada, o meio entre a entrada e a Plena), somados, até 40"""
+    global _MEDIDA
+    if _MEDIDA is None:
+        try: _MEDIDA = json.load(open(os.path.join(AQUI, 'dados', 'unicas', 'medida_luta.json'), encoding='utf-8'))
+        except (OSError, ValueError): _MEDIDA = {}
+    out = 0.0
+    for k, u in f['unicas'].items():
+        p = (_MEDIDA.get(k.split('+')[0]) or {}).get('p')
+        if p: out += max(0.0, (p[0], (p[0] + p[1]) / 2, p[1])[max(0, min(2, u['g'] + ('+' in k)))])
+    return min(40.0, out * UNICA_PESO)
 
 
 def _dom(f, arma):
@@ -76,7 +93,7 @@ def _acesa(f, arma):
 
 
 def _logit_acesa(L, chave='acesa'):
-    """a média, no lado, da vitória a mais da acesa em logit (+16,9 pontos: de 50% a 66,9%); (fase 3) a do dom, com chave='dom'"""
+    """a média, no lado, da vitória a mais da acesa em logit (+16,9 pontos: de 50% a 66,9%); (fase 3) a do dom, com chave='dom'; (a parte 10) a das únicas, com chave='unica'"""
     return sum(math.log((50 + x[chave]) / (50 - x[chave])) for x in L if x.get(chave)) / len(L) if L else 0.0
 
 
@@ -111,6 +128,7 @@ def chance_perfis(pa, pb, w=None):
     w = w or pesos(); z = sum(a * b for a, b in zip(w, traços(pa, pb)))
     if any(x.get('acesa') for x in pa + pb): z += _logit_acesa(pa) - _logit_acesa(pb)      # (fase 2) a acesa por cima da curva
     if any(x.get('dom') for x in pa + pb): z += _logit_acesa(pa, 'dom') - _logit_acesa(pb, 'dom')      # (fase 3) o dom por cima da curva
+    if any(x.get('unica') for x in pa + pb): z += _logit_acesa(pa, 'unica') - _logit_acesa(pb, 'unica')      # (a parte 10) as únicas por cima da curva
     return 1 / (1 + math.exp(-max(-30, min(30, z))))
 
 

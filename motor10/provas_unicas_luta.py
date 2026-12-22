@@ -53,22 +53,22 @@ CENA = {
     'lanca_sem_volta': dict(eu='lança:espada', inicio='longe', deles=['espada']), 'estacas_na_lama': dict(inicio='longe', deles=['espada']), 'passo_raio': dict(inicio='longe', deles=['arco']), 'divida_dois_passos': dict(inicio='longe', deles=['espada']),
     'duas_na_corda': TRES, 'linha_no_chao': TRES, 'limo_na_pedra': TRES, 'ps_tiro_olho': TRES, 'corpo_frente': TRES, 'por_cima_de_mim': TRES, 'quem_tocar_nele': TRES, 'ponta_e_conto': TRES, 'cerca_viva': TRES,
     'recarga_muralha': TRES, 'palavra_na_boca': dict(guardada='seta'), 'palavra_engolida': dict(deles=['mago:arcano']), 'frasco_atirado': dict(TRES, carga=1), 'ponto_mole': dict(meus=['espada', 'arco'], deles=['bicho:grifo'], cat=3),
-    'o_posto': dict(TRES, posto=1), 'runa_volta': dict(eu='espada', encantos=['lança-de-fogo']), 'acende_tudo': dict(TRES, eu='espada', encantos=['seta', 'espinho'], encantos_deles=['seta', 'espinho']),
-    'no_mesmo_corte': dict(sangra=1), 'faro_sangue': dict(sangra=1), 'capim_alto': dict(deles=['arco']), 'corta_corda': dict(deles=['arco']), 'escudo_alto': dict(TRES, deles=['arco', 'arco', 'mago:arcano']), 'mao_feitico': dict(deles=['mago:arcano']), 'raio_na_vara': dict(TRES, deles=['espada', 'mago:arcano', 'mago:arcano']),
+    'o_posto': dict(TRES, posto=1), 'runa_volta': dict(eu='espada', encantos=['lança-de-fogo']), 'acende_tudo': dict(TRES, eu='espada', encantos=['raio', 'lança-de-fogo', 'seta'], encantos_deles=['raio', 'lança-de-fogo', 'seta']),
+    'no_mesmo_corte': dict(sangra=1), 'faro_sangue': dict(sangra=1), 'capim_alto': dict(deles=['arco']), 'corta_corda': dict(deles=['arco']), 'escudo_alto': dict(TRES, deles=['arco', 'arco', 'arco', 'mago:arcano']), 'mao_feitico': dict(deles=['mago:arcano']), 'raio_na_vara': dict(TRES, deles=['espada', 'mago:arcano', 'mago:arcano']),
     'letra_na_carne': dict(deles=['mago:arcano']), 'haste_fincada': dict(TRES, eu='lança:espada', deles=['espada', 'mago:arcano', 'mago:arcano']), 'olha_a_freguesia': dict(deles=['arco']), 'golpe_fenda': dict(deles=['bicho:múmia']), 'sino_no_ar': dict(TRES, deles=['bicho:múmia'] * 2),
     'cansar_o_urso': dict(deles=['bicho:pantera']), 'montar_bravo': dict(deles=['bicho:grifo']), 'golpe_fera': dict(deles=['bicho:pantera']), 'cabeca_parede': dict(deles=['bicho:pantera'], trofeus=['pantera']), 'chamar_fera': dict(TRES, ermo=['lobo', 'urso', 'javali']),
     'ja_vi_maior': dict(TRES, deles=['bicho:múmia'] * 3), 'parentela': dict(pecas_fera=2), 'gume_que_bebe': dict(carga=1), 'gole_de_prova': dict(TRES, carga=1), 'meia_dose': dict(TRES, carga=1), 'remedio_de_longe': dict(TRES, carga=1), 'odre_rebentado': dict(carga=1),
-    'nome_no_caderno': dict(deles=['espada']), 'fumo_na_ponta': dict(carga=1), 'fel_no_vento': dict(TRES, carga=1), 'cara_ou_corte': dict(prata=99), 'mao_goela': dict(eu='solta', deles=['mago:arcano']), 'escama_solta': dict(deles=['bicho:pantera']), 'golpe_orcs': dict(TRES), 'golpe_cerco': QUATRO,
-    'vale_cinco': QUATRO, 'venham_todos': dict(TRES), 'golpe_ponte': QUATRO, 'tombar_tronco': QUATRO, 'medo_para': dict(deles=['bicho:múmia']), 'nome_temido': dict(TRES), 'modo_rubro': dict(eu='mago:pacto'),
-    'golpe_rito': dict(eu='espada'), 'pele_brasa': dict(sanha=1), 'troco': dict(), 'eco': dict(), 'grilhao': dict(TRES), 'toma_ferro': TRES, 'faca_no_rim': TRES, 'pancada_na_nuca': TRES, 'junta_no_lugar': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=1), 'guarda_do_caido': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1), 'talho_despedida': dict(TRES, eu='espada:arco'),
+    'nome_no_caderno': dict(deles=['espada']), 'fumo_na_ponta': dict(carga=1), 'fel_no_vento': dict(TRES, carga=1), 'cara_ou_corte': dict(prata=99), 'mao_goela': dict(eu='solta', deles=['mago:arcano']), 'escama_solta': dict(deles=['bicho:pantera']), 'golpe_orcs': dict(TRES, povo='orc'), 'golpe_cerco': QUATRO,
+    'vale_cinco': QUATRO, 'venham_todos': dict(TRES), 'golpe_ponte': dict(meus=['arco', 'arco'], deles=['espada', 'espada', 'espada'], inicio='longe'), 'tombar_tronco': QUATRO, 'medo_para': dict(deles=['bicho:múmia']), 'nome_temido': dict(TRES), 'modo_rubro': dict(eu='mago:pacto'),
+    'golpe_rito': dict(eu='espada'), 'pele_brasa': dict(sanha=1), 'troco': dict(), 'eco': dict(), 'grilhao': dict(TRES, eu='mago:arcano'), 'toma_ferro': TRES, 'faca_no_rim': TRES, 'pancada_na_nuca': TRES, 'junta_no_lugar': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=1), 'guarda_do_caido': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1), 'talho_despedida': dict(TRES, eu='espada:arco'),
     'ferida_repartida': TRES, 'ferro_partido': dict(), 'peca_mao': dict(), 'golpe_mestre': dict(), 'seta_de_arreio': TRES, 'seta_sem_ponta': TRES, 'ramo_cravado': dict(TRES), 'nome_na_seta': TRES, 'tres_pontas': TRES, 'seta_rancorosa': TRES, 'onde_a_seta_cai': dict(TRES), 'nao_treme': TRES,
-    'morte_solta': dict(TRES), 'minha_conta': dict(TRES), 'quantos_faltam': dict(TRES, seu_caido=1), 'acerto_de_contas': dict(TRES), 'osso_por_osso': dict(), 'corte_penitencia': dict(), 'ninguem_recua': TRES, 'pendao': TRES, 'formar': TRES, 'de_pe': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=2),
-    'chama_reino': TRES, 'chama_voto': TRES, 'fogo_todos': TRES, 'chama_morta': TRES, 'cuspir_brasa': dict(TRES), 'apaga_luz': dict(), 'golpe_torneio': dict(), 'eu_jurei': dict(), 'ja_morri': dict(), 'chao_devolve': dict(deles=['martelo']), 'licao_virada': dict(unica_deles='corta_fivela'), 'rente_a_orelha': dict(TRES),
+    'morte_solta': dict(TRES), 'minha_conta': dict(TRES), 'quantos_faltam': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1, viu_cair=1), 'acerto_de_contas': dict(TRES), 'osso_por_osso': dict(), 'corte_penitencia': dict(), 'ninguem_recua': TRES, 'pendao': TRES, 'formar': TRES, 'de_pe': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=2),
+    'chama_reino': TRES, 'chama_voto': TRES, 'fogo_todos': TRES, 'chama_morta': TRES, 'cuspir_brasa': dict(TRES), 'apaga_luz': dict(), 'golpe_torneio': dict(), 'eu_jurei': dict(), 'ja_morri': dict(), 'chao_devolve': dict(deles=['lança'], hab_deles=dict(rasteira=4)), 'licao_virada': dict(unica_deles='corta_fivela'), 'rente_a_orelha': dict(TRES),
     'fio_ultima_hora': dict(), 'roupa_de_espinho': dict(), 'ponta_garganta': dict(), 'casaco_vazio': dict(),
     'resiste_cabeca': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'ps_peso_ombro': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'vigilia_brasa': dict(tempo=['escuro'], deles=['martelo'], deles_fx=dict(aturdir=2)), 'firmeza_mestre': dict(deles=['martelo'], deles_fx=dict(aturdir=2)),
     'resiste_pernas': dict(deles=['martelo'], unica_deles='baque_de_volta'), 'resiste_sangue': dict(unica_deles='ferro_partido'), 'resiste_animo': dict(deles=['bicho:múmia']), 'resiste_exposto': dict(deles_fx=dict(expoe=True)), 'resiste_mana': dict(deles=['mago:verde']), 'resiste_veneno': dict(deles=['bicho:surucucu']),
     'resiste_fogo': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'couro_fervido': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'bolso_falso': dict(carga=1), 'cheiro_do_bando': dict(deles=['bicho:pantera']), 'encomenda_rei': dict(soldado=1), 'lua_costas': dict(tempo=['escuro']), 'mao_casa': dict(TRES, eu='mago:fé'),
-    'ps_trad_mana': dict(eu='mago:arcano'), 'marca_ser': dict(marcado='Outro1'), 'molde': dict(obra=1), 'mortos_falam': dict(deles=['bicho:múmia']), 'pedra_conta': dict(QUATRO, lugar=dict(largura=2)), 'porta_minha': dict(TRES, lugar=dict(largura=2)), 'pe_mato': dict(eu='arco', deles=['espada'], ermo=['lobo'], inicio='colado'), 'gotas': dict(TRES, eu='mago:pacto', gotas=1, eu_sangro=1),
+    'ps_trad_mana': dict(eu='mago:arcano'), 'marca_ser': dict(marcado='Outro1'), 'molde': dict(obra=1), 'mortos_falam': dict(deles=['bicho:múmia']), 'pedra_conta': dict(QUATRO, lugar=dict(largura=2)), 'porta_minha': dict(TRES, lugar=dict(largura=2)), 'pe_mato': dict(eu='arco', deles=['espada'], ermo=['lobo'], inicio='colado'), 'gotas': dict(TRES, eu='mago:pacto', gotas='guarda', eu_sangro=1),
     'isca_no_frasco': dict(deles=['bicho:pantera'], carga=1), 'refrao': dict(eu='mago:arcano'), 'corpo_frente': dict(TRES, guarda=1), 'copo_batizado': dict(carga=1), 'oleo_do_altar': dict(TRES, deles=['bicho:múmia'] * 2, carga=1), 'tempera_azeda': dict(carga=1), 'verniz_de_runa': dict(carga=1)}
 
 
@@ -91,6 +91,7 @@ def monta(c, k=None, g=0, lado='A', controla=False, seguro=None):
     """a luta montada: os meus de um lado (o dono é o primeiro), os deles do outro; `k` no degrau `g`, ou ninguém com única nenhuma"""
     nossos = [pessoa('Dono', c['eu'], c.get('meu_nv', NV), c.get('meu_cat'), tras=c.get('tras'))] + [pessoa(f'Seu{i}', q) for i, q in enumerate(c['meus'], 2)]
     outros = [pessoa(f'Outro{i}', q, c.get('nv', NV), c.get('cat')) for i, q in enumerate(c['deles'], 1)]
+    if c.get('hab_deles'): [p.update(habilidades=dict(c['hab_deles'])) for p in outros]
     if k and (k not in unica_luta.FEITIO or k in TC.PASSIVA_LUTA): nossos[0]['classe'] = dict(chave='C:fio:9', nome='a prova', rar='Comum', degrau=g, voto=None, apagada=None, P=[], ps=[k])      # a passiva que a ficha da classe soma (classe.ficha)
     A, B = (nossos, outros) if lado == 'A' else (outros, nossos)
     
@@ -108,6 +109,7 @@ def monta(c, k=None, g=0, lado='A', controla=False, seguro=None):
     if c.get('sangra'): [x['filetes'].append([8, 6, 'corte', False]) for x in S['L'] if x['lado'] != f['lado']]
     if c.get('eu_sangro'): f['filetes'].append([8, 6, 'corte', False]); f['mana'] = (f.get('mana_max') or 0) // 2
     if c.get('marcado'): f['ser_marcado'] = c['marcado']
+    if c.get('povo'): [x.update(povo=c['povo']) for x in S['L'] if x['lado'] != f['lado']]
     if c.get('soldado'): [x.update(soldado=True) for x in S['L'] if x['lado'] != f['lado']]
     if c.get('guarda'): f['guarda'] = 'Seu2'
     if c.get('deles_fx'): [x['arma'].__setitem__('efeitos', {**(x['arma'].get('efeitos') or {}), **c['deles_fx']}) for x in S['L'] if x['lado'] != f['lado']]      # (a arma deles tem o efeito que a passiva encontra)
@@ -123,12 +125,13 @@ def monta(c, k=None, g=0, lado='A', controla=False, seguro=None):
     if k and k in unica_luta.FEITIO:
         o = U.HABS[k]; _da(S, f, k, g)
         for a in ('uni_gotas', 'trofeus', 'pecas_fera'):
-            if c.get(a.replace('uni_', '')): f[a] = c[a.replace('uni_', '')]
+            if c.get(a.replace('uni_', '')): f[a] = c[a.replace('uni_', '')] if c[a.replace('uni_', '')] != 'guarda' else o['numeros'][U.GRAUS[g]]['guarda']      # (o frasco cheio: a gota se junta na luta de antes)
         if c.get('guardada'): f['uni_guardada'] = [c['guardada'], T.FEITICOS[c['guardada']]['grau'], T.FEITICOS[c['guardada']]['mana']]; f['mana'] -= T.FEITICOS[c['guardada']]['mana']      # (a Mana foi paga na hora de guardar)
         ms = [(o.get(q) or {}).get(U.GRAUS[g], {}).get('mana_custa') or 0 for q in ('numeros', 'luta_numeros')]
         if max(ms) and not f.get('mana_max'): f['mana_max'] = f['mana'] = 10      # (a classe que gasta Mana é de quem a tem: a mão de arma com a tradição por segunda mãe)
         if controla: f['controla'] = True
         unica_luta.prepara(S, f)
+        if c.get('viu_cair'): unica_luta.ouve(S, 'aliado_caiu', f, quem=next(x for x in S['L'] if x['nome'] == 'Seu3'))      # (o que já caiu, ele viu cair)
     return S, f
 
 

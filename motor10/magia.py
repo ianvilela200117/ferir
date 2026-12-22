@@ -1026,7 +1026,7 @@ def _vai(S, f, x):
 def _ordem_lancar(S, f, o, fonte=None):
     k = o['feitico']; sp = TM.FEITICOS[k]; t = sp['tipo']
     if TM.ACOES[T.FEITICOS[k]['grau']] > f.get('_restam', 0): return ('espera',)           # não cabe no que sobrou do turno: espera o próximo
-    if fonte is None and f['mana'] < custo(f, k) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)):
+    if fonte is None and f['mana'] < custo(f, k) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)) and not (f.get('uni_rubro') and unica_luta.rubro(f)):
         _volta(S, f, f"{f['nome']} não tem Mana para {nome(k)} ({f['mana']} de {custo(f, k)}): lançar no osso custa PV (a ordem: lancar {k} osso)"); return None
     alvo = o.get('alvo'); casa = o.get('casa')
     if alvo:
@@ -1101,7 +1101,7 @@ def escolhe(S, f):
     sabe = f.get('feiticos') or []
     if not sabe: return None
     if f.get('bicho') and d <= L._passo(S, f) * T.ACOES and not L._nao_anda(S, f): return None      # o bicho que lança, lança enquanto não alcança; ao alcance, usa o corpo
-    mana = f.get('mana', 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo(f, k) and TM.ACOES[T.FEITICOS[k]['grau']] <= restam
+    mana = f.get('mana', 0) + (unica_luta.sangue_vale(f) if f.get('uni_rubro') else 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo(f, k) and TM.ACOES[T.FEITICOS[k]['grau']] <= restam
     for k in ORDEM_ROBO:
         if k == '*dano':
             al = [e for e in inim if L.dist(f, e) <= 8]

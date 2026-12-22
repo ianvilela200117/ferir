@@ -1453,6 +1453,12 @@ def _paga_folego(S, f, n, w, dois=False):
     f['fol'] -= w['folego'] if dois else max(0, w['folego'] - (n.get('folego_custa') or 0)); f['golpeou_t'] = True
 
 
+def _legado(f, n):
+    """(a Peça e a Mão) o que o golpe do legado dele põe no alvo (o Coração, o Selo) entra junto; o legado que não é golpe fica só no peso"""
+    g = next((x for x in f['unicas'] if _b(x) in ('golpe_fera', 'golpe_fenda')), None); q = unica.luta_n(f, g) if g else {}
+    return {**{a: q[a] for a in ('quebra', 'critico_em', 'conta_benta', 'atordoa', 'silencia', 'nao_ergue') if a in q}, **n}
+
+
 def _golpeia(S, f, k, n, als, como=None, w=None):
     """um golpe da arma com o que a única põe nele (dois, quando ela dá dois), quem mais ela pega no mesmo movimento, e o que ela deixa em quem a fez"""
     w = w or L.arma_de(S, f); e = als[0]; gs = n.get('golpes', 1) if k in ('duas_na_corda', 'mao_dono') else 1; pegou = []; livre = ''
@@ -1460,6 +1466,7 @@ def _golpeia(S, f, k, n, als, como=None, w=None):
     m = n if k not in ('duas_na_corda', 'mao_dono') else _sem(n, 'golpes')
     if 'conta' in n and k in ('acerto_de_contas', 'no_mesmo_corte'): q = e.get('uni_deu', 0) if k == 'acerto_de_contas' else len(e['filetes']) + bool(e['sangra']); m = _por_conta(m, q); L.diz(S, f"    {n['conta']}: {q}"); e.update(uni_deu=0) if k == 'acerto_de_contas' else None
     if k == 'golpe_mestre' and n.get('por_tema'): m = _tema(f, m)
+    if k == 'peca_mao': m = _legado(f, m)
     if k == 'rente_a_orelha' and n.get('troca_livre'): _troca_lugar(S, f, e)
     for i in range(gs):
         g = als[i % len(als)]
@@ -1560,7 +1567,10 @@ def _seus(S, f, k, n, als):
         if 'folego_cada' in n and n['folego_cada']:
             if f['fol'] < n['folego_cada']: break
             f['fol'] -= n['folego_cada']
-        _nos_seus(S, f, g, k, n)
+        caido = k == 'de_pe' and g['chao']; _nos_seus(S, f, g, k, n)
+        if caido and not g['chao'] and n['golpe_livre']:      # (De Pé) quem levanta com a voz dele levanta batendo
+            al = [e for e, p in L.alvos(S, g, L.arma_de(S, g), cerco=False)]
+            if al: _bate(S, g, min(al, key=lambda e: e['pv'] / e['pvmax']), k, {}, n['golpe_livre'], 'levanta batendo')
     return gs
 
 
@@ -1942,10 +1952,10 @@ def _eco(S, f, k, n, quando, alvo=None, como=None, dano=0, w=None, **x):
         if dano >= f['pvmax'] * n['corte_pv']: g = f.setdefault('uni_eco', []); g.append([round(dano / f['pvmax'], 3), (x.get('de') or {}).get('nome')]); f['uni_eco'] = sorted(g, reverse=True)[:n['guarda']]; L.diz(S, f"    {_nm(k)}: a cicatriz de {f['nome']} guarda este golpe")
         return None
     c = f['uni_eco'].pop(0); m = 1 - 0.15 * n['degrau_menos']; _anuncia(S, f, k, [alvo], f' (o golpe de {c[1]})' if c[1] else ''); f['fol'] -= min(f['fol'], n['preco_vezes'] - 1); d = _medio(S, f, alvo)
-    _lanca_eco(S, f, k, alvo, min(1.4, max(0.6, c[0] * f['pvmax'] / max(1, d) * m)))
+    _lanca_eco(S, f, k, alvo, min(1.4, max(0.6, c[0] * f['pvmax'] / max(1, d) * m)), n['acerto'])
 
 
-def _lanca_eco(S, f, k, e, q): _bate(S, f, e, k, dict(dano=q) if q > 1 else {}, min(1, q), _nm(k)) if L.dist(f, e) <= max(1, L.arma_de(S, f)['alcance']) else _raio(S, f, e, q, k)
+def _lanca_eco(S, f, k, e, q, ac=0): _bate(S, f, e, k, dict(acerto=ac, **(dict(dano=q) if q > 1 else {})), min(1, q), _nm(k)) if L.dist(f, e) <= max(1, L.arma_de(S, f)['alcance']) else _raio(S, f, e, q, k)
 
 
 @_pede('eco')
@@ -2196,7 +2206,7 @@ def _venham(S, f, k, n, quando, **x):
     _anuncia(S, f, k); q = 0
     for e in _perto(S, f, n, L.outro(f['lado'])):
         if _testa(S, e, n['teste'], n['cd'], _nm(k), k): _poe(S, e, k, f, n['turnos'], dict(so_bate=1)); q += 1
-    _poe(S, f, k, f, n['turnos'], dict(defesa_por_colado=n['defesa_por_conta'], defesa_teto=n['defesa_teto'], erra_vizinho=n['erra_vizinho'])); L.diz(S, f"    {q} só {'pode' if q == 1 else 'podem'} bater nele; Defesa +{n['defesa_por_conta']} por {n['conta']} (até +{n['defesa_teto']})")
+    _poe(S, f, k, f, n['turnos'], dict(defesa_por_colado=n['defesa_por_conta'], defesa_teto=n['defesa_teto'], reduz=n['reduz'], erra_vizinho=n['erra_vizinho'])); L.diz(S, f"    {q} só {'pode' if q == 1 else 'podem'} bater nele; Defesa +{n['defesa_por_conta']} por {n['conta']} (até +{n['defesa_teto']})")
 
 
 @_faz('montar_bravo')
@@ -2492,6 +2502,9 @@ def _rubro(S, f, k, n, quando, como=None, **x):
 
 
 def rubro(f): u = f.get('uni_rubro'); return u if u and u[3] >= f['turnos_n'] else None
+def sangue_vale(f):
+    """quantos pontos de Mana o robô aceita pagar com o sangue aceso: o que o PV acima de um terço paga"""
+    u = rubro(f); return int(max(0, f['pv'] / f['pvmax'] - 0.34) / (TM.SEM_MANA_PV * u[0])) if u and u[0] else 0
 
 
 @_faz('gotas')
@@ -2501,15 +2514,15 @@ def _gotas(S, f, k, n, quando, alvo=None, e=None, **x):
         if L.dist(f, e) <= n['casas'] and f.get('uni_gotas', 0) < n['guarda'] and f['estado'] == 'pe': f['uni_gotas'] = f.get('uni_gotas', 0) + 1; f['uni_gotas_secam'] = n['seca_dias']; L.diz(S, f"    {_nm(k)}: {f['nome']} guarda uma gota de {e['nome']} ({f['uni_gotas']} no frasco; seca em {n['seca_dias']} dias)")
         return None
     f['uni_gotas'] -= 1; _anuncia(S, f, k, [alvo] if alvo else [])
-    if alvo: _fecha(S, f, n['fecha_filete']); L.diz(S, '    a gota fecha um filete')
-    else: q = n['mana'] * n['paga_rito']; f['mana'] = min(f['mana_max'], f['mana'] + q); L.diz(S, f"    a gota paga o próximo rito (+{q} de Mana: {f['mana']}/{f['mana_max']})")
+    if alvo: g = _cura(S, f, f['pvmax'] * n['cura_pct']); _fecha(S, f, n['fecha_filete']) if _sangrando(f) else None; L.diz(S, f"    a gota volta para o corpo (+{g}: {f['pv']}/{f['pvmax']}){', e fecha um filete' if n['fecha_filete'] else ''}")
+    else: q = n['mana'] * n['paga_rito']; f['mana'] = min(f['mana_max'], f['mana'] + q); f['uni_grau'] = n['grau_mais']; L.diz(S, f"    a gota paga o próximo rito (+{q} de Mana: {f['mana']}/{f['mana_max']}), e ele sai um grau mais forte")
 
 
 @_pede('gotas')
 def _pede_gota(S, f, n, als, casa, como):
     if f.get('uni_gotas', 0) <= 0: return 'não há gota no frasco'
-    if als: return 'a gota só fecha filete da Firmada em diante' if not n['fecha_filete'] else 'não há filete a fechar' if not _sangrando(f) else 'só em si (`fazer gota em si`)' if als[0] is not f else None
-    return None if (f.get('mana_max') or 0) > (f.get('mana') or 0) else 'não falta Mana'
+    if als: return 'só em si (`fazer gota em si`)' if als[0] is not f else 'não há ferida a fechar' if f['pv'] >= f['pvmax'] and not _sangrando(f) else None
+    return None if f.get('mana_max') else 'a gota paga feitiço, e ele não lança'
 
 
 @_faz('acende_tudo')
@@ -3300,7 +3313,7 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'eco': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in sorted(al, key=lambda e: e['pv'])), None),
     'cabeca_parede': lambda S, f, n, es, al, ali, p: _SI if any(_pendurou(S, f, e) for e in es) else None,
     'de_pe': lambda S, f, n, es, al, ali, p: _SI if sum(1 for g in ali if L.dist(f, g) <= n['casas'] and (g['chao'] or g['abalado'] or g.get('acuado'))) >= 1 else None,
-    'golpe_ponte': lambda S, f, n, es, al, ali, p: _SI if p <= 1 and len(es) >= 2 else None,
+    'golpe_ponte': lambda S, f, n, es, al, ali, p: _SI if p <= 4 and not _st(S, f, 'ponte') and sum(1 for e in es if not L.arma_de(S, e)['distancia']) >= 2 else None,
     'golpe_cerco': lambda S, f, n, es, al, ali, p: _SI if len(es) >= 3 and any(L.arma_de(S, e)['distancia'] for e in es) else None,
     'cuspir_brasa': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in es if L.dist(f, e) <= n['linha']), None),
     'barriga_vazia': lambda S, f, n, es, al, ali, p: _SI if f['fol'] < f['folmax'] * 0.35 else None,
@@ -3318,8 +3331,8 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'hora_emprestada': lambda S, f, n, es, al, ali, p: _SI if f['fol'] >= L.arma_de(S, f)['folego'] * 3 and any(e['pv'] < e['pvmax'] * (1 if not n['acoes_depois'] else 0.5) for e in al) else None,
     'palavra_na_boca': lambda S, f, n, es, al, ali, p: ([_melhor(f, es)] if TM.FEITICOS[f['uni_guardada'][0]]['tipo'] in ('dano', 'area', 'poe', 'medo') else [min(ali + [f], key=lambda g: g['pv'] / g['pvmax'])], None, None) if f.get('uni_guardada') and p <= 6 else None,
     'nome_no_caderno': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in sorted(es, key=lambda e: -e['nivel']) if (_gente(e) or 'bicho' in n['vale_para']) and L.dist(f, e) <= 8), None) if not f.get('uni_caderno') else None,
-    'modo_rubro': lambda S, f, n, es, al, ali, p: _SI if p <= 2 and not rubro(f) else None,
-    'gotas': lambda S, f, n, es, al, ali, p: None if f.get('uni_gotas', 0) <= 0 else ([f], None, None) if _sangrando(f) and n['fecha_filete'] else _SI if f.get('mana_max') and f['mana'] < f['mana_max'] * 0.4 else None,
+    'modo_rubro': lambda S, f, n, es, al, ali, p: _SI if (p <= 2 or f.get('feiticos') and p <= 8 and S['r'] >= 2) and not rubro(f) and f['pv'] > f['pvmax'] * 0.4 else None,
+    'gotas': lambda S, f, n, es, al, ali, p: None if f.get('uni_gotas', 0) <= 0 else ([f], None, None) if _sangrando(f) and n['fecha_filete'] or f['pv'] < f['pvmax'] * 0.6 else _SI if f.get('feiticos') and S['r'] >= 2 and p <= 8 and not f.get('uni_grau') or f.get('mana_max') and f['mana'] < f['mana_max'] * 0.4 else None,
     'acende_tudo': lambda S, f, n, es, al, ali, p: _SI if sum(len(g.get('encantos') or ()) for g in ali + [f] if L.dist(f, g) <= n['casas']) >= 1 and p <= 5 else None,
     'bolso_falso': lambda S, f, n, es, al, ali, p: _SI if f['pv'] < f['pvmax'] * 0.5 and (f.get('carga') or f.get('elixires')) and _que_frasco(f, None, True) else None,
     'nome_fica': lambda S, f, n, es, al, ali, p: _SI if f['sem_arma'] else None,
