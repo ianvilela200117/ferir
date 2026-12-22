@@ -119,11 +119,14 @@ def hab(k):
     luta = par['dominio'] == 'luta'; rm = REMATES[z]['luta' if luta else 'fora']; sobe = TRIO['numeros']; o = dict(par, chave=k, base=b, raridade='Épica', nome=_nome_do_trio(par, z))
     for q in ('numeros', 'luta_numeros'):
         if par.get(q): o[q] = {g: dict(par[q].get(sobe[g][0]) or {}) for g in GRAUS}
+    if luta and b not in TRIO['so_o_remate'] and par['numeros']['recebida'].get('por') == 'luta' and 'usos' in par['numeros']['recebida']:       # (o caminho a mais dá mais um uso: sem ele, a Épica do trio valia na luta o que vale a Rara do par)
+        for g in GRAUS: o['numeros'][g]['usos'] += TRIO['usos_mais']
+        o['limite'] = f"{_um_antes(o['limite'])}; e {TRIO['usos_mais']} a mais, a do terceiro caminho"
     solto = 'numeros' if luta else 'luta_numeros'
     o['numeros']['plena']['remate_solto'] = 1
     o['remate'] = dict(caminho=z, palavra=REMATES[z]['palavras'][0], faz=rm['faz'], gancho=rm.get('gancho'), numeros={g: dict((rm['numeros'] or {}).get(sobe[g][1]) or {}) for g in GRAUS})
     for q in ('preco', 'limite', 'faz', 'luta_extra'):
-        if o.get(q): o[q] = _um_antes(o[q])
+        if o.get(q) and o[q] == par.get(q): o[q] = _um_antes(o[q])
     o['faz'] = o['faz'].rstrip() + (' E, se pegou: ' if luta else ' E, com ela feita: ') + rm['faz'].rstrip('.') + '.'
     o.pop('nome_trio', None); o.pop('classe', None); o.pop('nome_classe', None); _TRIO[k] = o
     return o

@@ -1242,6 +1242,9 @@ def encanto(S, f, e):
 def grau_mais(S, f, k, fonte=None):
     """quantos graus acima sai o feitiço k: a peça que se acende (Acende Tudo), o sangue aceso (Modo Rubro, até o grau do teto dela) (magia.resolve)"""
     q = f.pop('uni_grau', 0) or 0; u = rubro(f) if fonte is None else None
+    if 'uni_da_gota' in f:       # (a Conjuração da gota vale para o rito que ela pagou, e sai no seguinte)
+        f['uni_da_gota'] -= 1
+        if f['uni_da_gota'] < 0: f.pop('uni_da_gota'); f.pop('uni_conj', None)
     return q + (u[1] if u and T.FEITICOS[k]['grau'] < u[2] else 0)
 
 
@@ -2530,7 +2533,7 @@ def _gotas(S, f, k, n, quando, alvo=None, e=None, **x):
         return None
     f['uni_gotas'] -= 1; _anuncia(S, f, k, [alvo] if alvo else [])
     if alvo: g = _cura(S, f, f['pvmax'] * n['cura_pct']); _fecha(S, f, n['fecha_filete']) if _sangrando(f) else None; L.diz(S, f"    a gota volta para o corpo (+{g}: {f['pv']}/{f['pvmax']}){', e fecha um filete' if n['fecha_filete'] else ''}")
-    else: q = n['mana'] * n['paga_rito']; f['mana'] = min(f['mana_max'], f['mana'] + q); f['uni_grau'] = n['grau_mais']; f['_uni_mais'] = f.get('_uni_mais', 0) + n['acoes_mais']; L.diz(S, f"    a gota paga o próximo rito (+{q} de Mana: {f['mana']}/{f['mana_max']}): sai um grau mais forte, e sem gastar a ação")
+    else: q = n['mana'] * n['paga_rito']; f['mana'] = min(f['mana_max'], f['mana'] + q); f['uni_grau'] = n['grau_mais']; f['uni_conj'] = n['conjuracao']; f['uni_da_gota'] = 1; f['_uni_mais'] = f.get('_uni_mais', 0) + n['acoes_mais']; L.diz(S, f"    a gota paga o próximo rito (+{q} de Mana: {f['mana']}/{f['mana_max']}): sai um grau mais forte, com +{n['conjuracao']} na Conjuração, e sem gastar a ação")
 
 
 @_pede('gotas')
