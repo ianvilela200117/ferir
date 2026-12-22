@@ -613,6 +613,13 @@ def cu10(n):
                 else: recusou += 1
             except SystemExit as e: recusou += 1; _bolso(c) == antes or ruins.append(f'{k}: a recusa mudou a pessoa')
             except Exception as e: ruins.append(f'{k}, sem ela: {type(e).__name__} {str(e)[:90]}')
+    with rascunho():                                        # as ligas que viraram regra: a Plena paga metade da Mana em cansaço, e não gasta o bloco; a Recebida, não
+        def bolso(g):
+            c = _Cena('ler_o_bolso', g); p = c.p; c.poe(['pessoa', c.eu, 'mana', 'poe', 1]); a = c.p['corpo']['cansaco']
+            try: c.manda('fala', f'le {c.q}'); return int(c.estado.mana(c.p)), c.p['corpo']['cansaco'] - a
+            except SystemExit: return None
+        def bloco(g): c = _Cena('chave_um_dente', g, 'masmorra'); C['chave_um_dente'][1](c); a = c.estado.agora(c.E); C['chave_um_dente'][2](c); return c.estado.agora(c.E) - a
+        L = (bolso(0), bolso(2), bloco(0), bloco(2)); L == (None, (0, 1), 1, 0) or ruins.append(f'as ligas: {L}')
     return [('CU10 AS ORDENS DA GENTE: cada única de fala, preço, cura, manha, estudo e magia funciona pela ordem dela, nos três degraus, sem fazer prata; e recusa quem não a tem sem mudar nada', f'{feitas} de {len(ks)} em {len(graus)} degraus; {recusou} recusas limpas' + (f"; RUINS {len(ruins)}: {' · '.join(ruins[:6])}" if ruins else ''), not ruins)]
 
 

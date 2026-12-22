@@ -3286,6 +3286,18 @@ def _v_caderno(E, pid, p):
 
 
 
+# ==================== AS LIGAS DO OFÍCIO (as que viraram regra das únicas do par; "ligas" do cruzadas.json) ====================
+unica.faz('liga:mana_mao', onde='fora')(_mana)                                   # a troca de moeda: na Plena, metade da Mana sai em cansaço (paga_em_cansaco)
+unica.faz('liga:atalho', onde='fora')(_blocos)                                   # o bloco a menos: a única que na Plena não traz `blocos` não gasta tempo
+unica.faz('liga:obra_cruzada', onde='fora')(unica.preco)                         # a matéria cruzada: o preço é o que o outro ofício produz (materia_custa)
+@unica.faz('liga:rito_oficio', onde='fora')
+def _rito_oficio():
+    """uma única por par de ofício com tradição, no lugar da frase só: as que ainda não têm quem as faça (vazio: a liga está inteira)"""
+    import tabelas_unicas as U
+    O_, T_ = set(U.GESTOS) - {'fio', 'haste', 'peso', 'tiro'}, {'arcano', 'fé', 'verde', 'pacto'}
+    return [k for k, h in U.HABS.items() if h['classe'].startswith('X:') and (y := h['classe'][2:].split('+')) and len(y) == 2 and (set(y) & T_) and not set(y) - T_ - O_ and h['quando'] != 'passiva' and not unica.feita(k)]
+
+
 # ==================== O SCRIPT E A PALAVRA ====================
 # {script: {palavra: (a única ou a função, os nomes do que vem depois dela)}}: `encanto.py giz i0007 brasa` chama o risco_giz com peca='i0007', que='brasa'. As opções (com=, para=...) passam como vieram.
 COMANDOS = {
