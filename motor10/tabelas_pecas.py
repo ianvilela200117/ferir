@@ -23,11 +23,11 @@ TEMAS = {
     'silencio':  dict(nomes=('do Silêncio',), efeitos=('atar', 'aturdir', 'refletora', 'firmeza', 'robusta', 'foco_certeiro')),
 }
 LENDA_DESDE = 5                     # da Lendária para cima, o poder de lenda (4.7)
-SEM_FERREIRO = 4                    # (a obra do rival sem ferreiro na capital: a mão de quem não é do ofício, somada à matéria e ao núcleo)
+SEM_FERREIRO = 40                   # (a obra do rival sem ferreiro na capital: gente de 50 em tudo (5 em cada um dos oito lugares das quatro partes), sem mão nem ferramenta; somam-se a matéria e o núcleo)
 # A OFICINA DO FERREIRO DO MUNDO (a decisão do Mestre sobre a D1: o mestre de uma capital não trabalha sem ferramenta). Pela mão de quem forja (a mínima: Mestre 6, Treinado 4,
 # Iniciante 2; o Leigo, nada): o martelo e a tenaz da categoria do nível da oficina do lugar + `ferramenta` (a grande forja da capital, 3: o Mestre com as Épicas), e
 # `preparos` dos quatro (receita, ajudante, fogo, bigorna) valendo até essa categoria. Só na conta da obra do rival e do ferreiro (pecas.obra): nenhum item nem prata no save;
-# o jogador usa as dele. Medido (MU3, 2.000 obras): o mestre da capital leva o núcleo Épico ao Épico em 30 a 50% (a meta do Mestre; sem a oficina, 3%).
+# o jogador usa as dele. Medido (MU3, 2.000 obras; o Dia 310, a obra de quatro partes): o mestre da capital leva o núcleo Épico ao Épico em 25 a 45% (a meta do Mestre do mundo; medido 27%; sem a oficina, 3%).
 OFICINA_MUNDO = {6: dict(ferramenta=0, preparos=4), 4: dict(ferramenta=-1, preparos=2), 2: dict(ferramenta=-2, preparos=0)}
 HISTORIA_DESDE = 3                  # as peças altas da história: da Épica para cima
 

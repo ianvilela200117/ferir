@@ -167,10 +167,10 @@ def jurados(E, pid):
 
 # ---------- A OBRA DO MUNDO PELA LEI (4.7: o rival que forja, o ferreiro do mundo) ----------
 def _d20x(r):
-    """um d20 que rola de novo no 20 e soma: (a soma, a face de partida, quantos 20)"""
+    """um d20 do dado do mundo que rola de novo no 20 e soma: a cadeia rolada"""
     fs = [r.randint(1, 20)]
     while fs[-1] == 20 and len(fs) < 5: fs.append(r.randint(1, 20))
-    return sum(fs), fs[0], sum(1 for x in fs if x == 20)
+    return fs
 
 
 def oficina_do_mundo(E, pid, lid):
@@ -187,7 +187,7 @@ def oficina_do_mundo(E, pid, lid):
 
 def obra(E, ferr, cat, lid, r, teto=None):
     """a obra de quem não é o jogador, pela LEI DO VALOR com a faixa (o mesmo _resolve e a mesma conta_efeitos da forja): a soma de quem forja (oficio.valor, na bancada do lugar,
-    com a matéria e o núcleo da obra), 2d20 explosivos do dado do mundo (r), o teto pela mão dele. Devolve {cat: a categoria que sai (None: perde), livres, cheios, teto, soma, como}"""
+    com a matéria e o núcleo da obra), os mesmos QUATRO dados, do dado do mundo (r), com o acaso e sem capricho; o teto pela mão dele. Devolve {cat: a categoria que sai (None: perde), livres, cheios, teto, soma, como}"""
     import oficio
     if ferr in E['gente']:                                  # a conta da Lei do Valor de quem forja (oficio.valor: a mão, a bancada do lugar, a matéria e o núcleo, as ferramentas; o teto pela mão)
         c = oficio.valor(E, ferr, cat, 'forja', lid); soma = c['soma']; fc = c.get('ferramenta_cat'); fc = -1 if fc is None else fc; tt = c['teto']
@@ -196,12 +196,13 @@ def obra(E, ferr, cat, lid, r, teto=None):
             if o:
                 soma += max(0, o['martelo'] - c['martelo']) + max(0, o['tenaz'] - c['tenaz']) + (max(0, o['preparo'] - c['preparo']) if o['cat'] >= cat else 0)
                 fc = max(fc, o['cat']); tt = TO.teto(cat, c['maestria'], fc)
-    else:                                                   # ninguém forja ali: a mão de Aprendiz, a matéria e o núcleo
+    else:                                                   # ninguém com nome forja ali: gente de 50 em tudo, sem mão nem ferramenta, a matéria e o núcleo
         soma = TP.SEM_FERREIRO + TO.VALOR_MATERIA[min(cat, len(TO.VALOR_MATERIA) - 1)] + TO.VALOR_NUCLEO.get(cat, 0); fc = -1; tt = cat
-    (va, a0, na), (vb, b0, nb) = _d20x(r), _d20x(r)
-    x = oficio._resolve(va + vb + soma, a0, b0, tt if teto is None else min(teto, tt), fc)[0][1]
-    ce = oficio.conta_efeitos(x, na + nb)
-    return dict(cat=x['cat'], livres=ce['livres'], cheios=min(ce['cheios'], ce['livres']), teto=ce['teto'], soma=va + vb + soma, como=x['como'], tosca=x['tosca'])
+    ds = [(q, _d20x(r)) for q in TO.PARTES + (TO.QUARTOS[0],)]; total = soma + sum(sum(d) for _, d in ds)
+    uns, vintes, _, n20 = oficio.le_dados(ds)
+    x = oficio._resolve(total, uns, vintes, tt if teto is None else min(teto, tt), fc)
+    ce = oficio.conta_efeitos(x, n20)
+    return dict(cat=x['cat'], livres=ce['livres'], cheios=min(ce['cheios'], ce['livres']), teto=ce['teto'], soma=total, como=x['como'], tosca=x['tosca'])
 
 
 # ---------- olhar ----------

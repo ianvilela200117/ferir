@@ -426,7 +426,7 @@ def hb10(n):
     cada uma dentro do teto de feitio da força do grau (fraco 0,15 · normal 0,30 · forte 0,60), na média dos cinco ferreiros (a régua da FJ7)"""
     import oficio, tabelas_oficio as O, provas_oficio as PO
     dif = 0.0; casos = 0
-    for soma in range(-10, 201, 3):
+    for soma in range(20, 341, 5):
         for teto in range(0, 6):
             ref = oficio.dist_valor(soma, teto)
             for pr, tp in ((5, 0), (3, 3), (5, 3), (2, 1)):

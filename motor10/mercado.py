@@ -11,17 +11,17 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
   AS PEÇAS DA LOJA são itens do Livro de Itens com "onde" no lugar, sem dono e que não estão SOLTOS (caídos no chão), até o Épico. Valem o preço da categoria
     (30 a Comum, vezes 6 por categoria: é o da espada. A ARMA VALE PELA MATÉRIA QUE LEVA: a adaga, de 1 de metal, um terço; o montante, de 5, cinco terços.
     A armadura, na proporção do que cobre: o elmo vale um quarto) menos o conserto que pedem (2% por ponto gasto); quebrada, a sucata (10%); sob medida, uma categoria abaixo.
-    A loja pede o valor; PELAS PEÇAS PAGA MENOS QUE PELOS BENS: 40% do valor, e 5 pontos a mais por grau de comércio de quem vende (até 60%);
+    A loja pede o valor; PELAS PEÇAS PAGA MENOS QUE PELOS BENS: UM TERÇO do valor, e 5 pontos a mais por grau de comércio de quem vende (até 53,3%);
     e 20% a menos por cada peça igual (tipo, família ou material, categoria) que já tem na prateleira.
     A LOJA FARTA CONTA A PRATELEIRA INTEIRA DA CATEGORIA: cada lugar guarda o alvo de peças por categoria (lugar.alvo_pecas: o que o gerador pôs na prateleira ao abrir
     a loja), e a loja paga também 20% a menos por cada peça da mesma categoria que a prateleira tem acima desse alvo. Quem compra da prateleira abre espaço de novo.
     A peça que está EM USO não se vende: guarda-se antes (`ato.py tirar ITEM`).
   A MAGIA NO MERCADO (etapa da magia): as POÇÕES do Comum ao Raro são bens como os outros ("cura:0", "antídoto:1"), com preço pelo estoque e o povo que gasta;
     a peçonha (matéria) e a água benta também. O VENENO DE LÂMINA a loja não negocia: é crime nas vilas (quem vende é a bruxa). O "vender tudo" não leva as poções
-    nem a água benta (são de usar: venda pelo nome). O FOCO, o AMULETO e o ESCRITO a loja negocia como peça (40% do valor, mais a mão de comércio; a loja farta conta
+    nem a água benta (são de usar: venda pelo nome). O FOCO, o AMULETO e o ESCRITO a loja negocia como peça (um terço do valor, mais a mão de comércio; a loja farta conta
     junto com as armas da mesma categoria). O elixir (a poção do Épico para cima) não tem loja. A parte da magia de um mercado abre-se à parte (`mercado.py magia`).
   A DESCIDA NO MERCADO (etapa 4b): a TOCHA é bem como os outros (1 de prata de base; o povo a gasta), e a GAZUA a loja negocia como peça (vale pela matéria, a da adaga:
-    Comum 10; paga-se 40%, mais a mão de comércio). A CHAVE a loja não compra nem vende. A parte da masmorra de um mercado abre-se à parte (`mercado.py masmorra`):
+    Comum 10; paga-se um terço, mais a mão de comércio). A CHAVE a loja não compra nem vende. A parte da masmorra de um mercado abre-se à parte (`mercado.py masmorra`):
     a tocha no alvo, com a produção no consumo, e a gazua na prateleira. O "vender tudo" não leva a tocha (é de usar: venda pelo nome).
   A VIRADA DO DIA, em cada lugar com povo: o lugar produz (tudo acompanha o preço: falta, produz mais; sobra, menos; e a colheita, além disso, segue a estação)
     e o povo consome. A prata não mexe.
@@ -338,7 +338,7 @@ def sobra(E, lid, it):
 
 
 def paga_peca(E, pid, it, lid=None, vista=False):
-    """o que a loja paga por esta peça a esta pessoa: a parte dela no valor (tabelas_mercado.PAGA_PECA: 40%, mais a mão de comércio), 20% a menos por cada peça igual que a prateleira já tem,
+    """o que a loja paga por esta peça a esta pessoa: a parte dela no valor (tabelas_mercado.PAGA_PECA: um terço, mais a mão de comércio), 20% a menos por cada peça igual que a prateleira já tem,
     e 20% a menos por cada peça da mesma categoria que a prateleira tem acima do alvo do lugar"""
     p = E['gente'][pid]; lid = lid or p['lugar']; ca = carisma(E, pid)       # (a etapa dos atributos) o Carisma de quem vende a peça: até 10% a mais (a prata sai da loja)
     return math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)) * (1 + ca), 6)) if ca else math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)), 6))
@@ -399,7 +399,7 @@ def preco_peca_de(E, pid, it, vista=False, passos=0):
     return max(1, math.ceil(round(valor(it) * (1 - rg + lg), 6))) if lg or rg else preco_peca(it)
 
 
-def _pct(x): return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else _n(x * 100, 1) + '%'      # (a conferência do Dia 59) 40% · 37,5%
+def _pct(x): return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else _n(x * 100, 1) + '%'      # (a conferência do Dia 59) 60% · 33,3%
 def parte_peca_vista(p): return parte_peca(p, vista=True) - _liga(p, vista=True)      # (a conferência do Dia 59) a parte das peças que a mesa mostra: com o fardo do Olho de Liga já mostrado
 
 

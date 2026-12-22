@@ -1,13 +1,13 @@
 """tabelas_atributos.py — MOTOR 10, A ETAPA DOS ATRIBUTOS: TODOS os números dos doze atributos (o contrato: projeto/etapa_atributos/DESENHO.md; as regras: o capítulo dos atributos).
 
 OS DOZE, em quatro grupos: os seis de antes (Força, Agilidade, Vigor, Vontade, Percepção, Afinidade), na ordem de antes, e os seis novos (Inteligência, Sabedoria, Carisma, Astúcia,
-  Empatia, Sorte). O bônus é o atributo ÷ 10, como sempre. Os novos NÃO entram na luta, na Lei do Valor, no PV, no fôlego, na iniciativa, na firmeza nem no preço de tabela.
+  Empatia, Sorte). O bônus é o atributo ÷ 10, como sempre. Os novos NÃO entram na luta, no PV, no fôlego, na iniciativa, na firmeza nem no preço de tabela.
 AS PORTAS NOVAS: onde um atributo novo entra. "Soma por cima" é um termo a mais, (atributo − 50) ÷ 10 para baixo, de −2 a +5: com 50, o número é o de hoje.
 O MUNDO DOS DOZE: a regra nova vale no save que passou pela entrada (`atributos.py entrada`; o marco mundo.oculto['entrada/atributos']) e no mundo que o gera.py faz desde já.
   No save de antes (e na vila de teste que os bancos copiam), tudo segue como hoje: os seis novos se leem 50, o ponto do nível vai ao par, ninguém ganha uso.
 O CAMINHO LARGO: o ponto do nível vai a um dos TRÊS atributos do caminho do feito que fechou o nível (dentro da metade e do teto 100).
 O USO: cada atributo tem um treino (treino_at.X); quem faz, treina; o ponto vem quando o treino chega ao CUSTO do valor de agora, que dobra a cada 10.
-  O uso mora à parte (marca.uso), como a subida (marca.postos): a Lei do Valor não vê nenhum dos dois.
+  O uso mora à parte (marca.uso), como a subida (marca.postos); os dois contam onde o atributo conta (na obra da forja e do couro também: tabelas_oficio.PARTE_ATRIBUTOS).
 Mudar os atributos é mudar esta página e rodar `provas_atributos.py` (o `provas_mundo.py` também o roda).
 """
 import math
