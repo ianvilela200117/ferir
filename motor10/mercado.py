@@ -103,7 +103,7 @@ def _vendeu(E, pid, ja=()):
 
 def parte_de(E, pid, vista=False):
     """a fração do preço que a loja paga a esta pessoa pelos bens, com o vício da primeira venda (no teto de hoje)"""
-    p = E['gente'][pid]; pv = _primeira(E, pid) + __import__('unica_gente').parte(E, pid)      # (a etapa 310, a parte 10) as únicas
+    p = E['gente'][pid]; import unica_gente; pv = _primeira(E, pid) + unica_gente.parte(E, pid) - unica_gente.balcao(E, pid)      # (a etapa 310, a parte 10) as únicas
     return min(C.parte(8), parte(p, vista) + pv) if pv else parte(p, vista)
 
 
@@ -132,7 +132,7 @@ def compra_vezes(E, pid):
     import arvore                                           # (a build) o desconto dos nós (o Olho de Compra...), até 10% abaixo do preço do dia
     v = C.COMPRA if m >= C.COMPRA - 1 else 1 + m
     import povos                                            # (o Dia 310) a loja cobra mais do meio-orc
-    return max(0.9, v - max(arvore.mod(E['gente'][pid], 'compra'), __import__('unica_gente').compra(E, pid))) + povos.mod(E['gente'][pid], 'preco')
+    return max(0.9, v - max(arvore.mod(E['gente'][pid], 'compra'), __import__('unica_gente').compra(E, pid))) + povos.mod(E['gente'][pid], 'preco') + __import__('unica_gente').balcao(E, pid)      # (a parte 10) o mercador que tem a sua única puxa o balcão
 
 
 def _passos(E, pid, alvo):

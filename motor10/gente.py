@@ -237,7 +237,7 @@ def _q_serve(E, pid, p, rs):
 
 
 def _q_lucra(E, pid, p, rs):
-    lid = p['lugar']; _ap(E, pid, _paga(E, lid, pid, rs.randint(2, 6)), f"{p['nome']} fecha os negócios da semana")
+    lid = p['lugar']; _ap(E, pid, _paga(E, lid, pid, rs.randint(2, 6) + __import__('unica_gente').lucra(E, pid)), f"{p['nome']} fecha os negócios da semana")
 
 
 def _q_colhe(E, pid, p, rs):
@@ -288,7 +288,7 @@ def _q_furta(E, pid, p, rs):
     lid = p['lugar']; alvos = [k for k in _vivos_nomeados(E) if k != pid and E['gente'][k]['lugar'] == lid and E['gente'][k]['moedas'] > 20]
     if not alvos: return
     v = rs.choice(alvos); q = min(40, int(E['gente'][v]['moedas'] * rs.uniform(0.1, 0.3)))
-    if rs.random() < R.FURTO[1]: _ap(E, pid, lembra(E, v, pid, 'tentou me roubar e a guarda pegou', -3), f"{p['nome']} tenta furtar {E['gente'][v]['nome']}, e a guarda pega")
+    if rs.random() < R.FURTO[1] * __import__('unica_gente').escapa(E, pid): _ap(E, pid, lembra(E, v, pid, 'tentou me roubar e a guarda pegou', -3), f"{p['nome']} tenta furtar {E['gente'][v]['nome']}, e a guarda pega")
     else: _ap(E, pid, [['pessoa', v, 'moedas', 'soma', -q], ['pessoa', pid, 'moedas', 'soma', q]], f"alguém furta {q} de prata de {E['gente'][v]['nome']}")
 
 

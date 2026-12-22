@@ -151,10 +151,10 @@ def vizinhos(E, pid, bem):
     """(mercado.diz_preco) o Preço do Outro Lado: quanto o bem vale hoje nos lugares vizinhos, dos mais perto aos mais longe"""
     import mercado
     p = _p(E, pid); k = unica.mod(E, p, 'preco_vizinho')
-    if not k: return ''
+    if not k: return balcao_diz(E, pid)
     d = [(x, l) for x, l in _perto(E, p['lugar']) if mercado.tem_mercado(E, l)]
     L = [f"{E['lugares'][l]['nome']} {mercado._n(mercado.preco(E, l, bem))} (tem {mercado._m(E['lugares'][l]['estoque'].get(bem, 0))})" for x, l in d[:int(k)]]
-    return f"\n  do outro lado (o Preço do Outro Lado): {', '.join(L)}" if L else ''
+    return balcao_diz(E, pid) + (f"\n  do outro lado (o Preço do Outro Lado): {', '.join(L)}" if L else '')
 
 
 def _perto(E, lid):
@@ -349,7 +349,7 @@ def manha(E, p, teste, **x):
 
 # ---------- A CURA, O SONO E O REPOUSO (corpo.py, ato.py, alquimia.beber, magia_mundo.tratar) ----------
 def dias_ferida(p, f, dias): return max(1, dias * (unica.mod(None, p, 'ferida_leve', f=f) or 1)) if not f.get('grave') else dias      # os dias de repouso que esta ferida pede
-def trata(E, pid, q): return unica.mod(E, _p(E, pid), 'repouso', em=q) + (TRATA.get('dias') or 0)      # os dias de repouso a mais do tratamento
+def trata(E, pid, q): return unica.mod(E, _p(E, pid), 'repouso', em=q) + (TRATA.get('dias') or 0) + cura_dele(E, pid)      # os dias de repouso a mais do tratamento
 
 
 def doses(E, pid, q): return int(unica.mod(E, _p(E, pid), 'doses_dia', em=q))      # a dose a mais que o corpo aguenta de quem a preparou
@@ -1088,7 +1088,7 @@ def descansa_vela(E, pid, blocos=2, **x):
 FEBRE = dict(contra=26, bloco=1, mao=2, pega=22)      # tratar a febre: 2d20 + a Sabedoria (ou a Afinidade) + a mão de cura contra o número; a mão de Treinado; `pega`: o Vigor de quem entra na casa marcada
 def febre(E, q, dano):
     """(peso.verbo 'adoece') o que a febre tira de `q`: menos, de quem tem alguém ao pé da cama; e ele fica doente (a marca). Devolve (o dano, os efeitos)"""
-    m = _u(_p(E, q), 'doente') or {}; v = int(dano * (1 - m['resiste'])) if m.get('resiste') and _dia(E) - m.get('cuidado', -99) <= 7 else dano
+    m = _u(_p(E, q), 'doente') or {}; dano = int(dano * (1 - poupa(E, _p(E, q)['lugar']))); v = int(dano * (1 - m['resiste'])) if m.get('resiste') and _dia(E) - m.get('cuidado', -99) <= 7 else dano
     return v, [_poe(q, 'doente', dict(desde=_dia(E), dano=v))]
 
 
@@ -3056,6 +3056,55 @@ def verdade(E, pid, alvo=None, pergunta=None, **x):
     r = [dict(z, q=z['q'] - 1) if z is y else z for z in L_]; r = [z for z in r if z['q'] > 0 or z.get('id')]
     estado.aplica(E, 'fala', [_poe(pid, 'soltos', dict(L=r) if r else None)], onde=estado.onde(E, pid), quem=[pid] + ([y['id']] if y.get('id') else []), texto=f"{y['nome']} paga a {p['nome']} a verdade que devia")
     return f"{y['nome']}, que foi para casa vivo no Dia {y['dia']}, ouve: \"{pergunta}\"\n" + _verdades(E, pid, 'Vai e Conta', 1, y['nome'])
+
+
+# ==================== A GENTE DO MUNDO USA AS SUAS ====================
+# Quem não é o personagem não escolhe ordem: a única dele vale onde o motor faz a conta por ele, com uma régua só, pelo degrau (Recebida, Firmada, Plena). O curandeiro cura melhor, o mercador puxa o balcão
+# para o lado dele, o ladrão escapa da guarda. As passivas valem para todos, no mesmo ponto da conta (unica.mod). Nada disto rola dado novo nem faz prata: só entorta a conta que já se fazia.
+DO_MUNDO = dict(cura=(0.5, 1, 1.5), febre=(0.1, 0.15, 0.2), balcao=(0.01, 0.015, 0.02), escapa=(0.25, 0.5, 0.75), lucra=(1, 2, 3))      # dias de repouso a mais · a febre que não pega · os pontos do balcão · da chance de a guarda pegar · a prata da semana (a do lugar)
+
+
+def dele(E, pid, dom):
+    """(a habilidade, o degrau) da única de `dom` que a pessoa do mundo usa sozinha, a mais firme; None: não tem, ou é o personagem (que dá a ordem)"""
+    p = E['gente'].get(pid) or {}
+    if p.get('jogador') or not _classe(p) or p.get('estado') != 'vivo': return None
+    return max(((h, g) for h, g, n, nl in unica.de(p, E) if h['dominio'] == dom and h['quando'] != 'passiva'), key=lambda y: y[1], default=None)
+
+
+def _regua(E, pid, dom, w): x = dele(E, pid, dom); return DO_MUNDO[w][min(2, x[1])] if x else 0
+
+
+def balcao(E, pid, lid=None):
+    """(mercado.compra_vezes, parte_de) os pontos que o mercador do lugar puxa para o lado dele, na compra e na venda de bens (a peça segue pelos 40% dela)"""
+    lid = lid or (E['gente'].get(pid) or {}).get('lugar'); m = _mercador(E, lid) if (E['gente'].get(pid) or {}).get('jogador') else None
+    return _regua(E, m, 'preço', 'balcao') if m and m != pid else 0
+
+
+def _nome_dela(E, q, dom, senao=''):
+    """o nome da única só vai à mesa de quem o personagem conhece (e nunca o da classe Secreta)"""
+    import gente
+    return f" ({dele(E, q, dom)[0]['nome']})" if gente._conhecido(E, _p(E, q)) and gente.unica_vista(_p(E, q), E, True) else senao
+
+
+def balcao_diz(E, pid):
+    v = balcao(E, pid); m = v and _mercador(E, _p(E, pid)['lugar']); return f"\n  no balcão está {_nm(E, m)}{_nome_dela(E, m, 'preço')}: puxa {_virg(100 * v)} {'ponto' if v <= 0.01 else 'pontos'} do preço para o lado dele, na compra e na venda de bens" if v else ''
+
+
+def escapa(E, pid): return 1 - _regua(E, pid, 'manha', 'escapa')      # (gente._q_furta) quantas vezes a chance de a guarda pegar o ladrão
+
+
+def lucra(E, pid): return _regua(E, pid, 'preço', 'lucra')      # (gente._q_lucra) a prata a mais da semana do mercador: sai do lugar
+
+
+def cura_dele(E, pid): return _regua(E, pid, 'cura', 'cura')      # (magia_mundo.tratar) os dias de repouso a mais
+
+
+def cura_diz(E, pid): v = cura_dele(E, pid); return f" ({_virg(v)} a mais pela mão de quem trata)" + _nome_dela(E, pid, 'cura') if v else ''
+
+
+def poupa(E, lid):
+    """(febre) quanto da febre o curandeiro do lugar segura: a mão mais firme que houver ali"""
+    return max((_regua(E, q, 'cura', 'febre') for q, p in E['gente'].items() if p.get('estado') == 'vivo' and p.get('lugar') == lid and _classe(p)), default=0)
 
 
 
