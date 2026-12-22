@@ -52,7 +52,7 @@ CENA = {
     'cancela': dict(inicio='longe', deles=['espada']), 'espera_javali': dict(inicio='longe', deles=['espada']), 'ponta_rubra': dict(inicio='longe', deles=['espada']), 'pedagio_sangue': dict(inicio='longe', deles=['espada']),
     'ps_haste_distancia': dict(inicio='longe', deles=['espada']), 'virote_guardado': dict(inicio='longe', deles=['espada']), 'tiro_de_aviso': dict(inicio='longe', deles=['espada']), 'correia_no_pulso': dict(inicio='longe', deles=['espada']),
     'lanca_sem_volta': dict(eu='lança:espada', inicio='longe', deles=['espada']), 'estacas_na_lama': dict(inicio='longe', deles=['espada']), 'passo_raio': dict(inicio='longe', deles=['arco']), 'divida_dois_passos': dict(inicio='longe', deles=['espada']),
-    'duas_na_corda': TRES, 'linha_no_chao': TRES, 'limo_na_pedra': TRES, 'ps_tiro_olho': TRES, 'corpo_frente': TRES, 'por_cima_de_mim': TRES, 'quem_tocar_nele': TRES, 'ponta_e_conto': TRES, 'cerca_viva': TRES,
+    'linha_tripa': TRES, 'hoje_nao': TRES, 'vai_conta': TRES, 'duas_na_corda': TRES, 'linha_no_chao': TRES, 'limo_na_pedra': TRES, 'ps_tiro_olho': TRES, 'corpo_frente': TRES, 'por_cima_de_mim': TRES, 'quem_tocar_nele': TRES, 'ponta_e_conto': TRES, 'cerca_viva': TRES,
     'recarga_muralha': TRES, 'palavra_na_boca': dict(guardada='seta'), 'palavra_engolida': dict(deles=['mago:arcano']), 'frasco_atirado': dict(TRES, carga=1), 'ponto_mole': dict(meus=['espada', 'arco'], deles=['bicho:grifo'], cat=3),
     'o_posto': dict(TRES, posto=1), 'runa_volta': dict(eu='espada', encantos=['lança-de-fogo']), 'acende_tudo': dict(TRES, eu='espada', encantos=['raio', 'lança-de-fogo', 'seta'], encantos_deles=['raio', 'lança-de-fogo', 'seta']),
     'no_mesmo_corte': dict(sangra=1), 'faro_sangue': dict(sangra=1), 'capim_alto': dict(deles=['arco']), 'corta_corda': dict(deles=['arco']), 'escudo_alto': dict(TRES, deles=['arco', 'arco', 'arco', 'mago:arcano']), 'mao_feitico': dict(deles=['mago:arcano']), 'raio_na_vara': dict(TRES, deles=['espada', 'mago:arcano', 'mago:arcano']),
@@ -199,7 +199,7 @@ def guarda(n, q='luta'):
     open(MEDIDA, 'w', encoding='utf-8').write('{\n' + ',\n'.join(f'{json.dumps(k, ensure_ascii=False)}: {json.dumps(G[k])}' for k in sorted(G)) + '\n}\n')
 
 
-SO_TETO = {'golpe_mestre': 'o Legatário, só com as habilidades e as passivas, já entra em +17, e a régua da classe inteira (CL1, CL4) para antes: o golpe leva o que sobra', 'peca_mao': 'o que ela vale é a sintonia (o poder de lenda sem pedir lugar dobrado); na luta, um golpe por dia', 'firmeza_mestre': 'o +4 é de sempre: é passiva de fato, e o que ela segura só vem de quem sacode ou assusta'}      # as que valem fora da cena medida, ou que a classe inteira segura: a entrada não se cobra, só o teto
+SO_TETO = {'golpe_mestre': 'o Legatário, só com as habilidades e as passivas, já entra em +17, e a régua da classe inteira (CL1, CL4) para antes: o golpe leva o que sobra', 'peca_mao': 'o que ela vale é a sintonia (o poder de lenda sem pedir lugar dobrado); na luta, um golpe por dia', 'firmeza_mestre': 'o +4 é de sempre: é passiva de fato, e o que ela segura só vem de quem sacode ou assusta', 'linha_tripa': 'não ganha a luta, poupa os seus: a medida dela é a dos mortos (CU13 e a regra da gente)', 'hoje_nao': 'segura quem ia morrer: a medida dela é a dos mortos, não a da vitória'}      # as que valem fora da cena medida, ou que a classe inteira segura: a entrada não se cobra, só o teto
 
 
 def a_ordem(S, f, k, teima=False):

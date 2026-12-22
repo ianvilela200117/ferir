@@ -64,7 +64,7 @@ def rola_partes(E, o_que, partes, contra, quem=None, pena=0, dom=0):
     um = lambda seco: [secrets.randbelow(20) + 1] if seco else d20x()
     P = []
     for x in partes:
-        d = [x['fixo']] if x.get('fixo') else um(x.get('seco') or x.get('firme')); outro = um(x.get('seco') or x.get('firme')) if x.get('duas') and not x.get('fixo') else None
+        d = [x['fixo']] if x.get('fixo') else x.get('caiu') or um(x.get('seco') or x.get('firme')); outro = um(x.get('seco') or x.get('firme')) if x.get('duas') and not x.get('fixo') else None
         if outro is not None and sum(outro) > sum(d): d, outro = outro, d
         P.append(dict(parte=x['parte'], nome=x['nome'], dado=d, mais=x['soma'], soma=sum(d) + x['soma'], **({'outro': outro} if outro is not None else {}), **({'seco': True} if x.get('seco') else {}), **{k: x[k] for k in ('anula', 'vinte2', 'calado', 'nota', 'bis') if x.get(k)}))      # (a etapa 310, a parte 10) as marcas das únicas: o 1 que não conta, o 20 que vale dois, o dado que não pesa
     total = sum(x['soma'] for x in P) + dom
@@ -136,6 +136,7 @@ def diz(E, r, mestre=False):
     else: partes += f"{r['bonus']:+d} de {r['atributo']}".replace('-', '−')
     if r['pena']: partes += f", −{-r['pena']} do corpo"
     if r['mais'] and not r.get('rotulo'): partes += f", {r['mais']:+d}".replace('-', '−')
+    if r.get('unica'): partes += f" (com {', '.join(f'{nm} {v:+d}' for nm, v in r['unica'])})"      # (a etapa 310, a parte 10) a passiva da classe, pelo nome
     d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))
     if mostra: partes += f", +{d} do dom" + ('' if r.get('fez') else ' (escondido: não decidiu)')
     fez = f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'saía com menos efeitos' if r.get('fez') == 'efeitos' else 'saía com menos cheios' if r.get('fez') == 'cheio' else 'não passava'})" if d and r.get('fez') else ''

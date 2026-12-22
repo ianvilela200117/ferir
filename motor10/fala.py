@@ -82,7 +82,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     atrib = 'Força' if (jeito == 'duro' and ameaca) else 'Vontade'; base = T.bonus(p['atributos'][atrib])
     import atributos                                        # (a etapa dos atributos) o jeito manso soma o Carisma por cima; a barganha (o negócio), a Astúcia: (atributo − 50) ÷ 5
     novos = [(a, atributos.por_cima(E, p, a)) for a in (['Carisma'] if jeito == 'manso' else []) + (['Astúcia'] if caminho == 'negocio' else [])]; nv = sum(v for _, v in novos)
-    mao, mao_diz = _mao(p, caminho); op = opiniao(E, ouvinte, pid) if o else 0
+    mao, mao_diz = _mao(p, caminho); op = __import__('unica_gente').opina(E, ouvinte, pid, opiniao(E, ouvinte, pid)) if o else 0      # (a etapa 310, a parte 10) a cara de outro não leva a opinião da dele
     habs = []; hv = 0
     gf = _hab(p, 'fio_conversa'); fios = min(_fios(E, pid, estado.onde(E, pid)), H.num('fio_conversa', 'fios', gf)) if gf is not None else 0
     if fios: habs.append(f"o Fio da Conversa +{fios * H.FIO_MAIS}"); hv += fios * H.FIO_MAIS
@@ -100,9 +100,13 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import povos; pv = povos.mod(p, 'fala', com=o) + (povos.mod(p, 'opiniao', com=o) if o else 0)      # (o Dia 310) o povo: a gente desconfia do meio-orc (a fala, e a opinião de quem ele não é do povo)
     if pv: habs.append(f"{_sinal(pv)} do povo ({povos.de(p)}: a gente desconfia)"); nv += pv
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
-    for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_
+    un = 0
+    for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
+    sobra = 0
+    while un > 0 and ch(precisa) > unica_gente.SIM_MAX: precisa += 1; soma -= 1; un -= 1; sobra += 1      # (a etapa 310, a parte 10) a única ajuda, e nunca garante o sim: o que passaria de 95% não entra
+    if sobra: habs.append(f"−{sobra}: a única não compra o sim"); nv -= sobra
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
     if jeito == 'manso': ofende = 0.0
     elif jeito == 'duro': ofende = 1 - ch(precisa - (H.FALA_PALAVRA_FIRME - 1)) if pf else 1 - passa      # (6.6) no duro, falhar ofende sempre; a Palavra Firme do Mestre salva quem falha por menos de 5
@@ -256,7 +260,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     ef += _marcas_fala(E, pid, c, usadas, ganhou, diante=o['nome'])
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
-    un = unica_gente.falou(E, pid, ouvinte, c, fx, ef)
+    un = unica_gente.falou(E, pid, ouvinte, dict(c, margem=margem), fx, ef)
     if un: diz.append(un)
     estado.aplica(E, tipo, ef, onde=lid, quem=[pid, ouvinte], texto=f"{p['nome']} pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {jeito}): {['não ganha', 'ganha'][ganhou]}" + (' com um preço' if fx == 'preco' else ''))
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
@@ -431,6 +435,7 @@ def da_gente(E, quem, degrau, o_que, pid=None, caminho=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('fala'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]

@@ -3444,6 +3444,13 @@ def volta(E, S, f, pid, ja=()):
     return ef + _dia_de_luta(E, S, f, pid)
 
 
+# ---------- AS DA GENTE QUE SÃO DA LUTA (a função, que também paga, é do unica_gente; aqui, em quem vai, de que distância, e quando o robô a quer) ----------
+FEITIO.update(linha_tripa=('soali', 'casas', 'arma', ()), vai_conta=('ini', '8', 'arma', ('gente',)), hoje_nao=('-', '0', 'reage', ()))
+PEDE['linha_tripa'] = lambda S, f, n, als, casa, como: 'a lâmina está seca (só no turno em que feriu, ou no seguinte)' if (f.get('uni_fresco') or [-9])[0] < f['turnos_n'] - 1 else None
+JUIZO['linha_tripa'] = lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in sorted((g for g in S['L'] if g['lado'] == f['lado'] and g is not f and L.dist(f, g) <= n['casas']), key=lambda g: g['pv'] / g['pvmax']) if g['estado'] == 'caido' and n['levanta'] and max(g['morte']) < 3 or g['estado'] == 'pe' and (g['pv'] < g['pvmax'] * 0.7 or g['sangra'])), None)
+JUIZO['vai_conta'] = lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in sorted(es, key=lambda e: -e['pv']) if _gente(e) and e.get('moral') != 'firme' and e['pv'] <= e['pvmax'] * n['pv_abaixo'] and e['pv'] > e['pvmax'] * 0.15 and not e['preso'] and S['lugar'].get('sem_saida') != e['lado']), None)
+
+
 # ---------- O REGISTRO: as que o feitio cobre, e os remates do trio ----------
 for _z in U.REMATES: unica.faz('remate:' + _z, onde='luta')(_remata)
 for _k, (_q, _a, _j, _p) in FEITIO.items():

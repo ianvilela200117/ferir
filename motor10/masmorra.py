@@ -539,6 +539,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
             viu = 'grupo'; ouviu = not _alguem_ve(E, pid, d)
             ini = K.INICIO['aberta'] if _sala(E, sid).get('largura') is None else K.INICIO['viu']
     if viu == 'eles' and (at >= 1 or any(e in K.EMBOSCA for e in n)): surp = _atencao(E, pid, d, sid, L)
+    viu, surp = __import__('unica_gente').derrubou(E, pid, sid, viu, surp)      # (a etapa 310, a parte 10) a porta que caiu em cima deles
     return dict(sala=sid, onde=sid, n=n, chefe=ch['qual'] if ch else None, dragao=dr['nome'] if dr else None, viu=viu, surpresa=surp, inicio=ini, ouviu=ouviu)
 
 
@@ -615,6 +616,7 @@ def _dispara(E, pid, sid, i, alvos, L, porque=''):
     ef = [['lugar', sid, 'armadilhas', 'poe', arms]] + _alarme_ef(E, mid, A.get('barulho', 0)); linhas = []; mortos = []; pendurado = False
     rs = estado.sorte(E, f"masmorra|{sid}|armadilha|{i}")
     pega = _grupo(E, pid, d) if A['pega'] == 'todos' else alvos[:1] if A['pega'] == 'um' else []
+    if A['pega'] == 'um': pega = __import__('unica_gente').perigo(E, pid, a, pega, linhas)      # (a etapa 310, a parte 10) a Luva sem Mão
     for q in pega:
         F = ficha(estado.lutador(E, q)); qn = _pn(E, q)
         def esquiva(at, contra, q=q, qn=qn):
@@ -623,6 +625,7 @@ def _dispara(E, pid, sid, i, alvos, L, porque=''):
             return r['passou']
         dano, parte, crit, escapou = golpe(F, a['tipo'], a['cat'], rs, esquiva)
         if a['tipo'] == 'fosso' and d and d.get('correia'): import unica_oficio; d0 = dano; dano = unica_oficio.segura(E, pid, q, dano, linhas, ef); pendurado = dano < d0      # (a parte 10) a Correia na Cintura
+        if dano > 0 and A['escapa'] in ('acerto', 'Firmeza') and E['gente'][q].get('classe') and __import__('unica_gente').armadilha(E, q, a, 'Agilidade', T.cd(K.ESQUIVA[0]) + K.ESQUIVA[1] * a['cat'], linhas, ef): dano, escapou = 0, True      # (a parte 10) o Clique: a que acertou, ele segura pelo fio
         if dano <= 0: linhas.append(f"{qn} escapa." if escapou else f"{qn}: o golpe não passa."); continue
         e2, diz = _fere(E, q, dano, parte, crit); ef += e2
         linhas.append(f"{qn}: {dano} {caca.NA_PARTE.get(parte, 'no corpo') if parte else ''}{' (CRÍTICO)' if crit else ''}: {diz}.")
@@ -812,7 +815,7 @@ def _soma_lances(E, pid, n, barulho=False, mais=(), texto=None):
 def ir(E, pid, sala, escondido=False):
     """anda à sala vizinha pela passagem (1 lance; escondido 2; no escuro, sem quem veja nele, o dobro). A porta fechada abre-se ao passar (e quem está do outro lado ouve);
     a trancada e a emperrada pedem `abrir`. A armadilha da porta e a do chão, quem vai na frente vê de passagem; quem mora na sala nova vê o grupo, ou é visto primeiro."""
-    p, d = _minha(E, pid, fases=('anda', 'armadilha')); estado.sem_luta(E); sid = d['sala']
+    p, d = _minha(E, pid, fases=('anda', 'armadilha')); estado.sem_luta(E); sid = d['sala']; __import__('unica_gente').nao_volta(E, pid, sala)      # (a etapa 310, a parte 10) quem largou o casaco ali não volta hoje
     if sala not in E['lugares'] or sala not in _viz(E, sid): sys.exit(f'"{sala}" não é uma sala vizinha {_de(E, sid)} (as passagens daqui: ' + (', '.join(_passagem_diz(E, pid, d, sid, v) for v in _viz(E, sid)) or 'nenhuma') + ')')
     if d['fase'] == 'armadilha' and sala != d.get('anterior'): sys.exit(f"há armadilha achada {_em(E, sid)}: `masmorra.py desarmar`, `contornar` ou `disparar` antes de seguir (ou volte por onde veio: `ir {d.get('anterior')}`)")
     pt = porta(E, sid, sala); g = _grupo(E, pid, d)
@@ -979,13 +982,13 @@ def abrir(E, pid, alvo, como=None, quem=None):
     ch = _chave_de(E, g, chave_alvo)
     if como is None: como = 'chave' if ch else 'gazua' if estado_p == 'trancada' and mh.gazua_de(E, q) else 'grampo' if estado_p == 'trancada' else 'força' if estado_p == 'emperrada' else 'mão'
     if estado_p == 'fechada': como = 'mão'
-    if estado_p == 'emperrada' and como != 'força': sys.exit(f"{nome} está emperrada: só a força a abre (`masmorra.py abrir {alvo} força`)")
+    if estado_p == 'emperrada' and como != 'força' and not __import__('unica_gente').MANHA.get('barra'): sys.exit(f"{nome} está emperrada: só a força a abre (`masmorra.py abrir {alvo} força`)")
     if como == 'chave' and not ch: sys.exit(f"ninguém do grupo leva a chave d{'e' if alvo == 'guardado' else 'a porta'} ({nome})")
     if como == 'gazua' and not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não abre fechadura (é preciso luz, ou ver no escuro; arrombar, sim)")
     if como == 'gazua' and not mh.gazua_de(E, q): sys.exit(f"{_pn(E, q)} não leva gazua: com o grampo (a ponta da faca) a conta é um degrau abaixo do Comum (`masmorra.py abrir {alvo} grampo`), ou a força")
     if como == 'grampo' and not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não abre fechadura (é preciso luz, ou ver no escuro; arrombar, sim)")
     if como not in ('chave', 'gazua', 'grampo', 'força', 'mão'): sys.exit(f'abre-se com: chave, gazua, grampo ou força (veio "{como}")')
-    L = []; ef = []; abriu = False; barulho = False
+    import unica_gente; L = []; ef = unica_gente.leva(); abriu = False; barulho = False      # (a etapa 310, a parte 10) o preço da Porta Abaixo vai no evento de abrir
     if como in ('chave', 'mão'): abriu = True; L.append(f"{_pn(E, q)} abre {nome}" + (f" com {ch['nome']}" if como == 'chave' else '') + '.')
     elif como in ('gazua', 'grampo'):
         r = mh.testa(E, q, 'gazua', cat=cat, o_que=f"abrir a fechadura {estado.de_nome(nome)}" if alvo == 'guardado' else f"abrir a fechadura da porta ({nome})"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []); _treina(d, [q])
@@ -994,7 +997,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
         if gs: L.append('A gazua entorta (perde 1).')
         if abriu: x = list(mh.feito(E, q, cat) or []); ef += x; L.extend(filter(None, [_frase_manha(E, q, x)]))      # (a conferência do Dia 59) o grau novo e a subida, antes do evento
     else:
-        r = mh.testa(E, q, 'arrombar', cat=cat, o_que=f"arrombar {nome}"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + _alarme_ef(E, mid, K.ALARME['arrombar']); barulho = True
+        r = mh.testa(E, q, 'arrombar', cat=cat, o_que=f"arrombar {nome}"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + _alarme_ef(E, mid, K.ALARME['arrombar'] + unica_gente.alarme_mais()); barulho = True
         abriu = r['passou']
         gs = mh.gasta(r); ef += gs
         if gs: L.append('A arma de arrombar sente o golpe (perde 1).')
@@ -2077,4 +2080,5 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('masmorra'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

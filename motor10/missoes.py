@@ -266,6 +266,7 @@ def mesa(E):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('missoes'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]; op = dict(x.split('=', 1) for x in a if '=' in x); a = [x for x in a if '=' not in x]
     if not a or a[0] not in ('ver', 'toma', 'entrega', 'larga'): print(__doc__); sys.exit()
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)

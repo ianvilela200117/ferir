@@ -84,7 +84,7 @@ def _encontro(E, pid, v, vezes=1):
     """rola o encontro deste bloco (o acaso do mundo). Devolve o encontro, ou None"""
     l = E['lugares'][v['estrada']]; K = R.VIAGEM; rs = estado.sorte(E, f"viagem|{pid}|{v['estrada']}|{v['feitos']}")
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas da estrada: a noite, o encontro, o pedágio
-    if rs.random() >= unica_oficio.acaso(E, pid, _chance(E, l, pid), v['estrada']) * vezes: return None
+    if rs.random() >= __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, _chance(E, l, pid), v['estrada'])) * vezes: return None
     ermo = l.get('passa'); bichos_ = {}
     if ermo in E['lugares']:
         import caca
@@ -169,7 +169,7 @@ def le(E, pid):
     if v['fase'] != 'encontro': return ver(E, pid)
     if enc['tipo'] == 'bando':
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
-                f"{enc['taxa']} de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n']}).")
+                f"{enc['taxa']} de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
     import bichos
     return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir`."
 
@@ -193,7 +193,7 @@ def fugir(E, pid, quebra=False):
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
     rs = estado.sorte(E, f"viagem|fuga|{pid}|{v['estrada']}|{v['feitos']}"); t = rs.randint(1, 20) + rs.randint(1, 20) + T.dados_rola(p['atributos']['Agilidade'], lambda n: rs.randint(1, n)) + T.bonus(p['atributos']['Agilidade']) + corpo.pena(p, estado.agora(E)) + (pe[1] if pe else 0) + atributos.por_cima(E, p, 'Astúcia') + __import__('povos').mod(p, 'fuga')
-    contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1)
+    contra = T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
         _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
@@ -394,4 +394,5 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    if __import__('unica_gente').comando('viagem'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

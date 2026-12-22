@@ -71,7 +71,7 @@ def nome_bem(bem):
 
 
 # ---------- ler: o povo, o alvo, o preço ----------
-def _vivo(E, pid): return estado.presente(E, pid, 'negociar na vila')        # vivo e no lugar onde mora: quem saiu para o ermo não compra nem vende
+def _vivo(E, pid): p = estado.presente(E, pid, 'negociar na vila'); __import__('unica_gente').porta(E, pid, p['lugar']) if p.get('marca') else None; return p        # vivo e no lugar onde mora: quem saiu para o ermo não compra nem vende
 
 
 def povo(E, lid):
@@ -103,7 +103,7 @@ def _vendeu(E, pid, ja=()):
 
 def parte_de(E, pid, vista=False):
     """a fração do preço que a loja paga a esta pessoa pelos bens, com o vício da primeira venda (no teto de hoje)"""
-    p = E['gente'][pid]; pv = _primeira(E, pid) + __import__('unica_gente').parte(E, pid)      # (a etapa 310, a parte 10) as únicas
+    p = E['gente'][pid]; import unica_gente; pv = _primeira(E, pid) + unica_gente.parte(E, pid) - unica_gente.balcao(E, pid)      # (a etapa 310, a parte 10) as únicas
     return min(C.parte(8), parte(p, vista) + pv) if pv else parte(p, vista)
 
 
@@ -132,7 +132,7 @@ def compra_vezes(E, pid):
     import arvore                                           # (a build) o desconto dos nós (o Olho de Compra...), até 10% abaixo do preço do dia
     v = C.COMPRA if m >= C.COMPRA - 1 else 1 + m
     import povos                                            # (o Dia 310) a loja cobra mais do meio-orc
-    return max(0.9, v - max(arvore.mod(E['gente'][pid], 'compra'), __import__('unica_gente').compra(E, pid))) + povos.mod(E['gente'][pid], 'preco')
+    return max(0.9, v - max(arvore.mod(E['gente'][pid], 'compra'), __import__('unica_gente').compra(E, pid))) + povos.mod(E['gente'][pid], 'preco') + __import__('unica_gente').balcao(E, pid)      # (a parte 10) o mercador que tem a sua única puxa o balcão
 
 
 def _passos(E, pid, alvo):
@@ -182,6 +182,7 @@ def refeicao(E, lid):
 def lote(E, lid, bem, n, compra=True):
     """a soma dos preços de n unidades, uma a uma. Cada unidade vale o preço com o estoque no MEIO do passo dela: por isso a ida e a volta passam pelos mesmos preços."""
     b = C.base(bem); a = alvo(E, lid, bem); s = E['lugares'][lid]['estoque'].get(bem, 0); sinal = -1 if compra else 1
+    if not compra and __import__('unica_gente').VENDA.get('sem_fartura'): return b * fator_de(a, s + 0.5) * int(n)      # (a etapa 310, a parte 10) o fresco, e o provado: o preço não cai a cada unidade desta venda
     return b * sum(fator_de(a, s + sinal * (k + 0.5)) for k in range(int(n)))
 
 
@@ -414,6 +415,7 @@ def vender_peca(E, pid, iid, quebra=False):
     (Fase 3) Quem tem a Jura do Ferro Dado e vende o que forjou: a venda PERGUNTA antes (a jura quebra); `quebra` é a resposta "quebro"."""
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
+    __import__('unica_gente').vendavel(E, pid, iid)          # (a etapa 310, a parte 10) a coisa trocada, e a que encalhou no leilão daqui
     if it.get('tipo') == 'chave': sys.exit(f"a loja {estado.de(E, lid)} não compra {it['nome']}: a chave abre uma porta só, e ninguém paga pela chave de uma porta que não conhece")
     if it.get('tipo') not in LOJA_PECAS: sys.exit(f"{it['nome']} não é peça que a loja negocie (núcleo e elixir não se vendem em loja: é coisa de leilão, de encomenda ou de quem precisa)")
     if it['cat'] > M.PECA_LOJA_ATE: sys.exit(f"{it['nome']} é {T.CATS[it['cat']]}: a loja só negocia peça até o {T.CATS[M.PECA_LOJA_ATE]} (daí para cima, leilão ou encomenda)")
@@ -692,7 +694,7 @@ def diz_preco(E, pid, bem, n=1):
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
     q = paga(E, pid, bem, n, vista=True); L.append(f"Vender {_m(n)}: a loja paga {_m(q)} de prata ({parte(p, vista=True):.0%} do preço)" + (f"; ela tem {_m(caixa(E, lid))}" if caixa(E, lid) < q else '') + (f"; você carrega {_m(p.get('carga', {}).get(bem, 0))}" if p.get('carga', {}).get(bem, 0) < n else ''))
-    return '\n'.join(L)
+    return '\n'.join(L) + __import__('unica_gente').vizinhos(E, pid, bem)      # (a etapa 310, a parte 10) o Preço do Outro Lado
 
 
 # ---------- a linha de comando ----------
@@ -731,4 +733,5 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
+    if __import__('unica_gente').comando('mercado'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()

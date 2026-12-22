@@ -118,7 +118,8 @@ def dos_testes(E, pend, ja):
     soma = {}
     for pid, a in pend: soma.setdefault(pid, {}); soma[pid][a] = soma[pid].get(a, 0) + 1
     ef = []
-    for pid in sorted(soma): ef += treina(E, pid, soma[pid], list(ja) + ef)
+    morre = {x[1] for x in ja if len(x) == 5 and x[0] == 'pessoa' and list(x[2:]) == ['estado', 'poe', 'morto']}      # (a etapa 310) quem morre neste mesmo evento (a armadilha que ele não escapou) não treina: o evento era recusado inteiro
+    for pid in sorted(soma): ef += treina(E, pid, soma[pid], list(ja) + ef) if pid not in morre else []
     return ef
 
 

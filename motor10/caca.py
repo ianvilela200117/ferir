@@ -476,7 +476,7 @@ def _bloco_caca(E, pid, L):
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas do ermo
     ce = unica_oficio.certo(E, pid, alvo, ermo, escuro, L)
     if ce: return _encontro(E, pid, ce, L + ([f'O corpo: {pq}.'] if pq else []))      # (Não Há Toca) o encontro que já estava escolhido ao sair: não se rola o rastro
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else '') + unica_oficio.rastro_diz(E, p, escuro=escuro, alvo=alvo), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else '') + unica_oficio.rastro_diz(E, p, escuro=escuro, alvo=alvo), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo) + __import__('unica_gente').rastro(E, pid, alvo), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L); unica_oficio.colhe_no_rastro(E, pid, ermo, L)
@@ -491,7 +491,7 @@ def _bloco_caca(E, pid, L):
             else: L.append('O rastro é velho: não há nada no fim dele.')
     else:
         rs = estado.sorte(E, f'caca|{pid}|acaso')
-        if rs.random() < unica_oficio.acaso(E, pid, acaso(E, ermo), ermo):
+        if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo)):
             esp = _sorteia(unica_oficio.quem_vem(E, pid, {e: q * K.indole(e)[0] for e, q in B.items()}), rs)
             if esp: enc = dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro)
         if not enc: L.append('Nenhum rastro neste bloco.')
@@ -572,6 +572,7 @@ def _bloco_coleta(E, pid, L):
     if sorte: q += 1
     if q > 0:
         ef = [['lugar', ermo, 'coleta.' + bem, 'soma', -q], ['pessoa', pid, 'carga.' + bem, 'soma', q]] + (atributos.achou(E, tq) if sorte else [])
+        if tq == pid and t.get('classe'): ef += __import__('unica_gente').colheu(E, pid, bem, q)      # (a parte 10) o fresco de hoje
         if t.get('marca', {}).get('feito_coleta', -1) < cat: ef.append(['pessoa', tq, 'marca.feito_coleta', 'poe', cat])
         estado.aplica(E, 'coletar', ef + ux, onde=ermo, quem=list(dict.fromkeys([pid, tq])), texto=f"{t['nome']} tira {q} de {_bem(bem)} {_em(E, ermo)}" + (' (a sorte: 1 a mais)' if sorte else '') + (f", para {p['nome']}" if tq != pid else ''))
         L.append(f"  {t['nome'] + ' tirou' if tq != pid else 'Tirou'} {q} de {_bem(bem)}" + (' (a sorte: 1 a mais)' if sorte else '') + (f": fica com {p['nome']}." if tq != pid else '.'))
@@ -581,7 +582,7 @@ def _bloco_coleta(E, pid, L):
     L += ul
     if unica_oficio.depois_do_bloco(E, pid, L): return dict(fase='encontro', encontro=dict(saida(E['gente'][pid])['encontro']), texto='\n'.join(L))
     rs = estado.sorte(E, f'caca|{pid}|acaso'); B = bichos_de(E, ermo)
-    if rs.random() < unica_oficio.acaso(E, pid, acaso(E, ermo), ermo):
+    if rs.random() < __import__('unica_gente').acaso(E, pid, unica_oficio.acaso(E, pid, acaso(E, ermo), ermo)):
         esp = _sorteia(unica_oficio.quem_vem(E, pid, {e: n * K.indole(e)[0] for e, n in B.items()}), rs)
         if esp: return _encontro(E, pid, dict(especie=esp, n=_quantos(E, ermo, esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=escuro), L + ([f'O corpo: {pq}.'] if pq else []))
     if pq and s['restam'] > 0: return _pausa(E, pid, pq, L)
@@ -695,7 +696,7 @@ def fugir(E, pid, quebra=False):
     L += [f"{x} quebra {dons.nome_jura('corpo_pedra')}." for x in quebraram]
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
-            contra = fuga_contra(esp)
+            contra = fuga_contra(esp) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + __import__('povos').mod(p, 'fuga')      # (o Dia 310) e o povo: o pequenino foge bem; o anão, mal
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
@@ -771,6 +772,7 @@ def acerta(E, pid):
         if saem:
             ef.append(['pessoa', leva, 'marca.abates', 'soma', saem])
             if q.get('marca', {}).get('feito_caça', -1) < e['cat']: ef.append(['pessoa', leva, 'marca.feito_caça', 'poe', e['cat']])
+    if leva and saem: ef += __import__('unica_gente').abateu(E, pid, esp, max([c for c in cats if isinstance(c, int)] or [e['cat']]), saem, ermo, ficaram)      # (a parte 10) a carcaça da banha, a caça prometida
     if saem: L.append(f"{_nome(esp, saem).capitalize()} {_s(saem, 'morreu', 'morreram') if not rendidos else _s(saem, 'ficou', 'ficaram') + ' no campo (' + str(rendidos) + ' ' + _s(rendidos, 'rendido', 'rendidos') + ')'}: {_s(saem, 'sai', 'saem')} da contagem {_em(E, ermo)}.")
     if enc.get('toca'):                                     # A TOCA: o líder ou o chefe que caiu muda o covil; quem ficou com o campo leva o tesouro (o estoque do ermo)
         import criaturas
@@ -1079,4 +1081,5 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
+    if __import__('unica_gente').comando('caca'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()
