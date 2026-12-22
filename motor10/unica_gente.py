@@ -2560,7 +2560,11 @@ def _a_clique(E, pid, a, atr, contra, linhas, ef):
 # depois do ato. O que fica para o resto do dia mora na marca u_rem {caminho: {dia, ...}}; o que o paga já foi pago pela única.
 def _rem(E, p, w): m = (_u(p, 'rem') or {}).get(w); return m if m and m.get('dia') == _dia(E) else {}
 def _rem_poe(E, pid, w, **k): m = {q: v for q, v in (_u(_p(E, pid), 'rem') or {}).items() if q != w and (v.get('dia') == _dia(E) or v.get('fica'))}; return _poe(pid, 'rem', dict(m, **{w: dict(dia=_dia(E), **k)}))
-def antes(E, pid): return dict(n=len((E.get('turno') or {}).get('dados') or []), carga=dict(_p(E, pid).get('carga') or {}))      # (unica.usa) a carga e os dados de antes do ato
+def antes(E, pid, chave=None):
+    """(unica.usa) a carga e os dados de antes do ato; e, no trio com o pacto, quanto do preço o PV vai cobrir (o que faltar de Mana ou de matéria)"""
+    a = dict(n=len((E.get('turno') or {}).get('dados') or []), carga=dict(_p(E, pid).get('carga') or {})); x = chave and unica._numeros_de(E, pid, chave, {})
+    if x and not isinstance(x, str) and sangue(x[0], x[1]) and unica.preco(E, pid, x[2])[0]: a['sangue'] = -sum(y[4] for y in unica.preco(E, pid, x[2], sangue=sangue(x[0], x[1]))[1] if y[2:4] == ['pv', 'soma'])
+    return a
 
 
 def _grupo_dele(E, pid, x):
@@ -2574,6 +2578,7 @@ def remate(E, pid, o, t, a, x=None, solto=False):
     """(unica.usa) o ato pegou? Então o remate do terceiro caminho, e a linha dele na saída"""
     import estado
     r = o.get('remate'); fn = r and unica.FEITAS.get((f"remate:{r['caminho']}", 'fora')); p = _p(E, pid)
+    if a.get('sangue'): t += f"\n  E {r['palavra']}: o que faltava do preço saiu do sangue: {a['sangue']} de PV."
     if not fn or p.get('estado') != 'vivo' or estado.luta_aberta(E): return t
     if any(y['quem'] == pid and not y['passou'] for y in ((E.get('turno') or {}).get('dados') or [])[a['n']:]): return t      # a única falhou: não há remate
     g = unica.tem(p, o['chave'], E); n = r['numeros'][unica.GRAUS[g[1]]] if g else None

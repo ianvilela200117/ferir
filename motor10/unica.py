@@ -292,7 +292,7 @@ def usa(E, pid, chave, **x):
     if m: sys.exit(m + '. Nada mudou.')
     o, g, n = _numeros_de(E, pid, chave, {}); f = feita(chave, 'fora')
     if not o.get('remate'): return f(E, pid, o['chave'], n, **x)
-    import unica_gente; a = unica_gente.antes(E, pid); return unica_gente.remate(E, pid, o, f(E, pid, o['chave'], n, **x), a, x)      # a do trio que pegou: o remate do terceiro caminho
+    import unica_gente; a = unica_gente.antes(E, pid, chave); return unica_gente.remate(E, pid, o, f(E, pid, o['chave'], n, **x), a, x)      # a do trio que pegou: o remate do terceiro caminho
 
 
 def conta(E, pid, o, n, alvo=None, quantos=1):
