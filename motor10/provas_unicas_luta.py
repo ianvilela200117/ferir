@@ -69,7 +69,8 @@ CENA = {
     'resiste_cabeca': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'ps_peso_ombro': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'vigilia_brasa': dict(tempo=['escuro'], deles=['martelo'], deles_fx=dict(aturdir=2)), 'firmeza_mestre': dict(deles=['martelo'], deles_fx=dict(aturdir=2)),
     'resiste_pernas': dict(deles=['martelo'], unica_deles='baque_de_volta'), 'resiste_sangue': dict(unica_deles='ferro_partido'), 'resiste_animo': dict(deles=['bicho:múmia']), 'resiste_exposto': dict(deles_fx=dict(expoe=True)), 'resiste_mana': dict(deles=['mago:verde']), 'resiste_veneno': dict(deles=['bicho:surucucu'] * 4),
     'resiste_fogo': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'couro_fervido': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'bolso_falso': dict(carga=1), 'cheiro_do_bando': dict(deles=['bicho:pantera']), 'encomenda_rei': dict(soldado=1), 'lua_costas': dict(tempo=['escuro']), 'mao_casa': dict(TRES, eu='mago:fé'),
-    'ps_trad_mana': dict(eu='mago:arcano'), 'marca_ser': dict(marcado='Outro1'), 'molde': dict(obra=1), 'mortos_falam': dict(deles=['bicho:múmia']), 'pedra_conta': dict(QUATRO, lugar=dict(largura=2)), 'porta_minha': dict(TRES, lugar=dict(largura=2)), 'pe_mato': dict(eu='arco', deles=['espada'], ermo=['lobo'], inicio='colado'), 'gotas': dict(TRES, eu='mago:pacto', gotas='guarda', eu_sangro=1),
+    'correia_cintura': dict(meus=['espada', 'espada'], deles=['espada', 'espada', 'espada'], eu='arco'), 'runa_no_remendo': dict(eu='espada', deles=['mago:arcano']), 'virar_moita': dict(TRES, eu='arco', ermo=['lobo']), 'trecho_na_frente': dict(TRES), 'brasa_na_cinza': dict(deles=['martelo'], deles_fx=dict(brasa=True)), 'lamparina_acesa': dict(TRES, eu='mago:fé', tempo=['escuro']), 'dizimo_do_mato': dict(TRES, eu='mago:fé', deles=['bicho:múmia'] * 3),
+    'ps_trad_mana': dict(eu='mago:arcano'), 'marca_ser': dict(marcado='Outro1'), 'molde': dict(obra=1), 'mortos_falam': dict(deles=['bicho:múmia']), 'pedra_conta': dict(meus=['espada'], deles=['espada', 'espada', 'espada'], lugar=dict(largura=2)), 'porta_minha': dict(TRES, lugar=dict(largura=2)), 'pe_mato': dict(eu='arco', deles=['espada'], ermo=['lobo'], inicio='colado'), 'gotas': dict(TRES, eu='mago:pacto', gotas='guarda', eu_sangro=1),
     'isca_no_frasco': dict(deles=['bicho:pantera'], carga=1), 'refrao': dict(eu='mago:arcano'), 'corpo_frente': dict(TRES, guarda=1), 'copo_batizado': dict(carga=1), 'oleo_do_altar': dict(TRES, deles=['bicho:múmia'] * 2, carga=1), 'tempera_azeda': dict(carga=1), 'verniz_de_runa': dict(carga=1)}
 
 
@@ -82,7 +83,8 @@ def cena(k):
         if 'bicho' in pede: c['deles'] = ['bicho:pantera']
         if 'lanca' in pede: c['deles'] = ['mago:arcano']
         if 'ermo' in pede: c['ermo'] = ['lobo', 'urso', 'javali']
-    c.setdefault('eu', da_mao(k)); c.setdefault('deles', [c['eu']]); c.setdefault('meus', []); return c
+    c.setdefault('eu', da_mao(k)); c.update({a: b for a, b in TRES.items() if a not in c} if c['eu'].startswith('mago') and k in U.HABS and not U.da_luta(U.HABS[k]) else {})      # (o uso pequeno de quem lança: com os dele na frente, e o inimigo vindo)
+    c.setdefault('deles', [c['eu']]); c.setdefault('meus', []); return c
 
 
 def chave_da_cena(c): return json.dumps(c, sort_keys=True, ensure_ascii=False)
@@ -273,14 +275,24 @@ def _juntos(cheio=True):
     return len(sab) + len(U.REMATES) + len(pares), ruins
 
 
+def _acao_no_texto():
+    """o texto do preço diz a ação que o número gasta: [as que dizem uma coisa e fazem outra]"""
+    ruins = []
+    for k, (_, _, jeito, _) in unica_luta.FEITIO.items():
+        o = U.HABS[k]; ac = max(U.numeros_luta(o, g).get('acao') or 0 for g in (0, 1, 2)); t = f"{o['preco'] or ''} {o.get('ordem') or ''}" if U.da_luta(o) else o.get('luta_extra') or o['preco'] or ''
+        t = re.sub(r'1 ação a menos|nenhuma ação|custa 1 ação|perde a ação|perde uma ação|gastar 1 ação', '', t); livre = 'sem gastar ação' in t or 'não gasta ação' in t; gasta = not livre and bool(re.search(r'\b1 ação|2 ações|a ação d|turno inteiro', t))
+        if jeito not in ('passiva', 'reage', 'arma') and bool(ac) != gasta: ruins.append(f"{k}: o número gasta {ac}, e o texto diz {'que gasta' if gasta else 'que não'}")
+    return ruins
+
+
 def lu1(n):
     ks = sorted(unica_luta.FEITIO) + [k for k in mediveis() if k not in unica_luta.FEITIO]; ruins = []; jeitos = {}
     for k in ks:
         for g in ((0, 2) if n >= 100 else (2,)):
             j, s = _acontece(k, g); jeitos[j] = jeitos.get(j, 0) + 1
             if not j: ruins.append(f'{k} ({U.GRAUS[g]}): {s}')
-    q, mortos = _juntos(n >= 100); ruins += mortos
-    return [('LU1 TODA ÚNICA ACONTECE NA LUTA (a tarefa a chamou CU4): uma luta para cada uma, na cena dela, no degrau de entrada e na Plena; a de ordem sai pela ordem do jogador, com o nome no registro e o efeito no campo; a que se arma sozinha e a passiva mudam a luta, com o mesmo dado; e os sabores do feito torto, os remates e as do trio saem',
+    q, mortos = _juntos(n >= 100); ruins += mortos + _acao_no_texto()
+    return [('LU1 TODA ÚNICA ACONTECE NA LUTA (a tarefa a chamou CU4): uma luta para cada uma, na cena dela, no degrau de entrada e na Plena; a de ordem sai pela ordem do jogador, com o nome no registro e o efeito no campo; a que se arma sozinha e a passiva mudam a luta, com o mesmo dado; e os sabores do feito torto, os remates e as do trio saem; e o texto diz a ação que o número gasta',
              f"{len(ks)} únicas; {', '.join(f'{b} de {a}' for a, b in jeitos.items() if a)}; {q} sabores, remates e trios; {len(ruins)} mortas{': ' + '; '.join(ruins[:8]) if ruins else ''}", not ruins)]
 
 

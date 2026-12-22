@@ -3365,6 +3365,9 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'decalque': lambda S, f, n, es, al, ali, p: (sorted((e for e in es if L.dist(f, e) <= n['casas']), key=lambda e: -e['pv'])[:2], None, None) if sum(L.dist(f, e) <= n['casas'] for e in es) >= 2 else None,
     'risco_giz': lambda S, f, n, es, al, ali, p: next((([g], None, 'pedra' if 'pedra' in n['opcoes'] else None) for g in sorted(ali + [f], key=lambda g: g['pv'] / g['pvmax']) if L.dist(f, g) <= 1 and any(_colado(g, e) for e in es)), None),
     'avesso': lambda S, f, n, es, al, ali, p: _SI if p <= 1 else None,
+    'um_pelo_outro': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in es if L.dist(f, e) <= n['casas'] and _alvo_nao(S, f, e, 'um_pelo_outro', ('bolsa',), n) is None), None) if f['abalado'] and f['pv'] < f['pvmax'] * 0.4 else None,      # (é para sair dali: quem ainda briga perde o passo)
+    'cheiro_de_gente': lambda S, f, n, es, al, ali, p: _SI if p <= 3 and ('escuro' in S['tempo'] or sum(L.dist(f, e) <= 2 for e in es) >= 2) else None,
+    'correia_cintura': lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in ali if 1 < L.dist(f, g) <= n['casas'] and (g['chao'] or g['pv'] < g['pvmax'] * 0.4) and any(_colado(g, e) for e in es) and not al), None),      # (puxa o seu do aperto, quando ele mesmo não tem em quem bater)
     'brasa_na_cinza': lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in [f] + ali if L.dist(f, g) <= 1 and (any(x[2] == 'fogo' for x in g['filetes']) or g.get('queimando'))), None),
     'runa_no_remendo': lambda S, f, n, es, al, ali, p: _SI if any(e.get('feiticos') and e.get('mana') for e in es) else None,
     'gole_de_prova': lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in ali + [f] if L.dist(f, g) <= 1 and g['pv'] < g['pvmax'] * 0.5 and f.get('carga')), None),
