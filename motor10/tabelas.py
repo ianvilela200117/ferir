@@ -83,14 +83,14 @@ SINTONIA_ABAIXO = 1         # a peça que passa do limite rende esta quantidade 
 
 # ---------- a pessoa ----------
 DEF_BASE = 22               # Defesa = isto + Agilidade ÷ 20 + maestria ÷ 2 + o da armadura + o escudo, ou o aparo da arma
-PESO_NOVO = False            # (turno 48: DESLIGADO até a pergunta do peso; o banco do nível e da caça mostrou a obra e a coleta fora do equilíbrio) a etapa do peso (turno 41, Dia 183): o bônus é 5 + (atributo − 50) ÷ 5, e cada 10 acima de 40 dá +1d4 no dado (em tudo). False: o ÷ 10 de antes
+PESO_NOVO = True            # (o jogador: "em tudo", turno 41; ligado FORA DA LUTA E FORA DA OBRA no Dia 310) O PESO DO ATRIBUTO: o bônus é 5 + (atributo − 50) ÷ 5, e o atributo põe DADOS no teste: 1d6 a cada 10 acima de 40, e o 5 do meio meio dado (1d3). False: o ÷ 10 de antes, sem dado (o banco ainda sabe medir assim)
 def bonus(a): return 5 + (int(a) - 50) // 5 if PESO_NOVO else int(a) // 10
-PESO_NA_LUTA = False        # (o peso, turno 43) o bônus novo também nas contas da luta? O banco: com ele, 11 metas caem (a magia: a Mana e a Conjuração de quem tem Afinidade alta; o bicho do mesmo degrau). Até o jogador dizer: a luta pelo ÷ 10 de antes
-CD_PESO = 3                 # (o peso, turno 52) com o peso novo, as dificuldades fixas fora da luta sobem isto (a média do 1d6 de quem tem 50, para baixo): o mediano segue como antes, o de 40 perde e o alto ganha
+PESO_NA_LUTA = False        # (o peso, turno 43) o bônus novo também nas contas da luta? O banco: com ele, 11 metas caem (a magia: a Mana e a Conjuração de quem tem Afinidade alta; o bicho do mesmo degrau). Na luta vale o ÷ 10 de antes: lá quem decide é a arma
+CD_PESO = 3                 # as dificuldades FIXAS fora da luta sobem isto (a média do 1d6 de quem tem 50, para baixo): quem tem 50 fica onde estava, o de 40 perde e o alto ganha
 def cd(n): return n + (CD_PESO if PESO_NOVO else 0)
-def passivo(a): return bonus(a) + (dados_atr(a) * (DADO_ATR + 1)) // 2        # (o peso, turno 52) o atributo de quem NÃO rola, quando entra no número contra (o bicho de quem se foge, o ouvinte, o vigia, o dragão): o bônus e a média dos d6 dele
+def passivo(a): return int((int(a) // 10 + media_atr(a)) // 2)      # QUEM NÃO ROLA (o bicho de quem se foge, o ouvinte, o vigia, o dragão): o número dele leva METADE do que o peso novo lhe daria a mais (o meio do caminho entre o ÷ 10 e a média do bônus com os dados), para baixo. 50: 6 · 60: 10 · 70: 13 · 75: 14 · 90: 19
 def bonus_luta(a): return bonus(a) if PESO_NA_LUTA else int(a) // 10
-def dados_atr(a): return max(0, (int(a) - 40) // 10) if PESO_NOVO else 0        # quantos d4 o atributo põe no dado (50: 1; 69: 2; 75: 3)
+def dados_atr(a): return max(0, (int(a) - 40) // 10) if PESO_NOVO else 0        # quantos d6 INTEIROS o atributo põe no dado (50: 1; 69: 2; 75: 3)
 D4_NA_LUTA = False
 DADO_ATR = 6                # (o jogador, turno 50, 5b) o dado do atributo: 1d6 a cada 10 acima de 40 (era o d4; os campos ainda se chamam 'd4')
 PESO_NA_OBRA = False        # (o peso, turno 48) a obra (a forja, o couro, o encanto, a alquimia: a Lei do Valor) fica no peso de antes até o jogador decidir: com o bônus novo e os d4, o melhor ferreiro possível fazia a Lendária em 1 de 5 (antes, 1 em 50; a NV5)
@@ -109,6 +109,43 @@ def esforcos(maestria):
     """as ações A MAIS que a pessoa pode fazer na rodada, cada uma com o multiplicador do custo de fôlego"""
     return [1, 2] if maestria >= 8 else [1] if maestria >= 6 else [2]
 def reacoes(maestria): return 1 + (1 if maestria >= 8 else 0)
+
+# O DADO DO ATRIBUTO fora da luta (o peso novo), numa conta só: quem rola, quem diz a chance e quem escreve a conta leem daqui.
+DADO_MEIO = 3               # o MEIO DADO: quem está no 5 do meio (45 a 49, 55 a 59, 65 a 69...) põe também 1d3. Sem ele, o 50 valia 4,5 a mais que o 49 de uma vez; com ele, cada 5 pontos valem 2,5 a 3
+def meio_dado(a): return 1 if PESO_NOVO and int(a) >= 45 and (int(a) - 40) % 10 >= 5 else 0
+def dados_meia(a): return divmod(dados_atr(a), 2)      # METADE DO ATRIBUTO, METADE DOS DADOS: a Conjuração conta meio bônus, e o rito e a praga rolam meio atributo: (os d6 inteiros, o meio dado que sobra). 50: 1d3 · 60: 1d6 · 80: 2d6 · 90: 2d6+1d3
+def media_atr(a): return bonus(a) + dados_atr(a) * (DADO_ATR + 1) / 2 + meio_dado(a) * (DADO_MEIO + 1) / 2      # quanto o atributo vale em média no teste: o bônus e a média dos dados dele
+def dados_txt(n, meio=0): return '+'.join(([f'{n}d{DADO_ATR}'] if n else []) + ([f'1d{DADO_MEIO}'] if meio else []))
+def dados_diz(a): return dados_txt(dados_atr(a), meio_dado(a))      # "2d6+1d3" ('' se o atributo não põe dado nenhum)
+def atr_diz(a, soma=0): return ' + '.join(x for x in (dados_diz(a), f'{bonus(a) + soma}'.replace('-', '−')) if x)      # os dados e o bônus (e o que mais somar), como a mesa os lê: "2d6+1d3 + 8"
+def dados_rola(a, d): return sum(d(DADO_ATR) for _ in range(dados_atr(a))) + sum(d(DADO_MEIO) for _ in range(meio_dado(a)))      # o dado do MUNDO (d(n) dá de 1 a n): o sono, a fuga na estrada, a investigação, o disparo sem dono
+_DIST = {(0, 0): {0: 1.0}}
+def _dist(n, meio):
+    if (n, meio) not in _DIST:
+        f = DADO_MEIO if meio else DADO_ATR; ant = _dist(n, 0) if meio else _dist(n - 1, 0); d = {}
+        for s, q in ant.items():
+            for x in range(1, f + 1): d[s + x] = d.get(s + x, 0) + q / f
+        _DIST[(n, meio)] = d
+    return _DIST[(n, meio)]
+def dados_dist(a): return _dist(dados_atr(a), meio_dado(a))        # a conta exata dos dados do atributo: {soma: chance}
+def _dois_d20():
+    um = {20 * k + x: 0.05 ** (k + 1) for k in range(5) for x in range(1, 20)}; dois = {}
+    for a, pa in um.items():
+        for b, pb in um.items(): dois[a + b] = dois.get(a + b, 0) + pa * pb
+    return dois
+_DOIS = _dois_d20(); _CHANCE = {}
+def chance_teste(precisa, a=None, n=None):
+    """a chance exata de 2d20 (cada 20 rola de novo e soma), mais os dados do atributo `a` (ou os dados `n`: (os d6, o meio dado)), dar `precisa` ou mais"""
+    if n is not None: return sum(w * chance_teste(precisa - s) for s, w in _dist(*n).items())
+    if a is None or not PESO_NOVO:
+        if precisa not in _CHANCE: _CHANCE[precisa] = min(1.0, sum(p for s, p in _DOIS.items() if s >= precisa))
+        return _CHANCE[precisa]
+    return sum(w * chance_teste(precisa - s) for s, w in dados_dist(a).items())
+def pelo_peso(novo, antes): return novo if PESO_NOVO else antes     # a tabela que tem um número para cada régua (a coleta, a gazua, a fuga)
+def degrau_cd(tab, dif):
+    """o número de uma escada medida com o peso novo: {diferença de categoria: número}, com o passo de cada lado para o que passa da tabela (tab['baixo'], tab['alto'])"""
+    ks = [k for k in tab if isinstance(k, int)]; lo, hi = min(ks), max(ks)
+    return tab[lo] - tab['baixo'] * (lo - dif) if dif < lo else tab[hi] + tab['alto'] * (dif - hi) if dif > hi else tab[dif]
 
 # gente GERADA (o mundo, os testes): os atributos de nascença e como os pontos do nível (1 por nível) se repartem
 MOLDES = {
@@ -202,7 +239,7 @@ CURA_K = 6                  # a lei ao contrário: a cura devolve dado × 6 × 3
 def cura(dado, cat_cura, cat_funda): return dado * CURA_K * 3 ** (cat_cura - (cat_funda or 0))
 CURA_TETO = 0.5             # por pessoa e por dia, feitiço e poção somados não devolvem mais que esta fração do PV máximo
 def doses_dia(vigor): return max(1, vigor // 30)        # quantas poções se bebem por dia sem enjoar
-ENJOO = (24, 4)             # cada poção além disso: Vigor contra 24 + 4 por poção a mais; falhou, a poção não faz nada e a pessoa enjoa
+ENJOO = (24, 4)             # cada poção além disso: Vigor contra 24 (fora da luta, 27: `cd`) + 4 por poção a mais; falhou, a poção não faz nada e a pessoa enjoa
 # OS FEITIÇOS (os 24 e o truque): o nome, a tradição, o grau (0 é o truque), a Mana que custa e se se lança fora da luta. Estes nomes, tradições, graus e custos não mudam
 # na onda 2 (o mundo aprende e gasta por eles); os números de luta (alcance, contra o quê, dano, o que põe) moram no tabelas_magia.FEITICOS, com as mesmas chaves.
 FEITICOS = {

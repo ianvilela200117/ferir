@@ -2,7 +2,7 @@
 """atributos.py — MOTOR 10, A ETAPA DOS ATRIBUTOS: OS DOZE, O USO E A ENTRADA (o contrato: projeto/etapa_atributos/DESENHO.md; os números: tabelas_atributos.py).
 
 OS DOZE, em quatro grupos: CORPO (Força, Agilidade, Vigor) · MENTE (Inteligência, Sabedoria, Percepção) · PRESENÇA (Carisma, Astúcia, Empatia) · ESPÍRITO (Vontade, Sorte, Afinidade).
-  Os seis de antes fazem o que sempre fizeram; os seis novos não entram na luta nem na Lei do Valor: entram pelas PORTAS NOVAS, e "somam por cima" ((atributo − 50) ÷ 10).
+  Os seis de antes fazem o que sempre fizeram; os seis novos não entram na luta nem na Lei do Valor: entram pelas PORTAS NOVAS, e "somam por cima" ((atributo − 50) ÷ 5).
 O USO: quem faz, treina. Cada atributo tem um treino (treino_at.X); o ponto vem quando o treino chega ao custo do valor de agora (dobra a cada 10), no evento do ato que treinou.
   O uso mora em marca.uso (a Lei do Valor não o vê, como não vê a subida). Ganha uso quem age bloco a bloco pelo gravador; o querer da semana e a conta rápida dos rivais, não.
 A ENTRADA (uma vez por save): a gente de antes ganha os seis novos pelo dado do mundo (em volta de 45, com o papel puxando, e os pontos do nível pelo molde); o personagem, pelo
@@ -304,8 +304,9 @@ def entrada(E):
 
 # ---------- a ficha, o ver e a MESA ----------
 def grupos(E, p):
-    """os doze nos quatro grupos, uma linha por grupo, com o bônus (atributo ÷ 10)"""
-    return [f"{g}: " + ', '.join(f"{a} {le(E, p, a)} (+{T.bonus(le(E, p, a))})" for a in xs) for g, xs in TA.GRUPOS]
+    """os doze nos quatro grupos, uma linha por grupo, com o que cada um põe no teste de fora da luta e da obra: o bônus e os dados (tabelas.bonus, tabelas.dados_diz)"""
+    diz = lambda v: f"{v} ({T.bonus(v):+d}".replace('-', '−') + (f", {T.dados_diz(v)}" if T.dados_diz(v) else '') + ')'
+    return [f"{g}: " + ', '.join(f"{a} {diz(le(E, p, a))}" for a in xs) for g, xs in TA.GRUPOS]
 
 
 def ver(E, pid):
@@ -313,7 +314,7 @@ def ver(E, pid):
     p = E['gente'][pid]
     if not doze(E): return (f"{p['nome']}: " + ', '.join(f"{a} {p['atributos'][a]}" for a in TA.ANTIGOS) + '.\nOs seis novos e o uso valem depois da entrada dos atributos (`python3 atributos.py entrada`).')
     tr = treino(p); u = uso(p); po = nivel.postos(p)
-    L = [f"OS DOZE de {p['nome']} (o bônus é o atributo ÷ 10):"] + ['  ' + x for x in grupos(E, p)]
+    L = [f"OS DOZE de {p['nome']} (no teste fora da luta e da obra: 2d20 + o bônus e os dados do atributo; na luta e na obra, a conta delas):"] + ['  ' + x for x in grupos(E, p)]
     L.append('O treino de cada um (o que já tem, contra o custo do próximo ponto): ' + ' · '.join(f"{a} {tr.get(a, 0)}/{TA.custo(p['atributos'][a])}" for a in ATRS))
     if u: L.append('Pelo uso: ' + ', '.join(f"{a} +{n}" for a, n in u.items() if n))
     if po: L.append('Pela subida: ' + ', '.join(f"{a} +{n}" for a, n in po.items() if n))

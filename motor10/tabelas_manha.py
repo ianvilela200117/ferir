@@ -1,7 +1,7 @@
 """tabelas_manha.py, MOTOR 10, ETAPA 4b: TODOS os números do ladino (capítulo 18; o contrato: projeto/ETAPA_4B.md, seção 12).
 
 A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura. Sobe pela escada das armas (40, 160, 500, 1.500 blocos,
-vezes o talento), com feito de Mestre para cima. Todo teste do ladino é 2d20 + o atributo ÷ 10 + a mão de manha (+ o dom escondido, + o +2 do povo) contra um número.
+vezes o talento), com feito de Mestre para cima. Todo teste do ladino é 2d20 + os dados e o bônus do atributo (o peso: tabelas.py) + a mão de manha (+ o dom escondido, + o +2 do povo) contra um número.
 A GAZUA É A ARMA, A FECHADURA É A ARMADURA: conta a diferença de categoria (o item decide).
 Mudar o ladino é mudar esta página e rodar `provas_manha.py` (ou `provas_mundo.py`, que o chama). O preço da gazua e da tocha, e o que o povo gasta de tocha, moram no
 tabelas_mercado.py; a forja da gazua, no tabelas_oficio.py.
@@ -14,11 +14,14 @@ NOMES = {'escondido': 'andar escondido', 'escutar': 'escutar', 'achar': 'achar',
          'arrombar': 'arrombar', 'atencao': 'notar a emboscada'}        # como cada teste se diz à mesa
 
 # ---------- as contas (o número contra o qual se rola) ----------
-ACHAR = (20, 6)             # 2d20 + Percepção ÷ 10 + manha, contra 20 + 6 por categoria do que está escondido (a armadilha, a passagem, o fundo falso)
-GAZUA = (24, 8)             # 2d20 + Agilidade ÷ 10 + manha, contra 24 + 8 × (a categoria da fechadura ou da armadilha − a da gazua)
+ACHAR = (20, 6)             # 2d20 + Percepção + manha, contra 20 + 6 por categoria do que está escondido (a armadilha, a passagem, o fundo falso)
+GAZUA = (24, 8)             # (a régua de antes do peso novo) contra 24 + 8 × (a categoria da fechadura ou da armadilha − a da gazua)
+GAZUA_PESO = {0: 30, 1: 39, 2: 61, 'baixo': 8, 'alto': 22}      # (Dia 310) com o peso novo: 2d20 + Agilidade + manha contra isto, pela DIFERENÇA de categoria (a fechadura − a gazua), medido uma por uma
+                            # (tabelas.degrau_cd): o Leigo de Agilidade 60 abre a do par em 3 de 4, uma acima em 1 de 3 e duas acima quase nunca; o Mestre de 90, duas acima, em menos de 2 de 5
 SEM_GAZUA = -1              # sem gazua (o grampo, a ponta da faca), ela conta um degrau abaixo do Comum
 FALHA = 5                   # falhar por isto ou mais: a armadilha dispara em quem desarmava; a gazua (ou a arma de arrombar) perde 1 de durabilidade
-ARROMBAR = (24, 8)          # 2d20 + Força ÷ 10, contra 24 + 8 × (a categoria da porta − a da arma de impacto em uso). A mão de manha não soma
+ARROMBAR = (24, 8)          # (a régua de antes) contra 24 + 8 × (a categoria da porta − a da arma de impacto em uso). A mão de manha não soma
+ARROMBAR_PESO = {0: 27, 1: 35, 2: 52, 'baixo': 8, 'alto': 17}   # (Dia 310) com o peso novo: 2d20 + Força contra isto, pela diferença de categoria (a porta − a arma): quem tem 50 fica onde estava, e a porta duas acima pede Força de 80 para cima
 ARROMBAR_ARMAS = ('maça', 'martelo', 'malho')       # as armas de impacto que arrombam
 OMBRO = -1                  # arrombar sem arma de impacto em uso: o ombro conta um degrau abaixo do Comum
 ESCUTAR = dict(madeira=22, ferro=26, pedra=26, mortos=6)     # escutar à porta: contra isto pelo material; os mortos não respiram (+6)
@@ -33,7 +36,7 @@ TREINO_PEDE_GAZUA = True    # sem gazua não há fechadura para treinar: o trein
 CHANCE_CATS = (0, 1, 2)     # a mesa do ladino mostra a chance contra estas categorias (Comum, Incomum, Rara)
 
 # ---------- o furto (fica escrito; entra na etapa 3, com a gente que lembra e a vila com justiça) ----------
-FURTO = dict(contra=20, guarda=4, leva='1d6', pena=3, preso_dias=3)     # 2d20 + Agilidade ÷ 10 + manha contra 20 + Percepção ÷ 10 da vítima (+4 se guarda ou mercador);
+FURTO = dict(contra=20, guarda=4, leva='1d6', pena=3, preso_dias=3)     # 2d20 + Agilidade + manha contra 20 + a Percepção da vítima (tabelas.passivo) (+4 se guarda ou mercador);
                             # passou: 1d6 × (1 + metade do grau de manha) de prata; falhou por 5 ou mais: crime (devolve e paga o triplo, ou 3 dias preso)
 FURTO_LIGADO = False        # desligado nesta etapa: o `manha.py furtar` recusa com a frase (o ladino de começo tiraria uns 34 de prata por dia da bolsa da vila: é mina)
 

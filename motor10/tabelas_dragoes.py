@@ -47,7 +47,7 @@ VIDA = {    # dorme: dias de sono depois de comer · come: gado de um ataque · 
     'velho':  dict(dorme=(90, 180), come=120, prata=(50, 150), mata=(1, 5), tributo=0.05),
     'ancião': dict(dorme=(300, 400), come=200, prata=(100, 300), mata=(2, 8), tributo=0.08),
 }
-VIGILIA = dict(base=20, leve=2, sobe=2)      # contra 20 + Percepção ÷ 10 + 2, e +2 a cada punhado tirado no mesmo sono (o teste do ladrão: manha.testa 'escondido')
+VIGILIA = dict(base=20, base_peso=27, leve=2, sobe=2)      # contra 20 (com o peso novo, 27: medido no MI4, o ladrão de Agilidade 80 não vive de roubar dragão) + a Percepção dele (que não rola: tabelas.passivo) + 2, e +2 a cada punhado tirado no mesmo sono (o teste do ladrão: manha.testa 'escondido')
 CONTA = dict(filhote=(0, 2), jovem=(1, 3), adulto=(1, 2), velho=(0, 1), ancião=(0, 1))   # numa região de 16 lugares (para o gerador da etapa 7)
 
 # ---------- o covil do gerador (masmorra.gera, molde covil): o nome do dragão que mora lá (um nome é de um dragão só) ----------

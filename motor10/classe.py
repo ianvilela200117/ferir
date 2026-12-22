@@ -441,7 +441,7 @@ def exame(E, pid, k, q, rola=None):
         ok = any(it.get('feito_por') == pid and it.get('cat', 0) >= cat and it.get('efeitos') and it.get('dono') == pid for it in E['itens']['itens'].values())
         dado = 'a peça mostrada: ' + ('serve' if ok else f'nenhuma peça {"Incomum" if cat == 1 else "acima"} com efeito, feita por você, nas suas mãos')
     else:
-        at, cd = ex['teste']; r = rola(at, cd) if rola else teste.rola(E, f"o exame de {f['nome']}", at, cd, quem=pid)
+        at, cd = ex['teste']; cd = T.cd(cd); r = rola(at, cd) if rola else teste.rola(E, f"o exame de {f['nome']}", at, cd, quem=pid)
         ok = r['passou']; dado = teste.diz(E, r) if not rola else str(r.get('total'))
     ef = [['pessoa', pid, 'moedas', 'soma', -sal], ['pessoa', q, 'moedas', 'soma', sal]]
     if ok: o = _oferta(p, k); o.update(exame=True); ofs = dict(_m(p).get('ofertas') or {}); ofs[k] = o; ef.append(['pessoa', pid, 'marca.ofertas', 'poe', ofs])

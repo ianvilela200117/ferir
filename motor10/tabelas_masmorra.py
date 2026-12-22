@@ -23,8 +23,8 @@ LUZ_FEITICO = 'luz'         # o feitiço que alumia (tabelas_magia)
 
 # ---------- quem vê primeiro ----------
 ATENTO = {-1: -6, 0: 0, 1: 4}       # dormindo, à toa, alerta: na Percepção de quem vigia (o morto não dorme)
-ESCONDIDO = 20              # o grupo anda escondido contra 20 + Percepção ÷ 10 do melhor vigia + ATENTO
-ATENCAO = 20                # quem vai na frente: Percepção + manha contra 20 + Agilidade ÷ 10 dos que emboscam
+ESCONDIDO = 20              # o grupo anda escondido contra 20 + a Percepção do melhor vigia (que não rola: tabelas.passivo) + ATENTO
+ATENCAO = 20                # quem vai na frente: Percepção + manha contra 20 + a Agilidade dos que emboscam (tabelas.passivo)
 EMBOSCA = ('gárgula', 'aranha')     # quem arma emboscada (testa-se a atenção mesmo à toa)
 INICIO = dict(viu='perto', aberta='longe', porta='colado', notou='perto', vem='perto', surpreso='perto', acorda='perto')      # acorda: o dragão que acorda no punhado (a luta abre ali, perto)
 ESCUTA = (3, 'poucos', 'muitos')    # escutar diz "de poucos" até tantos, "de muitos" acima (nunca o número)
@@ -48,7 +48,7 @@ ARMADILHAS = {
 DIZ_GUARDADO = {'dardo': 'uma agulha que salta da fechadura', 'lâmina': 'uma lâmina que salta da tampa', 'gás': 'um sopro de pó que sai da tampa', 'runa': 'uma runa riscada na tampa',
                 'alarme': 'um fio de sinos preso à tampa'}     # a armadilha do que a sala guarda (o baú, o sarcófago) não é "um furo na parede": a frase dela
 ARMADILHA_ACERTO = 6        # 2d20 + isto + o bônus da categoria, contra a Defesa sem escudo (ou a Firmeza, a runa)
-ESQUIVA = (20, 6)           # Agilidade ou Vigor contra 20 + 6 por categoria
+ESQUIVA = (20, 6)           # Agilidade ou Vigor contra 20 + 6 por categoria (com o peso novo, 23 + 6: tabelas.cd)
 PASSAGEM = -6               # achar de passagem: quem vai na frente, de graça, 6 mais difícil
 RUNA_MALDICAO = dict(nome='a marca da runa', tipo='marca')      # a runa da Incomum para cima amaldiçoa (passo 1, da categoria dela; quebra longe da sala, 7 dias)
 

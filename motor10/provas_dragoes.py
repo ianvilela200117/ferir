@@ -200,8 +200,8 @@ def PM_prata(E): return sum(p['moedas'] for p in E['gente'].values()) + sum((l.g
 def _roubo(n):
     R = {}
     E = _mundo_covil(dorme=30); d = dragoes.de(E, 'covil')
-    vj = T.cd(20) + T.passivo(75) + 2      # (o peso, turno 52) a base sobe com as dificuldades fixas e a Percepção do dragão conta como a de quem não rola (o bônus e a média dos d6): sem o peso, 29
-    R[f'dormindo, a vigília do jovem é {vj} (20 + 75 ÷ 10 + 2' + (', com o peso: a base +3, o bônus novo e a média dos d6' if T.PESO_NOVO else '') + ')'] = dragoes.vigilia(E, 'covil') == vj and not dragoes.acordado(E, 'covil') and d['prata_sono'] == 300
+    vj = 27 + 14 + 2      # (Dia 310, o peso novo) a base é 27 (medida no MI4) e a Percepção 75 do dragão, que não rola, conta 14 (o meio do caminho entre o ÷ 10 e a média do bônus com os dados): 43. Antes do peso: 20 + 7 + 2 = 29
+    R[f'dormindo, a vigília do jovem é {vj} (27 + 14 da Percepção 75, que não rola, + 2)'] = dragoes.vigilia(E, 'covil') == vj and not dragoes.acordado(E, 'covil') and d['prata_sono'] == 300
     ef, txt = dragoes.punhado(E, 'covil', 'eu'); estado.aplica(E, 'masmorra', ef, onde='covil', texto='um punhado')
     R['o punhado é a sexta parte da prata do sono (50), e a vigília sobe 2'] = E['gente']['eu']['moedas'] == 30 + 50 and dragoes.vigilia(E, 'covil') == vj + 2
     for _ in range(5): ef, txt = dragoes.punhado(E, 'covil', 'eu'); estado.aplica(E, 'masmorra', ef, onde='covil', texto='um punhado')
@@ -211,7 +211,7 @@ def _roubo(n):
     estado.aplica(E, 'masmorra', dragoes.acorda(E, 'covil'), onde='covil', texto='o dragão acorda')
     R['acordado, ninguém rouba (sem vigília), e monta diz que não dorme'] = dragoes.acordado(E, 'covil') and dragoes.vigilia(E, 'covil') is None and dragoes.monta(E, 'covil')[1] is False
     R['o estado fica inteiro'] = not estado.valida(E)
-    return [('O ROUBO DE QUEM DORME: a vigília é 20 + Percepção ÷ 10 + 2, mais 2 a cada punhado do sono; o punhado é a sexta parte da prata de quando ele adormeceu (acabada a prata, uma peça); acordado, ninguém rouba',
+    return [('O ROUBO DE QUEM DORME: a vigília é 27 + a Percepção de quem não rola + 2, mais 2 a cada punhado do sono; o punhado é a sexta parte da prata de quando ele adormeceu (acabada a prata, uma peça); acordado, ninguém rouba',
              ' · '.join(f'{k}: {sn(v)}' for k, v in R.items()), all(R.values()))]
 
 
