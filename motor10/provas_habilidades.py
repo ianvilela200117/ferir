@@ -817,6 +817,10 @@ def hb16(n):
             if st != 'parada': break
         inteiro = inteiro and bool(S['fim']); usadas |= {k for f in S['L'] for k in f.get('hab_feitas') or () if k in H.ARTES}
     ok['o_grupo_e_o_arquivo'] = inteiro and len(usadas) >= 20
+    # e a ordem da Arte tira do acuado quem o jogador passa a comandar, como toda ordem (o estresse achou: ficava com −4 e sem avançar)
+    luta.semente(86); S = luta.nova([lado('a', {'corte_brasa': 3}, 'espada')], [lado('b', None, 'espada')], inicio='colado', quieto=True)
+    fa = S['L'][0]; fa['abalado'] = fa['acuado'] = True; fa['controla'] = False; luta.ordem(S, 'a: fazer corte de brasa em b')
+    ok['a_ordem_tira_do_acuado'] = bool(fa['controla'] and not fa['acuado'] and fa['abalado'] and S['ordens']['a'].get('hab') == 'corte_brasa')
     # 7. a luta sem Arte é a mesma: os ganchos ligados à força (S['artes']) não mudam um dado de quem não tem Arte
     difer = 0
     for i in range(60):

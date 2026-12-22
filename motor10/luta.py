@@ -1875,7 +1875,7 @@ def ordem(S, txt):
     sanha = S.get('hab') and f.get('hab') and (f.get('acesa') == 'sanha' or f.get('sanha_arma'))
     if palavras or (sanha and (pal[0] in ('recuar', 'guardar', 'lancar') or pal[-1] in ('defensiva', 'bigorna'))):      # (fase 2) as palavras das habilidades (e a ordem que apaga a Sanha, ou que ela recusa)
         if not S.get('hab') or not f.get('hab'): sys.exit(f'{f["nome"]} não tem habilidade de luta')
-        f['controla'] = True; resto2 = habilidade.ordem(S, f, resto.strip())
+        f['controla'] = True; f['acuado'] = False; resto2 = habilidade.ordem(S, f, resto.strip())      # (a etapa 310) a ordem da habilidade e da Arte também tira do acuado, como as outras
         if resto2 is None: return
         pal = resto2.split()
         if not pal: return
