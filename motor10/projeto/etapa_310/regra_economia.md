@@ -79,7 +79,7 @@ As linhas são as do arquivo no começo da etapa. **Ficam como estão**, porque 
 
 No fim da seção A FORJA DE QUATRO PARTES (no lugar da linha do "um terço"), e vale também para o saque:
 
-- **A LOJA E O BALCÃO** (REGRAS 8.8): a loja paga **40%** pelas peças, mais 5 pontos por grau de comércio, e 20% a menos por igual que já tem. **A primeira peça sai inteira; cada peça vendida tira 30% da seguinte, seja qual for** (a Incomum pesa por duas, a Rara por quatro), e o balcão esvazia um lugar a cada 7 a 14 dias. A linha **O balcão** da MESA diz quanto ela paga hoje e quando volta ao inteiro.
+- **A LOJA E O BALCÃO** (REGRAS 8.8): a loja paga **40%** pelas peças, mais 5 pontos por grau de comércio, e 20% a menos por igual que já tem. **A primeira peça sai inteira; cada peça vendida tira 30% da seguinte, seja qual for** (a OBRA NOVA, de autor vivo, pesa mais: a Incomum por duas, a Rara por quatro; a peça achada, tomada ou antiga pesa por uma só), e o balcão esvazia um lugar a cada 7 a 14 dias. A linha **O balcão** da MESA diz quanto ela paga hoje e quando volta ao inteiro.
   O Mestre diz isso à mesa ANTES de o jogador vender a segunda peça ("o mercador coça o queixo: já comprei duas suas nesta semana"). Vende-se a melhor primeiro; o resto espera, vai a outra loja, ou serve de encomenda.
 
 E uma linha na seção da MESA (o que o SÓ O MESTRE não repete mais):
@@ -92,7 +92,7 @@ E uma linha na seção da MESA (o que o SÓ O MESTRE não repete mais):
 
 ## Etapa do Dia 310 (fora do jogo): a loja a 40% e o balcão
 - **Por quê:** a loja paga 40% por decisão do jogador. A forja de quatro partes acerta mais, e com 40% a loja nova virava mina (35 de prata por dia para um Treinado, 61 para um Mestre, na primeira semana). A onda 1 baixou a paga para um terço; a decisão dele voltou, e o freio mudou de lugar.
-- **O balcão** (`lugar.balcao`): cada peça vendida ocupa lugares (Comum 1, Incomum 2, Rara 4, Épica 8), e por lugar ocupado a loja paga 30% a menos pela seguinte, seja qual for; o tempo desocupa um lugar a cada 7 a 14 dias. Uma peça só rende sempre os 40% inteiros. A mesa diz antes da venda.
+- **O balcão** (`lugar.balcao`): cada peça vendida ocupa lugares (a obra nova, de autor vivo: Comum 1, Incomum 2, Rara 4, Épica 8; a achada, tomada ou antiga: 1), e por lugar ocupado a loja paga 30% a menos pela seguinte, seja qual for; o tempo desocupa um lugar a cada 7 a 14 dias. Uma peça só rende sempre os 40% inteiros. A mesa diz antes da venda.
 - **Saiu** a conta "acima do alvo da categoria": no save, o ferreiro da vila enchia a prateleira, e uma peça que a loja não tinha saía por nada.
 - **As metas novas:** o Treinado até 27 por dia e o Mestre até 36 na primeira semana de uma loja nova (medido: 14 e 21; o anão, 23 e 29). A mão melhor rende mais que o soldo de 18, e não o triplo.
 - **A leva da alquimia** lê a Inteligência pela régua da bancada (÷ 10): com o peso novo ela somava o dobro da Afinidade, que é o atributo do ofício. A frase do fim da leva, do encanto e da runa diz todas as parcelas (a Inteligência, a árvore, o povo).
