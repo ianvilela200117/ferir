@@ -54,6 +54,17 @@ APELIDO = {HABS[k]['substitui']: k for k in sorted(_PASSIVAS) if HABS[k].get('su
 
 
 def passiva(k): return k in _PASSIVAS
+# AS DA MAGIA QUE SÃO DA LUTA: a ordem, o gatilho ou o custo delas é na luta, com os números do próprio degrau (as outras de magia são da banca, e na luta têm só o uso pequeno, em `luta_numeros`)
+NA_LUTA = ('modo_rubro', 'gotas', 'acende_tudo', 'mao_feitico', 'palavra_na_boca', 'pele_emprestada', 'hora_emprestada', 'palavra_engolida', 'cerca_viva', 'nome_no_caderno', 'mao_casa', 'ps_trad_mana', 'runa_volta')
+def da_luta(o): return bool(o) and (o.get('dominio') == 'luta' or o.get('chave') in NA_LUTA)
+_NL = {}
+def numeros_luta(o, g):
+    """os números da habilidade na luta, no degrau g (0 a 2): os dela mesma, se é da luta (com o que a linha disser só para a luta); senão, os do uso pequeno. {}: não tem uso na luta"""
+    if not da_luta(o): return ((o.get('luta_numeros') or {}).get(GRAUS[g])) or {}
+    if not o.get('luta_numeros'): return ((o.get('numeros') or {}).get(GRAUS[g])) or {}
+    k = (o['chave'], g); _NL[k] = _NL.get(k) or dict((o.get('numeros') or {}).get(GRAUS[g]) or {}, **(o['luta_numeros'].get(GRAUS[g]) or {})); return _NL[k]
+
+
 def graus(o, q='numeros'): return [((o.get(q) or {}).get(g) or {}) for g in GRAUS]
 
 

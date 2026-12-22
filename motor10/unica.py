@@ -35,7 +35,7 @@ def _dominios():
 def _base(k): return str(k).split('+')[0]                    # a única do trio ('pedagio_sangue+fe') é a do par, com o remate: quem faz a do par a faz
 
 
-def onde_principal(k): o = U.HABS.get(_base(k)) or {}; return 'luta' if o.get('dominio') == 'luta' else 'fora'
+def onde_principal(k): o = U.HABS.get(_base(k)) or {}; return 'luta' if U.da_luta(o) else 'fora'
 
 
 def faz(chave, onde=None):
@@ -86,7 +86,7 @@ def de(p, E=None):
         P, ps = TC.do_registro(c, _semente(E)); g = max(0, min(2, c.get('degrau', 0) or 0))
         for k in tuple(P) + tuple(ps):
             o = U.hab(k)
-            if o and not any(o is x[0] for x in out): out.append((o, g, _grau(o, 'numeros', g), _grau(o, 'numeros' if o['dominio'] == 'luta' else 'luta_numeros', g)))
+            if o and not any(o is x[0] for x in out): out.append((o, g, _grau(o, 'numeros', g), U.numeros_luta(o, g)))
     return out
 
 
@@ -368,12 +368,17 @@ def valida(E, pid, p):
 def ficha(F, p):
     """(o gancho do pessoas.ficha) F['unicas'] = {chave: {g: o degrau, gat: [gatilhos], pal: [palavras da ordem], q: quando}}: as que têm número na luta. Quem não tem classe: nada.
     A passiva que é só número já está em F['classe'] (classe.ficha)"""
+    import unica_luta
     out = {}
     for o, g, n, nl in de(p):
         if not nl or o['chave'] in TC.PASSIVA_LUTA and o['chave'] != 'ps_haste_distancia': continue
-        gat = list(o.get('gatilho_id') or []) if o['dominio'] == 'luta' else []; gat += [x for x in o.get('gatilho_luta') or [] if x not in gat]
+        gat = list(o.get('gatilho_id') or []) if U.da_luta(o) else []; gat += [x for x in o.get('gatilho_luta') or [] if x not in gat]
         out[o['chave']] = dict(g=g, gat=gat, pal=list(U.palavras(o)), q=o['quando'])
+        if '+' in str(o.get('classe')): q = unica_luta.piso(p, o['chave']); out[o['chave']].update(piso=q) if q else None      # (a liga da Mão Dupla)
     if out:
+        for c in acesas(p):                                 # o feito torto (as Secretas): a única dele puxa o sabor do caminho de quem o fez
+            P, ps = TC.do_registro(c, None)
+            if any(str(k).startswith('sabor_') for k in ps): [out[k].update(torto=1) for k in P if k in out]
         F['unicas'] = out
         if p.get('unicas_dia'): F['unicas_dia'] = dict(p['unicas_dia'])
 
@@ -392,7 +397,7 @@ def do_dia(E, pid):
 
 def luta_n(f, chave):
     """os números da habilidade na luta, no degrau de quem a tem (do trio: os do par, um degrau acima)"""
-    u = f['unicas'][chave]; o = U.hab(chave); return _grau(o, 'numeros' if o['dominio'] == 'luta' else 'luta_numeros', u['g'])
+    u = f['unicas'][chave]; o = U.hab(chave); return U.numeros_luta(o, u['g'])
 
 
 def luta_pode(S, f, chave, n=None, alvo=None):
