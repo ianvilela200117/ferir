@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """O BANCO DAS ÚNICAS NA LUTA (a etapa 310, a parte 10): a cena que serve a cada única, e o que ela vale nela, em pontos de vitória contra a mesma pessoa sem ela.
     python3 provas_unicas_luta.py mede N [CHAVE,CHAVE|Comum|luta] [saida.json]      as faixas, uma linha por única (N lutas por casa)
+    python3 provas_unicas_luta.py guarda N [CHAVE,CHAVE|Comum|luta]                 mede e grava em dados/unicas/medida_luta.json (a LU2 e a conta rápida leem dela; rodar depois de mudar número ou cena)
     python3 provas_unicas_luta.py uma CHAVE GRAU [SEMENTE]                          uma luta na cena dela, narrada
 As provas (LU1 a LU3) moram no provas_unicas.py, que chama este."""
 import copy, json, os, random, re, sys
@@ -62,7 +63,7 @@ CENA = {
     'vale_cinco': QUATRO, 'venham_todos': dict(TRES), 'golpe_ponte': dict(meus=['arco', 'arco'], deles=['espada', 'espada', 'espada'], inicio='longe'), 'tombar_tronco': QUATRO, 'medo_para': dict(deles=['bicho:múmia']), 'nome_temido': dict(TRES), 'modo_rubro': dict(eu='mago:pacto'),
     'golpe_rito': dict(eu='espada'), 'pele_brasa': dict(sanha=1), 'troco': dict(), 'eco': dict(), 'grilhao': dict(TRES), 'toma_ferro': TRES, 'faca_no_rim': TRES, 'pancada_na_nuca': TRES, 'junta_no_lugar': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=1), 'guarda_do_caido': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1), 'talho_despedida': dict(TRES, eu='espada:arco'),
     'ferida_repartida': TRES, 'ferro_partido': dict(), 'peca_mao': dict(), 'golpe_mestre': dict(), 'seta_de_arreio': TRES, 'seta_sem_ponta': TRES, 'ramo_cravado': dict(TRES), 'nome_na_seta': TRES, 'tres_pontas': TRES, 'seta_rancorosa': TRES, 'onde_a_seta_cai': dict(TRES, deles=['espada', 'espada', 'arco']), 'nao_treme': TRES,
-    'morte_solta': dict(TRES), 'minha_conta': dict(TRES), 'quantos_faltam': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1, viu_cair=1), 'acerto_de_contas': dict(TRES), 'osso_por_osso': dict(), 'corte_penitencia': dict(), 'ninguem_recua': TRES, 'pendao': TRES, 'formar': TRES, 'de_pe': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=2),
+    'morte_solta': dict(TRES), 'minha_conta': dict(eu='lança', meus=['espada', 'espada'], deles=['espada', 'espada', 'arco']), 'quantos_faltam': dict(meus=['espada', 'arco'], deles=['espada', 'espada'], seu_caido=1, viu_cair=1), 'acerto_de_contas': dict(TRES), 'osso_por_osso': dict(), 'corte_penitencia': dict(), 'ninguem_recua': TRES, 'pendao': TRES, 'formar': TRES, 'de_pe': dict(TRES, deles=['martelo', 'martelo', 'arco'], seu_no_chao=2),
     'chama_reino': TRES, 'chama_voto': TRES, 'fogo_todos': TRES, 'chama_morta': TRES, 'cuspir_brasa': dict(TRES), 'apaga_luz': dict(), 'golpe_torneio': dict(), 'eu_jurei': dict(), 'ja_morri': dict(), 'chao_devolve': dict(deles=['lança'], hab_deles=dict(rasteira=4)), 'licao_virada': dict(unica_deles='corta_fivela'), 'rente_a_orelha': dict(TRES),
     'fio_ultima_hora': dict(), 'roupa_de_espinho': dict(), 'ponta_garganta': dict(), 'casaco_vazio': dict(),
     'resiste_cabeca': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'ps_peso_ombro': dict(deles=['martelo'], deles_fx=dict(aturdir=2)), 'vigilia_brasa': dict(tempo=['escuro'], deles=['martelo'], deles_fx=dict(aturdir=2)), 'firmeza_mestre': dict(deles=['martelo'], deles_fx=dict(aturdir=2)),
@@ -182,9 +183,21 @@ MEDIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dados', 'unic
 
 
 def assina(k):
-    """a assinatura dos números de luta de uma única: mudou o número, a medida guardada não vale mais"""
+    """a assinatura dos números de luta de uma única e da cena dela: mudou um dos dois, a medida guardada não vale mais"""
     import hashlib
-    o = U.HABS[k]; return hashlib.sha1(json.dumps([o.get('numeros') if U.da_luta(o) or k in U.NA_LUTA else None, o.get('luta_numeros')], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
+    o = U.HABS[k]; return hashlib.sha1(json.dumps([o.get('numeros') if U.da_luta(o) or k in U.NA_LUTA else None, o.get('luta_numeros'), cena(k)], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
+
+
+def guarda(n, q='luta'):
+    """mede e guarda em MEDIDA (só as pedidas; as outras ficam como estão): a prova LU2 e a conta rápida (conta._unica) leem dela"""
+    try: G = json.load(open(MEDIDA, encoding='utf-8'))
+    except OSError: G = {}
+    vivas = set(mediveis()); G = {k: v for k, v in G.items() if k in vivas}
+    for m in mede(n, q): G[m['k']] = dict(n=n, sig=assina(m['k']), p=[m['entrada'], m['plena']])
+    open(MEDIDA, 'w', encoding='utf-8').write('{\n' + ',\n'.join(f'{json.dumps(k, ensure_ascii=False)}: {json.dumps(G[k])}' for k in sorted(G)) + '\n}\n')
+
+
+SO_TETO = {'peca_mao': 'o que ela vale é a sintonia (o poder de lenda sem pedir lugar dobrado); na luta, um golpe por dia', 'firmeza_mestre': 'o +4 é de sempre: é passiva de fato, e o que ela segura só vem de quem sacode ou assusta'}      # as que valem fora da cena medida: a entrada não se cobra, só o teto
 
 
 def a_ordem(S, f, k, teima=False):
@@ -252,7 +265,7 @@ def lu1(n):
 def fora_da_faixa(m, folga=TC.FOLGA):
     """[o que está fora da escada da raridade]: a entrada na faixa de entrada (a passiva e a de reação que só espera: só o teto), a Plena no teto; o erro da medida conta a favor"""
     k = m['k']; o = U.HABS[k]; (lo, hi), top = TC.ESCADA[o['raridade']]['valor']; x, y = m['p']; er = 1.5 * 100 * (0.375 / m['n']) ** 0.5; out = []
-    if o['quando'] != 'passiva' and x < lo - folga - er: out.append(f'{k} fraca na entrada ({x:+.1f}; {lo} a {hi})')
+    if o['quando'] != 'passiva' and k not in SO_TETO and x < lo - folga - er: out.append(f'{k} fraca na entrada ({x:+.1f}; {lo} a {hi})')
     if x > hi + folga + er: out.append(f'{k} forte na entrada ({x:+.1f}; {lo} a {hi})')
     if y > top + folga + er: out.append(f'{k} acima do teto na Plena ({y:+.1f}; {top})')
     return out
@@ -299,6 +312,7 @@ def main():
     a = sys.argv[1:]
     if a and a[0] == 'uma':
         c = cena(a[1]); luta.semente(int(a[3]) if len(a) > 3 else 1); S, f = monta(c, a[1], int(a[2]), seguro=1); luta.corre(S); print('\n'.join(S['log'])); print('fim:', S['fim'], '| usos:', f.get('unica_usos')); return
+    if a and a[0] == 'guarda': return guarda(int(a[1]), a[2] if len(a) > 2 else 'luta')
     if a and a[0] == 'mede': return mede(int(a[1]), a[2] if len(a) > 2 else 'luta', a[3] if len(a) > 3 else None)
     print(__doc__)
 
