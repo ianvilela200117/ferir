@@ -14,6 +14,8 @@ TESTE_BASE = 28             # O TESTE DE PASSAR (o encanto, a alquimia, a grava�
 TESTE_CAT = 6               # ... mais isto por categoria
 def contra(cat): return TESTE_BASE + TESTE_CAT * cat
 def bonus_teste(a): return int(a) // 10     # o bônus do atributo no teste de passar da bancada: a régua dele (÷ 10, sem dado do atributo), ligado ou não o peso novo (tabelas.PESO_NOVO): a CD de cima é medida com ela
+INTEL_LEVA = (-2, 5)        # o que a Inteligência soma na leva da alquimia: (Inteligência − 50) ÷ 10, entre isto e isto
+def intel_leva(a): return max(INTEL_LEVA[0], min(INTEL_LEVA[1], (int(a) - 50) // 10))      # pela régua da bancada, como a Afinidade: com a do peso novo (÷ 5) ela pesaria o dobro do atributo do ofício, contra uma CD que não mudou
 POR_POUCO = 5               # falhar por MENOS disto: a peça sai uma categoria abaixo. Por isto ou mais: a matéria some (o núcleo também)
 TOSCA = 0.5                 # abaixo do Comum não há categoria: o Comum que falha por pouco sai TOSCO (nasce com esta fração da durabilidade)
 

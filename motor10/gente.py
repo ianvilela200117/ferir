@@ -185,14 +185,14 @@ def _q_forja(E, pid, p, rs):
     fam = rs.choice(['espada', 'lança', 'machado', 'adaga', 'maça']); it = itens.item('arma', 0, familia=fam, onde=lid)
     import pecas
     if pecas.vale(E):                                       # (fase 5a, 4.7) O FERREIRO DO MUNDO PELA LEI: a obra Comum rola a Lei do Valor com a faixa; perdida, o metal se vai
-        lei = pecas.obra(E, pid, 0, lid, rs, teto=0)      # (LEITURA) a peça da loja é Comum: a lei decide se sai, tosca e os efeitos
+        lei = pecas.obra(E, pid, 0, lid, rs, teto=0, peca=it)      # (LEITURA) a peça da loja é Comum: a lei decide se sai, tosca e os efeitos
         if lei['cat'] is None:
             _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3]], f"{p['nome']} perde o metal numa obra que não saiu"); return
         it['teto_efeitos'] = lei['teto']; it['feito_por'] = pid
         if lei['livres']: it['efeitos_livres'] = lei['livres']
         if lei['cheios']: it['cheios_livres'] = lei['cheios']
         if lei['tosca']: it['dur'][0] = max(1, int(it['dur'][1] * __import__('tabelas_oficio').TOSCA))
-    v = int(mercado.valor(it) * 0.4); s0 = E['itens']['seq']
+    v = int(mercado.valor(it) * mercado.C.PAGA_PECA); s0 = E['itens']['seq']
     _ap(E, pid, [['estoque', lid, 'metal:0', 'soma', -3], ['item', 'nasce', it]] + _paga(E, lid, pid, v), f"{p['nome']} forja {it['nome']} para a loja {estado.de(E, lid)}")
     if it.get('efeitos_livres'):                            # o mundo escolhe sozinho: pelo jeito do ferreiro (a peça não tem dono)
         import oficio; oficio.escolhe_sozinho(E, f"i{s0 + 1:04d}", quem=pid)
@@ -202,7 +202,7 @@ def _q_curte(E, pid, p, rs):
     import mercado, itens
     lid = p['lugar']; est = E['lugares'][lid]['estoque']
     if est.get('couro:0', 0) < 4: return
-    it = itens.item('armadura', 0, material='couro', onde=lid); v = int(mercado.valor(it) * 0.4)
+    it = itens.item('armadura', 0, material='couro', onde=lid); v = int(mercado.valor(it) * mercado.C.PAGA_PECA)
     _ap(E, pid, [['estoque', lid, 'couro:0', 'soma', -4], ['item', 'nasce', it]] + _paga(E, lid, pid, v), f"{p['nome']} curte o couro e faz {it['nome']} para a loja")
 
 
@@ -615,7 +615,7 @@ def mesa(E):
     for k, q in E['gente'].items():
         if k == eu or q.get('estado') != 'vivo' or q.get('lugar') != lid or estado.fora(E, k): continue
         v, pq = opiniao(E, k, eu); laco = lacos_de(E, eu).get(k); gs = gesto(E, k, eu)      # (a etapa do peso) o degrau pelo gesto, nunca o número
-        if v or laco or gs: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f"; {gs}" if gs else '') + (f" — {'; '.join(pq)}" if pq else ''))
+        if v or laco or gs: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f"; {gs}" if gs else '') + (f" — {'; '.join(x + (f' (× {pq.count(x)})' if pq.count(x) > 1 else '') for x in dict.fromkeys(pq))}" if pq else ''))
     L = ['**O que a gente daqui lembra de você:**'] + L if L else []
     av = (E['gente'][eu].get('marca') or {}).get('aviso')                 # (a etapa do peso) a verdade que dói, do amigo do peito (uma semana)
     if isinstance(av, dict) and E['relogio']['dia'] - av.get('dia', 0) < M.SEMANA and av.get('quem') in E['gente'] and av.get('de') in E['gente']:
@@ -636,7 +636,7 @@ def ver(E, pid):
     if p.get('casa'): L.append(f"  casa: {(E['mundo'].get('casas') or {}).get(p['casa'], {}).get('nome', p['casa'])}")
     if p.get('lacos'): L.append('  laços: ' + ', '.join(f"{E['gente'][k]['nome']} ({laco_diz(t)})" for k, t in p['lacos'].items() if k in E['gente']))
     if eu and eu != pid:
-        v, pq = opiniao(E, pid, eu); L.append(f"  sobre você: {diz(v)} ({v:+d})" + (f" — {'; '.join(pq)}" if pq else ''))
+        v, pq = opiniao(E, pid, eu); L.append(f"  sobre você: {diz(v)} ({v:+d})" + (f" — {'; '.join(x + (f' (× {pq.count(x)})' if pq.count(x) > 1 else '') for x in dict.fromkeys(pq))}" if pq else ''))
     if p.get('memoria'): L.append('  SÓ O MESTRE, a memória: ' + ' · '.join(f"Dia {m['dia']}, {E['gente'].get(m['de'], {}).get('nome', m['de'])}: {m['o_que']} ({m['peso']:+d})" for m in p['memoria']))
     if p.get('querer'): L.append(f"  quer: {p['querer'].get('o_que')}")
     if eu and eu != pid and _vale(E):                       # (a etapa do peso) o afeto e o rancor: o número é SÓ O MESTRE; o personagem vê o gesto

@@ -225,12 +225,12 @@ def mesa(E):
     import estado
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or estado.fora(E, pid): return []
-    xs = []
+    xs = {}
     for k, q in E['gente'].items():
         if k == pid or q.get('estado') != 'vivo' or q.get('lugar') != p['lugar'] or estado.fora(E, k) or de(q) == TP.HUMANO: continue
         pv = de(q); s = (q.get('sobre') or '').split(';')[0].split(',')[0].strip().lower()
-        xs.append(f"{q['nome']} ({s if s in TP.FORMAS.get(pv, ()) else 'do povo dos ' + TP.PLURAL[pv]})")      # o "sobre" que começa pelo povo diz se é ele ou ela
-    return [f"De outros povos, aqui: {', '.join(xs)}."] if xs else []
+        xs.setdefault(s if s in TP.FORMAS.get(pv, ()) else TP.PLURAL[pv], []).append(q['nome'])      # o "sobre" que começa pelo povo diz se é ele ou ela; os do mesmo povo, juntos
+    return ["De outros povos, aqui (" + '; '.join(f"{s}: {', '.join(ns)}" for s, ns in xs.items()) + ').'] if xs else []
 
 
 def so_mestre(E): return []          # o povo não tem segredo: o que ele dá está na mesa e no `povos.py ver`

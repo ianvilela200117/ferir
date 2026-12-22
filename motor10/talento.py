@@ -238,6 +238,16 @@ def tudo(p):
         + (f" · falta rolar: {', '.join(falta(p))}" if falta(p) else '')
 
 
+def curto(p):
+    """o que pesa no `tudo`, em poucas letras, para a lista do Mestre (P Prodígio, J Jeitoso, N Negado; * já aparece): "J haste; N peso; Dom em fio (escondido)". O Lerdo sai no `talento.py mestre ID`"""
+    t = talentos(p); L = []
+    for g in sorted(TT.TALENTO, reverse=True):
+        cs = [c + ('*' if aparece(p, c) else '') for c, v in t.items() if v == g and g and TT.TALENTO[g][0] != 'Lerdo']
+        if cs: L.append(f"{TT.TALENTO[g][0][0]} {', '.join(cs)}")
+    L += [f"{TT.DOM[g][0]} em {c} ({'já se mostrou' if visto(p) else 'escondido'})" for c, g in doms(p).items()]
+    return '; '.join(L) + (f"; falta rolar: {', '.join(falta(p))}" if falta(p) else '')
+
+
 def voce(E):
     """as linhas do "Você" da MESA: o talento que já apareceu e o dom que já se mostrou"""
     import estado
@@ -251,8 +261,10 @@ def so_mestre(E):
     pid = estado.eu(E)
     if not pid: return []
     aqui = estado.onde(E, pid)
-    return [f"talento e dom de {x['nome']}: {tudo(x)}" for k, x in E['gente'].items()
-            if isinstance(x, dict) and x.get('estado') == 'vivo' and (k == pid or estado.onde(E, k) == aqui) and (talentos(x) or doms(x))]
+    quem = [(k, x) for k, x in E['gente'].items() if isinstance(x, dict) and x.get('estado') == 'vivo' and (k == pid or estado.onde(E, k) == aqui) and (talentos(x) or doms(x))]
+    eu = [f"talento e dom de {x['nome']}: {tudo(x)}" for k, x in quem if k == pid]
+    L = [f"{x['nome']}: {curto(x)}" for k, x in quem if k != pid and curto(x)]      # (o Dia 310: a MESA cresceu) uma linha para todos, e o que se repetia em cada uma dito uma vez só
+    return ([f"talento e dom de quem está aqui (P Prodígio, J Jeitoso, N Negado; * já aparece; no que não está aqui, Comum ou Lerdo: `talento.py mestre ID`): {' · '.join(L)}"] if L else []) + eu
 
 
 if __name__ == '__main__':

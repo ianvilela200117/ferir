@@ -363,7 +363,11 @@ def mesa(E):
 
 def so_mestre(E):
     if not tem(E): return []
-    return ['as frentes: ' + ' · '.join(f"{k} {f['nome']} (passo {f['passo']}" + (f", {f['fim']}" if f.get('fim') else '') + ')' for k, f in todas(E).items())]
+    ab = [(k, f) for k, f in todas(E).items() if not f.get('fim')]; fim = {}
+    for k, f in todas(E).items():
+        if f.get('fim'): fim.setdefault(f['fim'], []).append(k)
+    return ['as frentes: ' + (' · '.join(f"{k} {f['nome']} (passo {f['passo']})" for k, f in ab) or 'nenhuma aberta')
+            + ''.join(f"; {'barradas' if q == 'barrada' else 'no desfecho' if q == 'desfecho' else q}: {', '.join(ks)}" for q, ks in fim.items()) + (' (`frentes.py mestre`)' if fim else '')]      # a que acabou não decide mais nada: só o número
 
 
 if __name__ == '__main__':

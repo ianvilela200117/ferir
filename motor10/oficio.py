@@ -247,8 +247,8 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     c = dict(maestria=mao(p, oficio), afinidade=bn, bonus_de=quais, oficina=v, preparo=min(O.PREPARO_MAX, prep + talento.dom_visto(p, oficio)), pena=corpo.pena(p, estado.agora(E)), contra=O.contra(cat) if contra is None else contra)
     c['oculto'] = min(O.PREPARO_MAX, prep + talento.dom(p, oficio)) - c['preparo']
     vm, vt, fc = valor_ferramentas(E, pid, oficio); c['ferramenta'] = vm + vt; c['ferramenta_cat'] = fc       # o martelo de forja e a tenaz somam também no teste de passar (o ajuste)
-    import atributos                                        # (a etapa dos atributos) a leva da alquimia (fora da Lei do Valor): a Inteligência soma por cima
-    c['intel'] = atributos.por_cima(E, p, 'Inteligência') if oficio == 'alquimia' else 0
+    import atributos                                        # (a etapa dos atributos) a leva da alquimia (fora da Lei do Valor): a Inteligência soma por cima, pela régua da bancada (o peso não mexe na obra)
+    c['intel'] = O.intel_leva(atributos.le(E, p, 'Inteligência')) if oficio == 'alquimia' else 0
     import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel'] + c['arvore']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
     if oficio == 'encanto': import povos; c['povo'] = povos.mod(p, 'encanto'); c['mais'] += c['povo']      # (os povos, Dia 310) o encanto do gnomo (+) e o do meio-orc (−)
@@ -713,8 +713,9 @@ def diz_valor(c):
 
 def _diz_bonus(c): return ' e '.join(c.get('bonus_de') or ('Afinidade',))      # de quem é o bônus do teste de passar: a Afinidade, ou a Força e a Agilidade (o ajuste)
 def _diz_resto(c, junto=' + '):
-    """as parcelas do teste de passar que nem toda conta tem: a ferramenta, a Inteligência (a alquimia), a árvore, a mão de medida (a conta escrita fecha com o dado)"""
-    return ''.join(f"{junto}{nome} {c[k]}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('medida', 'mão de medida')) if c.get(k))
+    """as parcelas do teste de passar que nem toda conta tem: a ferramenta, a Inteligência (a alquimia), a árvore, o povo (o encanto do gnomo e o do meio-orc), a mão de medida
+    (a conta escrita fecha com o dado)"""
+    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('medida', 'mão de medida')) if c.get(k))
 def diz_conta(c, pouco='sai uma abaixo', perde='perde tudo', banca='oficina'):
     partes = f"maestria {c['maestria']} + {_diz_bonus(c)} {c['afinidade']} + {banca} {c['oficina']} + preparo {c['preparo']}{_diz_resto(c)}" + (f" − {-c['pena']} do corpo" if c['pena'] else '')
     return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}"

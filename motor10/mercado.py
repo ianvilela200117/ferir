@@ -11,17 +11,18 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
   AS PEÇAS DA LOJA são itens do Livro de Itens com "onde" no lugar, sem dono e que não estão SOLTOS (caídos no chão), até o Épico. Valem o preço da categoria
     (30 a Comum, vezes 6 por categoria: é o da espada. A ARMA VALE PELA MATÉRIA QUE LEVA: a adaga, de 1 de metal, um terço; o montante, de 5, cinco terços.
     A armadura, na proporção do que cobre: o elmo vale um quarto) menos o conserto que pedem (2% por ponto gasto); quebrada, a sucata (10%); sob medida, uma categoria abaixo.
-    A loja pede o valor; PELAS PEÇAS PAGA MENOS QUE PELOS BENS: UM TERÇO do valor, e 5 pontos a mais por grau de comércio de quem vende (até 53,3%);
+    A loja pede o valor; PELAS PEÇAS PAGA MENOS QUE PELOS BENS: 40% do valor, e 5 pontos a mais por grau de comércio de quem vende (até 60%);
     e 20% a menos por cada peça igual (tipo, família ou material, categoria) que já tem na prateleira.
-    A LOJA FARTA CONTA A PRATELEIRA INTEIRA DA CATEGORIA: cada lugar guarda o alvo de peças por categoria (lugar.alvo_pecas: o que o gerador pôs na prateleira ao abrir
-    a loja), e a loja paga também 20% a menos por cada peça da mesma categoria que a prateleira tem acima desse alvo. Quem compra da prateleira abre espaço de novo.
+    O BALCÃO (Dia 310): cada peça que a loja compra ocupa lugares do balcão dela (lugar.balcao: a Comum 1, a Incomum 2, a Rara 4, a Épica 8), e por lugar ocupado ela paga 30% a menos
+    pela seguinte, seja qual for; o tempo desocupa um lugar a cada 7 (capital), 8 (cidade), 10 (vila) ou 14 dias (aldeia, posto). UMA PEÇA SÓ, na loja que não a tem e de balcão livre,
+    rende sempre a parte inteira: a regra pesa na repetição. O que o povo do lugar faz para a prateleira não ocupa o balcão. A mesa diz o balcão antes da venda.
     A peça que está EM USO não se vende: guarda-se antes (`ato.py tirar ITEM`).
   A MAGIA NO MERCADO (etapa da magia): as POÇÕES do Comum ao Raro são bens como os outros ("cura:0", "antídoto:1"), com preço pelo estoque e o povo que gasta;
     a peçonha (matéria) e a água benta também. O VENENO DE LÂMINA a loja não negocia: é crime nas vilas (quem vende é a bruxa). O "vender tudo" não leva as poções
-    nem a água benta (são de usar: venda pelo nome). O FOCO, o AMULETO e o ESCRITO a loja negocia como peça (um terço do valor, mais a mão de comércio; a loja farta conta
-    junto com as armas da mesma categoria). O elixir (a poção do Épico para cima) não tem loja. A parte da magia de um mercado abre-se à parte (`mercado.py magia`).
+    nem a água benta (são de usar: venda pelo nome). O FOCO, o AMULETO e o ESCRITO a loja negocia como peça (40% do valor, mais a mão de comércio; ocupam
+    o balcão como as armas). O elixir (a poção do Épico para cima) não tem loja. A parte da magia de um mercado abre-se à parte (`mercado.py magia`).
   A DESCIDA NO MERCADO (etapa 4b): a TOCHA é bem como os outros (1 de prata de base; o povo a gasta), e a GAZUA a loja negocia como peça (vale pela matéria, a da adaga:
-    Comum 10; paga-se um terço, mais a mão de comércio). A CHAVE a loja não compra nem vende. A parte da masmorra de um mercado abre-se à parte (`mercado.py masmorra`):
+    Comum 10; paga-se 40%, mais a mão de comércio). A CHAVE a loja não compra nem vende. A parte da masmorra de um mercado abre-se à parte (`mercado.py masmorra`):
     a tocha no alvo, com a produção no consumo, e a gazua na prateleira. O "vender tudo" não leva a tocha (é de usar: venda pelo nome).
   A FEIRA RARA (etapa do Dia 310): a capital e as cidades têm à venda um pouco da matéria Rara (metal, couro, osso, madeira, erva), que as caravanas trazem menos do que o povo de lá
     gasta: o estoque se assenta em ~30% do alvo (~10 de metal na capital, 3 a 5 nas cidades) e o preço em ~1,8 da base (o metal a ~200). Nenhum outro lugar a tem. Abre-se à parte (`mercado.py rara`).
@@ -331,37 +332,58 @@ def iguais(E, lid, it):
 
 
 def alvo_pecas(E, lid):
-    """{categoria: quantas peças a loja do lugar quer ter na prateleira}: o que o gerador pôs nela ao abrir a loja (lugar.alvo_pecas). Categoria sem alvo: zero.
+    """{categoria: quantas peças} com que o gerador abriu a prateleira do lugar (lugar.alvo_pecas). Não entra no que a loja paga (desde o Dia 310 quem pesa é o balcão). Categoria sem alvo: zero.
     O lugar que não guardou alvo nenhum (o mercado aberto antes de a regra existir) vale o da tabela do tipo dele: o que o gerador poria na prateleira."""
     l = E['lugares'][lid]; a = l.get('alvo_pecas')
     if not isinstance(a, dict): return C.alvo_pecas(l.get('tipo'))
     return {int(k): v for k, v in a.items() if isinstance(k, str) and k.isdigit() and isinstance(v, (int, float)) and not isinstance(v, bool)}
 
 
-def sobra(E, lid, it):
-    """quantas peças DA MESMA CATEGORIA desta a prateleira do lugar tem ACIMA do alvo dela (sem contar a própria peça): a loja farta da categoria inteira"""
-    tem = sum(1 for i, x in prateleira(E, lid).items() if i != it.get('id') and x['cat'] == it['cat'])
-    return max(0, tem - int(alvo_pecas(E, lid).get(it['cat'], 0)))
+# ---------- (a etapa do Dia 310) O BALCÃO: o que a loja comprou há pouco pesa na peça seguinte, seja qual for (tabelas_mercado.BALCAO) ----------
+def balcao(E, lid):
+    """quantos lugares do balcão da loja estão ocupados HOJE: os que as vendas ocuparam (lugar.balcao), menos os que o tempo já desocupou. O lugar que nunca comprou peça de ninguém: zero"""
+    l = E['lugares'][lid]; b = l.get('balcao')
+    if not isinstance(b, dict): return 0
+    return max(0, int(b.get('n', 0)) - max(0, E['relogio']['dia'] - b.get('dia', 0)) // C.balcao_dias(l.get('tipo')))
+
+
+def ocupa_balcao(E, lid, cat):
+    """o efeito de uma peça que a loja compra: ocupa o balcão. O dia guardado é o do último lugar que se desocupou: vender de novo não apaga os dias que já correram"""
+    n = balcao(E, lid); b = E['lugares'][lid].get('balcao'); hoje = E['relogio']['dia']; ritmo = C.balcao_dias(E['lugares'][lid].get('tipo'))
+    return ['lugar', lid, 'balcao', 'poe', dict(n=n + C.balcao_ocupa(cat), dia=b['dia'] + (hoje - b['dia']) // ritmo * ritmo if n else hoje)]
+
+
+def farta(E, lid, it, ja=0):
+    """a parte do preço inteiro que a loja paga por esta peça hoje: 20% a menos por igual na prateleira, 30% a menos por lugar ocupado do balcão (e pelos `ja` que ainda vão ocupá-lo).
+    A conta é uma só: a venda, o regateio, a mesa e a parte dos companheiros na descida (masmorra.parte_peca) usam esta"""
+    return C.FARTA ** iguais(E, lid, it) * C.BALCAO ** (balcao(E, lid) + ja)
+
+
+def diz_balcao(E, lid, curto=False):
+    """o balcão em palavras, para a mesa e a venda ('' com ele livre): quanto a loja paga hoje, e em quantos dias volta ao preço inteiro"""
+    n = balcao(E, lid)
+    if not n: return ''
+    ritmo = C.balcao_dias(E['lugares'][lid].get('tipo')); b = E['lugares'][lid]['balcao']; anda = max(0, E['relogio']['dia'] - b['dia']) % ritmo
+    return f"{_pct(round(C.BALCAO ** n, 2))} do que pagaria por qualquer peça" + ('' if curto else f", porque comprou há pouco (o balcão tem {estado.tantos(n, 'lugar ocupado', 'lugares ocupados')}; desocupa um a cada {ritmo} dias, e volta ao preço inteiro em {estado.tantos(n * ritmo - anda, 'dia', 'dias')})")
 
 
 def paga_peca(E, pid, it, lid=None, vista=False):
-    """o que a loja paga por esta peça a esta pessoa: a parte dela no valor (tabelas_mercado.PAGA_PECA: um terço, mais a mão de comércio), 20% a menos por cada peça igual que a prateleira já tem,
-    e 20% a menos por cada peça da mesma categoria que a prateleira tem acima do alvo do lugar"""
+    """o que a loja paga por esta peça a esta pessoa: a parte dela no valor (tabelas_mercado.PAGA_PECA: 40%, mais a mão de comércio), menos o que tiram as iguais da prateleira e o balcão (farta)"""
     p = E['gente'][pid]; lid = lid or p['lugar']; ca = carisma(E, pid)       # (a etapa dos atributos) o Carisma de quem vende a peça: até 10% a mais (a prata sai da loja)
-    return math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)) * (1 + ca), 6)) if ca else math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)), 6))
+    return math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * farta(E, lid, it) * (1 + ca), 6)) if ca else math.floor(round(parte_peca_de(E, pid, it, lid, vista) * valor(it) * farta(E, lid, it), 6))
 
 
 def _regateio(E, pid, it, lid, ps, vista=False):
     """(fase 2) o que a loja paga pela peça com o regateio de hoje: cada passo põe 5 pontos, nunca acima de 60%; `vista` (o conserto F): a conta da mesa, sem o dom escondido"""
     import tabelas_habilidades as HT
     pp = parte_peca_de(E, pid, it, lid, vista)
-    return math.floor(round(min(HT.TETO_PECAS, max(pp, pp + HT.PASSO_PRECO * ps)) * valor(it) * C.FARTA ** (iguais(E, lid, it) + sobra(E, lid, it)) * (1 + carisma(E, pid)), 6))
+    return math.floor(round(min(HT.TETO_PECAS, max(pp, pp + HT.PASSO_PRECO * ps)) * valor(it) * farta(E, lid, it) * (1 + carisma(E, pid)), 6))
 
 
 def _cats(c): return FEM[c][:-1] + 'ns' if FEM[c].endswith('m') else FEM[c] + 's'          # o plural da categoria que vem depois de "peças": Comuns, Incomuns, Raras, Épicas
-def _diz_farta(it, k, sb):
-    """por que a loja paga menos por esta peça, em palavras: "2 iguais e 3 peças Comuns além das que quer ter" (ou '' se paga o preço inteiro)"""
-    return ' e '.join(x for x in (estado.tantos(k, 'igual', 'iguais') if k else '', f"{estado.tantos(sb, 'peça ' + FEM[it['cat']], 'peças ' + _cats(it['cat']))} além das que quer ter" if sb else '') if x)
+def _diz_farta(E, lid, k, curto=False):
+    """por que a loja paga menos por esta peça, em palavras: "tem 2 iguais na prateleira e paga hoje 49% do que pagaria por qualquer peça" (ou '' se paga o preço inteiro)"""
+    return ' e '.join(x for x in (f"tem {estado.tantos(k, 'igual', 'iguais')} na prateleira" if k else '', f"paga hoje {diz_balcao(E, lid, curto)}" if balcao(E, lid) else '') if x)
 
 
 def _diz_peca(it): return rotulo(it, f"{it['dur'][0]}/{it['dur'][1]}", 'QUEBROU' if it['dur'][0] <= 0 else '', f"sob medida para {it['sob_medida'].get('dono')}" if it.get('sob_medida') else '')
@@ -406,7 +428,7 @@ def preco_peca_de(E, pid, it, vista=False, passos=0):
     return max(1, math.ceil(round(valor(it) * (1 - rg + lg), 6))) if lg or rg else preco_peca(it)
 
 
-def _pct(x): return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else _n(x * 100, 1) + '%'      # (a conferência do Dia 59) 60% · 33,3%
+def _pct(x): return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else _n(x * 100, 1) + '%'      # (a conferência do Dia 59) 60% · 37,5%
 def parte_peca_vista(p): return parte_peca(p, vista=True) - _liga(p, vista=True)      # (a conferência do Dia 59) a parte das peças que a mesa mostra: com o fardo do Olho de Liga já mostrado
 
 
@@ -427,17 +449,17 @@ def vender_peca(E, pid, iid, quebra=False):
     if jura and not quebra:                                 # (fase 3) a Jura do Ferro Dado: nunca vende o que forja. A venda pergunta antes de qualquer conta
         sys.exit(f"{p['nome']} jurou o Ferro Dado: nunca vende nem troca o que forja (dá, ou guarda). Vender {it['nome']} QUEBRA A JURA (o prumo +4 acaba, quem vê lembra, "
                  f"a alcunha ruim). (a) quebro: `mercado.py vender {iid} quebra` · (b) não vendo (nada muda)")
-    prata = paga_peca(E, pid, it); cx = caixa(E, lid); k = iguais(E, lid, it); sb = sobra(E, lid, it); farta = _diz_farta(it, k, sb); ps = _passos(E, pid, iid)
+    prata = paga_peca(E, pid, it); cx = caixa(E, lid); k = iguais(E, lid, it); bc = balcao(E, lid); porque = _diz_farta(E, lid, k, curto=True); ps = _passos(E, pid, iid)
     if ps:                                                  # (fase 2) o regateio: cada passo põe 5 pontos no que a loja paga pela peça, nunca acima de 60%
         import fala
         prata = _regateio(E, pid, it, lid, ps)
     mesa_p = _regateio(E, pid, it, lid, ps, vista=True) if ps else paga_peca(E, pid, it, vista=True)      # (o conserto F) a recusa diz o número da mesa: o fardo do Olho de Liga escondido não aparece, e o dom não se mostra nela
-    if prata < 1: sys.exit(f"{_diz_peca(it)} não vale uma moeda de prata {_em(E, lid)}" + (f": a loja já tem {farta} na prateleira" if farta else '') if mesa_p < 1
+    if prata < 1: sys.exit(f"{_diz_peca(it)} não vale uma moeda de prata {_em(E, lid)}" + (f": a loja {_diz_farta(E, lid, k)}" if porque else '') if mesa_p < 1
                            else f"o mercador {estado.de(E, lid)} não fecha {_diz_peca(it)} por {_m(mesa_p)} de prata")
     if cx < prata: sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(mesa_p)} por {_diz_peca(it)}" if cx < mesa_p
                             else f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata, e o mercador não fecha {_diz_peca(it)} por esse preço")
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], ['item', iid, 'dono', 'poe', None], ['item', iid, 'onde', 'poe', lid],
-          ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} vendeu à loja {estado.de(E, lid)}, por {_m(prata)} de prata"]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
+          ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} vendeu à loja {estado.de(E, lid)}, por {_m(prata)} de prata"], ocupa_balcao(E, lid, it['cat'])] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
     dom = talento.mostra(E, pid) if not ps and prata > paga_peca(E, pid, it, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
     ef += _vendeu(E, pid, ja=ef) + dons.desperta(E, pid, 'pecas', 1, ja=ef)          # (fase 3) a primeira venda do dia; a conta do Olho de Liga
     ol, ol_txt = dons.olho_liga(E, pid, it); ef += ol       # (o conserto da fase 3) o Olho de Liga lê a peça (o escondido se mostra no primeiro olhar)
@@ -459,7 +481,7 @@ def vender_peca(E, pid, iid, quebra=False):
         import oficio; oficio.escolhe_sozinho(E, iid, quem=lid)
     gr = sobe(E, pid); jm = ''.join(' ' + x for x in mesa)      # (o conserto F) o grau de comércio firma DEPOIS do evento da venda: a frase do feito (a conta da venda) vem antes, e a do grau (a conta de agora) por último
     fim = (gr or '.') if not mesa else '.' + jm + ' ' + gr[2:] + '.' if gr.startswith('. ') else gr + '.' + jm
-    return dict(item=iid, prata=prata, iguais=k, sobra=sb, texto=txt + (f" (a loja já tinha {farta}: pagou menos)" if farta and C.FARTA < 1 else '') + fim)
+    return dict(item=iid, prata=prata, iguais=k, balcao=bc, texto=txt + (f" (pagou menos: {porque})" if porque else '') + fim + f" O balcão {estado.de(E, lid)}: agora a loja paga {diz_balcao(E, lid)}.")
 
 
 # ---------- a virada do dia ----------
@@ -514,7 +536,7 @@ def funda(E, lid, pop, prata=None, prateleira_=True, como=''):
     if prateleira_:
         for tipo, qual, cat, cobre in C.prateleira_de(l.get('tipo')):
             ef.append(['item', 'nasce', item(tipo, cat, familia=qual if tipo == 'arma' else None, material=qual if tipo == 'armadura' else None, cobre=cobre, onde=lid)])
-    ef.append(['lugar', lid, 'alvo_pecas', 'poe', {str(c): q for c, q in C.alvo_pecas(l.get('tipo')).items()} if prateleira_ else {}])       # o alvo de peças do lugar, por categoria: o que a prateleira nasce tendo (sem prateleira: nenhum). Acima disso, a loja paga menos (a loja farta)
+    ef.append(['lugar', lid, 'alvo_pecas', 'poe', {str(c): q for c, q in C.alvo_pecas(l.get('tipo')).items()} if prateleira_ else {}])       # o alvo de peças do lugar, por categoria: o que a prateleira nasce tendo (sem prateleira: nenhum)
     txt = f"{l['nome']} abre o mercado: {_m(pop)} de povo, {_m(quer)} de prata" + (f': {como}' if como else '')
     estado.aplica(E, 'gera', ef, onde=lid, texto=txt)
     return txt + '.'
@@ -524,7 +546,7 @@ def funda_magia(E, lid, como=''):
     """o gerador (ou o Mestre) abre A PARTE DA MAGIA de um mercado que já existe, por um evento "gera" (etapa da magia): as poções que a botica do lugar faz para o povo
     (tabelas_magia_mundo.POVO_POCOES; o quebra-maldição, se há também santuário), até a categoria que a botica alcança: produção no consumo e estoque no alvo; as de uma
     categoria acima, só o estoque no alvo (vêm de quem traz); a água benta, onde há santuário; e na prateleira, os amuletos, os focos e o escrito do tipo do lugar
-    (entram no alvo de peças da categoria: a loja farta conta junto). Recusa abrir duas vezes. Lugar sem botica: as poções Comuns ficam no alvo, sem produção."""
+    (entram no alvo de peças da categoria). Recusa abrir duas vezes. Lugar sem botica: as poções Comuns ficam no alvo, sem produção."""
     import tabelas_magia_mundo as W
     from itens import cat_escrito
     l = E['lugares'].get(lid) or sys.exit(f'não há o lugar "{lid}"')
@@ -547,7 +569,7 @@ def funda_magia(E, lid, como=''):
         c = cat_escrito(qual) if tipo == 'escrito' else cat
         ef.append(['item', 'nasce', item(tipo, c, nome, onde=lid, **({'forma': qual} if tipo == 'foco' else {'feiticos': list(qual)} if tipo == 'escrito' else {}))])
         quer_pecas[c] = quer_pecas.get(c, 0) + 1; novas += 1
-    ef.append(['lugar', lid, 'alvo_pecas', 'poe', {str(c): q for c, q in quer_pecas.items()}])       # o que entra na prateleira entra no alvo da categoria: acima disso, a loja farta
+    ef.append(['lugar', lid, 'alvo_pecas', 'poe', {str(c): q for c, q in quer_pecas.items()}])       # o que entra na prateleira entra no alvo da categoria
     ef.append(['lugar', lid, 'feira_magia', 'poe', E['relogio']['dia']])
     txt = f"{l['nome']} abre a magia no mercado: " + (f"a {W.BOTICAS[bot]} faz poções até a {FEM[faz]}" if faz >= 0 else 'sem botica que faça poção') + (', há água benta do santuário' if santo else '') + f"; {novas} peças de magia na prateleira" + (f': {como}' if como else '')
     estado.aplica(E, 'gera', ef, onde=lid, texto=txt)
@@ -557,7 +579,7 @@ def funda_magia(E, lid, como=''):
 def funda_masmorra(E, lid, como=''):
     """o gerador (ou o Mestre) abre A PARTE DA MASMORRA de um mercado que já existe, por um evento "gera" (etapa 4b): a TOCHA, que o povo gasta (a produção no consumo
     e o estoque no alvo, como os outros bens), e A GAZUA na prateleira (a da tabela do tipo do lugar: a vila, uma Comum), que entra no alvo de peças da categoria, como as
-    peças da magia: a loja farta conta junto. Recusa abrir duas vezes, e recusa o lugar sem mercado. A prata não mexe."""
+    peças da magia. Recusa abrir duas vezes, e recusa o lugar sem mercado. A prata não mexe."""
     l = E['lugares'].get(lid) or sys.exit(f'não há o lugar "{lid}"')
     if not tem_mercado(E, lid): sys.exit(f"{l['nome']} não tem mercado: abra-o antes (`mercado.py funda POVO`)")
     if l.get('feira_masmorra'): sys.exit(f"{l['nome']} já tem a tocha e a gazua no mercado (desde o Dia {l['feira_masmorra']}): não se abre por cima")
@@ -569,7 +591,7 @@ def funda_masmorra(E, lid, como=''):
     quer_pecas = dict(alvo_pecas(E, lid)); novas = []
     for tipo, _, cat, nome in C.prateleira_ladino_de(l.get('tipo')):
         it = item(tipo, cat, nome, onde=lid); ef.append(['item', 'nasce', it]); novas.append(it['nome']); quer_pecas[cat] = quer_pecas.get(cat, 0) + 1
-    ef.append(['lugar', lid, 'alvo_pecas', 'poe', {str(c): q for c, q in quer_pecas.items()}])       # o que entra na prateleira entra no alvo da categoria: acima disso, a loja farta
+    ef.append(['lugar', lid, 'alvo_pecas', 'poe', {str(c): q for c, q in quer_pecas.items()}])       # o que entra na prateleira entra no alvo da categoria
     ef.append(['lugar', lid, 'feira_masmorra', 'poe', E['relogio']['dia']])
     txt = (f"{l['nome']} abre a descida no mercado: " + ', '.join(f"{_m(n)} de {nome_bem(b)} (a {_m(C.base(b))} de prata de base)" for b, n in tochas.items())
            + (f"; na prateleira, {', '.join(novas)}" if novas else '') + (f': {como}' if como else ''))
@@ -655,28 +677,28 @@ def ver(E, pid):
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid)
     mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
-    if mg: L += ['', '**A magia** (as poções até a Rara; a água benta; a peçonha):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg)
-    ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga
-    if ms: L += ['', '**A descida** (a tocha arde um bloco na masmorra):', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in ms]
+    ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga. As duas numa tabela só (o Dia 310: a tocha não paga um cabeçalho sozinha)
+    if mg or ms: L += ['', ' e '.join((['**A magia** (as poções até a Rara; a água benta; a peçonha)'] if mg else []) + ([f"{'a' if mg else '**A'} descida{'' if mg else '**'} (a tocha arde um bloco na masmorra)"] if ms else [])) + ':',
+                       '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg) + [_linha_bem(E, pid, lid, b) for b in ms]
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
     loja = prateleira(E, lid)
     if loja:
-        quer = alvo_pecas(E, lid); tem_cat = {}
-        for it in loja.values(): tem_cat[it['cat']] = tem_cat.get(it['cat'], 0) + 1
-        cheia = [f"{estado.tantos(n - quer.get(c, 0), 'peça ' + FEM[c], 'peças ' + _cats(c))} além das {quer.get(c, 0)} que ela quer ter" for c, n in sorted(tem_cat.items()) if n > quer.get(c, 0)]
-        L += ['', '**A prateleira** (peças do Livro de Itens; o preço é o de tabela, menos o desgaste; a arma vale pela matéria que leva, e a armadura pelo que cobre'
-              + (f"; para {p['nome']}, {_n(_liga(p, vista=True) * 100, 1)} pontos a mais: o fardo do Olho de Liga" if _liga(p, vista=True) else '') + ')'
-              + (f". A loja está farta: tem {' e '.join(cheia)}" if cheia else '') + ':']; novas = {}; outras = []
+        novas = {}; outras = []
+        L += ['', '**A prateleira** (o preço de tabela, menos o desgaste'
+              + (f"; para {p['nome']}, {_n(_liga(p, vista=True) * 100, 1)} pontos a mais: o fardo do Olho de Liga" if _liga(p, vista=True) else '') + '):']
         for i, it in loja.items():                          # (a conferência do Dia 59) o preço que o comprar_peca cobra desta pessoa (o Olho de Liga já mostrado conta o fardo; o escondido, não)
-            if it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], preco_peca_de(E, pid, it, vista=True)), []).append(f"{i} {it['nome']}")
+            if it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): novas.setdefault((it['cat'], preco_peca_de(E, pid, it, vista=True)), {}).setdefault(it['nome'].removesuffix(' ' + T.CATS[it['cat']]).removesuffix(' ' + FEM[it['cat']]), []).append(i)      # o nome sem a categoria (o título da linha já a diz), e as iguais juntas
             else: outras.append(f"- {i} {_diz_peca(it)}: {_m(preco_peca_de(E, pid, it, vista=True))} de prata")
-        L += [f"- novas, a {_m(pr)} de prata cada ({T.CATS[cat]}): " + ' · '.join(v[:14]) + (f' · e mais {len(v) - 14}' if len(v) > 14 else '') for (cat, pr), v in sorted(novas.items())]
+        L += [f"- novas, a {_m(pr)} de prata cada ({T.CATS[cat]}): " + ' · '.join(f"{', '.join(ids[:3])} {nome}" + (f' (e mais {len(ids) - 3})' if len(ids) > 3 else '') for nome, ids in list(v.items())[:14]) + (f' · e mais {len(v) - 14} feitios' if len(v) > 14 else '') for (cat, pr), v in sorted(novas.items(), key=lambda x: x[0])]
         L += outras[:8] + ([f"- ... e mais {estado.tantos(len(outras) - 8, 'peça gasta', 'peças gastas')}"] if len(outras) > 8 else [])
     minhas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and _e_peca(it)]
-    if minhas: L += ['', f'**As suas peças** (o que a loja paga: {_pct(parte_peca_vista(p))} do valor; {1 - C.FARTA:.0%} a menos por peça igual que ela já tem, e por peça da mesma categoria além das que quer ter; a que está em uso não se vende sem guardar): '
+    bc = diz_balcao(E, lid)                                 # O BALCÃO dito antes da venda (a etapa do Dia 310): quanto a loja paga hoje e quando volta ao preço inteiro; livre, a regra numa frase
+    if minhas or bc: L += ['', f"**O balcão** (a loja comprando peça sua: {_pct(parte_peca_vista(p))} do valor, {1 - C.FARTA:.0%} a menos por igual que ela já tem): " + (f'hoje paga {bc}.' if bc else
+                     f"livre, paga o preço inteiro pela primeira; cada peça vendida tira {1 - C.BALCAO:.0%} da seguinte, seja qual for (a Incomum pesa por 2, a Rara por 4), e um lugar se desocupa a cada {C.balcao_dias(l.get('tipo'))} dias.")]
+    if minhas: L += ['**As suas peças** (o que a loja paga hoje por uma; a que está em uso não se vende sem guardar): '
                      + ' · '.join(f"{i} {_diz_peca(it)}{' EM USO' if it.get('uso') else ''}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in minhas[:8]) + (f' · e mais {len(minhas) - 8}' if len(minhas) > 8 else '')]
-    L += ['', 'Negociar não gasta bloco: `mercado.py comprar BEM N` · `mercado.py vender BEM N|tudo` · `mercado.py vender tudo` (a cesta: um troco só) · `mercado.py comprar ITEM` · `mercado.py vender ITEM` · `mercado.py preco BEM N` (só olha)']
+    L += ['', 'Negociar não gasta bloco (`python3 mercado.py ...`): `comprar BEM N` · `vender BEM N|tudo` · `vender tudo` (a cesta: um troco só) · `comprar ITEM` · `vender ITEM` · `preco BEM N` (só olha)']
     return L
 
 

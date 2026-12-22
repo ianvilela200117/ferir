@@ -224,7 +224,7 @@ def at6(n):
              'a forja nunca passa da meta de hoje (FORJAR PARA A LOJA NÃO É MINA), e a prata fecha',
              f"{casos} peças e bens: o maior a mais (onde a loja paga 20 ou mais) {maior * 100:.1f}%, acima de 10% (mais 1 de arredondamento) em {acima} · {len(sem)} vilas de cada: a forja rende por dia, com Carisma 90: {rende5[90]:.2f} nos 5 primeiros dias "
              f"(o pior: {pior5:.2f}; a meta: {PMc.MINA_COMECO[0]} e {PMc.MINA_COMECO[1]}), {rende_d[90]:.2f} depois (a meta: {PMc.MINA_DEPOIS}); com 50: {rende5[50]:.2f} e {rende_d[50]:.2f} "
-             f"(o 90 vende {soma(R[90], 'pecas')} peças por {soma(R[90], 'vendas')}, o 50, {soma(R[50], 'pecas')} por {soma(R[50], 'vendas')}: a loja farta corta os dois); a prata fecha em todas".replace('.', ','), ok)]
+             f"(o 90 vende {soma(R[90], 'pecas')} peças por {soma(R[90], 'vendas')}, o 50, {soma(R[50], 'pecas')} por {soma(R[50], 'vendas')}: o balcão da loja corta os dois); a prata fecha em todas".replace('.', ','), ok)]
 
 
 # ---------- AT9 a Sorte ----------

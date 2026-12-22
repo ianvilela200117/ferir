@@ -89,5 +89,5 @@ GUARDADOS = ('o baú', 'o sarcófago', 'o nicho', 'a arca', 'o cofre')
 MEMORIA = dict(ergue=10, vem_de_fora=120)       # o chefe vivo ergue um morto a cada tantos dias; o nível vazio espera tantos dias por um bando de fora
 
 # ---------- a parte de quem vai junto nas peças ----------
-PARTILHA = 1.0              # quem fica com a peça achada paga a cada um dos outros da descida esta fração do que a loja daria por ela a quem é Leigo (tabelas_mercado.PAGA_PECA),
+PARTILHA = 1.0              # quem fica com a peça achada paga a cada um dos outros da descida esta fração do que a loja daria por ela a quem é Leigo (tabelas_mercado.PAGA_PECA, com o que o balcão e a prateleira já têm),
                             # dividida pelo grupo; sem a prata para isso, a peça segue na sala (0 desliga: a peça de graça para quem a pega, a regra de antes)

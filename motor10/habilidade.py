@@ -1916,9 +1916,9 @@ def so_mestre(E):
     out = []
     riv = [(pid, p) for pid, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'vivo' and not p.get('jogador') and p.get('habilidades')]
     if not riv: return out
-    com = sorted(riv, key=lambda x: (-max(grau_de(r) for r in x[1]['habilidades'].values()), x[0]))[:8]
+    com = sorted(riv, key=lambda x: (-max(grau_de(r) for r in x[1]['habilidades'].values()), x[0]))[:4]      # quatro bastam para a cena (o Dia 310: a MESA cresceu); a de cada um sai pelo comando
     out.append('habilidades da gente do mundo (as mais altas): ' + ' · '.join(f"{p['nome']}: " + ', '.join(f"{nome(k)} {H.CURTO[grau_de(r)]}" + (f" {r.get('marcas', 0)}m" if isinstance(r, dict) else '') for k, r in p['habilidades'].items()) for pid, p in com)
-               + f" (ao todo, {len(riv)} pessoas com habilidade)")
+               + f" (ao todo, {len(riv)} pessoas com habilidade; a de cada uma: `habilidade.py mao quem=ID`)")
     return out
 
 

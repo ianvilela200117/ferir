@@ -192,7 +192,8 @@ def so_mestre(E):
     pid = estado.eu(E)
     if not pid: return []
     lid = E['gente'][pid]['lugar']
-    b = [f"{E['lugares'][e]['nome']}: {E['lugares'][e].get('bando', 0)}" for e, o in estradas(E, lid)]
+    es = [(E['lugares'][e]['nome'], E['lugares'][e].get('bando', 0)) for e, o in estradas(E, lid)]; b = [f'{n}: {q}' for n, q in es if q]
+    if es and len(b) < len(es): b.append('nas outras, nenhum' if b else 'nenhum')      # só a estrada que tem bando leva o nome
     fome = [f"{E['lugares'][x]['nome']} ({dias_de_comida(E, x):.0f} dias)" for x in povoados(E) if dias_de_comida(E, x) < R.FOME_DIAS]
     return ([f"os salteadores nas estradas daqui: {'; '.join(b)}"] if b else []) + ([f"celeiro baixo: {', '.join(fome)}"] if fome else [])
 

@@ -347,6 +347,9 @@ METAS_QUATRO = [       # (o nome, o ferreiro (PERFIS), a categoria da obra, as f
     ('um Iniciante sem nada (tudo em 50, sem preparo nem ferramenta), matéria Comum', 'iniciante', 0, [(0, 0.70, 0.85), ('perde', 0.10, 0.25)]),
     ('o Ferord do Dia 310, matéria Incomum (antes, 34%)', 'Ferord', 1, [('1+', 0.65, 0.85), (2, 0, 0.06)]),
 ]
+# O ANÃO NA OBRA DE METAL (a junção, Dia 310): (o ferreiro, a categoria da obra, a que se olha, até quanto o anão pode fazer). A vantagem do povo é grande, e o topo segue difícil: ele passa
+# da faixa do humano (é o que a oferta promete), sem fazer do núcleo Lendário uma obra certa
+ANAO_ATE = (('recém-nascido', 1, 1, 0.95), ('recém-nascido', 2, 2, 0.35), ('Treinado de build', 1, 2, 0.65), ('Mestre do mundo', 3, 3, 0.60), ('Mestre tardio', 4, 4, 0.75), ('Lendário de build', 5, 5, 0.35))
 ESCOLHAS = (('acaso', None), ('acaso', 'materia'), ('acaso', 'tecnica'), ('acaso', 'acaso'), ('paciencia', None), ('paciencia', 'processo'), ('paciencia', 'paciencia'))
 
 
@@ -377,6 +380,30 @@ def _valor_metas(n):
     out.append(('T5 A ECONOMIA: sem núcleo a peça sobe no máximo uma categoria acima da matéria e nunca acima do Raro (a Rara não nasce de matéria Comum); com núcleo, até a categoria dele',
                 f"o teto: matéria Comum → {T.CATS[O.teto(0)]}, Incomum → {T.CATS[O.teto(1)]}, Rara → {T.CATS[O.teto(2)]}; núcleo Épico → {T.CATS[O.teto(3)]}, Único → {T.CATS[O.teto(4)]}, Lendário → {T.CATS[O.teto(5)]}", teto_ok))
     return out
+
+
+def _o_anao(n):
+    """Q8 A OFERTA DO ANÃO CUMPRIDA: o que o nascimento promete ("em cada uma das três partes de trabalho da obra de metal") sai no `pede`, na conta e no dado do remate; na obra de madeira e
+    na de couro, nada. E quanto ele faz, com os atributos do povo por cima dos do ferreiro da meta: acima do humano em toda linha, até ANAO_ATE"""
+    import povos, tabelas_povos as TP
+    r = TP.POVOS['anão']; g = povos.mod({'povo': 'anão'}, 'obra', oficio='forja', metal=True); linhas = []; ruins = []; oferta = ' '.join(povos.oferta('anão'))
+    if f'+{g} em cada uma das três partes de trabalho da obra de metal' not in oferta: ruins.append('a oferta não diz o número')
+    def anao(E):
+        p = E['gente']['eu']; p['povo'] = 'anão'
+        for a, v in {**r['mods'], **r['mods_novos']}.items(): p['atributos'][a] = min(100, p['atributos'].get(a, 50) + v)
+        return E
+    for quem, cat, k, ate in ANAO_ATE:
+        h = oficio.valor(ferreiro_de(quem), 'eu', cat)['chances'].get(k, 0); a = oficio.valor(anao(ferreiro_de(quem)), 'eu', cat)['chances'].get(k, 0); linhas.append(f'{quem}, {T.CATS[k]}: {h:.0%} o humano, {a:.0%} o anão')
+        if not h < a <= ate: ruins.append((quem, k, round(h, 3), round(a, 3)))
+    pecas_ = (('a espada', oficio.molde('arma', 0, 'Espada de prova', familia='espada'), 'forja', g), ('o arco', oficio.molde('arma', 0, 'Arco de prova', familia='arco'), 'forja', 0), ('a armadura de couro', oficio.molde('armadura', 0, 'Couro de prova', material='couro'), 'couro', 0))
+    for nome, peca, of, quer in pecas_:
+        E = ferreiro_de('Treinado de build')
+        if of == 'couro': estado.aplica(E, 'mestre', [['pessoa', 'eu', 'maestria.couro', 'poe', 4]], texto='a mão de couro da prova')
+        antes = oficio.valor(E, 'eu', 0, of, peca=peca)['soma']; E['gente']['eu']['povo'] = 'anão'; c = oficio.valor(E, 'eu', 0, of, peca=peca); txt = oficio.pede(E, 'eu', peca)
+        F = obra_de(E, peca); dado = sum(x['mais'] for x in F['rolagem']['partes'])
+        if c['soma'] - antes != 3 * quer or (f'povo +{quer}' in txt) != bool(quer) or dado != c['soma']: ruins.append((nome, antes, c['soma'], dado, txt[:80]))
+    return ('Q8 A OFERTA DO ANÃO CUMPRIDA: o que o nascimento promete na obra de metal sai no `pede`, na conta e no dado (no arco e no couro, nada); e o anão faz mais que o humano em toda linha, sem fazer do topo uma obra certa',
+            f'+{g} em cada parte de trabalho, +{3 * g} na soma da espada; ' + ' · '.join(linhas) + (f'; ERRADO: {ruins[:3]}' if ruins else ''), not ruins)
 
 
 def _cada_atributo(n):
@@ -443,8 +470,11 @@ def _as_escolhas(n):
 
 def _peso_e_obra(n):
     """Q5 O PESO NÃO MEXE NA OBRA: com o tabelas.PESO_NOVO ligado e desligado, a conta da obra de quatro partes é a mesma; e nas obras que seguem no teste de passar (o ajuste, o encanto, a
-    alquimia), o dado de verdade soma exatamente a conta que a mesa mostrou, sem dado de atributo"""
-    import encanto, alquimia
+    alquimia), o dado de verdade soma exatamente a conta que a mesa mostrou, sem dado de atributo. (A junção, Dia 310) A Inteligência da leva entra pela régua da bancada (÷ 10), e a frase do
+    fim diz todas as parcelas: a Inteligência, a árvore e o povo (o gnomo soma no encanto, o meio-orc tira)"""
+    import encanto, alquimia, povos, re
+    def fecha(txt):                                         # as parcelas escritas depois de "(o +N:" somam N?
+        m = re.search(r'\(o \+(\d+): ([^)]*)\)', txt); return bool(m) and int(m[1]) == sum(int(x.replace('−', '-')) for x in re.findall(r'−?\d+', m[2]))
     ruins = []; contas = {}; era = T.PESO_NOVO
     try:
         for liga in (False, True):
@@ -456,8 +486,18 @@ def _peso_e_obra(n):
                 estado.aplica(E, 'gera', [['pessoa', 'eu', f'maestria.{of}', 'poe', 2], ['lugar', 'vila', 'runas', 'poe', 1]], onde='vila', texto='a bancada da prova'); peca = oficio.molde('amuleto', 0, 'Amuleto de prova'); c = oficio.conta(E, 'eu', 0, of)
                 r = obra_de(E, peca)['rolagem']
                 if r['bonus'] + r['mais'] + r['pena'] != c['soma'] or r.get('d4'): ruins.append((liga, of, r['bonus'], r['mais'], c['soma']))
+            for pv in ('gnomo', 'meio-orc'):                # o povo de quem encanta, na conta e na frase
+                E['gente']['eu']['povo'] = pv; c = oficio.conta(E, 'eu', 0, 'encanto'); d = oficio.diz_conta(c); R = obra_de(E, oficio.molde('amuleto', 0, 'Amuleto de prova')); v = povos.mod(E['gente']['eu'], 'encanto')
+                if not v or c['povo'] != v or f"{'+' if v > 0 else '−'} o povo {abs(v)}" not in d or not fecha(R['texto']) or f"o povo {'−' if v < 0 else ''}{abs(v)}" not in R['texto']: ruins.append((liga, pv, d, R['texto'][-240:]))
+            E['gente']['eu'].pop('povo'); intel = []
+            for it_ in (50, 85, 30):                        # a leva: a Inteligência pela régua da bancada, a mesma com o peso ligado e desligado
+                E['gente']['eu']['atributos']['Inteligência'] = it_; mat = alquimia.materia_leva('cura', 0)
+                estado.aplica(E, 'gera', [['pessoa', 'eu', 'maestria.alquimia', 'poe', 2], ['lugar', 'vila', 'botica', 'poe', 1]] + [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in mat.items()], onde='vila', texto='a botica da prova')
+                c = oficio.conta(E, 'eu', 0, 'alquimia'); intel.append(c['intel']); R = alquimia.fazer(E, 'eu', 'cura', 0); r = R['rolagem']
+                if r['bonus'] + r['mais'] != c['soma'] - c['pena'] or r.get('d4') or not fecha(R['texto']): ruins.append((liga, 'leva', it_, r['bonus'], r['mais'], c['soma'], R['texto'][-240:]))
+            if intel != [0, 3, -2]: ruins.append((liga, 'a Inteligência na leva', intel))
     finally: T.PESO_NOVO = era
-    return ('Q5 O PESO NÃO MEXE NA OBRA: ligado ou desligado, a conta da obra de quatro partes é a mesma, e no ajuste e no encanto (o teste de passar) o dado soma a conta que a mesa mostrou (o ajuste, pela média da Força e da Agilidade)',
+    return ('Q5 O PESO NÃO MEXE NA OBRA: ligado ou desligado, a conta da obra de quatro partes é a mesma, e no ajuste, no encanto e na leva (o teste de passar) o dado soma a conta que a mesa mostrou (o ajuste, pela média da Força e da Agilidade; a leva, com a Inteligência pela régua da bancada), e a frase do fim diz todas as parcelas, a do povo também',
             f"as somas do Treinado de build, da matéria Comum ao núcleo Lendário: {contas[False]} sem o peso, {contas[True]} com ele; {len(ruins)} contas que não batem" + (f' ({ruins[:3]})' if ruins else ''), contas[False] == contas[True] and not ruins)
 
 
@@ -1161,7 +1201,7 @@ def provas(n=300):
                     ('O CONSERTO', lambda: [_conserto(n)]), ('SOB MEDIDA', lambda: [_sob_medida(n)]), ('A MAESTRIA', lambda: [_maestria(n)]), ('AS RECUSAS', lambda: [_recusas(n)])):
         roda(nome, f)
     for nome, f in (('AS FERRAMENTAS E A OBRA-PRIMA', lambda: _ferramentas(n)), ('Q2 CADA ATRIBUTO CONTA', lambda: _cada_atributo(n)), ('Q3 A CONTA DA MESA', lambda: [_partes_fecham(n)]), ('Q4 AS ESCOLHAS', lambda: [_as_escolhas(n)]),
-                    ('Q5 O PESO E A OBRA', lambda: [_peso_e_obra(n)]), ('Q6 A OBRA TREINA', lambda: [_uso_da_obra(n)]), ('Q7 O POVO NA OBRA', lambda: [_povo_na_obra(n)])):
+                    ('Q5 O PESO E A OBRA', lambda: [_peso_e_obra(n)]), ('Q6 A OBRA TREINA', lambda: [_uso_da_obra(n)]), ('Q7 O POVO NA OBRA', lambda: [_povo_na_obra(n)]), ('Q8 O ANÃO', lambda: [_o_anao(n)])):
         roda(nome, f)
     roda('A FAIXA DA FORJA (a parte 2, fase 1a)', lambda: provas_faixa(n))
     return out
