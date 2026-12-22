@@ -702,7 +702,7 @@ def _estacao_de(k, g, o_que, usa, dias=ESTACAO):
 
 
 def cu11(n, so=None):
-    """a prata a mais que cada única de preço dá numa estação, contra o mesmo homem que vende o mesmo à loja: o teto é a paga de quem trabalha a estação inteira (o aprendiz, o oficial, o mestre: um por degrau). Com N < 300, só a Plena, em 28 dias"""
+    """a prata a mais que cada única de preço dá numa estação, contra o mesmo homem que vende o mesmo à loja: o teto é a paga de quem trabalha a estação inteira (o aprendiz, o oficial, o mestre: um por degrau). Com N < 300, só a Plena, em 28 dias, e só o teto se julga: em quatro contratos de sangue, um freguês que não paga (a chance dele está escrita) já come o lucro"""
     import tabelas_mundo as M
     dias, graus = (ESTACAO, (0, 1, 2)) if n >= 300 else (28, (2,))
     P = _politica(); linhas = []; ruins = []; base = {}; teto = [M.SALARIO[x] * M.JORNADA * dias for x in ('aprendiz', 'oficial', 'mestre')]
@@ -714,9 +714,9 @@ def cu11(n, so=None):
                 if o_que not in base: base[o_que] = _estacao_de('fiado', 0, o_que, 'nada', dias)[0]
                 x, u = _estacao_de(k, g, o_que, usa, dias); v.append(x - base[o_que]); us.append(u)
                 if v[-1] > teto[g]: ruins.append(f'{k} na {U.GRAUS[g]}: {v[-1]:+d} (o teto é {teto[g]})')
-            if v[-1] < 0 and U.hab(k)['dominio'] == 'preço': ruins.append(f'{k} na {U.GRAUS[graus[-1]]} dá prejuízo: {v[-1]:+d}')
+            if v[-1] < 0 and U.hab(k)['dominio'] == 'preço' and dias >= ESTACAO: ruins.append(f'{k} na {U.GRAUS[graus[-1]]} dá prejuízo: {v[-1]:+d}')
             linhas.append(f"{k} {' / '.join(f'{x:+d}' for x in v)}" + (f" ({'/'.join(map(str, us))} usos)" if any(us) else ''))
-    return [(f'CU11 A ESTAÇÃO DA PRATA: {dias} dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha esse tempo ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma de preço, na Plena, dá prejuízo (a esmola é da fala: a prata é o preço dela)',
+    return [(f'CU11 A ESTAÇÃO DA PRATA: {dias} dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha esse tempo ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma de preço, na Plena, dá prejuízo na estação inteira (a esmola é da fala: a prata é o preço dela)' + ('' if dias >= ESTACAO else ' [28 dias: só o teto]'),
              f"a prata a mais, em {len(graus)} {'degraus' if len(graus) > 1 else 'degrau'} (vendendo à loja: {', '.join(f'{a} {b}' for a, b in base.items())}): {'; '.join(linhas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
 
 

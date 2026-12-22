@@ -32,7 +32,7 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 
 **O que se leva à luta.** O giz, a runa na pele, a palavra na boca, a faixa, o caldo, o santo, a tala, o ponto, a pedra de tropeço, a armadilha no bolso, o pano e a cova se preparam fora e agem quando a luta abre. A mesa os conta na abertura ("Tino traz: o giz de brasa na espada; as juntas atadas"). O que se gastou, gastou-se.
 
-**As da gente que também se usam na luta:** `fazer mal em ALIADO` (o Mal em Mim: puxa o pior mal do outro e fica com a parte dele) · `fazer costura em ALVO` (a ferida para de cobrar até o fim da luta) · `fazer atras em ALVO`, dito antes da primeira rodada e com um dos seus na frente (Já Estava Atrás: a primeira rodada sem ser achado e sem agir; quando a segunda abre, bate pelas costas antes de todos) · `fazer sangue em ALIADO` ou `si` (Bebe do Meu) · `fazer tripa em ALIADO` (a Linha de Tripa) · `fazer vai em ALVO` (Vai e Conta) · `fazer bolsa em ALVO` (Quanto Te Pagam) · `fazer passa em ALVO` (Já Tive Isso) · e Hoje Não, que dispara sozinha quando um dos seus cai.
+**As da gente que também se usam na luta:** `fazer mal em ALIADO` (o Mal em Mim: puxa o pior mal do outro e fica com a parte dele) · `fazer costura em ALVO` (a ferida para de cobrar até o fim da luta) · `fazer atras em ALVO`, dito antes da primeira rodada e com um dos seus na frente (Já Estava Atrás: a primeira rodada sem ser achado e sem agir; quando a segunda abre, bate pelas costas antes de todos) · `fazer sangue em ALIADO` ou `si` (Bebe do Meu) · `fazer tripa em ALIADO` (a Linha de Tripa, junto com o golpe que feriu ou no turno seguinte) · `fazer vai em ALVO` (Vai e Conta) · `fazer bolsa em ALVO` (Quanto Te Pagam) · `fazer passa em ALVO` (Já Tive Isso) · e Hoje Não, que dispara sozinha quando um dos seus cai.
 
 **As passivas** entram no ponto da conta, valem sempre e para todos (a gente do mundo também), e a conta as diz pelo nome: "(com a Mão no Bolso +3)", "(o Chá de Cama +0,5)", "(a Boca de Praça +7 pontos, até o teto da casa)", "(a Mão de Casa: −1 de Mana)".
 
@@ -42,7 +42,13 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 
 **Medido** (`python3 provas_unicas.py 300 so=CU10,CU11,CU12,CU13,CU14,CU15`):
 
-@@MEDIDAS@@
+- **CU10, as ordens:** 77 de 77 funcionam pela ordem delas nos três degraus, com o preço cobrado uma vez só; 77 recusas limpas a quem não as tem.
+- **CU11, a prata de uma estação (91 dias), a mais do que vender o mesmo à loja** (Recebida / Firmada / Plena; o teto é a paga de quem trabalha esse tempo: 546 / 1.092 / 1.820): Quem Dá Mais 222 / 303 / 600 · o Papel vira Prata 396 / 422 / 448 · a Medida do Freguês 441 / 489 / 426 · de Porta em Porta 147 / 404 / 404 · a Encomenda do Rei 138 / 156 / 348 · o Sinete de Mestre 45 / 66 / 130 · Assinado em Sangue 65 / 36 / 88 · Vendido Quente 42 / 59 / 80 · Ler o Bolso 35 / 53 / 74 · Dois Pesos 67 / 67 / 67 · a Boca de Praça 21 / 35 / 49 · Ainda com Orvalho 3 / 34 / 42 · Vendido no Mato 19 / 30 / 39 · o Gole de Prova 2 / 12 / 18 · a Moeda de Esmola −65 (é da fala: a prata é o preço dela). Nenhuma é mina. O teto se julga sempre; o prejuízo, só na estação inteira (N = 300): em 28 dias o Assinado em Sangue já saiu a −16, porque um freguês em quatro não pagou, e esse é o risco escrito nele.
+- **CU12, a dívida cobra:** 8 de 8 (o fiado, o caderno, o contrato em sangue, a encomenda, a caça prometida, o papel, o favor).
+- **CU13, a cura:** a ferida grave, tratada todo dia, leva 4 dias; com a única usada sempre que pode, 4 na maioria, 3 com o Emplastro (Plena) e a Cadeira da Cama, 2 com a Mão Firme do parceiro, a Costura em Pé (da Firmada) e a Ferida Repartida. Nenhuma sara no mesmo dia. **A fala:** o pedido médio / grande a quem tem Vontade 50 passa 50% / 28% sem única; a melhor (a Letra Miúda, na Plena), 75% / 50%; nenhuma passa de 95%.
+- **CU14, o que se leva à luta, e as nove da gente na luta:** 56 de 56 casos.
+- **CU15, a gente do mundo:** 22 de 22 casos.
+- **Na luta, com o robô da `e310-uluta` (o ensaio da junção; três contra três, 1.600 lutas por casa):** Vai e Conta +4,1 na entrada e +7,1 na Plena, em pontos de vitória (a faixa da Rara: 5 a 10, com 1,5 de folga). A Linha de Tripa (−0,8 / +2,9) e Hoje Não (+0,6 / −1,3) **não movem a vitória: movem a vida dos seus.** Nas lutas em que saíram, os mortos do lado dele caem de 154 a 138 e de 225 a 174 com a Linha de Tripa (entrada, Plena), e de 192 a 160 e a 154 com Hoje Não.
 
 ## 2. As linhas velhas a trocar (os números são os do ramo `e310-ugente`; conferir por grep)
 
@@ -76,7 +82,7 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 ## 5. O que se trocou nos dados (a ideia e o nome ficam; o número ou o texto mudou porque o motor não tinha o efeito, ou porque a medida pediu)
 
 - **Partidas em dois** (o uso da luta e o de fora tinham os números juntos, e um não lia o do outro): o Mal em Mim, a Costura em Pé, Já Estava Atrás, a Palavra na Boca, o Emplastro Mascado, Bebe do Meu, Já Tive Isso, Quanto Te Pagam, o Desafio, a Mão da Peste.
-- **Mudaram de domínio** (só existem na luta): a Linha de Tripa, Hoje Não e Vai e Conta são agora de "luta", e quem as faz é o `unica_gente.py`.
+- **Mudaram de domínio** (só existem na luta): a Linha de Tripa, Hoje Não e Vai e Conta são agora de "luta", e quem as faz é o `unica_gente.py`. Pela medida, a Linha de Tripa deixou de gastar a ação (vai junto com o golpe), chega a 2 / 2 / 3 casas e cura até 12 / 16 / 20% do PV; e a coragem que Vai e Conta pede do homem foi de 19 / 21 / 23 a 25 / 28 / 31.
 - **Trocaram de efeito:** a Faixa de Véspera (dava "resistência às cargas de sangue", que o motor não tem: agora os filetes que vêm depois correm 10 / 20 / 30% menos) · o Santo de Pau (contra o feitiço que não tira PV, segura-o inteiro com a chance dele) · o Nome que Fica (o "resiste a apagar" não acontecia: agora a peça nomeada recobra durabilidade) · o remate do tiro fora da luta (agora achar e notar melhor no resto do dia).
 - **Mudaram de número ou de lugar pela medida:** de Porta em Porta na Recebida (servia só na "aldeia sem loja", que nenhum mundo tem: agora, aldeia e posto) · o Gole de Prova (8 / 12 / 15 → 12 / 15 / 18 pontos: a dose dada custava mais do que a venda rendia) · a Cova de Lobo (a CD 20 / 22 / 24 → 26 / 28 / 30: com os dados do atributo, caía 1 em 5; agora, 2 em 5 a 3 em 5) · Vendido no Mato (a caça prometida se paga pelo preço do dia, acima da casa: pagava menos que a loja) · a Marca-Mãe (o teto do grau 5 desceu a 4: o grau 5 não se grava em peça).
 - **Acertaram o texto:** o Fiado, Olha a Freguesia, a Porta Abaixo, a Fala no Adro, Vai e Conta, a Ferida Repartida, Quem Dá Mais, e mais uma dúzia de limites escritos em número.
@@ -89,4 +95,14 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 - **`caca.py`, `viagem.py`** (o acaso do encontro): um por dentro do outro, `unica_gente.acaso(E, pid, unica_oficio.acaso(...))`; em `caca.py`, o rastro soma os dois (`unica_oficio.rastro(...) + unica_gente.rastro(...)`).
 - **`viagem.py`** virou `main()` no ramo do ofício: a linha `if __import__('unica_gente').comando('viagem'): sys.exit()` vai no `__main__`, antes do `main()`.
 - **`oficio.py`** (o fecho da forja): `unica_oficio.dados(...)` com `__import__('unica_gente').ouvidos(o, c['partes'])` no lugar de `c['partes']`; e na abertura, a linha do `unica_gente.ouvido` depois do `ef` do ofício. **`teste.py`:** o dado posto (`fixo`) antes do que já caiu (`caiu`). **`encanto.py`:** a Pedra que Lembra depois do teste do ofício; o registro da obra leva `un` e `decalque`; o `mais` soma o decalque antes do `rola_teste`.
+- **O robô e as três da gente que são da luta** (sem isto a LU1 as dá por mortas, e o robô nunca as usa). Ensaiado: a LU1 as acha nos três degraus, e a LU3 passa. Em `unica_luta.py`, antes de "O REGISTRO":
+
+```python
+FEITIO.update(linha_tripa=('soali', 'casas', 'arma', ()), vai_conta=('ini', '8', 'arma', ('gente',)), hoje_nao=('-', '0', 'reage', ()))
+PEDE['linha_tripa'] = lambda S, f, n, als, casa, como: 'a lâmina está seca (só no turno em que feriu, ou no seguinte)' if (f.get('uni_fresco') or [-9])[0] < f['turnos_n'] - 1 else None
+JUIZO['linha_tripa'] = lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in sorted((g for g in S['L'] if g['lado'] == f['lado'] and g is not f and L.dist(f, g) <= n['casas']), key=lambda g: g['pv'] / g['pvmax']) if g['estado'] == 'caido' and n['levanta'] and max(g['morte']) < 3 or g['estado'] == 'pe' and (g['pv'] < g['pvmax'] * 0.7 or g['sangra'])), None)
+JUIZO['vai_conta'] = lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in sorted(es, key=lambda e: -e['pv']) if _gente(e) and e.get('moral') != 'firme' and e['pv'] <= e['pvmax'] * n['pv_abaixo'] and e['pv'] > e['pvmax'] * 0.15 and not e['preso'] and S['lugar'].get('sem_saida') != e['lado']), None)
+```
+
+  Em `provas_unicas_luta.py`, na `CENA`: `'linha_tripa': TRES, 'hoje_nao': TRES, 'vai_conta': TRES`. E na LU2 (as faixas) a Linha de Tripa e Hoje Não saem da conta da vitória: a medida delas é a dos mortos, acima. As outras seis da gente que têm uso pequeno na luta (o Mal em Mim, a Costura em Pé, Já Estava Atrás, Quanto Te Pagam, Já Tive Isso, Bebe do Meu) o robô ainda não escolhe: saem pela ordem do jogador.
 - **As nove que se usam na luta:** o `unica_luta` só põe o executor de dados onde ninguém pôs a mão: as daqui valem, seja qual for a ordem do import.
