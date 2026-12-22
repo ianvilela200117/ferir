@@ -82,6 +82,47 @@
     "r": "nenhuma"
    },
    "cria": "inclinacao2"
+  },
+  {
+   "n": 5,
+   "texto": "A LUTA (o pedido do Dia 310: projeto/etapa_ramos/PEDIDO_DIA310.md)",
+   "opcoes": {
+    "a": "todo personagem nasce com 2 técnicas de luta da arma dele; a mesa mostra as ordens de habilidade e de magia a cada parada; aprender com mestre fica mais fácil",
+    "b": "só mostrar nas paradas o que já existe"
+   }
+  },
+  {
+   "n": 6,
+   "texto": "OS ATRIBUTOS (o peso novo, meio feito e desligado desde o turno 48)",
+   "opcoes": {
+    "a": "terminar e ligar o peso novo fora da luta (forja, coleta, fala, manha), e a Força entra na forja do metal",
+    "b": "ligar o peso novo, com a forja só na Afinidade"
+   }
+  },
+  {
+   "n": 7,
+   "texto": "A MATÉRIA RARA (hoje só do ermo, com coleta Treinado)",
+   "opcoes": {
+    "a": "à venda, pouca e cara, na capital e nas cidades",
+    "b": "um coletor de mão Treinado que se contrata e vai junto",
+    "c": "as duas"
+   }
+  },
+  {
+   "n": 8,
+   "texto": "OS POVOS (hoje mansos, e só o humano tem a segunda inclinação)",
+   "opcoes": {
+    "a": "cada povo com uma vantagem grande e uma desvantagem grande (o esboço no PEDIDO_DIA310.md), e cada povo com o seu caminho forte",
+    "b": "só o peso novo: os números de hoje passam a pesar"
+   }
+  },
+  {
+   "n": 9,
+   "texto": "O PERSONAGEM NOVO",
+   "opcoes": {
+    "a": "espera o motor novo e nasce com ele",
+    "b": "nasce agora"
+   }
   }
  ],
  "respondidas": [],
