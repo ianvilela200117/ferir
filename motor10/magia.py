@@ -216,6 +216,7 @@ def defesa(S, a, e, area):
     df = (e['def_fixa'] if area else L.defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
     df += sum(T.TEMPO[k].get('defesa', 0) for k in S['tempo']) + defesa_mais(S, e)
     if S.get('unicas') and not area and (e.get('unicas') or e.get('uni') or S.get('uni_auras')): df += min(TE.FIXO_TETO, unica_luta.fixo(S, e, 'defesa', None, a))      # (a parte 10) o que as únicas somam na Defesa vale contra o feitiço que voa, como contra o tiro
+    if a.get('uni') and not area: df -= unica_luta.lobo(S, a, e)
     if S.get('hab'):                                        # (fase 2) como no golpe: a Guarda de Bigorna contra o que voa (no teto de +8; contra a área, não, como o escudo), e o −1 da Sanha
         import habilidade
         if not area and habilidade.defesa_mais(S, e): df += min(TE.FIXO_TETO, habilidade.defesa_mais(S, e)); habilidade.guardou(e)
@@ -483,6 +484,7 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
             if o is not e and L.dist(o, e) <= 2: L._moral(S, o, 'golpe_terrivel')
     if e['estado'] == 'pe' and e['pv'] < e['pvmax'] * 0.25: L._moral(S, e, 'ferido_grave')
     apanhou(S, e, dano, abriu)
+    if S.get('unicas'): unica_luta.feriu_feitico(S, a, e, dano)      # (a parte 10) quem fere o dono do caderno paga, seja com o ferro ou com a palavra
     return abriu
 
 

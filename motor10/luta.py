@@ -908,6 +908,7 @@ def _ferida(S, e, parte, grave, w, dano):
     if grave and e.get('classe'): grave = classe.grave_leve(S, e)                               # (fase 4) a Pele de Brasa
     pedra = _jura(e) == 'corpo_pedra'                                                           # (fase 3) a Jura do Corpo de Pedra: não sangra; a perna não o derruba; o tronco não tira fôlego
     sangria5 = bool(w['efeitos'].get('sangra')) or w['efeitos'].get('sangria') == 'ferida'      # o `sangra` de antes, e a Sangria Comum (fase 1b): a ferida sangra 5 rodadas
+    if e.get('unicas') and not grave and unica_luta.fecha(S, e, parte): return
     if e.get('unicas'): unica_luta.ferida(S, e, parte)
     e['feridas'].append([parte, grave]); g = 1 if grave else 0; txt = f"    FERIDA{' GRAVE' if grave else ''} em {e['nome']}, {_parte(e, parte)}: "; sangra = grave or sangria5 or bool(w.get('queima'))
     if parte == 'cabeça':
@@ -1264,7 +1265,7 @@ def _decide(S, f, pagou):
     if f.get('dons'):                                       # (fase 3) as ações dos dons de feito (a ordem de quem o jogador comanda, ou a regra curta do robô)
         r = _decide_dons(S, f, o, acao, colado)
         if r: return r
-    if f['sem_arma'] and not colado: return ('pega',)
+    if f['sem_arma'] and (not colado or f.get('uni_larga')): f.pop('uni_larga', None); return ('pega',)      # (a parte 10) a arma que a única derrubou está ao pé: apanha-se mesmo colado, e custa a ação
     preso = _nao_anda(S, f)                                     # a perna que não anda mais, ou o bicho que o agarra
     tras = -frente(f); pode_recuar = not preso and bool(_livre(S, f, f['x'] + tras, False))
     if acao == 'recuar':                                    # A RETIRADA: quem recua ANDA PARA TRÁS enquanto houver inimigo de pé a menos de RETIRADA casas (a 8 de todos, no fim da rodada, saiu da luta)
