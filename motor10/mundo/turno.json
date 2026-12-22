@@ -6,26 +6,48 @@
  },
  "evento0": 24470,
  "dados": [],
- "lutas": [],
+ "lutas": [
+  {
+   "arq": "lutas/caca_eu_2_d310b5_2_luta.json",
+   "fim": null
+  }
+ ],
  "perguntas": [
+  {
+   "n": 3,
+   "texto": "A LUTA PAROU (as ratazanas, rodada 1): Fenrir está ferido no braço (−2 no acerto) e com 56 de 126 de PV, depois de uma mordida crítica pela fresta. As cinco estão de pé (42 de PV cada); o seu golpe no pelo delas vale o triplo, e o Segundo Golpe ainda tem 2 usos. Ferida, uma ratazana testa a coragem (−2) e pode fugir. Elas correm 2 casas por avanço.",
+   "opcoes": {
+    "a": "segue atacando, firme (o golpe mais forte; elas mordem o mesmo)",
+    "b": "ataca na postura defensiva (mais guarda, menos golpe)",
+    "c": "a Guarda de Bigorna (a sua habilidade: a postura da bigorna) e ataca",
+    "d": "recua (a retirada: anda para trás até ficar a 8 casas de todas; elas podem seguir)"
+   }
+  },
+  {
+   "n": 4,
+   "texto": "DEPOIS DA LUTA (se Fenrir ficar de pé)",
+   "opcoes": {
+    "a": "volta a Ribeira e trata a ferida com Valentina (2 de prata e o remédio da carga), e descansa até o braço firmar",
+    "b": "volta e segue a coleta no dia seguinte, ferido"
+   }
+  }
+ ],
+ "respondidas": [
   {
    "n": 1,
    "texto": "AS RATAZANAS (Dia 310, 20h, no fundo do Brejo: 5, e viram você). Cinco juntas valem perigo de morte para um homem armado sozinho, mesmo com peças Incomuns: até 4 mordem na mesma rodada e cada uma tira 3 da sua Defesa para a próxima. Pequenas (+2 na Defesa). O seu golpe no pelo delas vale o triplo; a mordida na sua malha, um terço. Feridas, podem fugir. Foram ratazanas das Grutas que derrubaram Ferord. PV 120/126, cansaço 7.",
-   "opcoes": {
-    "a": "ataca (a luta começa perto)",
-    "b": "deixa (elas podem vir, e a luta é a mesma)",
-    "c": "foge (larga a coleta: Agilidade contra 27; se alcançarem, a luta começa colado e você perde o primeiro turno)"
-   }
+   "cod": "b",
+   "opcao": "deixa (elas podem vir, e a luta é a mesma)"
   },
   {
    "n": 2,
    "texto": "O DESPOJO DO JAVALI (6 de comida, 2 de couro Comum, 1 de osso Comum)",
-   "opcoes": {
-    "a": "guarda o couro e o osso (o osso e a erva são a essência da runa de ofício)",
-    "b": "vende o couro e o osso na volta"
-   }
+   "cod": "a",
+   "opcao": "guarda o couro e o osso (o osso e a erva são a essência da runa de ofício)"
   }
  ],
- "respondidas": [],
- "notas": []
+ "notas": [
+  "Turno 87 (Dia 310, 20h): 1b (deixa: as 5 ratazanas investem), 2a (guarda couro e osso). A luta (lutas/caca_eu_2_d310b5_2_luta.json), rodada 1: quatro mordem; a ratazana 1 crítica pela fresta nos braços (46): FERIDA em Fenrir, braços, −2 no acerto; PV 56/126. Fenrir não chegou a golpear (elas agiram antes). A luta PAROU (ferida, abaixo de 50%): a ordem do jogador é a pergunta 1 (,  ou a postura bigorna: conferir a palavra no capítulo 29.4 antes, ). A LUTA ESTÁ ABERTA: o mundo não anda até ela acabar.",
+  "Turno 87, a nota inteira (a de antes saiu cortada pelo shell): as ordens possíveis para a pergunta 1: caca.py luta \"Fenrir: atacar\" (firme, agressiva ou defensiva no fim), a postura da Guarda de Bigorna (conferir a palavra no capítulo 29.4 do REGRAS antes de dar a ordem), ou \"Fenrir: recuar\". A luta está aberta: o turno não fecha até ela acabar; o estado do meio da luta foi guardado no git à mão."
+ ]
 }

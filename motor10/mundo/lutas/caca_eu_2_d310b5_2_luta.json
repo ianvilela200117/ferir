@@ -1,0 +1,2117 @@
+{
+ "r": 1,
+ "L": [
+  {
+   "nome": "Fenrir",
+   "nivel": 8,
+   "maestria": 2,
+   "pvmax": 126,
+   "folmax": 10,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 5,
+   "percep_b": 5,
+   "agil_b": 4,
+   "forca_b": 6,
+   "dormem": [],
+   "pv": 56,
+   "fol": 10,
+   "arma": {
+    "nome": "martelo Incomum",
+    "cat": 1,
+    "dado": "1d10",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 3,
+    "acerto": 6.5,
+    "aparo": 4,
+    "folego": 3,
+    "fmult": 1.18,
+    "efeitos": {
+     "gume": 0.15,
+     "segundo_golpe": 2
+    },
+    "item": "p1",
+    "d4": 0
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "as mãos",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "impacto",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.18,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "item": "p2",
+    "d4": 0
+   },
+   "partes": {
+    "cabeça": {
+     "nome": "elmo de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p3"
+    },
+    "tronco": {
+     "nome": "armadura de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p4"
+    },
+    "braços": {
+     "nome": "armadura de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p4"
+    },
+    "pernas": {
+     "nome": "armadura de malha Incomum",
+     "cat": 1,
+     "material": "malha",
+     "rd": 3.0,
+     "item": "p4"
+    }
+   },
+   "fontes": [
+    {
+     "item": "p3",
+     "efeitos": {
+      "couraca": 0.1
+     }
+    },
+    {
+     "item": "p4",
+     "efeitos": {}
+    }
+   ],
+   "nuas": [],
+   "def_fixa": 25.0,
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 0,
+   "id": "eu_2",
+   "controla": true,
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 12,
+   "mana": 12,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": 0,
+   "fases": [],
+   "maldicoes": [],
+   "tracos": [],
+   "atributos": {
+    "Força": 67,
+    "Agilidade": 45,
+    "Vigor": 62,
+    "Vontade": 50,
+    "Percepção": 56,
+    "Afinidade": 70,
+    "Inteligência": 49,
+    "Sabedoria": 53,
+    "Carisma": 47,
+    "Astúcia": 42,
+    "Empatia": 49,
+    "Sorte": 52
+   },
+   "afin_b": 7,
+   "pena": 0,
+   "benzido": false,
+   "guarda_p": null,
+   "pena_laco": 0,
+   "cat_corpo": 0,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "fx": {
+    "couraca": 0.1
+   },
+   "firmeza0": 26.5,
+   "firmeza": 28.5,
+   "hab": {
+    "tempera_certa": 1,
+    "bigorna": 1,
+    "ajuste_fino": 1,
+    "malho_quente": 1,
+    "brio": 2
+   },
+   "dons": {
+    "raro": null,
+    "visto": false,
+    "raro_n": 0,
+    "jura": null,
+    "feitos": [],
+    "vicios": [
+     "olho_fogo"
+    ]
+   },
+   "classe": {
+    "acerto": 0,
+    "acerto1": 0,
+    "defesa": 0,
+    "coragem": 0,
+    "resist": 0,
+    "dano": 0.0,
+    "dano_propria": 0.0,
+    "temivel": 0,
+    "grave_leve": 0,
+    "expoe": 0,
+    "voto": null,
+    "nomes": [
+     "o Malhador"
+    ]
+   },
+   "rende": {
+    "i1027": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i1041": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    },
+    "i1042": {
+     "cat": 1,
+     "dorme": false,
+     "quebrada": false,
+     "apelao_dorme": false
+    }
+   },
+   "lado": "A",
+   "x": 0,
+   "estado": "pe",
+   "feridas": [
+    [
+     "braços",
+     false
+    ]
+   ],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": "ratazana 1",
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [
+    [
+     "ratazana 4",
+     false
+    ],
+    [
+     "ratazana 5",
+     false
+    ],
+    [
+     "ratazana 3",
+     false
+    ],
+    [
+     "ratazana 1",
+     false
+    ]
+   ],
+   "ini": 26,
+   "pv_visto": 56,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "moral": "testa",
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 0,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "guarda": null,
+   "feriram": [
+    "ratazana 4",
+    "ratazana 5",
+    "ratazana 1"
+   ],
+   "levou": 4
+  },
+  {
+   "nome": "ratazana 1",
+   "nivel": 3,
+   "maestria": 0,
+   "pvmax": 42,
+   "folmax": 9,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 5,
+   "agil_b": 7,
+   "forca_b": 3,
+   "dormem": [],
+   "bicho": "ratazana",
+   "tamanho": "pequeno",
+   "tracos": [
+    "matilha"
+   ],
+   "ocupa": 0.5,
+   "cerco": [
+    2,
+    1
+   ],
+   "coragem": -2,
+   "pv": 42,
+   "fol": 5,
+   "arma": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p5"
+   },
+   "armas_corpo": [
+    {
+     "nome": "dente Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.5,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.09,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p5"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p5"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p5",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 30.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 35,
+    "Agilidade": 70,
+    "Vigor": 35,
+    "Vontade": 30,
+    "Percepção": 55,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 27,
+   "pv_visto": 42,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 2,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false
+  },
+  {
+   "nome": "ratazana 2",
+   "nivel": 3,
+   "maestria": 0,
+   "pvmax": 42,
+   "folmax": 9,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 5,
+   "agil_b": 7,
+   "forca_b": 3,
+   "dormem": [],
+   "bicho": "ratazana",
+   "tamanho": "pequeno",
+   "tracos": [
+    "matilha"
+   ],
+   "ocupa": 0.5,
+   "cerco": [
+    2,
+    1
+   ],
+   "coragem": -2,
+   "pv": 42,
+   "fol": 9,
+   "arma": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p6"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p6"
+   },
+   "armas_corpo": [
+    {
+     "nome": "dente Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.5,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.09,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p6"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p6"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p6",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 30.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 35,
+    "Agilidade": 70,
+    "Vigor": 35,
+    "Vontade": 30,
+    "Percepção": 55,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 3,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 24,
+   "pv_visto": 42,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 0,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 0,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": -1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": []
+  },
+  {
+   "nome": "ratazana 3",
+   "nivel": 3,
+   "maestria": 0,
+   "pvmax": 42,
+   "folmax": 9,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 5,
+   "agil_b": 7,
+   "forca_b": 3,
+   "dormem": [],
+   "bicho": "ratazana",
+   "tamanho": "pequeno",
+   "tracos": [
+    "matilha"
+   ],
+   "ocupa": 0.5,
+   "cerco": [
+    2,
+    1
+   ],
+   "coragem": -2,
+   "pv": 42,
+   "fol": 5,
+   "arma": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p7"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p7"
+   },
+   "armas_corpo": [
+    {
+     "nome": "dente Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.5,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.09,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p7"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p7"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p7"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p7"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p7"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p7",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 30.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 35,
+    "Agilidade": 70,
+    "Vigor": 35,
+    "Vontade": 30,
+    "Percepção": 55,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 37,
+   "pv_visto": 42,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 2,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": -1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false
+  },
+  {
+   "nome": "ratazana 4",
+   "nivel": 3,
+   "maestria": 0,
+   "pvmax": 42,
+   "folmax": 9,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 5,
+   "agil_b": 7,
+   "forca_b": 3,
+   "dormem": [],
+   "bicho": "ratazana",
+   "tamanho": "pequeno",
+   "tracos": [
+    "matilha"
+   ],
+   "ocupa": 0.5,
+   "cerco": [
+    2,
+    1
+   ],
+   "coragem": -2,
+   "pv": 42,
+   "fol": 5,
+   "arma": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p8"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p8"
+   },
+   "armas_corpo": [
+    {
+     "nome": "dente Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.5,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.09,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p8"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p8"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p8"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p8"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p8"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p8",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 30.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 35,
+    "Agilidade": 70,
+    "Vigor": 35,
+    "Vontade": 30,
+    "Percepção": 55,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 42,
+   "pv_visto": 42,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 2,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false
+  },
+  {
+   "nome": "ratazana 5",
+   "nivel": 3,
+   "maestria": 0,
+   "pvmax": 42,
+   "folmax": 9,
+   "esforcos": [
+    2
+   ],
+   "reacoes": 1,
+   "vontade_b": 3,
+   "percep_b": 5,
+   "agil_b": 7,
+   "forca_b": 3,
+   "dormem": [],
+   "bicho": "ratazana",
+   "tamanho": "pequeno",
+   "tracos": [
+    "matilha"
+   ],
+   "ocupa": 0.5,
+   "cerco": [
+    2,
+    1
+   ],
+   "coragem": -2,
+   "pv": 42,
+   "fol": 5,
+   "arma": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p9"
+   },
+   "arma2": null,
+   "punho": {
+    "nome": "dente Comum",
+    "cat": 0,
+    "dado": "1d4",
+    "golpe": "ponta",
+    "alcance": 1,
+    "distancia": false,
+    "maos": 1,
+    "recarga": 0,
+    "haste": false,
+    "mult": 1,
+    "acerto": 2.5,
+    "aparo": 0,
+    "folego": 1,
+    "fmult": 1.09,
+    "efeitos": {
+     "nao_quebra": true
+    },
+    "corpo": true,
+    "item": "p9"
+   },
+   "armas_corpo": [
+    {
+     "nome": "dente Comum",
+     "cat": 0,
+     "dado": "1d4",
+     "golpe": "ponta",
+     "alcance": 1,
+     "distancia": false,
+     "maos": 1,
+     "recarga": 0,
+     "haste": false,
+     "mult": 1,
+     "acerto": 2.5,
+     "aparo": 0,
+     "folego": 1,
+     "fmult": 1.09,
+     "efeitos": {
+      "nao_quebra": true
+     },
+     "corpo": true,
+     "item": "p9"
+    }
+   ],
+   "partes": {
+    "cabeça": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p9"
+    },
+    "tronco": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p9"
+    },
+    "braços": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p9"
+    },
+    "pernas": {
+     "nome": "pelo Comum",
+     "cat": 0,
+     "material": "couro",
+     "rd": 0.7,
+     "item": "p9"
+    }
+   },
+   "nuas": [],
+   "fontes": [
+    {
+     "item": "p9",
+     "efeitos": {
+      "nao_quebra": true
+     }
+    }
+   ],
+   "escudo": null,
+   "fol_rodada": 0,
+   "ini_mod": 2,
+   "def_fixa": 30.5,
+   "moral": "testa",
+   "feiticos": [],
+   "tradicao": null,
+   "mana_max": 0,
+   "mana": 0,
+   "foco": null,
+   "amuleto": null,
+   "dom": {},
+   "pena_magia": 0,
+   "carga": {},
+   "elixires": [],
+   "doses": 0,
+   "curado": 0,
+   "funda": null,
+   "fases": [],
+   "maldicoes": [],
+   "firmeza": 23.5,
+   "atributos": {
+    "Força": 35,
+    "Agilidade": 70,
+    "Vigor": 35,
+    "Vontade": 30,
+    "Percepção": 55,
+    "Afinidade": 20
+   },
+   "afin_b": 2,
+   "pena": 0,
+   "benzido": false,
+   "m_trad": {
+    "arcano": 0,
+    "fé": 0,
+    "verde": 0,
+    "pacto": 0
+   },
+   "cat_corpo": 0,
+   "foco_cat": null,
+   "foco_falta": 0,
+   "amuleto_cat": null,
+   "encantos": [],
+   "maldito": false,
+   "firmeza0": 23.5,
+   "lado": "B",
+   "x": 1,
+   "estado": "pe",
+   "feridas": [],
+   "sangra": null,
+   "atordoado": 0,
+   "chao": false,
+   "preso": false,
+   "abalado": false,
+   "reac": 1,
+   "postura": "firme",
+   "usou": [],
+   "testou": [],
+   "morte": [
+    0,
+    0
+   ],
+   "agressor": null,
+   "recarga": 0,
+   "sem_arma": false,
+   "resguardo": false,
+   "fugiu": false,
+   "golpeado": [],
+   "ini": 42,
+   "pv_visto": 42,
+   "veneno": null,
+   "agarrado": null,
+   "encurralado": false,
+   "golpes": 2,
+   "andou_t": 0,
+   "feriu_t": [],
+   "sopro_r": 0,
+   "papel": "frente",
+   "barra": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "calejo_f": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0,
+    "animo": 0
+   },
+   "calejo_m": {
+    "cabeca": 0,
+    "pernas": 0,
+    "mana": 0
+   },
+   "firme_cabeca": 0,
+   "perde_turno": false,
+   "perdidos": [
+    false
+   ],
+   "filetes": [],
+   "exposto": -1,
+   "amolecido": -1,
+   "aberto": -1,
+   "prazo_r": {},
+   "acuado": false,
+   "susto_r": 0,
+   "medo_fontes": {},
+   "fx_usos": {},
+   "desforra": {},
+   "turnos_n": 1,
+   "efeitos_gastos": [],
+   "guardia_r": [
+    0,
+    0
+   ],
+   "feridas_antes": 0,
+   "hab": {},
+   "acesa": null,
+   "batidas": 0,
+   "sanha": 0,
+   "sanha_max": 0,
+   "sanha_arma": false,
+   "sanha_vezes": 0,
+   "corrente": 0,
+   "trunfos": null,
+   "trunfo_ordem": null,
+   "trunfo_t": -1,
+   "usos": {},
+   "de_luta": [],
+   "sem_riposta": false,
+   "hab_usos": {},
+   "decl": null,
+   "decl_ok": false,
+   "roda_entrou": false,
+   "fecho_tipo": "fundo",
+   "fecho_ja": false,
+   "abrir_t": -1,
+   "abrir_de": null,
+   "sangue_r": 1,
+   "estanca": [
+    0,
+    -1
+   ],
+   "rito": null,
+   "mira": 0,
+   "mira_t": -1,
+   "varrida": null,
+   "mana_curta": false,
+   "rito_cedo": 0,
+   "cansa_mais": 0,
+   "hab_dia": [],
+   "voto_r": -1,
+   "voto_ordem": null,
+   "levantou": false,
+   "recuos": 0,
+   "vigiou_r": -1,
+   "caiu_r": null,
+   "hab_feitas": [],
+   "golpeou_t": true,
+   "_hg": {
+    "mais": 0,
+    "pena": 0,
+    "roda": false,
+    "fecho": null,
+    "fundo": 0,
+    "decl": null,
+    "livre": "",
+    "extra": null,
+    "trunfo": null,
+    "voto": 0
+   },
+   "avisou_fol": false
+  }
+ ],
+ "itens": {
+  "p1": {
+   "tipo": "arma",
+   "cat": 1,
+   "nome": "martelo Incomum",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "gume"
+    },
+    {
+     "chave": "segundo_golpe"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 269: Fenrir forjou em Vale do Corvo (a soma: 67; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 13 para a Rara (80) (com o prumo 4, contam 9): 1 da faixa, 1 dos 20 = 2: 2 efeitos por escolher",
+    "Dia 279: Fenrir deu à peça o efeito: Gume: dano a mais: +15%",
+    "Dia 279: Fenrir deu à peça o efeito: Segundo Golpe: 2 vez(es) por luta, o golpe que acerta dá outro, de graça"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "familia": "martelo",
+   "feito_por": "eu_2",
+   "dia": 269,
+   "teto_efeitos": 4,
+   "id": "i1027",
+   "uso": "arma"
+  },
+  "p2": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "as mãos",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [],
+   "dono": null,
+   "onde": null,
+   "familia": "punho"
+  },
+  "p3": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "elmo de malha Incomum",
+   "dur": [
+    19,
+    20
+   ],
+   "efeitos": [
+    {
+     "chave": "couraca"
+    }
+   ],
+   "sob_medida": null,
+   "historia": [
+    "Dia 274: Fenrir forjou em Vale do Corvo (a soma: 63; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 17 para a Rara (80) (com o prumo 4, contam 13): 1 da faixa, 0 dos 20 = 1: 1 efeito por escolher",
+    "Dia 279: Fenrir deu à peça o efeito: Couraça: dano de golpe recebido a menos: 10%"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "cabeça"
+   ],
+   "feito_por": "eu_2",
+   "dia": 274,
+   "teto_efeitos": 4,
+   "id": "i1041",
+   "uso": "veste"
+  },
+  "p4": {
+   "tipo": "armadura",
+   "cat": 1,
+   "nome": "armadura de malha Incomum",
+   "dur": [
+    18,
+    20
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [
+    "Dia 278: Fenrir forjou em Vale do Corvo (a soma: 56; a obra era de matéria Comum); a Incomum é o teto desta obra (a régua para em 2): faltaram 24 para a Rara (80) (com o prumo 4, contam 20): 0 da faixa, 0 dos 20 = 0: nenhum efeito"
+   ],
+   "dono": "eu_2",
+   "onde": null,
+   "material": "malha",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "feito_por": "eu_2",
+   "dia": 278,
+   "teto_efeitos": 4,
+   "id": "i1042",
+   "uso": "veste"
+  },
+  "p5": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de ratazana 1",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  },
+  "p6": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de ratazana 2",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  },
+  "p7": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de ratazana 3",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  },
+  "p8": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de ratazana 4",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  },
+  "p9": {
+   "tipo": "corpo",
+   "cat": 0,
+   "nome": "o corpo de ratazana 5",
+   "dur": [
+    1,
+    1
+   ],
+   "efeitos": [
+    {
+     "chave": "nao_quebra"
+    }
+   ]
+  }
+ },
+ "lugar": {},
+ "tempo": [],
+ "log": [
+  "— RODADA 1 —",
+  "  ratazana 4 avança (2 casas)",
+  "  ratazana 4 golpeia Fenrir: 18,5 contra 29, erra",
+  "  ratazana 4 golpeia Fenrir: 32,5 contra 29, tronco: 1 (119/126)",
+  "  ratazana 5 avança (2 casas)",
+  "  ratazana 5 golpeia Fenrir: 21,5 contra 26, erra",
+  "  ratazana 5 golpeia Fenrir: 29,5 contra 26, tronco: 4 (115/126)",
+  "  ratazana 3 avança (2 casas)",
+  "  ratazana 3 golpeia Fenrir mirando a fresta: 22,5 contra 23, aparado",
+  "  ratazana 3 golpeia Fenrir mirando a fresta: 17,5 contra 23, erra",
+  "  ratazana 1 avança (2 casas)",
+  "  ratazana 1 golpeia Fenrir mirando a fresta: 27,5 contra 20, braços: 13 (102/126)",
+  "  ratazana 1 golpeia Fenrir mirando a fresta: 65,5 contra 20, CRÍTICO, braços: 46 (56/126)",
+  "    FERIDA em Fenrir, braços: −2 no acerto"
+ ],
+ "paradas": [
+  "Fenrir levou uma ferida (braços)",
+  "Fenrir está abaixo de 50% do PV"
+ ],
+ "fim": null,
+ "ordens": {
+  "Fenrir": {
+   "acao": "atacar",
+   "alvo": null
+  }
+ },
+ "surpresa": null,
+ "quieto": false,
+ "fila": [
+  "Fenrir",
+  "ratazana 2"
+ ],
+ "comecou": true,
+ "usadas": [
+  "p8",
+  "p3",
+  "p4",
+  "p9",
+  "p7",
+  "p5"
+ ],
+ "sem_dano": 0,
+ "sem_parada": 0,
+ "dano_r": 0.5079365079365079,
+ "houve_parada": true,
+ "fechada": 0,
+ "avisos": [],
+ "ermo": [
+  "javali",
+  "ratazana",
+  "surucucu",
+  "trasgo"
+ ],
+ "hab": true,
+ "carga_cabeca": false,
+ "dureza": {
+  "A": 3,
+  "B": 4
+ },
+ "mundo": true
+}

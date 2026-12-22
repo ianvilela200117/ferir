@@ -1,0 +1,14 @@
+5 ratazanas não deixam: INVESTEM.
+A LUTA ABRE: Fenrir contra 5 ratazanas, começando perto.
+RODADA 0 · tempo limpo
+A CASA:
+  Fenrir                 de pé    PV  120/126  fôlego 10/10 casa   0
+O OUTRO LADO:
+  ratazana 1             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 2             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 3             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 4             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+  ratazana 5             de pé    PV   42/42   fôlego  9/9  casa   3 · bicho pequeno
+PAROU PORQUE: a luta vai começar
+Siga com `caca.py luta "Fenrir: atacar"` (ou `ato.py luta roda lutas/caca_eu_2_d310b5_2_luta.json "Fenrir: ordem"`); acabada a luta, `caca.py segue` ou `caca.py volta`.
+Dia 310, noite (20h) · inverno · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta
