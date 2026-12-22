@@ -3126,6 +3126,9 @@ def _vai_conta(S, f, k, n, quando, alvo=None, **x):
     L.diz(S, f"    {e['nome']} larga o ferro e VAI EMBORA, vivo (quem o ferir depois disso perde a única por {n['dias_perde']} dias)"); f.setdefault('uni_soltos', []).append([e.get('id'), e['nome'], n['verdades'], n['opiniao']]); _vai_embora(S, e); return None
 
 
+_tripa_luta.feitio = _vai_conta.feitio = True      # (na junção) o robô da luta (unica_luta) as escolhe pelo juízo dele
+
+
 @unica.faz('quanto_te_pagam', onde='luta')
 def _paga_na_luta(S, f, k, n, quando, alvo=None, **x):
     """`fazer bolsa em ALVO`: joga no chão o soldo de um mês do homem: a Vontade dele diz se pega a prata e sai"""

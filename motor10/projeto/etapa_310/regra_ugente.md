@@ -1,6 +1,6 @@
 # A regra das habilidades únicas: entre a gente (a etapa 310, a parte 10)
 
-Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada classe também deve ter habilidades especiais, habilidades únicas, entendeu?". Os domínios: a fala, o preço, a cura, a manha, o estudo e a magia fora da luta, com o sono, a doença e a maldição, e as passivas deles. O motor: `unica_gente.py`; as portas são chamadas curtas nos outros módulos. O banco: `provas_unicas.py`, CU10 a CU14.
+Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada classe também deve ter habilidades especiais, habilidades únicas, entendeu?". Os domínios: a fala, o preço, a cura, a manha, o estudo e a magia fora da luta, com o sono, a doença e a maldição, e as passivas deles. O motor: `unica_gente.py`; as portas são chamadas curtas nos outros módulos. O banco: `provas_unicas.py`, CU10 a CU15.
 
 ## 1. O capítulo (33.12, depois do texto do núcleo): "Entre a gente"
 
@@ -34,11 +34,13 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 
 **As da gente que também se usam na luta:** `fazer mal em ALIADO` (o Mal em Mim: puxa o pior mal do outro e fica com a parte dele) · `fazer costura em ALVO` (a ferida para de cobrar até o fim da luta) · `fazer atras em ALVO`, dito antes da primeira rodada e com um dos seus na frente (Já Estava Atrás: a primeira rodada sem ser achado e sem agir; quando a segunda abre, bate pelas costas antes de todos) · `fazer sangue em ALIADO` ou `si` (Bebe do Meu) · `fazer tripa em ALIADO` (a Linha de Tripa) · `fazer vai em ALVO` (Vai e Conta) · `fazer bolsa em ALVO` (Quanto Te Pagam) · `fazer passa em ALVO` (Já Tive Isso) · e Hoje Não, que dispara sozinha quando um dos seus cai.
 
+**As passivas** entram no ponto da conta, valem sempre e para todos (a gente do mundo também), e a conta as diz pelo nome: "(com a Mão no Bolso +3)", "(o Chá de Cama +0,5)", "(a Boca de Praça +7 pontos, até o teto da casa)", "(a Mão de Casa: −1 de Mana)".
+
 **O remate do trio, fora da luta** (a cruzada de três mães): com a única feita, a terceira mão dá o seu: parte da matéria volta (o fio), uma peça do grupo recobra durabilidade (a forja), meio dia de repouso (a cura), uma dose a cada tantas (a alquimia), o preço (o comércio), a Mana (o arcano), o sangue que paga o que faltava (o pacto), e os outros que a ficha diz.
 
-**A gente do mundo usa as suas, sem ordem:** o curandeiro com única adianta 0,5 / 1 / 1,5 dia de repouso a mais e deixa a febre pegar 10 / 15 / 20% menos; o mercador puxa 1 / 1,5 / 2 pontos nos bens, e só contra o personagem; o ladrão escapa da guarda 25 / 50 / 75% das vezes em que seria pego; o mercador que lucra leva 1 / 2 / 3 de prata a mais **do lugar**. Quem o personagem conhece, a mesa diz pelo nome da única; quem não conhece, só o que se vê; a Secreta, nunca.
+**A gente do mundo usa as suas, sem ordem:** o curandeiro com única adianta 0,5 / 1 / 1,5 dia de repouso a mais (além da passiva de cura, se a tem) e deixa a febre pegar 10 / 15 / 20% menos; o mercador puxa 1 / 1,5 / 2 pontos nos bens, e só contra o personagem; o ladrão escapa da guarda 25 / 50 / 75% das vezes em que seria pego; o mercador que lucra leva 1 / 2 / 3 de prata a mais **do lugar**. Quem o personagem conhece, a mesa diz pelo nome da única; quem não conhece, só o que se vê; a Secreta, nunca.
 
-**Medido** (`python3 provas_unicas.py 300 so=CU10,CU11,CU12,CU13,CU14`):
+**Medido** (`python3 provas_unicas.py 300 so=CU10,CU11,CU12,CU13,CU14,CU15`):
 
 @@MEDIDAS@@
 
@@ -69,7 +71,7 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 ## 4. A linha para o `MUDANCAS.md`
 
 ## A etapa 310 (fora do jogo): as habilidades únicas, entre a gente
-- **Por quê:** o jogador: "Habilidades únicas são muito importantes"; e antes: "só há o ataque básico". **O que entrou:** `unica_gente.py`, com 104 únicas da fala, do preço, da cura, da manha, do estudo e da magia (as ativas, as reações e as passivas), nove delas também na luta, os doze preparos que se levam a ela, os remates do trio fora da luta, a dívida que cobra sozinha, as verdades do Mestre e o uso simples da gente do mundo; `cura.py` (a porta curta da cura); e CU10 a CU14 no `provas_unicas.py`. A lista do que falta (`provas_unicas.falta`) dá zero nestes domínios depois da junção com a luta. **Consertos no caminho:** o herói que morria na armadilha quebrava o treino do atributo no mesmo evento (`atributos.py`).
+- **Por quê:** o jogador: "Habilidades únicas são muito importantes"; e antes: "só há o ataque básico". **O que entrou:** `unica_gente.py`, com 104 únicas da fala, do preço, da cura, da manha, do estudo e da magia (as ativas, as reações e as passivas), nove delas também na luta, os doze preparos que se levam a ela, os remates do trio fora da luta, a dívida que cobra sozinha, as verdades do Mestre e o uso simples da gente do mundo; `cura.py` (a porta curta da cura); e CU10 a CU15 no `provas_unicas.py`. A lista do que falta (`provas_unicas.falta`) dá zero nestes domínios depois da junção com a luta. **Consertos no caminho:** o herói que morria na armadilha quebrava o treino do atributo no mesmo evento (`atributos.py`).
 
 ## 5. O que se trocou nos dados (a ideia e o nome ficam; o número ou o texto mudou porque o motor não tinha o efeito, ou porque a medida pediu)
 
@@ -79,10 +81,11 @@ Escrito pela parte ÚNICAS-GENTE para quem junta. O pedido do jogador: "Cada cla
 - **Mudaram de número ou de lugar pela medida:** de Porta em Porta na Recebida (servia só na "aldeia sem loja", que nenhum mundo tem: agora, aldeia e posto) · o Gole de Prova (8 / 12 / 15 → 12 / 15 / 18 pontos: a dose dada custava mais do que a venda rendia) · a Cova de Lobo (a CD 20 / 22 / 24 → 26 / 28 / 30: com os dados do atributo, caía 1 em 5; agora, 2 em 5 a 3 em 5) · Vendido no Mato (a caça prometida se paga pelo preço do dia, acima da casa: pagava menos que a loja) · a Marca-Mãe (o teto do grau 5 desceu a 4: o grau 5 não se grava em peça).
 - **Acertaram o texto:** o Fiado, Olha a Freguesia, a Porta Abaixo, a Fala no Adro, Vai e Conta, a Ferida Repartida, Quem Dá Mais, e mais uma dúzia de limites escritos em número.
 
-## 6. Para quem junta (ensaiado num clone, com `e310-uluta` em da0ffd0 e `e310-uoficio` em 659a950: compila, e os textos mortos caem a dois, os dois do ofício: `pv_dias` no Forro de Carne e no Nome Penhorado)
+## 6. Para quem junta (ensaiado num clone, com `e310-uluta` em 3fc23dc e `e310-uoficio` em e242980: compila, a CU2 a CU5 e a CU10 a CU15 passam, e os textos mortos caem a dois, os dois do ofício: `pv_dias` no Forro de Carne e no Nome Penhorado)
 
-- **Os dados** (`dados/unicas/*.json`): cada linha é uma habilidade; juntar campo a campo. Os campos em que os dois lados escreveram e vale o DESTE ramo: a Palavra na Boca (`preco`), a Porta Abaixo, a Faixa de Véspera, o Santo de Pau, a Fala no Adro, de Porta em Porta (`faz`, e `onde` na Recebida). Os outros são da luta (Quem Tocar Nele, o Refrão) ou do ofício (a Correia na Cintura, o Trecho na Frente).
-- **`luta.py`, `ato.py`, `magia.py`, `masmorra.py`, `corpo.py`:** são ganchos lado a lado: ficam os dois.
+- **Os dados** (`dados/unicas/*.json`): cada linha é uma habilidade; juntar campo a campo. **E o vocabulário do fim do arquivo também:** no `cruzadas.json`, o ofício troca `tres_por_uma_acima` por `cinco_por_uma_acima` (sem isso a CU2 falha), e este ramo muda a linha do remate do `tiro`. Os campos em que os dois lados escreveram e vale o DESTE ramo: a Palavra na Boca (`preco`), a Porta Abaixo, a Faixa de Véspera, o Santo de Pau, a Fala no Adro, de Porta em Porta (`faz`, e `onde` na Recebida). Os outros são da luta (Quem Tocar Nele, o Refrão) ou do ofício (a Correia na Cintura, o Trecho na Frente).
+- **`luta.py`, `ato.py`, `magia.py`, `masmorra.py`, `corpo.py`:** são ganchos lado a lado: ficam os dois. No veneno (o golpe em `luta.py` e a dose na lâmina em `magia.py`), a linha da luta (`classe.aguenta`, `menos_mal`) com o `unica_oficio.morde` por dentro; no fogo, o `aguenta` primeiro e o `morde` depois; na Firmeza, o `resist_fam` antes e a `firmeza_fria` dentro do teto.
+- **`provas_unicas.py`:** as três seções ficam, e o `BANCO` leva CU1 a CU5, CU7 a CU9, CU10 a CU15, LU1 a LU3 e, por último, a CL-TEXTO.
 - **`caca.py`, `viagem.py`** (o acaso do encontro): um por dentro do outro, `unica_gente.acaso(E, pid, unica_oficio.acaso(...))`; em `caca.py`, o rastro soma os dois (`unica_oficio.rastro(...) + unica_gente.rastro(...)`).
 - **`viagem.py`** virou `main()` no ramo do ofício: a linha `if __import__('unica_gente').comando('viagem'): sys.exit()` vai no `__main__`, antes do `main()`.
 - **`oficio.py`** (o fecho da forja): `unica_oficio.dados(...)` com `__import__('unica_gente').ouvidos(o, c['partes'])` no lugar de `c['partes']`; e na abertura, a linha do `unica_gente.ouvido` depois do `ef` do ofício. **`teste.py`:** o dado posto (`fixo`) antes do que já caiu (`caiu`). **`encanto.py`:** a Pedra que Lembra depois do teste do ofício; o registro da obra leva `un` e `decalque`; o `mais` soma o decalque antes do `rola_teste`.
