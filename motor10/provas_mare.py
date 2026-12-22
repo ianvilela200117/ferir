@@ -210,7 +210,7 @@ def mm6():
     lanca = all(not MM.poder(E, p, p['tradicao']) for p in mg); P = [x for x in estado.valida(E) if 'morto' not in x and 'morreu' not in x and 'morte' not in x]
     # a notícia
     E2 = mundo(1); a = next(k for k in rivais.rivais(E2) if E2['gente'][k].get('tradicao') == 'arcano'); b = next(k for k in rivais.rivais(E2) if not E2['gente'][k].get('tradicao')); na, nb = rivais._magia_diz(E2, a), rivais._magia_diz(E2, b)
-    # a peça do núcleo: quem luta pelo foco manda fazer um foco (na mesa de runas), não uma espada
+    # a peça do núcleo: quem luta pelo foco manda fazer um foco, não uma espada (o mesmo ferreiro, a mesma lei: MU3)
     import itens
     cap = next(k for k, l in E2['lugares'].items() if l['tipo'] == 'capital'); p2 = prata(E2); obras = []
     for i in range(12):
@@ -221,7 +221,7 @@ def mm6():
     ok = peca and all(x == 40 for x in n40) and all(10 <= a_ <= 16 and b_ == 4 for a_, b_ in trs.values()) and len(novos) >= 20 and 0.1 <= len(mg) / len(novos) <= 0.55 and len({p['tradicao'] for p in mg}) >= 3 and len(cl) >= 5 \
         and all(p.get('classe') for p in G) and foco and lanca and prata(E) == tot and not P and 'a magia decidiu' in na and nb == ''
     return ('MM6 OS RIVAIS', f"os 40 de cada mundo têm de {min(a_ for a_, _ in trs.values())} a {max(a_ for a_, _ in trs.values())} de magia, das quatro tradições; em 12 estações chegaram {len(novos)}: {len(mg)} de magia "
-            f"({', '.join(sorted({p['tradicao'] for p in mg}))}), {len(cl)} classes, o foco certo em uso: {sn(foco)}, podem lançar: {sn(lanca)}, a prata do mundo não mudou: {sn(prata(E) == tot)}; a notícia do mago diz \"{na.strip('; ')}\", a do guerreiro, nada: {sn(nb == '')}; o núcleo do mago vira foco, na mesa de runas ({len(obras)} de 12 obras), e a prata fecha: {sn(peca)}"
+            f"({', '.join(sorted({p['tradicao'] for p in mg}))}), {len(cl)} classes, o foco certo em uso: {sn(foco)}, podem lançar: {sn(lanca)}, a prata do mundo não mudou: {sn(prata(E) == tot)}; a notícia do mago diz \"{na.strip('; ')}\", a do guerreiro, nada: {sn(nb == '')}; o núcleo do mago vira foco ({len(obras)} de 12 obras), e a prata fecha: {sn(peca)}"
             + (f' · {P[0]}' if P else ''), ok)
 
 
