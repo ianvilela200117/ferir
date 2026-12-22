@@ -983,15 +983,651 @@ def leva(E, o, k, r, fim, ef):
     return t + _responde(E, o, 'leva', k=k, r=r, fim=fim, ef=ef)
 
 
+# ================================================================ O QUE ESTÁ EM CURSO (a pele vestida, o sinal na pegada, a marcha: marca.em_curso) ================================================================
+# Uma lista só na pessoa: {de: a habilidade, o que ela dá (rastro, encontro, escondido, escuro, sem_fome, sem_cansaco, cama...), a quem (especie, lugar, pessoas) e até quando: `ate` (o dia, inclusive),
+# `fim` (o bloco), `saida` (a janela da saída, da descida ou da viagem)}. DAS ATIVAS VALE A MAIOR, nunca a soma; as passivas somam por cima, no teto do gancho
+def _dura(E, pid, e): return e.get('ate', 10 ** 9) >= _dia(E) and e.get('fim', 10 ** 9) > _agora(E) and ('saida' not in e or e['saida'] == unica.janela(E, pid, 'saida'))
+def _curso(E, pid, *de): return [e for e in (_p(E, pid).get('marca') or {}).get('em_curso') or [] if _dura(E, pid, e) and (not de or e['de'] in de)]
+def _poe_curso(E, q, *novos, tira=()): return [['pessoa', q, 'marca.em_curso', 'poe', ([e for e in _curso(E, q) if e['de'] not in tira] + list(novos)) or None]]
+def _id(E, p): return next((k for k, q in E['gente'].items() if q is p), None)
+def _saida(E, pid): s = (_p(E, pid).get('marca') or {}).get('caca'); return s if isinstance(s, dict) and not s.get('de') else None
+def _viagem(E, pid): v = (_p(E, pid).get('marca') or {}).get('viagem'); return v if isinstance(v, dict) and v.get('de') is None else None
+def _un(E, pid, k): return ((_saida(E, pid) or {}).get('un') or {}).get(k)      # o que ele disse ao sair (a lua, o veio...), se esta saída foi aberta com aquilo
+def _nun(k, r): return _num(k, r.get('g', 0))
+def _vivos_com(E, pid): return [pid] + [c for c in _quem_anda(E, pid) if c != pid]
+
+
+def _paga_ao_abrir(E, pid, k, s, onde='caca', **ctx):
+    """o preço e o limite do que se diz AO SAIR: a janela é a da saída que o mesmo evento abre (conta-se como se já estivesse aberta)"""
+    m = _p(E, pid).setdefault('marca', {}); tinha = onde in m; ant = m.get(onde); m[onde] = s
+    try: return _paga(E, pid, k, **ctx)
+    finally:
+        if tinha: m[onde] = ant
+        else: m.pop(onde, None)
+
+
+def _no_mato(E, pid, k):
+    """a saída que ele comanda, parada no ermo (nem bicho nem luta à frente)"""
+    s = _saida(E, pid)
+    if not s: _nada(f"{_nome(k)}: é no ermo, numa saída (`caca.py sair ERMO devagar` pára na chegada e a cada bloco)")
+    _livre_agora(E, pid, k); return s
+
+
+def _acima(E, pid, k, n, bem, chave):
+    """a unidade que vem uma categoria acima da que se tira (None: não veio). O dado é o do mundo, uma vez"""
+    nome, c = M.le_materia(bem); return M.materia(nome, c + 1) if n.get('chance') and c < M.MATERIA_ATE and _est().sorte(E, f'{k}|{pid}|{chave}').random() < n['chance'] else None
+
+
 # ================================================================ O ERMO (caca.py) ================================================================
-def rastro(E, p, **x): return unica.mod(E, p, 'rastro', **x)   # o que soma no teste do rastro (x: escuro=, alvo=, sangue=)
-def tira(E, p, bem): return 0                                  # o que soma no teste da coleta
-def rendeu(E, pid, tq, bem, q, ha): return max(0, min(ha - q, unica.mod(E, _p(E, tq), 'coleta', bem=bem))) if q > 0 else 0      # as unidades a mais do bloco de coleta que passou (o que o ermo ainda tem)
-def carcaca(E, leva, esp, bens): return bens                   # {bem: quanto} de todas as carcaças da luta de caça, antes de repartir
-def acha(E, pid, enc, ermo): return enc                        # o encontro que o bloco deu (o que o rastro achou, ou o que achou o caçador)
-def surpresa(E, pid, surp, **x): return None if surp == 'A' and unica.mod(E, _p(E, pid), 'surpresa', **x) else surp      # quem perde o primeiro turno ('A': os de casa)
-def ermo(E, pid, s): return s                                  # (caca._abre) a saída que abre: o registro dela
-def acaso(E, pid, chance, onde): return chance * (1 - unica.mod(E, _p(E, pid), 'encontro', onde=onde)) if chance else chance      # a chance do encontro ruim deste bloco (no ermo, na estrada)
+# AS PALAVRAS da saída: o que se diz ao abrir (`caca.py sair ERMO alvo=lobo lua`, `caca.py coletar metal:0 veio`)
+PALAVRA_ERMO = dict(caça=dict(lua='lua_costas', certo='nao_ha_toca', come='onde_o_bicho_come'), coleta=dict(veio='golpe_veio', responde='cristal_responde', dizimo='dizimo_do_mato', palmo='palmo_a_mais'))
+
+
+def ditas_ermo(E, pid, quer, pos):
+    """(o caca.main) (as únicas ditas ao sair, as outras palavras, se vai devagar: pára na chegada e a cada bloco)"""
+    un = []; resto = []; dev = False
+    for x in pos:
+        y = U.sem_acento(x).lower()
+        if y == 'devagar': dev = True
+        elif y in PALAVRA_ERMO[quer]:
+            if not _tem(E, pid, PALAVRA_ERMO[quer][y]): _nada(unica.pode(E, pid, PALAVRA_ERMO[quer][y]))
+            un.append(PALAVRA_ERMO[quer][y])
+        else: resto.append(x)
+    return un, resto, dev
+
+
+def sem_mao(E, pid, un, bem): return 'cristal_responde' in (un or ()) and bool(_cristal(E, pid, 'cristal_responde', _tem(E, pid, 'cristal_responde')[2], mao=bem))      # (caca._abre) a matéria que ele tira sem ter a mão que ela pede
+
+
+def ermo(E, pid, s, un=(), devagar=False):
+    """(caca._abre) a saída que abre: (o registro dela, os efeitos do mesmo evento, os blocos a mais, as linhas da mesa)"""
+    A = dict(s=s, ef=[], mais=0, L=[])
+    if devagar: s['devagar'] = True
+    for k in un or ():
+        if k in s.get('un', {}): continue
+        h, g, n, _ = _tem(E, pid, k); s.setdefault('un', {})[k] = dict(unica.feita(k)(E, pid, k, n, abre=A) or {}, g=g)
+    if _tem(E, pid, 'ermo_conhecido'): m = dict((_p(E, pid).get('marca') or {}).get('foi_ao_ermo') or {}); m[s['ermo']] = m.get(s['ermo'], 0) + 1; A['ef'].append(['pessoa', pid, 'marca.foi_ao_ermo', 'poe', m])
+    return s, A['ef'], A['mais'], A['L']
+
+
+# ---------- o rastro ----------
+def _rastros(E, pid, alvo=None, escuro=False, ermo=None):
+    """[(o nome, quanto)]: o que as únicas somam no teste do rastro de agora. Das ativas vale a maior; o que tira (de dia, a lua; o olho no chão) tira sempre"""
+    p = _p(E, pid); import tabelas_caca as K; L = []; onde = ermo or (_saida(E, pid) or {}).get('ermo') or _aqui(E, pid)
+    q = unica.mod(E, p, 'rastro', alvo=alvo)
+    if q: L.append(('a passiva', q))
+    A = [(e['rastro'], _nome(e['de'])) for e in _curso(E, pid) if e.get('rastro') and e.get('especie') in (None, alvo) and e.get('lugar') in (None, onde)]
+    pr = (p.get('marca') or {}).get('presa')
+    if pr and alvo and _especie(pr) == alvo and _tem(E, pid, 'presa_jurada'): A.append((_tem(E, pid, 'presa_jurada')[2]['rastro'], _nome('presa_jurada')))
+    if A: q, nm = max(A); L.append((nm, q))
+    lua = _un(E, pid, 'lua_costas'); come = _un(E, pid, 'onde_o_bicho_come'); f = [e['escuro'] for e in _curso(E, pid) if 'escuro' in e] + ([_nun('lua_costas', lua)['escuro_pena']] if lua else [])
+    if escuro and f and min(f) < 1: L.append(('os olhos no escuro', round(-K.RASTRO_ESCURO * (1 - min(f)))))
+    if lua and not escuro: L.append((_nome('lua_costas') + ', de dia', _nun('lua_costas', lua)['rastro_dia']))
+    if come and come.get('foi', 0) < _nun('onde_o_bicho_come', come)['usos']: L.append((_nome('onde_o_bicho_come'), _nun('onde_o_bicho_come', come)['rastro']))
+    return L
+def _tem_curso(p): return bool(p.get('classe') or p.get('classe2') or (p.get('marca') or {}).get('em_curso'))
+def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo)) if _tem_curso(p) else 0      # o que soma no teste do rastro
+def rastro_diz(E, p, escuro=False, alvo=None, **x): L = _rastros(E, _id(E, p), alvo, escuro) if _tem_curso(p) else []; return f" ({', '.join(f'{a} {_mais(q)}' for a, q in L)})" if L else ''      # as parcelas, no nome da rolagem
+
+
+def acaso(E, pid, chance, onde):
+    """a chance do encontro ruim deste bloco (no ermo, na estrada): a passiva, e das ativas a que mais tira; a pele de um bicho só tira os da espécie dela"""
+    if not chance: return chance
+    x = chance * (1 - unica.mod(E, _p(E, pid), 'encontro', onde=onde)); C = [e for e in _curso(E, pid) if e.get('encontro')]
+    g = min((e['encontro'] for e in C if not e.get('especie')), default=0); x *= 1 + g
+    if any(e.get('especie') for e in C):
+        import caca
+        B = {e: q * caca.K.indole(e)[0] for e, q in caca.bichos_de(E, onde).items()}; t = sum(B.values()); x *= sum(quem_vem(E, pid, B).values()) / t if t else 1
+    return x
+
+
+def quem_vem(E, pid, pesos):
+    """(caca) o peso de cada espécie no acaso do ermo: com a pele de uma vestida, os dela o tomam por um dos seus (se o cheiro cobre todos os que andam com ele)"""
+    C = [e for e in _curso(E, pid) if e.get('encontro') and e.get('especie') and len(_vivos_com(E, pid)) <= e.get('pessoas', 99)]
+    return {b: q * (1 + min((e['encontro'] for e in C if e['especie'] == b), default=0)) for b, q in pesos.items()} if C else pesos
+
+
+def acha(E, pid, enc, ermo):
+    """(caca._encontro) o encontro que o bloco deu: quem viu primeiro, a que distância começa"""
+    if not _tem_curso(_p(E, pid)): return enc
+    lua = _un(E, pid, 'lua_costas'); toca = _un(E, pid, 'nao_ha_toca')
+    if lua and enc.get('escuro'): enc = _lua(E, pid, 'lua_costas', _nun('lua_costas', lua), enc=enc)
+    if toca: enc = _certo(E, pid, 'nao_ha_toca', _nun('nao_ha_toca', toca), enc=enc)
+    if enc['viu'] == 'bicho' and any(e.get('vantagem') for e in _curso(E, pid, 'trecho_na_frente')): enc = dict(enc, viu='caçador', batido=True)
+    return enc
+
+
+def investe(E, pid, enc, ermo):
+    """(caca._encontro) o bicho que o viu: o que não ataca quem é do mato dele"""
+    x = _tem(E, pid, 'ps_verde_bicho'); return dict(enc, investe=False, persegue=False, manso=True) if x and enc['viu'] == 'bicho' and _verde_bicho(E, _p(E, pid), x[2], ermo=ermo, especie=enc['especie']) else enc
+
+
+def pegada(E, pid, s, enc):
+    """(caca._encontro) o que o rastro de hoje mostrou, para quem risca o sinal na pegada"""
+    return dict(pegadas=sorted(set((s.get('pegadas') or []) + [enc['especie']]))) if _tem(E, pid, 'sinal_na_pegada') and enc['viu'] == 'caçador' else {}
+
+
+def certo(E, pid, alvo, ermo, escuro, L):
+    """(caca._bloco_caca) o encontro que já estava escolhido ao sair (Não Há Toca): não se rola o rastro. None: não há"""
+    r = _un(E, pid, 'nao_ha_toca'); return _certo(E, pid, 'nao_ha_toca', _nun('nao_ha_toca', r), acha=(alvo, ermo, escuro, L)) if r and alvo else None
+
+
+def colhe_no_rastro(E, pid, ermo, L):
+    """(caca._bloco_caca) o rastro passou: o que ele colhe onde o bicho parou"""
+    r = _un(E, pid, 'onde_o_bicho_come')
+    if r: _come(E, pid, 'onde_o_bicho_come', _nun('onde_o_bicho_come', r), colhe=(r, ermo, L))
+
+
+@unica.faz('lua_costas')
+def _lua(E, pid, k, n, abre=None, enc=None, **x):
+    """caça com a lua atrás: de noite o rastro perde a pena do escuro, e o encontro começa à distância que ele quiser"""
+    if abre is not None: abre['ef'] += _paga_ao_abrir(E, pid, k, abre['s']); abre['L'].append(f"{_nome(k)}: de noite, a pena do escuro no rastro cai a {_pct(n['escuro_pena'])}; de dia, {_mais(n['rastro_dia'])}."); return {}
+    if enc: return dict(enc, distancia=n['escolhe_distancia'], **({'viu': 'caçador'} if n['nao_visto'] and enc['viu'] == 'bicho' else {}))
+    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py sair ERMO alvo=ESPECIE lua`")
+
+
+@unica.faz('nao_ha_toca')
+def _certo(E, pid, k, n, abre=None, enc=None, acha=None, **x):
+    """escolhe o bicho antes de sair de casa: se ele vive ali, o encontro é com ele, sem rastro que falhe"""
+    if abre is not None:
+        if not abre['s'].get('alvo') or not n['escolhe_especie'] or abre['s']['alvo'] == 'toca': _nada(f"{_nome(k)}: diga a espécie (`alvo=ESPECIE certo`)")
+        abre['ef'] += _paga_ao_abrir(E, pid, k, abre['s']); abre['mais'] += n['blocos_mais']; abre['L'].append(f"{_nome(k)}: {_est().tantos(n['blocos_mais'], 'bloco')} a mais, sentado a favor do vento."); return {}
+    if enc: return dict(enc, distancia=n['escolhe_distancia']) if enc.get('certo') else enc
+    if acha:
+        import caca
+        alvo, ermo, escuro, L = acha; s = _saida(E, pid); r = s['un'][k]
+        if r.get('foi'): return None
+        ha = caca.bichos_de(E, ermo).get(alvo, 0); un = dict(s['un'], **{k: dict(r, foi=True)}); caca._marca(E, pid, dict(s, un=un), f"{_nm(E, pid)} espera {_est().especie(alvo)['nome']} na trilha")
+        if not ha: L.append(f"{_nome(k)}: ele espera, e nada vem. {_est().especie(alvo)['nome'].capitalize()} não vive mais aqui."); return None
+        q = caca._quantos(E, ermo, alvo, f'caca|{pid}|bando'); L.append(f"{_nome(k)}: o bicho vem pela trilha que ele disse" + (f" (separou um de {q})" if n['separa'] and q > 1 else '') + '.')
+        return dict(especie=alvo, n=1 if n['separa'] else q, viu='caçador', margem=0, escuro=escuro, certo=True)
+    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py sair ERMO alvo=ESPECIE certo`")
+
+
+@unica.faz('onde_o_bicho_come')
+def _come(E, pid, k, n, abre=None, colhe=None, **x):
+    """segue a presa sem pressa e colhe onde ela parou, no mesmo bloco da caça"""
+    if abre is not None:
+        import caca
+        if not any(M.le_materia(b)[0] == 'erva' for b in caca.coleta_teto(E, abre['s']['ermo'])): _nada(f"{_nome(k)}: este ermo não dá erva")
+        abre['L'].append(f"{_nome(k)}: {_mais(n['rastro'])} no rastro, e {_est().tantos(n['coleta_mais'], 'erva', 'ervas')} no bloco em que ele passa (até {_est().tantos(n['usos'], 'vez', 'vezes')} nesta saída)."); return {}
+    if colhe:
+        import caca
+        r, ermo, L = colhe; s = _saida(E, pid); ha = caca.coleta_de(E, ermo); b = min((z for z, q in ha.items() if M.le_materia(z)[0] == 'erva' and q >= 1), key=lambda z: M.le_materia(z)[1], default=None)
+        if r.get('foi', 0) >= n['usos'] or not b: return
+        q = min(n['coleta_mais'], int(ha[b])); up = _acima(E, pid, k, n, b, s['restam']); ef = [['lugar', ermo, 'coleta.' + b, 'soma', -q], ['pessoa', pid, 'marca.caca', 'poe', dict(s, un=dict(s['un'], **{k: dict(r, foi=r.get('foi', 0) + 1)}))]] + unica.gasta(E, pid, k)
+        ef += [['pessoa', pid, 'carga.' + z, 'soma', v] for z, v in ((b, q - bool(up)), (up, 1)) if z and v]
+        _est().aplica(E, 'coletar', ef, onde=ermo, quem=[pid], texto=f"{_nm(E, pid)} colhe onde o bicho comeu"); L.append(f"  Onde o bicho comeu: {q} de {_bem(b)}" + (f"; uma delas veio melhor ({n['chance_de']}): {_bem(up)}" if up else '') + '.'); return
+    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py sair ERMO come`")
+
+
+# ---------- a coleta ----------
+def tira(E, p, bem):
+    """o que soma no teste da coleta (o cristal que responde, no bloco em que o grupo cala)"""
+    pid = _id(E, p) if p.get('classe') or p.get('classe2') else None; r = _un(E, pid, 'cristal_responde') if pid else None
+    return _cristal(E, pid, 'cristal_responde', _nun('cristal_responde', r), soma=True) if r and not r.get('foi') and _saida(E, pid).get('tira') in (None, pid) else 0
+
+
+def rendeu(E, pid, tq, bem, q, ha, ux=None, L=None):
+    """(caca._bloco_coleta) as unidades a mais (ou a menos) deste bloco de coleta, dentro do que o ermo ainda tem; `ux`: os efeitos que vão no mesmo evento; `L`: a mesa"""
+    p = _p(E, tq); com = _p(E, pid)
+    if not (p.get('classe') or p.get('classe2') or com.get('classe') or com.get('classe2')): return 0
+    s = _saida(E, pid) or {}; R = dict(q=q, x=0, bem=bem, ha=ha, ef=[], L=[], un=dict(s.get('un') or {}), ermo=s.get('ermo'))
+    if q > 0: R['x'] = unica.mod(E, p, 'coleta', bem=bem, s=s)
+    if q > 0 and unica.tem(p, 'sabor_coleta', E) and _cheia(E, p, _tem(E, tq, 'sabor_coleta')[2]): R['ef'].append(['pessoa', tq, 'marca.cheia_dia', 'poe', _dia(E)])
+    if tq == pid:
+        for k in ('golpe_veio', 'cristal_responde', 'dizimo_do_mato'):
+            if k in R['un']: R['un'][k] = dict(R['un'][k]); unica.feita(k)(E, pid, k, _nun(k, R['un'][k]), rende=R, rec=R['un'][k])
+    x = max(-q, min(ha - q, R['x'])); tot = q + x
+    if tot > 0 and any(unica.tem(p, k, E) for k in ('sumo_de_casca', 'sumo_do_dia')):
+        c = {b: v for b, v in ((p.get('marca') or {}).get('colheu') or {}).items() if _dia(E) - v[0] <= 91}; a = c.get(bem) or [0, 0]; c[bem] = [_dia(E), tot + min(a[1], (p.get('carga') or {}).get(bem, 0))]; R['ef'].append(['pessoa', tq, 'marca.colheu', 'poe', c])
+    s2 = dict(s, **({'un': R['un']} if R['un'] else {}), **({'rendeu': sorted(set((s.get('rendeu') or []) + [bem])), 'cavou': [_agora(E), bem, q]} if q > 0 else {}))
+    if s and s2 != s: R['ef'].append(['pessoa', pid, 'marca.caca', 'poe', s2])
+    if ux is not None: ux += R['ef']
+    if L is not None: L += R['L']
+    return x
+
+
+def depois_do_bloco(E, pid, L):
+    """(caca._bloco_coleta) o bloco rendeu, e ele disse ao sair que cavava mais um palmo: o segundo teste, no mesmo bloco. True: apareceu bicho"""
+    s = _saida(E, pid); r = _un(E, pid, 'palmo_a_mais')
+    if not r or r.get('foi') or (s.get('cavou') or [None])[0] != _agora(E) or unica.pode(E, pid, 'palmo_a_mais'): return False
+    L.append(_palmo(E, pid, 'palmo_a_mais', _tem(E, pid, 'palmo_a_mais')[2])); return (_saida(E, pid) or {}).get('fase') == 'encontro'
+
+
+@unica.passiva('olho_erva', 'coleta')
+def _olho_erva(E, p, n, bem=None, s=None, **x): return n['coleta_mais'] if bem and M.le_materia(bem)[0] == 'erva' and s is not None and bem not in (s.get('rendeu') or ()) else 0      # o primeiro bloco de erva que rende, em cada saída
+
+
+def _cheia(E, p, n): m = p.get('marca') or {}; return m.get('unica_dia') == _dia(E) and (n['por'] == 'uso' or m.get('cheia_dia') != _dia(E))
+@unica.passiva('sabor_coleta', 'coleta')
+def _mao_cheia(E, p, n, bem=None, s=None, **x): return n['coleta_mais'] if bem and _cheia(E, p, n) else 0      # a única do feito torto usada hoje: a próxima coleta do dia (na Plena, todas as do dia) rende mais
+
+
+@unica.faz('golpe_veio')
+def _veio(E, pid, k, n, w=None, rec=None, nasce=None, abre=None, rende=None, **x):
+    """encosta a orelha na rocha: o minério rende a mais, e o que sai do veio dá prumo à próxima obra (na Plena, a MATÉRIA dela rola duas vezes)"""
+    if w is not None:
+        _prumo(w, k, n['prumo'])
+        if n['rola_de_novo'] and x['c']['cap'] not in n['parte']: w['duas'] += list(n['parte'])
+        return
+    if nasce: return ''
+    if abre is not None:
+        if M.le_materia(abre['s']['alvo'])[0] != 'metal': _nada(f"{_nome(k)}: é da rocha (`caca.py coletar metal:N veio`)")
+        abre['ef'] += _paga_ao_abrir(E, pid, k, abre['s']); abre['mais'] += n['blocos_mais']; abre['L'].append(f"{_nome(k)}: {_est().tantos(n['blocos_mais'], 'bloco')} a mais, a olhar a pedra; o bloco que passar rende {n['coleta_mais']} a mais."); return {}
+    if rende:
+        if rende['q'] > 0:
+            rende['x'] += n['coleta_mais']
+            if not rec.get('foi'): rec['foi'] = True; rende['ef'].append(['pessoa', pid, 'marca.veio', 'poe', dict(bem=rende['bem'], g=rec['g'])]); rende['L'].append(f"  É do veio: a próxima obra com {_bem(rende['bem'])} tem {_mais(n['prumo'])} de prumo" + (', e a MATÉRIA dela rola duas vezes' if n['rola_de_novo'] else '') + '.')
+        return
+    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py coletar metal:N veio`")
+
+
+@unica.faz('cristal_responde')
+def _cristal(E, pid, k, n, abre=None, rende=None, rec=None, soma=None, mao=None, **x):
+    """bate duas pedras e escuta qual responde: no bloco em que o grupo cala, o minério se acha mais fácil; na Plena, até o Raro, sem a mão que ele pede"""
+    if mao: return n.get('raro_sem_treino') and M.le_materia(mao)[0] == 'metal'
+    if soma: return n['soma']
+    if abre is not None:
+        if M.le_materia(abre['s']['alvo'])[0] != 'metal': _nada(f"{_nome(k)}: é da pedra (`caca.py coletar metal:N responde`)")
+        abre['ef'] += _paga_ao_abrir(E, pid, k, abre['s']); abre['L'].append(f"{_nome(k)}: no primeiro bloco ninguém fala, e a pedra responde ({_mais(n['soma'])} no teste)."); return {}
+    if rende:
+        if not rec.get('foi') and rende['q'] > 0: rende['x'] += n.get('coleta_mais') or 0
+        rec['foi'] = True; return
+    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py coletar metal:N responde`")
+
+
+@unica.faz('dizimo_do_mato')
+def _dizimo(E, pid, k, n, abre=None, rende=None, rec=None, **x):
+    """o primeiro punhado fica na pedra, para quem é de direito; o bloco seguinte devolve com juro"""
+    if abre is not None: abre['ef'] += _paga_ao_abrir(E, pid, k, abre['s']); abre['L'].append(f"{_nome(k)}: do primeiro bloco que render, {-n['deixa']} fica na pedra; o seguinte rende {n['coleta_mais']} a mais."); return {}
+    if rende:
+        if rende['q'] <= 0 or rec.get('foi'): return
+        if not rec.get('deu'): rec['deu'] = True; rende['x'] += n['deixa']; rende['L'].append('  O primeiro punhado fica na pedra.'); return
+        rec['foi'] = True; rende['x'] += n['coleta_mais']; up = _acima(E, pid, k, n, rende['bem'], 'juro')
+        if up: rende['x'] -= 1; rende['ef'].append(['pessoa', pid, 'carga.' + up, 'soma', 1])
+        rende['L'].append('  O mato devolve com juro' + (f", e com coisa que ninguém viu crescer ali ({n['chance_de']}): 1 de {_bem(up)}" if up else '') + '.'); return
+    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py coletar MATÉRIA dizimo`")
+
+
+@unica.faz('palmo_a_mais')
+def _palmo(E, pid, k, n, abre=None, **x):
+    """o veio acabou, dizem, e ele cava mais um palmo: um segundo teste no mesmo bloco, sem gastar tempo; se falha, a cova chama"""
+    if abre is not None: abre['L'].append(f"{_nome(k)}: no primeiro bloco que render, ele cava outra vez."); return {}
+    import caca, teste, talento
+    s = _no_mato(E, pid, k); c = s.get('cavou') or [None]
+    if s['quer'] != 'coleta' or c[0] != _agora(E): _nada(f"{_nome(k)}: é logo depois de um bloco de coleta que rendeu (`caca.py coletar BEM devagar`, ou a palavra `palmo` ao sair)")
+    if s.get('tira') not in (None, pid): _nada(f"{_nome(k)}: quem cava é ele, e quem tira nesta saída é outro")
+    _, bem, q = c; p = _p(E, pid); ef = _paga(E, pid, k); ha = int(caca.coleta_de(E, s['ermo']).get(bem, 0)); nome, cat = M.le_materia(bem); tab = caca.K.COLETA[nome]
+    if ha < 1: _nada(f"{_nome(k)}: não há mais {_bem(bem)} aqui")
+    if s.get('un', {}).get(k): ef.append(['pessoa', pid, 'marca.caca', 'poe', dict(s, un=dict(s['un'], **{k: dict(s['un'][k], foi=True)}))])
+    r = teste.rola(E, f"{_nome(k)}: tirar {_bem(bem)} {_est().em(E, s['ermo'])}" + (f" ({_mais(n['acerto'])})" if n['acerto'] else ''), tab['atributo'], caca.coleta_contra(E, s['ermo'], bem), mais=caca._soma(E, p, 'coleta', bem) - caca.corpo.pena(p, _agora(E)) + n['acerto'], quem=pid, **talento.kw(p, 'coleta'))
+    L = [teste.diz(E, r)]
+    if r['total'] < r['contra']: _est().aplica(E, 'coletar', ef, onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} cava mais um palmo, e só acha pedra"); return '\n'.join(L) + '\n  Só pedra, e a cova chama.' + _perigo(E, pid)
+    y = min(ha, max(1, int(q * n['coleta_vezes']))); teto = {'Rara': 2}.get(n.get('categoria_teto'), -1); up = M.materia(nome, cat + n['categoria_acima']) if n['categoria_acima'] and cat + n['categoria_acima'] <= teto else None
+    ef += [['lugar', s['ermo'], 'coleta.' + bem, 'soma', -y], ['pessoa', pid, 'carga.' + bem, 'soma', y]] + ([['pessoa', pid, 'carga.' + up, 'soma', n['unidades']]] if up else [])
+    _est().aplica(E, 'coletar', ef, onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} cava mais um palmo e tira {y} de {_bem(bem)}" + (f" e {n['unidades']} de {_bem(up)}" if up else ''))
+    return '\n'.join(L) + f"\n  Um palmo abaixo havia mais: {y} de {_bem(bem)}" + (f", e um punhado melhor do que o lugar costuma dar: {n['unidades']} de {_bem(up)}" if up else '') + '.'
+
+
+@unica.faz('pele_pedida')
+def _pede_pele(E, pid, k, n, **x):
+    """senta, pede e espera: tira couro sem matar, e o mato não lhe guarda raiva"""
+    import teste
+    s = _no_mato(E, pid, k); p = _p(E, pid)
+    if (p.get('marca') or {}).get('matou_dia') == _dia(E): _nada(f"{_nome(k)}: ele matou bicho hoje, e o mato sabe")
+    at = 'Sabedoria' if 'Sabedoria' in p['atributos'] else 'Vontade'; assert n['teste']      # (o save de seis atributos não tem a Sabedoria: a Vontade responde por ela)
+    _faz(E, pid, k, 'cacar', _paga(E, pid, k) + _poe_curso(E, pid, dict(de=k, encontro=n['encontro'], saida=s['desde'])), f"{_nm(E, pid)} senta, pede e espera", n['blocos'], 'nada')
+    r = teste.rola(E, f"pedir a pele ao mato", at, n['cd'], quem=pid); ok = r['total'] >= n['cd']; b = M.materia('couro', 0)
+    _est().aplica(E, 'coletar', [['pessoa', pid, 'carga.' + b, 'soma', n['materia_mais']]] if ok else [], onde=s['ermo'], quem=[pid], texto=f"o mato dá {n['materia_mais']} de {_bem(b)} a {_nm(E, pid)}" if ok else f"o mato não dá nada a {_nm(E, pid)}")
+    return teste.diz(E, r) + '\n' + (f"A muda de uma serpente, o veludo de um cervo: {n['materia_mais']} de {_bem(b)}, sem morte." if ok else 'Nada vem. O mato ouviu, e disse que não.') + f" No resto desta saída o acaso o procura {_pct(-n['encontro'])} menos."
+
+
+@unica.faz('semente_guardada')
+def _semente(E, pid, k, n, alvo=None, palavra=None, vira=None, **x):
+    """enterra o que colheu e marca o lugar com três pedras: volta depois, e há mais, se ninguém chegou antes"""
+    cs = list((_p(E, pid).get('marca') or {}).get('canteiros') or [])
+    if vira:                                                 # a virada do dia (_virada_dele): o canteiro maduro que ninguém visita, outro colhe
+        fr = [c for i, c in enumerate(cs) if not (c['pronto'] < _dia(E) and _est().sorte(E, f'{k}|{pid}|{i}|{c["ermo"]}').random() < n['roubo_por_dia'])]
+        return ([['pessoa', pid, 'marca.canteiros', 'poe', fr or None]] + [y for _ in range(len(cs) - len(fr)) for y in unica.solta(E, pid, k)]) if len(fr) < len(cs) else []
+    e = _no_mato(E, pid, k)['ermo']; em = _est().em(E, e)
+    if palavra == 'colhe':
+        meus = [c for c in cs if c['ermo'] == e and c['pronto'] <= _dia(E)]
+        if not meus: _nada(f"{_nome(k)}: não há canteiro maduro {em}" + (f" (o próximo, no Dia {min(c['pronto'] for c in cs)})" if cs else ''))
+        fr = [c for c in cs if c not in meus]; g = {}
+        for c in meus: g[c['bem']] = g.get(c['bem'], 0) + c['rende']
+        _est().aplica(E, 'coletar', [['pessoa', pid, 'marca.canteiros', 'poe', fr or None]] + [y for _ in meus for y in unica.solta(E, pid, k)] + [['pessoa', pid, 'carga.' + b, 'soma', q] for b, q in g.items()], onde=e, quem=[pid], texto=f"{_nm(E, pid)} colhe o canteiro {em}")
+        return f"Entre as três pedras havia mais do que ele deixou: {_lista(g)}."
+    nome, c = M.le_materia(alvo or '')
+    if nome not in ('erva', 'madeira') or c is None or c >= n['categoria_teto']: _nada(f"{_nome(k)}: planta-se erva ou madeira, até a {_of().FEM[n['categoria_teto'] - 1]} (`caca.py planta erva:0`)")
+    if (_p(E, pid).get('carga') or {}).get(alvo, 0) < 1: _nada(f"{_nome(k)}: pede 1 de {_bem(alvo)} na carga")
+    _est().aplica(E, 'coletar', _paga(E, pid, k) + [['pessoa', pid, 'carga.' + alvo, 'soma', -1], ['pessoa', pid, 'marca.canteiros', 'poe', cs + [dict(bem=alvo, ermo=e, pronto=_dia(E) + n['prazo_dias'], rende=n['rende'])]]], onde=e, quem=[pid], texto=f"{_nm(E, pid)} planta {_bem(alvo)} {em}")
+    return f"1 de {_bem(alvo)} fica na terra, entre três pedras. No Dia {_dia(E) + n['prazo_dias']} haverá {n['rende']}; daí em diante, a cada dia sem visita, 1 em {round(1 / n['roubo_por_dia'])} de outro colher."
+
+
+@unica.faz('raiz_que_grita')
+def _raiz(E, pid, k, n, **x):
+    """paga em sangue, puxa, ela grita, e o que sai pode ser melhor do que o chão prometia"""
+    import caca
+    e = _no_mato(E, pid, k)['ermo']; ha = caca.coleta_de(E, e); b = min((z for z, q in ha.items() if M.le_materia(z)[0] == 'erva' and q >= n['unidades']), key=lambda z: M.le_materia(z)[1], default=None) or _nada(f"{_nome(k)}: {_est().em(E, e)} não há erva que se arranque")
+    up = _acima(E, pid, k, n, b, 'grito'); q = n['unidades']
+    _est().aplica(E, 'coletar', _paga(E, pid, k) + [['lugar', e, 'coleta.' + b, 'soma', -q], ['pessoa', pid, 'carga.' + (up or b), 'soma', q]], onde=e, quem=[pid], texto=f"{_nm(E, pid)} arranca a raiz que grita")
+    return f"Ele puxa, e ela grita. Sai {q} de {_bem(up or b)}" + (f" ({n['chance_de']}: o chão prometia {_bem(b)})" if up else '') + '. O grito se ouve longe.' + _perigo(E, pid, n['encontro'])
+
+
+@unica.faz('troca_no_toco')
+def _toco(E, pid, k, n, alvo=None, por=None, **x):
+    """deixa a mercadoria no toco e vira as costas: de manhã há outra coisa no lugar, do mesmo peso"""
+    e = _no_mato(E, pid, k)['ermo']; (a, ca), (b, cb) = M.le_materia(alvo or ''), M.le_materia(por or ''); c = _p(E, pid).get('carga') or {}
+    if ca is None or cb is None or a not in M.MATERIAS or b not in M.MATERIAS or a == b and ca == cb: _nada(f"{_nome(k)}: `python3 caca.py toco MATÉRIA por=MATÉRIA` (metal:0, couro:0, osso:0, madeira:0, erva:0)")
+    tres = n.get('tres_por_uma_acima') and cb == ca + 1
+    if ca >= n['categoria_teto'] or cb != ca and not tres or cb > M.MATERIA_ATE: _nada(f"{_nome(k)}: o toco troca por coisa da mesma categoria, até a {_of().FEM[n['categoria_teto'] - 1]}" + ('; três por uma de cima, no último degrau' if not n.get('tres_por_uma_acima') else ' (ou três por uma da categoria de cima)'))
+    q = 3 if tres else min(n['unidades'], int(c.get(alvo, 0)))
+    if c.get(alvo, 0) < max(1, q): _nada(f"{_nome(k)}: pede {max(1, q)} de {_bem(alvo)} na carga")
+    y = 1 if tres else q; _ate_a_manha(E, pid, k, 'dormir', _paga(E, pid, k) + [['pessoa', pid, 'carga.' + alvo, 'soma', -q]], f"{_nm(E, pid)} deixa {q} de {_bem(alvo)} no toco e vira as costas")
+    _est().aplica(E, 'coletar', [['pessoa', pid, 'carga.' + por, 'soma', y]], onde=e, quem=[pid], texto=f"no toco há {y} de {_bem(por)}")
+    return f"De manhã, no toco, há {y} de {_bem(por)}. Ninguém viu quem trocou." + _perigo(E, pid)
+
+
+# ---------- a carcaça e o campo ----------
+def carcaca(E, leva, esp, bens, s=None):
+    """(caca.acerta) {bem: quanto} de todas as carcaças da luta de caça, antes de repartir: a pele sem furo, o osso a mais (uma vez por saída)"""
+    p = _p(E, leva)
+    if not (p.get('classe') or p.get('classe2')) or (s or {}).get('tirou'): return bens
+    out = dict(bens)
+    for b in bens:
+        q = unica.mod(E, p, 'carcaca', bem=b)
+        if q: out[b] += q
+    return out
+
+
+def depois(E, pid, leva, esp, saem, bens, s2, mais, S):
+    """(caca.acerta) a luta fechou: o que fica escrito na saída e na mão de quem tem a única que mexe na carcaça, no campo, na presa. (a saída, os efeitos)"""
+    ef = []
+    if s2 is not None and saem and leva and (_tem_curso(_p(E, leva))):
+        if mais: s2 = dict(s2, tirou=True)
+        if any(_tem(E, leva, k) for k in ('caca_agradecida', 'coracao_cru')): s2 = dict(s2, carcaca=dict(id=f"{esp}.{s2['lutas']}.{_agora(E)}", especie=esp, n=saem, bens=dict(bens), quando=_agora(E)))
+        if _tem(E, leva, 'cheiro_do_bando'): ef.append(['pessoa', leva, 'marca.peles', 'poe', dict((_p(E, leva).get('marca') or {}).get('peles') or {}, **{esp: _dia(E)})])
+    for q in {pid, leva} - {None}:
+        if saem and _tem(E, q, 'pele_pedida'): ef.append(['pessoa', q, 'marca.matou_dia', 'poe', _dia(E)])
+        if saem and _tem(E, q, 'presa_jurada') and _especie((_p(E, q).get('marca') or {}).get('presa')) == esp: ef += _presa(E, q, 'presa_jurada', _tem(E, q, 'presa_jurada')[2], morreu=esp)
+    return s2, ef + campo(E, S, [f['id'] for f in S['L'] if f['lado'] == 'A' and f.get('id') in E['gente']], bens)
+
+
+def campo(E, S, nossos, bens=None):
+    """(caca, viagem, masmorra: acerta) o campo ficou com o grupo, e alguém tombou nele: quem junta o que fica no chão pode juntar o deste campo"""
+    if S.get('fim') != 'A' or not any(f['lado'] == 'B' and f['estado'] in ('morto', 'caido') for f in S['L']): return []
+    gente = [f for f in S['L'] if f['lado'] == 'B' and not f.get('bicho')]; mortos = [f['id'] for f in S['L'] if f['estado'] == 'morto' and f.get('id') in E['gente']]
+    return [['pessoa', q, 'marca.campo', 'poe', dict(quando=_agora(E), onde=_aqui(E, q), gente=bool(gente), mortos=mortos)] for q in nossos if _p(E, q).get('estado') == 'vivo' and _tem(E, q, 'ficou_no_chao')]
+
+
+@unica.passiva('pele_sem_furo', 'carcaca')
+def _pele_sem_furo(E, p, n, bem=None, **x): return n['materia_mais'] if bem and M.le_materia(bem)[0] == 'couro' else 0
+@unica.passiva('olho_pele', 'carcaca')
+@unica.passiva('olho_pele', 'le')
+def _olho_pele(E, p, n, bem=None, especie=None, **x): return n['materia_mais'] if bem and M.le_materia(bem)[0] == 'osso' else n['le'] if especie else 0
+
+
+@unica.faz('ficou_no_chao')
+def _cata(E, pid, k, n, **x):
+    """os outros levam as armas; ele leva o resto: junta a matéria que ficou no campo da luta"""
+    import gente
+    _livre_agora(E, pid, k); c = (_p(E, pid).get('marca') or {}).get('campo')
+    if not c or c['onde'] != _aqui(E, pid) or _agora(E) - c['quando'] > 1: _nada(f"{_nome(k)}: é logo depois da luta, no campo que ficou com ele e onde alguém tombou")
+    rs = _est().sorte(E, f'{k}|{pid}|{c["quando"]}'); nomes = ('metal', 'couro') if c['gente'] else ('osso', 'couro'); up = rs.random() < n['chance']; g = {}
+    for i in range(n['unidades']): b = M.materia(nomes[i % 2] if n['unidades'] > 1 else rs.choice(nomes), 1 if up and i == 0 and n['categoria_teto'] > 1 else 0); g[b] = g.get(b, 0) + 1
+    vista = [q for q in E['gente'] if q != pid and _p(E, q).get('estado') == 'vivo' and _aqui(E, q) == c['onde'] and any(m in gente.lacos_de(E, q) or gente.opiniao(E, q, m)[0] > 0 for m in c['mortos'])] if c['mortos'] else []
+    _faz(E, pid, k, 'despojo', _paga(E, pid, k) + [['pessoa', pid, 'carga.' + b, 'soma', q] for b, q in g.items()] + [['pessoa', pid, 'marca.campo', 'poe', None]] + [y for q in vista for y in gente.lembra(E, q, pid, 'catou o chão em volta do morto', n['opiniao_se_percebe'])], f"{_nm(E, pid)} junta o que ficou no chão", n['blocos'])
+    return f"No chão, entre o que ninguém quis: {_lista(g)}" + (f" (uma delas é Incomum: {_pct(n['chance'])} de chance de {n['chance_de']})" if up else '') + '.' + (f" {', '.join(_nm(E, q) for q in vista)} viu, e não gostou." if vista else '') + _perigo(E, pid)
+
+
+@unica.faz('caca_agradecida')
+def _agradece(E, pid, k, n, **x):
+    """ajoelha ao lado do bicho, agradece e deixa a parte da terra: o que leva rende mais, e no resto da saída vem menos coisa atrás do sangue"""
+    s, c = _da_carcaca(E, pid, k); b = max((z for z in c['bens'] if M.le_materia(z)[1] is not None), key=lambda z: (c['bens'][z], z), default=None) or _nada(f"{_nome(k)}: esta carcaça não dá matéria")
+    _est().aplica(E, 'cacar', _paga(E, pid, k, alvo=c['id']) + [['pessoa', pid, 'carga.' + b, 'soma', n['materia_mais']]] + _poe_curso(E, pid, dict(de=k, encontro=n['encontro'], saida=s['desde']), tira=(k,)), onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} agradece a caça")
+    return f"Ele agradece, e deixa a parte da terra. {n['materia_mais']} de {_bem(b)} a mais; no resto desta saída o acaso o procura {_pct(-n['encontro'])} menos."
+
+
+def _da_carcaca(E, pid, k):
+    s = _no_mato(E, pid, k); c = s.get('carcaca')
+    if not c or _agora(E) - c['quando'] > 0: _nada(f"{_nome(k)}: é na carcaça fresca, logo depois da luta (antes de o tempo andar)")
+    return s, c
+
+
+@unica.faz('coracao_cru')
+def _coracao(E, pid, k, n, **x):
+    """come o coração da fera ainda quente: por alguns dias fareja, ouve e vê no escuro como ela"""
+    s, c = _da_carcaca(E, pid, k)
+    if (_est().especie(c['especie']) or {}).get('cat', 0) < 1: _nada(f"{_nome(k)}: pede fera Incomum ou acima")
+    if _curso(E, pid, k): _nada(f"{_nome(k)}: ainda há um coração nele (até o Dia {_curso(E, pid, k)[0]['ate']})")
+    nuc = next((i for i, it in E['itens']['itens'].items() if it.get('tipo') == 'nucleo' and it.get('dono') == pid and it.get('de') == c['especie'] and any(f"Dia {_dia(E)}:" in h for h in it.get('historia') or [])), None)
+    _est().aplica(E, 'cacar', _paga(E, pid, k, alvo=c['id']) + ([['item', nuc, 'some']] if nuc else []) + _poe_curso(E, pid, dict(de=k, rastro=n['rastro'], escuro=n['escuro_pena'], ate=_dia(E) + n['dias'])), onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} come o coração do bicho")
+    return f"O coração ainda bate quando ele o morde. Até o Dia {_dia(E) + n['dias']}: {_mais(n['rastro'])} no rastro, e o escuro não lhe pesa." + (' O núcleo foi junto.' if nuc else '')
+
+
+# ---------- o encontro ----------
+def le_encontro(E, pid, enc):
+    """(caca._le_encontro) o que as únicas leem no bicho à frente, e o que ele pode fazer com elas. [linhas]"""
+    p = _p(E, pid)
+    if not (p.get('classe') or p.get('classe2')) or enc.get('toca'): return []
+    import bichos
+    esp = enc['especie']; e = _est().especie(esp); L = []; x = _tem(E, pid, 'olho_pele'); s = _saida(E, pid) or {}
+    if x: L.append(f"{_nome('olho_pele')} ({_olho_pele(E, p, x[2], especie=esp)}): " + (f"há núcleo nele, {T.CATS[e['cat']]}." if e.get('nucleo') and e['cat'] >= bichos.TB.NUCLEO_DESDE else 'não há núcleo nele.'))
+    le = _le(E, p, esp)
+    if le: L.append(le)
+    if enc.get('manso'): L.append(f"{_nome('ps_verde_bicho')}: ele o conhece, e não o ataca primeiro.")
+    if enc.get('batido'): L.append(f"{_nome('trecho_na_frente')}: ele já o tinha visto; a vantagem é sua.")
+    if enc['viu'] == 'bicho' and _tem(E, pid, 'vento_na_cara') and not unica.pode(E, pid, 'vento_na_cara'): L.append(f"{_nome('vento_na_cara')}: `caca.py vento larga` (passa ao largo) · `caca.py vento espera` (você viu primeiro) · `caca.py vento colado` (chega perto e ataca)")
+    if _tem(E, pid, 'laco_firme') and (p.get('laco') or {}).get('ermo') == s.get('ermo') and not unica.pode(E, pid, 'laco_firme'): L.append(f"{_nome('laco_firme')}: `caca.py olha` (ela rola a Vontade)")
+    if enc['viu'] == 'caçador' and _tem(E, pid, 'sinal_na_pegada') and not unica.pode(E, pid, 'sinal_na_pegada'): L.append(f"{_nome('sinal_na_pegada')}: `caca.py deixar`, e depois `caca.py sinal {esp}` risca a pegada dele.")
+    return L
+
+
+@unica.passiva('bicho_lido', 'le')
+def _bicho_lido(E, p, n, especie=None, **x): return n['le'] if especie else 0      # (o +1 no acerto contra o que ele rastreou é da ficha da luta: n['acerto'], pelo classe.ficha)
+@unica.passiva('sabor_caca', 'le')
+@unica.passiva('sabor_caca', 'rastro')
+def _vento_conta(E, p, n, especie=None, **x): m = p.get('marca') or {}; return 0 if m.get('unica_dia') != _dia(E) or not (n['usos'] and n['por']) else n['le'] if especie else n['rastro']      # a única do feito torto usada hoje: o rastro do dia, e o que o inimigo é
+
+
+def _le(E, p, esp):
+    """o que o caçador lê do bicho além do que todos sabem: o nível, a coragem, o PV por alto"""
+    x = unica.tem(p, 'bicho_lido', E) or (unica.tem(p, 'sabor_caca', E) if (p.get('marca') or {}).get('unica_dia') == _dia(E) else None)
+    if not x: return ''
+    import bichos, pessoas
+    q = (_bicho_lido if unica._base(x[0]['chave']) == 'bicho_lido' else _vento_conta)(E, p, x[2], especie=esp); e = _est().especie(esp); pv = ''
+    if 'PV' in str(q): f = pessoas.ficha(bichos.bicho(esp)); pv = f", PV perto de {round(f['pv'] / 10) * 10 or f['pv']}"
+    return f"{x[0]['nome']} ({q}): grau {e['grau']}, nível {e['nivel']}" + (f", coragem {_mais(e.get('coragem') or 0)}, {', '.join(e['tracos']) or 'sem traço'}" if 'traços' in str(q) else '') + pv + '.'
+
+
+@unica.faz('vento_na_cara')
+def _vento(E, pid, k, n, alvo=None, vantagem='', **x):
+    """o bicho ia vê-lo primeiro, mas ele já tinha sentido o cheiro: passa ao largo, espera, ou chega perto com vantagem"""
+    import caca
+    como = U.sem_acento(alvo or ''); s = _saida(E, pid); v = _viagem(E, pid)
+    if como not in ('larga', 'espera', 'colado'): _nada(f"{_nome(k)}: `vento larga`, `vento espera` ou `vento colado`")
+    if v and v.get('fase') == 'encontro' and 'estrada' in n['onde']:
+        import viagem
+        enc = v['encontro']
+        if enc['tipo'] != 'bicho' or enc['viu'] == 'nós': _nada(f"{_nome(k)}: " + ('é do bicho, e não do bando' if enc['tipo'] != 'bicho' else 'ele já o viu primeiro'))
+        ef = _paga(E, pid, k)
+        if como == 'larga': viagem._marca(E, pid, dict(v, fase='anda', encontro=None), f"{_nm(E, pid)} sente o vento e passa ao largo", mais=ef + _poe_curso(E, pid, dict(de=k, rastro=n['rastro'], especie=enc['especie'], ate=_dia(E) + 1))); return 'Ele sente o cheiro antes, e passa ao largo. `viagem.py segue` continua o caminho.'
+        viagem._marca(E, pid, dict(v, encontro=dict(enc, viu='nós')), f"{_nm(E, pid)} sente o vento, e vê primeiro", mais=ef); return viagem.atacar(E, pid, 'colado' if n['vantagens'] else 'perto') if como == 'colado' else viagem.le(E, pid)
+    if not s or s['fase'] != 'encontro' or s['encontro']['viu'] != 'bicho' or 'ermo' not in n['onde']: _nada(f"{_nome(k)}: é quando o acaso traz bicho que o viu primeiro")
+    ef = _paga(E, pid, k); enc = {a: b for a, b in s['encontro'].items() if a not in ('investe', 'persegue')}; esp = enc['especie']; assert n['viu'] == 'cacador'
+    if como == 'larga':
+        caca._marca(E, pid, dict(s, fase='procura', encontro=None), f"{_nm(E, pid)} sente o vento e passa ao largo", mais=ef + (_poe_curso(E, pid, dict(de=k, rastro=n['rastro'], especie=esp, saida=s['desde'])) if n['rastro'] else []))
+        return f"Ele já está deitado quando {caca._nome(esp, 1)} passa." + (f" O bicho deixado em paz fica fácil de seguir: {_mais(n['rastro'])} no rastro dele, nesta saída." if n['rastro'] else '') + ' `caca.py segue` segue a procura.'
+    enc = dict(enc, viu='caçador', margem=n['vantagens'] * caca.K.POSICAO_CADA, distancia=True); caca._marca(E, pid, dict(s, encontro=enc), f"{_nm(E, pid)} sente o vento, e vê primeiro", mais=ef)
+    return caca.atacar(E, pid, inicio='colado', vantagens=[z for z in vantagem.split(',') if z]) if como == 'colado' else '\n'.join(caca._le_encontro(E, pid, enc, s['restam']))
+
+
+@unica.faz('laco_firme')
+def _olha(E, pid, k, n, **x):
+    """olha a fera nos olhos até uma das duas lembrar do trato: se ela falha na Vontade, o encontro se desfaz; se não, a luta abre de perto"""
+    import caca
+    s = _saida(E, pid); p = _p(E, pid)
+    if not s or s['fase'] != 'encontro' or s['encontro'].get('toca'): _nada(f"{_nome(k)}: é com a fera à frente (na luta: {n['acao']} ação e {_mais(n['defesa'])} na Defesa, e ela {'não o golpeia' if n['nao_o_golpeia'] else ''} enquanto olha)")
+    if (p.get('laco') or {}).get('ermo') != s['ermo']: _nada(f"{_nome(k)}: o trato é com o ermo do laço dele, e este não é")
+    esp = s['encontro']['especie']; e = _est().especie(esp); a = e['atributos']['Vontade']; rs = _est().sorte(E, f'{k}|{pid}|{esp}'); d = [rs.randint(1, 20), rs.randint(1, 20)]; t = sum(d) + T.bonus(a) + T.dados_rola(a, lambda m: rs.randint(1, m)); ef = _paga(E, pid, k)
+    conta = f"A {n['teste']}: {t} contra {n['cd']}."
+    if t < n['cd']: caca._marca(E, pid, dict(s, fase='procura', encontro=None), f"{_nm(E, pid)} olha {e['nome']} nos olhos, e ele se vai", mais=ef); return conta + ' Ela baixa a cabeça primeiro, e vai embora. Podia não ter baixado. `caca.py segue` segue a procura.'
+    caca._marca(E, pid, dict(s, encontro=dict(s['encontro'], viu='bicho')), f"{_nm(E, pid)} olha {e['nome']} nos olhos, e ele não cede", mais=ef)
+    return caca._luta_abre(E, pid, caca.K.INICIO_ACASO, {}, None, [], [conta + ' Ela não cede, e a arma dele estava no chão: ele a apanha com o bicho já em cima.'])
+
+
+@unica.faz('isca_no_frasco')
+def _isca(E, pid, k, n, alvo=None, frasco=None, **x):
+    """abre o frasco contra o vento e senta: vem o bicho que ele chamou; mas o vento também leva o cheiro a outros narizes"""
+    import caca
+    s = _no_mato(E, pid, k); esp = _especie(alvo) or _nada(f"{_nome(k)}: diga o bicho (`caca.py isca lobo`)"); B = caca.bichos_de(E, s['ermo'])
+    if esp not in caca.teto_de(E, s['ermo']) and esp not in B: _nada(f"{_nome(k)}: {_est().especie(esp)['nome']} não vive neste ermo")
+    d = unica.acha_materia(_p(E, pid), 'dose', n['materia_custa']['dose'], frasco); _faz(E, pid, k, 'cacar', _paga(E, pid, k, materia={'dose': d}), f"{_nm(E, pid)} abre o frasco contra o vento", n.get('blocos') or 0, 'nada')
+    if _p(E, pid)['estado'] != 'vivo' or not B: return 'O vento leva o cheiro, e nada vem.'
+    esc = E['relogio']['bloco'] in M.ESCUROS; rs = _est().sorte(E, f'{k}|{pid}|{esp}')
+    if B.get(esp) and rs.random() < n['chance']: enc = dict(especie=esp, n=caca._quantos(E, s['ermo'], esp, f'caca|{pid}|bando'), viu='caçador', margem=0, escuro=esc, acerto1=n.get('acerto1') or 0); t = f"Vem o bicho que ele chamou ({n['chance_de']}: {_pct(n['chance'])})."
+    else:
+        o = caca._sorteia({e: q * caca.K.indole(e)[0] for e, q in B.items()}, rs) or esp; enc = dict(especie=o, n=min(B.get(o, 1), caca._quantos(E, s['ermo'], o, f'caca|{pid}|bando') + 1), viu='bicho', margem=0, escuro=esc); t = f"O cheiro chamou outro nariz ({n['falhou']})."
+    return caca._encontro(E, pid, enc, [t])
+
+
+@unica.faz('cheiro_do_bando')
+def _veste_pele(E, pid, k, n, alvo=None, couro=None, **x):
+    """veste a pele ainda fresca e anda com o cheiro deles: o bando o toma por um dos seus"""
+    esp = _especie(alvo) or _nada(f"{_nome(k)}: diga a espécie (`caca.py veste lobo`)"); m = (_p(E, pid).get('marca') or {}).get('peles') or {}; nm = _est().especie(esp)['nome']
+    if _dia(E) - m.get(esp, -99) > 3: _nada(f"{_nome(k)}: pede a pele fresca (até 3 dias) de um bicho desses que ele abateu")
+    b = unica.acha_materia(_p(E, pid), 'couro', n['materia_custa']['couro'], couro)
+    _est().aplica(E, 'ajustar', _paga(E, pid, k, materia={'couro': b}) + _poe_curso(E, pid, dict(de=k, especie=esp, rastro=n['rastro'], encontro=n['encontro'], pessoas=n['pessoas'], ate=_dia(E) + n['dias'] - 1), tira=(k,)) + [['pessoa', pid, 'marca.peles', 'poe', {a: q for a, q in m.items() if a != esp} or None]], onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} veste a pele fresca de {nm}")
+    return f"Ele anda com o cheiro de {nm}, {n['vale_para']}, até o Dia {_dia(E) + n['dias'] - 1}: {_mais(n['rastro'])} no rastro {_est().de_nome(nm)}, e o acaso traz {_pct(-n['encontro'])} menos deles" + (' (a ele e a mais um)' if n['pessoas'] > 1 else ' (se anda só)') + '. A pele se perde no fim.'
+
+
+@unica.faz('sinal_na_pegada')
+def _sinal(E, pid, k, n, alvo=None, **x):
+    """risca uma runa dentro da pegada ainda fresca: por alguns dias sabe para que lado e a que distância anda o dono dela"""
+    import caca
+    s = _no_mato(E, pid, k); esp = _especie(alvo) or _nada(f"{_nome(k)}: diga o bicho (`caca.py sinal lobo`)"); nm = _est().especie(esp)['nome']
+    if esp not in (s.get('pegadas') or []) and (s.get('sangue') or {}).get('especie') != esp: _nada(f"{_nome(k)}: pede a pegada fresca de {nm} (o rastro que ele achou nesta saída, ou o sangue do que fugiu)")
+    if len(_curso(E, pid, k)) >= n['unidades']: _nada(f"{_nome(k)}: já há {_est().tantos(n['unidades'], 'sinal vivo', 'sinais vivos')}")
+    ate = _dia(E) + n['dias'] - 1; _est().aplica(E, 'cacar', _paga(E, pid, k) + _poe_curso(E, pid, dict(de=k, especie=esp, rastro=n['rastro'], ate=ate)), onde=s['ermo'], quem=[pid], texto=f"{_nm(E, pid)} risca o sinal na pegada {_est().de_nome(nm)}")
+    q = caca.bichos_de(E, s['ermo']).get(esp, 0); R = [f"é {'um só' if q == 1 else f'um de {q}'}", 'vai ferido' if (s.get('sangue') or {}).get('especie') == esp else 'não vai ferido'][:n.get('perguntas') or 0]
+    return f"A runa segura a pegada até o Dia {ate}: o dono dela anda {_est().em(E, s['ermo'])}, a {_est().tantos(caca.longe(E, s['ermo']), 'bloco')} de casa; {_mais(n['rastro'])} no rastro dele." + (f" Ela diz mais: {'; '.join(R)}." if R else '')
+
+
+@unica.faz('chao_nao_mente')
+def _chao(E, pid, k, n, **x):
+    """lê o que pisou ali, sem teste: quantos foram e há quanto tempo; o que o motor não guarda, o Mestre responde pela cena"""
+    l = _aqui(E, pid); L_ = E['lugares'][l]; _livre_agora(E, pid, k)
+    if any(e.get('lugar') == l for e in _curso(E, pid, k)): _nada(f"{_nome(k)}: ele já leu este chão hoje")
+    import caca; tan = _est().tantos; v = _viagem(E, pid) or {}; d = _est().descida(E, pid); lido = []
+    if d:
+        import masmorra
+        for z in masmorra.vizinhas(E, pid) if hasattr(masmorra, 'vizinhas') else L_.get('saidas') or L_.get('vizinhos') or []:
+            z = z if isinstance(z, str) else (z or {}).get('para')
+            if z in E['lugares'] and masmorra.ocupada(E, z): B = caca.bichos_de(E, z); lido.append(f"para {_est().em(E, z)[3:] if _est().em(E, z).startswith('em ') else E['lugares'][z]['nome']}: " + (', '.join(caca._nome(b, q) for b, q in B.items()) or 'alguém grande') + ', pisada de hoje')
+    elif L_.get('tipo') == 'estrada':
+        if L_.get('bando'): lido.append(f"{tan(L_['bando'], 'homem', 'homens')} de bota, parados à beira, pisada de hoje")
+        if L_.get('passa') in E['lugares']: lido += [f"{caca._nome(b, caca._quantos(E, L_['passa'], b, f'{k}|{l}|{b}'))} cruzaram o caminho" for b, q in sorted(caca.bichos_de(E, L_['passa']).items(), key=lambda t: -t[1])[:2]]
+    else:                                                    # (a contagem do ermo é do Mestre: lê-se o bando que passou, e do chefe só a pisada)
+        B = sorted(caca.bichos_de(E, l).items(), key=lambda t: -t[1]); lido = [f"{caca._nome(b, caca._quantos(E, l, b, f'{k}|{l}|{b}'))}, pisada de hoje" for b, q in B if not _est().especie(b)['chefe']][:4] + ['uma pisada maior do que a de qualquer bicho daqui, de dias'] * any(_est().especie(b)['chefe'] for b, _ in B)
+    _est().aplica(E, 'viagem' if v else 'masmorra' if d else 'cacar', _paga(E, pid, k) + _poe_curso(E, pid, dict(de=k, rastro=n['rastro'], lugar=l, ate=_dia(E))), onde=l, quem=[pid], texto=f"{_nm(E, pid)} lê o chão {_est().em(E, l)}")
+    return f"O CHÃO {_est().em(E, l)} ({n['le']}): " + ('; '.join(lido) or 'ninguém passou aqui há dias') + f". Quem ele seguir daqui, hoje, segue com {_mais(n['rastro'])} no rastro. SÓ O MESTRE: o que o chão diz de quem não está gravado (o rumo, o ferido, o carregado) sai da cena, até onde o degrau lê."
+
+
+# ---------- a surpresa ----------
+ALERTA = {}                                                  # quem sentiu a tocaia sozinho nesta luta (o lado o monta: `lado`)
+
+
+@unica.passiva('ermo_conhecido', 'surpresa')
+def _ermo_conhecido(E, p, n, ermo=None, **x): return n['sem_surpresa'] if ermo and ((p.get('marca') or {}).get('foi_ao_ermo') or {}).get(ermo, 0) >= n['saidas'] else 0
+@unica.passiva('ps_verde_bicho', 'surpresa')
+def _verde_bicho(E, p, n, ermo=None, especie=None, **x):
+    import tabelas_bichos as TB
+    e = _est().especie(especie) if especie else None; return n['nao_o_golpeia'] if e and ermo and (p.get('laco') or {}).get('ermo') == ermo and TB.GRAUS.index(e['grau']) <= TB.GRAUS.index(n['grau_max']) else 0      # no ermo do laço, o bicho até este grau não o ataca primeiro
+
+
+@unica.faz('cheiro_de_gente')
+def _nariz(E, pid, k, n, tocaia=None, **x):
+    """sente a tocaia antes de entrar nela: dispara sozinha quando a luta ia abrir com o lado dele surpreendido"""
+    if not tocaia: _nada(f"{_nome(k)} não tem ordem: dispara sozinha quando a luta ia abrir com ele surpreendido")
+    if unica.pode(E, pid, k) or not n['sem_surpresa'] or not tocaia['gente'] and 'bicho' not in n['vale_para'] or tocaia.get('morto'): return None
+    _est().aplica(E, tocaia['evento'], _paga(E, pid, k), onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} sente o cheiro da tocaia")
+    if 'os seus' not in n['vale_para'] and len(_vivos_com(E, pid)) > 1: ALERTA[pid] = _agora(E); return 'só ele'
+    if n['escolhe_distancia'] and DITO.get('inicio') in ('longe', 'perto', 'colado'): ALERTA[pid, 'inicio'] = DITO['inicio']
+    return 'todos'
+
+
+def surpresa(E, pid, surp, estrada=False, gente=False, ermo=None, especie=None, evento='cacar', morto=False, **x):
+    """(caca, viagem, masmorra: _luta_abre) quem perde o primeiro turno ('A': os de casa)"""
+    p = _p(E, pid)
+    if surp != 'A' or not _tem_curso(p): return surp
+    if unica.mod(E, p, 'surpresa', estrada=estrada, ermo=ermo, especie=especie): return None
+    return None if _tem(E, pid, 'cheiro_de_gente') and _nariz(E, pid, 'cheiro_de_gente', _tem(E, pid, 'cheiro_de_gente')[2], tocaia=dict(gente=gente, evento='viagem' if estrada else evento, morto=morto)) == 'todos' else surp
+
+
+def lado(E, pid, A, enc):
+    """(caca, viagem, masmorra: _luta_abre) a lista de quem luta do lado de casa: o que cada um leva do que as únicas fizeram antes da luta"""
+    if ALERTA.pop(pid, None) == _agora(E): A[0]['alerta'] = True      # (o Cheiro de Gente, na Recebida) ele não perde o primeiro turno; os outros, sim
+    if enc.get('acerto1'): A[0]['acerto1'] = enc['acerto1']      # (a Isca no Frasco) o primeiro golpe em quem veio pelo cheiro
+    if _curso(E, pid, 'trecho_na_frente') and len(A) > 1:
+        for a in A[1:]: a['linha'] = 'trás'                 # (Um Trecho na Frente) ele abre a briga: os seus estão atrás
+    return A
+
+
+# ---------- a presa e a marca ----------
+def presa_diz(E, pid, nome):
+    """(classe.presa) jura a presa: confere a que há, o prazo de trocar, e a espécie"""
+    x = _tem(E, pid, 'presa_jurada'); return _presa(E, pid, 'presa_jurada', x[2], alvo=nome)
+
+
+@unica.faz('presa_jurada')
+def _presa(E, pid, k, n, alvo=None, morreu=None, **x):
+    """cheira a terra e diz o nome: contra a presa, mais dano (o classe.ficha o leva à luta), e o rastro dela não se perde"""
+    m = _p(E, pid).get('marca') or {}; so_uma = 'espécie' not in n['vale_para']; a = m.get('presa')
+    if morreu: return [['pessoa', pid, 'marca.presa', 'poe', None], ['pessoa', pid, 'marca.presa_dia', 'poe', None]] if so_uma else []      # (na Recebida a presa é UMA: morta, a jura acabou)
+    if not alvo: _nada(f"{_nome(k)}: `python3 classe.py presa NOME|ESPÉCIE`")
+    if a and _dia(E) - (m.get('presa_dia') or -99) < n['troca_dias']: _nada(f"{_nome(k)}: {n['presas']} presa por vez, e a de agora é {a}: troca-se no Dia {m['presa_dia'] + n['troca_dias']}, ou quando ela morrer")
+    esp = _especie(alvo); nome = esp or alvo
+    _est().aplica(E, 'mestre', [['pessoa', pid, 'marca.presa', 'poe', nome], ['pessoa', pid, 'marca.presa_dia', 'poe', _dia(E)]], onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} jura a presa: {alvo}")
+    return [f"a presa jurada: {alvo} ({n['vale_para']}). Contra ela: +{_pct(n['dano'] - 1)} de dano" + (f", {_mais(n['acerto'])} no acerto" if n['acerto'] else '') + f", {_mais(n['rastro'])} no rastro" + (', e o tiro nela não vê cobertura' if n['ignora_cobertura'] else '') + '. Contra os outros, −2 no acerto.']
+
+
+@unica.faz('marca_ser')
+def _marcado(E, pid, k, n, alvo=None, pergunta=None, **x):
+    """a cicatriz puxa para um lado: a direção e a distância do ser e da cria, e a pergunta ao Mestre"""
+    import regiao
+    m = (_p(E, pid).get('marca') or {}).get('marca_ser'); ser = _especie(alvo) or (alvo if alvo in E['gente'] else None) if alvo else (m or {}).get('ser')
+    if not ser: _nada(f"{_nome(k)}: diga o ser (`caca.py marca SER`)")
+    if m and m['ser'] != ser: _nada(f"{_nome(k)}: a cicatriz é de {_ser_nome(E, m['ser'])}, e só dela")
+    parte = (m or {}).get('parte') or _est().sorte_fixa(E, f'{k}|{pid}|parte').choice(T.PARTES[1:]); sem = (_dia(E) - 1) // 7; q = list((m or {}).get('inteiras') or [sem, 0]); q = q if q[0] == sem else [sem, 0]
+    int_ = bool(pergunta) and q[1] < n['resposta_inteira']; q[1] += int_
+    ef = _paga(E, pid, k) + [['pessoa', pid, 'marca.marca_ser', 'poe', dict(ser=ser, parte=parte, inteiras=q)]] + _poe_curso(E, pid, dict(de=k, especie=ser, rastro=n['rastro'], ate=_dia(E)), tira=(k,)); _est().aplica(E, 'mestre', ef, onde=_aqui(E, pid), quem=[pid], texto=f"a marca de {_nm(E, pid)} coça")
+    onde = [l for l, z in E['lugares'].items() if isinstance(z, dict) and ((z.get('bichos') or {}).get(ser) or (z.get('covil') or {}).get('especie') == ser or (z.get('covil') or {}).get('chefe') == ser)] + ([_aqui(E, ser)] if ser in E['gente'] else []); cam = min((c for c in (_caminho(E, _aqui(E, pid), l) for l in onde) if c), key=lambda c: c[1], default=None)
+    t = f"A marca puxa para {E['lugares'][cam[0]]['nome']}, a {_est().tantos(cam[1], 'bloco')} de caminho." if cam else 'A marca coça, e não puxa para lado nenhum: SÓ O MESTRE sabe onde ele anda (diga o lado e os dias).'
+    return t + f" Hoje, {_mais(n['rastro'])} no rastro dele e da cria. Quando ele sente o ser, o ser o sente." + (f" A PERGUNTA (\"{pergunta}\"): SÓ O MESTRE responde a verdade" + (f", inteira ({q[1]} de {n['resposta_inteira']} nesta semana)" if int_ else f", com sim ou não ({n['verdades']} por dia)") + '.' if pergunta else f" E uma pergunta de sim ou não: `caca.py marca pergunta=\"...\"`.") + (f" Na parte marcada ({parte}) não se veste armadura." if n['parte_nua'] else '')
+
+
+def _ser_nome(E, s): return (_est().especie(s) or {}).get('nome') or _nm(E, s)
+
+
+def _caminho(E, de, para):
+    """(o primeiro lugar do caminho, quantos blocos até lá), pelos vizinhos e pelas estradas. None: não há caminho"""
+    if de == para: return para, 0
+    import heapq
+    G = {}
+    for l, z in E['lugares'].items():
+        if not isinstance(z, dict): continue
+        for v in z.get('vizinhos') or []: G.setdefault(l, []).append((v, (E['lugares'].get(v) or {}).get('longe') or 1))
+        if z.get('tipo') == 'estrada' and len(z.get('ponta') or []) == 2: a, b = z['ponta']; G.setdefault(a, []).append((b, z['longe'])); G.setdefault(b, []).append((a, z['longe'])); G.setdefault(l, []).extend([(a, 1), (b, 1)])
+    H = [(0, de, None)]; vis = set()
+    while H:
+        d, l, pri = heapq.heappop(H)
+        if l in vis: continue
+        vis.add(l)
+        if l == para: return pri or para, d
+        for v, c in G.get(l, []):
+            if v not in vis: heapq.heappush(H, (d + int(c or 1), v, pri or v))
+    return None
 
 
 # ================================================================ A ESTRADA (viagem.py) ================================================================
@@ -1077,9 +1713,9 @@ def _perigo(E, pid, mais=0.0):
     m = _p(E, pid).get('marca') or {}; s = m.get('caca'); v = m.get('viagem')
     if isinstance(s, dict) and not s.get('de') and s.get('fase') == 'procura':
         import caca
-        rs = _est().sorte(E, f'caca|{pid}|acaso'); B = caca.bichos_de(E, s['ermo'])
+        rs = _est().sorte(E, f'caca|{pid}|unica|{(s.get("cavou") or [0])[0]}'); B = caca.bichos_de(E, s['ermo'])      # (a sorte desta parada não é a do bloco: cada uma tem o dado dela)
         if rs.random() < acaso(E, pid, caca.acaso(E, s['ermo']) * (1 + mais), s['ermo']):
-            esp = caca._sorteia({e: q * caca.K.indole(e)[0] for e, q in B.items()}, rs)
+            esp = caca._sorteia(quem_vem(E, pid, {e: q * caca.K.indole(e)[0] for e, q in B.items()}), rs)
             if esp: return '\n' + caca._encontro(E, pid, dict(especie=esp, n=caca._quantos(E, s['ermo'], esp, f'caca|{pid}|bando'), viu='bicho', margem=0, escuro=E['relogio']['bloco'] in M.ESCUROS), [])['texto']
     elif isinstance(v, dict) and not v.get('de') and v.get('fase') == 'anda':
         import viagem
@@ -1271,18 +1907,6 @@ def _hoste(E, pid, k, n, alvo=None, resto=(), **x):
     else: _nada(f"{_nome(k)}: `oficio.py hoste consertar` ou `oficio.py hoste fazer ARMA`")
     _faz(E, pid, k, 'forjar', _paga(E, pid, k) + ef, f"{_nm(E, pid)} vira a noite na oficina com {_est().tantos(aj, 'ajudante')}", n['blocos'], 'pesado')
     return f"A oficina vira a noite ({_est().tantos(aj, 'ajudante')}{'' if cheio else ': sem os dois, a metade'}): " + ', '.join(L) + '.'
-
-
-@unica.faz('golpe_veio')
-def _veio(E, pid, k, n, w=None, rec=None, nasce=None, coleta=None, **x):
-    """encosta a orelha na rocha: a coleta rende a mais, e o que sai do veio dá prumo à próxima obra (na Plena, a MATÉRIA dela rola duas vezes)"""
-    if w is not None:
-        _prumo(w, k, n['prumo'])
-        if n['rola_de_novo'] and x['c']['cap'] not in n['parte']: w['duas'] += list(n['parte'])
-        return
-    if nasce: return ''
-    if coleta: return dict(mais=n['coleta_mais'], blocos=n['blocos_mais'], veio=True)
-    _nada(f"{_nome(k)} se diz ao sair: `python3 caca.py coletar BEM veio`")
 
 
 # ================================================================ A MESA DE RUNAS E A BOTICA (encanto.py, alquimia.py) ================================================================
