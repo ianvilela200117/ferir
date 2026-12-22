@@ -2733,7 +2733,7 @@ def _leva_da_luta(f, p):
 
 
 def _tem_na_luta(f, b): return (f.get('uni_leva') or {}).get(b, 0) - (f.get('uni_usei') or {}).get(b, 0) > 0
-def _usa_na_luta(f, b): u = f.setdefault('uni_usei', {}); u[b] = u.get(b, 0) + 1
+def _usa_na_luta(f, b, q=1): u = f.setdefault('uni_usei', {}); u[b] = u.get(b, 0) + q
 
 
 def _males(e):
@@ -2786,8 +2786,9 @@ def _costura_na_luta(S, f, k, n, quando, alvo=None, **x):
     pode = [i for i, (parte, gr) in enumerate(e['feridas']) if i not in ja]; m = f"{e['nome']} não é dos seus" if e['lado'] != f['lado'] else f"{e['nome']} não está de pé" if e['estado'] != 'pe' else f"{e['nome']} está longe da linha" if L.dist(f, e) > n['casas'] else f"{e['nome']} não tem ferida aberta que a linha cale" if not pode else unica.luta_pode(S, f, k, n)
     if m: L.diz(S, f"  {f['nome']}, a Costura em Pé: {m}"); return None
     unica.luta_gasta(S, f, k, n); i = max(pode, key=lambda i: (e['feridas'][i][1], peso.get(e['feridas'][i][0], 0))); parte, gr = e['feridas'][i]; g = e.setdefault('da_gente', {}); g['costurada'] = ja + [i]; custo = ''
-    if _tem_na_luta(f, 'remédio'): _usa_na_luta(f, 'remédio')
-    else: d = min(L.D.d(6), e['pv'] - 1); e['pv'] -= d; custo = f', sem remédio: {d} de PV'
+    for b, q in n['materia_custa'].items():
+        if _tem_na_luta(f, b): _usa_na_luta(f, b, q)
+        else: d = min(L.D.d(6), e['pv'] - 1); e['pv'] -= d; custo = f', sem {b}: {d} de PV'
     v = 0.0 if ('grave' if gr else 'leve') in n['cala'] else 0.5; e['sangra'] = None; e.pop('queimando', None)
     if parte == 'cabeça': e['atordoado'] = 0; e.pop('turno_cabeca', None)
     else: _alivia(e, parte, gr, v)
@@ -2826,7 +2827,7 @@ def _bebe_na_luta(S, f, k, n, quando, alvo=None, como=None, **x):
         if m: L.diz(S, f"  {f['nome']}, Bebe do Meu: {m}"); return None
         unica.luta_gasta(S, f, k, nn); f['fol'] = min(f['folmax'], f['fol'] + o['folego']); L.diz(S, f"  {f['nome']} bebe do próprio pulso: +{o['folego']} de fôlego ({f['pv']}/{f['pvmax']})"); return None
     tira = min(int(f['pvmax'] * n['pv_teto']), f['pv'] - 1)
-    m = 'em quem?' if not e else f"{e['nome']} não é dos seus" if e['lado'] != f['lado'] else f"{e['nome']} já está fora da luta" if e['estado'] not in ('pe', 'caido') else f"{e['nome']} está longe do pulso dele" if L.dist(f, e) > n['casas'] else 'corpo sem vida não bebe' if 'sem vida' in (e.get('tracos') or ()) else unica.luta_pode(S, f, k, n)
+    m = 'em quem?' if not e else f"{e['nome']} não é dos seus" if e['lado'] != f['lado'] else f"{e['nome']} já está fora da luta" if e['estado'] not in (('pe', 'caido') if n['levanta'] else ('pe',)) else f"{e['nome']} está longe do pulso dele" if L.dist(f, e) > n['casas'] else 'corpo sem vida não bebe' if 'sem vida' in (e.get('tracos') or ()) else unica.luta_pode(S, f, k, n)
     q = min(tira, e['pvmax'] - max(0, e['pv']), max(0, int(e['pvmax'] * T.CURA_TETO) - e.get('curado', 0))) if not m else 0
     if m or q < 1: L.diz(S, f"  {f['nome']}, Bebe do Meu: {m or e['nome'] + ' já bebeu o que o corpo aguenta nesta luta'}"); return None
     unica.luta_gasta(S, f, k, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q; de = e['estado'] == 'caido'
@@ -3094,7 +3095,7 @@ def _vai_conta(S, f, k, n, quando, alvo=None, **x):
     if m: L.diz(S, f"  {f['nome']}, Vai e Conta: {m}"); return None
     unica.luta_gasta(S, f, k, n); L.diz(S, f"  {f['nome']} baixa a arma e diz a {e['nome']} que vá para casa e conte")
     if e.get('moral') == 'firme' or not _coragem_dele(S, e, n['rende_cd'], 'Vai e Conta'): L.diz(S, f"    {e['nome']} fica"); return None
-    L.diz(S, f"    {e['nome']} larga o ferro e VAI EMBORA, vivo"); f.setdefault('uni_soltos', []).append([e.get('id'), e['nome'], n['verdades'], n['opiniao']]); _vai_embora(S, e); return None
+    L.diz(S, f"    {e['nome']} larga o ferro e VAI EMBORA, vivo (quem o ferir depois disso perde a única por {n['dias_perde']} dias)"); f.setdefault('uni_soltos', []).append([e.get('id'), e['nome'], n['verdades'], n['opiniao']]); _vai_embora(S, e); return None
 
 
 @unica.faz('quanto_te_pagam', onde='luta')
