@@ -278,7 +278,8 @@ def vender(E, pid, bem, n):
         k = cabe(E, pid, bem); sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} por {_m(n)} de {nome_bem(bem)}" + (f': hoje ela compra até {_m(k)}' if k and paga(E, pid, bem, k) >= 1 else ': hoje ela não compra'))
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], ['pessoa', pid, 'carga.' + bem, 'soma', -n], ['estoque', lid, bem, 'soma', n]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else []) + _vendeu(E, pid)
     dom = talento.mostra(E, pid) if not ps and prata > paga(E, pid, bem, n, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
-    txt = f"{p['nome']} vende {_m(n)} de {nome_bem(bem)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
+    un = __import__('unica_gente').vendeu(E, pid, bem, prata, ef)      # (a etapa 310, a parte 10) as únicas
+    txt = f"{p['nome']} vende {_m(n)} de {nome_bem(bem)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + un
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt); depois = preco(E, lid, bem)
     return dict(bem=bem, n=n, prata=prata, antes=antes, depois=depois, texto=f"{txt}. O preço do dia: {_n(antes)} → {_n(depois)}" + (sobe(E, pid) or '.'))
 
@@ -301,7 +302,8 @@ def vender_cesta(E, pid, cesta=None):
     if cx < prata: sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} pela cesta ({lista}): venda aos poucos (`mercado.py preco BEM N` diz quanto ela paga)")
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata]]
     for b, q in cesta.items(): ef += [['pessoa', pid, 'carga.' + b, 'soma', -q], ['estoque', lid, b, 'soma', q]]
-    txt = f"{p['nome']} vende {lista} por {_m(prata)} de prata {_em(E, lid)}"
+    un = __import__('unica_gente').vendeu(E, pid, cesta, prata, ef)      # (a etapa 310, a parte 10) as únicas
+    txt = f"{p['nome']} vende {lista} por {_m(prata)} de prata {_em(E, lid)}" + un
     estado.aplica(E, 'venda', ef + _treino(E, pid, prata) + dom + _vendeu(E, pid), onde=lid, quem=[pid], texto=txt)
     return dict(cesta=cesta, prata=prata, texto=txt + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + (sobe(E, pid) or '.'))
 
@@ -447,7 +449,8 @@ def vender_peca(E, pid, iid, quebra=False):
         fe = dons.feito(E, pid, 'nome_praca', lid, ja=ef); ef += fe; t = dons.mudou(E, pid, fe)
         if t: mesa.append(t[:1].upper() + t[1:] + '.')
         if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in fe): mesa.append(__import__('nivel').diz_subida(E, pid, fe) + '.')      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha (a venda não dá outra)
-    txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
+    un = __import__('unica_gente').vendeu(E, pid, it, prata, ef)      # (a etapa 310, a parte 10) as únicas
+    txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + un
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt)
     import pecas
     if pecas.vale(E) and E['itens']['itens'][iid].get('efeitos_livres'):      # (fase 5a, 5.7) a peça com efeito por escolher que muda de mão: a loja escolhe ao comprar, pelo jeito do lugar

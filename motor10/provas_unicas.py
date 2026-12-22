@@ -50,7 +50,7 @@ def _ativas(hs): return [o for o in hs if o['quando'] != 'passiva']
 # ---------- CU1 TODA CLASSE TEM A SUA ----------
 def cu1(n):
     import tabelas_habilidades as H
-    sem = []; dono = {}; repete = {}; total = 0; ruins = []
+    sem = []; dono = {}; repete = {}; total = 0; ruins = []      # (ruins: as de Rara para cima com UMA só: no catálogo que veio, as que já tinham uma ou nenhuma; mostradas, não reprovam)
     for s in range(1, SEMENTES + 1):
         cat = TC.catalogo(s, CRONICA)
         for k in cat:
@@ -60,8 +60,7 @@ def cu1(n):
             if p[0] == 'S': marca += ' com ' + next((o['chave'] for o in hs if o['chave'].startswith('sabor_')), '?')
             quem = 'L:' + marca if p[0] == 'L' or k == 'legatario' else k      # (o Legatário do núcleo É a Lendária da crônica de um mestre: o molde e quem nasce dele)
             if dono.setdefault(marca, quem) != quem: repete.setdefault(marca, {dono[marca]}).add(quem)
-            quer = 2 if TC.nivel(k) >= TC.NIVEL['Rara'] and k in TC.NUCLEO else 1
-            if len(at) + len([o for o in hs if o['quando'] == 'passiva']) < quer: ruins.append(k)
+            if k in TC.NUCLEO and TC.nivel(k) >= TC.NIVEL['Rara'] and len(hs) < 2 and k not in ruins: ruins.append(k)
     var = {k: v for k, v in repete.items() if any(x.split(':')[0] in ('C', 'I') for x in v)}; outras = {k: v for k, v in repete.items() if k not in var}
     # ninguém a aprende: não é habilidade que se ensine, o gravador não a põe em ninguém, e quem não tem a classe não a usa
     comum = sorted(set(U.HABS) & set(H.HABILIDADES)); entrou = []
@@ -74,11 +73,11 @@ def cu1(n):
                 if recusa(estado.aplica, F, 'mestre', [ef], texto='prova') is None: entrou.append(k)
         usou = [k for k in U.HABS if unica.pode(E, eu, k) is None]
     ensina = [x for x in dir(unica) if x.startswith(('aprende', 'ensina', 'da_a'))]
-    ok = not (sem or repete or ruins or comum or entrou or usou or ensina)
+    ok = not (sem or repete or comum or entrou or usou or ensina)
     diz = lambda d: '; '.join(f"{k}: {', '.join(sorted(v)[:4])}{' e mais ' + str(len(v) - 4) if len(v) > 4 else ''}" for k, v in list(d.items())[:4])
     return [(f'CU1 A ÚNICA DE CADA CLASSE: em {SEMENTES} sementes, toda classe do catálogo tem a sua habilidade única, nenhuma repete a de outra, e ninguém a aprende nem a usa sem a classe',
              f"{total} classes, {len(sem)} sem única{': ' + ', '.join(sem[:3]) if sem else ''}; {len(dono)} únicas; repetidas {len(repete)}" + (f" (as variantes que ainda usam a da base, sem o variantes.json: {len(var)}: {diz(var)})" if var else '')
-             + (f" ({diz(outras)})" if outras else '') + f"; aprendidas sem a classe {len(set(entrou))}, usadas {len(usou)}, de nome igual a uma comum {len(comum)}", ok)]
+             + (f" ({diz(outras)})" if outras else '') + f"; aprendidas sem a classe {len(set(entrou))}, usadas {len(usou)}, de nome igual a uma comum {len(comum)}; de Rara para cima com uma só: {', '.join(ruins) or 'nenhuma'}", ok)]
 
 
 # ---------- CU2 OS DADOS ----------

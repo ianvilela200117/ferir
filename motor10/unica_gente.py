@@ -20,7 +20,7 @@ def falou(E, pid, ouvinte, c, fx, ef): return ''               # (fala.pede) ant
 # ---------- O PREÇO (mercado.py): entra DENTRO do teto da casa, e com outro bônus de preço vale o maior ----------
 def parte(E, pid, it=None, lid=None, bem=None): return unica.mod(E, _p(E, pid), 'venda', it=it, lid=lid, bem=bem)      # os pontos a mais na parte que a loja paga (a peça `it`, ou o bem)
 def compra(E, pid): return unica.mod(E, _p(E, pid), 'compra')  # a fração a menos no que ele paga à loja
-def vendeu(E, pid, o_que, prata, ef): return ''                # (mercado.vender, vender_peca) antes do evento da venda
+def vendeu(E, pid, o_que, prata, ef): return ''                # (mercado.vender, vender_cesta, vender_peca) antes do evento da venda: o_que é o bem, a cesta {bem: quanto} ou a peça (dict) → o que a mesa lê a mais
 
 
 # ---------- A MANHA (manha.py) ----------
@@ -34,6 +34,7 @@ def armadilha(E, pid, a, atr, contra, linhas, ef): return False      # (masmorra
 # ---------- A CURA, O SONO E O REPOUSO (corpo.py, ato.py, alquimia.beber, magia_mundo.tratar) ----------
 def bloco(E, pid, esforco, dorme): return []                   # (corpo.bloco) os efeitos de UM bloco no corpo: o sono, o esforço
 def dias_ferida(p, f, dias): return max(1, dias * (unica.mod(None, p, 'ferida_leve', f=f) or 1)) if not f.get('grave') else dias      # os dias de repouso que esta ferida pede
+def repousa(E, pid, dias): return dias                         # (corpo.virada) quanto o dia que acaba vale de repouso às feridas dele: 1 ou 0 pela regra (0: lutou, passou no ermo, dois blocos pesados)
 def trata(E, pid, q): return unica.mod(E, _p(E, pid), 'repouso', em=q)      # os dias de repouso a mais do tratamento
 def doses(E, pid, q): return 1 if unica.mod(E, _p(E, pid), 'doses_dia', em=q) else 0      # a dose a mais que o corpo aguenta de quem a preparou
 def bebeu(E, pid, q, pocao, cat, ef): return ''                # (alquimia.beber) antes do evento
