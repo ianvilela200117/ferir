@@ -205,3 +205,20 @@ O catálogo está em `projeto/etapa_310/classes/` (`comuns.json`, `altas.json`, 
 - `classe_bateu` passa a ser gravado (o +1 "no primeiro golpe" valia a luta inteira) e a passiva de número 1 deixa de zerar na Recebida (o número vem por degrau, do catálogo). Muda a luta de quem tem a classe: é conserto, e a prova diz de quem.
 - A chave com acento de hoje (`resiste_cabeça`, `resiste_ânimo`) fica como apelido: o save não quebra.
 - Nenhuma única entra no save sem passar por três medidas: a de luta (o duelo e o 3 contra 3, contra a faixa da raridade), a de mercado (uma estação inteira: nenhuma vira mina) e a CL-TEXTO (muda um número ou uma cena).
+
+### 10.2 Como se constrói (a onda 2; parte do ramo `e310-junta`, que tem as seis partes da onda 1)
+DADOS: `motor10/dados/unicas/{comuns,altas,cruzadas,variantes}.json`, UMA habilidade por linha (o git junta sem briga), tirados de `projeto/etapa_310/classes/`. O número mora ali; o código não repete número.
+MÓDULOS: `unica.py` (o NÚCLEO: quem tem o quê, em que degrau, limite, preço, texto) · `unica_luta.py` (a parte LUTA) · `unica_oficio.py` (a parte OFÍCIO: obra, coleta, rastro, viagem, encanto, alquimia) · `unica_gente.py` (a parte GENTE: fala, preço, cura, manha, sono, estudo, magia de fora da luta).
+A INTERFACE do núcleo (fechada; quem vem depois só a usa):
+- `unica.da_classe(chave)` → a lista das habilidades daquela classe (cada uma o dict da tabela), a única primeiro. Vale para TODA chave de classe: núcleo, `C:`/`I:` e as variantes `C:caminho:N`, `X:` (par e trio, pela regra), `U:`, `L:`, `S:`.
+- `unica.de(p)` → [(habilidade, degrau 0/1/2, números daquele degrau, números de luta daquele degrau)] das classes acesas da pessoa.
+- `unica.mod(E, p, gancho, **ctx)` → a soma das PASSIVAS que valem naquele gancho (a regra dos tetos dentro); 0 para quem não tem classe, sem custo de tempo.
+- `unica.pode(E, pid, chave, **ctx)` → None ou o motivo, em português, antes de qualquer dado · `unica.gasta(E, pid, chave, **ctx)` → os efeitos (preço e limite) para o evento do ato · a conta dos usos mora em `marca.unicas` ({chave: [quando, quantos]}), validada pelo gravador.
+- `unica.diz(chave, degrau=None, curto=False)` → o texto da mesa (nome, a ordem, o preço, o limite, o que faz, com os números do degrau) · `unica.linhas(E, pid)` → as linhas da ficha/MESA (curtas).
+- `unica.aprende` não existe: nenhuma única entra por mestre, livro, eco, lição ou legado sem a classe.
+AS CLASSES DE ANTES: `tabelas_classes.PROPRIAS`/`PASSIVAS`/`LIGAS` passam a apontar para o catálogo (as chaves velhas seguem lidas: o save as tem); `classe.ficha` lê os números de lá.
+O QUE É PRECISO CORTAR: se uma habilidade pede um efeito que só ela usa e que sai caro ou frágil, troca-se o efeito por outro do vocabulário, guardando a ideia e o nome, e anota-se. O que NÃO se aceita é texto sem código.
+A LOJA: o `PAGA_PECA` volta a **40%** (decisão do jogador, REGRAS 1006). O equilíbrio da forja nova contra a loja sai de outra alavanca (a prateleira farta, a bolsa da loja, a peça repetida).
+A LENDÁRIA continua difícil para quem existe de verdade (o Lendário de build: 1 em 8 por tentativa de 70 dias); os 81% são de quem tem tudo em 100. O jogador será avisado.
+A MESA + o RETOMAR do Dia 90 têm de caber em 22 KB de novo (hoje 23,2 no conjunto): a parte ECONOMIA corta o que é repetido, sem esconder o que decide.
+O QUE CADA UM RODA: só os bancos que tocou, N=100 enquanto afina e N=300 uma vez no fim; o `provas.py` inteiro e a bateria toda são de quem junta. Nunca mais de dois processos de prova ao mesmo tempo (a máquina tem 4 núcleos para todos).
