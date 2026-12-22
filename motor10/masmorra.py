@@ -1167,7 +1167,7 @@ def _luta_abre(E, pid, ini, surp, onde, L):
     quem = _diz_bando(enc['n'], enc.get('chefe') and {'qual': enc['chefe']}, dr)
     _marca(E, pid, d, f"o grupo luta com {quem} {_em(E, onde)} (começa {ini}" + ({'A': ', e o grupo perde o primeiro turno', 'B': ', eles surpreendidos'}.get(surp, '') or '') + ')')
     L = L + [_txt(f"A LUTA ABRE {_em(E, onde)} ({_largura_diz(E['lugares'][onde])}{'' if 'escuro' not in tempo else ', no ESCURO'}{', na água' if 'água' in tempo else ''}), começando {ini}" + ({'A': ': o grupo perde o primeiro turno', 'B': ': eles foram surpreendidos (perdem o primeiro turno)'}.get(surp, '') or '') + '.'),
-             quadro, f'Siga com `masmorra.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {d["luta"]} "{p["nome"]}: ordem"`); acabada a luta, as contas saem sozinhas.']
+             quadro, f'Siga com `masmorra.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {d["luta"]} "{p["nome"]}: ordem"`); acabada a luta, as contas saem sozinhas.' + unica_oficio.aviso(E, pid)]
     return dict(fase='luta', luta=estado.arq_abre(d['luta']), encontro=enc, texto='\n'.join(L))
 
 
@@ -2024,7 +2024,7 @@ def main(a=None):
     if not pos or pos[0] not in cmds and unica_oficio.U.sem_acento(pos[0]) not in unica_oficio.ORDENS['masmorra']: print(__doc__); return
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E); unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}
     if pos[0] not in cmds:                                  # (a etapa 310, a parte 10) as ordens das únicas lá embaixo: o fio, a porta, a correia, o chão
-        out = unica_oficio.ordem(E, pid, 'masmorra', pos, op); estado.grava(E); print(_txt(out)); print(ato.ultima_linha(E, pid)); return
+        unica_oficio.ato_abre(E, pid); out = unica_oficio.ato_fecha(E, pid, unica_oficio.ordem(E, pid, 'masmorra', pos, op)); estado.grava(E); print(_txt(out)); print(ato.ultima_linha(E, pid)); return
     if op.get('quem') and pid in E['gente'] and pos[0] in ('escutar', 'procurar', 'abrir', 'desarmar', 'pegar', 'punhado', 'luz'):      # quem=ID: é ele quem faz (o que foi junto, na descida de quem comanda; ou quem comanda, ele mesmo)
         op.setdefault('por', pid)
         if vai_com(E['gente'][pid]): pid = vai_com(E['gente'][pid])

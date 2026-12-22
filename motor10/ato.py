@@ -455,6 +455,7 @@ def luta_fecha(E, S, arq_luta=None):
         if p.get('jogador'): estalos += dl
         elif dl: E['turno']['notas'].extend(f"(só o Mestre) {p['nome']}: {x}" for x in dl)
         if f.get('unicas'): import unica_luta; ef += unica_luta.volta(E, S, f, pid, ja=ef)      # (a etapa 310, a parte 10) os usos das únicas que são do dia, da semana, da saída; e o que elas deixam no mundo
+        if f.get('unica_usos'): import unica_oficio; ef += unica_oficio.usou_na_luta(E, f, pid)      # (a parte 10) o sabor do feito torto
         if f.get('coruja_foi') or any((x or {}).get('un') for x in (f.get('arma'), f.get('arma2'))): import unica_oficio; ef += unica_oficio.da_luta(E, S, f, pid)      # (a parte 10) o fio, o óleo, as flechas de coruja que a luta gastou
         if S.get('lenda') or f.get('vidros_partidos'):       # (a parte 2, fase 5a) o vidro partido perde o efeito; a Sede que acordou anda um passo da maldição dela
             import pecas; ef += pecas.volta(E, S, f, pid)

@@ -668,7 +668,7 @@ def _luta_abre(E, pid, ini, lugar, surp, vs, L):
     enc.update(n=n, inicio=ini, vantagens=vs, surpresa=surp); s.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), lutas=k, encontro=enc)
     _marca(E, pid, s, f"{p['nome']} luta com {_nome(esp, n)} {_em(E, s['ermo'])} (começa {ini}" + (f", {', '.join(vs)}" if vs else '') + ({'A': ', e perde o primeiro turno', 'B': _s(n, ', o bicho surpreendido', ', os bichos surpreendidos')}.get(surp, '')) + ')')
     L = L + [f"A LUTA ABRE: {p['nome']} contra {_nome(esp, n)}, começando {ini}" + (f"; terreno: {', '.join(vs)}" if vs else '') + ({'A': _s(n, '; a surpresa é do bicho', '; a surpresa é dos bichos') + ': VOCÊ perde o primeiro turno', 'B': _s(n, '; o bicho foi surpreendido (perde o primeiro turno)', '; os bichos foram surpreendidos (perdem o primeiro turno)')}.get(surp, '')) + '.',
-             quadro, f'Siga com `caca.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {s["luta"]} "{p["nome"]}: ordem"`); acabada a luta, `caca.py segue` ou `caca.py volta`.']
+             quadro, f'Siga com `caca.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {s["luta"]} "{p["nome"]}: ordem"`); acabada a luta, `caca.py segue` ou `caca.py volta`.' + unica_oficio.aviso(E, pid)]
     return dict(fase='luta', luta=_arq(s), encontro=enc, texto='\n'.join(L))
 
 
@@ -1057,7 +1057,7 @@ def main(a=None):
     if pos[0] == 'ver': print(TB.contrai('\n'.join(ver(E, pid) + le(E, pid)))); return
     if pos[0] == 'contrata':                                # (a etapa do Dia 310) o coletor e a escolta a soldo: é do contrato.py
         import contrato; out = contrato.comando(E, pid, pos, op); estado.grava(E); print(out); return
-    com = [c for c in op.get('com', '').split(',') if c]; UO.DITO.clear(); UO.DITO.update(op)
+    com = [c for c in op.get('com', '').split(',') if c]; UO.DITO.clear(); UO.DITO.update(op); UO.ato_abre(E, pid)
     if un_ord: R = UO.ordem(E, pid, 'caca', pos, op); R = R if isinstance(R, dict) else dict(texto=R)
     elif pos[0] in ('sair', 'coletar'):
         un, ps, dev = UO.ditas_ermo(E, pid, 'caça' if pos[0] == 'sair' else 'coleta', pos[1:])
@@ -1071,6 +1071,7 @@ def main(a=None):
     elif pos[0] == 'segue': R = segue(E, pid)
     elif pos[0] == 'larga': R = larga(E, pid, pos[1] if len(pos) > 1 else '')
     else: R = volta(E, pid)
+    R['texto'] = UO.ato_fecha(E, pid, R['texto'])           # (a parte 10) o remate do trio
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou
     print(TB.contrai(R['texto']))
     print(ato.ultima_linha(E, pid))                         # com a luta aberta, só a hora e que vale o quadro; de quem morreu, só a hora e a morte

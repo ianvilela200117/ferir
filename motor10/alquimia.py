@@ -311,7 +311,7 @@ def main(a=None):
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1): falta('diga quantos blocos, em número inteiro (1 ou mais)', 'jornal 2')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
-    num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
+    unica_oficio.ato_abre(E, pid); num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return
     if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2], unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))); return
     if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))['texto']
@@ -324,6 +324,7 @@ def main(a=None):
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da botica, de 0 ({W.BOTICAS[0]}) a {len(W.BOTICAS) - 1} ({W.BOTICAS[-1]}), ou "nada"', 'botica 1 "como foi"')
         out = poe_botica(E, E['gente'][pid]['lugar'], None if pos[1] == 'nada' else int(pos[1]), como=pos[2] if len(pos) > 2 else '')
+    out = unica_oficio.ato_fecha(E, pid, out)               # (a etapa 310, a parte 10) o remate do trio
     estado.grava(E)                                         # grava ANTES de falar
     print(out)
     print(ato.ultima_linha(E, pid))

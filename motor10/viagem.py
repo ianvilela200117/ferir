@@ -238,7 +238,7 @@ def _luta_abre(E, pid, ini, surp):
     quadro = ato.luta_nova(E, base + '_cenario.json', base + '_luta.json')
     v.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), encontro=enc)
     _marca(E, pid, v, f"{_p(E, pid)['nome']} luta {estado.em(E, v['estrada'])} contra {_diz_enc(E, enc).split(' fecham')[0].split(' (')[0]}")
-    return f"A LUTA ABRE (começa {ini}" + (', vocês surpreendidos' if surp == 'A' else ', eles surpreendidos' if surp == 'B' else '') + f").\n{quadro}\nSiga com `viagem.py luta \"{_p(E, pid)['nome']}: atacar\"`."
+    return f"A LUTA ABRE (começa {ini}" + (', vocês surpreendidos' if surp == 'A' else ', eles surpreendidos' if surp == 'B' else '') + f").\n{quadro}\nSiga com `viagem.py luta \"{_p(E, pid)['nome']}: atacar\"`." + unica_oficio.aviso(E, pid)
 
 
 def luta(E, pid, ordens=()):
@@ -372,7 +372,7 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit('não há personagem')
     c = pos[0]
     if c == 'ver': print(ver(E, pid)); return
-    unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}
+    unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}; unica_oficio.ato_abre(E, pid)
     if c == 'ir':
         un, resto, dev = unica_oficio.ditas_estrada(E, pid, pos[1:])      # (a etapa 310, a parte 10) o que se diz ao sair: marcha, promessa; devagar
         if len(resto) != 1: sys.exit('use: `viagem.py ir DESTINO [com=ID,ID] [devagar]`')
@@ -388,7 +388,7 @@ def main(a=None):
         out = larga(E, pid, pos[1])
     elif c == 'fugir': out = fugir(E, pid, quebra='quebra' in pos[1:])
     else: out = {'pagar': pagar, 'segue': segue, 'volta': volta}[c](E, pid)
-    estado.grava(E); print(out)
+    out = unica_oficio.ato_fecha(E, pid, out); estado.grava(E); print(out)
 
 
 if __name__ == '__main__':

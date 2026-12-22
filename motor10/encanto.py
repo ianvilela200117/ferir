@@ -272,6 +272,7 @@ def main(a=None):
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da mesa de runas, de 0 a {len(W.RUNAS) - 1}, ou "nada"', 'runas 1 "como foi"')
         out = poe_runas(E, E['gente'][pid]['lugar'], None if pos[1] == 'nada' else int(pos[1]), como=pos[2] if len(pos) > 2 else '')
+    out = unica_oficio.ato_fecha(E, pid, out)               # (a etapa 310, a parte 10) o remate do trio
     estado.grava(E)
     print(out)
     print(ato.ultima_linha(E, pid))

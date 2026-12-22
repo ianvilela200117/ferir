@@ -680,12 +680,12 @@ def escolhas(E, pid, cat, oficio='forja', lid=None, peca=None, un=None):
     return out
 
 
-def _diz_escolhas(E, pid, cat, oficio, peca, atual, un=None):
+def _diz_escolhas(E, pid, cat, oficio, peca, atual, un=None, mais=0):
     """as escolhas em linhas: a chance da categoria em jogo (a da conta de agora), a de perder, os efeitos por obra e os blocos de cada uma"""
     alvo, _ = _alvo(atual); L = []
     for nome, c, b in escolhas(E, pid, cat, oficio, None, peca, un):
         ch = sum(q for k, q in c['chances'].items() if k is not None and k >= alvo); r = efeitos_de(c, ferramenta=bool(peca) and peca.get('tipo') == 'ferramenta')
-        L.append(f"  {nome:<50} {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''} {_pct(ch)} · {_dec(r['efeitos'], 1)} efeito por obra · perde {_pct(c['chances'].get(None, 0))} · {tantos(b, 'bloco')}")
+        L.append(f"  {nome:<50} {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''} {_pct(ch)} · {_dec(r['efeitos'], 1)} efeito por obra · perde {_pct(c['chances'].get(None, 0))} · {tantos(max(1, b + mais), 'bloco')}")
     return ('AS ESCOLHAS (ditas ao abrir a obra; o quarto dado: o ACASO é a Sorte, e o 20 dele vale dois efeitos; a PACIÊNCIA é a Vontade, e o dado dela não explode nem pesa no 1 e no 20; '
             'o CAPRICHO rola a parte duas vezes e fica a melhor):\n' + '\n'.join(L))
 
@@ -806,7 +806,7 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None):
     if v is None and not (A and A['sem_banca']): L.append(_sem_banca(E, p['lugar'], of) + ': a obra não abre.')
     elif lei:
         c = valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un); L.append('A obra, hoje e aqui (a Lei do Valor): ' + diz_valor(c))
-        L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un))
+        L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
         L += unica_oficio.rende(E, pid, peca, of, q, cap, un, c)
     else: L.append('O teste final, hoje e aqui: ' + diz_conta(conta(E, pid, cat, of), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
     if mao(p, of) < O.MAO_DA_OBRA[cat]:
@@ -1099,7 +1099,7 @@ def _remata_valor(E, o, fecha=False):
     escolhas = _escolhe_ao_nascer(E, pid, iid) if iid else ''          # (fase 1a) a ferramenta escolhe na hora: pela receita do jogador, ou sozinha (quem não é o jogador)
     gr = sobe(E, pid, of); gr_fim = bool(dons_txt) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
     out = (_cola(teste.diz(E, r) + "\n  as CDs: " + ' · '.join(f"{FEM[k]} {O.VALOR_CD[k]}" for k in range(min(c['teto'], len(O.VALOR_CD) - 1) + 1))
-           + f" (o teto: {FEM[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + ')' + (f" · {_diz_fx(fx)}" if _diz_fx(fx) else '') + '\n' + txt
+           + f" (o teto: {FEM[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + ')' + (f" · {_diz_fx(fx)}" if _diz_fx(fx) else '') + '\n' + txt + un_txt
            + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else ''), _diz_dom(E, pid, r), '' if gr_fim else gr)      # (o conserto H) a frase do dom que decidiu entra pelo _cola: com o ponto antes dela
            + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
            + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else '') + (f"\n{gr[2:]}" if gr_fim else ''))
@@ -1902,7 +1902,7 @@ def main(a=None):
         c = estado.corpo_de(q); return None if c == 'gente' else c
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 oficio.py {exemplo}`')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
-    import unica_oficio; un = None                          # (a etapa 310, a parte 10) as únicas ditas ao abrir a obra (rebite, firme, dente=lobo...), e as ordens delas na bancada
+    import unica_oficio; un = None; unica_oficio.ato_abre(E, pid)      # (a etapa 310, a parte 10) as únicas ditas ao abrir a obra (rebite, firme, dente=lobo...), e as ordens delas na bancada
     if pos[0] in ('pede', 'forjar'): un, pos = unica_oficio.ditas(E, pid, pos, op); un = un or None
     if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un)); return
     if pos[0] == 'fecha': out = fecha(E, pid, pos[1] if len(pos) > 1 else None)['texto']
@@ -1929,6 +1929,7 @@ def main(a=None):
     else:                                                   # oficina
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da oficina, de 0 ({O.OFICINAS[0]}) a {len(O.OFICINAS) - 1} ({O.OFICINAS[-1]}), ou "nada"', 'oficina 1 "como foi"')
         out = poe_oficina(E, E['gente'][pid]['lugar'], None if pos[1] == 'nada' else int(pos[1]), como=pos[2] if len(pos) > 2 else '')
+    out = unica_oficio.ato_fecha(E, pid, out)               # (a parte 10) o remate do trio
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou
     print(out)
     print(ato.ultima_linha(E, pid))
