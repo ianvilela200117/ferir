@@ -127,9 +127,30 @@ def vai_lancar(S, f, ac):
     return bool(_todos(S, _luta().outro(f['lado']), 'inimigo_lanca', quem=f, ac=ac))
 
 
-# ---------- A ORDEM: `Nome: fazer PALAVRA [em ALVO | casa N]` ----------
+# ---------- A ORDEM: `Nome: fazer PALAVRA [COMO] [em ALVO | em ALVO e ALVO | casa N]` (o COMO: `chama escudo`, `troco junta`, `frasco POÇÃO`; o que cada uma aceita: tabelas_unicas.formas) ----------
 def _da_palavra(f, palavra):
     w = U.sem_acento(palavra); return next((k for k, u in (f.get('unicas') or {}).items() if w in u['pal'] or w == k), None)
+
+
+def _le(S, f, o, pal, r):
+    """o resto da ordem → (o COMO, os alvos (um, ou dois: `em A e B`), a casa). Recusa o que não se lê, com a forma certa"""
+    i = next((i for i, w in enumerate(r) if U.sem_acento(w) in U.LIGA and not (U.sem_acento(w) == 'de' and 'em' in r[i:])), len(r)); como = ' '.join(r[:i]) or None; r = r[i:]; fixas, solta = U.formas(o)
+    forma = f"a ordem é `{f['nome']}: fazer {pal}" + (f" {'|'.join(fixas + (('NOME',) if solta else ()))}" if fixas or solta else '') + ' [em ALVO | casa N]`'
+    if como:
+        fixa = next((x for x in fixas if U.sem_acento(x) == U.sem_acento(como)), None)
+        if not fixa and not solta: sys.exit(f'{o["nome"]}: não entendi "{como}": {forma}')
+        como = fixa or como
+    if r and U.sem_acento(r[0]) != 'casa': r = r[1:]; r = r or sys.exit(f'{o["nome"]}: falta o alvo: {forma}')
+    if not r: return como, [], None
+    if U.sem_acento(r[0]) == 'casa' or len(r) == 1 and r[0].lstrip('-').isdigit():
+        if not r[-1].lstrip('-').isdigit() or len(r) > 2: sys.exit(f'{o["nome"]}: qual casa? {forma}')
+        return como, [], int(r[-1])
+    vivos = [x for x in S['L'] if x['estado'] in ('pe', 'caido')]; acha = lambda t: f if U.sem_acento(t) == 'si' else next((x for x in vivos if x['nome'].lower() == t.lower()), None)
+    t = ' '.join(r); g = acha(t)
+    if g: return como, [g], None
+    for j in range(1, len(r) - 1):                          # dois alvos: `em Rui e Ana`
+        if r[j] == 'e' and acha(' '.join(r[:j])) and acha(' '.join(r[j + 1:])): return como, [acha(' '.join(r[:j])), acha(' '.join(r[j + 1:]))], None
+    sys.exit(f'{o["nome"]} em quem? Não há "{t}" na luta: {", ".join(x["nome"] for x in vivos if x["estado"] == "pe")}')
 
 
 def ordem(S, f, resto):
@@ -138,36 +159,34 @@ def ordem(S, f, resto):
     if len(pal) < 2 or pal[0] != 'fazer': return False
     k = _da_palavra(f, pal[1])
     if not k: return False
-    o = U.hab(k); m = unica.luta_pode(S, f, k)
+    o = U.hab(k); como, alvos, casa = _le(S, f, o, pal[1], pal[2:]); g = alvos[0] if alvos else None
+    m = unica.luta_pode(S, f, k, alvo=g)
     if m: sys.exit(m + '. Nada rolou.')
-    r = pal[2:]; alvo = casa = None
-    if r and r[0] == 'em':
-        nome = ' '.join(r[1:]); g = next((x for x in S['L'] if x['nome'].lower() == nome.lower() and x['estado'] in ('pe', 'caido')), None)
-        if not g: sys.exit(f'{o["nome"]} em quem? Não há "{nome}" na luta: {", ".join(x["nome"] for x in S["L"] if x["estado"] == "pe")}')
-        alvo = g['nome']
-    elif len(r) == 2 and r[0] == 'casa' and r[1].lstrip('-').isdigit(): casa = int(r[1])
-    elif r: sys.exit(f'a ordem é `{f["nome"]}: fazer {pal[1]} [em ALVO | casa N]` (veio "{" ".join(r)}")')
     antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('fazer', 'unica', 'atar', 'animar', 'sede', 'dobrar', 'puxar') else antes
-    f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao='unica', unica=k, alvo=alvo, casa=casa, antes=antes); return True
+    f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao='unica', unica=k, como=como, alvos=[x['nome'] for x in alvos], casa=casa, antes=antes); return True
 
 
 def decide(S, f, o, pagou):
-    """a ação de f é uma única? ('unica', chave, alvo, casa) ou None. A ordem do jogador; e a escolha de quem ele não comanda (o robô, o rival, a gente do mundo: a do domínio)"""
-    if f.get('controla'):
-        if o.get('acao') != 'unica': return None
-        ant = o.get('antes')
-        if ant: S['ordens'][f['nome']] = ant
-        else: S['ordens'].pop(f['nome'], None)
-        m = unica.luta_pode(S, f, o['unica'])
-        if m: _luta().diz(S, f"  {f['nome']}: {m}"); return None
-        return ('unica', o['unica'], o.get('alvo'), o.get('casa'))
-    return None
+    """a ação de f é uma única? ('unica', chave, [alvos], casa, como) ou None. A ordem do jogador; e a escolha de quem ele não comanda (o robô, o rival, a gente do mundo: a do domínio).
+    A que NÃO GASTA AÇÃO (sem `acao` no degrau, ou 0) acontece aqui mesmo, e ele segue para a ação de sempre: é assim que ela vai junto da ordem de golpe (a de antes, que volta a valer)"""
+    if not f.get('controla'): return None
+    if o.get('acao') != 'unica': return None
+    ant = o.get('antes'); k = o['unica']
+    if ant: S['ordens'][f['nome']] = ant
+    else: S['ordens'].pop(f['nome'], None)
+    als = [x for x in (_luta().por_nome(S, nm) for nm in o.get('alvos') or []) if x]; m = unica.luta_pode(S, f, k, alvo=als[0] if als else None)
+    if m: _luta().diz(S, f"  {f['nome']}: {m}"); return None
+    ac = ('unica', k, o.get('alvos') or [], o.get('casa'), o.get('como'))
+    if not unica.luta_n(f, k).get('acao'): faz(S, f, ac); return None
+    return ac
 
 
 def faz(S, f, ac):
-    """a única acontece. Devolve as ações A MAIS que ela gastou (0: a deste passo só)"""
-    k = ac[1]; n = unica.luta_n(f, k); fn = unica.feita(k, 'luta')
-    return (fn(S, f, k, n, 'ordem', alvo=_luta().por_nome(S, ac[2]) if ac[2] else None, casa=ac[3]) if fn else 0) or 0
+    """a única acontece. Devolve as ações A MAIS que ela gastou (as do número `acao` além da deste passo, e as que a função disser). A função recebe quando='ordem' e x: alvo (o lutador ou None), alvos
+    (todos), casa, como"""
+    k = ac[1]; n = unica.luta_n(f, k); fn = unica.feita(k, 'luta'); als = [x for x in (_luta().por_nome(S, nm) for nm in ac[2]) if x]
+    r = fn(S, f, k, n, 'ordem', alvo=als[0] if als else None, alvos=als, casa=ac[3], como=ac[4]) if fn else 0
+    return max(0, (n.get('acao') or 0) - 1) + (r if isinstance(r, int) and not isinstance(r, bool) else 0)
 
 
 def linha(S, f):

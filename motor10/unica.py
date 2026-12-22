@@ -395,8 +395,8 @@ def luta_n(f, chave):
     u = f['unicas'][chave]; o = U.hab(chave); return _grau(o, 'numeros' if o['dominio'] == 'luta' else 'luta_numeros', u['g'])
 
 
-def luta_pode(S, f, chave, n=None):
-    """o motivo de não poder agora, na luta (None: pode): o uso, a rodada, o fôlego, a Mana, a reação, o PV do preço"""
+def luta_pode(S, f, chave, n=None, alvo=None):
+    """o motivo de não poder agora, na luta (None: pode): o uso, a rodada, o fôlego, a Mana, a reação, o PV do preço, o PV do alvo (o dict do lutador, se há)"""
     if chave not in (f.get('unicas') or {}): return f"{f['nome']} não tem essa habilidade"
     o = U.hab(chave); n = n or luta_n(f, chave); us = (f.get('unica_usos') or {}).get(chave) or [0, 0, 0]
     if not feita(chave, 'luta'): return f"{o['nome']}: o motor ainda não a faz na luta"
@@ -404,7 +404,8 @@ def luta_pode(S, f, chave, n=None):
     if q is not None and por == 'rodada' and us[2] == S['r'] and us[1] >= q: return f"{o['nome']}: já {'foi' if q == 1 else 'foram'} {q} nesta rodada"
     if q is not None and por != 'rodada' and us[0] + ja >= q: return f"{o['nome']}: já {'foi' if q == 1 else 'foram'} {q} {'nesta luta' if por == 'luta' or not ja else POR_DIZ.get(por, por)}"
     if n.get('uma_por_rodada') and us[2] == S['r'] and us[1] >= 1: return f"{o['nome']}: uma por rodada"
-    if n.get('pv_abaixo') and f['pv'] > n['pv_abaixo'] * f['pvmax']: return f"{o['nome']}: só com {round(100 * n['pv_abaixo'])}% do PV ou menos"
+    if n.get('pv_abaixo_eu') and f['pv'] > n['pv_abaixo_eu'] * f['pvmax']: return f"{o['nome']}: só com {round(100 * n['pv_abaixo_eu'])}% do PV ou menos"
+    if n.get('pv_abaixo') and alvo and alvo['estado'] == 'pe' and alvo['pv'] > n['pv_abaixo'] * alvo['pvmax']: return f"{o['nome']}: só em quem está com {round(100 * n['pv_abaixo'])}% do PV ou menos ({alvo['nome']} tem {round(100 * alvo['pv'] / alvo['pvmax'])}%)"
     if (n.get('folego_custa') or 0) > max(0, f['fol']): return f"{o['nome']} pede {n['folego_custa']} de fôlego ({f['nome']} tem {max(0, f['fol'])})"
     if (n.get('mana_custa') or 0) > (f.get('mana') or 0): return f"{o['nome']} pede {n['mana_custa']} de Mana ({f['nome']} tem {f.get('mana') or 0})"
     if n.get('reacao') and f['reac'] <= 0: return f"{o['nome']} pede a reação, e ela já foi"
@@ -450,7 +451,7 @@ ROTULO = {      # o número dito curto (o resto se diz pelo vocabulário do cat�
     'cura_pct': 'do PV de volta', 'repouso_dias': 'dias de repouso', 'rastro': 'rastro', 'soma': 'no teste', 'preco': 'na parte que a loja paga', 'opiniao': 'opinião', 'exposto': 'exposto', 'atordoa': 'carga de cabeça', 'derruba': 'carga de pernas',
     'prende': 'preso', 'cd': 'o teste do outro', 'durabilidade': 'durabilidade', 'divida': 'dívida', 'materia_custa': 'da carga', 'protecao': 'proteção', 'ignora_protecao': 'da proteção ignorada', 'remate_solto': 'remate solto', 'le': 'lê', 'familia': 'contra', 'teste': 'testa'}
 CALA = ('usos', 'por', 'a_cada_dias', 'descanso_dias', 'conta')      # o limite se diz à parte
-PCT = ('cura_pct', 'preco', 'pv', 'pv_pct_fim', 'pv_abaixo', 'pv_se_cai', 'pv_teto', 'ignora_protecao', 'pedagio', 'encontro', 'protecao', 'protecao_alvo')
+PCT = ('cura_pct', 'preco', 'pv', 'pv_pct_fim', 'pv_abaixo', 'pv_abaixo_eu', 'pv_se_cai', 'pv_teto', 'ignora_protecao', 'pedagio', 'encontro', 'protecao', 'protecao_alvo')
 
 
 def _v(k, v):

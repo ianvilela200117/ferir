@@ -132,6 +132,21 @@ def palavras(o):
     return tuple(dict.fromkeys(sem_acento(x) for x in ps if x))
 
 
+LIGA = ('em', 'de', 'ate', 'na', 'no', 'casa')            # as palavras que abrem o alvo na ordem (`em ALVO`, `de ALVO`, `ate CASA`, `na CASA`, `casa N`)
+
+
+def formas(o):
+    """o que a ordem da luta aceita depois de `fazer PALAVRA`, antes do alvo: (as palavras dela: 'escudo', 'junta', 'frente'; se aceita uma palavra solta: uma técnica, um frasco, um nome)"""
+    fixas = []; solta = False
+    for m in re.finditer(r'fazer [a-zà-ú_]+ ([^;`"(]+)', (o.get('ordem') or '') + ' ; ' + (o.get('luta_extra') or '')):
+        w = m.group(1).split()[0].strip('.,:')
+        if sem_acento(w) in LIGA or w in ('com', 'arma'): continue      # (`fazer pedagio arma a reação`: o texto, não a ordem)
+        for x in w.strip('[]').split('|'):
+            if x.isupper(): solta = True
+            elif re.fullmatch(r'[a-zà-ú_]+', x): fixas.append(x)
+    return tuple(dict.fromkeys(fixas)), solta
+
+
 # ---------- O CONFERIDOR: o que não entra ----------
 def vocabulario(sec=None):
     """as chaves de número que existem: {chave: o que é} (sec: 'luta', 'fora', 'preco' ou 'limite'; None: todas)"""
@@ -162,11 +177,17 @@ def confere_uma(o):
             if not isinstance(d[g], dict) or not d[g]: P.append(f'{k}: {q}, a {g} não tem número'); continue
             for x, v in d[g].items():
                 if x not in voc: P.append(f'{k}: {q}, a {g}: "{x}" não está no vocabulário')
+                if x == 'opcoes': P += [f'{k}: {q}, a {g}: a opção "{y}" tem "{z}", que não está no vocabulário' for y, e in v.items() for z in e if z not in voc]
                 if v is None: P.append(f'{k}: {q}, a {g}: "{x}" sem valor')
             por = d[g].get('por')
             if por is not None and por not in POR: P.append(f'{k}: {q}, a {g}: o limite é por um de {POR} (veio "{por}")')
             if q == 'numeros' and 'usos' in d[g] and por is None and o['quando'] != 'passiva': P.append(f'{k}: a {g} tem `usos` sem `por`')
             if q == 'numeros' and o['quando'] != 'passiva' and not (set(d[g]) & set(LIMITAM)) and 'vale sempre' not in (o.get('limite') or ''): P.append(f'{k}: a {g} não tem limite (um de {", ".join(LIMITAM)}; ou o limite diz "vale sempre")')
+    fx, solta = formas(o); fx = {sem_acento(x) for x in fx}
+    for q in ('numeros', 'luta_numeros'):
+        for y in {y for d in (o.get(q) or {}).values() if isinstance(d, dict) for y in d.get('opcoes') or {}}:
+            if sem_acento(y) not in fx and not (y.isupper() and solta): P.append(f'{k}: a opção "{y}" não está na ordem (`fazer PALAVRA {y}`)')
+    if o['quando'] != 'passiva' and (o['dominio'] == 'luta' or o.get('luta_numeros')) and not palavras(o) and not (o.get('gatilho_id') or o.get('gatilho_luta')): P.append(f'{k}: tem uso na luta e não há como usá-lo: nem a palavra da ordem (`fazer PALAVRA`), nem o gatilho')
     if not P and o['quando'] != 'passiva' and o['numeros']['recebida'] == o['numeros']['plena'] and (o.get('luta_numeros') or {}).get('recebida') == (o.get('luta_numeros') or {}).get('plena'): P.append(f'{k}: a Plena é igual à Recebida: não cresce')
     return P
 

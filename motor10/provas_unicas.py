@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # MOTOR 10 — AS PROVAS DAS HABILIDADES ÚNICAS (a etapa 310, a parte 10; o contrato: projeto/etapa_310/DESENHO.md, 10.2)
 """CU1 toda classe tem a sua, e nenhuma a de outra; ninguém a aprende sem a classe · CU2 os dados (o conferidor, e o que ele recusa) · CU3 os limites e os preços (o uso conta, volta na janela
-certa, o gravador recusa o que não fecha) · CU4 as portas (os gatilhos da luta acontecem; sem quem faça, a luta é a mesma, dado por dado) · CL-TEXTO nenhum texto morto: para cada habilidade,
+certa, o gravador recusa o que não fecha) · CU4 as portas (os gatilhos da luta acontecem; sem quem faça, a luta é a mesma, dado por dado) · CU5 a ordem (`Nome: fazer PALAVRA`) chega a quem a faz, uma vez, com o alvo e a palavra · CL-TEXTO nenhum texto morto: para cada habilidade,
 cada número dela é lido por quem a faz. A CL-TEXTO FALHA enquanto faltar código, e diz quais: `python3 provas_unicas.py falta [luta|obra|...]` lista.
   python3 provas_unicas.py [N] [so=CU1,CL-TEXTO]"""
 import ast, contextlib, copy, glob, inspect, io, json, os, random, shutil, sys, tempfile
@@ -209,7 +209,7 @@ def cu3(n):
                 nl = (o['numeros'] if o['dominio'] == 'luta' else o.get('luta_numeros') or {}).get(U.GRAUS[g])
                 if not nl or o['quando'] == 'passiva': continue
                 f = dict(nome='ele', id=eu, unicas={k: dict(g=g, gat=[], pal=[], q=o['quando'])}, pv=1000, pvmax=1000, fol=99, mana=99, reac=99); S = dict(r=1, L=[f]); lutas += 1
-                if nl.get('pv_abaixo'): f['pv'] = max(2, int(f['pvmax'] * nl['pv_abaixo'])) 
+                if nl.get('pv_abaixo_eu'): f['pv'] = max(2, int(f['pvmax'] * nl['pv_abaixo_eu']))
                 q = nl.get('usos'); por = nl.get('por') or 'luta'
                 if q == 0:
                     if unica.luta_pode(S, f, k) is None: rec(k, g, 'na luta: zero usos, e pôde')
@@ -218,7 +218,7 @@ def cu3(n):
                 for i in range(q):
                     m = unica.luta_pode(S, f, k)
                     if m: rec(k, g, f'na luta, o uso {i + 1} de {q} não saiu: {m}'); break
-                    unica.luta_gasta(S, f, k); f.update(fol=99, mana=99, reac=99); f['pv'] = max(f['pv'], 600) if not nl.get('pv_abaixo') else f['pv'] + 0
+                    unica.luta_gasta(S, f, k); f.update(fol=99, mana=99, reac=99); f['pv'] = f['pv'] if nl.get('pv_abaixo_eu') else max(f['pv'], 600)
                     if por != 'rodada' and nl.get('uma_por_rodada'): S['r'] += 1
                 else:
                     if unica.luta_pode(S, f, k) is None: rec(k, g, f'na luta, passou de {q} por {por}')
@@ -292,9 +292,49 @@ def cu4(n):
              igual == m and not mudos and not fora)]
 
 
+# ---------- CU5 A ORDEM ----------
+def cu5(n):
+    import luta
+    from pessoas import padrao, veste
+    viu = []; casos = 0; ruins = []; semacao = 0
+    def fz(S, f, k, nn, quando, **x):
+        if quando != 'ordem': return None
+        viu.append((k, (x.get('alvo') or {}).get('nome'), [y['nome'] for y in x.get('alvos') or []], x.get('como'), x.get('casa'))); unica.luta_gasta(S, f, k)
+    dono = {}
+    for c in TC.catalogo(5):
+        for o in unica.da_classe(c, semente=5): dono.setdefault(o['chave'], c)
+    with faz_de_conta(fz):
+        for k, c in dono.items():
+            o = U.hab(k)
+            if '+' in k or o['quando'] == 'passiva' or not U.palavras(o) or not (o['dominio'] == 'luta' or o.get('luta_numeros')): continue
+            cl = TC.gera(5, c); fixas, solta = U.formas(o)
+            def cena():
+                luta.semente(3); A = veste(padrao('Eu', 40), arma=('espada', 1)); B = veste(padrao('Rui', 40), arma=('espada', 1)); C = veste(padrao('Ana Lua', 40), arma=('espada', 1)); A['controla'] = True
+                A['classe'] = dict(chave=c, nome=cl['nome'], rar=cl['rar'], desde=1, via='gera', degrau=2, voto=None, apagada=None, linha=[], P=list(cl['P']), ps=list(cl['ps']))
+                S = quieto(luta.nova, [A], [B, C], inicio='colado'); f = next(x for x in S['L'] if x['nome'] == 'Eu'); f.update(controla=True, fol=30, mana=40)
+                for x in S['L']: x.update(pvmax=20000, pv=4000)      # (a carne que aguenta a rodada, e abaixo de um quarto do PV: há as que só valem aí)
+                return S, f
+            for como in [None] + list(fixas[:1]) + (['coisa'] if solta else []):
+                casos += 1; S, f = cena(); w = U.palavras(o)[0]; txt = f"Eu: fazer {w}{' ' + como if como else ''} em ana lua"; nl = unica.luta_n(f, k); viu.clear()
+                luta.ordem(S, 'Eu: atacar Rui'); m = recusa(luta.ordem, S, txt)
+                if m: ruins.append(f'{k}: `{txt}` recusada: {m[:90]}'); continue
+                quieto(luta.rodada, S); meus = [v for v in viu if v[0] == k]
+                if meus != [(k, 'Ana Lua', ['Ana Lua'], como, None)]: ruins.append(f'{k}: `{txt}` chegou assim: {meus}'); continue
+                if not nl.get('acao'):                      # sem ação: o golpe da ordem de antes sai no mesmo turno
+                    semacao += 1
+                    if f['estado'] == 'pe' and not any('Eu ' in l and 'Rui' in l for l in S['log']): ruins.append(f'{k}: não gasta ação, e o golpe não saiu')
+                if (S['ordens'].get('Eu') or {}).get('acao') != 'atacar': ruins.append(f'{k}: a ordem de antes não voltou: {S["ordens"].get("Eu")}')
+            S, f = cena()                                   # o que não se lê, não se aceita, e nada muda
+            for torta in (f'Eu: fazer {w} em ninguém', f'Eu: fazer {w} casa muitas') + ((f'Eu: fazer {w} xyz em Rui',) if not solta else ()):
+                if recusa(luta.ordem, S, torta) is None: ruins.append(f'{k}: passou `{torta}`')
+    S = None
+    return [('CU5 A ORDEM: `Nome: fazer PALAVRA [como] [em ALVO | casa N]` chega uma vez a quem a faz, com o alvo e a palavra; a que não gasta ação deixa sair o golpe da ordem de antes; a ordem torta se recusa',
+             f"{casos} ordens ({semacao} sem gastar ação); {len(ruins)} erradas{': ' + '; '.join(ruins[:6]) if ruins else ''}", not ruins)]
+
+
 # ---------- CL-TEXTO NENHUM TEXTO MORTO ----------
 # Os números que o NÚCLEO lê por todos (quem registra a função e passa pelo pode/gasta, luta_pode/luta_gasta os tem feitos): o limite, o descanso, o preço
-DO_NUCLEO = {'fora': set(unica.PAGOS) | {'usos', 'por', 'a_cada_dias', 'descanso_dias'}, 'luta': {'usos', 'por', 'uma_por_rodada', 'pv_abaixo', 'folego_custa', 'mana_custa', 'reacao', 'pv', 'cansaco', 'divida', 'acao'}}
+DO_NUCLEO = {'fora': set(unica.PAGOS) | {'usos', 'por', 'a_cada_dias', 'descanso_dias'}, 'luta': {'usos', 'por', 'uma_por_rodada', 'pv_abaixo', 'pv_abaixo_eu', 'folego_custa', 'mana_custa', 'reacao', 'pv', 'cansaco', 'divida', 'acao'}}
 MODULOS = ('unica', 'unica_luta', 'unica_oficio', 'unica_gente')
 
 
@@ -333,7 +373,7 @@ def falta():
     def confere(k, o, q, onde, fns, dom, nucleo):
         if not fns: out.append((dom, k, o['nome'], 'sem código' if onde != 'luta' or q == 'numeros' else 'o uso na luta sem código')); return
         lidos = set().union(*(_lidos(fn, mod) for fn in fns)) | nucleo
-        ks = {x for g in (o.get(q) or {}).values() for x, v in g.items() if v not in (0, None, False, [], {}, '')}
+        ks = {x for g in (o.get(q) or {}).values() for x, v in list(g.items()) + [y for e in (g.get('opcoes') or {}).values() for y in e.items()] if v not in (0, None, False, [], {}, '')}
         mortos = sorted(ks - lidos)
         if mortos: out.append((dom, k, o['nome'], f"número que ninguém lê{' (na luta)' if q == 'luta_numeros' else ''}: {', '.join(mortos)}"))
     for k, o in U.HABS.items():
@@ -362,7 +402,7 @@ def cl_texto(n):
              f"{tudo - len({(d, k) for d, k, _, _ in F})} de {tudo} feitas; faltam {len(F)}" + (': ' + ' · '.join(f"{d} {len(v)} ({', '.join(k for k, _ in v[:4])}{'...' if len(v) > 4 else ''})" for d, v in sorted(por.items(), key=lambda x: -len(x[1]))) + ' (a lista: `provas_unicas.py falta`)' if F else ''), not F)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CL-TEXTO', cl_texto))
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]
@@ -373,7 +413,7 @@ def main():
     if a and a[0] == 'falta':
         F = [x for x in falta() if len(a) < 2 or x[0] == a[1]]; print('\n'.join(f'{d} · {k} ({nm}): {q}' for d, k, nm, q in F) or 'nada falta'); return not F
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if x.isdigit()]; n = int(pos[0]) if pos else 300; so = op['so'].split(',') if op.get('so') else None
-    print(f'BANCO DAS HABILIDADES ÚNICAS (a etapa 310, a parte 10: CU1 a CU4, a CL-TEXTO) · N = {n}\n', flush=True); res = []
+    print(f'BANCO DAS HABILIDADES ÚNICAS (a etapa 310, a parte 10: CU1 a CU5, a CL-TEXTO) · N = {n}\n', flush=True); res = []
     for k, f in BANCO:
         if so and k not in so: continue
         for r in f(n): res.append(r); print(f"  {'passa' if r[2] else 'FALHA'}  {r[0]}: {r[1]}", flush=True)
