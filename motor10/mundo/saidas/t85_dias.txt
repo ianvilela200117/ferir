@@ -1,0 +1,163 @@
+$ ato.py comer
+Fenrir come (fome 0; 90 de prata)
+Dia 304, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 90 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#1 Fenrir, tirar madeira Comum no Brejo do Ferro: 11 e 3, +6 de Força = 20 contra 21: FALHA
+  Não rendeu nada.
+#2 Fenrir, tirar madeira Comum no Brejo do Ferro: 16 e 7, +6 de Força = 29 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 24 de madeira Comum.
+Dia 305, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 90 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 89 de prata)
+Dia 305, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 89 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 306, madrugada (0h))
+Dia 305, alvorada (4h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 87 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga até o Dia 306, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 305, manhã (8h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 87 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 86 de prata)
+Dia 305, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 86 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#3 Fenrir, tirar madeira Comum no Brejo do Ferro: 11 e 15, +6 de Força = 32 contra 21: PASSA
+  Tirou 2 de madeira Comum.
+#4 Fenrir, tirar madeira Comum no Brejo do Ferro: 5 e 11, +6 de Força = 22 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 28 de madeira Comum.
+Dia 306, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 86 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 85 de prata)
+Dia 306, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 85 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 307, madrugada (0h))
+Dia 306, alvorada (4h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 83 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga até o Dia 307, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 306, manhã (8h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 83 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 82 de prata)
+Dia 306, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 82 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#5 Fenrir, tirar madeira Comum no Brejo do Ferro: 6 e 14, +6 de Força = 26 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+#6 Fenrir, tirar madeira Comum no Brejo do Ferro: 8 e 9, +6 de Força = 23 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 32 de madeira Comum.
+Dia 307, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 82 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 81 de prata)
+Dia 307, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 81 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 308, madrugada (0h))
+Dia 307, alvorada (4h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 79 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga até o Dia 308, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 307, manhã (8h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 79 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 78 de prata)
+Dia 307, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 78 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#7 Fenrir, tirar madeira Comum no Brejo do Ferro: 8 e 10, +6 de Força = 24 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+#8 Fenrir, tirar madeira Comum no Brejo do Ferro: 14 e 12, +6 de Força = 32 contra 22: PASSA
+  Tirou 2 de madeira Comum.
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 36 de madeira Comum.
+Dia 308, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 78 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 77 de prata)
+Dia 308, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 77 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 309, madrugada (0h))
+Dia 308, alvorada (4h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 75 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga até o Dia 309, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 308, manhã (8h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 75 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 74 de prata)
+Dia 308, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 74 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#9 Fenrir, tirar madeira Comum no Brejo do Ferro: 17 e 13, +6 de Força = 36 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+#10 Fenrir, tirar madeira Comum no Brejo do Ferro: 15 e 2, +6 de Força = 23 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 40 de madeira Comum.
+Dia 309, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 74 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 73 de prata)
+Dia 309, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 73 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 310, madrugada (0h))
+Dia 309, alvorada (4h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 71 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga até o Dia 310, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 309, manhã (8h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 71 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 70 de prata)
+Dia 309, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 70 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#11 Fenrir, tirar madeira Comum no Brejo do Ferro: 2 e 6, +6 de Força = 14 contra 23: FALHA
+  Não rendeu nada.
+#12 Fenrir, tirar madeira Comum no Brejo do Ferro: 4 e 14, +6 de Força = 24 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+Fenrir volta (1 bloco) e chega em Ribeira da Névoa. Carrega: 2 de tocha, 1 de remédio, 10 de comida, 42 de madeira Comum.
+Dia 310, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 2) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 70 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 69 de prata)
+Dia 310, madrugada (0h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 4) · com forças (cansaço 6) · fôlego máximo −2 · 69 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (pagou 2 de prata pela cama, paga até o Dia 311, madrugada (0h))
+Dia 310, alvorada (4h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 1) · com forças (cansaço 3) · fôlego máximo −1 · 67 de prata
+
+$ ato.py dormir 1
+Fenrir dorme 1 bloco na cama (a cama já estava paga até o Dia 311, madrugada (0h)). PAROU: Fenrir acorda com o sono em dia
+Dia 310, manhã (8h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 0) · com forças (cansaço 0) · 67 de prata
+
+$ ato.py comer
+Fenrir come (fome 0; 66 de prata)
+Dia 310, manhã (8h) · inverno · PV 126/126 · sem fome (fome 0) · sem sono (sono 0) · com forças (cansaço 0) · 66 de prata
+
+$ caca.py coletar madeira:0 brejo_do_ferro blocos=2
+Fenrir sai para tirar madeira Comum no Brejo do Ferro: 1 bloco de ida, 2 de coleta, 1 de volta.
+#13 Fenrir, tirar madeira Comum no Brejo do Ferro: 1 e 16, +6 de Força = 23 contra 23: PASSA
+  Tirou 2 de madeira Comum.
+APARECE, E VIU VOCÊ: o javali.
+JAVALI · grau E (Comum): perigo de morte para quem está sozinho com peças Comuns · médio · está sozinho. O corpo: presa de categoria Comum; pelo Comum, que vale como couro. Traços: Investida: se correu 2 casas ou mais desde o último golpe, o golpe tem +8, rola os dados 3 vezes e derruba quem ferir. Sabe-se: vem de longe em linha reta e derruba; colado, sem espaço para correr, é só um porco bravo. Ferido, testa a coragem (+4) e pode fugir; encurralado, luta até o fim. A sua arma (Incomum) no pelo dele (Comum): o golpe vale o triplo. O golpe dele (Comum) na sua armadura (Incomum): vale um terço.
+ESCOLHA: `caca.py atacar` (a luta começa perto; ninguém é surpreendido) · `caca.py deixar` (fica onde está: ele pode investir, e aí a luta é a mesma) · `caca.py fugir` (larga a caçada; se ele vier atrás, Agilidade contra 25: se ele alcançar você, a luta começa colado e você perde o primeiro turno)
+Dia 310, entardecer (16h) · inverno · PV 126/126 · sem fome (fome 1) · sem sono (sono 2) · com forças (cansaço 3) · fôlego máximo −1 · 66 de prata
+

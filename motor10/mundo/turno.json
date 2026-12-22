@@ -1,28 +1,29 @@
 {
- "n": 85,
+ "n": 86,
  "aberto": {
-  "dia": 304,
-  "bloco": 2
+  "dia": 310,
+  "bloco": 4
  },
- "evento0": 23964,
+ "evento0": 24463,
  "dados": [],
  "lutas": [],
  "perguntas": [
   {
    "n": 1,
-   "texto": "A MATÉRIA RARA (o seu pedido). O martelo de Ferord (i0691, Incomum) só sobe a Raro no reforço. Aqui, com matéria Incomum (2 de metal e 1 de madeira, 54 de prata), sai Raro em 8%; com matéria Rara (2 de metal Raro e 1 de madeira Rara), em 52%. A Rara não se vende em loja: tira-se do ermo, e pede a mão de coleta Treinado (160 blocos; você tem 12; a Iniciante, aos 40, já abre o metal Incomum das Grutas). O metal Raro há nas Grutas do Vento, aqui do lado (coisa pouca); a madeira Rara, Rosareu diz que só no Bosque do Urso, longe, para os lados de Ermida Verde. 91 de prata.",
+   "texto": "O JAVALI (Dia 310, 16h, no Brejo do Ferro, sozinho; ele viu você). A sua arma no pelo dele vale o triplo; o golpe dele na sua malha, um terço. A investida: se ele correr 2 casas, +8, três dados e derruba. Ferido, pode fugir. PV 126/126.",
    "opcoes": {
-    "a": "coleta todo dia (2 blocos por dia): Iniciante em uns 14 dias, Treinado em uns 74; quase não entra prata (comida e cama, uns 4 por dia)",
-    "b": "segue o alternado (o 1b): Iniciante em uns 28 dias, Treinado em uns 148; uns 4 limpos a cada 2 dias",
-    "c": "tenta já o Raro com matéria Incomum comprada (8%, 54 de prata: uma tentativa) e segue o alternado"
+    "a": "ataca (a luta começa perto; ninguém é surpreendido)",
+    "b": "deixa (fica onde está: ele pode investir)",
+    "c": "foge (larga a coleta; se ele vier atrás, Agilidade contra 25)"
    }
   },
   {
    "n": 2,
-   "texto": "O MARTELO DA AURORA (a obra de Constança, do seu sangue): na feira de Ribeira se diz que ele vai ao próximo leilão da capital, posto por Drastum. Peça Lendária: o lance passa de milhares de prata.",
+   "texto": "A CRIPTA DOS MIRAVES (o que precisa, na mesa): a 1 bloco de Várzea da Névoa; mortos que se levantam (esqueletos em bando, que pedem impacto: o seu martelo serve); o guardião, um cavaleiro morto de montante e placa velha que, ferido, ergue os ossos da sala; tocha (você tem 2); sozinho, um bando de 4 esqueletos é perigo de morte. Coleta: 25 de 40 para Iniciante.",
    "opcoes": {
-    "a": "quer saber mais: quando é o leilão, quem dá lance, e por que Drastum o vende (pergunta na taverna e na feira, sem custo)",
-    "b": "deixa para depois"
+    "a": "primeiro a mão de Iniciante (uns 8 dias de coleta), depois Castro Real: pede gente para descer (Branca, Serafina, Danano: o pedido é dito antes, com a chance)",
+    "b": "vai já a Castro Real pedir gente, e a coleta fica para a volta",
+    "c": "vai sozinho, por Várzea, depois da Iniciante"
    }
   }
  ],
