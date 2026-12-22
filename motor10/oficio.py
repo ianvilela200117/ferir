@@ -979,8 +979,8 @@ def remata(E, oid, fecha=False):
     o = E['itens'].get('obras', {}).get(oid) or sys.exit(f'não há a obra "{oid}"')
     if o['blocos'] < o['pede']: sys.exit(f"a obra {oid} tem {o['blocos']} de {o['pede']} blocos: o teste só sai quando os blocos fecham")
     _vivo(E, o['quem'])
-    if o['tipo'] == 'leva': import alquimia; return alquimia.remata(E, o)          # a leva da alquimia e a gravação do encanto: quem remata é o módulo delas
-    if o['tipo'] == 'gravar': import encanto; return encanto.remata(E, o)
+    if o['tipo'] == 'leva': import alquimia; return alquimia.remata(E, o, fecha)          # a leva da alquimia e a gravação do encanto: quem remata é o módulo delas
+    if o['tipo'] == 'gravar': import encanto; return encanto.remata(E, o, fecha)
     return _remata_forja(E, o, fecha) if o['tipo'] == 'forjar' else _remata_ajuste(E, o)
 
 

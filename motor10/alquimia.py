@@ -20,6 +20,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 alquimia.py beber POCAO:CAT|ELIXIR [alvo=ID] [maldicao=MID]     bebe (ou dá de beber a quem está junto); o quebra-maldição escolhe a maldição
   python3 alquimia.py lamina [ARMA] [cat=K]                passa uma dose de veneno de lâmina na arma (a que está na mão, se não disser)
   python3 alquimia.py jornal N                             N blocos a serviço da botica do lugar (o salário da sua mão, até a jornada)
+  (só quem tem a única: `unica.py ver quem=ID`) fazer ... meio | sumo | mae | dono=QUEM [fio="de onde veio"] · lamina ARMA dono=QUEM · gota POCAO CATEGORIA · ferve OBRA (a que desandou) · unge ARMA
   python3 alquimia.py botica NIVEL|nada "como foi"         o Mestre registra a botica do lugar onde a pessoa está (0 a 4)
 POCAO: cura antídoto veneno mana guarda fúria vigília quebra-maldição remédio · CATEGORIA: Comum Incomum Raro Épico Único Lendário
 """
@@ -63,42 +64,50 @@ def _mat(d): return ', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in d.items
 
 
 # ---------- pedir e fazer ----------
-def pede(E, pid, pocao, cat):
+def pede(E, pid, pocao, cat, un=None):
     """o que a leva pede e a conta de hoje, sem abrir nada"""
     c = confere(pocao, cat); p = oficio._vivo(E, pid); mat = materia_leva(pocao, c); carga = p.get('carga', {}); v = oficio.banca(E, p['lugar'], 'alquimia')
-    rende = '1 remédio' if pocao == 'remédio' else tantos(W.DOSES, 'dose') if c <= M.POCAO_ATE else tantos(W.ELIXIRES, 'elixir', 'elixires')
+    import unica_oficio; A = unica_oficio.abre_teste(E, pid, un, dict(tipo='leva', pocao=pocao, cat=c, mat=dict(mat), pede=O.blocos(c))); mat = A['mat'] if A else mat      # (a etapa 310, a parte 10) as únicas ditas
+    q = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES, A) - sum(r.get('fica', 0) for r in (A['un'] if A else {}).values())
+    rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
     L = [f"leva de {nome_pocao(pocao, c)} · {tantos(O.blocos(c), 'bloco pesado', 'blocos pesados')} de botica · rende {rende}",
          'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f' · e um núcleo {T.CATS[c]}' if O.pede_nucleo(c) else '')]
     if v is None: L.append(f"{E['lugares'][p['lugar']]['nome']} não tem botica: a leva não abre.")
-    else: L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(oficio.conta(E, pid, c, 'alquimia'), pouco='sai uma abaixo' if c else 'sai aguada', banca='botica'))
+    else:
+        k = oficio.conta(E, pid, c, 'alquimia')
+        if A: k = unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k); k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra']); L.append('As únicas ditas: ' + A['diz'][2:] + (f" ({unica_oficio._mais(k['unica'])} no teste)" if k.get('unica') else '') + '.')
+        L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(k, pouco='sai uma abaixo' if c else 'sai aguada', banca='botica'))
     return '\n'.join(L)
 
 
-def fazer(E, pid, pocao, cat, blocos=None, nucleo=None):
+def fazer(E, pid, pocao, cat, blocos=None, nucleo=None, un=None):
     """abre a leva (a matéria sai da carga e entra nela) e trabalha `blocos` blocos (None: até fechar, ou até o corpo parar; 0: só abre)"""
     c = confere(pocao, cat); p = oficio._vivo(E, pid); lid = p['lugar']
     if oficio.banca(E, lid, 'alquimia') is None: sys.exit(f"{E['lugares'][lid]['nome']} não tem botica: a leva não abre")
-    mat = materia_leva(pocao, c); carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
+    mat = materia_leva(pocao, c); import unica_oficio; A = unica_oficio.abre_teste(E, pid, un, dict(tipo='leva', pocao=pocao, cat=c, mat=dict(mat), pede=O.blocos(c))); mat = A['mat'] if A else mat      # (a etapa 310, a parte 10) as únicas ditas
+    carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta matéria para a leva de {nome_pocao(pocao, c)}: {_mat(falta)} (a leva pede {_mat(mat)})")
     nid = oficio._nucleo(E, pid, c, nucleo) if O.pede_nucleo(c) else None
     if nucleo and not nid: sys.exit(f'uma leva {FEM[c]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     nome = f"a leva de {nome_pocao(pocao, c)}"
-    reg = dict(quem=pid, lugar=lid, tipo='leva', oficio='alquimia', pocao=pocao, cat=c, blocos=0, pede=O.blocos(c), materia=mat, nucleo=nid, nome=nome)
-    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + [['obra', 'abre', reg]]
+    reg = dict(quem=pid, lugar=lid, tipo='leva', oficio='alquimia', pocao=pocao, cat=c, blocos=0, pede=O.blocos(c), materia=mat, nucleo=nid, nome=nome, **(dict(un=A['un']) if A else {}))
+    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items()] + (A['ef'] if A else []) + [['obra', 'abre', reg]]
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou n{nome[1:]}"])
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre {nome}; entram {_mat(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else ''))
     oid = f"o{E['itens']['oseq']:04d}"
     R = oficio.continua(E, pid, oid, blocos)
-    R['texto'] = f"Obra {oid} aberta: {nome}. Entraram {_mat(mat)}" + (f" e o núcleo {nid}" if nid else '') + '.\n' + R['texto']
+    R['texto'] = f"Obra {oid} aberta: {nome}. Entraram {_mat(mat)}" + (f" e o núcleo {nid}" if nid else '') + (A['diz'] if A else '') + '.\n' + R['texto']
     return R
 
 
-def remata(E, o):
+def remata(E, o, fecha=False):
     """os blocos da leva fecharam: sai o teste final (dado de verdade, uma vez) e a obra fecha (oficio.remata chama isto)"""
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; c = o['cat']; pocao = o['pocao']; lid = o['lugar']; nid = o.get('nucleo'); L = E['itens']['itens']; dia = E['relogio']['dia']
     if nid and nid not in L: sys.exit(f'o núcleo da leva {oid} não está mais no Livro de Itens: a leva não fecha (largue-a com `larga`)')
     k = oficio.conta(E, pid, c, 'alquimia', lid); nuc = L[nid]['nome'] if nid else None
-    r = teste.rola(E, o.get('nome', 'a leva'), 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
+    import unica_oficio; unica_oficio.soma_dita(E, o, k)      # (a etapa 310, a parte 10) o que as únicas ditas somam
+    r = unica_oficio.rola_teste(E, o, k, lambda: teste.rola(E, o.get('nome', 'a leva'), 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {})), fecha)
+    if r is None: return dict(obra=oid, fim=None, item=None, rolagem=E['itens']['obras'][oid]['dados'], rubra=True, itens=[], texto=unica_oficio.mesa_falhou(E, E['itens']['obras'][oid]))      # desandou, e quem a fez ainda tem o que tentar
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem)
     sai = c if margem >= 0 else c - 1 if margem > -O.POR_POUCO else None
     fim = 'acertou' if margem >= 0 else 'abaixo' if sai is not None else 'perdeu'
@@ -107,7 +116,7 @@ def remata(E, o):
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
         elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)} (aguada)"
         else:
-            import unica_oficio; n = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES)      # (a etapa 310, a parte 10) as únicas
+            n = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES, o)      # (a etapa 310, a parte 10) as únicas
             if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}"
             else:
                 for _ in range(n):
@@ -129,11 +138,11 @@ def remata(E, o):
     if fim == 'acertou': txt = f"{p['nome']} acerta {o.get('nome', 'a leva')} ({conta_txt}): {rende}"
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
-    import unica_oficio; txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
+    txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
     gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
-    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else ''), oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também, com o ponto antes dela
+    out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']}{unica_oficio.diz_soma(k)})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else ''), oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também, com o ponto antes dela
     return dict(obra=oid, fim=fim, item=ids[0] if ids else None, itens=ids, rolagem=r, texto=out)
 
 
@@ -198,12 +207,13 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     if pocao == 'cura':
         import dons
         dc = dons.TD.DOSE_CERTA if dons.tem_vicio(p, 'dose_certa') else 0      # (fase 3) o vício da dose certa: quem dá (ou bebe) a poção de cura, +1
-        dado = d(8); bruto = int(T.cura(dado, cat, b.get('funda'))) + dc; teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado')); falta = estado.pv_max(b) - b['pv']
+        import unica_oficio; vb = unica_oficio.dose_boa(E, pid, chave, ef) if tipo == 'bem' else 1      # (a etapa 310, a parte 10) o meio da fervura: a dose que cura mais
+        dado = d(8); bruto = int(T.cura(dado, cat, b.get('funda')) * vb) + dc; teto = max(0, int(estado.pv_max(b) * T.CURA_TETO) - estado.hoje(E, b, 'curado')); falta = estado.pv_max(b) - b['pv']
         cura = max(0, min(bruto, teto, falta))
         if cura: ef += [['pessoa', q, 'pv', 'soma', cura], ['pessoa', q, 'marca.curado', 'poe', dict(dia=dia, n=estado.hoje(E, b, 'curado') + cura)]]
         fd = b.get('funda') or 0; lei = '' if fd == cat else f" (a ferida mais funda é {T.CATS[fd]}: a poção {FEM[cat] if cat <= M.POCAO_ATE else T.CATS[cat]} vale {'o triplo' if cat - fd == 1 else 'um terço' if cat - fd == -1 else f'3^{cat - fd}'.replace('-', '−')})"
         por_que = '' if cura == bruto else ' (o teto da cura de hoje: metade do PV máximo por dia, feitiço e poção somados)' if cura == teto else ' (o PV encheu)'
-        linhas.append(f"{quem_bebe} {nome}: 1d8 = {dado}, × 6 × 3^(poção − ferida){lei}{' + 1 (a dose certa)' if dc else ''} = {bruto}; cura {cura}{por_que}. PV {b['pv'] + cura}/{estado.pv_max(b)}")
+        linhas.append(f"{quem_bebe} {nome}: 1d8 = {dado}, × 6 × 3^(poção − ferida){lei}{f' × {unica_oficio._vezes(vb)} (o meio da fervura)' if vb != 1 else ''}{' + 1 (a dose certa)' if dc else ''} = {bruto}; cura {cura}{por_que}. PV {b['pv'] + cura}/{estado.pv_max(b)}")
     elif pocao == 'mana':
         import magia_mundo
         mais = W.MANA_POCAO * (cat + 1); m0, mx = magia_mundo.mana_vista(b); ef.append(['pessoa', q, 'mana', 'soma', mais])
@@ -224,7 +234,7 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     return dict(fim='bebeu', texto='\n'.join(linhas))
 
 
-def lamina(E, pid, arma=None, cat=None):
+def lamina(E, pid, arma=None, cat=None, dono=None):
     """passa uma dose de veneno de lâmina na arma (corte ou ponta): a primeira ferida que ela abrir na luta envenena; seca em um dia. Crime nas vilas."""
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
@@ -233,6 +243,12 @@ def lamina(E, pid, arma=None, cat=None):
     it = L.get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid or it.get('tipo') != 'arma': sys.exit(f"{it['nome']} não é uma arma de {p['nome']}")
     if T.FAMILIAS[it['familia']]['golpe'] not in ('corte', 'ponta'): sys.exit(f"{it['nome']} não tem fio nem ponta: o veneno não fica nela")
+    if dono:                                                # (a etapa 310, a parte 10) a dose que tem nome
+        import unica_oficio
+        if dono not in E['gente']: sys.exit(f'não há a pessoa "{dono}"')
+        v, ef = unica_oficio.dose_com_dono(E, pid, dono); quem = E['gente'][dono]['nome']
+        estado.aplica(E, 'beber', ef + [['item', iid, 'veneno', 'poe', dict(v, ate=estado.agora(E) + M.VENENO_DURA)]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} passa na lâmina de {it['nome']} o veneno que tem nome")
+        return f"{p['nome']} passa em {it['nome']} a dose que tem o nome de {quem}: na primeira ferida, para ele é veneno × {unica_oficio._vezes(v['vezes'])}; para outro, água. Seca em um dia."
     doses = sorted((M.le_materia(k)[1], k) for k, q in (p.get('carga') or {}).items() if q > 0 and M.le_materia(k)[0] == 'veneno' and estado.e_pocao(k))
     if cat is not None: doses = [x for x in doses if x[0] == cat_i(cat)]
     if not doses: sys.exit(f"{p['nome']} não leva veneno de lâmina" + (f" {FEM[cat_i(cat)]}" if cat is not None else ''))
@@ -286,7 +302,8 @@ def mesa(E):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    cmds = ('ver', 'pede', 'fazer', 'continua', 'larga', 'beber', 'lamina', 'jornal', 'botica')
+    import unica_oficio; ordens = unica_oficio.ORDENS['alquimia']      # (a etapa 310, a parte 10) as ordens das únicas da botica
+    cmds = ('ver', 'pede', 'fazer', 'continua', 'larga', 'beber', 'lamina', 'jornal', 'botica') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 alquimia.py {exemplo}`')
     if pos[0] in ('pede', 'fazer') and len(pos) < 3: falta('diga a poção e a categoria', f'{pos[0]} cura Comum')
@@ -296,12 +313,13 @@ def main(a=None):
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return
-    if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2])); return
-    if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']
+    if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2], unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))); return
+    if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))['texto']
+    elif pos[0] in ordens: out = unica_oficio.ordem(E, pid, 'alquimia', pos, op)
     elif pos[0] == 'continua': out = oficio.continua(E, pid, pos[1] if len(pos) > 1 else None, blocos=num('blocos'))['texto']
     elif pos[0] == 'larga': out = oficio.larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual leva largar', 'larga o0001'))['texto']
     elif pos[0] == 'beber': out = beber(E, pid, pos[1], alvo=op.get('alvo'), mid=op.get('maldicao'))['texto']
-    elif pos[0] == 'lamina': out = lamina(E, pid, pos[1] if len(pos) > 1 else None, cat=op.get('cat'))
+    elif pos[0] == 'lamina': out = lamina(E, pid, pos[1] if len(pos) > 1 else None, cat=op.get('cat'), dono=op.get('dono'))
     elif pos[0] == 'jornal': out = oficio.jornal(E, pid, int(pos[1]), oficio='alquimia')['texto']
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da botica, de 0 ({W.BOTICAS[0]}) a {len(W.BOTICAS) - 1} ({W.BOTICAS[-1]}), ou "nada"', 'botica 1 "como foi"')
