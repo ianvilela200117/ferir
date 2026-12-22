@@ -76,7 +76,7 @@ DOSES = 2                           # a leva do Comum ao Raro rende tantas doses
 ELIXIRES = 6                        # a leva do Épico para cima rende tantos elixires (itens do Livro, contados no mundo)
 AGUADA = 1                          # a leva Comum que falha por pouco sai aguada: rende tantas doses (a das outras categorias sai uma categoria abaixo)
 PREPAROS_ALQUIMIA = dict(receita=('pessoa', 'prep_alquimia'), ajudante=('pessoa', 'prep_ajudante'), fogo=('lugar', 'fogo'), vidraria=('lugar', 'vidraria'))     # +2 cada um, até +8 (o dom dentro)
-POVO_POCOES = ('cura', 'antídoto', 'vigília')       # as poções que a botica de um lugar faz para o povo (o mercado as produz até a categoria da botica)...
+POVO_POCOES = ('cura', 'antídoto', 'vigília', 'mana')      # (a de Mana, desde a etapa do Dia 310) as poções que a botica de um lugar faz para o povo (o mercado as produz até a categoria da botica)...
 SANTUARIO_POCOES = ('quebra-maldição',)             # ... e esta, só onde há também santuário (a água benta)
 BOTICA_FAZ = {0: -1, 1: 0, 2: 1, 3: 2, 4: 2}        # a botica do lugar faz para o povo poções até esta categoria (a panela, nenhuma; a de vila, só a Comum)
 
@@ -114,8 +114,51 @@ NOMES = {'míngua': 'a Míngua', 'chaga': 'a Chaga', 'azar': 'o Azar', 'insônia
 def preco_quebrar(cat): return 10 * M.PECA_VEZES ** cat      # o serviço do clérigo que quebra: um terço do preço de tabela da categoria (10, 60, 360, 2.160)
 
 # ---------- os serviços de pessoa a pessoa (evento "servico": a prata só muda de mão) ----------
-SERVICO = dict(ler=10, cura=3, bencao=5, tratar=2, agua=4, benzer=5, praga=10)      # o que cobra quem presta, por vez (ler: o rito; cura: o lance; bênção: por pessoa;
+SERVICO = dict(ler=10, cura=3, bencao=5, tratar=2, agua=4, benzer=5, praga=10, truque=1)      # o que cobra quem presta, por vez (ler: o rito; cura: o lance; bênção: por pessoa;
                                                                                      # tratar: mais o remédio; água benta: cada uma; benzer a arma; a praga, mais a dívida dela)
+
+# ---------- (a etapa do Dia 310) OS TRUQUES DA CASA (grau 0, 1 de Mana, só fora da luta, sem gastar bloco; um de cada por dia em quem recebe) ----------
+# Pedem só saber e ter a Mana: nem voto, nem laço, nem foco, nem mão. Aprendem-se em 3 blocos leves (ESTUDO[0]), com qualquer um que saiba, a preço de lição.
+TRUQUES = dict(
+    acender=dict(dura=M.BLOCOS_DIA, sono=-1, cansaco=-1),     # o fogo dura tantos blocos: cada bloco dormido no chão, ao pé dele, tira isto a mais (o chão passa a valer a cama; nunca mais que ela)
+    benzedura=dict(repouso=0.5),                              # a ferida leve ganha tantos dias de repouso (a grave não ouve reza)
+    conservar=dict(dura=M.BLOCOS_DIA),                        # a próxima refeição da própria carga, dentro de tantos blocos, não gasta a comida
+    remendar=dict(dur=2, ate=0),                              # a peça gasta (não a quebrada) ganha tanta durabilidade; só até esta categoria (0: a Comum)
+    aquietar=dict(fome=-1),                                   # só onde há gente e bicho de casa (um lugar com povo)
+)
+
+# ---------- (a etapa do Dia 310) O MUNDO MÁGICO: quanta gente sabe o quê (mare.py; as provas: provas_mare.py) ----------
+# As metas do pedido do jogador: 7 a 8 em 10 sabem um truque de grau 0 (de 70% a 85%); 1 em 5 sabe magia que serve na luta, um feitiço de grau 1 ou mais ou uma Arte (de 17% a 23%).
+TRUQUE_CHANCE = dict(gente=0.76, criança=0.35, rival=0.72, tradição=0.55)     # a chance de cada um saber um truque da casa (quem segue tradição já tem a luz, quase sempre)
+TRUQUE_DOIS = 0.20          # ... e a de saber dois
+TRUQUE_PAPEL = {            # o truque que o papel puxa: pesa TRUQUE_PUXA vezes os outros
+    'ferreiro': ('acender', 'remendar'), 'coureiro': ('remendar',), 'taverneiro': ('conservar', 'acender'), 'lavrador': ('aquietar', 'conservar'), 'lenhador': ('acender',),
+    'mineiro': ('remendar', 'acender'), 'pescador': ('conservar',), 'caçador': ('acender', 'conservar'), 'curandeiro': ('benzedura',), 'sacerdote': ('benzedura',), 'benzedeira': ('benzedura', 'aquietar'),
+    'mercador': ('conservar',), 'guarda': ('remendar', 'acender'), 'capitão': ('remendar',), 'druida': ('aquietar',), 'bruxa': ('aquietar', 'benzedura'), 'mago': ('acender',),
+    'ancião': ('benzedura', 'acender'), 'criança': ('aquietar',), 'aventureiro': ('acender', 'remendar'), 'encantador': ('remendar',), 'alquimista': ('conservar',)}
+TRUQUE_PUXA = 4
+MESA_MAGIA = dict(quem=8, feiticos=5, truque=8, mestre=8)      # (a etapa do Dia 310) o teto da MESA: quantas pessoas de magia com linha própria, quantos feitiços por linha, quantos nomes na linha dos truques, e quantos no SÓ O MESTRE
+LUZ_CHANCE = {2: 0.5}       # quem segue tradição com esta mão sabe a luz com esta chance; de Treinado para cima, sempre
+# A LISTA DE FEITIÇOS DE CADA UM (a semente e a pessoa; antes todo mago sabia os mesmos cinco): `base`: um destes, sempre (o que a tradição faz); o resto, sorteado entre os da
+# tradição que a mão alcança (tabelas_magia.MAO), tantos quantos LISTA_QUANTOS diz pela mão.
+LISTA_BASE = {'arcano': ('seta',), 'fé': ('cura',), 'verde': ('raízes', 'espinho'), 'pacto': ('mau-olhado', 'sangria')}
+LISTA_QUANTOS = {2: (2, 3), 4: (3, 5), 6: (4, 5), 8: (5, 6)}
+LISTA_APRENDIZ = 1          # o aprendiz de magia: tantos feitiços de grau 1 (e um truque)
+VOTO_DE = (('lâmina', 2), ('socorro', 2), ('pobreza', 1))     # o voto que a gente da fé fez, pelo peso; quem vive da luta, só os dois primeiros
+DIVIDA_GENTE = (1, 2)       # a dívida que a gente do pacto carrega
+ARTE_FRACAO = 0.12          # a fração dos rivais de arma, com a mão de Treinado ou mais, que sabe uma Arte (a magia do guerreiro), se o catálogo de habilidades a tiver
+ARTE_MAO = {'pequena': 4, 'grande': 6}      # a mão de arma que cada porte de Arte pede de quem a traz da vida
+CURANDEIRO_MAGO = 0.5       # o curandeiro da aldeia e do posto: metade tem a fé ou o verde
+# AS POÇÕES DO LUGAR SEM BOTICA (a aldeia e o posto): a curandeira faz a cura Comum e o antídoto na panela, devagar (a produção é o que o povo gasta), e guarda umas poucas
+PANELA_FAZ = ('cura', 'antídoto')
+PANELA_TEM = {'cura': (2, 4), 'antídoto': (1, 1)}
+PANELA_SOBRA = 1.25         # quanto a curandeira faz de poção, vezes o que o povo do lugar gasta: a prateleira pequena não fica vazia mês inteiro (com 1, um dia em sete não havia cura na aldeia)
+# A MARÉ: a noite em que a Mana subiu nas pedras (o fato que põe o mundo mágico no save que já existe)
+DECIDE = ('raio', 'bola-de-fogo', 'lança-de-fogo', 'castigo', 'praga', 'chamar', 'nó', 'sangria', 'espinho', 'seta', 'raízes', 'medo', 'prender', 'mau-olhado')     # o feitiço que a notícia do rival diz quando a magia decidiu: o primeiro destes que ele sabe
+MARE_REPETE = 3             # a classe Comum ou Incomum com mais gente viva do que isto: na Maré, o que passa (e o personagem não conhece) acorda com outra
+MARCO_MARE = 'entrada/mare'
+MARE_NOTICIA = dict(peso=3, texto='na Noite da Maré a Mana subiu nas pedras: quem tinha jeito acordou sabendo um truque, e as boticas aprenderam a cura')
+MARE_LEMBRA = 'a Noite da Maré: a pedra da soleira acendeu, e acordei sabendo {o_que}'
 
 # ---------- (a parte 2, fase 5b) O GRAU 5 NO MUNDO (o desenho: projeto/etapa_magia5/DESENHO.md, 4.3, 4.4 e 8; a regra: o capítulo 36) ----------
 # A PORTA: a mão Lendária na tradição (tabelas_magia.MAO[5]) e o FEITO DE TRADIÇÃO (marca.feito5_TRADICAO, que o Mestre põe: o feito que vira notícia, com a tradição, diante de

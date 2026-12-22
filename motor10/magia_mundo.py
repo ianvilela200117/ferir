@@ -13,6 +13,9 @@
     A maldição do passo 4 não deixa a Mana voltar.
   LANÇAR FORA DA LUTA: a cura (1d8 × 6 × 3^(categoria do foco − ferida mais funda), dentro do teto do dia), a bênção antes da luta, a seiva (dobra a cura da noite).
     (A conferência do Dia 59) Quem jurou o Sangue no Feitiço não paga Mana nem precisa dela: abre a ferida leve no braço, e a cura sai com 2d8. Os ritos seguem pedindo Mana.
+    (A etapa do Dia 310) OS TRUQUES DA CASA (grau 0, 1 de Mana, sem gastar bloco, sem voto, laço, foco nem mão; um de cada por dia em quem recebe; 1 de prata pelo serviço):
+    acender (o fogo que pega: dormir no chão descansa como a cama, até um dia), benzedura (meio dia de repouso na ferida leve), conservar (a próxima refeição da carga não a
+    gasta), remendar (2 de durabilidade na peça Comum gasta) e aquietar (o bicho de casa dá o leite ou o ovo: tira 1 de fome). Quase todo mundo sabe um, e ensina.
   OS RITOS (1 bloco leve cada): a prece; LER (a maldição, o dom ou a peça: quem sabe "ler", ou a fé de Treinado); quebrar a maldição (maldicao.py rito); a PRAGA
     (a bruxa, pelo toque: Conjuração contra a Firmeza); a água benta e a bênção da arma (no santuário). TRATAR a ferida (o ofício cura: 1 bloco e 1 remédio, um por
     dia: soma um dia de repouso às feridas). O SERVIÇO de pessoa a pessoa: o PERSONAGEM paga a quem presta (a prata muda de mão); a gente do mundo não procura serviço
@@ -30,6 +33,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py paga N pv|divida                   a bruxa paga a Mana acima da metade (2% do PV máximo por ponto, ou 1 de dívida a cada 4)
   python3 magia_mundo.py divida N pv|osso|erva              a bruxa paga a dívida (rito de 1 bloco): em PV, ou queimando matéria da categoria do foco
   python3 magia_mundo.py lancar cura|bênção|seiva [alvo=ID] [paga=N]     lança fora da luta (o personagem ajudado paga a quem lança o preço da tabela, ou o combinado: paga=N)
+  python3 magia_mundo.py lancar acender|benzedura|conservar|aquietar [alvo=ID] [paga=N] · lancar remendar alvo=ITEM [paga=N]     o truque da casa (quem=ID: outro o faz)
   python3 magia_mundo.py ler maldicao|dom|peca [ALVO|ITEM] [paga=N]       o rito de ler (1 bloco); o mesmo preço nos serviços (só o personagem paga; para os outros sai de graça)
   python3 magia_mundo.py praga ALVO [tipo=míngua] ["Nome"]  a bruxa roga uma praga pelo toque (rito de 1 bloco; a dívida sobe a categoria mais 1)
   python3 magia_mundo.py agua N                             o clérigo benze N de água (num santuário; cada uma: 1 de erva Comum e 2 de Mana)
@@ -38,7 +42,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py jornal N                           N blocos a serviço do santuário (o salário da mão de fé, até a jornada)
   python3 magia_mundo.py compra BEM N de=QUEM [preco=P]     compra de pessoa a pessoa o que alguém leva (o veneno de lâmina, que a loja não negocia: é crime)
   python3 magia_mundo.py santuario NIVEL|nada "como foi"    o Mestre registra o santuário do lugar (0 a 4)
-FEITICO: luz · arcano: seta prender escudo lança-de-fogo bola-de-fogo raio · fé: cura bênção amparo castigo guarda quebrar-maldição
+FEITICO: de todos: luz acender benzedura conservar remendar aquietar · arcano: seta prender escudo lança-de-fogo bola-de-fogo raio · fé: cura bênção amparo castigo guarda quebrar-maldição
          · verde: raízes espinho névoa afugentar seiva chamar · pacto: mau-olhado medo sangria ler nó praga
 """
 import math, secrets, sys
@@ -348,6 +352,12 @@ def bloco(E, pid, esforco, dorme):
         dia = E['relogio']['dia']; curou = mk.get('curou', 0) if mk.get('curou_dia') == dia else 0
         if p['corpo']['fome'] < M.LIMIARES['fome'][0] and curou < M.CURA_DIA and p['pv'] < estado.pv_max(p) and corpo.passo_maldicao(p) < M.MALDICAO_SEM_NOITE:
             ef.append(['pessoa', pid, 'pv', 'soma', max(1, int(estado.pv_max(p) * M.CURA_BLOCO)) * (W.SEIVA - 1)])
+    fg = mk.get('fogo')
+    if dorme == 'chao' and isinstance(fg, int) and not isinstance(fg, bool) and fg > t:      # (a etapa do Dia 310) o fogo aceso: o chão descansa como a cama (nunca mais que ela)
+        N = W.TRUQUES['acender']; import tabelas_atributos as TA
+        sab = TA.sono(__import__('atributos').le(E, p, 'Sabedoria')) if estado.doze(E) else 0
+        if p.get('dom_raro') != 'sono_lebre' and M.SONO_CHAO + N['sono'] >= M.SONO_CAMA: ef.append(['pessoa', pid, 'sono', 'soma', N['sono']])
+        if M.SONO_CHAO - sab + N['cansaco'] >= M.CANSACO_CAMA: ef.append(['pessoa', pid, 'cansaco', 'soma', N['cansaco']])
     if p.get('mana') is None or corpo.passo_maldicao(p) >= M.MALDICAO_SEM_SARAR: return ef      # a Mana que não está escrita é a cheia; a maldição do passo 4 não a deixa voltar
     q = _volta(p, estado.mana_max(p), estado.mana(p), esforco, dorme, E['lugares'].get(estado.onde(E, pid), {}).get('tipo'))
     if q > 0: ef.append(['pessoa', pid, 'mana', 'soma', q])
@@ -448,6 +458,7 @@ def lancar(E, pid, f, alvo=None, paga_=None):
     muda número (a luz, o amparo, os de ataque) é recusado antes de gastar."""
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}"')
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + dict(quebrar='maldicao.py rito ALVO quem=ID').get(f.split('-')[0], f'magia_mundo.py {f} ...') + '`')
+    if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_)
     if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
     p = lancador(E, pid, f, fora_ok=True); q = _junto(E, pid, alvo); b = E['gente'][q]; t = trad_de(p, f); dia = E['relogio']['dia']; custo = T.FEITICOS[f]['mana']
     import dons, tabelas_dons as TD
@@ -473,6 +484,59 @@ def lancar(E, pid, f, alvo=None, paga_=None):
         txt = f"{p['nome']} dá seiva a {b['nome']}: a cura dos próximos blocos dormidos (até um dia) vale em dobro"
     estado.aplica(E, 'servico' if preco else 'lancar', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{p['nome']} lança {_nf(f)}{para}" + (f" (por {preco} de prata)" if preco else ''))
     return txt + (f". {p['nome']} paga com o sangue do braço (a Jura do Sangue no Feitiço: uma ferida leve, sem Mana)" if sangue else f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}") + (f". {b['nome']} pagou {preco} de prata" if preco else '') + sobe(E, pid, t)
+
+
+def racao(E, pid):
+    """(a etapa do Dia 310) quanto da comida da carga uma refeição gasta: 1; nada se a comida foi conservada (o truque, até um dia). Devolve (quanto, efeitos que gastam o truque)"""
+    c = (E['gente'][pid].get('marca') or {}).get('conserva')
+    return (0, [['pessoa', pid, 'marca.conserva', 'poe', None]]) if isinstance(c, int) and not isinstance(c, bool) and c >= estado.agora(E) else (1, [])
+
+
+def truque(E, pid, f, alvo=None, paga_=None):
+    """O TRUQUE DA CASA (a etapa do Dia 310): grau 0, 1 de Mana, sem gastar bloco. Pede só saber e ter a Mana: nem voto, nem laço, nem foco, nem mão, e não conta como treino.
+    Um de cada por dia em quem recebe (o remendar, um por dia de quem o faz). O personagem paga 1 de prata a quem o ajuda, ou o combinado. Recusa antes de gastar."""
+    p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
+    estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]; dia = E['relogio']['dia']; t = estado.agora(E); N = W.TRUQUES[f]; custo = T.FEITICOS[f]['mana']
+    if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
+    if estado.mana(p) < custo: sys.exit(f"{_nf(f).capitalize()} custa {custo} de Mana; {p['nome']} tem {diz_mana(p)}")
+    it = None
+    if f == 'remendar':
+        it = E['itens']['itens'].get(alvo) or sys.exit('diga a peça: `magia_mundo.py lancar remendar alvo=ITEM` (o id dela)')
+        if not it.get('dono') or it.get('tipo') == 'nucleo': sys.exit(f"{it['nome']} não é peça em uso de ninguém daqui")
+        q = _junto(E, pid, it['dono'])
+        if it['cat'] > N['ate']: sys.exit(f"{it['nome']} é {T.CATS[it['cat']]}: o remendo só pega na peça {T.CATS[N['ate']]} (a oficina conserta)")
+        if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: o remendo não a refaz (a oficina, sim)")
+        if it['dur'][0] >= it['dur'][1]: sys.exit(f"{it['nome']} está inteira: não há o que remendar")
+        conta = pid                                         # o remendo é um por dia de quem o faz
+    else: q = conta = _junto(E, pid, alvo)
+    b = E['gente'][q]; feitos = (E['gente'][conta].get('marca') or {}).get('truques'); feitos = dict(feitos) if isinstance(feitos, dict) else {}
+    if feitos.get(f) == dia: sys.exit(f"{E['gente'][conta]['nome']} já {'fez' if f == 'remendar' else 'teve'} {_nf(f)} hoje: um por dia")
+    preco = preco_servico(E, q, pid, W.SERVICO['truque'], paga_); ef = []
+    if f == 'acender':
+        ate = t + N['dura']; ef.append(['pessoa', q, 'marca.fogo', 'poe', ate]); txt = f"{p['nome']} acende o fogo com a mão" + ('' if q == pid else f" para {b['nome']}") + ': até amanhã a esta hora, dormir no chão ao pé dele descansa como a cama'
+        junto = [k for k, x in E['gente'].items() if k != q and isinstance(x, dict) and x.get('estado') == 'vivo' and estado.fora(E, k) and estado.fora(E, k) == estado.fora(E, q)]
+        ef += [['pessoa', k, 'marca.fogo', 'poe', ate] for k in junto]      # na saída ao ermo, o fogo é de todos os que estão nela
+    elif f == 'benzedura':
+        if not b['feridas']: sys.exit(f"{b['nome']} não tem ferida aberta")
+        if any(x['grave'] for x in b['feridas']): sys.exit(f"{b['nome']} tem ferida grave: a reza não chega lá (trate: `magia_mundo.py tratar`)")
+        if corpo.passo_maldicao(b) >= M.MALDICAO_SEM_SARAR: sys.exit(f"a maldição não deixa a ferida de {b['nome']} fechar")
+        ef += corpo._repouso(b, q, N['repouso']); n = sum(1 for x in ef if x[0] == 'ferida' and x[2] == 'sara')
+        txt = f"{p['nome']} benze a ferida de {b['nome']}: meio dia de repouso a mais" + (f"; {tantos(n, 'ferida sara', 'feridas saram')}" if n else '')
+    elif f == 'conservar':
+        if (b.get('carga') or {}).get('comida', 0) < 1: sys.exit(f"{b['nome']} não leva comida: não há o que conservar")
+        ef.append(['pessoa', q, 'marca.conserva', 'poe', t + N['dura']]); txt = f"{p['nome']} conserva a comida de {b['nome']}: a próxima refeição da carga, até amanhã a esta hora, não gasta nada dela"
+    elif f == 'remendar':
+        n = min(N['dur'], it['dur'][1] - it['dur'][0]); ef.append(['item', alvo, 'dur', 'soma', n]); txt = f"{p['nome']} remenda {it['nome']}: +{n} de durabilidade ({it['dur'][0] + n}/{it['dur'][1]})"
+    else:                                                   # aquietar
+        l = E['lugares'].get(estado.onde(E, q)) or {}
+        if estado.fora(E, q) or not l.get('pop'): sys.exit('o bicho de casa só há onde há gente: aqui não vem nenhum (o bicho do ermo não ouve este truque)')
+        if b['corpo']['fome'] <= 0: sys.exit(f"{b['nome']} não tem fome: a Mana fica")
+        ef.append(['pessoa', q, 'fome', 'soma', N['fome']]); txt = f"{p['nome']} chama o bicho de casa, que vem à mão e dá o leite ou o ovo: a fome de {b['nome']} cai para {max(0, b['corpo']['fome'] + N['fome'])}"
+    feitos[f] = dia
+    ef = [['pessoa', pid, 'mana', 'soma', -custo], ['pessoa', conta, 'marca.truques', 'poe', feitos]] + _paga(E, q, pid, preco) + ef
+    estado.aplica(E, 'servico' if preco else 'lancar', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{p['nome']} faz o truque de {_nf(f)}" + ('' if q == pid else f" para {b['nome']}") + (f" (por {preco} de prata)" if preco else ''))
+    return txt + f". Mana de {p['nome']}: {diz_mana(E['gente'][pid])}." + (f" {b['nome']} pagou {preco} de prata." if preco else '')
 
 
 # ---------- os ritos ----------
@@ -755,27 +819,41 @@ def mesa(E):
     """a magia daqui: quem sabe feitiço e ensina (e por quanto), o santuário, os serviços de pessoa a pessoa"""
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or estado.fora(E, pid): return []
-    lid = p['lugar']; l = E['lugares'][lid]; L = []
-    for k, q in E['gente'].items():
-        if k == pid or q.get('estado') != 'vivo' or q['lugar'] != lid or estado.fora(E, k) or not q.get('feiticos'): continue
-        L.append(f"- {q['nome']} sabe {', '.join(_nf(f) for f in q['feiticos'])}: ensina a {M.SALARIO[q.get('grau_oficio', 'diarista')]} de prata por bloco, até {M.JORNADA} blocos por dia"
-                 + (" · lê maldição, dom e peça" if not pode_ler(E, q) else '') + (" · quebra maldição (rito)" if 'quebrar-maldição' in q['feiticos'] else '') + (" · cura" if 'cura' in q['feiticos'] else ''))
-        if (q.get('maestria') or {}).get('cura', 0) >= W.TRATAR_MAO[0]: L[-1] += ' · trata ferida'
-    for k, q in E['gente'].items():
-        if k != pid and q.get('estado') == 'vivo' and q['lugar'] == lid and not q.get('feiticos') and (q.get('maestria') or {}).get('cura', 0) >= W.TRATAR_MAO[0]:
-            L.append(f"- {q['nome']} trata ferida ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia)")
+    lid = p['lugar']; l = E['lugares'][lid]; L = []; aqui = [(k, q) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q['lugar'] == lid and not estado.fora(E, k)]
+    trata = lambda q: (q.get('maestria') or {}).get('cura', 0) >= W.TRATAR_MAO[0]; luta = lambda q: [f for f in q.get('feiticos') or [] if T.FEITICOS[f]['grau'] >= 1 or f not in T.TRUQUES]
+    quem = sorted(((k, q) for k, q in aqui if luta(q)), key=lambda kq: -len(luta(kq[1])))      # quem mais sabe, primeiro (a ordem de quem empata é a de sempre)
+    for k, q in quem[:W.MESA_MAGIA['quem']]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
+        fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = W.MESA_MAGIA['feiticos']
+        L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + f" · ensina a {M.SALARIO[q.get('grau_oficio', 'diarista')]} de prata por bloco"
+                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs else '') + (' · trata ferida' if trata(q) else ''))
+    if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabem magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
+    so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]
+    if so:
+        n = W.MESA_MAGIA['truque']
+        L.append(f"- um truque da casa ({W.SERVICO['truque']} de prata a vez; quem sabe ensina em {W.ESTUDO[0]} blocos, ao salário dele): " + ', '.join(f"{a} ({' e '.join(_nf(f) for f in fs)})" for a, fs in so[:n]) + (f' e mais {len(so) - n}' if len(so) > n else ''))
+    ts = [q['nome'] for k, q in aqui if not luta(q) and trata(q)]
+    if ts: L.append(f"- {', '.join(ts)}: trata ferida ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia)")
     if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")
     if not L: return []
     return ['## A magia daqui', f"Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz pela gente do mundo sai sem cobrança): ler {W.SERVICO['ler']} · cura {W.SERVICO['cura']} o lance · bênção {W.SERVICO['bencao']} por pessoa · "
-            f"tratar {W.SERVICO['tratar']} e o remédio · benzer a arma {W.SERVICO['benzer']} · o rito de quebrar: {', '.join(f'{FEM[c]} {W.preco_quebrar(c)}' for c in range(3))} de prata"] + L
+            f"tratar {W.SERVICO['tratar']} e o remédio · benzer a arma {W.SERVICO['benzer']} · o rito de quebrar: {', '.join(f'{FEM[c]} {W.preco_quebrar(c)}' for c in range(3))} de prata. Quem ensina dá até {M.JORNADA} blocos por dia"] + L
 
 
 def so_mestre(E):
-    """quem lança, no lugar do personagem: a Mana, a tradição, o que sabe (tudo)"""
+    """quem lança, no lugar do personagem: a Mana, a tradição, o que sabe (tudo). (A etapa do Dia 310) Com gente de truque em toda casa: a linha inteira só de quem tem a Mana mexida, ou é o
+    personagem, ou estuda; os outros de magia de luta, só o nome e a Mana, numa linha (quem só tem truque já está na mesa: não há o que esconder)"""
     pid = estado.eu(E)
     if not pid: return []
-    aqui = estado.onde(E, pid)
-    return [f"magia de {diz(E, k, mestre=True)}" for k, q in E['gente'].items() if isinstance(q, dict) and q.get('estado') == 'vivo' and (k == pid or estado.onde(E, k) == aqui) and diz(E, k)]
+    aqui = estado.onde(E, pid); L = []; curtos = []
+    for k, q in E['gente'].items():
+        if not isinstance(q, dict) or q.get('estado') != 'vivo' or not (k == pid or estado.onde(E, k) == aqui): continue
+        x = diz(E, k, mestre=True)
+        if not x: continue
+        a, b = mana_vista(q); cheia = a >= b and not (q.get('marca') or {}).get('estudo') and not q.get('maldicoes')
+        if k == pid or not cheia: L.append(f"magia de {x}")
+        elif q.get('tradicao') and any(T.FEITICOS[f]['grau'] >= 1 for f in q.get('feiticos') or []): curtos.append(f"{q['nome']} ({q['tradicao']}, mão {mao(q, q['tradicao'])}, Mana {b})")
+    n = W.MESA_MAGIA['mestre']
+    return L + ([f"magia de quem está aqui, de Mana cheia (`magia_mundo.py ver PID`): {', '.join(curtos[:n])}" + (f' e mais {len(curtos) - n}' if len(curtos) > n else '')] if curtos else [])
 
 
 # ---------- a linha de comando ----------

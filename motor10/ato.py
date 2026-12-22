@@ -138,7 +138,8 @@ def comer(E, pid, da_carga=False):
     if p['corpo']['fome'] <= 0: sys.exit(f"{p['nome']} não tem fome (fome 0): a refeição não mudaria nada. Nada foi cobrado.")
     if da_carga or f:
         if p.get('carga', {}).get('comida', 0) < 1: sys.exit(f"{p['nome']} não carrega comida" + (f" (e {estado.em(E, f)} não há quem sirva)" if f else ' (a refeição do lugar: `ato.py comer`)'))
-        estado.aplica(E, 'comer', [['pessoa', pid, 'carga.comida', 'soma', -1], ['pessoa', pid, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} come da própria carga")
+        import magia_mundo; rc, gasta = magia_mundo.racao(E, pid)      # (a etapa do Dia 310) a comida conservada não se gasta nesta refeição
+        estado.aplica(E, 'comer', ([['pessoa', pid, 'carga.comida', 'soma', -rc]] if rc else gasta) + [['pessoa', pid, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} come da própria carga")
         q = E['gente'][pid]; sobra = q.get('carga', {}).get('comida', 0)
         return f"{p['nome']} come da própria carga (fome {q['corpo']['fome']}; {'resta' if sobra == 1 else 'restam'} {sobra:g} de comida)"
     l = E['lugares'][p['lugar']]

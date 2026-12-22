@@ -79,9 +79,9 @@ CONSUMO_CAT = 6                                                                 
 CONSUMO_ESTACAO = {'lenha': [1, 0.75, 1, 1.5]}  # o consumo que muda com a estação (primavera, verão, outono, inverno): no inverno queima-se metade a mais de lenha
 
 
-CONSUMO_POCAO = {'cura': 0.0005, 'antídoto': 0.00017, 'vigília': 0.0001, 'quebra-maldição': 0.0001}     # o povo gasta pouco (a poção Comum; dividida por CONSUMO_CAT a cada categoria):
+CONSUMO_POCAO = {'cura': 0.0005, 'antídoto': 0.00017, 'vigília': 0.0001, 'quebra-maldição': 0.0001, 'mana': 0.00017}     # o povo gasta pouco (a poção Comum; dividida por CONSUMO_CAT a cada categoria):
                                                                                                         # a vila de 400 quer 6 de cura, 2 de antídoto, 1 de vigília e 1 de quebra-maldição Comuns, e 1 de cura Incomum.
-                                                                                                        # As outras (Mana, guarda, fúria) o povo não gasta: o alvo é o mínimo
+                                                                                                        # As outras (guarda, fúria) o povo não gasta: o alvo é o mínimo. (A etapa do Dia 310) a de Mana, agora sim: 2 na vila
 CONSUMO_MAGIA = {'água benta': 0.0005}          # a água benta que o povo gasta (a vila de 400 quer 6)
 CONSUMO_MASMORRA = {'tocha': 0.01}              # a tocha que o povo gasta (etapa 4b; chute do projeto A): a vila de 400 queima 4 por dia e quer 120 no estoque
 

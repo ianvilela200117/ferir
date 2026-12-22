@@ -479,13 +479,22 @@ def _palavra(nome): return re.sub(r'^(o|a|os|as)\s+', '', nome.strip().lower()).
 PALAVRAS_NUCLEO = {_palavra(c['nome']) for c in NUCLEO.values()}
 
 # ---------- A GENTE COM CLASSE (8.9) ----------
-GENTE = dict(incomum=0.5, rara=0.25, epica=0.5, lenda_epica=0.5, rara_veterano=0.5)      # (LEITURA da construção, pela CL9: a Rara a 1 em 4 dos que têm as duas mãos; o veterano, Rara a 1 em 2 (a outra metade, Incomum); a Lenda, Épica a 1 em 2, a outra metade Rara)          # Comum a quem tem a mão de Iniciante no caminho do papel; Incomum à metade dos que têm a chave; Rara a 1 em 3; Épica a 1 em 2
+# (a etapa do Dia 310) A CHANCE de cada raridade, da mais alta à Comum, para quem tem mão que sirva (a que não serve passa à de baixo); quem não tem a mão de Iniciante no caminho, nenhuma.
+# As faixas da CL9 mudaram com o pedido do jogador ("muitas classes diferentes"): sem classe 15 a 30%, Comum 40 a 60, Incomum 15 a 28, Rara 4 a 12, Épica 0,5 a 3.
+GENTE_RARIDADES = ('Épica', 'Rara', 'Incomum', 'Comum')
+GENTE = {'gente':    {'Épica': 0.30, 'Rara': 0.70, 'Incomum': 0.70, 'Comum': 1.0},
+         'novato':   {'Incomum': 0.25, 'Comum': 1.0},
+         'oficial':  {'Rara': 0.70, 'Incomum': 0.70, 'Comum': 1.0},
+         'veterano': {'Épica': 0.15, 'Rara': 0.60, 'Incomum': 1.0, 'Comum': 1.0},
+         'Lenda':    {'Épica': 0.50, 'Rara': 1.0, 'Incomum': 1.0, 'Comum': 1.0}}
+GENTE_PESO = (4, 1, 1)      # o peso da classe do caminho do papel; o da classe do segundo caminho em que a pessoa tem mão (a taverneira que é Pelejadora); e o da que serve a
+                            # qualquer arma (a do Guarda-Linha: com o peso cheio, um em cada dez saía com ela)
+GENTE_ESPALHA = 4           # a classe que N pessoas vivas já têm pesa dividida por (1 + N) elevado a isto (com 2, um mundo em sete ficava com menos de 60 nomes de classe)
 PAPEL_CAMINHO = {'ferreiro': 'forja', 'coureiro': 'couro', 'caçador': 'caça', 'lenhador': 'coleta', 'mineiro': 'coleta', 'lavrador': 'coleta', 'pescador': 'coleta',
                  'curandeiro': 'cura', 'sacerdote': 'fé', 'mago': 'arcano', 'bruxa': 'pacto', 'druida': 'verde', 'ladino': 'manha', 'mercador': 'comércio',
                  'mestre de guilda': 'comércio', 'guarda': 'arma', 'capitão': 'arma', 'senhor': 'arma', 'nobre': 'arma', 'aventureiro': 'arma', 'barqueiro': 'comércio',
-                 'taverneiro': 'comércio', 'escriba': 'encanto', 'bardo': 'comércio', 'aprendiz': None, 'ancião': None, 'criança': None}
-RIVAL_EPICA = 0.25          # o veterano: Rara (um em quatro, Épica); a Lenda: Épica (e o primeiro do ranking, a Lâmina-Mor)
-RIVAL_EPICA_NIVEL = 100     # (LEITURA da construção, pela CL9) o um em quatro Épico só entre os veteranos de nível 100 ou mais (os que já roçam a Lenda)
+                 'taverneiro': 'comércio', 'escriba': 'encanto', 'bardo': 'comércio', 'aprendiz': None, 'ancião': None, 'criança': None,
+                 'alquimista': 'alquimia', 'encantador': 'encanto', 'benzedeira': None}      # (a etapa do Dia 310) a benzedeira, pela tradição dela (a fé ou o verde)
 SEGUNDA_MAO = 4             # o veterano e a Lenda ganham uma segunda mão de Treinado pela semente (para a Rara e a Épica do rival terem chave)
 MESTRE_CAPITAL = ('temperador', 'mestre_molde')           # o mestre ferreiro da capital (forja 6) nasce Temperador ou Mestre de Molde, meio a meio
 
@@ -539,6 +548,7 @@ def raridade(chave):
 
 def existe(chave):
     p = str(chave).split(':')
+    if p[0] in ('C', 'I') and len(p) == 3: return p[1] in VARIANTES[p[0]] and p[2] in {str(k) for k in VARIANTES[p[0]][p[1]]}      # (a etapa do Dia 310) a variante do molde
     if p[0] in ('C', 'I') and (len(p) != 2 or p[1] not in (MOLDE_COMUM if p[0] == 'C' else MOLDE_INCOMUM)): return False
     return raridade(chave) is not None
 def nivel(chave): return NIVEL.get(raridade(chave), -1)
@@ -647,6 +657,41 @@ def ficha_molde_incomum(c):
                 fardo=None, campo='d', fam=tuple(sorted(fam, key=FAMILIAS.index)), par=None, teto={}, secreta=False, torto=None, gerada='molde_incomum')
 
 
+# ---------- (a etapa do Dia 310) AS VARIANTES: "muitas classes diferentes" (o pedido do jogador) ----------
+# O molde dava UMA Comum e UMA Incomum por caminho, e a vila inteira saía Guarda-Linha e Tropeiro. A VARIANTE usa os outros agentes do caminho (RAIZES, os nomes já escritos à mão):
+# a chave é 'C:caminho:N' ou 'I:caminho:N' (N, o agente), função pura da tabela. Cada uma leva OUTRA habilidade da lista da mãe (a ordem gira com N), as passivas do caminho e a
+# fraqueza dele: a mesma régua do molde, nenhum número novo. O trabalho visto pede o DOBRO do da classe base (o personagem vê a base primeiro; a variante é a outra porta).
+VARIANTES = {
+    'C': {c: (2,) if c in MOLDE_COMUM else (0, 2) if c in MOLDE_INCOMUM else (1, 2) for c in CAMINHOS},      # (o agente 0 é o do molde de Comum; o 1, o do molde de Incomum)
+    'I': {c: (1,) if c in MOLDE_COMUM else (0,) for c in CAMINHOS if c not in MOLDE_INCOMUM},
+}
+VARIANTE_VISTO = 2          # o trabalho visto da variante: tantas vezes o da base
+
+
+def _visto_base(c):
+    """o trabalho visto da Comum de base do caminho (a do núcleo, ou o molde)"""
+    n = next((n for n in NUCLEO.values() if n['rar'] == 'Comum' and c in n['maes']), None)
+    return (n or ficha_molde(c))['feito'][1]
+
+
+def ficha_variante(rar, c, k):
+    """a VARIANTE k do molde do caminho c ('C': Comum; 'I': Incomum): o nome é o agente k do caminho; a habilidade, a da lista da mãe que a base não leva"""
+    ls = LISTAS[c]; ps = PASSIVAS_CAMINHO[c]; gira = lambda n: ls[n % len(ls)]
+    if rar == 'C':
+        base = next((n['H'][0] for n in NUCLEO.values() if n['rar'] == 'Comum' and c in n['maes']), ls[0]); outras = [h for h in ls if h != base] or list(ls)
+        h = outras[VARIANTES['C'][c].index(k) % len(outras)]; f = ficha_molde(c)
+        fam = tuple(HAB_FAMILIAS.get(h, ())[:1]) or f['fam']
+        return dict(f, nome=f"o {RAIZES[c][0][k]}", H=(h,), ps=(ps[1], ps[0]) if k == 2 else ps, fam=fam, feito=(V, tuple((x, n * VARIANTE_VISTO) for x, n in _visto_base(c))), gerada='variante')
+    exame = next((n['feito'][1] for n in NUCLEO.values() if n['rar'] == 'Incomum' and c in n['maes']), 'guardar')      # o exame da Incomum do caminho (a mão de arma, o do capitão)
+    f = ficha_molde_incomum(c); hs = tuple(dict.fromkeys((ls[-1], ls[0]))) if len(ls) > 1 else f['H']
+    return dict(f, nome=f"o {RAIZES[c][0][k]}", H=hs, feito=('exame', exame), gerada='variante')
+
+
+def variantes():
+    """{chave: ficha} de todas as variantes (a tabela inteira; não depende da semente)"""
+    return {f'{r}:{c}:{k}': dict(ficha_variante(r, c, k), chave=f'{r}:{c}:{k}') for r in ('C', 'I') for c in CAMINHOS if c in VARIANTES[r] for k in VARIANTES[r][c]}
+
+
 def molde_da_lenda(feito):
     for k, m in MOLDES_LENDA.items():
         if re.search(m['re'], feito): return k
@@ -722,6 +767,7 @@ def gera(semente, chave, cronica=None, usados=None):
 
 def _gera(semente, chave, cronica=None, usados=None):
     p = str(chave).split(':')
+    if p[0] in ('C', 'I') and len(p) == 3: return dict(ficha_variante(p[0], p[1], int(p[2])), chave=chave) if existe(chave) else None
     if p[0] == 'C' and p[1] in MOLDE_COMUM: return dict(ficha_molde(p[1]), chave=chave)
     if p[0] == 'I' and p[1] in MOLDE_INCOMUM: return dict(ficha_molde_incomum(p[1]), chave=chave)
     if p[0] == 'X':
@@ -756,6 +802,7 @@ def catalogo(semente, cronica=None):
     usados = {_sem_acento(c['nome']) for c in NUCLEO.values()}; out = {k: dict(c, chave=k) for k, c in NUCLEO.items()}
     for c in MOLDE_COMUM: f = ficha_molde(c); usados.add(_sem_acento(f['nome'])); out[f'C:{c}'] = dict(f, chave=f'C:{c}')
     for c in MOLDE_INCOMUM: f = ficha_molde_incomum(c); usados.add(_sem_acento(f['nome'])); out[f'I:{c}'] = dict(f, chave=f'I:{c}')
+    for k, f in variantes().items(): usados.add(_sem_acento(f['nome'])); out[k] = f      # (a etapa do Dia 310)
     for a, b in pares():
         k = chave_cruzada((a, b))
         if k in NUCLEO: continue

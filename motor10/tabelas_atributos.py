@@ -152,7 +152,8 @@ PAPEL = {'senhor': ('Carisma', 'Astúcia'), 'capitão': ('Carisma', 'Sabedoria')
          'ladino': ('Astúcia', 'Sorte'), 'escriba': ('Inteligência', 'Sabedoria'), 'bardo': ('Carisma', 'Empatia'), 'mestre de guilda': ('Carisma', 'Astúcia'),
          'caçador': ('Sabedoria', 'Astúcia'), 'lenhador': ('Sabedoria', 'Sorte'), 'mineiro': ('Sabedoria', 'Sorte'), 'lavrador': ('Sabedoria', 'Empatia'),
          'pescador': ('Sabedoria', 'Sorte'), 'ancião': ('Sabedoria', 'Inteligência'), 'aprendiz': ('Inteligência', 'Empatia'), 'criança': ('Sorte', 'Empatia'),
-         'nobre': ('Carisma', 'Inteligência'), 'aventureiro': ('Astúcia', 'Sorte')}
+         'nobre': ('Carisma', 'Inteligência'), 'aventureiro': ('Astúcia', 'Sorte'),
+         'alquimista': ('Inteligência', 'Sabedoria'), 'encantador': ('Inteligência', 'Astúcia'), 'benzedeira': ('Sabedoria', 'Empatia')}      # (a etapa do Dia 310)
 
 # ---------- o uso retroativo do personagem (a entrada): o que o registro de eventos deixa ler ----------
 RETRO_ESTRADA = ('anda ', 'vai ao ermo', 'volta do ermo', 'vai à ', 'vai ao ', 'volta d')     # o bloco de estrada (a viagem; a ida e a volta do ermo e da descida)

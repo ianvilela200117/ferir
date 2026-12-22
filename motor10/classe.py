@@ -725,24 +725,70 @@ def _arma_da_luta(S, f):
 
 
 # ---------- A GENTE DO MUNDO (a mesma função pura) ----------
-COMUM_DE = {c: k for k, n in TC.NUCLEO.items() if n['rar'] == 'Comum' for c in n['maes'] if c != 'arma'}
-INCOMUM_DE = {c: k for k, n in TC.NUCLEO.items() if n['rar'] == 'Incomum' for c in n['maes'] if c != 'arma'}
-
-
 def _cam_papel(p):
-    """o caminho do papel (8.9); quem não tem papel nenhum (a gente dos saves de antes do papel): o caminho da mão mais forte (LEITURA da construção)"""
-    if p.get('rival'): return 'arma'
-    if p.get('papel'): return TC.PAPEL_CAMINHO.get(p['papel'])
+    """o caminho do papel (8.9); quem não tem papel nenhum (a gente dos saves de antes do papel): o caminho da mão mais forte (LEITURA da construção).
+    (a etapa do Dia 310) Quem vive de uma tradição (o mago rival, o aprendiz da torre, a benzedeira) tem a tradição por caminho, se a mão dela não é menor que a do papel."""
+    t = p.get('tradicao') if _mao(p, p.get('tradicao')) >= 2 else None
+    if p.get('rival'): return t if t and _mao(p, t) >= _armas(p)[0][0] else 'arma'
+    if p.get('papel'):
+        c = TC.PAPEL_CAMINHO.get(p['papel'])
+        return t if t and (c is None or c == 'cura' and _mao(p, t) > _mao(p, c)) else c
     ms = [(_mao(p, c), c) for c in TC.CAMINHOS if c not in TC.MAOS] + [(v, 'arma') for v, _ in _armas(p)[:1]]
     v, c = max(ms, key=lambda x: x[0]) if ms else (0, None)
     return c if v >= 2 else None
 
 
-def da_vida(E, pid, ranking_lider=None):
-    """A CLASSE QUE A MÃO E A VIDA EXPLICAM (8.9): função pura da semente e da pessoa. Devolve (chave ou None, {caminho: mão nova} (a segunda mão do rival), via)"""
+_VIDA = {}
+def _da_vida_por_raridade(E):
+    """(a etapa do Dia 310) o que a vida explica, por raridade: {raridade: [(chave, ficha)]} do catálogo deste mundo, sem as que só o mundo dá (a Secreta, a do feito torto,
+    a Única, a da crônica) e sem as que só o Mestre dá. Calculado uma vez por catálogo."""
+    cat = catalogo(E)
+    if _VIDA.get('cat') is not cat:
+        d = {}
+        for k, f in cat.items():
+            if f['rar'] in TC.GENTE_RARIDADES and not f.get('secreta') and f['feito'][0] in ('visto', 'exame', 'prova', 'mundo'): d.setdefault(f['rar'], []).append((k, f))
+        _VIDA.clear(); _VIDA.update(cat=cat, por=d)
+    return _VIDA['por']
+
+
+def servem(E, p, rar, cam):
+    """as classes desta raridade que servem a esta pessoa: {chave: peso}. A mão fecha o número, e uma das mães é o caminho do papel (`cam`; 'arma': a melhor mão de arma);
+    a do caminho do papel pesa mais que a do segundo caminho da mão (tabelas_classes.GENTE_PESO)."""
+    ar = _armas(p); top = ar[0][1] if cam == 'arma' else cam; armas = {c for v, c in ar if v >= 2}; out = {}
+    segundos = {c for c in TC.CAMINHOS if c != top and _mao(p, c) >= 2}
+    for k, f in _da_vida_por_raridade(E).get(rar, ()):
+        ms = set(f['maes']); arma = 'arma' in ms and ar[0][0] >= 2
+        w = TC.GENTE_PESO[0] if top in ms else TC.GENTE_PESO[2] if arma and (cam == 'arma' or len(ms) == 1 or cam in ms) else TC.GENTE_PESO[1] if ms & segundos and len(ms) == 1 else 0
+        if w and numero(p, f): out[k] = w
+    return out
+
+
+def quantos_tem(E):
+    """quanta gente viva tem cada classe: {chave: n}"""
+    out = {}
+    for p in E['gente'].values():
+        if isinstance(p, dict) and p.get('estado') == 'vivo' and isinstance(p.get('classe'), dict): out[p['classe']['chave']] = out.get(p['classe']['chave'], 0) + 1
+    return out
+
+
+def _sorteia(r, d, ja):
+    """uma chave pelo peso (a ordem é a da chave: a mesma semente, a mesma classe). A classe que já tem muita gente viva (`ja`) pesa menos: peso ÷ (1 + quantos)^GENTE_ESPALHA: o mundo se espalha"""
+    ks = sorted(d); d = {k: d[k] / (1 + ja.get(k, 0)) ** TC.GENTE_ESPALHA for k in ks}; x = r.random() * sum(d.values())
+    for k in ks:
+        x -= d[k]
+        if x < 0: return k
+    return ks[-1]
+
+
+def da_vida(E, pid, ranking_lider=None, ja=None):
+    """A CLASSE QUE A MÃO E A VIDA EXPLICAM (8.9): função da semente, da pessoa e do que a gente viva já é (`ja`: {chave: quantos}; sem ele, conta agora). Devolve (chave ou None,
+    {caminho: mão nova} (a segunda mão do rival), via).
+    (a etapa do Dia 310) A raridade sai da mão e da sorte (tabelas_classes.GENTE); a classe, pela semente, entre TODAS as da raridade que servem à pessoa (as do núcleo, as
+    do molde, as variantes, as cruzadas): duas guardas da mesma vila não são a mesma classe só por terem a mesma lança."""
     p = E['gente'][pid]
     if p.get('jogador') or p.get('estado') != 'vivo' or not isinstance(p.get('maestria'), dict): return None, {}, None
-    r = estado.sorte_fixa(E, f'classe|{pid}'); cam = _cam_papel(p); mais = {}
+    r = estado.sorte_fixa(E, f'classe|{pid}'); cam = _cam_papel(p); mais = {}; fx = 'gente'
+    if cam is None: return None, {}, None
     ar = _armas(p)
     if p.get('rival'):
         import rivais
@@ -751,46 +797,27 @@ def da_vida(E, pid, ranking_lider=None):
             outra = r.choice([c for c in TC.MAOS if c != top]); fam = TC.TT.MAOS[outra][0]
             if _mao(p, outra) < TC.SEGUNDA_MAO: mais[fam] = TC.SEGUNDA_MAO
         if pid == ranking_lider and ar[0][0] >= TC.UNICA_MAO and not estado._dono_de(E, 'lamina_mor'): return 'lamina_mor', mais, 'medida'
-        if fx == 'Lenda' and r.random() < TC.GENTE['lenda_epica']: return 'alferes', mais, 'gera'
-        if fx in ('veterano', 'Lenda'):
-            fe = [c for c in TC.TRADICOES if _mao(p, c) >= 4]
-            if p.get('nivel', 0) >= TC.RIVAL_EPICA_NIVEL and r.random() < TC.RIVAL_EPICA: return 'alferes', mais, 'gera'
-            if fx == 'veterano' and r.random() >= TC.GENTE['rara_veterano']: return ('anteparo' if top != 'tiro' else 'besteiro'), mais, 'gera'
-            if 'fé' in fe: return 'fiel', mais, 'gera'
-            return ('sanhudo' if ar[0][0] >= 6 else TC.chave_cruzada((top, _caminho_outro(p, top, mais)))), mais, 'gera'
-        if fx == 'oficial' and ar[0][0] >= 4 and r.random() < TC.GENTE['incomum']: return 'anteparo' if top != 'tiro' else 'besteiro', mais, 'gera'
-        return ('pelejador' if top == 'fio' else 'guarda_linha'), mais, 'gera'
-    if cam is None: return None, {}, None
-    if cam == 'arma': v, top = ar[0]
-    else: v, top = _mao(p, cam), cam
-    if v < 2: return None, {}, None
+        if mais: p = dict(p, maestria={**p['maestria'], **mais})
+    v = ar[0][0] if cam == 'arma' else _mao(p, cam)
+    if v < 2 and not p.get('rival'): return None, {}, None
     lid = p.get('lugar'); cap = (E['lugares'].get(lid) or {}).get('tipo') == 'capital'
     if p.get('papel') == 'ferreiro' and cap and v >= 6: return TC.MESTRE_CAPITAL[r.randrange(2)], {}, 'gera'
-    altos = sorted(((_mao(p, c), c) for c in TC.CAMINHOS if c != top), reverse=True)
-    sorte = r.random()
-    if v >= 4 and altos and altos[0][0] >= 4:
-        k2 = TC.chave_cruzada((top, altos[0][1]))
-        if v >= 6 and len(altos) > 1 and altos[1][0] >= 4 and sorte < TC.GENTE['epica']:
-            k3 = 'X:' + '+'.join(sorted((top, altos[0][1], altos[1][1]), key=TC.CAMINHOS.index))
-            if TC.existe(k3) and TC.gera(E['relogio']['semente'], k3) is not None: return k3, {}, 'gera'
-        if sorte < TC.GENTE['rara'] and TC.gera(E['relogio']['semente'], k2) is not None: return k2, {}, 'gera'
-    if v >= 4 and r.random() < TC.GENTE['incomum']:
-        k = INCOMUM_DE.get(top) or ('anteparo' if cam == 'arma' and top != 'tiro' else 'besteiro' if top == 'tiro' else f'I:{top}' if f'I:{top}' in catalogo(E) else None)
-        if k: return k, {}, 'gera'
-    k = COMUM_DE.get(top) or ('pelejador' if top == 'fio' else 'guarda_linha' if cam == 'arma' else f'C:{top}' if f'C:{top}' in catalogo(E) else None)
-    return k, {}, 'gera'
+    G = TC.GENTE[fx]
+    for rar in TC.GENTE_RARIDADES:                          # da mais alta à Comum: cada uma com a chance da faixa, só se alguma serve
+        ch = G.get(rar, 0); sorte = r.random()
+        if sorte >= ch: continue
+        d = servem(E, p, rar, cam)
+        if d: return _sorteia(r, d, quantos_tem(E) if ja is None else ja), mais, 'gera'
+    if p.get('rival'):                                      # o novato de mão de Leigo: uma Comum da arma que ele traz (a mão ainda não fecha o número: a do ofício que ele quer, como antes)
+        fam = next((c for c, fs in TC.TT.MAOS.items() if any(f in p['maestria'] for f in fs)), None)
+        d = {k: 1 for k, f in _da_vida_por_raridade(E).get('Comum', ()) if set(f['maes']) <= {fam, 'arma'}} or {'guarda_linha': 1}
+        return _sorteia(r, d, quantos_tem(E) if ja is None else ja), mais, 'gera'
+    return None, {}, None
 
 
-def _caminho_outro(p, top, mais):
-    for fam, v in mais.items():
-        c = TC.TT.caminho_de(fam) if hasattr(TC.TT, 'caminho_de') else None
-        if c: return c
-    return max((c for c in TC.CAMINHOS if c != top and c not in TC.TRADICOES), key=lambda c: _mao(p, c))
-
-
-def efeitos_da_vida(E, pid, tipo='entrada', ranking_lider=None):
+def efeitos_da_vida(E, pid, tipo='entrada', ranking_lider=None, ja=None):
     """os efeitos que dão à pessoa a classe da vida e as habilidades dela (o gera e a entrada)"""
-    k, mais, via = da_vida(E, pid, ranking_lider)
+    k, mais, via = da_vida(E, pid, ranking_lider, ja)
     if not k: return [], None
     f = ficha_de(E, k)
     if f is None: return [], None
@@ -820,11 +847,11 @@ def _lider_ranking(E):
 
 def gente_entra(E, tipo):
     """os efeitos que dão classe a toda a gente viva (o gera e a entrada): {chave: n} e os efeitos"""
-    ef = []; conta = {}; lid = _lider_ranking(E)
+    ef = []; conta = {}; lid = _lider_ranking(E); ja = quantos_tem(E)
     for pid, p in sorted(E['gente'].items()):
         if not isinstance(p, dict) or p.get('estado') != 'vivo' or p.get('jogador') or isinstance(p.get('classe'), dict): continue
-        e, k = efeitos_da_vida(E, pid, tipo, lid)
-        if k: ef += e; conta[k] = conta.get(k, 0) + 1
+        e, k = efeitos_da_vida(E, pid, tipo, lid, ja)
+        if k: ef += e; conta[k] = conta.get(k, 0) + 1; ja[k] = ja.get(k, 0) + 1
     return ef, conta
 
 

@@ -238,7 +238,15 @@ FEITICOS = {
     'chamado-de-volta': dict(de='fé',     grau=5, mana=10, fora=False),
     'ermo-em-armas':    dict(de='verde',  grau=5, mana=10, fora=False),
     'dívida-passada':   dict(de='pacto',  grau=5, mana=10, fora=False),
+    # (a etapa do Dia 310) OS TRUQUES DA CASA: a magia miúda que quase todo mundo sabe (o pedido do jogador: "muito medieval e pouco mágico"). Grau 0, de todas as tradições, 1 de
+    # Mana, só fora da luta (os números: tabelas_magia_mundo.TRUQUES; o que cada um faz: magia_mundo.truque). A luz segue o truque de quem luta e desce à masmorra.
+    'acender':          dict(de='todas',  grau=0, mana=1, fora=True),     # o fogo que pega sem pedra: dormir no chão vale a cama
+    'benzedura':        dict(de='todas',  grau=0, mana=1, fora=True),     # a reza da ferida leve: meio dia de repouso
+    'conservar':        dict(de='todas',  grau=0, mana=1, fora=True),     # a comida que não estraga: a próxima refeição da carga não a gasta
+    'remendar':         dict(de='todas',  grau=0, mana=1, fora=True),     # a peça Comum gasta ganha um pouco de durabilidade
+    'aquietar':         dict(de='todas',  grau=0, mana=1, fora=True),     # o bicho de casa vem à mão: a cabra dá o leite, a galinha põe (tira 1 de fome)
 }
+TRUQUES = ('acender', 'benzedura', 'conservar', 'remendar', 'aquietar')      # os truques da casa (a luz não está aqui: ela vai à luta)
 GRAU_MAX = 5                # o grau mais alto de feitiço (o 4 não tem feitiço: é onde chega o "um grau acima" do sangue; o 5, o apelão)
 def nome_feitico(k): return k if k == 'mau-olhado' else k.replace('-', ' ')      # o nome à mesa: "lança de fogo", "quebrar maldição", "mau-olhado"
 # OS TRAÇOS NOVOS (a lista fechada que a luta roda nesta etapa). NÃO entram no tabelas_bichos.TRACOS (a meta da etapa 2 sobre a lista dos bichos fica como está):

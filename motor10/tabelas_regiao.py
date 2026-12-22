@@ -8,8 +8,8 @@ Mudar a região é mudar esta página e rodar `provas_regiao.py` e `provas_ano.p
 # tipo: (quantos, povo (faixa), oficina, cama, botica, runas, santuário, resistência às frentes, guarda (soldados em número), distância do centro (faixa, em léguas))
 LUGARES = {
     'capital': (1, (3800, 4200), 3, True, 2, 2, 3, 6, 40, (0, 0)),
-    'cidade':  (2, (1400, 1600), 2, True, 1, 1, 2, 5, 20, (4, 6)),
-    'vila':    (5, (350, 450),   1, True, 0, None, 1, 3, 6, (3, 8)),
+    'cidade':  (2, (1400, 1600), 2, True, 2, 1, 2, 5, 20, (4, 6)),       # (a etapa do Dia 310) a botica da cidade faz a cura Incomum
+    'vila':    (5, (350, 450),   1, True, 1, None, 1, 3, 6, (3, 8)),      # ... e a da vila, a Comum (antes era uma panela: a prateleira esvaziava e não voltava)
     'aldeia':  (5, (100, 140),   0, False, None, None, None, 2, 2, (6, 11)),
     'posto':   (3, (100, 140),   1, True, None, None, None, 4, 8, (8, 12)),
 }
@@ -45,6 +45,17 @@ GENTE = {   # quem tem nome em cada tipo de lugar: (papel, quantos)
     'aldeia':  [('ancião', 1), ('caçador', 1), ('lavrador', 1)],
     'posto':   [('capitão', 1), ('guarda', 1), ('mineiro', 1), ('mercador', 1)],
 }
+# (a etapa do Dia 310) A GENTE DA MAGIA: quantos de cada papel cada lugar tem, contando os que já estão lá (mare.gente_nova completa o que falta, no gerador e na Maré).
+MAGIA_LUGAR = {
+    'capital': [('sacerdote', 3), ('mago', 1), ('alquimista', 1), ('encantador', 1)],
+    'cidade':  [('sacerdote', 2), ('mago', 1), ('alquimista', 1), ('encantador', 1)],
+    'vila':    [('benzedeira', 1)],
+    'aldeia':  [('curandeiro', 1)],
+    'posto':   [('curandeiro', 1)],
+}
+TORRE = ('capital', 'cidade')      # onde o mago tem a torre, com aprendizes
+TORRE_APRENDIZES = 2
+MAGIA_ERMO = [('druida', 2, ('floresta', 'campo', 'serra')), ('bruxa', 2, ('brejo', 'caverna', 'serra'))]      # quantos na região, e de que ermo; moram no lugar de povo colado nele, com um aprendiz
 FAMILIA = dict(conjuge=0.20, filho=0.14, irmao=0.07)       # a chance de cada nomeado adulto ter um cônjuge, um filho e um irmão com nome no mesmo lugar
 # papel: (nível, molde, grau de ofício, maestria, prata, peças [(tipo, qual, categoria (faixa), cobre, uso)], magia)
 PAPEL = {
@@ -77,7 +88,27 @@ PAPEL = {
     'aprendiz':   ((3, 8), 'comum', 'aprendiz', {}, (2, 10), [], None),
     'criança':    ((1, 3), 'comum', 'diarista', {}, (0, 2), [], None),
     'nobre':      ((8, 30), 'guerreiro', 'oficial', {'espada': 2}, (60, 200), [('arma', 'espada', (0, 1), None, 'arma'), ('armadura', 'couro', (0, 1), None, 'veste')], None),
+    # (a etapa do Dia 310) a gente da magia. A lista de feitiços de cada um sai da semente (tabelas_magia_mundo.LISTA_*); a daqui vale para quem o Mestre põe à mão
+    'alquimista': ((12, 35), 'comum', 'oficial', {'alquimia': 4, 'coleta': 2}, (60, 180), [('arma', 'adaga', (0, 0), None, 'arma')], None),
+    'encantador': ((15, 40), 'mago', 'oficial', {'encanto': 4, 'arcano': 2}, (60, 180), [('foco', 'varinha', (0, 1), None, 'foco')], dict(tradicao='arcano', feiticos=['luz', 'seta'])),
+    'benzedeira': ((8, 30), 'clérigo', 'aprendiz', {'fé': 2, 'cura': 2}, (10, 40), [('foco', 'símbolo', (0, 0), None, 'foco')], dict(tradicao='fé', feiticos=['cura', 'bênção'])),
 }
+VERDE_NO_LUGAR_DA_FE = 0.5  # a benzedeira e o curandeiro com magia: metade é do verde (o cajado e o laço), metade da fé (o símbolo e o voto)
+APRENDIZ_MAGIA = ((4, 9), 2)      # o aprendiz de magia: o nível e a mão na tradição do mestre
+MAO_LUGAR = {'fé': (2,), 'verde': (2, 4)}      # a mão da benzedeira e do curandeiro com magia, pela tradição; MAO_ERMO: a do druida e da bruxa
+MAO_ERMO = 4
+MAGA_CHANCE = 0.5           # o mago da torre é uma maga
+IDADE_MAGIA = {'aprendiz': (0.0, 0.12), 'mestre': (0.35, 0.75)}      # a parte da vida adulta do povo dele que já passou: a bruxa e a benzedeira são gente vivida
+CHEGA_PRATA = 0.02          # quem chega de fora (mare.py) traz a prata do papel dele, tirada do estoque do lugar: nunca mais que esta fração dele (a prata não nasce)
+SOBRE_TORRE = {True: 'a maga da torre de {lugar}; ensina o arcano a quem paga', False: 'o mago da torre de {lugar}; ensina o arcano a quem paga'}
+SOBRE_ELA = {'alquimista': 'a alquimista da botica; faz poção e compra erva', 'encantador': 'a encantadora das runas; grava feitiço em peça'}      # o mesmo dizer do papel, no nome de mulher
+SOBRE_ERMO = {'druida': 'druida {ermo}; conhece cada bicho e cada erva de lá', 'bruxa': 'a bruxa {ermo}; mora na última casa, a mais perto do ermo'}
+QUERER_ERMO = {             # o que a gente dos ermos quer (um fato da vida dela; o querer da semana segue o papel)
+    'druida': ('que ninguém corte mais árvore {em} até a próxima estação', 'saber quem anda deixando laço armado {em}', 'uma muda de cada erva {em}, viva, no pátio de casa',
+               'que quem aprende com ele passe uma noite {em} e volte pelo próprio pé'),
+    'bruxa': ('os ossos inteiros de um bicho grande {em}', 'que lhe paguem o que devem: três casas do povoado levaram remédio e não pagaram', 'saber o nome de quem espalha que ela seca o leite das vacas',
+              'um espelho que não seja de lata')}
+MARE_NIVEL = (6, 18)        # o nível dos aventureiros de magia que descem à estrada na Maré
 SOBRE = {   # o que a mesa diz de cada papel ({lugar}: o nome do lugar)
     'senhor': 'o senhor de {lugar}; manda na terra e na guarda', 'capitão': 'o capitão da guarda de {lugar}', 'guarda': 'da guarda de {lugar}',
     'ferreiro': 'o ferreiro; conserta e vende o que forja', 'coureiro': 'o coureiro; curte o couro e faz armadura dele', 'mercador': 'mercador; compra e vende, e leva carga pela estrada',
@@ -86,8 +117,12 @@ SOBRE = {   # o que a mesa diz de cada papel ({lugar}: o nome do lugar)
     'ladino': 'vive de manha; abre o que está fechado', 'escriba': 'o escriba; lê, escreve e guarda a história da terra', 'bardo': 'canta o que se passou, e o que se inventa',
     'mestre de guilda': 'o mestre da casa das guildas; paga missão e conhece todo aventureiro', 'caçador': 'caça no ermo e vende o couro', 'lenhador': 'tira madeira do mato',
     'mineiro': 'tira o metal da pedra', 'lavrador': 'lavra a terra', 'pescador': 'pesca no rio', 'ancião': 'o mais velho do lugar; sabe das histórias antigas',
+    'alquimista': 'o alquimista da botica; faz poção e compra erva', 'encantador': 'o encantador das runas; grava feitiço em peça', 'benzedeira': 'benze gente, casa e bicho, e trata ferida',
     'aprendiz': 'aprende o ofício da casa', 'criança': 'criança da casa', 'aventureiro': 'aventureiro', 'nobre': 'da casa dos {casa}; herdeiro do nome',
 }
+PAPEL_ELA = {'senhor': 'senhora', 'capitão': 'capitã', 'ferreiro': 'ferreira', 'coureiro': 'coureira', 'mercador': 'mercadora', 'taverneiro': 'taverneira', 'curandeiro': 'curandeira', 'sacerdote': 'sacerdotisa',
+             'mago': 'maga', 'ladino': 'ladina', 'caçador': 'caçadora', 'lenhador': 'lenhadora', 'mineiro': 'mineira', 'lavrador': 'lavradora', 'pescador': 'pescadora', 'ancião': 'anciã', 'encantador': 'encantadora',
+             'aventureiro': 'aventureira'}      # (a etapa do Dia 310) o papel no nome de mulher, na lista de quem está aqui (gente.apresenta)
 ALDEIA_OFICIO = {'floresta': 'lenhador', 'serra': 'mineiro', 'brejo': 'pescador', 'campo': 'lavrador', 'caverna': 'mineiro'}      # o lavrador da aldeia vira o ofício do ermo vizinho
 
 # ---------- os rivais: aventureiros nativos ----------
@@ -102,7 +137,13 @@ ARQUETIPOS = [  # (molde, maestria, arma (família), escudo, armadura (material)
     ('guerreiro', 'lança', 'lança', True, 'malha', None), ('arqueiro', 'arco', 'arco', False, 'couro', None), ('arqueiro', 'adaga', 'adaga', False, 'couro', None),
     ('mago', 'arcano', None, False, 'couro', dict(tradicao='arcano', feiticos=['luz', 'seta', 'escudo', 'lança-de-fogo', 'prender'])),
     ('clérigo', 'fé', 'maça', True, 'malha', dict(tradicao='fé', feiticos=['luz', 'cura', 'bênção', 'castigo', 'amparo'])),
+    # (a etapa do Dia 310) as quatro tradições na estrada (sempre no FIM: gera._arquetipo_da lê o 0, o 6 e o 7). Quantos rivais são de magia: RIVAIS_MAGIA
+    ('bruxa', 'pacto', 'adaga', False, 'couro', dict(tradicao='pacto', feiticos=['luz', 'mau-olhado', 'medo', 'sangria', 'nó'])),
+    ('druida', 'verde', None, False, 'couro', dict(tradicao='verde', feiticos=['raízes', 'espinho', 'névoa', 'afugentar', 'seiva'])),
 ]
+FOCO_DE = {'arcano': 'cajado', 'fé': 'símbolo', 'verde': 'cajado', 'pacto': 'talismã'}      # o foco com que cada tradição nasce
+RIVAIS_MAGIA = 12            # dos 37 rivais que não são Lenda, quantos seguem uma das quatro tradições (as Lendas, pela peça da história)
+NOVOS_MAGIA = 0.30          # o novato que entra a cada estação (rivais.novos): a chance de ser de magia
 GUILDAS = 6                 # as guildas: cada uma com 4 a 6 aventureiros; o resto anda sozinho
 GUILDA_TAMANHO = (4, 6)
 GUILDA_NOMES = (['a Companhia', 'a Irmandade', 'a Ordem', 'a Mesa', 'a Liga', 'o Bando', 'os Juramentados', 'a Guarda'],
@@ -141,6 +182,7 @@ QUERER = {  # papel: [(querer, peso)] — cada querer muda número (gente.py faz
     'curandeiro': [('colhe', 1)], 'sacerdote': [('colhe', 1)], 'mago': [('estuda', 1)], 'bruxa': [('estuda', 1)], 'druida': [('estuda', 1)],
     'ladino': [('furta', 2), ('estuda', 1)], 'ancião': [('conta', 1)], 'escriba': [('conta', 1)], 'bardo': [('conta', 1)], 'aprendiz': [('treina', 1)],
     'nobre': [('corte', 1)], 'mestre de guilda': [('limpar', 1), ('contra_frente', 1)],
+    'alquimista': [('colhe', 1)], 'encantador': [('estuda', 1)], 'benzedeira': [('colhe', 1)],
 }
 FURTO = (0.25, 0.15)        # o ladino: a chance de furtar alguém do lugar na semana; a chance de a guarda pegar (e ele perde o que furtou)
 IMPOSTO = 0.01              # o senhor cobra esta fração da prata do lugar por semana (vai para a bolsa dele)
@@ -266,4 +308,26 @@ BERCOS = {
     'nobre':    ('senhor', ('cidade', 'vila'), 'da casa nobre que manda no lugar; tem a mão de Iniciante na espada, a espada da família e inimigos que nunca viu',
                  dict(Força=65, Agilidade=60, Vigor=65, Vontade=55, Percepção=50, Afinidade=45), {'espada': 2}, 'diarista',
                  [('arma', 'espada', 1, None, 'arma'), ('escudo', None, 0, None, 'escudo'), ('armadura', 'malha', 0, None, 'veste')], 80, {}, 'pai', None),
+    # (a etapa do Dia 310) OS CINCO BERÇOS DO MUNDO MÁGICO, sempre no FIM (a letra dos seis de cima não muda). O último campo: a tradição, os feitiços e (cria.nasce) o laço ou a dívida
+    'torre':    ('mago', ('capital', 'cidade'), 'aprendiz na torre desde pequeno; tem a mão de Iniciante no arcano, e sabe a seta, o escudo e acender o fogo',
+                 dict(Força=40, Agilidade=50, Vigor=50, Vontade=65, Percepção=60, Afinidade=75), {'arcano': 2}, 'aprendiz',
+                 [('foco', 'cajado', 0, None, 'foco'), ('armadura', 'couro', 0, None, 'veste')], 20, {'pano': 1}, 'mestre', dict(tradicao='arcano', feiticos=['acender', 'seta', 'escudo'])),
+    'bruxa':    ('bruxa', ('aldeia', 'posto', 'vila', 'cidade', 'capital'), 'de criação da bruxa, sem que ninguém diga de quem é filho; tem a mão de Iniciante no pacto e na adaga, sabe a sangria e o mau-olhado, e nasce devendo',
+                 dict(Força=45, Agilidade=60, Vigor=55, Vontade=70, Percepção=50, Afinidade=60), {'pacto': 2, 'adaga': 2}, 'diarista',
+                 [('foco', 'talismã', 0, None, 'foco'), ('arma', 'adaga', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste')], 10, {'erva:0': 2}, 'mestre',
+                 dict(tradicao='pacto', feiticos=['aquietar', 'mau-olhado', 'sangria'])),
+    'druida':   ('druida', ('aldeia', 'posto', 'vila', 'cidade', 'capital'), 'achado no mato e criado pelo druida; tem a mão de Iniciante no verde e na coleta, sabe o espinho e as raízes, e o laço com o ermo de casa',
+                 dict(Força=50, Agilidade=55, Vigor=65, Vontade=55, Percepção=60, Afinidade=55), {'verde': 2, 'coleta': 2}, 'diarista',
+                 [('foco', 'cajado', 0, None, 'foco'), ('armadura', 'couro', 0, None, 'veste')], 10, {'erva:0': 3, 'comida': 3}, 'mestre',
+                 dict(tradicao='verde', feiticos=['benzedura', 'raízes', 'espinho'])),
+    'botica':   ('alquimista', ('capital', 'cidade'), 'aprendiz de botica desde os dez anos; tem a mão de Iniciante na alquimia e na coleta, e sabe conservar',
+                 dict(Força=45, Agilidade=55, Vigor=55, Vontade=55, Percepção=70, Afinidade=60), {'alquimia': 2, 'coleta': 2}, 'aprendiz',
+                 [('arma', 'adaga', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste')], 20, {'erva:0': 6, 'cura:0': 1}, 'mestre', dict(feiticos=['conservar'])),
+    'rua':      ('ladino', ('capital', 'cidade', 'vila'), 'criado na rua, sem casa e sem nome de família; tem a mão de Iniciante na manha e na adaga, e uma gazua no bolso',
+                 dict(Força=50, Agilidade=75, Vigor=55, Vontade=50, Percepção=65, Afinidade=45), {'manha': 2, 'adaga': 2}, 'diarista',
+                 [('arma', 'adaga', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste'), ('gazua', None, 0, None, None)], 10, {}, 'mestre', None),
 }
+BERCO_FORA = {              # os berços de quem não é do sangue da casa: (como a oferta o diz, antes do nome de quem criou; o que quem criou lembra; de onde vieram as peças)
+    'templo': ('criado no santuário por ', 'criei no santuário', 'do santuário'), 'torre': ('aprendiz na torre com ', 'é meu aprendiz desde pequeno', 'da torre'),
+    'bruxa': ('criado por ', 'criei desde que o acharam na minha porta', 'de quem o criou'), 'druida': ('criado por ', 'achei no mato e criei', 'de quem o criou'),
+    'botica': ('aprendiz de botica com ', 'é meu aprendiz desde pequeno', 'da botica'), 'rua': ('criado na rua, ao pé de ', 'dorme no meu telhado desde pequeno', 'da rua')}

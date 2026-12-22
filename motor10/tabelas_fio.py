@@ -16,7 +16,8 @@ MARCO = 'entrada/peso'      # o marco no mundo.oculto: o dia em que a regra do p
 CAMADAS = 5
 
 # ---------- o antepassado, pelo berço ----------
-DO_BERCO = {'forja': 'mestre', 'nobre': 'casa', 'caça': 'lenda', 'guarda': 'lenda', 'mercador': 'casa', 'templo': 'lenda'}      # o tipo do antepassado; sem berço lido: a lenda
+DO_BERCO = {'forja': 'mestre', 'nobre': 'casa', 'caça': 'lenda', 'guarda': 'lenda', 'mercador': 'casa', 'templo': 'lenda',
+            'torre': 'lenda', 'bruxa': 'lenda', 'druida': 'lenda', 'botica': 'casa', 'rua': 'casa'}      # o tipo do antepassado; sem berço lido: a lenda
 TIPO_DIZ = dict(mestre='um mestre ferreiro da crônica', lenda='uma lenda morta', casa='uma casa caída')
 
 # ---------- a herança ----------

@@ -3,7 +3,7 @@
 (com parentes vivos, um lugar, um ofício) e nasce pelo dado do mundo (uma vez): os atributos do berço mais os do povo, o talento e o dom com a inclinação, a idade.
 A VIDA É UMA SÓ: em vida, nomeia-se um herdeiro (um parente, um aprendiz, um jurado); morto o personagem, o jogo segue com ele (`herda`), e quem matou vira o nêmesis.
 
-  python3 cria.py ofertas                                    os povos, os seis berços (as famílias do mundo) e os caminhos da inclinação
+  python3 cria.py ofertas                                    os povos, os berços (as famílias do mundo, e quem cria o filho dos outros) e os caminhos da inclinação
   python3 cria.py perguntas                                  abre as perguntas da criação no caderno do turno (o jogador responde por código: "1a.2c.3e.4r")
   python3 cria.py nasce "1a.2c.3e[.4r]" nome=NOME            o personagem nasce pelas respostas (1: o povo · 2: o berço · 3: a inclinação · 4: a segunda, só do humano)
   python3 cria.py nasce povo=POVO berco=N inclinacao=CAMINHO [inclinacao2=CAMINHO] nome=NOME       o mesmo, por extenso
@@ -26,7 +26,7 @@ def tem(E): return bool((E.get('mundo') or {}).get('meta'))
 
 
 def bercos(E):
-    """os seis berços tirados do mundo (o acaso do mundo escolhe a família de cada molde): [{molde, chefe, lugar, casa, diz}]"""
+    """os berços tirados do mundo (o acaso do mundo escolhe a família de cada molde): [{molde, chefe, lugar, casa, diz}]"""
     out = []; r = estado.sorte(E, 'cria|bercos')
     for molde, (papel, tipos, sobre, *_rest) in R.BERCOS.items():
         cands = [k for k, p in E['gente'].items() if p.get('papel') == papel and p['estado'] == 'vivo' and not p.get('rival') and not p.get('jogador')
@@ -36,8 +36,8 @@ def bercos(E):
         k = r.choice(sorted(cands)); p = E['gente'][k]; casa = p.get('casa'); nc = (E['mundo'].get('casas') or {}).get(casa, {}).get('nome', '')
         parentes = [E['gente'][x]['nome'] for x, t in (p.get('lacos') or {}).items() if E['gente'].get(x, {}).get('estado') == 'vivo']
         out.append(dict(molde=molde, chefe=k, lugar=p['lugar'], casa=casa, povo=estado.povo(p),
-                        diz=f"{'criado no santuário por ' if molde == 'templo' else 'da casa ' + estado.de_nome(nc) + ', ' if nc else ''}{p['nome']} ({p.get('papel')}) {estado.em(E, p['lugar'])}"
-                            + (f"; parentes vivos: {', '.join(parentes)}" if parentes and molde != 'templo' else '') + f" — {sobre}"))
+                        diz=f"{R.BERCO_FORA[molde][0] if molde in R.BERCO_FORA else 'da casa ' + estado.de_nome(nc) + ', ' if nc else ''}{p['nome']} ({p.get('papel')}) {estado.em(E, p['lugar'])}"
+                            + (f"; parentes vivos: {', '.join(parentes)}" if parentes and molde not in R.BERCO_FORA else '') + f" — {sobre}"))
     return out
 
 
@@ -95,7 +95,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     if not nome or not nome.strip(): sys.exit('o personagem tem nome: `nome=NOME`')
     bs = bercos(E)
     if not isinstance(berco, int) or not 0 <= berco < len(bs): sys.exit(f'o berço vai de 0 a {len(bs) - 1} (ou a letra, nas respostas)')
-    b = bs[berco]; papel, _, sobre, at0, ma, grau, pecas, prata, carga, laco, mag = R.BERCOS[b['molde']]
+    b = bs[berco]; fora = b['molde'] in R.BERCO_FORA; papel, _, sobre, at0, ma, grau, pecas, prata, carga, laco, mag = R.BERCOS[b['molde']]
     mortos = [k for k, p in E['gente'].items() if p.get('jogador')]          # o que morreu sem herdeiro sai da cadeira do jogador antes (a vida segue com um estranho)
     if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos] + [['pessoa', k, 'herdeiro', 'poe', None] for k in mortos if E['gente'][k].get('herdeiro')],      # (turno 53) o herdeiro morto também sai
                              texto='o personagem morto sai da cadeira do jogador')
@@ -106,10 +106,13 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     lugar = b['lugar']; chefe = b['chefe']; ch = E['gente'][chefe]
     reg = dict(nome=nome.strip(), nivel=R.NIVEL_PERSONAGEM, atributos=at, lugar=lugar, grau_oficio=grau, maestria=dict(ma), treino=vila_teste.treino_da_mao(ma),
                marca={'prep_receita': 0} if b['molde'] == 'forja' else {}, carga=dict(carga), moedas=0, jogador=True,
-               sobre=sobre + (' (de criação: o sangue é de outro povo)' if povo != b['povo'] and b['molde'] != 'templo' else ''), casa=b['casa'] if b['molde'] != 'templo' else None,
+               sobre=sobre + (' (de criação: o sangue é de outro povo)' if povo != b['povo'] and not fora else ''), casa=b['casa'] if not fora else None,
                pais=[chefe] if laco == 'pai' else [])
     reg = povos.nasce(E, pid, reg, povo)
     if mag: reg['feiticos'] = list(mag['feiticos'])
+    if mag and mag.get('tradicao'):                         # (a etapa do Dia 310) o berço de uma tradição: ela, e o laço ou a dívida que ela pede (do ermo de quem o criou, se é do verde)
+        import mare
+        reg['tradicao'] = mag['tradicao']; reg.update(mare.compromisso(E, pid, mag['tradicao'], lugar, ermo=(ch.get('laco') or {}).get('ermo'), novo=True))
     reg = talento.nasce(E, pid, reg, inclinacao, inclinacao2, berco=papel)      # (a etapa dos atributos) os seis novos pelo dado do mundo, com o berço puxando
     import dons
     reg = dons.nasce(E, pid, reg)                          # (a parte 2, fase 3) o dom raro pela semente (o personagem, dois dados: vale o melhor), escondido até agir
@@ -126,13 +129,13 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None):
     s0 = E['itens']['seq']; miudo = TP.POVOS[povo]['corpo'] == 'miúdo'
     for i, (tipo, qual, cat, cobre, uso) in enumerate(pecas):
         nm = f"{(qual or tipo).capitalize()} de {nome}" if tipo != 'escudo' else f"Escudo de {nome}"
-        kw = dict(familia=qual) if tipo == 'arma' else dict(material=qual, cobre=cobre, **({'talhe': 'miúdo'} if miudo else {})) if tipo == 'armadura' else {}
-        it = itens.item(tipo, cat, nm, dono=pid, historia=[f"Dia {E['relogio']['dia']}: da casa {estado.de_nome(E['mundo']['casas'].get(b['casa'], {}).get('nome', 'da família'))}" if b['casa'] else f"Dia {E['relogio']['dia']}: do santuário"], **kw)
+        kw = dict(familia=qual) if tipo == 'arma' else dict(forma=qual) if tipo == 'foco' else dict(material=qual, cobre=cobre, **({'talhe': 'miúdo'} if miudo else {})) if tipo == 'armadura' else {}
+        it = itens.item(tipo, cat, nm, dono=pid, historia=[f"Dia {E['relogio']['dia']}: da casa {estado.de_nome(E['mundo']['casas'].get(b['casa'], {}).get('nome', 'da família'))}" if b['casa'] and (not fora or b['molde'] == 'templo') else f"Dia {E['relogio']['dia']}: {R.BERCO_FORA.get(b['molde'], R.BERCO_FORA['templo'])[2]}"], **kw)
         ef.append(['item', 'nasce', it])
         if uso: ef.append(['item', f"i{s0 + i + 1:04d}", 'uso', 'poe', uso])
     estado.aplica(E, 'gera', ef, onde=lugar, quem=[pid], texto=f"{nome} nasce para o jogo: {sobre} (do povo dos {TP.PLURAL[povo]})")
     mem = []
-    for k, t in lacos.items(): mem += gente.lembra(E, k, pid, 'é do meu sangue' if t in ('pai', 'irmão', 'parente') else 'criei no santuário', 4 if t in ('pai', 'mestre') else 2)
+    for k, t in lacos.items(): mem += gente.lembra(E, k, pid, 'é do meu sangue' if t in ('pai', 'irmão', 'parente') else R.BERCO_FORA.get(b['molde'], R.BERCO_FORA['templo'])[1], 4 if t in ('pai', 'mestre') else 2)
     if mem: estado.aplica(E, 'gera', mem, onde=lugar, quem=[pid], texto=f"a família de {nome}")
     import peso
     peso.nasce_fio(E, pid)                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
