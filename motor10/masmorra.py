@@ -617,7 +617,9 @@ def _dispara(E, pid, sid, i, alvos, L, porque=''):
     for q in pega:
         F = ficha(estado.lutador(E, q)); qn = _pn(E, q)
         def esquiva(at, contra, q=q, qn=qn):
-            r = teste.rola(E, f"escapar d{'o' if a['tipo'] in ('dardo', 'fosso', 'gás') else 'a'} {a['tipo']}", at, contra, quem=q); linhas.append(teste.diz(E, r)); return r['passou']
+            r = teste.rola(E, f"escapar d{'o' if a['tipo'] in ('dardo', 'fosso', 'gás') else 'a'} {a['tipo']}", at, contra, quem=q); linhas.append(teste.diz(E, r))
+            if not r['passou'] and E['gente'][q].get('classe'): import unica_gente; return unica_gente.armadilha(E, q, a, at, contra, linhas, ef)      # (a etapa 310, a parte 10) a armadilha que já disparou: quem a segura pelo pé
+            return r['passou']
         dano, parte, crit, escapou = golpe(F, a['tipo'], a['cat'], rs, esquiva)
         if dano <= 0: linhas.append(f"{qn} escapa." if escapou else f"{qn}: o golpe não passa."); continue
         e2, diz = _fere(E, q, dano, parte, crit); ef += e2

@@ -3,6 +3,7 @@
 """unica.py — a habilidade que só a classe dá: quem a tem, quando pode, o que custa, o que diz à mesa. Os números estão em dados/unicas (tabelas_unicas.py), por degrau.
   python3 unica.py ver [CHAVE DA CLASSE | quem=ID]     a única (e as outras próprias, e as passivas) de uma classe ou de alguém, com os números do degrau
   python3 unica.py lista [luta|obra|...]               o catálogo, uma linha cada
+  python3 unica.py usa CHAVE [alvo=...] [quem=ID]      usa a única fora da luta (a da luta é a ordem `Nome: fazer PALAVRA`)
   python3 unica.py falta                               o que está escrito e o motor ainda não faz (a prova CL-TEXTO)
 
 NENHUMA única entra por mestre, livro, eco, lição ou legado sem a classe: não há função que ensine. Ela vem com a classe (a Recebida já a dá), cresce com o degrau, dorme com a classe apagada.
@@ -14,7 +15,7 @@ O QUE ESTE MÓDULO DÁ (a interface fechada: projeto/etapa_310/DESENHO.md, 10.2)
   diz(chave, degrau, curto) · linhas(E, pid) · linhas_classe(ficha, degrau)
 QUEM FAZ (os três domínios) registra a função: `@unica.faz('convite')` (a principal), `@unica.faz('ultima_martelada', onde='luta')` (o uso pequeno na luta), `@unica.passiva('cara_briga', 'fala')`,
   `@unica.faz('remate:fé', onde='luta')`, `@unica.faz('liga:mao_dupla')`. O que não está registrado o motor não faz: `pode` recusa antes de qualquer preço, e a mesa o diz."""
-import math, sys
+import math, re, sys
 import tabelas_unicas as U
 import tabelas_classes as TC
 
@@ -270,6 +271,13 @@ def gasta(E, pid, chave, **ctx):
     return ef + ([['pessoa', pid, 'marca.unicas', 'soma', c]] if c else [])
 
 
+def usa(E, pid, chave, **x):
+    """(o comando) usa a única fora da luta: confere tudo antes, e chama quem a faz: `_f(E, pid, k, n, **x)` → o texto à mesa. Quem faz aplica UM evento, com o `gasta` dentro"""
+    m = pode(E, pid, chave, **x)
+    if m: sys.exit(m + '. Nada mudou.')
+    o, g, n = _numeros_de(E, pid, chave, {}); return feita(chave, 'fora')(E, pid, o['chave'], n, **x)
+
+
 def conta(E, pid, o, n, alvo=None, quantos=1):
     """{a marca: [janela, quantos]} do uso (o valor do verbo marca.unicas soma)"""
     c = {}
@@ -462,7 +470,9 @@ def numeros_dizem(n):
     voc = U.vocabulario(); out = []
     for k, v in n.items():
         if k in CALA or v in (0, None, [], '') or v == {}: continue
-        t = ROTULO.get(k) or voc.get(k, k); out.append(t if v == 1 and k not in ROTULO else f'{t} {_v(k, v)}' if k in ROTULO else f'{t}: {_v(k, v)}')
+        t = ROTULO.get(k) or re.split(r' \(|: |\. |; ', voc.get(k, k))[0]; frac = isinstance(v, float) and abs(v) <= 1 and voc.get(k, '').startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance'))      # (a legenda do vocabulário, até o primeiro parêntese)
+        if frac: out.append(f'{t}: {round(100 * v)}%'); continue
+        out.append(t if v == 1 and k not in ROTULO else f'{t} {_v(k, v)}' if k in ROTULO else f'{t}: {_v(k, v)}')
     return ' · '.join(out).replace('-', '−')
 
 
@@ -537,9 +547,14 @@ def main():
         return
     if c == 'falta':
         F = falta(); print(f'{len(F)} por fazer'); print('\n'.join(f'  {k} ({n}) · {d} · {q}' for k, n, d, _, q in F)); return
+    if c == 'usa':
+        import estado
+        x = dict(y.split('=', 1) for y in a[2:] if '=' in y); E = estado.carrega(); pid = x.pop('quem', None) or estado.eu(E)
+        if len(a) < 2: sys.exit('usa qual? `python3 unica.py ver` diz as suas')
+        t = usa(E, pid, a[1], **x); estado.grava(E); print(t); return
     if c != 'ver': sys.exit(__doc__)
     if len(a) > 1 and not a[1].startswith('quem='):
-        hs = da_classe(a[1])
+        sem = next((int(y[8:]) for y in a[2:] if y.startswith('semente=') and y[8:].isdigit()), None); hs = da_classe(a[1], semente=sem)      # (o trio e a da crônica saem da semente do mundo)
         if a[1] in U.HABS or '+' in a[1] and U.hab(a[1]): print(diz(a[1])); return
         if not TC.existe(a[1]): sys.exit(f'não há a classe nem a habilidade "{a[1]}"')
         print('\n'.join(linhas_classe(hs))); return

@@ -27,6 +27,10 @@ def vendeu(E, pid, o_que, prata, ef): return ''                # (mercado.vender
 def manha(E, p, teste, **x): return unica.mod(E, p, 'escondido' if teste == 'escondido' else 'achar' if teste == 'achar' else 'notar' if teste in ('atencao', 'escutar') else teste, teste=teste, **x)
 
 
+def falhou(E, pid, teste, r): return r                         # (manha.testa) o teste do ladino falhou ('falhou_o_teste'): o r de agora (outro, se ele o rola de novo)
+def armadilha(E, pid, a, atr, contra, linhas, ef): return False      # (masmorra._dispara) a armadilha pegou ('armadilha'): True, escapou afinal; `linhas` é o que a mesa lê, `ef` o evento dela
+
+
 # ---------- A CURA, O SONO E O REPOUSO (corpo.py, ato.py, alquimia.beber, magia_mundo.tratar) ----------
 def bloco(E, pid, esforco, dorme): return []                   # (corpo.bloco) os efeitos de UM bloco no corpo: o sono, o esforço
 def dias_ferida(p, f, dias): return max(1, dias * (unica.mod(None, p, 'ferida_leve', f=f) or 1)) if not f.get('grave') else dias      # os dias de repouso que esta ferida pede
