@@ -54,6 +54,7 @@ def com_classe(k, topo, f=None, segunda=None):
         return {h: min(TC.teto(kk), ff['teto'].get(h, 5), teto2) if top else g0 for h in ff['H'] if h in H.HABILIDADES}
     hb = graus(k, f, topo); gp = max(hb.values()) if hb else (TC.teto(k) if topo else TC.entra(k))
     kw = dict(habilidades=hb, classe=dict(chave=k, nome=f['nome'], rar=f['rar'], degrau=2 if topo else 0, g=gp, voto=None, apagada=None, P=list(f['P']), ps=list(f['ps'])), fam=_fam(f))
+    if 'o_posto' in f['ps']: kw['no_posto'] = True          # (a etapa 310, a parte 10) o Guarda-Linha no campo dele: a luta no lugar onde mora (é só ali que o Posto vale)
     if 'presa_jurada' in f['P']: kw['presa'] = 'sem'          # o Espreitador no duelo: o outro é a presa jurada (a fraqueza dele vale contra quem não é)
     if segunda:
         f2 = classe.ficha_de(_E0(), segunda); hb2 = graus(segunda, f2, True, TC.SEGUNDA_TETO)

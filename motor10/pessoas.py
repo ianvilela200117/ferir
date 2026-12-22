@@ -322,6 +322,8 @@ def ficha(p):
     if p.get('classe') or p.get('classe2'):                 # (a parte 2, fase 4) as passivas e as próprias da classe que a luta lê, e o voto (F['classe']; quem não tem classe: a ficha de antes)
         import classe
         classe.ficha(F, p)
+        import unica
+        unica.ficha(F, p)                                    # (a etapa 310, a parte 10) F['unicas']: as habilidades únicas que têm número na luta (quem não tem classe: nada)
     if p.get('conta_golpes'): F['conta_golpes'] = True      # (fase 4) a Bigorna-Viva: os golpes dados na luta (o estado.lutador põe no personagem do mundo das classes)
     for k in ('trunfos_gastos', 'trunfo_ordem', 'sem_riposta', 'hab_dia'):
         if p.get(k): F[k] = p[k]

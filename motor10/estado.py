@@ -30,6 +30,7 @@ O save é uma pasta (`mundo/`, ou a que estiver em MOTOR10_MUNDO) com: relogio.j
     ['pessoa', id, 'talento'|'dom', 'poe', {caminho: grau}] (só em gera, mestre ou talento) · ['pessoa', id, 'inclinacao', 'poe', caminho]
     · ['pessoa', id, 'mana', 'soma'|'poe', n] · ['pessoa', id, 'feitico', 'aprende'|'esquece', nome] · ['pessoa', id, 'tradicao', 'poe', t]
     · ['pessoa', id, 'voto', 'poe', {qual, santuario, dia}] · ['pessoa', id, 'voto', 'quebra', 'como'] · ['pessoa', id, 'laco', 'poe', {ermo, dia}]
+    · ['pessoa', id, 'marca.unicas', 'soma', {CHAVE ou CHAVE@ALVO: [a janela, quantos]}] (a etapa 310: o uso da habilidade única, dentro do limite do degrau: unica.gasta o monta)
     · ['pessoa', id, 'divida', 'soma', n] · ['pessoa', id, 'funda', 'poe', categoria] · ['pessoa', id, 'mana_funda', 'poe', DIA|None] (fase 5b: a Mana máxima à metade até o dia)
     ['maldicao', id, 'poe', registro]  ·  ['maldicao', id, MID, 'passo'|'quebra'|'sabe'|'suspensa'|'condicao', valor]
     ['item', id, 'encanto', 'grava', registro] · ['item', id, 'encanto', 'gasta'|'apaga', indice] · ['item', id, 'maldita'|'benta'|'veneno', 'poe', valor]
@@ -787,6 +788,9 @@ def _um(E, ef):
             return
         if raiz in ('treino', 'maestria', 'marca'):
             if not sub: return _erro(ef, f'"{raiz}" pede o nome depois do ponto (treino.espada)')
+            if raiz == 'marca' and sub == 'unicas':          # (a etapa 310, a parte 10) A CONTA DAS ÚNICAS: o uso soma na janela dele, dentro do limite do degrau (unica.grava)
+                import unica
+                e = unica.grava(E, ef[1], op, val); return _erro(ef, e) if e else None
             if raiz == 'marca' and sub in ('caca', 'masmorra', 'viagem') and op == 'poe' and val is not None:      # UMA SAÍDA, UMA DESCIDA E UMA VIAGEM NÃO ANDAM JUNTAS (etapas 4b e final)
                 for outra in [x for x in ('caca', 'masmorra', 'viagem') if x != sub]:
                     if isinstance((p.get('marca') or {}).get(outra), dict): return _erro(ef, f"{p['nome']} já está n{dict(masmorra='a descida', caca='uma saída ao ermo', viagem='a viagem')[outra]} aberta: feche-a antes")
@@ -1520,7 +1524,7 @@ def _pessoa_classe(E, pid, p, campo, op, val, ef):
                    apagada=None, linha=list(val.get('linha') or []))
         if val.get('de'): reg['de'] = val['de']
         for x in ('P', 'ps'):                               # a gerada guarda as próprias e as passivas (a luta as lê sem a semente)
-            if isinstance(val.get(x), list) and all(y in (TC.PROPRIAS if x == 'P' else TC.PASSIVAS) for y in val[x]): reg[x] = list(val[x])
+            if isinstance(val.get(x), list) and all(TC._assin(x, y) for y in val[x]): reg[x] = list(val[x])
         p[campo] = reg; return
     if not c: return _erro(ef, f'{p["nome"]} não tem {"a segunda classe" if campo == "classe2" else "classe"}')
     if op == 'degrau':
@@ -2392,6 +2396,13 @@ def lutador(E, pid, visivel=False, **mais):
     if dons.sinal(E, pid, 'feridas'): d['sinal'] = 'feridas'
     for k in ('classe', 'classe2'):                         # (a parte 2, fase 4) a classe vai à luta (as passivas, as próprias, o voto; a apagada dorme)
         if isinstance(p.get(k), dict): d[k] = copy.deepcopy(p[k])
+    if d.get('classe') or d.get('classe2'):                 # (a etapa 310, a parte 10) as únicas: a luta de casa (o Posto), o que o dia já comeu dos usos, e a única do trio de um save de antes (tirada pela semente)
+        import unica
+        if not fora(E, pid): d['no_posto'] = True
+        ud = unica.do_dia(E, pid)
+        if ud: d['unicas_dia'] = ud
+        for k in ('classe', 'classe2'):
+            if d.get(k) and str(d[k].get('chave')).count('+') == 2: d[k]['P'] = list(_tcl().do_registro(d[k], E['relogio']['semente'])[0])
     if p.get('jogador') and m.get('vistos_ev') and (d.get('classe') or ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/4') is not None): d['conta_golpes'] = True
     if any(isinstance(x, dict) and x.get('chave') == 'lenda_juramento' for it in (eq['arma'], eq['arma2'], eq['escudo'], eq['foco'], eq['pescoco'], *eq['veste']) if it for x in it.get('efeitos') or []):
         import pecas as PC                                      # (fase 5a) o voto que segura: quem o dono jurou vai à luta
@@ -2496,6 +2507,9 @@ def valida(E):
             else:
                 for a, t in tra.items():
                     if at_[a] < TA.TETO_USO and t >= TA.custo(at_[a]): P.append(f'{n} tem {t} de treino em {a}, acima do custo de {at_[a]} ({TA.custo(at_[a])}): o ponto do uso não entrou')
+        if (p.get('marca') or {}).get('unicas') is not None:      # (a etapa 310, a parte 10) a conta das únicas
+            import unica
+            P.extend(f'{n}: {e}' for e in unica.valida(E, pid, p))
         uso_ = (p.get('marca') or {}).get('uso')
         if uso_ is not None and (not isinstance(uso_, dict) or any(a not in at_ or not _int(q) or q < 0 for a, q in uso_.items())): P.append(f'{n} tem o uso dos atributos torto (marca.uso)')
         elif 'Afinidade' in at_ and at_['Afinidade'] - _postos(p).get('Afinidade', 0) - (uso_ or {}).get('Afinidade', 0) < 1: P.append(f'{n} tem a Afinidade de base abaixo de 1 (a subida e o uso passam do que ela tem)')

@@ -584,12 +584,24 @@ def oficio_visto(p):
     return '; '.join(out)
 
 
+def unica_vista(p, E=None, nome=False):
+    """(a etapa 310, a parte 10) a ÚNICA da classe de alguém, só o que se vê: o nome e o que ela faz, sem número ('' se não há, ou se a classe é Secreta)"""
+    if not isinstance(p.get('classe'), dict) or p['classe'].get('apagada') or str(p['classe'].get('chave', '')).startswith('S:'): return ''
+    import unica; return unica.a_vista(p, E, nome)
+
+
+def _conhecido(E, p):
+    """o personagem conhece esta pessoa? (um laço, ou ela tem memória dele)"""
+    eu = estado.eu(E); return bool(eu) and (eu in (p.get('lacos') or {}) or any(m.get('de') == eu for m in p.get('memoria') or [] if isinstance(m, dict)))
+
+
 def apresenta(E, pid):
     """como a mesa diz alguém: 'Fábio, sacerdote (Benzedor; cura, bênção)'. O papel, a classe e a magia que se veem; quem tem um dizer só seu (o rival da guilda, a bruxa do brejo, o nobre da casa)
     fica com o dizer. Quem não tem papel (a vila de teste) sai como sempre: o nome e o `sobre`"""
     p = E['gente'][pid]; s = p.get('sobre') or ''; pap = p.get('papel')
     if not pap: return p['nome'] + (f' ({s})' if s else '')
-    padrao = (R.SOBRE.get(pap) or pap).split('{')[0]; v = oficio_visto(p)
+    padrao = (R.SOBRE.get(pap) or pap).split('{')[0]; v = oficio_visto(p); un = unica_vista(p, E, True) if v and _conhecido(E, p) else ''      # (de quem ele conhece, o nome da única vai junto)
+    if un: v += f'; {un}'
     if pap != 'nobre' and (not s or s.startswith(padrao)): return f"{p['nome']}, {R.PAPEL_ELA.get(pap, pap) if _dela(p) else pap}" + (f' ({v})' if v else '')
     return p['nome'] + f" ({'; '.join(x for x in (s.split(';')[0], v) if x)})"
 
@@ -620,6 +632,7 @@ def ver(E, pid):
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
     eu = estado.eu(E); L = [f"{p['nome']} [{pid}] · {p.get('papel', '?')} · {estado.em(E, p['lugar'])} · " + (estado.morte_diz(E, p) if p['estado'] != 'vivo' else f"nível {p['nivel']}, {p.get('idade', '?')} anos")]
     if p.get('papel') and oficio_visto(p): L.append(f"  classe e magia que se veem: {oficio_visto(p)}")
+    if unica_vista(p, E): L.append(f"  a única da classe: {unica_vista(p, E)}")
     if p.get('casa'): L.append(f"  casa: {(E['mundo'].get('casas') or {}).get(p['casa'], {}).get('nome', p['casa'])}")
     if p.get('lacos'): L.append('  laços: ' + ', '.join(f"{E['gente'][k]['nome']} ({laco_diz(t)})" for k, t in p['lacos'].items() if k in E['gente']))
     if eu and eu != pid:

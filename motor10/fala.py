@@ -99,6 +99,8 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     nv += av
     import povos; pv = povos.mod(p, 'fala', com=o) + (povos.mod(p, 'opiniao', com=o) if o else 0)      # (o Dia 310) o povo: a gente desconfia do meio-orc (a fala, e a opinião de quem ele não é do povo)
     if pv: habs.append(f"{_sinal(pv)} do povo ({povos.de(p)}: a gente desconfia)"); nv += pv
+    import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
+    for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
     bem = ch(precisa + H.FALA_BEM); passa = ch(precisa); pf = jeito == 'duro' and _firme_mestre(p)
@@ -218,6 +220,8 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     pre = diz_conta(E, c)
     r = teste.rola(E, f"pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     margem = r['total'] - r['contra']; fx = _faixa(margem, c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
+    import unica_gente
+    if fx == 'ofende' and not unica_gente.ofende(E, p, jeito, margem): fx = 'nao'      # (a etapa 310, a parte 10) as únicas
     peso = 0; diz = []
     if fx == 'bem':
         diz.append('ganha, e leva mais um passo (um degrau a mais, ou um passo de preço)')
@@ -252,6 +256,8 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     ef += _marcas_fala(E, pid, c, usadas, ganhou, diante=o['nome'])
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
+    un = unica_gente.falou(E, pid, ouvinte, c, fx, ef)
+    if un: diz.append(un)
     estado.aplica(E, tipo, ef, onde=lid, quem=[pid, ouvinte], texto=f"{p['nome']} pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {jeito}): {['não ganha', 'ganha'][ganhou]}" + (' com um preço' if fx == 'preco' else ''))
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
     if fx == 'preco':

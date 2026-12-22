@@ -103,7 +103,7 @@ def _vendeu(E, pid, ja=()):
 
 def parte_de(E, pid, vista=False):
     """a fração do preço que a loja paga a esta pessoa pelos bens, com o vício da primeira venda (no teto de hoje)"""
-    p = E['gente'][pid]; pv = _primeira(E, pid)
+    p = E['gente'][pid]; pv = _primeira(E, pid) + __import__('unica_gente').parte(E, pid)      # (a etapa 310, a parte 10) as únicas
     return min(C.parte(8), parte(p, vista) + pv) if pv else parte(p, vista)
 
 
@@ -112,7 +112,7 @@ def parte_peca_de(E, pid, it, lid=None, vista=False):
     da própria forja), o Olho de Liga (em todas: −2,5), a primeira venda do dia (+1); sem passar do teto de hoje"""
     import dons
     p = E['gente'][pid]; lid = lid or p['lugar']
-    dn = dons.loja_paga(E, pid, lid, propria=it.get('feito_por') == pid, vista=vista) + _primeira(E, pid)
+    dn = dons.loja_paga(E, pid, lid, propria=it.get('feito_por') == pid, vista=vista) + _primeira(E, pid) + __import__('unica_gente').parte(E, pid, it, lid)      # (a etapa 310, a parte 10) as únicas
     return min(C.parte_peca(8), parte_peca(p, vista) + dn) if dn else parte_peca(p, vista)
 
 
@@ -132,7 +132,7 @@ def compra_vezes(E, pid):
     import arvore                                           # (a build) o desconto dos nós (o Olho de Compra...), até 10% abaixo do preço do dia
     v = C.COMPRA if m >= C.COMPRA - 1 else 1 + m
     import povos                                            # (o Dia 310) a loja cobra mais do meio-orc
-    return max(0.9, v - arvore.mod(E['gente'][pid], 'compra')) + povos.mod(E['gente'][pid], 'preco')
+    return max(0.9, v - max(arvore.mod(E['gente'][pid], 'compra'), __import__('unica_gente').compra(E, pid))) + povos.mod(E['gente'][pid], 'preco')
 
 
 def _passos(E, pid, alvo):
@@ -278,7 +278,8 @@ def vender(E, pid, bem, n):
         k = cabe(E, pid, bem); sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} por {_m(n)} de {nome_bem(bem)}" + (f': hoje ela compra até {_m(k)}' if k and paga(E, pid, bem, k) >= 1 else ': hoje ela não compra'))
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], ['pessoa', pid, 'carga.' + bem, 'soma', -n], ['estoque', lid, bem, 'soma', n]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else []) + _vendeu(E, pid)
     dom = talento.mostra(E, pid) if not ps and prata > paga(E, pid, bem, n, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
-    txt = f"{p['nome']} vende {_m(n)} de {nome_bem(bem)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
+    un = __import__('unica_gente').vendeu(E, pid, bem, prata, ef)      # (a etapa 310, a parte 10) as únicas
+    txt = f"{p['nome']} vende {_m(n)} de {nome_bem(bem)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + un
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt); depois = preco(E, lid, bem)
     return dict(bem=bem, n=n, prata=prata, antes=antes, depois=depois, texto=f"{txt}. O preço do dia: {_n(antes)} → {_n(depois)}" + (sobe(E, pid) or '.'))
 
@@ -301,7 +302,8 @@ def vender_cesta(E, pid, cesta=None):
     if cx < prata: sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} pela cesta ({lista}): venda aos poucos (`mercado.py preco BEM N` diz quanto ela paga)")
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata]]
     for b, q in cesta.items(): ef += [['pessoa', pid, 'carga.' + b, 'soma', -q], ['estoque', lid, b, 'soma', q]]
-    txt = f"{p['nome']} vende {lista} por {_m(prata)} de prata {_em(E, lid)}"
+    un = __import__('unica_gente').vendeu(E, pid, cesta, prata, ef)      # (a etapa 310, a parte 10) as únicas
+    txt = f"{p['nome']} vende {lista} por {_m(prata)} de prata {_em(E, lid)}" + un
     estado.aplica(E, 'venda', ef + _treino(E, pid, prata) + dom + _vendeu(E, pid), onde=lid, quem=[pid], texto=txt)
     return dict(cesta=cesta, prata=prata, texto=txt + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + (sobe(E, pid) or '.'))
 
@@ -447,7 +449,8 @@ def vender_peca(E, pid, iid, quebra=False):
         fe = dons.feito(E, pid, 'nome_praca', lid, ja=ef); ef += fe; t = dons.mudou(E, pid, fe)
         if t: mesa.append(t[:1].upper() + t[1:] + '.')
         if p.get('jogador') and any(isinstance(y, list) and y[:3] == ['pessoa', pid, 'experiencia'] for y in fe): mesa.append(__import__('nivel').diz_subida(E, pid, fe) + '.')      # (a conferência do Dia 59) a experiência do feito e a subida que ela fecha (a venda não dá outra)
-    txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '')
+    un = __import__('unica_gente').vendeu(E, pid, it, prata, ef)      # (a etapa 310, a parte 10) as únicas
+    txt = f"{p['nome']} vende {_diz_peca(it)} por {_m(prata)} de prata {_em(E, lid)}" + (' (o comprador paga mais do que costuma: você tem jeito para o negócio)' if dom else '') + un
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid], texto=txt)
     import pecas
     if pecas.vale(E) and E['itens']['itens'][iid].get('efeitos_livres'):      # (fase 5a, 5.7) a peça com efeito por escolher que muda de mão: a loja escolhe ao comprar, pelo jeito do lugar

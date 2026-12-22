@@ -72,6 +72,9 @@ def _gato(p, teste):
     return dons.TD.PE_GATO if dons.tem_vicio(p, 'pe_gato') else 0
 
 
+def _unica(E, p, teste): return __import__('unica_gente').manha(E, p, teste)      # (a etapa 310, a parte 10) as passivas da classe no teste do ladino
+
+
 def _povo(p, teste, pedra=False):
     """o que o povo soma (ou tira) no teste do ladino (povos.manha), dentro do teto por teste (tabelas_povos.MANHA_TETO), conferido aqui também"""
     import povos
@@ -112,7 +115,7 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
     import atributos, tabelas_atributos as TA               # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
     import arvore
-    return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + mais + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0)
+    return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + mais + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0)
 
 
 def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True):
@@ -142,8 +145,9 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=): a conta é de quem chama')
         contra, ferr = c
     atr, soma_mao = TM.TESTES[teste]
-    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + mais + _gato(p, teste)
+    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + _unica(E, p, teste) + mais + _gato(p, teste)
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
+    if not r['passou'] and p.get('classe'): r = __import__('unica_gente').falhou(E, pid, teste, r)      # (a etapa 310, a parte 10) o teste do ladino que falhou
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
     return r
@@ -166,7 +170,7 @@ def mais_barulhento(E, ids, luz=False):
         p = E['gente'][pid]; mais = TM.ESCONDIDO_LUZ if luz else 0
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) for it in tronco)
-        return T.media_atr(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _gato(p, 'escondido') + mais, mais
+        return T.media_atr(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _unica(E, p, 'escondido') + _gato(p, 'escondido') + mais, mais
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 

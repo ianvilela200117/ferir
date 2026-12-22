@@ -92,6 +92,7 @@ def bloco(E, pid, esforco='nada', dorme=None):
         if esforco == 'pesado':
             hoje = p.get('marca', {}); n = hoje.get('pesados', 0) if hoje.get('pesados_dia') == E['relogio']['dia'] else 0
             ef.append(['pessoa', pid, 'marca.pesados_dia', 'poe', E['relogio']['dia']]); ef.append(['pessoa', pid, 'marca.pesados', 'poe', n + 1])
+    if p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.bloco(E, pid, esforco, dorme)      # (a etapa 310, a parte 10) as únicas
     return ef
 
 
@@ -118,7 +119,9 @@ def dias_ferida(p, f, vista=False):
     """os dias de repouso que esta ferida pede para sarar (7; a grave, 21); (fase 3) o fardo do Osso Duro: um dia a mais. `vista` (o conserto F): a conta da MESA, onde o Osso Duro
     escondido não entra (o dom escondido não se vê em número antes de se mostrar, 31.3); o sarar segue com o de verdade"""
     osso = _raro(p) == 'osso_duro' and (not vista or bool((p.get('marca') or {}).get('raro_visto')))
-    return M.FERIDA_DIAS[1 if f['grave'] else 0] + (1 if osso else 0)
+    d = M.FERIDA_DIAS[1 if f['grave'] else 0] + (1 if osso else 0)
+    if p.get('classe') or p.get('classe2'): import unica_gente; d = unica_gente.dias_ferida(p, f, d)      # (a etapa 310, a parte 10) as únicas
+    return d
 
 
 def _repouso(p, pid, dias):
@@ -136,7 +139,9 @@ def virada(E, pid):
     p = E['gente'][pid]; ef = []
     if p['corpo']['fome'] >= M.LIMIARES['fome'][1]: ef.append(['pessoa', pid, 'pv', 'soma', -max(1, int(estado.pv_max(p) * M.FOME_PV))])
     if _raro(p) == 'folego_mula': ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Fôlego de Mula: a fome sobe 1 a mais por dia
-    if p['feridas'] and repousou(E, pid) and passo_maldicao(p) < M.MALDICAO_SEM_SARAR: ef += _repouso(p, pid, 1)       # a maldição do passo 4 não deixa a ferida sarar
+    rp = 1 if p['feridas'] and repousou(E, pid) else 0
+    if p['feridas'] and (p.get('classe') or p.get('classe2')): import unica_gente; rp = unica_gente.repousa(E, pid, rp)      # (a etapa 310, a parte 10) as únicas: o dia no ermo ou de trabalho que conta em parte
+    if rp and passo_maldicao(p) < M.MALDICAO_SEM_SARAR: ef += _repouso(p, pid, rp)       # a maldição do passo 4 não deixa a ferida sarar
     return ef
 
 

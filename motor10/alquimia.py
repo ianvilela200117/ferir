@@ -107,7 +107,7 @@ def remata(E, o):
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
         elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)} (aguada)"
         else:
-            n = W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES
+            import unica_oficio; n = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else W.ELIXIRES)      # (a etapa 310, a parte 10) as únicas
             if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}"
             else:
                 for _ in range(n):
@@ -129,6 +129,7 @@ def remata(E, o):
     if fim == 'acertou': txt = f"{p['nome']} acerta {o.get('nome', 'a leva')} ({conta_txt}): {rende}"
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
+    import unica_oficio; txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
     gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
@@ -185,7 +186,7 @@ def beber(E, pid, coisa, alvo=None, mid=None):
         mal = next((m for m in ms if m['id'] == mid), None) if mid else max(ms, key=lambda m: (m['passo'], m['cat']))
         if mal is None: sys.exit(f"{b['nome']} não tem a maldição \"{mid}\"")
     gasta = [['pessoa', pid, 'carga.' + chave, 'soma', -1]] if tipo == 'bem' else [['item', chave, 'some']]
-    n = estado.hoje(E, b, 'doses'); limite = T.doses_dia(b['atributos']['Vigor']); ef = list(gasta) + [['pessoa', q, 'marca.doses', 'poe', dict(dia=dia, n=n + 1)]]
+    n = estado.hoje(E, b, 'doses'); limite = T.doses_dia(b['atributos']['Vigor']) + __import__('unica_gente').doses(E, pid, q); ef = list(gasta) + [['pessoa', q, 'marca.doses', 'poe', dict(dia=dia, n=n + 1)]]
     linhas = []; quem_bebe = f"{b['nome']} bebe" if q == pid else f"{p['nome']} dá a {b['nome']}"
     if n >= limite:                                          # passou das doses do dia: o corpo pode recusar
         r = teste.rola(E, f"aguentar mais uma poção ({n + 1}ª do dia)", 'Vigor', T.cd(T.ENJOO[0]) + T.ENJOO[1] * (n - limite + 1), quem=q)
@@ -217,6 +218,8 @@ def beber(E, pid, coisa, alvo=None, mid=None):
         import maldicao
         ef += maldicao.pela_pocao(E, q, mal, cat)
         linhas.append(f"{quem_bebe} {nome}: " + maldicao.diz_pocao(mal, cat, b))
+    un = __import__('unica_gente').bebeu(E, pid, q, pocao, cat, ef)      # (a etapa 310, a parte 10) as únicas
+    if un: linhas.append(un)
     estado.aplica(E, 'beber', ef, onde=estado.onde(E, pid), quem=list(dict.fromkeys([pid, q])), texto=f"{quem_bebe} {nome}")
     return dict(fim='bebeu', texto='\n'.join(linhas))
 

@@ -245,6 +245,7 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     import arvore; c['arvore'] = arvore.mod(p, 'soma', oficio=oficio)        # (a build) a soma dos nós do ofício
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel'] + c['arvore']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
     if oficio == 'encanto': import povos; c['povo'] = povos.mod(p, 'encanto'); c['mais'] += c['povo']      # (os povos, Dia 310) o encanto do gnomo (+) e o do meio-orc (−)
+    import unica_oficio; c['unica'] = unica_oficio.soma(E, pid, oficio, cat); c['mais'] += c['unica']      # (a etapa 310, a parte 10) as únicas: o que soma no teste de passar
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
     c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'])
     return c
@@ -553,7 +554,7 @@ def valor(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, 
     if pd: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + pd))
     import arvore; pr, sobra = arvore.prumo(p, oficio, c['fx']['prumo'], O.PRUMO_MAX)      # (a build: nenhum nó morto) o prumo dos nós; o que passa do teto vira cheio
     if pr != c['fx']['prumo'] or sobra: c['fx'] = dict(c['fx'], prumo=pr, tempera=c['fx'].get('tempera', 0) + sobra); c['arvore_cheio'] = sobra
-    return c
+    import unica_oficio; return unica_oficio.valor(E, pid, oficio, c)      # (a etapa 310, a parte 10) as únicas: o prumo das passivas da classe
 
 
 def cheios_da_ferramenta(cat, degrau=False):
@@ -942,7 +943,8 @@ def _remata_valor(E, o):
     nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca); fc = -1 if c['ferramenta_cat'] is None else c['ferramenta_cat']
     fx = c['fx']; prumo = fx['prumo']; lastro = bool(fx.get('lastro')); fagulha = bool(fx.get('fagulha')); tempera = fx['tempera']; km = o.get('molde')
     th = c['hab']['tempera']; so_teto = c['hab']['tempera_so_teto']                # (fase 2) a Têmpera Certa do dia (do Iniciante e do Aprendiz, só no teto); vale o maior com a da ferramenta
-    r = teste.rola_partes(E, f"forjar {_peca(peca)}", c['partes'], c['contra'], quem=pid, pena=c['pena'], dom=c['oculto'])
+    import unica_oficio                                     # (a etapa 310, a parte 10) as únicas que mexem nos quatro dados param a obra com eles à vista
+    r = unica_oficio.dados(E, o, c, lambda: teste.rola_partes(E, f"forjar {_peca(peca)}", c['partes'], c['contra'], quem=pid, pena=c['pena'], dom=c['oculto']))
     uns, vintes, n19, n20 = (0, 0, 0, 0) if r.get('posto_a_mao') else le_dados([(x['parte'], x['dado']) for x in r['partes']])      # o dado posto à mão (só na prova): sem dado especial
     import dons                                             # (a parte 2, fase 3) o LAÇO DE NÚCLEO: a peça com o núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)
     laco = 1 if nid and 'laco_nucleo' in dons.feitos(p) and (L.get(nid) or {}).get('abatido') == pid else 0
@@ -1031,7 +1033,8 @@ def _remata_valor(E, o):
         txt += (f"; {faixa_txt}" if faixa_txt else '') + (f"; {x['como']}" if x['como'] else '')
         if it.get('sinete'): txt += '; leva o seu sinete'
         if ref_txt: txt += '; ' + ref_txt
-    estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
+    un_txt = unica_oficio.nasce(E, o, c, r, it, ef)
+    estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt + un_txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     escolhas = _escolhe_ao_nascer(E, pid, iid) if iid else ''          # (fase 1a) a ferramenta escolhe na hora: pela receita do jogador, ou sozinha (quem não é o jogador)
     gr = sobe(E, pid, of); gr_fim = bool(dons_txt) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
@@ -1275,7 +1278,8 @@ def conserto_bloco(E, pid, oficio='forja'):
     """os pontos que um bloco de conserto na bancada devolve: 5; com o REMENDO de uma ferramenta em uso do ofício da peça (fase 1a), 8 (vale a melhor fonte)"""
     import habilidade, dons, tabelas_dons as TD
     fogo = TD.CONSERTO_FOGO if oficio == 'forja' and dons.tem_vicio(E['gente'][pid], 'olho_fogo') else 0      # (fase 3) o olho do fogo (o vício da forja): +2 por bloco, por cima da melhor fonte
-    return max(O.CONSERTO_BLOCO, efeitos_em_uso(E, pid, oficio).get('remendo') or 0, habilidade.reparo(E, pid)) + fogo      # (fase 2) a Mão de Reparo: vale a melhor fonte
+    import unica_oficio
+    return unica_oficio.conserto(E, pid, oficio, max(O.CONSERTO_BLOCO, efeitos_em_uso(E, pid, oficio).get('remendo') or 0, habilidade.reparo(E, pid))) + fogo      # (fase 2) a Mão de Reparo: vale a melhor fonte
 
 
 def ajuste_blocos(E, pid, cat, oficio='forja'):
