@@ -248,7 +248,7 @@ def _gasta_e_quebrada(n):
 def _pelo_que_cobre(n):
     """a armadura vale pelo que cobre (o preço de tabela é o da que cobre tronco, braços e pernas), e a peça repetida conta por material, não por recorte"""
     E = vila(prata=50); pecas = [('o corpo inteiro (tronco, braços e pernas)', None), ('só o tronco', ['tronco']), ('o elmo', ['cabeça']), ('só os braços', ['braços']), ('o corpo e a cabeça', ['cabeça', 'tronco', 'braços', 'pernas'])]
-    estado.aplica(E, 'gera', [['item', 'nasce', item('armadura', 1, material='placa', cobre=c, dono='eu')] for _, c in pecas] + [['item', 'nasce', item('armadura', 1, material='placa', cobre=['pernas'], dono='eu')]], texto='as placas de prova')
+    estado.aplica(E, 'gera', [['item', 'nasce', item('armadura', 1, material='placa', cobre=c, dono='eu', feito_por='eu')] for _, c in pecas] + [['item', 'nasce', item('armadura', 1, material='placa', cobre=['pernas'], dono='eu', feito_por='eu')]], texto='as placas de prova (obra de quem vende: a Incomum ocupa 2 lugares)')
     ids = [i for i, it in E['itens']['itens'].items() if it.get('dono') == 'eu' and it.get('material') == 'placa']; L = E['itens']['itens']; vale = [mercado.preco_peca(L[i]) for i in ids[:5]]; p0 = prata(E)
     conserto = [O_.conserto_pago(1, 10, M.peso_da_peca('armadura', c)) for _, c in pecas]; pagou = []; nega = [recusa(lambda: pagou.append(mercado.vender_peca(E, 'eu', i)['prata'])) for i in ids]      # a loja não tinha placa nenhuma: as seis são "iguais" entre si (e a que não vale mais uma moeda, ela recusa)
     cheio = [math.floor(round(C.PAGA_PECA * v * C.FARTA ** k * C.BALCAO ** (2 * k), 6)) for k, v in enumerate(vale + [mercado.preco_peca(L[ids[5]])])]       # a k-ésima acha k placas iguais na prateleira e 2k lugares ocupados do balcão (a Incomum ocupa 2)
@@ -305,7 +305,7 @@ def _pecas_do_livro(n):
 def _o_balcao(n):
     """O BALCÃO (a etapa do Dia 310): a loja paga menos pela peça que já tem, e menos por TODA peça depois das que comprou há pouco; a primeira sai inteira sempre, com a prateleira cheia de peça
     alheia ou não; o tempo desocupa o balcão; e a mesa diz tudo antes da venda"""
-    dose = lambda k, v, ig: math.floor(round(C.PAGA_PECA * v * C.FARTA ** ig * C.BALCAO ** k, 6)); R = {}; n_ad = 14; nasce = lambda q, **k: ['item', 'nasce', item(*q, **{'dono': 'eu', **k})]
+    dose = lambda k, v, ig: math.floor(round(C.PAGA_PECA * v * C.FARTA ** ig * C.BALCAO ** k, 6)); R = {}; n_ad = 14; nasce = lambda q, **k: ['item', 'nasce', item(*q, **{'dono': 'eu', 'feito_por': 'eu', **k})]      # as peças de prova são OBRA de quem vende (a que tem autor vivo); a achada, adiante, nasce sem autor
     E = vila(prata=50); L = lambda: E['itens']['itens']; meu = lambda fam, cat=0: [i for i, it in L().items() if it.get('dono') == 'eu' and it.get('familia') == fam and it['cat'] == cat]
     estado.aplica(E, 'gera', [nasce(('arma', 0), familia='adaga') for _ in range(n_ad)] + [nasce(('arma', 0), familia='malho'), nasce(('arma', 1), familia='arco')], texto='as peças de prova'); ids = meu('adaga')
     p0 = prata(E); ja = mercado.iguais(E, 'vila', L()[ids[0]]); metal = mercado.custa(E, 'vila', 'metal:0', 1); v_ad = mercado.valor(L()[ids[0]]); pagou = []; rec = []; t1 = ''
@@ -321,25 +321,31 @@ def _o_balcao(n):
     for cheia in (False, True):
         for t, k, cat in (('arma', dict(familia='malho'), 0), ('arma', dict(familia='arco'), 1), ('armadura', dict(material='placa'), 1), ('foco', dict(forma='cajado'), 2), ('gazua', {}, 0)):
             X = vila(prata=50)
-            if cheia: estado.aplica(X, 'gera', [nasce(('arma', c), familia='lança', dono=None, onde='vila') for c in (0, 1) for _ in range(20)], texto='o ferreiro da vila enche a prateleira')
+            if cheia: estado.aplica(X, 'gera', [nasce(('arma', c), familia='lança', dono=None, onde='vila', feito_por=None) for c in (0, 1) for _ in range(20)], texto='o ferreiro da vila enche a prateleira')
             estado.aplica(X, 'gera', [nasce((t, cat), **k)], texto='a peça de prova'); iid = f"i{X['itens']['seq']:04d}"; it = X['itens']['itens'][iid]; U[(cheia, t, k.get('familia'))] = (mercado.vender_peca(X, 'eu', iid)['prata'], dose(0, mercado.valor(it), 0))
     R['uma peça só, na loja que não a tem, rende os 40% inteiros, sempre'] = all(a == b for a, b in U.values()) and len(U) == 10
     # o tempo: vendida uma Incomum (dois lugares) e, dias depois, uma Comum; o balcão desocupa um lugar por vez, e a venda nova não apaga os dias já corridos
-    G = vila(prata=50); anda = lambda d: G['relogio'].update(dia=G['relogio']['dia'] + d); estado.aplica(G, 'gera', [nasce(('arma', 1), familia='arco'), nasce(('arma', 0), familia='malho'), nasce(('arma', 0), familia='alabarda'), nasce(('arma', 0), familia='adaga', dono=None, onde='vila')], texto='as peças do tempo')
+    G = vila(prata=50); anda = lambda d: G['relogio'].update(dia=G['relogio']['dia'] + d); estado.aplica(G, 'gera', [nasce(('arma', 1), familia='arco'), nasce(('arma', 0), familia='malho'), nasce(('arma', 0), familia='alabarda'), nasce(('arma', 0), familia='adaga', dono=None, onde='vila', feito_por=None)], texto='as peças do tempo')
     I = {it['familia']: i for i, it in G['itens']['itens'].items() if it.get('dono') == 'eu' and it.get('familia') in ('arco', 'malho', 'alabarda')}; ritmo = C.balcao_dias('vila'); conta = [mercado.balcao(G, 'vila')]; v_al = mercado.valor(G['itens']['itens'][I['alabarda']])
     livre = next((x for x in mercado.ver(G, 'eu') if x.startswith('**O balcão**')), ''); mercado.vender_peca(G, 'eu', I['arco']); conta.append(mercado.balcao(G, 'vila')); anda(ritmo - 1); conta.append(mercado.balcao(G, 'vila')); mercado.vender_peca(G, 'eu', I['malho']); conta.append(mercado.balcao(G, 'vila'))
     linha = next((x for x in mercado.ver(G, 'eu') if x.startswith('**O balcão**')), ''); pg3 = mercado.paga_peca(G, 'eu', G['itens']['itens'][I['alabarda']]); anda(1); conta.append(mercado.balcao(G, 'vila')); barata = next(i for i, it in mercado.prateleira(G, 'vila').items() if it.get('familia') == 'adaga'); mercado.comprar_peca(G, 'eu', barata); conta.append(mercado.balcao(G, 'vila'))
     anda(2 * ritmo); conta.append(mercado.balcao(G, 'vila')); inteira = mercado.vender_peca(G, 'eu', I['alabarda'])
     R['o tempo desocupa um lugar por vez, e comprar uma barata não limpa o balcão'] = conta == [0, 2, 2, 3, 2, 2, 0] and pg3 == dose(3, v_al, 0) and inteira['prata'] == dose(0, v_al, 0)
     R['a mesa diz antes da venda'] = 'livre' in livre and '30% da seguinte' in livre and f'a cada {ritmo} dias' in livre and pc(round(C.BALCAO ** 3, 2)) in linha and f"em {2 * ritmo + 1} dias" in linha and 'agora a loja paga' in inteira['texto'] and 'agora a loja paga' in t1
+    # A ACHADA E A OBRA: quatro Raras de feitios diferentes, vendidas no mesmo dia. As que não têm autor vivo (a descida, o morto, a herança) ocupam um lugar cada; a obra de quem vende, quatro
+    def quatro(autor):
+        X = vila(prata=5000); estado.aplica(X, 'gera', [nasce(('arma', 2), familia=f, feito_por=autor) for f in ('espada', 'machado', 'lança', 'maça')], texto='quatro Raras'); ids_ = [i for i, it in X['itens']['itens'].items() if it.get('dono') == 'eu' and it['cat'] == 2]
+        vs = [mercado.valor(X['itens']['itens'][i]) for i in ids_]; return [mercado.vender_peca(X, 'eu', i)['prata'] for i in ids_], vs, mercado.balcao(X, 'vila')
+    achadas, va, ba = quatro(None); obras, vo, bo = quatro('eu')
+    R['a peça achada ocupa um lugar só, e a obra nova o dobro por categoria'] = achadas == [dose(k, v, 0) for k, v in enumerate(va)] and ba == 4 and obras == [dose(4 * k, v, 0) for k, v in enumerate(vo)] and bo == 16 and achadas[3] > 0.3 * achadas[0] and obras[3] < 0.02 * obras[0]
     torto = [recusa(lambda ef=ef: estado.aplica(E, 'mestre', [ef], texto='o balcão torto')) for ef in (['lugar', 'vila', 'balcao', 'poe', dict(n=-1, dia=1)], ['lugar', 'vila', 'balcao', 'poe', dict(n=2)], ['lugar', 'vila', 'balcao', 'poe', 3], ['lugar', 'vila', 'balcao.n', 'soma', -99], ['lugar', 'vila', 'alvo_pecas.0', 'poe', -1])]
     R['o torto é recusado'] = all(torto); R['a prata fecha'] = prata(E) == p0 and inteiro(E) and inteiro(G)
     ruim = [k for k, v in R.items() if not v]; pede = {mercado.preco_peca(it) for it in mercado.prateleira(E, 'vila').values() if it.get('familia') == 'adaga'}
-    return ('O BALCÃO: a loja paga 20% a menos por cada peça igual que já tem na prateleira, e 30% a menos por lugar ocupado do balcão dela (cada peça que ela compra ocupa: a Comum 1, a Incomum 2, a Rara 4), seja qual for a peça seguinte; '
+    return ('O BALCÃO: a loja paga 20% a menos por cada peça igual que já tem na prateleira, e 30% a menos por lugar ocupado do balcão dela (a obra nova, de autor vivo, ocupa: a Comum 1, a Incomum 2, a Rara 4; a peça achada, tomada ou antiga, 1), seja qual for a peça seguinte; '
             'o tempo desocupa um lugar por vez; UMA PEÇA SÓ, na loja que não a tem, rende os 40% inteiros, sempre; a mesa diz antes da venda; o que ela pede não muda',
             (f"{n_ad} adagas Comuns novas (cada uma vale {vz(v_ad, 0)}) vendidas uma a uma, numa loja que já tinha {ja}: a loja paga {', '.join(map(str, pagou))} e recusa as outras {len(rec)} (não valem uma moeda); ao todo {sum(pagou)} de prata (sem a regra seriam {n_ad * cheio}); o metal de uma custa {metal}; "
              f"um malho, logo depois, sai por {pg} (inteiro: {dose(0, mercado.valor(L()[malho]), 0)}); uma peça só, com a prateleira normal ou com 40 peças a mais do povo do lugar: {', '.join(str(a) for a, _ in U.values())}, sempre a parte inteira; "
-             f"os lugares do balcão da vila ao vender um arco Incomum, esperar {ritmo - 1} dias, vender um malho Comum, esperar 1 dia, comprar uma adaga e esperar {2 * ritmo}: {', '.join(map(str, conta))}; na prateleira cada adaga segue a {' e '.join(str(x) for x in pede)}; o balcão torto é recusado {sum(bool(x) for x in torto)} de {len(torto)} vezes; a prata fecha")
+             f"os lugares do balcão da vila ao vender um arco Incomum, esperar {ritmo - 1} dias, vender um malho Comum, esperar 1 dia, comprar uma adaga e esperar {2 * ritmo}: {', '.join(map(str, conta))}; na prateleira cada adaga segue a {' e '.join(str(x) for x in pede)}; quatro Raras de feitios diferentes no mesmo dia: achadas, {', '.join(map(str, achadas))} ({ba} lugares); forjadas por quem vende, {', '.join(map(str, obras))} ({bo} lugares); o balcão torto é recusado {sum(bool(x) for x in torto)} de {len(torto)} vezes; a prata fecha")
             if not ruim else 'ERRADO: ' + ' · '.join(ruim) + f" (pagou {pagou}, esperava {espera}; conta {conta}; uma só {U}; linha {linha!r}; livre {livre!r})", not ruim and pede == {math.ceil(round(v_ad, 6))})
 
 
@@ -640,7 +646,7 @@ def _rara_nao_e_mina(n):
             for t, k in pecas if d >= livre else []:
                 m = {b: math.ceil(q) for b, q in O_.materia(t, 2, k.get('familia') or k.get('forma'), k.get('material'), k.get('cobre')).items()}; est = E['lugares']['capital']['estoque']
                 if all(est.get(b, 0) >= q for b, q in m.items()):
-                    pc_ = item(t, 2, f'Prova de {t}', dono='eu', **k); ops.append((mercado.paga_peca(E, 'eu', pc_) - sum(mercado.custa(E, 'capital', b, q, 'eu') for b, q in m.items()), len(ops), pc_, m))
+                    pc_ = item(t, 2, f'Prova de {t}', dono='eu', feito_por='eu', **k); ops.append((mercado.paga_peca(E, 'eu', pc_) - sum(mercado.custa(E, 'capital', b, q, 'eu') for b, q in m.items()), len(ops), pc_, m))
             melhor = max(ops, key=lambda x: x[:2], default=None)
             if melhor and melhor[0] > limiar:
                 for b, q in melhor[3].items(): mercado.comprar(E, 'eu', b, q)

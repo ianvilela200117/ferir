@@ -7,7 +7,7 @@ comanda vê o que pode mandar fazer AGORA: uma linha por habilidade, Arte, feiti
 Nada aqui rola dado nem muda a luta: cada ordem é conferida pelo próprio luta.ordem numa CÓPIA da luta (o que ele recusaria sai com o porquê dele), e é por isso que a ordem escrita aqui é
 sempre aceita. O que não serve à arma na mão nem à cena não aparece (o rito, o bem que se usa fora, a cura de quem está inteiro). A ÚNICA da classe entra pelo `unica_luta.agora(S, f)`, no
 molde do `habilidade.artes_agora`, quando o módulo existe."""
-import copy, sys
+import copy, re, sys
 import tabelas as T
 import tabelas_magia as TM
 import tabelas_habilidades as H
@@ -166,8 +166,42 @@ def _unicas(S, f):
     if not fn: return _da_ficha(S, f)
     for a in fn(S, f) or []:
         if isinstance(a, str): out.append(dict(k='unica', nome='', ordem='', faz=a, preco='', pode=True, porque='', pronta=True)); continue
-        out.append(dict(k=a.get('k', 'unica'), nome=_nm(a['nome']), ordem=a.get('ordem', ''), faz=a.get('faz', ''), preco=str(a.get('preco', '')) + (f", {'restam' if a['resta'] != 1 else 'resta'} {a['resta']}" if isinstance(a.get('resta'), int) else ''), pode=bool(a.get('pode', True)), porque=a.get('porque', ''), unica=True))
+        nm, faz = _faz_unica(f, a); preco = str(a.get('preco', '')) + (f", {'restam' if a['resta'] != 1 else 'resta'} {a['resta']}" if isinstance(a.get('resta'), int) else ''); porte = a.get('porte')
+        a = dict(a, porque=_sem_nome(a.get('porque', ''), a['nome']))      # "não agora: Emplastro Mascado, o Emplastro Mascado: ..." diz o nome duas vezes
+        if porte in ('armada', 'desarmada'):                # a que dispara sozinha: não é ordem de agora. Armada, a linha diz como desarmar; desarmada, a ordem é a que arma de novo
+            pal = str(a.get('ordem', '')).split(' ', 1)[-1]; por = a.get('porque', '')
+            if porte == 'desarmada': out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem=f'com {pal}', faz='está desarmada; esta ordem arma de novo' + (f' ({faz})' if faz else ''), preco=preco, pode=por in ('', 'desarmada'), porque=por, unica=True))
+            elif a.get('pode', True): out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz=f"{nm} (armada: dispara sozinha; `sem {pal}` desarma)" + (f': {faz}' if faz else '') + (f' · {preco}' if preco else ''), preco='', pode=True, porque='', pronta=True, unica=True))
+            else: out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz='', preco=preco, pode=False, porque=por, unica=True))
+            continue
+        ou = [x for x in a.get('ou') or [] if x]; od = a.get('ordem', ''); exata = od != a.get('forma') or not any(c.isupper() for c in od.replace('|', ' ').split(' ', 2)[-1] if c.isalpha()) and '|' not in od and '[' not in od
+        if a.get('pode', True) and not exata:               # a que pede uma palavra que só o jogador sabe (um nome, uma técnica, um frasco): a forma, com as maiúsculas a trocar
+            out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem='', faz=f"`{od}` {nm} (troque as maiúsculas)" + (f': {faz}' if faz else '') + (f' · {preco}' if preco else ''), preco='', pode=True, porque='', pronta=True, unica=True)); continue
+        out.append(dict(k=a.get('k', 'unica'), nome=nm, ordem=od, faz=faz + (f" (em vez de {a['como']}, serve também: {', '.join(ou)})" if ou and a.get('como') else f" (serve também com: {', '.join(ou)})" if ou else ''), preco=preco, pode=bool(a.get('pode', True)), porque=a.get('porque', ''), unica=True))
     return out
+
+
+def _sem_nome(por, nome):
+    """o porquê sem o nome da única na frente (a linha já o diz)"""
+    por = str(por or ''); s = nome.split(' ', 1)[1] if nome.split(' ', 1)[0] in ('o', 'a', 'os', 'as') and ' ' in nome else nome
+    return re.sub(r'^(?:[oa]s? )?' + re.escape(s) + r'[:,]?\s+', '', por, flags=re.I) if s else por
+
+
+def _faz_unica(f, a):
+    """o nome e o que a única faz, para a linha da tabela: no degrau dele (um número só, não os três), sem a própria ordem repetida no texto, e curto (os números todos ficam no `corpo.py`)"""
+    g = ((f.get('unicas') or {}).get(a.get('k')) or {}).get('g', 0); t = TB.no_degrau(str(a.get('faz') or ''), g).strip(); nm = _nm(a['nome']); pal = (str(a.get('forma') or '').split() + ['', ''])[1]
+    m = re.match(r'((?:[OoAa]s? )?[A-ZÀ-Ú][^:`",]{1,32}): (?=[`"]fazer )', t)      # "o Rebite: `fazer rebite em ALVO`, ...": o uso que ela tem na luta traz nome próprio (com maiúscula, sem vírgula)
+    if m: nm = f'{_nm(m.group(1))} ({nm})'; t = t[m.end():]
+    def tira(x):                                            # a ordem desta linha, escrita de novo no texto com as maiúsculas, sai (a de outro jeito de usar, `fazer rubro apaga`, fica)
+        s = x.group(1); minha = pal and (s in (f'fazer {pal}', f'fazer {pal} si', f'fazer {pal} em si') or s.startswith(f'fazer {pal} ') and ('|' in s or any(w.isupper() for w in re.findall(r'[A-Za-zÀ-ú]+', s))))
+        return ' ' if minha else x.group(0)
+    t = re.sub(r':?\s*[`"](fazer [^`"]*)[`"]\s*', tira, t); t = re.sub(r'\(\s*\)', '', t); t = re.sub(r'\s+([,.;:])', r'\1', t); t = re.sub(r'\s{2,}', ' ', t).strip()
+    t = re.sub(r'^\(([^)]*)\)\s*[:,]\s*', r'\1: ', t).lstrip(' :,;')
+    fr = re.split(r'(?<=[.!?]) ', t); out = ''
+    for x in fr:
+        if out and len(out) + 1 + len(x) > 230: break
+        out = (out + ' ' + x).strip()
+    out = out.rstrip('.'); return nm, (out if len(out) <= 260 else out[:257].rstrip() + '...')
 
 
 def opcoes(S, f):
@@ -175,7 +209,7 @@ def opcoes(S, f):
     if S.get('fim') or f['estado'] != 'pe': return []
     al = _perto(S, f); out = _unicas(S, f) + (_habs(S, f, al) + _artes(S, f, al) if S.get('hab') and f.get('hab') else []) + _magia(S, f, al)
     for o in out:
-        if o['pode'] and o['ordem'] and not o.get('unica'):
+        if o['pode'] and o['ordem']:                        # (a junção da etapa) a única também: a ordem dela sai exata do unica_luta.agora, e confere-se aqui como as outras
             q = recusa(S, f, o['ordem'])
             if q: o.update(pode=False, porque=q)
     return out

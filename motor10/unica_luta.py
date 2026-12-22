@@ -8,7 +8,7 @@ OS JEITOS: golpe (um golpe da arma, com o que ela põe nele; o fôlego é o maio
 um teste do outro, ou a Conjuração contra a Firmeza, ou o que o alcance dá) · seus (em si, num aliado, ou nos seus em volta) · aura (nos seus em volta de quem a faz, ou em volta da casa) · todos (os inimigos em volta) ·
 chao (fica armado numa casa) · arma (declarada antes: dispara no gatilho dela) · reage (dispara sozinha no gatilho) · propria (tem função só dela, mais abaixo).
 OS ESTADOS que as únicas põem moram em f['uni'] (com o prazo em turnos de quem os tem: no inimigo, nunca mais de 3), em S['uni_auras'] e em S['uni_chao']: só nomes e números, que a luta se guarda em disco."""
-import math, sys
+import math, sys, re
 import tabelas as T
 import tabelas_bichos as TB
 import tabelas_efeitos as TE
@@ -3089,6 +3089,7 @@ def _da_palavra(f, palavra):
 
 def _minha(k, fn=None): fn = fn or unica.feita(k, 'luta'); return bool(getattr(fn, 'feitio', False)) and _b(k) in FEITIO      # a que este arquivo faz (as provas do núcleo põem outra no lugar)
 def _forma(f, o, pal):
+    if _b(o['chave']) == 'virote_guardado': return f'fazer {pal} em ALVO se avança|lança|recua|golpeia'
     fixas, solta = U.formas(o); q = FEITIO.get(_b(o['chave']), ('?',))[0]; alvo = {'ini': ' em ALVO', 'ini2': ' em ALVO [e ALVO]', 'ali': ' [em ALIADO]', 'soali': ' em ALIADO', 'quem': ' em ALVO', 'caido': ' em ALIADO', 'casa': ' casa N', 'si': '', 'nada': ''}.get(q, ' [em ALVO | casa N]')
     return f"fazer {pal}" + (f" {'|'.join(fixas + (('NOME',) if solta else ()))}" if fixas or solta else '') + alvo
 
@@ -3398,24 +3399,114 @@ def _preco(n):
     return ', '.join(out + [f"{q} de {b}" for b, q in (n.get('materia_custa') or {}).items()])
 
 
+def _exata(S, f, b, n, o, pal):
+    """A ORDEM EXATA de uma única, para as ORDENS DE AGORA: a escolha e o alvo que a luta aceita AGORA (o inimigo que ele já mirava, senão o mais perto; dos seus, o mais ferido; a casa mais
+    perto de um inimigo). Devolve (a ordem escrita, ou None; por que não, ou None; as outras escolhas que também servem agora; a escolha que foi na ordem). Não rola nem muda nada: pergunta ao `_nao`, como a ordem"""
+    quem = FEITIO[b][0]; fixas, _ = U.formas(o); tem = n.get('opcoes') or {}; ops = [x for x in tem if not x.isupper() and x != 'si']
+    comos = ops + [None] + [x for x in fixas if x not in ops and (not tem or x in tem)]
+    ant = S['ordens'].get(f['nome']); ant = ant if isinstance(ant, dict) else {}; mira = ant.get('alvo') or next(iter(ant.get('alvos') or ()), None)
+    ini = sorted(L.inimigos(S, f), key=lambda e: (e['nome'] != mira, L.dist(f, e), e['nome']))
+    seus = sorted((g for g in S['L'] if g['lado'] == f['lado'] and g['estado'] in ('pe', 'caido')), key=lambda g: (g['estado'] != 'caido', max(0, g['pv']) / max(1, g['pvmax']), g is not f, g['nome']))
+    em = lambda *gs: ' em ' + ' e '.join(g['nome'] for g in gs)
+    if quem in ('si', 'nada', '-'): cs = [([], None, '')]
+    elif quem == 'casa': a = _alc(S, f, b, n); cs = [([], x, f' casa {x}') for x in sorted({f['x'] + d for d in range(-a, a + 1)}, key=lambda x: (min((abs(x - e['x']) for e in ini), default=0), abs(x - f['x']), x))]
+    elif quem == 'ini': cs = [([e], None, em(e)) for e in ini]
+    elif quem == 'ini2': cs = [([e], None, em(e)) for e in ini] + [([e, c], None, em(e, c)) for i, e in enumerate(ini) for c in ini[i + 1:]]
+    elif quem == 'quem': cs = [([e], None, em(e)) for e in ini + seus]
+    elif quem == 'ali': cs = [([g], None, '' if g is f else em(g)) for g in seus]
+    elif quem == 'soali': cs = [([g], None, em(g)) for g in seus if g is not f]
+    elif quem == 'caido': cs = [([g], None, em(g)) for g in seus if g['estado'] == 'caido']
+    else: cs = [([], None, '')] + [([e], None, em(e)) for e in ini]
+    if b == 'virote_guardado': comos = ['avança', 'lança', 'recua', 'golpeia']; cs = [([e], None, em(e)) for e in ini]      # a que espera: `fazer virote em ALVO se avança|lança|recua|golpeia`
+    certa = longe = por = None; outras = []
+    for como in comos:
+        for als, casa, txt in cs:
+            m = _nao(S, f, b, n, als, casa, como)
+            if m is None:
+                if certa is None: certa = (como, txt)
+                elif como and como != certa[0]: outras.append(como)
+                break
+            if m == LONGE: longe = longe or (como, txt)
+            else: por = por or m
+    certa = certa or longe
+    if not certa: return None, por or ('ninguém dos seus caiu' if quem == 'caido' else 'não há um dos seus por perto' if quem == 'soali' else 'ninguém ao alcance'), [], None
+    if b == 'virote_guardado': return f"fazer {pal}{certa[1]} se {certa[0]}", None, outras, certa[0]
+    return f"fazer {pal}" + (f' {certa[0]}' if certa[0] else '') + certa[1], None, outras, certa[0]
+
+
+class _Parado:
+    """o dado do ensaio: não rola (devolve sempre o menor), para que ler as ordens não gaste nem mostre dado nenhum"""
+    @staticmethod
+    def randint(a, b): return a
+
+
+def _ensaio(S, f, k, n, alvo=None, como=None):
+    """(a única que OUTRO módulo faz na luta) o ensaio da ordem numa CÓPIA da luta, com o dado parado: None se ela aconteceria agora (o uso se gasta), ou o que ela diria para não acontecer.
+    A luta de verdade não muda e nenhum dado rola: o que a função pede está nela, e é a ela que se pergunta"""
+    import copy
+    fn = unica.feita(k, 'luta'); S2 = copy.deepcopy(S); S2['quieto'] = False; S2['log'] = []; f2 = L.por_nome(S2, f['nome']); e2 = L.por_nome(S2, alvo['nome']) if alvo else None
+    antes = list((f2.get('unica_usos') or {}).get(k) or [0, 0, 0]); r0 = L.D.r; L.D.r = _Parado
+    try: fn(S2, f2, k, n, 'ordem', alvo=e2, alvos=[e2] if e2 else [], casa=None, como=como)
+    except SystemExit as x: return str(x.code)
+    finally: L.D.r = r0
+    if list((f2.get('unica_usos') or {}).get(k) or [0, 0, 0]) != antes: return None
+    dito = (S2['log'] or ['não pode agora'])[-1].strip(); return dito.split(': ', 1)[-1] if ': ' in dito else dito
+
+
+def _de_outro(S, f, k, u):
+    """AS ORDENS DE AGORA da única que OUTRO módulo faz na luta (as da gente: o que ela pede está na função dela, não na tabela daqui). A que dispara sozinha vem armada. A que se manda: as formas
+    `fazer PALAVRA ...` do catálogo, com o alvo de agora (dos seus, o que mais precisa; dos outros, o que ele já mirava ou o mais perto), cada uma ENSAIADA; a que não aconteceria diz por quê"""
+    o = U.hab(k)
+    if o.get('quando') == 'passiva' or not u.get('pal'): return []
+    texto = (o.get('ordem') or '') + ' ; ' + (o.get('luta_extra') or ''); pal = next((w for w in u['pal'] if re.search(r'fazer ' + re.escape(w) + r'\b', texto)), u['pal'][0])      # a palavra que o catálogo escreve
+    n = unica.luta_n(f, k); us = (f.get('unica_usos') or {}).get(k) or [0, 0, 0]; q = n.get('usos'); m = unica.luta_pode(S, f, k)
+    resta = None if q is None else max(0, q - (us[1] if us[2] == S['r'] else 0)) if (n.get('por') or 'luta') == 'rodada' else max(0, q - us[0] - (f.get('unicas_dia') or {}).get(k, 0))
+    faz = o['faz'] if re.search(r'(^|; ?|")fazer ', o.get('ordem') or '') or not o.get('luta_extra') else o['luta_extra']
+    base = dict(k=k, nome=o['nome'], preco=_preco(n), resta=resta, faz=faz, ou=[], como=None)
+    if o.get('quando') != 'ativa': cala = (f.get('unica_cala') or {}).get(k); return [dict(base, porte='desarmada' if cala else 'armada', ordem=f"{'com' if cala else 'sem'} {pal}", pode=not m and not cala, porque=m or ('desarmada' if cala else ''))]
+    formas = list(dict.fromkeys(x.group(0).replace(' em si', ' si') for x in re.finditer(r'fazer ' + re.escape(pal) + r'(?: em (?:ALIADO|ALVO|si)\b| si\b)?', texto))) or [f'fazer {pal}']
+    if len(formas) > 1: formas = [x for x in formas if x != f'fazer {pal}'] or formas      # (a palavra solta num texto não é outra forma)
+    ant = S['ordens'].get(f['nome']); ant = ant if isinstance(ant, dict) else {}; mira = ant.get('alvo') or next(iter(ant.get('alvos') or ()), None)
+    ini = sorted(L.inimigos(S, f), key=lambda e: (e['nome'] != mira, L.dist(f, e), e['nome']))
+    seus = sorted((g for g in S['L'] if g['lado'] == f['lado'] and g['estado'] in ('pe', 'caido') and g is not f), key=lambda g: (g['estado'] != 'caido', max(0, g['pv']) / max(1, g['pvmax']), g['nome']))
+    out = []
+    for fo in formas:
+        cs = [(None, 'si', f'fazer {pal} si')] if fo.endswith(' si') else [(g, None, f"fazer {pal} em {g['nome']}") for g in seus] + [(f, None, f'fazer {pal} em si')] if fo.endswith('ALIADO') else \
+             [(e, None, f"fazer {pal} em {e['nome']}") for e in ini + seus] + [(f, None, f'fazer {pal} em si')] if fo.endswith('ALVO') else [(None, None, fo)]
+        if k == 'ja_estava_atras':                          # dita antes da primeira rodada: o ensaio da ação não serve (ela só some quando a luta começa)
+            m2 = m or ('só se diz antes da primeira rodada' if S['r'] >= 1 and not f.get('uni_some') else None if any(g['estado'] == 'pe' for g in seus) else 'está sozinho: não há entre quem sumir') or (None if ini else 'ninguém ao alcance')
+            out.append(dict(base, porte='única', ordem=f"fazer {pal} em {ini[0]['nome']}" if ini else fo, forma=fo, pode=not m2, porque=m2 or '')); continue
+        certa = por = None; lado = lambda x: 'dos seus' in x                                   # (o porquê que serve: o de quem ela podia pegar, não o "não é dos seus" do primeiro que se tentou)
+        for e, como, od in cs if not m else []:
+            m2 = _ensaio(S, f, k, n, e, como)
+            if m2 is None: certa = od; break
+            por = m2 if por is None or lado(por) and not lado(m2) else por
+        out.append(dict(base, porte='única', ordem=certa or fo, forma=fo, pode=bool(certa), porque='' if certa else m or por or 'ninguém ao alcance', **({'faz': o['luta_extra']} if fo.endswith(' si') and o.get('luta_extra') else {})))
+    return out
+
+
 def agora(S, f):
-    """AS ÚNICAS DE QUEM O JOGADOR COMANDA, para as ORDENS DE AGORA da parada (a forma do habilidade.artes_agora): [dict(k, nome, porte, ordem (o que se escreve), preco, resta (os usos que faltam),
-    pode, porque (por que não agora, ou ''), faz (o texto))]. A que dispara sozinha vem com o porte 'armada' (ou 'desarmada')"""
+    """AS ÚNICAS DE QUEM O JOGADOR COMANDA, para as ORDENS DE AGORA da parada (a forma do habilidade.artes_agora): [dict(k, nome, porte, ordem (o que se escreve, EXATA: com a escolha e o alvo
+    de agora), forma (a ordem com as maiúsculas a trocar), ou (as outras escolhas que servem), preco, resta (os usos que faltam), pode, porque (por que não agora, ou ''), faz (o texto))].
+    A que dispara sozinha vem com o porte 'armada' (ou 'desarmada'), e a ordem dela é a que a desarma (`sem PALAVRA`) ou arma de novo (`com PALAVRA`)"""
     _luta(); out = []; ant = S['ordens'].get(f['nome'])
     for k, u in (f.get('unicas') or {}).items():
-        if not unica.feita(k, 'luta') or _b(k) not in FEITIO or FEITIO[_b(k)][2] == 'passiva' or k.startswith('sabor_'): continue
+        fn = unica.feita(k, 'luta')
+        if not fn or k.startswith('sabor_'): continue
+        if not _minha(k, fn): out += _de_outro(S, f, k, u); continue      # (a junção da etapa) as da gente: a função é de outro módulo, e é a ela que se pergunta
+        if FEITIO[_b(k)][2] == 'passiva': continue
         o = U.hab(k); b = _b(k); n = unica.luta_n(f, k); j = FEITIO[b][2]; us = (f.get('unica_usos') or {}).get(k) or [0, 0, 0]; por = n.get('por') or 'luta'; q = n.get('usos'); pal = (u['pal'] or [k])[0]
         resta = None if q is None else max(0, q - (us[1] if us[2] == S['r'] else 0)) if por == 'rodada' else max(0, q - us[0] - (f.get('unicas_dia') or {}).get(k, 0))
         if j == 'reage': cala = (f.get('unica_cala') or {}).get(k); m = unica.luta_pode(S, f, k); out.append(dict(k=k, nome=o['nome'], porte='desarmada' if cala else 'armada', ordem=f"{'com' if cala else 'sem'} {pal}", preco=_preco(n), resta=resta, pode=not m and not cala, porque=m or ('desarmada' if cala else ''), faz=o['luta_extra'] if o.get('luta_extra') else o['faz'])); continue
-        w = _troca_certa(S, f, b); w0 = f['arma']; f['arma'] = w if w is f.get('arma2') else w0
+        w = _troca_certa(S, f, b); w0 = f['arma']; f['arma'] = w if w is f.get('arma2') else w0; od = como = None; ou = []
         try:
             m = _pode(S, f, b, n) or _falta(S, f, n) or _mao_nao(S, f, FEITIO[b][3], L.arma_de(S, f))
-            if not m and FEITIO[b][0] in ('ini', 'ini2', 'quem', 'soali', 'caido', 'ali'):
-                cs = [x for x in S['L'] if x['estado'] in ('pe', 'caido')]; ms = [_nao(S, f, b, n, [x], None, next(iter(n['opcoes'])) if 'opcoes' in n else None) for x in cs if FEITIO[b][0] != 'ini2' or x['lado'] != f['lado']]; m = None if any(x in (None, LONGE) for x in ms) or b == 'decalque' and len(L.inimigos(S, f)) > 1 else next((x for x, c in zip(ms, cs) if (c['lado'] != f['lado']) == (FEITIO[b][0] in ('ini', 'ini2', 'quem'))), ms[0] if ms else 'ninguém ao alcance')
-            elif not m and FEITIO[b][0] in ('si', 'nada'): m = _nao(S, f, b, n, [], None, next(iter(n['opcoes'])) if 'opcoes' in n else None)
+            if not m: od, m, ou, como = _exata(S, f, b, n, o, pal)
         finally: f['arma'] = w0
-        out.append(dict(k=k, nome=o['nome'], porte='única', ordem=_forma(f, o, pal), preco=_preco(n), resta=resta, pode=not m, porque=m or '', faz=o['luta_extra'] if o.get('luta_extra') and o['dominio'] != 'luta' else o['faz']))
-        if '+' in k and _nivel(f, k) == 2 and not f.get('uni_remate'): r = o['remate']; out.append(dict(k=k + ':remate', nome=f"o remate ({r['palavra']})", porte='única', ordem='fazer remate em ALVO', preco='1 ação, 1 de fôlego', resta=1, pode=f['fol'] >= 1, porque='' if f['fol'] >= 1 else 'falta fôlego', faz=r['faz']))
+        out.append(dict(k=k, nome=o['nome'], porte='única', ordem=od or _forma(f, o, pal), forma=_forma(f, o, pal), ou=ou, como=como, preco=_preco(n), resta=resta, pode=not m, porque=m or '', faz=o['luta_extra'] if o.get('luta_extra') and o['dominio'] != 'luta' else o['faz']))
+        if '+' in k and _nivel(f, k) == 2 and not f.get('uni_remate'):
+            r = o['remate']; e = next((e for e in sorted(L.inimigos(S, f), key=lambda e: (L.dist(f, e), e['nome'])) if L.dist(f, e) <= max(1, L.arma_de(S, f)['alcance'])), None); m = 'falta fôlego' if f['fol'] < 1 else '' if e else 'nenhum inimigo ao alcance da arma'
+            out.append(dict(k=k + ':remate', nome=f"o remate ({r['palavra']})", porte='única', ordem=f"fazer remate em {e['nome']}" if e else 'fazer remate em ALVO', forma='fazer remate em ALVO', ou=[], preco='1 ação, 1 de fôlego', resta=1, pode=not m, porque=m, faz=r['faz']))
     return out
 
 

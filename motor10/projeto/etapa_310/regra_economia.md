@@ -10,12 +10,12 @@
 
 - **A loja pede** o valor, sem os 10% dos bens. **Pelas peças ela paga 40% do valor** a quem não tem mão de comércio, e 5 pontos a mais por grau, até 60% (8.7; `tabelas_mercado.PAGA_PECA`).
 - **A peça igual.** A loja paga **20% a menos por cada peça igual que já tem na prateleira** (mesmo tipo, mesma família ou material, mesma categoria; o recorte da armadura não conta).
-- **O BALCÃO.** A loja compra peça de quem chega com a prata que gira no balcão, e cada peça comprada **ocupa lugares** dele até achar quem a leve: **a Comum 1, a Incomum 2, a Rara 4, a Épica 8**.
+- **O BALCÃO.** A loja compra peça de quem chega com a prata que gira no balcão, e cada peça comprada **ocupa lugares** dele até achar quem a leve. **A obra nova** (a peça que tem autor vivo: alguém deste tempo a forjou, e pode forjar outra amanhã) ocupa **a Comum 1, a Incomum 2, a Rara 4, a Épica 8**. **A peça achada, tomada, herdada ou antiga** (sem autor vivo) ocupa **1 lugar, seja qual for a categoria** (a decisão do Mestre na junção: com o dobro por categoria para todas, quatro Raras de uma descida saíam por 432, 103, 24 e 5, e uma Única vendida fechava a loja por meses; o que o balcão segura é a forja para vender, `mercado.obra_nova`).
   **Por lugar ocupado, a loja paga 30% a menos pela peça seguinte, seja qual for** (as reduções se multiplicam). O tempo desocupa um lugar por vez: **um a cada 7 dias na capital, 8 na cidade, 10 na vila, 14 na aldeia e no posto**.
   - **Uma peça só, vendida a uma loja que não a tem, com o balcão livre, rende os 40% inteiros, sempre.** O balcão pesa na repetição, nunca na primeira.
   - Numa vila, quatro Comuns de tipos que a loja não tem, vendidas no mesmo dia por um Leigo, saem por 40%, 28%, 20% e 14% do valor. Uma a cada dez dias, todas saem por 40%.
   - O que o povo do lugar faz e o que a loja já tinha **não ocupam o balcão**: só o que se vende a ela. (A regra de antes contava a prateleira inteira da categoria, e a loja cheia de espada do ferreiro da vila pagava nada por uma peça que ela não tinha.)
-  - Vale para toda peça vendida, também a que se tirou de um morto: quem volta da descida com cinco espadas vende a melhor primeiro, ou anda até outra loja. **O balcão é de cada lugar.**
+  - Vale para toda peça vendida, também a que se tirou de um morto (essa ocupa um lugar só): quem volta da descida com quatro Raras de feitios diferentes leva 432, 302, 211 e 148 no mesmo dia; quem as forjou, 432, 103, 24 e 5. Vende-se a melhor primeiro, ou anda-se até outra loja. **O balcão é de cada lugar.**
   - O que a loja **pede** não muda. O que ela compra vai para a prateleira, e quem compra a igual de lá abre espaço para outra igual (o balcão, só o tempo desocupa).
 - **A mesa diz antes da venda** (`mercado.py ver` e a MESA, a linha **O balcão**): livre, a regra numa frase; ocupado, "hoje paga 70% do que pagaria por qualquer peça, porque comprou há pouco (o balcão tem 1 lugar ocupado; desocupa um a cada 10 dias, e volta ao preço inteiro em 10 dias)". A venda diz o mesmo no fim.
 - **A parte de quem vai junto** (o `pegar` da descida) usa a mesma conta: o que a loja de casa daria hoje por ela a um Leigo, com o balcão e a prateleira como estão, e as peças pegas juntas contam uma depois da outra.
@@ -29,8 +29,8 @@
 | o mesmo com a tenaz Incomum de poupa-ferro (FJ8) | as mesmas | 5,6 (o pior 5,6); 1,5 depois |
 | o mesmo com a gazua na lista (MA9) | as mesmas | 4,8 (o pior 4,8); 0,8 depois |
 | o mesmo com a Língua de Feira no Grão-Mestre (HB9) | as mesmas | 5,5 (o pior 6,2); 1,9 depois |
-| **quem já é Treinado** (meta nova) | até 27 (uma vez e meia o soldo de 18), o pior até 54; até 4 depois | 13,9 (o pior 32,0); o anão 22,9 (35,4); quase nada depois |
-| **quem já é Mestre** (meta nova) | até 36 (o dobro do soldo), o pior até 54; até 4 depois | 21,3 (o pior 35,0); o anão 29,2 (35,4); quase nada depois |
+| **quem já é Treinado** (meta nova) | até 27 (uma vez e meia o soldo de 18), o pior até 54; até 4 depois | 18,0 (o pior 32,0); o anão 23,1 (35,4); quase nada depois |
+| **quem já é Mestre** (meta nova) | até 36 (o dobro do soldo), o pior até 54; até 4 depois | 21,4 (o pior 35,0); o anão 31,1 (35,4); quase nada depois |
 | a feira rara: a peça que mais rende, na capital, 120 dias | até 6 por dia; quem espera o balcão, até 20 | de 2,2 a 4,2; o que espera, 3,0 (Leigo) a 11,8 (Lendário em comércio) |
 | o coletor a soldo | até 24 por dia no primeiro mês, 6 em 120 dias | 11,9 no primeiro mês, 2,7 em 120 dias (com a escolta, 4,5 e 0,9) |
 
@@ -55,7 +55,7 @@ As linhas são as do arquivo no começo da etapa. **Ficam como estão**, porque 
 | **1005** | "Com a arma pela matéria e a loja farta da categoria inteira (8.8) ..." | acrescentar: "(a loja farta da categoria inteira saiu no Dia 310: no lugar dela, o balcão)" |
 | **1006** | "Com a loja pagando 40% pelas peças ... com 52,5% de chance de dar certo" | "**Com a loja pagando 40% pelas peças** (decisão do jogador) **e o balcão** (Dia 310: a forja de quatro partes acerta mais, e reabriu a conta), o ferreiro de começo rende 4,7 nos 5 primeiros dias e cerca de 1 depois. Quem já é Treinado tira 14 por dia na primeira semana de uma loja nova, e o Mestre, 21: é um ganho por loja, não um salário." |
 | **1235** | "Com a loja pagando 40% pelas peças e farta depressa (8.8)" | "... e com o balcão cheio depressa (8.8)" |
-| **1240** | "quatro peças Raras de tipos diferentes levam 1.274 (432, 345, 276 e 221: a loja farta, 8.8), e as nove ... sobram 136" | "quatro peças Raras de tipos diferentes, no mesmo dia, levam 564 (432, 103, 24 e 5: o balcão, 8.8); começando pelo montante, a alabarda e o malho, 938. A Rara ocupa quatro lugares: numa vila, a segunda só volta a valer inteira 40 dias depois." |
+| **1240** | "quatro peças Raras de tipos diferentes levam 1.274 (432, 345, 276 e 221: a loja farta, 8.8), e as nove ... sobram 136" | "quatro peças Raras de tipos diferentes, achadas na descida e vendidas no mesmo dia, levam 1.093 (432, 302, 211 e 148: o balcão, 8.8; a peça achada ocupa um lugar). Forjadas por quem vende, 564 (432, 103, 24 e 5): a obra Rara ocupa quatro lugares, e numa vila a segunda só volta a valer inteira 40 dias depois." |
 | **2000** (o `pegar`) | "(40% do valor, com a loja farta como está)" | "(40% do valor, com o balcão e a prateleira como estão)" |
 | **2162** | "a loja farta conta a gazua junto com as peças da mesma categoria" | "a gazua ocupa o balcão como as outras peças" |
 | **3180** (Inteligência) | "**a leva da alquimia** (fora da Lei do Valor) e **a Conjuração do arcano fora da luta**: soma por cima" | "**a leva da alquimia**: soma (Inteligência − 50) ÷ 10, de −2 a +5 (a régua da bancada: o peso do atributo não mexe na obra) · **a Conjuração do arcano fora da luta**: soma por cima" |

@@ -151,7 +151,7 @@ def faz(k, grau=GRAU, oferta=False):
 # pontos, e a classe Comum mais uns poucos); a de ofício, de 30% a 72%. E contra o alvo comum a todas (o guarda recém-nascido de antes: espada, escudo e malha), nenhuma passa de 75%.
 # A FORÇA DO BERÇO NA LUTA, na oferta (de cada 100 duelos contra o guarda de antes, a média das três builds): quem escolhe sabe onde começa. A BN5 confere a palavra com a medida
 NA_LUTA = [(75, 'forte: a arma da família vence quase todo guarda'), (43, 'no meio: vale um guarda de igual para igual'), (28, 'abaixo do meio: um guarda ganha dele mais do que perde'), (0, 'fraco: um guarda quase sempre o vence, e ele escolhe a briga')]
-BERCO_LUTA = dict(forja=0, caça=28, guarda=43, mercador=0, templo=0, nobre=75, torre=43, bruxa=28, druida=28, botica=0, rua=0)
+BERCO_LUTA = dict(forja=0, caça=28, guarda=43, mercador=0, templo=0, nobre=75, torre=43, bruxa=28, druida=43, botica=0, rua=0)      # (a junção da etapa: com as únicas na luta o druida mede de 45 a 47% contra o guarda: é 'no meio', e não abaixo)
 def na_luta(molde): return next(d for v, d in NA_LUTA if v == BERCO_LUTA[molde])
 
 
@@ -160,9 +160,18 @@ FAIXA_OFICIO = (30, 72)
 FAIXA_GUARDA = 75
 
 
+_UM = {'casas': 'casa', 'turnos': 'turno', 'rodadas': 'rodada', 'estados': 'estado', 'verdades': 'verdade', 'vezes': 'vez', 'degraus': 'degrau', 'filetes': 'filete', 'peças': 'peça', 'aliados': 'aliado', 'dias': 'dia',
+       'blocos': 'bloco', 'doses': 'dose', 'pontos': 'ponto', 'golpes': 'golpe', 'usos': 'uso', 'inimigos': 'inimigo', 'ações': 'ação', 'horas': 'hora', 'lutas': 'luta', 'dados': 'dado', 'homens': 'homem', 'passos': 'passo'}
+
+
 def no_degrau(t, g=0):
-    """o texto do catálogo das únicas escreve os três degraus juntos ("+2 / +3 / +4"): fica só o número do degrau g (0 Recebida, 1 Firmada, 2 Plena)"""
-    n = r'([+−-]?\d+(?:[.,]\d+)?%?)'; return re.sub(f'{n} / {n} / {n}', lambda m: m.group(max(0, min(2, g)) + 1), t)
+    """o texto do catálogo das únicas escreve os três degraus juntos ("+2 / +3 / +4"): fica só o número do degrau g (0 Recebida, 1 Firmada, 2 Plena). O "%" escrito só no último vale para os três
+    ("15 / 25 / 33%" é 15%), e o número 1 leva a palavra seguinte ao singular ("1 / 1 / 2 casas" é 1 casa)"""
+    n = r'([+−-]?\d+(?:[.,]\d+)?%?)'
+    def um(m):
+        x = m.group(max(0, min(2, g)) + 1); x += '%' if m.group(3).endswith('%') and not x.endswith('%') else ''; w = m.group(4) or ''
+        return x + (' ' + _UM[w.strip()] if x.lstrip('+−-') == '1' and w.strip() in _UM else w)
+    return re.sub(f'{n} / {n} / {n}( [a-zà-ú]+)?', um, t)
 
 
 def tecs(b): return [_hab(x) for x in b['tec']]

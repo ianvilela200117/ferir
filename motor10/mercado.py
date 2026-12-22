@@ -13,7 +13,7 @@ O lugar tem prata contada: loja sem prata não compra. Tudo por evento (`compra`
     A armadura, na proporção do que cobre: o elmo vale um quarto) menos o conserto que pedem (2% por ponto gasto); quebrada, a sucata (10%); sob medida, uma categoria abaixo.
     A loja pede o valor; PELAS PEÇAS PAGA MENOS QUE PELOS BENS: 40% do valor, e 5 pontos a mais por grau de comércio de quem vende (até 60%);
     e 20% a menos por cada peça igual (tipo, família ou material, categoria) que já tem na prateleira.
-    O BALCÃO (Dia 310): cada peça que a loja compra ocupa lugares do balcão dela (lugar.balcao: a Comum 1, a Incomum 2, a Rara 4, a Épica 8), e por lugar ocupado ela paga 30% a menos
+    O BALCÃO (Dia 310): cada peça que a loja compra ocupa lugares do balcão dela (lugar.balcao: a obra nova, de autor vivo, a Comum 1, a Incomum 2, a Rara 4, a Épica 8; a achada, tomada ou antiga, 1), e por lugar ocupado ela paga 30% a menos
     pela seguinte, seja qual for; o tempo desocupa um lugar a cada 7 (capital), 8 (cidade), 10 (vila) ou 14 dias (aldeia, posto). UMA PEÇA SÓ, na loja que não a tem e de balcão livre,
     rende sempre a parte inteira: a regra pesa na repetição. O que o povo do lugar faz para a prateleira não ocupa o balcão. A mesa diz o balcão antes da venda.
     A peça que está EM USO não se vende: guarda-se antes (`ato.py tirar ITEM`).
@@ -347,10 +347,21 @@ def balcao(E, lid):
     return max(0, int(b.get('n', 0)) - max(0, E['relogio']['dia'] - b.get('dia', 0)) // C.balcao_dias(l.get('tipo')))
 
 
-def ocupa_balcao(E, lid, cat):
+def obra_nova(E, it):
+    """a peça é OBRA DE GENTE DESTE TEMPO (tem autor, e ele vive)? É ela que enche o balcão depressa: quem forja para vender faz outra amanhã. A achada na descida, a tomada de um morto,
+    a herdada e a antiga não se repetem: ocupam um lugar só"""
+    q = E['gente'].get(it.get('feito_por') or ''); return bool(q) and q.get('estado') == 'vivo'
+
+
+def lugares_peca(E, it):
+    """quantos lugares do balcão esta peça ocupa ao ser vendida (tabelas_mercado.balcao_ocupa): a obra nova, 1, 2, 4, 8... pela categoria; a que não tem autor vivo, 1"""
+    return C.balcao_ocupa(it['cat'], obra_nova(E, it))
+
+
+def ocupa_balcao(E, lid, it):
     """o efeito de uma peça que a loja compra: ocupa o balcão. O dia guardado é o do último lugar que se desocupou: vender de novo não apaga os dias que já correram"""
     n = balcao(E, lid); b = E['lugares'][lid].get('balcao'); hoje = E['relogio']['dia']; ritmo = C.balcao_dias(E['lugares'][lid].get('tipo'))
-    return ['lugar', lid, 'balcao', 'poe', dict(n=n + C.balcao_ocupa(cat), dia=b['dia'] + (hoje - b['dia']) // ritmo * ritmo if n else hoje)]
+    return ['lugar', lid, 'balcao', 'poe', dict(n=n + lugares_peca(E, it), dia=b['dia'] + (hoje - b['dia']) // ritmo * ritmo if n else hoje)]
 
 
 def farta(E, lid, it, ja=0):
@@ -459,7 +470,7 @@ def vender_peca(E, pid, iid, quebra=False):
     if cx < prata: sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(mesa_p)} por {_diz_peca(it)}" if cx < mesa_p
                             else f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata, e o mercador não fecha {_diz_peca(it)} por esse preço")
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], ['item', iid, 'dono', 'poe', None], ['item', iid, 'onde', 'poe', lid],
-          ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} vendeu à loja {estado.de(E, lid)}, por {_m(prata)} de prata"], ocupa_balcao(E, lid, it['cat'])] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
+          ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} vendeu à loja {estado.de(E, lid)}, por {_m(prata)} de prata"], ocupa_balcao(E, lid, it)] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else [])
     dom = talento.mostra(E, pid) if not ps and prata > paga_peca(E, pid, it, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
     ef += _vendeu(E, pid, ja=ef) + dons.desperta(E, pid, 'pecas', 1, ja=ef)          # (fase 3) a primeira venda do dia; a conta do Olho de Liga
     ol, ol_txt = dons.olho_liga(E, pid, it); ef += ol       # (o conserto da fase 3) o Olho de Liga lê a peça (o escondido se mostra no primeiro olhar)
@@ -695,7 +706,7 @@ def ver(E, pid):
     minhas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and _e_peca(it)]
     bc = diz_balcao(E, lid)                                 # O BALCÃO dito antes da venda (a etapa do Dia 310): quanto a loja paga hoje e quando volta ao preço inteiro; livre, a regra numa frase
     if minhas or bc: L += ['', f"**O balcão** (a loja comprando peça sua: {_pct(parte_peca_vista(p))} do valor, {1 - C.FARTA:.0%} a menos por igual que ela já tem): " + (f'hoje paga {bc}.' if bc else
-                     f"livre, paga o preço inteiro pela primeira; cada peça vendida tira {1 - C.BALCAO:.0%} da seguinte, seja qual for (a Incomum pesa por 2, a Rara por 4), e um lugar se desocupa a cada {C.balcao_dias(l.get('tipo'))} dias.")]
+                     f"livre, paga o preço inteiro pela primeira; cada peça vendida tira {1 - C.BALCAO:.0%} da seguinte, seja qual for (a obra nova, de autor vivo, pesa mais: a Incomum por 2, a Rara por 4; a achada ou tomada, por 1), e um lugar se desocupa a cada {C.balcao_dias(l.get('tipo'))} dias.")]
     if minhas: L += ['**As suas peças** (o que a loja paga hoje por uma; a que está em uso não se vende sem guardar): '
                      + ' · '.join(f"{i} {_diz_peca(it)}{' EM USO' if it.get('uso') else ''}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in minhas[:8]) + (f' · e mais {len(minhas) - 8}' if len(minhas) > 8 else '')]
     L += ['', 'Negociar não gasta bloco (`python3 mercado.py ...`): `comprar BEM N` · `vender BEM N|tudo` · `vender tudo` (a cesta: um troco só) · `comprar ITEM` · `vender ITEM` · `preco BEM N` (só olha)']

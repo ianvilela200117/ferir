@@ -1450,7 +1450,7 @@ def pegar(E, pid, o_que='tudo', quem=None):
     for it in sorted(its, key=lambda it: (-parte_peca(E, it, len(g), d.get('casa')), it['id'])):
         pp = parte_peca(E, it, len(g), d.get('casa'), ja); custo = pp * (len(g) - 1)
         if custo > bolsa: deixa.append((it, pp)); continue
-        bolsa -= custo; leva.append((it, pp)); ja += mercado.C.balcao_ocupa(it['cat']) if it.get('tipo') in mercado.LOJA_PECAS else 0
+        bolsa -= custo; leva.append((it, pp)); ja += mercado.lugares_peca(E, it) if it.get('tipo') in mercado.LOJA_PECAS else 0
         for c in g:
             if c != q and pp: paga[c] = paga.get(c, 0) + pp
     if not est and not leva:

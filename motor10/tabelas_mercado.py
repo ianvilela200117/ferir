@@ -138,7 +138,10 @@ FARTA = 0.8                 # A PEÇA REPETIDA: a loja paga isto vezes por cada 
 # lugar faz e as que a loja já tem não ocupam o balcão (com a prateleira cheia de peça alheia, uma peça que a loja não tem saía por nada). Guarda-se no lugar (lugar.balcao: {n: lugares, dia})
 BALCAO = 0.7
 BALCAO_DIAS = dict(aldeia=14, posto=14, vila=10, cidade=8, capital=7)       # em quantos dias o balcão desocupa um lugar (o tipo que não está aqui: como a vila)
-def balcao_ocupa(cat): return 2 ** max(0, cat)                              # os lugares do balcão que uma peça desta categoria ocupa: Comum 1, Incomum 2, Rara 4, Épica 8
+def balcao_ocupa(cat, obra=True): return 2 ** max(0, cat) if obra else 1         # os lugares do balcão que uma peça ocupa. A OBRA NOVA (peça com autor vivo: a que alguém deste tempo forjou, e pode
+                                                                            # forjar outra amanhã): Comum 1, Incomum 2, Rara 4, Épica 8. A peça ACHADA, TOMADA OU ANTIGA (sem autor vivo): 1 lugar, seja qual
+                                                                            # for a categoria (a decisão do Mestre na junção da etapa: com o dobro por categoria para todas, quatro Raras de uma descida
+                                                                            # saíam por 432, 103, 24 e 5, e uma Única vendida fechava a loja por meses; o que o balcão segura é a forja para vender)
 def balcao_dias(tipo): return BALCAO_DIAS.get(tipo, BALCAO_DIAS['vila'])
 
 
