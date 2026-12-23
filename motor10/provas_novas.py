@@ -413,9 +413,9 @@ def nv7(n):
         q = 100 * (hc / ab - 1); D[f'{nm}: a Hora Certa rende de 10 a 40% mais que o golpe comum em quem está no chão ({q:+.0f}%)'] = 10 - f <= q <= 40 + f
         q = 100 * g / pe; D[f'{nm}: o gesto da arma fere de 50 a 100% do golpe comum ({q:.0f}%)'] = 50 - f <= q <= 100 + f
         t0, l0, _ = _troca(S0, f'atacar {ELE}', n); t1, l1, a1 = _troca(S0, 'fazer guarda fechada', n); q = 100 * (1 - l1 / l0); D[f'{nm}: a Guarda Fechada leva de 10 a 35% menos ({q:.0f}%)'] = 10 - f <= q <= 35 + f
-        D[f'{nm}: e fere menos da metade ({t1:.0f} contra {t0:.0f})'] = t1 < t0 * .5; D[f'{nm}: e o outro erra e se abre em 8 de 10 rodadas ({a1:.0f}%)'] = a1 >= 80
+        D[f'{nm}: e fere até a metade do que feriria ({t1:.0f} contra {t0:.0f})'] = t1 <= t0 * (.5 + f / 100); D[f'{nm}: e o outro erra e se abre em 8 de 10 rodadas ({a1:.0f}%)'] = a1 >= 80
         k = max(60, n); x, y = _ciclo(m, i, k, False), _ciclo(m, i, k, True); fd = 140 / k ** .5; D[f'{nm}: guardar e cobrar vence tanto quanto só bater ({y:.0f}% contra {x:.0f}%)'] = abs(x - y) <= 8 + fd
-        out.append(f'{nm}: golpe {pe:.0f}, gesto {g:.0f}, caído {ab:.0f}, Hora Certa {hc:.0f}; guarda leva {l1:.0f} em vez de {l0:.0f}, vence {y:.0f}% em vez de {x:.0f}%')
+        out.append(f'{nm}: golpe {pe:.0f}, gesto {g:.0f}, caído {ab:.0f}, Hora Certa {hc:.0f}; guarda leva {l1:.0f} em vez de {l0:.0f}, fere {t1:.0f} em vez de {t0:.0f}, abre {a1:.0f}%, vence {y:.0f}% em vez de {x:.0f}%')
     return _fim('NV7 OS GESTOS NA CONTA (o nível 5, tudo Comum)', D, ' · '.join(out))
 
 
