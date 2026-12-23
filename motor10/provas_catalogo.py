@@ -123,7 +123,7 @@ def ct2(n):
         return E, pid, quieto(masmorra._ve_quem, E, pid, s, L), L
     _, _, e4, L4 = sala(4, 0); _, _, e3, _ = sala(3, 0); _, _, e0, _ = sala(None, 0); R['do Mestre, a sala perde o primeiro turno'] = e4['surpresa'] == 'B' and any('o Passo Manso' in x for x in L4) and e3['surpresa'] is None and e0['surpresa'] is None
     R['a sala em alerta, não'] = all(sala(4, 1)[2]['surpresa'] != 'B' for _ in range(3))
-    E, pid, e4, _ = sala(4, 0); E['gente'][pid]['marca']['masmorra'].update(fase='encontro', encontro=e4); R['a mesa diz'] = 'NÃO OUVIRAM' in '\n'.join(masmorra.le_encontro(E, pid))
+    E, pid, e4, _ = sala(4, 0); E['gente'][pid]['marca']['masmorra'].update(fase='encontro', encontro=e4); R['a mesa diz'] = 'NINGUÉM OUVIU O GRUPO CHEGAR' in '\n'.join(masmorra.le_encontro(E, pid))
     E, pid = mundo({'passo_manso': 4}); L = []; R['o bicho do acaso é dele'] = CT.calado(E, pid, dict(viu='bicho', especie='lobo', n=1), L)['viu'] == 'caçador' and CT.calado(E, pid, dict(viu='eles', tipo='bicho'), L)['viu'] == 'nós' and CT.calado(E, pid, dict(viu='eles', tipo='bando'), L)['viu'] == 'eles' and len(L) == 2
     R['a falha por pouco não dá surpresa a eles'] = CT.calado_ali(E, pid, 'eles', 'A', 1, fake(-2), L) is None and CT.calado_ali(E, pid, 'eles', 'A', 1, fake(-9), L) == 'A'
     # na rua: a falha é escrita, e a que foi por pouco não tem dono
