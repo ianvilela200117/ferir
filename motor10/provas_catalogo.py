@@ -374,6 +374,8 @@ def ct12(n):
         R[f'{nm}: uma vez por dia'] = 'já saiu hoje' in (recusa(CT.benze, E, pid) or '') and not estado.valida(E); falta = M.BLOCOS_DIA - E['relogio']['bloco']
         estado.aplica(E, 'tempo', [['relogio', falta]], texto='a noite'); R[f'{nm}: ainda na virada da noite'] = E['relogio']['bloco'] == 0 and estado.firmeza(E, pid) == f0[pid] + b; estado.aplica(E, 'tempo', [['relogio', 1]], texto='a manhã'); R[f'{nm}: e acaba com ela'] = estado.firmeza(E, pid) == f0[pid]
     E, pid, qs = praca({'benzimento': 5}); q = qs[0]; E['gente'][pid].setdefault('lacos', {})[q] = 'companheiro'; t = quieto(CT.benze, E, pid); R['sem nomes, os da casa'] = E['gente'][q]['nome'] in t and CT.benzido(E, E['gente'][q]) == 4; E, pid, qs = praca(); R['quem não tem'] = 'não tem o Benzimento' in (recusa(CT.benze, E, pid) or '')
+    # a conferência: a mão fraca não estica a bênção forte (nem a apaga)
+    E, pid, qs = praca({'benzimento': 0}); q = qs[0]; hoje = E['relogio']['dia']; E['gente'][q].setdefault('marca', {})['benzimento'] = dict(ate=hoje * M.BLOCOS_DIA, n=4); t = quieto(CT.benze, E, pid, [q]); R['a mão fraca não estica a bênção forte'] = E['gente'][q]['marca']['benzimento'] == dict(ate=hoje * M.BLOCOS_DIA, n=4) and 'bênção mais forte' in t
     return _fim('CT12 O BENZIMENTO', R)
 
 
@@ -779,6 +781,14 @@ def hb18(n):
             tot += 1
             if C.mudo(h['g'], g): mudos.append(f'{k} {H.CURTO[g]}')
             elif not HB._abre(k, g): calados.append(f'{k} {H.CURTO[g]}')
+    # a conferência: nenhum degrau tira o que o de baixo dava (um número que sobe com o grau não desce em nenhum), e a frase não tropeça ("lê também: e a durabilidade")
+    peso = lambda v: float(v) if isinstance(v, (bool, int, float)) else (v[0] * v[1] if isinstance(v[0], float) else v[0] * (v[1] + 1) / 2) if isinstance(v, tuple) else (lambda m: int(m[1]) * (int(m[2]) + 1) / 2 if m else None)(re.fullmatch(r'(\d+)d(\d+)', str(v)))
+    for k, h in H.HABILIDADES.items():
+        if h.get('gesto'): continue
+        for c, v in h['g'].items():
+            x = [peso(y) for y in v]
+            if None not in x and sorted(x) != x and sorted(x, reverse=True) != x: mudos.append(f'{k}.{c} sobe e desce')
+        calados += [f'{k} {H.CURTO[g]} (tropeça)' for g in range(1, 6) if ': e ' in C.diz(h, k, g - 1, g)]
     import tabelas_build as TB; vazias = [k for k, (c, _) in TB.FAZ_NUM.items() if c not in H.HABILIDADES[k]['g']]      # a frase da oferta que lê um número que o catálogo já não tem
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'} · frases da oferta sem o número que prometem: {vazias or 'nenhuma'}", not mudos and not calados and not vazias)
 

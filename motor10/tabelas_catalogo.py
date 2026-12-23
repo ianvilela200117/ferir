@@ -67,6 +67,8 @@ ARTES = {
     'giro_malho': {1: dict(dano=('+', .02))}, 'empurrao': {1: dict(dano=('+', .03))}, 'chuva_setas': {1: dict(dado='2d2')},
 }
 
+NAO_DESCE = (('guarda_ponta', 2, 'dano'), ('flecha_prende', 2, 'acerto'))      # (o conferente) o degrau que ganhava uma coisa e perdia outra que o de baixo já dava: fica com a do de baixo
+
 # O ROMPER A LINHA: vira linha de Arte (um executor só, habilidade.arte_faz). O nome, o campo (mover), as origens e a vaga são os de sempre
 TAMBEM = {'tranco': ('lança', 'alabarda')}      # as armas que a habilidade ganha além das dela (o nó da Haste vendia o Tranco, e ele não valia com a haste: o cabo também bate no queixo)
 CHEGA = {'encomenda_rei': 14}              # a única que chega sozinha na virada, de tantos em tantos dias (unica_gente._v_rei): a mesa conta o dia
@@ -217,7 +219,7 @@ def diz(h, k, g0, g1):
         if modo == 'cala': continue
         if modo == 'abre': out.append(f"abre: {nome}" if b else f"perde: {nome}"); continue
         if modo == 'fecha': out.append(f"não é mais {nome}" if not b else nome); continue
-        if modo == 'txt': out.append(f"{nome}: {b}"); continue
+        if modo == 'txt': out.append(f"{nome}: {b[2:] if str(b).startswith('e ') else b}"); continue
         out.append(f"{nome} {_val(modo, a)} → {_val(modo, b)}")
     return '; '.join(out)
 
@@ -244,6 +246,7 @@ def entra(H):
     for k, graus in ARTES.items():
         for gr, muda in graus.items():
             if mudo(artes[k]['g'], gr): _muda_arte(artes[k]['g'], gr, muda)
+    for k, gr, c in NAO_DESCE: t = list(artes[k]['g'][c]); t[gr] = max(t[gr], t[gr - 1]); artes[k]['g'][c] = tuple(t)
     artes['romper_linha'] = r = dict(ROMPER, g=dict(ROMPER['g'])); H['ARTE_ARMAS'].setdefault(None, ())
     hab['romper_linha'].update(tipo='arte', custo=ROMPER_CUSTO, armas=PERTO, ordem='romper', g=r['g'], medido=MEDIDO_ROMPER, mede='m', cena=r['cena'], arte=True, porte='pequena', faz=r['faz'], origens=('E', 'Li', 'Me'))
     H['ARTE_MEDIDO']['romper_linha'] = MEDIDO_ROMPER

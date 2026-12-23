@@ -71,6 +71,13 @@ Escrito pela frente CATÁLOGO para quem junta. O contrato: `DESENHO_EQUIPE.md`, 
 | `MUDANCAS.md:424` | "**No catálogo, sem gancho no motor:** ... (o Mestre os aplica em cena; a classe da fase 4 traz a maioria). **A Mão de Reparo e o Ajuste Fino dão o efeito e ainda não ganham marca** (...)" | fica como história, com "(feito no Dia 310: REGRAS 29.12)" no fim |
 | `MUDANCAS.md:428` | "**Pendente:** as 14 habilidades do catálogo sem gancho no motor, e a marca da Mão de Reparo e do Ajuste Fino." | o mesmo: "(feito no Dia 310)" |
 | `MUDANCAS.md:541` e `:643` | "o Romper a Linha e o Eco de Golpe não entram na oferta nem no quadro, porque a luta ainda não os lê" | o mesmo: "(desde o Dia 310 a luta os lê, e eles entram)" |
+| a tabela das Artes (`REGRAS.md`, "O ramo, A Arte, O preço"), a Dança das Lâminas | "dado 1d4·1d6·1d6·1d8·1d8·1d8" | "dado 1d4·1d6·2d3·1d8·1d8·1d8" |
+| a mesma, a Lança de Luz | "acerto +1·+1·+1·+1·+1·+2" | "acerto +1·+1·+2·+2·+2·+3" |
+| a mesma, a Guarda de Ponta | "dano 100%·100%·100%·110%·120%·130%" | "dano 100%·105%·105%·110%·120%·130%" |
+| a mesma, o Muro de Pontas | "acerto +0·+0·+1·+1·+2·+3" | "acerto +0·+1·+1·+2·+2·+3" |
+| a mesma, a Chuva de Setas | "dado 1d4·1d4·1d6·1d6·1d8·1d8" | "dado 1d4·2d2·1d6·1d6·1d8·1d8" |
+
+(A tabela das Artes, conferida grau a grau contra o código: essas cinco linhas ainda diziam o número de antes. As outras cinco que o catálogo mexeu, a junção já escreveu com os números dela.)
 
 O 37.3 (`REGRAS.md:4345`) ganha, no fim: "O nó que não serve com a arma de hoje diz isso antes da compra e pede `mesmo`; o que dá uma habilidade que a pessoa já tem sobe um grau dela, até um grau acima do que ele dá; daí em diante, soma as marcas do nó (CT17)."
 
