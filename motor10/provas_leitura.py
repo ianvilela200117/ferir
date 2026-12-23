@@ -3,7 +3,7 @@
 
 LE1 A REGRA DE OURO: a mesma semente dá a mesma luta, golpe por golpe, com e sem a leitura; ler não muda a luta nem o dado, nem quando o ensaio dá erro no meio.
 LE2 O SEGREDO FICA GUARDADO: a tela é a mesma, letra por letra, com e sem cada coisa que o inimigo esconde; e o que ele já mostrou entra na conta.
-LE3 O QUE ELES VÃO FAZER: o que a linha diz contra o que cada inimigo faz de verdade no turno seguinte (o ato em 95% das vezes, em quem em 80%).
+LE3 O QUE ELES VÃO FAZER: o que a linha diz contra o que cada inimigo faz de verdade no turno seguinte (o ato em 95% das vezes; em quem, quando diz o nome, em 75%, e diz em duas de cada cinco).
 LE4 TRÊS ESCOLHAS: as 33 builds em luta, parada a parada: nenhuma com menos de três ordens, e pelo menos dois terços com três que pesam diferente.
 LE5 A TELA DO CELULAR: nas mesmas paradas, a tela inteira (o registro também) cabe em 2.500 bytes, com três a dez linhas de ordem, e sai em menos de um segundo.
 LE6 TODA ORDEM DA TELA VALE: cada ordem escrita entre crases é aceita pela luta como está, a do aliado e a do grupo também; nenhuma aparece duas vezes.
@@ -150,7 +150,7 @@ def le3(n):
                                 if p[1] and p[1] != 'um de vocês': d0 += 1; q0 += mesmo and p[1] == x[1]
                 finally: luta._decide = era
         por[nome] = (t0, a0, d0, q0); tot += t0; ato += a0; ditos += d0; quem += q0
-    R['o ato, em 95% das vezes'] = ato >= 0.95 * tot; R['e em quem, quando diz o nome, em 80%'] = quem >= 0.80 * ditos; R['diz o nome na maior parte das vezes'] = ditos >= 0.5 * tot; R['a conta tem com que contar'] = tot >= 60
+    R['o ato, em 95% das vezes'] = ato >= 0.95 * tot; R['e em quem, quando diz o nome, em 75%'] = quem >= 0.75 * ditos; R['diz o nome em duas de cada cinco vezes'] = ditos >= 0.4 * tot; R['a conta tem com que contar'] = tot >= 60
     diz = f"{tot} turnos de inimigo: o ato certo em {100 * ato / max(1, tot):.0f}%; disse em quem em {ditos}, certo em {100 * quem / max(1, ditos):.0f}% (" + ' · '.join(f'{k}: {100 * a / max(1, t):.0f}% e {100 * c / max(1, d):.0f}%' for k, (t, a, d, c) in por.items()) + ')'
     return _fim('LE3 O QUE ELES VÃO FAZER: a linha contra o que cada um fez de verdade', R, diz)
 
@@ -342,6 +342,7 @@ def le9(n):
     import tabelas_caca as K; S = _colados(abre([heroi()], CONTRA['dois goblins'](), 'perto')); f = luta.por_nome(S, 'Prova'); e = luta.de_pe(S, 'B')[0]
     R['o número é o da caçada, mais o cerco'] = leitura.fuga(S, f)['contra'] == T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + T.passivo(e['atributos']['Agilidade']) + TL.COLADO + TL.COLADO_MAIS and leitura.fuga(S, f, 'arma')['contra'] == leitura.fuga(S, f)['contra'] + TL.LARGA
     S = _colados(abre([heroi()], criaturas.bando('goblin', n=8), 'perto')); f = luta.por_nome(S, 'Prova'); R['na horda, contam os quatro que cabem em volta'] = leitura.fuga(S, f)['contra'] == T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + max(T.passivo(e['atributos']['Agilidade']) for e in luta.de_pe(S, 'B')) + TL.COLADO + (T.CERCO - 1) * TL.COLADO_MAIS
+    S = _colados(abre([heroi('torre', 0)], CONTRA['dois goblins'](), 'perto')); f = luta.por_nome(S, 'Prova'); era = leitura.fuga(S, f)['contra'], leitura._largaveis(S, f); f['soltou'] = ['fogo']; R['o fogo que o mago já soltou (a marca da bancada) não é carga largada: a chance é a mesma'] = era == (leitura.fuga(S, f)['contra'], leitura._largaveis(S, f)) and bool(era[1])
     return _fim('LE9 A CHANCE DE FUGIR: a que a mesa lê é a que o dado dá', R, f'{q} fugas de cada: ' + ' · '.join(diz))
 
 

@@ -406,7 +406,7 @@ def fuga(S, f, larga=None):
     soma = T.bonus(ag(f)) + f.get('pena', 0) + pe + f.get('povo_fuga', 0) + f.get('sola', 0)
     if not atras: return dict(contra=None, soma=soma, agil=ag(f), chance=1.0, vao=vao, atras=[])
     col = min(T.CERCO, sum(1 for e in atras if any(L.dist(e, a) <= 1 for a in vao)))      # na horda, só conta quem cabe em volta de um corpo (o cerco)
-    contra = T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + max(T.passivo(ag(e)) for e in atras) + (TL.COLADO + TL.COLADO_MAIS * (col - 1) if col else 0) + (TL.NO_CHAO if f['chao'] else 0) + (TL.LARGA if larga or f.get('soltou') else 0)
+    contra = T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + max(T.passivo(ag(e)) for e in atras) + (TL.COLADO + TL.COLADO_MAIS * (col - 1) if col else 0) + (TL.NO_CHAO if f['chao'] else 0) + (TL.LARGA if larga or f.get('foge_sem') else 0)
     return dict(contra=contra, soma=soma, agil=ag(f), chance=T.chance_teste(contra - soma, ag(f)), vao=vao, atras=atras)
 
 
@@ -415,7 +415,7 @@ def pct(x): return '100%' if x >= 1 else f'{min(99, max(1, round(100 * x)))}%'
 
 def _largaveis(S, f):
     """o que ele tem para largar: a carga, se leva alguma coisa; a arma, se está com ela na mão"""
-    return [] if f.get('soltou') else [k for k, tem in (('carga', f.get('com_carga') or f.get('carga')), ('arma', not f['sem_arma'] and not (f.get('punho') and f['arma'].get('item') == f['punho'].get('item')))) if tem]
+    return [] if f.get('foge_sem') else [k for k, tem in (('carga', f.get('com_carga') or f.get('carga')), ('arma', not f['sem_arma'] and not (f.get('punho') and f['arma'].get('item') == f['punho'].get('item')))) if tem]
 
 
 def _fugas(S, f):
@@ -438,7 +438,7 @@ def ordem_fugir(S, f, resto=None, quebra=False):
     if larga == 0: sys.exit(f'"fugir" vai sozinho, ou `fugir largando a carga`, ou `fugir largando a arma` (veio "{resto}")')
     q = _impede(S, f)
     if q: sys.exit(q)
-    if larga and larga not in _largaveis(S, f): sys.exit(f"{nm} já largou o que tinha de largar" if f.get('soltou') else f"{nm} não leva carga que valha largar" if larga == 'carga' else f"{nm} não tem arma na mão para largar")
+    if larga and larga not in _largaveis(S, f): sys.exit(f"{nm} já largou o que tinha de largar" if f.get('foge_sem') else f"{nm} não leva carga que valha largar" if larga == 'carga' else f"{nm} não tem arma na mão para largar")
     k = L._jura_que_quebra(S, f, 'recuar'); vq = L.classe.voto_quebra(S, f, 'recuar') if f.get('classe') else None; dita = f"{nm}: fugir{' ' + r if r else ''} quebra"
     if k and not quebra: sys.exit(f"fugir quebra {L.TD.JURAS[k]['nome']} de {nm} ({L.TD.JURAS[k]['preco']}). A luta para e pergunta: (a) quebro: `{dita}` (o ganho acaba, quem viu lembra −2, e a jura não se faz de novo) · (b) fico: dê outra ordem (`{nm}: atacar`). Nada rolou.")
     if vq and not quebra: sys.exit(f"fugir quebra {L.TC_VOTO(vq)} de {nm} (a classe apaga na hora). A luta para e pergunta: (a) quebro: `{dita}` · (b) fico: dê outra ordem (`{nm}: atacar`). Nada rolou.")
@@ -461,14 +461,14 @@ def foge(S):
         q = fuga(S, f, larga or None); tentou = True; vao = q['vao']; S.setdefault('foge_r', {}).update({a['nome']: S['r'] for a in vao}); quem = _junta([a['nome'] for a in vao])
         if f.get('jura_pende'): f['jura_quebrou'] = f.pop('jura_pende'); L.diz(S, f"  {nm} vira as costas: quebra {L.TD.JURAS[L._dons(f).get('jura')]['nome'] if L._dons(f).get('jura') in L.TD.JURAS else 'a jura'}")
         if larga:
-            f['soltou'] = larga; L.diz(S, f"  {nm} larga {'a carga' if larga == 'carga' else S['itens'][f['arma']['item']].get('nome') or 'a arma'} e corre")
+            f['foge_sem'] = larga; L.diz(S, f"  {nm} larga {'a carga' if larga == 'carga' else S['itens'][f['arma']['item']].get('nome') or 'a arma'} e corre")
             if larga == 'arma': f['sem_arma'] = True
             else: f['carga'] = {}
         if q['contra'] is None: passou = True; dado = 'ninguém pode ir atrás'
         else: total = sum(L.d20x()) + sum(L.d20x()) + T.dados_rola(q['agil'], L.D.d) + q['soma']; passou = total >= q['contra']; dado = f"{total:g} contra {q['contra']:g}".replace('.', ',')
         if passou:
             for a in vao: a['estado'] = 'saiu'
-            if f.get('soltou'): f['largou'] = f['soltou']
+            if f.get('foge_sem'): f['largou'] = f['foge_sem']
             L.diz(S, f"  {quem} {'FOGEM' if len(vao) > 1 else 'FOGE'} ({dado}): {'saem' if len(vao) > 1 else 'sai'} da luta"); L._para(S, f, f"{nm} fugiu da luta")
         else:
             L.diz(S, f"  {quem} {'tentam' if len(vao) > 1 else 'tenta'} fugir ({dado}): {'não conseguem' if len(vao) > 1 else 'não consegue'}")
