@@ -677,7 +677,7 @@ def _de_luta(k):
     if h and h.get('so_em'):                                 # (a técnica que pede o outro já ferido, caído ou preso: os dois lados da conta levam o Corte Fundo, que o deixa sangrando)
         return (lambda x: [L1('a', dict(x or {}, corte_fundo=3), 'espada')]), (lambda: [L1('b', None, 'espada')]), 'perto'
     if h and h.get('armas') and set(h['armas']) != set(C.PERTO) and h['armas'][0] in ('adaga', 'punho', 'besta'):      # (a técnica de uma arma só)
-        w = h['armas'][0]; duro = dict(arm=3) if 'prot' in h['g'] else {}
+        w = h['armas'][0]; duro = dict(arm=3) if 'prot' in h['g'] or k == 'faca_costela' else {}      # (a Faca na Costela: o robô a guarda para a armadura melhor que a adaga)
         if w == 'besta': return (lambda x: [dict(PH.veste(PH.padrao('a', 50, molde='arqueiro'), arma=('besta', 2), arma2=('adaga', 2), armadura=('couro', 2)), **({'habilidades': dict(x)} if x else {}))]), (lambda: [L1('b', None, 'espada')]), 'longe'
         return (lambda x: [L1('a', x, w)]), (lambda: [L1('b', None, 'espada' if w == 'adaga' else w, **duro)]), 'perto'
     if h:
