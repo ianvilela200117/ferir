@@ -95,6 +95,8 @@ COMBINA = {
 # O curto é o de sempre. O CHEIO (`lancar seta cheia em NOME`) gasta o turno todo (as duas ações: quem lança não anda) e a Mana daqui. Os de grau 2 já gastavam o turno: o cheio deles começa agora e
 # sai no começo do próximo turno, com a mesma concentração do raio. Só por ordem de quem o jogador comanda: os magos do mundo seguem no curto. Vale também para o feitiço do seu jeito que saiu de um destes.
 #   mana  o que ele custa (o próprio, com o ganho ou a perda dele em cima) · pal: a palavra da ordem · diz: a frase da mesa · soma: o que se soma à linha do feitiço · poe: o que se troca nela
+# Medido contra o curto (provas_feiticos, a prova do cheio): na cena em que a mesa o mostra, de −6 a +12 pontos; lançado sempre, na cena errada, perde. O desenho de fora dava ao espinho só o veneno longo, à
+# sangria só a devolução inteira e ao prender 3 turnos: os três saíam sempre piores que dois curtos (−4 a −14), e escolha que nunca vale não é escolha. O que cada um ganhou a mais está aqui.
 CHEIO = {
     'seta':          dict(mana=3, pal='cheia', diz='o escuro, a chuva, a cobertura e gente no caminho não atrapalham, e +4 no lance', poe=dict(limpa=True, conj=4)),
     'escudo':        dict(mana=3, pal='cheio', diz='em você e num dos seus a até 4 casas', poe=dict(dois=True)),
@@ -102,11 +104,11 @@ CHEIO = {
     'amparo':        dict(mana=3, pal='cheio', diz='todos os seus caídos e sangrando a até 2 casas', poe=dict(alc=2, roda=2)),
     'medo':          dict(mana=5, pal='cheio', diz='no alvo e em mais um a 1 casa dele', poe=dict(mais_um=1)),
     'afugentar':     dict(mana=5, pal='cheio', diz='no alvo e em mais um bicho a 1 casa dele', poe=dict(mais_um=1)),
-    'espinho':       dict(mana=3, pal='cheio', diz='o veneno dura 5 rodadas em vez de 3', poe=dict(veneno=(0.25, 5))),
-    'sangria':       dict(mana=3, pal='cheia', diz='devolve a você tudo o que tirou (a curta, metade)', poe=dict(rouba=1.0)),
-    'prender':       dict(mana=4, pal='cheio', diz='3 turnos em vez de 2, e puxa o alvo 1 casa', soma=dict(dur=1), poe=dict(puxa=1)),
-    'raízes':        dict(mana=4, pal='cheias', diz='3 turnos em vez de 2, e puxam o alvo 1 casa', soma=dict(dur=1), poe=dict(puxa=1)),
-    'lança-de-fogo': dict(mana=6, pal='cheia', diz='atravessa, e fere cada inimigo na linha até o alvo; sai no começo do próximo turno', poe=dict(linha=True)),
+    'espinho':       dict(mana=3, pal='cheio', diz='+4 no lance, e o veneno morde o dobro por 5 rodadas (o do curto, 3)', poe=dict(conj=4, veneno=(0.5, 5))),
+    'sangria':       dict(mana=3, pal='cheia', diz='devolve a você tudo o que tirou (a curta, metade), e quem está colado não bate antes', poe=dict(rouba=1.0, sem_livre=True)),
+    'prender':       dict(mana=4, pal='cheio', diz='4 turnos em vez de 2, e puxa o alvo 1 casa', soma=dict(dur=2), poe=dict(puxa=1)),
+    'raízes':        dict(mana=4, pal='cheias', diz='4 turnos em vez de 2, e puxam o alvo 1 casa', soma=dict(dur=2), poe=dict(puxa=1)),
+    'lança-de-fogo': dict(mana=6, pal='cheia', diz='atravessa, e fere cada inimigo na linha até o alvo (cada corpo tira 30% da força dela); sai no começo do próximo turno', poe=dict(linha=0.7)),
     'bola-de-fogo':  dict(mana=8, pal='cheia', diz='poupa os seus; sai no começo do próximo turno', poe=dict(poupa=True)),
 }
 CHEIO_PALAVRAS = ('cheia', 'cheio', 'cheias', 'cheios')      # a ordem aceita qualquer uma

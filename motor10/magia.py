@@ -257,6 +257,14 @@ def mira(S, a, e, area, limpa=False):
     return b
 
 
+def chance_lance(S, f, k, e, cheio=False):
+    """(a equipe, MAGIA) a chance de o feitiço que voa pegar em e agora (2d20, e o 20 rola de novo), com tudo o que pesa neste lance"""
+    sp = ficha(k, cheio); hu = copy.copy(e.get('hab_usos')); df = defesa(S, f, e, False)
+    if hu is None: e.pop('hab_usos', None)
+    else: e['hab_usos'] = hu                                # olhar a chance não conta como uso da guarda de quem se defende
+    return T.chance_teste(math.ceil(df - conj(S, f, k)[0] - TM.FORCADO * falta_mao(f, k) - sp.get('conj', 0) - mira(S, f, e, bool(sp.get('linha')), bool(sp.get('limpa')))))
+
+
 # ---------- o que a magia mexe no golpe de aço (o luta.golpe chama) ----------
 def no_golpe(S, a, e, w):
     """(no acerto de quem bate, na Defesa de quem apanha): a bênção, a fúria, a cegueira, o enjoo, o escuro de quem é noturno, as penas de magia que não somam"""
@@ -418,7 +426,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if e.get('solta'): import bancada; bancada.pedra_foi(S, f, e)      # (a bancada inteira) a pedra de feitiço se parte
         elif S.get('unicas'): unica_luta.encanto(S, f, e)      # (a parte 10) a Runa que Volta
     if S.get('unicas') and fonte is None: unica_luta.lancou(S, f, k)
-    colados = [] if TM.FEITICOS[k]['tipo'] == 'salto' or TM.FEITICOS[k].get('sem_livre') else [x for x in L.inimigos(S, f) if L.dist(f, x) <= 1]      # (a segunda leva) o passo curto sai de perto antes do golpe; a rajada o empurra antes dele
+    colados = [] if TM.FEITICOS[k]['tipo'] == 'salto' or ficha(k, cheio).get('sem_livre') else [x for x in L.inimigos(S, f) if L.dist(f, x) <= 1]      # (a segunda leva) o passo curto sai de perto antes do golpe; a rajada o empurra antes dele
     if colados:                                                  # lançar com o inimigo colado: ele bate antes
         pv0 = f['pv']; L._golpe_livre(S, f, 'lança com o inimigo colado', quem=colados)
         if f['estado'] != 'pe': return
@@ -585,7 +593,8 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
     if (sp.get('todos') or sp.get('linha') or sp.get('mais_um')) and alvo is not None and not S.get('_todos'):      # (a segunda leva) o que pega mais de um: um lance contra cada um
         al = [o['nome'] for o in _alvos(S, f, _inimigo(S, f, alvo, sp['alc']), sp)]; S['_todos'] = True
         if not al: L.diz(S, f"  {f['nome']} lança {nm}, mas não há em quem")
-        for n_ in al:
+        for i, n_ in enumerate(al):
+            if sp.get('linha'): S['_todos'] = sp['linha'] ** i      # cada corpo que ela atravessa tira um tanto da força dela
             if f['estado'] == 'pe' and not f['chao']: resolve(S, f, k, n_, None, fonte, forc, forcado, campo, dominio, cheio)
         S.pop('_todos', None); return
     if t == 'desfaz': return desfaz(S, f, k, sp, alvo, bon, c, forcado, vezes, fm)
@@ -604,7 +613,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             L.diz(S, f"  {f['nome']} lança {nm} em {e['nome']}: {L._n(j['total'])} contra {L._n(df)}" + (', CRÍTICO' if j['crit'] else ''))
             pv0 = max(e['pv'], 0); dano = _dano(S, f, e, dado, c, vezes, fm, j['crit'], dominio, chama=refl)
             if refl: dano = int(dano * TE.REFLETORA_DANO)                   # (fase 5b) o feitiço que a Refletora devolve volta mais fraco (uma fração do dano)
-            dano = int(dano * vz); fere(S, f, e, dano, j['crit'], k, c, qm, sp.get('atordoa', 0)); tirou = min(dano, pv0)
+            dano = int(dano * vz * (S.get('_todos') or 1)); fere(S, f, e, dano, j['crit'], k, c, qm, sp.get('atordoa', 0)); tirou = min(dano, pv0)
             if dano > 0: _deixa(S, e, dx, fl, dano)
             if sp.get('tira_turno') and dano > 0 and tira_turno(S, e) and TM.RAIO.get('expoe'): e['exposto'] = max(e['exposto'], S['r'] + TM.RAIO['expoe'])      # (fase 5b) o raio que tira PV tira o turno inteiro (a família cabeça, com os freios dela); o botão: e o exposto
             if tirou > 0 and sp.get('rouba') and f['estado'] == 'pe' and f['pv'] < f['pvmax']:

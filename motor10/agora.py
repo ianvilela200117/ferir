@@ -113,7 +113,9 @@ def _cheio(S, f, k, al):
     MG = _mg(); L = _lt(); b = MG._b(k)
     if k not in TM.FEITICOS or not MG.cheio_de(k) or (f.get('mana') or 0) < MG.custo(f, k, True): return None
     sp = MG.ficha(k, True); est = lambda o, q: (o.get('est') or {}).get(q); em = f" em {al['nome']}" if al else ''; perto = bool(al) and L.dist(f, al) <= max(1, sp['alc'])
-    if b == 'seta': return em if perto and MG.mira(S, f, al, False) < MG.mira(S, f, al, False, True) else None      # o escuro, a chuva, a cobertura, gente no caminho
+    if b == 'seta':                                         # o escuro, a chuva, a cobertura, gente no caminho: quando uma cheia acerta mais do que duas curtas juntas, ou quando a Mana já não paga duas
+        if not perto or MG.mira(S, f, al, False) >= MG.mira(S, f, al, False, True): return None
+        return em if MG.chance_lance(S, f, k, al, True) >= 2 * MG.chance_lance(S, f, k, al) or f['mana'] < 2 * MG.custo(f, k) else None
     if b == 'escudo':
         o = min([o for o in L.de_pe(S, f['lado']) if o is not f and L.dist(f, o) <= sp['alc'] and not est(o, 'guardado')], key=lambda o: min(L.dist(o, e) for e in L.inimigos(S, f)) if L.inimigos(S, f) else 0, default=None)
         return f" em {o['nome']}" if o and not est(f, 'guardado') else None
@@ -124,8 +126,8 @@ def _cheio(S, f, k, al):
     if b in ('medo', 'afugentar', 'lança-de-fogo'):         # o alvo que pega mais gente (a lança: o do fundo da fila); empatados, o que ele já mirava, ou o mais perto
         c = [(len(MG._alvos(S, f, e, sp)), e is al, -L.dist(f, e), e['nome']) for e in L.inimigos(S, f) if L.dist(f, e) <= max(1, sp['alc']) and (e.get('bicho') or not sp.get('so_bicho'))]
         return f' em {max(c)[3]}' if c and max(c)[0] > 1 else None
-    if b == 'espinho': return em if perto and not MG.sem_vida(al) and not al.get('veneno') and al['pv'] >= al['pvmax'] * 0.7 else None      # o veneno longo rende em quem ainda vai durar
-    if b == 'sangria': return em if perto and f['pv'] < f['pvmax'] * 0.7 else None
+    if b == 'espinho': return em if perto and not MG.sem_vida(al) and not al.get('veneno') and al['pv'] >= al['pvmax'] * 0.7 and (len(L.inimigos(S, f)) == 1 or al['pvmax'] >= f['pvmax'] * 1.5) else None      # o veneno longo rende em quem ainda vai durar
+    if b == 'sangria': return em if perto and f['pv'] < f['pvmax'] * 0.6 else None
     if b in ('prender', 'raízes'): return em if perto and L.dist(f, al) >= 3 and not L.arma_de(S, al)['distancia'] and not est(al, 'preso') else None
     if b == 'bola-de-fogo':                                 # a casa com mais inimigos em que há também um dos seus
         casas = {e['x']: sum(1 for x in L.inimigos(S, f) if x['x'] == e['x']) for e in L.inimigos(S, f) if abs(e['x'] - f['x']) <= sp['alc'] and any(o['x'] == e['x'] for o in L.de_pe(S, f['lado']))}
