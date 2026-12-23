@@ -92,7 +92,9 @@ def na_ordem(S, f, a, al, o):
     """a linha das ORDENS DE AGORA (agora._artes): o preço de quem não cobra fôlego nem Mana sai inteiro, sem "dá para"; e a que pede um estado diz qual deles o alvo tem"""
     if a.get('cada'): o['preco'] = f"{a['preco']}, uma vez em cada inimigo"
     elif a['resta'] is None: o['preco'] = a['preco']
-    if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)): o['faz'] = f"{al['nome']} está {q}: {o['faz']}" if 'errou' not in q and 'agressor' not in q else f"{al['nome']}, {q}: {o['faz']}"
+    if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)):
+        diz = o['faz'].split(' em quem ')[0].removesuffix(' só').rstrip(',:;')      # (dito o estado do alvo, o "só em quem..." da frase não diz mais nada)
+        o['faz'] = f"{al['nome']}{',' if 'que ' in q else ' está'} {q}: {diz}"
 
 
 def cobra(S, f, k):
@@ -321,6 +323,13 @@ def quem_sabe(E):
                 if pid in ensina or longe and G[pid].get('lugar') in onde: continue
                 if poe(pid, k): ensina.append(pid); onde.add(G[pid].get('lugar'))
     return out
+
+
+def serve_a(E, pid, k):
+    """a técnica nova serve a esta pessoa hoje? É o que a linha "Ensinam aqui" da MESA pergunta (habilidade.mestres): a dos ofícios e das tradições vale com qualquer arma, tenha ela a mão do ofício ou não; a Ombrada, a
+    quem leva escudo; as das mãos nuas, a quem não leva arma. As de uma arma só são da regra de sempre"""
+    h = N.ARTES_NOVAS.get(k); usa = {it.get('uso') for it in E['itens']['itens'].values() if isinstance(it, dict) and it.get('dono') == pid} if h else ()
+    return bool(h) and ('escudo' in usa if h.get('escudo') else not {'arma', 'arma2'} & usa if k in N.MAOS_NUAS else not h.get('armas'))
 
 
 def efeitos_entrada(E):

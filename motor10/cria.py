@@ -597,15 +597,16 @@ def _bercos_curtos(E, num, escolhido=None):
     respondido): as três builds DELE por inteiro, e as dos outros ficam para o `cria.py ofertas curto`.
     (a revisão da etapa) Entre parênteses ia só a arma ("espada"), e quem escolhia o Duelista de Taverna não lia que ficava sem o couro do berço: agora a lista é a do nascimento"""
     import classe, habilidade as HB
-    L = [f"OS BERÇOS{_n(num['berco'])} E AS BUILDS DE CADA UM{_n(num['build'], None if escolhido is not None else 'entre parênteses, tudo o que ela leva')}" + ('' if escolhido is None else f"; o berço {LETRAS[escolhido]} foi o respondido: as três builds dele por inteiro (as dos outros: `cria.py ofertas curto`)") + ':']
+    ditas = set(); tec = lambda k: _sem_artigo(HB.nome(k)) + ('' if k in ditas else ditas.add(k) or f' ({TB.curta(k)})')      # (a equipe, novas) o que a técnica faz, dito uma vez: a MESA da criação cabe inteira no celular
+    L = [f"OS BERÇOS{_n(num['berco'])} E AS BUILDS DE CADA UM{_n(num['build'], None if escolhido is not None else 'entre parênteses, tudo o que ela leva e, na primeira vez, o que a técnica faz; no fim, a classe e a única dela')}" + ('' if escolhido is None else f"; o berço {LETRAS[escolhido]} foi o respondido: as três builds dele por inteiro (as dos outros: `cria.py ofertas curto`)") + ':']
     for i, b in enumerate(bercos(E)):
-        L.append(f"  {LETRAS[i]}) {_familia(b)} · leva {_prata_hoje(E, b)} · na luta começa {TB.na_luta(b['molde']).split(':')[0]}")
+        L.append(f"  {LETRAS[i]}) {_familia(b)} · leva {_prata_hoje(E, b)} · na luta: {TB.na_luta(b['molde']).split(':')[0]}")
         if escolhido == i: L += builds(E, b['molde'], berco=b)
         if escolhido is not None: continue
         for j, bd in enumerate(TB.BUILDS[b['molde']]):
-            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = _muda(E, b, bd, pecas_=False); da = _da_build(b['molde'], bd)
+            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = re.sub(r' \(não \d+\)', '', _muda(E, b, bd, pecas_=False)); da = _da_build(b['molde'], bd)      # (a equipe, novas) o que o berço dava está na linha dele, em cima
             leva = _e(map(_peca_diz, da[2])) + (', e magia' if (da[5] or {}).get('tradicao') else '')
-            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(f'{_sem_artigo(HB.nome(k))} ({TB.curta(k)})' for k, _ in TB.ordens(bd))}; classe {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
+            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(tec(k) for k, _ in TB.ordens(bd))}; {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
                      + (f" · muda: {muda}" if muda else ''))
     return L
 

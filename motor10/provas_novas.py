@@ -110,7 +110,7 @@ def nv1(n):
         def num(v): return v[0] * (v[1] if len(v) > 1 else 1) if isinstance(v, tuple) else T.media(v) if isinstance(v, str) and hasattr(T, 'media') else sum(int(x) * (int(y) + 1) / 2 for x, y in re.findall(r'(\d+)d(\d+)', v)) if isinstance(v, str) else float(v)
         cai = [c_ for c_, v in g.items() for i in range(1, topo) if (num(v[i]) > num(v[i - 1]) if c_ in ('cega', 'quebra') else num(v[i]) < num(v[i - 1]))]
         D[f'{nm}: nenhum grau perde o que o de baixo tinha'] = not cai
-        if k in NOVAS: D[f'{nm}: nenhum grau é mudo'] = all(any(v[i] != v[i - 1] for v in g.values()) for i in range(1, 6))
+        if k in NOVAS: D[f'{nm}: nenhum grau é mudo'] = all(any(v[i] != v[i - 1] for v in g.values()) for i in range(1, 6)); D[f'{nm}: diz em poucas palavras o que faz (a MESA)'] = 5 <= len(TB.curta(k)) <= 28
         else: D[f'{nm}: o gesto não ocupa vaga, não tem mestre nem nó, e a mão o faz subir'] = c.get('gesto') is True and not c['origens'] and h.get('arvore') is None and any(len(set(v[:topo])) > 1 for v in g.values())
         D[f'{nm}: a frase está na oferta e nas ordens'] = TB.faz(k, 0).startswith(fr[:20])
     fams = [x for x in ('espada', 'adaga', 'machado', 'montante', 'lança', 'alabarda', 'maça', 'martelo', 'malho', 'arco', 'besta', 'punho', 'cajado')]
@@ -355,7 +355,8 @@ def nv6(n):
     # o ensino, pela porta de sempre: aprende, e a ordem aparece na luta
     E, pid = PB.nascido('guarda', 'a'); k = 'carvao_vivo'; m = next(x for x in _ensinam(E, k) if E['gente'][x].get('lugar') in E['lugares']); p = E['gente'][pid]; p['lugar'] = E['gente'][m]['lugar']; p['moedas'] = 4000; p['atributos'] = {x: 60 for x in p['atributos']}; p['marca'].pop('viagem', None)
     if HB.vagas_livres(p) < 1: p['habilidades'].pop(next(x for x in p['habilidades'] if H.HABILIDADES[x].get('arte')))
-    fr = ''; mesa = ' '.join(HB.mestres(E))
+    mesa = HB.mestres(E); D['a MESA do lugar diz quem ensina técnica nova, numa linha, também a quem não tem a mão do ofício'] = len(mesa) == 1 and any(f'({x}: {TB.curta(x)})' in mesa[0] for x in NOVAS) and HB.mao_no(p, k) < 1
+    fr = ''
     for _ in range(60):
         p = E['gente'][pid]                                 # (o estado troca a pessoa inteira a cada evento)
         if k in p['habilidades']: break
