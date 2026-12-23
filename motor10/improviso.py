@@ -239,14 +239,14 @@ def comando(E, pid, pos, op):
             v['chance'] = s['conta']['chance']; return _mostra(E, s) + '\n  A CONTA MUDOU desde que foi mostrada (o corpo, o foco): nada rolou. Com o sim do jogador, `magia_mundo.py improviso rola`.'
         E['turno'].pop('improviso_visto', None); return f"(a chance: {_pct(s['conta']['chance'])}) " + _rola(E, s)
     ja = _sa(pos[-1]) == 'rola' and len(pos) > 1; pos = pos[:-1] if ja else pos; s = _pedido(E, pid, pos, op)
-    opcoes = [str(x.get('opcao', '')) for x in E['turno'].get('respondidas') or [] if '(magia)' in str(x.get('opcao', ''))][E['turno'].get('improviso_escolhido', 0):]      # a chance já foi à mesa na pergunta do turno passado, e o jogador a escolheu (uma vez por opção)
-    dita = re.search(r'(\d+)% de dar certo', opcoes[0]) if opcoes else None; caiu = bool(dita) and round(100 * s['conta']['chance']) < int(dita.group(1)) - 1      # a chance que ele escolheu era maior que a de agora: vai à mesa outra vez
+    ditas = [int(m.group(1)) for x in E['turno'].get('respondidas') or [] for m in [re.search(r'\(magia\).*?(\d+)% de dar certo', str(x.get('opcao', '')))] if m][E['turno'].get('improviso_escolhido', 0):]      # a chance que foi à mesa na pergunta do turno passado, e que o jogador escolheu (uma vez por opção; a opção sem a chance escrita não serve)
+    caiu = bool(ditas) and round(100 * s['conta']['chance']) < ditas[0] - 1      # a chance que ele escolheu era maior que a de agora: vai à mesa outra vez
     visto = v.get('t') == ag and v.get('pid') == pid and _mesmo(v.get('pos') or [], pos) and v.get('op') == op and abs(v.get('chance', -1) - s['conta']['chance']) < 1e-6
-    if ja and (visto or opcoes and not caiu):
+    if ja and (visto or ditas and not caiu):
         if not visto: E['turno']['improviso_escolhido'] = E['turno'].get('improviso_escolhido', 0) + 1
         E['turno'].pop('improviso_visto', None); return _mostra(E, s) + '\n' + _rola(E, s)
     E['turno']['improviso_visto'] = dict(pid=pid, pos=pos, op=op, t=ag, chance=s['conta']['chance'])
-    return (_mostra(E, s) + f"\n  para a pergunta: {_opcao(s)}\n  " + ('NADA ROLOU: ' + (f'a chance que o jogador escolheu era {dita.group(1)}%, e agora é menor. ' if ja and opcoes and caiu else 'a chance vai à mesa antes. ') if ja else '') + 'Com o sim do jogador, neste bloco: `magia_mundo.py improviso rola`')
+    return (_mostra(E, s) + f"\n  para a pergunta: {_opcao(s)}\n  " + ('NADA ROLOU: ' + (f'a chance que o jogador escolheu era {ditas[0]}%, e agora é menor. ' if ja and caiu else 'a chance vai à mesa antes. ') if ja else '') + 'Com o sim do jogador, neste bloco: `magia_mundo.py improviso rola`')
 
 
 def ajuda(E, pid):
@@ -285,7 +285,7 @@ def usou(E, pid, L, r=None):
     """o teste rolou: o que entrou nele some (um evento só), e o nome vai à linha do dado"""
     if not L: return
     if r is not None: r['unica'] = list(r.get('unica') or []) + L
-    if r is not None and str(r.get('o_que', '')).startswith('procurar '): return      # a procura rola um dado por coisa escondida, e o ganho é de todos: quem o apaga é o `procurou`, no fim dela
+    if r is not None and r.get('teste') == 'achar': return      # a procura da masmorra rola um dado por coisa escondida, e o ganho é de todos: quem o apaga é o `procurou`, no fim dela
     estado.aplica(E, 'mestre' if estado.luta_aberta(E) else 'lancar', _gasto(pid, L), onde=estado.onde(E, pid), quem=[pid], texto=f"{E['gente'][pid]['nome']} gasta {' e '.join(n.replace(', de improviso,', ' que chamou') for n, _ in L)}")
 
 
@@ -310,14 +310,17 @@ def procurou(E, pid):
     return _gasto(pid, _somas(E, E['gente'][pid], 'achar'))
 
 
+def _do(n): return 'd' + n.replace(', de improviso,', ', de improviso')      # "o fogo, de improviso," -> "do fogo, de improviso"; "do retrochoque"
+
+
 def na_fala(E, p, caminho, ja):
-    """(fala.conta) [(quanto, o nome)] no pedido; o preço (o regateio, o contrato: caminho 'negocio') não leva improviso"""
-    return [] if caminho == 'negocio' else [(v, f"{n.replace(', de improviso,', ', de improviso')} {v:+d}".replace('-', '−')) for n, v in _somas(E, p, 'fala', ja)]
+    """(fala.conta) [(quanto, como vai à conta)] no pedido; o preço (o regateio, o contrato: caminho 'negocio') não leva improviso"""
+    return [] if caminho == 'negocio' else [(v, f'{_mais(v)} {_do(n)}') for n, v in _somas(E, p, 'fala', ja)]
 
 
 def falou(E, pid, c):
     """(fala.pede) os efeitos do que entrou na conta do pedido que acabou de rolar"""
-    L = [] if c.get('caminho') == 'negocio' else _somas(E, E['gente'][pid], 'fala'); return _gasto(pid, [x for x in L if any(h.startswith(x[0].replace(', de improviso,', ', de improviso')) for h in c['habs'])])
+    L = [] if c.get('caminho') == 'negocio' else _somas(E, E['gente'][pid], 'fala'); return _gasto(pid, [x for x in L if any(h.endswith(' ' + _do(x[0])) for h in c['habs'])])
 
 
 def na_fuga(E, pid): return sum(v for _, v in _somas(E, E['gente'][pid], 'fuga'))      # (unica_gente.foge) o que ele tira do número de quem vem atrás (o texto e o dado leem do mesmo lugar)

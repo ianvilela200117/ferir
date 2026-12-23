@@ -134,10 +134,12 @@ def para_ele(E, pid, q, bloco, fora=None):
     p = E['gente'][pid]; W = estado.pecas(E, pid); tp = T.TEMPO.get(q) or {}; L = []; fs = [f for f in p.get('feiticos') or [] if f not in T.TRUQUES and not MM.poder(E, p, MM.trad_de(p, f))]
     fam = lambda it: T.FAMILIAS.get((it or {}).get('familia')) or {}
     atira = any(fam(W[k]).get('distancia') for k in ('arma', 'arma2')); mira = [f for f in fs if (TM.FEITICOS.get(f) or {}).get('tipo') in ('dano', 'area', 'chuva')]
-    el = {TM.FEITICOS[f].get('elem') for f in mira}; livres = [f for f in mira if K.NAO_PERDE_MIRA.get(TM.FEITICOS[f].get('elem')) != q]; quem = ' e '.join((['no tiro'] if atira else []) + (['no feitiço mirado'] if livres else []))
-    if tp.get('tiro') and quem:
+    el = {TM.FEITICOS[f].get('elem') for f in mira}; livres = [f for f in mira if K.NAO_PERDE_MIRA.get(TM.FEITICOS[f].get('elem')) != q]
+    olho = 1 if q in ('chuva', 'vento') and 'olho_vento' in (p.get('vicios') or []) else 0      # o olho que mede o vento (a conta é do luta.py): 1 a menos, só no tiro
+    if tp.get('tiro') and (atira or livres):
+        quem = (f"{_s(tp['tiro'] + olho)} no tiro" if atira else '') + (' e ' if atira and livres else '') + (('' if atira and not olho else f"{_s(tp['tiro'])} ") + 'no feitiço mirado' if livres else '')
         cedo = f" nas {K.FREIO[q]['ate']} primeiras rodadas" if (K.FREIO.get(q) or {}).get('ate') else ''
-        L.append(f"{_s(tp['tiro'])} {quem}{cedo}" + (f", e a flecha não acha ninguém a mais de {tp['sem_tiro_longe']} casas" if tp.get('sem_tiro_longe') and atira else ''))
+        L.append(quem + cedo + (f", e a flecha não acha ninguém a mais de {tp['sem_tiro_longe']} casas" if tp.get('sem_tiro_longe') and atira else ''))
     if q == 'chuva':
         for e in ('raio', 'gelo', 'fogo'):
             c = TF.COMBINA.get(('molhado', e))

@@ -39,7 +39,7 @@ RETRO = dict(por=10, pena=-4, foco=1)      # o RETROCHOQUE: falhar por 10 ou mai
 # ---------- PARA QUE SERVE ----------
 TESTES = ('teste', 'fala', 'fuga', 'escondido', 'escutar', 'achar', 'gazua', 'desarmar', 'arrombar')      # o miúdo e o médio somam num destes, uma vez
 TESTE_DIZ = dict(teste='no próximo teste da cena (`teste.py`)', fala='no próximo pedido (`fala.py`; o preço não)', fuga='na próxima fuga (na estrada ou do bicho)', escondido='no próximo andar escondido', escutar='no próximo escutar à porta',
-                 achar='na próxima procura (`masmorra.py procurar`)', gazua='na próxima fechadura com a gazua ou o grampo', desarmar='na próxima armadilha a desarmar', arrombar='no próximo arrombar')
+                 achar='na próxima procura', gazua='na próxima fechadura com a gazua ou o grampo', desarmar='na próxima armadilha a desarmar', arrombar='no próximo arrombar')
 TESTE_PALAVRA = dict(       # o `teste.py` leva também o que foi preparado para um destes, se o nome do teste diz que é ele ("passar escondido pelo guarda"). Sem acento, no meio da palavra
     escondido=('escond', 'sem ser vist', 'furtiv', 'sorrateir'), escutar=('escut', 'ouvir'), achar=('procur', 'achar', 'vasculh', 'revist'), gazua=('gazua', 'fechadura', 'cadeado'), desarmar=('desarm',),
     arrombar=('arromb',), fuga=('fug', 'escapar'), fala=('convenc', 'persuad', 'pedir', 'mentir', 'intimid'))

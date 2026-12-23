@@ -190,6 +190,12 @@ def ce7():
             if q == 'calor': R[f'{molde}, calor: só se veste metal'] = ('armadura de metal cansa' in dois) == any(E['itens']['itens'][k].get('material') != 'couro' for k in forra)
             elif q in sente: R[f'{molde}, {q}: o que muda ({dois[:60]})'] = sente[q] in dois and len(dois) < 330
             elif molde == 'forja' or q == 'limpo': R[f'{molde}, {q}: não sente, não lê'] = dois == ''
+    E, pid = mundo('caça'); eu(E)['vicios'] = ['olho_vento']      # o olho que mede o vento: a mesa diz o número dele, que é o do dado
+    for q in ('chuva', 'vento'):
+        with ceu_de(q): x = ceu.no_alto(E); S, _ = abre(E, pid)
+        a, b = S['L'][0], S['L'][1]; v = T.TEMPO[q]['tiro'] + luta._dons_golpe(S, a, b, luta.arma_de(S, a), None, True); R[f'{q}, com o olho que mede o vento: {v} no tiro'] = v == T.TEMPO[q]['tiro'] + 1 and f"−{-v} no tiro" in x
+    eu(E)['feiticos'] = ['seta']; eu(E)['tradicao'] = 'arcano'
+    with ceu_de('chuva'): R['e o feitiço mirado dele leva o cheio'] = '−3 no tiro e −4 no feitiço mirado' in ceu.no_alto(E)
     E, pid = mundo('caça'); ag = estado.agora(E)
     with ceu_de(lambda t: 'chuva' if t < ag + 2 else 'limpo'):
         x = ceu.no_alto(E); m = re.search(r'ato\.py esperar (\d+)', x); R['a linha manda esperar'] = bool(m) and m.group(1) == '2'; quieto(ato.esperar, E, pid, 2); R['esperou, e abriu'] = ceu.nome(E, estado.onde(E, pid)) == 'limpo' and ceu.no_alto(E) == ' · céu: limpo'
@@ -304,12 +310,14 @@ def im4():
     # o oculto do Mestre não o gasta; o teto de +8 com o que o Mestre já deu
     ganho(E, pid, 'teste'); estado.grava(E); c = _py('teste.py', 'x', 'Força', 'contra=30', 'oculto'); d = _py('teste.py', 'x', 'Força', 'contra=30', 'mais=5'); R['o teste oculto não o gasta, e o teto é +8'] = 'de improviso' not in c and 'o ar, de improviso, +3' in d
     ganho(E, pid, 'escondido'); estado.grava(E); c = _py('teste.py', 'saltar o muro', 'Agilidade', 'contra=30'); d = _py('teste.py', 'passar escondido pelo guarda', 'Agilidade', 'contra=30'); R['o preparado para andar escondido entra no teste que o diz, e só nele'] = 'de improviso' not in c and 'o ar, de improviso, +6' in d
+    ganho(E, pid, 'achar'); marca(E, pid, retrochoque=estado.agora(E)); estado.grava(E); c = _py('teste.py', 'procurar o rastro no capim', 'Percepção', 'contra=30'); d = _py('teste.py', 'procurar outra vez', 'Percepção', 'contra=30'); R['procurar, no teste do Mestre: entra e some, com o retrochoque'] = 'o ar, de improviso, +6' in c and 'o retrochoque −4' in c and 'com o' not in d; marca(E, pid, retrochoque=None)
     R['toda palavra de teste é de um que há'] = set(X.TESTE_PALAVRA) == set(X.TESTES) - {'teste'}; op = {'mais': '8'}; ganho(E, pid, 'teste'); R['no teto, não entra nem se gasta'] = improviso.no_teste(E, op) == [] and op['mais'] == '8' and tem()
     # a validade: este bloco e o seguinte
     marca(E, pid, improviso=dict(t=ag - 1, para='teste', soma=6, coisa='ar')); R['vale no bloco seguinte'] = improviso.no_teste(E, {}) != []; marca(E, pid, improviso=dict(t=ag - 2, para='teste', soma=6, coisa='ar')); R['e depois acaba'] = improviso.no_teste(E, {}) == [] and improviso.de_pe(E, eu(E)) is None
     # o pedido
     o = next(k for k, q in E['gente'].items() if k != pid and q.get('lugar') == p['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k)); marca(E, pid, improviso=None); c0 = fala.conta(E, pid, o, 'medio'); ganho(E, pid, 'fala', 4); c1 = fala.conta(E, pid, o, 'medio'); neg = fala.conta(E, pid, o, 'medio', 'firme', 'negocio')
-    R['o pedido leva +4, e a mesa o lê'] = c1['soma'] == c0['soma'] + 4 and 'o ar, de improviso +4' in fala.diz_conta(E, c1); R['o preço, não'] = not any('improviso' in h for h in neg['habs']); quieto(fala.conta_pedido, E, pid, o, 'medio'); quieto(fala.pede, E, pid, o, 'medio', 'um favor'); R['pediu, gastou'] = not tem()
+    R['o pedido leva +4, e a mesa o lê'] = c1['soma'] == c0['soma'] + 4 and '+4 do ar, de improviso' in fala.diz_conta(E, c1); R['o preço, não'] = not any('improviso' in h for h in neg['habs']); quieto(fala.conta_pedido, E, pid, o, 'medio'); quieto(fala.pede, E, pid, o, 'medio', 'um favor'); R['pediu, gastou'] = not tem(); marca(E, pid, retrochoque=estado.agora(E)); o2 = next(k for k, q in E['gente'].items() if k not in (pid, o) and q.get('lugar') == eu(E)['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k)); c2 = fala.conta(E, pid, o2, 'medio'); quieto(fala.conta_pedido, E, pid, o2, 'medio'); quieto(fala.pede, E, pid, o2, 'medio', 'um favor')
+    R['e o retrochoque, no pedido, também: uma vez'] = '−4 do retrochoque' in fala.diz_conta(E, c2) and eu(E)['marca'].get('retrochoque') is None
     # o ladino: a chance da mesa é a do dado, e a procura inteira leva o ganho
     for t, at in (('escondido', 'Agilidade'), ('escutar', 'Percepção'), ('gazua', 'Agilidade'), ('desarmar', 'Agilidade'), ('arrombar', 'Força')):
         marca(E, pid, improviso=None); x0 = manha._soma(E, pid, t); ganho(E, pid, t); x1 = manha._soma(E, pid, t); r = quieto(manha.testa, E, pid, t, contra=30); R[f'{t}: +6 na chance e no dado, uma vez'] = x1 == x0 + 6 and ('o ar, de improviso,', 6) in (r.get('unica') or []) and not tem() and manha._soma(E, pid, t) == x0
@@ -387,13 +395,13 @@ def im7():
         if 'DEU CERTO' in x: break
     nota = [y for y in E['turno']['notas'] if 'UMA VERDADE' in y]; R['a verdade é nota só do Mestre'] = len(nota) == 1 and nota[0].startswith('(só o Mestre)') and 'quem passou por aqui de noite' in nota[0]; R['e não deixa ganho de pé'] = improviso.de_pe(E, eu(E)) is None and 'VERDADE' not in improviso.voce(E)[0]
     # a pergunta do turno: a opção "(magia)" que o jogador escolheu rola direto, uma vez, com a chance que ele leu
-    marca(E, pid, improvisou=None, retrochoque=None); descansa(E, pid); pos = ['ar', 'médio', 'escondido', 'leva o som dos passos']; x = quieto(improviso.comando, E, pid, pos + ['rola'], {}); R['sem a escolha, o "rola" só mostra'] = 'NADA ROLOU' in x and improviso._usos(E, eu(E)) == 0
+    marca(E, pid, improvisou=None, retrochoque=None); descansa(E, pid); pos = ['ar', 'médio', 'escondido', 'leva o som dos passos']; x = quieto(improviso.comando, E, pid, pos + ['rola'], {}); R['sem a escolha, o "rola" só mostra'] = 'NADA ROLOU' in x and improviso._usos(E, eu(E)) == 0; E['turno'].pop('improviso_visto'); E['turno']['respondidas'] = [dict(n=1, texto='E agora?', cod='c', opcao='(magia) leva o som dos passos')]; x = quieto(improviso.comando, E, pid, pos + ['rola'], {}); R['nem com a opção que não dizia a chance'] = 'NADA ROLOU' in x
     opc = re.search(r'para a pergunta: (.*)', x).group(1); R['a opção pronta para a pergunta'] = opc.startswith('(magia) leva o som dos passos: 2 de Mana, ') and opc.endswith('% de dar certo'); E['turno'].pop('improviso_visto'); E['turno']['respondidas'] = [dict(n=1, texto='E agora?', cod='c', opcao=opc)]
     F = copy.deepcopy(E); x = quieto(improviso.comando, E, pid, pos + ['rola'], {}); R['com a escolha, rola'] = '#' in x and improviso._usos(E, eu(E)) == 1; marca(E, pid, improvisou=None); E['turno'].pop('improviso_visto', None); x = quieto(improviso.comando, E, pid, pos + ['rola'], {}); R['a mesma escolha não vale por dois'] = 'NADA ROLOU' in x
     F['gente'][pid]['corpo'].update(sono=9, cansaco=9); x = quieto(improviso.comando, F, pid, pos + ['rola'], {}); R['se a chance caiu desde a pergunta, volta à mesa'] = 'agora é menor' in x and improviso._usos(F, F['gente'][pid]) == 0
     quieto(improviso.comando, F, pid, pos, {}); descansa(F, pid); x = quieto(improviso.comando, F, pid, ['rola'], {}); R['e se mudou depois de mostrada, também'] = 'A CONTA MUDOU' in x and improviso._usos(F, F['gente'][pid]) == 0
     # o companheiro: o que é da cena conta no dia do personagem
-    o = next(k for k, q in E['gente'].items() if k != pid and q.get('lugar') == eu(E)['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k) and isinstance(q.get('atributos'), dict)); q = E['gente'][o]; q.update(tradicao='arcano', feiticos=['seta']); q['corpo'] = dict(fome=0, sono=0, cansaco=0)
+    o = next(k for k, q in E['gente'].items() if k != pid and q.get('lugar') == eu(E)['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k) and isinstance(q.get('atributos'), dict)); q = E['gente'][o]; q.update(tradicao='arcano', feiticos=['seta']); q['corpo'] = dict(fome=0, sono=0, cansaco=0); q['atributos']['Afinidade'] = 95
     q['mana'] = estado.mana_max(q); marca(E, pid, improvisou=None, improviso=None); marca(E, o, improvisou=None); s = improviso._pedido(E, o, ['ar', 'grande', 'pergunta o que houve'], {}); R['a verdade que o companheiro tira conta no dia do personagem'] = s['recebe'] == [o, pid]
     s = improviso._pedido(E, o, ['ar', 'miúdo', 'ajuda a si'], {}); R['o miúdo dele, não'] = s['recebe'] == [o]; s = improviso._pedido(E, o, ['ar', 'médio', 'escondido', 'leva o som dos dois'], {'em': pid}); R['o médio que ele faz no personagem, sim'] = s['recebe'] == [o, pid] and s['em'] == pid
     luta.semente(4)
