@@ -247,7 +247,7 @@ def _poe_sozinho(E, pid, caminho, k, ja=()):
 
 def pendentes(p):
     """os pontos por pôr e os pares deles: [(par ou None)]"""
-    return [None if y == ['*'] else tuple(y) for y in pares(p)][:pontos(p)]
+    return ([None if y == ['*'] else tuple(y) for y in pares(p)] or [None] * pontos(p))[:pontos(p)]      # (a equipe, acertos) o ponto sem trio escrito (o que o Mestre deu) vale em qualquer atributo; saía "por pôr: 2 ()"
 
 
 PRESO = 'espera o próximo nível (o Couro de Bigorna: Força e Agilidade custam dois)'
@@ -453,7 +453,7 @@ if __name__ == '__main__':
     import estado, ato
     op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = [x for x in a if not x.startswith('quem=')]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver':
         print(linha(E, pid))
         import atributos

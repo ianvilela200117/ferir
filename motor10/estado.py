@@ -230,6 +230,21 @@ def eu(E):
     return next((k for k, p in E['gente'].items() if p.get('jogador')), None)
 
 
+# ---------- (a equipe, acertos) os argumentos de um comando: uma frase por erro, nunca um erro de programa na mesa ----------
+def pessoa_dita(E, pid=None):
+    """a pessoa do `quem=ID` (sem ele, o personagem); a que não existe é recusada com uma frase"""
+    pid = pid or eu(E) or sys.exit('não há personagem')
+    return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
+
+
+def numero_dito(txt, o_que, de=0, ate=None):
+    """o número inteiro escrito num comando, de `de` a `ate`; o que não é número, ou não cabe, é recusado com uma frase"""
+    try: n = int(str(txt).strip())
+    except (TypeError, ValueError): n = None
+    if n is None or n < de or (ate is not None and n > ate): sys.exit(f'{o_que}: um número inteiro' + (f', de {de} a {ate}' if ate is not None else f', {de} ou mais') + f' (veio "{txt}"). Nada mudou.')
+    return n
+
+
 # ---------- onde a pessoa está, e o arquivo de uma luta ----------
 def fora(E, pid):
     """o lugar onde a pessoa está, se SAIU do lugar onde mora: o ermo da saída de caça ou de coleta (marca.caca), ou a sala da descida aberta (marca.masmorra,

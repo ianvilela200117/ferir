@@ -3516,7 +3516,7 @@ def comando(script, a=None):
         c = d[2:]; pos = [pos[0]] + [y for y in pos[1:] if y != d[1]]
     import estado, ato
     k, nomes = c; E = estado.carrega(); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)
     for nome, v in zip(nomes, pos[1:]): x.setdefault(nome, v)
     x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}

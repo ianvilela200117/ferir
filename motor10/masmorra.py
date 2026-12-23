@@ -2043,7 +2043,7 @@ def main(a=None):
         op.setdefault('por', pid)
         if vai_com(E['gente'][pid]): pid = vai_com(E['gente'][pid])
     if pos[0] == 'mapa':
-        mid = pos[1] if len(pos) > 1 else (descida(E['gente'][pid]) or {}).get('masmorra') or next(iter(masmorras(E, E['gente'][pid]['lugar'])), None)
+        mid = pos[1] if len(pos) > 1 else (descida(E['gente'][estado.pessoa_dita(E, pid)]) or {}).get('masmorra') or next(iter(masmorras(E, E['gente'][pid]['lugar'])), None)
         if not mid: sys.exit('diga a masmorra: `masmorra.py mapa MASMORRA`')
         print('\n'.join(mapa(E, mid))); return
     if pos[0] == 'gera':
@@ -2054,7 +2054,7 @@ def main(a=None):
         P = estado.valida(E)
         if P: sys.exit('A MASMORRA NASCEU TORTA (não foi gravada):\n  ' + '\n  '.join(P))
         estado.grava(E); print(f"{pos[2]} ({pos[1]}) nasceu, vizinha {_de(E, viz)}: o mapa é do Mestre (`masmorra.py mapa {ef[0][2]}`)."); return
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver': print('\n'.join(ver(E, pid) or [f"{E['gente'][pid]['nome']} não tem masmorra vizinha nem descida aberta."])); return
     arg = pos[1] if len(pos) > 1 and not (pos[0] == 'descer' and pos[1] == 'porta') else None
     if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None)

@@ -771,6 +771,7 @@ def mesa(E):
 def diz_preco(E, pid, bem, n=1):
     """quanto custam n e quanto a loja paga por n, aqui e agora, sem negociar nada"""
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
+    if n > 10000: sys.exit(f'a conta do preço vai até 10.000 por vez (veio {_m(n)}): o preço anda a cada unidade')      # (a equipe, acertos) um número sem tamanho prendia a máquina
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
     q = paga(E, pid, bem, n, vista=True); pct = min(parte_de(E, pid, vista=True) * (1 + carisma(E, pid)), teto_venda(E, pid))      # (a equipe, acertos: com a única) (o conserto da prata) a parte de verdade: com o Carisma, e dentro da folga da loja (dizia 80% a quem ela pagava 88%)
@@ -789,7 +790,7 @@ def main(a=None):
                  .get(pos[0], f'diga o que {pos[0]}: um bem e quantas unidades (`python3 mercado.py {pos[0]} comida 3`) ou o id de uma peça (`python3 mercado.py {pos[0]} i0007`)'))
     if pos[0] == 'funda' and (not pos[1].isdigit() or int(pos[1]) < 1): sys.exit(f'o povo de um mercado é um número inteiro, 1 ou mais (veio "{pos[1]}"): `python3 mercado.py funda 400 "como foi"`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
     if pos[0] == 'magia':
         out = funda_magia(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return

@@ -392,7 +392,7 @@ if __name__ == '__main__':
     E = estado.carrega()
     if a[0] == 'ver':
         pid = op.get('quem') or estado.eu(E)
-        if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+        pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
         print(ver(E, pid)); sys.exit()
     ev, L = entrada(E)
     estado.grava(E)

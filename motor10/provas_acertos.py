@@ -9,6 +9,8 @@ AC3 O NOME COMO SE FALA: `no goblin-1`, `numa corça`, `Dona Berta` ou só `Bert
 AC4 CRESCE PELO QUE FAZ: quem venceu de feitiço põe o ponto do nível na Afinidade (ou no atributo da tradição dele), e a luta treina a tradição nas rodadas em que ele lançou; quem não lançou, igual a antes.
 AC5 LARGAR A SAÍDA (a caçada, a descida, a viagem) diz o que a luta do meio já fez, sem a levar ao estado; e a luta que já acabou faz as contas dela antes, como no `ato.py luta larga`.
 AC6 O QUE A MESA DIZ DO PREÇO: a ficha da Volta ao Fogo é o que ela faz (a peça sem a conta guardada); o mercado diz a parte com a única dentro, uma vez só, a folga quando ela morde, e quanto a loja compra de verdade.
+AC7 OS COMANDOS DOS LIVROS (a caça): cada `x.py palavra` escrito no GUIA, no LEIA e nas falas do motor, dado sozinho, com a pessoa que não existe e com o argumento torto: uma frase, nunca um erro de programa,
+    nunca um None, e a recusa não muda o save.
 AC8 A PALAVRA NA BOCA dura até o fim do dia (o mato fica a 2 blocos), e vai à luta.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
@@ -373,6 +375,100 @@ def ac6():
     return _fim('AC6 O QUE A MESA DIZ DO PREÇO', R)
 
 
+# ---------- AC7 a caça: os comandos dos livros, dados de verdade ----------
+AQUI = os.path.dirname(os.path.abspath(__file__))
+_CRU = ('relogio', 'lugares', 'gente', 'itens', 'turno', 'mundo')
+
+
+def _porta(d, cmd, semente=0, limite=60):
+    """o comando como o Mestre o dá (`python3 X.py ...`), num processo filho com os módulos já lidos e o dado semeado, por cima do save da pasta d: (o código de saída, o que disse). Guarda-corpos: nada se
+    escreve fora de d, e nenhum programa de fora roda (o git, inclusive)"""
+    import builtins, runpy, secrets, signal, traceback
+    arq = d.rstrip('/') + '.saida'; sys.stdout.flush(); sys.stderr.flush(); pid = os.fork()
+    if pid == 0:
+        rc = 0
+        try:
+            h = os.open(arq, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o644); os.dup2(h, 1); os.dup2(h, 2)
+            sys.stdout = io.TextIOWrapper(io.FileIO(1, 'w', closefd=False), encoding='utf-8', write_through=True); sys.stderr = io.TextIOWrapper(io.FileIO(2, 'w', closefd=False), encoding='utf-8', write_through=True)
+            os.environ['MOTOR10_MUNDO'] = d; os.chdir(AQUI); r = random.Random(f'{semente}|' + '|'.join(cmd)); secrets.randbelow = r.randrange
+            class SR(random.Random):
+                def __init__(s, *a): super().__init__(r.random())
+            random.SystemRandom = SR; abre0 = builtins.open; raiz = os.path.abspath(d) + os.sep
+            def abre(f, mode='r', *a, **k):
+                if isinstance(f, (str, os.PathLike)) and any(c in mode for c in 'wax+') and not os.path.abspath(os.fspath(f)).startswith(raiz): raise PermissionError(f'a prova não deixa escrever fora do save: {f}')
+                return abre0(f, mode, *a, **k)
+            def nao(*a, **k): raise PermissionError('a prova não roda programa de fora')
+            builtins.open = abre; subprocess.run = subprocess.Popen = subprocess.call = subprocess.check_output = subprocess.check_call = nao; os.system = nao
+            def tempo(*a): raise TimeoutError(f'passou de {limite} segundos')
+            signal.signal(signal.SIGALRM, tempo); signal.alarm(limite); sys.argv = list(cmd)
+            try: runpy.run_path(os.path.join(AQUI, cmd[0]), run_name='__main__')
+            except SystemExit as x:
+                rc = x.code if isinstance(x.code, int) else 0 if x.code is None else 1
+                if isinstance(x.code, str): sys.stderr.write(x.code + '\n')
+            except BaseException: traceback.print_exc(); rc = 1
+            sys.stdout.flush(); sys.stderr.flush()
+        except BaseException: rc = 99
+        finally: os._exit(rc & 0xff)
+    _, st = os.waitpid(pid, 0); return os.waitstatus_to_exitcode(st), open(arq, encoding='utf-8', errors='replace').read()
+
+
+class _Mesa:
+    """uma mesa parada numa pasta: dá um comando e volta ao que era"""
+    def __init__(s, d, E): s.d = d; quieto(estado.grava, E); os.makedirs(os.path.join(d, 'lutas'), exist_ok=True); os.makedirs(os.path.join(d, 'saidas'), exist_ok=True); s.g = s.le()
+    def le(s):
+        x = {}
+        for raiz, _, fs in os.walk(s.d):
+            for f in fs: p = os.path.join(raiz, f); x[p] = open(p, 'rb').read()
+        return x
+    def cru(s, x): return {p: b for p, b in x.items() if os.path.basename(p).rsplit('.', 1)[0] in _CRU + ('eventos',) or os.sep + 'lutas' + os.sep in p}
+    def da(s, cmd, semente=0, volta=True):
+        """(rc, o que disse, mudou o save?)"""
+        rc, t = _porta(s.d, cmd, semente); x = s.le(); mudou = s.cru(x) != s.cru(s.g)
+        if volta:
+            for p, b in x.items():
+                if p not in s.g: os.remove(p)
+                elif b != s.g[p]: open(p, 'wb').write(s.g[p])
+            for p in s.g:
+                if p not in x: open(p, 'wb').write(s.g[p])
+        else: s.g = x
+        return rc, t, mudou
+
+
+def _palavras():
+    """cada `x.py palavra` que os livros do Mestre e as falas do motor mandam digitar: {(script, palavra)}"""
+    import re
+    P = set(); arqs = ['GUIA_MUNDO.md', 'LEIA.md'] + [f for f in sorted(os.listdir(AQUI)) if f.endswith('.py') and not f.startswith(('provas', 'vila_teste', 'gera'))]
+    for a in arqs:
+        for m in re.finditer(r'`(?:python3 )?([a-z0-9_]+\.py) ([a-zà-ú_]+)', open(os.path.join(AQUI, a), encoding='utf-8').read()):
+            if not m[1].startswith(('provas', 'gera', 'vila_teste')) and m[2] != 'git': P.add((m[1], m[2]))
+    return sorted(P)
+
+
+def _rico(E, pid):
+    """a pessoa com um pouco de tudo: o comando torto passa da primeira recusa e chega à conta"""
+    estado.aplica(E, 'mestre', [['pessoa', pid, 'moedas', 'soma', 3000]] + [['pessoa', pid, 'carga.' + b, 'soma', 40] for b in ('metal:0', 'metal:1', 'madeira:0', 'erva:0', 'couro:0', 'osso:0', 'comida', 'cura:0', 'mana:0', 'tocha')]
+                  + [['pessoa', pid, 'maestria.' + c, 'poe', 6] for c in ('forja', 'couro', 'encanto', 'alquimia', 'comércio', 'cura', 'coleta', 'caça', 'manha')] + [['pessoa', pid, 'feitico', 'aprende', x] for x in ('cura', 'acender', 'seta')], texto='a prova')
+
+
+def ac7(n):
+    import re, provas_unicas as PU, turno, unica_gente, unica_oficio, unica_luta, unica, classe, dons, habilidade, fala, missoes, caixa, rivais, contrato, manha, regiao, noticias, fio, viagem, caca, masmorra, mercado, alquimia, encanto      # (lidos aqui: o filho não os lê outra vez)
+    P = _palavras(); r = random.Random(7); mau = []; k = 0; sem = []
+    with PU.rascunho() as raiz:
+        d = os.path.join(raiz, 'mesa'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d; E, pid = mundo(); _rico(E, pid); m = _Mesa(d, E)
+        T_ = [([s, w], 'sozinho') for s, w in P] + [([s, w, 'quem=ninguem'], 'a pessoa que não existe') for s, w in P]
+        tortos = [([s, w] + x, 'torto') for s, w in P for x in ([''], ['abc'], ['-1'], ['0'], ['i9999'], ['99999999'], ['abc', ''], ['comida', '-1'], ['comida', '99999999'], [pid, 'abc'], ['abc', 'abc', 'abc'], ['passos=', 'dureza=', 'blocos=x'])]
+        T_ += r.sample(tortos, min(len(tortos), 6 * n))
+        for cmd, como in T_:
+            if not os.path.exists(os.path.join(AQUI, cmd[0])): sem.append(cmd[0]); continue
+            rc, t, mudou = m.da(cmd); k += 1
+            if 'Traceback (most recent' in t or rc in (99, -9): mau.append(f"`{' '.join(cmd)}`: erro de programa ({t.strip().splitlines()[-1][:90] if t.strip() else rc})")
+            elif re.search(r'\bNone\b', t) and 'python3 ' not in t: mau.append(f"`{' '.join(cmd)}`: None na tela")
+            elif rc != 0 and mudou: mau.append(f"`{' '.join(cmd)}`: recusou e mudou o save")
+        os.environ['MOTOR10_MUNDO'] = raiz
+    R = {f"{k} comandos ({len(P)} palavras)" + (f": {len(mau)} maus: " + '; '.join(mau[:12]) if mau else ''): not mau, 'todo script escrito existe' + (': ' + ', '.join(sorted(set(sem))) if sem else ''): not sem}
+    return _fim(f'AC7 OS COMANDOS DOS LIVROS ({k} comandos, {len(P)} palavras)', R)
+
+
 # ---------- AC8 a palavra na boca ----------
 def ac8():
     import provas_unicas as PU, tabelas_mundo as M, unica_gente
@@ -389,7 +485,7 @@ def ac8():
     return _fim('AC8 A PALAVRA NA BOCA DURA O DIA', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac8)
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8)
 
 
 def main(N=60, so=None):

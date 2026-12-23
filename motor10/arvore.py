@@ -302,7 +302,7 @@ if __name__ == '__main__':
         for c in A.CRUZAMENTOS: print(f"  {c['nome']} [{c['chave']}]: {' + '.join(A.ARVORES[x]['nome'] for x in c['arvores'])} (o degrau II nas duas; {A.CUSTO['cruz']} pt livres): {_ef_diz(c)}")
     elif a[0] == 'poe':
         if not resto: sys.exit('qual nó? `arvore.py poe CHAVE`')
-        k = resto[0]; r = recusa(p, k)
+        pid = estado.pessoa_dita(E, pid); k = resto[0]; r = recusa(p, k)
         if r: sys.exit(f'recusado: {r}. Nada foi gravado.')
         import habilidade; diz = _ef_diz(NOS[k], p); velhas = [e[1] for e in NOS[k]['ef'] if e[0] == 'hab' and _tem_hab(p, e[1])]      # (a equipe, acertos) a fala é a de antes da compra; a que ele já tinha pode subir de grau agora
         estado.aplica(E, 'arvore', efeitos_poe(E, pid, k), onde=p.get('lugar'), quem=[pid], texto=f"{p['nome']} toma {NOS[k]['nome']}"); subiu = [l for h in velhas for l in habilidade.sobe(E, pid, h)]; estado.grava(E)
