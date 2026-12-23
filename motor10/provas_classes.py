@@ -425,6 +425,20 @@ def cl12(n):
 
 
 # ---------- MO A MISSÃO OCULTA ----------
+def vi(n):
+    """(o jogador de ofício) o trabalho visto de quem nasceu depois da entrada das classes: conta desde o nascimento; e cada obra, saída e tratamento, uma vez"""
+    import provas_catalogo as PC, oficio
+    ev = lambda tp, ef=(), txt='', quem=('eu',): dict(tipo=tp, efeitos=[list(x) for x in ef], texto=txt, quem=list(quem)); fecha = ('obra', 'o1', 'fecha')
+    evs = [ev('alquimia', [('obra', 'abre', {})]), ev('dormir'), ev('alquimia', [fecha]), ev('alquimia', [('obra', 'abre', {})]), ev('alquimia', [fecha]), ev('forjar', [fecha], 'Prova larga a obra: espada'),
+           ev('cacar'), ev('luta'), ev('cacar'), ev('luta'), ev('cacar', [('pessoa', 'eu', 'marca.caca', 'poe', None)]), ev('cura', quem=('outro', 'eu')), ev('cura'), ev('cura')]
+    conta = classe.conta_atos(evs, 'eu'); certo = conta == dict(levas=2, saidas_ermo=1, tratamentos=2)
+    with rascunho():
+        E, pid, _ = PC.praca(); ve = lambda: classe.vistos(E, pid)[0].get('obras', 0); sem = not E['gente'][pid]['marca'].get('vistos_ev'); ns = [ve()]
+        for _ in range(2): quieto(oficio.continua, E, pid, PC._obra_pronta(E, pid, oficio.molde('arma', 0, familia='espada'))); ns.append(ve())
+        estado.grava(E); ns.append(ve())
+    return [('VI O TRABALHO VISTO de quem nasce agora conta desde o nascimento (na memória e no arquivo), uma vez por obra, por saída e por tratamento dado; a obra largada não conta', f"{conta}; obras do recém-nascido, passo a passo: {ns}", certo and sem and ns == [0, 1, 2, 2])]
+
+
 def mo(n):
     import gente
     with rascunho():
@@ -462,7 +476,7 @@ def mo(n):
              f"a prata somada antes e depois: {'igual' if pr == 0 else f'MUDOU {pr}'}; fechou: {'sim' if fechou else 'NÃO'}; o alvo é lugar de gente: {'sim' if gente_la else f'NÃO {alvos}'}; a paga que a bolsa não tem se diz: {'sim' if diz_certo else f'NÃO {fr}'}; de longe não se cumpre: {'sim' if longe else 'NÃO'}", ok)]
 
 
-METAS = dict(CL1=cl1, CL2=cl2_b3, CL3=cl3, CL4=cl4, CL5=cl5, CL6=cl6, CL7=cl7_11, CL8=cl8, CL9=cl9, CL10=cl10, CL12=cl12, MO=mo)
+METAS = dict(CL1=cl1, CL2=cl2_b3, CL3=cl3, CL4=cl4, CL5=cl5, CL6=cl6, CL7=cl7_11, CL8=cl8, CL9=cl9, CL10=cl10, CL12=cl12, MO=mo, VI=vi)
 
 
 def provas(n=1200, so=None):
