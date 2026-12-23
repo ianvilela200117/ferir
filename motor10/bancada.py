@@ -47,6 +47,12 @@ def acha_bem(chaves, dito):
     return None
 
 
+def acha_cat(w):
+    """a palavra é uma categoria? ("Comum", "rara", "Épica")"""
+    from itens import FEM
+    return sem_acento(w) in {sem_acento(x) for x in tuple(T.CATS) + tuple(FEM)}
+
+
 def junta_nome(pos, nomes):
     """(a linha de comando) ["pede", "poção", "de", "cura", "Comum"] → ["pede", "cura", "Comum"]: o nome da receita ou do feitiço numa palavra ou em várias, com ou sem acento, hífen e maiúscula.
     nomes: {a chave: o outro nome dela}. O que não se acha volta como veio (quem confere recusa, com a lista do que há)"""
@@ -64,6 +70,8 @@ def a_beber(E, pid, pos):
     if len(dita) == 1: return ['beber', dita[0]]
     if dita and dita[0] in ca: return ['beber', M.le_materia(dita[0])[0]]      # ("poção de cura", e leva a Comum e a Rara: a recusa da botica diz as categorias que ele leva)
     if dita: sys.exit(f'{p["nome"]} leva mais de um "{quer}": diga qual pelo número (' + ', '.join(f"{elix[i]['nome']}, {i}" for i in dita) + '). Nada mudou.')
+    nb = None if dita else acha_bem([f'{k}:0' for k in {**B.OLEO, **B.FRASCO}], ' '.join(w for w in pos[1:] if not acha_cat(w)).partition(':')[0])      # (o que não se bebe se diz mesmo quando ele não leva)
+    if nb: sys.exit(f"{M.POCAO_NOME[nb[:-2]]} não se bebe: " + (f'passa-se na arma (`alquimia.py oleo {nb[:-2]}`)' if nb[:-2] in B.OLEO else f'atira-se na luta (a ordem `atirar {nb[:-2]} em NOME`)') + '. Nada mudou.')
     if not dita and M.le_materia(pos[1])[0] not in M.POCOES and sem_acento(pos[1]) != 'remedio':
         leva = ', '.join([quantos(ca[k], k) for k in tem] + [it['nome'] + f' ({i})' for i, it in elix.items()])
         sys.exit(f'{p["nome"]} não leva "{quer}"' + (f' (leva: {leva})' if leva else ': não há poção nenhuma na carga') + '. Nada mudou.')
@@ -406,10 +414,11 @@ def num_(p, b): return _E().num((p.get('carga') or {}).get(b, 0))
 def pedra_pede(E, pid, f, cat, com=None):
     """confere tudo antes de qualquer coisa mudar: (feitiço, categoria, quem sabe, matéria, blocos)"""
     import oficio, encanto, tabelas_oficio as O
+    from itens import FEM
     c = oficio.cat_i(cat)
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que se guardam em pedra: {", ".join(B.PEDRA_DE)})')
     if f not in B.PEDRA_DE: sys.exit(f"{T.nome_feitico(f)} não se guarda em pedra (os que se guardam: {', '.join(B.PEDRA_DE)}). A cura e o campo ficam com quem os sabe, e com a poção")
-    if not B.PEDRA_DE[f] <= c <= M.POCAO_ATE: sys.exit(f"a pedra de {f} vai do {T.CATS[B.PEDRA_DE[f]]} ao {T.CATS[M.POCAO_ATE]} (veio {T.CATS[c]})")
+    if not B.PEDRA_DE[f] <= c <= M.POCAO_ATE: sys.exit(f"a pedra de {f} " + (f"vai da {FEM[B.PEDRA_DE[f]]} à {FEM[M.POCAO_ATE]}" if B.PEDRA_DE[f] < M.POCAO_ATE else f"só existe na {FEM[M.POCAO_ATE]}") + f" (veio {FEM[c]}). Nada mudou.")
     p = oficio._vivo(E, pid)
     if oficio.banca(E, p['lugar'], 'encanto') is None: sys.exit(f"{E['lugares'][p['lugar']]['nome']} não tem mesa de runas: não se grava aqui")
     s = encanto._quem_sabe(E, pid, f, com)
