@@ -165,13 +165,15 @@ def ac2(n):
             quieta += (k, False) in fila
     R[f'a única e o remate: {pares} pares, {lutas} lutas' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and pares >= 20
     # (2) a receita do espião: o Ferreiro de Batalha escreve o Giro do Malho e o golpe no mesmo comando: na primeira rodada saem os dois, e a postura dita vale
-    giro = golpe = 0; vezes = max(12, n // 5)
+    giro = golpe = boas = 0; vezes = max(12, n // 5)
     for s in range(vezes):
         for od in (('fazer giro do malho', 'atacar goblin 1 firme'), ('atacar goblin 1 firme', 'fazer giro do malho')):
             import bichos
             luta.semente(100 + s); S = PB._cena('forja', 2, contra=[dict(bichos.bicho('goblin'), nome=f'goblin {j}') for j in (1, 2)]); [x.update(x=1) for x in S['L'] if x['lado'] == 'B']; S['comecou'] = True; S['quieto'] = False
-            luta.leva(S, [f'Prova: {o}' for o in od]); luta.rodada(S); t = '\n'.join(S['log']); giro += 'faz o Giro do Malho' in t; golpe += any(l.startswith('  Prova golpeia goblin') and 'Giro' not in l for l in S['log'])
-    R[f'a Arte e o golpe no mesmo comando: em {2 * vezes} primeiras rodadas, o Giro saiu em {giro} e o golpe em {golpe}'] = giro == 2 * vezes and golpe >= 1.5 * vezes
+            luta.leva(S, [f'Prova: {o}' for o in od]); luta.rodada(S); t = '\n'.join(S['log']); fez = 'faz o Giro do Malho' in t
+            if not fez and luta.por_nome(S, 'Prova')['estado'] != 'pe': continue      # (caiu antes da vez dele: a ordem não teve quem a fizesse)
+            boas += 1; giro += fez; golpe += any(l.startswith('  Prova golpeia goblin') and 'Giro' not in l for l in S['log'])
+    R[f'a Arte e o golpe no mesmo comando: em {boas} primeiras rodadas de pé, o Giro saiu em {giro} e o golpe em {golpe}'] = giro == boas >= 1.6 * vezes and golpe >= .75 * boas
     # (3) o remate cujo alvo caiu antes: não se gasta, e a mesa diz
     luta.semente(3); S, f = PL.monta(PL.cena('tiro_de_aviso'), 'tiro_de_aviso+haste', 2, controla=True, seguro=1); luta.leva(S, ['Dono: fazer remate em Outro1']); x = luta.por_nome(S, 'Outro1'); x['pv'] = 0; x['estado'] = 'caido'; S['log'] = []; luta.rodada(S)
     R['o alvo caiu antes do remate: ele não se gasta, e a mesa diz'] = not f.get('uni_remate') and any('o remate não saiu' in l and 'não foi gasto' in l for l in S['log'])
@@ -231,8 +233,8 @@ def ac3(n):
             S = copy.deepcopy(S0)
             try: luta.leva(S, [f'{quem}: {o}'])
             except SystemExit: continue
-            f = luta.por_nome(S, quem); certo = (_fila(S, quem), f.get('decl'), f.get('guarda')); vistas.add(o.split(' ')[0])
-            for v in [v for nm in nomes for v in _varia(o, nm)] + ([o[6:]] if o.startswith('fazer ') else []):      # (e a técnica dita sem o `fazer`)
+            f = luta.por_nome(S, quem); certo = (_fila(S, quem), f.get('decl'), f.get('guarda')); vistas.add(o.split(' ')[0]); a, _, b = o.partition(' ')
+            for v in [v for nm in nomes for v in _varia(o, nm)] + ([b, f'o {b}'] if a == 'fazer' else []) + ([f'{a} a {b}', f'{a} um {b}'] if b and a in ('fazer', 'lancar', 'beber', 'usar', 'atirar') else []):      # (e a técnica dita sem o `fazer`, e o artigo na frente do que se faz, se lança, se bebe)
                 S = copy.deepcopy(S0); conta += 1
                 try: luta.leva(S, [f"{quem.lower() if conta % 2 else quem}: {v}"])
                 except SystemExit as e: mau.append(f'`{v}` recusada: {str(e)[:90]}'); continue
@@ -258,6 +260,7 @@ def ac3(n):
     R['a ordem sem o nome de quem faz diz a forma'] = 'NOME: O QUE FAZ' in (recusa(luta.leva, copy.deepcopy(S), ['atacar goblin 2']) or '')
     pal = lambda o, L_, **f: luta._solta_artigo(dict(L=[dict(nome=x, estado='pe', lado='B') for x in L_]), o, dict(nome='Prova', **f))
     R['a palavra da técnica não vira nome: `giro do malho` com um Malho na luta, `pele lobo` com um lobo'] = pal('fazer giro do malho', ['Malho']) == 'fazer giro do malho' and pal('fazer pele lobo', ['o lobo'], unicas={'pele_emprestada': dict(pal=['pele'])}) == 'fazer pele lobo'
+    R['nem com o artigo na frente: `fazer o corte fundo` com um Corte na luta, `lançar a seta` com uma Seta'] = pal('fazer o corte fundo no goblin-1', ['Corte', 'goblin 1']) == 'fazer corte fundo em goblin 1' and pal('lançar a seta na raposa', ['Seta', 'a raposa']) == 'lancar seta em a raposa'
     a = pal('fazer corda no goblin-1 e na corça', ['goblin 1', 'a corça']); R['dois alvos: `no goblin-1 e na corça`'] = a == 'fazer corda em goblin 1 e a corça'
     R['`na casa 3`, `até a casa 3`, o feitiço em pedaços'] = pal('lancar lança de fogo na casa 3', []) == 'lancar lança-de-fogo casa 3' and pal('fazer raio até a casa 3', []) == 'fazer raio até casa 3'
     return _fim('AC3 O NOME COMO SE FALA', R)
