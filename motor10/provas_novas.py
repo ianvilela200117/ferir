@@ -345,6 +345,11 @@ def nv5(n):
         if H.ARTES[k].get('so_em'): poe_estado(S, a, b, H.ARTES[k]['so_em'][0])
         S2 = pickle.loads(pickle.dumps(S)); m = recusa(luta.ordem, S2, f"{EU}: fazer {_sem_artigo(k)} em {ELE}"); D[f"{HB.nome(k)} com {o['nome']}: o nome inteiro é da técnica"] = m is None and (S2['ordens'].get(EU) or {}).get('hab') == k
         S2 = pickle.loads(pickle.dumps(S)); m = recusa(luta.ordem, S2, f'{EU}: fazer {pal} em {ELE}'); D[f"{HB.nome(k)} com {o['nome']}: `fazer {pal}` é da única"] = m is not None and o['nome'].split(' ', 1)[-1].lower() in m.lower() or (S2['ordens'].get(EU) or {}).get('unica') == u or m is not None and f'fazer {pal}' in m
+    S, a, b = pronta('guarda_fechada')                      # (o conferente) a ordem em que só sobra o verbo, ou só o alvo: a frase, e não uma quebra
+    for o in ('fazer', 'fazer sempre', 'fazer sempre agressiva', 'fazer fecho=fundo', f'fazer em {ELE}', 'fazer casa 3', 'fazer nada', 'fazer hora'):
+        try: m, limpo = seca(S, o)
+        except Exception as x: m, limpo = '', False
+        D[f'`{o}`: recusada com a frase, e nada muda'] = bool(m) and limpo
     return _fim('NV5 O NOME INTEIRO', D, f'{len(pares)} pares que dividem a primeira palavra')
 
 

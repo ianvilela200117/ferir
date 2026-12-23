@@ -1182,6 +1182,7 @@ def _fazer(S, f, pal, hb, sanha):
         x = next((y for y in S['L'] if y['nome'].lower() == nm.lower() and y['estado'] == 'pe'), None)
         if not x: sys.exit(f'em quem? De pé: {", ".join(y["nome"] for y in L.de_pe(S))}')
         alvo = x['nome']
+    if len(pal) < 2: return _fazer(S, f, ['fazer'], hb, sanha)      # (a equipe, novas) `fazer sempre`, `fazer em FULANO`, `fazer fecho=fundo`: sobrou só o verbo, e a recusa é a do `fazer` sozinho (quebrava)
     pedido = ' '.join(pal[1:]); k = 'fecho' if pedido == 'fecho' else H.chave(pedido)
     if k is None and pal[1] not in ('fecho',):
         nomes_al = [y['nome'].lower() for y in S['L']]; resto_nome = ' '.join(pal[2:])
