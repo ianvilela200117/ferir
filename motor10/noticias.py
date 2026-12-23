@@ -86,7 +86,9 @@ def virada(E):
 
 def diz(E, n, saltos):
     t = n['texto']
-    return (f"dizem que {t[0].lower() + t[1:]}" if saltos >= R.BOATO_SALTO and not n.get('janela') else t)
+    if saltos < R.BOATO_SALTO or n.get('janela'): return t
+    w = t.split(' ', 1)[0]; proprio = any(str(x.get('nome') or '').split(' ', 1)[0] == w for c in ('gente', 'lugares') for x in E[c].values())      # (a junção) o nome de gente e de lugar não se abaixa: "dizem que Isabel conta..."
+    return f"dizem que {t if proprio else t[0].lower() + t[1:]}"
 
 
 def chegadas(E, lid):

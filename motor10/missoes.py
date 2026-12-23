@@ -45,6 +45,7 @@ def toca(E, m):
 def texto(E, m):
     a = m.get('alvo'); t = m['tipo']
     if t == 'caça': return f"matar {estado.tantos(m['n'], (estado.especie(a) or {}).get('nome', a), (estado.especie(a) or {}).get('plural'))}" + (f" {estado.em(E, m['ermo'])}" if m.get('ermo') in E['lugares'] else '')
+    if t == 'entrega' and m.get('colhe'): return f"colher no mato {m['n']} de {estado.nome_bem(a)} para {_quem(E, m['de'])} (a da loja não serve)"      # (a junção) dizia "trazer", e quem comprava na loja ouvia "colheu 0 de 2"
     if t == 'entrega': return f"trazer {m['n']} de {estado.nome_bem(a)} a {_quem(E, m['de'])}"
     tc = toca(E, m) if t == 'limpar' else None
     if tc:                                                  # (a conferência do Dia 59) a horda: "limpar a toca dos goblins do Souto das Águas, até não sobrar goblin ali" (era "limpar goblin, até o chefe do fundo";

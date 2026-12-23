@@ -275,7 +275,9 @@ def opcoes(S, f):
     al = _perto(S, f); out = _unicas(S, f) + (_habs(S, f, al) + _artes(S, f, al) if S.get('hab') and f.get('hab') else []) + _magia(S, f, al)
     for o in out:
         if o['pode'] and o['ordem']:                        # (a junção da etapa) a única também: a ordem dela sai exata do unica_luta.agora, e confere-se aqui como as outras
-            q = recusa(S, f, o['ordem'])
+            x = re.sub(r' em (o|a|os|as) (?=\S)', lambda m: f' n{m[1]} ', o['ordem']); q = recusa(S, f, x)      # (a junção) "na corça", como se fala, e não "em a corça"
+            if q and x != o['ordem']: q = recusa(S, f, o['ordem'])
+            elif not q: o['ordem'] = x
             if q: o.update(pode=False, porque=q)
     if f.get('evolui'): __import__('evolui').nas_ordens(S, f, out)      # (a equipe, evolui) a técnica com jeito sai com o nome inteiro
     return out

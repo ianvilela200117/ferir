@@ -295,12 +295,21 @@ def _q_furta(E, pid, p, rs):
     else: _ap(E, pid, [['pessoa', v, 'moedas', 'soma', -q], ['pessoa', pid, 'moedas', 'soma', q]], f"alguém furta {q} de prata de {E['gente'][v]['nome']}")
 
 
+
+COMUM_NA_FRENTE = ('Nasce', 'Cai', 'Morre', 'Começa', 'Acaba', 'Os', 'As', 'O', 'A', 'Um', 'Uma')
+
+
+def _no_meio(t):
+    """a frase da crônica no meio de outra: a primeira letra só se abaixa quando a palavra é comum ("morre Sara"); o nome de gente fica como é ("Paio acha o Martelo")"""
+    return t[0].lower() + t[1:] if t.split(' ', 1)[0] in COMUM_NA_FRENTE else t
+
+
 def _q_conta(E, pid, p, rs):
     import noticias
     C = E['mundo'].get('cronica') or []
     if not C or rs.random() > 0.3: return
     x = rs.choice(C)
-    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {x['texto'][0].lower() + x['texto'][1:]}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
+    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {_no_meio(x['texto'])}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
 
 
 def _q_recompensa(E, pid, p, rs):
