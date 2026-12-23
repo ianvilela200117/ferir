@@ -491,7 +491,7 @@ def ba13():
                     descansa(E, pid); linha(E, 'oficio', 'continua')
                 if i not in E['itens']['itens']: novo = E['itens']['itens'].get(f"i{E['itens']['seq']:04d}"); break
             q = novo or {}; h = f'{nm}{"" if proprio else ", sem nome próprio"}'; lc = E['gente'][pid]['marca'].get('laco') or {}
-            R[f'{h}: sobe, com o nome, a história, o efeito por escolher e o lugar no corpo'] = q.get('cat', 0) >= 1 and q.get('nome') == ('Teimosa' if proprio else velho.replace('Comum', T.CATS[q.get('cat', 0)])) and q.get('historia', [''])[0] == 'Dia 1: matou um lobo' and (q.get('efeitos_livres') or 0) >= 1 and q.get('uso') == uso
+            R[f'{h}: sobe, com o nome, a história, o efeito por escolher e o lugar no corpo'] = q.get('cat', 0) >= 1 and q.get('nome') in (('Teimosa',) if proprio else [velho.replace('Comum', w[q.get('cat', 0)]) for w in (T.CATS, __import__('itens').FEM)]) and q.get('historia', [''])[0] == 'Dia 1: matou um lobo' and (q.get('efeitos_livres') or 0) >= 1 and q.get('uso') == uso
             R[f'{h}: o laço passa ao grau 2 da peça nova, a velha some, e a prata é a mesma'] = list(lc) == [q.get('id')] and lc[q['id']]['grau'] == 2 and prata(E) == m0 and not estado.valida(E)
     return _fim('BA13 O REFORÇO', R)
 

@@ -229,7 +229,7 @@ def du3(n):
     for s in range(k):
         E = copy.deepcopy(E0); _dado(E, s); xid = quieto(duelo.chega, E, pid)
         if not xid: continue
-        x = E['caixa'][xid] if isinstance(E.get('caixa'), dict) and xid in E['caixa'] else dict(caixa.abertos(E))[xid]; q = E['gente'][x['de']]; vistos.append((E, xid, x, duelo.chance(E, pid, x['de'], True)))
+        x = E['caixa'][xid] if isinstance(E.get('caixa'), dict) and xid in E['caixa'] else dict(caixa.abertos(E))[xid]; q = E['gente'][x['de']]; vistos.append((E, xid, x, duelo.chance(E, pid, x['de'], True, n=X.ENSAIOS_DITOS)))
         R[f"{s}: da família não é"] = not gente._familia(E, pid, x['de']); R[f"{s}: a mão dele vai dita"] = duelo.diz_mao(E, x['de']) in x['motivo']; R[f"{s}: a chance dita é a medida"] = duelo.diz_chance(vistos[-1][3]) in x['motivo']
         R[f"{s}: veio até aqui"] = q['lugar'] == E['gente'][pid]['lugar']; R[f"{s}: estado inteiro"] = not estado.valida(E)
     ch = [c for *_, c in vistos]; R['chega quem é de força parecida'] = len(ch) >= k * 0.6 and all(X.BANDA[0] <= c <= X.BANDA[1] for c in ch)
