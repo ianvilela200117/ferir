@@ -54,7 +54,7 @@ NUMEROS = {
     'ameaca_surda': dict(dias=(1, 1, 2, 2, 3, 3)),                      # por quantos dias o ameaçado não age contra ele (era o dia)
     'malho_quente': dict(cansa_a_cada=(2, 3, 3, 3, 4, 4)),              # +1 de cansaço a cada tantos de calor (era 2 em todos)
     'paciencia': dict(folga=(0, 1, 1, 2, 2, 3)),                        # o cansaço que o corpo solta quando a obra feita sem pressa se fecha
-    'tempera_certa': dict(prumo=(0, 1, 2, 2, 2, 2)),                    # o prumo da obra que a leva
+    'tempera_certa': dict(salva=(0, .25, .50, .50, .50, .50)),          # a parte da matéria que volta, se a obra que a leva se perde (o prumo, que o contrato pedia, passava do teto de feitio dela no Grão-Mestre)
     'brio': dict(prumo=(1, 1, 2, 2, 3, 4), alivio=(0, 1, 1, 2, 2, 2)),  # o cansaço a menos de cada bloco pesado feito com ele olhando
     'reparo': dict(bloco=(6, 7, 8, 9, 10, 11)),
     'olho_luta': dict(estalo=(.01, .02, .03, .04, .05, .06)),           # de 1 em 1: o dado de cem lê por cento inteiro
@@ -133,7 +133,7 @@ FAZ = {
     'ameaca_surda': dict(faz='soma na ameaça (o duro com Força); passou, por 1 a 3 dias ele não pede nada a você, não cobra e não arma nada contra você'),
     'malho_quente': dict(custo='+1 de cansaço a cada 2 de calor (3 do Aprendiz, 4 do Mestre)'),
     'paciencia': dict(faz='um dia sem pressa: −1 de cansaço por bloco pesado e, do Aprendiz, a obra que fecha descansa o corpo; do Adepto, prumo nas obras do dia; do Mestre, vale sempre'),
-    'tempera_certa': dict(faz='uma obra do dia nasce com efeitos de número cheios (I, Ap e Ad só no teto: DESENHO 12.4) e, do Aprendiz, com prumo; vale o maior com a têmpera da ferramenta'),
+    'tempera_certa': dict(faz='uma obra do dia nasce com efeitos de número cheios (I, Ap e Ad só no teto) e, do Aprendiz, se ela se perder no fogo, parte da matéria volta; vale o maior com a têmpera da ferramenta'),
     'brio': dict(faz='com um rival ou um mestre de forja com nome olhando, prumo a mais e, do Aprendiz, menos cansaço por bloco'),
 }
 
@@ -150,7 +150,7 @@ DIZ = dict(
     sem_acao=('o ferido não perde a ação', 'abre'), grave=('fecha a ferida grave', 'abre'), cansa=('cansaço', 'n'), pv=('levanta com', '%pv'), qualquer=('vale também se você já golpeou', 'abre'), casas=('casas', 'n'),
     mais=('no teste', '+'), pessoas=('pessoas', 'n'), fios=('fios', 'n'), prateleira=('regateia a prateleira', 'abre'), duro=('o jeito duro sobe a conta em', 'n'), nao_ofende=('', 'cala'), ouvem=('quantos ouvem', 'n'),
     ve=('lê também', 'txt'), le=('lê também', 'txt'), cumprida=('cumprida, ele lembra', '+'), quebrada=('quebrada', '+'), calor=('teto de calor', 'n'), cansa_a_cada=('+1 de cansaço só a cada', 'n'), prumo=('prumo', 'n'),
-    passiva=('vale todo dia, sem acender', 'abre'), folga=('a obra que fecha descansa', 'n'), cheios=('efeitos cheios', 'n'), so_teto=('só no teto da obra', 'fecha'), alivio=('cansaço a menos por bloco', 'n'), bloco=('durabilidade por bloco', 'n'),
+    passiva=('vale todo dia, sem acender', 'abre'), folga=('a obra que fecha descansa', 'n'), cheios=('efeitos cheios', 'n'), so_teto=('só no teto da obra', 'fecha'), alivio=('cansaço a menos por bloco', 'n'), salva=('a matéria que a obra perdida devolve', '%'), bloco=('durabilidade por bloco', 'n'),
     blocos=('blocos a menos', 'n'), teste=('no teste', '+'), mira=('mirar a fresta de quem ele lê pede', 'n'), noite=('o escuro tira menos', 'n'), erra=('a que falha por até isto se salva', 'n'), dur=('a que se perde gasta a peça em', 'n'),
     pocoes=('doses a mais', 'n'), chance=('a chance', '%'), estalo=('o estalo', '%+'), mes=('vezes por mês, cada talho', 'n'), todo=('vale em todo recuo da luta', 'abre'), livre=('o golpe em quem recua', '+'), sai=('sai da luta a quantas casas', 'n'),
     mata=('corta a estrada de tantos blocos', 'n'), ida=('o ermo encurta na ida também', 'abre'), feio=('a falha por até isto não o entrega', 'n'), antes=('quando ninguém viu primeiro, a vez é dele', 'abre'), cansaco=('cansaço a menos por dia', 'n'),

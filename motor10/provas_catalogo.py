@@ -14,6 +14,8 @@ CT10 A VOZ DA PRAÇA: um dado para todos os que ouvem, contra o mais duro; um n�
 CT11 A PALAVRA FIRME, O FIO E A AMEAÇA: o que muda em cada grau.
 CT12 O BENZIMENTO: soma na coragem e na Firmeza de quem se benzeu, até o amanhecer (a virada incluída), e em mais ninguém.
 CT13 O RISCO DO TALHO: o efeito de regra da peça alheia entra no livro, por estudo e um dado; o livro abre uma obra por mês com ele, num dos lugares dela.
+CT14 NA OFICINA E NA CURA: o Malho, a Paciência, o Brio, a Têmpera, o Reparo, o Trato, a Mão que Esquenta e o Ferro em Brasa: o que muda em cada grau, na obra e no ferido.
+CT15 QUEM LANÇA E QUEM VELA: a Mana Curta, a Mão no Rito, a Corrente e a Vigília, em cada grau.
 HB17 NENHUMA MUDA: cada chave do catálogo tem quem a leia (LEITOR) e, na cena mínima, com e sem ela, o número muda.
 HB18 NENHUM GRAU MUDO: cada habilidade, em cada degrau, muda um número, e a tela da subida o diz.
 Uso: python3 provas_catalogo.py [N] [so=CT1,HB17,...]
@@ -413,6 +415,62 @@ def ct13(n):
     return _fim('CT13 O RISCO DO TALHO', R)
 
 
+def _obra_pronta(E, pid, peca, falta=1, **k):
+    """a obra da peça, aberta, a `falta` blocos do fim (a matéria dela já saiu da carga)"""
+    import oficio
+    x = quieto(oficio.forjar, E, pid, peca, 0, **k); o = E['itens']['obras'][x['obra']]; o['blocos'] = o['pede'] - falta; return x['obra']
+
+
+def ct14(n):
+    """os degraus de quem trabalha e de quem cura"""
+    import oficio, magia_mundo as MM, tabelas_oficio as O
+    R = {}; peca = oficio.molde('arma', 1, familia='espada'); cans = lambda E, q: E['gente'][q]['corpo']['cansaco']
+    E0, pid, qs = praca(); lid = E0['gente'][pid]['lugar']; q = qs[0]
+    for x in E0['gente'].values():                          # ninguém olha, até a prova pôr quem olhe
+        if x is not E0['gente'][pid] and x['lugar'] == lid and isinstance(x.get('maestria'), dict): x['maestria'].pop('forja', None); x.pop('rival', None)
+    V0 = estado.valida(E0)
+    def um(E, **k): oid = _obra_pronta(E, pid, peca, **k); descansa(E, pid); E['gente'][pid]['corpo']['cansaco'] = 4; y = quieto(oficio.continua, E, pid, oid, blocos=1); return cans(E, pid) - 4, y
+    nu = um(copy.deepcopy(E0), falta=3)[0]
+    for g in range(6):
+        nm = H.CURTO[g]; E = copy.deepcopy(E0); poe(E, pid, 'malho_quente', g); descansa(E, pid); cal = min(H.num('malho_quente', 'calor', g), 6); quieto(HB.esquenta, E, pid, 'o', 0, 6)
+        R[f'{nm}: o Malho cansa a cada tantos'] = cans(E, pid) == cal // H.num('malho_quente', 'cansa_a_cada', g)
+        E = copy.deepcopy(E0); poe(E, pid, 'paciencia', g); E['gente'][pid]['marca']['paciencia'] = E['relogio']['dia']; F = copy.deepcopy(E); meio = um(E, falta=3)[0]; fim, y = um(F); R[f'{nm}: a Paciência, no bloco e no fim'] = meio == nu - 1 and fim == nu - 1 - H.num('paciencia', 'folga', g) and y['fim'] is not None and estado.valida(F) == V0
+        E = copy.deepcopy(E0); poe(E, pid, 'brio', g); R[f'{nm}: o Brio sem ninguém olhando'] = HB.alivio(E, pid, 'forja') == 0 and HB.trabalho(E, pid)['prumo'] == 0; E['gente'][q].setdefault('maestria', {})['forja'] = 6
+        R[f'{nm}: o Brio olhado'] = um(copy.deepcopy(E), falta=3)[0] == nu - H.num('brio', 'alivio', g) and HB.trabalho(E, pid)['prumo'] == H.num('brio', 'prumo', g) and E['gente'][q]['nome'] in HB.trabalho(E, pid)['diz']; poe(E, pid, 'paciencia', 5); R[f'{nm}: e a Paciência, até o bloco inteiro'] = HB.alivio(E, pid, 'forja') == min(2, 1 + H.num('brio', 'alivio', g))
+        E = copy.deepcopy(E0); poe(E, pid, 'tempera_certa', g); E['gente'][pid]['marca']['tempera_certa'] = E['relogio']['dia']; E['gente'][pid]['habilidades']['tempera_certa']['usada'] = None; sv = H.num('tempera_certa', 'salva', g); oid = _obra_pronta(E, pid, peca); mat = dict(E['itens']['obras'][oid]['materia']); c0 = dict(E['gente'][pid]['carga']); descansa(E, pid)
+        with soma(5): y = quieto(oficio.continua, E, pid, oid)
+        volta = {k: v - c0.get(k, 0) for k, v in E['gente'][pid]['carga'].items() if k in mat and v != c0.get(k, 0)}; R[f'{nm}: a Têmpera e a obra perdida'] = y.get('sai') is None and y['item'] is None and volta == CT.devolve(mat, sv) and ('a Têmpera Certa devolve' in y['texto']) == bool(sv) and (E['gente'][pid]['habilidades']['tempera_certa']['usada'] == E['relogio']['dia']) == bool(sv) and sum(volta.values()) <= sum(mat.values())
+        E = copy.deepcopy(E0); E['gente'][pid]['habilidades'] = {}; b0 = oficio._conserta_bloco(E, pid, 'forja') if hasattr(oficio, '_conserta_bloco') else None; poe(E, pid, 'reparo', g); R[f'{nm}: o Reparo por bloco'] = HB.reparo(E, pid) == H.num('reparo', 'bloco', g) > O.CONSERTO_BLOCO
+        # a cura
+        E = copy.deepcopy(E0); p = E['gente'][pid]; p.setdefault('maestria', {})['cura'] = 6; p.setdefault('carga', {})['remédio'] = 5; descansa(E, pid); descansa(E, q); E['gente'][q]['feridas'] = []; estado.aplica(E, 'mestre', [['ferida', q, 'abre', 'braços', False]], texto='a prova'); F = copy.deepcopy(E); poe(F, pid, 'trato', g); quieto(MM.tratar, E, pid, q); quieto(MM.tratar, F, pid, q)
+        rep = lambda X: X['gente'][q]['feridas'][0]['repouso'] if X['gente'][q]['feridas'] else 99; R[f'{nm}: o Trato'] = cans(E, pid) - cans(F, pid) == (1 if H.num('trato', 'leve', g) else 0) and rep(F) - rep(E) == H.num('trato', 'dias', g)
+        E = copy.deepcopy(E0); poe(E, pid, 'esquenta', g); b = dict(feridas=[dict(grave=False)]); R[f'{nm}: a Mão que Esquenta'] = sum(e[4] for i in range(12) for e in HB.marca_tratar(E, pid, b, dict(n=i, dias=0), None, marca=False) if e[2] == 'cansaco') == 12 // H.num('esquenta', 'cansa_a_cada', g)
+        E = copy.deepcopy(E0); poe(E, pid, 'ferro_brasa', g); descansa(E, pid); descansa(E, q); E['gente'][q]['feridas'] = []; estado.aplica(E, 'mestre', [['ferida', q, 'abre', 'braços', False]], texto='a prova'); t = quieto(HB.ferro, E, pid, q); lv = H.num('ferro_brasa', 'leve', g); R[f'{nm}: o Ferro em Brasa'] = cans(E, q) - cans(E, pid) == H.num('ferro_brasa', 'cansa', g) and E['gente'][q]['feridas'][0]['repouso'] == M.FERIDA_DIAS[0] - lv and ('meio dia' in t) == (lv < 1) and ('+1 de cansaço' in t) == bool(H.num('ferro_brasa', 'cansa', g)) and estado.valida(E) == V0
+    return _fim('CT14 NA OFICINA E NA CURA', R)
+
+
+def ct15(n):
+    """os degraus de quem lança, e a Vigília"""
+    import provas, magia, luta as L
+    R = {}; mago = lambda h: provas.mago('a', sabe=('seta', 'bola-de-fogo'), habilidades=h)
+    def S_(h, longe=8): S = L.nova([mago(h)], [provas.mago('b', sabe=('seta',))], quieto=True, inicio='longe'); return S, L.por_nome(S, 'a')
+    def gasta(h, vezes=7):
+        L.semente(5); S, f = S_(h); f['mana'] = f['mana_max'] = 99; out = []
+        for _ in range(vezes): m0 = f['mana']; f['turnos_n'] = f.get('turnos_n', 0) + 1; magia.lanca(S, f, 'seta', 'b'); out.append(m0 - f['mana'])
+        return out
+    nu = gasta({})
+    for g in range(6):
+        nm = H.CURTO[g]; mn, vz = H.num('mana_curta', 'menos', g), H.num('mana_curta', 'vezes', g); v = gasta({'mana_curta': g}); R[f'{nm}: a Mana Curta'] = v == [max(0, x - mn) if i < vz else x for i, x in enumerate(nu)]
+        S, f = S_({'mao_rito': g}); f['mana_max'] = 99; f['mana'] = 10; f['canaliza'] = dict(nome='bola-de-fogo', trad='arcano', fonte=None); magia.perde(S, f, 'a prova'); R[f'{nm}: a Mão no Rito devolve'] = f['mana'] == 10 + int(T.FEITICOS['bola-de-fogo']['mana'] * H.num('mao_rito', 'devolve', g)); R[f'{nm}: e adianta'] = [magia._cedo(S, f) for _ in range(4)].count(True) == H.num('mao_rito', 'cedo', g)
+        for ac in ('golpe', 'anda'): S, f = S_({'corrente': g}); [HB.lancou(S, f) for _ in range(9)]; cheia = f['corrente']; HB.acao(S, f, (ac, 'b', None)); R[f'{nm}: a Corrente quebra no {ac}'] = cheia == H.num('corrente', 'pilha', g) and f['corrente'] == H.num('corrente', 'fica', g)
+        S, f = S_({'corrente': g}); [HB.lancou(S, f) for _ in range(9)]; f['perde_turno'] = 1; f['controla'] = True; HB.comeco(S, f); R[f'{nm}: e no atordoado'] = f['corrente'] == H.num('corrente', 'fica', g)
+        esp = lambda x, h=None: __import__('provas_habilidades').lado(x, h, 'espada')
+        for d in range(1, 5):
+            S = L.nova([esp('v', {'vigilia': g}), esp('c')], [esp('b')], quieto=True); v, c = L.por_nome(S, 'v'), L.por_nome(S, 'c'); v['x'] = 0; c['x'] = d; v['reac'] = 1; c['estado'] = 'caido'; c['morte'] = [0, 0]; HB.caiu(S, c); vela = d <= H.num('vigilia', 'casas', g); R[f'{nm}: a Vigília a {d}'] = (c['morte'][0] == 3) == vela and (v.get('vela') or 0) == (H.num('vigilia', 'defesa', g) if vela else 0)
+            if vela and d == 1: a1 = HB.defesa_mais(S, v) if hasattr(HB, 'defesa_mais') else None
+    return _fim('CT15 QUEM LANÇA E QUEM VELA', R)
+
+
 # ============================================================ HB17 e HB18 ============================================================
 def hb18(n):
     """nenhum grau mudo: em cada degrau do catálogo (fora os gestos, que não têm grau), um número diferente, e a frase da subida diz qual"""
@@ -426,7 +484,7 @@ def hb18(n):
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'}", not mudos and not calados)
 
 
-PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, HB18=hb18)
+PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, HB18=hb18)
 
 
 def provas(n, so=None):

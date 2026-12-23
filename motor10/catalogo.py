@@ -814,6 +814,16 @@ def talho(E, pid, iid, efeito=None, so_conta=False):
     return f"{conta}.\n{p['nome']} estuda {it['nome']}: {bl} de {bl} blocos.{para}\n{teste.diz(E, r)}\n{fim}."
 
 
+def devolve(mat, parte):
+    """a matéria que a obra perdida devolve por esta parte dela, pela conta do recobro (oficio.recobro, que é a metade): para baixo em cada matéria, e a unidade que falta no total (para cima) vem da de maior sobra"""
+    import math
+    volta = {k: int(n * parte) for k, n in mat.items()}; quer = math.ceil(sum(mat.values()) * parte)
+    for k in sorted(mat, key=lambda k: (-(mat[k] * parte % 1), -mat[k])):
+        if sum(volta.values()) >= quer: break
+        volta[k] += 1
+    return {k: n for k, n in volta.items() if n}
+
+
 def _vezes_mes(p): n = H.num('risco_talho', 'mes', grau(p, 'risco_talho')); return 'uma vez' if n == 1 else f'{n} vezes'
 
 

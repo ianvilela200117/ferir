@@ -1011,9 +1011,9 @@ def continua(E, pid, oid=None, blocos=None, vigilia=False, junto=None):
     import habilidade
     n, por_bloco, un_txt = unica_oficio.blocos(E, pid, o, n) if o.get('un') else (n, None, '')      # (a parte 10) o que a única cobra por bloco (o frio, a bigorna do rei, a vigília, o fogo que se reacende)
     por_junto, diz_junto = unica_oficio.junto(E, pid, junto) if junto else (None, None)
-    calor0 = habilidade.calor(E, pid, oid); calma = habilidade.paciencia_hoje(E, pid)      # (a parte 2, fase 2) o Malho Quente esquenta nos blocos seguidos; a Paciência tira o cansaço do bloco pesado
+    calor0 = habilidade.calor(E, pid, oid); calma = habilidade.alivio(E, pid, of, o['lugar'])      # (a parte 2, fase 2) o Malho Quente esquenta nos blocos seguidos; a Paciência tira o cansaço do bloco pesado (a equipe, catálogo: e o Brio, com alguém olhando)
     feitos, pq = ato.passa(E, pid, n, evento_de(of, o['tipo']), esforco='pesado', texto=f"{p['nome']} trabalha na obra: {nome}",
-                           mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -1]] if calma else []) + (por_bloco(i) if por_bloco else []) + (por_junto(i) if por_junto else []), uso=('bancada', of),
+                           mais=lambda i: [['obra', oid, 'blocos', 'soma', 1], ['pessoa', pid, 'treino.' + of, 'soma', 1]] + ([['pessoa', pid, 'cansaco', 'soma', -calma]] if calma else []) + (por_bloco(i) if por_bloco else []) + (por_junto(i) if por_junto else []), uso=('bancada', of),
                            para=not unica_oficio.vela_aberta(o))
     o = E['itens']['obras'][oid]; p = E['gente'][pid]
     if feitos and o['tipo'] == 'forjar': habilidade.esquenta(E, pid, oid, calor0, feitos)
@@ -1128,6 +1128,8 @@ def _remata_valor(E, o, fecha=False):
             ref_txt = f"o REFORÇO não pega (a peça sairia {FEM[sai] if sai is not None else 'perdida'}): {velho['nome'] if velho else ref} fica como estava, e a matéria se gasta"
             it = None
     volta = recobro(o.get('materia') or {}) if sai is None and fx.get('recobro') else {}       # o RECOBRO: a obra perdida devolve metade da matéria (para cima, no total)
+    salvou = sai is None and not volta and bool(c['hab'].get('salva'))      # (a equipe, catálogo) a Têmpera Certa do dia: sem o recobro da ferramenta, é ela que salva parte da matéria
+    if salvou: import catalogo; volta = catalogo.devolve(o.get('materia') or {}, c['hab']['salva'])
     ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in volta.items()]
     if nid: ef.append(['item', nid, 'some'])
     if it is not None: ef += __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('familia') or peca.get('material') or peca.get('forma') or peca.get('oficio'))      # (a bancada inteira) a receita própria
@@ -1140,11 +1142,11 @@ def _remata_valor(E, o, fecha=False):
                     f"Sem o dom, a peça saía com {raro_fez['efeitos']} efeito{'s' if raro_fez['efeitos'] != 1 else ''}" + (f" e {raro_fez['cheios']} cheio{'s' if raro_fez['cheios'] != 1 else ''}" if raro_fez['cheios'] != ce['cheios'] else '') + '.')
     import habilidade                                       # (a parte 2, fase 2) a marca da obra (a cena), a Têmpera Certa gasta, o calor que esfria
     errar = sum(q for k, q in c['chances'].items() if k is None or k < cat)
-    ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
+    ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=salvou or bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
     dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if it is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
     conta_txt = f"soma {teste.total_visto(r)}"
     if sai is None: txt = (('o reforço: ' if ref else '') + f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
-                           + (f"; o recobro devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
+                           + (f"; {'a Têmpera Certa' if salvou else 'o recobro'} devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
     elif it is None: txt = f"{p['nome']} tenta o reforço: {conta_txt}; " + ref_txt
     else:
         txt = f"{p['nome']} forja {it['nome'] if ref else peca['nome'] if nome else _peca(it)}: {conta_txt}, a peça sai {FEM[sai]}" + (' (tosca)' if x['tosca'] else '')
