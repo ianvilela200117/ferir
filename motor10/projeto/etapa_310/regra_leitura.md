@@ -23,6 +23,7 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
 - **A tela do celular.** Até dez linhas de ordem, nunca menos de três. As três que mais rendem vêm primeiro, e pesam diferente entre si. O que não coube vai numa linha só, "também: ...", com a ordem exata. A parada inteira (o registro, o quadro e as ordens) cabe em 2.500 bytes. Para caber, encolhe o texto, depois descem para o "também" as linhas de menor conta, depois saem os avisos de lado ("não agora", "valem sozinhas"), e só no fim o que cada técnica faz, e o preço. Só passa disso a luta de muita gente, em que o registro já enche a tela sozinho.
   - O cabeçalho diz o que acontece sem ordem nova: "ataca", "segue `ORDEM`" ou "vale a de antes". O feitiço e a Arte saem uma vez, e com `sempre` no fim seguem.
   - A quem já agiu, a mesa diz que a ordem vale na próxima rodada, e quem ainda age antes dela.
+  - A única, na tela, diz o efeito numa frase curta (`tabelas_leitura.CURTO`): o texto do catálogo começa pela cena, e o corte deixava só a cena. Quem escrever uma única nova escreve também a frase dela.
   - Tudo, sem corte: `python3 leitura.py LUTA.json [Nome]`. Só lê.
 - **A leitura não conhece ordem pelo nome.** A técnica nova, o gesto, o feitiço cheio, o improviso: o que estiver no `agora.opcoes` entra na conta e na tela sozinho.
 - **A ABERTA.** A luta para também na hora boa: um inimigo a até 2 casas de quem o jogador comanda (ou no alcance da arma dele) foi ao chão, ficou tonto, preso ou sem fôlego. No máximo uma vez por rodada, nunca na rodada que já parou por outra coisa, e nunca se ele se refaz antes de alguém dos seus agir.
@@ -49,6 +50,7 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
 - **Passou:** ele sai da luta, e com ele os seus de pé que ninguém comanda um a um. Quem o jogador também comanda foge pela ordem dele; os caídos ficam. O campo e o despojo são do outro lado.
 - **Falhou:** um golpe livre, e a vez gasta: a desta rodada ou, se já tinha agido, a da próxima. Uma tentativa por rodada.
 - **O que se larga fica, mesmo se falhar.** A carga se perde. A arma fica solta no chão do lugar, de quem achar, com a história dela.
+- **O improviso preparado para a fuga** (REGRAS, o improviso) é da estrada e do bicho: na luta não entra, nem se gasta. A sola virada entra.
 - **Não corre:** quem foi pego de surpresa (na primeira rodada), quem está preso ou agarrado, quem não tem saída atrás. Quem jurou não recuar, ou tem esse voto: a luta para e pergunta (`Nome: fugir quebra`).
 
 3.20 **O morto não larga a porta.** Na masmorra, o morto não passa de 4 casas da porta por onde se entrou: quem recua dele sai mesmo da luta, a 8 casas (3.15). O vivo vai atrás como sempre.

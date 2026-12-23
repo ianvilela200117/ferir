@@ -508,7 +508,7 @@ def do_mundo(E, S):
         if f['lado'] != 'A' or not isinstance(p, dict): continue
         if p.get('jogador'): f['jogador'] = True
         if any((q or 0) > 0 for q in (p.get('carga') or {}).values()): f['com_carga'] = True
-        n = unica_gente.foge(E, f['id'])
+        n = unica_gente.foge(E, f['id']) - __import__('improviso').na_fuga(E, f['id'])      # (o improviso preparado para a fuga é da estrada e do bicho: a luta não o usa, nem o gasta)
         if n: f['sola'] = n
 
 
@@ -545,10 +545,15 @@ def _corta(t, n):
     t = re.sub(r'(?:[ ,;:.(]+(?:[aoe]|[oa]s|uma?|ou|mas|que|se|d[eoa]|n[oa]|em|com|por|para|até|\d+))*[ ,;:.(]*$', '', t); return t + '...' if t else ''      # e a frase não para no "e", no "por 3"
 
 
+def _curto(o, n):
+    """o que a ordem faz, para a linha de n letras: a única cujo texto não cabe tem a frase curta dela (TL.CURTO), que diz o efeito e não a cena"""
+    t = str(o.get('faz') or ''); return (TL.CURTO.get(str(o.get('k')) + ' si' * str(o.get('ordem')).endswith(' si')) or TL.CURTO.get(o.get('k')) or t) if o.get('unica') and len(t) > n else t
+
+
 def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
-    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(o['faz'], n) if n > 0 else ''; preco = _corta(o['preco'], 64) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(_curto(o, n), n) if n > 0 else ''; preco = _corta(o['preco'], 64) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 

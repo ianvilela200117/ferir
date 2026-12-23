@@ -508,6 +508,11 @@ def le16(n):
     # a frase cortada
     R['a frase cortada não para no meio do parêntese nem no "e"'] = [leitura._corta(t, n) for t, n in (('devolve a você tudo o que tirou (a curta, metade), e quem está colado não bate antes', 48), ('sem gastar ação, 2 de fôlego, ele também não anda, e, acabado o turno, fica exposto', 64), ('a lâmina acende: quem ela fere queima por 3 rodadas', 48))] == ['devolve a você tudo o que tirou...', 'sem gastar ação, 2 de fôlego, ele também não anda...', 'a lâmina acende: quem ela fere queima...']
     R['com 2 de PV, "leva quase nada; você cai: 9 em 10" se desdizia'] = leitura.diz_conta(dict(conta=dict(z, n=10, tira=200, leva=18, cai=9, morre=6))) == 'tira uns 20; você cai: 9 em 10, morre: 6 em 10' and leitura.diz_conta(dict(so_leva=True, conta=dict(z, n=10, leva=18, cai=9, morre=6))) == 'você cai: 9 em 10, morre: 6 em 10'
+    # a única na linha do celular: o catálogo começa pela cena, e o corte deixava só a cena ("Baixa a arma e mostra o peito...")
+    import tabelas_unicas as U, unica, unica_luta as UL; UL._luta(); C = TL.CURTO; cv = dict(k='convite', unica=True, nome='Convite', ordem='fazer convite', faz=U.HABS['convite']['faz'], preco='')
+    R['a frase curta de cada única: a chave existe, até 48 letras, sem número e sem travessão'] = all(k.replace(' si', '') in U.HABS and 0 < len(v) <= 48 and not re.search(r'[\d\u2014]', v) for k, v in C.items())
+    sem = [k for k in U.HABS if unica.feita(k, 'luta') and not k.startswith('sabor_') and k not in C and UL._minha(k, unica.feita(k, 'luta')) and UL.FEITIO[UL._b(k)][2] not in ('passiva', 'reage')]; R[f'a única que vira ordem na luta tem a frase curta (sem ela: {sem})'] = len(sem) <= 5
+    R['no celular a linha dela diz o efeito; na tabela inteira, o texto todo'] = C['convite'] in leitura._linha(cv, 90) and C['convite'] in leitura._linha(cv, 48) and 'Baixa a arma e mostra o peito' in leitura._linha(cv, 10 ** 4)
     # o conjurador que só mostrou o que não fere: o ensaio, sem o resto, dizia "vem e bate", e ele lançava
     _semeia(6); S = abre([heroi()], [heroi('torre', 0, nome='Rui', id='Rui', controla=False)], 'perto'); luta.corre(S, interativo=True); luta.por_nome(S, 'Rui')['feiticos'] = ['seta', 'luz']; diz = {k: (S.update(mostrou={'Rui': [k]}), leitura.le(S))[1] for k in ('luz', 'seta')}
     R['de quem luta de longe e só mostrou o que não fere, a linha diz que ele guarda um feitiço; do que feriu, o que ele lança'] = 'Rui tem Mana e guarda um feitiço que você ainda não viu' in diz['luz'] and 'Rui lança seta em Prova' in diz['seta']
@@ -526,6 +531,10 @@ def le16(n):
     with PC.save_de_prova('guarda', 'a', tranca) as (d, pid):
         json.dump(dict(inicio='perto', luz=True, A=[dict(id=pid, controla=True)], B=[dict(nome='Rui', nivel=5, veste=dict(arma=['espada', 'Comum']))]), open(os.path.join(d, 'c.json'), 'w', encoding='utf-8')); rc, out = PC.roda(d, 7, 'luta', 'nova', os.path.join(d, 'c.json'), 'l.json')
         r = subprocess.run([sys.executable, 'leitura.py', 'l.json'], cwd=AQUI, env=dict(os.environ, MOTOR10_MUNDO=d), capture_output=True, text=True); R['a tabela inteira sai num mundo com trança, e a trança está nela'] = rc == 0 and r.returncode == 0 and 'golpe da prova' in r.stdout and 'tira uns' in r.stdout
+    # o improviso preparado "na próxima fuga (na estrada ou do bicho)" entrava também na fuga da luta, que não o gastava: servia em todas
+    def foge_com(E, pid, **m): E['gente'][pid].setdefault('marca', {}).update(m); Y = dict(L=[dict(id=pid, lado='A')]); leitura.do_mundo(E, Y); return Y['L'][0].get('sola', 0)
+    with PC.save_de_prova('guarda', 'a') as (d, pid):
+        E = estado.carrega(); R['o improviso da estrada não entra na fuga da luta; a sola virada, sim'] = (foge_com(E, pid, improviso=dict(t=estado.agora(E), para='fuga', soma=6, coisa='ar', frase='x', de=pid)), foge_com(E, pid, u_sola=dict(ate_dia=E['relogio']['dia'], n=5))) == (0, 5)
     R['e a conta diz de quanto tempo é'] = any(l.startswith('(tira e leva: a média de uma rodada, ') for l in t); return _fim('LE16 A LEITURA COM AS OUTRAS FRENTES: a conta do duelo, a técnica que espera', R)
 
 
