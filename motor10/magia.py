@@ -50,6 +50,12 @@ def grau(k): return T.FEITICOS[k]['grau']
 
 
 # ---------- quem é quem ----------
+def _na_area(al, x, alvo, n):
+    """até n na área, os mais perto do meio dela. Se a gente é mais do que a área pega e o alvo dito (`em NOME`) ficaria de fora, ele toma o lugar do último: quem se mira é sempre um dos que ela pega"""
+    al = sorted(al, key=lambda o: abs(o['x'] - x)); dito = next((o for o in al[n:] if o['nome'] == alvo), None)
+    return al[:n] if dito is None else al[:n - 1] + [dito]
+
+
 def de_fogo(k): return TM.FEITICOS.get(k, {}).get('elem') == 'fogo'      # (fase 3) os feitiços de fogo (o Lambido do Fogo tira um terço deles, o couro que aprendeu os morde); (a equipe, MAGIA) pelo elemento, e não por uma lista: a faísca, a queda de estrela, a chuva de brasa e o feitiço do seu jeito que ganhou fogo queimam igual
 def familia(k): k = _b(k); return TE.FEITICO_FAMILIA.get(k) or TF.FAMILIA.get(k)      # (a equipe, MAGIA) a família do controle: os novos têm a deles, e o feitiço do seu jeito tem a do feitiço de que saiu
 def tem(f, t): return t in (f.get('tracos') or ())
@@ -603,7 +609,7 @@ def _alvos(S, f, e, sp):
     """(a segunda leva; a equipe, MAGIA) em quantos cai o que tem mais de um alvo, cada um com o seu lance: `todos`, os da casa do alvo; `linha`, cada inimigo do caminho até ele; `mais_um`, ele e o mais perto dele"""
     ini = L.inimigos(S, f)
     if e is None or e not in ini: return []
-    if sp.get('todos'): return [o for o in ini if o['x'] == e['x']][:TM.AREA_ALVOS]
+    if sp.get('todos'): return _na_area([o for o in ini if o['x'] == e['x']], e['x'], e['nome'], TM.AREA_ALVOS)
     if sp.get('linha'): a, b = sorted((f['x'], e['x'])); return sorted([o for o in ini if o is not e and a <= o['x'] <= b], key=lambda o: L.dist(f, o))[:TM.AREA_ALVOS - 1] + [e]
     return [e] + sorted([o for o in ini if o is not e and L.dist(o, e) <= sp['mais_um'] and L.dist(f, o) <= max(1, sp['alc']) and (o.get('bicho') or not sp.get('so_bicho'))], key=lambda o: (L.dist(o, e), L.dist(f, o)))[:1]
 
@@ -696,7 +702,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         if x is None or abs(x - f['x']) > sp['alc']: L.diz(S, f"  {f['nome']} lança {nm}, mas não alcança"); return
         L.diz(S, f"  {f['nome']} lança {nm} na casa {x}"); feitos = 0
         if sp.get('so_maldito') and not any((maldito(S, o) or sem_vida(o)) and abs(o['x'] - x) <= sp.get('lado', 0) and not (sp.get('poupa') and o['lado'] == f['lado']) for o in L.de_pe(S)): L.diz(S, '    e ninguém sente nada: ali não há maldito nem morto-vivo'); return      # (a equipe, MAGIA) a dúvida, paga com a Mana e o turno, tem resposta
-        for e in sorted([o for o in L.de_pe(S) if abs(o['x'] - x) <= sp.get('lado', 0) and o is not f and not (sp.get('poupa') and o['lado'] == f['lado']) and not (sp.get('so_maldito') and not (maldito(S, o) or sem_vida(o)))], key=lambda o: abs(o['x'] - x))[:sp.get('alvos', TM.AREA_ALVOS)]:   # a área fere amigo e inimigo
+        for e in _na_area([o for o in L.de_pe(S) if abs(o['x'] - x) <= sp.get('lado', 0) and o is not f and not (sp.get('poupa') and o['lado'] == f['lado']) and not (sp.get('so_maldito') and not (maldito(S, o) or sem_vida(o)))], x, alvo, sp.get('alvos', TM.AREA_ALVOS)):   # a área fere amigo e inimigo
             if f['estado'] != 'pe' or e['estado'] != 'pe': continue
             j = jogada(bon + _d4_lance(f, k) + mira(S, f, e, True), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, True); conta(S, k + '_lances')
             if e.get('licao'): df += __import__('desafeto').guarda(S, e, None, k)      # (a equipe, duelo) quem já apanhou do feitiço sabe se guardar dele

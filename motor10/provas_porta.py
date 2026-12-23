@@ -296,7 +296,7 @@ def pt3():
     E, pid = nascido(3, 0); lid = E['gente'][pid]['lugar']; perto = porta.a_um_dia(E, lid); longe = next(k for k in E['lugares'] if E['lugares'][k].get('tipo') in M.POVOADOS and k not in perto and porta.matos(E, k)); estado.aplica(E, 'mestre', [['pessoa', pid, 'lugar', 'poe', longe]], texto='a prova: noutro lugar'); antes = len(alcance(E, pid)); porta.chegou(E, pid)
     R[f'num lugar longe, o quadro tem o que ele alcança logo na chegada (antes: {antes})'] = len(alcance(E, pid)) >= 1
     E, pid = nascido(3, 0); viz = next(o for e, o in regiao.estradas(E, E['gente'][pid]['lugar']) if not E['lugares'][e].get('fechada')); orig, enc = porta.chegou, viagem._encontro; foi = []
-    try: porta.chegou = lambda E, k: foi.append(k); viagem._encontro = lambda *a, **k: None; diz(viagem.ir, E, pid, viz)
+    try: porta.chegou = lambda E, k: foi.append(k) or []; viagem._encontro = lambda *a, **k: None; diz(viagem.ir, E, pid, viz)
     finally: porta.chegou, viagem._encontro = orig, enc
     R['a chegada da viagem chama a porta'] = foi == [pid] and E['gente'][pid]['lugar'] == viz
     # a missão do mato encostado, posta noutra vila

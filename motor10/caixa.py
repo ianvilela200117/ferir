@@ -50,12 +50,21 @@ def responde(E, xid, letra):
     x = (E['mundo'].get('caixa') or {}).get(xid) or sys.exit(f'não há o pedido "{xid}" na caixa (`caixa.py ver`)')
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu ({x["opcoes"][x["fim"]]})')
     if letra not in x['opcoes']: sys.exit(f'o pedido {xid} não tem a opção "{letra}" (tem: {", ".join(x["opcoes"])})')
-    if __import__('porta').dela(E, xid): return __import__('porta').responde(E, xid, letra)      # (a equipe, porta) o pedido do fio e o de quem bate à porta
+    if __import__('porta').dela(E, xid):                   # (a equipe, porta) o pedido do fio e o de quem bate à porta
+        out = __import__('porta').responde(E, xid, letra); quita(E); return out
     import io, contextlib
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
     except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {e}')
-    return f"{xid}: {x['opcoes'][letra]} — feito."
+    quita(E); return f"{xid}: {x['opcoes'][letra]} — feito."
+
+
+def quita(E):
+    """(a junção) o pedido que já se resolveu (pela caixa, pelo prazo, pela brecha) tira a pergunta dele das abertas: ela fica entre as respondidas do turno, com o que valeu"""
+    t = E['turno']; cx = E['mundo'].get('caixa') or {}
+    for q in [q for q in t['perguntas'] if q.get('caixa') and (cx.get(q['caixa']) or {}).get('fim') is not None]:
+        x = cx[q['caixa']]; t['perguntas'].remove(q)
+        t['respondidas'].append(dict(n=q.get('n'), texto=q['texto'], cod=str(x['fim']), opcao=f"{x['opcoes'].get(x['fim'], 'resolvido')} (já valeu)"))
 
 
 def vence(E, xid, forcado=False):
@@ -73,6 +82,7 @@ def virada(E):
     hoje = E['relogio']['dia']
     for xid, x in abertos(E):
         if x['prazo'] < hoje: vence(E, xid)
+    quita(E)
 
 
 def pergunta(E, xid):

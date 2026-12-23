@@ -336,7 +336,7 @@ def fatos(evs, teto=None, nasce=False):
 
 
 def fecha(E, resumo, parado=False, git=False):
-    t = E['turno']; R = []
+    t = E['turno']; R = []; __import__('caixa').quita(E)    # (a junção) o pedido já resolvido não fica entre as perguntas abertas
     respondido = list(t['respondidas'])                     # o que o jogador respondeu neste turno (a linha "Respondido" do RETOMAR)
     sem_vivo = not any(isinstance(q, dict) and q.get('jogador') and q.get('estado') == 'vivo' for q in E['gente'].values())
     if sem_vivo and any(q.get('cria') for q in t['perguntas'] + t['respondidas']):      # (a revisão da etapa do Dia 310) OS CÓDIGOS NUM TURNO, O NOME NO OUTRO: enquanto ninguém nasceu, as
