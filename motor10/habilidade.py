@@ -1066,7 +1066,7 @@ def _ver_arte(k):
     if h.get('gesto'): return L_ + novas.casas_diz(k, ARTE_CAMPO_DIZ, d)      # (a equipe, novas) o gesto não tem grau: a casa é da mão na arma
     for c, v in h['g'].items():
         if c in ARTE_CAMPO_DIZ and not (c in ('acerto', 'dano') and len(set(v)) == 1 and v[0] in (0, 1.0)): L_.append(f"  {ARTE_CAMPO_DIZ[c]}: " + ' · '.join(f"{H.CURTO[i]} {d(c, x)}" for i, x in enumerate(v)))
-    if k in H.TN.MEIA_NA_BESTA: L_.append('  na besta, que dá um tiro e recarrega: a metade, ' + ('no acerto, no que fere a mais e no fogo' if 'queima' in h['g'] else 'no acerto e no que fere a mais'))      # (a equipe, novas)
+    if novas.meia(k, dict(recarga=1)): L_.append('  na besta, que dá um tiro e recarrega: a metade, ' + ('no acerto, no que fere a mais e no fogo' if 'queima' in h['g'] else 'no acerto e no que fere a mais'))      # (a equipe, novas)
     md = H.HABILIDADES[k].get('medido')
     if md: L_.append(f"  a medida ({h['cena']}; a vitória a mais, em pontos): " + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',').replace('-', '−') for i, x in enumerate(md)))
     return L_
