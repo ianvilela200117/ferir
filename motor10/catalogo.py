@@ -206,6 +206,7 @@ def eco(E, S, quem):
         if not ks or pid not in quem or f['estado'] == 'morto': continue
         p = E['gente'][pid]; ja = list((p.get('marca') or {}).get('eco') or []); hb = p.get('habilidades') or {}
         ks = {k: q for k, q in ks.items() if k not in hb and (p.get('copias') or {}).get(k, 0) < H.COPIA['tentativas']}
+        ks = __import__('evolui').colhe(p, ks)              # (a equipe, evolui) a que já virou trança não volta (o gravador a recusaria, e a luta não fechava), e a trança dos outros não se colhe de um golpe só
         if p['estado'] != 'vivo' or not _tem(p, 'eco_golpe') or not ks or len(ja) >= H.ECO_MAX: continue
         k = max(sorted(ks), key=lambda k: ks[k]); ch = min(1.0, HB.vale(p, 'eco_golpe', 'chance') * (2 if ks[k] >= 2 else 1)); dia = E['relogio']['dia']
         pegou = estado.sorte(E, f'eco|{pid}|{dia}|{k}').random() < ch; mesa = out if p.get('jogador') else None

@@ -42,6 +42,8 @@ DEIXA = dict(queima='o fogo que {ele} deixa', sangra='o sangue que {ele} tira', 
              cabeca='o baque que {ele} põe na cabeça', cega='o que {ele} tira do golpe do outro')
 FRASE = dict(fundo='{deixa} metade a mais', seguido='se fere, devolve 1 de fôlego (uma vez por turno)', fechado='depois {dele}, +2 na Defesa até o próximo turno', cheio='+2 no acerto e 15% a mais de dano',
              poupado='custa 1 de Mana a menos')
+CURTA = dict(seguido='se fere, 1 de fôlego volta', fechado='+2 na Defesa depois', cheio='+2 no acerto, 15% a mais de dano', fundo='o que deixa, metade a mais')      # nas ORDENS DE AGORA, onde a linha é curta
+DEPOIS = r'(?:ainda |por ora |agora )*n(?:ao)\b|depois|mais tarde|espera|talvez'      # a resposta de quem ainda não quer escolher o jeito (sem acento, minúscula)
 FRASE_DE = {      # as que dizem outra coisa: (a técnica, o jeito) ou (o caso, o jeito)
     ('defesa', 'fundo'): 'dá 2 a mais de Defesa (o teto segue em 8, com a do escudo)', ('defesa', 'seguido'): 'se você chega ao próximo turno sem perder vida, devolve 1 de fôlego',
     ('ponta', 'seguido'): 'se a ponta fere quem chega, devolve 1 de fôlego (uma vez por turno)', ('sem dado', 'cheio'): '+2 no acerto',
@@ -134,4 +136,5 @@ NOME_SINGULAR_S = tuple('tenis lapis iris virus oasis atlas deus jesus zeus gas 
 NOME_FRACO = ('de Luta',); NOME_FEIO = ('a Flecha de Setas', 'o Passo Fundo')      # o resto de nome que nada diz, e as junções que o motor não oferece
 NOME_PALAVRAS = 5; NOME_LETRAS = (3, 30)
 NOME_LIGA = ('no', 'na', 'nos', 'nas', 'num', 'numa', 'ao', 'aos')      # no meio do nome (o Corte no Escuro), são do nome; depois dele, dizem em quem
+NOME_SEM = ('voto', 'riposta')      # `sem voto` e `sem riposta` são ordens: o nome não pode trazê-las
 NOME_NAO = ('em', 'casa', 'sempre', 'fecho', 'remate', 'agressiva', 'defensiva', 'bigorna', 'trunfo', 'grupo', 'todos')      # palavras que as ordens da luta já usam

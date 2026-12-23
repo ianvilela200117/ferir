@@ -249,6 +249,7 @@ def tecnica_de(E, pid, k):
     if HB.vagas_livres(p) < 1: return None
     ks = [h for h, r in (q.get('habilidades') or {}).items() if h in H.HABILIDADES and H.HABILIDADES[h]['campo'] == 'batalhar' and not H.apelao(h) and not (isinstance(r, dict) and r.get('classe')) and h not in meu
           and h not in (m.get('vencidas') or []) and (p.get('copias') or {}).get(h, 0) < H.COPIA['tentativas'] and HB.chance_copia(p, h) > 0]
+    ks = __import__('evolui').colhe(p, ks)                  # (a equipe, evolui) a que já virou trança na mão dele não se aprende de novo: não se aposta
     return max(ks, key=lambda h: (HB.chance_copia(p, h), h), default=None)
 
 
@@ -542,6 +543,7 @@ def _quem_olhou(E, S, pid, k):
     import habilidade as HB, tabelas_habilidades as H
     f = next((x for x in S['L'] if x.get('id') == pid), None); r = estado.sorte(E, f'duelo|olho|{pid}|{k}')
     ks = [h for h, u in sorted((f.get('hab_usos') or {}).items()) if u > 0 and h in H.HABILIDADES and H.HABILIDADES[h]['campo'] == 'batalhar' and not H.apelao(h)] if f else []
+    ks = __import__('evolui').colhe({}, ks)                 # (a equipe, evolui) a trança não se colhe só de olhar
     if not ks or r.random() >= X.OLHO: return None, ''
     h = r.choice(ks)
     if isinstance((E['gente'][pid].get('habilidades') or {}).get(h), dict) and E['gente'][pid]['habilidades'][h].get('classe'): return None, ''      # a assinatura de classe não se colhe

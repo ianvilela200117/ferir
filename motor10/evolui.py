@@ -306,12 +306,24 @@ def _ata(f0, S, f, nome_alvo=None):
     return r
 
 
+def _sem_o_jeito(f, resto):
+    """o jeito escrito depois do nome curto da técnica (o apelido, ou um pedaço do nome) também sai da ordem: `fazer tranco, fechado em guarda 1`, `fazer brasa fundo sempre`"""
+    pal = resto.split(); pd = f.get('pendor') or {}; so = lambda x: _liso(x.strip(','))
+    if len(pal) < 3 or pal[0].lower() != 'fazer' or not pd: return resto
+    for i in range(2, len(pal)):
+        if so(pal[i]) == 'em': break                        # dali em diante é o alvo
+        ks = [k for k, j in pd.items() if so(pal[i]) in map(_liso, V.JEITO[j])]; dito = ' '.join(so(x) for x in pal[1:i]); k = H.chave(dito) if ks else None
+        cs = [k] if k in ks else [q for q in ks if k is None and all(x in _liso(_HB().nome(q)).split() for x in dito.split())]
+        if len(cs) == 1: return ' '.join(pal[:i - 1] + [pal[i - 1].rstrip(',')] + pal[i + 1:])
+    return resto
+
+
 def _ordem(f0, S, f, resto):
     """o nome inteiro também é entendido: `fazer corte de brasa, fundo em guarda 1` é `fazer corte de brasa em guarda 1`; e o "no" de dentro do nome que o jogador deu é do nome, e não o alvo (`fazer corte no escuro em
     guarda 1`: quem escreve `no guarda 1` tem o "no" lido como "em" antes de a ordem chegar aqui)"""
     for k in f.get('pendor') or {}:
         n = _HB().nome(k).split(' ', 1)[-1]; resto = re.sub(rf"\b({re.escape(n)}),?\s+(?:{'|'.join(V.JEITO[f['pendor'][k]])})\b", r'\1', resto, flags=re.I)
-    pal = resto.split(); cru = lambda ws: ['em' if w in V.NOME_LIGA else w for w in map(_liso, ws) if w not in ('o', 'a', 'os', 'as')]
+    resto = _sem_o_jeito(f, resto); pal = resto.split(); cru = lambda ws: ['em' if w in V.NOME_LIGA else w for w in map(_liso, ws) if w not in ('o', 'a', 'os', 'as')]
     for n in [H.HABILIDADES[k]['ordem'].split() for k in f.get('hab') or {} if (H.ARTES.get(k) or {}).get('tranca')] if pal and pal[0].lower() == 'fazer' else ():
         i = next((i for i in range(2, len(pal) + 1) if cru(pal[1:i]) == cru(n)), None)
         if i: resto = ' '.join(pal[:1] + n + pal[i:]); break
@@ -348,6 +360,9 @@ def _volta(f0, E, S, f, pid, ja=()): return f0(E, S, f, pid, ja) + _conta_par(E,
 
 
 def _ver(f0, k=None):
+    if k and not H.chave(k):                                # a trança mora no save, e o `ver` não o abre
+        try: import estado; estado.carrega()
+        except (SystemExit, OSError, ValueError, KeyError): pass
     c = H.chave(k) if k else None; t = f0(k); ps = par(c) if c else ()
     return t + (f"\n  no {H.GRAUS[V.GRAU]} ela ganha um jeito, para a vida toda: " + ' · '.join(f"{l}) {flex(c, j)}: {frase(c, j)}" for l, j in zip('ab', ps)) if ps else '')
 
@@ -397,12 +412,17 @@ def ficha(F, p, hb):
     if any((H.ARTES.get(k) or {}).get('tranca') for k in hb): F['evolui'] = True
 
 
+def _curto(k, j):
+    """o jeito em poucas palavras, para a linha das ORDENS DE AGORA, que é cortada no tamanho do celular (a frase inteira ficava em "depois dele...")"""
+    return V.CURTA[j] if j in V.CURTA and (k, j) not in V.FRASE_DE and (_caso(k), j) not in V.FRASE_DE else frase(k, j)
+
+
 def nas_ordens(S, f, out):
     """(agora.opcoes) as ORDENS DE AGORA com o nome inteiro e com o que o jeito faz"""
     for o in out:
         if (H.ARTES.get(o.get('k')) or {}).get('tranca'): o['faz'] = faz_diz(o['k'], _HB().g(f, o['k']))
         j = jeito(f, o.get('k'))
-        if j and not o['nome'].endswith(flex(o['k'], j)): o['nome'] += ', ' + flex(o['k'], j); o['faz'] = o.get('faz') or '' if j == 'poupado' else (o['faz'] + '; ' if o.get('faz') else '') + frase(o['k'], j)      # (a poupada: o preço da linha já é o dela)
+        if j and not o['nome'].endswith(flex(o['k'], j)): o['nome'] += ', ' + flex(o['k'], j); o['faz'] = o.get('faz') or '' if j == 'poupado' else (o['faz'] + '; ' if o.get('faz') else '') + _curto(o['k'], j)      # (a poupada: o preço da linha já é o dela)
 
 
 # ---------- o registro (estado.py): o que se grava, e o que os invariantes conferem ----------
@@ -511,7 +531,8 @@ def escolhe(E, pid, k, x):
     if not vale(E): sys.exit('o jeito das técnicas ainda não entrou neste mundo: `python3 evolui.py entrada`')      # (sem o marco a luta não o leria: não se grava o que não vale)
     if not isinstance(reg, dict): sys.exit(f"{p['nome']} não tem {HB.nome(k)}")
     ps = par(k) or sys.exit(f"{HB.Nome(k)} não ganha jeito (só as que se mandam fazer)")
-    if HB.grau_de(reg) < V.GRAU: sys.exit(f"{HB.Nome(k)} ainda não chegou ao {H.GRAUS[V.GRAU]}: é lá que ela ganha o jeito")
+    if HB.grau_de(reg) < V.GRAU: sys.exit(f"{HB.Nome(k)} ainda não chegou ao {H.GRAUS[V.GRAU]}: é lá que {_ele(k)} ganha o jeito")
+    if reg.get('pendor'): sys.exit(f"{inteiro(k, reg['pendor'])}: já tem jeito, e é para a vida toda (a volta atrás é uma só, com um mestre: `python3 evolui.py volta {k} com=PID`)")
     j = _qual(k, x) or sys.exit(f"o jeito {HB.de(k)} é a) {flex(k, ps[0])} ou b) {flex(k, ps[1])} (veio \"{x}\")")
     estado.aplica(E, 'habilidade', [['pessoa', pid, f'hab.{k}', 'pendor', j]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']}: {inteiro(k, j)}, para a vida toda")
     E['turno']['perguntas'] = [q for q in E['turno']['perguntas'] if not (isinstance(q.get('evolui'), dict) and q['evolui'].get('tipo') == 'pendor' and q['evolui'].get('k') == k)]
@@ -534,7 +555,9 @@ def cumpre(E, nome=None):
         if not p or (m['k'] not in faltam(p) if m['tipo'] == 'pendor' else any(k not in (p.get('habilidades') or {}) for k in ks)):      # entre a resposta e o comando ela se foi (esquecida, já com jeito, ele morreu): não prende o turno
             out.append(_some(ks, p)); m['feito'] = True; continue
         if m['tipo'] == 'pendor':
-            if _qual(m['k'], x) is None: sys.exit(f"não entendi o jeito que o jogador quer {_HB().em(m['k'])} (\"{r['opcao']}\"): diga qual com `python3 evolui.py pendor {m['k']} a` (ou b); a resposta fica cumprida com ele")
+            if _qual(m['k'], x) is None and re.match(V.DEPOIS, _liso(nome or x).strip()):      # "ainda não", "depois": a escolha é para a vida toda, e ninguém é obrigado a fazê-la hoje
+                m['feito'] = True; out.append(f"{_HB().Nome(m['k'])} fica por ora sem jeito: a escolha espera por ele."); continue
+            if _qual(m['k'], x) is None: sys.exit(f"não entendi o jeito que o jogador quer {_HB().em(m['k'])} (\"{r['opcao']}\"): diga qual com `python3 evolui.py pendor {m['k']} a` (ou b), que a resposta fica cumprida; ou `python3 evolui.py cumpre nome=nao`, para decidir depois")
             out.append(escolhe(E, m['pid'], m['k'], x))
         else: out.append(_cumpre_tranca(E, r, nome))
         m['feito'] = True
@@ -542,6 +565,14 @@ def cumpre(E, nome=None):
 
 
 # ---------- a volta atrás: uma na vida, com um mestre da técnica ----------
+@contextlib.contextmanager
+def _que_se_ensina(k):
+    """a conta do ensino (a estima, ou a prata) também para a técnica que só a classe dá (o Golpe de Voto, o Benzimento): desfazer o jeito não é ensiná-la, e o mestre dela pode"""
+    h = H.HABILIDADES[k]; o0 = h['origens']; h['origens'] = tuple(o0) + (() if 'Me' in o0 else ('Me',))
+    try: yield
+    finally: h['origens'] = o0
+
+
 def volta(E, pid, k, mestre, blocos=None):
     """O JEITO QUE SE DESFAZ (uma vez na vida): 10 blocos de treino com quem tenha a técnica no Mestre, no mesmo lugar, de graça ou pelo preço do ensino dele; no último, o jeito some e a pergunta abre de novo"""
     import estado, ato, tabelas_mundo as M
@@ -553,7 +584,7 @@ def volta(E, pid, k, mestre, blocos=None):
     if o['estado'] != 'vivo': sys.exit(f"{o['nome']} {estado.morte_diz(E, o)}")
     if estado.onde(E, mestre) != estado.onde(E, pid): sys.exit(f"{o['nome']} não está com {p['nome']}: o treino é junto, no mesmo lugar")
     if HB.grau_de((o.get('habilidades') or {}).get(k)) < V.VOLTA_MESTRE: sys.exit(f"{o['nome']} não tem {HB.nome(k)} no {H.GRAUS[V.VOLTA_MESTRE]}: só um mestre dela desfaz o jeito")
-    nao, preco, _ = HB.ensino_conta(E, pid, mestre, k)
+    with _que_se_ensina(k): nao, preco, _ = HB.ensino_conta(E, pid, mestre, k)
     if nao: sys.exit(nao)
     t = m.get('pendor_treino') or {}; feito = t.get('n', 0) if (t.get('chave'), t.get('mestre')) == (k, mestre) else 0; vez = _vez(blocos, V.VOLTA_BLOCOS - feito); parou = None
     if preco:
@@ -898,7 +929,8 @@ def nome_ruim(E, nome, menos=None):
     if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ' -]+", s): return 'o nome é só de letras'
     if not V.NOME_LETRAS[0] <= len(s) <= V.NOME_LETRAS[1] or len(ps) > V.NOME_PALAVRAS: return f'o nome tem de {V.NOME_LETRAS[0]} a {V.NOME_LETRAS[1]} letras, e até {V.NOME_PALAVRAS} palavras'
     ruim = next((x for x in ps if x in V.NOME_NAO), None)
-    if ruim: return f'a palavra "{ruim}" já é das ordens da luta'
+    ruim = ruim or next((f'sem {y}' for x, y in zip(ps, ps[1:]) if x == 'sem' and y in V.NOME_SEM), None)
+    if ruim: return f'"{ruim}" já é das ordens da luta'
     if any(_liso(_sem_artigo(h['nome'])) == _liso(s) or _liso(k) == _liso(s) for k, h in H.HABILIDADES.items() if k != menos) or _liso(s) in {_liso(a) for a, k in H.APELIDOS.items() if k != menos}: return f'já há uma técnica com o nome {s}'
     if _liso(s) in {_liso(x) for x in T.FEITICOS} | {_liso(x).replace('-', ' ') for x in T.FEITICOS}: return f'{s} já é um feitiço'
     if ps[0] in {w for k in U.HABS for w in U.palavras(U.hab(k))}: return f'a ordem "fazer {ps[0]}" já é de uma habilidade de classe: comece o nome por outra palavra'
@@ -946,6 +978,17 @@ def recusa_aprende(p, k):
 def barra(p, k):
     e = recusa_aprende(p, k)
     if e: sys.exit(e)
+
+
+def colhe(p, ks):
+    """(o Eco de Golpe, a aposta e o olho de quem assiste a um duelo: catalogo.py, duelo.py) destas técnicas, as que esta pessoa pode colher de vista: a que já virou trança na mão dela não volta, e a trança dos outros só
+    se pega levando-a três vezes (`_levou`) ou pela cópia de sempre. Devolve o mesmo tipo que recebeu: a lista, ou o {técnica: conta}"""
+    fora = gastas(p); serve = [k for k in ks if k not in fora and not (H.ARTES.get(k) or {}).get('tranca')]; return {k: ks[k] for k in serve} if isinstance(ks, dict) else serve
+
+
+def nao_se_ensina(p, k):
+    """(ensino.pedido, antes do dado) por que pedir a alguém que ensine esta técnica seria pedir à toa (None: vale): ela já virou trança na mão dele, ou é das que ninguém ensina"""
+    return recusa_aprende(p, k) or (f"{_HB().Nome(k)} não se ensina (vem {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})" if 'Me' not in H.HABILIDADES[k]['origens'] else None)
 
 
 def recusa_tranca(p, k1, k2):
@@ -1117,17 +1160,17 @@ def voce(E):
 
 
 def ver(E, pid):
-    p = E['gente'][pid]; HB = _HB(); hb = p.get('habilidades') or {}; com = [k for k, r in hb.items() if isinstance(r, dict) and r.get('pendor')]; L = []
+    p = E['gente'][pid]; HB = _HB(); hb = p.get('habilidades') or {}; com = [k for k, r in hb.items() if isinstance(r, dict) and r.get('pendor')]; L = []; vai = ((p.get('marca') or {}).get('tranca') or {}).get('de') or ()      # (as duas que estão em treino de trança não perguntam nem se trançam com outra: vão sumir)
     L += [f"{HB.Nome(k)}, {flex(k, hb[k]['pendor'])} ({H.GRAUS[HB.grau_de(hb[k])]}): {frase(k, hb[k]['pendor'])}" for k in com]
     for k in hb:
-        if k in com or not par(k): continue
+        if k in com or not par(k) or k in vai: continue
         a, b = par(k); quando = 'pergunta agora' if HB.grau_de(hb[k]) >= V.GRAU else f"no {H.GRAUS[V.GRAU]} pergunta"
         L.append(f"{HB.Nome(k)} ({H.GRAUS[HB.grau_de(hb[k])]}), {quando}: a) {flex(k, a)}: {frase(k, a)} · b) {flex(k, b)}: {frase(k, b)}")
     m = p.get('marca') or {}; q = m.get('tranca')
     if m.get('pendor_volta'): L.append('a volta atrás da vida já se gastou')
     L += [f"★ {_HB().Nome(t['chave'])}, a trança {HB.de(t['de'][0])} com {HB.nome(t['de'][1])} (Dia {t['dia']}): {faz_diz(t['chave'], HB.grau_de(hb[t['chave']]))}" + f"; {preco_diz(H.ARTES[t['chave']])}" for t in p.get('trancas') or [] if t['chave'] in hb]
     if isinstance(q, dict): L.append(f"em treino: {q['nome']}, {q.get('n', 0)} de {V.TRANCA_BLOCOS} blocos (`python3 evolui.py treina`)")
-    L += [f"andam junt{'as' if _os2(a, b) == 'as duas' else 'os'}: {HB.nome(a)} com {HB.nome(b)}, {n} luta{'s' if n > 1 else ''} ganha{'s' if n > 1 else ''}" + (f": `python3 evolui.py tranca {a} {b}`" if n >= V.TRANCA_LUTAS and not recusa_tranca(p, a, b) else f" (a trança pede {V.TRANCA_LUTAS}, e {_os2(a, b)} no {H.GRAUS[V.TRANCA_GRAU]})") for n, a, b in _pares_de(p)[:3]]
+    L += [f"andam junt{'as' if _os2(a, b) == 'as duas' else 'os'}: {HB.nome(a)} com {HB.nome(b)}, {n} luta{'s' if n > 1 else ''} ganha{'s' if n > 1 else ''}" + (' (uma trança de cada vez)' if n >= V.TRANCA_LUTAS and vai else f": `python3 evolui.py tranca {a} {b}`" if n >= V.TRANCA_LUTAS and not recusa_tranca(p, a, b) else f" (a trança pede {V.TRANCA_LUTAS}, e {_os2(a, b)} no {H.GRAUS[V.TRANCA_GRAU]})") for n, a, b in [x for x in _pares_de(p) if not {x[1], x[2]} & set(vai)][:3]]
     return '\n'.join(L) or f"{p['nome']} não tem técnica que ganhe jeito nem que se trance (só as que se mandam fazer)."
 
 
