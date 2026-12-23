@@ -31,8 +31,8 @@ ATOS = {
 SEMENTE = 310_000           # o dado do ensaio é outro, e sempre o mesmo: a mesma parada dá a mesma conta
 ENSAIOS = 100               # quantas vezes cada ordem da tela se ensaia (com 40 o número pulava de uma parada para a outra)
 PENEIRA = 24                # a primeira passada, em todas: escolhe as que vão à tela
-PISO = 24                   # na luta grande os ensaios caem, para a parada não passar de um segundo; daqui não descem
-TURNOS = 4200               # ... e é por esta conta que caem: ensaios × ordens × gente de pé
+TURNOS = 2600               # quantos turnos de luta uma parada ensaia ao todo (um segundo de processador, com folga): na luta grande os ensaios caem ...
+PISO, PISO_PENEIRA = 16, 6  # ... mas daqui não descem (os da tela, os da peneira)
 ARREDONDA = 5               # "tira uns 30"
 EM_DEZ = dict(acaba=2, abre=2, cai=1)      # "acaba com um: 3 em 10": de quantas em dez para cima vale dizer (cair, sempre)
 PESA = (8, 0.25, 0.2)       # pesar diferente: tirar (ou levar) 8 de PV a mais ou a menos e um quarto do maior, ou abrir o inimigo 2 vezes em 10 a mais

@@ -197,9 +197,20 @@ def le4(n):
     return _fim('LE4 TRÊS ESCOLHAS: as 33 builds, parada a parada', R, f"{D['lutas']} lutas, {p} paradas; {sum(D['ordens']) / p:.1f} ordens em cada (a menor, {min(D['ordens'])}); com três ou mais que pesam diferente: {tres(D['pesam']):.0f}% (só as que ferem ou guardam, sem contar fugir e render-se: {tres(D['sem']):.0f}%); com uma só: {100 * sum(x <= 1 for x in D['pesam']) / p:.0f}%")
 
 
+def _passos(A, B):
+    """quantos turnos de luta a tela desta parada ensaia (o relógio muda com a máquina; isto, não)"""
+    _semeia(5); S = abre(A, B, 'perto'); luta.corre(S, interativo=True); era = luta.passo; n = [0]
+    def conta(X): n[0] += 1; return era(X)
+    luta.passo = conta
+    try: leitura._monta(S)
+    finally: luta.passo = era
+    return n[0]
+
+
 def le5(n):
     D = anda(n); b, t = sorted(D['bytes']), sorted(D['tempo']); p = len(b)
-    R = {f'cabe em {TL.TELA} bytes': b[-1] <= TL.TELA, 'de três a dez linhas de ordem': min(D['linhas']) >= 3 and max(D['linhas']) <= 10, 'menos de um segundo, em média': sum(t) / p < 1.0}
+    ps = {g: _passos([heroi('torre', 0)] + [homem(f'Um{i}', controla=i < c) for i in range(a)], criaturas.bando('goblin', n=e)) for g, a, c, e in ((2, 0, 0, 1), (4, 0, 0, 3), (8, 2, 0, 5), (10, 3, 2, 6), (16, 5, 0, 10))}
+    R = {f'a parada ensaia o mesmo tanto na luta de dois e na de dezesseis ({ps})': max(ps.values()) <= 1.5 * TL.TURNOS, f'cabe em {TL.TELA} bytes': b[-1] <= TL.TELA, 'de três a dez linhas de ordem': min(D['linhas']) >= 3 and max(D['linhas']) <= 10, 'menos de um segundo, em média': sum(t) / p < 1.0}
     return _fim('LE5 A TELA DO CELULAR: o registro, o quadro e as ordens', R, f"a parada tem {sum(b) // p} bytes em média, e a maior {b[-1]}; de {min(D['linhas'])} a {max(D['linhas'])} linhas de ordem; {sum(t) / p:.2f} s de processador em média, 90% em até {t[int(p * 0.9)]:.2f} s")
 
 
@@ -304,6 +315,7 @@ def le9(n):
     S = _colados(abre([heroi()], CONTRA['um guarda'](), 'perto')); luta.por_nome(S, 'guarda 1')['chao'] = True; f = luta.por_nome(S, 'Prova'); R['ninguém pode ir atrás: é certo, e a linha diz 100%'] = leitura.fuga(S, f)['chance'] == 1.0 and '100%' in leitura._fugas(S, f)[0]['faz']
     import tabelas_caca as K; S = _colados(abre([heroi()], CONTRA['dois goblins'](), 'perto')); f = luta.por_nome(S, 'Prova'); e = luta.de_pe(S, 'B')[0]
     R['o número é o da caçada, mais o cerco'] = leitura.fuga(S, f)['contra'] == T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + T.passivo(e['atributos']['Agilidade']) + TL.COLADO + TL.COLADO_MAIS and leitura.fuga(S, f, 'arma')['contra'] == leitura.fuga(S, f)['contra'] + TL.LARGA
+    S = _colados(abre([heroi()], criaturas.bando('goblin', n=8), 'perto')); f = luta.por_nome(S, 'Prova'); R['na horda, contam os quatro que cabem em volta'] = leitura.fuga(S, f)['contra'] == T.pelo_peso(K.FUGA_BASE_PESO, K.FUGA_BASE) + max(T.passivo(e['atributos']['Agilidade']) for e in luta.de_pe(S, 'B')) + TL.COLADO + (T.CERCO - 1) * TL.COLADO_MAIS
     return _fim('LE9 A CHANCE DE FUGIR: a que a mesa lê é a que o dado dá', R, f'{q} fugas de cada: ' + ' · '.join(diz))
 
 
@@ -363,7 +375,7 @@ def le11(n):
             else: fora += menor < -TL.PORTA
     R[f'na masmorra, nenhum passou de {TL.PORTA} casas da porta'] = passou == 0; R['quem recua do morto sai da luta'] = saiu >= 0.95 * q; R['fora dela, o morto vai atrás como sempre'] = fora > q / 2
     S = abre([heroi()], bichos.bando('lobo', n=1), 'perto'); S['masmorra'] = 'm1'; e = luta.de_pe(S, 'B')[0]; R['o vivo não tem porta'] = not leitura.porta(e, -9); R['nem o morto do seu lado'] = not leitura.porta(dict(luta.de_pe(abre([heroi()], criaturas.bando('esqueleto', n=1)), 'B')[0], lado='A'), -9)
-    S = abre([heroi()], criaturas.bando('esqueleto', n=2), 'perto'); S['masmorra'] = 'm1'; f = luta.por_nome(S, 'Prova'); R['e a linha de recuar o diz'] = any('não passam de 4 casas da porta' in o['faz'] for o in leitura.sempre(S, f) if o['k'] == 'recuar')
+    S = abre([heroi()], criaturas.bando('esqueleto', n=2), 'perto'); S['masmorra'] = 'm1'; f = luta.por_nome(S, 'Prova'); R['e a linha de recuar o diz'] = any(f'param a {TL.PORTA} casas da porta' in o['faz'] for o in leitura.sempre(S, f) if o['k'] == 'recuar')
     return _fim('LE11 O MORTO NÃO LARGA A PORTA: quem recua dele sai mesmo', R, f'{q} retiradas na masmorra: {saiu} saíram; fora dela, em {fora} de {q} o morto foi além da casa −{TL.PORTA}')
 
 
@@ -384,7 +396,7 @@ def le12(n):
                 R[f'`{od}`: saiu, a luta fechou como perdida, e o estado está inteiro'] = S['fim'] == 'B' and estado.valida(E) == [] and p['estado'] == 'vivo'
                 R[f'`{od}`: nenhuma prata nem peça nasceu'] = soma(E) == soma(E0) and pecas(E) == pecas(E0)
                 if 'carga' in od: R['a carga ficou para trás, e a mesa o diz'] = not any((p.get('carga') or {}).values()) and 'deixou a carga para trás' in out; R['e a arma veio com ele'] = it.get('dono') == pid and it.get('uso') == 'arma'
-                elif 'arma' in od: R['a arma ficou no lugar, sem dono, com a história dela'] = it.get('dono') is None and it.get('uso') is None and it.get('onde') == estado.onde(E, pid) and 'por quem fugiu' in (it.get('historia') or [''])[-1] and 'para trás' in out; R['e a carga veio com ele'] = all((p.get('carga') or {}).get(k, 0) == v for k, v in carga0.items())
+                elif 'arma' in od: R['a arma ficou no chão do lugar, solta (e não na prateleira da loja), com a história dela'] = it.get('dono') is None and it.get('uso') is None and it.get('solto') is True and it.get('onde') == estado.onde(E, pid) and 'por quem fugiu' in (it.get('historia') or [''])[-1] and 'para trás' in out; R['e a carga veio com ele'] = all((p.get('carga') or {}).get(k, 0) == v for k, v in carga0.items())
                 else: R['sem largar nada, nada fica'] = it.get('dono') == pid and it.get('uso') == 'arma' and all((p.get('carga') or {}).get(k, 0) == v for k, v in carga0.items())
                 break
     R['as três fugas foram vistas até o fim'] = len(vistas) == 3
