@@ -69,7 +69,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 oficio.py pede|forjar ... firme | rebite | dente=BICHO | runa=FEITIÇO | azeda=FRASCO | sem_lenha | solda=MATÉRIA | casca | empenha | carcaca=SER | real | fria | uma_vez | fole | vigilia
                                     | para=INIMIGO | para=QUEM promessa      o que se diz ao abrir a obra
   python3 oficio.py martelada OBRA parte=P · avesso OBRA parte=P · cinza OBRA parte=P · brasa OBRA parte=P · sede OBRA parte=P      A PEÇA RUBRA: com os quatro dados na mesa, a obra
-                                    pára só para quem tem uma destas; `python3 oficio.py fecha OBRA` a deixa como está. Retomar não rola outra vez; e LARGAR a peça rubra
+                                    pára só para quem tem uma destas; `python3 oficio.py fecha OBRA` a deixa como está (lá onde ela está). Retomar não rola outra vez; e LARGAR a peça rubra
                                     perde a matéria e o núcleo (os dados já caíram: a obra aconteceu)
   python3 oficio.py atica OBRA · acende · hoste consertar|fazer [ARMA] · pedra ITEM · consertar ITEM junto=ITEM,ITEM · derrete ITEM      na bancada
   python3 oficio.py assenta ITEM · empena · forrar ITEM · ferve ITEM contra=fogo|veneno|feitiço [em=FRASCO] · enterra ITEM[,ITEM]      o que se põe na peça pronta
@@ -1019,15 +1019,18 @@ def remata(E, oid, fecha=False):
     o = E['itens'].get('obras', {}).get(oid) or sys.exit(f'não há a obra "{oid}"')
     if o['blocos'] < o['pede']: sys.exit(f"a obra {oid} tem {o['blocos']} de {o['pede']} blocos: o teste só sai quando os blocos fecham")
     _vivo(E, o['quem'])
-    if o['tipo'] == 'leva': import alquimia; return alquimia.remata(E, o, fecha)          # a leva da alquimia e a gravação do encanto: quem remata é o módulo delas
-    if o['tipo'] == 'gravar': import encanto; return encanto.remata(E, o, fecha)
-    return _remata_forja(E, o, fecha) if o['tipo'] == 'forjar' else _remata_ajuste(E, o)
+    if o['tipo'] == 'leva': import alquimia; F = alquimia.remata(E, o, fecha)          # a leva da alquimia e a gravação do encanto: quem remata é o módulo delas
+    elif o['tipo'] == 'gravar': import encanto; F = encanto.remata(E, o, fecha)
+    else: F = _remata_forja(E, o, fecha) if o['tipo'] == 'forjar' else _remata_ajuste(E, o)
+    if F.get('rubra'): F['texto'] += '\n' + _diz_larga_rubra(o)      # (a revisão do Dia 310) a obra parou com o dado à vista (a peça, a leva ou a gravação): a mesa diz já aqui o que custa largar; a leva e a gravação só o diziam ao retomar
+    return F
 
 
 def fecha(E, pid, oid=None):
-    """(a etapa 310, a parte 10) A PEÇA RUBRA fecha como está: os dados guardados na obra decidem, sem rolar outra vez"""
+    """(a etapa 310, a parte 10) A PEÇA RUBRA fecha como está: os dados guardados na obra decidem, sem rolar outra vez. Fecha-se onde a obra está, como se trabalha nela; de longe, só se larga"""
     o = _obra(E, pid, oid)
     if not o.get('dados'): sys.exit(f"a obra {o['id']} não está rubra: os dados dela ainda não caíram (`oficio.py continua {o['id']}`)")
+    if E['gente'][pid]['lugar'] != o['lugar']: sys.exit(f"a obra {o['id']} está {_em(E, o['lugar'])}: é lá que se fecha (de longe, só se larga: `oficio.py larga {o['id']}`)")      # (a revisão do Dia 310) sem isto a peça nascia na mão de quem estava noutra cidade
     return remata(E, o['id'], fecha=True)
 
 
@@ -1044,7 +1047,7 @@ def _remata_valor(E, o, fecha=False):
     th = c['hab']['tempera']; so_teto = c['hab']['tempera_so_teto']                # (fase 2) a Têmpera Certa do dia (do Iniciante e do Aprendiz, só no teto); vale o maior com a da ferramenta
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas que mexem nos quatro dados param a obra com eles à vista
     r = unica_oficio.dados(E, o, c, lambda: teste.rola_partes(E, f"forjar {_peca(peca)}", __import__('unica_gente').ouvidos(o, c['partes']), c['contra'], quem=pid, pena=c['pena'], dom=c['oculto']), fecha)
-    if r is None: o = E['itens']['obras'][oid]; return dict(obra=oid, fim=None, item=None, rolagem=o['dados'], sai=None, cat=cat, efeitos=None, rubra=True, texto=unica_oficio.mesa_rubra(E, o) + '\n' + _diz_larga_rubra(o))      # a peça está rubra: nada fechou ainda
+    if r is None: o = E['itens']['obras'][oid]; return dict(obra=oid, fim=None, item=None, rolagem=o['dados'], sai=None, cat=cat, efeitos=None, rubra=True, texto=unica_oficio.mesa_rubra(E, o))      # a peça está rubra: nada fechou ainda (o que custa largar, quem diz é o `remata`)
     uns, vintes, n19, n20 = (0, 0, 0, 0) if r.get('posto_a_mao') else unica_oficio.le(r)      # o dado posto à mão (só na prova): sem dado especial
     import dons                                             # (a parte 2, fase 3) o LAÇO DE NÚCLEO: a peça com o núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)
     laco = 1 if nid and 'laco_nucleo' in dons.feitos(p) and (L.get(nid) or {}).get('abatido') == pid else 0
@@ -1343,7 +1346,7 @@ def _cola(txt, *gr):
 
 
 def _diz_larga_rubra(o):
-    """(a mesa diz ANTES) o que custa largar a obra cujos dados já caíram: a linha que vai com a peça rubra, toda vez que ela aparece"""
+    """(a mesa diz ANTES) o que custa largar a obra cujos dados já caíram: a linha que vai com a obra que pára (`remata`) e com a que se retoma (`continua`); a oficina (`ver`) o diz curto"""
     if o['tipo'] in ('leva', 'gravar'): return f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) é o mesmo que fechar assim: o dado já caiu, e a falha acontece inteira."
     return (f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) não devolve nada: os dados já caíram, a obra aconteceu, e " + ('a matéria e o núcleo se perdem' if o.get('nucleo') else 'a matéria se perde') + ' com ela.')
 

@@ -157,7 +157,8 @@ Em **624**, "2d20 + maestria + Afinidade ÷ 10 + a bancada + o preparo" segue ce
 **706** (7.5, largar a obra) → "**Largar a obra:** com zero blocos, a matéria volta; com um bloco ou mais, a matéria se perde. O núcleo fica com o dono: só o teste o gasta. **Depois dos dados é outra coisa:** a obra que uma única
 do ofício parou com os dados já na mesa (a PEÇA RUBRA) **já aconteceu**, e quem a larga **perde a matéria e o núcleo**, esteja o núcleo na mão de quem estiver: senão quem tem a única via os dados, largava a obra ruim e guardava
 o núcleo para rolar outra vez. A ajuda do `oficio.py` e a mesa da peça rubra dizem isso antes ("LARGAR AGORA (...) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria e o núcleo se perdem com ela."). A leva e a
-gravação que pararam com o dado que **falhou** guardado fecham como ele mandou: largá-las é fechá-las." (A prova: A PEÇA RUBRA LARGADA, no `provas_oficio.py`.)
+gravação que pararam com o dado que **falhou** guardado fecham como ele mandou: largá-las é fechá-las. A obra que parou com o dado à vista **fecha-se onde ela está**, como se trabalha nela: de outro lugar, o `fecha`
+recusa, e só resta largá-la." (A prova: A PEÇA RUBRA LARGADA, no `provas_oficio.py`.)
 
 **709 a 718** (a 7.6, a forja e o couro) → a 7.6 do texto A. (A tabela do encanto, 720 em diante, fica.) Um 20, em pelo menos um dos quatro dados, sai em 19% das obras; dois em 1, em 1,4%; três em 1, em 1 a cada 2.000.
 
@@ -256,6 +257,7 @@ mais 5 pontos por grau de comércio, até 60% (decisão do jogador), e quem fech
   Ferord, 71% (eram 34%); o Mestre do mundo, a Épica em 27%; o melhor possível, com tudo em 100, a Lendária em 81% (era 1 em 4, com só a Afinidade); e ninguém passa de 90% na Lendária (o teto: o anão no topo fica em 89%).
 - **A loja segue pagando 40% pelas peças**, e quem segura a conta de quem forja para vender é o balcão: a linha é a da loja (`regra_economia.md`, seção E).
 - **A revisão da etapa:** a peça rubra largada perde a matéria e o núcleo (os dados já caíram: a obra aconteceu; a ajuda e a mesa dizem antes), e a leva e a gravação com o dado que falhou fecham como ele mandou;
+  a obra parada com o dado à vista só fecha onde ela está (o `fecha` de outra cidade punha a peça na mão de quem estava longe);
   **o teto da Lendária**, 90% nos quatro dados (`tabelas_oficio.LENDARIA_ATE`, `oficio.soma_da_lendaria`); a mesa da oficina não promete "uma acima da matéria" a quem não tem a mão de Treinado; "os efeitos das suas ferramentas" só leva
   o que é delas (`oficio._diz_fx_obra`); e as metas do recém-nascido medem o ferreiro que o `cria.py` faz nascer. Provas novas no `provas_oficio.py`: A PEÇA RUBRA LARGADA, O TETO DA LENDÁRIA, O RECÉM-NASCIDO DO BANCO, A MESA E O DONO.
 - **O ajuste** usa a média dos dois atributos da técnica do ofício (era a Afinidade); **o encanto e a alquimia** seguem, com o dado igual à conta da mesa. O rival e o ferreiro do mundo forjam pelos mesmos quatro dados.
