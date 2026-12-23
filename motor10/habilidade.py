@@ -1104,6 +1104,7 @@ def _fazer(S, f, pal, hb, sanha):
         x = next((y for y in S['L'] if y['nome'].lower() == nm.lower() and y['estado'] == 'pe'), None)
         if not x: sys.exit(f'em quem? De pé: {", ".join(y["nome"] for y in L.de_pe(S))}')
         alvo = x['nome']
+    if len(pal) < 2: sys.exit('fazer o quê? A técnica vem antes do alvo: `fazer NOME em ALVO`' + (f". As Artes de {f['nome']}: {', '.join(nome(x) for x in artes_de(f))}" if artes_de(f) else ''))      # (a equipe, acertos) `fazer em Rui`, `fazer sempre`: era erro de programa
     pedido = ' '.join(pal[1:]); k = 'fecho' if pedido == 'fecho' else H.chave(pedido)
     if k is None and pal[1] not in ('fecho',):
         nomes_al = [y['nome'].lower() for y in S['L']]; resto_nome = ' '.join(pal[2:])

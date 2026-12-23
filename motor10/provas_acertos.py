@@ -690,6 +690,13 @@ def ac13():
         E = copy.deepcopy(E0); E['gente'][pid]['arvore'] = [k] if k else []; m = re.search(r'ganham ([\d,]+) dia', quieto(magia_mundo.tratar, E, pid, q)); dias[k] = num(m[1]) if m else -1; d = dias[k] - dias[None]
         if k and not (d > 0 and ('+meio dia de repouso' if d == .5 else f'+{d:g} dia') in arvore._ef_diz(arvore.NOS[k])): mau.append(f"{k}: dá {d:g} dia, e a árvore diz {arvore._ef_diz(arvore.NOS[k])!r}")
     R[f"os {len(dias) - 1} nós do tratar dizem os dias que dão" + (': ' + '; '.join(mau[:3]) if mau else '')] = not mau and len(dias) > 5
+    # o nó de ofício muda a conta que decide a obra do ofício dele (a Medida Funda e o Traço Largo davam prumo, que a leva e a gravação não leem: não faziam nada)
+    p = E0['gente'][pid]; mau = []; n = 0
+    for k, no in arvore.NOS.items():
+        for of in [a for a in ([no['arvore']] if no['arvore'] else no['arvores']) if a in arvore.OFICIOS_SOMA and any(e[0] == 'mod' and e[1] in ('soma', 'prumo') for e in no['ef'])]:
+            fn = (lambda: oficio.valor(E0, pid, 1, of)) if of in oficio.O.VALOR_OFICIOS else (lambda: oficio.conta(E0, pid, 1, of)); p['arvore'] = []; a = fn(); p['arvore'] = [k]; b = fn(); n += 1
+            if (a['soma'], a.get('fx')) == (b['soma'], b.get('fx')): mau.append(f"{k}: {arvore._ef_diz(no)}, e a conta da obra não muda")
+    p['arvore'] = []; R[f'os {n} nós de ofício mudam a conta da obra' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 25
     # o mercado dá ao Carisma só o que é dele: os nós da venda têm o nome deles
     for car, nos in ((50, []), (50, ['com_venda']), (100, []), (100, ['com_venda', 'com_preco']), (20, ['com_venda'])):
         E, eu = PO.mundo(); E['mundo'].setdefault('oculto', {})[TA.MARCO] = 1; [y['atributos'].setdefault(x, 50) for y in E['gente'].values() for x in TA.NOVOS]; y = E['gente'][eu]; y['atributos']['Carisma'] = car; y['arvore'] = nos; l0 = mercado.ver(E, eu)[0]
