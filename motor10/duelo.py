@@ -75,6 +75,7 @@ def desiste(S, f, conta):
 def _acaba(S, v, p, como):
     """o fim pela regra: v venceu p (v None: ninguém). Quem baixou a arma volta a estar de pé: não é preso de ninguém"""
     d = S['duelo']; L = _L(); S['fim'] = v['lado'] if v else 'empate'; d.update(venceu=v['nome'] if v else None, perdeu=p['nome'] if p else None, como=como, fase='fim' if d['fase'] != 'ultimo' else 'ultimo')
+    S['paradas'] = [x for x in S['paradas'] if 'a meio caminho' not in x]      # (a equipe, leitura) quem já perdeu não está a meio caminho
     for f in _par(S):
         if f['estado'] in ('rendido', 'saiu', 'fugiu'): f['estado'] = 'pe'
     L.diz(S, f"  ✦ O DUELO ACABA: {_porque(S)}. {'Venceu ' + v['nome'] if v else 'Ninguém venceu'}.")
@@ -438,8 +439,9 @@ def abre(E, pid, k, a, c=None):
     json.dump(dict(inicio=X.DISTANCIA, lugar={}, surpresa=None, tempo=[], luz=True, A=[dict(id=pid, controla=True)], B=[dict(id=k)]), open(cena, 'w', encoding='utf-8'), ensure_ascii=False)
     ato.luta_nova(E, cena, arq); alvo = ato.arq_da_luta_nova(arq); S = json.load(open(alvo, encoding='utf-8'))
     marca(S, p['nome'], q['nome'], solto=[q['nome']] if solta else [], ids=[pid, k], aposta=ap, de=a['de'], **({'elo': a['elo']} if a.get('elo') else {}), **({'piso': {p['nome']: piso[0], q['nome']: piso[1]}} if piso else {})); luta.salva(S, alvo)
-    return (f"O DUELO: {p['nome']} e {q['nome']}, a primeiro sangue, {estado.em(E, a['lugar'])}, diante de quem quiser ver.\n" + (f"É o {a['elo']}º elo do caminho da classe: quem vence leva o nome.\n" if a.get('elo') else f"A aposta: {diz_aposta(E, pid, k, ap)}.\n") + f"De {q['nome']}, {diz_mao(E, k)}.\n"
-            f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, com o céu de agora e os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n{luta.situacao(S)}\n\n"
+    cab = (f"O DUELO: {p['nome']} e {q['nome']}, a primeiro sangue, {estado.em(E, a['lugar'])}, diante de quem quiser ver.\n" + (f"É o {a['elo']}º elo do caminho da classe: quem vence leva o nome.\n" if a.get('elo') else f"A aposta: {diz_aposta(E, pid, k, ap)}.\n") + f"De {q['nome']}, {diz_mao(E, k)}.\n"
+            f"A sua chance: {diz_chance(c)} (medida em {X.ENSAIOS_DITOS} duelos de ensaio, com o céu de agora e os dois no automático: as suas ordens podem fazer melhor, ou pior).\n\n")
+    return (cab + luta.situacao(dict(S, cabecalho=len(cab.encode()))) + "\n\n"      # (a equipe, leitura) a tela do celular conta o que já se escreveu em cima
             f"Siga com `python3 ato.py luta roda {arq} \"{p['nome']}: atacar {q['nome']}\"` (sem ordem nova, vale a de antes).")
 
 

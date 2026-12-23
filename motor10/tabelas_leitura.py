@@ -12,7 +12,7 @@ Esta página não importa nada.
 # ---------- 1. o que eles vão fazer ----------
 LE_CASAS = 4                # daqui para longe só lê quem tem bom olho
 LE_PERCEPCAO = 60           # este é o bom olho
-LE_ESCURO = 1               # no escuro (de quem não vê nele) e na neblina, só quem está colado
+LE_ESCURO = 1               # no escuro (de quem não vê nele) e na névoa do feitiço, só quem está colado (na neblina do céu, mais rala, as quatro de sempre)
 LE_ENSAIOS = 24             # quantas vezes se ensaia o turno que vem deles: diz-se o mais votado
 LE_CERTO = 0.7              # em quem: só se diz o nome se é o mesmo em tantas das vezes; senão, "em um de vocês"
 LE_LINHAS = 5               # quantas coisas diferentes a linha diz: o resto vira "e mais N"
@@ -24,8 +24,9 @@ ATOS = {
     'recarrega': ('recarrega', 'recarregam'), 'espera': ('espera', 'esperam'), 'sopro': ('SOPRA', 'SOPRAM'), 'lanca': ('lança {q} em {a}', 'lançam {q} em {a}'), 'lanca_so': ('lança {q}', 'lançam {q}'),
     'comeca': ('começa a puxar {q}', 'começam a puxar {q}'), 'solta': ('solta {q} em {a}', 'soltam {q} em {a}'), 'solta_so': ('solta {q}', 'soltam {q}'), 'faz': ('faz {q} em {a}', 'fazem {q} em {a}'), 'faz_so': ('faz {q}', 'fazem {q}'),
     'bebe': ('bebe', 'bebem'), 'cuida': ('cuida das feridas', 'cuidam das feridas'), 'anima': ('chama os seus', 'chamam os seus'), 'perde': ('perde o turno', 'perdem o turno'), 'surpreso': ('não esperava: não age na primeira rodada', 'não esperavam: não agem na primeira rodada'),
-    'longe': ('está longe demais para se ler', 'estão longe demais para se ler'), 'escuro': ('não se deixa ler no escuro', 'não se deixam ler no escuro'), 'guarda': ('tem Mana e guarda um feitiço que você ainda não viu', 'têm Mana e guardam feitiço que você ainda não viu'),
+    'longe': ('está longe demais para se ler', 'estão longe demais para se ler'), 'escuro': ('não se deixa ler no escuro', 'não se deixam ler no escuro'), 'neblina': ('não se deixa ler na neblina', 'não se deixam ler na neblina'), 'guarda': ('tem Mana e guarda um feitiço que você ainda não viu', 'têm Mana e guardam feitiço que você ainda não viu'),
 }
+DE_CAJADO = ('vem', 'vem_bate', 'vem_se', 'bate', 'levanta_bate', 'espera')      # o que o ensaio diz de um conjurador quando nenhum feitiço que fere foi visto ainda: na luta de verdade ele lança
 
 # ---------- 2. a conta na ordem ----------
 SEMENTE = 310_000           # o dado do ensaio é outro, e sempre o mesmo: a mesma parada dá a mesma conta

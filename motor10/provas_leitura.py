@@ -16,7 +16,7 @@ LE12 FUGIR NO MUNDO: pela linha de comando, no save: a carga ou a arma largada f
 LE13 O QUE OUTRA MÃO PUSER: uma ordem nova no agora.opcoes entra na tela com a conta dela, sem ninguém a conhecer pelo nome; a de forma e a que não pode também aparecem.
 LE14 O TEXTO CUMPRE: a ordem que "segue" é a que segue; quem "já agiu" já agiu; sem travessão, chave crua nem lugar vazio; a cola do Mestre cabe em 450 bytes.
 LE15 QUEM SEGUE A PRIMEIRA LINHA ganha pelo menos tanto quanto quem só ataca.
-LE16 A LEITURA COM AS OUTRAS FRENTES (a conferência do motor junto): a conta do duelo diz o duelo; a técnica que só espera não leva a conta de outra ordem.
+LE16 A LEITURA COM AS OUTRAS FRENTES (a conferência do motor junto): o duelo, os aliados, a neblina, o conjurador, a ação que a única dá, a trança na tabela inteira; a técnica que só espera não leva a conta de outra ordem.
 Uso: python3 provas_leitura.py [N] [le1 le9 ...]      (N: as lutas das medidas; sem ele, 300)
 """
 import contextlib, copy, io, json, os, pickle, random, re, sys, time
@@ -493,6 +493,42 @@ def le16(n):
     # quem segue de seta com `sempre` não vai até o outro: o gesto de perto, escrito como escolha, levava a conta da seta e nunca saía
     _semeia(4); S = abre([heroi('torre', 0)], [homem('Rui')], 'longe'); luta.corre(S, interativo=True); luta.leva(S, ['Prova: lancar seta em Rui sempre']); t = leitura._monta(S)
     R['a técnica que só espera o alcance diz que espera, e não uma conta'] = any(l.startswith('  não agora: ') and 'Ponta do Cajado, longe: a ordem espera' in l for l in t) and not any('`fazer ponta do cajado' in l for l in t)
+    # com aliados, o que a linha diz que ELE tira é o dele: o corte que sangra da mão de um aliado, e a riposta dele, contavam como seus (segurar, sem se mexer, "tirava uns 55")
+    _semeia(3); S = abre([heroi(), homem('Ana', 'forja'), homem('Bia', 'forja'), homem('Caio', 'forja')], [homem('Rui'), homem('Davi'), homem('Edu')], 'perto'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); X = leitura.esquece(S); longe_ = []
+    for od in ('atacar Rui', 'segurar'):
+        o = leitura.conta(S, f, [leitura._op('x', '', od)], X, todas=True)[0]; b = pickle.dumps(S); soma = 0
+        for s in range(q):
+            Y = pickle.loads(b); _semeia(920_000 + s); luta.leva(Y, [f'Prova: {od}']); Y['quieto'] = False; Y['log'] = []; g = luta.por_nome(Y, 'Prova'); t0 = g['turnos_n']
+            while not (Y['fim'] or g['estado'] != 'pe' or Y['fila'] and g['turnos_n'] > t0 and Y['fila'][0] == 'Prova'):
+                if Y['fila']: luta.passo(Y)
+                else: luta._abre_rodada(Y)
+            soma += sum(int(m[1]) for l in Y['log'] for m in [re.match(r'\s+Prova golpeia .*: (\d+) \(\d+/\d+\)$', l)] if m)
+        longe_.append((od, round(o['conta']['tira'] / o['conta']['n']), round(soma / q)))
+    R[f'com aliados, a conta dele é a dele (dito, e os golpes dele no registro: {longe_})'] = all(abs(d - r) <= 8 + r / 3 for _, d, r in longe_)
+    # a neblina de dia dizia "não se deixa ler no escuro"; e a do céu, em que a flecha vai a 6 casas, cegava a leitura como a do feitiço
+    _semeia(2); S = abre([heroi()], [homem('Rui')], 'perto', tempo=['neblina']); luta.corre(S, interativo=True); f, e = luta.por_nome(S, 'Prova'), luta.por_nome(S, 'Rui'); f['atributos']['Percepção'] = 90; p = lambda x: (e.update(x=f['x'] + x), leitura._nao_le(S, [f], e))[1]; feito = [p(1), p(2)]; S['ceu'] = dict(q='neblina', casas=6, ate=2); doce = [p(4), p(5)]; S['tempo'] = ['neblina', 'escuro']; breu = p(3)
+    R['a neblina do feitiço só deixa ler quem está colado; a do céu, a quatro casas; e a frase diz neblina, e não escuro'] = feito == ['', 'neblina'] and doce == ['', 'neblina'] and breu == 'escuro' and 'neblina' in TL.ATOS['neblina'][0]
+    # a frase cortada
+    R['a frase cortada não para no meio do parêntese nem no "e"'] = [leitura._corta(t, n) for t, n in (('devolve a você tudo o que tirou (a curta, metade), e quem está colado não bate antes', 48), ('sem gastar ação, 2 de fôlego, ele também não anda, e, acabado o turno, fica exposto', 64), ('a lâmina acende: quem ela fere queima por 3 rodadas', 48))] == ['devolve a você tudo o que tirou...', 'sem gastar ação, 2 de fôlego, ele também não anda...', 'a lâmina acende: quem ela fere queima...']
+    R['com 2 de PV, "leva quase nada; você cai: 9 em 10" se desdizia'] = leitura.diz_conta(dict(conta=dict(z, n=10, tira=200, leva=18, cai=9, morre=6))) == 'tira uns 20; você cai: 9 em 10, morre: 6 em 10' and leitura.diz_conta(dict(so_leva=True, conta=dict(z, n=10, leva=18, cai=9, morre=6))) == 'você cai: 9 em 10, morre: 6 em 10'
+    # o conjurador que só mostrou o que não fere: o ensaio, sem o resto, dizia "vem e bate", e ele lançava
+    _semeia(6); S = abre([heroi()], [heroi('torre', 0, nome='Rui', id='Rui', controla=False)], 'perto'); luta.corre(S, interativo=True); luta.por_nome(S, 'Rui')['feiticos'] = ['seta', 'luz']; diz = {k: (S.update(mostrou={'Rui': [k]}), leitura.le(S))[1] for k in ('luz', 'seta')}
+    R['de quem luta de longe e só mostrou o que não fere, a linha diz que ele guarda um feitiço; do que feriu, o que ele lança'] = 'Rui tem Mana e guarda um feitiço que você ainda não viu' in diz['luz'] and 'Rui lança seta em Prova' in diz['seta']
+    # a tela pedida com a fuga mandada e ainda por correr: a pergunta "a luta aceita `fugir largando a arma`?" escrevia na luta de verdade, e ele largava a espada
+    _semeia(6); S = abre([heroi()], [homem('Rui')], 'perto'); luta.corre(S, interativo=True); luta.leva(S, ['Prova: fugir']); era = json.dumps(S, default=str, sort_keys=True); luta.situacao(S); R['a tela não mexe na fuga que está por correr'] = json.dumps(S, default=str, sort_keys=True) == era and S['foge'] == {'Prova': ''}
+    # a ação que a única dá (a Hora Emprestada, as Gotas) só servia para golpear: quem lança pagava por ela e lançava as mesmas duas vezes
+    _semeia(4); S = abre([heroi('torre', 0)], [homem('Rui')], 'longe', quieto=False); luta.corre(S, interativo=True); luta.leva(S, ['Prova: lancar seta em Rui sempre']); b = pickle.dumps(S); fez = []
+    for mais in (0, 1):
+        Y = pickle.loads(b); _semeia(5); Y['log'] = []; g = luta.por_nome(Y, 'Prova'); g['_uni_mais'] = mais; Y['fila'] = ['Prova', 'Rui']; Y['r'] = 1; luta.por_nome(Y, 'Rui').update(pv=900, pvmax=900); luta.passo(Y); fez.append(sum('Prova lança seta' in l for l in Y['log']))
+    R[f'a ação que a única dá também lança (os lances do turno, sem ela e com ela: {fez})'] = fez == [T.ACOES, T.ACOES + 1]
+    # o que o comando escreve por cima do quadro (as linhas do duelo que se abre) entra na medida do celular
+    m = [len('\n'.join(leitura._monta(dict(S, cabecalho=c))).encode()) for c in (0, 700)]; R[f'o cabeçalho do comando entra na medida da tela ({m[0]} bytes sem ele, {m[1]} com 700 por cima)'] = m[1] < m[0]
+    # a tabela inteira (`python3 leitura.py LUTA.json`) num mundo com trança quebrava: a luta gravada só traz a chave dela
+    import evolui as EV, provas_luta_cli as PC, subprocess
+    def tranca(E, pid): a, b_ = next((a, b_) for a, b_ in EV.pares() if 'espada' in (EV._armas(a, b_) or ('espada',)) and not any(EV._pai(k).get('escudo') for k in (a, b_))); ch = EV.chave_de(a, b_, pid); p_ = E['gente'][pid]; p_['habilidades'][ch] = dict(grau=3, marcas=0, origem='mestre', desde=1, dia_grau=None, feitos=[]); p_['trancas'] = [dict(chave=ch, nome='o Golpe da Prova', de=sorted((a, b_)), dia=1)]
+    with PC.save_de_prova('guarda', 'a', tranca) as (d, pid):
+        json.dump(dict(inicio='perto', luz=True, A=[dict(id=pid, controla=True)], B=[dict(nome='Rui', nivel=5, veste=dict(arma=['espada', 'Comum']))]), open(os.path.join(d, 'c.json'), 'w', encoding='utf-8')); rc, out = PC.roda(d, 7, 'luta', 'nova', os.path.join(d, 'c.json'), 'l.json')
+        r = subprocess.run([sys.executable, 'leitura.py', 'l.json'], cwd=AQUI, env=dict(os.environ, MOTOR10_MUNDO=d), capture_output=True, text=True); R['a tabela inteira sai num mundo com trança, e a trança está nela'] = rc == 0 and r.returncode == 0 and 'golpe da prova' in r.stdout and 'tira uns' in r.stdout
     R['e a conta diz de quanto tempo é'] = any(l.startswith('(tira e leva: a média de uma rodada, ') for l in t); return _fim('LE16 A LEITURA COM AS OUTRAS FRENTES: a conta do duelo, a técnica que espera', R)
 
 
