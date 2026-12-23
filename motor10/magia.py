@@ -1562,13 +1562,14 @@ def ordem(S, f, acao, pal):
     elif acao == 'atirar': import bancada; bancada.le_ordem(S, f, cab, o)      # (a bancada inteira) o frasco
     elif acao == 'beber':
         if not cab: sys.exit(f'beber o quê? {f["nome"]} leva: {", ".join(_leva(f)) or "nenhuma poção"}')
-        b = _acha_pocao(f, cab); n = b.partition(':')[0]
+        import bancada; b = _acha_pocao(f, bancada.o_gole(f, cab)); n = b.partition(':')[0]      # (a bancada inteira; a equipe, MAGIA) a poção como se fala: "poção de fôlego", "folego", "elixir de cura"
         if n in TM.NAO_SE_BEBE: sys.exit(f'{TM.NAO_SE_BEBE[n]}')
         if not pocoes(f, n) or (':' in b and _pocao(f, b)[0] is None): sys.exit(f'{f["nome"]} não leva "{b}" (leva: {", ".join(_leva(f)) or "nenhuma poção"})')
         if o.get('alvo') and L.por_nome(S, o['alvo'])['lado'] != f['lado']: sys.exit('dar de beber, só a quem é do seu lado')
         o['bem'] = b
     else:
         es = [(i, e) for i, e in enumerate(f.get('encantos') or []) if e['carregado'] and not e['dorme']]
+        import bancada; cab = bancada.o_encanto(es, cab)      # (a bancada inteira) a pedra como se fala: "a pedra de seta", "pedra seta"
         if cab: es = [(i, e) for i, e in es if _sem_acento(' '.join(cab)) in _sem_acento(e['nome']) or _sem_acento(' '.join(cab)) in ('arma', 'escudo', 'armadura') and _sem_acento(' '.join(cab)) in _sem_acento(e['nome'] + ' ' + _tipo(S, e))]
         if not es: sys.exit(f'{f["nome"]} não tem encanto pronto' + (f' em "{" ".join(cab)}"' if cab else '') + ' (o encanto sai uma vez por luta; a peça que dorme não solta)')
         i, e = es[0]; _confere_feitico(S, f, e['feitico'], o); o['encanto'] = i
@@ -1578,7 +1579,7 @@ def ordem(S, f, acao, pal):
 def _tipo(S, e): return S['itens'][e['item']].get('tipo', '') if isinstance(e['item'], str) else e['item'].get('tipo', '')
 
 
-def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0] + ['elixir:' + x['id'] for x in f.get('elixires') or []]
+def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0 and b.partition(':')[0] not in TM.NAO_SE_BEBE] + ['elixir:' + x['id'] for x in f.get('elixires') or []]
 
 
 def _confere_feitico(S, f, k, o):

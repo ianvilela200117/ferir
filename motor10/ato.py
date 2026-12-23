@@ -13,6 +13,7 @@ também a Mana, as poções e as doses gastas, os elixires, os encantos soltos, 
 
 Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py comer [carga]            uma refeição do lugar (1 de prata; fome −3; não gasta bloco). `carga`: come 1 de comida da própria carga, sem pagar
+  python3 ato.py comer PRATO              (o prato do dia, um por dia, com a matéria da bolsa) uma refeição que ainda ajuda no dia: caldo, chá, assado, ensopado, pão, bucho, azul ou mesa
                                           (quem está no ermo só come da carga; sem fome nenhuma, a refeição é recusada e nada é cobrado)
   python3 ato.py dormir N [chao]          N blocos de sono (a cama custa 2 de prata e vale um dia inteiro, 6 blocos, a contar do bloco em que se pagou, naquele lugar:
                                           dormir de novo nesse prazo não cobra; no chão é de graça e rende menos)
@@ -619,7 +620,7 @@ if __name__ == '__main__':
     n = lambda i: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else sys.exit(f'diga quantos blocos, em número inteiro (1 ou mais): `ato.py {pos[0]} 2`. Um bloco são 4 horas.')
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 ato.py {exemplo}`')       # uma frase por erro, em vez do uso inteiro
     if pos[0] == 'pecas': print('\n'.join(diz_pecas(E, pid))); sys.exit()
-    if pos[0] == 'comer' and len(pos) > 1 and pos[1] in __import__('tabelas_cozinha').PRATOS: import cozinha; out = cozinha.come(E, pid, pos[1])      # (o prato do dia)
+    if pos[0] == 'comer' and len(pos) > 1 and pos[1:] != ['carga']: import cozinha; out = cozinha.come(E, pid, ' '.join(pos[1:]))      # (o prato do dia; o nome que não é prato se recusa, em vez de cobrar a refeição do lugar)
     elif pos[0] == 'comer': out = comer(E, pid, da_carga='carga' in pos[1:])
     elif pos[0] == 'dormir': out = dormir(E, pid, n(1), chao='chao' in pos)
     elif pos[0] == 'trabalhar': out = trabalhar(E, pid, n(1))

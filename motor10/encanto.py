@@ -14,8 +14,9 @@
 Uso (o personagem do jogador, ou quem=ID):
   python3 encanto.py ver                                       a mesa de runas daqui, a sua mão, as obras abertas
   python3 encanto.py pede foco FORMA CATEGORIA | amuleto CATEGORIA       o que a peça pede e a chance, sem abrir nada
-  python3 encanto.py fazer foco FORMA CATEGORIA ["Nome"] [blocos=N] [nucleo=ID] · fazer amuleto CATEGORIA ["Nome"] ...
+  python3 encanto.py fazer foco FORMA CATEGORIA ["Nome"] [blocos=N] [nucleo=ID] [reforca=ITEM, o foco que cresce com o dono] · fazer amuleto CATEGORIA ["Nome"] ...
   python3 encanto.py gravar ITEM FEITICO [para=DONO] [com=QUEM_SABE] [blocos=N] [nucleo=ID]    grava um feitiço numa peça (sua, ou de quem está aqui)
+  python3 encanto.py pedra FEITICO CATEGORIA [conta] [com=QUEM_SABE] [blocos=N] [fogo=brando|alto]      (a bancada inteira) a PEDRA DE FEITIÇO: grava o feitiço em pedras de gastar (duas do grau 1, uma do 2 e do 3); `conta` só mostra o que pede e a chance
   python3 encanto.py runa ITEM EFEITO [conta]                (o turno 77) a RUNA DE OFÍCIO: um efeito de ferramenta a mais na ferramenta própria, fora do teto (uma por ferramenta); `conta` só mostra a chance
   python3 encanto.py continua [OBRA] [blocos=N] · python3 encanto.py larga OBRA
   python3 encanto.py jornal N                                  N blocos a serviço da mesa de runas do lugar (o salário da sua mão, até a jornada)
@@ -224,7 +225,7 @@ def poe_runas(E, lid, nivel, como=''):
 def ver(E, pid):
     p = E['gente'][pid]; lid = p['lugar']; v = oficio.banca(E, lid, 'encanto'); L = []
     if estado.fora(E, pid): return []
-    if v is not None: L.append(f"**{E['lugares'][lid]['nome']}:** {oficio.nome_banca('encanto', v)} · faz-se foco e amuleto (`encanto.py pede amuleto Comum`) e grava-se feitiço em peça (`encanto.py gravar ITEM FEITICO`)")
+    if v is not None: L.append(f"**{E['lugares'][lid]['nome']}:** {oficio.nome_banca('encanto', v)} · faz-se foco e amuleto (`encanto.py pede amuleto Comum`) e grava-se feitiço em peça (`encanto.py gravar ITEM FEITICO`)" + __import__('bancada').pedra_convida(p))      # (a bancada inteira) ... ou em pedra, se ele sabe um que se guarde nela
     if oficio.mao(p, 'encanto') or oficio.bancada(p, 'encanto'): L.append(f"Mão de encanto: {T.MAESTRIAS[oficio.mao(p, 'encanto')]} ({tantos(oficio.bancada(p, 'encanto'), 'bloco')} de runas)")
     for oid, o in oficio.obras_de(E, pid).items():
         if o.get('oficio') == 'encanto': L.append(f"Obra aberta {oid}: {oficio._nome_obra(E, o)}, {o['blocos']} de {o['pede']} blocos (`encanto.py continua {oid}`)")
@@ -259,12 +260,14 @@ def main(a=None):
             return oficio.molde('amuleto', pos[i + 1], pos[i + 2] if len(pos) > i + 2 else None)
         sys.exit('o encanto faz foco e amuleto (a arma, a armadura e o escudo são da forja)')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de mesa de runas aqui.'); return
+    if pos[0] in ('pede', 'fazer', 'gravar', 'runa'): __import__('bancada').fogo_fora(op)      # (a bancada inteira) o fogo brando é da botica e das pedras
     if pos[0] == 'pede': print(oficio.pede(E, pid, peca(1))); return
-    if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca(1), blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']
+    if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca(1), blocos=num('blocos'), nucleo=op.get('nucleo'), reforca=op.get('reforca'))['texto']      # (a bancada inteira) reforca=ITEM: o foco que cresce com o dono volta à mesa de runas
     elif pos[0] == 'pedra':                                # (a bancada inteira) a pedra de feitiço
         import bancada
+        conta = bool(op.get('conta')) or 'conta' in pos; pos = bancada.junta_nome([x for x in pos if x != 'conta'], {f: f'pedra de {f}' for f in T.FEITICOS})
         if len(pos) < 3: falta('diga o feitiço e a categoria', 'pedra seta Comum')
-        if op.get('conta') or 'conta' in pos[3:]: print(bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), so_conta=True)['texto']); return
+        if conta: print(bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), so_conta=True, fogo=op.get('fogo'))['texto']); return
         out = bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), blocos=num('blocos'), fogo=op.get('fogo'))['texto']
     elif pos[0] == 'gravar':
         if len(pos) < 3: falta('diga a peça e o feitiço', 'gravar i0007 prender com=anselmo')

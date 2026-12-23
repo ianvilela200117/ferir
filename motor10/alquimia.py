@@ -5,7 +5,8 @@
     0 a 4), e no fim UM teste: 2d20 + maestria de alquimia + Afinidade ÷ 10 + a botica + o preparo (receita, ajudante, fogo, vidraria: +2 cada; com o dom, até +8),
     contra 28 + 6 por categoria. Rende 2 doses do Comum ao Raro (bens, na carga: "cura:0") e 6 elixires do Épico para cima (itens do Livro, contados no mundo; a leva
     pede matéria Rara e um NÚCLEO da categoria). Falhar por 1 a 4: sai uma categoria abaixo (a Comum sai aguada: 1 dose). Por 5 ou mais: a matéria some, e o núcleo também.
-  AS NOVE RECEITAS: cura, antídoto, veneno de lâmina (peçonha), Mana, guarda, fúria, vigília, quebra-maldição (água benta e osso) e o remédio (3 de erva Comum).
+  AS RECEITAS: cura, antídoto, veneno de lâmina (peçonha), Mana, guarda, fúria, vigília, quebra-maldição (água benta e osso) e o remédio (3 de erva Comum);
+    e as da bancada inteira: fôlego, cinza, sapo e coruja (de beber), brasa e fera (os ÓLEOS da arma), fogo, ácido, visgo e fumo (os FRASCOS de atirar, até o Raro), e o elixir de sangue (só do Épico para cima).
   BEBER (fora da luta; na luta é a ordem `beber`): Vigor ÷ 30 doses por dia (no mínimo 1); cada uma além disso pede Vigor contra 24 + 4 por dose a mais (falhou: a poção não faz
     nada e a pessoa enjoa). A CURA segue a lei ao contrário: 1d8 × 6 × 3^(categoria da poção − categoria da ferida mais funda), e por dia, feitiço e poção somados, nunca
     mais que metade do PV máximo. A Mana devolve 4 por degrau; a guarda vale amuleto da categoria por 1 bloco; a vigília tira sono e cansaço (uma por dia); o quebra-maldição
@@ -16,13 +17,17 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 alquimia.py ver                                  a botica daqui, a sua mão, as poções que leva, o que bebeu e o que curou hoje
   python3 alquimia.py pede POCAO CATEGORIA                 o que a leva pede (matéria, núcleo, blocos) e a chance, sem abrir nada
   python3 alquimia.py fazer POCAO CATEGORIA [blocos=N] [nucleo=ID]     abre a leva (a matéria entra) e trabalha N blocos (sem N: até fechar)
+  python3 alquimia.py fazer POCAO CATEGORIA fogo=brando|alto     (a bancada inteira) o fogo da leva, dito ao abrir: brando, metade a mais dos blocos e +4 no teste; alto, um terço a menos e −4 (a leva de um
+                                                           bloco só não tem como encurtar). As doses são as mesmas; o `pede` mostra a chance de cada um
   python3 alquimia.py continua [OBRA] [blocos=N]           mais blocos na leva aberta · python3 alquimia.py larga OBRA
   python3 alquimia.py beber POCAO:CAT|ELIXIR [alvo=ID] [maldicao=MID]     bebe (ou dá de beber a quem está junto); o quebra-maldição escolhe a maldição
   python3 alquimia.py lamina [ARMA] [cat=K]                passa uma dose de veneno de lâmina na arma (a que está na mão, se não disser)
+  python3 alquimia.py oleo brasa|fera [ARMA] [cat=K]       passa uma dose de óleo na arma (a da mão, se não disser): um banho só, seca em um dia ou com a luta
+  python3 alquimia.py beber ID atributo=Força              o elixir de sangue: diz o atributo que ele alimenta (um de cada categoria na vida)
   python3 alquimia.py jornal N                             N blocos a serviço da botica do lugar (o salário da sua mão, até a jornada)
   (só quem tem a única: `unica.py ver quem=ID`) fazer ... meio | sumo | mae | dono=QUEM [fio="de onde veio"] · lamina ARMA dono=QUEM · gota POCAO CATEGORIA · ferve OBRA (a que desandou) · unge ARMA
   python3 alquimia.py botica NIVEL|nada "como foi"         o Mestre registra a botica do lugar onde a pessoa está (0 a 4)
-POCAO: cura antídoto veneno mana guarda fúria vigília quebra-maldição remédio · CATEGORIA: Comum Incomum Raro Épico Único Lendário
+POCAO: cura antídoto veneno mana guarda fúria vigília quebra-maldição remédio fôlego cinza sapo coruja brasa fera fogo ácido visgo fumo sangue (o nome inteiro também vale, com acento ou sem) · CATEGORIA: Comum Incomum Raro Épico Único Lendário
 """
 import secrets, sys
 import tabelas as T
@@ -71,7 +76,7 @@ def pede(E, pid, pocao, cat, un=None):
     c = confere(pocao, cat); p = oficio._vivo(E, pid); mat = materia_leva(pocao, c); carga = p.get('carga', {}); v = oficio.banca(E, p['lugar'], 'alquimia')
     import unica_oficio; A = unica_oficio.abre_teste(E, pid, un, dict(tipo='leva', pocao=pocao, cat=c, mat=dict(mat), pede=O.blocos(c))); mat = A['mat'] if A else mat      # (a etapa 310, a parte 10) as únicas ditas
     q = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else 1 if pocao in W._TB.SO_DO_EPICO else W.ELIXIRES, A) - sum(r.get('fica', 0) for r in (A['un'] if A else {}).values())
-    rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
+    rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'frasco') if pocao in W._TB.FRASCO else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
     import catalogo; rende += catalogo.medida_rende(p, pocao, c, q, W.DOSES)      # (a equipe, catálogo) a Medida Certa: a dose a mais de quem passa bem
     L = [f"leva de {nome_pocao(pocao, c)} · {tantos(O.blocos(c), 'bloco pesado', 'blocos pesados')} de botica · rende {rende}",
          'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f' · e um núcleo {T.CATS[c]}' if O.pede_nucleo(c) else '')]
@@ -79,7 +84,7 @@ def pede(E, pid, pocao, cat, un=None):
     else:
         k = oficio.conta(E, pid, c, 'alquimia'); import bancada; bancada.soma_receita(p, k, 'leva', pocao)      # (a bancada inteira) a receita própria
         if A: k = unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k); k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'], folga=k.get('folga', 0)); L.append('As únicas ditas: ' + A['diz'][2:] + (f" ({unica_oficio._mais(k['unica'])} no teste)" if k.get('unica') else '') + '.')
-        L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(k, pouco='sai uma abaixo' if c else 'sai aguada', banca='botica'))
+        L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(k, pouco='por pouco, coalha e se perde' if pocao in W._TB.SO_DO_EPICO and c - 1 <= M.POCAO_ATE else 'sai uma abaixo' if c else 'sai aguada', banca='botica'))      # (a bancada inteira) o elixir de sangue não existe abaixo do Épico
         if bancada.diz_fogos(k, O.blocos(c)): L.append(bancada.diz_fogos(k, O.blocos(c)))
     return '\n'.join(L)
 
@@ -122,11 +127,11 @@ def remata(E, o, fecha=False):
     ef = []; nascem = []
     if sai is not None:
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
-        elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)} (aguada)"
+        elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = (f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)}" if pocao not in W._TB.FRASCO else bancada.quantos(W.AGUADA, M.materia(pocao, 0))) + ' (aguada)'      # (a bancada inteira) o frasco se conta por frasco
         else:
             n = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else 1 if pocao in W._TB.SO_DO_EPICO else W.ELIXIRES, o)      # (a etapa 310, a parte 10) as únicas
             n = catalogo.doses(n, W.DOSES, mc)      # (a equipe, catálogo) nunca junto da dose a mais de uma única: vale a maior
-            if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}"
+            if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}" if pocao not in W._TB.FRASCO else bancada.quantos(n, M.materia(pocao, sai))
             else:
                 for _ in range(n):
                     x = item('elixir', sai, pocao=pocao, dono=pid, feito_por=pid, dia=dia); x['historia'].append(f"Dia {dia}: {p['nome']} fez {estado.em(E, lid)}" + (f', com {nuc}' if nuc else ''))
@@ -135,7 +140,7 @@ def remata(E, o, fecha=False):
         for grau, quer in sorted(O.FEITO_OBRA.items()):                     # o feito: uma leva nascida da categoria certa (ou melhor)
             if sai >= quer and p.get('marca', {}).get('feito_alquimia', 0) < grau: ef.append(['pessoa', pid, 'marca.feito_alquimia', 'poe', grau])
     if nid: ef.append(['item', nid, 'some'])
-    if sai is not None: ef += bancada.receita_feita(E, pid, 'leva', pocao)
+    rf = bancada.receita_feita(E, pid, 'leva', pocao, ja=ef) if sai is not None else []; ef += rf      # (a bancada inteira) a receita própria
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     fr_n = ''
@@ -150,6 +155,7 @@ def remata(E, o, fecha=False):
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
     txt += catalogo.medida_diz(mc, margem)      # (a equipe, catálogo) 
+    txt += bancada.receita_diz(E, pid, rf); ef += bancada.saiu_da(E, pid, ef)      # (a bancada inteira) a receita que cresceu; as doses que saíram da mão dele
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
     catalogo.mediu(E, pid, r, fim == 'acertou')      # (a equipe, catálogo) a marca da Medida Certa
@@ -211,7 +217,9 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     if pocao in W.SO_NA_LUTA: sys.exit(f"{nome}: fora da luta não faz nada (" + ('não há veneno a tirar' if pocao == 'antídoto' else 'o fôlego da luta volta sozinho no repouso' if pocao == 'fôlego' else 'a fúria é de cinco rodadas') + '). Na luta: a ordem `beber`.')
     if pocao in W._TB.OLEO: sys.exit(f'{nome} não se bebe: passa-se na arma (`alquimia.py oleo {pocao}`)')      # (a bancada inteira)
     if pocao in W._TB.FRASCO: sys.exit(f'{nome} não se bebe: atira-se na luta (a ordem `atirar {pocao} em NOME`)')
+    if pocao == 'sangue': import bancada; mid = bancada.sangue_pode(E, q, cat, mid, nome, de=pid)      # (a bancada inteira) o atributo dito, antes de gastar e de rolar
     if pocao == 'veneno': sys.exit('o veneno de lâmina não se bebe: passa-se na arma (`alquimia.py lamina`)')
+    if pocao in W._TB.BEBER: import bancada; bancada.ja_bebeu(E, q, pocao, cat, nome)      # (a bancada inteira) a que não acrescentaria nada, antes de gastar
     if pocao == 'vigília' and (b.get('marca') or {}).get('vigilia_dia') == dia: sys.exit(f"{b['nome']} já bebeu vigília hoje: a segunda não faz nada")
     if pocao == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): {nome} não faria nada (nada se gasta)")
     if pocao == 'mana':                                      # (a equipe, acertos) a de Mana ia embora calada em quem já a tem cheia, e contava nas doses do dia
@@ -304,7 +312,8 @@ def poe_botica(E, lid, nivel, como=''):
 # ---------- a mesa ----------
 def ver(E, pid):
     p = E['gente'][pid]; f = estado.fora(E, pid); lid = p['lugar']; v = oficio.banca(E, lid, 'alquimia'); dia = E['relogio']['dia']; L = []
-    pocoes = [f"{q:g} de {estado.nome_bem(k)}" for k, q in (p.get('carga') or {}).items() if q and estado.e_pocao(k)]
+    import bancada
+    pocoes = [f"{q:g} de {estado.nome_bem(k)}" if M.le_materia(k)[0] not in W._TB.FRASCO else bancada.quantos(q, k) for k, q in (p.get('carga') or {}).items() if q and estado.e_pocao(k)]
     elix = [f"{i} {it['nome']}" for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('tipo') == 'elixir']
     mao = oficio.mao(p, 'alquimia')
     if not f and v is not None: L.append(f"**{E['lugares'][lid]['nome']}:** {oficio.nome_banca('alquimia', v)} · a leva Comum: 1 bloco pesado, 4 de matéria, rende 2 doses (`alquimia.py pede cura Comum`)")
@@ -336,6 +345,7 @@ def main(a=None):
     import unica_oficio; ordens = unica_oficio.ORDENS['alquimia']      # (a etapa 310, a parte 10) as ordens das únicas da botica
     cmds = ('ver', 'pede', 'fazer', 'continua', 'larga', 'beber', 'lamina', 'oleo', 'jornal', 'botica') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
+    if pos[0] in ('pede', 'fazer', 'gota'): import bancada; pos = bancada.junta_nome(pos, {r: M.POCAO_NOME.get(r, r) for r in RECEITAS + W._TB.SO_DO_EPICO})      # (a bancada inteira) o nome da receita como se fala
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 alquimia.py {exemplo}`')
     if pos[0] in ('pede', 'fazer', 'beber'): pos = pocao_dita(pos, 1, junta=pos[0] == 'beber')      # (a equipe, MAGIA) "poção de cura", em três palavras
     if pos[0] in ('pede', 'fazer') and len(pos) < 3: falta('diga a poção e a categoria', f'{pos[0]} cura Comum')
@@ -344,6 +354,7 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     unica_oficio.ato_abre(E, pid); num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
+    if pos[0] == 'beber' and pos[1] not in E['itens']['itens']: import bancada; pos = bancada.a_beber(E, pid, pos)      # (a bancada inteira) a poção que se bebe, como se fala, entre as que ele leva
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return
     if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2], unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))); return
     if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op), fogo=op.get('fogo'))['texto']
@@ -352,7 +363,7 @@ def main(a=None):
     elif pos[0] == 'larga': out = oficio.larga(E, pid, pos[1] if len(pos) > 1 else falta('diga qual leva largar', 'larga o0001'))['texto']
     elif pos[0] == 'beber': out = beber(E, pid, pos[1], alvo=op.get('alvo'), mid=op.get('maldicao') or op.get('atributo'))['texto']
     elif pos[0] == 'lamina': out = lamina(E, pid, pos[1] if len(pos) > 1 else None, cat=op.get('cat'), dono=op.get('dono'))
-    elif pos[0] == 'oleo': import bancada; out = bancada.passa_oleo(E, pid, pos[1] if len(pos) > 1 else None, pos[2] if len(pos) > 2 else None, cat=op.get('cat'))      # (a bancada inteira)
+    elif pos[0] == 'oleo': import bancada; tp_, ar_, ct_ = bancada.o_oleo(E, pid, pos[1:]); out = bancada.passa_oleo(E, pid, tp_, ar_, cat=op.get('cat', ct_))      # (a bancada inteira)
     elif pos[0] == 'jornal': out = oficio.jornal(E, pid, int(pos[1]), oficio='alquimia')['texto']
     else:
         if len(pos) < 2 or not (pos[1] == 'nada' or pos[1].isdigit()): falta(f'diga o nível da botica, de 0 ({W.BOTICAS[0]}) a {len(W.BOTICAS) - 1} ({W.BOTICAS[-1]}), ou "nada"', 'botica 1 "como foi"')
