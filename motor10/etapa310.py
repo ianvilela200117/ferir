@@ -28,6 +28,8 @@ FRENTES = ('bancada', 'porta')  # os módulos da equipe com `efeitos_entrada(E)`
 FRENTES += ('leva_magia',)       # (a equipe, MAGIA) os feitiços novos na gente e nos escritos (o marco dela: `entrada/magia`)
 FRENTES += ('nome_lamina',)      # (a equipe, nome) só o marco: a compra começa na semana seguinte
 
+FRENTES += ('duelo',)            # (a equipe, duelo) o duelo, o inimigo que volta e a missão da classe: só o marco
+
 
 def das_frentes(E, ap):
     """aplica a entrada de cada frente da equipe, na ordem: `ap(tipo, efeitos, texto, lugar)`. Devolve quantos eventos por frente"""

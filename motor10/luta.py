@@ -71,6 +71,9 @@ ESCADA = True               # A ESCADA DO MEDO (DESENHO 3.6; a única mudança d
                             # Só o banco a desliga (a meta B0: com ela desligada, a luta sem nada novo é a de antes, dado por dado)
 
 
+def _duelo(): import duelo; return duelo      # (a equipe, duelo) O DUELO A PRIMEIRO SANGUE: só a luta marcada (S['duelo']) passa por ele; as outras, dado por dado, são as de sempre
+
+
 class Dados:
     def __init__(s, semente=None): s.r = random.Random(semente) if semente is not None else None
     def d(s, n): return s.r.randint(1, n) if s.r else secrets.randbelow(n) + 1
@@ -540,6 +543,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if hb: bon += habilidade.acerto_pena(S, a)                                                       # (fase 2) o acerto a menos: a declarada, a Riposta, a bigorna
     df = md + (e['def_fixa'] if w.get('area') else defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
     if not w.get('area'): df += _fixo(S, e, 'defesa', w, a)                                           # (fase 1b) a Guarda do escudo (P3: até +8)
+    if e.get('licao'): df += __import__('desafeto').guarda(S, e, w)                                   # (a equipe, duelo) o inimigo que volta sabe se guardar da arma que o feriu
     pn = TE.ABERTO if e['aberto'] >= S['r'] else 0                                                   # (fase 1b) o aberto do atordoado (as penas novas de Defesa no alvo: vale a pior)
     if hb: pn = min(pn, habilidade.abrir(S, a, e)); df += habilidade.defesa_pena(S, a, e)           # (fase 2) o ABRIR da Roda (não soma com o aberto); o preço da Sanha
     df += pn + rei_df + (ux.get('defesa', 0) if ux else 0)
@@ -636,6 +640,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if j['crit'] and esc and inteiro(S, esc['item']) and arma_de(S, e)['maos'] == 1: _gasta_armadura(S, e, esc['nome'], esc['item'], 1)
     pv0 = e['pv']; e['pv'] -= dano; e['agressor'] = a['nome']; exp = e['exposto'] >= S['r']
     if dano > 0: _feriu(a, e)                                                                    # (fase 3) feriram
+    if dano > 0 and S.get('mundo'): __import__('desafeto').tirou(S, a, e, dano, w)               # (a equipe, duelo) a conta do que tirou PV de quem (o medo e a lição de quem escapa)
     diz(S, f"{cab}: {_n(j['total'])} contra {_n(df)}{ponta}{', CRÍTICO' + (' (a couraça não abre)' if tem(e, 'couraça') else '') if j['crit'] else ''}, {_parte(e, parte)}: {dano} ({max(e['pv'], 0)}/{e['pvmax']})" + (' · o aço não passa' if dano == 0 else '') + (' · exposto' if exp and dano else '') + teto_txt)
     q = _devolve(S, a, e, w, dano, pv0) if not tiro and not w.get('area') and a['estado'] == 'pe' else 0      # (fase 1b) o Devolve: o % do dano levado (decisão 2), só em quem golpeia de perto
     if q > 0:
@@ -993,6 +998,7 @@ def _ferro(S, e):
 
 
 def _cai(S, e, dano, manso=False):
+    if S.get('duelo') and _duelo().cai(S, e): return          # (a equipe, duelo) num duelo ninguém morre: quem cai fica caído, firme, e o duelo acaba
     if S.get('lenda') and _ld(e, 'juramento') and _voto(S, e): return      # (fase 5a) o voto que segura (não gasta o salvamento do dia)
     if S.get('unicas') and unica_luta.vai_cair(S, e, dano): return      # (a parte 10) 'eu_cai': a única que o segura
     if _salva(S, e): return
@@ -1071,6 +1077,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     if _jura(f) == 'corpo_pedra' or (_jura(f) == 'ultima_guarda' and _caido_meu(S, f)):     # (fase 3) quem jurou não foge nem se rende pelo dado: o robô guarda a jura (fica acuado)
         f['abalado'] = True; f['acuado'] = True; diz(S, f"    {f['nome']} não arreda: a jura o segura ({que}: {t} contra {cd})"); return
     if S.get('unicas') and not f.get('acuado') and unica_luta.nao_foge(S, f): f['abalado'] = True; f['acuado'] = True; diz(S, f"    {f['nome']} não arreda do pano: fica ACUADO ({que}: {t} contra {cd})"); return      # (a parte 10) o Pendão
+    if S.get('duelo') and _duelo().desiste(S, f, f"{que}: {t} contra {cd}"): return      # (a equipe, duelo) quem quebra num duelo baixa a arma: não corre nem leva golpe pelas costas
     rende = f['pv'] < f['pvmax'] * 0.25 or S['lugar'].get('sem_saida') == f['lado']
     if rende and _raro(f) == 'peito_carvalho' and S['lugar'].get('sem_saida') != f['lado']: rende = False       # (fase 3) o fardo do Peito de Carvalho: quebra fugindo, não se rendendo
     if rende and inimigos(S, f) and all(o.get('bicho') for o in inimigos(S, f)):       # ninguém se rende a um bicho: foge, se tem por onde
@@ -1457,6 +1464,7 @@ def _turno(S, f):
     pagou = False; feitas = 0; resta = len(custos); pula = 0
     for i_, mult in enumerate(custos):
         if f['estado'] != 'pe' or S['fim']: break
+        if S.get('duelo') and S['duelo']['fase'] == 'pergunta': break      # (a equipe, duelo) a pergunta corta o turno no meio
         if pula: pula -= 1; resta -= 1; continue             # (a etapa 310) a ação que a Arte de turno inteiro já gastou (a ação a mais do esforço fica)
         if S.get('artes'): f['_ra'] = max(0, min(base - feitas, resta))
         if S.get('unicas'): f['_uni_ra'] = max(0, min(base - feitas, resta))      # (a parte 10) as ações que restam: a única de turno inteiro espera o turno que a cabe
@@ -1686,6 +1694,7 @@ def _lendas_rodada(S):
 
 def _fim(S):
     if S['fim']: return
+    if S.get('duelo') and _duelo().fim(S): return             # (a equipe, duelo) o fim é o da regra: a metade do PV, a queda, a arma baixada
     a, b = de_pe(S, 'A'), de_pe(S, 'B')
     if not a and not b: S['fim'] = 'ninguém'
     elif not a: S['fim'] = 'B'
@@ -1779,6 +1788,7 @@ def _fecha_rodada(S):
 def passo(S):
     """o turno de UM lutador (abre a rodada se for o caso, e a fecha depois do último)"""
     if _rendem(S): return                                   # (a conferência do Dia 59) a ordem de render-se, antes de qualquer um agir
+    if S.get('duelo') and _duelo().responde(S): return        # (a equipe, duelo) parado à espera do `parar` ou do `seguir`: ninguém age antes da resposta
     if not S['fila']: _abre_rodada(S)
     if (S.get('foge') or S.get('foge_deve')) and __import__('leitura').foge(S): return      # (a equipe, leitura) a ordem `fugir` vale já, antes de qualquer um agir
     f = por_nome(S, S['fila'].pop(0))
@@ -1844,6 +1854,7 @@ def resultado(S):
 
 def resultado_diz(S):
     """o fim da luta numa linha, para a mesa (o resultado() é o mesmo, em registro, para os scripts)"""
+    if S.get('duelo') and (d_ := _duelo().resultado(S)): return d_      # (a equipe, duelo) quem venceu, e por quê
     R = resultado(S); quem = dict(A='a casa fica com o campo', B='o outro lado fica com o campo', impasse='impasse: os dois lados se separam', empate='empate: ninguém fica com o campo').get(R['vencedor'], str(R['vencedor']))
     L = [f"{quem}, em {R['rodadas']} rodada{'s' if R['rodadas'] != 1 else ''}"]
     for k, nome in (('mortos', 'morreram'), ('caidos', 'caíram'), ('fugiram', 'fugiram'), ('sairam', 'saíram da luta'), ('presos', 'renderam-se')):
@@ -1876,6 +1887,8 @@ def situacao(S):
     lugar = [x for x in ([f"corredor de {lg['largura']}" if lg.get('largura') else ''] + [f"{lado.get(lg[k], lg[k])} {txt}" for k, txt in (('alto', 'no alto'), ('cobertura', 'com cobertura'), ('sem_saida', 'sem saída')) if lg.get(k)]) if x]
     lugar += [f'{k}: {v}' for k, v in lg.items() if k not in ('largura', 'alto', 'cobertura', 'sem_saida')]
     L = [f"RODADA {S['r']} · " + ' · '.join(S['tempo'] or ['tempo limpo']) + (f" · lugar: {', '.join(lugar)}" if lugar else '')]
+    if S.get('duelo'): L.append(_duelo().quadro(S))            # (a equipe, duelo) o que acaba este duelo, ou a pergunta que o parou
+    if S.get('desafeto'): L.append(__import__('desafeto').quadro(S))      # (a equipe, duelo) quem voltou para cobrar
     for lado, nome in (('A', 'A CASA'), ('B', 'O OUTRO LADO')):
         L.append(nome + ':')
         for f in S['L']:
@@ -2048,6 +2061,7 @@ def ordem(S, txt):
     f = acha(quem, meus)
     if not f: sys.exit(f'não há "{quem}" de pé do seu lado. De pé: {", ".join(x["nome"] for x in meus)}')
     habilidade.novas.comanda(S, f)                          # (a equipe, novas) a primeira ordem a quem ele ainda não comandava: os gestos da arma entram
+    if S.get('duelo') and _duelo().ordem(S, f, pal): return   # (a equipe, duelo) `parar` e `seguir`: a resposta a quem não segura a mão
     if f.get('unicas') and pal[0] != 'fazer':                # (a parte 10) `sem PALAVRA`, `com PALAVRA`, `deixa ir`: a única que dispara sozinha se cala, ou volta
         resto = unica_luta.desarma(S, f, resto); pal = resto.split()
         if not pal: return

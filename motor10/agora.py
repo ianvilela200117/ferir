@@ -278,6 +278,7 @@ def cabeca(S, f, os_):
 def linhas(S):
     """as ORDENS DE AGORA de cada um que o jogador comanda, uma linha por coisa: primeiro o que pode, depois o que não pode e por quê, e o que vale sozinho"""
     out = []
+    if S.get('duelo') and (q_ := __import__('duelo').agora(S)): return q_      # (a equipe, duelo) o duelo parado só tem duas ordens: `parar` e `seguir`
     for f in S['L']:
         if f['lado'] != 'A' or not f.get('controla') or f['estado'] != 'pe' or S.get('fim'): continue
         os_ = opcoes(S, f); HB = _hb(); w = _lt().arma_de(S, f); soz = [k for k in (f.get('hab') or {}) if k in SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []

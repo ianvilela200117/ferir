@@ -125,6 +125,7 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
            'classe',        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")
            'fio', 'laco']   # a etapa do peso: o fio do personagem (a camada aberta, a investigação, o que o passo do inimigo faz) · os laços com peso (o presente, a paga, a corte, o pedido, a festa, quem vai embora, a traição)
+EVENTOS += ['duelo']        # (a equipe, duelo) o desafio do personagem, o duelo a que ele faltou, o que o duelo pagou
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
@@ -142,6 +143,7 @@ MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_m
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
 MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
 MODULOS += ['nome_lamina']      # (a equipe, nome) o nome na lâmina: a peça dele que ganha dono e faz feito, o boato de glória, o título que vale, o orgulho da obra
+MODULOS += ['duelo', 'desafeto', 'caminho']      # (a equipe, duelo) o desafio que chega e o duelo marcado; o inimigo que volta; a missão da classe
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------

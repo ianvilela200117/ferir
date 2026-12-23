@@ -107,6 +107,7 @@ def anda(E, pid):
     while v['feitos'] < v['longe']:
         com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
         import unica_oficio; enc = unica_oficio.encontra(E, pid, v, _encontro(E, pid, v), L)      # (a parte 10) o que foi visto e se contorna, o bando que já recebeu, a promessa
+        enc = __import__('desafeto').no_caminho(E, pid, v, enc, L)      # (a equipe, duelo) quem o espera na estrada toma o lugar do encontro
         enc = __import__('catalogo').calado(E, pid, enc, L)      # (a equipe, catálogo) o Passo Manso do Mestre
         k, pq = ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} anda {estado.em(E, v['estrada'])}", com=com, uso='estrada')
         v = minha(E, pid) if isinstance((_p(E, pid).get('marca') or {}).get('viagem'), dict) else v
@@ -155,6 +156,7 @@ def _e(E, ids):
 
 
 def _diz_enc(E, enc):
+    if enc.get('desafeto'): return __import__('desafeto').encontro_diz(E, enc)      # (a equipe, duelo)
     if enc['tipo'] == 'bando': return f"{enc['n']} salteadores fecham o caminho e pedem {enc['taxa']} de prata" + (__import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else '')      # (a equipe, nome)
     e = estado.especie(enc['especie']); nm = e['nome'] if enc['n'] == 1 else e.get('plural') or e['nome'] + 's'
     return f"aparece{'m' if enc['n'] > 1 else ''} {enc['n']} {nm}" + (' (viram vocês primeiro)' if enc['viu'] == 'eles' else ' (vocês viram primeiro)')
@@ -172,6 +174,7 @@ def le(E, pid): return _le(E, pid) + __import__('ceu').no_encontro(E, pid)      
 def _le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
+    if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
@@ -183,6 +186,7 @@ def _le(E, pid):
 def pagar(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}; p = _p(E, pid)
     if v['fase'] != 'encontro' or enc.get('tipo') != 'bando': sys.exit('não há pedágio a pagar')
+    if enc.get('desafeto'): sys.exit(f"{E['gente'][enc['desafeto']]['nome']} não quer prata: quer {p['nome']}. `viagem.py atacar` ou `viagem.py fugir`")      # (a equipe, duelo)
     if p['moedas'] < enc['taxa']: sys.exit(f"{p['nome']} tem {p['moedas']} de prata; o bando pede {enc['taxa']}")
     v.update(fase='anda', encontro=None); import unica_oficio
     _marca(E, pid, v, f"{p['nome']} paga {enc['taxa']} de prata aos salteadores {estado.em(E, v['estrada'])}", mais=[['pessoa', pid, 'moedas', 'soma', -enc['taxa']], ['estoque', v['estrada'], 'prata', 'soma', enc['taxa']]] + unica_oficio.pagou(E, pid, v['estrada']))
@@ -235,6 +239,7 @@ def _luta_abre(E, pid, ini, surp):
                   veste=dict(arma=[rs.choice(['espada', 'lança', 'machado', 'adaga']), T.CATS[cat]], armadura=['couro', T.CATS[0]])) for i in range(enc['n'])]
         for b in B:
             if b['molde'] == 'arqueiro': b['veste']['arma'] = ['arco', T.CATS[0]]; b['linha'] = 'trás'
+        if enc.get('desafeto'): B = __import__('desafeto').lado_b(E, enc)      # (a equipe, duelo) ele, e os homens que trouxe
         if enc.get('peca'): __import__('nome_lamina').arma_bando(E, enc, B)      # (a equipe, nome) um deles luta com ela
     else:
         B = bichos.bando(enc['especie'], rs, n=enc['n'])
@@ -246,6 +251,7 @@ def _luta_abre(E, pid, ini, surp):
     json.dump(dict(inicio=ini, lugar={}, surpresa=surp, tempo=['escuro'] if enc.get('escuro') else [], luz=not enc.get('escuro'), ermo=enc.get('ermo'), A=A, B=B),
               open(base + '_cenario.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     quadro = ato.luta_nova(E, base + '_cenario.json', base + '_luta.json')
+    if enc.get('desafeto'): quadro = __import__('desafeto').abre(E, enc, base + '_luta.json')      # (a equipe, duelo) a cicatriz, o medo, a lição
     v.update(fase='luta', luta=estado.arq_guarda(base + '_luta.json'), encontro=enc)
     _marca(E, pid, v, f"{_p(E, pid)['nome']} luta {estado.em(E, v['estrada'])} contra {_diz_enc(E, enc).split(' fecham')[0].split(' (')[0]}")
     return f"A LUTA ABRE (começa {ini}" + (', vocês surpreendidos' if surp == 'A' else ', eles surpreendidos' if surp == 'B' else '') + f").\n{quadro}\nSiga com `viagem.py luta \"{_p(E, pid)['nome']}: atacar\"`." + unica_oficio.aviso(E, pid)
@@ -269,6 +275,7 @@ def acerta(E, pid):
     bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(1 for f in bs if f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')))
     ficaram = [f['id'] for f in S['L'] if f['lado'] == 'A' and f.get('id') in E['gente'] and f['estado'] in ('pe', 'caido') and E['gente'][f['id']]['estado'] == 'vivo'] if campo else []
     ef = []; L = []; est = v['estrada']; l = E['lugares'][est]
+    if enc.get('desafeto'): ef, L, mortos = __import__('desafeto').contas(E, pid, v, enc, S, campo, ficaram, mortos)      # (a equipe, duelo) ele não é da conta do bando
     if enc['tipo'] == 'bando':
         antes = max(1, l.get('bando', 0)); saem = min(mortos, l.get('bando', 0))
         if saem: ef.append(['lugar', est, 'bando', 'soma', -saem]); L.append(f"{saem} salteador(es) morreram: saem do bando da estrada.")
@@ -308,6 +315,7 @@ def acerta(E, pid):
     todos = _todos(E, pid, v)
     estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', v2]] + ([['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] if v2 is None else []),
                   onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}" + (': o campo é de quem viaja' if campo else ''))
+    if enc.get('desafeto'): L += __import__('desafeto').decide(E, pid, enc)      # (a equipe, duelo) quem caiu na mão dele: a caixa pergunta
     return '\n'.join(L + (['`viagem.py segue` continua o caminho.'] if v2 else []))
 
 

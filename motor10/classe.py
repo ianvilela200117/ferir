@@ -758,6 +758,7 @@ def da_luta(E, S):
     ofs = dict(_m(p).get('ofertas') or {}); mudou = False
     for k, o in list(ofs.items()):
         if o.get('prova') != 'declarada': continue
+        if S.get('duelo') and __import__('duelo').pela_regra(S): continue      # (a equipe, duelo) o duelo não é a luta da prova: nem a passa, nem fecha a classe
         fk = ficha_de(E, k); pr = TC.PROVAS[fk['feito'][1]]
         cond = dur >= pr.get('dureza', 0) and (not pr.get('quarto') or f['pv'] < f['pvmax'] * 0.25) and (not pr.get('arma') or _arma_da_luta(S, f) == pr['arma'])
         if venceu and cond: o = dict(o, prova='passou'); L.append(f"A PROVA DE {fk['nome'].upper()} PASSOU")
