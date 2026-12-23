@@ -404,9 +404,10 @@ def _derruba(esp, n): o = estado.especie(esp)['artigo']; return f'{o} derruba' i
 def aviso(E, pid, esp, ms=None):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece. A quem leva alguma coisa, a hora de sair"""
     if (ms or {}).get('leva'): return P.LEVA_AVISO if not _veio(E, ms) else f"{_nm(E, ms['de'])} está aqui hoje: entregue antes que se vá."
-    a, b = estado.especie(esp)['bando'][:2]; c, m, _ = _contra(E, pid, esp, a); p = _p(E, pid); so = so_faz(p); fim = f"{'O' if estado.especie(esp)['artigo'] == 'o' else 'A'} que foge não conta: se vai {'ferido' if estado.especie(esp)['artigo'] == 'o' else 'ferida'}, `caca.py sangue` segue o rastro na hora, sem gastar bloco. No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(p)}`, costuma sair-se melhor."
-    if b <= a: return f"Descansado, {briga(esp, c, m, so=so)}. {fim}"
-    _, m2, u = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m, so=so)}; contra {b}, derruba ao menos {'um' if estado.especie(esp)['artigo'] == 'o' else 'uma'} em {cem(u)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
+    a, b = estado.especie(esp)['bando'][:2]; c, m, _ = _contra(E, pid, esp, a); p = _p(E, pid); o = ordem_simples(p); ele = estado.especie(esp)['artigo'] == 'o'; diz = f"Descansado, {briga(esp, c, m, so=so_faz(p))}"
+    if b > a: _, m2, u = _contra(E, pid, esp, b); diz += f"; contra {b}, derruba ao menos {'um' if ele else 'uma'} em {cem(u)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`"
+    if o != 'atacar': diz += f". A ordem é `caca.py luta \"{p['nome']}: {o}\"`, em cada luta: sem ela, você bate com a mão"
+    return f"{diz}. {'O' if ele else 'A'} que foge não conta: se vai {'ferido' if ele else 'ferida'}, `caca.py sangue` segue o rastro na hora, sem gastar bloco. No escuro é pior; quem usa as habilidades, e não só `{o}`, costuma sair-se melhor."
 
 
 def _ha_fera(E, er, esp, n):
