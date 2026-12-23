@@ -10,8 +10,9 @@ O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`, seção 12. Os números: `tab
 NN.1 **O céu do dia.** Chove, venta, a neblina desce, e isso pesa na luta a céu aberto, dos dois lados. A primeira linha da MESA diz o céu de agora e o que vem ("céu: chuva, para à tarde e
 deixa lama"). A linha de baixo diz o que ele muda para o PERSONAGEM, com os números dele, e só aparece se muda alguma coisa: quem só bate de perto, ou só trabalha na forja, quase nunca a lê.
 A última linha de cada comando e a chegada de uma viagem também dizem o céu.
-**A promessa não mente:** o céu sai da semente do mundo, da terra, do dia e da estação, e é o mesmo para quem espera e para quem vai. Ir agora ou esperar é escolha dele
-(quando o céu é contra ele, a linha traz o comando inteiro: `ato.py esperar 2`).
+**A promessa não mente:** o céu sai da semente do mundo, da terra, do dia e da estação, e é o mesmo para quem espera e para quem vai. Na estrada entre duas terras, a linha diz as duas coisas: o que
+vem para quem para ali, e o que vem "seguindo viagem". Ir agora ou esperar é escolha dele: quando o céu é contra ele, a linha traz o comando inteiro (`ato.py esperar 2`), e só se o bloco de lá é
+mesmo melhor do que este. O escuro entra nessa conta (−8 no tiro, mais do que qualquer céu): a chuva que só para de noite manda "esperar passar e clarear".
 
 NN.2 **O que cada céu faz.** São os tempos do 3.9, com os números de sempre: o céu só escolhe qual vale.
 
@@ -33,7 +34,8 @@ duas delas não é o mesmo. O nome da cidade puxa: na terra de uma cidade "da N�
 neblina pesa uma vez e meia no sorteio.
 
 NN.4 **Onde vale.** Na luta a céu aberto: a praça, a estrada, o ermo, a caçada. Não há céu na masmorra nem na gruta. **A luta debaixo de teto (a taverna, a casa, o templo) leva
-`"teto": true` no cenário:** é o Mestre quem diz. Na caçada e na estrada vale o céu do bloco em que o bicho apareceu, como o escuro, e a tela do encontro o diz. O `"tempo"` que o Mestre escreve
+`"teto": true` no cenário:** é o Mestre quem diz. Na caçada e na estrada vale o céu do bloco em que o bicho apareceu, como o escuro: a tela do encontro o diz, e a primeira linha da MESA também, se
+o de agora já é outro ("céu: limpo; na luta deste encontro: vento forte"). O `"tempo"` que o Mestre escreve
 à mão no cenário manda no do céu e vale a luta inteira (`"tempo": ["limpo"]` tira o céu). Fora da luta o céu é cena: não muda o passo da viagem, o rastro, a coleta nem a obra.
 
 NN.5 **O freio, medido** (quem nasce, contra o guarda, 800 lutas por casa). Em pontos de vitória: chuva −8 a −15 em quem atira ou mira feitiço; vento −4 a −7; neblina −2 a −14; lama −2 a +6;
@@ -71,10 +73,13 @@ NN.7 **O dado** é o da praga: 2d20, metade dos dados do atributo e a Conjuraç�
 | o noviço do templo | 98% | 92% | 82% | 68% | 42% |
 
 NN.8 **O freio do improviso.** Um por bloco e três por dia, de quem faz e de quem recebe (o que é da cena, feito por um companheiro, conta no dia do personagem). Um ganho de pé por vez. Vale no
-bloco em que foi feito e no seguinte, **num teste só**, e some. A soma entra no teto de +8 de sempre, junto do que já ajuda aquele teste. Não treina atributo nem tradição. Não se faz com a luta aberta.
+bloco em que foi feito e no seguinte, **num teste só**, e some. **O teto é +8,** com tudo o que já ajuda aquele teste: a habilidade, a árvore, o povo, a única, a sola virada, o truque de casa (o atributo e
+a mão não contam). A conta já diz o número certo ("+3, e não +6: ele já leva +5 nele"), e, onde ele não daria nada, o comando recusa antes do dado: o pequenino que anda escondido (+8) não precisa do ar.
+Não treina atributo nem tradição. Não se faz com a luta aberta.
 
-NN.9 **Onde o ganho entra,** e em mais lugar nenhum: no `teste.py`; no pedido da `fala.py` (no preço, não); na fuga da estrada e do bicho; em andar escondido, escutar à porta, procurar (vale a procura
-inteira), abrir com a gazua, desarmar e arrombar; e na abertura da próxima luta. O estorvo do escuro deixa procurar, abrir e desarmar sem luz na masmorra; o frio, a fumaça e o barulho são do Mestre:
+NN.9 **Onde o ganho entra,** e em mais lugar nenhum: no `teste.py` (no teste de preço, de obra, de cura ou de estudo, não: ele fica de pé, e o comando o diz); no pedido da `fala.py` (no preço, não); na
+fuga da estrada e do bicho; em andar escondido, escutar à porta, procurar (vale a procura inteira da sala; o rastro da caçada e a coleta, não: dão matéria), abrir com a gazua, desarmar e arrombar; e na
+abertura da próxima luta. O estorvo do escuro deixa procurar, abrir e desarmar sem luz na masmorra; o frio, a fumaça e o barulho são do Mestre:
 ele não cobra pena nem teste por isso. **O comando recusa antes do dado,** e nada se gasta: prata, matéria, peça, comida, cura, preço, obra, estudo e cópia.
 
 NN.10 **O comando** (do personagem, ou `quem=ID`):
@@ -99,7 +104,7 @@ contra 35: passa 59%`. E o dado: `34 contra 35: FALHA. não ganha.` A magia ajud
 
 **Quem não sabe nada.** Tomé, filho de caçador, pede o mesmo e lê: `Tomé não tem magia com que improvisar: quem sabe um truque que seja já mexe na coisa dele. Um truque se aprende em 3 blocos leves, com quem o sabe, que cobra a hora dele.
 Aqui: Bilita sabe conservar (magia_mundo.py estudar conservar com=bilita)`. Ele paga 9 de prata, estuda 3 blocos, e na manhã seguinte já mexe na planta: `improviso planta miúdo achar "o capim pisado se levanta e mostra o
-rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contra 19: PASSA`, e a procura do rastro leva +4.
+rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contra 19: PASSA`, e o teste que o Mestre lhe pede (`teste.py "procurar o rastro do ladrão" Percepção contra=26`) leva +4. O rastro da caçada (`caca.py`) não o leva.
 
 NN.12 **O que é do Mestre.**
 - **A verdade** é uma frase, e é verdadeira: o que a coisa viu ou sente ali (a água do poço viu quem bebeu; o osso sabe como morreu). Se não há o que saber, é isso que ele diz. O pedido fica na

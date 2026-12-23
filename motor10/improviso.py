@@ -98,6 +98,14 @@ def _retro(E, p): m = (p.get('marca') or {}).get('retrochoque'); return isinstan
 def ve(E, pid): return (de_pe(E, E['gente'][pid]) or {}).get('para') == 'escuro'      # (masmorra._ve) o estorvo do escuro: ele enxerga (procura, abre com a gazua, desarma); a luz do grupo é outra coisa
 
 
+def _recusa(frase):
+    """(o motivo, a palavra) do que o improviso não faz nesta frase, ou (None, None)"""
+    for motivo, ps in K.RECUSA:
+        v = next((x for x in ps if re.search(r'\b' + re.escape(x.rstrip('.')) + (r'\b' if x.endswith('.') else ''), _sa(frase))), None)
+        if v: return motivo, v.strip(' .')
+    return None, None
+
+
 def _escuro(E, pid): return ((E['relogio']['bloco'] in M.ESCUROS) or ((E['relogio']['bloco'] + 1) % M.BLOCOS_DIA in M.ESCUROS) or (E['lugares'].get(estado.onde(E, pid)) or {}).get('tipo') == 'sala')
 
 
@@ -120,11 +128,15 @@ def _pedido(E, pid, pos, op):
     if c not in cs: sys.exit(f"{nm} não mexe em {c} (é {DA[next(t for t, x in K.COISAS.items() if c in x)]}): mexe em {_diz_coisas(cs)}")
     tam = _acha(pos[1], K.TAMANHOS) or sys.exit(f'o tamanho é {", ".join(K.TAMANHOS)} (veio "{pos[1]}")'); N = K.TAMANHOS[tam]; t, truque, so = cs[c]
     if so and tam != 'miúdo': sys.exit(f"com o truque ({T.nome_feitico(truque)}) {nm} só faz o miúdo com {K.COISA_DIZ[c]}: o {tam} pede saber um feitiço de grau 1 {DA[next(t_ for t_, x in K.COISAS.items() if c in x)]}")
-    # PARA quê, e a frase
-    resto = [x for x in pos[2:] if x.strip()]; conhece = [*K.TESTES, *K.ESTORVOS, *K.CAMPOS, 'fato']; ip = next((i for i, x in enumerate(resto) if _acha(x, conhece)), None); para = _acha(resto.pop(ip), conhece) if ip is not None else None
+    # PARA quê, e a frase (entre aspas: a que tem espaço; sem elas, tudo o que vem depois do PARA)
+    resto = [x for x in pos[2:] if x.strip()]; conhece = [*K.TESTES, *K.ESTORVOS, *K.CAMPOS, 'fato']; dita = next((x for x in resto if ' ' in x.strip()), None); sabe = lambda x: _acha(K.PARA_OUTRO.get(_sa(x), x), conhece)
     ruim = next((x for x in resto if _sa(x) in K.PARA_RECUSA), None)
     if ruim: sys.exit(f"{K.RECUSA[K.PARA_RECUSA[_sa(ruim)]][0]}. O improviso serve para: {', '.join(conhece)}")
-    frase = ' '.join(next(([x] for x in resto if ' ' in x.strip()), resto)).strip(' .')
+    soltas = [x for x in resto if x is not dita]
+    if soltas and _sa(soltas[0]) == 'para': soltas = soltas[1:]
+    para = sabe(soltas[0]) if soltas else None; soltas = soltas[1:] if para else soltas
+    if dita and soltas: sys.exit(f'não sei para que é "{soltas[0]}"' + (f', depois de "{para}"' if para else '') + f': o improviso serve para um destes: {", ".join(conhece)}. Assim: {como}')
+    frase = (dita or ' '.join(soltas)).strip(' .')
     if not frase: sys.exit(f'diga o que {nm} faz, entre aspas: {como}')
     if tam == 'grande':
         para = para or 'fato'
@@ -140,16 +152,15 @@ def _pedido(E, pid, pos, op):
         import ceu; lid = estado.onde(E, pid); ag = estado.agora(E); qs = [ceu.nome(E, lid, x, pid) for x in (ag, ag + 1)]
         if not qs[0]: sys.exit('aqui não há céu a limpar (é debaixo da terra)')
         if all(q == 'limpo' for q in qs): sys.exit('o céu já está limpo, neste bloco e no próximo')
-    if para != 'fato':                                      # a verdade não cria nada: pergunta-se o que se quiser
-        for motivo, ps in K.RECUSA:
-            v = next((x for x in ps if re.search(r'\b' + re.escape(x.rstrip('.')) + (r'\b' if x.endswith('.') else ''), _sa(frase))), None)
-            if v: sys.exit(f'{motivo}. (Pegou pela palavra "{v.strip(" .")}": se não é isso que ele quer ganhar, diga de outro jeito.)')
+    motivo, v = _recusa(frase) if para != 'fato' else (None, None)      # a verdade não cria nada: pergunta-se o que se quiser
+    if v: sys.exit(f'{motivo}. (Pegou pela palavra "{v}": se não é isso que ele quer ganhar, diga de outro jeito.)')
     # quem recebe, e contra quem
     em = op.get('em') or pid
     if em != pid:
         if tam == 'miúdo': sys.exit(f"o miúdo é só de quem o faz (o que cabe na mão): em outra pessoa, do médio para cima")
         if para in K.CAMPOS or para == 'fato' or para in K.ESTORVOS: sys.exit(f'`em=` é para o teste de outra pessoa: a verdade, o estorvo e a luta são da cena')
         em = MM._junto(E, pid, em)
+    if para in K.TESTES and not _vale_ai(E, em, para, N['soma']): sys.exit(f"{E['gente'][em]['nome']} já leva {_mais(_ja(E, E['gente'][em], para))} {K.TESTE_DIZ[para]}, e o teto do que se soma num teste é +{K.TETO}: o improviso não daria nada")
     alvo = op.get('contra'); contra = contra_de(cs, c, tam)
     if alvo:
         if para != 'fato': sys.exit('`contra=` é para a verdade que alguém esconde (o grande, `fato`)')
@@ -169,7 +180,9 @@ def _pedido(E, pid, pos, op):
 def _ganho(E, s, t=None):
     """o que o pedido dá, em palavras: uma frase só, a mesma antes e depois do dado"""
     q = E['gente'][s['em']]['nome']; ate = f"até o fim {FIM[((estado.agora(E) if t is None else t) + K.VALE) % M.BLOCOS_DIA]}"
-    if s['para'] in K.TESTES: return f"+{s['soma']} {K.TESTE_DIZ[s['para']]} de {q}, uma vez, {ate}"
+    if s['para'] in K.TESTES:
+        v = _vale_ai(E, s['em'], s['para'], s['soma'])
+        return f"+{v} {K.TESTE_DIZ[s['para']]} de {q}, uma vez, {ate}" + (f" (e não +{s['soma']}: ele já leva {_mais(_ja(E, E['gente'][s['em']], s['para']))} nele, e o teto é +{K.TETO})" if v < s['soma'] else f' (o teto é +{K.TETO}, com o que já ajuda nele)' if s['para'] in ('teste', 'fala') else '')
     if s['para'] in K.ESTORVOS: return f"{'a' if s['para'] == 'fumaça' else 'o'} {s['para']} não pesa em {q} {ate}" + (', fora da luta (na masmorra, procura, abre com a gazua e desarma sem luz)' if s['para'] == 'escuro' else '') + ': o Mestre não cobra pena nem teste por isso'
     if s['para'] == 'fato': return f"UMA VERDADE sobre o que {q} perguntou"
     return f"a próxima luta de {q} começa {K.CAMPO_DIZ[s['para']]}, se vier {ate}"
@@ -268,11 +281,30 @@ def ajuda(E, pid):
 
 
 # ---------- ONDE O GANHO ENTRA (uma vez, e some) ----------
-def _somas(E, p, que, ja=0):
-    """[(o nome para a mesa, quanto)]: o improviso de pé para este teste, dentro do teto com o que já se soma (`ja`), e o retrochoque. [] para quem não tem nada: o teste sai igual"""
+def _ja(E, p, que, pedra=None):
+    """o que já ajuda a pessoa neste teste e conta no teto de +8, além do atributo, da mão e da pena do corpo: no do ladino, a árvore, o povo, a única, o vício e a magia de casa (as parcelas do
+    manha._a_mais); na fuga, a sola virada, o pé que cresceu e o povo (as do caca.fugir e do viagem.fugir). No `teste.py` e no pedido, quem chama é que sabe (o `ja` do _somas)"""
+    if que == 'fuga':
+        import unica_gente as UG, dons, povos, tabelas_dons as TD
+        m = UG._u(p, 'sola'); return (m['n'] if m and UG._dia(E) <= m['ate_dia'] else 0) + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povos.mod(p, 'fuga')
+    if que in ('teste', 'fala'): return 0
+    import manha, arvore, magia_cena, masmorra
+    if pedra is None:                                       # (antes do teste) na sala de pedra, o achar do anão já conta o que a pedra lhe dá
+        k = next((k for k, q in E['gente'].items() if q is p), None); sid = estado.onde(E, k) if k else None
+        pedra = que == 'achar' and (E['lugares'].get(sid) or {}).get('tipo') == 'sala' and masmorra.na_pedra(E, sid)
+    return arvore.mod(p, 'manha') + manha._povo(p, que, pedra) + manha._unica(E, p, que) + manha._gato(p, que) + (magia_cena.acha(E, p) if que == 'achar' else 0)
+
+
+def _cabe(soma, ja): return min(soma, max(0, K.TETO - max(0, ja)))      # o que ainda cabe no teto
+def _vale_ai(E, pid, que, soma): return _cabe(soma, _ja(E, E['gente'][pid], que))      # quanto o ganho soma de verdade: é o número que vai à mesa
+
+
+def _somas(E, p, que, ja=0, pedra=None):
+    """[(o nome para a mesa, quanto)]: o improviso de pé para este teste, dentro do teto com o que já se soma (o _ja, e o `ja` de quem chama), e o retrochoque. [] para quem não tem nada: o
+    teste sai igual"""
     m = de_pe(E, p); L = []
     if m and m.get('para') == que:
-        v = min(int(m.get('soma') or 0), max(0, K.TETO - max(0, ja)))
+        v = _cabe(int(m.get('soma') or 0), ja + _ja(E, p, que, pedra))
         if v > 0: L.append((f"{K.COISA_DIZ.get(m.get('coisa'), 'o improviso')}, de improviso,", v))
     if _retro(E, p): L.append(('o retrochoque', K.RETRO['pena']))
     return L
@@ -291,18 +323,28 @@ def usou(E, pid, L, r=None, teste=None):
 
 def no_teste(E, op, oculto=False, o_que=''):
     """(teste.py, a linha de comando) o improviso preparado e o retrochoque entram em op['mais']; o teste oculto do Mestre não os vê. O que foi preparado para um teste certo (andar escondido,
-    escutar, a fala...) entra também aqui, se o nome do teste diz que é ele. Devolve o que entrou, para o `usou`"""
+    escutar, a fala...) entra também aqui, se o nome do teste diz que é ele. O que ficou para "o próximo teste" (ou para a fala) não entra no de prata, de preço, de obra, de cura nem de estudo,
+    que o improviso não faz: fica de pé, e o comando diz por quê. Devolve o que entrou, para o `usou`"""
     p = E['gente'].get(op.get('quem') or estado.eu(E))
     if oculto or not isinstance(p, dict) or not re.fullmatch(r'[+-]?\d+', str(op.get('mais', 0))): return []
-    pr = (de_pe(E, p) or {}).get('para'); L = _somas(E, p, pr if any(x in _sa(o_que) for x in K.TESTE_PALAVRA.get(pr, ())) else 'teste', int(op.get('mais', 0)))
+    pr = (de_pe(E, p) or {}).get('para'); que = pr if any(x in _sa(o_que) for x in K.TESTE_PALAVRA.get(pr, ())) else 'teste'; motivo, _ = _recusa(o_que)
+    if motivo and que == pr and pr in ('teste', 'fala'): print(f'(o improviso de pé não entra neste teste: {motivo})'); que = None
+    L = _somas_mestre(E, p, que, int(op.get('mais', 0)))
     if L: op['mais'] = str(int(op.get('mais', 0)) + sum(v for _, v in L))
     return L
 
 
-def no_ladino(E, pid, teste, o_que=None):
-    """(manha._soma, manha.testa) o mesmo, no teste do ladino que se pediu. O que o corpo faz sozinho (notar a emboscada, ver de passagem) não o gasta: o jogador não o pediu"""
+def _somas_mestre(E, p, que, mais):
+    """(teste.py) o teste é do Mestre: o que já ajuda é o `mais=` dele, e mais nada (o povo, a árvore e a única só entram ali se ele os puser)"""
+    m = de_pe(E, p); v = _cabe(int(m.get('soma') or 0), mais) if m and que and m.get('para') == que else 0
+    return ([(f"{K.COISA_DIZ.get(m.get('coisa'), 'o improviso')}, de improviso,", v)] if v > 0 else []) + ([('o retrochoque', K.RETRO['pena'])] if _retro(E, p) else [])
+
+
+def no_ladino(E, pid, teste, o_que=None, pedra=False, mais=0):
+    """(manha._soma, manha.testa) o mesmo, no teste do ladino que se pediu (`mais`: o que quem chama já dá; o que ele tira, a armadura e a luz, não abre espaço no teto). O que o corpo faz
+    sozinho (notar a emboscada, ver de passagem) não o gasta: o jogador não o pediu"""
     if teste not in K.TESTES or str(o_que or '').startswith('ver de passagem'): return []
-    p = E['gente'][pid]; return _somas(E, p, teste, __import__('unica_gente').manha(E, p, teste) if p.get('marca', {}).get('improviso') else 0)
+    return _somas(E, E['gente'][pid], teste, max(0, mais), pedra)
 
 
 def procurou(E, pid):
