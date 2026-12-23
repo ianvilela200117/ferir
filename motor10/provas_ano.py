@@ -208,8 +208,8 @@ def provas(n=20, nr=5):
         rb = robos(nr)
         out.append(('ROBÔS', f"o parado abaixo da mediana dos novatos no dia 60: {sum(rb['parado'])} de {nr}; o afoito morre em 30 dias: {sum(rb['afoito'])} de {nr} (a faixa: 80% ou mais); "
                     f"o mudo perde por calar (a opinião cai, o rival fica com o cliente): {sum(rb['mudo'])} de {nr}; a caixa nunca passou de 7 nem deixou pedido vencido: {sn(rb['caixa_ok'])}; "
-                    f"a MESA e o RETOMAR do dia 90: até {max(rb['tam']) / 1000:.1f} KB (a faixa: 22)",
-                    all(rb['parado']) and sum(rb['afoito']) >= 0.8 * nr and sum(rb['mudo']) >= 0.6 * nr and rb['caixa_ok'] and max(rb['tam']) <= 22000))
+                    f"a MESA e o RETOMAR do dia 90: até {max(rb['tam']) / 1000:.1f} KB (a faixa: 24)",      # (a junção do Dia 310) eram 22: a bancada, a porta, o quadro, o céu e as poções puseram uns 3 KB; a mesa foi enxugada antes de o teto subir
+                    all(rb['parado']) and sum(rb['afoito']) >= 0.8 * nr and sum(rb['mudo']) >= 0.6 * nr and rb['caixa_ok'] and max(rb['tam']) <= 24000))
         try: import provas_peso                             # (a etapa do peso) o PS7: o morador robô, um ano com o peso (o perigo que chega)
         except ModuleNotFoundError: provas_peso = None
         if provas_peso:
