@@ -180,7 +180,8 @@ def so1(n):
         X = [recua_com(tras, i) for i in range(12)]; viva = [x for x in X if x[1]['estado'] == 'pe']; R[f'com {tras} atrás, quem recebe a ordem de recuar sai da frente ({sum(x[1]["x"] < 0 for x in viva)} de {len(viva)} que viveram)'] = len(viva) >= 8 and all(x[1]['x'] < 0 for x in viva)
     X = [recua_com('arco', i, ordem='grupo', frente='arco') for i in range(12)]; R['dois que atiram, um atrás do outro, não ficam a trocar de lugar'] = not any(l.strip().startswith(('Eu troca de lugar', 'Amigo troca de lugar')) for S, _, _ in X for l in S['log'])
     for mexe, diz in ((dict(chao=True, atordoado=3), 'está no chão'), (dict(fol=0), 'está sem fôlego')):
-        S, eu, am = recua_com('espada', 1); eu['x'], am['x'] = 0, -1; am.update(mexe); q = sombra.diz_boca(S); R[f'tapado por quem {diz}: a tela diz'] = any(f'Eu não consegue recuar: Amigo, atrás, {diz} e tapa a escada' in l for l in q) and not luta._livre(S, eu, -1, False)
+        S, eu, am = recua_com('espada', 1); eu['x'], am['x'] = 0, -1; am.update(mexe); q = sombra.diz_boca(S); S['lugar']['largura'] = 2; q2 = sombra.diz_boca(S)
+        R[f'tapado por quem {diz}: a tela diz (e na escada de dois, com lugar ao lado, não)'] = any(f'Eu não consegue recuar: Amigo, atrás, {diz} e tapa a escada' in l for l in q) and not any('não consegue recuar' in l for l in q2)
     # nem com a habilidade dele: cada única do jogo na mão de quem segura; as que mudam de casa, segurando ninguém usa, e solto, usa (o controle)
     import unica, unica_luta, tabelas_unicas as U
     todas = sorted(unica_luta.FEITIO); tira = lambda k, g: k in TS.BOCA_TIRA_DITAS or any(unica.luta_n({'unicas': {k: dict(g=g)}}, k).get(c) for c in TS.BOCA_TIRA)      # (o degrau diz se ela já anda: o Capim Alto só recua na Plena)
@@ -652,6 +653,17 @@ def so11(n):
             _macaco(E, pid, _na_vila, G, 30, B, r2, acorda)
     R[f'na cripta, {A["fez"]} atos e {A["recusou"]} recusas com frase, e nada quebra'] = not r1 and A['fez'] > 4 * k
     R[f'na vila, {B["fez"]} atos e {B["recusou"]} recusas com frase, e nada quebra'] = not r2 and B['fez'] > 4 * k
+    # quem vagueia e o ninho cheio (o macaco achou: a capela ficava com mais ratazana do que cabe, e o save saía quebrado)
+    def chega(ha, esp, q, barulho=False):
+        E = PMA.vila(1); E['lugares']['cripta_2'].update(bichos={}, armadilhas=[]); E['lugares']['cripta_4'].update(armadilhas=[]); E['lugares']['cripta_4']['bichos']['ratazana'] = ha; E['lugares']['cripta']['vagantes'] = {esp: q}
+        quieto(MS.descer, E, 'eu', 'cripta', com=(), ordem=['eu'], luz='tocha', quem_luz='eu'); d = json.loads(json.dumps(desc(E))); d.update(sala='cripta_4', anterior='cripta_2', caminho=['cripta_1', 'cripta_2', 'cripta_4']); MS._marca(E, 'eu', d, 'a prova o põe na capela')
+        if barulho: E['lugares']['cripta_2']['bichos'] = {esp: q}; r = quieto(MS._vem, E, 'eu', []); return bool(r), E['lugares']['cripta_4']['bichos'].get(esp, 0), E['lugares']['cripta_2']['bichos'].get(esp, 0), estado.valida(E)
+        real = MS.rola_vaga; MS.rola_vaga = lambda *a, **k: (esp, q)
+        try: r = quieto(MS._vaga, E, 'eu', [])
+        finally: MS.rola_vaga = real
+        return bool(r), E['lugares']['cripta_4']['bichos'].get(esp, 0), E['lugares']['cripta']['vagantes'].get(esp, 0), estado.valida(E)
+    with PMA.pasta(): R['quem vagueia entra no ninho até onde cabe, o resto segue vagueando, e o save fica inteiro'] = (chega(4, 'ratazana', 3), chega(2, 'ratazana', 3), chega(4, 'esqueleto', 2)) == ((False, 4, 3, []), (True, 4, 1, []), (True, 2, 0, []))
+    with PMA.pasta(): R['quem o barulho chama também: vêm os que cabem no ninho, e o resto fica na sala dele'] = (chega(0, 'ratazana', 6, True), chega(0, 'esqueleto', 6, True)) == ((True, 4, 2, []), (True, 6, 0, []))
     # a sala no lugar do número da armadilha (o macaco achou: quebrava)
     E = PMA.vila(1); E['lugares']['cripta_2'].update(bichos={}); fala = []
     with PMA.pasta(), dado(19):

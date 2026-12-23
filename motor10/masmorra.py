@@ -403,6 +403,8 @@ def _vaga(E, pid, L, dorme=False, vigia=None):
     if dorme and magia_cena.noite(E, dg, dict(tipo='bicho', especie=esp)): L.append('Alguma coisa sem vida anda em volta e não entra: o lugar está bento.'); return None
     fio = dorme and not vigia and magia_cena.vigia(E, dg)      # (a segunda leva) o truque de vigiar
     sid = d['sala']
+    n = __import__('sombra').cabem(E, sid, {esp: n}).get(esp, 0)      # (a equipe, sombra) o ninho cheio não recebe mais da mesma espécie: quem não cabe segue vagueando
+    if not n: return None
     estado.aplica(E, EVENTO, [['lugar', mid, f'vagantes.{esp}', 'soma', -n], ['lugar', sid, f'bichos.{esp}', 'soma', n], ['lugar', sid, 'atento', 'poe', 1]], onde=sid, quem=_grupo(E, pid, d),
                   texto=_txt(f"{_nome(esp, n)} {_s(n, 'chega', 'chegam')} {_em(E, sid)}, vindo do escuro"))
     if dorme: surp = None if vigia or fio else 'A'
@@ -1420,6 +1422,8 @@ def _vem(E, pid, L):
     for v in _viz(E, sid):
         n = bichos_de(E, v)
         if not n or _chefe_vivo(E, v) or _dragao(E, v): continue
+        n = __import__('sombra').cabem(E, sid, n)      # (a equipe, sombra) ao ninho vêm os que cabem; o resto fica na sala dele
+        if not n: continue
         ef = [x for e, q in n.items() for x in (['lugar', v, f'bichos.{e}', 'soma', -q], ['lugar', sid, f'bichos.{e}', 'soma', q])] + [['lugar', sid, 'atento', 'poe', 1]]
         estado.aplica(E, EVENTO, ef, onde=sid, quem=_grupo(E, pid, d), texto=_txt(f"o barulho chama {_diz_bando(n)}, {_de(E, v)}"))
         L.append(_txt(f"O BARULHO CHAMOU QUEM ESTAVA PERTO: {_diz_bando(n)} {_s(sum(n.values()), 'chega', 'chegam')}, vindo {_de(E, v)}."))

@@ -43,16 +43,16 @@ def na_boca(E, pid, R, inicio=None):
     R['texto'] = aviso + R['texto'].replace(era, luta.situacao(S), 1); return R
 
 
-def _seguram(S):
-    """os nomes de quem segura a boca agora (sem quem o jogador comanda)"""
-    import luta
-    return [f['nome'] for f in luta.de_pe(S, 'A') if not f.get('controla') and luta._ordem_de(S, f) == 'segurar'] if S.get('boca') else []
-
-
 def segura_a_boca(S, f):
-    """este é um dos que esperam a ordem do jogador na boca da escada?"""
+    """este é um dos que esperam a ordem do jogador na boca da escada? (quem ele comanda tem a própria ordem)"""
     import luta
     return bool(S.get('boca') and f['lado'] == 'A' and not f.get('controla') and luta._ordem_de(S, f) == 'segurar')
+
+
+def _seguram(S):
+    """os nomes de quem segura a boca agora"""
+    import luta
+    return [f['nome'] for f in luta.de_pe(S, 'A') if segura_a_boca(S, f)]
 
 
 def tira_do_lugar(S, f, k, n, arte=False):
@@ -70,8 +70,8 @@ def diz_boca(S):
     if outros: x.append(f"{', '.join(outros)} segura{'m' if len(outros) > 1 else ''} o lugar até a sua ordem (`grupo: atacar` solta; `grupo: segurar` prende de novo{', e não mexe em você' if eu else ''})")
     if minha: x.append(f"{eu['nome']} segura e bate em quem chega (`{eu['nome']}: atacar` sai da boca)")
     if eu and luta._ordem_de(S, eu) == 'recuar':            # a ordem de recuar que não sai do lugar diz por quê (calada, ela virava só apanhar)
-        a = next((a for a in luta.de_pe(S, 'A') if a is not eu and a['x'] == eu['x'] - luta.frente(eu)), None); q = a and _tapa(S, eu, a)
-        if q: x.append(f"{eu['nome']} não consegue recuar: {a['nome']}, atrás, {q} e tapa a escada")
+        nx = eu['x'] - luta.frente(eu); a = next((a for a in luta.de_pe(S, 'A') if a is not eu and a['x'] == nx), None)
+        if a and not luta._livre(S, eu, nx, False): x.append(f"{eu['nome']} não consegue recuar: {a['nome']}, atrás, {_tapa(S, eu, a) or 'não abre passagem'} e tapa a escada")
     return ['NA BOCA: ' + '; '.join(x) + '.'] if x else []
 
 
@@ -96,6 +96,14 @@ def _tapa(S, f, a):
     import luta
     return 'está no chão' if a['chao'] else 'não sai do lugar' if luta._nao_anda(S, a) or luta._agarrado(S, a) or (a.get('est') or {}).get('preso') else 'está sem fôlego' if a['fol'] <= 0 else \
         'toma outro tanto da escada' if a.get('ocupa', 1) != f.get('ocupa', 1) else ''
+
+
+def cabem(E, sid, n):
+    """(os ganchos do masmorra._vaga e do _vem) dos que chegam a esta sala, quantos cabem ({espécie: quantos}): o ninho não recebe da própria espécie mais do que comporta, e quem não cabe
+    segue onde estava. Sem isto, a ratazana que vagueia entrava na capela cheia de ratazana e o save acusava bicho demais (o gesto escondido faz o tempo passar ao lado de quem mora ali)"""
+    l = E['lugares'][sid]; t = l.get('teto') or {}; ja = l.get('bichos') or {}
+    r = {e: min(q, max(0, int(t[e] - (ja.get(e) or 0)))) if isinstance(t.get(e), (int, float)) else q for e, q in n.items()}
+    return {e: q for e, q in r.items() if q > 0}
 
 
 # ==================== 2. O QUE O GRUPO SABE ====================

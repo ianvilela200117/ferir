@@ -44,6 +44,7 @@ Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir g
 - **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
 - **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não. Quem recua para ela com alguém no encalço enfrenta primeiro quem veio atrás (o dragão acordado vem sempre); os que moram ali aparecem depois.
 - **O dragão que dorme** segue com a regra dele, o punhado (capítulo 20).
+- **O tempo passa também para quem vagueia:** a cada bloco que fecha, um bando pode chegar à sala onde o grupo mexe escondido. O ninho não recebe da própria espécie mais do que comporta: quem não cabe segue vagueando.
 
 Medido, na cripta da vila de teste (SO4): o ladino só, de Agilidade 80 e mão de Iniciante, leva em três rondas menos prata do que o grupo em dez dias, e é visto várias vezes. No mundo de verdade, uma ronda dele rende de 0 a 60 de prata conforme a masmorra, e nas mais fundas ele costuma morrer: é um caminho de quem sabe parar.
 
@@ -127,7 +128,7 @@ Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta nã
 6. **17.2, os comandos:** entra `python3 masmorra.py contornar SALA`, "com gente na sala, sem ser visto: o grupo passa ao largo deles (2 lances; no escuro, o dobro)"; `luz` passa a `luz [tocha|feitiço|nada]`, "sem dizer qual, só mostra".
 7. **17.3, a tabela dos lances:** entra "passar ao largo de quem mora na sala: 2; sem luz e sem quem veja no escuro, o dobro".
 8. **17.6, item 1, o fim:** "Escolhe: atacar (...), esperar escondido (1 lance), **mexer na sala sem ser visto (o capítulo da sombra)** ou recuar sem ser visto."
-9. **17.6, item 4:** acrescenta "O grupo segura a boca até a ordem do jogador (o capítulo da sombra)."
+9. **17.6, item 4:** acrescenta "O grupo segura a boca até a ordem do jogador (o capítulo da sombra)." E **17.10, o que vagueia,** acrescenta: "O ninho (a sala com `teto`) não recebe da própria espécie mais do que comporta: de quem vagueia ou vem pelo barulho, entram os que cabem, e o resto fica onde estava."
 10. **19 (os textos dos povos), item 7:** "O furto não aparece nos textos: está desligado" sai: hoje existe.
 11. **31.7, a alcunha ruim:** "o furto visto, quando houver furto: o motor ainda não o tem" vira "o cepo por furto, ou o segundo flagrante".
 12. **32, a Astúcia:** "(os dois testes ainda não existem; quando entrarem, ela já soma)" vira "(o engano ainda não existe; quando entrar, ela já soma)".
