@@ -185,7 +185,7 @@ def _ganho(E, s, t=None):
         v = _vale_ai(E, s['em'], s['para'], s['soma'])
         return f"+{v} {K.TESTE_DIZ[s['para']]} de {q}, uma vez, {ate}" + (f" (e não +{s['soma']}: ele já leva {_mais(_ja(E, E['gente'][s['em']], s['para']))} nele, e o teto é +{K.TETO})" if v < s['soma'] else f' (o teto é +{K.TETO}, com o que já ajuda nele)' if s['para'] in ('teste', 'fala') else '')
     if s['para'] in K.ESTORVOS: return f"{'a' if s['para'] == 'fumaça' else 'o'} {s['para']} não pesa em {q} {ate}" + (', fora da luta (na masmorra, procura, abre com a gazua e desarma sem luz)' if s['para'] == 'escuro' else '') + ': o Mestre não cobra pena nem teste por isso'
-    if s['para'] == 'fato': return f"UMA VERDADE sobre o que {q} perguntou"
+    if s['para'] == 'fato': return f"UMA VERDADE sobre o que {q} perguntou: o que {K.COISA_DIZ[s['coisa']]} viu ou sente ali"
     return f"a próxima luta de {q} começa {K.CAMPO_DIZ[s['para']]}, se vier {ate}"
 
 
@@ -195,9 +195,9 @@ def _mostra(E, s):
     p = E['gente'][s['pid']]; c = s['conta']; dd = T.dados_txt(*c['n']); tem = MM.foco_de(E, s['pid']); velho = de_pe(E, E['gente'][s['em']])
     return (f"IMPROVISO de {p['nome']}, {K.COISA_DIZ[s['coisa']]} ({s['tam']}): \"{s['frase']}\"\n"
             f"  a chance: {_pct(c['chance'])}, por {s['mana']} de Mana (tem {MM.diz_mana(p)}) · 2d20{' + ' + dd if dd else ''} {_mais(c['vis'])} de Conjuração {DA[s['trad']]}"
-            + (f" {_mais(c['pena'])} do corpo" if c['pena'] else '') + (f" {_mais(c['retro'])} do retrochoque de antes" if c['retro'] else '') + f", contra {s['contra']}" + (f" (é o que {E['gente'][s['alvo']]['nome']} esconde)" if s['alvo'] else '')
+            + (f" {_mais(c['pena'])} do corpo" if c['pena'] else '') + (f" {_mais(c['retro'])} do retrochoque de antes" if c['retro'] else '') + f", contra {s['contra']}" + (' (é o que alguém esconde)' if s['alvo'] else '')
             + f"\n  se der: {_ganho(E, s)}" + (f" (o improviso que já estava de pé some: um por vez)" if velho and s['para'] != 'fato' else '')
-            + f"\n  se não der: a Mana vai. Se sair muito mal ({_pct(c['feio'])}): " + (f"{tem['nome']} perde {K.RETRO['foco']} de durabilidade, e " if tem else '') + f"o próximo teste da cena de {p['nome']} leva −{-K.RETRO['pena']}")
+            + f"\n  se não der: a Mana vai. Se sair muito mal ({_pct(c['feio'])}): " + (f"{tem['nome']} perde {K.RETRO['foco']} de durabilidade, e " if tem else '') + f"o próximo teste da cena de {p['nome']} leva −{-K.RETRO['pena']}" + (f"\n  (só o Mestre) quem o esconde: {E['gente'][s['alvo']]['nome']}" if s['alvo'] else ''))
 
 
 def _opcao(s): return f"(magia) {s['frase']}: {s['mana']} de Mana, {_pct(s['conta']['chance'])} de dar certo"
