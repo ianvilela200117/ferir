@@ -145,8 +145,9 @@ Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta nã
 
 ## Para quem junta
 
-- **`luta.py`, em `_troca`:** a regra de sempre passou a chamar-se `_troca_sempre` (a linha dela não mudou, e a frente NOVAS pode mudá-la), e o `_troca` só escolhe entre ela e a da boca. Conferido par a par com as onze frentes: nenhum arquivo meu briga com o de ninguém.
+- **`luta.py`, em `_troca`:** a regra de sempre passou a chamar-se `_troca_sempre` (a linha dela não mudou, e a frente NOVAS pode mudá-la), e o `_troca` só escolhe entre ela e a da boca. Conferido par a par com as onze frentes: nenhum arquivo meu briga com o de ninguém, e o meu banco passa em cada par (a boca, a recusa, o gesto, a luta igual e os textos).
 - **`unica_luta.py` (`_robo`, `_anda_livre`) e `habilidade.py` (`_robo_arte`):** uma linha nova em cada ponto, e só na boca da escada: quem segura não escolhe a habilidade que o tira do lugar. Habilidade nova que mude de casa quem a usa entra sozinha se a tabela dela tiver `anda`, `recua` ou `atravessa` (a Arte: `recua` ou `passa`); sem nenhum deles, o nome vai em `tabelas_sombra.BOCA_TIRA_DITAS`. A SO1 passa todas as únicas do motor pela boca e acusa a que escapar.
+- **A frente LEITURA:** com ela no motor, cada tela da luta ensaia as ordens e custa meio segundo. A tela da boca é escrita uma vez só, com a leitura dentro, e o meu banco anda com ela desligada (`MOTOR10_SEM_LEITURA`); a SO1 a liga para conferir a tela. O `fugir` dela vale na boca.
 - **`tabelas_mundo.MODULOS`:** `MODULOS += ['sombra']` está em linha própria, logo depois das `OBRAS`, para não brigar com a dos outros.
 - **Provas que mudaram de propósito:** `provas_manha.py` 18.13 (exigia o furto desligado; agora mede a renda), `provas_4b.py` (a frase da recusa do furto) e `provas_masmorra.py` (o robô solta o grupo na boca, como faz o jogador).
 - **O Passo Manso (a frente CATÁLOGO):** `sombra.por_pouco` já o chama. Com o módulo dela no motor, a falha por pouco de quem o tem não acorda a sala, e nada foi feito; sem o módulo, nada muda. O bônus dele entra sozinho na chance, pela conta do `manha.testa`.
