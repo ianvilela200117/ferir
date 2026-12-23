@@ -7,7 +7,7 @@ BA3 A PEDRA: grava-se o feitiço que se sabe (o que não se sabe, a cura e a cat
 BA4 O FRASCO NA LUTA: a ordem é lida, pega a casa inteira (também os seus), gasta a dose; e a mesa da luta o oferece.
 BA5 A PEÇA QUE CRESCE: a luta fácil não conta, a dura conta, o grau vem com o que promete, outro dono recomeça, e o reforço só abre no grau 3.
 BA6 A RECEITA PRÓPRIA: batiza, soma no dado e na mesa pela mesma parcela, cresce com as obras, respeita as vagas, e larga-se.
-BA7 A ENCOMENDA COM HISTÓRIA: as sete, do pedido ao desfecho (entregue, recusada, prometida e não entregue, e com quem pediu morto): fecha, o estado fica inteiro e nenhuma prata nasce; a obra tem de ser
+BA7 A ENCOMENDA COM HISTÓRIA: as sete, do pedido ao desfecho (entregue, recusada, prometida e não entregue, com quem pediu morto, e com quem fez morto): fecha, o estado fica inteiro e nenhuma prata nasce; a obra tem de ser
     da mão dele; em todo lugar há quem peça ao alcance; `oficio.py entrega` funciona num processo novo; e em 60 dias ela chega sozinha.
 BA8 O PRATO DO DIA: os oito, um por dia, com o que cada um promete no corpo e na luta; o que hoje não faria nada não gasta a matéria; o pão de estrada dura os dois dias dele.
 BA9 O ELIXIR DE SANGUE: só do Épico para cima, um de cada categoria na vida, paga em treino do atributo; o atributo se confere antes do gole, e sem ele a chance do Vigor é dita e nada rola.
@@ -251,6 +251,25 @@ def _encomenda_a_risca(E0, pid, ex):
     for olho in (X.MARCA_OLHAR - 1, X.MARCA_OLHAR): F = copy.deepcopy(E0); q = F['gente'][pid]; q['maestria'].update({k: 0 for k in X.OFICIOS}); q['maestria']['forja'] = 4; q['atributos'].update({'Empatia': olho, 'Percepção': 50}); quieto(encomendas.pede, F, pid, ('gazua', de, mais)); viu[olho] = (' '.join(caixa.mesa(F) + encomendas.mesa(F)), ' '.join(encomendas.so_mestre(F)))
     R['a mentira da gazua: quem lê rosto a ouve antes de aceitar, quem não lê não a ouve, e o Mestre sabe sempre'] = 'o olhar diz' in viu[X.MARCA_OLHAR][0] and not any(w in viu[X.MARCA_OLHAR - 1][0] for w in ('o olhar diz', 'MENTE', 'outra casa')) and all('MENTE' in y for _, y in viu.values())
     R['a frase da receita só vem quando o que se pede é a obra dela'] = 'amuleto' in diz['seta'] and 'receita de que se fala' not in diz['seta'] and 'pedra de raio' in diz['raio'] and 'receita de que se fala: Olho do Raio' in diz['raio']
+    return {**R, **_encomenda_quem_pede(E0, pid)}
+
+
+def _encomenda_quem_pede(E0, pid):
+    """quem bate à porta (não quem guarda mágoa dele, não a criança de colo; e o doente mora ali), a história que espera quem está na estrada, e a que segue depois da morte de quem fez a obra"""
+    R = {}; povo = [k for k, l in E0['lugares'].items() if l.get('pop')]; C = lambda E: encomendas._candidatos(E, pid, povo); _, k, m = next(c for c in C(E0) if c[0] == 'doente' and not E0['gente'][c[1]].get('jogador')); al = m['alvo']; pede = lambda E, mod='doente': any(c[0] == mod and c[1] == k for c in C(E)); por = lambda E: any(c[0] == 'doente' and c[1] == k and c[2]['alvo'] == al for c in C(E))
+    E = copy.deepcopy(E0); E['gente'][k].setdefault('memoria', []).append(dict(dia=1, de=pid, o_que='armou a mão que matou', peso=-3)); R['quem guarda mágoa dele não bate à porta dele'] = pede(E0) and k not in [c[1] for c in C(E)]
+    E = copy.deepcopy(E0); E['gente'][al]['lugar'] = next(x for x in povo if x != E['gente'][k]['lugar']); R['o doente e o filho por quem se pede moram ali, com quem pede'] = not por(E) and all(E0['gente'][c[2]['alvo']]['lugar'] == E0['gente'][c[1]]['lugar'] for c in C(E0) if c[0] in ('doente', 'filho'))
+    E = copy.deepcopy(E0); q = E['gente'][k]; q.pop('povo', None); q.update(papel='criança', idade=3); colo = pede(E); q['idade'] = 8; E['gente'][pid]['maestria'].update({x: 0 for x in X.OFICIOS} | {'alquimia': 4}); R['a criança de colo não pede; a de oito anos pede, de graça, e o pedido diz que é criança'] = not colo and pede(E)
+    q['moedas'] = 0; quieto(encomendas.pede, E, pid, ('doente', k, dict(alvo=al))); z = caixa.abertos(E)[-1][1]; R['a criança de colo não pede; a de oito anos pede, de graça, e o pedido diz que é criança'] &= 'uma criança' in z['motivo'] and 'prata ela não tem' in z['opcoes']['a']
+    E = copy.deepcopy(E0); hoje = E['relogio']['dia']; reg = dict(id='h9', mod='vinganca', de=k, lugar=E['gente'][k]['lugar'], pede=dict(bem='brasa:0', n=2), prata=0, ate=hoje, fase='entregue', alvo=al, bem='brasa:0', depois=hoje); E['gente'][pid]['marca']['encomendas'] = dict(L=[reg], prox=0)
+    E['gente'][al]['marca'] = dict(E['gente'][al].get('marca') or {}, caca=dict(ermo=next(x for x, l in E['lugares'].items() if not l.get('pop')))); F = copy.deepcopy(E); quieto(encomendas.virada, F); espera = F['gente'][al]['estado'] == F['gente'][k]['estado'] == 'vivo' and encomendas._m(F, pid)['L']
+    F['gente'][al]['marca'].pop('caca'); quieto(encomendas.virada, F); R['ninguém morre em casa estando na estrada: a história espera a volta, e então acaba'] = bool(espera) and encomendas._m(F, pid)['L'] == [] and 'morto' in (F['gente'][al]['estado'], F['gente'][k]['estado'])
+    E = copy.deepcopy(E0); E['gente'][pid]['maestria'].update({x: 0 for x in X.OFICIOS} | {'alquimia': 4}); cid = quieto(encomendas.pede, E, pid, ('doente', k, dict(alvo=al))); F = copy.deepcopy(E); estado.aplica(F, 'mestre', [['pessoa', pid, 'estado', 'poe', 'morto']], texto='morre antes de responder'); quieto(encomendas.virada, F); R['quem ia fazer morreu: o pedido sai da caixa'] = any(x == cid for x, _ in caixa.abertos(E)) and not any(x == cid for x, _ in caixa.abertos(F))
+    viu = {}                                                # a obra entregue anda sem quem a fez: o desfecho cai, corre como notícia, e a prata do mundo é a mesma
+    for mod in ('vinganca', 'doente'):
+        F = copy.deepcopy(E0); F['gente'][pid]['marca']['encomendas'] = dict(L=[dict(reg, mod=mod, pede=dict(bem='cura:0', n=2), bem='cura:0')], prox=0); estado.aplica(F, 'mestre', [['pessoa', pid, 'estado', 'poe', 'morto']], texto='morre depois de entregar'); m0 = prata(F); n0 = len(F['mundo'].get('noticias') or {}); quieto(encomendas.virada, F)
+        viu[mod] = encomendas._m(F, pid)['L'] == [] and prata(F) == m0 and not estado.valida(F) and len(F['mundo'].get('noticias') or {}) > n0
+    R[f'a obra entregue segue o caminho dela depois da morte de quem a fez ({viu})'] = all(viu.values())
     return R
 
 

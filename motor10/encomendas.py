@@ -39,23 +39,31 @@ def _aneis(E, pid):
     S = regiao.saltos(E, E['gente'][pid]['lugar']); return [sorted(k for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('pop') and S.get(k) == n) for n in range(X.ALCANCE + 1)]
 
 
+def _anos(q):
+    """a idade na conta dos humanos (o adulto aos 16): o elfo de 80 conta 16. Sem idade no registro, é adulto"""
+    import tabelas_povos as TP
+    return 20 if q.get('idade') is None else q['idade'] * TP.POVOS['humano']['vida'][0] / TP.POVOS.get(q.get('povo'), TP.POVOS['humano'])['vida'][0]
+
+
 def _candidatos(E, pid, onde=None):
-    """[(modelo, quem pede, {alvo, frente...})] de toda história que o mundo de agora deixa contar, nos lugares de povo de `onde` (sem dizer: o dele)"""
+    """[(modelo, quem pede, {alvo, frente...})] de toda história que o mundo de agora deixa contar, nos lugares de povo de `onde` (sem dizer: o dele).
+    Quem guarda mágoa dele não bate à porta dele, nem a criança de colo; e o doente e o filho por quem se pede vivem ali, com quem pede"""
     import frentes, gente
     p = E['gente'][pid]; G = E['gente']; out = []; L_ = [k for k in ([p['lugar']] if onde is None else onde) if (E['lugares'].get(k) or {}).get('pop')]
     fr = {f['onde']: (k, f) for k, f in frentes.ativas(E).items() if f.get('tipo') == 'ameaça' and f.get('molde') != 'guerra' and f.get('passo', 0) >= 1}
     for k in sorted(G):
         q = _vivo(E, k)
-        if not q or k == pid or q.get('lugar') not in L_ or estado.fora(E, k): continue
+        if not q or k == pid or q.get('lugar') not in L_ or estado.fora(E, k) or gente.opiniao(E, k, pid)[0] < 0 or (q.get('papel') == 'criança' and _anos(q) < X.CRIANCA_PEDE): continue
+        ali = lambda a: G[a].get('lugar') == q['lugar'] and not estado.fora(E, a)
         ini = next(((m['de'], m['o_que']) for m in reversed(q.get('memoria') or []) if m.get('peso', 0) <= -3 and m.get('de') not in (k, pid) and _vivo(E, m.get('de')) and G[m['de']].get('papel') != 'criança'), None)
         if ini: out.append(('vinganca', k, dict(alvo=ini[0], fato=ini[1])))
         luto = next((a for a, l in sorted((q.get('lacos') or {}).items()) if l != 'inimigo' and (G.get(a) or {}).get('estado') == 'morto'), None)
         if luto: out.append(('luto', k, dict(alvo=luto)))
         if q.get('papel') == 'capitão' and q['lugar'] in fr: out.append(('guarda', k, dict(frente=fr[q['lugar']][0], alvo=None)))
         fam = [a for a, l in (q.get('lacos') or {}).items() if l in ('filho', 'aprendiz') and _vivo(E, a) and a != pid]
-        jov = [a for a in fam if 14 <= (G[a].get('idade') or 20) <= 30 and G[a].get('papel') != 'criança']
+        jov = [a for a in fam if X.FILHO_ANOS[0] <= _anos(G[a]) <= X.FILHO_ANOS[1] and G[a].get('papel') != 'criança' and ali(a)]
         if jov: out.append(('filho', k, dict(alvo=sorted(jov)[0])))
-        casa = [a for a in gente.parentes(E, k) + [a for a, l in (q.get('lacos') or {}).items() if l in ('aprendiz', 'mestre')] if _vivo(E, a) and a != pid and not G[a].get('jogador')]      # a casa: o sangue, o casamento, o mestre e o aprendiz (o inimigo também é laço, e por ele ninguém pede remédio)
+        casa = [a for a in gente.parentes(E, k) + [a for a, l in (q.get('lacos') or {}).items() if l in ('aprendiz', 'mestre')] if _vivo(E, a) and a != pid and not G[a].get('jogador') and ali(a)]      # a casa: o sangue, o casamento, o mestre e o aprendiz (o inimigo também é laço, e por ele ninguém pede remédio)
         if casa: out.append(('doente', k, dict(alvo=sorted(casa)[0])))
         if q.get('papel') == 'ladino': out.append(('gazua', k, dict(alvo=None)))
         if q.get('papel') == 'aventureiro' and ((p.get('fama') or 0) >= X.NOME_FAMA or _receita_falada(p)): out.append(('nome', k, dict(alvo=None)))
@@ -148,7 +156,7 @@ def pede(E, pid, escolha=None):
     piso = B.PEDRA_DE.get(falada[1]['q'], 0) if falada and falada[1]['tipo'] == 'pedra' else 0      # (a receita de que se fala se pede mesmo se a mão erra muito: a pedra de raio só existe na Rara, e ele já fez cinco)
     for c in range(teto, -1, -1):                            # a melhor categoria que a mão dele faz e que a bolsa de quem pede paga
         s = _peca_de(E, mod, of, de, c, pid)
-        if s and s.get('bem') and not estado.bem_conhecido(s['bem']): continue
+        if not s or (s.get('bem') and not estado.bem_conhecido(s['bem'])): continue
         if c > piso and not _na_mao(E, pid, s): continue
         v = _paga(s)
         if v <= bolsa or c == 0: sp = s; paga = min(v, bolsa) if bolsa >= v * X.PAGA_MIN else 0; break
@@ -156,7 +164,7 @@ def pede(E, pid, escolha=None):
     fr = frentes.todas(E).get(mais.get('frente')); nomes = dict(de=q['nome'], alvo=_nome(E, mais.get('alvo')) if mais.get('alvo') else '', frente=fr['nome'] if fr else '', fato=mais.get('fato') or ''); falada = falada if falada and _da_receita(sp, falada[1]) else None
     hoje = _dia(E); reg = dict(id=f"h{hoje}", mod=mod, de=de, lugar=q['lugar'], pede=sp, prata=paga, ate=hoje + X.RESPOSTA + Y.get('prazo', X.PRAZO), fase='aberta', **{k: v for k, v in mais.items() if v and k != 'fato'})
     base = dict(m, quem=((m.get('quem') or []) + [de])[-12:]); olha = max((p['atributos'].get('Empatia') or 50), (p['atributos'].get('Percepção') or 50)) >= X.MARCA_OLHAR
-    motivo = f"{Y['titulo']}. {_Mai(Y['conta'].format(**nomes))}" + ('; mas o olhar diz que a porta não é a dessa pessoa' if mod == 'gazua' and olha else '')
+    motivo = f"{Y['titulo']}. {_Mai(Y['conta'].format(**nomes))}" + ('; quem bate à porta é uma criança' if q.get('papel') == 'criança' else '') + ('; mas o olhar diz que a porta não é a dessa pessoa' if mod == 'gazua' and olha else '')
     com = dict(base, L=[reg]); fiado = dict(base, L=[dict(reg, prata=0, fiado=True)]); nao = dict(base, L=[dict(reg, fase='sem', depois=hoje + X.RESPOSTA + Y['dias'][0])])
     esc = ([(f"aceita, por {paga} de prata: entrega até o Dia {reg['ate']}", com)] if paga else []) + [('faz de graça, e a pessoa fica devendo a você' + ('' if paga else ' (prata ela não tem)') + f": entrega até o Dia {reg['ate']}", fiado), ('diz não', nao)]      # as letras vão sempre do a em diante: quem não pode pagar não oferece a paga
     recado = '' if q['lugar'] == p['lugar'] else f"; o recado veio de {E['lugares'][q['lugar']]['nome']}, e a entrega é lá"
@@ -268,7 +276,7 @@ def desfecho(E, pid, x):
         if x['mod'] == 'filho': txt = f"{al['nome']}, da casa de {de['nome']}, " + ("não voltou da estrada" if not bom else "voltou da estrada" + (f": quem levou o golpe foi a peça ({peca}, obra de {eu})" if tem and it else f": gastou {peca} no caminho, e foi o que valeu" if tem else " com vida"))
         else: txt = f"a febre largou {al['nome']}, da casa de {de['nome']}" + (f": foi o remédio de {eu}" if tem else ', sem remédio nenhum') if bom else f"{al['nome']}, da casa de {de['nome']}, morreu de febre" + ('' if tem else ' à espera de remédio')
         ef = [] if bom else [['pessoa', x['alvo'], 'estado', 'poe', 'morto']]
-        ef += (gente.lembra(E, x['de'], pid, f"devo-lhe a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'devo-lhe a vida', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"esperei a obra para {al['nome']}, e não chegou" if x.get('falhou') else f"pedi por {al['nome']}, e a resposta foi não", -3) if not tem and not bom else []
+        ef += (gente.lembra(E, x['de'], pid, f"devo-lhe a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'devo-lhe a vida', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"esperei a obra para {al['nome']}, e não chegou" if x.get('falhou') else f"pedi por {al['nome']}, e a resposta foi não", -3) if not tem and not bom and _vivo(E, pid) else []
         return _fecha(E, pid, x, txt, ef, lid, 2, boa=bom, quem=(x['de'],))
     if x['mod'] == 'gazua':
         if not tem: return _fecha(E, pid, x, f"{de['nome']} foi pedir a chave a outra porta", [], lid, 1, boa=False)
@@ -290,23 +298,46 @@ def desfecho(E, pid, x):
     return _fecha(E, pid, x, f"{de['nome']} voltou de um covil, e conta em toda taverna quem fez o que levava: {peca}, obra de {eu}" if bom else f"{de['nome']} penhorou numa mesa de dados o que levou daqui: {peca}, obra de {eu}", ef + ([['pessoa', pid, 'fama', 'soma', X.FAMA['nome']]] if bom else []), lid, 2, boa=bom, quem=(x['de'],))
 
 
+def _tira_da_caixa(E, x):
+    """o pedido que ninguém mais espera sai da caixa (morreu quem pediu, ou quem ia fazer)"""
+    import caixa
+    for k, y in caixa.abertos(E):
+        if y['de'] == x['de'] and str(y.get('motivo')).startswith(X.MODELOS[x['mod']]['titulo']): estado.aplica(E, 'caixa', [['mundo', 'caixa', k, 'fim', 'poe', y['padrao']]], texto=f"o pedido {k} acaba com a morte no meio")
+
+
+def _espera(E, x):
+    """quem pediu, ou aquele por quem se pediu, está fora de casa (na estrada, na descida, no ermo com o personagem)? A história espera a volta: ninguém morre em casa estando ao lado dele"""
+    return any(_vivo(E, k) and estado.fora(E, k) for k in (x['de'], x.get('alvo')))
+
+
+def orfas(E):
+    """a encomenda de quem já não joga (o personagem que morreu, ou que deixou a cadeira): o pedido sai da caixa, o que se aceitou e não se entregou não chega, e a obra entregue segue o caminho dela: o mundo
+    conta o desfecho sem ele. Corre quando a cadeira muda de dono (cria.py) e a cada dia"""
+    eu = estado.eu(E) if _vivo(E, estado.eu(E)) else None; hoje = _dia(E)      # (o morto ainda está na cadeira até a herança ou a criação)
+    for k in sorted(k for k, p in E['gente'].items() if k != eu and isinstance(p, dict)):
+        for x in list(_m(E, k).get('L') or []):
+            if x['fase'] == 'pedida': _tira_da_caixa(E, x)
+            if x['fase'] in ('pedida', 'aberta'): estado.aplica(E, 'mestre', [_poe(k, dict(_m(E, k), L=[dict(x, fase='sem', depois=hoje + X.MODELOS[x['mod']]['dias'][0])]))], texto=f"a obra que {_nome(E, x['de'])} pediu a {_nome(E, k)} não vem mais")
+            elif hoje >= x['depois'] and not _espera(E, x): desfecho(E, k, x)
+
+
 def virada(E):
     """o dia virou: o prazo que passou, o desfecho que chegou, o pedido novo"""
     pid = estado.eu(E); import bancada
-    if not pid or not _vivo(E, pid) or not (E.get('mundo') or {}).get('meta') or not bancada.vale(E): return
+    if not (E.get('mundo') or {}).get('meta') or not bancada.vale(E): return
+    orfas(E)
+    if not pid or not _vivo(E, pid): return
     m = _m(E, pid); hoje = _dia(E)
     if not m: estado.aplica(E, 'mestre', [_poe(pid, dict(L=[], prox=hoje + estado.sorte(E, 'encomenda|1').randint(*X.PRIMEIRA)))], texto='a primeira encomenda com história já anda na estrada'); return
     for x in list(m.get('L') or []):
         if x['fase'] in ('pedida', 'aberta') and not _vivo(E, x['de']):      # quem pediu morreu: o pedido sai da caixa, a encomenda fecha, e o que ele já fez fica com ele
-            import caixa
-            for k, y in caixa.abertos(E):
-                if x['fase'] == 'pedida' and y['de'] == x['de'] and str(y.get('motivo')).startswith(X.MODELOS[x['mod']]['titulo']): estado.aplica(E, 'caixa', [['mundo', 'caixa', k, 'fim', 'poe', y['padrao']]], texto=f"o pedido {k} acaba com quem o fez")
+            if x['fase'] == 'pedida': _tira_da_caixa(E, x)
             desfecho(E, pid, x)
         elif x['fase'] == 'aberta' and hoje > x['ate']:
             import gente
             estado.aplica(E, 'mestre', gente.lembra(E, x['de'], pid, 'aceitou a encomenda e não entregou', X.FALHA) + [_poe(pid, dict(m, L=[dict(x, fase='sem', falhou=True, depois=hoje + 1)]))], texto=f"o prazo da encomenda de {_nome(E, x['de'])} passou")
         elif x['fase'] == 'pedida' and hoje > x['ate'] + 1: estado.aplica(E, 'mestre', [_poe(pid, dict(m, L=[], prox=hoje + X.INTERVALO[0]))], texto='o pedido se perdeu')
-        elif x['fase'] in ('entregue', 'sem') and hoje >= x['depois']: desfecho(E, pid, x)
+        elif x['fase'] in ('entregue', 'sem') and hoje >= x['depois'] and not _espera(E, x): desfecho(E, pid, x)
     m = _m(E, pid)
     if not m.get('L') and hoje >= m.get('prox', 0) and not __import__('batida').ocupada(E, pid) and pede(E, pid): __import__('batida').passa_a_vez(E, pid)      # (a equipe, porta) nunca dois pedidos abertos, nem um colado no outro
 
@@ -335,7 +366,7 @@ def so_mestre(E):
     """em que pé está a encomenda, quando o desfecho cai, e o que quem pede esconde (a gazua é para a casa dos outros: quem não leu o rosto só o sabe pela cena)"""
     pid = estado.eu(E)
     if not pid: return []
-    return [f"encomenda com história: {X.MODELOS[x['mod']]['titulo']} ({x['mod']}), de {_nome(E, x['de'])}, fase {x['fase']}" + (f", o desfecho cai no Dia {x['depois']}" if x.get('depois') else '') + ('; MENTE: a porta que quer abrir é a de outra casa' if x['mod'] == 'gazua' and x['fase'] in ('pedida', 'aberta') else '') for x in _m(E, pid).get('L') or []]
+    return [f"encomenda com história{'' if k == pid else f' que ficou de {_nome(E, k)}'}: {X.MODELOS[x['mod']]['titulo']} ({x['mod']}), de {_nome(E, x['de'])}, fase {x['fase']}" + (f", o desfecho cai no Dia {x['depois']}" if x.get('depois') else '') + ('; MENTE: a porta que quer abrir é a de outra casa' if x['mod'] == 'gazua' and x['fase'] in ('pedida', 'aberta') else '') for k in sorted(E['gente'], key=lambda k: k != pid) for x in _m(E, k).get('L') or []]
 
 
 def comando(a=None):
