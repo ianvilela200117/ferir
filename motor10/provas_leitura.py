@@ -302,7 +302,7 @@ def le8(n):
             for s in range(q):
                 m, i, b = PB.TODAS[s % len(PB.TODAS)]; _semeia(s); S = abre([heroi(m, i)], CONTRA[list(CONTRA)[s % len(CONTRA)]](), 'perto'); k = 0; na_r = {}
                 while luta.corre(S, interativo=True) == 'parada' and k < 80:
-                    k += 1; ab = [p for p in S['paradas'] if 'ESTÁ ABERTO' in p]
+                    k += 1; ab = [p for p in S['paradas'] if 'está ABERTA' in p]
                     if ab:
                         abertas += 1; na_r[S['r']] = na_r.get(S['r'], 0) + 1; e = next(e for e in S['L'] if ab[0].startswith(e['nome'])); f = luta.por_nome(S, 'Prova'); j = leitura._como_abriu(S, e)
                         for x in TL.ABERTA.values(): por[x[:22]] = por.get(x[:22], 0) + (x in ab[0])
@@ -321,7 +321,10 @@ def le8(n):
     S, e = cena(controla=False); e['chao'] = True; leitura.abriu(S); R['para quem ninguém comanda, cala'] = not S['paradas']
     S, e = cena(); e['chao'] = True; S['fila'] = ['Rui', 'Prova']; leitura.abriu(S); R['o que se levanta antes da vez dele não conta'] = not S['paradas']
     S, e = cena(); e['chao'] = True; e['x'] = 6; leitura.abriu(S); R['longe, cala'] = not S['paradas']
-    return _fim('LE8 A ABERTA: a luta para também na hora boa', R, f"{lutas} lutas: {paradas / lutas:.1f} paradas em cada (sem a ABERTA, {antes / q:.1f}); {abertas} por inimigo aberto (" + ', '.join(f'{v} {k.rstrip(": ESTÁ")}' for k, v in por.items() if v) + ')')
+    # (o jogador de guerra) a fêmea concorda ("a corça está preso no lugar" foi à mesa)
+    _semeia(4); S = abre([heroi()], bichos.bando('corça', random.Random(1), n=1), 'colado', quieto=False); S['r'] = 1; S['fila'] = ['Prova']; S['paradas'] = []; S['houve_parada'] = False; e = S['L'][1]; leitura.abriu(S); e['preso'] = 2; leitura.abriu(S)
+    R['a corça está presa, e não preso'] = S['paradas'] == ['a corça está presa no lugar: a guarda está ABERTA']; luta.diz(S, 'corça 2 fica ATORDOADO'); luta.diz(S, 'o lobo fica ATORDOADO'); R['e o registro também'] = S['log'][-2:] == ['corça 2 fica ATORDOADA', 'o lobo fica ATORDOADO']
+    return _fim('LE8 A ABERTA: a luta para também na hora boa', R, f"{lutas} lutas: {paradas / lutas:.1f} paradas em cada (sem a ABERTA, {antes / q:.1f}); {abertas} por inimigo aberto (" + ', '.join(f'{v} {k.split(":")[0]}' for k, v in por.items() if v) + ')')
 
 
 # ---------- LE9 e LE10 fugir ----------

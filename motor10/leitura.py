@@ -372,7 +372,7 @@ def abriu(S):
         if not q or q == era or S['houve_parada'] or S['fim'] or e.get('uni_some'): continue
         perto = [m['nome'] for m in meus if L.dist(m, e) <= max(TL.ABERTA_CASAS, L.arma_de(S, m)['alcance'])]; fila = S['fila']
         if not perto or q != 'preso' and e['nome'] in fila and not any(m in fila and fila.index(m) < fila.index(e['nome']) for m in perto): continue
-        S['paradas'].append(f"{e['nome']} {TL.ABERTA[q]}"); S['houve_parada'] = True
+        S['paradas'].append(L.TB.contrai(f"{e['nome']} {TL.ABERTA[q]}")); S['houve_parada'] = True
 
 
 # ---------- 6. fugir ----------

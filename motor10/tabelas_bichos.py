@@ -98,7 +98,17 @@ def contrai(txt):
     def f(m):
         c = _CONTRAI[(m.group(1).lower(), m.group(2).lower())]
         return (c.capitalize() if m.group(1)[0].isupper() else c) + ' '
-    return '`'.join(x if i % 2 else _CONTRAI_RE.sub(f, x) for i, x in enumerate(txt.split('`')))      # o que está entre crases é uma ORDEM para copiar: não se contrai (a luta lê "em o javali")
+    return '`'.join(x if i % 2 else _concorda(_CONTRAI_RE.sub(f, x)) for i, x in enumerate(txt.split('`')))      # o que está entre crases é uma ORDEM para copiar: não se contrai (a luta lê "em o javali")
+
+
+_FEMEA = None
+def _concorda(txt):
+    """(o jogador de guerra) o bicho de nome feminino concorda ("a corça fica ATORDOADO" vira ATORDOADA): a fala da luta escreve no masculino, e é aqui, num lugar só, que se acerta"""
+    global _FEMEA
+    if _FEMEA is None:
+        import tabelas_criaturas as TC
+        _FEMEA = _re.compile(rf"\b((?:{'|'.join(k for q in (ESPECIES, TC.ESPECIES) for k, e in q.items() if e['artigo'] == 'a')})(?: \d+| alfa)? (?:está|fica|ficou|foi|é) \w*(?:ad|id|es|ont|eg|AD|ID|ES|ONT|EG))([oO])\b")
+    return _FEMEA.sub(lambda m: m.group(1) + ('A' if m.group(2) == 'O' else 'a'), txt)
 
 # ---------- o despojo ----------
 DESPOJO_MIN = 0.5           # a luta estraga: de cada bem sai desta fração (arredondada para cima) até o inteiro da tabela
