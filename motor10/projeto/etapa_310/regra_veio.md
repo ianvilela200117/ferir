@@ -71,7 +71,8 @@ E, na linha das perguntas de hoje: "· 6 o veio da única (à escolha)".
 
 ## 5. Para quem junta as partes
 
-- **O que mudou neste texto depois da primeira junção:** no capítulo 33.17, quatro lugares: a linha do FUNDO na primeira tabela (o preço do Convite), a frase da medida, a tabela da medida e o parágrafo "O que passava da faixa". O resto do capítulo, a linha do GUIA e as do MUDANCAS são as mesmas.
+- **O que mudou neste texto depois da primeira junção:** no capítulo 33.17, seis lugares: as linhas do FUNDO e do LARGO na primeira tabela (o preço do Convite e o da Palavra na Boca), a frase da medida, a do banco (a VE13), a tabela da medida e o parágrafo "O que passava da faixa". O resto do capítulo, a linha do GUIA e as do MUDANCAS são as mesmas.
+- **Os ganchos da conferência, uma linha cada:** `leitura._linha` (a linha do celular dá lugar aos números do veio antes de cortar o texto; só a de quem tem veio), `agora._unicas` (leva o texto do veio à parte), o nome da única com o veio no quadro (`unica_luta.py`), e o cansaço que o Cheiro de Gente diz (`unica_oficio.py`).
 - **O save não pede entrada:** o veio só existe em quem nasce de agora em diante, e `etapa310.FRENTES` não muda. O módulo entra em `tabelas_mundo.MODULOS` numa linha própria (a do "Você", só enquanto a troca está aberta).
 - **Se outra frente muda número em `dados/unicas/*.json`, ou traz única ou classe nova:** `python3 provas_veio.py 40 ve1` diz a chave que ainda não tem lugar (cada chave do vocabulário das únicas mora em um grupo do `tabelas_veio.py`; a que não tem lugar não quebra nada, só não cresce nem encolhe), e `python3 provas_veio.py guarda 100 fora` mede de novo só o que mudou (a VE9 pede, enquanto houver mais de 24 casas velhas).
 - **As provas velhas que mudaram de propósito, no `provas_build.py`:** a BN7 e a BN11 (a criação tem seis perguntas, e a sexta é à escolha) e o teto da MESA da criação na BN7 e na BN13 (de 12.000 para 13.000 bytes, por decisão do contrato).
