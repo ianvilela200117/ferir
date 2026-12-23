@@ -343,13 +343,13 @@ def regateia(E, pid, alvo, passos=1, jeito='firme', so_conta=False):
     if quem:
         R, txt = pede(E, pid, quem, degrau, o_que, jeito, caminho='negocio', mais_hab=mais, efeitos_bem=efb + [dia_ef], efeitos_preco=efp + [dia_ef], chave=chave, como=como)
         if not R['ganhou']: estado.aplica(E, 'fala', [dia_ef], onde=lid, quem=[pid], texto=f"{p['nome']} regateou e não ganhou")
-        return txt + (f"\n  O regateio vale na próxima {onde}: {passos + (1 if R['faixa'] == 'bem' else 0) + fio3} passo(s) de 5 pontos" + (' (com o terceiro fio)' if fio3 else '') + '.' if R['ganhou'] else '')
+        return txt + (f"\n  O regateio vale na próxima {onde}: {estado.tantos(passos + (1 if R['faixa'] == 'bem' else 0) + fio3, 'passo')} de 5 pontos" + (' (com o terceiro fio)' if fio3 else '') + '.' if R['ganhou'] else '')
     _visto(E, pid, chave, c, como); pre = diz_conta(E, c)
     r = teste.rola(E, f"{o_que} na loja ({H.FALA_DIZ[degrau]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     fx = _faixa(r['total'] - r['contra'], c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
     ef = [dia_ef] + (efb if fx == 'bem' else efp if fx == 'preco' else []) + _marcas_fala(E, pid, c, list(mais[2:]) if mais else [], ganhou)
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid], texto=f"{p['nome']} {o_que}: {'ganha' if ganhou else 'não ganha'}")
-    return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou: {passos + (1 if fx == 'bem' else 0) + fio3} passo(s) de 5 pontos na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.')
+    return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou: {estado.tantos(passos + (1 if fx == 'bem' else 0) + fio3, 'passo')} de 5 pontos na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.')
 
 
 def passos(E, pid, alvo):
@@ -464,6 +464,8 @@ if __name__ == '__main__':
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     j = op.get('jeito', 'firme'); cam = op.get('caminho'); am = 'ameaca' in pos; sc = 'conta' in pos[1:]; pos = [x for x in pos if x != 'ameaca'] if pos else pos
     if sc: pos = [pos[0]] + [x for x in pos[1:] if x != 'conta']
+    if pos[0] == 'regateia' and len(pos) > 1:               # (a equipe, a estrada) o bem pelo nome, com espaço, como no `mercado.py comprar` (porta.por_nome): `regateia couro Incomum` caía no uso inteiro
+        q = __import__('porta').por_nome(['preco'] + pos[1:]); pos = [pos[0], q[1]] if len(q) == 3 else pos
     pos = __import__('ensino').le(E, pid, pos, op)          # (a equipe, MAGIA) ensina=FEITIÇO: o tamanho do pedido e as palavras saem do feitiço
     import catalogo; pen = catalogo.penhor_de(E, pid, pos[1] if len(pos) > 1 else '', op) if pos[0] in ('conta', 'pede') else None      # (a equipe, catálogo) o Penhor (`penhor="o que prometo" ate=DIA`); a Voz da Praça (`ouvem=ID,ID`); a oferta que dispensa o dado
     if pos[0] in ('conta', 'pede') and (op.get('ouvem') or 'oferta' in pos): 
