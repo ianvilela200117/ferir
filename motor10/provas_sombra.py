@@ -122,16 +122,22 @@ def so1(n):
         luta.ordem(S2, 'grupo: atacar'); R['`grupo: atacar` solta todos'] = all(luta._ordem_de(S2, f) == 'atacar' for f in luta.de_pe(S2, 'A') if not f.get('controla')) and not sombra._seguram(S2)
         E = cena(); quieto(MS.atacar, E, 'eu'); S = aberta(E); R['sem a passagem, ninguém segura e nada muda'] = 'boca' not in S and 'grupo' not in S['ordens'] and 'NA BOCA' not in luta.situacao(S)
         # ninguém sai da boca sem ordem: as paradas todas, sem uma palavra do jogador (e o controle: soltos, saem)
-        def roda(solta):
-            passos = 0
+        def roda(solta):                                    # (conferido a cada passo da luta, e não só nas paradas)
+            passos, real, viu = 0, luta.passo, []
+            def passo(S): r = real(S); viu.append(dA(S)); return r
             for i in range(k):
                 E = cena(semente=1 + i); quieto(MS.atacar, E, 'eu', None, True); S = aberta(E); x0 = dA(S)
-                for v in range(12):
-                    quieto(MS.luta_roda, E, 'eu', ['grupo: atacar', 'Maro: atacar'] if solta and not v else []); S = aberta(E)
-                    if not S: break
-                    passos += dA(S) > x0
+                for f in S['L']: f['x'] += 6 * (f['lado'] == 'B')      # (eles começam seis casas mais longe: quem pode ir ao encontro deles, vai)
+                with open(estado.arq_abre(desc(E)['luta']), 'w', encoding='utf-8') as arq: json.dump(S, arq, ensure_ascii=False)
+                luta.passo, viu[:] = passo, []
+                try:
+                    for v in range(12):
+                        quieto(MS.luta_roda, E, 'eu', ['grupo: atacar', 'Maro: atacar'] if solta and not v else [])
+                        if not aberta(E): break
+                finally: luta.passo = real
+                passos += max(viu, default=x0) > x0
             return passos
-        a, b = roda(False), roda(True); R[f'segurando, ninguém sai da boca ({a} passos em {k} lutas); soltos, saem ({b})'] = a == 0 and b > 0
+        a, b = roda(False), roda(True); R[f'segurando, ninguém sai da boca ({a} de {k} lutas); soltos, saem ({b} de {k})'] = a == 0 and b == k
     # os aliados com classe, Arte, única e feitiço, os do mundo de verdade, nas passagens de verdade
     import contrato
     velho = contrato.confere; contrato.confere = lambda *a, **k: None; passos = lutas = 0
@@ -203,8 +209,11 @@ def so3(n):
         E['lugares']['cripta_3']['estoque'] = {}; ids = []
         for cat in (0, 2):
             antes = set(E['itens']['itens']); estado.aplica(E, 'gera', [['item', 'nasce', dict(PMA.item('arma', cat, familia='espada'), dono=None, onde='cripta_3', historia=[])]], texto='a peça da prova'); ids += [x for x in E['itens']['itens'] if x not in antes]
-        with dado(19): quieto(MS.pegar, E, 'eu')
-        R['de peça, uma por gesto (a melhor)'] = E['itens']['itens'][ids[1]]['dono'] == 'eu' and E['itens']['itens'][ids[0]].get('dono') is None
+        t = '\n'.join(MS.le_encontro(E, 'eu')); d = desc(E); it = E['itens']['itens'][ids[1]]; c = [round(100 * sombra.chance(E, 'eu', d, ['eu'], x)[1]) for x in (None, it)]; rz = recusa(MS.pegar, E, 'eu') or ''
+        R['a peça que vale mais do que a sala: −4 por degrau, e a mesa diz a chance dela'] = sombra.conta(E, 'eu', d, ['eu'], it)[2] - sombra.conta(E, 'eu', d, ['eu'])[2] == 2 * TS.GESTO_PECA and c[1] < c[0] == pcs(t)[0] and f'`pegar {ids[1]}`' in t and f': {c[1]}%, debaixo do olho deles' in t
+        R['com chances diferentes, o `pegar` pergunta qual'] = all(f'`pegar {i}`' in rz for i in ids) and 'Nada mudou' in rz
+        with dado(19): X = _espia(MS.pegar, E, 'eu', ids[1])
+        R['de peça, uma por gesto, e o dado rola a chance dita'] = E['itens']['itens'][ids[1]]['dono'] == 'eu' and E['itens']['itens'][ids[0]].get('dono') is None and round(100 * manha.chance(E, X[0][2], 'escondido', contra=X[0][0], mais=X[0][1])[0]) == c[1]
         # a que falha: acorda a sala, e nada saiu do lugar
         for k, (sala, f, a) in atos.items():
             E = cena(sala, com=()); al = E['lugares']['cripta'].get('alarme', 0); b0 = dict(E['lugares'][sala].get('estoque') or {}); a0 = E['gente']['eu']['moedas']
@@ -223,6 +232,12 @@ def so3(n):
         R['na volta, eles ainda estão lá: escondido, vê-se primeiro'] = desc(E)['sala'] == 'cripta_3' and desc(E)['encontro']['viu'] == 'grupo'
         with dado(1): quieto(MS.voltar, F, 'eu')
         R['ou não'] = desc(F)['sala'] == 'cripta_3' and desc(F)['encontro']['viu'] == 'eles'
+        # a armadilha parou o grupo na entrada da sala de trás: quem recua para ela entra de novo, e vê quem mora ali
+        E = cena(com=()); E['lugares']['cripta_5']['bichos'] = {'esqueleto': 1}
+        with dado(19): quieto(MS.contornar, E, 'eu', 'cripta_5'); a = desc(E)['fase']; quieto(MS.voltar, E, 'eu'); b = desc(E)['sala']; quieto(MS.recuar, E, 'eu')
+        R['recuar para a sala onde só a armadilha o tinha parado: quem mora ali aparece'] = a == 'armadilha' and b == 'cripta_3' and desc(E)['sala'] == 'cripta_5' and desc(E)['fase'] == 'encontro' and desc(E)['encontro']['viu'] == 'grupo'
+        with dado(19): quieto(MS.recuar, E, 'eu')
+        R['e dali ainda se recua por onde se veio'] = desc(E)['sala'] == 'cripta_3' and desc(E)['encontro']['viu'] == 'grupo'
         # o que não dá
         E = cena('cripta_4', com=()); R['a força acorda a sala: recusa e aponta a gazua'] = 'gazua' in (recusa(MS.abrir, E, 'eu', 'guardado', 'força') or '')
         E = cena(com=()); R['contornar para trás: é recuar'] = 'recuar' in (recusa(MS.contornar, E, 'eu', 'cripta_2') or ''); R['para onde não há porta: diz as passagens'] = 'cripta_5' in (recusa(MS.contornar, E, 'eu', 'cripta_7') or '')
@@ -369,13 +384,14 @@ def so6(n):
     F = copy.deepcopy(E); R['o Mestre solta, com o porquê'] = bool(recusa(sombra.solta, F, pid, '')) and 'solta' in quieto(sombra.solta, F, pid, 'o mercador falou por ele') and sombra.presa(F) is None and estado.valida(F) == []
     # o Esgueiro: a fraqueza da classe, e o Casaco Vazio que responde antes
     import classe
-    F, q2 = mundo(moedas=100); p2 = F['gente'][q2]; p2['classe'] = dict(chave='esgueiro', degrau=0, desde=1); un = unica.pode(F, q2, 'casaco_vazio') is None
+    F, q2 = mundo(moedas=100); p2 = F['gente'][q2]; p2['classe'] = dict(chave='esgueiro', degrau=0, desde=1, via='oferta'); un = unica.pode(F, q2, 'casaco_vazio') is None
     w = max(sombra._daqui(F, q2, 200), key=lambda x: F['gente'][x]['moedas'])
     with dado(1): t = quieto(sombra.furta, F, q2, w)
     if un: R['o Casaco Vazio pergunta antes de a falha ter dono, e ninguém o segura'] = 'O CASACO VAZIO?' in t and sombra.presa(F) is None and 'espera a resposta' in (recusa(sombra.furta, F, q2, sombra._daqui(F, q2)[1]) or '')
+    if un: unica._dominios(); t = quieto(unica.usa, F, q2, 'casaco_vazio', solto=['nao']); R['`casaco nao`: a guarda segura, e a escolha vai na mesma tela'] = 'ESCOLHA: ' in t and bool(sombra.presa(F)) and estado.valida(F) == []
     pode = unica.pode; unica.pode = lambda E, pid, k, **x: 'prova' if k == 'casaco_vazio' else pode(E, pid, k, **x)
     try:
-        F, q2 = mundo(moedas=100); F['gente'][q2]['classe'] = dict(chave='esgueiro', degrau=0, desde=1)
+        F, q2 = mundo(moedas=100); F['gente'][q2]['classe'] = dict(chave='esgueiro', degrau=0, desde=1, via='oferta')
         with dado(1): quieto(sombra.furta, F, q2, w)
     finally: unica.pode = pode
     R['quem pega o Esgueiro lembra −3, não −2 (a fraqueza da classe)'] = sum(x['peso'] for x in F['gente'][w].get('memoria') or [] if x.get('de') == q2) == -3

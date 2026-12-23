@@ -72,7 +72,7 @@ def toma_o_lugar(S, f, a):
     """(o gancho do luta._troca) na boca, quem segura atrás deixa passar quem recua e toma o lugar dele, se tem com que segurar: sem isto o ferido ficava preso na frente"""
     import luta
     return not a['chao'] and not luta._nao_anda(S, a) and a['fol'] > 0 and not luta.arma_de(S, a)['distancia'] and a.get('ocupa', 1) == f.get('ocupa', 1) \
-        and not luta._agarrado(S, a) and not (S.get('magia') and (a.get('est') or {}).get('preso'))
+        and not luta._agarrado(S, a) and not (a.get('est') or {}).get('preso')
 
 
 # ==================== 2. O QUE O GRUPO SABE ====================
@@ -127,18 +127,23 @@ def _mexe(E, pid, sid):
     return _poe(pid, 'mexeu', dict({s: [mexido(E, pid, s), dia] for s in _dic(E['gente'][pid], 'mexeu') if mexido(E, pid, s)}, **{sid: [mexido(E, pid, sid) + 1, dia]}))
 
 
-def conta(E, pid, d, ids):
+def _cat_da_sala(E, sid):
+    """a categoria da sala (0 Comum, 1 Incomum...): a dela ou a do nível em que ela está"""
+    MS = _MS(); c = MS._sala(E, sid).get('cat'); return c if isinstance(c, int) and not isinstance(c, bool) else MS._nivel(E, sid).get('cat', 0)
+
+
+def conta(E, pid, d, ids, peca=None):
     """(quem rola, o número, o mais) do gesto: andar escondido do mais barulhento de `ids` contra 20 + a Percepção do melhor vigia da sala, com o peso do gesto: −4, mais −4 por gesto que
-    a sala já sentiu, por degrau da categoria dela acima do Comum, e o chefe de pé ali"""
+    a sala já sentiu, por degrau da categoria dela acima do Comum, e o chefe de pé ali. `peca`: a que se pega; a que vale mais do que a sala, mais −4 por degrau (é a que eles vigiam)"""
     MS = _MS(); sid = d['sala']; per, _, at = MS._vigia(E, pid, d, sid); luz = MS._luz_de(E, pid, d) and not MS._sala(E, sid).get('acesa')
-    q, mais = MS._manha().mais_barulhento(E, ids, luz=luz); c = MS._sala(E, sid).get('cat'); c = c if isinstance(c, int) and not isinstance(c, bool) else MS._nivel(E, sid).get('cat', 0)
-    pesa = TS.GESTO + TS.GESTO_MAIS * mexido(E, pid, sid) + TS.GESTO_FUNDO * c + (TS.GESTO_CHEFE if MS._chefe_vivo(E, sid) else 0)
+    q, mais = MS._manha().mais_barulhento(E, ids, luz=luz); c = _cat_da_sala(E, sid)
+    pesa = TS.GESTO + TS.GESTO_MAIS * mexido(E, pid, sid) + TS.GESTO_FUNDO * c + (TS.GESTO_CHEFE if MS._chefe_vivo(E, sid) else 0) + TS.GESTO_PECA * max(0, ((peca or {}).get('cat') or 0) - c)
     return q, MS.K.ESCONDIDO + per + MS.K.ATENTO.get(at, 0), mais + pesa
 
 
-def chance(E, pid, d, ids):
+def chance(E, pid, d, ids, peca=None):
     """a chance do gesto, a mesma conta do dado: (quem rola, de 0 a 1)"""
-    q, contra, mais = conta(E, pid, d, ids); return q, _MS()._manha().chance(E, q, 'escondido', contra=contra, mais=mais)[0]
+    q, contra, mais = conta(E, pid, d, ids, peca); return q, _MS()._manha().chance(E, q, 'escondido', contra=contra, mais=mais)[0]
 
 
 def mao(E, pid, d):
@@ -146,12 +151,12 @@ def mao(E, pid, d):
     return max(_MS()._ordem(E, pid, d), key=lambda c: chance(E, pid, d, [c])[1]) if escondido(d) else None
 
 
-def gesto(E, pid, d, q, L, ef, o_que, lances=1, barulho=''):
+def gesto(E, pid, d, q, L, ef, o_que, lances=1, barulho='', peca=None):
     """O GESTO ESCONDIDO, antes do ato: o teste de quem mexe. Passou: a linha e os efeitos entram em L e ef, e o ato segue (None). Falhou: quem mora ali acorda (o R do encontro)"""
     MS = _MS()
     if not escondido(d): return None
     if barulho: sys.exit(f"{barulho} faz barulho, e quem está ali acorda: de gazua, de grampo ou de chave, sim (ou `masmorra.py atacar` antes)")
-    _, contra, mais = conta(E, pid, d, [q]); r = MS._manha().testa(E, q, 'escondido', contra=contra, o_que=o_que + ' sem ser visto', oculto=True, mais=mais)
+    _, contra, mais = conta(E, pid, d, [q], peca); r = MS._manha().testa(E, q, 'escondido', contra=contra, o_que=o_que + ' sem ser visto', oculto=True, mais=mais)
     L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + [_mexe(E, pid, d['sala'])]; MS._treina(d, [q])
     if r['passou']: L.append('Ninguém se mexe.'); return None
     d['lances'] = d.get('lances', 0) + lances
@@ -159,9 +164,11 @@ def gesto(E, pid, d, q, L, ef, o_que, lances=1, barulho=''):
 
 
 def punhado(E, pid, d, est, its):
-    """(o gancho do masmorra.pegar) escondido, cada gesto leva o que a mão leva calada: um punhado da prata e dos bens, ou UMA peça (a melhor, se ninguém disse qual). Fora disso, tudo"""
+    """(o gancho do masmorra.pegar) escondido, cada gesto leva o que a mão leva calada: um punhado da prata e dos bens, ou UMA peça (a melhor, se ninguém disse qual e a chance é uma só).
+    Fora disso, tudo"""
     if not escondido(d): return est, its
     if est: return {b: min(v, TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS) for b, v in est.items()}, []
+    if len(its) > 1 and any((it.get('cat') or 0) > _cat_da_sala(E, d['sala']) for it in its): sys.exit('uma peça por gesto, e cada uma tem a sua chance: ' + ' · '.join(_a_mao(E, pid, d, mao(E, pid, d))) + '. Nada mudou.')
     return {}, sorted(its, key=lambda it: (-(it.get('cat') or 0), it['id']))[:1]
 
 
@@ -186,12 +193,12 @@ def segue(E, pid, R):
 def saidas(E, d): return [v for v in _MS()._viz(E, d['sala']) if v != d.get('anterior')]
 
 
-def _a_mao(E, sid):
-    """o que dá para pegar ali, um gesto por vez: o punhado da prata e dos bens, e cada peça pelo id"""
-    MS = _MS(); est = {b: int(q) for b, q in estado.livre(E, sid).items() if q >= 1}
+def _a_mao(E, pid, d, q):
+    """o que dá para pegar ali, um gesto por vez: o punhado da prata e dos bens, e cada peça pelo id (a que vale mais do que a sala, com a chance dela)"""
+    MS = _MS(); sid = d['sala']; est = {b: int(q) for b, q in estado.livre(E, sid).items() if q >= 1}
     its = sorted((it for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it)), key=lambda it: (-(it.get('cat') or 0), it['id']))
     x = ["`pegar` (" + MS._e(f"{min(q, TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS)}" + (f" dos {q}" if q > (TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS) else '') + f" de {'prata' if b == 'prata' else estado.nome_bem(b)}" for b, q in est.items()) + ')'] if est else []
-    return x + [f"`pegar {it['id']}` ({it['nome']})" for it in its[:TS.PECAS_DIZ]]
+    return x + [f"`pegar {it['id']}` ({it['nome']}" + (f": {round(100 * chance(E, pid, d, [q], it)[1])}%, debaixo do olho deles" if (it.get('cat') or 0) > _cat_da_sala(E, sid) else '') + ')' for it in its[:TS.PECAS_DIZ]]
 
 
 def gestos(E, pid, d):
@@ -201,7 +208,7 @@ def gestos(E, pid, d):
     if not as_cegas(E, pid, d):                             # no escuro, sem quem veja, só se passa ao largo
         gd = MS._sala(E, sid).get('guardado')
         if isinstance(gd, dict) and not gd.get('aberto'): x.append(f"`abrir guardado` ({gd['nome']})")
-        else: x += _a_mao(E, sid)
+        else: x += _a_mao(E, pid, d, q)
         if MS._achadas(E, sid): x.append('`desarmar`')
         if MS._ve(E, pid, d, q): x.append('`procurar`')
         x += [f"`abrir {v}`" for v in saidas(E, d) if (MS.porta(E, sid, v) or {}).get('estado') == 'trancada']
@@ -238,9 +245,11 @@ def contorna(E, pid, para=None):
 
 
 def volta_a_eles(E, pid, ant, L, visto):
-    """(o gancho do recuo) a sala de trás ainda tem quem o grupo contornou: quem recua cai no meio deles (escondido, se ninguém o viu recuar; à vista, se vinha fugindo)"""
-    MS = _MS(); L.append('Ali ainda está quem o grupo tinha contornado.')
-    enc = MS._ve_quem(E, pid, ant, L, escondido=not visto); return MS._encontro(E, pid, enc, L) if enc else None
+    """(o gancho do recuo) a sala de trás ainda tem gente: quem o grupo contornou, ou quem ele nem chegou a ver, porque a armadilha o parou na entrada (antes, ele ficava ali de pé e ninguém
+    aparecia). É entrar nela de novo: escondido, se ninguém o viu recuar; à vista, se vinha fugindo"""
+    MS = _MS()
+    if ant in (MS.descida(E['gente'][pid]).get('largo') or ()): L.append('Ali ainda está quem o grupo tinha contornado.')
+    return MS._entra(E, pid, ant, L, escondido=not visto)
 
 
 # ==================== 4. A MÃO NA BOLSA ====================
@@ -400,7 +409,12 @@ def _flagra(E, pid, v, q, lid):
     ef += noticias.nova(E, lid, f"{p['nome']} foi pego com a mão na bolsa de {b['nome']}, {em}", 1, ('crime',), quem=pid, ja=ef)
     if vez >= TS.ALCUNHA_FLAGRA: ef += dons.alcunha(E, pid, 'furto', lid, ja=ef, texto=f"{p['nome']} foi pego outra vez com a mão na bolsa alheia, {em}", viram=viram)
     t = unica_gente._falha(E, pid, ef, f"{b['nome']} sente a mão na bolsa e grita, e a guarda segura {p['nome']}", com=[v])
-    return t + (f"\n{_escolhe(E, pid)}" if presa(E) else '')
+    return t + e_agora(E, pid)
+
+
+def e_agora(E, pid):
+    """a escolha de quem a guarda segura, na linha de baixo da frase do flagrante ('' se ninguém o segura); quem respondeu `casaco nao` também a lê na hora"""
+    return f"\n{_escolhe(E, pid)}" if presa(E) else ''
 
 
 def _conta_da_guarda(p):
@@ -600,11 +614,11 @@ def so_mestre(E):
 
 
 def junta(L):
-    """(o gancho do gente.mesa) quem lembra só do mesmo flagrante sai numa linha só: "Aldo, Berta e mais 30": senão a praça inteira virava página"""
-    import re
-    g = {}; out = []
+    """(o gancho do gente.mesa) quem lembra só do mesmo flagrante, ou só ouviu falar do Mão-Leve, sai numa linha só: "Aldo, Berta e mais 30": senão a praça inteira virava página"""
+    import re, tabelas_dons as TD
+    g = {}; out = []; fama = f", {TD.ALCUNHAS['furto'][1]}"
     for x in L:
-        m = re.match(r'- ([^:(]+): (.*)$', x); k = m.group(2) if m and PEGO in x else None
+        m = re.match(r'- ([^:(]+): (.*)$', x); k = m.group(2) if m and (PEGO in x or x.endswith(fama) and x.count('ouviu falar de') == 1) else None
         if not k: out.append(x); continue
         if k not in g: g[k] = [len(out), []]; out.append(None)
         g[k][1].append(m.group(1))

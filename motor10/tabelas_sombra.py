@@ -13,6 +13,7 @@ GESTO_MAIS = -4         # e mais isto por gesto que a sala já sentiu: o silênc
 GESTO_ESFRIA = 1        # a sala esquece um gesto por dia (sair e voltar no mesmo dia não zera a conta)
 GESTO_FUNDO = -4        # por degrau da categoria da sala acima do Comum: quem mora mais fundo tem o ouvido mais fino
 GESTO_CHEFE = -10       # com o chefe de pé na sala: ele não dorme em cima do que é dele
+GESTO_PECA = -4         # por degrau que a PEÇA vale acima da sala (a peça Única numa cripta Comum: −16): a que vale mais é a que eles vigiam, e a mesa diz a chance dela à parte
 GESTO_ALARME = 1        # falhou: quem mora na sala acorda, e o barulho soma isto no alarme da masmorra
 PUNHADO_PRATA = 40      # escondido, cada `pegar` leva o que a mão leva calada: até isto de prata...
 PUNHADO_BENS = 2        # ...e até isto de cada bem; ou UMA peça (sem prata nem bens à vista, ou quando se diz qual)

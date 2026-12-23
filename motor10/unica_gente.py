@@ -631,7 +631,7 @@ def _casaco(E, pid, k, n, larga=None, solto=(), **x):
     p = _p(E, pid); m = _u(p, 'casaco'); d = _masmorra_viu(E, pid); lid = estado.onde(E, pid)
     if not m and not d: sys.exit('o Casaco Vazio responde a uma manha que acabou de falhar: não há nenhuma em aberto. Nada mudou.')
     if m and ('nao' in solto or 'não' in solto):
-        estado.aplica(E, 'habilidade', m['ef'] + [_poe(pid, 'casaco', None)], onde=m['onde'], quem=[pid], texto=m['texto']); return m['texto'][:1].upper() + m['texto'][1:] + '.'
+        estado.aplica(E, 'habilidade', m['ef'] + [_poe(pid, 'casaco', None)], onde=m['onde'], quem=[pid], texto=m['texto']); return m['texto'][:1].upper() + m['texto'][1:] + '.' + __import__('sombra').e_agora(E, pid)      # (a equipe, sombra) a guarda segura: a escolha vai junto da frase
     if not larga: sys.exit('o que ele larga para trás? `larga=prata` ou `larga=PEÇA` (uma que ele veste). Nada mudou.')
     ef = unica.gasta(E, pid, k); it = None
     if larga == 'prata':

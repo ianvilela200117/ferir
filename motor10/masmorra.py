@@ -1243,9 +1243,10 @@ def recuar(E, pid, quebra=False):
     d2 = json.loads(json.dumps(d)); d2.update(sala=ant, fase='anda', encontro=None, armadilha=None, lances=d.get('lances', 0) + ci)
     cam = list(d['caminho']); d2['caminho'] = cam[:cam.index(ant) + 1] if ant in cam else [ant]
     d2['anterior'] = d2['caminho'][-2] if len(d2['caminho']) > 1 else None
+    if ant not in cam: d2.update(caminho=cam + [ant], anterior=sid)      # (a equipe, sombra) quem vinha voltando e recua para dentro sabe por onde veio: antes, ouvia que ali era a entrada
     _marca(E, pid, d2, f"o grupo recua {_a_nome(_nm(E, ant))}", mais=jura_ef)
     L = [_txt(f"O grupo recua {_a_nome(_nm(E, ant))} ({_lances(ci)}{'; no escuro, o dobro' if ci > K.CUSTO['ir'] else ''}).")] + [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram]
-    if ant in (d.get('largo') or ()) and ocupada(E, ant): return __import__('sombra').volta_a_eles(E, pid, ant, L, enc.get('viu') == 'eles')      # (a equipe, sombra) a sala que o grupo tinha contornado
+    if ocupada(E, ant): return __import__('sombra').volta_a_eles(E, pid, ant, L, enc.get('viu') == 'eles')      # (a equipe, sombra) a sala que o grupo tinha contornado, ou a em que a armadilha o parou antes de ver quem mora ali
     if enc and enc.get('viu') == 'eles':
         R = _persegue(E, pid, enc, ant, L)
         if R: return R
@@ -1400,7 +1401,7 @@ def acerta(E, pid):
     if not vivo: R.update(fase='morto', texto='\n'.join(_txt(x) for x in L + [f"{p['nome']} morreu {_em(E, onde)}. A descida acaba aqui (quem ia junto sai sozinho: cena do Mestre)."])); return R
     if not campo:
         L.append(f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}.")
-        if (at_ := descida(E['gente'][pid])['sala']) != sid and at_ in (d.get('largo') or ()) and ocupada(E, at_): R2 = __import__('sombra').volta_a_eles(E, pid, at_, L, True); R.update(fase=R2['fase'], texto=R2['texto']); return R      # (a equipe, sombra) a sala contornada
+        if (at_ := descida(E['gente'][pid])['sala']) != sid and ocupada(E, at_): R2 = __import__('sombra').volta_a_eles(E, pid, at_, L, True); R.update(fase=R2['fase'], texto=R2['texto']); return R      # (a equipe, sombra) a sala contornada
         if ocupada(E, sid) and enc.get('viu') != 'grupo':
             R2 = _persegue(E, pid, enc, descida(E['gente'][pid])['sala'], L)
             if R2: R.update(fase=R2['fase'], texto=R2['texto']); return R
@@ -1474,7 +1475,7 @@ def pegar(E, pid, o_que='tudo', quem=None):
     if not est and not leva:
         it, pp = deixa[0]; sys.exit(f"{_pn(E, q)} não tem a prata da parte dos outros: {it['nome']} pede {pp} de prata a cada um ({pp * (len(g) - 1)} ao todo; {_pn(E, q)} tem {E['gente'][q]['moedas']}). "
                                     "A peça segue aqui (quem a pega paga a parte dos outros: `masmorra.py pegar ITEM quem=ID`)")
-    if R_ := __import__('sombra').gesto(E, pid, d, q, Ls, es, f"pegar o que há {_em(E, sid)}", K.CUSTO['pegar']): return R_      # (a equipe, sombra) escondido: o gesto antes; falhou, eles acordam, e nada saiu do lugar
+    if R_ := __import__('sombra').gesto(E, pid, d, q, Ls, es, f"pegar o que há {_em(E, sid)}", K.CUSTO['pegar'], peca=(its or [None])[0]): return R_      # (a equipe, sombra) escondido: o gesto antes; falhou, eles acordam, e nada saiu do lugar
     its = [it for it, _ in leva]; ef += es
     for it in its: ef += [['item', it['id'], 'dono', 'poe', q], ['item', it['id'], 'historia', 'junta', f"Dia {E['relogio']['dia']}: {_pn(E, q)} achou esta peça {_em(E, sid)}"]]
     if paga: ef += [['pessoa', q, 'moedas', 'soma', -sum(paga.values())]] + [['pessoa', c, 'moedas', 'soma', v] for c, v in paga.items()]
