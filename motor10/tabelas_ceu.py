@@ -39,7 +39,7 @@ FE_ALVORADA = 1             # e a fé tem também a primeira luz: a alvorada (bl
 NAO_PERDE_MIRA = {'raio': 'chuva'}      # o elemento que não perde a mira neste tempo (o raio corre na água): os −4 da chuva não pesam nele
 
 # ---------- O QUE A MESA DIZ ----------
-DIZ = {'limpo': 'limpo', 'chuva': 'chuva', 'vento': 'vento forte', 'neblina': 'neblina', 'lama': 'chão de lama', 'calor': 'calor forte'}
+DIZ = {'limpo': 'limpo', 'chuva': 'chuva', 'vento': 'vento forte', 'neblina': 'neblina', 'lama': 'limpo, o chão em lama', 'calor': 'calor forte'}
 QUANDO = ('de madrugada', 'na alvorada', 'de manhã', 'à tarde', 'ao entardecer', 'à noite')
 PARA = {'chuva': 'para', 'vento': 'acalma', 'neblina': 'abre', 'lama': 'seca', 'calor': 'refresca'}      # como cada tempo acaba, quando o céu fica limpo
 VEM = {'chuva': 'chove', 'vento': 'venta', 'neblina': 'a neblina desce', 'calor': 'esquenta'}            # como cada tempo chega

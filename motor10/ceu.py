@@ -269,7 +269,7 @@ def ver(E, lid=None):
     if lid not in E['lugares']: sys.exit(f'não há o lugar "{lid}"')
     t = estado.agora(E); q = nome(E, lid, pid=pid); onde = estado.em(E, lid)
     L = [f"{estado.quando(E)}, {onde}: " + (f"céu {K.DIZ[q]}{_promessa(q, muda(E, lid, pid=pid), t)}." if q else 'aqui não há céu (é debaixo da terra).')]
-    if pid and lid == estado.onde(E, pid): L += [x for x in [linha(E, pid)] if x] or (['Para ele, não muda nada na luta.'] if q else [])
+    if pid and E['gente'][pid].get('estado') == 'vivo' and lid == estado.onde(E, pid): L += [x for x in [linha(E, pid)] if x] or (['Para ele, não muda nada na luta.'] if q else [])
     L.append('(só o Mestre) os próximos blocos, em cada terra:')
     L += [f"  {E['lugares'][z]['nome'] if z in E['lugares'] else 'o mundo'}: " + ' · '.join(f"{M.BLOCOS[(t + k) % M.BLOCOS_DIA]} {K.DIZ[_em(E, z, t + k)]}" for k in range(1, K.OLHA + 1)) for z in terras(E)]
     return '\n'.join(L)
@@ -280,4 +280,4 @@ if __name__ == '__main__':
     if sys.argv[1:] and sys.argv[1] in ('-h', '--help', 'ajuda'): print(__doc__); sys.exit()
     E_ = estado.carrega()
     if sys.argv[1:] == ['entrada']: t_ = entrada(E_); estado.grava(E_); print(t_)
-    else: print(ver(E_, sys.argv[1] if len(sys.argv) > 1 else None))
+    else: print(ver(E_, sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != 'ver' else None))

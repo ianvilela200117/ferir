@@ -251,7 +251,13 @@ def im2():
     for molde, bd, tr in (('torre', 'a', 'arcano'), ('druida', 'a', 'verde'), ('templo', 'b', 'fé'), ('bruxa', 'a', 'pacto')):
         E, pid = mundo(molde, bd); cs = improviso.coisas(E, E['gente'][pid]); R[f'{molde}: as quatro de {tr}'] = {c for c, v in cs.items() if not v[2]} == set(X.COISAS[tr])
     E, pid = mundo('guarda'); p = E['gente'][pid]; p.pop('feiticos', None); x = recusa(improviso.comando, E, pid, [], {}) or ''; R['quem não sabe nada lê o caminho'] = 'não tem magia' in x and '3 blocos leves' in x and improviso.voce(E) == []
-    m = re.search(r'aqui: .*?`magia_mundo\.py estudar (\S+) com=ID`', x); R['e com quem, se há quem saiba ali'] = bool(m) == any(f in T.TRUQUES for k, q in E['gente'].items() if k != pid and q.get('lugar') == p['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k) for f in q.get('feiticos') or [])
+    m = re.search(r'Aqui: .*?`magia_mundo\.py estudar (\S+) com=(\S+)`', x); R['e com quem, se há quem saiba ali'] = bool(m) == any(f in X.DO_TRUQUE for k, q in E['gente'].items() if k != pid and q.get('lugar') == p['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k) for f in q.get('feiticos') or [])
+    if m:                                                   # e o caminho leva lá: estuda-se com quem a frase disse, até aprender, e já se improvisa
+        F = copy.deepcopy(E); eu(F)['moedas'] = 60; import magia_mundo as MM
+        for _ in range(8):
+            if m.group(1) in (eu(F).get('feiticos') or []): break
+            descansa(F, pid); recusa(MM.estudar, F, pid, m.group(1), {'com': m.group(2)}); quieto(ato.esperar, F, pid, 1)
+        R[f'o caminho leva lá: aprendeu {m.group(1)} e já improvisa'] = m.group(1) in (eu(F).get('feiticos') or []) and bool(improviso.voce(F)) and 'a chance:' in quieto(improviso.comando, F, pid, [X.DO_TRUQUE[m.group(1)], 'miúdo', 'faz um pouco'], {})
     for f, c in X.DO_TRUQUE.items():
         p['feiticos'] = [f]; cs = improviso.coisas(E, p); R[f'o truque {f}: {c}, só o miúdo, contra 19'] = list(cs) == [c] and cs[c][2] and improviso.contra_de(cs, c, 'miúdo') == X.TRUQUE_CONTRA and 'só faz o miúdo' in (recusa(improviso.comando, E, pid, [c, 'médio', 'faz um pouco'], {}) or '')
     p['feiticos'] = ['acender', 'raízes']; cs = improviso.coisas(E, p); p['marca']['laco'] = None; R['o verde sem laço não mexe em nada: sobra o truque'] = list(improviso.coisas(E, p)) == ['fogo']
@@ -297,7 +303,8 @@ def im4():
     estado.grava(E); a = _py('teste.py', 'arrancar a grade', 'Força', 'contra=30'); b = _py('teste.py', 'arrancar a grade', 'Força', 'contra=30'); c = _py('teste.py', 'x', 'Força', 'contra=30', 'oculto'); R['o próximo teste leva +6, com o nome'] = 'o ferro, de improviso, +6' in a; R['e o seguinte, não'] = 'de improviso' not in b
     # o oculto do Mestre não o gasta; o teto de +8 com o que o Mestre já deu
     ganho(E, pid, 'teste'); estado.grava(E); c = _py('teste.py', 'x', 'Força', 'contra=30', 'oculto'); d = _py('teste.py', 'x', 'Força', 'contra=30', 'mais=5'); R['o teste oculto não o gasta, e o teto é +8'] = 'de improviso' not in c and 'o ar, de improviso, +3' in d
-    op = {'mais': '8'}; ganho(E, pid, 'teste'); R['no teto, não entra nem se gasta'] = improviso.no_teste(E, op) == [] and op['mais'] == '8' and tem()
+    ganho(E, pid, 'escondido'); estado.grava(E); c = _py('teste.py', 'saltar o muro', 'Agilidade', 'contra=30'); d = _py('teste.py', 'passar escondido pelo guarda', 'Agilidade', 'contra=30'); R['o preparado para andar escondido entra no teste que o diz, e só nele'] = 'de improviso' not in c and 'o ar, de improviso, +6' in d
+    R['toda palavra de teste é de um que há'] = set(X.TESTE_PALAVRA) == set(X.TESTES) - {'teste'}; op = {'mais': '8'}; ganho(E, pid, 'teste'); R['no teto, não entra nem se gasta'] = improviso.no_teste(E, op) == [] and op['mais'] == '8' and tem()
     # a validade: este bloco e o seguinte
     marca(E, pid, improviso=dict(t=ag - 1, para='teste', soma=6, coisa='ar')); R['vale no bloco seguinte'] = improviso.no_teste(E, {}) != []; marca(E, pid, improviso=dict(t=ag - 2, para='teste', soma=6, coisa='ar')); R['e depois acaba'] = improviso.no_teste(E, {}) == [] and improviso.de_pe(E, eu(E)) is None
     # o pedido
@@ -372,7 +379,7 @@ def im6():
 
 
 def im7():
-    R = {}; E, pid = mundo('torre'); p = E['gente'][pid]; v = improviso.voce(E); R['uma linha, com o que mexe e quantos hoje'] = len(v) == 1 and 'mexe em fogo, luz, ferro e ar' in v[0] and 'hoje 0 de 3' in v[0] and '`magia_mundo.py improviso`' in v[0]
+    R = {}; E, pid = mundo('torre'); p = E['gente'][pid]; v = improviso.voce(E); R['uma linha, com o que mexe e quantos hoje'] = len(v) == 1 and 'mexe em fogo, luz, ferro e ar' in v[0] and 'restam 3 de 3 hoje' in v[0] and '`magia_mundo.py improviso`' in v[0]
     ganho(E, pid, 'gazua'); R['o que está de pé, e até quando'] = '+6 na próxima fechadura' in improviso.voce(E)[0] and 'até o fim da tarde' in improviso.voce(E)[0]; marca(E, pid, improviso=None, retrochoque=estado.agora(E)); R['o retrochoque também'] = '−4 no próximo teste da cena' in improviso.voce(E)[0]; marca(E, pid, retrochoque=None)
     luta.semente(5); pos = ['ar', 'grande', 'quem passou por aqui de noite']
     for _ in range(9):
@@ -386,8 +393,14 @@ def im7():
     F['gente'][pid]['corpo'].update(sono=9, cansaco=9); x = quieto(improviso.comando, F, pid, pos + ['rola'], {}); R['se a chance caiu desde a pergunta, volta à mesa'] = 'agora é menor' in x and improviso._usos(F, F['gente'][pid]) == 0
     quieto(improviso.comando, F, pid, pos, {}); descansa(F, pid); x = quieto(improviso.comando, F, pid, ['rola'], {}); R['e se mudou depois de mostrada, também'] = 'A CONTA MUDOU' in x and improviso._usos(F, F['gente'][pid]) == 0
     # o companheiro: o que é da cena conta no dia do personagem
-    o = next(k for k, q in E['gente'].items() if k != pid and q.get('lugar') == p['lugar'] and q['estado'] == 'vivo' and improviso.coisas(E, q) and not all(v[2] for v in improviso.coisas(E, q).values())) if any(k != pid and q.get('lugar') == p['lugar'] and q['estado'] == 'vivo' and any(not v[2] for v in improviso.coisas(E, q).values()) for k, q in E['gente'].items() if isinstance(q.get('atributos'), dict)) else None
-    if o: q = E['gente'][o]; marca(E, pid, improvisou=None); marca(E, o, improvisou=None); q['mana'] = estado.mana_max(q); c = next(c for c, v in improviso.coisas(E, q).items() if not v[2]); s = improviso._pedido(E, o, [c, 'grande', 'pergunta o que houve'], {}); R['a verdade que o companheiro tira conta no dia do personagem'] = s['recebe'] == [o, pid]; s = improviso._pedido(E, o, [c, 'miúdo', 'ajuda a si'], {}); R['o miúdo dele, não'] = s['recebe'] == [o]
+    o = next(k for k, q in E['gente'].items() if k != pid and q.get('lugar') == eu(E)['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k) and isinstance(q.get('atributos'), dict)); q = E['gente'][o]; q.update(tradicao='arcano', feiticos=['seta']); q['corpo'] = dict(fome=0, sono=0, cansaco=0)
+    q['mana'] = estado.mana_max(q); marca(E, pid, improvisou=None, improviso=None); marca(E, o, improvisou=None); s = improviso._pedido(E, o, ['ar', 'grande', 'pergunta o que houve'], {}); R['a verdade que o companheiro tira conta no dia do personagem'] = s['recebe'] == [o, pid]
+    s = improviso._pedido(E, o, ['ar', 'miúdo', 'ajuda a si'], {}); R['o miúdo dele, não'] = s['recebe'] == [o]; s = improviso._pedido(E, o, ['ar', 'médio', 'escondido', 'leva o som dos dois'], {'em': pid}); R['o médio que ele faz no personagem, sim'] = s['recebe'] == [o, pid] and s['em'] == pid
+    luta.semente(4)
+    for _ in range(12):
+        marca(E, pid, improvisou=None, improviso=None); marca(E, o, improvisou=None, retrochoque=None); q = E['gente'][o]; q['mana'] = estado.mana_max(q); quieto(improviso.comando, E, o, ['ar', 'médio', 'escondido', 'leva o som dos dois'], {'em': pid}); x = quieto(improviso.comando, E, o, ['rola'], {})
+        if 'DEU CERTO' in x: break
+    v = improviso.voce(E)[0]; R['e o ganho é do personagem, na MESA dele, contado nos dois'] = '+6 no próximo andar escondido de Prova' in v and 'restam 2 de 3 hoje' in v and improviso._usos(E, E['gente'][o]) == 1 and improviso.de_pe(E, E['gente'][o]) is None
     R['o estado inteiro'] = not estado.valida(E); return _fim('IM7 A MESA E A PERGUNTA', R)
 
 

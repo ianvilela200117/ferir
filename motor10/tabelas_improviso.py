@@ -40,6 +40,9 @@ RETRO = dict(por=10, pena=-4, foco=1)      # o RETROCHOQUE: falhar por 10 ou mai
 TESTES = ('teste', 'fala', 'fuga', 'escondido', 'escutar', 'achar', 'gazua', 'desarmar', 'arrombar')      # o miúdo e o médio somam num destes, uma vez
 TESTE_DIZ = dict(teste='no próximo teste da cena (`teste.py`)', fala='no próximo pedido (`fala.py`; o preço não)', fuga='na próxima fuga (na estrada ou do bicho)', escondido='no próximo andar escondido', escutar='no próximo escutar à porta',
                  achar='na próxima procura (`masmorra.py procurar`)', gazua='na próxima fechadura com a gazua ou o grampo', desarmar='na próxima armadilha a desarmar', arrombar='no próximo arrombar')
+TESTE_PALAVRA = dict(       # o `teste.py` leva também o que foi preparado para um destes, se o nome do teste diz que é ele ("passar escondido pelo guarda"). Sem acento, no meio da palavra
+    escondido=('escond', 'sem ser vist', 'furtiv', 'sorrateir'), escutar=('escut', 'ouvir'), achar=('procur', 'achar', 'vasculh', 'revist'), gazua=('gazua', 'fechadura', 'cadeado'), desarmar=('desarm',),
+    arrombar=('arromb',), fuga=('fug', 'escapar'), fala=('convenc', 'persuad', 'pedir', 'mentir', 'intimid'))
 ESTORVOS = {                # o médio também tira um estorvo da cena, neste bloco e no seguinte: (as coisas que o tiram)
     'frio': ('fogo', 'corpo', 'sangue', 'bicho'),
     'escuro': ('fogo', 'luz'),
@@ -52,7 +55,8 @@ CAMPOS = {                  # o grande muda o começo da próxima luta: (as cois
     'luz': ('fogo', 'luz', 'palavra'),
     'limpo': ('ar', 'água'),
 }
-CAMPO_DIZ = dict(neblina='com a neblina nas duas primeiras rodadas', lama='com o chão de lama', luz='com luz: o escuro não pesa em ninguém', limpo='de céu limpo: nem chuva, nem vento, nem neblina')
+CAMPO_DIZ = dict(neblina='com a neblina nas duas primeiras rodadas', lama='com o chão em lama (de perto, da 2ª rodada em diante)', luz='com luz: o escuro não pesa em ninguém',
+                 limpo='de tempo bom: sem chuva, vento, neblina, lama nem calor')
 # e o grande `fato`: uma verdade sobre o que a coisa viu ou sente, que o Mestre tem de dar
 
 # ---------- O QUE O IMPROVISO NÃO FAZ ----------

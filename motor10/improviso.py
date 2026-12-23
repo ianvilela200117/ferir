@@ -83,6 +83,8 @@ def _usos(E, p):
     """quantos improvisos hoje (de quem faz e de quem recebe)"""
     m = (p.get('marca') or {}).get('improvisou'); return m.get('n', 0) if isinstance(m, dict) and m.get('dia') == E['relogio']['dia'] else 0
 
+def _resta(E, p): n = max(0, K.NO_DIA - _usos(E, p)); return f"{'resta' if n == 1 else 'restam'} {n} de {K.NO_DIA} hoje" if n else 'por hoje, acabou'
+
 
 def de_pe(E, p):
     """o ganho que ainda vale para esta pessoa (o bloco em que foi feito e o seguinte), ou None"""
@@ -107,10 +109,11 @@ def _pedido(E, pid, pos, op):
     if p['estado'] != 'vivo': sys.exit(f"{nm} não age: {estado.morte_diz(E, p)}")
     estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]; cs = coisas(E, p)
     if not cs:
-        aqui = sorted((q['nome'], f) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q.get('lugar') == p['lugar'] and not estado.fora(E, k) for f in q.get('feiticos') or [] if f in T.TRUQUES)[:3]
+        aqui = [(q['nome'], k, [f for f in q.get('feiticos') or [] if f in K.DO_TRUQUE]) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q.get('lugar') == p['lugar'] and not estado.fora(E, k)]
+        aqui = sorted(x for x in aqui if x[2])[:3]          # (quem sabe um truque é coisa que se vê: a MESA o diz em "Quem está aqui")
         sem = MM.poder(E, p, p['tradicao']) if p.get('tradicao') in K.COISAS else None      # a tradição que ele tem e que não lhe responde (o voto quebrado, sem laço)
-        sys.exit(f"{nm} não tem magia com que improvisar: {sem or 'quem sabe um truque que seja já mexe na coisa dele'}. Um truque se aprende em {W.ESTUDO[0]} blocos leves, com quem o sabe"
-                 + (f" (aqui: {', '.join(f'{a}, {T.nome_feitico(f)}' for a, f in aqui)}; `magia_mundo.py estudar {aqui[0][1]} com=ID`)" if aqui else ''))
+        sys.exit(f"{nm} não tem magia com que improvisar: {sem or 'quem sabe um truque que seja já mexe na coisa dele'}. Um truque se aprende em {W.ESTUDO[0]} blocos leves, com quem o sabe, que cobra a hora dele"
+                 + ('. Aqui: ' + ' · '.join(f"{a} sabe {_e(T.nome_feitico(f) for f in fs)} (`magia_mundo.py estudar {fs[0]} com={k}`)" for a, k, fs in aqui) if aqui else ''))
     como = '`magia_mundo.py improviso COISA TAMANHO PARA "o que ele faz"` (sozinho, `improviso` diz o que ele mexe e a chance)'
     if len(pos) < 2: sys.exit(f'falta dizer: {como}')
     c = _acha(pos[0], K.COISA_DIZ) or sys.exit(f'não há a coisa "{pos[0]}": {nm} mexe em {_diz_coisas(cs)}. Assim: {como}')
@@ -212,12 +215,12 @@ def _rola(E, s):
     elif feio:
         fo = MM.foco_de(E, pid); ef.append(['pessoa', pid, 'marca.retrochoque', 'poe', ag])
         if fo: ef.append(['item', fo['id'], 'dur', 'soma', -K.RETRO['foco']])
-        L.append(f"VOLTOU CONTRA {p['nome']}: " + (f"{fo['nome']} perde {K.RETRO['foco']} de durabilidade ({fo['dur'][0] - K.RETRO['foco']}/{fo['dur'][1]}), e " if fo else '') + f"o próximo teste da cena leva −{-K.RETRO['pena']}. A Mana foi.")
+        L.append(f"VOLTOU CONTRA {p['nome']}: " + (f"{fo['nome']} perde {K.RETRO['foco']} de durabilidade ({fo['dur'][0] - K.RETRO['foco']}/{fo['dur'][1]}" + (': gasto, não serve até o conserto' if fo['dur'][0] <= K.RETRO['foco'] else '') + "), e " if fo else '') + f"o próximo teste da cena leva −{-K.RETRO['pena']}. A Mana foi.")
     else: L.append('Não deu: a Mana foi, e mais nada.')
     if c['retro']: r['unica'] = list(r.get('unica') or []) + [('o retrochoque', c['retro'])]; L[0] = teste.diz(E, r) + (' (dois 1: falha sempre)' if dois else '')
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'lancar', ef, onde=lid, quem=list(dict.fromkeys([pid, s['em']])), texto=f"{p['nome']} improvisa com {K.COISA_DIZ[s['coisa']]} ({s['frase']}): {'deu certo' if r['passou'] else 'voltou contra ele' if feio else 'não deu'}")
-    return '\n'.join(L + [f"Mana {MM.diz_mana(E['gente'][pid])} · improvisos hoje: {_usos(E, E['gente'][pid])} de {K.NO_DIA}."])
+    return '\n'.join(L + [f"Mana {MM.diz_mana(E['gente'][pid])} · improviso: {_resta(E, E['gente'][pid])}."])
 
 
 # ---------- o comando (magia_mundo.py improviso) ----------
@@ -250,7 +253,7 @@ def ajuda(E, pid):
     """o que ele mexe, a chance de cada tamanho, e para que serve"""
     p = E['gente'][pid]; cs = coisas(E, p)
     if not cs: _pedido(E, pid, [], {})                      # recusa com o caminho (o truque que se aprende)
-    L = [f"IMPROVISO de {p['nome']}: mexe em {_diz_coisas(cs)}. Hoje: {_usos(E, p)} de {K.NO_DIA} (um por bloco)."]
+    L = [f"IMPROVISO de {p['nome']}: mexe em {_diz_coisas(cs)}. Um por bloco; {_resta(E, p)}."]
     ch = lambda t, x: _pct(conta(E, pid, t, x)['chance']); N = K.TAMANHOS
     for t in dict.fromkeys(v[0] for v in cs.values() if not v[2]):
         L.append(f"  {_e(c for c, v in cs.items() if v[0] == t and not v[2])}: " + ' · '.join(f"{tam} {ch(t, x['contra'])}" for tam, x in N.items()) + f" ({ch(t, K.VONTADE)} no que alguém esconde)")
@@ -286,11 +289,12 @@ def usou(E, pid, L, r=None):
     estado.aplica(E, 'mestre' if estado.luta_aberta(E) else 'lancar', _gasto(pid, L), onde=estado.onde(E, pid), quem=[pid], texto=f"{E['gente'][pid]['nome']} gasta {' e '.join(n.replace(', de improviso,', ' que chamou') for n, _ in L)}")
 
 
-def no_teste(E, op, oculto=False):
-    """(teste.py, a linha de comando) o improviso preparado e o retrochoque entram em op['mais']; o teste oculto do Mestre não os vê. Devolve o que entrou, para o `usou`"""
+def no_teste(E, op, oculto=False, o_que=''):
+    """(teste.py, a linha de comando) o improviso preparado e o retrochoque entram em op['mais']; o teste oculto do Mestre não os vê. O que foi preparado para um teste certo (andar escondido,
+    escutar, a fala...) entra também aqui, se o nome do teste diz que é ele. Devolve o que entrou, para o `usou`"""
     p = E['gente'].get(op.get('quem') or estado.eu(E))
     if oculto or not isinstance(p, dict) or not re.fullmatch(r'[+-]?\d+', str(op.get('mais', 0))): return []
-    L = _somas(E, p, 'teste', int(op.get('mais', 0)))
+    pr = (de_pe(E, p) or {}).get('para'); L = _somas(E, p, pr if any(x in _sa(o_que) for x in K.TESTE_PALAVRA.get(pr, ())) else 'teste', int(op.get('mais', 0)))
     if L: op['mais'] = str(int(op.get('mais', 0)) + sum(v for _, v in L))
     return L
 
@@ -346,7 +350,7 @@ def voce(E):
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or not vale(E): return []
     cs = coisas(E, p); m = de_pe(E, p)
     if not cs and not m and not _retro(E, p): return []
-    L = [f"Improviso (`magia_mundo.py improviso`): mexe em {_diz_coisas(cs)} · hoje {_usos(E, p)} de {K.NO_DIA}"] if cs else ['Improviso']
+    L = [f"Improviso (`magia_mundo.py improviso`): mexe em {_diz_coisas(cs)} · {_resta(E, p)}"] if cs else ['Improviso']
     if m: L.append(f"de pé: {_ganho(E, dict(m, em=pid), m['t'])} ({m.get('frase', '')})")
     if _retro(E, p): L.append(f"o retrochoque: −{-K.RETRO['pena']} no próximo teste da cena")
     return [' · '.join(L)]

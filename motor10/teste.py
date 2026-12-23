@@ -156,7 +156,7 @@ if __name__ == '__main__':
         v = op.get(k, pad)
         try: return int(v)
         except (TypeError, ValueError): sys.exit(f'"{k}=" pede um número inteiro (veio "{v}")')
-    imp = __import__('improviso').no_teste(E, op, 'oculto' in pos)      # (a equipe, céu) o improviso preparado (e o retrochoque) entra em `mais`, uma vez
+    imp = __import__('improviso').no_teste(E, op, 'oculto' in pos, pos[0])      # (a equipe, céu) o improviso preparado (e o retrochoque) entra em `mais`, uma vez
     r = rola(E, pos[0], pos[1], num('contra'), mais=num('mais', 0), quem=op.get('quem'), oculto='oculto' in pos)
     __import__('improviso').usou(E, r['quem'], imp, r)      # (a equipe, céu) e some
     if E.get('_uso'):                                       # (a etapa dos atributos) o teste solto do Mestre: o treino dele vai num evento só dele
