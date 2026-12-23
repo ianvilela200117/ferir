@@ -223,6 +223,8 @@ def pt3():
     for _ in range(12):
         if missoes.confere(E, mid, pid)[0]: break
         descansa(E, pid); diz(caca.coletar, E, pid, m['alvo'], m['ermo'], 4)
+        E['gente'][pid]['marca'].pop('caca', None)      # (a volta para casa não é o que esta conta mede: ele pode ter parado com um bicho à frente)
+    F = copy.deepcopy(E); F['gente'][pid]['marca']['caca'] = dict(ermo=m['ermo']); s = recusa(missoes.entrega, F, pid, mid) or ''; R['do meio do mato, com a saída aberta, não se entrega nada'] = 'a saída está aberta' in s and missoes.todas(F)[mid]['estado'] == 'tomada' and F['gente'][pid]['moedas'] == E['gente'][pid]['moedas']
     b0, a0, p0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas'], prata(E); s = diz(missoes.entrega, E, pid, mid); R['a colheita da mão dele se paga'] = E['gente'][pid]['moedas'] == b0 + m['paga'] and E['gente'][m['de']]['moedas'] == a0 - m['paga'] and prata(E) == p0
     # o lugar sem prata
     import random
