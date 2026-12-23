@@ -22,7 +22,7 @@ AC13 A CONFERÊNCIA: o que quem não construiu achou jogando: o nó do tratar di
     a ordem que ainda espera (a técnica longe do alvo, com o fôlego que enche debaixo dela; a atadura, o Brado e o remate que caem na ação a mais do esforço) não sai da fila sem se fazer.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
-import contextlib, copy, io, json, os, random, shlex, shutil, subprocess, sys, tempfile
+import contextlib, copy, io, json, os, random, re, shlex, shutil, subprocess, sys, tempfile
 import tabelas as T, tabelas_arvore as A, tabelas_talento as TT, tabelas_habilidades as TH
 import estado, arvore, pessoas, luta, magia, magia_mundo, oficio
 from itens import item
