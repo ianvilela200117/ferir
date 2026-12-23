@@ -8,14 +8,14 @@ EV4 AS RECUSAS DO JEITO: antes do Adepto, a técnica que não ganha, o jeito que
 EV5 A VOLTA ATRÁS: uma na vida, com um mestre da técnica no Mestre, 10 blocos; a pergunta abre de novo.
 EV6 A GENTE DO MUNDO tem o jeito dela pela semente: sempre o mesmo, os dois aparecem, nada se grava, e sem o marco ninguém tem.
 EV7 A ENTRADA NO SAVE: só o marco; a prata é a mesma, o estado inteiro, a segunda vez recusa.
-EV8 A TRANÇA FAZ O QUE DIZ: cada par, cada campo da linha dela acontece na luta e está na frase, e a frase não diz nada que a linha não tenha.
+EV8 A TRANÇA FAZ O QUE DIZ: cada par, cada campo da linha dela acontece na luta e está na frase, e a frase não diz nada que a linha não tenha; as duas somadas cabem no teto do porte, e cada grau muda um número.
 EV9 A TRANÇA DO COMEÇO AO FIM: três lutas ganhas, a pergunta, o nome do jogador, o treino, as duas somem, ela nasce, sai nas ordens e na mesa.
 EV10 AS RECUSAS DA TRANÇA: os pares proibidos, o grau, a classe, a conta por nível; e o que virou trança não volta por porta nenhuma.
 EV11 OS NOMES: todo par tem ao menos dois que servem e que a ordem da luta entende; o nome torto do jogador é recusado com o porquê.
-EV12 A CÓPIA: quem a leva três vezes numa luta e sai vivo pega o jeito dela, se tem a arma e a vaga; o jogador só descobre quando a levar.
+EV12 A CÓPIA: quem a leva três vezes numa luta e sai vivo pega o jeito dela, se tem a arma e a vaga, e a usa; o jogador só descobre quando a levar.
 EV13 A TRANÇA NO CATÁLOGO: quem a leva é o mundo dela; noutro mundo não existe; o registro torto é apontado.
 EV14 A FAIXA DO JEITO (N duelos cada, no Perito): nenhum jeito dá mais de 15 pontos sobre a técnica sem jeito, nem tira.
-EV15 A FAIXA DA TRANÇA (HB21; N lutas cada, no Perito): a pequena até +14, a que paga Mana até +25, na cena dela; em média, melhor que a melhor das duas.
+EV15 A FAIXA DA TRANÇA (HB21; N lutas cada, no Perito): a pequena até +14, a que paga Mana até +25, na cena dela; em média, melhor que a melhor das duas. Quem passa do teto na medida curta é medido de novo, com quatro vezes mais lutas.
 EV16 OS TEXTOS: sem travessão, sem buraco, uma linha de mesa no máximo, e só quando há o que fazer.
 EV17 PELA LINHA DE COMANDO: tudo de novo como o Mestre o toca, um processo por comando: a luta, a pergunta, a resposta, o `cumpre`, a MESA, o nome dele, o treino, a luta com ela.
 EV18 AS QUE NÃO SÃO DE LUTA (a Ameaça Surda, o Penhor, a Paciência, o Benzimento, o Risco do Talho): o número prometido muda onde ele é lido. Só com o catálogo novo; sem ele, elas não perguntam nada.
@@ -438,7 +438,10 @@ def ev12():
     quieto(estado.aplica, E, 'luta', volta(3), onde=q['lugar'], quem=[o], texto='prova'); E2 = copy.deepcopy(E); E3 = copy.deepcopy(E); L = quieto(HB.sobe, E, o); r = E['gente'][o]['habilidades'].get(ch) or {}; R['pega o jeito, no Iniciante, da cópia'] = (r.get('grau'), r.get('origem')) == (0, 'copia'); R['é do Mestre'] = any('só o Mestre' in x for x in L); R['uma vez'] = not quieto(HB.sobe, E, o)
     R['a cópia para no Mestre'] = H.ORIGEM_TETO['copia'] == 4; R['o estado inteiro'] = not estado.valida(E); S2, f2, e2 = _na_luta(E, pid); d = pessoas.ficha(estado.lutador(E, o)); R['e a leva à luta'] = ch in d['hab'] and d.get('evolui') is True
     E2['gente'][o]['habilidades'] = {k: reg(0) for k in list(H.HABILIDADES)[:arvore.vagas(E2['gente'][o])]}; quieto(HB.sobe, E2, o); R['sem vaga, não'] = ch not in E2['gente'][o]['habilidades']; E3['gente'][o]['maestria'] = {'arco': 4}; quieto(HB.sobe, E3, o); R['sem a arma dela, não'] = ch not in E3['gente'][o]['habilidades']
-    R['o personagem não copia a própria'] = not EV._levou(E, S, dict(f, tr_levou={ch: 9}), pid); return _fim('EV12 A CÓPIA', R)
+    R['o personagem não copia a própria'] = not EV._levou(E, S, dict(f, tr_levou={ch: 9}), pid)
+    with tranca('corte_brasa', 'corte_fundo') as (k, h):    # quem a copiou a usa: a que prende de perto (o Agarrão com outra, na leva nova) sai na mão do robô como um golpe
+        h['g']['prende'] = (1,) * 6; S, f, e = cena(k); R['a gente do mundo solta de perto a que prende'] = HB._robo_quer(S, f, k, luta.inimigos(S, f), False) == (e['nome'], None) and h['g']['prende'] == (1,) * 6
+    return _fim('EV12 A CÓPIA', R)
 
 
 def ev13():

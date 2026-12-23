@@ -596,10 +596,10 @@ def _alcance(a, b, armas):
 def _forca(x, porte):
     """a força de uma linha num grau, em pontos de vitória: a soma dos números dela pelo peso medido de cada um (V.PESA); `x` é {campo: o número do grau}"""
     n = x.get('golpes') or 1; q = lambda c: abs((x.get(c) or (0, 0))[0]) * (x.get(c) or (0, 0))[1]; d = x.get('dado'); vs = dict(x, dano=x.get('dano', 1.0) * n - 1, dado=0, queima=q('queima'), sangra=q('sangra'), cega=q('cega'), anda=1 if x.get('anda') else 0)
-    if d: a, b = (int(y) for y in d.split('d')); vs['dado'] = n * a * (b + 1) / 2
+    if d: vs['dado'] = n * sum(int(a) * (int(b) + 1) / 2 for a, b in re.findall(r'(\d+)d(\d+)', d))
     varias = porte == 'pequena' and n > 1
     if varias: vs.update({c: n * vs[c] for c in V.COM_DANO if c in vs})      # (a carga e o fogo entram a cada golpe)
-    return V.PESA_BASE[porte] + (V.PESA_VEZES if varias else 0) + sum(w[porte == 'grande'] * vs.get(c, 0) for c, w in V.PESA.items())
+    return V.PESA_BASE[porte] + (V.PESA_VEZES if varias else 0) + sum(w[porte == 'grande'] * (vs.get(c) or 0) for c, w in V.PESA.items())
 
 
 def _cinco(x): return math.floor(20 * x + .5) / 20      # em passos de 5%, que é como a mesa lê
@@ -607,7 +607,7 @@ def _cinco(x): return math.floor(20 * x + .5) / 20      # em passos de 5%, que �
 
 def _encolhe(v, u):
     """o número do efeito com u do que era (nunca some): a fração em passos de 5%, o inteiro para cima"""
-    if u == 1: return v
+    if u == 1 or not v: return v
     if isinstance(v, (tuple, list)): return (max(.05, _cinco(v[0] * u)) if isinstance(v[0], float) else math.ceil(abs(v[0]) * u) * (1 if v[0] > 0 else -1), v[1])
     return max(.05, _cinco(v * u)) if isinstance(v, float) else math.ceil(v * u)
 
@@ -618,7 +618,7 @@ def _piso(g, gb, porte): return tuple(min(x, y) if porte == 'grande' else min(y,
 def _cabe(g, gb, porte, mana=0, area=False):
     """O TETO (V.TETO): do Grão-Mestre para o Iniciante, cada grau fica com o maior passo de V.TETO_PASSOS que cabe na faixa do porte; e nenhum grau fica acima do seguinte. O que a técnica que dá o golpe traz de seu não
     encolhe: só o acerto e o dano que a trança tem a mais, e o que a outra põe; se nem a metade basta, o golpe da pequena bate mais leve"""
-    piso = _piso(g, gb, porte); dela = [c for c in V.CARREGA if c in g and c not in gb]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
+    piso = _piso(g, gb, porte); dela = [c for c in V.CARREGA if c in g and c not in gb]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v or 0)
     out = {c: list(v) for c, v in g.items()}; teto = [_forca({c: v[i] for c, v in gb.items()}, porte) + V.TETO_AREA for i in range(6)] if area else V.TETO['miuda' if 0 < mana <= V.MIUDA else porte]
     for i in reversed(range(6)):
         x = {c: v[i] for c, v in g.items()}; mais = x['acerto'] - piso[i]
@@ -641,8 +641,9 @@ def _cresce(g, piso):
 
 
 def _junta(k1, k2):
-    """A LINHA DA TRANÇA: o melhor acerto das duas; o melhor dano (até ×1,40); o que cada uma deixa no outro, inteiro; o fôlego de uma só. Com uma que paga Mana, sai o lance dela, pelo preço dela, com o que a
-    outra deixa. A que pega vários, ou bate mais de uma vez, dá os alvos, os golpes e o dano dela, e o que a outra põe se reparte (V.AREA_*). O que a forma não cumpre fica fora da linha (e do texto)"""
+    """A LINHA DA TRANÇA: o melhor acerto das duas; o melhor dano (até ×1,40); o que cada uma deixa no outro; o fôlego de uma só. Com uma que paga Mana, sai o lance dela, pelo preço dela, com o que a outra deixa.
+    A que pega vários, ou bate mais de uma vez, dá os alvos, os golpes e o dano dela, e o que a outra põe se reparte (V.AREA_*). As duas somadas não passam da faixa de uma Arte do mesmo porte (`_cabe`), e cada grau
+    muda um número (`_cresce`). O que a forma não cumpre fica fora da linha (e do texto)"""
     b, l = _papeis(k1, k2); hb, hl = _pai(b), _pai(l); gb, gl = hb['g'], hl['g']; grande = hb['porte'] == 'grande'; armas = _armas(b, l); z = (0,) * 6
     nao = (('quebra',) if grande else ()) + (V.COM_DANO if grande and 'dado' not in gb else ()) + (('recua', 'anda', 'defesa', 'planta') if hb['alvo'] == 'si' else ())
     g = {c: tuple(v) for c, v in gb.items() if c not in nao}; reparte = _reparte(hb)
