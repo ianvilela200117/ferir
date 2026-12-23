@@ -400,9 +400,10 @@ def decide(E, pid, enc):
 
 # ==================== A MESA ====================
 def mesa(E):
+    """uma linha, e só quando importa: quem já o espera na estrada, e quem escapou nesta semana (os outros, no `desafeto.py ver`)"""
     eu = estado.eu(E)
     if not eu or E['gente'][eu].get('estado') != 'vivo' or not duelo.vale(E): return []
-    L = [f"{E['gente'][d]['nome']} ({diz(E, d, True)})" for d in todos(E)]
+    L = [f"{E['gente'][d]['nome']} ({diz(E, d, True)})" for d in todos(E) if _m(E['gente'][d]).get('pronto') or _dia(E) - _m(E['gente'][d])['dia'] < M.SEMANA]
     return ['**Quem lhe quer mal:** ' + ' · '.join(L)] if L else []
 
 

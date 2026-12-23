@@ -472,9 +472,9 @@ def lista(E, pid):
         if X.ACEITA[0] <= c <= X.ACEITA[1]:
             h = tecnica_de(E, pid, k); import habilidade as HB
             sim.append(f"  {t}; {diz_mao(E, k)}; põe até {int((q.get('moedas') or 0) * _teto(c))} de prata" + (f"; tem {HB.nome(h)}, que você pode colher" if h else '') + (f"; {por}" if (por := _pronto(E, k, q['nome'])) else ''))
-        else: nao.append(f"{q['nome']} ({diz_chance(c)})")
+        else: nao.append((max(X.ACEITA[0] - c, c - X.ACEITA[1]), f"{q['nome']} ({diz_chance(c)})"))
     L.append(f"QUEM ACEITA UM DUELO {estado.em(E, lid).upper()}:" if sim else f"Ninguém aceita um duelo seu {estado.em(E, lid)} hoje.") ; L += sim
-    if nao: L.append('  Não aceitam (longe demais da sua força, para cima ou para baixo): ' + ', '.join(nao))
+    if nao: L.append('  Não aceitam (longe demais da sua força, para cima ou para baixo): ' + ', '.join(t for _, t in sorted(nao)[:X.LISTA_NAO]) + (f' e mais {len(nao) - X.LISTA_NAO}' if len(nao) > X.LISTA_NAO else ''))
     lv = (m.get('lugares') or {}).get(lid, 0)
     if sim: L.append(f"  Você já desafiou alguém aqui: outro desafio seu, neste lugar, só no Dia {lv}." if lv > hoje else '  Desafie com `ato.py duelo NOME`, e `aposta=40` (prata), `aposta=ITEM` (uma peça sua) ou `aposta=tecnica` (a sua arma contra o jeito dele); com `chance` no fim, só a conta.')
     c_ = m.get('conta') or {}
