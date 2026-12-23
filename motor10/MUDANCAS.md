@@ -699,13 +699,14 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 
 ### Os acertos (REGRAS 48)
 - **Os acertos da equipe:** os 89 nós da build que não faziam nada passam a fazer o que dizem (a Mana do nó entra na máxima de verdade); a única, a Arte, o feitiço e o remate escritos juntos saem os dois; as ordens entram como se fala; quem vence de feitiço cresce na tradição dele.
-- **A caça ao defeito:** os comandos dos livros e as ordens que a mesa oferece foram dados de verdade, certos e tortos, em vidas de perfis diferentes, e o que quebrava, o que a mesa oferecia para recusar e o registro cru na tela foram consertados. O banco `provas_acertos.py` (AC1 a AC12) os dá de novo a cada vez.
+- **A caça ao defeito:** os comandos dos livros e as ordens que a mesa oferece foram dados de verdade, certos e tortos, em vidas de perfis diferentes, e o que quebrava, o que a mesa oferecia para recusar e o registro cru na tela foram consertados. O banco `provas_acertos.py` (AC1 a AC13) os dá de novo a cada vez.
 Ao capítulo dos acertos, cada linha no item dela:
 - **Item 1 (a build):** a Defesa, o fôlego, a iniciativa, a coragem e a Firmeza do nó contam pela arma principal com que ele entra na luta; o acerto e o dano, em cada arma pela família dela. O talento que ainda não apareceu não se lê à mesa na tela da árvore (a linha é "SÓ O MESTRE"). O nó que o teto da build já engoliu se diz antes, e o `arvore.py poe` dele pede `mesmo`. A Medida Funda dá +1 na soma e +1 na coleta; o Traço Largo, +1 na soma e 2% no preço de venda. O nó do tratar diz os dias que dá.
 - **Item 2 (as ordens):** a técnica que espera o alcance não sai com o `folego` que enche; o `atar`, o Brado, a Mira e o remate não se gastam na ação a mais do esforço; o `atar ALIADO` confere o aliado na hora. As ordens das únicas que o livro escreve valem: `fazer frasco POÇÃO casa N` (o bom, num dos seus; o veneno, num inimigo), `fazer estacas` (na casa da frente), `fazer licao em ALVO` e `fazer conta em ALIADO` (só para esse um). A passiva mandada e a `casa N` que não cabe se recusam com a frase.
+- **Item 5 (largar):** a razão entra inteira, com aspas ou sem; o `ato.py luta larga` da luta de uma saída diz com que comando a saída se fecha.
 - **Item 6 (o preço):** o Carisma e os nós da venda, cada um com o seu número.
 - **Item 7 (a Palavra na Boca):** a de madrugada também acaba com o dia; o nome do feitiço entra como a mesa o escreve.
-- **Item 8 (o comando torto):** sem personagem nascido, uma frase; `ato.py comer carga` na estrada só se oferece a quem leva comida, e o comando que segue ou volta, só com nada à frente (diante do bicho ele se recusava).
+- **Item 8 (o comando torto):** sem personagem nascido, uma frase; `ato.py comer carga` na estrada só se oferece a quem leva comida, e o comando que segue ou volta, só com nada à frente (diante do bicho ele se recusava); o `viagem.py ver` diz o que cabe agora; o destino da viagem entra pelo nome; e quem escreve o nome da pessoa em vez do id ouve qual é o id.
 - **37.2, "Nenhum nó morto":** acrescenta "; e o número que passa do teto do gancho a árvore diz antes do ponto (o nó que não soma nada pede `arvore.py poe CHAVE mesmo`)".
 - **O banco:** AC13, a conferência.
 
