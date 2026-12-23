@@ -1371,8 +1371,8 @@ def estalo(E, S, f, pid):
     if isinstance(m.get('estalo'), int) and dia - m['estalo'] < H.ESTALO_SEMANA: return [], '', ''
     fam = _familia(S, f['arma']); hb = p.get('habilidades') or {}
     novas = [k for k in H.ESTALO_LISTA.get(fam, ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
-    novas = [k for k in novas if k not in __import__('evolui').gastas(p)]      # (a equipe, evolui) a que virou trança não se acende de novo
     if not novas or vagas_livres(p) < 1: return [], '', ''
+    if not (novas := [k for k in novas if k not in __import__('evolui').gastas(p)]): return [], '', ''      # (a equipe, evolui) a que virou trança não se acende de novo
     ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(hb['olho_luta'])) if 'olho_luta' in hb else 0)
     r = teste.rola_cem(E, f"o estalo ({p['nome']}, na luta com {f['arma']['nome']})", ch, quem=pid, oculto=True)
     if not r['passou']: return [], '', ''
