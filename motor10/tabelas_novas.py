@@ -149,7 +149,7 @@ FRASE = {
     'virote_joga': 'o virote joga para trás e vai desequilibrando até ele cair', 'ombrada': 'o escudo na frente: fere {dano}% mais, empurra uma casa e vai deixando tonto',
     'agarrao': 'trava: ele não sai do lugar no turno seguinte, e vai perdendo o pé', 'cabecada': 'testa na testa: vai deixando tonto até ele perder o turno',
     'hora_certa': 'em quem está aberto, com o corpo inteiro: acerta +{acerto} e fere {dano}% mais',
-    'guarda_fechada': 'as ações do turno atrás da arma: +{defesa} na Defesa e {devolve} de fôlego de volta; quem errar em você de perto se abre para a Hora Certa',
+    'guarda_fechada': 'o corpo atrás da arma até o próximo turno: +{defesa} na Defesa e {devolve} de fôlego de volta; quem errar em você de perto se abre para a Hora Certa',
     'passo_lado': 'fere menos, e sai uma casa sem levar golpe', 'cabo_queixo': 'de perto: fere menos, e vai deixando tonto até ele perder o turno', 'ponta_baixa': 'na perna: fere menos, e vai desequilibrando até ele cair',
     'pancada_elmo': 'fere menos, e vai deixando tonto até ele perder o turno', 'tiro_perna': 'fere menos, e vai desequilibrando até ele cair', 'soco_seco': 'no queixo: vai deixando tonto até ele perder o turno',
     'ponta_cajado': 'empurra uma casa quem colou',
