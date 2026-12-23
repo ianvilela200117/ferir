@@ -3284,7 +3284,7 @@ A medida (os pontos de vitória a mais, do Iniciante ao Perito, na cena da Arte;
 | O ROMPER A LINHA | agora é Arte de toda arma de perto: golpeia (90·95·95·100·105·110% do dano, acerto +1·1·2·2·3·4) e PASSA para o outro lado: o próximo golpe naquele inimigo vai pelas costas (+3), e o arqueiro que ele guardava fica ao alcance. **O preço:** 1 de fôlego além do da arma, 1 ação, e o golpe livre de quem ele atravessa; 1·1·2·2·3·3 por luta; não passa por quem é maior, nem no corredor de uma casa | `atacar ALVO`, `fazer romper` |
 
 **Os degraus que não mudavam nada** (eram 83) ganharam o número deles. Ninguém perdeu número.
-- **Na luta:** a Teima acende abaixo de 50·60·60·70·70·75% do PV; a Varrida, +0·1·1·2·2·2 no acerto do segundo golpe; o golpe livre do Manter à Distância, +0·10·10·10·15·20% de dano; na Mira Firme do Adepto, a cobertura e quem está no caminho pesam 2 a menos (4 do Mestre); a Mão que Estanca devolve 4·5·5·6·6·7% do PV; a Vigília alcança quem cai a 1·1·1·2·2·3 casas e dá +0·1·1·1·2·2 de Defesa a quem vela; quebrada, a Corrente guarda 0·0·1·1·1·2 pontos; a Mana Curta vale nos primeiros 1·2·3·4·4·5 feitiços da luta; a Mão no Rito devolve 50·60·60·75·75·100% da Mana do feitiço longo que se perde e, do Adepto, solta 1 longo uma rodada mais cedo por luta (2 do Mestre). Dez Artes pequenas e grandes ganharam um pouco no degrau que faltava.
+- **Na luta:** quem tem a Teima e cai soma 0·1·1·2·2·3 no dado da morte; a Varrida, +0·1·1·2·2·2 no acerto do segundo golpe; o golpe livre do Manter à Distância, +0·10·10·10·15·20% de dano; na Mira Firme do Adepto, a cobertura e quem está no caminho pesam 2 a menos (4 do Mestre); a Mão que Estanca devolve 4·5·5·6·6·7% do PV; a Vigília alcança quem cai a 1·1·1·2·2·3 casas e dá +0·1·1·1·2·2 de Defesa a quem vela; quebrada, a Corrente guarda 0·0·1·1·1·2 pontos; a Mana Curta vale nos primeiros 1·2·3·4·4·5 feitiços da luta; a Mão no Rito devolve 50·60·60·75·75·100% da Mana do feitiço longo que se perde e, do Adepto, solta 1 longo uma rodada mais cedo por luta (2 do Mestre). Dez Artes pequenas e grandes ganharam um pouco no degrau que faltava.
 - **Na cura:** o Sopro de Volta levanta com 5·7·10·12·15·20% do PV; do Aprendiz, o Trato de Campo não cansa quem trata; a Mão que Esquenta cansa 1 a cada 2·3·3·4·4·5 tratados; o Ferro em Brasa só cansa quem o leva no Iniciante e, do Perito, a ferida leve sara com meio dia.
 - **Na fala:** a Língua de Feira, +2·3·4·4·5·6; com um fio na mão, o Fio da Conversa soma +0·1·1·2·2·3; do Adepto, o jeito duro da Palavra Firme não ofende quem o ouve se falhou por menos de 3 (do Mestre, 5); o ameaçado da Ameaça Surda fica quieto 1·1·2·2·3·3 dias.
 - **No trabalho** (nunca no total da obra): o Malho Quente cansa 1 a cada 2·3·3·3·4·4 de calor; a obra que a Paciência fecha descansa 0·1·1·2·2·3; o Brio dá 1·1·2·2·3·4 de prumo e tira 0·1·1·2·2·2 de cansaço por bloco; se a obra da Têmpera Certa se perde no fogo, volta 0·25·50·50·50·50% da matéria; a Mão de Reparo conserta 6·7·8·9·10·11 por bloco; o estalo do Olho de Luta vai de +1% a +6%, de um em um.
@@ -3748,9 +3748,9 @@ a própria normal na Rara, forte da Épica para cima, apelão no topo; a passiva
 - **Os comandos:** `python3 unica.py ver` (as suas, com os números do degrau) · `ver CHAVE` (a de uma classe) · `lista` · `usa CHAVE [alvo=...]` (a que se usa fora da luta).
 
 **A Plena se sente.** Toda única que se usa rende, na Plena, pelo menos 3 pontos a mais que na Recebida, ou dá um uso a mais por luta (a LU2 o exige). As que mudaram de jeito:
-- **O Convite** (2·2·3 por luta): a guarda aberta custa −3·3·2 de Defesa, e a resposta leva 80·110·125% do golpe com +2·4·5 no acerto. **A Meia-Volta:** +3·4·5 de Defesa contra ele e +4·5·6 na resposta. **A Hora Emprestada** (1·2·3 por luta): a ação a mais custa 3% do PV; já não tira a do turno seguinte. **O Refrão:** +3·4·6 na Conjuração.
+- **O Convite** (1·2·2 por luta): a guarda aberta custa −3 de Defesa (era −5), e a resposta leva 80% do golpe (era a metade), com +1 no acerto na Plena. **A Meia-Volta:** +3·4·5 de Defesa contra ele e +4·5·6 na resposta. **A Hora Emprestada** (1·2·3 por luta): a ação a mais custa 3% do PV; já não tira a do turno seguinte. **O Refrão:** +3·4·6 na Conjuração.
 - **A Pele Emprestada:** o lobo morde melhor quem um aliado cercou **e também** quem sangra, quem está no chão e quem já perdeu metade do PV: vale para quem caça sozinho. Na Plena, duas peles juntas. **O Limo na Pedra** (2 de Mana, +11·12·13 na barra das pernas): os seus pisam ali e não escorregam.
-- **O Troco:** +20% por golpe guardado (+40% na Plena), até +60%, +80% e +160%, com +0·2·5 no acerto; a soltura é golpe raro, fora do teto de +40% da TÉCNICA (antes, o que passava dele se perdia). **O Nome no Caderno**, na Plena: o inimigo paga tudo o que tirar de qualquer um dos seus, até 40% do PV dele por rodada. **O Sino no Ar**, na Plena: 2 por luta, de 3 turnos, e o morto erra mais (−8). **A Rente à Orelha**, na Plena: 3 por luta, contra metade da proteção; troca de lugar com o amigo depois do golpe, e só se ele está mais ferido. **O Fogo para Todos**, na Plena: arde uma vez e meia o golpe, a mão não o apaga, e a lâmina acesa dá +3 no acerto e corta 15% mais. **O Pendão**, na Plena: +3 no acerto, e o golpe que os acerta ali tira 12% a menos.
+- **O Troco:** +20% por golpe guardado (+25% na Plena), até +60%, +80% e o dobro, com +0·1·2 no acerto; a soltura é golpe raro, fora do teto de +40% da TÉCNICA (antes, o que passava dele se perdia). **O Nome no Caderno**, na Plena: o inimigo paga tudo o que tirar de qualquer um dos seus, até 40% do PV dele por rodada. **O Sino no Ar**, na Plena: 2 por luta, de 3 turnos, e o morto erra mais (−8). **A Rente à Orelha**, na Plena: 3 por luta, contra metade da proteção; troca de lugar com o amigo depois do golpe, e só se ele está mais ferido. **O Fogo para Todos**, na Plena: arde uma vez e meia o golpe, a mão não o apaga, e a lâmina acesa dá +3 no acerto e corta 15% mais. **O Pendão**, na Plena: 2 por luta: ele arranca o pano e o finca onde a linha está.
 - **A Fala no Adro** volta a cada **28 dias** em cada lugar (era uma estação). **A mesa conta o que falta:** "pronta em Ponte da Cruz; em Várzea, daqui a 12 dias"; a da estação diz o dia em que volta.
 
 **As ligas** (a dupla de mãos do par: a mão dupla, a troca ligeira, o ofício na luta...) deixam de ser número que valia sempre: agora são o jeito da única do par (`dados/unicas/cruzadas.json`, "ligas").
@@ -4014,7 +4014,7 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 - **O exposto começa quando o turno acaba**, e não no golpe a que ela responde: a Meia-Volta funda não abre a guarda a quem ele está desviando. Quem foi fundo por último na rodada não se expõe a ninguém. A luta diz: "Fulano foi fundo e ficou exposto".
 - **De qual habilidade é o veio:** da primeira única que se usa da classe principal. As outras da ficha, as da segunda classe e as passivas são as de todo mundo.
 - **Na obra, na saída e na viagem** vale o veio com que a ordem foi dada, até o fim dela, ainda que ele troque de veio no meio.
-- **Onde um veio não muda nada, ele não se oferece, e a tela diz por quê** (das 288 que se usam: o FUNDO serve a todas, o LARGO a 267, o LEVE a 220). O LARGO pede uma conta por vezes numa janela que volta sozinha (a que é "uma por obra", "uma por peça", a jura, a que vale a saída inteira não têm segunda vez). Nas seis que tiram matéria do mato (o Dízimo do Mato, o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Pele Pedida, Ficou no Chão) o LARGO vale só na luta: o mato não dá em dobro no mesmo dia. O LEVE pede um preço que se parta e um efeito que se perca.
+- **Onde um veio não muda nada, ele não se oferece, e a tela diz por quê** (das 288 que se usam, em algum degrau: o FUNDO serve a todas, o LARGO a 267, o LEVE a 220). O LARGO pede uma conta por vezes numa janela que volta sozinha (a que é "uma por obra", "uma por peça", a jura, a que vale a saída inteira não têm segunda vez). Nas seis que tiram matéria do mato (o Dízimo do Mato, o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Pele Pedida, Ficou no Chão) o LARGO vale só na luta: o mato não dá em dobro no mesmo dia. O LEVE pede um preço que se parta e um efeito que se perca.
 
 **A escolha, ao nascer.** É a sexta pergunta da criação (27.2), igual para todos e **à escolha**: `6a` FUNDO, `6b` LARGO, `6c` LEVE, `6d` como todo mundo. Sem resposta, vale a de todo mundo, e quem não responde não perde nada: a troca da Firmada continua dele. O veio que não serve à única daquela build se diz, não se cobra, e ele nasce como todo mundo. O nascimento diz os números do veio dele, na luta e fora dela.
 
@@ -4038,7 +4038,7 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 | Primordial | 1 | 15 a 40, até 40 | +14,8 e +15,8 | +7,2 e +16,2 | +7,2 e +12,2 | +3,2 e +8,2 |
 | **todas** | 132 | | +7,1 e +10,7 | +6,2 e +10,2 | +6,8 e +11,3 | +5,1 e +10,3 |
 
-O que passava da faixa perdeu o que passou, e está escrito nas tabelas: na luta, o FUNDO da Haste Fincada, do Tiro de Aviso e do Fel no Vento é só o degrau de cima; a vez a mais do LARGO da Mão do Dono e do Salto da Vara vale um degrau menos, e a do Onde a Seta Cai vem sem a segunda flecha; o LEVE do Refrão e do Virote Guardado (um feitiço e um tiro de graça) e o do Frasco de Centelha (a Mana voltaria maior do que entrou) não se oferecem. Fora dela, o FUNDO não melhora na Plena o que faria prata (a Gota Forte), o que furaria a escada da obra (a Obra Prometida, o Ferro com Sede) nem o que passaria do teto do mato, de 8 de matéria por dia por cima de quem não a tem (o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Semente Guardada e o Sumo do Dia, medidos numa estação de 91 dias).
+O que passava da faixa perdeu o que passou, e está escrito nas tabelas: na luta, o FUNDO da Haste Fincada, do Tiro de Aviso e do Fel no Vento é só o degrau de cima; a vez a mais do LARGO da Mão do Dono e do Salto da Vara vale um degrau menos, e a do Onde a Seta Cai vem sem a segunda flecha; o LEVE do Refrão e do Virote Guardado (um feitiço e um tiro de graça) e o do Frasco de Centelha (a Mana voltaria maior do que entrou) não se oferecem. Fora dela, o FUNDO não melhora na Plena o que faria prata demais (a Gota Forte, o Vendido Ainda Quente, que na Firmada também não adianta a próxima encomendada), o que furaria a escada da obra (a Obra Prometida, o Ferro com Sede) nem o que passaria do teto do mato (ou ficaria encostado nele), de 8 de matéria por dia por cima de quem não a tem (o Dízimo do Mato, o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Semente Guardada e o Sumo do Dia, medidos numa estação de 91 dias).
 
 **O banco** (`python3 provas_veio.py [N] [ve1 ve2 ...]`): VE1 as tabelas · VE2 a conta dos três veios em toda habilidade · VE3 quem não tem veio não sente nada · VE4 a sexta pergunta · VE5 a troca · VE6 o texto diz o número que vale · VE7 na luta paga-se o que se diz · VE8 as ordens de fora da luta, em cada veio · VE9 as faixas · VE10 o save que já nasceu não sente nada · VE11 do nascimento à luta e de volta ao mundo · VE12 a bolsa, a escada da obra e a estação no mato. **Mudou número de única, de cena ou de veio, a medida se guarda de novo:** `python3 provas_veio.py guarda 100 fora`, e depois `guarda 300 fora` (a VE9 diz quais ficaram velhas).
 
@@ -4760,7 +4760,7 @@ A ordem de cada feitiço de cena: `magia_mundo.py lancar NOME [alvo=...]` (a lis
 Quem é ardente não se molha. O resto (dobrar o dano, encadear) não existe: uma combinação por lance a favor, e nunca duas.
 
 40.4 **Curto ou cheio.** Doze dos feitiços de sempre têm dois jeitos. O curto é o que se conhece. O **cheio** (`lancar seta cheia em NOME`; `cheio`, `cheia` e `cheias` valem todos) gasta **o turno todo** e a Mana da tabela, sai um por turno, e é só de quem o jogador comanda. O de grau 2, que já gastava o turno, começa agora e sai no começo do próximo.
-A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na chuva ou com gente no caminho; a cura cheia quando o ferido está longe; o prender cheio em quem vem chegando.
+A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na chuva ou com gente no caminho; a cura cheia quando o ferido está longe; o prender cheio em quem vem chegando, se há mais de um inimigo (num duelo, dois curtos rendem mais). A ordem escrita à mão vale sempre.
 
 | feitiço | Mana | o cheio faz |
 |---|---|---|
@@ -4813,7 +4813,7 @@ A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na
 | clarão +4 (contra a arqueira, +12) · rajada +10 · breu +10 com a lança de fogo · faísca 0 a +3 · fio aceso +1 com três, +10 com cinco · estilhaço +10 · passo curto +12 · desfazer +12 contra a bruxa · tremor +13 · queda de estrela +15 | juízo +1 (contra o maldito, +14) · muralha +9 · cura em roda +2 com três, +6 com cinco · esconjuro +14 contra seis mortos-vivos · círculo santo +10 | vinha +8 contra o mago lá atrás · casca +4 a +6 · granizo 0 (de noite, +7) · aguaceiro +1 sozinho · enxame +13 · inverno +14 · velho do ermo +12 (com três de cada lado, +1) | sombra +9 a +11 · unha da noite 0 (de noite, +9) · mordaça +8 contra o mago · sono +7 · sanguessuga +8 · cão de sombra +8 · fome da cova +7 |
 
 O que vale 0 na régua vale noutra coisa: a faísca, o granizo e a unha da noite são o segundo feitiço que fere de quem nasce mago (e os dois últimos, os que o escuro não atrapalha), e o aguaceiro arma o gelo e o raio.
-O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; os piores, o escudo com três de cada lado e o prender num duelo). A luta sem nada disso sai igual à de antes, dado por dado.
+O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; o pior, o escudo com três de cada lado). A luta sem nada disso sai igual à de antes, dado por dado.
 
 ## 41. O céu do dia e a magia de improviso (a equipe do Dia 310)
 
@@ -4930,7 +4930,7 @@ rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contr
 
 42.2 **A Hora Certa e a Guarda Fechada: o ciclo de um contra um.** Bater sempre deixou de ser a única resposta certa.
 
-- **A Guarda Fechada** (`Nome: fazer guarda fechada`) troca as ações do turno por Defesa até o próximo turno (+5 a +7, no teto de +8 com a Guarda do escudo e a de Bigorna) e devolve 1 de fôlego. Quem errar nela **a até 2 casas** fica **ABERTO** até o fim da rodada seguinte, e a luta faz uma parada: é a hora de cobrar. A ação a mais de quem se esforça ainda sai: ele golpeia pouco, e não nada.
+- **A Guarda Fechada** (`Nome: fazer guarda fechada`) troca as ações do turno por Defesa até o próximo turno (+5 a +7, no teto de +8 com a Guarda do escudo e a de Bigorna) e devolve 1 de fôlego. Quem errar nela **a até 2 casas** fica **ABERTO** até o fim da rodada seguinte, e a luta faz uma parada: é a hora de cobrar (uma parada por guarda: quem mais se abrir depois do primeiro fica no quadro, e pode ser cobrado do mesmo jeito). A ação a mais de quem se esforça ainda sai: ele golpeia pouco, e não nada.
 - **A Hora Certa** (`Nome: fazer hora certa em ALVO`) é o golpe com o corpo inteiro. Só vai em quem está **no chão, tonto, preso, sem fôlego** ou **que errou na sua guarda**. A mesa só a mostra quando há de quem cobrar, e diz por quê. Com `sempre` no fim da ordem, ela espera e sai cada vez que ele se abre.
 - **Fechar a guarda não é perder a vez, e não é de graça.** No berço (as três builds do guarda, no nível 5, tudo Comum, contra outro guarda), quem a fecha leva de 25 a 30% menos dano na rodada, e dá de um terço a metade do que daria; o outro erra e se abre em mais de 9 de 10 rodadas; e a Hora Certa fere de 15 a 35% mais que o golpe comum em quem está caído. Fechar e cobrar vence tanto quanto só bater (de 48 a 60% contra de 50 a 57%): é outro jeito de lutar, e não o jeito certo.
 
@@ -4977,7 +4977,7 @@ rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contr
 - **O nome diz onde bate.** O Tiro na Perna fere a perna, a Pancada no Elmo fere a cabeça. A peça que protege continua a que o dado achou: mirar na cabeça de quem não tem elmo não multiplica o golpe (quem luta sem elmo guarda a cabeça primeiro).
 - **"O outro golpeia pior"** tira do acerto dele no turno seguinte, e só nele (a areia, o ácido, o braço dormente, a voz). Pesa no golpe, no tiro, no lance da Arte e no feitiço que voa. Duas não somam: vale a pior.
 - **"A armadura melhor que a arma vale só tanto"** é a lei do Golpe de Quebra: não soma com ele, vale a mais forte.
-- **A Areia nos Olhos** pega cada inimigo uma vez por luta, pegue ou não. **A Cobrança** nunca mata quem a faz: deixa 1 de PV. **O Berro de Feira** e a Areia não gastam ação, mas são a técnica do turno.
+- **A Areia nos Olhos** pega cada inimigo uma vez por luta, pegue ou não. É da mão livre: nada da arma que está na outra vai junto nem se gasta (o efeito da peça, o veneno na lâmina, o fio), a besta continua carregada, e o primeiro golpe da luta ainda está por vir. **A Cobrança** nunca mata quem a faz: deixa 1 de PV. **O Berro de Feira** e a Areia não gastam ação, mas são a técnica do turno.
 - **Preso** pela técnica não anda nem recua; bate em quem está ao alcance. Solta-se no fim do turno dele.
 - **A ordem:** `Nome: fazer TÉCNICA [em ALVO] [sempre]`, com ou sem acento, e um pedaço do nome basta se só uma das dele o tem. **O nome inteiro é sempre da técnica**; a primeira palavra sozinha é da habilidade única da classe, quando ela começa igual (`fazer correia no pé` e `fazer correia`). O que não pode é recusado antes do dado, com a frase.
 
@@ -5242,9 +5242,9 @@ Três coisas que põem gente com nome do outro lado: quem quer medir-se com ele,
 - **Quem não segura a mão.** É 1 em cada 10, é da pessoa (a mesma, sempre) e vai dito antes: "dizem que não segura a mão quando o sangue esquenta". Com ele, na metade do PV a luta **para e pergunta**:
   - `Nome: parar`: ele baixa a arma, leva um último golpe, que fere mas não mata, seguram o outro, e vale a regra. Quem não parou perde até 2 de fama.
   - `Nome: seguir`: daí em diante é luta de verdade. Pode morrer gente, e a aposta é de quem ficar de pé.
-- **O desafio que chega.** O primeiro, de 8 a 16 dias depois do nascimento (ou da entrada). Depois de cada um, 14 dias de sossego; daí em diante, a cada 7 dias, 1 em 2 de chegar outro: dá um a cada 2 ou 3 semanas, contra quem vive de arma ou de feitiço de luta (nível 3 ou mais, 16 anos ou mais). Vem alguém do lugar, ou um aventureiro, um caçador ou um ladino de até duas estradas. Nunca a família, nem quem já desafiou há pouco (os 6 últimos).
+- **O desafio que chega.** O primeiro, de 8 a 16 dias depois do nascimento (ou da entrada). Depois de cada um, 14 dias de sossego (e pelo menos 7 depois de um duelo lutado); daí em diante, a cada 7 dias, 1 em 2 de chegar outro: dá um a cada 2 ou 3 semanas, contra quem vive de arma ou de feitiço de luta (nível 3 ou mais, 16 anos ou mais). Vem alguém do lugar, ou um aventureiro, um caçador ou um ladino de até duas estradas. Nunca a família, nem quem já desafiou há pouco (os 6 últimos).
   - **De força parecida:** a chance dele é MEDIDA em 40 duelos de ensaio, com dado à parte, e tem de ficar entre 30% e 70%. Depois de três vitórias seguidas, quem vem é mais forte (de 12% a 35%).
-  - Chega pela caixa, com 3 dias para responder: aceito · aceito, e aposto a arma contra a técnica dele · recuso. Calar é recusar. **Recusar custa 1 de fama** (a quem tem), e a pessoa lembra (−1). Aceito, o duelo o espera na praça até 10 dias depois do desafio; **não aparecer custa 2 de fama** e −2 na memória dela.
+  - Chega pela caixa, com 10 dias para responder: aceito · aceito, e aposto a arma contra a técnica dele · recuso. Calar é recusar. **Recusar custa 1 de fama** (a quem tem), e a pessoa lembra (−1). Aceito, o duelo o espera na praça até 17 dias depois do desafio; **não aparecer custa 2 de fama** e −2 na memória dela.
   - A classe que carrega o fardo do nome que anda (33) tem 7 dias de sossego em vez de 14.
 - **Ele também desafia:** `ato.py duelo` diz quem aceita ali, a arma, o que dizem da mão dele, quanto põe na mesa e a chance; `ato.py duelo NOME` abre. Uma vez a cada 28 dias em cada lugar. A pessoa aceita se a chance dele está entre 20% e 80%. Com `chance` no fim, só a conta.
 - **A aposta** sai dos dois e vai a quem vence:
@@ -5275,7 +5275,7 @@ Três coisas que põem gente com nome do outro lado: quem quer medir-se com ele,
   - A chance vai dita antes de escolher, medida em 60 lutas de ensaio, com o que ele traz à vista.
   - Contra quem veste Épico ou melhor ele já não chega: quem ficou forte de verdade deixa os velhos inimigos para trás.
   - Volta até 3 vezes; na terceira de que escapa, ou se vence a terceira, desiste. Enquanto não volta, o rancor dele age como o de qualquer inimigo (34).
-- **Na mão dele** (caído ou rendido, com o campo): a caixa pergunta, com 2 dias. Sem resposta, a guarda.
+- **Na mão dele** (caído ou rendido, com o campo): a caixa pergunta, e o turno não fecha sem a pergunta à mesa. Sem resposta até o dia seguinte, a guarda.
 
 | A letra | O que faz |
 | --- | --- |
@@ -5290,8 +5290,8 @@ Três coisas que põem gente com nome do outro lado: quem quer medir-se com ele,
 | O elo | Quando | O que é | O que dá |
 | --- | --- | --- | --- |
 | 1. O mestre | 7 a 14 dias depois da classe | alguém que sabe mais do caminho quer ver trabalho: 2 ou 3 obras do ofício dela (ou 2 lutas), ou 12 blocos de prática; 35 dias para fazer e mostrar na terra dele (`caminho.py mostra`) | +6 marcas na habilidade da classe que está mais atrás, e +2 na memória dele |
-| 2. O rival | 3 a 6 semanas depois | alguém da mesma classe (sem ninguém, do mesmo caminho) vem medir-se: 5 dias para responder, e mais 10 para a prova | o feito de dureza 3 que a Firmada pede, e fama (+2 no duelo, +1 no ofício) |
-| 3. A escolha | 3 a 6 semanas depois da Firmada | o mestre e o rival brigam pelo nome da classe, e ele fica com um: **o outro vira inimigo, para sempre**; a prova é contra ele, na terra do mestre, em 28 dias. Não escolher fecha o elo, e os dois lembram (−1) | o feito de dureza 5, com notícia, que a Plena pede, e +3 de fama |
+| 2. O rival | 3 a 6 semanas depois | alguém da mesma classe (sem ninguém, do mesmo caminho) vem medir-se: 10 dias para responder, e mais 10 para a prova | o feito de dureza 3 que a Firmada pede, e fama (+2 no duelo, +1 no ofício) |
+| 3. A escolha | 3 a 6 semanas depois da Firmada | o mestre e o rival brigam pelo nome da classe, e ele fica com um: **o outro vira inimigo, para sempre**; 10 dias para escolher, e mais 28 para a prova, que é contra ele, na terra do mestre. Não escolher fecha o elo, e os dois lembram (−1) | o feito de dureza 5, com notícia, que a Plena pede, e +3 de fama |
 
 - **A prova.** Da classe que vive de luta, o duelo (46.1). Das outras, um bloco e um dado, contra o que o outro faria: a obra contra a obra, a leva contra a leva, a cura contra a cura, o rito contra o rito, o rastro, a venda, o passo, o feitiço (`caminho.py prova`). O dado: 2d20 + o bônus do atributo do ofício + 2 por grau da mão + 2 por categoria da melhor peça que ele fez e leva (nos ofícios que fazem peça).
 - **A chance vai dita antes, e fica na faixa do elo:** de 35% a 65% no segundo, de 25% a 45% no terceiro. De força muito diferente, um dá **partido** ao outro: no duelo, a luta acaba antes para quem o dá (de 40% a 10% do PV perdido, em vez de metade); no ofício, um número. O partido se combina no dia do pedido: daí em diante, a mão que cresce e a peça melhor contam inteiras.
@@ -5396,7 +5396,7 @@ Nos comandos da masmorra e da mão na bolsa, a palavra desconhecida **recusa com
 | SO1 | a boca: ninguém sai antes da ordem, e `grupo: segurar` não mexe em quem comanda |
 | SO2 | no escuro, nenhuma recusa nem tela conta quantos são ou o que a sala guarda |
 | SO3 | a chance da mesa é a do dado, em cada gesto; o que falha acorda a sala e não tira nada do lugar |
-| SO4 | o ladino só não rende mais do que o grupo, e corre risco |
+| SO4 | o ladino só não rende mais do que o grupo, corre risco, e sempre há saída de lá |
 | SO5 e SO6 | a prata sai da bolsa da vítima, o alerta sobe e some, e nada anda antes da multa ou do cepo |
 | SO7 | com 0 de prata há sempre um caminho; de dia, o honesto e o torto |
 | SO8 | a renda do furto, em 28 dias: ficando numa vila só, até a diária do ofício do mesmo grau (com 10% de folga); andando por quatro vilas, até 1,6 diária, com a estrada no meio |
@@ -5404,17 +5404,17 @@ Nos comandos da masmorra e da mão na bolsa, a palavra desconhecida **recusa com
 | SO10 | todo comando que o texto diz existe |
 | SO11 | o macaco: atos ao acaso, e nada quebra |
 
-Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta não baixa); quem anda acha a vila seguinte calma, e por isso rende mais, com a estrada, a cama e a fama de Mão-Leve por conta dele:
+Medido (SO8, `provas_sombra.py 300`), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta não baixa); quem anda acha a vila seguinte calma, e por isso rende mais, com a estrada, a cama e a fama de Mão-Leve por conta dele:
 
 | A mão | Agilidade | Uma vila só | Quatro vilas | A diária do ofício do mesmo grau |
 | --- | --- | --- | --- | --- |
-| Iniciante | 60 | 1,0 | 0,8 | 6 |
-| Iniciante | 80 | 3,7 | 6,6 | 6 |
-| Treinado | 70 | 3,1 | 6,2 | 12 |
-| Treinado | 85 | 8,1 | 13,2 | 12 |
-| Mestre | 75 | 6,6 | 10,7 | 20 |
-| Mestre | 90 | 11,6 | 20,5 | 20 |
-| Lendário | 95 | 17,2 | 27,8 | 20 |
+| Iniciante | 60 | 0,8 | 1,1 | 6 |
+| Iniciante | 80 | 3,9 | 6,5 | 6 |
+| Treinado | 70 | 4,0 | 6,9 | 12 |
+| Treinado | 85 | 7,0 | 12,4 | 12 |
+| Mestre | 75 | 7,2 | 11,6 | 20 |
+| Mestre | 90 | 10,5 | 19,0 | 20 |
+| Lendário | 95 | 16,2 | 27,7 | 20 |
 
 ## 48. Os acertos: o que o livro dizia e a mesa não fazia (a equipe do Dia 310)
 
