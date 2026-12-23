@@ -38,3 +38,53 @@ Escrito pela frente CATÁLOGO para quem junta. O contrato: `DESENHO_EQUIPE.md`, 
 - **A Pele Emprestada:** o lobo morde melhor quem um aliado cercou **e também** quem sangra, quem está no chão e quem já perdeu metade do PV: vale para quem caça sozinho. Na Plena, duas peles juntas. **O Limo na Pedra** (2 de Mana, +11·12·13 na barra das pernas): os seus pisam ali e não escorregam.
 - **O Troco:** +20% por golpe guardado (+25% na Plena), até +60%, +80% e o dobro. **O Fogo para Todos**, na Plena: a mão não apaga. **O Pendão**, na Plena: +3 no acerto, e o golpe que os acerta ali tira 12% a menos.
 - **A Fala no Adro** volta a cada **28 dias** em cada lugar (era uma estação). **A mesa conta o que falta:** "pronta em Ponte da Cruz; em Várzea, daqui a 12 dias"; a da estação diz o dia em que volta.
+
+**O banco** (`python3 provas_catalogo.py N [so=CT1,HB17]`): CT1 a CT16 cada habilidade na cena dela · CT17 a árvore · CT18 as únicas que se sentem · HB17 nenhuma muda (cada chave do catálogo tem quem a leia, e a cena mínima, com e sem ela, dá número diferente) · HB18 nenhum grau mudo (cada degrau muda um número, e a tela da subida o diz). A LU2 (`provas_unicas.py`) cobra o crescer das únicas.
+
+## 2. Para o `GUIA_MUNDO.md` (depois da linha 85, a das Artes)
+
+- **As que se pedem (REGRAS 29.12):** `fala.py pede PID DEGRAU "o quê" ouvem=PID,PID` (a Praça) · `penhor="o que prometo" ate=DIA`, e depois `habilidade.py cumpre PID "feito"` · `oferta` (o Avaliador, no topo) · `habilidade.py benze` · `habilidade.py talho PEÇA` · `oficio.py pede ... molde=EFEITO` · `encanto.py gravar ITEM FEITIÇO conta` · `arvore.py poe NÓ mesmo`. As outras valem sozinhas: a chance já as conta.
+
+## 3. Para o `MUDANCAS.md`
+
+- **O catálogo que se sente (REGRAS 29.12):** as 14 habilidades sem gancho valem no comando, os 83 degraus mudos ganharam número, o Romper a Linha virou Arte, a árvore diz antes da compra o nó que não serve com a arma de hoje, e a Paciência da Alquimia virou a Medida Certa. Novos: `catalogo.py`, `tabelas_catalogo.py`, `provas_catalogo.py`. Sem entrada no save: vale pelo que cada um já tem.
+- **As únicas que não se sentiam (REGRAS 33.12):** 38 com número novo e medida nova; a LU2 passa a cobrar que a Plena renda 3 pontos a mais que a Recebida, ou dê um uso a mais; a Fala no Adro volta em 28 dias, e não numa estação; a mesa diz em que lugar e em que dia a única fica pronta.
+
+## 4. As linhas a trocar
+
+| Onde | sai | entra |
+| --- | --- | --- |
+| `REGRAS.md:3111` | "abaixo de metade do PV, acerto +1 a +4" | "abaixo de 50·60·60·70·70·75% do PV, acerto +1 a +4" |
+| `REGRAS.md:3112` | "(no GM, inteiro); usos 1·1·2·2·3·3" | "(no GM, inteiro) e +0·1·1·2·2·2 no acerto; usos 1·1·2·2·3·3" |
+| `REGRAS.md:3113` | "o golpe livre em quem entra no alcance, +1 a +4;" | "o golpe livre em quem entra no alcance, +1 a +4 e +0·10·10·10·15·20% de dano;" |
+| `REGRAS.md:3114` | "+2 a +5 no próximo tiro;" | "+2 a +5 no próximo tiro; do Adepto, a cobertura e quem está no caminho pesam 2 a menos (4 do Mestre);" |
+| `REGRAS.md:3118` | "corta 1 a todos os filetes e cura;" · "a ferida leve sara com 1 dia de repouso, no Grão-Mestre também a grave, com 3; +1 de cansaço em quem o leva" · "a Vigília (a reação que firma o aliado que cai ao lado), o Benzimento." | "corta 1 a todos os filetes e cura 4 a 7% do PV;" · "a ferida leve sara com 1 dia de repouso (meio, do Perito), no Grão-Mestre também a grave, com 3; no Iniciante, +1 de cansaço em quem o leva" · "a Vigília (a reação que firma o aliado que cai perto), o Benzimento (29.12)." |
+| `REGRAS.md:3119` | "a Voz da Praça, o Olho de Avaliador, o Penhor (no catálogo; o gancho delas é do Mestre, em cena)." | "a Voz da Praça, o Olho de Avaliador e o Penhor (29.12)." |
+| `REGRAS.md:3120` | "(o conserto por bloco: 6 a 10, vale a melhor fonte)" · "o Ler a Peça, o Faro de Trilha, o Traço Fiel e a Medida Certa (no catálogo; a classe as traz na fase 4)." | "(o conserto por bloco: 6 a 11, vale a melhor fonte)" · "o Ler a Peça, o Faro de Trilha, o Traço Fiel e a Medida Certa (29.12)." |
+| `REGRAS.md:3121` | "o Risco do Talho e o Eco de Golpe (no catálogo)." | "o Risco do Talho e o Eco de Golpe (29.12)." |
+| `REGRAS.md:3122` | "a Picada, o Passo Manso, o Romper a Linha, a Marcha Longa." | "a Picada, o Passo Manso, o Romper a Linha, a Marcha Longa (29.12)." |
+| `REGRAS.md:3123` | "(o longo perdido devolve metade da Mana; do Adepto, o longo sai de uma vez, uma vez por luta; do Mestre, as duas coisas), a Mana Curta (o primeiro feitiço da luta custa 1 ou 2 a menos)." | "(o longo perdido devolve 50·60·60·75·75·100% da Mana; do Adepto, um longo por luta sai uma rodada mais cedo, dois do Mestre), a Mana Curta (os primeiros 1·2·3·4·4·5 feitiços da luta custam 1 ou 2 a menos)." |
+| `REGRAS.md:3582` | "LU2 as faixas" | "LU2 as faixas, e a que se usa cresce da Recebida à Plena" |
+| `REGRAS.md:3725` | "quem pisa ali escorrega, os seus também" | "quem pisa ali escorrega; os seus, não" |
+| `REGRAS.md:3750` | a linha inteira ("**Os seus também escorregam** no Limo na Pedra. O robô não o põe na própria casa.") | "**Os seus não escorregam** no Limo na Pedra: o musgo os conhece." |
+| `REGRAS.md:4347` | "`arvore.py poe CHAVE` (evento "arvore": o nó e a habilidade que ele dá)" | "`arvore.py poe CHAVE [mesmo]` (evento "arvore": o nó e a habilidade que ele dá; a que a pessoa já tem sobe um grau; o `mesmo` compra o nó que não serve com a arma de hoje)" |
+| `MUDANCAS.md:424` | "**No catálogo, sem gancho no motor:** ... (o Mestre os aplica em cena; a classe da fase 4 traz a maioria). **A Mão de Reparo e o Ajuste Fino dão o efeito e ainda não ganham marca** (...)" | fica como história, com "(feito no Dia 310: REGRAS 29.12)" no fim |
+| `MUDANCAS.md:428` | "**Pendente:** as 14 habilidades do catálogo sem gancho no motor, e a marca da Mão de Reparo e do Ajuste Fino." | o mesmo: "(feito no Dia 310)" |
+| `MUDANCAS.md:541` e `:643` | "o Romper a Linha e o Eco de Golpe não entram na oferta nem no quadro, porque a luta ainda não os lê" | o mesmo: "(desde o Dia 310 a luta os lê, e eles entram)" |
+
+O 37.3 (`REGRAS.md:4345`) ganha, no fim: "O nó que não serve com a arma de hoje diz isso antes da compra e pede `mesmo`; o que dá uma habilidade que a pessoa já tem sobe um grau dela, até um grau acima do que ele dá (CT17)."
+
+## 5. As provas velhas que esta frente reescreveu, com o porquê
+- **LU2** (`provas_unicas_luta.py`): passa a cobrar que a única que se usa cresça da Recebida à Plena (3 pontos, ou um uso a mais). Ficam de fora, com o motivo escrito ao lado (`CRESCE_FORA`), a Morte Solta (na Plena vale uma vez por luta, e não por dia) e a Palavra Engolida (na Plena alcança o feitiço de grau 3): a cena mede uma luta só, com feitiços de grau 1 e 2. As metas de entrada e de teto não mudaram.
+- **AR6, HB15 e HB16** (`provas_arvore.py`, `provas_habilidades.py`): o Romper a Linha é Arte e não é de árvore nenhuma. As três contavam que toda Arte tivesse árvore; agora aceitam a que não tem.
+- **BN1 e BN2** (`provas_build.py`): tinham o Romper a Linha e o Eco de Golpe como exceção ("a luta não os lê"). A exceção caiu: a luta os lê.
+
+## 6. Para a junção
+Quase todo conflito se resolve ficando com as duas linhas. Os que pedem atenção:
+- **ACERTOS** · `arvore.py`, a linha da Arte no `ver_arvore`: o texto deles (`_hab_diz(...)`) e, no fim, o meu `+ marca_(n['chave'])`, sem o `serve(...)` velho. · `estado.py`: na `firmeza`, somar `+ nos + catalogo.benzido(E, p)`; no `lutador`, as duas linhas. · `dados/unicas/comuns.json`, a `palavra_na_boca`: a duração deles e os meus 2 usos na Plena; depois, `python3 provas_unicas_luta.py guarda 1000 palavra_na_boca`.
+- **VEIO** · `unica.py`, `linhas`: `diz(o['chave'], g, curto=True, v=v) + (o gasta) + __import__('catalogo').quando_volta(E, pid, o, n)`.
+- **MAGIA** · `magia.py`, a Mão no Rito: `q = int(mana_de(c['nome'], c.get('cheio')) * HT.num('mao_rito', 'devolve', gr))`. · `fala.py`: na pergunta do "com um preço", o `ensino.opcoes(...)` deles **ou** a minha lista com `catalogo.prata_justa(...)`; no comando, o `ensino.le(...)` antes do meu `import catalogo; pen = ...`.
+- **OFÍCIOS** · `alquimia.py`: o `rende` deles e, por cima, a minha `medida_rende`; `chances(..., folga=...)` meu com o `pouco=` deles; o meu `n = catalogo.doses(...)` antes do `rende` deles. · `bancada.py` e `oficio.py`: as duas linhas.
+- **NOVAS** · `habilidade.py`, no `quadro`: `le = catalogo.le_pecas(S, f)` e `L_ = novas.quadro(S, f)` uma vez só; quem não tem habilidade devolve `le + ''.join(' · ' + x for x in L_)`. · `provas_arvore.py`, `provas_habilidades.py` e `tabelas_arvore.py`: ficam as linhas deles, que já cobrem as minhas. · Ensaiei: com as 19 técnicas novas dentro, a CT16, a CT17, a HB17 (95 habilidades) e a HB18 (475 degraus) passam.
+- **DUELO** · `viagem.py`: primeiro o `desafeto.no_caminho`, depois o `catalogo.calado`. **PORTA** · `tabelas_mundo.py`: a lista deles, com 'porta', e o meu `MODULOS.append('catalogo')`.
+- **A medida das únicas** (`dados/medida_unicas.json`) é um arquivo de uma linha por única: se duas frentes mudaram a mesma, roda-se o `guarda` dela outra vez.
