@@ -3,6 +3,7 @@ lança-se, ensina-se, escreve-se e grava-se como os outros.
 
   python3 tempero.py ver [quem=ID]                                    o que dá para temperar, os ganhos e as perdas, o preço e a chance
   python3 tempero.py faz BASE GANHO PERDA "o nome" [blocos=N] [quem=ID]   estuda (os blocos de aprender um do mesmo grau) e, no fim, o dado: 2d20 + a Conjuração contra 28 + 6 por grau
+  python3 tempero.py segue [blocos=N]                                 continua o que ficou a meio (a MESA diz qual); começar um de outro feitiço antes de acabar pede `larga=sim`
 
 Guardado no mundo (mundo.oculto["feitiço/CHAVE"]); o estado.carrega registra cada um nas duas tabelas, e o motor inteiro os lê pela chave, como os de sempre."""
 import re, sys
@@ -58,16 +59,29 @@ def _pede(E, pid, base):
     p = E['gente'][pid]; t = MM.trad_de(p, base); return talento.blocos(p, t, W.ESTUDO[T.FEITICOS[base]['grau']]), TF.TEMPERO['contra'] + TF.TEMPERO['por_grau'] * T.FEITICOS[base]['grau']
 
 
+def chance(E, pid, base):
+    """(a equipe, MAGIA) a chance do dado que fecha o estudo, com a mão, o foco e o corpo de hoje: a conta do magia_cena._rola, sem rolar. O dom que ele ainda não viu fica de fora (a mesa não o entrega)"""
+    import corpo, estado, math, magia_mundo as MM
+    p = E['gente'][pid]; t = MM.trad_de(p, base)
+    return T.chance_teste(math.ceil(_pede(E, pid, base)[1] - int(MM.conjuracao(E, pid, t, visivel=True)) - corpo.pena(p, estado.agora(E))), n=T.dados_meia(p['atributos'][T.TRADICOES[t]]))
+
+
+def a_meio(p): m = (p.get('marca') or {}).get('tempero'); return m if isinstance(m, dict) else None
+def _qual(m): return m.get('nome') or m['chave'].replace('-', ' ')
+
+
 def ver(E, pid):
     import magia_mundo as MM
     p = E['gente'][pid]; P = pode(E, pid); n = len(meus(E, pid)); L = [f"{p['nome']}, OS FEITIÇOS DO SEU JEITO: {n or 'nenhum'} feito{'s' if n > 1 else ''}, cabem {cabem(p, p.get('tradicao') or 'arcano')} (a mão de {T.MAESTRIAS[TF.TEMPERO['mao'][1]]} abre a porta; sobe com ela)."]
     if not P: return L[0] + f" Hoje, nenhum: pede a mão de {T.MAESTRIAS[4]} na tradição (graus 1 e 2), {T.MAESTRIAS[6]} (grau 3) ou {T.MAESTRIAS[8]} (grau 4)."
-    for f, g, q in P: b, c = _pede(E, pid, f); L.append(f"- {T.nome_feitico(f)} (grau {T.FEITICOS[f]['grau']}): {b} blocos de estudo, e o dado contra {c} · ganho: {', '.join(g)} · perda: {', '.join(q)}")
+    if a_meio(p): m = a_meio(p); L.append(f"A MEIO: {_qual(m)}, de {T.nome_feitico(m['base'])} ({m['feitos']} de {_pede(E, pid, m['base'])[0]} blocos): `tempero.py segue`.")
+    for f, g, q in P: b, c = _pede(E, pid, f); L.append(f"- {T.nome_feitico(f)} (grau {T.FEITICOS[f]['grau']}): {b} blocos de estudo, e o dado contra {c}: passa {round(100 * chance(E, pid, f))}%, hoje · ganho: {', '.join(g)} · perda: {', '.join(q)}")
+    L.append('O dado rola uma vez, no fim do estudo. Se falha, o feitiço estoura na mão: uma ferida leve no braço, e metade do estudo se perde.')
     L += ['Os ganhos: ' + ' · '.join(f"{k}: {x['diz']}" for k, x in TF.GANHOS.items()), 'As perdas: ' + ' · '.join(f"{k}: {x['diz']}" + (f" ({x['quanto']})" if x.get('quanto') else '') for k, x in TF.PERDAS.items()), '`tempero.py faz FEITIÇO GANHO PERDA "o nome que você der"`']
     return '\n'.join(L)
 
 
-def faz(E, pid, base, ganho, perda, nome, blocos=None):
+def faz(E, pid, base, ganho, perda, nome, blocos=None, larga=False):
     import ato, estado, magia_cena, magia_mundo as MM, noticias, talento, teste, tabelas_magia_mundo as W
     p = estado.presente(E, pid, 'estudar aqui'); P = {f: (g, q) for f, g, q in pode(E, pid)}; t = MM.trad_de(p, base) if base in T.FEITICOS else None
     if base not in P: sys.exit(f"{p['nome']} não tempera {T.nome_feitico(base)}: tem de saber o feitiço (de luta, dos graus 1 a 4) e ter a mão que o grau pede (`tempero.py ver`)")
@@ -78,7 +92,9 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None):
     if not 3 <= len(nome) <= 30 or not ch: sys.exit('dê um nome ao feitiço, de 3 a 30 letras: "Agulha da Névoa"')
     if any(T.chave_nome(nome) in (T.chave_nome(k), T.chave_nome(T.nome_feitico(k))) for k in T.FEITICOS): sys.exit(f'já há um feitiço com o nome "{nome}": dê outro')      # (a equipe, MAGIA) sem acento e sem hífen também: a ordem lê o nome assim
     if len(meus(E, pid)) >= cabem(p, t): sys.exit(f"a mão de {T.MAESTRIAS[MM.mao(p, t)]} guarda {cabem(p, t)} feitiços próprios, e {p['nome']} já tem {len(meus(E, pid))}")
-    m = (p.get('marca') or {}).get('tempero'); m = m if isinstance(m, dict) and m.get('chave') == ch and m.get('base') == base else dict(chave=ch, base=base, feitos=0)
+    m = a_meio(p)
+    if m and m['base'] != base and m['feitos'] and not larga: sys.exit(f"{_qual(m)} está a meio ({m['feitos']} de {_pede(E, pid, m['base'])[0]} blocos): `tempero.py segue` continua; para o largar e começar {nome}, a mesma ordem com `larga=sim`. Nada mudou.")      # (a equipe, MAGIA) o estudo de um não se perdia calado
+    m = dict(chave=ch, base=base, ganho=ganho, perda=perda, nome=nome, feitos=m['feitos'] if m and m['base'] == base else 0)      # o ganho, a perda e o nome ficam escritos (a sessão que continua não os sabia); no mesmo feitiço, trocam-se até o dado
     quer, contra = _pede(E, pid, base); feitos = 0; pq = None; alvo = None if blocos is None else int(blocos)
     while m['feitos'] < quer and (alvo is None or feitos < alvo):
         m = dict(m, feitos=m['feitos'] + 1)
@@ -90,7 +106,7 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None):
     r = magia_cena._rola(E, pid, base, f'o feitiço próprio ({nome})', contra); ef = talento.mostra(E, pid) if talento.decidiu(r) else []
     if not r['passou']:
         estado.aplica(E, 'estudar', ef + [['pessoa', pid, 'marca.tempero', 'poe', dict(m, feitos=int(quer * (1 - TF.TEMPERO['perde'])))], ['ferida', pid, 'abre', 'braços', False]], onde=p['lugar'], quem=[pid], texto=f"o feitiço de {p['nome']} estoura na mão")
-        return txt + '\n' + teste.diz(E, r) + f"\nO feitiço ESTOURA na mão (uma ferida leve no braço): metade do estudo se perde. Falta de novo {quer - int(quer * (1 - TF.TEMPERO['perde']))}."
+        return txt + '\n' + teste.diz(E, r) + f"\nO feitiço ESTOURA na mão (uma ferida leve no braço): metade do estudo se perde. Falta de novo {quer - int(quer * (1 - TF.TEMPERO['perde']))}: `tempero.py segue`."
     reg = dict(base=base, ganho=ganho, perda=perda, nome=nome, autor=pid, dia=E['relogio']['dia'])
     estado.aplica(E, 'estudar', ef + [['mundo', 'oculto', 'feitiço/' + ch, 'poe', reg], ['pessoa', pid, 'marca.tempero', 'poe', None]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} faz um feitiço que não existia: {nome}")
     registra(E); a, b = T.FEITICOS[ch], TM.FEITICOS[ch]
@@ -100,8 +116,8 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None):
 
 def voce(E, pid):
     """a linha do "Você" da MESA: quantos cabem, ou o que está a meio"""
-    p = E['gente'][pid]; m = (p.get('marca') or {}).get('tempero')
-    if isinstance(m, dict): return [f"O feitiço próprio, a meio: {m['chave'].replace('-', ' ')} ({m['feitos']} de {_pede(E, pid, m['base'])[0]} blocos)."]
+    p = E['gente'][pid]; m = a_meio(p)
+    if m: return [f"O feitiço próprio, a meio: {_qual(m)}, de {T.nome_feitico(m['base'])} ({m['feitos']} de {_pede(E, pid, m['base'])[0]} blocos; `tempero.py segue`)."]
     n = cabem(p, p['tradicao']) - len(meus(E, pid)) if p.get('tradicao') else 0
     return [f"Você já pode fazer um feitiço do seu jeito (cabem mais {n}: `tempero.py ver`)."] if n > 0 and pode(E, pid) else []
 
@@ -109,13 +125,15 @@ def voce(E, pid):
 def main(a=None):
     import ato, estado
     a = sys.argv[1:] if a is None else list(a); op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    if not pos or pos[0] not in ('ver', 'faz'): print(__doc__); return
+    if not pos or pos[0] not in ('ver', 'faz', 'segue'): print(__doc__); return
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver': print(ver(E, pid)); return
+    if pos[0] == 'segue':
+        m = a_meio(E['gente'][pid]) or sys.exit('nenhum feitiço próprio a meio: `tempero.py ver` diz o que dá para fazer'); pos = ['faz'] + [m[k] for k in ('base', 'ganho', 'perda', 'nome')]
     pos = T.feitico_dito(pos, 1, E['gente'][pid].get('feiticos') or ())      # (a equipe, MAGIA) "lança de fogo", em três palavras
     if len(pos) < 5: sys.exit('`tempero.py faz FEITIÇO GANHO PERDA "o nome"`')
-    out = faz(E, pid, *pos[1:5], blocos=op.get('blocos')); estado.grava(E); print(out); print(ato.ultima_linha(E, pid))
+    out = faz(E, pid, *pos[1:5], blocos=op.get('blocos'), larga=op.get('larga') == 'sim'); estado.grava(E); print(out); print(ato.ultima_linha(E, pid))
 
 
 if __name__ == '__main__': main()
