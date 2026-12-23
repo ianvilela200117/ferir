@@ -273,11 +273,17 @@ def _pedida(E, eu, k, it):
     return f"{_nome(E, L[0]['de'])} encomendou esta peça, {'por ' + str(L[0]['prata']) + ' de prata' if L[0].get('prata') else 'de graça'}: entrega-se {estado.em(E, L[0]['lugar'])}, com `oficio.py entrega {it['id']}` (dada de presente, a encomenda ficava sem entrega)" if L else ''
 
 
+def _quem_e(E, eu, k):
+    """o id desta pessoa: o próprio id, ou o nome como a mão o escreve, com ou sem acento (quem está aqui primeiro)"""
+    if k in E['gente']: return k
+    aqui = estado.onde(E, eu); return min((q for q in E['gente'] if _vivo(E, q) and _digita(_nome(E, q)) == _digita(k)), key=lambda q: (E['gente'][q].get('lugar') != aqui, q), default=k)
+
+
 def da(E, eu, k, iid):
     """`gente.py dar PID ITEM`: a peça muda de mão ali, de graça, e entra em uso na hora, se é melhor para quem a recebe do que a que ele tem (se não é, ele a guarda, e a mesa o diz).
     O fato bom pesa pelo valor da peça (um presente por semana conta, como na prata)"""
     import gente, mercado, dons, unica_gente, tabelas_lacos as TL
-    p, q = gente._junto(E, eu, k, 'dar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
+    k = _quem_e(E, eu, k); p, q = gente._junto(E, eu, k, 'dar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if not vale(E): sys.exit('dar uma peça vale depois da entrada do Nome na Lâmina (`python3 etapa310.py entrada`)')
     if it.get('dono') != eu: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
     if it.get('tipo') not in _USO: sys.exit(f"{it['nome']} não se usa na luta: dá-se arma, armadura, escudo, foco ou amuleto (o resto vai por conversa, e o Mestre escreve)")
