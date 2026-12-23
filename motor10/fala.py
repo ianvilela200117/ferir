@@ -97,8 +97,9 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import arvore; av = arvore.mod(p, 'fala')                # (a build) a fala dos nós (a Boa Lábia...)
     if av: habs.append(f"a árvore +{av}")
     nv += av
-    import povos; pv = povos.mod(p, 'fala', com=o) + (povos.mod(p, 'opiniao', com=o) if o else 0)      # (o Dia 310) o povo: a gente desconfia do meio-orc (a fala, e a opinião de quem ele não é do povo)
-    if pv: habs.append(f"{_sinal(pv)} do povo ({povos.de(p)}: a gente desconfia)"); nv += pv
+    import povos; pv = povos.mod(p, 'fala', com=o); pvo = povos.opiniao(E, pid, ouvinte)      # (o Dia 310) o povo: a gente desconfia do meio-orc em todo pedido; e a opinião de quem o CONHECE vale menos
+    if pv: habs.append(f"{_sinal(pv)} do povo ({povos.de(p)}: a gente desconfia)"); nv += pv      # (a revisão do Dia 310) o estranho não tem opinião a descontar: antes pagava os dois (−6), contra a oferta
+    if pvo: habs.append(f"{_sinal(pvo)} do povo ({povos.de(p)}: a opinião de quem o conhece vale menos)"); nv += pvo
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
     un = 0
     for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_

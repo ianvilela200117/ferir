@@ -1483,7 +1483,7 @@ def ensino_conta(E, pid, mestre, k):
     if H.apelao(k): return 'ninguém vivo ensina um apelão (ele só nasce de legado ou de classe Lendária)', 0, 0
     if ro is None or grau_de(ro) < H.ENSINA_DESDE: return f"{o['nome']} não tem {nome(k)} no {grau_diz(H.ENSINA_DESDE)} ou mais: não ensina", 0, 0
     if 'Me' not in H.HABILIDADES[k]['origens']: return f"{Nome(k)} não se ensina (origens: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})", 0, 0
-    pv = __import__('povos').mod(p, 'opiniao', com=o); op = gente.opiniao(E, mestre, pid)[0] + pv; quer = H.ENSINA_OPINIAO[teto]      # (o Dia 310) a gente desconfia do meio-orc
+    pv = __import__('povos').opiniao(E, pid, mestre); op = gente.opiniao(E, mestre, pid)[0] + pv; quer = H.ENSINA_OPINIAO[teto]      # (o Dia 310) a gente desconfia do meio-orc: a opinião de quem o conhece vale menos (a do estranho, não: ele não tem)
     bl = atributos.estudo(E, pid, H.ENSINA_BLOCOS[teto], mestre)      # (a etapa dos atributos) a Inteligência e a Empatia de quem aprende encurtam o ensino
     if op >= quer or aceito(p, mestre, k): return None, 0, bl
     diz = f"{o['nome']} não estima {p['nome']} o bastante para ensinar de graça (a opinião {op}" + (f', já com {pv} do povo' if pv else '') + f'; pede {quer})'

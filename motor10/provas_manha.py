@@ -10,6 +10,8 @@ frente: o dado do ladino (o dom escondido, o povo, a ferramenta que gasta), a ga
   MA10 O LADINO APRENDE FAZENDO: os robôs de treino (40 blocos o Iniciante; o Jeitoso 27; o Prodígio 20); o Mestre e o Lendário pedem o feito; o bloco da masmorra dá 1;
        o treino em casa pede gazua; o Negado para em Iniciante.
   MA11 O GOLPE PELAS COSTAS (E1 a): o ladino Treinado surpreende o gêmeo; e o de arma uma acima (4.000 lutas, semente fixa).
+  A MESA E O DADO SOMAM O MESMO (a revisão do Dia 310): em cada teste do ladino, a chance que a mesa mostra contra o que o dado escreveu no turno (o nó da árvore e o pé de gato nos dois);
+       o dado de verdade, 2.400 vezes; e, na fuga do bicho e no rastro, a conta que a mesa diz é a que o dado rola (a sola virada, o remate da caça).
 As provas rodam em mundos de rascunho (a vila de prova do provas_mundo, a vila de teste do vila_teste.py); o save do jogador (ensaio/) só é LIDO, numa cópia temporária.
 Uso: python3 provas_manha.py [N]      (N: o tamanho das amostras, 300 de padrão; o provas_mundo.py também roda este banco)
 """
@@ -163,6 +165,75 @@ def _dado(n):
     ruim = [k for k, v in R.items() if not v]
     return ('O DADO DO LADINO (manha.testa): a mão e o +2 do povo na conta; o dom escondido entra no dado e só se mostra quando decide; falhar por 5 ou mais gasta a ferramenta; '
             'a gazua quebrada não conta; o grupo anda no passo do mais barulhento', ' · '.join(R) if not ruim else 'ERRADO: ' + ' · '.join(ruim), not ruim)
+
+
+# ---------------------------------------------------------------- A MESA E O DADO SOMAM O MESMO ----------------------------------------------------------------
+MESA_DADO_ROLAGENS = 2400   # as rolagens de verdade da prova (no mínimo; 8 × N): dois pontos de soma a menos no dado são uns 8 pontos de chance, e a folga (4 desvios e meio ponto) fica abaixo de 5
+
+
+def _mesa_e_dado(n):
+    """(a revisão do Dia 310) A CHANCE QUE A MESA MOSTRA É A DO DADO. Quem comprou o nó da árvore (o Dedo Leve: +2 de manha) via a mesa contar o nó e o dado não (90% prometidos, 85%
+    rolados); e o pé de gato ia no dado sem ir à mesa. Mede-se o que o jogador vê: em cada teste do ladino, a chance do `manha.chance` contra a chance exata feita só com o que o DADO
+    escreveu no turno (o bônus, a pena e o `mais` do r); o nó e o pé de gato entram nos dois; o grupo anda no passo de quem ROLA pior; e, com o dado de verdade rolado muitas vezes,
+    a fração que passa bate com a chance da mesa"""
+    import arvore, dons
+    E = PM.vila(); nasce(E, 'lad', 'Lia', dict(Agilidade=70, Percepção=60), maestria={'manha': 4}); da_gazua(E, 'lad', 0); empunha(E, 'lad', 'maça', 0); p = E['gente']['lad']; R = {}
+    casos = [('gazua', dict(cat=1)), ('desarmar', dict(cat=0)), ('achar', dict(cat=1)), ('achar', dict(cat=1, mais=3, pedra=True)), ('arrombar', dict(cat=0)), ('escondido', dict(contra=45)),
+             ('escondido', dict(contra=45, mais=-3)), ('escutar', dict(contra=29)), ('atencao', dict(contra=33))]
+    def par(t, k):
+        """(a chance que a mesa mostra, a chance exata do que o dado somou, o `mais` do dado)"""
+        ch = manha.chance(E, 'lad', t, **k)[0]; r = manha.testa(E, 'lad', t, **k)
+        return ch, T.chance_teste(r['contra'] - r['bonus'] - r['pena'] - r['mais'], p['atributos'][TM.TESTES[t][0]]), r['mais']
+    sem = [par(t, k) for t, k in casos]
+    p['arvore'] = ['manha_dedo']; p['vicios'] = ['pe_gato']; no = arvore.mod(p, 'manha'); gato = dons.TD.PE_GATO
+    com = [par(t, k) for t, k in casos]
+    tortos = [f"{TM.NOMES[t]}: a mesa {pc(a, 1)}, o dado {pc(b, 1)}" for (t, _), (a, b, _) in zip(casos + casos, sem + com) if abs(a - b) > 1e-9]
+    R['em cada teste, a chance da mesa é a do que o dado soma (sem o nó e com ele)'] = not tortos
+    R[f'o nó da árvore (+{no}) entra no dado de todo teste do ladino, e o pé de gato (+{gato}) no andar escondido'] = no == 2 and dons.tem_vicio(p, 'pe_gato') and all(c[2] - s_[2] == no + (gato if t == 'escondido' else 0) for (t, _), s_, c in zip(casos, sem, com))
+    R['e a chance da mesa sobe com eles'] = all(c[0] > s_[0] for s_, c in zip(sem, com))
+    nasce(E, 'gui', 'Gui', dict(Agilidade=70, Percepção=60), maestria={'manha': 4})      # o gêmeo dela, sem o nó nem o pé de gato: é ele quem rola pior
+    R['o grupo anda no passo de quem rola pior (o gêmeo sem o nó), venha em que ordem vier'] = manha.mais_barulhento(E, ['lad', 'gui'])[0] == 'gui' == manha.mais_barulhento(E, ['gui', 'lad'])[0]
+    alvo = min(range(30, 70), key=lambda c: abs(manha.chance(E, 'lad', 'gazua', contra=c)[0] - 0.5)); ch = manha.chance(E, 'lad', 'gazua', contra=alvo)[0]; m = max(MESA_DADO_ROLAGENS, 8 * n)
+    passou = sum(manha.testa(E, 'lad', 'gazua', contra=alvo)['passou'] for _ in range(m)); folga = 4 * (ch * (1 - ch) / m) ** 0.5 + 0.005
+    R[f'o dado de verdade: abrir contra {alvo}, {m} vezes'] = abs(passou / m - ch) <= folga
+    # A FUGA DO BICHO (o outro ponto em que a mesa e o dado andavam separados): com a sola virada (a única do ladino que tira 4 do número de quem vem atrás) a mesa do encontro dizia
+    # "contra 30" e o dado rolava contra 26. O número que a mesa diz tem de ser o que o dado rola, com a sola e sem ela
+    import provas_caca as PC, caca, teste
+    class _Rolou(Exception): pass
+    def fuga(sola):
+        F = PC.mundo(1, 'serra', 1); q = F['gente']['eu']; visto = []; real = teste.rola
+        q['marca']['caca'] = dict(ermo='mata', alvo=None, restam=1, com=[], fase='encontro', sangue=None, parou=None, quer='caça', encontro=dict(especie='lobo', n=1, viu='bicho', persegue=True, escuro=False))
+        if sola: q['marca']['u_sola'] = dict(ate_dia=F['relogio']['dia'] + 3, n=4, culpa=None)
+        diz = int(next(l for l in caca.le(F, 'eu') if '`caca.py fugir`' in l).split(', contra ')[1].split(':')[0])
+        def espia(E_, o_que, atributo, contra, **k): visto.append(contra); raise _Rolou()
+        teste.rola = espia
+        try: quieto(caca.fugir, F, 'eu')
+        except _Rolou: pass
+        finally: teste.rola = real
+        return diz, visto[0] if visto else None
+    f0, f1 = fuga(False), fuga(True)
+    R[f'a fuga do bicho: o número contra que a mesa diz é o que o dado rola, sem a sola virada ({f0[0]}) e com ela ({f1[0]})'] = f0[0] == f0[1] and f1[0] == f1[1] and f1[1] == f0[1] - 4
+    # O RASTRO (o terceiro ponto): no dia em que o remate da caça da classe vale ("+N no rastro de hoje") o dado já o somava, e a conta do rastro no `caca.py ver` (a que a MESA copia) não o
+    # dizia: lia-se "2d6+1d3 + 8" e rolava-se "+ 10". O que a mesa diz que se soma tem de ser o que o dado soma, com o remate e sem ele
+    def rastro(remate):
+        F = PC.mundo(1, 'serra', 1); q = F['gente']['eu']; visto = []; real = teste.rola
+        if remate: q['marca']['u_rem'] = {'caça': dict(dia=F['relogio']['dia'], v=remate)}
+        diz = next(l for l in caca.ver(F, 'eu') if 'O rastro: 2d20 + ' in l).split('O rastro: 2d20 + ')[1].split(' contra ')[0]
+        def espia(E_, o_que, atributo, contra, **k):
+            if not o_que.startswith('rastrear'): return real(E_, o_que, atributo, contra, **k)
+            visto.append(k.get('mais', 0)); raise _Rolou()
+        teste.rola = espia
+        try: quieto(caca.sair, F, 'eu', 'mata')
+        except _Rolou: pass
+        finally: teste.rola = real
+        return diz, T.atr_diz(q['atributos']['Percepção'], visto[0]) if visto else None
+    r0, r2 = rastro(0), rastro(2)
+    R[f'o rastro: o que a mesa diz que se soma ({r0[0]}) é o que o dado soma, e no dia do remate da caça também ({r2[0]})'] = r0[0] == r0[1] and r2[0] == r2[1] and r2[0] != r0[0]
+    ruim = [k for k, v in R.items() if not v]
+    return ('A MESA E O DADO SOMAM O MESMO (a revisão do Dia 310): a chance que o `manha.py` mostra é a do dado que rola; o nó da árvore e o pé de gato entram nos dois, em todo teste do ladino; na fuga do bicho, o número contra da mesa é o do dado; e a conta do rastro diz o remate da caça que o dado soma',
+            (f"{len(casos)} testes, sem o nó e com ele: a mesa e o dado iguais; o nó +{no}, o pé de gato +{gato}; abrir contra {alvo}: a mesa {pc(ch, 1)}, o dado {pc(passou / m, 1)} em {m} rolagens (folga {pc(folga, 1)})"
+             + f"; a fuga do bicho: a mesa diz contra {f0[0]} e o dado rola contra {f0[1]}; com a sola virada, {f1[0]} e {f1[1]}; o rastro: a mesa diz {r0[0]} e o dado soma {r0[1]}; com o remate da caça, {r2[0]} e {r2[1]}"
+             if not ruim else 'ERRADO: ' + ' · '.join(ruim) + (f" ({'; '.join(tortos[:4])})" if tortos else '') + f"; abrir contra {alvo}: a mesa {pc(ch, 1)}, o dado {pc(passou / m, 1)} em {m}; a fuga: a mesa e o dado, sem a sola {f0}, com ela {f1}; o rastro: sem o remate {r0}, com ele {r2}"), not ruim)
 
 
 # ---------------------------------------------------------------- MA9: A LOJA NÃO É MINA ----------------------------------------------------------------
@@ -404,7 +475,7 @@ def _furto(n):
 
 def provas(n=300):
     out = []
-    for f in (_conta_do_projeto, _gazua_pelo_item, _dado, _loja_nao_e_mina, _tocha_e_gazua, _forja, _aprende, _costas, _na_vila, _mesa, _recusas, _furto):
+    for f in (_conta_do_projeto, _gazua_pelo_item, _dado, _mesa_e_dado, _loja_nao_e_mina, _tocha_e_gazua, _forja, _aprende, _costas, _na_vila, _mesa, _recusas, _furto):
         try: out.append(f(n))
         except (Exception, SystemExit) as x:
             import traceback; out.append((f'{f.__name__}: a prova quebrou', f'{type(x).__name__}: {x} · ' + ' | '.join(traceback.format_exc().splitlines()[-4:-1]).strip(), False))

@@ -54,7 +54,7 @@ def _quem(p):
 def mod(p, gancho, oficio=None, metal=None, bem=None, teste=None, pedra=False, familia=None, trad=None, com=None):
     """O PONTO ÚNICO: o que o povo desta pessoa soma (ou tira) num ponto de conta, fora dos atributos. 0 para quem não tem o povo escrito, ou cujo povo não mexe ali.
       'obra' (oficio=, metal=: a obra de metal; sem o metal dito, vale a forja): em CADA uma das três partes de trabalho da obra · 'encanto' · 'coleta' (bem=) · 'rastro' · 'fuga' ·
-      'fala' · 'opiniao' (com=: quem ouve; entre gente do mesmo povo, a desconfiança não pesa) · 'preco' (a fração a mais que a loja cobra) · 'manha' (teste=, pedra=) · 'mana' ·
+      'fala' · 'opiniao' (com=: quem ouve; entre gente do mesmo povo, a desconfiança não pesa; a opinião só de quem o conhece: quem conta lê o povos.opiniao) · 'preco' (a fração a mais que a loja cobra) · 'manha' (teste=, pedra=) · 'mana' ·
       'conjura' (trad=) · 'peso_pesado' (a Força a mais que a arma pesada pede) · 'acerto' e 'dano' (familia=; o dano é uma fração) · 'xp' e 'marcas' (a fração a mais) ·
       'furia': (o acerto, a fração do dano, abaixo de que fração do PV)"""
     v = (TP.POVOS.get(_quem(p)) or {}).get('ganchos', {}).get(gancho, 0)
@@ -68,6 +68,21 @@ def mod(p, gancho, oficio=None, metal=None, bem=None, teste=None, pedra=False, f
         import tabelas_talento as TT
         return v.get(TT.caminho_de(familia), 0)
     return 0
+
+
+def conhece(E, quem, de):
+    """`quem` CONHECE `de`? Um laço entre os dois (escrito de um lado ou do outro), ou alguma memória dele guardada (a leitura do gente._conhecido, para qualquer par).
+    O estranho não conhece: não tem opinião nenhuma sobre ele"""
+    a = E['gente'].get(quem) or {}; b = E['gente'].get(de) or {}
+    return bool(de in (a.get('lacos') or {}) or quem in (b.get('lacos') or {}) or any(isinstance(m, dict) and m.get('de') == de for m in a.get('memoria') or []))
+
+
+def opiniao(E, pid, ouvinte):
+    """(o meio-orc; a revisão do Dia 310) quanto a OPINIÃO de `ouvinte` sobre `pid` vale a menos por causa do povo dele: só a de quem o CONHECE (povos.conhece) e não é do mesmo povo.
+    O estranho não tem opinião a descontar: dele o meio-orc paga só o gancho 'fala'. Antes, o pedido cobrava os dois de todo ouvinte (−6), e a oferta dizia "−4 em todo pedido" e
+    "2 a menos de quem o conhece". O pedido (fala.conta) e o ensino (habilidade.ensino_conta) leem daqui: a oferta e a conta dizem o mesmo"""
+    p = E['gente'].get(pid); o = E['gente'].get(ouvinte) if ouvinte else None
+    return mod(p, 'opiniao', com=o) if p and o and conhece(E, ouvinte, pid) else 0
 
 
 def manha(p, teste, pedra=False):

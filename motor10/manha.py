@@ -5,7 +5,8 @@
   Um caminho só para tudo isso, porque é uma mão só. Sobe por blocos como as armas (40, 160, 500, 1.500, vezes o talento); de Mestre para cima pede um FEITO:
   abrir uma fechadura ou desarmar uma armadilha Rara de verdade (o Lendário, uma Épica), não no treino.
   TODO TESTE DO LADINO é o dado do jogador (teste.rola: declarado e rolado uma vez): 2d20 + os dados e o bônus do atributo (o peso novo: tabelas.py) + a mão de manha (Iniciante +2 ... Lendário +8)
-  + o dom escondido ("a mão leve") + o +2 do povo (com teto), contra um número. A GAZUA É A ARMA, A FECHADURA É A ARMADURA: abrir e desarmar contam
+  + o dom escondido ("a mão leve") + o nó da árvore (o Dedo Leve +2 ...) + o povo (com teto) + a única da classe, contra um número: a chance da mesa e o dado somam pela
+  MESMA função (_a_mais). A GAZUA É A ARMA, A FECHADURA É A ARMADURA: abrir e desarmar contam
   pela diferença (a categoria da fechadura − a da gazua): 30 no par, 39 uma acima, 61 duas; sem gazua, um degrau abaixo do Comum. Achar é o olho: 23 + 6 por categoria. Arrombar é a Força e a arma de impacto
   em uso (a mão não soma). Falhar por 5 ou mais entorta a gazua (ou gasta a arma de arrombar), e dispara a armadilha em quem desarmava.
   COMO SE APRENDE: na masmorra, cada bloco que fecha lá dentro em que a pessoa andou escondida, escutou, procurou, abriu ou desarmou soma 1 bloco de treino
@@ -86,9 +87,6 @@ def _povo(p, teste, pedra=False):
 def _degrau(novo, antes, dif): return T.degrau_cd(novo, dif) if T.PESO_NOVO else antes[0] + antes[1] * dif      # o número pela diferença de categoria (a fechadura contra a gazua)
 
 
-def _degrau(novo, antes, dif): return T.degrau_cd(novo, dif) if T.PESO_NOVO else antes[0] + antes[1] * dif      # o número pela diferença de categoria (a fechadura contra a gazua)
-
-
 def contra(E, pid, teste, cat):
     """(o número contra o qual se rola, a ferramenta): achar contra 23 + 6 por categoria; abrir e desarmar contra o número da diferença (a categoria − a da gazua; sem gazua, −1:
     tabelas_manha.GAZUA_PESO); arrombar, o da diferença (a categoria da porta − a da arma de impacto em uso; o ombro, −1: ARROMBAR_PESO). Outro teste: None (o número é de quem chama)"""
@@ -108,14 +106,23 @@ def contra_escutar(material='madeira', mortos=False):
     return T.cd(TM.ESCUTAR.get(material, TM.ESCUTAR['madeira'])) + (TM.ESCUTAR['mortos'] if mortos else 0)
 
 
+def _a_mais(E, p, teste, mais=0, pedra=False):
+    """O QUE SE SOMA AO TESTE DO LADINO além do bônus do atributo, da pena do corpo e do dom (esses três, quem os põe é o teste.rola): a mão (se o teste a leva), o nó da árvore, o povo,
+    a única da classe, o pé de gato (só no andar escondido), a Astúcia por cima (nos testes dela) e o `mais` de quem chama. UMA CONTA SÓ (a revisão do Dia 310): a chance que a mesa
+    mostra (_soma) e o dado (testa) leem daqui. Antes eram duas somas escritas à mão: a mesa contava o nó da árvore e o dado não (a mesa prometia 90% onde o dado dava 85%), e o dado
+    contava o pé de gato que a mesa não mostrava"""
+    import arvore, atributos, tabelas_atributos as TA       # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
+    return ((grau(p) if TM.TESTES[teste][1] else 0) + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + _gato(p, teste) + mais
+            + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0))
+
+
 def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
-    """o que se soma ao 2d20 neste teste, sem rolar (os dados do atributo vão à parte: T.dados_dist): o bônus do atributo, a pena do corpo, a mão (se o teste a leva), o dom (o que a pessoa já viu; ou o de verdade), o povo e o resto"""
+    """o que se soma ao 2d20 neste teste, sem rolar (os dados do atributo vão à parte: T.dados_dist): o bônus do atributo, a pena do corpo, o dom (o que a pessoa já viu; ou o de verdade)
+    e o resto (_a_mais: a mão, a árvore, o povo, a única, o pé de gato: a mesma conta do dado)"""
     import estado, corpo, talento
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
-    import atributos, tabelas_atributos as TA               # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
-    import arvore
-    return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + (grau(p) if soma_mao else 0) + dm + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + mais + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0)
+    return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + dm + _a_mais(E, p, teste, mais, pedra)
 
 
 def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True):
@@ -132,8 +139,8 @@ def chance(E, pid, teste, cat=None, contra=None, mais=0, pedra=False, vista=True
 
 def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0, pedra=False):
     """O DADO DO LADINO (o do jogador: teste.rola, rolado uma vez e escrito no turno). Dê `cat` (achar, gazua, desarmar, arrombar: a conta sai do contra()) ou `contra`
-    (escondido, escutar, atencao: o número de quem vigia, que quem chama faz). Soma a mão (se o teste a leva), o dom escondido da manha e o +2 do povo; `mais` é o resto
-    (a armadura e a luz no andar escondido). Devolve o r do teste.rola, com: teste, margem, falhou_feio, ferramenta e efeitos (o que entra no evento de quem chamou:
+    (escondido, escutar, atencao: o número de quem vigia, que quem chama faz). Soma o que a chance da mesa soma (_a_mais: a mão, se o teste a leva, o nó da árvore, o povo, a única,
+    o pé de gato) e o dom escondido da manha; `mais` é o resto (a armadura e a luz no andar escondido). Devolve o r do teste.rola, com: teste, margem, falhou_feio, ferramenta e efeitos (o que entra no evento de quem chamou:
     o dom que se mostrou). Não grava nada. O desgaste da ferramenta (falhar por 5 ou mais) é o gasta(r)."""
     import estado, teste as dado, talento
     if teste not in TM.TESTES: sys.exit(f'teste do ladino desconhecido: "{teste}" (os que há: {", ".join(TM.TESTES)})')
@@ -145,7 +152,7 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=): a conta é de quem chama')
         contra, ferr = c
     atr, soma_mao = TM.TESTES[teste]
-    vis = (grau(p) if soma_mao else 0) + _povo(p, teste, pedra) + _unica(E, p, teste) + mais + _gato(p, teste)
+    vis = _a_mais(E, p, teste, mais, pedra)                # a mesma conta da chance que a mesa mostrou (_soma): o nó da árvore entra no dado
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
     if p.get('classe'): r['unica'] = __import__('unica_gente').manha_diz(E, p, teste)      # (a etapa 310, a parte 10) o nome do que somou
     if not r['passou'] and p.get('classe'): r = __import__('unica_gente').falhou(E, pid, teste, r)      # (a etapa 310, a parte 10) o teste do ladino que falhou
@@ -172,7 +179,7 @@ def mais_barulhento(E, ids, luz=False):
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(min(0, TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) + (__import__('unica_oficio').calada(it) if it.get('unicas') else 0)) for it in tronco)      # (a etapa 310, a parte 10) o forro que não canta tira da pena da armadura, nunca passa dela
         if (p.get('marca') or {}).get('em_curso'): mais += __import__('unica_oficio').escondido(E, p)      # o Chão Calado; a correia que amarra uns aos outros
-        return T.media_atr(p['atributos']['Agilidade']) + grau(p) + _povo(p, 'escondido') + _unica(E, p, 'escondido') + _gato(p, 'escondido') + mais, mais
+        return T.media_atr(p['atributos']['Agilidade']) + _a_mais(E, p, 'escondido', mais), mais      # a conta do dado dele (o nó da árvore também): o mais barulhento é quem rola pior
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 

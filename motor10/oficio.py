@@ -40,7 +40,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 oficio.py forjar armadura MATERIAL CATEGORIA ... talhe=miúdo     (etapa 4b) a armadura do corpo miúdo (o pequenino, o gnomo): a mesma matéria, o mesmo teste
                                                           (ou para=ID: a armadura sai no corpo dessa pessoa, miúda ou de gente)
   python3 oficio.py continua [OBRA] [blocos=N]            mais N blocos na obra aberta (sem N: até fechar, ou até o corpo parar)
-  python3 oficio.py larga OBRA                            abandona a obra (a matéria que já foi ao fogo se perde; o núcleo fica)
+  python3 oficio.py larga OBRA                            abandona a obra. ANTES dos dados: a matéria que já foi ao fogo se perde; o núcleo fica. DEPOIS dos dados (a PEÇA RUBRA):
+                                                          a obra já aconteceu, e largar leva a matéria E O NÚCLEO (a leva e a gravação com o dado que falhou fecham como ele mandou)
   python3 oficio.py consertar ITEM [pontos=N] [pago]      devolve durabilidade: você na bancada, ou `pago` à oficina do lugar
   python3 oficio.py ajustar ITEM [para=ID] [blocos=N]     sob medida para alguém que está aqui (sem para: para você)
   python3 oficio.py jornal N [oficio=forja|couro|alquimia|encanto|fé]    N blocos de bancada a serviço do lugar (a oficina, a botica, a mesa de runas ou o santuário;
@@ -68,7 +69,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 oficio.py pede|forjar ... firme | rebite | dente=BICHO | runa=FEITIÇO | azeda=FRASCO | sem_lenha | solda=MATÉRIA | casca | empenha | carcaca=SER | real | fria | uma_vez | fole | vigilia
                                     | para=INIMIGO | para=QUEM promessa      o que se diz ao abrir a obra
   python3 oficio.py martelada OBRA parte=P · avesso OBRA parte=P · cinza OBRA parte=P · brasa OBRA parte=P · sede OBRA parte=P      A PEÇA RUBRA: com os quatro dados na mesa, a obra
-                                    pára só para quem tem uma destas; `python3 oficio.py fecha OBRA` a deixa como está. Retomar não rola outra vez
+                                    pára só para quem tem uma destas; `python3 oficio.py fecha OBRA` a deixa como está. Retomar não rola outra vez; e LARGAR a peça rubra
+                                    perde a matéria e o núcleo (os dados já caíram: a obra aconteceu)
   python3 oficio.py atica OBRA · acende · hoste consertar|fazer [ARMA] · pedra ITEM · consertar ITEM junto=ITEM,ITEM · derrete ITEM      na bancada
   python3 oficio.py assenta ITEM · empena · forrar ITEM · ferve ITEM contra=fogo|veneno|feitiço [em=FRASCO] · enterra ITEM[,ITEM]      o que se põe na peça pronta
   python3 oficio.py preparo receita|ajudante|fogo|bigorna CATEGORIA|nada "como foi ganho" [oficio=alquimia|encanto]     o Mestre registra um preparo ganho no mundo
@@ -447,6 +449,21 @@ def dist_valor(soma, teto, fc=-1, quarto='acaso', capricho=None, un=()):
     return dict(_MEMO[k])
 
 
+def soma_da_lendaria(fc=-1, quarto='acaso', capricho=None, un=()):
+    """(a revisão do Dia 310) O TETO DA LENDÁRIA: o dado conta sempre. A maior soma com que a chance de a peça sair Lendária não passa de O.LENDARIA_ATE, com estes dados (o quarto, o
+    capricho, a ferramenta e as únicas ditas mexem neles). O que alguém soma acima disto NÃO CONTA na obra de teto Lendário: o valor() o corta, e a mesa o diz. Sem o teto, o anão com
+    tudo no máximo somava +304 e tirava a Lendária em 97% (99% com o capricho): os quatro dados já não decidiam nada. É a conta exata (dist_valor), guardada"""
+    L = len(O.VALOR_CD) - 1; k = ('lendaria', tuple(O.VALOR_CD), O.LENDARIA_ATE, fc, quarto, capricho, un)
+    if k not in _MEMO:
+        a, b = 0, O.VALOR_CD[L]                              # com a CD inteira na soma os dados só confirmam: a resposta mora abaixo dela (a chance só sobe com a soma)
+        while a < b:
+            m = (a + b + 1) // 2
+            if dist_valor(m, L, fc, quarto, capricho, un).get(L, 0) <= O.LENDARIA_ATE: a = m
+            else: b = m - 1
+        _MEMO[k] = a
+    return _MEMO[k]
+
+
 def dist_efeitos(soma, teto, fc=-1, prumo=0, lastro=False, fagulha=False, tempera=0, molde_cat=None, detalhe=False, molde_num=False, quarto='acaso', capricho=None, un=()):
     """(a parte 2, fase 1a) a conta exata da obra inteira: {(categoria ou None, efeitos, cheios): chance} para quem soma `soma` aos quatro dados, com o teto, a ferramenta
     (fc: o poder; prumo, lastro, fagulha, têmpera: os efeitos dela), o molde (a categoria da obra: o molde vale na peça que sai nela ou acima; molde_num: o efeito do molde
@@ -583,7 +600,12 @@ def valor(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, 
              pena=corpo.pena(p, estado.agora(E)), teto=O.teto(cat, mao(p, oficio), fc), cat=cat, contra=O.VALOR_CD[min(cat, len(O.VALOR_CD) - 1)])
     c['porta'] = cat <= M.MATERIA_ATE and c['maestria'] < O.PORTA_DEGRAU             # a porta do degrau: sem a mão de Treinado, a peça não passa da matéria
     c['oculto'] = min(O.PREPARO_MAX, prep + talento.dom(p, oficio)) - c['preparo']
-    c['soma'] = sum(x['soma'] for x in P)
+    c['soma'] = sum(x['soma'] for x in P); c['soma_ate'] = None; c['corte'] = 0
+    if c['teto'] >= len(O.VALOR_CD) - 1:                     # (a revisão do Dia 310) O TETO DA LENDÁRIA: o que passa da maior soma que cabe em 90% não conta nesta obra. Sai da TÉCNICA (onde já mora
+        ate = c['soma_ate'] = soma_da_lendaria(-1 if fc is None else fc, quarto, capricho, un_d); corte = c['soma'] - ate      # a pena do corpo), numa parcela com nome: a mesa e o dado leem as mesmas partes
+        if corte > 0:
+            x = next(y for y in P if y['parte'] == 'tecnica'); x['mais'].append(('o teto da Lendária', -corte)); x['soma'] -= corte; c['soma'] = ate; c['corte'] = corte
+        c['oculto'] = min(c['oculto'], max(0, ate - c['soma']))      # o dom escondido vai no dado por fora das partes: também não passa do teto
     if w: c['blocos'] = max(1, c['blocos'] + w['blocos'])
     c['chances'] = dist_valor(c['soma'], c['teto'], -1 if fc is None else fc, quarto, capricho, un_d)
     c['fx'] = efeitos_em_uso(E, pid, oficio)                                          # (fase 1a) os efeitos das ferramentas em uso: o prumo, o lastro, a fagulha, a têmpera...
@@ -660,7 +682,7 @@ def o_que_paga(c):
     for x in c['partes']:
         for a in dict.fromkeys(q for q, _, _ in x['atributos']):
             d = sum(O.bonus_parte(v + 10) - n for q, v, n in x['atributos'] if q == a)
-            ch = dist_valor(c['soma'] + d, c['teto'], fc, c['quarto'], c['capricho'], c.get('un_d') or ()); out.append((a, x['parte'], d, sum(q for k, q in ch.items() if k is not None and k >= alvo)))
+            ch = dist_valor(c['soma'] + d if c.get('soma_ate') is None else min(c['soma'] + d, c['soma_ate']), c['teto'], fc, c['quarto'], c['capricho'], c.get('un_d') or ()); out.append((a, x['parte'], d, sum(q for k, q in ch.items() if k is not None and k >= alvo)))
     return sorted(out, key=lambda t: -t[2])
 
 
@@ -697,6 +719,15 @@ def _diz_escolhas(E, pid, cat, oficio, peca, atual, un=None, mais=0):
             'o CAPRICHO rola a parte duas vezes e fica a melhor):\n' + '\n'.join(L))
 
 
+def _diz_teto_lendaria(c):
+    """(a mesa diz quando morde) o teto da Lendária nesta obra: quanto do que a pessoa soma não contou, e quanto os quatro dados têm de dar. O teto é o da conta dos QUATRO DADOS: as
+    únicas da peça rubra (a Última Martelada, o Ferro com Sede) agem depois deles, e o `pede` diz à parte de quanto para quanto; por isso a frase não promete mais do que o teto faz"""
+    if not c.get('corte'): return ''
+    L = len(O.VALOR_CD) - 1
+    return (f"\n  O TETO DA LENDÁRIA: o dado conta sempre. Nenhuma obra Lendária passa de {_pct(O.LENDARIA_ATE)} de chance nos quatro dados: do que ele soma ({_sinal(c['soma'] + c['corte'])}), {c['corte']} não "
+            f"{'conta' if c['corte'] == 1 else 'contam'} nesta obra (ficam {_sinal(c['soma'])}, e os quatro dados têm de dar {O.VALOR_CD[L] - c['soma']} ou mais)")
+
+
 def diz_valor(c):
     """a conta da Lei do Valor na mesa: as quatro partes, uma por linha (os atributos pelo nome, o que soma e quanto), o total, a chance de cada categoria, o que mais paga, e a régua da faixa"""
     ch = c['chances']; cats = [k for k in range(c['teto'] + 1) if ch.get(k, 0) >= 0.0005]
@@ -707,7 +738,7 @@ def diz_valor(c):
     L = [f"  {x['nome']:<10} d20 {_sinal(x['soma'])}{' (rola duas vezes, fica a melhor)' if x['duas'] else ''}{' (o dado não explode)' if x['seco'] or x.get('firme') else ''}{f" (vale {x['fixo']}, sem rolar)" if x.get('fixo') else ''}{' (o 1 não conta)' if x.get('anula') else ''}{' (o 20 vale dois)' if x.get('vinte2') else ''}: {_dela(x)}" for x in c['partes']]
     return ('quatro partes, um dado em cada (1d20; o 20 rola de novo e soma):\n' + '\n'.join(L)
             + f"\n  TOTAL      os quatro dados ({media_dos_dados(c['quarto'], c['capricho'], c.get('un_d') or ())} em média) {_sinal(c['soma'])}. A peça sai na maior categoria que ele alcança ({cds}; o teto desta obra: {FEM[c['teto']]}{porta})"
-            + f"\nA CHANCE: {tab}\n{_diz_paga(c)}\n"
+            + _diz_teto_lendaria(c) + f"\nA CHANCE: {tab}\n{_diz_paga(c)}\n"
             + f"{diz_regua(c['teto'], fx.get('prumo', 0), bool(fx.get('lastro')), fc, bool(fx.get('fagulha')))}")
 
 
@@ -962,7 +993,7 @@ def continua(E, pid, oid=None, blocos=None, vigilia=False, junto=None):
     if p['lugar'] != o['lugar']: sys.exit(f"a obra {oid} está {_em(E, o['lugar'])}: é lá que se trabalha nela")
     if banca(E, o['lugar'], of) is None and not o.get('sem_banca'): sys.exit(_sem_banca(E, o['lugar'], of) + f": a obra {oid} não anda")
     import unica_oficio
-    if o.get('dados'): return dict(obra=oid, feitos=0, parou=None, fim=None, item=None, rolagem=o['dados'], rubra=True, texto=unica_oficio.mesa_rubra(E, o))      # (a etapa 310, a parte 10) os dados já caíram e estão guardados: não se rola outra vez
+    if o.get('dados'): return dict(obra=oid, feitos=0, parou=None, fim=None, item=None, rolagem=o['dados'], rubra=True, texto=unica_oficio.mesa_rubra(E, o) + '\n' + _diz_larga_rubra(o))      # (a etapa 310, a parte 10) os dados já caíram e estão guardados: não se rola outra vez
     if vigilia: unica_oficio.vela(E, pid, o); o = E['itens']['obras'][oid]
     if o.get('nucleo') and E['itens']['itens'].get(o['nucleo'], {}).get('dono') != pid: sys.exit(f"o núcleo da obra {oid} não está mais na mão de quem forja: a obra não anda (largue-a com `larga`)")
     if o['tipo'] in ('ajustar', 'gravar') and _ajuste_solto(E, o): sys.exit(f"{_ajuste_solto(E, o)}: a obra {oid} não anda (largue-a com `larga`)")       # a gravação, como o ajuste, trabalha na peça de alguém que está ali
@@ -1013,7 +1044,7 @@ def _remata_valor(E, o, fecha=False):
     th = c['hab']['tempera']; so_teto = c['hab']['tempera_so_teto']                # (fase 2) a Têmpera Certa do dia (do Iniciante e do Aprendiz, só no teto); vale o maior com a da ferramenta
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas que mexem nos quatro dados param a obra com eles à vista
     r = unica_oficio.dados(E, o, c, lambda: teste.rola_partes(E, f"forjar {_peca(peca)}", __import__('unica_gente').ouvidos(o, c['partes']), c['contra'], quem=pid, pena=c['pena'], dom=c['oculto']), fecha)
-    if r is None: o = E['itens']['obras'][oid]; return dict(obra=oid, fim=None, item=None, rolagem=o['dados'], sai=None, cat=cat, efeitos=None, rubra=True, texto=unica_oficio.mesa_rubra(E, o))      # a peça está rubra: nada fechou ainda
+    if r is None: o = E['itens']['obras'][oid]; return dict(obra=oid, fim=None, item=None, rolagem=o['dados'], sai=None, cat=cat, efeitos=None, rubra=True, texto=unica_oficio.mesa_rubra(E, o) + '\n' + _diz_larga_rubra(o))      # a peça está rubra: nada fechou ainda
     uns, vintes, n19, n20 = (0, 0, 0, 0) if r.get('posto_a_mao') else unica_oficio.le(r)      # o dado posto à mão (só na prova): sem dado especial
     import dons                                             # (a parte 2, fase 3) o LAÇO DE NÚCLEO: a peça com o núcleo da própria caça nasce com +1 efeito (no teto; a sobra enche)
     laco = 1 if nid and 'laco_nucleo' in dons.feitos(p) and (L.get(nid) or {}).get('abatido') == pid else 0
@@ -1108,7 +1139,8 @@ def _remata_valor(E, o, fecha=False):
     escolhas = _escolhe_ao_nascer(E, pid, iid) if iid else ''          # (fase 1a) a ferramenta escolhe na hora: pela receita do jogador, ou sozinha (quem não é o jogador)
     gr = sobe(E, pid, of); gr_fim = bool(dons_txt) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
     out = (_cola(teste.diz(E, r) + "\n  as CDs: " + ' · '.join(f"{FEM[k]} {O.VALOR_CD[k]}" for k in range(min(c['teto'], len(O.VALOR_CD) - 1) + 1))
-           + f" (o teto: {FEM[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + ')' + (f" · {_diz_fx(fx)}" if _diz_fx(fx) else '') + '\n' + txt + un_txt
+           + f" (o teto: {FEM[c['teto']]}" + (', a porta do degrau' if c.get('porta') else '') + (f", e o teto da Lendária: {c['corte']} do que ele soma não contou" if c.get('corte') else '') + ')'
+           + (f" · {_diz_fx_obra(E, pid, of, c, fx)}" if _diz_fx_obra(E, pid, of, c, fx) else '') + '\n' + txt + un_txt
            + (f'. Entrou no Livro de Itens: {iid}' if iid else '') + (f'. {escolhas}' if escolhas else ''), _diz_dom(E, pid, r), '' if gr_fim else gr)      # (o conserto H) a frase do dom que decidiu entra pelo _cola: com o ponto antes dela
            + ''.join(f'\n{x}' for x in habilidade.sobe(E, pid)) + (f"\n(as habilidades: {c['hab']['diz']})" if c['hab']['diz'] else '')
            + (f"\n(os dons: {', '.join(c['dons']['diz'])})" if c.get('dons', {}).get('diz') else '') + raro_txt + (f"\n{dons_txt}" if dons_txt else '') + (f"\n{gr[2:]}" if gr_fim else ''))
@@ -1190,6 +1222,21 @@ def _diz_fx(fx):
     if fx.get('molde'): P.append('molde de mestre')
     if fx.get('degrau'): P.append('degrau emprestado')
     return ('os efeitos das suas ferramentas: ' + ', '.join(P)) if P else ''
+
+
+def _diz_fx_obra(E, pid, of, c, fx):
+    """(a revisão do Dia 310) os efeitos que valeram NESTA OBRA, cada um com o seu dono. O `fx` da obra junta o das ferramentas em uso com o prumo das habilidades, dos dons, da árvore e
+    da classe (e a têmpera, o lastro e a fagulha que a árvore e as únicas ditas dão): dizer tudo como "os efeitos das suas ferramentas" punha na conta do martelo o prumo de uma
+    Paciência, até de quem não tem ferramenta de efeito nenhuma. A ferramenta leva só o que é dela; o resto sai como da obra, com o nome de quem o deu"""
+    so = efeitos_em_uso(E, pid, of); dela = dict(fx, **{k: so.get(k) for k in ('prumo', 'tempera', 'lastro', 'fagulha')}); ferr = _diz_fx(dela); P = []
+    if (fx.get('prumo') or 0) != (so.get('prumo') or 0):
+        fora = [nome for nome, tem in (('das habilidades', (c.get('hab') or {}).get('prumo')), ('dos dons', (c.get('dons') or {}).get('prumo')),
+                                       ('da árvore', __import__('arvore').mod(E['gente'][pid], 'prumo', oficio=of)), ('da classe', c.get('unica_prumo'))) if tem]
+        dono = ([f"{so['prumo']} das ferramentas"] if so.get('prumo') else []) + ([('o resto ' if so.get('prumo') else '') + ' e '.join(fora)] if fora else [])
+        P.append(f"prumo {fx['prumo']}" + (f" ({'; '.join(dono)})" if dono else ''))
+    if (fx.get('tempera') or 0) != (so.get('tempera') or 0): P.append(f"têmpera {fx['tempera']}")
+    P += [nome for k, nome in (('lastro', 'lastro'), ('fagulha', 'fagulha')) if fx.get(k) and not so.get(k)]
+    return ' · '.join(x for x in (ferr, 'nesta obra valeu: ' + ', '.join(P) if P else '') if x)
 
 
 def _diz_faixa(x, ce, teto, prumo=0, it=None, perdidos=0, molde_cheio=False):
@@ -1295,11 +1342,27 @@ def _cola(txt, *gr):
     return txt
 
 
+def _diz_larga_rubra(o):
+    """(a mesa diz ANTES) o que custa largar a obra cujos dados já caíram: a linha que vai com a peça rubra, toda vez que ela aparece"""
+    if o['tipo'] in ('leva', 'gravar'): return f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) é o mesmo que fechar assim: o dado já caiu, e a falha acontece inteira."
+    return (f"LARGAR AGORA (`python3 oficio.py larga {o['id']}`) não devolve nada: os dados já caíram, a obra aconteceu, e " + ('a matéria e o núcleo se perdem' if o.get('nucleo') else 'a matéria se perde') + ' com ela.')
+
+
 def larga(E, pid, oid):
-    """abandona a obra. A matéria que já foi ao fogo se perde (com zero blocos, volta à carga); o núcleo fica com o dono: só o teste o gasta."""
-    p = _vivo(E, pid); o = _obra(E, pid, oid); ef = [['obra', o['id'], 'fecha']]; leva_materia = o['tipo'] in ('forjar', 'leva', 'gravar'); volta = leva_materia and o['blocos'] == 0
+    """abandona a obra. ANTES dos dados: a matéria que já foi ao fogo se perde (com zero blocos, volta à carga), e o núcleo fica com o dono. DEPOIS dos dados (a revisão do Dia 310: a
+    PEÇA RUBRA, que pára com os quatro dados à vista): a obra já aconteceu, e largar leva a matéria E O NÚCLEO, como o teste que se perde; senão quem tem a única via os dados, largava a
+    obra ruim e guardava o núcleo para rolar outra vez. A leva e a gravação só guardam o dado que FALHOU: largá-las é aceitar a falha, e elas fecham como o dado mandou (o `fecha`)."""
+    p = _vivo(E, pid); o = _obra(E, pid, oid); caiu = bool(o.get('dados'))
+    if caiu and o['tipo'] in ('leva', 'gravar'):
+        try: F = remata(E, o['id'], fecha=True)
+        except SystemExit: F = None                          # a peça mudou de mão, ou o núcleo saiu do Livro: a obra não fecha mais; fica o largar de baixo (sem devolver nada)
+        if F: F['texto'] = f"{p['nome']} larga a obra com o dado já caído: ela fecha como ele mandou.\n" + F['texto']; return F
+    ef = [['obra', o['id'], 'fecha']]; leva_materia = o['tipo'] in ('forjar', 'leva', 'gravar'); volta = leva_materia and o['blocos'] == 0 and not caiu
+    nid = o.get('nucleo') if caiu else None; nuc = E['itens']['itens'].get(nid) if nid else None
     if volta: ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in o['materia'].items()]
+    if nuc: ef.append(['item', nid, 'some'])
     txt = f"{p['nome']} larga a obra: {_nome_obra(E, o)}" + ('' if not leva_materia else f" (a matéria volta: {_lista(o['materia'])})" if volta else f" (a matéria se perde: {_lista(o['materia'])})")
+    if caiu: txt += f"; os dados já tinham caído: a obra aconteceu" + (f", e o núcleo se perde com ela ({nuc['nome']})" if nuc else ', e nada volta')
     if o.get('un'): import unica_oficio; ef += unica_oficio.larga(E, o)      # (a etapa 310, a parte 10) a única de uma de cada vez se solta
     estado.aplica(E, evento_de(o.get('oficio', 'forja'), o['tipo']), ef, onde=p['lugar'], quem=[pid], texto=txt)
     return dict(obra=o['id'], fim='largada', item=None, rolagem=None, texto=txt + '.')
@@ -1851,7 +1914,7 @@ def ver(E, pid):
         L.append(f"Efeitos por escolher em {i} {_peca(it)}: {it['efeitos_livres']}" + (f" ({tantos(it['cheios_livres'], 'cheio')})" if it.get('cheios_livres') else '') + f" (`oficio.py efeito {i}` mostra o que cabe)")
     if len(por_escolher) > 4: L.append(f"... e mais {tantos(len(por_escolher) - 4, 'peça', 'peças')} com efeitos por escolher (a linha das peças mostra todas)")
     for oid, o in obras_de(E, pid).items():
-        L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (' · RUBRA: os dados caíram e esperam por ele' if o.get('dados') else ''))
+        L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (f" · RUBRA: os dados caíram e esperam por ele (`oficio.py fecha {oid}` fecha como está; " + ('largar agora é o mesmo que fechar' if o['tipo'] in ('leva', 'gravar') else f"largar agora perde a matéria{' e o núcleo' if o.get('nucleo') else ''}") + ')' if o.get('dados') else ''))
     mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[1] is not None}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
     if p.get('classe') or p.get('classe2'): import unica_oficio; L += unica_oficio.oficina_a_vista(E, pid)      # (a parte 10) o Olho de Oficina
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
@@ -1860,7 +1923,7 @@ def ver(E, pid):
           '- forjar (a LEI DO VALOR): escolhe-se a peça e a matéria; os blocos vêm dela (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1))
           + f'); do {T.CATS[M.MATERIA_ATE + 1]} para cima, a matéria Rara e um núcleo (' + ', '.join(f'{T.CATS[c]} {O.blocos(c)}' for c in range(M.MATERIA_ATE + 1, O.FORJA_ATE + 1)) + ' blocos). '
           + 'Quatro dados: ' + ' · '.join(f"{O.PARTE_NOME[x['parte']]} {_sinal(x['soma'])}" for x in partes_da_obra(E, pid, 0)) + ' (obra Comum, hoje). '
-          + 'A soma dá a categoria (' + ' · '.join(f'{T.CATS[c]} {O.VALOR_CD[c]}' for c in range(len(O.VALOR_CD))) + f'), até o teto (sem núcleo, uma acima da matéria e nunca acima do {T.CATS[M.MATERIA_ATE]}); abaixo de {O.VALOR_CD[0]}, a matéria se perde.']
+          + 'A soma dá a categoria (' + ' · '.join(f'{T.CATS[c]} {O.VALOR_CD[c]}' for c in range(len(O.VALOR_CD))) + f'), até o teto (sem núcleo, ' + (f'a da matéria: subir uma pede a mão de {T.MAESTRIAS[O.PORTA_DEGRAU]}' if mao(p, 'forja') < O.PORTA_DEGRAU else f'uma acima da matéria e nunca acima do {T.CATS[M.MATERIA_ATE]}') + f'); abaixo de {O.VALOR_CD[0]}, a matéria se perde.']      # (a revisão do Dia 310) a quem não tem a mão de Treinado a mesa não promete "uma acima da matéria" (a porta do degrau); a frase é curta: a linha vai à MESA, que tem teto de tamanho
     gastas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
     for i, it in gastas[:4]:
         q = it['dur'][1] - it['dur'][0]; of = oficio_de(it); chave = _materia_conserto(it); pode = chave and it['cat'] < len(O.MAO_DA_OBRA) and mao(p, of) >= O.MAO_DA_OBRA[it['cat']]

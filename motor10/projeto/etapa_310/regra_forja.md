@@ -23,7 +23,14 @@ Cada parte tem a sua soma; o **TOTAL** é a soma das quatro; a peça sai na **ma
 - **O preparo e o dom** seguem com a tampa de hoje: os dois juntos, até +8. O dom que a pessoa ainda não viu entra só no total; a mesa não o mostra até ele decidir uma obra.
 - **O povo** que dá alguma coisa na obra (`povos.mod(p, 'obra', ...)`) soma na Matéria, no Processo e na Técnica, dito na mesa.
 - **As CDs:** Comum **80** · Incomum **120** · Rara **160** · Épica **204** · Única **260** · Lendária **324**. Abaixo de 80, a matéria se perde, e o núcleo junto. Os quatro dados somam 44 em média.
-- **O teto, a porta do degrau, o preparo pelo alcance, o tempo (3^k blocos) e o núcleo** ficam como estavam.
+- **O teto, a porta do degrau, o preparo pelo alcance, o tempo (3^k blocos) e o núcleo** ficam como estavam. A mesa da oficina (`oficio.py ver`) diz o teto de quem a lê: a quem não tem a mão de Treinado,
+  "a da matéria: subir uma pede a mão de Treinado" (a frase é curta porque a linha vai à MESA, que tem teto); a quem tem, "uma acima da matéria e nunca acima do Raro".
+- **O TETO DA LENDÁRIA: o dado conta sempre** (a revisão do Dia 310). Nenhuma obra Lendária passa de **90%** de chance nos quatro dados, seja de quem for (`tabelas_oficio.LENDARIA_ATE`).
+  Na obra de núcleo Lendário, a soma conta até **+296** (os quatro dados têm de dar **28** ou mais); com o capricho, até **+292** (**32** ou mais). O que passa disso **não conta**: sai da TÉCNICA,
+  numa parcela com nome ("o teto da Lendária −8"), e a mesa diz quanto, antes ("do que ele soma (+304), 8 não contam nesta obra") e depois de rolar. O dom que a pessoa ainda não viu também não passa dele.
+  O melhor ferreiro humano das metas (tudo em 100, ferramentas Lendárias) soma +292 e não perde nada (81%; 89% com o capricho). Quem o teto morde é o anão no topo: +301, e +304 com todos os atributos em 100; sem o teto ele tirava a Lendária
+  em 95 a 97% (98 a 99% com o capricho), e fica em **89%**, com o capricho ou sem ele. As outras categorias não têm teto de chance. As únicas que agem **depois** dos dados (a peça rubra: a Última Martelada, o Ferro com Sede)
+  agem por cima do teto, que é o da conta dos quatro dados: a mesa diz à parte de quanto para quanto elas levam a chance.
 
 **As escolhas de quem forja** (ditas ao abrir a obra, guardadas nela: `oficio.py forjar ... quarto=paciencia capricho=tecnica`):
 - **O quarto dado:** `quarto=acaso` (o padrão): a Sorte; o 20 dele vale **dois** efeitos. `quarto=paciencia`: a Vontade; o dado dela **não explode**, e nem o 1 nem o 20 pesam; a obra leva **metade a mais** dos blocos.
@@ -84,9 +91,10 @@ e na mesma oficina, soma +10 no total só pelo que treinou: na prova (AT2, a mã
 | Quem forja | A obra | O que se soma aos quatro dados | O que sai |
 | --- | --- | --- | --- |
 | um Iniciante sem nada (tudo em 50) | matéria Comum | +49 | Comum 84% · perde 16% |
-| o recém-nascido do berço da forja (Iniciante, forja de vila, receita, fogo e bigorna, martelo e tenaz Comuns) | matéria Comum | +62 | Comum 98% |
-| o mesmo | matéria Incomum | +82 | Incomum 66% · Comum 34% (antes, Incomum 28%) |
-| o mesmo | matéria Rara | +96 | Incomum 84% · Rara 10% · Comum 6% |
+| o recém-nascido do berço da forja, como o `cria.py` o faz nascer (Iniciante, forja de vila; a receita só até a Comum, o fogo e a bigorna da vila até a Incomum; sem martelo de forja nem tenaz) | matéria Comum | +60 | Comum 98% · perde 2% |
+| o mesmo | matéria Incomum | +78 | Incomum 54% · Comum 46% (antes, Incomum 28%) |
+| o mesmo | matéria Rara | +94 | Incomum 84% · Rara 8% · Comum 8% |
+| o mesmo, aparelhado (com o martelo de forja e a tenaz Comuns e a receita da Incomum: o perfil do contrato) | matéria Incomum | +82 | Incomum 66% · Comum 34% (antes, 43%); só com as duas ferramentas, +80 e 60% |
 | o Ferord do Dia 310 | matéria Incomum | +85 | Incomum 71% · Comum 26% · Rara 4% (antes, 34% de Incomum) |
 | o Treinado de build, equipado | matéria Incomum | +108 | Incomum 71% · Rara 27% |
 | o mesmo | matéria Rara | +128 | Rara 81% |
@@ -95,6 +103,7 @@ e na mesma oficina, soma +10 no total só pelo que treinou: na prova (AT2, a mã
 | o Mestre tardio, ferramentas Épicas | núcleo Único | +214 | Única 43% |
 | o Lendário de build, ferramentas Únicas | núcleo Lendário | +263 | Lendária 13% |
 | o melhor possível (tudo em 100, ferramentas Lendárias) | núcleo Lendário | +292 | Lendária 81% |
+| o melhor anão possível (o mesmo, com o povo: +301; com todos os atributos em 100, +304) | núcleo Lendário | +296 (o teto da Lendária: o resto não conta) | Lendária 89% (sem o teto, 95 a 97%) |
 
 A escada em dias (o robô com a matéria, o núcleo e as ferramentas do degrau, e os atributos de quem o contrato põe nele): Rara no Dia 17, Épica no Dia 51, Única no Dia 154, a primeira obra Lendária no Dia 356: as janelas de antes ficam.
 Quem só tem a bancada (os atributos do berço, os do nível e os do uso) faz a Rara perto do Dia 20 e a Épica perto do Dia 66; a Única, só parte das vidas. É aí que a build e o treino contam.
@@ -114,7 +123,8 @@ Quem só tem a bancada (os atributos do berço, os do nível e os do uso) faz a 
 | matéria Rara e núcleo Único | 81 | +80 | Única (com a ferramenta Lendária: Lendária) |
 | matéria Rara e núcleo Lendário | 243 | +100 | Lendária |
 
-**617** (as CDs) → "**Comum 80 · Incomum 120 · Rara 160 · Épica 204 · Única 260 · Lendária 324**. **Abaixo de 80, a matéria se perde**, e o núcleo junto." As linhas 618 a 624 (o teto, a porta, o alcance, o tempo, a mão, o núcleo, o encanto) ficam.
+**617** (as CDs) → "**Comum 80 · Incomum 120 · Rara 160 · Épica 204 · Única 260 · Lendária 324**. **Abaixo de 80, a matéria se perde**, e o núcleo junto." As linhas 618 a 624 (o teto, a porta, o alcance, o tempo, a mão, o núcleo, o encanto) ficam;
+logo abaixo da **618** (o teto) entra a linha nova "**O TETO DA LENDÁRIA: o dado conta sempre**" do texto A, e a **619** (a porta do degrau) ganha no fim a frase da mesa da oficina, também do texto A.
 Em **624**, "2d20 + maestria + Afinidade ÷ 10 + a bancada + o preparo" segue certo para o encanto, a alquimia e a gravação; no **ajuste**, o atributo é a média dos dois da TÉCNICA do ofício (a linha 761, abaixo).
 
 **626 a 635** (a tabela "Medido") → a tabela "Medido" do texto A.
@@ -144,6 +154,11 @@ Em **624**, "2d20 + maestria + Afinidade ÷ 10 + a bancada + o preparo" segue ce
 - Os outros (efeitos por obra · obra com efeito): um Iniciante sem nada (+49, a porta) 0,65 · 42%; um Mestre com matéria Rara (+120) 1,32 · 56%; o Mestre do mundo com núcleo Épico (+152) 1,42 · 70%; o Lendário de build com núcleo Lendário (+268) 1,54 · 70%. Abaixo da mão: o Mestre com matéria Comum tira 0,94 vez os efeitos da obra de núcleo dele; o Lendário, 1,35 vez.
 - O motor é conferido contra a mesma regra escrita à parte, de outro jeito, no banco (B2), com e sem as escolhas e as ferramentas."
 
+**706** (7.5, largar a obra) → "**Largar a obra:** com zero blocos, a matéria volta; com um bloco ou mais, a matéria se perde. O núcleo fica com o dono: só o teste o gasta. **Depois dos dados é outra coisa:** a obra que uma única
+do ofício parou com os dados já na mesa (a PEÇA RUBRA) **já aconteceu**, e quem a larga **perde a matéria e o núcleo**, esteja o núcleo na mão de quem estiver: senão quem tem a única via os dados, largava a obra ruim e guardava
+o núcleo para rolar outra vez. A ajuda do `oficio.py` e a mesa da peça rubra dizem isso antes ("LARGAR AGORA (...) não devolve nada: os dados já caíram, a obra aconteceu, e a matéria e o núcleo se perdem com ela."). A leva e a
+gravação que pararam com o dado que **falhou** guardado fecham como ele mandou: largá-las é fechá-las." (A prova: A PEÇA RUBRA LARGADA, no `provas_oficio.py`.)
+
 **709 a 718** (a 7.6, a forja e o couro) → a 7.6 do texto A. (A tabela do encanto, 720 em diante, fica.) Um 20, em pelo menos um dos quatro dados, sai em 19% das obras; dois em 1, em 1,4%; três em 1, em 1 a cada 2.000.
 
 **761** (7.11, "com a mesma soma da forja") → "um teste de passar: 2d20 + a mão + **a média dos dois atributos da TÉCNICA do ofício ÷ 10** (na forja, a Força e a Agilidade; no couro, a Agilidade) + a bancada + o preparo + as ferramentas, contra **22 + 6 por categoria**". O resto fica.
@@ -161,11 +176,15 @@ Em **624**, "2d20 + maestria + Afinidade ÷ 10 + a bancada + o preparo" segue ce
 
 O robô leva, em cada degrau, a matéria, o núcleo, as ferramentas **e os atributos** do ferreiro daquele degrau (o recém-nascido, o Treinado, o Mestre, o Mestre tardio, o Lendário de build). O mesmo robô **só com a bancada** (os atributos do
 berço, os do nível e os do uso): a Rara no Dia 20, a Épica do Dia 66 ao 74, a Única em 7 a 9 de 20 a 30 vidas até o Dia 450.
-As três linhas de baixo (793 a 795): "o melhor ferreiro possível (tudo em 100) acerta a Lendária | 60 a 85% | 81,2%" · "o recém-nascido do berço da forja faz a Comum | 95% ou mais | 98,5%" · "o mesmo acerta a Rara | 6 a 15% | 9,5%".
+As três linhas de baixo (793 a 795) passam a cinco: "o melhor ferreiro possível (tudo em 100) acerta a Lendária | 60 a 85% | 81,2%" · "ninguém passa do teto da Lendária, em escolha nenhuma (o anão no topo, com tudo em 100) | até 90% | 88,7%
+(89,1% na melhor escolha; sem o teto, 96,6%)" · "o recém-nascido do berço da forja, como nasce (sem martelo de forja nem tenaz), faz a Comum | 95% ou mais | 97,6%" · "o mesmo acerta a Incomum | 50 a 70% | 54,2% (aparelhado, com o
+martelo de forja, a tenaz e a receita da Incomum: 66,0%)" · "o mesmo acerta a Rara | 6 a 15% | 7,9%".
 
 **801 a 805** (a Lendária é difícil de propósito) → "**A Lendária segue difícil, e agora é o caminho que a faz.** Uma tentativa são 243 blocos (cerca de 70 dias) e um núcleo Lendário, e o dado rola uma vez, no fim. O Lendário de build comum acerta 1 em 8;
-o melhor possível, com TUDO em 100 e as ferramentas Lendárias, 4 em 5: é a meta de quem sobe a vida inteira na forja, não o ponto de partida. Falhou, sai Única (o total que não chega à Lendária quase sempre passa da Única)."
-O que muda da decisão antiga ("eu quero que seja difícil mesmo", a etapa 2): a chance do topo do topo sobe de 1 em 4 para 4 em 5, porque a decisão nova manda contar tudo o que ele sobe; a de quem não chegou lá segue baixa.
+o melhor possível, com TUDO em 100 e as ferramentas Lendárias, 4 em 5: é a meta de quem sobe a vida inteira na forja, não o ponto de partida. **Ninguém passa de 9 em 10** (o teto da Lendária, 7.3): nem o anão no topo,
+que sem ele teria a peça quase certa. Falhou, sai Única (o total que não chega à Lendária quase sempre passa da Única)."
+O que muda da decisão antiga ("eu quero que seja difícil mesmo", a etapa 2): a chance do topo do topo sobe de 1 em 4 para 4 em 5, porque a decisão nova manda contar tudo o que ele sobe; a de quem não chegou lá segue baixa;
+e o teto guarda o que a decisão antiga queria: o dado conta sempre.
 
 **818** → "**Rara:** a matéria não se perde se o total ficou a **8** ou menos abaixo de **80** ...; não vale contra os **três 1**." · **819** → "**Épica:** ... nem nos **três 1**." · **820** → "**Única:** o **QUASE**: +1 efeito quando faltaram **9** ou menos ..."
 
@@ -184,12 +203,8 @@ O que muda da decisão antiga ("eu quero que seja difícil mesmo", a etapa 2): a
 
 **849** (7.15): "a régua pelo que faltou para a CD de cima, cada 20 (**dois no do acaso**), **menos um se um dado abriu em 1**, o quase, a fagulha". O resto fica.
 
-**909**: "de 40 a 60% do valor" → "de um terço a 53,3% do valor". **921 a 925**, a coluna das peças: **33,3% · 38,3% · 43,3% · 48,3% · 53,3%**. **941**: "40% do valor ... até 60%" → "**um terço do valor** ... até 53,3%".
-**946**: "por 33%, 27%, 21% e 17% do valor". **952 a 955** (a espada Rara): **360 · 252 · 36 · 60**. **986**: "de um terço a 53,3% (a espada Rara: 360 a um Leigo, 576 a um Lendário em comércio; 360, 252, 36 e 60 ...)". **995**: "360, 252 e 36".
-**1006** → "**Com a loja pagando um terço pelas peças** (eram 40%, a decisão do jogador que fechava esta conta; a forja de quatro partes a reabriu, e a loja cedeu), o ferreiro de começo rende cerca de 3,8 nos 5 primeiros dias e 1,5 depois;
-com uma tenaz Incomum de poupa-ferro, 4,5 e 2,8. (Com 40%, a tenaz dava 8,3 nos 5 primeiros dias: a mina.) Quem já é **Treinado** enche a loja de Incomuns numa semana e a farta: 25 por dia nos 5 primeiros dias, quase nada depois; o Mestre, 42. É um ganho por loja, não um salário."
-**1235** e **2556**: "40%" → "um terço". **2162**: "40% do valor" → "um terço do valor". **1240**: "1.274 (432, 345, 276 e 221...)" → "1.062 (360, 288, 230 e 184...)"; o resto da linha (1.866, 1.756, a quarta recusada, sobram 136) foi medido com 40%: cortar ou medir de novo.
-**1294** e **3102**: "60% pelas peças" → "53,3% pelas peças". **3011**: o regateio segue parando em 60% pelas peças.
+**O que a loja paga pelas peças** (909, 921 a 925, 941 a 946, 952 a 955, 986, 995, 1006, 1235, 1240, 1294, 2162, 2556, 3011 e 3102): esta parte **não troca nenhuma dessas linhas**. A loja paga **40%** do valor pelas peças,
+mais 5 pontos por grau de comércio, até 60% (decisão do jogador), e quem fecha a conta de quem forja para vender é **o balcão** (8.8). O que cada uma delas passa a dizer está no `regra_economia.md`, seção B, que é quem manda nelas.
 
 **1292**: "o melhor ferreiro possível segue acertando 1 vez em 4" → "o melhor ferreiro possível já tem o preparo cheio: o dom não muda a chance dele". **1302**: "(um Treinado com Dom +1 se mostra em **2,2%** das obras pela categoria e em **5,0%** pela faixa; com Grande Dom, **4,4%** e **10,1%**)" e
 "em mais **4,9%** das obras com Dom +1, e **9,6%** com Grande Dom".
@@ -225,7 +240,10 @@ com uma tenaz Incomum de poupa-ferro, 4,5 e 2,8. (Com 40%, a tenaz dava 8,3 nos 
 - **Antes de abrir a obra, o Mestre roda `oficio.py pede PEÇA CAT` e leva à mesa a chance, o que mais paga e as escolhas.** As duas perguntas são do jogador: o **quarto dado** (`quarto=acaso|paciencia`) e o **capricho** (`capricho=PARTE`). Cada uma custa metade a mais dos blocos. Sem resposta, vale o acaso, sem capricho.
 - **O remate se narra pelas quatro linhas:** a palavra de cada parte (falhou feio, fraca, firme, boa, brilhou) é a cena. A matéria que brilhou é o metal que cantou; o processo que falhou feio é o fogo que passou do ponto; o acaso que brilhou é o golpe que ninguém ensinou.
 - Um 1 tira um efeito; dois 1 derrubam uma categoria; três 1 perdem tudo. Dois 20: obra-prima.
-- A loja paga **um terço** pelas peças (eram 40%), mais 5 pontos por grau de comércio.
+- **O TETO DA LENDÁRIA:** nenhuma obra Lendária passa de 90% nos quatro dados, seja de quem for. Quando ele morde (o anão no topo; o melhor ferreiro humano das metas, com +292, não chega a ele), o `pede` diz quanto do que o ferreiro soma não conta e quanto os dados têm de dar: a linha vai à mesa como vem.
+- **Largar a obra DEPOIS dos dados** (a PEÇA RUBRA: a obra que uma única parou com os dados à vista) perde a matéria **e o núcleo**. A mesa da peça rubra traz a linha "LARGAR AGORA ...", e o Mestre a diz antes de o jogador decidir. Antes dos dados, largar segue como era: o núcleo fica.
+- **A mesa da oficina** (`oficio.py ver`) diz o teto de quem a lê: sem a mão de Treinado, a peça pára na categoria da matéria. "Os efeitos das suas ferramentas" só leva o que é delas; o prumo que vem da habilidade, do dom, da árvore ou da classe sai à parte, na obra ("nesta obra valeu: ...").
+- A linha da loja (40% pelas peças, mais 5 pontos por grau de comércio, e o balcão) é a do `regra_economia.md`, seção D, e entra aqui, no fim desta seção.
 
 ## D. A linha do MUDANCAS.md
 
@@ -234,8 +252,12 @@ com uma tenaz Incomum de poupa-ferro, 4,5 e 2,8. (Com 40%, a tenaz dava 8,3 nos 
 - **A obra da forja e do couro rola quatro dados**, um por parte, e nove dos doze atributos contam, venham do berço, do nível ou do uso (a Lei do Valor não via a subida: agora vê). `teste.rola_partes`, `oficio.partes_da_obra`, `tabelas_oficio.PARTES`. As CDs: 80 · 120 · 160 · 204 · 260 · 324.
 - **As escolhas de quem forja:** o quarto dado (o acaso ou a paciência) e o capricho numa parte; cada uma, metade a mais dos blocos. **A mesa** mostra as quatro partes, o que mais paga e a chance de cada escolha.
 - **Os dados especiais, em quatro dados:** um 1 tira um efeito (antes, uma categoria); dois 1, uma categoria; três 1, a matéria; o 20 do acaso vale dois efeitos.
-- **O que muda na chance:** o recém-nascido da forja tira a Incomum em 66% (eram 28%); Ferord, 71% (eram 34%); o Mestre do mundo, a Épica em 27%; o melhor possível, com tudo em 100, a Lendária em 81% (era 1 em 4, com só a Afinidade).
-- **A loja paga um terço pelas peças** (eram 40%): com a forja nova, os 40% viravam mina (8,3 de prata por dia para o ferreiro de começo com a tenaz Incomum); com um terço, a conta volta ao que era quando o jogador decidiu os 40%.
+- **O que muda na chance:** o ferreiro que nasce no berço da forja (como o `cria.py` o faz nascer: sem martelo de forja nem tenaz) tira a Incomum em 54% (eram 28%), e em 66% quando se aparelha com o martelo de forja, a tenaz e a receita da Incomum (eram 43%);
+  Ferord, 71% (eram 34%); o Mestre do mundo, a Épica em 27%; o melhor possível, com tudo em 100, a Lendária em 81% (era 1 em 4, com só a Afinidade); e ninguém passa de 90% na Lendária (o teto: o anão no topo fica em 89%).
+- **A loja segue pagando 40% pelas peças**, e quem segura a conta de quem forja para vender é o balcão: a linha é a da loja (`regra_economia.md`, seção E).
+- **A revisão da etapa:** a peça rubra largada perde a matéria e o núcleo (os dados já caíram: a obra aconteceu; a ajuda e a mesa dizem antes), e a leva e a gravação com o dado que falhou fecham como ele mandou;
+  **o teto da Lendária**, 90% nos quatro dados (`tabelas_oficio.LENDARIA_ATE`, `oficio.soma_da_lendaria`); a mesa da oficina não promete "uma acima da matéria" a quem não tem a mão de Treinado; "os efeitos das suas ferramentas" só leva
+  o que é delas (`oficio._diz_fx_obra`); e as metas do recém-nascido medem o ferreiro que o `cria.py` faz nascer. Provas novas no `provas_oficio.py`: A PEÇA RUBRA LARGADA, O TETO DA LENDÁRIA, O RECÉM-NASCIDO DO BANCO, A MESA E O DONO.
 - **O ajuste** usa a média dos dois atributos da técnica do ofício (era a Afinidade); **o encanto e a alquimia** seguem, com o dado igual à conta da mesa. O rival e o ferreiro do mundo forjam pelos mesmos quatro dados.
 - **Saíram:** `tabelas.PESO_NA_OBRA`, `bonus_obra`, `dados_obra`, `nivel.afinidade_lei`, `VALOR_CD_PESO`, `TESTE_CD_PESO`.
 - **As provas:** o `provas_oficio.py` ganhou a Q1 a Q7 (as metas, cada atributo, a conta da mesa, as escolhas, o peso, o uso, o povo) e a escada de quem só tem a bancada; a B2 confere o motor contra a regra escrita à parte; a NV6 e a AT2 viraram ao contrário ("a lei vê tudo o que ele sobe").

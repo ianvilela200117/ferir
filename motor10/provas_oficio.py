@@ -18,6 +18,9 @@ acaso ou a paciência), e TODO atributo de quem forja conta. As metas dela: as c
 a conta da mesa e o dado de verdade (Q3), as escolhas (Q4), o peso ligado e desligado (Q5), o uso (Q6), o povo e a obra velha (Q7). O robô da ESCADA leva, em cada degrau, os
 atributos do ferreiro que a meta daquela obra descreve (DEGRAU_ATR), como leva a matéria, o núcleo e as ferramentas: as janelas em dias seguem as de antes. Ao lado dele, o mesmo robô
 SEM os atributos entregues: só os do berço, o que sobe de nível e o que a bancada treina.
+A REVISÃO DA ETAPA (Dia 310): A PEÇA RUBRA LARGADA (quem viu os dados e larga perde a matéria e o núcleo; a mesa e a ajuda dizem antes) · O TETO DA LENDÁRIA (ninguém passa de 90% nos quatro
+dados, em escolha nenhuma; a mesa diz o corte quando ele morde) · O RECÉM-NASCIDO DO BANCO (o perfil das metas é o ferreiro que o cria.py faz nascer; o aparelhado é outro, e a meta diz qual) ·
+A MESA E O DONO (a oficina não promete "uma acima da matéria" a quem não tem a mão de Treinado; "os efeitos das suas ferramentas" só leva o que é delas).
 
 A PARTE 2, FASE 1a (projeto/etapa_efeitos/DESENHO.md, seções 5 e 10): as metas B2 (a conta exata é a regra: o motor contra a regra da obra escrita
 aqui de outro jeito, e contra o dado de verdade) e FJ1 a FJ10 (a faixa pela conta exata e as tabelas dela; o dado de verdade; a monotonia; o teto; o teto de efeitos e o cheio; a escolha; as ferramentas; a loja com o poupa-ferro;
@@ -49,9 +52,12 @@ VILA = dict(nivel=1, afinidade=50, mao=2, fogo=1, bigorna=1, receita=0, ajudante
 # um), a categoria do martelo e da tenaz, e os nós da árvore que somam na obra. (A mão anda de 2 em 2: o Mestre tardio, que o contrato põe entre o 7 e o 8, fica no 6, o degrau que existe)
 NOVE = ('Força', 'Agilidade', 'Vigor', 'Vontade', 'Percepção', 'Afinidade', 'Inteligência', 'Sabedoria', 'Sorte')
 TRES = dict(receita=1, fogo=1, bigorna=1)
+BERCO = dict(receita=0, fogo=1, bigorna=1)      # o que o berço da forja dá de verdade (cria.py): a receita só até o Comum; o fogo e a bigorna da vila, até o Incomum
 PERFIS = {
     'iniciante': dict(at=(50,) * 9, mao=2, nivel=1, prep={}, ferro=None, nos=()),                                       # quem não tem nada: nem preparo, nem ferramenta, nem atributo
-    'recém-nascido': dict(at=(65, 50, 65, 50, 45, 65, 55, 55, 45), mao=2, nivel=1, prep=TRES, ferro=0, nos=()),        # o berço da forja
+    'recém-nascido': dict(at=(65, 50, 65, 50, 45, 65, 55, 55, 45), mao=2, nivel=1, prep=BERCO, ferro=None, nos=()),    # o berço da forja COMO O cria.py O FAZ NASCER (a revisão do Dia 310): sem martelo de forja nem tenaz,
+                                                                                                                        # a receita só até o Comum. Era o de baixo, e a regra dizia dele o que só o aparelhado faz (66% na Incomum)
+    'recém-nascido aparelhado': dict(at=(65, 50, 65, 50, 45, 65, 55, 55, 45), mao=2, nivel=1, prep=TRES, ferro=0, nos=()),      # o mesmo, já com o martelo de forja e a tenaz Comuns e a receita da Incomum (o perfil do contrato, DESENHO 1.5)
     'Ferord': dict(at=(69, 50, 61, 50, 54, 75, 53, 58, 39), mao=4, nivel=1, prep=TRES, ferro=0, nos=()),               # o Ferord do Dia 310
     'Treinado de build': dict(at=(75, 60, 68, 55, 62, 75, 62, 62, 52), mao=4, nivel=2, prep=dict(receita=2, fogo=2, bigorna=2), ferro=1, nos=('forja_dura',)),
     'Mestre do mundo': dict(at=(78, 65, 77, 52, 52, 41, 58, 54, 44), mao=6, nivel=3, prep=dict.fromkeys(O.PREPAROS, 5), ferro=2, nos=('forja_dura', 'forja_brasa')),
@@ -334,9 +340,10 @@ def _ferreiro(nivel, afinidade, mao, prep=None, ferramentas=(), semente=1):
 
 
 METAS_QUATRO = [       # (o nome, o ferreiro (PERFIS), a categoria da obra, as faixas: [(o quê, de, até)]; o quê: uma categoria, 'k+' (ela ou melhor), 'perde')
-    ('o recém-nascido do berço da forja, matéria Comum', 'recém-nascido', 0, [('0+', 0.95, 1)]),
+    ('o recém-nascido do berço da forja (como nasce: sem martelo de forja nem tenaz, a receita até o Comum), matéria Comum', 'recém-nascido', 0, [('0+', 0.95, 1)]),
     ('o mesmo, matéria Incomum', 'recém-nascido', 1, [(1, 0.50, 0.70)]),
     ('o mesmo, matéria Rara', 'recém-nascido', 2, [(2, 0.06, 0.15), (1, 0.50, 1)]),
+    ('o recém-nascido aparelhado (com o martelo de forja e a tenaz Comuns e a receita da Incomum), matéria Incomum', 'recém-nascido aparelhado', 1, [(1, 0.50, 0.70)]),
     ('o Treinado de build, matéria Incomum', 'Treinado de build', 1, [('1+', 0.90, 1), (2, 0.15, 0.35)]),
     ('o Treinado de build, matéria Rara', 'Treinado de build', 2, [(2, 0.70, 0.90)]),
     ('o Mestre do mundo, núcleo Épico', 'Mestre do mundo', 3, [(3, 0.25, 0.45)]),
@@ -349,7 +356,9 @@ METAS_QUATRO = [       # (o nome, o ferreiro (PERFIS), a categoria da obra, as f
 ]
 # O ANÃO NA OBRA DE METAL (a junção, Dia 310): (o ferreiro, a categoria da obra, a que se olha, até quanto o anão pode fazer). A vantagem do povo é grande, e o topo segue difícil: ele passa
 # da faixa do humano (é o que a oferta promete), sem fazer do núcleo Lendário uma obra certa
-ANAO_ATE = (('recém-nascido', 1, 1, 0.95), ('recém-nascido', 2, 2, 0.35), ('Treinado de build', 1, 2, 0.65), ('Mestre do mundo', 3, 3, 0.60), ('Mestre tardio', 4, 4, 0.75), ('Lendário de build', 5, 5, 0.35))
+LENDARIA_ATE_REGRA = 0.90   # (a revisão do Dia 310) O TETO DA LENDÁRIA, escrito aqui à parte (regra_forja.md): nenhuma obra Lendária passa disto, seja de quem for; o dado conta sempre
+ANAO_ATE = (('recém-nascido', 1, 1, 0.95), ('recém-nascido', 2, 2, 0.35), ('Treinado de build', 1, 2, 0.65), ('Mestre do mundo', 3, 3, 0.60), ('Mestre tardio', 4, 4, 0.75), ('Lendário de build', 5, 5, 0.35),
+            ('melhor possível', 5, 5, LENDARIA_ATE_REGRA))      # o anão do topo: sem o teto, 95% (97% com todos os atributos em 100)
 ESCOLHAS = (('acaso', None), ('acaso', 'materia'), ('acaso', 'tecnica'), ('acaso', 'acaso'), ('paciencia', None), ('paciencia', 'processo'), ('paciencia', 'paciencia'))
 
 
@@ -382,16 +391,93 @@ def _valor_metas(n):
     return out
 
 
+def anao_de(E, cem=False):
+    """o ferreiro da meta com o povo dos anões por cima: o gancho da obra de metal e os atributos do povo sobre os dele. cem: os atributos que o povo mexe postos em 100 (o anão que subiu
+    até o que o povo lhe tira: a maior soma que o motor deixa alguém ter)"""
+    import tabelas_povos as TP
+    r = TP.POVOS['anão']; p = E['gente']['eu']; p['povo'] = 'anão'
+    for a, v in {**r['mods'], **r['mods_novos']}.items(): p['atributos'][a] = 100 if cem else min(100, p['atributos'].get(a, 50) + v)
+    return E
+
+
+def _teto_da_lendaria(n):
+    """(a revisão do Dia 310) O TETO DA LENDÁRIA: o dado conta sempre. Nenhuma obra Lendária passa de 90% de chance, seja de quem for: sem ele o anão do topo tirava a Lendária em 95%
+    (97% com tudo em 100, 98% com o capricho), e os quatro dados já não decidiam. O que se mede é o que o jogador vê: a chance que a mesa mostra, em toda escolha; a frase que diz o
+    corte quando ele morde (e só então); o que os quatro dados de verdade somam e quantas Lendárias saem; e que as outras categorias e quem está abaixo do teto ficam como eram.
+    O teto é o da conta dos QUATRO DADOS (a frase da mesa diz "nos quatro dados"): as únicas da peça rubra agem depois deles, e o `pede` diz à parte de quanto para quanto"""
+    R = {}; L = len(O.VALOR_CD) - 1; ate = LENDARIA_ATE_REGRA; todas = [(q, cap) for q in O.QUARTOS for cap in (None, 'materia', 'processo', 'tecnica', q)]
+    topo = (('o melhor humano', lambda: ferreiro_de('melhor possível')), ('o anão do topo', lambda: anao_de(ferreiro_de('melhor possível'))), ('o anão com tudo em 100', lambda: anao_de(ferreiro_de('melhor possível'), cem=True)))
+    C = {nome: {e: oficio.valor(f(), 'eu', L, quarto=e[0], capricho=e[1]) for e in todas} for nome, f in topo}; maior = {nome: max(c['chances'].get(L, 0) for c in v.values()) for nome, v in C.items()}
+    R[f'ninguém passa de {ate:.0%} na Lendária, em nenhuma escolha (o acaso e a paciência, sem capricho e com ele em cada parte)'] = all(m <= ate + 1e-12 for m in maior.values()) and getattr(O, 'LENDARIA_ATE', None) == ate
+    h, a, a100 = (C[nome]['acaso', None] for nome, _ in topo)
+    R['quem está abaixo do teto fica como era: o melhor humano não perde nada (81%), e o anão segue acima dele'] = (all(c.get('corte', 0) == 0 for c in C['o melhor humano'].values()) and h['chances'][L] < a['chances'][L] <= a100['chances'][L]
+                                                                                                     and all(C['o anão do topo'][e]['chances'][L] >= C['o melhor humano'][e]['chances'][L] - 1e-12 for e in todas) and oficio.valor(anao_de(ferreiro_de('Lendário de build')), 'eu', L).get('corte', 0) == 0)
+    justo = all(oficio.dist_valor(c['soma'], L, c['ferramenta_cat'], e[0], e[1]).get(L, 0) <= ate < oficio.dist_valor(c['soma'] + 1, L, c['ferramenta_cat'], e[0], e[1]).get(L, 0) for e, c in C['o anão com tudo em 100'].items())
+    R['o corte é o menor que cabe: com 1 a mais na soma a chance já passava do teto'] = justo and all(c.get('corte', 0) > 0 and c['soma'] == c.get('soma_ate') == sum(x['soma'] for x in c['partes']) for c in C['o anão com tudo em 100'].values())
+    corte = a100.get('corte', 0); mesa = oficio.diz_valor(a100); E = anao_de(ferreiro_de('melhor possível'), cem=True); pede = oficio.pede(E, 'eu', espada(L))
+    R['a mesa da forja diz o teto quando ele morde (quanto não conta, e quanto os dados têm de dar), e só então'] = (all('O TETO DA LENDÁRIA' in t and f"passa de {ate:.0%} de chance nos quatro dados" in t and f"{corte} não conta" in t and f"dar {O.VALOR_CD[L] - a100['soma']} ou mais" in t and 'o teto da Lendária −' in t for t in (mesa, pede))
+                                                                                                         and 'O TETO DA LENDÁRIA' not in oficio.diz_valor(h) and 'o teto da Lendária' not in oficio.diz_valor(h))
+    R['o que mais paga não promete passar do teto'] = all(x[3] <= ate + 1e-12 for x in oficio.o_que_paga(a100))
+    outra = oficio.valor(anao_de(ferreiro_de('melhor possível'), cem=True), 'eu', 2)
+    R['as outras categorias ficam: a obra de teto abaixo da Lendária não tem corte, mesmo acima de 90%'] = outra['teto'] < L and outra.get('corte', 0) == 0 and outra.get('soma_ate') is None and outra['chances'].get(outra['teto'], 0) > ate
+    E = anao_de(ferreiro_de('melhor possível'), cem=True); estado.aplica(E, 'mestre', [['pessoa', 'eu', 'marca.prep_ajudante', 'poe', 0], ['pessoa', 'eu', 'dom', 'poe', {'forja': 2}]], texto='sem o ajudante da Lendária, e um Grande Dom escondido')
+    c = oficio.valor(E, 'eu', L); oid, _ = obra_pronta(E, L); F = oficio.remata(E, oid); rr = F['rolagem']
+    R['o dom escondido também não passa do teto (vai no dado por fora das partes)'] = c.get('corte', 0) > 0 and c['oculto'] == 0 and not rr.get('dom') and rr['total'] == sum(sum(x['dado']) for x in rr['partes']) + c['soma'] and 'o teto da Lendária' in F['texto']
+    m = max(300, n); vistos = 0; soma = set(); c = None
+    for i in range(m):                                      # O DADO DE VERDADE: o anão com tudo em 100, obra por obra
+        Ei = anao_de(ferreiro_de('melhor possível', semente=i + 1), cem=True); oid, _ = obra_pronta(Ei, L)
+        if c is None: c = oficio.valor(Ei, 'eu', L)
+        F = oficio.remata(Ei, oid); vistos += F.get('sai') == L; soma.add(sum(x['mais'] for x in F['rolagem']['partes']))
+    exata = c['chances'][L]
+    R['o dado de verdade soma o que a mesa mostrou, e a Lendária sai tantas vezes quanto a conta diz (4 desvios)'] = bate(vistos / m, exata, m) and soma == {c['soma']} and exata <= ate
+    ruim = [k for k, v in R.items() if not v]
+    return ('O TETO DA LENDÁRIA (a revisão do Dia 310): o dado conta sempre; nenhuma obra Lendária passa de 90%, seja de quem for; a mesa diz o corte quando ele morde; as outras categorias e quem está abaixo dele ficam como eram',
+            (f"a maior chance em toda escolha: " + ' · '.join(f'{nome} {v:.1%}' for nome, v in maior.items()) + f"; o anão com tudo em 100 soma {a100['soma'] + corte:+d}, contam {a100['soma']:+d} (os dados têm de dar {O.VALOR_CD[L] - a100['soma']}); "
+             f"com o dado de verdade, {vistos / m:.1%} de {m} obras (a conta: {exata:.1%}); " + ' · '.join(R)) if not ruim else 'ERRADO: ' + ' · '.join(ruim) + f" (a maior chance: {', '.join(f'{nome} {v:.1%}' for nome, v in maior.items())})", not ruim)
+
+
+def _berco_de_verdade(n):
+    """(a revisão do Dia 310) O RECÉM-NASCIDO DO BANCO É O QUE O BERÇO DÁ: a regra dizia "o recém-nascido da forja tira a Incomum em 66%", e o ferreiro que o cria.py faz nascer tirava 54%
+    (o perfil medido tinha o martelo de forja, a tenaz e a receita da Incomum, que o berço não dá). Aqui nasce um de verdade (cria.nasce, num mundo do gera, nas três builds do berço da
+    forja), e o que ele soma na obra FORA dos atributos (a mão, a oficina, o preparo, as ferramentas, a matéria) tem de ser o do perfil, nas três matérias; os atributos são do dado do mundo"""
+    import provas_build as PB, tabelas_build as TB
+    fora = lambda E, pid, cat: sum(q for x in oficio.valor(E, pid, cat)['partes'] for _, q in x['mais']); perfil = [fora(ferreiro_de('recém-nascido'), 'eu', cat) for cat in (0, 1, 2)]; vistos = {}
+    for b in TB.BUILDS['forja']:
+        E, eu = PB.nascido('forja', b['chave']); vistos[b['nome']] = [fora(E, eu, cat) for cat in (0, 1, 2)]
+    ch = [oficio.valor(ferreiro_de('recém-nascido'), 'eu', cat)['chances'] for cat in (0, 1, 2)]; ap = oficio.valor(ferreiro_de('recém-nascido aparelhado'), 'eu', 1)['chances'].get(1, 0)
+    certo = all(v == perfil for v in vistos.values()) and len(vistos) == 3 and ch[1].get(1, 0) < ap
+    return ('O RECÉM-NASCIDO DO BANCO É O QUE O BERÇO DA FORJA DÁ (a revisão do Dia 310): quem nasce de verdade (cria.nasce, nas três builds do berço) soma na obra, fora dos atributos, o mesmo que o perfil das metas, na matéria Comum, Incomum e Rara',
+            f"o perfil: {perfil} (Comum {1 - ch[0].get(None, 0):.1%}, Incomum {ch[1].get(1, 0):.1%}, Rara {ch[2].get(2, 0):.1%}; aparelhado, com as duas ferramentas e a receita, Incomum {ap:.1%}); os nascidos: " + ' · '.join(f'{k} {v}' for k, v in vistos.items()), certo)
+
+
+def _mesa_e_dono(n):
+    """(a revisão do Dia 310) A MESA DA FORJA NÃO DIZ O QUE NÃO É: (1) não promete "uma acima da matéria" a quem não tem a mão de Treinado (a porta do degrau: o Iniciante para na categoria
+    da matéria); (2) no remate, "os efeitos das suas ferramentas" leva só o que é das ferramentas: o prumo de uma habilidade sai como da obra, com o nome de quem o deu"""
+    R = {}; frase = 'uma acima da matéria e nunca acima'
+    ini, tre = ferreiro_de('recém-nascido'), ferreiro_de('Treinado de build'); vi, vt = '\n'.join(oficio.ver(ini, 'eu')), '\n'.join(oficio.ver(tre, 'eu'))
+    R['o Iniciante lê que a peça para na categoria da matéria (e o teto dele é esse); o Treinado, que sobe uma'] = (frase not in vi and f'a da matéria: subir uma pede a mão de {T.MAESTRIAS[O.PORTA_DEGRAU]}' in vi and oficio.valor(ini, 'eu', 0)['teto'] == 0
+                                                                                                       and frase in vt and oficio.valor(tre, 'eu', 0)['teto'] == 1)
+    def remate(prumo_na_tenaz, paciencia):
+        E = ferreiro_de('iniciante'); p = E['gente']['eu']
+        estado.aplica(E, 'gera', [['item', 'nasce', item('ferramenta', 1, forma='martelo', dono='eu')], ['item', 'nasce', item('ferramenta', 1, forma='tenaz', dono='eu', efeitos=[{'chave': 'prumo'}] if prumo_na_tenaz else [])]], onde='vila', texto='as ferramentas de prova')
+        if paciencia: p['habilidades'] = {'paciencia': dict(grau=3, marcas=0, origem='uso', desde=1, dia_grau=None, feitos=[])}; p.setdefault('marca', {})['paciencia'] = E['relogio']['dia']
+        c = oficio.valor(E, 'eu', 0); F = obra_de(E, espada(0), [12], [11], [10], [9]); return c['fx']['prumo'], oficio.efeitos_em_uso(E, 'eu')['prumo'], F['texto']
+    pr, pf, t = remate(False, True)
+    R['o prumo que vem só da habilidade não vai para a conta das ferramentas'] = pr > 0 and pf == 0 and 'os efeitos das suas ferramentas' not in t and f'nesta obra valeu: prumo {pr} (das habilidades)' in t
+    pr, pf, t = remate(True, True)
+    R['com prumo na tenaz e na habilidade: a ferramenta leva o dela, e a obra diz o todo e de quem é o resto'] = pr > pf > 0 and f'os efeitos das suas ferramentas: prumo {pf}' in t and f'nesta obra valeu: prumo {pr} ({pf} das ferramentas; o resto das habilidades)' in t
+    pr, pf, t = remate(True, False)
+    R['só com a ferramenta, a linha é a de sempre'] = pr == pf > 0 and f'os efeitos das suas ferramentas: prumo {pf}' in t and 'nesta obra valeu' not in t
+    ruim = [k for k, v in R.items() if not v]
+    return ('A MESA DA FORJA NÃO DIZ O QUE NÃO É (a revisão do Dia 310): o teto de quem não tem a mão de Treinado, e o dono de cada efeito no remate', ' · '.join(R) if not ruim else 'ERRADO: ' + ' · '.join(ruim), not ruim)
+
+
 def _o_anao(n):
     """Q8 A OFERTA DO ANÃO CUMPRIDA: o que o nascimento promete ("em cada uma das três partes de trabalho da obra de metal") sai no `pede`, na conta e no dado do remate; na obra de madeira e
     na de couro, nada. E quanto ele faz, com os atributos do povo por cima dos do ferreiro da meta: acima do humano em toda linha, até ANAO_ATE"""
     import povos, tabelas_povos as TP
-    r = TP.POVOS['anão']; g = povos.mod({'povo': 'anão'}, 'obra', oficio='forja', metal=True); linhas = []; ruins = []; oferta = ' '.join(povos.oferta('anão'))
+    g = povos.mod({'povo': 'anão'}, 'obra', oficio='forja', metal=True); linhas = []; ruins = []; oferta = ' '.join(povos.oferta('anão')); anao = anao_de
     if f'+{g} em cada uma das três partes de trabalho da obra de metal' not in oferta: ruins.append('a oferta não diz o número')
-    def anao(E):
-        p = E['gente']['eu']; p['povo'] = 'anão'
-        for a, v in {**r['mods'], **r['mods_novos']}.items(): p['atributos'][a] = min(100, p['atributos'].get(a, 50) + v)
-        return E
     for quem, cat, k, ate in ANAO_ATE:
         h = oficio.valor(ferreiro_de(quem), 'eu', cat)['chances'].get(k, 0); a = oficio.valor(anao(ferreiro_de(quem)), 'eu', cat)['chances'].get(k, 0); linhas.append(f'{quem}, {T.CATS[k]}: {h:.0%} o humano, {a:.0%} o anão')
         if not h < a <= ate: ruins.append((quem, k, round(h, 3), round(a, 3)))
@@ -549,6 +635,55 @@ def _obra_aberta(n):
         os.environ.pop('MOTOR10_MUNDO', None)
         if antes is not None: os.environ['MOTOR10_MUNDO'] = antes
         shutil.rmtree(d, ignore_errors=True)
+
+
+def _rubra(cat=3, quem='Mestre de build'):
+    """uma obra de núcleo com os quatro dados JÁ CAÍDOS e guardados nela: o que a única da peça rubra grava (obra['dados'] e obra['rubra'], pelos mesmos eventos), com o dado de verdade.
+    Devolve (o mundo, a obra, o núcleo)"""
+    E = ferreiro_de(quem); oid, nid = obra_pronta(E, cat); o = E['itens']['obras'][oid]; c = oficio.valor(E, 'eu', cat, 'forja', o['lugar'], 'acaso', None, o['peca'], None)
+    r = teste.rola_partes(E, 'forjar (os dados da prova)', c['partes'], c['contra'], quem='eu', pena=c['pena'], dom=c['oculto'])
+    estado.aplica(E, oficio.evento_de('forja'), [['obra', oid, 'dados', 'poe', copy.deepcopy(r)], ['obra', oid, 'rubra', 'poe', dict(teto=c['teto'], fc=c['ferramenta_cat'], fx=dict(c['fx']), em=estado.agora(E))]],
+                  onde=o['lugar'], quem=['eu'], texto='os quatro dados caíram, e a peça ainda está rubra')
+    return E, oid, nid
+
+
+def _larga_depois_dos_dados(n):
+    """(a revisão do Dia 310) QUEM VIU OS DADOS E LARGA A OBRA PERDE O NÚCLEO E A MATÉRIA. Antes, a peça rubra largada devolvia o núcleo: quem tinha a única via os quatro dados, largava a
+    obra ruim e rolava outra vez com o mesmo núcleo. Mede-se o que o jogador vê: o núcleo fora do Livro, a carga igual, o mesmo núcleo recusado noutra obra, e o aviso na mesa ANTES
+    (a oficina e a tela da peça rubra). Largar antes dos dados segue como era (o núcleo fica; com zero blocos, a matéria volta). E a gravação e a leva com o dado que falhou guardado
+    (quem tem a segunda chance): largar é fechar como o dado mandou, com o estrago e a maldição da falha na peça gravada"""
+    R = {}
+    E, oid, nid = _rubra(); carga = dict(E['gente']['eu']['carga'])
+    aviso_mesa = next((l for l in oficio.ver(E, 'eu') if oid in l), ''); tela = oficio.continua(E, 'eu', oid)
+    R['a mesa diz antes: a linha da obra na oficina e a tela da peça rubra'] = 'largar agora perde a matéria e o núcleo' in aviso_mesa and 'LARGAR AGORA' in tela['texto'] and 'o núcleo' in tela['texto'].split('LARGAR AGORA')[1] and tela.get('rubra')
+    F = oficio.larga(E, 'eu', oid); depois = dict(E['gente']['eu']['carga'])
+    R['a peça rubra largada: o núcleo sai do Livro, a matéria não volta, a obra fecha, e a frase o diz'] = (nid not in E['itens']['itens'] and depois == carga and oid not in E['itens']['obras']
+                                                                                              and 'o núcleo se perde' in F['texto'] and 'a matéria se perde' in F['texto'] and not estado.valida(E))
+    outra = espada(3); estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in oficio.materia_de(outra).items()], onde='vila', texto='a matéria de outra tentativa')
+    R['o mesmo núcleo não abre outra obra (não há segunda rolagem)'] = bool(recusa(lambda: oficio.forjar(E, 'eu', outra, blocos=0, nucleo=nid)))
+    E, oid, nid = _rubra(); F = oficio.fecha(E, 'eu', oid)
+    R['fechar a peça rubra segue igual: o teste gasta o núcleo e a peça sai (ou se perde) pelos dados guardados'] = nid not in E['itens']['itens'] and F['fim'] in ('acertou', 'abaixo', 'perdeu') and F['rolagem']['o_que'] == 'forjar (os dados da prova)'
+    E = ferreiro_de('Mestre de build'); oid, nid = obra_pronta(E, 3); F = oficio.larga(E, 'eu', oid)
+    R['largar ANTES dos dados, com blocos feitos: a matéria se perde e o núcleo fica (como a regra diz)'] = E['itens']['itens'].get(nid, {}).get('dono') == 'eu' and 'a matéria se perde' in F['texto'] and 'núcleo' not in F['texto']
+    E = ferreiro_de('Mestre de build'); peca = espada(3); nid = entrega(E, peca); c0 = dict(E['gente']['eu']['carga']); oid = oficio.forjar(E, 'eu', peca, blocos=0, nucleo=nid)['obra']; F = oficio.larga(E, 'eu', oid)
+    R['largar com zero blocos: a matéria volta e o núcleo fica'] = E['gente']['eu']['carga'] == c0 and E['itens']['itens'].get(nid, {}).get('dono') == 'eu' and 'a matéria volta' in F['texto']
+    import provas_unicas_oficio as PUO, luta                # a gravação e a leva que falham na mão de quem tem a segunda chance: o dado fica guardado na obra (as cenas do banco das únicas)
+    for nome, k, passos in (('a gravação', 'nome_penhorado', [PUO.feitico, PUO.falha_na('encanto', 'gravar', PUO.SP, 'prender')]), ('a leva', 'segunda_fervura', [PUO.falha_na('alquimia', 'fazer', 'cura', 'Raro')])):
+        o = None; velho = luta.D
+        try:
+            for s_ in range(1, 13):
+                luta.semente(s_ * 31); E, eu = PUO.mundo(k, 0)
+                for x in passos: x(E, eu)
+                o = next((o for o in E['itens']['obras'].values() if o.get('dados')), None)
+                if o: break
+        finally: luta.D = velho
+        if not o: R[f'{nome} que falha com a segunda chance na mão: o dado fica guardado (em 12 tentativas)'] = False; continue
+        it0 = copy.deepcopy(E['itens']['itens'].get(o.get('item'))); G = copy.deepcopy(E); H = copy.deepcopy(E); PUO.cmd(G, f"oficio fecha {o['id']}"); t = PUO.cmd(H, f"oficio larga {o['id']}")
+        igual = all(G[a] == H[a] for a in ('gente', 'itens', 'lugares')); sofre = it0 is None or H['itens']['itens'][o['item']]['dur'][0] < it0['dur'][0] or bool(H['itens']['itens'][o['item']].get('maldita'))
+        R[f'{nome} com o dado que falhou guardado: largar é fechar como ele mandou' + (' (a peça sofre o estrago da falha)' if it0 else '')] = igual and sofre and o['id'] not in H['itens']['obras'] and 'RECUSA' not in t and not estado.valida(H)
+    ruim = [k for k, v in R.items() if not v]
+    return ('A PEÇA RUBRA LARGADA (a revisão do Dia 310): quem viu os dados e larga a obra perde o núcleo e a matéria, e a mesa o diz antes; largar antes dos dados segue como era; a gravação e a leva com o dado que falhou guardado fecham como ele mandou',
+            ' · '.join(R) if not ruim else 'ERRADO: ' + ' · '.join(ruim), not ruim)
 
 
 def _conserto(n):
@@ -1197,7 +1332,8 @@ def provas(n=300):
     roda('A ESCADA E O ROBÔ FERREIRO', lambda: escada([vida(s + 1) for s in range(cheias)] + [vida(cheias + s + 1, dias=ROBO['curta'], ate=4) for s in range(curtas)]))
     roda('A ESCADA DE QUEM SÓ TEM A BANCADA', lambda: escada_sozinha([vida(1000 + s, entregues=False) for s in range(cheias)]))
     roda('AS METAS DA LEI DO VALOR', lambda: _valor_metas(n))
-    for nome, f in (('A CONTA FECHA', lambda: [_conta_fecha(n)]), ('AS MARGENS', lambda: [_margens(n)]), ('A OBRA ABERTA', lambda: [_obra_aberta(n)]),
+    for nome, f in (('A CONTA FECHA', lambda: [_conta_fecha(n)]), ('AS MARGENS', lambda: [_margens(n)]), ('A OBRA ABERTA', lambda: [_obra_aberta(n)]), ('A PEÇA RUBRA LARGADA', lambda: [_larga_depois_dos_dados(n)]), ('O TETO DA LENDÁRIA', lambda: [_teto_da_lendaria(n)]),
+                    ('O RECÉM-NASCIDO DO BANCO', lambda: [_berco_de_verdade(n)]), ('A MESA E O DONO', lambda: [_mesa_e_dono(n)]),
                     ('O CONSERTO', lambda: [_conserto(n)]), ('SOB MEDIDA', lambda: [_sob_medida(n)]), ('A MAESTRIA', lambda: [_maestria(n)]), ('AS RECUSAS', lambda: [_recusas(n)])):
         roda(nome, f)
     for nome, f in (('AS FERRAMENTAS E A OBRA-PRIMA', lambda: _ferramentas(n)), ('Q2 CADA ATRIBUTO CONTA', lambda: _cada_atributo(n)), ('Q3 A CONTA DA MESA', lambda: [_partes_fecham(n)]), ('Q4 AS ESCOLHAS', lambda: [_as_escolhas(n)]),
