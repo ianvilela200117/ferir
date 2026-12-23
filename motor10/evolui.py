@@ -727,8 +727,8 @@ def na_arvore(ponto, f0):
     def com_a_pessoa(p, *a, **k):
         _NO.clear(); _NO.update(so_caminho(p)); r = f0(p, *a, **k)
         if not _NO: return r
-        if ponto == 'recusa':                               # o nó de Arte não abre degrau nenhum: sem a técnica, não daria nada
-            n = NOS.get(a[0]) or {}; h = next((e[1] for e in n.get('ef') or () if e[0] == 'hab' and e[1] in _NO), None); return r or (f"{H.HABILIDADES[h]['nome']} já virou {_NO[h]}, e não volta: este nó não daria mais nada" if h and n.get('arte') else None)
+        if ponto == 'recusa':                               # o nó de Arte não abre degrau nenhum: sem a técnica, não daria nada (e isso se diz antes do degrau que falta, para ninguém gastar ponto no caminho)
+            n = NOS.get(a[0]) or {}; h = next((e[1] for e in n.get('ef') or () if e[0] == 'hab' and e[1] in _NO), None); return f"{H.HABILIDADES[h]['nome']} já virou {_NO[h]}, e não volta: este nó não daria mais nada" if h and n.get('arte') else r
         return '\n'.join(next((troca(l, n) for n in NOS.values() if f"[{n['chave']}, " in l and 'já virou' not in l), l) for l in r.split('\n'))
     return com_a_pessoa
 
@@ -752,8 +752,7 @@ def recusa_tranca(p, k1, k2):
         if not isinstance(r, dict): return f"{p['nome']} não tem {HB.nome(k)}"
         if r.get('classe'): return f"{HB.Nome(k)} é a assinatura da classe: não se trança"
         if HB.grau_de(r) < V.TRANCA_GRAU: return f"{HB.Nome(k)} ainda não chegou ao {H.GRAUS[V.TRANCA_GRAU]}"
-    if len(p.get('trancas') or []) >= cabem(p): return f"{p['nome']} já fez {len(p.get('trancas') or [])} ({'uma até o nível 29, duas até o 59, três depois'})"
-    return recusa_par(k1, k2)
+    n = len(p.get('trancas') or []); return recusa_par(k1, k2) or (f"{p['nome']} já fez {n} (uma até o nível 29, duas até o 59, três depois)" if n >= cabem(p) else None)      # (o par que nunca se trança diz isso antes da conta, que muda com o nível)
 
 
 def verbo_tranca(E, pid, p, op, val, ef, tipo):
