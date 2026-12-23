@@ -186,9 +186,10 @@ def ba5():
         ou = next(k for k, p in sorted(E['gente'].items()) if p['estado'] == 'vivo' and k != pid and p.get('papel') == 'aventureiro')
         def alheia():                                       # o que a mesma peça faz na mão de outra pessoa
             G = copy.deepcopy(E); nu = [['item', i, 'uso', 'poe', None] for i, y in G['itens']['itens'].items() if y.get('dono') == ou and y.get('uso')]; estado.aplica(G, 'mestre', nu + [['item', x, 'uso', 'poe', None], ['item', x, 'dono', 'poe', ou], ['item', x, 'uso', 'poe', uso]], texto='de mão em mão'); return mede(pessoas.ficha(estado.lutador(G, ou)))
-        v0, a0 = mercado.valor(E['itens']['itens'][x]), alheia(); [estado.aplica(E, 'mestre', bancada.volta(E, S, g_, pid), texto='a volta') for _ in range(2)]; d0, d1 = mede(F0), mede(pessoas.ficha(estado.lutador(E, pid)))
+        fora = lambda: __import__('magia_mundo').conjuracao(E, pid, 'arcano'); c0 = fora(); v0, a0 = mercado.valor(E['itens']['itens'][x]), alheia(); [estado.aplica(E, 'mestre', bancada.volta(E, S, g_, pid), texto='a volta') for _ in range(2)]; d0, d1 = mede(F0), mede(pessoas.ficha(estado.lutador(E, pid)))
         R[f'o grau 1 do laço muda a ficha de quem usa {tipo} ({d0:g} e {d1:g}), e a mesa diz o que dá'] = d1 > d0 and B.LACO_ASSENTA[tipo] in S['hab_mesa'][0][1]
         R[f'e {tipo} vale e serve a outra pessoa como antes'] = mercado.valor(E['itens']['itens'][x]) == v0 and alheia() == a0
+        if tipo == 'foco': R['o foco lança com 1 a mais também fora da luta'] = fora() == c0 + 1
         if tipo == 'arma':                                  # a que a oficina já cortou para ele: o laço soma um grau, até o topo; e quem já tem nome não o ganha de novo
             fala = {}
             for gr in (2, 4):
