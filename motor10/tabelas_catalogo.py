@@ -34,7 +34,7 @@ NUMEROS = {
     'roda': dict(fecho=(F, F, V, V, V, V), abrir=(F, F, F, V, V, V), entra=(0, 0, 0, 0, 1, 2), guarda=(F, F, F, F, F, V)),      # (já valiam: estavam só no código, RODA_ENTRA e companhia; agora a tela da subida os diz)
     'tranco': dict(sem_calejo=(F, F, F, F, V, V)),                      # (já valia)
     'bigorna': dict(firme=(F, F, V, V, V, V)),                          # (já valia)
-    'teima': dict(desde=(.50, .60, .60, .70, .70, .75)),                # abaixo de quanto do PV ela acende (era a metade, em todos)
+    'teima': dict(morte=(0, 1, 1, 2, 2, 3)),                            # caído, ele teima com a morte: isto a mais no dado dela. (Medido e recusado: acender mais cedo, a 60 ou 75% do PV, ou devolver fôlego ao acender, dava +1 a +3 pontos à Bigorna-Viva Plena, que está no teto da CL1)
     'varrida': dict(acerto=(0, 1, 1, 2, 2, 2)),                         # o acerto a mais do segundo golpe
     'manter': dict(dano=(0, .10, .10, .10, .15, .20)),                  # o dano a mais do golpe livre em quem entra (TÉCNICA)
     'mira_firme': dict(cobre=(0, 0, 2, 2, 4, 4)),                       # quanto a cobertura e quem está no caminho pesam a menos no tiro mirado
@@ -118,7 +118,7 @@ FAZ = {
     'risco_talho': dict(faz='estuda uma peça Rara ou melhor: 2d20 + mão de forja + o grau contra 28 + 6 por categoria; passou, o efeito de regra dela entra no livro de talhos (três tentativas por peça; a que falha dá +3 na seguinte); o livro abre a obra já com aquele efeito, uma vez por mês por talho'),
     'eco_golpe': dict(faz='o corpo aprende com o golpe que levou: uma chance por luta, em segredo, de colher a técnica que o feriu (o dobro se ela o feriu duas vezes); no máximo 3 aprendidas assim'),
     # as que já se liam, com o número novo
-    'teima': dict(faz='abaixo de metade do PV (do Aprendiz, de 60%; do Perito, de 70%; no Grão-Mestre, de 75%), acerto a mais'),
+    'teima': dict(faz='abaixo de metade do PV, acerto a mais; e, do Aprendiz em diante, caído, teima com a morte (mais no dado dela)'),
     'varrida': dict(faz='o golpe que acerta pega também um outro inimigo colado, com metade do dano e, do Aprendiz, acerto a mais (no Grão-Mestre, o dano inteiro)'),
     'manter': dict(faz='o golpe livre em quem entra no seu alcance, com acerto a mais e, do Aprendiz, mais dano; do Perito, se fere, ele não entra'),
     'mira_firme': dict(faz='1 ação mirando: o próximo tiro tem acerto a mais; do Adepto, a cobertura e quem está no caminho pesam menos nele; do Perito, mirar a fresta pede −5, não −8'),
@@ -167,7 +167,7 @@ DE_CADA = {                 # o mesmo campo, com outra palavra nesta habilidade
     ('ferro_brasa', 'cansa'): ('cansaço em quem o leva', 'n'), ('palavra_firme', 'segura'): ('no duro, não ofende quem falha por menos de', 'n'), ('penhor', 'segura'): ('o "não" que ela salva: por menos de', 'n'), ('manter', 'dano'): ('dano do golpe livre', '%+'),
     ('golpe_voto', 'dano'): ('dano', '%+'), ('fio_conversa', 'mais'): ('com um fio na mão', '+'), ('lingua', 'mais'): ('no regateio', '+'), ('avaliador', 'mais'): ('no regateio', '+'), ('ameaca_surda', 'mais'): ('na ameaça', '+'),
     ('benzimento', 'mais'): ('na coragem e na Firmeza contra maldição', '+'), ('faro_trilha', 'mais'): ('no rastro', '+'), ('passo_manso', 'mais'): ('no andar escondido e no escutar', '+'), ('risco_talho', 'mais'): ('no estudo da peça', '+'),
-    ('teima', 'acerto'): ('acerto', '+'), ('varrida', 'acerto'): ('acerto do segundo golpe', '+'), ('mira_firme', 'acerto'): ('acerto do tiro mirado', '+'), ('colher_jeito', 'chance'): ('a chance da cópia', '%+'),
+    ('teima', 'acerto'): ('acerto', '+'), ('teima', 'morte'): ('caído, no dado da morte', '+'), ('varrida', 'acerto'): ('acerto do segundo golpe', '+'), ('mira_firme', 'acerto'): ('acerto do tiro mirado', '+'), ('colher_jeito', 'chance'): ('a chance da cópia', '%+'),
     ('romper_linha', 'dano'): ('o golpe', '%'), ('corrente', 'pilha'): ('teto da Corrente', 'n'), ('ajuste_fino', 'teste'): ('no teste do ajuste', '+'), ('rito_veia', 'custo'): ('o preço em vida', 'd'),
 }
 
