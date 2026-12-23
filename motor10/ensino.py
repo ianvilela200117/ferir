@@ -110,6 +110,7 @@ def pedido(E, pid, ouvinte, deg, txt):
     x = do_texto(E, pid, ouvinte, txt)
     if not x: return None
     p, o = E['gente'][pid], E['gente'][ouvinte]; d = degrau(x)
+    if x[0] == 'tecnica' and (e := __import__('evolui').nao_se_ensina(p, x[1])): sys.exit(f'{e}. Nada rolou.')      # (a equipe, evolui) a que já virou trança, e a que ninguém ensina: antes do dado, e não depois
     if x[0] == 'feitico':
         c = _m(p, 'ensina').get(x[1]) or {}; k = conta(E, pid, ouvinte, x[1])
         if not k['prata']: sys.exit(f"{o['nome']} já ensina {_nome(x)} a {p['nome']} sem prata ({k['diz']}): `magia_mundo.py estudar {x[1]} com={ouvinte}`. Nada rolou.")

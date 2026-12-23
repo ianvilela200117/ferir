@@ -20,6 +20,8 @@ EV16 OS TEXTOS: sem travessão, sem buraco, uma linha de mesa no máximo, e só 
 EV17 PELA LINHA DE COMANDO: tudo de novo como o Mestre o toca, um processo por comando: a luta, a pergunta, a resposta, o `cumpre`, a MESA, o nome dele, o treino, a luta com ela.
 EV18 AS QUE NÃO SÃO DE LUTA (a Ameaça Surda, o Penhor, a Paciência, o Benzimento, o Risco do Talho): o número prometido muda onde ele é lido. Só com o catálogo novo; sem ele, elas não perguntam nada.
 EV19 A MESA DIZ O NÚMERO DELE: o preço da poupada é o que a luta cobra; o grau que sobe sai com o nome inteiro e com os números que a técnica tem na mão dele.
+EV20 A CONFERÊNCIA: o que o conferente quebrou. O apelido com o jeito na ordem; o "ainda não" do jeito; o Eco de Golpe, a aposta, o olho do duelo e o pedido de ensino com a técnica que já virou trança; a volta atrás da
+  técnica que só a classe dá; a linha curta das ORDENS; o nome que traz uma ordem dentro; o `ver` durante o treino e o da trança pelo nome.
 Uso: python3 provas_evolui.py [N] [so=EV15] [todos]      (N: as lutas de cada linha das EV14 e EV15; sem ele, 200 · todos: a EV15 mede todos os pares, e não a amostra)
 """
 import contextlib, copy, io, json, math, re, sys
@@ -655,9 +657,50 @@ def ev19():
     return _fim('EV19 A MESA DIZ O NÚMERO DELE', R)
 
 
+def _um_vivo(E, pid): return next(q for q, x in sorted(E['gente'].items()) if q != pid and x.get('estado') == 'vivo' and estado.onde(E, q) == estado.onde(E, pid))
+
+
+def ev20():
+    """o que a conferência quebrou, uma linha por defeito (cada uma caía antes do conserto)"""
+    import catalogo, duelo as DU, ensino, random
+    R = {}
+    for o in ('tranco, fechado no guarda 1', 'tranco fechado em guarda 1 sempre', 'o tranco fechado, no guarda 1'):      # o apelido que a própria mesa oferece, com o jeito depois
+        S, f, e = cena('tranco', None, nomes=()); e['nome'] = 'guarda 1'; f['pendor'] = {'tranco': 'fechado'}; f['evolui'] = True
+        r = recusa(luta.ordem, S, f"{f['nome']}: fazer {o}"); d = f.get('decl') or {}; R[f'a ordem "fazer {o}"'] = r is None and (d.get('k'), d.get('alvo')) == ('tranco', 'guarda 1')
+    # o "ainda não" do jeito
+    for x in ('ainda não sei', 'não', 'depois eu vejo'):
+        E, pid = mundo(True, 'corte_brasa'); quieto(HB.sobe, E, pid); quieto(turno.livre, E, perguntas(E)[0]['n'], x); r = recusa(EV.cumpre, E)
+        R[f'"{x}" adia, e o turno não fica preso'] = r is None and not EV.recusa_fecha(E) and not E['gente'][pid]['habilidades']['corte_brasa'].get('pendor') and len(perguntas(E)) == 1
+    E, pid = mundo(True, 'corte_brasa'); quieto(EV.escolhe, E, pid, 'corte_brasa', 'a'); r = recusa(EV.escolhe, E, pid, 'corte_brasa', 'b') or ''; R['o segundo jeito é recusado em português de mesa'] = 'já tem jeito' in r and 'evento' not in r
+    # a que virou trança não volta pelo Eco de Golpe, e a luta fecha
+    E, pid, ch = _trancado(nivel=40, mais=('eco_golpe',)); p = E['gente'][pid]; g = p['trancas'][0]['de'][0]; E['gente'][pid]['habilidades']['eco_golpe'] = reg(3); eco = []
+    for dia in range(300, 330):
+        E2 = copy.deepcopy(E); E2['relogio']['dia'] = dia; eco.append(recusa(catalogo.eco, E2, dict(L=[dict(id=pid, estado='pe', nome='Prova', eco={g: 3})]), [pid]))
+    R['o Eco de Golpe não quebra a luta com a que virou trança'] = not any(eco); q = _um_vivo(E, pid); E['gente'][q].update(nivel=40, habilidades={'eco_golpe': reg(3)}); pegou = 0
+    for dia in range(300, 330):
+        E2 = copy.deepcopy(E); E2['relogio']['dia'] = dia; quieto(catalogo.eco, E2, dict(L=[dict(id=q, estado='pe', nome='x', eco={ch: 1})]), [q]); pegou += ch in E2['gente'][q]['habilidades']
+    R['e ninguém pega a trança de um golpe só por ele'] = not pegou
+    # o duelo e o ensino
+    E['gente'][q]['habilidades'] = {g: reg(3)}; E['gente'][q]['lugar'] = p['lugar']; R['a que virou trança não se aposta'] = DU.tecnica_de(E, pid, q) != g; k2 = 'riposta'; E['gente'][q]['habilidades'][k2] = reg(3); R['e a outra, sim'] = DU.tecnica_de(E, pid, q) == k2
+    olho = lambda usos: [(E.__setitem__('relogio', dict(E['relogio'], dia=d)), DU._quem_olhou(E, dict(L=[dict(id=pid, hab_usos=usos)]), pid, q)[0])[1] for d in range(300, 360)]; dia0 = E['relogio']['dia']; so_ela = olho({ch: 2}); com = olho({ch: 2, k2: 1}); E['relogio']['dia'] = dia0
+    R['quem só olha um duelo não colhe a trança'] = not any(so_ela) and all(x is None or x[1] == k2 for x in com); R['e a comum, colhe'] = any(com)
+    n = lambda k: HB.nome(k).split(' ', 1)[1]; r = recusa(ensino.pedido, E, pid, q, 'medio', f'que me ensine o {n(g)} sem cobrar') or ''; R['pedir que ensinem a que virou trança para antes do dado'] = 'já virou' in r and 'Nada rolou' in r
+    R['e o pedido da outra segue'] = quieto(ensino.pedido, E, pid, q, H.FALA_ORDEM[-1], f'que me ensine a {n(k2)} sem cobrar') == ('tecnica', k2)
+    # a volta atrás da que só a classe dá
+    if EV.par('golpe_voto'):
+        E, pid = mundo(True, 'golpe_voto'); E['gente'][pid]['habilidades']['golpe_voto']['pendor'] = EV.par('golpe_voto')[0]; q = _um_vivo(E, pid); E['gente'][q]['habilidades'] = {'golpe_voto': reg(4)}; o0 = H.HABILIDADES['golpe_voto']['origens']; m0 = prata(E)
+        r = recusa(EV.volta, E, pid, 'golpe_voto', q, 1); R['a volta atrás vale para a que só a classe dá'] = r is None and H.HABILIDADES['golpe_voto']['origens'] == o0 and prata(E) == m0
+    # a linha curta das ordens, o nome, o ver
+    E, pid = mundo(True, 'passo_fantasma', 'corte_brasa'); hb = E['gente'][pid]['habilidades']; hb['passo_fantasma']['pendor'] = 'fechado'; hb['corte_brasa']['pendor'] = 'fundo'; E['gente'][pid]['mana'] = 9; S, f, e = _na_luta(E, pid); ops = {o['k']: o for o in agora.opcoes(S, f) if o.get('k')}; R['a linha das ordens diz o jeito, sem cortar'] = ops['passo_fantasma']['faz'].endswith(V.CURTA['fechado']) and ops['corte_brasa']['faz'].endswith(V.CURTA['fundo'])
+    R['o nome com "sem voto" dentro é recusado'] = all('das ordens' in (EV.nome_ruim(E, EV.arruma_nome(x)) or '') for x in ('Golpe sem Voto', 'Corte sem Riposta')) and EV.nome_ruim(E, EV.arruma_nome('Voto de Sangue')) is None
+    E, pid = mundo(True, 'corte_brasa', 'corte_fundo', 'passo_fantasma'); E['gente'][pid]['marca'] = dict(E['gente'][pid].get('marca') or {}, tranca=dict(de=['corte_brasa', 'corte_fundo'], nome='o Golpe da Prova', n=3), pares={'corte_brasa+corte_fundo': 3, 'corte_brasa+passo_fantasma': 3}); t = quieto(EV.ver, E, pid)
+    R['em treino, o `ver` não oferece jeito nem trança com as que vão sumir'] = 'O Passo Fantasma (Adepto)' in t and 'O Corte de Brasa (Adepto)' not in t and 'evolui.py tranca' not in t
+    return _fim('EV20 A CONFERÊNCIA', R)
+
+
 def provas(n=200, so=None, todos=False):
     out = []
-    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16), ('EV17', ev17), ('EV18', ev18), ('EV19', ev19)):
+    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16), ('EV17', ev17), ('EV18', ev18), ('EV19', ev19), ('EV20', ev20)):
         if so and nome not in so: continue
         try: out.append(f())
         except SystemExit as e: out.append((nome, f'QUEBROU: {e}', False))
