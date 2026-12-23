@@ -123,7 +123,7 @@ def partido(E, pid, k, elo):
         c = de(par(x), X.ENSAIOS_DITOS)
         if falta(c) < falta(melhor[1]): melhor = (par(x), c)
         if not falta(c): break
-    return melhor[0], melhor[1], falta(melhor[1]) <= X.ELO_FOLGA / 2
+    return melhor[0], melhor[1], falta(melhor[1]) <= X.ELO_FOLGA / 5      # (dois pontos, e não cinco: a carta dizia 20% num elo que promete de 25 a 45)
 
 
 def mede(E, pid, k, m, elo):

@@ -609,7 +609,7 @@ def du13(n):
         m = dict(chave=E['gente'][pid]['classe']['chave'], campo='classe', falhou={}, c='fio', luta=True, elo=elo, quem=None, rival=None); f = classe.ficha_de(E, m['chave']); x = caminho.acha_rival(E, pid, f, m, elo)
         if not x: continue
         k, ps, ch = x; lo, hi = X.ELO_FAIXA[elo]; q = max(80, n); real = duelo.ensaia(duelo._descansado(E, pid, True), duelo._descansado(E, k, True), q, 4321 + elo, ps); achou += 1; medidos.append((f'duelo, elo {elo}, partido {ps}', round(ch, 2), round(real, 2)))
-        R[f'duelo do elo {elo}: a chance dita fica na faixa'] = lo - X.ELO_FOLGA / 2 <= ch <= hi + X.ELO_FOLGA / 2; R[f'duelo do elo {elo}: a chance dita é a do dado'] = abs(real - ch) <= 0.05 + 1.1 / q ** 0.5
+        R[f'duelo do elo {elo}: a chance dita fica na faixa'] = lo - X.ELO_FOLGA / 5 <= ch <= hi + X.ELO_FOLGA / 5; R[f'duelo do elo {elo}: a chance dita é a do dado'] = abs(real - ch) <= 0.05 + 1.1 / q ** 0.5
     R['houve rival de luta nos dois elos'] = achou == 2
     return [_fim('DU13 A CHANCE DITA É A DO DADO', R, '; '.join(f'{a}: dita {_p(b)}, saiu {_p(c)}' for a, b, c in medidos) + (f'; fora: {fora[:3]}' if fora else ''))]
 
