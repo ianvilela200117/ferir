@@ -136,9 +136,9 @@ def efeitos_poe(E, pid, k):
     p = E['gente'][pid]; n = NOS[k]; ef = [['pessoa', pid, 'arvore', 'poe', k]]
     hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
     for e in n['ef']:
+        if e[0] == 'hab' and e[1] in __import__('evolui').so_caminho(p): continue      # (a equipe, evolui) o nó da que virou trança é só caminho
         if e[0] != 'hab': continue
         g = grau_do(k, e[1])
-        if e[1] in __import__('evolui').so_caminho(p): continue      # (a equipe, evolui) o nó da que virou trança é só caminho
         if e[1] not in hb: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=g)])
         else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=max(g, int(hb[e[1]].get('grau', 0))))])
     return ef
