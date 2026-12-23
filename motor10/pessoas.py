@@ -413,6 +413,7 @@ def _magia_ficha(F, p, eq, dorme):
     fo = eq.get('foco'); am = eq.get('amuleto')
     if fo and fo['dur'][0] > 0:
         a, q = pede(fo, dorme(fo)); F['foco_cat'] = max(0, fo['cat'] - (T.SINTONIA_ABAIXO if dorme(fo) else 0)); F['foco_falta'] = max(0, q - at[a]) // TM.FALTA
+        if fo.get('sob_medida'): _, falta, F['foco_mais'] = _assenta(fo, p, dorme(fo)); F['foco_falta'] = falta // TM.FALTA      # (a bancada inteira) o foco que conhece a mão: pede 10 a menos por grau e assenta como a arma sob medida (+1), só para o dono
     if am and am['dur'][0] > 0: F['amuleto_cat'] = max(0, am['cat'] - (T.SINTONIA_ABAIXO if dorme(am) else 0))
     for it in [x for x in (eq.get('arma'), eq.get('arma2'), eq.get('escudo')) if x] + [x for x in eq.get('armaduras') or [] if x]:
         for i, e in enumerate(it.get('encantos') or []):
@@ -451,7 +452,7 @@ def conj_ficha(F, trad=None):
     trad = trad or F.get('tradicao') or max(T.TRADICOES, key=lambda t: F['m_trad'].get(t, 0)); fo = F.get('foco'); c, mais = 0, TM.SEM_FOCO
     if isinstance(fo, dict) and F.get('foco_cat') is not None:
         k = F['foco_cat'] - (0 if trad in T.FOCOS[fo['forma']]['de'] else TM.FOCO_OUTRA)
-        if k >= 0: c, mais = k, -F.get('foco_falta', 0)
+        if k >= 0: c, mais = k, F.get('foco_mais', 0) - F.get('foco_falta', 0)
     return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0)
 
 

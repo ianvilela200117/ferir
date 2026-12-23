@@ -498,7 +498,7 @@ def laco_grau(p, iid): return (laco(p, iid) or {}).get('grau', 0)
 
 def volta(E, S, f, pid, ja=()):
     """(ato.luta_fecha) O LAÇO: a peça usada numa luta de verdade pelo dono ganha pontos pela dureza dela; o grau que chega muda a peça na hora:
-      1. CONHECE A MÃO: o sob medida sobe um grau (pede 10 a menos do atributo, só para o dono; na armadura, protege 1,1 vez), e a peça ganha nome (`oficio.py batiza ITEM "Nome"`)
+      1. CONHECE A MÃO: o sob medida sobe um grau (pede 10 a menos do atributo e assenta: ASSENTA diz o que isso dá em cada peça, só para o dono), e a peça ganha nome (`oficio.py batiza ITEM "Nome"`)
       2. TEM VONTADE PRÓPRIA: mais um efeito por escolher, uma casa acima do teto dela (`oficio.py efeito ITEM`)
       3. CRESCE COM O DONO: aceita o REFORÇO (`oficio.py forjar ... reforca=ITEM`): sobe de categoria guardando nome, história e efeitos, pagando a obra nova
     A luta fácil não conta; quem fugiu, rendeu-se ou morreu não conta; outro dono recomeça do zero (o laço é da pessoa com a peça); a peça que quebrou nesta luta não ganha."""
@@ -517,7 +517,7 @@ def volta(E, S, f, pid, ja=()):
         x = novo.setdefault(iid, dict(n=0, grau=0, forte=0)); x['n'] += pts; x['forte'] = max(x['forte'], d if venceu else 0); g = x['grau']
         while g < 3 and x['n'] >= B.LACO[g] and x['forte'] >= B.LACO_VENCE[g]:
             g += 1; da = _laco_da(E, pid, it, g, ef); ef += da; veio = g == 3 or any(y[2] == ('sob_medida' if g == 1 else 'efeitos_livres') for y in da)
-            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, ela já tinha' if not veio else 'pede 10 a menos do atributo, só para você; dê um nome a ela (`oficio.py batiza ' + iid + ' "Nome"`)' if g == 1 else
+            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, ela já tinha' if not veio else 'pede 10 a menos do atributo' + ('' if (it.get('sob_medida') or {}).get('dono') == p['nome'] else f" e {B.LACO_ASSENTA[it['tipo']]}") + ', só com você; dê um nome a ela (`oficio.py batiza ' + iid + ' "Nome"`)' if g == 1 else
                                                  f'mais um efeito por escolher (`oficio.py efeito {iid}`)' if g == 2 else f'aceita o REFORÇO: volta à bigorna e sobe de categoria guardando o nome e os efeitos (`oficio.py forjar ... reforca={iid}`)')))
         x['grau'] = g
     return ([['pessoa', pid, 'marca.laco', 'poe', novo]] if novo != m else []) + ef

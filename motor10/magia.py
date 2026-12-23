@@ -123,7 +123,7 @@ def foco(S, f, trad):
     k = f.get('foco')
     if k and L.inteiro(S, k) and f.get('foco_cat') is not None:
         fo = T.FOCOS[S['itens'][k]['forma']]; c = f['foco_cat'] - (0 if trad in fo['de'] else TM.FOCO_OUTRA)
-        if c >= 0: return c, -f.get('foco_falta', 0), fo['vezes']
+        if c >= 0: return c, f.get('foco_mais', 0) - f.get('foco_falta', 0), fo['vezes']
     return 0, TM.SEM_FOCO, 1.0
 
 

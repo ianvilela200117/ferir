@@ -77,6 +77,7 @@ LACO = (5, 15, 40)                                 # os pontos de cada grau
 LACO_VENCE = (0, 3, 4)                             # e a dureza de uma luta VENCIDA com ela que o grau pede (0: nenhuma)
 LACO_NOME = ('nova na mão', 'conhece a mão', 'tem vontade própria', 'cresce com o dono')
 LACO_TIPOS = ('arma', 'escudo', 'armadura', 'foco')
+LACO_ASSENTA = {'arma': 'acerta 1 a mais', 'escudo': 'guarda 1 a mais', 'armadura': 'protege um décimo a mais', 'foco': 'lança com 1 a mais'}      # o que o sob medida dá em cada peça, além dos 10 do atributo (pessoas._assenta; no foco, a Conjuração)
 LACO_PEGA = 2                                      # quantas peças criam laço ao mesmo tempo com a mesma pessoa (a terceira espera, ou se larga uma: `bancada.py larga ITEM`)
 
 # ---------- 4. a receita própria ----------

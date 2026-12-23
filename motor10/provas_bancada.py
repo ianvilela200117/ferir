@@ -178,6 +178,12 @@ def ba5():
     c = nasce(E, pid, 'escudo', 1); F = copy.deepcopy(E); F['gente'][pid]['marca']['laco'] = {b: dict(n=20, grau=2, forte=3), c: dict(n=40, grau=3, forte=4)}; ms = bancada.laco_mesa(F, pid)
     R['duas peças, uma linha só na mesa, com o que falta a cada uma'] = len(ms) == 1 and '20 de 40 pontos para o grau 3, e falta uma vitória de dureza 4 com ela' in ms[0] and f'aceita o reforço (`oficio.py forjar ... reforca={c}`)' in ms[0]
     outro = next(k for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid); R['outro dono recomeça do zero'] = not bancada.laco(E['gente'][outro], a); R['o estado inteiro'] = not estado.valida(E)
+    for tipo, kw, uso in (('arma', dict(familia='martelo'), 'arma'), ('escudo', {}, 'escudo'), ('armadura', dict(material='malha', cobre=['tronco']), 'veste'), ('foco', dict(forma='cajado'), 'foco')):      # o grau 1 muda a ficha de luta em toda peça, só na mão do dono, e a mesa diz quanto
+        E, pid = mundo(); E['gente'][pid]['atributos'].update({'Força': 40, 'Afinidade': 50}); x = nasce(E, pid, tipo, 1, **kw); nu = [['item', i, 'uso', 'poe', None] for i, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso')]
+        estado.aplica(E, 'vestir', nu + [['item', x, 'uso', 'poe', uso]], quem=[pid]); F0 = pessoas.ficha(estado.lutador(E, pid)); mede = lambda F: {'arma': (F['arma'] or {}).get('acerto'), 'escudo': (F['escudo'] or {}).get('bonus'), 'armadura': (F['partes'].get('tronco') or {}).get('rd'), 'foco': pessoas.conj_ficha(F)[1]}[tipo]
+        g_ = dict(estado='pe', lado='A', partes={'tronco': dict(item=x)} if tipo == 'armadura' else {}, escudo=dict(item=x) if tipo == 'escudo' else None); S = dict(mundo=True, dureza={'A': 5}, fim='A', usadas=[x] if tipo in ('arma', 'foco') else [], itens={x: dict(id=x, dur=[9, 10])})
+        [estado.aplica(E, 'mestre', bancada.volta(E, S, g_, pid), texto='a volta') for _ in range(2)]; d0, d1 = mede(F0), mede(pessoas.ficha(estado.lutador(E, pid))); alheia = dict(estado.lutador(E, pid), id='eu_99')
+        R[f'o grau 1 do laço muda a ficha de quem usa {tipo} ({d0:g} e {d1:g}), a mesa diz o que dá, e a peça não serve melhor a outra pessoa'] = d1 > d0 and B.LACO_ASSENTA[tipo] in S['hab_mesa'][0][1] and mede(pessoas.ficha(alheia)) <= d0
     return _fim('BA5 A PEÇA QUE CRESCE', R)
 
 
