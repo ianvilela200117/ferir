@@ -1169,7 +1169,9 @@ from itens import item
 if hasattr(luta, 'ESCADA'): luta.ESCADA = False
 R = random.Random(77)
 FAM = [f for f in T.FAMILIAS if f != 'punho']; MAT = list(T.MATERIAIS); ESP = list(TB.ESPECIES); TRADS = list(T.TRADICOES)
-POR_TRAD = {t: [k for k, v in T.FEITICOS.items() if v['de'] in (t, 'todas') and v.get('grau', 0) <= 4 and TM.FEITICOS[k]['tipo'] != 'rito'] for t in TRADS}   # (fase 5b) o grau 5 fora: a mesma lista nos dois motores
+try: import tabelas_feiticos; NOVOS = set(tabelas_feiticos.NOVOS)      # (o Dia 310) os feitiços da segunda leva fora: a cena é a mesma nos dois motores
+except ImportError: NOVOS = set()
+POR_TRAD = {t: [k for k, v in T.FEITICOS.items() if v['de'] in (t, 'todas') and v.get('grau', 0) <= 4 and k not in NOVOS and TM.FEITICOS[k]['tipo'] != 'rito'] for t in TRADS}   # (fase 5b) o grau 5 fora: a mesma lista nos dois motores
 FORMA = {'arcano': ['varinha', 'cajado'], 'fé': ['símbolo'], 'verde': ['cajado'], 'pacto': ['talismã']}
 def pessoa(nome):
     niv = R.choice([1, 5, 12, 20, 35, 50, 80, 150, 300]); fam = R.choice(FAM); cat = R.randint(0, 7); kw = {}
