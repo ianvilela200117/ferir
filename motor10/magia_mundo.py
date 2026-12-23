@@ -909,7 +909,7 @@ def main(a=None):
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 magia_mundo.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     num = lambda i, ex: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else falta('diga quantos, em número inteiro (1 ou mais)', ex)
     if pos[0] == 'ver':
         q = pos[1] if len(pos) > 1 else estado.eu(E)

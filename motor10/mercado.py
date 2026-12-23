@@ -790,7 +790,7 @@ def main(a=None):
                  .get(pos[0], f'diga o que {pos[0]}: um bem e quantas unidades (`python3 mercado.py {pos[0]} comida 3`) ou o id de uma peça (`python3 mercado.py {pos[0]} i0007`)'))
     if pos[0] == 'funda' and (not pos[1].isdigit() or int(pos[1]) < 1): sys.exit(f'o povo de um mercado é um número inteiro, 1 ou mais (veio "{pos[1]}"): `python3 mercado.py funda 400 "como foi"`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
     if pos[0] == 'magia':
         out = funda_magia(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return

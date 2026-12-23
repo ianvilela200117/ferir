@@ -111,7 +111,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a); op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if not pos or pos[0] not in ('ver', 'faz'): print(__doc__); return
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver': print(ver(E, pid)); return
     if len(pos) < 5: sys.exit('`tempero.py faz FEITIÇO GANHO PERDA "o nome"`')
     out = faz(E, pid, *pos[1:5], blocos=op.get('blocos')); estado.grava(E); print(out); print(ato.ultima_linha(E, pid))

@@ -107,27 +107,22 @@ def ac1():
             if abs(foi - quer) > 1e-6: mau.append(f'{k}: {A.GANCHO_DIZ[g]} devia mudar {quer:g} e mudou {foi:g}')
             if g in ('mana', 'firmeza', 'conjura') and abs(depois['_' + g] - antes['_' + g] - quer) > 1e-6: mau.append(f'{k}: fora da luta, {A.GANCHO_DIZ[g]} devia mudar {quer:g} e mudou {depois["_" + g] - antes["_" + g]:g}')
         if depois['pv'] != depois['_pv'] or depois['mana'] != depois['_mana']: mau.append(f"{k}: a ficha e o estado não dizem o mesmo (PV {depois['pv']} e {depois['_pv']}, Mana {depois['mana']} e {depois['_mana']})")
-    # o nó de habilidade para quem JÁ a tem (o ladino nasce com o Corte Fundo e o fio também o dá): as marcas do nó somam, o ponto nunca se perde; e o talento que tranca (o Negado) recebe até onde pode
+    # o talento que tranca (o Negado) recebe a habilidade do nó até onde pode: o evento recusava, ou o save ficava torto; e a árvore diz isso antes do ponto. (O nó de quem JÁ tem a habilidade é do CATÁLOGO)
     import tabelas_habilidades as H, tabelas_talento as TTT, habilidade
-    perdido = []; torto = []; n2 = 0
+    torto = []; calada = []; n2 = 0
     for k, n in arvore.NOS.items():
         for h in [e[1] for e in n['ef'] if e[0] == 'hab']:
-            for tem in (None, 0, 1, 2, 3):
-                for negado in (False, True):
-                    if negado and tem is not None and tem > 2: continue
-                    E = dict(E0, gente=dict(E0['gente'])); q = E['gente'][pid] = copy.deepcopy(E0['gente'][pid]); q['arvore'] = [x for x in _caminho(k) if x != k]; g = arvore.grau_do(k, h)
-                    if negado: q['talento'] = {**(q.get('talento') or {}), TTT.caminho_de(habilidade.caminho_hab(q, h)): -2}
-                    if tem is not None: q['habilidades'][h] = dict(grau=tem, marcas=H.MARCAS[tem], origem='licao' if not H.apelao(h) else 'legado', desde=1, dia_grau=None, feitos=[])
-                    r = arvore.recusa(q, k)
-                    if r: perdido.append(f'{k}: {r}'); continue
-                    n2 += 1; x = recusa(estado.aplica, E, 'arvore', arvore.efeitos_poe(E, pid, k), quem=[pid]); y = E['gente'][pid]['habilidades'].get(h) or {}
-                    if x: torto.append(f'{k}: {x[:80]}'); continue
-                    quer = H.MARCAS[max(1, g)] + H.MARCAS[tem] if tem is not None else None
-                    if tem is not None and y.get('marcas') != quer: perdido.append(f"{k}: {h} com {H.MARCAS[tem]} marcas ficou com {y.get('marcas')} (devia ter {quer})")
-                    e = estado._hab_reg_erro(E['gente'][pid], h, y)
-                    if e: torto.append(f'{k}: {e}')
-    R[f"o nó da habilidade que a pessoa já tem soma as marcas dele ({n2} compras)" + (': ' + '; '.join(perdido[:4]) if perdido else '')] = not perdido
-    R["o talento que tranca recebe o nó até onde pode, e o save fica direito" + (': ' + '; '.join(torto[:4]) if torto else '')] = not torto
+            for tem in (None, 0, 1, 2):
+                E = dict(E0, gente=dict(E0['gente'])); q = E['gente'][pid] = copy.deepcopy(E0['gente'][pid]); q['arvore'] = [x for x in _caminho(k) if x != k]; g = arvore.grau_do(k, h)
+                q['talento'] = {**(q.get('talento') or {}), TTT.caminho_de(habilidade.caminho_hab(q, h)): -2}
+                if tem is not None: q['habilidades'][h] = dict(grau=tem, marcas=H.MARCAS[tem], origem='licao' if not H.apelao(h) else 'legado', desde=1, dia_grau=None, feitos=[])
+                if arvore.recusa(q, k): continue
+                diz = arvore.trancadas(q, [k]) if hasattr(arvore, 'trancadas') else ''; n2 += 1; x = recusa(estado.aplica, E, 'arvore', arvore.efeitos_poe(E, pid, k), quem=[pid]); y = E['gente'][pid]['habilidades'].get(h) or {}
+                e = x or estado._hab_reg_erro(E['gente'][pid], h, y)
+                if e: torto.append(f'{k}: {e[:90]}'); continue
+                if tem is None and (y['grau'] != min(g, 2) or (g > 2) != (f"nasce {H.GRAUS[2]}, e não {H.GRAUS[g]}" in diz)): calada.append(f"{k}: {h} nasceu {H.GRAUS[y['grau']]} (o nó dá {H.GRAUS[g]}), e a árvore diz {diz!r}")
+    R[f"o talento que tranca recebe o nó até onde pode, e o save fica direito ({n2} compras)" + (': ' + '; '.join(torto[:4]) if torto else '')] = not torto and n2 > 100
+    R['e a árvore diz isso antes do ponto' + (': ' + '; '.join(calada[:3]) if calada else '')] = not calada
     R[f"os {len(arvore.NOS)} nós ({conta['luta']} números de luta, {conta['fora']} de fora, {conta['hab']} habilidades)" + (': ' + '; '.join(mau[:5]) if mau else '')] = not mau
     return _fim('AC1 A ÁRVORE ENTRA NA LUTA', R)
 
@@ -228,7 +223,7 @@ def ac3(n):
             try: luta.leva(S, [f'{quem}: {o}'])
             except SystemExit: continue
             f = luta.por_nome(S, quem); certo = (_fila(S, quem), f.get('decl'), f.get('guarda')); vistas.add(o.split(' ')[0])
-            for v in [v for nm in nomes for v in _varia(o, nm)]:
+            for v in [v for nm in nomes for v in _varia(o, nm)] + ([o[6:]] if o.startswith('fazer ') else []):      # (e a técnica dita sem o `fazer`)
                 S = copy.deepcopy(S0); conta += 1
                 try: luta.leva(S, [f"{quem.lower() if conta % 2 else quem}: {v}"])
                 except SystemExit as e: mau.append(f'`{v}` recusada: {str(e)[:90]}'); continue

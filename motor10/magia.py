@@ -404,8 +404,8 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         L.diz(S, f"  {f['nome']} solta o encanto de {e['nome']}")
         if e.get('solta'): import bancada; bancada.pedra_foi(S, f, e)      # (a bancada inteira) a pedra de feitiço se parte
         elif S.get('unicas'): unica_luta.encanto(S, f, e)      # (a parte 10) a Runa que Volta
-    if S.get('unicas') and fonte is None: unica_luta.lancou(S, f, k)
     if fonte is None: rs = f.setdefault('lancou_r', {}).setdefault(trad_de(f, k), []); S['r'] in rs or rs.append(S['r'])      # (a equipe, acertos) as rodadas em que ele lançou, por tradição: o nível e o treino da luta crescem pelo que ele fez (dons.volta, atributos.luta); a runa e a pedra não contam
+    if S.get('unicas') and fonte is None: unica_luta.lancou(S, f, k)
     colados = [] if TM.FEITICOS[k]['tipo'] == 'salto' or TM.FEITICOS[k].get('sem_livre') else [x for x in L.inimigos(S, f) if L.dist(f, x) <= 1]      # (a segunda leva) o passo curto sai de perto antes do golpe; a rajada o empurra antes dele
     if colados:                                                  # lançar com o inimigo colado: ele bate antes
         pv0 = f['pv']; L._golpe_livre(S, f, 'lança com o inimigo colado', quem=colados)

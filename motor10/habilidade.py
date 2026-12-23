@@ -1957,7 +1957,7 @@ if __name__ == '__main__':
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'mao': print(mao(E, pid)); sys.exit()
     if pos[0] == 'sobe': out = '\n'.join(sobe(E, pid)) or 'nada sobe agora.'
     elif pos[0] == 'esquece' and len(pos) == 2: out = esquece(E, pid, pos[1])

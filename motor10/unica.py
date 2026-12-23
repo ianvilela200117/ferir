@@ -607,7 +607,7 @@ def main():
         print('\n'.join(linhas_classe(hs))); return
     import estado
     E = estado.carrega(); pid = a[1][5:] if len(a) > 1 else estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     xs = de(E['gente'][pid], E)
     if not xs: print(f"{E['gente'][pid]['nome']} não tem classe acesa: nenhuma única"); return
     print('\n'.join(linhas_classe([x[0] for x in xs], xs[0][1])))
