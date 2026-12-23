@@ -6,7 +6,7 @@
     fogo-manso [alvo=QUEM]                 o fogo da bancada de quem forja, hoje, conta como um preparo a mais (+2), até a categoria do foco de quem lança
     porta-da-torre alvo=marcar | [com=..]  a marca (um lugar de povo) e a porta até ela: 1 por semana, até 3 pessoas, e a carga não passa
     casa-benta                             quem dorme esta noite na estrada ou na descida: metade dos encontros, e morto não entra
-    palavra-verdadeira alvo=QUEM pergunta="..."   contra a Firmeza: uma resposta de sim ou não que não pode ser mentira
+    palavra-verdadeira alvo=QUEM pergunta="..."   contra a Firmeza: uma resposta de sim ou não que não pode ser mentira (cada pessoa já perguntada na semana: +4 na Firmeza da seguinte)
     olho-de-gavião                         na estrada: o que espera nos próximos trechos
     língua-de-bicho                        no ermo: a conta certa dos bichos, e +4 no rastro de hoje
     fio-de-cabelo alvo=QUEM coisa="..."    com uma coisa da pessoa na mão: onde ela está hoje
@@ -49,9 +49,9 @@ def _fim(E, pid, f, txt): return txt + f"\nMana de {E['gente'][pid]['nome']}: {M
 
 def _semana(E, p, f, chave):
     """uma vez por semana (por pessoa, no que mexe com a cabeça dela): recusa com o dia em que volta"""
-    ult = (_m(p, 'cena') or {}).get(f'{f}|{chave}'); falta = 7 - (_dia(E) - ult) if ult is not None else 0
+    ult = (_m(p, 'magia_semana') or {}).get(f'{f}|{chave}'); falta = 7 - (_dia(E) - ult) if ult is not None else 0
     if falta > 0: sys.exit(f"{_cap(_nf(f))}: uma vez por semana" + (f" em {E['gente'][chave]['nome']}" if chave in E['gente'] else '') + f" (de novo no Dia {_dia(E) + falta})")
-    novo = {k: v for k, v in (_m(p, 'cena') or {}).items() if _dia(E) - v < 7}; novo[f'{f}|{chave}'] = _dia(E); return novo
+    novo = {k: v for k, v in (_m(p, 'magia_semana') or {}).items() if _dia(E) - v < 7}; novo[f'{f}|{chave}'] = _dia(E); return novo
 
 
 def lanca(E, pid, f, alvo=None, paga_=None, op=None):
@@ -122,9 +122,9 @@ def _porta(E, pid, p, f, alvo, op):
     for c in vao[1:]: MM._junto(E, pid, c)
     for c in vao:
         q = E['gente'][c]; cg = {k: v for k, v in (q.get('carga') or {}).items() if v}
-        if cg: sys.exit(f"{q['nome']} leva carga ({', '.join(estado.nome_bem(k) for k in cg)}): a carga não passa pela porta (venda, dê ou guarde antes; a peça em uso passa)")
+        if cg: sys.exit(f"{q['nome']} leva carga ({', '.join(estado.nome_bem(k) for k in cg)}): a carga não passa pela porta (venda, dê ou guarde antes; as peças de cada um passam)")
     cena = _semana(E, p, f, 'porta')
-    estado.aplica(E, 'viagem', _custo(E, p, pid, f) + [['pessoa', pid, 'marca.cena', 'poe', cena]] + [['pessoa', c, 'lugar', 'poe', para] for c in vao], onde=lid, quem=vao, texto=f"{p['nome']} abre uma porta {estado.de(E, lid)} para {E['lugares'][para]['nome']}")
+    estado.aplica(E, 'viagem', _custo(E, p, pid, f) + [['pessoa', pid, 'marca.magia_semana', 'poe', cena]] + [['pessoa', c, 'lugar', 'poe', para] for c in vao], onde=lid, quem=vao, texto=f"{p['nome']} abre uma porta {estado.de(E, lid)} para {E['lugares'][para]['nome']}")
     return _fim(E, pid, f, f"A porta abre no ar, e do outro lado está {E['lugares'][para]['nome']}: {estado_e([E['gente'][c]['nome'] for c in vao])} {'passa' if len(vao) == 1 else 'passam'}, sem estrada e sem encontro. A porta fecha: outra, só daqui a 7 dias.")
 
 
@@ -148,11 +148,11 @@ def _palavra(E, pid, p, f, alvo, op):
     q = MM._junto(E, pid, alvo); b = E['gente'][q]
     if q == pid: sys.exit('diga a quem: alvo=QUEM')
     if not op.get('pergunta'): sys.exit('diga a pergunta, de sim ou não: pergunta="..."')
-    cena = _semana(E, p, f, q); contra = MM.praga_contra(E, q); r = _rola(E, pid, f, f"a palavra verdadeira em {b['nome']}", contra)
-    ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.cena', 'poe', cena]] + (talento.mostra(E, pid) if talento.decidiu(r) else [])
+    cena = _semana(E, p, f, q); ditas = sum(1 for k in cena if k.startswith(f + '|')) - 1; contra = MM.praga_contra(E, q) + N[f]['corre'] * ditas; r = _rola(E, pid, f, f"a palavra verdadeira em {b['nome']}", contra)
+    ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.magia_semana', 'poe', cena]] + (talento.mostra(E, pid) if talento.decidiu(r) else [])
     ef += gente.lembra(E, q, pid, 'pôs a palavra verdadeira na minha boca', N[f]['opiniao'])
     estado.aplica(E, 'lancar', ef, onde=estado.onde(E, pid), quem=[pid, q], texto=f"{p['nome']} põe a palavra verdadeira na boca de {b['nome']}")
-    L = [teste.diz(E, r), f"  ({contra}: a Firmeza de {b['nome']} e o peso da Vontade)"]
+    L = [teste.diz(E, r), f"  ({contra}: a Firmeza de {b['nome']} e o peso da Vontade" + (f", e +{N[f]['corre'] * ditas} porque a notícia correu: {estado.tantos(ditas, 'pessoa')} nesta semana" if ditas else '') + ')']
     if r['passou']: L.append(__import__('unica_gente')._verdades(E, pid, 'a Palavra Verdadeira', 1, b['nome'], f". A pergunta é: \"{op['pergunta']}\", e só vale sim, não ou \"não sei\"")); L.append(f"A mentira não sai da boca de {b['nome']}: a resposta que vem é a verdade (sim, não ou \"não sei\").")
     else: L.append(f"{b['nome']} engole a palavra e fica com ela: não responde.")
     return _fim(E, pid, f, '\n'.join(L) + f"\n{b['nome']} sabe o que lhe fizeram (opinião {N[f]['opiniao']}).".replace('-', '−'))
@@ -189,7 +189,7 @@ def _fio(E, pid, p, f, alvo, op):
     b = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"')
     if alvo == pid: sys.exit('o fio procura outra pessoa')
     if not op.get('coisa'): sys.exit('o fio pede uma coisa da pessoa na mão, que o Mestre tenha visto chegar a ele: coisa="o lenço dela"')
-    cena = _semana(E, p, f, alvo); ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.cena', 'poe', cena]]; sente = b['estado'] == 'vivo' and any(MM.mao(b, t) >= 2 for t in T.TRADICOES)
+    cena = _semana(E, p, f, alvo); ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.magia_semana', 'poe', cena]]; sente = b['estado'] == 'vivo' and any(MM.mao(b, t) >= 2 for t in T.TRADICOES)
     if sente: ef += gente.lembra(E, alvo, pid, 'alguém me procurou pelo escuro', -1)
     estado.aplica(E, 'lancar', ef, onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} ata um fio de cabelo e pergunta onde ele puxa")
     if b['estado'] != 'vivo': return _fim(E, pid, f, f"O fio não puxa para lado nenhum: {b['nome']} não está entre os vivos.")
@@ -202,7 +202,7 @@ def _sonho(E, pid, p, f, alvo, op):
     q = MM._junto(E, pid, alvo); b = E['gente'][q]
     if q == pid: sys.exit('diga em quem: alvo=QUEM')
     cena = _semana(E, p, f, q); contra = MM.praga_contra(E, q); r = _rola(E, pid, f, f"o sonho em {b['nome']}", contra); amanha = _dia(E) + 1
-    ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.cena', 'poe', cena]] + (talento.mostra(E, pid) if talento.decidiu(r) else [])
+    ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.magia_semana', 'poe', cena]] + (talento.mostra(E, pid) if talento.decidiu(r) else [])
     if r['passou']: ef.append(['pessoa', q, 'marca.sonho', 'poe', dict(de=pid, dia=amanha)])
     else: ef += gente.lembra(E, q, pid, 'estava no meu sonho, onde não devia', N[f]['falha'])
     estado.aplica(E, 'lancar', ef, onde=estado.onde(E, pid), quem=[pid, q], texto=f"{p['nome']} empresta um sonho a {b['nome']}")

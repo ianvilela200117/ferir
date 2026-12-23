@@ -44,7 +44,7 @@ NOVOS = {
     'esconjuro':         (F('fé', 3, 6), dict(tipo='area', alc=6, dado='2d6', lado=1, poupa=True, so_maldito=True, alvos=3), 'no turno seguinte, a palavra cai em três casas: só fere o maldito e o morto-vivo, até 3 deles, e fere fundo'),
     'círculo-santo':     (F('fé', 4, 8), dict(tipo='escudo', alc=0, area=2, dur=7, junto=('guarda', 'seiva')), 'no turno seguinte, um círculo: os seus por perto ganham Defesa, guarda contra feitiço e vida a cada rodada'),
     'casa-benta':        (F('fé', 1, 2, True), dict(tipo='rito', alc=1), 'benze onde se dorme: a noite traz metade dos encontros, e morto não entra'),
-    'palavra-verdadeira': (F('fé', 2, 4, True), dict(tipo='rito', alc=1), 'uma pergunta de sim ou não, e a pessoa não consegue mentir; ela sabe o que você lhe fez'),
+    'palavra-verdadeira': (F('fé', 2, 4, True), dict(tipo='rito', alc=1), 'uma pergunta de sim ou não, e a pessoa não consegue mentir; ela sabe o que você lhe fez, e outra, na mesma semana, resiste mais'),
     # ---------- VERDE ----------
     'vinha':             (F('verde', 1, 2), dict(tipo='empurra', alc=6, casas=-3), 'um cipó arrasta o inimigo para perto de você'),
     'casca':             (F('verde', 1, 2), dict(tipo='escudo', alc=4, poe='casca', dur=99), 'pele de casca num dos seus até o fim da luta: os golpes tiram menos; o fogo, mais'),
@@ -123,6 +123,7 @@ CHEIO = {
     'bola-de-fogo':  dict(mana=8, pal='cheia', diz='poupa os seus; sai no começo do próximo turno', poe=dict(poupa=True)),
 }
 CHEIO_PALAVRAS = ('cheia', 'cheio', 'cheias', 'cheios')      # a ordem aceita qualquer uma
+PALAVRA_DA_ORDEM = CHEIO_PALAVRAS + ('em', 'casa', 'sempre', 'osso', 'neblina', 'lama', 'dominio')      # (a conferência) o que a ordem lê logo depois do nome do feitiço: o feitiço do seu jeito não se chama "Seta Cheia"
 
 # ---------- os números de cena (magia_mundo.cena) ----------
 CENA = {
@@ -131,7 +132,7 @@ CENA = {
     'fogo-manso': dict(),      # um preparo a mais (+2, oficio.PREPARO_CADA), até a categoria do foco
     'porta-da-torre': dict(por_semana=1, levas=3),
     'casa-benta': dict(encontro=0.5),
-    'palavra-verdadeira': dict(opiniao=-1, por_semana=1),
+    'palavra-verdadeira': dict(opiniao=-1, por_semana=1, corre=4),      # (a conferência) `corre`: cada pessoa a quem ele já a pôs nesta semana soma isto à Firmeza da seguinte: sem isso, quem passa em 4 de 5 fechava qualquer mistério numa tarde, de porta em porta
     'olho-de-gavião': dict(trechos=2),
     'língua-de-bicho': dict(rastro=4),
     'fio-de-cabelo': dict(sente=True, por_semana=1),

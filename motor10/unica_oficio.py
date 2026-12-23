@@ -2417,6 +2417,7 @@ def _pode_levar(E, pid, k, it, f):
     """a peça aceita este encanto? (as recusas da gravação)"""
     import encanto
     if f not in T.FEITICOS or T.FEITICOS[f]['grau'] >= 5 or f in T.TRUQUES: _nada(f'{_nome(k)}: "{f}" não se grava em peça')
+    if T.FEITICOS[f].get('perda') == 'caro': _nada(f'{_nome(k)}: {T.nome_feitico(f)} tem o preço na Mana, e a peça não gasta Mana: não se grava')      # (a conferência da magia)
     if it['tipo'] not in _est().COM_ENCANTO: _nada(f"{_nome(k)}: {it['nome']} não leva encanto (só arma, armadura e escudo)")
     if it['dur'][0] <= 0: _nada(f"{it['nome']} está quebrada: conserte antes")
     if len(it.get('encantos') or []) >= M.encantos_max(it['cat']): _nada(f"{it['nome']} já tem os encantos que cabem nela")

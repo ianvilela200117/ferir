@@ -61,6 +61,7 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {", ".join(T.FEITICOS)})')
     if T.FEITICOS[f]['grau'] >= 5: sys.exit(f'{_nf(f)} é de grau 5: o grau 5 não se grava em peça (o preço não se dispensa)')      # (fase 5b)
     if f in T.TRUQUES: sys.exit(f'{_nf(f)} é truque da casa: não se grava em peça (a luta não o usa)')      # (a etapa do Dia 310)
+    if T.FEITICOS[f].get('perda') == 'caro': sys.exit(f'{_nf(f)} tem o preço na Mana, e a peça não gasta Mana: o feitiço do seu jeito com a perda "caro" não se grava')      # (a conferência) gravado, ficava só com o ganho
     p = oficio._vivo(E, pid); lid = p['lugar']
     if oficio.banca(E, lid, 'encanto') is None: sys.exit(f"{E['lugares'][lid]['nome']} não tem mesa de runas: não se grava aqui")
     it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
