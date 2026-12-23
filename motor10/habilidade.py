@@ -1535,13 +1535,13 @@ def mestres(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or estado.fora(E, pid): return []
     fam = {it.get('familia') for it in E['itens']['itens'].values() if isinstance(it, dict) and it.get('dono') == pid and it.get('uso') in ('arma', 'arma2')}; tem_ = p.get('habilidades') or {}; quem = []
+    if p.get('trancas'): tem_ = {**tem_, **dict.fromkeys(__import__('evolui').gastas(p))}      # (a equipe, evolui) a que virou trança não se aprende de novo: ninguém a oferece
     for o, q in E['gente'].items():
         if o == pid or q.get('estado') != 'vivo' or q.get('lugar') != p['lugar'] or q.get('rival') or not q.get('habilidades') or estado.fora(E, o): continue
         ks = [k for k, r in q['habilidades'].items() if k not in tem_ and k in H.HABILIDADES and 'Me' in H.HABILIDADES[k]['origens'] and grau_de(r) >= H.ENSINA_DESDE and not H.apelao(k)]
         serve = lambda k: bool(H.HABILIDADES[k]['armas'] and fam & set(H.HABILIDADES[k]['armas']))
         ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0), key=lambda k: (not serve(k), k))
         if ks: quem.append((not serve(ks[0]), o, q, ks))
-    if p.get('trancas'): quem = [(a, o, q, [k for k in ks if k not in __import__('evolui').gastas(p)]) for a, o, q, ks in quem]; quem = [x for x in quem if x[3]]      # (a equipe, evolui)
     if not quem: return []
     quem.sort(key=lambda x: (x[0], x[1])); n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []
     for _, o, q, ks in quem[:n]:
