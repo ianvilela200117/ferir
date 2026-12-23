@@ -36,7 +36,7 @@ def rola(E, o_que, atributo, contra, mais=0, quem=None, oculto=False, dom=0, rot
     """`rotulo`: quando o bônus do atributo e o `mais` são, juntos, uma conta só (a Conjuração da fé, no rito), a mesa vê a soma com esse nome ("+10 de Conjuração da fé"),
     e não o atributo inteiro com o resto à parte. O total não muda. `bonus`: o bônus do atributo, quando quem chama tem o dele (a obra: a conta da bancada). `valor`: o atributo que põe os
     dados, se não é o de agora; `n4`: quantos d6 inteiros, e mais nada (a obra), ou o par (os d6, o meio dado) (o rito e a praga, que contam meio atributo: tabelas.dados_meia)."""
-    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     if atributo not in T.ATRIBUTOS: sys.exit(f'atributo desconhecido: "{atributo}" (use: {", ".join(T.ATRIBUTOS)})')
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não testa nada: {estado.morte_diz(E, p)}")
     estado.em_cena(E, pid); p = E['gente'][pid]             # quem não é o personagem e volta a agir: antes de mais nada, o descanso em casa (a pena do corpo é a de agora)
@@ -59,7 +59,7 @@ def rola_partes(E, o_que, partes, contra, quem=None, pena=0, dom=0):
     """(o Dia 310) A OBRA EM QUATRO PARTES: um dado por parte (1d20 que rola de novo no 20 e soma), todos numa rolagem SÓ, escrita no turno como uma. `partes` são as do oficio.partes_da_obra:
     cada uma {parte, nome, soma: o que se soma ao dado dela (a pena do corpo já dentro da técnica), seco: o dado não explode (a paciência), duas: rola duas vezes e fica a melhor (o capricho),
     treina: o atributo que ela treina}. `pena` é só para o caderno (já está na soma da técnica); `dom`: o dom escondido, no total e fora das partes. O total = as quatro partes + o dom."""
-    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não testa nada: {estado.morte_diz(E, p)}")
     um = lambda seco: [secrets.randbelow(20) + 1] if seco else d20x()
     P = []
@@ -111,7 +111,7 @@ GERADOR_CEM = None          # só o banco põe aqui um random.Random de semente 
 def rola_cem(E, o_que, chance, quem=None, oculto=False):
     """(a parte 2, fase 2) O DADO DE CEM, para a chance que o contrato diz em por cento (o estalo, colher o jeito, o eco de golpe): 1d100 com secrets, declarado antes (a chance
     vai à mesa, ou ao SÓ O MESTRE na oculta), rolado uma vez e escrito no turno, como o 2d20. Passa com o dado até a chance (8% passa com 1 a 8)."""
-    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    pid = quem or estado.eu(E); p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     d = (GERADOR_CEM.randrange(100) if GERADOR_CEM is not None else secrets.randbelow(100)) + 1; contra = max(0, min(100, round(100 * chance)))
     r = dict(n=len(E['turno']['dados']) + 1, dia=E['relogio']['dia'], bloco=E['relogio']['bloco'], quem=pid, o_que=o_que, atributo='d100', dados=[[d]], bonus=0, pena=0, mais=0,
              total=d, contra=contra, passou=d <= contra, oculto=bool(oculto), cem=True)

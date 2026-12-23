@@ -421,7 +421,7 @@ def main(a=None):
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 maldicao.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] in ('ver', 'mestre'):
         alvo = pos[1] if len(pos) > 1 else estado.eu(E); q = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"')
         L = [x for x in (diz(E, alvo, m, mestre=pos[0] == 'mestre') for m in minhas(q)) if x]

@@ -193,7 +193,7 @@ if __name__ == '__main__':
     if a[:1] != ['ver'] or len(a) > 2: print(__doc__); sys.exit()
     import estado
     E = estado.carrega(); pid = a[1] if len(a) > 1 else estado.eu(E)
-    p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     if p['estado'] != 'vivo': print(f"{p['nome']} {estado.morte_diz(E, p)}."); sys.exit()        # do morto só se diz que morreu: não tem fome, nem sono, nem forças
     casa_ = estado.em_cena(E, pid); p = E['gente'][pid]      # quem não é o personagem aparece como VOLTA À CENA agora (o descanso em casa); este comando só olha: nada é gravado
     print(f"{p['nome']} · PV {p['pv']}/{estado.pv_max(p)} · {diz(p)}" + (' · descansou em casa desde a última vez em cena' if casa_ else ''))

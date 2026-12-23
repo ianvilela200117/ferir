@@ -349,7 +349,7 @@ def main(a=None):
     op = dict(x.split('=', 1) for x in a if '=' in x and ' ' not in x.split('=', 1)[0]); pos = [x for x in a if not ('=' in x and ' ' not in x.split('=', 1)[0])]
     if not pos or pos[0] not in ('ver', 'contrata', 'favor'): print(__doc__); return
     E = estado.carrega(); eu = op.get('quem') or estado.eu(E)
-    if eu not in E['gente']: sys.exit(f'não há a pessoa "{eu}"')
+    if eu not in E['gente']: sys.exit(estado.falta_pessoa(eu))
     if pos[0] == 'ver': print('\n'.join(ver(E, eu))); return
     out = comando(E, eu, pos, op); estado.grava(E); print(out)
 

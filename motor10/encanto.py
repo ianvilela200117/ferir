@@ -237,7 +237,7 @@ def main(a=None):
     cmds = ('ver', 'pede', 'fazer', 'gravar', 'pedra', 'runa', 'continua', 'larga', 'jornal', 'runas', 'quebra') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 encanto.py {exemplo}`')
-    E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
+    E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit(estado.falta_pessoa(None))
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
     def peca(i):

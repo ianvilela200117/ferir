@@ -220,7 +220,7 @@ def fala(E, p, o):
 # ---------- OS TRUQUES DA CASA ----------
 def _truque(E, pid, f, alvo, paga_):
     """os três truques novos, no molde do magia_mundo.truque: 1 de Mana, sem bloco, sem voto nem foco; um de cada por dia em quem recebe; 1 de prata pelo serviço"""
-    p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}")
     estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]; dia = _dia(E); custo = T.FEITICOS[f]['mana']
     if f not in (p.get('feiticos') or []): sys.exit(f"{p['nome']} não sabe {_nf(f)}")
