@@ -249,6 +249,12 @@ def im1(n):
         dp = lambda q: 4 * (max(q * (1 - q), 1e-4) / N) ** .5; R[f"{nome}: escrita {_pct(txt)}%, rolada {100 * ok / N:.1f}%"] = _pct(txt) == round(100 * c['chance']) and abs(ok / N - c['chance']) <= dp(c['chance'])
         fd = re.search(r'muito mal \((\d+)%\)', txt); R[f"{nome}: o retrochoque, escrito {fd and fd.group(1)}%, rolado {100 * feio / N:.1f}%"] = bool(fd) and abs(int(fd.group(1)) - 100 * c['feio']) <= 1 and abs(feio / N - c['feio']) <= dp(c['feio']); out.append(f"{nome} {_pct(txt)}%")
         if pagina: R[f'{nome}: a página diz perto de {pagina}%'] = abs(_pct(txt) - pagina) <= 6      # (cada berço nasce com uns pontos a mais ou a menos: a Inteligência e a Sabedoria são do dado)
+    # a tabela da página (e a da regra escrita) é a da conta, com os atributos do berço no mundo de hoje: o da tradição, e o que soma na Conjuração (a Inteligência do arcano, a Sabedoria do verde e da fé)
+    pag = X.__doc__; reg = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'projeto', 'etapa_310', 'regra_ceu.md'), encoding='utf-8').read(); nums = lambda txt, nome: [int(x) for x in re.findall(r'(\d+)%', next((l for l in txt.split('\n') if nome in l and '%' in l), ''))]
+    for nome, molde, bd, t, ats in (('o guarda ', 'guarda', 'a', 'arcano', dict(Afinidade=35, Inteligência=49)), ('o ferreiro ', 'forja', 'a', 'arcano', dict(Afinidade=60, Inteligência=59)), ('a bruxa ', 'bruxa', 'a', 'pacto', dict(Afinidade=55)), ('o druida ', 'druida', 'a', 'verde', dict(Percepção=60, Sabedoria=55)),
+                                    ('o mago da Torre ', 'torre', 'a', 'arcano', dict(Afinidade=70, Inteligência=59)), ('o noviço ', 'templo', 'b', 'fé', dict(Vontade=75, Sabedoria=55))):
+        E, pid = mundo(molde, bd); eu(E)['atributos'].update(ats); so = nome.startswith(('o guarda', 'o ferreiro')); quer = [round(100 * improviso.conta(E, pid, t, c)['chance']) for c in ([X.TRUQUE_CONTRA] if so else [X.TRUQUE_CONTRA, *(x['contra'] for x in X.TAMANHOS.values()), X.VONTADE])]
+        R[f'{nome.strip()}: {quer}, na página {nums(pag, nome)} e na regra {nums(reg, "| " + nome)}'] = nums(pag, nome) == quer == nums(reg, '| ' + nome)
     return _fim('IM1 A CHANCE ESCRITA É A DO DADO', R, ', '.join(out) + f'; {N} lances por casa')
 
 

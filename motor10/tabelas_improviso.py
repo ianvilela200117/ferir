@@ -1,13 +1,14 @@
 """tabelas_improviso.py — MOTOR 10: OS NÚMEROS DA MAGIA DE IMPROVISO (a equipe do Dia 310, frente CÉU). A regra mora no improviso.py.
 
-A CHANCE (2d20 + metade dos dados do atributo da tradição + a Conjuração, como o rito e a praga), de quem acabou de nascer, sem corpo cansado (a prova confere a tabela):
+A CHANCE (2d20 + metade dos dados do atributo da tradição + a Conjuração, como o rito e a praga), de quem acabou de nascer, de corpo inteiro (a prova confere a tabela; uns pontos a mais ou a menos
+conforme a Inteligência e a Sabedoria com que se nasce):
                                              o truque dele 19   miúdo 23   médio 27   grande 31   o que alguém esconde 37
-  o guarda e o caçador que sabem acender          44%              .          .           .               .
-  o ferreiro que sabe acender                     75%              .          .           .               .
+  o guarda e o caçador que sabem acender          44%              .          .           .               .          (Inteligência 49)
+  o ferreiro que sabe acender                     75%              .          .           .               .          (Inteligência 59)
   a bruxa (pacto, Afinidade 55)                   86%             74%        57%         40%             20%
-  o druida (verde, Percepção 60)                  92%             82%        68%         50%             28%
-  o mago da Torre (arcano, Afinidade 70)          96%             89%        78%         63%             38%
-  o noviço do templo (fé, Vontade 75)             98%             92%        82%         68%             42%
+  o druida (verde, Percepção 60)                  92%             82%        68%         50%             28%         (Sabedoria 55)
+  o mago da Torre (arcano, Afinidade 70)          96%             89%        78%         63%             38%         (Inteligência 59)
+  o noviço do templo (fé, Vontade 75)             98%             92%        82%         68%             42%         (Sabedoria 55)
 O PREÇO é a Mana (que faz falta na luta), uma vez por bloco e três por dia, e o retrochoque de quem falha feio. O GANHO vale um teste e some.
 O TRUQUE CONTRA 19 é decisão da obra: contra 23, o guarda que sabe acender tinha 29%, e 34% de levar o retrochoque: ninguém tentaria. A mão que já sabe o gesto tem cara ou coroa.
 """
