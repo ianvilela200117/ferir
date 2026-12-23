@@ -90,7 +90,7 @@ NN.3 **A combinação.** O que já está no alvo, ou no tempo, muda o feitiço q
 Quem é ardente não se molha. O resto (dobrar o dano, encadear) não existe: uma combinação por lance a favor, e nunca duas.
 
 NN.4 **Curto ou cheio.** Doze dos feitiços de sempre têm dois jeitos. O curto é o que se conhece. O **cheio** (`lancar seta cheia em NOME`; `cheio`, `cheia` e `cheias` valem todos) gasta **o turno todo** e a Mana da tabela, sai um por turno, e é só de quem o jogador comanda. O de grau 2, que já gastava o turno, começa agora e sai no começo do próximo.
-A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na chuva ou com gente no caminho; a cura cheia quando o ferido está longe; o prender cheio em quem vem chegando.
+A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na chuva ou com gente no caminho; a cura cheia quando o ferido está longe; o prender cheio em quem vem chegando, se há mais de um inimigo (num duelo, dois curtos rendem mais). A ordem escrita à mão vale sempre.
 
 | feitiço | Mana | o cheio faz |
 |---|---|---|
@@ -143,7 +143,7 @@ NN.11 **A régua** (os pontos de vitória, em 100 lutas, que o feitiço soma ao 
 | clarão +4 (contra a arqueira, +12) · rajada +10 · breu +10 com a lança de fogo · faísca 0 a +3 · fio aceso +1 com três, +10 com cinco · estilhaço +10 · passo curto +12 · desfazer +12 contra a bruxa · tremor +13 · queda de estrela +15 | juízo +1 (contra o maldito, +14) · muralha +9 · cura em roda +2 com três, +6 com cinco · esconjuro +14 contra seis mortos-vivos · círculo santo +10 | vinha +8 contra o mago lá atrás · casca +4 a +6 · granizo 0 (de noite, +7) · aguaceiro +1 sozinho · enxame +13 · inverno +14 · velho do ermo +12 (com três de cada lado, +1) | sombra +9 a +11 · unha da noite 0 (de noite, +9) · mordaça +8 contra o mago · sono +7 · sanguessuga +8 · cão de sombra +8 · fome da cova +7 |
 
 O que vale 0 na régua vale noutra coisa: a faísca, o granizo e a unha da noite são o segundo feitiço que fere de quem nasce mago (e os dois últimos, os que o escuro não atrapalha), e o aguaceiro arma o gelo e o raio.
-O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; os piores, o escudo com três de cada lado e o prender num duelo). A luta sem nada disso sai igual à de antes, dado por dado.
+O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; o pior, o escudo com três de cada lado). A luta sem nada disso sai igual à de antes, dado por dado.
 
 ### As linhas velhas a trocar (achar pelo texto; o número da linha anda)
 
