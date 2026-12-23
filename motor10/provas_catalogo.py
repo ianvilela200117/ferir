@@ -452,6 +452,13 @@ def ct14(n):
     E = copy.deepcopy(E0); x = E['gente'][q]; ls = []         # (o jogador de ofício) a mesa dizia "trata ferida" de quem a grave recusa: o ferido comprava o remédio para ouvir não
     for m in (2, 4): x.setdefault('maestria', {})['cura'] = m; ls.append(' '.join(l for l in MM.mesa(E) if x['nome'] in l and 'trata' in l))
     R[f'a mesa diz até que ferida cada um trata ({ls})'[:200]] = 'ferida leve' in ls[0] and 'a grave pede' in ls[0] and 'ferida, também a grave' in ls[1]
+    # (o jogador de ofício) a ferida grave: ninguém do mundo tinha a mão dela. O curandeiro velho a trata, a mesa diz quem e onde, e `tratar eu` é o personagem de hoje (o id "eu" é o do primeiro)
+    E = copy.deepcopy(E0); x = E['gente'][q]; x.setdefault('maestria', {})['cura'] = 2; x.setdefault('carga', {})['remédio'] = 3; E['gente'][pid]['feridas'] = []; estado.aplica(E, 'mestre', [['ferida', pid, 'abre', 'braços', True]], texto='a prova'); descansa(E, q)
+    for k, z in E['gente'].items():
+        if k not in (pid, q) and z.get('lugar') == lid and isinstance(z.get('maestria'), dict): z['maestria'].pop('cura', None)
+    x['nivel'] = MM.W.TRATA_GRAVE_NIVEL - 1; nao = recusa(MM.tratar, E, q, pid) or ''; longe = ' '.join(MM.mesa(E)); x['nivel'] += 1; aqui = ' '.join(MM.mesa(E)); quieto(MM.tratar, E, q, 'eu'); fr = E['gente'][pid]['feridas'][0]; F = copy.deepcopy(E0); F['gente'][pid].pop('jogador'); F['gente'][q]['jogador'] = True
+    R['a ferida grave: o curandeiro novo a recusa, e a mesa diz onde mora o mais perto que a trata'] = 'ferida grave pede mão de cura de Treinado' in nao and 'a sua ferida grave, ninguém daqui a trata: o mais perto é ' in longe and ' de estrada)' in longe
+    R['... o velho a trata, e a mesa o diz'] = 'ferida, também a grave' in aqui and 'ninguém daqui a trata' not in aqui and fr['repouso'] > 0 and not [y for y in estado.valida(E) if y not in V0]; R['`eu` é o personagem de hoje'] = MM._junto(F, q, 'eu') == q == estado.pessoa_dita(F, 'eu')
     return _fim('CT14 NA OFICINA E NA CURA', R)
 
 

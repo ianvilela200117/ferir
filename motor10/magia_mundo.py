@@ -68,6 +68,7 @@ def trad_de(p, f):
 
 
 def mao(p, t): m = p.get('maestria'); return m.get(t, 0) if isinstance(m, dict) else 0
+def mao_trata(p): m = mao(p, 'cura'); return max(m, W.TRATAR_MAO[1]) if m >= W.TRATAR_MAO[0] and not p.get('jogador') and (p.get('nivel') or 0) >= W.TRATA_GRAVE_NIVEL else m      # (a equipe, o jogador de ofício) a mão com que se trata ferida
 
 
 def foco_de(E, pid):
@@ -177,6 +178,7 @@ def sobe(E, pid, t):
 
 def _junto(E, pid, alvo):
     """o alvo de um feitiço ou de um rito: a própria pessoa, ou quem está com ela, vivo"""
+    if alvo == 'eu': alvo = estado.eu(E) or alvo            # (a equipe, o jogador de ofício) a tela ensina `tratar eu` e `alvo=eu`, e o id "eu" é o do primeiro personagem: a quem nasceu depois, "Ferord morreu"
     if alvo in (None, pid): return pid
     q = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"')
     if q['estado'] != 'vivo': sys.exit(f"{q['nome']} {estado.morte_diz(E, q)}")
@@ -672,7 +674,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
         if not b['feridas']: sys.exit(f"{b['nome']} não tem ferida aberta")
         quer = W.TRATAR_MAO[1] if any(f['grave'] for f in b['feridas']) else W.TRATAR_MAO[0]
         if tr['grave_treinado'] and quer > W.TRATAR_MAO[0]: quer = min(quer, 4)
-        if mao(p, 'cura') < quer: sys.exit(f"tratar {'ferida grave' if quer == W.TRATAR_MAO[1] else 'ferida'} pede mão de cura de {T.MAESTRIAS[quer]}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, 'cura')]}")
+        if mao_trata(p) < quer: sys.exit(f"tratar {'ferida grave' if quer == W.TRATAR_MAO[1] else 'ferida'} pede mão de cura de {T.MAESTRIAS[quer]}; a de {p['nome']} é de {T.MAESTRIAS[mao(p, 'cura')]}")
         if (b.get('marca') or {}).get('tratado_dia') == dia: sys.exit(f"{b['nome']} já foi tratado hoje: um tratamento por dia")
         tem = lambda x: (E['gente'][x].get('carga') or {}).get('remédio', 0) - remedios.get(x, 0)
         de = q if tem(q) >= 1 else pid if tem(pid) >= 1 else None
@@ -871,7 +873,7 @@ def mesa(E):
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or estado.fora(E, pid): return []
     lid = p['lugar']; l = E['lugares'][lid]; L = []; aqui = [(k, q) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q['lugar'] == lid and not estado.fora(E, k)]
     especial = lambda k: __import__('ensino').a_voce(E, pid, k)      # (a equipe, MAGIA)
-    mao_c = lambda q: (q.get('maestria') or {}).get('cura', 0); trata = lambda q: mao_c(q) >= W.TRATAR_MAO[0]; o_que = lambda q: 'ferida, também a grave' if mao_c(q) >= W.TRATAR_MAO[1] else 'ferida leve'      # (a equipe, o jogador de ofício) dizia só "trata ferida", e quem a tinha grave comprava o remédio para ouvir não
+    trata = lambda q: mao_trata(q) >= W.TRATAR_MAO[0]; grave = lambda q: mao_trata(q) >= W.TRATAR_MAO[1]; o_que = lambda q: 'ferida, também a grave' if grave(q) else 'ferida leve'      # (a equipe, o jogador de ofício) dizia só "trata ferida", e quem a tinha grave comprava o remédio para ouvir não
     luta = lambda q: [f for f in q.get('feiticos') or [] if T.FEITICOS[f]['grau'] >= 1 or f not in T.TRUQUES]
     quem = sorted(((k, q) for k, q in aqui if luta(q)), key=lambda kq: (not especial(kq[0]), -len(luta(kq[1]))))      # quem mais sabe, primeiro (a ordem de quem empata é a de sempre); (a equipe, MAGIA) antes de todos, quem ensina a ELE por menos
     paga = lambda q: M.SALARIO[q.get('grau_oficio', 'diarista')]; ps = [paga(q) for _, q in quem[:W.MESA_MAGIA['quem']]]; comum = max(set(ps), key=lambda x: (ps.count(x), x), default=None); comum = comum if ps.count(comum) >= 3 else None      # o preço que três ou mais cobram diz-se uma vez, no alto
@@ -889,6 +891,9 @@ def mesa(E):
     for k, q in aqui:
         if not luta(q) and trata(q): ts.setdefault(o_que(q), []).append(q['nome'])
     for o_q, ns in ts.items(): L.append(f"- {', '.join(ns)}: trata{'m' if len(ns) > 1 else ''} {o_q} ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia{'' if 'grave' in o_q else f'; a grave pede mão de {T.MAESTRIAS[W.TRATAR_MAO[1]]}'})")
+    if any(f['grave'] for f in p.get('feridas') or []) and not any(grave(q) for q in [p] + [q for _, q in aqui]):      # (a equipe, o jogador de ofício) como a do coletor da Rara: o ferido não procura às cegas
+        import regiao, contrato; S = regiao.saltos(E, lid); m = min(((contrato._volta_dias(E, lid, q['lugar']), S[q['lugar']], k) for k, q in E['gente'].items() if q.get('estado') == 'vivo' and S.get(q['lugar'], 0) > 0 and grave(q) and not estado.fora(E, k)), default=None)
+        if m: q = E['gente'][m[2]]; L.append(f"- a sua ferida grave, ninguém daqui a trata: o mais perto é {q['nome']} [`{m[2]}`], {contrato._papel_diz(q, 'gente da terra')}, {estado.em(E, q['lugar'])} ({contrato._dias(m[0])} de estrada)")
     if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")
     L = __import__('leva_magia').rua(E, lid, pid) + L                          # (a segunda leva) a magia que se vê, na boca da cena
     if not L: return []
