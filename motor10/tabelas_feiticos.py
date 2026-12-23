@@ -32,7 +32,8 @@ NOVOS = {
     'passo-curto':       (F('arcano', 2, 4), dict(tipo='salto', alc=0, casas=8), 'some daqui e aparece longe, sem levar golpe na saída'),
     'desfazer':          (F('arcano', 2, 4), dict(tipo='desfaz', alc=6), 'desmancha o feitiço que está num dos seus, no inimigo ou no campo'),
     'tremor':            (F('arcano', 3, 6), dict(tipo='area', alc=6, dado='1d8', derruba=True), 'no turno seguinte, o chão treme numa casa: fere e derruba todos nela, seus também'),
-    'queda-de-estrela':  (F('arcano', 4, 8), dict(tipo='area', alc=8, dado='2d6', lado=1, poupa=True, queima=True, elem='fogo'), 'uma estrela cai em três casas, no turno seguinte: fere fundo e queima, e não toca os seus'),
+    # (a conferência) o dado da estrela era 2d6: em 600 lutas (duas sementes) dava +17, acima do teto de +15; com 1d12, +15
+    'queda-de-estrela':  (F('arcano', 4, 8), dict(tipo='area', alc=8, dado='1d12', lado=1, poupa=True, queima=True, elem='fogo'), 'uma estrela cai em três casas, no turno seguinte: fere fundo e queima, e não toca os seus'),
     'destrancar':        (F('arcano', 1, 2, True), dict(tipo='rito', alc=1), 'a fechadura abre sem chave e sem barulho'),
     'ver-através':       (F('arcano', 2, 4, True), dict(tipo='rito', alc=1), 'mostra quem está do outro lado da porta; quem lança magia lá dentro sente o olhar'),
     'fogo-manso':        (F('arcano', 1, 3, True), dict(tipo='rito', alc=1), 'o fogo da bancada obedece: um preparo a mais (+2) na obra que se remata hoje'),
@@ -147,7 +148,7 @@ GANHOS = {
     'fundo':    dict(diz='fere 20% mais', cabe=lambda t, m: bool(t.get('dado')) and t['tipo'] == 'dano' and t.get('rouba', 0) < 1, muda=dict(vezes=1.2)),      # só o que mira um, e não devolve tudo: a estrela e o tremor já estão no teto da régua, e na sanguessuga os 20% contam duas vezes (+21 a +27 cada um, onde o de sempre dá +8 a +15)
     'demorado': dict(diz='dura 1 turno a mais', cabe=lambda t, m: isinstance(t.get('dur'), int) and 1 <= t['dur'] < 90 and t.get('poe') not in ('cego', 'mudo', 'sono'), muda=dict(dur=1)),      # não no que cega, cala ou adormece (o clarão de 4 turnos deixava a arqueira sem luta: +23)
     'ligeiro':  dict(diz='sai antes do golpe de quem está colado (sem golpe livre)', cabe=lambda t, m: not t.get('sem_livre') and t['tipo'] not in ('rito', 'salto'), muda=dict(sem_livre=True)),
-    'barato':   dict(diz='custa 1 de Mana a menos', cabe=lambda t, m: 2 <= m < 8 and t['tipo'] != 'rito', muda=dict(mana=-1)),      # (a conferência) não nos de 8 de Mana, os do grau 4: a 7 cabem dois numa luta, e a queda de estrela ia de +14 a +22 (300 lutas)
+    'barato':   dict(diz='custa 1 de Mana a menos', cabe=lambda t, m: 2 <= m < 8 and t['tipo'] != 'rito', muda=dict(mana=-1)),      # (a conferência) não nos de 8 de Mana, os do grau 4: a 7 cabem dois numa luta, e a queda de estrela ia de +17 a +23 (600 lutas)
     'fogo':     dict(diz='é de fogo: arde no breu, e pega na pele de casca', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='fogo')),
     'raio':     dict(diz='é de raio: fere mais quem está molhado', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='raio')),
     'gelo':     dict(diz='é de gelo: prende quem está molhado', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='gelo')),
