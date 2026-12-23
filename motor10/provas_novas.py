@@ -235,6 +235,9 @@ def nv3(n):
     # a armadura melhor que a arma
     for k in ('veia_pedra', 'faca_costela'):
         S, a, b = monta(k); w = luta.arma_de(S, a); a['_arte'] = dict(k=k, gr=3); f0 = a['fol']; q = novas.quebra(a, w, dict(cat=w['cat'] + 1), True, None); D[f'{HB.nome(k)}: só contra a armadura melhor que a arma, e sem cobrar fôlego a mais'] = q == an(k, 'quebra', 3) and a['fol'] == f0 + 1 and novas.quebra(a, w, dict(cat=w['cat']), True, None) is None and novas.quebra(a, w, dict(cat=w['cat'] + 1), True, .1) == .1
+    # o robô com a arma leve: a que vence armadura só sai contra a armadura melhor que a arma (contra a igual, o fôlego a mais não se paga)
+    for k, fam in (('veia_pedra', 'adaga'), ('faca_costela', 'adaga'), ('veia_pedra', 'espada')):
+        S, a, b = monta(k, fam=fam); w = luta.arma_de(S, a); igual = novas.robo(S, a, k, w); [pc.update(cat=w['cat'] + 1) for pc in b['partes'].values() if pc]; melhor = novas.robo(S, a, k, w); D[f"{HB.nome(k)}, o robô de {fam}: contra a armadura igual, {'não' if fam == 'adaga' else 'também'}; contra a melhor, sim"] = (igual is False) == (fam == 'adaga') and melhor is not False
     # a que não gasta ação: os golpes do turno são os de sempre
     def golpes(o):
         c = 0
@@ -286,7 +289,8 @@ def nv3(n):
         L = [(b['pvmax'] - b['pv'], b['filetes']) for S, a, b, t in faz('flecha_brasa', v, fam=fam, casas=3, antes=lambda S, a, b: a['hab'].update(flecha_brasa=3)) if b['pv'] < b['pvmax'] and b['estado'] == 'pe' and b['filetes']]; D[f"a Flecha de Brasa: {'na besta, a metade do fogo' if x < 1 else 'no arco, o fogo inteiro'} ({len(L)} em {v})"] = len(L) > v // 5 and all(fl[0][0] == max(1, int(d * q * x)) for d, fl in L)
     for k, fam in (('veia_pedra', 'besta'), ('veia_pedra', 'espada'), ('tiro_firme', 'besta'), ('tiro_firme', 'arco'), ('virote_joga', 'besta')):
         S, a, b = monta(k, fam=fam, casas=1 if fam == 'espada' else 4); a['hab'][k] = 3; o = next(o for o in agora.opcoes(S, a) if o['k'] == k); m = k != 'virote_joga' and fam == 'besta'; D[f"{HB.nome(k)}: a linha da luta {'diz' if m else 'não diz'} que soma a metade ({fam})"] = (N.NA_BESTA in o['preco']) == m and any(N.NA_BESTA in l for l in agora.linhas(S)) == m
-    H.ARTES['trn'] = dict(H.ARTES['flecha_brasa'], de=('flecha_brasa', 'tiro_firme')); w = monta('tiro_firme', fam='besta', casas=4)[1]['arma']; D['a trança que leva uma das três também soma a metade na besta'] = novas.no_golpe('trn', 3, w).get('meia') is True and not novas.no_golpe('trn', 3, dict(w, recarga=0)).get('meia'); del H.ARTES['trn']
+    H.ARTES['trn'] = dict(H.ARTES['corte_brasa'], de=('corte_brasa', 'veia_pedra')); H.HABILIDADES['trn'] = dict(H.HABILIDADES['corte_brasa'], armas=None); w = monta('tiro_firme', fam='besta', casas=4)[1]['arma']
+    D['a trança que leva uma das três também soma a metade na besta, e o `ver` o diz'] = novas.no_golpe('trn', 3, w).get('meia') is True and not novas.no_golpe('trn', 3, dict(w, recarga=0)).get('meia') and any('na besta' in l for l in HB._ver_arte('trn')) and any('na besta' in l for l in HB._ver_arte('tiro_firme')) and not any('na besta' in l for l in HB._ver_arte('virote_joga') + HB._ver_arte('corte_brasa')); del H.ARTES['trn'], H.HABILIDADES['trn']
     return _fim('NV3 O QUE ELA DIZ, ELA FAZ', D)
 
 
@@ -383,7 +387,7 @@ def _de_antes(E):
 
 
 def nv6(n):
-    import etapa310, mercado
+    import etapa310, mercado, teste
     D = {}; E = PB.mundo(3); D['o mundo novo já nasce com ela'] = novas.vale(E) and 'novas' in etapa310.FRENTES and sum(bool(_ensinam(E, k)) for k in NOVAS) >= 17
     A = _de_antes(copy.deepcopy(E)); A2 = copy.deepcopy(A); prata, hb = mercado.prata_do_mundo(A), {x: dict(p.get('habilidades') or {}) for x, p in A['gente'].items()}; evs = []
     def ap(E): return lambda tipo, ef, texto, lid=None: evs.append((tipo, texto)) if estado.aplica(E, tipo, ef, onde=lid, texto=texto) is not None else sys.exit(f'recusado: {texto}')
@@ -415,6 +419,14 @@ def nv6(n):
         if r: quieto(__import__('ato').esperar, E, pid, 6)      # o mestre já deu a jornada de hoje: o dia passa
     D[f'quem a sabe ensina o Carvão Vivo a quem lhe paga{": " + fr[:90] if k not in p["habilidades"] else ""}'] = k in p['habilidades']
     f = estado.lutador(E, pid); f.update(controla=True); S = luta.nova([f], [quem(ELE, 'espada')], 'colado', quieto=True); luta.corre(S, interativo=True); D['e na luta a ordem dela aparece'] = any(o['k'] == k and o['pode'] for o in agora.opcoes(S, luta.por_nome(S, f['nome'])))
+    # as duas das mãos nuas não têm nó, nem livro, nem peça: além do mestre, nascem do estalo de quem lutou de mãos
+    S, eu, ele = monta('agarrao'); [(luta.ordem(S, f'{EU}: atacar'), luta.rodada(S)) for _ in range(2)]; eu['estado'] = 'pe'; S['dureza'] = dict(A=3, B=3); viu = set(); g0 = teste.rola_cem
+    try:
+        teste.rola_cem = lambda *a, **q: dict(passou=True)      # o dado de cem que passou (a chance é a de sempre: HB11)
+        for d in range(12):
+            F = dict(relogio=dict(dia=100 + d, semente=1), gente={'eu': dict(nome=EU, jogador=True, habilidades={}, marca={}, nivel=20, maestria={})}); viu |= {x[4]['chave'] for x in HB.estalo(F, S, eu, 'eu')[0] if x[2] == 'habilidade'} & set(N.MAOS_NUAS)
+    finally: teste.rola_cem = g0
+    D['as duas das mãos nuas nascem também do estalo de quem lutou sem arma'] = viu == set(N.MAOS_NUAS)
     return _fim('NV6 A ENTRADA', D)
 
 
