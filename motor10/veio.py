@@ -183,7 +183,24 @@ def _serve(o, g, v, lado):
     if v == 'leve': m = _leve(o, g, lado); return _perde(m, n) and _meio_preco(o, n, n) != n      # sem perder nada do efeito seria só o desconto, e ninguém escolheria outra
     por = n.get('por')                                       # o LARGO pede a conta por vezes, numa janela que volta sozinha
     if not (n.get('usos') or 0) or n.get('a_cada_dias') or n.get('descanso_dias'): return False
-    return k not in V.SO_UMA_NA_LUTA and por in (None, 'luta', 'dia') if lado == 'luta' else k not in V.SO_UMA and por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
+    return k not in V.SO_UMA_NA_LUTA and por in (None, 'luta', 'dia') if lado == 'luta' else k not in V.SO_UMA and k not in V.DO_MATO and por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
+
+
+def _porque(o, g, v, lado):
+    """a chave do motivo (V.PORQUE) por que o veio v não serve aqui: o mesmo caminho do _serve, e só o que vale"""
+    n = _base(o, g, lado); k = _sem(o['chave'])
+    if not n: return 'nada'
+    if lado == 'luta' and k in V.SEM_PAGAR: return 'sozinha'
+    if (k, v) in V.SEM_VEIO: return 'graca'
+    if v == 'fundo': return 'teto' if g == 2 and any(s == k and c in n for s, c in V.SEM_CRESCER) else 'cresce'
+    if v == 'leve': return 'preco' if _meio_preco(o, n, n) == n else 'perder'
+    return 'segunda' if k in (V.SO_UMA_NA_LUTA if lado == 'luta' else V.SO_UMA) else 'mato' if lado != 'luta' and k in V.DO_MATO else 'conta'
+
+
+def porque(k, v, g):
+    """por que o veio v não muda nada na habilidade k, neste degrau: um motivo só, ou um para cada lado dela"""
+    o = U.hab(k); ls = _lados(o); ps = [V.PORQUE[_porque(o, g, v, q)] for q in ls]
+    return ps[0] if len(set(ps)) == 1 else '; '.join(f'{_onde(o, q)}, {p}' for q, p in zip(ls, ps))
 
 
 # ================================================================ NA LUTA ================================================================
@@ -345,7 +362,7 @@ def _linha(o, n, v, lado, extra=None):
 
 def lado_diz(o, g, v, lado):
     """a linha de um lado: a conta, o efeito e o preço no veio dele"""
-    if not serve(o, g, v, lado): return f"o {NOME(v)} não muda nada neste degrau: é a de todo mundo"
+    if not serve(o, g, v, lado): return f"o {NOME(v)} não muda nada neste degrau ({V.PORQUE[_porque(o, g, v, lado)]}): é a de todo mundo"
     return _linha(o, numeros(o, g, v, lado), v, lado, numeros(o, g, v, lado, True) if v == 'largo' else None)
 
 
@@ -359,7 +376,7 @@ def diz(o, g, v, curto=False):
     """(o unica.diz) o texto da única de quem tem veio. curto: a linha da ficha; inteiro: o que ela faz (o texto é o de todo mundo, com os três degraus) e, à parte, os números DELE em cada lado"""
     import unica
     ls = _lados(o)
-    if not serve_a(o['chave'], v, g): return unica.diz(o['chave'], g, curto) + ('' if curto else f"\n  o veio dele é {NOME(v)}, e não muda nada nesta ({V.PORQUE[v]}): ela é a de todo mundo")
+    if not serve_a(o['chave'], v, g): return unica.diz(o['chave'], g, curto) + ('' if curto else f"\n  o veio dele é {NOME(v)}, e não muda nada nesta ({porque(o['chave'], v, g)}): ela é a de todo mundo")
     if curto: n = numeros(o, g, v, ls[0]); return f"{o['nome']}, no veio {NOME(v)} ({unica._ordem_curta(o)}; {unica.limite_diz(n) or o['limite']})"
     L = [f"{o['nome'].upper()}: {o['faz']}", f"  a ordem: {o['ordem']}" + (f" · dispara quando {o['gatilho']}" if o.get('gatilho') else ''), f"  a de todo mundo (os três degraus): o preço: {o['preco']} · o limite: {o['limite']}"]
     if o.get('luta_extra'): L.append(f"  na luta, a de todo mundo: {o['luta_extra']}")
@@ -425,7 +442,7 @@ def ao_nascer(classe, v):
     """(o cria.nasce) o veio pedido por quem nasce com esta classe: (a marca, o aviso ou ''). O que não serve à única dela não se cobra nem se finge: ele nasce como todo mundo, e a escolha continua dele"""
     import unica
     k = a_unica(dict(classe=dict(chave=classe))); v = le(v) if v else None
-    if v in V.VEIOS and not serve_a(k, v): return {'v': V.COMUM}, f"o {NOME(v)} não muda nada {_prep('em', U.hab(k)['nome'])} enquanto a classe está na Recebida ({V.PORQUE[v]}): ela nasce como a de todo mundo, e a escolha do veio fica para quando a classe chegar a Firmada."
+    if v in V.VEIOS and not serve_a(k, v): return {'v': V.COMUM}, f"o {NOME(v)} não muda nada {_prep('em', U.hab(k)['nome'])} enquanto a classe está na Recebida ({porque(k, v, 0)}): ela nasce como a de todo mundo, e a escolha do veio fica para quando a classe chegar a Firmada."
     return {'v': v or V.COMUM}, ''
 
 
@@ -474,7 +491,7 @@ def troca(E, pid, qual):
     if estado.luta_aberta(E): sys.exit('no meio de uma luta não se troca o veio: feche a luta primeiro. Nada mudou.')
     v = m['v'] if str(qual or '').strip().lower() == 'fica' else le(qual); o = U.hab(k); g = _grau_de(p)
     if not v: sys.exit(f"diga o veio: `python3 veio.py troca {'|'.join(_outros(p, E))}`, ou `python3 veio.py troca fica` para guardar o de hoje ({NOME(m['v'])}). Nada mudou.")
-    if v in V.VEIOS and v != m['v'] and not serve_a(k, v, g): sys.exit(f"o {NOME(v)} não muda nada {_prep('em', o['nome'])} ({V.PORQUE[v]}). Nada mudou.")
+    if v in V.VEIOS and v != m['v'] and not serve_a(k, v, g): sys.exit(f"o {NOME(v)} não muda nada {_prep('em', o['nome'])} ({porque(k, v, g)}). Nada mudou.")
     estado.aplica(E, 'classe', [['pessoa', pid, f'marca.{MARCA}', 'poe', {'v': v, 'classe': m['classe']}]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} guarda o veio da única: {NOME(v)}" if v == m['v'] else f"o veio {_prep('de', o['nome'])} muda: {NOME(m['v'])} → {NOME(v)}")
     return '\n'.join([f"{o['nome']} fica {NOME(v)}, e o veio não muda mais nesta classe." if v == m['v'] else f"{o['nome']} era {NOME(m['v'])} e agora é {NOME(v)}, e o veio não muda mais nesta classe."] + mostra(o, g, v, so=v))
 
@@ -485,7 +502,7 @@ def mostra(o, g, dele_, so=None):
     for v in (V.COMUM,) + V.VEIOS:
         if so and v != so: continue
         eu = ' (o dele)' if v == dele_ and not so else ''
-        if v != V.COMUM and not serve_a(o['chave'], v, g): L.append(f"  {NOME(v)}{eu}: não muda nada nesta, neste degrau ({V.PORQUE[v]})."); continue
+        if v != V.COMUM and not serve_a(o['chave'], v, g): L.append(f"  {NOME(v)}{eu}: não muda nada nesta, neste degrau ({porque(o['chave'], v, g)})."); continue
         L.append(f"  {NOME(v)}{eu}: {V.DIZ[v]}.")
         for q in _lados(o):
             if v == V.COMUM: n = _base(o, g, q); L.append(f"    {_onde(o, q)}: {_linha(o, n, v, q)}")
