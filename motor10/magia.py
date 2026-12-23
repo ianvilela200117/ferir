@@ -574,7 +574,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         s = e.setdefault('est', {}); q = sp['poe']; ja = s.get(q); s[q] = max(s.get(q) or 0, sp['dur'])
         if q == 'no' and not ja and e.get('mana'):                  # (fase 5b) o nó que pega seca metade da Mana que o alvo tem
             sec = int(e['mana'] * TM.NO_SECA); e['mana'] -= sec; L.diz(S, f"    o nó seca {sec} de Mana de {e['nome']} ({mana_diz(e)})")
-        txt = dict(preso=f"está PRESO por {sp['dur']} turnos: não anda", olhado=f"leva o MAU-OLHADO ({TM.ESTADOS['olhado']['acerto']} no acerto, {TM.ESTADOS['olhado']['defesa']} na Defesa e {TM.ESTADOS['olhado']['conj']} na Conjuração)".replace('-', '−'), no=f"tem a Mana ATADA por {sp['dur']} turnos")[q]
+        txt = dict(preso=f"está PRESO por {sp['dur']} turnos: não anda", olhado='leva o MAU-OLHADO ' + f"({TM.ESTADOS['olhado']['acerto']} no acerto, {TM.ESTADOS['olhado']['defesa']} na Defesa e {TM.ESTADOS['olhado']['conj']} na Conjuração)".replace('-', '−'), no=f"tem a Mana ATADA por {sp['dur']} turnos")[q]
         L.diz(S, f"    {e['nome']} {txt}"); L._para(S, e, f"{e['nome']} {txt}", so_controlado=True)
         return
     if t == 'area':
