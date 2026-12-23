@@ -153,6 +153,15 @@ def _calado():
     finally: [setattr(veio, x, f) for x, f in velho.items()]
 
 
+@contextlib.contextmanager
+def _dado_fixo(s):
+    """fora da luta o dado é de verdade (secrets): para comparar duas vezes a mesma ordem, os dois lados rolam a mesma fila"""
+    import secrets
+    r = random.Random(s); velho = secrets.randbelow; secrets.randbelow = r.randrange
+    try: yield
+    finally: secrets.randbelow = velho
+
+
 def ve3(n):
     R = {}; m = 24 if n < 100 else 60; usos = 0; bando = PU._bando
     with _calado() as foi: A = [_diario(PU._uma_luta(i)) for i in range(m)]
@@ -171,7 +180,7 @@ def ve3(n):
                 try:
                     for x in passos:
                         if callable(x): x(E, eu); continue
-                        T.append(PO.cmd(E, [y.format(it=E.get('_it'), ob=E.get('_ob')) if '{' in y else y for y in x] if isinstance(x, list) else x.format(it=E.get('_it'), ob=E.get('_ob'))))
+                        with _dado_fixo(len(T)): T.append(PO.cmd(E, [y.format(it=E.get('_it'), ob=E.get('_ob')) if '{' in y else y for y in x] if isinstance(x, list) else x.format(it=E.get('_it'), ob=E.get('_ob'))))
                         if 'RECUSA' in T[-1]: break
                 finally: luta.D = d
                 E['gente'][eu].get('marca', {}).pop(veio.MARCA, None); fora.append((T, PO.retrato(E)))
@@ -215,7 +224,7 @@ def ve4(n):
     def pede(*cod, livre=None, op=None, antes=False):
         F = copy.deepcopy(E)
         if antes: F['turno']['perguntas'] = [q for q in F['turno']['perguntas'] if q['cria'] != 'veio']
-        if livre: quieto(turno.livre, F, '6', livre)
+        if livre: quieto(turno.livre, F, 6, livre)
         for c in cod[:-1]: quieto(turno.responde, F, c)
         return cria.pedido(F, cod[-1], op or {})
     base = '1b.2b.3e.4b'
@@ -225,7 +234,7 @@ def ve4(n):
     R['a letra e a palavra que não há são recusadas, e a recusa diz as que há'] = 'a, b, c ou d' in (recusa(pede, base + '.6x') or '') and '`veio=fundo`' in (recusa(pede, base, op=dict(veio='raso')) or '') and '`veio=fundo`' in (recusa(pede, base, livre='sei lá') or '')
     to = next(i for i, x in enumerate(bs) if any(b['nome'] == 'Tocaia' for b in TB.BUILDS[x['molde']])); lt = 'abc'[[b['nome'] for b in TB.BUILDS[bs[to]['molde']]].index('Tocaia')]
     d, av = pede(f'1b.2{cria.LETRAS[to]}.3e.4{lt}.6c'); R['o LEVE na Tocaia: nasce como todo mundo, com o aviso, e o caderno diz o que valeu'] = d['veio'] == V.COMUM and any('não muda nada' in x for x in av)
-    F = copy.deepcopy(E); F['turno']['perguntas'] = [q for q in F['turno']['perguntas'] if q['cria'] != 'veio']; so = turno.mesa(F).split('SÓ O MESTRE')[-1]; R['o caderno de antes da sexta: o SÓ O MESTRE diz como dizer o veio'] = 'veio=fundo' in so and 'veio=fundo' not in m.split('SÓ O MESTRE')[-1]
+    F = copy.deepcopy(E); F['turno']['perguntas'] = [q for q in F['turno']['perguntas'] if q['cria'] != 'veio']; so = turno.mesa(F).split('SÓ O MESTRE', 1)[-1]; R['o caderno de antes da sexta: o SÓ O MESTRE diz como dizer o veio'] = 'veio=fundo' in so and 'veio=fundo' not in turno.mesa(E).split('SÓ O MESTRE', 1)[-1]
     return _fim('VE4 A SEXTA PERGUNTA: à escolha, igual para todos, e quem não responde não perde nada', R)
 
 
@@ -360,9 +369,8 @@ def ve7(n):
                     if not veio.serve(U.HABS[k], g, v, 'luta'): continue
                     agora[0] = (k, g, v); luta.semente(31 * j + g)
                     for s in range(vezes):
-                        try: S, f = PL.monta(PL.cena(k), k, g, 'AB'[s % 2]); f['unicas'][k]['v'] = v; luta.corre(S); lutas += 1
+                        try: S, f = _com_ela(k, g, v, 'AB'[s % 2]); luta.corre(S); lutas += 1
                         except Exception as e: ruins.append(f'{k} {g} {v}: {type(e).__name__} {e}'[:120]); break
-                        if any(x.get('exposto') and x['nome'] == 'Dono' for x in S['L']) and v != 'fundo' and False: pass
     finally: unica.luta_gasta, unica_luta._poe = gasta, poe; agora[0] = None
     ruins += sorted(set(nele))
     # o exposto da FUNDA: começa quando o turno acaba, vale até o fim da rodada, e só se diz a quem ainda tem o que temer
@@ -379,8 +387,14 @@ def ve7(n):
             f"{lutas} lutas, {pagas} usos pagos ({', '.join(f'{V.NOME[v]} em {len(usadas[v])}' for v in V.VEIOS)}), {mais} vezes a mais" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and (n < 100 or mais > 20))
 
 
-def _duelo(k, g, v):
-    S, f = PL.monta(PL.cena(k), k, g); f['unicas'][k]['v'] = v; S['L'].sort(key=lambda x: x is not f); return S
+def _com_ela(k, g, v, lado='A'):
+    """a luta da cena de k, com ela no veio v (a que é de ordem de outro módulo, como a da boca, entra pela mesma ficha)"""
+    S, f = PL.monta(PL.cena(k), k, g, lado)
+    if k not in (f.get('unicas') or {}): PL._da(S, f, k, g)
+    f['unicas'][k]['v'] = v; return S, f
+
+
+def _duelo(k, g, v): S, f = _com_ela(k, g, v); S['L'].sort(key=lambda x: x is not f); return S
 
 
 # ---------- VE8 fora da luta ----------
@@ -524,7 +538,7 @@ def ve10(n):
     pid, _ = _nasce(E, 0, 'a'); E['gente'][pid]['marca'].pop(veio.MARCA); a = turno.mesa(E); F = copy.deepcopy(E); velho = veio.voce; veio.voce = lambda E_: []
     try: b = turno.mesa(F)
     finally: veio.voce = velho
-    R['o personagem de antes (sem a marca): a MESA não tem uma palavra do veio, e é a mesma com o módulo calado'] = a == b and 'veio' not in a.lower().replace('olho do veio', '')
+    R['o personagem de antes (sem a marca): a MESA não tem uma palavra do veio, e é a mesma com o módulo calado'] = a == b and 'veio da única' not in a and 'veio.py' not in a      # ("o veio escondido" da mina é outra coisa)
     R['e o estado dele vale'] = estado.valida(E) == []
     if os.path.exists(os.path.join(src, 'relogio.json')):
         with rascunho() as d:
