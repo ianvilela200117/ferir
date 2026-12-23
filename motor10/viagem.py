@@ -59,6 +59,14 @@ def rota(E, sai, ate):
     return ('por ' + (', '.join(m[:-1]) + ' e ' if m[:-1] else '') + m[-1] + ', ' if m else '') + f"{estado.tantos(sum(E['lugares'][e]['longe'] for e, _ in c), 'bloco', 'blocos')} de estrada (`viagem.py ir {c[0][1]}`)"
 
 
+def espera_quem(E, pid, alvo, com=()):
+    """(o jogador de guerra) quem prometeu levar alguém por esta estrada (o pedido da porta) e vai saindo sem ele: a ordem para e pergunta antes do primeiro passo. '' se ninguém espera"""
+    L = ((_p(E, pid).get('marca') or {}).get('porta') or {}).get('L') or {}; q = E['gente'].get(L.get('de')) or {}; lid = _p(E, pid)['lugar']
+    if L.get('mod') != 'acompanha' or L.get('fase') != 'aberta' or L['de'] in com or q.get('estado') != 'vivo' or q.get('lugar') != lid or L['destino'] != _destino(E, lid, alvo)[1]: return ''
+    return (f"{q['nome']} espera ir com você até {E['lugares'][L['destino']]['nome']} (até o Dia {L['ate']}): `viagem.py ir {L['destino']} com={L['de']}`; "
+            f"para ir sem {q['nome']}, `viagem.py ir {L['destino']} sozinho`. Ninguém saiu do lugar")
+
+
 def ir(E, pid, alvo, com=(), un=(), devagar=False):
     p = estado.presente(E, pid, 'viajar'); lid = p['lugar']
     import regiao
@@ -432,9 +440,11 @@ def main(a=None):
     if c == 'ver': print(ver(E, pid)); return
     unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}; unica_oficio.ato_abre(E, pid)
     if c == 'ir':
-        un, resto, dev = unica_oficio.ditas_estrada(E, pid, pos[1:])      # (a etapa 310, a parte 10) o que se diz ao sair: marcha, promessa; devagar
+        un, resto, dev = unica_oficio.ditas_estrada(E, pid, [x for x in pos[1:] if x != 'sozinho'])      # (a etapa 310, a parte 10) o que se diz ao sair: marcha, promessa; devagar
         if len(resto) != 1: sys.exit('use: `viagem.py ir DESTINO [com=ID,ID] [devagar]`')
-        out = ir(E, pid, resto[0], [x for x in op.get('com', '').split(',') if x], un, dev)
+        com = [x for x in op.get('com', '').split(',') if x]; fica = espera_quem(E, pid, resto[0], com)
+        if fica and 'sozinho' not in pos[1:]: sys.exit(fica)
+        out = ir(E, pid, resto[0], com, un, dev)
     elif c not in cmds: out = unica_oficio.ordem(E, pid, 'viagem', pos, op)      # (a parte 10) as ordens das únicas da estrada
     elif c == 'atacar': out = atacar(E, pid, op.get('inicio'))
     elif c == 'luta': out = luta(E, pid, pos[1:])
