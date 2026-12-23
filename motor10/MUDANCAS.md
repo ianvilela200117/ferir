@@ -671,7 +671,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 
 ### A segunda leva da magia (REGRAS 40)
 - **A segunda leva da magia (Dia 310, fora do jogo; o jogador: "já viu um RPG sem habilidade?"):** 42 feitiços novos na luta e na cena, a combinação dos elementos, o curto e o cheio, o feitiço do seu jeito com o nome que ele der, a última lição escolhida pela letra, a lição ganha na fala, a magia que se vê na rua e os escritos no tesouro; o mago que o jogador comanda não anda mais sozinho para o inimigo, o grau 5 com `preco=` passa, e a mesa só oferece o feitiço que faria alguma coisa.
-- **O banco:** `provas_feiticos.py` (FE1 a FE16): cada frase conferida contra o que o feitiço faz, pela ordem e pelo comando; nada novo acima de +15 sozinho; a prata e a matéria não mudam; a luta sem magia nova sai igual, dado por dado.
+- **O banco:** `provas_feiticos.py` (FE1 a FE17): cada frase conferida contra o que o feitiço faz, pela ordem e pelo comando; nada novo acima de +15 sozinho; a prata e a matéria não mudam; a luta sem magia nova sai igual, dado por dado.
 
 ### O céu do dia e a magia de improviso (REGRAS 41)
 **O céu do dia (a equipe do Dia 310).** Por quê: a chuva, o vento e a neblina já pesavam na luta, e ninguém dizia quando chovia. Novos: `ceu.py`, `tabelas_ceu.py`. O céu vai à primeira linha da MESA com o que vem, e vale na luta a céu aberto.
