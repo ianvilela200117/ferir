@@ -120,16 +120,18 @@ ATE_NELE = 3
 SEMPRE_NELE = ('prende', 'silencia')                         # estes dois são sempre no outro; os `turnos`, só nas habilidades cujo tempo corre no inimigo
 TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice_baixa', 'osso_por_osso', 'runa_de_chumbo', 'venham_todos', 'desafio', 'quem_da_mais', 'tempera_azeda', 'sinal_na_pegada', 'porta_abaixo', 'pedra_gemea',
                'decalque', 'risco_giz'}
-# O QUE A MEDIDA MANDOU CORTAR (300 duelos por casa: o que passou do teto da raridade perde o que passou)
-SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso', 'fel_no_vento'}      # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
+# O QUE A MEDIDA MANDOU ACERTAR (de 300 a 900 duelos por casa, com a de todo mundo nos mesmos dados: o que passou do teto da raridade perde o que passou)
+FUNDO_DELA = {'haste_fincada': (1, 1, 1.25), 'tiro_de_aviso': (1, 1, 1.25), 'fel_no_vento': (1.25, 1, 1.25), 'cuspir_brasa': (1, 1, 1.5), 'tombar_tronco': (1.125, 1.125, 1.25), 'por_cima_de_mim': (1.25, 1.25, 1.4), 'ponta_e_conto': (1.75, 1.25, 1.5)}
+# (na luta, quanto o FUNDO destas cresce por cima do degrau de cima, na Recebida, na Firmada e na Plena, no lugar do FUNDO_LUTA. O Tombar o Tronco, com o quarto inteiro, passava 9 pontos do teto; o Cuspir Brasa, 9; o Por Cima de Mim,
+#  4. A Ponta e o Conto é o contrário: dois golpes de 4 de fôlego comiam o que ela dá, e o FUNDO dela na Recebida ficava 10 pontos abaixo da de todo mundo)
 SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte'),
                ('dizimo_do_mato', 'chance'), ('palmo_a_mais', 'chance'), ('onde_o_bicho_come', 'chance'), ('raiz_que_grita', 'chance'), ('semente_guardada', 'rende'), ('sumo_do_dia', 'doses_mais'),
-               ('vendido_quente', 'preco')}
-# (estes números o FUNDO não melhora na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça; a Gota Forte com uma dose a menos faria prata; as duas da forja passariam a chance de quem está um degrau acima, a lei da
+               ('vendido_quente', 'preco'), ('guarda_do_caido', 'casas')}
+# (estes números o FUNDO não melhora além do degrau de cima: cada alvo do Tiro de Aviso é um tiro inteiro de graça; a Gota Forte com uma dose a menos faria prata; as duas da forja passariam a chance de quem está um degrau acima, a lei da
 #  escada, REGRAS 33.14; e as seis do mato e da erva, medidas numa estação de 91 dias, encostavam no teto da casa ou o passavam, de 8 de matéria por dia por cima de quem não as tem: davam de 8,0 a 11,5; e o Vendido Ainda Quente, medido em 28 dias a uma espada Rara nova
-#  por dia, passaria a paga de um mestre: 570, e o teto é 560)
+#  por dia, passaria a paga de um mestre: 570, e o teto é 560. A Guarda do Caído a duas casas alcança o caído quase sempre, e isso já é a Plena dela: na Recebida passava 8 pontos do teto)
 SEM_TRAZER = {('vendido_quente', 'encomenda')}               # nem isto o FUNDO traz do degrau de cima: com a próxima encomendada já na Firmada, o mesmo ferreiro faria 514 em 28 dias, e o teto do oficial é 336
-SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara'}                # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)
+SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara', 'tombar_tronco'}      # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)
 SEGUNDA_SEM = {'onde_a_seta_cai': ('golpe_livre',)}          # e a destas vem sem isto: na segunda vez ele muda de lugar, e não há outra flecha na corda
 # onde um veio não se oferece: a Mana guardada pela metade do preço voltaria maior do que entrou; o feitiço repetido e o tiro à espera, sem gastar ação, eram um feitiço e um tiro de graça (+28 e +23)
 SEM_VEIO = {('frasco_de_centelha', 'leve'), ('refrao', 'leve'), ('virote_guardado', 'leve')}

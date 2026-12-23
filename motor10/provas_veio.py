@@ -51,7 +51,7 @@ def ve1(n):
         if c not in preco: R[f'o número "{c}" (de {k}) tem um lugar, e um só, no que é efeito ({", ".join(onde) or "nenhum"})'] = len(onde) == 1
     chaves = {veio._sem(k) for k in USAVEIS}
     ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.DO_MATO) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
-    ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.SEM_QUARTO) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER] + [k for k, _ in V.SEM_TRAZER]
+    ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.FUNDO_DELA) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER] + [k for k, _ in V.SEM_TRAZER]
     for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
     R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.NASCE and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(V.PORQUE[veio._porque(U.HABS[k], g, v, q)] for k, o, g, q in _casas() for v in V.VEIOS if not veio.serve(o, g, v, q))
     return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
