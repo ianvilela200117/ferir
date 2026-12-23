@@ -321,14 +321,13 @@ def noite_hoje(E, pid, L):
 
 def como(E, pid, L, curto=False):
     """o que fazer agora, com o comando exato (curto: a linha da mesa)"""
-    import missoes
     n = nomes(E, pid, L); mod = L['mod']; onde = '' if _p(E, pid).get('lugar') == L['onde'] else f" {n['onde']}"
     if L['fase'] == 'luta': return 'a luta desta noite está aberta: `ato.py luta`'
     if L['fase'] == 'achou': return f"foi {n['ladrao']}: `porta.py faz denuncia` (a prata volta a {n['de']}, e {n['ladrao']} não perdoa) ou `porta.py faz cala` ({n['ladrao']} lhe dá uma parte, e não esquece)"
     if L['fase'] == 'cobrou': return f"os {L['valor']} de prata que {n['alvo']} devia estão com você: `porta.py faz entrega`{onde}, a {n['de']}"
     if mod == 'vigia': return f"`porta.py faz`{onde}, de noite (das 20h às 4h): {chance_diz(E, pid, L)}"
     if mod == 'acompanha': return f"`viagem.py ir {L['destino']} com={L['de']}`, e lá `porta.py faz`"
-    if mod == 'fera': return f"`caca.py sair {L['er']} alvo={L['esp']}` ({missoes._abates(E, pid, L['esp'], L['ev0'])} de {L['n']}), e depois `porta.py faz`{onde}"
+    if mod == 'fera': return f"`caca.py sair {L['er']} alvo={L['esp']}` ({porta.serve(E, pid, 'caça', L['esp'], L['ev0'])} de {L['n']}), e depois `porta.py faz`{onde}"
     return (chance_curta if curto else chance_diz)(E, pid, L) + (f" ({estado.em(E, L['onde'])})" if onde else '') + (' · hoje já tentou: só amanhã' if L.get('tentou') == _dia(E) else '')
 
 
@@ -424,6 +423,7 @@ def _fecho(E, pid, L, txt, ef=(), ok=None, veio=True, peso=1, calado=False):
     if ok:
         xp = nivel.feito(E, pid, [nivel.nivel_missao(0)], 'missao', Y['titulo'], ja=ef); ef += xp; fr = nivel.frase(E, pid, xp)
         if fr: diz.append(fr)
+    if ok and L.get('esp') and (L['mod'] == 'fera' or L.get('mortos')): m = porta.pago(E, pid, L['esp'], *((L['n'], L['ev0']) if L['mod'] == 'fera' else (L['mortos'], E['relogio']['eventos'])))      # o mesmo bicho não paga também a missão do quadro
     if L.get('volta') and _vivo(E, de) and ['pessoa', de, 'estado', 'poe', 'morto'] not in ef: m = dict(m, voltas=(m.get('voltas') or []) + [[de, L['onde'], L['destino'], hoje + L['volta']]])      # quem foi à feira volta para casa
     return ef + [porta._poe(pid, dict(m, L=None, prox=max(m.get('prox') or 0, hoje + P.FOLGA), fim=((m.get('fim') or []) + [f'Dia {hoje}: {txt}'])[-5:]))], diz
 
@@ -557,8 +557,7 @@ def _chegou(E, pid, L):
 
 
 def _fera(E, pid, L):
-    import missoes
-    n = nomes(E, pid, L); k = missoes._abates(E, pid, L['esp'], L['ev0'])
+    n = nomes(E, pid, L); k = porta.serve(E, pid, 'caça', L['esp'], L['ev0'])
     if k < L['n']: sys.exit(f"ainda não: {k} de {L['n']}. {como(E, pid, L)}. Nada mudou.")
     txt = f"{n['eu']} matou o que rondava a casa de {n['de']}: {n['feras']}"; ef, diz = _fecho(E, pid, L, txt, ok=True); estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid, L['de']], texto=txt); return _sai(E, pid, L, None, txt, diz, '')
 
@@ -588,7 +587,7 @@ def da_luta(E, S, arq):
     import bichos
     n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}
     if L.get('esp'):
-        saem = min(mortos, int((E['lugares'][L['er']].get('bichos') or {}).get(L['esp'], 0))); ef += [['lugar', L['er'], f"bichos.{L['esp']}", 'soma', -saem]] if saem else []
+        saem = min(mortos, int((E['lugares'][L['er']].get('bichos') or {}).get(L['esp'], 0))); L = dict(L, mortos=saem); ef += [['lugar', L['er'], f"bichos.{L['esp']}", 'soma', -saem]] if saem else []
         for i in range(saem if campo else 0):
             for k, q in bichos.despojo(L['esp'], estado.sorte(E, f'porta|despojo|{i}'))[0].items(): bens[k] = bens.get(k, 0) + q
         ef += [['pessoa', pid, 'carga.' + k, 'soma', q] for k, q in bens.items() if q]
@@ -695,9 +694,8 @@ def virada(E, pid):
 
 def _passou(E, pid, L):
     """o prazo passou com o pedido aberto: se a coisa está feita e só faltava dizer, vale (a fera morta, a pessoa que chegou); senão, prometeu e não veio"""
-    import missoes
     if L['mod'] == 'acompanha' and _p(E, L['de']).get('lugar') == L['destino']: txt = f"{_nm(E, pid)} levou {_nm(E, L['de'])} até {_nm(E, L['destino'])}"
-    elif L['mod'] == 'fera' and missoes._abates(E, pid, L['esp'], L['ev0']) >= L['n']: txt = f"{_nm(E, pid)} matou o que rondava a casa de {_nm(E, L['de'])}"
+    elif L['mod'] == 'fera' and porta.serve(E, pid, 'caça', L['esp'], L['ev0']) >= L['n']: txt = f"{_nm(E, pid)} matou o que rondava a casa de {_nm(E, L['de'])}"
     elif L['mod'] == 'doente' and _curou(E, pid, L): txt = f"a febre largou {_nm(E, L['alvo'])}: {_nm(E, pid)} não saiu do pé da cama"
     else: return _sem(E, pid, L, veio=bool(L.get('buscas') or L.get('tentou')))      # quem tentou até o fim não é quem faltou
     estado.aplica(E, 'missao', _fecho(E, pid, L, txt, ok=True)[0], onde=L['onde'], quem=[pid, L['de']], texto=txt); return txt

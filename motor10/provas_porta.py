@@ -241,6 +241,28 @@ def pt3():
         z = [m for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid]; iguais += len(z) > 1 and z[-1]['alvo'] == z[-2]['alvo'] and len({b for e in porta.matos(E, lid) for b in caca.coleta_de(E, e) if b in P.COLHE}) > 1; pqs.append(z[-1]['porque'])
         estado.aplica(E, 'mestre', [['mundo', 'missoes', next(k for k, m in missoes.todas(E).items() if m is z[-1]), 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.garante(E, pid)
     R[f'doze seguidas no mesmo lugar: nenhuma repete a anterior, e saem {len(set(pqs))} porquês'] = iguais == 0 and len(set(pqs)) >= 5
+    # o que se colhe serve a uma missão só: duas do mesmo bem pedem duas colheitas, e a loja não tapa o buraco
+    E, pid = nascido(0, 0); a = next(k for k, m in sorted(missoes.todas(E).items()) if m.get('colhe')); m = missoes.todas(E)[a]; n = m['n']; er, bem = m['ermo'], m['alvo']; quieto(missoes.toma, E, pid, a); estado.aplica(E, 'mestre', [['mundo', 'missoes', 'm0998', 'poe', dict(m, estado='aberta', quem=None)]], texto='a prova: outra igual'); quieto(missoes.toma, E, pid, 'm0998')
+    colhe = lambda: estado.aplica(E, 'coletar', [['lugar', er, f'coleta.{bem}', 'soma', -n], ['pessoa', pid, f'carga.{bem}', 'soma', n]], onde=er, quem=[pid], texto='a prova: colhe'); colhe(); duas = [missoes.confere(E, k, pid)[0] for k in (a, 'm0998')]; quieto(missoes.entrega, E, pid, a)
+    estado.aplica(E, 'mestre', [['pessoa', pid, f'carga.{bem}', 'soma', n]], texto='a prova: o que a loja vendeu'); falta = missoes.confere(E, 'm0998', pid); colhe(); R[f'o que se colhe serve a uma missão só ({falta[1]})'] = duas == [True, True] and not falta[0] and 'colheu 0' in falta[1] and missoes.confere(E, 'm0998', pid)[0]
+    # a fama do quadro de perto tem teto: quem já tem nome recebe a paga, e a tela diz que a fama não veio
+    fs = []
+    for f0 in (P.PERTO_FAMA - 1, P.PERTO_FAMA):
+        E, pid = nascido(0, 0); a = next(k for k, m in sorted(missoes.todas(E).items()) if m.get('colhe')); m = missoes.todas(E)[a]; E['gente'][pid]['fama'] = f0; b0 = E['gente'][pid]['moedas']; quieto(missoes.toma, E, pid, a)
+        estado.aplica(E, 'coletar', [['lugar', m['ermo'], f"coleta.{m['alvo']}", 'soma', -m['n']], ['pessoa', pid, f"carga.{m['alvo']}", 'soma', m['n']]], onde=m['ermo'], quem=[pid], texto='a prova: colhe'); s = diz(missoes.entrega, E, pid, a); fs.append((E['gente'][pid]['fama'], 'fama +1' in s, 'sem fama' in s, E['gente'][pid]['moedas'] - b0 == m['paga']))
+    R[f'a fama do quadro de perto para em {P.PERTO_FAMA}, a paga não, e a tela diz qual das duas veio'] = fs == [(P.PERTO_FAMA, True, False, True), (P.PERTO_FAMA, False, True, True)]
+    # e o mesmo bicho não paga duas missões, nem a missão do quadro e a de quem bateu à porta
+    E, pid = nascido(1, 0); a = next(k for k, m in sorted(missoes.todas(E).items()) if m.get('perto') and m['tipo'] == 'caça' and m['onde'] == E['gente'][pid]['lugar']); m = missoes.todas(E)[a]; er, esp = m['ermo'], m['alvo']; quieto(missoes.toma, E, pid, a)
+    mata = lambda n: estado.aplica(E, 'coletar', [['lugar', er, f'bichos.{esp}', 'soma', -n]], onde=er, quem=[pid], texto='a prova: mata'); conta = lambda k: missoes.confere(E, k, pid)[1]; mata(1)
+    estado.aplica(E, 'mestre', [['mundo', 'missoes', 'm0998', 'poe', dict(m, estado='aberta', quem=None, n=2)]], texto='a prova: outra igual'); quieto(missoes.toma, E, pid, 'm0998'); mata(m['n'] - 1) if m['n'] > 1 else None; x1 = (conta(a), conta('m0998')); quieto(missoes.entrega, E, pid, a); x2 = conta('m0998')
+    mata(2); x3 = conta('m0998'); L = dict(mod='fera', de=m['de'], esp=esp, n=2, ev0=missoes.todas(E)['m0998']['ev0'], onde=m['onde'], er=er, paga=0, id='b1', ate=E['relogio']['dia'] + 5, fase='aberta', porque='a prova', desde=E['relogio']['dia'])
+    estado.aplica(E, 'missao', batida._fecho(E, pid, L, 'a prova: a fera morta', ok=True)[0], onde=m['onde'], quem=[pid], texto='a prova: paga a fera'); x4 = conta('m0998')
+    R[f"o mesmo bicho não se paga duas vezes ({', '.join(x1 + (x2, x3, x4))})"] = x1 == (f"{m['n']} de {m['n']}", f"{m['n'] - 1} de 2") and x2 == '0 de 2' and x3 == '2 de 2' and x4 == '0 de 2' and not estado.valida(E)
+    # a que ele tomou vale pela do quadro uns dias; se não a faz, aparece outra, de outra coisa, e nunca mais de duas tomadas ali
+    E, pid = nascido(1, 0); lid = E['gente'][pid]['lugar']; dali = lambda: [k for k, m in sorted(missoes.todas(E).items()) if m.get('perto') and m['onde'] == lid and m['estado'] in ('aberta', 'tomada')]; passa = lambda n: E['relogio'].update(dia=E['relogio']['dia'] + n)
+    a = dali(); quieto(missoes.toma, E, pid, a[0]); porta.garante(E, pid); b = dali(); passa(P.TOMADA_DIAS); porta.garante(E, pid); c = dali(); novas = [k for k in c if k not in b]
+    for k in novas: quieto(missoes.toma, E, pid, k)
+    passa(P.TOMADA_DIAS); porta.garante(E, pid); R[f'a tomada vale pela do quadro por {P.TOMADA_DIAS} dias; depois vem outra, de outra coisa; e nunca uma terceira'] = b == a and len(novas) == 1 and missoes.todas(E)[novas[0]]['alvo'] != missoes.todas(E)[a[0]]['alvo'] and dali() == c
     # a chegada a outro lugar: o quadro de lá não espera a virada
     import viagem, regiao
     E, pid = nascido(3, 0); lid = E['gente'][pid]['lugar']; perto = porta.a_um_dia(E, lid); longe = next(k for k in E['lugares'] if E['lugares'][k].get('tipo') in M.POVOADOS and k not in perto and porta.matos(E, k)); estado.aplica(E, 'mestre', [['pessoa', pid, 'lugar', 'poe', longe]], texto='a prova: noutro lugar'); antes = len(alcance(E, pid)); porta.chegou(E, pid)
@@ -453,7 +475,9 @@ def pt9():
         for f in S1['L']:
             if f['lado'] == 'B' and fim == 'A': f['estado'] = 'morto'
         X['turno']['lutas'] = []; m0 = X['gente'][L['de']]['moedas']; c0 = X['lugares'][L['onde']]['estoque'].get('comida', 0); b0 = X['gente'][pid]['moedas']; out = batida.da_luta(X, S1, estado.arq_abre(L1['luta'])); TELA.extend(out); v = _memoria(X, L['de'], pid, X['relogio']['dia'] - 1); c1 = (X['lugares'][L['er']]['bichos'].get(L['esp'], 0) if L.get('esp') else X['lugares'][L['est']]['bando'])
-        if fim == 'A': R['ganha: a paga chega, o que veio sai da contagem, e quem pediu lembra'] = batida._L(X, pid) is None and X['gente'][pid]['moedas'] == b0 + L['paga'] and c1 == conta0 - L['n'] and v >= 3
+        if fim == 'A':
+            R['ganha: a paga chega, o que veio sai da contagem, e quem pediu lembra'] = batida._L(X, pid) is None and X['gente'][pid]['moedas'] == b0 + L['paga'] and c1 == conta0 - L['n'] and v >= 3
+            if L.get('esp'): R['ganha: o bicho da noite não paga também a missão do quadro'] = missoes._abates(X, pid, L['esp'], 0) == L['n'] and porta.serve(X, pid, 'caça', L['esp'], 0) == 0
         else: R['perdida: a casa paga, e a história fecha'] = batida._L(X, pid) is None and (X['lugares'][L['onde']]['estoque'].get('comida', 0) < c0 or X['gente'][L['de']]['moedas'] < m0) and c1 == conta0
         R[f"{'ganha' if fim == 'A' else 'perdida'}: a prata é a mesma, e o estado é inteiro"] = prata(X) == p0 and not estado.valida(X)
     for _ in range(40):                                     # e a luta de verdade, até o fim
