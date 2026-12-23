@@ -592,7 +592,7 @@ def sobre_visto(p):
     s = p.get('sobre') or ''; pap = p.get('papel')
     if not pap or not _dela(p): return s
     s = re.sub(rf"^(o )?{re.escape(pap)}\b", lambda m: ('a ' if m[1] else '') + R.PAPEL_ELA.get(pap, pap), s)
-    return re.sub(r'^o mestre\b', 'a mestra', re.sub(r'^o mais velho\b', 'a mais velha', re.sub(r'\b(veteran|novat|sozinh)o\b', r'\1a', s)))
+    return re.sub(r'^o mestre\b', 'a mestra', re.sub(r'^o mais velho\b', 'a mais velha', re.sub(r'\b(veteran|novat|sozinh|herdeir)o\b', r'\1a', s)))
 
 
 def oficio_visto(p):

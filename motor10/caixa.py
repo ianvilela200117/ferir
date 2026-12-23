@@ -72,6 +72,13 @@ def dita(E, xid):
     return next((r['cod'] for x, r in _por_cumprir(E) if x == xid and r['cod'] in E['mundo']['caixa'][xid]['opcoes']), '')
 
 
+def do_morto(E):
+    """(a equipe, a estrada) a cadeira mudou de dono (cria.py): o que se pedia a quem morreu sai da caixa, sem efeito nenhum. O desafio a Marta esperava a estranha que nasceu depois, apostando a lança da morta, e o sim caía no corpo"""
+    ab = abertos(E); t = E['turno']; fora = {k for k, _ in ab}
+    if ab: estado.aplica(E, 'caixa', [['mundo', 'caixa', k, 'fim', 'poe', x['padrao']] for k, x in ab], texto=f"o que se pedia a quem morreu sai da caixa: {', '.join(sorted(fora))}")
+    t['perguntas'] = [q for q in t['perguntas'] if q.get('caixa') not in fora]
+
+
 def vence(E, xid, forcado=False):
     """o prazo venceu (ou a caixa encheu): vale o que o jogador já tinha respondido (dita), e sem isso o padrão. Se a opção não cabe mais (faltou a prata, a coisa), vale só o custo do padrão na opinião."""
     x = E['mundo']['caixa'][xid]; letra = dita(E, xid)
@@ -129,7 +136,7 @@ def manda(E):
 
 
 def recusa_fecha(E):
-    if not tem(E) or not estado.eu(E): return []
+    if not tem(E) or not estado.eu(E) or E['gente'][estado.eu(E)]['estado'] != 'vivo': return []      # (a equipe, a estrada) o pedido feito a quem morreu não vira pergunta: o prazo o leva
     return _por_vencer(E) + [f"o jogador respondeu o pedido {x} ({r['cod']}: {r['opcao']}) e falta cumprir: `caixa.py responde {x} {r['cod']}` (se a opção não cabe mais, abra a pergunta de novo: `caixa.py pergunta {x}`)" for x, r in _por_cumprir(E) if r['cod'] != 'livre']
 
 

@@ -9,7 +9,7 @@ os bichos do ermo). A prata dos salteadores é o estoque da estrada (o pedágio 
   python3 viagem.py ir DESTINO [com=ID,ID]       sai pela estrada até o lugar vizinho (o id ou o nome dele) e anda até chegar ou até algo aparecer
   python3 viagem.py pagar                        paga o pedágio aos salteadores e segue
   python3 viagem.py atacar [inicio=perto|longe]  ataca o que apareceu: monta a luta (a do ato.py luta) e mostra o quadro
-  python3 viagem.py fugir [quebra]               foge (Agilidade de quem comanda, contra o bando): passando, volta ao lugar de onde saiu; falhando, luta surpreendido
+  python3 viagem.py fugir [quebra]               foge (Agilidade de quem comanda, contra o bando): passando, volta ao lugar de onde saiu, pelos blocos que andou; falhando, luta surpreendido
                                                  (quem jurou o Corpo de Pedra, quem comanda ou quem vai junto: o comando para e pergunta; `fugir quebra` é o "quebro")
   python3 viagem.py luta ["Nome: ordem"]...      roda a luta aberta; no fim, as contas (quem morreu sai da conta; o despojo; a prata do bando)
   python3 viagem.py segue                        segue o caminho                · python3 viagem.py volta    dá meia-volta (anda de volta o que já andou)
@@ -185,7 +185,8 @@ def _le(E, pid):
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
                 f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
     import bichos
-    return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir`."
+    return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir` "
+            f"(a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)}).")      # (a equipe, a estrada) a conta que o bando já mostrava
 
 
 def pagar(E, pid):
@@ -213,8 +214,11 @@ def fugir(E, pid, quebra=False):
     __import__('improviso').fugiu(E, pid)                   # (a equipe, céu) o improviso que entrou no número some
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
+        falta = v['feitos']                                 # (a equipe, a estrada) a volta leva os blocos que a ida levou, como a meia-volta e a fuga do bicho: fugir punha a pessoa na vila na mesma hora
+        while falta > 0 and _p(E, pid)['estado'] == 'vivo': falta -= max(1, ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} volta correndo {estado.em(E, v['estrada'])}", com=[c for c in todos[1:] if E['gente'].get(c, {}).get('estado') == 'vivo'], uso='estrada')[0])
+        if _p(E, pid)['estado'] != 'vivo': return f"Fugiu (Agilidade {t} contra {contra}), e {p['nome']} morreu na estrada, na volta.{jura_txt}"
         _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
-        return f"Fugiu (Agilidade {t} contra {contra}" + (f", com o pé que cresceu +{pe[1]}" if pe else '') + f"): voltou para {E['lugares'][v['sai']]['nome']}." + jura_txt
+        return f"Fugiu (Agilidade {t} contra {contra}" + (f", com o pé que cresceu +{pe[1]}" if pe else '') + f"): voltou para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(v['feitos'], 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if v['feitos'] else '') + '.' + jura_txt
     if jura_ef: estado.aplica(E, 'jura', jura_ef, onde=estado.onde(E, pid), quem=todos, texto=f"{' e '.join(quebraram)} quebra{'m' if len(quebraram) > 1 else ''} {dons.nome_jura('corpo_pedra')}: tentou fugir na estrada")
     return f"A fuga falhou (Agilidade {t} contra {contra}): o que estava à frente pega vocês desprevenidos.{jura_txt}\n" + _luta_abre(E, pid, 'perto', None if _nao_surpreende(E, pid) else 'A')
 
