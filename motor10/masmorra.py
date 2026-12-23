@@ -1045,6 +1045,7 @@ def _escolhe_arm(E, pid, d, n, onde_ok=None):
     if n is None:
         if len(ach) > 1: sys.exit('diga qual: ' + ' · '.join(f"{k}) {_arm_nome(a)} {_arm_onde(E, sid, a)}" for k, _, a in ach))
         return sid, ach[0][1], ach[0][2]
+    if not str(n).isdigit(): sys.exit(f'"{n}" não é o número de uma armadilha daqui (' + ' · '.join(f"{k}) {_arm_nome(a)} {_arm_onde(E, sid, a)}" for k, _, a in ach) + '). Primeiro a armadilha, pelo número; depois, `masmorra.py ir SALA`. Nada mudou.')      # (a equipe, sombra) quem escreve a sala lê a frase, em vez de quebrar
     x = next((x for x in ach if x[0] == int(n)), None) or sys.exit('não há essa armadilha: ' + ' · '.join(f"{k}) {_arm_nome(a)} {_arm_onde(E, sid, a)}" for k, _, a in ach))
     return sid, x[1], x[2]
 
@@ -1134,7 +1135,7 @@ def atacar(E, pid, inicio=None, passagem=False, quebra=False):
     onde = enc.get('onde', enc['sala'])
     if passagem:
         ant = d.get('anterior')
-        if not (ant in E['lugares'] and E['lugares'][ant].get('largura')): sys.exit('não há passagem estreita atrás do grupo para esperar neles')
+        if not (ant in E['lugares'] and E['lugares'][ant].get('largura')): sys.exit('não há passagem estreita atrás do grupo onde esperar por eles')
         onde = ant; ini = 'perto'
         jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py atacar passagem quebra')      # (a conferência do Dia 59) recuar à boca é recuar
         if jura_ef: _marca(E, pid, d, f"o grupo recua à boca {_de(E, ant)}", mais=jura_ef)      # a jura quebra no recuo, antes de a luta montar quem luta (o ganho já não vale nela)
@@ -1452,7 +1453,7 @@ def pegar(E, pid, o_que='tudo', quem=None):
     if o_que == 'prata': est = {b: v for b, v in est.items() if b == 'prata'}; its = []
     elif o_que not in ('tudo', None):
         its = [it for it in its if it['id'] == o_que]; est = {}
-        if not its: sys.exit(f'não há a peça "{o_que}" aqui para pegar' + (f" (há: {', '.join(it['id'] + ' ' + it['nome'] for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it))})"))
+        if not its: sys.exit(f'não há a peça "{o_que}" aqui para pegar' + (f" (há: {', '.join(it['id'] + ' ' + it['nome'] for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it))})").replace(' (há: )', ''))
     if not est and not its: sys.exit(f"não há o que pegar {_em(E, sid)}")
     est, its = __import__('sombra').punhado(E, pid, d, est, its)      # (a equipe, sombra) escondido, sai um punhado por gesto (ou uma peça), e não a sala inteira
     ef = []; partes = {c: {} for c in g}; vez = 0
@@ -1646,7 +1647,7 @@ def _agora(E, pid):
     base = (f"{_em(E, d['sala'])} ({_largura_diz(_sala(E, d['sala']))}), {_de(E, d['masmorra'])}, desde o Dia {d.get('dia')}; {caca._bl(d.get('blocos', 0))} lá dentro; "
             f"{_lances(d.get('lances', 0))} andados: {_s(K.LANCES_BLOCO - d.get('lances', 0), 'falta', 'faltam')} {K.LANCES_BLOCO - d.get('lances', 0)} para o bloco fechar")
     f = d.get('fase')
-    if f == 'encontro': return base + '; HÁ GENTE À FRENTE: ' + __import__('sombra').saida_do_encontro(d)      # (a equipe, sombra) visto, não se espera
+    if f == 'encontro': return base + '; HÁ GENTE À FRENTE: ' + __import__('sombra').saida_do_encontro(E, pid, d)      # (a equipe, sombra) visto, não se espera
     if f == 'luta': return base + f"; EM LUTA: `masmorra.py luta \"{p['nome']}: atacar\"`"
     if f == 'armadilha': return base + '; PARADO diante de armadilha achada: `desarmar`, `contornar` ou `disparar`'
     return base

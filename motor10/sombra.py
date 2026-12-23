@@ -80,12 +80,14 @@ def ha_gente(E, pid, d):
     """a recusa de quem pede outra coisa com gente à frente: só o que o grupo sabe (no escuro ele ouviu, e não contou), e o que dá para fazer dali"""
     MS = _MS(); enc = d['encontro']
     quem = 'no escuro, e não se sabe quantos' if as_cegas(E, pid, d) else MS._diz_bando(enc['n'], enc.get('chefe') and {'qual': enc['chefe']}, enc.get('dragao') and {'nome': enc['dragao']})
-    return f"há gente à frente ({quem}): {saida_do_encontro(d)}"
+    return f"há gente à frente ({quem}): {saida_do_encontro(E, pid, d)}"
 
 
-def saida_do_encontro(d):
-    """o que dá para fazer com gente à frente: visto, a luta ou o recuo; sem ser visto, também a espera e o gesto escondido"""
-    return '`masmorra.py atacar`' + (' ou `recuar`' if (d.get('encontro') or {}).get('viu') != 'grupo' else ', `esperar` ou `recuar`' + (', ou um gesto escondido (`abrir`, `procurar`, `desarmar`, `pegar`, `contornar SALA`)' if escondido(d) else ''))
+def saida_do_encontro(E, pid, d):
+    """o que dá para fazer com gente à frente: visto, a luta ou o recuo; sem ser visto, também a espera e o gesto escondido (às cegas, ou sem outra porta, só os que valem ali)"""
+    if (d.get('encontro') or {}).get('viu') != 'grupo': return '`masmorra.py atacar` ou `recuar`'
+    g = (([] if as_cegas(E, pid, d) else ['`abrir`', '`procurar`', '`desarmar`', '`pegar`']) + (['`contornar SALA`'] if saidas(E, d) else [])) if escondido(d) else []
+    return '`masmorra.py atacar`, `esperar` ou `recuar`' + (f", ou um gesto escondido ({', '.join(g)})" if g else '')
 
 
 def a_vista(E, pid, d):
@@ -111,7 +113,7 @@ def as_cegas(E, pid, d):
 def fases(E, pid, de=('anda',)):
     """as fases em que o ato vale para esta descida: as dele, e o encontro, se o grupo está escondido (e vê: às cegas, a mão não acha nada, e a recusa não conta o que há ali)"""
     MS = _MS(); p = E['gente'].get(pid); d = MS.descida(p) if isinstance(p, dict) and not MS.vai_com(p) else None
-    if d and escondido(d) and as_cegas(E, pid, d): sys.exit('no escuro, com gente por perto, a mão não acha nada: só dá para passar ao largo (`masmorra.py contornar SALA`), `esperar`, `recuar` ou `atacar`')
+    if d and escondido(d) and as_cegas(E, pid, d): sys.exit('no escuro, com gente por perto, a mão não acha nada: só dá para ' + ('passar ao largo (`masmorra.py contornar SALA`), ' if saidas(E, d) else '') + '`esperar`, `recuar` ou `atacar`')
     return tuple(de) + (('encontro',) if d and escondido(d) else ())
 
 

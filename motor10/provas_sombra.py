@@ -11,6 +11,7 @@ SO7 SEM PRATA: com 0 de prata, em toda hora do dia há um caminho, e de dia o ho
 SO8 A RENDA DO LADINO, em 28 dias: na faixa da diária do ofício do mesmo grau (tabelas_mundo.SALARIO × a jornada).
 SO9 QUEM NÃO USA NÃO SENTE: a luta sem boca não chama a sombra; o save sem as marcas não ganha linha nem erro; a vila de teste recusa com a frase.
 SO10 OS TEXTOS: todo comando que os textos dizem existe, e não há travessão no texto do jogo.
+SO11 O MACACO: atos ao acaso, na masmorra e na vila: cada um acontece ou recusa com uma frase; nada quebra, a prata fecha e o save fica inteiro depois de cada um.
 Uso: python3 provas_sombra.py [N]      (N: quantas rolagens e vidas; sem ele, 120)
 """
 import contextlib, copy, io, json, os, random, re, sys
@@ -168,6 +169,8 @@ def so2(n):
         atos = {'abrir guardado': (MS.abrir, 'guardado'), 'abrir a sala seguinte': (MS.abrir, 'cripta_5'), 'procurar': (MS.procurar,), 'pegar': (MS.pegar,), 'desarmar': (MS.desarmar,), 'ir adiante': (MS.ir, 'cripta_5'), 'descansar': (MS.descansar, 1), 'sair': (MS.sair,), 'escutar': (MS.escutar, 'cripta_5'), 'voltar': (MS.voltar,)}
         for k, (f, *a) in atos.items(): rz = recusa(f, E, 'eu', *a) or ''; R[f'no escuro, {k}: a recusa não conta o que há ("{rz[:60]}")'] = bool(rz) and not conta.search(rz) and json.dumps(E, sort_keys=True, default=str) == antes
         t = '\n'.join(MS.le_encontro(E, 'eu') + MS.mesa(E) + MS.ver(E, 'eu')); R['nem a tela do encontro, nem a mesa, nem o `ver` (a prata, os bichos)'] = not re.search(r'esquelet|de prata|o que pegar|\b(3|três)\b', t.replace('cripta_3', ''), re.I)
+        E['lugares']['cripta_3']['vizinhos'] = ['cripta_2']; rz = (recusa(MS.procurar, E, 'eu') or '') + ' '.join(MS.ver(E, 'eu')); R['às cegas e sem outra porta, a tela não oferece o gesto que não há'] = not re.search('contornar|`abrir|`pegar|SEM SER VISTO', rz) and '`esperar`' in rz
+        E = cena(luz=False)
         R['o Mestre lê quantos são'] = 'esqueleto' in ' '.join(MS.so_mestre(E))
         E = cena(luz=True); rz = recusa(MS.descansar, E, 'eu', 1) or ''; R['com luz, a recusa diz o que ele vê, e o que dá para fazer dali'] = '3 esqueletos' in rz and 'contornar SALA' in rz
         with dado(1): E = cena(luz=True, escondido=False)
@@ -251,6 +254,13 @@ def so3(n):
     return _fim('SO3 O GESTO ESCONDIDO', R)
 
 
+def _o_que(E, pid, d, lim):
+    """o que o robô pega escondido: o punhado da prata e dos bens, ou a peça de mais categoria cuja chance (a que a mesa diz) é de `lim` para cima; None quando nada vale o risco"""
+    if any(q >= 1 for q in estado.livre(E, d['sala']).values()): return 'tudo'
+    its = [it for it in E['itens']['itens'].values() if it.get('onde') == d['sala'] and not it.get('dono') and not estado.de_morto(it) and sombra.chance(E, pid, d, [pid], it)[1] >= lim]
+    return max(its, key=lambda it: it.get('cat') or 0)['id'] if its else None
+
+
 def ronda(E, pid, mid, lim=.85, blocos=6, conta=None):
     """A RONDA DO LADINO SÓ, pelo masmorra.py de verdade: entra escondido, abre e pega o que dá enquanto a chance do gesto é de `lim` para cima, passa ao largo, e volta quando a sala pesa, quando
     alguém o vê e ele escapa, ou quando o dia lá dentro acaba. Na luta, recua sempre: ele não veio lutar"""
@@ -269,7 +279,7 @@ def ronda(E, pid, mid, lim=.85, blocos=6, conta=None):
                 if not sombra.escondido(d): C['visto'] += 1; larga.add(sid); quieto(MS.recuar if d.get('anterior') else MS.atacar, E, pid); continue
                 c = sombra.chance(E, pid, d, [pid])[1] if not sombra.as_cegas(E, pid, d) else 0
                 if c >= lim and fecha: tenta[sid] = tenta.get(sid, 0) + 1; C['gestos'] += 1; quieto(MS.abrir, E, pid, 'guardado', como); continue
-                if c >= lim and tesouro(sid) and not (isinstance(gd, dict) and not gd.get('aberto')): C['gestos'] += 1; quieto(MS.pegar, E, pid); continue
+                if c >= lim and tesouro(sid) and not (isinstance(gd, dict) and not gd.get('aberto')) and (o := _o_que(E, pid, d, lim)): C['gestos'] += 1; quieto(MS.pegar, E, pid, o); continue
                 vs = [v for v in livre(sid) if v != d.get('anterior')]
                 if c >= lim and vs: C['largo'] += 1; quieto(MS.contornar, E, pid, vs[0]); continue
                 larga.add(sid); quieto(MS.recuar, E, pid); continue
@@ -485,6 +495,68 @@ def so10(n):
     nao = lambda *a, **op: 'não entendi' in (recusa(sombra.palavras, 'masmorra', list(a), op) or '')
     R['a palavra torta recusa (e `escondida` vale)'] = nao('ir', 'x', 'escondda') and nao('sair', blocos='9') and nao('procurar', '-3') and nao('atacar', 'colado') and nao('esperar', '2') and sombra.palavras('masmorra', ['ir', 'x', 'Escondida'], {}) == ['ir', 'x', 'escondido'] and sombra.palavras('masmorra', ['descer', 'cripta'], {'com': 'a', 'luz': 'tocha', 'quem': 'eu'}) == ['descer', 'cripta'] and sombra.palavras('masmorra', ['luta', 'Maro: atacar', 'x'], {}) == ['luta', 'Maro: atacar', 'x']
     return _fim('SO10 OS TEXTOS', R)
+
+
+def _na_cripta(E, R):
+    """um ato ao acaso para quem está na descida (nome, função, argumentos), com o que presta e com o que não presta"""
+    d = desc(E); sid = d['sala']; viz = MS._viz(E, sid) or [sid]; x = R.choice(viz); q = R.choice([None, None] + MS._grupo(E, 'eu', d)); n = E['gente']['eu']['nome']
+    if d['fase'] == 'luta': return 'luta', MS.luta_roda, (R.choice(([], ['grupo: segurar'], ['grupo: atacar'], [f'{n}: atacar'], [f'{n}: recuar'], ['grupo: recuar', f'{n}: recuar'], [f'{n}: segurar'])),)
+    its = [i for i, it in E['itens']['itens'].items() if it.get('onde') == sid and not it.get('dono')] or ['i9']
+    return R.choice([('ir', MS.ir, (x,)), ('ir escondido', MS.ir, (x, True)), ('ir escondido', MS.ir, (x, True)), ('ir escondido', MS.ir, (x, True)), ('abrir guardado', MS.abrir, ('guardado', R.choice((None, 'gazua', 'grampo', 'chave', 'força')), q)),
+                     ('abrir', MS.abrir, (x, R.choice((None, 'gazua', 'grampo', 'chave', 'força')), q)), ('procurar', MS.procurar, (q,)), ('pegar', MS.pegar, (R.choice(['tudo', 'prata', 'nada disso'] + its), q)), ('pegar', MS.pegar, ()),
+                     ('desarmar', MS.desarmar, (R.choice((None, 1, '2', x)), q)), ('contornar', MS.contornar, (R.choice((None, x, x, 1)),)), ('contornar', MS.contornar, (x,)), ('disparar', MS.disparar, (R.choice((None, 1, x)),)), ('escutar', MS.escutar, (x,)),
+                     ('esperar', MS.esperar, ()), ('recuar', MS.recuar, ()), ('voltar', MS.voltar, ()), ('atacar', MS.atacar, (R.choice((None, 'perto', 'colado', 'longe')), R.random() < .5)), ('punhado', MS.punhado, ()), ('luz', MS.luz, (R.choice(('tocha', 'nada')),))])
+
+
+def _na_vila(E, R):
+    """um ato ao acaso para quem está na rua: a mão na bolsa, a escolha diante da guarda, os três caminhos de quem não tem prata, e o tempo"""
+    import unica
+    pid = estado.eu(E); aqui = [k for k, p in E['gente'].items() if p.get('lugar') == E['gente'][pid].get('lugar') and k != pid] or ['x']
+    return R.choice([('furtar', sombra.furta, (R.choice(aqui),))] * 4 + [('furtar', sombra.furta, ()), ('furtar ver', sombra.furta, (R.choice(aqui), True)), ('furtar torto', sombra.furta, ('ninguém daqui',)), ('multa', sombra.multa, ()), ('cepo', sombra.cepo, ()),
+                     ('recado', sombra.recado, ()), ('olheiro', sombra.olheiro, ()), ('achado', sombra.achado, ()), ('devolve', sombra.devolve, ()), ('solta', sombra.solta, (R.choice(('', 'correu pela feira')),)), ('esperar', ato.esperar, (1,)), ('casaco', unica.usa, ('casaco_vazio',))])
+
+
+def _macaco(E, pid, sorteia, R, passos, C, ruins, para):
+    """`passos` atos ao acaso; o que quebra, o que recusa calado, a prata que não fecha e o save que não fica inteiro vão para `ruins`"""
+    hist = []
+    for _ in range(passos):
+        if para(E): return
+        nome, f, a = sorteia(E, R); hist = hist[-3:] + [f"{nome} {' '.join(str(x) for x in a)}".strip()]; p0 = prata(E); k = {'larga': 'prata'} if nome == 'casaco' else {}
+        try: quieto(f, E, pid, *a, **k); C['fez'] += 1
+        except SystemExit as x:
+            C['recusou'] += 1
+            if len(str(x)) < 12: ruins.append(f'recusa sem frase em {hist}')
+        except Exception as x: ruins.append(f'{type(x).__name__}: {x} em {hist}'); return
+        if estado.valida(E): ruins.append(f'{estado.valida(E)[0]} em {hist}')
+        if prata(E) != p0: ruins.append(f'a prata foi de {p0} a {prata(E)} em {hist}')
+        try: quieto(sombra.mesa, E); quieto(sombra.so_mestre, E); quieto(gente.mesa, E); quieto(MS.ver, E, pid)
+        except SystemExit: pass
+        except Exception as x: ruins.append(f'a mesa quebrou: {type(x).__name__}: {x} depois de {hist}'); return
+
+
+def so11(n):
+    R = {}; A = dict(fez=0, recusou=0); B = dict(fez=0, recusou=0); r1, r2 = [], []; k = max(6, n // 6)
+    with PMA.pasta():
+        for s in range(k):                                  # a cripta: dois de cada três com a mão de um mestre da manha, sozinho; o outro, com o grupo
+            G = random.Random(4000 + s); E = PMA.vila(1 + s); p = E['gente']['eu']; com = ['tome', 'rute'] if s % 3 == 2 else []
+            if not com: p['atributos']['Agilidade'] = 90; p['maestria']['manha'] = 6
+            quieto(MS.descer, E, 'eu', 'cripta', com=com, ordem=com + ['eu'], luz='nada' if s % 5 == 4 else 'tocha', quem_luz=None if s % 5 == 4 else 'eu')
+            _macaco(E, 'eu', _na_cripta, G, 45, A, r1, lambda E: E['gente']['eu']['estado'] != 'vivo' or not desc(E))
+    with mundo_parado():
+        for s in range(k):                                  # a vila: a mão certa, a mão ruim, com prata e sem prata
+            G = random.Random(5000 + s); E, pid = mundo(('capital', 'cidade')[s % 2], *((90, 6), (60, 2))[s % 3 == 0], moedas=(0, 10, 300)[s % 3])
+            def acorda(E, pid=pid): descansa(E, pid) if E['gente'][pid]['estado'] == 'vivo' else None; return E['gente'][pid]['estado'] != 'vivo'
+            _macaco(E, pid, _na_vila, G, 30, B, r2, acorda)
+    R[f'na cripta, {A["fez"]} atos e {A["recusou"]} recusas com frase, e nada quebra'] = not r1 and A['fez'] > 4 * k
+    R[f'na vila, {B["fez"]} atos e {B["recusou"]} recusas com frase, e nada quebra'] = not r2 and B['fez'] > 4 * k
+    # a sala no lugar do número da armadilha (o macaco achou: quebrava)
+    E = PMA.vila(1); E['lugares']['cripta_2'].update(bichos={}); fala = []
+    with PMA.pasta(), dado(19):
+        quieto(MS.descer, E, 'eu', 'cripta', com=(), ordem=['eu'], luz='tocha', quem_luz='eu')
+        for x in E['lugares']['cripta_2'].get('armadilhas') or []: x['estado'] = 'achada'
+        quieto(MS.ir, E, 'eu', 'cripta_2'); fala = [recusa(f, E, 'eu', 'cripta_3') or '' for f in (MS.contornar, MS.desarmar, MS.disparar)] if desc(E)['fase'] == 'armadilha' else []
+    R['diante da armadilha, o nome da sala não é o número: recusa com a frase'] = len(fala) == 3 and all('Primeiro a armadilha' in x and 'Nada mudou' in x for x in fala)
+    return _fim('SO11 O MACACO', R, ' · '.join((r1 + r2)[:3]))
 
 
 def provas(n=120, so=()):
