@@ -257,6 +257,12 @@ def _curta(E, eu, k):
     return f"{q['nome']} [`{k}`], nível {q['nivel']}, {sabe(q)}, " + ('não vai: odeia você' if dia is None else f'{dia} por dia')
 
 
+def _papel_diz(q, sem=None):
+    """o papel como se diz de quem o tem: a mineira, a lenhadora (tabelas_regiao.PAPEL_ELA, pelo nome: gente._dela). Saía "Inês, mineiro"."""
+    import gente, tabelas_regiao as R
+    pap = q.get('papel') or sem; return R.PAPEL_ELA.get(pap, pap) if gente._dela(q) else pap
+
+
 def _linhas(E, eu, teto=None):
     """as linhas do contrato: com `teto` (a MESA), uma linha só com os primeiros; sem ele (`contrato.py ver`), uma por pessoa"""
     L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])})" for k in _a_soldo(E, eu)]
@@ -267,7 +273,7 @@ def _linhas(E, eu, teto=None):
         L += [_linha(E, eu, k) for k in ks]
     if not any(_mao(E['gente'][k], 'coleta') >= C.COLETOR_MAO for k in [eu] + ks + _a_soldo(E, eu)):      # ninguém aqui tira a Rara: a mesa diz onde mora o mais perto
         m = coletor_mais_perto(E, eu)
-        if m: L.append(f"Quem tira a Rara, aqui não há: o mais perto é {E['gente'][m[2]]['nome']} [`{m[2]}`], {E['gente'][m[2]].get('papel', 'gente da terra')}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({_dias(m[0])} de estrada).")
+        if m: L.append(f"Quem tira a Rara, aqui não há: o mais perto é {E['gente'][m[2]]['nome']} [`{m[2]}`], {_papel_diz(E['gente'][m[2]], 'gente da terra')}, {estado.em(E, E['gente'][m[2]]['lugar'])} ({_dias(m[0])} de estrada).")
     return L
 
 
@@ -314,7 +320,7 @@ def efeitos_coletores(E):
             if _mao(q, 'coleta') >= C.COLETOR_MAO: continue
             bl = talento.pede(q, 'coleta', K.COLETA_BLOCOS, C.COLETOR_MAO) or K.COLETA_BLOCOS[C.COLETOR_MAO]
             out.append(([['pessoa', k, 'maestria.coleta', 'poe', C.COLETOR_MAO], ['pessoa', k, 'treino.coleta', 'poe', max(bl, (q.get('treino') or {}).get('coleta', 0))]],
-                        f"{q['nome']}, {papel if q.get('papel') == papel else q.get('papel')} {estado.de(E, q['lugar'])}, tem mão de Treinado em coleta: tira a matéria Rara"))
+                        f"{q['nome']}, {_papel_diz(q)} {estado.de(E, q['lugar'])}, tem mão de Treinado em coleta: tira a matéria Rara"))
     return out
 
 

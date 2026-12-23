@@ -104,6 +104,9 @@ def mana_vista(p):
 def diz_mana(p): a, b = mana_vista(p); return f"{a} de {b}"
 
 
+VOTO_REGRA = dict(lâmina='não pôr em uso arma de corte nem de ponta', pobreza=f'não guardar mais de {W.VOTO_POBREZA} de prata na virada (o resto vai ao santuário)', socorro='não recusar cura pedida')      # o que cada voto proíbe (o comando do voto, o nascimento e a MESA dizem o mesmo)
+
+
 def voto_vale(p): v = p.get('voto'); return isinstance(v, dict) and v.get('quebrado') is None
 def laco_vale(E, p): l = p.get('laco'); return isinstance(l, dict) and l.get('ermo') in E['lugares']
 
@@ -316,8 +319,7 @@ def voto(E, pid, qual):
     if qual == 'lâmina' and any(a and T.FAMILIAS[a['familia']]['golpe'] in W.VOTO_LAMINA for a in (arma, arma2)): sys.exit('o voto da lâmina pede as mãos sem fio nem ponta: guarde a arma antes (`ato.py tirar ITEM`)')
     da = 'do' if qual == 'socorro' else 'da'
     _rito(E, pid, [['pessoa', pid, 'tradicao', 'poe', 'fé'], ['pessoa', pid, 'voto', 'poe', dict(qual=qual, santuario=lid, dia=E['relogio']['dia'])]], f"{p['nome']} faz o voto {da} {qual}")
-    regra = dict(lâmina='não pôr em uso arma de corte nem de ponta', pobreza=f'não guardar mais de {W.VOTO_POBREZA} de prata na virada (o resto vai ao santuário)', socorro='não recusar cura pedida')[qual]
-    return f"{p['nome']} faz o voto {da} {qual} {estado.em(E, lid)}: {regra}. Quebrar o voto apaga a Mana e deixa uma marca."
+    return f"{p['nome']} faz o voto {da} {qual} {estado.em(E, lid)}: {VOTO_REGRA[qual]}. Quebrar o voto apaga a Mana e deixa uma marca."
 
 
 def laco(E, pid, ermo):
@@ -820,11 +822,36 @@ def diz(E, pid, mestre=False):
     return f"{p['nome']}: " + ' · '.join(partes)
 
 
+def compromisso_diz(E, pid):
+    """O QUE A TRADIÇÃO COBRA DE QUEM A SEGUE, dito a ele (a revisão da etapa do Dia 310: o voto, o laço e a dívida passaram a vir do berço, e nada dizia o que proíbem; pôr em uso uma
+    adaga quebrava o voto da lâmina sem aviso). Uma linha por compromisso: qual é, o que o quebra ou o que custa, e, no voto da lâmina, as peças DELE que o quebram se postas em uso.
+    O nascimento (cria.nasce) e o "Você" da MESA leem daqui. [] para quem não tem nenhum"""
+    p = E['gente'][pid]; L = []; v = p.get('voto')
+    if voto_vale(p):
+        q = v['qual']; s = f"O VOTO {'do' if q == 'socorro' else 'da'} {q}" + (f" (feito {estado.em(E, v['santuario'])})" if v.get('santuario') in E['lugares'] else '') + f": {VOTO_REGRA.get(q, q)}."
+        if q == 'pobreza': s += f" Não se quebra: na virada do dia, o que passar de {W.VOTO_POBREZA} vai sozinho ao caixa do santuário (hoje você tem {p.get('moedas', 0)})."
+        else: s += ' QUEBRAR o voto apaga a Mana, tira a magia da fé e deixa uma marca (o Voto Quebrado), que só sai com a penitência de um clérigo Mestre.'
+        if q == 'lâmina':
+            ruins = [f"{i} {it['nome']}" for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('tipo') == 'arma' and T.FAMILIAS.get(it.get('familia'), {}).get('golpe') in W.VOTO_LAMINA]
+            s += (f" PÔR EM USO quebra na hora, sem volta (`ato.py vestir`): {' · '.join(ruins)}." if ruins else f" Das suas peças de hoje, nenhuma o quebra; quebra a arma de corte ou de ponta ({', '.join(k for k, f in T.FAMILIAS.items() if f['golpe'] in W.VOTO_LAMINA)}): guardar pode, pôr em uso não.")
+        if q == 'socorro': s += ' Quem julga a recusa é o Mestre.'
+        L.append(s)
+    if p.get('tradicao') == 'verde' and laco_vale(E, p):
+        e = p['laco']['ermo']; f = sorted(W.FARTURA, reverse=True)
+        L.append(f"O LAÇO com {E['lugares'][e]['nome']} (fartura {fartura(E, e):.0%}): a força do verde segue a fartura desse ermo. " + '; '.join(f"abaixo de {lim:.0%}, {v_} na Conjuração" for lim, v_ in f).replace('-', '−')
+                 + '. Quem caça e colhe lá até o fim enfraquece o próprio druida.')
+    if p.get('tradicao') == 'pacto':
+        lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
+        L.append(f"A DÍVIDA do pacto: deve {p.get('divida') or 0}. Sobe com o feitiço forte do pacto e com a praga; acima de {lim} (a Vontade ÷ {W.DIVIDA_LIMITE}) vira maldição nele mesmo (a Conta). "
+                 f"Paga-se num rito de 1 bloco (`magia_mundo.py divida N pv|osso|erva`). A Mana volta sozinha só até a metade: o resto se paga (`magia_mundo.py paga N pv|divida`).")
+    return L
+
+
 def voce(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo': return []
     x = diz(E, pid)
-    return ([f"Magia: {x.split(': ', 1)[1]}"] if x else []) + __import__('unica_gente').voce(E)      # (a etapa 310, a parte 10) o que ele deve, o que leva pronto, o que vê
+    return ([f"Magia: {x.split(': ', 1)[1]}"] if x else []) + compromisso_diz(E, pid) + __import__('unica_gente').voce(E)      # (a etapa 310, a parte 10) o que ele deve, o que leva pronto, o que vê
 
 
 def mesa(E):

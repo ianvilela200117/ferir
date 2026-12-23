@@ -12,7 +12,7 @@ A prata não nasce: a de quem chega sai do estoque do lugar. Quem sabe o quê sa
 
   python3 mare.py ver              quanta gente viva sabe truque e magia de luta, por lugar (não grava nada)
 """
-import copy, sys
+import copy, re, sys
 import tabelas as T
 import tabelas_mundo as M
 import tabelas_magia as TM
@@ -267,7 +267,8 @@ def efeitos_entrada_magia(E):
     def ap(ef, texto, onde=None, quem=(), tipo='gera'):
         if ef and estado.aplica(F, tipo, copy.deepcopy(ef), onde=onde, quem=list(quem), texto=texto) is not None: out.append((tipo, ef, texto))
     ap([['mundo', 'oculto', W.MARCO_MARE, 'poe', dia]], 'a Noite da Maré: a Mana subiu nas pedras (o mundo mágico entra neste save)', tipo='entrada')
-    velhos = [pid for pid, _ in _vivos(F)]; novos = gente_nova(F, ap); novos += magos_na_estrada(F, ap)
+    seg = lambda ef, texto, onde=None, quem=(): ap(ef, 'a Noite da Maré: ' + texto, onde, quem)      # o segredo da Maré leva o nome dela no texto: o `turno.py fecha` o tira dos fatos do jogador por aí (turno.da_entrada)
+    velhos = [pid for pid, _ in _vivos(F)]; novos = gente_nova(F, seg); novos += magos_na_estrada(F, seg)
     mv = magia_da_vida(F); ef = []
     for pid, xs in mv.items():
         ef += xs; ts = [x[4] for x in xs if x[2] == 'feitico']
@@ -276,7 +277,7 @@ def efeitos_entrada_magia(E):
     ef = [x for lid in F['lugares'] for x in pocoes(F, lid)]
     ap(ef, 'a Noite da Maré: as boticas das vilas aprenderam a cura, e a curandeira da aldeia e do posto guarda poção', tipo='entrada')
     ef = [x for pid in novos for x in habilidade.efeitos_da_vida(F, pid) + dons.efeitos_da_vida(F, pid)]
-    ap(ef, 'a gente nova traz da vida as habilidades e os vícios do ofício')
+    ap(ef, 'a Noite da Maré: a gente nova traz da vida as habilidades e os vícios do ofício')
     ef = []; fora = []
     for pid, p in _vivos(F):
         xs = arte(F, pid, p)
@@ -291,10 +292,22 @@ def efeitos_entrada_magia(E):
     return out
 
 
+BOATO = ('ouviu falar de ', 'ouvi que ')        # a lembrança que é só boato (a fama que correu: dons.ouviu; o que se contou na taverna): quem só ouviu falar não CONHECE
+
+
+def do_jogador(E):
+    """todo personagem que já foi do jogador neste mundo, vivo ou morto: quem tem a cadeira agora, e os que a deixaram (o cria.nasce dá os ids "eu", "eu_2", ...; o morto perde o
+    `jogador` quando o seguinte nasce ou a criação reabre, e o `_deixa_cadeira` não deixa outra marca nele: o id é o que fica)"""
+    return [k for k, q in E['gente'].items() if isinstance(q, dict) and (q.get('jogador') or k == 'eu' or re.fullmatch(r'eu_\d+', k))]
+
+
 def conhece(E, p):
-    """esta pessoa já teve algo com um personagem (o vivo ou os que morreram): uma lembrança dele, um laço, um afeto"""
-    J = [k for k, q in E['gente'].items() if isinstance(q, dict) and q.get('jogador')]
-    return any(m.get('de') in J for m in p.get('memoria') or []) or any(j in (p.get(c) or {}) for j in J for c in ('lacos', 'afeto'))
+    """a pessoa CONHECE um personagem do jogador (o de agora ou um que já morreu): guarda lembrança direta dele, tem laço com ele ou afeto por ele. O boato não conta (a fama de Ferord
+    chegou a quase todo mundo: se contasse, a regra dos nomes repetidos não trocaria ninguém).
+    (a revisão da etapa do Dia 310) Antes só valia quem tinha a cadeira AGORA: quem tratou com o personagem morto de antes acordava com outra classe."""
+    J = do_jogador(E)
+    return (any(m.get('de') in J and not str(m.get('o_que') or '').startswith(BOATO) for m in p.get('memoria') or [])
+            or any(j in (p.get(c) or {}) for j in J for c in ('lacos', 'afeto')))
 
 
 def nomes_novos(E):
