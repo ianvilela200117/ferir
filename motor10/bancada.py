@@ -756,14 +756,18 @@ def e_nova(bem): return M.le_materia(bem)[0] in B.NOVAS or M.le_materia(bem)[0] 
 
 
 def na_loja(E, pid, lid, bens):
-    """as poções novas, os óleos, os frascos e as pedras à venda aqui, numa linha só (como a feira rara): uma linha por bem punha mais 2 KB na MESA de toda vila. Junta os que têm o mesmo tanto e o mesmo preço"""
+    """as poções novas, os óleos, os frascos e as pedras à venda aqui, numa linha só (como a feira rara): uma linha por bem punha mais 2 KB na MESA de toda vila. Junta os que têm o mesmo tanto e o mesmo preço;
+    o que a bolsa de hoje não paga (e ele não leva) entra só na conta: quantas são, e de quanto a quanto"""
     import mercado
     from itens import FEM
-    est = E['lugares'][lid]['estoque']; ca = E['gente'][pid].get('carga') or {}; m = mercado._m; g = {}
+    est = E['lugares'][lid]['estoque']; p = E['gente'][pid]; ca = p.get('carga') or {}; m = mercado._m; g = {}; caro = {}
     for b in bens:
-        t = est.get(b, 0); lv = ca.get(b, 0); g.setdefault(M.le_materia(b)[1], {}).setdefault((f"{m(t)}, a {m(mercado.custa(E, lid, b, 1, pid))}" if t >= 1 else 'acabou') + f" ({m(mercado.paga(E, pid, b, 1, vista=True))}{f'; você leva {m(lv)}' if lv else ''})", []).append(mercado.nome_bem(b).rsplit(' ', 1)[0])
+        t = est.get(b, 0); lv = ca.get(b, 0); c = M.le_materia(b)[1]; pr = mercado.custa(E, lid, b, 1, pid) if t >= 1 else None
+        if pr and pr > p.get('moedas', 0) and not lv: caro.setdefault(c, []).append(pr); continue
+        g.setdefault(c, {}).setdefault((f"{m(t)}, a {m(pr)}" if pr else 'acabou') + f" ({m(mercado.paga(E, pid, b, 1, vista=True))}{f'; você leva {m(lv)}' if lv else ''})", []).append(mercado.nome_bem(b).rsplit(' ', 1)[0])
     curto = lambda ns: ', '.join(n.split(' ', 1)[1] if i and n.split(' ', 1)[0] == ns[i - 1].split(' ', 1)[0] else n for i, n in enumerate(ns))
-    return ['', '**As poções novas, os óleos, os frascos e as pedras** (quantos há, o preço de um, e o que a loja paga): ' + ' · '.join(f"**{FEM[c]}:** " + '; '.join(f'{curto(ns)} {r}' for r, ns in sorted(g[c].items(), key=lambda z: z[1][0])) for c in sorted(g)) + '. A conta de mais de um: `mercado.py preco fogo:0 3`'] if g else []
+    linha = lambda c: [f'{curto(ns)} {r}' for r, ns in sorted((g.get(c) or {}).items(), key=lambda z: z[1][0])] + ([f"{'e mais ' if c in g else ''}{len(caro[c])} acima da sua bolsa, " + (f'de {m(min(caro[c]))} a {m(max(caro[c]))}' if min(caro[c]) < max(caro[c]) else f'a {m(caro[c][0])}')] if c in caro else [])
+    return ['', '**As poções novas, os óleos, os frascos e as pedras** (quantos há, o preço de um, e o que a loja paga): ' + ' · '.join(f"**{FEM[c]}:** " + '; '.join(linha(c)) for c in sorted(set(g) | set(caro))) + '. A conta de qualquer um: `mercado.py preco fogo:0 3`'] if g or caro else []
 
 
 def efeitos_loja(E, lid):
