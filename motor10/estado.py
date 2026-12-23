@@ -234,12 +234,16 @@ def eu(E):
 def pessoa_dita(E, pid=None):
     """a pessoa do `quem=ID` (sem ele, o personagem); a que não existe é recusada com uma frase"""
     pid = pid or eu(E) or sys.exit(falta_pessoa(None))
-    return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
+    return pid if pid in E['gente'] else sys.exit(falta_pessoa(pid) + '. Nada mudou.')
 
 
 def falta_pessoa(pid):
-    """a frase de quem não está no mundo; sem id nenhum, é o personagem que ainda não nasceu (entre um e outro, cada comando dizia `não há a pessoa "None"`)"""
-    return f'não há a pessoa "{pid}"' if pid else 'não há personagem em jogo: `turno.py abre` mostra a criação. Nada mudou.'
+    """a frase de quem não está no mundo; sem id nenhum, é o personagem que ainda não nasceu (entre um e outro, cada comando dizia `não há a pessoa "None"`); escrito o nome em vez do id, a frase diz o id (`gente.py ver Rosa`)"""
+    if not pid: return 'não há personagem em jogo: `turno.py abre` mostra a criação. Nada mudou.'
+    import magia; raso = lambda t: magia._sem_acento(str(t)).strip()
+    try: ids = [i for i, p in json.load(open(os.path.join(pasta(), 'gente.json'), encoding='utf-8')).items() if raso(p.get('nome')) == raso(pid)]
+    except (OSError, ValueError, AttributeError): ids = []
+    return f'não há a pessoa "{pid}"' + (f" (quem tem esse nome é {', '.join(f'`{i}`' for i in ids)})" if ids else '')
 
 
 def numero_dito(txt, o_que, de=0, ate=None):

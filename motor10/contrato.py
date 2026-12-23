@@ -121,7 +121,7 @@ def _dias(n): return estado.tantos(n, 'dia', 'dias')
 def _confere(E, eu, k, dias, o_que='contratar'):
     """as recusas comuns do contrato, antes de qualquer prata ou dado: (quem paga, quem vai, os dias)"""
     import caca
-    p = estado.presente(E, eu, o_que); q = E['gente'].get(k) or sys.exit(f'não há a pessoa "{k}"')
+    p = estado.presente(E, eu, o_que); q = E['gente'].get(k) or sys.exit(estado.falta_pessoa(k))
     if k == eu: sys.exit('ninguém se contrata a si mesmo')
     if q['estado'] != 'vivo': sys.exit(f"{q['nome']} {estado.morte_diz(E, q)}")
     if q['lugar'] != p['lugar'] or estado.fora(E, k): sys.exit(f"{q['nome']} não está aqui: contrata-se cara a cara")

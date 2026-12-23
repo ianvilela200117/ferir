@@ -346,6 +346,7 @@ def ac5():
                 S = le(A, g)
                 if S['fim'] or not any(f.get('id') in A['gente'] and f['pv'] != A['gente'][f['id']]['pv'] for f in S['L']):      # (a luta que acaba antes da primeira ferida: o arquivo dela, no meio, com 20 de PV a menos em alguém da casa)
                     A = copy.deepcopy(E); S = json.loads(velho); x = next(f for f in S['L'] if f.get('id') in A['gente']); x['pv'] -= 20; S['r'] = 1; open(arq, 'w', encoding='utf-8').write(json.dumps(S, ensure_ascii=False))
+                if not S['fim']: t = quieto(ato.luta_larga, copy.deepcopy(A), arq, 'a cena mudou'); R[f'{nome}, no meio: o `ato.py luta larga` diz com que comando a saída fecha'] = f'{m.__name__}.py larga' in t
                 if not S['fim'] and not meio:
                     feridos = [f for f in S['L'] if f.get('id') in A['gente'] and f['pv'] != A['gente'][f['id']]['pv']]; t = txt(quieto(m.larga, A, eu, 'a cena mudou'))
                     if feridos:
@@ -721,7 +722,7 @@ def ac13():
     mau, n = _espera(); R[f'{n} ordens que esperam (o alvo longe, o fôlego que enche, a ação a mais do esforço): nenhuma sai da fila sem se fazer ou sem a mesa dizer' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 40
     R.update(_tortas()); R.update(_sem_ninguem()); R.update(_no_teto())
     # a viagem que para com fome só oferece a comida da carga a quem a leva
-    import caca, masmorra, viagem, regiao, tabelas_regiao as RG
+    import caca, masmorra, viagem, regiao, magia as magia_, tabelas_regiao as RG
     with PU.rascunho():
         base = dict(RG.VIAGEM['base']); RG.VIAGEM['base'] = {1: 0.0, 2: 0.0, 3: 0.0}; v = {}
         try:
@@ -732,6 +733,12 @@ def ac13():
                 v[leva] = t; na_estrada = [recusa(m._minha, X, pid) or '' for m in (caca, masmorra)]
         finally: RG.VIAGEM['base'] = base
     R['a viagem que para com fome oferece `comer carga` só a quem leva comida' + ('' if all('A viagem para' in t for t in v.values()) else f': {[t[-120:] for t in v.values()]}')] = all('A viagem para' in t for t in v.values()) and 'comer carga' in v[5] and 'comer carga' not in v[0]
+    v = X['gente'][pid]['marca']['viagem']; a = viagem.ver(X, pid); v['fase'] = 'luta'; b = viagem.ver(X, pid)
+    R['a viagem diz o que cabe, na estrada e na luta (dizia "(anda)" e "(luta)")'] = 'viagem.py segue' in a and '(anda)' not in a and 'viagem.py luta' in b and '(luta)' not in b
+    es = regiao.estradas(E, E['gente'][pid]['lugar']); torto = [nm for e, o in es for nm in (E['lugares'][o]['nome'], magia_._sem_acento(E['lugares'][o]['nome']), o, 'para ' + E['lugares'][o]['nome'].upper()) if viagem._destino(E, E['gente'][pid]['lugar'], nm) != (e, o)]
+    R['o destino da viagem entra pelo nome, com acento ou sem (e o que não há se recusa)' + (f': {torto}' if torto else '')] = not torto and viagem._destino(E, E['gente'][pid]['lugar'], 'Nenhures') == viagem._destino(E, E['gente'][pid]['lugar'], '-') == (None, None)
+    with PU.rascunho(): quieto(estado.grava, E); nm = next(q for q in E['gente'] if q != pid and E['gente'][q]['nome'] != q); a = estado.falta_pessoa(E['gente'][nm]['nome'].upper())
+    R['escrito o nome em vez do id, a recusa diz o id'] = f'`{nm}`' in a and estado.falta_pessoa('ninguem mesmo') == 'não há a pessoa "ninguem mesmo"'
     R['na estrada, o `caca.py` e o `masmorra.py` apontam a viagem, e não o `sair` que se recusa' + ('' if all('viagem.py ver' in x for x in na_estrada) else f': {na_estrada}')] = all('viagem.py ver' in x for x in na_estrada)
     return _fim('AC13 A CONFERÊNCIA', R)
 
@@ -862,10 +869,12 @@ PROVAS += (ac13,)
 
 
 def main(N=60, so=None):
+    import provas_unicas
     ruim = 0
     for f in PROVAS:
         if so and f.__name__ not in so: continue
-        try: nome, txt, bom = f(N) if f.__code__.co_argcount else f()
+        try:
+            with provas_unicas.rascunho(): nome, txt, bom = f(N) if f.__code__.co_argcount else f()      # (cada prova na pasta de rascunho dela: nenhuma grava no save da árvore, nem por descuido)
         except BaseException as e:
             import traceback; nome, txt, bom = f.__name__.upper(), f'quebrou: {type(e).__name__}: {e} ({traceback.format_exc().splitlines()[-2].strip()[:120]})', False
         ruim += not bom; print(f"  {'passa' if bom else 'FALHA'}  {nome}: {txt}", flush=True)

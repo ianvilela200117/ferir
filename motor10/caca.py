@@ -371,7 +371,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     if not 1 <= n <= teto: sys.exit(f'os blocos de {"procura" if quer == "caça" else "coleta"} de uma saída vão de 1 a {teto} (veio "{blocos}"). Um bloco são 4 horas.')
     com = list(dict.fromkeys(com))
     for c in com:
-        q = E['gente'].get(c) or sys.exit(f'não há a pessoa "{c}"')
+        q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
         if c == pid or q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('caca') or estado.fora(E, c): sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída aberta)")
     if com: __import__('contrato').confere(E, pid, com, 2 * longe(E, ermo) + n, tira)      # (a etapa do Dia 310) o estranho não vai de graça, e o contrato tem de cobrir a volta
     estado.sem_luta(E)

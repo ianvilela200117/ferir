@@ -543,7 +543,17 @@ def luta_larga(E, arq_luta, porque):
         return f"esta luta já tinha ACABADO ({luta.resultado_diz(S)}): o que acabou não se larga, volta ao estado.\n" + luta_fecha(E, S, estado.arq_abre(abertas[0]['arq']))
     for l in abertas: l['fim'] = 'largada'
     E['turno']['notas'].append(f"luta largada ({abertas[0]['arq']}): {porque}")
-    return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S)
+    return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S) + _saida_dela(E, abertas[0]['arq'])
+
+
+def _saida_dela(E, arq):
+    """(a equipe, acertos) a luta largada era a de uma saída (a caçada, a descida, a viagem), que segue aberta à espera dela: com que comando se fecha ('' se não era)"""
+    for q, p in E['gente'].items():
+        for m, x in (p.get('marca') or {}).items():
+            if m in ('caca', 'masmorra', 'viagem') and isinstance(x, dict) and x.get('fase') == 'luta' and x.get('luta') == arq:
+                de = '' if q == estado.eu(E) else f' quem={q}'
+                return f"\nA saída dela segue aberta, à espera da luta: `{m}.py larga \"por quê\"{de}` a fecha também (ou `{m}.py luta \"{p['nome']}: ORDEM\"{de}` retoma a luta)."
+    return ''
 
 
 def luta_da_saida(E, arq, reta=True):
