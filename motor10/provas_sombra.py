@@ -693,6 +693,15 @@ def so10(n):
     # o que a linha dos gestos escreve, a linha de comando aceita
     with PMA.pasta():
         E = cena(); t = next(x for x in MS.le_encontro(E, 'eu') if x.startswith('SEM SER VISTO')); g = [x.split() for x in re.findall(r'`([^`]+)`', t)]; R['cada gesto escrito é aceito como está'] = len(g) >= 3 and all(sombra.palavras('masmorra', x, {}) == x for x in g)
+    # quantos dias de contrato a descida pede se diz antes da prata, e é a conta da recusa na boca da masmorra
+    import contrato
+    E, pid = mundo(moedas=5000); p = E['gente'][pid]; ok = []
+    for lid in sorted({q['lugar'] for q in E['gente'].values() if q['estado'] == 'vivo' and MS.masmorras(E, q['lugar'])}):
+        p['lugar'] = lid; ks = contrato.lista(E, pid); ms = MS.masmorras(E, lid)
+        if not ks or len(ms) != 1: continue
+        k = ks[0]; m = re.search(r'para descer à masmorra daqui, (\d+) dias', contrato.para_descer(E, pid)); d = int(m[1]) if m else 0; pede = lambda F: recusa(contrato.confere, F, pid, [k], 2 * MS._longe(F, ms[0]) + M.BLOCOS_DIA, desce=True)
+        F, G = copy.deepcopy(E), copy.deepcopy(E); quieto(contrato.contrata, F, pid, k, d or 1); quieto(contrato.contrata, G, pid, k, max(1, d - 1)); r = pede(G) or ''; ok.append(d > 1 and m[0] in '\n'.join(contrato.ver(E, pid)) and pede(F) is None and f'dias=1`' in r and 'menos blocos' not in r)
+    R[f'os dias de contrato que a descida pede se dizem antes da prata ({len(ok)} vilas), e a recusa não oferece o que não há'] = len(ok) > 2 and all(ok)
     # a palavra que o comando não conhece recusa; a que é quase certa vale
     nao = lambda *a, **op: 'não entendi' in (recusa(sombra.palavras, 'masmorra', list(a), op) or '')
     R['a palavra torta recusa (e `escondida` vale)'] = nao('ir', 'x', 'escondda') and nao('sair', blocos='9') and nao('procurar', '-3') and nao('atacar', 'colado') and nao('esperar', '2') and sombra.palavras('masmorra', ['ir', 'x', 'Escondida'], {}) == ['ir', 'x', 'escondido'] and sombra.palavras('masmorra', ['descer', 'cripta'], {'com': 'a', 'luz': 'tocha', 'quem': 'eu'}) == ['descer', 'cripta'] and sombra.palavras('masmorra', ['luta', 'Maro: atacar', 'x'], {}) == ['luta', 'Maro: atacar', 'x']

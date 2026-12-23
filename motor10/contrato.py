@@ -182,14 +182,21 @@ def favor(E, eu, k, dias, porque):
 
 
 # ---------- quem vai junto (a caça, a coleta, a descida) ----------
-def confere(E, pid, com, blocos, tira=None):
+def para_descer(E, eu):
+    """quantos dias de contrato pede a descida à masmorra daqui (a ida, um dia lá embaixo e a volta), dito antes da prata: quem pagava um dia só ouvia a recusa na hora de descer"""
+    import masmorra as MS
+    n = sorted({math.ceil((2 * MS._longe(E, m) + M.BLOCOS_DIA) / M.BLOCOS_DIA) for m in MS.masmorras(E, E['gente'][eu]['lugar'])})
+    return '' if not n else f"; para descer à masmorra daqui, {_dias(n[0])}" if len(n) == 1 else f"; para descer às masmorras daqui, de {n[0]} a {_dias(n[-1])}"
+
+
+def confere(E, pid, com, blocos, tira=None, desce=False):
     """quem o personagem leva ao ermo ou à masmorra: recusa, com a frase e o preço, o estranho sem contrato (só no mundo novo: a vila de prova não tem opinião nem laço), o contrato que
-    acaba antes da volta (`blocos`: a ida, o que se faz lá e a volta), e o `tira=` de quem não vai a soldo nem é dos seus"""
+    acaba antes da volta (`blocos`: a ida, o que se faz lá e a volta), e o `tira=` de quem não vai a soldo nem é dos seus. `desce`: na masmorra não há "menos blocos" para escolher"""
     p = E['gente'][pid]
     for c in com:
         q = E['gente'][c]; v = vivo(E, c, pid)
         if v and v['ate'] - estado.agora(E) < blocos and not de_graca(E, pid, c):
-            sys.exit(f"o contrato de {q['nome']} acaba no {_quando(v['ate'])}, antes da volta ({estado.tantos(blocos, 'bloco', 'blocos')} fora): renove antes (`caca.py contrata {c} dias=1`) ou saia por menos blocos")
+            sys.exit(f"o contrato de {q['nome']} acaba no {_quando(v['ate'])}, antes da volta ({estado.tantos(blocos, 'bloco', 'blocos')} fora{', contando um dia lá embaixo' if desce else ''}): renove antes (`caca.py contrata {c} dias={math.ceil((blocos - v['ate'] + estado.agora(E)) / M.BLOCOS_DIA)}`)" + ('' if desce else ' ou saia por menos blocos'))
         if v or not (p.get('jogador') and mundo_novo(E) or c == tira) or de_graca(E, pid, c): continue
         ns = _nao_serve(E, pid, c); dia = pede(E, pid, c)
         sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: odeia você' if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias=1`); se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
@@ -267,9 +274,9 @@ def _linhas(E, eu, teto=None):
     """as linhas do contrato: com `teto` (a MESA), uma linha só com os primeiros; sem ele (`contrato.py ver`), uma por pessoa"""
     L = [f"**A seu soldo:** {E['gente'][k]['nome']} [`{k}`] até o {_quando(vivo(E, k, eu)['ate'])} ({sabe(E['gente'][k])})" for k in _a_soldo(E, eu)]
     ks = lista(E, eu)
-    if ks and teto: L.append('**Quem se contrata aqui** (`caca.py contrata ID dias=N`' + (f'; todos os {len(ks)}: `contrato.py ver`' if len(ks) > teto else '') + '): ' + ' · '.join(_curta(E, eu, k) for k in ks[:teto]))
+    if ks and teto: L.append('**Quem se contrata aqui** (`caca.py contrata ID dias=N`' + para_descer(E, eu) + (f'; todos os {len(ks)}: `contrato.py ver`' if len(ks) > teto else '') + '): ' + ' · '.join(_curta(E, eu, k) for k in ks[:teto]))
     elif ks:
-        L.append('**Quem se contrata aqui** (a prata adiantada; o estranho não vai de graça ao ermo): `caca.py contrata ID dias=N`; por menos, com a fala: `jeito=firme conta`')
+        L.append('**Quem se contrata aqui** (a prata adiantada; o estranho não vai de graça ao ermo): `caca.py contrata ID dias=N`' + para_descer(E, eu) + '; por menos, com a fala: `jeito=firme conta`')
         L += [_linha(E, eu, k) for k in ks]
     if not any(_mao(E['gente'][k], 'coleta') >= C.COLETOR_MAO for k in [eu] + ks + _a_soldo(E, eu)):      # ninguém aqui tira a Rara: a mesa diz onde mora o mais perto
         m = coletor_mais_perto(E, eu)

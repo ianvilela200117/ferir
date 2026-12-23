@@ -697,7 +697,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
         q = E['gente'].get(c) or sys.exit(f'não há a pessoa "{c}"')
         if q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('masmorra') is not None or isinstance((q.get('marca') or {}).get('caca'), dict) or estado.fora(E, c):
             sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída nem descida aberta)")
-    if com: __import__('contrato').confere(E, pid, com, 2 * _longe(E, mid) + M.BLOCOS_DIA)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta
+    if com: __import__('contrato').confere(E, pid, com, 2 * _longe(E, mid) + M.BLOCOS_DIA, desce=True)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta
     g = [pid] + com
     o = list(dict.fromkeys(ordem or g))
     if set(o) != set(g): sys.exit(f"a ordem de marcha tem de ter o grupo inteiro, cada um uma vez ({', '.join(g)})")
