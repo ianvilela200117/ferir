@@ -18,9 +18,9 @@ N.1 **O duelo a primeiro sangue** (`ato.py duelo`). Um contra um, na praça, à 
 - **Quem não segura a mão.** É 1 em cada 10, é da pessoa (a mesma, sempre) e vai dito antes: "dizem que não segura a mão quando o sangue esquenta". Com ele, na metade do PV a luta **para e pergunta**:
   - `Nome: parar`: ele baixa a arma, leva um último golpe, que fere mas não mata, seguram o outro, e vale a regra. Quem não parou perde até 2 de fama.
   - `Nome: seguir`: daí em diante é luta de verdade. Pode morrer gente, e a aposta é de quem ficar de pé.
-- **O desafio que chega.** O primeiro, de 8 a 16 dias depois do nascimento (ou da entrada). Depois de cada um, 14 dias de sossego; daí em diante, a cada 7 dias, 1 em 2 de chegar outro: dá um a cada 2 ou 3 semanas, contra quem vive de arma ou de feitiço de luta (nível 3 ou mais, 16 anos ou mais). Vem alguém do lugar, ou um aventureiro, um caçador ou um ladino de até duas estradas. Nunca a família, nem quem já desafiou há pouco (os 6 últimos).
+- **O desafio que chega.** O primeiro, de 8 a 16 dias depois do nascimento (ou da entrada). Depois de cada um, 14 dias de sossego (e pelo menos 7 depois de um duelo lutado); daí em diante, a cada 7 dias, 1 em 2 de chegar outro: dá um a cada 2 ou 3 semanas, contra quem vive de arma ou de feitiço de luta (nível 3 ou mais, 16 anos ou mais). Vem alguém do lugar, ou um aventureiro, um caçador ou um ladino de até duas estradas. Nunca a família, nem quem já desafiou há pouco (os 6 últimos).
   - **De força parecida:** a chance dele é MEDIDA em 40 duelos de ensaio, com dado à parte, e tem de ficar entre 30% e 70%. Depois de três vitórias seguidas, quem vem é mais forte (de 12% a 35%).
-  - Chega pela caixa, com 3 dias para responder: aceito · aceito, e aposto a arma contra a técnica dele · recuso. Calar é recusar. **Recusar custa 1 de fama** (a quem tem), e a pessoa lembra (−1). Aceito, o duelo o espera na praça até 10 dias depois do desafio; **não aparecer custa 2 de fama** e −2 na memória dela.
+  - Chega pela caixa, com 10 dias para responder: aceito · aceito, e aposto a arma contra a técnica dele · recuso. Calar é recusar. **Recusar custa 1 de fama** (a quem tem), e a pessoa lembra (−1). Aceito, o duelo o espera na praça até 17 dias depois do desafio; **não aparecer custa 2 de fama** e −2 na memória dela.
   - A classe que carrega o fardo do nome que anda (33) tem 7 dias de sossego em vez de 14.
 - **Ele também desafia:** `ato.py duelo` diz quem aceita ali, a arma, o que dizem da mão dele, quanto põe na mesa e a chance; `ato.py duelo NOME` abre. Uma vez a cada 28 dias em cada lugar. A pessoa aceita se a chance dele está entre 20% e 80%. Com `chance` no fim, só a conta.
 - **A aposta** sai dos dois e vai a quem vence:
@@ -51,7 +51,7 @@ N.2 **O inimigo que volta** (`desafeto.py ver`). Quem escapa de uma luta com ele
   - A chance vai dita antes de escolher, medida em 60 lutas de ensaio, com o que ele traz à vista.
   - Contra quem veste Épico ou melhor ele já não chega: quem ficou forte de verdade deixa os velhos inimigos para trás.
   - Volta até 3 vezes; na terceira de que escapa, ou se vence a terceira, desiste. Enquanto não volta, o rancor dele age como o de qualquer inimigo (34).
-- **Na mão dele** (caído ou rendido, com o campo): a caixa pergunta, com 2 dias. Sem resposta, a guarda.
+- **Na mão dele** (caído ou rendido, com o campo): a caixa pergunta, e o turno não fecha sem a pergunta à mesa. Sem resposta até o dia seguinte, a guarda.
 
 | A letra | O que faz |
 | --- | --- |
@@ -66,8 +66,8 @@ N.3 **A missão da classe em três elos** (`caminho.py`). A classe chama o passo
 | O elo | Quando | O que é | O que dá |
 | --- | --- | --- | --- |
 | 1. O mestre | 7 a 14 dias depois da classe | alguém que sabe mais do caminho quer ver trabalho: 2 ou 3 obras do ofício dela (ou 2 lutas), ou 12 blocos de prática; 35 dias para fazer e mostrar na terra dele (`caminho.py mostra`) | +6 marcas na habilidade da classe que está mais atrás, e +2 na memória dele |
-| 2. O rival | 3 a 6 semanas depois | alguém da mesma classe (sem ninguém, do mesmo caminho) vem medir-se: 5 dias para responder, e mais 10 para a prova | o feito de dureza 3 que a Firmada pede, e fama (+2 no duelo, +1 no ofício) |
-| 3. A escolha | 3 a 6 semanas depois da Firmada | o mestre e o rival brigam pelo nome da classe, e ele fica com um: **o outro vira inimigo, para sempre**; a prova é contra ele, na terra do mestre, em 28 dias. Não escolher fecha o elo, e os dois lembram (−1) | o feito de dureza 5, com notícia, que a Plena pede, e +3 de fama |
+| 2. O rival | 3 a 6 semanas depois | alguém da mesma classe (sem ninguém, do mesmo caminho) vem medir-se: 10 dias para responder, e mais 10 para a prova | o feito de dureza 3 que a Firmada pede, e fama (+2 no duelo, +1 no ofício) |
+| 3. A escolha | 3 a 6 semanas depois da Firmada | o mestre e o rival brigam pelo nome da classe, e ele fica com um: **o outro vira inimigo, para sempre**; 10 dias para escolher, e mais 28 para a prova, que é contra ele, na terra do mestre. Não escolher fecha o elo, e os dois lembram (−1) | o feito de dureza 5, com notícia, que a Plena pede, e +3 de fama |
 
 - **A prova.** Da classe que vive de luta, o duelo (N.1). Das outras, um bloco e um dado, contra o que o outro faria: a obra contra a obra, a leva contra a leva, a cura contra a cura, o rito contra o rito, o rastro, a venda, o passo, o feitiço (`caminho.py prova`). O dado: 2d20 + o bônus do atributo do ofício + 2 por grau da mão + 2 por categoria da melhor peça que ele fez e leva (nos ofícios que fazem peça).
 - **A chance vai dita antes, e fica na faixa do elo:** de 35% a 65% no segundo, de 25% a 45% no terceiro. De força muito diferente, um dá **partido** ao outro: no duelo, a luta acaba antes para quem o dá (de 40% a 10% do PV perdido, em vez de metade); no ofício, um número. O partido se combina no dia do pedido: daí em diante, a mão que cresce e a peça melhor contam inteiras.
