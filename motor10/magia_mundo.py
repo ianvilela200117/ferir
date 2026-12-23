@@ -853,7 +853,7 @@ def compromisso_diz(E, pid):
                  + '. Quem caça e colhe lá até o fim enfraquece o próprio druida.')
     if p.get('tradicao') == 'pacto':
         lim = p['atributos']['Vontade'] // W.DIVIDA_LIMITE
-        L.append(f"A DÍVIDA do pacto: deve {p.get('divida') or 0}. Sobe com o feitiço forte do pacto e com a praga; acima de {lim} (a Vontade ÷ {W.DIVIDA_LIMITE}) vira maldição nele mesmo (a Conta). "
+        L.append(f"A DÍVIDA do pacto: deve {p.get('divida') or 0}. Sobe com o feitiço forte do pacto e com a praga; acima de {lim} (a Vontade ÷ {W.DIVIDA_LIMITE}) vira maldição em você (a Conta). "
                  f"Paga-se num rito de 1 bloco (`magia_mundo.py divida N pv|osso|erva`). A Mana volta sozinha só até a metade: o resto se paga (`magia_mundo.py paga N pv|divida`).")
     return L
 
@@ -919,7 +919,7 @@ def main(a=None):
     cmds += ('improviso',)                                  # (a equipe, céu) a magia de improviso
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 magia_mundo.py {exemplo}`')
-    E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
+    E = estado.carrega(); pos, op = estado.eu_dito(E, pos, op); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     num = lambda i, ex: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else falta('diga quantos, em número inteiro (1 ou mais)', ex)
     if pos[0] == 'ver':

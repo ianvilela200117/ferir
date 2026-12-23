@@ -239,6 +239,11 @@ def pessoa_dita(E, pid=None):
     return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
 
 
+def eu_dito(E, pos, op):
+    """(a equipe, feitiços) "eu", no meio de uma ordem (`tratar eu`, `alvo=eu`), é o personagem do jogador, e não o primeiro do save: o id de quem nasce depois é eu_2, eu_3..."""
+    k = eu(E) or 'eu'; return pos[:1] + [k if x == 'eu' else x for x in pos[1:]], {n: k if v == 'eu' else v for n, v in op.items()}
+
+
 def numero_dito(txt, o_que, de=0, ate=None):
     """o número inteiro escrito num comando, de `de` a `ate`; o que não é número, ou não cabe, é recusado com uma frase"""
     try: n = int(str(txt).strip())

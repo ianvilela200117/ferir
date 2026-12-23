@@ -1244,6 +1244,8 @@ def fe17(n):
         S, f = cena(['sangria'], trad='pacto', pos={EU: 0, 'o Aldo': 0, 'b1': 3, 'b2': 12}); q(S, 'b1').update(pv=9000, pvmax=9000); PVe.PL._da(S, f, 'hora_emprestada', 0); r = [manda(S, 'lancar sangria em b1 sempre')] + ([manda(S, 'fazer hora')] if hora else [])
         return turno(S, f).count('lança sangria') if not any(r) else r
     Q['a ação a mais da Hora Emprestada lança feitiço: 2 lances sem ela, 3 com ela'] = (lances(False), lances(True)) == (2, 3)
+    # "eu", numa ordem, é o personagem, mesmo quando ele não é o primeiro do save (o primeiro morreu, e quem joga é o eu_2)
+    dois = dict(gente={'eu': {}, 'eu_2': dict(jogador=True)}); Q['a palavra eu, numa ordem, é o personagem'] = estado.eu_dito(dois, ['tratar', 'eu', 'olga'], dict(alvo='eu', e='zeno')) == (['tratar', 'eu_2', 'olga'], dict(alvo='eu_2', e='zeno'))
     return _fim('FE17 O QUE O JOGADOR DE MAGIA ACHOU', Q)
 
 
