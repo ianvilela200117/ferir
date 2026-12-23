@@ -71,7 +71,7 @@ def et2():
 def et3():
     import agora, gente
     R = {}
-    for sexo, sobre, papel, quer in (('f', 'o capitão da guarda', 'capitão', 'a capitã da guarda'), ('m', 'o capitão da guarda', 'capitão', 'o capitão da guarda'), ('f', 'o mago', 'mago', 'a maga'), ('f', 'aventureiro, anda sozinho', 'aventureiro', 'aventureira, anda sozinha')):
+    for sexo, sobre, papel, quer in (('f', 'o capitão da guarda', 'capitão', 'a capitã da guarda'), ('m', 'o capitão da guarda', 'capitão', 'o capitão da guarda'), ('f', 'o mago', 'mago', 'a maga'), ('f', 'aventureiro, anda sozinho', 'aventureiro', 'aventureira, anda sozinha'), ('f', 'da casa dos Prova; herdeiro do nome', 'nobre', 'da casa dos Prova; herdeira do nome')):
         nome = {'f': 'Tomásia', 'm': 'Bento'}[sexo]; R[f'{sobre} ({nome}): {quer}'] = gente.sobre_visto(dict(nome=nome, papel=papel, sobre=sobre)) == quer
     fem, mac = dict(nome='a corça', bicho='corça'), dict(nome='o lobo', bicho='lobo')
     R['a corça está presa, e aberta'] = leitura._no_genero(fem, TL.ABERTA['preso']).startswith('está presa') and leitura._no_genero(fem, TL.ABERTA['preso']).endswith('ABERTA'); R['o lobo fica no masculino'] = all(leitura._no_genero(mac, t) == t for t in TL.ABERTA.values())
