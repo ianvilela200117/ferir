@@ -138,10 +138,10 @@ _PC = lambda v: round(100 * v)      # (a equipe, catálogo) o campo que é fraç
 FAZ.update({                                                # (a equipe, catálogo) as duas que a luta não lia, e as que mudam com o grau
     'romper_linha': 'golpeia e passa para o outro lado dele: quem você atravessa ganha um golpe em você, e o seu próximo golpe nele vai pelas costas',
     'eco_golpe': 'a técnica que ferir você pode ficar no seu corpo: uma chance por luta de aprendê-la',
-    'teima': 'abaixo de {}% da vida, acerta mais', 'mana_curta': 'os primeiros feitiços de cada luta custam menos Mana (até {})', 'mao_rito': 'o feitiço longo que se perde devolve {}% da Mana',
+    'teima': 'abaixo de metade da vida, acerta mais (+{})', 'mana_curta': 'os primeiros feitiços de cada luta custam menos Mana (até {})', 'mao_rito': 'o feitiço longo que se perde devolve {}% da Mana',
     'vigilia': 'quem cai a até {} casas de você tem tempo: não morre na hora', 'corrente': 'cada feitiço seguido sai mais forte, até ele bater, andar ou cair',
 })
-FAZ_NUM.update({'teima': ('desde', _PC), 'mana_curta': ('vezes', None), 'mao_rito': ('devolve', _PC), 'vigilia': ('casas', None)})
+FAZ_NUM.update({'teima': ('acerto', None), 'mana_curta': ('vezes', None), 'mao_rito': ('devolve', _PC), 'vigilia': ('casas', None)})
 UMA_VEZ = ('tranco', 'varrida', 'brado', 'rito_veia', 'sanha')      # as de luta: a oferta o diz (na parada da luta, o que resta já o diz)
 
 
