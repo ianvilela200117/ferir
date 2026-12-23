@@ -433,13 +433,20 @@ def escolhe(E, pid, k, x):
     return f"★ {(HB.Nome(k) + ', ' + flex(k, j)).upper()}: {frase(k, j)}. É para a vida toda. Na luta: `fazer {H.HABILIDADES[k].get('ordem') or nm}`." if k not in ('estanca',) else f"★ {(HB.Nome(k) + ', ' + flex(k, j)).upper()}: {frase(k, j)}. É para a vida toda."
 
 
+def _some(ks, p):
+    """a linha da escolha que já não tem o que cumprir"""
+    t = ' e '.join(_HB().nome(k) for k in ks); return f"{t[:1].upper()}{t[1:]}: já não há o que escolher ({'saiu da mão dele, ou já tem o jeito dela' if p else 'quem ia escolher morreu'}). Nada mudou."
+
+
 def cumpre(E, nome=None):
     """cumpre as respostas do caderno que são daqui, na ordem em que vieram (nome: o da trança, quando o que ele escreveu não serve)"""
     rs = _por_cumprir(E)
     if not rs: sys.exit('não há escolha de técnica respondida por cumprir (o jogador responde a pergunta do caderno: `turno.py responde "4b"`)')
     out = []
     for r in rs:
-        m = r['evolui']; x = m.get(r['cod']) if r['cod'] != 'livre' else r['opcao']
+        m = r['evolui']; x = m.get(r['cod']) if r['cod'] != 'livre' else r['opcao']; p = _do_jogador(E, m['pid']); ks = [m['k']] if m['tipo'] == 'pendor' else m['de']
+        if not p or (m['k'] not in faltam(p) if m['tipo'] == 'pendor' else any(k not in (p.get('habilidades') or {}) for k in ks)):      # entre a resposta e o comando ela se foi (esquecida, já com jeito, ele morreu): não prende o turno
+            out.append(_some(ks, p)); m['feito'] = True; continue
         if m['tipo'] == 'pendor':
             if _qual(m['k'], x) is None: sys.exit(f"não entendi o jeito que o jogador quer {_HB().em(m['k'])} (\"{r['opcao']}\"): diga qual com `python3 evolui.py pendor {m['k']} a` (ou b); a resposta fica cumprida com ele")
             out.append(escolhe(E, m['pid'], m['k'], x))
