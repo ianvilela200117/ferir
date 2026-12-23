@@ -434,6 +434,7 @@ def lista(E, pid):
     vale = lambda v: (lambda a, b, m: a * m - TM.FURTO['pena'] * b * m)(*chance_furto(E, pid, v), min(E['gente'][v].get('moedas') or 0, _leva(E, pid, 3.5, (E['gente'][v].get('moedas') or 0) >= TS.FURTO_GORDA[0])))
     vs = sorted((v for v in _daqui(E, pid, 1) if v not in hoje), key=lambda v: (-vale(v), v)); fs = furtos(E, pid, lid)
     L.append(f"A MÃO NA BOLSA, {estado.em(E, lid)}: 1 bloco por tentativa, de dia, uma por pessoa por dia. A mão leva {_faixa(E, pid, False)} de prata; de bolsa gorda, {_faixa(E, pid, True)}.")
+    if E['relogio']['bloco'] not in TS.FURTO_HORAS: L.append('Agora é noite, e as bolsas estão em casa, atrás da porta: a lista vale para o dia, das 8h às 20h.')
     if fs: L.append(f"O alerta da vila: {_al_diz(E, pid, lid)} em toda bolsa daqui; cada furto pesa {TS.ALERTA_DIAS} dias, e o último some no Dia {max(x[0] for x in fs) + TS.ALERTA_DIAS}.")
     L += [_quem_diz(E, pid, v) for v in vs[:TS.LISTA]]
     if len(vs) > TS.LISTA: L.append(f"E mais {len(vs) - TS.LISTA} que rendem menos, contando o risco (`manha.py furtar NOME ver` diz a chance de qualquer um).")
@@ -454,7 +455,7 @@ def furta(E, pid, alvo=None, ver=False):
     import ato, dons, gente, noticias, unica_gente, tabelas_manha as TM
     if not alvo: return lista(E, pid)
     p, lid = _mundo(E, pid, 'a mão na bolsa'); v = _acha(E, pid, alvo); b = E['gente'][v]; em = estado.em(E, lid)
-    if ver: return _quem_diz(E, pid, v, ' · (só olha: nada foi rolado)')
+    if ver: return _quem_diz(E, pid, v, ' · (só olha: nada foi rolado)' + ('' if E['relogio']['bloco'] in TS.FURTO_HORAS else ' · só de dia, das 8h às 20h: agora a bolsa está em casa'))
     if unica_gente._u(p, 'casaco'): sys.exit('a mão que falhou ainda espera a resposta: `manha.py casaco larga=prata`, `larga=PEÇA`, ou `manha.py casaco nao`. Nada mudou.')
     unica_gente.nao_volta(E, pid, lid); _hora(E)
     if _dic(p, 'tentou').get(v) == _dia(E): sys.exit(f"a mão já tentou a bolsa de {b['nome']} hoje: uma vez por pessoa por dia. Nada mudou.")
