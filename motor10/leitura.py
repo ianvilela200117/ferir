@@ -216,7 +216,7 @@ def _ate_ele(Y, g, voltas=1):
     return dict(abre=max(abertos, sum(1 for e in inteiro if e['estado'] == 'pe' and errou(e))), outros=tirou, foram=acabou, cura=cura, cura_seus=cura_seus, longo=longo)
 
 
-CONTA = ('n', 'tira', 'outros', 'leva', 'seus', 'cai', 'sai', 'acaba', 'abre', 'cura', 'cura_seus', 'longo')      # as somas dos ensaios: o que ele tira, o que os aliados tiram, o que ele perde, o que os aliados perdem (já com o que se curou); em quantos ele cai, sai, acaba com um, abre um; o que a ordem devolve, a ele e aos seus; em quantos ela só sai na vez que vem
+CONTA = ('n', 'tira', 'outros', 'leva', 'seus', 'cai', 'morre', 'sai', 'acaba', 'abre', 'cura', 'cura_seus', 'longo')      # as somas dos ensaios: o que ele tira, o que os aliados tiram, o que ele perde, o que os aliados perdem (já com o que se curou); em quantos ele cai, morre, sai, acaba com um, abre um; o que a ordem devolve, a ele e aos seus; em quantos ela só sai na vez que vem
 
 
 def _ensaia(b, nome, de, ate, voltas, c):
@@ -228,6 +228,8 @@ def _ensaia(b, nome, de, ate, voltas, c):
         c['n'] += 1; c['tira'] += max(0, sum(p - max(0, e['pv']) for e, p in eles) - deles); c['outros'] += deles; c['leva'] += pv - max(0, g['pv']); c['seus'] += sum(p - max(0, o['pv']) for o, p in seus)
         c['cai'] += g['estado'] in ('caido', 'morto'); c['sai'] += g['estado'] == 'saiu'; c['acaba'] += sum(e['estado'] != 'pe' for e, _ in eles) > r['foram']; c['abre'] += bool(r['abre'])
         for k in ('cura', 'cura_seus', 'longo'): c[k] += r[k]
+        if g['estado'] == 'caido' and Y['fim']: L._fecha_luta(Y)      # quem cai e perde o campo ainda rola a vida: é o motor que diz se ele morre
+        c['morre'] += g['estado'] == 'morto'
 
 
 def _nota(c, f, S):
@@ -268,7 +270,8 @@ def _voce(S, f): return 'você' if f.get('jogador') or len(_meus(S)) == 1 else f
 
 def diz_conta(o, com_outros=False, quem='você'):
     """a conta de uma ordem, na tela: "tira uns 30, leva uns 20; um a menos: 4 em 10"; '' sem conta. A que devolve vida o diz primeiro, e aí o que ele leva é o que os golpes tiram, sem descontar; a que não
-    é de ferir (`so_leva`: recuar, tomar fôlego) não conta o que não tira; a que só sai na vez que vem (o feitiço longo), diz; com aliado de pé, diz também o que eles levam"""
+    é de ferir (`so_leva`: recuar, tomar fôlego) não conta o que não tira; a que só sai na vez que vem (o feitiço longo), diz; com aliado de pé, diz também o que eles levam. No fim, em quantas de dez ele
+    cai e em quantas morre (o golpe que mata de uma vez, e quem cai sozinho, perde o campo e não resiste)"""
     c = o.get('conta')
     if not c: return ''
     n = c['n']; devolve = (c['cura'] + c['cura_seus']) / n; cura = devolve >= TL.ARREDONDA / 2; tira, leva, seus = c['tira'] / n, (c['leva'] + cura * c['cura']) / n, (c['seus'] + cura * c['cura_seus']) / n; dez = lambda k: round(10 * c[k] / n); out = []
@@ -276,7 +279,8 @@ def diz_conta(o, com_outros=False, quem='você'):
     if not ((o.get('so_leva') or cura) and tira < TL.ARREDONDA / 2): out.append((f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada') + (' (sai na próxima vez)' if c['longo'] > n / 2 else ''))
     out.append(f'recupera {_uns(-leva)}' if leva <= -TL.ARREDONDA / 2 else f'leva {_uns(leva)}' if leva >= 0.5 else 'não leva nada')
     if com_outros and seus >= TL.ARREDONDA / 2: out.append(f'os seus levam {_uns(seus)}')
-    return '; '.join([', '.join(out)] + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'um a menos'), ('abre', 'deixa um aberto'), ('cai', f'{quem} cai')) if dez(k) >= TL.EM_DEZ[k]])
+    cai, morre = dez('cai'), dez('morre'); risco = [f'{quem} morre: {morre} em 10'] if morre and morre >= cai else [f'{quem} cai: {cai} em 10' + (f', morre: {morre} em 10' if morre else '')] if cai >= TL.EM_DEZ['cai'] else []
+    return '; '.join([', '.join(out)] + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'um a menos'), ('abre', 'deixa um aberto')) if dez(k) >= TL.EM_DEZ[k]] + risco)
 
 
 def difere(a, b):
