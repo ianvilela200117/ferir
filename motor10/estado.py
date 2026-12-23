@@ -387,7 +387,7 @@ def presente(E, pid, o_que='agir aqui'):
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {morte_diz(E, p)}")
     sem_luta(E)
     f = fora(E, pid)
-    if f and viajante(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na viagem (a viagem está aberta): não pode {o_que}. `viagem.py ver` diz o que há à frente; `viagem.py segue` continua o caminho.")
+    if f and viajante(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na viagem (a viagem está aberta): não pode {o_que}. `viagem.py ver` diz o que há à frente; `viagem.py segue` continua o caminho; `viagem.py acampa N` dorme na estrada.")
     if f and quem_desce(E, pid): sys.exit(f"{p['nome']} está {em(E, f)}, na descida (a descida está aberta): não pode {o_que}. `masmorra.py ver` diz onde o grupo está; `masmorra.py sair` volta para casa.")
     if f: sys.exit(f"{p['nome']} está fora, {em(E, f)} (a saída está aberta): não pode {o_que}. `caca.py ver` diz o que há à frente; `caca.py volta` fecha a saída.")
     em_cena(E, pid)

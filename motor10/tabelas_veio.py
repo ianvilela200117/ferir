@@ -190,6 +190,7 @@ FRASE_FIM = {'turnos': 'até o fim da luta', 'casas': 'a qualquer distância', '
 FRASE_ZERO = {'escuro_pena': 'o escuro não lhe pesa', 'pena_da_ferida': 'a ferida não pesa na luta', 'lances_vezes': 'nenhum lance de perigo', 'reconhecem_em_10': 'ninguém reconhece a peça', 'queda_dano': 'a queda não o fere'}
 # a mesma chave, dita de outro jeito nestas habilidades
 FRASE_NELA = {
+    ('vento_na_cara', 'casas'): 'recua {n} casa{s} sem golpe livre',      # (a equipe, a estrada) lá o número é o recuo, e não o alcance: saía "a até 5 casas"
     ('mal_em_mim', 'divide'): 'fica com {p}% do mal', ('presa_jurada', 'acerto_fora'): '{+} no acerto contra quem não é a presa', ('gota_forte', 'ate'): 'até a categoria {t}', ('gota_forte', 'doses_que_saem'): 'sai {n}',
     ('oficina_tres', 'durabilidade'): '{n} de durabilidade volta à peça', ('minha_conta', 'corte_pv'): 'no golpe que tira {p}% do PV do outro ou mais', ('nome_fica', 'dias'): 'a cada {n} dia{s}', ('nome_fica', 'durabilidade'): '{n} de durabilidade volta', ('duas_na_corda', 'golpes'): '{n} flechas',
     ('vento_na_cara', 'viu'): 'ele vê o bicho primeiro', ('ultima_martelada', 'soma_parte'): 'a parte refeita sai com {+}', ('ultima_martelada', 'ate'): 'até o {t}',

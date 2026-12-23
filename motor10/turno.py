@@ -45,7 +45,7 @@ def _voce(E):
         return [f"**{p['nome']} MORREU** ({estado.morte_diz(E, p).replace('morreu no', 'no').replace('já morreu', 'antes deste turno')}). Quem morreu não age: nenhum ato em nome de {p['nome']} vale.",
                 _do_morto(E, pid) + (f" O herdeiro é {E['gente'][p['herdeiro']]['nome']}: `cria.py herda` passa o jogo a ele." if E['gente'].get(p.get('herdeiro') or '', {}).get('estado') == 'vivo'
                                      else ' Sem herdeiro vivo: o jogo recomeça com um estranho no mesmo mundo (`cria.py reabre` abre as perguntas da criação; depois, `cria.py nasce`).' if (E.get('mundo') or {}).get('meta') else ' O herdeiro e o recomeço são decisão do jogador (etapa 6 do projeto).')]
-    L = [f"**{p['nome']}**, nível {p['nivel']} · PV {p['pv']}/{estado.pv_max(p)} · {p['moedas']} de prata · " + (f"FORA, {estado.em(E, f)} (mora {estado.em(E, p['lugar'])})" if f else estado.em(E, p['lugar'])), f"Corpo: {corpo.diz(p)}"]
+    L = [f"**{p['nome']}**, nível {p['nivel']} · PV {p['pv']}/{estado.pv_max(p)} · {p['moedas']} de prata · " + (f"FORA, {estado.em(E, f)} (saiu {estado.de(E, p['lugar'])})" if f else estado.em(E, p['lugar'])), f"Corpo: {corpo.diz(p)}"]
     for fe in p['feridas']: L.append(f"Ferida{' GRAVE' if fe['grave'] else ''}: {fe['parte']} (Dia {fe['dia']}; {estado.num(fe['repouso'])} de {corpo.dias_ferida(p, fe, vista=True)} dias de repouso)")      # (o conserto F) sem o fardo do Osso Duro escondido
     L.append('```'); L.append(pessoas.linha(pessoas.ficha(estado.lutador(E, pid, visivel=True)))); L.append('```')       # a ficha que vai à mesa: só o dom que a pessoa já viu
     pecas = ato.diz_pecas(E, pid)
@@ -81,16 +81,17 @@ def _aqui(E):
     if f and estado.viajante(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na viagem.** Enquanto a viagem estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A viagem\" (`viagem.py ver`)."]
     if f and estado.quem_desce(E, pid): return [f"**{p['nome']} está {estado.em(E, f)}, na descida.** Enquanto a descida estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A masmorra\"."]
     if f: return [f"**{p['nome']} está fora, {estado.em(E, f)}.** Enquanto a saída estiver aberta, os atos da vila não valem (comer da carga vale: `ato.py comer carga`). O que há à frente está em \"A caça e a coleta\"."]
-    L = [f"**{l['nome']}** · comida no lugar: {_mil(l['estoque'].get('comida', 0))} · {'há cama' if l.get('cama') else 'não há cama: dorme-se no chão'}"]
+    L = [f"**{l['nome']}** · comida no lugar: {_mil(l['estoque'].get('comida', 0))} · {'há cama' if l.get('cama') else 'não há cama: dorme-se no chão'}"] + __import__('frentes').aqui(E, p['lugar'])
     import gente                                            # (a etapa do Dia 310) quem está aqui, com a classe e a magia que se veem: gente.apresenta
     outros = [gente.apresenta(E, k) for k, q in E['gente'].items() if k != pid and q['lugar'] == p['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k)]
     if outros: L.append('Quem está aqui: ' + ', '.join(outros[:QUEM_AQUI]) + (f' e mais {len(outros) - QUEM_AQUI}' if len(outros) > QUEM_AQUI else ''))
     L += _perto(E, pid)
     feito = ato.jornada(E, pid); cama = ato.cama_diz(E, pid)
+    dorme = (f"cama por {M.CAMA_PRECO} de prata, {'e a sua está ' + cama if cama else f'que vale {M.CAMA_VALE} blocos (um dia) a contar de quando se paga'}; cada bloco tira {-M.SONO_CAMA} de sono e de cansaço (no chão, {-M.SONO_CHAO})"
+             if l.get('cama') else f"no chão, sem pagar; cada bloco tira {-M.SONO_CHAO} de sono e de cansaço")
     L += ['', '**O que dá para fazer, e o que custa** (1 bloco = 4 horas):',
           f"- comer: {M.REFEICAO_PRECO} de prata, fome −{-M.REFEICAO} (`ato.py comer`; da sua carga, sem pagar: `ato.py comer carga`)",
-          f"- dormir: {f'cama por {M.CAMA_PRECO} de prata, ' + ('e a sua está ' + cama + '; ' if cama else f'que vale {M.CAMA_VALE} blocos (um dia) a contar de quando se paga; ') if l.get('cama') else ''}"
-          f"cada bloco tira {-M.SONO_CAMA} de sono e de cansaço (no chão, {-M.SONO_CHAO}) e devolve PV (`ato.py dormir N`)",
+          f"- dormir: {dorme} e devolve PV (`ato.py dormir N`)",
           f"- trabalhar ({of}): {M.SALARIO[of]} de prata por bloco, esforço {M.ESFORCO_OFICIO[of]}; a jornada são {M.JORNADA} blocos pagos por dia (hoje: {feito} de {M.JORNADA}) (`ato.py trabalhar N`)",
           f"- treinar com uma arma: esforço pesado; a maestria sobe aos {', '.join(_mil(v) for v in M.MAESTRIA_BLOCOS.values())} blocos (`ato.py treinar N ARMA`)",
           "- descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)"]
@@ -120,7 +121,7 @@ def _so_o_que_vale(E, L):
     p = E['gente'][estado.eu(E)]; leva = (p.get('carga') or {}).get('comida', 0) >= 1; fome = p['corpo']['fome'] > 0; out = []
     for x in L:
         if not (fome and leva): x = x.replace(' (comer da carga vale: `ato.py comer carga`)', '')
-        if x.startswith('- comer:') and not fome: x = re.sub(r' \(`ato\.py comer`.*\)$', ' (agora ele não tem fome)', x)
+        if x.startswith('- comer:') and not fome: x = re.sub(r' \(`ato\.py comer`.*\)$', ' (agora, sem fome)', x)
         elif x.startswith('- comer:') and not leva: x = re.sub(r'; da sua carga[^)]*`ato\.py comer carga`', '', x)
         out.append(x)
     return out
@@ -297,7 +298,7 @@ def secreto(e):
     return False
 
 
-def fatos(evs, teto=None, nasce=False):
+def fatos(evs, teto=None, nasce=False, eu=None):
     """as linhas dos fatos do turno, tiradas do registro de eventos, para o RETOMAR.md. NUNCA CORTA CALADO.
     O mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz) não é fato do turno, a não ser que alguém morra.
     Com `nasce` (o primeiro turno de um mundo), os eventos do gerador que abrem o registro (o mundo nascendo) também ficam de fora: não são coisa que alguém fez.
@@ -311,6 +312,12 @@ def fatos(evs, teto=None, nasce=False):
         if nasce and (e['tipo'] == 'gera' or (e['tipo'] in M.MUNDO_SOZINHO and not morte)): continue      # o mundo nascendo (e andando sozinho enquanto nasce) não é fato
         nasce = False
         if e['tipo'] in M.MUNDO_SOZINHO and not morte: continue
+        if eu and e['tipo'] == 'forjar' and e.get('quem') and eu not in e['quem']: continue      # (a equipe, a estrada) o que o ferreiro de outra vila gravou na lança dele não é fato do turno de ninguém
+        if e['tipo'] == 'viagem' and ' anda ' in (e.get('texto') or ''):      # (a equipe, a estrada) os blocos da mesma estrada são uma linha, a do último: cada um saía duas vezes, e uma viagem de quatro blocos enchia o RETOMAR
+            if not e['texto'].endswith(' blocos)'): continue
+            if linhas and linhas[-1] is ultimo and ultimo and ultimo.get('anda'): ultimo.update(dia=e['dia'], bloco=e['bloco'], ate=e['bloco'], texto=e['texto']); continue
+            ultimo = dict(dia=e['dia'], bloco=e['bloco'], ate=e['bloco'], texto=e['texto'], vezes=1, anda=True); linhas.append(ultimo); continue
+        if e['tipo'] == 'viagem' and ' chega' in (e.get('texto') or '') and linhas and linhas[-1].get('anda'): linhas.pop(); ultimo = None      # (quem chegou, andou tudo)
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
         mudo = not e.get('texto')
         if mudo: e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
@@ -359,7 +366,7 @@ def fecha(E, resumo, parado=False, git=False):
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
-    L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'))
+    L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E))
     L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t)
     ocultas = [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- {n}" for n in t['notas']]
     houve = any(e.get('tipo') == 'entrada' for e in evs)    # a entrada de uma etapa rodou NESTE turno (o mundo novo do gera.py já nasce com ela: as coletoras dele são o gerador a fazer o mundo, e o primeiro RETOMAR falava de uma entrada que não houve)

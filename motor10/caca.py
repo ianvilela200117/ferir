@@ -998,7 +998,7 @@ def ver(E, pid):
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
              f"O rastro: 2d20 + {T.atr_diz(p['atributos']['Percepção'], _soma(E, p, 'rastro') + __import__('unica_gente').rastro(E, pid, None))} contra {T.cd(K.RASTRO_BASE)} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO + __import__('catalogo').faro(E, p, True) - __import__('catalogo').faro(E, p)}). "      # (a revisão do Dia 310) com o remate da caça de hoje, que o dado já somava e a mesa não dizia
              f"A coleta: 2d20 + {_coleta_diz(E, p)} contra {coleta_base(0)} na Comum, "
-             f"{coleta_base(1)} na Incomum e {coleta_base(2)} na Rara, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−'))
+             f"{coleta_base(1)} na Incomum e {coleta_base(2)} na Rara, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−').replace('+ −', '− '))
     L.append(f"`caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a {K.PROCURA_MAX}, {K.PROCURA} se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a {K.COLETA_MAX})")
     return L
 
@@ -1029,7 +1029,7 @@ def le(E, pid):
 def mesa(E):
     """as linhas da caça e da coleta para a parte PÚBLICA da MESA.md: os ermos vizinhos (o que se sabe), a saída aberta, as espécies (bichos.mesa). A contagem não sai aqui: é do Mestre (so_mestre)"""
     pid = estado.eu(E)
-    if not pid: return []
+    if not pid or estado.viajante(E, pid): return []        # (a equipe, a estrada) da estrada não se sai a caçar: a mesa mostrava o ermo da vila que ficou para trás
     p = E['gente'][pid]; viz = ermos(E, p['lugar'])
     if not viz and not saida(p) and not vai_com(p): return []
     L = ['## A caça e a coleta'] + ['- ' + x for x in ver(E, pid)]

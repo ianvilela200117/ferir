@@ -305,7 +305,7 @@ def le8(n):
                     k += 1; ab = [p for p in S['paradas'] if 'está ABERTA' in p]
                     if ab:
                         abertas += 1; na_r[S['r']] = na_r.get(S['r'], 0) + 1; e = next(e for e in S['L'] if ab[0].startswith(e['nome'])); f = luta.por_nome(S, 'Prova'); j = leitura._como_abriu(S, e)
-                        for x in TL.ABERTA.values(): por[x[:22]] = por.get(x[:22], 0) + (x in ab[0])
+                        for x in TL.ABERTA.values(): por[x[:22]] = por.get(x[:22], 0) + (x[:22] in ab[0])
                         if len(ab) > 1 or not j: R[f'({s}) a parada diz uma coisa verdadeira'] = False
                         if f['estado'] == 'pe' and luta.dist(e, f) > max(TL.ABERTA_CASAS, luta.arma_de(S, f)['alcance']): R[f'({s}) só de quem está ao alcance'] = False
                         if j != 'preso' and e['nome'] in S['fila'] and ('Prova' not in S['fila'] or S['fila'].index('Prova') > S['fila'].index(e['nome'])): R[f'({s}) não para por quem se levanta antes'] = False

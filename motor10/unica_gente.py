@@ -801,7 +801,7 @@ def _fiado(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
         if tem < q: sys.exit(f"{l['nome']} só tem {mercado._m(tem)} de {mercado.nome_bem(coisa)}. Nada mudou.")
         base = mercado.custa(E, lid, coisa, q, pid); nome = f"{q} de {mercado.nome_bem(coisa)}"; leva = [['estoque', lid, coisa, 'soma', -q], ['pessoa', pid, 'carga.' + coisa, 'soma', q]] + comprou(E, pid, lid, coisa, q)
     prata = math.ceil(round(base * (1 + n['juro']), 6))
-    if prata > n['ate_prata']: sys.exit(f"{nome} sai fiado por {prata} de prata: a palavra dele vale até {n['ate_prata']} em cada lugar. Nada mudou.")
+    if prata > n['ate_prata']: sys.exit(f"{nome} {'sai' if it or q == 1 else 'saem'} fiado por {prata} de prata: a palavra dele vale até {n['ate_prata']} em cada lugar. Nada mudou.")
     m = _mercador(E, lid); ate = _dia(E) + n['dias']
     ef = unica.gasta(E, pid, k, alvo=lid) + leva + [_deve_mais(E, pid, tipo='fiado', com=m or lid, lugar=lid, prata=prata, ate=ate, diz=f"o fiado de {nome} {estado.em(E, lid)}")]
     estado.aplica(E, 'compra', ef, onde=lid, quem=[pid] + ([m] if m else []), texto=f"{p['nome']} leva {nome} fiado {estado.em(E, lid)}")
@@ -3529,6 +3529,8 @@ def comando(script, a=None):
         if not d: return False
         c = d[2:]; pos = [pos[0]] + [y for y in pos[1:] if y != d[1]]
     import estado, ato
+    if script == 'mercado' and 'coisa' in c[1] and len(pos) > 1:      # (a equipe, a estrada) o bem pelo nome, como no `comprar` de sempre (porta.por_nome): `comprar couro Incomum 2 fiado` era recusado ("veio Incomum")
+        q = __import__('porta').por_nome(['preco'] + pos[1:])[1:]; pos = [pos[0]] + (q if len(q) < 2 or any(y.isdigit() for y in pos[1:]) else q[:-1])
     k, nomes = c; E = estado.carrega(); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)

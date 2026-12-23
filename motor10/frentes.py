@@ -330,9 +330,15 @@ def conhecidas(E, pid):
     return out
 
 
+def aqui(E, lid):
+    """(a equipe, a estrada; o turno._aqui) o desfecho que caiu neste lugar: a rua contava que a horda o tomou, e a mesa dele era a de um dia qualquer"""
+    if not tem(E): return []
+    return [f"**O que aconteceu aqui** (Dia {f['ult']}): {f['passos'][-1]}. Quem está aqui é quem ficou." for f in todas(E).values() if f.get('fim') == 'desfecho' and f.get('onde') == lid and f.get('ult') and f['passos'][-1].startswith('o lugar ')]
+
+
 def diz(E, pid, fid):
     f = todas(E)[fid]; s = sabe(E, pid, fid)
-    L = [f"{fid} · {f['nome'] if 'dono' in s else f['publico']}" + (f" ({'barrada' if f['fim'] == 'barrada' else 'chegou ao fim'})" if f.get('fim') else '')]
+    L = [f"{fid} · {f['nome'] if 'dono' in s else f['publico']}" + (f" ({'barrada' if f['fim'] == 'barrada' else 'chegou ao fim: ' + f['passos'][-1]})" if f.get('fim') else '')]      # (a equipe, a estrada) como acabou não é segredo: o desfecho corre o reino no mesmo dia (_janela)
     if 'passo' in s: L.append(f"o relógio: passo {f['passo']} de 6")
     if 'meta' in s: L.append(f"quer {f['meta']}")
     if 'onde' in s: L.append(f"o centro dela: {E['lugares'][f['onde']]['nome']}")

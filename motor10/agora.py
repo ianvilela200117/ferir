@@ -268,7 +268,7 @@ def _faz_unica(f, a):
     for x in fr:
         if out and len(out) + 1 + len(x) > 230: break
         out = (out + ' ' + x).strip()
-    out = out.rstrip('.'); return nm, (out if len(out) <= 260 else out[:257].rstrip() + '...')
+    out = out.rstrip(' .,;:'); return nm, (out if len(out) <= 260 else out[:257].rstrip() + '...')      # (a equipe, a estrada) a ordem tirada do fim deixava "no ermo,"
 
 
 def opcoes(S, f):

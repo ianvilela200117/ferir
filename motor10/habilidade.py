@@ -1963,7 +1963,7 @@ def _linha_hab(E, p, pid, k, reg, fl=None):
     h = H.HABILIDADES[k]; mk = p.get('marca') or {}; dia = E['relogio']['dia']; ec = _esta_cena(E, p, k); extra = [f"esta cena: +{ec}"] if ec else []
     if h['ritmo'] == 'dia' and isinstance(reg, dict):
         estado_dia = 'usada hoje' if reg.get('usada') == dia or (fl and k in (fl.get('hab_dia') or [])) else 'acesa hoje' if mk.get(k) == dia else 'pronta'
-        t += f" (de dia: {estado_dia}" + ''.join('; ' + x for x in extra) + ')'; extra = []
+        t += f" (uma vez por dia: {estado_dia}" + ''.join('; ' + x for x in extra) + ')'; extra = []      # (a equipe, a estrada) dizia "de dia: pronta", que se lê "só de dia"
     elif h['ritmo'] == 'luta':
         gasta = False
         if fl and fl.get('hab'):                            # a luta aberta: a de luta já gasta nela

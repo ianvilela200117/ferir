@@ -327,6 +327,7 @@ def como(E, pid, L, curto=False):
     if L['fase'] == 'achou': d, c = _saidas(E, pid, L, n); return f"foi {n['ladrao']}: `porta.py faz denuncia` ({d}) ou `porta.py faz cala` ({c})"
     if L['fase'] == 'cobrou': return f"os {L['valor']} de prata que {n['alvo']} devia estão com você: `porta.py faz entrega`{onde}, a {n['de']}"
     if mod == 'vigia': return f"`porta.py faz`{onde}, de noite (das 20h às 4h): {chance_diz(E, pid, L)}"
+    if mod == 'acompanha' and _p(E, pid).get('lugar') == L['destino'] == _p(E, L['de']).get('lugar'): return 'vocês já chegaram: `porta.py faz`'      # (a equipe, a estrada) mandava viajar para onde os dois já estavam
     if mod == 'acompanha': return f"`viagem.py ir {L['destino']} com={L['de']}` ({porta.estrada_diz(E, L['est'])}), e lá `porta.py faz`" + ('' if curto else f'. {P.LEVA_AVISO[:-1]}')
     if mod == 'fera': return f"`caca.py sair {L['er']} alvo={L['esp']}` ({porta.serve(E, pid, 'caça', L['esp'], L['ev0'])} de {L['n']}), e depois `porta.py faz`{onde}"
     return (chance_curta if curto else chance_diz)(E, pid, L) + (f" ({estado.em(E, L['onde'])})" if onde else '') + (' · hoje já tentou: só amanhã' if L.get('tentou') == _dia(E) else '')
