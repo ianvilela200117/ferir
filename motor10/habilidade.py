@@ -1364,6 +1364,13 @@ def sobe(E, pid, k=None):
     return out
 
 
+def sobe_mesa(E, pid):
+    """(a equipe, o jogador de ofício) a subida na saída do ato: a do personagem, à mesa; a da gente do mundo, só ao SÓ O MESTRE. Tratado por Branca, ele lia "★ A MÃO QUE ESQUENTA SOBE", e era a dela"""
+    L = sobe(E, pid); p = E['gente'].get(pid) or {}
+    if not L or p.get('jogador') or not any(q.get('jogador') for q in E['gente'].values() if isinstance(q, dict)): return L
+    E['turno']['notas'].extend(f"{p['nome']}: {x}" for x in L); return []
+
+
 def _abre(k, gr):
     """(a equipe, catálogo) O GRAU QUE SE VÊ: os números que o grau novo mudou, de um para o outro, em qualquer habilidade do catálogo (a prova HB18: nenhum grau é mudo)"""
     t = H.TC.diz(H.HABILIDADES[k], k, gr - 1, gr) if k in H.HABILIDADES and 0 < gr <= H.GM else ''
@@ -1873,7 +1880,7 @@ def ferro(E, pid, paciente):
     ef += marca_tratar(E, pid, dict(feridas=[b['feridas'][i] for i in alvos]), dict(n=0, dias=0), None, chaves=('ferro_brasa',), pilha=False)
     nb, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} passa o ferro em brasa nas feridas de {b['nome']}", uso='prece')
     if not nb: sys.exit(f"o ferro não se passou: {pq}")
-    sb = sobe(E, pid)
+    sb = sobe_mesa(E, pid)
     return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {leve_diz} de repouso"
             + (f"; a grave, com {H.FERRO_GRAVE_DIAS}" if H.num('ferro_brasa', 'grave', gr) else '') + ')' + (f"; dói: +{cansa} de cansaço em {b['nome']}" if cansa else '; dói, e o corpo aguenta')
             + (f". {'; '.join(sb)}" if sb else '') + (f'. PAROU: {pq}' if pq else '.'))

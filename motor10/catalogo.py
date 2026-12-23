@@ -507,7 +507,7 @@ def oferta(E, pid, q, degrau, o_que, so_conta=False):
     estado.aplica(E, 'fala', [['pessoa', pid, f'carga.{bem}', 'soma', -n], ['estoque', lid, bem, 'soma', n]] + fala._marcas_fala(E, pid, c, ['avaliador']), onde=lid, quem=[pid, q],
                   texto=f"{p['nome']} oferece {_quanto(x)} a {o['nome']}, que diz sim: {o_que} ({H.FALA_DIZ[degrau]})")
     import habilidade as HB
-    return '\n'.join([f"{p['nome']} põe {_quanto(x)} na frente de {o['nome']}, que diz sim: {o_que} (pedido {H.FALA_DIZ[degrau]}, sem dado: o preço já foi)."] + HB.sobe(E, pid))
+    return '\n'.join([f"{p['nome']} põe {_quanto(x)} na frente de {o['nome']}, que diz sim: {o_que} (pedido {H.FALA_DIZ[degrau]}, sem dado: o preço já foi)."] + HB.sobe_mesa(E, pid))
 
 
 # ---------- a Voz da Praça (fala.py: `ouvem=ID,ID` ou `ouvem=todos`) ----------
@@ -575,7 +575,7 @@ def praca(E, pid, q, degrau, o_que, ouvem, jeito='firme', caminho=None, ameaca=F
         import turno
         try: txt += '\n  ' + turno.pergunta(E, f"{_nomes(E, por['preco'])} aceita{'m' if len(por['preco']) > 1 else ''} o pedido ({o_que}), com um preço: qual?", ['a=um favor (cobrado depois)', 'b=um prazo (fica para outro dia)', 'c=prata: ' + str(sum(justo(E, pid, k, degrau) for k in por['preco'])) + ' ao todo' if grau(p, 'avaliador') >= 2 else 'c=prata (o que pedirem, dentro do justo)', 'd=desisto do pedido a eles'])
         except SystemExit: pass
-    sb = HB.sobe(E, pid)
+    sb = HB.sobe_mesa(E, pid)
     return txt + ('\n' + '\n'.join(sb) if sb else '')
 
 
@@ -776,7 +776,7 @@ def benze(E, pid, quem=()):
     ef = [['pessoa', q, 'marca.benzimento', 'poe', dict(ate=ate, n=max(n, benzido(E, E['gente'][q])))] for q in ids if E['gente'][q]['estado'] == 'vivo'] + [['pessoa', pid, 'hab.benzimento', 'usada', dia]]
     ef += HB.marca_uso(E, pid, 'benzimento', None, True, 'benzeu os seus antes do pior', dureza=max(1, min(5, max(mal, _perigo(E, lid)))), diante=next((E['gente'][q]['nome'] for q in com), None))
     estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{_benze_diz(E, pid, ids)} ({_pt(n)} até o amanhecer do Dia {dia + 1})")
-    return '\n'.join([f"{_benze_diz(E, pid, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer do Dia {dia + 1}." + (f' PAROU: {pq}' if pq else '')] + HB.sobe(E, pid))
+    return '\n'.join([f"{_benze_diz(E, pid, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer do Dia {dia + 1}." + (f' PAROU: {pq}' if pq else '')] + HB.sobe_mesa(E, pid))
 
 
 # ---------- o Risco do Talho (oficio.forjar e oficio.pede: `molde=CHAVE`) ----------
