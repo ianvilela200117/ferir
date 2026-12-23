@@ -258,9 +258,11 @@ def escada(vidas):
     return out
 
 
-def escada_sozinha(vidas):
+def escada_sozinha(vidas, mais=None):
     """(o Dia 310) O MESMO ROBÔ, SEM OS ATRIBUTOS ENTREGUES: o recém-nascido do berço da forja, com a oficina, o preparo, a matéria, os núcleos e as ferramentas do outro, e só os atributos que o
-    motor dá (o ponto de nível, posto na forja, e o uso da bancada). É a medida de quanto a build pesa: a Rara e a Épica saem para quem só vive da bancada; a Única pede a build"""
+    motor dá (o ponto de nível, posto na forja, e o uso da bancada). É a medida de quanto a build pesa: a Rara e a Épica saem para quem só vive da bancada; a Única pede a build.
+    `mais(n)`: outras n vidas. A Única sai a cerca de um terço delas, e em 30 vidas só o acaso já dá a metade umas 5 vezes em 100: a medida que cai fora junta mais o dobro das vidas antes de julgar"""
+    if mais and 2 * sum(1 for V in vidas if V['nasce'].get(4)) >= len(vidas): vidas = vidas + mais(2 * len(vidas))
     n = len(vidas); dia = {c: _meio([V['nasce'].get(c) for V in vidas]) for c in (2, 3, 4)}; tem = {c: sum(1 for V in vidas if V['nasce'].get(c)) for c in (2, 3, 4)}
     at = lambda a: sum(V['at'][a] for V in vidas) / n; ini = dict(zip(NOVE, PERFIS['recém-nascido']['at']))
     certo = all(V['prata'] and V['materia'] and V['nucleos'] and not V['quebrado'] and V['vivo'] for V in vidas)
@@ -654,13 +656,15 @@ def _larga_depois_dos_dados(n):
     (quem tem a segunda chance): largar é fechar como o dado mandou, com o estrago e a maldição da falha na peça gravada"""
     R = {}
     E, oid, nid = _rubra(); carga = dict(E['gente']['eu']['carga'])
-    aviso_mesa = next((l for l in oficio.ver(E, 'eu') if oid in l), ''); tela = oficio.continua(E, 'eu', oid)
-    R['a mesa diz antes: a linha da obra na oficina e a tela da peça rubra'] = 'largar agora perde a matéria e o núcleo' in aviso_mesa and 'LARGAR AGORA' in tela['texto'] and 'o núcleo' in tela['texto'].split('LARGAR AGORA')[1] and tela.get('rubra')
+    aviso_mesa = next((l for l in oficio.ver(E, 'eu') if oid in l), ''); telas = [oficio.remata(E, oid), oficio.continua(E, 'eu', oid)]      # a tela em que a obra pára, e a de quem a retoma
+    R['a mesa diz antes: a linha da obra na oficina, a tela em que a peça pára rubra e a de quem a retoma'] = 'largar agora perde a matéria e o núcleo' in aviso_mesa and all(t.get('rubra') and t['texto'].count('LARGAR AGORA') == 1 and 'o núcleo' in t['texto'].split('LARGAR AGORA')[1] for t in telas)
     F = oficio.larga(E, 'eu', oid); depois = dict(E['gente']['eu']['carga'])
     R['a peça rubra largada: o núcleo sai do Livro, a matéria não volta, a obra fecha, e a frase o diz'] = (nid not in E['itens']['itens'] and depois == carga and oid not in E['itens']['obras']
                                                                                               and 'o núcleo se perde' in F['texto'] and 'a matéria se perde' in F['texto'] and not estado.valida(E))
     outra = espada(3); estado.aplica(E, 'gera', [['pessoa', 'eu', 'carga.' + k, 'soma', q] for k, q in oficio.materia_de(outra).items()], onde='vila', texto='a matéria de outra tentativa')
     R['o mesmo núcleo não abre outra obra (não há segunda rolagem)'] = bool(recusa(lambda: oficio.forjar(E, 'eu', outra, blocos=0, nucleo=nid)))
+    E, oid, nid = _rubra(); E['lugares']['longe'] = dict(nome='Longe', em='em Longe', tipo='ermo', estoque={}); E['gente']['eu']['lugar'] = 'longe'; A = copy.deepcopy(E)
+    R['fechar de OUTRO lugar recusa e nada muda (a peça não nasce na mão de quem está longe)'] = 'é lá que se fecha' in (recusa(lambda: oficio.fecha(E, 'eu', oid)) or '') and all(E[k] == A[k] for k in ('gente', 'itens', 'lugares'))
     E, oid, nid = _rubra(); F = oficio.fecha(E, 'eu', oid)
     R['fechar a peça rubra segue igual: o teste gasta o núcleo e a peça sai (ou se perde) pelos dados guardados'] = nid not in E['itens']['itens'] and F['fim'] in ('acertou', 'abaixo', 'perdeu') and F['rolagem']['o_que'] == 'forjar (os dados da prova)'
     E = ferreiro_de('Mestre de build'); oid, nid = obra_pronta(E, 3); F = oficio.larga(E, 'eu', oid)
@@ -678,6 +682,7 @@ def _larga_depois_dos_dados(n):
                 if o: break
         finally: luta.D = velho
         if not o: R[f'{nome} que falha com a segunda chance na mão: o dado fica guardado (em 12 tentativas)'] = False; continue
+        R[f'{nome} que falhou diz, já ao parar, o que custa largar (uma vez só)'] = oficio.remata(copy.deepcopy(E), o['id'])['texto'].count('LARGAR AGORA') == 1
         it0 = copy.deepcopy(E['itens']['itens'].get(o.get('item'))); G = copy.deepcopy(E); H = copy.deepcopy(E); PUO.cmd(G, f"oficio fecha {o['id']}"); t = PUO.cmd(H, f"oficio larga {o['id']}")
         igual = all(G[a] == H[a] for a in ('gente', 'itens', 'lugares')); sofre = it0 is None or H['itens']['itens'][o['item']]['dur'][0] < it0['dur'][0] or bool(H['itens']['itens'][o['item']].get('maldita'))
         R[f'{nome} com o dado que falhou guardado: largar é fechar como ele mandou' + (' (a peça sofre o estrago da falha)' if it0 else '')] = igual and sofre and o['id'] not in H['itens']['obras'] and 'RECUSA' not in t and not estado.valida(H)
@@ -1330,7 +1335,7 @@ def provas(n=300):
         except (SystemExit, Exception) as e: out.append((nome or 'PROVA DO OFÍCIO', f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     cheias = max(20, n // 10); curtas = max(20, n // 15)
     roda('A ESCADA E O ROBÔ FERREIRO', lambda: escada([vida(s + 1) for s in range(cheias)] + [vida(cheias + s + 1, dias=ROBO['curta'], ate=4) for s in range(curtas)]))
-    roda('A ESCADA DE QUEM SÓ TEM A BANCADA', lambda: escada_sozinha([vida(1000 + s, entregues=False) for s in range(cheias)]))
+    roda('A ESCADA DE QUEM SÓ TEM A BANCADA', lambda: escada_sozinha([vida(1000 + s, entregues=False) for s in range(cheias)], mais=lambda q: [vida(2000 + s, entregues=False) for s in range(q)]))
     roda('AS METAS DA LEI DO VALOR', lambda: _valor_metas(n))
     for nome, f in (('A CONTA FECHA', lambda: [_conta_fecha(n)]), ('AS MARGENS', lambda: [_margens(n)]), ('A OBRA ABERTA', lambda: [_obra_aberta(n)]), ('A PEÇA RUBRA LARGADA', lambda: [_larga_depois_dos_dados(n)]), ('O TETO DA LENDÁRIA', lambda: [_teto_da_lendaria(n)]),
                     ('O RECÉM-NASCIDO DO BANCO', lambda: [_berco_de_verdade(n)]), ('A MESA E O DONO', lambda: [_mesa_e_dono(n)]),

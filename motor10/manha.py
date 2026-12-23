@@ -179,7 +179,7 @@ def mais_barulhento(E, ids, luz=False):
         tronco = [it for it in estado.pecas(E, pid)['veste'] if 'tronco' in (it.get('cobre') or [])]
         if tronco: mais += min(min(0, TM.ESCONDIDO_ARMADURA.get(it.get('material'), 0) + (__import__('unica_oficio').calada(it) if it.get('unicas') else 0)) for it in tronco)      # (a etapa 310, a parte 10) o forro que não canta tira da pena da armadura, nunca passa dela
         if (p.get('marca') or {}).get('em_curso'): mais += __import__('unica_oficio').escondido(E, p)      # o Chão Calado; a correia que amarra uns aos outros
-        return T.media_atr(p['atributos']['Agilidade']) + _a_mais(E, p, 'escondido', mais), mais      # a conta do dado dele (o nó da árvore também): o mais barulhento é quem rola pior
+        return T.media_atr(p['atributos']['Agilidade']) + _a_mais(E, p, 'escondido', mais), mais      # o que ele tem para andar calado (o nó da árvore também); a pena do corpo, que muda de hora em hora, não escolhe quem rola: entra no dado (testa) e na chance (_soma) de quem foi escolhido
     pid = min(ids, key=lambda k: conta(k)[0])
     return pid, conta(pid)[1]
 
