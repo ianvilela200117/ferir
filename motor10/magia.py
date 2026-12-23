@@ -1254,7 +1254,7 @@ def _fim_da_ordem(S, f):
 def faz(S, f, ac):
     """a ação de magia (o luta._turno chama): lançar, soltar o encanto ou beber"""
     if ac[0] == 'bebe': bebe(S, f, ac[1], ac[2]); x = ac[3]
-    elif ac[0] == 'atira': import bancada; bancada.atira(S, f, ac[1], ac[2]); x = ac[3]      # (a bancada inteira) o frasco
+    elif ac[0] == 'atira': import bancada; bancada.atira(S, f, ac[1], ac[2], ac[3].get('alvo')); x = ac[3]      # (a bancada inteira) o frasco
     else:
         x = ac[4]; dm = x.get('dominio') or (not x.get('ordem') and x.get('fonte') is None and 2 <= T.FEITICOS[ac[1]]['grau'] < GRAU5 and dominio_pronto(S, f))      # (fase 1b) o robô solta o Domínio no primeiro feitiço de grau 2 ou mais (o grau 5, não: fase 5b)
         lanca(S, f, ac[1], ac[2], ac[3], fonte=x.get('fonte'), osso=x.get('osso'), campo=x.get('campo'), dominio=dm, preco=x.get('preco'))
