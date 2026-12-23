@@ -195,8 +195,8 @@ def bn3(n):
             if h == 'estanca': F = copy.deepcopy(S); luta.por_nome(F, 'Prova')['pv'] -= 3; F['conta'] = dict(F.get('conta') or {}); t_ = '\n'.join(agora.linhas(F))      # só serve a quem se feriu: aparece na primeira ferida
             else: t_ = t
             if nm not in t_: P.append(f"{b['nome']}: {nm} não aparece nas ordens")
-        q = luta.situacao(S)
-        if (x and x[0] not in q) or q.index('PAROU PORQUE') > q.index(x[0]): P.append(f"{b['nome']}: o quadro não mostra as ordens depois do PAROU PORQUE")
+        q = luta.situacao(S); cab = x[0].split(' (escreva')[0] if x else ''      # (a equipe, novas) a linha de cima das ordens, e não cada palavra dela: a tela do celular (a leitura) diz o resto do jeito dela
+        if cab not in q or q.index('PAROU PORQUE') > q.index(cab): P.append(f"{b['nome']}: o quadro não mostra as ordens depois do PAROU PORQUE")
     for j in range(max(40, n)):
         m, i, b = TODAS[j % len(TODAS)]; S = _cena(m, i, k=j, carga={'cura:0': 1, 'fúria:0': 1} if j % 2 else {}); f, e, c = _anda(S, r); tot += c; P += [f"{b['nome']}: a ordem listada foi recusada: {x}" for x in e]; listadas.setdefault(b['nome'], set()).update(f)
     S = luta.nova([dict(da_build('guarda', 0), nome='X', id='x')], [bichos.bicho('lobo')], 'perto', quieto=True); mudo = 'ORDENS DE AGORA' not in luta.situacao(S)      # quem o jogador não comanda: nada

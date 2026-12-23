@@ -106,6 +106,7 @@ def nv1(n):
         h, c = H.ARTES[k], H.HABILIDADES[k]; nm = HB.nome(k); g = h['g']; fr = N.frase(k, 0); topo = N.GESTO_TOPO + 1 if k in GESTOS else 6
         D[f'{nm}: seis casas em cada número, e todos lidos pelo motor'] = set(g) <= LIDOS and all(isinstance(v, tuple) and len(v) == 6 for v in g.values())
         D[f'{nm}: a frase de leigo sai inteira'] = 15 <= len(fr) <= 175 and '{' not in fr and not re.search(r'[_—–]', fr + c['faz'] + nm + c['custo'])
+        D[f'{nm}: a frase cabe na linha da luta sem corte'] = max(len(N.frase(k, i).replace(f', sem gastar ação{novas.SO_UMA}', '')) for i in range(6)) <= N.FRASE_CABE
         D[f'{nm}: nenhum golpe passa de ×1,40, nem de +8 no acerto'] = max(g.get('dano') or (1,)) <= 1.40 and max(g.get('acerto') or (0,)) <= 8
         def num(v): return v[0] * (v[1] if len(v) > 1 else 1) if isinstance(v, tuple) else T.media(v) if isinstance(v, str) and hasattr(T, 'media') else sum(int(x) * (int(y) + 1) / 2 for x, y in re.findall(r'(\d+)d(\d+)', v)) if isinstance(v, str) else float(v)
         cai = [c_ for c_, v in g.items() for i in range(1, topo) if (num(v[i]) > num(v[i - 1]) if c_ in ('cega', 'quebra') else num(v[i]) < num(v[i - 1]))]
@@ -113,6 +114,7 @@ def nv1(n):
         if k in NOVAS: D[f'{nm}: nenhum grau é mudo'] = all(any(v[i] != v[i - 1] for v in g.values()) for i in range(1, 6)); D[f'{nm}: diz em poucas palavras o que faz (a MESA)'] = 5 <= len(TB.curta(k)) <= 28
         else: D[f'{nm}: o gesto não ocupa vaga, não tem mestre nem nó, e a mão o faz subir'] = c.get('gesto') is True and not c['origens'] and h.get('arvore') is None and any(len(set(v[:topo])) > 1 for v in g.values())
         D[f'{nm}: a frase está na oferta e nas ordens'] = TB.faz(k, 0).startswith(fr[:20])
+    sem = [k for k, h in H.HABILIDADES.items() if 'Me' in h['origens'] and not H.apelao(k) and not 5 <= len(TB.curta(k)) <= 28]; D[f"tudo o que se ensina tem a frase curta da MESA{': ' + ', '.join(sem) if sem else ''}"] = not sem
     fams = [x for x in ('espada', 'adaga', 'machado', 'montante', 'lança', 'alabarda', 'maça', 'martelo', 'malho', 'arco', 'besta', 'punho', 'cajado')]
     D['cada família de arma tem o gesto dela, e um só'] = all(sum(x in (h['armas'] or ()) for h in N.GESTOS.values()) == 1 for x in fams)
     E, pid = PB.nascido('guarda', 'a')
@@ -356,6 +358,10 @@ def nv6(n):
     E, pid = PB.nascido('guarda', 'a'); k = 'carvao_vivo'; m = next(x for x in _ensinam(E, k) if E['gente'][x].get('lugar') in E['lugares']); p = E['gente'][pid]; p['lugar'] = E['gente'][m]['lugar']; p['moedas'] = 4000; p['atributos'] = {x: 60 for x in p['atributos']}; p['marca'].pop('viagem', None)
     if HB.vagas_livres(p) < 1: p['habilidades'].pop(next(x for x in p['habilidades'] if H.HABILIDADES[x].get('arte')))
     mesa = HB.mestres(E); D['a MESA do lugar diz quem ensina técnica nova, numa linha, também a quem não tem a mão do ofício'] = len(mesa) == 1 and any(f'({x}: {TB.curta(x)})' in mesa[0] for x in NOVAS) and HB.mao_no(p, k) < 1
+    F = copy.deepcopy(E); q = F['gente'][pid]; aqui = sorted(x for x, o in F['gente'].items() if x != pid and o.get('estado') == 'vivo' and o.get('lugar') == q['lugar'] and not o.get('rival') and not estado.fora(F, x)); caro, graca = aqui[0], aqui[-1]
+    for x in aqui: F['gente'][x].update(habilidades={}, memoria=[dict(de=pid, o_que='x', peso=3, dia=1)] if x == graca else [], marca={}); F['gente'][x].pop('povo', None)      # num lugar de muitos mestres a linha mostra três: o de graça vem na frente do que cobra, e a mesma técnica não se repete
+    for x in (caro, graca): estado.aplica(F, 'mestre', [['pessoa', x, 'habilidade', 'aprende', dict(chave='arco_aco', origem='mestre', grau=2)]], texto='prova')
+    mf = (HB.mestres(F) or [''])[0]; D[f'dois ensinam a mesma: a MESA diz o de graça, uma vez, e que há mais um ({mf[45:150]})'] = mf.count('arco_aco') == 1 and f'[{graca}]' in mf and f'[{caro}]' not in mf and 'de graça' in mf and mf.endswith('e mais 1')
     fr = ''
     for _ in range(60):
         p = E['gente'][pid]                                 # (o estado troca a pessoa inteira a cada evento)

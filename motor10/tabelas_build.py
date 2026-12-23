@@ -207,6 +207,13 @@ CURTA = {
     'carvao_vivo': 'queima a 2 casas', 'correia_pe': 'laça e vai derrubando', 'veia_pedra': 'vence armadura', 'berro_feira': 'vários golpeiam pior', 'ajoelha': 'põe no chão', 'faca_costela': 'vence armadura',
     'duas_setas': 'dois tiros', 'virote_joga': 'joga para trás', 'ombrada': 'empurra e tonteia', 'agarrao': 'trava e desequilibra', 'cabecada': 'vai deixando tonto',      # (as que se aprendem no mundo: a linha "Ensinam aqui" da MESA as diz assim)
 }
+# as outras que alguém no mundo ensina (as velhas de arma, as Artes grandes, a cura, a fala, o trabalho): a linha "Ensinam aqui" diz de todas o que fazem
+CURTA.update(
+    sanha='fere, e fica mais forte', trunfos='guarda o dado para a hora', rasteira='vai derrubando', brado='põe medo em volta', romper_linha='golpeia e atravessa', corte_brasa='queima', lamina_vento='fere de longe',
+    danca_laminas='dois golpes de luz', ciclone='corta todos em volta', lanca_luz='fere em linha', varrer_terra='derruba em volta', muro_pontas='ninguém chega sem se ferir', martelo_volta='o martelo voa e volta',
+    trovao_malho='tira a ação em volta', golpe_terra='derruba em linha', tiro_certo='nem escudo para o tiro', chuva_setas='setas numa casa inteira', flecha_prende='prende no lugar',
+    esquenta='cada paciente ajuda o outro', ferro_brasa='fecha o sangue com fogo', vigilia='quem cai perto tem tempo', fio_conversa='um pedido puxa o outro', lingua='regateia melhor', palavra_firme='pede duro e ofende menos',
+    ameaca_surda='ameaça melhor', paciencia='o trabalho cansa menos', tempera_certa='uma obra do dia sai cheia', reparo='conserta mais por bloco', ajuste_fino='ajusta em menos tempo', colher_jeito='copia melhor o que viu')
 def curta(k): return CURTA.get(k, '')
 
 

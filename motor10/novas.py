@@ -88,9 +88,12 @@ def na_mesa(S, f, x):
     if h.get('gesto'): x['gesto'] = True
 
 
+SO_UMA = ', uma vez em cada inimigo'
+
+
 def na_ordem(S, f, a, al, o):
     """a linha das ORDENS DE AGORA (agora._artes): o preço de quem não cobra fôlego nem Mana sai inteiro, sem "dá para"; e a que pede um estado diz qual deles o alvo tem"""
-    if a.get('cada'): o['preco'] = f"{a['preco']}, uma vez em cada inimigo"
+    if a.get('cada'): o['preco'] = f"{a['preco']}{SO_UMA}"; o['faz'] = o['faz'].replace(f', sem gastar ação{SO_UMA}', '')      # (o preço já o diz)
     elif a['resta'] is None: o['preco'] = a['preco']
     if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)):
         diz = o['faz'].split(' em quem ')[0].removesuffix(' só').rstrip(',:;')      # (dito o estado do alvo, o "só em quem..." da frase não diz mais nada)

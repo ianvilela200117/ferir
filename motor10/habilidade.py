@@ -1570,12 +1570,15 @@ def mestres(E):
         ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0 or novas.serve_a(E, pid, k)), key=lambda k: (not serve(k), sem_mao(k), k))
         if ks: quem.append(((not serve(ks[0])) + sem_mao(ks[0]), o, q, ks))
     if not quem: return []
-    quem.sort(key=lambda x: (x[0], x[1])); n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []
-    for _, o, q, ks in quem[:n]:
-        nao, preco, bl = ensino_conta(E, pid, o, ks[0])
+    pede = lambda o, k: (c := ensino_conta(E, pid, o, k)) and (c[1] or (10 ** 9 if c[0] else 0)); quem = sorted(((x[0], pede(x[1], x[3][0]), *x[1:]) for x in quem), key=lambda x: x[:3])      # (a equipe, novas) dos que lhe servem igual, primeiro quem ensina de graça, depois o mais barato, e por último quem não o ensina: num lugar de muitos mestres a linha só mostra três
+    n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []; ja = set()
+    for _, _, o, q, ks in quem:
+        ks = [k for k in ks if k not in ja]                 # (a equipe, novas) a técnica que outro daqui já ensina por menos não se repete
+        if not ks or len(L) >= n: continue
+        ja.update(ks[:t]); nao, preco, bl = ensino_conta(E, pid, o, ks[0])
         diz = lambda k: (c := __import__('tabelas_build').curta(k)) and ': ' + c      # (a equipe, novas) o que ela faz, em duas ou três palavras: quem lê escolhe
         L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k}{diz(k)})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
-    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - n}' if len(quem) > n else '')]
+    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - len(L)}' if len(quem) > len(L) else '')]
 
 
 def licao(E, pid, k, como):
