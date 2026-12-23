@@ -201,12 +201,13 @@ def pt3():
     for i, j in ((1, 0), (1, 1), (2, 0), (8, 0), (1, 2), (2, 2), (6, 0), (10, 0)) + tuple((i, j) for i in range(11) for j in range(3)):
         E, pid = nascido(i, j); mid = daqui('caça')(E, pid); vez += [(E, pid, mid)] if mid else []
         if len(vez) == 2: break
-    feitas = mortes = 0; promessa = []; erros = []
+    feitas = mortes = venceu = 0; promessa = []; erros = []
     for r in range(6 if vez else 0):
         E, pid, mid = copy.deepcopy(vez[r % len(vez)]); E['relogio']['semente'] = f"{E['relogio']['semente']}|{r}"; m = missoes.todas(E)[mid]; p0 = prata(E); promessa.append(1 - (1 - m['briga'][1]) ** m['n']); s = diz(missoes.toma, E, pid, mid)
         if f"caca.py sair {m['ermo']} alvo={m['alvo']}" not in s or 'você vence' not in s or 'morre em' not in s or 'caca.py deixar' not in s: erros.append('ao tomar, a mesa não disse o comando e a conta da briga')
         if not recusa(missoes.entrega, E, pid, mid): erros.append('entregou sem caçar')
         feito = lambda: missoes.confere(E, mid, pid)[0]; _caca_ate(E, pid, m['ermo'], m['alvo'], feito)
+        if E['gente'][pid]['estado'] == 'vivo' and missoes.todas(E)[mid]['estado'] == 'falhou': venceu += 1; tarde = recusa(missoes.entrega, E, pid, mid) or ''; erros += [] if 'o prazo dela era o Dia' in tarde else [f'a entrega fora do prazo diz: {tarde}']; continue      # (o dado) quem se feriu muito e passou dos dez dias não é erro da paga: a prova caía assim, uma vez em cada quinze caçadas
         if E['gente'][pid]['estado'] == 'vivo' and feito():
             b0, a0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas']; diz(missoes.entrega, E, pid, mid); feitas += 1
             if E['gente'][pid]['moedas'] != b0 + m['paga'] or E['gente'][m['de']]['moedas'] != a0 - m['paga'] or missoes.todas(E)[mid]['estado'] != 'cumprida': erros.append('a paga não saiu da bolsa de quem pediu')
@@ -217,6 +218,7 @@ def pt3():
     R[f'quem usa mais do que só `atacar` se sai melhor, como a tela diz (cinco pessoas contra duas corças: de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f} de vitória, de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f} de morte)'] = usa[0] > so_ataca[0] and usa[1] < so_ataca[1]
     ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita, e a conta diz com que foi medida'] = o == 'lancar seta sempre' and 'só lançando seta, você vence' in porta.aviso(ma, pm, 'corça') and porta.so_faz(E['gente'][pid]) == 'só atacando' and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça')
     R[f'seis caçadas inteiras: {feitas} feitas e {mortes} mortes, onde a conta da tela esperava {sum(promessa):.1f}'] = feitas >= 2 and mortes <= sum(promessa) + 3
+    if vez: E, pid, mid = copy.deepcopy(vez[0]); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['relogio']['dia'] = m['prazo'] + 1; missoes.virada(E); R['a missão que passou do prazo, na entrega, diz que o prazo passou'] = f"o prazo dela era o Dia {m['prazo']}" in (recusa(missoes.entrega, E, pid, mid) or '')
     # a colheita
     E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['gente'][pid]['carga'][m['alvo']] = m['n']; s = recusa(missoes.entrega, E, pid, mid) or ''
     R['levar o comprado não é colher: a entrega é recusada, e a mesa diz quanto ele colheu'] = 'colheu 0' in s; E['gente'][pid]['carga'].pop(m['alvo'])
@@ -310,7 +312,7 @@ def pt3():
     # a missão torta não entra no save
     tortas = [x for x in (['briga', [2, 0]], ['briga', 'x'], ['briga', [0.9]], ['troca', dict(k='casa')], ['troca', dict(k='materia', bem='pó de fada:0', n=2)], ['troca', dict(k='ouro', n=1)]) if not recusa(estado.aplica, E, 'mestre', [['mundo', 'missoes', 'm0999', x[0], 'poe', x[1]]], texto='a prova: uma missão torta')]
     R['a conta da briga e a paga sem prata, tortas, são recusadas pelo estado' + (f': passaram {tortas}' if tortas else '')] = not tortas and not estado.valida(E)
-    return _fim('PT3 O QUADRO DE PERTO', R, f'caçadas: {feitas} feitas, {mortes} mortes, de 6, e a tela esperava {sum(promessa):.1f}; contra duas corças, de só atacar a usar as habilidades: vitória de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f}, morte de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f}')
+    return _fim('PT3 O QUADRO DE PERTO', R, f'caçadas: {feitas} feitas, {mortes} mortes' + (f', {venceu} fora do prazo' if venceu else '') + f', de 6, e a tela esperava {sum(promessa):.1f}; contra duas corças, de só atacar a usar as habilidades: vitória de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f}, morte de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f}')
 
 
 # ---------- PT4 ----------
