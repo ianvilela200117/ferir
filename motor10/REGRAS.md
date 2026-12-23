@@ -5186,7 +5186,7 @@ No `mercado.py`, o bem se diz pelo nome, com espaço e sem crase: `comprar poç�
 - O mau-olhado, o ladrão e o dia da próxima batida são do Mestre: vão ao SÓ O MESTRE, e à mesa só quando ele descobre.
 - Quem já vivia quando a porta entrou não ganha o pedido do fio (já passou da primeira cena); o quadro, a feira, a casa e quem bate valem para ele desde a primeira virada.
 
-@@MEDIDO@@
+**Medido na junção** (`provas_porta.py`): de 33 nascimentos, os 33 têm fio, missão ao alcance, mato de perto, loja com prata e casa. A porta bate para os 12 moldes, com a chance dita de 61% a 78%. Em 60 dias, sete batidas, uma a cada 6 a 11 dias, e no máximo um dia sem missão ao alcance (o de quem ia receber e saiu de casa; no seguinte há outra). A noite de guarda, dita 90%, saiu 92%.
 
 ### 44.10 A entrada no save
 
@@ -5306,7 +5306,10 @@ Três coisas que põem gente com nome do outro lado: quem quer medir-se com ele,
 
 46.4 **As medidas** (`provas_duelo.py`):
 
-MEDIDAS
+- Parando no primeiro sangue, ninguém morreu em 120 duelos; com `seguir`, 30% morrem. O duelo dura 2,4 rodadas, a técnica aparece em 84% dos lados, e 25% saem com ferida grave.
+- A chance que a tela diz é a do dado: na forja, dita 39% e saiu 37%; na cura, 34% e 33%; no comércio, 29% e 27%; no duelo do segundo elo, 42% e 44%.
+- A missão serve às 140 classes: 72 se provam no duelo, 68 no ofício.
+- O inimigo que volta vence a volta em 37 a 44% das vezes, conforme o nível.
 
 ## 47. A sombra: a masmorra do ladino, a mão na bolsa e o dia sem prata (a equipe do Dia 310)
 
