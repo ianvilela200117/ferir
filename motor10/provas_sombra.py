@@ -255,6 +255,21 @@ def so3(n):
         R['recuar para a sala onde só a armadilha o tinha parado: quem mora ali aparece'] = a == 'armadilha' and b == 'cripta_3' and desc(E)['sala'] == 'cripta_5' and desc(E)['fase'] == 'encontro' and desc(E)['encontro']['viu'] == 'grupo'
         with dado(19): quieto(MS.recuar, E, 'eu')
         R['e dali ainda se recua por onde se veio'] = desc(E)['sala'] == 'cripta_3' and desc(E)['encontro']['viu'] == 'grupo'
+        # quem vem atrás vem primeiro (o dragão acordado vem sempre), mesmo com gente na sala de trás; e, batido ele ali, quem mora na sala aparece
+        def foge_para_a_contornada(com=()):
+            E = cena(com=com); E['lugares']['cripta_5'].update(bichos={'ratazana': 1}, armadilhas=[])
+            with dado(19): quieto(MS.contornar, E, 'eu', 'cripta_5')
+            d = json.loads(json.dumps(desc(E))); d['encontro'].update(viu='eles', inicio='perto'); MS._marca(E, 'eu', d, 'a prova: a ratazana viu o grupo'); return E
+        velha, indole = MS._persegue, MS.caca.K.INVESTE_FUGA; E = foge_para_a_contornada(); vieram = []
+        try:
+            MS._persegue = lambda E, pid, enc, para, L: vieram.append((enc['sala'], para)) or dict(fase='luta', texto='o dragão veio')
+            R['quem vem atrás vem, com gente na sala de trás ou sem'] = quieto(MS.recuar, E, 'eu')['texto'] == 'o dragão veio' and vieram == [('cripta_5', 'cripta_3')]
+            MS._persegue, MS.caca.K.INVESTE_FUGA = velha, 9; venceu = False
+            for s in range(6):
+                E = foge_para_a_contornada(('tome', 'rute')); a = quieto(MS.recuar, E, 'eu'); b = desc(E)['encontro']; quieto(MS.atacar, E, 'eu'); PMA.luta_robo(E, 'eu'); d = desc(E)
+                if E['gente']['eu']['estado'] == 'vivo' and not MS.bichos_de(E, 'cripta_5'): venceu = True; break
+            R['vencida ali a ratazana que veio atrás, aparecem os esqueletos que moram na sala'] = venceu and a['fase'] == 'encontro' and b['onde'] == 'cripta_3' and b['n'] == {'ratazana': 1} and d['sala'] == 'cripta_3' and d['fase'] == 'encontro' and d['encontro']['viu'] == 'eles' and d['encontro']['n'] == {'esqueleto': 3}
+        finally: MS._persegue, MS.caca.K.INVESTE_FUGA = velha, indole
         # o que não dá
         E = cena('cripta_4', com=()); R['a força acorda a sala: recusa e aponta a gazua'] = 'gazua' in (recusa(MS.abrir, E, 'eu', 'guardado', 'força') or '')
         E = cena(com=()); R['contornar para trás: é recuar'] = 'recuar' in (recusa(MS.contornar, E, 'eu', 'cripta_2') or ''); R['para onde não há porta: diz as passagens'] = 'cripta_5' in (recusa(MS.contornar, E, 'eu', 'cripta_7') or '')

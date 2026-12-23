@@ -1247,10 +1247,10 @@ def recuar(E, pid, quebra=False):
     if ant not in cam: d2.update(caminho=cam + [ant], anterior=sid)      # (a equipe, sombra) quem vinha voltando e recua para dentro sabe por onde veio: antes, ouvia que ali era a entrada
     _marca(E, pid, d2, f"o grupo recua {_a_nome(_nm(E, ant))}", mais=jura_ef)
     L = [_txt(f"O grupo recua {_a_nome(_nm(E, ant))} ({_lances(ci)}{'; no escuro, o dobro' if ci > K.CUSTO['ir'] else ''}).")] + [f"{x} quebra a Jura do Corpo de Pedra." for x in quebraram]
-    if ocupada(E, ant): return __import__('sombra').volta_a_eles(E, pid, ant, L, enc.get('viu') == 'eles')      # (a equipe, sombra) a sala que o grupo tinha contornado, ou a em que a armadilha o parou antes de ver quem mora ali
     if enc and enc.get('viu') == 'eles':
         R = _persegue(E, pid, enc, ant, L)
         if R: return R
+    if ocupada(E, ant): return __import__('sombra').volta_a_eles(E, pid, ant, L, enc.get('viu') == 'eles')      # (a equipe, sombra) ninguém veio atrás, e a sala de trás tem gente: a que o grupo tinha contornado, ou a em que a armadilha o parou antes de ver quem mora ali
     R = _fecha_blocos(E, pid, L)
     return R or dict(fase='anda', texto='\n'.join(_txt(x) for x in L + _aqui(E, pid)))
 
@@ -1402,10 +1402,10 @@ def acerta(E, pid):
     if not vivo: R.update(fase='morto', texto='\n'.join(_txt(x) for x in L + [f"{p['nome']} morreu {_em(E, onde)}. A descida acaba aqui (quem ia junto sai sozinho: cena do Mestre)."])); return R
     if not campo:
         L.append(f"O grupo larga o campo e recua {_a_nome(_nm(E, descida(E['gente'][pid])['sala']))}.")
-        if (at_ := descida(E['gente'][pid])['sala']) != sid and ocupada(E, at_): R2 = __import__('sombra').volta_a_eles(E, pid, at_, L, True); R.update(fase=R2['fase'], texto=R2['texto']); return R      # (a equipe, sombra) a sala contornada
         if ocupada(E, sid) and enc.get('viu') != 'grupo':
             R2 = _persegue(E, pid, enc, descida(E['gente'][pid])['sala'], L)
             if R2: R.update(fase=R2['fase'], texto=R2['texto']); return R
+    if (at_ := descida(E['gente'][pid])['sala']) != sid and ocupada(E, at_): R2 = __import__('sombra').volta_a_eles(E, pid, at_, L, True); R.update(fase=R2['fase'], texto=R2['texto']); return R      # (a equipe, sombra) a luta com quem não é dali acabou numa sala com gente (a contornada): ela aparece agora
     R2 = _fecha_blocos(E, pid, L)
     if R2: R.update(fase=R2['fase'], texto=R2['texto']); return R
     if campo and (E['lugares'][mid].get('alarme', 0) or 0) >= K.ALARME['vem']:
