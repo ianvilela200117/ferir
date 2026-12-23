@@ -753,6 +753,12 @@ def _da_casa(E, pid):
     return [k for k in dict.fromkeys(ids) if k != pid and (E['gente'].get(k) or {}).get('estado') == 'vivo' and estado.onde(E, k) == lid]
 
 
+def _benze_diz(E, pid, ids):
+    """a frase de quem benze: Irania se benze, e benze Onofre e Dalva"""
+    os_ = [q for q in ids if q != pid]; eu = E['gente'][pid]['nome']
+    return f"{eu} benze {_nomes(E, os_)}" if pid not in ids else f"{eu} se benze" + (f", e benze {_nomes(E, os_)}" if os_ else '')
+
+
 def benze(E, pid, quem=()):
     """o BENZIMENTO: um bloco leve, uma vez por dia. A marca vem do que se vai enfrentar: a maldição de quem se benze, o perigo do lugar"""
     import estado, ato, habilidade as HB
@@ -764,13 +770,13 @@ def benze(E, pid, quem=()):
         x = E['gente'].get(q) or sys.exit(f'não há a pessoa "{q}"')
         if x['estado'] != 'vivo' or estado.onde(E, q) != lid: sys.exit(f"{x['nome']} não está ali: benze-se quem está à frente")
     if len(ids) > cabem: sys.exit(f"o Benzimento no {H.GRAUS[g]} alcança {cabem} de uma vez (vieram {len(ids)})")
-    com = [q for q in ids if q != pid]; _, pq = ato.passa(E, pid, C.BENZE_BLOCOS, 'rito', esforco='leve', com=com, texto=f"{p['nome']} benze {_nomes(E, ids)}", para=False, uso='prece')
+    com = [q for q in ids if q != pid]; _, pq = ato.passa(E, pid, C.BENZE_BLOCOS, 'rito', esforco='leve', com=com, texto=_benze_diz(E, pid, ids), para=False, uso='prece')
     if E['gente'][pid]['estado'] != 'vivo': return pq or ''
     p = E['gente'][pid]; dia = E['relogio']['dia']; ate = dia * M.BLOCOS_DIA; mal = max([m.get('cat', 0) + 1 for q in ids for m in E['gente'][q].get('maldicoes') or [] if isinstance(m, dict)] + [0])
     ef = [['pessoa', q, 'marca.benzimento', 'poe', dict(ate=ate, n=max(n, benzido(E, E['gente'][q])))] for q in ids if E['gente'][q]['estado'] == 'vivo'] + [['pessoa', pid, 'hab.benzimento', 'usada', dia]]
     ef += HB.marca_uso(E, pid, 'benzimento', None, True, 'benzeu os seus antes do pior', dureza=max(1, min(5, max(mal, _perigo(E, lid)))), diante=next((E['gente'][q]['nome'] for q in com), None))
-    estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{p['nome']} benze {_nomes(E, ids)} ({_pt(n)} até o amanhecer)")
-    return '\n'.join([f"{p['nome']} benze {_nomes(E, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer." + (f' PAROU: {pq}' if pq else '')] + HB.sobe(E, pid))
+    estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{_benze_diz(E, pid, ids)} ({_pt(n)} até o amanhecer)")
+    return '\n'.join([f"{_benze_diz(E, pid, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer." + (f' PAROU: {pq}' if pq else '')] + HB.sobe(E, pid))
 
 
 # ---------- o Risco do Talho (oficio.forjar e oficio.pede: `molde=CHAVE`) ----------
@@ -789,7 +795,7 @@ def talho(E, pid, iid, efeito=None, so_conta=False):
     p = estado.presente(E, pid, 'estudar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há a peça "{iid}"'); dono = E['gente'].get(it.get('dono')) or {}
     if not _tem(p, 'risco_talho'): sys.exit(f"{p['nome']} não tem o Risco do Talho")
     if it.get('onde') or not (it.get('dono') == pid or dono.get('estado') == 'vivo' and estado.onde(E, it['dono']) == p['lugar']): sys.exit(f"{it['nome']} não está à mão: estuda-se a peça própria, ou a de quem está ali e a empresta")
-    if it['cat'] < C.RISCO_DE: sys.exit(f"o Risco do Talho estuda a peça {T.CATS[C.RISCO_DE]} ou melhor ({it['nome']} é {T.CATS[it['cat']]})")
+    if it['cat'] < C.RISCO_DE: sys.exit(f"o Risco do Talho estuda a peça {oficio.FEM[C.RISCO_DE]} ou melhor ({it['nome']} é {oficio.FEM[it['cat']]})")
     todos = _riscaveis(it); ks = [k for k in todos if k not in (p.get('talhos') or [])]
     if not todos: sys.exit(f"{it['nome']} não tem efeito de regra: não há talho a riscar")
     if not ks: sys.exit(f"o livro de {p['nome']} já guarda o que {it['nome']} ensina ({_lista(_nome_ef(k) for k in todos)})")
@@ -862,7 +868,8 @@ def talho_nasce(o, sai, livres, cheios, teto, do_molde):
 
 def talhos(E, pid):
     p = E['gente'][pid]; ks = p.get('talhos') or []
-    if not ks: return f"O LIVRO DE TALHOS de {p['nome']} está em branco: `habilidade.py talho PEÇA` estuda uma peça {T.CATS[C.RISCO_DE]} ou melhor, com efeito de regra."
+    if not ks and not _tem(p, 'risco_talho'): return f"{p['nome']} não tem o Risco do Talho."
+    if not ks: return f"O LIVRO DE TALHOS de {p['nome']} está em branco: `habilidade.py talho PEÇA` estuda uma peça {__import__('oficio').FEM[C.RISCO_DE]} ou melhor, com efeito de regra."
     def um(k): us, n = _usos_mes(E, p, k); return f"{_nome_ef(k)} [{k}]" + (f" (volta no Dia {us[0] + C.MES})" if len(us) >= n else '')
     return 'LIVRO DE TALHOS: ' + ' · '.join(um(k) for k in ks) + f". Cada um abre {_vezes_mes(p)} por mês uma obra que já nasce com ele: `oficio.py forjar PEÇA CATEGORIA molde=CHAVE`."
 
@@ -915,7 +922,7 @@ def voce(E):
     for q, x in _marca(p, 'penhor').items():
         a, b = _palavra(p, q, E); L.append(f"PENHOR: {x['o_que']}, a {E['gente'][q]['nome']}, até o Dia {x['ate']} (cumprir {_pt(a)}; quebrar {_pt(b)}): `habilidade.py cumpre {q} \"o que se fez\"`")
     lid = estado.onde(E, pid); bz = [(q, benzido(E, x)) for q, x in E['gente'].items() if (x.get('marca') or {}).get('benzimento') and x.get('estado') == 'vivo' and estado.onde(E, q) == lid]; bz = [(q, n) for q, n in bz if n]
-    if bz: L.append(f"benzidos até o amanhecer ({_pt(max(n for _, n in bz))}): " + _lista(['você' if q == pid else E['gente'][q]['nome'] for q, _ in sorted(bz, key=lambda x: x[0] != pid)]))
+    if bz: L.append(f"BENZIDOS até o amanhecer ({_pt(max(n for _, n in bz))}): " + _lista(['você' if q == pid else E['gente'][q]['nome'] for q, _ in sorted(bz, key=lambda x: x[0] != pid)]))
     if p.get('talhos') and _tem(p, 'risco_talho') and lid == p['lugar']:
         import oficio
         livres = [k for k in p['talhos'] if (lambda u: len(u[0]) < u[1])(_usos_mes(E, p, k))]

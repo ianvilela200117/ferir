@@ -610,6 +610,12 @@ def _de_luta(k):
     L1 = PH.lado; arq = PH.arqueiro; fracos = lambda q: [L1(f'b{i}', None, 'espada', cat=1, arm=1, nivel=30) for i in range(q)]; mg = lambda nm, h=None: provas.mago(nm, sabe=('seta', 'lança-de-fogo', 'raio', 'escudo'), **({'habilidades': dict(h)} if h else {}))
     tres = lambda pre, h=None: [L1(f'{pre}{i}', h if i == 0 else None, 'espada') for i in range(3)]; h = H.ARTES.get(k); fam = PH.DUELO.get(k)
     if k == 'romper_linha': return (lambda x: [L1('a', x, 'espada'), arq('a2')]), (lambda: [L1('b', None, 'espada'), arq('b2')]), 'perto'
+    if h and h.get('so_em'):                                 # (a técnica que pede o outro já ferido, caído ou preso: os dois lados da conta levam o Corte Fundo, que o deixa sangrando)
+        return (lambda x: [L1('a', dict(x or {}, corte_fundo=3), 'espada')]), (lambda: [L1('b', None, 'espada')]), 'perto'
+    if h and h.get('armas') and set(h['armas']) != set(C.PERTO) and h['armas'][0] in ('adaga', 'punho', 'besta'):      # (a técnica de uma arma só)
+        w = h['armas'][0]; duro = dict(arm=3) if 'prot' in h['g'] else {}
+        if w == 'besta': return (lambda x: [dict(PH.veste(PH.padrao('a', 50, molde='arqueiro'), arma=('besta', 2), arma2=('adaga', 2), armadura=('couro', 2)), **({'habilidades': dict(x)} if x else {}))]), (lambda: [L1('b', None, 'espada')]), 'longe'
+        return (lambda x: [L1('a', x, w)]), (lambda: [L1('b', None, 'espada' if w == 'adaga' else w, **duro)]), 'perto'
     if h:
         fam = {None: 'espada', 'fio': 'espada', 'haste': 'lança', 'peso': 'martelo', 'tiro': None}.get(h.get('arvore'), 'espada'); varios = h['alvo'] not in ('um', 'si')
         if fam is None: return (lambda x: [arq('a', x)]), (lambda: [L1(f'b{i}', None, 'espada') for i in range(3 if varios else 1)]), 'longe'
