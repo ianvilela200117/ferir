@@ -1006,7 +1006,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
     else:
         if alvo not in _viz(E, sid): sys.exit(f'"{alvo}" não é uma sala vizinha {_de(E, sid)}, nem "guardado"')
         pt = porta(E, sid, alvo)
-        if not pt or pt.get('estado') in ('aberta', 'arrombada'): sys.exit(f"{_cap(_porta_diz(E, sid, alvo, pid))} não tem porta fechada: `masmorra.py ir {alvo}`")
+        if not pt or pt.get('estado') in ('aberta', 'arrombada'): sys.exit(f"{_cap(_porta_diz(E, sid, alvo, pid))} já está aberta: `masmorra.py ir {alvo}`")
         fech, cat, chave_alvo, nome, estado_p = pt.get('fechadura'), pt.get('cat', 0), _pk(sid, alvo), _porta_diz(E, sid, alvo, pid), pt['estado']
         ach = _arm_porta(E, sid, alvo)
         if ach is not None and ach[1].get('achada') is None:
