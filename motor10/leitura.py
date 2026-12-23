@@ -579,13 +579,14 @@ def _curto(o, n):
     sobrava "Some no Mato: no ermo,"; os números do veio vêm atrás, se couberem"""
     t = str(o.get('faz') or ''); v = o.get('veio'); c = o.get('unica') and (TL.CURTO.get(f"{o.get('k')} si" if str(o.get('ordem')).endswith(' si') else '') or TL.CURTO.get(o.get('k')))
     if not c or not v and len(t) <= n: return t
-    return f'{c} · {v}' if v and len(c) + len(v) + 3 <= n else c
+    if v: return f'{c} · {v}' if len(c) + len(v) + 3 <= n else __import__('veio').na_tela(dict(o, faz=c), n)      # (a equipe, veio) não cabendo tudo, os números do veio dele vêm primeiro, inteiros
+    return c
 
 
 def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
-    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(_curto(o, n), n) if n > 0 else ''; preco = _preco(o, n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else (_curto(o, n) if o.get('veio') and o.get('unica') and n <= TL.TEXTO[0][0] else _corta(_curto(o, n), n)) if n > 0 else ''; preco = _preco(o, n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 

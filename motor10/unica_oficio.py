@@ -1602,9 +1602,10 @@ def _nariz(E, pid, k, n, tocaia=None, **x):
     """sente a tocaia antes de entrar nela: dispara sozinha quando a luta ia abrir com o lado dele surpreendido"""
     if not tocaia: _nada(f"{_nome(k)} não tem ordem: dispara sozinha quando a luta ia abrir com ele surpreendido")
     if unica.pode(E, pid, k) or not n['sem_surpresa'] or not tocaia['gente'] and 'bicho' not in n['vale_para'] or tocaia.get('morto'): return None
-    _est().aplica(E, tocaia['evento'], _paga(E, pid, k), onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} sente o cheiro da tocaia")
-    if 'os seus' not in n['vale_para'] and len(_vivos_com(E, pid)) > 1: ALERTA[pid] = _agora(E); ALERTA[pid, 'diz'] = f"{_nome(k)}: {_nm(E, pid)} sentiu a tocaia, e não perde o turno; os que andam com ele, sim (1 de cansaço)"; return 'só ele'
-    ALERTA[pid, 'diz'] = f"{_nome(k)}: {_nm(E, pid)} sentiu a tocaia antes de entrar nela: ninguém perde o turno (1 de cansaço)"
+    pago = _paga(E, pid, k); c = sum(e[4] for e in pago if e[:1] == ['pessoa'] and e[2:4] == ['cansaco', 'soma']); custou = f' ({str(c).replace(".", ",")} de cansaço)' if c else ''      # (a equipe, veio) o que se pagou de verdade: a FUNDA paga 2, a vez a mais da LARGA paga 3, a LEVE não paga
+    _est().aplica(E, tocaia['evento'], pago, onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} sente o cheiro da tocaia")
+    if 'os seus' not in n['vale_para'] and len(_vivos_com(E, pid)) > 1: ALERTA[pid] = _agora(E); ALERTA[pid, 'diz'] = f"{_nome(k)}: {_nm(E, pid)} sentiu a tocaia, e não perde o turno; os que andam com ele, sim{custou}"; return 'só ele'
+    ALERTA[pid, 'diz'] = f"{_nome(k)}: {_nm(E, pid)} sentiu a tocaia antes de entrar nela: ninguém perde o turno{custou}"
     if n['escolhe_distancia'] and DITO.get('inicio') in ('longe', 'perto', 'colado'): ALERTA[pid, 'inicio'] = DITO['inicio']
     return 'todos'
 
