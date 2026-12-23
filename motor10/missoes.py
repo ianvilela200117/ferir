@@ -142,7 +142,7 @@ def confere(E, mid, pid):
     """a missão está cumprida por esta pessoa? (verdade, por quê)"""
     m = todas(E)[mid]; t = m['tipo']; a = m.get('alvo')
     if t == 'caça':
-        k = _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{k} de {m['n']}"
+        k = __import__('porta').serve(E, pid, t, a, m.get('ev0', 0)) if E['gente'][pid].get('jogador') else _abates(E, pid, a, m.get('ev0', 0)); return k >= m['n'], f"{k} de {m['n']}"      # (a equipe, porta) o mesmo bicho não paga duas missões
     if t == 'entrega' and m.get('colhe'): return __import__('porta').confere_colhe(E, m, pid)      # (a equipe, porta) a missão de colher: o que saiu do mato pela mão dele
     if t == 'entrega':
         tem_ = (E['gente'][pid].get('carga') or {}).get(a, 0); return tem_ >= m['n'], f"carrega {tem_} de {m['n']}"
@@ -170,9 +170,10 @@ def confere(E, mid, pid):
 def cumpre(E, mid, pid, tipo_ev='missao', frase=None, grupo=None):
     """a missão foi cumprida: a paga sai da bolsa de quem pediu (até o que ele tem), a fama sobe, quem pediu lembra, a frente recua um passo. `grupo` (o plano do rival): a experiência
     da missão vai a cada um do grupo, vivo, no mesmo evento (a paga e a fama, a quem tomou)"""
-    import gente, noticias, nivel, dons
+    import gente, noticias, nivel
     m = todas(E)[mid]; de = m['de']; paga = int(min(m['paga'], _bolsa(E, de)))
-    ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'cumprida'], ['mundo', 'missoes', mid, 'quem', 'poe', pid]] + ([] if dons.calado(E, pid) else [['pessoa', pid, 'fama', 'soma', R.MISSAO_FAMA[m['tipo']]]])      # (fase 3) a Jura do Nome Calado: sem fama
+    fm = __import__('porta').fama(E, m, pid)                 # (a equipe, porta) a missão de perto só faz o nome de quem ainda não o tem; (fase 3) a Jura do Nome Calado: sem fama
+    ef = [['mundo', 'missoes', mid, 'estado', 'poe', 'cumprida'], ['mundo', 'missoes', mid, 'quem', 'poe', pid]] + ([['pessoa', pid, 'fama', 'soma', fm]] if fm else [])
     if paga > 0: ef += ([['pessoa', de, 'moedas', 'soma', -paga]] if de in E['gente'] else [['estoque', de, 'prata', 'soma', -paga]]) + [['pessoa', pid, 'moedas', 'soma', paga]]
     ef += __import__('porta').paga_ef(E, m, pid)            # (a equipe, porta) quem não tem prata paga em casa, matéria ou ensino
     if m['tipo'] == 'entrega':
@@ -213,8 +214,8 @@ def entrega(E, pid, mid):
     ok, pq = confere(E, mid, pid)
     if not ok: sys.exit(f"a missão {mid} ainda não está cumprida: {pq}")
     if m['tipo'] == 'entrega' and p['lugar'] != m['onde']: sys.exit(f"a entrega é {estado.em(E, m['onde'])}")
-    paga = cumpre(E, mid, pid)
-    return f"Missão {mid} cumprida ({pq}): {__import__('porta').paga_diz(E, m, paga)}, fama +{R.MISSAO_FAMA[m['tipo']]}."
+    fm = __import__('porta').fama_diz(E, m, pid); paga = cumpre(E, mid, pid)      # (a equipe, porta) a fama dita é a que ele ganha
+    return f"Missão {mid} cumprida ({pq}): {__import__('porta').paga_diz(E, m, paga)}, {fm}."
 
 
 def larga(E, pid, mid):

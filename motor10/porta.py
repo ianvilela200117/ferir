@@ -421,15 +421,27 @@ def paga_diz(E, m, paga=None):
     return f"ensino ({estado.tantos(t['n'], 'bloco')} de {t['arte']} com {_nm(E, m['de'])})"
 
 
+def fama(E, m, pid):
+    """(missoes.cumpre, missoes.entrega) a fama de cumprir esta missão: a de sempre. A de perto só a dá a quem ainda não tem nome (P.PERTO_FAMA); e a Jura do Nome Calado não tem nenhuma"""
+    import dons, tabelas_regiao as R
+    return 0 if dons.calado(E, pid) or (m.get('perto') and (_p(E, pid).get('fama') or 0) >= P.PERTO_FAMA) else R.MISSAO_FAMA[m['tipo']]
+
+
+def fama_diz(E, m, pid):
+    import dons
+    n = fama(E, m, pid); return f'fama +{n}' if n else 'sem fama' + ('' if dons.calado(E, pid) else f' (a do quadro de perto para em {P.PERTO_FAMA}: o seu nome já passou disso)')
+
+
 def paga_ef(E, m, pid):
-    """(missoes.cumpre) o que a missão sem prata dá: a hospedagem, a matéria que sai do estoque do lugar (o que houver), ou os blocos de ensino (se quem ensina ainda vive)"""
-    t = m.get('troca')
-    if not isinstance(t, dict): return []
-    if t['k'] == 'casa': return [_hospeda(E, pid, m['onde'], t['dias'], m['de'])]
+    """(missoes.cumpre) o que a missão sem prata dá: a hospedagem, a matéria que sai do estoque do lugar (o que houver), ou os blocos de ensino (se quem ensina ainda vive). E, na caça e na
+    colheita, a conta do que já se pagou (`serve`)"""
+    t = m.get('troca'); ef = [_poe(pid, pago(E, pid, m['alvo'], m['n'], m.get('ev0', 0)))] if vale(E) and _m(E, pid) and (m.get('tipo') == 'caça' or m.get('colhe')) else []
+    if not isinstance(t, dict): return ef
+    if t['k'] == 'casa': return ef + [_hospeda(E, pid, m['onde'], t['dias'], m['de'])]
     if t['k'] == 'materia':
         n = min(t['n'], int(E['lugares'][m['onde']]['estoque'].get(t['bem'], 0)))
-        return [['estoque', m['onde'], t['bem'], 'soma', -n], ['pessoa', pid, 'carga.' + t['bem'], 'soma', n]] if n > 0 else []
-    return [['pessoa', pid, 'treino.' + t['arte'], 'soma', t['n']]] if _vivo(E, m['de']) else []
+        return ef + ([['estoque', m['onde'], t['bem'], 'soma', -n], ['pessoa', pid, 'carga.' + t['bem'], 'soma', n]] if n > 0 else [])
+    return ef + ([['pessoa', pid, 'treino.' + t['arte'], 'soma', t['n']]] if _vivo(E, m['de']) else [])
 
 
 def porque(E, m, lid=None):
@@ -462,10 +474,11 @@ def _pq(E, pqs, rs):
     ja = {m.get('porque'): k for k, m in sorted(missoes.todas(E).items())}; novos = [x for x in pqs if x not in ja]; return rs.choice(novos) if novos else min(pqs, key=lambda x: ja[x])
 
 
-def cria_perto(E, pid, lid, memo=None):
-    """põe no quadro deste lugar uma missão que ele alcança (um evento "querer" de quem a pede). Não conta nas vagas do quadro: a missão grande de quem manda segue cabendo. O id, ou None"""
+def cria_perto(E, pid, lid, memo=None, fora=()):
+    """põe no quadro deste lugar uma missão que ele alcança (um evento "querer" de quem a pede). Não conta nas vagas do quadro: a missão grande de quem manda segue cabendo. O id, ou None.
+    `fora`: o que ele já tem por fazer dali, e que a nova não repete"""
     import missoes
-    rs = estado.sorte(E, f'porta|perto|{lid}|{_nm(E, pid)}'); c, k = _candidatas(E, pid, lid, {} if memo is None else memo); mm = _p(E, pid).get('maestria') or {}
+    rs = estado.sorte(E, f'porta|perto|{lid}|{_nm(E, pid)}'); c, k = ([x for x in y if x[3] not in fora] for y in _candidatas(E, pid, lid, {} if memo is None else memo)); mm = _p(E, pid).get('maestria') or {}
     if not c and not k: return None
     vez = P.CACA_VEZ['caça' if mm.get('caça', 0) > mm.get('coleta', 0) else 'coleta' if mm.get('coleta', 0) > mm.get('caça', 0) else None]
     ult = next((m for _, m in sorted(missoes.todas(E).items(), reverse=True) if m.get('perto') and m['onde'] == lid), {}); c2, k2 = ([x for x in y if x[3] != ult.get('alvo')] for y in (c, k))
@@ -488,14 +501,16 @@ def cria_perto(E, pid, lid, memo=None):
 
 
 def garante(E, pid):
-    """o quadro de perto: onde ele está (de onde ele saiu, se está fora), e nos lugares a até um dia, há uma missão que ele alcança. A que ele tomou dali conta como ela"""
+    """o quadro de perto: onde ele está (de onde ele saiu, se está fora), e nos lugares a até um dia, há uma missão que ele alcança. A que ele tomou dali conta como ela por uns dias
+    (P.TOMADA_DIAS): se ele ainda não a fez, aparece outra, até P.TOMADAS tomadas no mesmo lugar"""
     import missoes, noticias
     base = noticias.origem(E, E['gente'][pid]['lugar']); memo = {}; feitas = []
     if not base: return feitas
-    todas = missoes.todas(E); tomou = {m['onde'] for m in todas.values() if m['estado'] == 'tomada' and m.get('quem') == pid and m.get('perto')}
+    minhas = [m for m in missoes.todas(E).values() if m['estado'] == 'tomada' and m.get('quem') == pid and m.get('perto')]
     for lid in sorted(a_um_dia(E, base), key=lambda x: (x != base, x)):
-        if lid in tomou or any(alcanca(E, pid, m, lid) for m in missoes.abertas(E, lid).values()): continue
-        k = cria_perto(E, pid, lid, memo)
+        dali = [m for m in minhas if m['onde'] == lid]
+        if len(dali) >= P.TOMADAS or any(_dia(E) - m['desde'] < P.TOMADA_DIAS for m in dali) or any(alcanca(E, pid, m, lid) for m in missoes.abertas(E, lid).values()): continue
+        k = cria_perto(E, pid, lid, memo, {m['alvo'] for m in dali})
         if k: feitas.append(k)
     return feitas
 
@@ -535,20 +550,30 @@ def do_mato(E, lid):
     return sorted(((k, m) for k, m in missoes.abertas(E).items() if tambem(E, m, lid)), key=lambda x: (x[1]['prazo'], x[0]))[:P.TAMBEM]
 
 
-def colhido(E, pid, bem, desde_ev):
-    """quanto desta matéria a pessoa tirou do mato com a mão dela (ou de quem foi junto) desde aquele evento, pelo registro (como o abate da caça)"""
+def _tirou(E, pid, campo):
+    """[(evento, quanto)]: o que a pessoa (ou o grupo dela) tirou do mato, pelo registro: `bichos.corça`, `coleta.erva:0`"""
     import json, os
-    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); evs = [json.loads(l) for l in open(arq, encoding='utf-8') if f'coleta.{bem}' in l] if os.path.exists(arq) else []; n = 0      # (só as linhas que falam dela: o registro tem megas)
-    for e in evs + E['_novos']:
-        if e['id'] <= desde_ev or pid not in (e.get('quem') or []): continue
-        for x in e.get('efeitos') or []:
-            if isinstance(x, list) and len(x) == 5 and x[0] == 'lugar' and x[2] == f'coleta.{bem}' and x[3] == 'soma' and x[4] < 0: n += -x[4]
-    return int(n)
+    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); evs = [json.loads(l) for l in open(arq, encoding='utf-8') if campo in l] if os.path.exists(arq) else []      # (só as linhas que falam dela: o registro tem megas)
+    return [(e['id'], -x[4]) for e in evs + E['_novos'] if pid in (e.get('quem') or []) for x in e.get('efeitos') or []
+            if isinstance(x, (list, tuple)) and len(x) == 5 and x[0] == 'lugar' and x[2] == campo and x[3] == 'soma' and x[4] < 0]
+
+
+def serve(E, pid, tipo, alvo, ev0):
+    """(missoes.confere) quantas cabeças, ou quanto da matéria, ele tirou do mato desde que tomou este pedido e que ainda não pagaram outro: o mesmo bicho não se paga duas vezes"""
+    L = _tirou(E, pid, ('bichos.' if tipo == 'caça' else 'coleta.') + alvo); tem = sum(n for i, n in L if i > ev0)
+    for x in _m(E, pid).get('pagos') or []:
+        if x['k'] == alvo and x['ev'] > ev0: tem -= max(0, x['n'] - sum(n for i, n in L if x['de'] < i <= ev0))      # (o que o outro pedido já tinha antes deste não sai daqui)
+    return max(0, int(tem))
+
+
+def pago(E, pid, alvo, n, ev0):
+    """a marca dele com mais um pedido de caça ou de colheita pago (os últimos doze: os prazos são curtos)"""
+    m = _m(E, pid); return dict(m, pagos=((m.get('pagos') or []) + [dict(k=alvo, n=n, de=ev0, ev=E['relogio']['eventos'] + 1)])[-12:])
 
 
 def confere_colhe(E, m, pid):
     """(missoes.confere) a missão de colher: o que se leva saiu do mato depois de tomada (comprar na loja e entregar não é colher)"""
-    k = colhido(E, pid, m['alvo'], m.get('ev0', 0)); c = int((_p(E, pid).get('carga') or {}).get(m['alvo'], 0))
+    k = serve(E, pid, 'entrega', m['alvo'], m.get('ev0', 0)); c = int((_p(E, pid).get('carga') or {}).get(m['alvo'], 0))
     return k >= m['n'] and c >= m['n'], f"colheu {k} de {m['n']}" + (f", e carrega {c}" if k >= m['n'] > c else '')
 
 
