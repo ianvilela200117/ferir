@@ -384,6 +384,7 @@ def dado_extra(S, a, e, w, j, hg):
         if a.get('voto_ordem') == 'uma': a['voto_ordem'] = None
         import magia
         hg['voto'] = n(a, 'golpe_voto', 'dano') * (2 if n(a, 'golpe_voto', 'dobro') and S.get('magia') and magia.maldito(S, e) else 1)      # o dobro contra o maldito, do Perito (o forte abre no Perito: 12.4)
+        if a.get('controla'): L.diz(S, f"    o Golpe de Voto de {a['nome']}: +{L._n(hg['voto'])} neste golpe ({n(a, 'golpe_voto', 'mana')} de Mana)")
     return x
 
 
@@ -844,6 +845,8 @@ def _decide_arte(S, f, o, pagou):
         if S.get('magia'): __import__('magia').sem_ordem(S, f)      # (a equipe, leitura) o mago que ficou sem ordem segura e a luta pergunta já, e não na vez seguinte, que se perdia inteira
     if st == 'espera' and H.ARTES[k]['g'].get('ponta') and why == PONTA_ESPERA and not o.get('disse'):      # (o jogador de guerra) com todos já colados, a Guarda de Ponta esperava a luta inteira sem dizer nada, e ele só batia
         o['disse'] = True; L.diz(S, f"  {f['nome']} guarda a ordem {_contrai('de', k)}: {why}")
+    if st == 'espera' and why.startswith('inimigo colado') and not o.get('disse'):      # (a conferência da leitura) o tiro mandado com o inimigo longe, e ele colou antes: a técnica esperava a luta inteira, calada, e ele só batia de faca. A luta para e diz, uma vez
+        o['disse'] = True; L._para(S, f, f"a ordem {_contrai('de', k)} espera: com o inimigo colado, {f['nome']} está com a arma de perto na mão, e não atira", so_controlado=True)
     if st == 'espera' or (st == 'nao' and sempre and 'fôlego' in why): return None
     if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar' and not _arte_arma(S, f, k)['distancia']: return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
     if st == 'nao':

@@ -24,7 +24,7 @@ ATOS = {
     'recarrega': ('recarrega', 'recarregam'), 'espera': ('espera', 'esperam'), 'sopro': ('SOPRA', 'SOPRAM'), 'lanca': ('lança {q} em {a}', 'lançam {q} em {a}'), 'lanca_so': ('lança {q}', 'lançam {q}'),
     'comeca': ('começa a puxar {q}', 'começam a puxar {q}'), 'solta': ('solta {q} em {a}', 'soltam {q} em {a}'), 'solta_so': ('solta {q}', 'soltam {q}'), 'faz': ('faz {q} em {a}', 'fazem {q} em {a}'), 'faz_so': ('faz {q}', 'fazem {q}'),
     'bebe': ('bebe', 'bebem'), 'cuida': ('cuida das feridas', 'cuidam das feridas'), 'anima': ('chama os seus', 'chamam os seus'), 'perde': ('perde o turno', 'perdem o turno'), 'surpreso': ('não esperava: não age na primeira rodada', 'não esperavam: não agem na primeira rodada'),
-    'longe': ('está longe demais para se ler', 'estão longe demais para se ler'), 'escuro': ('não se deixa ler no escuro', 'não se deixam ler no escuro'), 'neblina': ('não se deixa ler na neblina', 'não se deixam ler na neblina'), 'guarda': ('tem Mana e guarda um feitiço que você ainda não viu', 'têm Mana e guardam feitiço que você ainda não viu'),
+    'longe': ('está longe demais para se ler', 'estão longe demais para se ler'), 'escuro': ('não se deixa ler no escuro', 'não se deixam ler no escuro'), 'neblina': ('não se deixa ler na neblina', 'não se deixam ler na neblina'), 'guarda': ('tem Mana e guarda um feitiço que você ainda não viu (a conta não o soma: espere levar mais)', 'têm Mana e guardam feitiço que você ainda não viu (a conta não o soma: espere levar mais)'),
 }
 DE_CAJADO = ('vem', 'vem_bate', 'vem_se', 'bate', 'levanta_bate', 'espera')      # o que o ensaio diz de um conjurador quando nenhum feitiço que fere foi visto ainda: na luta de verdade ele lança
 
@@ -47,12 +47,16 @@ APERTO_CAI = 0.4            # ... e também quando até na melhor ordem de luta 
 SALVA = 0.10                # a ordem que poupa isto do PV dele (contra a de atacar), e quase não fere, é uma saída: a poção, o emplastro, o escudo
 FOLEGO_BAIXO = 0.5          # abaixo da metade do fôlego, a ordem de tomar fôlego aparece
 FERIDO = 0.85               # o aliado abaixo disto do PV é o que se cobre
+ATA_DESDE = 0.03            # `atar` aparece quando o filete mais forte tira isto do PV por rodada ...
+ATA_SABE = 'estanca'                 # quem tem esta técnica já vê o `atar` dela no agora.opcoes
+ATA_RODADAS = 2             # ... e a nota dela conta o sangue de até tantas rodadas depois desta (a luta raramente dura mais)
 OUTRO_FERIDO = 0.15         # o inimigo mais ferido só ganha linha própria se está isto (da vida dele) abaixo do da ordem
 
 # ---------- 4. a tela ----------
 LINHAS = 10                 # as linhas de ordem, no máximo (com dois comandados, metade para cada um)
 MINIMO = 3                  # e nunca menos que estas, por mais cheia que a tela esteja
 TELA = 2500                 # bytes de uma parada inteira, com o registro do que aconteceu
+REGISTRO = 700              # o registro acima disto junta numa linha os erros seguidos do mesmo golpe
 RODAPE = 135                # o que o ato.py ainda escreve embaixo do quadro
 # a tela encolhe até caber, passo a passo: (quantas letras do "o que faz" cabem na linha, com pelo menos quantas linhas de ordem, e se ainda leva o "não agora" e o "valem sozinhas"). A ordem que perde a linha
 # vai no "também"; o que uma técnica faz é das últimas coisas a sair (o nome dela sozinho não diz nada a quem a lê pela primeira vez), e no passo −1 saem o preço e o nome que a ordem já diz

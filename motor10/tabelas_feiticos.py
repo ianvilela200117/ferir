@@ -49,7 +49,7 @@ NOVOS = {
     # ---------- VERDE ----------
     'vinha':             (F('verde', 1, 2), dict(tipo='empurra', alc=6, casas=-3), 'um cipó arrasta o inimigo para perto de você'),
     'casca':             (F('verde', 1, 2), dict(tipo='escudo', alc=4, poe='casca', dur=99), 'pele de casca num dos seus até o fim da luta: os golpes tiram menos; o fogo, mais'),
-    'granizo':           (F('verde', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='gelo', limpa=True), 'gelo do alto, e nada o atrapalha: o escuro, a chuva, a cobertura, gente no caminho'),
+    'granizo':           (F('verde', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='gelo', limpa=True), 'gelo do alto: nem o escuro, nem a chuva, nem a cobertura, nem gente no caminho o atrapalham'),
     'aguaceiro':         (F('verde', 1, 2), dict(tipo='campo', alc=0, poe_campo=('chuva',)), 'faz chover na luta: flecha e feitiço erram mais, e todos ficam molhados'),
     'enxame':            (F('verde', 2, 6), dict(tipo='area', alc=6, dado='1d4', veneno=(0.5, 3), alvos=3), 'vespas numa casa: ferem pouco e envenenam até 3 nela, seus também'),
     'inverno':           (F('verde', 3, 6), dict(tipo='area', alc=6, dado='1d10', lado=1, poupa=True, deixa=('lento', 2), elem='gelo'), 'no turno seguinte, o frio cai em três casas: fere, e o inimigo nelas quase não anda'),
@@ -110,7 +110,7 @@ COMBINA = {
 # Medido contra o curto (provas_feiticos, a prova do cheio): na cena em que a mesa o mostra, de −6 a +12 pontos; lançado sempre, na cena errada, perde. O desenho de fora dava ao espinho só o veneno longo, à
 # sangria só a devolução inteira e ao prender 3 turnos: os três saíam sempre piores que dois curtos (−4 a −14), e escolha que nunca vale não é escolha. O que cada um ganhou a mais está aqui.
 CHEIO = {
-    'seta':          dict(mana=3, pal='cheia', diz='+4 no lance, e nada o atrapalha: o escuro, a chuva, a cobertura, gente no caminho', poe=dict(limpa=True, conj=4)),
+    'seta':          dict(mana=3, pal='cheia', diz='+4 no lance, e nem o escuro, nem a chuva, nem a cobertura, nem gente no caminho o atrapalham', poe=dict(limpa=True, conj=4)),
     'escudo':        dict(mana=3, pal='cheio', diz='em você e num dos seus a até 4 casas', poe=dict(dois=True)),
     'cura':          dict(mana=5, pal='cheia', diz='alcança 4 casas (a curta é colada)', soma=dict(alc=3)),
     'amparo':        dict(mana=3, pal='cheio', diz='todos os seus caídos e sangrando a até 2 casas', poe=dict(alc=2, roda=2)),
