@@ -18,6 +18,8 @@ AC10 O QUE SE GASTAVA À TOA: a gazua não nasce com efeito por escolher (nenhum
     número sem tamanho recusa-se com uma frase.
 AC11 A MESA SÓ OFERECE O QUE ACEITA: em vidas de berços diferentes (com fome e sem, com comida na bolsa e sem), cada comando que as telas de leitura escrevem inteiro entre crases, dado de verdade: nenhum se recusa.
 AC12 DE FORA DE CASA: na caçada, na descida e na estrada, os comandos da vila e os das outras saídas dizem uma frase: nunca um erro de programa, nunca o registro do evento recusado.
+AC13 A CONFERÊNCIA: o que quem não construiu achou jogando: o nó do tratar diz os dias que dá; o mercado dá ao Carisma só o que é dele; a palavra de madrugada dura um dia; o feitiço pelo nome que a mesa escreve;
+    a ordem que ainda espera (a técnica longe do alvo, com o fôlego que enche debaixo dela; a atadura, o Brado e o remate que caem na ação a mais do esforço) não sai da fila sem se fazer.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
 import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
@@ -686,7 +688,78 @@ def ac12():
     return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)
 
 
+# ---------- AC13 a conferência: o que quem não construiu achou, jogando ----------
+def ac13():
+    import re, mercado, unica_gente as UG, tabelas_mundo as M, tabelas_atributos as TA, provas_unicas as PU, provas_unicas_oficio as PO
+    R = {}; num = lambda t: float(t.replace('.', '').replace(',', '.'))
+    # o nó do tratar: a árvore diz os dias que o tratamento dá de verdade (dizia "+50% de dias de repouso a menos", e é meio dia)
+    E0, pid = mundo(); _rico(E0, pid); p = E0['gente'][pid]; p['maestria']['cura'] = 8; p['moedas'] = 500; p['arvore'] = []; q = next(i for i, x in E0['gente'].items() if i != pid and x['estado'] == 'vivo' and x['lugar'] == p['lugar'])
+    estado.aplica(E0, 'mestre', [['ferida', q, 'abre', 'braços', False], ['ferida', q, 'abre', 'pernas', False], ['pessoa', pid, 'carga.remédio', 'soma', 3]], texto='a prova'); mau = []; dias = {}
+    for k in [None] + [k for k, n in arvore.NOS.items() if any(e[1] == 'tratar' for e in n['ef'])]:
+        E = copy.deepcopy(E0); E['gente'][pid]['arvore'] = [k] if k else []; m = re.search(r'ganham ([\d,]+) dia', quieto(magia_mundo.tratar, E, pid, q)); dias[k] = num(m[1]) if m else -1; d = dias[k] - dias[None]
+        if k and not (d > 0 and ('+meio dia de repouso' if d == .5 else f'+{d:g} dia') in arvore._ef_diz(arvore.NOS[k])): mau.append(f"{k}: dá {d:g} dia, e a árvore diz {arvore._ef_diz(arvore.NOS[k])!r}")
+    R[f"os {len(dias) - 1} nós do tratar dizem os dias que dão" + (': ' + '; '.join(mau[:3]) if mau else '')] = not mau and len(dias) > 5
+    # o nó de ofício muda a conta que decide a obra do ofício dele (a Medida Funda e o Traço Largo davam prumo, que a leva e a gravação não leem: não faziam nada)
+    p = E0['gente'][pid]; mau = []; n = 0
+    for k, no in arvore.NOS.items():
+        for of in [a for a in ([no['arvore']] if no['arvore'] else no['arvores']) if a in arvore.OFICIOS_SOMA and any(e[0] == 'mod' and e[1] in ('soma', 'prumo') for e in no['ef'])]:
+            fn = (lambda: oficio.valor(E0, pid, 1, of)) if of in oficio.O.VALOR_OFICIOS else (lambda: oficio.conta(E0, pid, 1, of)); p['arvore'] = []; a = fn(); p['arvore'] = [k]; b = fn(); n += 1
+            if (a['soma'], a.get('fx')) == (b['soma'], b.get('fx')): mau.append(f"{k}: {arvore._ef_diz(no)}, e a conta da obra não muda")
+    p['arvore'] = []; R[f'os {n} nós de ofício mudam a conta da obra' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 25
+    # o mercado dá ao Carisma só o que é dele: os nós da venda têm o nome deles
+    for car, nos in ((50, []), (50, ['com_venda']), (100, []), (100, ['com_venda', 'com_preco']), (20, ['com_venda'])):
+        E, eu = PO.mundo(); E['mundo'].setdefault('oculto', {})[TA.MARCO] = 1; [y['atributos'].setdefault(x, 50) for y in E['gente'].values() for x in TA.NOVOS]; y = E['gente'][eu]; y['atributos']['Carisma'] = car; y['arvore'] = nos; l0 = mercado.ver(E, eu)[0]
+        dito = {n: num(v) / 100 * (1 if s == 'mais' else -1) for n, v, s in re.findall(r'; (o seu Carisma|os seus nós): ([\d,]+)% a (mais|menos)', l0)}
+        R[f'Carisma {car}, {len(nos)} nós da venda: cada um com o número dele'] = abs(dito.get('o seu Carisma', 0) - TA.venda(car)) < 1e-9 and abs(dito.get('os seus nós', 0) - arvore.mod(y, 'venda')) < 1e-9 and abs(sum(dito.values()) - mercado.carisma(E, eu)) < 1e-9
+    # a palavra dita de madrugada: um dia, como em qualquer hora (a da Recebida durava 7 blocos, mais que a da Plena); e o feitiço pelo nome que a mesa escreve
+    with PU.rascunho():
+        for g in (0, 1, 2):
+            c = PU._Cena('palavra_na_boca', g); c.E['relogio'].update(bloco=0); c.manda('magia_mundo', 'guarda seta'); m = UG._u(c.p, 'boca'); R[f'degrau {g}: a palavra dita de madrugada dura o dia, e não mais'] = m['f'] == 'seta' and 1 <= m['ate'] - estado.agora(c.E) <= M.BLOCOS_DIA
+        c = PU._Cena('palavra_na_boca', 0); R['`guarda Seta`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'guarda Seta') is None and UG._u(c.p, 'boca')['f'] == 'seta'
+        c = PU._Cena('ps_arc_truque', 0); L, n = UG.truque_falta(c.E, c.eu); f = next(x for x in L if '-' in x or any(ord(y) > 127 for y in x)); nm = T.nome_feitico(f).replace('-', ' ').title(); R[f'`truque {nm}`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'truque ' + nm) is None and f in c.p['feiticos']
+    mau, n = _espera(); R[f'{n} ordens que esperam (o alvo longe, o fôlego que enche, a ação a mais do esforço): nenhuma sai da fila sem se fazer ou sem a mesa dizer' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 40
+    return _fim('AC13 A CONFERÊNCIA', R)
+
+
+def _espera():
+    """a ordem que ainda não pode sair, com outra debaixo dela que acaba antes: (o que sumiu calado, quantas conferidas)"""
+    import provas_build as PB, unica_luta, tabelas_unicas as U, agora, habilidade
+    mau = []; n = 0
+    def roda(S, nome, od, sinal, quem, vezes=6):            # cada ordem de uma vez (pela ação dela) ainda está na fila, ou tem o sinal dela no registro ou numa parada
+        nonlocal n; luta.leva(S, [f'{nome}: {o}' for o in od]); log = list(S['log']); f = luta.por_nome(S, nome); fica = [(x, x['acao']) for x in luta._fila(S, f) if luta.de_uma_vez(x)]; n += 1
+        for _ in range(vezes):
+            if S['fim'] or f['estado'] != 'pe': return
+            S['log'] = []; S['paradas'] = []; luta.rodada(S); log += S['log'] + S['paradas']; f = luta.por_nome(S, nome); t = '\n'.join(log); fila = luta._fila(S, f)
+            for x, a in fica:                                # (a que muda de ação dentro da fila também se perdeu)
+                if a in sinal and not (x['acao'] == a and any(x is y for y in fila)) and sinal[a] not in t: mau.append(f"{quem}: `{od}`: a de {a} sumiu calada na rodada {S['r']}"); return
+    # (1) a Arte que espera o alcance, em cima do fôlego que enche: virava `segurar`, e a Arte se perdia
+    for m, i, b in PB.TODAS:
+        S0 = _longe(m, i)
+        for arte in dict.fromkeys(o['ordem'].replace('goblin 1', 'goblin 2') for o in agora.opcoes(S0, luta.por_nome(S0, 'Prova')) if o['pode'] and o['ordem'] and o['ordem'].startswith('fazer') and ' em goblin' in o['ordem']):
+            S = copy.deepcopy(S0); luta.semente(4); od = ['folego', arte]; T_ = copy.deepcopy(S)
+            if recusa(luta.leva, T_, [f'Prova: {arte}']): continue      # (a que pede dois alvos diferentes)
+            x = luta._fila(T_, luta.por_nome(T_, 'Prova'))[0]
+            if x['acao'] == 'fazer': roda(S, 'Prova', od, {'fazer': habilidade.nome(x['hab']).split(' ', 1)[-1]}, f'{m} {i}')
+    # (2) as de uma vez que caem na ação a mais do esforço (ela só golpeia): saíam da fila sem se fazer
+    for od, sinal in ((['atar', 'beber cura'], {'atar': 'Prova se ata', 'beber': 'Prova bebe '}), (['fazer brado', 'beber cura'], {'fazer': 'BRADO'}), (['fazer brado', 'atar'], {'fazer': 'BRADO', 'atar': 'Prova se ata'})):
+        for s in range(8):
+            S, f = _dupla_cena(None, 5 + s); f['hab']['brado'] = 2; f['chao'] = True; luta.semente(s); roda(S, 'Prova', od, sinal, 'a ação a mais', 3)
+    b = next(k for k in unica_luta.FEITIO if str(U.HABS[k].get('classe')).startswith('X:') and 'peso' in U.HABS[k]['classe'] and U.da_luta(U.HABS[k])); un = f"{b}+{next(z for z in ('haste', 'fio') if z not in U.HABS[b]['classe'])}"
+    for s in range(8):                                      # (o remate do trio, que a pessoa da prova ganha)
+        S, f = _dupla_cena(un, 5 + s); luta.semente(s); roda(S, 'Prova', ['fazer remate em lobo 1', 'atar', 'beber cura'], {'unica': 'emate', 'atar': 'Prova se ata', 'beber': 'Prova bebe '}, 'o remate na ação a mais', 3)
+    return mau, n
+
+
+def _longe(m, i):
+    """uma build a 6 casas de dois goblins que não caem, com o fôlego cheio"""
+    import provas_build as PB, bichos
+    luta.semente(2); S = PB._cena(m, i, contra=[dict(bichos.bicho('goblin'), nome=f'goblin {j}') for j in (1, 2)]); S.update(quieto=False, comecou=True); f = luta.por_nome(S, 'Prova'); f.update(fol=f['folmax'], pv=4000, pvmax=4000)
+    for j in (1, 2): luta.por_nome(S, f'goblin {j}').update(x=f['x'] + 6, pv=4000, pvmax=4000)
+    return S
+
+
 PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11, ac12)
+PROVAS += (ac13,)
 
 
 def main(N=60, so=None):

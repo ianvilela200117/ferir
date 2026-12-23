@@ -1261,6 +1261,16 @@ def _viva(S, f):
     return (o.get('antes') or {}) if o.get('acao') in ('fazer', 'unica') else o
 
 
+def _acabou(S, f, o):
+    """(a equipe, acertos) a ordem `o` acabou: sai da fila de onde estiver, e a que ainda espera em cima dela (a técnica fora do alcance, a única) fica. (A de baixo, acabada, levava a de cima, calada)"""
+    cima = None; x = S['ordens'].get(f['nome'])
+    while isinstance(x, dict) and x is not o: cima, x = x, x.get('antes')
+    if not isinstance(x, dict): return
+    if cima: cima['antes'] = o.get('antes')
+    elif o.get('antes'): S['ordens'][f['nome']] = o['antes']
+    else: S['ordens'].pop(f['nome'], None)
+
+
 def _sob_unica(o):
     """(a equipe, acertos) a única que espera pode ter o remate esperando debaixo dela: para ver a ordem que vale enquanto isso, passa pelas duas"""
     while o.get('acao') == 'unica' and (o.get('antes') or {}).get('acao') == 'unica': o = o['antes']
@@ -1292,12 +1302,11 @@ def _decide(S, f, pagou):
         if f.get('controla'): o = _viva(S, f); acao = o.get('acao', 'atacar')
     custo = w['folego'] + (0 if pagou else _peso(S, f))
     if acao == 'folego' and f['fol'] >= f['folmax']:        # A ORDEM DE TOMAR FÔLEGO ACABA QUANDO O FÔLEGO ENCHE: daí em diante segura (bate em quem chega), e a luta para e pergunta
-        acao = 'segurar'; (S['ordens'].get(f['nome']) or {}).update(acao='segurar')
+        acao = 'segurar'; (o if f.get('controla') else S['ordens'].get(f['nome']) or {}).update(acao='segurar')      # (a equipe, acertos) é a ordem de fôlego que vira `segurar`, e não a técnica que espera em cima dela (ela sumia, calada)
         _para(S, f, f"{f['nome']} recuperou o fôlego ({'/'.join(map(str, _fol_visto(f)))}): a ordem de tomar fôlego acabou, e agora segura até nova ordem", so_controlado=True)      # (a conferência do Dia 59) sem o dom escondido
     if acao in ('atar', 'animar', 'sede') and f.get('controla'):     # (fase 1b) as ordens de uma vez: atar [ALIADO] e animar (o Escudo que Conta); (fase 5a) e a Sede; depois, volta a ordem de antes
-        ant = o.get('antes')
-        if ant: S['ordens'][f['nome']] = ant
-        else: S['ordens'].pop(f['nome'], None)
+        if f.get('_a_mais'): return ('espera',)             # (a equipe, acertos) a ação a mais do esforço só golpeia: a ordem espera o turno que vem (saía da fila sem se fazer, calada)
+        _acabou(S, f, o)
         return ('atar', o.get('alvo')) if acao == 'atar' else ('animar',) if acao == 'animar' else ('sede',)
     if S.get('lenda') and not f.get('controla') and f.get('sede_arma') and not f.get('sede_acesa') and (w.get('efeitos') or {}).get('sede') and f['pv'] < f['pvmax'] * TPC.SEDE['acorda_pv']:
         return ('sede',)                                    # (fase 5a) quem o jogador não comanda acorda a Sede quando o PV cai abaixo da metade
@@ -1377,9 +1386,7 @@ def _decide_dons(S, f, o, acao, colado):
         alvo = (o.get('alvo') if acao == 'puxar' else None) if f.get('controla') else (cs[0]['nome'] if cs else None)
         if alvo and any(x['nome'] == alvo for x in cs): return ('puxar', alvo)
     if f.get('controla') and acao in ('dobrar', 'puxar'):
-        ant = o.get('antes')
-        if ant: S['ordens'][f['nome']] = ant
-        else: S['ordens'].pop(f['nome'], None)
+        _acabou(S, f, o)
         _para(S, f, f"a ordem de {f['nome']} ({acao}) não pôde: " + ('a Voz que Dobra já saiu (1 por luta, 2 por dia) ou não há inimigo a 3 casas' if acao == 'dobrar' else 'não há caído colado que role a morte, ou as Mãos já puxaram hoje'))
     return None
 
@@ -1390,10 +1397,7 @@ def _dobra(S, f):
     for e in inimigos(S, f):
         if dist(f, e) <= TD.FEITOS['voz_dobra']['casas']: e['medo_fontes'][f"voz:{f['nome']}"] = max(e['medo_fontes'].get(f"voz:{f['nome']}", 0), cd)
     diz(S, f"  {f['nome']} solta a Voz que Dobra: quem está a {TD.FEITOS['voz_dobra']['casas']} casas testa a coragem contra {cd}")
-    if f.get('controla'):
-        o = S['ordens'].get(f['nome']) or {}; ant = o.get('antes')
-        if ant: S['ordens'][f['nome']] = ant
-        else: S['ordens'].pop(f['nome'], None)
+    if f.get('controla'): _acabou(S, f, next((x for x in _fila(S, f) if x.get('acao') == 'dobrar'), None))
 
 
 def _puxa(S, f, nome):
@@ -1402,10 +1406,7 @@ def _puxa(S, f, nome):
     if not o or o['estado'] != 'caido' or dist(f, o) > 1: diz(S, f"  {f['nome']} estende as mãos, mas não alcança ninguém caído"); return
     o['morte'] = [3, o['morte'][1]]; o['sangra'] = None; o['filetes'] = []; f['maos_usos'] = int(f.get('maos_usos') or 0) + 1; f['firmou'] = f.get('firmou', 0) + 1; _conta(S, 'maos_puxam')
     diz(S, f"  {f['nome']} puxa {o['nome']} de volta (as Mãos que Puxam): fica estável e para de sangrar")
-    if f.get('controla'):
-        od = S['ordens'].get(f['nome']) or {}; ant = od.get('antes')
-        if ant: S['ordens'][f['nome']] = ant
-        else: S['ordens'].pop(f['nome'], None)
+    if f.get('controla'): _acabou(S, f, next((x for x in _fila(S, f) if x.get('acao') == 'puxar'), None))
 
 
 def _peso(S, f):
@@ -1478,6 +1479,7 @@ def _turno(S, f):
         if S.get('unicas'): f['_uni_ra'] = max(0, min(base - feitas, resta))      # (a parte 10) as ações que restam: a única de turno inteiro espera o turno que a cabe
         resta -= 1
         if mg: f['_restam'] = max(0, base - feitas) if hm else max(0, T.ACOES - feitas)
+        if f.get('controla'): f['_a_mais'] = feitas >= base      # (a equipe, acertos) esta é a ação a mais: a atadura, o Brado, a Mira que caem nela esperam
         ac = _decide(S, f, pagou); w = arma_de(S, f)
         if f.get('_uni_mais'): q = f.pop('_uni_mais'); custos[i_ + 1:i_ + 1] = [1] * q; base += q; resta += q      # (a parte 10) a ação a mais que a única deu agora mesmo
         if feitas >= base:                                     # a ação A MAIS (o esforço): só para golpear, e guardando um terço do fôlego (a postura agressiva gasta tudo)

@@ -132,7 +132,7 @@ ARVORES = {
       N('cura_mana', 'o Fôlego da Cura', M('mana', 2)), N('cura_mestre', 'a Mão de Curandeiro', M('tratar', .5), M('venda', .03)))],
     selo=N('cura_selo', 'a Mão que Devolve', M('tratar', 1))),
  'alquimia': dict(nome='a Alquimia', ramos=[
-    R('a Leva', N('alq_olho', 'o Olho de Frasco', M('soma', 1)), N('alq_dura', 'a Leva Forte', M('soma', 2)), N('alq_medida', 'a Medida Funda', M('prumo', 2)),
+    R('a Leva', N('alq_olho', 'o Olho de Frasco', M('soma', 1)), N('alq_dura', 'a Leva Forte', M('soma', 2)), N('alq_medida', 'a Medida Funda', M('soma', 1), M('coleta', 1)),      # (a equipe, acertos) dava +2 de prumo, que a leva e a gravação não têm (só a peça da forja e do couro): era nó morto
       N('alq_mao', 'a Mão de Leva', M('soma', 1)), N('alq_mestre', 'o Alambique de Mestre', M('soma', 2))),
     R('a Erva', N('alq_coleta', 'a Mão de Erva', M('coleta', 1)), N('alq_venda', 'o Frasco Vendido', M('venda', .04)), N('alq_compra', 'a Erva Barata', M('compra', .04)),
       N('alq_rastro', 'o Olho de Brejo', M('rastro', 2)), N('alq_fala', 'o Boticário', M('fala', 2))),
@@ -140,7 +140,7 @@ ARVORES = {
       N('alq_paciencia', 'a Medida Certa', H('medida_certa')), N('alq_calejo', 'o Calejo do Veneno', M('pv', .05)))],
     selo=N('alq_selo', 'a Pedra do Boticário', M('soma', 3))),
  'encanto': dict(nome='o Encanto', ramos=[
-    R('a Runa', N('enc_olho', 'o Olho de Runa', M('soma', 1)), N('enc_funda', 'a Runa Funda', M('soma', 2)), N('enc_traco', 'o Traço Largo', M('prumo', 2)),
+    R('a Runa', N('enc_olho', 'o Olho de Runa', M('soma', 1)), N('enc_funda', 'a Runa Funda', M('soma', 2)), N('enc_traco', 'o Traço Largo', M('soma', 1), M('venda', .02)),      # (a equipe, acertos) idem
       N('enc_mao', 'a Mão de Runa', M('soma', 1)), N('enc_mestre', 'a Mesa de Mestre', M('soma', 2))),
     R('a Mana', N('enc_mana', 'o Poço', M('mana', 2)), N('enc_curta', 'a Mana Curta', H('mana_curta')), N('enc_rito', 'a Mão no Rito', H('mao_rito')),
       N('enc_conjura', 'o Traço no Ar', M('conjura', 1)), N('enc_corrente', 'a Corrente', H('corrente'))),

@@ -3314,6 +3314,7 @@ def decide(S, f, o, pagou):
     if o.get('acao') != 'unica': return _de_sempre(S, f, o)
     k = o['unica']; als = [x for x in (L.por_nome(S, nm) for nm in o.get('alvos') or []) if x]; n = unica.luta_n(f, k); b = _b(k); minha = _minha(k); ac = ('unica', k, o.get('alvos') or [], o.get('casa'), o.get('como'))
     if o.get('remate'):
+        if f.get('_a_mais'): return None                    # (a equipe, acertos) a ação a mais do esforço só golpeia: o remate espera o turno que vem (saía da fila sem se fazer, calado)
         _volta_antes(S, f, o); e = als[0] if als else None      # (a equipe, acertos) o alvo é conferido de novo na hora: o que caiu ou saiu do alcance não leva o remate, e a mesa diz (ele fica para a próxima ordem)
         if e is None or e['estado'] != 'pe' or L.dist(f, e) > max(1, L.arma_de(S, f)['alcance']) or f['fol'] < 1:
             m = 'falta 1 de fôlego' if e is not None and e['estado'] == 'pe' and f['fol'] < 1 else f"{(o.get('alvos') or ['o alvo'])[0]} não está mais ao alcance"; L.diz(S, f"  {f['nome']}: o remate não saiu ({m}); não foi gasto"); L._para(S, f, f"o remate de {f['nome']} não saiu: {m}", so_controlado=True); return None

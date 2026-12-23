@@ -523,11 +523,10 @@ def decide(S, f, o, pagou):
     if f.get('controla'):
         if o.get('acao') != 'fazer': return None
         if o['hab'] in H.ARTES: return _decide_arte(S, f, o, pagou)
-        k = o['hab']; ant = o.get('antes'); sempre = o.get('sempre')
-        def volta_ordem():
-            if ant: S['ordens'][f['nome']] = ant
-            else: S['ordens'].pop(f['nome'], None)
+        k = o['hab']; sempre = o.get('sempre')
+        def volta_ordem(): L._acabou(S, f, o)               # (a equipe, acertos) a única que espera em cima dela fica
         why = _nao_pode(S, f, k, o.get('alvo'))
+        if not why and not sempre and f.get('_a_mais'): return None      # (a equipe, acertos) a ação a mais do esforço só golpeia: o Brado, a Mira esperam o turno que vem (saíam da fila sem se fazer, calados)
         if why:                                             # sem `sempre`, a ordem de uma vez que não pôde para a luta; com `sempre`, acabou o que paga: volta a ordem de antes
             volta_ordem(); L._para(S, f, (f"a ordem {_contrai('de', k)} acabou: {why}" if sempre else f"a habilidade da ordem não pôde: {why}"), so_controlado=True); return None
         if sempre:                                          # (6.4) com `sempre`, a ordem vale até acabar o que paga, o alvo cair ou vir outra ordem
@@ -833,9 +832,7 @@ def _decide_arte(S, f, o, pagou):
     """a ordem `fazer ARTE` de quem o jogador comanda: sai quando pode; enquanto não pode (o alcance, as ações, a Arte do turno), ele segue a ordem de antes (anda, bate, toma
     fôlego) e ela espera; o que falta de vez (o alvo caiu, a Mana, a arma) para a luta e pergunta. Com `sempre`, uma por turno, e a falta de fôlego só faz esperar"""
     k = o['hab']; sempre = o.get('sempre'); st, why = arte_pode(S, f, k, o.get('alvo'), o.get('casa'), pagou)
-    def volta_ordem():
-        if o.get('antes'): S['ordens'][f['nome']] = o['antes']
-        else: S['ordens'].pop(f['nome'], None)
+    def volta_ordem(): L._acabou(S, f, o)                   # (a equipe, acertos) a única que espera em cima dela fica
     if st == 'espera' or (st == 'nao' and sempre and 'fôlego' in why): return None
     if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar' and not _arte_arma(S, f, k)['distancia']: return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
     if st == 'nao':
@@ -1183,7 +1180,7 @@ def _fazer(S, f, pal, hb, sanha):
         x = next((y for y in S['L'] if y['nome'].lower() == nm.lower() and y['estado'] == 'pe'), None)
         if not x: sys.exit(f'em quem? De pé: {", ".join(y["nome"] for y in L.de_pe(S))}')
         alvo = x['nome']
-    if len(pal) < 2: return _fazer(S, f, ['fazer'], hb, sanha)      # (a equipe, novas) `fazer sempre`, `fazer em FULANO`, `fazer fecho=fundo`: sobrou só o verbo, e a recusa é a do `fazer` sozinho (quebrava)
+    if len(pal) < 2: sys.exit('fazer o quê? A técnica vem antes do alvo: `fazer NOME em ALVO`' + (f". As Artes de {f['nome']}: {', '.join(nome(x) for x in artes_de(f))}" if artes_de(f) else ''))      # (a equipe, acertos) `fazer em Rui`, `fazer sempre`: era erro de programa
     pedido = ' '.join(pal[1:]); k = 'fecho' if pedido == 'fecho' else H.chave(pedido)
     if k is None and pal[1] not in ('fecho',):
         nomes_al = [y['nome'].lower() for y in S['L']]; resto_nome = ' '.join(pal[2:])
