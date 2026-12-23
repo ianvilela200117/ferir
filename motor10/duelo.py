@@ -262,7 +262,7 @@ def confere_aposta(E, pid, k, ap):
         if (p.get('moedas') or 0) < ap['n']: return f"a aposta é de {ap['n']} de prata, e você tem {p.get('moedas') or 0}"
         if (q.get('moedas') or 0) < ap['n']: return f"{q['nome']} não tem mais os {ap['n']} de prata da aposta"
     if ap['t'] in ('peca', 'tecnica') and (not it or it.get('dono') != pid): return 'a peça que você apostou não está mais com você'
-    if ap['t'] == 'peca' and ap.get('contra') and (I.get(ap['contra']) or {}).get('dono') != k: return f"a peça que {q['nome']} apostou não está mais com ele"
+    if ap['t'] == 'peca' and ap.get('contra') and (I.get(ap['contra']) or {}).get('dono') != k: return f"a peça que {q['nome']} apostou não está mais com {_dele(E, k)}"
     if ap['t'] == 'peca' and ap.get('n') and (q.get('moedas') or 0) < ap['n']: return f"{q['nome']} não tem mais os {ap['n']} de prata que pôs contra a sua peça"
     if ap['t'] == 'tecnica' and ap['k'] in (p.get('habilidades') or {}): return 'você já sabe a técnica que estava na aposta'
     return ''
@@ -400,7 +400,7 @@ def _aposta_da_ordem(E, pid, k, txt, c):
         return dict(t='prata', n=n)
     if txt in ('tecnica', 'técnica'):
         a = _arma_na_mao(E, pid); h = tecnica_de(E, pid, k)
-        if not a: sys.exit('a aposta da técnica põe a arma da sua mão contra o jeito dele, e você está sem arma. Nada mudou.')
+        if not a: sys.exit(f"a aposta da técnica põe a arma da sua mão contra o jeito de {q['nome']}, e você está sem arma. Nada mudou.")
         if estado._presa(E, a): sys.exit(f"{a['nome']} não sai da sua mão: não serve de aposta. Nada mudou.")
         if not h: import habilidade as HB; sys.exit((f"você não tem vaga para outra técnica (cabem {HB.vagas(p)} no nível {p['nivel']})" if HB.vagas_livres(p) < 1 else f"{q['nome']} não tem técnica que você possa colher") + '. Nada mudou.')
         return dict(t='tecnica', item=a['id'], k=h)
