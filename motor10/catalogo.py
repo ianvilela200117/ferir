@@ -31,6 +31,9 @@ def _nomes(E, ps): return _lista([E['gente'][q]['nome'] for q in ps])
 def _tem(p, k): return isinstance(p, dict) and isinstance((p.get('habilidades') or {}), dict) and isinstance((p.get('habilidades') or {}).get(k), dict)
 
 
+def _alguem(E, k): return any(_tem(p, k) for p in E['gente'].values())
+
+
 def grau(p, k):
     """o grau da habilidade k nesta pessoa, ou −1"""
     import habilidade as HB
@@ -214,6 +217,117 @@ def eco(E, S, quem):
         if mesa is not None: mesa.append('  ' + frase)
         else: E['turno']['notas'].append('(só o Mestre) ' + frase)
     return out
+
+
+# ============================================================ NA BANCADA ============================================================
+def folga(p, k):
+    """a falha por pouco que a habilidade k (a Medida Certa, o Traço Fiel) ainda salva: por até quanto"""
+    import habilidade as HB
+    return HB.vale(p, k, 'erra') if _tem(p, k) else 0
+
+
+def folga_na_conta(p, c, k):
+    """a conta do teste (oficio.conta) com a folga da habilidade k: a chance que a mesa lê é a do dado que rola"""
+    n = folga(p, k)
+    if n:
+        import oficio, habilidade as HB
+        c['folga'] = n; c['folga_de'] = HB.nome(k); c['acerta'], c['pouco'], c['perde'] = oficio.chances(c['soma'], c['contra'], folga=n)
+    return c
+
+
+def _chance_obra(p, r, k):
+    """a chance que este dado de obra tinha (a Lei do Valor: nenhum dado do atributo), com a folga da habilidade k"""
+    import oficio
+    return oficio.chances(r['bonus'] + r['pena'] + r['mais'], r['contra'], folga=folga(p, k))[0]
+
+
+# ---------- a Medida Certa (alquimia.py) ----------
+def medida(p, pocao, cat, margem):
+    """a leva que saiu com esta margem, nas mãos de quem tem (ou não) a Medida Certa: dict(salva= a falha por pouco que ela segura, mais= as doses a mais). A dose a mais é só da poção até a Rara: nunca do
+    elixir, nem do remédio"""
+    if not _tem(p, 'medida_certa'): return dict(salva=False, mais=0, deu=0)
+    import habilidade as HB, tabelas_bancada as TB
+    salva = -folga(p, 'medida_certa') <= margem < 0; n = HB.vale(p, 'medida_certa', 'pocoes')
+    cabe = n and (margem >= 0 or salva) and cat <= M.POCAO_ATE and pocao != 'remédio' and pocao not in TB.SO_DO_EPICO
+    return dict(salva=salva, mais=(n if margem >= C.BEM else n - 1) if cabe else 0, deu=0)
+
+
+def doses(n, base, mc):
+    """as doses da leva (n: com as únicas; base: sem elas), com a dose a mais da Medida Certa: nunca junto da dose a mais de uma única (vale a maior)"""
+    t = base + max(n - base, mc['mais']) if n > base else n + mc['mais']; mc['deu'] = t - n; return t
+
+
+def medida_rende(p, pocao, cat, q, base):
+    """o que o `pede` da leva diz a mais: quantas doses saem com a Medida Certa"""
+    v, b = (doses(q, base, medida(p, pocao, cat, m)) for m in (0, C.BEM))
+    if pocao == 'remédio' or b == q: return ''
+    return f" ({v} pela Medida Certa; {b} se passar por {C.BEM} ou mais)" if v > q else f" ({b} se passar por {C.BEM} ou mais, pela Medida Certa)"
+
+
+def medida_diz(mc, margem):
+    return (f" (faltou {-margem}, e a Medida Certa segura a conta: sai da categoria certa)" if mc['salva'] else '') + (f" ({'uma dose' if mc['deu'] == 1 else str(mc['deu']) + ' doses'} a mais pela Medida Certa)" if mc['deu'] else '')
+
+
+def mediu(E, pid, r, ok):
+    """a leva fechou: a marca da Medida Certa, pela chance que ela tinha"""
+    if _tem(E['gente'][pid], 'medida_certa'): usou(E, pid, 'medida_certa', _chance_obra(E['gente'][pid], r, 'medida_certa'), ok, 'fechou uma leva que podia desandar')
+
+
+# ---------- o Traço Fiel (encanto.py e a pedra de feitiço da bancada.py) ----------
+def traco(p, margem): return -folga(p, 'traco_fiel') <= margem < 0
+def traco_diz(margem, fim='sai inteira'): return f" (faltou {-margem}, e o Traço Fiel segura a letra: {fim})"
+
+
+def estrago(p, n):
+    """a durabilidade que a gravação que falha tira da peça, na mão de quem tem o Traço Fiel (nunca mais do que já tirava)"""
+    return min(n, H.num('traco_fiel', 'dur', grau(p, 'traco_fiel'))) if _tem(p, 'traco_fiel') else n
+
+
+def gravou(E, pid, r, ok):
+    """a gravação fechou: a marca do Traço Fiel, pela chance que ela tinha"""
+    if _tem(E['gente'][pid], 'traco_fiel'): usou(E, pid, 'traco_fiel', _chance_obra(E['gente'][pid], r, 'traco_fiel'), ok, 'gravou uma letra difícil')
+
+
+def conta_gravar(E, pid, it, f, g, mat, pede, A, dq):
+    """`encanto.py gravar ITEM FEITICO conta`: o que a gravação pede e a chance dela, sem abrir nada"""
+    import estado, oficio, unica_oficio, tabelas_magia_mundo as W
+    p = E['gente'][pid]; k = oficio.conta(E, pid, it['cat'], 'encanto', p['lugar'])
+    if A: unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k)
+    if dq: k['mais'] += dq['soma']; k['soma'] += dq['soma']
+    k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra']); folga_na_conta(p, k, 'traco_fiel')
+    mal = 1 - oficio.chance_de(k['contra'] - k['soma'] - (W.MALDITA_FALHA - 1)); d = estrago(p, W.ESTRAGO); carga = p.get('carga', {})
+    ess = 'a essência: ' + ', '.join(f"{n} de {estado.nome_bem(x)} (você tem {carga.get(x, 0)})" for x, n in mat.items()) if mat else f"um núcleo {T.CATS[it['cat']]}"
+    return dict(texto=f"gravar {T.nome_feitico(f)} (grau {g}) em {it['nome']}: {estado.tantos(pede, 'bloco pesado', 'blocos pesados')} na mesa de runas; {ess}.\nO teste, hoje e aqui: {oficio.diz_conta(k, pouco='sai um grau abaixo', perde='se perde', banca='runas')}\n"
+                      f"A que se perde " + (f"tira {d} de durabilidade da peça" if d else 'não estraga a peça') + f"; falhar por {W.MALDITA_FALHA} ou mais ({_pc(mal)}) a deixa MALDITA.")
+
+
+# ---------- o Ler a Peça fora da luta (itens._janela_mundo, ato.vestir): a maldição que ninguém leu ----------
+def _le_maldita(E, it, lid):
+    """quem, junto da peça, lê nela a maldição (do Mestre em diante): o personagem, ou quem é da casa dele e está ali; None"""
+    import estado
+    mo = it.get('maldita'); eu = estado.eu(E)
+    if not isinstance(mo, dict) or mo.get('lida') or not eu: return None
+    fam = E['gente'][eu].get('casa')
+    qs = [q for q, x in E['gente'].items() if (q == eu or fam and x.get('casa') == fam) and x['estado'] == 'vivo' and H.num('ler_peca', 'le', grau(x, 'ler_peca')) and grau(x, 'ler_peca') >= H.GM - 1 and estado.onde(E, q) == lid] if _alguem(E, 'ler_peca') else []
+    return max(qs, key=lambda q: (q == eu, grau(E['gente'][q], 'ler_peca'))) if qs else None
+
+
+def _maldita_diz(E, q, it):
+    import maldicao, itens
+    mo = it['maldita']; return f"O Ler a Peça de {E['gente'][q]['nome']}: {it['nome']} é MALDITA ({mo['nome']}, {itens.FEM[mo['cat']]}, {mo['tipo']}): quem a puser em uso pega a maldição, e a mão não a larga (quebra: {maldicao.diz_condicao(E, mo['condicao'])})"
+
+
+def janela_lida(E, it):
+    """(itens.py janela ID) a linha da maldição que ninguém leu, para quem tem do Mestre em diante e está junto da peça; '' para os outros"""
+    import estado
+    lid = estado.onde(E, it['dono']) if it.get('dono') in E['gente'] else it.get('onde'); q = _le_maldita(E, it, lid) if lid else None
+    return '\n' + _maldita_diz(E, q, it) if q else ''
+
+
+def le_antes(E, pid, iid):
+    """(ato.vestir) a frase que segura a mão antes de a peça maldita entrar na pele, ou '' """
+    import estado
+    it = E['itens']['itens'][iid]; q = _le_maldita(E, it, estado.onde(E, pid)); return _maldita_diz(E, q, it) + f". Nada mudou. Para pôr assim mesmo: `ato.py vestir {iid} mesmo`" if q else ''
 
 
 # ============================================================ NO CAMINHO ============================================================

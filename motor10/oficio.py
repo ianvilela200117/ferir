@@ -125,9 +125,9 @@ def chance_de(precisa, n4=0):
     return min(1.0, sum(p for s, p in _SOMAS.items() if s >= precisa))
 
 
-def chances(soma, contra, n4=0):
-    """(acerta, sai uma abaixo, perde tudo) para quem soma `soma` ao 2d20 (e os n4 d4) contra `contra`"""
-    acerta = chance_de(contra - soma, n4); pouco = chance_de(contra - soma - (O.POR_POUCO - 1), n4) - acerta
+def chances(soma, contra, n4=0, folga=0):
+    """(acerta, sai uma abaixo, perde tudo) para quem soma `soma` ao 2d20 (e os n4 d4) contra `contra`; a `folga` (a equipe, catálogo: a Medida Certa, o Traço Fiel) é a falha por pouco que ainda acerta"""
+    acerta = chance_de(contra - soma - folga, n4); pouco = chance_de(contra - soma - (O.POR_POUCO - 1), n4) - acerta
     return acerta, pouco, max(0.0, 1 - acerta - pouco)
 
 
@@ -261,6 +261,7 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     import unica_oficio; c['unica'] = unica_oficio.soma(E, pid, oficio, cat); c['mais'] += c['unica']      # (a etapa 310, a parte 10) as únicas: o que soma no teste de passar
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
     c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'])
+    if oficio == 'alquimia': import catalogo; catalogo.folga_na_conta(p, c, 'medida_certa')      # (a equipe, catálogo) a Medida Certa: a falha por pouco que ela salva já está na chance
     return c
 
 
@@ -755,7 +756,7 @@ def _diz_resto(c, junto=' + '):
     return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('receita', 'a sua receita'), ('fogo', 'o fogo'), ('medida', 'mão de medida')) if c.get(k))
 def diz_conta(c, pouco='sai uma abaixo', perde='perde tudo', banca='oficina'):
     partes = f"maestria {c['maestria']} + {_diz_bonus(c)} {c['afinidade']} + {banca} {c['oficina']} + preparo {c['preparo']}{_diz_resto(c)}" + (f" − {-c['pena']} do corpo" if c['pena'] else '')
-    return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}"
+    return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}" + (f" (quem falha por até {c['folga']} ainda acerta: {c['folga_de']})" if c.get('folga') else '')
 
 
 def _em(E, lid): l = E['lugares'][lid]; return l.get('em', 'em ' + l['nome'])

@@ -301,7 +301,7 @@ def presa_diz(E, pid, it):
     return (f"A mão de {p['nome']} não larga {it['nome']}" if it.get('uso') in ('arma', 'foco') else f"{p['nome']} não consegue tirar {it['nome']}") + ': há algo de errado nessa peça.'
 
 
-def vestir(E, pid, iid, uso=None):
+def vestir(E, pid, iid, uso=None, mesmo=False):
     """empunha ou veste uma peça da pessoa (não gasta bloco). A que estava no mesmo lugar (a outra arma, o outro escudo, a armadura que cobre a mesma parte) vai para a guarda."""
     p = _vivo(E, pid); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
@@ -315,6 +315,7 @@ def vestir(E, pid, iid, uso=None):
     if uso == 'veste': saem += [o for o in eq['veste'] if o['id'] != iid and set(o.get('cobre') or []) & set(it.get('cobre') or [])]
     for o in ([it] if it.get('uso') else []) + saem:         # a peça maldita presa não muda de lugar nem dá lugar a outra (antes de montar o evento, em palavras simples)
         if presa_diz(E, pid, o): sys.exit(presa_diz(E, pid, o) + ('' if o is it else f" {it['nome']} não entra no lugar dela."))
+    if not mesmo and (lida := __import__('catalogo').le_antes(E, pid, iid)): sys.exit(lida)      # (a equipe, catálogo) o Ler a Peça do Mestre: a maldição se vê antes de a peça entrar na pele
     for mod in estado.modulos('pode_vestir'):              # ANTES de montar o evento (etapa 4b): o que os módulos recusam (a armadura de outro corpo), em palavras simples
         t = mod.pode_vestir(E, pid, iid)
         if t: sys.exit(t)
@@ -599,6 +600,7 @@ if __name__ == '__main__':
     elif pos[0] == 'treinar': out = treinar(E, pid, n(1), pos[2] if len(pos) > 2 else falta(f"diga com que arma treinar ({', '.join(T.FAMILIAS)})", 'treinar 2 espada'))
     elif pos[0] == 'descansar': out = descansar(E, pid, n(1))
     elif pos[0] == 'esperar': out = esperar(E, pid, n(1))
+    elif pos[0] == 'vestir' and pos[-1] == 'mesmo' and len(pos) in (3, 4): out = vestir(E, pid, pos[1], pos[2] if len(pos) > 3 else None, mesmo=True)      # (a equipe, catálogo) a peça que se leu maldita, vestida assim mesmo
     elif pos[0] == 'vestir': out = vestir(E, pid, pos[1], pos[2] if len(pos) > 2 else None) if len(pos) in (2, 3) else falta('diga qual peça vestir (o id dela: `ato.py pecas` mostra) e, se quiser, onde (arma, arma2 ou escudo)', 'vestir i0007')
     elif pos[0] == 'tirar': out = tirar(E, pid, pos[1]) if len(pos) == 2 else falta('diga qual peça guardar (o id dela: `ato.py pecas` mostra)', 'tirar i0007')
     elif pos[:2] == ['luta', 'nova']:

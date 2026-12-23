@@ -41,6 +41,16 @@ def outro(E, pid, n=1):
     return qs[:n]
 
 
+class margem:
+    """com margem(m): o próximo dado do personagem sai com esta margem (a prova mede o que cada faixa faz, não a sorte)"""
+    def __init__(self, m): self.m = m
+    def __enter__(self):
+        self.velho = teste.rola
+        def rola(*a, **k): r = self.velho(*a, **k); r['total'] = r['contra'] + self.m; r['passou'] = self.m >= 0; return r
+        teste.rola = rola
+    def __exit__(self, *x): teste.rola = self.velho
+
+
 def marcas(E, pid, k): return E['gente'][pid]['habilidades'][k]['marcas']
 
 
@@ -152,6 +162,80 @@ def ct4(n):
     return _fim('CT4 A PICADA', R)
 
 
+# ============================================================ NA BANCADA ============================================================
+def botica(hab=None):
+    E, pid = mundo(hab); l = E['lugares'][E['gente'][pid]['lugar']]; l['botica'] = l['runas'] = 3; E['gente'][pid]['maestria']['arcano'] = 4; return E, pid
+
+
+def ct5(n):
+    import alquimia, oficio, bancada
+    R = {}
+    for g in (None, 0, 1, 3, 4, 5):
+        nm = H.CURTO[g] if g is not None else 'sem'; erra = H.num('medida_certa', 'erra', g) if g is not None else 0; k = H.num('medida_certa', 'pocoes', g) if g is not None else 0
+        for m in (-5, -erra - 1, -max(1, erra), 0, 5, 6):
+            E, pid = botica({'medida_certa': g} if g is not None else None); a0 = dict(E['gente'][pid]['carga'])
+            with margem(m): x = quieto(alquimia.fazer, E, pid, 'cura', 'Incomum')
+            c = E['gente'][pid]['carga']; d1, d0 = (c.get(f'cura:{i}', 0) - a0.get(f'cura:{i}', 0) for i in (1, 0)); ok = m >= -erra; quer = (2 + (k if m >= 6 else max(0, k - 1)), 0) if ok else (0, 2) if m > -5 else (0, 0)
+            R[f'{nm} por {m}: {(d1, d0)}'] = (d1, d0) == quer and x['fim'] == ('acertou' if ok else 'abaixo' if m > -5 else 'perdeu') and ('Medida Certa segura' in x['texto']) == (ok and m < 0) and not estado.valida(E)
+    E, pid = botica({'medida_certa': 2}); E0, _ = botica(); k, k0 = (oficio.conta(w, pid, 1, 'alquimia') for w in (E, E0)); t = alquimia.pede(E, pid, 'cura', 'Incomum')
+    R['a chance da mesa é a do dado'] = abs(k['acerta'] - oficio.chance_de(k['contra'] - k['soma'] - 2)) < 1e-9 and k['acerta'] > k0['acerta'] and f"acerta {k['acerta']:.0%}" in t and 'falha por até 2 ainda acerta: a Medida Certa' in t
+    R['a mesa diz as doses'] = 'rende 2 doses (3 se passar por 6 ou mais, pela Medida Certa)' in t and 'Medida Certa' not in alquimia.pede(E0, pid, 'cura', 'Incomum'); R['o do Grão-Mestre'] = 'rende 2 doses (3 pela Medida Certa; 4 se passar por 6 ou mais)' in alquimia.pede(botica({'medida_certa': 5})[0], pid, 'cura', 'Incomum')
+    R['nem o elixir nem o remédio'] = all(CT.medida(E['gente'][pid], a, c, 9)['mais'] == 0 for a, c in (('cura', 3), ('remédio', 0), ('sangue', 3))); mc = dict(mais=1, deu=0); R['nunca junto da única'] = CT.doses(3, 2, mc) == 3 and mc['deu'] == 0 and CT.doses(2, 2, dict(mais=1, deu=0)) == 3 and CT.doses(1, 2, dict(mais=1, deu=0)) == 2
+    descansa(E, pid)
+    with margem(7): quieto(alquimia.fazer, E, pid, 'cura', 'Incomum')
+    R['a marca vem'] = marcas(E, pid, 'medida_certa') > 0 or CT._chance_obra(E['gente'][pid], E['turno']['dados'][-1], 'medida_certa') > .9
+    return _fim('CT5 A MEDIDA CERTA', R)
+
+
+def ct6(n):
+    import encanto, oficio, bancada, itens
+    cheio = quieto(_grau_cheio); R = {'o encanto da prova tem grau a perder': cheio >= 1}; arma = lambda E, pid: next(i for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it['tipo'] == 'arma')
+    for g in (None, 0, 2, 5):
+        nm = H.CURTO[g] if g is not None else 'sem'; erra = H.num('traco_fiel', 'erra', g) if g is not None else 0; d = H.num('traco_fiel', 'dur', g) if g is not None else 5
+        for m in (-7, -4, -erra or -1, 3):
+            E, pid = botica({'traco_fiel': g} if g is not None else None); iid = arma(E, pid); E['itens']['itens'][iid].update(encantos=[]); d0 = E['itens']['itens'][iid]['dur'][0]
+            with margem(m): x = quieto(encanto.gravar, E, pid, iid, 'escudo')
+            it = E['itens']['itens'][iid]; gr = it['encantos'][0]['grau'] if it['encantos'] else None; ok = m >= -erra
+            quer = cheio if ok else max(0, cheio - 1) if m > -5 else None
+            R[f'gravar {nm} por {m}: grau {gr}, durabilidade {d0 - it["dur"][0]}'] = gr == quer and d0 - it['dur'][0] == (d if m <= -5 else 0) and ('Traço Fiel segura' in x['texto']) == (ok and m < 0) and not estado.valida(E)
+    E, pid = botica({'traco_fiel': 3}); iid = arma(E, pid); t = encanto.gravar(E, pid, iid, 'escudo', so_conta=True)['texto']; k = CT.folga_na_conta(E['gente'][pid], oficio.conta(E, pid, E['itens']['itens'][iid]['cat'], 'encanto'), 'traco_fiel')
+    R['a conta antes do dado'] = f"acerta {k['acerta']:.0%}" in t and 'falha por até 2 ainda acerta: o Traço Fiel' in t and 'tira 1 de durabilidade' in t and not E['itens'].get('obras')
+    with margem(-2): x = quieto(bancada.grava_pedra, E, pid, 'seta', 'Incomum')
+    R['a pedra também'] = x['fim'] == 'acertou' and E['gente'][pid]['carga'].get('pedra de seta:1') == 2 and 'Traço Fiel' in x['texto']; R['a conta da pedra'] = 'falha por até 2 ainda acerta' in bancada.grava_pedra(E, pid, 'seta', 'Incomum', so_conta=True)['texto']
+    fid = next((i for i, x in E['itens']['itens'].items() if x.get('dono') == pid and x['tipo'] == 'ferramenta'), None) or PB.nasce(E, pid, 'ferramenta', 1, oficio='forja', forma='martelo'); R['a runa de ofício'] = _runa(E, pid, fid)
+    R['a marca vem'] = marcas(E, pid, 'traco_fiel') > 0
+    return _fim('CT6 O TRAÇO FIEL', R)
+
+
+def _grau_cheio():
+    import encanto
+    E, q = botica(); iid = next(i for i, it in E['itens']['itens'].items() if it.get('dono') == q and it['tipo'] == 'arma'); E['itens']['itens'][iid].update(encantos=[])
+    with margem(5): encanto.gravar(E, q, iid, 'escudo')
+    return E['itens']['itens'][iid]['encantos'][0]['grau']
+
+
+def _runa(E, pid, fid):
+    import encanto, tabelas_oficio as O
+    it = E['itens']['itens'][fid]; ch = next((c for c in O.FERRAMENTA_EFEITOS if not estado._efeito_erro(it, {'chave': c, 'runa': True}, novo=True) and not any(e.get('chave') == c for e in it.get('efeitos') or [])), None)
+    if not ch: return False
+    t = encanto.runa(E, pid, fid, ch, so_conta=True)['texto']; F = copy.deepcopy(E)
+    with margem(-2): x = quieto(encanto.runa, F, pid, fid, ch)
+    return x['fim'] == 'acertou' and 'Traço Fiel' in x['texto'] and 'perde 1 de durabilidade' in t and any(e.get('runa') for e in F['itens']['itens'][fid]['efeitos'])
+
+
+def ct7(n):
+    import ato, itens, maldicao
+    R = {}
+    def cena(g):
+        E, pid = mundo({'ler_peca': g} if g is not None else None); iid = PB.nasce(E, pid, 'amuleto', 1); quieto(maldicao.amaldicoa_peca, E, iid, 'a praga do nó', 1, 'azar', E['gente'][pid]['lugar'])
+        return E, pid, iid
+    for g in (None, 0, 3, 4, 5):
+        E, pid, iid = cena(g); ve = g is not None and g >= 4; j = itens._janela_mundo(E, E['itens']['itens'][iid]); r = recusa(ato.vestir, E, pid, iid); nm = H.CURTO[g] if g is not None else 'sem'
+        R[f'a janela, {nm}'] = ('MALDITA' in j) == ve; R[f'antes de vestir, {nm}'] = ve == bool(r and 'MALDITA' in r and 'mesmo' in r)
+        if ve: quieto(ato.vestir, E, pid, iid, None, True); R[f'com `mesmo`, veste ({nm})'] = E['itens']['itens'][iid].get('uso') == 'pescoco'
+    return _fim('CT7 O LER A PEÇA FORA DA LUTA', R)
+
+
 # ============================================================ HB17 e HB18 ============================================================
 def hb18(n):
     """nenhum grau mudo: em cada degrau do catálogo (fora os gestos, que não têm grau), um número diferente, e a frase da subida diz qual"""
@@ -165,7 +249,7 @@ def hb18(n):
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'}", not mudos and not calados)
 
 
-PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, HB18=hb18)
+PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, HB18=hb18)
 
 
 def provas(n, so=None):

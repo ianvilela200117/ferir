@@ -72,12 +72,13 @@ def pede(E, pid, pocao, cat, un=None):
     import unica_oficio; A = unica_oficio.abre_teste(E, pid, un, dict(tipo='leva', pocao=pocao, cat=c, mat=dict(mat), pede=O.blocos(c))); mat = A['mat'] if A else mat      # (a etapa 310, a parte 10) as únicas ditas
     q = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else 1 if pocao in W._TB.SO_DO_EPICO else W.ELIXIRES, A) - sum(r.get('fica', 0) for r in (A['un'] if A else {}).values())
     rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
+    import catalogo; rende += catalogo.medida_rende(p, pocao, c, q, W.DOSES)      # (a equipe, catálogo) a Medida Certa: a dose a mais de quem passa bem
     L = [f"leva de {nome_pocao(pocao, c)} · {tantos(O.blocos(c), 'bloco pesado', 'blocos pesados')} de botica · rende {rende}",
          'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f' · e um núcleo {T.CATS[c]}' if O.pede_nucleo(c) else '')]
     if v is None: L.append(f"{E['lugares'][p['lugar']]['nome']} não tem botica: a leva não abre.")
     else:
         k = oficio.conta(E, pid, c, 'alquimia'); import bancada; bancada.soma_receita(p, k, 'leva', pocao)      # (a bancada inteira) a receita própria
-        if A: k = unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k); k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra']); L.append('As únicas ditas: ' + A['diz'][2:] + (f" ({unica_oficio._mais(k['unica'])} no teste)" if k.get('unica') else '') + '.')
+        if A: k = unica_oficio.soma_dita(E, dict(quem=pid, un=A['un']), k); k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'], folga=k.get('folga', 0)); L.append('As únicas ditas: ' + A['diz'][2:] + (f" ({unica_oficio._mais(k['unica'])} no teste)" if k.get('unica') else '') + '.')
         L.append('O teste final, hoje e aqui: ' + oficio.diz_conta(k, pouco='sai uma abaixo' if c else 'sai aguada', banca='botica'))
         if bancada.diz_fogos(k, O.blocos(c)): L.append(bancada.diz_fogos(k, O.blocos(c)))
     return '\n'.join(L)
@@ -116,12 +117,15 @@ def remata(E, o, fecha=False):
     sai = c if margem >= 0 else c - 1 if margem > -O.POR_POUCO else None
     if pocao in W._TB.SO_DO_EPICO and sai is not None and sai <= M.POCAO_ATE: sai = None      # (a bancada inteira) o elixir de sangue não existe abaixo do Épico: por pouco, coalha
     fim = 'acertou' if margem >= 0 else 'abaixo' if sai is not None else 'perdeu'
+    import catalogo; mc = catalogo.medida(p, pocao, c, margem)      # (a equipe, catálogo) a Medida Certa: a falha por pouco que ela salva, a dose a mais
+    if mc['salva']: sai, fim = c, 'acertou'
     ef = []; nascem = []
     if sai is not None:
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
         elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)} (aguada)"
         else:
             n = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else 1 if pocao in W._TB.SO_DO_EPICO else W.ELIXIRES, o)      # (a etapa 310, a parte 10) as únicas
+            n = catalogo.doses(n, W.DOSES, mc)      # (a equipe, catálogo) nunca junto da dose a mais de uma única: vale a maior
             if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}"
             else:
                 for _ in range(n):
@@ -145,8 +149,10 @@ def remata(E, o, fecha=False):
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
+    txt += catalogo.medida_diz(mc, margem)      # (a equipe, catálogo) 
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
+    catalogo.mediu(E, pid, r, fim == 'acertou')      # (a equipe, catálogo) a marca da Medida Certa
     gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
     out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, botica {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')}{unica_oficio.diz_soma(k)})\n" + txt + (f". Entraram no Livro de Itens: {', '.join(ids)}" if ids else ''), oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também, com o ponto antes dela
     return dict(obra=oid, fim=fim, item=ids[0] if ids else None, itens=ids, rolagem=r, texto=out)
