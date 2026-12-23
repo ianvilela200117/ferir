@@ -3950,7 +3950,7 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 
 33.16 As únicas entre a gente: a ordem, o preço, a cobrança
 - **A ordem é a do ofício.** Quem fala, fala pelo `fala.py`; quem vende, pelo `mercado.py`; quem cura, pelo `cura.py` ou pelo `magia_mundo.py tratar`; o ladino, pelo `manha.py` e pelo `masmorra.py`; a runa, pelo `encanto.py`. A ficha (`python3 unica.py ver`) diz a ordem inteira. A recusa vem **antes do dado**, diz o que falta, e não gasta nada. Cada uso é um evento só: o preço, o limite e o que ela fez entram juntos.
-- **A que responde a uma falha** (o Casaco Vazio) para o ato e pergunta, só a quem a tem: `manha.py casaco larga=PEÇA|prata` ou `manha.py casaco nao`. Sem resposta, na virada a falha vale como sempre valeu.
+- **A que responde a uma falha** (o Casaco Vazio) para o ato e pergunta, só a quem a tem: `manha.py casaco larga=PEÇA|prata` ou `manha.py casaco nao`. Nada mais anda antes da resposta: nem comer, nem dormir, nem a estrada.
 - **O tempo dela é tempo.** O bloco de praça, a pá da cova, a noite de vela passam no relógio, com a fome e o sono. Se algo acontece no meio, o ato para, e diz por quê.
 
 **A dívida e a palavra.** O que se promete tem dia e tem quem se lembre, e **cobra sozinho na virada**, sem o Mestre:

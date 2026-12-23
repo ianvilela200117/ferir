@@ -1305,7 +1305,7 @@ def _m_deve(E, pid, p):
     if m: out.append(f"O papel que vale prata: {m['prata']} a receber {__import__('estado').em(E, m['lugar'])}, até o Dia {m['ate']} (`mercado.py recebe`, lá).")
     c = (_u(p, 'caderno') or {}).get('L', [])
     if c: out.append('No caderno: ' + '; '.join(f"{_nm(E, y['quem'])}: \"{y['diz']}\", até o Dia {y['ate']}" for y in c) + '.')
-    if _u(p, 'casaco'): out.append('A MÃO FECHOU NO PANO DELE: `manha.py casaco larga=PEÇA|prata`, ou `manha.py casaco nao` (até a virada do dia).')
+    if _u(p, 'casaco'): out.append('A MÃO FECHOU NO PANO DELE: `manha.py casaco larga=PEÇA|prata`, ou `manha.py casaco nao` (nada mais anda antes da resposta).')
     return out
 
 

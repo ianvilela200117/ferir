@@ -518,7 +518,8 @@ def so6(n):
     F, q2 = mundo(moedas=100); p2 = F['gente'][q2]; p2['classe'] = dict(chave='esgueiro', degrau=0, desde=1, via='oferta'); un = unica.pode(F, q2, 'casaco_vazio') is None
     w = max(sombra._daqui(F, q2, 200), key=lambda x: F['gente'][x]['moedas'])
     with dado(1): t = quieto(sombra.furta, F, q2, w)
-    if un: R['o Casaco Vazio pergunta antes de a falha ter dono, e ninguém o segura'] = 'O CASACO VAZIO?' in t and sombra.presa(F) is None and 'espera a resposta' in (recusa(sombra.furta, F, q2, sombra._daqui(F, q2)[1]) or '')
+    if un: R['o Casaco Vazio pergunta antes de a falha ter dono, e ninguém o segura'] = 'O CASACO VAZIO?' in t and sombra.presa(F) is None and 'antes da resposta' in (recusa(sombra.furta, F, q2, sombra._daqui(F, q2)[1]) or '')
+    if un: b = json.dumps(F, sort_keys=True, default=str); R['com a pergunta do Casaco Vazio aberta nada mais anda (o dia virava, e a guarda o pegava calada), e a MESA o diz'] = all('nada mais anda antes da resposta' in (recusa(presos[k][0], F, q2, *presos[k][1:]) or '') for k in ('esperar', 'dormir', 'comer', 'trabalhar', 'recado', 'viajar')) and json.dumps(F, sort_keys=True, default=str) == b and 'nada mais anda antes da resposta' in ' '.join(__import__('unica_gente')._m_deve(F, q2, F['gente'][q2]))
     if un: unica._dominios(); t = quieto(unica.usa, F, q2, 'casaco_vazio', solto=['nao']); R['`casaco nao`: a guarda segura, e a escolha vai na mesma tela'] = 'ESCOLHA: ' in t and bool(sombra.presa(F)) and estado.valida(F) == []
     pode = unica.pode; unica.pode = lambda E, pid, k, **x: 'prova' if k == 'casaco_vazio' else pode(E, pid, k, **x)
     try:

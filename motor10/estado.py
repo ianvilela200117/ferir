@@ -370,7 +370,7 @@ def luta_diz(E):
 
 def sem_luta(E):
     """recusa, com a frase, se há luta aberta no mundo: todo ato que grava chama isto ANTES de cobrar ou rolar qualquer coisa"""
-    t = luta_diz(E) or __import__('sombra').presa(E)      # (a equipe, sombra) a guarda segura quem foi pego com a mão na bolsa: antes de qualquer ato, a multa ou o cepo
+    t = luta_diz(E) or __import__('sombra').tranca(E)      # (a equipe, sombra) a guarda segura quem foi pego com a mão na bolsa: antes de qualquer ato, a multa ou o cepo (e, antes dela, a pergunta do Casaco Vazio)
     if t: sys.exit(t)
 
 
