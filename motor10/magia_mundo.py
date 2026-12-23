@@ -180,7 +180,7 @@ def _junto(E, pid, alvo):
     """o alvo de um feitiço ou de um rito: a própria pessoa, ou quem está com ela, vivo"""
     if alvo == 'eu': alvo = estado.eu(E) or alvo            # (a equipe, o jogador de ofício) a tela ensina `tratar eu` e `alvo=eu`, e o id "eu" é o do primeiro personagem: a quem nasceu depois, "Ferord morreu"
     if alvo in (None, pid): return pid
-    q = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"')
+    q = E['gente'].get(alvo) or sys.exit(estado.falta_pessoa(alvo))
     if q['estado'] != 'vivo': sys.exit(f"{q['nome']} {estado.morte_diz(E, q)}")
     if estado.onde(E, alvo) != estado.onde(E, pid): sys.exit(f"{q['nome']} não está com {E['gente'][pid]['nome']}")
     estado.em_cena(E, alvo); return alvo

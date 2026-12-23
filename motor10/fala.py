@@ -158,7 +158,7 @@ def _faixa(margem, jeito, pf=0, segura=0):
 
 def _presentes(E, pid, ouvinte, degrau=None):
     p = estado.presente(E, pid, 'pedir')
-    o = E['gente'].get(ouvinte) or sys.exit(f'não há a pessoa "{ouvinte}"')
+    o = E['gente'].get(ouvinte) or sys.exit(estado.falta_pessoa(ouvinte))
     if o['estado'] != 'vivo': sys.exit(f"{o['nome']} {estado.morte_diz(E, o)}")
     if ouvinte == pid: sys.exit('ninguém pede a si mesmo')
     estado.em_cena(E, ouvinte)
@@ -432,7 +432,7 @@ def da_gente(E, quem, degrau, o_que, pid=None, caminho=None):
     """a gente do mundo pede ao personagem (o mercador que regateia, o senhor que pede): o script rola a fala dela (o dado dela, uma vez) pela MESMA CONTA do pedido (a Vontade
     dela, a mão do caminho, a opinião de quem ouve, os fios dela no lugar e no dia, a pena do corpo) contra a CD do pedido com a Vontade dele; se passa, a mesa diz o PREÇO DE
     RECUSAR. Nada muda no personagem sem a resposta: aceitar ou recusar é sempre do jogador (a pergunta do turno guarda). Sem `caminho`, o do mercador é o negócio."""
-    pid = pid or estado.eu(E); p = E['gente'][pid]; o = E['gente'].get(quem) or sys.exit(f'não há a pessoa "{quem}"'); degrau = degrau_de(degrau)
+    pid = pid or estado.eu(E); p = E['gente'][pid]; o = E['gente'].get(quem) or sys.exit(estado.falta_pessoa(quem)); degrau = degrau_de(degrau)
     if o['estado'] != 'vivo' or p['estado'] != 'vivo': sys.exit('quem fala e quem ouve estão vivos')
     if quem == pid: sys.exit('ninguém pede a si mesmo')
     if (medo := __import__('catalogo').com_medo(E, quem, pid)): sys.exit(f"{o['nome']} não pede nada a {p['nome']} até o Dia {medo}: ainda mede a ameaça")      # (a equipe, catálogo) a Ameaça Surda

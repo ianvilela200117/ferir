@@ -47,7 +47,8 @@ def _destino(E, lid, alvo):
     for e, o in regiao.estradas(E, lid):
         nm = E['lugares'][o]['nome']
         if alvo in (o, e) or alvo.lower() in (nm.lower(), nm.lower().split(' ', 1)[-1]): return e, o
-    return None, None
+    import magia; raso = lambda t: magia._sem_acento(t).replace('-', ' ').replace('_', ' ').removeprefix('para ').strip()      # (a equipe, acertos) `varzea da nevoa`, `para Várzea da Névoa`: o nome como se escreve depressa
+    return next(((e, o) for e, o in regiao.estradas(E, lid) if raso(alvo) and raso(alvo) in (raso(E['lugares'][o]['nome']), raso(o))), (None, None))
 
 
 def rota(E, sai, ate):
@@ -79,7 +80,7 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     if l.get('fechada'): sys.exit(f"{l['nome']} está FECHADA ({l['fechada'].get('por')}): não se passa")
     com = [c for c in com if c != pid]
     for c in com:
-        q = E['gente'].get(c) or sys.exit(f'não há a pessoa "{c}"')
+        q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
         if q['estado'] != 'vivo': sys.exit(f"{q['nome']} não vai: {estado.morte_diz(E, q)}")
         if q['lugar'] != lid or estado.fora(E, c): sys.exit(f"{q['nome']} não está {estado.em(E, lid)} (ou está fora): não vai junto")
         estado.em_cena(E, c)
@@ -373,7 +374,7 @@ def segue(E, pid):
 
 def volta(E, pid):
     v = minha(E, pid); efu = []; pr = ''
-    if v['fase'] != 'anda': sys.exit('resolva antes o que está à frente')
+    if v['fase'] != 'anda': sys.exit('resolva antes o que está à frente (`viagem.py ver`)')
     if v.get('promessa'): import unica_oficio; efu, pr = unica_oficio.quebra_promessa(E, pid, v, 'deu meia-volta')      # (a parte 10)
     v.pop('visto', None); v.update(sai=v['para'], para=v['sai'], feitos=v['longe'] - v['feitos'])
     _marca(E, pid, v, f"{_p(E, pid)['nome']} dá meia-volta {estado.em(E, v['estrada'])}", mais=efu)
@@ -382,7 +383,7 @@ def volta(E, pid):
 
 def acampa(E, pid, n, manto=()):
     v = minha(E, pid)
-    if v['fase'] != 'anda': sys.exit('resolva antes o que está à frente')
+    if v['fase'] != 'anda': sys.exit('resolva antes o que está à frente (`viagem.py ver`)')
     import unica_oficio; Q = unica_oficio.manto(E, pid, manto) if manto else []      # (a parte 10) o Manto para Três: quem dorme debaixo dele
     com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
     for i in range(n):
@@ -417,7 +418,7 @@ def ver(E, pid):
     p = _p(E, pid); v = (p.get('marca') or {}).get('viagem')
     if isinstance(v, dict) and v.get('de') is None:
         if v['fase'] == 'encontro': return le(E, pid)
-        return f"{p['nome']} está {estado.em(E, v['estrada'])}, de {E['lugares'][v['sai']]['nome']} para {E['lugares'][v['para']]['nome']}: {v['feitos']} de {v['longe']} blocos ({v['fase']})."
+        return f"{p['nome']} está {estado.em(E, v['estrada'])}, de {E['lugares'][v['sai']]['nome']} para {E['lugares'][v['para']]['nome']}: {v['feitos']} de {v['longe']} blocos" + (f"; EM LUTA: `viagem.py luta \"{p['nome']}: atacar\"` (acabada a luta, `viagem.py segue`)." if v['fase'] == 'luta' else '. `viagem.py segue` continua; `viagem.py volta` dá meia-volta; `viagem.py acampa N` dorme na estrada.')      # (a equipe, acertos) dizia "(anda)" ou "(luta)", e não o que cabe
     import regiao
     return '\n'.join(regiao.mesa(E)) or 'não há estrada daqui.'
 
@@ -441,10 +442,10 @@ def main(a=None):
     unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}; unica_oficio.ato_abre(E, pid)
     if c == 'ir':
         un, resto, dev = unica_oficio.ditas_estrada(E, pid, [x for x in pos[1:] if x != 'sozinho'])      # (a etapa 310, a parte 10) o que se diz ao sair: marcha, promessa; devagar
-        if len(resto) != 1: sys.exit('use: `viagem.py ir DESTINO [com=ID,ID] [devagar]`')
-        com = [x for x in op.get('com', '').split(',') if x]; fica = espera_quem(E, pid, resto[0], com)
+        if not resto: sys.exit('use: `viagem.py ir DESTINO [com=ID,ID] [devagar]`')
+        com = [x for x in op.get('com', '').split(',') if x]; destino = ' '.join(resto); fica = espera_quem(E, pid, destino, com)
         if fica and 'sozinho' not in pos[1:]: sys.exit(fica)
-        out = ir(E, pid, resto[0], com, un, dev)
+        out = ir(E, pid, destino, com, un, dev)
     elif c not in cmds: out = unica_oficio.ordem(E, pid, 'viagem', pos, op)      # (a parte 10) as ordens das únicas da estrada
     elif c == 'atacar': out = atacar(E, pid, op.get('inicio'))
     elif c == 'luta': out = luta(E, pid, pos[1:])

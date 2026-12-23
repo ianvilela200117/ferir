@@ -694,7 +694,7 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
     elif mid not in ms: sys.exit(f'"{mid}" não é uma masmorra vizinha de {_nm(E, aqui)}' + (f" (as que há: {', '.join(ms)})" if ms else ''))
     com = list(dict.fromkeys(c for c in com if c != pid))
     for c in com:
-        q = E['gente'].get(c) or sys.exit(f'não há a pessoa "{c}"')
+        q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))
         if q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('masmorra') is not None or isinstance((q.get('marca') or {}).get('caca'), dict) or estado.fora(E, c):
             sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída nem descida aberta)")
     if com: __import__('contrato').confere(E, pid, com, 2 * _longe(E, mid) + M.BLOCOS_DIA)      # (a etapa do Dia 310) o estranho não desce de graça; o contrato cobre a ida, um dia lá embaixo e a volta

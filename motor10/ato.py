@@ -564,7 +564,17 @@ def luta_larga(E, arq_luta, porque):
         return f"esta luta já tinha ACABADO ({luta.resultado_diz(S)}): o que acabou não se larga, volta ao estado.\n" + luta_fecha(E, S, estado.arq_abre(abertas[0]['arq']))
     for l in abertas: l['fim'] = 'largada'
     E['turno']['notas'].append(f"luta largada ({abertas[0]['arq']}): {porque}")
-    return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S)
+    return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S) + _saida_dela(E, abertas[0]['arq'])
+
+
+def _saida_dela(E, arq):
+    """(a equipe, acertos) a luta largada era a de uma saída (a caçada, a descida, a viagem), que segue aberta à espera dela: com que comando se fecha ('' se não era)"""
+    for q, p in E['gente'].items():
+        for m, x in (p.get('marca') or {}).items():
+            if m in ('caca', 'masmorra', 'viagem') and isinstance(x, dict) and x.get('fase') == 'luta' and x.get('luta') == arq:
+                de = '' if q == estado.eu(E) else f' quem={q}'
+                return f"\nA saída dela segue aberta, à espera da luta: `{m}.py larga \"por quê\"{de}` a fecha também (ou `{m}.py luta \"{p['nome']}: ORDEM\"{de}` retoma a luta)."
+    return ''
 
 
 def luta_da_saida(E, arq, reta=True):
@@ -650,7 +660,7 @@ if __name__ == '__main__':
         if os.path.isabs(g): print(f'AVISO: esse arquivo está FORA da pasta do save ({estado.pasta()}): se o save mudar de lugar, a luta não vai junto. Só com o nome (sem pasta), ela fica em lutas/, dentro do save.')
         sys.exit()
     elif pos[:2] == ['luta', 'roda']: out = luta_roda(E, pos[2], pos[3:]) if len(pos) >= 3 else falta('diga o arquivo da luta e, se quiser, as ordens', 'luta roda LUTA.json "Nome: atacar"')
-    elif pos[:2] == ['luta', 'larga']: out = luta_larga(E, pos[2], pos[3]) if len(pos) == 4 else falta('diga o arquivo da luta e por quê ela é largada', 'luta larga LUTA.json "por quê"')
+    elif pos[:2] == ['luta', 'larga']: out = luta_larga(E, pos[2], ' '.join(pos[3:])) if len(pos) >= 4 else falta('diga o arquivo da luta e por quê ela é largada', 'luta larga LUTA.json "por quê"')
     else: falta('a luta tem três comandos: nova, roda e larga', 'luta roda LUTA.json "Nome: atacar"')
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou
     print(out)

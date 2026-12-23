@@ -485,7 +485,7 @@ def _luto(E):
 
 # ---------- (a etapa do peso) os atos: o presente, a paga, a corte, o pedido ----------
 def _junto(E, eu, k, o_que):
-    p = estado.presente(E, eu, o_que); q = E['gente'].get(k) or sys.exit(f'não há a pessoa "{k}"')
+    p = estado.presente(E, eu, o_que); q = E['gente'].get(k) or sys.exit(estado.falta_pessoa(k))
     if q.get('estado') != 'vivo' or q.get('jogador'): sys.exit(f"{q['nome']} não está aqui para isso")
     if q['lugar'] != estado.onde(E, eu) or estado.fora(E, k): sys.exit(f"{q['nome']} está {estado.em(E, q['lugar'])}")
     if not _vale(E): sys.exit('os laços com peso valem depois da entrada do peso (`python3 peso.py entrada`)')
