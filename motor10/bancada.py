@@ -15,7 +15,7 @@
     python3 bancada.py larga ITEM                           desfaz o laço com uma peça (cabem duas por pessoa): a vaga abre, os pontos se perdem
   A ENTRADA: efeitos_entrada(E) põe as poções novas, os óleos, os frascos e as pedras nas lojas do mundo que já existe (sem prata nova).
 """
-import sys
+import copy, sys
 import tabelas as T
 import tabelas_mundo as M
 import tabelas_magia as TM
@@ -123,6 +123,9 @@ def le_ordem(S, f, cab, o):
     if n is None or len(pal) != 1: sys.exit(f'atirar o quê? {f["nome"]} leva: {leva} (a ordem: atirar fogo em NOME, ou atirar fogo casa N)')
     if n not in [x[0] for x in fr]: sys.exit(f'{f["nome"]} não leva {B.FRASCO[n]} (leva: {leva})')
     if not o.get('alvo') and o.get('casa') is None: sys.exit(f'atirar {n} onde? (atirar {n} em NOME, ou atirar {n} casa N): pega todos da casa, os seus também')
+    if o.get('alvo') == f['nome'] or (o.get('casa') is not None and o['casa'] == f['x']): sys.exit(f"{f['nome']} não atira o frasco aos próprios pés: diga outro alvo, ou outra casa ({f['nome']} está na {f['x']})")
+    xs = [e['x'] for e in _L().de_pe(S)]
+    if o.get('casa') is not None and not min(xs) - B.ATIRA['alc'] <= o['casa'] <= max(xs) + B.ATIRA['alc']: sys.exit(f"não há ninguém perto da casa {o['casa']}: a gente está " + (f'na casa {xs[0]}' if min(xs) == max(xs) else f'entre a casa {min(xs)} e a {max(xs)}') + f' ({f["nome"]}, na {f["x"]})')
     o['bem'] = n
 
 
@@ -438,14 +441,50 @@ def reforca_ok(E, pid, rv):
     return rv['tipo'] in B.LACO_TIPOS and laco_grau(E['gente'][rv['dono']], rv['id']) >= 3
 
 
+def reforca_mesma(rv, peca):
+    """a obra é da MESMA peça? (a família da arma e a forma do foco o oficio.forjar já confere; a armadura, pelo material e pelo que cobre: o capuz não vira cota)"""
+    return rv['tipo'] != 'armadura' or (rv.get('material') == peca.get('material') and set(rv.get('cobre') or []) == set(peca.get('cobre') or []))
+
+
+def _padrao(x):
+    """o nome que a peça tem quando ninguém lhe deu nome (espada Comum)"""
+    import oficio
+    return oficio.molde(x['tipo'], x['cat'], familia=x.get('familia'), material=x.get('material'), cobre=x.get('cobre'), forma=x.get('forma') if x['tipo'] == 'foco' else None, talhe=x.get('talhe'))['nome']
+
+
 def cresceu(E, pid, velho, it):
-    """(oficio._remata_forja) o reforço da peça de luta pegou: o que era dela fica (o sob medida, os encantos, a casa a mais), e o laço passa para a peça nova no grau 2: para subir outra vez, é preciso lutar outra vez"""
+    """(oficio._remata_valor; reforca_foco) o reforço da peça de luta pegou: o que era dela fica (o sob medida, os encantos e as marcas deles, a casa a mais, o efeito que ainda faltava escolher; quem
+    não tinha nome próprio troca só a categoria do nome), e o laço passa para a peça nova no grau 2: para subir outra vez, é preciso lutar outra vez"""
     import tabelas_oficio as O
-    for k in ('sob_medida', 'encantos', 'sinete', 'maldita', 'talhe'):
-        if velho.get(k) and not it.get(k): it[k] = velho[k]
-    n = sum(1 for e in it['efeitos'] if not str(e.get('chave')).startswith('lenda_')); it['teto_efeitos'] = min(O.efeitos_max(it['cat']) + 2, max(it.get('teto_efeitos') or 0, n))
+    for k in ('sob_medida', 'encantos', 'unicas', 'sinete', 'maldita', 'talhe', 'tecnica', 'legado'):
+        if velho.get(k) and not it.get(k): it[k] = copy.deepcopy(velho[k])
+    if velho['nome'] == _padrao(velho): it['nome'] = _padrao(it)
+    te = lambda x: x['teto_efeitos'] if isinstance(x.get('teto_efeitos'), int) else O.efeitos_max(x['cat']); base = O.efeitos_max(it['cat'])
+    n = sum(1 for e in it['efeitos'] if not str(e.get('chave')).startswith('lenda_') and not e.get('runa'))
+    it['teto_efeitos'] = min(base + 2, max(te(it), base + max(0, te(velho) - O.efeitos_max(velho['cat'])), n))
+    livres = min((it.get('efeitos_livres') or 0) + (velho.get('efeitos_livres') or 0), max(0, it['teto_efeitos'] - n))
+    if livres: it['efeitos_livres'] = livres
     m = {k: v for k, v in ((E['gente'][pid].get('marca') or {}).get('laco') or {}).items() if k != velho['id']}
     return [['pessoa', pid, 'marca.laco', 'poe', {**m, f"i{E['itens']['seq'] + 1:04d}": dict(n=B.LACO[1], grau=2, forte=0)}]]
+
+
+def no_lugar(E, velho):
+    """depois de a peça velha sumir: a reforçada volta ao lugar onde a velha estava em uso (quem mandou a espada à bigorna não sai de mãos vazias)"""
+    return [['item', f"i{E['itens']['seq'] + 1:04d}", 'uso', 'poe', velho['uso']]] if velho.get('uso') and velho['tipo'] in B.LACO_TIPOS else []
+
+
+def reforca_foco(E, o, it, ef):
+    """(oficio._remata_forja) O REFORÇO DO FOCO, que segue no teste de passar da mesa de runas: a peça nova toma o lugar da velha se saiu acima dela; se não, a velha fica como estava, e a
+    matéria se gasta. Devolve (a peça que nasce, ou None; os efeitos do evento; a frase)"""
+    pid = o['quem']; velho = E['itens']['itens'].get(o['reforca'])
+    if it is None or velho is None or velho.get('dono') != pid or it['cat'] <= velho['cat']:
+        ef = [e for e in ef if not (e[0] == 'item' and e[1] == 'nasce') and not (e[0] == 'pessoa' and str(e[2]).startswith('marca.feito_'))]
+        return None, ef, f"o REFORÇO não pega: {velho['nome'] if velho else o['reforca']} fica como estava, e a matéria se gasta"
+    it['nome'] = velho['nome']; ja = {e.get('chave') for e in velho.get('efeitos') or []}
+    it['efeitos'] = [dict(e) for e in velho.get('efeitos') or []] + [e for e in it.get('efeitos') or [] if e.get('chave') not in ja]
+    laco = cresceu(E, pid, velho, it)
+    it['historia'] = list(velho.get('historia') or []) + [h + f"; REFORÇADO: era {velho['nome']} ({velho['id']}, {T.CATS[velho['cat']]})" for h in it['historia']]
+    return it, ef + laco + [['item', velho['id'], 'some']] + no_lugar(E, velho), f"o REFORÇO pega: {velho['nome']} volta da mesa de runas na categoria {__import__('itens').FEM[it['cat']]}, com o que tinha"
 
 
 def larga(E, pid, iid=None):

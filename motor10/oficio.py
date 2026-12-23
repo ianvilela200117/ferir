@@ -962,6 +962,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
         if rv.get('dono') != pid: sys.exit(f"{rv['nome']} não é de {p['nome']}: só se reforça a peça própria")
         if rv['tipo'] != peca['tipo'] or rv['tipo'] != 'ferramenta' and not __import__('bancada').reforca_ok(E, pid, rv): sys.exit('o reforço é da ferramenta (o martelo de forja, a tenaz, o jogo) e da peça de luta que CRESCE com o dono (o laço no grau 3: a mesa mostra os pontos): a obra tem de ser da mesma peça')      # (a bancada inteira)
         if _fam(rv) != _fam(peca): sys.exit(f"o reforço pede a obra da mesma peça: {rv['nome']} é {_fam(rv)}, e a obra é {_fam(peca)}")
+        if not __import__('bancada').reforca_mesma(rv, peca): sys.exit(f"o reforço pede a obra da mesma peça: {rv['nome']} é de {rv.get('material')} e cobre {', '.join(rv.get('cobre') or [])} (`forjar armadura {rv.get('material')} CATEGORIA cobre={','.join(rv.get('cobre') or [])} reforca={reforca}`)")      # (a bancada inteira)
         if rv['dur'][0] <= 0: sys.exit(f"{rv['nome']} está quebrada: conserte antes de reforçar")
         if rv['cat'] >= O.teto(cat, mao(p, of), valor_ferramentas(E, pid, of)[2]): sys.exit(f"{rv['nome']} já está no teto desta obra: o reforço não a sobe")
         if any(x.get('reforca') == reforca for x in E['itens'].get('obras', {}).values()): sys.exit(f"{rv['nome']} já está num reforço aberto")
@@ -1120,6 +1121,7 @@ def _remata_valor(E, o, fecha=False):
             elif (it.get('cheios_livres') or 0) > it['efeitos_livres']: it['cheios_livres'] = it['efeitos_livres']
             it['historia'] = list(velho.get('historia') or []) + [h + f"; REFORÇADA: era {velho['nome']} ({ref}, {T.CATS[velho['cat']]})" for h in it['historia']]
             ef.append(['item', ref, 'some'])
+            ef += __import__('bancada').no_lugar(E, velho)      # (a bancada inteira) a peça de luta volta para a mão, ou para o corpo, de quem a usava
             ref_txt = f"o REFORÇO pega: {velho['nome']} volta da bigorna {FEM[sai]}, com os efeitos que tinha"
         else:
             ef = [e for e in ef if not (e[0] == 'item' and e[1] == 'nasce') and not (e[0] == 'pessoa' and str(e[2]).startswith('marca.feito_'))]
@@ -1309,6 +1311,8 @@ def _remata_forja(E, o, fecha=False):
         for grau, quer in sorted(O.FEITO_OBRA.items()):                     # o feito: uma obra nascida da categoria certa (ou melhor)
             if it['cat'] >= quer and p.get('marca', {}).get(f'feito_{of}', 0) < grau: ef.append(['pessoa', pid, f'marca.feito_{of}', 'poe', grau])
     if nid: ef.append(['item', nid, 'some'])
+    ref_txt = ''
+    if o.get('reforca'): it, ef, ref_txt = __import__('bancada').reforca_foco(E, o, it, ef); ref_txt = '; ' + ref_txt      # (a bancada inteira) o REFORÇO do foco
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)                    # o dom escondido fez a diferença: a pessoa vê que tem
     fr_n = ''
@@ -1321,6 +1325,7 @@ def _remata_forja(E, o, fecha=False):
     if fim == 'acertou': txt = f"{p['nome']} forja {_peca(peca)}: {conta_txt}" + (f"; a ferramenta Lendária a fez nascer {FEM[sai]}" if acima else '') + (f"; OBRA-PRIMA: {it['efeitos_livres']} efeito{'s' if it['efeitos_livres'] > 1 else ''} por escolher" if it and it.get('efeitos_livres') else '')
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco ({conta_txt}): {peca['nome']} sai " + (f'{FEM[sai]}, uma categoria abaixo' if sai >= 0 else 'Comum e tosca') + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"a obra de {_peca(peca)} se perde ({conta_txt}): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
+    txt += ref_txt
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     gr = sobe(E, pid, of); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da obra: com a frase da obra, a do grau (a conta de agora) vem por último
