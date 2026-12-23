@@ -351,6 +351,7 @@ def _chama(E, pid, m, c, f):
 
 def _combina(m, x): return dict(piso=x, partido=None) if m['luta'] else dict(piso=None, partido=x)      # o partido fica combinado no dia do pedido
 def _serve(E, m, k): return bool(k and _vivo(E, k) and not estado.fora(E, k) and (m.get('falhou') or {}).get(k, 0) < X.ELO_VEZES and (not m['luta'] or _arma(E, k)))
+def conta_com(E, pid, k): m = _m(E, pid); return bool(m and m['fase'] in ('caixa', 'prova') and k in (m.get('contra'), m.get('rival')))      # (duelo.fecha) ele veio para a prova da classe, e ela ainda não se fez
 def ocupa(E, pid): m = _m(E, pid); return bool(m and m.get('luta') and m['fase'] in ('caixa', 'prova'))      # (duelo.virada) com a prova da classe em aberto, ninguém mais o desafia
 
 

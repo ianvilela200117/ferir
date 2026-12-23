@@ -19,6 +19,7 @@ DU15 A ENTRADA NO SAVE: antes dela, nada; uma vez só; a prata igual; o mundo do
 DU17 OS FUROS DA CONFERÊNCIA: esconder a peça boa não rende partido nem inimigo mais fraco; aceitar e largar sem sangue é recusar; o Nome Calado não ganha fama; a ordem escrita de outro jeito; a lista de quem está ferido;
      a aposta que perdeu o sentido; a chance da prova de ofício na mesa; o pedido da classe que mudou; a prata que o inimigo leva.
 DU16 O CÉU NA CHANCE: cada ensaio nasce com o tempo e o céu com que a luta de verdade abre, no duelo de agora e na estrada; o duelo de outro dia se mede sem céu.
+DU18 O QUE JOGAR MOSTROU: o foco como penhor da técnica; o rival da prova de ofício que não vai embora; quem já mandou a carta não se desafia à parte; a ordem sugerida é a primeira da lista; o duelo não acaba duas vezes.
 Uso: python3 provas_duelo.py [N] [so=DU1,DU8]      (sem N, 300: os 600 duelos da DU1; com 60, uma passada curta)
 """
 import collections, contextlib, copy, io, json, os, random, shutil, statistics, subprocess, sys, tempfile, zlib
@@ -746,7 +747,30 @@ def du17(n):
     return [_fim('DU17 OS FUROS DA CONFERÊNCIA', R)]
 
 
-PROVAS = {f'DU{i}': f for i, f in enumerate((du1, du2, du3, du4, du5, du6, du7, du8, du9, du10, du11, du12, du13, du14, du15, du16, du17), 1)}
+def du18(n):
+    """o que a segunda conferência achou jogando: cada linha é um defeito que se viu na tela"""
+    R = {}; E0, pid = mundo(); _para(E0, pid); nivel(E0, pid, 8); mestre(E0, ['pessoa', pid, 'fama', 'soma', 5 - (E0['gente'][pid].get('fama') or 0)]); eu = E0['gente'][pid]['nome']; hoje = E0['relogio']['dia']; lid = E0['gente'][pid]['lugar']; k = _adversario(E0, pid, serve=lambda q: duelo.tecnica_de(E0, pid, q) and not duelo.solto(E0, q)); quem = E0['gente'][k]['nome']
+    # o mago de cajado também aposta contra a técnica: o que ele tem na mão é o foco
+    E = copy.deepcopy(E0); I = E['itens']['itens']; arma = estado.pecas(E, pid)['arma']; foco = next(i for i, it in sorted(I.items()) if it.get('tipo') == 'foco' and it['cat'] == 0 and not estado._presa(E, it) and it['dur'][0] > 0); arma['uso'] = None; I[foco].update(dono=pid, uso='foco', onde=None)
+    R['o foco é o penhor de quem não tem arma'] = duelo._penhor(E, pid)['id'] == foco and duelo._penhor(E0, pid)['id'] == arma['id']; ap = duelo._aposta_da_ordem(E, pid, k, 'tecnica', 0.5); R['e a ordem o aceita'] = ap['t'] == 'tecnica' and ap['item'] == foco
+    W = copy.deepcopy(E); xid = quieto(duelo.chega, W, pid, k); x = dict(caixa.abertos(W))[xid]; R['a carta lhe oferece a letra da técnica'] = I[foco]['nome'] in x['opcoes']['b'] and 'recuso' in x['opcoes'].get('c', '')
+    W = copy.deepcopy(E); _duelo_dado(W, pid, k, ap, 'B'); R['perdido, o foco muda de mão'] = W['itens']['itens'][foco]['dono'] == k and not estado.valida(W)
+    I[foco].update(uso=None); R['de mão vazia, a recusa diz por quê'] = 'mão está vazia' in (recusa(duelo._aposta_da_ordem, E, pid, k, 'tecnica', 0.5) or '')
+    R['a ordem `NOME tecnica` é a aposta'] = duelo._le_ordem(['Zé', 'técnica']) == ({'aposta': 'técnica'}, ['Zé'])
+    # quem já mandou a carta não se desafia à parte (ia embora no dia seguinte, e a carta aceita virava falta)
+    W = copy.deepcopy(E0); quieto(duelo.chega, W, pid, k); R['quem já chamou espera a resposta'] = 'já chamou você' in (recusa(duelo.desafia, W, pid, k) or '')
+    # o rival que veio de longe para a prova de ofício não vai embora por causa de um duelo
+    E, p2 = mundo(); muda_classe(E, p2, 'C:forja:2', dict(forja=2)); m = _salta(E, p2); mestre(E, caminho._poe(p2, dict(m, elo=2, fase='espera', abre=hoje))); m = _salta(E, p2); W, m = _responde(E, p2, 'a'); b = m['contra']; mestre(W, ['pessoa', b, 'marca.duelo_casa', 'poe', dict(casa=lid if lid != m['lugar'] else next(z for z, l in sorted(W['lugares'].items()) if l.get('pop') and z != lid), volta=m['ate'] + 1)])
+    _duelo_dado(W, p2, b, dict(t='nada'), 'A'); cuida(W, p2); dias(W, p2, 3); R['o rival da prova de ofício fica até ela, haja o duelo que houver'] = caminho._m(W, p2)['fase'] == 'prova' and W['gente'][b]['lugar'] == m['lugar'] and '2d20' not in (recusa(caminho.prova, W, p2) or ''); R['e a prova se faz'] = caminho._m(W, p2)['fase'] in ('degrau', 'fechado')
+    # a ordem que a abertura sugere é a primeira da lista
+    W = copy.deepcopy(E0); t = quieto(duelo.desafia, W, pid, k); ls = t.split('\n'); i = next(j for j, l in enumerate(ls) if l.startswith('ORDENS DE AGORA')); R['a abertura sugere a primeira ordem da lista'] = f"{eu}: {ls[i + 1].split('`')[1]}" in ls[-1]; shutil.rmtree(_arq())
+    # quem cai sangrando depois do fim, e quem vence sem ter ferido
+    a, b = _par_de_builds(random.Random(3)); luta.semente(5); S = luta.nova([a], [b], 'perto'); duelo.marca(S, 'Ana', 'Bento'); f = S['L'][1]; f['pv'] = duelo._limite(S, f); duelo.fim(S); n0 = len(S['log']); f['pv'] = 0; duelo.cai(S, f); R['o duelo não acaba duas vezes'] = 'já acabado' in S['log'][n0] and S['duelo']['venceu'] == 'Ana'
+    W = copy.deepcopy(E0); S, L = _duelo_dado(W, pid, k, dict(t='nada'), 'A'); R['vencer sem tocar no outro não dá experiência, e a tela diz'] = any('sem experiência: não foi você' in l for l in L) and W['gente'][pid].get('experiencia') == E0['gente'][pid].get('experiencia')
+    return [_fim('DU18 O QUE JOGAR MOSTROU', R)]
+
+
+PROVAS = {f'DU{i}': f for i, f in enumerate((du1, du2, du3, du4, du5, du6, du7, du8, du9, du10, du11, du12, du13, du14, du15, du16, du17, du18), 1)}
 
 
 def provas(n=300, so=()):
