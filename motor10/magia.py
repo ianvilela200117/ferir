@@ -669,6 +669,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         x = casa if casa is not None else (L.por_nome(S, alvo) or _inimigo(S, f, None, sp['alc']) or {}).get('x')
         if x is None or abs(x - f['x']) > sp['alc']: L.diz(S, f"  {f['nome']} lança {nm}, mas não alcança"); return
         L.diz(S, f"  {f['nome']} lança {nm} na casa {x}"); feitos = 0
+        if sp.get('so_maldito') and not any((maldito(S, o) or sem_vida(o)) and abs(o['x'] - x) <= sp.get('lado', 0) and not (sp.get('poupa') and o['lado'] == f['lado']) for o in L.de_pe(S)): L.diz(S, '    e ninguém sente nada: ali não há maldito nem morto-vivo'); return      # (a equipe, MAGIA) a dúvida, paga com a Mana e o turno, tem resposta
         for e in sorted([o for o in L.de_pe(S) if abs(o['x'] - x) <= sp.get('lado', 0) and o is not f and not (sp.get('poupa') and o['lado'] == f['lado']) and not (sp.get('so_maldito') and not (maldito(S, o) or sem_vida(o)))], key=lambda o: abs(o['x'] - x))[:sp.get('alvos', TM.AREA_ALVOS)]:   # a área fere amigo e inimigo
             if f['estado'] != 'pe' or e['estado'] != 'pe': continue
             j = jogada(bon + _d4_lance(f, k) + mira(S, f, e, True), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, True); conta(S, k + '_lances')
@@ -852,6 +853,18 @@ def velho_veio(S): return any(x['nome'] == TM.FEITICOS['velho-do-ermo']['velho']
 def so_no_ermo(k): sp = TM.FEITICOS[k]; return sp['tipo'] in ('chamar', 'ermo') and (not sp.get('especie') or bool(sp.get('velho')))      # (a equipe, MAGIA) o cão de sombra vem em qualquer lugar; o chamar, o Velho e o Ermo em Armas, só no ermo
 
 
+def chamaria(S, f, k):
+    """(a equipe, MAGIA) alguma fera do ermo atenderia agora? O chamar, até a categoria do foco; o Ermo em Armas, até uma abaixo; o Velho vem em qualquer ermo. Antes, a Mana (e o preço do grau 5)
+    ia embora e nada respondia"""
+    sp = TM.FEITICOS[k]; return bool(S.get('ermo')) and (bool(sp.get('velho')) or bool(ouvem(S, foco(S, f, trad_de(f, k))[0] - sp.get('abaixo', 0))))
+
+
+def voltariam(S, f):
+    """(a equipe, MAGIA) o Chamado de Volta: (quem voltaria a ficar de pé, quem está de pé e recobraria vida)"""
+    meus = [x for x in S['L'] if x['lado'] == f['lado']]
+    return [x['nome'] for x in meus if x is not f and x['estado'] in ('caido', 'morto') and not x.get('voltou') and not x.get('erguido')], [x['nome'] for x in meus if x['estado'] == 'pe' and x['pv'] < x['pvmax']]
+
+
 def _um_a_mais(dado):
     """(fase 3) o dado do feitiço um grau acima (a Jura do Sangue no Feitiço): um degrau acima na escada dos dados (1d8 → 2d8 → 2d12 → 3d12; tabelas_dons.SANGUE_DADO);
     o dado fora da escada ganha um dado a mais do mesmo"""
@@ -899,11 +912,8 @@ def acaba_campo(S, k):
     L.diz(S, f"  {txt}"); _para_todos(S, f"o campo mudou: {txt}")
 
 
-def chama(S, f, c, pv=1):
-    """o "chamar" do druida: um bicho da contagem do ermo onde se luta (S['ermo']), até a categoria do foco, vem lutar ao lado de quem chamou.
-    Só atende o bicho de verdade: os da página dos bichos e as criaturas que são fera (a harpia, o lobisomem); o povo e os mortos não ouvem o druida."""
-    import bichos
-    from pessoas import ficha
+def ouvem(S, c):
+    """as feras da contagem do ermo onde se luta (S['ermo']) que atendem a um foco da categoria c: [(a categoria dela, a espécie)]"""
     ok = []
     for esp in S.get('ermo') or []:
         e = TB.ESPECIES.get(esp)
@@ -913,6 +923,15 @@ def chama(S, f, c, pv=1):
             except ImportError: e = None
             if e is not None and not e.get('fera'): e = None
         if e is not None and e.get('cat', 9) <= c and not e.get('chefe'): ok.append((e['cat'], esp))
+    return ok
+
+
+def chama(S, f, c, pv=1):
+    """o "chamar" do druida: um bicho da contagem do ermo onde se luta (S['ermo']), até a categoria do foco, vem lutar ao lado de quem chamou.
+    Só atende o bicho de verdade: os da página dos bichos e as criaturas que são fera (a harpia, o lobisomem); o povo e os mortos não ouvem o druida."""
+    import bichos
+    from pessoas import ficha
+    ok = ouvem(S, c)
     if not ok: L.diz(S, f"  {f['nome']} chama, e nada do ermo responde"); return
     esp = max(ok)[1]; n = 1; nm = f"{esp} chamado"
     while L.por_nome(S, nm): n += 1; nm = f"{esp} chamado {n}"
@@ -1579,7 +1598,7 @@ def ordem(S, f, acao, pal):
             if len(resto) != 2 or not resto[1].lstrip('-').isdigit(): sys.exit(f'"casa" pede o número da casa (veio "{" ".join(resto)}")')
             o['casa'] = int(resto[1])
         else:
-            nm = ' '.join(resto[1:]); e = next((x for x in S['L'] if T.chave_nome(x['nome']) == T.chave_nome(nm) and x['estado'] in ('pe', 'caido')), None)
+            nm = ' '.join(resto[1:]); e = next((x for x in S['L'] if T.chave_nome(x['nome']) == T.chave_nome(nm) and x['estado'] in (('pe', 'caido', 'morto') if k and TM.FEITICOS[k]['tipo'] == 'volta' else ('pe', 'caido'))), None)      # (a equipe, MAGIA) o Chamado de Volta alcança até o morto
             if not nm or e is None: sys.exit(f'em quem? Na luta: {", ".join(x["nome"] for x in L.de_pe(S))}')
             o['alvo'] = e['nome']
     if acao == 'lancar':
@@ -1621,6 +1640,11 @@ def _confere_feitico(S, f, k, o):
     t = TM.FEITICOS[k]['tipo']
     if t == 'rito': sys.exit(f'{nome(k)} é rito de 1 bloco: faz-se fora da luta')
     if so_no_ermo(k) and not S.get('ermo'): sys.exit(f'{nome(k)} só vale no ermo (a luta não está num ermo contado)')
+    if so_no_ermo(k) and not chamaria(S, f, k): m = foco(S, f, trad_de(f, k))[0] - TM.FEITICOS[k].get('abaixo', 0); sys.exit(f"nada deste ermo atende: {nome(k)}, com o seu foco, chama até o bicho " + (T.CATS[m] if m >= 0 else 'nenhum') + ', e os daqui são mais fortes, ou não são bichos. Nada se gasta')      # (a equipe, MAGIA)
+    if t == 'volta':                                         # (a equipe, MAGIA) vale por todos os seus, estejam onde estiverem: não se diz em quem, e não sai à toa (o preço é caro)
+        o.pop('alvo', None)
+        if not any(voltariam(S, f)): sys.exit(f'ninguém dos seus caiu nesta luta, nem está ferido: {nome(k)} não teria o que fazer. Nada se gasta')
+        return
     if TM.FEITICOS[k].get('velho') and velho_veio(S): sys.exit(f"{TM.FEITICOS[k]['velho']} atende um chamado por luta, e já veio. Nada se gasta")      # (a equipe, MAGIA)
     a = L.por_nome(S, o['alvo']) if o.get('alvo') else None
     if a is not None:
