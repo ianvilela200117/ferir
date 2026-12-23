@@ -215,7 +215,9 @@ def _unicas(S, f):
     if not fn: return _da_ficha(S, f)
     for a in fn(S, f) or []:
         if isinstance(a, str): out.append(dict(k='unica', nome='', ordem='', faz=a, preco='', pode=True, porque='', pronta=True)); continue
-        nm, faz = _faz_unica(f, a); preco = str(a.get('preco', '')) + (f", {'restam' if a['resta'] != 1 else 'resta'} {a['resta']}" if isinstance(a.get('resta'), int) else ''); porte = a.get('porte')
+        nm, faz = _faz_unica(f, a)
+        if a.get('veio'): faz = f"{faz} · {a['veio']}" if faz else a['veio']      # (a equipe, veio) os números do veio dele, no lugar dos do degrau
+        preco = str(a.get('preco', '')) + (f", {'restam' if a['resta'] != 1 else 'resta'} {a['resta']}" if isinstance(a.get('resta'), int) else ''); porte = a.get('porte')
         a = dict(a, porque=_sem_nome(a.get('porque', ''), a['nome']))      # "não agora: Emplastro Mascado, o Emplastro Mascado: ..." diz o nome duas vezes
         if porte in ('armada', 'desarmada'):                # a que dispara sozinha: não é ordem de agora. Armada, a linha diz como desarmar; desarmada, a ordem é a que arma de novo
             pal = str(a.get('ordem', '')).split(' ', 1)[-1]; por = a.get('porque', '')

@@ -144,6 +144,7 @@ MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_m
 MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
 MODULOS += ['nome_lamina']      # (a equipe, nome) o nome na lâmina: a peça dele que ganha dono e faz feito, o boato de glória, o título que vale, o orgulho da obra
 MODULOS += ['duelo', 'desafeto', 'caminho']      # (a equipe, duelo) o desafio que chega e o duelo marcado; o inimigo que volta; a missão da classe
+MODULOS.append('veio')      # (a equipe, veio) o veio da única: a linha do "Você" enquanto a troca está aberta
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 MODULOS += ['sombra']       # (a equipe, sombra) a mesa do ladino da vila: a guarda, o alerta, o dia sem prata
 

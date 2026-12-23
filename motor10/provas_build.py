@@ -316,7 +316,7 @@ def bn7(n):
             for tipo, ef, texto in quieto(mare.efeitos_entrada_magia, E): estado.aplica(E, tipo, ef, texto=texto)
         hora = lambda: json.dumps({k: v for k, v in E['relogio'].items() if k != 'eventos'}, sort_keys=True); st = hora(); outras = [q['texto'] for q in E['turno']['perguntas'] if not q.get('cria')]
         diz = quieto(cria.reabre, E); t = E['turno']['perguntas']; ns = [(q['n'], q.get('cria')) for q in t]
-        if ns[:5] != list(enumerate(cria.CAMPOS, 1)): P.append(f'as perguntas não abriram de 1 a 5: {ns[:6]}')
+        if ns[:6] != list(enumerate(cria.ORDEM, 1)) or cria.ORDEM[:5] != cria.CAMPOS: P.append(f'as perguntas não abriram de 1 a 6: {ns[:7]}')      # (a equipe, veio) as cinco de sempre com o número de sempre, e a sexta, à escolha: o veio da única
         if [q['texto'] for q in t if not q.get('cria')] != outras: P.append('uma pergunta que não é da criação se perdeu')
         if hora() != st or estado.valida(E): P.append('o relógio andou, ou o estado ficou torto')
         quieto(cria.reabre, E); ns2 = [(q['n'], q.get('cria')) for q in E['turno']['perguntas']]
@@ -339,14 +339,14 @@ def bn7(n):
         F = copy.deepcopy(E); nao = recusa(cria.pedido, F, '1b.2a.3e') or ''      # (a revisão da etapa) sem a build dita o nascimento RECUSA e diz o que falta: antes nascia a primeira do berço, calado
         if 'a build' not in nao or 'o povo' in nao: P.append(f'sem a build dita, o pedido não recusou dizendo que falta a build («{nao[:80]}»)')
         G_ = copy.deepcopy(E); G_['turno']['perguntas'] = [q for q in G_['turno']['perguntas'] if q.get('cria')]; mc = len(turno.mesa(G_).encode())      # a MESA da criação (só as perguntas dela abertas): enxuta
-        if mc >= 13000: P.append(f'a MESA da criação tem {mc} bytes (a meta: menos de 13 KB)')      # (a equipe, novas: eram 12) a frase de cada técnica ao lado do nome
+        if mc >= 13000: P.append(f'a MESA da criação tem {mc} bytes (a meta: menos de 13 KB)')      # (a equipe, novas e veio) a meta era 12 KB: subiu para caber a frase de cada técnica ao lado do nome e a sexta pergunta, que diz os quatro veios por inteiro (DESENHO_EQUIPE.md, seção 6)
         ds, _ = cria.pedido(F, '1b.2a.3e.4a'); quieto(cria.nasce, F, ds['povo'], ds['berco'], ds['inclinacao'], 'Prova', ds.get('inclinacao2'), ds.get('build')); p = F['gente'][estado.eu(F)]
         if p['marca']['nascenca']['build'] != TB.BUILDS[bs[0]][0]['chave'] or estado.valida(F): P.append('com a build dita (4a) não nasceu a primeira do berço')
         quieto(estado.grava, F); G = estado.carrega()
         if estado.valida(G) or estado.eu(G) != proximo: P.append('gravado e aberto de novo, o estado não vale')
     falta = {x for x in TP.POVOS} - {a for a, _ in vistos}, set(bs) - {b for _, b in vistos}
     if any(falta): P.append(f'faltou provar {falta}')
-    return ('BN7 REABRIR A CRIAÇÃO NUMA CÓPIA DO SAVE: as perguntas de hoje na frente, de 1 a 5, e as outras depois; o relógio não anda; cada povo e cada berço, metade pelo `responde` e metade pelo código, nasce inteiro e usa as duas técnicas numa luta; sem a build dita, o pedido recusa; a MESA da criação cabe em 13 KB',
+    return ('BN7 REABRIR A CRIAÇÃO NUMA CÓPIA DO SAVE: as perguntas de hoje na frente, de 1 a 6, e as outras depois; o relógio não anda; cada povo e cada berço, metade pelo `responde` e metade pelo código, nasce inteiro e usa as duas técnicas numa luta; sem a build dita, o pedido recusa; a MESA da criação cabe em 13 KB',
             f"{len(combos)} combinações, {len({a for a, _ in vistos})} povos e {len({b for _, b in vistos})} berços (antes da Maré o save tinha {len(antes_mare)}); nasce como {proximo}; {len(outras)} outras perguntas guardadas; a MESA da criação: {mc} bytes; a de quem nasce: até {max(mesas or [0])} bytes" + (': ERRADO: ' + ' · '.join(P[:6]) if P else ''), not P)
 
 
@@ -530,8 +530,8 @@ def bn11(n):
         def confere(quando):
             ab, so = retomar(); ns = [(q['n'], q.get('cria')) for q in _abre(d)['turno']['perguntas']]
             if rc: P.append(f'{quando}: o turno não fechou: «{o[:140]}»'); return
-            if [x.split('. ')[0] for x in ab] != [str(k) for k in range(1, 8)] or not all(w in x for x, w in zip(ab, ('Que povo', 'Que berço', 'Que inclinação', 'Que build', 'segunda inclinação', 'Ficar ou partir', 'De manhã'))): P.append(f'{quando}: o RETOMAR não devolve as cinco da criação na frente, de 1 a 5, e as outras depois ({[x[:22] for x in ab]})')
-            if ns[:5] != list(enumerate(cria.CAMPOS, 1)): P.append(f'{quando}: o caderno não guarda as cinco da criação de 1 a 5 ({ns})')
+            if [x.split('. ')[0] for x in ab] != [str(k) for k in range(1, 9)] or not all(w in x for x, w in zip(ab, ('Que povo', 'Que berço', 'Que inclinação', 'Que build', 'segunda inclinação', 'Em que veio', 'Ficar ou partir', 'De manhã'))): P.append(f'{quando}: o RETOMAR não devolve as seis da criação na frente, de 1 a 6, e as outras depois ({[x[:22] for x in ab]})')
+            if ns[:6] != list(enumerate(cria.ORDEM, 1)): P.append(f'{quando}: o caderno não guarda as seis da criação de 1 a 6 ({ns})')      # (a equipe, veio) a sexta: o veio da única
             if 'já respondeu' not in so or not all(x in so for x in cod.split('.')): P.append(f'{quando}: o SÓ O MESTRE do RETOMAR não diz o que o jogador já respondeu ({cod})')
         confere('fechado o turno das respostas')
         rc2, o2 = _cli(d, 'cria.py', 'nasce', 'nome=Prova')                     # no turno seguinte, sem repetir os códigos: recusa, e diz como repetir
@@ -548,7 +548,7 @@ def bn11(n):
         if rc or len(ab) != 2 or 'já respondeu' in so: P.append(f"quem nasceu e morreu no mesmo turno deixou as respostas dele ao próximo ({len(ab)} perguntas abertas no RETOMAR{', e o SÓ O MESTRE as dá como do jogador' if 'já respondeu' in so else ''})")
         d = nova(); _cli(d, 'turno.py', 'livre', '1', 'anão'); rc, o = _cli(d, 'turno.py', 'fecha', 'só o povo, por extenso', 'parado'); so = retomar()[1]      # sem código nenhum: a linha diz só o `livre`
         if rc or 'no turno do nome: `turno.py livre 1 "anão"` e `cria.py nasce nome=NOME`' not in so: P.append(f"com só uma resposta por extenso, o SÓ O MESTRE não diz como a repetir: «{next((x for x in so.split(chr(10)) if 'já respondeu' in x), so)[:260]}»")
-    return ('BN11 OS CÓDIGOS NUM TURNO, O NOME NO OUTRO (os comandos de verdade): o `turno.py fecha` sem personagem vivo devolve as cinco perguntas da criação às abertas, na frente, de 1 a 5; o SÓ O MESTRE do RETOMAR diz o que o jogador já respondeu; dois turnos depois, repetidos os códigos, nasce o que ele escolheu',
+    return ('BN11 OS CÓDIGOS NUM TURNO, O NOME NO OUTRO (os comandos de verdade): o `turno.py fecha` sem personagem vivo devolve as seis perguntas da criação às abertas, na frente, de 1 a 6; o SÓ O MESTRE do RETOMAR diz o que o jogador já respondeu; dois turnos depois, repetidos os códigos, nasce o que ele escolheu',
             'dois turnos fechados entre as respostas e o nome' + (f': ERRADO ({len(P)}): ' + ' · '.join(P[:5]) if P else ''), not P)
 
 
@@ -615,7 +615,7 @@ def bn13(n):
         R_[f'o berço {molde}: o nascimento e a MESA dizem {palavra.lower()}'] = bool(linha) and linha in turno.mesa(F) and (str(p.get('divida') or 0) in linha if campo == 'divida' else F['lugares'][p['laco']['ermo']]['nome'] in linha)
     # a MESA da criação, enxuta: tudo o que se escolhe está nela, e ela cabe
     G = mundo(); quieto(cria.perguntas, G); mc = turno.mesa(G); tam = len(mc.encode()); det.append(f'a MESA da criação: {tam} bytes')
-    R_['a MESA da criação tem menos de 13 KB'] = tam < 13000
+    R_['a MESA da criação tem menos de 13 KB'] = tam < 13000      # (a equipe, veio) era 12 KB, antes da sexta pergunta (o veio da única)
     R_['e traz os seis povos, os onze berços com a prata de hoje e as 33 builds pelo nome'] = all(f'  {cria.LETRAS[k]}) {p}:' in mc for k, p in enumerate(cria.POVOS)) and all(G['gente'][b['chefe']]['nome'] in mc for b in bs) and mc.count(' · leva ') >= len(bs) and all(b['nome'] in mc for _, _, b in TODAS)
     quieto(turno.responde, G, f'2{cria.LETRAS[ms.index("rua")]}'); mb = turno.mesa(G); det.append(f'dito o berço: {len(mb.encode())}')
     R_['dito o berço, a MESA traz as três builds DELE por inteiro (e segue abaixo de 13 KB)'] = len(mb.encode()) < 13000 and all(x in mb for b in TB.BUILDS['rua'] for x in cria.build_linhas(G, b, berco=bs[ms.index('rua')])[1:])

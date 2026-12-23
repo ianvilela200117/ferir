@@ -1382,7 +1382,7 @@ def _costura_fora(E, pid, k, n, alvo=None, **x):
     if i is None or not n['grave_vira_leve']: sys.exit(f"{b['nome']} não tem ferida grave a costurar. Nada mudou.")
     pt = b['feridas'][i]['parte']
     pq = _blocos(E, pid, 1, unica.gasta(E, pid, k, alvo=alvo) + [['ferida', alvo, 'sara', i], ['ferida', alvo, 'abre', pt, False], ['pessoa', pid, 'treino.cura', 'soma', 1]] + (_lembra(E, alvo, pid, 'me costurou em pé', 1) if alvo != pid else []), f"{_nm(E, pid)} costura {b['nome']} em pé", 'cura', com=[alvo] if alvo != pid else ())
-    return f"A ferida grave ({pt}) de {b['nome']}, costurada, vira leve: pesa menos, e ainda pede o repouso dela. Um bloco, e 1 remédio" + _parou(pq)
+    return f"A ferida grave ({pt}) de {b['nome']}, costurada, vira leve: pesa menos, e ainda pede o repouso dela. Um bloco, e {__import__('estado').tantos(n['materia_custa']['remédio'], 'remédio')}" + _parou(pq)
 
 
 # ==================== AS RARAS PARA CIMA: A CURA ====================
@@ -1621,7 +1621,7 @@ def _peste_fora(E, pid, k, n, alvo=None, solto=(), **x):
         else: L.append(f"  a febre não larga {b['nome']} hoje")
         rs = [teste.rola(E, f"a febre de {b['nome']} não pegar em {p['nome']} ({j + 1}º dado de {duas}, declarados antes)", 'Vigor', T.cd(FEBRE['pega']), quem=pid) for j in range(duas)]; L += [teste.diz(E, z) for z in rs]
         if not any(z['passou'] for z in rs) and not _u(p, 'doente'): d = int(estado.pv_max(p) * TL.PESTE_PV / 2); d = min(d, p['pv'] - 1); ef += [_poe(pid, 'doente', dict(desde=_dia(E), dano=d)), ['pessoa', pid, 'pv', 'soma', -d]]; L.append(f"  A FEBRE O PEGOU: {p['nome']} perde {d} de PV")
-        ef += unica.gasta(E, pid, k) if i == 0 else []
+        ef += unica.gasta(E, pid, k, de_vez=len(qs)) if i == 0 else []      # (a equipe, veio) de_vez: quantos doentes esta ida leva (no LARGO, a vez a mais custa)
     if len(qs) > 1: ef += [['pessoa', pid, 'marca.unicas', 'soma', {'golpe_peste': [_dia(E), len(qs) - 1]}]]
     pq = _blocos(E, pid, 1, ef, f"{p['nome']} entra na casa marcada de branco e trata {' e '.join(_nm(E, q) for q in qs)}", 'cura', com=qs)
     return '\n'.join(L) + '\nUm bloco na casa marcada' + _parou(pq)
@@ -1870,10 +1870,11 @@ def _prova(E, pid, k, n, coisa=None, n_=None, **x):
     q = int(n_) if str(n_ or '').isdigit() else 0; tem = (_p(E, pid).get('carga') or {}).get(coisa, 0)
     if M.le_materia(coisa or '')[0] not in M.POCOES or M.le_materia(coisa)[1] is None: sys.exit('a prova é de poção. Nada mudou.')
     if q < n['doses_min']: sys.exit(f"a prova é para vender {n['doses_min']} doses ou mais. Nada mudou.")
-    if tem < q + 1: sys.exit(f"{q} para vender e 1 para dar: {_nm(E, pid)} tem {_virg(tem)}. Nada mudou.")
+    da = n['materia_custa']['dose']
+    if tem < q + da: sys.exit(f"{q} para vender e {da} para dar: {_nm(E, pid)} tem {_virg(tem)}. Nada mudou.")
     ja = (_hoje_de(E, _p(E, pid), 'comprado').get('bens') or {}).get(f"{_p(E, pid).get('lugar')}|{coisa}", 0)
     if tem - ja < q: sys.exit(f"a prova não vale para a dose comprada hoje nesta loja (a roda viu de onde saiu): das {_virg(tem)} que {_nm(E, pid)} traz, {_virg(min(ja, tem))} saíram hoje desta prateleira, e sobram {_virg(max(0, tem - ja))} para vender com a prova. Nada mudou.")
-    return _vende(E, pid, coisa, q, preco=n['preco'], sem_fartura=n.get('sem_fartura'), vendeu=_cobra(E, pid, k, n, materia={'dose': coisa})) + '\nO gole de prova: 1 dose dada ao mais desconfiado da roda.'
+    return _vende(E, pid, coisa, q, preco=n['preco'], sem_fartura=n.get('sem_fartura'), vendeu=_cobra(E, pid, k, n, materia={'dose': coisa})) + f"\nO gole de prova: {__import__('estado').tantos(da, 'dose')} dada{'s' if da > 1 else ''} ao mais desconfiado da roda."
 
 
 @unica.faz('ler_o_bolso')
