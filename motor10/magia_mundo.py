@@ -872,12 +872,13 @@ def mesa(E):
     lid = p['lugar']; l = E['lugares'][lid]; L = []; aqui = [(k, q) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q['lugar'] == lid and not estado.fora(E, k)]
     especial = lambda k: __import__('ensino').a_voce(E, pid, k)      # (a equipe, MAGIA)
     trata = lambda q: (q.get('maestria') or {}).get('cura', 0) >= W.TRATAR_MAO[0]; luta = lambda q: [f for f in q.get('feiticos') or [] if T.FEITICOS[f]['grau'] >= 1 or f not in T.TRUQUES]
+    naograve = lambda q: any(f['grave'] for f in p['feridas']) and mao(q, 'cura') < W.TRATAR_MAO[1]      # (o jogador de guerra) a mesa mandava ao curandeiro quem só tinha ferida grave, e o tratar recusava
     quem = sorted(((k, q) for k, q in aqui if luta(q)), key=lambda kq: (not especial(kq[0]), -len(luta(kq[1]))))      # quem mais sabe, primeiro (a ordem de quem empata é a de sempre); (a equipe, MAGIA) antes de todos, quem ensina a ELE por menos
     paga = lambda q: M.SALARIO[q.get('grau_oficio', 'diarista')]; ps = [paga(q) for _, q in quem[:W.MESA_MAGIA['quem']]]; comum = max(set(ps), key=lambda x: (ps.count(x), x), default=None); comum = comum if ps.count(comum) >= 3 else None      # o preço que três ou mais cobram diz-se uma vez, no alto
     for k, q in quem[:W.MESA_MAGIA['quem']]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
         fs = sorted(q['feiticos'], key=lambda f: -T.FEITICOS[f]['grau']); n = W.MESA_MAGIA['feiticos']
         L.append(f"- {q['nome']}: {', '.join(_nf(f) for f in fs[:n])}" + (f' e mais {len(fs) - n}' if len(fs) > n else '') + ('' if paga(q) == comum else f" · ensina a {paga(q)} de prata por bloco")
-                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (' · trata ferida' if trata(q) else '') + especial(k))
+                 + (' · lê maldição, dom e peça' if not pode_ler(E, q) else '') + (' · quebra maldição (rito)' if 'quebrar-maldição' in fs else '') + (' · cura' if 'cura' in fs[n:] else '') + (' · trata ferida' + (' (a sua, grave, não)' if naograve(q) else '') if trata(q) else '') + especial(k))
     if len(quem) > W.MESA_MAGIA['quem']: L.append(f"- e mais {len(quem) - W.MESA_MAGIA['quem']} que sabem magia: " + ', '.join(q['nome'] for _, q in quem[W.MESA_MAGIA['quem']:]))
     so = [(q['nome'], [f for f in q['feiticos'] if f in T.TRUQUES]) for k, q in aqui if q.get('feiticos') and not luta(q)]; vistos = all(q.get('papel') for k, q in aqui if q.get('feiticos') and not luta(q))
     if so:                                                  # (quem tem papel já sai na lista "Quem está aqui" com o truque que sabe: gente.apresenta; não se repete)
@@ -885,7 +886,7 @@ def mesa(E):
         L.append(f"- um truque da casa ({W.SERVICO['truque']} de prata a vez; quem sabe ensina em {W.ESTUDO[0]} blocos, ao salário dele): " + (f"{len(so)} daqui sabem (quem e qual: \"Quem está aqui\")" if vistos and len(so) > 1 else
                  ', '.join(f"{a} ({' e '.join(_nf(f) for f in fs)})" for a, fs in so[:n]) + (f' e mais {len(so) - n}' if len(so) > n else '')))
     ts = [q['nome'] for k, q in aqui if not luta(q) and trata(q)]
-    if ts: L.append(f"- {', '.join(ts)}: trata ferida ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia)")
+    if ts: L.append(f"- {', '.join(ts)}: trata ferida ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia)" + (f". A sua, GRAVE, não: pede mão de cura de {T.MAESTRIAS[W.TRATAR_MAO[1]]}, ou {M.FERIDA_DIAS[1]} dias de repouso" if all(naograve(q) for k, q in aqui if q['nome'] in ts) else ''))
     if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")
     L = __import__('leva_magia').rua(E, lid, pid) + L                          # (a segunda leva) a magia que se vê, na boca da cena
     if not L: return []
@@ -912,6 +913,11 @@ def so_mestre(E):
 
 
 # ---------- a linha de comando ----------
+def de_agora(E, x):
+    """(o jogador de guerra) `eu`, na ordem, é o personagem de agora: a tela manda `tratar eu`, e o id "eu" pode ser de um que já morreu (o de agora é eu_3), e ela respondia que ele tinha morrido"""
+    return estado.eu(E) if x == 'eu' and estado.eu(E) and (E['gente'].get('eu') or {}).get('estado') != 'vivo' else x
+
+
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
@@ -919,7 +925,7 @@ def main(a=None):
     cmds += ('improviso',)                                  # (a equipe, céu) a magia de improviso
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 magia_mundo.py {exemplo}`')
-    E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
+    E = estado.carrega(); pos[1:] = [de_agora(E, x) for x in pos[1:]]; op = {k: de_agora(E, v) for k, v in op.items()}; pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     num = lambda i, ex: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else falta('diga quantos, em número inteiro (1 ou mais)', ex)
     if pos[0] == 'ver':
