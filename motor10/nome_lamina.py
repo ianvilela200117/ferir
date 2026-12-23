@@ -70,10 +70,15 @@ def _partes_nome(E, it):
     return ('a' if pri.endswith('a') or pri in ('tenaz', 'foice') else 'o'), (n.lower() if comum else n), not comum
 
 
+def _com_artigo(E, it):
+    """"a alabarda", "o arco", "A Fome": a peça sem dizer de quem é"""
+    a, n, _ = _partes_nome(E, it); return ('' if n.split()[0] in ('A', 'O', 'As', 'Os') else a + ' ') + n
+
+
 def diz_peca(E, it, eu=None, cat=False):
     """"a sua alabarda" para quem a fez (eu); "a alabarda de Ferord" para os outros. `cat`: com a categoria"""
     a, n, proprio = _partes_nome(E, it); c = T.CATS[it['cat']]; q = (' ' + (_CATS[c] if a == 'a' else c)) if cat else ''; f = it.get('feito_por')
-    if proprio: return ('' if n.split()[0] in ('A', 'O', 'As', 'Os') else a + ' ') + f"{n} ({q.strip() + ', ' if q else ''}{'da sua mão' if f == eu and eu else 'da mão de ' + _nome(E, f)})"
+    if proprio: return f"{_com_artigo(E, it)} ({q.strip() + ', ' if q else ''}{'da sua mão' if f == eu and eu else 'da mão de ' + _nome(E, f)})"
     return f"{a} {'sua' if a == 'a' else 'seu'} {n}{q}" if f == eu and eu else f"{a} {n}{q} de {_nome(E, f)}"
 
 
@@ -258,6 +263,16 @@ def _compra(E):
 
 
 # ---------- O AFILHADO ----------
+def _pedida(E, eu, k, it):
+    """esta pessoa tem uma encomenda aberta com ele que esta peça cumpre? Devolve a frase (dada de presente, a encomenda seguia aberta, e no fim contava como não entregue), ou ''"""
+    import unica_gente, encomendas
+    if it.get('feito_por') != eu: return ''
+    x = encomendas.aberta(E, eu); L = [x] if x and k in (x['de'], x.get('alvo')) and encomendas.serve(E, eu, it['id']) is None else []
+    if not unica_gente.ja_vendida(it):
+        L += [y for y in (unica_gente._u(E['gente'][eu], 'obra') or {}).get('L', []) if y.get('de') == k and y['tipo'] == it['tipo'] and it['cat'] >= y['cat'] and (not y.get('familia') or y['familia'] == it.get('familia')) and set(y.get('cobre') or []) <= set(it.get('cobre') or [])]
+    return f"{_nome(E, L[0]['de'])} encomendou esta peça, {'por ' + str(L[0]['prata']) + ' de prata' if L[0].get('prata') else 'de graça'}: entrega-se {estado.em(E, L[0]['lugar'])}, com `oficio.py entrega {it['id']}` (dada de presente, a encomenda ficava sem entrega)" if L else ''
+
+
 def da(E, eu, k, iid):
     """`gente.py dar PID ITEM`: a peça muda de mão ali, de graça, e entra em uso na hora, se é melhor para quem a recebe do que a que ele tem (se não é, ele a guarda, e a mesa o diz).
     O fato bom pesa pelo valor da peça (um presente por semana conta, como na prata)"""
@@ -267,6 +282,8 @@ def da(E, eu, k, iid):
     if it.get('dono') != eu: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
     if it.get('tipo') not in _USO: sys.exit(f"{it['nome']} não se usa na luta: dá-se arma, armadura, escudo, foco ou amuleto (o resto vai por conversa, e o Mestre escreve)")
     if q.get('papel') == 'criança': sys.exit(f"{q['nome']} é criança: arma e armadura, só quando crescer")
+    ped = _pedida(E, eu, k, it)
+    if ped: sys.exit(ped)
     unica_gente.vendavel(E, eu, iid)
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} está num ajuste aberto: feche ou largue a obra antes de dar")
     if it.get('maldita'): sys.exit(f"{it['nome']} tem algo de errado, e {q['nome']} vê na hora: não aceita")
@@ -369,7 +386,7 @@ def _quer(E, k, it, us, dele):
     if not dele: return [('arma', w['familia'], c, None, '')] if tem(lambda y: y.get('tipo') == 'arma') < c else []
     L = [('armadura', None, c, ['tronco'], 'quer uma armadura da mesma mão')] if estado.corpo_de(E['gente'][k]) == 'gente' and tem(lambda y: y.get('tipo') == 'armadura' and 'tronco' in (y.get('cobre') or ['tronco'])) < c else []
     if T.FAMILIAS[it['familia']]['maos'] == 1 and tem(lambda y: y.get('tipo') == 'escudo') < c: L.append(('escudo', None, c, None, 'quer um escudo da mesma mão'))
-    return L + ([('arma', it['familia'], c + 1, None, 'quer uma ainda melhor, da mesma mão')] if c < N.CARTA_CAT else [])
+    return L + ([('arma', it['familia'], c + 1, None, f"quer {'uma' if it['familia'].endswith('a') else 'um'} ainda melhor, da mesma mão")] if c < N.CARTA_CAT else [])
 
 
 def _carta(E):
@@ -477,6 +494,14 @@ def _busca(E, iid, r):
 def _com_bando(E): return [(iid, r) for iid, r in sorted((_oc(E).get('lamina') or {}).items()) if isinstance(r, dict) and r.get('bando') and isinstance(E['itens']['itens'].get(iid), dict) and E['itens']['itens'][iid].get('onde') == r['bando']]
 
 
+def sumida(E, it):
+    """(o gancho do itens.py: a janela e a lista) a peça que está com o bando: a mesa só sabe que ela sumiu, de onde e quando; o resto é segredo do Mestre. {historia (até o dia em que sumiu), diz}, ou None"""
+    r = _rec(E, it.get('id')) if vale(E) else {}; x = r.get('some') or {}
+    if not r.get('bando') or it.get('onde') != r['bando']: return None
+    hs = list(it.get('historia') or []); i = max((j for j, h in enumerate(hs) if h.startswith(f"Dia {x.get('dia')}: ") and (': sumiu da prateleira ' in h or ': tomada de ' in h)), default=len(hs) - 1)
+    return dict(historia=hs[:i + 1], diz='Sumiu: ninguém sabe quem a tem')
+
+
 def _volta(E, iid, r, lid, quem=None):
     """os efeitos da peça que sai da mão do bando: fica com quem a tomou (e em uso, se é melhor para ele), ou volta à prateleira do lugar"""
     it = E['itens']['itens'][iid]; hoje = _dia(E); r2 = {k: v for k, v in r.items() if k not in ('bando', 'viram', 'some')}; ve = None
@@ -520,8 +545,9 @@ def _bandos(E):
         estado.aplica(E, 'rival', ef, onde=est, quem=viram, texto=f"o bando {estado.de(E, est)} fere com {it['nome']}")
         g = next((k for k in sorted(E['gente']) if _vivo(E, k) and E['gente'][k].get('papel') in ('capitão', 'guarda') and E['gente'][k].get('lugar') in pontas and k != eu), None)
         if g and _vivo(E, f) and f == eu:
-            caixa.nova(E, g, f"saber se é sua {diz_peca(E, it, eu).replace('a sua ', 'a ', 1).replace('o seu ', 'o ', 1)} que o bando {estado.de(E, est)} usa: feriram um carreteiro com ela", _dia(E) + 7,
-                       dict(a=f'é minha: conta o peso e o corte dela (por {N.BUSCA_DIAS} dias a ronda sabe o que procura, +{N.BUSCA_RONDA})', b='nega que seja sua' + (' (o seu sinete está nela: ninguém acredita, e o guarda não esquece)' if it.get('sinete') else ' (metade das vezes acreditam, e o lugar esquece; se não, o guarda não esquece)')),
+            fm = _partes_nome(E, it)[0] == 'a'; su, mi, el = ('sua', 'minha', 'ela') if fm else ('seu', 'meu', 'ele')
+            caixa.nova(E, g, f"saber se é {su} {_com_artigo(E, it)} que o bando {estado.de(E, est)} usa: feriram um carreteiro com {el}", _dia(E) + 7,
+                       dict(a=f'é {mi}: conta o peso e o corte d{el} (por {N.BUSCA_DIAS} dias a ronda sabe o que procura, +{N.BUSCA_RONDA})', b=f'nega que seja {su}' + (f' (o seu sinete está n{el}: ninguém acredita, e o guarda não esquece)' if it.get('sinete') else ' (metade das vezes acreditam, e o lugar esquece; se não, o guarda não esquece)')),
                        dict(a=[['mundo', 'oculto', f'lamina_busca.{iid}', 'poe', _dia(E)]] + gente.lembra(E, g, eu, 'ajudou a achar a arma do bando', 1), b=[['mundo', 'oculto', f'lamina_nega.{iid}', 'poe', dict(quem=g, dia=_dia(E))]]), 'b', motivo='a peça é da sua mão; o bando é da estrada')
 
 
@@ -666,14 +692,20 @@ def contra(f, e):
 def dano(a, e): return a['titulo']['n'] if contra(a, e) else 0.0
 
 
+def _digita(s):
+    """o nome da alcunha como a mão o escreve: sem acento, sem traço, sem o artigo da frente ("mata lobo", "ferreiro da unica")"""
+    import re, tabelas_unicas as TU
+    return re.sub(r'^(o|a|os|as) ', '', re.sub(r'[^a-z0-9]+', ' ', TU.sem_acento(s)).strip())
+
+
 def troca(E, pid, nome):
     """`dons.py titulo NOME`: a alcunha que passa a valer (uma por vez; `nenhum` larga)"""
     import regiao
     if not vale(E): sys.exit('o título vale depois da entrada do Nome na Lâmina (`python3 etapa310.py entrada`)')
-    p = E['gente'][pid]; boas = [(a, efeito(a)) for a in _alcunhas(p)]; boas = [(a, e) for a, e in boas if e]; larga = nome.lower() in ('nenhum', 'nenhuma'); t = (p.get('marca') or {}).get('titulo') or {}
-    a, e = next(((a, e) for a, e in boas if a['nome'].lower() == nome.lower()), (None, None))
+    p = E['gente'][pid]; boas = [(a, efeito(a)) for a in _alcunhas(p)]; boas = [(a, e) for a, e in boas if e]; larga = _digita(nome) in ('nenhum', 'nenhuma'); t = (p.get('marca') or {}).get('titulo') or {}
+    a, e = next(((a, e) for a, e in boas if _digita(a['nome']) == _digita(nome)), (None, None))
     if not larga and not e:
-        ruim = next((x for x in _alcunhas(p) if x['nome'].lower() == nome.lower()), None)
+        ruim = next((x for x in _alcunhas(p) if _digita(x['nome']) == _digita(nome)), None)
         sys.exit((f'"{ruim["nome"]}" não vale como título' + (': é alcunha ruim' if not ruim.get('boa') else ': o nome corre, mas não muda a luta nem o ofício') if ruim else f"{p['nome']} não tem a alcunha \"{nome}\"") + '. As que valem: ' + ('; '.join(f"{x['nome']} ({y['diz']})" for x, y in boas) or 'nenhuma ainda'))
     if larga and not t.get('nome'): sys.exit(f"{p['nome']} não usa título nenhum")
     if e and t.get('nome') == a['nome']: sys.exit(f"{a['nome']} já é o título que vale")

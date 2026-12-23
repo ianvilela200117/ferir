@@ -332,6 +332,7 @@ def ev8():
             R[f'{a}+{b}: o acerto e o dano não caem quando o grau sobe'] = all(v[n] >= v[n - 1] or (c == 'acerto' and v[n] in (piso[n], bom[n])) for c, v in g.items() if c in ('acerto', 'dano') for n in range(1, 6))
             if h['alvo'] == 'linha': continue
             teto = [EV._forca({c: v[n] for c, v in gf.items()}, h['porte']) + V.TETO_AREA[h['porte']] for n in range(6)] if h['alvo'] in V.AREA else V.TETO['miuda' if 0 < h.get('mana', 0) <= V.MIUDA else h['porte']]
+            teto = [t + V.TETO_SO_EM * bool(h.get('so_em') and h['porte'] == 'pequena') for t in teto]
             dela = [c for c in V.CARREGA if c in g and c not in gf]; meia = .5 * (V.AREA_FOGO if EV._reparte(forma) else 1)
             R[f'{a}+{b}: o que a outra põe fica ao menos pela metade'] = all(vale(g[c][n]) >= meia * vale(gp[c][n]) - .11 for c in dela for n in range(6))
             R[f'{a}+{b}: as duas somadas cabem na faixa do porte'] = all(EV._forca({c: v[n] for c, v in g.items()}, h['porte']) <= teto[n] + 1e-9 or (g['acerto'][n] == piso[n] and g.get('dano', z)[n] <= .82) for n in range(6))      # (ou já encolheu tudo o que podia: a EV15 mede)
@@ -505,7 +506,7 @@ def duelo(hb, armas, n, seed, pend=None):
 
 def quatro(hb, armas, n, seed, pend=None, longe=False):
     """um contra quatro mais fracos: a vitória com ela menos a vitória sem ela, com as mesmas sementes"""
-    fam = next((x for x in ('montante', 'alabarda', 'malho', 'espada') if armas is None or x in armas), 'espada'); b4 = lambda: [PH.lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)]; ini = 'longe' if longe else 'perto'
+    fam = next((x for x in ('montante', 'alabarda', 'malho', 'espada', 'lança') if armas is None or x in armas), 'espada'); b4 = lambda: [PH.lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)]; ini = 'longe' if longe else 'perto'
     return 100 * (vence(lambda: [PH.lado('com', hb, fam)], b4, n, seed, pend, inicio=ini) - vence(lambda: [PH.lado('sem', None, fam)], b4, n, seed, inicio=ini))
 
 
@@ -547,12 +548,13 @@ def ev15(n, todos=False):
     if not todos and quantos > EV15_PARES: ps = sorted(__import__('random').Random(310).sample(ps, EV15_PARES))
     for a, b in ps:
         with tranca(a, b) as (k, h):
-            ar = H.HABILIDADES[k]['armas']; mede, x = medida(h, ar)
-            cena = (h.get('cena'), mede.__name__, ar)       # (a de cada uma sozinha se mede uma vez por cena)
-            for y in (a, b): so[(y, *cena)] = so[(y, *cena)] if (y, *cena) in so else mede({y: 3}, ar, n, 5000)
-            sa, sb = (so[(y, *cena)] for y in (a, b)); v = v1 = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
+            ar = H.HABILIDADES[k]['armas']
+            if h.get('escudo'): ar = tuple(x for x, t in __import__('tabelas').FAMILIAS.items() if t['maos'] == 1 and x not in H.TIRO and x != 'punho' and (ar is None or x in ar))      # (a que pede o escudo, com uma arma de uma mão)
+            mede, x = medida(h, ar); cena = (h.get('cena'), mede.__name__, ar)       # (a de cada uma sozinha se mede uma vez por cena, em duas metades: uma diz qual das duas é a melhor, a outra diz quanto ela dá; escolher e medir com as mesmas lutas punha a maior sorte na conta)
+            for y in (a, b): so[(y, *cena)] = so[(y, *cena)] if (y, *cena) in so else [mede({y: 3}, ar, n // 2, s) for s in (5000, 6500)]
+            (a1, a2), (b1, b2) = (so[(y, *cena)] for y in (a, b)); sa, sb = (a1 + a2) / 2, (b1 + b2) / 2; v = v1 = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
             if v > teto: v = mede({k: 3}, ar, 4 * n, 9000); x /= 2      # quem passa do teto na medida curta é medido de novo, com outra semente e quatro vezes mais lutas: vale essa, com a margem dela
-            ganho.append(v - max(sa, sb)); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}' + (f' (na medida curta, {v1:+.0f})' if v != v1 else '')); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
+            ganho.append(v - ((a2 if a1 >= b1 else b2) + (a1 if a2 >= b2 else b1)) / 2); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}' + (f' (na medida curta, {v1:+.0f})' if v != v1 else '')); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
             if h['porte'] == 'grande' and h['g'].get('anda'):      # a que paga Mana e agora recua antes do tiro: contra quem chega (onde o tiro grande, sozinho, já pode passar da faixa), não rende mais do que a melhor das duas ali
                 c, ca, cb = (chega({y: 3}, ar, n, 5000) for y in (k, a, b)); R[f'{a}+{b}, contra quem chega: {c:+.1f} (sozinhas, {ca:+.1f} e {cb:+.1f})'] = c <= max(teto, ca, cb) + f * 2 ** .5
     m = sum(ganho) / len(ganho); R[f'em média, {m:+.1f} sobre a melhor das duas'] = m > -f / len(ganho) ** .5; nm, deu, ok = _fim('EV15 A FAIXA DA TRANÇA (HB21)', R); return nm, deu + f' · {len(ps)} de {quantos} pares, em média {m:+.1f} sobre a melhor das duas · ' + '; '.join(out), ok

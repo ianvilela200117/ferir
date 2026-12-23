@@ -392,6 +392,12 @@ def im3():
     marca(E, pid, improvisou=None); marca(E, outro, improvisou=dict(dia=E['relogio']['dia'], n=3, t=0)); R['quem recebe também tem três'] = 'até amanhã' in (recusa(improviso.comando, E, pid, ['ar', 'médio', 'sopra'], {'em': outro}) or '')
     # (a conferência) onde o teto de +8 já está cheio, a recusa vem antes do dado (o pequenino já leva +8 ao andar escondido e ao fugir; o gnomo, +10 na fechadura)
     marca(E, outro, improvisou=None); eu(E)['povo'] = 'pequenino'; x = [recusa(improviso._pedido, E, pid, ['ar', 'miúdo', k, 'leva o som'], {}) or '' for k in ('escondido', 'fuga', 'escutar')]; R['no teto de +8, recusa sem gastar'] = 'já leva +8 no próximo andar escondido' in x[0] and 'não daria nada' in x[0] and 'já leva +8 na próxima fuga' in x[1] and not x[2]; eu(E).pop('povo')
+    # (a conferência) a fuga do grupo é um dado só, o de quem comanda a saída: em quem vai junto, o ganho não entraria em dado nenhum, e o comando o diz antes
+    es, (sai, vai) = next((k, l['ponta']) for k, l in E['lugares'].items() if l.get('tipo') == 'estrada'); er = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'ermo'); x = []
+    for nome_, reg in (('viagem', lambda c: dict(fase='anda', estrada=es, feitos=0, longe=2, sai=sai, para=vai, com=[c])), ('caca', lambda c: dict(fase='procura', ermo=er, casa=p['lugar'], com=[c]))):
+        for manda, vai_ in ((pid, outro), (outro, pid)):
+            marca(E, manda, **{nome_: reg(vai_)}); marca(E, vai_, **{nome_: dict(de=manda, ermo=er)}); x += [(recusa(improviso._pedido, E, pid, ['ar', 'médio', 'fuga', 'leva o som'], {'em': k}) or '') for k in (vai_, manda)]; marca(E, manda, **{nome_: None}); marca(E, vai_, **{nome_: None})
+    R['a fuga do grupo é o dado de quem comanda: em quem vai junto, recusa'] = all('quem rola a fuga do grupo é' in y for y in x[::2]) and not any(x[1::2]) and 'sem `em=`' in x[0] and f'`em={outro}`' in x[2]
     abre(E, pid); R['com a luta aberta, não'] = recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'sopra'], {}) is not None; return _fim('IM3 AS RECUSAS ANTES DO DADO', R)
 
 

@@ -515,6 +515,13 @@ def ct16(n):
     S, q = _na_luta([esp('a')], [esp('b')]); R['sem a habilidade, nada'] = CT.le_pecas(S, q('b')) == '' and HB.fresta(S, q('a'), luta.arma_de(S, q('a'))) is None
     # quem não passa: o que é maior, o corredor cheio
     S, q = _na_luta([esp('a', {k: 3})], [esp('b')]); q('b')['ocupa'] = 2; R['não passa por quem é maior'] = CT.romper_nao(S, q('a'), 'b')[0] == 'nao'; S, q = _na_luta([esp('a', {k: 3})], [esp('b')]); q('a')['chao'] = True; R['nem do chão'] = CT.romper_nao(S, q('a'), 'b')[0] == 'espera'
+    # o robô: rompe para chegar a quem atira atrás do homem da frente, vai nele, e não volta; sem ninguém que atire, não rompe
+    for nm, atras in (('o arqueiro', PH.arqueiro('c')), ('outro de espada', esp('c'))):
+        S, q = _na_luta([esp('a', {k: 5}), esp('a2')], [esp('b'), atras]); a, b, c = q('a'), q('b'), q('c'); a['x'], q('a2')['x'], b['x'], c['x'] = 0, 0, 1, 4; a['fol'] = a['folmax'] = 40; r = CT.romper_robo(S, a, [b, c], True)
+        if nm == 'o arqueiro':
+            a['x'] = 2; ac = luta._decide(S, a, True); R['o robô rompe para ir ao arqueiro, vai nele e não volta'] = r == ('b', None) and ac[0] == 'anda' and ac[1] == 1 and ac[3] is c and CT.romper_robo(S, a, [b, c], True) is None
+            S['ordens']['grupo'] = 'segurar'; ac = luta._decide(S, a, True); a['x'] = 0; a.pop('cacado'); R['com a ordem de segurar, não larga a linha'] = CT.romper_robo(S, a, [b, c], True) is None and ac[:2] == ('golpe', b)
+        else: R['sem quem atire atrás, o robô não rompe'] = r is None and not a.get('cacado')
     # o Eco: a chance do grau, o dobro para quem feriu duas vezes, e a técnica que entra no Iniciante
     for g in range(6):
         for vezes in (1, 2):
@@ -758,6 +765,15 @@ def hb18(n):
 PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, CT16=ct16, CT17=ct17, CT18=ct18, HB17=hb17, HB18=hb18)
 
 
+def mede_romper(n):
+    """a medida do Romper na cena dele (dois de espada, e um o tem, contra o homem da frente e o arqueiro atrás dele), nos seis graus: a vitória a mais de quem o tem, em pontos. É a tupla de tabelas_catalogo.MEDIDO_ROMPER"""
+    import provas_habilidades as PH
+    vence = lambda hb, m: 100 * PH.vence(lambda: [PH.lado('a', hb, 'espada'), PH.lado('a2', None, 'espada')], lambda: [PH.lado('b', None, 'espada'), dict(PH.arqueiro('b2'), linha='trás')], m, 91001, inicio='longe')
+    sem = vence(None, 2 * n); out = []
+    for g in range(6): out.append(round(vence({'romper_linha': g}, n) - sem, 1)); print(f"  {H.CURTO[g]} {out[-1]:+.1f}", flush=True)
+    print(f'MEDIDO_ROMPER = {tuple(out)}      ({n} lutas por grau, {2 * n} sem ele: {sem:.1f}% de vitória)')
+
+
 def provas(n, so=None):
     ok = tot = 0
     for nome, f in PROVAS.items():
@@ -773,4 +789,5 @@ def provas(n, so=None):
 
 if __name__ == '__main__':
     a = sys.argv[1:]; so = next((x[3:].split(',') for x in a if x.startswith('so=')), None); n = next((int(x) for x in a if x.isdigit()), 200)
+    if 'mede=romper' in a: mede_romper(n); sys.exit(0)
     sys.exit(0 if provas(n, so) else 1)

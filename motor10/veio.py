@@ -115,7 +115,7 @@ def _ate_tres(n, k):
 def _mais_fundo(o, g, lado):
     """o efeito da FUNDA, com o preço ainda do degrau dele: o do degrau de cima; na luta, e mais um quarto; onde não há degrau de cima (ou ele não muda nada), o número dele um quarto maior (na luta, metade)"""
     s = _sem(o['chave']); n = _base(o, g, lado); m = {k: v for k, v in _base(o, g + 1, lado).items() if (s, k) not in V.SEM_TRAZER} if g < 2 else {}; sobe = bool(m) and _cresce(n, m)
-    x = V.FUNDO_LUTA[0 if sobe else 1] if lado == 'luta' and s not in V.SEM_QUARTO else 1 if sobe else V.MAIS_FUNDO; n = _troca_efeito(n, m) if sobe else dict(n)
+    x = (V.FUNDO_DELA[s][g] if s in V.FUNDO_DELA else V.FUNDO_LUTA[0 if sobe else 1]) if lado == 'luta' else 1 if sobe else V.MAIS_FUNDO; n = _troca_efeito(n, m) if sobe else dict(n)
     return _ate_tres(_um_quarto(n, x, s) if x != 1 else n, s)
 
 
@@ -192,7 +192,7 @@ def _porque(o, g, v, lado):
     if not n: return 'nada'
     if lado == 'luta' and k in V.SEM_PAGAR: return 'sozinha'
     if (k, v) in V.SEM_VEIO: return 'graca'
-    if v == 'fundo': return 'teto' if g == 2 and any(s == k and c in n for s, c in V.SEM_CRESCER) else 'cresce'
+    if v == 'fundo': return 'teto' if any(s == k and c in n for s, c in V.SEM_CRESCER) else 'cresce'
     if v == 'leve': return 'preco' if _meio_preco(o, n, n) == n else 'perder'
     return 'segunda' if k in (V.SO_UMA_NA_LUTA if lado == 'luta' else V.SO_UMA) else 'mato' if lado != 'luta' and k in V.DO_MATO else 'conta'
 

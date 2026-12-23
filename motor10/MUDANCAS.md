@@ -682,7 +682,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **A conferência de fora** achou e consertou mais de setenta defeitos (a encomenda que não se entregava pela linha de comando nem chegava a 10 dos 16 povoados, o reforço do foco que fazia outra peça, a receita do foco e do amuleto que não fazia nada, a poção de cinza que não segurava o sopro do dragão, o frasco de ácido que não expunha, a arma que perdia cinco sextos do preço por conhecer a mão do dono, dois moinhos de fama, o elixir que rolava antes de conferir), cada um com a prova. **Medido:** a luta de quem não usa nada sai igual em 400 de 400 (gente) e em 384 de 384 (bichos, criaturas e dragões); a encomenda paga de 0,2 a 1,0 de prata por dia além da matéria; a prata do mundo não muda.
 
 ### A porta (REGRAS 44)
-- **A porta (`porta.py`, `batida.py`):** quem nasce já tem no primeiro dia alguém que reconhece o sangue dele, uma missão que ele alcança (com a chance de vencer e de morrer escrita), mato a 1 ou 2 blocos, loja com prata, e cama e prato na casa de quem o criou.
+- **A porta (`porta.py`, `batida.py`):** quem nasce já tem no primeiro dia alguém que reconhece o sangue dele, uma missão que ele alcança (a caça com a chance de vencer e de morrer escrita; a lenha e a erva; e, dali em diante, uma carta ou uma chave para levar à vila vizinha), mato a 1 ou 2 blocos, loja com prata, e cama e prato na casa de quem o criou.
 - **A porta bate para todos:** a cada 6 a 12 dias, gente com nome procura o personagem pelo que ele sabe fazer (doze motivos tirados do que há no mundo); se ele faz, se falha ou se não vai, alguém lembra, sara, se muda ou morre. E `mercado.py comprar poção de cura Comum` funciona.
 
 ### O nome na lâmina (REGRAS 45)

@@ -4015,7 +4015,7 @@
  "seq": {
   "frente": 18,
   "missao": 109,
-  "noticia": 278
+  "noticia": 279
  },
  "frentes": {
   "f01": {
@@ -9568,6 +9568,83 @@
     ]
    },
    "janela": false
+  },
+  "n00279": {
+   "dia": 310,
+   "onde": "vale_do_corvo",
+   "texto": "na Noite da Maré a Mana subiu nas pedras: quem tinha jeito acordou sabendo um truque, e as boticas aprenderam a cura",
+   "peso": 3,
+   "tags": [
+    "magia",
+    "maré"
+   ],
+   "chegou": {
+    "vale_do_corvo": [
+     310,
+     0
+    ],
+    "varzea_da_nevoa": [
+     310,
+     0
+    ],
+    "ribeira_da_nevoa": [
+     310,
+     0
+    ],
+    "castro_real": [
+     310,
+     0
+    ],
+    "castro_do_sal": [
+     310,
+     0
+    ],
+    "pedra_verde": [
+     310,
+     0
+    ],
+    "pedra_velha": [
+     310,
+     0
+    ],
+    "varzea_brava": [
+     310,
+     0
+    ],
+    "castro_branco": [
+     310,
+     0
+    ],
+    "ponte_da_cruz": [
+     310,
+     0
+    ],
+    "pinhal_do_ferro": [
+     310,
+     0
+    ],
+    "coval_do_vento": [
+     310,
+     0
+    ],
+    "souto_negro": [
+     310,
+     0
+    ],
+    "ribeira_do_lobo": [
+     310,
+     0
+    ],
+    "ermida_verde": [
+     310,
+     0
+    ],
+    "penha_das_rosas": [
+     310,
+     0
+    ]
+   },
+   "janela": true
   }
  },
  "ranking": {
@@ -9824,7 +9901,17 @@
    "desfeito": null,
    "fim": null
   },
-  "ramo_perto/eu_2": 239
+  "ramo_perto/eu_2": 239,
+  "entrada/310": 310,
+  "entrada/mare": 310,
+  "entrada/bancada": 310,
+  "entrada/porta": 310,
+  "entrada/magia": 310,
+  "entrada/nome": 310,
+  "entrada/duelo": 310,
+  "entrada/novas": 310,
+  "entrada/evolui": 310,
+  "entrada/ceu": 310
  },
  "feitos": {
   "laco_nucleo": {

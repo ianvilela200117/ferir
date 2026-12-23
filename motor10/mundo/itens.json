@@ -1,5 +1,5 @@
 {
- "seq": 1075,
+ "seq": 1145,
  "itens": {
   "i0001": {
    "tipo": "escudo",
@@ -21978,6 +21978,1219 @@
    "teto_efeitos": 2,
    "feito_por": "eulalia",
    "id": "i1075",
+   "uso": null
+  },
+  "i1076": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Maça de Urraca",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "urraca",
+   "onde": null,
+   "familia": "maça",
+   "id": "i1076",
+   "uso": "arma"
+  },
+  "i1077": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Armadura de couro de Urraca",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "urraca",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1077",
+   "uso": "veste"
+  },
+  "i1078": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Urraca",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "urraca",
+   "onde": null,
+   "id": "i1078",
+   "uso": "foco"
+  },
+  "i1079": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Maça de Grurkok",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "grurkok",
+   "onde": null,
+   "familia": "maça",
+   "id": "i1079",
+   "uso": "arma"
+  },
+  "i1080": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Armadura de couro de Grurkok",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "grurkok",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1080",
+   "uso": "veste"
+  },
+  "i1081": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Grurkok",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "cat": 1,
+   "historia": [],
+   "dono": "grurkok",
+   "onde": null,
+   "id": "i1081",
+   "uso": "foco"
+  },
+  "i1082": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Herinada",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "herinada",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1082",
+   "uso": "arma"
+  },
+  "i1083": {
+   "tipo": "foco",
+   "forma": "varinha",
+   "nome": "Varinha de Feroria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "feroria",
+   "onde": null,
+   "id": "i1083",
+   "uso": "foco"
+  },
+  "i1084": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Violeta",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "violeta",
+   "onde": null,
+   "id": "i1084",
+   "uso": "foco"
+  },
+  "i1085": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Daninina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "daninina",
+   "onde": null,
+   "id": "i1085",
+   "uso": "foco"
+  },
+  "i1086": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Maça de Iraria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "iraria",
+   "onde": null,
+   "familia": "maça",
+   "id": "i1086",
+   "uso": "arma"
+  },
+  "i1087": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Armadura de couro de Iraria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "iraria",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1087",
+   "uso": "veste"
+  },
+  "i1088": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Iraria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "iraria",
+   "onde": null,
+   "id": "i1088",
+   "uso": "foco"
+  },
+  "i1089": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Lucinda",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "lucinda",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1089",
+   "uso": "arma"
+  },
+  "i1090": {
+   "tipo": "foco",
+   "forma": "varinha",
+   "nome": "Varinha de Joranina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "joranina",
+   "onde": null,
+   "id": "i1090",
+   "uso": "foco"
+  },
+  "i1091": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Danada",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "danada",
+   "onde": null,
+   "id": "i1091",
+   "uso": "foco"
+  },
+  "i1092": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Catarina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "catarina",
+   "onde": null,
+   "id": "i1092",
+   "uso": "foco"
+  },
+  "i1093": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Maça de Henrique",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "henrique",
+   "onde": null,
+   "familia": "maça",
+   "id": "i1093",
+   "uso": "arma"
+  },
+  "i1094": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Armadura de couro de Henrique",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "henrique",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1094",
+   "uso": "veste"
+  },
+  "i1095": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Henrique",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "henrique",
+   "onde": null,
+   "id": "i1095",
+   "uso": "foco"
+  },
+  "i1096": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Erorino",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "erorino",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1096",
+   "uso": "arma"
+  },
+  "i1097": {
+   "tipo": "foco",
+   "forma": "varinha",
+   "nome": "Varinha de Droggash",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "cat": 1,
+   "historia": [],
+   "dono": "droggash",
+   "onde": null,
+   "id": "i1097",
+   "uso": "foco"
+  },
+  "i1098": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Zoddolo",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "zoddolo",
+   "onde": null,
+   "id": "i1098",
+   "uso": "foco"
+  },
+  "i1099": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Urias",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "urias",
+   "onde": null,
+   "id": "i1099",
+   "uso": "foco"
+  },
+  "i1100": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Marta",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "marta",
+   "onde": null,
+   "id": "i1100",
+   "uso": "foco"
+  },
+  "i1101": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Monda",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "monda",
+   "onde": null,
+   "id": "i1101",
+   "uso": "foco"
+  },
+  "i1102": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Fernanda",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "fernanda",
+   "onde": null,
+   "id": "i1102",
+   "uso": "foco"
+  },
+  "i1103": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Odete",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "odete",
+   "onde": null,
+   "id": "i1103",
+   "uso": "foco"
+  },
+  "i1104": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Constança",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "constanca",
+   "onde": null,
+   "id": "i1104",
+   "uso": "foco"
+  },
+  "i1105": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Terina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "terina",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1105",
+   "uso": "arma"
+  },
+  "i1106": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Terina",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "terina",
+   "onde": null,
+   "id": "i1106",
+   "uso": "foco"
+  },
+  "i1107": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Bilita",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "bilita",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1107",
+   "uso": "arma"
+  },
+  "i1108": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Celso",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "celso",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1108",
+   "uso": "arma"
+  },
+  "i1109": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Heria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "heria",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1109",
+   "uso": "arma"
+  },
+  "i1110": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Heria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "heria",
+   "onde": null,
+   "id": "i1110",
+   "uso": "foco"
+  },
+  "i1111": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Eria",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "eria",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1111",
+   "uso": "arma"
+  },
+  "i1112": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Noreu",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "noreu",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1112",
+   "uso": "arma"
+  },
+  "i1113": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Noreu",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "noreu",
+   "onde": null,
+   "id": "i1113",
+   "uso": "foco"
+  },
+  "i1114": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Armadura de couro de Aldo",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "aldo",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1114",
+   "uso": "veste"
+  },
+  "i1115": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Aldo",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "aldo",
+   "onde": null,
+   "id": "i1115",
+   "uso": "foco"
+  },
+  "i1116": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Marado",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "marado",
+   "onde": null,
+   "id": "i1116",
+   "uso": "foco"
+  },
+  "i1117": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Armadura de couro de Lauro",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "lauro",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1117",
+   "uso": "veste"
+  },
+  "i1118": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Lauro",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "lauro",
+   "onde": null,
+   "id": "i1118",
+   "uso": "foco"
+  },
+  "i1119": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Irarado",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "irarado",
+   "onde": null,
+   "id": "i1119",
+   "uso": "foco"
+  },
+  "i1120": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Olga",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "olga",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1120",
+   "uso": "arma"
+  },
+  "i1121": {
+   "tipo": "foco",
+   "forma": "talismã",
+   "nome": "Talismã de Olga",
+   "dur": [
+    20,
+    20
+   ],
+   "efeitos": [],
+   "cat": 1,
+   "historia": [],
+   "dono": "olga",
+   "onde": null,
+   "id": "i1121",
+   "uso": "foco"
+  },
+  "i1122": {
+   "tipo": "foco",
+   "forma": "talismã",
+   "nome": "Talismã de Urbano",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "urbano",
+   "onde": null,
+   "id": "i1122",
+   "uso": "foco"
+  },
+  "i1123": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Mécia",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "mecia",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1123",
+   "uso": "arma"
+  },
+  "i1124": {
+   "tipo": "foco",
+   "forma": "talismã",
+   "nome": "Talismã de Mécia",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "mecia",
+   "onde": null,
+   "id": "i1124",
+   "uso": "foco"
+  },
+  "i1125": {
+   "tipo": "foco",
+   "forma": "talismã",
+   "nome": "Talismã de Alelia",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "alelia",
+   "onde": null,
+   "id": "i1125",
+   "uso": "foco"
+  },
+  "i1126": {
+   "tipo": "foco",
+   "forma": "cajado",
+   "nome": "Cajado de Martim",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "martim",
+   "onde": null,
+   "id": "i1126",
+   "uso": "foco"
+  },
+  "i1127": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Martim",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "martim",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1127",
+   "uso": "veste"
+  },
+  "i1128": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Adaga de Mararada",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "mararada",
+   "onde": null,
+   "familia": "adaga",
+   "id": "i1128",
+   "uso": "arma"
+  },
+  "i1129": {
+   "tipo": "foco",
+   "forma": "talismã",
+   "nome": "Talismã de Mararada",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "mararada",
+   "onde": null,
+   "id": "i1129",
+   "uso": "foco"
+  },
+  "i1130": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Mararada",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "mararada",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1130",
+   "uso": "veste"
+  },
+  "i1131": {
+   "tipo": "arma",
+   "cat": 0,
+   "nome": "Maça de Valelado",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "valelado",
+   "onde": null,
+   "familia": "maça",
+   "id": "i1131",
+   "uso": "arma"
+  },
+  "i1132": {
+   "tipo": "foco",
+   "forma": "símbolo",
+   "nome": "Símbolo de Valelado",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "cat": 0,
+   "historia": [],
+   "dono": "valelado",
+   "onde": null,
+   "id": "i1132",
+   "uso": "foco"
+  },
+  "i1133": {
+   "tipo": "armadura",
+   "cat": 0,
+   "nome": "Couro de Valelado",
+   "dur": [
+    10,
+    10
+   ],
+   "efeitos": [],
+   "sob_medida": null,
+   "historia": [],
+   "dono": "valelado",
+   "onde": null,
+   "material": "couro",
+   "cobre": [
+    "tronco",
+    "braços",
+    "pernas"
+   ],
+   "id": "i1133",
+   "uso": "veste"
+  },
+  "i1134": {
+   "tipo": "escrito",
+   "feiticos": [
+    "vinha",
+    "casca"
+   ],
+   "nome": "Folhas da Raiz Funda",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 0,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_real",
+   "id": "i1134",
+   "uso": null
+  },
+  "i1135": {
+   "tipo": "escrito",
+   "feiticos": [
+    "vinha",
+    "casca"
+   ],
+   "nome": "Folhas da Raiz Funda",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 0,
+   "historia": [],
+   "dono": null,
+   "onde": "castro_do_sal",
+   "id": "i1135",
+   "uso": null
+  },
+  "i1136": {
+   "tipo": "escrito",
+   "feiticos": [
+    "rajada",
+    "clarão"
+   ],
+   "nome": "O Caderno do Vento",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 0,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "id": "i1136",
+   "uso": null
+  },
+  "i1137": {
+   "tipo": "escrito",
+   "feiticos": [
+    "rajada",
+    "clarão"
+   ],
+   "nome": "O Caderno do Vento",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 0,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "id": "i1137",
+   "uso": null
+  },
+  "i1138": {
+   "tipo": "escrito",
+   "feiticos": [
+    "juízo",
+    "casa-benta"
+   ],
+   "nome": "Orações de Soleira",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 0,
+   "historia": [],
+   "dono": null,
+   "onde": "varzea_da_nevoa",
+   "id": "i1138",
+   "uso": null
+  },
+  "i1139": {
+   "tipo": "escrito",
+   "feiticos": [
+    "juízo",
+    "casa-benta"
+   ],
+   "nome": "Orações de Soleira",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 0,
+   "historia": [],
+   "dono": null,
+   "onde": "ribeira_da_nevoa",
+   "id": "i1139",
+   "uso": null
+  },
+  "i1140": {
+   "tipo": "escrito",
+   "feiticos": [
+    "destrancar",
+    "ver-através"
+   ],
+   "nome": "O Caderno do Arrombador",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 1,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "id": "i1140",
+   "uso": null
+  },
+  "i1141": {
+   "tipo": "escrito",
+   "feiticos": [
+    "estilhaço"
+   ],
+   "nome": "Tratado do Gelo",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 1,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "id": "i1141",
+   "uso": null
+  },
+  "i1142": {
+   "tipo": "escrito",
+   "feiticos": [
+    "raio",
+    "tremor"
+   ],
+   "nome": "O Raio e o Chão",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 2,
+   "historia": [],
+   "dono": null,
+   "onde": "vale_do_corvo",
+   "id": "i1142",
+   "uso": null
+  },
+  "i1143": {
+   "tipo": "escrito",
+   "feiticos": [
+    "queda-de-estrela",
+    "porta-da-torre"
+   ],
+   "nome": "O Mapa das Estrelas Caídas",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 3,
+   "historia": [],
+   "dono": null,
+   "onde": "toca_do_sal_13",
+   "id": "i1143",
+   "uso": null
+  },
+  "i1144": {
+   "tipo": "escrito",
+   "feiticos": [
+    "fome-da-cova"
+   ],
+   "nome": "O Rol da Cova",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 3,
+   "historia": [],
+   "dono": null,
+   "onde": "mina_da_nevoa_11",
+   "id": "i1144",
+   "uso": null
+  },
+  "i1145": {
+   "tipo": "escrito",
+   "feiticos": [
+    "praga",
+    "cão-de-sombra"
+   ],
+   "nome": "O Livro dos Cães",
+   "dur": [
+    1,
+    1
+   ],
+   "cat": 2,
+   "historia": [],
+   "dono": null,
+   "onde": "toca_do_touro_14",
+   "id": "i1145",
    "uso": null
   }
  },
