@@ -56,7 +56,7 @@ def como(S, f, k, e):
     """por que a técnica serve neste inimigo agora: "está no chão e sem fôlego", "errou na sua guarda" ('' se não serve)"""
     out = []
     for x in H.ARTES[k]['so_em']:
-        if esta(S, f, e, x): d = N.ESTADOS[x]; out.append(d[4:] if d.startswith('que ') else d if out else f'está {d}')
+        if esta(S, f, e, x): d = __import__('leitura')._no_genero(e, N.ESTADOS[x]); out.append(d[4:] if d.startswith('que ') else d if out else f'está {d}')
     return ', '.join(out[:-1]) + (' e ' if out[1:] else '') + ''.join(out[-1:])
 
 
@@ -133,7 +133,7 @@ def errou(S, a, e, k=None):
     """a errou em e (um golpe; ou o lance da Arte k, se ele ia contra a Defesa): se e está na Guarda Fechada e a bateu de perto, a fica ABERTO para a Hora Certa até o fim da rodada seguinte (e a luta de quem o
     jogador comanda para: é a hora de cobrar)"""
     if k and H.ARTES[k].get('contra') == 'firmeza' or not na_guarda(e) or e['estado'] != 'pe' or a['estado'] != 'pe' or L.dist(a, e) > N.GUARDA_CASAS or a.get('abriu', -1) > S['r']: return
-    a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: ESTÁ ABERTO")
+    a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: {__import__('leitura')._no_genero(a, 'ESTÁ ABERTO')}")
     if e.get('cobra_t') == e['turnos_n']: return            # (a luta já parou nesta guarda: quem se abre depois do primeiro fica no quadro, e a mesa não pergunta quatro vezes a mesma coisa)
     e['cobra_t'] = e['turnos_n']
     L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO: é a hora de cobrar", so_controlado=True)      # (a ordem quem a escreve são as ORDENS DE AGORA, logo embaixo: aqui ela saía também a quem já não tinha fôlego para ela)

@@ -349,6 +349,11 @@ def opcoes(S, f):
 
 
 # ---------- 5. a aberta ----------
+def _no_genero(e, t):
+    """a frase no gênero do BICHO, que a espécie diz (a corça está presa: ESTÁ ABERTA); de gente a luta não sabe o gênero, e a frase fica como é"""
+    return re.sub(r'\b(pres|tont|ABERT)([oO])\b', lambda m: m[1] + ('A' if m[2] == 'O' else 'a'), t) if _lt()._oa(e) == 'A' else t
+
+
 def _como_abriu(S, e):
     """de que jeito este inimigo está aberto agora: 'turno' (perde o próximo), 'chao', 'preso', 'folego', ou None"""
     if e['estado'] != 'pe': return None
@@ -367,7 +372,7 @@ def abriu(S):
         if not q or q == era or S['houve_parada'] or S['fim'] or e.get('uni_some'): continue
         perto = [m['nome'] for m in meus if L.dist(m, e) <= max(TL.ABERTA_CASAS, L.arma_de(S, m)['alcance'])]; fila = S['fila']
         if not perto or q != 'preso' and e['nome'] in fila and not any(m in fila and fila.index(m) < fila.index(e['nome']) for m in perto): continue
-        S['paradas'].append(f"{e['nome']} {TL.ABERTA[q]}"); S['houve_parada'] = True
+        S['paradas'].append(f"{e['nome']} {_no_genero(e, TL.ABERTA[q])}"); S['houve_parada'] = True
 
 
 # ---------- 6. fugir ----------
@@ -513,7 +518,7 @@ def volta(E, S, f, pid, ja=()):
         for x in ja:
             if len(x) > 4 and x[0] == 'pessoa' and x[1] == pid and str(x[2]).startswith('carga.') and x[3] == 'soma': foi[x[2][6:]] = foi.get(x[2][6:], 0) + x[4]
         fica = {b: q + foi.get(b, 0) for b, q in (p.get('carga') or {}).items() if q + foi.get(b, 0) > 0}
-        return [['pessoa', pid, 'carga.' + b, 'soma', -q] for b, q in fica.items()], ([f"  {p['nome']} deixou a carga para trás: {', '.join(f'{q} de {b}' for b, q in fica.items())}"] if fica else [])
+        return [['pessoa', pid, 'carga.' + b, 'soma', -q] for b, q in fica.items()], ([f"  {p['nome']} deixou a carga para trás: {', '.join(f'{q} de {estado.nome_bem(b)}' for b, q in fica.items())}"] if fica else [])
     iid = S['itens'][f['arma']['item']].get('id'); it = E['itens']['itens'].get(iid)
     if f.get('largou') != 'arma' or not it or it.get('dono') != pid: return [], []
     ef = [['item', iid, 'uso', 'poe', None], ['item', iid, 'dono', 'poe', None], ['item', iid, 'onde', 'poe', lid], ['item', iid, 'solto', 'poe', True], ['item', iid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: largada {estado.em(E, lid)} por quem fugiu"]]

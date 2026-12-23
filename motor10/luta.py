@@ -1867,7 +1867,7 @@ def resultado_diz(S):
     L = [f"{quem}, em {R['rodadas']} rodada{'s' if R['rodadas'] != 1 else ''}"]
     for k, nome in (('mortos', 'morreram'), ('caidos', 'caíram'), ('fugiram', 'fugiram'), ('sairam', 'saíram da luta'), ('presos', 'renderam-se')):
         if R[k]: L.append(f"{nome}: {', '.join(R[k])}")
-    if R['feridas']: L.append('feridas: ' + '; '.join(f"{n} ({' e '.join(_parte(por_nome(S, n) or {}, p) + (', grave' if g else '') for p, g in fs)})" for n, fs in R['feridas'].items()))
+    if R['feridas']: L.append('feridas: ' + '; '.join(f"{n} ({('; ' if any(g for _, g in fs) else ' e ').join(_parte(por_nome(S, n) or {}, p) + (', grave' if g else '') for p, g in fs)})" for n, fs in R['feridas'].items()))
     if R['quebradas']: L.append('peças quebradas: ' + ', '.join(R['quebradas']))
     return ' · '.join(L)
 

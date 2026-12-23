@@ -18,7 +18,7 @@ A OPINIÃO segue a soma da memória, como era: a missão oculta, o pedido do fer
   python3 gente.py corte PID                  a corte (1 bloco; Carisma; pede o afeto 70 e os dois livres)
   python3 gente.py pede PID                   o pedido de casamento (o dado do mundo decide por quem é pedido; aceito, a festa: prata e tempo)
 """
-import sys
+import re, sys
 import tabelas as T
 import tabelas_mundo as M
 import tabelas_regiao as R
@@ -282,7 +282,7 @@ def _q_patrulha(E, pid, p, rs):
         _ap(E, pid, [['lugar', e, 'bando', 'soma', -n]] + dons.fama(E, pid, 1), f"{p['nome']} patrulha {E['lugares'][e]['nome']} e tira {estado.tantos(n, 'salteador', 'salteadores')} dela")
         __import__('nome_lamina').ronda(E, pid, e, n)      # (a equipe, nome) o feito da arma, e a peça que estava com o bando
     elif b >= 6 and rs.random() < 0.08:
-        _ap(E, pid, [['pessoa', pid, 'estado', 'poe', 'morto']] + noticias.nova(E, lid, f"{p['nome']}, {p.get('sobre', '')}, morreu numa emboscada {estado.em(E, e)}", 3, ('morte',)),
+        _ap(E, pid, [['pessoa', pid, 'estado', 'poe', 'morto']] + noticias.nova(E, lid, f"{p['nome']}, {sobre_visto(p)}, morreu numa emboscada {estado.em(E, e)}", 3, ('morte',)),
             f"{p['nome']} cai numa emboscada {estado.em(E, e)} e morre")
 
 
@@ -587,6 +587,14 @@ def _dela(p):
     return D.index(a) >= D.index('Alba') if a in D else a.endswith('a')
 
 
+def sobre_visto(p):
+    """(a equipe, a estrada) o `sobre` no nome de quem o tem: 'a capitã da guarda', 'a maga', 'aventureira, anda sozinha' (o texto do papel nasce no masculino, e a lista de quem está aqui já diz 'capitã')"""
+    s = p.get('sobre') or ''; pap = p.get('papel')
+    if not pap or not _dela(p): return s
+    s = re.sub(rf"^(o )?{re.escape(pap)}\b", lambda m: ('a ' if m[1] else '') + R.PAPEL_ELA.get(pap, pap), s)
+    return re.sub(r'^o mestre\b', 'a mestra', re.sub(r'^o mais velho\b', 'a mais velha', re.sub(r'\b(veteran|novat|sozinh)o\b', r'\1a', s)))
+
+
 def oficio_visto(p):
     """a classe e a magia que se VEEM numa pessoa: 'Benzedor; cura, bênção' ('' se não há). A Secreta não se vê; no máximo dois feitiços, os mais altos (só truque, o truque)"""
     c = p.get('classe'); out = []
@@ -702,7 +710,7 @@ if __name__ == '__main__':
         eu = estado.eu(E)
         for k, q in E['gente'].items():
             if q.get('lugar') == lid and q.get('estado') == 'vivo' and k != eu:
-                print(f"- {q['nome']} [{k}]: {q.get('sobre', '')}" + (f" · {oficio_visto(q)}" if q.get('papel') and oficio_visto(q) else '') + (f" · {diz(opiniao(E, k, eu)[0])}" if eu else ''))
+                print(f"- {q['nome']} [{k}]: {sobre_visto(q)}" + (f" · {oficio_visto(q)}" if q.get('papel') and oficio_visto(q) else '') + (f" · {diz(opiniao(E, k, eu)[0])}" if eu else ''))
     else:
         op = dict(x.split('=', 1) for x in a[1:] if '=' in x); pos = [x for x in a[1:] if '=' not in x]
         if len(pos) != 3 or not pos[2].lstrip('-').isdigit(): sys.exit('use: `gente.py lembra PID "fato" PESO [de=QUEM]`')
