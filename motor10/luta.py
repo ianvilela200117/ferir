@@ -1920,7 +1920,7 @@ def situacao(S):
                      + (f" · bicho {f['tamanho']}" + (', no ar' if f['estado'] == 'pe' and _no_ar(S, f) else '') + (', encurralad' + oa.lower() if f.get('encurralado') else '') if f.get('bicho') else '')
                      + (linha_1b(S, f) if f['estado'] == 'pe' else '') + (magia.linha(S, f) if S.get('magia') else '') + (habilidade.linha(S, f) if S.get('hab') else '') + (unica_luta.linha(S, f) if S.get('unicas') else ''))
     if S.get('magia') and magia.campo(S): L.append(magia.campo(S))
-    if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(S['avisos']))
+    if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(__import__('leitura').avisos(S)))      # (a equipe, leitura) os do mesmo lado com a mesma falta, numa frase só
     if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(S['paradas']))
     if S.get('boca'): L += __import__('sombra').diz_boca(S)      # (a equipe, sombra) quem segura a boca da escada, e as palavras que soltam
     if any(f.get('controla') and f['lado'] == 'A' and f['estado'] == 'pe' for f in S['L']) and not S.get('fim'):      # (a etapa 310, a parte 7) AS ORDENS DE AGORA de quem o jogador comanda (nada rola)
