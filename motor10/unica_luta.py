@@ -2486,7 +2486,7 @@ def _cai_ali(S, f, k, n, quando, casa=None, **x):
     if g: g['x'] = casa; L.diz(S, f"    {g['nome']} vai junto")
     pisa(S, f)
     e = _melhor(f, [e for e, _ in L.alvos(S, f, f['arma'], cerco=False)]) if f['estado'] == 'pe' and not S['fim'] and f['recarga'] <= 0 and L.arma_de(S, f)['distancia'] else None
-    if e: L.diz(S, '    e já tem outra na corda'); _bate(S, f, e, k, {}, n['golpe_livre'], _nm(k))
+    if e and n.get('golpe_livre'): L.diz(S, '    e já tem outra na corda'); _bate(S, f, e, k, {}, n['golpe_livre'], _nm(k))      # (a equipe, veio) a vez a mais do LARGO vem sem a segunda flecha
 
 
 @_faz('sino_no_ar')

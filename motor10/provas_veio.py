@@ -415,6 +415,9 @@ def _duelo(k, g, v): S, f = _com_ela(k, g, v); S['L'].sort(key=lambda x: x is no
 
 
 # ---------- VE8 fora da luta ----------
+# os casos do banco do ofício em que a condição traz escrito o número de todo mundo: aqui ela se confere com o número do veio
+NO_CASO = {'semente_guardada': lambda E, A, n: PO.P(E)['carga']['erva:0'] >= PO.P(A)['carga']['erva:0'] + n['rende'],
+           'coracao_cru': lambda E, A, n: PO.curso(E, 'coracao_cru')['rastro'] == n['rastro'] and PO.P(E).get('divida', 0) == PO.P(A).get('divida', 0) + n['divida']}
 def _oficio(k, g, v):
     """o caso k da oficina e do ermo (provas_unicas_oficio.CASOS) com o veio v: ('' ou o que houve, o que foi pago pela única dele, o mundo)"""
     passos, prova = PO.CASOS[k]; E, eu = PO.mundo(k, g); _poe(E['gente'][eu], v) if v else None; T = []; A = E; prata = __import__('mercado').prata_do_mundo(E)
@@ -426,7 +429,7 @@ def _oficio(k, g, v):
     torto = estado.valida(E)
     if torto: return f'o mundo não confere: {torto[:1]}', E
     if __import__('mercado').prata_do_mundo(E) > prata: return 'nasceu prata', E
-    return '' if prova(E, '\n'.join(T), A) else 'a ordem não fez o que diz', E
+    return '' if (NO_CASO[k](E, A, veio.numeros(U.HABS[k], g, v, 'numeros')) if v and k in NO_CASO else prova(E, '\n'.join(T), A)) else 'a ordem não fez o que diz', E
 
 
 def _gente(k, g, v):
@@ -462,7 +465,7 @@ def ve8(n):
                             if not r or r in ('outra', 'nasceu prata') or r.startswith('o mundo'): break
                     finally: luta.D = d
                     if not r: feitas[v].add(k)
-                    elif r.startswith('RECUSOU') and v == 'fundo' and any(x in r for x in ('pede', 'não aguenta', 'não tem', 'falta', 'cansa')): recusas += 1      # o preço em dobro é de verdade: quem não o tem ouve quanto falta
+                    elif r.startswith('RECUSOU') and (v == 'fundo' and any(x in r for x in ('pede', 'não aguenta', 'não tem', 'falta', 'cansa')) or v == 'leve' and 'não valem' in r): recusas += 1      # o preço em dobro é de verdade: quem não o tem ouve quanto falta (e a troca de uma unidade só pede a que valha a outra)
                     elif r != 'outra': ruins.append(f'{k} {TC.DEGRAUS[g]} {v}: {r}')
         # o preço pago é o do veio, o cansaço também; e o LARGO fora da luta: a vez a mais custa em dobro, e a de depois se recusa
         R = {}
@@ -481,7 +484,7 @@ def ve8(n):
         a = unica_oficio._num('ultima_martelada', g0); _poe(E['gente'][eu], 'leve'); R['o degrau guardado leva o veio, e o número lido depois da troca é o de antes'] = g0 == 1 + V.GUARDA * V.COD['fundo'] and a == unica_oficio._num('ultima_martelada', g0) == veio.numeros(U.hab('ultima_martelada'), 1, 'fundo', 'numeros') and unica_oficio._num('ultima_martelada', 1) == veio._base(U.hab('ultima_martelada'), 1, 'numeros')
     ruins += [k for k, ok in R.items() if not ok]
     return ('VE8 FORA DA LUTA: as ordens da oficina, do ermo e da gente saem com cada veio, o preço que se paga é o do texto, nenhuma prata nasce, o estado fica inteiro; a LARGA vale uma vez a mais e não duas; a obra começada guarda o veio com que começou',
-            f"{sum(map(len, feitas.values()))} ordens feitas ({', '.join(f'{V.NOME[v]} {len(feitas[v])}' for v in V.VEIOS)}); {recusas} do FUNDO recusadas por falta do preço em dobro, com o quanto" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins)
+            f"{sum(map(len, feitas.values()))} ordens feitas ({', '.join(f'{V.NOME[v]} {len(feitas[v])}' for v in V.VEIOS)}); {recusas} recusadas com o porquê (falta o preço em dobro do FUNDO; a troca de uma unidade do LEVE)" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins)
 
 
 def _soma_preco(n): return sum(abs(w) for w in _pontos(n).values())

@@ -115,7 +115,13 @@ ATE_NELE = 3
 SEMPRE_NELE = ('prende', 'silencia')                         # estes dois são sempre no outro; os `turnos`, só nas habilidades cujo tempo corre no inimigo
 TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice_baixa', 'osso_por_osso', 'runa_de_chumbo', 'venham_todos', 'desafio', 'quem_da_mais', 'tempera_azeda', 'sinal_na_pegada', 'porta_abaixo', 'pedra_gemea',
                'decalque', 'risco_giz'}
-SEM_VEIO = {('frasco_de_centelha', 'leve')}                  # a Mana guardada pela metade do preço voltaria maior do que entrou: esse veio não se oferece ali
+# O QUE A MEDIDA MANDOU CORTAR (300 duelos por casa: o que passou do teto da raridade perde o que passou)
+SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso'}              # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
+SEM_CRESCER = {('tiro_de_aviso', 'alvos')}                   # estes números o FUNDO não aumenta na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça
+SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara'}                # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)
+SEGUNDA_SEM = {'onde_a_seta_cai': ('golpe_livre',)}          # e a destas vem sem isto: na segunda vez ele muda de lugar, e não há outra flecha na corda
+# onde um veio não se oferece: a Mana guardada pela metade do preço voltaria maior do que entrou; o feitiço repetido e o tiro à espera, sem gastar ação, eram um feitiço e um tiro de graça (+28 e +23)
+SEM_VEIO = {('frasco_de_centelha', 'leve'), ('refrao', 'leve'), ('virote_guardado', 'leve')}
 
 # ---------- AS FRASES: o número do veio, dito em português curto (a ordem, a ficha, a pergunta) ----------
 # {n} o número · {+} com o sinal · {p} em por cento · {+p} em por cento, com o sinal · {s} o plural · {a} ação ou ações · {c} a categoria · {t} o texto como está. O que não tem frase sai pelo vocabulário do catálogo.

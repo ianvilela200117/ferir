@@ -50,7 +50,7 @@ def _quarto(k, v, x):
     return _conta(w) if isinstance(w, float) else w
 
 
-def _um_quarto(n, x, s=None): return {k: v if _do_preco(n, k) else _quarto(k, v, 1 / x if (s, k) in V.AO_CONTRARIO else x) for k, v in n.items()}      # s: a habilidade (em algumas o mesmo número aponta para o outro lado)
+def _um_quarto(n, x, s=None): return {k: v if _do_preco(n, k) or x > 1 and (s, k) in V.SEM_CRESCER else _quarto(k, v, 1 / x if (s, k) in V.AO_CONTRARIO else x) for k, v in n.items()}      # s: a habilidade (em algumas o mesmo número aponta para o outro lado)
 
 
 def _do_preco(n, k):
@@ -114,8 +114,8 @@ def _ate_tres(n, k):
 def _mais_fundo(o, g, lado):
     """o efeito da FUNDA, com o preço ainda do degrau dele: o do degrau de cima; na luta, e mais um quarto; onde não há degrau de cima (ou ele não muda nada), o número dele um quarto maior (na luta, metade)"""
     n = _base(o, g, lado); m = _base(o, g + 1, lado) if g < 2 else {}; sobe = bool(m) and _cresce(n, m)
-    x = V.FUNDO_LUTA[0 if sobe else 1] if lado == 'luta' else 1 if sobe else V.MAIS_FUNDO; n = _troca_efeito(n, m) if sobe else dict(n)
-    s = _sem(o['chave']); return _ate_tres(_um_quarto(n, x, s) if x != 1 else n, s)
+    s = _sem(o['chave']); x = V.FUNDO_LUTA[0 if sobe else 1] if lado == 'luta' and s not in V.SEM_QUARTO else 1 if sobe else V.MAIS_FUNDO; n = _troca_efeito(n, m) if sobe else dict(n)
+    return _ate_tres(_um_quarto(n, x, s) if x != 1 else n, s)
 
 
 def _fundo(o, g, lado):
@@ -126,9 +126,13 @@ def _fundo(o, g, lado):
     return n
 
 
+def _menor(o, g, lado):
+    """o preço e a janela do degrau dele com o efeito do degrau de baixo (na Recebida, e onde o de baixo é igual, três quartos)"""
+    b = _base(o, g, lado); m = _base(o, g - 1, lado) if g > 0 else {}; return _troca_efeito(b, m) if m and _cresce(m, b) else _um_quarto(b, V.MENOS_LEVE, _sem(o['chave']))
+
+
 def _leve(o, g, lado):
-    b = _base(o, g, lado); m = _base(o, g - 1, lado) if g > 0 else {}; s = _sem(o['chave'])
-    n = _meio_preco(o, _troca_efeito(b, m) if m and _cresce(m, b) else _um_quarto(b, V.MENOS_LEVE, s), b)
+    b = _base(o, g, lado); s = _sem(o['chave']); n = _meio_preco(o, _menor(o, g, lado), b)
     for (k, c), v in V.MINIMO.items():
         if k == s and c in n: n[c] = max(n[c], v)
     if s in V.LEVE_PERDE and V.LEVE_PERDE[s][0] in b and not _perde(n, b): c, q = V.LEVE_PERDE[s]; n[c] = (n.get(c) or 0) + q
@@ -145,8 +149,9 @@ def _meio_preco(o, n, b):
 
 
 def _largo(o, g, lado, extra):
-    n = dict(_base(o, g, lado)); n['usos'] = n['usos'] + V.USO_LARGO; j = V.JUNTO.get(_sem(o['chave'])) if lado != 'luta' else None
+    s = _sem(o['chave']); n = dict(_menor(o, g, lado) if extra and lado == 'luta' and s in V.SEGUNDA_MENOR else _base(o, g, lado)); n['usos'] = n['usos'] + V.USO_LARGO; j = V.JUNTO.get(s) if lado != 'luta' else None
     if j: n[j] = n[j] + V.USO_LARGO
+    if extra and lado == 'luta': n = {k: x for k, x in n.items() if k not in V.SEGUNDA_SEM.get(s, ())}
     if extra: _pontos(n, _dobro); n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_LARGO
     return n
 
@@ -325,7 +330,10 @@ def _preco_diz(o, n, v, lado, extra=None):
         return ', '.join(t + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
     t = diz(n)
     if v == 'fundo' and lado == 'luta': t += ', ' + expoe_diz()
-    if extra: t += f"; a vez a mais: {diz(extra)}"
+    if extra:
+        t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k)}, b); sem = palavras({k: x for k, x in e.items() if x and not f.get(k)}, b)
+        if menos or sem: t += f", e vale menos ({' · '.join(x for x in (menos, sem and 'sem: ' + sem) if x)})"
+        if (n.get('cansaco') or 0) < 0: t += f", e tira {V.CANSA_LARGO} de cansaço a menos"
     return t
 
 
