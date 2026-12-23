@@ -21,6 +21,7 @@ ET15 NINGUÉM FICA PRESO NA ESTRADA: a luta da estrada rodada pelo `ato.py luta 
 ET16 A CONTA DO ENCONTRO: a chance de vencer e a de morrer vão à tela antes da escolha, batem com as lutas de verdade daquele cenário, e a conta não mexe nos dados do jogo.
 ET17 O SOLDO PAGO NÃO FICA PARA TRÁS: quem contratou alguém e viaja sem o levar, a tela para e pergunta; depois, a mesa diz onde ele ficou.
 ET18 A MESMA CONTA EM TODA TELA: a pergunta do pedido diz a chance que a caixa diz; a caça diz a conta do encontro e a fuga em cem; o jeito da técnica sai uma vez só na luta.
+ET19 A MASMORRA DO MATO: seis das oito masmorras do mundo só dão para um ermo, e ninguém podia descer a elas; de alguma vila se desce a cada uma, e a tela diz o que costuma morar ali.
 Uso: python3 provas_estrada.py [N] [et15 ...]
 """
 import os, re, sys
@@ -338,7 +339,23 @@ def et18():
     return _fim('ET18 A MESMA CONTA EM TODA TELA', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17, et18)
+def et19():
+    """(o jogador de guerra) as masmorras que só dão para o mato: de alguma vila se desce a cada uma, pelos blocos do mato mais os dela; e o `ver` e o quadro dizem o perigo do tipo de lugar, sem contar o que há nas salas"""
+    import leitura, masmorra, missoes, porta
+    R = {}; E, pid = mundo(); Ls = E['lugares']; vilas = [k for k in Ls if Ls[k].get('tipo') in porta.M.POVOADOS]; todas = [k for k in Ls if Ls[k].get('tipo') == 'masmorra']; de = {m: [v for v in vilas if m in masmorra.masmorras(E, v)] for m in todas}
+    R['a cada masmorra se chega de alguma vila'] = bool(todas) and all(de.values()); m = next(k for k in todas if all(Ls[v]['tipo'] == 'ermo' for v in Ls[k]['vizinhos']) and Ls[k]['molde'] != 'covil'); lid = de[m][0]; _solta(E, pid, lid, carga={'tocha': 6}); er = Ls[m]['vizinhos'][0]
+    E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); antes = estado.agora(E); quer = Ls[m].get('longe', 1) + (Ls[er].get('longe') or 2); quieto(masmorra.descer, E, pid, m); d = masmorra.descida(E['gente'][pid]); R['a do mato: desce, e a ida leva os blocos do mato e os dela'] = bool(d) and d['masmorra'] == m and estado.agora(E) - antes == quer == masmorra._longe(E, m) and not estado.valida(E)
+    quieto(masmorra.sair, E, pid); R['e volta para a vila de onde saiu'] = E['gente'][pid]['lugar'] == lid and not masmorra.descida(E['gente'][pid]) and not estado.valida(E); liga = leitura.LIGADA; leitura.LIGADA = True
+    try:
+        t = masmorra.costuma_morar(E, pid, m); R['o `ver` diz o que costuma morar e a conta'] = 'costuma morar' in t and re.search(r'vence \d+ em 100 e morre em \d+', t) is not None and t in ' '.join(masmorra.ver(E, pid)).replace('  ', ' ')
+        for s in masmorra.salas(E, m): Ls[s].pop('bichos', None)
+        R['e não conta o que há nas salas'] = masmorra.costuma_morar(E, pid, m) == t
+    finally: leitura.LIGADA = liga
+    E['mundo'].setdefault('missoes', {})['m9009'] = dict(estado='aberta', quem=None, prazo=E['relogio']['dia'] + 9, onde=lid, tipo='limpar', de=next(k for k, g in E['gente'].items() if g['lugar'] == lid and k != pid), para=None, alvo=m, n=1, paga=5, ev0=0, desde=1); R['o quadro manda ver o perigo'] = any('m9009' in x and '`masmorra.py ver`' in x for x in missoes.mesa(E))
+    return _fim('ET19 A MASMORRA DO MATO', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17, et18, et19)
 
 
 def main(N=60, so=None):

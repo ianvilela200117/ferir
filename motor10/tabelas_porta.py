@@ -49,6 +49,7 @@ PERTO_BLOCOS = 6            # onde o personagem está, e nos lugares a até tant
 ALVO_BLOCOS = 2             # o mato dela fica a até tantos blocos do quadro
 ALCANCE = 0.70              # a caça só serve se ele, sozinho, descansado, com as peças de agora e SÓ ATACANDO (a ordem mais simples), vence o menor bando dela em tantas vezes (MEDE lutas de verdade)...
 MEDE = 200                  # (a medida para cedo quando não há esperança; a que chega ao fim é a que a tela diz, e com 200 lutas ela erra por 1 ou 2 em 100)
+MORA_CONTAS = 3             # (o jogador de guerra) de quantos dos que costumam morar numa masmorra daquelas a tela diz a conta
 MEDE_ENCONTRO = 120         # (o jogador de guerra) as lutas que medem a conta dita diante do bicho, do bando e de quem mora na sala, com o corpo de agora (erra por uns 4 em 100)
 ENCONTRO_MORTE = 0.25       # ... e a partir de tantas mortes a tela diz que é briga de morte
 MORRE = 0.10                # ... e se não morre em mais que tantas delas (vencer nove em dez e morrer na outra não é "ao alcance")

@@ -383,6 +383,13 @@ def conta_do_encontro(E, pid, B, com=(), inicio='perto', surpresa=None, lugar=No
             + (' É BRIGA DE MORTE.' if min(eu, boca[2] if boca else 1) >= P.ENCONTRO_MORTE else ''))
 
 
+def conta_curta(E, pid, B):
+    """(o jogador de guerra; masmorra.costuma_morar) a pessoa sozinha, com o corpo descansado e só atacando, contra este bando: (em quantas de 100 vence, em quantas morre), ou None"""
+    import leitura
+    if not (leitura.LIGADA and (E.get('mundo') or {}).get('meta')): return None
+    v, _, m = mede(E, [inteiro(E, pid)], B, k=P.MEDE_ENCONTRO // 2); return cem(v), cem(m)
+
+
 def mede_caca(A, B, rastro, basta=0, risco=1, k=None, semente=31):
     """k encontros inteiros de caçada, como o jogo os abre: a fera achada pelo rastro perde o primeiro turno; a que foge ferida se segue na hora (`caca.py sangue`, com a chance de `rastro`, uma por
     perseguição), e cada um volta à luta com o PV, as feridas e a Mana que tinha. Devolve (em quantos o bando inteiro cai, em quantos ele morre, em quantos cai ao menos uma e ele sai vivo); para cedo como o `mede`"""
@@ -562,6 +569,7 @@ def paga_ef(E, m, pid):
 def porque(E, m, lid=None):
     """(missoes.mesa) o porquê da missão de perto e a conta da briga; e, na que veio do quadro de outra vila, de onde ela é"""
     t = '' if not m.get('leva') else 'está aqui hoje' if _veio(E, m) else _caminho(E, m)
+    if m['tipo'] == 'limpar' and E['lugares'].get(m.get('alvo'), {}).get('molde'): t = 'são muitas salas, e quem conhece não vai só: o que costuma morar lá, e a conta, `masmorra.py ver`' + next((f' {estado.em(E, k)}' for k in sorted(encostadas(E, m['alvo'])) if lid and m['alvo'] not in __import__('masmorra').masmorras(E, lid)), '')      # (o jogador de guerra) a mais cara do quadro não dizia palavra do perigo
     return (f" · {m['porque']}" if m.get('porque') else '') + (f" · {t}" if t else '') + (f" · {briga(m['alvo'], *m['briga'], so=so_faz(_p(E, m.get('para'))))}" if m.get('briga') else '') + (f" · posta {estado.em(E, m['onde'])}" if lid and m['onde'] != lid else '')
 
 
