@@ -202,6 +202,9 @@ def ce7():
         a, b = S['L'][0], S['L'][1]; v = T.TEMPO[q]['tiro'] + luta._dons_golpe(S, a, b, luta.arma_de(S, a), None, True); R[f'{q}, com o olho que mede o vento: {v} no tiro'] = v == T.TEMPO[q]['tiro'] + 1 and f"−{-v} no tiro" in x
     eu(E)['feiticos'] = ['seta']; eu(E)['tradicao'] = 'arcano'
     with ceu_de('chuva'): R['e o feitiço mirado dele leva o cheio'] = '−3 no tiro e −4 no feitiço mirado' in ceu.no_alto(E)
+    E, pid = mundo('caça'); es, (sai, vai) = next((k, l['ponta']) for k, l in E['lugares'].items() if l.get('tipo') == 'estrada'); marca(E, pid, viagem=dict(fase='anda', estrada=es, feitos=2, longe=2, sai=sai, para=vai, com=[]))
+    with ceu_de('chuva'): x = quieto(viagem.chega, E, pid)
+    R['quem chega de viagem lê o céu de lá'] = 'chegou a' in x and '· céu: chuva' in x.split('\n')[0]
     E, pid = mundo('caça'); ag = estado.agora(E)
     with ceu_de(lambda t: 'chuva' if t < ag + 2 else 'limpo'):
         x = ceu.no_alto(E); m = re.search(r'ato\.py esperar (\d+)', x); R['a linha manda esperar'] = bool(m) and m.group(1) == '2'; quieto(ato.esperar, E, pid, 2); R['esperou, e abriu'] = ceu.nome(E, estado.onde(E, pid)) == 'limpo' and ceu.no_alto(E) == ' · céu: limpo'

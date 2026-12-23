@@ -9,6 +9,7 @@ O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`, seção 12. Os números: `tab
 
 NN.1 **O céu do dia.** Chove, venta, a neblina desce, e isso pesa na luta a céu aberto, dos dois lados. A primeira linha da MESA diz o céu de agora e o que vem ("céu: chuva, para à tarde e
 deixa lama"). A linha de baixo diz o que ele muda para o PERSONAGEM, com os números dele, e só aparece se muda alguma coisa: quem só bate de perto, ou só trabalha na forja, quase nunca a lê.
+A última linha de cada comando e a chegada de uma viagem também dizem o céu.
 **A promessa não mente:** o céu sai da semente do mundo, da terra, do dia e da estação, e é o mesmo para quem espera e para quem vai. Ir agora ou esperar é escolha dele
 (quando o céu é contra ele, a linha traz o comando inteiro: `ato.py esperar 2`).
 
