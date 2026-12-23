@@ -106,7 +106,7 @@ def _nome_de(i, j): return f"{BERCO[i]} {'abc'[j]}"
 
 # ---------- PT1 ----------
 def pt1():
-    R = {}; n = dict(fio=0, missao=0, mato=0, loja=0, casa=0); faltas = []; blocos = []; brigas = []; cacadas = []
+    R = {}; n = dict(fio=0, missao=0, mato=0, loja=0, casa=0); faltas = []; blocos = []; brigas = []; cacadas = []; demais = []
     for i in range(11):
         for j in range(3):
             E = base(); p0 = prata(E); quieto(cria.nasce, E, POVOS[(i * 3 + j) % len(POVOS)], i, 'fio', 'Prova', build='abc'[j]); pid = estado.eu(E); lid = E['gente'][pid]['lugar']; quem = _nome_de(i, j); m = porta._m(E, pid)
@@ -122,12 +122,14 @@ def pt1():
             if estado.valida(E) or prata(E) != p0: faltas.append(f'{quem}: estado {estado.valida(E)[:1]}, prata {prata(E) - p0:+}')
             if i == 1: cacadas.append(any(missoes.todas(E)[k]['tipo'] == 'caça' for k in perto))
             for k in perto:
-                z = missoes.todas(E)[k]
+                z = missoes.todas(E)[k]; de_quantas = z.get('briga') and z.get('perto') and estado.especie(z['alvo'])['bando'][0]
+                if de_quantas and z['n'] > P.CACA[z['alvo']][0][0]: demais += [quem] if 1 - (1 - z['briga'][1]) ** -(-z['n'] // de_quantas) > P.MORRE_TODO + 0.011 else []
                 if z.get('briga') and j == i % 3:      # a caça do quadro se mede de novo, com outro dado: a promessa da linha é a que a luta cumpre
                     v, mo = _mede(E, pid, z['alvo'], estado.especie(z['alvo'])['bando'][0], 150); brigas.append((quem, z['alvo'], z['briga'], v, mo))
     for k, t in (('fio', 'o pedido do fio, de alguém dali, com a pergunta aberta'), ('missao', 'uma missão ao alcance, com o mato dela a até 2 blocos'), ('mato', 'um mato ou masmorra a até 2 blocos'), ('loja', 'uma loja com prata'), ('casa', 'a casa onde não paga')):
         R[f'{t}: {n[k]} de 33'] = n[k] == 33
     R['nenhuma falta' + (f': {faltas[:6]}' if faltas else '')] = not faltas; R[f'quem nasce caçador acha caça no quadro do primeiro dia ({sum(cacadas)} de 3)'] = sum(cacadas) >= 2
+    R['o pedido inteiro, briga a briga, não mata em mais de 12 de 100' + (f': {demais}' if demais else '')] = not demais
     ruim = [b for b in brigas if b[3] < b[2][0] - 0.11 or b[4] > b[2][1] + 0.08]; R[f'a caça do quadro é a que se vence ({len(brigas)} medidas de novo, com outro dado)' + (f': {ruim[:3]}' if ruim else '')] = not ruim
     return _fim('PT1 O PRIMEIRO DIA', R, f"33 nascimentos: fio {n['fio']}, missão ao alcance {n['missao']}, mato {n['mato']}, loja com prata {n['loja']}, casa {n['casa']}")
 
@@ -378,7 +380,7 @@ def pt7():
     E, pid, lid, p0, t0, m0 = oficina(0, mora=False); s = diz(oficio.jornal, E, pid, 2); h = porta._hospede(E, pid, lid) or {}
     R['sem prata, e sem casa ali: paga em cama e comida, e a tela diz quem e até quando'] = bool(h) and h['ate'] > E['relogio']['dia'] and 'cama e comida' in s and E['gente'][h['de']]['nome'] in s and f"Dia {h['ate']}" in s and E['gente'][pid]['moedas'] == m0
     g, s = _come(E, pid); R['e a hospedagem vale: come sem pagar'] = g == 0 and porta.lar(E, pid)['ate'] == h['ate']; X = copy.deepcopy(E); X['relogio']['dia'] = h['ate'] + 1; R['até o dia dito, e não depois'] = porta.lar(X, pid) is None
-    X = copy.deepcopy(E); la = next(z for z in X['lugares'] if z != lid and X['lugares'][z].get('tipo') in M.POVOADOS and porta.lar(X, pid, z) is None); ef = [porta._hospeda(X, pid, la, 3, porta._moradores(X, la)[0])]; estado.aplica(X, 'mestre', ef, onde=la, quem=[pid], texto='a prova: casa noutro lugar')
+    X = copy.deepcopy(E); la = next(z for z in X['lugares'] if z != lid and X['lugares'][z].get('tipo') in M.POVOADOS and porta.lar(X, pid, z) is None and porta._moradores(X, z)); ef = [porta._hospeda(X, pid, la, 3, porta._moradores(X, la)[0])]; estado.aplica(X, 'mestre', ef, onde=la, quem=[pid], texto='a prova: casa noutro lugar')
     R['a casa ganha noutro lugar não apaga a daqui; e juntas em cada lugar param em 14 dias'] = porta.lar(X, pid, lid)['ate'] == h['ate'] and porta.lar(X, pid, la)['ate'] == X['relogio']['dia'] + 3 and porta._hospeda(X, pid, la, 40, 'x')[4][la]['ate'] == X['relogio']['dia'] + P.HOSPEDE_MAX and not estado.valida(X)
     E, pid, lid, p0, t0, m0 = oficina(0, comida=0, mora=False); s = recusa(oficio.jornal, E, pid, 1) or ''; R['sem prata e sem comida: recusa antes do bloco'] = 'não há quem pague' in s and estado.agora(E) == t0
     E, pid, lid, p0, t0, m0 = oficina(paga); s = diz(oficio.jornal, E, pid, 2); R['prata para um bloco só: serve um, paga um, e a tela diz que o resto do dia fica livre'] = E['gente'][pid]['moedas'] == m0 + paga and estado.agora(E) == t0 + 1 and 'fica livre' in s and prata(E) == p0

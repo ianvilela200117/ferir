@@ -169,7 +169,7 @@ def _a_acompanha(E, pid, lid, rs, res):
 def _a_fera(E, pid, lid, rs, res):
     import missoes, bichos
     memo = {}; ja = {m['alvo'] for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid and m['estado'] in ('aberta', 'tomada')}
-    c = [(estado.especie(e)['nivel'], er, e, nn[1], pg, pq) for er in porta.matos(E, lid) for e, (nn, pg, pq) in P.CACA.items() if e not in ja and porta._ha_fera(E, er, e, nn[1]) and porta.chance_fera(E, pid, e, memo) >= P.ALCANCE]
+    c = [(estado.especie(e)['nivel'], er, e, porta.cabecas(E, pid, e, *nn, memo), pg, pq) for er in porta.matos(E, lid) for e, (nn, pg, pq) in P.CACA.items() if e not in ja and porta._ha_fera(E, er, e, nn[1]) and porta.chance_fera(E, pid, e, memo) >= P.ALCANCE]
     if not c: return None
     _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); B = bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n)
     de = _quem(E, pid, [k for k in res if E['gente'][k].get('papel') == 'senhor' or not _da_conta(E, k, B)], P.BATE['fera']['papeis'], rs)      # quem a mata sozinho não pede (o senhor paga a quem mate)
