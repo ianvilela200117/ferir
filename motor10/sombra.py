@@ -703,16 +703,18 @@ def so_mestre(E):
 def junta(L):
     """(o gancho do gente.mesa) quem lembra só do mesmo flagrante, ou só ouviu falar da mesma alcunha (a do Mão-Leve, a do feito primeiro), sai numa linha só: "Aldo, Berta e mais 30": senão a
     praça inteira virava página (a fama do feito enchia 31 linhas iguais)"""
-    import re
-    g = {}; out = []; fama = lambda x: ';' not in x and re.search(r' \W ouviu falar de ', x)
-    for x in L:
-        m = re.match(r'- ([^:(]+): (.*)$', x); k = m.group(2) if m and (PEGO in x or fama(x)) else None
+    import collections, re
+    fama = lambda x: ';' not in x and re.search(r' \W ouviu falar de ', x); le = [re.match(r'- ([^:(]+): (.*)$', x) for x in L]; vezes = collections.Counter(m.group(2) for m in le if m)
+    g = {}; out = []
+    for x, m in zip(L, le):
+        k = m.group(2) if m and (PEGO in x or fama(x) or vezes[m.group(2)] > 1) else None      # (a junção) e quem lembra exatamente da mesma coisa ("disse não quando eu bati à porta") também
         if not k: out.append(x); continue
         if k not in g: g[k] = [len(out), []]; out.append(None)
         g[k][1].append(m.group(1))
     for k, (i, ns) in g.items():
+        ate = 3 if PEGO in k or fama('- x: ' + k) else 8      # a fama e o flagrante são da praça inteira: três nomes bastam; a memória igual diz até oito
         if len(ns) > 1: k = next((b + k[len(a):] for a, b in TS.JUNTOS.items() if k.startswith(a)), k).replace(' ouviu falar de', ' ouviram falar de')
-        out[i] = '- ' + (ns[0] if len(ns) == 1 else ', '.join(ns[:-1]) + ' e ' + ns[-1] if len(ns) <= 3 else f"{', '.join(ns[:3])} e mais {len(ns) - 3}") + ': ' + k
+        out[i] = '- ' + (ns[0] if len(ns) == 1 else ', '.join(ns[:-1]) + ' e ' + ns[-1] if len(ns) <= ate else f"{', '.join(ns[:3])} e mais {len(ns) - 3}") + ': ' + k
     return out
 
 

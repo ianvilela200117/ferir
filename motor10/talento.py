@@ -270,7 +270,7 @@ def so_mestre(E, todos=False):
     outros = [x for k, x in quem if k != pid and curto(x)]; pesa = [x for x in outros if doms(x) or any(v and (TT.TALENTO[v][0] == 'Prodígio' or aparece(x, c)) for c, v in talentos(x).items())]
     if not todos and len(outros) > PRACA:
         def so(x): return '; '.join(y for y in curto(x).split('; ') if y.startswith('P ') or '*' in y or ' em ' in y)
-        return [f"talento e dom de quem está aqui (P Prodígio, J Jeitoso; * já aparece; os outros {len(outros) - len(pesa)}: `talento.py mestre aqui`): {' · '.join(x['nome'] + ': ' + so(x) for x in pesa)}"] * bool(pesa) + eu
+        return [f"talento e dom de quem está aqui (P Prodígio, J Jeitoso; * já aparece; os outros {len(outros) - len(pesa)}: `talento.py mestre aqui`): {' · '.join(x['nome'] + ': ' + so(x) for x in pesa if so(x))}"] * bool(pesa) + eu
     L = [f"{x['nome']}: {curto(x)}" for x in outros]      # (o Dia 310: a MESA cresceu) uma linha para todos, e o que se repetia em cada uma dito uma vez só
     return ([f"talento e dom de quem está aqui (P Prodígio, J Jeitoso, N Negado; * já aparece; no que não está aqui, Comum ou Lerdo: `talento.py mestre ID`): {' · '.join(L)}"] if L else []) + eu
 

@@ -693,19 +693,6 @@ def _linha_bem(E, pid, lid, bem):
     q = paga(E, pid, bem, un, vista=True); return f"| {nome_bem(bem)} | {_m(tem)} | {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) | {compra} | {_m(q)} por {un} | {_m(carrega) if carrega else ''} |"
 
 
-def _linhas_iguais(E, pid, lid, bens):
-    """(a etapa do Dia 310) as linhas da magia, com as poções da mesma categoria que têm o mesmo tanto e o mesmo preço numa linha só ("antídoto, poção de Mana, de guarda Incomum (de cada)"):
-    há poção em todo lugar, e a MESA não cresce uma linha por frasco"""
-    grupos = {}
-    for b in bens: grupos.setdefault((M.le_materia(b)[1], _linha_bem(E, pid, lid, b).split(' | ', 1)[1]), []).append(b)
-    out = []
-    for (cat, resto), bs in grupos.items():
-        if cat is None or len(bs) == 1: out += [_linha_bem(E, pid, lid, b) for b in bs]; continue
-        ns = [nome_bem(b).rsplit(' ', 1)[0] for b in bs]; ns = [n[6:] if n.startswith('poção ') and any(x.startswith('poção ') for x in ns[:i]) else n for i, n in enumerate(ns)]
-        out.append(f"| {', '.join(ns)} {T.CATS[cat]} (de cada) | {resto}")
-    return out
-
-
 def _compra_diz(E, pid):
     """(a equipe, acertos) o que mexe no que ela paga à loja, cada coisa pelo nome dela (dizia "a sua Astúcia" fosse o que fosse: os nós, a única, o mercador do balcão)"""
     import atributos, tabelas_atributos as TA, arvore, povos, unica_gente as UG
@@ -733,16 +720,14 @@ def ver(E, pid):
     L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa " + (f"{_pct(cv - 1)} a mais" if cv > 1 + 1e-9 else f"{_pct(1 - cv)} a menos que o preço do dia" if cv < 1 - 1e-9 else 'o preço do dia') + (f" ({', '.join(pq)})" if pq else '') + ' · '
          f"a loja paga {_pct(pt)} do preço pelos bens e {_pct(ptp)} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))}{mais})" + (f"; o seu Carisma: {_pct(ca)} {'a mais' if ca > 0 else 'a menos'}".replace('-', '') if ca else '')
          + (f"; a folga da loja: pelos bens ela não lhe paga mais que {_pct(round(teto_venda(E, pid), 4))} do preço do dia ({_pct(C.FOLGA)} abaixo do que cobraria de você)" if pt * (1 + ca) > teto_venda(E, pid) + 1e-9 else '')]
+    mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
+    ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga
+    so = [b for b in mg + ms if M.le_materia(b)[1] is None]                                     # (a equipe, a junção: a MESA cresceu) a água benta, a peçonha e a tocha não têm categoria: linha da mesma tabela
     fr = raras(E, lid); tem = [b for b in C.bens() if b not in fr and (l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0)]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
-    if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]
+    if tem or so: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem + so]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid)
-    mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
-    nv = [b for b in mg if __import__('bancada').e_nova(b)]; mg = [b for b in mg if b not in nv]      # (a bancada inteira) as novas vão numa linha só, depois da tabela
-    ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga. As duas numa tabela só (o Dia 310: a tocha não paga um cabeçalho sozinha)
-    if mg or ms: L += ['', ' e '.join((['**A magia** (as poções até a Rara; a água benta; a peçonha)'] if mg else []) + ([f"{'a' if mg else '**A'} descida{'' if mg else '**'} (a tocha arde um bloco na masmorra)"] if ms else [])) + ':',
-                       '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg) + [_linha_bem(E, pid, lid, b) for b in ms]
-    L += __import__('bancada').na_loja(E, pid, lid, nv)     # (a bancada inteira)
+    L += __import__('bancada').na_loja(E, pid, lid, [b for b in mg if b not in so])     # (a bancada inteira) as poções de sempre e as novas numa linha só por categoria (eram uma tabela de 14 linhas)
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
     loja = prateleira(E, lid)
