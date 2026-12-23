@@ -298,9 +298,14 @@ def _ata(f0, S, f, nome_alvo=None):
 
 
 def _ordem(f0, S, f, resto):
-    """o nome inteiro também é entendido: `fazer corte de brasa, fundo em guarda 1` é `fazer corte de brasa em guarda 1`"""
+    """o nome inteiro também é entendido: `fazer corte de brasa, fundo em guarda 1` é `fazer corte de brasa em guarda 1`; e o "no" de dentro do nome que o jogador deu é do nome, e não o alvo (`fazer corte no escuro em
+    guarda 1`: quem escreve `no guarda 1` tem o "no" lido como "em" antes de a ordem chegar aqui)"""
     for k in f.get('pendor') or {}:
         n = _HB().nome(k).split(' ', 1)[-1]; resto = re.sub(rf"\b({re.escape(n)}),?\s+(?:{'|'.join(V.JEITO[f['pendor'][k]])})\b", r'\1', resto, flags=re.I)
+    pal = resto.split(); cru = lambda ws: ['em' if w in V.NOME_LIGA else w for w in map(_liso, ws) if w not in ('o', 'a', 'os', 'as')]
+    for n in [H.HABILIDADES[k]['ordem'].split() for k in f.get('hab') or {} if (H.ARTES.get(k) or {}).get('tranca')] if pal and pal[0].lower() == 'fazer' else ():
+        i = next((i for i in range(2, len(pal) + 1) if cru(pal[1:i]) == cru(n)), None)
+        if i: resto = ' '.join(pal[:1] + n + pal[i:]); break
     return f0(S, f, resto)
 
 
@@ -860,7 +865,7 @@ def arruma_nome(txt):
     if not n: return n
     ps = n.split(' ')
     if ps[0].lower() not in ('o', 'a', 'os', 'as') or len(ps) == 1: ps = [_artigo(ps)] + ps
-    return ps[0].lower() + ' ' + ' '.join(x.lower() if x.lower() in ('de', 'da', 'do', 'das', 'dos', 'e', 'que', 'na', 'no', 'nas', 'nos', 'com', 'sem', 'por', 'para', 'a', 'o', 'à', 'ao') and i else x[:1].upper() + (x[1:].lower() if len(x) > 1 and x.isupper() else x[1:]) for i, x in enumerate(ps[1:]))
+    return ps[0].lower() + ' ' + ' '.join(x.lower() if x.lower() in ('de', 'da', 'do', 'das', 'dos', 'e', 'que', 'com', 'sem', 'por', 'para', 'a', 'o', 'as', 'os', 'à', 'às', 'pelo', 'pela', 'um', 'uma') + V.NOME_LIGA and i else x[:1].upper() + (x[1:].lower() if len(x) > 1 and x.isupper() else x[1:]) for i, x in enumerate(ps[1:]))
 
 
 def nome_ruim(E, nome, menos=None):

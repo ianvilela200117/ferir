@@ -127,4 +127,5 @@ NOME_UM = dict(mares='mar')       # o plural que se confunde (os mares, e não a
 NOME_SINGULAR_S = tuple('tenis lapis iris virus oasis atlas deus jesus zeus gas as cais mais mes reves vies arnes pires adeus onus arco-iris'.split())      # acabam em s e são um só
 NOME_FRACO = ('de Luta',); NOME_FEIO = ('a Flecha de Setas', 'o Passo Fundo')      # o resto de nome que nada diz, e as junções que o motor não oferece
 NOME_PALAVRAS = 5; NOME_LETRAS = (3, 30)
+NOME_LIGA = ('no', 'na', 'nos', 'nas', 'num', 'numa', 'ao', 'aos')      # no meio do nome (o Corte no Escuro), são do nome; depois dele, dizem em quem
 NOME_NAO = ('em', 'casa', 'sempre', 'fecho', 'remate', 'agressiva', 'defensiva', 'bigorna', 'trunfo', 'grupo', 'todos')      # palavras que as ordens da luta já usam
