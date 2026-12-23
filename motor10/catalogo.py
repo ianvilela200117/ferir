@@ -881,6 +881,27 @@ def ordem(E, pid, pos, op):
     return None
 
 
+# ============================================================ NAS ÚNICAS ============================================================
+def quando_volta(E, pid, o, n):
+    """O QUE FALTA para a única da classe valer de novo, no fim da linha dela na mesa e na ficha (unica.linhas): a que volta por LUGAR diz onde está pronta e em quantos dias volta onde ele já a usou (sem isto ela
+    parecia gasta no mundo inteiro, e ninguém a levava à vila seguinte); a da estação e a da semana dizem o dia em que a conta vira"""
+    import estado, unica, tabelas_mundo as M
+    ms = (E['gente'][pid].get('marca') or {}).get('unicas') or {}; k = o['chave']; dia = E['relogio']['dia']; Ls = E['lugares']
+    for por, q in unica.limites(n):
+        if por == 'descanso ali':
+            falta = {c.split('@', 1)[1]: v[0] + q - dia for c, v in ms.items() if c.startswith(k + '@') and v[0] + q > dia}; aqui = estado.onde(E, pid); L = []
+            if aqui in Ls and aqui not in falta and (Ls[aqui].get('pop') or 0) > 0: L.append(f'pronta {estado.em(E, aqui)}')
+            L += [f"{estado.em(E, l)}, daqui a {estado.tantos(d, 'dia')}" for l, d in sorted(falta.items(), key=lambda x: (x[0] != aqui, x[1])) if l in Ls][:3]
+            return ' — ' + '; '.join(L) if L else ''
+        if por in ('estacao', 'semana') and unica.PEDE_ALVO.count(por) == 0:
+            t = M.ESTACAO if por == 'estacao' else M.SEMANA; m = ms.get(k); vira = (dia - 1) // t * t + t + 1
+            if m and m[0] == (dia - 1) // t and m[1] >= q: return f" (volta no Dia {vira}, daqui a {estado.tantos(vira - dia, 'dia')})"
+    if k in C.CHEGA:                                        # a que chega sozinha: o dia em que o senhor pode mandar (só com a mão vazia: uma encomenda de cada vez)
+        import unica_gente
+        if unica_gente._sem_encomenda(E, pid): d = C.CHEGA[k] - dia % C.CHEGA[k]; return f" — a próxima pode chegar no Dia {dia + d}, daqui a {estado.tantos(d, 'dia')}"
+    return ''
+
+
 # ============================================================ O MÓDULO DO MUNDO (tabelas_mundo.MODULOS) ============================================================
 def virada(E): _cobra(E)                                    # a palavra que venceu sem se cumprir
 

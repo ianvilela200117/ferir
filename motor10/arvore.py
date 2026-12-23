@@ -180,7 +180,7 @@ def nao_serve(E, pid, k):
         else: ok = True
         if ok: return ''
         pede = [x for x in ar if x != 'punho'] or list(ar)
-    return f"com a sua arma de hoje ({ms[0][1]}), este nó não serve (pede {', '.join(pede[:-1]) + ' ou ' + pede[-1] if len(pede) > 1 else pede[0]})" if pede else ''
+    return f"com a sua arma de hoje, {ms[0][1]}, este nó não serve: pede {', '.join(pede[:-1]) + ' ou ' + pede[-1] if len(pede) > 1 else pede[0]}" if pede else ''
 
 
 def efeitos_poe(E, pid, k):
@@ -290,16 +290,19 @@ def linha(p):
 
 def ver_arvore(p, arv, serve=lambda k: ''):
     a = A.ARVORES[arv]; t = set(tem(p)) if p else set(); L = [f"== {a['nome'].upper()} ==" + (f" (a sua mão: {mao(p, arv)}; pontos para ela: {disponivel(p, arv)})" if p else '')]
+    fora = {n['chave']: s for r in a['ramos'] for n in [x for ns in r['nos'].values() for x in ns] + list((r.get('artes') or {}).values()) if n['chave'] not in t for s in [serve(n['chave'])] if s}      # (a equipe, catálogo) o que não serve com a arma de hoje: a razão que se repete vai uma vez, no alto, e o nó leva só a marca
+    muitas = [s for s in dict.fromkeys(fora.values()) if list(fora.values()).count(s) >= 3]; marca_ = lambda k, fim='': fim if k not in fora else ' ' + '*' * (muitas.index(fora[k]) + 1) + fim if fora[k] in muitas else fim + f"\n          ({fora[k]})"
+    L += [f"  {'*' * (i + 1)} {s.replace('este nó não serve', 'os nós com esta marca não servem').replace('pede', 'pedem')}" for i, s in enumerate(muitas)]
     for ri, r in enumerate(a['ramos']):
         L.append(f"  ramo {ri + 1}: {r['nome']}")
         for d, ns in r['nos'].items():
             for j, n in enumerate(ns):
                 marca = '■' if n['chave'] in t else ('✗' if any(x['chave'] in t for x in ns if x is not n) else '□')
                 fq = (' ou' if j == 0 and len(ns) > 1 else '') if len(ns) > 1 else ''
-                L.append(f"    {marca} {ROMANO[d]:>3} {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}]: {_ef_diz(n, p)}{fq}" + (f"\n          ({serve(n['chave'])})" if n['chave'] not in t and serve(n['chave']) else ''))
+                L.append(f"    {marca} {ROMANO[d]:>3} {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}]: {_ef_diz(n, p)}" + marca_(n['chave'], fq))
             if d in (r.get('artes') or {}):                  # (a etapa 310) a Arte do degrau: a mais, sem forquilha
                 n = r['artes'][d]; h = TH.ARTES[n['ef'][0][1]]
-                L.append(f"    {'■' if n['chave'] in t else '□'} {ROMANO[d]:>3} ARTE {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}; paga {TH.arte_custo_diz(h)}]: {h['faz']} (nasce {TH.GRAUS[A.GRAU_DO_DEGRAU[d]]}; ocupa vaga)" + (f"\n          ({serve(n['chave'])})" if n['chave'] not in t and serve(n['chave']) else ''))
+                L.append(f"    {'■' if n['chave'] in t else '□'} {ROMANO[d]:>3} ARTE {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}; paga {TH.arte_custo_diz(h)}]: {h['faz']} (nasce {TH.GRAUS[A.GRAU_DO_DEGRAU[d]]}; ocupa vaga)" + marca_(n['chave']))
     s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s)}")
     cz = [c for c in A.CRUZAMENTOS if arv in c['arvores']]
     if cz: L.append('  cruzamentos: ' + ' · '.join(f"{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c)}" for c in cz))

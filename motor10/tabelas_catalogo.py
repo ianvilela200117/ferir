@@ -69,6 +69,7 @@ ARTES = {
 
 # O ROMPER A LINHA: vira linha de Arte (um executor só, habilidade.arte_faz). O nome, o campo (mover), as origens e a vaga são os de sempre
 TAMBEM = {'tranco': ('lança', 'alabarda')}      # as armas que a habilidade ganha além das dela (o nó da Haste vendia o Tranco, e ele não valia com a haste: o cabo também bate no queixo)
+CHEGA = {'encomenda_rei': 14}              # a única que chega sozinha na virada, de tantos em tantos dias (unica_gente._v_rei): a mesa conta o dia
 PERTO = ('adaga', 'espada', 'machado', 'montante', 'lança', 'alabarda', 'maça', 'martelo', 'malho', 'cajado', 'punho')
 ROMPER = dict(nome='o Romper a Linha', arvore=None, ramo=None, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, armas=PERTO, cena='o homem da frente e o arqueiro atrás dele', degrau=None,
               g=dict(usos=(1, 1, 2, 2, 3, 3), acerto=(1, 1, 2, 2, 3, 4), dano=(.90, .95, .95, 1.0, 1.05, 1.10), passa=(V,) * 6),
