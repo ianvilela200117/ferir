@@ -50,6 +50,7 @@ ALVO_BLOCOS = 2             # o mato dela fica a até tantos blocos do quadro
 ALCANCE = 0.70              # a caça só serve se ele, sozinho, descansado, com as peças de agora e SÓ ATACANDO (a ordem mais simples), vence o menor bando dela em tantas vezes (MEDE lutas de verdade)...
 MEDE = 200                  # (a medida para cedo quando não há esperança; a que chega ao fim é a que a tela diz, e com 200 lutas ela erra por 1 ou 2 em 100)
 MORRE = 0.10                # ... e se não morre em mais que tantas delas (vencer nove em dez e morrer na outra não é "ao alcance")
+MORRE_TODO = 0.12           # ... nem em mais que tantas no pedido INTEIRO: duas cabeças são duas brigas, e o pedido encolhe até caber
 ALCANCE_CONTA = 0.60        # a missão que outro pôs no quadro serve pela conta de sempre (conta.chance), a partir daqui
 CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a paga por cabeça, os porquês: sai um que ainda não saiu). Só bicho Comum e Incomum: nada de chefe, nada de gente
     'corça':    ((1, 2), 8, ('a horta amanhece comida', 'a casca do pomar novo amanheceu roída', 'as flores das covas sumiram, e o rastro é de casco')),

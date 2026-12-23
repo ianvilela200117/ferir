@@ -354,6 +354,13 @@ def fera(E, pid, esp, memo=None):
 def chance_fera(E, pid, esp, memo=None): return fera(E, pid, esp, memo)[0]
 
 
+def cabecas(E, pid, esp, de, ate, memo=None):
+    """quantas cabeças desta fera se pedem a ele: `ate`, ou menos (nunca menos que `de`), até o risco do pedido inteiro, uma briga com o menor bando de cada vez, caber em P.MORRE_TODO"""
+    b = estado.especie(esp)['bando'][0]; m = fera(E, pid, esp, memo)[1]; n = ate
+    while n > de and 1 - (1 - m) ** -(-n // b) > P.MORRE_TODO: n -= 1
+    return n
+
+
 def cem(x): return max(1, min(99, round(100 * x)))      # de cada 100: luta nenhuma é certa, nem para vencer nem para morrer
 
 
@@ -560,7 +567,7 @@ def cria_perto(E, pid, lid, memo=None, fora=()):
     vez = P.CACA_VEZ['caça' if mm.get('caça', 0) > mm.get('coleta', 0) else 'coleta' if mm.get('coleta', 0) > mm.get('caça', 0) else 'arma' if so_arma else None]
     if c2 or k2: c, k = c2, k2                              # duas seguidas não pedem a mesma coisa, se o mato dá outra
     lista = c if c and (not k or rs.random() < vez) else k
-    _, tipo, er, alvo, nn, pg, papeis, pqs = rs.choices(lista, [max(0.01, x[0]) for x in lista])[0]; n = rs.randint(*nn); quer = max(3, n * pg); pq = _pq(E, pqs, rs)
+    _, tipo, er, alvo, nn, pg, papeis, pqs = rs.choices(lista, [max(0.01, x[0]) for x in lista])[0]; n = rs.randint(*nn); n = cabecas(E, pid, alvo, nn[0], n, memo) if tipo == 'caça' else n; quer = max(3, n * pg); pq = _pq(E, pqs, rs)
     de = _paga_quem(E, lid, pid, quer, papeis, rs, ult.get('de')); troca = None
     if de is None:
         de, troca = _troca(E, lid, pid, quer, papeis, rs)
