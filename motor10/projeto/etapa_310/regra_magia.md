@@ -27,7 +27,7 @@ NN.2 **Os feitiços novos.** O nome vale como se escreve: com espaço, com hífe
 | passo curto | 2 | 4 | | some e aparece até 8 casas longe (`casa N`), sem golpe livre, e solto do feitiço que o prendia (agarrado, não sai: quem o segura vai junto) |
 | desfazer | 2 | 4 | 6 | tira dos seus o que prende, cega, cala, amarra ou amaldiçoa a mira; do inimigo, contra a Firmeza, o escudo, a guarda, a bênção, a seiva, a arma acesa, a casca; e o campo que o outro lado mantém |
 | tremor | 3 | 6 | 6 | longo: 1d8 em todos de uma casa, amigo ou inimigo, e os derruba |
-| queda de estrela | 4 | 8 | 8 | longo: 2d6 de fogo na casa e em mais uma de cada lado; queima, e não toca os seus |
+| queda de estrela | 4 | 8 | 8 | longo: 1d12 de fogo na casa e em mais uma de cada lado; queima, e não toca os seus |
 | destrancar | 1 | 2 | cena | uma fechadura da descida, sem chave e sem barulho; falhar por 5 ou mais emperra a porta |
 | ver através | 2 | 4 | cena | quem está do outro lado da porta (quantos, e de que espécie); quem lança magia lá dentro sente |
 | fogo manso | 1 | 3 | cena | o fogo da bancada conta como um preparo a mais (+2) na obra que se remata hoje, até a categoria do foco |
@@ -144,7 +144,7 @@ NN.11 **A régua** (os pontos de vitória, em 100 lutas, que o feitiço soma ao 
 
 O que vale 0 na régua vale noutra coisa: a faísca, o granizo e a unha da noite são o segundo feitiço que fere de quem nasce mago (e os dois últimos, os que o escuro não atrapalha), e o aguaceiro arma o gelo e o raio.
 O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; o pior, o escudo com três de cada lado). A luta sem nada disso sai igual à de antes, dado por dado.
-O feitiço do seu jeito fica na mesma régua. Os pares que mais somam: a sanguessuga barata e curta, +15; o estilhaço fundo, +13 a +15; o clarão barato, +15 contra a arqueira; o Velho do Ermo ligeiro, +16 (o de sempre dá o mesmo); a queda de estrela longa, +17 (a de sempre, +14); o tremor barato e sangrento, +15. O barato no grau 4 passava do teto (a queda de estrela ia a +22: dois numa luta), e não se oferece. (300 lutas por linha.)
+O feitiço do seu jeito fica na mesma régua. Os pares que mais somam: a sanguessuga barata e curta, +15; o estilhaço fundo, +13 a +15; o clarão barato, +15 contra a arqueira; o Velho do Ermo ligeiro, +16 (o de sempre dá o mesmo); o tremor barato e sangrento, +15; a queda de estrela longa, o mesmo que a de sempre. O barato no grau 4 passava do teto (a queda de estrela ia a +24: duas numa luta), e não se oferece. (De 200 a 600 lutas por linha.)
 
 ### As linhas velhas a trocar (achar pelo texto; o número da linha anda)
 
