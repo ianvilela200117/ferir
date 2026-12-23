@@ -800,7 +800,7 @@ def orgulho(E, pid, it, r, x, ef, ref=None, partes=None):
     if at:
         n = min(n, _teto_at() - p['atributos'][at]); tot += n; primas += bool(prima); mudou = True; pecas[iid] = pecas.get(iid, []) + [[at, n]]; ef.append(['pessoa', pid, f'atributos.{at}', 'orgulho', n])
         c = _CATS[T.CATS[it['cat']]]; abre = f"A primeira {c} da sua vida" + (', e obra-prima' if prima else '') if prim else f"Obra-prima ({primas} de {N.ORGULHO_PRIMAS} que contam)"
-        txt = f"{abre}. " + (f"O melhor dado foi o {_DA_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + (' É a peça que o fez: vendida' if prim else ' Vendida') + (' em leilão' if it['cat'] > M.PECA_LOJA_ATE else ' na loja ou em leilão') + ', o ponto vai com ela; em uso, guardada ou dada, fica.'      # (do Épico para cima, a loja não compra)
+        txt = f"{abre}. " + (f"O melhor dado foi o {_DA_PARTE.get(q, q)}: " if q else '') + f"{at} +{n} (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + (' É a peça que o fez: vendida' if prim else ' Vendida') + (' em leilão' if it['cat'] > M.PECA_LOJA_ATE else ' na loja ou em leilão') + ', o ponto vai com ela; em uso, guardada ou dada, fica.'      # (do Épico para cima, a loja não compra)
     if mudou: ef.append(['pessoa', pid, 'marca.orgulho', 'poe', dict(pecas=pecas, cats=sorted(cats), primas=primas, total=tot)])
     return txt
 
