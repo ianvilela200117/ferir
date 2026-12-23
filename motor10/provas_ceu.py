@@ -119,6 +119,12 @@ def ce3():
         R['agora, limpo'] = ceu.nome(E, p['lugar']) == 'limpo'
         for nm, m in (('caca', dict(fase='encontro')), ('viagem', dict(fase='encontro', estrada=por('estrada'), feitos=1, longe=2, sai=p['lugar'], para=p['lugar']))):
             marca(E, pid, **{nm: m}); tempo = []; c = ceu.na_luta(E, dict(A=[{'id': pid}], B=[], inicio='longe'), tempo); R[f'no encontro ({nm}), o céu do bloco em que apareceu'] = tempo == ['vento'] and c['q'] == 'vento' and 'O céu da luta: vento forte' in ceu.no_encontro(E, pid); marca(E, pid, **{nm: None})
+    # (a conferência) com o bicho à frente, a MESA inteira fala da luta que vai abrir: a primeira linha, a linha dele, a tela do encontro e a última linha de cada comando
+    enc = dict(caca=dict(fase='encontro', ermo=p['lugar'], casa=p['lugar'])); E['turno']['lutas'] = []
+    for antes, agora, diz in (('vento', 'limpo', 'na luta deste encontro: vento forte'), ('limpo', 'vento', 'na luta deste encontro: limpo'), ('neblina', 'chuva', 'na luta deste encontro: neblina')):
+        with ceu_de(lambda t: antes if t == ag - 1 else agora):
+            marca(E, pid, **enc); x = ceu.no_alto(E); tempo = []; c = ceu.na_luta(E, dict(A=[{'id': pid}], B=[], inicio='longe'), tempo); so = '\n'.join(x.split('\n')[1:])
+            R[f'{antes} no encontro e {agora} depois: a MESA diz o da luta'] = c['q'] == antes and diz in x and diz in ato.ultima_linha(E, pid) and K.DIZ[antes] in ceu.no_encontro(E, pid) and ((T.TEMPO.get(antes) or {}).get('tiro', 0) == 0) == (so == '') and 'agora' not in so and 'esperar' not in so; marca(E, pid, caca=None)
     return _fim('CE3 ONDE VALE', R)
 
 
@@ -208,6 +214,24 @@ def ce7():
     E, pid = mundo('caça'); ag = estado.agora(E)
     with ceu_de(lambda t: 'chuva' if t < ag + 2 else 'limpo'):
         x = ceu.no_alto(E); m = re.search(r'ato\.py esperar (\d+)', x); R['a linha manda esperar'] = bool(m) and m.group(1) == '2'; quieto(ato.esperar, E, pid, 2); R['esperou, e abriu'] = ceu.nome(E, estado.onde(E, pid)) == 'limpo' and ceu.no_alto(E) == ' · céu: limpo'
+    # (a conferência) o "esperar" nunca o manda para hora pior: em cada bloco de um ano do céu de verdade, o tiro (ou o feitiço) dele perde menos lá do que agora, com o escuro na conta
+    pena = lambda t, z: (T.TEMPO.get(ceu._em(E, z, t)) or {}).get('tiro', 0) + (T.TEMPO['escuro']['tiro'] if t % M.BLOCOS_DIA in M.ESCUROS else 0)
+    for molde in ('caça', 'torre'):
+        E, pid = mundo(molde); z = ceu.terra(E, estado.onde(E, pid), pid); manda = pior = 0
+        for t in range(M.ANO * M.BLOCOS_DIA):
+            E['relogio'].update(dia=t // M.BLOCOS_DIA + 1, bloco=t % M.BLOCOS_DIA); m = re.search(r'Esperar (?:passar|clarear|passar e clarear): `ato\.py esperar (\d+)`', ceu.linha(E, pid))
+            if m: manda += 1; pior += pena(t + int(m.group(1)), z) <= pena(t, z)
+        R[f'{molde}: em um ano, {manda} esperas ditas, e {pior} para hora pior ou igual'] = manda > 100 and pior == 0
+    # (a conferência) na estrada entre duas terras, a promessa de quem segue é o céu que ele acha andando, bloco a bloco
+    E, pid = mundo('caça'); n = mau = dif = 0
+    for k, l in E['lugares'].items():
+        if l.get('tipo') != 'estrada' or ceu.terra(E, l['ponta'][0]) == ceu.terra(E, l['ponta'][1]): continue
+        for t in range(0, 60 * M.BLOCOS_DIA, 5):
+            E['relogio'].update(dia=t // M.BLOCOS_DIA + 1, bloco=t % M.BLOCOS_DIA); v = dict(fase='anda', estrada=k, feitos=1, longe=l.get('longe') or 2, sai=l['ponta'][0], para=l['ponta'][1], com=[]); marca(E, pid, viagem=v); q = ceu.nome(E, k, pid=pid); txt = ceu.curto(E, pid); acha = []
+            for j in range(1, v['longe']): marca(E, pid, viagem=dict(v, feitos=j)); acha += [ceu.nome(E, k, t + j - 1, pid)] if j > 1 else []
+            acha.append(ceu._em(E, ceu.terra(E, v['para']), t + v['longe'] - 1)); m = next(((j, x) for j, x in enumerate(acha, 1) if x != q), None); parte = txt.split('; seguindo viagem')
+            marca(E, pid, viagem=v); fica = [ceu.nome(E, k, t + j, pid) for j in range(1, v['longe'])]; n += 1; dif += len(parte) > 1; mau += (len(parte) > 1) != (fica != acha) or len(parte) > 1 and parte[1] != (ceu._promessa(q, m, t) if m else ', é este até chegar')
+    R[f'na estrada de duas terras: {n} blocos, {dif} em que seguir muda a promessa, {mau} ditos errado'] = n > 100 and dif > 10 and mau == 0
     import turno; F, _ = mundo('caça')
     with ceu_de('chuva'): mesa = quieto(turno.mesa, F)
     mesa = mesa if isinstance(mesa, str) else '\n'.join(mesa); R['é a primeira linha da MESA'] = '· céu: chuva' in mesa.split('\n')[0]; R['o Mestre lê do teto'] = '"teto": true' in mesa
@@ -298,6 +322,9 @@ def im3():
     with ceu_de('limpo'):
         casos.append((['ar', 'grande', 'limpo', 'abre o tempo'], {}, 'já está limpo')); antes = retrato(E); nd = len(E['turno']['dados'])
         for pos, op, diz in casos: x = recusa(improviso.comando, E, pid, pos, op); R[f"{' '.join(pos)}: {(x or 'ACEITOU')[:50]}"] = x is not None and diz in x and len(E['turno']['dados']) == nd
+        # (a conferência) o PARA que não existe é dito, e não some; e o dito de outro jeito serve
+        x = recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'furto', 'leva a bolsa dele'], {}) or ''; y = recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'escondido', 'fuga', 'leva o som dos passos'], {}) or ''; R['o PARA que não há: a recusa diz os que há'] = 'não sei para que é "furto"' in x and 'escondido' in x and 'não sei para que é "fuga", depois de "escondido"' in y
+    para = lambda *a: improviso._pedido(E, pid, ['ar', 'miúdo', *a], {})['para']; R['o PARA dito de outro jeito'] = para('esconder', 'leva o som dos passos') == para('para', 'escondido', 'leva', 'o', 'som') == para('leva o som dos passos', 'escondido') == 'escondido' and para('fugir', 'sopra a poeira') == 'fuga' and para('sopra a poeira') == para('sopra') == 'teste'
     R['nada se gastou'] = retrato(E) == antes and 'improvisou' not in eu(E)['marca']
     limpas = ['o ferro da fechadura cede', 'a erva se levanta e esconde o rastro', 'a runa se apaga um instante', 'o vento compra tempo para fugir', 'o osso estala dentro da carne', 'o ar afia o ouvido dele', 'apaga o carvão do braseiro', 'a cama aquece']; ok = [x for x in limpas if recusa(improviso._pedido, E, pid, ['ar', 'miúdo', x], {}) is None]; R[f'o que é da cena passa ({len(ok)} de {len(limpas)})'] = ok == limpas
     R['a verdade pergunta o que quiser'] = recusa(improviso._pedido, E, pid, ['ar', 'grande', 'onde está a prata do morto'], {}) is None
@@ -305,6 +332,8 @@ def im3():
     marca(E, pid, improvisou=dict(dia=E['relogio']['dia'], n=1, t=estado.agora(E))); R['um por bloco'] = 'um por bloco' in (recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'sopra'], {}) or '')
     marca(E, pid, improvisou=dict(dia=E['relogio']['dia'], n=3, t=estado.agora(E) - 1)); R['três por dia'] = 'até amanhã' in (recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'sopra'], {}) or ''); marca(E, pid, improvisou=dict(dia=E['relogio']['dia'] - 1, n=3, t=estado.agora(E) - 3)); R['e amanhã, de novo'] = recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'sopra'], {}) is None
     marca(E, pid, improvisou=None); marca(E, outro, improvisou=dict(dia=E['relogio']['dia'], n=3, t=0)); R['quem recebe também tem três'] = 'até amanhã' in (recusa(improviso.comando, E, pid, ['ar', 'médio', 'sopra'], {'em': outro}) or '')
+    # (a conferência) onde o teto de +8 já está cheio, a recusa vem antes do dado (o pequenino já leva +8 ao andar escondido e ao fugir; o gnomo, +10 na fechadura)
+    marca(E, outro, improvisou=None); eu(E)['povo'] = 'pequenino'; x = [recusa(improviso._pedido, E, pid, ['ar', 'miúdo', k, 'leva o som'], {}) or '' for k in ('escondido', 'fuga', 'escutar')]; R['no teto de +8, recusa sem gastar'] = 'já leva +8 no próximo andar escondido' in x[0] and 'não daria nada' in x[0] and 'já leva +8 na próxima fuga' in x[1] and not x[2]; eu(E).pop('povo')
     abre(E, pid); R['com a luta aberta, não'] = recusa(improviso.comando, E, pid, ['ar', 'miúdo', 'sopra'], {}) is not None; return _fim('IM3 AS RECUSAS ANTES DO DADO', R)
 
 
@@ -353,6 +382,15 @@ def im4():
     # o retrochoque: −4 no próximo teste da cena, uma vez
     marca(E, pid, viagem=None, improviso=None, retrochoque=estado.agora(E)); x0 = manha._soma(E, pid, 'escutar'); marca(E, pid, retrochoque=None); x1 = manha._soma(E, pid, 'escutar'); marca(E, pid, retrochoque=estado.agora(E)); r = quieto(manha.testa, E, pid, 'escutar', contra=30)
     R['o retrochoque: −4, uma vez'] = x0 == x1 - 4 and ('o retrochoque', -4) in r['unica'] and manha._soma(E, pid, 'escutar') == x1; marca(E, pid, retrochoque=estado.agora(E)); a = improviso.conta(E, pid, 'arcano', 27); marca(E, pid, retrochoque=None); b = improviso.conta(E, pid, 'arcano', 27); R['e pesa no improviso seguinte'] = a['retro'] == -4 and a['chance'] < b['chance']
+    # (a conferência) o teto de +8 é com TUDO o que já ajuda (a árvore, o povo, a única, a sola, o pé ligeiro), o número da mesa é o do dado, e o que não entra não se gasta
+    marca(E, pid, retrochoque=None, improviso=None, viagem=None); arv = eu(E).get('arvore'); eu(E)['arvore'] = [*(arv or []), 'manha_dedo', 'manha_fundo']; x0 = manha._soma(E, pid, 'gazua'); ganho(E, pid, 'gazua'); x1 = manha._soma(E, pid, 'gazua'); v = improviso.voce(E)[0]; r = quieto(manha.testa, E, pid, 'gazua', contra=30)
+    R['com +5 da árvore, o +6 vale +3: na mesa, na chance e no dado'] = x1 == x0 + 3 and '+3 na próxima fechadura' in v and 'e não +6' in v and ('o ar, de improviso,', 3) in (r.get('unica') or []) and not tem(); eu(E)['arvore'] = arv
+    if arv is None: eu(E).pop('arvore')
+    eu(E)['povo'] = 'gnomo'; x0 = manha._soma(E, pid, 'gazua'); ganho(E, pid, 'gazua'); x1 = manha._soma(E, pid, 'gazua'); quieto(manha.testa, E, pid, 'gazua', contra=30); R['com +10 do povo, nada: nem se gasta'] = x1 == x0 and tem(); eu(E)['povo'] = 'pequenino'; ganho(E, pid, 'fuga'); R['na fuga também: quem já leva +8 não leva mais'] = improviso.na_fuga(E, pid) == 0; eu(E).pop('povo')
+    import unica_gente; marca(E, pid, u_sola=dict(ate_dia=E['relogio']['dia'], n=5)); R['com a sola virada (+5), a fuga leva +3'] = unica_gente.foge(E, pid) == 8 and improviso.na_fuga(E, pid) == 3 and '+3 na próxima fuga' in improviso.voce(E)[0]; marca(E, pid, u_sola=None, improviso=None)
+    cheio = dict(mais_hab=(9, 'o que ajuda')); c0 = fala.conta(E, pid, o, 'medio', **cheio); ganho(E, pid, 'fala'); c1 = fala.conta(E, pid, o, 'medio', **cheio); marca(E, pid, improviso=None, retrochoque=estado.agora(E)); c2 = fala.conta(E, pid, o, 'medio', **cheio); marca(E, pid, retrochoque=None)
+    R['no pedido com o teto cheio: o improviso não entra, e o retrochoque tira os 4 inteiros'] = c1['soma'] == c0['soma'] and not any('improviso' in h for h in c1['habs']) and c2['soma'] == c0['soma'] - 4
+    ganho(E, pid, 'teste'); estado.grava(E); c = _py('teste.py', 'regatear o preço do sal', 'Astúcia', 'contra=30'); d = _py('teste.py', 'tratar a ferida do guarda', 'Percepção', 'contra=30'); a = _py('teste.py', 'pular a cerca', 'Agilidade', 'contra=30'); R['no teste de preço e no de cura ele não entra, e o comando o diz'] = all('não entra neste teste' in x and '+6)' not in x for x in (c, d)) and 'o ar, de improviso, +6' in a
     for G in (E, F): R['o estado inteiro'] = R.get('o estado inteiro', True) and not [x for x in estado.valida(G) if 'viagem' not in x and 'masmorra' not in x]
     return _fim('IM4 O GANHO VALE UMA VEZ', R)
 

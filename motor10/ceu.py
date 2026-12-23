@@ -111,12 +111,27 @@ def _promessa(q, m, t):
     return f", {K.PARA[q]} {quando}" if x == 'limpo' else f", para {quando} e deixa lama" if x == 'lama' else f", {K.VEM[x]} {quando}"
 
 
+def _seguindo(E, pid, lid, q):
+    """a promessa de quem SEGUE na estrada entre duas terras, se não é a de quem para ali: "; seguindo viagem, para à tarde". '' fora da estrada, ou onde o caminho todo é da mesma terra"""
+    v = estado.viagem(E, pid)
+    if not v or v.get('estrada') != lid or not v.get('longe'): return ''
+    t = estado.agora(E); f = v.get('feitos', 0); r = v['longe'] - f; ts = [terra(E, v['sai'] if 2 * (f + k) < v['longe'] else v['para']) for k in range(1, r + 1)]
+    vai = [_em(E, z, t + k) for k, z in enumerate(ts, 1)]; fica = [nome(E, lid, t + k, pid) for k in range(1, r + 1)]
+    if vai == fica: return ''
+    m = next(((k, x) for k, x in enumerate(vai, 1) if x != q), None)
+    return '; seguindo viagem' + (_promessa(q, m, t) if m else ', é este até chegar')
+
+
 def curto(E, pid=None, t=None):
-    """ " · céu: chuva, para à tarde e deixa lama": para o fim de uma linha ('' onde não há céu, ou onde a regra não vale)"""
+    """ " · céu: chuva, para à tarde e deixa lama": para o fim de uma linha ('' onde não há céu, ou onde a regra não vale). Com um bicho (ou um bando) à frente, diz também o céu em que ele
+    apareceu, se não é o de agora: é nele que a luta vai ser"""
     pid = pid or estado.eu(E)
     if not vale(E) or not pid or pid not in E['gente'] or E['gente'][pid].get('estado') != 'vivo': return ''
     lid = estado.onde(E, pid); q = nome(E, lid, t, pid)
-    return f" · céu: {K.DIZ[q]}{_promessa(q, muda(E, lid, t, pid), estado.agora(E) if t is None else t)}" if q else ''
+    if not q: return ''
+    x = f" · céu: {K.DIZ[q]}{_promessa(q, muda(E, lid, t, pid), estado.agora(E) if t is None else t)}"
+    if t is not None: return x
+    e = nome(E, lid, _bloco(E, pid), pid); return x + _seguindo(E, pid, lid, q) + (f"; na luta deste encontro: {K.DIZ[e]}" if e != q else '')
 
 
 # ---------- o que ele muda para quem ----------
@@ -151,14 +166,25 @@ def para_ele(E, pid, q, bloco, fora=None):
     return L
 
 
+def _ruim(L): return bool(L) and (L[0].startswith('−') or 'cansa' in L[0])      # o céu é contra ele? (o que é contra vem na frente, no para_ele)
+
+
+def espera(E, pid):
+    """(quantos blocos esperar para lutar melhor do que agora, o que se espera): o primeiro bloco, até um dia à frente, que menos pesa contra ele; None se nenhum é melhor. O escuro pesa mais do
+    que qualquer céu (−8 no tiro, −4 no golpe: tabelas.TEMPO): a chuva que para quando a noite cai não é espera, é troca para pior"""
+    lid = estado.onde(E, pid); t = estado.agora(E); noite = lambda x: x % M.BLOCOS_DIA in M.ESCUROS
+    w = [(2 * noite(t + k) + _ruim(para_ele(E, pid, nome(E, lid, t + k, pid), (t + k) % M.BLOCOS_DIA)), k) for k in range(K.OLHA + 1)]; pesa, k = min(w)
+    return (k, 'clarear' if pesa == 1 else 'passar e clarear' if pesa == 0 and any(noite(t + x) for x in range(k)) else 'passar') if pesa < w[0][0] else None
+
+
 def linha(E, pid=None):
-    """a linha do que o céu de agora muda para ele, com o comando de esperar se o que ele traz é ruim ('' se não muda nada)"""
-    pid = pid or estado.eu(E); lid = estado.onde(E, pid); q = nome(E, lid, pid=pid)
-    if not q: return ''
-    L = para_ele(E, pid, q, E['relogio']['bloco'], fora=estado.fora(E, pid))
+    """a linha do que o céu muda para ele na luta: o de agora, com o comando de esperar se é contra ele e se há bloco melhor; com um bicho (ou um bando) à frente, o do encontro, que é o da luta.
+    '' se não muda nada"""
+    pid = pid or estado.eu(E); lid = estado.onde(E, pid); t = _bloco(E, pid); ag = estado.agora(E); q = nome(E, lid, t, pid); fora = estado.fora(E, pid)
+    L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=fora) if q else []
     if not L: return ''
-    m = muda(E, lid, pid=pid); ruim = L[0].startswith('−') or 'cansa' in L[0]
-    return 'Na luta a céu aberto, agora: ' + '; '.join(L) + '.' + (f" Esperar passar: `ato.py esperar {m[0]}`." if ruim and m and not estado.fora(E, pid) else '')
+    x = espera(E, pid) if _ruim(L) and not fora and not estado.luta_aberta(E) else None
+    return ('Na luta a céu aberto, agora' if t == ag else 'Na luta deste encontro') + (' (fora o escuro)' if t % M.BLOCOS_DIA in M.ESCUROS else '') + ': ' + '; '.join(L) + '.' + (f" Esperar {x[1]}: `ato.py esperar {x[0]}`." if x else '')
 
 
 def no_alto(E):
@@ -169,11 +195,11 @@ def no_alto(E):
 
 
 def no_encontro(E, pid):
-    """(caca._le_encontro, viagem.le) o céu do bloco em que o bicho (ou o bando) apareceu: é nele que a luta vai ser, como o escuro. '' se não há encontro, ou se o céu está limpo"""
-    t = _bloco(E, pid); q = nome(E, estado.onde(E, pid), t, pid)
-    if t == estado.agora(E) or q in ('', 'limpo'): return ''
+    """(caca._le_encontro, viagem.le) o céu do bloco em que o bicho (ou o bando) apareceu: é nele que a luta vai ser, como o escuro. '' se não há encontro, ou se era e é limpo"""
+    t = _bloco(E, pid); ag = estado.agora(E); lid = estado.onde(E, pid); q = nome(E, lid, t, pid)
+    if t == ag or not q: return ''
     L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=True)
-    return f" O céu da luta: {K.DIZ[q]}" + (f" ({'; '.join(L)})" if L else '') + '.'
+    return f" O céu da luta: {K.DIZ[q]}" + (f" ({'; '.join(L)})" if L else '') + '.' if L or q != 'limpo' or nome(E, lid, ag, pid) != 'limpo' else ''
 
 
 def so_mestre(E):
@@ -190,9 +216,10 @@ def _longe(C):
 
 
 def _bloco(E, pid):
-    """o bloco em que a luta é: o de agora; na caçada e na estrada, o bloco em que o bicho (ou o bando) apareceu, que o relógio já passou: a mesma conta do escuro delas"""
+    """o bloco em que a luta é: o de agora; na caçada e na estrada, o bloco em que o bicho (ou o bando) apareceu, que o relógio já passou (e segue sendo o dela até ela acabar): a mesma
+    conta do escuro delas"""
     s = ((E['gente'][pid].get('marca') or {}).get('caca') or estado.viagem(E, pid)) if pid else None
-    return estado.agora(E) - (1 if isinstance(s, dict) and s.get('fase') == 'encontro' else 0)
+    return estado.agora(E) - (1 if isinstance(s, dict) and s.get('fase') in ('encontro', 'luta') else 0)
 
 
 def na_luta(E, C, tempo):

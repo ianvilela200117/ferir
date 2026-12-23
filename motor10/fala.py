@@ -96,7 +96,6 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     if ga is not None and jeito == 'duro' and ameaca and H.num('ameaca_surda', 'mais', ga): habs.append(f"a Ameaça Surda +{H.num('ameaca_surda', 'mais', ga)}"); hv += H.num('ameaca_surda', 'mais', ga)
     if mais_hab: hv += mais_hab[0]; habs.append(mais_hab[1])
     for v_, t_ in __import__('magia_cena').fala(E, p, o): hv += v_; habs.append(t_)      # (a segunda leva) o sonho emprestado, o truque de limpar
-    for v_, t_ in __import__('improviso').na_fala(E, p, caminho, hv): hv += v_; habs.append(t_)      # (a equipe, céu) o improviso preparado, dentro do teto; o preço, não
     hv = min(H.FALA_HAB_TETO, hv)
     gp = _hab(p, 'palavra_firme')
     j_cd = H.FALA_JEITOS[jeito] if not (jeito == 'duro' and gp is not None) else H.num('palavra_firme', 'duro', gp)
@@ -112,6 +111,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     import unica_gente                                      # (a etapa 310, a parte 10) as únicas na fala
     un = 0
     for q_, v_ in unica_gente.fala(E, p, o, jeito, degrau, caminho, ameaca): habs.append(f"{q_} {_sinal(v_)}"); nv += v_; un += v_
+    for v_, t_ in __import__('improviso').na_fala(E, p, caminho, hv + nv - sum(v for _, v in novos)): nv += v_; habs.append(t_)      # (a equipe, céu) o improviso preparado, no teto de +8 com tudo o que já ajuda (as habilidades, a árvore, o povo, a única); o preço, não
     soma = base + mao + op + hv + pena + nv; precisa = cd - soma
     va = p['atributos'][atrib]; ch = lambda x: T.chance_teste(x, va)      # (o peso) com os dados do atributo de quem pede
     sobra = 0
