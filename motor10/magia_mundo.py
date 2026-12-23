@@ -42,6 +42,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py jornal N                           N blocos a serviço do santuário (o salário da mão de fé, até a jornada)
   python3 magia_mundo.py compra BEM N de=QUEM [preco=P]     compra de pessoa a pessoa o que alguém leva (o veneno de lâmina, que a loja não negocia: é crime)
   python3 magia_mundo.py santuario NIVEL|nada "como foi"    o Mestre registra o santuário do lugar (0 a 4)
+  python3 magia_mundo.py improviso COISA TAMANHO [PARA] "o que ele faz" [em=ID] [contra=ID]     a magia de improviso: mostra a chance, sem dado; `improviso rola` rola; sozinho, diz o que ele mexe (improviso.py)
 FEITICO: de todos: luz acender benzedura conservar remendar aquietar · arcano: seta prender escudo lança-de-fogo bola-de-fogo raio · fé: cura bênção amparo castigo guarda quebrar-maldição
          · verde: raízes espinho névoa afugentar seiva chamar · pacto: mau-olhado medo sangria ler nó praga
 """
@@ -914,6 +915,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     cmds = ('ver', 'estudar', 'voto', 'laco', 'pacto', 'prece', 'paga', 'divida', 'lancar', 'ler', 'praga', 'agua', 'benzer', 'tratar', 'jornal', 'santuario', 'compra', 'licao')
+    cmds += ('improviso',)                                  # (a equipe, céu) a magia de improviso
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 magia_mundo.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -942,6 +944,7 @@ def main(a=None):
     elif pos[0] == 'agua': out = agua(E, pid, num(1, 'agua 2'))
     elif pos[0] == 'benzer': out = benzer(E, pid, pos[1] if len(pos) > 1 else falta('diga a arma', 'benzer i0007'), paga_=op.get('paga'))
     elif pos[0] == 'tratar': out = tratar(E, pid, pos[1] if len(pos) > 1 else falta('diga quem tratar', 'tratar eu'), paga_=op.get('paga'), segundo=op.get('e'))
+    elif pos[0] == 'improviso': out = __import__('improviso').comando(E, pid, pos[1:], op)      # (a equipe, céu) a chance antes, o dado depois, uma frase
     elif pos[0] == 'compra':
         if len(pos) < 3 or not op.get('de'): falta('diga o bem, quantos e de quem', 'compra veneno:1 1 de=quiteria preco=40')
         out = compra(E, pid, pos[1], pos[2], op['de'], preco=op.get('preco'))

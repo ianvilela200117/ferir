@@ -136,7 +136,7 @@ def diz(E, r, mestre=False):
     else: partes += f"{r['bonus']:+d} de {r['atributo']}".replace('-', '−')
     if r['pena']: partes += f", −{-r['pena']} do corpo"
     if r['mais'] and not r.get('rotulo'): partes += f", {r['mais']:+d}".replace('-', '−')
-    if r.get('unica'): partes += f" (com {', '.join(f'{nm} {v:+d}' for nm, v in r['unica'])})"      # (a etapa 310, a parte 10) a passiva da classe, pelo nome
+    if r.get('unica'): partes += ' (com ' + ', '.join(f"{nm} {'−' if v < 0 else '+'}{abs(v)}" for nm, v in r['unica']) + ')'      # (a etapa 310, a parte 10) a passiva da classe, pelo nome
     d = r.get('dom') or 0; mostra = bool(d) and (mestre or bool(r.get('fez')))
     if mostra: partes += f", +{d} do dom" + ('' if r.get('fez') else ' (escondido: não decidiu)')
     fez = f" (sem o dom, {'saía pior' if r.get('fez') == 'faixa' else 'saía com menos efeitos' if r.get('fez') == 'efeitos' else 'saía com menos cheios' if r.get('fez') == 'cheio' else 'não passava'})" if d and r.get('fez') else ''
@@ -156,7 +156,9 @@ if __name__ == '__main__':
         v = op.get(k, pad)
         try: return int(v)
         except (TypeError, ValueError): sys.exit(f'"{k}=" pede um número inteiro (veio "{v}")')
+    imp = __import__('improviso').no_teste(E, op, 'oculto' in pos, pos[0])      # (a equipe, céu) o improviso preparado (e o retrochoque) entra em `mais`, uma vez
     r = rola(E, pos[0], pos[1], num('contra'), mais=num('mais', 0), quem=op.get('quem'), oculto='oculto' in pos)
+    __import__('improviso').usou(E, r['quem'], imp, r)      # (a equipe, céu) e some
     if E.get('_uso'):                                       # (a etapa dos atributos) o teste solto do Mestre: o treino dele vai num evento só dele
         import atributos; ef = atributos.dos_testes(E, E.pop('_uso'), [])
         if ef: estado.aplica(E, 'mestre', ef, onde=estado.onde(E, r['quem']), quem=[r['quem']], texto=f"o teste treina {pos[1]}: {pos[0]}")

@@ -120,6 +120,7 @@ def mesa(E):
     if not pid: return _mesa_criacao(E)                     # o mundo novo antes do personagem (etapa final): a criação
     vivo = E['gente'][pid]['estado'] == 'vivo'
     L = [f"# MESA · turno {t['n']} · {estado.quando(E)}"]
+    L[0] += __import__('ceu').no_alto(E)                    # (a equipe, céu) o céu do dia, a promessa dele e o que ele muda para o personagem
     if estado.luta_aberta(E): L += ['', f"**LUTA ABERTA.** {estado.luta_diz(E)[0].upper() + estado.luta_diz(E)[1:]}"]
     L += ['', '## Você'] + _voce(E)
     if vivo:

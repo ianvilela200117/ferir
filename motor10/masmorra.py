@@ -268,6 +268,7 @@ def _luz_de(E, pid, d):
 def _ve(E, pid, d, quem=None):
     """quem (ou o grupo) vê o que faz: há luz, ou ele vê no escuro (sem quem: todos veem no escuro)"""
     if _luz_de(E, pid, d): return True
+    if quem and __import__('improviso').ve(E, quem): return True      # (a equipe, céu) o improviso que tirou o escuro da frente dele
     if quem: return ve_no_escuro(E['gente'][quem])
     return all(ve_no_escuro(E['gente'][c]) for c in _grupo(E, pid, d))
 
@@ -944,6 +945,7 @@ def procurar(E, pid, quem=None):
     for x in list(segs):
         r = mh.testa(E, q, 'achar', cat=x['cat'], o_que=f"procurar {_em(E, sid)}", oculto=True, pedra=na_pedra(E, sid)); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or [])
         if r['passou'] and x.get('para') in E['lugares']: segs.remove(x); novas.append(x['para']); achou.append(f"uma passagem escondida ({x['para']})")
+    ef += __import__('improviso').procurou(E, q)            # (a equipe, céu) o improviso vale esta procura, haja ou não o que achar
     if arms != (l.get('armadilhas') or []): ef.append(['lugar', sid, 'armadilhas', 'poe', arms])
     if segs != (l.get('segredos') or []): ef.append(['lugar', sid, 'segredos', 'poe', segs])
     for o in novas:

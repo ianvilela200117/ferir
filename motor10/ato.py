@@ -404,7 +404,9 @@ def luta_nova(E, arq_cenario, arq_luta):
                      foco=peca(v.get('foco'), 'foco'), amuleto=peca(v.get('amuleto'), 'escudo'))      # o foco: ["cajado", "Raro"]; o amuleto: "Raro"
     tempo = list(C.get('tempo') or [])
     if E['relogio']['bloco'] in M.ESCUROS and not C.get('luz') and 'escuro' not in tempo: tempo.append('escuro')
+    import ceu; ceu_ = ceu.na_luta(E, C, tempo)             # (a equipe, céu) o céu do dia, a céu aberto: escolhe qual dos tempos do motor vale nesta luta
     S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
+    ceu.abre(S, ceu_)                                       # (a equipe, céu) o prazo da neblina e da lama, e a tradição de quem o céu é a favor
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
@@ -597,6 +599,7 @@ def ultima_linha(E, pid, prata=None):
     if estado.luta_aberta(E): return antes + f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
     diz = lambda x: f"PV {x['pv']}/{estado.pv_max(x)} · {corpo.diz(x)} · {mil(x['moedas'])} de prata"
     L = [f"{estado.quando(E)} · " + (f"{p['nome']} {estado.morte_diz(E, p)}" if p['estado'] != 'vivo' else diz(p))]
+    L[0] += __import__('ceu').curto(E, pid)                 # (a equipe, céu) o céu de agora e a promessa dele: quem esperou vê se abriu
     if eu and eu != pid and E['gente'][eu]['estado'] == 'vivo': L.append(f"{E['gente'][eu]['nome']}, que esperava: {diz(E['gente'][eu])}")
     return antes + '\n'.join(L)
 

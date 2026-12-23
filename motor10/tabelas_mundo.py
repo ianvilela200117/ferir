@@ -160,6 +160,7 @@ def encantos_max(cat): return 2 if cat >= 4 else 1      # encantos numa peça: u
 ENCANTO_VOLTA = 1           # o encanto solto volta a carregar tantos blocos depois, fora da luta
 VENENO_DURA = BLOCOS_DIA    # a dose de veneno passada na lâmina seca em tantos blocos (um dia)
 BENTA_DURA = 7 * BLOCOS_DIA     # a arma benta pelo clérigo vale tantos blocos (7 dias)
+MODULOS += ['ceu', 'improviso']      # (a equipe, céu) o céu do dia e a magia de improviso
 ESTADOS = ['vivo', 'morto']
 
 # ---------- a etapa 4b no estado (as masmorras e o mundo de fantasia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------

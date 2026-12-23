@@ -123,6 +123,7 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
     import estado, corpo, talento
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
+    mais += sum(v for _, v in __import__('improviso').no_ladino(E, pid, teste))      # (a equipe, céu) o improviso preparado: na chance, o mesmo do dado
     return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + dm + _a_mais(E, p, teste, mais, pedra)
 
 
@@ -153,10 +154,12 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=): a conta é de quem chama')
         contra, ferr = c
     atr, soma_mao = TM.TESTES[teste]
+    imp = __import__('improviso').no_ladino(E, pid, teste, o_que); mais += sum(v for _, v in imp)      # (a equipe, céu) o improviso preparado entra no dado, uma vez
     vis = _a_mais(E, p, teste, mais, pedra)                # a mesma conta da chance que a mesa mostrou (_soma): o nó da árvore entra no dado
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
     if p.get('classe'): r['unica'] = __import__('unica_gente').manha_diz(E, p, teste)      # (a etapa 310, a parte 10) o nome do que somou
     if not r['passou'] and p.get('classe'): r = __import__('unica_gente').falhou(E, pid, teste, r)      # (a etapa 310, a parte 10) o teste do ladino que falhou
+    __import__('improviso').usou(E, pid, imp, r, teste)     # (a equipe, céu) e some
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
     return __import__('catalogo').pisou(E, r)      # (a equipe, catálogo) o Passo Manso: o nome na conta, e a marca

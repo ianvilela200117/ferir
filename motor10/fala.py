@@ -94,6 +94,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     if ga is not None and jeito == 'duro' and ameaca and H.num('ameaca_surda', 'mais', ga): habs.append(f"a Ameaça Surda +{H.num('ameaca_surda', 'mais', ga)}"); hv += H.num('ameaca_surda', 'mais', ga)
     if mais_hab: hv += mais_hab[0]; habs.append(mais_hab[1])
     for v_, t_ in __import__('magia_cena').fala(E, p, o): hv += v_; habs.append(t_)      # (a segunda leva) o sonho emprestado, o truque de limpar
+    for v_, t_ in __import__('improviso').na_fala(E, p, caminho, hv): hv += v_; habs.append(t_)      # (a equipe, céu) o improviso preparado, dentro do teto; o preço, não
     hv = min(H.FALA_HAB_TETO, hv)
     gp = _hab(p, 'palavra_firme')
     j_cd = H.FALA_JEITOS[jeito] if not (jeito == 'duro' and gp is not None) else H.num('palavra_firme', 'duro', gp)
@@ -273,6 +274,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     if en: ef += ensino.caiu(E, pid, ouvinte, en, 'bem' if fx == 'preco' and penhor else fx, diz)      # (a equipe, MAGIA) de graça, ou o "não" de uma semana; com o Penhor, a promessa é o preço, e a lição fica combinada
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
+    ef += __import__('improviso').falou(E, pid, c)          # (a equipe, céu) o improviso que entrou na conta some
     un = unica_gente.falou(E, pid, ouvinte, dict(c, margem=margem), fx, ef)
     if un: diz.append(un)
     estado.aplica(E, tipo, ef, onde=lid, quem=[pid, ouvinte], texto=f"{p['nome']} pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {jeito}): {['não ganha', 'ganha'][ganhou]}" + (' com um preço' if fx == 'preco' else ''))
