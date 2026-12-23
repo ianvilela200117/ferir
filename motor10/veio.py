@@ -379,7 +379,8 @@ def NOME(v): return V.NOME[v]
 def diz_veio(v, o):
     """o que o veio v dá e cobra NESTA habilidade, numa frase: o exposto só na que o tem (o Convite paga com a guarda), o cansaço só na que se usa fora da luta"""
     if v != 'fundo': return V.DIZ[v]
-    ls = _lados(o); return V.DIZ[v] + ', e ' + ' e '.join(x for x in ('luta' in ls and ('o deixa exposto na luta' if expoe(o['chave']) else 'abre a guarda em dobro, em vez de o deixar exposto'), 'numeros' in ls and 'o deixa mais cansado' + (' fora dela' if 'luta' in ls else '')) if x)
+    ls = [q for q in _lados(o) if any(serve(o, g, v, q) for g in range(3))]; luta_ = 'luta' in ls and ('o deixa exposto na luta' if expoe(o['chave']) else 'abre a guarda em dobro na luta, em vez de o deixar exposto'); fora = 'numeros' in ls and ('mais cansado fora dela' if luta_ and expoe(o['chave']) else 'o deixa mais cansado' + (' fora dela' if luta_ else ''))
+    return V.DIZ[v] + ', e ' + ' e '.join(x for x in (luta_, fora) if x)
 
 
 def _prep(q, nome):

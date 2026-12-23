@@ -730,6 +730,8 @@ def ve13(n):
     R['o Convite LARGO e a Palavra na Boca LARGA: a vez a mais abre a guarda em dobro'] = all(veio.numeros(U.hab(k), g, 'largo', 'luta', True)['defesa'] == 2 * veio._base(U.hab(k), g, 'luta')['defesa'] for k in V.GUARDA_ABERTA for g in range(3) if veio.serve(U.hab(k), g, 'largo', 'luta'))
     t = '\n'.join(veio.mostra(conv, 0, 'fundo')); R['o texto do Convite FUNDO não diz que ele fica exposto (paga com a guarda)'] = 'exposto na luta' not in t and V.GUARDA_DOBRA_DIZ in t
     t = '\n'.join(veio.mostra(U.hab('quebra_dedo'), 0, 'fundo')); R['e o de quem fica exposto o diz'] = 'o deixa exposto na luta' in t
+    mal = [f'{o["nome"]} {q}' for o in (U.HABS[k] for k in USAVEIS if '+' not in k) for q, w in (('luta', 'exposto na luta'), ('numeros', 'mais cansado')) if (w in veio.diz_veio('fundo', o)) != (q in veio._lados(o) and any(veio.serve(o, g, 'fundo', q) for g in range(3)) and not (q == 'luta' and not veio.expoe(o['chave'])))]
+    R[f'a frase do FUNDO só cobra o que esta habilidade cobra (o exposto na luta, o cansaço fora dela) ({mal[:3]})'] = not mal
     R['o Rebite gasta a armadura, e o Racha-Tábua, o escudo: a linha não diz "a arma do alvo"'] = not any('a arma do alvo perde' in veio.lado_diz(U.hab(k), 0, 'fundo', 'luta') for k in ('ultima_martelada', 'porta_abaixo')) and 'a arma do alvo perde' in veio.lado_diz(U.hab('vendido_quente'), 0, 'fundo', 'luta')
     with rascunho():
         E, eu = PO.mundo('quebra_dedo', 0) if PO.classe_de('quebra_dedo') else (PU.quieto(__import__('vila_teste').cria), None)
