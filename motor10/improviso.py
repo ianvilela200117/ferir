@@ -161,6 +161,9 @@ def _pedido(E, pid, pos, op):
         if tam == 'miúdo': sys.exit(f"o miúdo é só de quem o faz (o que cabe na mão): em outra pessoa, do médio para cima")
         if para in K.CAMPOS or para == 'fato' or para in K.ESTORVOS: sys.exit(f'`em=` é para o teste de outra pessoa: a verdade, o estorvo e a luta são da cena')
         em = MM._junto(E, pid, em)
+    if para == 'fuga':                                      # a fuga do grupo é um dado só, o de quem comanda a saída: em quem vai junto o ganho não entraria em dado nenhum
+        import caca; manda = caca.vai_com(E['gente'][em]) or estado.viajante(E, em) or em
+        if manda != em: sys.exit(f"quem rola a fuga do grupo é {E['gente'][manda]['nome']}, que comanda a saída ({'sem `em=`' if manda == pid else f'`em={manda}`'}): em {E['gente'][em]['nome']} o ganho não entraria em dado nenhum")
     if para in K.TESTES and not _vale_ai(E, em, para, N['soma']): sys.exit(f"{E['gente'][em]['nome']} já leva {_mais(_ja(E, E['gente'][em], para))} {K.TESTE_DIZ[para]}, e o teto do que se soma num teste é +{K.TETO}: o improviso não daria nada")
     alvo = op.get('contra'); contra = contra_de(cs, c, tam)
     if alvo:

@@ -80,7 +80,7 @@ a mão não contam). A conta já diz o número certo ("+3, e não +6: ele já le
 Não treina atributo nem tradição. Não se faz com a luta aberta.
 
 NN.9 **Onde o ganho entra,** e em mais lugar nenhum: no `teste.py` (no teste de preço, de obra, de cura ou de estudo, não: ele fica de pé, e o comando o diz); no pedido da `fala.py` (no preço, não); na
-fuga da estrada e do bicho; em andar escondido, escutar à porta, procurar (vale a procura inteira da sala; o rastro da caçada e a coleta, não: dão matéria), abrir com a gazua, desarmar e arrombar; e na
+fuga da estrada e do bicho (o dado é um só, o de quem comanda a saída: em quem vai junto, o comando recusa); em andar escondido, escutar à porta, procurar (vale a procura inteira da sala; o rastro da caçada e a coleta, não: dão matéria), abrir com a gazua, desarmar e arrombar; e na
 abertura da próxima luta. O estorvo do escuro deixa procurar, abrir e desarmar sem luz na masmorra; o frio, a fumaça e o barulho são do Mestre:
 ele não cobra pena nem teste por isso. **O comando recusa antes do dado,** e nada se gasta: prata, matéria, peça, comida, cura, preço, obra, estudo e cópia; e o que não mudaria a luta: o tempo bom no céu limpo, a neblina na neblina, a luz de dia (com um bicho à
 frente, conta o bloco em que ele apareceu).
