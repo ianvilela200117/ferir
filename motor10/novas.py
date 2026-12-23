@@ -92,7 +92,9 @@ def na_ordem(S, f, a, al, o):
     """a linha das ORDENS DE AGORA (agora._artes): o preço de quem não cobra fôlego nem Mana sai inteiro, sem "dá para"; e a que pede um estado diz qual deles o alvo tem"""
     if a.get('cada'): o['preco'] = f"{a['preco']}, uma vez em cada inimigo"
     elif a['resta'] is None: o['preco'] = a['preco']
-    if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)): o['faz'] = f"{al['nome']} está {q}: {o['faz']}" if 'errou' not in q and 'agressor' not in q else f"{al['nome']}, {q}: {o['faz']}"
+    if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)):
+        diz = o['faz'].split(' em quem ')[0].removesuffix(' só').rstrip(',:;')      # (dito o estado do alvo, o "só em quem..." da frase não diz mais nada)
+        o['faz'] = f"{al['nome']}{',' if 'que ' in q else ' está'} {q}: {diz}"
 
 
 def cobra(S, f, k):
