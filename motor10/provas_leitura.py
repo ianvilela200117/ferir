@@ -385,7 +385,7 @@ def le10(n):
         if luta.por_nome(Y, 'Prova')['estado'] == 'saiu': R['e é isso que acontece'] = [luta.por_nome(Y, x)['estado'] for x in ('Prova', 'Ana', 'Bia', 'Caio')] == ['saiu', 'saiu', 'pe', 'caido'] and not Y['fim']; break
     # quem não pode correr
     def cena(**k): S = _colados(abre([heroi(**k)], CONTRA['um guarda'](), 'perto')); return S, luta.por_nome(S, 'Prova')
-    S, f = cena(); f['preso'] = 2; R['preso no lugar'] = 'preso no lugar' in (recusa(luta.ordem, S, 'Prova: fugir') or '') and not leitura._fugas(S, f)
+    S, f = cena(); f['preso'] = 2; R['preso no lugar'] = 'algo prende Prova no lugar' in (recusa(luta.ordem, S, 'Prova: fugir') or '') and not leitura._fugas(S, f)
     S = abre([heroi()], CONTRA['um guarda'](), 'perto', surpresa='A'); R['pego de surpresa'] = 'surpresa' in (recusa(luta.ordem, S, 'Prova: fugir') or '')
     S = abre([heroi()], CONTRA['um guarda'](), 'perto', lugar=dict(largura=2, sem_saida='A')); R['sem saída atrás'] = 'não há por onde' in (recusa(luta.ordem, S, 'Prova: fugir') or '')
     S, f = cena(); f['dons'] = dict(jura='corpo_pedra'); x = recusa(luta.ordem, S, 'Prova: fugir') or ''; R['quem jurou não recuar: a luta pergunta antes'] = 'quebra' in x and 'Nada rolou' in x and '`Prova: fugir quebra`' in x; R['e a tela não oferece'] = not any(o['pode'] for o in leitura.sempre(S, f) if o['k'] == 'fugir'); luta.corre(S, interativo=True); luta.ordem(S, 'Prova: fugir quebra'); luta.corre(S, interativo=True); R['com o "quebra", corre, e a jura quebra'] = f.get('jura_quebrou') == 'fugir'
