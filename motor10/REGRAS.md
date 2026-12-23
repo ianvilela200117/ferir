@@ -4025,20 +4025,20 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 **Quem já tinha nascido** antes de haver veio não tem a marca: tudo dele sai como sempre, letra por letra, dado por dado.
 **A luta que ninguém vê** (24.2) não conta o veio: pesa a única pela medida de todo mundo.
 
-**A medida** (100 duelos por casa; 300 nas 177 que ficaram na beira da faixa e 900 em 26, na cena que serve a cada única, contra a mesma pessoa sem ela; pontos de vitória; `dados/medida_veio.json`). Todas as únicas de luta que têm número, nos três veios, 720 casas, cada uma dentro da faixa da raridade (33.15) com a folga do dado:
+**A medida** (100 duelos por casa; 300 nas 156 que ficaram na beira da faixa, 400 em 4 e 900 em 23, na cena que serve a cada única, contra a mesma pessoa sem ela; pontos de vitória; `dados/medida_veio.json`). Todas as únicas de luta que têm número, nos três veios, 720 casas, cada uma dentro da faixa da raridade (33.15) com a folga do dado:
 
 | Raridade | quantas | a faixa: a entrada, o teto da Plena | como todo mundo | FUNDO | LARGO | LEVE |
 | --- | --- | --- | --- | --- | --- | --- |
-| Comum | 14 | 1 a 5, até 10 | +2,4 e +4,4 | +2,2 e +5,0 | +3,4 e +5,3 | +2,7 e +7,8 |
-| Incomum | 11 | 3 a 7, até 12 | +3,7 e +6,0 | +1,7 e +4,9 | +2,6 e +5,9 | +3,8 e +5,5 |
-| Rara | 66 | 5 a 10, até 20 | +5,9 e +9,7 | +4,0 e +9,2 | +5,3 e +10,5 | +4,1 e +8,9 |
-| Épica | 17 | 10 a 20, até 26 | +9,8 e +14,2 | +9,8 e +11,1 | +10,6 e +13,5 | +7,2 e +13,2 |
-| Única | 8 | 10 a 20, até 30 | +9,6 e +15,2 | +8,9 e +13,0 | +11,0 e +16,4 | +5,2 e +11,4 |
-| Lendária | 15 | 15 a 25, até 40 | +14,0 e +17,3 | +15,2 e +18,1 | +14,5 e +19,1 | +9,7 e +19,0 |
-| Primordial | 1 | 15 a 40, até 40 | +14,8 e +15,8 | +7,2 e +16,2 | +7,2 e +12,2 | +3,2 e +8,2 |
-| **todas** | 132 | | +7,1 e +10,7 | +6,0 e +10,0 | +6,5 e +11,0 | +4,9 e +10,2 |
+| Comum | 14 | 1 a 5, até 10 | +2,9 e +6,2 | +4,0 e +6,8 | +3,4 e +6,6 | +3,8 e +8,2 |
+| Incomum | 11 | 3 a 7, até 12 | +3,7 e +6,3 | +1,7 e +5,0 | +2,6 e +6,1 | +3,8 e +5,8 |
+| Rara | 66 | 5 a 10, até 20 | +5,9 e +10,8 | +4,1 e +9,6 | +5,3 e +11,0 | +4,1 e +9,5 |
+| Épica | 17 | 10 a 20, até 26 | +9,8 e +14,4 | +9,8 e +12,3 | +10,6 e +13,7 | +7,2 e +13,2 |
+| Única | 8 | 10 a 20, até 30 | +9,6 e +15,6 | +8,9 e +13,0 | +11,0 e +16,4 | +5,2 e +11,4 |
+| Lendária | 15 | 15 a 25, até 40 | +14,0 e +18,3 | +15,2 e +18,9 | +14,5 e +18,5 | +9,7 e +20,5 |
+| Primordial | 1 | 15 a 40, até 40 | +14,8 e +25,0 | +7,2 e +15,2 | +7,2 e +25,2 | +3,2 e +8,2 |
+| **todas** | 132 | | +7,1 e +11,6 | +6,2 e +10,6 | +6,5 e +11,5 | +5,0 e +10,7 |
 
-O que passava da faixa perdeu o que passou, e está escrito nas tabelas: na luta, o FUNDO da Haste Fincada, do Tiro de Aviso, do Fel no Vento e do Cuspir Brasa é só o degrau de cima, o do Tombar o Tronco e o do Por Cima de Mim crescem menos do que o quarto e a metade dos outros, e o da Guarda do Caído não vai mais longe do que o degrau de cima; a vez a mais do LARGO da Mão do Dono, do Salto da Vara e do Tombar o Tronco vale um degrau menos, e a do Onde a Seta Cai vem sem a segunda flecha; o LEVE do Refrão e do Virote Guardado (um feitiço e um tiro de graça) e o do Frasco de Centelha (a Mana voltaria maior do que entrou) não se oferecem. Fora dela, o FUNDO não melhora na Plena o que faria prata demais (a Gota Forte, o Vendido Ainda Quente, que na Firmada também não adianta a próxima encomendada), o que furaria a escada da obra (a Obra Prometida, o Ferro com Sede) nem o que passaria do teto do mato (ou ficaria encostado nele), de 8 de matéria por dia por cima de quem não a tem (o Dízimo do Mato, o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Semente Guardada e o Sumo do Dia, medidos numa estação de 91 dias). Uma foi ao contrário: a Ponta e o Conto, na Recebida, cresce mais do que as outras, porque dois golpes de 4 de fôlego comiam o que ela dá e a funda ficava abaixo da de todo mundo.
+O que passava da faixa perdeu o que passou, e está escrito nas tabelas: na luta, o FUNDO da Haste Fincada, do Tiro de Aviso, do Fel no Vento e do Cuspir Brasa é só o degrau de cima, o do Tombar o Tronco e o do Por Cima de Mim crescem menos do que o quarto e a metade dos outros, e o da Guarda do Caído não vai mais longe do que o degrau de cima; a vez a mais do LARGO da Mão do Dono, do Salto da Vara e do Tombar o Tronco vale um degrau menos, e a do Onde a Seta Cai vem sem a segunda flecha; o LEVE do Refrão e do Virote Guardado (um feitiço e um tiro de graça) e o do Frasco de Centelha (a Mana voltaria maior do que entrou) não se oferecem. Fora dela, o FUNDO não melhora na Plena o que faria prata demais (a Gota Forte, o Vendido Ainda Quente, que na Firmada também não adianta a próxima encomendada), o que furaria a escada da obra (a Obra Prometida, o Ferro com Sede) nem o que passaria do teto do mato (ou ficaria encostado nele), de 8 de matéria por dia por cima de quem não a tem (o Dízimo do Mato, o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Semente Guardada e o Sumo do Dia, medidos numa estação de 91 dias). Uma foi ao contrário: a Ponta e o Conto, na Recebida, cresce mais do que as outras, porque dois golpes de 4 de fôlego comiam o que ela dá e a funda ficava abaixo da de todo mundo. E em duas a de todo mundo, medida com os mesmos dados, já encosta no teto, e o veio soma pouco a ela: o Passo do Raio funda, na Recebida (+17,1; a de todo mundo, +15,1), e a Mão na Goela larga, na Plena (+24,8; a de todo mundo, +23,9).
 
 **O banco** (`python3 provas_veio.py [N] [ve1 ve2 ...]`): VE1 as tabelas · VE2 a conta dos três veios em toda habilidade · VE3 quem não tem veio não sente nada · VE4 a sexta pergunta · VE5 a troca · VE6 o texto diz o número que vale · VE7 na luta paga-se o que se diz · VE8 as ordens de fora da luta, em cada veio · VE9 as faixas · VE10 o save que já nasceu não sente nada · VE11 do nascimento à luta e de volta ao mundo · VE12 a bolsa, a escada da obra e a estação no mato. **Mudou número de única, de cena ou de veio, a medida se guarda de novo:** `python3 provas_veio.py guarda 100 fora`, e depois `guarda 300 fora` (a VE9 diz quais ficaram velhas).
 
