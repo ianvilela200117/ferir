@@ -19,6 +19,7 @@ EV15 A FAIXA DA TRANÇA (HB21; N lutas cada, no Perito): a pequena até +14, a q
 EV16 OS TEXTOS: sem travessão, sem buraco, uma linha de mesa no máximo, e só quando há o que fazer.
 EV17 PELA LINHA DE COMANDO: tudo de novo como o Mestre o toca, um processo por comando: a luta, a pergunta, a resposta, o `cumpre`, a MESA, o nome dele, o treino, a luta com ela.
 EV18 AS QUE NÃO SÃO DE LUTA (a Ameaça Surda, o Penhor, a Paciência, o Benzimento, o Risco do Talho): o número prometido muda onde ele é lido. Só com o catálogo novo; sem ele, elas não perguntam nada.
+EV19 A MESA DIZ O NÚMERO DELE: o preço da poupada é o que a luta cobra; o grau que sobe sai com o nome inteiro e com os números que a técnica tem na mão dele.
 Uso: python3 provas_evolui.py [N] [so=EV15] [todos]      (N: as lutas de cada linha das EV14 e EV15; sem ele, 200 · todos: a EV15 mede todos os pares, e não a amostra)
 """
 import contextlib, copy, io, json, math, re, sys
@@ -588,9 +589,28 @@ def ev18():
     return _fim('EV18 AS QUE NÃO SÃO DE LUTA', R)
 
 
+def ev19():
+    """o número que a mesa diz é o que ele tem: o preço da poupada é o que a luta cobra, e a linha do grau que sobe traz o nome inteiro e os números com o jeito dentro"""
+    R = {}; tc = getattr(H, 'TC', None); ks = todas() + [k for k in V.VIDA if EV.par(k)]; E, pid = mundo(True); p = E['gente'][pid]; mudou = 0
+    for k in ks:
+        for j in EV.par(k):
+            p = E['gente'][pid]; p['habilidades'] = {k: reg(2, pendor=j, marcas=999)}; p['maestria'].update({x: 8 for x in [HB.caminho_hab(p, k), *(H.HABILIDADES[k]['armas'] or ())]}); g0 = H.HABILIDADES[k]['g']; m = ' '.join(HB.voce(E))
+            if j == 'poupado' and k in H.ARTES:
+                S = luta.nova([dict(estado.lutador(E, pid), controla=True, mana=9)], [estado.lutador(E, next(q for q, x in E['gente'].items() if x.get('estado') == 'vivo' and q != pid))], inicio='perto', quieto=True); f = next(x for x in S['L'] if x.get('id') == pid); paga = HB._arte_custo(S, f, k, HB._arte_arma(S, f, k))[1]
+                R[f'{k}: a mesa cobra o que a luta cobra ({paga} de Mana)'] = paga == H.ARTES[k]['mana'] - 1 and f'{paga} de Mana' in m and f"{H.ARTES[k]['mana']} de Mana" not in m; o = dict(k=k, nome=HB.nome(k), faz='um golpe'); EV.nas_ordens(S, f, [o]); R[f'{k}: nas ordens, o nome inteiro, e o preço sem conta por fazer'] = o['nome'] == EV.inteiro(k, j) and 'a menos' not in o['faz']
+            L = quieto(HB.sobe, E, pid, k); t = L[0] if L else ''; quer = f"★ {HB.Nome(k).upper()}, {EV.flex(k, j).upper()}, SOBE: {HB.grau_diz(2)} → {HB.grau_diz(3)}"
+            if tc: d = tc.diz(dict(H.HABILIDADES[k], g=EV.g_dele(k, j)), k, 2, 3); mudou += d != tc.diz(H.HABILIDADES[k], k, 2, 3); quer += f' ({d})' if d else ''
+            R[f'{k} {j}: a subida' + ('' if t == quer else f' ("{t[:120]}")')] = t == quer and H.HABILIDADES[k]['g'] is g0 and (k not in H.ARTES or H.ARTES[k]['g'] is g0)
+    if tc:                                                  # os números, ditos à mão
+        for k, j, x in (('corte_brasa', 'fundo', '52% do dano por 3 → 60%'), ('pele_ferro', 'fundo', 'Defesa +6 → +7'), ('ameaca_surda', 'seco', '+3 → +4'), ('paciencia', 'leve', '2 → 3'), ('benzimento', 'largo', '5 → 6'), ('risco_talho', 'agudo', '+4 → +5')):
+            E['gente'][pid]['habilidades'] = {k: reg(2, pendor=j, marcas=999)}; t = quieto(HB.sobe, E, pid, k)[0]; R[f'{k} {j}: {x}' + ('' if x in t else f' ("{t[:140]}")')] = x in t
+        R['e o jeito muda o que ela diz'] = mudou >= 10
+    return _fim('EV19 A MESA DIZ O NÚMERO DELE', R)
+
+
 def provas(n=200, so=None, todos=False):
     out = []
-    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16), ('EV17', ev17), ('EV18', ev18)):
+    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16), ('EV17', ev17), ('EV18', ev18), ('EV19', ev19)):
         if so and nome not in so: continue
         try: out.append(f())
         except SystemExit as e: out.append((nome, f'QUEBROU: {e}', False))

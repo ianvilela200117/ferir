@@ -1,6 +1,6 @@
 # A regra da TÉCNICA QUE É SÓ DELE (a equipe do Dia 310, a frente EVOLUI): o texto para o livro
 
-O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`, seção 10. Os números: `tabelas_evolui.py`. O código: `evolui.py`. As provas: `provas_evolui.py` (EV1 a EV18). O pedido do jogador: "cada classe também deve ter habilidades especiais, habilidades únicas"; "habilidades são muito importantes, principalmente no RPG". Aqui a técnica deixa de ser a mesma para todo mundo: ela ganha um jeito que ele escolhe, e duas podem virar uma que ninguém mais tem, com o nome que ele puser.
+O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`, seção 10. Os números: `tabelas_evolui.py`. O código: `evolui.py`. As provas: `provas_evolui.py` (EV1 a EV19). O pedido do jogador: "cada classe também deve ter habilidades especiais, habilidades únicas"; "habilidades são muito importantes, principalmente no RPG". Aqui a técnica deixa de ser a mesma para todo mundo: ela ganha um jeito que ele escolhe, e duas podem virar uma que ninguém mais tem, com o nome que ele puser.
 
 # (a) O capítulo do `REGRAS.md` (depois do 29.11; o número é o que o Mestre der, aqui 29.12)
 
@@ -10,13 +10,13 @@ O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`, seção 10. Os números: `tab
 
 > 4. O Corte de Brasa quer um jeito, e é para a vida toda: a) FUNDO: o fogo que ele deixa vale metade a mais · b) SEGUIDO: se fere, devolve 1 de fôlego (uma vez por turno)
 
-O jogador responde `4b`; o Mestre anota (`turno.py responde "4b"`) e cumpre (`evolui.py cumpre`). O turno não fecha com a escolha respondida e por cumprir. Daí em diante ela sai com o nome inteiro na MESA, nas ORDENS DE AGORA e no registro da luta: "o Corte de Brasa, seguido". A ordem é a de sempre (`fazer corte de brasa em Rui`), e o nome inteiro também é entendido.
+O jogador responde `4b`; o Mestre anota (`turno.py responde "4b"`) e cumpre (`evolui.py cumpre`). O turno não fecha com a escolha respondida e por cumprir. Daí em diante ela sai com o nome inteiro na MESA, nas ORDENS DE AGORA e no registro da luta: "o Corte de Brasa, seguido". A ordem é a de sempre (`fazer corte de brasa em Rui`), e o nome inteiro também é entendido. Os números que a mesa diz são os dele: o preço da poupada já vem com 1 de Mana a menos, e quando o grau sobe a linha traz os números com o jeito dentro ("★ O CORTE DE BRASA, FUNDO, SOBE: Adepto → Perito").
 
 O par sai do que a técnica faz (da linha dela na tabela), e não de uma lista de nomes: a técnica nova já chega com o par dela.
 
 | A técnica que... | a | b |
 |---|---|---|
-| deixa fogo, sangue, carga nas pernas ou na cabeça, ou estorva o golpe do outro (o Corte de Brasa, o Gancho, a Flecha de Brasa, o Corte Fundo, a Rasteira) | **FUNDO**: isso vale metade a mais (30% de fogo viram 45%; 11 de carga viram 17) | **SEGUIDO**: se fere, devolve 1 de fôlego, uma vez por turno |
+| deixa fogo, sangue, carga nas pernas ou na cabeça, ou estorva o golpe do outro (o Corte de Brasa, o Gancho, a Flecha de Brasa, o Corte Fundo, a Rasteira) | **FUNDO**: isso vale metade a mais (no Perito, 40% de fogo viram 60%; 11 de carga viram 17) | **SEGUIDO**: se fere, devolve 1 de fôlego, uma vez por turno |
 | é golpe seco, ou bate e se afasta (o Passo Fantasma, a Estocada Longa, o Empurrão, o Giro do Malho, o Tiro Firme, o Tranco, a Varrida, a Guarda de Ponta) | **SEGUIDO** | **FECHADO**: depois dela, +2 na Defesa até o próximo turno (com a Pele de Ferro ou a guarda vale a maior; o teto de +8 é o mesmo) |
 | paga Mana (as Artes grandes) | **CHEIO**: +2 no acerto e 15% a mais de dano (a que não tem dado de dano, só o acerto) | **POUPADO**: custa 1 de Mana a menos (nunca abaixo de 1; a que já custa 1 ganha o SEGUIDO ou o FECHADO no lugar) |
 
@@ -87,5 +87,5 @@ As que não são de luta (a de fala, a de casa e a de oficina que se mandam faze
 
 # (c) Para o `MUDANCAS.md`
 
-- **A técnica que é só dele** (`evolui.py`, `tabelas_evolui.py`, `provas_evolui.py` EV1 a EV18; REGRAS 29.12): no Adepto a técnica que se manda fazer pergunta que jeito ela ganha, a ou b, para a vida toda; duas que ganham três lutas duras juntas viram uma, com o nome do jogador, e sobra uma vaga. A gente do mundo com nome tem o jeito dela pela semente.
+- **A técnica que é só dele** (`evolui.py`, `tabelas_evolui.py`, `provas_evolui.py` EV1 a EV19; REGRAS 29.12): no Adepto a técnica que se manda fazer pergunta que jeito ela ganha, a ou b, para a vida toda; duas que ganham três lutas duras juntas viram uma, com o nome do jogador, e sobra uma vaga. A gente do mundo com nome tem o jeito dela pela semente.
 - **Mexidos, uma linha em cada ponto:** `habilidade.py`, `fala.py`, `estado.py`, `arvore.py`, `classe.py`, `pessoas.py`, `agora.py`, `turno.py`, `tabelas_mundo.py`, `etapa310.py`. Quem não tem jeito nem trança luta a mesma luta, dado por dado (EV2). Entrada: o marco `entrada/evolui`.

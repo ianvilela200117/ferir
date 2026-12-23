@@ -149,6 +149,27 @@ def _g_fundo(k):
     return x[1]
 
 
+def g_dele(k, j):
+    """a tabela de números da técnica k como ela é na mão de quem lhe deu o jeito j (os outros números são os de sempre): é por ela que a mesa diz o que o grau novo mudou"""
+    g = _g_fundo(k) if j == 'fundo' and k != 'estanca' else (H.ARTES.get(k) or H.HABILIDADES[k])['g']; mexe = dict(V.VIDA.get(k, {}).get(j, {}), **{c: x for (q, y, c), x in V.NUMERO.items() if (q, y) == (k, j)})
+    if j == 'cheio' and k in H.ARTES: mexe['acerto'] = ('+', V.CHEIO[0])
+    if j == 'fundo' and k == 'estanca': mexe['cura'] = ('x', V.ESTANCA_FUNDO)
+    um = lambda v, x: v + x[1] if x[0] == '+' else max(1, v - x[1]) if x[0] == '-' else math.ceil(v * x[1]) if isinstance(v, int) else v * x[1]
+    return {c: tuple(um(v, mexe[c]) for v in vs) if c in mexe else vs for c, vs in g.items()}
+
+
+@contextlib.contextmanager
+def _na_mao_de(p):
+    """as técnicas com jeito com os números que elas têm na mão desta pessoa, só enquanto a mesa diz o grau que subiu; devolve {técnica: jeito}"""
+    js = {k: r['pendor'] for k, r in (p.get('habilidades') or {}).items() if isinstance(r, dict) and r.get('pendor') and r['pendor'] in par(k)}; era = [(h, h['g']) for k in js for h in (H.HABILIDADES[k], H.ARTES.get(k)) if h]
+    for k, novo in [(k, g_dele(k, j)) for k, j in js.items()]:
+        for h in (H.HABILIDADES[k], H.ARTES.get(k)):
+            if h: h['g'] = novo
+    try: yield js
+    finally:
+        for h, g in era: h['g'] = g
+
+
 def _devolve(S, f, k):
     """SEGUIDO: o fôlego volta (uma vez por turno dele, por técnica)"""
     if f['estado'] != 'pe' or f.get('pd_seg') == [f['turnos_n'], k]: return
@@ -292,10 +313,21 @@ def _linha_hab(f0, E, p, pid, k, reg, fl=None):
     t = f0(E, p, pid, k, reg, fl); j = reg.get('pendor') if isinstance(reg, dict) else None
     if (H.ARTES.get(k) or {}).get('tranca') and any(x['chave'] == k for x in p.get('trancas') or []): t = f"TÉCNICA {'SUA' if p.get('jogador') else 'SÓ DESTA PESSOA'}: " + t
     if j in par(k): t = t.replace(f"**{_HB().Nome(k)}**", f"**{_HB().Nome(k)}, {flex(k, j)}**", 1)
+    if j == 'poupado': t = re.sub(r'(\d+) de Mana', lambda m: f"{max(1, int(m.group(1)) - V.POUPADO)} de Mana", t, count=1)      # (o preço que a mesa diz é o que ele paga)
     return t
 
 
-def _sobe(f0, E, pid, k=None): return f0(E, pid, k) + no_caderno(E, pid) + _pega_o_jeito(E, pid)
+def _sobe(f0, E, pid, k=None):
+    """o grau que sobe: com o nome inteiro, e com os números que a técnica tem na mão dele (o catálogo novo diz o que o grau mudou); depois, as perguntas que o Adepto abriu"""
+    HB = _HB(); L = []
+    with _na_mao_de(E['gente'].get(pid) or {}) as js:
+        for x in f0(E, pid, k):
+            for q, j in js.items():
+                n, m = HB.Nome(q), flex(q, j)
+                if x.startswith(f'★ {n.upper()} SOBE'): x = x.replace(f'★ {n.upper()} SOBE', f'★ {n.upper()}, {m.upper()}, SOBE', 1); break
+                if x.startswith(f'{n}: '): x = f'{n}, {m}: ' + x[len(n) + 2:]; break
+            L.append(x)
+    return L + no_caderno(E, pid) + _pega_o_jeito(E, pid)
 
 
 def _volta(f0, E, S, f, pid, ja=()): return f0(E, S, f, pid, ja) + _conta_par(E, S, f, pid) + _levou(E, S, f, pid)
@@ -348,7 +380,7 @@ def nas_ordens(S, f, out):
     for o in out:
         if (H.ARTES.get(o.get('k')) or {}).get('tranca'): o['faz'] = faz_diz(o['k'], _HB().g(f, o['k']))
         j = jeito(f, o.get('k'))
-        if j and not o['nome'].endswith(flex(o['k'], j)): o['nome'] += ', ' + flex(o['k'], j); o['faz'] = (o['faz'] + '; ' if o.get('faz') else '') + frase(o['k'], j)
+        if j and not o['nome'].endswith(flex(o['k'], j)): o['nome'] += ', ' + flex(o['k'], j); o['faz'] = o.get('faz') or '' if j == 'poupado' else (o['faz'] + '; ' if o.get('faz') else '') + frase(o['k'], j)      # (a poupada: o preço da linha já é o dela)
 
 
 # ---------- o registro (estado.py): o que se grava, e o que os invariantes conferem ----------
