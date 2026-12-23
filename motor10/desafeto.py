@@ -328,7 +328,7 @@ def le(E, enc, v, fuga):
     d = enc['desafeto']; m = _m(E['gente'][d]); q = enc['n'] - 1; w = _vestido(m, enc.get('veste')); arm = w.get('armadura')
     traz = f" Traz {w['arma'][0]} ({T.CATS[w['arma'][1]]})" + (f" e {arm[0]} ({T.CATS[arm[1]]})" if arm else '') + (': veio mais bem armado' if enc.get('veste') else '') + '.'
     return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {encontro_diz(E, enc).upper()}. Nível {E['gente'][d]['nivel']}" + (f", {'os outros' if q > 1 else 'o outro'} no {enc['nivel']}" if q and enc['nivel'] else '') + f".{traz} Não quer prata: quer você. {diz(E, d)[:1].upper() + diz(E, d)[1:]}.\n"
-            f"A sua chance, medida em {X.ENSAIOS_CERTOS} lutas de ensaio: {duelo.diz_chance(enc['chance'])}. `viagem.py atacar` · `viagem.py fugir` ({fuga}); fugir não o tira da estrada.")
+            f"A sua chance, medida em {X.ENSAIOS_CERTOS} lutas de ensaio: {duelo.diz_chance(enc['chance'])}. `viagem.py atacar` · `viagem.py fugir` ({fuga}); fugir não {'a' if _dela(E['gente'][d]) else 'o'} tira da estrada.")
 
 
 def lado_b(E, enc):
@@ -400,9 +400,10 @@ def decide(E, pid, enc):
 
 # ==================== A MESA ====================
 def mesa(E):
+    """uma linha, e só quando importa: quem já o espera na estrada, e quem escapou nesta semana (os outros, no `desafeto.py ver`)"""
     eu = estado.eu(E)
     if not eu or E['gente'][eu].get('estado') != 'vivo' or not duelo.vale(E): return []
-    L = [f"{E['gente'][d]['nome']} ({diz(E, d, True)})" for d in todos(E)]
+    L = [f"{E['gente'][d]['nome']} ({diz(E, d, True)})" for d in todos(E) if _m(E['gente'][d]).get('pronto') or _dia(E) - _m(E['gente'][d])['dia'] < M.SEMANA]
     return ['**Quem lhe quer mal:** ' + ' · '.join(L)] if L else []
 
 

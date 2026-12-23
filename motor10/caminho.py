@@ -321,7 +321,7 @@ def _chama(E, pid, m, c, f):
         if not k: return espera(X.ELO_FECHA, 'não há no mundo quem saiba mais deste caminho')
         n = dict(m, fase='aberto', quem=k, ate=hoje + X.ELO_1_PRAZO); ato_ = X.ELO_1_ATOS[n['c']][0]
         n['base'] = m['base'] if m.get('base') and m['fase'] == 'aberto' else dict(atos=classe.vistos(E, pid)[0].get(ato_, 0) if ato_ else 0, treino=__import__('talento').no_caminho(p, n['c']))
-        estado.aplica(E, 'classe', [_poe(pid, n)], onde=lid, quem=[pid, k], texto=f"{_nome(E, k)} quer ver o trabalho de {p['nome']}: o primeiro elo do caminho {_de(f)}"); return _nota(E, voce(E))
+        estado.aplica(E, 'classe', [_poe(pid, n)], onde=lid, quem=[pid, k], texto=f"{_nome(E, k)} quer ver o trabalho de {p['nome']}: o primeiro elo do caminho {_de(f)}"); return _nota(E, [f"{_titulo(f)} chama: {_nome(E, k)}, {estado.em(E, E['gente'][k]['lugar'])}, quer ver o seu trabalho (`caminho.py ver`)"])      # (o que falta e o prazo, a linha da mesa diz)
     if m['luta'] and (duelo._aberto(E, pid) or any('um duelo' in x['pede'] for _, x in caixa.abertos(E))): return espera(3, 'há outro duelo marcado: o elo espera')
     if m['elo'] == 3: return _escolha(E, pid, m, f, espera)
     k = m['rival'] if _serve(E, m, m.get('rival')) and m['rival'] != m.get('quem') else None; ps, ch, cabe = mede(E, pid, k, m, 2) if k else (None, 0, False)

@@ -26,6 +26,7 @@ ENSAIOS = 40               # os duelos de ensaio que medem a chance de cada um q
 ENSAIOS_DITOS = 120        # ... e os que medem a chance dita à mesa antes de um duelo abrir
 OLHA = 14                  # quantos o mundo mede, no máximo, à procura de quem desafie...
 ESCOLHE = 4                # ... e para quando acha tantos de força parecida (o acaso do mundo escolhe entre eles)
+LISTA_NAO = 6              # quantos dos que não aceitam a lista diz pelo nome (os mais perto de aceitar)
 NAO_REPETE = 6             # quem já desafiou não volta a desafiar antes de outros tantos
 IDADE_MIN = 16
 

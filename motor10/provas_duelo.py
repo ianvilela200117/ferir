@@ -375,6 +375,7 @@ def du7(n):
     R['a cicatriz é a da ferida'] = M_(E, d)['ferida'] == ['braços', True] and X.CICATRIZ['braços'][1][0] in desafeto.diz(E, d); R['o medo e a lição são do que o feriu'] = (M_(E, d)['medo'], M_(E, d)['licao']) == ('espada', 'espada')
     R['volta em 7 a 28 dias'] = X.VOLTA[0] <= M_(E, d)['volta'] - E['relogio']['dia'] <= X.VOLTA[1]; R['quer mal a ele'] = gente.degrau(E, d, pid)[0] == 'inimigo'; R['nada nasce do nada (a cena)'] = mercado.prata_do_mundo(E) == P0 and not estado.valida(E)
     R['a mesa diz numa linha, sem o dia'] = len(desafeto.mesa(E)) == 1 and str(M_(E, d)['volta']) not in desafeto.mesa(E)[0]; R['o dia, só na folha do Mestre'] = any(f"Dia {M_(E, d)['volta']}" in x for x in desafeto.so_mestre(E))
+    W = copy.deepcopy(E); W['relogio']['dia'] += 7; calada = not desafeto.mesa(W); quieto(desafeto._cresce, W, d); R['passada a semana a mesa se cala, até ele esperar na estrada'] = calada and len(desafeto.mesa(W)) == 1 and 'já espera na estrada' in desafeto.mesa(W)[0]
     n0 = len(E['gente']); S, L = cena(E, pid, B3, 'c2', forca=['fugiu'] * 3); R['um só a cada 75 dias'] = len(E['gente']) == n0
     E['relogio']['dia'] += X.ENTRE; cena(E, pid, B3, 'c3', forca=['fugiu'] * 3); R['passados os dias, outro'] = len(E['gente']) == n0 + 1; E['relogio']['dia'] += X.ENTRE; cena(E, pid, B3, 'c4', forca=['fugiu'] * 3); E['relogio']['dia'] += X.ENTRE; n3 = len(desafeto.todos(E)); cena(E, pid, B3, 'c5', forca=['fugiu'] * 3); R['nunca mais de 3 vivos'] = n3 == len(desafeto.todos(E)) == X.VIVOS
     # quem caiu e não morreu
