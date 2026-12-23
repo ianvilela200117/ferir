@@ -129,6 +129,8 @@ def ba5():
     b = nasce(E, pid, 'arma', 1, familia='lança'); it = lambda: E['itens']['itens'][b]; E['gente'][pid]['marca']['laco'] = {b: dict(n=B.LACO[1] - 1, grau=1, forte=0)}; estado.aplica(E, 'vestir', [['item', a, 'uso', 'poe', None], ['item', b, 'uso', 'poe', 'arma']], quem=[pid]); a = b
     luta_(3); tinha = (it().get('teto_efeitos'), it().get('efeitos_livres')); R['a vaga se larga pela ordem, e a peça que não tem laço é recusada'] = 'os pontos se perdem' in bancada.larga(E, pid, b) and not bancada.laco(E['gente'][pid], b) and 'nenhuma' in (recusa(bancada.larga, E, pid, b) or ''); ditas = [t for _ in range(9) for _, t in luta_(3)]
     R['largar e refazer o laço não dá o efeito outra vez, e a mesa não o promete'] = bancada.laco_grau(E['gente'][pid], b) == 2 and bool(tinha[1]) and (it().get('teto_efeitos'), it().get('efeitos_livres')) == tinha and 'efeito por escolher' not in ' '.join(ditas) and 'já tinha' in ' '.join(ditas)
+    c = nasce(E, pid, 'escudo', 1); F = copy.deepcopy(E); F['gente'][pid]['marca']['laco'] = {b: dict(n=20, grau=2, forte=3), c: dict(n=40, grau=3, forte=4)}; ms = bancada.laco_mesa(F, pid)
+    R['duas peças, uma linha só na mesa, com o que falta a cada uma'] = len(ms) == 1 and '20 de 40 pontos para o grau 3, e falta uma vitória de dureza 4 com ela' in ms[0] and f'aceita o reforço (`oficio.py forjar ... reforca={c}`)' in ms[0]
     outro = next(k for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid); R['outro dono recomeça do zero'] = not bancada.laco(E['gente'][outro], a); R['o estado inteiro'] = not estado.valida(E)
     return _fim('BA5 A PEÇA QUE CRESCE', R)
 
@@ -147,6 +149,7 @@ def ba6():
     R['esquecer e batizar de novo não paga fama outra vez'] = F['gente'][pid]['marca']['receitas']['Leite Novo']['feitas'] >= 5 and F['gente'][pid]['fama'] == E['gente'][pid]['fama']
     F = copy.deepcopy(E); p = F['gente'][pid]; p['marca']['correu'] = [f'leva|{x}' for x in ('mana', 'guarda', 'vigília', 'fôlego')]; f0 = p['fama']; p['marca']['receitas'] = {'Bafo': dict(tipo='leva', q='fogo', cat=0, efeitos=[], feitas=4, dia=1)}; ef = bancada.receita_feita(F, pid, 'leva', 'fogo'); estado.aplica(F, 'mestre', ef, texto='a 5ª obra da quinta receita')
     R['da quinta receita em diante, a notícia corre e a fama não'] = F['gente'][pid]['fama'] == f0 and any('Bafo é receita' in x['texto'] for x in F['mundo']['noticias'].values()) and 'de fama' not in bancada.receita_diz(E, pid, ef)
+    F = copy.deepcopy(E); na_vila = len(bancada.receitas_mesa(F, pid)); F['gente'][pid]['marca']['caca'] = dict(ermo=next(iter(F['lugares']))); R['a linha das receitas é uma, e no ermo cala'] = na_vila == 1 and bancada.receitas_mesa(F, pid) == []
     E['gente'][pid]['carga']['mana:0'] = 1; R['sem vaga, só o nome'] = 'sem vaga' in (recusa(bancada.batiza, E, pid, 'mana:0', 'Água Clara') or ''); quieto(bancada.batiza, E, pid, 'esquece', 'Leite de Pedra'); R['a vaga volta'] = len(E['gente'][pid]['marca']['receitas']) == 1; R['o estado inteiro'] = not estado.valida(E)
     return _fim('BA6 A RECEITA PRÓPRIA', R)
 

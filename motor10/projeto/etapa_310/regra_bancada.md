@@ -24,7 +24,7 @@ N.1 **A botica nova.** Dez receitas a mais, do Comum ao Raro. A leva é a de sem
 | frasco de fogo | 4 de madeira, 1 de carvão | 1d6 em todos da casa, e queima |
 | frasco de ácido | 3 de peçonha, 2 de osso | 1d4 em todos da casa, gasta 1 · 2 · 3 da armadura do tronco, e deixa exposto (+50% no dano que leva) até o fim da rodada |
 | frasco de visgo | 2 de madeira, 4 de osso | prende todos da casa por 2 turnos (1, o grande e o chefe dos bichos) |
-| frasco de fumo | 2 de erva, 2 de madeira | cega todos da casa por 1 · 2 · 2 turnos: erram mais, e não dão golpe livre em quem sai |
+| frasco de fumo | 2 de erva, 2 de madeira | cega todos da casa por 1 · 2 · 2 turnos: erram mais, não acertam em cheio, e não dão golpe livre em quem sai |
 
 - **A cinza, o sapo e a coruja** valem até o fim da luta. Bebidas antes dela (`alquimia.py beber cinza`), valem 2 blocos. As quatro gastam a dose do dia, como as outras poções (12.4).
 - **O óleo** passa-se antes da luta: `alquimia.py oleo brasa|fera [na ARMA] [CATEGORIA]`. A arma leva UM banho só: o óleo tira o veneno, e o veneno tira o óleo. Seca em um dia, ou com os golpes que rende, ou no fim da luta em que se usou. Na arma de categoria acima da dose, rende um terço por degrau. O óleo não é crime; o veneno de lâmina segue sendo (12.5).
@@ -41,20 +41,20 @@ N.2 **A pedra de feitiço** (`encanto.py pedra FEITIÇO CATEGORIA [conta] [com=Q
 - Pede mesa de runas, o feitiço sabido (ou `com=` quem o sabe, ali ao lado), 4 de osso e 2 de erva da categoria, e os blocos da obra (1, 3, 9). O teste é o da gravação (12.7). Por pouco, sai uma categoria abaixo; se o feitiço não cabe nela, racha e se perde. Vai do Comum ao Raro. A cura não se guarda em pedra.
 - **Na luta, só duas estão à mão** (as melhores, uma de cada antes de repetir); as outras ficam no fundo da bolsa. A mão da pedra é a dela: conta como grau 1, 2 ou 3 de quem gravou, pela categoria.
 
-N.3 **O fogo brando ou alto** (`fogo=brando`, `fogo=alto`, ao abrir a leva ou a pedra). Brando: metade a mais dos blocos, +4 no teste. Alto: um terço a menos, −4. Nunca muda quantas doses saem. Com 1 bloco só, o alto não existe. A conta mostra os dois antes de abrir.
+N.3 **O fogo brando ou alto** (`fogo=brando`, `fogo=alto`, ao abrir a leva ou a pedra). Brando: metade a mais dos blocos, +4 no teste. Alto: um terço a menos, −4. Nunca muda quantas doses saem. Com 1 bloco só, o alto não existe. A conta mostra os dois antes de abrir. Dito numa obra que não o tem (a forja, o foco, a gravação), a ordem se recusa.
 
 N.4 **O elixir de sangue** (só do Épico para cima: 4 de osso, 2 de erva e um núcleo; rende UM). É treino engolido: 480, 1.440 ou 4.320 (Épico, Único, Lendário) num atributo à escolha: `alquimia.py beber ID atributo=Força`. **Um de cada categoria na vida**, e nunca acima de 100, que é o teto do treino. O corpo rola o Vigor contra 24, 30 ou 36: se recusa, entra a metade, e vêm 8 de cansaço e a perda de 30% do PV. Sem dizer o atributo, a ordem mostra a chance e não gasta nada. A leva Épica que falha por pouco coalha: não há elixir de sangue Raro.
 
-N.5 **A peça que cresce com o dono (o laço).** A arma, o escudo, a armadura ou o foco usado em luta de verdade ganha pontos pela dureza dela: 0, 1, 2, 3, 4 (a dureza 1, menos de 10% de perder, não dá nada). Quem fugiu, se rendeu ou morreu não ganha. **Cada pessoa tem laço com duas peças**; `bancada.py larga ITEM` abre a vaga, e os pontos se perdem. O laço é da pessoa com a peça: outro dono recomeça do zero.
+N.5 **A peça que cresce com o dono (o laço).** A arma, o escudo, a armadura ou o foco usado em luta de verdade ganha pontos pela dureza dela: 0, 1, 2, 3, 4 (a dureza 1, menos de 10% de perder, não dá nada). A arma e o foco contam se foram usados; o que se veste, se esteve na luta; a peça que quebrou nela não ganha. Quem fugiu, se rendeu ou morreu não ganha. **Cada pessoa tem laço com duas peças**; `bancada.py larga ITEM` abre a vaga, e os pontos se perdem. O laço é da pessoa com a peça: outro dono recomeça do zero.
 
 | Grau | Pontos | E ainda | O que muda |
 | --- | --- | --- | --- |
-| 1, conhece a mão | 5 | | o sob medida sobe um grau (pede 10 a menos do atributo, só para ele), e a peça aceita um nome (`oficio.py batiza ITEM "Nome"`) |
+| 1, conhece a mão | 5 | | o sob medida sobe um grau (pede 10 a menos do atributo, só para ele; a armadura protege um décimo a mais), e a peça aceita um nome (`oficio.py batiza ITEM "Nome"`) |
 | 2, tem vontade própria | 15 | uma vitória de dureza 3 com ela | um efeito por escolher, uma casa acima do teto dela (`oficio.py efeito ITEM`) |
 | 3, cresce com o dono | 40 | uma vitória de dureza 4 com ela | aceita o REFORÇO |
 
-- **O reforço** (`oficio.py forjar PEÇA CATEGORIA reforca=ITEM`; no foco, `encanto.py fazer foco`): a matéria, os blocos e o dado são os da obra nova da mesma peça. Sai acima dela: a peça sobe, volta para onde estava em uso e guarda o nome, a história, os efeitos, os encantos, o sob medida e o efeito que faltava escolher. Sai igual ou abaixo: a velha fica como estava, e a matéria se gasta. **A categoria nunca sobe de graça.** A família, o material e o que ela cobre têm de ser os mesmos (o capuz não vira cota).
-- A peça reforçada volta ao grau 2, com 15 pontos: para subir outra vez, é preciso lutar outra vez. A que passa da mão de quem a usa dorme pela sintonia, como toda outra.
+- **O reforço** (`oficio.py forjar PEÇA CATEGORIA reforca=ITEM`; o foco, também `encanto.py fazer foco FORMA CATEGORIA reforca=ITEM`): a matéria, os blocos e o dado são os da obra nova da mesma peça. Sai acima dela: a peça sobe, volta para onde estava em uso e guarda o nome, a história, os efeitos, os encantos, o sob medida e o efeito que faltava escolher. Sai igual ou abaixo: a velha fica como estava, e a matéria se gasta. **A categoria nunca sobe de graça.** A família, o material e o que ela cobre têm de ser os mesmos (o capuz não vira cota).
+- A peça reforçada volta ao grau 2, com 15 pontos: para subir outra vez, é preciso lutar outra vez. A que chega a Épica ocupa lugar na sintonia (2.9), como toda outra.
 - O laço que se larga e se refaz com a mesma peça não dá de novo o que já deu.
 
 N.6 **A receita própria** (`oficio.py batiza ITEM|BEM "Nome"`). A obra que saiu da mão dele e ganha nome vira receita: as próximas iguais (a mesma família, o mesmo material, a mesma poção, a mesma pedra) saem melhores. Com 1, 3 e 8 obras feitas: +1, +2 e +3 de prumo na forja e no couro (só mexe nos efeitos, 7.14), ou no teste da leva e da gravação.
@@ -65,24 +65,24 @@ N.7 **A encomenda com história.** Alguém com nome pede a mão do personagem po
 - **A resposta** (5 dias; calar é não): aceita pela prata · faz de graça, e a pessoa fica devendo · diz não. Quem não pode pagar nem a metade só pede de graça.
 - **O que se pede** cabe na mão de quem ouve: o ofício de maior maestria; a arma na família de quem vai usar; a pedra de um feitiço que ele sabe (ou um amuleto); até a categoria da metade da maestria dele (no máximo Rara) e do que a bolsa de quem pede paga. A MESA escreve a ordem que faz a obra.
 - **A paga** sai da bolsa de quem pede, e nunca passa de 60% dela: 70% do valor pela peça (a loja paga de 40% a 60%), 90% pela poção, pelo frasco e pela pedra (a loja, de 60% a 80%). Se a bolsa encolheu até a entrega, paga o que tem, e a frase diz.
-- **A entrega** (`oficio.py entrega [ITEM|BEM]`; sem dizer qual, vai a que ele tem e serve): obra nova, da mão dele, da categoria pedida ou melhor. Prazo de 14 dias depois da resposta (o remédio, 5). +1 de fama, e a pessoa lembra (+1 se pagou, +3 se foi de graça). Aceitar e não entregar: −2 na memória dela, e a história acontece sem a obra.
-- **O desfecho** cai dias depois, com o dado do mundo, e corre como notícia: chega à MESA um dia depois por estrada de distância. Cada categoria acima da pedida soma 15 pontos à chance.
+- **A entrega** (`oficio.py entrega [ITEM|BEM]`; sem dizer qual, vai a que ele tem e serve): obra nova, da mão dele, da categoria pedida ou melhor. O prazo: 14 dias depois do último dia da resposta (o remédio, 5). Dá +1 de fama, e a pessoa lembra (+1 se pagou, +3 se foi de graça). Aceitar e não entregar: −2 na memória dela, e a história acontece sem a obra.
+- **O desfecho** cai dias depois, com o dado do mundo, e corre como notícia: chega à MESA um dia depois por estrada de distância. Cada categoria acima da pedida soma 15 pontos à chance (menos na vingança, em que quem decide é a conta da luta). O desfecho bom dá +1 de fama a quem fez a obra; na do luto e na do nome, +2; na da chave, nada.
 
 | A história | Quem pede, e por quê | Bom com a obra | Sem ela | O que fica no mundo |
 | --- | --- | --- | --- | --- |
-| A lâmina da conta velha | quem guarda uma ofensa funda de alguém vivo | a conta da luta dos dois | a mesma, sem a peça | um dos dois morre. Quem vence com a obra lembra (+3); a casa do morto sabe de quem é a peça (−3). Se perde, a peça anda na mão do outro, que também lembra (−3) |
+| A lâmina da conta velha | quem guarda uma ofensa funda de alguém vivo | a conta da luta dos dois, com a arma na mão (a obra que não é arma soma 10 pontos) | a mesma, sem a obra | um dos dois morre. Quem vence com a obra lembra (+3); a casa do morto sabe de quem é a peça (−3). Se perde, a peça anda na mão do outro, que também lembra (−3) |
 | A guarda sem escudo | a capitania de um lugar com ameaça de pé | 55% | 25% | a ameaça recua um passo |
-| O filho que vai | quem tem filho ou aprendiz de 14 a 30 anos | 90% | 70% | quem foi não volta. Com a obra e a volta, os dois lhe devem a vida (+4) |
-| A febre de casa (só a alquimia) | quem tem um dos seus de cama | 95% | 55% | o doente morre |
-| O nome do morto | quem perdeu alguém | 65% | | bom: +2 de fama ao todo, e a peça à vista com o nome dele. Mau: volta gasta pela metade |
+| O filho que vai | quem tem filho ou aprendiz de 14 a 30 anos | 90% | 70% | bom: com a obra, os dois lhe devem a vida (+4). Mau: quem foi morre na estrada |
+| A febre de casa (só a alquimia) | quem tem um dos seus de cama | 95% | 55% | bom: com o remédio, os dois lhe devem a vida (+4). Mau: o doente morre |
+| O nome do morto | quem perdeu alguém | 65% | | bom: a peça à vista de quem entra, e a memória (+3). Mau: ela volta com metade da durabilidade |
 | A chave perdida (a forja e a alquimia) | um ladino, que mente | 70% | | a casa de alguém é aberta: 25% da bolsa, até 150. Em 35% das vezes a guarda acha a peça e conhece a mão: −2 de fama, e a memória da capitania e da vítima |
-| A peça com o seu nome | um aventureiro; pede 10 de fama, ou uma receita que já corre o mundo | 60% | | bom: +2 de fama ao todo, e a memória. Mau: a peça vai a uma mesa de dados |
+| A peça com o seu nome | um aventureiro; pede 10 de fama, ou uma receita que já corre o mundo | 60% | | bom: a fama corre, e a memória (+2). Mau: a peça vai a uma mesa de dados |
 
 - Quem disse não e viu a pessoa morrer fica com a memória da recusa (−3); quem aceitou e faltou, com a da obra que não chegou.
 - **A mentira da chave:** quem tem 60 de Empatia ou de Percepção a lê no pedido, antes de aceitar. Os outros, não; o SÓ O MESTRE sabe sempre.
 - Se quem pediu morre antes da entrega, a encomenda acaba, e a obra fica com ele.
 
-N.8 **O prato do dia** (`ato.py comer PRATO`; um por pessoa e por dia, com a matéria da bolsa; no ermo, +1 de lenha). É uma refeição (fome −3) que ainda ajuda até a alvorada seguinte. Não se guarda e não se vende.
+N.8 **O prato do dia** (`ato.py comer PRATO`; um por pessoa e por dia, com a matéria da bolsa; no ermo, +1 de lenha). É uma refeição (fome −3) que ainda ajuda até o fim da alvorada seguinte. Não se guarda e não se vende.
 
 | Prato | Leva | O que faz |
 | --- | --- | --- |
@@ -97,9 +97,9 @@ N.8 **O prato do dia** (`ato.py comer PRATO`; um por pessoa e por dia, com a mat
 
 - O prato que hoje não faria nada (o caldo sem cansaço, o azul com a Mana cheia) é recusado antes de gastar, e não aparece na MESA. A palavra que não é prato também: `ato.py comer`, sem mais nada, segue sendo a refeição do lugar.
 
-N.9 **A MESA.** "O que é seu" traz, só quando há: as peças que crescem, as receitas próprias, e **a bancada de agora**: o que a bolsa já paga na bancada daquele lugar, na maior categoria em que a mão acerta pelo menos metade das vezes, com a chance (a mesma do dado) e a ordem pronta. Tudo, uma por linha: `python3 bancada.py agora`. A encomenda aberta, o que se espera dela e o que ela fez vêm em "Encomendas".
+N.9 **A MESA.** "O que é seu" traz, uma linha de cada e só quando há: as peças que crescem, com o que falta a cada uma; as receitas próprias (no ermo, não); e **a bancada de agora**: o que a bolsa já paga na bancada daquele lugar, na maior categoria em que a mão acerta pelo menos metade das vezes, com a chance (a mesma do dado) e a ordem pronta. Tudo, uma por linha: `python3 bancada.py agora`. A encomenda aberta, o que se espera dela e o que ela fez vêm em "Encomendas".
 
-N.10 **A loja.** As botas vendem as novas até a categoria que a botica faz; a pedra se compra na vila e na cidade até a Incomum, na capital até a Rara, no posto a Comum, e na aldeia nenhuma. O povo gasta um pouco de cada, e a prateleira volta a encher. A venda segue a regra dos bens (8.2).
+N.10 **A loja.** As boticas vendem as novas até a categoria que fazem para o povo (a de vila a Comum, a de cidade a Incomum, o laboratório a Rara); a pedra se compra na vila e na cidade até a Incomum, na capital até a Rara, no posto a Comum, e na aldeia nenhuma. O povo gasta um pouco de cada, e a prateleira volta a encher. A venda segue a regra dos bens (8.2).
 
 N.11 **Não é mina** (o banco `BA14`, e 30 dias jogados por um robô que só vive de obra nova e de encomenda, em três mundos).
 - A encomenda, com a mão no topo, paga além da matéria, por dia: a forja 1,0 (até 2,4 no melhor lugar), o couro 1,8 (até 5,0), a alquimia 0,3 (até 1,3), o encanto 0,5 (até 1,3). O jornal do aprendiz paga 6 por dia.
@@ -130,7 +130,7 @@ python3 provas_bancada.py [N]                                    BA1 a BA14
 
 ## B. O texto para o `GUIA_MUNDO.md` (até 450 bytes)
 
-GUIA_AQUI
+- **A BANCADA (REGRAS N):** a MESA diz o que a bolsa já paga, com a chance e a ordem: tire daí uma pergunta na vila. A **encomenda** vem na caixa: narre quem bate e por quê; `oficio.py entrega`; o desfecho chega dias depois, como notícia. Quem mente: SÓ O MESTRE. Na luta, `atirar fogo em NOME` (pega os seus na casa) e `usar pedra de seta em NOME`. Fora: `alquimia.py oleo brasa`, `ato.py comer assado`, `oficio.py batiza ITEM "Nome"`.
 
 ---
 

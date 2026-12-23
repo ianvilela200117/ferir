@@ -570,8 +570,8 @@ def laco_mesa(E, pid):
     for iid, x in ((p.get('marca') or {}).get('laco') or {}).items():
         it = E['itens']['itens'].get(iid)
         if not it or it.get('dono') != pid: continue
-        g = x['grau']; L.append(f"- {it['nome']} ({iid}): {B.LACO_NOME[g]}" + (f" · {x['n']} de {B.LACO[g]} para o grau {g + 1} (a luta fácil não conta" + (f"; pede uma vitória de dureza {B.LACO_VENCE[g]}" if B.LACO_VENCE[g] > x['forte'] else '') + ')' if g < 3 else ' · aceita o reforço'))
-    return ['**As peças que crescem com você:**'] + L if L else []
+        g = x['grau']; L.append(f"{it['nome']} ({iid}), {B.LACO_NOME[g]}: " + (f"{min(x['n'], B.LACO[g])} de {B.LACO[g]} pontos para o grau {g + 1}" + (f', e falta uma vitória de dureza {B.LACO_VENCE[g]} com ela' if B.LACO_VENCE[g] > x['forte'] else '') if g < 3 else f'aceita o reforço (`oficio.py forjar ... reforca={iid}`)'))
+    return [f"**As peças que crescem com você** (a luta fácil não conta): {' · '.join(L)}"] if L else []
 
 
 # ====================================================================== A RECEITA PRÓPRIA
@@ -658,7 +658,7 @@ def batiza(E, pid, alvo, nome):
 
 
 def receitas_mesa(E, pid):
-    p = E['gente'][pid]; R = _receitas(p)
+    p = E['gente'][pid]; R = {} if _E().fora(E, pid) else _receitas(p)      # (no ermo não há bancada: a linha volta com a vila)
     return [f"**Receitas próprias ({len(R)} de {receita_vagas(p)}):** " + ' · '.join(f"{nm} ({r['q'] or r['tipo']}; {r['feitas']} feita{'s' if r['feitas'] > 1 else ''}; +{B.RECEITA_PRUMO[_nivel_rec(r) - 1]}" + (' de prumo' if r['tipo'] not in ('leva', 'pedra') else ' no teste') + ')' for nm, r in R.items())] if R else []
 
 
