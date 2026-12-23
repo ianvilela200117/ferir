@@ -7,7 +7,7 @@ ET1 O QUE A TELA CONTA: a poção não é matéria de forja; o `preco` diz o que
 ET2 O BEM PELO NOME: `couro Incomum` vale no fiado e no regateio, como já valia no `comprar`.
 ET3 A FRASE CERTA: a mulher do lugar no feminino, o bicho fêmea também; a ferida grave diz só a dela; a carga largada tem nome; "2 passos", e nunca "2 passo(s)"; a única sem vírgula solta no fim.
 ET4 A ESTRADA: quem andou o último bloco chegou, mesmo com fome; quem para no meio lê quanto falta; e quem já levou a pessoa não é mandado viajar outra vez.
-ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de alguém, a mesa não manda dormir no chão.
+ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de alguém, a mesa não manda dormir no chão; onde não tem, o `porta.py ver` não diz "cama e comida se pagam", nem no mato.
 ET6 O QUE SE LÊ DEPOIS DA ESTRADA: no RETOMAR, a viagem é uma linha, e não duas por bloco; o que o ferreiro de outra vila gravou na lança dele não entra; na estrada, a mesa não mostra a caça da vila que ficou.
 ET7 O LUGAR QUE CAIU: a rua conta que a horda tomou a vila, e a mesa de quem chega lá o diz; onde não há cama, dormir é no chão, com a conta do chão.
 ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do corpo de agora, com o dia da conta (dizia "hoje, 72%" três dias depois, e a outra tela 79%); a resposta do jogador que ninguém cumpriu segura o turno (sumia, e no prazo valia "calou"); o que se pedia a quem morreu não espera quem nasce depois (o desafio a Marta estava na caixa de Berenice); e a missão se entrega na vila, não de dentro do mato.
