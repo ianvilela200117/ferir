@@ -527,31 +527,45 @@ def fora_da_faixa(k, g, d, n, folga=TC.FOLGA):
 def _le():
     try: return json.load(open(MEDIDA, encoding='utf-8'))
     except OSError: return {}
+def _a_comum(G, k, g):
+    """a medida da de todo mundo nesta casa, com os mesmos dados do veio (o `guarda` a mede onde um veio saiu da faixa), ou None"""
+    x = G.get(f'{k}|{g}|{V.COMUM}'); return x if x and x['sig'] == assina(k, g, None) else None
+
+
+def fora(G, k, g, x):
+    """'' ou o que está fora. Onde a de todo mundo, com os mesmos dados, já encosta no teto da raridade ou o passa, a habilidade é que é alta, e o veio se julga pelo que põe por cima dela: até a folga, com o erro das duas medidas"""
+    f = fora_da_faixa(k, g, x['d'], x['n']); c = f and x['d'] > 0 and _a_comum(G, k, g); (lo, hi), top = TC.ESCADA[U.HABS[k]['raridade']]['valor']
+    return '' if c and c['d'] >= (hi if g == 0 else top) and x['d'] - c['d'] <= TC.FOLGA + 1.5 * 100 * (0.25 / x['n'] + 0.25 / c['n']) ** 0.5 else f
+
+
 REFAZ = 24                                                   # as casas cuja medida ficou velha (o número mudou no catálogo) medem-se na hora, até esta conta; acima dela a prova pede o `guarda`
 def ve9(n):
     G = _le(); cs = casas_de_luta(); ch = lambda k, g, v: f'{k}|{g}|{v}'; nome = 'VE9 A FAIXA: cada única de luta com número, em cada veio que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da raridade, a Plena até o teto (a medida guardada, com a assinatura dos números, e uma amostra medida agora)'
     vale = {c: G[ch(*c)] for c in cs if ch(*c) in G and G[ch(*c)]['sig'] == assina(*c)}; nova = [c for c in cs if c not in vale]
     if len(nova) > REFAZ: return nome, f"{len(nova)} casas de {len(cs)} sem medida, ou com a medida velha ({', '.join(ch(*c) for c in nova[:4])}...): `python3 provas_veio.py guarda 100 fora` mede só estas", False
     for k, g, v in nova: c = PL.cena(k); vale[(k, g, v)] = dict(n=n, d=round(_vit(c, k, g, v, n, 101) - _vit(c, None, 0, None, 2 * n, 11), 1))
-    fora = [f'{ch(*c)}: {f}' for c in cs for f in [fora_da_faixa(c[0], c[1], vale[c]['d'], vale[c]['n'])] if f]; media = {}; [media.setdefault((v, g), []).append(vale[(k, g, v)]['d']) for k, g, v in cs]
+    saiu = [f'{ch(*c)}: {f}' for c in cs for f in [fora(G, c[0], c[1], vale[c])] if f]; media = {}; alta = [c for c in cs if fora_da_faixa(c[0], c[1], vale[c]['d'], vale[c]['n']) and not fora(G, c[0], c[1], vale[c])]
+    [media.setdefault((v, g), []).append(vale[(k, g, v)]['d']) for k, g, v in cs]
     r = random.Random('ve9'); am = r.sample([c for c in cs if c not in nova], min(4 if n < 100 else 9, len(cs) - len(nova))); longe = []; er = 100 * (0.25 / n + 0.125 / n) ** 0.5
     for k, g, v in am:
         c = PL.cena(k); d = _vit(c, k, g, v, n, 77) - _vit(c, None, 0, None, 2 * n, 77); x = vale[(k, g, v)]
         if abs(d - x['d']) > 3.2 * (er ** 2 + 100 ** 2 * 0.375 / x['n']) ** 0.5: longe.append(f"{ch(k, g, v)}: {d:+.1f}, a guardada {x['d']:+.1f}")
     return nome, (f"{len(cs)} casas ({min(x['n'] for x in vale.values())} duelos cada uma, no mínimo" + (f"; {len(nova)} medidas agora, que a guardada era de outro número" if nova else '') + '); a média em pontos, na Recebida e na Plena: '
                   + ', '.join(f"{V.NOME[v]} {sum(media[(v, 0)]) / len(media[(v, 0)]):+.1f} e {sum(media[(v, 2)]) / len(media[(v, 2)]):+.1f}" for v in V.VEIOS)
-                  + f"; fora da faixa: {len(fora)}{': ' + '; '.join(fora[:8]) if fora else ''}; a amostra: {len(am) - len(longe)} de {len(am)}{': ' + '; '.join(longe) if longe else ''}"), not (fora or longe)
+                  + f"; fora da faixa: {len(saiu)}{': ' + '; '.join(saiu[:8]) if saiu else ''}" + (f"; em {len(alta)} a de todo mundo, com os mesmos dados, já está no teto, e o veio soma pouco a ela: " + '; '.join(f"{ch(*c)} {vale[c]['d']:+.1f}, a de todo mundo {_a_comum(G, c[0], c[1])['d']:+.1f}" for c in alta) if alta else '')
+                  + f"; a amostra: {len(am) - len(longe)} de {len(am)}{': ' + '; '.join(longe) if longe else ''}"), not (saiu or longe)
 
 
 def guarda(n, quais=''):
     """mede e guarda (só as pedidas; as outras ficam). A pessoa sem única mede-se uma vez por cena, com quatro vezes os duelos"""
-    G = _le(); ch = lambda k, g, v: f'{k}|{g}|{v}'; cs = casas_de_luta(); vivas = {ch(*c) for c in cs}; G = {k: x for k, x in G.items() if k in vivas}; sem = {}
-    if quais == 'fora': cs = [c for c in cs if ch(*c) not in G or G[ch(*c)]['sig'] != assina(*c) or fora_da_faixa(c[0], c[1], G[ch(*c)]['d'], G[ch(*c)]['n'])]
+    G = _le(); ch = lambda k, g, v: f'{k}|{g}|{v}'; cs = casas_de_luta(); vivas = {ch(*c) for c in cs} | {ch(k, g, V.COMUM) for k, g, _ in cs}; G = {k: x for k, x in G.items() if k in vivas}; sem = {}
+    if quais == 'fora': cs = [c for c in cs if ch(*c) not in G or G[ch(*c)]['sig'] != assina(*c) or fora(G, c[0], c[1], G[ch(*c)])]
     elif quais: cs = [c for c in cs if c[0] in quais.split(',')]
     for j, (k, g, v) in enumerate(cs):
         c = PL.cena(k); cc = PL.chave_da_cena(c)
         if cc not in sem: sem[cc] = _vit(c, None, 0, None, 4 * n, 11)
-        G[ch(k, g, v)] = dict(n=n, sig=assina(k, g, v), d=round(_vit(c, k, g, v, n, 101) - sem[cc], 1))
+        x = G[ch(k, g, v)] = dict(n=n, sig=assina(k, g, v), d=round(_vit(c, k, g, v, n, 101) - sem[cc], 1)); a = _a_comum(G, k, g)
+        if fora_da_faixa(k, g, x['d'], n) and x['d'] > 0 and (not a or a['n'] < n): G[ch(k, g, V.COMUM)] = dict(n=n, sig=assina(k, g, None), d=round(_vit(c, k, g, None, n, 101) - sem[cc], 1))      # saiu por cima: a de todo mundo, com os mesmos dados
         if j % 10 == 9 or j == len(cs) - 1:
             with open(MEDIDA, 'w', encoding='utf-8') as a: a.write('{\n' + ',\n'.join(f'{json.dumps(x, ensure_ascii=False)}: {json.dumps(G[x])}' for x in sorted(G)) + '\n}\n')
             print(f'{j + 1} de {len(cs)}', flush=True)
