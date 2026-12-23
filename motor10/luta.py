@@ -61,6 +61,7 @@ import tabelas_dons as TD
 import tabelas_pecas as TPC
 import classe
 import unica_luta                          # (a etapa 310, a parte 10) as habilidades únicas na luta
+unica_luta.L = sys.modules[__name__]       # a luta se liga às únicas ao carregar (e não na primeira porta chamada): a luta retomada por outro processo, no meio da rodada, entra por qualquer uma
 from pessoas import ficha, maior
 def TC_VOTO(v):
     import tabelas_classes as TC
@@ -1923,6 +1924,22 @@ def salva(S, arq):
     if mudou: grava(B)
 
 
+def _ordem_nova(S, f, o):
+    """guarda a ordem de golpe (ou a de lançar) de quem o jogador comanda. A ÚNICA que ele mandou e ainda não saiu não some mais calada debaixo dela (`Pim: fazer casaco` e depois `Pim: atacar Fulano`
+    perdia o casaco; na ordem inversa, não): ou a única FICA na frente e a ordem nova é a que vale depois dela (unica_luta.fica: as duas escritas juntas, em qualquer ordem; e a que não gasta ação), ou
+    a ordem nova toma o lugar e o registro diz que a única ficou sem efeito. A ordem de magia de uma vez só (beber, lançar um) segue como era: feita, volta à de antes, que é a única"""
+    p = S['ordens'].get(f['nome'])
+    if isinstance(p, dict) and p.get('acao') == 'unica' and f.get('unicas'):
+        meu = o.get('antes') is p                           # (a ordem de magia guardou a única como a ordem "de antes" dela)
+        if unica_luta.fica(S, f, p):
+            if meu: a = p.get('antes'); o['antes'] = a.get('antes') if a and a.get('acao') in ('lancar', 'beber', 'usar') else a
+            if o.get('postura') and not p.get('postura'): p['postura'] = o['postura']
+            p['antes'] = o; return
+        if not meu or o.get('sempre'):
+            unica_luta.larga(S, f, p, 'a ordem nova tomou o lugar dela (ela gasta a ação, ou ainda tinha de chegar ao alvo; para as duas, escreva-as juntas)'); o.update(antes=p.get('antes')) if meu else None
+    S['ordens'][f['nome']] = o
+
+
 def ordem(S, txt):
     """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [em ALVO | casa N] [sempre] [osso]
     · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir; a um bicho, não) · 'grupo: atacar|segurar|recuar'
@@ -2001,7 +2018,7 @@ def ordem(S, txt):
     if acao in ('lancar', 'beber', 'usar'):                 # A MAGIA: a ordem é conferida inteira aqui (o feitiço que a pessoa sabe, o alvo, a poção que leva, o encanto carregado)
         if not S.get('magia'): sys.exit(f'{f["nome"]} não tem magia nesta luta: nem feitiço, nem poção, nem encanto')
         o = magia.ordem(S, f, acao, pal[1:]); o.update({'postura': post} if post else {})
-        f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = o; return
+        f['controla'] = True; f['acuado'] = False; _ordem_nova(S, f, o); return
     if acao == 'sede':                                       # (fase 5a) a Sede: 1 ação, uma vez por luta (+50% de dano até o fim; a maldição anda um passo)
         if not f.get('sede_arma') or f.get('sede_acesa'): sys.exit(f'{f["nome"]} não tem a Sede por acordar (a arma com ela na mão, uma vez por luta)')
         if resto: sys.exit('"sede" não leva nome')
@@ -2031,7 +2048,7 @@ def ordem(S, txt):
         alvo = e['nome']
     if acao in ('atacar', 'avancar'): f['guarda'] = None
     f['controla'] = True; f['acuado'] = False                 # (fase 1b) quem o jogador passa a comandar para no abalado (a escada: o acuado é de quem ele não comanda)
-    S['ordens'][f['nome']] = dict(acao='atacar' if acao in ('avancar', 'guardar') else acao, alvo=alvo, **({'postura': post} if post else {}))
+    _ordem_nova(S, f, dict(acao='atacar' if acao in ('avancar', 'guardar') else acao, alvo=alvo, **({'postura': post} if post else {})))
 
 
 def _jura_que_quebra(S, f, acao):

@@ -28,7 +28,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py luta roda ARQ.json ["Nome: ordem"]...  roda até a próxima parada; no fim, a luta volta ao estado (PV, feridas, peças)
                                           (as ordens são as do luta.py; `Nome: render`, a conferência do Dia 59: quem o jogador comanda se rende já, antes de qualquer um agir, e sai
                                           da luta vivo, prisioneiro: o script grava a luta, e o que os vencedores fazem com ele é do Mestre)
-  python3 ato.py luta larga ARQ.json "por quê"        SÓ O MESTRE: dá por encerrada uma luta aberta cujo arquivo se perdeu (nada volta ao estado)
+  python3 ato.py luta larga ARQ.json "por quê"        SÓ O MESTRE: dá por encerrada uma luta aberta cujo arquivo se perdeu ou cuja cena mudou (nada volta ao estado: a saída diz o que
+                                          ela já tinha feito a cada um, para entrar por `estado.py mestre`). A luta que já ACABOU no arquivo não se larga: fecha, e o resultado volta ao estado
 """
 import json, math, os, sys
 import tabelas as T
@@ -481,6 +482,8 @@ def luta_fecha(E, S, arq_luta=None):
     antes = {pid: corpo.faixas(E['gente'][pid]) for pid in quem}
     import luta
     if ef: estado.aplica(E, 'luta', ef, onde=estado.onde(E, quem[0]) if quem else None, quem=quem, texto='luta: ' + luta.resultado_diz(S).split(' · feridas')[0])
+    for l in E['turno']['lutas']:                           # a luta FECHA aqui, logo que voltou ao estado: o que vem depois (a técnica que sobe de grau, a classe) são eventos que a tranca da luta aberta recusa,
+        if arq_luta and l['arq'] == estado.arq_guarda(arq_luta): l['fim'] = S['fim']      # e a luta em que uma técnica subia ficava aberta para sempre (o comando saía com a frase da tranca, sem gravar nada)
     for i, pid, pv in pv_mesa:                              # (o conserto F) a linha do PV do personagem diz o PV que o estado guarda (o da subida, 31.2); a do NPC fica a da luta (a subida dele é do SÓ O MESTRE)
         if E['gente'][pid]['pv'] != pv: linhas[i] = linhas[i].replace(f": PV {pv}", f": PV {E['gente'][pid]['pv']}", 1)
     for pid in quem:
@@ -494,8 +497,6 @@ def luta_fecha(E, S, arq_luta=None):
         sb = habilidade.sobe(E, pid)
         if E['gente'][pid].get('jogador'): linhas += [f"  {x}" for x in sb]
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
-    for l in E['turno']['lutas']:
-        if arq_luta and l['arq'] == estado.arq_guarda(arq_luta): l['fim'] = S['fim']
     import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
     if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
@@ -528,13 +529,39 @@ def _magia_volta(E, pid, p, f, pv):
 
 
 def luta_larga(E, arq_luta, porque):
-    """SÓ O MESTRE: dá por encerrada uma luta aberta (o arquivo se perdeu, a cena mudou). Nada volta ao estado: o que o Mestre decidir entra por evento "mestre"."""
+    """SÓ O MESTRE: dá por encerrada uma luta aberta (o arquivo se perdeu, a cena mudou). Nada volta ao estado: o que o Mestre decidir entra por evento "mestre", e a saída diz o que a luta já tinha
+    feito a cada um do mundo (o PV, as feridas, quem caiu, o que se gastou), para ele decidir. A luta que JÁ ACABOU no arquivo não se larga: o resultado dela existe, e volta ao estado aqui mesmo, pelo
+    fecho de sempre (largar jogava fora o PV perdido, as feridas, as mortes e a experiência de uma luta inteira; quem quer mesmo jogá-lo fora tira o arquivo da pasta antes)"""
     g = estado.arq_guarda(arq_luta); abertas = [l for l in E['turno']['lutas'] if not l['fim'] and (l['arq'] == g or l['arq'] == arq_luta or os.path.basename(l['arq']) == os.path.basename(arq_luta))]
     if not abertas: sys.exit(f'não há luta aberta com o arquivo "{arq_luta}"' + (f" (abertas: {', '.join(l['arq'] for l in E['turno']['lutas'] if not l['fim'])})" if any(not l['fim'] for l in E['turno']['lutas']) else ''))
     if not porque.strip(): sys.exit('diga por que a luta é largada: `ato.py luta larga LUTA.json "por quê"`')
+    try: S = json.load(open(estado.arq_abre(abertas[0]['arq']), encoding='utf-8'))
+    except (ValueError, OSError): S = None                   # o arquivo se perdeu (ou não se lê): larga-se sem a conta
+    if not (isinstance(S, dict) and isinstance(S.get('L'), list) and 'fim' in S): S = None
+    if S and S['fim']:
+        import luta
+        return f"esta luta já tinha ACABADO ({luta.resultado_diz(S)}): o que acabou não se larga, volta ao estado.\n" + luta_fecha(E, S, estado.arq_abre(abertas[0]['arq']))
     for l in abertas: l['fim'] = 'largada'
     E['turno']['notas'].append(f"luta largada ({abertas[0]['arq']}): {porque}")
-    return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`."
+    return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S)
+
+
+def _larga_conta(E, S):
+    """o que a luta largada no meio já tinha feito a cada pessoa do mundo, e que NÃO voltou ao estado (o save segue com o PV e o corpo de antes dela): a conta que o Mestre lê para decidir o que entra por `estado.py mestre`"""
+    if not S: return ''
+    L = []
+    for f in S['L']:
+        p = E['gente'].get(f.get('id') or '')
+        if not isinstance(p, dict): continue
+        novas = len(f.get('feridas') or ()) - (f.get('feridas_antes') or 0); gastou = dict(f.get('gastou') or {})
+        for m, n in (f.get('uni_gasto') or {}).items(): gastou[m] = gastou.get(m, 0) + n      # (e a matéria que a única dele gastou: o couro do Couro Cru, a erva do Emplastro)
+        gastou = {m: n for m, n in gastou.items() if n}
+        q = ([f"PV {max(0, f['pv'])} na luta ({p['pv']} no save)"] if f.get('pv') is not None and f['pv'] != p['pv'] else []) + ([estado.tantos(novas, 'ferida nova', 'feridas novas')] if novas > 0 else [])
+        q += [dict(morto='MORREU nela', caido='estava caído', fugiu='tinha fugido', rendido='tinha se rendido').get(f.get('estado'))] if f.get('estado') in ('morto', 'caido', 'fugiu', 'rendido') else []
+        q += [f"gastou da carga: {', '.join(f'{n} de {b}' for b, n in gastou.items())}"] if gastou else []
+        q += [f"gastou {f['uni_prata']} de prata"] if (f.get('uni_prata') or 0) > 0 else []
+        if q: L.append(f"  {p['nome']}: {'; '.join(q)}")
+    return ('\nO QUE A LUTA JÁ TINHA FEITO (e ficou de fora do estado):\n' + '\n'.join(L)) if L else '\n(ninguém do mundo tinha saído diferente dela: PV, feridas e carga iguais aos do save)'
 
 
 def ultima_linha(E, pid, prata=None):

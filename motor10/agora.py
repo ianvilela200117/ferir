@@ -120,8 +120,8 @@ def _magia(S, f, al):
             if al is None: continue
             em = f" casa {al['x']}" if t == 'area' else f" em {al['nome']}"
         else: em = ''
-        longe = t in MG.HOSTIS and al and L.dist(f, al) > alc
-        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}', faz=FEITICO_FAZ.get(k, '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}'))
+        longe = t in MG.HOSTIS and al and L.dist(f, al) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
+        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
     lim = T.doses_dia((f.get('atributos') or {}).get('Vigor', 50)); ja = f.get('doses', 0)
     for n in POCAO_FAZ:
         ps = MG.pocoes(f, n)
@@ -129,11 +129,11 @@ def _magia(S, f, al):
         x = _ferido(S, f, 1, caido=True) if n == 'cura' else f
         if x is None: continue
         c, bem = ps[0]; q = sum((f.get('carga') or {}).get(b, 1) for _, b in ps)
-        out.append(dict(k=bem, nome=_nm(MG.nome_pocao(n, c)), ordem=f'beber {bem}{_em(f, x)}', faz=POCAO_FAZ[n], preco=f"1 ação, {'tem' if q > 1 else 'só'} {q}" + ('' if (x.get('doses', 0) if x is not f else ja) < lim else '; o corpo já bebeu o do dia: pode enjoar'), pode=True, porque=''))
+        out.append(dict(k=bem, nome=_nm(MG.nome_pocao(n, c)), ordem=f'beber {n}{_em(f, x)}', faz=POCAO_FAZ[n], preco=f"1 ação, {'tem' if q > 1 else 'só'} {q}" + ('' if (x.get('doses', 0) if x is not f else ja) < lim else '; o corpo já bebeu o do dia: pode enjoar'), pode=True, porque='', magia=True))      # (a ordem pelo nome, `beber cura`, e não pela chave da carga, `beber cura:0`: o magia.ordem pega a melhor dose, que é a desta linha)
     for e in f.get('encantos') or []:
         if e.get('dorme') or not e.get('carregado') or al is None: continue
         t = TM.FEITICOS[e['feitico']]['tipo']; em = (f" casa {al['x']}" if t == 'area' else f" em {al['nome']}") if t in MG.HOSTIS else ''
-        out.append(dict(k='encanto', nome=_nm(e['nome']), ordem=f"usar {e['nome']}{em}", faz=f"solta {T.nome_feitico(e['feitico'])}: {FEITICO_FAZ.get(e['feitico'], '')}", preco='1 vez por luta, sem Mana', pode=True, porque=''))
+        out.append(dict(k='encanto', nome=_nm(e['nome']), ordem=f"usar {e['nome']}{em}", faz=f"solta {T.nome_feitico(e['feitico'])}: {FEITICO_FAZ.get(e['feitico'], '')}", preco='1 vez por luta, sem Mana', pode=True, porque='', magia=True))
     return out
 
 
@@ -195,7 +195,7 @@ def _faz_unica(f, a):
     def tira(x):                                            # a ordem desta linha, escrita de novo no texto com as maiúsculas, sai (a de outro jeito de usar, `fazer rubro apaga`, fica)
         s = x.group(1); minha = pal and (s in (f'fazer {pal}', f'fazer {pal} si', f'fazer {pal} em si') or s.startswith(f'fazer {pal} ') and ('|' in s or any(w.isupper() for w in re.findall(r'[A-Za-zÀ-ú]+', s))))
         return ' ' if minha else x.group(0)
-    t = re.sub(r':?\s*[`"](fazer [^`"]*)[`"]\s*', tira, t); t = re.sub(r'\(\s*\)', '', t); t = re.sub(r'\s+([,.;:])', r'\1', t); t = re.sub(r'\s{2,}', ' ', t).strip()
+    t = re.sub(r':?\s*[`"](fazer [^`"]*)[`"]\s*', tira, t); t = re.sub(r'\(\s*\)', '', t); t = re.sub(r'\s+([,.;:])', r'\1', t); t = re.sub(r',(?=[,;:.])', '', t); t = re.sub(r'([;:])[,;]+', r'\1', t); t = re.sub(r'\s{2,}', ' ', t).strip()      # (a ordem que saiu do meio da pontuação deixava "no ermo,, sem gastar ação" e "serve de susto,: 1 de Mana")
     t = re.sub(r'^\(([^)]*)\)\s*[:,]\s*', r'\1: ', t).lstrip(' :,;')
     fr = re.split(r'(?<=[.!?]) ', t); out = ''
     for x in fr:
@@ -222,7 +222,8 @@ def linhas(S):
         if f['lado'] != 'A' or not f.get('controla') or f['estado'] != 'pe' or S.get('fim'): continue
         os_ = opcoes(S, f); HB = _hb(); w = _lt().arma_de(S, f); soz = [k for k in (f.get('hab') or {}) if k in SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []
         if not os_ and not soz: continue
-        out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes):")
+        uma = '; o feitiço com `sempre` segue até a Mana acabar, o alvo cair ou vir outra ordem; sem ele, e a poção e o encanto, saem uma vez e volta a ordem de antes' if any(o.get('magia') for o in os_) else ''      # (a ordem de magia não é "a de antes" que fica: o mago da seta lançava uma e ia bater de cajado)
+        out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes{uma}):")
         for o in os_:
             if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}` {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))
         nao = [o for o in os_ if not o['pode']]
