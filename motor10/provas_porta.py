@@ -5,8 +5,8 @@ PT1  O PRIMEIRO DIA: 33 nascimentos (os onze berços, as três builds, os seis p
      masmorra) a até 2 blocos, uma loja com prata, e a casa onde come e dorme sem pagar. Nenhuma prata nasce, e a caça do quadro se vence mesmo (medida de novo, com outro dado).
 PT2  O FIO: ouvir (1 bloco, a primeira camada, e o pedido fecha) · outro dia (o relógio do inimigo anda 1, e a pessoa espera) · mandar calar (anda 1, a opinião cai, e ela não conta) · calar a
      caixa vale "outro dia" · o que a rua conta não traz número nem o nome do inimigo.
-PT3  O QUADRO DE PERTO: a caça feita e paga da bolsa de quem pediu · a colheita (comprar na loja e entregar não vale) · sem prata no lugar, a paga é casa, matéria ou ensino, e chega · a missão de
-     um mato aparece, e se toma, no quadro da vila encostada nele.
+PT3  O QUADRO DE PERTO: seis caçadas inteiras, com o dado de verdade, seguindo só o que a tela aconselha (morre quem a conta dizia que morria), pagas da bolsa de quem pediu · a colheita (comprar na
+     loja e entregar não vale) · sem prata no lugar, a paga é casa, matéria ou ensino, e chega · a missão de um mato aparece, e se toma, no quadro da vila encostada nele.
 PT4  A ENTRADA E O ARRABALDE: num mundo de antes, todo lugar de povo passa a ter mato ao lado, a prata é a mesma, a segunda vez é recusada; quem já tinha mato não ganha outro.
 PT5  A FEIRA DA SEMANA: a loja vazia volta a 30% do que devia ter, ou ao que as bolsas dão; cada um gasta no máximo metade do que sobra do pão; nenhuma prata nasce.
 PT6  A CASA DE QUEM O CRIOU: cama e prato sem pagar; com mágoa, com a pessoa longe ou morta, paga-se como sempre; o prato sai do celeiro.
@@ -118,11 +118,11 @@ def pt1():
             for k in perto:
                 z = missoes.todas(E)[k]
                 if z.get('briga') and j == i % 3:      # a caça do quadro se mede de novo, com outro dado: a promessa da linha é a que a luta cumpre
-                    v, mo = _mede(E, pid, z['alvo'], estado.especie(z['alvo'])['bando'][0], 60); brigas.append((quem, z['alvo'], z['briga'], v, mo))
+                    v, mo = _mede(E, pid, z['alvo'], estado.especie(z['alvo'])['bando'][0], 150); brigas.append((quem, z['alvo'], z['briga'], v, mo))
     for k, t in (('fio', 'o pedido do fio, de alguém dali, com a pergunta aberta'), ('missao', 'uma missão ao alcance, com o mato dela a até 2 blocos'), ('mato', 'um mato ou masmorra a até 2 blocos'), ('loja', 'uma loja com prata'), ('casa', 'a casa onde não paga')):
         R[f'{t}: {n[k]} de 33'] = n[k] == 33
     R['nenhuma falta' + (f': {faltas[:6]}' if faltas else '')] = not faltas
-    ruim = [b for b in brigas if b[3] < b[2][0] - 0.20 or b[4] > b[2][1] + 0.18]; R[f'a caça do quadro é a que se vence ({len(brigas)} medidas de novo, com outro dado)' + (f': {ruim[:3]}' if ruim else '')] = not ruim
+    ruim = [b for b in brigas if b[3] < b[2][0] - 0.11 or b[4] > b[2][1] + 0.08]; R[f'a caça do quadro é a que se vence ({len(brigas)} medidas de novo, com outro dado)' + (f': {ruim[:3]}' if ruim else '')] = not ruim
     return _fim('PT1 O PRIMEIRO DIA', R, f"33 nascimentos: fio {n['fio']}, missão ao alcance {n['missao']}, mato {n['mato']}, loja com prata {n['loja']}, casa {n['casa']}")
 
 
@@ -131,10 +131,11 @@ def _mede(E, pid, esp, n, k, com=()):
     A = [porta.inteiro(E, x) for x in (pid, *com)]; B = bichos.bando(esp, estado.sorte_fixa(E, f'prova|{esp}'), n=n); return _briga(A, B, k)
 
 
-def _briga(A, B, k):
+def _briga(A, B, k, sozinho=False):
+    """k lutas com outro dado: (vence, morre) o primeiro de A, comandado e só atacando (como a tela conta); `sozinho`: guiado pela cabeça do motor, que usa as habilidades, o fôlego e o recuo"""
     guarda = luta.D; luta.semente(977); v = m = 0
     try:
-        for _ in range(k): S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), quieto=True); luta.corre(S, interativo=False); v += S['fim'] == 'A'; m += any(f['estado'] == 'morto' and f['nome'] == A[0]['nome'] for f in S['L'] if f['lado'] == 'A')
+        for _ in range(k): S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), quieto=True) if sozinho else porta.abre(A, B); luta.corre(S, interativo=False); v += S['fim'] == 'A'; m += any(f['estado'] == 'morto' and f['nome'] == A[0]['nome'] for f in S['L'] if f['lado'] == 'A')
     finally: luta.D = guarda
     return v / k, m / k
 
@@ -204,6 +205,9 @@ def pt3():
         mortes += E['gente'][pid]['estado'] != 'vivo'
         if prata(E) != p0 or estado.valida(E): erros.append(f'prata {prata(E) - p0:+}, estado {estado.valida(E)[:1]}')
     R['a caça do quadro: a mesa diz o comando e a conta da briga, não se entrega sem caçar, e a paga sai da bolsa de quem pediu' + (f': {erros[:3]}' if erros else '')] = bool(vez) and not erros
+    c = [_briga([porta.inteiro(E, pid)], bichos.bando('corça', estado.sorte_fixa(E, 'prova|corça'), n=2), 80, x) for E, pid in (nascido(1, 0), nascido(1, 1), nascido(3, 0), nascido(6, 0), nascido(10, 0)) for x in (False, True)]; so_ataca, usa = ([sum(y[z] for y in c[w::2]) / 5 for z in (0, 1)] for w in (0, 1))
+    R[f'quem usa mais do que só `atacar` se sai melhor, como a tela diz (cinco pessoas contra duas corças: de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f} de vitória, de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f} de morte)'] = usa[0] > so_ataca[0] and usa[1] < so_ataca[1]
+    ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita'] = bool(o) and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça')
     R[f'seis caçadas inteiras: {feitas} feitas e {mortes} mortes, onde a conta da tela esperava {sum(promessa):.1f}'] = feitas >= 2 and mortes <= sum(promessa) + 3
     # a colheita
     E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['gente'][pid]['carga'][m['alvo']] = m['n']; s = recusa(missoes.entrega, E, pid, mid) or ''
@@ -230,6 +234,14 @@ def pt3():
             tipos[t['k']] = (porta.lar(X, pid, lid) is not None and p['marca']['hospede']['ate'] == X['relogio']['dia'] + t['dias']) if t['k'] == 'casa' else (p['carga'].get(t['bem'], 0) == antes[0].get(t['bem'], 0) + t['n'] and X['lugares'][lid]['estoque'][t['bem']] == E['lugares'][lid]['estoque'][t['bem']] - t['n']) if t['k'] == 'materia' else (p['treino'].get(t['arte'], 0) == antes[1].get(t['arte'], 0) + t['n'])
             R[f"sem prata: {porta.paga_diz(X, m)}, e chega"] = tipos[t['k']] and not estado.valida(X) and prata(X) == p0
     R[f"as três pagas sem prata aparecem: {', '.join(sorted(tipos))}"] = len(tipos) == 3
+    # a chegada a outro lugar: o quadro de lá não espera a virada
+    import viagem, regiao
+    E, pid = nascido(3, 0); lid = E['gente'][pid]['lugar']; perto = porta.a_um_dia(E, lid); longe = next(k for k in E['lugares'] if E['lugares'][k].get('tipo') in M.POVOADOS and k not in perto and porta.matos(E, k)); estado.aplica(E, 'mestre', [['pessoa', pid, 'lugar', 'poe', longe]], texto='a prova: noutro lugar'); antes = len(alcance(E, pid)); porta.chegou(E, pid)
+    R[f'num lugar longe, o quadro tem o que ele alcança logo na chegada (antes: {antes})'] = len(alcance(E, pid)) >= 1
+    E, pid = nascido(3, 0); viz = next(o for e, o in regiao.estradas(E, E['gente'][pid]['lugar']) if not E['lugares'][e].get('fechada')); orig, enc = porta.chegou, viagem._encontro; foi = []
+    try: porta.chegou = lambda E, k: foi.append(k); viagem._encontro = lambda *a, **k: None; diz(viagem.ir, E, pid, viz)
+    finally: porta.chegou, viagem._encontro = orig, enc
+    R['a chegada da viagem chama a porta'] = foi == [pid] and E['gente'][pid]['lugar'] == viz
     # a missão do mato encostado, posta noutra vila
     E, pid = nascido(8, 0); lid = E['gente'][pid]['lugar']; er = porta.matos(E, lid)[0]; cap = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'capital' or (l.get('tipo') == 'cidade' and k != lid)); esp = next(iter(caca.bichos_de(E, er))); de = next(k for k, g in E['gente'].items() if g.get('lugar') == cap and g['estado'] == 'vivo')
     reg = dict(de=de, onde=cap, tipo='caça', alvo=esp, n=1, paga=5, prazo=E['relogio']['dia'] + 9, frente=None, estado='aberta', quem=None, desde=E['relogio']['dia'], cat=0, ermo=er)

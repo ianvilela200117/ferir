@@ -9,6 +9,7 @@ O PRIMEIRO DIA NÃO É MAIS VAZIO, e nenhum dia depois dele:
   O MATO DE PERTO (o arrabalde, onde não havia mato nem masmorra ao lado) e A FEIRA DA SEMANA (a loja de vila não fica sem uma moeda: a prata sai da bolsa de quem mora ali).
   A CASA DE QUEM O CRIOU: cama e prato sem pagar, se a pessoa mora ali e não lhe quer mal. O JORNAL QUE NÃO TEM COM QUE PAGAR paga em cama e comida, ou recusa antes de gastar o bloco.
   A PORTA BATE PARA TODOS (batida.py): de tempos em tempos, gente com nome procura o personagem pelo que ele sabe fazer.
+  O BEM PELO NOME: `mercado.py comprar poção de cura Comum` vale `comprar cura:0 1` (por_nome, chamado pelo mercado.main).
 
   python3 porta.py ver            o que há com a porta: a casa onde você não paga, o pedido aberto, o fio
   python3 porta.py faz [JEITO] [calma]    faz o que lhe pediram (a chance aparece antes, no `ver` e na mesa); com calma, um bloco a mais e a mão mais certa
@@ -280,14 +281,31 @@ def _conta(E, pid, esp, n):
     except (SystemExit, KeyError, ValueError, ZeroDivisionError): return 0.0
 
 
-def mede(E, A, B, basta=0, risco=1, k=None):
-    """k lutas de verdade do lado A contra o B, com um dado à parte (o da luta do jogo não anda): (vence, morre alguém de A, morre o primeiro de A). Para cedo quando já não chega a `basta`
-    de vitória, ou quando o primeiro já morreu mais que `risco` (e, depois de oito, quando está longe demais dos dois para chegar lá)"""
+def ordem_simples(p):
+    """a ordem mais simples de quem o jogador comanda, e que fica valendo: lançar o feitiço de ferir que ele sabe; quem não sabe nenhum, None (atacar)"""
+    import tabelas_magia as TM
+    f = next((x for x in p.get('feiticos') or [] if (TM.FEITICOS.get(x) or {}).get('tipo') == 'dano' and 'dado_outro' not in TM.FEITICOS[x]), None)      # (o castigo da fé só fere o maldito)
+    return f'lancar {f} sempre' if f else None
+
+
+def abre(A, B):
+    """a luta medida abre como a do jogo: o primeiro de A é o personagem, comandado, com a ordem mais simples (quem o jogador comanda não foge nem se rende pelo dado)"""
     import copy, luta
+    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True); o = ordem_simples(A[0])
+    if o:
+        try: luta.ordem(S, f"{A[0]['nome']}: {o}")
+        except SystemExit: pass                              # (sem foco ou sem Mana para isso: ataca)
+    return S
+
+
+def mede(E, A, B, basta=0, risco=1, k=None):
+    """k lutas de verdade do lado A contra o B, com um dado à parte (o da luta do jogo não anda), o primeiro de A comandado e só atacando: (vence, morre alguém de A, morre o primeiro de A).
+    Para cedo quando já não chega a `basta` de vitória, ou quando o primeiro já morreu mais que `risco` (e, depois de oito, quando está longe demais dos dois para chegar lá)"""
+    import luta
     k = k or P.MEDE; guarda = luta.D; luta.semente(31); v = m = m1 = n = 0; folga = lambda q: 2.6 * (n * q * (1 - q)) ** 0.5
     try:
         while n < k and v + k - n >= basta * k and m1 <= risco * k and (n < 8 or (v >= basta * n - folga(basta) and m1 <= risco * n + folga(risco))):
-            S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), quieto=True); luta.corre(S, interativo=False); foi = [f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A']; n += 1
+            S = abre(A, B); luta.corre(S, interativo=False); foi = [f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A']; n += 1
             v += S['fim'] == 'A'; m += any(foi); m1 += next((f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A' and f['nome'] == A[0]['nome']), False)
     finally: luta.D = guarda
     return v / n, m / n, m1 / n
@@ -303,7 +321,7 @@ _MEDIDA = {}      # (o lutador inteiro, a fera, quantas) -> (a chance, a de ele 
 
 
 def _contra(E, pid, esp, n, basta=0, risco=1):
-    """(em quantas ele vence, em quantas ele morre) contra tantas desta fera, sozinho, descansado, de dia e com as peças de agora: medido em lutas de verdade"""
+    """(em quantas ele vence, em quantas ele morre) contra tantas desta fera, sozinho, descansado, de dia, só atacando e com as peças de agora: medido em lutas de verdade"""
     import bichos, json
     A = inteiro(E, pid); k = (json.dumps(A, sort_keys=True, default=str), esp, n, basta, risco)
     if k not in _MEDIDA:
@@ -330,15 +348,15 @@ def cem(x): return max(1, min(99, round(100 * x)))      # de cada 100: luta nenh
 
 
 def briga(esp, c, m, n=None):
-    """a conta da briga, em palavras: `contra uma, de dia, você vence 97 de 100 e morre em 3`"""
-    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia, você vence {cem(c)} de 100 e morre em {cem(m)}"
+    """a conta da briga, em palavras: `contra uma, de dia e só atacando, você vence 97 de 100 e morre em 3`"""
+    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia e só atacando, você vence {cem(c)} de 100 e morre em {cem(m)}"
 
 
 def aviso(E, pid, esp):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece"""
-    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a)
-    if b <= a: return f"Descansado, {briga(esp, c, m)}; no escuro é pior."
-    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`; no escuro é pior."
+    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); fim = f"No escuro é pior; com mais do que só `{ordem_simples(inteiro(E, pid)) or 'atacar'}` (uma habilidade sua, o fôlego na hora certa), costuma ser melhor."
+    if b <= a: return f"Descansado, {briga(esp, c, m)}. {fim}"
+    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
 
 
 def _ha_fera(E, er, esp, n):
@@ -471,6 +489,11 @@ def garante(E, pid):
         k = cria_perto(E, pid, lid, memo)
         if k: feitas.append(k)
     return feitas
+
+
+def chegou(E, pid):
+    """(viagem.chega) ele chegou a outro lugar: o quadro de perto de lá não espera a virada do dia"""
+    if vale(E) and _vivo(E, pid) and _p(E, pid).get('jogador'): garante(E, pid)
 
 
 def _mato_da(E, m):
