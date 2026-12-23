@@ -112,6 +112,7 @@ FEITICO = 2                 # quem sabe um feitiço que serve ao caso soma isto
 FIADO = 1                   # aceitar sem cobrar: a pessoa lembra isto a mais
 RECUSA_PESO, FALTA_PESO = -1, -2      # quem bateu lembra: disse não · prometeu e não veio
 VIGIA_CHANCE, VIGIA_MORRE = 0.75, 0.10         # a noite de guarda: a luta é medida antes (porta.mede), e vem o pior que ele vence em tantas vezes sem morrer em mais que tantas; se sozinho não chega, quem pediu fica ao lado dele. A mesa diz os dois números
+VIGIA_SO = 0.50              # quem, sozinho, dá conta do que ronda a casa em tantas vezes (a conta rápida do motor) não pede companhia: a senhora de nível 29 não chama um menino para guardar o quintal
 MUDA_PAPEIS = ('lavrador', 'ancião', 'aprendiz', 'caçador', 'mineiro', 'lenhador', 'coureiro', 'bardo', 'escriba', 'guarda', 'aventureiro')      # quem se muda de vila: ninguém de quem o lugar depende
 FEIRA_PAPEIS = ('mercador', 'lavrador', 'coureiro', 'ferreiro', 'alquimista', 'taverneiro', 'mineiro', 'lenhador', 'caçador', 'curandeiro')      # quem vai à feira da vila vizinha, e volta...
 FEIRA_VEZ, FEIRA_VOLTA = 0.35, (3, 6)      # ... tantos dias depois; e quantas vezes o motivo é este, havendo outro
@@ -121,6 +122,7 @@ MEDO_PASSO = 2              # quem tem medo de ficar: há uma frente no lugar ne
 MAOS = {                    # a mão de cada um, para saber a que pedido ele serve (a luta: qualquer arma)
     'magia': ('arcano', 'encanto', 'pacto', 'fé', 'verde'), 'cura': ('cura', 'alquimia', 'fé', 'verde'), 'sombra': ('manha',), 'mato': ('caça', 'coleta', 'verde'), 'fala': ('comércio',),
 }
+SABE = {'mau_olhado': 'magia', 'marca': 'magia', 'doente': 'cura'}      # quem é Treinado (ENSINO_MAO) nesta mão não pede isto a ninguém: o curandeiro não chama outro para a febre, o mago lê a marca da própria porta
 BERCO_MAO = {'forja': ('luta',), 'caça': ('mato',), 'guarda': ('luta',), 'mercador': ('fala',), 'templo': ('cura', 'magia'), 'nobre': ('luta', 'fala'), 'torre': ('magia',), 'bruxa': ('magia',),
              'druida': ('mato', 'magia'), 'botica': ('cura',), 'rua': ('sombra',)}      # e o berço soma 2 à mão que é a dele
 CARISMA_FALA = 60           # quem tem Carisma ou Empatia nisto também é procurado para falar

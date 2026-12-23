@@ -415,6 +415,14 @@ def pt8():
         if 'a' in op: E, pid, L, m, out, ruas = segue('b', passa=True)[:6]; R[f'{mod}: de graça, a pessoa lembra mais'] = E['gente'][L['de']]['estado'] != 'vivo' or _memoria(E, L['de'], pid, hoje) >= 3 + P.FIADO
         if mod == 'quem_foi': E, pid, L, m, out, ruas = certo('descobre e cala', aceita, lambda v: v <= 1, passa=True, fim='cala'); R['quem_foi: o ladrão lembra quem calou, e a rua não ouve o nome dele'] = _memoria(E, L['ladrao'], pid) >= 3 and not any(E['gente'][L['ladrao']]['nome'] in z for z in ruas)
         if mod == 'divida': E, pid, L, m, out, ruas = certo('cobra e fica com a prata', aceita, lambda v: v <= -4, passa=True, fim='fica')
+    # quem sabe fazer não pede: com o lugar inteiro Treinado nisto, ninguém bate por isto
+    for mod in P.SABE:
+        E, pid, x, p0 = pedido(mod); L = x and batida._L(E, pid); bateu = []
+        for sabem in (False, True) if x else ():
+            X = copy.deepcopy(E); X['mundo']['caixa'].pop(x); X['turno']['perguntas'] = []; X['gente'][pid]['marca']['porta'] = dict(porta._m(X, pid), L=None, quem=[])
+            for k in porta._moradores(X, L['onde']) if sabem else (): X['gente'][k]['maestria'] = dict(X['gente'][k].get('maestria') or {}, **{P.MAOS[P.SABE[mod]][0]: 6})
+            bateu.append(bool(quieto(batida.bate, X, pid, mod)))
+        R[f'{mod}: quem é Treinado nisto não pede isto'] = bateu == [True, False] and not batida._sabe(E, L['de'], mod)
     # a mão conta: mais mão, caso mais difícil; e a calma soma
     E, pid, x, p0 = pedido('marca'); L = batida._L(E, pid); a = batida.conta(E, pid, L); b = batida.conta(E, pid, L, '', True); R['a calma soma no dado e na tela'] = b['mais'] == a['mais'] + P.CALMA and b['chance'] > a['chance']
     ch = [batida.conta(*pedido(k)[:2], batida._L(*pedido(k)[:2]))['chance'] for k in P.TESTE if pedido(k)[2] and P.CONTRA[0] < batida._L(*pedido(k)[:2])['contra'] < P.CONTRA[1]]; R[f"procuram-no para o que está ao alcance dele: de {100 * min(ch):.0f}% a {100 * max(ch):.0f}%"] = min(ch) >= P.CHANCE_ALVO[0] - 0.001 and max(ch) <= P.CHANCE_ALVO[1] + 0.06
@@ -426,7 +434,11 @@ def pt8():
 def pt9():
     R = {}; E, pid, x, p0 = pedido('vigia')
     if not x: return _fim('PT9 A NOITE DE GUARDA', {'alguém de 33 é procurado para guardar uma casa': False})
-    L = batida._L(E, pid); aceita = 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b'; s = diz(caixa.responde, E, x, aceita); R['ao aceitar, a mesa diz em quantas ele vence e em quantas morre'] = 'você vence' in s and 'morre em' in s
+    L = batida._L(E, pid); aceita = 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b'; s = diz(caixa.responde, E, x, aceita); R['ao aceitar, a mesa diz em quantas ele vence e em quantas morre'] = ('você vence' in s or ' vencem ' in s and bool(L.get('junto'))) and 'morre em' in s
+    R['com alguém ao lado, os dois números dizem de quem são'] = f"você e {E['gente'][L['de']]['nome']} vencem 98, e você morre em 4" in batida.chance_diz(E, pid, dict(L, junto=L['de'], chance=0.98, risco=0.04))
+    B = batida._bando(E, L); X = copy.deepcopy(E); g = X['gente'][L['de']]; g['nivel'] = 60; g['atributos'] = {k: 90 for k in g['atributos']}; quem = lambda Y: batida._a_vigia(Y, pid, L['onde'], estado.sorte(Y, 'a prova|vigia'), [L['de']]); Y = copy.deepcopy(E)
+    for Z in (X, Y): Z['gente'][pid]['marca']['porta'] = dict(porta._m(Z, pid), quem=[])      # (quem bateu há pouco não bate de novo: aqui, a pergunta é outra)
+    R['quem dá conta sozinho não pede companhia, e quem não dá, pede'] = not batida._da_conta(E, L['de'], B) and batida._da_conta(X, L['de'], B) and all(not r or (r['esp'], r['n']) != (L['esp'], L['n']) and not batida._da_conta(X, L['de'], batida._bando(X, r)) for r in [quem(X)]) and (quem(Y) or {}).get('de') == L['de']
     v, m = _briga([porta.inteiro(E, k) for k in (pid, L.get('junto')) if k], batida._bando(E, L), 200); R[f"a noite dita ({100 * L['chance']:.0f} e {100 * L['risco']:.0f}) é a que se mede com outro dado ({100 * v:.0f} e {100 * m:.0f})"] = abs(v - L['chance']) <= 0.13 and m <= L['risco'] + 0.09
     nota = f"dita: vence {porta.cem(L['chance'])} e morre em {porta.cem(L['risco'])}; medida de novo: {100 * v:.0f} e {100 * m:.0f}"; descansa(E, pid)
     while E['relogio']['bloco'] in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
