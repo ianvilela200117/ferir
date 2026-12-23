@@ -118,7 +118,8 @@ def anda(E, pid):
     return chega(E, pid, L)
 
 
-def chega(E, pid, L=()):
+def chega(E, pid, L=()): return _chega(E, pid, L) + __import__('ceu').ao_chegar(E, pid)      # (a equipe, céu) e o céu do lugar novo, com a promessa dele
+def _chega(E, pid, L=()):
     import nivel, dons
     v = minha(E, pid); todos = _todos(E, pid, v); ef = []; mesa = []
     for q in todos:
@@ -135,7 +136,7 @@ def chega(E, pid, L=()):
     ef += [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]]
     import unica_oficio; un = unica_oficio.chega(E, pid, v, ef); mesa += [un] if un else []      # (a etapa 310, a parte 10) as únicas
     _marca(E, pid, None, f"{_e(E, todos)} {'chega' if len(todos) == 1 else 'chegam'} {estado.em(E, v['para']) if False else 'a ' + E['lugares'][v['para']]['nome']}", mais=ef)
-    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)}{__import__('ceu').curto(E, pid)})."] + mesa)      # (a equipe, céu) e o céu de lá, com a promessa dele
+    return '\n'.join(list(L) + [f"{_e(E, todos)} {'chegou' if len(todos) == 1 else 'chegaram'} a {E['lugares'][v['para']]['nome']} ({estado.quando(E)})."] + mesa)
 
 
 def conhecidos(E, pid):

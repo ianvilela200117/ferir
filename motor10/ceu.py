@@ -119,6 +119,11 @@ def curto(E, pid=None, t=None):
     return f" · céu: {K.DIZ[q]}{_promessa(q, muda(E, lid, t, pid), estado.agora(E) if t is None else t)}" if q else ''
 
 
+def ao_chegar(E, pid):
+    """(viagem.chega) o céu do lugar novo, numa linha embaixo da chegada: é com ele que se decide o que fazer ali. '' onde não há céu"""
+    c = curto(E, pid); return f"\nO céu ali: {c.split('céu: ', 1)[1]}." if c else ''
+
+
 # ---------- o que ele muda para quem ----------
 def tradicao(q, bloco):
     """a tradição de quem este céu é a favor, ou None"""
