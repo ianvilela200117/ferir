@@ -242,6 +242,7 @@ def mira(S, a, e, area):
     if S['lugar'].get('cobertura') == e['lado']: b += T.COBERTURA
     if not area and L.entre(S, a, e) and S['lugar'].get('alto') != a['lado']: b += T.ENTRE
     if ve(a, 'cego'): b += TM.ESTADOS['cego']['tiro']
+    if a.get('areia'): b += __import__('novas').pena(a)      # (a equipe, novas) a areia nos olhos, o braço dormente, a voz: o feitiço que voa também erra mais
     return b
 
 

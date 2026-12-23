@@ -1333,6 +1333,7 @@ def _hab_reg_erro(p, k, r):
     """o que um registro de habilidade aceita (None: aceita). Serve ao gravador e aos invariantes."""
     H = _th()
     if k not in H.HABILIDADES: return f'habilidade desconhecida: "{k}"'
+    if H.HABILIDADES[k].get('gesto'): return f'{k}: o gesto é de quem tem a arma na mão, e não se aprende'      # (a equipe, novas)
     if not isinstance(r, dict): return f'{k}: o registro é {{grau, marcas, origem, desde, dia_grau, feitos, usada}}'
     g = r.get('grau', 0); kind = _hab_kind(r.get('origem'))
     if not _int(g) or not 0 <= g <= H.GM: return f'{k}: o grau vai de 0 (Iniciante) a {H.GM} (Grão-Mestre)'
@@ -1385,6 +1386,7 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if op != 'aprende' or not isinstance(val, dict): return _erro(ef, "use ['pessoa', id, 'habilidade', 'aprende', {chave, origem, grau?}] ou 'esquece', CHAVE")
         k = val.get('chave'); org = val.get('origem'); kind = _hab_kind(org); g = val.get('grau', 0)
         if k not in H.HABILIDADES: return _erro(ef, f'habilidade desconhecida: "{k}" (o catálogo: tabelas_habilidades.HABILIDADES)')
+        if H.HABILIDADES[k].get('gesto'): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} é o gesto de quem tem a arma na mão: ninguém o aprende, e ele não ocupa vaga')      # (a equipe, novas)
         if kind not in H.ORIGEM_TETO: return _erro(ef, f'a origem é uma de: classe:X, mestre[:PID], licao, estalo, livro[:IID], legado[:PID], copia (veio "{org}")')
         if kind not in H.letras_origem(k) + ('classe', 'copia', 'arvore') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
         if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')

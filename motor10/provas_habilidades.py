@@ -677,9 +677,34 @@ def b0(n):
 def arqueiro(nm, h=None): return veste(padrao(nm, 50, molde='arqueiro', **({'habilidades': dict(h)} if h else {})), arma=('arco', R), arma2=('adaga', R), armadura=('couro', R))
 
 
+# (a equipe, novas) as cenas das técnicas novas: a do ofício, na arma que serve à cena; a da tradição, no duelo de quem tem o cajado; a das mãos, sem arma nem armadura
+def _de_cajado(nm, h=None): return veste(padrao(nm, 50, **({'habilidades': dict(h)} if h else {})), foco=('cajado', R), armadura=('couro', R))
+def _de_besta(nm, h=None): return veste(padrao(nm, 50, molde='arqueiro', **({'habilidades': dict(h)} if h else {})), arma=('besta', R), arma2=('adaga', R), armadura=('couro', R))
+def _de_maos(nm, h=None): return veste(padrao(nm, 50, **({'habilidades': dict(h)} if h else {})))
+
+
+def cena_da_nova(k, g, n, seed):
+    """o mesmo que a cena_da_arte, para uma das 19 (a cena de cada uma: tabelas_novas)"""
+    c = H.ARTES[k]['cena']; hb = {k: g}; um = 200 * math.sqrt(.25 / n); dois = um * math.sqrt(2); espada = lambda: [lado('b', None, 'espada')]
+    def espelho(quem, base=None, **kw):
+        com = lambda: [quem('com', {**(base or {}), **hb})]; sem = lambda: [quem('sem', base)]
+        return 100 * (vence(com, sem, n // 2, seed, **kw) + 1 - vence(sem, com, n - n // 2, seed + 7919, **kw)) / 2 - 50, um
+    if c == 'o duelo de espada, os dois com o Corte Fundo': return espelho(lambda nm, h: lado(nm, h, 'espada'), {'corte_fundo': 2})      # sem quem sangre, o Bote não teria em quem ir
+    if c in ('o duelo de espada', 'o duelo de martelo'): return espelho(lambda nm, h: lado(nm, h, c.split()[-1]))
+    if c == 'o duelo de arco': return espelho(arqueiro, inicio='longe')
+    if c == 'o duelo de cajado': return espelho(_de_cajado, inicio='longe')
+    if c == 'o duelo de mãos, sem armadura': return espelho(_de_maos)
+    if c.endswith('contra a armadura uma acima'): fam = c.split()[1]; return delta(lambda: [lado('a', hb, fam)], lambda: [lado('a', None, fam)], lambda: [lado('b', None, 'espada', arm=R + 1)], n, seed), dois
+    if c == 'a besta contra a espada que chega': return delta(lambda: [_de_besta('a', hb)], lambda: [_de_besta('a')], espada, n, seed, inicio='longe'), dois
+    if c == 'o arco contra a espada que chega': return delta(lambda: [arqueiro('a', hb)], lambda: [arqueiro('a')], espada, n, seed, inicio='longe'), dois
+    if c == 'um contra quatro mais fracos': return delta(lambda: [lado('a', hb, 'montante')], lambda: [lado('a', None, 'montante')], lambda: [lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)], n, seed), dois
+    raise KeyError(c)
+
+
 def cena_da_arte(k, g, n, seed):
     """(os pontos de vitória da Arte k no grau g, na cena dela (H.ARTES[k]['cena']), a folga do acaso (dois desvios de n lutas)). O duelo de iguais, espelhado; as outras cenas: a
     vitória com ela − sem ela contra o mesmo lado, com as mesmas sementes"""
+    if H.TN.linha(k): return cena_da_nova(k, g, n, seed)      # (a equipe, novas)
     h = H.ARTES[k]; c = h['cena']; hb = {k: g}; um = 200 * math.sqrt(.25 / n); dois = um * math.sqrt(2)
     quatro = lambda: [lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)]
     if c in ('o duelo de espada', 'o duelo de lança', 'o duelo de martelo'): return pontos(hb, c.split()[-1], n, seed), um

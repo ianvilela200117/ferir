@@ -131,6 +131,7 @@ def _arma(it, p, dorme, apelao=True):
     elif isinstance(it.get('veneno'), dict) and not quebrada: w['veneno'] = it['veneno'].get('cat', 0)        # a dose de veneno na lâmina (a magia na luta)
     if it.get('unicas') or isinstance(it.get('veneno'), dict) and it['veneno'].get('dono'): import unica_oficio; unica_oficio.na_arma(it, w)      # (a etapa 310, a parte 10) a marca que uma única deixou na arma
     if it.get('encantos') or it.get('benta'): w['magica'] = True                                           # encantada ou benta: conta inteira contra o imaterial
+    w['mao'] = _maestria(p, it['familia'])                  # (a equipe, novas) a mão dele NESTA arma: é ela que diz a casa do gesto
     return w
 
 
@@ -273,6 +274,7 @@ def ficha(p):
     pc = dons.punho(p)                                      # (a parte 2, fase 3) o PUNHO DE MALHO: as mãos batem como maça da categoria da melhor peça que veste, até Rara
     punho = item('arma', 0, 'as mãos', familia='punho', efeitos=[dict(chave='nao_quebra')]) if pc is None else item('arma', pc, 'as mãos (o Punho de Malho)', familia='maça', efeitos=[dict(chave='nao_quebra')])
     F['arma'] = _cajado(foco, p, dorme(foco), apelao(foco)) if cajado else _arma(eq.get('arma') or punho, p, dorme(eq['arma']) if eq.get('arma') else False, apelao(eq.get('arma')))
+    if cajado: F['arma']['mao'] = max([_maestria(p, 'maça')] + [_maestria(p, t) for t in T.TRADICOES])      # (a equipe, novas) no cajado, a melhor entre a da maça e a da tradição
     F['arma2'] = _arma(eq['arma2'], p, dorme(eq['arma2']), apelao(eq['arma2'])) if eq.get('arma2') else None
     F['punho'] = _arma(punho, p, False)
     # a armadura, parte por parte (a melhor peça que cobre a parte)

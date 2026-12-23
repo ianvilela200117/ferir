@@ -296,7 +296,7 @@ def _agarrado(S, f):
     return None
 
 
-def _nao_anda(S, f): return bool(f['preso'] or S.get('unicas') and unica_luta.preso(S, f) or _agarrado(S, f) or (S.get('magia') and (f.get('est') or {}).get('preso')) or (S.get('artes') and f.get('plantado') == f['turnos_n']))      # a perna presa, o bicho que agarra, o feitiço que prende; (a etapa 310) o Tiro Firme, que gasta o movimento
+def _nao_anda(S, f): return bool(f['preso'] or S.get('unicas') and unica_luta.preso(S, f) or _agarrado(S, f) or ((S.get('magia') or S.get('artes')) and (f.get('est') or {}).get('preso')) or (S.get('artes') and f.get('plantado') == f['turnos_n']))      # a perna presa, o bicho que agarra, o feitiço que prende; (a etapa 310) o Tiro Firme, que gasta o movimento
 def _no_ar(S, f): return tem(f, 'voa') and not f['chao'] and not f['preso'] and not S['lugar'].get('largura') and not _agarrado(S, f)
 def _derruba(S, a, e): return e['estado'] == 'pe' and not efeito(S, e, 'firme') and not (S.get('unicas') and unica_luta.fixa(S, e)) and e.get('ocupa', 1) <= a.get('ocupa', 1) and not (S.get('magia') and tem(e, 'imaterial')) and not (S.get('hab') and habilidade.firme(S, e))      # ninguém derruba quem é maior que ele (nem o imaterial)
 
@@ -594,6 +594,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
         if a.get('controla') and not a.get('dom_fez'): diz(S, f"    ({a['nome']} acerta por pouco: sem o dom, errava)")
         a['dom_fez'] = True                                 # a luta que volta ao estado faz disto a marca.dom_visto
     parte = T.ONDE[D.d(10)]; pc = e['partes'].get(parte); vestida = bool(pc and inteiro(S, pc['item']))
+    if a.get('_arte'): parte = habilidade.novas.onde(a, parte)      # (a equipe, novas) a técnica que diz onde bate (na perna, no elmo): a ferida é a de lá (a peça que protege segue a do dado)
     prot = pc['rd'] * (1 if w.get('area') else T.MATRIZ[w['golpe']][pc['material']]) / (2 if j['crit'] and not tem(e, 'couraça') else 1) if vestida else T.NU
     if vestida and _raro(e) == 'couro_bigorna': prot *= TD.COURO                                # (fase 3) o COURO DE BIGORNA: a armadura protege um décimo a mais
     prot_novo = prot
@@ -1044,7 +1045,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     if S.get('unicas') and unica_luta.fraquejou(S, f, motivo, t, cd): return      # (a parte 10) 'falhou_a_coragem', dele ou de um dos seus
     if nova: _conta(S, 'medo_falhas')
     if bicho:       # o BICHO não fica abalado nem se rende: foge. Encurralado (sem saída, ou sem pernas para correr), luta até o fim
-        if S['lugar'].get('sem_saida') == f['lado'] or f['preso'] or (S.get('magia') and (f.get('est') or {}).get('preso')):
+        if S['lugar'].get('sem_saida') == f['lado'] or f['preso'] or ((S.get('magia') or S.get('artes')) and (f.get('est') or {}).get('preso')):
             if not f.get('encurralado'): f['encurralado'] = True; diz(S, f"    {f['nome']} está ENCURRALAD{_oa(f)}: não tem {'para onde' if not f['preso'] else 'pernas para'} fugir ({que}: {t} contra {cd})")
             return
         f['estado'] = 'fugiu'; diz(S, f"    {f['nome']} FOGE ({que}: {t} contra {cd})"); _para(S, f, f"{f['nome']} fugiu")
@@ -1180,7 +1181,7 @@ def _livre(S, f, nx, avanca):
 
 def _troca(S, f, a, avanca):
     """f pode trocar de lugar com o aliado a? (a não vai para onde f vai, os dois tomam o mesmo tanto do corredor, e ninguém tira do lugar quem o bicho agarrou)"""
-    return _fica(S, a) == avanca and a.get('ocupa', 1) == f.get('ocupa', 1) and not _agarrado(S, a) and not (S.get('magia') and (a.get('est') or {}).get('preso'))      # (o preso do feitiço não troca de lugar)
+    return _fica(S, a) == avanca and a.get('ocupa', 1) == f.get('ocupa', 1) and not _agarrado(S, a) and not ((S.get('magia') or S.get('artes')) and (a.get('est') or {}).get('preso'))      # (o preso do feitiço não troca de lugar)
 
 
 def _rumo(S, f, w, alvo=None):
@@ -1505,6 +1506,7 @@ def _turno(S, f):
         if not perdeu and f['firme_cabeca'] > 0: f['firme_cabeca'] -= 1
         if f['desforra']: f['desforra'] = {k: v for k, v in f['desforra'].items() if v > f['turnos_n']}
     if mg: magia.fim_turno(S, f)
+    elif S.get('artes'): habilidade.novas.fim_turno(S, f)      # (a equipe, novas) preso pelo Agarrão numa luta sem magia: ele se solta no fim do turno dele
     if f.get('bicho'): _turno_do_bicho(S, f, fim=True)
     if f['fol'] > 0: f['avisou_fol'] = False
     elif f['estado'] == 'pe' and f.get('controla') and not f.get('avisou_fol'): f['avisou_fol'] = True; _para(S, f, f"{f['nome']} está sem fôlego")
@@ -1982,12 +1984,13 @@ def ordem(S, txt):
     meus, deles = de_pe(S, 'A'), de_pe(S, 'B')
     f = acha(quem, meus)
     if not f: sys.exit(f'não há "{quem}" de pé do seu lado. De pé: {", ".join(x["nome"] for x in meus)}')
+    habilidade.novas.comanda(S, f)                          # (a equipe, novas) a primeira ordem a quem ele ainda não comandava: os gestos da arma entram
     if f.get('unicas') and pal[0] != 'fazer':                # (a parte 10) `sem PALAVRA`, `com PALAVRA`, `deixa ir`: a única que dispara sozinha se cala, ou volta
         resto = unica_luta.desarma(S, f, resto); pal = resto.split()
         if not pal: return
     palavras = pal[0] == 'fazer' or bool(re.search(r'\btrunfo\s*=', resto)) or bool(re.search(r'\b(sem|com) (riposta|voto)\b', resto)) or pal[-1] == 'bigorna'
     sanha = S.get('hab') and f.get('hab') and (f.get('acesa') == 'sanha' or f.get('sanha_arma'))
-    if pal[0] == 'fazer' and f.get('unicas') and unica_luta.ordem(S, f, resto.strip()): return      # (a parte 10) `fazer PALAVRA`: a única da classe dele vem antes das habilidades
+    if pal[0] == 'fazer' and f.get('unicas') and not habilidade.novas.inteiro(S, f, resto) and unica_luta.ordem(S, f, resto.strip()): return      # (a equipe, novas: o nome inteiro da técnica é dela) (a parte 10) `fazer PALAVRA`: a única da classe dele vem antes das habilidades
     if palavras or (sanha and (pal[0] in ('recuar', 'guardar', 'lancar') or pal[-1] in ('defensiva', 'bigorna'))):      # (fase 2) as palavras das habilidades (e a ordem que apaga a Sanha, ou que ela recusa)
         if not S.get('hab') or not f.get('hab'): sys.exit(f'{f["nome"]} não tem habilidade de luta')
         f['controla'] = True; f['acuado'] = False; resto2 = habilidade.ordem(S, f, resto.strip())      # (a etapa 310) a ordem da habilidade e da Arte também tira do acuado, como as outras

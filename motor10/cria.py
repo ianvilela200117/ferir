@@ -148,7 +148,7 @@ def build_linhas(E, b, letra='', berco=None):
     import classe, habilidade as HB
     f = classe.ficha_de(E, b['classe']); nome, faz = _unica(b['classe']); hs = [HB.Nome(h).split(' ', 1)[-1] for h in f['H']]; muda = _muda(E, berco, b) if berco else ''
     return [f"{letra + ') ' if letra else ''}{b['nome'].upper()}, de {b['arma']}: {b['quem']}" + ('' if b.get('luta', True) else ' [de ofício: na luta, a mais fraca das três]') + (f" · muda o que o berço leva: {muda}" if muda else ''),
-            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, oferta=True)}" for k in TB.tecs(b)),
+            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, g, oferta=True)}" for k, g in TB.ordens(b)),      # (a equipe, novas) e o lance do berço
             f"Classe {_sem_artigo(f['nome'])} (dá {' e '.join(hs)})" + (f", e só dela {nome[:1].upper() + nome[1:]}: {faz[:1].lower() + faz[1:]}" if nome else '') + f". Contra: {b['contra']}" + (f"; {_fraqueza(f)}" if f.get('fraqueza') else '')]
 
 
@@ -177,7 +177,7 @@ def ofertas(E):
     import povos
     L = [f'OS POVOS (cada um é o melhor numa coisa (+) e o pior noutra (−). {povos.diz_caminhos()[0].upper() + povos.diz_caminhos()[1:]}. Só o humano tem a segunda inclinação):']
     for i, p in enumerate(POVOS): o = povos.oferta(p); L += [f"  {LETRAS[i]}) {o[0]}"] + ['   ' + x for x in o[1:]]
-    L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva) E AS BUILDS (a, b ou c: três jeitos de nascer em cada berço. A arma, duas técnicas de luta e uma '
+    L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva) E AS BUILDS (a, b ou c: três jeitos de nascer em cada berço. A arma, duas técnicas de luta (em dez builds, três) e uma '
           'classe com a habilidade que só ela tem, tudo de presente; dita a build, a arma e o que ela muda valem no lugar do que o berço leva):']
     for i, b in enumerate(bercos(E)): L.append(_berco_cheio(E, i, b)); L += builds(E, b['molde'], berco=b)
     L += ['', 'A INCLINAÇÃO (o caminho em que o dado do talento rola duas vezes e vale o melhor):']
@@ -453,6 +453,7 @@ def _nasce_sabendo(E, pid, bd):
         k = TB._hab(x)
         if isinstance(x, tuple): ef.append(['pessoa', pid, 'arvore', 'poe', x[1]])
         ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='arvore' if isinstance(x, tuple) else _origem(k), grau=TB.GRAU)])
+    if bd.get('lance'): ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=bd['lance'], origem=_origem(bd['lance']), grau=TB.LANCE_GRAU)])      # (a equipe, novas) o lance do berço, na terceira vaga
     k = bd['classe']; f = cl.ficha_de(E, k)
     if not cl.numero(E['gente'][pid], f): sys.exit(f"a build {bd['nome']} não tem a mão que {f['nome']} pede")      # erro da tabela, não do jogador (a prova BN1)
     ef.append(['pessoa', pid, 'classe', 'toma', dict(chave=k, via='gera', voto=None, linha=[], nome=f['nome'], **cl._extra(k, f))])
@@ -593,7 +594,7 @@ def _bercos_curtos(E, num, escolhido=None):
         for j, bd in enumerate(TB.BUILDS[b['molde']]):
             f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = _muda(E, b, bd, pecas_=False); da = _da_build(b['molde'], bd)
             leva = _e(map(_peca_diz, da[2])) + (', e magia' if (da[5] or {}).get('tradicao') else '')
-            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(_sem_artigo(HB.nome(k)) for k in TB.tecs(bd))}; classe {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
+            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(f'{_sem_artigo(HB.nome(k))} ({TB.curta(k)})' for k, _ in TB.ordens(bd))}; classe {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
                      + (f" · muda: {muda}" if muda else ''))
     return L
 

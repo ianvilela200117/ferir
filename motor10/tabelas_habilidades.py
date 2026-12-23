@@ -380,13 +380,23 @@ ARTE_MEDIDO = dict(
 ARTE_ARMAS = dict(fio=FIO, haste=HASTE, peso=PESO, tiro=TIRO)
 
 
-def arte_custo_diz(h): return (f"{h['folego']} de fôlego" + (' (além do da arma)' if h['alvo'] != 'si' else '') if h['porte'] == 'pequena' else f"{h['mana']} de Mana (não volta na luta)") + {0: ', sem ação', 1: ', 1 ação', 2: ', 2 ações', 'resto': ', o resto do turno'}[h['acoes']]
+def arte_custo_diz(h): return TN.custo_diz(h) if h.get('mao_livre') or h.get('pv') else (f"{h['folego']} de fôlego" + (' (além do da arma)' if h['alvo'] != 'si' else '') if h['porte'] == 'pequena' else f"{h['mana']} de Mana (não volta na luta)") + {0: ', sem ação', 1: ', 1 ação', 2: ', 2 ações', 'resto': ', o resto do turno'}[h['acoes']]
 
 
 for _k, _h in ARTES.items():    # a Arte é uma habilidade do catálogo como as outras (o grau, as marcas, a vaga, o mestre, a cópia), com `arte=True`
     HABILIDADES[_k] = dict(nome=_h['nome'], campo='batalhar', tipo='arte', ritmo='mao', custo=arte_custo_diz(_h), caminho=_h['arvore'], teto='normal' if _h['porte'] == 'pequena' else 'forte',
                            origens=('Me', 'Li', 'Lv', 'Lg') if _h['porte'] == 'pequena' else ('Me', 'Lv', 'Lg'), armas=ARTE_ARMAS[_h['arvore']], ordem=_h['nome'].split(' ', 1)[1].lower(),
                            g=_h['g'], medido=ARTE_MEDIDO.get(_k), mede='m', cena=_h['cena'], arte=True, porte=_h['porte'], faz=_h['faz'])
+# ---------- (a equipe, novas) AS 19 TÉCNICAS NOVAS E OS GESTOS DA ARMA: as linhas moram no tabelas_novas.py, e aqui entram no catálogo e no executor das Artes. O GESTO (`gesto=True`) é de quem tem a arma na
+# mão: não se aprende, não ocupa vaga, não conta entre as que se sorteiam nem entre as que se copiam; quem percorre ARTES para dar, sortear ou contar o pula ----------
+import tabelas_novas as TN
+ARTES_DE_ANTES = tuple(k for k, h in ARTES.items() if h.get('arvore') in ('fio', 'haste', 'peso', 'tiro'))                              # as das quatro árvores de arma: é destas que a maré sorteia a do rival
+ARTES.update(TN.ARTES_NOVAS); ARTES.update(TN.GESTOS)
+for _k, _h in list(TN.ARTES_NOVAS.items()) + list(TN.GESTOS.items()):
+    ARTE_ARMAS.setdefault(_h.get('arvore'), None)          # sem arma própria: vale com qualquer uma na mão
+    HABILIDADES[_k] = dict(nome=_h['nome'], campo='batalhar', tipo='arte', ritmo='mao', custo=TN.custo_diz(_h), caminho=TN.CAMINHO.get(_k) or _h.get('arvore') or 'arma', teto='normal',
+                           origens=() if _h.get('gesto') else ('E', 'Me', 'Li') if _k in TN.MAOS_NUAS else ('Me', 'Li', 'Lv', 'Lg'), armas=_h['armas'] if 'armas' in _h else ARTE_ARMAS[_h['arvore']],
+                           ordem=_h['nome'].split(' ', 1)[1].lower(), g=_h['g'], medido=TN.MEDIDO.get(_k), mede='m', cena=_h['cena'], arte=True, porte=_h['porte'], faz=_h['faz'], **({'gesto': True} if _h.get('gesto') else {}))
 
 APELIDOS = {'roda': 'roda', 'roda do malho': 'roda', 'sanha': 'sanha', 'trunfo': 'trunfos', 'trunfos': 'trunfos', 'tranco': 'tranco', 'corte': 'corte_fundo', 'corte fundo': 'corte_fundo',
             'rasteira': 'rasteira', 'riposta': 'riposta', 'quebra': 'golpe_quebra', 'golpe de quebra': 'golpe_quebra', 'bigorna': 'bigorna', 'guarda de bigorna': 'bigorna', 'brado': 'brado',
