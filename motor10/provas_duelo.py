@@ -274,7 +274,7 @@ def du4(n):
         if outra: E = copy.deepcopy(E0); _duelo_dado(E, pid, k, dict(t='peca', item=minha, contra=outra), v); I = E['itens']['itens']; R[f'a peça: {v}'] = (I[outra]['dono'], I[minha]['dono']) == ((pid, pid) if v == 'A' else (k, k)) and not estado.valida(E)
         E = copy.deepcopy(E0); _duelo_dado(E, pid, k, dict(t='peca', item=minha, n=15), v); R[f'a peça contra prata: {v}'] = (E['gente'][pid]['moedas'] - G0[pid]['moedas'] == 15) if v == 'A' else E['itens']['itens'][minha]['dono'] == k; R[f'a prata do mundo, peça: {v}'] = mercado.prata_do_mundo(E) == P0
         if tec: E = copy.deepcopy(E0); S, L = _duelo_dado(E, pid, k, dict(t='tecnica', item=minha, k=tec), v); R[f'a técnica: {v}'] = (tec in (E['gente'][pid]['marca'].get('vencidas') or []) and any('habilidade.py copia' in l for l in L)) if v == 'A' else E['itens']['itens'][minha]['dono'] == k
-    if tec: R['a técnica ganha se treina de verdade'] = False
+    if tec: R['a técnica ganha se treina de verdade'] = False; R['a aposta da técnica diz o que se ganha com ela'] = 'vencendo, dá para copiá-la' in duelo.diz_aposta(E0, pid, k, dict(t='tecnica', item=minha, k=tec))      # (o jogador de ofício)
     if tec:
         E = copy.deepcopy(E0); _duelo_dado(E, pid, k, dict(t='tecnica', item=minha, k=tec), 'A'); cuida(E, pid)
         try: quieto(habilidade.copia, E, pid, tec, k); R['a técnica ganha se treina de verdade'] = True
@@ -593,6 +593,8 @@ def du13(n):
     for c, elo, cansaco in (('forja', 2, 0), ('cura', 3, 0), ('comércio', 2, 60)):
         W = copy.deepcopy(E); k = next(k for k in sorted(G) if k != pid and G[k].get('estado') == 'vivo' and classe._mao(G[k], c) > 0); pt = caminho.oficio(W, pid, k, c, elo, inteiro=True)['partido']; cansaco and mestre(W, ['pessoa', pid, 'cansaco', 'soma', cansaco]); o = caminho.oficio(W, pid, k, c, elo, pt)
         v = sum(bool(quieto(teste.rola, W, 'o banco', o['atributo'], o['contra'], mais=o['mais'], quem=pid)['passou']) for _ in range(K)); medidos.append((c, round(o['chance'], 2), round(v / K, 2))); R[f"{c}: a chance dita é a do dado" + (' (cansado)' if cansaco else '')] = abs(v / K - o['chance']) <= 1.5 / K ** 0.5
+    W = copy.deepcopy(E); k = next(k for k in sorted(G) if k != pid and G[k].get('estado') == 'vivo' and classe._mao(G[k], 'alquimia') > 0); p = W['gente'][pid]; mais = lambda c: caminho.oficio(W, pid, k, c, 2, 0)['mais']; a0, e0 = mais('alquimia'), mais('encanto')      # (o jogador de ofício) a poção e a pedra
+    p['carga'].update({'cura:1': 1, 'pedra de seta:2': 1}); compradas = (mais('alquimia') - a0, mais('encanto') - e0); p['marca']['fez'] = {'cura:1': 1, 'pedra de seta:2': 1}; R['a melhor poção (e a melhor pedra) da própria mão conta na prova; a comprada, não'] = compradas == (0, 0) and (mais('alquimia') - a0, mais('encanto') - e0) == (X.PECA_VALE, 2 * X.PECA_VALE)
     nivel(E, pid, 10); achou = 0
     for elo in (2, 3):
         m = dict(chave=E['gente'][pid]['classe']['chave'], campo='classe', falhou={}, c='fio', luta=True, elo=elo, quem=None, rival=None); f = classe.ficha_de(E, m['chave']); x = caminho.acha_rival(E, pid, f, m, elo)

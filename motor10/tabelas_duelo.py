@@ -115,6 +115,7 @@ ELO_AFETO = 25             # ... e o que ganha quem você escolheu
 MEDIA = 22                 # na prova de ofício, o que o outro tira nos dois dados (a média de 2d20, com o 20 que rola de novo)
 MAO_VALE = 2               # na prova de ofício, cada grau de mão no caminho vale tanto
 PECA_VALE = 2              # ... e cada categoria da melhor peça sua que você leva (só no ofício que faz peça)
+PECA_DE = {'alquimia': 'poção ou frasco', 'encanto': 'peça ou pedra'}      # como se diz a peça onde ela não é (só) do Livro de Itens
 PELEJA = {                 # a prova de ofício, por caminho: (o atributo, o que é, à mesa, se conta a peça)
     'forja': ('Força', 'a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas', True), 'couro': ('Percepção', 'a obra contra a obra: o mesmo couro, o mesmo dia, duas mesas', True),
     'encanto': ('Afinidade', 'a gravação contra a gravação: duas peças iguais, o mesmo feitiço', True), 'alquimia': ('Inteligência', 'a leva contra a leva: as mesmas ervas, dois fogos', True),
