@@ -1238,7 +1238,13 @@ def fe17(n):
     with pasta(E): Q['`guarda faca de gelo`, em três palavras, vale'] = recusa(__import__('unica_gente').comando, 'magia_mundo', ['guarda', 'faca', 'de', 'gelo']) is None
     S, f = cena([ch], trad='arcano'); l = (_linha(S, f, ch) or {}).get('faz', ''); Q['a linha do feitiço próprio não abre parêntese que o corte deixa aberto'] = 'fere de longe; é de gelo: prende quem está molhado; ' in l
     S, f = PVe._com_ela('palavra_na_boca', 0, 'fundo'); f.update(controla=True, uni_guardada=None); r = recusa(luta.ordem, S, f"{f['nome']}: fazer solta em {next(x['nome'] for x in S['L'] if x['lado'] != f['lado'])}") or ''; Q['a única que não pode diz o porquê depois de dois pontos'] = 'na Boca: não há palavra guardada' in r
-    __import__('tempero').registra(dict(mundo=dict(oculto={}))); return _fim('FE17 O QUE O JOGADOR DE MAGIA ACHOU', Q)
+    __import__('tempero').registra(dict(mundo=dict(oculto={})))
+    # a ação a mais que a habilidade única dá também lança (a Hora Emprestada é de quem lança o pacto, e só o golpe a gastava)
+    def lances(hora):
+        S, f = cena(['sangria'], trad='pacto', pos={EU: 0, 'o Aldo': 0, 'b1': 3, 'b2': 12}); q(S, 'b1').update(pv=9000, pvmax=9000); PVe.PL._da(S, f, 'hora_emprestada', 0); r = [manda(S, 'lancar sangria em b1 sempre')] + ([manda(S, 'fazer hora')] if hora else [])
+        return turno(S, f).count('lança sangria') if not any(r) else r
+    Q['a ação a mais da Hora Emprestada lança feitiço: 2 lances sem ela, 3 com ela'] = (lances(False), lances(True)) == (2, 3)
+    return _fim('FE17 O QUE O JOGADOR DE MAGIA ACHOU', Q)
 
 
 BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16, 'fe17': fe17}
