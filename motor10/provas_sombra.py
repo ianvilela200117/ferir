@@ -411,6 +411,14 @@ def so6(n):
     F = copy.deepcopy(E); F['gente'][pid]['moedas'] = 0; t0 = estado.agora(F); m0 = prata(F); t = quieto(sombra.cepo, F, pid); q = F['gente'][pid]
     R['o cepo são três dias inteiros, vivo, sem prata nascer'] = estado.agora(F) - t0 == TM.FURTO['preso_dias'] * M.BLOCOS_DIA and q['estado'] == 'vivo' and prata(F) == m0 and estado.valida(F) == [] and not recusa(ato.esperar, F, pid, 1)
     R['a fome e o sono do cepo não matam nem descansam'] = q['corpo']['fome'] <= 6 and 1 <= q['corpo']['sono'] <= 7
+    # quem chega à praça passando fome, ferido, sai vivo: a guarda dá o pão na hora; sem pão no celeiro, ele come do que leva; sem nenhum dos dois, a escolha avisa antes
+    def no_cepo(celeiro, carga):
+        G = copy.deepcopy(E); q = G['gente'][pid]; q['corpo'] = dict(fome=8, sono=2, cansaco=0); q['pv'] = 4; G['lugares'][lid]['estoque']['comida'] = celeiro; q.setdefault('carga', {})['comida'] = carga; G['relogio']['bloco'] = 5; diz = sombra._escolhe(G, pid)
+        with mundo_parado(): t = quieto(sombra.cepo, G, pid)
+        return G, G['gente'][pid], diz, t
+    G, q1, diz, t1 = no_cepo(50, 0); R['quem entra no cepo quase morto e com fome sai vivo, alimentado pelo celeiro'] = q1['estado'] == 'vivo' and q1['pv'] >= 4 and G['lugares'][lid]['estoque']['comida'] < 50 and 'a pão e água' in diz and 'a pão e água' in t1 and estado.valida(G) == []
+    G, q1, diz, t1 = no_cepo(0, 9); R['sem pão no celeiro, ele come do que leva'] = q1['estado'] == 'vivo' and q1['pv'] >= 4 and 0 < q1['carga']['comida'] < 9 and 'a pão e água' in diz and estado.valida(G) == []
+    G, q1, diz, t1 = no_cepo(0, 0); R['sem pão nenhum, a escolha avisa antes, e a frase do fim não mente'] = 'só a água' in diz and 'pão e água' not in t1 and (q1['estado'] == 'vivo' or 'morreu no cepo' in t1)
     import dons; R['o cepo dá a alcunha de Mão-Leve, e ela anda com a notícia'] = any(a['nome'] == 'Mão-Leve' for a in dons.alcunhas(q)) and 'Mão-Leve' in t and any((x.get('alcunha') or {}).get('nome') == 'Mão-Leve' for x in F['mundo']['noticias'].values())
     R['quem viu o cepo gosta menos que quem só ouviu'] = max(peso(F, k) for k in sombra._daqui(F, pid) if F['gente'][k].get('papel')) <= -3
     # o segundo flagrante: a alcunha nasce mesmo com a multa paga

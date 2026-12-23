@@ -448,12 +448,15 @@ def _preso(E, pid):
     return m
 
 
+def _pao(E, pid, lid): return 'a pão e água' if max(E['lugares'][lid]['estoque'].get('comida', 0), (E['gente'][pid].get('carga') or {}).get('comida', 0)) >= 1 else 'só a água: não há pão no celeiro da vila nem na sua carga'
+
+
 def _escolhe(E, pid):
     """a escolha de quem foi pego, com o preço de cada saída"""
     import tabelas_manha as TM
     p = E['gente'][pid]; m = _conta_da_guarda(p); lid = m['onde']; pode = _dic(p, 'multas').get(lid, 0) < TS.MULTAS
     return 'ESCOLHA: ' + (f"`manha.py multa` ({m['multa']} de prata, que vão para o caixa {estado.de(E, lid)}; você tem {p['moedas']})" if pode else f"(a guarda daqui já aceitou a sua multa {TS.MULTAS} vezes, e não aceita mais)") \
-        + f"{' ou' if pode else ''} `manha.py cepo` ({TM.FURTO['preso_dias']} dias na praça, a pão e água)."
+        + f"{' ou' if pode else ''} `manha.py cepo` ({TM.FURTO['preso_dias']} dias na praça, {_pao(E, pid, lid)})."
 
 
 def presa(E):
@@ -476,16 +479,19 @@ def multa(E, pid):
 def cepo(E, pid):
     """`manha.py cepo`: três dias na praça, a pão e água, à vista de todos: a alcunha de Mão-Leve nasce ali e corre a estrada"""
     import ato, dons, tabelas_manha as TM
-    m = _preso(E, pid); p = E['gente'][pid]; lid = m['onde']; n = TM.FURTO['preso_dias']; ef = [_poe(pid, 'preso', None)]
+    m = _preso(E, pid); p = E['gente'][pid]; lid = m['onde']; n = TM.FURTO['preso_dias']; ef = [_poe(pid, 'preso', None)]; pao = _pao(E, pid, lid)
     ef += dons.alcunha(E, pid, 'furto', lid, ja=ef, texto=f"{p['nome']} passou {n} dias no cepo por furto, {estado.em(E, lid)}")
     estado.aplica(E, 'habilidade', ef, onde=lid, quem=[pid], texto=f"{p['nome']} vai para o cepo {estado.de(E, lid)}: {n} dias, por furto")
     def mais(i):
-        come = E['relogio']['bloco'] == TS.CEPO_COME and E['gente'][pid]['corpo']['fome'] > 0 and E['lugares'][lid]['estoque'].get('comida', 0) >= 1
-        return [['estoque', lid, 'comida', 'soma', -1], ['pessoa', pid, 'fome', 'soma', M.REFEICAO]] if come else []
+        q = E['gente'][pid]; fome = q['corpo']['fome']
+        if not fome or (E['relogio']['bloco'] != TS.CEPO_COME and fome < TS.CEPO_FOME): return []
+        de = ['estoque', lid, 'comida', 'soma', -1] if E['lugares'][lid]['estoque'].get('comida', 0) >= 1 else ['pessoa', pid, 'carga.comida', 'soma', -1] if (q.get('carga') or {}).get('comida', 0) >= 1 else None
+        return [de, ['pessoa', pid, 'fome', 'soma', M.REFEICAO]] if de else []
     for _ in range(n * M.BLOCOS_DIA):
         if E['gente'][pid]['estado'] != 'vivo': break
         ato.passa(E, pid, 1, 'esperar', dorme='chao' if E['relogio']['bloco'] in TS.CEPO_DORME else None, texto=f"{p['nome']} no cepo", para=False, mais=mais)
-    return f"{n} dias no cepo {estado.de(E, lid)}, a pão e água, com a praça inteira passando. " + (f"Agora o chamam de Mão-Leve, e o nome corre a estrada. " if any(a.get('tipo') == 'furto' for a in dons.alcunhas(E['gente'][pid])) else '') + f"A guarda solta {p['nome']}: a conta com a vila está paga; a memória dela, não."
+    if E['gente'][pid]['estado'] != 'vivo': return f"{p['nome']} morreu no cepo {estado.de(E, lid)}, antes de os {n} dias acabarem."
+    return f"{n} dias no cepo {estado.de(E, lid)}, {pao}, com a praça inteira passando. " + (f"Agora o chamam de Mão-Leve, e o nome corre a estrada. " if any(a.get('tipo') == 'furto' for a in dons.alcunhas(E['gente'][pid])) else '') + f"A guarda solta {p['nome']}: a conta com a vila está paga; a memória dela, não."
 
 
 def solta(E, pid, por=''):

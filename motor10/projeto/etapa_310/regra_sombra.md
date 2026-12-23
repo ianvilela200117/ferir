@@ -64,7 +64,7 @@ O teste: 2d20 + os dados e o bônus da Agilidade + a manha (a Astúcia soma por 
 A guarda segura o personagem, e **nada mais anda antes da escolha**:
 
 - **a multa** (`manha.py multa`): três vezes o que a mão levaria, para o caixa da vila, sem gastar tempo. Cada vila a aceita duas vezes; daí em diante, ali, só o cepo;
-- **o cepo** (`manha.py cepo`): 3 dias na praça, a pão e água, com o mundo andando. É no cepo (ou no segundo flagrante) que nasce a alcunha **Mão-Leve**, e ela corre a estrada: onde chega, desconfiam de você antes de conhecê-lo.
+- **o cepo** (`manha.py cepo`): 3 dias na praça, a pão e água, com o mundo andando. A guarda dá uma refeição por dia, e na hora a quem chega com fome 6 ou mais (do celeiro da vila; se ele está vazio, da carga de quem está preso): ninguém morre de fome na praça. Se não há pão nenhum, a escolha avisa antes. É no cepo (ou no segundo flagrante) que nasce a alcunha **Mão-Leve**, e ela corre a estrada: onde chega, desconfiam de você antes de conhecê-lo.
 
 A vítima lembra −2 (−3 se a classe do ladino tem essa fraqueza), a guarda −2, cada um da vila −1; a notícia corre; o flagrante também sobe o alerta. O Casaco Vazio responde antes da guarda. Na mesa, quem lembra da mesma coisa sai numa linha só. Correr, lutar com a guarda ou alguém falar por ele é cena do Mestre: `manha.py solta "por quê"` tira a tranca, com o porquê escrito. A prisão é daquela vila: fora dela a guarda só espera.
 

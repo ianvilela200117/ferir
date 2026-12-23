@@ -33,7 +33,8 @@ FURTO_PEGO = dict(vitima=-2, vitima_fraqueza=-3, guarda=-2, vila=-1)      # o qu
 MULTAS = 2              # a guarda de cada vila aceita a multa tantas vezes; daí em diante, ali, só o cepo
 ALCUNHA_FLAGRA = 2      # do segundo flagrante em diante (ou do primeiro cepo, que é na praça) a alcunha de Mão-Leve corre a estrada
 CEPO_DORME = (5, 0)     # os blocos em que se dorme no cepo (no chão, mal)
-CEPO_COME = 3           # o bloco da refeição do cepo (uma por dia, a pão e água, do celeiro da vila)
+CEPO_COME = 3           # o bloco da refeição do cepo (uma por dia, a pão e água, do celeiro da vila; se ele está vazio, da carga de quem está preso)
+CEPO_FOME = 6           # com esta fome ou mais, o pão vem na hora: a vila prende, e não mata ninguém de fome na praça
 JUNTOS = {'odeia ': 'odeiam ', 'não gosta ': 'não gostam ', 'desconfia ': 'desconfiam ', 'não tem ': 'não têm ', 'gosta ': 'gostam ', 'confia ': 'confiam ', 'faria ': 'fariam '}      # a linha da praça junta fala de muitos (tabelas_regiao.OPINIAO_DIZ no plural)
 LISTA = 6               # quantas bolsas o `manha.py furtar` lista (as que mais rendem, contando a chance)
 
