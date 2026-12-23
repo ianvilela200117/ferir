@@ -652,7 +652,7 @@ def mesa(E):
 
 def ver(E, pid):
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
-    eu = estado.eu(E); L = [f"{p['nome']} [{pid}] · {p.get('papel', '?')} · {estado.em(E, p['lugar'])} · " + (estado.morte_diz(E, p) if p['estado'] != 'vivo' else f"nível {p['nivel']}, {p.get('idade', '?')} anos")]
+    eu = estado.eu(E); pap = p.get('papel', '?'); L = [f"{p['nome']} [{pid}] · {R.PAPEL_ELA.get(pap, pap) if _dela(p) else pap} · {estado.em(E, p['lugar'])} · " + (estado.morte_diz(E, p) if p['estado'] != 'vivo' else f"nível {p['nivel']}, {p.get('idade', '?')} anos")]
     if p.get('papel') and oficio_visto(p): L.append(f"  classe e magia que se veem: {oficio_visto(p)}")
     if unica_vista(p, E): L.append(f"  a única da classe: {unica_vista(p, E)}")
     if p.get('casa'): L.append(f"  casa: {(E['mundo'].get('casas') or {}).get(p['casa'], {}).get('nome', p['casa'])}")

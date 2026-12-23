@@ -297,7 +297,7 @@ def secreto(e):
     return False
 
 
-def fatos(evs, teto=None, nasce=False, eu=None):
+def fatos(evs, teto=None, nasce=False, eu=None, lid=None):
     """as linhas dos fatos do turno, tiradas do registro de eventos, para o RETOMAR.md. NUNCA CORTA CALADO.
     O mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz) não é fato do turno, a não ser que alguém morra.
     Com `nasce` (o primeiro turno de um mundo), os eventos do gerador que abrem o registro (o mundo nascendo) também ficam de fora: não são coisa que alguém fez.
@@ -312,11 +312,13 @@ def fatos(evs, teto=None, nasce=False, eu=None):
         nasce = False
         if e['tipo'] in M.MUNDO_SOZINHO and not morte: continue
         if eu and e['tipo'] == 'forjar' and e.get('quem') and eu not in e['quem']: continue      # (a equipe, a estrada) o que o ferreiro de outra vila gravou na lança dele não é fato do turno de ninguém
+        if eu and e['tipo'] == 'missao' and (e.get('texto') or '').endswith(('venceu no quadro, sem ninguém', 'sai do quadro')) and e.get('onde') != lid: continue      # (idem) nem o papel que caducou na parede de uma vila onde ele não está
         if e['tipo'] == 'viagem' and ' anda ' in (e.get('texto') or ''):      # (a equipe, a estrada) os blocos da mesma estrada são uma linha, a do último: cada um saía duas vezes, e uma viagem de quatro blocos enchia o RETOMAR
             if not e['texto'].endswith(' blocos)'): continue
             if linhas and linhas[-1] is ultimo and ultimo and ultimo.get('anda'): ultimo.update(dia=e['dia'], bloco=e['bloco'], ate=e['bloco'], texto=e['texto']); continue
             ultimo = dict(dia=e['dia'], bloco=e['bloco'], ate=e['bloco'], texto=e['texto'], vezes=1, anda=True); linhas.append(ultimo); continue
-        if e['tipo'] == 'viagem' and ' chega' in (e.get('texto') or '') and linhas and linhas[-1].get('anda'): linhas.pop(); ultimo = None      # (quem chegou, andou tudo)
+        if e['tipo'] == 'viagem' and ' chega ' in (e.get('texto') or ''):      # (quem chegou, andou tudo)
+            quem = e['texto'].split(' chega ')[0] + ' anda '; linhas = [x for x in linhas if not (x.get('anda') and x['texto'].startswith(quem))]; ultimo = None
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
         mudo = not e.get('texto')
         if mudo: e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
@@ -365,7 +367,7 @@ def fecha(E, resumo, parado=False, git=False):
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
     if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
-    L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E))
+    L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'), eu=estado.eu(E), lid=(E['gente'].get(estado.eu(E)) or {}).get('lugar'))
     L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t)
     ocultas = [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- {n}" for n in t['notas']]
     houve = any(e.get('tipo') == 'entrada' for e in evs)    # a entrada de uma etapa rodou NESTE turno (o mundo novo do gera.py já nasce com ela: as coletoras dele são o gerador a fazer o mundo, e o primeiro RETOMAR falava de uma entrada que não houve)

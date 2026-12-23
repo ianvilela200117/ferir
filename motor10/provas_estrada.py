@@ -78,6 +78,11 @@ def et3():
     finally: luta.resultado = era
     R['a ferida grave não passa para a outra'] = bool(t) and ', grave; ' in t and 'grave e ' not in t
     E, pid = mundo(); _solta(E, pid, E['gente'][pid]['lugar'], carga={'couro:0': 3}); t = '\n'.join(leitura.volta(E, dict(itens={}), dict(largou='carga'), pid)[1]); R['a carga largada tem nome'] = '3 de couro Comum' in t and 'couro:0' not in t
+    ela = next(k for k, g in sorted(E['gente'].items()) if g.get('papel') == 'capitão' and gente._dela(g) and g['estado'] == 'vivo'); R['a ficha dela diz capitã'] = f'[{ela}] · capitã ·' in gente.ver(E, ela)
+    import unica_gente
+    m = next(k for k, g in sorted(E['gente'].items()) if g.get('papel') == 'mercador' and gente._dela(g) and g['estado'] == 'vivo'); era = unica_gente.balcao, unica_gente._mercador; unica_gente.balcao, unica_gente._mercador = lambda *x: 0.01, lambda *x: m
+    try: R['a mercadora puxa para o lado dela'] = 'do preço para o lado dela, na compra' in unica_gente.balcao_diz(E, pid)
+    finally: unica_gente.balcao, unica_gente._mercador = era
     fonte = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fala.py'), encoding='utf-8').read(); R['"passos", e não "passo(s)"'] = 'passo(s)' not in fonte
     R['a única não acaba em vírgula'] = agora._faz_unica({}, dict(k='x', nome='o Vento na Cara', forma='fazer vento', faz='recua sem golpe livre; no ermo, `fazer vento`'))[1] == 'recua sem golpe livre; no ermo'
     return _fim('ET3 A FRASE CERTA', R)
@@ -123,6 +128,9 @@ def et6():
     evs = E['_novos'][n0:]; F = turno.fatos(evs, eu=pid); andou = [x for x in F if ' anda ' in x]
     R['no meio, a estrada é uma linha, a do último bloco'] = len([x for x in meio if ' anda ' in x]) == 1 and any('2 de 3 blocos' in x for x in meio); R['quem chegou tem a saída e a chegada'] = not andou and any(' sai ' in x for x in F) and any(' chega' in x for x in F)
     ev = dict(id=1, dia=3, bloco=1, tipo='forjar', onde=b, quem=['um ferreiro'], efeitos=[], texto='Simão escolhe o efeito de machado Comum'); R['o efeito que o ferreiro de longe gravou não é fato do turno'] = 'Simão' not in ' '.join(turno.fatos([ev], eu=pid)) and 'Simão' in ' '.join(turno.fatos([dict(ev, quem=[pid])], eu=pid))
+    ev = dict(id=1, dia=3, bloco=0, tipo='missao', onde=b, quem=[], efeitos=[], texto='a missão m1 venceu no quadro, sem ninguém'); R['o papel que caducou noutra vila não é fato do turno'] = 'venceu' not in ' '.join(turno.fatos([ev], eu=pid, lid=a)) and 'venceu' in ' '.join(turno.fatos([ev], eu=pid, lid=b))
+    evs = [dict(id=i, dia=3, bloco=i, tipo=t, onde=a, quem=[pid], efeitos=[], texto=x) for i, (t, x) in enumerate((('viagem', 'Prova anda na estrada (1 de 5 blocos)'), ('missao', 'a missão m1 venceu'), ('viagem', 'Prova anda na estrada (3 de 5 blocos)'), ('viagem', 'Prova chega a Tal')))]
+    R['nem com outro fato no meio do caminho'] = [x for x in turno.fatos(evs, eu=pid) if ' anda ' in x] == [] and len(turno.fatos(evs, eu=pid)) == 2 and len([x for x in turno.fatos(evs[:3], eu=pid) if ' anda ' in x]) == 2
     return _fim('ET6 O QUE SE LÊ DEPOIS DA ESTRADA', R)
 
 

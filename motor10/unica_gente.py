@@ -3374,7 +3374,7 @@ def _nome_dela(E, q, dom, senao=''):
 
 
 def balcao_diz(E, pid):
-    v = balcao(E, pid); m = v and _mercador(E, _p(E, pid)['lugar']); return f"\n  no balcão está {_nm(E, m)}{_nome_dela(E, m, 'preço')}: puxa {_virg(100 * v)} {'ponto' if v <= 0.01 else 'pontos'} do preço para o lado dele, na compra e na venda de bens" if v else ''
+    v = balcao(E, pid); m = v and _mercador(E, _p(E, pid)['lugar']); return f"\n  no balcão está {_nm(E, m)}{_nome_dela(E, m, 'preço')}: puxa {_virg(100 * v)} {'ponto' if v <= 0.01 else 'pontos'} do preço para o lado {'dela' if __import__('gente')._dela(_p(E, m)) else 'dele'}, na compra e na venda de bens" if v else ''
 
 
 def escapa(E, pid): return 1 - _regua(E, pid, 'manha', 'escapa')      # (gente._q_furta) quantas vezes a chance de a guarda pegar o ladrão
