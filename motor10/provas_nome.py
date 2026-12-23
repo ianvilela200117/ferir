@@ -15,7 +15,7 @@ NO11 O BOATO: um por mês, só de feito aberto, nunca o nome do dom nem a alcunh
 NO12 O ORGULHO: a primeira de cada categoria dá o ponto na parte que saiu melhor no dado; cinco obras-primas; vinte na vida; vendida, o ponto vai com ela; dada, em uso ou no reforço, fica.
 NO13 A MESA: três linhas, só o que a notícia trouxe; a linha das peças alheias é uma só; o livro; nenhum travessão; e o texto da regra diz os números da tabela.
 NO14 SEM O MARCO, ninguém sente: nada roda, nada se soma, nada se diz; e a entrada só põe o marco.
-NO15 VINTE E SEIS SEMANAS: com e sem a regra, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 linhas novas por mês no bloco dele, e uma compra por mês com 6 peças à venda.
+NO15 VINTE E SEIS SEMANAS: com e sem a regra, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 linhas novas por mês no bloco dele, uma compra por mês com 6 peças à venda, e o que as cartas somam ao ganho do ferreiro.
 Uso: python3 provas_nome.py [N] [so=NO3,NO4] [fala]      (N: as lutas de cada linha da NO10, e uma semente da NO15 a cada 150; sem ele, 200. fala: mostra os textos)
 """
 import contextlib, copy, io, math, os, random, re, shutil, sys, tempfile, unicodedata
@@ -112,9 +112,9 @@ def no2():
     mi = next((q for q, x in E['gente'].items() if x.get('estado') == 'vivo' and estado.corpo_de(x) == 'miúdo' and not x.get('jogador') and x.get('papel') != 'criança'), None); arm = poe(E, 'armadura', 1, dono=pid, material='malha', cobre=['tronco'])
     if mi: l0 = g(mi)['lugar']; g(mi)['lugar'] = aqui; R['recusa a armadura que não serve no corpo'] = 'não serve no corpo' in (recusa(da, mi, arm) or ''); g(mi)['lugar'] = l0
     a0 = sum(lembra(E, k, pid)); out = NL.da(E, pid, k, rara); diz(out); r = NL._rec(E, rara); a1 = sum(lembra(E, k, pid))
-    R['a peça é dele, e já está na mão'] = t(rara)['dono'] == k and na_mao(E, k) == [rara]; R['a história e o livro sabem'] = 'deu a' in t(rara)['historia'][-1] and r.get('como') == 'dada' and r.get('quem') == k; R['a mesa diz o que muda e o que vem depois'] = 'agora' in out and 'leva o nome de quem a forjou' in out
+    R['a peça é dele, e já está na mão'] = t(rara)['dono'] == k and na_mao(E, k) == [rara]; R['a história e o livro sabem'] = 'deu a' in t(rara)['historia'][-1] and r.get('como') == 'dada' and r.get('quem') == k; R['a mesa diz o que muda e o que vem depois'] = 'agora' in out and 'leva o seu nome.' in out
     R[f'a Rara pesa como presente grande (+{a1 - a0})'] = a1 - a0 == 4; out = NL.da(E, pid, k, pior); diz(out); R['a pior ele guarda, e a mesa diz'] = t(pior)['uso'] is None and na_mao(E, k) == [rara] and 'guarda' in out and 'serve melhor' in out
-    R['o segundo presente da semana não pesa'] = 'não pesa mais' in out and sum(lembra(E, k, pid)) == a1; R['de graça: a prata não se mexe'] = mercado.prata_do_mundo(E) == m0; R['o estado inteiro'] = inteiro(E)
+    vz = next(q for q, x in E['gente'].items() if x.get('lugar') == aqui and x.get('estado') == 'vivo' and q not in (pid, k)); R['a mesa sabe quem deu (o personagem seguinte não foi)'] = 'recebeu de você' in str(NL._linhas(E, pid)) and f"recebeu de {g(pid)['nome']}" in str(NL._linhas(E, vz)); diz(NL._linhas(E, vz)); R['o segundo presente da semana não pesa'] = 'não pesa mais' in out and sum(lembra(E, k, pid)) == a1; R['de graça: a prata não se mexe'] = mercado.prata_do_mundo(E) == m0; R['o estado inteiro'] = inteiro(E)
     return _fim('NO2 O AFILHADO', R)
 
 
@@ -135,10 +135,10 @@ def no3():
 def no4():
     E, pid = mundo(); R = {}; g = lambda k: E['gente'][k]; k = aventureiro(E); i = poe(E, 'arma', 1, dono=k, uso='arma', familia='espada'); onde = g(k)['lugar']; hoje = E['relogio']['dia']; f0, x0 = g(pid).get('fama') or 0, g(pid).get('experiencia') or 0; v = lambda: NL._rec(E, i)
     def faz(d, que, txt): E['relogio']['dia'] = hoje + d; NL.feito(E, [k], que, onde, txt)
-    diz(NL.leva(E, k)); R['a notícia dele leva o nome de quem forjou'] = NL.leva(E, k).startswith(', com a espada ') and g(pid)['nome'] in NL.leva(E, k) and NL.leva(E, k).endswith(' na mão'); faz(0, 'missao', 'cumpriu a missão da prova'); h = E['itens']['itens'][i]['historia'][-1]; diz(v()['feitos'][-1], h, E['turno']['notas'][-1:])
+    diz(NL.leva(E, k)); R['a notícia dele leva o nome de quem forjou'] = NL.leva(E, k).startswith(', com a espada ') and g(pid)['nome'] in NL.leva(E, k) and NL.leva(E, k).endswith(' na mão'); g(pid)['lugar'] = next(l for l, s in sorted(regiao.saltos(E, onde).items()) if s >= 1 and E['lugares'][l].get('pop')); faz(0, 'missao', 'cumpriu a missão da prova'); nt = str(E['turno']['notas'][-1:]); R['longe dali, a mesa diz a fama, e não quem foi nem onde (a notícia traz)'] = 'a notícia traz' in nt and g(k)['nome'] not in nt and 'cumpriu' not in nt; g(pid)['lugar'] = onde; h = E['itens']['itens'][i]['historia'][-1]; diz(v()['feitos'][-1], h, E['turno']['notas'][-1:])
     R['entra no livro e na história da peça'] = v()['n'] == 1 and v()['feitos'][-1]['quem'] == k and 'cumpriu a missão da prova' in h; R['+1 de fama e 5 de experiência (com a régua do povo, até 6)'] = g(pid)['fama'] - f0 == N.FEITO_FAMA and N.FEITO_XP <= g(pid)['experiencia'] - x0 <= N.FEITO_XP + 1; R['e a mesa o diz'] = '+1 de fama' in str(E['turno']['notas'][-1:])
     faz(0, 'masmorra', 'limpou a cova da prova'); R['um por dia'] = v()['n'] == 1; faz(1, 'masmorra', 'limpou a cova da prova'); R['noutro dia, conta'] = v()['n'] == 2; R['a fama, uma vez por semana'] = g(pid)['fama'] - f0 == N.FEITO_FAMA; faz(8, 'ronda', 'tirou 1 salteador'); faz(9, 'ronda', 'tirou 1 salteador')
-    R['a ronda, uma vez por mês na mesma peça'] = v()['n'] == 3; R['na semana seguinte a fama volta a contar'] = g(pid)['fama'] - f0 == 2 * N.FEITO_FAMA; [faz(d, 'missao', f'fez a {d}') for d in range(10, 20)]; R[f'o livro guarda os {N.GUARDA_FEITOS} mais novos, e a conta segue'] = len(v()['feitos']) == N.GUARDA_FEITOS and v()['n'] == 13
+    R['a ronda, uma vez por mês na mesma peça'] = v()['n'] == 3; R['na semana seguinte a fama volta a contar'] = g(pid)['fama'] - f0 == 2 * N.FEITO_FAMA; nt = str([x for x in E['turno']['notas'] if 'o nome dele na lâmina' in x][-1:]); diz(nt); R['no lugar do feito, a mesa diz quem foi'] = g(k)['nome'] in nt and 'tirou 1 salteador' in nt; [faz(d, 'missao', f'fez a {d}') for d in range(10, 20)]; R[f'o livro guarda os {N.GUARDA_FEITOS} mais novos, e a conta segue'] = len(v()['feitos']) == N.GUARDA_FEITOS and v()['n'] == 13
     f1 = g(pid)['fama']; g(pid)['juramento'] = dict(chave='nome_calado', dia=hoje); faz(40, 'missao', 'fez calado'); R['o Nome Calado: nem fama, nem nome na notícia, nem mesa'] = g(pid)['fama'] == f1 and NL.leva(E, k) == '' and 'fez calado' not in str(NL.mesa(E)); g(pid).pop('juramento')
     poe(E, 'arma', 1, dono=pid, uso='arma', familia='espada'); R['a própria arma não é nome alheio'] = NL.leva(E, pid) == ''; n = v()['n']; g(k)['estado'] = 'morto'; faz(50, 'missao', 'depois de morto'); R['o morto não faz feito'] = v()['n'] == n; return _fim('NO4 O FEITO', R)
 
@@ -222,7 +222,7 @@ def no8():
         for _ in range(30):
             if (E3['gente'][pid]['marca'].get('viagem') or {}).get('fase') != 'luta': break
             out = quieto(viagem.luta, E3, pid, ['Prova: atacar'])
-        diz(out.splitlines()[-4:]); y = E3['itens']['itens'][i]; R['quem o derruba fica com ela'] = (y.get('dono') == pid and 'agora é de Prova' in out) or ('fugiu com ela' in out and y['onde'] == est); R['o estado inteiro, na estrada'] = inteiro(E3)
+        diz(out.splitlines()[-4:]); y = E3['itens']['itens'][i]; R['quem o derruba fica com ela'] = (y.get('dono') == pid and 'agora é de Prova' in out) or ('fugiu com el' in out and y['onde'] == est); R['o estado inteiro, na estrada'] = inteiro(E3)
     finally:
         K['base'], K['bicho'], K['grupo'], K['nivel'] = guarda; shutil.rmtree(pasta)
         if velho is None: os.environ.pop('MOTOR10_MUNDO', None)
@@ -311,10 +311,11 @@ def no11():
     R[f'na mesa por {N.BOATO_MESA} dias, depois só no `dons.py ver`'] = mesas <= len(vistos) * (N.BOATO_MESA + 1) + N.BOATO_MESA and bool(NL.diz_boato(E, sempre=True)); k = NL._bo(E)['k']; E['mundo'].setdefault('feitos', {})[k] = dict(quem=pid, dia=E['relogio']['dia']); E['relogio']['dia'] += 1; NL._boato(E); R['ele mesmo fez: o boato se cala'] = NL._bo(E).get('fim') == pid and NL.diz_boato(E, sempre=True) == ''
     fez = foi = 0; frase = certo = True
     for s_ in range(120):                                    # o rival que ouviu, e corre
-        E2, pid = mundo(); E2['relogio']['semente'] = s_; q = aventureiro(E2, 5, 60); ab = [x for x in dons.feitos_vale(E2) if dons.feito_aberto(E2, x)]
+        E2, pid = mundo(); E2['relogio']['semente'] = s_; q = aventureiro(E2, 5, 60); casa = E2['gente'][pid]['lugar']; E2['gente'][q]['lugar'] = casa if s_ % 2 else next(l for l, z in sorted(regiao.saltos(E2, casa).items()) if z == 2 and E2['lugares'][l].get('pop')); ab = [x for x in dons.feitos_vale(E2) if dons.feito_aberto(E2, x)]
         if not ab: continue
-        E2['mundo']['oculto']['boato'] = dict(eu=pid, dia=E2['relogio']['dia'] - 20, k=ab[0], onde=g(pid)['lugar'], corre=q, quem=q, ate=E2['relogio']['dia']); foi += 1; NL._boato(E2); b = NL._bo(E2); dele = b.get('fim') == q; fez += dele; certo &= dele == (not dons.feito_aberto(E2, ab[0])) and dele == (ab[0] in dons.feitos(E2['gente'][q])); frase &= (not dele) or f"{E2['gente'][q]['nome']} fez primeiro" in NL.diz_boato(E2)
-    R[f'o rival consegue uma vez em quatro ({fez} de {foi})'] = abs(fez / foi - N.BOATO_CONSEGUE) < 0.13; R['fez primeiro: o feito fecha, o dom é dele, e a mesa diz'] = certo and frase; R['o estado inteiro'] = inteiro(E, E2); return _fim('NO11 O BOATO DE GLÓRIA', R)
+        E2['mundo']['oculto']['boato'] = dict(eu=pid, dia=E2['relogio']['dia'] - 20, k=ab[0], onde=g(pid)['lugar'], corre=q, quem=q, ate=E2['relogio']['dia']); foi += 1; NL._boato(E2); b = NL._bo(E2); dele = b.get('fim') == q; fez += dele; certo &= dele == (not dons.feito_aberto(E2, ab[0])) and dele == (ab[0] in dons.feitos(E2['gente'][q])); dito = lambda: f"{E2['gente'][q]['nome']} fez primeiro" in NL.diz_boato(E2, sempre=True)
+        if dele: ja = dito(); E2['relogio']['dia'] += 1; um = dito(); E2['relogio']['dia'] += 1; frase &= (ja, um, dito()) == ((True,) * 3 if s_ % 2 else (False, False, True))
+    R[f'o rival consegue uma vez em quatro ({fez} de {foi})'] = abs(fez / foi - N.BOATO_CONSEGUE) < 0.13; R['fez primeiro: o feito fecha e o dom é dele'] = certo; R['a mesa o diz quando a notícia chega (ali, na hora; a duas estradas, dois dias depois)'] = frase; R['o estado inteiro'] = inteiro(E, E2); return _fim('NO11 O BOATO DE GLÓRIA', R)
 
 
 def no12():
@@ -372,10 +373,11 @@ def _meio_ano(E, pid, n_pecas, sem=26):
     """{o que houve em `sem` semanas}: as peças dele nas lojas, o personagem quieto na capital"""
     cid = [k for k, l in sorted(E['lugares'].items()) if l.get('pop') and mercado.tem_mercado(E, k)]; fam = ('espada', 'alabarda', 'lança', 'machado', 'arco', 'besta'); G = [k for k, p in E['gente'].items() if p.get('rival') and p['estado'] == 'vivo']
     for j in range(n_pecas): poe(E, 'arma', 1, onde=cid[j % len(cid)], familia=fam[j % len(fam)])
-    m0 = mercado.prata_do_mundo(E); nome = E['gente'][pid]['nome']; c = dict(compras=0, feitos=0, noticias=0, mortes=0); real = estado.aplica
+    m0 = mercado.prata_do_mundo(E); nome = E['gente'][pid]['nome']; c = dict(compras=0, feitos=0, noticias=0, mortes=0, cartas=0, paga=0); real = estado.aplica
     def ap(E_, tipo, ef, onde=None, quem=(), texto='', **k):
         x = real(E_, tipo, ef, onde=onde, quem=quem, texto=texto, **k)
         if x is not None: c['compras'] += ' compra ' in texto and tipo == 'rival' and ' de prata' in texto; c['feitos'] += texto.startswith('o nome na lâmina'); c['noticias'] += sum(1 for y in ef if y[:2] == ['mundo', 'noticias'] and nome in str(y[-1]) and ' na mão' in str(y[-1]))
+        if x is not None and texto.startswith('a carta de '): c['cartas'] += 1; c['paga'] += E_['mundo']['caixa'][ef[0][2]]['efeitos']['a'][0][4]['L'][-1]['prata']
         return x
     estado.aplica = ap
     try:
@@ -391,8 +393,9 @@ def no15(n):
         for q in T_: E, pid = mundo(q != 'sem'); E['relogio']['semente'] = 500 + s_; T_[q].append(_meio_ano(E, pid, 6 if q == 'seis' else 24)); diz(q, T_[q][-1])
     so = lambda q, x: sum(y[x] for y in T_[q]); R['a prata do mundo é a mesma'] = not any(y['prata'] for L in T_.values() for y in L); R['o estado inteiro'] = all(y['inteiro'] for L in T_.values() for y in L); meses = 6.5 * vezes
     R[f"com 24 peças, no máximo duas compras por semana ({so('com', 'compras')} em {26 * vezes} semanas)"] = 6 * vezes <= so('com', 'compras') <= 52 * vezes; novas = {q: (so(q, 'compras') + so(q, 'noticias')) / meses for q in ('com', 'seis')}; R[f"linhas novas no bloco dele (a compra e o feito com o nome): {novas['com']:.1f} por mês com 24 peças, {novas['seis']:.1f} com 6 (de 1 a 4)"] = 1 <= novas['com'] <= 4.5 and 0.7 <= novas['seis'] <= 4.5
-    R[f"com 6 peças, uma compra por mês até acabar ({so('seis', 'compras')})"] = so('seis', 'compras') >= 3.5 * vezes; mc, ms = so('com', 'mortes'), so('sem', 'mortes'); R[f"a morte dos aventureiros: {mc} com, {ms} sem, de {so('com', 'vivos')}"] = mc <= ms + 3 * max(1.5, math.sqrt(ms)) and mc / so('com', 'vivos') <= 0.20; R['sem o marco, nenhuma compra e nenhum feito'] = so('sem', 'compras') == so('sem', 'feitos') == 0
-    nome, deu, ok = _fim('NO15 VINTE E SEIS SEMANAS', R); return nome, deu + ' · ' + ' · '.join(f"{q}: " + ', '.join(f'{x} {so(q, x)}' for x in ('compras', 'feitos', 'noticias', 'mortes')) for q in T_), ok
+    R[f"com 6 peças, uma compra por mês até acabar ({so('seis', 'compras')})"] = so('seis', 'compras') >= 3.5 * vezes; mc, ms = so('com', 'mortes'), so('sem', 'mortes'); R[f"a morte dos aventureiros: {mc} com, {ms} sem, de {so('com', 'vivos')}"] = mc <= ms + 3 * max(1.5, math.sqrt(ms)) and mc / so('com', 'vivos') <= 0.20; R['sem o marco, nenhuma compra e nenhum feito'] = so('sem', 'compras') == so('sem', 'feitos') == so('sem', 'cartas') == 0
+    dia = so('com', 'paga') / (182 * vezes); R[f"as cartas ({so('com', 'cartas')}), todas atendidas, somam {dia:.1f} de prata por dia (até 6, a metade do jornal do oficial)"] = 1 <= so('com', 'cartas') <= 7 * vezes and dia <= 6
+    nome, deu, ok = _fim('NO15 VINTE E SEIS SEMANAS', R); return nome, deu + ' · ' + ' · '.join(f"{q}: " + ', '.join(f'{x} {so(q, x)}' for x in ('compras', 'feitos', 'noticias', 'cartas', 'mortes')) for q in T_) + f' · as cartas somam {dia:.1f} de prata por dia', ok
 
 
 def provas(n=200, so=()):
