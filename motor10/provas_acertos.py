@@ -17,6 +17,7 @@ AC9 A ARENA (a caça): cada única de luta, com as ordens que a mesa oferece (co
 AC10 O QUE SE GASTAVA À TOA: a gazua não nasce com efeito por escolher (nenhum comando o deixava escolher); a poção de Mana não se bebe com a Mana cheia; o ponto sem trio diz onde cabe; o preço de um
     número sem tamanho recusa-se com uma frase.
 AC11 A MESA SÓ OFERECE O QUE ACEITA: em vidas de berços diferentes (com fome e sem, com comida na bolsa e sem), cada comando que as telas de leitura escrevem inteiro entre crases, dado de verdade: nenhum se recusa.
+AC12 DE FORA DE CASA: na caçada, na descida e na estrada, os comandos da vila e os das outras saídas dizem uma frase: nunca um erro de programa, nunca o registro do evento recusado.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
 import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
@@ -106,9 +107,9 @@ def ac1():
             if abs(foi - quer) > 1e-6: mau.append(f'{k}: {A.GANCHO_DIZ[g]} devia mudar {quer:g} e mudou {foi:g}')
             if g in ('mana', 'firmeza', 'conjura') and abs(depois['_' + g] - antes['_' + g] - quer) > 1e-6: mau.append(f'{k}: fora da luta, {A.GANCHO_DIZ[g]} devia mudar {quer:g} e mudou {depois["_" + g] - antes["_" + g]:g}')
         if depois['pv'] != depois['_pv'] or depois['mana'] != depois['_mana']: mau.append(f"{k}: a ficha e o estado não dizem o mesmo (PV {depois['pv']} e {depois['_pv']}, Mana {depois['mana']} e {depois['_mana']})")
-    # o nó de habilidade para quem JÁ a tem (o ladino nasce com o Corte Fundo e o fio também o dá): as marcas do nó somam, o ponto nunca se perde; e o talento que tranca (o Negado) recebe até onde pode
+    # o talento que tranca (o Negado) recebe a habilidade do nó até onde pode: o evento recusava, ou o save ficava torto; e a árvore diz isso antes do ponto. (O nó de quem JÁ tem a habilidade é do CATÁLOGO)
     import tabelas_habilidades as H, tabelas_talento as TTT, habilidade
-    perdido = []; torto = []; n2 = 0
+    perdido = []; torto = []; calada = []; n2 = 0
     for k, n in arvore.NOS.items():
         for h in [e[1] for e in n['ef'] if e[0] == 'hab']:
             for tem in (None, 0, 1, 2, 3):
@@ -119,6 +120,7 @@ def ac1():
                     if tem is not None: q['habilidades'][h] = dict(grau=tem, marcas=H.MARCAS[tem], origem='licao' if not H.apelao(h) else 'legado', desde=1, dia_grau=None, feitos=[])
                     r = arvore.recusa(q, k)
                     if r: perdido.append(f'{k}: {r}'); continue
+                    diz = arvore.trancadas(q, [k])
                     n2 += 1; x = recusa(estado.aplica, E, 'arvore', arvore.efeitos_poe(E, pid, k), quem=[pid]); y = E['gente'][pid]['habilidades'].get(h) or {}
                     if x: torto.append(f'{k}: {x[:80]}'); continue
                     sobe = arvore.grau_novo(dict(q, habilidades={h: dict(grau=tem)}), k, h) if tem is not None else None      # (a junção com o catálogo) a que ele já tem sobe um grau; no teto do nó, ganha as marcas dele
@@ -126,8 +128,10 @@ def ac1():
                     if tem is not None and y.get('marcas') != quer: perdido.append(f"{k}: {h} com {H.MARCAS[tem]} marcas ficou com {y.get('marcas')} (devia ter {quer})")
                     e = estado._hab_reg_erro(E['gente'][pid], h, y)
                     if e: torto.append(f'{k}: {e}')
+                    if tem is None and negado and (y['grau'] != min(g, 2) or (g > 2) != (f"nasce {H.GRAUS[2]}, e não {H.GRAUS[g]}" in diz)): calada.append(f"{k}: {h} nasceu {H.GRAUS[y['grau']]} (o nó dá {H.GRAUS[g]}), e a árvore diz {diz!r}")
     R[f"o nó da habilidade que a pessoa já tem sobe um grau dela, ou soma as marcas dele ({n2} compras)" + (': ' + '; '.join(perdido[:4]) if perdido else '')] = not perdido
     R["o talento que tranca recebe o nó até onde pode, e o save fica direito" + (': ' + '; '.join(torto[:4]) if torto else '')] = not torto
+    R['e a árvore diz isso antes do ponto' + (': ' + '; '.join(calada[:3]) if calada else '')] = not calada
     R[f"os {len(arvore.NOS)} nós ({conta['luta']} números de luta, {conta['fora']} de fora, {conta['hab']} habilidades)" + (': ' + '; '.join(mau[:5]) if mau else '')] = not mau
     return _fim('AC1 A ÁRVORE ENTRA NA LUTA', R)
 
@@ -228,7 +232,7 @@ def ac3(n):
             try: luta.leva(S, [f'{quem}: {o}'])
             except SystemExit: continue
             f = luta.por_nome(S, quem); certo = (_fila(S, quem), f.get('decl'), f.get('guarda')); vistas.add(o.split(' ')[0])
-            for v in [v for nm in nomes for v in _varia(o, nm)]:
+            for v in [v for nm in nomes for v in _varia(o, nm)] + ([o[6:]] if o.startswith('fazer ') else []):      # (e a técnica dita sem o `fazer`)
                 S = copy.deepcopy(S0); conta += 1
                 try: luta.leva(S, [f"{quem.lower() if conta % 2 else quem}: {v}"])
                 except SystemExit as e: mau.append(f'`{v}` recusada: {str(e)[:90]}'); continue
@@ -645,7 +649,41 @@ def ac11(n):
     return _fim(f'AC11 A MESA SÓ OFERECE O QUE ACEITA ({k} comandos)', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11)
+# ---------- AC12 de fora de casa ----------
+def ac12():
+    import re, caca, masmorra, viagem, regiao, luta as LU, provas_unicas as PU, tabelas_regiao as RG
+    E0, pid = mundo(berco=_berco('rua'), build='a'); casa = next(l for l in E0['lugares'] if E0['lugares'][l].get('pop') and caca.ermos(E0, l) and masmorra.masmorras(E0, l) and regiao.estradas(E0, l)); ermo = caca.ermos(E0, casa)[0]
+    estado.aplica(E0, 'mestre', [['pessoa', pid, 'lugar', 'poe', casa], ['pessoa', pid, 'carga.tocha', 'soma', 3], ['pessoa', pid, 'moedas', 'soma', 50]], texto='a prova')
+    def cacada():
+        for s in range(1, 40):
+            LU.semente(s); E = copy.deepcopy(E0); quieto(caca.sair, E, pid, ermo, None, 1)
+            if caca.saida(E['gente'][pid]): return E
+    def descida(): E = copy.deepcopy(E0); quieto(masmorra.descer, E, pid, masmorra.masmorras(E, casa)[0], luz='tocha', quem_luz=pid); return E
+    def estrada():
+        E = copy.deepcopy(E0); e, o = regiao.estradas(E, casa)[0]; base, bicho = dict(RG.VIAGEM['base']), RG.VIAGEM['bicho']; RG.VIAGEM['base'] = {1: 1.0, 2: 1.0, 3: 1.0}; RG.VIAGEM['bicho'] = 0.0
+        try: estado.aplica(E, 'mestre', [['lugar', e, 'bando', 'poe', 3], ['estoque', e, 'prata', 'soma', 30]], texto='a prova'); quieto(viagem.ir, E, pid, o)
+        finally: RG.VIAGEM['base'] = base; RG.VIAGEM['bicho'] = bicho
+        return E
+    R = {}; mau = []; k = 0
+    with PU.rascunho() as raiz:
+        for nome, abre, marca in (('na caçada', cacada, 'caca'), ('na descida', descida, 'masmorra'), ('na estrada', estrada, 'viagem')):
+            d = os.path.join(raiz, 'fora_' + marca); os.makedirs(d, exist_ok=True); os.environ['MOTOR10_MUNDO'] = d; E = abre(); R[f'{nome}: a saída está aberta'] = isinstance((E['gente'][pid].get('marca') or {}).get(marca), dict); m = _Mesa(d, E)
+            outro = next(q for q in E['gente'] if q != pid and E['gente'][q].get('lugar') == casa); longe = regiao.estradas(E, casa)[0][1]; peca = next((i for i, x in E['itens']['itens'].items() if x.get('dono') == pid), 'i0001')
+            for c in (f'caca.py sair {ermo}', f'caca.py sair {ermo} blocos=1', f'caca.py coletar madeira:0 {ermo}', 'caca.py segue', 'caca.py atacar', 'caca.py volta', 'masmorra.py descer luz=tocha', 'masmorra.py sair', 'masmorra.py recuar', 'masmorra.py procurar', f'viagem.py ir {longe}', 'viagem.py segue',
+                      'viagem.py acampa 1', 'ato.py dormir 1', 'ato.py comer', 'ato.py comer carga', 'ato.py trabalhar 1', 'ato.py treinar 1 espada', 'ato.py descansar 1', 'ato.py esperar 1', 'oficio.py forjar arma adaga Comum', 'oficio.py jornal 1', f'oficio.py consertar {peca}', 'encanto.py jornal 1',
+                      'alquimia.py fazer cura Comum', 'mercado.py ver', 'mercado.py comprar comida 1', f'mercado.py vender {peca}', f'magia_mundo.py estudar seta com={outro} blocos=1', f'fala.py conta {outro} pequeno', 'missoes.py ver', 'contrato.py ver', f'gente.py ver {outro}', 'cura.py ver', 'turno.py abre'):
+                rc, t, mudou = m.da(c.split()); k += 1; l = next((x for x in t.splitlines() if re.search(r'efeito \[', x)), '') or _cru(c.split()[0], t)
+                if 'Traceback (most recent' in t or rc in (99, -9): mau.append(f"{nome}, `{c}`: erro de programa ({t.strip().splitlines()[-1][:90] if t.strip() else rc})")
+                elif l: mau.append(f"{nome}, `{c}`: registro cru na tela ({l[:80]})")
+                elif rc and mudou: mau.append(f"{nome}, `{c}`: recusou e mudou o save")
+        os.environ['MOTOR10_MUNDO'] = raiz
+    R[f"{k} comandos" + (f": {len(mau)} maus: " + '; '.join(mau[:8]) if mau else '')] = not mau
+    E = estrada(); v = E['gente'][pid]['marca']['viagem']; a = recusa(viagem.segue, E, pid) or ''; v['encontro'] = dict(tipo='bicho', especie='lobo', n=2, viu='eles', escuro=False); b = recusa(viagem.segue, E, pid) or ''
+    R['na estrada, o pedágio só se oferece ao bando: diante do bicho, atacar ou fugir'] = 'viagem.py pagar' in a and 'pagar' not in b and 'viagem.py atacar' in b and 'pedágio' in (recusa(viagem.pagar, E, pid) or '')
+    return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)
+
+
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11, ac12)
 
 
 def main(N=60, so=None):

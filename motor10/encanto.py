@@ -247,7 +247,7 @@ def main(a=None):
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 encanto.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] in ('gravar', 'pedra'): pos = T.feitico_dito(pos, 2 if pos[0] == 'gravar' else 1)      # (a equipe, MAGIA) o nome do feitiço com espaço ou hífen, com acento ou sem
     num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
     def peca(i):

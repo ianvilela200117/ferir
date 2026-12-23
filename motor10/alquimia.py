@@ -352,7 +352,7 @@ def main(a=None):
     if pos[0] == 'beber' and len(pos) < 2: falta('diga o que beber (a poção com a categoria, ou o id do elixir)', 'beber cura:0')
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1): falta('diga quantos blocos, em número inteiro (1 ou mais)', 'jornal 2')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     unica_oficio.ato_abre(E, pid); num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
     if pos[0] == 'beber' and pos[1] not in E['itens']['itens']: import bancada; pos = bancada.a_beber(E, pid, pos)      # (a bancada inteira) a poção que se bebe, como se fala, entre as que ele leva
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return

@@ -133,9 +133,8 @@ def grau_do(k, hab):
 
 
 def grau_na(p, k, hab):
-    """(a equipe, acertos) o grau que o nó dá NESTA pessoa: o do degrau, até onde o talento dela no caminho da habilidade deixa (o Negado para no Adepto; antes o evento recusava, ou o save ficava torto)"""
-    import tabelas_habilidades as H, habilidade, talento
-    return min(grau_do(k, hab), H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, hab)), H.GM))
+    """(a equipe, acertos) o grau que o nó dá NESTA pessoa: o do degrau, até onde o talento dela no caminho da habilidade deixa (tranca, logo abaixo)"""
+    return min(grau_do(k, hab), tranca(p, hab))
 
 
 def marcas_do(k, hab):
@@ -200,11 +199,25 @@ def efeitos_poe(E, pid, k):
     for e in n['ef']:
         if e[0] == 'hab' and e[1] in __import__('evolui').so_caminho(p): continue      # (a equipe, evolui) o nó da que virou trança é só caminho
         if e[0] != 'hab': continue
-        g = grau_na(p, k, e[1])
+        g = grau_do(k, e[1])
         if e[1] not in hb: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=g)])
         elif grau_novo(p, k, e[1]) > _grau(hb[e[1]]): ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=grau_novo(p, k, e[1]))])      # (a equipe, catálogo) a que já existe sobe um grau, até o teto do nó
         else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=_grau(hb[e[1]]), marcas=marcas_do(k, e[1]))])      # (a equipe, acertos) no teto do nó, as marcas dele somam às dela: o ponto nunca se perde
     return ef
+
+
+def tranca(p, hab):
+    """(a equipe, acertos) até que grau o talento desta pessoa, no caminho da habilidade, deixa a habilidade ir (o Negado, o Adepto; o Lerdo, o Mestre; os outros, o topo)"""
+    import tabelas_habilidades as H, habilidade, talento
+    return H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, hab)), H.GM) if isinstance(p.get('maestria'), dict) else H.GM
+
+
+def trancadas(p, ks):
+    """(a equipe, acertos) a frase das habilidades destes nós que o talento da pessoa segura abaixo do grau do nó, ou '' (só quem tem o talento trancado a lê)"""
+    import tabelas_habilidades as H
+    if not p: return ''
+    L = [(H.HABILIDADES[e[1]]['nome'], tranca(p, e[1]), grau_do(k, e[1])) for k in ks for e in NOS[k]['ef'] if e[0] == 'hab' and k not in tem(p) and e[1] not in (p.get('habilidades') or {}) and tranca(p, e[1]) < grau_do(k, e[1])]
+    return f"o talento de {p['nome']} tranca: " + '; '.join(f'{n} nasce {H.GRAUS[t]}, e não {H.GRAUS[g]}' for n, t, g in L) if L else ''
 
 
 # ---------- o que os nós somam (os ganchos) ----------
@@ -327,12 +340,15 @@ def ver_arvore(p, arv, serve=lambda k: ''):
     s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s, p)}")
     cz = [c for c in A.CRUZAMENTOS if arv in c['arvores']]
     if cz: L.append('  cruzamentos: ' + ' · '.join(f"{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c)}" for c in cz))
+    tr = trancadas(p, [k for k, n in NOS.items() if n['arvore'] == arv])      # (a equipe, acertos) o talento que tranca
+    if tr: L.append('  ' + tr)
     return '\n'.join(L)
 
 
 def _quem(E, args):
     import estado
     q = next((a.split('=', 1)[1] for a in args if a.startswith('quem=')), None) or estado.eu(E)
+    if q is not None: estado.pessoa_dita(E, q)      # (a equipe, acertos) a pessoa que não existe: uma frase
     return q, E['gente'].get(q)
 
 
@@ -360,6 +376,7 @@ if __name__ == '__main__':
     elif a[0] == 'cruzamentos':
         for c in A.CRUZAMENTOS: print(f"  {c['nome']} [{c['chave']}]: {' + '.join(A.ARVORES[x]['nome'] for x in c['arvores'])} (o degrau II nas duas; {A.CUSTO['cruz']} pt livres): {_ef_diz(c)}")
     elif a[0] == 'poe':
+        if resto and resto[0] in NOS and trancadas(p, [resto[0]]): print(trancadas(p, [resto[0]]) + '.')      # (a equipe, acertos) antes do ponto
         if not resto: sys.exit('qual nó? `arvore.py poe CHAVE`')
         if not p: sys.exit('não há personagem')
         pid = estado.pessoa_dita(E, pid); k = resto[0]; r = recusa(p, k)

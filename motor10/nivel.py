@@ -453,7 +453,7 @@ if __name__ == '__main__':
     import estado, ato
     op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = [x for x in a if not x.startswith('quem=')]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver':
         print(linha(E, pid))
         import atributos

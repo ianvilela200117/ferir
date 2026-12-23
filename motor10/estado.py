@@ -1418,12 +1418,13 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
         if p.get('trancas') and kind != 'classe' and __import__('evolui').recusa_aprende(p, k): return _erro(ef, __import__('evolui').recusa_aprende(p, k))      # (a equipe, evolui) a técnica que virou trança não volta
         hb = p.setdefault('habilidades', {})
+        if kind == 'arvore' and _int(g): g = min(g, __import__('arvore').tranca(p, k))      # (a equipe, acertos) o talento que tranca (o Negado, o Lerdo) recebe a habilidade do nó até onde pode: o evento recusava, ou o save ficava torto
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
             if kind == 'arvore':                            # (a build) o nó dá a que já existe: a origem passa à árvore, o grau sobe ao do degrau (as marcas, no mínimo as do grau)
                 r0 = hb[k]; r0['origem'] = org; tinha = r0.get('marcas', 0)
                 if _int(g) and g > r0.get('grau', 0): r0['grau'] = g; r0['marcas'] = max(r0.get('marcas', 0), H.MARCAS[g])
-                if _int(val.get('marcas')) and 0 < val['marcas'] <= H.MARCAS[4]: r0['marcas'] = max(r0['marcas'], tinha + val['marcas'])      # (a equipe, acertos) o ponto da build nunca se perde: as marcas do nó somam às que ela já tinha
+                if _int(val.get('marcas')) and 0 < val['marcas'] <= H.MARCAS[4]: r0['marcas'] = max(r0.get('marcas', 0), tinha + val['marcas'])      # (a junção) no teto do nó, as marcas dele somam às que ela já tinha: o ponto nunca se perde
                 return
             if kind in ('classe', 'legado') and (H.ORIGEM_TETO[kind] >= H.ORIGEM_TETO.get(velha, 0) or kind == 'classe'):      # (fase 4) a classe toma a habilidade que a pessoa já tem:
                 if H.apelao(k) and kind == 'classe' and not _classe_lendaria(org): return _erro(ef, 'o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção')
@@ -2485,10 +2486,10 @@ def lutador(E, pid, visivel=False, **mais):
     if m.get('presa') or m.get('coruja') or m.get('marca_ser') or m.get('doses_boas'): import unica_oficio; unica_oficio.leva_a_luta(E, pid, d, p)      # (a parte 10) a presa jurada, as flechas de coruja, a parte que a Marca despe, as doses do meio da fervura
     if m.get('voltou'): d['voltou'] = True                  # (fase 5b) o Chamado de Volta: uma vez na vida de cada um
     rp = _povo_reg(p)                                       # O POVO (etapa 4b): os traços e a coragem dele vão à luta (o nome vai em `povo_p`: o "povo" do lutador é o corpo das criaturas)
+    if p.get('arvore'): d['arvore'] = list(p['arvore'])      # (a equipe, acertos) os nós da build vão à luta: o acerto, o dano, a Defesa, o PV, o fôlego... (a pessoa do mundo pagava o nó e a ficha não o via)
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
-    if p.get('arvore'): d['arvore'] = list(p['arvore'])      # (a equipe, acertos) os nós da build vão à luta: o acerto, o dano, a Defesa, o PV, o fôlego... (a pessoa do mundo pagava o nó e a ficha não o via)
     if m.get('benzimento'): d['coragem'] = d.get('coragem', 0) + __import__('catalogo').benzido(E, p)      # (a equipe, catálogo) o Benzimento do dia, na coragem
     import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
     tt = __import__('nome_lamina').na_luta(E, pid)           # (a equipe, nome) o título que vale: a coragem, ou o dano contra o que ele mata
