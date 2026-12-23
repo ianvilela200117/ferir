@@ -347,7 +347,7 @@ def so_faz(p): f = _fere(p); return f'só lançando {f}' if f else 'só atacando
 def abre(A, B, surpresa=None, cena=None):
     """a luta medida abre como a do jogo: o primeiro de A é o personagem, comandado, com a ordem mais simples (quem o jogador comanda não foge nem se rende pelo dado)"""
     import copy, luta
-    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True, **(cena or dict(surpresa=surpresa))); o = ordem_simples(A[0])
+    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); c = dict(cena or dict(surpresa=surpresa)); q = c.pop('ceu', None); S = luta.nova(A, copy.deepcopy(B), quieto=True, **c); q and __import__('ceu').abre(S, dict(q)); o = ordem_simples(A[0])
     if o != 'atacar':
         try: luta.ordem(S, f"{A[0]['nome']}: {o}")
         except SystemExit: pass                              # (sem foco ou sem Mana para isso: ataca)
@@ -367,7 +367,16 @@ def mede(E, A, B, basta=0, risco=1, k=None, cena=None, cego=False):
     return v / n, m / n, m1 / n
 
 
-def conta_do_encontro(E, pid, B, com=(), inicio='perto', surpresa=None, lugar=None, tempo=None, passagem=None, chefe=False):
+def _ceu_dela(E, pid, inicio, tempo):
+    """o céu da luta que ele abriria agora a céu aberto, como o ceu.na_luta o põe (com o improviso que estiver de pé), sem gastar nada: escreve em `tempo` e devolve o registro, ou None"""
+    import ceu
+    if not ceu.vale(E) or not ceu.aberto(E, estado.onde(E, pid)): return None
+    q, _, _, imp = ceu._da_luta(E, pid)
+    if imp == 'luz' and 'escuro' in tempo: tempo.remove('escuro')
+    return ceu.registro(q or 'limpo', ceu._bloco(E, pid) % M.BLOCOS_DIA, ceu._longe(dict(inicio=inicio)), tempo)
+
+
+def conta_do_encontro(E, pid, B, com=(), inicio='perto', surpresa=None, lugar=None, tempo=None, passagem=None, chefe=False, aberto=False):
     """(o jogador de guerra) A CONTA DO ENCONTRO, dita antes de ele escolher (a caça, a estrada, a masmorra): de cada 100 lutas como esta, com o corpo de agora e só atacando, em quantas ele vence e em
     quantas morre, medida em P.MEDE_ENCONTRO lutas do próprio motor, com outro dado (o da luta do jogo não anda). Dois personagens morreram para as ratazanas, e a tela só dizia "perigo de morte para quem está
     sozinho". Com `passagem` (o lugar da boca do corredor), a conta de esperar ali também. O que o chefe esconde a conta não sabe, e diz (leitura.esquece). Cala com a leitura desligada (os bancos que jogam muitas lutas) e quando a conta não se faz"""
@@ -375,8 +384,9 @@ def conta_do_encontro(E, pid, B, com=(), inicio='perto', surpresa=None, lugar=No
     p = _p(E, pid); ids = [pid] + [c for c in com if E['gente'].get(c, {}).get('estado') == 'vivo' and c != pid]
     if not (leitura.LIGADA and (E.get('mundo') or {}).get('meta') and B and p.get('estado') == 'vivo'): return ''
     try:
+        tempo = list(tempo or []); ceu_ = _ceu_dela(E, pid, inicio, tempo) if aberto else None
         with leitura.guardado():
-            A = [estado.lutador(E, k) for k in ids]; v, m, eu = mede(E, A, copy.deepcopy(B), k=P.MEDE_ENCONTRO, cena=dict(inicio=inicio, surpresa=surpresa, lugar=lugar, tempo=tempo), cego=chefe); boca = mede(E, A, copy.deepcopy(B), k=P.MEDE_ENCONTRO, cena=dict(inicio='perto', lugar=passagem, tempo=tempo), cego=chefe) if passagem else None
+            A = [estado.lutador(E, k) for k in ids]; v, m, eu = mede(E, A, copy.deepcopy(B), k=P.MEDE_ENCONTRO, cena=dict(inicio=inicio, surpresa=surpresa, lugar=lugar, tempo=tempo, ceu=ceu_), cego=chefe); boca = mede(E, A, copy.deepcopy(B), k=P.MEDE_ENCONTRO, cena=dict(inicio='perto', lugar=passagem, tempo=tempo), cego=chefe) if passagem else None
     except (SystemExit, KeyError, ValueError, TypeError, ZeroDivisionError, StopIteration, AttributeError): return ''
     so = len(ids) == 1; diz = lambda x: f"{'você vence' if so else 'vocês vencem'} {cem(x[0])} e {'morre' if so else 'você morre'} em {cem(x[2])}" + (f" (alguém dos seus, em {cem(x[1])})" if not so and x[1] > x[2] else '')
     return (f"A CONTA, com o corpo de agora e {so_faz(p)}: de cada 100 lutas como esta, {diz((v, m, eu))}" + (f"; na `passagem`, {diz(boca)}" if boca else '') + (' (sem contar o que o chefe esconde).' if chefe else '.')

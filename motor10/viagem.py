@@ -223,7 +223,7 @@ def _risco(E, pid, v, enc):
         from pessoas import padrao, veste; from itens import cat_i
         B = [dict(veste(padrao(b['nome'], b['nivel'], molde=b['molde']), arma=(b['veste']['arma'][0], cat_i(b['veste']['arma'][1])), armadura=('couro', 0)), **({'linha': b['linha']} if b.get('linha') else {})) for b in _salteadores(E, pid, v, enc)]
     else: import bichos; B = bichos.bando(enc['especie'], estado.sorte_fixa(E, f"porta|bando|{enc['especie']}"), n=enc['n'])
-    x = porta.conta_do_encontro(E, pid, B, v.get('com') or (), 'longe' if enc.get('viu') == 'nós' else 'perto', 'B' if enc.get('viu') == 'nós' else None, tempo=['escuro'] if enc.get('escuro') else None); return x and '\n' + x
+    x = porta.conta_do_encontro(E, pid, B, v.get('com') or (), 'longe' if enc.get('viu') == 'nós' else 'perto', 'B' if enc.get('viu') == 'nós' else None, tempo=['escuro'] if enc.get('escuro') else None, aberto=True); return x and '\n' + x
 
 
 def _fuga_diz(E, pid):

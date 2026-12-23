@@ -631,7 +631,7 @@ def _risco(E, pid, enc):
     if enc.get('toca'): import criaturas; B = criaturas.toca(E, s['ermo'], enc['n'])
     else: B = bichos.bando(enc['especie'], estado.sorte_fixa(E, f"porta|bando|{enc['especie']}"), n=enc['n'])
     for b, fd in zip(B, enc.get('feridos') or []): b['pv'] = fd['pv']; b['feridas'] = [list(x) for x in fd['feridas']]
-    return __import__('porta').conta_do_encontro(E, pid, B, s.get('com') or (), ini, surp, tempo=['escuro'] if enc.get('escuro') else None)
+    return __import__('porta').conta_do_encontro(E, pid, B, s.get('com') or (), ini, surp, tempo=['escuro'] if enc.get('escuro') else None, aberto=True)
 
 
 def _le_encontro(E, pid, enc, restam):
