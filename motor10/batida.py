@@ -160,7 +160,7 @@ def _a_fera(E, pid, lid, rs, res):
     de = _quem(E, pid, res, P.BATE['fera']['papeis'], rs); memo = {}; ja = {m['alvo'] for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid and m['estado'] in ('aberta', 'tomada')}
     c = [(estado.especie(e)['nivel'], er, e, nn[1], pg, pq) for er in porta.matos(E, lid) for e, (nn, pg, pq) in P.CACA.items() if e not in ja and porta._ha_fera(E, er, e, nn[1]) and porta.chance_fera(E, pid, e, memo) >= P.ALCANCE]
     if not de or not c: return None
-    _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); return dict(de=de, er=er, esp=esp, n=n, porque=pq, quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 2) for x in porta.fera(E, pid, esp, memo)])
+    _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); return dict(de=de, er=er, esp=esp, n=n, porque=porta._pq(E, pq, rs), quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 2) for x in porta.fera(E, pid, esp, memo)])
 
 
 def _a_mau_olhado(E, pid, lid, rs, res):
