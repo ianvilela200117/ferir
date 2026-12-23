@@ -509,7 +509,8 @@ def volta(E, S, f, pid, ja=()):
     usadas = set(S.get('usadas') or []); vestidas = {pc.get('item') for pc in list((f.get('partes') or {}).values()) + [f.get('escudo')] if isinstance(pc, dict)}      # a arma conta se bateu; o que se veste, se esteve na luta
     ids = {(S['itens'].get(k) or {}).get('id') or k for k in usadas | vestidas}
     m = {k: v for k, v in ((p.get('marca') or {}).get('laco') or {}).items() if (E['itens']['itens'].get(k) or {}).get('dono') == pid}; novo = {k: dict(v) for k, v in m.items()}; ef = []
-    for iid in sorted((x for x in ids if x in E['itens']['itens']), key=lambda x: (x not in novo, ('arma', 'foco', 'armadura', 'escudo').index(E['itens']['itens'][x]['tipo']) if E['itens']['itens'][x]['tipo'] in B.LACO_TIPOS else 9, x)):
+    largou = (p.get('marca') or {}).get('laco_largou') or []      # (a que ele largou espera a vez: a vaga é da que ele ainda não largou)
+    for iid in sorted((x for x in ids if x in E['itens']['itens']), key=lambda x: (x not in novo, x in largou, ('arma', 'foco', 'armadura', 'escudo').index(E['itens']['itens'][x]['tipo']) if E['itens']['itens'][x]['tipo'] in B.LACO_TIPOS else 9, x)):
         it = E['itens']['itens'].get(iid)
         if not it or it.get('dono') != pid or not it.get('uso') or it['tipo'] not in B.LACO_TIPOS: continue
         fica = next((x['dur'][0] for x in S['itens'].values() if x.get('id') == iid), it['dur'][0])
@@ -522,7 +523,8 @@ def volta(E, S, f, pid, ja=()):
             S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, a peça já tinha' if not veio else 'pede 10 a menos do atributo' + ('' if dele else f" e {B.LACO_ASSENTA[it['tipo']]}") + ', só com você' + (f'; dê-lhe um nome (`oficio.py batiza {iid} "Nome"`)' if it['nome'] == _padrao(it) else '') if g == 1 else
                                                  f'mais um efeito por escolher (`oficio.py efeito {iid}`)' if g == 2 else f'aceita o REFORÇO: volta à bigorna e sobe de categoria guardando o nome e os efeitos (`oficio.py forjar ... reforca={iid}`)')))
         x['grau'] = g
-    return ([['pessoa', pid, 'marca.laco', 'poe', novo]] if novo != m else []) + ef
+    fora = [k for k in largou if k not in novo]             # (a que voltou à mão, por não haver outra, deixa de ser largada)
+    return ([['pessoa', pid, 'marca.laco', 'poe', novo]] if novo != m else []) + ([['pessoa', pid, 'marca.laco_largou', 'poe', fora]] if fora != largou else []) + ef
 
 
 def _laco_da(E, pid, it, g, ja=()):
@@ -592,8 +594,9 @@ def larga(E, pid, iid=None):
     estado = _E(); p = E['gente'][pid]; m = {k: v for k, v in ((p.get('marca') or {}).get('laco') or {}).items()}; nm = lambda k: (E['itens']['itens'].get(k) or {}).get('nome', k)
     tem = ', '.join(f'{nm(k)} ({k})' for k in m) or 'nenhuma'
     if iid not in m: sys.exit(f"diga a peça que já tem laço com {p['nome']}: `python3 bancada.py larga ITEM` (as que há: {tem}). Nada mudou.")
-    m.pop(iid); estado.aplica(E, 'mestre', [['pessoa', pid, 'marca.laco', 'poe', m]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} deixa de se fiar em {nm(iid)}")
-    return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, a peça volta a pedir o que pedia, e a vaga abre para outra (cabem {B.LACO_PEGA}). O nome e o efeito que ela já ganhou ficam nela."
+    m.pop(iid); foi = [k for k in (p.get('marca') or {}).get('laco_largou') or [] if k != iid and (E['itens']['itens'].get(k) or {}).get('dono') == pid] + [iid]
+    estado.aplica(E, 'mestre', [['pessoa', pid, 'marca.laco', 'poe', m], ['pessoa', pid, 'marca.laco_largou', 'poe', foi]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} deixa de se fiar em {nm(iid)}")
+    return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, a peça volta a pedir o que pedia, e a vaga (cabem {B.LACO_PEGA}) é da próxima que lutar de verdade com {p['nome']} e que ainda não tenha sido largada. O nome e o efeito que ela já ganhou ficam nela."
 
 
 def laco_mesa(E, pid):
