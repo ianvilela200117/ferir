@@ -20,7 +20,7 @@ LE16 A LEITURA COM AS OUTRAS FRENTES (a conferência do motor junto): o duelo, o
 LE17 O QUE A TELA CALAVA: `atar` e as ordens do dom e da peça na tela, aceitas; o sangue que derruba antes de o outro agir; a técnica de tiro que espera; o Golpe de Voto no registro; o registro que junta os erros.
 Uso: python3 provas_leitura.py [N] [le1 le9 ...]      (N: as lutas das medidas; sem ele, 300)
 """
-import contextlib, copy, io, json, os, pickle, random, re, sys, time
+import collections, contextlib, copy, io, json, os, pickle, random, re, sys, time
 import tabelas as T, tabelas_leitura as TL
 import agora, bichos, criaturas, estado, leitura, luta, magia
 import provas_build as PB
@@ -608,6 +608,7 @@ def le17(n):
     S, f = cena([heroi()], [homem('Rui')], antes=fim); l = leitura.le(S); l = l if isinstance(l, str) else ' '.join(map(str, l or [])); R[f'o sangue que o derruba antes de o outro agir é dito, e a linha não some ({l[:110]})'] = 'nada antes de Prova cair' in l
     log = ['— RODADA 1 —'] + [f'  goblin 4 atira em Teste: {x} contra 29,5, erra' for x in ('19,5', '−2,5', '8,5')] + ['  goblin 4 atira em Teste: 30 contra 29,5, tronco: 6 (90/100)', '  goblin 5 atira em Teste: 7 contra 29,5, erra']; cheio = ['x' * TL.REGISTRO]
     R['o registro grande junta os erros seguidos, com os dados todos; o pequeno fica como é'] = leitura.enxuga(log) == log and leitura.enxuga(cheio + log)[1:] == [log[0], '  goblin 4 atira em Teste e erra as 3: 19,5 · −2,5 · 8,5 contra 29,5', log[4], log[5]]
+    v = collections.Counter({('vem_bate', 'Prova', None): 11, ('bate', 'Ana', None): 9}); w = collections.Counter({('vem_bate', 'Prova', None): 11, ('bate', 'Prova', None): 6, ('bate', 'Ana', None): 3}); R['em quem, contado em todas as vezes em que ele bate, e não só nas em que vem'] = (leitura._mais_votado(v)[1], leitura._mais_votado(w)[1]) == ('um de vocês', 'Prova')
     R['o número negativo leva o sinal de menos'] = (luta._n(-2.75), luta._n(23.5), luta._n(0)) == ('−2,75', '23,5', '0')
     # a técnica de tiro mandada com o inimigo colado esperava a luta inteira, calada
     a = heroi('caça', 1); a['habilidades'] = dict(a['habilidades'], tiro_perna=dict(grau=2)); S, f = cena([a], [homem('Rui')]); r = luta.por_nome(S, 'Rui'); f['pv'] = f['pvmax'] = r['pv'] = r['pvmax'] = 900; luta.leva(S, ['Prova: fazer tiro na perna em Rui']); vezes = 0

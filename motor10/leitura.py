@@ -134,9 +134,10 @@ def _mais_votado(v):
     if vem + bate > n / 2 and min(vem, bate) >= n / 4: return ('vem_se', None, None)
     (que, oq), k = atos.most_common(1)[0]; em = collections.Counter()
     for (x, q, y), c in v.items():
-        if (x, y) == (que, oq) and q: em[q] += c
-    if not em: return (que, None, oq)
-    q, c = em.most_common(1)[0]; return (que, q if c >= TL.LE_CERTO * k else 'um de vocês', oq)
+        if q: em[q] += c
+    if not any(q for (x, q, y) in v if (x, y) == (que, oq)): return (que, None, oq)
+    # (a conferência da leitura) em quem, contado em TODAS as vezes em que ele pega alguém, e não só nas deste ato: quem ora vem até você e ora bate no aliado que veio até ele saía "vem e bate em você", e em mais da metade batia no outro
+    q, c = em.most_common(1)[0]; return (que, q if c >= TL.LE_CERTO * sum(em.values()) else 'um de vocês', oq)
 
 
 def _em_quem(Y, f, ac):
