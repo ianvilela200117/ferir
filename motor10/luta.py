@@ -1166,6 +1166,7 @@ def _fica(S, a):
 def _livre(S, f, nx, avanca):
     """dá para entrar na casa nx? 'sim' · 'troca' (corredor cheio: troca de lugar com um aliado) · 'contorna' (campo aberto:
     passa pela casa do inimigo que os outros seguram) · '' (não dá)"""
+    if S.get('masmorra') and __import__('leitura').porta(f, nx): return ''      # (a equipe, leitura) o morto que guarda uma sala não larga a porta
     larg = S['lugar'].get('largura'); la = [e for e in inimigos(S, f) if e['x'] == nx]
     if la:
         if larg or not avanca: return ''
@@ -1476,6 +1477,7 @@ def _turno(S, f):
             golpe(S, f, ac[1], w); f['fol'] -= w['folego'] * mult; f['recarga'] = w['recarga'] if w['distancia'] else 0
             if f['recarga'] and f.get('unicas'): f['recarga'] = unica_luta.recarga(S, f, w)      # (a parte 10) a Recarga de Muralha
         elif ac[0] == 'sopro':
+            f['soprou'] = True                              # (a equipe, leitura) o sopro que já se viu entra na conta de quem lê a luta
             ws = f['sopro']; f['fol'] -= ws['folego'] * mult; f['sopro_r'] = TB.SOPRO['recarga']; diz(S, f"  {f['nome']} SOPRA")
             for e in _no_sopro(S, f):
                 if f['estado'] == 'pe' and e['estado'] == 'pe': golpe(S, f, e, ws, livre='o sopro')
@@ -1762,6 +1764,7 @@ def passo(S):
     """o turno de UM lutador (abre a rodada se for o caso, e a fecha depois do último)"""
     if _rendem(S): return                                   # (a conferência do Dia 59) a ordem de render-se, antes de qualquer um agir
     if not S['fila']: _abre_rodada(S)
+    if (S.get('foge') or S.get('foge_deve')) and __import__('leitura').foge(S): return      # (a equipe, leitura) a ordem `fugir` vale já, antes de qualquer um agir
     f = por_nome(S, S['fila'].pop(0))
     if S['r'] == 1 and S['surpresa'] == f['lado'] and _raro(f) == 'sono_lebre' and f['estado'] == 'pe' and not f.get('sono_viu'):      # (fase 3) o SONO DE LEBRE: nunca é surpreendido
         f['sono_viu'] = True; f['raro_fez'] = True; diz(S, f"  {f['nome']} não foi pego dormindo (o Sono de Lebre): age na primeira rodada")
@@ -1772,6 +1775,7 @@ def passo(S):
                 for lim in (0.5, 0.25):
                     if c['pv_visto'] >= c['pvmax'] * lim > c['pv']: _para(S, c, f"{c['nome']} está abaixo de {int(lim * 100)}% do PV")
                 c['pv_visto'] = c['pv']
+    __import__('leitura').abriu(S)                          # (a equipe, leitura) A ABERTA: um deles foi ao chão, ficou tonto, preso ou sem fôlego perto dos seus (não rola nem escreve: só para)
     if not S['fila'] or S['fim']: S['fila'] = []; _fecha_rodada(S)
 
 
@@ -1872,7 +1876,7 @@ def situacao(S):
     if S['r'] == 0 and S['avisos']: L.append('AVISOS: ' + ' · '.join(S['avisos']))
     if S['paradas']: L.append('PAROU PORQUE: ' + ' · '.join(S['paradas']))
     if any(f.get('controla') and f['lado'] == 'A' and f['estado'] == 'pe' for f in S['L']) and not S.get('fim'):      # (a etapa 310, a parte 7) AS ORDENS DE AGORA de quem o jogador comanda (nada rola)
-        import agora; L += agora.linhas(S)
+        import leitura; L += leitura.linhas(S, L)           # (a equipe, leitura) o que eles vão fazer, as ordens com a conta, no tamanho do celular (a tabela inteira de cada coisa segue no agora.linhas)
     return '\n'.join(L)
 
 
@@ -1999,6 +2003,7 @@ def ordem(S, txt):
     post = pal.pop() if pal[-1] in T.POSTURAS or (pal[-1] == 'bigorna' and S.get('hab') and habilidade.tem(f, 'bigorna')) else None
     if not pal: pal = ['atacar']
     acao = pal[0]; resto = ' '.join(pal[1:]) or None
+    if acao == 'fugir': import leitura; return leitura.ordem_fugir(S, f, resto, quebra)      # (a equipe, leitura) FUGIR DE VERDADE: `fugir`, `fugir largando a carga`, `fugir largando a arma`
     if acao == 'render' and (resto or (deles and all(o.get('bicho') for o in deles))):      # (a conferência do Dia 59) a ordem de render-se: ninguém se rende a um bicho (3.14)
         sys.exit(f'"render" não leva nome (veio "{resto}")' if resto else f"ninguém se rende a um bicho (3.14): {f['nome']} foge (`{f['nome']}: recuar`) ou luta")
     k = _jura_que_quebra(S, f, acao)
@@ -2046,7 +2051,7 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: sys.exit('"animar" não leva nome (o escudo conta para os seus a 2 casas)')
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, atirar, render; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, atirar, render, fugir; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])

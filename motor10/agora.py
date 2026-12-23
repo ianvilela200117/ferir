@@ -228,6 +228,16 @@ def opcoes(S, f):
     return out
 
 
+def cabeca(S, f, os_):
+    """(a equipe, leitura) a linha de cima das ordens de alguém: como se escreve, qual é a ordem de antes (a que segue sem ordem nova) e o que sai uma vez só. A ordem de magia não é a que fica: o mago da seta
+    lançava uma e ia bater de cajado; a Arte também sai uma vez, e também aceita o `sempre`"""
+    q = [nm for nm, tem in (('o feitiço', any(str(o.get('ordem')).startswith('lancar ') for o in os_)), ('a Arte', any(o.get('k') in H.ARTES for o in os_))) if tem]
+    uma = f"; {' e '.join(q)} {'saem' if len(q) > 1 else 'sai'} uma vez, e com `sempre` no fim {'seguem' if len(q) > 1 else 'segue'}" if q else ''
+    era = S['ordens'].get(f['nome']); era = era if isinstance(era, dict) else None; pos = (era or {}).get('postura') or f.get('postura')
+    segue = 'ataca' if not era else 'vale a de antes' if era.get('acao') == 'unica' else f"segue `{_lt()._escrita(era)}{' ' + pos if pos not in (None, 'firme') else ''}`"
+    return f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, {segue}{uma}):"
+
+
 def linhas(S):
     """as ORDENS DE AGORA de cada um que o jogador comanda, uma linha por coisa: primeiro o que pode, depois o que não pode e por quê, e o que vale sozinho"""
     out = []
@@ -235,8 +245,7 @@ def linhas(S):
         if f['lado'] != 'A' or not f.get('controla') or f['estado'] != 'pe' or S.get('fim'): continue
         os_ = opcoes(S, f); HB = _hb(); w = _lt().arma_de(S, f); soz = [k for k in (f.get('hab') or {}) if k in SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []
         if not os_ and not soz: continue
-        uma = '; o feitiço com `sempre` segue até a Mana acabar, o alvo cair ou vir outra ordem; sem ele, e a poção e o encanto, saem uma vez e volta a ordem de antes' if any(o.get('magia') for o in os_) else ''      # (a ordem de magia não é "a de antes" que fica: o mago da seta lançava uma e ia bater de cajado)
-        out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes{uma}):")
+        out.append(cabeca(S, f, os_))                       # (a equipe, leitura) a mesma linha nas duas tabelas
         for o in os_:
             if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}` {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))
         nao = [o for o in os_ if not o['pode']]

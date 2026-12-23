@@ -108,6 +108,7 @@ def ficha(F, p):
     fu = mod(p, 'furia'); cj = TP.POVOS[pv]['ganchos'].get('conjura')
     if fu: F['furia_p'] = list(fu)
     if cj: F['povo_conj'] = dict(cj)
+    if mod(p, 'fuga'): F['povo_fuga'] = mod(p, 'fuga')      # (a equipe, leitura) a ordem `fugir` da luta
 
 
 def frase(povo):
