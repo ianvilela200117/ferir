@@ -1307,7 +1307,9 @@ def _decide(S, f, pagou):
         _para(S, f, f"{f['nome']} recuperou o fôlego ({'/'.join(map(str, _fol_visto(f)))}): a ordem de tomar fôlego acabou, e agora segura até nova ordem", so_controlado=True)      # (a conferência do Dia 59) sem o dom escondido
     if acao in ('atar', 'animar', 'sede') and f.get('controla'):     # (fase 1b) as ordens de uma vez: atar [ALIADO] e animar (o Escudo que Conta); (fase 5a) e a Sede; depois, volta a ordem de antes
         if f.get('_a_mais'): return ('espera',)             # (a equipe, acertos) a ação a mais do esforço só golpeia: a ordem espera o turno que vem (saía da fila sem se fazer, calada)
-        _acabou(S, f, o)
+        _acabou(S, f, o); q = por_nome(S, o['alvo']) if acao == 'atar' and o.get('alvo') not in (None, f['nome']) else f
+        if not q or q is not f and (dist(f, q) > 1 or q['estado'] != 'pe' and q not in (habilidade.caidos_ataveis(S, f) if S.get('hab') else ())):      # (a equipe, acertos) quem ele ia atar mudou de lugar ou caiu: ele se atava no lugar, sem a mesa dizer
+            m = f"{o['alvo']} " + ('já não está ao lado dele' if q and dist(f, q) > 1 else 'já não está de pé'); diz(S, f"  {f['nome']} não ata {o['alvo']}: {m} (a ação não se gastou)"); _para(S, f, f"a atadura de {f['nome']} não pôde: {m}", so_controlado=True); return _decide(S, f, pagou)
         return ('atar', o.get('alvo')) if acao == 'atar' else ('animar',) if acao == 'animar' else ('sede',)
     if S.get('lenda') and not f.get('controla') and f.get('sede_arma') and not f.get('sede_acesa') and (w.get('efeitos') or {}).get('sede') and f['pv'] < f['pvmax'] * TPC.SEDE['acorda_pv']:
         return ('sede',)                                    # (fase 5a) quem o jogador não comanda acorda a Sede quando o PV cai abaixo da metade

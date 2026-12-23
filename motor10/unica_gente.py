@@ -3222,6 +3222,7 @@ def _hoje_nao(S, f, k, n, quando, quem=None, alvo=None, **x):
     import luta as L
     if quando == 'ordem':
         if alvo and alvo['lado'] == f['lado'] and alvo is not f: f['uni_hoje'] = alvo['nome']; L.diz(S, f"  {f['nome']} vela por {alvo['nome']}: hoje não")
+        else: f.pop('uni_hoje', None); L.diz(S, f"  {f['nome']}, Hoje Não: vela pelo primeiro dos seus que cair (`fazer hoje em ALIADO` escolhe por quem)")      # (a equipe, acertos) sem um dos seus dito, a ordem saía da fila calada
         return None
     if quando == 'rodada_vira':
         for c in S['L']:

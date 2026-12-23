@@ -718,7 +718,53 @@ def ac13():
         c = PU._Cena('palavra_na_boca', 0); R['`guarda Seta`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'guarda Seta') is None and UG._u(c.p, 'boca')['f'] == 'seta'
         c = PU._Cena('ps_arc_truque', 0); L, n = UG.truque_falta(c.E, c.eu); f = next(x for x in L if '-' in x or any(ord(y) > 127 for y in x)); nm = T.nome_feitico(f).replace('-', ' ').title(); R[f'`truque {nm}`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'truque ' + nm) is None and f in c.p['feiticos']
     mau, n = _espera(); R[f'{n} ordens que esperam (o alvo longe, o fôlego que enche, a ação a mais do esforço): nenhuma sai da fila sem se fazer ou sem a mesa dizer' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 40
-    return _fim('AC13 A CONFERÊNCIA', R)
+    R.update(_tortas()); return _fim('AC13 A CONFERÊNCIA', R)
+
+
+def _tortas():
+    """as ordens de `fazer` tortas e as do livro das únicas que a mesa não lia: {o que se confere: passou}"""
+    import provas_build as PB, provas_unicas_luta as PL, unica_luta, unica, tabelas_unicas as U, bichos
+    R = {}; W = unica_luta
+    def cena(k=None, g=1):
+        luta.semente(2); S = PB._cena(*PB.TODAS[0][:2], contra=[dict(bichos.bicho('goblin'), nome=f'goblin {j}') for j in (1, 2)]); S.update(quieto=False, comecou=True); f = luta.por_nome(S, 'Prova'); a = copy.deepcopy(f); a.update(nome='Ana', id='x', controla=False); S['L'].append(a)
+        for x in S['L']: x.update(x=2 if x['lado'] == 'B' else 0, pv=1000, pvmax=4000, moral='firme' if x['lado'] == 'B' else x.get('moral'))
+        if k: PL._da(S, f, k, g)
+        f.update(carga={'cura:0': 2, 'veneno:0': 2}, fol=f['folmax']); return S, f
+    def tenta(k, od, g=1):
+        S, f = cena(k, g)
+        try: luta.leva(S, [f'Prova: {od}'])
+        except SystemExit as e: return str(e), S
+        except Exception as e: return 'ERRO ' + repr(e), S
+        return '', S
+    m = [tenta(None, od)[0] for od in ('fazer em goblin 1', 'fazer sempre', 'fazer')]; R['`fazer em goblin 1` e `fazer sempre`, sem a técnica: a mesa diz a forma' + ('' if all(x and not x.startswith('ERRO') for x in m) else f': {m}')] = all(x and not x.startswith('ERRO') for x in m)
+    pal = lambda k: (U.palavras(U.HABS[k]) or [k])[0]; ps = [k for k, v in W.FEITIO.items() if v[2] == 'passiva'] + [k for k, h in U.HABS.items() if h['quando'] == 'passiva' and k not in W.FEITIO and unica.feita(k, 'luta') and not U.palavras(h)]
+    mau = [k for k in ps if 'vale por si' not in tenta(k, f'fazer {pal(k)}')[0]]; R[f'{len(ps)} únicas que valem por si: mandadas, a mesa diz que não têm ordem na luta (eram aceitas caladas, e duas quebravam a rodada)' + (f': {mau[:5]}' if mau else '')] = not mau and len(ps) > 20
+    fora = [k for k, v in W.FEITIO.items() if v[0] != 'casa' and k not in W.LE_CASA and U.HABS.get(k)]; mau = [f'{k}: {m[:60]!r}' for k in fora for m in [tenta(k, f'fazer {pal(k)} casa 1')[0]] if not m or m.startswith('ERRO')]
+    R[f'{len(fora)} únicas que não vão numa casa: `casa 1` é recusada (era aceita, e não valia nada; no Gole, erro de programa)' + (f': {mau[:4]}' if mau else '')] = not mau and len(fora) > 200
+    for od, quem, sinal in (('fazer frasco cura casa 0', ('Prova', 'Ana'), 'recupera'), ('fazer frasco veneno casa 2', ('goblin 1', 'goblin 2'), 'o vidro e o que havia nele'), ('fazer estacas', None, None)):
+        k = 'frasco_atirado' if 'frasco' in od else 'estacas_na_lama'; m, S = tenta(k, od, 1)
+        if k == 'estacas_na_lama': u = luta._fila(S, luta.por_nome(S, 'Prova')); R['`fazer estacas`, como o livro manda: na casa da frente' + (f': {m}' if m else '')] = not m and u[0].get('unica') == k and u[0]['casa'] == luta.por_nome(S, 'Prova')['x'] + luta.frente(luta.por_nome(S, 'Prova')); continue
+        S['log'] = []
+        for _ in range(8):
+            if m or any('FRASCO ATIRADO' in l for l in S['log']): break
+            luta.passo(S)
+        R[f'`{od}`, como o livro manda: o frasco quebra em quem ele serve' + (f': {m}' if m else '')] = not m and any(sinal in l and any(q in l for q in quem) for l in S['log']) and not any(sinal in l and any(x['nome'] in l for x in S['L'] if x['nome'] not in quem) for l in S['log'])
+    def toma(od, quem):                                      # (Fica na Minha Conta) o golpe que derrubaria `quem`: ele toma a parte dele?
+        m, S = tenta('minha_conta', od) if od else ('', cena('minha_conta')[0]); r = copy.deepcopy(luta.por_nome(S, 'Ana')); r['nome'] = 'Rui'; S['L'].append(r); return not m and W._minha_conta(S, luta.por_nome(S, 'goblin 1'), luta.por_nome(S, quem), 5000) < 5000
+    def ve(od, quem):                                        # (a Lição Virada) a técnica de `quem`: ele a responde?
+        m, S = tenta('licao_virada', od) if od else ('', cena('licao_virada')[0]); f, e = luta.por_nome(S, 'Prova'), luta.por_nome(S, quem); f['x'] = e['x']; e['_uni_tec'] = ['corta_fivela', {}]; S['log'] = []; W._licao(S, f, 'licao_virada', unica.luta_n(f, 'licao_virada'), 'inimigo_golpeia', de=e, w=luta.arma_de(S, e), alvo=f); return not m and any('CONHECE' in l.upper() for l in S['log'])
+    v = [toma('', 'Rui'), toma('fazer conta', 'Rui'), toma('fazer conta em Ana', 'Ana'), not toma('fazer conta em Ana', 'Rui')]; R['`fazer conta em Ana` escolhe por quem, como o livro diz (o nome dito não valia nada)' + ('' if all(v) else f': {v}')] = all(v)
+    v = [ve('', 'goblin 1'), ve('fazer licao', 'goblin 1'), ve('fazer licao em goblin 2', 'goblin 2'), not ve('fazer licao em goblin 2', 'goblin 1')]; R['`fazer licao em goblin 2` espera por um só, como o livro diz (idem)' + ('' if all(v) else f': {v}')] = all(v)
+    v = []
+    for x, est in ((-4, 'pe'), (0, 'caido'), (0, 'pe')):     # quem ele ia atar anda para longe, cai, ou fica
+        m, S = tenta(None, 'atacar goblin 1'); luta.leva(S, ['Prova: atar Ana']); a = luta.por_nome(S, 'Ana'); a['filetes'].append([8, 6, 'corte', False]); luta.por_nome(S, 'Prova')['filetes'].append([8, 6, 'corte', False]); a.update(x=x, estado=est); S['log'] = []; S['paradas'] = []
+        for _ in range(12):
+            if any('Prova ' in l and 'ata ' in l for l in S['log']): break
+            luta.passo(S); a.update(x=x, estado=est)
+        t = ' '.join(S['log']); v.append('Prova ata Ana' in t if (x, est) == (0, 'pe') else 'Prova não ata Ana' in t and 'Prova se ata' not in t and any('atadura de Prova não pôde' in q for q in S['paradas']))
+    R['`atar Ana`, e Ana andou ou caiu antes da vez dele: a mesa diz, e ele não se ata no lugar' + ('' if all(v) else f': {v}')] = all(v)
+    m, S = tenta('hoje_nao', 'fazer hoje'); S['log'] = []; [luta.passo(S) for _ in range(5)]; R['`fazer hoje` sem dizer por quem: a mesa diz por quem ele vela (saía da fila calada)'] = not m and any('Hoje Não' in l for l in S['log'])
+    return R
 
 
 def _espera():
