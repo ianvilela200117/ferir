@@ -68,10 +68,19 @@ COLHE = {                   # o que se colhe com a mão: (de quanto a quanto, a 
 COLHE_FOLGA = 3             # só pede se o mato tem pelo menos tantas vezes o que pede...
 COLHE_ALCANCE = 0.45        # ... e se o bloco dele passa em pelo menos tantas vezes (caca.coleta_conta: a mesma conta que a mesa diz); se nenhuma matéria chega a isto, a de melhor chance
 COLHE_BLOCOS = 4            # e nunca mais do que ele tira, em média, em tantos blocos (uma saída)
-CACA_VEZ = {'caça': 1.0, 'coleta': 0.25, None: 0.65}      # quando dá para pedir as duas coisas, a caça sai nesta fração das vezes: sempre a quem tem mão de caça, pouco a quem tem mão de coleta
+CACA_VEZ = {'caça': 1.0, 'arma': 0.85, None: 0.65, 'coleta': 0.25}      # quando dá para pedir as duas coisas, a caça sai nesta fração das vezes: sempre a quem tem mão de caça, quase sempre a quem só tem a da arma, pouco a quem tem mão de coleta
 PRAZO = (8, 14)             # o prazo dela, em dias
 PERTO_FAMA = 10             # a missão de perto dá fama até aqui: lenha e corça fazem o nome de quem começa, não o de quem já tem um (a paga, a experiência e a memória de quem pediu seguem)
 TOMADA_DIAS, TOMADAS = 3, 2  # a que ele tomou vale pela do quadro até tantos dias depois de posta: passado isso (o bicho não aparece, o bando é grande demais), o quadro põe outra; e nunca mais de tantas tomadas no mesmo lugar
+LEVA_VEZ = 0.35             # do segundo pedido em diante, o quadro às vezes não quer bicho nem lenha: quer que se leve alguma coisa a quem mora na vila vizinha (e sempre, quando o mato só daria a mesma coisa outra vez)
+LEVA_BLOCOS = 6             # a estrada até lá, direta e aberta, tem até tantos blocos
+LEVA_PAGA, LEVA_MIN = 3, 6  # paga quem recebe, lá, na entrega: isto por bloco de estrada, e nunca menos que o segundo
+LEVA_SOUBE, LEVA_FALTA = 1, -2      # quem confiou a coisa também lembra: se chegou, e se não chegou
+LEVA = (                    # (o que se leva, por quê): só vale para quem recebe, e não entra na carga. {com} é quem o tem aqui
+    ('uma carta lacrada', '{com} escreveu, e não quer que passe pela taverna'), ('a chave de um baú', 'o baú está lá, e a chave ficou com {com}'), ('o livro de contas', 'ficou na mesa de {com}, e lá ninguém fecha a conta'),
+    ('um anel de noivado', '{com} diz que já não é de ninguém daqui'), ('um pote de mel', 'é promessa de {com}, e promessa velha azeda'), ('meia colcha', '{com} fez esta metade, e a outra está lá'),
+    ('um sino sem badalo', '{com} tem o sino, e o badalo ficou lá'), ('um par de botas de criança', '{com} guardou para quando houvesse quem as calçasse'),
+)
 BOLSA = 0.6                 # quem paga dá no máximo esta fração da bolsa (a regra do quadro)
 TROCA_DIA = 4               # sem prata, a paga é em casa, matéria ou ensino: um dia de cama e comida vale isto em prata (a cama 2, dois pratos 2)...
 TROCA_DIAS = (2, 6)         # ... e a missão dá de tantos a tantos dias
