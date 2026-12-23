@@ -895,7 +895,7 @@ def arte_faz(S, f, k, alvo=None, casa=None):
             if f['estado'] != 'pe' or S['fim']: break
             if e['estado'] != 'pe': continue
             if novas.mao_livre(k): novas.punhado(S, f, e, w, k, gr); continue      # (a equipe, novas) a outra mão é que joga: a arma nem bate, nem se gasta, nem descarrega
-            f['_arte'] = dict(k=k, gr=gr, acerto=_an(k, 'acerto', gr, 0), dano=_an(k, 'dano', gr, 1.0))
+            f['_arte'] = novas.no_golpe(k, gr, w)            # o acerto e o dano da linha, no grau (a equipe, novas: na besta, três delas somam a metade)
             try: L.golpe(S, f, e, w, livre=nome(k))
             finally: f.pop('_arte', None)
         if _an(k, 'passa', gr) and es: __import__('catalogo').rompe(S, f, es[0])      # (a equipe, catálogo) o golpe já saiu: ele atravessa para o outro lado
@@ -958,7 +958,7 @@ def _arte_efeitos(S, a, e, w, x, dano, pc, vestida):
     if e['estado'] != 'pe': return
     v = _an(k, 'queima', gr)
     if v and dano > 0:
-        q = max(1, int(dano * v[0] * (L.TD.LAMBIDO if L._fdom(e, 'lambido_fogo') else 1))); L._filete(S, e, q, v[1], 'fogo', soma=True); L.diz(S, f"    {e['nome']} ARDE: {q} por rodada, por {v[1]} rodadas")
+        q = max(1, int(dano * v[0] * (.5 if x.get('meia') else 1) * (L.TD.LAMBIDO if L._fdom(e, 'lambido_fogo') else 1))); L._filete(S, e, q, v[1], 'fogo', soma=True); L.diz(S, f"    {e['nome']} ARDE: {q} por rodada, por {v[1]} rodadas")
     v = _an(k, 'sangra', gr)
     if v and dano > 0 and not L.tem(e, 'sem vida'):
         q = max(1, int(dano * v[0])); L._filete(S, e, q, v[1], f"arte:{a['nome']}", soma=False); L.diz(S, f"    {e['nome']} sangra: {q} por rodada, por {v[1]} rodadas")
@@ -1111,6 +1111,7 @@ def _ver_arte(k):
     if h.get('gesto'): return L_ + novas.casas_diz(k, ARTE_CAMPO_DIZ, d)      # (a equipe, novas) o gesto não tem grau: a casa é da mão na arma
     for c, v in h['g'].items():
         if c in ARTE_CAMPO_DIZ and not (c in ('acerto', 'dano') and len(set(v)) == 1 and v[0] in (0, 1.0)): L_.append(f"  {ARTE_CAMPO_DIZ[c]}: " + ' · '.join(f"{H.CURTO[i]} {d(c, x)}" for i, x in enumerate(v)))
+    if k in H.TN.MEIA_NA_BESTA: L_.append('  na besta, que dá um tiro e recarrega: a metade, ' + ('no acerto, no que fere a mais e no fogo' if 'queima' in h['g'] else 'no acerto e no que fere a mais'))      # (a equipe, novas)
     md = H.HABILIDADES[k].get('medido')
     if md: L_.append(f"  a medida ({h['cena']}; a vitória a mais, em pontos): " + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',').replace('-', '−') for i, x in enumerate(md)))
     return L_

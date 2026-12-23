@@ -9,6 +9,7 @@ NV5 O NOME INTEIRO: toda ordem é aceita com e sem acento e com o artigo; quem t
 NV6 A ENTRADA: a prata é a mesma, o estado é inteiro, a segunda vez recusa; cada técnica tem quem a ensine em dois lugares; o ensino passa pela porta de sempre; o mundo novo já nasce com ela.
 NV7 OS GESTOS NA CONTA: a Hora Certa rende mais que o golpe comum em quem está aberto, a Guarda Fechada leva menos e prepara, o gesto da arma troca dano por outra coisa.
 NV8 A MASMORRA E A CAÇA: quem comanda e usa os gestos não passa de 3 pontos de vitória acima de quem só ataca (senão a Hora Certa cai para +2 e ×1,25).
+NV9 A BESTA: sai uma técnica por turno, e ela pesa em quase todo tiro de quem recarrega: nenhuma das pequenas passa de +15 no duelo de besta, do Iniciante ao Perito.
 HB19 TRÊS ESCOLHAS: as 33 builds, contra um guarda e contra dois ladrões: nenhuma parada com menos de três ordens, e a maioria com três que pesam diferente.
 Uso: python3 provas_novas.py [N] [so=NV1,HB19]      (N: as lutas de cada medida; sem ele, 300. As técnicas na luta de iguais: provas_habilidades.py, HB14 a HB16)
 """
@@ -276,7 +277,24 @@ def nv3(n):
     D['a Areia nos Olhos: o efeito, a dose e o remate que estão na arma ficam na arma'] = len(pegou) > v // 5 and all(a['pv'] == a['pvmax'] - 50 and not b['chao'] and not b['filetes'] and b['exposto'] < S['r'] and not b.get('veneno') and a['arma']['veneno'] == 2 and a.get('uni_na_mao') and 'derruba' not in a['usou'] for S, a, b, t in pegou)
     D['a Areia nos Olhos: a arma não se gasta nem conta como usada, e o primeiro golpe da luta ainda está por vir'] = all(S['itens'][a['arma']['item']]['dur'][0] == S['itens'][a['arma']['item']]['dur'][1] and a['arma']['item'] not in S['usadas'] and not a.get('classe_bateu') and not a.get('classe_golpes') for S, a, b, t in L)
     S, a, b = monta('areia_olhos'); a['raro'] = 'peso_mao'; a['_arte'] = dict(k='areia_olhos', gr=3); D['a Areia nos Olhos: não é técnica de dano (o Peso da Mão não sobe com terra)'] = not HB.tecnica_dano(a)
+    # (o conferente) na besta, que dá um tiro e recarrega, três delas somam a metade: no golpe, no fogo e no número da tela
+    for k in ('tiro_firme', 'flecha_brasa', 'veia_pedra', 'virote_joga'):
+        ac, dn = an(k, 'acerto', 3), an(k, 'dano', 3); x = _no_golpe(k, 'besta'); y = _no_golpe(k, 'espada' if k == 'veia_pedra' else 'arco') if k != 'virote_joga' else None; m = k != 'virote_joga'
+        D[f"{HB.nome(k)}: na besta {'soma a metade' if m else 'vai inteiro (é dela)'} (acerto {x['acerto']:+d}, dano ×{x['dano']:.2f})"] = x['acerto'] == (ac // 2 if m else ac) and abs(x['dano'] - (1 + (dn - 1) / 2 if m else dn)) < 1e-9 and (not y or (y['acerto'], y['dano']) == (ac, dn))
+    q = an('flecha_brasa', 'queima', 3)[0]
+    for fam, x in (('besta', .5), ('arco', 1)):
+        L = [(b['pvmax'] - b['pv'], b['filetes']) for S, a, b, t in faz('flecha_brasa', v, fam=fam, casas=3, antes=lambda S, a, b: a['hab'].update(flecha_brasa=3)) if b['pv'] < b['pvmax'] and b['estado'] == 'pe' and b['filetes']]; D[f"a Flecha de Brasa: {'na besta, a metade do fogo' if x < 1 else 'no arco, o fogo inteiro'} ({len(L)} em {v})"] = len(L) > v // 5 and all(fl[0][0] == max(1, int(d * q * x)) for d, fl in L)
+    for fam, x in (('besta', .5), ('espada', 1)):
+        S, a, b = monta('veia_pedra', fam=fam, casas=4 if fam == 'besta' else 1); o = next(o for o in agora.opcoes(S, a) if o['k'] == 'veia_pedra')['faz']; D[f"a Veia da Pedra: a linha da luta diz o número que vale {'na besta' if x < 1 else 'na espada'}"] = f"fere {round(100 * (an('veia_pedra', 'dano', 3) - 1) * x)}% mais" in o
     return _fim('NV3 O QUE ELA DIZ, ELA FAZ', D)
+
+
+def _no_golpe(k, fam, g=3):
+    """o que a técnica põe no golpe desta arma (o `_arte` da ficha, na hora em que o golpe sai)"""
+    S, a, b = monta(k, g=g, fam=fam, casas=3 if fam in ('arco', 'besta') else 1); a.setdefault('hab', {})[k] = g; x = []; g0 = luta.golpe; luta.golpe = lambda S, a, e, w, **q: x.append(dict(a['_arte']))
+    try: HB.arte_faz(S, a, k, ELE)
+    finally: luta.golpe = g0
+    return x[0]
 
 
 def _guarda(casas, m, contra='espada'):
@@ -486,6 +504,20 @@ def nv8(n):
     return _fim('NV8 A MASMORRA E A CAÇA', D, ' · '.join(x for _, x in out))
 
 
+# ---------- a besta ----------
+def nv9(n):
+    """A BESTA (o conferente): sai uma técnica por turno, e ela pesa em quase todo tiro de quem recarrega. No duelo de besta (o nível 50, tudo Raro), nenhuma das pequenas que ela sabe passa de +15, do
+    Iniciante ao Perito (antes da metade: o Tiro Firme +20, a Flecha de Brasa +19, a Veia da Pedra +17)"""
+    D = {}; out = []; q = max(100, n); f = 200 * (.25 / q) ** .5
+    for i, k in enumerate(N.MEIA_NA_BESTA + ('virote_joga', 'tiro_andando')):
+        vs = []
+        for g in (0, 3):
+            com, sem = (lambda: [PH._de_besta('com', {k: g})]), (lambda: [PH._de_besta('sem')]); s = 7000 + 100 * i + g
+            vs.append(100 * (PH.vence(com, sem, q // 2, s, inicio='longe') + 1 - PH.vence(sem, com, q - q // 2, s + 7919, inicio='longe')) / 2 - 50)
+        D[f"{HB.nome(k)}: na besta, até +15 ({vs[0]:+.1f} e {vs[1]:+.1f}, ±{f:.1f})"] = max(vs) <= 15 + f; out.append(f"{HB.nome(k)} {vs[0]:+.1f} e {vs[1]:+.1f}")
+    return _fim('NV9 A BESTA (a vitória a mais, no Iniciante e no Perito)', D, ' · '.join(out) + f' (±{f:.1f})')
+
+
 # ---------- as três escolhas ----------
 def _perfil(S, f, ordem, n):
     """(tira, leva, em quantas de 10 abre ou acaba com alguém) de uma ordem agora, ensaiada numa cópia; a luta e o dado de verdade não andam"""
@@ -529,7 +561,7 @@ def hb19(n):
     return _fim('HB19 TRÊS ESCOLHAS', D, f"{len(pesam)} paradas das 33 builds: {statistics.mean(ordens):.1f} ordens, {statistics.mean(pesam):.1f} que pesam diferente, {tres:.0f}% com três ou mais; as mais curtas: " + ', '.join(f'{x} {statistics.mean(fraca[x]):.1f}' for x in pior))
 
 
-BANCO = dict(NV1=nv1, NV2=nv2, NV3=nv3, NV4=nv4, NV5=nv5, NV6=nv6, NV7=nv7, NV8=nv8, HB19=hb19)
+BANCO = dict(NV1=nv1, NV2=nv2, NV3=nv3, NV4=nv4, NV5=nv5, NV6=nv6, NV7=nv7, NV8=nv8, NV9=nv9, HB19=hb19)
 
 
 def provas(n=300, so=None):
