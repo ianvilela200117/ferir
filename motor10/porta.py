@@ -88,6 +88,7 @@ def aqui(E, L):
     if not c: return L
     onde = lar_diz(E, c); out = []
     for x in L:
+        if x.startswith('**'): x = x.replace('não há cama: dorme-se no chão', 'não há cama que se pague')      # (ele tem cama: a linha de dormir diz onde)
         if x.startswith('- comer:'): x = f"- comer: sem pagar, {onde}, fome −{-M.REFEICAO} (`ato.py comer`; da sua carga: `ato.py comer carga`)"
         elif x.startswith('- dormir:'): x = f"- dormir: cama sem pagar, {onde}; cada bloco tira {-M.SONO_CAMA} de sono e de cansaço (no chão, {-M.SONO_CHAO}) e devolve PV (`ato.py dormir N`)"
         out.append(x)
@@ -232,27 +233,70 @@ def sinal(E, f, k, ja=()):
 
 
 # ---------- a caixa: o que é da porta (caixa.responde e caixa.vence perguntam antes) ----------
+def em_dia(E, xid=None):
+    """(a virada; turno.fecha) a pergunta do pedido da caixa que já se resolveu sai das abertas: não se pergunta ao jogador o que já passou. (fala.caixa, com `xid`) e a do que se negociou diz a
+    paga e o prazo novos"""
+    import caixa
+    if not vale(E) or estado.luta_aberta(E): return
+    dos_mortos(E); C = E['mundo'].get('caixa') or {}; t = E['turno']
+    t['perguntas'] = [q for q in t['perguntas'] if q.get('caixa') not in C or _aberto(E, q['caixa'])]
+    for q in t['perguntas']:
+        if xid and q.get('caixa') == xid: x = C[q['caixa']]; q.update(texto=caixa._pergunta_diz(E, q['caixa'], x), opcoes=dict(x['opcoes']))
+
+
 def dela(E, xid):
     """o pedido da caixa é da porta? (o do fio, ou o de quem bateu)"""
     k = _eu(E); m = _m(E, k) if k else {}
-    return bool(m) and (m.get('fio') == xid or (m.get('L') or {}).get('xid') == xid)
+    return bool(m) and (m.get('fio') == xid or (m.get('L') or {}).get('xid') == xid) or bool(vale(E) and _de_morto(E, xid))
+
+
+def _de_morto(E, xid):
+    """o pedido foi feito a um personagem que já morreu? (o id dele, ou None)"""
+    return next((k for k, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'morto' and _m(E, k) and (_m(E, k).get('fio') == xid or (_m(E, k).get('L') or {}).get('xid') == xid)), None)
+
+
+def dos_mortos(E):
+    """o que ficou aberto com o personagem que morreu acaba sem ele: o pedido de quem bateu (quem se perdeu não fica no mato, a febre não fica para sempre), o do fio, quem foi à feira volta, e as
+    missões de perto postas para a mão dele saem do quadro (a conta da briga era a dele)"""
+    import batida, missoes
+    if not vale(E): return
+    for k in [k for k, p in E['gente'].items() if isinstance(p, dict) and p.get('estado') == 'morto' and _m(E, k)]:
+        batida.do_morto(E, k); xid = _m(E, k).get('fio')
+        if _aberto(E, xid): estado.aplica(E, 'caixa', [_fecha_ef(xid, 'b')], texto=f'o pedido {xid}: {_nm(E, k)} morreu antes de ouvir')
+        velhas = [i for i, m in missoes.todas(E).items() if m.get('perto') and m.get('para') == k and m['estado'] == 'aberta']
+        if velhas: estado.aplica(E, 'missao', [['mundo', 'missoes', i, 'estado', 'poe', 'venceu'] for i in velhas], texto=f"saem do quadro as missões que esperavam {_nm(E, k)}")
 
 
 def responde(E, xid, letra):
-    k = _eu(E)
+    k = _eu(E); d = _de_morto(E, xid)
+    if d: dos_mortos(E); return f'{xid}: quem batia chamava por {_nm(E, d)}, que morreu. Já não há o que responder.'
     if _do_fio(E, k, xid): return _fio_responde(E, k, xid, letra)
     import batida; return batida.responde(E, k, xid, letra)
 
 
 def vence(E, xid, porque):
     k = _eu(E)
+    if _de_morto(E, xid): dos_mortos(E); return
     if _do_fio(E, k, xid): return _fio_fecha(E, k, xid, 'b', porque)
     import batida; return batida.responde(E, k, xid, E['mundo']['caixa'][xid]['padrao'], porque)
+
+
+def brecha(E, pid, xid, letra):
+    """(unica_gente, a Brecha do mercador) o pedido da porta dito não sem o custo: (os efeitos a mais, quantas perdas ficaram de fora), ou None se não é da porta. O que se aceita não tem brecha: recusa antes do dado"""
+    if not dela(E, xid): return None
+    if not _aberto(E, xid): sys.exit('esse pedido já se resolveu. Nada mudou.')
+    if _de_morto(E, xid): sys.exit(f'quem pediu chamava por {_nm(E, _de_morto(E, xid))}, que morreu. Nada mudou.')
+    if _do_fio(E, pid, xid):
+        if letra == 'a': sys.exit('ouvir não tem custo de que fugir: a brecha é para "outro dia" ou "mandar calar". Nada mudou.')
+        return [], 1 if letra == 'b' else 2                 # (b) quem não quer essa história contada não ganha tempo; (c) e quem ia contar não guarda mágoa
+    if letra != 'c': sys.exit('aceitar não tem custo de que fugir: a brecha é para dizer não. Nada mudou.')
+    import batida; return batida.sem_culpa(E, pid), 1
 
 
 def negocia(E, xid, o_que, degrau):
     """(fala._caixa_pedido) o pedido de quem bateu à porta, negociado pelo mesmo teste de fala: (degrau, o que muda, os efeitos). None: não é um deles (o do fio só tem prazo, e vai pelo caminho de sempre)"""
     k = _eu(E)
+    if _de_morto(E, xid): sys.exit(f'quem pediu chamava por {_nm(E, _de_morto(E, xid))}, que morreu. Nada mudou.')
     if not dela(E, xid) or _do_fio(E, k, xid): return None
     import batida; return batida.negocia(E, k, xid, o_que, degrau)
 
@@ -809,6 +853,7 @@ def entrada(E):
 def nasce(E, pid):
     """(cria.nasce) o primeiro dia: quem o criou fica escrito, o quadro de perto, a conta de quando a porta bate, e o pedido do fio, com a pergunta já aberta"""
     if not vale(E) or not _vivo(E, pid): return
+    dos_mortos(E)
     pai = next((k for k, t in (E['gente'][pid].get('lacos') or {}).items() if t in P.CRIOU), None); rs = estado.sorte_fixa(E, f'porta|nasce|{pid}|{_nm(E, pid)}')
     m = dict(_m(E, pid), desde=_dia(E), prox=_dia(E) + rs.randint(*P.PRIMEIRA)); m.update({'criou': pai} if pai else {})
     estado.aplica(E, 'gera', [_poe(pid, m)], onde=E['gente'][pid]['lugar'], quem=[pid], texto='quem o criou, e a conta da porta (segredo do Mestre)')
@@ -817,10 +862,10 @@ def nasce(E, pid):
 
 def virada(E):
     if not vale(E): return
-    _feiras(E); k = _eu(E)
+    _feiras(E); dos_mortos(E); k = _eu(E)
     if not k: return
     import batida
-    _fio_dia(E, k); garante(E, k); batida.virada(E, k)
+    _fio_dia(E, k); garante(E, k); batida.virada(E, k); em_dia(E)
 
 
 # ---------- a mesa ----------

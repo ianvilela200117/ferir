@@ -384,6 +384,7 @@ def caixa(E, pid, xid, o_que='prazo', degrau=None, jeito='firme', so_conta=False
         _presentes(E, pid, de, degrau); c = conta(E, pid, de, degrau, jeito, 'negocio')
         return diz_conta(E, c) if c['surdo'] else mostra(E, pid, chave, c, diz_conta(E, c) + f"\n  (o que se pede: {diz})")
     R, txt = pede(E, pid, de, degrau, f"negociar o pedido {xid}: {diz}", jeito, caminho='negocio', efeitos_bem=efb, efeitos_preco=efb, chave=chave, como=como)
+    __import__('porta').em_dia(E, xid)                      # (a equipe, porta) a pergunta aberta ao jogador diz a paga e o prazo novos
     return txt + (f"\n  O pedido {xid} mudou: {diz}." if R['ganhou'] else f"\n  O pedido {xid} fica como era.")
 
 

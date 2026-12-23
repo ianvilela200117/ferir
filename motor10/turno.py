@@ -318,6 +318,7 @@ def fecha(E, resumo, parado=False, git=False):
         import cria; cria.volta_ao_caderno(E)                                         # respostas da criação não somem com o turno: as perguntas voltam às abertas, na frente, de 1 a 5, guardando a letra dada
     if sem_vivo: t['perguntas'] = [q for q in t['perguntas'] if not q.get('licao')]      # (a última lição é de quem nasceu: se ele morreu, a pergunta morre com ele)
     if estado.luta_aberta(E): R.append(estado.luta_diz(E))
+    __import__('porta').em_dia(E)                           # (a equipe, porta) o pedido da caixa que já se resolveu sai das perguntas, e o negociado diz a paga de hoje
     if len(t['perguntas']) < 2: R.append(('não há pergunta aberta' if not t['perguntas'] else 'há uma pergunta aberta só') + ': o turno fecha com pelo menos duas (`turno.py pergunta`)')
     if estado.agora(E) == (t['aberto']['dia'] - 1) * M.BLOCOS_DIA + t['aberto']['bloco'] and not parado: R.append('o relógio não andou neste turno. Todo ato custa tempo; se foi só conversa, feche com `parado`')
     R += [f'o estado quebrou: {x}' for x in estado.valida(E)]
