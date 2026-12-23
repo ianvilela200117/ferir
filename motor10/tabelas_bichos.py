@@ -98,7 +98,7 @@ def contrai(txt):
     def f(m):
         c = _CONTRAI[(m.group(1).lower(), m.group(2).lower())]
         return (c.capitalize() if m.group(1)[0].isupper() else c) + ' '
-    return _CONTRAI_RE.sub(f, txt)
+    return '`'.join(x if i % 2 else _CONTRAI_RE.sub(f, x) for i, x in enumerate(txt.split('`')))      # o que está entre crases é uma ORDEM para copiar: não se contrai (a luta lê "em o javali")
 
 # ---------- o despojo ----------
 DESPOJO_MIN = 0.5           # a luta estraga: de cada bem sai desta fração (arredondada para cima) até o inteiro da tabela

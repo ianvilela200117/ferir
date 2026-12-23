@@ -512,7 +512,7 @@ def _degrau_ef(E, pid, L):
         if falta == []:
             c = p[campo]; d = c.get('degrau', 0) + 1; ef.append(['pessoa', pid, campo, 'degrau', d])
             if d == 2 and TC.FAMA.get(c.get('rar')): ef.append(['pessoa', pid, 'fama', 'soma', TC.FAMA[c['rar']]])
-            L.append(f"{c['nome'][:1].upper() + c['nome'][1:]} fica {TC.DEGRAUS[d].upper()}" + (' (a passiva vai ao valor cheio; abre a classe de cima na linha)' if d == 1 else ' (o título, a fama, a porta da segunda classe)'))
+            L.append(f"{c['nome'][:1].upper() + c['nome'][1:]} fica {TC.DEGRAUS[d].upper()}" + (' (os números sobem ao degrau do meio; abre a classe de cima na linha)' if d == 1 else ' (os números vão ao cheio; o título, a fama, a porta da segunda classe)'))
     return ef
 
 

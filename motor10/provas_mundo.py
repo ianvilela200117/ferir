@@ -625,8 +625,8 @@ def main():
                          ('provas_pecas', 'a parte 2, fase 5a: as peças do mundo (MU1 a MU5: as peças da história, o tesouro, o rival que forja, os preços, os poderes de lenda)'),
                          ('provas_magia5', 'a parte 2, fase 5b: o grau 5 no mundo (MU8 o preço, MU10 os freios no mundo, MU13 a entrada; a parte da luta: `provas.py N magia5`)'),
                          ('provas_regiao', 'etapa final: as peças (o gravador novo, o mundo gerado, a história, a viagem, a notícia, a caixa, a missão, a gente, as frentes, o diretor, a conta rápida, a criação, o herdeiro, o turno)'),
-                         ('provas_mare', 'a etapa do Dia 310: o mundo mágico (MM1 a MM9: os truques, a magia na gente, os lugares, a poção, a MESA, os rivais, os berços, a Maré, o gancho das Artes)'),
-                         ('provas_build', 'a etapa do Dia 310: a build do nascimento (BN1 a BN8: a tabela, a oferta, as ordens de agora, as vagas, a medida, o mestre, a reabertura no save, os códigos)'),
+                         ('provas_mare', 'a etapa do Dia 310: o mundo mágico (MM1 a MM11: os truques, a magia na gente, os lugares, a poção, a MESA, os rivais, os berços, a Maré, o gancho das Artes)'),
+                         ('provas_build', 'a etapa do Dia 310: a build do nascimento (BN1 a BN13: a tabela, a oferta, as ordens de agora, as vagas, a medida, o mestre, a reabertura no save, os códigos)'),
                          ('provas_ano', 'etapa final: o ano (364 dias sem personagem em 20 sementes, e os robôs em 3)')):     # os que ainda não existem ficam de fora
         try: mod = importlib.import_module(nome)
         except ModuleNotFoundError as e:

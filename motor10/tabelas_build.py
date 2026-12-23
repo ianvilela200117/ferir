@@ -152,7 +152,7 @@ def faz(k, grau=GRAU, oferta=False):
 # pontos, e a classe Comum mais uns poucos); a de ofício, de 30% a 72%. E contra o alvo comum a todas (o guarda recém-nascido de antes: espada, escudo e malha), nenhuma passa de 75%.
 # A FORÇA DO BERÇO NA LUTA, na oferta (de cada 100 duelos contra o guarda de antes, a média das três builds): quem escolhe sabe onde começa. A BN5 confere a palavra com a medida
 NA_LUTA = [(75, 'forte: a arma da família vence quase todo guarda'), (43, 'no meio: vale um guarda de igual para igual'), (28, 'abaixo do meio: um guarda ganha dele mais do que perde'), (0, 'fraco: um guarda quase sempre o vence, e ele escolhe a briga')]
-BERCO_LUTA = dict(forja=0, caça=28, guarda=43, mercador=0, templo=0, nobre=75, torre=43, bruxa=28, druida=43, botica=0, rua=0)      # (a junção da etapa: com as únicas na luta o druida mede de 45 a 47% contra o guarda: é 'no meio', e não abaixo)
+BERCO_LUTA = dict(forja=0, caça=28, guarda=43, mercador=0, templo=0, nobre=75, torre=43, bruxa=28, druida=43, botica=0, rua=0)      # (a junção da etapa: com as únicas na luta o druida mede 49% contra o guarda, na média das três builds dele: é 'no meio', e não abaixo)
 def na_luta(molde): return next(d for v, d in NA_LUTA if v == BERCO_LUTA[molde])
 
 

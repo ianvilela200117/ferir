@@ -22,7 +22,7 @@ from itens import item
 
 FAIXA_ANO = (0.6, 2.2)      # o contrato: a comida, num ano de viradas numa vila de 400 pessoas, fica entre estas duas vezes a base
 PERDE = 0.20                # o contrato: comprar e vender de volta no mesmo lugar perde isto ou mais
-PERDE_TETO = 0.04           # (o conserto da prata) e com a FICHA NO TETO (Mestre de comércio, Carisma e Astúcia 100, os nós da venda e os da compra, o regateio dos dois lados) perde isto ou mais:
+PERDE_TETO = 0.04           # (o conserto da prata) e com a FICHA NO TETO (comércio no Lendário, Carisma e Astúcia 100, os nós da venda e os da compra, o regateio dos dois lados) perde isto ou mais:
                             # a folga da loja são 5 pontos do preço do dia, sobre uma compra de no máximo 1,10 dele (4,5%)
 SOBRA = (0, 2)              # o contrato: o que sobra ao diarista num dia comum, em prata
 # a meta FORJAR PARA A LOJA NÃO É MINA (a faixa foi dada de fora, na segunda volta; não se mexe nela para a prova passar):
@@ -189,7 +189,7 @@ def _a_ficha_no_teto(n):
             mercado.vender(X, 'eu', 'comida', q)
         celeiro[nome] = X['gente']['eu']['moedas'] - b0
         L.append(f"{nome}: a menor perda {pc(pior, 1)}, a bolsa {ganho:+d} nas idas e voltas ao acaso, e {celeiro[nome]:+d} em três idas e voltas de metade do celeiro"); ok = ok and pior >= PERDE_TETO and ganho < 0 and celeiro[nome] < 0
-    return ('A FICHA NO TETO: com a mão de Mestre, o Carisma e a Astúcia em 100, os nós da venda e os da compra e o regateio, comprar e vender de volta nunca dá prata (perde 4% ou mais: a folga da loja)',
+    return ('A FICHA NO TETO: com a mão Lendária de comércio, o Carisma e a Astúcia em 100, os nós da venda e os da compra e o regateio, comprar e vender de volta nunca dá prata (perde 4% ou mais: a folga da loja)',
             f"{feitas} idas e voltas ao acaso (todos os bens, de 1 unidade ao estoque inteiro), em {len(FICHAS_TETO)} fichas · " + ' · '.join(L) + f"; a prata {'fecha' if fecha else 'NÃO FECHA'}",
             ok and fecha and feitas >= n)
 

@@ -297,7 +297,7 @@ def pagamento_desfaz(E, pid, como):
         if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}: paga-se com o núcleo que se carrega")
         if (it.get('cat') or 0) < 3: sys.exit(f"{it['nome']} é {T.CATS[it.get('cat') or 0]}: desfazer a jura pede um núcleo Épico ou melhor")
         ob = next((k for k, o in sorted(E['itens'].get('obras', {}).items()) if o.get('nucleo') == iid), None)      # (a conferência do Dia 59) o núcleo de uma obra aberta não paga (a obra quebraria)
-        if ob: sys.exit(f"{it['nome']} ({iid}) está dentro da obra {ob}: largue-a antes (`oficio.py larga {ob}`), ou pague com outro núcleo, ou com o ano. Nada mudou.")
+        if ob: sys.exit(f"{it['nome']} ({iid}) está dentro da obra {ob}: largue-a antes (`oficio.py larga {ob}`; a peça rubra, já de dados caídos, não o devolve), ou pague com outro núcleo, ou com o ano. Nada mudou.")
         return [['item', iid, 'some']], f"{it['nome']} ({iid}), que some"
     sys.exit(f'desfazer a jura custa {TD.JURA_DESFAZ}: `dons.py desfaz ano` (a idade sobe um ano) ou `dons.py desfaz nucleo=ID` (um núcleo seu, Épico ou melhor, some). Nada mudou.')
 
