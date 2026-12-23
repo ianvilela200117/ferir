@@ -180,6 +180,25 @@ def custo(f, k, cheio=False):
     q = mana_de(k, cheio) + (TM.NO_CUSTO if ve(f, 'no') else 0)
     if f.get('ceu_mana') and trad_de(f, k) == f['ceu_mana'] and q > 1: q -= __import__('tabelas_ceu').MANA_MENOS      # (a equipe, céu) o céu da tradição dele: o feitiço custa menos (nunca abaixo de 1)
     return max(1, q - unica_luta.mana_menos(f, k)) if f.get('unicas') or f.get('uni_mana') else q      # (a parte 10) a mão que gasta menos; o lugar armado que cobra mais
+def _menos(S, f, k, gasta=False):
+    """o que este lance custa a menos por ser dos primeiros da luta: a reza curta (o vício da fé: 1, uma vez) e a MANA CURTA (os primeiros, tantos quantos o grau deixa). `gasta` marca o uso (é o lance de verdade); sem ele, só conta"""
+    q = 0
+    if L._vicio(f, 'reza_curta') and T.FEITICOS[k]['de'] == 'fé' and not f.get('reza_curta'):
+        q += 1
+        if gasta: f['reza_curta'] = True
+    if S.get('hab') and 'mana_curta' in (f.get('hab') or {}) and int(f.get('mana_curta') or 0) < HT.num('mana_curta', 'vezes', f['hab']['mana_curta']):
+        q += HT.num('mana_curta', 'menos', f['hab']['mana_curta'])
+        if gasta: f['mana_curta'] = int(f.get('mana_curta') or 0) + 1; f.setdefault('hab_usos', {})['mana_curta'] = f['mana_curta']
+    return q
+def custo_ja(S, f, k, cheio=False): return max(0, custo(f, k, cheio) - _menos(S, f, k))      # (a junção) o que ele custa AGORA: a tela dizia o preço cheio do primeiro da luta, e a ordem que a Mana pagava se recusava
+def quantos(S, f, k):
+    """quantas vezes a Mana de agora paga o feitiço, contando o que os primeiros da luta custam a menos"""
+    c = custo(f, k); g = dict(f, hab_usos=dict(f.get('hab_usos') or {})); m = f.get('mana') or 0; n = 0
+    while c and n < 99:
+        q = max(0, c - _menos(S, g, k, True))
+        if q > m: break
+        m -= q; n += 1
+    return n
 def acoes(ac): return 1 if ac[0] in ('bebe', 'atira') else T.ACOES if ac[4].get('cheio') else TM.ACOES[T.FEITICOS[ac[1]]['grau']]
 
 
@@ -412,9 +431,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         if f.get('foco') and f['foco'] not in S['usadas']: S['usadas'].append(f['foco'])
     elif fonte is None:
         q = custo(f, k, cheio)
-        if L._vicio(f, 'reza_curta') and T.FEITICOS[k]['de'] == 'fé' and not f.get('reza_curta'): f['reza_curta'] = True; q = max(0, q - 1)      # (fase 3) a reza curta (o vício da fé): o primeiro feitiço da fé da luta custa 1 a menos
-        if S.get('hab') and 'mana_curta' in (f.get('hab') or {}) and int(f.get('mana_curta') or 0) < HT.num('mana_curta', 'vezes', f['hab']['mana_curta']):      # (fase 2) A MANA CURTA: o primeiro feitiço da luta custa menos (a equipe, catálogo: os primeiros, tantos quantos o grau deixa)
-            f['mana_curta'] = int(f.get('mana_curta') or 0) + 1; q = max(0, q - HT.num('mana_curta', 'menos', f['hab']['mana_curta'])); f.setdefault('hab_usos', {})['mana_curta'] = f['mana_curta']
+        q = max(0, q - _menos(S, f, k, True))                  # (fase 3) a reza curta (o vício da fé: o primeiro da fé custa 1 a menos); (fase 2) A MANA CURTA: os primeiros feitiços da luta custam menos (a equipe, catálogo: tantos quantos o grau deixa)
         if f['mana'] >= q: f['mana'] -= q; conta(S, 'mana_gasta', q)
         else:                                                    # NO OSSO: o que falta sai do PV, e o lance é forçado
             rb = unica_luta.no_osso(S, f, q - f['mana']) if f.get('unicas') else None      # (a parte 10) o Modo Rubro: o sangue faz o serviço da Mana, a menor preço, e o lance não sai forçado
@@ -1361,8 +1378,8 @@ def _vai(S, f, x):
 def _ordem_lancar(S, f, o, fonte=None):
     k = o['feitico']; ch = bool(o.get('cheio')); sp = ficha(k, ch); t = sp['tipo']
     if (T.ACOES if ch else TM.ACOES[T.FEITICOS[k]['grau']]) > f.get('_restam', 0): return ('espera',)           # não cabe no que sobrou do turno: espera o próximo
-    if fonte is None and f['mana'] < custo(f, k, ch) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)) and not (f.get('uni_rubro') and unica_luta.rubro(f)):
-        return _larga(S, f, f"{f['nome']} não tem Mana para {nome_c(k, ch)} ({f['mana']} de {custo(f, k, ch)}): lançar no osso custa PV (a ordem: lancar {nome_c(k, ch)} osso)" + (f"; {nome(k)}, sem o cheio, custa {custo(f, k)}" if ch and f['mana'] >= custo(f, k) else ''))
+    if fonte is None and f['mana'] < custo_ja(S, f, k, ch) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)) and not (f.get('uni_rubro') and unica_luta.rubro(f)):
+        return _larga(S, f, f"{f['nome']} não tem Mana para {nome_c(k, ch)} ({f['mana']} de {custo_ja(S, f, k, ch)}): lançar no osso custa PV (a ordem: lancar {nome_c(k, ch)} osso)" + (f"; {nome(k)}, sem o cheio, custa {custo_ja(S, f, k)}" if ch and f['mana'] >= custo_ja(S, f, k) else ''))
     alvo = o.get('alvo'); casa = o.get('casa')
     if t == 'desfaz' and not desfaria(S, f, k, L.por_nome(S, alvo) if alvo else None): return _larga(S, f, f"não há mais o que desfazer{' em ' + alvo if alvo else ''}: {f['nome']} guarda a Mana")      # (a equipe, MAGIA) o que prendia já se soltou
     if alvo:
@@ -1403,7 +1420,7 @@ def _ordem_usar(S, f, o):
 def _fim_da_ordem(S, f):
     o = _da_vez(S, f)[0]
     if o.get('acao') in ('lancar', 'beber', 'usar', 'atirar') and not o.get('sempre'): _volta(S, f)
-    elif o.get('sempre') and f.get('mana', 0) < custo(f, o['feitico'], o.get('cheio')):
+    elif o.get('sempre') and f.get('mana', 0) < custo_ja(S, f, o['feitico'], o.get('cheio')):
         _volta(S, f, f"{f['nome']} ficou sem Mana para seguir lançando {nome_c(o['feitico'], o.get('cheio'))} ({f.get('mana', 0)} de {custo(f, o['feitico'], o.get('cheio'))})")
 
 
@@ -1440,7 +1457,7 @@ def escolhe(S, f):
     sabe = [] if ve(f, 'mudo') else f.get('feiticos') or []
     if not sabe: return None
     if f.get('bicho') and d <= L._passo(S, f) * T.ACOES and not L._nao_anda(S, f): return None      # o bicho que lança, lança enquanto não alcança; ao alcance, usa o corpo
-    mana = f.get('mana', 0) + (unica_luta.sangue_vale(f) if f.get('uni_rubro') else 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo(f, k) and TM.ACOES[T.FEITICOS[k]['grau']] <= restam
+    mana = f.get('mana', 0) + (unica_luta.sangue_vale(f) if f.get('uni_rubro') else 0); pode = lambda k: k in sabe and TM.FEITICOS[k]['tipo'] != 'rito' and grau(k) < GRAU5 and mana >= custo_ja(S, f, k) and TM.ACOES[T.FEITICOS[k]['grau']] <= restam
     for k in ORDEM_ROBO:
         if k == '*dano':
             al = [e for e in inim if L.dist(f, e) <= 8]
@@ -1487,7 +1504,7 @@ def _bebe_robo(S, f):
     if f['pv'] < f['pvmax'] * TM.ROBO['bebe'] and f.get('curado', 0) < int(f['pvmax'] * T.CURA_TETO):
         ps = pocoes(f, 'cura')
         if ps: return ('bebe', ps[0][1], None, {})
-    if f.get('feiticos') and f.get('mana_max') and f.get('mana', 0) < min(custo(f, k) for k in f['feiticos']):
+    if f.get('feiticos') and f.get('mana_max') and f.get('mana', 0) < min(custo_ja(S, f, k) for k in f['feiticos']):
         ps = pocoes(f, 'mana')
         if ps: return ('bebe', ps[0][1], None, {})
     if f.get('veneno') and f['veneno'][0] * f['veneno'][1] >= f['pvmax'] * TM.ROBO['antidoto']:
