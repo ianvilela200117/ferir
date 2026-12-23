@@ -2055,7 +2055,7 @@ def ordem(S, txt):
     acao = pal[0]; resto = ' '.join(pal[1:]) or None
     if acao == 'render' and (resto or (deles and all(o.get('bicho') for o in deles))):      # (a conferência do Dia 59) a ordem de render-se: ninguém se rende a um bicho (3.14)
         sys.exit(f'"render" não leva nome (veio "{resto}")' if resto else f"ninguém se rende a um bicho (3.14): {f['nome']} foge (`{f['nome']}: recuar`) ou luta")
-    if _sem_fazer(S, f, acao): return ordem(S, f"{f['nome']}: fazer {resto2_txt(pal, post)}{' quebra' if quebra else ''}")      # (a equipe, acertos)
+    if _sem_fazer(S, f, pal): return ordem(S, f"{f['nome']}: fazer {resto2_txt(pal, post)}{' quebra' if quebra else ''}")      # (a equipe, acertos)
     k = _jura_que_quebra(S, f, acao)
     if k and not quebra:                                    # (fase 3, DESENHO 7.8) A JURA: a ordem que a quebraria não é recusada: a luta PARA e pergunta
         sys.exit(f"{acao} quebra {TD.JURAS[k]['nome']} de {f['nome']} ({TD.JURAS[k]['preco']}). A luta para e pergunta: (a) quebro: `{f['nome']}: {resto2_txt(pal, post)} quebra` "
@@ -2154,7 +2154,7 @@ def leva(S, txts):
         if trocou: diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
         if not nova or nova[0].get('acao') == 'render': continue
         o = nova[0]; pal = t.partition(':')[2].split(); guardas += [(o, ' '.join(pal))] if pal[0] == 'guardar' else []      # (`guardar Ana` se guarda como um `atacar` sem alvo: o registro diz a que ele escreveu)
-        if (pal[0] == 'fazer' or _sem_fazer(S, f, magia._sem_acento(pal[0]))) and o.get('acao') == 'atacar': decls.append(o)
+        if (pal[0] == 'fazer' or _sem_fazer(S, f, [magia._sem_acento(pal[0])] + pal[1:])) and o.get('acao') == 'atacar': decls.append(o)
         disse = lambda x: next((y for z, y in guardas if z is x), None); junto = lambda x: esta(x, escritas); livre = lambda x: x.get('acao') == 'unica' and not x.get('remate') and not (unica_luta.unica.luta_n(f, x['unica']).get('acao') or 0)
         fica = [x for x in ficou if not de_uma_vez(x)]; ficava = [x for x in era if not de_uma_vez(x)]      # (o que vem na `nova` debaixo da ordem escrita é o `atacar` que leva a Arte até o alvo dito)
         vez = [x for x in era if de_uma_vez(x) and x.get('acao') != 'unica' and not esta(x, ficou)] + [x for x in ficou if de_uma_vez(x)]      # (o aviso da única que cedeu é o unica_luta.larga, que já saiu)
@@ -2191,12 +2191,14 @@ def resto2_txt(pal, post): return ' '.join(pal + ([post] if post else []))
 _ACOES = ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar', 'atar', 'animar', 'lancar', 'beber', 'usar', 'atirar', 'render', 'dobrar', 'puxar', 'sede', 'fugir')
 
 
-def _sem_fazer(S, f, p):
-    """(a equipe, acertos) a técnica dita sem o `fazer` (`corte no javali`, `virote na raposa`, `casaco`): a primeira palavra é da única dele, do nome de uma técnica dele ou de uma só das Artes dele. (Antes: ação desconhecida)"""
-    if p in _ACOES: return False
-    if f.get('unicas') and (p == 'remate' or unica_luta._da_palavra(f, p)): return True
+def _sem_fazer(S, f, pal):
+    """(a equipe, acertos) a técnica dita sem o `fazer` (`corte no javali`, `virote na raposa`, `casaco`): as primeiras palavras são da única dele, do nome de uma técnica dele, ou de uma só das
+    Artes dele. (Antes: ação desconhecida)"""
+    if pal[0] in _ACOES: return False
+    if f.get('unicas') and (pal[0] == 'remate' or unica_luta._da_palavra(f, pal[0])): return True
     if not S.get('hab') or not f.get('hab'): return False
-    return habilidade.H.chave(p) in f['hab'] or sum(magia._sem_acento(p) in magia._sem_acento(habilidade.nome(k)).split()[1:] for k in habilidade.artes_de(f)) == 1
+    nomes = [magia._sem_acento(habilidade.nome(k)).split()[1:] for k in habilidade.artes_de(f)]
+    return any(habilidade.H.chave(' '.join(pal[:n])) in f['hab'] or sum(all(magia._sem_acento(x) in w for x in pal[:n]) for w in nomes) == 1 for n in range(1, len(pal) + 1))
 
 
 def _demo():
