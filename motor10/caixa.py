@@ -100,13 +100,16 @@ def virada(E):
     quita(E)
 
 
+def _pergunta_diz(E, xid, x): return f"[{xid}] {_de_quem(E, x['de'])} pede {x['pede']} (prazo: Dia {x['prazo']}; calar vale \"{x['opcoes'][x['padrao']]}\")"      # (a equipe, porta: a mesma frase, para a pergunta em dia)
+
+
 def pergunta(E, xid):
     import turno
     x = (E['mundo'].get('caixa') or {}).get(xid) or sys.exit(f'não há o pedido "{xid}"')
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu')
     t = E['turno']
     if any(q.get('caixa') == xid for q in t['perguntas']): sys.exit(f'o pedido {xid} já está nas perguntas abertas')
-    out = turno.pergunta(E, f"[{xid}] {_de_quem(E, x['de'])} pede {x['pede']} (prazo: Dia {x['prazo']}; calar vale \"{x['opcoes'][x['padrao']]}\")", [f"{k}={v}" for k, v in x['opcoes'].items()])
+    out = turno.pergunta(E, _pergunta_diz(E, xid, x), [f"{k}={v}" for k, v in x['opcoes'].items()])
     t['perguntas'][-1]['caixa'] = xid
     return out
 

@@ -18,6 +18,8 @@ PT10 A VEZ E O MUNDO (N dias, duas pessoas): alguém bate a cada 6 a 12 dias, co
      dia sem missão ao alcance; o estado é inteiro e a prata é a mesma no fim.
 PT11 O BEM PELO NOME: `mercado.py comprar poção de cura Comum` é `comprar cura:0 1`, pelo mesmo preço; todo bem que a loja negocia se diz pelo nome, com maiúscula, sem acento e no plural.
 PT12 SEM O MARCO: num mundo onde a porta não entrou, nada disto acontece, e nada quebra.
+PT14 A CONFERÊNCIA: o que ficou aberto com o personagem que morreu acaba, e o próximo não herda pedido nem conta de briga alheia; quem pediu e foi embora solta o pedido; não se larga quem está na
+     estrada com ele; a Brecha passa pela porta; a linha do lugar não nega a cama que ele tem.
 PT13 A TELA: em tudo o que estas provas ouviram do motor não há travessão, nome de código à mostra, chave vazia nem contração torta; e a porta ocupa no máximo uma linha da mesa.
 Uso: python3 provas_porta.py [N] [save=PASTA] [so=PT1,PT8]      (N: os dias da PT10; sem ele, 60. save: os nascimentos e a batida numa CÓPIA daquele save, e não no mundo gerado)
 """
@@ -27,7 +29,7 @@ PASTA = tempfile.mkdtemp(prefix='m10_porta_'); os.environ['MOTOR10_MUNDO'] = PAS
 if _OP.get('save'): shutil.copytree(_OP['save'], PASTA + '/mundo')
 else: os.makedirs(PASTA + '/mundo')
 import tabelas as T, tabelas_mundo as M, tabelas_mercado as C, tabelas_porta as P
-import estado, gera, peso, cria, porta, batida, caixa, missoes, mercado, caca, fio, frentes, gente, ato, oficio, teste, encomendas, luta, bichos
+import turno, estado, gera, peso, cria, porta, batida, caixa, missoes, mercado, caca, fio, frentes, gente, ato, oficio, teste, encomendas, luta, bichos
 
 POVOS = list(cria.POVOS); BERCO = 'forja caça guarda mercador templo nobre torre bruxa druida botica rua'.split()      # na ordem das letras do nascimento
 TELA = []          # tudo o que o motor disse durante as provas (a PT13 lê)
@@ -661,7 +663,84 @@ def pt13():
 def _de_quem_e(t): return 'porta' if 'porta.py' in t or 'caixa.py' in t or 'espera você' in t else ''
 
 
+# ---------- PT14: o que a conferência achou ----------
+def _nasce_outro(E, pid):
+    """o personagem morreu sem herdeiro: nasce um estranho no mesmo mundo. O id dele"""
+    if E['gente'][pid]['estado'] == 'vivo': estado.aplica(E, 'mestre', [['pessoa', pid, 'estado', 'poe', 'morto']], texto='a morte da prova')
+    quieto(cria.reabre, E, True); quieto(cria.nasce, E, 'humano', 0, 'fio', 'Outro', build='a'); return estado.eu(E)
+
+
+def _aceita(E, pid, x): diz(caixa.responde, E, x, 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b'); return batida._L(E, pid)
+
+
+def pt14():
+    disco_em_branco(); R = {}; caixa_ = lambda E: E['mundo']['caixa']
+    # a cama
+    E, pid = nascido(0, 0); lid = E['gente'][pid]['lugar']; E['lugares'][lid].pop('cama', None); t = '\n'.join(turno._aqui(E)); R['a linha do lugar não nega a cama que ele tem'] = porta.lar(E, pid) is not None and 'dormir: cama sem pagar' in t and 'dorme-se no chão' not in t
+    # morreu com a história aberta
+    for mod in ('perdido', 'doente', 'divida'):
+        E, pid, x, p0 = pedido(mod)
+        if not x: continue
+        L = _aceita(E, pid, x); al = L['alvo']
+        if mod == 'divida':
+            with dado(True): diz(batida.faz, E, pid, [])
+            p0 = None                                       # (a prata que ia na bolsa de quem morre segue a regra de sempre: não é conta da porta)
+        velhas = [k for k, m in missoes.todas(E).items() if m.get('perto') and m.get('para') == pid and m['estado'] == 'aberta']; o = _nasce_outro(E, pid); M1 = missoes.todas(E)
+        R[f'{mod}: ele morreu, e a história acabou sem ele'] = batida._L(E, pid) is None and (E['gente'][al]['estado'] == 'morto' or E['gente'][al]['lugar'] == L['onde'] and not E['gente'][al]['marca'].get('u_doente')) and len(porta._m(E, pid).get('fim') or []) >= 1 and not estado.valida(E) and p0 in (None, prata(E))
+        R[f'{mod}: o que nasce depois não acha no quadro a conta da briga do morto'] = bool(velhas) and all(M1[k]['estado'] == 'venceu' for k in velhas) and any(m.get('para') == o and m['estado'] == 'aberta' for m in M1.values())
+        R[f'{mod}: a caixa só tem o que é dele'] = all(z.get('fim') is not None or k == porta._m(E, o).get('fio') for k, z in caixa_(E).items())
+    E, pid, x, p0 = pedido('volta')
+    if x:
+        estado.aplica(E, 'mestre', [['pessoa', pid, 'estado', 'poe', 'morto']], texto='a morte da prova'); s = diz(caixa.responde, E, x, 'a'); R['responder ao que pediram a um morto diz que ele morreu, e não promete nada'] = 'que morreu' in s and batida._L(E, pid) is None and caixa_(E)[x]['fim'] is not None and not estado.valida(E)
+    E, pid, x, p0 = pedido('vigia')
+    if x and batida._L(E, pid).get('esp'):
+        L = _aceita(E, pid, x); arq = 'lutas/prova.json'; estado.aplica(E, 'mestre', [batida._com(E, pid, dict(L, fase='luta', luta=arq)), ['pessoa', pid, 'estado', 'poe', 'morto']], texto='a morte da prova'); c0 = E['lugares'][L['er']]['bichos'][L['esp']]
+        s = batida.da_luta(E, dict(fim='B', L=[dict(lado='B', estado='morto')]), estado.arq_abre(arq)); R['morreu na noite de guarda: o bicho que caiu sai da contagem, e a casa ficou sem guarda'] = E['lugares'][L['er']]['bichos'].get(L['esp'], 0) == c0 - 1 and batida._L(E, pid) is None and bool(s) and not estado.valida(E)
+    # quem pediu foi embora
+    E, pid, x, p0 = pedido('perdido')
+    if x:
+        L = _aceita(E, pid, x); la = next(k for k in porta.a_um_dia(E, L['onde']) if k != L['onde']) if len(porta.a_um_dia(E, L['onde'])) > 1 else next(k for k, l in E['lugares'].items() if l.get('tipo') in M.POVOADOS and k != L['onde'])
+        estado.aplica(E, 'mestre', [['pessoa', L['de'], 'lugar', 'poe', la]], texto='a mudança da prova'); op = gente.opiniao(E, L['de'], pid)[0]; anda(E, pid, 1); R['quem pediu foi morar noutra vila: o pedido se solta sem culpa, e quem se perdeu volta'] = batida._L(E, pid) is None and 'foi embora' in porta._m(E, pid)['fim'][-1] and gente.opiniao(E, L['de'], pid)[0] >= op and E['gente'][L['alvo']]['lugar'] == L['onde'] and not estado.valida(E)
+    # largar quem está na estrada com ele
+    E, pid, x, p0 = pedido('acompanha')
+    if x:
+        import viagem
+        L = _aceita(E, pid, x); enc = viagem._encontro; viagem._encontro = lambda *a, **k: None
+        try:
+            descansa(E, pid); diz(viagem.ir, E, pid, L['destino'], (L['de'],), (), True); na = estado.viajante(E, L['de']) == pid; R['não se larga quem está na estrada com ele'] = na and 'na estrada com você' in (recusa(batida.larga, E, pid) or '') and batida._L(E, pid) is not None
+            for _ in range(12):
+                if not estado.viajante(E, pid): break
+                descansa(E, pid); diz(viagem.segue, E, pid)
+        finally: viagem._encontro = enc
+        R['quem já chegou com ele não se larga: fecha-se com `faz`'] = 'porta.py faz' in (recusa(batida.larga, E, pid) or '') and 'até' in diz(batida.faz, E, pid, []) and batida._L(E, pid) is None and not estado.valida(E)
+    # as perguntas abertas dizem o que a caixa diz
+    E, pid, x, p0 = pedido('perdido')
+    if x:
+        import fala
+        da = lambda: next((q for q in E['turno']['perguntas'] if q.get('caixa') == x), None); L = batida._L(E, pid); estado.aplica(E, 'mestre', [['pessoa', L['de'], 'moedas', 'soma', 300]], texto='a bolsa da prova'); de, _, _, ef = fala._caixa_pedido(E, pid, x, 'paga', 'grande'); antes = da()['opcoes']['a']; estado.aplica(E, 'fala', ef, quem=[pid], texto='a paga da prova'); porta.em_dia(E, x); nova = batida._L(E, pid)['paga']
+        R['negociada a paga, a pergunta aberta ao jogador diz a nova'] = nova > L['paga'] and f'por {nova} de prata' in da()['opcoes']['a'] and da()['opcoes']['a'] != antes
+        f = porta._m(E, pid)['fio']; tem = any(q.get('caixa') == f for q in E['turno']['perguntas']); diz(fio.investigar, E, pid); anda(E, pid, 1); R['o pedido que se resolveu por outra porta sai das perguntas'] = tem and not any(q.get('caixa') == f for q in E['turno']['perguntas']) and da() is not None
+        anda(E, pid, 4); R['e o que venceu também'] = caixa_(E)[x]['fim'] is not None and da() is None
+    # a dívida não é mina: o devedor rico não deve quinhentos
+    E, pid = nascido(3, 0); lid = E['gente'][pid]['lugar']; res = batida._res(E, pid, lid)
+    for k in res: E['gente'][k]['moedas'] = 1300
+    ds = [batida._a_divida(E, pid, lid, estado.sorte_fixa(E, f'prova|{i}'), res) for i in range(40)]; vs = [d['valor'] for d in ds if d]; R[f'a dívida que ele pode cobrar (e com que pode ficar) tem teto ({max(vs, default=0)} de prata, de um devedor com 1300)'] = bool(vs) and max(vs) <= 80 and max(d['quer'] for d in ds if d) <= 20
+    # a Brecha
+    import unica, unica_gente
+    E, pid, x, p0 = pedido('divida'); g, te, cu = unica.gasta, unica_gente._tenta, []
+    unica.gasta = lambda *a, **k: []; unica_gente._tenta = lambda E_, *a, **k: cu.append(1) or dict(teste.rola(E_, 'a prova', 'Vontade', 1, quem=pid), passou=True); n = dict(vale_para=('missão', 'venceu'), soma=0, opiniao_falha=-1)
+    try:
+        f = porta._m(E, pid)['fio']; br = lambda E_, y, l: unica_gente._brecha(E_, pid, 'brecha', n, pedido=y, letra=l); R['a Brecha não ouve o fio nem aceita pedido: recusa antes do dado'] = 'Nada mudou' in (recusa(br, E, f, 'a') or '') and 'Nada mudou' in (recusa(br, E, x, 'a') or '') and not cu and caixa_(E)[x]['fim'] is None and caixa_(E)[f]['fim'] is None
+        L = batida._L(E, pid); fr = (fio.de(E, pid) or {}).get('frente'); passo = lambda: frentes.todas(E)[fr]['passo']; a = passo(); op = gente.opiniao(E, L['de'], pid)[0]; q = caixa_(E)[f]['de']; oq = gente.opiniao(E, q, pid)[0]; diz(br, E, f, 'c'); s = diz(br, E, x, 'c')
+        R['pela Brecha, calar o fio não dá tempo a ninguém nem faz mágoa'] = passo() == a and gente.opiniao(E, q, pid)[0] == oq and caixa_(E)[f]['fim'] == 'c'
+        R['pela Brecha, dizer não a quem bateu não custa a opinião, e a história segue sem ele'] = 'sem o custo (1 ' in s and gente.opiniao(E, L['de'], pid)[0] == op and (batida._L(E, pid) or {}).get('fase') == 'sem'
+        _acaba(E, pid, 4); R['e acaba, com nome de gente'] = batida._L(E, pid) is None and bool(porta._m(E, pid).get('fim')) and not estado.valida(E)
+    finally: unica.gasta, unica_gente._tenta = g, te
+    return _fim('PT14 A CONFERÊNCIA', R)
+
+
 PROVAS = dict(PT1=pt1, PT2=pt2, PT3=pt3, PT4=pt4, PT5=pt5, PT6=pt6, PT7=pt7, PT8=pt8, PT9=pt9, PT10=pt10, PT11=pt11, PT12=pt12, PT13=pt13)
+PROVAS['PT14'] = pt14; PROVAS['PT13'] = PROVAS.pop('PT13')      # a tela lê por último o que as outras ouviram
 
 
 def provas(n=60, so=()):

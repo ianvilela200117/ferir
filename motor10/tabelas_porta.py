@@ -176,6 +176,7 @@ BATE = {
 }
 DIVIDA = (0.20, 0.40)       # a dívida: esta fração do que o devedor tem de verdade; quem cobra fica com DIVIDA_PARTE dela
 DIVIDA_PARTE = 0.25
+DIVIDA_MAX = 80             # ... e a dívida nunca passa disto: o mais rico da vila tem mais de mil de prata, e quem cobra pode ficar com ela (sem teto, um bloco de conversa valia 500)
 CALA_PARTE = 0.30           # quem descobre o ladrão e cala leva esta fração do que ele levou (da bolsa dele)
 FURTO_DIAS = 21             # o furto que se investiga: um de verdade, dos últimos tantos dias
 FERA_PAGA = 1.25            # a fera que não larga a casa paga isto vezes a cabeça do quadro

@@ -2315,6 +2315,7 @@ def _brecha(E, pid, k, n, pedido=None, letra=None, **x):
         venceu = c.get('fim') is not None
         if venceu and not ('venceu' in n['vale_para'] and c['prazo'] >= _dia(E) - 2 and c['fim'] == c['padrao']): sys.exit('esse pedido já se resolveu. Nada mudou.')
         if letra not in c['opcoes']: sys.exit(f"diga a opção: {', '.join(f'{q}) {v}' for q, v in c['opcoes'].items())}. Nada mudou.")
+        da_porta = __import__('porta').brecha(E, pid, pedido, letra)      # (a equipe, porta) o pedido de quem bateu, e o do fio: a história segue, e o que não cabe é recusado antes do dado
         de = c['de']; nome = f"\"{c['opcoes'][letra]}\""
     else: sys.exit(f'não há o pedido nem a missão "{pedido}". Nada mudou.')
     r = _tenta(E, pid, f'achar a brecha em {nome}', 'Vontade', 26, de if de in E['gente'] else None, mais=n['soma'] + ((_p(E, pid).get('maestria') or {}).get('comércio', 0)))
@@ -2323,6 +2324,7 @@ def _brecha(E, pid, k, n, pedido=None, letra=None, **x):
         estado.aplica(E, 'fala', ef + (_lembra(E, de, pid, 'procurou uma brecha no que pedi', n['opiniao_falha']) if de in E['gente'] else []), onde=lid, quem=[pid], texto=f"{_nm(E, pid)} não acha a brecha"); return teste.diz(E, r) + f"\nNão há brecha, e {_nm(E, de) if de in E['gente'] else 'quem pediu'} percebeu a procura ({n['opiniao_falha']}). O pedido continua de pé.".replace('(-', '(−')
     if mi: estado.aplica(E, 'missao', ef + [['mundo', 'missoes', pedido, 'estado', 'poe', 'falhou']], onde=mi['onde'], quem=[pid], texto=f"{_nm(E, pid)} acha a brecha e deixa a missão {pedido} sem falta"); return teste.diz(E, r) + f'\nA missão {pedido} se desfaz na letra: nem a fama nem a opinião caem.'
     fx, tirou = _brecha_opcao(E, c, letra, pid)
+    if da_porta: fx, tirou = da_porta                       # (a equipe, porta)
     estado.aplica(E, 'caixa', ef + fx + [['mundo', 'caixa', pedido, 'fim', 'poe', letra]], onde=lid, quem=[pid], texto=f"o pedido {pedido}: {c['opcoes'][letra]}, pela brecha"); return teste.diz(E, r) + f"\n{pedido}: {c['opcoes'][letra]}, sem o custo ({tirou} {_s(tirou, 'perda ficou', 'perdas ficaram')} do lado de fora)."
 
 

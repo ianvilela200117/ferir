@@ -254,7 +254,7 @@ def _a_quem_foi(E, pid, lid, rs, res):
 def _a_divida(E, pid, lid, rs, res):
     c = [k for k in res if E['gente'][k]['moedas'] >= 25]
     if not c: return None
-    a = rs.choice(c); de = _quem(E, pid, res, P.BATE['divida']['papeis'], rs, fora=(a,)); v = int(E['gente'][a]['moedas'] * rs.uniform(*P.DIVIDA))
+    a = rs.choice(c); de = _quem(E, pid, res, P.BATE['divida']['papeis'], rs, fora=(a,)); v = min(P.DIVIDA_MAX, int(E['gente'][a]['moedas'] * rs.uniform(*P.DIVIDA)))
     return dict(de=de, alvo=a, valor=v, quer=max(3, round(v * P.DIVIDA_PARTE))) if de else None
 
 
@@ -395,14 +395,18 @@ def bate(E, pid, so=None):
     return k
 
 
+def sem_culpa(E, pid):
+    """disse não: a história segue sem ele, e acaba em um ou dois dias (a mágoa de quem ouviu o não é à parte: a Brecha a tira)"""
+    L = _L(E, pid); return [_com(E, pid, dict(L, fase='sem', depois=_dia(E) + estado.sorte_fixa(E, f"porta|sem|{L['id']}|{_nm(E, L['de'])}").randint(1, 2)))]
+
+
 def responde(E, pid, xid, letra, porque=''):
     """a resposta do pedido na caixa: a) aceita · b) aceita sem cobrar · c) diz não (ou calou): a coisa se resolve sem ele"""
     import gente
     L = _L(E, pid); x = E['mundo']['caixa'][xid]; de = L['de']; n = _nm(E, de); dito = f"o pedido {xid} ({n}): {x['opcoes'][letra]}" + (f' ({porque})' if porque else ''); lid = E['gente'][pid]['lugar']
     if _acabou(E, L): _perdeu(E, pid, L); return f'{xid}: já não há o que fazer: a morte chegou antes.'
     if letra == 'c':
-        rs = estado.sorte_fixa(E, f"porta|sem|{L['id']}|{n}")
-        estado.aplica(E, 'caixa', [porta._fecha_ef(xid, letra), _com(E, pid, dict(L, fase='sem', depois=_dia(E) + rs.randint(1, 2)))] + gente.lembra(E, de, pid, 'disse não quando eu bati à porta', P.RECUSA_PESO), onde=lid, quem=[pid], texto=dito)
+        estado.aplica(E, 'caixa', [porta._fecha_ef(xid, letra)] + sem_culpa(E, pid) + gente.lembra(E, de, pid, 'disse não quando eu bati à porta', P.RECUSA_PESO), onde=lid, quem=[pid], texto=dito)
         return f'{xid}: você disse não. {n} vai resolver como puder.'
     novo = dict(L, fase='aberta', **(dict(paga=0, troca=None, fiado=True) if letra == 'b' else {}))
     estado.aplica(E, 'caixa', [porta._fecha_ef(xid, letra), _com(E, pid, novo)], onde=lid, quem=[pid], texto=dito)
@@ -436,7 +440,7 @@ def _fecho(E, pid, L, txt, ef=(), ok=None, veio=True, peso=1, calado=False):
         ef += gente.lembra(E, de, pid, Y['lembra'].format(**n), 3 + (P.FIADO if L.get('fiado') else 0), ajudou=True)
     if ok and not dons.calado(E, pid): ef.append(['pessoa', pid, 'fama', 'soma', 1]); diz.append('fama +1')
     if ok is None and veio is False: ef += gente.lembra(E, de, pid, 'prometeu e não veio', P.FALTA_PESO)
-    elif ok is None and veio: ef += gente.lembra(E, de, pid, 'veio, e fez o que pôde', 1)
+    elif ok is None and veio and veio != 'morto': ef += gente.lembra(E, de, pid, 'veio, e fez o que pôde', 1)
     if txt and not calado: ef += noticias.nova(E, L['onde'], txt, peso, ('porta',), quem=pid if ok is not None else None, ja=ef)
     if ok:
         xp = nivel.feito(E, pid, [nivel.nivel_missao(0)], 'missao', Y['titulo'], ja=ef); ef += xp; fr = nivel.frase(E, pid, xp)
@@ -618,17 +622,19 @@ def _guarda(E, pid, L):
 
 def da_luta(E, S, arq):
     """(ato.luta_fecha) a luta da noite de guarda acabou: as contas do mato (ou do bando), a carcaça, a paga; quem perde o campo deixa a casa sem guarda"""
-    pid = estado.eu(E) if porta.vale(E) else None; L = _L(E, pid) if pid else None      # (a equipe, feitiços) vivo ou morto: quem morria na guarda deixava a noite sem conta (a casa inteira, os salteadores todos de pé, o pedido aberto para sempre)
+    pid = porta._eu(E) or (estado.eu(E) if porta.vale(E) else None); L = _L(E, pid) if pid else None
     if not L or L.get('fase') != 'luta' or not arq or estado.arq_guarda(arq) != L.get('luta'): return []
     import bichos
+    caiu = not _vivo(E, pid)                                # morreu guardando a casa: as contas do mato fecham do mesmo jeito, e ninguém paga a um morto
     n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}
     if L.get('esp'):
         saem = min(mortos, int((E['lugares'][L['er']].get('bichos') or {}).get(L['esp'], 0))); L = dict(L, mortos=saem); ef += [['lugar', L['er'], f"bichos.{L['esp']}", 'soma', -saem]] if saem else []
-        for i in range(saem if campo else 0):
+        for i in range(saem if campo and not caiu else 0):
             for k, q in bichos.despojo(L['esp'], estado.sorte(E, f'porta|despojo|{i}'))[0].items(): bens[k] = bens.get(k, 0) + q
         ef += [['pessoa', pid, 'carga.' + k, 'soma', q] for k, q in bens.items() if q]
     else: saem = min(mortos, int(E['lugares'][L['est']].get('bando') or 0)); ef += [['lugar', L['est'], 'bando', 'soma', -saem]] if saem else []
-    if campo: txt = f"{n['eu']} guardou a casa de {n['de']}, e o que veio de noite não voltou"; ef, diz = _fecho(E, pid, L, txt, ef, ok=True)
+    if campo and caiu: txt = f"{n['eu']} morreu guardando a casa de {n['de']}, e o que veio de noite não voltou"; ef, diz = _fecho(E, pid, L, txt, ef, ok=False)
+    elif campo: txt = f"{n['eu']} guardou a casa de {n['de']}, e o que veio de noite não voltou"; ef, diz = _fecho(E, pid, L, txt, ef, ok=True)
     else: t2, e2 = _estrago(E, pid, L); txt = f"{n['eu']} {'não segurou a noite' if _vivo(E, pid) else 'morreu de guarda'}: {t2}"; ef, diz = _fecho(E, pid, L, txt, ef + e2, ok=False)
     estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid] * _vivo(E, pid) + [L['de']] * _vivo(E, L['de']), texto=txt)
     return [txt[0].upper() + txt[1:] + '.'] + ([f"De {n['de']}: " + ', '.join(diz) + '.'] if diz else []) + (['A carcaça é sua: ' + ', '.join(f'{q} de {estado.nome_bem(k)}' for k, q in bens.items() if q) + '.'] if any(bens.values()) else [])
@@ -644,11 +650,17 @@ def _estrago(E, pid, L):
 
 def larga(E, pid):
     """`porta.py larga`: larga o pedido que aceitou: quem pediu lembra, e a coisa se resolve sem ele"""
-    L = _aberto_ou_sai(E, pid); estado.sem_luta(E); n = _nm(E, L['de']); txt = _sem(E, pid, L, veio=False); return f"Você largou o pedido de {n}, e {n} vai lembrar. {txt[0].upper() + txt[1:]}."
+    L = _aberto_ou_sai(E, pid); estado.sem_luta(E); n = _nm(E, L['de'])
+    if L['mod'] == 'acompanha' and estado.viajante(E, L['de']) == pid: sys.exit(f"{n} está na estrada com você: não se larga ninguém no meio do caminho. `viagem.py segue` chega, `viagem.py volta` volta. Nada mudou.")
+    if L['mod'] == 'acompanha' and _p(E, L['de']).get('lugar') == L['destino']: sys.exit(f"{n} já está {estado.em(E, L['destino'])}: `porta.py faz`, lá, fecha o que você prometeu. Nada mudou.")
+    txt = _sem(E, pid, L, veio=False); return f"Você largou o pedido de {n}, e {n} vai lembrar. {txt[0].upper() + txt[1:]}."
 
 
 # ---------- sem ele ----------
 def _acabou(E, L): return not _vivo(E, L['de']) or (bool(L.get('alvo')) and not _vivo(E, L['alvo']))      # quem pediu, ou quem precisava, já morreu
+
+
+def _mudou(E, L): return L['mod'] != 'acompanha' and L['fase'] in ('pedida', 'aberta', 'achou') and _p(E, L['de']).get('lugar') != L['onde'] and not estado.fora(E, L['de'])      # quem pediu já não mora ali: não há a quem fazer
 
 
 def _perdeu(E, pid, L, txt=None):
@@ -688,6 +700,7 @@ def _sem(E, pid, L, veio=None):
         else: ef = [['pessoa', al, 'marca.u_doente', 'poe', None]] if tem else []; txt = f"a febre largou {n['alvo']}, sem ninguém saber como"
     elif mod == 'volta': ef = _lembra(E, de, al, f"ficou com {L['objeto']}", -2); txt = f"{n['de']} e {n['alvo']} já não se falam: {n['objeto']} ficou onde estava"
     elif mod == 'quem_foi': txt = f"ninguém soube quem abriu a casa de {n['de']}"
+    elif mod == 'divida' and L['fase'] == 'cobrou' and veio == 'morto': txt = f"{n['eu']} cobrou a dívida de {n['alvo']}, e morreu antes de a entregar a {n['de']}"
     elif mod == 'divida' and L['fase'] == 'cobrou':
         cap = _capitao(E, L['onde']); ef = _lembra(E, de, pid, 'ficou com a prata que era minha', -4) + (_lembra(E, cap, pid, 'ficou com prata que não era dele', -2) if cap and cap != de else []) + ([['pessoa', pid, 'fama', 'soma', -min(2, _p(E, pid).get('fama') or 0)]] if _p(E, pid).get('fama') else [])
         txt = f"{n['eu']} cobrou a dívida de {n['alvo']}, e {n['de']} nunca viu a prata"; veio = None
@@ -698,6 +711,16 @@ def _sem(E, pid, L, veio=None):
     estado.aplica(E, 'noticia', _fecho(E, pid, L, txt, ef, ok=None, veio=veio, peso=peso)[0], onde=L['onde'], quem=[pid] + [k for k in quem if _vivo(E, k)], texto=txt)
     if depois: depois()
     return txt
+
+
+def do_morto(E, pid):
+    """(porta.dos_mortos) o personagem morreu com a história aberta: ela acaba como se ele não estivesse, e ninguém o culpa; quem foi à feira volta quando é o dia"""
+    L = _L(E, pid)
+    if L:
+        if porta._aberto(E, L['xid']): estado.aplica(E, 'caixa', [porta._fecha_ef(L['xid'], 'c')], onde=L['onde'], texto=f"o pedido {L['xid']}: {_nm(E, pid)} morreu")
+        if _acabou(E, L): _perdeu(E, pid, L)
+        else: _sem(E, pid, L, veio='morto')
+    _voltas(E, pid)
 
 
 def _voltas(E, pid):
@@ -717,6 +740,7 @@ def virada(E, pid):
     if L:
         fase = L['fase']
         if _acabou(E, L): _perdeu(E, pid, L)
+        elif _mudou(E, L): _perdeu(E, pid, L, f"{_nm(E, L['de'])} foi embora {estado.de(E, L['onde'])} antes de a história acabar")
         elif fase == 'sem' and hoje >= L['depois']: _sem(E, pid, L)
         elif fase in ('aberta', 'achou', 'cobrou', 'guarda') and hoje > L['ate'] and not (L['mod'] == 'acompanha' and estado.viajante(E, L['de'])): _passou(E, pid, L)      # (quem já está na estrada com ele chega)
         elif fase == 'luta' and not estado.luta_aberta(E): estado.aplica(E, 'mestre', [_com(E, pid, dict(L, fase='aberta'))], texto='a noite de guarda ficou por fechar (segredo do Mestre)')
