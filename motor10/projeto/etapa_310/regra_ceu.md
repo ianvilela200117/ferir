@@ -39,8 +39,9 @@ NN.4 **Onde vale.** Na luta a céu aberto: a praça, a estrada, o ermo, a caçad
 o de agora já é outro ("céu: limpo; na luta deste encontro: vento forte"). O `"tempo"` que o Mestre escreve
 à mão no cenário manda no do céu e vale a luta inteira (`"tempo": ["limpo"]` tira o céu). Fora da luta o céu é cena: não muda o passo da viagem, o rastro, a coleta nem a obra.
 
-NN.5 **O freio, medido** (quem nasce contra o guarda, e o par contra o par de guardas; de 500 a 1.600 lutas por casa, com as mesmas sementes em cada céu). Em pontos de vitória: chuva −5 a −13 em
-quem atira ou mira feitiço; vento −2 a −9; neblina −2 a −10; lama −2 a +9; calor −1 a +5. Nenhum céu tira mais de 15 de quem nasce. Sem o freio, a neblina de luta inteira tirava 24 do arqueiro, e a
+NN.5 **O freio, medido** (quem nasce contra o guarda, e o par contra o par de guardas; de 500 a 3.000 lutas por casa, com as mesmas sementes em cada céu). Em pontos de vitória: chuva −5 a −13 em
+quem atira ou mira feitiço (o par de magos, −16: no molhado eles perdem também a faísca); vento −2 a −9; neblina −2 a −10; lama −2 a +9; calor −1 a +5. Nenhum céu tira mais de 15 de quem nasce,
+sozinho. Sem o freio, a neblina de luta inteira tirava 24 do arqueiro, e a
 lama desde a primeira rodada dava 31 ao mago que começa perto: por isso uma abre e a outra demora a pegar. Quem vive da caça tira, num mês, 2,3 diárias por dia com o céu, e 2,7 sem ele.
 
 NN.6 **A magia de improviso.** O feitiço faz o que a página diz. O improviso faz o que a CENA pede, pequeno e uma vez. Cada tradição mexe em quatro coisas, e o jogador diz o que faz com elas:
