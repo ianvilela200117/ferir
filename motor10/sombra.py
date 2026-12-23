@@ -384,6 +384,14 @@ def atras(E, pid, d):
     return ant or next(iter(r or [v for v in MS._viz(E, sid) if (MS.porta(E, sid, v) or {}).get('estado') not in ('trancada', 'emperrada')]), None)
 
 
+def recuo_diz(E, pid, d):
+    """para onde o `recuar` leva dali: 'sai da masmorra', 'volta à capela', 'volta à escada, onde ainda há gente' (a sala que o grupo contornou). Quem vai entrando recua para a escada, quem vem
+    voltando recua para dentro, e a tela dizia a mesma frase nos dois"""
+    MS = _MS(); v = d.get('anterior') if d.get('anterior') in E['lugares'] else None if na_saida(E, d, pid) else atras(E, pid, d)
+    if na_saida(E, d, pid): return 'sai da masmorra'
+    return f"volta {MS._a_nome(MS._nm(E, v))}" + (', onde ainda há gente' if v in (d.get('largo') or ()) and MS.ocupada(E, v) else '') if v else 'volta à sala de onde veio'
+
+
 def recua_para_fora(E, pid, d, enc, jura_ef, quebraram):
     """(o gancho do masmorra.recuar) na entrada, recuar é sair. Quem não viu o grupo fica onde está, e o morto lento também; a fera, o povo e o dragão acordado que vêm atrás (a índole deles) fecham
     a saída, e a luta abre ali. Antes, com gente na escada, `recuar` mandava `sair`, `sair` mandava `recuar`, e só restava a luta"""

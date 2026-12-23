@@ -518,10 +518,10 @@ def le_encontro(E, pid):
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
         L.append(f"ESCOLHA: `masmorra.py atacar [inicio={'|'.join(inis)}]" + (' [passagem]' if corr else '') + "` (eles perdem o primeiro turno" + (f"; `passagem`: o grupo espera na boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if corr else '') + aqui + ")"
-                 + f" · `masmorra.py esperar` ({_lances(K.CUSTO['esperar'])}, escondido) · `masmorra.py recuar` ({'sai' if __import__('sombra').na_saida(E, d, pid) else 'volta'} sem ser visto)")
+                 + f" · `masmorra.py esperar` ({_lances(K.CUSTO['esperar'])}, escondido) · `masmorra.py recuar` ({__import__('sombra').recuo_diz(E, pid, d)}, sem ser visto)")
     else:
         pas = corr and enc.get('surpresa') != 'A' and enc.get('onde', enc['sala']) == d['sala'] and _sala(E, enc['sala']).get('largura') != 1
-        L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + aqui + ") · `masmorra.py recuar` (" + ('sai da masmorra' if __import__('sombra').na_saida(E, d, pid) else 'volta à sala de onde veio') + "; " + ('os mortos são lentos: não vão atrás' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
+        L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + aqui + ") · `masmorra.py recuar` (" + __import__('sombra').recuo_diz(E, pid, d) + "; " + ('os mortos são lentos: não vão atrás' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
     L += __import__('sombra').diante(E, pid, d)      # (a equipe, sombra) quem ficaria na frente na boca, e o que dá para fazer ali sem ser visto, com a chance
     return [_txt(x) for x in L]
 

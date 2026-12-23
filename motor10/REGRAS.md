@@ -5345,7 +5345,7 @@ Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir g
 - **A força não se esconde:** arrombar é recusado. A armadilha que ninguém achou, se estala, acorda a sala.
 - **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
 - **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não. Quem recua para ela com alguém no encalço enfrenta primeiro quem veio atrás (o dragão acordado vem sempre); os que moram ali aparecem depois.
-- **A escada com gente:** `descer escondido` chega a ela sem se anunciar. Para quem volta de dentro e não foi visto, `sair` é um gesto do grupo todo, como o contornar: passa ao largo deles e vai embora. Quem foi visto luta, ou recua para dentro e tenta outra vez (`ir SALA escondido`).
+- **A escada com gente:** `descer escondido` chega a ela sem se anunciar. Quem volta de dentro (`voltar`, `sair`), acha gente ali e não foi visto tem no `sair` um gesto do grupo todo, como o contornar: passa ao largo deles e vai embora. Quem foi visto luta, ou recua para dentro e tenta outra vez (`ir SALA escondido`). A tela diz para onde o `recuar` leva.
 - **O dragão que dorme** segue com a regra dele, o punhado (capítulo 20).
 - **O tempo passa também para quem vagueia:** a cada bloco que fecha, um bando pode chegar à sala onde o grupo mexe escondido. O ninho não recebe da própria espécie mais do que comporta: quem não cabe segue vagueando.
 
