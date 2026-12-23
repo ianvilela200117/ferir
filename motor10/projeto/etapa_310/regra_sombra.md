@@ -39,7 +39,7 @@ Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir g
 - **Escondido, `pegar` leva o que a mão leva calada:** até 40 de prata e 2 de cada bem, ou uma peça. Quem quer tudo mexe mais vezes, e cada vez pesa.
 - **A força não se esconde:** arrombar é recusado. A armadilha que ninguém achou, se estala, acorda a sala.
 - **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
-- **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não.
+- **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não. Quem recua para ela com alguém no encalço enfrenta primeiro quem veio atrás (o dragão acordado vem sempre); os que moram ali aparecem depois.
 - **O dragão que dorme** segue com a regra dele, o punhado (capítulo 20).
 
 Medido, na cripta da vila de teste (SO4): o ladino só, de Agilidade 80 e mão de Iniciante, leva em três rondas menos prata do que o grupo em dez dias, e é visto várias vezes. No mundo de verdade, uma ronda dele rende de 0 a 60 de prata conforme a masmorra, e nas mais fundas ele costuma morrer: é um caminho de quem sabe parar.
@@ -141,7 +141,7 @@ Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta nã
 
 ## Para quem junta
 
-- **`luta.py`, em `_troca`:** a minha linha nova (`if S.get('boca') and not avanca ...: return sombra.toma_o_lugar(...)`) fica logo acima da linha do retorno que a frente NOVAS mudou. As duas ficam, a minha primeira.
+- **`luta.py`, em `_troca`:** a regra de sempre passou a chamar-se `_troca_sempre` (a linha dela não mudou, e a frente NOVAS pode mudá-la), e o `_troca` só escolhe entre ela e a da boca. Conferido par a par com as onze frentes: nenhum arquivo meu briga com o de ninguém.
 - **`tabelas_mundo.MODULOS`:** `MODULOS += ['sombra']` está em linha própria, logo depois das `OBRAS`, para não brigar com a dos outros.
 - **Provas que mudaram de propósito:** `provas_manha.py` 18.13 (exigia o furto desligado; agora mede a renda), `provas_4b.py` (a frase da recusa do furto) e `provas_masmorra.py` (o robô solta o grupo na boca, como faz o jogador).
 - **O Passo Manso (a frente CATÁLOGO):** `sombra.por_pouco` já o chama. Com o módulo dela no motor, a falha por pouco de quem o tem não acorda a sala, e nada foi feito; sem o módulo, nada muda. O bônus dele entra sozinho na chance, pela conta do `manha.testa`.

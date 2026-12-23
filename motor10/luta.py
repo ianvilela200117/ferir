@@ -1178,9 +1178,12 @@ def _livre(S, f, nx, avanca):
     return 'sim'
 
 
-def _troca(S, f, a, avanca):
+def _troca(S, f, a, avanca):      # (a equipe, sombra) na boca da escada, quem segura toma o lugar de quem recua; em toda outra luta, a regra de baixo
+    return __import__('sombra').toma_o_lugar(S, f, a) if S.get('boca') and not avanca and a['lado'] == 'A' and _ordem_de(S, a) == 'segurar' else _troca_sempre(S, f, a, avanca)
+
+
+def _troca_sempre(S, f, a, avanca):
     """f pode trocar de lugar com o aliado a? (a não vai para onde f vai, os dois tomam o mesmo tanto do corredor, e ninguém tira do lugar quem o bicho agarrou)"""
-    if S.get('boca') and not avanca and a['lado'] == 'A' and _ordem_de(S, a) == 'segurar': return __import__('sombra').toma_o_lugar(S, f, a)      # (a equipe, sombra) quem segura a boca toma o lugar de quem recua
     return _fica(S, a) == avanca and a.get('ocupa', 1) == f.get('ocupa', 1) and not _agarrado(S, a) and not (S.get('magia') and (a.get('est') or {}).get('preso'))      # (o preso do feitiço não troca de lugar)
 
 
