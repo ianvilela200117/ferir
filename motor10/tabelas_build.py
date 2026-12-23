@@ -15,6 +15,7 @@ O que a build NÃO muda: os atributos do berço, o lugar, a família, a tradiç�
 O que a build muda no que o berço LEVA (a prata, a carga, os feitiços, as peças), a oferta diz sozinha, pela tabela (cria._muda): não se escreve no `contra`.
 """
 import re
+import tabelas_novas as TN  # (a equipe, novas)
 GRAU = 1                    # as duas técnicas nascem no Aprendiz: o grau do nó de degrau I (tabelas_arvore.GRAU_DO_DEGRAU), para as duas valerem o mesmo
 
 _COURO = ('armadura', 'couro', 0, None, 'veste')
@@ -116,6 +117,14 @@ BUILDS = {
     ],
 }
 
+# ---------- (a equipe, novas) O LANCE DO BERÇO: dez builds nasciam sem três ordens próprias na primeira parada (as duas técnicas valem sozinhas, ou uma delas só serve depois da ferida). Estas ganham uma
+# TERCEIRA, no Iniciante, na terceira vaga das quatro do nível 5: a ordem que pesa desde o primeiro turno. As outras já têm as três, contando o gesto da arma e a Guarda Fechada (novas.py)
+LANCE = dict(tocaia='bote_tocaia', alabarda_ronda='varrida', mao_que_fecha='dedo_nervo', voz_torre='dardo_mana', riscador_torre='sinal_amarra', erva_ruim='cobranca', mao_folha='cipo_espinho', faca_frasco='dose_ruim',
+             foice_curta='dedo_nervo', duelista_taverna='areia_olhos')
+LANCE_GRAU = 0              # o lance nasce no Iniciante
+for _bs in BUILDS.values():
+    for _b in _bs: _b['lance'] = LANCE.get(_b['chave'])
+
 # O QUE CADA TÉCNICA FAZ, NUMA FRASE DE LEIGO (a oferta e as ORDENS DE AGORA leem pela `faz`). Só o que o código faz: o número da frase é um buraco ({}) que a tabela das habilidades enche, no
 # grau de quem a tem (FAZ_NUM: o campo e, se ele é um par, qual dos dois); a prova BN2 confere que toda técnica e toda habilidade de classe de luta tem a frase
 FAZ = {
@@ -145,9 +154,12 @@ FAZ_NUM.update({'teima': ('desde', _PC), 'mana_curta': ('vezes', None), 'mao_rit
 UMA_VEZ = ('tranco', 'varrida', 'brado', 'rito_veia', 'sanha')      # as de luta: a oferta o diz (na parada da luta, o que resta já o diz)
 
 
+FAZ.update(TN.FRASE)        # (a equipe, novas) as técnicas novas e os gestos: a frase de cada um mora no tabelas_novas, ao lado dos números dela
+
+
 def faz(k, grau=GRAU, oferta=False):
     """a frase da técnica no grau de quem a tem; `oferta`: com o "uma vez por luta" das que são de luta. '' se não há frase"""
-    t = FAZ.get(k, '')
+    t = TN.frase(k, grau) or FAZ.get(k, '')                 # (a equipe, novas) a das técnicas novas e dos gestos traz os números do grau, ou da casa
     if k in FAZ_NUM:
         import tabelas_habilidades as H
         c, i = FAZ_NUM[k]; v = H.num(k, c, grau); v = i(v) if callable(i) else v[i] if i is not None else v; t = t.format(v)
@@ -185,6 +197,23 @@ def no_degrau(t, g=0):
 
 def tecs(b): return [_hab(x) for x in b['tec']]
 def nos(b): return [x[1] for x in b['tec'] if isinstance(x, tuple)]
+
+
+# (a equipe, novas) o que a pessoa nasce sabendo mandar: as duas técnicas (no GRAU) e o lance do berço, se a build tem um (no LANCE_GRAU). [(chave, grau)]
+def ordens(b): return [(k, GRAU) for k in tecs(b)] + ([(b['lance'], LANCE_GRAU)] if b.get('lance') else [])
+
+
+# ... e a frase MÍNIMA de cada uma, ao lado do nome na oferta curta (a MESA da criação, que o jogador lê no celular inteira: cabe em 13.000 bytes). Só palavra que o código cumpre; a frase com os números é a `faz`
+CURTA = {
+    'corte_fundo': 'deixa sangrando', 'riposta': 'devolve o golpe que erra', 'passo_fantasma': 'bate e recua', 'arco_aco': 'bate em todos em volta', 'varrida': 'pega dois', 'manter': 'fere quem se aproxima',
+    'estocada_longa': 'alcança mais longe', 'gancho': 'puxa e derruba', 'guarda_ponta': 'fere quem chega', 'tranco': 'tira o turno dele', 'golpe_quebra': 'vence armadura', 'bigorna': 'mais Defesa',
+    'giro_malho': 'bate em todos em volta', 'empurrao': 'joga para longe', 'pele_ferro': 'mais Defesa, sem ação', 'mira_firme': 'espera e acerta mais', 'tiro_firme': 'parado, acerta mais', 'tiro_andando': 'recua e atira',
+    'flecha_brasa': 'queima', 'golpe_voto': 'Mana vira dano', 'rito_veia': 'vida vira dano', 'corrente': 'feitiço que cresce', 'mana_curta': 'menos Mana no começo', 'mao_rito': 'salva a Mana', 'pe_lebre': 'recua longe',
+    'teima': 'ferido, acerta mais', 'estanca': 'fecha o sangue',
+    'bote_tocaia': 'fere mais quem caiu', 'dedo_nervo': 'ele golpeia pior', 'dardo_mana': 'fere por 1 de Mana', 'sinal_amarra': 'prende no lugar', 'cobranca': 'fere quem o feriu', 'cipo_espinho': 'fere e puxa',
+    'dose_ruim': 'corrói, e ele golpeia pior', 'areia_olhos': 'ele golpeia pior',
+}
+def curta(k): return CURTA.get(k, '')
 
 
 def _hab(x):

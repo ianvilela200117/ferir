@@ -129,10 +129,12 @@ def ar6():
     """AR6 AS ARTES NA ÁRVORE: os nós e as regras da compra deles"""
     import tabelas_habilidades as H
     erros = []; nos = {k: n for k, n in arvore.NOS.items() if n.get('arte')}
-    if len(nos) != 24 or {n['ef'][0][1] for n in nos.values()} != {k for k, h in H.ARTES.items() if h.get('arvore')}: erros.append(f'{len(nos)} nós de Arte (esperado: as 24 da tabela)')
+    H = __import__('types').SimpleNamespace(ARTES={k: H.ARTES[k] for k in H.ARTES_DE_ANTES}, HABILIDADES=H.HABILIDADES); nos = {k: n for k, n in nos.items() if n['ef'][0][1] in H.ARTES}      # (a equipe, novas) aqui, as 24 das árvores de arma; as técnicas novas têm a prova delas (AR8)
+    if len(nos) != 24 or {n['ef'][0][1] for n in nos.values()} != set(H.ARTES): erros.append(f'{len(nos)} nós de Arte (esperado: as 24 da tabela)')
     for arv in FAM:
         for ri, r in enumerate(A.ARVORES[arv]['ramos']):
             a = r.get('artes') or {}
+            a = {d: n for d, n in a.items() if n['ef'][0][1] in H.ARTES}      # (a equipe, novas) o degrau III é o da técnica da arma pobre (AR8)
             if {d: H.ARTES[n['ef'][0][1]]['porte'] for d, n in a.items()} != {2: 'pequena', 4: 'grande'}: erros.append(f"{r['nome']}: {a}")
     p = dict(nome='Prova', nivel=60, estado='vivo', maestria={'espada': 6}, arvore=[], habilidades={})
     def tenta(k, espera_ok):
@@ -166,6 +168,26 @@ def ar7(N):
         nos, hb = build(arv, [0, 1, 2], 'a', selo=True, artes=True); seed += 13; v = pontos(fam, nos, hb, N, seed)
         out.append(f"  {ok(all(x <= 40 + ini for _, x in linhas))}  AR7 {A.ARVORES[arv]['nome'].upper()} ({fam}), o ramo cheio com as duas Artes dele (até +40): " + ' · '.join(f"{n} {x:+.1f}" for n, x in linhas) + f" (a árvore cheia, com as seis: {v:+.1f})")
     return out
+
+
+def ar8():
+    """AR8 AS TÉCNICAS NOVAS NA ÁRVORE (a equipe, novas): treze nós no degrau II dos ofícios e das tradições, quatro no III das árvores de arma; a compra pede o mesmo que a Arte pede; as das mãos nuas, sem nó"""
+    import tabelas_habilidades as H, tabelas_novas as TN
+    erros = []; nos = {n['ef'][0][1]: (k, n) for k, n in arvore.NOS.items() if n.get('arte') and n['ef'][0][1] in TN.ARTES_NOVAS}
+    onde = {n['ef'][0][1]: (arv, ri, d) for arv, a in A.ARVORES.items() for ri, r in enumerate(a['ramos']) for d, n in (r.get('artes') or {}).items()}
+    for k, h in TN.ARTES_NOVAS.items():
+        if onde.get(k) != ((h['arvore'], h['ramo'], h['degrau']) if h['arvore'] else None): erros.append(f"{k} mora em {onde.get(k)}")
+    if len(nos) != 17 or sorted(TN.ARTES_NOVAS[k]['degrau'] for k in nos) != [2] * 13 + [3] * 4: erros.append(f'{len(nos)} nós novos (esperado: 13 no II e 4 no III)')
+    if any(k.startswith('arte_') and k[5:] in TN.GESTOS for k in arvore.NOS): erros.append('um gesto virou nó')
+    for k, (no, n) in sorted(nos.items()):                  # cada um se compra pela árvore: sem o degrau de baixo, não; com ele, sim, e nasce no grau do degrau
+        h = TN.ARTES_NOVAS[k]; fam = {'fio': 'adaga', 'peso': 'martelo', 'tiro': 'arco'}.get(h['arvore'], h['arvore'])
+        p = dict(nome='Prova', nivel=60, estado='vivo', maestria={fam: 6}, arvore=[], habilidades={}); r = A.ARVORES[h['arvore']]['ramos'][h['ramo']]
+        if arvore.recusa(p, no) is None: erros.append(f'{no}: entrou sem o degrau de baixo')
+        for d in range(1, h['degrau']): p['arvore'].append(r['nos'][d][0]['chave'])
+        x = arvore.recusa(p, no)
+        if x: erros.append(f'{no}: recusou: {x}')
+        if arvore.grau_do(no, k) != A.GRAU_DO_DEGRAU[h['degrau']]: erros.append(f'{no}: nasce no grau {arvore.grau_do(no, k)}')
+    return [f"  {ok(not erros)}  AR8 AS TÉCNICAS NOVAS NA ÁRVORE: " + ('17 nós (treze no degrau II dos ofícios e das tradições, quatro no III das árvores de arma), cada um comprado com o degrau de baixo e recusado sem ele, no grau do degrau; as das mãos nuas e os gestos, sem nó' if not erros else '; '.join(erros))]
 
 
 def ar5():
@@ -210,6 +232,8 @@ if __name__ == '__main__':
         for l in ar5(): print(l)
     if not so or 'AR6' in so:
         for l in ar6(): print(l)
+    if not so or 'AR8' in so:                               # (a equipe, novas)
+        for l in ar8(): print(l)
     if not so or 'AR1' in so:
         for l in ar1_ar3(N): print(l, flush=True)
     if not so or 'AR7' in so:

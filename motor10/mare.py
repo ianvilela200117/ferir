@@ -93,7 +93,7 @@ def _de_fio(E, pid): return any(it.get('dono') == pid and it.get('tipo') == 'arm
 
 def artes_do_catalogo():
     import tabelas_habilidades as H
-    return sorted(k for k, h in H.HABILIDADES.items() if h.get('arte'))
+    return sorted(k for k, h in H.HABILIDADES.items() if h.get('arte') and k in H.ARTES_DE_ANTES)      # (a equipe, novas) as 24 das árvores de arma: o rival que já tem a dele não a troca
 
 
 def arte(E, pid, p):

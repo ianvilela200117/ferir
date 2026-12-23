@@ -677,9 +677,34 @@ def b0(n):
 def arqueiro(nm, h=None): return veste(padrao(nm, 50, molde='arqueiro', **({'habilidades': dict(h)} if h else {})), arma=('arco', R), arma2=('adaga', R), armadura=('couro', R))
 
 
+# (a equipe, novas) as cenas das técnicas novas: a do ofício, na arma que serve à cena; a da tradição, no duelo de quem tem o cajado; a das mãos, sem arma nem armadura
+def _de_cajado(nm, h=None): return veste(padrao(nm, 50, **({'habilidades': dict(h)} if h else {})), foco=('cajado', R), armadura=('couro', R))
+def _de_besta(nm, h=None): return veste(padrao(nm, 50, molde='arqueiro', **({'habilidades': dict(h)} if h else {})), arma=('besta', R), arma2=('adaga', R), armadura=('couro', R))
+def _de_maos(nm, h=None): return veste(padrao(nm, 50, **({'habilidades': dict(h)} if h else {})))
+
+
+def cena_da_nova(k, g, n, seed):
+    """o mesmo que a cena_da_arte, para uma das 19 (a cena de cada uma: tabelas_novas)"""
+    c = H.ARTES[k]['cena']; hb = {k: g}; um = 200 * math.sqrt(.25 / n); dois = um * math.sqrt(2); espada = lambda: [lado('b', None, 'espada')]
+    def espelho(quem, base=None, **kw):
+        com = lambda: [quem('com', {**(base or {}), **hb})]; sem = lambda: [quem('sem', base)]
+        return 100 * (vence(com, sem, n // 2, seed, **kw) + 1 - vence(sem, com, n - n // 2, seed + 7919, **kw)) / 2 - 50, um
+    if c == 'o duelo de espada, os dois com o Corte Fundo': return espelho(lambda nm, h: lado(nm, h, 'espada'), {'corte_fundo': 2})      # sem quem sangre, o Bote não teria em quem ir
+    if c in ('o duelo de espada', 'o duelo de martelo'): return espelho(lambda nm, h: lado(nm, h, c.split()[-1]))
+    if c == 'o duelo de arco': return espelho(arqueiro, inicio='longe')
+    if c == 'o duelo de cajado': return espelho(_de_cajado, inicio='longe')
+    if c == 'o duelo de mãos, sem armadura': return espelho(_de_maos)
+    if c.endswith('contra a armadura uma acima'): fam = c.split()[1]; return delta(lambda: [lado('a', hb, fam)], lambda: [lado('a', None, fam)], lambda: [lado('b', None, 'espada', arm=R + 1)], n, seed), dois
+    if c == 'a besta contra a espada que chega': return delta(lambda: [_de_besta('a', hb)], lambda: [_de_besta('a')], espada, n, seed, inicio='longe'), dois
+    if c == 'o arco contra a espada que chega': return delta(lambda: [arqueiro('a', hb)], lambda: [arqueiro('a')], espada, n, seed, inicio='longe'), dois
+    if c == 'um contra quatro mais fracos': return delta(lambda: [lado('a', hb, 'montante')], lambda: [lado('a', None, 'montante')], lambda: [lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)], n, seed), dois
+    raise KeyError(c)
+
+
 def cena_da_arte(k, g, n, seed):
     """(os pontos de vitória da Arte k no grau g, na cena dela (H.ARTES[k]['cena']), a folga do acaso (dois desvios de n lutas)). O duelo de iguais, espelhado; as outras cenas: a
     vitória com ela − sem ela contra o mesmo lado, com as mesmas sementes"""
+    if H.TN.linha(k): return cena_da_nova(k, g, n, seed)      # (a equipe, novas)
     h = H.ARTES[k]; c = h['cena']; hb = {k: g}; um = 200 * math.sqrt(.25 / n); dois = um * math.sqrt(2)
     quatro = lambda: [lado(f'b{i}', None, 'espada', cat=1, arm=1) for i in range(4)]
     if c in ('o duelo de espada', 'o duelo de lança', 'o duelo de martelo'): return pontos(hb, c.split()[-1], n, seed), um
@@ -715,6 +740,17 @@ def hb14(n):
                 linhas.append(f"{nome(k)} ({h['cena']}) " + ' · '.join(_f(v) for v in vs))
             if linhas: out.append((f"HB14 A RÉGUA DAS ARTES, {arv.upper()}, a {porte}: de {_f(lo)} a {_f(hi)} pontos na cena dela (e o acaso de {nn} lutas, dois desvios), nos graus {' · '.join(H.CURTO[g] for g in graus)}",
                                    '; '.join(linhas), bom))
+    # (a equipe, novas) as técnicas novas que não moram numa árvore de arma: todas pela faixa da pequena, também as que pagam Mana (são miúdas: o nó no degrau II)
+    TN = H.TN; casas = (('OS OFÍCIOS', lambda h: h['arvore'] and not h.get('armas') and not h.get('escudo') and h['arvore'] not in T.TRADICOES), ('AS TRADIÇÕES', lambda h: h['arvore'] in T.TRADICOES), ('AS MÃOS NUAS', lambda h: not h['arvore']))
+    for nm, serve in casas:
+        linhas = []; bom = True; lo, hi = ARTE_META['pequena']
+        for k, h in TN.ARTES_NOVAS.items():
+            if not serve(h) or (ARTES_SO and k not in ARTES_SO): continue
+            vs = []
+            for g in graus:
+                seed += 7; v, fo = cena_da_arte(k, g, nn, seed); vs.append(v); bom = bom and lo - fo <= v <= hi + fo
+            linhas.append(f"{nome(k)} ({h['cena']}) " + ' · '.join(_f(v) for v in vs))
+        if linhas: out.append((f"HB14 A RÉGUA DAS TÉCNICAS NOVAS, {nm}: de {_f(lo)} a {_f(hi)} pontos na cena de cada uma (e o acaso de {nn} lutas, dois desvios), nos graus {' · '.join(H.CURTO[g] for g in graus)}", '; '.join(linhas), bom))
     return out
 
 
@@ -738,12 +774,13 @@ def hb15(n):
     nn = max(400, n // 8); luta.semente(82001); linhas = []; bom = True
     def feitico(k, q): return por_uso(lambda: provas.mago('a', sabe=(k,)), lambda S, a, bs: magia.lanca(S, a, k, bs[0]['nome'], None), nn, q, longe=4)
     fogo = feitico('lança-de-fogo', 1)[0]; bola = feitico('bola-de-fogo', 3)[0]; prende = feitico('prender', 1)[1]
-    FAM = dict(fio='espada', haste='lança', peso='martelo'); FAM.setdefault(None, 'espada')      # (a equipe, catálogo) a Arte que não é de árvore nenhuma
+    FAM = dict(fio='espada', haste='lança', peso='martelo'); FAM[None] = 'espada'      # (a equipe, catálogo) a Arte que não é de árvore nenhuma (o Romper a Linha)
+    FAM.update({h['arvore']: 'espada' for h in H.TN.ARTES_NOVAS.values() if h['arvore'] not in FAM})      # (a equipe, novas) as técnicas dos ofícios e das tradições que pagam Mana: na mão do mesmo guerreiro, também não passam do feitiço
     for k, h in H.ARTES.items():
         if h['porte'] != 'grande' or h['alvo'] == 'si': continue
         quem = (lambda k=k: arqueiro('a', {k: 3})) if h['arvore'] == 'tiro' else (lambda k=k, h=h: lado('a', {k: 3}, FAM[h['arvore']])); casa = h['alvo'] == 'casa'
         q = 1 if h['alvo'] == 'um' else 3
-        d, pg = por_uso(quem, lambda S, a, bs: habilidade.arte_faz(S, a, k, None, bs[0]['x'] if casa else None), nn, q, longe=4 if casa else 1)
+        d, pg = por_uso(quem, lambda S, a, bs: (a.update(agressor=bs[0]['nome']), habilidade.arte_faz(S, a, k, None, bs[0]['x'] if casa else None)), nn, q, longe=4 if casa else 1)      # (a equipe, novas) o agressor: a Cobrança só vai em quem o acertou
         folga = .03 if q == 1 else .06
         ok_ = pg <= prende + .15 if 'prende' in h['g'] else d <= (fogo if q == 1 else bola) + folga; bom = bom and ok_
         linhas.append(f"{nome(k)} " + (f"pega {100 * pg:.0f}%" if 'prende' in h['g'] else f"{100 * d:.0f}%") + ('' if ok_ else ' (ACIMA)'))
@@ -766,6 +803,7 @@ def hb16(n):
     sai = []
     luta.semente(83001)
     for k, h in H.ARTES.items():
+        if H.TN.linha(k): continue                          # (a equipe, novas) as técnicas novas e os gestos: a prova da ordem de cada um é a NV2 do provas_novas.py
         fam = FAM[h['arvore']]; saiu = ''
         for _ in range(6):                                  # (a luta pode acabar antes de a vez chegar: um crítico, a fuga)
             S, f, b = luta_de({k: 3}, fam, inicio='longe' if fam == 'arco' or h['g'].get('ponta') else 'perto'); m0 = f.get('mana') or 0; f['fol'] = f['folmax'] = 40

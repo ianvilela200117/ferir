@@ -97,9 +97,13 @@ def _artes(S, f, al):
     HB = _hb(); out = []; L = _lt(); w = L.arma_de(S, f); vai = next((x for x in L._fila(S, f) if not L.de_uma_vez(x)), {}).get('acao') in (None, 'atacar')      # enquanto a Arte espera o alcance ele segue a ordem que fica: atacando, vai até o alvo; segurando, recuando ou de seta com `sempre`, não
     for a in HB.artes_agora(S, f):
         if not HB.arma_ok(S, f, a['k'], w) or al is None: continue
+        if a['k'] == 'hora_certa' and not HB.novas.abertos(S, f): continue      # (a equipe, novas) a Hora Certa só aparece quando há de quem cobrar
+        aq, al = al, HB.novas.alvo(S, f, a['k'], al)        # (a equipe, novas) a que pede um estado sugere quem está nele
         o = a['ordem'].replace('em ALVO', f"em {al['nome']}").replace('casa N', f"casa {al['x']}"); pode, porque, nota = a['pode'], a['porque'], ''
-        if not pode and 'pont' not in a['k'] and recusa(S, f, o) is None: pode = True; nota = (' (longe: ele chega e faz)' if vai else ' (longe: a ordem espera o alvo entrar no alcance)') if 'alcance' in porque else f' (a ordem espera: {porque})'      # o alcance não a recusa: a ordem fica de pé enquanto ele anda até lá
+        if not pode and not H.ARTES[a['k']]['g'].get('ponta') and recusa(S, f, o) is None: pode = True; nota = (' (longe: ele chega e faz)' if vai else ' (longe: a ordem espera o alvo entrar no alcance)') if 'alcance' in porque else f' (a ordem espera: {porque})'      # o alcance não a recusa: a ordem fica de pé enquanto ele anda até lá
         out.append(dict(k=a['k'], nome=_nm(a['nome']), ordem=o, faz=(TB.faz(a['k'], HB.g(f, a['k'])) or ARTE_GRANDE_FAZ.get(a['k'], '')) + nota, preco=f"{a['preco']}, dá para {a['resta']}", pode=pode, porque=porque))
+        if HB.novas.minha(a['k']): HB.novas.na_ordem(S, f, a, al, out[-1]); out[-1]['porque'] = _sem_nome(out[-1]['porque'], a['nome'])      # (a equipe, novas) o preço de quem não cobra fôlego nem Mana; como o outro se abriu
+        al = aq
     return out
 
 

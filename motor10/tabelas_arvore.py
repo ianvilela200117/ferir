@@ -192,8 +192,8 @@ ARVORES = {
 
 # AS ARTES (a etapa 310): a linha de cada uma mora no tabelas_habilidades.ARTES (o motor é por dados); daqui sai só o nó: `arte_CHAVE`, no degrau II a pequena, no IV a grande
 for _k, _h in TH.ARTES.items():
-    if not _h.get('arvore'): continue      # (a equipe, catálogo) o Romper a Linha é Arte e não é de árvore nenhuma: quem o tem o trouxe do berço, do estalo ou da lição
-    ARVORES[_h['arvore']]['ramos'][_h['ramo']].setdefault('artes', {})[2 if _h['porte'] == 'pequena' else 4] = dict(N('arte_' + _k, _h['nome'], H(_k)), arte=True)
+    if _h.get('arvore') not in ARVORES: continue            # (a equipe, novas e catálogo) a que não mora em árvore nenhuma (o Agarrão, a Cabeçada, o Romper a Linha, o gesto da arma) não tem nó
+    ARVORES[_h['arvore']]['ramos'][_h['ramo']].setdefault('artes', {})[_h.get('degrau') or (2 if _h['porte'] == 'pequena' else 4)] = dict(N('arte_' + _k, _h['nome'], H(_k)), arte=True)      # (a equipe, novas) o `degrau` da linha, quando ela o diz
 
 # OS CRUZAMENTOS: pedem o degrau II (um nó de degrau 2 ou mais) nas duas árvores; custam CUSTO['cruz']
 CRUZAMENTOS = [
