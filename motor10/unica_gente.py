@@ -643,7 +643,7 @@ def _casaco(E, pid, k, n, larga=None, solto=(), **x):
         if not it or it.get('dono') != pid or not it.get('uso'): sys.exit(f'"{larga}" não é peça que ele veste ou leva na mão. Nada mudou.')
         ef += [['item', larga, 'uso', 'poe', None], ['item', larga, 'dono', 'poe', None], ['item', larga, 'onde', 'poe', lid], ['item', larga, 'historia', 'junta', f"Dia {_dia(E)}: largada {estado.em(E, lid)} por quem fugiu"]]
     s = estado.sorte(E, f'casaco|{pid}|{_dia(E)}'); acha = it is not None and s.randint(1, 10) <= n['reconhecem_em_10']      # (o acaso do mundo, escondido) a peça largada tem cara: alguém a reconhece dias depois
-    ef += [_poe(pid, 'casaco', None), _poe(pid, 'nao_volta', dict(lugar=lid, dia=_dia(E)))] + ([_poe(pid, 'reconhece', dict(ate=_dia(E) + s.randint(1, 5), ef=(m or {}).get('ef') or [], texto=f"alguém reconhece {it['nome']}, largada {estado.em(E, lid)}: era de {p['nome']}", onde=lid))] if acha else [])
+    ef += [_poe(pid, 'casaco', None), _poe(pid, 'nao_volta', dict(lugar=lid, dia=_dia(E)))] + ([_poe(pid, 'reconhece', dict(ate=_dia(E) + s.randint(1, 5), ef=(m or {}).get('ef') or [], texto=f"alguém reconhece {it['nome']}, largada {estado.em(E, lid)}: era de {p['nome']}", onde=lid, peca=it['nome']))] if acha else [])
     estado.aplica(E, 'habilidade', ef, onde=lid, quem=[pid], texto=f"alguém largou {it['nome'] if it else 'umas moedas'} {estado.em(E, lid)} e sumiu")
     t = f"A mão fecha no pano, e o pano está vazio: {p['nome']} larga {it['nome'] if it else str(n['prata']) + ' de prata'}, e a falha fica sem dono: ninguém sabe quem foi" + ('.' if n['sem_dono'] else '')
     if d:
@@ -1242,7 +1242,7 @@ def _v_casaco(E, pid, p):
 @porta_(VIRADA)
 def _v_reconhece(E, pid, p):
     m = _u(p, 'reconhece')
-    if m and _dia(E) >= m['ate']: _ap(E, pid, m['ef'] + [_poe(pid, 'reconhece', None)], m['texto'], m['onde']); _mestre(E, m['texto'] + '.')
+    if m and _dia(E) >= m['ate']: _ap(E, pid, __import__('sombra').ganha_dono(E, pid, m) + [_poe(pid, 'reconhece', None)], m['texto'], m['onde']); _mestre(E, m['texto'] + '.')
 
 
 @porta_(VIRADA)
