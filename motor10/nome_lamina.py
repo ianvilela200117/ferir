@@ -692,14 +692,20 @@ def contra(f, e):
 def dano(a, e): return a['titulo']['n'] if contra(a, e) else 0.0
 
 
+def _digita(s):
+    """o nome da alcunha como a mão o escreve: sem acento, sem traço, sem o artigo da frente ("mata lobo", "ferreiro da unica")"""
+    import re, tabelas_unicas as TU
+    return re.sub(r'^(o|a|os|as) ', '', re.sub(r'[^a-z0-9]+', ' ', TU.sem_acento(s)).strip())
+
+
 def troca(E, pid, nome):
     """`dons.py titulo NOME`: a alcunha que passa a valer (uma por vez; `nenhum` larga)"""
     import regiao
     if not vale(E): sys.exit('o título vale depois da entrada do Nome na Lâmina (`python3 etapa310.py entrada`)')
-    p = E['gente'][pid]; boas = [(a, efeito(a)) for a in _alcunhas(p)]; boas = [(a, e) for a, e in boas if e]; larga = nome.lower() in ('nenhum', 'nenhuma'); t = (p.get('marca') or {}).get('titulo') or {}
-    a, e = next(((a, e) for a, e in boas if a['nome'].lower() == nome.lower()), (None, None))
+    p = E['gente'][pid]; boas = [(a, efeito(a)) for a in _alcunhas(p)]; boas = [(a, e) for a, e in boas if e]; larga = _digita(nome) in ('nenhum', 'nenhuma'); t = (p.get('marca') or {}).get('titulo') or {}
+    a, e = next(((a, e) for a, e in boas if _digita(a['nome']) == _digita(nome)), (None, None))
     if not larga and not e:
-        ruim = next((x for x in _alcunhas(p) if x['nome'].lower() == nome.lower()), None)
+        ruim = next((x for x in _alcunhas(p) if _digita(x['nome']) == _digita(nome)), None)
         sys.exit((f'"{ruim["nome"]}" não vale como título' + (': é alcunha ruim' if not ruim.get('boa') else ': o nome corre, mas não muda a luta nem o ofício') if ruim else f"{p['nome']} não tem a alcunha \"{nome}\"") + '. As que valem: ' + ('; '.join(f"{x['nome']} ({y['diz']})" for x, y in boas) or 'nenhuma ainda'))
     if larga and not t.get('nome'): sys.exit(f"{p['nome']} não usa título nenhum")
     if e and t.get('nome') == a['nome']: sys.exit(f"{a['nome']} já é o título que vale")

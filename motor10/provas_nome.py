@@ -452,6 +452,9 @@ def no16():
         with com(CRIME_CHANCE=1.0): NL._bandos(E1)
         cartas += [y['pede'] + ' | ' + y['opcoes']['a'] for _, y in caixa.abertos(E1) if y['pede'].startswith('saber se é')]
     diz(cartas); R['a carta do guarda: "se é seu o arco", "se é sua A Fome"'] = len(cartas) == 2 and cartas[0].startswith('saber se é seu o arco que ') and 'com ele | é meu' in cartas[0] and cartas[1].startswith('saber se é sua A Fome que ')
+    escreve = []                                             # a alcunha como a mão a escreve: sem acento, sem traço, sem o artigo
+    for q, txt in (('encanto', 'runeiro da rara'), ('alquimia', 'o boticario da rara'), ('lobo', 'mata lobo')): E1, p1 = mundo(); _tem(E1, p1, q, 'ruim'); escreve.append((recusa(NL.troca, E1, p1, txt), (NL.titulo(E1, E1['gente'][p1])[0] or {}).get('nome')))
+    diz(escreve); R['a alcunha se pede sem acento, sem traço e sem o artigo'] = escreve == [(None, 'o Runeiro da Rara'), (None, 'o Boticário da Rara'), (None, 'Mata-Lobo')]
     # o presente: a maldita que não larga a mão; o que fica guardado também entra no livro
     k = aventureiro(E, 7, 14, 'espada') or aventureiro(E); g(k)['lugar'] = aqui; w = na_mao(E, k)[0]; g(k)['maldicoes'] = [dict(k='mao', de='peça', fonte=w, grau=1, dia=1)]; j = poe(E, 'arma', 3, dono=pid, familia='espada'); out = quieto(NL.da, E, pid, k, j); diz(out); R['a mão não larga a maldita: a mesa diz isso, e não que a dele serve melhor'] = 'não larga' in out and 'serve melhor' not in out and na_mao(E, k) == [w]; R['o presente guardado também entra no livro'] = NL._rec(E, j).get('quem') == k and 'recebeu de você' in str(NL._linhas(E, pid))
     # a peça encomendada não se dá por engano: a encomenda ficava aberta, e no fim contava como não entregue
