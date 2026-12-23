@@ -6,7 +6,7 @@ O PORQUÊ. O grau é um número que sobe: dois guerreiros com o Corte de Brasa n
              nomes: a técnica nova de amanhã já chega com o par dela.
   A TRANÇA   duas técnicas que andaram juntas viram uma, com o nome que o jogador puser; as duas somem, e sobra uma vaga.
 
-O TAMANHO (a medida: provas_evolui, EV11 e EV12). O pendor vale de 0 a uns 9 pontos de vitória no duelo de iguais, e a trança fica na faixa da Arte (pequena até 14, grande até 25, no Perito). O que se provou que
+O TAMANHO (a medida: provas_evolui, EV14 e EV15). O pendor vale de 0 a uns 9 pontos de vitória no duelo de iguais, e a trança fica na faixa da Arte (pequena até 14, grande até 25, no Perito). O que se provou que
 NÃO serve: "mais dano por mais fôlego" (o golpe da arma já se repete, e o fôlego acaba antes), e a trança que cobra o fôlego das duas (fica pior do que ter só a melhor).
 """
 
@@ -75,7 +75,7 @@ JA_DIZ = dict(queima='queima', sangra='sangra', pernas='desequilibra', cabeca='t
 MENOR_E_MAIS = ('quebra',)  # neste campo o número menor é o mais forte
 UMA_VEZ = ('uma_vez', 'recarga', 'gesto', 'tranca')      # a linha que traz um destes não se trança (a de uma vez por inimigo, o gesto, a que já é trança)
 TRAZ = (2, .10)             # a técnica seca (sem efeito nem alcance a mais) só entra na trança se dá ao menos isto de acerto, ou de dano, a mais do que a outra
-NAO_TRANCA = ()             # os pares que a medida pôs fora da faixa (EV12), cada um em ordem alfabética das chaves
+NAO_TRANCA = ()             # os pares que a medida pôs fora da faixa (EV15), cada um em ordem alfabética das chaves
 
 # os nomes que a trança oferece saem dos nomes das duas; o que não muda com o gênero
 TRACO = dict(tranco=('o Trovão', 'que Cala'), prende=('a Raiz', 'que Prende'), pernas=('a Ceifa', 'que Derruba'), cabeca=('o Sino', 'que Atordoa'), queima=('a Brasa', 'que Queima'), sangra=('a Sangria', 'que Sangra'),

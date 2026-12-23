@@ -646,6 +646,7 @@ def poe(ch, nome, de):
     if h['alvo'] != 'si': HB.ARTES_GOLPE += (ch,)
     if any(any(h['g'].get(c) or ()) for c in ('cabeca', 'turno', 'tranco')): HB.ARTES_CABECA += (ch,)
     if b in HB.ARTE_FAMILIA: HB.ARTE_FAMILIA[ch] = HB.ARTE_FAMILIA[b]
+    if hasattr(getattr(H, 'TC', None), 'DIZ'): H.TC.DIZ.setdefault('tranco', ('vezes por luta que tira o turno', 'n'))      # (com o catálogo novo) o nome deste número na tela da subida
 
 
 def tira(ch):

@@ -17,6 +17,7 @@ EV13 A TRANÇA NO CATÁLOGO: quem a leva é o mundo dela; noutro mundo não exis
 EV14 A FAIXA DO JEITO (N duelos cada, no Perito): nenhum jeito dá mais de 15 pontos sobre a técnica sem jeito, nem tira.
 EV15 A FAIXA DA TRANÇA (HB21; N lutas cada, no Perito): a pequena até +14, a que paga Mana até +25, na cena dela; em média, melhor que a melhor das duas.
 EV16 OS TEXTOS: sem travessão, sem buraco, uma linha de mesa no máximo, e só quando há o que fazer.
+EV17 PELA LINHA DE COMANDO: tudo de novo como o Mestre o toca, um processo por comando: a luta, a pergunta, a resposta, o `cumpre`, a MESA, o nome dele, o treino, a luta com ela.
 Uso: python3 provas_evolui.py [N] [so=EV15] [todos]      (N: as lutas de cada linha das EV14 e EV15; sem ele, 200 · todos: a EV15 mede todos os pares, e não a amostra)
 """
 import contextlib, copy, io, json, math, re, sys
@@ -518,9 +519,37 @@ def ev16():
     R['nenhum id à mostra'] = not [x for x in txt if 'tr_' in x]; return _fim('EV16 OS TEXTOS', R)
 
 
+def ev17():
+    """a pergunta do começo ao fim como o Mestre a toca: um processo novo a cada comando, num save de prova (a Faca de Beco, com as duas técnicas a uma marca do Adepto)"""
+    import os, random, subprocess, provas_luta_cli as LC
+    R = {}; ks = ['corte_fundo', 'passo_fantasma']; ch = ''; ditas = []; roda = LC.roda
+    def ouve(*a): r = roda(*a); ditas.append(r[1]); return r      # (a luta pela linha de comando imprime o relato e o esvazia: a prova guarda tudo o que a mesa leu)
+    def quase(E, pid):
+        p = E['gente'][pid]; p['marca']['pares'] = {'+'.join(ks): V.TRANCA_LUTAS}
+        for k in ks: p['habilidades'][k].update(grau=1, marcas=HB.pede_marcas(p, k, 2) - 1)
+    with LC.save_de_prova('rua', 'a', quase) as (d, pid):
+        def cmd(*a): r = subprocess.run([sys.executable, *a], cwd=LC.AQUI, env=dict(os.environ, MOTOR10_MUNDO=d), capture_output=True, text=True); return r.returncode, r.stdout + r.stderr
+        X = LC.toca(d, pid, LC.FRACO, 77, random.Random(5), quer=tuple(ks)); E = estado.carrega(); qs = perguntas(E, 'pendor'); R['a luta fecha, e as duas que subiram perguntam' + (f" ({X['erros'][:1]})" if X['erros'] else '')] = not X['erros'] and [q['evolui']['k'] for q in qs] == ks and X['saida'].count('quer um jeito') == 2
+        if len(qs) != 2: return _fim('EV17 PELA LINHA DE COMANDO', R)
+        rc, t = cmd('turno.py', 'responde', f"{qs[0]['n']}a.{qs[1]['n']}b"); R['ele responde pelas letras, e a mesa lembra o comando'] = rc == 0 and 'evolui.py cumpre' in t; rc, t = cmd('turno.py', 'fecha', 'a prova'); R['o turno não fecha por cumprir'] = rc != 0 and 'evolui.py cumpre' in t
+        rc, t = cmd('evolui.py', 'cumpre'); R['um comando grava os dois, e a trança pergunta'] = rc == 0 and 'O CORTE FUNDO, FUNDO' in t and 'O PASSO FANTASMA, FECHADO' in t and 'andam se procurando' in t; E = estado.carrega(); hb = E['gente'][pid]['habilidades']; R['ficou no save'] = [hb[k].get('pendor') for k in ks] == ['fundo', 'fechado']
+        rc, t = cmd('turno.py', 'abre'); R['a MESA diz os nomes inteiros'] = rc == 0 and '**O Corte Fundo, fundo**' in t and '**O Passo Fantasma, fechado**' in t; q = (perguntas(E, 'tranca') or [dict(n=0)])[0]
+        rc, t = cmd('turno.py', 'livre', str(q['n']), 'mordida da cobra'); rc2, t2 = cmd('evolui.py', 'cumpre'); R['o nome é o que ele escreveu'] = rc == rc2 == 0 and 'a Mordida da Cobra' in t2 and 'evolui.py treina' in t2; saidas = []
+        for _ in range(9):
+            rc, t = cmd('evolui.py', 'treina', 'blocos=4'); saidas.append(t)
+            if rc or 'NASCE' in t: break
+            cmd('ato.py', 'comer'); cmd('ato.py', 'dormir', '6', 'chao')
+        E = estado.carrega(); hb = E['gente'][pid]['habilidades']; ch = EV.chave_de(*ks, pid); R['dez blocos de treino, e ela nasce no save' + ('' if ch in hb else f' ({saidas[-1].strip()[-160:]})')] = 'A MORDIDA DA COBRA' in saidas[-1] and ch in hb and not set(ks) & set(hb) and not estado.valida(E)
+        LC.roda = ouve
+        try: X = LC.toca(d, pid, LC.FRACO, 78, random.Random(6), quer=(ch,)) if ch in hb else dict(erros=['não nasceu'])
+        finally: LC.roda = roda
+        tudo = '\n'.join(ditas); R['nas ORDENS DE AGORA ela está com o que faz'] = bool(re.search(r'`fazer mordida da cobra[^`]*` Mordida da Cobra: um golpe que sangra', tudo)); R['e na luta ela sai pelo nome' + (f" ({X['erros'][:1]})" if X['erros'] else '')] = not X['erros'] and ch in X['feitas'] and len(re.findall('Mordida da Cobra', tudo)) > 1
+    return _fim('EV17 PELA LINHA DE COMANDO', R)
+
+
 def provas(n=200, so=None, todos=False):
     out = []
-    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16)):
+    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16), ('EV17', ev17)):
         if so and nome not in so: continue
         try: out.append(f())
         except SystemExit as e: out.append((nome, f'QUEBROU: {e}', False))
