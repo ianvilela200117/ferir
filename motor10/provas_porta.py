@@ -203,7 +203,7 @@ def _caca_ate(E, pid, er, esp, feito, vezes=40):
         if feito() or E['gente'][pid]['estado'] != 'vivo': break
         while E['relogio']['bloco'] in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
         descansa(E, pid); diz(caca.sair, E, pid, er, esp)
-        for _ in range(12):
+        for _ in range(60):                                 # (a equipe, a estrada) a briga comprida também acaba antes da volta: a missão já não se entrega de dentro do mato
             s = caca.saida(E['gente'][pid])
             if not s or s['fase'] != 'encontro' or feito(): break
             e = s['encontro']; h = ha()

@@ -77,7 +77,7 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     if r: sys.exit(f"não há estrada direta {estado.de(E, lid)} a {E['lugares'][longe]['nome']}: vai-se {r}")
     if not e: sys.exit(f"não há estrada {estado.de(E, lid)} para \"{alvo}\": as que há vão para " + ', '.join(E['lugares'][o2]['nome'] for e2, o2 in regiao.estradas(E, lid)))
     l = E['lugares'][e]
-    if l.get('fechada'): sys.exit(f"{l['nome']} está FECHADA ({l['fechada'].get('por')}): não se passa")
+    if l.get('fechada'): sys.exit(f"{l['nome']} está FECHADA ({l['fechada'].get('por')}): não se passa" + (f'. Vai-se {r}' if (r := rota(E, lid, o)) else ''))      # (a equipe, a estrada) e a volta, se há
     com = [c for c in com if c != pid]
     for c in com:
         q = E['gente'].get(c) or sys.exit(estado.falta_pessoa(c))

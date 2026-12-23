@@ -211,11 +211,10 @@ def toma(E, pid, mid):
 
 
 def entrega(E, pid, mid):
-    p = E['gente'].get(pid) or sys.exit('não há essa pessoa')
+    p = estado.presente(E, pid, 'entregar missão')          # (a equipe, a estrada) como o tomar: de dentro do mato, a dois blocos da vila, a madeira de Prisca se entregava e a prata vinha
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}"')
     if m['estado'] == 'falhou' and m.get('quem') == pid: sys.exit(f"a missão {mid} já não vale: " + (f"o prazo dela era o Dia {m['prazo']}, e ela falhou" if E['relogio']['dia'] > m['prazo'] else 'você a largou'))      # (a equipe, porta) dizia só que ele não a tinha tomada
     if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'{p["nome"]} não tem a missão {mid} tomada')
-    estado.presente(E, pid, 'entregar missão')               # (a equipe, o jogador de ofício) do meio do mato não se entrega nada: antes, com a saída aberta, a erva colhida já pagava ali mesmo
     ok, pq = confere(E, mid, pid)
     if not ok: sys.exit(f"a missão {mid} ainda não está cumprida: {pq}")
     if m['tipo'] == 'entrega' and not m.get('leva') and p['lugar'] != m['onde']: sys.exit(f"a entrega é {estado.em(E, m['onde'])}")
@@ -276,7 +275,7 @@ def mesa(E):
     minhas = [(k, m) for k, m in todas(E).items() if m['estado'] == 'tomada' and m.get('quem') == eu]
     quadro = [(k, m) for k, m in abertas(E, lid).items()] + __import__('porta').do_mato(E, lid) if not estado.fora(E, eu) else []      # (a equipe, porta) e as dos matos encostados aqui
     if quadro: L += ['**O quadro de missões daqui** (`missoes.py toma MID`):'] + [f"- {k} · {texto(E, m)} · {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']} · de {_quem(E, m.get('com') or m['de'])}" + __import__('porta').porque(E, m, lid) + (' · cumprida, segura uma ameaça do mundo' if m.get('frente') else '') for k, m in quadro]
-    if minhas: L += ['**As suas missões** (`missoes.py entrega MID`):'] + [f"- {k} · {texto(E, m)} · prazo: Dia {m['prazo']} · {confere(E, k, eu)[1]}{__import__('porta').como(E, m)}" for k, m in minhas]
+    if minhas: L += ['**As suas missões** (`missoes.py entrega MID`):'] + [f"- {k} · {texto(E, m)} · prazo: Dia {m['prazo']} · {pq}{' · **pronta**' if ok else __import__('porta').como(E, m)}" for k, m in minhas for ok, pq in [confere(E, k, eu)]]      # (a equipe, a estrada) "colheu 4 de 2 · `caca.py coletar`": a que está pronta o diz, e não manda colher mais
     return L
 
 

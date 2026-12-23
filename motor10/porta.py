@@ -892,7 +892,8 @@ def so_mestre(E):
 def ver(E, pid):
     import batida, fio
     fora = estado.fora(E, pid); c = None if fora else lar(E, pid)      # (a equipe, o jogador de ofício) na estrada e no ermo não há casa nem mesa de ninguém
-    L = [f"Onde você está: {estado.em(E, fora) + ', fora de casa: come-se da carga e dorme-se ao relento' if fora else 'come e dorme sem pagar, ' + lar_diz(E, c) if c else 'cama e comida se pagam'}."]
+    paga = 'cama e comida se pagam' if E['lugares'][_p(E, pid)['lugar']].get('cama') else 'a comida se paga, e não há cama que se alugue: dorme-se no chão'      # (a equipe, a estrada) dizia "cama e comida se pagam" em Coval do Vento, que não tem cama
+    L = [f"Onde você está: {estado.em(E, fora) + ', fora de casa: come-se da carga e dorme-se ao relento' if fora else 'come e dorme sem pagar, ' + lar_diz(E, c) if c else paga}."]
     F = fio.de(E, pid)
     if F: L.append(f"O fio: {fio.pista(E, F)} (`fio.py ver`).")
     return '\n'.join(L + batida.ver(E, pid))
