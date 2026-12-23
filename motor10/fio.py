@@ -399,6 +399,13 @@ def so_mestre(E):
             + (f" · a próxima chave: {c['k']}" if not F.get('fim') else f" · fechado ({F['fim']})") + (' · PERDIDO' if F.get('perdido') else '')]
 
 
+def onde_pista(E, F):
+    """(o jogador de guerra) o lugar para onde a pista aponta (None se ela não é de um lugar)"""
+    if F.get('fim') or F['abertas'] >= len(F['camadas']): return None
+    c = F['camadas'][F['abertas']]; g = E['gente'].get(c.get('quem')) or {}
+    return (g.get('lugar') if g.get('estado') == 'vivo' else c.get('onde')) if c['k'] == 'lembra' else c.get('onde') if c['k'] == 'investiga' else onde_heranca(E, F)[0] if c['k'] == 'lugar' else None
+
+
 def ver(E, pid):
     F = de(E, pid)
     if not F: return 'não há fio (a entrada do peso: `python3 peso.py entrada`).'
@@ -406,7 +413,7 @@ def ver(E, pid):
     for i in range(F['abertas']): L.append(f"  {i + 1}. {TF.DA[i]}" + (f": {F['antepassado']['diz']}; o erro: {F['erro']['diz']}" if i == 0 else
                                           f": {F['heranca']['nome']}, {estado.em(E, onde_heranca(E, F)[0]) if onde_heranca(E, F)[0] in E['lugares'] else 'perdida'}" if i == 1 else
                                           f": {_nm(E, inimigo(E, F))}" if i == 2 else ''))
-    L.append(f"A pista: {pista(E, F)}.")
+    r = __import__('viagem').rota(E, estado.onde(E, pid), onde_pista(E, F)); L.append(f"A pista: {pista(E, F)}." + (f" Vai-se {r}." if r else ''))
     return '\n'.join(L)
 
 

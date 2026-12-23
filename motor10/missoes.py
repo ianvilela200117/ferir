@@ -274,7 +274,7 @@ def mesa(E):
     lid = E['gente'][eu]['lugar']; L = []
     minhas = [(k, m) for k, m in todas(E).items() if m['estado'] == 'tomada' and m.get('quem') == eu]
     quadro = [(k, m) for k, m in abertas(E, lid).items()] + __import__('porta').do_mato(E, lid) if not estado.fora(E, eu) else []      # (a equipe, porta) e as dos matos encostados aqui
-    if quadro: L += ['**O quadro de missões daqui** (`missoes.py toma MID`):'] + [f"- {k} · {texto(E, m)} · {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']} · de {_quem(E, m.get('com') or m['de'])}" + __import__('porta').porque(E, m, lid) + (' · contra uma frente' if m.get('frente') else '') for k, m in quadro]
+    if quadro: L += ['**O quadro de missões daqui** (`missoes.py toma MID`):'] + [f"- {k} · {texto(E, m)} · {__import__('porta').paga_diz(E, m)} · prazo: Dia {m['prazo']} · de {_quem(E, m.get('com') or m['de'])}" + __import__('porta').porque(E, m, lid) + (' · cumprida, segura uma ameaça do mundo' if m.get('frente') else '') for k, m in quadro]
     if minhas: L += ['**As suas missões** (`missoes.py entrega MID`):'] + [f"- {k} · {texto(E, m)} · prazo: Dia {m['prazo']} · {confere(E, k, eu)[1]}{__import__('porta').como(E, m)}" for k, m in minhas]
     return L
 

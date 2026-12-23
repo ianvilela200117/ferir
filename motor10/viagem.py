@@ -50,15 +50,23 @@ def _destino(E, lid, alvo):
     return None, None
 
 
+def rota(E, sai, ate):
+    """(o jogador de guerra) o caminho mais curto pelas estradas abertas, em palavras: por onde se passa, quantos blocos e o primeiro passo ('' se não há): a pista do fio apontava para um lugar a cinco estradas, e nada dizia como chegar lá"""
+    import regiao
+    c = regiao.caminho(E, sai, ate) if ate in E['lugares'] and ate != sai else None
+    if not c: return ''
+    m = [E['lugares'][o]['nome'] for _, o in c[:-1]]
+    return ('por ' + (', '.join(m[:-1]) + ' e ' if m[:-1] else '') + m[-1] + ', ' if m else '') + f"{estado.tantos(sum(E['lugares'][e]['longe'] for e, _ in c), 'bloco', 'blocos')} de estrada (`viagem.py ir {c[0][1]}`)"
+
+
 def ir(E, pid, alvo, com=(), un=(), devagar=False):
     p = estado.presente(E, pid, 'viajar'); lid = p['lugar']
     import regiao
     if not regiao.povoado(E, lid): sys.exit(f"{p['nome']} não está num lugar de povo: não há estrada daqui")
     e, o = _destino(E, lid, alvo)
-    if not e:                                               # (a equipe, a estrada) o fio, a carta e a fama falam de vilas a duas estradas daqui: a recusa diz por onde se vai
-        la = next((k for k, l in E['lugares'].items() if isinstance(l, dict) and k != lid and regiao.povoado(E, k) and alvo.lower() in (k, l['nome'].lower())), None); c = la and regiao.caminho(E, lid, la)
-        sys.exit(f"não há estrada {estado.de(E, lid)} para \"{alvo}\": as que há vão para " + ', '.join(E['lugares'][o2]['nome'] for e2, o2 in regiao.estradas(E, lid))
-                 + (f". O caminho mais curto até {E['lugares'][la]['nome']} são {sum(E['lugares'][x]['longe'] for x, _ in c)} blocos, por {E['lugares'][c[0][1]]['nome']} (`viagem.py ir {c[0][1]}`)" if c else ''))
+    longe = next((k for k, x in E['lugares'].items() if regiao.povoado(E, k) and k != lid and alvo.lower() in (k, x['nome'].lower())), None) if not e else None; r = rota(E, lid, longe) if longe else ''
+    if r: sys.exit(f"não há estrada direta {estado.de(E, lid)} a {E['lugares'][longe]['nome']}: vai-se {r}")
+    if not e: sys.exit(f"não há estrada {estado.de(E, lid)} para \"{alvo}\": as que há vão para " + ', '.join(E['lugares'][o2]['nome'] for e2, o2 in regiao.estradas(E, lid)))
     l = E['lugares'][e]
     if l.get('fechada'): sys.exit(f"{l['nome']} está FECHADA ({l['fechada'].get('por')}): não se passa")
     com = [c for c in com if c != pid]

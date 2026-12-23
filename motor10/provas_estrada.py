@@ -180,7 +180,7 @@ def et9():
     E, pid = mundo(); _solta(E, pid, lid); R['o que não há em ermo nenhum, a recusa diz'] = 'nenhum ermo perto' in str(recusa(lambda: caca.coletar(E, pid, 'osso:2', None, 1))) or 'não se coleta' in str(recusa(lambda: caca.coletar(E, pid, 'osso:2', None, 1)))
     R['a matéria e o ermo pelo nome'] = caca.pelo_nome(E, pid, 'coletar', ['erva', 'Comum'] + nome.split()) == ['erva:0', com] and caca.pelo_nome(E, pid, 'sair', [nome]) == [com] and caca.pelo_nome(E, pid, 'coletar', ['erva:0', com]) == ['erva:0', com] and caca.pelo_nome(E, pid, 'coletar', ['erva']) == ['erva:0']
     viz = [o for _, o in regiao.estradas(E, lid)]; longe = next(k for k, l in sorted(E['lugares'].items()) if regiao.povoado(E, k) and k != lid and k not in viz and regiao.caminho(E, lid, k)); t = str(recusa(lambda: viagem.ir(E, pid, E['lugares'][longe]['nome'])))
-    R['a vila a duas estradas: a recusa diz por onde'] = 'O caminho mais curto até' in t and f'`viagem.py ir {regiao.caminho(E, lid, longe)[0][1]}`' in t
+    R['a vila a duas estradas: a recusa diz por onde'] = 'vai-se por ' in t and f'`viagem.py ir {regiao.caminho(E, lid, longe)[0][1]}`' in t
     import bichos, provas_leitura as PL
     S = PL.abre([PL.heroi()], bichos.bando('lobo', estado.sorte_fixa(E, 'a prova'), n=2), 'perto'); o = lambda q: (luta.ordem(S, f'Prova: {q}'), {k: v for k, v in S['ordens']['Prova'].items() if k in ('acao', 'alvo', 'postura') and v})[1]
     R['atacar com `sempre` no fim é atacar'] = o('atacar lobo 2 sempre') == o('atacar lobo 2') and o('atacar lobo 2 agressiva sempre') == o('atacar lobo 2 agressiva') and o('atacar sempre') == o('atacar')

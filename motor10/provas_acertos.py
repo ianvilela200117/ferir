@@ -700,6 +700,11 @@ def ac12():
     lobo = viagem.le(E, pid); v['encontro'] = dict(tipo='bicho', especie='corça', n=2, viu='eles', escuro=False); c = viagem.le(E, pid); f0 = v['feitos']; s = quieto(viagem.segue, E, pid); v2 = (E['gente'][pid].get('marca') or {}).get('viagem') or {}
     R['diante do lobo, a tela diz a conta da fuga e o que ela custa'] = bool(re.search(r'viagem.py fugir` \(a sua Agilidade, 2d20 \+ .+, contra \d+: passando, é a volta a .+; falhando, a luta começa, e pega você desprevenido\)', lobo)) and 'viagem.py segue' not in lobo
     R['a corça não barra a estrada: `viagem.py segue` passa por ela, e ela some no mato'] = '`viagem.py segue` (é caça' in c and '2 corças (viram você primeiro)' in c and 'some no mato (2 corças)' in s and (v2.get('encontro') or {}).get('especie') != 'corça' and estado.valida(E) == []
+    # o lugar a duas estradas: a recusa diz por onde se vai, com o primeiro passo que a estrada aceita; e a pista do fio, que aponta longe, diz o mesmo
+    import fio, peso
+    E = copy.deepcopy(E0); quieto(peso.entrada, E); longe = next(k2 for k2, n in regiao.saltos(E, casa).items() if n == 2 and regiao.povoado(E, k2)); t = recusa(viagem.ir, E, pid, longe) or ''; m = re.search(r'vai-se por (.+), (\d+) blocos de estrada \(`viagem.py ir (\w+)`\)', t)
+    R['o lugar a duas estradas: por onde se vai, quantos blocos e o primeiro passo'] = bool(m) and viagem._destino(E, casa, m.group(3))[0] is not None and m.group(1) == E['lugares'][m.group(3)]['nome']
+    F = fio.de(E, pid); F['camadas'][F['abertas']] = dict(k='investiga', onde=longe, contra=20); v = fio.ver(E, pid); F['camadas'][F['abertas']]['onde'] = casa; R['a pista do fio diz o caminho, e cala no lugar dela'] = bool(m) and m.group(0)[1:] in v and 'Vai-se' not in fio.ver(E, pid)
     return _fim(f'AC12 DE FORA DE CASA ({k} comandos)', R)
 
 
