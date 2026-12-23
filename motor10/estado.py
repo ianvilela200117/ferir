@@ -2357,7 +2357,7 @@ def firmeza(E, pid, visivel=False):
     if isinstance(g, dict) and _int(g.get('ate')) and g['ate'] > agora(E) and _int(g.get('cat')): amu = max(g['cat'], amu if amu is not None else -1)
     tronco = max((it['cat'] for it in eq['veste'] if 'tronco' in (it.get('cobre') or []) and it['dur'][0] > 0), default=None)
     dm = talento.doms_vistos(p) if visivel else talento.doms(p)
-    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
+    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0])) + __import__('catalogo').benzido(E, p)      # (a equipe, catálogo) o Benzimento do dia
 
 
 def hoje(E, p, chave):
@@ -2452,6 +2452,7 @@ def lutador(E, pid, visivel=False, **mais):
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
+    if m.get('benzimento'): d['coragem'] = d.get('coragem', 0) + __import__('catalogo').benzido(E, p)      # (a equipe, catálogo) o Benzimento do dia, na coragem
     import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
     d.update(mais)
     return d

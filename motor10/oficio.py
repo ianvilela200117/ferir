@@ -854,6 +854,7 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
         c = valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un); L.append('A obra, hoje e aqui (a Lei do Valor): ' + diz_valor(c))
         L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
         L += unica_oficio.rende(E, pid, peca, of, q, cap, un, c)
+        L += __import__('catalogo').talho_pede(E, pid, peca, of, molde, FEM[cat]) if not (A and 'molde' in A['un']) else []      # (a equipe, catálogo) o livro de talhos, na conta de antes
     else: L.append('O teste final, hoje e aqui: ' + diz_conta(conta(E, pid, cat, of), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
     if mao(p, of) < O.MAO_DA_OBRA[cat]:
         L.append(f"AVISO: a obra {FEM[cat]} pede mão de {T.MAESTRIAS[O.MAO_DA_OBRA[cat]]}; a sua é de {T.MAESTRIAS[mao(p, of)]}. Pode tentar; o que entra na obra não volta.")
@@ -946,7 +947,8 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     if banca(E, lid, of) is None and not (A and A['sem_banca']): sys.exit(_sem_banca(E, lid, of) + ': a obra não abre')
     mat = materia_da_obra(E, pid, peca); mat = A['muda'](mat) if A else mat; carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta matéria para {_peca(peca)}: {_lista(falta)} (a obra pede {_lista(mat)})")
-    km = _molde_ok(E, pid, peca, molde) if molde and not (A and 'molde' in A['un']) else None
+    import catalogo; ta = catalogo.talho_abre(E, pid, peca, of, molde) if molde and not (A and 'molde' in A['un']) else None      # (a equipe, catálogo) o efeito do LIVRO DE TALHOS, dito ao abrir
+    km = _molde_ok(E, pid, peca, molde) if molde and not ta and not (A and 'molde' in A['un']) else None
     nid = _nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) and not (A and A.get('sem_nucleo')) else None      # (a parte 10) a carcaça do ser faz a vez do núcleo
     if nucleo and not nid: sys.exit(f'uma obra {FEM[cat]} não leva núcleo (só do {T.CATS[M.MATERIA_ATE + 1]} para cima)')
     reg = dict(quem=pid, lugar=lid, tipo='forjar', oficio=of, peca=dict(peca), cat=cat, blocos=0, pede=O.blocos_da_obra(cat, q, cap) if lei else O.blocos(cat), materia=mat, nucleo=nid)
@@ -954,6 +956,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     if lei: reg['quarto'] = q
     if cap: reg['capricho'] = cap
     if km: reg['molde'] = km
+    if ta: reg['talho'] = ta      # (a equipe, catálogo) ocupa um dos lugares da peça (não é a mais, como o molde)
     if reforca:                                             # (o turno 77, o pedido do jogador) O REFORÇO: a ferramenta volta à bigorna com a matéria da obra; a soma é a da obra nova
         rv = E['itens']['itens'].get(reforca) or sys.exit(f'não há o item "{reforca}" no Livro de Itens')
         if rv.get('dono') != pid: sys.exit(f"{rv['nome']} não é de {p['nome']}: só se reforça a peça própria")
@@ -967,7 +970,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
         if rancor not in E['gente'] or rancor == pid: sys.exit(f'rancor= pede alguém com nome (o id de uma pessoa, viva ou morta, que não seja quem forja): "{rancor}" não serve')
         if peca['tipo'] != 'arma': sys.exit('a Sede é de arma: a obra com rancor é uma arma')
         reg['rancor'] = rancor
-    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items() if n] + [['obra', 'abre', reg]] + (A['ef'] if A else [])
+    ef = [['pessoa', pid, 'carga.' + k, 'soma', -n] for k, n in mat.items() if n] + [['obra', 'abre', reg]] + (A['ef'] if A else []) + ([catalogo.talho_gasta(E, pid, ta)] if ta else [])
     if lei and p.get('classe'): __import__('unica_gente').ouvido(E, pid, reg, ef)      # (a etapa 310, a parte 10) o Ferro Me Contou: o dado que já caiu vai com a obra
     if nid: ef.append(['item', nid, 'historia', 'junta', f"Dia {E['relogio']['dia']}: entrou na obra de {peca['nome']}"])
     poupa = ' (o poupa-ferro poupou 1 de metal)' if mat != materia_de(peca) else ''; diz_molde = f'; o molde: {km}' if km else ''
@@ -975,7 +978,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=f"{p['nome']} abre a obra: {_peca(peca)}; entram {_lista(mat)}" + (f" e {E['itens']['itens'][nid]['nome']}" if nid else '') + poupa + diz_molde + _diz_escolha(q, cap) + (A['diz'] if A else ''))
     oid = f"o{E['itens']['oseq']:04d}"
     R = continua(E, pid, oid, blocos)
-    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + '.\n' + R['texto']
+    R['texto'] = f"Obra {oid} aberta: {_peca(peca)}. Entraram {_lista(mat)}" + (f" e o núcleo {nid}" if nid else '') + poupa + _diz_escolha(q, cap) + (A['diz'] if A else '') + (f". O MOLDE DE MESTRE: se a peça sair {FEM[cat]} ou acima, nasce com {km}, fora do teto" if km else '') + (catalogo.talho_diz(ta, FEM[cat]) if ta else '') + '.\n' + R['texto']
     return R
 
 
@@ -1086,6 +1089,7 @@ def _remata_valor(E, o, fecha=False):
         it['teto_efeitos'] = ce['teto']                      # (fase 1a) o teto de efeitos, gravado ao nascer: o da categoria, mais a obra-prima no teto e o molde
         do_molde, livres, cheios, perdidos = _guarda(peca['tipo'], sai, ce, km, degrau)     # o MOLDE DE MESTRE (fora do teto; o de número leva o primeiro cheio); os cheios que a peça guarda
         it['efeitos'].extend(do_molde)
+        import catalogo; do_talho, livres, cheios, talho_txt = catalogo.talho_nasce(o, sai, livres, cheios, ce['teto'], do_molde); it['efeitos'].extend(do_talho)      # (a equipe, catálogo) o efeito riscado do livro
         sede = _sede(o, peca, sai, livres)                   # (fase 5a, 4.6) A SEDE: a obra com rancor, arma Épica ou acima, com um efeito por escolher: a Sede toma o lugar dele, e a peça sai maldita
         if sede:
             it['efeitos'].append(dict(chave='sede')); livres -= 1; cheios = min(cheios, livres); it['maldita'] = sede; it['obra_rancor'] = o['rancor']; degrau = False
@@ -1098,6 +1102,7 @@ def _remata_valor(E, o, fecha=False):
         xt, ct = (x, ce) if raro_fez is not None else saida(r['total'], prumo)      # (a conferência do Dia 59) o prumo escondido que não decidiu fica fora do texto (a mesa e a história); o que decidiu se conta, com a frase do dom
         faixa_txt = _diz_faixa(xt, ct, c['teto'], prumo_r if raro_fez is not None else prumo, it, perdidos=perdidos, molde_cheio=any(e.get('cheio') for e in do_molde))
         if faixa_txt: como += f"; {faixa_txt}"
+        if talho_txt: como += f'; {talho_txt}'
         if x['como']: como += f"; {x['como']}"
         if nid and L[nid].get('de'): it['nucleo_de'] = L[nid]['de']
         it['historia'].append(como); ef.append(['item', 'nasce', it])
@@ -1144,6 +1149,7 @@ def _remata_valor(E, o, fecha=False):
     else:
         txt = f"{p['nome']} forja {it['nome'] if ref else peca['nome'] if nome else _peca(it)}: {conta_txt}, a peça sai {FEM[sai]}" + (' (tosca)' if x['tosca'] else '')
         txt += (f"; {faixa_txt}" if faixa_txt else '') + (f"; {x['como']}" if x['como'] else '')
+        if talho_txt: txt += f'; {talho_txt}'
         if it.get('sinete'): txt += '; leva o seu sinete'
         if ref_txt: txt += '; ' + ref_txt
     un_txt = unica_oficio.nasce(E, o, c, r, it, ef)

@@ -5,6 +5,15 @@ CT1 O FARO DE TRILHA: soma nas duas contas do rastro (o que a mesa lê e o dado 
 CT2 O PASSO MANSO: soma no andar escondido e no escutar; a falha por pouco não o entrega (na sala, com o dragão, na rua); do Mestre, quem não esperava ninguém perde o primeiro turno.
 CT3 A MARCHA LONGA: o dia de caminho cansa menos em quem a tem e em quantos o grau deixa, uma conta por dia, nunca abaixo de zero.
 CT4 A PICADA: a estrada comprida e o ermo longe encurtam pelo que a mesa disse antes; pede corte, cansa, fica aberta do Perito; não soma com o Pé de Estrada.
+CT5 A MEDIDA CERTA: a leva que erra por pouco sai com a dose que se salva; a que vai bem rende a dose a mais (nunca no remédio, no elixir, nem junto da de uma única); a chance da mesa já a conta.
+CT6 O TRAÇO FIEL: a gravação aguenta a parte ruim, a falha estraga menos, e `gravar ... conta` diz antes do dado; no Grão-Mestre a peça não se estraga.
+CT7 O LER A PEÇA: o que o inimigo veste sai na linha dele; a mira muda no Mestre; a maldição que ninguém leu aparece antes de vestir.
+CT8 O PENHOR: o "falha por" vira "sim, e você me deve"; cumprida e quebrada pesam; uma por pessoa.
+CT9 O OLHO DE AVALIADOR: os três jeitos, o preço, o querer da semana e o que pesa; no negócio, soma; no Grão-Mestre, a oferta que fecha sem dado.
+CT10 A VOZ DA PRAÇA: um dado para todos os que ouvem, contra o mais duro; um não cobra de todos.
+CT11 A PALAVRA FIRME, O FIO E A AMEAÇA: o que muda em cada grau.
+CT12 O BENZIMENTO: soma na coragem e na Firmeza de quem se benzeu, até o amanhecer (a virada incluída), e em mais ninguém.
+CT13 O RISCO DO TALHO: o efeito de regra da peça alheia entra no livro, por estudo e um dado; o livro abre uma obra por mês com ele, num dos lugares dela.
 HB17 NENHUMA MUDA: cada chave do catálogo tem quem a leia (LEITOR) e, na cena mínima, com e sem ela, o número muda.
 HB18 NENHUM GRAU MUDO: cada habilidade, em cada degrau, muda um número, e a tela da subida o diz.
 Uso: python3 provas_catalogo.py [N] [so=CT1,HB17,...]
@@ -335,6 +344,75 @@ def ct11(n):
     return _fim('CT11 A PALAVRA, O FIO E A AMEAÇA', R)
 
 
+# ============================================================ NA CASA E NA FORJA ============================================================
+def ct12(n):
+    import maldicao, luta as L
+    R = {}
+    for g in range(6):
+        nm = H.CURTO[g]; b = H.num('benzimento', 'mais', g); cabem = H.num('benzimento', 'pessoas', g); E, pid, qs = praca({'benzimento': g}); f0 = {q: estado.firmeza(E, q) for q in [pid] + qs}; c0 = estado.lutador(E, pid).get('coragem', 0)
+        estado.aplica(E, 'mestre', maldicao.poe(E, pid, maldicao.molde('o mal da prova', 1, 'azar', dict(tipo='perdao')), 'lugar', sabe=2), quem=[pid], texto='a prova')
+        m = E['gente'][pid]['maldicoes'][0]; ch0 = maldicao.chance(E, pid, m); al = ([pid] + qs)[:min(cabem, len(qs))]; t = quieto(CT.benze, E, pid, al)
+        R[f'{nm}: a Firmeza e a coragem'] = all(estado.firmeza(E, q) == f0[q] + b for q in al) and estado.lutador(E, pid).get('coragem', 0) == c0 + b and f'{b:+d}' in t; R[f'{nm}: a maldição anda menos'] = maldicao.chance(E, pid, m) < ch0
+        R[f'{nm}: só quem se benzeu'] = all(estado.firmeza(E, q) == f0[q] for q in qs if q not in al); R[f'{nm}: a mesa'] = any(f'benzidos até o amanhecer ({b:+d}): você' in x for x in CT.voce(E))
+        if len(qs) > cabem: R[f'{nm}: quantos cabem'] = 'alcança' in (recusa(CT.benze, copia_sem_uso(E, pid, 'benzimento'), pid, qs[:cabem + 1]) or '')
+        R[f'{nm}: uma vez por dia'] = 'já saiu hoje' in (recusa(CT.benze, E, pid) or '') and not estado.valida(E); falta = M.BLOCOS_DIA - E['relogio']['bloco']
+        estado.aplica(E, 'tempo', [['relogio', falta]], texto='a noite'); R[f'{nm}: ainda na virada da noite'] = E['relogio']['bloco'] == 0 and estado.firmeza(E, pid) == f0[pid] + b; estado.aplica(E, 'tempo', [['relogio', 1]], texto='a manhã'); R[f'{nm}: e acaba com ela'] = estado.firmeza(E, pid) == f0[pid]
+    E, pid, qs = praca({'benzimento': 5}); q = qs[0]; E['gente'][pid].setdefault('lacos', {})[q] = 'companheiro'; t = quieto(CT.benze, E, pid); R['sem nomes, os da casa'] = E['gente'][q]['nome'] in t and CT.benzido(E, E['gente'][q]) == 4; E, pid, qs = praca(); R['quem não tem'] = 'não tem o Benzimento' in (recusa(CT.benze, E, pid) or '')
+    return _fim('CT12 O BENZIMENTO', R)
+
+
+def copia_sem_uso(E, pid, k): F = copy.deepcopy(E); F['gente'][pid]['habilidades'][k]['usada'] = None; return F
+
+
+class soma:
+    """com soma(x): a obra de quatro partes fecha com este total (a prova mede o que a peça leva, não a sorte)"""
+    def __init__(self, x): self.x = x
+    def __enter__(self):
+        self.velho = teste.rola_partes
+        def rola(*a, **k):
+            r = self.velho(*a, **k); d = self.x - r['total']; r['total'] = self.x; r['partes'][0]['soma'] += d; r['partes'][0]['mais'] += d; r['passou'] = True
+            for z in r['partes']: z['dado'] = [9] if z['dado'][0] in (1, 19, 20) else z['dado']
+            return r
+        teste.rola_partes = rola
+    def __exit__(self, *x): teste.rola_partes = self.velho
+
+
+def ct13(n):
+    import oficio, tabelas_oficio as O, tabelas_efeitos as TE
+    R = {}
+    def estuda(E, pid, iid, m, **k):
+        for _ in range(9):
+            descansa(E, pid)
+            with margem(m): t = quieto(CT.talho, E, pid, iid, **k)
+            if 'PASSA' in t or 'FALHA' in t: return t
+        return t
+    E0, pid = mundo({'risco_talho': 0}); iid = PB.nasce(E0, pid, 'arma', 3, familia='espada', efeitos=[{'chave': 'brasa'}, {'chave': 'gume'}, {'chave': 'expoe'}]); rara = PB.nasce(E0, pid, 'arma', 2, familia='espada', efeitos=[{'chave': 'gume'}]); comum = PB.nasce(E0, pid, 'arma', 1, familia='espada', efeitos=[{'chave': 'expoe'}]); antes = 0
+    for g in range(6):
+        E = copy.deepcopy(E0); poe(E, pid, 'risco_talho', g); t = CT.talho(E, pid, iid, so_conta=True); nm = H.CURTO[g]; p = E['gente'][pid]; mais = g + oficio.mao(p, 'forja'); ch = T.chance_teste(T.cd(28 + 18) - T.bonus(p['atributos'][C.RISCO_ATRIBUTO]) - mais, p['atributos'][C.RISCO_ATRIBUTO])
+        R[f'{nm}: a chance da mesa ({ch:.0%})'] = f'{round(100 * ch)}% de riscar' in t and ch > antes; antes = ch
+        estuda(E, pid, iid, 2); p = E['gente'][pid]; R[f'{nm}: entra no livro'] = p['talhos'] == ['brasa'] and 'Brasa' in CT.talhos(E, pid) and not estado.valida(E); r = E['turno']['dados'][-1]; R[f'{nm}: a chance é a do dado'] = r['mais'] == mais and r['contra'] == T.cd(46)
+    E = copy.deepcopy(E0); poe(E, pid, 'risco_talho', 5); t1, t2, t3 = (estuda(E, pid, iid, -1) for _ in range(3)); R['três tentativas, e a que falha ensina'] = '+3 na próxima' in t1 and E['turno']['dados'][-1]['mais'] == 5 + oficio.mao(E['gente'][pid], 'forja') + 6 and 'não ensina mais nada' in t3 and 'já tentou 3 vezes' in (recusa(CT.talho, E, pid, iid) or ''); R['e nada no livro'] = not E['gente'][pid].get('talhos')
+    E = copy.deepcopy(E0); poe(E, pid, 'risco_talho', 2); R['o efeito que se pede'] = 'Expõe' in CT.talho(E, pid, iid, 'expõe', True) if TE.chave('expõe') == 'expoe' else 'Expõe' in CT.talho(E, pid, iid, 'expoe', True); R['o de número não se risca'] = 'não tem efeito de regra' in (recusa(CT.talho, E, pid, rara) or ''); R['nem a peça de baixo'] = 'Rara' in (recusa(CT.talho, E, pid, comum) or '') or 'Raro' in (recusa(CT.talho, E, pid, comum) or '')
+    q = next(k for k, x in E['gente'].items() if k != pid and x['estado'] == 'vivo' and x['lugar'] != E['gente'][pid]['lugar']); E['itens']['itens'][iid]['dono'] = q; R['a peça de quem está longe'] = 'não está à mão' in (recusa(CT.talho, E, pid, iid) or ''); E['itens']['itens'][iid]['dono'] = pid
+    estuda(E, pid, iid, 2); peca = oficio.molde('arma', 3, familia='espada'); nu = PB.nasce(E, pid, 'nucleo', 3) if O.pede_nucleo(3) else None; p = E['gente'][pid]; E1 = copy.deepcopy(E)
+    def forja(F, total, ch='brasa', pc=None, nuc=None):
+        F['gente'][pid]['maestria']['forja'] = 4; F['lugares'][F['gente'][pid]['lugar']]['oficina'] = 4; descansa(F, pid); x = quieto(oficio.forjar, F, pid, pc or peca, 0, molde=ch, nucleo=nuc)
+        while True:
+            descansa(F, pid)
+            with soma(total): y = quieto(oficio.continua, F, pid, x['obra'])
+            if y.get('fim'): return x, y, F['itens']['itens'].get(y['item']) if y.get('item') else None
+    R['a conta antes da obra'] = 'O LIVRO DE TALHOS: se a peça sair Épica ou acima, nasce com Brasa' in quieto(oficio.pede, E, pid, peca, molde='brasa'); cd3 = O.VALOR_CD[3]; cheia = O.VALOR_CD[4] - 1
+    x, y, it = forja(E, cd3, nuc=nu); R['a Épica no fio não sai lisa'] = it and it['cat'] == 3 and [e['chave'] for e in it['efeitos']] == ['brasa'] and 'sem ele, saía lisa' in y['texto'] and 'O LIVRO DE TALHOS' in x['texto'] and not estado.valida(E)
+    R['uma vez por mês'] = 'já abriu obra neste mês' in (recusa(oficio.forjar, E, pid, peca, 0, molde='brasa', nucleo=PB.nasce(E, pid, 'nucleo', 3)) or '') and 'volta no Dia' in CT.talhos(E, pid)
+    F = copy.deepcopy(E1); x, y, it = forja(F, cheia, nuc=nu); G = copy.deepcopy(E1); G['gente'][pid]['talhos'] = []; x0, y0, it0 = forja(G, cheia, ch=None, nuc=nu)
+    R['ocupa um dos lugares'] = (it.get('efeitos_livres') or 0) == (it0.get('efeitos_livres') or 0) - 1 and [e['chave'] for e in it['efeitos']] == ['brasa'] and it['teto_efeitos'] == it0['teto_efeitos'] and 'num desses lugares' in y['texto'] and not estado.valida(F)
+    F = copy.deepcopy(E1); x, y, it = forja(F, cd3 - 1, nuc=nu); R['saiu abaixo, não pega'] = it and it['cat'] < 3 and not it['efeitos'] and 'não pega' in y['texto']; F = copy.deepcopy(E1); poe(F, pid, 'risco_talho', 5)
+    for _ in range(3): F['gente'][pid]['marca']['talhos_mes'] = dict(brasa=CT._usos_mes(F, F['gente'][pid], 'brasa')[0] + [F['relogio']['dia']]) if _ else {}
+    R['o Grão-Mestre, três'] = len(CT._usos_mes(F, F['gente'][pid], 'brasa')[0]) == 2 and CT.talho_abre(F, pid, peca, 'forja', 'brasa') == 'brasa'; F['gente'][pid]['habilidades'].pop('risco_talho'); R['sem a habilidade, o livro não abre'] = 'só se abre com o Risco' in (recusa(CT.talho_abre, F, pid, peca, 'forja', 'brasa') or '')
+    F = copy.deepcopy(E1); R['a porta da categoria vale'] = bool(recusa(oficio.forjar, F, pid, oficio.molde('arma', 1, familia='espada'), 0, molde='brasa')); R['o molde de quem não o tem'] = 'MOLDE DE MESTRE' in (recusa(oficio.forjar, F, pid, peca, 0, molde='escancara', nucleo=nu) or '')
+    return _fim('CT13 O RISCO DO TALHO', R)
+
+
 # ============================================================ HB17 e HB18 ============================================================
 def hb18(n):
     """nenhum grau mudo: em cada degrau do catálogo (fora os gestos, que não têm grau), um número diferente, e a frase da subida diz qual"""
@@ -348,7 +426,7 @@ def hb18(n):
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'}", not mudos and not calados)
 
 
-PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, HB18=hb18)
+PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, HB18=hb18)
 
 
 def provas(n, so=None):

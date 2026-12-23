@@ -2006,6 +2006,7 @@ if __name__ == '__main__':
     elif pos[0] == 'ferro' and len(pos) == 2: out = ferro(E, pid, pos[1])
     elif pos[0] == 'licao' and len(pos) == 3: out = licao(E, pid, pos[1], pos[2])
     elif pos[0] == 'estuda' and len(pos) == 2: out = estuda(E, pid, pos[1])
+    elif pos[0] in (CT := __import__('catalogo')).ORDENS: out = CT.ordem(E, pid, pos, op) or sys.exit(CT.__doc__.partition('Uso:\n')[2].rstrip())      # (a equipe, catálogo) benze, talho, talhos, cumpre
     elif pos[0] in ('paciencia', 'paciência', 'tempera', 'têmpera') and len(pos) == 1: out = de_dia(E, pid, 'paciencia' if pos[0].startswith('paci') else 'tempera_certa')
     else: print(__doc__); sys.exit()
     estado.grava(E); print(out); print(ato.ultima_linha(E, pid))

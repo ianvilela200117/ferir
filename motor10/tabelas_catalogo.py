@@ -76,7 +76,10 @@ ROMPER_CUSTO = '1 de fôlego (além do da arma), 1 ação e o golpe livre de que
 COSTAS = 3                  # o próximo golpe de quem rompeu, naquele inimigo (o mesmo +3 do flanco: tabelas.FLANCO)
 RISCO_CD = (28, 6)          # o Risco do Talho: 28 + 6 por categoria
 RISCO_TENTATIVAS = 3
+RISCO_APRENDE = 3           # a tentativa que falha ensina: isto a mais na próxima com a mesma peça
 RISCO_DE = 2                # da peça Rara (2) para cima
+RISCO_BLOCOS = 3            # o estudo da peça: um dia de bancada (tantos blocos leves) por categoria; a Inteligência o encurta, como encurta o livro
+RISCO_ATRIBUTO = 'Percepção'      # o olho que lê o corte: os dados e o bônus que somam com a mão de forja
 MES = 28                    # o mês do mundo (a conta do talho)
 CORTA = ('espada', 'machado', 'montante', 'alabarda', 'adaga')      # o que abre o mato: a peça de corte (e a faca) que quem tem a Picada leva
 COMPRIDO = dict(estrada=4, ermo=2)      # a dureza do caminho (a marca da Picada e da Marcha Longa, que não têm dado): o perigo dele (1 a 3), +1 no escuro, +1 se tem tantos blocos
@@ -109,8 +112,8 @@ FAZ = {
     'avaliador': dict(faz='antes do dado, a mesa mostra o que ele lê do outro (os três jeitos, o que ofende, o preço mais baixo, o querer da semana, a memória, o sim sem dado); do Aprendiz, soma no regateio'),
     'voz_praca': dict(custo='1 vez por dia; quem falha com um falha na frente de todos (−1 com quem ouviu)', faz='um teste só vale para todos os que ouvem, cada um com o número dele; e a notícia do que se disse anda uma estrada a mais'),
     'penhor': dict(custo='a promessa empenhada: cumprir no prazo, ou ele lembra (−4 a −6)', faz='empenha uma promessa com prazo: o "não" por pouco vira "ganha com um preço"; cumprida, a memória dele sobe'),
-    'benzimento': dict(custo='1 vez por dia, 1 bloco leve', faz='até o fim do dia, coragem e Firmeza contra maldição em quem se benze (+1 a +4, em 1, 2, 3, 4, 6 ou todos os da casa)'),
-    'risco_talho': dict(faz='estuda uma peça Rara ou melhor: 2d20 + mão de forja + o grau contra 28 + 6 por categoria; passou, o efeito de regra dela entra no livro de talhos (três tentativas por peça); o livro abre a obra já com aquele efeito, uma vez por mês por talho'),
+    'benzimento': dict(custo='1 vez por dia, 1 bloco leve', faz='até o amanhecer, coragem e Firmeza contra maldição em quem se benze (+1 a +4, em 1, 2, 3, 4, 6 ou todos os da casa)'),
+    'risco_talho': dict(faz='estuda uma peça Rara ou melhor: 2d20 + mão de forja + o grau contra 28 + 6 por categoria; passou, o efeito de regra dela entra no livro de talhos (três tentativas por peça; a que falha dá +3 na seguinte); o livro abre a obra já com aquele efeito, uma vez por mês por talho'),
     'eco_golpe': dict(faz='o corpo aprende com o golpe que levou: uma chance por luta, em segredo, de colher a técnica que o feriu (o dobro se ela o feriu duas vezes); no máximo 3 aprendidas assim'),
     # as que já se liam, com o número novo
     'teima': dict(faz='abaixo de metade do PV (do Aprendiz, de 60%; do Perito, de 70%; no Grão-Mestre, de 75%), acerto a mais'),
