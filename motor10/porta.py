@@ -371,7 +371,7 @@ def briga(esp, c, m, n=None, so='só atacando'):
 
 def aviso(E, pid, esp, ms=None):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece. A quem leva alguma coisa, a hora de sair"""
-    if (ms or {}).get('leva'): return P.LEVA_AVISO
+    if (ms or {}).get('leva'): return P.LEVA_AVISO if not _veio(E, ms) else f"{_nm(E, ms['de'])} está aqui hoje: entregue antes que se vá."
     a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); p = _p(E, pid); so = so_faz(p); fim = f"No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(p)}`, costuma sair-se melhor."
     if b <= a: return f"Descansado, {briga(esp, c, m, so=so)}. {fim}"
     c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m, so=so)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
@@ -385,7 +385,7 @@ def _ha_fera(E, er, esp, n):
 def alcanca(E, pid, m, lid):
     """esta missão, neste quadro, é para a mão dele hoje? A caça que ele vence num mato encostado, com bicho que chegue; o que se colhe num mato encostado, com matéria que chegue"""
     import caca, regiao
-    if m.get('leva'): return m.get('para') == pid and _vivo(E, m['de']) and _p(E, m['de']).get('lugar') in [o for _, o in regiao.estradas(E, lid, abertas=True)]
+    if m.get('leva'): return m.get('para') == pid and _vivo(E, m['de']) and _p(E, m['de']).get('lugar') in [lid] + [o for _, o in regiao.estradas(E, lid, abertas=True)]      # (lid: quem ia receber veio por ali naquele dia)
     if m['tipo'] == 'caça':
         er = m.get('ermo') or next((e for e in matos(E, lid) if caca.bichos_de(E, e).get(m['alvo'], 0) >= m['n']), None)
         return er in matos(E, lid) and _ha_fera(E, er, m['alvo'], m['n']) and (m.get('para') == pid or _conta(E, pid, m['alvo'], estado.especie(m['alvo'])['bando'][0]) >= P.ALCANCE_CONTA)
@@ -466,7 +466,7 @@ def paga_ef(E, m, pid):
 
 def porque(E, m, lid=None):
     """(missoes.mesa) o porquê da missão de perto e a conta da briga; e, na que veio do quadro de outra vila, de onde ela é"""
-    t = _caminho(E, m) if m.get('leva') else ''
+    t = '' if not m.get('leva') else 'está aqui hoje' if _veio(E, m) else _caminho(E, m)
     return (f" · {m['porque']}" if m.get('porque') else '') + (f" · {t}" if t else '') + (f" · {briga(m['alvo'], *m['briga'], so=so_faz(_p(E, m.get('para'))))}" if m.get('briga') else '') + (f" · posta {estado.em(E, m['onde'])}" if lid and m['onde'] != lid else '')
 
 
@@ -527,6 +527,7 @@ def _leva(E, pid, lid, fora, rs):
 
 
 def leva_diz(E, m): la = _p(E, m['de']).get('lugar'); return f"levar {m['alvo']} a {_nm(E, m['de'])}" + (f", {estado.em(E, la)}" if la in E['lugares'] else '')      # (missoes.texto)
+def _veio(E, m): eu = _eu(E); return bool(eu and m.get('leva') and _vivo(E, m['de'])) and _p(E, m['de']).get('lugar') == _p(E, eu).get('lugar') and not estado.fora(E, m['de']) and not estado.fora(E, eu)      # quem recebe está onde ele está: entrega-se sem andar
 
 
 def confere_leva(E, m, pid):

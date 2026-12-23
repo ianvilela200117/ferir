@@ -77,7 +77,7 @@ def _sem_porta(E):
 def base(marco=True):
     """o mundo da prova: gerado (com o fio, como o save), ou a cópia do save pedido; com a porta, ou como era antes dela"""
     if marco not in _B:
-        if _OP.get('save'): E = estado.carrega()
+        if _OP.get('save'): E = copy.deepcopy(_B.setdefault('save', None) or _B.update(save=estado.carrega()) or _B['save'])      # (lido uma vez, antes de qualquer prova escrever na pasta)
         else: E = quieto(gera.mundo, 7)[0]; quieto(peso.entrada, E); E['_novos'] = []
         if not marco: _sem_porta(E)
         elif not porta.vale(E): quieto(porta.entrada, E)
@@ -125,7 +125,7 @@ def pt1():
                 z = missoes.todas(E)[k]; de_quantas = z.get('briga') and z.get('perto') and estado.especie(z['alvo'])['bando'][0]
                 if de_quantas and z['n'] > P.CACA[z['alvo']][0][0]: demais += [quem] if 1 - (1 - z['briga'][1]) ** -(-z['n'] // de_quantas) > P.MORRE_TODO + 0.011 else []
                 if z.get('briga') and j == i % 3:      # a caça do quadro se mede de novo, com outro dado: a promessa da linha é a que a luta cumpre
-                    v, mo = _mede(E, pid, z['alvo'], estado.especie(z['alvo'])['bando'][0], 150); brigas.append((quem, z['alvo'], z['briga'], v, mo))
+                    v, mo = _mede(E, pid, z['alvo'], estado.especie(z['alvo'])['bando'][0], 300); brigas.append((quem, z['alvo'], z['briga'], v, mo))
     for k, t in (('fio', 'o pedido do fio, de alguém dali, com a pergunta aberta'), ('missao', 'uma missão ao alcance, com o mato dela a até 2 blocos'), ('mato', 'um mato ou masmorra a até 2 blocos'), ('loja', 'uma loja com prata'), ('casa', 'a casa onde não paga')):
         R[f'{t}: {n[k]} de 33'] = n[k] == 33
     R['nenhuma falta' + (f': {faltas[:6]}' if faltas else '')] = not faltas; R[f'quem nasce caçador acha caça no quadro do primeiro dia ({sum(cacadas)} de 3)'] = sum(cacadas) >= 2
@@ -250,7 +250,11 @@ def pt3():
     R[f'doze seguidas no mesmo lugar: nenhuma repete a anterior, e saem {len(set(pqs))} porquês'] = iguais == 0 and len(set(pqs)) >= 5
     # levar alguma coisa à vila vizinha: a primeira missão dele ali é sempre do mato, e depois às vezes é a estrada; quem recebe paga, lá, e quem morre antes não faz dele um faltoso
     import viagem, regiao
-    disco_em_branco(); E, pid = nascido(6, 0); lid = E['gente'][pid]['lugar']; memo = {}; so_mato = not any(m.get('leva') for m in missoes.todas(E).values()); kinds = []
+    disco_em_branco()
+    for i, j in ((6, 0),) + tuple((i, j) for i in range(11) for j in range(3)):      # (de algumas vilas só saem estradas das piores: ali ninguém pede isso)
+        E, pid = nascido(i, j); lid = E['gente'][pid]['lugar']
+        if porta._leva(E, pid, lid, (), estado.sorte(E, 'a prova')) and len({x[3] for y in porta._candidatas(E, pid, lid, {}) for x in y}) >= 2: break
+    memo = {}; so_mato = not any(m.get('leva') for m in missoes.todas(E).values()); kinds = []
     for _ in range(12):
         k = max((k for k, m in missoes.todas(E).items() if m.get('perto') and m['onde'] == lid), default=None); kinds.append(missoes.todas(E)[k]['alvo'])
         if missoes.todas(E)[k].get('leva') and len(kinds) > 9: break
@@ -258,6 +262,8 @@ def pt3():
     leva = [k for k, m in missoes.todas(E).items() if m.get('leva') and m['estado'] == 'aberta']; R[f'a primeira é do mato; depois, a estrada entra na roda ({len(set(kinds))} coisas diferentes em {len(kinds)}, a quem o mato só dava erva)'] = so_mato and len(set(kinds)) >= 4 and all(a != b for a, b in zip(kinds, kinds[1:]))
     if not leva: R['há uma missão de levar para provar'] = False
     else:
+        X = copy.deepcopy(E); q = missoes.todas(X)[leva[0]]['de']; estado.aplica(X, 'mestre', [['pessoa', q, 'lugar', 'poe', lid]], texto='a prova: veio por um dia'); t = '\n'.join(missoes.mesa(X)); v = porta.alcanca(X, pid, missoes.todas(X)[leva[0]], lid); s = diz(missoes.toma, X, pid, leva[0]); s2 = diz(missoes.entrega, X, pid, leva[0])
+        R['levar: se quem ia receber veio por ali, a missão segue ao alcance, a tela o diz, e ali mesmo se entrega'] = v and ' · está aqui hoje' in t and 'está aqui hoje: entregue' in s and P.LEVA_AVISO not in s and 'cumprida' in s2 and 'aqui hoje' not in str(X['mundo'].get('noticias')) and not estado.valida(X)
         mid = leva[0]; m = missoes.todas(E)[mid]; q = m['de']; la = E['gente'][q]['lugar']; mesa = '\n'.join(missoes.mesa(E)); s = diz(missoes.toma, E, pid, mid); p0 = prata(E)
         R['levar: o quadro diz o quê, a quem, onde, quanto e por quê, e o comando da estrada'] = m['alvo'] in mesa and E['gente'][q]['nome'] in mesa and m['porque'] in mesa and f"· de {E['gente'][m['com']]['nome']}" in mesa and 'de estrada' in mesa and 'de quem recebe' in s and f'`viagem.py ir {la}`' in s and P.LEVA_AVISO in s; R['levar: aqui não se entrega'] = 'espera' in (recusa(missoes.entrega, E, pid, mid) or '')
         X = copy.deepcopy(E); est = next(e for e, o in regiao.estradas(E, lid) if o == la); X['relogio']['bloco'] = 2; de_dia = viagem._chance(X, X['lugares'][est]); X['relogio']['bloco'] = 0; n = E['lugares'][est]['longe']; R['levar: a estrada não é das piores, e no escuro aparece mais'] = abs(porta.risco(E, est) - (1 - (1 - de_dia) ** n)) < 1e-9 and porta.risco(E, est) <= P.LEVA_RISCO and viagem._chance(X, X['lugares'][est]) > de_dia and m['paga'] == max(P.LEVA_MIN, P.LEVA_PAGA[E['lugares'][est]['perigo']] * n)
