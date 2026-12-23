@@ -170,6 +170,8 @@ def so1(n):
         S2 = copy.deepcopy(S); next(f for f in S2['L'] if f['nome'] == 'Maro')['estado'] = 'saiu'; q = sombra.diz_boca(S2); R['quem comanda saiu da luta: a tela ainda diz quem segura e como solta'] = len(q) == 1 and '`grupo: atacar`' in q[0] and 'Maro' not in q[0] and 'em você' not in q[0]
         S2 = copy.deepcopy(S); e = luta.por_nome(S2, 'Tomé'); e.update(estado='caido', pv=0, curado=0); luta.por_nome(S2, 'Maro').update(carga={'cura:0': 1}, x=e['x']); q = magia.cura_ao_alcance(S2, e); e['curado'] = e['pvmax']; q2 = magia.cura_ao_alcance(S2, e)
         R['quem caiu com a cura do dia já gasta: a parada diz que a poção só o firma'] = 'há cura ao alcance' in q and 'só firma' not in q and q2.endswith('só firma quem caiu, não levanta)')
+        m = re.search(r'`(Maro: beber cura em Tomé)`', q); R['e a parada escreve a ordem, que a luta aceita (com o jogador caído, a tela não tem ORDENS)'] = bool(m) and recusa(luta.ordem, S2, m[1]) is None
+        q = '\n'.join(MS.le_encontro(cena('cripta_3', com=(), escondido=False), 'eu')); R['do morto lento a tela diz só que ele não vai atrás (o barulho o traz de outra sala)'] = 'os mortos são lentos: não vão atrás' in q and 'não saem' not in q
         # quem fica na frente na boca: se outro aguenta bem mais, a tela diz a ordem exata, e ela faz o que diz
         def pvs(**k):
             E = cena(com=('tome', 'rute')); d = json.loads(json.dumps(desc(E))); d['ordem'] = ['eu', 'tome', 'rute']; MS._marca(E, 'eu', d, 'a prova põe o Maro na frente')
