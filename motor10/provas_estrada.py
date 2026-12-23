@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""provas_estrada.py — A ETAPA DO DIA 310, A EQUIPE: O JOGADOR DA ESTRADA (quatro vidas jogadas de verdade: o mercador, o caçador, a curtidora de lança e a que troca de cidade toda semana).
+
+Cada linha daqui é um defeito que apareceu jogando, com a receita que o mostrou. Todas caíam antes do conserto.
+
+ET1 O QUE A TELA CONTA: a poção não é matéria de forja; o `preco` diz o que a loja cobra e paga com o regateio ganho; a técnica de uma vez por dia não se lê "só de dia"; a soma negativa não sai "+ −1".
+ET2 O BEM PELO NOME: `couro Incomum` vale no fiado e no regateio, como já valia no `comprar`.
+ET3 A FRASE CERTA: a mulher do lugar no feminino, o bicho fêmea também; a ferida grave diz só a dela; a carga largada tem nome; "2 passos", e nunca "2 passo(s)"; a única sem vírgula solta no fim.
+ET4 A ESTRADA: quem andou o último bloco chegou, mesmo com fome; quem para no meio lê quanto falta; e quem já levou a pessoa não é mandado viajar outra vez.
+ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de alguém, a mesa não manda dormir no chão.
+Uso: python3 provas_estrada.py [N]
+"""
+import os, re, sys
+import tabelas_leitura as TL, tabelas_novas as TN
+import estado, ato, luta, leitura
+from provas_acertos import _fim, mundo, quieto
+
+
+def _solta(E, pid, lid, **k):
+    """a pessoa posta num lugar, com o corpo e a carga ditos"""
+    estado.aplica(E, 'mestre', [['pessoa', pid, 'lugar', 'poe', lid]] + [['pessoa', pid, 'carga.' + b, 'soma', n] for b, n in (k.get('carga') or {}).items()]
+                  + ([['pessoa', pid, 'moedas', 'soma', k['prata']]] if k.get('prata') else []) + [['pessoa', pid, c, 'soma', v] for c, v in (k.get('corpo') or {}).items() if v], texto='a prova')
+
+
+def _loja_com(E, bem, n):
+    """um lugar cuja loja tem n ou mais deste bem e prata para comprar"""
+    return next(l for l, x in E['lugares'].items() if (x.get('estoque') or {}).get(bem, 0) >= n and x['estoque'].get('prata', 0) >= 150)
+
+
+def et1():
+    import mercado, oficio, caca
+    R = {}; E, pid = mundo(); lid = _loja_com(E, 'couro:0', 20); _solta(E, pid, lid, carga={'cura:0': 2, 'couro:0': 12}, prata=400)
+    linha = next((l for l in str(oficio.ver(E, pid)).splitlines() if 'Matéria na carga' in l), ''); R['a bancada conta o couro e não a poção'] = 'couro' in linha and 'cura' not in linha
+    dia = E['relogio']['dia']
+    for passos in (1, 3):
+        for que in ('comprar', 'vender'):
+            E, pid = mundo(); _solta(E, pid, lid, carga={'couro:0': 12}, prata=400); estado.aplica(E, 'fala', [['pessoa', pid, 'marca.regateio', 'poe', dict(lugar=lid, dia=dia, alvo='couro:0', passos=passos)]], quem=[pid], texto='a prova')
+            t = str(mercado.diz_preco(E, pid, 'couro:0', 8)); m = re.search(r'comprar .*? sai por (\d+).*?vender .*? rende (\d+)', t); antes = E['gente'][pid]['moedas']; quieto(getattr(mercado, que), E, pid, 'couro:0', 8)
+            R[f'com {passos} de regateio, o `preco` diz o que {que} faz'] = bool(m) and abs(E['gente'][pid]['moedas'] - antes) == int(m[1 if que == 'comprar' else 2])
+    E, pid = mundo(); fonte = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'habilidade.py'), encoding='utf-8').read(); R['a de uma vez por dia o diz'] = '(uma vez por dia: ' in fonte and '(de dia: {' not in fonte
+    _solta(E, pid, next(l for l, x in E['lugares'].items() if (x.get('estoque') or {}).get('prata', 0) and caca.ermos(E, l))); E['gente'][pid]['atributos'].update({'Força': 20, 'Percepção': 20}); t = '\n'.join(caca.ver(E, pid)); R['a soma negativa não sai "+ −"'] = '2d20 − ' in t and '+ −' not in t
+    return _fim('ET1 O QUE A TELA CONTA', R)
+
+
+def et2():
+    import provas_unicas as PU
+    from provas_acertos import _Mesa
+    R = {}
+    with PU.rascunho() as raiz:
+        d = os.path.join(raiz, 'mesa'); os.makedirs(d); era = os.environ.get('MOTOR10_MUNDO'); os.environ['MOTOR10_MUNDO'] = d
+        try:
+            E, pid = mundo(); lid = _loja_com(E, 'couro:1', 4); _solta(E, pid, lid, prata=300); m = _Mesa(d, E)
+            um, dois = m.da(['fala.py', 'regateia', 'couro:1', 'passos=1', 'conta']), m.da(['fala.py', 'regateia', 'couro', 'Incomum', 'passos=1', 'conta']); R['o regateio pelo nome é o mesmo'] = um[0] == dois[0] == 0 and um[1] == dois[1] and 'a chance: passa' in dois[1]
+        finally:
+            if era is None: os.environ.pop('MOTOR10_MUNDO', None)
+            else: os.environ['MOTOR10_MUNDO'] = era
+    ditos = []
+    for bem in ('couro:0', 'couro Comum'):
+        c = PU._Cena('fiado', 0)
+        try: ditos.append(str(quieto(c.manda, 'mercado', f'comprar {bem} 2 fiado')))
+        except SystemExit as x: ditos.append(f'recusou: {x}')
+    R['o fiado pelo nome é o mesmo (e o número não se perde)'] = ditos[0] == ditos[1] and '2 de couro Comum' in ditos[1] and 'recusou' not in ditos[1]
+    return _fim('ET2 O BEM PELO NOME', R)
+
+
+def et3():
+    import agora, gente
+    R = {}
+    for sexo, sobre, papel, quer in (('f', 'o capitão da guarda', 'capitão', 'a capitã da guarda'), ('m', 'o capitão da guarda', 'capitão', 'o capitão da guarda'), ('f', 'o mago', 'mago', 'a maga'), ('f', 'aventureiro, anda sozinho', 'aventureiro', 'aventureira, anda sozinha')):
+        nome = {'f': 'Tomásia', 'm': 'Bento'}[sexo]; R[f'{sobre} ({nome}): {quer}'] = gente.sobre_visto(dict(nome=nome, papel=papel, sobre=sobre)) == quer
+    fem, mac = dict(nome='a corça', bicho='corça'), dict(nome='o lobo', bicho='lobo')
+    R['a corça está presa, e aberta'] = leitura._no_genero(fem, TL.ABERTA['preso']).startswith('está presa') and leitura._no_genero(fem, TL.ABERTA['preso']).endswith('ABERTA'); R['o lobo fica no masculino'] = all(leitura._no_genero(mac, t) == t for t in TL.ABERTA.values())
+    R['a corça está tonta'] = leitura._no_genero(fem, TN.ESTADOS['tonto']) == 'tonta'
+    era = luta.resultado; luta.resultado = lambda S: dict(vencedor='A', rodadas=3, feridas={'a corça': [('pernas', True), ('tronco', False)]}, quebradas=[], **{k: [] for k in ('mortos', 'caidos', 'fugiram', 'sairam', 'presos')})
+    try: t = luta.resultado_diz(dict(L=[dict(nome='a corça', bicho='corça', lado='B', estado='pe')]))
+    finally: luta.resultado = era
+    R['a ferida grave não passa para a outra'] = bool(t) and ', grave; ' in t and 'grave e ' not in t
+    E, pid = mundo(); _solta(E, pid, E['gente'][pid]['lugar'], carga={'couro:0': 3}); t = '\n'.join(leitura.volta(E, dict(itens={}), dict(largou='carga'), pid)[1]); R['a carga largada tem nome'] = '3 de couro Comum' in t and 'couro:0' not in t
+    fonte = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fala.py'), encoding='utf-8').read(); R['"passos", e não "passo(s)"'] = 'passo(s)' not in fonte
+    R['a única não acaba em vírgula'] = agora._faz_unica({}, dict(k='x', nome='o Vento na Cara', forma='fazer vento', faz='recua sem golpe livre; no ermo, `fazer vento`'))[1] == 'recua sem golpe livre; no ermo'
+    return _fim('ET3 A FRASE CERTA', R)
+
+
+def et4():
+    import batida, viagem
+    R = {}; E, pid = mundo(); e = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'estrada' and l.get('longe') == 2 and not l.get('fechada')); a, b = E['lugares'][e]['ponta'][:2]
+    era, passa = viagem._encontro, ato.passa; viagem._encontro = lambda *x, **k: None
+    try:
+        for bloco, que in ((2, 'no último bloco'), (1, 'no meio')):
+            E, pid = mundo(); _solta(E, pid, a); conta = []
+            def anda1(*x, **k): conta.append(1); return passa(*x, **k)[0], 'Prova está com fome' if len(conta) == bloco else None
+            ato.passa = anda1; t = str(quieto(viagem.ir, E, pid, b)); chegou = E['gente'][pid]['lugar'] == b
+            R[f'a fome que chega {que}'] = (chegou and 'No caminho: Prova está com fome' in t) if bloco == 2 else (not chegou and 'com 1 de 2 blocos andados' in t)
+    finally: viagem._encontro, ato.passa = era, passa
+    E, pid = mundo(); outro = next(k for k, p in E['gente'].items() if p.get('lugar') == a and k != pid and p['estado'] == 'vivo'); L = dict(mod='acompanha', fase='aberta', de=outro, onde=a, destino=b, est=e, ate=999)
+    _solta(E, pid, a); antes = batida.como(E, pid, L); estado.aplica(E, 'mestre', [['pessoa', k, 'lugar', 'poe', b] for k in (pid, outro)], texto='a prova'); depois = batida.como(E, pid, L)
+    R['antes de ir, manda viajar'] = 'viagem.py ir' in antes; R['quem já chegou só entrega'] = 'viagem.py ir' not in depois and '`porta.py faz`' in depois
+    return _fim('ET4 A ESTRADA', R)
+
+
+def et5():
+    import porta
+    R = {}; E, pid = mundo(); era = porta.lar; porta.lar = lambda *a, **k: dict(de=pid, ate=None)
+    try: L = porta.aqui(E, ['**Coval** · comida no lugar: 10 · não há cama: dorme-se no chão', '- comer: 1 de prata', '- dormir: no chão'])
+    finally: porta.lar = era
+    R['a mesa não se contradiz'] = 'dorme-se no chão' not in '\n'.join(L) and any('cama sem pagar' in x for x in L)
+    return _fim('ET5 A CASA DOS SEUS', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5)
+
+
+def main(N=60, so=None):
+    ruim = 0
+    for f in PROVAS:
+        if so and f.__name__ not in so: continue
+        try: nome, txt, bom = f(N) if f.__code__.co_argcount else f()
+        except BaseException as e:
+            import traceback; nome, txt, bom = f.__name__.upper(), f'quebrou: {type(e).__name__}: {e} ({traceback.format_exc().splitlines()[-2].strip()[:120]})', False
+        ruim += not bom; print(f"  {'passa' if bom else 'FALHA'}  {nome}: {txt}", flush=True)
+    n = len([f for f in PROVAS if not so or f.__name__ in so]); print(f"{n - ruim} de {n} passam."); return ruim
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]; n = next((int(x) for x in a if x.isdigit()), 60); sys.exit(1 if main(n, [x.lower() for x in a if not x.isdigit()] or None) else 0)

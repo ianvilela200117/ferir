@@ -90,7 +90,7 @@ def aqui(E, L):
     for x in L:
         if x.startswith('- comer:'): x = f"- comer: sem pagar, {onde}, fome −{-M.REFEICAO} (`ato.py comer`; da sua carga: `ato.py comer carga`)"
         elif x.startswith('- dormir:'): x = f"- dormir: cama sem pagar, {onde}; cada bloco tira {-M.SONO_CAMA} de sono e de cansaço (no chão, {-M.SONO_CHAO}) e devolve PV (`ato.py dormir N`)"
-        out.append(x)
+        out.append(x.replace('não há cama: dorme-se no chão', 'não há cama que se alugue'))      # (a equipe, a estrada) dizia "dorme-se no chão" duas linhas acima da cama que ele tem na casa dos seus
     return out
 
 

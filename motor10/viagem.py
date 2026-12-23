@@ -118,7 +118,8 @@ def anda(E, pid):
             return '\n'.join(L + [le(E, pid)])
         _marca(E, pid, v, f"{p['nome']} anda {estado.em(E, v['estrada'])} ({v['feitos']} de {v['longe']} blocos)")
         if v.get('devagar') and not pq and v['feitos'] < v['longe']: return '\n'.join(L + [f"{v['feitos']} de {v['longe']} blocos: nada no caminho. `viagem.py segue` anda mais um."])
-        if pq: return '\n'.join(L + [f"A viagem para: {pq}. `viagem.py segue` continua; `viagem.py acampa N` dorme na estrada; `ato.py comer carga` come da carga."])
+        if pq and v['feitos'] >= v['longe']: L.append(f"No caminho: {pq}."); break      # (a equipe, a estrada) andou tudo: chega. Parava à porta, e pedia mais um `segue` que não andava nada
+        if pq: return '\n'.join(L + [f"A viagem para, com {v['feitos']} de {v['longe']} blocos andados: {pq}. `viagem.py segue` continua; `viagem.py acampa N` dorme na estrada; `ato.py comer carga` come da carga."])
     return chega(E, pid, L)
 
 
