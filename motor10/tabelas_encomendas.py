@@ -9,6 +9,7 @@ PRIMEIRA = (2, 6)               # a primeira, depois que a regra entra
 PRAZO = 14                      # os dias para entregar (o modelo que tem pressa diz o dele: `prazo`)
 ALCANCE = 3                     # até quantas estradas o recado anda: vale o lugar mais perto em que alguém tenha motivo (em metade dos lugares do mundo não há motivo nenhum à porta de quem forja, costura ou grava)
 RESPOSTA = 5                    # os dias para dizer sim ou não na caixa
+CHANCE = 0.5                    # a categoria que se pede é a maior em que a mão dele, descansada, acerta pelo menos esta parte das vezes (a mesma régua da "bancada de agora"; a Comum se pede sempre)
 PAGA = 0.7                      # a paga da PEÇA: esta parte do valor de tabela (a loja paga de 0,4 a 0,6)
 PAGA_BEM = 0.9                  # a paga da poção, do frasco e da pedra (a loja paga de 0,6 a 0,8)
 BOLSA = 0.6                     # ninguém gasta mais que esta parte da bolsa numa encomenda: é ela que decide a categoria que a pessoa pede

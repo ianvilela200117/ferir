@@ -114,21 +114,46 @@ def como_faz(q):
     return 'oficio.py forjar ' + ' '.join(x for x in (q['tipo'], q.get('familia') or q.get('material'), T.CATS[q['cat']]) if x) + (f" cobre={','.join(q['cobre'])}" if q.get('cobre') else '')
 
 
+def _obra(E, pid, q):
+    """a obra que cumpre o pedido, hoje e aqui: (o ofício, a matéria de uma vez, quantas levas, a chance de sair na categoria pedida: a mesma que o `pede` mostra e que o dado usa)"""
+    import bancada, oficio, alquimia, tabelas_bancada as B, tabelas_magia_mundo as W
+    p = E['gente'][pid]; lid = p['lugar']
+    if q.get('bem'):
+        n, c = M.le_materia(q['bem']); of, tipo, f, mat = ('encanto', 'pedra', B.PEDRAS[n], {f'{k}:{c}': v for k, v in B.PEDRA_MATERIA.items()}) if n in B.PEDRAS else ('alquimia', 'leva', n, alquimia.materia_leva(n, c))
+        return of, mat, 1 if tipo == 'pedra' else -(-q['n'] // W.DOSES), bancada.soma_receita(p, oficio.conta(E, pid, c, of, lid), tipo, f)['acerta']
+    c = q['cat']; pc = oficio.molde(q['tipo'], c, familia=q.get('familia'), material=q.get('material'), cobre=q.get('cobre')); of = oficio.oficio_de(pc)
+    return of, oficio.materia_da_obra(E, pid, pc), 1, oficio.conta(E, pid, c, of, lid)['acerta'] if of == 'encanto' else sum(v for k, v in oficio.valor(E, pid, c, of, lid, peca=pc)['chances'].items() if k is not None and k >= c)
+
+
+def _na_mao(E, pid, q):
+    """a mão dele faz isto? pelo menos X.CHANCE das vezes, com o corpo descansado (quem pede olha a mão, não a fome de hoje): ninguém pede o que ela mais perde do que acerta"""
+    p = E['gente'][pid]; return _obra(dict(E, gente={**E['gente'], pid: dict(p, corpo=dict(p['corpo'], fome=0, sono=0, cansaco=0))}), pid, q)[3] >= X.CHANCE
+
+
+def como_vai(E, pid, q):
+    """" (hoje, aqui: 44%; falta 1 de osso Incomum)": a chance e a matéria que falta, para quem decide se aceita e para quem vai abrir a obra"""
+    import oficio
+    of, mat, levas, ch = _obra(E, pid, q); ca = E['gente'][pid].get('carga') or {}; aqui = oficio.banca(E, E['gente'][pid]['lugar'], of) is not None and not estado.fora(E, pid); falta = {k: v * levas - ca.get(k, 0) for k, v in mat.items() if ca.get(k, 0) < v * levas}
+    return ' (' + '; '.join([f'hoje, aqui: {ch:.0%}' if aqui else 'aqui não há bancada para ela'] + ([f'são {levas} levas'] if levas > 1 else []) + ([f'falta {oficio._lista(falta)}'] if falta else [])) + ')'
+
+
 def pede(E, pid, escolha=None):
     """monta uma encomenda com história e a põe na caixa. Devolve o id do pedido, ou None (nenhum motivo no mundo de agora). `escolha`: (modelo, quem, mais), para a prova"""
-    import caixa, frentes
+    import caixa, frentes, tabelas_bancada as B
     p = E['gente'][pid]; of = oficio_dele(p); m = _m(E, pid); r = estado.sorte(E, f'encomenda|{pid}|{_dia(E)}')
     cs = [escolha] if escolha else next((y for y in ([c for c in _candidatos(E, pid, L_) if of in X.PEDE[c[0]] and c[1] not in (m.get('quem') or [])] for L_ in _aneis(E, pid)) if y), [])
     if not of or not cs: return None
     mods = sorted({c[0] for c in cs}); mod = r.choices(mods, [X.MODELOS[k]['peso'] for k in mods])[0]; _, de, mais = r.choice([c for c in cs if c[0] == mod]); q = E['gente'][de]; Y = X.MODELOS[mod]
-    teto = min(2, max(0, (p['maestria'].get(of, 0)) // 2)); bolsa = int((q.get('moedas') or 0) * X.BOLSA); sp = None; paga = 0
-    for c in range(teto, -1, -1):                            # a melhor categoria que a mão dele alcança e que a bolsa de quem pede paga
+    teto = min(2, max(0, (p['maestria'].get(of, 0)) // 2)); bolsa = int((q.get('moedas') or 0) * X.BOLSA); sp = None; paga = 0; falada = _receita_falada(p) if mod == 'nome' else None
+    piso = B.PEDRA_DE.get(falada[1]['q'], 0) if falada and falada[1]['tipo'] == 'pedra' else 0      # (a receita de que se fala se pede mesmo se a mão erra muito: a pedra de raio só existe na Rara, e ele já fez cinco)
+    for c in range(teto, -1, -1):                            # a melhor categoria que a mão dele faz e que a bolsa de quem pede paga
         s = _peca_de(E, mod, of, de, c, pid)
         if s and s.get('bem') and not estado.bem_conhecido(s['bem']): continue
+        if c > piso and not _na_mao(E, pid, s): continue
         v = _paga(s)
         if v <= bolsa or c == 0: sp = s; paga = min(v, bolsa) if bolsa >= v * X.PAGA_MIN else 0; break
     if not sp: return None
-    fr = frentes.todas(E).get(mais.get('frente')); nomes = dict(de=q['nome'], alvo=_nome(E, mais.get('alvo')) if mais.get('alvo') else '', frente=fr['nome'] if fr else '', fato=mais.get('fato') or ''); falada = _receita_falada(p) if mod == 'nome' else None; falada = falada if falada and _da_receita(sp, falada[1]) else None
+    fr = frentes.todas(E).get(mais.get('frente')); nomes = dict(de=q['nome'], alvo=_nome(E, mais.get('alvo')) if mais.get('alvo') else '', frente=fr['nome'] if fr else '', fato=mais.get('fato') or ''); falada = falada if falada and _da_receita(sp, falada[1]) else None
     hoje = _dia(E); reg = dict(id=f"h{hoje}", mod=mod, de=de, lugar=q['lugar'], pede=sp, prata=paga, ate=hoje + X.RESPOSTA + Y.get('prazo', X.PRAZO), fase='aberta', **{k: v for k, v in mais.items() if v and k != 'fato'})
     base = dict(m, quem=((m.get('quem') or []) + [de])[-12:]); olha = max((p['atributos'].get('Empatia') or 50), (p['atributos'].get('Percepção') or 50)) >= X.MARCA_OLHAR
     motivo = f"{Y['titulo']}. {_Mai(Y['conta'].format(**nomes))}" + ('; mas o olhar diz que a porta não é a dessa pessoa' if mod == 'gazua' and olha else '')
@@ -182,8 +207,8 @@ def serve(E, pid, alvo):
 
 def entrega(E, pid, alvo=None):
     """a peça muda de mão, a prata também (da bolsa de quem pediu); o desfecho fica marcado para daqui a uns dias, com o dado do mundo"""
-    import gente, bancada
-    x = aberta(E, pid) or sys.exit('não há encomenda com história aberta: o pedido chega na caixa (`caixa.py ver`) e só se entrega o que se aceitou. Nada mudou.')
+    import gente, bancada, ato
+    ato._vivo(E, pid); x = aberta(E, pid) or sys.exit('não há encomenda com história aberta: o pedido chega na caixa (`caixa.py ver`) e só se entrega o que se aceitou. Nada mudou.')
     q = _vivo(E, x['de'])
     if not q: sys.exit(f"{_nome(E, x['de'])} não está mais entre os vivos: a encomenda acabou ali. Nada mudou.")
     alvo = acha(E, pid, x, alvo); por = serve(E, pid, alvo); p = E['gente'][pid]
@@ -292,8 +317,10 @@ def mesa(E):
     if x and mora(x):
         i = acha(E, pid, x); pronta = serve(E, pid, i) is None; falta = x['ate'] - hoje
         L.append(f"**A encomenda de {_nome(E, x['de'])}** ({X.MODELOS[x['mod']]['titulo']}): {diz_peca(x['pede'])}, " + (f"por {x['prata']} de prata" if x['prata'] else 'de graça') + f"; a entrega é {mora(x)}, até o Dia {x['ate']} (" + ('é HOJE' if falta <= 0 else f"falta{'m' if falta > 1 else ''} {estado.tantos(falta, 'dia')}") + ')'
-                 + (f": a obra já está com você, `oficio.py entrega {i}`" if pronta and ' ' not in str(i) else ": a obra já está com você, `oficio.py entrega`" if pronta else f"; faz-se com `{como_faz(x['pede'])}`, e entrega-se com `oficio.py entrega`"))
+                 + (f": a obra já está com você, `oficio.py entrega {i}`" if pronta and ' ' not in str(i) else ": a obra já está com você, `oficio.py entrega`" if pronta else f"; faz-se com `{como_faz(x['pede'])}`{como_vai(E, pid, x['pede'])}, e entrega-se com `oficio.py entrega`"))
     elif x: L.append(f"{_nome(E, x['de'])} morreu: a encomenda acaba ali, e a obra fica com você.")
+    z = next((z for z in m.get('L') or [] if z['fase'] == 'pedida'), None)
+    if z and mora(z): L.append(f"**O pedido de {_nome(E, z['de'])}** está na caixa, à espera da resposta: a obra faz-se com `{como_faz(z['pede'])}`{como_vai(E, pid, z['pede'])}")
     y = next((x['de'] for x in m.get('L') or [] if x['fase'] == 'entregue'), None) or (m.get('ult') if hoje < m.get('soube', 0) else None)
     if y: L.append(f"Você entregou a encomenda de {_nome(E, y)}. O que saiu dela ainda não se sabe.")
     if m.get('fim') and 0 <= hoje - m.get('soube', 0) <= X.FIM_NA_MESA: L.append('O que a sua obra fez, ou o que se deu sem ela: ' + m['fim'][-1])

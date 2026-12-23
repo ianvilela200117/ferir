@@ -626,7 +626,8 @@ def receita_diz(E, pid, ef):
 
 def batiza(E, pid, alvo, nome):
     """`oficio.py batiza ITEM "Nome"`: a peça que ele fez (ou a que conhece a mão dele) ganha o nome; a que ELE FEZ vira receita própria. Com a poção ou a pedra, o alvo é o bem ("cura:0", "pedra de seta:0")"""
-    estado = _E(); p = E['gente'][pid]; nome = ' '.join(str(nome or '').split())
+    import ato
+    estado = _E(); p = ato._vivo(E, pid); nome = ' '.join(str(nome or '').split())      # (quem morreu não batiza; e com uma luta aberta nada mais anda)
     if not 2 <= len(nome) <= 40 or '"' in nome or ':' in nome: sys.exit('diga o nome, de 2 a 40 letras: `oficio.py batiza i0007 "Dente do Brejo"`')
     if alvo == 'esquece':                                   # a vaga volta; a conta das obras feitas se perde
         if nome not in _receitas(p): sys.exit(f'não há receita sua com o nome "{nome}" (as que há: {", ".join(_receitas(p)) or "nenhuma"})')
