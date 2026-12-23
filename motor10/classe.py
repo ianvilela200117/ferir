@@ -1250,7 +1250,7 @@ if __name__ == '__main__':
         if pos and pos[0] == 'cumpre': L = missao_cumpre(E, pid, pos[1])
         else: L = [_missao_frase(E, q, m) for q, m in (_m(E['gente'][pid]).get('missoes') or {}).items()] or ['nenhum pedido aberto']
     elif cmd == 'cadeia': L = cadeia(E, pid, op.get('obra') or sys.exit('a cadeia pede obra=IID'))
-    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, estado.numero_dito(op.get('dureza', 0), 'a dureza do feito', 0, 6), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
+    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, estado.numero_dito(op.get('dureza', 0), 'a dureza do feito (a escala vai de 1 a 5)', 0, 5), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
     elif cmd == 'visto': L = visto(E, pid, pos[0], estado.numero_dito(pos[1], 'quantos foram vistos', 1, 400))
     elif cmd == 'torto': L = torto(E, pid, pos[0]) or ['nada muda']
     elif cmd == 'presa': L = presa(E, pid, ' '.join(pos) or sys.exit('a presa pede o nome'))

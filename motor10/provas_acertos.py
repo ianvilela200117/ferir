@@ -12,6 +12,8 @@ AC6 O QUE A MESA DIZ DO PREÇO: a ficha da Volta ao Fogo é o que ela faz (a pe�
 AC7 OS COMANDOS DOS LIVROS (a caça): cada `x.py palavra` escrito no GUIA, no LEIA e nas falas do motor, dado sozinho, com a pessoa que não existe e com o argumento torto: uma frase, nunca um erro de programa,
     nunca um None, e a recusa não muda o save.
 AC8 A PALAVRA NA BOCA dura até o fim do dia (o mato fica a 2 blocos), e vai à luta.
+AC9 A ARENA (a caça): cada única de luta, com as ordens que a mesa oferece (com e sem `sempre`, uma ou duas por vez), contra um a quatro inimigos, até a luta voltar ao estado: nenhum erro de programa,
+    nenhuma ordem oferecida e recusada, nenhum registro cru na tela, o save inteiro no fim. E as duas receitas do caçador: o Quanto te Pagam acaba a luta de pé; o `sempre` dele não quebra a rodada seguinte.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
 import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
@@ -485,7 +487,56 @@ def ac8():
     return _fim('AC8 A PALAVRA NA BOCA DURA O DIA', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8)
+# ---------- AC9 a arena: as ordens que a mesa oferece, dadas de verdade ----------
+_CRU_NA_TELA = r"\bNone\b|\{'|\bnan\b"
+
+
+def _na_arena(k, s, r, mau):
+    """uma luta com quem tem a única k (semente s): anota em `mau` o que não podia acontecer; devolve quantas ordens deu"""
+    import re, traceback, provas_unicas_oficio as PO, agora, ato, tabelas_magia as TM
+    diz = lambda tipo, od, x: mau.append(f"{tipo} [{k}, semente {s}] `{od}`: {str(x)[:140]}")
+    E, eu = PO.mundo(k, r.choice((0, 1, 2))); p = E['gente'][eu]; nm = p['nome']; d = os.path.join(estado.pasta(), 'lutas'); os.makedirs(d, exist_ok=True); cen, arq = os.path.join(d, 'c.json'), os.path.join(d, f'l{s}.json')
+    mais = [['pessoa', eu, 'carga.' + b, 'soma', 3] for b in ('cura:0', 'fôlego:0', 'antídoto:0')] + ([['pessoa', eu, 'feitico', 'aprende', x] for x in r.sample(sorted(TM.FEITICOS), 5) if x not in (p.get('feiticos') or [])] if r.random() < .5 else [])
+    estado.aplica(E, 'mestre', mais, texto='a prova'); luta.semente(s); com = [i for i, q in E['gente'].items() if i != eu and q.get('estado') == 'vivo' and q.get('lugar') == p['lugar'] and not q.get('crianca')][:r.choice((0, 1, 2))]
+    B = [dict(nome=x, nivel=r.choice((3, 30, 90, 160)), veste=dict(arma=[r.choice(('espada', 'arco', 'machado', 'lança', 'adaga')), 'Comum'], armadura=[r.choice(('couro', 'malha', 'placa')), 'Comum'])) for x in ('Rufo', 'Tato', 'Beto', 'Caco')[:r.randint(1, 4)]]
+    json.dump(dict(inicio=r.choice(('longe', 'perto', 'colado')), luz=r.random() < .8, A=[dict(id=eu, controla=True)] + [dict(id=x) for x in com], B=B), open(cen, 'w')); quieto(ato.luta_nova, E, cen, arq); n = 0; arq = estado.arq_abre(E['turno']['lutas'][-1]['arq'])
+    for _ in range(25):
+        S = json.load(open(arq)); f = luta.por_nome(S, nm)
+        if S['fim']: break
+        ods = [o['ordem'] for o in agora.opcoes(S, f) if o['pode'] and o['ordem']] if f['estado'] == 'pe' else []; minhas = [o for o in ods if o.startswith('fazer')]
+        o = r.choice(minhas) if minhas and r.random() < .75 else r.choice(ods) if ods and r.random() < .6 else 'atacar'; oferecida = o in ods
+        if oferecida and r.random() < .3 and 'sempre' not in o: o += ' sempre'; oferecida = False
+        leva = ([f'{nm}: {o}'] + ([f"{nm}: {r.choice(['atacar', 'atacar agressiva', 'segurar', 'recuar', 'folego'] + ods)}"] if r.random() < .3 else [])) if f['estado'] == 'pe' else []; n += 1
+        try: out = quieto(ato.luta_roda, E, arq, leva)
+        except SystemExit as x:
+            if oferecida and len(leva) == 1: diz('oferecida e recusada', o, x)
+            quieto(ato.luta_roda, E, arq, []); continue
+        except Exception as x: diz('erro de programa', ' + '.join(leva), f'{type(x).__name__}: {x} ({traceback.format_exc().splitlines()[-3].strip()[:90]})'); return n
+        cru = next((l for l in out.splitlines() if re.search(_CRU_NA_TELA, l)), None)
+        if cru: diz('cru na tela', ' + '.join(leva), cru)
+    P = estado.valida(E)
+    if P: diz('save torto', o, P[0])
+    return n
+
+
+def ac9(n):
+    import re, provas_unicas as PU, provas_unicas_oficio as PO, tabelas_unicas as U
+    R = {}; mau = []; ordens = 0; ks = [k for k, u in U.HABS.items() if u.get('luta_numeros') or re.search(r'fazer|sem |atacar|luta', (u.get('ordem') or '') + (u.get('luta_extra') or ''))]
+    with PU.rascunho():
+        for od in ('atacar', 'fazer bolsa em Rufo sempre'):
+            c = _Vida.__new__(_Vida); c.E, c.eu = PO.mundo('quanto_te_pagam', 1)
+            try: t = PU._briga(c, (od,) * 8, B=[dict(nome='Rufo', nivel=3, veste=dict(arma=['espada', 'Comum']))], seed=1)
+            except Exception as x: t = f'{type(x).__name__}: {x}'
+            R[f"o Quanto te Pagam, `{od}`: a luta vai ao fim e volta ao estado"] = 'VOLTOU AO ESTADO' in t
+        for s in range(n):
+            r = random.Random(s); k = ks[(s * 7) % len(ks)]
+            try: ordens += _na_arena(k, s, r, mau)
+            except Exception as x: mau.append(f'erro de programa [{k}, semente {s}]: {type(x).__name__}: {x}')
+    R[f"{n} lutas, {ordens} ordens" + (f": {len(mau)} más: " + ' · '.join(mau[:6]) if mau else '')] = not mau
+    return _fim(f'AC9 A ARENA ({n} lutas, {ordens} ordens)', R)
+
+
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9)
 
 
 def main(N=60, so=None):

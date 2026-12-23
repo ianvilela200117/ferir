@@ -196,6 +196,9 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     if pocao == 'veneno': sys.exit('o veneno de lâmina não se bebe: passa-se na arma (`alquimia.py lamina`)')
     if pocao == 'vigília' and (b.get('marca') or {}).get('vigilia_dia') == dia: sys.exit(f"{b['nome']} já bebeu vigília hoje: a segunda não faz nada")
     if pocao == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): {nome} não faria nada (nada se gasta)")
+    if pocao == 'mana':                                      # (a equipe, acertos) a de Mana ia embora calada em quem já a tem cheia, e contava nas doses do dia
+        m0, mx = __import__('magia_mundo').mana_vista(b)
+        if m0 >= mx: sys.exit(f"{b['nome']} está com a Mana cheia ({m0}/{mx}): {nome} não faria nada (nada se gasta)")
     mal = None
     if pocao == 'quebra-maldição':
         ms = [m for m in b.get('maldicoes') or [] if isinstance(m, dict)]
