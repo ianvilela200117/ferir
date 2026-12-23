@@ -21,7 +21,7 @@ EV17 PELA LINHA DE COMANDO: tudo de novo como o Mestre o toca, um processo por c
 EV18 AS QUE NÃO SÃO DE LUTA (a Ameaça Surda, o Penhor, a Paciência, o Benzimento, o Risco do Talho): o número prometido muda onde ele é lido. Só com o catálogo novo; sem ele, elas não perguntam nada.
 EV19 A MESA DIZ O NÚMERO DELE: o preço da poupada é o que a luta cobra; o grau que sobe sai com o nome inteiro e com os números que a técnica tem na mão dele.
 EV20 A CONFERÊNCIA: o que o conferente quebrou. O apelido com o jeito na ordem; o "ainda não" do jeito; o Eco de Golpe, a aposta, o olho do duelo e o pedido de ensino com a técnica que já virou trança; a volta atrás da
-  técnica que só a classe dá; a linha curta das ORDENS; o nome que traz uma ordem dentro; o `ver` durante o treino e o da trança pelo nome.
+  técnica que só a classe dá; a linha curta das ORDENS; o nome que traz uma ordem dentro; o `ver` durante o treino; esquecer a trança, que avisa antes; e o tiro que fura a armadura na conta do teto.
 Uso: python3 provas_evolui.py [N] [so=EV15] [todos]      (N: as lutas de cada linha das EV14 e EV15; sem ele, 200 · todos: a EV15 mede todos os pares, e não a amostra)
 """
 import contextlib, copy, io, json, math, re, sys
@@ -705,6 +705,7 @@ def ev20():
     R['o nome com "sem voto" dentro é recusado'] = all('das ordens' in (EV.nome_ruim(E, EV.arruma_nome(x)) or '') for x in ('Golpe sem Voto', 'Corte sem Riposta')) and EV.nome_ruim(E, EV.arruma_nome('Voto de Sangue')) is None
     E, pid = mundo(True, 'corte_brasa', 'corte_fundo', 'passo_fantasma'); E['gente'][pid]['marca'] = dict(E['gente'][pid].get('marca') or {}, tranca=dict(de=['corte_brasa', 'corte_fundo'], nome='o Golpe da Prova', n=3), pares={'corte_brasa+corte_fundo': 3, 'corte_brasa+passo_fantasma': 3}); t = quieto(EV.ver, E, pid)
     R['em treino, o `ver` não oferece jeito nem trança com as que vão sumir'] = 'O Passo Fantasma (Adepto)' in t and 'O Corte de Brasa (Adepto)' not in t and 'evolui.py tranca' not in t
+    x = dict(acerto=4, dano=1.2); R['a conta do teto vê a armadura furada, no tiro e com o Tranco'] = EV._forca(dict(x, quebra=.5), 'pequena', 'tiro') > EV._forca(x, 'pequena', 'tiro') and EV._forca(dict(x, tranco=1, quebra=.5), 'pequena') > EV._forca(dict(x, tranco=1), 'pequena')
     return _fim('EV20 A CONFERÊNCIA', R)
 
 

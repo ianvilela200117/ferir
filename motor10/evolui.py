@@ -652,8 +652,9 @@ def _forca(x, porte, mao=None):
     if varias: vs.update({c: n * vs[c] for c in V.COM_DANO if c in vs})      # (a carga e o fogo entram a cada golpe)
     turno = 0
     if porte == 'pequena' and x.get('tranco'): turno = V.PESA_TRANCO[2] if x.get('afasta') else V.PESA_TRANCO[0] + V.PESA_TRANCO[1] * (x.get('cabeca') or 0)
+    if porte == 'pequena' and x.get('tranco') and x.get('quebra'): turno += V.PESA_FURA[1]
     if mao == 'nua': turno += V.PESA_NUA[0] + V.PESA_NUA[1] * max(0, x.get('acerto', 0))
-    if mao == 'tiro': turno += V.PESA_JOGA * (x.get('afasta') or 0)
+    if mao == 'tiro': turno += V.PESA_JOGA * (x.get('afasta') or 0) + (V.PESA_FURA[0] + V.PESA_FURA[2] * vs['anda'] if x.get('quebra') and n == 1 and not x.get('planta') else 0)
     return V.PESA_BASE[porte] + (V.PESA_VEZES if varias else 0) + (V.PESA_PONTA if porte == 'pequena' and x.get('ponta') else 0) + turno + sum(w[porte == 'grande'] * (vs.get(c) or 0) for c, w in V.PESA.items())
 
 
