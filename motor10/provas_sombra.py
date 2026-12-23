@@ -125,6 +125,19 @@ def boca_com(k, i, solta=False, arte=False, controla=False):
     return fora, (S.get('conta') or {}).get('arte_' + k, 0) if arte else (f.get('unica_usos') or {}).get(k, [0])[0], S, f
 
 
+def recua_com(tras, i, ordem='recuar', frente='espada', mexe=None):
+    """a boca com três inimigos em cima, ele na frente com a ordem dada e um amigo atrás: (a luta depois de até 8 turnos, ele, o amigo)"""
+    import provas_unicas_luta as PL
+    luta.semente(50 + i); S = luta.nova([PL.pessoa('Eu', frente), PL.pessoa('Amigo', tras)], [PL.pessoa(f'Outro{j}', 'espada', 60) for j in (1, 2, 3)], lugar=dict(largura=1), quieto=False); eu, am = S['L'][:2]
+    for f in S['L']: f['x'] = {'Eu': 0, 'Amigo': -1, 'Outro1': 1, 'Outro2': 2, 'Outro3': 3}[f['nome']]
+    eu['controla'] = ordem != 'grupo'; S.update(boca=True, ordens={'grupo': 'segurar', **({'Eu': dict(acao=ordem, alvo=None)} if eu['controla'] else {})})
+    if mexe: am.update(mexe)
+    for _ in range(8):
+        if S['fim'] or eu['estado'] != 'pe' or ordem == 'recuar' and eu['x'] < 0: break
+        luta.passo(S)
+    return S, eu, am
+
+
 def so1(n):
     R = {}; k = max(4, n // 15)
     with PMA.pasta():
@@ -136,6 +149,14 @@ def so1(n):
         R['a ordem dele não solta os outros'] = all(luta._ordem_de(S2, f) == 'segurar' for f in luta.de_pe(S2, 'A') if not f.get('controla'))
         luta.ordem(S2, 'grupo: atacar'); R['`grupo: atacar` solta todos'] = all(luta._ordem_de(S2, f) == 'atacar' for f in luta.de_pe(S2, 'A') if not f.get('controla')) and not sombra._seguram(S2)
         S2 = copy.deepcopy(S); next(f for f in S2['L'] if f['nome'] == 'Maro')['estado'] = 'saiu'; q = sombra.diz_boca(S2); R['quem comanda saiu da luta: a tela ainda diz quem segura e como solta'] = len(q) == 1 and '`grupo: atacar`' in q[0] and 'Maro' not in q[0] and 'em você' not in q[0]
+        # quem fica na frente na boca: se outro aguenta bem mais, a tela diz a ordem exata, e ela faz o que diz
+        def pvs(**k):
+            E = cena(com=('tome', 'rute')); d = json.loads(json.dumps(desc(E))); d['ordem'] = ['eu', 'tome', 'rute']; MS._marca(E, 'eu', d, 'a prova põe o Maro na frente')
+            for x, v in k.items(): E['gente'][x]['pv'] = v
+            return E, [x for x in MS.le_encontro(E, 'eu') if x.startswith('NA BOCA')]
+        E, L1 = pvs(eu=60, tome=90, rute=80); m = re.search(r'`masmorra\.py ordem ([\w,]+)`', L1[0]) if L1 else None; quieto(MS.ordem, E, 'eu', m[1].split(',') if m else []); L2 = [x for x in MS.le_encontro(E, 'eu') if x.startswith('NA BOCA')]
+        quieto(MS.atacar, E, 'eu', None, True); f0 = max((f for f in aberta(E)['L'] if f['lado'] == 'A'), key=lambda f: f['x']); R['a tela diz quem fica na frente na boca, e a ordem dela põe ali quem tem mais PV'] = len(L1) == 1 and 'MARO' in L1[0] and not L2 and f0['id'] == 'tome'
+        R['com o da frente aguentando tanto quanto os outros, ou sozinho, a tela não diz nada'] = not pvs(eu=90, tome=92, rute=80)[1] and not [x for x in MS.le_encontro(cena(com=()), 'eu') if x.startswith('NA BOCA')]
         E = cena(); quieto(MS.atacar, E, 'eu'); S = aberta(E); R['sem a passagem, ninguém segura e nada muda'] = 'boca' not in S and 'grupo' not in S['ordens'] and 'NA BOCA' not in luta.situacao(S)
         # ninguém sai da boca sem ordem: as paradas todas, sem uma palavra do jogador (e o controle: soltos, saem)
         def roda(solta):                                    # (conferido a cada passo da luta, e não só nas paradas)
@@ -154,6 +175,12 @@ def so1(n):
                 passos += max(viu, default=x0) > x0
             return passos
         a, b = roda(False), roda(True); R[f'segurando, ninguém sai da boca ({a} de {k} lutas); soltos, saem ({b} de {k})'] = a == 0 and b == k
+    # quem recua passa por trás, seja quem for que esteja atrás dele; e a ordem que não consegue sair do lugar diz por quê
+    for tras in ('espada', 'arco', 'besta', 'mago:arcano'):
+        X = [recua_com(tras, i) for i in range(12)]; viva = [x for x in X if x[1]['estado'] == 'pe']; R[f'com {tras} atrás, quem recebe a ordem de recuar sai da frente ({sum(x[1]["x"] < 0 for x in viva)} de {len(viva)} que viveram)'] = len(viva) >= 8 and all(x[1]['x'] < 0 for x in viva)
+    X = [recua_com('arco', i, ordem='grupo', frente='arco') for i in range(12)]; R['dois que atiram, um atrás do outro, não ficam a trocar de lugar'] = not any(l.strip().startswith(('Eu troca de lugar', 'Amigo troca de lugar')) for S, _, _ in X for l in S['log'])
+    for mexe, diz in ((dict(chao=True, atordoado=3), 'está no chão'), (dict(fol=0), 'está sem fôlego')):
+        S, eu, am = recua_com('espada', 1); eu['x'], am['x'] = 0, -1; am.update(mexe); q = sombra.diz_boca(S); R[f'tapado por quem {diz}: a tela diz'] = any(f'Eu não consegue recuar: Amigo, atrás, {diz} e tapa a escada' in l for l in q) and not luta._livre(S, eu, -1, False)
     # nem com a habilidade dele: cada única do jogo na mão de quem segura; as que mudam de casa, segurando ninguém usa, e solto, usa (o controle)
     import unica, unica_luta, tabelas_unicas as U
     todas = sorted(unica_luta.FEITIO); tira = lambda k, g: k in TS.BOCA_TIRA_DITAS or any(unica.luta_n({'unicas': {k: dict(g=g)}}, k).get(c) for c in TS.BOCA_TIRA)      # (o degrau diz se ela já anda: o Capim Alto só recua na Plena)

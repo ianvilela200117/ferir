@@ -519,7 +519,7 @@ def le_encontro(E, pid):
     else:
         pas = corr and enc.get('surpresa') != 'A' and enc.get('onde', enc['sala']) == d['sala'] and _sala(E, enc['sala']).get('largura') != 1
         L.append(f"ESCOLHA: `masmorra.py atacar" + (" [passagem]" if pas else '') + f"` (a luta começa {enc.get('inicio', 'perto')}" + (f"; `passagem`: o grupo recua à boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if pas else '') + ") · `masmorra.py recuar` (volta à sala de onde veio; " + ('os mortos lentos não saem da sala deles' if all(_sem_vida(e) for e in n) and not enc.get('dragao') else 'eles podem vir atrás') + ')')
-    L += __import__('sombra').gestos(E, pid, d)      # (a equipe, sombra) o que dá para fazer ali sem ser visto, com a chance
+    L += __import__('sombra').diante(E, pid, d)      # (a equipe, sombra) quem ficaria na frente na boca, e o que dá para fazer ali sem ser visto, com a chance
     return [_txt(x) for x in L]
 
 

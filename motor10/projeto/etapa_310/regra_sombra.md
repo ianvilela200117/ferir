@@ -12,8 +12,10 @@ O ladino tinha ofício e não tinha trabalho: na masmorra, chegar sem ser visto 
 
 `masmorra.py atacar passagem` leva o grupo à boca do corredor, e **o grupo fica lá**: quem vai junto começa segurando o lugar, quem comanda também, e ninguém sai da boca antes da ordem do jogador. Quem segura bate em quem chega.
 
+- **Quem fica na frente apanha.** É o primeiro da ordem de marcha (quem atira vai atrás). Se outro do grupo aguenta bem mais (15% a mais de PV), a tela do encontro diz quem é, com a ordem exata (`masmorra.py ordem ID,ID,...`, sem gastar lance).
 - `NOME: atacar` (o nome de quem comanda) sai da boca. `grupo: atacar` solta os outros. `grupo: segurar` prende os outros de novo e **não mexe em quem comanda**.
-- Quem recua passa por trás, e quem segura atrás toma o lugar dele. Quem atira ou lança ainda dá um passo atrás de quem cola nele.
+- Quem recua passa por trás, e quem segura atrás toma o lugar dele. Quem atira abre passagem a quem recebeu a ordem de recuar, e fica na frente no lugar dele: é o preço da saída. Se quem está atrás caiu ou está sem fôlego, a escada está tapada, e a tela diz por quem.
+- Quem atira ou lança ainda dá um passo atrás de quem cola nele, por conta própria.
 - Quem segura não usa, por conta própria, a habilidade que o tira do lugar: nem o Salto da Vara, nem Romper o Cerco, nem o Passo do Raio, nem o Passo Fantasma, nem outra que o mude de casa. Solto, usa. O jogador, com a ordem dele, usa a dele quando quiser.
 - Quem segura e apanha de longe sem alcançar ninguém fica assim mesmo: a luta para uma vez e diz, e a escolha é do jogador.
 - Na boca a luta começa sempre perto. Com `inicio=colado` escrito junto, a mesa avisa que a passagem manda.
