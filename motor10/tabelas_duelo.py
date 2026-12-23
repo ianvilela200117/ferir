@@ -35,7 +35,7 @@ PECA_PERTO = 1             # peça contra peça: a categoria da outra, até esta
 FAMA_VENCE = 2             # a fama de quem vence
 FAMA_RECUSA = -1           # a de quem recusa em público
 FAMA_FALTA = -2            # a de quem aceitou e não apareceu
-OPINIAO = dict(venceu=1, perdeu=1, recusou=-1, faltou=-2)      # o que o outro lembra: quem lutou de frente ganha respeito, ganhando ou perdendo; quem recusou ou faltou, não
+OPINIAO = dict(venceu=1, perdeu=1, recusou=-1, faltou=-2, matou=-5)      # o que o outro lembra: quem lutou de frente ganha respeito, ganhando ou perdendo; quem recusou ou faltou, não
 OLHO = 0.25                # a chance de alguém que assistiu aprender uma técnica que o personagem mostrou
 
 # quem duela: os papéis que vivem de arma, e quem tem a mão de arma ou de feitiço de luta do tamanho disto
@@ -77,3 +77,41 @@ CICATRIZ = {               # {parte: (a leve, a grave)}: (o que se vê, a alcunh
     'tronco': (('a costela mal colada', 'Rouco', 'Rouca', dict(folego=-2)), ('o peito afundado', 'Meio-Fôlego', 'Meio-Fôlego', dict(folego=-3))),
     'cabeça': (('um olho vazado', 'Caolho', 'Caolha', dict(iniciativa=-2)), ('a cara cortada ao meio', 'Cara-Cortada', 'Cara-Cortada', dict(iniciativa=-2, acoes=1)))}
 SEM_CICATRIZ = ('Ligeiro', 'Ligeira')      # quem escapou inteiro
+
+
+# ==================== A MISSÃO DA CLASSE (caminho.py) ====================
+ELO_ABRE = (7, 14)         # os dias entre receber a classe e o mestre do caminho chamar
+ELO_1_PRAZO = 35           # os dias para o trabalho que o mestre pede (o ofício deixa cumprir em duas semanas; o resto é a estrada)
+ELO_1_ATOS = {             # o que o mestre do caminho quer ver, por caminho: (o contador do trabalho visto, classe.vistos; quantos)
+    'forja': ('obras', 2), 'couro': ('obras', 2), 'encanto': ('gravacoes', 2), 'alquimia': ('levas', 2), 'caça': ('saidas_ermo', 3), 'coleta': ('colheitas', 3), 'cura': ('tratamentos', 2),
+    'comércio': ('vendas', 2), 'fé': ('bencaos', 2), 'fio': ('lutas', 2), 'haste': ('lutas', 2), 'peso': ('lutas', 2), 'tiro': ('lutas', 2), 'manha': (None, 0), 'arcano': (None, 0), 'verde': (None, 0), 'pacto': (None, 0)}
+ELO_1_TREINO = 12          # ... ou, em qualquer caminho, tantos blocos de prática nele (o treino da pessoa)
+ELO_1_MARCAS = 6           # o mestre corrige a mão: as marcas na habilidade da classe que está mais atrás
+ELO_1_OPINIAO = 2          # o que ele passa a pensar de quem cumpriu
+ELO_2_DEPOIS = (14, 28)    # os dias entre o primeiro elo cumprido e o rival chegar
+ELO_3_DEPOIS = (21, 42)    # os dias entre a Firmada e a escolha
+ELO_RESPOSTA = 5           # os dias para responder ao rival (sem resposta: recusou)
+ELO_2_PRAZO = 10           # aceito, os dias para a prova
+ELO_3_PRAZO = 28           # escolhido o lado, os dias para a prova (é na terra do mestre)
+ELO_FECHA = 91             # falhado, o elo fecha por uma estação
+ELO_VEZES = 2              # falhado tantas vezes com a mesma pessoa, ela não o prova mais: o mundo procura outra
+ELO_LONGE = 3              # o mestre e o rival vêm de até tantas estradas (sem ninguém, o mais perto que houver)
+ELO_FAIXA = {2: (0.35, 0.65), 3: (0.25, 0.45)}      # a sua chance na prova fica sempre aqui dentro (é o que faz a dureza): fora dela, um dá partido ao outro
+ELO_TENTA = 4              # quantos rivais o mundo experimenta em cada roda (a da classe, a do caminho) até achar um cuja chance caiba na faixa
+ELO_FOLGA = 0.10           # a folga do ensaio curto (40 duelos erram por aí): perto da faixa, o ensaio comprido decide
+ELO_PISOS = (0.5, 0.6, 0.7, 0.8, 0.9)      # o partido no duelo: em que parte do PV a luta acaba para quem o dá
+ELO_DUREZA = {2: 3, 3: 5}  # o feito que cada elo vale (os que a Firmada e a Plena pedem, tabelas_classes.FIRMADA e PLENA): o terceiro é 5 pelo preço, um inimigo para sempre
+ELO_FAMA = {2: 1, 3: 3}    # a fama do elo ganho (no duelo, a do duelo já conta; vale a maior)
+ELO_FAMA_RIVAL = 1         # a fama que leva quem o venceu, ou quem você não quis enfrentar
+ELO_RANCOR = 70            # o que passa a sentir quem você deixou do outro lado, na escolha (inimigo é de 60 para cima)
+ELO_AFETO = 25             # ... e o que ganha quem você escolheu
+MEDIA = 22                 # na prova de ofício, o que o outro tira nos dois dados (a média de 2d20, com o 20 que rola de novo)
+MAO_VALE = 2               # na prova de ofício, cada grau de mão no caminho vale tanto
+PECA_VALE = 2              # ... e cada categoria da melhor peça sua que você leva (só no ofício que faz peça)
+PELEJA = {                 # a prova de ofício, por caminho: (o atributo, o que é, à mesa, se conta a peça)
+    'forja': ('Força', 'a obra contra a obra: o mesmo ferro, o mesmo dia, duas bigornas', True), 'couro': ('Percepção', 'a obra contra a obra: o mesmo couro, o mesmo dia, duas mesas', True),
+    'encanto': ('Afinidade', 'a gravação contra a gravação: duas peças iguais, o mesmo feitiço', True), 'alquimia': ('Inteligência', 'a leva contra a leva: as mesmas ervas, dois fogos', True),
+    'caça': ('Percepção', 'o rastro contra o rastro: o mesmo ermo, a mesma manhã', False), 'coleta': ('Vigor', 'a colheita contra a colheita: a mesma encosta, o mesmo sol', False),
+    'cura': ('Sabedoria', 'a cura contra a cura: dois doentes da mesma febre', False), 'comércio': ('Carisma', 'a venda contra a venda: a mesma praça, a mesma carga', False),
+    'manha': ('Agilidade', 'o passo contra o passo: a mesma casa vigiada, a mesma noite', False), 'arcano': ('Inteligência', 'o feitiço contra o feitiço: a mesma vela, duas mãos', False),
+    'fé': ('Sabedoria', 'o rito contra o rito: o mesmo altar, dois pedidos', False), 'verde': ('Sabedoria', 'o rito contra o rito: a mesma clareira, dois pedidos', False), 'pacto': ('Vontade', 'a palavra contra a palavra: a mesma porta, quem ela atende', False)}
