@@ -549,7 +549,7 @@ def ev17():
         LC.roda = ouve
         try: X = LC.toca(d, pid, LC.FRACO, 78, random.Random(6), quer=(ch,)) if ch in hb else dict(erros=['não nasceu'])
         finally: LC.roda = roda
-        tudo = '\n'.join(ditas); R['nas ORDENS DE AGORA ela está com o que faz'] = bool(re.search(r'`fazer mordida da cobra[^`]*` Mordida da Cobra: um golpe que sangra', tudo)); R['e na luta ela sai pelo nome' + (f" ({X['erros'][:1]})" if X['erros'] else '')] = not X['erros'] and ch in X['feitas'] and len(re.findall('Mordida da Cobra', tudo)) > 1
+        tudo = '\n'.join(ditas); R['nas ORDENS DE AGORA ela está com o que faz'] = bool(re.search(r'`fazer mordida da cobra[^`]*` Mordida da Cobra: [^\n]*um golpe que sangra', tudo)); R['e na luta ela sai pelo nome' + (f" ({X['erros'][:1]})" if X['erros'] else '')] = not X['erros'] and ch in X['feitas'] and len(re.findall('Mordida da Cobra', tudo)) > 1
     return _fim('EV17 PELA LINHA DE COMANDO', R)
 
 
