@@ -51,7 +51,7 @@ def ve1(n):
         if c not in preco: R[f'o número "{c}" (de {k}) tem um lugar, e um só, no que é efeito ({", ".join(onde) or "nenhum"})'] = len(onde) == 1
     chaves = {veio._sem(k) for k in USAVEIS}
     ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.DO_MATO) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
-    ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.FUNDO_DELA) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER] + [k for k, _ in V.SEM_TRAZER]
+    ex += list(V.SO_UMA_NA_LUTA) + list(V.GUARDA_DOBRA) + list(V.SEM_PAGAR) + list(V.FUNDO_DELA) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER] + [k for k, _ in V.SEM_TRAZER]
     for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
     R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.NASCE and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(V.PORQUE[veio._porque(U.HABS[k], g, v, q)] for k, o, g, q in _casas() for v in V.VEIOS if not veio.serve(o, g, v, q))
     return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
@@ -108,14 +108,15 @@ def ve2(n):
             conta[v] += 1; mu = _muda(b, m, s); pb, pm = _pontos(b), _pontos(m); jan = {c: (b.get(c), m.get(c)) for c in V.JANELA if b.get(c) != m.get(c)}
             if v == 'fundo':
                 tira = min(b.get('cansaco') or 0, cima.get('cansaco') or 0) < 0 and q != 'luta'      # (a que TIRA cansaço: o 1 do preço come do que ela tira, e não aparece à parte)
-                pior = [c for c, w in mu.items() if w == -1 and acima.get(c) != -1 and not (c == 'cansaco' and tira)]      # (o que o próprio catálogo faz piorar de um degrau para o outro não é do veio)
+                pior = [c for c, w in mu.items() if w == -1 and acima.get(c) != -1 and not (c == 'cansaco' and tira) and not (c == 'defesa' and s in V.GUARDA_DOBRA)]      # (o que o próprio catálogo faz piorar de um degrau para o outro não é do veio)
                 if tira and m['cansaco'] != (cima if cima and veio._cresce(b, cima) else b).get('cansaco', 0) + V.CANSA_FUNDO: ruins.append(f'{onde}: a que tira cansaço não paga o 1 do preço')
                 if pior: ruins.append(f'{onde}: ficou pior em {pior}')
                 if not any(w in (1, None) for w in mu.values()): ruins.append(f'{onde}: nada melhorou')
                 if jan and (b.get('usos') or jan != {c: (None, cima.get(c)) for c in ('usos', 'por') if c in cima}): ruins.append(f'{onde}: a janela mudou {jan}')
                 quer = {c: 2 * w for c, w in pb.items()}
-                if q == 'luta': quer = quer or {'folego_custa': V.PRECO_MINIMO}
+                if q == 'luta': quer = quer or ({'folego_custa': V.PRECO_MINIMO} if veio.expoe(k) else {})
                 elif not (b.get('cansaco') or 0) and not tira: quer['cansaco'] = V.CANSA_FUNDO
+                if q == 'luta' and not veio.expoe(k) and (m.get('defesa') != 2 * b['defesa'] or b['defesa'] >= 0): ruins.append(f"{onde}: a guarda aberta não dobrou ({b['defesa']} → {m.get('defesa')})")
                 if {c: round(w, 4) for c, w in quer.items() if w} != {c: round(w, 4) for c, w in pm.items() if w}: ruins.append(f'{onde}: o preço é {pm}, e o prometido {quer}')
                 for c, w in m.items():
                     if c in V.TETO and veio._num(w) and abs(w) > max(V.TETO[c], abs(b.get(c) or 0), abs((veio._base(o, g + 1, q) if g < 2 else {}).get(c) or 0)) + 1e-9: teto.append(f'{onde}: {c} {w}')
@@ -297,7 +298,7 @@ def _diz_o_preco(o, n, v, q, t, so_preco=False):
     if so_preco: return falta
     lim = unica.limite_diz(n) or (f"{n['usos']} por luta" if q == 'luta' and n.get('usos') else '')
     if lim and lim not in t: falta.append(lim)
-    if v == 'fundo' and q == 'luta' and veio.expoe_diz() not in t: falta.append('o exposto')
+    if v == 'fundo' and q == 'luta' and (veio.expoe_diz() if veio.expoe(o['chave']) else V.GUARDA_DOBRA_DIZ) not in t: falta.append('o exposto')
     falta += [V.FRASE_ZERO[c] for c, w in e.items() if c in V.FRASE_ZERO and veio._num(w) and w == 0 and V.FRASE_ZERO[c] not in t]
     for c, w in e.items():
         if c in V.DENTRO or c in ('teste', 'chance_de') or w in (0, None, '', []) or c == 'dano' and w == 1: continue
@@ -383,7 +384,7 @@ def ve7(n):
     finally: unica.luta_gasta, unica_luta._poe = gasta, poe; agora[0] = None
     ruins += sorted(set(nele))
     # a FUNDA que aparece no registro foi paga: nenhuma entra na luta de graça
-    deve = veio.deve; pagou = [0]; veio.deve = lambda S, f: (pagou.__setitem__(0, pagou[0] + 1), deve(S, f))[1]
+    deve = veio.deve; pagou = [0]; veio.deve = lambda S, f, c: (pagou.__setitem__(0, pagou[0] + 1), deve(S, f, c))[1]
     try:
         for j, k in enumerate(ks):
             for g in (0, 2):
@@ -394,12 +395,13 @@ def ve7(n):
     finally: veio.deve = deve
     # o exposto da FUNDA: começa quando o turno acaba, vale até o fim da rodada, e só se diz a quem ainda tem o que temer
     def expoe(pal, k, v):
-        S = _duelo(k, 0, v); f = S['L'][0]; S['quieto'] = False; r0 = S['r']; f['unicas'][k]['v'] = v; veio.deve(S, f) if v == 'fundo' else None
+        S = _duelo(k, 0, v); f = S['L'][0]; S['quieto'] = False; r0 = S['r']; f['unicas'][k]['v'] = v; veio.deve(S, f, k) if v == 'fundo' else None
         no_golpe = (f.get('exposto') or 0) >= S['r'] and bool(f.get('exposto')); veio.cobra(S); return no_golpe, f.get('exposto') == S['r'], S
     a = expoe('quebra', 'quebra_dedo', 'fundo'); S = a[2]; f = S['L'][0]; dano = TE.EXPOSTO
     fatos = {'o exposto não vale no próprio golpe, e vale quando o turno acaba': a[0] is False and a[1] is True, f'exposto é +{unica._pc(dano - 1 if dano >= 1 else dano)}% no dano que leva, como o texto diz': '+50%' in veio.expoe_diz() and (dano in (0.5, 1.5)),
              'a luta diz que ele ficou exposto': any('foi fundo e ficou exposto' in x for x in S['log'])}
-    S = _duelo('quebra_dedo', 0, 'fundo'); f = S['L'][0]; S['quieto'] = False; veio.deve(S, f); veio.cobra(S, True); fatos['quem foi fundo por último na rodada não fica exposto a ninguém (nem a tela o diz)'] = not (f.get('exposto') or 0) >= S['r'] and not any('exposto' in x for x in S['log'])
+    S = _duelo('quebra_dedo', 0, 'fundo'); f = S['L'][0]; S['quieto'] = False; veio.deve(S, f, 'quebra_dedo'); veio.cobra(S, True); fatos['quem foi fundo por último na rodada não fica exposto a ninguém (nem a tela o diz)'] = not (f.get('exposto') or 0) >= S['r'] and not any('exposto' in x for x in S['log'])
+    for k in V.GUARDA_DOBRA: a = expoe('', k, 'fundo'); fatos[f'{k}: a que chama o golpe não expõe por cima, e a luta não diz que expôs'] = not a[0] and not a[1] and not any('exposto' in x for x in a[2]['log'])
     for x, ok in fatos.items():
         if not ok: ruins.append(x)
     return ('VE7 NA LUTA: cada única com uso de luta, em cada veio: roda sem erro, paga exatamente o que a mesa diz, não passa da conta (a LARGA usa a vez a mais, em dobro), nada fica num inimigo mais de 3 turnos, e quem vai FUNDO fica exposto quando o turno acaba, até o fim da rodada',
@@ -502,7 +504,7 @@ def _soma_preco(n): return sum(abs(w) for w in _pontos(n).values())
 # ---------- VE9 a faixa ----------
 def assina(k, g, v):
     """a assinatura do que se mede: os números de luta deste veio neste degrau, e a cena"""
-    return hashlib.sha1(json.dumps([veio.numeros(U.HABS[k], g, v, 'luta'), veio.numeros(U.HABS[k], g, v, 'luta', True), V.EXPOE, PL.cena(k)], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
+    return hashlib.sha1(json.dumps([veio.numeros(U.HABS[k], g, v, 'luta'), veio.numeros(U.HABS[k], g, v, 'luta', True), V.EXPOE, PL.cena(k)] + (['não expõe'] if v == 'fundo' and not veio.expoe(k) else []), sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
 
 
 def casas_de_luta(): return [(k, g, v) for k in PL.mediveis() if U.HABS[k]['quando'] != 'passiva' for g in (0, 2) for v in V.VEIOS if veio.serve(U.HABS[k], g, v, 'luta')]

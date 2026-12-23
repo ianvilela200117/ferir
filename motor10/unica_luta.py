@@ -1337,7 +1337,7 @@ def _falta(S, f, n):
 
 
 def _fundo(S, f, k):      # (a equipe, veio) a FUNDA que se paga sem passar pelo _gasta também deixa exposto
-    if (f['unicas'].get(_ch(f, k)) or {}).get('v') == 'fundo': import veio; veio.deve(S, f)
+    if (f['unicas'].get(_ch(f, k)) or {}).get('v') == 'fundo': import veio; veio.deve(S, f, k)
 
 
 def _gasta(S, f, k, n, sem=()):

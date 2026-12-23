@@ -27,6 +27,10 @@ PRECO_FUNDO = 2             # o preço em pontos, em dobro
 PRECO_MINIMO = 2            # e nunca menos que isto; a que não tem preço em pontos paga isto de fôlego, na luta
 PRECO_LEVE = 0.5            # metade (o quebrado é a favor dele: 1 vira nada; a matéria de uma unidade não se parte)
 EXPOE = 1                   # as rodadas do exposto de quem usou a FUNDA: 1 é o que resta da rodada de agora (tabelas_efeitos.EXPOSTO: +50% no dano que leva). Começa quando o turno acaba, e não no golpe que ela responde.
+# O PREÇO DESTA É A GUARDA ABERTA, e a FUNDA a abre em dobro (−6 na Defesa, e não −3) no lugar do fôlego e do exposto: o Convite chama o golpe, e exposto ele levaria metade a mais justamente no golpe que pediu
+# (medida em 300 duelos, com os 2 de fôlego e o exposto: −6,1 na Recebida e −3,8 na Plena; assim, +5,9 e +9,9; a de todo mundo, nos mesmos dados, +2,9 e +1,6)
+GUARDA_DOBRA = {'convite'}
+GUARDA_DOBRA_DIZ = 'sem ficar exposto por cima: a guarda aberta em dobro já é o preço'
                             # (medido: até o fim da rodada seguinte custava 5 pontos, até o turno seguinte dele 3 ou 4, o resto da rodada 1 ou 2, e a FUNDA empata com a de todo mundo)
 CANSA_FUNDO = 1             # fora da luta, a FUNDA cansa isto a mais
 USO_LARGO = 1               # o LARGO: tantos usos a mais na janela
@@ -121,9 +125,10 @@ SEMPRE_NELE = ('prende', 'silencia')                         # estes dois são s
 TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice_baixa', 'osso_por_osso', 'runa_de_chumbo', 'venham_todos', 'desafio', 'quem_da_mais', 'tempera_azeda', 'sinal_na_pegada', 'porta_abaixo', 'pedra_gemea',
                'decalque', 'risco_giz'}
 # O QUE A MEDIDA MANDOU ACERTAR (de 300 a 900 duelos por casa, com a de todo mundo nos mesmos dados: o que passou do teto da raridade perde o que passou)
-FUNDO_DELA = {'haste_fincada': (1, 1, 1.25), 'tiro_de_aviso': (1, 1, 1.25), 'fel_no_vento': (1.25, 1, 1.25), 'cuspir_brasa': (1, 1, 1.5), 'tombar_tronco': (1.125, 1.125, 1.25), 'por_cima_de_mim': (1.25, 1.25, 1.4), 'ponta_e_conto': (1.75, 1.25, 1.5)}
+FUNDO_DELA = {'haste_fincada': (1, 1, 1.25), 'tiro_de_aviso': (1, 1, 1.25), 'fel_no_vento': (1.25, 1, 1.25), 'cuspir_brasa': (1, 1, 1.5), 'tombar_tronco': (1.125, 1.125, 1.25), 'por_cima_de_mim': (1.25, 1.25, 1.4),
+              'limo_na_pedra': (1.25, 1.25, 1.4), 'ponta_e_conto': (1.75, 1.25, 1.5)}
 # (na luta, quanto o FUNDO destas cresce por cima do degrau de cima, na Recebida, na Firmada e na Plena, no lugar do FUNDO_LUTA. O Tombar o Tronco, com o quarto inteiro, passava 9 pontos do teto; o Cuspir Brasa, 9; o Por Cima de Mim,
-#  4. A Ponta e o Conto é o contrário: dois golpes de 4 de fôlego comiam o que ela dá, e o FUNDO dela na Recebida ficava 10 pontos abaixo da de todo mundo)
+#  4; o Limo na Pedra, 9. A Ponta e o Conto é o contrário: dois golpes de 4 de fôlego comiam o que ela dá, e o FUNDO dela na Recebida ficava 10 pontos abaixo da de todo mundo)
 SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte'),
                ('dizimo_do_mato', 'chance'), ('palmo_a_mais', 'chance'), ('onde_o_bicho_come', 'chance'), ('raiz_que_grita', 'chance'), ('semente_guardada', 'rende'), ('sumo_do_dia', 'doses_mais'),
                ('vendido_quente', 'preco'), ('guarda_do_caido', 'casas')}
