@@ -616,6 +616,7 @@ def mesa(E):
         if k == eu or q.get('estado') != 'vivo' or q.get('lugar') != lid or estado.fora(E, k): continue
         v, pq = opiniao(E, k, eu); laco = lacos_de(E, eu).get(k); gs = gesto(E, k, eu)      # (a etapa do peso) o degrau pelo gesto, nunca o número
         if v or laco or gs: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f"; {gs}" if gs else '') + (f" — {'; '.join(x + (f' (× {pq.count(x)})' if pq.count(x) > 1 else '') for x in dict.fromkeys(pq))}" if pq else ''))
+    L = __import__('sombra').junta(L)                       # (a equipe, sombra) a praça que viu o mesmo flagrante sai numa linha só
     L = ['**O que a gente daqui lembra de você:**'] + L if L else []
     av = (E['gente'][eu].get('marca') or {}).get('aviso')                 # (a etapa do peso) a verdade que dói, do amigo do peito (uma semana)
     if isinstance(av, dict) and E['relogio']['dia'] - av.get('dia', 0) < M.SEMANA and av.get('quem') in E['gente'] and av.get('de') in E['gente']:
