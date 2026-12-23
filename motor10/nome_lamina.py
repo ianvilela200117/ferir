@@ -273,11 +273,17 @@ def _pedida(E, eu, k, it):
     return f"{_nome(E, L[0]['de'])} encomendou esta peça, {'por ' + str(L[0]['prata']) + ' de prata' if L[0].get('prata') else 'de graça'}: entrega-se {estado.em(E, L[0]['lugar'])}, com `oficio.py entrega {it['id']}` (dada de presente, a encomenda ficava sem entrega)" if L else ''
 
 
+def _quem_e(E, eu, k):
+    """o id desta pessoa: o próprio id, ou o nome como a mão o escreve, com ou sem acento (quem está aqui primeiro)"""
+    if k in E['gente']: return k
+    aqui = estado.onde(E, eu); return min((q for q in E['gente'] if _vivo(E, q) and _digita(_nome(E, q)) == _digita(k)), key=lambda q: (E['gente'][q].get('lugar') != aqui, q), default=k)
+
+
 def da(E, eu, k, iid):
     """`gente.py dar PID ITEM`: a peça muda de mão ali, de graça, e entra em uso na hora, se é melhor para quem a recebe do que a que ele tem (se não é, ele a guarda, e a mesa o diz).
     O fato bom pesa pelo valor da peça (um presente por semana conta, como na prata)"""
     import gente, mercado, dons, unica_gente, tabelas_lacos as TL
-    p, q = gente._junto(E, eu, k, 'dar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
+    k = _quem_e(E, eu, k); p, q = gente._junto(E, eu, k, 'dar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if not vale(E): sys.exit('dar uma peça vale depois da entrada do Nome na Lâmina (`python3 etapa310.py entrada`)')
     if it.get('dono') != eu: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
     if it.get('tipo') not in _USO: sys.exit(f"{it['nome']} não se usa na luta: dá-se arma, armadura, escudo, foco ou amuleto (o resto vai por conversa, e o Mestre escreve)")
@@ -800,7 +806,7 @@ def orgulho(E, pid, it, r, x, ef, ref=None, partes=None):
     if at:
         n = min(n, _teto_at() - p['atributos'][at]); tot += n; primas += bool(prima); mudou = True; pecas[iid] = pecas.get(iid, []) + [[at, n]]; ef.append(['pessoa', pid, f'atributos.{at}', 'orgulho', n])
         c = _CATS[T.CATS[it['cat']]]; abre = f"A primeira {c} da sua vida" + (', e obra-prima' if prima else '') if prim else f"Obra-prima ({primas} de {N.ORGULHO_PRIMAS} que contam)"
-        txt = f"{abre}. " + (f"O melhor dado foi o {_DA_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + (' É a peça que o fez: vendida' if prim else ' Vendida') + (' em leilão' if it['cat'] > M.PECA_LOJA_ATE else ' na loja ou em leilão') + ', o ponto vai com ela; em uso, guardada ou dada, fica.'      # (do Épico para cima, a loja não compra)
+        txt = f"{abre}. " + (f"O melhor dado foi o {_DA_PARTE.get(q, q)}: " if q else '') + f"{at} +{n} (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + (' É a peça que o fez: vendida' if prim else ' Vendida') + (' em leilão' if it['cat'] > M.PECA_LOJA_ATE else ' na loja ou em leilão') + ', o ponto vai com ela; em uso, guardada ou dada, fica.'      # (do Épico para cima, a loja não compra)
     if mudou: ef.append(['pessoa', pid, 'marca.orgulho', 'poe', dict(pecas=pecas, cats=sorted(cats), primas=primas, total=tot)])
     return txt
 
@@ -864,7 +870,8 @@ def _linhas(E, eu, tudo=False):
             x = r.get(c)
             if isinstance(x, dict) and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {_nome(E, x['quem'])} {x['txt']}." + (f" {_mai(nm)} ficou lá." if c == 'caiu' and it.get('onde') == x['onde'] else '')))
         x = r.get('some')
-        if isinstance(x, dict) and r.get('bando') and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {nm} sumiu " + (f"de {_nome(E, x['de'])}, {estado.em(E, x['onde'])}" if x.get('de') else f"da prateleira {estado.de(E, x['onde'])}") + ('. Ninguém sabe quem levou.' if tudo or not _sabe(E, r) else f". Está com o bando {estado.de(E, r['bando'])}.")))
+        if not tudo and _sabe(E, r) == 'visto': out += [(r['visto'], f"Dia {r['visto']}: um salteador {estado.de(E, r['bando'])} levava {nm}.")] if hoje - r['visto'] <= N.COMPRA_RECENTE else []      # (viu com os olhos dele: não espera a notícia)
+        elif isinstance(x, dict) and r.get('bando') and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {nm} sumiu " + (f"de {_nome(E, x['de'])}, {estado.em(E, x['onde'])}" if x.get('de') else f"da prateleira {estado.de(E, x['onde'])}") + ('. Ninguém sabe quem levou.' if tudo or not _sabe(E, r) else f". Está com o bando {estado.de(E, r['bando'])}.")))
     return sorted(out, key=lambda y: -y[0])
 
 
