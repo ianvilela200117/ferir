@@ -10,6 +10,7 @@ ao lado, a loja de vila não tinha uma moeda, a cama da casa da mãe se pagava, 
   4. A FEIRA DA SEMANA (a gente do lugar gasta na loja dali até o caixa voltar a 30% do que devia ter)
   5. A CASA DE QUEM O CRIOU (cama e prato sem pagar) e 6. O JORNAL QUE NÃO TEM COM QUE PAGAR (cama e comida, ou a recusa antes do bloco)
   7. A PORTA BATE PARA TODOS (os pedidos de gente com nome, conforme a mão de quem é procurado)
+  (o 8, o bem pelo nome no mercado, não tem número: porta.por_nome)
 Mudar a porta é mudar esta página e rodar `provas_porta.py`.
 """
 
@@ -46,9 +47,9 @@ SINAL = {                   # o que a rua conta quando o relógio do inimigo and
 # ---------- 2. o quadro de perto ----------
 PERTO_BLOCOS = 6            # onde o personagem está, e nos lugares a até tantos blocos de estrada aberta (um dia), o quadro tem uma missão que ele alcança
 ALVO_BLOCOS = 2             # o mato dela fica a até tantos blocos do quadro
-ALCANCE = 0.70              # a caça só serve se ele, sozinho, com o corpo e as peças de agora, vence o menor bando dela em tantas vezes (MEDE lutas de verdade, no mesmo motor da luta)...
+ALCANCE = 0.70              # a caça só serve se ele, sozinho, descansado, com as peças de agora e SÓ ATACANDO (a ordem mais simples), vence o menor bando dela em tantas vezes (MEDE lutas de verdade)...
 MEDE = 200                  # (a medida para cedo quando não há esperança; a que chega ao fim é a que a tela diz, e com 200 lutas ela erra por 1 ou 2 em 100)
-MORRE = 0.15                # ... e se não morre em mais que tantas delas (vencer nove em dez e morrer na outra não é "ao alcance")
+MORRE = 0.10                # ... e se não morre em mais que tantas delas (vencer nove em dez e morrer na outra não é "ao alcance")
 ALCANCE_CONTA = 0.60        # a missão que outro pôs no quadro serve pela conta de sempre (conta.chance), a partir daqui
 CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a paga por cabeça, o porquê). Só bicho Comum e Incomum: nada de chefe, nada de gente
     'corça':    ((1, 2), 8, 'comem a horta de noite'), 'ratazana': ((3, 4), 5, 'roem o celeiro'), 'javali': ((1, 1), 14, 'revira a roça'),
