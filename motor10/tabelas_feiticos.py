@@ -61,7 +61,7 @@ NOVOS = {
     'sono':              (F('pacto', 1, 3), dict(tipo='poe', alc=6, poe='sono', dur=1), 'o alvo dorme e perde o turno, se ninguém bater nele antes'),
     'sanguessuga':       (F('pacto', 2, 4), dict(tipo='dano', alc=6, dado='2d6', rouba=1.0), 'fere e devolve a você tudo o que tirou'),
     'cão-de-sombra':     (F('pacto', 3, 6), dict(tipo='chamar', alc=0, pv=0.6, especie='lobo'), 'no turno seguinte, um cão feito de sombra luta por você; some se você cair, ou com a luz de um feitiço'),
-    'fome-da-cova':      (F('pacto', 4, 8), dict(tipo='area', alc=6, dado='2d6', rouba=0.5), 'no turno seguinte, a terra morde uma casa: fere todos nela, seus também, e devolve a você metade'),
+    'fome-da-cova':      (F('pacto', 4, 8), dict(tipo='area', alc=6, dado='1d12', rouba=0.5), 'no turno seguinte, a terra morde uma casa: fere todos nela, seus também, e devolve a você metade'),
     'fio-de-cabelo':     (F('pacto', 2, 4, True), dict(tipo='rito', alc=1), 'com uma coisa da pessoa na mão, diz onde ela está hoje; quem lança magia sente o puxão'),
     'sonho-emprestado':  (F('pacto', 2, 4, True), dict(tipo='rito', alc=1), 'entra no sono de alguém: amanhã ele acorda mais disposto ao que você pedir'),
     # ---------- OS TRUQUES DA CASA (grau 0, de todas) ----------
@@ -73,6 +73,9 @@ T1 = {k: v[0] for k, v in NOVOS.items()}
 T2 = {k: v[1] for k, v in NOVOS.items()}
 FAZ = {k: v[2] for k, v in NOVOS.items() if v[1]['tipo'] != 'rito'}      # a frase da mesa da luta (agora.FEITICO_FAZ)
 FAZ_CENA = {k: v[2] for k, v in NOVOS.items() if v[1]['tipo'] == 'rito'}      # a frase da mesa do mundo
+FAZ_RITO = {                  # os três ritos de antes, que não tinham frase nenhuma (a bruxa escolhia "ler" na última lição sem saber o que era)
+    'ler': 'um rito de 1 bloco: lê a maldição, o dom ou a peça de alguém', 'quebrar-maldição': 'um rito de 1 bloco: tenta quebrar a maldição de alguém', 'praga': 'um rito de 1 bloco: roga uma maldição em alguém que esteja junto; cobra dívida',
+}
 TRUQUES_NOVOS = ('limpar', 'achar', 'vigiar')
 
 # ---------- os números de luta ----------

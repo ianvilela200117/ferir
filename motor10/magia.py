@@ -669,7 +669,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         x = casa if casa is not None else (L.por_nome(S, alvo) or _inimigo(S, f, None, sp['alc']) or {}).get('x')
         if x is None or abs(x - f['x']) > sp['alc']: L.diz(S, f"  {f['nome']} lança {nm}, mas não alcança"); return
         L.diz(S, f"  {f['nome']} lança {nm} na casa {x}"); feitos = 0
-        for e in sorted([o for o in L.de_pe(S) if abs(o['x'] - x) <= sp.get('lado', 0) and o is not f and not (sp.get('poupa') and o['lado'] == f['lado']) and not (sp.get('so_maldito') and not (maldito(S, o) or sem_vida(o)))], key=lambda o: abs(o['x'] - x))[:TM.AREA_ALVOS]:   # a área fere amigo e inimigo
+        for e in sorted([o for o in L.de_pe(S) if abs(o['x'] - x) <= sp.get('lado', 0) and o is not f and not (sp.get('poupa') and o['lado'] == f['lado']) and not (sp.get('so_maldito') and not (maldito(S, o) or sem_vida(o)))], key=lambda o: abs(o['x'] - x))[:sp.get('alvos', TM.AREA_ALVOS)]:   # a área fere amigo e inimigo
             if f['estado'] != 'pe' or e['estado'] != 'pe': continue
             j = jogada(bon + _d4_lance(f, k) + mira(S, f, e, True), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, True); conta(S, k + '_lances')
             if e.get('licao'): df += __import__('desafeto').guarda(S, e, None, k)      # (a equipe, duelo) quem já apanhou do feitiço sabe se guardar dele
@@ -1564,7 +1564,7 @@ def ordem(S, f, acao, pal):
     antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else antes
     o = dict(acao=acao, antes=antes); fl = []
     pr = [x for x in pal if _sem_acento(x).startswith('preco=')]; pal = [x for x in pal if x not in pr]      # (fase 5b) o preço do grau 5: preco=nucleo|anos|mana
-    k = None; n = 0; eh = lambda x: 'cheio' if x in FLAGS_CHEIO else _sem_acento(x) if _sem_acento(x) in FLAGS else None      # (a equipe, MAGIA) "domínio" com acento também
+    k = None; n = 0; eh = lambda x: 'cheio' if T.chave_nome(x) in FLAGS_CHEIO else _sem_acento(x) if _sem_acento(x) in FLAGS else None      # (a equipe, MAGIA) "domínio" com acento também
     if acao == 'lancar': k, n = T.acha_feitico(pal, f.get('feiticos') or ())      # (a equipe, MAGIA) o nome do feitiço primeiro, inteiro: "cura em roda" não se corta no "em"
     cab, pal = pal[:n], pal[n:]
     alguem = lambda: any(' '.join(['em'] + T.chave_nome(x['nome']).split()) == T.chave_nome(' '.join(pal[-len(x['nome'].split()) - 1:])) for x in S['L'])      # (a equipe, MAGIA) o "elemental de lama" não perde o fim do nome

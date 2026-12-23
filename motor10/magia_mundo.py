@@ -43,8 +43,9 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py compra BEM N de=QUEM [preco=P]     compra de pessoa a pessoa o que alguém leva (o veneno de lâmina, que a loja não negocia: é crime)
   python3 magia_mundo.py santuario NIVEL|nada "como foi"    o Mestre registra o santuário do lugar (0 a 4)
   python3 magia_mundo.py improviso COISA TAMANHO [PARA] "o que ele faz" [em=ID] [contra=ID]     a magia de improviso: mostra a chance, sem dado; `improviso rola` rola; sozinho, diz o que ele mexe (improviso.py)
-FEITICO: o nome vale com espaço ou hífen, com ou sem acento. Os de cena (magia_cena.py): destrancar ver-através fogo-manso porta-da-torre casa-benta palavra-verdadeira olho-de-gavião língua-de-bicho
-         fio-de-cabelo sonho-emprestado, e os truques limpar achar vigiar. Quem ensina cada um dos novos neste mundo: `python3 leva_magia.py ver`. O catálogo: tabelas.py (FEITICOS) e tabelas_feiticos.py
+FEITICO: de todos: luz acender benzedura conservar remendar aquietar · arcano: seta prender escudo lança-de-fogo bola-de-fogo raio · fé: cura bênção amparo castigo guarda quebrar-maldição
+         · verde: raízes espinho névoa afugentar seiva chamar · pacto: mau-olhado medo sangria ler nó praga
+         A SEGUNDA LEVA (o nome vale com espaço ou hífen, com ou sem acento): os de luta e os de cena estão em tabelas_feiticos.py, e a ordem de cada um de cena no magia_cena.py; quem ensina cada um: leva_magia.py ver
 """
 import math, secrets, sys
 import tabelas as T
@@ -927,6 +928,8 @@ def main(a=None):
         estado.em_cena(E, q)                                # quem não é o personagem aparece como volta à cena agora (o descanso em casa, com a Mana); este comando só olha: nada é gravado
         print(diz(E, q) or f"{E['gente'][q]['nome']} não tem magia nenhuma (nem tradição, nem feitiço)."); return
     if pos[0] in ('estudar', 'lancar', 'licao') and len(pos) > 1: pos = T.feitico_dito(pos, 1, E['gente'][pid].get('feiticos') or () if pos[0] == 'lancar' else ())      # (a equipe, MAGIA) "lança de fogo", "lanca-de-fogo", "cura em roda"
+    if pos[0] in ('estudar', 'lancar') and len(pos) > 1 and pos[1] not in T.FEITICOS:      # (a equipe, MAGIA) o nome errado diz o parecido
+        dito = ' '.join(x for x in pos[1:] if x not in ('santuario', 'ermo')); sabe = ', '.join(_nf(f) for f in E['gente'][pid].get('feiticos') or []); sys.exit(f'feitiço desconhecido: "{dito}"{T.quis_dizer(dito)}' + (f". {E['gente'][pid]['nome']} sabe: {sabe or 'nenhum feitiço'}" if pos[0] == 'lancar' else '. Quem ensina aqui, e o quê: a MESA, em "A magia daqui"'))
     if pos[0] == 'estudar':
         if len(pos) < 2: falta('diga o feitiço e a fonte', 'estudar seta com=anselmo')
         fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)

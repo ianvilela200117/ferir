@@ -39,7 +39,7 @@ def licao(E, pid, f):
 
 FEITO = ' (feito: já sabe)'
 LICAO_DIZ = {'truque': 'um truque da casa', 'feitico': 'um feitiço da sua tradição'}
-def faz(f): import agora; return TF.FAZ_CENA.get(f) or TF.FAZ_TRUQUE.get(f) or agora.FEITICO_FAZ.get(f, '')
+def faz(f): import agora; return TF.FAZ_CENA.get(f) or TF.FAZ_TRUQUE.get(f) or TF.FAZ_RITO.get(f) or agora.FEITICO_FAZ.get(f, '')
 
 
 def pergunta(E, pid):
