@@ -225,6 +225,7 @@ def opcoes(S, f):
         if o['pode'] and o['ordem']:                        # (a junção da etapa) a única também: a ordem dela sai exata do unica_luta.agora, e confere-se aqui como as outras
             q = recusa(S, f, o['ordem'])
             if q: o.update(pode=False, porque=q)
+    if f.get('evolui'): __import__('evolui').nas_ordens(S, f, out)      # (a equipe, evolui) a técnica com jeito sai com o nome inteiro
     return out
 
 

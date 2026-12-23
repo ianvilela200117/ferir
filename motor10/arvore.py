@@ -117,6 +117,7 @@ def recusa(p, k):
             if degrau_na_arvore(p, arv) < 2: return f"o cruzamento {n['nome']} pede o degrau II em {A.ARVORES[arv]['nome']}"
         if disponivel(p) < custo(k): return f"faltam pontos livres: o cruzamento custa {custo(k)}, há {disponivel(p)}"
     hs = [e[1] for e in n['ef'] if e[0] == 'hab']
+    hs = [h for h in hs if h not in __import__('evolui').so_caminho(p)]      # (a equipe, evolui) o nó da técnica que já virou trança é só caminho: ela não volta, e não pede vaga
     hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
     novas = [h for h in hs if h not in hb]
     if novas and habs_ocupam(p) + len(novas) > vagas(p):
@@ -137,6 +138,7 @@ def efeitos_poe(E, pid, k):
     for e in n['ef']:
         if e[0] != 'hab': continue
         g = grau_do(k, e[1])
+        if e[1] in __import__('evolui').so_caminho(p): continue      # (a equipe, evolui) o nó da que virou trança é só caminho
         if e[1] not in hb: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=g)])
         else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=max(g, int(hb[e[1]].get('grau', 0))))])
     return ef
@@ -254,6 +256,9 @@ def _quem(E, args):
     import estado
     q = next((a.split('=', 1)[1] for a in args if a.startswith('quem=')), None) or estado.eu(E)
     return q, E['gente'].get(q)
+
+
+for _f in ('recusa', '_ef_diz', 'ver_arvore'): globals()[_f] = __import__('evolui').na_arvore(_f, globals()[_f])      # (a equipe, evolui) o nó da técnica que virou trança diz que é só caminho
 
 
 if __name__ == '__main__':

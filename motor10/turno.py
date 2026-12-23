@@ -204,9 +204,11 @@ def responde(E, codigos):
     if len({n for n, _ in pares}) != len(pares): sys.exit('a mesma pergunta foi respondida duas vezes. Nada foi marcado.')
     for n, letra in pares:
         q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **({'cria': q['cria']} if q.get('cria') else {})))
+    for r in t['respondidas'][-len(pares):]: r.update({'evolui': dict(abertas[r['n']]['evolui'])} if abertas[r['n']].get('evolui') else {})      # (a equipe, evolui) a pergunta da técnica leva à resposta a marca do que cumprir
     t['perguntas'] = [q for q in t['perguntas'] if q['n'] not in {n for n, _ in pares}]
     if any(abertas[n].get('cria') in ('berco', 'build') for n, _ in pares): import cria; cria.respondeu(E)      # (a etapa do Dia 310) dito o berço, a pergunta da build mostra as três dele; dita a build, a resposta guarda o nome dela
     out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]]
+    out += __import__('evolui').manda(E)                    # (a equipe, evolui) a escolha da técnica se cumpre com um comando
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
 
@@ -216,8 +218,9 @@ def livre(E, n, texto):
     if not texto.strip(): sys.exit('diga o que o jogador respondeu, entre aspas')
     if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + ')')
     q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip(), **({'cria': q['cria']} if q.get('cria') else {})))
+    if q.get('evolui'): t['respondidas'][-1]['evolui'] = dict(q['evolui'])      # (a equipe, evolui) a resposta nas palavras dele também leva a marca
     t['perguntas'] = [x for x in t['perguntas'] if x['n'] != n]
-    return f"{n} (livre): {q['texto']} → {texto.strip()}" + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
+    return f"{n} (livre): {q['texto']} → {texto.strip()}" + ''.join('\n' + x for x in __import__('evolui').manda(E)) + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
 
 
 def corrige(E, n, texto, opcoes):
@@ -316,6 +319,7 @@ def fecha(E, resumo, parado=False, git=False):
     if sem_vivo and any(q.get('cria') for q in t['perguntas'] + t['respondidas']):      # (a revisão da etapa do Dia 310) OS CÓDIGOS NUM TURNO, O NOME NO OUTRO: enquanto ninguém nasceu, as
         import cria; cria.volta_ao_caderno(E)                                         # respostas da criação não somem com o turno: as perguntas voltam às abertas, na frente, de 1 a 5, guardando a letra dada
     if sem_vivo: t['perguntas'] = [q for q in t['perguntas'] if not q.get('licao')]      # (a última lição é de quem nasceu: se ele morreu, a pergunta morre com ele)
+    __import__('evolui').no_fecho(E)                        # (a equipe, evolui) a técnica que chegou ao Adepto por outro caminho (a árvore, a classe, o Mestre) abre a pergunta dela; a que já não vale sai
     if estado.luta_aberta(E): R.append(estado.luta_diz(E))
     if len(t['perguntas']) < 2: R.append(('não há pergunta aberta' if not t['perguntas'] else 'há uma pergunta aberta só') + ': o turno fecha com pelo menos duas (`turno.py pergunta`)')
     if estado.agora(E) == (t['aberto']['dia'] - 1) * M.BLOCOS_DIA + t['aberto']['bloco'] and not parado: R.append('o relógio não andou neste turno. Todo ato custa tempo; se foi só conversa, feche com `parado`')

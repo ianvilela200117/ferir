@@ -324,6 +324,7 @@ def ficha(p):
     hb = _habs(p)                                           # (a parte 2, fase 2) as habilidades e os graus (a luta usa os ganchos do habilidade.py só se alguém as traz)
     if hb and (p.get('classe') or p.get('classe2')): hb = _habs_acesas(p, hb)      # (fase 4) a classe apagada: as assinaturas dela dormem
     if hb: F['hab'] = hb
+    if hb: __import__('evolui').ficha(F, p, hb)             # (a equipe, evolui) o jeito das técnicas dele
     dons.ficha(F, p)                                        # (a parte 2, fase 3) os dons, a jura, os vícios, os dons de feito (F['dons']; quem não tem nada disso: a ficha de antes)
     if p.get('classe') or p.get('classe2'):                 # (a parte 2, fase 4) as passivas e as próprias da classe que a luta lê, e o voto (F['classe']; quem não tem classe: a ficha de antes)
         import classe
