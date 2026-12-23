@@ -32,7 +32,7 @@ O feitiço cuja linha diz que o tempo não o atrapalha segue assim, com céu e s
 NN.3 **De quantos em quantos.** De cada 100 blocos do ano: 63 limpos, 15 de chuva, 9 de lama, 7 de vento, 4 de neblina, 2 de calor. O dia tem um tempo só (de cada 100 dias do inverno, 28 são de
 chuva, 20 de vento, 21 de neblina e 31 limpos; o verão tem 22 de calor). São três terras (a da capital e a de cada cidade), cada uma com o seu céu: em mais da metade dos blocos, o céu de
 duas delas não é o mesmo. O nome da cidade puxa: na terra de uma cidade "da Névoa", o dia de
-neblina pesa uma vez e meia no sorteio.
+neblina pesa uma vez e meia no sorteio. O ermo tem o céu do povoado de onde se sai para ele; a estrada entre duas terras tem, até o meio, o de onde se saiu, e do meio em diante o de para onde se vai.
 
 NN.4 **Onde vale.** Na luta a céu aberto: a praça, a estrada, o ermo, a caçada. Não há céu na masmorra nem na gruta. **A luta debaixo de teto (a taverna, a casa, o templo) leva
 `"teto": true` no cenário:** é o Mestre quem diz. Na caçada e na estrada vale o céu do bloco em que o bicho apareceu, como o escuro: a tela do encontro o diz, e a primeira linha da MESA também, se

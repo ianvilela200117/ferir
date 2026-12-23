@@ -330,6 +330,7 @@ def acampa(E, pid, n, manto=()):
     for i in range(n):
         import magia_cena; grupo = [pid] + com; enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i), vezes=magia_cena.noite(E, grupo))      # (a segunda leva) a casa benta: metade dos encontros, e morto não entra
         if enc and magia_cena.noite(E, grupo, enc): enc = None
+        if enc: enc = dict(enc, parado=True)                # (a equipe, céu) ele dormia: não andou neste bloco, e o céu da luta é o de onde a cama está (ceu.terra)
         ato.passa(E, pid, 1, 'dormir', dorme='chao', texto=f"{_p(E, pid)['nome']} dorme {estado.em(E, v['estrada'])}", com=com, para=False, uso='estrada')
         if enc:
             v.update(fase='encontro', encontro=dict(enc, viu='eles')); _marca(E, pid, v, f"{_diz_enc(E, enc)} no acampamento")
