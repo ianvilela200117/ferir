@@ -301,6 +301,12 @@ def difere(a, b):
     return longe(m(x, 'tira'), m(y, 'tira')) or longe(m(x, 'leva') + m(x, 'seus'), m(y, 'leva') + m(y, 'seus')) or any(abs(m(x, k) - m(y, k)) >= TL.PESA[2] for k in ('abre', 'acaba', 'sai'))
 
 
+def _perde(a, b):
+    """pelo que a tela diz, `a` não ganha de `b` em nada? (a ordem que perde em tudo não é escolha, e não toma um dos três primeiros lugares, que são os que o Mestre oferece)"""
+    x, y = a['conta'], b['conta']; v = lambda c, u, *ks: round(sum(c[k] for k in ks) / max(1, c['n']) / u); pv = lambda c, *ks: v(c, TL.ARREDONDA, *ks); dez = lambda c, k: v(c, 0.1, k)
+    return pv(x, 'tira') <= pv(y, 'tira') and pv(x, 'leva', 'seus') >= pv(y, 'leva', 'seus') and dez(x, 'cai') >= dez(y, 'cai') and all(dez(x, k) <= dez(y, k) for k in ('abre', 'acaba', 'sai'))
+
+
 def distintas(ops):
     """quantas ordens desta lista pesam diferente de todas as que vieram antes"""
     fica = []
@@ -333,7 +339,7 @@ def sempre(S, f):
     tras = -L.frente(f); rt = _hb().retirada(S, f) if S.get('hab') else T.RETIRADA; falta = rt - perto
     if not L._nao_anda(S, f) and not f['chao'] and S['lugar'].get('sem_saida') != f['lado'] and L._livre(S, f, f['x'] + tras, False):
         mortos = S.get('masmorra') and all(L.tem(e, 'sem vida') for e in ini)
-        out.append(_op('recuar', '', 'recuar', (f'os mortos param a {TL.PORTA} casas da porta; ' if mortos else '') + (f"a {rt} casas deles, {'perde o duelo' if _no_duelo(S) else 'sai da luta'} ({'falta' if falta == 1 else 'faltam'} {falta})" if falta > 0 else 'já está longe o bastante para ' + ('perder o duelo' if _no_duelo(S) else 'sair da luta')), so_leva=True, saida=True))
+        out.append(_op('recuar', '', 'recuar', (f'os mortos param a {TL.PORTA} casas da porta; ' if mortos else '') + (f"a {rt} casas deles, {'perde o duelo' if _no_duelo(S) else 'sai da luta'} ({'falta' if falta == 1 else 'faltam'} {falta})" if falta > 0 else f"{'perde o duelo' if _no_duelo(S) else 'sai da luta'} nesta rodada, se não vierem atrás"), so_leva=True, saida=True))
     out += _fugas(S, f)
     perto_ = [a for a in L.de_pe(S, f['lado']) if a is not f and L.dist(a, f) <= 1]; ferida = min((a for a in perto_ if a['pv'] < a['pvmax'] * TL.FERIDO and f.get('guarda') != a['nome']), key=lambda a: a['pv'] / a['pvmax'], default=None)
     if ferida: out.append(_op('guardar', '', f"guardar {ferida['nome']}", f"o golpe que ia em {ferida['nome']} vai em {f['nome']}, um por rodada"))
@@ -546,14 +552,23 @@ def _corta(t, n):
 
 
 def _curto(o, n):
-    """o que a ordem faz, para a linha de n letras: a única cujo texto não cabe tem a frase curta dela (TL.CURTO), que diz o efeito e não a cena"""
-    t = str(o.get('faz') or ''); return (TL.CURTO.get(str(o.get('k')) + ' si' * str(o.get('ordem')).endswith(' si')) or TL.CURTO.get(o.get('k')) or t) if o.get('unica') and len(t) > n else t
+    """o que a ordem faz, para a linha de n letras: a única cujo texto não cabe tem a frase curta dela (TL.CURTO), que diz o efeito e não a cena. A de quem tem veio, sempre: tirados do texto os números de todo mundo,
+    sobrava "Some no Mato: no ermo,"; os números do veio vêm atrás, se couberem"""
+    t = str(o.get('faz') or ''); v = o.get('veio'); c = o.get('unica') and (TL.CURTO.get(f"{o.get('k')} si" if str(o.get('ordem')).endswith(' si') else '') or TL.CURTO.get(o.get('k')))
+    if not c or not v and len(t) <= n: return t
+    return f'{c} · {v}' if v and len(c) + len(v) + 3 <= n else c
+
+
+def _preco(t, n):
+    """o preço, curto no celular e inteiro na tabela inteira (que o cortava também). O maior da única FUNDA é ficar exposto depois, escrito no fim: esse não se corta"""
+    m = re.search(r', e, acabado o turno, fica exposto \((\+\d+% no dano)', t); m = m if len(t) > 64 else None
+    return t if n > TL.TEXTO[0][0] else f'{_corta(t[:m.start()], 40)}, e depois fica exposto ({m.group(1)})' if m else _corta(t, 64)
 
 
 def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
-    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(_curto(o, n), n) if n > 0 else ''; preco = _corta(o['preco'], 64) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(_curto(o, n), n) if n > 0 else ''; preco = _preco(o['preco'], n) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 
@@ -579,7 +594,7 @@ def no_aperto(f, ops):
 
 
 def arruma(S, f, ops):
-    """(as saídas, as outras), cada lista já na ordem da tela. As três que mais rendem primeiro, e que pesem diferente entre si; depois as outras, da melhor para a pior; recuar e fugir no fim. No aperto, as saídas
+    """(as saídas, as outras), cada lista já na ordem da tela. As três que mais rendem primeiro, e que sejam escolha (pesam diferente entre si, e nenhuma perde em tudo para outra); depois as outras, da melhor para a pior; recuar e fugir no fim. No aperto, as saídas
     vêm antes de tudo, a mais segura primeiro: fugir, recuar, o aliado que cobre, render-se, e o que devolve vida ou a poupa (que não se conhece pelo nome: é a ordem que o ensaio mostrou que a devolve, ou que faz
     ele levar menos sem ferir)"""
     ap = no_aperto(f, ops); vivas = [o for o in ops if o['pode'] and o['ordem'] and (ap or not o.get('so_aperto'))]; n = max((o['conta']['n'] for o in vivas if o.get('conta')), default=0); nota = lambda o: ((o.get('conta') or {}).get('n', 0) < n, -o.get('nota', -9)); base = next((o['conta'] for o in vivas if o['k'] == 'atacar' and o.get('conta')), None); saidas = []
@@ -588,7 +603,7 @@ def arruma(S, f, ops):
         saidas = sorted((o for o in vivas if o.get('saida') or salva(o.get('conta'))), key=lambda o: -_vive(o, cai))
     resto = sorted((o for o in vivas if not any(o is x for x in saidas) and not o.get('saida')), key=nota); fim = [o for o in vivas if o.get('saida') and not saidas]; tres = []
     for o in resto:
-        if len(tres) < TL.MINIMO and o.get('conta') and all(difere(o, x) for x in tres): tres.append(o)
+        if len(tres) < TL.MINIMO and o.get('conta') and all(difere(o, x) and not _perde(o, x) for x in tres): tres.append(o)
     return saidas, tres + [o for o in resto if not any(o is x for x in tres)] + fim
 
 
