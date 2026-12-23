@@ -19,6 +19,7 @@ MARCA = 'veio_unica'                                         # em marca: {'v': o
 
 # ================================================================ OS NÚMEROS ================================================================
 def _base(o, g, lado): return U.numeros_luta(o, g) if lado == 'luta' else ((o.get('numeros') or {}).get(U.GRAUS[g])) or {}
+def _lado(o, lado): return 'luta' if U.da_luta(o) and not o.get('luta_numeros') else lado      # a que é toda da luta tem um lado só (as cinco que também se fazem fora têm os dois, e cada um é um)
 def _num(v): return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
@@ -122,8 +123,7 @@ _FEITOS = {}
 def numeros(o, g, v, lado='numeros', extra=False):
     """os números da habilidade o, no degrau g (0 a 2), no veio v. lado: 'numeros' (fora da luta) ou 'luta'. extra: a vez a mais do LARGO. Onde o veio não serve, os de sempre.
     É cópia, guardada: quem a recebe a lê (e quem muda copia, como já fazia com a tabela)"""
-    if U.da_luta(o): lado = 'luta'
-    k = (o['chave'], g, v, lado, bool(extra and v == 'largo')); n = _FEITOS.get(k)
+    lado = _lado(o, lado); k = (o['chave'], g, v, lado, bool(extra and v == 'largo')); n = _FEITOS.get(k)
     if n is None: n = _FEITOS[k] = (_base(o, g, lado) if not serve(o, g, v, lado) else _fundo(o, g, lado) if v == 'fundo' else _leve(o, g, lado) if v == 'leve' else _largo(o, g, lado, extra))
     return n
 
@@ -133,8 +133,7 @@ _SERVE = {}
 def serve(o, g, v, lado):
     """o veio v muda alguma coisa nesta habilidade, neste degrau e neste lado? Onde não muda, ela é a de todo mundo (sem preço nenhum), e a tela diz"""
     if v not in V.VEIOS or o.get('quando') == 'passiva': return False
-    if U.da_luta(o): lado = 'luta'
-    k = (o['chave'], g, v, lado)
+    lado = _lado(o, lado); k = (o['chave'], g, v, lado)
     if k not in _SERVE: _SERVE[k] = _serve(o, g, v, lado)
     return _SERVE[k]
 
@@ -194,3 +193,39 @@ def a_unica(p, E=None):
 def dele(p, E=None):
     """(a chave, o veio) da única desta pessoa, ou (None, None) para quem não tem veio"""
     v = do_corpo(p); return (a_unica(p, E), v) if v else (None, None)
+
+
+# ================================================================ FORA DA LUTA ================================================================
+def nas_dele(p, E, out):
+    """(o unica.de) as habilidades de quem tem a marca: a que leva o veio sai com os números dele (os de fora e os da luta). O LARGO, já com o preço da vez que vem agora, onde a conta não é por pessoa"""
+    k, v = dele(p, E)
+    return out if not v else [(o, g, numeros(o, g, v, 'numeros', v == 'largo' and _a_mais(E, p, o, g)), numeros(o, g, v, 'luta')) if o['chave'] == k else (o, g, n, nl) for o, g, n, nl in out]
+
+
+def _a_mais(E, p, o, g, alvo=None, quantos=1):
+    """no LARGO: o uso que vem agora (ou estes tantos de uma vez) passa dos do degrau, nesta janela? É a vez a mais"""
+    import unica
+    n = _base(o, g, 'numeros'); por = n.get('por')
+    if E is None or not serve(o, g, 'largo', 'numeros') or _lado(o, 'numeros') == 'luta' or (por in unica.PEDE_ALVO and alvo is None): return False
+    m = unica._marcas(p).get(unica._chave(o['chave'], por, alvo)); foi = 0
+    if m: pid = next((q for q, z in E['gente'].items() if z is p), None) if por in ('saida', 'viagem') else None; foi = m[1] if unica._mesma(por, m[0], unica.janela(E, pid, por)) else 0
+    return foi + quantos > n['usos']
+
+
+def neste_uso(E, pid, x, ctx):
+    """(o unica._numeros_de) x = (a habilidade, o degrau, os números, os da luta) no uso que se vai pagar: o LARGO por pessoa e o de várias de uma vez só aqui sabem se é a vez a mais"""
+    p = E['gente'][pid]; k, v = dele(p, E); o, g = x[0], x[1]
+    if v != 'largo' or o['chave'] != k: return x
+    return (o, g, numeros(o, g, v, 'numeros', _a_mais(E, p, o, g, ctx.get('alvo'), ctx.get('quantos', 1))), x[3])
+
+
+def guarda(p, k, g, E=None):
+    """o degrau que a obra, a saída e a marca guardam quando ele diz a única: com o veio dele dentro (g + 10 × o veio), para o número valer até o fim da obra, ainda que ele troque de veio"""
+    import unica
+    q, v = dele(p, E); return g + V.GUARDA * V.COD[v] if v in ('fundo', 'leve') and q and unica._base(q) == unica._base(k) and serve(U.hab(q), g, v, 'numeros') else g
+
+
+def lido(k, g):
+    """(o unica_oficio._num) os números do degrau guardado com o veio"""
+    import unica
+    o = U.HABS.get(unica._base(k)); v = next((a for a, c in V.COD.items() if c == g // V.GUARDA), None); return numeros(o, min(2, g % V.GUARDA), v, 'numeros') if o and v else {}

@@ -87,6 +87,7 @@ def de(p, E=None):
         for k in tuple(P) + tuple(ps):
             o = U.hab(k)
             if o and not any(o is x[0] for x in out): out.append((o, g, _grau(o, 'numeros', g), U.numeros_luta(o, g)))
+    if out and (p.get('marca') or {}).get('veio_unica'): import veio; return veio.nas_dele(p, E, out)      # (a equipe, veio) a única dele com os números do veio
     return out
 
 
@@ -254,6 +255,7 @@ def _numeros_de(E, pid, chave, ctx):
     if not x:
         o = U.hab(_base(chave)); dorme = any(isinstance(p.get(c), dict) and p[c].get('apagada') and _base(chave) in [_base(k) for k in sum(TC.do_registro(p[c], _semente(E)), ())] for c in ('classe', 'classe2'))
         return f'{o["nome"]} dorme: a classe de {p["nome"]} está apagada' if dorme else f'{p["nome"]} não tem {o["nome"]}: ela só vem com a classe'
+    if (p.get('marca') or {}).get('veio_unica'): import veio; x = veio.neste_uso(E, pid, x, ctx)      # (a equipe, veio) no LARGO, a vez a mais (com esta pessoa, tantas de uma vez) custa em dobro
     return x[0], x[1], x[3] if ctx.get('onde') == 'luta' else x[2]
 
 

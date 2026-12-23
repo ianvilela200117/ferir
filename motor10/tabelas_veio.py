@@ -24,7 +24,7 @@ CANSA_FUNDO = 1             # fora da luta, a FUNDA cansa isto a mais
 USO_LARGO = 1               # o LARGO: tantos usos a mais na janela
 PRECO_LARGO = 2             # e a vez a mais custa em dobro
 CANSA_LARGO = 1             # e isto de cansaço
-ERROS_GRAU = 10             # o degrau guardado numa obra, numa saída, numa peça: o degrau + 10 no FUNDO, + 30 no LEVE (o LARGO não muda o efeito): quem lê é o unica_oficio._num
+GUARDA = 10                 # o degrau guardado numa obra, numa saída, numa peça: o degrau + 10 no FUNDO, + 30 no LEVE (o LARGO não muda o efeito): quem o lê é o unica_oficio._num
 COD = {'fundo': 1, 'largo': 2, 'leve': 3}
 
 # ---------- O QUE É PREÇO ----------
