@@ -206,7 +206,8 @@ def responde(E, codigos):
         q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **({'cria': q['cria']} if q.get('cria') else {})))
     t['perguntas'] = [q for q in t['perguntas'] if q['n'] not in {n for n, _ in pares}]
     if any(abertas[n].get('cria') in ('berco', 'build') for n, _ in pares): import cria; cria.respondeu(E)      # (a etapa do Dia 310) dito o berço, a pergunta da build mostra as três dele; dita a build, a resposta guarda o nome dela
-    out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]]
+    import leva_magia; licoes = leva_magia.respondeu(E, pares, abertas)      # (a equipe, MAGIA) a letra da última lição já a aplica: não fica para o Mestre cumprir
+    out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]] + licoes
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
 
@@ -217,7 +218,8 @@ def livre(E, n, texto):
     if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + ')')
     q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip(), **({'cria': q['cria']} if q.get('cria') else {})))
     t['perguntas'] = [x for x in t['perguntas'] if x['n'] != n]
-    return f"{n} (livre): {q['texto']} → {texto.strip()}" + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
+    import leva_magia; licoes = leva_magia.respondeu(E, [(n, None)], abertas, texto)      # (a equipe, MAGIA) o nome do feitiço, em vez da letra
+    return f"{n} (livre): {q['texto']} → {texto.strip()}" + ''.join('\n' + x for x in licoes) + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
 
 
 def corrige(E, n, texto, opcoes):

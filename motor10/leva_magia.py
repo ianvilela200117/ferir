@@ -29,12 +29,15 @@ def licao_falta(E, pid):
 def licao(E, pid, f):
     p = E['gente'][pid]; F = licao_falta(E, pid); q = next((k for k, L in F.items() if f in L), None)
     if not F: sys.exit(f"{p['nome']} não tem lição a escolher. Nada mudou.")
-    if not q: sys.exit('escolha um de: ' + ' · '.join(', '.join(L) for L in F.values()) + '. Nada mudou.')
-    m = {k: v for k, v in p['marca']['licao'].items() if k != q and v}
+    if not q: sys.exit('escolha um de: ' + ' · '.join(', '.join(_nf(x) for x in L) for L in F.values()) + '. Nada mudou.')
+    m = {k: v for k, v in p['marca']['licao'].items() if k != q and v}; t = E['turno']
+    for x in [x for x in t.get('perguntas') or [] if x.get('licao') == q]:      # a escolha dita pelo comando fecha a pergunta dela
+        c = next((c for c, y in (x.get('chaves') or {}).items() if y == f), 'livre'); t['perguntas'].remove(x); t['respondidas'].append(dict(n=x.get('n'), texto=x['texto'], cod=c, opcao=x['opcoes'].get(c, _nf(f)) + FEITO))
     estado.aplica(E, 'estudar', [['pessoa', pid, 'feitico', 'aprende', f], ['pessoa', pid, 'marca.licao', 'poe', m or None]], onde=p['lugar'], quem=[pid], texto=f"a última lição de casa: {p['nome']} sabe {_nf(f)}")
     return f"A última lição de casa: {p['nome']} sabe {_nf(f)} ({faz(f)})." + (' Falta escolher ' + ' e '.join(LICAO_DIZ[k] for k in m) + '.' if m else '')
 
 
+FEITO = ' (feito: já sabe)'
 LICAO_DIZ = {'truque': 'um truque da casa', 'feitico': 'um feitiço da sua tradição'}
 def faz(f): import agora; return TF.FAZ_CENA.get(f) or TF.FAZ_TRUQUE.get(f) or agora.FEITICO_FAZ.get(f, '')
 
@@ -45,12 +48,25 @@ def pergunta(E, pid):
     T_ = {'truque': 'A última lição de casa: que truque você aprendeu? (1 de Mana, todo dia, sem foco nem mão)', 'feitico': 'E que feitiço de grau 1 a sua tradição lhe ensinou por último?'}
     for k, L in licao_falta(E, pid).items():
         turno.pergunta(E, T_[k], [f"{'abcdefghijklmnop'[i]}={_nf(f)}: {faz(f)} ({T.FEITICOS[f]['mana']} de Mana)" for i, f in enumerate(L)])
-        E['turno']['perguntas'][-1]['licao'] = k
+        E['turno']['perguntas'][-1].update(licao=k, chaves={'abcdefghijklmnop'[i]: f for i, f in enumerate(L)})      # (a equipe, MAGIA) a letra guarda o feitiço: a resposta já o aplica (respondeu)
+
+
+def respondeu(E, pares, abertas, dito=None):
+    """(turno.responde e turno.livre) a resposta à última lição se aplica na hora, com o mesmo comando que a marca: nada rola, o relógio não anda, e não sobra o que cumprir. `dito`: o que o jogador
+    escreveu em vez da letra (o nome do feitiço serve). Devolve as linhas do que ele passou a saber"""
+    out = []; t = E['turno']
+    for n, letra in pares:
+        q = abertas[n]; C = q.get('chaves') or {}; frase = f"-{T.chave_nome(str(dito))}-" if dito else ''
+        f = C.get(letra) or next((x for x in sorted(C.values(), key=len, reverse=True) if frase and f'-{T.chave_nome(x)}-' in frase), None)      # "quero o de vigiar", "fio aceso", "BREU": o nome em qualquer lugar da frase
+        if not q.get('licao') or not f: continue
+        out.append(licao(E, estado.eu(E), f)); r = next(r for r in reversed(t['respondidas']) if r.get('n') == n); r['opcao'] += FEITO
+    return out
 
 
 def voce(E, pid):
     """a linha do "Você": o que ele ainda escolhe (o Mestre faz dela a primeira pergunta do jogo, com as letras)"""
-    F = licao_falta(E, pid)
+    F = licao_falta(E, pid); ab = [str(q['n']) for q in E['turno'].get('perguntas') or [] if q.get('licao') in F and q.get('chaves')]
+    if F and len(ab) == len(F): return [f"A ÚLTIMA LIÇÃO de casa está por escolher: {'as perguntas' if len(ab) > 1 else 'a pergunta'} {' e '.join(ab)} (a letra já a aplica; vale também o nome do feitiço)."]      # (a equipe, MAGIA) a lista inteira está na pergunta
     return ['A ÚLTIMA LIÇÃO de casa, à sua escolha (`magia_mundo.py licao FEITIÇO`): ' + ' · e '.join(f"{LICAO_DIZ[k]}: {', '.join(_nf(f) for f in L)}" for k, L in F.items()) + '.'] if F else []
 
 
