@@ -315,7 +315,7 @@ def chega(E, pid, com=None):
             if faixa[0] <= c <= faixa[1]: achados.append((c, k))
             if len(achados) >= X.ESCOLHE: break
     if not achados: return None
-    c, k = r.choice(achados); q = E['gente'][k]; n = _prata_justa(E, pid, k); tec = tecnica_de(E, pid, k); arma = _arma_na_mao(E, pid); ate = hoje + X.RESPOSTA + X.ESPERA; seg = 0 if forte else m.get('seguidas', 0)
+    c, k = r.choice(achados); c = chance(E, pid, k, True, n=X.ENSAIOS_DITOS); q = E['gente'][k]; n = _prata_justa(E, pid, k); tec = tecnica_de(E, pid, k); arma = _arma_na_mao(E, pid); ate = hoje + X.RESPOSTA + X.ESPERA; seg = 0 if forte else m.get('seguidas', 0)
     base = dict(m, prox=hoje + (X.CADA if _nome_corre(E, pid) else X.DESCANSO), quem=((m.get('quem') or []) + [k])[-X.NAO_REPETE:], seguidas=seg)
     ab = dict(com=k, de='ele', lugar=lid, ate=ate); prata = dict(t='prata', n=n) if n else dict(t='nada')
     op = {'a': f"aceito, {'por ' + str(n) + ' de prata de cada lado' if n else 'só pela fama'}"}; ef = {'a': [_marca(pid, dict(ab, aposta=prata))]}
@@ -325,8 +325,9 @@ def chega(E, pid, com=None):
     nao = 'c' if 'b' in op else 'b'; op[nao] = 'recuso' + (' (custa 1 de fama: foi diante de todos)' if (p.get('fama') or 0) >= 1 else ''); ef[nao] = ([['pessoa', pid, 'fama', 'soma', X.FAMA_RECUSA]] if (p.get('fama') or 0) >= 1 else []) + gente.lembra(E, k, pid, 'recusou o duelo diante de todos', X.OPINIAO['recusou']) + volta(hoje + 1)
     mais = [_poe(pid, base)] + volta(ate + 1) + ([['pessoa', k, 'lugar', 'poe', lid]] if q['lugar'] != lid else []) + ([['pessoa', k, 'marca.plano', 'poe', dict(o_que='desafio', ate=ate + 1)]] if q.get('rival') else [])
     w = _arma_na_mao(E, k); traz = f"traz {w['nome']}" if w else 'luta de feitiço'
+    ferido = bool(p.get('feridas')) or (p.get('pv') or 0) < 0.9 * estado.pv_max(p); como = f" com os dois inteiros, e {diz_chance(chance(E, pid, k, n=X.ENSAIOS_DITOS))} como você está hoje" if ferido else ''      # (a junção) a conta do convite é a dos dois descansados: quem está ferido lê também a de hoje
     return caixa.nova(E, k, f"um duelo a primeiro sangue {estado.em(E, lid)}, diante de todos: acaba na metade do PV, e ninguém morre", hoje + X.RESPOSTA, op, ef, nao, mais=mais,
-                      motivo=f"nível {q['nivel']}, {traz}; {diz_mao(E, k)}; a sua chance, medida: {diz_chance(c)}" + ('; veio porque você venceu os três últimos' if forte else ''))
+                      motivo=f"nível {q['nivel']}, {traz}; {diz_mao(E, k)}; a sua chance, medida: {diz_chance(c)}{como}" + ('; veio porque você venceu os três últimos' if forte else ''))
 
 
 def _vai_para_casa(E):
