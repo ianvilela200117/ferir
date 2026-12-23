@@ -651,7 +651,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **A entrada no save** segue uma só: `python3 etapa310.py entrada` chama as frentes que precisam dela (`etapa310.FRENTES`), cada uma com o seu marco.
 
 ### A leitura da luta (REGRAS 3.18 a 3.20)
-- **Por quê:** o jogador: "só há o ataque básico"; em 56% das paradas uma escolha só pesava diferente. **O que entrou:** `leitura.py` e `tabelas_leitura.py`: o que eles vão fazer, a conta em cada ordem, o que sempre pode, a hora em que o outro se abre, a ordem `fugir` com a chance dita antes, o morto que não larga a porta, a tela que cabe em 2.500 bytes. **Mexidos, uma linha por gancho:** `luta.py` (sete), `ato.py` (duas), `magia.py` e `povos.py` (uma em cada). **A luta é a mesma, dado por dado, com e sem a leitura (LE1).** Prova velha mudada de propósito: a BN3 (quem é comandado sempre vê ordens). **Banco:** `provas_leitura.py`, LE1 a LE15.
+- **Por quê:** o jogador: "só há o ataque básico"; em 56% das paradas uma escolha só pesava diferente. **O que entrou:** `leitura.py` e `tabelas_leitura.py`: o que eles vão fazer, a conta em cada ordem, o que sempre pode, a hora em que o outro se abre, a ordem `fugir` com a chance dita antes, o morto que não larga a porta, a tela que cabe em 2.500 bytes. **Mexidos, uma linha por gancho:** `luta.py` (sete), `ato.py` (duas), `magia.py` e `povos.py` (uma em cada). **A luta é a mesma, dado por dado, com e sem a leitura (LE1).** Prova velha mudada de propósito: a BN3 (quem é comandado sempre vê ordens). **Banco:** `provas_leitura.py`, LE1 a LE16.
 
 ### As técnicas dos ofícios, o gesto da arma e a Hora Certa (REGRAS 42)
 - As técnicas novas (o jogador: "só há o ataque básico"): 19, dos ofícios, das tradições, da adaga, do arco, da besta, do escudo e das mãos nuas, com quem as ensine no mundo; nove Artes pequenas subiram; dez builds nascem com uma técnica a mais.
@@ -691,7 +691,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 
 ### O duelo, o inimigo que volta e a missão da classe (REGRAS 46)
 - **O duelo e o inimigo que volta** (a equipe): `ato.py duelo` (a primeiro sangue: acaba na metade do PV, ninguém morre, com aposta em prata, peça ou técnica); quem escapa de uma luta ganha nome, cicatriz, medo e lição, e espera na estrada (`desafeto.py`).
-- **A missão da classe em três elos** (a equipe): o mestre, o rival e a escolha que custa, que são os feitos que a Firmada e a Plena já pediam (`caminho.py`). O banco: `provas_duelo.py`, DU1 a DU15.
+- **A missão da classe em três elos** (a equipe): o mestre, o rival e a escolha que custa, que são os feitos que a Firmada e a Plena já pediam (`caminho.py`). O banco: `provas_duelo.py`, DU1 a DU16.
 
 ### A sombra (REGRAS 47)
 - **A sombra (`sombra.py`):** o grupo espera na boca da escada até a ordem; escondido, dá para abrir, procurar, desarmar, pegar e contornar, cada gesto com a chance dita antes; a recusa não conta mais quantos há no escuro.
