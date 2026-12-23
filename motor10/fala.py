@@ -471,6 +471,7 @@ if __name__ == '__main__':
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     j = op.get('jeito', 'firme'); cam = op.get('caminho'); am = 'ameaca' in pos; sc = 'conta' in pos[1:]; pos = [x for x in pos if x != 'ameaca'] if pos else pos
     if sc: pos = [pos[0]] + [x for x in pos[1:] if x != 'conta']
+    pos = __import__('sombra').palavras('fala', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'regateia' and len(pos) > 1:               # (a equipe, a estrada) o bem pelo nome, com espaço, como no `mercado.py comprar` (porta.por_nome): `regateia couro Incomum` caía no uso inteiro
         q = __import__('porta').por_nome(['preco'] + pos[1:]); pos = [pos[0], q[1]] if len(q) == 3 else pos
     pos = __import__('ensino').le(E, pid, pos, op)          # (a equipe, MAGIA) ensina=FEITIÇO: o tamanho do pedido e as palavras saem do feitiço

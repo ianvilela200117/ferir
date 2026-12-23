@@ -397,6 +397,7 @@ if __name__ == '__main__':
     import estado
     a = sys.argv[1:]
     if not a or a[0] not in ('ver', 'pontos', 'poe', 'cruzamentos'): print(__doc__); sys.exit()
+    a = __import__('sombra').palavras('arvore', [x for x in a if not x.startswith('quem=')], {}) + [x for x in a if x.startswith('quem=')]      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid, p = _quem(E, a[1:]); resto = [x for x in a[1:] if not x.startswith('quem=')]
     if a[0] == 'ver':
         if resto:

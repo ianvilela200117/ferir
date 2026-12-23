@@ -356,6 +356,7 @@ def main(a=None):
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     unica_oficio.ato_abre(E, pid); num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
     if pos[0] == 'beber' and pos[1] not in E['itens']['itens']: import bancada; pos = bancada.a_beber(E, pid, pos)      # (a bancada inteira) a poção que se bebe, como se fala, entre as que ele leva
+    pos = __import__('sombra').palavras('alquimia', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return
     if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2], unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))); return
     if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op), fogo=op.get('fogo'))['texto']

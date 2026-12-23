@@ -2066,7 +2066,7 @@ def ordem(E, pid, script, pos, op):
     k, uso = ORDENS[script][U.sem_acento(pos[0])]; x = _tem(E, pid, k)
     if not x: _nada(unica.pode(E, pid, k) or f'{_nome(k)}: não é dele')
     if 'ITEM' in uso.split('[')[0] + uso[:4] and len(pos) < 2 and '=' not in uso.split(' ')[0] or uso.startswith('OBRA') and len(pos) < 2 and k == 'fogo_do_vizinho': _nada(f"{_nome(k)}: `python3 {script}.py {pos[0]} {uso}`")
-    kw = {U.sem_acento(a).lower(): b for a, b in op.items() if a != 'quem'}; kw.setdefault('alvo', pos[1] if len(pos) > 1 else None)
+    kw = {U.sem_acento(a).lower(): b for a, b in op.items() if a != 'quem'}; f = unica.feita(k, 'fora'); so = __import__('sombra'); so.das_unicas(script, pos[0], f, pos[1 if 'alvo' not in so._le(f) else 2:], 'resto', kw, f'{pos[0]} {uso}'.strip()); kw.setdefault('alvo', pos[1] if len(pos) > 1 else None)
     if k == 'brasa_na_cinza': kw['como'] = U.sem_acento(pos[0])
     return unica.feita(k, 'fora')(E, pid, x[0]['chave'], x[2], palavra=U.sem_acento(pos[0]), resto=pos[2:], **kw)
 

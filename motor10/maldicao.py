@@ -419,7 +419,7 @@ def main(a=None):
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     cmds = ('ver', 'mestre', 'rito', 'devolver', 'perdoa', 'cumpre', 'poe', 'peca', 'lugar')
     if not pos or pos[0] not in cmds: print(__doc__); return
-    falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 maldicao.py {exemplo}`')
+    falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 maldicao.py {exemplo}`'); pos = __import__('sombra').palavras('maldicao', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pos, op = estado.eu_dito(E, pos, op); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] in ('ver', 'mestre'):

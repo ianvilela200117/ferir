@@ -830,18 +830,43 @@ def palavras(script, pos, op):
     """(o gancho do masmorra.main) a palavra que o comando não conhece RECUSA com a frase: antes, `ir SALA escondda` andava às claras, `sair blocos=9` saía, e ninguém dizia nada. Devolve as
     palavras, com as fixas na grafia certa (`escondida` vale por `escondido`)"""
     import tabelas_unicas as U
-    v = TS.PALAVRAS[script].get(pos[0] if pos else None)
+    import tabelas_palavras; c = pos[0] if pos else None; v = (TS.PALAVRAS.get(script) or {}).get(c) or tabelas_palavras.PALAVRAS.get(script, {}).get(c)      # (as dos outros scripts, no tabelas_palavras.py)
     if v is None: return pos
     livres, fixas, ops, uso = v; out = [pos[0]]; n = 0
     def nao(x): sys.exit(f'não entendi "{x}": `{script}.py {uso}`. Nada mudou.')
     for x in (y for y in pos[1:] if y.strip()):
-        s = U.sem_acento(x); f = next((y for y in fixas if s == y or (y == 'escondido' and s.startswith('escondid'))), None)
-        if f: out.append(f)
+        s = U.sem_acento(x); f = next((y for y in fixas if s == y or (y == 'escondido' and s.startswith('escondid')) or (y == '#' and s.isdigit())), None)
+        if f: out.append(x if f == '#' else f)
         elif n < livres: n += 1; out.append(x)
         else: nao(x)
     for k, x in op.items():
         if k not in ops and k not in ('quem', 'por'): nao(f'{k}={x}')
     return out
+
+
+_LE = {}
+
+
+def _le(f):
+    """as palavras que a função conhece: os nomes dos parâmetros dela e o que ela pede pelo nome (`x.get('dias')`), também nas de dentro"""
+    import inspect
+    c = getattr(inspect.unwrap(f), '__code__', f) if callable(f) else f
+    if c not in _LE: _LE[c] = set(c.co_varnames[:c.co_argcount + c.co_kwonlyargcount]) | {y for y in c.co_consts if isinstance(y, str)}.union(*[_le(y) for y in c.co_consts if hasattr(y, 'co_consts')])
+    return _LE[c]
+
+
+def das_unicas(script, ordem, f, resto, onde, op, uso=None):
+    """(unica_gente.comando, unica_oficio.ordem) o que sobra na ordem de uma única: a palavra a mais, se a função não lê o `onde` (as soltas), e a opção que nenhuma única conhece"""
+    import unica, unica_gente, unica_oficio
+    if onde not in _le(f): sobrou(script, resto, uso or ordem)
+    if not op: return
+    if 'todas' not in _LE: _LE['todas'] = set().union(*[_le(g) for m in (unica, unica_gente, unica_oficio) for g in list(vars(m).values()) + list(unica.FEITAS.values()) if hasattr(g, '__code__')])
+    sobrou(script, [f'{k}={v}' for k, v in op.items() if k not in _LE['todas'] and k not in ('quem', 'por')], uso or ordem)
+
+
+def sobrou(script, resto, uso):
+    """(quem lê as palavras a seu modo: a peça da forja, a da mesa de runas) o que ficou sem dono recusa com a mesma frase"""
+    if resto: sys.exit(f'não entendi "{" ".join(map(str, resto))}": `{script}.py {uso}`. Nada mudou.')
 
 
 def que_luz(E, pid):

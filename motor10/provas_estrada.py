@@ -18,6 +18,7 @@ ET12 PERDER A ESTRADA: quem larga a luta (ou a perde vivo) volta a pé, pelos bl
 ET13 ONDE SE ENTREGA: o bicho e a matéria, no lugar de quem pediu; de longe, a recusa diz onde e por onde ir, nada se paga, e a mesa o diz ao lado do **pronta**.
 ET14 A CASA NÃO VIAJA: quem o criou, levado na viagem, não dá cama e prato de graça na vila dos outros.
 ET15 O PREÇO DO REGATEIO: quem passa por pouco leva 3 pontos por 5 (o mercador segura 2), dito antes do dado e depois, com e sem mercador de nome; a loja cobra e paga essa conta, e nenhuma pergunta de preço se abre.
+ET16 O QUE SOBRA: a palavra e a opção que o comando não conhece recusam com uma frase, em todos os comandos da tabela (tabelas_palavras.py), sem mudar o save (`viagem.py volta volta`, `jeitto=manso`, `gti` no fecha passavam calados).
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -284,7 +285,47 @@ def et15():
     return _fim('ET15 O PREÇO DO REGATEIO', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15)
+def et16():
+    import provas_unicas as PU, shlex, sombra, tabelas_palavras as TW
+    from provas_acertos import _Mesa
+    R = {}; mau = []; n = 0
+    for script, cs in TW.PALAVRAS.items():                   # a tabela: o que cabe passa como veio, o que sobra não
+        for c, (livres, fixas, ops, uso) in cs.items():
+            n += 1; cabe = [c] + ['a'] * min(livres, 4) + ['7' if f == '#' else f for f in fixas]; op = {k: '1' for k in ops}
+            def torce(ps, o):
+                try: return sombra.palavras(script, ps, o)
+                except SystemExit as e: return str(e)
+            if torce(cabe, op) != cabe or 'não entendi' not in torce(cabe, dict(op, jeitto='1')) or livres < TW.TEXTO and 'não entendi' not in torce(cabe + ['sobra9'], op) or 'Nada mudou' not in torce(cabe, dict(jeitto='1')): mau.append(f'{script} {c}')
+    R[f'{n} comandos: o que cabe passa, o que sobra não' + (f': {mau[:5]}' if mau else '')] = not mau
+    era = os.environ.get('MOTOR10_MUNDO')
+    with PU.rascunho() as raiz:
+        d = os.path.join(raiz, 'mesa'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d
+        try:
+            E, pid = mundo(); it = next(i for i, x in E['itens']['itens'].items() if x.get('dono') == pid); m = _Mesa(d, E); mau = []
+            T_ = ['viagem.py volta volta', 'viagem.py acampa 1 2', 'ato.py esperar 1 1', 'ato.py dormir 1 chaoo', 'ato.py trabalhar 1 blocos=2', 'caca.py volta ja', 'caca.py sair blocos=1 alvvo=lobo', 'mercado.py ver tudo', 'mercado.py comprar comida 1 desconto=9', f'mercado.py vender {it} 3', 'oficio.py jornal 1 2', 'oficio.py forjar arma espada Comum afiada boa',
+                  'magia_mundo.py prece forte', 'magia_mundo.py jornal 1 2', 'alquimia.py jornal 1 2', 'encanto.py jornal 1 2', 'encanto.py pede amuleto Comum firmeza boa', 'maldicao.py ver eu ela', f'maldicao.py devolver {it} ja', 'fala.py regateia comida jeitto=manso conta', 'arvore.py pontos todos', 'classe.py ver minha', 'dons.py ver todos', 'habilidade.py mao direita', 'evolui.py treina 2',
+                  'manha.py treinar 1 2', 'missoes.py toma m1 prata=9', 'nivel.py ver tudo', 'porta.py larga ja', 'fio.py investigar tudo', 'contrato.py ver todos', 'cura.py costura eu ja', 'manha.py casaco dias=1 larrga=1', 'turno.py fecha "o dia" gti', 'turno.py fecha o dia passou git', 'bancada.py larga o1 o2', 'tempero.py ver todos']
+            for c in T_:
+                rc, t, mudou = m.da(shlex.split(c))
+                if rc == 0 or mudou or not ('não entendi' in t or 'entre aspas' in t): mau.append(f"`{c}`: {(t.strip().splitlines() or [''])[-1][:90]}")
+            R[f'{len(T_)} ordens com sobra, na linha de comando: uma frase, e o save como estava' + (': ' + '; '.join(mau) if mau else '')] = not mau
+            import unica, unica_oficio as UO; unica._dominios(); mau = []
+            for s, ds in UO.ORDENS.items():                  # as ordens das únicas do ofício e do ermo: a palavra a mais, na que não lê nenhuma
+                for w, (k, uso) in ds.items():
+                    f = unica.feita(k, 'fora')
+                    try: sombra.das_unicas(s, w, f, ['sobra9'], 'resto', {}); passou = True
+                    except SystemExit: passou = False
+                    if passou != ('resto' in sombra._le(f)): mau.append(f'{s} {w}')
+            R['as ordens das únicas também' + (f': {mau}' if mau else '')] = not mau
+            bons = ['ato.py esperar 1', 'mercado.py ver', 'fala.py regateia comida passos=1 conta', 'nivel.py ver', 'ato.py treinar 1 espada', 'dons.py mestre todos', 'mercado.py comprar comida 1']; ruim = [c for c in bons if 'não entendi' in m.da(shlex.split(c))[1]]
+            R['e as ordens certas seguem' + (f': {ruim}' if ruim else '')] = not ruim
+        finally:
+            if era is None: os.environ.pop('MOTOR10_MUNDO', None)
+            else: os.environ['MOTOR10_MUNDO'] = era
+    return _fim('ET16 O QUE SOBRA', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16)
 
 
 def main(N=60, so=None):

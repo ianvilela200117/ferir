@@ -2016,6 +2016,7 @@ def main(a=None):
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     cmds = ('ver', 'pede', 'forjar', 'continua', 'larga', 'consertar', 'ajustar', 'jornal', 'preparo', 'oficina', 'efeito', 'receita', 'fecha', 'batiza', 'entrega') + tuple(__import__('unica_oficio').ORDENS_OFICIO)
     if not pos or pos[0] not in cmds: print(__doc__); return
+    pos = __import__('sombra').palavras('oficio', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1):       # uma frase por erro, em vez do uso inteiro
         sys.exit("diga quantos blocos de jornal, em número inteiro (1 ou mais): `python3 oficio.py jornal 2`" + (f' (veio "{pos[1]}")' if len(pos) > 1 else '') + '. Um bloco são 4 horas.')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -2027,7 +2028,7 @@ def main(a=None):
         if tipo in SEM_FAMILIA: fam = None; resto = pos[i + 1:]
         else: fam = pos[i + 1] if len(pos) > i + 1 else None; resto = pos[i + 2:]
         if tipo in FORJA and not resto: sys.exit('falta a categoria da peça. Veja o uso: python3 oficio.py')
-        resto = resto or [0]
+        resto = resto or [0]; __import__('sombra').sobrou('oficio', resto[2:], f'{pos[0]} PEÇA CATEGORIA [EFEITO]')
         return molde(tipo, resto[0], resto[1] if len(resto) > 1 else None, familia=fam if tipo == 'arma' else None, material=fam if tipo == 'armadura' else None,
                      cobre=op['cobre'].split(',') if op.get('cobre') else None, forma=fam if tipo == 'foco' else None, talhe=talhe_de(tipo), oficio=fam if tipo == 'ferramenta' else None)
     def talhe_de(tipo):

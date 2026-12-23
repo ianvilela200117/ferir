@@ -425,4 +425,5 @@ if __name__ == '__main__':
     elif a[0] == 'nota':
         if len(a) != 2 or not a[1].strip(): sys.exit('diga a nota, entre aspas: `turno.py nota "o que só o Mestre sabe"`')
         E['turno']['notas'].append(a[1]); estado.grava(E); print('nota guardada (só o Mestre vê).')
+    elif any(x not in ('parado', 'git') for x in a[2:]): sys.exit('o que houve vem entre aspas, e depois só `git` ou `parado`: `turno.py fecha "o que houve" git` (veio "' + ' '.join(x for x in a[2:] if x not in ('parado', 'git')) + '"). Nada mudou.')      # (o que sobra) `fecha o que houve git` guardava só "o"; `gti` fechava sem enviar
     else: print(fecha(E, a[1] if len(a) > 1 else '', parado='parado' in a[2:], git='git' in a[2:]))

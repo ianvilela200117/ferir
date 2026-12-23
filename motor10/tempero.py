@@ -131,10 +131,11 @@ def main(a=None):
     if not pos or pos[0] not in ('ver', 'faz', 'segue'): print(__doc__); return
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
-    if pos[0] == 'ver': print(ver(E, pid)); return
+    if pos[0] == 'ver': __import__('sombra').palavras('tempero', pos, op); print(ver(E, pid)); return
     if pos[0] == 'segue':
         m = a_meio(E['gente'][pid]) or sys.exit('nenhum feitiço próprio a meio: `tempero.py ver` diz o que dá para fazer'); pos = ['faz'] + [m[k] for k in ('base', 'ganho', 'perda', 'nome')]
     pos = T.feitico_dito(pos, 1, E['gente'][pid].get('feiticos') or ())      # (a equipe, MAGIA) "lança de fogo", em três palavras
+    pos = __import__('sombra').palavras('tempero', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if len(pos) < 5: sys.exit('`tempero.py faz FEITIÇO GANHO PERDA "o nome"`')
     out = faz(E, pid, *pos[1:5], blocos=op.get('blocos'), larga=op.get('larga') == 'sim'); estado.grava(E); print(out); print(ato.ultima_linha(E, pid))
 

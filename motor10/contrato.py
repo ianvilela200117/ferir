@@ -364,6 +364,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x and ' ' not in x.split('=', 1)[0]); pos = [x for x in a if not ('=' in x and ' ' not in x.split('=', 1)[0])]
     if not pos or pos[0] not in ('ver', 'contrata', 'favor'): print(__doc__); return
+    pos = __import__('sombra').palavras('contrato', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); eu = op.get('quem') or estado.eu(E)
     if eu not in E['gente']: sys.exit(estado.falta_pessoa(eu))
     if pos[0] == 'ver': print('\n'.join(ver(E, eu))); return

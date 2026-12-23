@@ -913,6 +913,7 @@ if __name__ == '__main__':
         sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
+    pos = __import__('sombra').palavras('dons', pos, op) if pos else sys.exit(__doc__)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit(estado.falta_pessoa(None))
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver' and __import__('nome_lamina').diz_boato(E, sempre=True): print('O QUE SE CONTA: ' + __import__('nome_lamina').diz_boato(E, sempre=True))      # (a equipe, nome) o boato deste mês

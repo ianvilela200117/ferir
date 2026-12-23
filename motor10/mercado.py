@@ -795,6 +795,7 @@ def main(a=None):
     if not a: print(__doc__); return
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if not pos or pos[0] not in ('ver', 'preco', 'comprar', 'vender', 'funda', 'magia', 'masmorra', 'rara'): print(__doc__); return
+    pos = __import__('sombra').palavras('mercado', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] not in ('ver', 'magia', 'masmorra', 'rara') and len(pos) < 2:                    # uma frase por erro, em vez do uso inteiro
         sys.exit(dict(preco='diga de que bem quer o preço: `python3 mercado.py preco comida 10`', funda='diga quanta gente tem o lugar, em número inteiro (1 ou mais): `python3 mercado.py funda 400 "como foi"`')
                  .get(pos[0], f'diga o que {pos[0]}: um bem e quantas unidades (`python3 mercado.py {pos[0]} comida 3`) ou o id de uma peça (`python3 mercado.py {pos[0]} i0007`)'))
@@ -810,6 +811,7 @@ def main(a=None):
         out = funda_rara(E, E['gente'][pid]['lugar'], como=pos[1] if len(pos) > 1 else ''); estado.grava(E); print(out); return
     if pos[0] == 'preco': print(diz_preco(E, pid, pos[1], pos[2] if len(pos) > 2 else 1)); return
     e_item = pos[1] in E['itens']['itens']
+    if e_item: __import__('sombra').sobrou('mercado', [x for x in pos[2:] if x not in ('1', 'quebra')], f'{pos[0]} {pos[1]} (a peça é uma só)')
     if pos[0] == 'vender' and pos[1:] == ['tudo']: out = vender_cesta(E, pid)['texto']
     elif pos[0] == 'comprar' and e_item: out = comprar_peca(E, pid, pos[1])['texto']
     elif pos[0] == 'vender' and e_item: out = vender_peca(E, pid, pos[1], quebra='quebra' in pos[2:])['texto']

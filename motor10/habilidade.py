@@ -2092,6 +2092,7 @@ if __name__ == '__main__':
         print(ver(a[1] if len(a) > 1 else None)); sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
+    pos = __import__('sombra').palavras('habilidade', pos, op) if pos else sys.exit(__doc__)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'mao': print(mao(E, pid)); sys.exit()

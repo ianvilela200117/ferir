@@ -1082,6 +1082,7 @@ def main(a=None):
     cmds = ('ver', 'sair', 'atacar', 'luta', 'sangue', 'deixar', 'fugir', 'segue', 'volta', 'larga', 'coletar', 'conta', 'povoa', 'contrata')
     import unica_oficio as UO; un_ord = bool(pos) and UO.U.sem_acento(pos[0]) in UO.ORDENS['caca']      # (a parte 10) as ordens das únicas do ermo
     if not pos or pos[0] not in cmds and not un_ord: print(__doc__); return
+    if pos[0] in cmds: pos = __import__('sombra').palavras('caca', pos, op)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     if pos[0] == 'coletar' and len(pos) < 2: sys.exit(f"diga o que tirar, com a categoria: `python3 caca.py coletar madeira:0 blocos=2` (coleta-se: {', '.join(n + ':0' for n in K.COLETA)}; 0 é Comum, 1 Incomum, 2 Rara). `caca.py ver` diz o que cada ermo dá.")
     if pos[0] == 'povoa' and len(pos) < 3: sys.exit(f"diga o lugar e o habitat: `python3 caca.py povoa ERMO HABITAT [perigo=1] [vizinho=LUGAR]` (os habitats: {', '.join(K.HABITATS)})")
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)

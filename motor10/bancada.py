@@ -831,7 +831,7 @@ if __name__ == '__main__':
     if a[:1] == ['entrada']: E_ = estado.carrega(); t_ = entrada(E_); estado.grava(E_); print(t_)
     elif a[:1] in (['agora'], ['larga']):
         import ato
-        E_ = estado.carrega(); q_ = next((x[5:] for x in a if x.startswith('quem=')), None) or estado.eu(E_); pos_ = [x for x in a[1:] if '=' not in x]
+        E_ = estado.carrega(); q_ = next((x[5:] for x in a if x.startswith('quem=')), None) or estado.eu(E_); pos_ = __import__('sombra').palavras('bancada', [x for x in a if '=' not in x], {})[1:]      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
         if q_ not in E_['gente']: sys.exit(estado.falta_pessoa(q_))
         if a[0] == 'agora': print(agora_ver(E_, q_))
         else: ato._vivo(E_, q_); t_ = larga(E_, q_, pos_[0] if pos_ else None); estado.grava(E_); print(t_)

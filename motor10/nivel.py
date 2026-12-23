@@ -459,7 +459,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     import estado, ato
-    op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = [x for x in a if not x.startswith('quem=')]
+    op = dict(x.split('=', 1) for x in a if x.startswith('quem=')); pos = __import__('sombra').palavras('nivel', [x for x in a if not x.startswith('quem=')], op) if a[0][:5] != 'quem=' else sys.exit(__doc__)      # (o que sobra) a palavra e a opção que o comando não conhece recusam aqui: tabelas_palavras.py
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'ver':
