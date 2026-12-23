@@ -62,12 +62,12 @@ def tira_do_lugar(S, f, k, n, arte=False):
 
 
 def diz_boca(S):
-    """a linha da boca no quadro da luta: quem segura, e as palavras que soltam"""
+    """a linha da boca no quadro da luta: quem segura, e as palavras que soltam (também quando quem comanda já saiu da luta ou caiu: os outros seguem segurando até a ordem dele)"""
     import luta
     eu = next((f for f in luta.de_pe(S, 'A') if f.get('controla')), None)
-    if not S.get('boca') or S.get('fim') or not eu: return []
-    outros = _seguram(S); minha = (S['ordens'].get(eu['nome']) or {}).get('acao') == 'segurar'; x = []
-    if outros: x.append(f"{', '.join(outros)} segura{'m' if len(outros) > 1 else ''} o lugar até a sua ordem (`grupo: atacar` solta; `grupo: segurar` prende de novo, e não mexe em você)")
+    if not S.get('boca') or S.get('fim'): return []
+    outros = _seguram(S); minha = bool(eu) and (S['ordens'].get(eu['nome']) or {}).get('acao') == 'segurar'; x = []
+    if outros: x.append(f"{', '.join(outros)} segura{'m' if len(outros) > 1 else ''} o lugar até a sua ordem (`grupo: atacar` solta; `grupo: segurar` prende de novo{', e não mexe em você' if eu else ''})")
     if minha: x.append(f"{eu['nome']} segura e bate em quem chega (`{eu['nome']}: atacar` sai da boca)")
     return ['NA BOCA: ' + '; '.join(x) + '.'] if x else []
 

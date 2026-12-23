@@ -135,6 +135,7 @@ def so1(n):
         S2 = copy.deepcopy(S); luta.ordem(S2, 'Maro: atacar'); a = dict(S2['ordens']['Maro']); luta.ordem(S2, 'grupo: segurar'); R['`grupo: segurar` não mexe na ordem do jogador'] = S2['ordens']['Maro'] == a and a['acao'] == 'atacar' and S2['ordens']['grupo'] == 'segurar'
         R['a ordem dele não solta os outros'] = all(luta._ordem_de(S2, f) == 'segurar' for f in luta.de_pe(S2, 'A') if not f.get('controla'))
         luta.ordem(S2, 'grupo: atacar'); R['`grupo: atacar` solta todos'] = all(luta._ordem_de(S2, f) == 'atacar' for f in luta.de_pe(S2, 'A') if not f.get('controla')) and not sombra._seguram(S2)
+        S2 = copy.deepcopy(S); next(f for f in S2['L'] if f['nome'] == 'Maro')['estado'] = 'saiu'; q = sombra.diz_boca(S2); R['quem comanda saiu da luta: a tela ainda diz quem segura e como solta'] = len(q) == 1 and '`grupo: atacar`' in q[0] and 'Maro' not in q[0] and 'em você' not in q[0]
         E = cena(); quieto(MS.atacar, E, 'eu'); S = aberta(E); R['sem a passagem, ninguém segura e nada muda'] = 'boca' not in S and 'grupo' not in S['ordens'] and 'NA BOCA' not in luta.situacao(S)
         # ninguém sai da boca sem ordem: as paradas todas, sem uma palavra do jogador (e o controle: soltos, saem)
         def roda(solta):                                    # (conferido a cada passo da luta, e não só nas paradas)
