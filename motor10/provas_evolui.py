@@ -320,13 +320,14 @@ def ev8():
             S, f, e = cena(k); w = luta.arma_de(S, f); fo, mn = HB._arte_custo(S, f, k, w); pg = (mn == h['mana'] and not fo) if h['porte'] == 'grande' else fo == h['folego'] + (w['folego'] if h['alvo'] != 'si' else 0)
             R[f'{a}+{b}' + (f': não acontece {mal}' if mal else '') + (f': a frase cala {cala}' if cala else '') + (f': a frase promete {sobra}' if sobra else '') + ('' if pg else ': o preço')] = not mal and not cala and not sobra and pg
             z = (0,) * 6; forma, posta = (EV._pai(x) for x in EV._papeis(a, b)); gf, gp = forma['g'], posta['g']; bom = [max(x) for x in zip(gf.get('acerto', z), gp.get('acerto', z))]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
-            if EV._reparte(forma): bom = [q + math.ceil((x - q) / 2) for q, x in zip(gf.get('acerto', z), bom)]      # (nela, o acerto a mais da outra vale a metade)
+            if EV._reparte(forma) or forma['porte'] == 'pequena' and gf.get('ponta'): bom = [q + math.ceil((x - q) / 2) for q, x in zip(gf.get('acerto', z), bom)]      # (nela, o acerto a mais da outra vale a metade)
             R[f'{a}+{b}: o dano no teto'] = max(g.get('dano', (1,))) <= max(V.TRANCA_DANO, *(max(EV._pai(x)['g'].get('dano', (1,))) for x in (a, b) if EV._muitos(EV._pai(x))), 0)
-            piso = [min(x, y) if h['porte'] == 'grande' else min(y, 0) for x, y in zip(gf.get('acerto', z), bom)]; perto = lambda n, m: all(v[n] == v[m] for v in g.values())
-            R[f'{a}+{b}: o acerto vai até o melhor das duas'] = all(p <= x <= m for p, x, m in zip(piso, g['acerto'], bom)); R[f'{a}+{b}: cada grau muda um número'] = not any(perto(n, n - 1) and g['acerto'][n - 1] > piso[n - 1] for n in range(1, 6))
+            piso = [min(x, y) if h['porte'] == 'grande' or gf.get('ponta') or gf.get('alvos') else min(y, 0) for x, y in zip(gf.get('acerto', z), bom)]; perto = lambda n, m: all(v[n] == v[m] for v in g.values())
+            R[f'{a}+{b}: o acerto vai até o melhor das duas'] = all(p <= x <= m for p, x, m in zip(piso, g['acerto'], bom)); R[f'{a}+{b}: cada grau muda um número'] = not any(perto(n, n - 1) and (n > V.TRANCA_GRAU or g['acerto'][n - 1] > piso[n - 1]) for n in range(1, 6))
             R[f'{a}+{b}: o acerto e o dano não caem quando o grau sobe'] = all(v[n] >= v[n - 1] or (c == 'acerto' and v[n] in (piso[n], bom[n])) for c, v in g.items() if c in ('acerto', 'dano') for n in range(1, 6))
-            if h['alvo'] != 'um': continue
-            teto = V.TETO['miuda' if 0 < h.get('mana', 0) <= V.MIUDA else h['porte']]; dela = [c for c in V.CARREGA if c in g and c not in gf]; meia = .5 * (V.AREA_FOGO if EV._reparte(forma) else 1)
+            if h['alvo'] == 'linha': continue
+            teto = [EV._forca({c: v[n] for c, v in gf.items()}, h['porte']) + V.TETO_AREA[h['porte']] for n in range(6)] if h['alvo'] in V.AREA else V.TETO['miuda' if 0 < h.get('mana', 0) <= V.MIUDA else h['porte']]
+            dela = [c for c in V.CARREGA if c in g and c not in gf]; meia = .5 * (V.AREA_FOGO if EV._reparte(forma) else 1)
             R[f'{a}+{b}: o que a outra põe fica ao menos pela metade'] = all(vale(g[c][n]) >= meia * vale(gp[c][n]) - .11 for c in dela for n in range(6))
             R[f'{a}+{b}: as duas somadas cabem na faixa do porte'] = all(EV._forca({c: v[n] for c, v in g.items()}, h['porte']) <= teto[n] + 1e-9 or (g['acerto'][n] == piso[n] and g.get('dano', z)[n] <= .82) for n in range(6))      # (ou já encolheu tudo o que podia: a EV15 mede)
     R[f'são {len(ps)} pares'] = len(ps) >= 30; return _fim('EV8 A TRANÇA FAZ O QUE DIZ', R)
@@ -374,10 +375,10 @@ def _trancado(nivel=5, nome='o Golpe da Prova', tecs=('corte_brasa', 'corte_fund
 
 @contextlib.contextmanager
 def _linhas(**muda):
-    """umas linhas de HABILIDADES mudadas por um instante (o par que as armas de hoje não deixam juntar)"""
-    velho = {k: dict(H.HABILIDADES[k]) for k in muda}
-    try: [H.HABILIDADES[k].update(v) for k, v in muda.items()]; yield
-    finally: [H.HABILIDADES[k].update(v) for k, v in velho.items()]
+    """umas linhas da tabela mudadas por um instante (o par que as técnicas de hoje não deixam juntar)"""
+    velho = [(d, dict(d)) for k in muda for d in (H.HABILIDADES[k], H.ARTES.get(k)) if d is not None]
+    try: [d[k].update(v) for k, v in muda.items() for d in (H.HABILIDADES, H.ARTES) if k in d]; yield
+    finally: [(d, d.clear(), d.update(v)) for d, v in velho]
 
 
 def ev10():
@@ -385,6 +386,9 @@ def ev10():
     R['sem arma que sirva às duas'] = 'não há arma' in q('corte_brasa', 'gancho'); R['a mesma'] = 'mesma' in q('gancho', 'gancho'); 
     with _linhas(gancho=dict(armas=None), empurrao=dict(armas=None)): R['a que puxa e a que empurra'] = 'uma puxa e a outra empurra' in (q('gancho', 'empurrao') or '')
     R['o pé parado e o que anda'] = 'pé parado' in q('tiro_firme', 'tiro_andando')
+    with _linhas(tiro_certo=dict(mana=V.MIUDA)): R['a corrida do tiro num gesto barato'] = 'gesto tão curto' in (q('tiro_certo', 'tiro_andando') or '')
+    with _linhas(corte_brasa=dict(armas=('punho',)), passo_fantasma=dict(armas=('punho', 'espada'), escudo=True)): R['o escudo com as mãos nuas'] = 'pede o escudo no braço' in (q('corte_brasa', 'passo_fantasma') or '')
+    R['e sem nada disso, as duas se trançam'] = q('tiro_certo', 'tiro_andando') is None and q('corte_brasa', 'passo_fantasma') is None
     ruins = [(a, b) for a, b in EV.pares() if (h := EV._junta(a, b))['alvo'] not in ('um', 'si') and any(any(h['g'].get(c) or ()) for c in V.CONTROLE)]; R['derrubar ou tirar o turno de muitos, nunca'] = not ruins and 'de muitos' in q('giro_malho', 'rasteira') and 'de muitos' in q('giro_malho', 'tranco')
     for a, b in EV.pares(): R[f'{a}+{b} e o contrário dão a mesma'] = EV._junta(a, b) == EV._junta(b, a)
     E, pid = mundo(True, 'corte_brasa', 'passo_fantasma', 'corte_fundo', 'arco_aco'); p = E['gente'][pid]; faz_ = lambda *de, nome='o Golpe da Prova', tipo='habilidade': recusa(estado.aplica, E, tipo, [['pessoa', pid, 'tranca', 'faz', dict(nome=nome, de=list(de))]], onde=p['lugar'], quem=[pid], texto='prova') or ''
@@ -505,7 +509,7 @@ def medida(h, armas):
     """(a cena desta linha, quantas vezes o acaso do duelo ela tem)"""
     c = h.get('cena') or ''
     if h['alvo'] == 'casa': return grupo, 2 ** .5
-    if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] or h['g'].get('anda') else (duelo, 1)      # (a de mão, que vai a poucas casas, e a que recua, o arqueiro usa em quem chega)
+    if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] or h['porte'] == 'pequena' and h['g'].get('anda') else (duelo, 1)      # (a de mão, que vai a poucas casas, e o tiro que recua, o arqueiro usa em quem chega)
     if h['alvo'] in ('colados', 'volta', 'linha') and 'quatro' in c or h['g'].get('ponta'): return (lambda *a, **k: quatro(*a, longe='longe' in c, **k)), 2 ** .5
     return duelo, 1
 
@@ -529,12 +533,13 @@ def ev15(n, todos=False):
     for a, b in ps:
         with tranca(a, b) as (k, h):
             ar = H.HABILIDADES[k]['armas']; mede, x = medida(h, ar)
-            for y in (a, b): so.setdefault((y, h.get('cena'), ar), None)
-            for y in (a, b):                                # (a de cada uma sozinha se mede uma vez por cena)
-                if so[(y, h.get('cena'), ar)] is None: so[(y, h.get('cena'), ar)] = mede({y: 3}, ar, n, 5000)
-            sa, sb = (so[(y, h.get('cena'), ar)] for y in (a, b)); v = v1 = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
+            cena = (h.get('cena'), mede.__name__, ar)       # (a de cada uma sozinha se mede uma vez por cena)
+            for y in (a, b): so[(y, *cena)] = so[(y, *cena)] if (y, *cena) in so else mede({y: 3}, ar, n, 5000)
+            sa, sb = (so[(y, *cena)] for y in (a, b)); v = v1 = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
             if v > teto: v = mede({k: 3}, ar, 4 * n, 9000); x /= 2      # quem passa do teto na medida curta é medido de novo, com outra semente e quatro vezes mais lutas: vale essa, com a margem dela
             ganho.append(v - max(sa, sb)); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}' + (f' (na medida curta, {v1:+.0f})' if v != v1 else '')); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
+            if h['porte'] == 'grande' and h['g'].get('anda'):      # a que paga Mana e agora recua antes do tiro: contra quem chega (onde o tiro grande, sozinho, já pode passar da faixa), não rende mais do que a melhor das duas ali
+                c, ca, cb = (chega({y: 3}, ar, n, 5000) for y in (k, a, b)); R[f'{a}+{b}, contra quem chega: {c:+.1f} (sozinhas, {ca:+.1f} e {cb:+.1f})'] = c <= max(teto, ca, cb) + f * 2 ** .5
     m = sum(ganho) / len(ganho); R[f'em média, {m:+.1f} sobre a melhor das duas'] = m > -f / len(ganho) ** .5; nm, deu, ok = _fim('EV15 A FAIXA DA TRANÇA (HB21)', R); return nm, deu + f' · {len(ps)} de {quantos} pares, em média {m:+.1f} sobre a melhor das duas · ' + '; '.join(out), ok
 
 
