@@ -703,11 +703,15 @@ def _diz_paga(c):
     """o que mais paga, em uma linha: "+10 de Sorte: +4 no ACASO (Incomum ou melhor: de 60% para 71%)" e o resto junto"""
     alvo, ch = _alvo(c); L = [x for x in o_que_paga(c) if x[2]]
     if not L: return 'O QUE MAIS PAGA: nenhum atributo desta obra sobe mais (todos no topo)'
+    onde_paga = f"na chance de {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''}, hoje {_pct(ch)}"; diz = _pct
+    if _pct(ch) == '100%':                                  # (a equipe, o jogador de ofício) a categoria já é certa: o que o atributo ainda dá são os EFEITOS da peça (antes a linha dizia "100%" em todos, e parecia que nenhum atributo mudava a obra)
+        com = lambda d: efeitos_de(dict(c, soma=c['soma'] + d if c.get('soma_ate') is None else min(c['soma'] + d, c['soma_ate'])))['efeitos']
+        L = [(a, q, d, com(d)) for a, q, d, _ in L]; onde_paga = f"nos efeitos por obra, hoje {_dec(com(0))}: a categoria já é certa"; diz = _dec
     grupos = {}
     for a, q, d, n in L: grupos.setdefault((d, n), {}).setdefault(q, []).append(a)
     onde = lambda q, d, quais: f"{' e '.join(quais)} (+{d} {_na(q)})"
-    return (f"O QUE MAIS PAGA (10 pontos a mais, na chance de {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''}, hoje {_pct(ch)}): "
-            + ' · '.join(', '.join(onde(q, d, quais) for q, quais in v.items()) + f': {_pct(n)}' for (d, n), v in grupos.items()))
+    return (f"O QUE MAIS PAGA (10 pontos a mais, {onde_paga}): "
+            + ' · '.join(', '.join(onde(q, d, quais) for q, quais in v.items()) + f': {diz(n)}' for (d, n), v in grupos.items()))
 
 
 def escolhas(E, pid, cat, oficio='forja', lid=None, peca=None, un=None):
@@ -771,6 +775,7 @@ tantos = estado.tantos
 def obras_de(E, pid): return {k: o for k, o in E['itens'].get('obras', {}).items() if o.get('quem') == pid}
 def _mat(chave): n, c = M.le_materia(chave); return f"{n} {(FEM if n.endswith('a') else T.CATS)[c]}" if c is not None else chave        # "metal Raro", "madeira Rara"
 def _lista(d): return ', '.join(f'{n} de {_mat(k)}' for k, n in d.items())
+def _falta(d): return ('falta ' if list(d.values()) == [1] else 'faltam ') + _lista(d)      # (a equipe, o jogador de ofício) "falta 1 de metal", "faltam 2 de madeira"
 
 
 def materia_do_mundo(E):
@@ -1956,11 +1961,11 @@ def ver(E, pid):
     if len(por_escolher) > 4: L.append(f"... e mais {tantos(len(por_escolher) - 4, 'peça', 'peças')} com efeitos por escolher (a linha das peças mostra todas)")
     for oid, o in obras_de(E, pid).items():
         L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (f" · RUBRA: os dados caíram e esperam por ele (`oficio.py fecha {oid}` fecha como está; " + ('largar agora é o mesmo que fechar' if o['tipo'] in ('leva', 'gravar') else f"largar agora perde a matéria{' e o núcleo' if o.get('nucleo') else ''}") + ')' if o.get('dados') else ''))
-    mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[1] is not None}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
+    mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[0] in M.MATERIAS and M.le_materia(k)[1] is not None}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
     if p.get('classe') or p.get('classe2'): import unica_oficio; L += unica_oficio.oficina_a_vista(E, pid)      # (a parte 10) o Olho de Oficina
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
     if v is None: return L
-    if not (mao(p, 'forja') or mao(p, 'couro') or bancada(p, 'forja') or bancada(p, 'couro') or mat or nuc or obras_de(E, pid)):      # (o Dia 310: a MESA cresceu) quem nunca pegou no martelo lê a porta do ofício, e não a tabela dele
+    if not (mao(p, 'forja') or mao(p, 'couro') or bancada(p, 'forja') or bancada(p, 'couro') or any(M.le_materia(k)[0] not in M.SO_DA_BOTICA for k in mat) or nuc or obras_de(E, pid)):      # (o Dia 310: a MESA cresceu) quem nunca pegou no martelo lê a porta do ofício, e não a tabela dele
         gasta = [(i, it) for i, it in itens.items() if it.get('dono') == pid and it['tipo'] in PECAS + O.PECAS_LADINO and it['dur'][0] < it['dur'][1]]
         return L + ['', '**Na bancada**, com a mão de Leigo: `oficio.py pede espada Comum` diz a matéria, as quatro partes e a chance de qualquer obra antes de abrir (a prateleira vende a peça pronta) · '
                     + f"o conserto pago (`oficio.py consertar ITEM pago`): {100 * M.CONSERTO_PONTO:g}% do preço da peça por ponto, e um bloco de espera a cada {O.PAGO_BLOCO} pontos ou parte"
@@ -2008,6 +2013,7 @@ def main(a=None):
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     inteiro = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro, de zero para cima (veio "{op[k]}")') if k in op else None
     def peca(i):
+        if pos[i:i + 1] and pos[i] in T.FAMILIAS and pos[i] not in FORJA: pos.insert(i, 'arma')      # (a equipe, o jogador de ofício) "espada Comum" é "arma espada Comum": é assim que a MESA o escreve
         tipo = pos[i] if len(pos) > i else sys.exit('diga o que forjar: arma FAMILIA CATEGORIA, armadura MATERIAL CATEGORIA, escudo CATEGORIA ou gazua CATEGORIA. Veja o uso: python3 oficio.py')
         if tipo in SEM_FAMILIA: fam = None; resto = pos[i + 1:]
         else: fam = pos[i + 1] if len(pos) > i + 1 else None; resto = pos[i + 2:]

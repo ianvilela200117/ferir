@@ -95,6 +95,7 @@ PECA_DE_TABELA = 'espada'   # o preço de tabela (PECA_BASE, vezes PECA_VEZES po
 # a matéria do foco (pela forma) e do amuleto (etapa da magia): valem pela matéria que levam, como a arma
 MATERIA_FOCO = {'varinha': dict(madeira=2, osso=1), 'cajado': dict(madeira=4, osso=1), 'símbolo': dict(metal=3), 'talismã': dict(osso=2, couro=1)}
 MATERIA_AMULETO = dict(osso=1)
+SO_DA_BOTICA = ('erva', 'peçonha', 'osso')       # (a equipe, o jogador de ofício) a matéria que nenhuma obra da oficina pede: levar erva não faz de ninguém ferreiro (a MESA dele segue com a linha curta da oficina)
 MATERIA_GAZUA = dict(metal=1)       # a gazua (etapa 4b): vale pela matéria, como a adaga (Comum 10 de prata); a forja a faz com 1 de metal da categoria
 def peso_da_peca(tipo, cobre=None, familia=None, forma=None):
     """a fração do preço de tabela que uma peça vale pelo tamanho. A armadura, pelo que cobre: os pontos de corpo ÷ CORPO_PESO (o elmo: um quarto).

@@ -725,7 +725,7 @@ def da_agora(E, pid):
                 pode.append((chance(c), c))
                 if pode[-1][0] >= B.AGORA_CHANCE: break
         if pode: q, c = max(pode); out.append((nome(c), q, ordem(c))); return
-        if sum(falta.values()) <= 2: quase.append((nome(c), oficio._lista(falta)))
+        if sum(falta.values()) <= 2: quase.append((nome(c), oficio._falta(falta)))
     ate = lambda of: range(min(M.MATERIA_ATE, max((c for c in range(6) if O.MAO_DA_OBRA[c] <= oficio.mao(p, of)), default=0)), -1, -1)
     for r in [x for x in W.RECEITAS if x not in B.SO_DO_EPICO]: olha('alquimia', lambda c: alquimia.nome_pocao(r, c), ate('alquimia'), lambda c: alquimia.materia_leva(r, c), lambda c: soma_receita(p, oficio.conta(E, pid, c, 'alquimia', lid), 'leva', r)['acerta'], lambda c: f'alquimia.py fazer {r} {T.CATS[c]}')
     for f in [x for x in B.PEDRA_DE if x in (p.get('feiticos') or [])]:
@@ -748,7 +748,7 @@ def agora_mesa(E, pid):
     """uma linha: o que a bolsa já paga aqui, com a chance (a mesma do dado), o que falta pouco, e uma ordem pronta de cada ofício (as outras: `bancada.py agora`)"""
     out, quase = da_agora(E, pid); v = B.AGORA_MOSTRA; L = []
     if out: L.append(' · '.join(f'{n} {c:.0%}' for n, c, _ in out[:v]) + (f' · e mais {len(out) - v} (`bancada.py agora`)' if len(out) > v else ''))
-    if quase: L.append('falta pouco: ' + ', '.join(f'{n} (falta {f})' for n, f in quase[:B.AGORA_QUASE]))
+    if quase: L.append('falta pouco: ' + ', '.join(f'{n} ({f})' for n, f in quase[:B.AGORA_QUASE]))
     ordens = list({o.split()[0]: f'`{o}`' for _, _, o in reversed(out)}.values())[::-1]
     return [f"**A bancada de agora** ({'o que a sua bolsa já paga aqui, e a chance' if out else 'a sua bolsa ainda não paga nada'}): " + '; '.join(L) + (f" ({', '.join(ordens)})" if ordens else '')] if L else []
 
@@ -756,7 +756,7 @@ def agora_mesa(E, pid):
 def agora_ver(E, pid):
     """`bancada.py agora`: a lista inteira do da_agora, uma por linha, com a ordem exata"""
     out, quase = da_agora(E, pid)
-    return '\n'.join([f'- {n}: {c:.0%} (`{o}`)' for n, c, o in out] + [f'- {n}: falta {f}' for n, f in quase]) or f"nada: aqui não há bancada do ofício de {E['gente'][pid]['nome']}, ou a bolsa não tem a matéria."
+    return '\n'.join([f'- {n}: {c:.0%} (`{o}`)' for n, c, o in out] + [f'- {n}: {f}' for n, f in quase]) or f"nada: aqui não há bancada do ofício de {E['gente'][pid]['nome']}, ou a bolsa não tem a matéria."
 
 
 def mesa(E):

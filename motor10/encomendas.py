@@ -142,7 +142,7 @@ def como_vai(E, pid, q):
     """" (hoje, aqui: 44%; falta 1 de osso Incomum)": a chance e a matéria que falta, para quem decide se aceita e para quem vai abrir a obra"""
     import oficio
     of, mat, levas, ch = _obra(E, pid, q); ca = E['gente'][pid].get('carga') or {}; aqui = oficio.banca(E, E['gente'][pid]['lugar'], of) is not None and not estado.fora(E, pid); falta = {k: v * levas - ca.get(k, 0) for k, v in mat.items() if ca.get(k, 0) < v * levas}
-    return ' (' + '; '.join([f'hoje, aqui: {ch:.0%}' if aqui else 'aqui não há bancada para a obra'] + ([f'são {levas} levas'] if levas > 1 else []) + ([f'falta {oficio._lista(falta)}'] if falta else [])) + ')'
+    return ' (' + '; '.join([f'hoje, aqui: {ch:.0%}' if aqui else 'aqui não há bancada para a obra'] + ([f'são {levas} levas'] if levas > 1 else []) + ([oficio._falta(falta)] if falta else [])) + ')'
 
 
 def pede(E, pid, escolha=None):
