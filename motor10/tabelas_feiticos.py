@@ -198,7 +198,7 @@ RUA = {                       # o que se vê de quem sabe: a linha "Na rua, agor
     'achar': '{n} anda de mão aberta atrás de uma moeda perdida',
     'vigiar': '{n} estica um fio de luz na porta de casa',
     'seta': '{n} mostra a um menino como acertar uma lata com um risco de luz',
-    'escudo': 'a chuva desvia de {n}: há uma placa de luz por cima da cabeça',
+    'escudo': 'os meninos atiram casca de noz em {n}, e nenhuma chega: há uma placa de luz no meio',
     'destrancar': 'alguém perdeu a chave, e {n} abre a porta com dois dedos',
     'fogo-manso': '{n} fala com o fogo da forja, e ele abaixa',
     'rajada': '{n} varre a frente da casa sem vassoura',

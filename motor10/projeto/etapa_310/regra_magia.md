@@ -24,7 +24,7 @@ NN.2 **Os feitiços novos.** O nome vale como se escreve: com espaço, com hífe
 | faísca | 1 | 2 | 5 | 1d6 de fogo no alvo e em mais um a 1 casa dele, um lance para cada |
 | fio aceso | 1 | 2 | 4 | a arma de um dos seus fere 35% mais, abre um filete de fogo (15% do golpe, 3 rodadas) e conta inteira contra o que não tem corpo; até o fim da luta |
 | estilhaço | 2 | 4 | 8 | 2d8 de gelo, e 3 turnos andando 1 casa por ação |
-| passo curto | 2 | 4 | | some e aparece até 8 casas longe (`casa N`), sem golpe livre, e solto do que o prendia |
+| passo curto | 2 | 4 | | some e aparece até 8 casas longe (`casa N`), sem golpe livre, e solto do feitiço que o prendia (agarrado, não sai: quem o segura vai junto) |
 | desfazer | 2 | 4 | 6 | tira dos seus o que prende, cega, cala, amarra ou amaldiçoa a mira; do inimigo, contra a Firmeza, o escudo, a guarda, a bênção, a seiva, a arma acesa, a casca; e o campo que o outro lado mantém |
 | tremor | 3 | 6 | 6 | longo: 1d8 em todos de uma casa, amigo ou inimigo, e os derruba |
 | queda de estrela | 4 | 8 | 8 | longo: 2d6 de fogo na casa e em mais uma de cada lado; queima, e não toca os seus |
@@ -125,6 +125,7 @@ NN.8 **O mago na luta.**
 - **Sem ordem, quem luta de longe com a magia segura onde está,** e a luta pergunta; lançado o feitiço de uma vez, também segura (antes, ele andava sozinho para o inimigo). Quem luta com o aço segue como sempre, o clérigo da maça também. A ordem do grupo (`atacar`) continua mandando.
 - **A mesa só oferece o que faria alguma coisa agora:** o amparo só com quem sangra, tem veneno ou caiu; a cura, enquanto há o que curar e o teto do dia deixa; a bênção, a guarda, a casca, a arma acesa e o mau-olhado, em quem ainda não os tem; a sombra e o aguaceiro, se ainda não está escuro nem chove; a mordaça e o nó, só em quem já se mostrou mago (o foco na mão, o feitiço que lançou ou prepara). **A ordem escrita à toa é recusada, com o porquê (e em quem ela faria alguma coisa), e nada se gasta.** Se a cena muda entre a ordem e a vez de quem lança (quem a vinha ia puxar já chegou, o sangue já parou), o feitiço não sai: a Mana fica, e a luta para e pergunta.
 - **O que é segredo não se entrega:** a mesa não aponta a maldição escondida de ninguém. Quem desconfia manda o esconjuro ou o castigo assim mesmo, e paga a resposta com a Mana e o turno ("ninguém sente nada: ali não há maldito nem morto-vivo").
+- **O medo que pega** ainda passa pela coragem do alvo, e a tela diz o que foi: tremeu, fugiu ou aguentou (antes, dizia só "PEGA").
 - **O grau 5** (o capítulo 36): a mesa já escreve a ordem inteira, com `preco=` na primeira moeda que não mata; o `preco=` dito vale (era sempre recusado). O Chamado de Volta não pede alvo: vale por todos os seus, e é recusado se ninguém caiu nem está ferido. O Chamar e o Ermo em Armas são recusados, sem gastar, quando nenhum bicho daquele ermo atende ao seu foco.
 
 NN.9 **A magia no mundo.**

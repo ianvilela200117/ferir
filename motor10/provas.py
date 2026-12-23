@@ -659,9 +659,11 @@ def magia_luta(n):
     for ruim in ('Lia: lancar raio', 'Lia: lancar seta em Lia', 'Lia: beber veneno', 'Lia: beber antídoto', 'Lia: lancar seta casa 3', 'Lia: lancar escudo em o bandido', 'Lia: usar escudo', 'Lia: lancar nada'):
         try: luta.ordem(S, ruim)
         except SystemExit: recusas += 1
-    luta.ordem(S, 'Lia: lancar luz'); luta.corre(S, interativo=True); luz = 'escuro' not in S['tempo'] and 'luz' in (S.get('campo') or {}); volta = 'Lia' not in S['ordens']
+    # (a equipe do Dia 310, MAGIA: o mago que o jogador comanda não anda sozinho para o inimigo) a ordem de uma vez volta à de antes; se não havia nenhuma, quem lançou SEGURA e a luta pergunta (era: a ordem sumia, e ela ia para cima de cajado na mão)
+    luta.ordem(S, 'Lia: lancar luz'); luta.corre(S, interativo=True); luz = 'escuro' not in S['tempo'] and 'luz' in (S.get('campo') or {}); segura = S['ordens'].get('Lia', {}).get('acao') == 'segurar' and any('segura onde está' in x for x in S['paradas'])
+    S2 = luta.nova([heroi()], [gm('o bandido', amuleto=R), gm('o outro')], inicio='longe', tempo=['escuro'], quieto=True); luta.corre(S2, interativo=True); luta.ordem(S2, 'Lia: recuar'); luta.ordem(S2, 'Lia: lancar luz'); luta.corre(S2, interativo=True); volta = segura and S2['ordens'].get('Lia', {}).get('acao') == 'recuar'
     luta.ordem(S, 'Lia: lancar seta em o bandido sempre'); f = S['L'][0]; m0 = f['mana']; luta.corre(S, interativo=True); f = S['L'][0]; sempre = S['ordens'].get('Lia', {}).get('sempre') or f['estado'] != 'pe' or f['mana'] < 2
-    ok('A ORDEM DE QUEM O JOGADOR COMANDA (lancar, beber, usar) é conferida antes de qualquer dado; a de uma vez volta à ordem de antes; a de "sempre" segue até a Mana acabar ou o alvo cair; quem o jogador comanda não lança sozinho',
+    ok('A ORDEM DE QUEM O JOGADOR COMANDA (lancar, beber, usar) é conferida antes de qualquer dado; a de uma vez volta à ordem de antes (sem ordem de antes, segura e pergunta); a de "sempre" segue até a Mana acabar ou o alvo cair; quem o jogador comanda não lança sozinho',
        f"{recusas} de 8 ordens tortas recusadas; a luz {'tirou o escuro' if luz else 'NÃO TIROU'} e a ordem {'voltou' if volta else 'FICOU'}; a seta de sempre {'seguiu' if sempre else 'PAROU'} (Mana {m0} → {f['mana']})", recusas == 8 and luz and volta and sempre)
     S = luta.nova([gm('a')], [gm('b')], quieto=True); luta.corre(S)
     ok('A PESSOA COMUM É A DE HOJE: a luta em que ninguém traz magia não liga a magia (nenhum campo de magia no lutador; os 80 do banco seguem iguais, e com semente fixa a luta é a mesma de antes)',
