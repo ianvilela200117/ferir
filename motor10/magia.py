@@ -642,7 +642,10 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         if fam and isinstance(e.get('calejo_m'), dict): e['calejo_m'][fam] += 1        # (fase 1b) o feitiço de controle que pega dá também +4 na resistência à carga da família dele
         L.diz(S, f"  {f['nome']} lança {nm} em {e['nome']}: {L._n(j['total'])} contra a Firmeza {L._n(fz)}, PEGA")
         if S.get('da_gente') and __import__('unica_gente').santo(S, f, e, k): return      # (a etapa 310, a parte 10) o santo de pau fica com ele
-        if t == 'medo': L._moral(S, e, 'medo'); return
+        if t == 'medo':
+            i = len(S['log']); L._moral(S, e, 'medo')
+            if len(S['log']) == i: L.diz(S, f"    {e['nome']} aguenta o medo, e não cede")      # (a equipe, MAGIA) o lance pegou e a coragem passou: a tela dizia só "PEGA"
+            return
         if t == 'empurra': return empurra(S, f, e, k, sp)
         if sp['poe'] == 'sono':
             if sem_vida(e) or not tira_turno(S, e, 'dorme em pé', expoe=False): L.diz(S, f"    {e['nome']} não dorme")
@@ -1343,7 +1346,10 @@ def _vai(S, f, x):
     return ('anda', dx, False, None) if L._livre(S, f, f['x'] + dx, True) else ('espera',)
 
 
+def _guardou(f, r, fonte=None): return f"{r}: {f['nome']} guarda {'a Mana' if fonte is None else 'o encanto'}"
 def _ordem_lancar(S, f, o, fonte=None):
+    """a ordem de lançar na vez dele: espera, anda até o alcance, lança ou larga. (a equipe, MAGIA) A cena pode ter mudado entre a ordem e a vez (quem a vinha ia puxar já chegou, o sangue já parou): o
+    feitiço que não faria mais nada não sai, a Mana fica, e a luta pergunta"""
     k = o['feitico']; ch = bool(o.get('cheio')); sp = ficha(k, ch); t = sp['tipo']
     if (T.ACOES if ch else TM.ACOES[T.FEITICOS[k]['grau']]) > f.get('_restam', 0): return ('espera',)           # não cabe no que sobrou do turno: espera o próximo
     if fonte is None and f['mana'] < custo(f, k, ch) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)) and not (f.get('uni_rubro') and unica_luta.rubro(f)):
@@ -1354,15 +1360,19 @@ def _ordem_lancar(S, f, o, fonte=None):
         e = L.por_nome(S, alvo)
         if e is None or e['estado'] not in ('pe', 'caido') or (e['estado'] == 'caido' and t not in ('cura', 'amparo')):
             return _larga(S, f, f"o alvo de {f['nome']} ({alvo}) não está mais de pé")
+        if (r := a_toa(S, f, k, e, o.get('campo'), ch)): return _larga(S, f, _guardou(f, r, fonte))
         if L.dist(f, e) > max(sp['alc'], 1): return _vai(S, f, e['x'])
     elif casa is not None and t != 'salto':
         if abs(casa - f['x']) > sp['alc']: return _vai(S, f, casa)
     elif t in HOSTIS:
         al = L.inimigos(S, f)
         if not al: return None
+        r = {x['nome']: a_toa(S, f, k, x, None, ch) for x in al}; al = [x for x in al if not r[x['nome']]] or al      # (a equipe, MAGIA) sem alvo dito: o mais perto em quem o feitiço faria alguma coisa
         e = min(al, key=lambda x: L.dist(f, x))
+        if r[e['nome']]: return _larga(S, f, _guardou(f, r[e['nome']], fonte))
         if L.dist(f, e) > max(sp['alc'], 1): return _vai(S, f, e['x'])
         alvo = e['nome']
+    elif (r := a_toa(S, f, k, None, o.get('campo'), ch)): return _larga(S, f, _guardou(f, r, fonte))
     return ('lanca', k, alvo, casa, dict(fonte=fonte, osso=o.get('osso'), campo=o.get('campo'), ordem=True, dominio=o.get('dominio') and fonte is None, preco=o.get('preco'), **({'cheio': True} if ch else {})))
 
 
@@ -1665,7 +1675,9 @@ def _confere_feitico(S, f, k, o, fl=()):
         if t in ('escudo', 'bencao', 'cura', 'amparo', 'seiva') and a['lado'] != f['lado']: sys.exit(f'{nome(k)} vai em quem é do seu lado')
         if a['estado'] == 'caido' and t not in ('cura', 'amparo'): sys.exit(f'{a["nome"]} caiu: só a cura e o amparo vão em quem caiu')
     if t == 'desfaz' and not desfaria(S, f, k, a): sys.exit(f"não há o que desfazer {'em ' + a['nome'] if a is not None else 'agora'}: {nome(k)} tira dos seus o que prende, cega, cala ou amaldiçoa; do inimigo, o escudo, a guarda, a bênção; ou o campo que o outro lado mantém. Nada se gasta")      # (a equipe, MAGIA)
-    if (r := a_toa(S, f, k, a, next((x for x in fl if x in ('neblina', 'lama')), None), 'cheio' in fl)): sys.exit(f'{r}: {nome(k)} não teria o que fazer agora. Nada se gasta')      # (a equipe, MAGIA)
+    if (r := a_toa(S, f, k, a, next((x for x in fl if x in ('neblina', 'lama')), None), 'cheio' in fl)):      # (a equipe, MAGIA) a recusa diz por quê, e em quem o feitiço faria alguma coisa
+        x = a or f; ch = 'cheio' in fl; b = next((y for y in sorted(S['L'], key=lambda y: L.dist(f, y)) if y is not x and y['lado'] == x['lado'] and (y['estado'] == 'pe' or y['estado'] == 'caido' and t in ('cura', 'amparo')) and not a_toa(S, f, k, y, None, ch)), None) if t in HOSTIS or t in ('cura', 'amparo', 'escudo', 'seiva') and not ficha(k, ch and cheio_de(k)).get('area') else None
+        sys.exit(f'{r}: {nome(k)} não teria o que fazer agora. Nada se gasta' + (f". Em {b['nome']}, sim: `lancar {nome_c(k, ch)} em {b['nome']}`" if b is not None else ''))
     if t == 'salto' and o.get('casa') is not None and (abs(o['casa'] - f['x']) > TM.FEITICOS[k]['casas'] or not _cabe(S, f, o['casa'])): sys.exit(f'{nome(k)} leva a até {TM.FEITICOS[k]["casas"]} casas, a uma casa livre (você está na {f["x"]})')
     if o.get('casa') is not None and t not in ('area', 'salto'): sys.exit(f'{nome(k)} não vai numa casa: diga em quem (em NOME)')
 

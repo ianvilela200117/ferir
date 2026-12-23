@@ -60,7 +60,7 @@ def _pede(E, pid, base):
 
 def ver(E, pid):
     import magia_mundo as MM
-    p = E['gente'][pid]; P = pode(E, pid); L = [f"{p['nome']}, OS FEITIÇOS DO SEU JEITO: {len(meus(E, pid))} feitos, cabem {cabem(p, p.get('tradicao') or 'arcano')} (a mão de {T.MAESTRIAS[TF.TEMPERO['mao'][1]]} abre a porta; sobe com ela)."]
+    p = E['gente'][pid]; P = pode(E, pid); n = len(meus(E, pid)); L = [f"{p['nome']}, OS FEITIÇOS DO SEU JEITO: {n or 'nenhum'} feito{'s' if n > 1 else ''}, cabem {cabem(p, p.get('tradicao') or 'arcano')} (a mão de {T.MAESTRIAS[TF.TEMPERO['mao'][1]]} abre a porta; sobe com ela)."]
     if not P: return L[0] + f" Hoje, nenhum: pede a mão de {T.MAESTRIAS[4]} na tradição (graus 1 e 2), {T.MAESTRIAS[6]} (grau 3) ou {T.MAESTRIAS[8]} (grau 4)."
     for f, g, q in P: b, c = _pede(E, pid, f); L.append(f"- {T.nome_feitico(f)} (grau {T.FEITICOS[f]['grau']}): {b} blocos de estudo, e o dado contra {c} · ganho: {', '.join(g)} · perda: {', '.join(q)}")
     L += ['Os ganhos: ' + ' · '.join(f"{k}: {x['diz']}" for k, x in TF.GANHOS.items()), 'As perdas: ' + ' · '.join(f"{k}: {x['diz']}" + (f" ({x['quanto']})" if x.get('quanto') else '') for k, x in TF.PERDAS.items()), '`tempero.py faz FEITIÇO GANHO PERDA "o nome que você der"`']
