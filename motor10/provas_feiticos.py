@@ -1171,6 +1171,24 @@ def fe16(n):
         Q[f'{MG.nome(k)}: a mesa só o oferece em quem mostra que lança, e aponta para ele; à mão, vale em qualquer um'] = not tem_(S, f, k) and manda(S, f'lancar {MG.nome(k)} em b1') is None and o2 == [f'lancar {MG.nome(k)} em b2'] or print(k, tem_(S, f, k), o2)
         S, f = cena([k], trad='pacto', inim=[gm('b1'), dict(P.mago('b2'), foco=None)], pos=onde); a = tem_(S, f, k); q(S, 'b2')['foco'] = None; q(S, 'b2')['lancou'] = True; Q[f'{MG.nome(k)}: quem já lançou nesta luta fica à vista, mesmo sem foco'] = tem_(S, f, k)
     S, f = cena(['luz'], trad='arcano'); a = tem_(S, f, 'luz'); q(S, 'b1')['de_sombra'] = 'b2'; o = [x for x in agora.opcoes(S, f) if x['k'] == 'luz']; Q['luz: some onde não há escuro, e aparece (e diz por quê) diante de um cão de sombra'] = not a and len(o) == 1 and 'cão de sombra se desfaz' in o[0]['faz']
+    # a cena mudou entre a ordem e a vez de quem lança: o feitiço que não faria mais nada não sai, a Mana fica, e a luta pergunta
+    def mudou(k, sabe, ordem, muda, diz, dep=None, pos=None):
+        S, f = cena([k] + list(sabe), pos=pos or onde); (dep or (lambda *a: None))(S, f); r = manda(S, ordem); muda(S, f); m = f['mana']; tx = turno(S, f); o = (S.get('ordens') or {}).get(EU) or {}
+        Q[f'{MG.nome(k)}: {diz}, na vez dele: a Mana fica, e a luta para e diz por quê'] = r is None and f['mana'] == m and f'lança {MG.nome(k)}' not in tx and diz in str(S['paradas']) and 'guarda a Mana' in str(S['paradas']) and o.get('acao') == 'segurar' or print(k, r, f['mana'], m, o, S['paradas'], tx)
+    mudou('vinha', [], 'lancar vinha em b1', lambda S, f: q(S, 'b1').update(x=f['x'] + 1), 'já está colado')
+    mudou('amparo', [], 'lancar amparo em o Aldo', lambda S, f: q(S, 'o Aldo').update(sangra=None), 'não sangra', dep=sangra)
+    mudou('casca', [], 'lancar casca em o Aldo', lambda S, f: poe(q(S, 'o Aldo'), 'casca', 99), 'já está com a pele de casca')
+    mudou('aguaceiro', [], 'lancar aguaceiro', lambda S, f: S['tempo'].append('chuva'), 'já chove na luta')
+    # a recusa diz em quem faria, com a ordem que a luta aceita
+    S, f = cena(['cura'], pos=onde); sangra(S, f); r = manda(S, 'lancar cura') or ''; o = re.search(r'Em o Aldo, sim: `([^`]+)`', r); Q['cura sem dizer em quem, com quem lança inteiro: a recusa diz em quem faria, e essa ordem passa'] = bool(o) and manda(S, o.group(1)) is None or print(r)
+    S, f = cena(['vinha'], pos={**onde, 'b1': 1}); r = manda(S, 'lancar vinha em b1') or ''; o = re.search(r'Em b2, sim: `([^`]+)`', r); Q['vinha em quem já está colado: a recusa aponta o de longe, e essa ordem passa'] = bool(o) and manda(S, o.group(1)) is None or print(r)
+    # o medo que pega diz sempre o que fez: tremeu, fugiu, ou aguentou
+    vistos = {'cede': 0, 'aguenta': 0, 'calado': 0}
+    for sd in range(1, 41):
+        S, f = cena(['medo'], pos=onde, seed=sd); manda(S, 'lancar medo em b1'); L_ = turno(S, f).split('\n')
+        for i, x in enumerate(L_):
+            if 'PEGA' in x: y = L_[i + 1] if i + 1 < len(L_) else ''; vistos['aguenta' if 'aguenta o medo' in y else 'cede' if re.search('FRAQUEJA|FOGE|ACUADO|RENDE|não arreda', y) else 'calado'] += 1
+    Q[f'medo: todo lance que pega diz o que fez ({vistos["cede"]} cederam, {vistos["aguenta"]} aguentaram)'] = vistos['calado'] == 0 and vistos['cede'] > 0 and vistos['aguenta'] > 0 or print(vistos)
     return _fim('FE16 A MESA SÓ OFERECE O QUE FARIA', Q)
 
 
