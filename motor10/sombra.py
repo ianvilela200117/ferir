@@ -674,7 +674,7 @@ def comando(pos, op):
     import ato
     pos = palavras('manha', pos, op)
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E); w, r = pos[0], list(pos[1:])
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}". Nada mudou.' if pid else 'não há personagem. Nada mudou.')
     antes = E['relogio']['eventos']
     if w == 'furtar': t = furta(E, pid, ' '.join(x for x in r if x != 'ver') or None, 'ver' in r)
     elif w == 'solta': t = solta(E, pid, ' '.join(r))

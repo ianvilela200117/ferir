@@ -511,6 +511,12 @@ def so9(n):
         try: quieto(sombra.mesa, E); quieto(sombra.so_mestre, E); quieto(sombra.furta, E, pid); a = sombra.presa(E) is None and bool(recusa(sombra.multa, E, pid)) and bool(recusa(sombra.devolve, E, pid)) and sombra.mexido(E, pid, 'a') == 0
         except Exception as x: a = False
         R[f'a marca torta ({i + 1}) não quebra a mesa nem prende ninguém'] = a
+    # entre uma morte e o próximo personagem não há "você": a mesa sai sem linha, ninguém está preso, e cada comando recusa com a frase, sem mexer no save
+    E, pid = mundo(); p = E['gente'][pid]; p.pop('jogador', None); p['estado'] = 'morto'
+    with PMA.pasta() as d:
+        estado.grava(E); arq = lambda: {os.path.join(r, f): open(os.path.join(r, f), 'rb').read() for r, _, fs in os.walk(d) for f in fs}; antes = arq()
+        diz = [recusa(sombra.comando, x.split(), {}) or '' for x in ('furtar', 'furtar Rosa', 'multa', 'cepo', 'solta porque', 'recado', 'olheiro', 'achado', 'devolve')]
+        R['sem personagem vivo, nenhuma linha, e todo comando recusa com a frase'] = estado.eu(E) is None and sombra.mesa(E) == [] and sombra.so_mestre(E) == [] and sombra.presa(E) is None and all(x == 'não há personagem. Nada mudou.' for x in diz) and arq() == antes
     return _fim('SO9 QUEM NÃO USA NÃO SENTE', R)
 
 
