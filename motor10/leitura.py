@@ -525,6 +525,15 @@ def _linha(o, n, com_outros=False, quem='você', cima=None):
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {o['nome']}" if o['nome'] else '') + (f': {x}' if x else '')
 
 
+def cabeca(S, f, ops):
+    """a linha de cima das ordens de alguém: como se escreve, o que ele faz sem ordem nova, e o que sai uma vez só (a ordem de magia e a Arte não ficam: com `sempre`, sim)"""
+    L = _lt(); H = _hb().H; q = [nm for nm, tem in (('o feitiço', any(str(o.get('ordem')).startswith('lancar ') for o in ops)), ('a Arte', any(o.get('k') in H.ARTES for o in ops))) if tem]
+    uma = f"; {' e '.join(q)} {'saem' if len(q) > 1 else 'sai'} uma vez, e com `sempre` no fim {'seguem' if len(q) > 1 else 'segue'}" if q else ''; era = S['ordens'].get(f['nome']); era = era if isinstance(era, dict) else None; pos = (era or {}).get('postura') or f.get('postura')
+    mg = _mg(); segura = not era and S.get('magia') and hasattr(mg, 'sem_ordem') and mg.de_longe(S, f)      # (com a regra da MAGIA junto: quem luta de longe e está sem ordem não vai para cima, segura e pergunta)
+    segue = 'segura e pergunta' if segura else 'ataca' if not era else 'vale a de antes' if era.get('acao') == 'unica' else f"segue `{L._escrita(era)}{' ' + pos if pos not in (None, 'firme') else ''}`"
+    return f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, {segue}{uma}):"
+
+
 def _vive(o, base):
     """de 0 a 1, o quanto esta saída o tira vivo daqui: a fuga, a chance dela (e, se falhar, o que costuma acontecer com quem fica); as outras, não cair nesta volta nem na outra; render-se, por último"""
     c = o.get('conta'); p = o.get('par', o.get('chance'))
@@ -555,7 +564,7 @@ def _bloco(S, f, X, reparte):
     A = _ag(); HB = _hb(); L = _lt(); ops = conta(S, f, opcoes(S, f), X, reparte=reparte); w = L.arma_de(S, f); saidas, outras = arruma(S, f, ops)
     soz = [A._nm(HB.nome(k)) for k in (f.get('hab') or {}) if k in A.SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or HB.H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []
     prontas = [o for o in ops if o.get('pronta') and o['pode'] and o['faz']]; soz += [_corta(o['faz'].split(':')[0], 70) for o in prontas if not o['faz'].startswith('`')]
-    return dict(f=f, cab=A.cabeca(S, f, ops), saidas=saidas, ops=saidas + outras, forma=[_corta(o['faz'], 60) for o in prontas if o['faz'].startswith('`')], soz=soz, max=max(TL.MINIMO, TL.LINHAS // reparte),
+    return dict(f=f, cab=cabeca(S, f, ops), saidas=saidas, ops=saidas + outras, forma=[_corta(o['faz'], 60) for o in prontas if o['faz'].startswith('`')], soz=soz, max=max(TL.MINIMO, TL.LINHAS // reparte),
                 nao=[f"{o['nome'] or '`' + o['ordem'] + '`'}, {_corta(o['porque'] or 'a luta não deixa', 60)}" for o in ops if not o['pode'] and not o.get('so_aperto')])
 
 
@@ -610,7 +619,7 @@ def inteira(S, nome=None):
     X = esquece(S); out = [le(S, X)]
     for f in _meus(S):
         if nome and f['nome'].lower() != nome.lower(): continue
-        ops = conta(S, f, opcoes(S, f), X, todas=True); a, b = arruma(S, f, ops); out.append(_ag().cabeca(S, f, ops)); out += [_linha(o, 400, len(_lt().de_pe(S, 'A')) > 1, _voce(S, f)) for o in a + b]
+        ops = conta(S, f, opcoes(S, f), X, todas=True); a, b = arruma(S, f, ops); out.append(cabeca(S, f, ops)); out += [_linha(o, 400, len(_lt().de_pe(S, 'A')) > 1, _voce(S, f)) for o in a + b]
         out += ['  ' + o['faz'] for o in ops if o.get('pronta') and o['pode']] + [f"  não agora: {o['nome'] or '`' + o['ordem'] + '`'}, {o['porque'] or 'a luta não deixa'}" for o in ops if not o['pode']]
     return '\n'.join(x for x in out if x)
 
