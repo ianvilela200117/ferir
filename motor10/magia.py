@@ -662,6 +662,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
         x = casa if casa is not None else (L.por_nome(S, alvo) or _inimigo(S, f, None, sp['alc']) or {}).get('x')
         if x is None or abs(x - f['x']) > sp['alc']: L.diz(S, f"  {f['nome']} lança {nm}, mas não alcança"); return
         L.diz(S, f"  {f['nome']} lança {nm} na casa {x}"); feitos = 0
+        if sp.get('so_maldito') and not any((maldito(S, o) or sem_vida(o)) and abs(o['x'] - x) <= sp.get('lado', 0) and not (sp.get('poupa') and o['lado'] == f['lado']) for o in L.de_pe(S)): L.diz(S, '    e ninguém sente nada: ali não há maldito nem morto-vivo'); return      # (a equipe, MAGIA) a dúvida, paga com a Mana e o turno, tem resposta
         for e in sorted([o for o in L.de_pe(S) if abs(o['x'] - x) <= sp.get('lado', 0) and o is not f and not (sp.get('poupa') and o['lado'] == f['lado']) and not (sp.get('so_maldito') and not (maldito(S, o) or sem_vida(o)))], key=lambda o: abs(o['x'] - x))[:sp.get('alvos', TM.AREA_ALVOS)]:   # a área fere amigo e inimigo
             if f['estado'] != 'pe' or e['estado'] != 'pe': continue
             j = jogada(bon + _d4_lance(f, k) + mira(S, f, e, True), forcado, L._jura(f) == 'mao_certa'); df = defesa(S, f, e, True); conta(S, k + '_lances')
