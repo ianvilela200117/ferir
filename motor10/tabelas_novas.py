@@ -157,6 +157,11 @@ FRASE = {
 }
 
 
+# ---------- A MÃO LIVRE (a Areia nos Olhos): o que do golpe é dele, e o que é da arma que está na outra mão e fica nela (novas.punhado) ----------
+DA_MAO = ('cat', 'dado', 'golpe', 'alcance', 'maos', 'mult', 'acerto', 'aparo', 'folego', 'fmult', 'd4', 'mao')
+FICA_NA_ARMA = ('lenda', 'coruja', 'lobo_c', 'uni_na_mao', 'uni_mao', 'classe_golpes', 'classe_bateu')
+
+
 def linha(k): return ARTES_NOVAS.get(k) or GESTOS.get(k)
 CAMPOS = ('so_em', 'uma_vez', 'escudo', 'recarga', 'pv', 'mao_livre')      # os campos que só o novas.py sabe ler: a linha de outra parte do motor que os traga passa por ele também
 

@@ -256,6 +256,21 @@ def nv3(n):
     S2, a2, b2, t = next(x for x in G if x[2].get('abriu', -1) >= 1); D['a Guarda Fechada: a luta para para ele cobrar, e a mesa oferece a Hora Certa'] = any('ABERTO' in x and recusa(luta.ordem, copia(S2)[0], x.split('`')[1]) is None for x in S2['paradas']) and any(o['k'] == 'hora_certa' and o['pode'] and re.match(r'acerta \+\d+ e fere \d+% mais.*: .* errou na sua guarda$', o['faz']) for o in agora.opcoes(S2, a2)) and 'errou na sua guarda' in ' '.join(agora.linhas(S2))
     S3, a3, b3 = copia(S2); luta.semente(1); turno(S3, EU); D['a Guarda Fechada: a Defesa a mais acaba no próximo turno dele'] = not a3.get('pele_f')
     S3, a3, b3 = copia(S2); S3['r'] = b3['abriu'] + 1; D['a Guarda Fechada: a abertura passa'] = not novas.esta(S3, a3, b3, 'errou')
+    # (o conferente) quatro que erram na mesma guarda: os quatro se abrem, e a luta para uma vez só
+    muitos = paradas = 0
+    for i in range(20):
+        S, a, b = monta('guarda_fechada', outros=3, sem=i); HB.arte_faz(S, a, 'guarda_fechada'); S['paradas'] = []; luta.semente(1800 + i)
+        for e in [x for x in S['L'] if x['lado'] == 'B']: turno(S, e['nome'])
+        ab = sum(x.get('abriu', -1) >= S['r'] for x in S['L']); muitos += ab > 1; paradas = max(paradas, sum('ABERTO' in x for x in S['paradas']))
+    D[f'a Guarda Fechada: vários se abrem na mesma guarda ({muitos} de 20), e a luta para uma vez ({paradas})'] = muitos > 5 and paradas == 1
+    # (o conferente) a areia é da mão livre: nada da arma que está na outra vai nela, nem se gasta
+    S, a, b = monta('areia_olhos', fam='besta', casas=2); HB.arte_faz(S, a, 'areia_olhos', ELE); D['a Areia nos Olhos: a besta continua carregada'] = a['recarga'] == 0
+    S, a, b = monta('areia_olhos', fam='besta', casas=2); a.update(recarga=1, _ra=2); D['a Areia nos Olhos: sai com a besta por recarregar'] = HB.arte_pode(S, a, 'areia_olhos', ELE)[0] == 'sim'
+    def arma_viva(S, a, b): a['arma'].update(veneno=2, efeitos=dict(derruba=True, vampira=.5, sangria=(.3, 3, False, False), expoe=True, brasa=True)); a.update(pv=a['pv'] - 50, uni_na_mao=[['remate', {}]], conta_golpes=True)
+    L = faz('areia_olhos', v, antes=arma_viva); pegou = [x for x in L if x[2]['pv'] < x[2]['pvmax']]
+    D['a Areia nos Olhos: o efeito, a dose e o remate que estão na arma ficam na arma'] = len(pegou) > v // 5 and all(a['pv'] == a['pvmax'] - 50 and not b['chao'] and not b['filetes'] and b['exposto'] < S['r'] and not b.get('veneno') and a['arma']['veneno'] == 2 and a.get('uni_na_mao') and 'derruba' not in a['usou'] for S, a, b, t in pegou)
+    D['a Areia nos Olhos: a arma não se gasta nem conta como usada, e o primeiro golpe da luta ainda está por vir'] = all(S['itens'][a['arma']['item']]['dur'][0] == S['itens'][a['arma']['item']]['dur'][1] and a['arma']['item'] not in S['usadas'] and not a.get('classe_bateu') and not a.get('classe_golpes') for S, a, b, t in L)
+    S, a, b = monta('areia_olhos'); a['raro'] = 'peso_mao'; a['_arte'] = dict(k='areia_olhos', gr=3); D['a Areia nos Olhos: não é técnica de dano (o Peso da Mão não sobe com terra)'] = not HB.tecnica_dano(a)
     return _fim('NV3 O QUE ELA DIZ, ELA FAZ', D)
 
 
