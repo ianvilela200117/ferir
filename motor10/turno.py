@@ -298,10 +298,10 @@ def secreto(e):
     return False
 
 
-def de_bastidor(e):
+def de_bastidor(e, eu=None):
     """(o jogador de guerra) a conta que o motor faz sozinho, e que ninguém viu: a da classe depois de cada luta, e o ferreiro do mundo que dá o efeito a uma peça da loja dele (muitas vezes noutra vila)"""
     t = e.get('texto') or ''
-    return e['tipo'] == 'classe' and t in M.CONTA_DA_CLASSE or e['tipo'] == 'forjar' and ' escolhe o efeito de ' in t and ' (o jeito d' in t
+    return e['tipo'] == 'classe' and t in M.CONTA_DA_CLASSE or e['tipo'] == 'forjar' and ' escolhe o efeito de ' in t and ' (o jeito d' in t and not (eu and eu in (e.get('quem') or ()))      # (o da peça do personagem é fato dele)
 
 
 def fatos(evs, teto=None, nasce=False, eu=None, lid=None):
@@ -327,7 +327,7 @@ def fatos(evs, teto=None, nasce=False, eu=None, lid=None):
         if e['tipo'] == 'viagem' and ' chega ' in (e.get('texto') or ''):      # (quem chegou, andou tudo)
             quem = e['texto'].split(' chega ')[0] + ' anda '; linhas = [x for x in linhas if not (x.get('anda') and x['texto'].startswith(quem))]; ultimo = None
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
-        if de_bastidor(e): continue
+        if de_bastidor(e, eu): continue
         mudo = not e.get('texto')
         if mudo: e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
         if e['tipo'] in M.ROTINA and not morte:

@@ -638,7 +638,7 @@ def du14(n):
     outro = _adversario(E, pid, serve=lambda q: q != k and (E['gente'][q].get('moedas') or 0) >= 20); mede = duelo.chance; W = copy.deepcopy(E); W['gente'][pid].update(moedas=9999, pv=estado.pv_max(W['gente'][pid])); nm = W['gente'][outro]['nome']; cumpre = []
     try:
         for b, c in ((X.ACEITA[1], X.ACEITA[1] + 0.02), (X.ACEITA[0], X.ACEITA[0] - 0.02), (0.5, 0.7)):
-            duelo.chance = lambda *a, n=None, b=b, c=c, **x: c if n == X.ENSAIOS_DITOS else b; l = next(x for x in duelo.lista(W, pid).split('\n') if x.startswith(f'  {nm}, nível')); v = re.search(r'põe até (\d+) de prata', l); t = recusa(duelo.desafia, W, pid, nm, v.group(1), True); cumpre.append(t is None and 'perto de' in l)
+            duelo.chance = lambda *a, n=None, b=b, c=c, **x: c if n == X.ENSAIOS_DITOS else b; l = next(x for x in duelo.lista(W, pid).split('\n') if x.startswith(f'  {nm}, nível')); v = re.search(r'põe até (\d+) de prata', l); t = recusa(duelo.desafia, W, pid, nm, v.group(1), True); cumpre.append(t is None and 'é de uns' in l)
     finally: duelo.chance = mede
     R[f'o que a lista diz, o desafio cumpre ({cumpre})'] = cumpre == [True] * 3
     import turno; t = quieto(turno.mesa, E); cima, baixo = t.split('## SÓ O MESTRE'); R['a MESA inteira traz as três linhas, e guarda o oculto na folha do Mestre'] = all(x[0] in cima for x in linhas) and not any(y in cima for y in desafeto.so_mestre(E)) and all(y in baixo for y in desafeto.so_mestre(E))

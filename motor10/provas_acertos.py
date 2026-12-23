@@ -752,6 +752,7 @@ def ac13():
             for leva in (0, 5):
                 E, pid = mundo(); y = E['gente'][pid]; y['carga'] = {**(y.get('carga') or {}), 'comida': leva}; y['corpo'].update(fome=5, sono=0, cansaco=0); t = ''
                 for e, o in regiao.estradas(E, y['lugar']):
+                    E['lugares'][e]['longe'] = 9            # (longe o bastante para a fome parar no meio)
                     if not E['lugares'][e].get('fechada') and 'A viagem para' not in t: X = copy.deepcopy(E); t = quieto(viagem.ir, X, pid, o)      # (X fica na estrada)
                 v[leva] = t; na_estrada = [recusa(m._minha, X, pid) or '' for m in (caca, masmorra)]
         finally: RG.VIAGEM['base'] = base
@@ -854,7 +855,7 @@ def _espera():
             if S['fim'] or f['estado'] != 'pe': return
             S['log'] = []; S['paradas'] = []; luta.rodada(S); log += S['log'] + S['paradas']; f = luta.por_nome(S, nome); t = '\n'.join(log); fila = luta._fila(S, f)
             for x, a in fica:                                # (a que muda de ação dentro da fila também se perdeu)
-                if a in sinal and not (x['acao'] == a and any(x is y for y in fila)) and sinal[a] not in t: mau.append(f"{quem}: `{od}`: a de {a} sumiu calada na rodada {S['r']}"); return
+                if a in sinal and not (x['acao'] == a and any(x is y for y in fila)) and sinal[a].lower() not in t.lower(): mau.append(f"{quem}: `{od}`: a de {a} sumiu calada na rodada {S['r']}"); return
     # (1) a Arte que espera o alcance, em cima do fôlego que enche: virava `segurar`, e a Arte se perdia
     for m, i, b in PB.TODAS:
         S0 = _longe(m, i)

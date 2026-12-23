@@ -1282,7 +1282,7 @@ def fe18(n):
             if 'de BREU' in t: break
         Q[f'{nm} está {quer} breu, no registro e no quadro'] = f'{nm} está {quer} BREU' in t and f'{quer} breu' in MG.linha(S, q(S, nm))
     import leitura
-    for nm, quer in (('Aurora', 'ESTÁ ABERTA'), ('Bento', 'ESTÁ ABERTO')):      # a parada de quem ficou sem fôlego; e o golpe livre em quem lança colado (saía "(lança com o inimigo colado)", como se fosse a arma)
+    for nm, quer in (('Aurora', 'a guarda está ABERTA'), ('Bento', 'a guarda está ABERTA')):      # a parada de quem ficou sem fôlego; e o golpe livre em quem lança colado (saía "(lança com o inimigo colado)", como se fosse a arma)
         S, f = cena(['seta'], inim=[gm(nm)], pos={EU: 0, nm: 1}); S.update(paradas=[], houve_parada=False); q(S, nm)['chao'] = True; leitura.abriu(S); Q[f'{nm} no chão: {quer}'] = any(quer + ' até se levantar' in x for x in S['paradas'])
     S, f = cena(['seta'], inim=[gm('Aurora')], pos={EU: 0, 'Aurora': 1}); manda(S, 'lancar seta em Aurora'); t = turno(S, f); Q['o golpe livre em quem lança colado diz o que é'] = '(golpe livre: feitiço com o inimigo colado)' in t and '(lança com' not in t
     # as frases tortas da mesa, e a conta que a tela não fazia
