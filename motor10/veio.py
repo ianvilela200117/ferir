@@ -409,7 +409,7 @@ def le(t):
 def pergunta():
     """(o cria.perguntas) a sexta pergunta da criação, igual para todos: (o texto, as opções). A build cuja única não tem um dos veios vai escrita na opção"""
     ops = []
-    for l, v in V.LETRA.items(): sem = _builds_sem(v); ops.append(f"{l}={NOME(v)}: {V.DIZ[v]}" + (f" (não muda nada em: {', '.join(sem)})" if sem else ''))
+    for l, v in V.LETRA.items(): sem = _builds_sem(v); ops.append(f"{l}={NOME(v)}: {V.NASCE[v]}" + (f" · não muda nada em: {', '.join(sem)}" if sem else ''))
     return 'Em que veio nasce a sua única? (a habilidade que só a sua classe tem; à escolha: sem resposta, ela nasce como a de todo mundo)', ops
 
 

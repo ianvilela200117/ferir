@@ -12,6 +12,8 @@ VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem vei
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
 DIZ = {'fundo': 'vale um degrau acima e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
+NASCE = {'fundo': 'mais forte (já nasce com os números do degrau de cima), pelo dobro do preço; na luta, o deixa exposto até o fim da rodada; fora dela, 1 de cansaço', 'largo': 'um uso a mais; a vez a mais custa o dobro e 1 de cansaço',
+         'leve': 'metade do preço e sem gastar ação, com três quartos da força', 'comum': 'a regra de sempre'}      # os mesmos, ditos a quem ainda vai nascer (a sexta pergunta da criação)
 PORQUE = {'fundo': 'o número dela não cresce', 'largo': 'ela não se conta por vezes, ou a segunda vez nunca viria', 'leve': 'o preço dela não se parte, ou ela não teria o que perder em troca, ou seria um golpe de graça'}      # por que um veio não serve a uma habilidade
 LETRA = {'a': 'fundo', 'b': 'largo', 'c': 'leve', 'd': 'comum'}      # as respostas da sexta pergunta da criação
 

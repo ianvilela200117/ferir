@@ -53,7 +53,7 @@ def ve1(n):
     ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
     ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.SEM_QUARTO) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER]
     for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
-    R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(v in V.PORQUE for v in V.VEIOS)
+    R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.NASCE and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(v in V.PORQUE for v in V.VEIOS)
     return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
 
 
@@ -208,7 +208,7 @@ def ve4(n):
     import turno
     R = {}; E = mundo(); quieto(cria.perguntas, E); ps = E['turno']['perguntas']; q6 = ps[5]; bs = cria.bercos(E)
     R['as cinco de sempre com o número de sempre, e a sexta, o veio'] = [(q['n'], q['cria']) for q in ps] == [(1, 'povo'), (2, 'berco'), (3, 'inclinacao'), (4, 'build'), (5, 'inclinacao2'), (6, 'veio')] and cria.CAMPOS == ('povo', 'berco', 'inclinacao', 'build', 'inclinacao2')
-    R['a sexta é curta, diz os quatro com o preço, e que é à escolha'] = list(q6['opcoes']) == list('abcd') and 'à escolha' in q6['texto'] and all(V.NOME[V.LETRA[l]] in t and V.DIZ[V.LETRA[l]] in t for l, t in q6['opcoes'].items()) and len(q6['texto']) + sum(map(len, q6['opcoes'].values())) < 700
+    R['a sexta é curta, diz os quatro com o preço, e que é à escolha'] = list(q6['opcoes']) == list('abcd') and 'à escolha' in q6['texto'] and all(V.NOME[V.LETRA[l]] in t and V.NASCE[V.LETRA[l]] in t for l, t in q6['opcoes'].items()) and len(q6['texto']) + sum(map(len, q6['opcoes'].values())) < 700
     m = turno.mesa(E); tam = len(m.encode()); R[f'a MESA da criação traz a sexta por inteiro, em menos de 13.000 bytes ({tam})'] = tam < 13000 and all(t in m for t in q6['opcoes'].values()) and 'à escolha' in m.split('Para nascer')[-1]
     sem_ = [b['nome'] for b in (x for tb in TB.BUILDS.values() for x in tb) if not veio.serve_a(veio.a_unica(dict(classe=dict(chave=b['classe']))), 'leve')]
     R['a opção do LEVE diz em que builds ele não muda nada, e o FUNDO e o LARGO servem a todas'] = all(x in q6['opcoes']['c'] for x in sem_) and 'não muda nada' not in q6['opcoes']['a'] + q6['opcoes']['b']
