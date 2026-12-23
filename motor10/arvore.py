@@ -230,6 +230,7 @@ def _ef_diz(n):
             out.append(f"{H.HABILIDADES[e[1]]['nome']}, nasce {H.GRAUS[grau_do(n['chave'], e[1])]}" + (' (o apelão)' if H.apelao(e[1]) else '') + ' (ocupa vaga)')
         else:
             v = e[2]; s = f"+{int(v * 100)}%" if isinstance(v, float) and v < 1 else f"+{v:g}"
+            if e[1] == 'tratar': out.append(f"+{'meio dia' if v == .5 else f'{v:g} dia' + 's' * (v > 1)} de repouso às feridas de quem ele trata"); continue      # (a equipe, acertos) é meio dia, e não metade dos dias: a tela dizia "+50% de dias de repouso a menos"
             out.append(f"{s} de {A.GANCHO_DIZ[e[1]]}")
     return ', '.join(out) + (f" ({n['diz']})" if n.get('diz') else '')
 

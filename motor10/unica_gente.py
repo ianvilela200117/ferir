@@ -496,7 +496,7 @@ def _palavra_na_boca(E, pid, k, n, feitico=None, **x):
     if _vale(E, _u(p, 'boca')): sys.exit(f"{p['nome']} já tem {T.nome_feitico(_u(p, 'boca')['f'])} na boca: uma palavra por vez. Nada mudou.")
     c = mana(E, p, f, T.FEITICOS[f]['mana'])
     if estado.mana(p) < c: sys.exit(f"{T.nome_feitico(f)} custa {c} de Mana; {p['nome']} tem {estado.mana(p)}. Nada mudou.")
-    ate = estado.agora(E) + M.BLOCOS_DIA if n['dura'] == '1 dia' else _amanhece(E)      # (a equipe, acertos) a da Recebida durava 1 bloco, e o mato fica a 2: dura até o dia virar (o giz é assim)
+    ate = estado.agora(E) + M.BLOCOS_DIA if n['dura'] == '1 dia' else min(_amanhece(E), estado.agora(E) + M.BLOCOS_DIA)      # (a equipe, acertos) a da Recebida durava 1 bloco, e o mato fica a 2: dura até o dia virar (o giz é assim); a dita de madrugada não dura mais que o dia inteiro da Firmada
     _blocos(E, pid, 0, unica.gasta(E, pid, k) + [['pessoa', pid, 'mana', 'soma', -c], _poe(pid, 'boca', dict(f=f, conjuracao=n['conjuracao'], mana=c, ate=ate))], f"{p['nome']} fecha a boca sobre uma palavra", 'lancar')
     return f"{p['nome']} diz {T.nome_feitico(f)} inteiro menos a última sílaba ({c} de Mana) e fecha a boca: na luta, `{p['nome']}: fazer solta em ALVO`, sem gastar ação. Dura {n['dura']}; enquanto isso, fala com −4."
 
@@ -3504,6 +3504,12 @@ def _alvo_do_limite(E, pid, k, x):
     return x
 
 
+def _feitico_dito(txt):
+    """(a equipe, acertos) o feitiço que tem este nome, com espaço ou hífen, com acento ou sem, em maiúscula ou não; None: nenhum"""
+    from magia import _sem_acento
+    raso = lambda t: _sem_acento(t).replace('-', ' ').strip(); return next((k for k in T.FEITICOS if raso(txt) in (raso(k), raso(T.nome_feitico(k)))), None)
+
+
 def comando(script, a=None):
     """(o main de cada script, na primeira linha) a ordem é de uma única da gente? Faz, grava, diz e devolve True"""
     a = sys.argv[1:] if a is None else list(a)
@@ -3519,6 +3525,7 @@ def comando(script, a=None):
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)
     for nome, v in zip(nomes, pos[1:]): x.setdefault(nome, v)
+    if nomes[-1:] == ('feitico',) and len(pos) > len(nomes): x['feitico'] = _feitico_dito(' '.join(pos[len(nomes):])) or x['feitico']      # (a equipe, acertos) `guarda Prender`, `truque fio aceso`: como a mesa o escreve
     x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
     if 'ids2' in x: x['ids'] = ','.join(filter(None, (x['ids'], x.pop('ids2'), x.pop('ids3', None))))
     unica._dominios(); _falta(script, pos[0], k, nomes, x)

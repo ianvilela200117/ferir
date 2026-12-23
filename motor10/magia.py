@@ -1178,8 +1178,9 @@ def decide(S, f, o, pagou):
 
 def _da_vez(S, f):
     """a ordem de magia que está valendo, e a que está em cima dela: a do topo (nada em cima), ou o `lancar ... sempre` que segue debaixo da Arte que ainda espera o alcance (luta._viva)"""
-    o = S['ordens'].get(f['nome']) or {}; a = o.get('antes') or {}
-    return (a, o) if o.get('acao') in ('fazer', 'unica') and a.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else (o, None)
+    o = S['ordens'].get(f['nome']) or {}; a, cima = o, None
+    while a.get('acao') in ('fazer', 'unica') and a.get('antes'): cima, a = a, a['antes']      # (a equipe, acertos) as que esperam em cima podem ser duas (a única e a Arte)
+    return (a, cima) if a.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else (o, None)
 
 
 def _volta(S, f, txt=None):

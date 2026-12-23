@@ -720,6 +720,12 @@ def _venda_diz(E, pid):
     return pt, ptp, ''.join('; ' + x for x in diz + ([f'o mercador do balcão: {q(-b)} nos bens'] if b else []))
 
 
+def _mais_diz(E, pid):
+    """(a equipe, acertos) o que ela lhe paga por cima da parte: o Carisma e os nós da venda, cada um com o número dele (dizia "o seu Carisma" da soma dos dois)"""
+    import atributos, tabelas_atributos as TA, arvore
+    p = E['gente'][pid]; return ''.join(f"; {q}: {_pct(abs(x))} {'a mais' if x > 0 else 'a menos'}" for q, x in (('o seu Carisma', TA.venda(atributos.le(E, p, 'Carisma'))), ('os seus nós', arvore.mod(p, 'venda'))) if x)
+
+
 def ver(E, pid):
     """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga"""
     p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; pop = povo(E, lid)
@@ -728,7 +734,7 @@ def ver(E, pid):
     carga = p.get('carga', {}); itens = E['itens']['itens']
     cv = compra_vezes(E, pid); pq = _compra_diz(E, pid); ca = carisma(E, pid); pt, ptp, mais = _venda_diz(E, pid)      # (a equipe, acertos) a parte de hoje com a única dentro, uma vez só, e cada coisa pelo nome dela         # (a etapa dos atributos) a Astúcia na compra e o Carisma na venda (com 50, nada: a frase de sempre)
     L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa " + (f"{_pct(cv - 1)} a mais" if cv > 1 + 1e-9 else f"{_pct(1 - cv)} a menos que o preço do dia" if cv < 1 - 1e-9 else 'o preço do dia') + (f" ({', '.join(pq)})" if pq else '') + ' · '
-         f"a loja paga {_pct(pt)} do preço pelos bens e {_pct(ptp)} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))}{mais})" + (f"; o seu Carisma: {_pct(ca)} {'a mais' if ca > 0 else 'a menos'}".replace('-', '') if ca else '')
+         f"a loja paga {_pct(pt)} do preço pelos bens e {_pct(ptp)} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))}{mais})" + _mais_diz(E, pid)
          + (f"; a folga da loja: pelos bens ela não lhe paga mais que {_pct(round(teto_venda(E, pid), 4))} do preço do dia ({_pct(C.FOLGA)} abaixo do que cobraria de você)" if pt * (1 + ca) > teto_venda(E, pid) + 1e-9 else '')]
     fr = raras(E, lid); tem = [b for b in C.bens() if b not in fr and (l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0)]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
     if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]

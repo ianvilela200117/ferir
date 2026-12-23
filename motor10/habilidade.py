@@ -486,11 +486,10 @@ def decide(S, f, o, pagou):
     if f.get('controla'):
         if o.get('acao') != 'fazer': return None
         if o['hab'] in H.ARTES: return _decide_arte(S, f, o, pagou)
-        k = o['hab']; ant = o.get('antes'); sempre = o.get('sempre')
-        def volta_ordem():
-            if ant: S['ordens'][f['nome']] = ant
-            else: S['ordens'].pop(f['nome'], None)
+        k = o['hab']; sempre = o.get('sempre')
+        def volta_ordem(): L._acabou(S, f, o)               # (a equipe, acertos) a única que espera em cima dela fica
         why = _nao_pode(S, f, k, o.get('alvo'))
+        if not why and not sempre and f.get('_a_mais'): return None      # (a equipe, acertos) a ação a mais do esforço só golpeia: o Brado, a Mira esperam o turno que vem (saíam da fila sem se fazer, calados)
         if why:                                             # sem `sempre`, a ordem de uma vez que não pôde para a luta; com `sempre`, acabou o que paga: volta a ordem de antes
             volta_ordem(); L._para(S, f, (f"a ordem {_contrai('de', k)} acabou: {why}" if sempre else f"a habilidade da ordem não pôde: {why}"), so_controlado=True); return None
         if sempre:                                          # (6.4) com `sempre`, a ordem vale até acabar o que paga, o alvo cair ou vir outra ordem
@@ -781,9 +780,7 @@ def _decide_arte(S, f, o, pagou):
     """a ordem `fazer ARTE` de quem o jogador comanda: sai quando pode; enquanto não pode (o alcance, as ações, a Arte do turno), ele segue a ordem de antes (anda, bate, toma
     fôlego) e ela espera; o que falta de vez (o alvo caiu, a Mana, a arma) para a luta e pergunta. Com `sempre`, uma por turno, e a falta de fôlego só faz esperar"""
     k = o['hab']; sempre = o.get('sempre'); st, why = arte_pode(S, f, k, o.get('alvo'), o.get('casa'), pagou)
-    def volta_ordem():
-        if o.get('antes'): S['ordens'][f['nome']] = o['antes']
-        else: S['ordens'].pop(f['nome'], None)
+    def volta_ordem(): L._acabou(S, f, o)                   # (a equipe, acertos) a única que espera em cima dela fica
     if st == 'espera' or (st == 'nao' and sempre and 'fôlego' in why): return None
     if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar': return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
     if st == 'nao':
