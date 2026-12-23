@@ -473,6 +473,7 @@ def _nucleos(E):
 
 
 # ==================== A MÃO RUIM E O LADRÃO ====================
+_DO_BANDO = ('bando', 'viram', 'some', 'crime', 'perg', 'visto')      # o que o livro guarda enquanto a peça está com o bando
 def _some(E, it, lid, est, de=None):
     """a peça vai parar na mão do bando de uma estrada (sumiu da prateleira, ou foi tomada de quem a levava)"""
     hoje = _dia(E); r = dict(_rec(E, it['id']), bando=est, some=dict(dia=hoje, onde=lid, de=de)); r.pop('viram', None)
@@ -494,17 +495,31 @@ def _busca(E, iid, r):
 def _com_bando(E): return [(iid, r) for iid, r in sorted((_oc(E).get('lamina') or {}).items()) if isinstance(r, dict) and r.get('bando') and isinstance(E['itens']['itens'].get(iid), dict) and E['itens']['itens'][iid].get('onde') == r['bando']]
 
 
+def viu(E, enc):
+    """(o gancho do viagem.anda) o bando do encontro traz a peça dele: daqui em diante ele sabe com quem ela está. Os efeitos"""
+    iid = (enc or {}).get('peca'); r = _rec(E, iid) if iid else {}; return [_poe(iid, dict(r, visto=_dia(E)))] if r.get('bando') else []
+
+
+def _sabe(E, r):
+    """o que ele já sabe da peça que está com o bando: '' (só que ela sumiu), 'visto' (viu-a na mão de um deles, na estrada) ou 'crime' (a notícia do crime chegou, ou o guarda veio perguntar)"""
+    eu = estado.eu(E); s = (r.get('some') or {}).get('dia', 0)
+    if not r.get('bando') or not _vivo(E, eu): return ''
+    if r.get('crime', -1) >= s and (r.get('perg', -1) >= s or chegou(E, r['bando'], r['crime'], estado.onde(E, eu))): return 'crime'
+    return 'visto' if r.get('visto', -1) >= s else ''
+
+
 def sumida(E, it):
-    """(o gancho do itens.py: a janela e a lista) a peça que está com o bando: a mesa só sabe que ela sumiu, de onde e quando; o resto é segredo do Mestre. {historia (até o dia em que sumiu), diz}, ou None"""
+    """(o gancho do itens.py: a janela e a lista) a peça que está com o bando: a mesa só diz que ela sumiu, de onde e quando, até ele saber mais; o resto é segredo do Mestre.
+    {historia (só o que ele sabe), diz, curto}, ou None"""
     r = _rec(E, it.get('id')) if vale(E) else {}; x = r.get('some') or {}
     if not r.get('bando') or it.get('onde') != r['bando']: return None
-    hs = list(it.get('historia') or []); i = max((j for j, h in enumerate(hs) if h.startswith(f"Dia {x.get('dia')}: ") and (': sumiu da prateleira ' in h or ': tomada de ' in h)), default=len(hs) - 1)
-    return dict(historia=hs[:i + 1], diz='Sumiu: ninguém sabe quem a tem')
+    hs = list(it.get('historia') or []); i = max((j for j, h in enumerate(hs) if h.startswith(f"Dia {x.get('dia')}: ") and (': sumiu da prateleira ' in h or ': tomada de ' in h)), default=len(hs) - 1); s = _sabe(E, r); com = f"com o bando {estado.de(E, r['bando'])}"
+    return dict(historia=hs if s == 'crime' else hs[:i + 1], diz=f"Está {com}" if s else 'Sumiu: ninguém sabe quem a tem', curto=com if s else 'sumiu')
 
 
 def _volta(E, iid, r, lid, quem=None):
     """os efeitos da peça que sai da mão do bando: fica com quem a tomou (e em uso, se é melhor para ele), ou volta à prateleira do lugar"""
-    it = E['itens']['itens'][iid]; hoje = _dia(E); r2 = {k: v for k, v in r.items() if k not in ('bando', 'viram', 'some')}; ve = None
+    it = E['itens']['itens'][iid]; hoje = _dia(E); r2 = {k: v for k, v in r.items() if k not in _DO_BANDO}; ve = None
     if quem:
         f, a, b = muda(E, quem, iid); ve = _veste(E, quem, dict(it, dono=None)) if b - a >= N.GANHO else None
         if ve: r2.update(dia=hoje, onde=lid, como='tomada', quem=quem, contra=list(f), antes=round(a, 3), depois=round(b, 3))
@@ -540,11 +555,11 @@ def _bandos(E):
         viram = [k for k in sorted(E['gente']) if _vivo(E, k) and E['gente'][k].get('lugar') == lid and E['gente'][k].get('papel') and not mestre(E, k)] if _vivo(E, f) else []
         rs.shuffle(viram); viram = viram[:N.CRIME_LEMBRAM]
         for q in viram: ef += gente.lembra(E, q, f, 'a arma dele está na mão do bando', N.CRIME_PESO)
-        ef += [_poe(iid, dict(r, viram=viram, crime=_dia(E))), ['item', iid, 'historia', 'junta', f"Dia {_dia(E)}: na mão do bando, sangrou um carreteiro {estado.em(E, est)}"]]
+        g = next((k for k in sorted(E['gente']) if _vivo(E, k) and E['gente'][k].get('papel') in ('capitão', 'guarda') and E['gente'][k].get('lugar') in pontas and k != eu), None) if _vivo(E, f) and f == eu else None
+        ef += [_poe(iid, dict(r, viram=viram, crime=_dia(E), **({'perg': _dia(E)} if g else {}))), ['item', iid, 'historia', 'junta', f"Dia {_dia(E)}: na mão do bando, sangrou um carreteiro {estado.em(E, est)}"]]
         ef += noticias.nova(E, est, f"salteadores sangraram um carreteiro {estado.em(E, est)}: a arma era {diz_peca(E, it)}", 2, ('estrada', 'crime'), ja=ef)
         estado.aplica(E, 'rival', ef, onde=est, quem=viram, texto=f"o bando {estado.de(E, est)} fere com {it['nome']}")
-        g = next((k for k in sorted(E['gente']) if _vivo(E, k) and E['gente'][k].get('papel') in ('capitão', 'guarda') and E['gente'][k].get('lugar') in pontas and k != eu), None)
-        if g and _vivo(E, f) and f == eu:
+        if g:
             fm = _partes_nome(E, it)[0] == 'a'; su, mi, el = ('sua', 'minha', 'ela') if fm else ('seu', 'meu', 'ele')
             caixa.nova(E, g, f"saber se é {su} {_com_artigo(E, it)} que o bando {estado.de(E, est)} usa: feriram um carreteiro com {el}", _dia(E) + 7,
                        dict(a=f'é {mi}: conta o peso e o corte d{el} (por {N.BUSCA_DIAS} dias a ronda sabe o que procura, +{N.BUSCA_RONDA})', b=f'nega que seja {su}' + (f' (o seu sinete está n{el}: ninguém acredita, e o guarda não esquece)' if it.get('sinete') else ' (metade das vezes acreditam, e o lugar esquece; se não, o guarda não esquece)')),
@@ -610,7 +625,7 @@ def toma(E, pid, enc, S, L):
     f = next((x for x in S['L'] if x['lado'] == 'B' and x['nome'] == enc.get('peca_com')), None); ar = _partes_nome(E, it)[0]
     if f is not None and f['estado'] not in ('morto', 'caido', 'rendido'): L.append(f"Quem levava {diz_peca(E, it, pid)} fugiu com el{'a' if ar == 'a' else 'e'}."); return []
     L.append(f"{_mai(diz_peca(E, it, pid))} ({iid}) estava na mão de um deles: agora é de {_nome(E, pid)} (guardad{ar}).")
-    return [['item', iid, 'dono', 'poe', pid], ['item', iid, 'historia', 'junta', f"Dia {_dia(E)}: {_nome(E, pid)} a tomou dos salteadores {estado.em(E, r['bando'])}"], _poe(iid, {k: v for k, v in r.items() if k not in ('bando', 'viram', 'some')})]
+    return [['item', iid, 'dono', 'poe', pid], ['item', iid, 'historia', 'junta', f"Dia {_dia(E)}: {_nome(E, pid)} a tomou dos salteadores {estado.em(E, r['bando'])}"], _poe(iid, {k: v for k, v in r.items() if k not in _DO_BANDO})]
 
 
 # ==================== O TÍTULO QUE VALE ====================
@@ -849,7 +864,7 @@ def _linhas(E, eu, tudo=False):
             x = r.get(c)
             if isinstance(x, dict) and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {_nome(E, x['quem'])} {x['txt']}." + (f" {_mai(nm)} ficou lá." if c == 'caiu' and it.get('onde') == x['onde'] else '')))
         x = r.get('some')
-        if isinstance(x, dict) and r.get('bando') and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {nm} sumiu " + (f"de {_nome(E, x['de'])}, {estado.em(E, x['onde'])}" if x.get('de') else f"da prateleira {estado.de(E, x['onde'])}") + '. Ninguém sabe quem levou.'))
+        if isinstance(x, dict) and r.get('bando') and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {nm} sumiu " + (f"de {_nome(E, x['de'])}, {estado.em(E, x['onde'])}" if x.get('de') else f"da prateleira {estado.de(E, x['onde'])}") + ('. Ninguém sabe quem levou.' if tudo or not _sabe(E, r) else f". Está com o bando {estado.de(E, r['bando'])}.")))
     return sorted(out, key=lambda y: -y[0])
 
 
@@ -906,7 +921,8 @@ def so_mestre(E):
 def livro(E, tudo=False):
     eu = estado.eu(E); L = [('- ' + t) for _, t in _linhas(E, eu, tudo)]
     al = [f"- {diz_peca(E, it, eu, cat=True)} [{it['id']}]: com {_nome(E, k)} ({_papel(E['gente'][k])}, {estado.em(E, E['gente'][k]['lugar'])})" + (f"; {estado.tantos(n, 'feito')}" if n else '') + ('' if it.get('uso') else '; guardad' + _partes_nome(E, it)[0]) for it, k, n, _ in _alheias(E, eu, tudo)]
-    return '\n'.join((['O QUE FIZERAM'] + L if L else []) + (['NA MÃO DE QUEM'] + al if al else []) + (so_mestre(E) if tudo else [])) or 'nada chegou aqui, ainda, das suas peças que andam pelo mundo.'
+    corpo = (['O QUE FIZERAM'] + L if L else []) + (['NA MÃO DE QUEM'] + al if al else []) + (so_mestre(E) if tudo else [])
+    return '\n'.join((['SÓ O MESTRE (também o que a notícia ainda não trouxe)'] if tudo else []) + corpo) if corpo else 'nada chegou aqui, ainda, das suas peças que andam pelo mundo.'
 
 
 # ==================== A ENTRADA ====================

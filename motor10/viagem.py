@@ -111,7 +111,7 @@ def anda(E, pid):
         if _p(E, pid)['estado'] != 'vivo': return f"{p['nome']} morreu na estrada."
         v['feitos'] += k
         if enc:
-            v.update(fase='encontro', encontro=enc); _marca(E, pid, v, f"{_diz_enc(E, enc)} {estado.em(E, v['estrada'])}")
+            v.update(fase='encontro', encontro=enc); _marca(E, pid, v, f"{_diz_enc(E, enc)} {estado.em(E, v['estrada'])}", mais=__import__('nome_lamina').viu(E, enc) if enc.get('peca') else ())      # (a equipe, nome) quem viu a peça na mão do bando sabe onde ela está
             return '\n'.join(L + [le(E, pid)])
         _marca(E, pid, v, f"{p['nome']} anda {estado.em(E, v['estrada'])} ({v['feitos']} de {v['longe']} blocos)")
         if v.get('devagar') and not pq and v['feitos'] < v['longe']: return '\n'.join(L + [f"{v['feitos']} de {v['longe']} blocos: nada no caminho. `viagem.py segue` anda mais um."])

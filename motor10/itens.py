@@ -455,7 +455,7 @@ def _no_mundo(estado, a, op, pos):
     E = estado.carrega(); L = E['itens']['itens']
     quem = lambda x: x if x in E['gente'] else next((k for k, p in E['gente'].items() if p['nome'] == x), None) or sys.exit(f'não há a pessoa "{x}" no mundo (use o id ou o nome: {", ".join(E["gente"])})')
     dono_diz = lambda it: (f" · de {E['gente'][it['dono']]['nome']}" + (' (em uso)' if it.get('uso') else '') if it.get('dono') in E['gente'] else f" · {estado.em(E, it['onde'])}" + (', no chão' if it.get('solto') else '') if it.get('onde') in E['lugares'] else '')
-    diz_, dono_diz = dono_diz, lambda it: ' · sumiu' if __import__('nome_lamina').sumida(E, it) else diz_(it)      # (a equipe, nome) a que está com o bando: a lista só diz que sumiu
+    diz_, dono_diz = dono_diz, lambda it: ' · ' + s['curto'] if (s := __import__('nome_lamina').sumida(E, it)) else diz_(it)      # (a equipe, nome) a que está com o bando: a lista só diz o que ele já sabe
     if a[0] == 'ver':
         alvo = quem(op['dono']) if op.get('dono') else None
         for i, it in L.items():
@@ -495,7 +495,7 @@ def _janela_mundo(E, it):
     if v.get('dono'): v['dono'] = nome(v['dono']) + (' (em uso)' if it.get('uso') else ' (na guarda)' if it['tipo'] != 'nucleo' else '')
     if v.get('feito_por'): v['feito_por'] = nome(v['feito_por'])
     if v.get('sinete'): v['sinete'] = nome(v['sinete'])
-    sm = __import__('nome_lamina').sumida(E, it)             # (a equipe, nome) a peça que sumiu: quem a tem, e onde ela anda, é segredo do Mestre
+    sm = __import__('nome_lamina').sumida(E, it)             # (a equipe, nome) a peça que sumiu: quem a tem, e onde ela anda, é segredo do Mestre até ele saber
     if sm: return janela(dict(v, historia=sm['historia'])) + '\n' + sm['diz']
     txt = janela(v)
     if it.get('onde') in E['lugares'] and it['tipo'] != 'nucleo': txt += f"\nEstá {E['lugares'][it['onde']].get('em', it['onde'])}" + ((', no chão, junto de um corpo: quem fica com ela é decisão de cena' if it.get('corpo') else ', no chão, de quem achar') if it.get('solto') else ', sem dono')
