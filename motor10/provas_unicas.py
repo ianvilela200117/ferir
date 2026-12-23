@@ -787,24 +787,28 @@ def _a_dose_dele(g):
     c = cena(); sem = quieto(mercado.vender, c.E, c.eu, 'cura:0', 5)['prata']; c = cena(); p0 = c.p['moedas']; recusa(c.manda, 'mercado', 'vender cura:0 5 prova'); return c.p['moedas'] - p0, sem
 
 
-def _laco_da_medida(g, dias):
-    """o robô que faz TODO DIA a peça que um morador da capital pode levar (a arma da mão dele, a armadura inteira do material que veste, o escudo; da Rara para baixo) e a vende pela Medida, do mais rico
-    ao mais pobre; e o mesmo homem, sem a única, que vende as MESMAS peças à loja nos mesmos dias → (a prata do primeiro, a do segundo, as peças vendidas, quantos fregueses)"""
+def _laco_da_medida(g, dias, unica_='medida_do_fregues', ordem='medida {i} para={q}'):
+    """o robô que faz TODO DIA a peça que um morador da capital pode levar (a arma da mão dele, a armadura inteira do material que veste, o escudo; da Rara para baixo) e a vende pela Medida (ou, dada a
+    `ordem`, pelo contrato de sangue: o que ainda falta receber no fim conta como recebido), do mais rico ao mais pobre; e o mesmo homem, sem a única, que vende as MESMAS peças à loja nos mesmos dias
+    → (a prata do primeiro, a do segundo, as peças vendidas, quantos fregueses)"""
     import mercado, tabelas as T, tabelas_mundo as M
     def pecas_para(c, q):
         I = c.E['itens']['itens']; b = c.E['gente'][q]; veste = next((x for x in I.values() if x.get('dono') == q and x['tipo'] == 'armadura' and x.get('uso')), None)
         fams = sorted((f for f in (b.get('maestria') or {}) if f in T.FAMILIAS), key=lambda f: -M.peso_da_peca('arma', familia=f)) or ['espada']       # (quem não tem mão em arma nenhuma: a espada, que o código de antes vendia a qualquer um)
         return [(t, cat, k) for cat in (2, 1, 0) for t, k in [('arma', dict(familia=f)) for f in fams] + [('armadura', dict(material=(veste or {}).get('material') or 'couro', cobre=['cabeça', 'tronco', 'braços', 'pernas'])), ('escudo', {})]]
     def faz(c, t, cat, k): return c.peca(t, cat, nome=f'{t} de prova', historia=[f"Dia {c.E['relogio']['dia']}: forjada"], **k)
-    c = _Cena('medida_do_fregues', g); _capital(c); c.p['moedas'] = 5000; feitas = []; fora = {}
+    c = _Cena(unica_, g); _capital(c); c.p['moedas'] = 5000; feitas = []; fora = {}
     for dia in range(dias):
         for q in sorted((q for q in c.todos if c.E['gente'][q]['estado'] == 'vivo'), key=lambda q: -c.E['gente'][q]['moedas']):
             for t, cat, k in pecas_para(c, q):
                 ch = (q, t, cat, str(k))
                 if fora.get(ch, -1) >= dia: continue
                 i = faz(c, t, cat, k)
-                try: c.manda('mercado', f'medida {i} para={q}'); feitas.append((dia, t, cat, k, q)); break
-                except SystemExit as e: del c.E['itens']['itens'][i]; fora[ch] = dia + 6 if ' de prata' in str(e) else 10 ** 6      # o que ele não pode pagar, tenta de novo na semana seguinte; o que ele não usa, não tenta mais
+                try: c.manda('mercado', ordem.format(i=i, q=q)); feitas.append((dia, t, cat, k, q)); break
+                except SystemExit as e:
+                    del c.E['itens']['itens'][i]
+                    if ': já f' in str(e): break           # os contratos abertos já são quantos a única deixa: hoje não assina mais ninguém
+                    fora[ch] = dia + 6 if ' de prata' in str(e) else 10 ** 6      # o que ele não pode pagar, tenta de novo na semana seguinte; o que ele não usa, não tenta mais
             else: continue
             break
         _dorme(c)
@@ -812,7 +816,42 @@ def _laco_da_medida(g, dias):
     for dia in range(dias):
         if dia in por: recusa(mercado.vender_peca, d.E, d.eu, faz(d, *por[dia][1:4]))
         _dorme(d)
-    return c.p['moedas'] - 5000, d.p['moedas'] - 5000, feitas, len({x[4] for x in feitas})
+    aberto = sum(m['prata'] for m in (c.p['marca'].get('u_sangue') or {}).get('L', []))
+    return c.p['moedas'] - 5000 + aberto, d.p['moedas'] - 5000, feitas, len({x[4] for x in feitas})
+
+
+def _laco_da_quente(cat, dias, familia='espada'):
+    """o robô que forja TODO DIA uma peça nova e a vende quente (a Plena), aceita a próxima encomendada e a entrega com a peça do dia seguinte; e o mesmo homem, sem a única, que vende as mesmas à loja
+    → (a prata do primeiro, a do segundo, as vendas quentes, as entregas)"""
+    import mercado, caixa
+    def nova(c): return c.peca('arma', cat, familia=familia, nome='espada de prova', historia=[f"Dia {c.E['relogio']['dia']}: forjada"])
+    c = _Cena('vendido_quente', 2); _capital(c); d = _Cena('fiado', 0); d.p['classe'].update(chave='malhador', P=[], ps=[]); _capital(d); q = ent = 0
+    for x in (c, d): x.p['moedas'] = 5000
+    for _ in range(dias):
+        i = nova(c)
+        if (c.p['marca'].get('u_obra') or {}).get('L') and recusa(c.manda, 'oficio', f'entrega {i}') is None: ent += 1
+        elif recusa(c.manda, 'mercado', f'quente {i}') is None:
+            q += 1
+            for x in list(caixa.abertos(c.E)): recusa(caixa.responde, c.E, x[0], 'a')
+        i = nova(d); recusa(mercado.vender_peca, d.E, d.eu, i)
+        for x in (c, d):                                    # a que ninguém quis não fica na mochila
+            for i in [i for i, y in x.E['itens']['itens'].items() if y.get('dono') == x.eu and y['nome'] == 'espada de prova']: del x.E['itens']['itens'][i]
+            _dorme(x)
+    return c.p['moedas'] - 5000, d.p['moedas'] - 5000, q, ent
+
+
+def _laco_do_leilao(g, dias, cat=2):
+    """o robô que leva a leilão uma espada Rara cada vez que Quem Dá Mais volta a valer na capital; e o mesmo homem, sem a única, que vende as mesmas à loja nos mesmos dias
+    → (a prata do primeiro, a do segundo, as arrematadas, os leilões)"""
+    import mercado
+    c = _Cena('quem_da_mais', g); _capital(c); d = _Cena('fiado', 0); d.p['classe'].update(chave='malhador', P=[], ps=[]); _capital(d); passo = U.HABS['quem_da_mais']['numeros'][U.GRAUS[g]]['a_cada_dias']; foi = tentou = 0
+    for x in (c, d): x.p['moedas'] = 5000
+    for dia in range(dias):
+        if dia % passo == 0:
+            i, j = (x.peca('arma', cat, familia='espada', nome='espada de prova', historia=[f"Dia {x.E['relogio']['dia']}: forjada"]) for x in (c, d)); tentou += 1
+            c.manda('mercado', f'leilao {i}'); foi += c.E['itens']['itens'][i]['dono'] != c.eu; recusa(mercado.vender_peca, d.E, d.eu, j)
+        _dorme(c); _dorme(d)
+    return c.p['moedas'] - 5000, d.p['moedas'] - 5000, foi, tentou
 
 
 def _caso_da_encomenda():
@@ -828,6 +867,27 @@ def _caso_da_encomenda():
         b = c.peca('arma', 1, familia='adaga', nome='adaga nova de prova', historia=[hoje]); b0 = mercado.balcao(c.E, l); t = recusa(c.manda, 'oficio', f'entrega {b}')
         if t is not None: ruins.append(f'a adaga nova não foi aceita na entrega ({t[:80]})')
         elif mercado.balcao(c.E, l) <= b0: ruins.append('a entrega à loja não ocupou o balcão')
+    c = _Cena('vendido_quente', 2)                          # com o balcão ocupado: a próxima sai pelo preço desta venda, e não pelo do balcão vazio
+    for _ in range(3): quieto(mercado.vender_peca, c.E, c.eu, c.peca('arma', 1, familia='adaga', nome='adaga de antes'))
+    a = c.peca('arma', 1, familia='espada', nome='espada de prova', historia=[hoje]); p0 = c.p['moedas']; c.manda('mercado', f'quente {a}'); pagou = c.p['moedas'] - p0
+    quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]
+    if m['prata'] > pagou + 1: ruins.append(f"com 3 lugares do balcão ocupados, a casa pagou {pagou} pela espada quente e encomenda a próxima por {m['prata']}")
+    c = _Cena('vendido_quente', 2)                          # duas vendas quentes em dois dias, com a caixa respondida só no fim: o que ele aceita, ele tem
+    for f in ('espada', 'machado'): dia = c.E['relogio']['dia']; i = c.peca('arma', 1, familia=f, nome=f + ' de prova', historia=[f'Dia {dia}: forjada']); c.manda('mercado', f'quente {i}'); c.vira()
+    n = [recusa(caixa.responde, c.E, x[0], 'a') for x in list(caixa.abertos(c.E))].count(None); tem = len((c.p['marca'].get('u_obra') or {}).get('L', []))
+    if not n or tem != n: ruins.append(f'aceitou {n} encomendas e ficou com {tem}')
+    return ruins
+
+
+def _caso_do_corpo():
+    """a peça que o freguês leva na Medida muda o que ele usa para melhor: quem luta de espada não passa a lutar da adaga que comprou, e ninguém troca a armadura inteira por um peito → as frases do que falhou"""
+    ruins = []
+    def cena(): c = _Cena('medida_do_fregues', 2); c.poe(['pessoa', c.q, 'moedas', 'soma', 4000]); c.E['itens']['itens'] = {i: x for i, x in c.E['itens']['itens'].items() if x.get('dono') != c.q}; return c
+    c = cena(); c.E['gente'][c.q]['maestria'] = {'espada': 4, 'adaga': 1}; c.peca('arma', 0, dono=c.q, familia='espada', uso='arma', nome='espada do guarda'); i = c.peca('arma', 1, familia='adaga', nome='adaga de prova')
+    t = recusa(c.manda, 'mercado', f'medida {i} para={c.q}'); uso = c.E['itens']['itens'][i].get('uso')
+    if t is not None or uso != 'arma2': ruins.append(f'o guarda da espada (mão 4) comprou uma adaga Incomum (mão 1) e ela foi para {uso} ({str(t)[:60]})')
+    c = cena(); c.peca('armadura', 0, dono=c.q, material='couro', cobre=['tronco', 'braços', 'pernas'], uso='veste', nome='couro do guarda'); i = c.peca('armadura', 1, material='couro', cobre=['tronco'], nome='peito de prova')
+    if recusa(c.manda, 'mercado', f'medida {i} para={c.q}') is None: ruins.append('o guarda trocou a armadura inteira por um peito, e saiu com os braços e as pernas de fora')
     return ruins
 
 
@@ -845,6 +905,19 @@ def _caso_do_sangue():
     if t is None: ruins.append(f"o freguês assinou 1.500 de comida ({c.p['marca']['u_sangue']['L'][0]['prata']} de prata): uma casa não usa isso")
     c = cena(); c.poe(['pessoa', c.q, 'moedas', 'soma', 12 - c.E['gente'][c.q]['moedas']]); t = recusa(c.manda, 'mercado', f'vender pano 5 sangue com={c.q}')
     if t is None: ruins.append(f"o freguês de 12 de prata assinou por {c.p['marca']['u_sangue']['L'][0]['prata']}")
+    # a PEÇA: a mesma porta da Medida (só a quem a vai usar, uma de cada tipo por estação), sobre o que a loja paga hoje, com o balcão
+    def com_espada():
+        c = cena(); c.poe(['pessoa', c.q, 'moedas', 'soma', 5000]); c.E['itens']['itens'] = {i: x for i, x in c.E['itens']['itens'].items() if x.get('dono') != c.q}
+        for _ in range(3): quieto(mercado.vender_peca, c.E, c.eu, c.peca('arma', 1, familia='adaga', nome='adaga de antes'))
+        return c, c.peca('arma', 1, familia='espada', nome='espada de prova')
+    c, i = com_espada(); c.E['gente'][c.q]['maestria'] = {}; t = recusa(c.manda, 'mercado', f'vender {i} sangue com={c.q}')
+    if t is None: ruins.append('quem não tem mão em espada assinou por uma')
+    c, i = com_espada(); c.E['gente'][c.q]['maestria'] = {'espada': 3}; loja = mercado.paga_peca(c.E, c.eu, c.E['itens']['itens'][i]); t = recusa(c.manda, 'mercado', f'vender {i} sangue com={c.q}'); m = ((c.p['marca'].get('u_sangue') or {}).get('L') or [None])[0]
+    if t is not None or not m: ruins.append(f'a espada não se assinou ({str(t)[:80]})')
+    else:
+        if m['prata'] > math.floor(loja * (1 + pr)) + 1: ruins.append(f"a espada, com 3 lugares do balcão ocupados: a loja paga {loja} e o trato {m['prata']}")
+        if c.E['itens']['itens'][i].get('uso') != 'arma': ruins.append('a espada do trato não foi à mão do freguês')
+        if recusa(c.manda, 'mercado', f"vender {c.peca('arma', 2, familia='espada', nome='outra espada de prova')} sangue com={c.q}") is None: ruins.append('o mesmo freguês assinou por duas armas na mesma estação')
     return ruins
 
 
@@ -864,11 +937,17 @@ def _caso_do_fiado():
 
 
 def _caso_sem_a_peca():
-    """a ordem que pede uma peça, dada sem ela: a recusa diz o uso da ordem, e não procura o item "None" → as frases do que falhou"""
+    """CADA ordem das únicas da gente, dada sem mais nada: a que pede uma peça, uma pessoa ou uma sala diz o uso dela (antes 24 iam ao Livro procurar o item "None" ou a pessoa "None", e duas caíam com erro
+    de programa); a que vale sozinha se faz ou recusa pelo estado → as frases do que falhou"""
+    import unica_gente
     ruins = []
-    for k, script, ordem in (('vendido_quente', 'oficio', 'entrega'), ('vendido_quente', 'mercado', 'quente'), ('sinete', 'oficio', 'sela'), ('medida_do_fregues', 'mercado', 'medida')):
-        c = _Cena(k, 2); antes = _foto(c); t = recusa(c.manda, script, ordem)
-        if t is None or 'None' in t or f'{script}.py {ordem} ITEM' not in t or _foto(c) != antes: ruins.append(f'`{script}.py {ordem}` sem a peça: {str(t)[:70]}')
+    for script, d in unica_gente.COMANDOS.items():
+        for ordem, (k, nomes) in d.items():
+            c = _Cena(k if isinstance(k, str) else 'vendido_quente', 2); antes = _foto(c)
+            try: t = recusa(c.manda, script, ordem)
+            except Exception as e: ruins.append(f'`{script}.py {ordem}` cai: {type(e).__name__}'); continue
+            if t is not None and ('None' in t or nomes[:1] == ('peca',) and f'{script}.py {ordem} ' not in t or _foto(c) != antes): ruins.append(f'`{script}.py {ordem}`: {t[:70]}')
+            if t is None and nomes[:1] == ('peca',): ruins.append(f'`{script}.py {ordem}` fez-se sem a peça')
     return ruins
 
 
@@ -896,11 +975,27 @@ def cu11_lacos(n):
             if not feitas: ruins.append(f'{U.GRAUS[g]}: ninguém comprou (a única morreu)')
         out.append((f'CU11 O LAÇO DA MEDIDA DO FREGUÊS: o robô que faz todo dia a peça que um morador da capital pode levar e a vende pela Medida, do mais rico ao mais pobre, {dias} dias: a mais do que vender as mesmas peças à loja, fica abaixo da paga de quem trabalha esse tempo ({" / ".join(str(teto[g]) for g in graus)})',
                     '; '.join(L) + (f"; PASSA DO TETO: {' · '.join(ruins)}" if ruins else ''), not ruins))
-        casos = (('a encomenda', _caso_da_encomenda), ('o contrato de sangue', _caso_do_sangue), ('o fiado da peça', _caso_do_fiado), ('a ordem sem a peça', _caso_sem_a_peca)); ruins = []
+        L = []; ruins = []                                  # as outras três que vendem a peça por fora do balcão da loja (que é o freio do ferreiro)
+        for cat in (1, 2):
+            com, sem, q, ent = _laco_da_quente(cat, dias); mais = com - sem; L.append(f"a Venda Quente (Plena), uma espada {('Incomum', 'Rara')[cat - 1]} nova por dia, {mais:+d} ({q} quentes e {ent} encomendas entregues, {com:+d}; na loja, {sem:+d})")
+            if mais > teto[-1]: ruins.append(f'a Venda Quente, espada {cat}: {mais:+d} (o teto é {teto[-1]})')
+            if not ent: ruins.append('a Venda Quente: nenhuma encomenda entregue (a Plena morreu)')
+        for g in graus:
+            com, sem, feitas, fregueses = _laco_da_medida(g, dias, 'assinado_em_sangue', 'vender {i} sangue com={q}'); mais = com - sem
+            L.append(f"Assinado em Sangue, {U.GRAUS[g]}, {mais:+d} ({len(feitas)} peças a {fregueses} fregueses, {com:+d}; na loja, {sem:+d})")
+            if mais > teto[g]: ruins.append(f'Assinado em Sangue, {U.GRAUS[g]}: {mais:+d} (o teto é {teto[g]})')
+            if not feitas: ruins.append(f'Assinado em Sangue, {U.GRAUS[g]}: ninguém assinou (a única morreu)')
+        for g in graus:
+            com, sem, foi, tentou = _laco_do_leilao(g, dias); mais = com - sem; L.append(f"Quem Dá Mais, {U.GRAUS[g]}, uma espada Rara por leilão, {mais:+d} ({foi} arrematadas em {tentou} leilões, {com:+d}; na loja, {sem:+d})")
+            if mais > teto[g]: ruins.append(f'Quem Dá Mais, {U.GRAUS[g]}: {mais:+d} (o teto é {teto[g]})')
+            if not foi: ruins.append(f'Quem Dá Mais, {U.GRAUS[g]}: ninguém arrematou nada (a única morreu)')
+        out.append((f'CU11 O LAÇO DA VENDA QUENTE, O DO SANGUE E O DO LEILÃO: o robô que forja uma peça nova por dia e a vende quente, com a próxima encomendada (a encomenda sai pelo preço da venda, com o balcão de hoje), o que a vende por contrato de sangue a quem a vai usar, e o que leva uma Rara a cada leilão (o lance vai até um terço da bolsa), {dias} dias: a mais do que vender as mesmas à loja, ficam abaixo da paga de quem trabalha esse tempo ({" / ".join(str(teto[g]) for g in graus)})',
+                    '; '.join(L) + (f"; PASSA DO TETO: {' · '.join(ruins)}" if ruins else ''), not ruins))
+        casos = (('a encomenda', _caso_da_encomenda), ('o contrato de sangue', _caso_do_sangue), ('o fiado da peça', _caso_do_fiado), ('a peça no corpo do freguês', _caso_do_corpo), ('a ordem sem a peça', _caso_sem_a_peca)); ruins = []
         for nome, f in casos:
             try: ruins += [f'{nome}: {x}' for x in f()]
             except (SystemExit, Exception) as e: ruins.append(f'{nome}: a prova quebrou ({type(e).__name__}: {str(e)[:90]})')
-        out.append(('CU11 OS TRATOS PELO PREÇO CERTO: a encomenda paga pelo valor da peça pedida (a adaga não vale a espada), não aceita a peça que já passou pela prateleira e a entrega ocupa o balcão; o contrato de sangue paga a mais sobre o que a LOJA pagaria hoje, do que uma casa usa, e o freguês assina pelo que tem; o fiado da peça deve o preço à vista mais o juro; e a ordem dada sem a peça diz o uso dela',
+        out.append(('CU11 OS TRATOS PELO PREÇO CERTO: a encomenda paga pelo valor da peça pedida (a adaga não vale a espada), não aceita a peça que já passou pela prateleira, a entrega ocupa o balcão, e com o balcão ocupado a próxima não sai mais cara que esta; o contrato de sangue paga a mais sobre o que a LOJA pagaria hoje, do que uma casa usa (a peça, só a quem a vai usar, uma de cada tipo por estação), e o freguês assina pelo que tem; o fiado da peça deve o preço à vista mais o juro; a peça comprada não desarma nem desnuda o freguês; e nenhuma ordem das únicas da gente procura "None": a que pede uma peça diz o uso dela',
                     f'{len(casos)} casos pelos comandos do jogo' + (f"; RUINS {len(ruins)}: {' · '.join(ruins)}" if ruins else ''), not ruins))
     return out
 

@@ -755,7 +755,8 @@ def diz_preco(E, pid, bem, n=1):
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
-    q = paga(E, pid, bem, n, vista=True); L.append(f"Vender {_m(n)}: a loja paga {_m(q)} de prata ({parte(p, vista=True):.0%} do preço)" + (f"; ela tem {_m(caixa(E, lid))}" if caixa(E, lid) < q else '') + (f"; você carrega {_m(p.get('carga', {}).get(bem, 0))}" if p.get('carga', {}).get(bem, 0) < n else ''))
+    q = paga(E, pid, bem, n, vista=True); pct = min(parte(p, vista=True) * (1 + carisma(E, pid)), teto_venda(E, pid))      # (o conserto da prata) a parte de verdade: com o Carisma, e dentro da folga da loja (dizia 80% a quem ela pagava 88%)
+    L.append(f"Vender {_m(n)}: a loja paga {_m(q)} de prata ({pct:.0%} do preço)" + (f"; ela tem {_m(caixa(E, lid))}" if caixa(E, lid) < q else '') + (f"; você carrega {_m(p.get('carga', {}).get(bem, 0))}" if p.get('carga', {}).get(bem, 0) < n else ''))
     return '\n'.join(L) + __import__('unica_gente').vizinhos(E, pid, bem)      # (a etapa 310, a parte 10) o Preço do Outro Lado
 
 
