@@ -8,7 +8,7 @@ provas_mundo.vila, em pastas de rascunho; a entrada, numa CÓPIA do mundo/ e do 
   CL9 a gente · CL10 o voto · CL11 as medidas · CL12 a mesa · B3 o item decide (todos juntos) · MO a missão oculta.
 Uso: python3 provas_classes.py [N] [so=CL1,CL6]      N = lutas por linha (padrão 1.200); o provas_mundo.py o roda com o N dele
 """
-import contextlib, io, os, random, shutil, sys, tempfile, time
+import contextlib, copy, io, os, random, shutil, sys, tempfile, time
 import estado, classe, teste
 import tabelas_classes as TC
 import tabelas_habilidades as H
@@ -445,10 +445,16 @@ def mo(n):
             pr0 = E['gente']['eu']['moedas'] + E['gente']['bento']['moedas']
             quieto(classe.missao_cumpre, E, 'eu', 'bento'); pr = E['gente']['eu']['moedas'] + E['gente']['bento']['moedas'] - pr0
         fechou = 'bento' in (E['mundo']['oculto'].get('missoes_fechadas') or [])
+        # (a equipe, feitiços) aonde se manda: o lugar de povo, e nunca a sala de uma masmorra; e o que um save de antes abriu numa sala, a mesa diz de novo
+        X = copy.deepcopy(E); X['lugares'].update({f'cripta_{i}': dict(nome='o pátio de dentro', tipo='sala', em='no pátio de dentro', estoque={}) for i in range(60)}); X['lugares']['aldeia'] = dict(copy.deepcopy(X['lugares']['vila']), nome='a Aldeia', em='na Aldeia', tipo='aldeia'); alvos = set()
+        for s in range(30): X['relogio']['semente'] = s; alvos.add((X['lugares'].get(classe._pedido(X, 'bento', 'eu')['alvo']) or {}).get('tipo'))
+        X['mundo']['oculto']['missoes_fechadas'] = []; X['gente']['eu']['lugar'] = 'vila'; X['gente']['eu']['marca']['missoes'] = {'bento': dict(tipo='entrega', alvo='cripta_3', ate=X['relogio']['dia'] + 9, paga=25, n=2, dia=1, abates0=0)}; dito = ' '.join(quieto(classe.reconhece, X, 'eu') or []); novo = X['gente']['eu']['marca']['missoes']['bento']['alvo']
+        aonde = 'sala' not in alvos and X['lugares'][novo]['tipo'] != 'sala' and 'O PEDIDO, MELHOR DITO' in dito and ' a a ' not in dito and ' a o ' not in dito
     ok = fechado and abriu and pr == 0 and fechou and 'PEDIDO' in vc and 'PEDIDO' not in vc0
     return [("MO A MISSÃO OCULTA: o pedido de confiança selado abre só com a confiança (opinião 4) e o feito (a mão de Treinado no caminho dele); fechado, não vai à mesa; cumprido, paga do bolso de quem pede (a prata não nasce) e fecha",
              f"antes da confiança: {'selado' if fechado else 'ABERTO'}; com ela: {'abriu (' + m.get('tipo', '?') + ')' if abriu else 'NÃO ABRIU'}; à mesa só depois de aberto: {'sim' if 'PEDIDO' in vc and 'PEDIDO' not in vc0 else 'NÃO'}; "
-             f"a prata somada antes e depois: {'igual' if pr == 0 else f'MUDOU {pr}'}; fechou: {'sim' if fechou else 'NÃO'}", ok)]
+             f"a prata somada antes e depois: {'igual' if pr == 0 else f'MUDOU {pr}'}; fechou: {'sim' if fechou else 'NÃO'}", ok),
+            ("MO2 AONDE O PEDIDO DE CONFIANÇA MANDA: a um lugar de povo, e nunca à sala de uma masmorra; o que um save de antes abriu numa sala é refeito, e a mesa diz", f"30 sementes: {', '.join(sorted(str(a) for a in alvos))}; o de antes: {dito[:140] or 'CALADO'}", aonde)]
 
 
 METAS = dict(CL1=cl1, CL2=cl2_b3, CL3=cl3, CL4=cl4, CL5=cl5, CL6=cl6, CL7=cl7_11, CL8=cl8, CL9=cl9, CL10=cl10, CL12=cl12, MO=mo)
