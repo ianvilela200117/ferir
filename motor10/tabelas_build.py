@@ -197,13 +197,13 @@ def ordens(b): return [(k, GRAU) for k in tecs(b)] + ([(b['lance'], LANCE_GRAU)]
 
 # ... e a frase MÍNIMA de cada uma, ao lado do nome na oferta curta (a MESA da criação, que o jogador lê no celular inteira: cabe em 13.000 bytes). Só palavra que o código cumpre; a frase com os números é a `faz`
 CURTA = {
-    'corte_fundo': 'deixa sangrando', 'riposta': 'devolve o golpe que erra', 'passo_fantasma': 'bate e recua', 'arco_aco': 'bate em todos em volta', 'varrida': 'pega dois', 'manter': 'fere quem se aproxima',
-    'estocada_longa': 'alcança mais longe', 'gancho': 'puxa e derruba', 'guarda_ponta': 'fere quem chega', 'tranco': 'tira o turno dele', 'golpe_quebra': 'vence armadura', 'bigorna': 'mais Defesa',
-    'giro_malho': 'bate em todos em volta', 'empurrao': 'joga para longe', 'pele_ferro': 'mais Defesa, sem ação', 'mira_firme': 'espera e acerta mais', 'tiro_firme': 'parado, acerta mais', 'tiro_andando': 'recua e atira',
-    'flecha_brasa': 'queima', 'golpe_voto': 'Mana vira dano', 'rito_veia': 'vida vira dano', 'corrente': 'feitiço que cresce', 'mana_curta': 'menos Mana no começo', 'mao_rito': 'salva a Mana', 'pe_lebre': 'recua longe',
+    'corte_fundo': 'deixa sangrando', 'riposta': 'revida quem erra', 'passo_fantasma': 'bate e recua', 'arco_aco': 'bate em volta', 'varrida': 'pega dois', 'manter': 'fere quem vem',
+    'estocada_longa': 'alcança mais', 'gancho': 'puxa e derruba', 'guarda_ponta': 'fere quem chega', 'tranco': 'tira o turno', 'golpe_quebra': 'vence armadura', 'bigorna': 'mais Defesa',
+    'giro_malho': 'bate em volta', 'empurrao': 'joga para longe', 'pele_ferro': 'mais Defesa, sem ação', 'mira_firme': 'espera e acerta mais', 'tiro_firme': 'parado, acerta mais', 'tiro_andando': 'recua e atira',
+    'flecha_brasa': 'queima', 'golpe_voto': 'Mana vira dano', 'rito_veia': 'vida vira dano', 'corrente': 'feitiço cresce', 'mana_curta': 'poupa Mana', 'mao_rito': 'salva a Mana', 'pe_lebre': 'recua longe',
     'teima': 'ferido, acerta mais', 'estanca': 'fecha o sangue',
     'bote_tocaia': 'fere mais quem caiu', 'dedo_nervo': 'ele golpeia pior', 'dardo_mana': 'fere por 1 de Mana', 'sinal_amarra': 'prende no lugar', 'cobranca': 'fere quem o feriu', 'cipo_espinho': 'fere e puxa',
-    'dose_ruim': 'corrói, e ele golpeia pior', 'areia_olhos': 'ele golpeia pior',
+    'dose_ruim': 'corrói e atrapalha', 'areia_olhos': 'ele golpeia pior',
 }
 def curta(k): return CURTA.get(k, '')
 
