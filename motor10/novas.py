@@ -134,7 +134,7 @@ def errou(S, a, e, k=None):
     jogador comanda para: é a hora de cobrar)"""
     if k and H.ARTES[k].get('contra') == 'firmeza' or not na_guarda(e) or e['estado'] != 'pe' or a['estado'] != 'pe' or L.dist(a, e) > N.GUARDA_CASAS or a.get('abriu', -1) > S['r']: return
     a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: ESTÁ ABERTO")
-    L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO (a hora de cobrar: `{e['nome']}: fazer hora certa em {a['nome']}`)", so_controlado=True)
+    L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO (a hora de cobrar: `{e['nome']}: fazer hora certa {L.TB.contrai('em ' + a['nome'])}`)", so_controlado=True)
 
 
 def cega(S, e, v):
