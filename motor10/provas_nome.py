@@ -418,6 +418,9 @@ def no16():
     with com(CRIME_CHANCE=1.0): NL._bandos(E)
     xid = next(x for x, y in caixa.abertos(E) if 'saber se é sua' in y['pede']); viram = NL._rec(E, i)['viram']; pesa = lambda E_: sum(sum(lembra(E_, q, pid)) for q in viram); E1 = copy.deepcopy(E); ef, _ = NL._volta(E1, i, NL._rec(E1, i), lid); estado.aplica(E1, 'rival', ef, texto='a peça apareceu'); quieto(caixa.responde, E1, xid, 'a'); R['a peça voltou antes da resposta: o livro não a devolve ao bando, e a ronda não ganha nada'] = not NL._rec(E1, i).get('bando') and NL.patrulha(E1, gu) == 0
     quieto(caixa.responde, E, xid, 'b'); a0 = pesa(E)
+    E1 = copy.deepcopy(E); estado.aplica(E1, 'rival', [['pessoa', E1['mundo']['caixa'][xid]['de'], 'estado', 'poe', 'morto']], texto='o guarda morreu'); nt = len(E1['turno'].get('notas') or [])
+    with com(NEGA_CRE=1.0): NL._nega(E1)
+    R['o guarda que morreu antes de ouvir não acredita em nada'] = pesa(E1) == a0 and len(E1['turno'].get('notas') or []) == nt and not (NL._oc(E1).get('lamina_nega') or {}).get(i)
     with com(NEGA_CRE=1.0): NL._nega(E)
     R[f'negou, e o guarda acreditou: o lugar esquece o mal ({a0} → {pesa(E)})'] = a0 < 0 <= pesa(E)
     E, pid = mundo(); k = aventureiro(E, 5, 40); velha = na_mao(E, k); lid = g(k)['lugar']; est = regiao.estradas(E, lid)[0][0]; E['lugares'][est]['bando'] = 3; L = [poe(E, 'arma', 2, dono=k, uso='arma', familia='espada'), poe(E, 'escudo', 0, dono=k), poe(E, 'armadura', 0, dono=k, material='malha', cobre=['tronco'])]
@@ -432,6 +435,8 @@ def no16():
     # como se diz: ela, ele, e o nome próprio que já traz o artigo
     ela = next(q for q in rivais.rivais(E) if gente._dela(g(q)) and g(q).get('papel') in RG.PAPEL_ELA); g(ela)['lugar'] = aqui; i = poe(E, 'arma', 1, dono=ela, uso='arma', familia='espada'); estado.aplica(E, 'rival', [NL._poe(i, dict(dia=E['relogio']['dia'], onde=aqui, como='comprada', quem=ela, contra=['lobo', 1], antes=0.1, depois=0.4))], texto='a compra da prova'); d = RG.PAPEL_ELA[g(ela)['papel']]; real = rivais.chance_contra; s0 = E['relogio']['semente']; vt = ''
     R[f"a mesa e o livro dizem \"{d}\" dela"] = f"{g(ela)['nome']} ({d}, nível" in str(NL._linhas(E, pid)) and f"({d}, " in NL.livro(E)
+    poe(E, 'arma', 1, dono=ela, familia='espada'); diz(NL.mesa(E)); R['duas iguais na mesma mão: a mesa conta, e não repete'] = 'a sua espada (2)' in str(NL.mesa(E)) and 'a sua espada e a sua espada' not in str(NL.mesa(E))
+    j = poe(E, 'arma', 0, dono=pid, familia='adaga'); out = quieto(NL.da, E, pid, ela, j); diz(out); R['a que ela já usa serve melhor "nela"'] = 'serve melhor nela' in out
     try:                                                     # (a chance presa no corte da ousadia: quase todas perdem)
         for s_ in range(60):
             E1, _ = mundo(); E1['relogio']['semente'] = s0 + s_; elas = [q for q in rivais.rivais(E1) if gente._dela(E1['gente'][q]) and NL._lutador(E1, q, NL._por_dono(E1))]; q = elas[s_ % len(elas)]; descansa(E1, q); x = poe(E1, 'arma', 1, dono=q, uso='arma', familia='espada')

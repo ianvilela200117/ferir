@@ -281,7 +281,7 @@ def da(E, eu, k, iid):
     ef = [['item', iid, 'dono', 'poe', k], ['item', iid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} deu a {q['nome']} {estado.em(E, q['lugar'])}"]] + (ve or []) + (gente.lembra(E, k, eu, f"me deu {it['nome']}", peso) if peso else []) + [['pessoa', k, f'afeto.{eu}', 'presente', hoje]]
     if minha: ef.append(_poe(iid, dict({x: y for x, y in _rec(E, iid).items() if x not in ('contra', 'antes', 'depois', 'pagou')}, dia=hoje, onde=q['lugar'], como='dada', de=eu, quem=k, **(dict(contra=list(f), antes=round(a, 3), depois=round(b, 3)) if ve else {}))))
     estado.aplica(E, 'laco', ef, onde=q['lugar'], quem=[eu, k], texto=f"{p['nome']} dá {it['nome']} a {q['nome']}")
-    L = [f"{q['nome']} recebe {que}" + (', e põe em uso na hora.' + diz_muda(dict(contra=f, antes=a, depois=b)) if ve else ', e guarda: ' + (presa[:1].lower() + presa[1:] if presa else f"a que tem em uso serve melhor nele (contra {N.FERA_DIZ[f]}, a sós, vence {fracao(a)}; com esta, {fracao(b)})." if no and fracao(a) != fracao(b) else 'a que tem em uso já serve igual.' if no else 'luta melhor sem.'))
+    L = [f"{q['nome']} recebe {que}" + (', e põe em uso na hora.' + diz_muda(dict(contra=f, antes=a, depois=b)) if ve else ', e guarda: ' + (presa[:1].lower() + presa[1:] if presa else f"a que tem em uso serve melhor n{'ela' if _oa(q) == 'a' else 'ele'} (contra {N.FERA_DIZ[f]}, a sós, vence {fracao(a)}; com esta, {fracao(b)})." if no and fracao(a) != fracao(b) else 'a que tem em uso já serve igual.' if no else 'luta melhor sem.'))
          + (f" {_mai(gente.gesto(E, k, eu) or 'agradece')}." if peso else ' (outro presente na mesma semana não pesa mais)')]
     if ve and minha: L.append('Daqui em diante, o que fizer com ela leva o ' + ('seu nome.' if it.get('feito_por') == eu else f"nome de {_nome(E, it.get('feito_por'))}.") if not dons.calado(E, it['feito_por']) else 'Quem a forjou jurou o Nome Calado: o nome não anda com ela.')
     return '\n'.join(L)
@@ -529,12 +529,14 @@ def _nega(E):
     """ele negou: o dado do mundo diz se o guarda acreditou (com o sinete na peça, nunca). Acreditou: ele o diz no lugar, e quem lembrava do mal esquece"""
     import gente
     for iid, x in sorted((_oc(E).get('lamina_nega') or {}).items()):
-        it = E['itens']['itens'].get(iid) or {}; g = x.get('quem'); eu = it.get('feito_por'); ef = [['mundo', 'oculto', f'lamina_nega.{iid}', 'poe', None]]; cre = not it.get('sinete') and estado.sorte(E, f'lamina|nega|{iid}').random() < N.NEGA_CRE
-        if not cre and _vivo(E, g) and _vivo(E, eu): ef += gente.lembra(E, g, eu, 'negou que a arma fosse dele, e era', N.NEGA_PESO)
+        it = E['itens']['itens'].get(iid) or {}; g = x.get('quem'); eu = it.get('feito_por'); ef = [['mundo', 'oculto', f'lamina_nega.{iid}', 'poe', None]]
+        if not _vivo(E, g): estado.aplica(E, 'rival', ef, texto='quem perguntou da arma do bando morreu: ninguém acredita nem desacredita'); continue
+        cre = not it.get('sinete') and estado.sorte(E, f'lamina|nega|{iid}').random() < N.NEGA_CRE
+        if not cre and _vivo(E, eu): ef += gente.lembra(E, g, eu, 'negou que a arma fosse dele, e era', N.NEGA_PESO)
         if cre and _vivo(E, eu) and _rec(E, iid).get('viram'):      # (negar também tem o lado bom: senão contar era sempre melhor)
             for q in _rec(E, iid)['viram']: ef += gente.lembra(E, q, eu, 'a arma do bando não era dele, disse o guarda', -N.CRIME_PESO) if _vivo(E, q) else []
             ef.append(_poe(iid, dict(_rec(E, iid), viram=[])))
-        estado.aplica(E, 'rival', ef, quem=[g] if _vivo(E, g) else [], texto=f"{_nome(E, g)} {'acredita' if cre else 'não acredita'} que a arma não era dele")
+        estado.aplica(E, 'rival', ef, quem=[g], texto=f"{_nome(E, g)} {'acredita' if cre else 'não acredita'} que a arma não era dele")
         if _vivo(E, eu): _nota(E, f"{_nome(E, g)} {'acreditou' if cre else 'não acreditou'} quando ele negou a arma do bando", mestre=False)
 
 
@@ -844,7 +846,7 @@ def _diz_alheias(E, eu, al, ate=3):
     for it, k, n, perto in al: D.setdefault((k, perto), []).append((it, n))
     G = [x for x in D.items() if x[0][1]] or list(D.items())[:1]; P = []
     for (k, _), L in G[:ate]:
-        n = sum(x[1] for x in L); P.append(_nome(E, k) + (f" ({estado.tantos(n, 'feito')})" if n else '') + ', com ' + _une([diz_peca(E, it, eu) for it, _ in L[:3]]) + (f" (e mais {len(L) - 3})" if len(L) > 3 else ''))
+        n = sum(x[1] for x in L); td = [diz_peca(E, it, eu) for it, _ in L]; ds = [d + (f' ({td.count(d)})' if td.count(d) > 1 else '') for d in dict.fromkeys(td)]; P.append(_nome(E, k) + (f" ({estado.tantos(n, 'feito')})" if n else '') + ', com ' + _une(ds[:3]) + (f" (e mais {len(ds) - 3})" if len(ds) > 3 else ''))
     resto = len(D) - min(len(G), ate)
     return f"Em mão alheia ({len(al)})" + ('. Aqui: ' if al[0][3] else ': ') + '; '.join(P) + (f". Com mais {estado.tantos(resto, 'pessoa')}: `nome_lamina.py`" if resto else '')
 
