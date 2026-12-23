@@ -658,7 +658,7 @@ def _achadas(E, sid, d=None):
 def _do_fundo(E, q):
     """(fase 3) +4 para achar armadilha a quem tem o dom de feito O que Voltou do Fundo"""
     import dons
-    return dons.TD.VOLTOU_ARMADILHA if 'voltou_fundo' in dons.feitos(E['gente'][q]) else 0
+    return (dons.TD.VOLTOU_ARMADILHA if 'voltou_fundo' in dons.feitos(E['gente'][q]) else 0) + __import__('nome_lamina').armadilha(E, q)      # (a equipe, nome) a alcunha da masmorra que vale: +2
 
 
 def _de_passagem(E, pid, d, sid, onde, L):

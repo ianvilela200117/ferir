@@ -1690,6 +1690,12 @@ def _pessoa_dons(E, pid, p, campo, raiz, sub, op, val, ef):
         if op == 'perde':                                   # (a etapa 310, a parte 10) o preço que não volta: a única que leva um ponto do atributo de vez (a Obra de uma Vez)
             if not _int(val) or val < 1 or p['atributos'][sub] - val < 1: return _erro(ef, "o ponto que se perde é ['pessoa', id, 'atributos.X', 'perde', n] (n de 1 para cima, e o atributo não desce de 1)")
             p['atributos'][sub] -= val; p['pv'] = min(p['pv'], pv_max(p)); return      # (o PV não passa do que o corpo que ficou aguenta)
+        if op == 'orgulho':                                 # (a equipe, nome) O ORGULHO DA OBRA: o ponto que a primeira peça de cada categoria deixa (fora da subida e do uso); a peça vendida na loja o leva
+            if not _int(val) or not val or p['atributos'][sub] + val < 1 or (val > 0 and p['atributos'][sub] + val > TD.TETO_ATRIBUTO): return _erro(ef, f"o ponto do orgulho é ['pessoa', id, 'atributos.X', 'orgulho', ±n] (o atributo fica de 1 a {TD.TETO_ATRIBUTO})")
+            p['atributos'][sub] += val; p['pv'] = min(p['pv'], pv_max(p)); tr = p.get('treino_at') or {}
+            if p.get('mana') is not None: p['mana'] = min(p['mana'], mana_max(p))
+            if tr.get(sub, 0) >= TA.custo(p['atributos'][sub]): tr[sub] = TA.custo(p['atributos'][sub]) - 1      # (o treino guardado não passa do custo do valor que ficou)
+            return
         if op == 'uso':                                     # (a etapa dos atributos) O PONTO DO USO: o treino de X paga o custo do valor de agora, um ponto por vez; mora em marca.uso
             if not _int(val) or val < 1: return _erro(ef, "o ponto do uso é ['pessoa', id, 'atributos.X', 'uso', n] (n de 1 para cima)")
             if not isinstance(p.get('marca'), dict): p['marca'] = {}
@@ -2482,6 +2488,8 @@ def lutador(E, pid, visivel=False, **mais):
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
     if p.get('arvore'): d['arvore'] = list(p['arvore'])      # (a equipe, acertos) os nós da build vão à luta: o acerto, o dano, a Defesa, o PV, o fôlego... (a pessoa do mundo pagava o nó e a ficha não o via)
     import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
+    tt = __import__('nome_lamina').na_luta(E, pid)           # (a equipe, nome) o título que vale: a coragem, ou o dano contra o que ele mata
+    if tt: d['titulo'] = tt
     d.update(mais)
     return d
 

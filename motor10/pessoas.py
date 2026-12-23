@@ -328,6 +328,7 @@ def ficha(p):
     if hb: F['hab'] = hb
     if hb: __import__('evolui').ficha(F, p, hb)             # (a equipe, evolui) o jeito das técnicas dele
     dons.ficha(F, p)                                        # (a parte 2, fase 3) os dons, a jura, os vícios, os dons de feito (F['dons']; quem não tem nada disso: a ficha de antes)
+    if p.get('titulo'): F['titulo'] = dict(p['titulo'])     # (a equipe, nome) o título que vale (a coragem, a Mata-X); quem não usa título: a ficha de antes
     if p.get('classe') or p.get('classe2'):                 # (a parte 2, fase 4) as passivas e as próprias da classe que a luta lê, e o voto (F['classe']; quem não tem classe: a ficha de antes)
         import classe
         classe.ficha(F, p)
