@@ -239,7 +239,7 @@ def entrega(E, pid, alvo=None):
 def _fecha(E, pid, x, txt, ef, onde, peso=2, boa=True, quem=(), anda=True):
     """a história acaba: o que houve (txt), a notícia que anda pelo mundo (anda), a fama, e o dia em que quem fez a obra fica sabendo (soube: uma estrada por dia, como a notícia)"""
     import noticias, regiao
-    p = E['gente'][pid]; m = _m(E, pid); r = estado.sorte(E, f"prox|{x['id']}"); soube = _dia(E) + regiao.saltos(E, p['lugar'], so_abertas=False).get(onde, 0); fim = ((m.get('fim') or []) + [f"Dia {_dia(E)}: {X.MODELOS[x['mod']]['titulo']}. {_Mai(txt)}"])[-5:]
+    p = E['gente'][pid]; m = _m(E, pid); r = estado.sorte(E, f"prox|{x['id']}"); soube = _dia(E) + regiao.saltos(E, p['lugar'], so_abertas=False).get(onde, 0); fim = ((m.get('fim') or []) + [f"Dia {_dia(E)}: {X.MODELOS[x['mod']]['titulo']}. {_Mai(txt)}{' (você aceitou esta encomenda e não a entregou)' if x.get('falhou') else ''}"])[-5:]
     ef = list(ef) + (noticias.nova(E, onde, txt, peso, ('encomenda',), quem=pid) if anda else []) + [_poe(pid, dict(m, L=[], prox=_dia(E) + r.randint(*X.INTERVALO), fim=fim, soube=soube, ult=x['de'] if x['fase'] == 'entregue' else None))]
     if x['fase'] == 'entregue' and boa: ef.append(['pessoa', pid, 'fama', 'soma', X.FAMA['bom']])
     estado.aplica(E, 'noticia', ef, onde=onde, quem=[k for k in dict.fromkeys((pid,) + tuple(quem)) if _vivo(E, k) or k == pid], texto=txt)
@@ -353,6 +353,8 @@ def mesa(E):
     elif x: L.append(f"{_nome(E, x['de'])} morreu: a encomenda acaba ali, e a obra fica com você.")
     z = next((z for z in m.get('L') or [] if z['fase'] == 'pedida'), None)
     if z and mora(z): L.append(f"**O pedido de {_nome(E, z['de'])}** está na caixa, à espera da resposta: a obra faz-se com `{como_faz(z['pede'])}`{como_vai(E, pid, z['pede'])}")
+    f = next((x for x in m.get('L') or [] if x['fase'] == 'sem' and x.get('falhou')), None)      # (a equipe, o jogador de ofício) o prazo passava calado: a mesa dizia só que não havia encomenda
+    if f and mora(f): L.append(f"O prazo da encomenda de {_nome(E, f['de'])} passou, e a obra não chegou: {_nome(E, f['de'])} guarda isso de você.")
     y = next((x['de'] for x in m.get('L') or [] if x['fase'] == 'entregue'), None) or (m.get('ult') if hoje < m.get('soube', 0) else None)
     if y: L.append(f"Você entregou a encomenda de {_nome(E, y)}. O que saiu dela ainda não se sabe.")
     if m.get('fim') and 0 <= hoje - m.get('soube', 0) <= X.FIM_NA_MESA: L.append('O que a sua obra fez, ou o que se deu sem ela: ' + m['fim'][-1])
