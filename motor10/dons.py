@@ -648,6 +648,7 @@ def volta(E, S, f, pid, ja=()):
     vencidos = [e for e in inimigos if e['estado'] in ('caido', 'morto', 'fugiu', 'rendido') and f['nome'] in (e.get('feriram') or [])]
     niveis = [NV.nivel_vencido(e, f) for e in vencidos]; x = []
     if niveis: tr = magia_da_luta(S, f)[0]; x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef, mais=(T.TRADICOES[tr],) if tr else ()); ef += x      # (a frase dela sai com a do feito primeiro, abaixo)
+    if p.get('jogador') and not x and not S.get('duelo') and (niveis or venceu and inimigos): L += [y for y in [NV.sem_xp(E, p, niveis)] if y]      # (o jogador de guerra) por que não veio
     # o PESO DA MÃO: +1 de cansaço por peso que havia no fim
     if f.get('peso'): ef.append(['pessoa', pid, 'cansaco', 'soma', int(f['peso'])])
     # (o conserto da fase 3, 7.9) AS ALCUNHAS DA LUTA: o dono de uma frente e o dragão mortos por ele (boas); alguém da guarda morto por ele (ruim); o Peito de Carvalho rendido (ruim)

@@ -819,12 +819,24 @@ def _frase_da_subida():
     E = _vila(24); _mestre(E, [['pessoa', 'eu', 'treino.espada', 'soma', 400]])
     t2 = quieto(ato._sobe_maestria, E, 'eu', 'espada'); treino = 'MAESTRIA' in t2 and 'experiência' in t2
     obra, bloco, amuleto = _frase_da_obra_com_feito(), _frase_do_bloco(), _frase_do_amuleto()
-    pv_luta, grau_fim = _pv_da_luta(), _grau_depois_da_obra()
-    ok = canone and treino and obra and bloco and amuleto and pv_luta and grau_fim
+    pv_luta, grau_fim = _pv_da_luta(), _grau_depois_da_obra(); calada = _sem_experiencia()
+    ok = canone and treino and obra and bloco and amuleto and pv_luta and grau_fim and calada
     return ok, (f"a frase do ato: no feito do cânone, a subida e o dom que acordou ({'sim' if canone else 'NÃO'}); no grau novo do treino, a experiência ({'sim' if treino else 'NÃO'}); "
                 f"(a conferência do Dia 59) na obra com o feito primeiro, uma frase só com a experiência dos dois, igual ao estado ({'sim' if obra else 'NÃO'}); no bloco da masmorra que firma o grau de manha "
                 f"({'sim' if bloco else 'NÃO'}); no amuleto ({'sim' if amuleto else 'NÃO'}); (o conserto F) na volta da luta, o PV do personagem é o do estado, com o da subida ({'sim' if pv_luta else 'NÃO'}); "
-                f"o grau que firma depois da obra (o Mestre na forja, no amuleto, na leva da alquimia e na gravação Épicos) sai por último, e a última conta é a do estado; com o teto do dia cheio, na mesma linha e sem o ponto dobrado ({'sim' if grau_fim else 'NÃO'})") + ('' if ok else ' FALHA')
+                f"o grau que firma depois da obra (o Mestre na forja, no amuleto, na leva da alquimia e na gravação Épicos) sai por último, e a última conta é a do estado; com o teto do dia cheio, na mesma linha e sem o ponto dobrado ({'sim' if grau_fim else 'NÃO'}); a luta ganha que não dá experiência diz por quê ({'sim' if calada else 'NÃO'})") + ('' if ok else ' FALHA')
+
+
+def _sem_experiencia():
+    """(o jogador de guerra) a luta ganha sem experiência diz por quê: o inimigo era pouco, o dia já deu o que cabe, ou quem o feriu foi outro; a que dá, e o duelo, nada dizem"""
+    def diz(nivel_dele=1, meu=1, hoje=0, feri=True, duelo=False):
+        E = _vila(27); p = E['gente']['eu']; p['nivel'] = meu; p['jogador'] = True
+        if hoje: _mestre(E, [['pessoa', 'eu', 'marca.xp_dia', 'poe', [E['relogio']['dia'], hoje]]])
+        S = luta.nova([estado.lutador(E, 'eu')], [gente('Ari', nivel_dele, cat=0)], inicio='perto', quieto=True); f = next(x for x in S['L'] if x['lado'] == 'A'); e = next(x for x in S['L'] if x['lado'] == 'B')
+        e['estado'] = 'morto'; e['pv'] = 0; e['feriram'] = [f['nome']] if feri else ['Outro']; S['fim'] = 'A'
+        if duelo: S['duelo'] = {'x': 1}
+        return next((x for x in dons.volta(E, S, f, 'eu')[1] if x.startswith('sem experiência')), '')
+    return 'era pouco para o nível 9' in diz(1, 9) and 'o que cabe num dia' in diz(1, 1, hoje=TD.XP_DIA) and 'foi outro' in diz(1, 1, feri=False) and not diz(1, 1) and not diz(1, 1, feri=False, duelo=True)
 
 
 def _pv_da_luta():
