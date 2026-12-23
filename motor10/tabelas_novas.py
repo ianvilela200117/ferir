@@ -136,20 +136,21 @@ GUARDA_CASAS = 2                                  # quem erra em quem está na G
 # ---------- OS ESTADOS (so_em): como a mesa os diz ----------
 ESTADOS = dict(chao='no chão', preso='preso', sangra='sangrando ou ardendo', tonto='tonto', folego='sem fôlego', errou='que errou na sua guarda', agressor='que o acertou por último')
 
-# ---------- A FRASE DE LEIGO: os buracos são os números da tabela, na casa ou no grau de quem a tem ({acerto} é o que soma; {dano}, os % a mais; {cega}, o acerto que tira) ----------
+# ---------- A FRASE DE LEIGO: os buracos são os números da tabela, na casa ou no grau de quem a tem ({acerto} é o que soma; {dano}, os % a mais; {cega}, o acerto que tira). Cada uma cabe na linha da luta sem corte (FRASE_CABE letras), com o que ela faz primeiro ----------
+FRASE_CABE = 90
 FRASE = {
     'carvao_vivo': 'ele queima por {queima} rodadas, a até 2 casas: a brasa voa, e o golpe é raso', 'correia_pe': 'fere, e vai desequilibrando até ele cair: o laço no tornozelo, a até 2 casas',
     'bote_tocaia': 'fere {dano}% mais, só em quem caiu, sangra, arde, está preso ou tonto', 'veia_pedra': 'fere {dano}% mais; a armadura melhor que a arma protege menos',
     'berro_feira': 'até {alvos} inimigos golpeiam pior ({cega}) no turno seguinte, a até 3 casas, sem gastar ação', 'dedo_nervo': 'fere {dano}% mais, e o braço dele dorme: golpeia pior ({cega}) no turno seguinte',
-    'dose_ruim': 'ele sangra {sangra} rodadas e golpeia pior ({cega}) no turno seguinte: o resto do tacho, a até 2 casas', 'sinal_amarra': 'prende no lugar por um turno, a até 3 casas, quem a Firmeza não segura',
-    'areia_olhos': 'ele golpeia pior ({cega}) no turno seguinte, sem gastar ação: terra na cara, uma vez em cada inimigo', 'dardo_mana': 'uma lasca de Mana, a até 5 casas: fere pouco e custa pouco',
+    'dose_ruim': 'ele sangra {sangra} rodadas e golpeia pior ({cega}) no turno seguinte: azedo do tacho, a até 2 casas', 'sinal_amarra': 'prende no lugar por um turno, a até 3 casas, quem a Firmeza não segura',
+    'areia_olhos': 'ele golpeia pior ({cega}) no turno seguinte: terra na cara, sem gastar ação, uma vez em cada inimigo', 'dardo_mana': 'uma lasca de Mana, a até 5 casas: fere pouco e custa pouco',
     'ajoelha': 'põe no chão quem a Firmeza não segura, a até 3 casas; não fere', 'cipo_espinho': 'a até 4 casas: fere, puxa uma casa e sangra por {sangra} rodadas',
-    'cobranca': 'fere contra a Firmeza, não contra a Defesa: só em quem o acertou por último, a até 5 casas; custa um pouco do seu sangue',
+    'cobranca': 'fere contra a Firmeza, não a Defesa, e custa sangue seu: só em quem o acertou por último',
     'faca_costela': 'fere {dano}% mais; a armadura melhor que a adaga protege menos', 'duas_setas': 'duas setas na mesma puxada, cada uma mais fraca',
     'virote_joga': 'o virote joga para trás e vai desequilibrando até ele cair', 'ombrada': 'fere {dano}% mais, empurra uma casa e vai deixando tonto: o escudo vai na frente',
     'agarrao': 'trava: ele não sai do lugar no turno seguinte, e vai perdendo o pé', 'cabecada': 'testa na testa: vai deixando tonto até ele perder o turno',
     'hora_certa': 'acerta +{acerto} e fere {dano}% mais, com o corpo inteiro, em quem está aberto',
-    'guarda_fechada': '+{defesa} na Defesa; quem errar de perto se abre (Hora Certa); vale até o próximo turno, com {devolve} de fôlego de volta',
+    'guarda_fechada': '+{defesa} na Defesa; quem errar de perto se abre (Hora Certa); dura um turno e dá {devolve} de fôlego',
     'passo_lado': 'fere menos, e sai uma casa sem levar golpe', 'cabo_queixo': 'fere menos, e vai deixando tonto até ele perder o turno; só de perto', 'ponta_baixa': 'na perna: fere menos, e vai desequilibrando até ele cair',
     'pancada_elmo': 'fere menos, e vai deixando tonto até ele perder o turno', 'tiro_perna': 'fere menos, e vai desequilibrando até ele cair', 'soco_seco': 'no queixo: vai deixando tonto até ele perder o turno',
     'ponta_cajado': 'empurra uma casa quem colou',
