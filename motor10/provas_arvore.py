@@ -10,6 +10,8 @@ As metas, escritas ANTES de rodar (o duelo de iguais do banco das habilidades: n
   AR6 AS ARTES NA ÁRVORE (a etapa 310, a parte 8; sem dado): 24 nós, um pequeno no II e um grande no IV de cada ramo de arma; o degrau pede o de baixo, a mão e os pontos; a Arte não fecha
       a forquilha nem abre o degrau de cima, o selo ou o cruzamento; ocupa vaga; e nasce no grau do degrau.
   AR7 O RAMO COM AS ARTES: cada ramo de arma cheio (a forquilha a) com as duas Artes dele dá até +40 pontos (a AR1 e a AR2 medem sem a Arte, e seguem com a meta de sempre).
+  AR9 OS GANHOS DA MÃO SEGUEM A ARMA: trocada, perdida ou apanhada a arma no meio da luta, a Defesa, o fôlego, a iniciativa, a coragem e a Firmeza dos nós de arma são os da arma da mão;
+      a luta em que ninguém troca sai igual, dado por dado.
   AR5 O GRAVADOR (num mundo de prova, cópia do save): o nó entra pelo evento "arvore", a habilidade nasce no grau do degrau, a forquilha recusada não muda nada, o estado fica inteiro.
 
 Uso: python3 provas_arvore.py [N]       N = lutas por linha (padrão 2.000)"""
@@ -195,6 +197,41 @@ def ar8():
     return [f"  {ok(not erros)}  AR8 AS TÉCNICAS NOVAS NA ÁRVORE: " + ('17 nós (treze no degrau II dos ofícios e das tradições, quatro no III das árvores de arma), cada um comprado com o degrau de baixo e recusado sem ele, no grau do degrau; as das mãos nuas e os gestos, sem nó' if not erros else '; '.join(erros))]
 
 
+def ar9(n):
+    """AR9 OS GANHOS DA MÃO SEGUEM A ARMA: a Defesa, o fôlego, a iniciativa, a coragem e a Firmeza dos nós de arma valem com a arma da família na mão, também depois de trocar de arma no meio da luta;
+    e a luta em que ninguém troca (nem perde a arma, nem saca a segunda de perto) sai igual à de antes, dado por dado"""
+    import unica_luta
+    R_ = {}; nos = build('fio', [0, 1, 2], 'a', selo=True)[0] + [x for r in (0, 1, 2) for x in build('haste', [r], 'b')[0]]; QS = arvore.DA_MAO
+    def abre(primeira, segunda):
+        fam = {'espada': ('espada', R), 'lança': ('lança', R)}; p = padrao('Troca', 50, arvore=list(nos)); p = veste(p, arma=fam[primeira], arma2=fam.get(segunda), armadura=('malha', R), escudo=None)
+        S = luta.nova([p], [lado('outro', 'espada')], quieto=True, inicio='longe'); return S, S['L'][0]
+    def tem(S, f): luta.segue_mao(S, f); return [round(f['def_fixa'] + luta.da_mao(S, f, 'defesa'), 2), f['folmax'], f['ini_mod'] + luta.da_mao(S, f, 'ini'), f.get('coragem', 0) + luta.da_mao(S, f, 'coragem'), round(f['firmeza0'] + luta.da_mao(S, f, 'firmeza'), 2)]
+    so = {w: tem(*abre(w, None)) for w in ('espada', 'lança')}; conta = {fam: [arvore.mod(dict(arvore=nos), g, fam) for g in QS] for fam in so}
+    R_[f"com a espada, os nós do Fio ({conta['espada']}); com a lança, os da Haste ({conta['lança']})"] = conta['espada'] != conta['lança'] and all(sum(v) > 0 for v in conta.values())
+    for a, b in (('espada', 'lança'), ('lança', 'espada')):
+        S, f = abre(a, b); antes = tem(S, f); f['fol'] = f['folmax']; d = luta.defesa_de(S, f) - luta.guarda_de(S, f)[0]; unica_luta._troca_arma(S, f); la = tem(S, f); cabe = f['fol'] <= f['folmax']; d2 = luta.defesa_de(S, f) - luta.guarda_de(S, f)[0]
+        unica_luta._troca_arma(S, f); R_[f'de {a} para {b} e de volta: os números são os da arma da mão'] = antes == so[a] and la == so[b] and tem(S, f) == so[a] and cabe and round(d2 - d, 2) == conta[b][0] - conta[a][0]
+    S, f = abre('espada', None); f['sem_arma'] = True; caiu = tem(S, f); f['sem_arma'] = False
+    R_['a arma no chão leva os ganhos dela, e apanhada os traz'] = [round(x - y, 2) for x, y in zip(so['espada'], caiu)] == conta['espada'] and tem(S, f) == so['espada']
+    da_, segue_, de_ = luta.da_mao, luta.segue_mao, luta.arma_de; iguais = parados = trocaram = outros = 0
+    def corre(seed, fa, fb, liga):
+        D0 = luta.D; luta.semente(seed); troca = []
+        def olha(S, f): w = de_(S, f); troca.append(1) if not f.get('bicho') and w is not f['arma'] else None; return w
+        luta.arma_de = olha
+        if not liga: luta.da_mao, luta.segue_mao = lambda S, f, q: 0, lambda S, f: None
+        try: S = luta.nova(fa(), fb(), inicio='perto', quieto=True); S['quieto'] = False; luta.corre(S); return '\n'.join(S['log']), bool(troca)
+        finally: luta.D = D0; luta.da_mao, luta.segue_mao, luta.arma_de = da_, segue_, de_
+    for arv, fam in FAM.items():
+        ns, hb = build(arv, [0, 1, 2], 'a', selo=True); perto = 'espada' if fam == 'arco' else 'arco'
+        for i in range(n):
+            fa = lambda: [lado('com', fam, ns, hb)]; fb = lambda: [lado('sem', perto if i % 2 else fam)]; a, t = corre(7000 + i, fa, fb, True); b, _ = corre(7000 + i, fa, fb, False)
+            if not t: parados += 1; iguais += a == b
+            else: trocaram += 1; outros += a != b
+    R_[f'{iguais} de {parados} lutas sem troca iguais, dado por dado'] = parados >= n and iguais == parados; R_[f'das {trocaram} em que a arma da mão mudou, {outros} saem outras'] = outros > 0
+    mau = [k for k, v in R_.items() if not v]
+    return [f"  {ok(not mau)}  AR9 OS GANHOS DA MÃO SEGUEM A ARMA: " + ('; '.join(R_) if not mau else 'ERRADO: ' + '; '.join(mau))]
+
+
 def ar5():
     import estado
     tmp = tempfile.mkdtemp(prefix='arvore_'); erros = []
@@ -239,6 +276,8 @@ if __name__ == '__main__':
         for l in ar6(): print(l)
     if not so or 'AR8' in so:                               # (a equipe, novas)
         for l in ar8(): print(l)
+    if not so or 'AR9' in so:                               # (as pequenas coisas) a troca de arma no meio da luta
+        for l in ar9(max(10, min(60, N // 20))): print(l, flush=True)
     if not so or 'AR1' in so:
         for l in ar1_ar3(N): print(l, flush=True)
     if not so or 'AR7' in so:

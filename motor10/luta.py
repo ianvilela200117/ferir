@@ -60,6 +60,7 @@ import habilidade
 import tabelas_dons as TD
 import tabelas_pecas as TPC
 import classe
+import arvore
 import unica_luta                          # (a etapa 310, a parte 10) as habilidades únicas na luta
 unica_luta.L = sys.modules[__name__]       # a luta se liga às únicas ao carregar (e não na primeira porta chamada): a luta retomada por outro processo, no meio da rodada, entra por qualquer uma
 from pessoas import ficha, maior
@@ -328,7 +329,22 @@ def guarda_de(S, f):
     return w['aparo'], w
 
 
-def defesa_de(S, f): return f['def_fixa'] + guarda_de(S, f)[0]
+def defesa_de(S, f): return f['def_fixa'] + da_mao(S, f, 'defesa') + guarda_de(S, f)[0]
+
+
+def da_mao(S, f, qual):
+    """OS GANHOS DA MÃO SEGUEM A ARMA: o que os nós de arma da árvore dão com a arma que está na mão agora, menos o que davam com a do começo (que já está na ficha). Zero para quem não trocou
+    de arma, não a perdeu nem saca a segunda de perto, e para quem não tem nó de arma"""
+    v = f.get('da_mao')
+    if not v: return 0
+    i = arvore.DA_MAO.index(qual); return (arma_de(S, f).get('da_mao') or (0,) * len(v))[i] - v[i]
+
+
+def segue_mao(S, f):
+    """o fôlego máximo dos nós de arma segue a arma da mão (no começo do turno dele, e na hora em que troca de arma): o que sai leva o fôlego que passa do máximo; o que volta não enche"""
+    if not f.get('da_mao'): return
+    i = arvore.DA_MAO.index('folego'); q = f['da_mao'][i] + da_mao(S, f, 'folego')
+    if q != f['da_mao_fol']: f['folmax'] += q - f['da_mao_fol']; f['da_mao_fol'] = q; f['fol'] = min(f['fol'], f['folmax'])
 
 
 def _vale(S, f, src):
@@ -544,7 +560,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if a.get('furia_p') and not a.get('furia_dita') and _furia(a, w): a['furia_dita'] = True; diz(S, f"    a FÚRIA de {a['nome']}: ferido abaixo da metade, acerta e bate mais")      # (os povos) diz uma vez
     if (a.get('dons') or e.get('dons')) and not w.get('area'): bon += _dons_golpe(S, a, e, w, livre, tiro)       # (fase 3) o pé (o golpe livre do recuo), o vento, o calor do Olho de Gato
     if hb: bon += habilidade.acerto_pena(S, a)                                                       # (fase 2) o acerto a menos: a declarada, a Riposta, a bigorna
-    df = md + (e['def_fixa'] if w.get('area') else defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
+    df = md + (e['def_fixa'] + da_mao(S, e, 'defesa') if w.get('area') else defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
     if not w.get('area'): df += _fixo(S, e, 'defesa', w, a)                                           # (fase 1b) a Guarda do escudo (P3: até +8)
     if e.get('licao'): df += __import__('desafeto').guarda(S, e, w)                                   # (a equipe, duelo) o inimigo que volta sabe se guardar da arma que o feriu
     pn = TE.ABERTO if e['aberto'] >= S['r'] else 0                                                   # (fase 1b) o aberto do atordoado (as penas novas de Defesa no alvo: vale a pior)
@@ -1040,7 +1056,7 @@ def _moral(S, f, motivo, cd=None, cd_pavor=None):
     if not nova: f['testou'].append(motivo); f['moral_r'] = [S['r'], motivo]
     f['susto_r'] = S['r']
     meus, deles = len(de_pe(S, f['lado'])), len(de_pe(S, outro(f['lado'])))
-    ld = lider(S, f['lado']); bon = f['vontade_b'] + f.get('coragem', 0) + (T.MORAL_LIDER if ld and ld['estado'] == 'pe' and ld is not f else 0)
+    ld = lider(S, f['lado']); bon = f['vontade_b'] + f.get('coragem', 0) + da_mao(S, f, 'coragem') + (T.MORAL_LIDER if ld and ld['estado'] == 'pe' and ld is not f else 0)
     if S.get('magia') and (f.get('est') or {}).get('benzido'): bon += TM.ESTADOS['benzido']['coragem']          # o benzido tem coragem a mais
     if tem(f, 'matilha') and any(o is not f and tem(o, 'matilha') for o in de_pe(S, f['lado'])): bon += TB.MATILHA_CORAGEM       # a matilha dá coragem
     bon += T.MORAL_MAIS if meus > deles else T.MORAL_MENOS if deles >= 2 * meus else 0
@@ -1449,7 +1465,7 @@ def _diz_passo(S, txt, i0):
 
 
 def _turno(S, f):
-    f['resguardo'] = False; f['reac'] = f['reacoes']; f['fugiu'] = False; f['turnos_n'] += 1; f['golpeou_t'] = False
+    f['resguardo'] = False; f['reac'] = f['reacoes']; f['fugiu'] = False; f['turnos_n'] += 1; f['golpeou_t'] = False; segue_mao(S, f)
     mg = S.get('magia'); sv = bool(mg and tem(f, 'sem vida'))
     if sv: f['fol'] = f['folmax']                           # quem não tem vida não cansa
     zerado = f['fol'] <= 0                                     # começou o turno sem fôlego: uma ação só
@@ -1735,7 +1751,7 @@ def _abre_rodada(S):
     if S.get('lenda'): _lendas_rodada(S)                     # (fase 5a) a primeira luz firma os seus; o frio que prende solta quem não está mais exposto
     vivos = de_pe(S)
     for f in S['L']: f['golpeado'] = []
-    for f in vivos: f['ini'] = sum(d20x()) + sum(d20x()) + d4_de(f, 'Percepção') + f['percep_b'] + f['agil_b'] + f['ini_mod'] + (TB.BOTE['ini'] if S['r'] == 1 and tem(f, 'bote') else 0)
+    for f in vivos: f['ini'] = sum(d20x()) + sum(d20x()) + d4_de(f, 'Percepção') + f['percep_b'] + f['agil_b'] + f['ini_mod'] + da_mao(S, f, 'ini') + (TB.BOTE['ini'] if S['r'] == 1 and tem(f, 'bote') else 0)
     S['fila'] = [f['nome'] for f in sorted(vivos, key=lambda f: -f['ini'])]
 
 

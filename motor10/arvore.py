@@ -283,6 +283,9 @@ def prumo(p, oficio, prumo_antes, teto=5):
 def pv_frac(p): return mod(p, 'pv')
 
 
+DA_MAO = ('defesa', 'folego', 'ini', 'coragem', 'firmeza')      # os ganhos de luta dos nós de arma que não moram na própria arma (o acerto e o dano moram nela): valem com a arma da família na mão
+
+
 def ficha(F, p):
     """a luta: o acerto e o dano por arma (da família da árvore), a Defesa, o PV, o fôlego, a iniciativa, a coragem, a Firmeza, a Mana e a Conjuração"""
     if not p.get('arvore'): return
@@ -310,6 +313,10 @@ def ficha(F, p):
         if p.get('mana') is None: F['mana'] = F['mana_max']
     cj = mod(p, 'conjura')
     if cj: F['arv_conj'] = cj
+    ws = [w for w in (F.get('arma'), F.get('arma2'), F.get('punho')) if w]; vs = [[mod(p, g, fam(w)) for g in DA_MAO] for w in ws]
+    if ws and any(v != vs[0] for v in vs):                # OS GANHOS DA MÃO SEGUEM A ARMA: a ficha soma os da arma do começo (acima); cada arma leva os dela, e a luta acerta a diferença quando a da mão é outra (luta.da_mao)
+        for w, v in zip(ws, vs): w['da_mao'] = v
+        F['da_mao'] = list(vs[0]); F['da_mao_fol'] = vs[0][DA_MAO.index('folego')]
 
 
 # ---------- a mesa ----------

@@ -244,7 +244,7 @@ def firmeza(S, e, k=None, fam=None):
     if tr and L.inteiro(S, tr['item']): b = max(b, T.BON[tr['cat']] * (1 if tem(e, 'resiste') else 0.5))
     fam = fam or familia(k); cf = (e.get('calejo_f') or {}).get(fam, 0) if fam else 0
     if e.get('classe'): b += (e['classe'].get('resist_fam') or {}).get('mana', 0)      # (a Resistência da família mana) o que a classe põe na Firmeza
-    return e.get('firmeza0', T.FIRMEZA_BASE) + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0) + (e.get('firmeza_fria') or 0))      # (firmeza_fria: a peça da Forja Fria, dentro do mesmo teto)
+    return e.get('firmeza0', T.FIRMEZA_BASE) + L.da_mao(S, e, 'firmeza') + b + max(TM.CALEJO * e.get('calejo', 0), TE.CALEJO_FIRMEZA * cf) + min(TE.FIXO_TETO, (L.efeito(S, e, 'firmeza') or 0) + (unica_luta.fixo(S, e, 'firmeza') if e.get('uni') else 0) + (e.get('firmeza_fria') or 0))      # (firmeza_fria: a peça da Forja Fria, dentro do mesmo teto)
 
 
 def defesa_mais(S, e):
@@ -260,7 +260,7 @@ def defesa_mais(S, e):
 def defesa(S, a, e, area):
     """a Defesa contra o feitiço que voa (inteira, como contra um tiro) ou contra a área (sem escudo e sem arma, como contra o sopro)"""
     pd = T.POSTURAS.get(e['postura']) or T.POSTURAS['firme']          # (a postura nova `bigorna`, da fase 2, vale pela habilidade: habilidade.defesa_mais)
-    df = (e['def_fixa'] if area else L.defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
+    df = (e['def_fixa'] + L.da_mao(S, e, 'defesa') if area else L.defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
     df += sum(T.TEMPO[k].get('defesa', 0) for k in S['tempo']) + defesa_mais(S, e)
     if S.get('unicas') and not area and (e.get('unicas') or e.get('uni') or S.get('uni_auras')): df += min(TE.FIXO_TETO, unica_luta.fixo(S, e, 'defesa', None, a))      # (a parte 10) o que as únicas somam na Defesa vale contra o feitiço que voa, como contra o tiro
     if a.get('uni') and not area: df -= unica_luta.lobo(S, a, e)
