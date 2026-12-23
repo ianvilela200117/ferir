@@ -412,6 +412,14 @@ def diz_subida(E, pid, ef):
     return t
 
 
+def sem_xp(E, p, niveis):
+    """(o jogador de guerra) por que a luta ganha não deu experiência a esta pessoa: a linha só sumia, e quem jogava não sabia se era o bicho, o dia, ou a mão de outro. '' se não há o que dizer"""
+    if not niveis: return 'sem experiência: quem os feriu foi outro'
+    if xp_hoje(E, p) >= TD.XP_DIA: return f'sem experiência: a de hoje já chegou a {TD.XP_DIA}, o que cabe num dia'
+    if not any(TD.xp(x, p['nivel']) for x in niveis): return f"sem experiência: era pouco para o nível {p['nivel']} (conta o inimigo que tem dois terços dele para cima)"
+    return ''
+
+
 def frase(E, pid, ef):
     """(o conserto da fase 3, REGRAS 31.12) A FRASE DO ATO: a experiência e a subida (diz_subida) e o dom que acordou (dons.acordou) que estes efeitos trazem, para a saída de todo
     caminho que dá experiência. Chame ANTES do evento. '' se não há nada a dizer"""

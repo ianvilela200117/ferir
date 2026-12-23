@@ -431,7 +431,7 @@ def alcanca(E, pid, m, lid):
 def _paga_quem(E, lid, pid, quer, papeis, rs, foi=None):
     """quem paga: um morador com a bolsa (de preferência do papel que tem motivo, e não o da última vez), que não detesta o personagem; senão, a loja do lugar; senão, None (a paga é em casa, matéria ou ensino)"""
     import gente
-    c = [k for k in _moradores(E, lid) if int(E['gente'][k]['moedas'] * P.BOLSA) >= quer and k not in (_p(E, pid).get('lacos') or {}) and gente.opiniao(E, k, pid)[0] >= -2]; c = [k for k in c if k != foi] or c
+    c = [k for k in _moradores(E, lid) if int(E['gente'][k]['moedas'] * P.BOLSA) >= quer and k not in (_p(E, pid).get('lacos') or {}) and gente.opiniao(E, k, pid)[0] >= -2]; c = [k for k in c if k not in (foi or ())] or c
     do_papel = [k for k in c if E['gente'][k].get('papel') in papeis]
     if do_papel: return min(rs.sample(do_papel, min(3, len(do_papel))), key=lambda k: papeis.index(E['gente'][k]['papel']))
     if c: return rs.choice(c)
@@ -538,9 +538,11 @@ def _candidatas(E, pid, lid, memo):
 
 
 def _pq(E, pqs, rs):
-    """um porquê que nenhuma missão de perto ainda no livro usou; se todos já saíram, o que saiu há mais tempo"""
+    """um porquê que nenhuma missão de perto ainda no livro usou, nem quem bateu à porta (o jogador de guerra: a mesma casca roída vinha da porta e, no outro dia, do quadro); se todos já saíram, o que saiu há mais tempo"""
     import missoes
-    ja = {m.get('porque'): k for k, m in sorted(missoes.todas(E).items())}; novos = [x for x in pqs if x not in ja]; return rs.choice(novos) if novos else min(pqs, key=lambda x: ja[x])
+    ja = {m.get('porque'): (m.get('desde') or 0, k) for k, m in sorted(missoes.todas(E).items(), key=lambda x: (x[1].get('desde') or 0, x[0]))}
+    for k, x in ((E.get('mundo') or {}).get('caixa') or {}).items(): ja.update({y: max(ja.get(y, (0, '')), (x.get('desde') or 0, k)) for y in pqs if y in str(x.get('pede'))})
+    novos = [x for x in pqs if x not in ja]; return rs.choice(novos) if novos else min(pqs, key=lambda x: ja[x])
 
 
 def risco(E, e):
@@ -603,7 +605,7 @@ def cria_perto(E, pid, lid, memo=None, fora=()):
     if c2 or k2: c, k = c2, k2                              # duas seguidas não pedem a mesma coisa, se o mato dá outra
     lista = c if c and (not k or rs.random() < vez) else k
     _, tipo, er, alvo, nn, pg, papeis, pqs = rs.choices(lista, [max(0.01, x[0]) for x in lista])[0]; n = rs.randint(*nn); n = cabecas(E, pid, alvo, nn[0], n, memo) if tipo == 'caça' else n; quer = max(3, n * pg); pq = _pq(E, pqs, rs)
-    de = _paga_quem(E, lid, pid, quer, papeis, rs, ult.get('de')); troca = None
+    de = _paga_quem(E, lid, pid, quer, papeis, rs, [ult.get('de')] + (_m(E, pid).get('quem') or [])[-1:]); troca = None      # (o jogador de guerra) nem quem acabou de lhe bater à porta
     if de is None:
         de, troca = _troca(E, lid, pid, quer, papeis, rs)
         if de is None: return None

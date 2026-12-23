@@ -53,10 +53,11 @@ MORRE = 0.10                # ... e se não morre em mais que tantas delas (venc
 MORRE_TODO = 0.12           # ... nem em mais que tantas no pedido INTEIRO: duas cabeças são duas brigas, e o pedido encolhe até caber
 ALCANCE_CONTA = 0.60        # a missão que outro pôs no quadro serve pela conta de sempre (conta.chance), a partir daqui
 CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a paga por cabeça, os porquês: sai um que ainda não saiu). Só bicho Comum e Incomum: nada de chefe, nada de gente
-    'corça':    ((1, 2), 8, ('a horta amanhece comida', 'a casca do pomar novo amanheceu roída', 'as flores das covas sumiram, e o rastro é de casco')),
-    'ratazana': ((3, 4), 5, ('roem o celeiro', 'sobem da vala para a despensa', 'morderam uma criança no berço')),
-    'javali':   ((1, 1), 14, ('revira a roça', 'quebrou a cerca, e não larga o milho', 'fez um homem passar a noite em cima da árvore')),
-    'lobo':     ((2, 3), 24, ('levam as ovelhas', 'uivam cada noite mais perto', 'seguiram um menino até a porta')),
+    'corça':    ((1, 2), 8, ('a horta amanhece comida', 'a casca do pomar novo amanheceu roída', 'as flores das covas sumiram, e o rastro é de casco',
+                             'a semente some do chão antes de brotar', 'o trigo verde está deitado, e não foi o vento', 'há casa sem carne desde a lua nova', 'a couve da viúva já foi toda', 'a cerca da horta não segura mais nada')),
+    'ratazana': ((3, 4), 5, ('roem o celeiro', 'sobem da vala para a despensa', 'morderam uma criança no berço', 'acharam o saco da semente', 'o gato da casa já não desce ao porão')),
+    'javali':   ((1, 1), 14, ('revira a roça', 'quebrou a cerca, e não larga o milho', 'fez um homem passar a noite em cima da árvore', 'abriu a cova dos nabos', 'o cão que foi atrás voltou aberto')),
+    'lobo':     ((2, 3), 24, ('levam as ovelhas', 'uivam cada noite mais perto', 'seguiram um menino até a porta', 'o cão de guarda sumiu com a corrente', 'ninguém mais busca lenha sozinho')),
     'surucucu': ((1, 1), 36, ('mordeu gente na lavoura', 'fez ninho na trilha da água')),
     'urso':     ((1, 1), 48, ('rondou as casas', 'abriu o celeiro como quem abre um pão')),
 }

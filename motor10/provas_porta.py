@@ -269,6 +269,10 @@ def pt3():
         z = [m for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid]; iguais += len(z) > 1 and z[-1]['alvo'] == z[-2]['alvo'] and len({b for e in porta.matos(E, lid) for b in caca.coleta_de(E, e) if b in P.COLHE}) > 1; pqs.append(z[-1]['porque'])
         estado.aplica(E, 'mestre', [['mundo', 'missoes', next(k for k, m in missoes.todas(E).items() if m is z[-1]), 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.garante(E, pid)
     R[f'doze seguidas no mesmo lugar: nenhuma repete a anterior, e saem {len(set(pqs))} porquês'] = iguais == 0 and len(set(pqs)) >= 5
+    # (o jogador de guerra) a mesma casca roída vinha da porta e, no outro dia, do quadro, e da mesma boca
+    X, pid = nascido(1, 0); lid = X['gente'][pid]['lugar']; dela = P.CACA['corça'][2]; X['mundo']['caixa'] = {f'cx{i:04d}': dict(de='x', pede=f'que você mate 2 corças no mato: {y}', desde=300 + i, fim='a') for i, y in enumerate(dela[1:])}; X['mundo']['missoes'] = {}
+    R['o porquê que já veio pela porta não sai no quadro (e, gastos todos, volta o mais velho)'] = {porta._pq(X, dela, random.Random(k)) for k in range(20)} == {dela[0]} and porta._pq(dict(X, mundo=dict(X['mundo'], caixa=dict(X['mundo']['caixa'], cx0099=dict(de='x', pede=dela[0], desde=400, fim='a')))), dela, random.Random(1)) == dela[1]
+    mor = [k for k in porta._moradores(X, lid) if int(X['gente'][k]['moedas'] * P.BOLSA) >= 3]; R['quem acabou de bater à porta não é quem pede no quadro, se há outro'] = len(mor) < 2 or all(porta._paga_quem(X, lid, pid, 3, P.CACA_PAPEIS, random.Random(k), [None, mor[0]]) != mor[0] for k in range(20))
     # levar alguma coisa à vila vizinha: a primeira missão dele ali é sempre do mato, e depois às vezes é a estrada; quem recebe paga, lá, e quem morre antes não faz dele um faltoso
     import viagem, regiao
     disco_em_branco()

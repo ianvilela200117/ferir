@@ -225,14 +225,15 @@ def rg8():
     outro = next(k for k in E['lugares'] if E['lugares'][k].get('tipo') in M.POVOADOS and k != lid)
     fora = recusa(lambda: missoes.toma(E, eu, next(iter(missoes.abertas(E, outro)), 'm9999')))
     missoes.toma(E, eu, mid); estado.aplica(E, 'mestre', [['pessoa', eu, 'carga.couro:0', 'soma', 2]], texto='prova'); m0 = E['gente'][eu]['moedas']
-    quieto(missoes.entrega, E, eu, mid); pagou = E['gente'][eu]['moedas'] == m0 + m['paga'] and not (E['gente'][eu].get('carga') or {}).get('couro:0') and gente.opiniao(E, q, eu)[0] >= 3
+    E['gente'][eu]['experiencia'] = 95; nv0 = E['gente'][eu]['nivel']; dito = quieto(missoes.entrega, E, eu, mid); sobe = E['gente'][eu]['nivel'] == nv0 + 1 and f'SUBIU AO NÍVEL {nv0 + 1}' in dito      # (o jogador de guerra) a entrega que fecha o nível calava a subida
+    pagou = E['gente'][eu]['moedas'] == m0 + m['paga'] and not (E['gente'][eu].get('carga') or {}).get('couro:0') and gente.opiniao(E, q, eu)[0] >= 3
     fid = next(iter(frentes.ativas(E))); f = E['mundo']['frentes'][fid]; estado.aplica(E, 'mestre', [['mundo', 'frentes', fid, 'passo', 'poe', 3]], texto='prova')
     m2 = missoes.posta(E, q, lid, 'entrega', 'lenha', n=1, paga=5, frente=fid); missoes.toma(E, eu, m2); estado.aplica(E, 'mestre', [['pessoa', eu, 'carga.lenha', 'soma', 1]], texto='prova')
     quieto(missoes.entrega, E, eu, m2); recuou = E['mundo']['frentes'][fid]['passo'] == 2
     m3 = missoes.posta(E, q, lid, 'entrega', 'sal', n=1, paga=5); missoes.toma(E, eu, m3); fama0 = E['gente'][eu].get('fama', 0)
-    E['relogio']['dia'] = E['mundo']['missoes'][m3]['prazo'] + 1; missoes.virada(E); falhou = E['mundo']['missoes'][m3]['estado'] == 'falhou' and E['gente'][eu].get('fama', 0) < fama0
+    E['relogio']['dia'] = E['mundo']['missoes'][m3]['prazo'] + 1; missoes.virada(E); falhou = E['mundo']['missoes'][m3]['estado'] == 'falhou' and E['gente'][eu].get('fama', 0) < fama0 and any('falhou: o prazo passou; −1 de fama, e ' in (e.get('texto') or '') for e in E['_novos'])
     return ('RG8 A MISSÃO', f"a paga cabe na bolsa de quem pede (até 60%): {sn(teto)}; tomar fora do quadro: recusado: {sn(fora)}; a entrega saiu da carga, pagou e fez memória: {sn(pagou)}; "
-            f"a missão contra a frente tirou um passo: {sn(recuou)}; a tomada vencida falhou, com a fama: {sn(falhou)}", teto and bool(fora) and pagou and recuou and falhou)
+            f"a entrega que fecha o nível diz a subida: {sn(sobe)}; a missão contra a frente tirou um passo: {sn(recuou)}; a tomada vencida falhou, com a fama, e o evento diz o que custou: {sn(falhou)}", teto and bool(fora) and pagou and sobe and recuou and falhou)
 
 
 def rg9():
