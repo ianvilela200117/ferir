@@ -65,12 +65,6 @@ PEDRA_VALE = {1: 1, 2: 2, 3: 2}                    # ... e vale o dobro (a mesma
 PEDRA_BASE = 6                                     # o preço de base da pedra pequena Comum (×6 por categoria), o da poção
 PEDRA_LUTA = 2                                     # quantas estão à mão numa luta (as outras ficam no fundo da bolsa)
 PEDRA_GRAU = (1, 2, 3)                             # a mão que a pedra tem, por categoria (o "grau de quem gravou" do encanto da peça: 2 de Conjuração por grau)
-# o que a loja guarda (o mundo mais mágico: "até guerreiros devem usar magia"): (feitiço, categoria, quantas)
-PEDRA_LOJA = dict(aldeia=[('seta', 0, 1)], posto=[('seta', 0, 2), ('escudo', 0, 1)],
-                  vila=[('seta', 0, 2), ('escudo', 0, 2), ('prender', 0, 1), ('medo', 0, 1), ('lança-de-fogo', 1, 1)],
-                  cidade=[('seta', 0, 3), ('escudo', 0, 3), ('prender', 0, 2), ('medo', 0, 2), ('bênção', 0, 2), ('seta', 1, 1), ('escudo', 1, 1), ('lança-de-fogo', 1, 2), ('bola-de-fogo', 1, 1), ('guarda', 1, 1)])
-PEDRA_LOJA['capital'] = PEDRA_LOJA['cidade'] + [('raio', 2, 1), ('bola-de-fogo', 2, 1), ('escudo', 2, 1)]
-BOTICA_LOJA = 1                                    # quantas de cada poção, óleo e frasco Comum a loja com botica passa a ter
 # o que o povo gasta das novas por cabeça e por dia (é o que faz a prateleira voltar a encher: mercado.virada; sem isto a loja vende uma e nunca mais tem): a vila de 400 quer 1 de cada; a cidade de 1.500, 2 a 4
 CONSUMO = {'fôlego': 0.0001, 'cinza': 0.00006, 'sapo': 0.00006, 'coruja': 0.00006, 'brasa': 0.00006, 'fera': 0.0001, 'fogo': 0.0001, 'ácido': 0.00006, 'visgo': 0.00006, 'fumo': 0.00006}
 CONSUMO_PEDRA = {'seta': 0.00017, 'escudo': 0.00012, 'prender': 0.00008, 'medo': 0.00008, 'bênção': 0.00008, 'lança-de-fogo': 0.0006, 'bola-de-fogo': 0.0004, 'guarda': 0.0004, 'raio': 0.0015}      # (÷ 6 por categoria, como os outros)
@@ -83,14 +77,18 @@ LACO = (5, 15, 40)                                 # os pontos de cada grau
 LACO_VENCE = (0, 3, 4)                             # e a dureza de uma luta VENCIDA com ela que o grau pede (0: nenhuma)
 LACO_NOME = ('nova na mão', 'conhece a mão', 'tem vontade própria', 'cresce com o dono')
 LACO_TIPOS = ('arma', 'escudo', 'armadura', 'foco')
-LACO_PEGA = 2                                      # quantas peças criam laço ao mesmo tempo com a mesma pessoa (a terceira espera: ou se larga uma)
+LACO_PEGA = 2                                      # quantas peças criam laço ao mesmo tempo com a mesma pessoa (a terceira espera, ou se larga uma: `bancada.py larga ITEM`)
 
 # ---------- 4. a receita própria ----------
 RECEITA_VAGAS = {0: 0, 2: 1, 4: 2, 6: 3, 8: 4}     # quantas receitas próprias cabem, pela maior maestria de ofício (Iniciante 1 ... Lendário 4)
 RECEITA_FEITAS = (1, 3, 8)                         # com tantas obras dela já feitas...
 RECEITA_PRUMO = (1, 2, 3)                          # ... o prumo a mais (forja e couro: só mexe nos efeitos, nunca na categoria nem no preço)...
 RECEITA_SOMA = (1, 2, 3)                           # ... ou a soma a mais no teste de passar (a alquimia, o encanto)
-RECEITA_FAMA = 5                                   # na 5ª obra a receita corre: a notícia sai, e pode chegar encomenda por ela
+RECEITA_FAMA = (5, 2)                              # na 5ª obra a receita corre o mundo: a notícia, tanto de fama (uma vez na vida por obra), e daí em diante pode chegar encomenda por ela ("A peça com o seu nome")
 
 # ---------- O FOGO: a escolha no caldeirão e no buril (a forja e o couro já têm a deles: o quarto dado e o capricho) ----------
 FOGO = {'brando': (1.5, 4), 'alto': (2 / 3, -4)}    # os blocos vezes isto (arredondados: para cima no brando, para baixo no alto), e isto no teste. Nunca muda quantas doses saem
+
+# ---------- a bancada de agora (a linha da mesa) ----------
+AGORA_MOSTRA = 6                                   # quantas obras a linha mostra (o resto: `bancada.py agora`)
+AGORA_QUASE = 2                                    # e quantas das que falta pouco

@@ -5,7 +5,8 @@
     0 a 4), e no fim UM teste: 2d20 + maestria de alquimia + Afinidade ÷ 10 + a botica + o preparo (receita, ajudante, fogo, vidraria: +2 cada; com o dom, até +8),
     contra 28 + 6 por categoria. Rende 2 doses do Comum ao Raro (bens, na carga: "cura:0") e 6 elixires do Épico para cima (itens do Livro, contados no mundo; a leva
     pede matéria Rara e um NÚCLEO da categoria). Falhar por 1 a 4: sai uma categoria abaixo (a Comum sai aguada: 1 dose). Por 5 ou mais: a matéria some, e o núcleo também.
-  AS NOVE RECEITAS: cura, antídoto, veneno de lâmina (peçonha), Mana, guarda, fúria, vigília, quebra-maldição (água benta e osso) e o remédio (3 de erva Comum).
+  AS RECEITAS: cura, antídoto, veneno de lâmina (peçonha), Mana, guarda, fúria, vigília, quebra-maldição (água benta e osso) e o remédio (3 de erva Comum);
+    e as da bancada inteira: fôlego, cinza, sapo e coruja (de beber), brasa e fera (os ÓLEOS da arma), fogo, ácido, visgo e fumo (os FRASCOS de atirar, até o Raro), e o elixir de sangue (só do Épico para cima).
   BEBER (fora da luta; na luta é a ordem `beber`): Vigor ÷ 30 doses por dia (no mínimo 1); cada uma além disso pede Vigor contra 24 + 4 por dose a mais (falhou: a poção não faz
     nada e a pessoa enjoa). A CURA segue a lei ao contrário: 1d8 × 6 × 3^(categoria da poção − categoria da ferida mais funda), e por dia, feitiço e poção somados, nunca
     mais que metade do PV máximo. A Mana devolve 4 por degrau; a guarda vale amuleto da categoria por 1 bloco; a vigília tira sono e cansaço (uma por dia); o quebra-maldição
@@ -16,13 +17,17 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 alquimia.py ver                                  a botica daqui, a sua mão, as poções que leva, o que bebeu e o que curou hoje
   python3 alquimia.py pede POCAO CATEGORIA                 o que a leva pede (matéria, núcleo, blocos) e a chance, sem abrir nada
   python3 alquimia.py fazer POCAO CATEGORIA [blocos=N] [nucleo=ID]     abre a leva (a matéria entra) e trabalha N blocos (sem N: até fechar)
+  python3 alquimia.py fazer POCAO CATEGORIA fogo=brando|alto     (a bancada inteira) o fogo da leva, dito ao abrir: brando, metade a mais dos blocos e +4 no teste; alto, um terço a menos e −4 (a leva de um
+                                                           bloco só não tem como encurtar). As doses são as mesmas; o `pede` mostra a chance de cada um
   python3 alquimia.py continua [OBRA] [blocos=N]           mais blocos na leva aberta · python3 alquimia.py larga OBRA
   python3 alquimia.py beber POCAO:CAT|ELIXIR [alvo=ID] [maldicao=MID]     bebe (ou dá de beber a quem está junto); o quebra-maldição escolhe a maldição
   python3 alquimia.py lamina [ARMA] [cat=K]                passa uma dose de veneno de lâmina na arma (a que está na mão, se não disser)
+  python3 alquimia.py oleo brasa|fera [ARMA] [cat=K]       passa uma dose de óleo na arma (a da mão, se não disser): um banho só, seca em um dia ou com a luta
+  python3 alquimia.py beber ID atributo=Força              o elixir de sangue: diz o atributo que ele alimenta (um de cada categoria na vida)
   python3 alquimia.py jornal N                             N blocos a serviço da botica do lugar (o salário da sua mão, até a jornada)
   (só quem tem a única: `unica.py ver quem=ID`) fazer ... meio | sumo | mae | dono=QUEM [fio="de onde veio"] · lamina ARMA dono=QUEM · gota POCAO CATEGORIA · ferve OBRA (a que desandou) · unge ARMA
   python3 alquimia.py botica NIVEL|nada "como foi"         o Mestre registra a botica do lugar onde a pessoa está (0 a 4)
-POCAO: cura antídoto veneno mana guarda fúria vigília quebra-maldição remédio · CATEGORIA: Comum Incomum Raro Épico Único Lendário
+POCAO: cura antídoto veneno mana guarda fúria vigília quebra-maldição remédio fôlego cinza sapo coruja brasa fera fogo ácido visgo fumo sangue (o nome inteiro também vale, com acento ou sem) · CATEGORIA: Comum Incomum Raro Épico Único Lendário
 """
 import secrets, sys
 import tabelas as T
@@ -131,7 +136,7 @@ def remata(E, o, fecha=False):
         for grau, quer in sorted(O.FEITO_OBRA.items()):                     # o feito: uma leva nascida da categoria certa (ou melhor)
             if sai >= quer and p.get('marca', {}).get('feito_alquimia', 0) < grau: ef.append(['pessoa', pid, 'marca.feito_alquimia', 'poe', grau])
     if nid: ef.append(['item', nid, 'some'])
-    if sai is not None: ef += bancada.receita_feita(E, pid, 'leva', pocao)
+    rf = bancada.receita_feita(E, pid, 'leva', pocao, ja=ef) if sai is not None else []; ef += rf      # (a bancada inteira) a receita própria
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     fr_n = ''
@@ -145,6 +150,7 @@ def remata(E, o, fecha=False):
     elif fim == 'abaixo': txt = f"{p['nome']} erra por pouco {o.get('nome', 'a leva')} ({conta_txt}): sai {rende}" + (f'; {nuc} se gasta nela' if nuc else '')
     else: txt = f"{o.get('nome', 'a leva')[0].upper() + o.get('nome', 'a leva')[1:]} se perde ({conta_txt}): some a matéria ({_mat(o['materia'])})" + (f' e some {nuc}' if nuc else '')
     txt += unica_oficio.leva(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
+    txt += bancada.receita_diz(E, pid, rf); ef += bancada.saiu_da(E, pid, ef)      # (a bancada inteira) a receita que cresceu; as doses que saíram da mão dele
     estado.aplica(E, 'alquimia', ef, onde=lid, quem=[pid], texto=txt)
     ids = [f"i{E['itens']['seq'] - len(nascem) + i + 1:04d}" for i in range(len(nascem))]
     gr = oficio.sobe(E, pid, 'alquimia'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto G) o grau firma DEPOIS do evento da leva: com a frase da leva, a do grau (a conta de agora) vem por último, como na forja e no encanto
@@ -315,6 +321,7 @@ def main(a=None):
     import unica_oficio; ordens = unica_oficio.ORDENS['alquimia']      # (a etapa 310, a parte 10) as ordens das únicas da botica
     cmds = ('ver', 'pede', 'fazer', 'continua', 'larga', 'beber', 'lamina', 'oleo', 'jornal', 'botica') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
+    if pos[0] in ('pede', 'fazer', 'gota'): import bancada; pos = bancada.junta_nome(pos, {r: M.POCAO_NOME.get(r, r) for r in RECEITAS + W._TB.SO_DO_EPICO})      # (a bancada inteira) o nome da receita como se fala
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 alquimia.py {exemplo}`')
     if pos[0] in ('pede', 'fazer') and len(pos) < 3: falta('diga a poção e a categoria', f'{pos[0]} cura Comum')
     if pos[0] == 'beber' and len(pos) < 2: falta('diga o que beber (a poção com a categoria, ou o id do elixir)', 'beber cura:0')
@@ -322,6 +329,8 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     unica_oficio.ato_abre(E, pid); num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
+    if pos[0] == 'beber' and pos[1] not in E['itens']['itens']:      # (a bancada inteira) a poção que se bebe, como se fala, entre as que ele leva: "poção de cura Incomum", "folego"
+        import bancada; ca = E['gente'][pid].get('carga') or {}; quer = ' '.join(pos[1:]); dita = [k for k in sorted(ca) if ca[k] > 0 and estado.e_pocao(k) and bancada.acha_bem([k], quer)]; pos = ['beber', dita[0]] if len(dita) == 1 else pos
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return
     if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2], unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))); return
     if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op), fogo=op.get('fogo'))['texto']

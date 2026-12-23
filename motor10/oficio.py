@@ -59,6 +59,10 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 oficio.py receita [TIPO chave,chave|nada]      a SUA RECEITA, uma ordem que vale sempre (TIPO: martelo, tenaz, jogo, ou ferramenta para todas; e, da fase 1b, arma, armadura,
                                                           escudo, foco, amuleto: `oficio.py receita arma gume,critico,certeira`; a Caçadora com o tipo, cacadora:bicho): a peça que nasce com efeitos
                                                           escolhe por ela, na hora, e a mesa só relata (`oficio.py receita tenaz prumo,afinada,fagulha`); sem nada, mostra as suas
+  python3 oficio.py batiza ITEM|BEM "Nome"                (a bancada inteira) dá nome à peça que você fez ou à que já conhece a sua mão; a obra SUA (a peça, a poção, o frasco, a pedra) vira RECEITA PRÓPRIA:
+                                                          mais prumo ou mais teste a cada obra dela · `batiza esquece "Nome"` larga a receita, e a vaga volta
+  python3 oficio.py entrega [ITEM|BEM]                    entrega a ENCOMENDA COM HISTÓRIA que você aceitou, onde mora quem pediu (sem dizer o quê: a obra sua que serve)
+  python3 oficio.py forjar arma|armadura|escudo ... reforca=ITEM      O REFORÇO DA PEÇA DE LUTA: a que CRESCE COM O DONO (o laço no grau 3) sobe de categoria e guarda o nome, a história e os efeitos, pelo preço da obra nova
   python3 oficio.py forjar ferramenta FORMA CAT reforca=ITEM   (o turno 77) O REFORÇO: a ferramenta própria volta à bigorna com a matéria da obra; a soma é a da obra nova; sai acima dela: ela sobe e guarda os efeitos; senão fica como estava e a matéria se gasta
   python3 oficio.py forjar ... molde=CHAVE                (com o MOLDE DE MESTRE de uma ferramenta Lendária em uso) o efeito dito ao abrir: a peça que sai na categoria da obra ou acima nasce com ele
   python3 oficio.py forjar arma ... rancor=QUEM          (fase 5a) A OBRA COM RANCOR (a vingança contra alguém com nome, ou o luto de alguém com nome morto): a arma Épica ou acima,
@@ -1124,7 +1128,7 @@ def _remata_valor(E, o, fecha=False):
     volta = recobro(o.get('materia') or {}) if sai is None and fx.get('recobro') else {}       # o RECOBRO: a obra perdida devolve metade da matéria (para cima, no total)
     ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in volta.items()]
     if nid: ef.append(['item', nid, 'some'])
-    if it is not None: ef += __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('familia') or peca.get('material') or peca.get('forma') or peca.get('oficio'))      # (a bancada inteira) a receita própria
+    rf = __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('familia') or peca.get('material') or peca.get('forma') or peca.get('oficio'), ja=ef) if it is not None else []; ef += rf      # (a bancada inteira) a receita própria
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     raro_txt = ''
@@ -1145,6 +1149,7 @@ def _remata_valor(E, o, fecha=False):
         txt += (f"; {faixa_txt}" if faixa_txt else '') + (f"; {x['como']}" if x['como'] else '')
         if it.get('sinete'): txt += '; leva o seu sinete'
         if ref_txt: txt += '; ' + ref_txt
+        txt += __import__('bancada').receita_diz(E, pid, rf)      # (a bancada inteira) a receita que cresceu
     un_txt = unica_oficio.nasce(E, o, c, r, it, ef)
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt + un_txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
@@ -1992,7 +1997,7 @@ def main(a=None):
     if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un, molde=op.get('molde'))); return
     if pos[0] == 'fecha': out = fecha(E, pid, pos[1] if len(pos) > 1 else None)['texto']
     elif pos[0] == 'batiza': import bancada; out = bancada.batiza(E, pid, pos[1] if len(pos) > 1 else falta('diga a peça e o nome', 'batiza i0007 "Dente do Brejo"'), ' '.join(pos[2:]))      # (a bancada inteira)
-    elif pos[0] == 'entrega' and len(pos) > 1 and __import__('encomendas').aberta(E, pid) and (__import__('encomendas').serve(E, pid, pos[1]) is None or 'entrega' not in unica_oficio.ORDENS_OFICIO): import encomendas; out = encomendas.entrega(E, pid, pos[1])
+    elif pos[0] == 'entrega' and 'entrega' not in unica_oficio.ORDENS_OFICIO: import encomendas; out = encomendas.entrega(E, pid, ' '.join(pos[1:]) or None)      # (a bancada inteira) a encomenda com história
     elif pos[0] in unica_oficio.ORDENS_OFICIO: out = unica_oficio.ordem(E, pid, 'oficio', pos, op)
     elif pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'), reforca=op.get('reforca'), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un)['texto']
     elif pos[0] == 'continua': out = continua(E, pid, next((x for x in pos[1:] if x != 'vigilia'), None), blocos=inteiro('blocos'), vigilia='vigilia' in pos[1:], junto=op.get('junto'))['texto']
@@ -2024,5 +2029,6 @@ def main(a=None):
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
+    if __import__('encomendas').comando(): sys.exit()      # (a bancada inteira) `entrega`: a encomenda com história que ele aceitou; sem ela, a linha de baixo (a encomenda das únicas usa a mesma palavra)
     if __import__('unica_gente').comando('oficio'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     main()
