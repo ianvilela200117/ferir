@@ -365,8 +365,8 @@ def cl9(n):
         src = os.path.join(AQUI, nome)
         if not os.path.exists(os.path.join(src, 'relogio.json')): out.append(f"{nome}/: não há save"); continue
         r = _entrada_em(src); pc2 = {k: 100 * r['c'].get(k, 0) / max(1, r['N']) for k in FAIXA_GENTE}
-        conta = r['N'] >= CL9_GENTE_MIN          # o save pequeno (o ensaio/, 16 pessoas) não tem gente para a porcentagem: confere-se a entrada, não a faixa
-        bom = (not conta or all(lo <= pc2[k] <= hi for k, (lo, hi) in FAIXA_GENTE.items())) and r['u'] <= 3 and r['l'] == 0 and r['duas'] and not r['P'] and not r['eu_cls']
+        conta = r['N'] >= CL9_GENTE_MIN          # (e num save só a conta é por gente inteira: a faixa folga uma pessoa, porque com 220 vivos um Épico é 0,45% e dois são 0,9%) o save pequeno (o ensaio/, 16 pessoas) não tem gente para a porcentagem: confere-se a entrada, não a faixa
+        bom = (not conta or all(lo <= pc2[k] + 100 / r['N'] and pc2[k] - 100 / r['N'] <= hi for k, (lo, hi) in FAIXA_GENTE.items())) and r['u'] <= 3 and r['l'] == 0 and r['duas'] and not r['P'] and not r['eu_cls']
         ok = ok and bom
         out.append(f"{nome}/ depois da entrada{'' if r['ja'] is None else ' (já rodada neste save, Dia ' + str(r['ja']) + ')'} ({r['N']} pessoas{'' if conta else ', poucas para a faixa: só mostrada'}, {r['dt']:.1f}s): " + ' · '.join(f"{k} {_p(pc2[k])}" for k in FAIXA_GENTE) + f" · Únicas {r['u']} · Lendárias {r['l']}; "
                    f"a segunda vez {'recusa' if r['duas'] else 'NÃO RECUSA'}; o personagem {'TOMOU CLASSE SEM ACEITAR' if r['eu_cls'] else 'sem classe, com a oferta de ' + (', '.join(r['ofs']) or 'nada')}; "

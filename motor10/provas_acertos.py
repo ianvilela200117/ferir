@@ -616,6 +616,12 @@ def ac10():
         a0 = p['atributos']['Percepção']; quieto(nivel.poe, E, pid, 'Percepção'); p = E['gente'][pid]; R['e nele cabe'] = p['atributos']['Percepção'] == a0 + 1 and nivel.pontos(p) == 1
         R['a conta do preço de um número sem tamanho: uma frase, e não a máquina presa'] = '10.000' in (recusa(mercado.diz_preco, E, pid, 'comida', 99999999) or '') and recusa(mercado.diz_preco, E, pid, 'comida', 10000) is None
         R['o save inteiro'] = not estado.valida(E)
+        # (o jogador de guerra) a ferida grave: a MESA diz o que ela faz, e não manda ao curandeiro que a recusa; e o `eu` que a tela escreve é o personagem de agora, não o que morreu com esse id
+        import turno
+        E = copy.deepcopy(E0); k = next(q for q in E['gente'] if q != pid and E['gente'][q].get('lugar') == E['gente'][pid]['lugar'] and E['gente'][q].get('estado') == 'vivo'); E['gente'][k].setdefault('maestria', {})['cura'] = 2
+        estado.aplica(E, 'mestre', [['ferida', pid, 'abre', 'pernas', True], ['ferida', pid, 'abre', 'braços', False]], texto='a prova'); L = turno.mesa(E).split('\n'); fe = [x for x in L if x.startswith('Ferida')]; cu = [x for x in L if E['gente'][k]['nome'] in x and 'trata ferida' in x]
+        R['a MESA diz o que a ferida faz'] = len(fe) == 2 and 'pernas · na luta, não sai do lugar (' in fe[0] and 'braços · −2 no acerto (' in fe[1]; R['e diz que a grave o curandeiro daqui não trata'] = bool(cu) and all('grave, não' in x.lower() for x in cu) and 'pede mão de cura de Treinado' in (recusa(magia_mundo.tratar, E, k, pid) or '')
+        E['gente']['eu_2'] = dict(copy.deepcopy(E['gente'][pid])); E['gente']['eu'] = dict(copy.deepcopy(E['gente'][pid]), estado='morto'); E['gente']['eu'].pop('jogador', None); vivo = estado.eu_dito(E0, ['', 'eu'], {})[0][1]; R['o `eu` da tela é o personagem de agora'] = estado.eu(E) == 'eu_2' and estado.eu_dito(E, ['', 'eu'], {})[0][1] == 'eu_2' and estado.eu_dito(E, ['', 'eu_2'], {})[0][1] == 'eu_2' and vivo == estado.eu(E0)
     return _fim('AC10 O QUE SE GASTAVA À TOA', R)
 
 

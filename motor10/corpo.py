@@ -138,6 +138,13 @@ def dias_ferida(p, f, vista=False):
     return d
 
 
+def ferida_faz(f):
+    """(o jogador de guerra) o que a ferida aberta tira na luta, com o número da tabela ('' se ela só conta para sarar): a MESA dizia a parte e os dias, e quem ia lutar com a perna presa só o sabia lá dentro"""
+    import tabelas as T
+    g = 1 if f['grave'] else 0
+    return dict(braços=f"{T.FERIDAS['braços'][g]} no acerto".replace('-', '−'), tronco=f"−{T.FERIDAS['tronco'][g]} de fôlego ao começar a luta", pernas='na luta, não sai do lugar' if g else '').get(f['parte'], '')
+
+
 def _repouso(p, pid, dias):
     """os efeitos de `dias` dias de repouso nas feridas de alguém: todas somam os dias, e a que chega ao prazo sara (7 dias; a grave, 21; com o Osso Duro, um a mais)"""
     ef = [['ferida', pid, 'repousa', dias]]
