@@ -207,7 +207,7 @@ def _nao_surpreende(E, pid):
     (O Sono de Lebre é de cada um, na luta: luta.passo)"""
     import dons
     p = E['gente'][pid]
-    return 'pe_estrada' in dons.feitos(p) or dons.sinal(E, pid, 'estradas')
+    return 'pe_estrada' in dons.feitos(p) or dons.sinal(E, pid, 'estradas') or __import__('magia_cena').vigia(E, [pid])      # (a segunda leva) o truque de vigiar
 
 
 def atacar(E, pid, inicio=None):
@@ -326,7 +326,8 @@ def acampa(E, pid, n, manto=()):
     import unica_oficio; Q = unica_oficio.manto(E, pid, manto) if manto else []      # (a parte 10) o Manto para Três: quem dorme debaixo dele
     com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
     for i in range(n):
-        enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i))
+        import magia_cena; grupo = [pid] + com; enc = _encontro(E, pid, dict(v, feitos=v['feitos'] + 100 + i), vezes=magia_cena.noite(E, grupo))      # (a segunda leva) a casa benta: metade dos encontros, e morto não entra
+        if enc and magia_cena.noite(E, grupo, enc): enc = None
         ato.passa(E, pid, 1, 'dormir', dorme='chao', texto=f"{_p(E, pid)['nome']} dorme {estado.em(E, v['estrada'])}", com=com, para=False, uso='estrada')
         if enc:
             v.update(fase='encontro', encontro=dict(enc, viu='eles')); _marca(E, pid, v, f"{_diz_enc(E, enc)} no acampamento")

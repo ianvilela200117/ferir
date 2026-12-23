@@ -280,9 +280,11 @@ FEITICOS = {
     'remendar':         dict(de='todas',  grau=0, mana=1, fora=True),     # a peça Comum gasta ganha um pouco de durabilidade
     'aquietar':         dict(de='todas',  grau=0, mana=1, fora=True),     # o bicho de casa vem à mão: a cabra dá o leite, a galinha põe (tira 1 de fome)
 }
-TRUQUES = ('acender', 'benzedura', 'conservar', 'remendar', 'aquietar')      # os truques da casa (a luz não está aqui: ela vai à luta)
+import tabelas_feiticos as _TF      # (a segunda leva) os feitiços novos: as duas linhas de cada um, a frase e os números
+FEITICOS.update(_TF.T1)
+TRUQUES = ('acender', 'benzedura', 'conservar', 'remendar', 'aquietar') + _TF.TRUQUES_NOVOS      # os truques da casa (a luz não está aqui: ela vai à luta)
 GRAU_MAX = 5                # o grau mais alto de feitiço (o 4 não tem feitiço: é onde chega o "um grau acima" do sangue; o 5, o apelão)
-def nome_feitico(k): return k if k == 'mau-olhado' else k.replace('-', ' ')      # o nome à mesa: "lança de fogo", "quebrar maldição", "mau-olhado"
+def nome_feitico(k): return FEITICOS.get(k, {}).get('nome') or (k if k == 'mau-olhado' else k.replace('-', ' '))      # o nome à mesa: "lança de fogo", "quebrar maldição", "mau-olhado"
 # OS TRAÇOS NOVOS (a lista fechada que a luta roda nesta etapa). NÃO entram no tabelas_bichos.TRACOS (a meta da etapa 2 sobre a lista dos bichos fica como está):
 # a frase de cada um mora na página das criaturas (tabelas_criaturas.TRACOS); os números, na página da magia na luta (tabelas_magia)
 TRACOS_NOVOS = ('resiste', 'imaterial', 'amaldiçoa', 'lança', 'sem vida', 'ossos', 'dreno', 'ardente', 'noturno')

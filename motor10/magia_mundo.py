@@ -217,6 +217,7 @@ def _rito(E, pid, mais, texto, com=(), esforco='leve'):
 # ---------- estudar ----------
 def _fonte(E, pid, f, t, fonte):
     """confere a fonte do estudo e diz quem ensina (ou None). fonte: {'com': id} | {'escrito': id} | 'santuario' | 'ermo' | (fase 5b, só o grau 5) {'tumulo': id do morto}"""
+    __import__('leva_magia').fecha_fonte(E, pid, f, t, fonte)
     p = E['gente'][pid]
     if T.FEITICOS[f]['grau'] >= W.GRAU5_GRAU:                 # (fase 5b) O GRAU 5: ninguém vivo ensina; só o escrito achado ou o túmulo de um mestre morto
         if isinstance(fonte, dict) and fonte.get('tumulo'):
@@ -455,10 +456,11 @@ def paga_divida(E, pid, n, com='pv'):
 def d(lados): return secrets.randbelow(lados) + 1
 
 
-def lancar(E, pid, f, alvo=None, paga_=None):
+def lancar(E, pid, f, alvo=None, paga_=None, op=None):
     """lança fora da luta (não gasta bloco): a cura, a bênção (antes da luta) e a seiva (dobra a cura da noite). Os ritos têm comando próprio; o que fora da luta não
     muda número (a luz, o amparo, os de ataque) é recusado antes de gastar."""
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}"')
+    if f in __import__('tabelas_feiticos').CENA: return __import__('magia_cena').lanca(E, pid, f, alvo, paga_, op)      # (a segunda leva) a magia da cena
     if f in ('quebrar-maldição', 'ler', 'praga'): sys.exit(f"{_nf(f).capitalize()} é rito: `" + dict(quebrar='maldicao.py rito ALVO quem=ID').get(f.split('-')[0], f'magia_mundo.py {f} ...') + '`')
     if f in T.TRUQUES: return truque(E, pid, f, alvo, paga_)
     if f not in ('cura', 'bênção', 'seiva'): sys.exit(f"{_nf(f).capitalize()} só muda número na luta (a ordem `lancar`)")
@@ -851,7 +853,7 @@ def voce(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo': return []
     x = diz(E, pid)
-    return ([f"Magia: {x.split(': ', 1)[1]}"] if x else []) + compromisso_diz(E, pid) + __import__('unica_gente').voce(E)      # (a etapa 310, a parte 10) o que ele deve, o que leva pronto, o que vê
+    return ([f"Magia: {x.split(': ', 1)[1]}"] if x else []) + __import__('leva_magia').voce(E, pid) + __import__('magia_cena').agora(E, pid) + __import__('tempero').voce(E, pid) + compromisso_diz(E, pid) + __import__('unica_gente').voce(E)      # (a etapa 310, a parte 10) o que ele deve, o que leva pronto, o que vê
 
 
 def mesa(E):
@@ -875,6 +877,7 @@ def mesa(E):
     ts = [q['nome'] for k, q in aqui if not luta(q) and trata(q)]
     if ts: L.append(f"- {', '.join(ts)}: trata ferida ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia)")
     if l.get('santuario') is not None: L.append(f"- o santuário (+{l['santuario']}): o voto se faz aqui; a prece enche a Mana; a água benta e a bênção da arma (`magia_mundo.py agua N`, `benzer ARMA`); o jornal (`magia_mundo.py jornal N`)")
+    L = __import__('leva_magia').rua(E, lid, pid) + L                          # (a segunda leva) a magia que se vê, na boca da cena
     if not L: return []
     return ['## A magia daqui', f"Os serviços, de pessoa a pessoa (o personagem paga a quem presta; o que ele faz pela gente do mundo sai sem cobrança): ler {W.SERVICO['ler']} · cura {W.SERVICO['cura']} o lance · bênção {W.SERVICO['bencao']} por pessoa · "
             f"tratar {W.SERVICO['tratar']} e o remédio · benzer a arma {W.SERVICO['benzer']} · o rito de quebrar: {', '.join(f'{FEM[c]} {W.preco_quebrar(c)}' for c in range(3))} de prata. " + (f"Cada um ensina a {comum} de prata por bloco (quem cobra outro preço, a linha diz), até {M.JORNADA} blocos por dia" if comum else f"Quem ensina dá até {M.JORNADA} blocos por dia")] + L
@@ -902,7 +905,7 @@ def so_mestre(E):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    cmds = ('ver', 'estudar', 'voto', 'laco', 'pacto', 'prece', 'paga', 'divida', 'lancar', 'ler', 'praga', 'agua', 'benzer', 'tratar', 'jornal', 'santuario', 'compra')
+    cmds = ('ver', 'estudar', 'voto', 'laco', 'pacto', 'prece', 'paga', 'divida', 'lancar', 'ler', 'praga', 'agua', 'benzer', 'tratar', 'jornal', 'santuario', 'compra', 'licao')
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 magia_mundo.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -921,9 +924,10 @@ def main(a=None):
     elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else falta('diga o ermo', 'laco mata'))
     elif pos[0] == 'pacto': out = pacto(E, pid)
     elif pos[0] == 'prece': out = prece(E, pid)
+    elif pos[0] == 'licao': out = __import__('leva_magia').licao(E, pid, pos[1]) if len(pos) > 1 else '\n'.join(__import__('leva_magia').voce(E, pid)) or 'não há lição a escolher.'
     elif pos[0] == 'paga': out = paga(E, pid, num(1, 'paga 4 pv'), pos[2] if len(pos) > 2 else 'pv')
     elif pos[0] == 'divida': out = paga_divida(E, pid, num(1, 'divida 1 pv'), pos[2] if len(pos) > 2 else 'pv')
-    elif pos[0] == 'lancar': out = lancar(E, pid, pos[1] if len(pos) > 1 else falta('diga o feitiço', 'lancar cura alvo=eu'), alvo=op.get('alvo'), paga_=op.get('paga'))
+    elif pos[0] == 'lancar': out = lancar(E, pid, pos[1] if len(pos) > 1 else falta('diga o feitiço', 'lancar cura alvo=eu'), alvo=op.get('alvo'), paga_=op.get('paga'), op=op)
     elif pos[0] == 'ler': out = ler(E, pid, pos[1] if len(pos) > 1 else falta('diga o que ler', 'ler maldicao eu'), pos[2] if len(pos) > 2 else None, paga_=op.get('paga'))
     elif pos[0] == 'praga': out = praga(E, pid, pos[1] if len(pos) > 1 else falta('diga em quem', 'praga tome'), tipo=op.get('tipo', 'míngua'), nome=pos[2] if len(pos) > 2 else None)
     elif pos[0] == 'agua': out = agua(E, pid, num(1, 'agua 2'))

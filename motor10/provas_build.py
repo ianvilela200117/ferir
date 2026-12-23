@@ -534,7 +534,7 @@ def bn11(n):
         if rc3: P.append(f'repetir os códigos no turno do nome não marcou as mesmas perguntas: «{o3[:140]}»')
         if not p or (p.get('povo') or 'humano') != 'humano' or bs[g]['chefe'] not in (p.get('lacos') or {}) or p['marca']['nascenca']['build'] != TB.BUILDS['guarda'][1]['chave'] or p.get('inclinacao') != 'forja':
             P.append(f"no turno do nome, não nasceu o que o jogador escolheu dois turnos antes ({'nasceu outro' if p else 'não nasceu'}: «{o4[:140]}»)")
-        outras = [q['texto'] for q in _abre(d)['turno']['perguntas']]
+        outras = [q['texto'] for q in _abre(d)['turno']['perguntas'] if not q.get('licao')]      # (a última lição é pergunta nova de quem nasceu: leva_magia.pergunta)
         if p and outras != ['Ficar ou partir?', 'De manhã?']: P.append(f'depois do nascimento, as perguntas que não eram da criação se perderam ou as da criação ficaram ({outras})')
         d = nova(); _cli(d, 'turno.py', 'responde', cod); _cli(d, 'cria.py', 'nasce', f'5{r_}', 'nome=Prova'); E = _abre(d); k = estado.eu(E)      # nasceu e morreu no MESMO turno: as respostas eram dele, e não do próximo
         quieto(estado.aplica, E, 'mestre', [['pessoa', k, 'estado', 'poe', 'morto']], texto='Prova morreu'); quieto(estado.grava, E); rc, o = _cli(d, 'turno.py', 'fecha', 'nasceu e morreu', 'parado'); ab, so = retomar()

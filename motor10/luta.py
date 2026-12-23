@@ -557,7 +557,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     for pc in list(e['partes'].values()) + ([e['escudo']] if e['escudo'] else []):
         if pc['item'] not in S['usadas']: S['usadas'].append(pc['item'])
     bon += d4s(w['d4']) if 'd4' in w else d4_de(a, 'Força')        # (o peso) os d4 do atributo da arma (a arma do corpo e o sopro: a Força)
-    j = _jogada_certa(bon) if _jura(a) == 'mao_certa' and not w.get('area') else jogada(bon, faixa_critico(w) if not ux else unica_luta.critico(S, a, e, faixa_critico(w)))      # (fase 3) a Jura da Mão Certa: o dado nunca explode nem dá crítico
+    j = _jogada_certa(bon) if (_jura(a) == 'mao_certa' or (a.get('est') or {}).get('cego')) and not w.get('area') else jogada(bon, faixa_critico(w) if not ux else unica_luta.critico(S, a, e, faixa_critico(w)))      # (fase 3) a Jura da Mão Certa: o dado nunca explode nem dá crítico
     if tiro and a.get('coruja') and not w.get('area'): import unica_oficio; unica_oficio.tirou(S, a, e, w)      # (a parte 10) a flecha de coruja voou
     elif S.get('coruja'): S['ouviu'] = True                 # ... e o golpe que se ouve: o alarme da masmorra
     cab = f"  {a['nome']} {'sopra em' if w.get('area') else 'atira em' if tiro else 'golpeia'} {e['nome']}" + (f' ({livre})' if livre and not w.get('area') else '') + (f" ({esp['nome']})" if esp else '') + (' mirando a fresta' if mira else '') + (' (no ar)' if not tiro and w['alcance'] < 2 and _no_ar(S, e) else '')
@@ -620,7 +620,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
         if dano > TE.TETO_PILHA * hoje: dano = TE.TETO_PILHA * hoje; teto_txt = ' (o teto da pilha segura o golpe)'
     else: dano = bruto = hoje
     if S.get('mede') is not None: S['mede'].append(dict(novo=bruto, final=dano, hoje=hoje, vezes=vz, crit=j['crit'], faixa=faixa_critico(w), couraca=TE.curva(efeito(S, e, 'couraca') or 0), mult=mult))
-    if S.get('magia') and e.get('tracos'): dano = magia.dano_aco(S, a, e, w, dano)              # o osso (corte e ponta pela metade) e o imaterial (a arma comum, uma categoria abaixo)
+    if S.get('magia') and (e.get('tracos') or (e.get('est') or {}).get('casca') or (a.get('est') or {}).get('acesa')): dano = magia.dano_aco(S, a, e, w, dano)              # o osso (corte e ponta pela metade) e o imaterial (a arma comum, uma categoria abaixo)
     if e.get('dons'):
         if w.get('golpe') == 'sopro' and _fdom(e, 'lambido_fogo') and str(a.get('bicho') or '').startswith('dragão'): dano = int(dano * TD.LAMBIDO)          # (fase 3) o LAMBIDO DO FOGO: o FOGO tira dele um terço a menos (o conserto: o sopro do dragão; o bafo do verme e da serpe, não)
         if _raro(e) == 'couro_bigorna' and vestida and 0 < dano < e['pvmax'] * T.FERIDA <= dano * TD.COURO: e['raro_fez'] = True      # o golpe que, sem o couro, abria ferida
@@ -1142,7 +1142,8 @@ def _para(S, f, txt, so_controlado=False):
 # ---------- o turno de cada um ----------
 def _passo(S, f=None):
     if f is not None and _no_ar(S, f): return T.PASSO          # quem voa não pisa na lama nem na água
-    return min([T.PASSO] + [T.TEMPO[k]['passo'] for k in S['tempo'] if 'passo' in T.TEMPO[k]])
+    s = (f or {}).get('est') or {}
+    return min([T.PASSO] + [T.TEMPO[k]['passo'] for k in S['tempo'] if 'passo' in T.TEMPO[k]] + ([1] if s.get('lento') or s.get('untado') else []))      # (a segunda leva) o breu e o gelo nas pernas
 
 
 def _ordem_de(S, a):
@@ -1714,7 +1715,7 @@ def _fecha_rodada(S):
             if f['morte'][1] >= 3: f['estado'] = 'morto'; diz(S, f"  ☠ {f['nome']} morre no chão"); _para(S, f, f"{f['nome']} morreu no chão")
     for f in S['L']:                                        # (fase 1b) OS FILETES dos efeitos (a Sangria, a Brasa): cada um tira o seu tanto por rodada, pelo seu prazo; a água apaga o fogo
         if f['estado'] != 'pe' or not f['filetes']: continue
-        if 'água' in S['tempo'] and any(x[2] == 'fogo' for x in f['filetes']): f['filetes'] = [x for x in f['filetes'] if x[2] != 'fogo']; diz(S, f"  a água apaga o fogo em {f['nome']}")
+        if ('água' in S['tempo'] or 'aguaceiro' in (S.get('campo') or {})) and any(x[2] == 'fogo' for x in f['filetes']): f['filetes'] = [x for x in f['filetes'] if x[2] != 'fogo']; diz(S, f"  a água apaga o fogo em {f['nome']}")
         if not f['filetes']: continue
         q = sum(x[0] for x in f['filetes']); fogo = all(x[2] == 'fogo' for x in f['filetes'])
         for x in f['filetes']: x[1] -= 1

@@ -121,6 +121,7 @@ def carrega():
     E = {k: json.load(open(os.path.join(p, k + '.json'), encoding='utf-8')) for k in ARQS if k != 'mundo' or os.path.exists(os.path.join(p, k + '.json'))}
     E.setdefault('mundo', {})                               # o save de antes da etapa final não tem o mundo.json: o mundo vazio
     E['_novos'] = []
+    __import__('tempero').registra(E)                       # (a segunda leva) os feitiços que o mundo inventou entram no catálogo
     return E
 
 

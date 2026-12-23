@@ -177,6 +177,10 @@ def preparos(E, pid, lid=None, oficio='forja'):
     for nome, (de, chave) in tabela_preparos(oficio).items():
         v = p.get('marca', {}).get(chave) if de == 'pessoa' else do_lugar.get(chave)
         out[nome] = int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    fm = (p.get('marca') or {}).get('fogo_manso')            # (a segunda leva) o fogo manso de hoje conta como o fogo, ou, se o fogo já chega, como o ajudante
+    if 'fogo' in out and isinstance(fm, dict) and fm.get('dia') == E['relogio']['dia']:
+        nome = next((k for k in ('fogo', 'ajudante') if out[k] is None or out[k] < fm['cat']), None)
+        if nome: out[nome] = fm['cat']
     return out
 
 

@@ -25,7 +25,7 @@ FOCO_OUTRA = 1              # foco de outra tradição rende esta quantidade de 
 FALTA = 5                   # cada tantos pontos que faltam do atributo que o foco pede: −1 na Conjuração (requisito por atributo, nunca por nível)
 MAO = {0: 0, 1: 2, 2: 4, 3: 6, 4: 8, 5: 8}      # a mão que cada grau pede: truque (quem o sabe), Iniciante, Treinado, Mestre, Lendário; o grau 5, Lendário (e o feito: capítulo 36)
 ACOES = {0: 1, 1: 1, 2: 2, 3: 2, 4: 2, 5: 2}    # as ações que o lance gasta no turno em que começa (2: o turno inteiro, não anda). O grau 5 sai na hora (não é longo: o desenho 5b, 4.2)
-LONGO = {3: 1, 4: 2}        # o feitiço LONGO só sai no começo do turno seguinte (grau 3) ou do outro (grau 4); até lá, quem canaliza testa a concentração se apanhar
+LONGO = {3: 1, 4: 1}        # o feitiço LONGO só sai no começo do turno seguinte (graus 3 e 4; o 4 era no outro: dois turnos parado nunca pagavam); até lá, quem canaliza testa a concentração se apanhar
 AREA_ALVOS = 4              # a área pega até tantos na casa, amigo ou inimigo
 MANA_AVISO = 1 / 3          # a luta para quando a Mana de quem o jogador comanda cai abaixo desta fração do máximo
 
@@ -76,6 +76,10 @@ FEITICOS = {
     'nó':               dict(tipo='poe', alc=6, poe='no', dur=4),                   # a Mana do alvo não volta, e cada feitiço dele custa NO_CUSTO a mais; o nó que pega seca NO_SECA da Mana
     'praga':            dict(tipo='rito'),
 }
+import tabelas_feiticos as TF
+FEITICOS.update(TF.T2)
+for _k, _e in TF.ELEM.items():
+    if _k in FEITICOS: FEITICOS[_k]['elem'] = _e
 MEDO = 25                   # o teste de coragem de quem o medo (ou o afugentar) pegou (fase 5b: 26 → 25; o medo era o único acima do teto do grau 1)
 NO_CUSTO = 2                # com o nó, cada feitiço custa isto a mais (fase 5b: era 1)
 NO_SECA = 0.5               # (fase 5b) o nó que pega seca esta fração da Mana que o alvo tem (uma vez por pega; o calejo de mana segura o segundo)
@@ -120,6 +124,7 @@ FEITICOS.update({
     'ermo-em-armas':    dict(tipo='ermo', alc=0, bichos=3, abaixo=1),
     'dívida-passada':   dict(tipo='divida', alc=6, por_ponto=0.12, minimo=4, expoe=1),
 })
+FEITICOS['chuva-de-brasa']['elem'] = 'fogo'
 GRAU5 = dict(por_luta=1,    # um grau 5 por luta, por pessoa
              retro=1,       # o RETROCHOQUE do grau 5: um 1 no PRIMEIRO dado (1 em 20; o de hoje, dois 1, 1 em 400). O feitiço pega quem lançou; o preço já foi
              moedas=('nucleo', 'anos', 'mana'))     # as três moedas do preço, na ordem em que o robô escolhe (a primeira que tem); o número de cada uma: tabelas_magia_mundo.GRAU5

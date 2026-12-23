@@ -1103,7 +1103,7 @@ def _rastros(E, pid, alvo=None, escuro=False, ermo=None):
     if come and come.get('foi', 0) < _nun('onde_o_bicho_come', come)['usos']: L.append((_nome('onde_o_bicho_come'), _nun('onde_o_bicho_come', come)['rastro']))
     return L
 def _tem_curso(p): return bool(p.get('classe') or p.get('classe2') or (p.get('marca') or {}).get('em_curso'))
-def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo)) if _tem_curso(p) else 0      # o que soma no teste do rastro
+def rastro(E, p, escuro=False, alvo=None, sangue=False, ermo=None, **x): return __import__('magia_cena').rastro(E, p) + (sum(q for _, q in _rastros(E, _id(E, p), alvo, escuro, ermo)) if _tem_curso(p) else 0)      # o que soma no teste do rastro
 def rastro_diz(E, p, escuro=False, alvo=None, **x): L = _rastros(E, _id(E, p), alvo, escuro) if _tem_curso(p) else []; return f" ({', '.join(f'{a} {_mais(q)}' for a, q in L)})" if L else ''      # as parcelas, no nome da rolagem
 
 

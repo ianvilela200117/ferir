@@ -382,12 +382,12 @@ def _sorteia(pesos, r):
     return sorted(pesos)[-1]
 
 
-def rola_vaga(E, pid):
+def rola_vaga(E, pid, vezes=1):
     """O DADO DO QUE VAGUEIA (o dado do mundo, oculto), sem mexer em nada: (espécie, quantos) do bando que chega ao grupo neste bloco, ou None"""
     d = descida(E['gente'][pid]); mid = d['masmorra']; m = E['lugares'][mid]
     vag = {e: int(q) for e, q in _num(m.get('vagantes')).items() if q >= 1 and estado.especie(e)}
     rs = estado.sorte(E, f"masmorra|{pid}|vaga|{d.get('blocos', 0)}|{d.get('lutas', 0)}")
-    if not vag or rs.random() >= chance_vaga(E, mid): return None
+    if not vag or rs.random() >= chance_vaga(E, mid) * vezes: return None
     esp = _sorteia(vag, rs)
     return esp, max(1, min(vag[esp], len(bichos.bando(esp, rs))))
 
@@ -395,18 +395,20 @@ def rola_vaga(E, pid):
 def _vaga(E, pid, L, dorme=False, vigia=None):
     """o mundo rola o que vagueia (rola_vaga). Saindo, o bando chega ao grupo (sai da conta da masmorra e entra na sala): acordados, quem vai na frente testa a atenção;
     dormindo, sem vigia o grupo é surpreendido, com vigia não"""
-    x = rola_vaga(E, pid)
+    import magia_cena; dg = _grupo(E, pid, descida(E['gente'][pid])); x = rola_vaga(E, pid, magia_cena.noite(E, dg) if dorme else 1)      # (a segunda leva) a casa benta
     if not x: return None
     p = E['gente'][pid]; d = descida(p); mid = d['masmorra']; esp, n = x
+    if dorme and magia_cena.noite(E, dg, dict(tipo='bicho', especie=esp)): L.append('Alguma coisa sem vida anda em volta e não entra: o lugar está bento.'); return None
+    fio = dorme and not vigia and magia_cena.vigia(E, dg)      # (a segunda leva) o truque de vigiar
     sid = d['sala']
     estado.aplica(E, EVENTO, [['lugar', mid, f'vagantes.{esp}', 'soma', -n], ['lugar', sid, f'bichos.{esp}', 'soma', n], ['lugar', sid, 'atento', 'poe', 1]], onde=sid, quem=_grupo(E, pid, d),
                   texto=_txt(f"{_nome(esp, n)} {_s(n, 'chega', 'chegam')} {_em(E, sid)}, vindo do escuro"))
-    if dorme: surp = None if vigia else 'A'
+    if dorme: surp = None if vigia or fio else 'A'
     else: surp = _atencao(E, pid, d, sid, L)
     ch = _chefe_vivo(E, sid); dr = _dragao(E, sid)
     enc = dict(sala=sid, onde=sid, n=bichos_de(E, sid), chefe=ch['qual'] if ch else None, dragao=dr['nome'] if dr else None, viu='eles', surpresa=surp, inicio=K.INICIO['vem'], ouviu=False, vem=True,
                chegou={esp: n})
-    L.append(f"QUEM VAGUEIA CHEGA: {_nome(esp, n)}" + (' (dormiam todos, sem vigia: o grupo é surpreendido)' if dorme and not vigia else ' (quem vigiava os viu chegar)' if dorme else '') + '.')
+    L.append(f"QUEM VAGUEIA CHEGA: {_nome(esp, n)}" + (' (o fio de luz arrebenta e acorda todos: ninguém é pego dormindo)' if fio else ' (dormiam todos, sem vigia: o grupo é surpreendido)' if dorme and not vigia else ' (quem vigiava os viu chegar)' if dorme else '') + '.')
     return _encontro(E, pid, enc, L)
 
 
@@ -987,7 +989,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
     if como == 'gazua' and not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não abre fechadura (é preciso luz, ou ver no escuro; arrombar, sim)")
     if como == 'gazua' and not mh.gazua_de(E, q): sys.exit(f"{_pn(E, q)} não leva gazua: com o grampo (a ponta da faca) a conta é um degrau abaixo do Comum (`masmorra.py abrir {alvo} grampo`), ou a força")
     if como == 'grampo' and not _ve(E, pid, d, q): sys.exit(f"no escuro, {_pn(E, q)} não abre fechadura (é preciso luz, ou ver no escuro; arrombar, sim)")
-    if como not in ('chave', 'gazua', 'grampo', 'força', 'mão'): sys.exit(f'abre-se com: chave, gazua, grampo ou força (veio "{como}")')
+    if como not in ('chave', 'gazua', 'grampo', 'força', 'mão', 'feitiço'): sys.exit(f'abre-se com: chave, gazua, grampo ou força (veio "{como}")')
     import unica_gente; L = []; ef = unica_gente.leva(); abriu = False; barulho = False      # (a etapa 310, a parte 10) o preço da Porta Abaixo vai no evento de abrir
     if como in ('chave', 'mão'): abriu = True; L.append(f"{_pn(E, q)} abre {nome}" + (f" com {ch['nome']}" if como == 'chave' else '') + '.')
     elif como in ('gazua', 'grampo'):
@@ -996,6 +998,9 @@ def abrir(E, pid, alvo, como=None, quem=None):
         gs = mh.gasta(r); ef += gs
         if gs: L.append('A gazua entorta (perde 1).')
         if abriu: x = list(mh.feito(E, q, cat) or []); ef += x; L.extend(filter(None, [_frase_manha(E, q, x)]))      # (a conferência do Dia 59) o grau novo e a subida, antes do evento
+    elif como == 'feitiço':                                # (a segunda leva) DESTRANCAR: o foco é a gazua; sem barulho; falhar por 5 ou mais emperra a porta
+        r, x, emperra = __import__('magia_cena').fechadura(E, q, cat); L.append(teste.diz(E, r)); ef += x; abriu = r['passou']
+        if emperra and alvo != 'guardado': ef.append(['lugar', mid, f'portas.{chave_alvo}', 'poe', dict(porta(E, sid, alvo), estado='emperrada')]); L.append('O ferro incha dentro da madeira: a porta EMPERRA, e agora só a força a abre.')
     else:
         r = mh.testa(E, q, 'arrombar', cat=cat, o_que=f"arrombar {nome}"); L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + _alarme_ef(E, mid, K.ALARME['arrombar'] + unica_gente.alarme_mais()); barulho = True
         abriu = r['passou']
@@ -1008,7 +1013,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
     else: L.append(f"{_cap(nome)} aguenta.")
     d['lances'] = d.get('lances', 0) + K.CUSTO['tenta']
     if barulho: d['barulho'] = True
-    _marca(E, pid, d, f"{_pn(E, q)} " + (f"abre {nome}" if abriu else f"tenta abrir {nome}") + {'chave': ' com a chave', 'gazua': ' com a gazua', 'grampo': ' com o grampo', 'força': ' na força', 'mão': ''}[como], mais=ef)
+    _marca(E, pid, d, f"{_pn(E, q)} " + (f"abre {nome}" if abriu else f"tenta abrir {nome}") + {'chave': ' com a chave', 'gazua': ' com a gazua', 'grampo': ' com o grampo', 'força': ' na força', 'mão': '', 'feitiço': ' com a magia'}[como], mais=ef)
     if abriu:
         a = None
         if alvo == 'guardado':
@@ -1877,7 +1882,8 @@ def _pecas():
     import pecas; return pecas
 
 
-def _peca(rs, cat, onde):
+def _peca(rs, cat, onde): x = _peca_comum(rs, cat, onde); return __import__('leva_magia').achado(onde, cat) or x      # (a segunda leva) às vezes o que há no baú é um escrito, e não a peça
+def _peca_comum(rs, cat, onde):
     import itens
     t = rs.choice(('arma', 'arma', 'armadura', 'escudo'))
     if t == 'arma': return itens.item('arma', cat, familia=rs.choice(sorted(T.FAMILIAS)), onde=onde)

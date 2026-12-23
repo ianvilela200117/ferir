@@ -1157,7 +1157,7 @@ def truque_falta(E, pid):
     p = _p(E, pid); n = _num(E, p, 'ps_arc_truque')
     if not n: return [], 0
     q, g = _arc_truque(E, p, n); m = (_u(p, 'truque') or {}).get('n', 0); t = p.get('tradicao') or _tradicao(p)
-    return ([f for f, y in T.FEITICOS.items() if y['de'] == t and 1 <= y['grau'] <= g and f not in (p.get('feiticos') or [])], q - m) if m < q else ([], 0)
+    return ([f for f, y in T.FEITICOS.items() if y['de'] == t and 1 <= y['grau'] <= g and not y.get('base') and f not in (p.get('feiticos') or [])], q - m) if m < q else ([], 0)
 
 
 def truque(E, pid, feitico=None, **x):

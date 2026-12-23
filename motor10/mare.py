@@ -48,11 +48,13 @@ def lista(E, pid, trad, mao, n=None):
     """A LISTA DE FEITIÇOS de quem segue uma tradição: função pura da semente e da pessoa. Um da base da tradição, sempre; os outros, sorteados entre os que a mão alcança (ninguém
     nasce sabendo o que teria de lançar forçado); a luz, quase sempre. `n`: quantos de grau 1 para cima (o aprendiz: um)."""
     r = _r(E, 'lista', pid, trad); mao = max(2, mao); degrau = max(k for k in W.LISTA_QUANTOS if k <= mao)
-    cabem = [f for f, d in T.FEITICOS.items() if d['de'] == trad and 1 <= d['grau'] < W.GRAU5_GRAU and TM.MAO[d['grau']] <= mao]
+    cabem = [f for f, d in T.FEITICOS.items() if d['de'] == trad and 1 <= d['grau'] < W.GRAU5_GRAU and TM.MAO[d['grau']] <= mao and not d.get('base')]
+    cena = [f for f in cabem if f in TM.TF.CENA]; cabem = [f for f in cabem if f not in cena]      # (a segunda leva) os de cena, à parte
     out = [r.choice([f for f in W.LISTA_BASE[trad] if f in cabem])]; resto = [f for f in cabem if f not in out]; r.shuffle(resto)
     quer = n if n is not None else r.randint(*W.LISTA_QUANTOS[degrau])
     if n is not None: resto = [f for f in resto if T.FEITICOS[f]['grau'] == 1]; out = [r.choice([f for f in cabem if T.FEITICOS[f]['grau'] == 1])] if n == 1 else out
     out += resto[:max(0, quer - len(out))]
+    if n is None: r.shuffle(cena); out += cena[:r.randint(*W.LISTA_CENA[degrau])]
     luz = r.random() < W.LUZ_CHANCE.get(degrau, 1.0)
     return (['luz'] if luz else []) + [f for f in T.FEITICOS if f in out]
 

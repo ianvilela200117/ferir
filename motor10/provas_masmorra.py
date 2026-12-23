@@ -730,7 +730,7 @@ def _ma18(n):
         estado.aplica(E, 'mestre', [['pessoa', 'eu', 'marca.masmorra', 'poe', d]], texto='o bloco quase fechando (a prova)')
         atencoes = []; real_at, real_vaga = MS._atencao, MS.rola_vaga
         def conta(*a): r = real_at(*a); atencoes.append(r); return r
-        MS._atencao = conta; MS.rola_vaga = lambda E_, pid: ('corpo-seco', 1)
+        MS._atencao = conta; MS.rola_vaga = lambda E_, pid, vezes=1: ('corpo-seco', 1)
         try:
             with dado_posto([-5]): t = quieto(MS.ir, E, 'eu', 'cripta_4')['texto']
         finally: MS._atencao, MS.rola_vaga = real_at, real_vaga

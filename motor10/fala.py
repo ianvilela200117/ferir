@@ -89,6 +89,7 @@ def conta(E, pid, ouvinte, degrau, jeito='firme', caminho=None, ameaca=False, ma
     ga = _hab(p, 'ameaca_surda')
     if ga is not None and jeito == 'duro' and ameaca and H.num('ameaca_surda', 'mais', ga): habs.append(f"a Ameaça Surda +{H.num('ameaca_surda', 'mais', ga)}"); hv += H.num('ameaca_surda', 'mais', ga)
     if mais_hab: hv += mais_hab[0]; habs.append(mais_hab[1])
+    for v_, t_ in __import__('magia_cena').fala(E, p, o): hv += v_; habs.append(t_)      # (a segunda leva) o sonho emprestado, o truque de limpar
     hv = min(H.FALA_HAB_TETO, hv)
     gp = _hab(p, 'palavra_firme')
     j_cd = H.FALA_JEITOS[jeito] if not (jeito == 'duro' and gp is not None) else H.num('palavra_firme', 'duro', gp)

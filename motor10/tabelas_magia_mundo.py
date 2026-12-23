@@ -139,7 +139,9 @@ TRUQUE_PAPEL = {            # o truque que o papel puxa: pesa TRUQUE_PUXA vezes 
     'mineiro': ('remendar', 'acender'), 'pescador': ('conservar',), 'caçador': ('acender', 'conservar'), 'curandeiro': ('benzedura',), 'sacerdote': ('benzedura',), 'benzedeira': ('benzedura', 'aquietar'),
     'mercador': ('conservar',), 'guarda': ('remendar', 'acender'), 'capitão': ('remendar',), 'druida': ('aquietar',), 'bruxa': ('aquietar', 'benzedura'), 'mago': ('acender',),
     'ancião': ('benzedura', 'acender'), 'criança': ('aquietar',), 'aventureiro': ('acender', 'remendar'), 'encantador': ('remendar',), 'alquimista': ('conservar',)}
+for _p, _t in {'taverneiro': 'limpar', 'mercador': 'limpar', 'criança': 'achar', 'mineiro': 'achar', 'caçador': 'vigiar', 'guarda': 'vigiar', 'aventureiro': 'vigiar', 'ancião': 'vigiar'}.items(): TRUQUE_PAPEL[_p] += (_t,)      # (a segunda leva)
 TRUQUE_PUXA = 4
+LISTA_CENA = {2: (0, 1), 4: (1, 2), 6: (1, 3), 8: (2, 3)}      # (a segunda leva) quantos feitiços DE CENA (os que não servem na luta), além dos de LISTA_QUANTOS: assim a força de luta da gente não cai
 MESA_MAGIA = dict(quem=8, feiticos=5, truque=8, mestre=8)      # (a etapa do Dia 310) o teto da MESA: quantas pessoas de magia com linha própria, quantos feitiços por linha, quantos nomes na linha dos truques, e quantos no SÓ O MESTRE
 LUZ_CHANCE = {2: 0.5}       # quem segue tradição com esta mão sabe a luz com esta chance; de Treinado para cima, sempre
 # A LISTA DE FEITIÇOS DE CADA UM (a semente e a pessoa; antes todo mago sabia os mesmos cinco): `base`: um destes, sempre (o que a tradição faz); o resto, sorteado entre os da

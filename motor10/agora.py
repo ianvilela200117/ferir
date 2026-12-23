@@ -22,6 +22,7 @@ FEITICO_FAZ = {
     'seiva': 'cura aos poucos, a cada rodada, os seus por perto', 'chamar': 'um bicho do ermo vem lutar ao seu lado', 'mau-olhado': 'o alvo erra mais e se defende pior', 'medo': 'o alvo fraqueja ou foge, se a coragem falhar', 'sangria': 'fere e devolve a você metade',
     'nó': 'ata a Mana do outro', 'hora-parada': 'para o tempo do alvo', 'chuva-de-brasa': 'fogo em volta de uma casa', 'chamado-de-volta': 'levanta quem caiu', 'ermo-em-armas': 'os bichos do ermo vêm lutar', 'dívida-passada': 'passa ao outro o que o pacto cobra de você',
 }
+FEITICO_FAZ.update(TM.TF.FAZ)      # (a segunda leva)
 POCAO_FAZ = {'fôlego': 'devolve fôlego na hora', 'cinza': 'o fogo fere menos até o fim da luta', 'sapo': 'o veneno pesa menos até o fim da luta', 'coruja': 'o escuro não pesa mais, até o fim da luta', 'cura': 'devolve vida', 'antídoto': 'tira o veneno', 'mana': 'devolve Mana', 'guarda': 'guarda contra feitiço até o fim da luta', 'fúria': 'acerta mais e se defende menos, por algumas rodadas'}
 SOZINHAS = ('riposta', 'golpe_quebra', 'teima', 'manter', 'vigilia', 'pe_lebre', 'corrente', 'mao_rito', 'mana_curta')      # as que não têm ordem: valem sem se pedir (o Romper a Linha e o Eco de Golpe ficam fora: a luta não os lê)
 
@@ -112,7 +113,7 @@ def _magia(S, f, al):
     MG = _mg(); L = _lt(); out = []; mn = f.get('mana') or 0
     for k in f.get('feiticos') or []:
         t = TM.FEITICOS[k]['tipo']; c = MG.custo(f, k); alc = TM.FEITICOS[k].get('alc', 0)
-        if t == 'rito' or k in T.TRUQUES or t in ('chamar', 'ermo') and not S.get('ermo') or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
+        if t == 'rito' or k in T.TRUQUES or t in ('chamar', 'ermo') and not S.get('ermo') and not TM.FEITICOS[k].get('especie') or TM.FEITICOS[k].get('so_maldito') and not (al and (MG.maldito(S, al) or MG.sem_vida(al))) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
         if t in ('cura', 'amparo', 'seiva', 'volta'):
             x = _ferido(S, f, max(1, alc), caido=t in ('cura', 'amparo', 'volta'))
             if x is None: continue
@@ -120,9 +121,14 @@ def _magia(S, f, al):
         elif t in MG.HOSTIS:
             if al is None: continue
             em = f" casa {al['x']}" if t == 'area' else f" em {al['nome']}"
+        elif t == 'desfaz':
+            x = next((o for o in S['L'] if o['estado'] == 'pe' and L.dist(f, o) <= alc and any((o.get('est') or {}).get(q) for q in (TM.TF.MAUS if o['lado'] == f['lado'] else TM.TF.BONS))), None)
+            if x is None: continue
+            em = _em(f, x)
+        elif t == 'escudo' and TM.FEITICOS[k].get('poe') == 'acesa': em = _em(f, min([o for o in L.de_pe(S, f['lado']) if not L.arma_de(S, o)['distancia'] and not o.get('foco') and L.dist(f, o) <= alc] or [f], key=lambda o: L.dist(f, o)))
         else: em = ''
         longe = t in MG.HOSTIS and al and L.dist(f, al) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
-        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
+        out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (f' ({cb})' if (cb := MG.combina_diz(S, al, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
     lim = T.doses_dia((f.get('atributos') or {}).get('Vigor', 50)); ja = f.get('doses', 0)
     for n in POCAO_FAZ:
         ps = MG.pocoes(f, n)

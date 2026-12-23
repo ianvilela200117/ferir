@@ -388,6 +388,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
                pais=[chefe] if laco == 'pai' else [])
     reg = povos.nasce(E, pid, reg, povo)
     if mag: reg['feiticos'] = list(mag['feiticos'])
+    reg['marca']['licao'] = __import__('leva_magia').licao_de(mag)      # (a segunda leva) a última lição de casa: o truque (e, na tradição, o feitiço) que ele escolhe
     if mag and mag.get('tradicao'):                         # (a etapa do Dia 310) o berço de uma tradição: ela, e o laço ou a dívida que ela pede (do ermo de quem o criou, se é do verde)
         import mare
         reg['tradicao'] = mag['tradicao']; reg.update(mare.compromisso(E, pid, mag['tradicao'], lugar, luta=bool(bd.get('tradicao')), ermo=(ch.get('laco') or {}).get('ermo'), novo=True))      # (a build que abre a fé vive da luta: o voto dela não é o da pobreza)
@@ -419,7 +420,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
     if mem: estado.aplica(E, 'gera', mem, onde=lugar, quem=[pid], texto=f"a família de {nome}")
     import peso
     peso.nasce_fio(E, pid)                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
-    fecha_perguntas(E)
+    fecha_perguntas(E); __import__('leva_magia').pergunta(E, pid)
     P = estado.valida(E)
     if P: sys.exit('O PERSONAGEM NASCEU TORTO:\n  ' + '\n  '.join(P))
     p = E['gente'][pid]; import magia_mundo
@@ -428,6 +429,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
             f"A build:\n" + '\n'.join('  ' + x for x in build_linhas(E, bd)) + "\n"
             f"Atributos: {', '.join(f'{k} {v}' for k, v in p['atributos'].items())} · PV {p['pv']} · {p['moedas']} de prata{de_onde}" + (f' (a casa está apertada: daria {daria})' if leva < daria else '') + '.\n'
             + ''.join(x + '\n' for x in magia_mundo.compromisso_diz(E, pid))      # o voto, o laço ou a dívida que ele traz do berço: qual é, e o que o quebra (ele SABE o dele)
+            + ''.join(x + '\n' for x in __import__('leva_magia').voce(E, pid))
             + f"Família: {_familia_diz(E, lacos)}.\n"
             f"Inclinação: {inclinacao}" + (f" e {inclinacao2}" if inclinacao2 else '') + ". O talento e o dom foram rolados (ninguém sabe ainda o que tem: aparece fazendo).")
 
