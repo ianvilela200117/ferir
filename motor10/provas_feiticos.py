@@ -174,7 +174,8 @@ def _roda():
 def _esconjuro():
     esq = lambda n: criaturas.criatura('esqueleto', nome=n, nivel=40, cat=2)
     S, f, t = sai('esconjuro', 'lancar esconjuro casa 5', _fere('esconjuro', 'o esqueleto 1', 'o esqueleto 2'), turnos=2, n=200, inim=[esq('o esqueleto 1'), esq('o esqueleto 2'), gm('b1')], pos={EU: 0, 'o Aldo': 5, 'o esqueleto 1': 4, 'o esqueleto 2': 6, 'b1': 5})
-    return {'no turno seguinte': 'começa a canalizar' in t, 'cai em três casas': bool(t), 'só fere o maldito e o morto-vivo': not re.search(r'esconjuro: \d+ em b1', t) and 'em b1:' not in t, 'não toca os seus': q(S, 'o Aldo')['pv'] == q(S, 'o Aldo')['pvmax']}
+    S2, f2 = cena('esconjuro', inim=[esq(f'o esqueleto {i}') for i in (1, 2, 3, 4)], pos={EU: 0, 'o Aldo': 0, **{f'o esqueleto {i}': 5 for i in (1, 2, 3, 4)}}); manda(S2, 'lancar esconjuro casa 5'); t2 = turno(S2, f2) + turno(S2, f2); a, b = media('esconjuro', lambda S, f: q(S, 'b1').update(maldito=True)), media('seta', lambda S, f: None)
+    return {'no turno seguinte': 'começa a canalizar' in t, 'cai em três casas': bool(t), 'até 3 deles (com 4 na casa, 3 lances)': len(re.findall(r'esqueleto \d: [\d,]+ contra', t2)) == 3, f'fere fundo ({a:.0f}; a seta, {b:.0f})': a > 1.25 * b, 'só fere o maldito e o morto-vivo': not re.search(r'esconjuro: \d+ em b1', t) and 'em b1:' not in t, 'não toca os seus': q(S, 'o Aldo')['pv'] == q(S, 'o Aldo')['pvmax']}
 
 
 @frase('círculo-santo')
@@ -210,7 +211,7 @@ def _aguaceiro():
 
 @frase('enxame')
 def _enxame():
-    S, f, t = sai('enxame', 'lancar enxame casa 5', _fere('enxame', 'b1', 'b2', 'o Aldo'), n=200, pos={EU: 0, 'o Aldo': 5, 'b1': 5, 'b2': 5}); return {'fere e envenena todos numa casa, seus também': all(q(S, n)['veneno'] for n in ('b1', 'b2', 'o Aldo')), 'ferem pouco (menos que a seta)': media('enxame', lambda S, f: None) < media('seta', lambda S, f: None)}
+    S, f, t = sai('enxame', 'lancar enxame casa 5', _fere('enxame', 'b1', 'b2', 'o Aldo'), n=200, pos={EU: 0, 'o Aldo': 5, 'b1': 5, 'b2': 5}); S2, f2 = cena('enxame', inim=_tres(), pos={EU: 0, 'o Aldo': 5, 'b1': 5, 'b2': 5, 'b3': 5}); manda(S2, 'lancar enxame casa 5'); t2 = turno(S2, f2); return {'fere e envenena quem está numa casa, seus também': all(q(S, n)['veneno'] for n in ('b1', 'b2', 'o Aldo')), 'até 3 nela (com 4 na casa, 3 lances)': len(re.findall(r'(?:em b\d|em o Aldo|no Aldo): [\d,]+ contra', t2)) == 3, 'ferem pouco (menos que a seta)': media('enxame', lambda S, f: None) < media('seta', lambda S, f: None)}
 
 
 @frase('inverno')
@@ -870,7 +871,85 @@ def fe10(n):
     return _fim('FE10 O NOME COMO SE ESCREVE', Q)
 
 
-BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10}
+# ---------- FE11: a lição de magia ----------
+def _aluno():
+    """quem acabou de nascer na torre: (o mundo, ele, quem o criou, outro que ensina o arcano aqui, um feitiço de grau 1 que esse outro sabe e ele não)"""
+    E, pid = nascido('torre', 'a'); p = E['gente'][pid]; m = next(k for k, v in p['lacos'].items() if v in ('mestre', 'pai', 'mãe') and E['gente'][k].get('feiticos')); p['moedas'] = 500
+    g1 = lambda k: [f for f in E['gente'][k].get('feiticos') or [] if T.FEITICOS[f]['de'] == 'arcano' and T.FEITICOS[f]['grau'] == 1 and f not in p['feiticos']]
+    o = next(k for k in daqui(E, pid) if k != m and len(g1(k)) >= 2); return E, pid, m, o, g1(o)[0]
+
+
+def _pede(o, x, face):
+    """o pedido de que ensine, como a mesa manda: a chance antes (`conta`), o dado depois (`pede`)"""
+    comando('fala', 'conta', o, f'ensina={x}'); return comando('fala', 'pede', o, f'ensina={x}', face=face)
+def _quase(E, pid, f):
+    """quantos blocos de estudo deixam faltando um só para aprender este feitiço"""
+    import magia_mundo as MM, talento
+    p = E['gente'][pid]; return talento.blocos(p, MM.trad_de(p, f), W.ESTUDO[T.FEITICOS[f]['grau']]) - 1
+def _face_do_preco(E, o, f):
+    """a face do dado em que este pedido se ganha com um preço"""
+    for x in range(2, 20):
+        with pasta(E): r, t, D = _pede(o, f, [x])
+        if any(q_.get('ensina') for q_ in D['turno']['perguntas']): return x, t, D
+    return None, '', None
+
+
+def fe11(n):
+    import ensino, magia_mundo as MM, tabelas_habilidades as H, contrato
+    Q = {}; E, pid, m, o, f = _aluno(); p = E['gente'][pid]; G = E['gente']; ch = ensino.cheio(E, o); nm = G[o]['nome']; nf_ = T.nome_feitico(f); est_ = lambda *a: comando('magia_mundo', 'estudar', *a, 'blocos=1'); gasto = lambda D: p['moedas'] - D['gente'][pid]['moedas']
+    # a casa
+    linha = next(x for x in MM.mesa(E) if 'A VOCÊ, o primeiro feitiço' in x); cmd = re.search(r'magia_mundo\.py estudar (\S+) com=(\S+?)`', linha); prim = cmd[1]; Q['a mesa diz que quem o criou ensina o primeiro sem cobrar, com o comando'] = cmd[2] == m and T.FEITICOS[prim]['grau'] >= 1
+    with pasta(E):
+        r, t, D = est_(prim, f'com={m}'); Q[f'a casa: o primeiro feitiço ({T.nome_feitico(prim)}), pelo comando da mesa, sem cobrar'] = not r and gasto(D) == 0 and 'quem criou você não cobra o primeiro feitiço' in t and D['gente'][pid]['marca'].get('licao_casa') == prim
+        outro = next(x for x in G[m]['feiticos'] if T.FEITICOS[x]['grau'] and x != prim and x not in p['feiticos']); c = ensino.conta(D, pid, m, outro); Q['a escolha é uma só: o segundo sai pelo preço de sempre'] = c['prata'] == ensino.cheio(E, m) and not c['diz'] and ensino.conta(D, pid, m, prim)['prata'] == 0
+        tr = [x for x in G[m]['feiticos'] if T.FEITICOS[x]['grau'] == 0 and x not in p['feiticos']]; Q['truque da casa, quem o criou não cobra'] = all(ensino.conta(D, pid, m, x)['prata'] == 0 for x in tr) and bool(tr); Q['a mesa passa a dizer qual ele escolheu'] = any(f'A VOCÊ, {T.nome_feitico(prim)} sem cobrar' in x for x in MM.mesa(D))
+    with pasta(E): r, t, D = est_(f, f'com={o}'); Q[f'quem não o criou cobra ({ch} de prata o bloco)'] = not r and gasto(D) == ch and D['gente'][o]['moedas'] == G[o]['moedas'] + ch
+    # o pedido na fala: de graça
+    with pasta(E):
+        r, t, D = comando('fala', 'conta', o, f'ensina={f}'); Q['o `conta` diz a chance e o preço de hoje, sem rolar'] = not r and f'{ch} de prata por bloco' in t and f'fala.py pede {o} ensina={f}' in t and not D['gente'][pid]['marca'].get('ensina') and D['relogio'] == E['relogio']
+        r, t, D = _pede(o, nf_.title(), ALTO); c = (D['gente'][pid]['marca'].get('ensina') or {}).get(f) or {}; Q['ganho por 6 ou mais: ensina sem cobrar, e já vale'] = not r and c.get('como') == 'graca' and 'COMBINADO' in t and f'estudar {f} com={o}' in t; Q['a mesa o diz'] = any(f'A VOCÊ, {nf_} sem cobrar' in x for x in MM.mesa(D))
+        r2, t2, D2 = comando('fala', 'pede', o, f'ensina={f}', face=ALTO); Q['pedir de novo o que já está dado não rola'] = 'Nada rolou' in (r2 or ''); r, t, D = est_(f, f'com={o}'); Q['e a lição sai sem prata'] = not r and gasto(D) == 0 and 'o combinado: sem cobrar' in t
+        E2 = estado.carrega(); E2['gente'][pid]['marca']['estudo'][f] = _quase(E2, pid, f); quieto(estado.grava, E2); r, t, D = est_(f, f'com={o}'); Q['aprendido, o combinado cumprido sai da ficha'] = f in D['gente'][pid]['feiticos'] and f not in (D['gente'][pid]['marca'].get('ensina') or {})
+    # o não
+    with pasta(E):
+        r, t, D = _pede(o, f, BAIXO); c = (D['gente'][pid]['marca'].get('ensina') or {}).get(f) or {}; dia = E['relogio']['dia']; Q['o não vale por 7 dias, e a tela diz até quando'] = c.get('como') == 'nao' and c['dia'] == dia + 7 and f'Dia {dia + 7}' in t
+        r2, t2, D2 = comando('fala', 'pede', o, f'ensina={f}', face=ALTO); Q['antes disso, o pedido é recusado sem rolar'] = 'Nada rolou' in (r2 or '') and f'Dia {dia + 7}' in r2; Q['e a lição segue pelo preço cheio'] = ensino.conta(D, pid, o, f)['prata'] == ch
+        D['relogio']['dia'] = dia + 7; quieto(estado.grava, D); r, t, D = _pede(o, f, ALTO); Q['passada a semana, ouve outra vez'] = not r and ((D['gente'][pid]['marca'].get('ensina') or {}).get(f) or {}).get('como') == 'graca'
+    # com um preço: a letra
+    face, t, P1 = _face_do_preco(E, o, f); q_ = next(x for x in P1['turno']['perguntas'] if x.get('ensina')); Q['ganho por menos: a pergunta abre com as três trocas e os números'] = set(q_['opcoes']) == set('abcd') and str(ch) in q_['opcoes']['c'] and f"Dia {E['relogio']['dia'] + 7}" in q_['opcoes']['b'] and 'bloco' in q_['opcoes']['a']
+    def letra(l):
+        with pasta(P1): r, t, D = comando('turno', 'responde', f"{q_['n']}{l}"); return r, t, D
+    for l, como in dict(a='servico', b='prazo', c='metade').items():
+        r, t, D = letra(l); c = (D['gente'][pid]['marca'].get('ensina') or {}).get(f) or {}; Q[f'a letra {l} já combina ({como})'] = not r and c.get('como') == como and 'Combinado:' in t and not any(x.get('ensina') for x in D['turno']['perguntas'])
+        with pasta(D):
+            ag = estado.agora(D); r, t, X = est_(f, f'com={o}'); g_ = D['gente'][pid]['moedas'] - X['gente'][pid]['moedas']; anda = estado.agora(X) - ag
+            if l == 'a': Q[f'em serviço: sem prata, e a lição leva um bloco de trabalho a mais ({anda} blocos)'] = not r and g_ == 0 and anda == 2 and 'em serviço' in t
+            if l == 'c': Q[f'metade da prata: {g_}, e não {ch}'] = not r and g_ == max(1, ch // 2)
+            if l == 'b': Q['um prazo: até lá, o preço cheio'] = not r and g_ == ch and ensino.conta(D, pid, o, f)['prata'] == ch; D['relogio']['dia'] = c['dia']; Q['e, chegado o dia, sem cobrar'] = ensino.conta(D, pid, o, f)['prata'] == 0
+    r, t, D = letra('d'); Q['a letra d desiste, e nada fica combinado'] = not r and not (D['gente'][pid]['marca'].get('ensina') or {}).get(f) and not any(x.get('ensina') for x in D['turno']['perguntas'])
+    # as recusas, antes de qualquer dado
+    with pasta(E), sem_dado():
+        naosabe = next(x for x in T.FEITICOS if T.FEITICOS[x]['de'] == 'arcano' and T.FEITICOS[x]['grau'] == 3 and x not in G[o]['feiticos']); fe_ = next(k for k in daqui(E, pid) if G[k].get('tradicao') == 'fé'); cur = next(x for x in G[fe_]['feiticos'] if T.FEITICOS[x]['de'] == 'fé')
+        Q['pedir o que ele não sabe é recusado'] = 'não ensina o que não sabe' in (comando('fala', 'pede', o, f'ensina={naosabe}')[0] or ''); Q['pedir o de outra tradição também'] = 'uma tradição por pessoa' in (comando('fala', 'pede', fe_, f'ensina={cur}')[0] or '')
+        r = comando('fala', 'pede', o, 'pequeno', f'que me ensine {nf_} sem cobrar')[0] or ''; Q['o pedido dito menor do que é não rola: a chance certa vai à mesa antes'] = 'Nada rolou' in r and f'ensina={f}' in r
+    E3 = copy.deepcopy(E); E3['gente'][pid]['moedas'] = 0
+    with pasta(E3), sem_dado(): r, t, D = est_(f, f'com={o}'); Q['sem a prata, a lição para e diz o caminho'] = 'PAROU' in t and f'fala.py conta {o} ensina={f}' in t and D['relogio'] == E3['relogio']
+    with pasta(E), sem_dado():
+        r, t, D = comando('ensino', 'combina', *nf_.split(), f'com={o}', 'metade', 'trocou', 'por', 'lenha'); Q['SÓ O MESTRE: o que se combinou na cena, sem dado'] = not r and (D['gente'][pid]['marca'].get('ensina') or {}).get(f, {}).get('como') == 'metade'
+    # a técnica pedida na fala
+    kh = next(((k, h) for k in daqui(E, pid) for h in G[k].get('habilidades') or {} if h in H.HABILIDADES and h not in (p.get('habilidades') or {})), None)
+    with pasta(E): r, t, D = _pede(kh[0], kh[1], ALTO); Q[f"a técnica pedida assim ({H.HABILIDADES[kh[1]]['nome']}) também vale"] = not r and (D['gente'][pid]['marca'].get('ensino_aceito') or {}).get('chave') == kh[1]
+    # quem não é mago
+    for molde in ('guarda', 'forja', 'mercador'):
+        E, pid = nascido(molde, 'a'); L = [x for x in MM.voce(E) if x.startswith('Magia: ')]; p = E['gente'][pid]; Q[f'{molde}: a ficha diz a Mana, e que está sem tradição'] = len(L) == 1 and f'Mana {estado.mana(p)} de {estado.mana_max(p)}' in L[0] and 'sem tradição' in L[0]
+        c = re.search(r'magia_mundo\.py estudar (\S+) com=(\S+?)`', L[0])
+        if not c: Q[f'{molde}: onde ninguém ensina, a ficha o diz'] = 'aqui ninguém ensina o arcano' in L[0]; continue
+        p['moedas'] = 100; p.setdefault('marca', {})['estudo'] = {c[1]: _quase(E, pid, c[1])}
+        with pasta(E): r, t, D = est_(c[1], f'com={c[2]}'); Q[f"{molde}: e o comando dela ensina de verdade ({E['gente'][c[2]]['nome']}, {T.nome_feitico(c[1])}): ele entra no arcano, e a tela avisa que as outras se fecham"] = not r and c[1] in D['gente'][pid]['feiticos'] and D['gente'][pid].get('tradicao') == 'arcano' and 'ENTRA NO ARCANO' in t
+    return _fim('FE11 A LIÇÃO DE MAGIA', Q)
+
+
+BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11}
 def provas(n=60, so=None):
     out = []
     for k, f in BANCO.items():

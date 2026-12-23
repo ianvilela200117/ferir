@@ -9,6 +9,7 @@ Os campos novos do T2 (os outros são os de sempre):
   mais_um  pega também o inimigo mais perto do alvo, a até tantas casas dele (um lance para cada um)
   deixa    (estado, turnos): o que o feitiço de dano põe em quem ele fere
   lado     a área pega também tantas casas de cada lado da casa mirada
+  alvos    a área pega no máximo tantos (sem isto, os 4 de sempre: tabelas_magia.AREA_ALVOS)
   derruba  quem a área fere vai ao chão (a lei de derrubar de sempre)
   casas    quantas casas o empurrão leva (negativo: puxa); no salto, quantas casas quem lança salta
   so_maldito   só pega em quem é maldito ou sem vida
@@ -40,7 +41,7 @@ NOVOS = {
     'juízo':             (F('fé', 1, 2), dict(tipo='dano', alc=4, dado='1d10', dado_outro='1d6'), 'fere de perto; quem é maldito ou morto-vivo, 60% mais'),
     'muralha-de-luz':    (F('fé', 2, 6), dict(tipo='escudo', alc=0, area=2, dur=5), 'mais Defesa para você e para os seus por perto'),
     'cura-em-roda':      (F('fé', 2, 6), dict(tipo='cura', alc=2, dado='1d8', area=2), 'devolve vida a todos os seus por perto'),
-    'esconjuro':         (F('fé', 3, 6), dict(tipo='area', alc=6, dado='2d8', lado=1, poupa=True, so_maldito=True, deixa=('lento', 2)), 'no turno seguinte, a palavra cai em três casas: só fere o maldito e o morto-vivo, e fere fundo'),
+    'esconjuro':         (F('fé', 3, 6), dict(tipo='area', alc=6, dado='2d6', lado=1, poupa=True, so_maldito=True, alvos=3), 'no turno seguinte, a palavra cai em três casas: só fere o maldito e o morto-vivo, até 3 deles, e fere fundo'),
     'círculo-santo':     (F('fé', 4, 8), dict(tipo='escudo', alc=0, area=2, dur=7, junto=('guarda', 'seiva')), 'no turno seguinte, um círculo: os seus por perto ganham Defesa, guarda contra feitiço e vida a cada rodada'),
     'casa-benta':        (F('fé', 1, 2, True), dict(tipo='rito', alc=1), 'benze onde se dorme: a noite traz metade dos encontros, e morto não entra'),
     'palavra-verdadeira': (F('fé', 2, 4, True), dict(tipo='rito', alc=1), 'uma pergunta de sim ou não, e a pessoa não consegue mentir; ela sabe o que você lhe fez'),
@@ -49,7 +50,7 @@ NOVOS = {
     'casca':             (F('verde', 1, 2), dict(tipo='escudo', alc=4, poe='casca', dur=99), 'pele de casca num dos seus até o fim da luta: os golpes tiram menos; o fogo, mais'),
     'granizo':           (F('verde', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='gelo', limpa=True), 'gelo que cai do alto: o escuro, a chuva, a cobertura e gente no caminho não atrapalham'),
     'aguaceiro':         (F('verde', 1, 2), dict(tipo='campo', alc=0, poe_campo=('chuva',)), 'faz chover na luta: flecha e feitiço erram mais, e todos ficam molhados'),
-    'enxame':            (F('verde', 2, 6), dict(tipo='area', alc=6, dado='1d4', veneno=(0.5, 3)), 'vespas numa casa: ferem pouco e envenenam todos nela, seus também'),
+    'enxame':            (F('verde', 2, 6), dict(tipo='area', alc=6, dado='1d4', veneno=(0.5, 3), alvos=3), 'vespas numa casa: ferem pouco e envenenam até 3 nela, seus também'),
     'inverno':           (F('verde', 3, 6), dict(tipo='area', alc=6, dado='1d10', lado=1, poupa=True, deixa=('lento', 2), elem='gelo'), 'no turno seguinte, o frio cai em três casas: fere, e o inimigo nelas quase não anda'),
     'velho-do-ermo':     (F('verde', 4, 8), dict(tipo='chamar', alc=0, especie='javali', velho='o Velho do Ermo'), 'no turno seguinte, vem o Velho do Ermo: um javali antigo, da força do seu foco, luta por você até o fim (um por luta)'),
     'olho-de-gavião':    (F('verde', 1, 2, True), dict(tipo='rito', alc=1), 'mostra do alto o que espera nos 2 próximos trechos da estrada'),

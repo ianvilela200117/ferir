@@ -20,7 +20,7 @@ FEITICO_FAZ = {
     'raio': 'no turno seguinte, fere, e quem ele fere perde o turno', 'cura': 'devolve vida, colado', 'bênção': 'os seus por perto acertam mais', 'amparo': 'estanca o sangue, tira veneno e firma quem caiu', 'castigo': 'fere fundo quem é maldito; os outros, pouco',
     'guarda': 'os seus na sua casa ficam guardados contra feitiço', 'raízes': 'prende no lugar', 'espinho': 'fere de longe e envenena', 'névoa': 'põe neblina (ou lama) na luta', 'afugentar': 'o bicho foge, se a coragem falhar',
     'seiva': 'cura aos poucos, a cada rodada, os seus por perto', 'chamar': 'no turno seguinte, um bicho do ermo, já ferido, vem lutar ao seu lado', 'mau-olhado': 'o alvo erra mais e se defende pior', 'medo': 'o alvo fraqueja ou foge, se a coragem falhar', 'sangria': 'fere e devolve a você metade',
-    'nó': 'ata a Mana do outro', 'hora-parada': 'todos os outros perdem o próximo turno, seus também, e você age de novo', 'chuva-de-brasa': 'fogo em três casas seguidas: fere fundo todo inimigo nelas, e queima', 'chamado-de-volta': 'quem caiu dos seus nesta luta, até o morto, volta de pé, inteiro', 'ermo-em-armas': 'os bichos do ermo vêm lutar', 'dívida-passada': 'passa ao outro o que o pacto cobra de você',
+    'nó': 'ata a Mana do outro', 'hora-parada': 'todos os outros perdem o próximo turno, seus também, e você age de novo', 'chuva-de-brasa': 'fogo em três casas seguidas: fere fundo todo inimigo nelas, e queima', 'chamado-de-volta': 'todos os seus que caíram nesta luta, até os mortos, voltam de pé, inteiros (uma vez na vida de cada um); quem está de pé recobra vida', 'ermo-em-armas': 'até 3 bichos do ermo, de uma categoria abaixo do seu foco, vêm lutar, inteiros', 'dívida-passada': 'a sua dívida com o pacto passa ao alvo: quanto maior, mais fere; a sua zera',
 }
 FEITICO_FAZ.update(TM.TF.FAZ)      # (a segunda leva)
 POCAO_FAZ = {'fôlego': 'devolve fôlego na hora', 'cinza': 'o fogo fere menos até o fim da luta', 'sapo': 'o veneno pesa menos até o fim da luta', 'coruja': 'o escuro não pesa mais, até o fim da luta', 'cura': 'devolve vida', 'antídoto': 'tira o veneno', 'mana': 'devolve Mana', 'guarda': 'guarda contra feitiço até o fim da luta', 'fúria': 'acerta mais e se defende menos, por algumas rodadas'}
@@ -140,9 +140,9 @@ def _magia(S, f, al):
     MG = _mg(); L = _lt(); out = []; mn = f.get('mana') or 0
     for k in f.get('feiticos') or []:
         t = TM.FEITICOS[k]['tipo']; c = MG.custo(f, k); alc = TM.FEITICOS[k].get('alc', 0)
-        if t == 'rito' or k in T.TRUQUES or MG.so_no_ermo(k) and not S.get('ermo') or TM.FEITICOS[k].get('velho') and MG.velho_veio(S) or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
-        if t in ('cura', 'amparo', 'seiva', 'volta'):
-            x = _ferido(S, f, max(1, alc), caido=t in ('cura', 'amparo', 'volta'))
+        if t == 'rito' or k in T.TRUQUES or MG.so_no_ermo(k) and not MG.chamaria(S, f, k) or t == 'volta' and not MG.voltariam(S, f)[0] or TM.FEITICOS[k].get('velho') and MG.velho_veio(S) or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
+        if t in ('cura', 'amparo', 'seiva'):
+            x = _ferido(S, f, max(1, alc), caido=t in ('cura', 'amparo'))
             if x is None: continue
             em = _em(f, x)
         elif t in MG.HOSTIS:
