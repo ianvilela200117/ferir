@@ -220,11 +220,16 @@ def trancadas(p, ks):
     return f"o talento de {p['nome']} tranca: " + '; '.join(f'{n} nasce {H.GRAUS[t]}, e não {H.GRAUS[g]}' for n, t, g in L) if L else ''
 
 
+def talento_visto(p, hab):
+    """(a equipe, acertos) o talento desta pessoa no caminho da habilidade já apareceu à mesa? Antes disso só o Mestre sabe (10.6), e a tela não diz o que ele segura"""
+    import habilidade, talento
+    return talento.aparece(p, talento.caminho_de(habilidade.caminho_hab(p, hab)))
+
+
 def tranca_diz(p, ks):
     """(a equipe, acertos) o que `trancadas` diz, dividido: o talento que já apareceu vai à mesa; o que ainda não apareceu é só do Mestre (10.6: "antes disso, só o Mestre sabe"), e a linha o diz (a árvore contava à mesa o talento escondido)"""
-    import habilidade, talento
     if not p: return ''
-    viu = {k: all(talento.aparece(p, talento.caminho_de(habilidade.caminho_hab(p, e[1]))) for e in NOS[k]['ef'] if e[0] == 'hab') for k in ks}; a, b = (trancadas(p, [k for k in ks if viu[k] is v]) for v in (True, False))
+    viu = {k: all(talento_visto(p, e[1]) for e in NOS[k]['ef'] if e[0] == 'hab') for k in ks}; a, b = (trancadas(p, [k for k in ks if viu[k] is v]) for v in (True, False))
     return '\n  '.join(x for x in (a, b and f'SÓ O MESTRE (este talento ainda não apareceu): {b}') if x)
 
 
