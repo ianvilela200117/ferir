@@ -324,7 +324,7 @@ def como(E, pid, L, curto=False):
     """o que fazer agora, com o comando exato (curto: a linha da mesa)"""
     n = nomes(E, pid, L); mod = L['mod']; onde = '' if _p(E, pid).get('lugar') == L['onde'] else f" {n['onde']}"
     if L['fase'] == 'luta': return 'a luta desta noite está aberta: `ato.py luta`'
-    if L['fase'] == 'achou': return f"foi {n['ladrao']}: `porta.py faz denuncia` (a prata volta a {n['de']}, e {n['ladrao']} não perdoa) ou `porta.py faz cala` ({n['ladrao']} lhe dá uma parte, e não esquece)"
+    if L['fase'] == 'achou': d, c = _saidas(E, pid, L, n); return f"foi {n['ladrao']}: `porta.py faz denuncia` ({d}) ou `porta.py faz cala` ({c})"
     if L['fase'] == 'cobrou': return f"os {L['valor']} de prata que {n['alvo']} devia estão com você: `porta.py faz entrega`{onde}, a {n['de']}"
     if mod == 'vigia': return f"`porta.py faz`{onde}, de noite (das 20h às 4h): {chance_diz(E, pid, L)}"
     if mod == 'acompanha': return f"`viagem.py ir {L['destino']} com={L['de']}` ({porta.estrada_diz(E, L['est'])}), e lá `porta.py faz`" + ('' if curto else f'. {P.LEVA_AVISO[:-1]}')
@@ -463,7 +463,7 @@ def _deu(E, pid, L, modo, ok):
         if not modo: return f"{f['alvo']} pegou {f['eu']} com a mão no baú", _lembra(E, al, pid, 'mexeu no que era meu', -3) + ([['pessoa', pid, 'fama', 'soma', -1]] if _p(E, pid).get('fama') else []), False, None, 'Isso corre de boca em boca.', False
         return f"{f['alvo']} fechou a porta na cara de {f['eu']}: {f['objeto']} fica onde está", [], False, None, '', False
     if mod == 'quem_foi':
-        if ok: return f"{f['eu']} já sabe quem abriu a casa de {f['de']}", [], None, dict(L, fase='achou'), f"Foi {f['ladrao']}. Só você sabe. `porta.py faz denuncia`: a prata volta, e {f['ladrao']} não perdoa · `porta.py faz cala`: {f['ladrao']} lhe dá uma parte, e não esquece.", True
+        if ok: return f"{f['eu']} já sabe quem abriu a casa de {f['de']}", [], None, dict(L, fase='achou'), f"Foi {f['ladrao']}" + (', que criou você' if L['ladrao'] in porta.criou(E, pid) else '') + ". Só você sabe. `porta.py faz denuncia`: {} · `porta.py faz cala`: {}.".format(*_saidas(E, pid, L, f)), True
         return f"ninguém soube quem abriu a casa de {f['de']}", [], False, None, 'O rastro acabou na rua.', False
     if mod == 'divida':
         v = min(L['valor'], int(E['gente'][al]['moedas'])); raiva = _lembra(E, al, pid, 'arrancou prata de mim com ameaça' if ok else 'quis arrancar prata de mim com ameaça', -3) if modo else []
@@ -532,13 +532,31 @@ def _sarou(E, pid, L):
     ef, diz = _fecho(E, pid, L, txt, ok=ok); estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid, L['de']], texto=txt); return _sai(E, pid, L, None, txt, diz, '')
 
 
+def _saidas(E, pid, L, n):
+    """quem descobriu o ladrão: o que a denúncia e o silêncio dão e custam hoje. A prata que já se foi não se promete; e, se foi quem o criou, a casa se fecha"""
+    t = L['ladrao']; tem = int(_p(E, t).get('moedas') or 0) if _vivo(E, t) else 0
+    volta = f"a prata volta a {n['de']}" if tem >= L['valor'] else f"volta a {n['de']} o que resta da prata" if tem else 'a prata já se foi'
+    if not _vivo(E, t): return f'{volta}, e {n["ladrao"]} já morreu', 'ninguém mais mexe nisso'
+    return f"{volta}, e {n['ladrao']} não perdoa" + (', nem lhe dá mais cama e prato' if t in porta.criou(E, pid) else ''), f"{n['ladrao']} " + ('lhe dá uma parte, e ' if tem else '') + 'não esquece'
+
+
+def _sem_perdao(E, k, pid):
+    """quem foi entregue não perdoa, nem sendo quem o criou: a opinião vai a −3 ou pior, seja qual for a de antes (um fato pesa até 5, e o que falta vem em mais de um)"""
+    import gente
+    falta = max(4, gente.opiniao(E, k, pid)[0] + 3); ef = []
+    for o_que in ('me entregou', 'por isso perdi o nome aqui', 'e eu confiava em quem me entregou'):
+        if falta > 0: w = min(M.MEMORIA_PESO, falta); ef += _lembra(E, k, pid, o_que, -w); falta -= w
+    return ef
+
+
 def _ladrao(E, pid, L, modo):
     n = nomes(E, pid, L); t = L['ladrao']; tem = int(_p(E, t).get('moedas') or 0) if _vivo(E, t) else 0
     if modo == 'denuncia':
         v = min(L['valor'], tem); cap = _capitao(E, L['onde'])
-        ef = ([['pessoa', t, 'moedas', 'soma', -v], ['pessoa', L['de'], 'moedas', 'soma', v]] if v else []) + _lembra(E, t, pid, 'me entregou', -4) + (_lembra(E, cap, pid, 'achou um ladrão', 1) if cap and cap != t else [])
+        ef = ([['pessoa', t, 'moedas', 'soma', -v], ['pessoa', L['de'], 'moedas', 'soma', v]] if v else []) + _sem_perdao(E, t, pid) + (_lembra(E, cap, pid, 'achou um ladrão', 1) if cap and cap != t else [])
         txt = f"{n['eu']} disse quem abriu a casa de {n['de']}: foi {n['ladrao']}" + (f', e {v} de prata voltaram' if v else ', e a prata já tinha ido'); ef, diz = _fecho(E, pid, L, txt, ef, ok=True, peso=2)
-        estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid, L['de']] + ([t] if _vivo(E, t) else []), texto=txt); return _sai(E, pid, L, None, txt, diz, '')
+        casa = _vivo(E, t) and t in porta.criou(E, pid); estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid, L['de']] + ([t] if _vivo(E, t) else []), texto=txt)
+        return _sai(E, pid, L, None, txt, diz, f"{n['ladrao']} fechou-lhe a porta: ali já não há cama nem prato de graça." if casa else '')
     v = min(tem, max(1, int(L['valor'] * P.CALA_PARTE))); ef = ([['pessoa', t, 'moedas', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v]] if v else []) + _lembra(E, t, pid, 'sabia, e calou', 3)
     txt = f"ninguém soube quem abriu a casa de {n['de']}"; ef, _ = _fecho(E, pid, L, txt, ef, ok=False); estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid] + ([t] if _vivo(E, t) else []), texto=f"{n['eu']} sabe quem abriu a casa de {n['de']}, e cala")
     _nota(E, f"{n['eu']} calou o furto de {n['ladrao']}"); return f"Você disse a {n['de']} que não achou nada. {n['ladrao']} " + (f'lhe deu {v} de prata, e ' if v else '') + 'não esquece.'
