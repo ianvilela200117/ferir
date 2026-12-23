@@ -44,6 +44,11 @@ def criou(E, pid):
     return [k] if k else [q for q, t in (_p(E, pid).get('lacos') or {}).items() if t in P.CRIOU]
 
 
+def _hospede(E, pid, lid):
+    """a hospedagem ganha neste lugar, se ainda vale hoje: {de, ate} ou None (marca.hospede guarda uma por lugar: a que ganhou aqui não apaga a de lá)"""
+    h = ((_p(E, pid).get('marca') or {}).get('hospede') or {}).get(lid); return h if isinstance(h, dict) and isinstance(h.get('ate'), int) and h['ate'] >= _dia(E) else None
+
+
 def lar(E, pid, lid=None):
     """onde o personagem come e dorme sem pagar, no lugar onde está: a casa de quem o criou (se mora ali, vive e não lhe quer mal), ou a hospedagem ganha. {de, ate} ou None"""
     p = _p(E, pid)
@@ -52,8 +57,7 @@ def lar(E, pid, lid=None):
     lid = lid or p.get('lugar')
     for k in criou(E, pid):
         if _vivo(E, k) and _p(E, k).get('lugar') == lid and gente.opiniao(E, k, pid)[0] >= 0: return dict(de=k, ate=None)
-    h = (p.get('marca') or {}).get('hospede')
-    return dict(de=h.get('de'), ate=h['ate']) if isinstance(h, dict) and h.get('onde') == lid and isinstance(h.get('ate'), int) and h['ate'] >= _dia(E) else None
+    h = _hospede(E, pid, lid); return dict(de=h.get('de'), ate=h['ate']) if h else None
 
 
 def lar_diz(E, c): return f"na casa de {_nm(E, c['de'])}" + (f", até o Dia {c['ate']}" if c.get('ate') else '')
@@ -74,9 +78,8 @@ def deita(E, pid, c):
 
 def _hospeda(E, pid, lid, dias, de):
     """o efeito de ganhar tantos dias de cama e comida num lugar: soma ao que já tinha ali, até o teto"""
-    h = (_p(E, pid).get('marca') or {}).get('hospede') or {}; hoje = _dia(E)
-    ini = h['ate'] if h.get('onde') == lid and isinstance(h.get('ate'), int) and h['ate'] >= hoje else hoje
-    return ['pessoa', pid, 'marca.hospede', 'poe', dict(onde=lid, ate=min(hoje + P.HOSPEDE_MAX, ini + dias), de=de)]
+    hoje = _dia(E); H = {k: h for k in (_p(E, pid).get('marca') or {}).get('hospede') or {} for h in [_hospede(E, pid, k)] if h}
+    return ['pessoa', pid, 'marca.hospede', 'poe', dict(H, **{lid: dict(ate=min(hoje + P.HOSPEDE_MAX, (H[lid]['ate'] if lid in H else hoje) + dias), de=de)})]
 
 
 def aqui(E, L):
@@ -123,8 +126,8 @@ def jornal_ef(E, pid, lid, tr):
 
 def jornal_diz(E, pid, tr):
     if not tr['de']: return f" (o caixa daqui só tinha a prata de {estado.tantos(tr['com'], 'bloco')}: o resto do dia fica livre)"
-    h = (_p(E, pid).get('marca') or {}).get('hospede') or {}
-    return f"; o caixa daqui não tem a prata, e {_nm(E, tr['de'])} paga em cama e comida: você come e dorme sem pagar {estado.em(E, h['onde'])} até o Dia {h['ate']}" if h.get('onde') in E['lugares'] else ''
+    lid = _p(E, pid).get('lugar'); h = _hospede(E, pid, lid)
+    return f"; o caixa daqui não tem a prata, e {_nm(E, tr['de'])} paga em cama e comida: você come e dorme sem pagar {estado.em(E, lid)} até o Dia {h['ate']}" if h else ''
 
 
 # ---------- 1. o fio na primeira cena ----------
@@ -281,18 +284,25 @@ def _conta(E, pid, esp, n):
     except (SystemExit, KeyError, ValueError, ZeroDivisionError): return 0.0
 
 
-def ordem_simples(p):
-    """a ordem mais simples de quem o jogador comanda, e que fica valendo: lançar o feitiço de ferir que ele sabe; quem não sabe nenhum, None (atacar)"""
+def _fere(p):
+    """o feitiço de ferir que esta pessoa sabe, ou None"""
     import tabelas_magia as TM
-    f = next((x for x in p.get('feiticos') or [] if (TM.FEITICOS.get(x) or {}).get('tipo') == 'dano' and 'dado_outro' not in TM.FEITICOS[x]), None)      # (o castigo da fé só fere o maldito)
-    return f'lancar {f} sempre' if f else None
+    return next((x for x in p.get('feiticos') or [] if (TM.FEITICOS.get(x) or {}).get('tipo') == 'dano' and 'dado_outro' not in TM.FEITICOS[x]), None)      # (o castigo da fé só fere o maldito)
+
+
+def ordem_simples(p):
+    """a ordem mais simples de quem o jogador comanda, e que fica valendo: lançar o feitiço de ferir que ele sabe; quem não sabe nenhum, atacar"""
+    f = _fere(p); return f'lancar {f} sempre' if f else 'atacar'
+
+
+def so_faz(p): f = _fere(p); return f'só lançando {f}' if f else 'só atacando'      # a mesma ordem, em palavras: é com ela que a conta da tela foi medida
 
 
 def abre(A, B):
     """a luta medida abre como a do jogo: o primeiro de A é o personagem, comandado, com a ordem mais simples (quem o jogador comanda não foge nem se rende pelo dado)"""
     import copy, luta
     A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True); o = ordem_simples(A[0])
-    if o:
+    if o != 'atacar':
         try: luta.ordem(S, f"{A[0]['nome']}: {o}")
         except SystemExit: pass                              # (sem foco ou sem Mana para isso: ataca)
     return S
@@ -347,16 +357,16 @@ def chance_fera(E, pid, esp, memo=None): return fera(E, pid, esp, memo)[0]
 def cem(x): return max(1, min(99, round(100 * x)))      # de cada 100: luta nenhuma é certa, nem para vencer nem para morrer
 
 
-def briga(esp, c, m, n=None):
+def briga(esp, c, m, n=None, so='só atacando'):
     """a conta da briga, em palavras: `contra uma, de dia e só atacando, você vence 97 de 100 e morre em 3`"""
-    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia e só atacando, você vence {cem(c)} de 100 e morre em {cem(m)}"
+    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia e {so}, você vence {cem(c)} de 100 e morre em {cem(m)}"
 
 
 def aviso(E, pid, esp):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece"""
-    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); fim = f"No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(inteiro(E, pid)) or 'atacar'}`, costuma sair-se melhor."
-    if b <= a: return f"Descansado, {briga(esp, c, m)}. {fim}"
-    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
+    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); p = _p(E, pid); so = so_faz(p); fim = f"No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(p)}`, costuma sair-se melhor."
+    if b <= a: return f"Descansado, {briga(esp, c, m, so=so)}. {fim}"
+    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m, so=so)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
 
 
 def _ha_fera(E, er, esp, n):
@@ -446,7 +456,7 @@ def paga_ef(E, m, pid):
 
 def porque(E, m, lid=None):
     """(missoes.mesa) o porquê da missão de perto e a conta da briga; e, na que veio do quadro de outra vila, de onde ela é"""
-    return (f" · {m['porque']}" if m.get('porque') else '') + (f" · {briga(m['alvo'], *m['briga'])}" if m.get('briga') else '') + (f" · posta {estado.em(E, m['onde'])}" if lid and m['onde'] != lid else '')
+    return (f" · {m['porque']}" if m.get('porque') else '') + (f" · {briga(m['alvo'], *m['briga'], so=so_faz(_p(E, m.get('para'))))}" if m.get('briga') else '') + (f" · posta {estado.em(E, m['onde'])}" if lid and m['onde'] != lid else '')
 
 
 def como(E, m):
@@ -480,7 +490,8 @@ def cria_perto(E, pid, lid, memo=None, fora=()):
     import missoes
     rs = estado.sorte(E, f'porta|perto|{lid}|{_nm(E, pid)}'); c, k = ([x for x in y if x[3] not in fora] for y in _candidatas(E, pid, lid, {} if memo is None else memo)); mm = _p(E, pid).get('maestria') or {}
     if not c and not k: return None
-    vez = P.CACA_VEZ['caça' if mm.get('caça', 0) > mm.get('coleta', 0) else 'coleta' if mm.get('coleta', 0) > mm.get('caça', 0) else None]
+    arma = max((v or 0 for a, v in mm.items() if a in T.FAMILIAS), default=0); so_arma = arma > max((v or 0 for a, v in mm.items() if a not in T.FAMILIAS), default=0)
+    vez = P.CACA_VEZ['caça' if mm.get('caça', 0) > mm.get('coleta', 0) else 'coleta' if mm.get('coleta', 0) > mm.get('caça', 0) else 'arma' if so_arma else None]
     ult = next((m for _, m in sorted(missoes.todas(E).items(), reverse=True) if m.get('perto') and m['onde'] == lid), {}); c2, k2 = ([x for x in y if x[3] != ult.get('alvo')] for y in (c, k))
     if c2 or k2: c, k = c2, k2                              # duas seguidas não pedem a mesma coisa, se o mato dá outra
     lista = c if c and (not k or rs.random() < vez) else k

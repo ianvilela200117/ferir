@@ -85,6 +85,11 @@ def base(marco=True):
     return copy.deepcopy(_B[marco])
 
 
+def disco_em_branco():
+    """outra pasta para o que vem a seguir: a luta de uma prova grava o registro do mundo dela, e a conta de outra (quantas cabeças, quanto colheu) não o pode ler"""
+    os.environ['MOTOR10_MUNDO'] = tempfile.mkdtemp(dir=PASTA)
+
+
 def nascido(i, j, marco=True):
     E = base(marco); quieto(cria.nasce, E, POVOS[(i * 3 + j) % len(POVOS)], i, 'fio', 'Prova', build='abc'[j]); return E, estado.eu(E)
 
@@ -208,7 +213,7 @@ def pt3():
     R['a caça do quadro: a mesa diz o comando e a conta da briga, não se entrega sem caçar, e a paga sai da bolsa de quem pediu' + (f': {erros[:3]}' if erros else '')] = bool(vez) and not erros
     c = [_briga([porta.inteiro(E, pid)], bichos.bando('corça', estado.sorte_fixa(E, 'prova|corça'), n=2), 80, x) for E, pid in (nascido(1, 0), nascido(1, 1), nascido(3, 0), nascido(6, 0), nascido(10, 0)) for x in (False, True)]; so_ataca, usa = ([sum(y[z] for y in c[w::2]) / 5 for z in (0, 1)] for w in (0, 1))
     R[f'quem usa mais do que só `atacar` se sai melhor, como a tela diz (cinco pessoas contra duas corças: de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f} de vitória, de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f} de morte)'] = usa[0] > so_ataca[0] and usa[1] < so_ataca[1]
-    ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita'] = bool(o) and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça')
+    ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita, e a conta diz com que foi medida'] = o == 'lancar seta sempre' and 'só lançando seta, você vence' in porta.aviso(ma, pm, 'corça') and porta.so_faz(E['gente'][pid]) == 'só atacando' and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça')
     R[f'seis caçadas inteiras: {feitas} feitas e {mortes} mortes, onde a conta da tela esperava {sum(promessa):.1f}'] = feitas >= 2 and mortes <= sum(promessa) + 3
     # a colheita
     E, pid, mid = _acha(daqui('entrega')); m = missoes.todas(E)[mid]; diz(missoes.toma, E, pid, mid); E['gente'][pid]['carga'][m['alvo']] = m['n']; s = recusa(missoes.entrega, E, pid, mid) or ''
@@ -232,7 +237,7 @@ def pt3():
             quem, t = porta._troca(E, lid, pid, 12, ('taverneiro', 'lavrador'), random.Random(s))
             if not t or t['k'] in tipos: continue
             X = copy.deepcopy(E); m = dict(de=quem, onde=lid, paga=0, troca=t); p = X['gente'][pid]; antes = (dict(p.get('carga') or {}), dict(p.get('treino') or {})); estado.aplica(X, 'missao', porta.paga_ef(X, m, pid), onde=lid, quem=[pid], texto='a paga da prova'); p = X['gente'][pid]
-            tipos[t['k']] = (porta.lar(X, pid, lid) is not None and p['marca']['hospede']['ate'] == X['relogio']['dia'] + t['dias']) if t['k'] == 'casa' else (p['carga'].get(t['bem'], 0) == antes[0].get(t['bem'], 0) + t['n'] and X['lugares'][lid]['estoque'][t['bem']] == E['lugares'][lid]['estoque'][t['bem']] - t['n']) if t['k'] == 'materia' else (p['treino'].get(t['arte'], 0) == antes[1].get(t['arte'], 0) + t['n'])
+            tipos[t['k']] = (porta.lar(X, pid, lid) is not None and p['marca']['hospede'][lid]['ate'] == X['relogio']['dia'] + t['dias']) if t['k'] == 'casa' else (p['carga'].get(t['bem'], 0) == antes[0].get(t['bem'], 0) + t['n'] and X['lugares'][lid]['estoque'][t['bem']] == E['lugares'][lid]['estoque'][t['bem']] - t['n']) if t['k'] == 'materia' else (p['treino'].get(t['arte'], 0) == antes[1].get(t['arte'], 0) + t['n'])
             R[f"sem prata: {porta.paga_diz(X, m)}, e chega"] = tipos[t['k']] and not estado.valida(X) and prata(X) == p0
     R[f"as três pagas sem prata aparecem: {', '.join(sorted(tipos))}"] = len(tipos) == 3
     # duas seguidas não pedem a mesma coisa, e o porquê muda
@@ -241,7 +246,12 @@ def pt3():
         z = [m for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid]; iguais += len(z) > 1 and z[-1]['alvo'] == z[-2]['alvo'] and len({b for e in porta.matos(E, lid) for b in caca.coleta_de(E, e) if b in P.COLHE}) > 1; pqs.append(z[-1]['porque'])
         estado.aplica(E, 'mestre', [['mundo', 'missoes', next(k for k, m in missoes.todas(E).items() if m is z[-1]), 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.garante(E, pid)
     R[f'doze seguidas no mesmo lugar: nenhuma repete a anterior, e saem {len(set(pqs))} porquês'] = iguais == 0 and len(set(pqs)) >= 5
+    # a quem só tem a mão da arma, o quadro pede caça bem mais vezes que lenha
+    E, pid = nascido(2, 0); lid = E['gente'][pid]['lugar']; memo = {}; c, k = porta._candidatas(E, pid, lid, memo); n = 0
+    for x in range(24 if c and k else 0): E['mundo']['missoes'] = {}; E['gente'][pid]['nome'] = f'Prova {x}'; mid = porta.cria_perto(E, pid, lid, memo); n += missoes.todas(E)[mid]['tipo'] == 'caça'
+    if c and k: R[f'a quem só tem a mão da arma, o quadro pede caça em {n} de 24, e lenha ou erva no resto'] = 16 <= n < 24
     # o que se colhe serve a uma missão só: duas do mesmo bem pedem duas colheitas, e a loja não tapa o buraco
+    disco_em_branco()
     E, pid = nascido(0, 0); a = next(k for k, m in sorted(missoes.todas(E).items()) if m.get('colhe')); m = missoes.todas(E)[a]; n = m['n']; er, bem = m['ermo'], m['alvo']; quieto(missoes.toma, E, pid, a); estado.aplica(E, 'mestre', [['mundo', 'missoes', 'm0998', 'poe', dict(m, estado='aberta', quem=None)]], texto='a prova: outra igual'); quieto(missoes.toma, E, pid, 'm0998')
     colhe = lambda: estado.aplica(E, 'coletar', [['lugar', er, f'coleta.{bem}', 'soma', -n], ['pessoa', pid, f'carga.{bem}', 'soma', n]], onde=er, quem=[pid], texto='a prova: colhe'); colhe(); duas = [missoes.confere(E, k, pid)[0] for k in (a, 'm0998')]; quieto(missoes.entrega, E, pid, a)
     estado.aplica(E, 'mestre', [['pessoa', pid, f'carga.{bem}', 'soma', n]], texto='a prova: o que a loja vendeu'); falta = missoes.confere(E, 'm0998', pid); colhe(); R[f'o que se colhe serve a uma missão só ({falta[1]})'] = duas == [True, True] and not falta[0] and 'colheu 0' in falta[1] and missoes.confere(E, 'm0998', pid)[0]
@@ -346,9 +356,11 @@ def pt7():
         return E, pid, lid, prata(E), estado.agora(E), E['gente'][pid]['moedas']
     E, pid, lid, p0, t0, m0 = oficina(100); s = diz(oficio.jornal, E, pid, 2); ganhou = E['gente'][pid]['moedas'] - m0; R['com prata no caixa, o jornal paga prata, como sempre'] = ganhou > 0 and estado.agora(E) == t0 + 2 and prata(E) == p0; paga = ganhou // 2
     E, pid, lid, p0, t0, m0 = oficina(0); s = recusa(oficio.jornal, E, pid, 2) or ''; R['sem prata, e com casa e prato já de graça: a recusa vem antes do bloco, e diz por quê'] = 'não há quem pague' in s and 'Nada mudou' in s and estado.agora(E) == t0 and E['gente'][pid]['moedas'] == m0
-    E, pid, lid, p0, t0, m0 = oficina(0, mora=False); s = diz(oficio.jornal, E, pid, 2); h = E['gente'][pid]['marca'].get('hospede') or {}
-    R['sem prata, e sem casa ali: paga em cama e comida, e a tela diz quem e até quando'] = h.get('onde') == lid and h['ate'] > E['relogio']['dia'] and 'cama e comida' in s and E['gente'][h['de']]['nome'] in s and f"Dia {h['ate']}" in s and E['gente'][pid]['moedas'] == m0
+    E, pid, lid, p0, t0, m0 = oficina(0, mora=False); s = diz(oficio.jornal, E, pid, 2); h = porta._hospede(E, pid, lid) or {}
+    R['sem prata, e sem casa ali: paga em cama e comida, e a tela diz quem e até quando'] = bool(h) and h['ate'] > E['relogio']['dia'] and 'cama e comida' in s and E['gente'][h['de']]['nome'] in s and f"Dia {h['ate']}" in s and E['gente'][pid]['moedas'] == m0
     g, s = _come(E, pid); R['e a hospedagem vale: come sem pagar'] = g == 0 and porta.lar(E, pid)['ate'] == h['ate']; X = copy.deepcopy(E); X['relogio']['dia'] = h['ate'] + 1; R['até o dia dito, e não depois'] = porta.lar(X, pid) is None
+    X = copy.deepcopy(E); la = next(z for z in X['lugares'] if z != lid and X['lugares'][z].get('tipo') in M.POVOADOS); ef = [porta._hospeda(X, pid, la, 3, porta._moradores(X, la)[0])]; estado.aplica(X, 'mestre', ef, onde=la, quem=[pid], texto='a prova: casa noutro lugar')
+    R['a casa ganha noutro lugar não apaga a daqui; e juntas em cada lugar param em 14 dias'] = porta.lar(X, pid, lid)['ate'] == h['ate'] and porta.lar(X, pid, la)['ate'] == X['relogio']['dia'] + 3 and porta._hospeda(X, pid, la, 40, 'x')[4][la]['ate'] == X['relogio']['dia'] + P.HOSPEDE_MAX and not estado.valida(X)
     E, pid, lid, p0, t0, m0 = oficina(0, comida=0, mora=False); s = recusa(oficio.jornal, E, pid, 1) or ''; R['sem prata e sem comida: recusa antes do bloco'] = 'não há quem pague' in s and estado.agora(E) == t0
     E, pid, lid, p0, t0, m0 = oficina(paga); s = diz(oficio.jornal, E, pid, 2); R['prata para um bloco só: serve um, paga um, e a tela diz que o resto do dia fica livre'] = E['gente'][pid]['moedas'] == m0 + paga and estado.agora(E) == t0 + 1 and 'fica livre' in s and prata(E) == p0
     return _fim('PT7 O JORNAL', R)
@@ -454,7 +466,7 @@ def pt8():
 
 # ---------- PT9 ----------
 def pt9():
-    R = {}; E, pid, x, p0 = pedido('vigia')
+    disco_em_branco(); R = {}; E, pid, x, p0 = pedido('vigia')
     if not x: return _fim('PT9 A NOITE DE GUARDA', {'alguém de 33 é procurado para guardar uma casa': False})
     L = batida._L(E, pid); aceita = 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b'; s = diz(caixa.responde, E, x, aceita); R['ao aceitar, a mesa diz em quantas ele vence e em quantas morre'] = ('você vence' in s or ' vencem ' in s and bool(L.get('junto'))) and 'morre em' in s
     R['com alguém ao lado, os dois números dizem de quem são'] = f"você e {E['gente'][L['de']]['nome']} vencem 98, e você morre em 4" in batida.chance_diz(E, pid, dict(L, junto=L['de'], chance=0.98, risco=0.04))
@@ -466,7 +478,7 @@ def pt9():
     while E['relogio']['bloco'] in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
     R['de dia, a guarda é recusada, e a frase diz a hora'] = 'eles vêm de noite' in (recusa(batida.faz, E, pid, []) or '')
     while E['relogio']['bloco'] not in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
-    descansa(E, pid); conta0 = (E['lugares'][L['er']]['bichos'][L['esp']] if L.get('esp') else E['lugares'][L['est']]['bando']); s = diz(batida.faz, E, pid, []); L1 = batida._L(E, pid); R['de noite, abre a luta de verdade'] = 'A LUTA ABRE' in s and L1['fase'] == 'luta' and bool(estado.luta_aberta(E))
+    descansa(E, pid); conta0 = (E['lugares'][L['er']]['bichos'][L['esp']] if L.get('esp') else E['lugares'][L['est']]['bando']); s = diz(batida.faz, E, pid, []); L1 = batida._L(E, pid); R['de noite, abre a luta de verdade, e a ordem que a tela manda é a da conta'] = 'A LUTA ABRE' in s and f": {porta.ordem_simples(E['gente'][pid])}\"`" in s and L1['fase'] == 'luta' and bool(estado.luta_aberta(E))
     R['com a luta aberta, `faz` manda lutar'] = bool(recusa(batida.faz, E, pid, []))
     # a mesma noite, ganha e perdida: o resultado da luta é trocado na cópia, e as contas são as do jogo
     S = json.load(open(estado.arq_abre(L1['luta']), encoding='utf-8'))
@@ -569,7 +581,7 @@ def provas(n=60, so=()):
     try:
         for k, f in PROVAS.items():
             if so and k not in so: continue
-            r = f(n) if k == 'PT10' else f(); out.append(r)
+            os.environ['MOTOR10_MUNDO'] = PASTA + '/mundo'; r = f(n) if k == 'PT10' else f(); out.append(r)
             if __name__ == '__main__': print(f"  {'passa' if r[2] else 'FALHA'}  {r[0]}: {r[1]}", flush=True)
     finally: shutil.rmtree(PASTA, ignore_errors=True)
     return out

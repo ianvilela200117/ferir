@@ -294,7 +294,7 @@ def _vence(E, L, c, m):
 
 def chance_diz(E, pid, L):
     """a chance de cada jeito de fazer, com a conta inteira e o comando (o aceite e o `porta.py ver`)"""
-    if L['mod'] == 'vigia': return f"de cada 100 lutas como esta, descansado e só atacando, {_vence(E, L, L['chance'], L.get('risco', 0))}"
+    if L['mod'] == 'vigia': return f"de cada 100 lutas como esta, descansado e {porta.so_faz(_p(E, pid))}, {_vence(E, L, L['chance'], L.get('risco', 0))}"
     if L['mod'] not in P.TESTE: return ''
     out = []
     for modo, t in P.TESTE[L['mod']].items():
@@ -305,8 +305,8 @@ def chance_diz(E, pid, L):
 
 def _opcoes(E, pid, L):
     """as respostas do pedido, com a chance de hoje ao lado de aceitar: é o que o jogador lê antes de escolher"""
-    if L['mod'] == 'vigia': c = f"de 100 noites destas, só atacando, {_vence(E, L, L['chance'], L.get('risco', 0))}"
-    elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'])
+    if L['mod'] == 'vigia': c = f"de 100 noites destas, {porta.so_faz(_p(E, pid))}, {_vence(E, L, L['chance'], L.get('risco', 0))}"
+    elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'], so=porta.so_faz(_p(E, pid)))
     else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and 'hoje, ' + c
     c = f' ({c})' if c else ''; paga = L.get('paga') or L.get('troca')
     return ({'a': f"aceitar, por {paga_diz(E, L)}{c}"} if paga else {}) | {'b': f"aceitar sem cobrar{'' if paga else c}: {_nm(E, L['de'])} não esquece", 'c': 'dizer não'}
@@ -316,7 +316,7 @@ def noite_hoje(E, pid, L):
     """(porta.py ver) a mesma noite de guarda, com o corpo de agora: a frase, ou ''"""
     if L['mod'] != 'vigia' or L['fase'] != 'aberta': return ''
     junto = L.get('junto') if L.get('junto') and _vivo(E, L['junto']) else None
-    c, _, m = porta.mede(E, [estado.lutador(E, k) for k in (pid, junto) if k], _bando(E, L)); return f"Com o corpo de agora e só atacando, de cada 100 noites destas, {_vence(E, dict(L, junto=junto), c, m)}."
+    c, _, m = porta.mede(E, [estado.lutador(E, k) for k in (pid, junto) if k], _bando(E, L)); return f"Com o corpo de agora e {porta.so_faz(_p(E, pid))}, de cada 100 noites destas, {_vence(E, dict(L, junto=junto), c, m)}."
 
 
 def como(E, pid, L, curto=False):
@@ -497,7 +497,7 @@ def faz(E, pid, pals=()):
     jeitos = dict(achou=('denuncia', 'cala'), cobrou=('entrega',)).get(L['fase']) or tuple(P.TESTE.get(mod, {'': 0})); modo = pals[0] if pals else ''
     if len(pals) > 1 or modo not in jeitos or (calma and (mod not in P.TESTE or L['fase'] != 'aberta')):
         sys.exit('este pedido se faz assim: ' + ' ou '.join(f"`porta.py faz{' ' + j if j else ''}`" for j in jeitos) + ('' if mod not in P.TESTE or L['fase'] != 'aberta' else ' (e `calma` no fim, por um bloco a mais)') + '. Nada mudou.')
-    if L['fase'] == 'luta': sys.exit(f"a luta desta noite está aberta: `ato.py luta roda {L['luta']} \"{_nm(E, pid)}: atacar\"`. Nada mudou.")
+    if L['fase'] == 'luta': sys.exit(f"a luta desta noite está aberta: `ato.py luta roda {L['luta']} \"{_nm(E, pid)}: {porta.ordem_simples(_p(E, pid))}\"`. Nada mudou.")
     p = estado.presente(E, pid, 'atender quem pediu')
     if not _vivo(E, de): _perdeu(E, pid, L); return f'{n} morreu: já não há quem espere.'
     if mod == 'acompanha': return _chegou(E, pid, L)
@@ -577,7 +577,7 @@ def _guarda(E, pid, L):
     json.dump(dict(inicio='perto', lugar={}, luz=True, tempo=[], ermo=None, A=[dict(id=pid, controla=True)] + ([dict(id=junto)] if junto else []), B=B), open(base + '_cenario.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     quadro = ato.luta_nova(E, base + '_cenario.json', base + '_luta.json'); arq = estado.arq_guarda(base + '_luta.json')
     estado.aplica(E, 'mestre', [_com(E, pid, dict(L, fase='luta', luta=arq))], onde=L['onde'], quem=[pid], texto=f"{n['eu']} guarda a casa de {n['de']}, e {_feras(L['esp'], k) if L.get('esp') else estado.tantos(k, 'salteador', 'salteadores')} {'entra' if k == 1 else 'entram'} no quintal")
-    return f"Passa a noite, e {_feras(L['esp'], k) if L.get('esp') else estado.tantos(k, 'salteador', 'salteadores')} {'entra' if k == 1 else 'entram'} no quintal de {n['de']}. A LUTA ABRE.\n{quadro}\nSiga com `ato.py luta roda {arq} \"{_nm(E, pid)}: atacar\"`."
+    return f"Passa a noite, e {_feras(L['esp'], k) if L.get('esp') else estado.tantos(k, 'salteador', 'salteadores')} {'entra' if k == 1 else 'entram'} no quintal de {n['de']}. A LUTA ABRE.\n{quadro}\nSiga com `ato.py luta roda {arq} \"{_nm(E, pid)}: {porta.ordem_simples(_p(E, pid))}\"`."
 
 
 def da_luta(E, S, arq):
