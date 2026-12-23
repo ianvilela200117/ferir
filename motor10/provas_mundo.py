@@ -561,6 +561,12 @@ def provas_volta3(n=300):
     quer = ['- Dia 2, manhã a noite: Maro espera o conserto (× 4)', '- Dia 2, a rotina: Maro come', '- Dia 3, entardecer: Cira luta com a corça', '- Dia 3, entardecer: Cira fica com o campo', '- Dia 3, noite: Cira luta com a corça (× 2)']
     ok('O RETOMAR JUNTA SÓ O QUE VEM SEGUIDO: o mesmo fato repetido em seguida vira uma linha, com a conta e as horas do primeiro ao último; o que aconteceu depois de outro fato fica na linha e na hora dele',
        ' · '.join(x[2:] for x in F), F == quer)
+    # 6b (o jogador de guerra) o bastidor não é fato: a conta da classe, o ferreiro de outra vila que dá o efeito à peça da loja, e o que o Mestre marca para depois
+    marca = [open(os.path.join(os.path.dirname(os.path.abspath(turno.__file__)), a), encoding='utf-8').read().count(x + ' (segredo do Mestre)') for a, x in (('duelo.py', 'entre os que vivem de arma'), ('encomendas.py', 'já anda na estrada'), ('caminho.py', 'começa a andar'))]
+    F = turno.fatos([ev(1, 2, 2, 'a luta e a classe', 'classe'), ev(2, 2, 2, 'Simão escolhe o efeito de machado Comum: Gume: dano a mais: +10% (o jeito do gume (dano, crítico, sangue))', 'forjar'), ev(3, 2, 2, 'a primeira encomenda com história já anda na estrada (segredo do Mestre)', 'mestre'),
+                     ev(4, 2, 3, 'Maro escolhe o efeito de machado Comum: Gume: dano a mais: +10%', 'forjar'), ev(5, 2, 4, 'o mundo reconhece', 'classe')])
+    ok('O BASTIDOR NÃO É FATO: o RETOMAR não conta ao jogador a conta da classe, o efeito que o ferreiro de outra vila escolheu, nem o que o Mestre marcou para depois; o que ele mesmo escolheu fica', ' · '.join(x[2:] for x in F),
+       F == ['- Dia 2, tarde: Maro escolhe o efeito de machado Comum: Gume: dano a mais: +10%', '- Dia 2, entardecer: o mundo reconhece'] and marca == [1, 1, 1])
     # 7 as perguntas, como o jogador escreve (J9)
     E = vila(); [turno.pergunta(E, f'Pergunta {k}?', ['a=sim', 'b=não', 'c=talvez']) for k in (1, 2, 3, 4)]
     r1 = turno.responde(E, '1c.2 a'); r2 = turno.responde(E, '3 a, 4 c'); quatro = [(x['n'], x['cod']) for x in E['turno']['respondidas']]

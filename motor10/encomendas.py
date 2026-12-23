@@ -328,7 +328,7 @@ def virada(E):
     orfas(E)
     if not pid or not _vivo(E, pid): return
     m = _m(E, pid); hoje = _dia(E)
-    if not m: estado.aplica(E, 'mestre', [_poe(pid, dict(L=[], prox=hoje + estado.sorte(E, 'encomenda|1').randint(*X.PRIMEIRA)))], texto='a primeira encomenda com história já anda na estrada'); return
+    if not m: estado.aplica(E, 'mestre', [_poe(pid, dict(L=[], prox=hoje + estado.sorte(E, 'encomenda|1').randint(*X.PRIMEIRA)))], texto='a primeira encomenda com história já anda na estrada (segredo do Mestre)'); return
     for x in list(m.get('L') or []):
         if x['fase'] in ('pedida', 'aberta') and not _vivo(E, x['de']):      # quem pediu morreu: o pedido sai da caixa, a encomenda fecha, e o que ele já fez fica com ele
             if x['fase'] == 'pedida': _tira_da_caixa(E, x)

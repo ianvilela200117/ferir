@@ -224,14 +224,14 @@ def responde(E, codigos):
         pares.append((int(num), letra))
     if len({n for n, _ in pares}) != len(pares): sys.exit('a mesma pergunta foi respondida duas vezes. Nada foi marcado.')
     for n, letra in pares:
-        q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **({'cria': q['cria']} if q.get('cria') else {}), **({'caixa': q['caixa']} if q.get('caixa') else {})))
+        q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod=letra, opcao=q['opcoes'][letra], **{c: q[c] for c in ('cria', 'caixa') if q.get(c)}))
     for r in t['respondidas'][-len(pares):]: r.update({'evolui': dict(abertas[r['n']]['evolui'])} if abertas[r['n']].get('evolui') else {})      # (a equipe, evolui) a pergunta da técnica leva à resposta a marca do que cumprir
     t['perguntas'] = [q for q in t['perguntas'] if q['n'] not in {n for n, _ in pares}]
     if any(abertas[n].get('cria') in ('berco', 'build') for n, _ in pares): import cria; cria.respondeu(E)      # (a etapa do Dia 310) dito o berço, a pergunta da build mostra as três dele; dita a build, a resposta guarda o nome dela
     import leva_magia; licoes = leva_magia.respondeu(E, pares, abertas)      # (a equipe, MAGIA) a letra da última lição já a aplica: não fica para o Mestre cumprir
     out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]] + licoes
     out += __import__('evolui').manda(E)                    # (a equipe, evolui) a escolha da técnica se cumpre com um comando
-    out += [f"cumprir agora: `caixa.py responde {abertas[n]['caixa']} {letra}` (até lá, o pedido segue aberto)" for n, letra in pares if abertas[n].get('caixa')]
+    out += __import__('caixa').manda(E)                     # (o jogador de guerra) o pedido da caixa também
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
 
@@ -240,11 +240,11 @@ def livre(E, n, texto):
     t = E['turno']; abertas = {q['n']: q for q in numera(t)}
     if not texto.strip(): sys.exit('diga o que o jogador respondeu, entre aspas')
     if n not in abertas: sys.exit(f'não há a pergunta {n} aberta (' + (f"as abertas: {', '.join(str(k) for k in sorted(abertas))}" if abertas else 'não há nenhuma') + ')')
-    q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip(), **({'cria': q['cria']} if q.get('cria') else {})))
+    q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip(), **{c: q[c] for c in ('cria', 'caixa') if q.get(c)}))
     if q.get('evolui'): t['respondidas'][-1]['evolui'] = dict(q['evolui'])      # (a equipe, evolui) a resposta nas palavras dele também leva a marca
     t['perguntas'] = [x for x in t['perguntas'] if x['n'] != n]
     import leva_magia; licoes = leva_magia.respondeu(E, [(n, None)], abertas, texto)      # (a equipe, MAGIA) o nome do feitiço, em vez da letra
-    licoes += __import__('evolui').manda(E)                 # (a equipe, evolui) a escolha da técnica se cumpre com um comando
+    licoes += __import__('evolui').manda(E) + __import__('caixa').manda(E)      # (a equipe, evolui; o jogador de guerra) a escolha da técnica e o pedido da caixa se cumprem com um comando
     return f"{n} (livre): {q['texto']} → {texto.strip()}" + ''.join('\n' + x for x in licoes) + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
 
 
@@ -298,6 +298,12 @@ def secreto(e):
     return False
 
 
+def de_bastidor(e):
+    """(o jogador de guerra) a conta que o motor faz sozinho, e que ninguém viu: a da classe depois de cada luta, e o ferreiro do mundo que dá o efeito a uma peça da loja dele (muitas vezes noutra vila)"""
+    t = e.get('texto') or ''
+    return e['tipo'] == 'classe' and t in M.CONTA_DA_CLASSE or e['tipo'] == 'forjar' and ' escolhe o efeito de ' in t and ' (o jeito d' in t
+
+
 def fatos(evs, teto=None, nasce=False, eu=None):
     """as linhas dos fatos do turno, tiradas do registro de eventos, para o RETOMAR.md. NUNCA CORTA CALADO.
     O mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz) não é fato do turno, a não ser que alguém morra.
@@ -319,6 +325,7 @@ def fatos(evs, teto=None, nasce=False, eu=None):
             ultimo = dict(dia=e['dia'], bloco=e['bloco'], ate=e['bloco'], texto=e['texto'], vezes=1, anda=True); linhas.append(ultimo); continue
         if e['tipo'] == 'viagem' and ' chega' in (e.get('texto') or '') and linhas and linhas[-1].get('anda'): linhas.pop(); ultimo = None      # (quem chegou, andou tudo)
         if secreto(e): continue                                                                 # o segredo do Mestre não é fato que o jogador lê (vai ao SÓ O MESTRE)
+        if de_bastidor(e): continue
         mudo = not e.get('texto')
         if mudo: e = dict(e, texto=f"(evento #{e.get('id', '?')}, {e['tipo']}, sem texto: `python3 estado.py eventos` mostra o que ele mudou)")      # o evento gravado sem texto não some calado: entra com o número dele
         if e['tipo'] in M.ROTINA and not morte:

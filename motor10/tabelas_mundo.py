@@ -132,6 +132,7 @@ NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes ev
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
 MUNDO_SOZINHO = ('virada', 'producao', 'consumo', 'ninhada', 'casa', 'covil', 'masmorra_vida', 'dragão', 'noticia', 'rival', 'frente', 'semana', 'regiao', 'querer', 'medida')     # o mundo andando sozinho (o dia que vira, o lugar que produz e consome, o ermo que se refaz, quem descansou em casa): não é fato do turno, a não ser que alguém morra
                             # ((a conferência do Dia 59) a medida da semana também: a notícia do sinal já anda sozinha pelas notícias)
+CONTA_DA_CLASSE = ('a luta e a classe', 'a classe: o trabalho visto')      # (o jogador de guerra) o texto do evento em que a classe só faz a conta dela: não é fato que o jogador leia no RETOMAR
 RETOMAR_FATOS = 40          # o teto de linhas de fatos no RETOMAR.md; passando disso, a primeira linha diz quantos ficaram de fora e como lê-los
 OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia', 'encanto', 'arcano', 'fé', 'verde', 'pacto', 'manha']      # os ofícios que têm maestria e treino, como as armas
                             # (maestria.forja, treino.caça); da etapa da magia: a alquimia e o encanto (sobem pela tabela da forja) e as quatro tradições (sobem pela das armas);
