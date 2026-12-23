@@ -155,6 +155,7 @@ def _largo(o, g, lado, extra):
     if j: n[j] = n[j] + V.USO_LARGO
     if extra and lado == 'luta': n = {k: x for k, x in n.items() if k not in V.SEGUNDA_SEM.get(s, ())}
     if extra: _pontos(n, _dobro); n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_LARGO
+    if extra and lado == 'luta' and s in V.GUARDA_ABERTA and (n.get('defesa') or 0) < 0: n['defesa'] = _dobro('defesa', n['defesa'])      # o preço destas é a guarda aberta: em dobro, como o resto
     return n
 
 
@@ -344,14 +345,17 @@ def _efeito_diz(n, b, lado):
     return palavras(e, b)
 
 
-def _preco_diz(o, n, v, lado, extra=None):
-    """o preço de um uso com o veio, em palavras: o exposto da FUNDA, a vez a mais da LARGA"""
+def _preco_diz(o, n, v, lado, extra=None, ordem=False):
+    """o preço de um uso com o veio, em palavras: o exposto da FUNDA, a vez a mais da LARGA. ordem: o da linha das ORDENS DE AGORA, que a tela do celular corta em V.CABE_PRECO letras: o exposto vai curto e cedo, para nunca ser ele o cortado"""
     b = _sem(o['chave']); ja = ('acao', 'folego_custa', 'mana_custa', 'pv', 'reacao', 'prata', 'divida', 'cansaco', 'fome') if lado == 'luta' else ()
     def diz(x):
         t = [_frase(V.FRASE_PRECO[k], w) for k, w in x.items() if k in V.FRASE_PRECO and k not in ja and w and _do_preco(x, k)]
         if lado == 'luta': import unica_luta; return ', '.join([unica_luta._preco(x, b)] + t)
         return ', '.join(t + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
     t = diz(n)
+    if ordem:
+        if v != 'fundo' or not expoe(b): return t
+        ps = t.split(', '); i = 2 if len(', '.join(ps[:2] + [V.EXPOSTO_CURTO])) <= V.CABE_PRECO else 1; return ', '.join(ps[:i] + [V.EXPOSTO_CURTO] + ps[i:])
     if v == 'fundo' and lado == 'luta': t += ', ' + (expoe_diz() if expoe(b) else V.GUARDA_DOBRA_DIZ)
     if extra:
         t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k)}, b); sem = palavras({k: x for k, x in e.items() if x and not f.get(k)}, b)
@@ -372,6 +376,12 @@ def lado_diz(o, g, v, lado):
 
 
 def NOME(v): return V.NOME[v]
+def diz_veio(v, o):
+    """o que o veio v dá e cobra NESTA habilidade, numa frase: o exposto só na que o tem (o Convite paga com a guarda), o cansaço só na que se usa fora da luta"""
+    if v != 'fundo': return V.DIZ[v]
+    ls = _lados(o); return V.DIZ[v] + ', e ' + ' e '.join(x for x in ('luta' in ls and ('o deixa exposto na luta' if expoe(o['chave']) else 'abre a guarda em dobro, em vez de o deixar exposto'), 'numeros' in ls and 'o deixa mais cansado' + (' fora dela' if 'luta' in ls else '')) if x)
+
+
 def _prep(q, nome):
     """'de' ou 'em' colado no artigo do nome: da Meia-Volta, no Convite, de Duas na Corda"""
     a, _, r = nome.partition(' '); return f"{'d' if q == 'de' else 'n'}{a} {r}" if a in ('o', 'a', 'os', 'as') else f'{q} {nome}'
@@ -385,11 +395,11 @@ def diz(o, g, v, curto=False):
     if curto: n = numeros(o, g, v, ls[0]); return f"{o['nome']}, no veio {NOME(v)} ({unica._ordem_curta(o)}; {unica.limite_diz(n) or o['limite']})"
     L = [f"{o['nome'].upper()}: {o['faz']}", f"  a ordem: {o['ordem']}" + (f" · dispara quando {o['gatilho']}" if o.get('gatilho') else ''), f"  a de todo mundo (os três degraus): o preço: {o['preco']} · o limite: {o['limite']}"]
     if o.get('luta_extra'): L.append(f"  na luta, a de todo mundo: {o['luta_extra']}")
-    L.append(f"  A DELE É DO VEIO {NOME(v)} ({V.DIZ[v]}). Valem estes números, e não os de cima:")
+    L.append(f"  A DELE É DO VEIO {NOME(v)} ({diz_veio(v, o)}). Valem estes números, e não os de cima:")
     return '\n'.join(L + [f"    {'na luta' if q == 'luta' else 'agora' if len(ls) == 1 else 'fora da luta'}: {lado_diz(o, g, v, q)}" for q in ls])
 
 
-_NUM = re.compile(r'\d|\b(?:metade|terços?|quartos?|décimos?|dobro|Recebida|Firmada|Plena|uma vez|duas vezes|sem gastar ação|sem ação|a ação do (?:golpe|tiro))\b')
+_NUM = re.compile(r'\d|\b(?:metade|terços?|quartos?|décimos?|dobro|Recebida|Firmada|Plena|uma vez|duas vezes|(?:dois|três|quatro) (?:turnos|rodadas|casas|dias)|sem gastar ação|sem ação|a ação do (?:golpe|tiro))\b')
 def sem_numero(t, ate=150):
     """o que a habilidade faz, sem os pedaços que trazem número (os três degraus, o preço, a conta por luta): esses são de todo mundo, e a linha diz os dele ao lado"""
     guarda = []; t = re.sub(r'`[^`]*`', lambda m: guarda.append(m.group(0)) or chr(0xE000 + len(guarda) - 1), t); t = re.sub(r' ?\([^()]*\)', lambda m: '' if _NUM.search(m.group(0)) else m.group(0), t); out = ''
@@ -409,8 +419,20 @@ def nas_ordens(f, linhas):
     for a in linhas:
         u = (f.get('unicas') or {}).get(a['k']) or {}; v = u.get('v')
         if not v: continue
-        o = U.hab(a['k']); n = luta(f, a['k'], o, u); a['faz'] = sem_numero(a['faz']); a['veio'] = f"{NOME(v)}: {_efeito_diz(n, _sem(a['k']), 'luta')}"; a['preco'] = _preco_diz(o, n, v, 'luta')
+        o = U.hab(a['k']); n = luta(f, a['k'], o, u); a['faz'] = sem_numero(a['faz']); a['veio'] = f"{NOME(v)}: {_efeito_diz(n, _sem(a['k']), 'luta')}"; a['preco'] = _preco_diz(o, n, v, 'luta', ordem=True)
     return linhas
+
+
+def na_tela(o, n):
+    """(o leitura._linha) o que a ordem dele faz, em cerca de n letras: os números do veio primeiro, por inteiro, tantos quantos couberem, e o que sobra para o que ela faz. (A linha era cortada pelo fim, e o fim era o veio: a tela do
+    celular dizia "FUNDO...", sem número nenhum)"""
+    import leitura
+    ps = o['veio'].split(' · '); t = ps[0]; resto = o['faz'].replace(o['veio'], '').strip(' ·'); teto = max(n * 2 // 3, V.CABE_VEIO)
+    for i, p in enumerate(ps[1:], 1):
+        if len(t) + len(p) + 3 > teto: t += '...'; break
+        t += ' · ' + p
+    t = t if len(t) <= n + 30 else leitura._corta(t, n + 30); d = leitura._corta(resto, max(V.CABE_FAZ, n - len(t))) if resto else ''
+    return ' · '.join(x for x in (t, d) if x)
 
 
 # ================================================================ A ESCOLHA: ao nascer, e uma vez ao chegar a Firmada ================================================================
@@ -457,7 +479,7 @@ def nasceu_diz(E, pid):
     if not k or not marca(p): return []
     o = U.hab(k)
     if not v: return [f"O veio da única: {o['nome']} nasceu como a de todo mundo. Quando a classe chegar a Firmada, o veio se escolhe, uma vez."]
-    return [f"O veio da única: {o['nome']} nasceu {NOME(v)}: {V.DIZ[v]}."] + [f"  {_onde(o, q)}: {lado_diz(o, _grau_de(p), v, q)}" for q in _lados(o)] + ["  Quando a classe chegar a Firmada, o veio se troca, uma vez."]
+    return [f"O veio da única: {o['nome']} nasceu {NOME(v)}: {diz_veio(v, o)}."] + [f"  {_onde(o, q)}: {lado_diz(o, _grau_de(p), v, q)}" for q in _lados(o)] + ["  Quando a classe chegar a Firmada, o veio se troca, uma vez."]
 
 
 def _onde(o, q): return 'na luta' if q == 'luta' else 'fora da luta' if len(_lados(o)) > 1 else 'agora'
@@ -508,7 +530,7 @@ def mostra(o, g, dele_, so=None):
         if so and v != so: continue
         eu = ' (o dele)' if v == dele_ and not so else ''
         if v != V.COMUM and not serve_a(o['chave'], v, g): L.append(f"  {NOME(v)}{eu}: não muda nada nesta, neste degrau ({porque(o['chave'], v, g)})."); continue
-        L.append(f"  {NOME(v)}{eu}: {V.DIZ[v]}.")
+        L.append(f"  {NOME(v)}{eu}: {diz_veio(v, o)}.")
         for q in _lados(o):
             if v == V.COMUM: n = _base(o, g, q); L.append(f"    {_onde(o, q)}: {_linha(o, n, v, q)}")
             else: L.append(f"    {_onde(o, q)}: {lado_diz(o, g, v, q)}")
@@ -516,10 +538,12 @@ def mostra(o, g, dele_, so=None):
 
 
 def de_quem(E, t):
-    """a habilidade que se quer ver: a chave dela, a da classe, ou o nome da build de um berço"""
+    """a habilidade que se quer ver: a chave dela, ou o nome como a tela o escreve (com o artigo ou sem ele), a da classe (a chave ou o nome), ou o nome da build de um berço"""
     if U.hab(t): return U.hab(t)
     import tabelas_build as TB
-    liso = lambda x: U.sem_acento(str(x)).lower().strip(); b = next((b for bs in TB.BUILDS.values() for b in bs if liso(b['nome']) == liso(t)), None); c = b['classe'] if b else t
+    liso = lambda x: re.sub(r'^(?:os?|as?) ', '', U.sem_acento(str(x)).lower().replace('-', ' ').strip()); h = next((o for o in U.HABS.values() if liso(o['nome']) == liso(t)), None)
+    if h: return h
+    t = next((o['classe'] for o in U.HABS.values() if o.get('nome_classe') and liso(o['nome_classe']) == liso(t)), t); b = next((b for bs in TB.BUILDS.values() for b in bs if liso(b['nome']) == liso(t)), None); c = b['classe'] if b else t
     k = a_unica(dict(classe=dict(chave=c)), E) if TC.existe(c) else None; return U.hab(k) if k else None
 
 

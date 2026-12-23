@@ -539,6 +539,8 @@ def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
     foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(o['faz'], n) if n > 0 else ''; preco = _corta(o['preco'], 64) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    if o.get('veio') and 0 < n < 400: faz = __import__('veio').na_tela(o, n)      # (a equipe, veio) os números do veio dele, por inteiro, antes do texto que se corta
+    if n >= 400: preco = o['preco']      # (a equipe, veio) a tabela inteira diz o preço inteiro
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 

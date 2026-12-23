@@ -3670,11 +3670,12 @@ def linha(S, f):
         for k, u in f['unicas'].items():
             if u['q'] == 'passiva' or not unica.feita(k, 'luta') or _minha(k) and FEITIO[_b(k)][2] == 'passiva': continue
             o = U.hab(k); m = unica.luta_pode(S, f, k); cala = (f.get('unica_cala') or {}).get(k); b = _b(k); j = FEITIO[b][2] if _minha(k) else None; p = S['ordens'].get(f['nome'])
-            if j is None: out.append(o['nome'] + (' (desarmada)' if cala else f" (`fazer {u['pal'][0]}`)" if u['q'] == 'ativa' and u['pal'] and not m else ' (armada)' if not m else ' (não agora)')); continue
+            v = f", {__import__('veio').NOME(u['v'])}" if u.get('v') else ''      # (a equipe, veio) "o Convite, FUNDO (armada)"
+            if j is None: out.append(o['nome'] + v + (' (desarmada)' if cala else f" (`fazer {u['pal'][0]}`)" if u['q'] == 'ativa' and u['pal'] and not m else ' (armada)' if not m else ' (não agora)')); continue
             # (a que este arquivo faz) o que vale é o JEITO dela na luta, e não o `quando` do uso de fora: o Casaco Vazio (reação lá fora, declarado aqui) aparecia "(armada)" desde a rodada 0, sem ordem
             # nenhuma, e o Some no Mato "(armada)" fora do ermo, com a tabela das ORDENS DE AGORA dizendo "só vale no ermo". Armada é a que dispara sozinha, ou a declarada que está de fato armada (_armada)
             m = m or (None if j == 'reage' else _nao_agora(S, f, k))
-            out.append(_nm(k) + (' (desarmada)' if cala else ' (armada)' if j == 'arma' and _armada(f, b) or j == 'reage' and not m else ' (mandada: sai no turno dele)' if isinstance(p, dict) and p.get('acao') == 'unica' and p.get('unica') == k else ' (não agora)' if m else f" (`fazer {u['pal'][0]}`)" if u['pal'] else ' (armada)'))
+            out.append(_nm(k) + v + (' (desarmada)' if cala else ' (armada)' if j == 'arma' and _armada(f, b) or j == 'reage' and not m else ' (mandada: sai no turno dele)' if isinstance(p, dict) and p.get('acao') == 'unica' and p.get('unica') == k else ' (não agora)' if m else f" (`fazer {u['pal'][0]}`)" if u['pal'] else ' (armada)'))
     us = [u for u in f.get('uni') or () if u['ate'] >= f['turnos_n'] and any(a in DIZ for a in u['c'])]; est = '; '.join(f"{_nm(u['k'].split(':')[0]) if U.hab(u['k'].split(':')[0]) else 'o remate'}: " + ', '.join(f'{DIZ[a]}{_mais(a, b)}' for a, b in u['c'].items() if a in DIZ) for u in us)
     return (' · única: ' + ', '.join(out) if out else '') + (f' · [{est}]' if est else '')
 

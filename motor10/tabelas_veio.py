@@ -11,8 +11,8 @@ VE2 confere): chave nova no catálogo sem lugar nesta tabela faz a prova falhar,
 VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem veio é o COMUM ('comum'): a regra de sempre, a de todo o resto do mundo
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
-DIZ = {'fundo': 'vale um degrau acima (na Plena, passa dela) e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
-NASCE = {'fundo': 'mais forte (já nasce com os números do degrau de cima), pelo dobro do preço; na luta, o deixa exposto até o fim da rodada; fora dela, 1 de cansaço', 'largo': 'um uso a mais; a vez a mais custa o dobro e 1 de cansaço',
+DIZ = {'fundo': 'vale um degrau acima (na Plena, passa dela) e custa o dobro', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
+NASCE = {'fundo': 'mais forte (já nasce com os números do degrau de cima), pelo dobro do preço; na luta, o deixa exposto até o fim da rodada (o Convite: −6 na Defesa); fora dela, 1 de cansaço', 'largo': 'um uso a mais; a vez a mais custa o dobro e 1 de cansaço',
          'leve': 'metade do preço e sem gastar ação, com três quartos da força', 'comum': 'a regra de sempre'}      # os mesmos, ditos a quem ainda vai nascer (a sexta pergunta da criação)
 PORQUE = {'cresce': 'o número dela não cresce', 'teto': 'mais do que isso passaria do teto da casa', 'conta': 'ela não se conta por vezes', 'segunda': 'a segunda vez nunca viria', 'mato': 'o mato não dá em dobro no mesmo dia',
           'preco': 'o preço dela não se parte', 'perder': 'ela não teria o que perder em troca', 'graca': 'pela metade do preço e sem ação, sairia de graça', 'sozinha': 'ali ela vale sem se pagar', 'nada': 'ali ela não se usa'}      # por que um veio não serve a uma habilidade
@@ -32,6 +32,9 @@ EXPOE = 1                   # as rodadas do exposto de quem usou a FUNDA: 1 é o
 GUARDA_DOBRA = {'convite'}
 GUARDA_DOBRA_DIZ = 'sem ficar exposto por cima: a guarda aberta em dobro já é o preço'
                             # (medido: até o fim da rodada seguinte custava 5 pontos, até o turno seguinte dele 3 ou 4, o resto da rodada 1 ou 2, e a FUNDA empata com a de todo mundo)
+EXPOSTO_CURTO = 'depois exposto'      # o mesmo, na linha das ORDENS DE AGORA (a tela do celular corta o preço em CABE_PRECO letras: o leitura._linha)
+CABE_PRECO = 64
+CABE_VEIO, CABE_FAZ = 40, 24          # e o que a ordem faz: os números do veio têm lugar para pelo menos estas letras, e o texto dela, para estas
 CANSA_FUNDO = 1             # fora da luta, a FUNDA cansa isto a mais
 USO_LARGO = 1               # o LARGO: tantos usos a mais na janela
 PRECO_LARGO = 2             # e a vez a mais custa em dobro
@@ -115,7 +118,7 @@ SEM_PAGAR = {'marca_ser', 'golpe_ruina', 'mortos_falam'}
 JUNTO = {'ferro_enterrado': 'pecas'}                         # a que faz todos os usos da noite de uma vez: o uso a mais do LARGO é uma peça a mais na mesma cova
 # o LEVE destas não gasta a única unidade de matéria do preço (a folha é a do caminho, o retalho é o da própria pele). Nas outras a unidade fica: ou é a coisa de que a obra se faz, ou é o frasco que se quebra
 SOBRA = {'emplastro_mascado', 'avesso'}
-# o preço destas é a GUARDA ABERTA, escrita como castigo na Defesa: o LEVE a abre pela metade
+# o preço destas é a GUARDA ABERTA, escrita como castigo na Defesa: o LEVE a abre pela metade, e a vez a mais do LARGO, em dobro
 GUARDA_ABERTA = {'convite', 'palavra_na_boca'}
 # na Recebida destas, três quartos do efeito são o efeito inteiro (não há fração a perder): o LEVE perde isto
 LEVE_PERDE = {'ultima_martelada': ('soma_parte', -1), 'palavra_na_boca': ('conjuracao', -1)}
@@ -156,7 +159,7 @@ FRASE = {
     'atordoa': '{+} na barra da cabeça', 'derruba': '{+} na barra das pernas', 'folego': '{n} de fôlego de volta', 'folego_por_golpe': '{n} de fôlego de volta a cada golpe que acerta', 'folego_tira': 'o alvo perde {n} de fôlego',
     'folego_tira_por_turno': 'o alvo perde {n} de fôlego por turno', 'mana': '{n} de Mana de volta', 'mana_tira': 'o alvo perde {n} de Mana', 'mana_menos': '{n} de Mana a menos no custo', 'mana_a_mais': 'quem lança dali gasta {n} de Mana a mais',
     'mana_em_pv': 'a Mana que falta se paga em PV, a {p}%', 'devolve_mana': '{p}% da Mana gasta volta', 'grau_mais': 'o feitiço sai {n} grau{s} acima', 'grau_max': 'feitiço até o grau {n}',
-    'turnos': 'por {n} turno{s}', 'casas': 'a até {n} casa{s}', 'linha': '{n} casas em linha, contando a do alvo', 'anda': 'anda até {n} casa{s} junto', 'recua': 'ele sai {n} casa{s}', 'afasta': 'empurra {n} casa{s}', 'puxa': 'puxa {n} casa{s}',
+    'turnos': 'por {n} turno{s}', 'casas': 'a até {n} casa{s}', 'linha': '{n} casa{s} em linha, contando a do alvo', 'anda': 'anda até {n} casa{s} junto', 'recua': 'ele sai {n} casa{s}', 'afasta': 'empurra {n} casa{s}', 'puxa': 'puxa {n} casa{s}',
     'acoes_mais': '{n} {a} a mais no turno', 'tira_acao': 'o alvo perde {n} {a}', 'exposto': 'o alvo fica exposto por {n} rodada{s}', 'alvos': '{n} alvo{s}', 'leva_aliado': 'leva {n} aliado{s} colado{s}', 'grupo': 'passa com {n}', 'surpreso': 'acordado no susto, é pego de surpresa', 'pessoas': '{n} pessoa{s}', 'vale_para': 'vale para {t}', 'conta': 'a vez que conta: {t}', 'vale_por_homens': 'conta por {n} na linha', 'sozinho_vale': 'de pé sozinho, conta por {n}', 'pv_abaixo': 'só em quem tem {p}% do PV ou menos',
     'pv_abaixo_eu': 'só com {p}% do PV dele ou menos', 'corte_pv': 'o eco vale o golpe menos {p}% do PV dele', 'filete_mais': 'o filete corre {n} rodada{s} a mais', 'filete_menos': 'o filete corre {n} rodada{s} a menos', 'fecha_filete': 'fecha {n} filete{s}',
     'sangra_se_ataca': 'um filete de {p}% cada vez que o alvo golpeia', 'veneno_recua': 'o veneno corre {n} rodada{s} a menos', 'veneno_vezes': 'o veneno da lâmina tira {n} vezes', 'tira_estados': 'tira {n} estado{s}', 'passa_estados': 'passa {n} estado{s} ao alvo',
@@ -195,6 +198,7 @@ FRASE_FIM = {'turnos': 'até o fim da luta', 'casas': 'a qualquer distância', '
 FRASE_ZERO = {'escuro_pena': 'o escuro não lhe pesa', 'pena_da_ferida': 'a ferida não pesa na luta', 'lances_vezes': 'nenhum lance de perigo', 'reconhecem_em_10': 'ninguém reconhece a peça', 'queda_dano': 'a queda não o fere'}
 # a mesma chave, dita de outro jeito nestas habilidades
 FRASE_NELA = {
+    ('ultima_martelada', 'durabilidade_alvo'): 'a peça atingida perde {n} de durabilidade', ('porta_abaixo', 'durabilidade_alvo'): 'o escudo do alvo (ou a arma, se não há escudo) perde {n} de durabilidade',
     ('mal_em_mim', 'divide'): 'fica com {p}% do mal', ('presa_jurada', 'acerto_fora'): '{+} no acerto contra quem não é a presa', ('gota_forte', 'ate'): 'até a categoria {t}', ('gota_forte', 'doses_que_saem'): 'sai {n}',
     ('oficina_tres', 'durabilidade'): '{n} de durabilidade volta à peça', ('minha_conta', 'corte_pv'): 'no golpe que tira {p}% do PV do outro ou mais', ('nome_fica', 'dias'): 'a cada {n} dia{s}', ('nome_fica', 'durabilidade'): '{n} de durabilidade volta', ('duas_na_corda', 'golpes'): '{n} flechas',
     ('vento_na_cara', 'viu'): 'ele vê o bicho primeiro', ('ultima_martelada', 'soma_parte'): 'a parte refeita sai com {+}', ('ultima_martelada', 'ate'): 'até o {t}',

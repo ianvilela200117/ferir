@@ -13,7 +13,7 @@ O módulo: `veio.py`. Os números: `tabelas_veio.py`. A medida: `dados/medida_ve
 | Veio | O que dá | O que custa |
 | --- | --- | --- |
 | **FUNDO** | os números do degrau de cima (a Recebida vale a Firmada, a Firmada vale a Plena); **na luta, ainda um quarto a mais por cima deles**. Na Plena, que não tem degrau acima: um quarto a mais fora da luta, metade a mais nela | o preço em **dobro**: o fôlego, a Mana, o PV, o cansaço, o sono, a matéria, a prata, a durabilidade, a dívida. A que não tem preço em pontos paga 2 de fôlego na luta; o Convite, cujo preço é a guarda aberta, abre-a em dobro (−6 na Defesa), sem fôlego e sem ficar exposto por cima. **Na luta, quem a usou fica exposto** (+50% no dano que leva) quando o turno dele acaba, até o fim da rodada. Fora dela, 1 de cansaço (a que já cansava cansa o dobro) |
-| **LARGO** | **um uso a mais** na janela dela (a luta, o dia, a noite, a semana, a estação, a saída, a viagem), com os números do degrau dele | a vez a mais custa o **dobro** e 1 de cansaço |
+| **LARGO** | **um uso a mais** na janela dela (a luta, o dia, a noite, a semana, a estação, a saída, a viagem), com os números do degrau dele | a vez a mais custa o **dobro** e 1 de cansaço (o Convite e a Palavra na Boca, cujo preço é a guarda aberta: abrem-na em dobro) |
 | **LEVE** | **metade do preço** (o quebrado a favor dele: 1 vira nada) e **sem gastar ação** | os números do degrau de baixo; na Recebida, que não tem degrau abaixo, três quartos |
 | **como todo mundo** | a regra de sempre (33.12 a 33.16) | nada |
 
