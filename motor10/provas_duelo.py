@@ -731,7 +731,7 @@ def du17(n):
         W = copy.deepcopy(E0); cena(W, pid, salteadores(1, 5, random.Random(1)), forca=['caido']); xid, x = _pedido(W); R['nem por entregar um preso'] = 'de fama (1 em 5' not in x['opcoes']['b'] and 'a forca (1 em 5' in x['opcoes']['b']; quieto(caixa.responde, W, xid, 'b'); R['e não ganha mesmo'] = W['gente'][pid]['fama'] == 5
     finally: dons.calado = velho
     # a ordem como o jogador escreve
-    le = duelo._le_ordem; R['a aposta escrita de outro jeito'] = all(le(x.split()) == ({'aposta': '20'}, ['Zé', 'da', 'Mata']) for x in ('Zé da Mata aposta=20', 'Zé da Mata aposta 20', 'Zé da Mata Aposta = 20', 'Zé da Mata 20 de prata', 'Zé da Mata aposta=20 de prata')) and le(['Zé', 'aposta=Tecnica']) == ({'aposta': 'tecnica'}, ['Zé'])
+    le = duelo._le_ordem; R['a aposta escrita de outro jeito'] = all(le(x.split()) == ({'aposta': '20'}, ['Zé', 'da', 'Mata']) for x in ('Zé da Mata aposta=20', 'Zé da Mata aposta 20', 'Zé da Mata Aposta = 20', 'Zé da Mata 20 de prata', 'Zé da Mata por 20 de prata', 'Zé da Mata aposta=20 de prata')) and le(['Zé', 'aposta=Tecnica']) == ({'aposta': 'tecnica'}, ['Zé'])
     R['ninguém duela consigo'] = all('consigo mesmo' in (recusa(duelo.desafia, copy.deepcopy(E0), pid, x) or '') for x in (pid, eu))
     E = copy.deepcopy(E0); mestre(E, ['pessoa', pid, 'pv', 'soma', -int(E['gente'][pid]['pv'] * 0.5)]); y = quieto(duelo.lista, E, pid); R['ferido, a lista diz que é a ferida'] = 'um duelo pede 75%' in y and 'Ninguém aceita' not in y
     # a aposta que perdeu o sentido: ele já aprendeu a técnica

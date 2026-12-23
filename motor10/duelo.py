@@ -549,6 +549,7 @@ def _le_ordem(a):
         else: pos.append(x)
     while len(pos) > 1 and pos[-1].lower() in ('prata', 'de'): pos.pop()
     if len(pos) > 1 and (pos[-1].isdigit() or pos[-1].lower() in ('tecnica', 'técnica')) and 'aposta' not in op: op['aposta'] = pos.pop().lower()
+    while len(pos) > 1 and pos[-1].lower() == 'por': pos.pop()
     return op, pos
 
 
