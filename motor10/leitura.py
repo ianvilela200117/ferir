@@ -193,10 +193,13 @@ def le(S, X=None):
 
 # ---------- 2. a conta na ordem ----------
 def _ate_ele(Y, g, voltas=1):
-    """toca a cópia até ele ter agido (`voltas` vezes) e ser de novo a vez dele: a conta é de uma volta inteira, o que ele faz e o que os outros fazem antes de ele poder mandar outra coisa. Devolve
-    (quantos inimigos se abriram no turno dele, o PV que os aliados dele tiraram, quantos inimigos os aliados dele acabaram): o que é dos aliados não é da ordem dele"""
+    """toca a cópia até ele ter agido (`voltas` vezes) e ser de novo a vez dele: a conta é de uma volta inteira, o que ele faz e o que os outros fazem antes de ele poder mandar outra coisa. O feitiço longo sai
+    no começo dessa vez, e é desta ordem: entra. Devolve dict(abre: quantos inimigos se abriram no turno dele; outros, foram: o PV que os aliados dele tiraram e quantos inimigos acabaram, que não são da
+    ordem dele; cura, cura_seus: o PV que a ordem devolveu a ele e aos seus; longo: se ela só sai na vez que vem)"""
     L = _lt(); t = g['turnos_n']; fim = t + voltas; abertos = tirou = acabou = 0; eles = [e for e in Y['L'] if e['lado'] != g['lado'] and e['estado'] == 'pe']; fechado = [e for e in eles if not _como_abriu(Y, e)]
+    errou = lambda e: e.get('abriu', -1) >= Y['r']; inteiro = [e for e in eles if not errou(e)]      # (com as NOVAS juntas) quem erra na Guarda Fechada fica aberto até a vez dele voltar
     seus = {o['nome'] for o in Y['L'] if o['lado'] == g['lado'] and o is not g}; vida = lambda: (sum(max(0, e['pv']) for e in eles), sum(e['estado'] != 'pe' for e in eles))
+    refez = lambda: (g.get('curado', 0), sum(o.get('curado', 0) for o in Y['L'] if o['nome'] in seus)); cura = cura_seus = 0
     for _ in range(400):
         if Y['fim'] or g['estado'] != 'pe': break
         if not Y['fila']:
@@ -204,13 +207,16 @@ def _ate_ele(Y, g, voltas=1):
             if Y['fim'] or not Y['fila']: break
         quem = Y['fila'][0]
         if g['turnos_n'] >= fim and quem == g['nome']: break
-        era = g['turnos_n']; antes = vida() if quem in seus else None; L.passo(Y)
+        era = g['turnos_n']; antes = vida() if quem in seus else None; tinha = refez() if quem == g['nome'] and era == t else None; L.passo(Y)
         if antes: p, n = vida(); tirou += antes[0] - p; acabou += n - antes[1]
+        if tinha: tem = refez(); cura, cura_seus = tem[0] - tinha[0], tem[1] - tinha[1]
         if era == t and g['turnos_n'] > t: abertos = sum(1 for e in fechado if e['estado'] == 'pe' and _como_abriu(Y, e))
-    return abertos, tirou, acabou
+    longo = bool(g.get('canaliza')) and g['estado'] == 'pe' and not Y['fim']
+    if longo: inteiros = [e for e in fechado if not _como_abriu(Y, e)]; _mg().comeco(Y, g); abertos += sum(1 for e in inteiros if e['estado'] == 'pe' and _como_abriu(Y, e))
+    return dict(abre=max(abertos, sum(1 for e in inteiro if e['estado'] == 'pe' and errou(e))), outros=tirou, foram=acabou, cura=cura, cura_seus=cura_seus, longo=longo)
 
 
-CONTA = ('n', 'tira', 'outros', 'leva', 'seus', 'cai', 'sai', 'acaba', 'abre')      # as somas dos ensaios: o que ele tira, o que os aliados tiram, o que ele leva, o que os aliados levam; em quantos ele cai, sai, acaba com um, abre um
+CONTA = ('n', 'tira', 'outros', 'leva', 'seus', 'cai', 'sai', 'acaba', 'abre', 'cura', 'cura_seus', 'longo')      # as somas dos ensaios: o que ele tira, o que os aliados tiram, o que ele perde, o que os aliados perdem (já com o que se curou); em quantos ele cai, sai, acaba com um, abre um; o que a ordem devolve, a ele e aos seus; em quantos ela só sai na vez que vem
 
 
 def _ensaia(b, nome, de, ate, voltas, c):
@@ -218,9 +224,10 @@ def _ensaia(b, nome, de, ate, voltas, c):
     L = _lt()
     for i in range(de, ate):
         Y = pickle.loads(b); L.semente(TL.SEMENTE + i); g = L.por_nome(Y, nome); eles = [(e, max(0, e['pv'])) for e in Y['L'] if e['lado'] != g['lado'] and e['estado'] == 'pe']; seus = [(o, max(0, o['pv'])) for o in Y['L'] if o['lado'] == g['lado'] and o is not g and o['estado'] == 'pe']; pv = g['pv']
-        ab, deles, foram = _ate_ele(Y, g, voltas)
+        r = _ate_ele(Y, g, voltas); deles = r['outros']
         c['n'] += 1; c['tira'] += max(0, sum(p - max(0, e['pv']) for e, p in eles) - deles); c['outros'] += deles; c['leva'] += pv - max(0, g['pv']); c['seus'] += sum(p - max(0, o['pv']) for o, p in seus)
-        c['cai'] += g['estado'] in ('caido', 'morto'); c['sai'] += g['estado'] == 'saiu'; c['acaba'] += sum(e['estado'] != 'pe' for e, _ in eles) > foram; c['abre'] += bool(ab)
+        c['cai'] += g['estado'] in ('caido', 'morto'); c['sai'] += g['estado'] == 'saiu'; c['acaba'] += sum(e['estado'] != 'pe' for e, _ in eles) > r['foram']; c['abre'] += bool(r['abre'])
+        for k in ('cura', 'cura_seus', 'longo'): c[k] += r[k]
 
 
 def _nota(c, f, S):
@@ -260,12 +267,13 @@ def _voce(S, f): return 'você' if f.get('jogador') or len(_meus(S)) == 1 else f
 
 
 def diz_conta(o, com_outros=False, quem='você'):
-    """a conta de uma ordem, na tela: "tira uns 30, leva uns 20; acaba com um: 4 em 10"; '' sem conta. A ordem que não é de ferir (`so_leva`: recuar, tomar fôlego) não conta o que não tira; com aliado de
-    pé, diz também o que eles levam"""
+    """a conta de uma ordem, na tela: "tira uns 30, leva uns 20; acaba com um: 4 em 10"; '' sem conta. A que devolve vida o diz primeiro, e aí o que ele leva é o que os golpes tiram, sem descontar; a que não
+    é de ferir (`so_leva`: recuar, tomar fôlego) não conta o que não tira; a que só sai na vez que vem (o feitiço longo), diz; com aliado de pé, diz também o que eles levam"""
     c = o.get('conta')
     if not c: return ''
-    n = c['n']; tira, leva, seus = c['tira'] / n, c['leva'] / n, c['seus'] / n; dez = lambda k: round(10 * c[k] / n); out = []
-    if not (o.get('so_leva') and tira < TL.ARREDONDA / 2): out.append(f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada')
+    n = c['n']; devolve = (c['cura'] + c['cura_seus']) / n; cura = devolve >= TL.ARREDONDA / 2; tira, leva, seus = c['tira'] / n, (c['leva'] + cura * c['cura']) / n, (c['seus'] + cura * c['cura_seus']) / n; dez = lambda k: round(10 * c[k] / n); out = []
+    if cura: out.append(f'devolve {_uns(devolve)}')
+    if not ((o.get('so_leva') or cura) and tira < TL.ARREDONDA / 2): out.append((f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada') + (' (sai na próxima vez)' if c['longo'] > n / 2 else ''))
     out.append(f'recupera {_uns(-leva)}' if leva <= -TL.ARREDONDA / 2 else f'leva {_uns(leva)}' if leva >= 0.5 else 'não leva nada')
     if com_outros and seus >= TL.ARREDONDA / 2: out.append(f'os seus levam {_uns(seus)}')
     return '; '.join([', '.join(out)] + [f'{diz}: {dez(k)} em 10' for k, diz in (('acaba', 'acaba com um'), ('abre', 'deixa um aberto'), ('cai', f'{quem} cai')) if dez(k) >= TL.EM_DEZ[k]])
@@ -548,10 +556,11 @@ def no_aperto(f, ops):
 
 def arruma(S, f, ops):
     """(as saídas, as outras), cada lista já na ordem da tela. As três que mais rendem primeiro, e que pesem diferente entre si; depois as outras, da melhor para a pior; recuar e fugir no fim. No aperto, as saídas
-    vêm antes de tudo, a mais segura primeiro: fugir, recuar, o aliado que cobre, render-se, e o que devolve vida (que não se conhece pelo nome: é a ordem que o ensaio mostrou que poupa o PV dele)"""
+    vêm antes de tudo, a mais segura primeiro: fugir, recuar, o aliado que cobre, render-se, e o que devolve vida ou a poupa (que não se conhece pelo nome: é a ordem que o ensaio mostrou que a devolve, ou que faz
+    ele levar menos sem ferir)"""
     ap = no_aperto(f, ops); vivas = [o for o in ops if o['pode'] and o['ordem'] and (ap or not o.get('so_aperto'))]; n = max((o['conta']['n'] for o in vivas if o.get('conta')), default=0); nota = lambda o: ((o.get('conta') or {}).get('n', 0) < n, -o.get('nota', -9)); base = next((o['conta'] for o in vivas if o['k'] == 'atacar' and o.get('conta')), None); saidas = []
     if ap:
-        salva = lambda c: base and c and (base['leva'] - c['leva']) / c['n'] >= TL.SALVA * f['pvmax'] and c['tira'] < base['tira'] / 2; cai = base['cai'] / base['n'] if base else 0.5
+        poupa = lambda c, k, x: (base[k] / base['n'] - c[k] / c['n']) * x >= TL.SALVA * f['pvmax']; salva = lambda c: base and c and (poupa(c, 'cura', -1) or poupa(c, 'leva', 1) and c['tira'] / c['n'] < base['tira'] / base['n'] / 2); cai = base['cai'] / base['n'] if base else 0.5
         saidas = sorted((o for o in vivas if o.get('saida') or salva(o.get('conta'))), key=lambda o: -_vive(o, cai))
     resto = sorted((o for o in vivas if not any(o is x for x in saidas) and not o.get('saida')), key=nota); fim = [o for o in vivas if o.get('saida') and not saidas]; tres = []
     for o in resto:
@@ -611,7 +620,7 @@ def linhas(S, ja=()):
     """(o luta.situacao chama) o que o quadro ganha embaixo do PAROU PORQUE. A leitura nunca para a luta: se alguma coisa nela der erro, sai a tabela seca de sempre (agora.linhas)"""
     if not LIGADA: return _ag().linhas(S)
     try: return _monta(S, ja)
-    except Exception: return _ag().linhas(S)
+    except (Exception, SystemExit): return _ag().linhas(S)
 
 
 def inteira(S, nome=None):
