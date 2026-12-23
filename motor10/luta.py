@@ -1293,7 +1293,7 @@ def _decide(S, f, pagou):
         acao = 'atacar' if colado else 'segurar'            # longe o bastante, segura; encurralado, luta
     if w['distancia'] and f['recarga'] > 0: return ('recarrega',)
     if not f.get('controla') and f['arma']['distancia'] and not f['sem_arma'] and colado and pode_recuar and not f['fugiu'] and not _nao_recua(S, f): return ('anda', tras, True, None)   # o atirador se afasta de quem colou (fase 3: menos quem jurou não recuar)
-    al = alvos(S, f, w); nome = o.get('alvo'); pref = next((x for x in inimigos(S, f) if x['nome'] == nome), None) if nome else None
+    al = alvos(S, f, w); nome = o.get('alvo') or (None if f.get('controla') or acao == 'segurar' else f.get('cacado')); pref = next((x for x in inimigos(S, f) if x['nome'] == nome), None) if nome else None
     if nome and not pref:
         if f.get('controla'): _para(S, f, f"o alvo de {f['nome']} ({nome}) não está mais de pé")
         o['alvo'] = None

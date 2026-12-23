@@ -129,16 +129,19 @@ def rompe(S, f, e):
 
 
 def romper_robo(S, f, inim, pagou):
-    """a gente do mundo rompe quando rende: há quem atire ou lance feitiço logo atrás do homem da frente, ou outro dos seus já segura o da frente. Guarda o fôlego e a técnica declarada, como nas outras Artes"""
+    """a gente do mundo rompe para chegar a quem atira ou lança feitiço atrás do homem da frente, e daí vai nele (`cacado`: luta._decide). Quem rompia e seguia batendo no mesmo homem só pagava o golpe livre: −6
+    pontos na cena da técnica, medidos; indo ao arqueiro, +4. Guarda o fôlego e a técnica declarada, como nas outras Artes"""
     import luta as L, habilidade as HB
     k = 'romper_linha'; w = L.arma_de(S, f); fo = HB._arte_custo(S, f, k, w)[0]
-    if f['fol'] - (0 if pagou else L._peso(S, f)) - fo < H.ARTE_ROBO_FOLEGO or f.get('acesa') == 'roda' or (f.get('decl') and f.get('decl_ok')) or f.get('guarda'): return None
+    if f['fol'] - (0 if pagou else L._peso(S, f)) - fo < H.ARTE_ROBO_FOLEGO or f.get('acesa') == 'roda' or (f.get('decl') and f.get('decl_ok')) or f.get('guarda') or L._ordem_de(S, f) == 'segurar': return None      # (quem recebeu a ordem de segurar não larga a linha)
+    atira = lambda o: L.arma_de(S, o)['distancia'] or bool(o.get('feiticos'))
+    if any(o['nome'] == f.get('cacado') or atira(o) and L.dist(f, o) <= max(1, w['alcance']) for o in inim): return None      # já foi, ou já o alcança daqui
     melhor = None
     for e in romper_alvos(S, f, HB._arte_ao_alcance(S, f, k, w)):
         s = 1 if e['x'] > f['x'] else -1 if e['x'] < f['x'] else L.frente(f)
-        longe = [o for o in inim if o is not e and 0 < (o['x'] - e['x']) * s <= T.PASSO + 2 and (L.arma_de(S, o)['distancia'] or o.get('feiticos'))]
-        junto = any(o is not f and L.dist(o, e) <= 1 for o in L.de_pe(S, f['lado']))
-        if (longe or junto) and (melhor is None or (len(longe), -e['pv'] / e['pvmax']) > melhor[0]): melhor = ((len(longe), -e['pv'] / e['pvmax']), e['nome'])
+        longe = [o for o in inim if o is not e and 0 < (o['x'] - e['x']) * s <= T.PASSO + 2 and atira(o)]
+        if longe and (melhor is None or (len(longe), -e['pv'] / e['pvmax']) > melhor[0]): melhor = ((len(longe), -e['pv'] / e['pvmax']), e['nome'], min(longe, key=lambda o: o['pv'])['nome'])
+    if melhor: f['cacado'] = melhor[2]
     return (melhor[1], None) if melhor else None
 
 
