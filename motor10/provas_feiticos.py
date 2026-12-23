@@ -1124,7 +1124,7 @@ def _o_cheio(k, meus, deles, n, s, **kw):
 
 
 # o feitiço do seu jeito na mesma régua: os pares que mais somam, no lugar do de sempre (no "fundo" da casa inteira e da sanguessuga, e no "demorado" de quem cega, davam de +20 a +27: o comando já não os oferece)
-PROPRIOS = (('sanguessuga', 'barato', 'curto'), ('estilhaço', 'fundo', 'curto'), ('clarão', 'barato', 'sangrento'), ('queda-de-estrela', 'barato', 'curto'), ('velho-do-ermo', 'barato', 'sangrento'))
+PROPRIOS = (('sanguessuga', 'barato', 'curto'), ('estilhaço', 'fundo', 'curto'), ('clarão', 'barato', 'sangrento'), ('queda-de-estrela', 'longe', 'caro'), ('velho-do-ermo', 'ligeiro', 'caro'), ('tremor', 'barato', 'sangrento'))
 @contextlib.contextmanager
 def _no_lugar(k, g, p):
     """as linhas de k trocadas pelas do feitiço do seu jeito, só durante a medida: o mesmo kit, a mesma cena, os mesmos dados"""
@@ -1252,6 +1252,7 @@ def fe17(n):
     with pasta(E):
         r, t, D = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', f'quem={a}', face=ALTO); r2 = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', f'quem={a}', face=ALTO)[0]
         Q['o "uma vez por semana" vale também para o companheiro que lança (a marca dele se perdia no mesmo evento)'] = not r and 'uma vez por semana' in (r2 or '') or print(r, r2)
+    quatro = [b for b, d in T.FEITICOS.items() if d['grau'] == 4 and not d.get('base') and TM.FEITICOS[b]['tipo'] != 'rito']; Q[f'o grau 4 não se faz barato: a 7 de Mana cabem dois na luta, e a queda de estrela passava do teto ({len(quatro)} feitiços)'] = len(quatro) >= 4 and not any(TF.GANHOS['barato']['cabe'](TM.FEITICOS[b], T.FEITICOS[b]['mana']) for b in quatro)
     return _fim('FE17 A CONFERÊNCIA', Q)
 
 

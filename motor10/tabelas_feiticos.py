@@ -147,7 +147,7 @@ GANHOS = {
     'fundo':    dict(diz='fere 20% mais', cabe=lambda t, m: bool(t.get('dado')) and t['tipo'] == 'dano' and t.get('rouba', 0) < 1, muda=dict(vezes=1.2)),      # só o que mira um, e não devolve tudo: a estrela e o tremor já estão no teto da régua, e na sanguessuga os 20% contam duas vezes (+21 a +27 cada um, onde o de sempre dá +8 a +15)
     'demorado': dict(diz='dura 1 turno a mais', cabe=lambda t, m: isinstance(t.get('dur'), int) and 1 <= t['dur'] < 90 and t.get('poe') not in ('cego', 'mudo', 'sono'), muda=dict(dur=1)),      # não no que cega, cala ou adormece (o clarão de 4 turnos deixava a arqueira sem luta: +23)
     'ligeiro':  dict(diz='sai antes do golpe de quem está colado (sem golpe livre)', cabe=lambda t, m: not t.get('sem_livre') and t['tipo'] not in ('rito', 'salto'), muda=dict(sem_livre=True)),
-    'barato':   dict(diz='custa 1 de Mana a menos', cabe=lambda t, m: m >= 2 and t['tipo'] != 'rito', muda=dict(mana=-1)),
+    'barato':   dict(diz='custa 1 de Mana a menos', cabe=lambda t, m: 2 <= m < 8 and t['tipo'] != 'rito', muda=dict(mana=-1)),      # (a conferência) não nos de 8 de Mana, os do grau 4: a 7 cabem dois numa luta, e a queda de estrela ia de +14 a +22 (300 lutas)
     'fogo':     dict(diz='é de fogo: arde no breu, e pega na pele de casca', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='fogo')),
     'raio':     dict(diz='é de raio: fere mais quem está molhado', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='raio')),
     'gelo':     dict(diz='é de gelo: prende quem está molhado', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='gelo')),
