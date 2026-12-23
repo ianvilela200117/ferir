@@ -12,6 +12,7 @@ ET6 O QUE SE LÊ DEPOIS DA ESTRADA: no RETOMAR, a viagem é uma linha, e não du
 ET7 O LUGAR QUE CAIU: a rua conta que a horda tomou a vila, e a mesa de quem chega lá o diz; onde não há cama, dormir é no chão, com a conta do chão.
 ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do corpo de agora, com o dia da conta (dizia "hoje, 72%" três dias depois, e a outra tela 79%).
 ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui, a recusa diz por onde; `atacar lobo 2 sempre` é atacar o lobo 2.
+ET10 A MÁGOA DE QUEM LEMBRA: quem foi mandada calar não conta o fio; a pista o diz antes de se andar até ela, e a recusa diz o porquê e o que desfaz (o presente, que desfaz mesmo).
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -154,6 +155,10 @@ def et8():
     pc = lambda t: re.findall(r'\d+%', t); linha = lambda: next(x for x in caixa.linhas(E) if 'cx9001' in x); antes = linha(); E['gente'][pid]['corpo'] = dict(fome=9, sono=9, cansaco=9); depois = linha(); viva = batida.chance_diz(E, pid, L)
     R['a caixa diz a chance do corpo de agora'] = pc(antes) != pc(depois) and set(pc(viva)) == set(pc(depois)); R['com o dia da conta, e não "hoje"'] = f'no Dia {dia}, ' in depois and 'hoje, ' not in depois
     R['o pedido dos outros fica como foi escrito'] = batida.fresco(E, 'cx9002', antes) == antes
+    E['mundo']['caixa']['cx9001']['prazo'] = dia; R['o pedido que vence hoje segura o turno de quem vive, e não o de quem morreu'] = bool(caixa.recusa_fecha(E)); E['gente'][pid]['estado'] = 'morto'; R['o pedido que vence hoje segura o turno de quem vive, e não o de quem morreu'] &= not caixa.recusa_fecha(E); E['gente'][pid]['estado'] = 'vivo'
+    import missoes
+    from provas_acertos import recusa
+    E['mundo'].setdefault('missoes', {})['m9001'] = dict(estado='falhou', quem=pid, prazo=dia - 1, onde=lid, tipo='entrega', de=de, para=pid, alvo='erva:0', n=1, paga=1); R['a missão que venceu diz o dia'] = f'o prazo venceu no Dia {dia - 1}' in str(recusa(lambda: missoes.entrega(E, pid, 'm9001')))
     return _fim('ET8 O PEDIDO QUE ESPERA', R)
 
 
@@ -176,7 +181,19 @@ def et9():
     return _fim('ET9 PELO NOME, E POR ONDE', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9)
+def et10():
+    import fio, gente, tabelas_lacos
+    from provas_acertos import recusa
+    R = {}; E, pid = mundo(); q = next(k for k, g in sorted(E['gente'].items()) if k != pid and g.get('estado') == 'vivo' and not g.get('jogador') and not gente.opiniao(E, k, pid)[0]); _solta(E, pid, E['gente'][q]['lugar'], prata=50)
+    F = dict(pid=pid, abertas=0, fim=None, camadas=[dict(k='lembra', quem=q, onde=E['gente'][q]['lugar'])], antepassado=dict(diz='a casa dos Prova'), heranca=dict(nome='a Prova', onde=None, quem=None)); E['mundo'].setdefault('oculto', {})[fio.chave(pid)] = F
+    R['quem não tem mágoa, a pista é a de sempre'] = str(fio.pista(E, F)).endswith('e lembra')
+    estado.aplica(E, 'mestre', gente.lembra(E, q, pid, 'mandou-me calar', -1), texto='a prova'); t = str(recusa(lambda: fio.investigar(E, pid)))
+    R['a pista avisa antes da viagem que ela não vai contar'] = 'não conta' in str(fio.pista(E, F)); R['a recusa diz o porquê e o que desfaz'] = 'mandou-me calar' in t and f'gente.py presente {q}' in t and 'dele não deixa' not in t
+    estado.aplica(E, 'laco', gente.lembra(E, q, pid, 'me deu um presente (5 de prata)', next(w for lim, w in tabelas_lacos.PRESENTE if 5 <= lim)), texto='a prova'); R['e o presente desfaz, como ela disse'] = str(fio.pista(E, F)).endswith('e lembra')
+    return _fim('ET10 A MÁGOA DE QUEM LEMBRA', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10)
 
 
 def main(N=60, so=None):

@@ -109,7 +109,7 @@ def mesa(E):
 
 
 def recusa_fecha(E):
-    if not tem(E) or not estado.eu(E): return []
+    if not tem(E) or not estado.eu(E) or E['gente'][estado.eu(E)]['estado'] != 'vivo': return []      # (a equipe, a estrada) o pedido feito a quem morreu não vira pergunta: o prazo o leva
     hoje = E['relogio']['dia']; ligadas = {q.get('caixa') for q in E['turno']['perguntas']}
     return [f"o pedido {xid} da caixa vence {'hoje' if x['prazo'] <= hoje else 'amanhã'} e não está nas perguntas abertas: `caixa.py pergunta {xid}`" for xid, x in abertos(E) if x['prazo'] <= hoje + 1 and xid not in ligadas]
 

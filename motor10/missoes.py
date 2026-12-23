@@ -212,7 +212,7 @@ def toma(E, pid, mid):
 def entrega(E, pid, mid):
     p = E['gente'].get(pid) or sys.exit('não há essa pessoa')
     m = todas(E).get(mid) or sys.exit(f'não há a missão "{mid}"')
-    if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'{p["nome"]} não tem a missão {mid} tomada')
+    if m['estado'] != 'tomada' or m.get('quem') != pid: sys.exit(f'{p["nome"]} não tem a missão {mid} tomada' + (f": o prazo venceu no Dia {m['prazo']}" if m['estado'] == 'falhou' and m.get('quem') == pid else ''))
     ok, pq = confere(E, mid, pid)
     if not ok: sys.exit(f"a missão {mid} ainda não está cumprida: {pq}")
     if m['tipo'] == 'entrega' and not m.get('leva') and p['lugar'] != m['onde']: sys.exit(f"a entrega é {estado.em(E, m['onde'])}")

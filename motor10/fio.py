@@ -186,7 +186,9 @@ def pista(E, F):
     c = F['camadas'][k]; lo, quem = onde_heranca(E, F)
     if c['k'] == 'lembra':
         q = c.get('quem'); g = E['gente'].get(q) or {}
-        if g.get('estado') == 'vivo': return f"{g['nome']} {estado.em(E, g['lugar'])} conheceu gente do seu sangue, e lembra"
+        if g.get('estado') == 'vivo':
+            import gente; v = gente.opiniao(E, q, F.get('pid') or estado.eu(E))[0]      # (a equipe, a estrada) quem anda até lá sabe antes que ela não vai falar
+            return f"{g['nome']} {estado.em(E, g['lugar'])} conheceu gente do seu sangue, e lembra" + ('' if v >= TF.LEMBRA_OPINIAO else f", mas {gente.diz(v)}, e assim não conta: um presente ou um favor desfaz a mágoa")
         return f"quem lembrava do seu sangue morreu {estado.em(E, c.get('onde'))}: o que ele deixou ainda está lá" if c.get('onde') in E['lugares'] else 'quem lembrava do seu sangue morreu'
     if c['k'] == 'investiga': return f"o que restou {estado.de_nome(F['antepassado']['diz'])} está {estado.em(E, c['onde'])}"
     if c['k'] == 'feito': return f"só quem forja uma peça {['Comum', 'Incomum', 'Rara', 'Épica'][c['cat']]} ou melhor lê o que {F['antepassado']['diz']} deixou escrito na obra"
@@ -295,7 +297,8 @@ def investigar(E, pid):
         q = c.get('quem'); g = E['gente'].get(q) or {}
         if g.get('estado') == 'vivo':
             if estado.onde(E, pid) != g['lugar']: sys.exit(f"{g['nome']} está {estado.em(E, g['lugar'])}")
-            if gente.opiniao(E, q, pid)[0] < TF.LEMBRA_OPINIAO: sys.exit(f"{g['nome']} não quer falar com você (a opinião dele não deixa)")
+            v, pq = gente.opiniao(E, q, pid)
+            if v < TF.LEMBRA_OPINIAO: sys.exit(f"{g['nome']} não quer falar com você: {gente.diz(v)}" + (f" ({pq[0]})" if pq else '') + f". Um presente (`gente.py presente {q} PRATA`) ou um favor desfaz a mágoa, e aí ela conta")
             ef, L = abre_ef(E, F); ef += __import__('porta').ouviu(E, pid)      # (a equipe, porta) o pedido do fio na caixa se fecha com a conversa
             ato.passa(E, pid, 1, 'investigar', esforco='leve', texto=f"{p['nome']} ouve {g['nome']} contar do passado", mais=lambda i: ef if i == 0 else [])
             return [f"{g['nome']} conta o que lembra{__import__('porta').de_quem(E, c)}."] + L      # (a equipe, porta) quem ouviu de outro diz de quem
