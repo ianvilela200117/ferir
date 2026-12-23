@@ -390,7 +390,7 @@ def _impede(S, f):
     if S['fila'] and (S.get('foge_r') or {}).get(f['nome']) == S['r']: return f"{f['nome']} já tentou correr nesta rodada: só na próxima"
     q = L._agarrado(S, f)
     if q: return f"{q['nome']} não solta {f['nome']}: não há como correr"
-    if L._nao_anda(S, f): return f"{f['nome']} está preso no lugar: não há como correr"
+    if L._nao_anda(S, f): return f"algo prende {f['nome']} no lugar: não há como correr"
     if S.get('unicas') and __import__('unica_luta')._st(S, f, 'sem_recuo'): return f"{f['nome']} fincou o pé: não corre agora"
     if S['lugar'].get('sem_saida') == f['lado']: return 'não há por onde: atrás não tem saída'
     return None
@@ -528,9 +528,10 @@ def _corta(t, n):
 
 
 def _linha(o, n, com_outros=False, quem='você', cima=None):
-    """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço"""
-    faz = o['faz'] if o.get('chance') is not None else _corta(o['faz'], n) if n else ''; preco = _corta(o['preco'], 64) if n or o.get('chance') is None else ''
-    c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {o['nome']}" if o['nome'] else '') + (f': {x}' if x else '')
+    """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
+    −1, nem o preço, nem o nome que a ordem já diz"""
+    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(o['faz'], n) if n > 0 else ''; preco = _corta(o['preco'], 64) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 
 def cabeca(S, f, ops, curta=False):
@@ -588,11 +589,11 @@ def _agiu(S, f):
 def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
     """a tela com o texto do que a ordem faz em n letras e m linhas de ordem por comandado (`avisa`: com o "não agora" e o "valem sozinhas"). `passa`: os bytes que ainda sobram com tudo encolhido: a linha
     "também" perde as ordens que menos rendem (as saídas, nunca) e diz quantas"""
-    L = _lt(); out = [ler] if ler else []; com_outros = len(L.de_pe(S, 'A')) > 1
+    L = _lt(); out = [ler if n >= 0 else ler.replace(' (se nada mudar)', '')] if ler else []; com_outros = len(L.de_pe(S, 'A')) > 1
     if S['r'] == 0: out.append('(tira e leva: a média até você poder mandar de novo, sem contar o que eles ainda não mostraram)')
     for b in blocos:
         q = min(m, b['max']); s = min(len(b['saidas']), q - (1 if q < 5 else 2)); outras = b['ops'][len(b['saidas']):]; s = min(len(b['saidas']), max(s, q - len(outras)))      # no aperto, as saídas não tomam a tela inteira: sobra lugar para lutar
-        mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n else b['curto']); ag = _agiu(S, b['f'])
+        mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n > 0 else b['curto']); ag = _agiu(S, b['f'])
         if ag: out.append(ag)
         quem = _voce(S, b['f']); cs = [None] + [diz_conta(o, com_outros, quem) for o in mostra]; out += [_linha(o, n, com_outros, quem, c) for o, c in zip(mostra, cs)]
         tambem = [(f"`{o['ordem']}`" + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
@@ -600,7 +601,7 @@ def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
         if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
         if b['nao'] and avisa: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))
         if b['soz'] and avisa: out.append('  valem sozinhas: ' + _corta(' · '.join(b['soz']), TL.SOZINHAS_BYTES))
-    if n and any(not a.get('controla') and a['papel'] != 'guarda' for a in L.de_pe(S, 'A')): out.append('  os outros: `grupo: atacar` · `grupo: segurar` · `grupo: recuar`')
+    if n > 0 and any(not a.get('controla') and a['papel'] != 'guarda' for a in L.de_pe(S, 'A')): out.append('  os outros: `grupo: atacar` · `grupo: segurar` · `grupo: recuar`')
     return out
 
 
