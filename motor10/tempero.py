@@ -33,7 +33,7 @@ def registra(E):
         if not k.startswith('feitiço/') or not isinstance(r, dict) or r.get('base') not in T.FEITICOS: continue
         ch = k[8:]; T.FEITICOS[ch], TM.FEITICOS[ch] = linhas(r['base'], r['ganho'], r['perda'], r['nome'], r.get('autor'))
         import agora, magia
-        if r['base'] in agora.FEITICO_FAZ: agora.FEITICO_FAZ[ch] = agora.FEITICO_FAZ[r['base']] + f" ({TF.GANHOS[r['ganho']]['diz']}; {TF.PERDAS[r['perda']]['diz']})"
+        if r['base'] in agora.FEITICO_FAZ: agora.FEITICO_FAZ[ch] = agora.FEITICO_FAZ[r['base']] + f"; {TF.GANHOS[r['ganho']]['diz']}; {TF.PERDAS[r['perda']]['diz']}"
         for nm in ('ORDEM_ROBO', 'DANO_ROBO'):
             L = getattr(magia, nm)
             if r['base'] in L and ch not in L: i = L.index(r['base']); setattr(magia, nm, L[:i] + (ch,) + L[i:])
