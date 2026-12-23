@@ -309,6 +309,7 @@ def _sai_da_classe(E, pid, k, campo='classe', na_linha=False):
         livres = habilidade.vagas_livres(p)      # (a etapa 310) as vagas do nível, como o gravador
         for h, r in sorted(_h_da(p, k).items(), key=lambda x: -x[1].get('grau', 0)):
             ef.append(['pessoa', pid, 'habilidade', 'esquece', h])
+            if h in __import__('evolui').gastas(p): L.append(f"{H.HABILIDADES[h]['nome']} se perde (a dele já virou trança)"); continue      # (a equipe, evolui)
             if livres > 0 and not H.apelao(h):
                 g = min(r.get('grau', 0), 3); livres -= 1
                 ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=h, origem='licao', grau=g)]); L.append(f"{H.HABILIDADES[h]['nome']} fica, como habilidade comum ({H.GRAUS[g]})")

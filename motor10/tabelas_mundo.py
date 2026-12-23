@@ -141,6 +141,7 @@ MODULOS.append('catalogo')  # (a equipe, catálogo) a promessa empenhada que ven
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
+MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------

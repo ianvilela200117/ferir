@@ -43,6 +43,7 @@ FRENTES += ('novas',)            # (a equipe, novas) quem no mundo sabe e ensina
 
 
 def _vivos(E): return [k for k, p in E['gente'].items() if isinstance(p, dict) and p.get('estado', 'vivo') == 'vivo' and not p.get('jogador')]
+FRENTES += ('evolui',)           # (a equipe, evolui) a técnica que é só dele: só o marco
 def _prata(E): import mercado; return mercado.prata_do_mundo(E)      # toda a prata: as bolsas, os caixas, a carga de quem anda e o chão
 FRENTES += ('ceu',)              # (a equipe, céu) o céu do dia e a magia de improviso: só o marco
 

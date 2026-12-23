@@ -1440,6 +1440,7 @@ def estalo(E, S, f, pid):
     fam = _familia(S, f['arma']); hb = p.get('habilidades') or {}
     novas = [k for k in H.ESTALO_LISTA.get(fam, H.TN.MAOS_NUAS if fam == 'punho' else ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
     if not novas or vagas_livres(p) < 1: return [], '', ''
+    if not (novas := [k for k in novas if k not in __import__('evolui').gastas(p)]): return [], '', ''      # (a equipe, evolui) a que virou trança não se acende de novo
     ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(hb['olho_luta'])) if 'olho_luta' in hb else 0)
     r = teste.rola_cem(E, f"o estalo ({p['nome']}, na luta com {f['arma']['nome']})", ch, quem=pid, oculto=True)
     if not r['passou']: return [], '', ''
@@ -1481,6 +1482,7 @@ def _origem_nova(p, k, origem, vaga=True):
     """a habilidade que vem por esta origem: nasce (se há vaga), ou, se a pessoa já a tem por origem MENOR, o teto sobe e as marcas ficam (6.5). Devolve (o efeito, a frase);
     recusa (sys.exit) se ela já a tem por origem igual ou maior, ou se não há vaga"""
     reg = (p.get('habilidades') or {}).get(k); nova = origem.split(':')[0]
+    if p.get('trancas'): __import__('evolui').barra(p, k)   # (a equipe, evolui) a técnica que virou trança não se aprende de novo
     ef = ['pessoa', None, 'habilidade', 'aprende', dict(chave=k, origem=origem)]
     if reg is not None:
         velha = str((reg or {}).get('origem') or '').split(':')[0] if isinstance(reg, dict) else ''
@@ -1607,6 +1609,7 @@ def mestres(E):
         serve = lambda k: bool(H.HABILIDADES[k]['armas'] and fam & set(H.HABILIDADES[k]['armas']))
         ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0), key=lambda k: (not serve(k), k))
         if ks: quem.append((not serve(ks[0]), o, q, ks))
+    if p.get('trancas'): quem = [(a, o, q, [k for k in ks if k not in __import__('evolui').gastas(p)]) for a, o, q, ks in quem]; quem = [x for x in quem if x[3]]      # (a equipe, evolui)
     if not quem: return []
     quem.sort(key=lambda x: (x[0], x[1])); n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []
     for _, o, q, ks in quem[:n]:
@@ -1662,6 +1665,7 @@ def legado_luta(E, S, f, pid):
         if not lg or it.get('dono') != pid or not it.get('uso') or iid not in usadas or it.get('tipo') == 'escrito': continue
         k = lg.get('tecnica')
         if k not in H.HABILIDADES: continue
+        if k in __import__('evolui').gastas(p): continue        # (a equipe, evolui) a que virou trança não volta pela peça
         n_ = int(m.get(iid, 0)) + 1; novo[iid] = n_
         reg = (p.get('habilidades') or {}).get(k)
         ja = isinstance(reg, dict) and H.ORIGEM_TETO.get(str(reg.get('origem') or '').split(':')[0], 0) >= H.ORIGEM_TETO['legado']      # já a tem por origem igual ou maior: o legado não sobe o teto (e o gravador recusaria a luta)
@@ -2017,6 +2021,11 @@ def ver(k=None):
     if h.get('medido'): L_.append('  medido (o contrato): ' + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',') for i, x in enumerate(h['medido'])) + (' (a HB1 remede pelas regras de P2 e P3)' if h['mede'] == 'remede' else ''))
     if h.get('licao'): L_.append(f"  a lição: {h['licao']}")
     return '\n'.join(L_)
+
+
+# ---------- OS GANCHOS DO EVOLUI (a equipe, evolui): a técnica que é só dele (evolui.py). Quem não tem jeito passa direto pela função de sempre: nem dado, nem conta a mais ----------
+for _q, _fs in ((0, ('n',)), (1, ('comeco', 'golpe_antes', 'defesa_mais', 'acertou', 'faz', 'ata', 'ordem', '_arte_custo', 'arte_faz', '_arte_lance', '_arte_efeitos', 'linha', 'arte_pode')), (None, ('_linha_hab', 'sobe', 'ver', '_ver_arte', 'volta'))):
+    for _f in _fs: globals()[_f] = __import__('evolui').gancho(_f, globals()[_f], _q)      # (a equipe, evolui)
 
 
 if __name__ == '__main__':
