@@ -259,14 +259,14 @@ def praca(hab=None):
 
 def ct8(n):
     import fala, gente, ato
-    R = {}; dia = lambda E, d: estado.aplica(E, 'tempo', [['relogio', M.BLOCOS_DIA * d]], texto='dias')
+    R = {}; dia = lambda E, d: estado.aplica(E, 'tempo', [['relogio', M.BLOCOS_DIA * d]], texto='dias'); quais = lambda E: sum('com um preço' in y['texto'] for y in E['turno']['perguntas'])      # a pergunta do preço, e só ela
     for g in range(6):
         nm = H.CURTO[g]; s = H.num('penhor', 'segura', g); mais, menos = H.num('penhor', 'cumprida', g), H.num('penhor', 'quebrada', g)
         for m in (3, -1, 1 - s, -s, 7):
-            E, pid, qs = praca({'penhor': g}); q = qs[0]; hoje = E['relogio']['dia']; pn = CT.penhor_de(E, pid, q, dict(penhor='o conserto do sino', ate=str(hoje + 3))); t = fala.conta_pedido(E, pid, q, 'medio', penhor=pn); a0 = len(E['turno']['perguntas'])
+            E, pid, qs = praca({'penhor': g}); q = qs[0]; hoje = E['relogio']['dia']; pn = CT.penhor_de(E, pid, q, dict(penhor='o conserto do sino', ate=str(hoje + 3))); t = fala.conta_pedido(E, pid, q, 'medio', penhor=pn); a0 = quais(E)
             with margem(m): x, tx = quieto(fala.pede, E, pid, q, 'medio', 'que abra o portão', penhor=pn)
             aberto = q in (E['gente'][pid]['marca'].get('penhor') or {}); quer = 'bem' if m >= 6 else 'preco' if m > -s else 'nao'
-            R[f'{nm} por {m}: {x["faixa"]}'] = x['faixa'] == quer and aberto == (quer == 'preco') and f'menos de {s}' in t and len(E['turno']['perguntas']) == a0 and not estado.valida(E)
+            R[f'{nm} por {m}: {x["faixa"]}'] = x['faixa'] == quer and aberto == (quer == 'preco') and f'menos de {s}' in t and quais(E) == a0 and not estado.valida(E)
         E, pid, qs = praca({'penhor': g}); q = qs[0]; hoje = E['relogio']['dia']; pn = dict(o_que='o conserto do sino', ate=hoje + 3); c = fala.conta(E, pid, q, 'medio', penhor=pn); c0 = fala.conta(E, pid, q, 'medio')
         R[f'{nm}: a conta soma um'] = abs(c['passa'] + c['nao'] + c['ofende'] - 1) < 1e-9 and c['passa'] > c0['passa'] and abs(c['bem'] - c0['bem']) < 1e-9 and abs(c['ofende'] - c0['ofende']) < 1e-9
         fala.conta_pedido(E, pid, q, 'medio', penhor=pn)
@@ -358,7 +358,7 @@ def ct12(n):
         estado.aplica(E, 'mestre', maldicao.poe(E, pid, maldicao.molde('o mal da prova', 1, 'azar', dict(tipo='perdao')), 'lugar', sabe=2), quem=[pid], texto='a prova')
         m = E['gente'][pid]['maldicoes'][0]; ch0 = maldicao.chance(E, pid, m); al = ([pid] + qs)[:min(cabem, len(qs))]; t = quieto(CT.benze, E, pid, al)
         R[f'{nm}: a Firmeza e a coragem'] = all(estado.firmeza(E, q) == f0[q] + b for q in al) and estado.lutador(E, pid).get('coragem', 0) == c0 + b and f'{b:+d}' in t; R[f'{nm}: a maldição anda menos'] = maldicao.chance(E, pid, m) < ch0
-        R[f'{nm}: só quem se benzeu'] = all(estado.firmeza(E, q) == f0[q] for q in qs if q not in al); R[f'{nm}: a mesa'] = any(f'BENZIDos até o amanhecer ({b:+d}): você' in x for x in CT.voce(E))
+        R[f'{nm}: só quem se benzeu'] = all(estado.firmeza(E, q) == f0[q] for q in qs if q not in al); R[f'{nm}: a mesa'] = any('BENZIDOS até o amanhecer do Dia ' in x and f' ({b:+d}): você' in x for x in CT.voce(E))
         if len(qs) > cabem: R[f'{nm}: quantos cabem'] = 'alcança' in (recusa(CT.benze, copia_sem_uso(E, pid, 'benzimento'), pid, qs[:cabem + 1]) or '')
         R[f'{nm}: uma vez por dia'] = 'já saiu hoje' in (recusa(CT.benze, E, pid) or '') and not estado.valida(E); falta = M.BLOCOS_DIA - E['relogio']['bloco']
         estado.aplica(E, 'tempo', [['relogio', falta]], texto='a noite'); R[f'{nm}: ainda na virada da noite'] = E['relogio']['bloco'] == 0 and estado.firmeza(E, pid) == f0[pid] + b; estado.aplica(E, 'tempo', [['relogio', 1]], texto='a manhã'); R[f'{nm}: e acaba com ela'] = estado.firmeza(E, pid) == f0[pid]
@@ -547,7 +547,10 @@ def ct17(n):
     for g in (None,) + tuple(range(6)):
         E, pid = com_arma('martelo', {'tranco': g} if g is not None else None); p = E['gente'][pid]; p.setdefault('maestria', {})['martelo'] = 8; p.setdefault('arvore', []); nm = H.CURTO[g] if g is not None else 'sem'; tto = arvore._teto_talento(p, 'tranco'); teto = min(4, d + 1, 9 if tto is None else tto)
         quer = d if g is None else max(g, min(teto, max(d, g + 1))); tela = arvore.ver_arvore(p, 'peso', lambda k: ''); r = arvore.recusa(p, k); linha = next(l for l in tela.split('\n') if f'[{k},' in l)
-        if g is not None and quer == g: R[f'{nm}: a recusa diz por quê'] = bool(r) and 'já tem o Tranco de Luta no ' + H.GRAUS[g] in r and 'não a leva além' in linha; continue
+        if g is not None and quer == g:                     # no teto do nó: ele se recusa com a razão; onde os acertos já entraram (arvore.marcas_do), soma as marcas dele, e a tela diz quantas
+            if not hasattr(arvore, 'marcas_do'): R[f'{nm}: a recusa diz por quê'] = bool(r) and 'já tem o Tranco de Luta no ' + H.GRAUS[g] in r and 'não a leva além' in linha; continue
+            m0 = p['habilidades']['tranco'].get('marcas', 0); quieto(estado.aplica, E, 'arvore', arvore.efeitos_poe(E, pid, k), quem=[pid], onde=p['lugar'], texto='a prova'); x = E['gente'][pid]['habilidades']['tranco']; topo = 'o mais que você alcança' in linha
+            R[f'{nm}: no teto do nó, as marcas dele somam'] = r is None and x['grau'] == g and (topo or f"ganha {arvore.marcas_do(k, 'tranco')} marcas" in linha and x.get('marcas', 0) > m0); continue
         R[f'{nm}: a tela diz antes'] = (f'nasce {H.GRAUS[d]}' in linha) if g is None else f'sobe do {H.GRAUS[g]} ao {H.GRAUS[quer]}' in linha
         quieto(estado.aplica, E, 'arvore', arvore.efeitos_poe(E, pid, k), quem=[pid], onde=p['lugar'], texto='a prova'); q = E['gente'][pid]; R[f'{nm}: e faz ({r})'] = r is None and q['habilidades']['tranco']['grau'] == quer and not [x for x in estado.valida(E) if pid in x and 'tranco' in x]
     return _fim('CT17 A ÁRVORE', R)

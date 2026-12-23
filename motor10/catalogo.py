@@ -775,8 +775,8 @@ def benze(E, pid, quem=()):
     p = E['gente'][pid]; dia = E['relogio']['dia']; ate = dia * M.BLOCOS_DIA; mal = max([m.get('cat', 0) + 1 for q in ids for m in E['gente'][q].get('maldicoes') or [] if isinstance(m, dict)] + [0])
     ef = [['pessoa', q, 'marca.benzimento', 'poe', dict(ate=ate, n=max(n, benzido(E, E['gente'][q])))] for q in ids if E['gente'][q]['estado'] == 'vivo'] + [['pessoa', pid, 'hab.benzimento', 'usada', dia]]
     ef += HB.marca_uso(E, pid, 'benzimento', None, True, 'benzeu os seus antes do pior', dureza=max(1, min(5, max(mal, _perigo(E, lid)))), diante=next((E['gente'][q]['nome'] for q in com), None))
-    estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{_benze_diz(E, pid, ids)} ({_pt(n)} até o amanhecer)")
-    return '\n'.join([f"{_benze_diz(E, pid, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer." + (f' PAROU: {pq}' if pq else '')] + HB.sobe(E, pid))
+    estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{_benze_diz(E, pid, ids)} ({_pt(n)} até o amanhecer do Dia {dia + 1})")
+    return '\n'.join([f"{_benze_diz(E, pid, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer do Dia {dia + 1}." + (f' PAROU: {pq}' if pq else '')] + HB.sobe(E, pid))
 
 
 # ---------- o Risco do Talho (oficio.forjar e oficio.pede: `molde=CHAVE`) ----------
@@ -922,7 +922,7 @@ def voce(E):
     for q, x in _marca(p, 'penhor').items():
         a, b = _palavra(p, q, E); L.append(f"PENHOR: {x['o_que']}, a {E['gente'][q]['nome']}, até o Dia {x['ate']} (cumprir {_pt(a)}; quebrar {_pt(b)}): `habilidade.py cumpre {q} \"o que se fez\"`")
     lid = estado.onde(E, pid); bz = [(q, benzido(E, x)) for q, x in E['gente'].items() if (x.get('marca') or {}).get('benzimento') and x.get('estado') == 'vivo' and estado.onde(E, q) == lid]; bz = [(q, n) for q, n in bz if n]
-    if bz: L.append(f"BENZIDOS até o amanhecer ({_pt(max(n for _, n in bz))}): " + _lista(['você' if q == pid else E['gente'][q]['nome'] for q, _ in sorted(bz, key=lambda x: x[0] != pid)]))
+    if bz: L.append(f"BENZIDOS até o amanhecer do Dia {max(_marca(E['gente'][q], 'benzimento')['ate'] for q, _ in bz) // M.BLOCOS_DIA + 1} ({_pt(max(n for _, n in bz))}): " + _lista(['você' if q == pid else E['gente'][q]['nome'] for q, _ in sorted(bz, key=lambda x: x[0] != pid)]))
     if p.get('talhos') and _tem(p, 'risco_talho') and lid == p['lugar']:
         import oficio
         livres = [k for k in p['talhos'] if (lambda u: len(u[0]) < u[1])(_usos_mes(E, p, k))]
