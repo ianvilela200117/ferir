@@ -30,7 +30,7 @@ def _p(E, pid): return E['gente'][pid]
 def minha(E, pid):
     """a viagem que a pessoa comanda (o registro), ou recusa"""
     v = (_p(E, pid).get('marca') or {}).get('viagem')
-    if not isinstance(v, dict): sys.exit(f"{_p(E, pid)['nome']} não está viajando (`viagem.py ir DESTINO`)")
+    if not isinstance(v, dict): sys.exit(f"{_p(E, pid)['nome']} não está viajando ({estado.o_aberto(E, pid, '`viagem.py ir DESTINO`')})")
     if v.get('de') is not None: sys.exit(f"{_p(E, pid)['nome']} vai junto na viagem de {_p(E, v['de'])['nome']}: quem comanda é quem decide")
     return dict(v)
 
@@ -114,8 +114,11 @@ def anda(E, pid):
             return '\n'.join(L + [le(E, pid)])
         _marca(E, pid, v, f"{p['nome']} anda {estado.em(E, v['estrada'])} ({v['feitos']} de {v['longe']} blocos)")
         if v.get('devagar') and not pq and v['feitos'] < v['longe']: return '\n'.join(L + [f"{v['feitos']} de {v['longe']} blocos: nada no caminho. `viagem.py segue` anda mais um."])
-        if pq: return '\n'.join(L + [f"A viagem para: {pq}. `viagem.py segue` continua; `viagem.py acampa N` dorme na estrada; `ato.py comer carga` come da carga."])
+        if pq: return '\n'.join(L + [f"A viagem para: {pq}. `viagem.py segue` continua; `viagem.py acampa N` dorme na estrada{_come_da_carga(_p(E, pid))}."])      # (a equipe, acertos) a comida da carga, só a quem a leva e tem fome
     return chega(E, pid, L)
+
+
+def _come_da_carga(p): return '; `ato.py comer carga` come da carga' if (p.get('carga') or {}).get('comida', 0) >= 1 and p['corpo']['fome'] > 0 else ''
 
 
 def chega(E, pid, L=()):
@@ -389,8 +392,8 @@ def main(a=None):
         if len(pos) != 2 or not pos[1].isdigit(): sys.exit('use: `viagem.py acampa N [manto=ID,ID]`')
         out = acampa(E, pid, int(pos[1]), [x for x in op.get('manto', '').split(',') if x])
     elif c == 'larga':
-        if len(pos) != 2: sys.exit('use: `viagem.py larga "por quê"`')
-        out = larga(E, pid, pos[1])
+        if len(pos) < 2: sys.exit('use: `viagem.py larga "por quê"`')
+        out = larga(E, pid, ' '.join(pos[1:]))              # (a equipe, acertos) idem: a razão inteira
     elif c == 'fugir': out = fugir(E, pid, quebra='quebra' in pos[1:])
     else: out = {'pagar': pagar, 'segue': segue, 'volta': volta}[c](E, pid)
     out = unica_oficio.ato_fecha(E, pid, out); estado.grava(E); print(out)

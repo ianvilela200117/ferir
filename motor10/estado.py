@@ -296,6 +296,13 @@ def descida(E, pid):
     return E['gente'][k]['marca']['masmorra'] if k else None
 
 
+def o_aberto(E, pid, senao):
+    """(a equipe, acertos) o que a pessoa tem aberto fora de casa, com o comando que serve ali (quem estava na estrada ouvia `caca.py sair`, que se recusava); sem nada aberto, `senao`"""
+    if viajante(E, pid): return 'está na viagem: `viagem.py ver`'
+    if quem_desce(E, pid): return 'está na descida: `masmorra.py ver`'
+    return 'está na saída: `caca.py ver`' if (E['gente'][pid].get('marca') or {}).get('caca') else senao
+
+
 def onde(E, pid): return fora(E, pid) or E['gente'][pid]['lugar']          # onde o corpo está agora: no ermo da saída, ou no lugar onde mora
 def em(E, lid): l = E['lugares'][lid]; return l.get('em', 'em ' + l['nome'])
 def de(E, lid):
@@ -386,7 +393,7 @@ def _nota_da_luta(E, efeitos):
 
 def presente(E, pid, o_que='agir aqui'):
     """a condição de todo ato da vila: a pessoa existe, está viva, está NO LUGAR ONDE MORA (sem saída aberta) e não há luta aberta no mundo. Senão, recusa com a frase. Devolve a pessoa."""
-    p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    p = E['gente'].get(pid) or sys.exit(falta_pessoa(pid))
     if p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {morte_diz(E, p)}")
     sem_luta(E)
     f = fora(E, pid)

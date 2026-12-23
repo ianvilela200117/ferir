@@ -246,7 +246,7 @@ def _minha(E, pid, vivo=True, fases=None):
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na descida de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: quem decide é quem comanda (`quem={vai_com(p)}`)")
     d = descida(p)
     if not d and p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}. Não há descida aberta para fechar.")
-    if not d: sys.exit(f"{p['nome']} não tem descida aberta (`masmorra.py descer`)")
+    if not d: sys.exit(f"{p['nome']} não tem descida aberta ({estado.o_aberto(E, pid, '`masmorra.py descer`')})")
     if d.get('masmorra') not in E['lugares'] or d.get('sala') not in E['lugares'] or not isinstance(d.get('caminho'), list):
         sys.exit(f"a descida de {p['nome']} está torta (o estado não a descreve direito: `estado.py valida`). SÓ O MESTRE: `masmorra.py larga \"por quê\"` a fecha sem as contas")
     if vivo and p['estado'] != 'vivo': sys.exit(f"{p['nome']} não age: {estado.morte_diz(E, p)}. A descida fecha com `masmorra.py sair quem={pid}`")
@@ -2081,7 +2081,7 @@ def main(a=None):
     elif pos[0] == 'ordem': R = ordem(E, pid, [c for c in (arg or '').split(',') if c])
     elif pos[0] == 'luz': R = luz(E, pid, arg or 'nada', quem=op.get('por') or op.get('quem_luz'))
     elif pos[0] == 'voltar': R = voltar(E, pid)
-    elif pos[0] == 'larga': R = larga(E, pid, arg or '')
+    elif pos[0] == 'larga': R = larga(E, pid, ' '.join(pos[1:]))      # (a equipe, acertos) idem: a razão inteira
     else: R = sair(E, pid)
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou
     print(_txt(R['texto']))
