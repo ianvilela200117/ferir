@@ -113,7 +113,7 @@ def faz(k, jt=None, seed=1, usos=0, **kw):
         if h and h['g'].get('ponta'):
             HB.arte_faz(S, f, k); alc = max(1, w['alcance']); e['x'] = f['x'] + alc; HB.na_ponta(S, e, e['x'] + 1)
         elif h: HB.arte_faz(S, f, k, None if h['alvo'] in ('si', 'casa', 'colados', 'volta') else 'b', e['x'] if h['alvo'] == 'casa' else None)
-        elif k == 'mira_firme': HB.faz(S, f, ('hab', k, None)); f['mirou'] = f.get('fechou'); luta.golpe(S, f, e, w)
+        elif k == 'mira_firme': HB.faz(S, f, ('hab', k, None)); f['mirou'] = f.get('fechou'); f['mirada'] = f['mira']; luta.golpe(S, f, e, w)
         elif k == 'varrida': f['varrida'] = 'sempre'; luta.golpe(S, f, e, w)
         elif k in H.DECLARADAS: f['decl'] = dict(k=k, alvo='b', sempre=True); luta.golpe(S, f, e, w)
         elif k == 'golpe_voto': f['voto_ordem'] = 'sempre'; luta.golpe(S, f, e, w)
@@ -140,7 +140,7 @@ def ev1():
 
 def _numero(k, j):
     """a frase traz o número da tabela (mudar um sem mudar o outro faria a frase mentir)"""
-    t = EV.frase(k, j); x = V.NUMERO.get((k, j, 'dano')) or V.NUMERO.get((k, j, 'mana')) or V.NUMERO.get((k, j, 'cd'))
+    t = EV.frase(k, j); x = V.NUMERO.get((k, j, 'dano')) or V.NUMERO.get((k, j, 'mana')) or V.NUMERO.get((k, j, 'cd')) or V.NUMERO.get((k, j, 'acerto'))
     if j == 'seguido': return f'devolve {V.SEGUIDO} de fôlego' in t
     if j == 'fechado': return f'+{V.FECHADO} na Defesa' in t
     if j == 'poupado': return f'custa {x[1] if x else V.POUPADO} de Mana a menos' in t
@@ -162,6 +162,8 @@ def _cumpre(k, j):
         for jt in (None, j):
             S, f, e = cena(k, jt, nomes=('c',)); c = luta.por_nome(S, 'c'); c.update(estado='caido', pv=0, x=f['x']); HB.faz(S, f, ('hab', k, 'c')); out.append((c['pv'], HB.defesa_mais(S, f), HB.defesa_mais(S, c)))
         return abs(out[1][0] / out[0][0] - 1.5) < .08 if j == 'fundo' else [out[1][i] - out[0][i] for i in (1, 2)] == [V.FECHADO] * 2
+    if (k, j) == ('mira_firme', 'fundo'):
+        fs = [faz(k, jt)[1] for jt in (None, j)]; return fs[1]['mirada'] - fs[0]['mirada'] == 2 and not any(f['mira'] for f in fs)      # (o tiro gasta a mira, e leva o que ela guardou)
     if (k, j) == ('brado', 'fundo'): return [faz(k, x)[2]['medo_fontes']['brado:a'] for x in (j, None)] == [HB.H.num(k, 'cd', 3) + 2, HB.H.num(k, 'cd', 3)]
     if k == 'golpe_voto':
         fs = [cena(k, x)[1] for x in (None, j)]; c = 'dano' if j == 'cheio' else 'mana'; v0, v1 = (HB.n(f, k, c) for f in fs); return abs(v1 - v0 - .15) < 1e-9 if j == 'cheio' else v1 == max(1, v0 - 1) < v0
@@ -322,8 +324,9 @@ def ev8():
             g = h['g']; t = EV.faz_diz(k, 3); mal = [c for c in g if any(g[c]) and not _acontece(k, h, c)]
             if h['porte'] == 'grande' and set(('queima', 'sangra', 'pernas', 'cabeca', 'puxa', 'afasta')) & set(g) and 'dado' not in g: mal.append('efeito sem dano')
             dela = EV._pai(EV._papeis(a, b)[0])['g'] if h['porte'] == 'grande' else {}
-            cala = [c for c in g if DIZ.get(c, 'x') and not (c == 'prende' and h['porte'] == 'grande') and not (c in dela and dela[c][3] == g[c][3] and c in V.JA_DIZ and re.search(V.JA_DIZ[c], t.split(';')[0])) and g[c][3] not in (0, 1.0) and not re.search(DIZ.get(c, 'um campo que a frase não conhece') if c != 'dano' or h['porte'] == 'pequena' else '', t)]
-            sobra = [c for c, d in DIZ.items() if d and c not in g and c not in ('ponta', 'prende') and re.search(d, re.sub(r'só em quem [^,)]*(, [^,)+]*)* ou [^,)]*', '', t.split(';', 1)[-1] if h['porte'] == 'grande' else t))]
+            cala = [c for c in g if DIZ.get(c, 'x') and not (c in dela and dela[c][3] == g[c][3] and c in V.JA_DIZ and re.search(V.JA_DIZ[c], t.split(';')[0])) and g[c][3] not in (0, 1.0) and not re.search(DIZ.get(c, 'um campo que a frase não conhece') if c != 'dano' or h['porte'] == 'pequena' else '', t)]
+            sobra = [c for c, d in DIZ.items() if d and c not in g and c != 'ponta' and re.search(d, re.sub(r'só em quem [^,)]*(, [^,)+]*)* ou [^,)]*', '', t.split(';', 1)[-1] if h['porte'] == 'grande' else t))]
+            duas = [x for x in ('sangra', 'queima', 'puxa', 'prende', 'só em quem', 'depois recua') if len(re.findall(rf'\b{x}\b', t)) > 1]; R[f'{a}+{b}: a frase não diz a mesma coisa duas vezes' + (f' ({duas})' if duas else '')] = not duas
             S, f, e = cena(k); w = luta.arma_de(S, f); fo, mn = HB._arte_custo(S, f, k, w); pg = (mn == h['mana'] and not fo) if h['porte'] == 'grande' else fo == h['folego'] + (w['folego'] if h['alvo'] != 'si' else 0)
             R[f'{a}+{b}' + (f': não acontece {mal}' if mal else '') + (f': a frase cala {cala}' if cala else '') + (f': a frase promete {sobra}' if sobra else '') + ('' if pg else ': o preço')] = not mal and not cala and not sobra and pg
             z = (0,) * 6; forma, posta = (EV._pai(x) for x in EV._papeis(a, b)); gf, gp = forma['g'], posta['g']; bom = [max(x) for x in zip(gf.get('acerto', z), gp.get('acerto', z))]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
@@ -397,6 +400,7 @@ def ev10():
     with _linhas(tiro_certo=dict(mana=V.MIUDA)): R['a corrida do tiro num gesto barato'] = 'gesto tão curto' in (q('tiro_certo', 'tiro_andando') or '')
     with _linhas(empurrao=dict(g=dict({c: v for c, v in H.ARTES['empurrao']['g'].items() if c != 'afasta'}, prende=(1,) * 6))): R['prender e tirar o turno'] = 'não deixa o outro lutar' in (q('empurrao', 'tranco') or '')
     with _linhas(corte_brasa=dict(armas=('punho',)), passo_fantasma=dict(armas=('punho', 'espada'), escudo=True)): R['o escudo com as mãos nuas'] = 'pede o escudo no braço' in (q('corte_brasa', 'passo_fantasma') or '')
+    R['a que não gasta ação com a que recua'] = 'na hora de bater' in (q('berro_feira', 'passo_fantasma') or '')
     R['e sem nada disso, as duas se trançam'] = q('tiro_certo', 'tiro_andando') is None and q('corte_brasa', 'passo_fantasma') is None
     ruins = [(a, b) for a, b in EV.pares() if (h := EV._junta(a, b))['alvo'] not in ('um', 'si') and any(any(h['g'].get(c) or ()) for c in V.CONTROLE)]; R['derrubar ou tirar o turno de muitos, nunca'] = not ruins and 'de muitos' in q('giro_malho', 'rasteira') and 'de muitos' in q('giro_malho', 'tranco')
     for a, b in EV.pares(): R[f'{a}+{b} e o contrário dão a mesma'] = EV._junta(a, b) == EV._junta(b, a)
@@ -439,8 +443,15 @@ def ev11():
             for quem, o in [('b', f'{nm.lower()} em b'), ('b', f'{EV._liso(nm)} em b'), ('b', f'{nm.lower()} em b sempre'), ('o lobo', f'{nm.lower()} em o lobo'), ('b', f"{EV._liso(nm).replace(' no ', ' em ').replace(' na ', ' em ').replace(' num ', ' em ').replace(' ao ', ' em ')} em b")] + [('o lobo', f'{nm.lower()} no lobo')] + ([('b', f'o {nm.lower()} no b')] if solta else []):
                 S, f, e = cena(k); e['nome'] = quem; r = recusa(L_.ordem, S, f'a: fazer {o}'); mal += [f'{o}: {r}'] if r is not None or S['ordens'].get('a', {}).get('hab') != k or S['ordens']['a'].get('alvo') != quem else []
             R[f'{EV.arruma_nome(nm)}: a ordem se entende inteira' + (f' ({mal})' if mal else '')] = not mal
-    for x, y in (('Passo da Raposa', 'o Passo da Raposa'), ('"Ventania"', 'a Ventania'), ('chama Noite Sem Lua', 'a Noite sem Lua'), ('o nome dela é Mordida do Lobo', 'a Mordida do Lobo'), ('DANÇA MORTAL', 'a Dança Mortal'), ('mão de ferro', 'a Mão de Ferro'), ('SANHA NUM SOPRO', 'a Sanha num Sopro'), ('Canção de aço', 'a Canção de Aço')): n = EV.arruma_nome(x); R[f'{x} vira {n}'] = n == y and EV.nome_ruim(E, n) is None
-    for x, y in (('corte de brasa', 'já há uma técnica'), ('Bola de fogo', 'já é um feitiço'), ('passo em falso', 'ordens da luta'), ('Fúria 3', 'só de letras'), ('X', '3 a 30 letras'), ('Convite ao baile', 'habilidade de classe'), ('o Fecho', 'ordens da luta')): R[f'"{x}" é recusado com o porquê'] = y in (EV.nome_ruim(E, EV.arruma_nome(x)) or '')
+    for x, y in (('Passo da Raposa', 'o Passo da Raposa'), ('"Ventania"', 'a Ventania'), ('chama Noite Sem Lua', 'a Noite sem Lua'), ('o nome dela é Mordida do Lobo', 'a Mordida do Lobo'), ('DANÇA MORTAL', 'a Dança Mortal'), ('mão de ferro', 'a Mão de Ferro'), ('SANHA NUM SOPRO', 'a Sanha num Sopro'), ('Canção de aço', 'a Canção de Aço'),
+                 ('Quero-Quero', 'o Quero-Quero'), ('quero Ventania', 'a Ventania'), ('nome: Raposa', 'a Raposa'), ("golpe d'água", "o Golpe d'Água"), ('Golpe d’Água', "o Golpe d'Água"), ('Corte Um', 'o Corte Um')): n = EV.arruma_nome(x); R[f'{x} vira {n}'] = n == y and EV.nome_ruim(E, n) is None
+    for x, y in (('corte de brasa', 'já há uma técnica'), ('Bola de fogo', 'já é um feitiço'), ('passo em falso', 'ordens da luta'), ('Fúria 3', 'só de letras'), ('X', '3 a 30 letras'), ('Convite ao baile', 'habilidade de classe'), ('o Fecho', 'ordens da luta'),
+                 ('---', '3 a 30 letras'), ('- a -', '3 a 30 letras'), ('Uma', 'falta o nome'), ('', 'falta o nome'), ('quero', 'falta o nome'), ('Corte Fundo Seguido', 'o nome inteiro do Corte Fundo'), ('Arco de Aço, Fechado', 'o nome inteiro do Arco de Aço' if ',' not in EV.arruma_nome('Arco de Aço, Fechado') else 'só de letras')): R[f'"{x}" é recusado com o porquê'] = y in (EV.nome_ruim(E, EV.arruma_nome(x)) or '')
+    R['"Chama Viva" não perde o Chama'] = EV.arruma_nome('Chama Viva') == 'a Chama Viva' and EV.arruma_nome('chama viva') == 'a Chama Viva' and EV.arruma_nome('Chama') == 'a Chama'
+    for nm, outra, jt in (('Corte Seguido', 'corte_fundo', 'seguido'), ('Arco Seguido', 'arco_aco', 'seguido'), ('Corte Fundo Seguido Longo', 'corte_fundo', 'seguido')):      # o nome que leva a palavra de um jeito, com outra técnica desse jeito na mão
+        with tranca('lamina_vento', 'passo_fantasma', EV.arruma_nome(nm)) as (k, h):
+            S, f, e = cena(k); f['hab'][outra] = 3; f['pendor'] = {outra: jt}; f['evolui'] = True; r = recusa(luta.ordem, S, f'a: fazer {nm.lower()} em b'); R[f'com {HB.nome(outra)}, {EV.flex(outra, jt)}, na mão, "fazer {nm.lower()}" é a trança' + (f' ({r})' if r else '')] = r is None and S['ordens']['a'].get('hab') == k and S['ordens']['a'].get('alvo') == 'b'
+            S, f, e = cena(k); f['hab'][outra] = 3; f['pendor'] = {outra: jt}; f['evolui'] = True; r = recusa(luta.ordem, S, f"a: fazer {H.HABILIDADES[outra]['nome'].split(' ', 1)[1].lower()} {EV.flex(outra, jt)} em b"); o = S['ordens'].get('a') or {}; R[f'e o nome inteiro da outra, ao lado da trança {nm}, segue dela'] = r is None and (o.get('hab') == outra or (f.get('decl') or {}).get('k') == outra)
     E['gente'][pid]['habilidades'] = {k: reg(2) for k in ('corte_brasa', 'passo_fantasma')}; E['gente'][pid].setdefault('marca', {})['pares'] = {'corte_brasa+passo_fantasma': 3}; quieto(HB.sobe, E, pid); EV.E = None
     for k in ('corte_brasa', 'passo_fantasma'): quieto(EV.escolhe, E, pid, k, 'a')
     quieto(EV.no_fecho, E); q = perguntas(E, 'tranca')[0]; quieto(turno.livre, E, q['n'], 'Corte de Brasa'); t = recusa(EV.cumpre, E) or ''; R['o nome que não serve não trava: diz o comando que troca'] = 'Nada foi gravado' in t and 'cumpre nome=' in t; R['e o outro nome entra'] = 'a Raposa Velha' in quieto(EV.cumpre, E, 'raposa velha')
@@ -533,6 +544,7 @@ def medida(h, armas):
     """(a cena desta linha, quantas vezes o acaso do duelo ela tem)"""
     c = h.get('cena') or ''
     if h['alvo'] == 'casa': return grupo, 2 ** .5
+    if armas is None and c.startswith('o arco') and 'chega' in c: return (lambda hb, armas, *a, **kw: chega(hb, ('arco',), *a, **kw)), 2 ** .5      # (o Sinal de Amarra prende quem vem: no duelo de espadas, já colados, ele não muda nada, e a medida dava sempre zero)
     if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] or h['porte'] == 'pequena' and h['g'].get('anda') else (duelo, 1)      # (a de mão, que vai a poucas casas, e o tiro que recua, o arqueiro usa em quem chega)
     if h['alvo'] in ('colados', 'volta', 'linha') and 'quatro' in c or h['g'].get('ponta'): return (lambda *a, **k: quatro(*a, longe='longe' in c, **k)), 2 ** .5
     return duelo, 1
@@ -575,6 +587,10 @@ def ev16():
         with tranca(a, b) as (k, h): txt += [EV.faz_diz(k, g) for g in range(6)] + EV.nomes({'gente': {}}, {}, a, b) + [EV.preco_diz(h)]; R['o preço dito é o cobrado, com as ações'] = R.get('o preço dito é o cobrado, com as ações', True) and {0: 'sem gastar ação', 1: '', 2: '2 ações', 'resto': 'o resto do turno'}[h['acoes']] in txt[-1] and ('ações' in txt[-1]) == (h['acoes'] == 2) and ('além do da arma' in txt[-1]) == (h['porte'] == 'pequena' and h['alvo'] != 'si')
     E, pid = mundo(True, 'corte_brasa', 'passo_fantasma'); txt += quieto(HB.sobe, E, pid); q = perguntas(E); txt += [x['texto'] for x in q] + [o for x in q for o in x['opcoes'].values()] + [quieto(EV.escolhe, E, pid, 'corte_brasa', 'a'), quieto(EV.escolhe, E, pid, 'passo_fantasma', 'b')]
     R['sem nada a fazer, a mesa cala'] = EV.voce(E) == []; _ganha(E, pid, dict(corte_brasa=1, passo_fantasma=1), 3); txt += quieto(HB.sobe, E, pid) + [EV.ver(E, pid)]; q = perguntas(E, 'tranca')[0]; txt += [q['texto']]; R[f"a pergunta da trança cabe no celular ({len(q['texto'])} letras)"] = len(q['texto']) <= 620
+    F = copy.deepcopy(E); g = F['gente'][pid]; g['maestria'].update(besta=4); maior = (0, '')
+    for a, b in EV.pares():
+        g['habilidades'] = {k: reg(2, pendor=EV.par(k)[0]) for k in (a, b)}; F['turno']['perguntas'] = []; quieto(EV._pergunta_tranca, F, pid, a, b, 3); x = F['turno']['perguntas'][-1]['texto']; maior = max(maior, (len(x), f'{a}+{b}')); txt.append(x)
+    R[f'e a maior das {len(EV.pares())} também ({maior[0]} letras, {maior[1]})'] = maior[0] <= 760
     quieto(turno.responde, E, f"{q['n']}b"); txt += [quieto(EV.cumpre, E)] + EV.voce(E); R['a mesa: no máximo uma linha'] = len(EV.voce(E)) == 1 and len(EV.voce(E)[0]) < 200
     t = EV.ver(E, pid); R['com a trança em treino, a tela não oferece trançar as duas de novo (o motor recusa)'] = 'evolui.py tranca ' not in t and 'em treino: ' in t and 'uma trança em treino' in (recusa(EV.pede_tranca, E, pid, 'corte_brasa', 'passo_fantasma') or '')
     for _ in range(5): descansa(E, pid); txt.append(quieto(EV.treina, E, pid))
@@ -714,6 +730,23 @@ def ev20():
     E, pid = mundo(True, 'corte_brasa', 'corte_fundo', 'passo_fantasma'); E['gente'][pid]['marca'] = dict(E['gente'][pid].get('marca') or {}, tranca=dict(de=['corte_brasa', 'corte_fundo'], nome='o Golpe da Prova', n=3), pares={'corte_brasa+corte_fundo': 3, 'corte_brasa+passo_fantasma': 3}); t = quieto(EV.ver, E, pid)
     R['em treino, o `ver` não oferece jeito nem trança com as que vão sumir'] = 'O Passo Fantasma (Adepto)' in t and 'O Corte de Brasa (Adepto)' not in t and 'evolui.py tranca' not in t
     x = dict(acerto=4, dano=1.2); R['a conta do teto vê a armadura furada, no tiro e com o Tranco'] = EV._forca(dict(x, quebra=.5), 'pequena', 'tiro') > EV._forca(x, 'pequena', 'tiro') and EV._forca(dict(x, tranco=1, quebra=.5), 'pequena') > EV._forca(dict(x, tranco=1), 'pequena')
+    # quem usa a besta lê, já na pergunta que é para a vida, que a trança soma a metade nela
+    E, pid = mundo(True, 'tiro_firme', 'corte_brasa'); p = E['gente'][pid]; diz = lambda b, *de: (p['maestria'].update(besta=b), EV._na_besta(p, EV._junta(*de)))[1]
+    R['a pergunta avisa quem usa a besta que nela soma a metade'] = 'soma a metade' in diz(3, 'tiro_firme', 'dose_ruim') and not diz(0, 'tiro_firme', 'dose_ruim') and not diz(3, 'tiro_firme', 'tiro_certo') and not diz(3, 'corte_brasa', 'corte_fundo')
+    S = next(x[0] for s in range(1, 60) if (x := faz('ombrada', 'seguido', seed=s))[4] > 0); t = '\n'.join(S['log']); R['o registro diz o jeito uma vez só'] = 'a Ombrada, seguida: 1 de fôlego volta' in t and 'seguida, seguida' not in t
+    # a volta atrás pela metade: a mesa só a lembra enquanto ela ainda se faz
+    E, pid = mundo(True, 'corte_brasa', 'corte_fundo'); q = _um_vivo(E, pid); p = E['gente'][pid]; p['habilidades']['corte_brasa']['pendor'] = 'fundo'; p['marca'] = dict(p.get('marca') or {}, pendor_treino=dict(chave='corte_brasa', mestre=q, n=4)); lembra = lambda **m: bool(EV.voce({**E, 'gente': {**E['gente'], **m}}))
+    R['a MESA cala a volta atrás com o mestre morto, ou da técnica que se foi'] = lembra() and not lembra(**{q: dict(E['gente'][q], estado='morto')}) and not lembra(**{pid: dict(p, habilidades={'corte_fundo': reg(2)})})
+    E, pid = mundo(True, 'corte_brasa', 'corte_fundo'); q = _um_vivo(E, pid); p = E['gente'][pid]; p['habilidades']['corte_brasa']['pendor'] = 'fundo'
+    E4 = copy.deepcopy(E); E4['gente'][pid]['marca'] = dict(p.get('marca') or {}, tranca=dict(de=['corte_brasa', 'corte_fundo'], nome='o Golpe da Prova', n=3)); E5 = copy.deepcopy(E4); E5['gente'][pid]['habilidades'].pop('corte_fundo'); t = quieto(HB.esquece, E4, pid, 'corte_brasa'); quieto(EV.no_fecho, E5)
+    R['esquecer uma das duas acaba com o treino da trança, e diz'] = 'o treino da trança se perdeu' in t and all(not x['gente'][pid]['marca']['tranca'] and not EV.voce(x) and not estado.valida(x) for x in (E4, E5))
+    E['gente'][q]['habilidades'] = {'corte_brasa': reg(4)}; R['zero blocos não é treino'] = 'de 1 para cima' in (recusa(EV.volta, E, pid, 'corte_brasa', q, 0) or '') and 'de 1 para cima' in (recusa(EV._vez, '0', 5) or '')
+    # a Mão que Estanca funda cura mais também quem ela levanta do chão
+    def ergue(j):
+        S, f, e = cena('estanca', j, gr=5); o = next((x for x in S['L'] if x['lado'] == f['lado'] and x is not f), None)
+        if o is None: o = e; o['lado'] = f['lado']
+        o.update(x=f['x'], pv=0, estado='caido', morte=[0, 0], curado=0); quieto(HB.ata, S, f, o['nome']); return o['estado'], o['pv'], o['pvmax']
+    (e0, v0, m0), (e1, v1, _) = ergue(None), ergue('fundo'); R[f'a Mão que Estanca funda levanta com mais ({v0} e {v1} de {m0})'] = e0 == e1 == 'pe' and v1 == max(1, int(m0 * H.ESTANCA_LEVANTA * V.ESTANCA_FUNDO)) > v0
     return _fim('EV20 A CONFERÊNCIA', R)
 
 
