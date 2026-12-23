@@ -892,6 +892,9 @@ def mesa(E):
     for k, q in aqui:
         if not luta(q) and trata(q): ts.setdefault(o_que(q), []).append(q['nome'])
     for o_q, ns in ts.items(): L.append(f"- {', '.join(ns)}: trata{'m' if len(ns) > 1 else ''} {o_q} ({W.SERVICO['tratar']} de prata e um remédio; um tratamento por dia{'' if 'grave' in o_q else f'; a grave pede mão de {T.MAESTRIAS[W.TRATAR_MAO[1]]}'})" + (f". A sua, GRAVE, não: {M.FERIDA_DIAS[1]} dias de repouso, ou a mão que a trate" if 'grave' not in o_q and any(fe['grave'] for fe in p['feridas']) else ''))
+    if p.get('feridas') and p['estado'] == 'vivo':          # (o jogador de guerra) o ferido lia quem trata, e não a ordem que o trata
+        ja = (p.get('marca') or {}).get('tratado_dia') == E['relogio']['dia']; cura = next((k for k, q in aqui if (grave if any(f['grave'] for f in p['feridas']) else trata)(q)), None)
+        if cura and not ja: L.append('- a sua ferida: ' + ('' if (p.get('carga') or {}).get('remédio') or (E['gente'][cura].get('carga') or {}).get('remédio') else '`mercado.py comprar remédio 1` e ') + f'`magia_mundo.py tratar eu quem={cura}`')
     if any(f['grave'] for f in p.get('feridas') or []) and not any(grave(q) for q in [p] + [q for _, q in aqui]):      # (a equipe, o jogador de ofício) como a do coletor da Rara: o ferido não procura às cegas
         import regiao, contrato; S = regiao.saltos(E, lid); m = min(((contrato._volta_dias(E, lid, q['lugar']), S[q['lugar']], k) for k, q in E['gente'].items() if q.get('estado') == 'vivo' and S.get(q['lugar'], 0) > 0 and grave(q) and not estado.fora(E, k)), default=None)
         if m: q = E['gente'][m[2]]; L.append(f"- a sua ferida grave, ninguém daqui a trata: o mais perto é {q['nome']} [`{m[2]}`], {contrato._papel_diz(q, 'gente da terra')}, {estado.em(E, q['lugar'])} ({contrato._dias(m[0])} de estrada)")

@@ -22,6 +22,7 @@ ET16 A CONTA DO ENCONTRO: a chance de vencer e a de morrer vão à tela antes da
 ET17 O SOLDO PAGO NÃO FICA PARA TRÁS: quem contratou alguém e viaja sem o levar, a tela para e pergunta; depois, a mesa diz onde ele ficou.
 ET18 A MESMA CONTA EM TODA TELA: a pergunta do pedido diz a chance que a caixa diz; a caça diz a conta do encontro e a fuga em cem; o jeito da técnica sai uma vez só na luta.
 ET19 A MASMORRA DO MATO: seis das oito masmorras do mundo só dão para um ermo, e ninguém podia descer a elas; de alguma vila se desce a cada uma, e a tela diz o que costuma morar ali.
+ET20 A FERIDA QUE SE TRATA: onde há quem a trate, a mesa diz a ordem ao ferido, com o remédio que falta; e a ordem funciona.
 Uso: python3 provas_estrada.py [N] [et15 ...]
 """
 import os, re, sys
@@ -355,7 +356,17 @@ def et19():
     return _fim('ET19 A MASMORRA DO MATO', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17, et18, et19)
+def et20():
+    """(o jogador de guerra) o ferido lê a ordem que o trata, e ela funciona; tratado hoje, a linha se cala"""
+    import magia_mundo as MM
+    R = {}; E, pid = mundo(); cura = next(k for k, q in sorted(E['gente'].items()) if q['estado'] == 'vivo' and k != pid and MM.mao_trata(q) >= MM.W.TRATAR_MAO[0] and MM.mao_trata(q) < MM.W.TRATAR_MAO[1] and not estado.fora(E, k) and E['lugares'][q['lugar']].get('pop')); _solta(E, pid, E['gente'][cura]['lugar'], prata=60)
+    linha = lambda: next((x for x in MM.mesa(E) if 'a sua ferida' in x), '')
+    R['inteiro, a linha não sai'] = not linha(); estado.aplica(E, 'mestre', [['ferida', pid, 'abre', 'cabeça', False]], texto='a prova'); t = linha(); m = re.search(r'tratar eu quem=(\w+)', t); R['ferido, a mesa diz a ordem'] = bool(m) and '`mercado.py comprar remédio 1`' in t or bool(m) and bool((E['gente'][m[1]].get('carga') or {}).get('remédio'))
+    estado.aplica(E, 'mestre', [['pessoa', pid, 'carga.remédio', 'soma', 1]], texto='a prova'); f = E['gente'][pid]['feridas'][0].get('repouso', 0); quieto(MM.tratar, E, m[1], pid); R['e a ordem trata'] = not E['gente'][pid]['feridas'] or E['gente'][pid]['feridas'][0].get('repouso', 0) > f; R['tratado hoje, cala'] = not linha() and not estado.valida(E)
+    return _fim('ET20 A FERIDA QUE SE TRATA', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17, et18, et19, et20)
 
 
 def main(N=60, so=None):
