@@ -89,7 +89,7 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None, larga=False):
     if perda not in P[base][1]: sys.exit(f"a perda em {T.nome_feitico(base)} é uma de: {', '.join(P[base][1])}")
     if TF.PERDAS[perda].get('contra') == ganho: sys.exit(f"{ganho} e {perda} se desfazem: escolha outra perda")
     nome = ' '.join((nome or '').split()); ch = re.sub(r'[^\w-]', '', nome.lower().replace(' ', '-'))
-    if not 3 <= len(nome) <= 30 or not ch: sys.exit('dê um nome ao feitiço, de 3 a 30 letras: "Agulha da Névoa"')
+    if not re.fullmatch(r"[^\W_][\w' ’-]{1,28}[\w]", nome): sys.exit('dê um nome ao feitiço, de 3 a 30 letras (só letras, números, espaço, hífen e apóstrofo: é por ele que a ordem o acha): "Agulha da Névoa"')
     if any(T.chave_nome(nome) in (T.chave_nome(k), T.chave_nome(T.nome_feitico(k))) for k in T.FEITICOS): sys.exit(f'já há um feitiço com o nome "{nome}": dê outro')      # (a equipe, MAGIA) sem acento e sem hífen também: a ordem lê o nome assim
     if len(meus(E, pid)) >= cabem(p, t): sys.exit(f"a mão de {T.MAESTRIAS[MM.mao(p, t)]} guarda {cabem(p, t)} feitiços próprios, e {p['nome']} já tem {len(meus(E, pid))}")
     m = a_meio(p)
@@ -111,7 +111,7 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None, larga=False):
     estado.aplica(E, 'estudar', ef + [['mundo', 'oculto', 'feitiço/' + ch, 'poe', reg], ['pessoa', pid, 'marca.tempero', 'poe', None]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} faz um feitiço que não existia: {nome}")
     registra(E); a, b = T.FEITICOS[ch], TM.FEITICOS[ch]
     estado.aplica(E, 'estudar', [['pessoa', pid, 'feitico', 'aprende', ch]] + noticias.nova(E, p['lugar'], f"{p['nome']} lançou um feitiço que ninguém conhecia: {nome}", 1, ('magia',)), onde=p['lugar'], quem=[pid], texto=f"{p['nome']} aprende {nome}")
-    return txt + '\n' + teste.diz(E, r) + f"\nNASCE {nome.upper()} (de {T.nome_feitico(base)}): {TF.GANHOS[ganho]['diz']}; {TF.PERDAS[perda]['diz']}. {a['mana']} de Mana" + (f", {b['alc']} casas" if b.get('alc') else '') + '. É seu: ninguém mais o sabe, até você ensinar.'
+    return txt + '\n' + teste.diz(E, r) + f"\nNASCE {nome.upper()} (de {T.nome_feitico(base)}): {TF.GANHOS[ganho]['diz']}; {TF.PERDAS[perda]['diz']}. {a['mana']} de Mana" + (f", {b['alc']} casas" if b.get('alc') else '') + f". É seu: ninguém mais o sabe, até você ensinar (`magia_mundo.py estudar {ch} com={pid} quem=ID`: quem aprende paga o seu salário por bloco)."
 
 
 def voce(E, pid):
