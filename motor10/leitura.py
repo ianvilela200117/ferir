@@ -86,6 +86,13 @@ def _junta(xs):
     return out[0] if len(out) == 1 else ', '.join(out[:-1]) + ' e ' + out[-1]
 
 
+def avisos(S):
+    """os avisos da abertura, com os do mesmo lado e a mesma falta numa frase só: contra um bando, "está sem proteção em: cabeça" saía uma vez por cabeça"""
+    m = {}; lado = {f['nome']: f['lado'] for f in S['L']}
+    for x in S['avisos']: q, s, o = x.partition(' está sem proteção em: '); m.setdefault((lado.get(q), o) if s else x, []).append(q)
+    return [k if isinstance(k, str) else f"{_junta(v)} {'está' if len(v) == 1 else 'estão'} sem proteção em: {k[1]}" for k, v in m.items()]
+
+
 def _meus(S): return [f for f in S['L'] if f['lado'] == 'A' and f.get('controla') and f['estado'] == 'pe']
 
 
