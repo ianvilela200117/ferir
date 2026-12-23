@@ -54,8 +54,8 @@ def _quem_sabe(E, pid, f, com):
     sys.exit(f"{p['nome']} não sabe {_nf(f)}: grave com quem saiba ao lado (com=PESSOA)")
 
 
-def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=None):
-    """abre a gravação (a essência sai da carga e entra na obra) e trabalha `blocos` blocos (None: até fechar)"""
+def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=None, so_conta=False):
+    """abre a gravação (a essência sai da carga e entra na obra) e trabalha `blocos` blocos (None: até fechar). Com so_conta, só diz o que pede e a chance (a equipe, catálogo): nada se abre"""
     import magia_mundo
     if f not in T.FEITICOS: sys.exit(f'feitiço desconhecido: "{f}" (os que há: {", ".join(T.FEITICOS)})')
     if T.FEITICOS[f]['grau'] >= 5: sys.exit(f'{_nf(f)} é de grau 5: o grau 5 não se grava em peça (o preço não se dispensa)')      # (fase 5b)
@@ -78,6 +78,7 @@ def gravar(E, pid, iid, f, para=None, com=None, blocos=None, nucleo=None, un=Non
     A = unica_oficio.abre_teste(E, pid, un, dict(tipo='gravar', it=it, cat=cat, dono=dono, f=f, grau=grau, mat=dict(mat), pede=pede))      # as ditas nesta gravação (remendo, tinta, jura)
     if A: mat, pede = A['mat'], A['pede']
     mat, pede = unica_gente.gravacao(E, pid, f, mat, pede)  # a Pedra que Lembra
+    if so_conta: import catalogo; return catalogo.conta_gravar(E, pid, it, f, grau, mat, pede, A, dq)      # (a equipe, catálogo) a chance antes do dado (`gravar ITEM FEITICO conta`)
     carga = p.get('carga', {}); falta = {k: n - carga.get(k, 0) for k, n in mat.items() if carga.get(k, 0) < n}
     if falta: sys.exit(f"falta essência para gravar: {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in falta.items())} (pede {', '.join(f'{n} de {estado.nome_bem(k)}' for k, n in mat.items())})")
     nid = oficio._nucleo(E, pid, cat, nucleo) if O.pede_nucleo(cat) else None
@@ -108,10 +109,11 @@ def runa(E, pid, iid, chave, blocos=None, so_conta=False):
     if x: sys.exit(f"a runa não pega em {it['nome']}: {x}")
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} já está numa obra aberta")
     cat = it['cat']; mat = essencia(cat); k = oficio.conta(E, pid, cat, 'encanto', lid); soma = k['soma']; n4 = k.get('d4', 0)
-    passa = oficio.chance_de(k['contra'] - soma, n4); estraga = 1 - oficio.chance_de(k['contra'] - soma - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - soma - (W.MALDITA_FALHA - 1), n4)
+    import catalogo; catalogo.folga_na_conta(p, k, 'traco_fiel')      # (a equipe, catálogo) 
+    passa = oficio.chance_de(k['contra'] - soma - k.get('folga', 0), n4); estraga = 1 - oficio.chance_de(k['contra'] - soma - (W.ESTRAGO - 1), n4); maldita = 1 - oficio.chance_de(k['contra'] - soma - (W.MALDITA_FALHA - 1), n4)
     conta_txt = (f"a runa de ofício ({chave}) em {it['nome']}: {W.blocos_gravar(cat)} bloco(s) na mesa de runas; a essência: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in mat.items())}; "
                  f"o teste: 2d20 + {soma} (maestria {k['maestria']}, Afinidade {k['afinidade']}, runas {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')}) contra {k['contra']} · passa {oficio._pct(passa)} · "
-                 f"falha sem estrago {oficio._pct(1 - passa - estraga)} · perde 5 de durabilidade {oficio._pct(estraga - maldita)} · MALDITA {oficio._pct(maldita)}")
+                 f"falha sem estrago {oficio._pct(1 - passa - estraga)} · perde {catalogo.estrago(p, W.ESTRAGO)} de durabilidade {oficio._pct(estraga - maldita)} · MALDITA {oficio._pct(maldita)}")
     if so_conta: return dict(texto=conta_txt)
     carga = p.get('carga', {}); falta = {kk: n - carga.get(kk, 0) for kk, n in mat.items() if carga.get(kk, 0) < n}
     if falta: sys.exit(f"falta essência para a runa: {', '.join(f'{n} de {estado.nome_bem(kk)}' for kk, n in falta.items())}")
@@ -131,18 +133,20 @@ def _remata_runa(E, o):
     k = oficio.conta(E, pid, cat, 'encanto', lid)
     r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; fr_n = ''
-    if margem >= 0:
+    import catalogo; tf = catalogo.traco(p, margem)      # (a equipe, catálogo) o Traço Fiel: a runa que errou por pouco pega
+    if margem >= 0 or tf:
         ef.append(['item', iid, 'efeito', 'junta', {'chave': ch, 'runa': True}])
         ef.append(['item', iid, 'historia', 'junta', f"Dia {dia}: {p['nome']} gravou nela a runa de ofício ({ch}) {estado.em(E, lid)}"])
         import nivel
         xp = nivel.feito(E, pid, [nivel.nivel_obra(cat, primeira=nivel.primeira_obra(p, cat))], 'encanto', 'a gravação', ja=ef); ef += xp; fr_n = nivel.frase(E, pid, xp)
         if nivel.primeira_obra(p, cat): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [cat]))])
-        fim = 'acertou'; txt = f"{p['nome']} grava a runa de ofício ({ch}) em {it['nome']} ({teste.total_visto(r)} contra {r['contra']}): o efeito fica, fora do teto"
+        fim = 'acertou'; txt = f"{p['nome']} grava a runa de ofício ({ch}) em {it['nome']} ({teste.total_visto(r)} contra {r['contra']}): o efeito fica, fora do teto" + (catalogo.traco_diz(margem) if tf else '')
     else:
         fim = 'perdeu'; txt = f"a runa de ofício ({ch}) falha ({teste.total_visto(r)} contra {r['contra']}): some a essência"
         if margem <= -W.ESTRAGO:
             import dons, tabelas_dons as TD
             estrago = max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))
+            estrago = catalogo.estrago(p, estrago)      # (a equipe, catálogo) 
             if estrago: ef.append(['item', iid, 'dur', 'soma', -min(estrago, it['dur'][0])]); txt += f", e {it['nome']} perde {estrago} de durabilidade"
         if margem <= -W.MALDITA_FALHA:
             rr = estado.sorte(E, f'encanto|maldita|{iid}'); tipo = rr.choice(M.MALDICAO_TIPOS)
@@ -151,6 +155,7 @@ def _remata_runa(E, o):
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=txt)
+    catalogo.gravou(E, pid, r, fim == 'acertou')      # (a equipe, catálogo) a marca do Traço Fiel
     gr = oficio.sobe(E, pid, 'encanto')
     out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), gr) + (f"\n{fr_n}" if fr_n else '')
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
@@ -172,21 +177,23 @@ def remata(E, o, fecha=False):
     r = unica_oficio.rola_teste(E, o, k, lambda: teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {})), fecha)
     if r is None: return dict(obra=oid, fim=None, item=None, rolagem=E['itens']['obras'][oid]['dados'], rubra=True, texto=unica_oficio.mesa_falhou(E, E['itens']['obras'][oid]))      # falhou, e quem grava ainda tem o que tentar
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); ef = []; f = o['feitico']; fr_n = ''
+    import catalogo; tf = catalogo.traco(p, margem)      # (a equipe, catálogo) o Traço Fiel: a gravação que errou por pouco sai inteira
     if margem > -O.POR_POUCO:
-        g = o['grau'] if margem >= 0 else max(0, o['grau'] - 1)
+        g = o['grau'] if margem >= 0 or tf else max(0, o['grau'] - 1)
         ef.append(['item', iid, 'encanto', 'grava', dict(feitico=f, grau=g, feito_por=pid, dia=dia)])
         ef.append(['item', iid, 'historia', 'junta', f"Dia {dia}: {p['nome']} gravou {_nf(f)} nela {estado.em(E, lid)}"])
         for grau, quer in sorted(O.FEITO_OBRA.items()):
             if cat >= quer and (p.get('marca') or {}).get('feito_encanto', 0) < grau: ef.append(['pessoa', pid, 'marca.feito_encanto', 'poe', grau])
-        fim = 'acertou' if margem >= 0 else 'abaixo'
+        fim = 'acertou' if margem >= 0 or tf else 'abaixo'
         import nivel                                        # (a parte 2, fase 3) a gravação é obra: a experiência pela categoria da peça
         xp = nivel.feito(E, pid, [nivel.nivel_obra(cat, primeira=nivel.primeira_obra(p, cat))], 'encanto', 'a gravação', ja=ef); ef += xp
         fr_n = nivel.frase(E, pid, xp)                      # (o conserto da fase 3) a frase da subida e do dom que acordou
         if nivel.primeira_obra(p, cat): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [cat]))])
-        txt = f"{p['nome']} grava {_nf(f)} em {it['nome']} ({teste.total_visto(r)} contra {r['contra']})" + ('' if margem >= 0 else f": erra por pouco, e o encanto sai um grau abaixo (grau {g})")
+        txt = f"{p['nome']} grava {_nf(f)} em {it['nome']} ({teste.total_visto(r)} contra {r['contra']})" + ('' if margem >= 0 else catalogo.traco_diz(margem) if tf else f": erra por pouco, e o encanto sai um grau abaixo (grau {g})")
     else:
         import dons, tabelas_dons as TD
         po = unica_oficio.poupa(o); estrago = 0 if po else max(0, W.ESTRAGO - (TD.RUNA_PACIENTE if dons.tem_vicio(p, 'runa_paciente') else 0))      # (fase 3) a runa paciente (o vício do encanto): o encanto falho tira 5 a menos
+        estrago = catalogo.estrago(p, estrago)      # (a equipe, catálogo) o Traço Fiel: a que se perde estraga menos a peça
         if estrago: ef.append(['item', iid, 'dur', 'soma', -estrago])
         fim = 'perdeu'
         txt = f"a gravação de {_nf(f)} falha ({teste.total_visto(r)} contra {r['contra']}): some a essência" + (f" e o núcleo" if nid else '') + (f", e {it['nome']} perde {estrago} de durabilidade" if estrago else '')
@@ -199,6 +206,7 @@ def remata(E, o, fecha=False):
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     txt += unica_oficio.gravou(E, o, k, r, fim, ef)      # (a etapa 310, a parte 10) as únicas
     estado.aplica(E, 'encantar', ef, onde=lid, quem=list(dict.fromkeys([pid, o.get('para') or pid])), texto=txt)
+    catalogo.gravou(E, pid, r, fim == 'acertou')      # (a equipe, catálogo) a marca do Traço Fiel
     gr = oficio.sobe(E, pid, 'encanto'); gr_fim = bool(fr_n) and gr.startswith('. ')      # (o conserto F) o grau firma DEPOIS do evento da gravação: com a frase da obra, a do grau (a conta de agora) vem por último
     out = oficio._cola(teste.diz(E, r) + f"\n  (o +{k['mais']}: maestria {k['maestria']}, runas {k['oficina']}, preparo {k['preparo']}{oficio._diz_resto(k, ', ')}{unica_oficio.diz_soma(k)})\n" + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), '' if gr_fim else gr) + (f"\n{fr_n}" if fr_n else '') + (f"\n{gr[2:]}" if gr_fim else '')      # (a junção ao jogo) o _cola: sem o ponto dobrado; (o conserto H) a frase do dom também
     return dict(obra=oid, fim=fim, item=iid, rolagem=r, texto=out)
@@ -259,6 +267,7 @@ def main(a=None):
         out = bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), blocos=num('blocos'), fogo=op.get('fogo'))['texto']
     elif pos[0] == 'gravar':
         if len(pos) < 3: falta('diga a peça e o feitiço', 'gravar i0007 prender com=anselmo')
+        if op.get('conta') or 'conta' in pos[3:]: print(gravar(E, pid, pos[1], pos[2], para=op.get('para'), com=op.get('com'), so_conta=True)['texto']); return      # (a equipe, catálogo) 
         out = gravar(E, pid, pos[1], pos[2], para=op.get('para'), com=op.get('com'), blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'gravar', pos[3:], op))['texto']
     elif pos[0] in ordens: out = unica_oficio.ordem(E, pid, 'encanto', pos, op)
     elif pos[0] == 'quebra': out = unica_oficio.quebra_jura(E, pos[1] if len(pos) > 1 else falta('diga a peça', 'quebra i0007 "como foi"'), pos[2] if len(pos) > 2 else '')

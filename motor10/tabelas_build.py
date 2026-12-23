@@ -134,6 +134,14 @@ FAZ = {
 }
 FAZ_NUM = {'corte_fundo': ('filete', 1), 'corte_brasa': ('queima', 1), 'passo_fantasma': ('recua', None), 'arco_aco': ('alvos', None), 'giro_malho': ('alvos', None), 'empurrao': ('afasta', None), 'tiro_andando': ('anda', None),
            'flecha_brasa': ('queima', 1), 'rito_veia': ('turnos', None), 'pe_lebre': ('casas', None)}
+_PC = lambda v: round(100 * v)      # (a equipe, catálogo) o campo que é fração sai em por cento
+FAZ.update({                                                # (a equipe, catálogo) as duas que a luta não lia, e as que mudam com o grau
+    'romper_linha': 'golpeia e passa para o outro lado dele: quem você atravessa ganha um golpe em você, e o seu próximo golpe nele vai pelas costas',
+    'eco_golpe': 'a técnica que ferir você pode ficar no seu corpo: uma chance por luta de aprendê-la',
+    'teima': 'abaixo de {}% da vida, acerta mais', 'mana_curta': 'os primeiros feitiços de cada luta custam menos Mana (até {})', 'mao_rito': 'o feitiço longo que se perde devolve {}% da Mana',
+    'vigilia': 'quem cai a até {} casas de você tem tempo: não morre na hora', 'corrente': 'cada feitiço seguido sai mais forte, até ele bater, andar ou cair',
+})
+FAZ_NUM.update({'teima': ('desde', _PC), 'mana_curta': ('vezes', None), 'mao_rito': ('devolve', _PC), 'vigilia': ('casas', None)})
 UMA_VEZ = ('tranco', 'varrida', 'brado', 'rito_veia', 'sanha')      # as de luta: a oferta o diz (na parada da luta, o que resta já o diz)
 
 
@@ -142,7 +150,7 @@ def faz(k, grau=GRAU, oferta=False):
     t = FAZ.get(k, '')
     if k in FAZ_NUM:
         import tabelas_habilidades as H
-        c, i = FAZ_NUM[k]; v = H.num(k, c, grau); v = v[i] if i is not None else v; t = t.format(v)
+        c, i = FAZ_NUM[k]; v = H.num(k, c, grau); v = i(v) if callable(i) else v[i] if i is not None else v; t = t.format(v)
         if v == 1: t = t.replace('1 turnos', '1 turno').replace('1 casas', '1 casa').replace('1 rodadas', '1 rodada')
     return ('uma vez por luta, ' if oferta and k in UMA_VEZ else '') + t
 

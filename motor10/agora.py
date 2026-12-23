@@ -24,7 +24,7 @@ FEITICO_FAZ = {
 }
 FEITICO_FAZ.update(TM.TF.FAZ)      # (a segunda leva)
 POCAO_FAZ = {'fôlego': 'devolve fôlego na hora', 'cinza': 'o fogo fere menos até o fim da luta', 'sapo': 'o veneno pesa menos até o fim da luta', 'coruja': 'o escuro não pesa mais, até o fim da luta', 'cura': 'devolve vida', 'antídoto': 'tira o veneno', 'mana': 'devolve Mana', 'guarda': 'guarda contra feitiço até o fim da luta', 'fúria': 'acerta mais e se defende menos, por algumas rodadas'}
-SOZINHAS = ('riposta', 'golpe_quebra', 'teima', 'manter', 'vigilia', 'pe_lebre', 'corrente', 'mao_rito', 'mana_curta')      # as que não têm ordem: valem sem se pedir (o Romper a Linha e o Eco de Golpe ficam fora: a luta não os lê)
+SOZINHAS = ('riposta', 'golpe_quebra', 'teima', 'manter', 'vigilia', 'pe_lebre', 'corrente', 'mao_rito', 'mana_curta', 'eco_golpe')      # as que não têm ordem: valem sem se pedir
 
 
 def _hb(): import habilidade; return habilidade
@@ -64,7 +64,7 @@ def _habs(S, f, al):
     def poe(k, ordem, preco, pode=True, porque=''): out.append(dict(k=k, nome=_nm(HB.nome(k)), ordem=ordem, faz=TB.faz(k, HB.g(f, k)), preco=preco, pode=pode, porque=porque))
     for k in hb:
         h = H.HABILIDADES[k]
-        if k not in H.LUTA or k in H.ARTES or k in SOZINHAS or k in ('romper_linha', 'eco_golpe') or k != 'estanca' and not HB.arma_ok(S, f, k, w): continue
+        if k not in H.LUTA or k in H.ARTES or k in SOZINHAS or k != 'estanca' and not HB.arma_ok(S, f, k, w): continue
         if k in ('tranco', 'varrida'): q = HB.n(f, k, 'usos') - us.get(k, 0); poe(k, f"fazer {h['ordem']}{em}", f"{'restam' if q > 1 else 'resta'} {q} nesta luta", q > 0, 'já foi gasto nesta luta' if k == 'tranco' else 'já foi gasta nesta luta')
         elif k in H.DECLARADAS: poe(k, f"fazer {h['ordem']}{em}", h['custo'])
         elif k == 'roda':

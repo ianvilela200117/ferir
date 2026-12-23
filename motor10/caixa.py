@@ -24,6 +24,7 @@ def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', m
     Se a caixa está cheia, o mais velho vence antes, pelo padrão dele. Devolve o id do pedido, ou None (sem personagem vivo, ou sem região)."""
     eu = estado.eu(E)
     if not tem(E) or not eu or E['gente'][eu]['estado'] != 'vivo': return None
+    if de in E['gente'] and __import__('catalogo').com_medo(E, de, eu): return None      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não pede nem cobra
     ab = abertos(E)
     while len(ab) >= M.CAIXA_MAX: vence(E, ab[0][0], forcado=True); ab = abertos(E)
     W = E['mundo']; n = ((W.get('seq') or {}).get('caixa') or 0) + 1; xid = f'cx{n:04d}'

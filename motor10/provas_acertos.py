@@ -118,11 +118,12 @@ def ac1():
                     if r: perdido.append(f'{k}: {r}'); continue
                     n2 += 1; x = recusa(estado.aplica, E, 'arvore', arvore.efeitos_poe(E, pid, k), quem=[pid]); y = E['gente'][pid]['habilidades'].get(h) or {}
                     if x: torto.append(f'{k}: {x[:80]}'); continue
-                    quer = H.MARCAS[max(1, g)] + H.MARCAS[tem] if tem is not None else None
+                    sobe = arvore.grau_novo(dict(q, habilidades={h: dict(grau=tem)}), k, h) if tem is not None else None      # (a junção com o catálogo) a que ele já tem sobe um grau; no teto do nó, ganha as marcas dele
+                    quer = None if tem is None else H.MARCAS[sobe] if sobe > tem else H.MARCAS[max(1, g)] + H.MARCAS[tem]
                     if tem is not None and y.get('marcas') != quer: perdido.append(f"{k}: {h} com {H.MARCAS[tem]} marcas ficou com {y.get('marcas')} (devia ter {quer})")
                     e = estado._hab_reg_erro(E['gente'][pid], h, y)
                     if e: torto.append(f'{k}: {e}')
-    R[f"o nó da habilidade que a pessoa já tem soma as marcas dele ({n2} compras)" + (': ' + '; '.join(perdido[:4]) if perdido else '')] = not perdido
+    R[f"o nó da habilidade que a pessoa já tem sobe um grau dela, ou soma as marcas dele ({n2} compras)" + (': ' + '; '.join(perdido[:4]) if perdido else '')] = not perdido
     R["o talento que tranca recebe o nó até onde pode, e o save fica direito" + (': ' + '; '.join(torto[:4]) if torto else '')] = not torto
     R[f"os {len(arvore.NOS)} nós ({conta['luta']} números de luta, {conta['fora']} de fora, {conta['hab']} habilidades)" + (': ' + '; '.join(mau[:5]) if mau else '')] = not mau
     return _fim('AC1 A ÁRVORE ENTRA NA LUTA', R)

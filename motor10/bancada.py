@@ -262,7 +262,7 @@ def blocos_fogo(n, fogo):
 def fogo_na_conta(k, fogo):
     if fogo in B.FOGO:
         import oficio
-        n = B.FOGO[fogo][1]; k['mais'] += n; k['soma'] += n; k['fogo'] = n; k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'])
+        n = B.FOGO[fogo][1]; k['mais'] += n; k['soma'] += n; k['fogo'] = n; k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'], folga=k.get('folga', 0))
     return k
 
 
@@ -272,7 +272,7 @@ def diz_fogos(k, n):
     for f, (v, m) in B.FOGO.items():
         try: b = blocos_fogo(n, f)
         except SystemExit: continue
-        out.append(f"fogo={f}: {_E().tantos(b, 'bloco')}, acerta {oficio.chances(k['soma'] + m, k['contra'])[0]:.0%}")
+        out.append(f"fogo={f}: {_E().tantos(b, 'bloco')}, acerta {oficio.chances(k['soma'] + m, k['contra'], folga=k.get('folga', 0))[0]:.0%}")
     return 'Ou, na hora de abrir, ' + ' · '.join(out) if out else ''
 
 
@@ -297,6 +297,7 @@ def grava_pedra(E, pid, f, cat, com=None, blocos=None, so_conta=False, fogo=None
     """abre a gravação de pedras de feitiço: a mesa de runas, um feitiço que se sabe (ou com quem o sabe ali), a essência; sai pelo teste da gravação"""
     import oficio
     estado = _E(); c, s, mat, pede = pedra_pede(E, pid, f, cat, com); p = oficio._vivo(E, pid); lid = p['lugar']; k = fogo_na_conta(soma_receita(p, oficio.conta(E, pid, c, 'encanto', lid), 'pedra', f), fogo); base = pede; pede = blocos_fogo(pede, fogo); n = B.PEDRA_RENDE[max(1, T.FEITICOS[f]['grau'])]
+    import catalogo; catalogo.folga_na_conta(p, k, 'traco_fiel')      # (a equipe, catálogo) o Traço Fiel já na chance da pedra
     nm = lambda q: ', '.join(f"{v} de {estado.nome_bem(x)}" for x, v in q.items()); nome = f"a gravação de {n} {'pedras' if n > 1 else 'pedra'} de {f} {T.CATS[c]}"
     if so_conta: return dict(texto=f"{nome}: {pede} bloco(s) na mesa de runas; a essência: {nm(mat)}; " + oficio.diz_conta(k, pouco='sai uma categoria abaixo' if c > B.PEDRA_DE[f] else 'sai rachada, e se perde', banca='runas') + ('' if fogo else '\n' + diz_fogos(k, base)))
     ca = p.get('carga', {}); falta = {x: v - ca.get(x, 0) for x, v in mat.items() if ca.get(x, 0) < v}
@@ -315,6 +316,7 @@ def remata_pedra(E, o):
     r = teste.rola(E, o['nome'], 'Afinidade', k['contra'], mais=k['mais'], quem=pid, **oficio._bonus_lei(p, k), **({'dom': k['oculto']} if k['oculto'] else {}))
     margem = r['total'] - r['contra']; oficio._faixa_do_dom(r, k, margem); n = B.PEDRA_RENDE[max(1, T.FEITICOS[f]['grau'])]; ef = []; fr = ''
     sai = c if margem >= 0 else c - 1 if margem > -O.POR_POUCO and c - 1 >= B.PEDRA_DE[f] else None; ct = f"{teste.total_visto(r)} contra {r['contra']}"
+    import catalogo; tf = catalogo.traco(p, margem); sai = c if tf else sai      # (a equipe, catálogo) o Traço Fiel: a gravação que errou por pouco sai inteira
     if sai is None: txt = f"{o['nome']} falha ({ct}): a pedra racha na mesa e some a essência"
     else:
         ef.append(['pessoa', pid, 'carga.' + _pedra(f, sai), 'soma', n]); txt = f"{p['nome']} {'acerta' if margem >= 0 else 'erra por pouco'} {o['nome']} ({ct}): {n} de {estado.nome_bem(_pedra(f, sai))}"
@@ -323,11 +325,13 @@ def remata_pedra(E, o):
         xp = nivel.feito(E, pid, [nivel.nivel_obra(sai, primeira=nivel.primeira_obra(p, sai))], 'encanto', 'a gravação', ja=ef); ef += xp; fr = nivel.frase(E, pid, xp)
         if nivel.primeira_obra(p, sai): ef.append(['pessoa', pid, 'marca.primeiras', 'poe', sorted(set(((p.get('marca') or {}).get('primeiras') or []) + [sai]))])
         ef += receita_feita(E, pid, 'pedra', f)
+    if tf: txt += catalogo.traco_diz(margem, 'sai da categoria certa')      # (a equipe, catálogo) 
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     estado.aplica(E, 'encantar', ef, onde=lid, quem=[pid], texto=txt); gr = oficio.sobe(E, pid, 'encanto')
+    catalogo.gravou(E, pid, r, sai == c)      # (a equipe, catálogo) a marca do Traço Fiel
     out = oficio._cola(teste.diz(E, r) + '\n' + txt[0].upper() + txt[1:] + '.', oficio._diz_dom(E, pid, r), gr) + (f'\n{fr}' if fr else '')
-    return dict(obra=oid, fim='acertou' if margem >= 0 else 'abaixo' if sai is not None else 'perdeu', item=None, rolagem=r, texto=out)
+    return dict(obra=oid, fim='acertou' if margem >= 0 or tf else 'abaixo' if sai is not None else 'perdeu', item=None, rolagem=r, texto=out)
 
 
 # ====================================================================== A PEÇA QUE CRESCE
@@ -419,7 +423,7 @@ def soma_receita(p, k, tipo, q):
     n = receita_soma(p, tipo, q)
     if n:
         import oficio
-        k['mais'] += n; k['soma'] += n; k['receita'] = n; k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'])
+        k['mais'] += n; k['soma'] += n; k['receita'] = n; k['acerta'], k['pouco'], k['perde'] = oficio.chances(k['soma'], k['contra'], folga=k.get('folga', 0))
     return k
 
 

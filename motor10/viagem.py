@@ -68,6 +68,7 @@ def ir(E, pid, alvo, com=(), un=(), devagar=False):
     longe = max(1, l['longe'] - 1) if 'pe_estrada' in dons.feitos(p) else l['longe']        # (a parte 2, fase 3) o PÉ DE ESTRADA: cada trecho leva 1 bloco a menos (no mínimo 1)
     v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=longe, com=com, fase='anda', desde=estado.agora(E))
     import unica_oficio; v, efu, Lu = unica_oficio.parte(E, pid, v, un, devagar)      # (a etapa 310, a parte 10) as únicas ditas ao sair (a marcha, a promessa)
+    if v['longe'] >= l['longe']: import catalogo; v['longe'] = catalogo.abre_picada(E, pid, e, v['longe'], com, v, efu, Lu)      # (a equipe, catálogo) a Picada: não soma com o Pé de Estrada (nem com a marcha que já encurtou)
     _marca(E, pid, v, f"{p['nome']} sai {estado.de(E, lid)} pela {l['nome'][2:]}" + (f", com {', '.join(E['gente'][c]['nome'] for c in com)}" if com else ''),
            mais=[['pessoa', c, 'marca.viagem', 'poe', dict(de=pid)] for c in com] + efu)
     if devagar: return '\n'.join(Lu + [f"{p['nome']} está à saída, {estado.em(E, e)}: {estado.tantos(v['longe'], 'bloco')} até {E['lugares'][o]['nome']}. Vai devagar: `viagem.py segue` anda um bloco de cada vez."])
@@ -105,6 +106,7 @@ def anda(E, pid):
     while v['feitos'] < v['longe']:
         com = [c for c in v.get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
         import unica_oficio; enc = unica_oficio.encontra(E, pid, v, _encontro(E, pid, v), L)      # (a parte 10) o que foi visto e se contorna, o bando que já recebeu, a promessa
+        enc = __import__('catalogo').calado(E, pid, enc, L)      # (a equipe, catálogo) o Passo Manso do Mestre
         k, pq = ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} anda {estado.em(E, v['estrada'])}", com=com, uso='estrada')
         v = minha(E, pid) if isinstance((_p(E, pid).get('marca') or {}).get('viagem'), dict) else v
         if _p(E, pid)['estado'] != 'vivo': return f"{p['nome']} morreu na estrada."
@@ -393,7 +395,7 @@ def main(a=None):
         out = larga(E, pid, pos[1])
     elif c == 'fugir': out = fugir(E, pid, quebra='quebra' in pos[1:])
     else: out = {'pagar': pagar, 'segue': segue, 'volta': volta}[c](E, pid)
-    out = unica_oficio.ato_fecha(E, pid, out); estado.grava(E); print(out)
+    out = '\n'.join([unica_oficio.ato_fecha(E, pid, out)] + __import__('catalogo').disse(E)); estado.grava(E); print(out)      # (a equipe, catálogo) a Marcha Longa e o grau que subiu
 
 
 if __name__ == '__main__':

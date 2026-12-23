@@ -78,6 +78,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         for c in junto: ef += corpo.bloco(E, c, esforco, dorme) + _bloco_dos_modulos(E, c, esforco, dorme)
         if ve: ef += corpo.bloco(E, ve, 'nada') + _bloco_dos_modulos(E, ve, 'nada', None)
         ef += (mais(i) if mais else [])
+        if uso == 'estrada' and not dorme: import catalogo; ef += catalogo.marcha(E, [pid] + junto, ef)      # (a equipe, catálogo) a Marcha Longa: o dia de caminho cansa menos
         if f_uso:                                           # (a etapa dos atributos) quem faz, treina: no evento do bloco
             import atributos
             for q in [pid] + (junto if f_uso in ('estrada', 'coleta', 'caça') else []): ef += atributos.bloco(E, q, f_uso, ef, of_uso)
@@ -117,6 +118,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
                         porque = ' · '.join(y for y in (porque, f"{x['nome']}, que esperava, cai no sono onde está (Vontade {t} contra {T.cd(M.SONO_CAI[1])}) e dorme {estado.tantos(k, 'bloco')} no chão") if y); break
             if pq: porque = ' · '.join(y for y in (porque, pq) if y)
         if porque and para: break
+    if feitos and uso == 'estrada' and not dorme: catalogo.marchou(E, pid)      # (a equipe, catálogo) a marca dela
     if feitos and pid == estado.eu(E):                      # (a parte 2, fase 4) no fim de cada ato do personagem, o mundo o reconhece (as classes; o pedido de confiança)
         import classe
         if classe.vale(E): classe.fim_do_ato(E, pid)
@@ -299,7 +301,7 @@ def presa_diz(E, pid, it):
     return (f"A mão de {p['nome']} não larga {it['nome']}" if it.get('uso') in ('arma', 'foco') else f"{p['nome']} não consegue tirar {it['nome']}") + ': há algo de errado nessa peça.'
 
 
-def vestir(E, pid, iid, uso=None):
+def vestir(E, pid, iid, uso=None, mesmo=False):
     """empunha ou veste uma peça da pessoa (não gasta bloco). A que estava no mesmo lugar (a outra arma, o outro escudo, a armadura que cobre a mesma parte) vai para a guarda."""
     p = _vivo(E, pid); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
@@ -313,6 +315,7 @@ def vestir(E, pid, iid, uso=None):
     if uso == 'veste': saem += [o for o in eq['veste'] if o['id'] != iid and set(o.get('cobre') or []) & set(it.get('cobre') or [])]
     for o in ([it] if it.get('uso') else []) + saem:         # a peça maldita presa não muda de lugar nem dá lugar a outra (antes de montar o evento, em palavras simples)
         if presa_diz(E, pid, o): sys.exit(presa_diz(E, pid, o) + ('' if o is it else f" {it['nome']} não entra no lugar dela."))
+    if not mesmo and (lida := __import__('catalogo').le_antes(E, pid, iid)): sys.exit(lida)      # (a equipe, catálogo) o Ler a Peça do Mestre: a maldição se vê antes de a peça entrar na pele
     for mod in estado.modulos('pode_vestir'):              # ANTES de montar o evento (etapa 4b): o que os módulos recusam (a armadura de outro corpo), em palavras simples
         t = mod.pode_vestir(E, pid, iid)
         if t: sys.exit(t)
@@ -497,6 +500,7 @@ def luta_fecha(E, S, arq_luta=None):
         sb = habilidade.sobe(E, pid)
         if E['gente'][pid].get('jogador'): linhas += [f"  {x}" for x in sb]
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
+    import catalogo; linhas += catalogo.eco(E, S, quem)      # (a equipe, catálogo) o Eco de Golpe: o corpo lembra da técnica que o feriu (o dado é do mundo, em segredo)
     import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
     if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
@@ -589,12 +593,12 @@ def ultima_linha(E, pid, prata=None):
     """A ÚLTIMA LINHA de todo comando que mexe no mundo: a hora, e como ficou quem agiu. COM UMA LUTA ABERTA diz só a hora e que vale o quadro da luta (o PV do save é o de
     antes dela: o da luta só volta ao estado quando ela acaba). De quem MORREU, só a hora e a morte. Se quem agiu não é o personagem, uma segunda linha diz como ficou o
     personagem, que esperava: o tempo passa para ele também."""
-    p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}')
-    if estado.luta_aberta(E): return f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
+    p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}'); antes = ''.join(x + '\n' for x in __import__('catalogo').disse(E))      # (a equipe, catálogo) o que agiu sozinho neste comando (a Marcha Longa, o grau que subiu)
+    if estado.luta_aberta(E): return antes + f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
     diz = lambda x: f"PV {x['pv']}/{estado.pv_max(x)} · {corpo.diz(x)} · {mil(x['moedas'])} de prata"
     L = [f"{estado.quando(E)} · " + (f"{p['nome']} {estado.morte_diz(E, p)}" if p['estado'] != 'vivo' else diz(p))]
     if eu and eu != pid and E['gente'][eu]['estado'] == 'vivo': L.append(f"{E['gente'][eu]['nome']}, que esperava: {diz(E['gente'][eu])}")
-    return '\n'.join(L)
+    return antes + '\n'.join(L)
 
 
 if __name__ == '__main__':
@@ -617,6 +621,7 @@ if __name__ == '__main__':
     elif pos[0] == 'treinar': out = treinar(E, pid, n(1), pos[2] if len(pos) > 2 else falta(f"diga com que arma treinar ({', '.join(T.FAMILIAS)})", 'treinar 2 espada'))
     elif pos[0] == 'descansar': out = descansar(E, pid, n(1))
     elif pos[0] == 'esperar': out = esperar(E, pid, n(1))
+    elif pos[0] == 'vestir' and pos[-1] == 'mesmo' and len(pos) in (3, 4): out = vestir(E, pid, pos[1], pos[2] if len(pos) > 3 else None, mesmo=True)      # (a equipe, catálogo) a peça que se leu maldita, vestida assim mesmo
     elif pos[0] == 'vestir': out = vestir(E, pid, pos[1], pos[2] if len(pos) > 2 else None) if len(pos) in (2, 3) else falta('diga qual peça vestir (o id dela: `ato.py pecas` mostra) e, se quiser, onde (arma, arma2 ou escudo)', 'vestir i0007')
     elif pos[0] == 'tirar': out = tirar(E, pid, pos[1]) if len(pos) == 2 else falta('diga qual peça guardar (o id dela: `ato.py pecas` mostra)', 'tirar i0007')
     elif pos[:2] == ['luta', 'nova']:
