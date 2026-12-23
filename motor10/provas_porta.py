@@ -181,12 +181,12 @@ def _acha(f, vale=lambda r: r):
 
 
 def _briga_toda(E, pid):
-    """ataca o que apareceu, só atacando, e vai atrás do sangue do que foge ferido, até acabar"""
-    diz(caca.atacar, E, pid)
+    """ataca o que apareceu, com a ordem que a tela cita e mais nada, e vai atrás do sangue do que foge ferido, até acabar"""
+    p = E['gente'][pid]; o = [f"{p['nome']}: {porta.ordem_simples(porta.inteiro(E, pid))}"]; diz(caca.atacar, E, pid)
     for _ in range(12):
         s = caca.saida(E['gente'][pid])
         if not s or E['gente'][pid]['estado'] != 'vivo': break
-        if s['fase'] == 'luta': diz(caca.luta_roda, E, pid, [])
+        if s['fase'] == 'luta': diz(caca.luta_roda, E, pid, o)
         elif s['fase'] == 'procura' and s.get('sangue'): diz(caca.sangue, E, pid)
         elif s['fase'] == 'encontro' and s['encontro'].get('perseguiu'): diz(caca.atacar, E, pid)
         else: break
@@ -231,7 +231,7 @@ def pt3():
     R['a caça do quadro: a mesa diz o comando e a conta da briga, não se entrega sem caçar, e a paga sai da bolsa de quem pediu' + (f': {erros[:3]}' if erros else '')] = bool(vez) and not erros
     c = [_briga([porta.inteiro(E, pid)], bichos.bando('corça', estado.sorte_fixa(E, 'prova|corça'), n=2), 80, x) for E, pid in (nascido(1, 0), nascido(1, 1), nascido(3, 0), nascido(6, 0), nascido(10, 0)) for x in (False, True)]; so_ataca, usa = ([sum(y[z] for y in c[w::2]) / 5 for z in (0, 1)] for w in (0, 1))
     R[f'quem usa mais do que só `atacar` se sai melhor, como a tela diz (cinco pessoas contra duas corças: de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f} de vitória, de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f} de morte)'] = usa[0] > so_ataca[0] and usa[1] < so_ataca[1]
-    ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita, e a conta diz com que foi medida'] = o == 'lancar seta sempre' and 'só lançando seta e indo atrás do sangue, você a derruba em' in porta.aviso(ma, pm, 'corça') and porta.so_faz(E['gente'][pid]) == 'só atacando' and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça')
+    ma, pm = nascido(6, 0); A = porta.inteiro(ma, pm); S = luta.nova([dict(A, controla=True)], bichos.bando('corça', estado.sorte_fixa(ma, 'prova|corça'), n=1), quieto=True); o = porta.ordem_simples(A); R[f'a ordem que a tela cita (`{o}`) é uma ordem que a luta aceita, e a conta diz com que foi medida'] = o == 'lancar seta sempre' and 'só lançando seta e indo atrás do sangue, você a derruba em' in porta.aviso(ma, pm, 'corça') and porta.so_faz(E['gente'][pid]) == 'só atacando' and not recusa(luta.ordem, S, f"{A['nome']}: {o}") and f'`{o}`' in porta.aviso(ma, pm, 'corça') and f'`caca.py luta "{A["nome"]}: {o}"`' in porta.aviso(ma, pm, 'corça') and 'caca.py luta' not in porta.aviso(E, pid, 'corça')
     R[f'seis caçadas inteiras: {feitas} feitas e {mortes} mortes, onde a conta da tela esperava {sum(promessa):.1f}'] = feitas >= 3 and mortes <= sum(promessa) + 3
     R[f'dos {achou} encontros que o rastro deu, em {caiu} a fera caiu: a tela esperava {sum(diz_que):.1f}'] = achou >= 4 and caiu >= sum(diz_que) - 2.6 * max(1, sum(x * (1 - x) for x in diz_que)) ** 0.5
     # a colheita
