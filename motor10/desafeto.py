@@ -43,7 +43,7 @@ def todos(E, fim=False):
 # ==================== NA LUTA: o que tirou PV de quem, e a lição ====================
 def _fonte(S, w=None, k=None):
     """o nome do que feriu: a família da arma, o fogo, ou o feitiço"""
-    if k is not None: import magia; return 'fogo' if k in magia.FOGO else 'feitiço'
+    if k is not None: import magia; return 'fogo' if magia.de_fogo(k) else 'feitiço'
     if not isinstance(w, dict): return None
     if w.get('golpe') in ('sopro', 'fogo') or w.get('queima'): return 'fogo'
     it = S['itens'].get(w['item']) if isinstance(w.get('item'), str) else w.get('item')
@@ -66,7 +66,7 @@ def _mostra(S, f, q):
     """este lutador traz à vista o que ele teme? (a arma na mão ou na cinta, o fogo, o feitiço)"""
     import magia
     if f.get('estado') != 'pe': return False
-    if q == 'fogo': return any(x in magia.FOGO for x in f.get('feiticos') or [])
+    if q == 'fogo': return any(magia.de_fogo(x) for x in f.get('feiticos') or [])
     if q == 'feitiço': return bool(f.get('feiticos'))
     return any(_fonte(S, w) == q for w in (f.get('arma'), f.get('arma2')) if w)
 

@@ -136,7 +136,7 @@ def vale_beber(S, f, n):
     outros = [e for e in S['L'] if e['lado'] != f['lado'] and e['estado'] == 'pe']; tr = lambda *ts: any(t in (e.get('tracos') or ()) for e in outros for t in ts)
     if n == 'fôlego': return f['fol'] < f['folmax']
     if n == 'coruja': return 'escuro' in S['tempo'] and 'noturno' not in (f.get('tracos') or ())
-    if n == 'cinza': return bool(f.get('males', {}).get('fogo', 0) == 0 and (any(e.get('sopro') for e in outros) or tr('ardente') or any(k in _mg().FOGO for e in outros for k in e.get('feiticos') or ())))
+    if n == 'cinza': return bool(f.get('males', {}).get('fogo', 0) == 0 and (any(e.get('sopro') for e in outros) or tr('ardente') or any(_mg().de_fogo(k) for e in outros for k in e.get('feiticos') or ())))
     if n == 'sapo': return bool(f.get('males', {}).get('veneno', 0) == 0 and (tr('veneno') or any(k == 'espinho' for e in outros for k in e.get('feiticos') or ())))
     return True
 

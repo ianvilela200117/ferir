@@ -191,7 +191,7 @@ for i in range(N):
                 assert f['fol'] <= f['folmax'], 'fôlego acima do máximo'
                 if f['estado'] == 'pe': assert f['pv'] > 0, f"{f['nome']} de pé com PV {f['pv']}"
                 assert f['pv'] <= f['pvmax'], f"{f['nome']} com PV acima do máximo"
-                if f.get('controla'): assert f['estado'] not in ('fugiu', 'rendido'), 'o comandado fugiu ou se rendeu pelo dado'
+                if f.get('controla') and not f.get('de_sombra'): assert f['estado'] not in ('fugiu', 'rendido'), 'o comandado fugiu ou se rendeu pelo dado'      # (o cão de sombra se desfaz quando quem o chamou cai ou sai: conta como quem foi embora)
                 assert not (f['estado'] == 'fugiu' and (f['chao'] or f['preso'])), f"{f['nome']} fugiu no chão ou com a perna presa"
                 if f.get('bicho'):
                     assert f['estado'] != 'rendido', f"{f['nome']} é bicho e se rendeu"
@@ -358,7 +358,7 @@ def confere_m(S):
         if f['estado'] == 'pe': assert f['pv'] > 0, f"{f['nome']} de pé com PV {f['pv']}"
         assert f['pv'] <= f['pvmax'], f"{f['nome']} com PV acima do máximo"
         assert f['fol'] <= f['folmax'], 'fôlego acima do máximo'
-        if f.get('controla'): assert f['estado'] not in ('fugiu', 'rendido'), 'o comandado fugiu ou se rendeu pelo dado'
+        if f.get('controla') and not f.get('de_sombra'): assert f['estado'] not in ('fugiu', 'rendido'), 'o comandado fugiu ou se rendeu pelo dado'      # (o cão de sombra se desfaz quando quem o chamou cai ou sai: conta como quem foi embora)
         if f.get('feiticos') and f.get('mana_max'): assert 0 <= f['mana'] <= f['mana_max'], f"{f['nome']}: Mana {f['mana']} de {f['mana_max']}"
         for k, x in (f.get('est') or {}).items():
             assert (x is True) or (isinstance(x, int) and x >= 0) or (isinstance(x, list) and x[1] > 0 if k in ('guarda',) else isinstance(x, list) and x[0] > 0), f"{f['nome']}: estado {k} torto ({x})"

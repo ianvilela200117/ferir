@@ -377,7 +377,8 @@ def lc5(n):
     for od_ in ('fazer duas em Outro1', od or 'fazer duas em Outro1 e Outro2'):
         S, f = _cena('duas_na_corda'); r = _manda(S, od_); i = len(S['log']); _ate_agir(S); gs = _golpes(S, i=i)[:2]
         if f['estado'] == 'pe' or gs: caso(f'as Duas na Corda na Recebida (`{od_}`): as duas flechas não foram a dois homens ({[g[0] for g in gs]})', not r and len(gs) == 2 and gs[0][0] != gs[1][0], r)
-    # o CONVITE: a guarda aberta (−5 na Defesa) vale até o primeiro golpe de perto que lhe derem, e a linha o diz
+    # o CONVITE: a guarda aberta (o número da tabela) vale até o primeiro golpe de perto que lhe derem, e a linha o diz
+    import tabelas_unicas as U; cv = -U.HABS['convite']['numeros']['recebida']['defesa']
     viu = 0; l = _linha_da(_cena('convite')[0], 'convite'); caso('o Convite: a linha não diz até quando a guarda fica aberta ("até o primeiro golpe de perto")', 'na Defesa até o primeiro golpe de perto' in l, l[-160:])
     for s in range(1, m + 1):
         A, _ = _cena('convite', 0, s); _manda(A, 'atacar Outro1'); _rodadas(A, 2); S, f = _cena('convite', 0, s); _manda(S, 'fazer convite', 'atacar Outro1'); _rodadas(S, 2)
@@ -386,7 +387,7 @@ def lc5(n):
         js = [j for j, x in enumerate(S['log']) if j > i and re.match(r'\s*Outro1 golpeia Dono', x)][:2]
         if any(q in x for x in S['log'][i:js[1]] for q in ('chão', 'FERIDA', 'atordoa', 'levanta')): continue      # (ele caiu ou se feriu entre um golpe e outro: a Defesa mudou por outra razão)
         d0 = ga[0][2]; viu += 1
-        if gs[0][2] != d0 - 5 or gs[1][2] != d0: P.append(f'o Convite (semente {s}): a Defesa dele é {d0:g}; o primeiro golpe de perto depois do Convite rolou contra {gs[0][2]:g} e o segundo contra {gs[1][2]:g} (a linha: −5 até o primeiro golpe de perto)'); break
+        if gs[0][2] != d0 - cv or gs[1][2] != d0: P.append(f'o Convite (semente {s}): a Defesa dele é {d0:g}; o primeiro golpe de perto depois do Convite rolou contra {gs[0][2]:g} e o segundo contra {gs[1][2]:g} (a linha: −{cv} até o primeiro golpe de perto)'); break
     caso('o Convite: a prova não provou nada', viu >= 3 or P, viu)
     # o QUEBRA-DEDO: o −2 no acerto cai em quem levou o golpe, gente também, e a linha o diz (o texto dava o acerto a menos só ao bicho)
     l = _linha_da(_cena('quebra_dedo')[0], 'quebra_dedo'); antes_do_bicho = l.split('No bicho')[0]; viu = 0
@@ -437,7 +438,7 @@ def lc6(n):
     caso('o quadro diz "(armada)" do Casaco Vazio na rodada 0, sem ordem nenhuma', '(armada)' not in q0, q0[-60:]); caso('o quadro não diz "(armada)" do Casaco Vazio depois de armado', '(armada)' in q1 or f['estado'] != 'pe' or not any('O CASACO VAZIO (armada)' in x for x in S['log']), q1[-60:])
     S, f = _cena('vento_na_cara', ermo=None); caso('o Vento na Cara fora do ermo: a tabela diz "não agora" e o quadro diz "(armada)"', 'não agora: Vento na Cara' in _tabela(S) and '(armada)' not in quadro(S), quadro(S)[-60:])
     # (4) A LINHA DIZ AS PENAS DO USO (o acerto, o dano e a Defesa que ele tira do próprio dono); e o −2 da linha do Quebra-Dedo é o −2 do golpe
-    for k, tem, nao in (('quebra_dedo', ('−2 no acerto', '75% do dano'), ()), ('duas_na_corda', ('−3 no acerto', '50% do dano'), ()), ('convite', ('−5 na Defesa',), ()), ('sangue_nos_olhos', ('85% do dano',), ()), ('ultima_martelada', ('−2 no acerto',), ()), ('salto_da_vara', (), ('% do dano',))):
+    for k, tem, nao in (('quebra_dedo', ('−2 no acerto', '75% do dano'), ()), ('duas_na_corda', ('−3 no acerto', '50% do dano'), ()), ('convite', (f"−{-U.HABS['convite']['numeros']['recebida']['defesa']} na Defesa",), ()), ('sangue_nos_olhos', ('85% do dano',), ()), ('ultima_martelada', ('−2 no acerto',), ()), ('salto_da_vara', (), ('% do dano',))):
         l = _linha_da(_cena(k)[0], k); pr = l.rpartition(' · ')[2]; caso(f'a linha de `{k}` não diz o preço inteiro ({", ".join(tem)})', l and all(x in pr for x in tem), pr); caso(f'a linha de `{k}` diz "{"".join(nao)}"', not any(x in pr for x in nao), pr)
     viu = 0
     for s in range(1, m + 1):
