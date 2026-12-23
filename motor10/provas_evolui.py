@@ -113,7 +113,7 @@ def faz(k, jt=None, seed=1, usos=0, **kw):
         if h and h['g'].get('ponta'):
             HB.arte_faz(S, f, k); alc = max(1, w['alcance']); e['x'] = f['x'] + alc; HB.na_ponta(S, e, e['x'] + 1)
         elif h: HB.arte_faz(S, f, k, None if h['alvo'] in ('si', 'casa', 'colados', 'volta') else 'b', e['x'] if h['alvo'] == 'casa' else None)
-        elif k == 'mira_firme': HB.faz(S, f, ('hab', k, None)); f['mirou'] = f.get('fechou'); luta.golpe(S, f, e, w)
+        elif k == 'mira_firme': HB.faz(S, f, ('hab', k, None)); f['mirou'] = f.get('fechou'); f['mirada'] = f['mira']; luta.golpe(S, f, e, w)
         elif k == 'varrida': f['varrida'] = 'sempre'; luta.golpe(S, f, e, w)
         elif k in H.DECLARADAS: f['decl'] = dict(k=k, alvo='b', sempre=True); luta.golpe(S, f, e, w)
         elif k == 'golpe_voto': f['voto_ordem'] = 'sempre'; luta.golpe(S, f, e, w)
@@ -140,7 +140,7 @@ def ev1():
 
 def _numero(k, j):
     """a frase traz o número da tabela (mudar um sem mudar o outro faria a frase mentir)"""
-    t = EV.frase(k, j); x = V.NUMERO.get((k, j, 'dano')) or V.NUMERO.get((k, j, 'mana')) or V.NUMERO.get((k, j, 'cd'))
+    t = EV.frase(k, j); x = V.NUMERO.get((k, j, 'dano')) or V.NUMERO.get((k, j, 'mana')) or V.NUMERO.get((k, j, 'cd')) or V.NUMERO.get((k, j, 'acerto'))
     if j == 'seguido': return f'devolve {V.SEGUIDO} de fôlego' in t
     if j == 'fechado': return f'+{V.FECHADO} na Defesa' in t
     if j == 'poupado': return f'custa {x[1] if x else V.POUPADO} de Mana a menos' in t
@@ -162,6 +162,8 @@ def _cumpre(k, j):
         for jt in (None, j):
             S, f, e = cena(k, jt, nomes=('c',)); c = luta.por_nome(S, 'c'); c.update(estado='caido', pv=0, x=f['x']); HB.faz(S, f, ('hab', k, 'c')); out.append((c['pv'], HB.defesa_mais(S, f), HB.defesa_mais(S, c)))
         return abs(out[1][0] / out[0][0] - 1.5) < .08 if j == 'fundo' else [out[1][i] - out[0][i] for i in (1, 2)] == [V.FECHADO] * 2
+    if (k, j) == ('mira_firme', 'fundo'):
+        fs = [faz(k, jt)[1] for jt in (None, j)]; return fs[1]['mirada'] - fs[0]['mirada'] == 2 and not any(f['mira'] for f in fs)      # (o tiro gasta a mira, e leva o que ela guardou)
     if (k, j) == ('brado', 'fundo'): return [faz(k, x)[2]['medo_fontes']['brado:a'] for x in (j, None)] == [HB.H.num(k, 'cd', 3) + 2, HB.H.num(k, 'cd', 3)]
     if k == 'golpe_voto':
         fs = [cena(k, x)[1] for x in (None, j)]; c = 'dano' if j == 'cheio' else 'mana'; v0, v1 = (HB.n(f, k, c) for f in fs); return abs(v1 - v0 - .15) < 1e-9 if j == 'cheio' else v1 == max(1, v0 - 1) < v0
@@ -541,6 +543,7 @@ def medida(h, armas):
     """(a cena desta linha, quantas vezes o acaso do duelo ela tem)"""
     c = h.get('cena') or ''
     if h['alvo'] == 'casa': return grupo, 2 ** .5
+    if armas is None and c.startswith('o arco') and 'chega' in c: return (lambda hb, armas, *a, **kw: chega(hb, ('arco',), *a, **kw)), 2 ** .5      # (o Sinal de Amarra prende quem vem: no duelo de espadas, já colados, ele não muda nada, e a medida dava sempre zero)
     if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] or h['porte'] == 'pequena' and h['g'].get('anda') else (duelo, 1)      # (a de mão, que vai a poucas casas, e o tiro que recua, o arqueiro usa em quem chega)
     if h['alvo'] in ('colados', 'volta', 'linha') and 'quatro' in c or h['g'].get('ponta'): return (lambda *a, **k: quatro(*a, longe='longe' in c, **k)), 2 ** .5
     return duelo, 1

@@ -26,9 +26,9 @@ JEITO = dict(fundo=('fundo', 'funda'), seguido=('seguido', 'seguida'), fechado=(
              largo=('largo', 'larga'), agudo=('agudo', 'aguda'), farto=('farto', 'farta'))      # (do `longo` em diante: os das que não são de luta, V.VIDA)
 
 # As que não são linha de Arte: o par de cada uma, pela chave (só as que têm quem as faça na luta; a muda não pergunta nada: nada se promete que não se cumpra)
-PAR = dict(corte_fundo=('fundo', 'seguido'), rasteira=('fundo', 'seguido'), tranco=('seguido', 'fechado'), varrida=('seguido', 'fechado'), mira_firme=('seguido', 'fechado'), golpe_voto=('cheio', 'poupado'),
+PAR = dict(corte_fundo=('fundo', 'seguido'), rasteira=('fundo', 'seguido'), tranco=('seguido', 'fechado'), varrida=('seguido', 'fechado'), mira_firme=('fundo', 'fechado'), golpe_voto=('cheio', 'poupado'),
            brado=('fundo', 'fechado'), estanca=('fundo', 'seguido'), ferro_brasa=('seguido', 'fechado'), sopro_volta=('fundo', 'fechado'))
-NUMERO = {('brado', 'fundo', 'cd'): ('+', 2), ('golpe_voto', 'cheio', 'dano'): ('+', .15), ('golpe_voto', 'poupado', 'mana'): ('-', 1), ('sopro_volta', 'fundo', 'pv'): ('x', 1.5)}      # o número da habilidade que o jeito muda
+NUMERO = {('mira_firme', 'fundo', 'acerto'): ('+', 2), ('brado', 'fundo', 'cd'): ('+', 2), ('golpe_voto', 'cheio', 'dano'): ('+', .15), ('golpe_voto', 'poupado', 'mana'): ('-', 1), ('sopro_volta', 'fundo', 'pv'): ('x', 1.5)}      # o número da habilidade que o jeito muda (a Mira era seguida: quem mira gasta a ação parado, está com o fôlego cheio, e o que voltava se perdia)
 ESTANCA_FUNDO = 1.5         # a Mão que Estanca, funda: a vida que a atadura devolve vezes isto
 # AS QUE NÃO SÃO DE LUTA e se mandam fazer (a de fala, a de casa, a de oficina): só pergunta a que tem DOIS números que servem para a vida toda, um para cada jeito; a que tem um só (a Língua de Feira, a Voz da
 # Praça, a Têmpera Certa, o Colher o Jeito) não teria o que escolher. {técnica: {jeito: {o campo da linha dela: ('+', isto a mais) ou ('x', vezes isto)}}}. São os campos do catálogo novo (tabelas_catalogo.py):
@@ -53,7 +53,7 @@ FRASE_DE = {      # as que dizem outra coisa: (a técnica, o jeito) ou (o caso, 
     ('golpe_voto', 'cheio'): 'o voto dá 15% a mais de dano', ('estanca', 'fundo'): 'devolve metade a mais de vida', ('estanca', 'seguido'): 'cada vez que ata, devolve 1 de fôlego a quem ata',
     ('ferro_brasa', 'seguido'): 'na luta, devolve 1 de fôlego a quem o passa', ('ferro_brasa', 'fechado'): 'na luta, quem o passa fica com +2 na Defesa até o próximo turno',
     ('sopro_volta', 'fundo'): 'quem se levanta volta com metade a mais de vida', ('sopro_volta', 'fechado'): 'quem dá o sopro e quem se levanta ficam com +2 na Defesa, cada um até o próximo turno dele',
-    ('mira_firme', 'seguido'): 'se o tiro mirado fere, devolve 1 de fôlego', ('mira_firme', 'fechado'): 'quem mira fica com +2 na Defesa até o próximo turno',
+    ('mira_firme', 'fundo'): 'o tiro mirado ganha 2 a mais no acerto', ('mira_firme', 'fechado'): 'quem mira fica com +2 na Defesa até o próximo turno',
     ('varrida', 'seguido'): 'se o segundo golpe fere, devolve 1 de fôlego (uma vez por turno)',
     ('ameaca_surda', 'longo'): 'o medo que ela deixa dura 1 dia a mais', ('ameaca_surda', 'seco'): '+2 no teste da ameaça',
     ('penhor', 'firme'): 'a palavra salva também quem falha por 2 a mais', ('penhor', 'manhoso'): 'a palavra quebrada pesa 2 a menos na lembrança dele',

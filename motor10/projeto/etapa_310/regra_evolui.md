@@ -25,10 +25,10 @@ As que dizem outra coisa:
 | A técnica | a | b |
 |---|---|---|
 | a Pele de Ferro | FUNDA: 2 a mais de Defesa (no teto de +8) | SEGUIDA: chegou ao próximo turno sem perder vida, 1 de fôlego volta |
-| a Mira Firme | SEGUIDA: se o tiro mirado fere, 1 de fôlego volta | FECHADA: quem mira fica com +2 na Defesa |
+| a Mira Firme | FUNDA: o tiro mirado ganha 2 a mais no acerto | FECHADA: quem mira fica com +2 na Defesa |
 | o Golpe de Voto | CHEIO: o voto dá 15% a mais de dano | POUPADO: 1 de Mana a menos |
 | o Brado de Guerra | FUNDO: o medo é 2 mais difícil de aguentar | FECHADO |
-| a Mão que Estanca | FUNDA: devolve metade a mais de vida | SEGUIDA: cada vez que ata, 1 de fôlego volta a quem ata |
+| a Mão que Estanca | FUNDA: devolve metade a mais de vida, também a quem ela levanta do chão | SEGUIDA: cada vez que ata, 1 de fôlego volta a quem ata |
 | o Ferro em Brasa (na luta) | SEGUIDO: 1 de fôlego volta a quem o passa | FECHADO: quem o passa fica com +2 na Defesa |
 | o Sopro de Volta | FUNDO: quem se levanta volta com metade a mais de vida | FECHADO: quem dá e quem se levanta ficam com +2 na Defesa |
 
@@ -65,8 +65,8 @@ As que não são de luta (a de fala, a de casa e a de oficina que se mandam faze
 **A TRANÇA.** Duas técnicas que andaram juntas viram **uma, que ninguém mais tem, com o nome que o jogador puser**.
 
 1. **Quando.** As duas no Adepto ou mais, e usadas as duas na mesma luta em **três lutas ganhas de dureza 2 ou mais** (surrar um fraco não ensina nada). O fim da luta conta: "O Corte de Brasa e o Passo Fantasma andaram juntos (2 de 3 lutas ganhas para se trançarem)". Na terceira, a pergunta abre sozinha.
-2. **A pergunta** diz o que ela vai fazer, com os números, o preço e o que se perde, e traz dois nomes; o jogador escolhe um, escreve o dele (`turno.py livre 3 "Coice do Trovão"`) ou diz "ainda não". O nome é só de letras, até 5 palavras e 30 letras, e não pode ser o de outra técnica, de um feitiço nem uma palavra das ordens da luta ("sem voto", "sempre"); "sim" não é nome, e o comando pede um; o artigo que falta o motor põe ("Ventania" é a Ventania), e o "no" de dentro do nome é do nome, e não o alvo (`fazer corte no escuro em guarda 1`). Depois do "ainda não", ela volta com mais 5 lutas, ou quando ele pedir (`evolui.py tranca A B`).
-3. **O treino:** 10 blocos (`evolui.py treina [blocos=N]`), dele com ele mesmo, onde estiver. Até o último, as duas seguem como são e o nome ainda se troca (`evolui.py nome "..."`). Quem mudou de ideia larga (`evolui.py larga`): os blocos feitos se perdem, e as duas ficam.
+2. **A pergunta** diz o que ela vai fazer, com os números, o preço e o que se perde, e traz dois nomes; o jogador escolhe um, escreve o dele (`turno.py livre 3 "Coice do Trovão"`) ou diz "ainda não". O nome é só de letras, até 5 palavras e 30 letras, e não pode ser o de outra técnica, de um feitiço nem uma palavra das ordens da luta ("sem voto", "sempre"), nem o nome inteiro de outra técnica com o jeito dela ("Corte Fundo Seguido"); "sim" não é nome, e o comando pede um; o artigo que falta o motor põe ("Ventania" é a Ventania), e o "no" de dentro do nome é do nome, e não o alvo (`fazer corte no escuro em guarda 1`). Depois do "ainda não", ela volta com mais 5 lutas, ou quando ele pedir (`evolui.py tranca A B`).
+3. **O treino:** 10 blocos (`evolui.py treina [blocos=N]`), dele com ele mesmo, onde estiver. Até o último, as duas seguem como são e o nome ainda se troca (`evolui.py nome "..."`). Quem mudou de ideia larga (`evolui.py larga`): os blocos feitos se perdem, e as duas ficam. Quem esquece uma das duas no meio do treino também o perde, e o comando diz. Com o Tiro Firme, a Flecha de Brasa ou a Veia da Pedra dentro, a trança pequena soma a metade na besta, e a pergunta avisa quem a usa.
 4. **Ela nasce:** as duas somem para sempre, com o jeito que tinham, e **sobra uma vaga**. O grau é o menor dos dois, e sobe pelo uso como as outras, até o Grão-Mestre. Não ganha jeito e não se trança outra vez.
 5. **O que ela faz:** um golpe só, uma vez por turno, por **1 de fôlego** além do da arma, com o acerto e o dano das duas (o dano nunca acima de 140%) e **o que cada uma deixa**: "um golpe que queima 40% do dano por 3 rodadas e depois recua 3 casas sem dar abertura (+3 no acerto, 20% a mais de dano)".
    - Uma pequena com uma que **paga Mana:** sai a grande, pela Mana dela, com o que a pequena deixa.

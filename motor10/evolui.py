@@ -195,10 +195,10 @@ def _comeco(f0, S, f):
 
 
 def _golpe_antes(f0, S, a, e, w, livre, extra):
-    mira = a.get('mira'); hg = f0(S, a, e, w, livre, extra)
-    k = a['_arte']['k'] if a.get('_arte') else hg.get('decl') or ('varrida' if livre == 'a varrida' else 'mira_firme' if mira and not a.get('mira') else None); j = jeito(a, k) if k else None
+    hg = f0(S, a, e, w, livre, extra)
+    k = a['_arte']['k'] if a.get('_arte') else hg.get('decl') or ('varrida' if livre == 'a varrida' else None); j = jeito(a, k) if k else None
     if j: hg['pd'] = k                                      # a técnica com jeito que este golpe leva (o `acertou` a lê)
-    if j == 'fechado' and k != 'mira_firme': _fecha(S, a)   # (a mira fecha quando se mira, não quando se atira)
+    if j == 'fechado': _fecha(S, a)                         # (a mira fecha quando se mira, não quando se atira: `_faz`)
     return hg
 
 
