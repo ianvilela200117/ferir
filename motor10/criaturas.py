@@ -372,7 +372,7 @@ def virada(E):
             B[k] -= 1; comeu[k] = comeu.get(k, 0) + 1; precisa = max(0, precisa - carne)
             if B[k] <= 0: del B[k]
         ef += [['lugar', lid, f'bichos.{k}', 'soma', -q] for k, q in comeu.items()]
-        if comeu: txt.append('o bando caça ' + ', '.join(f"{q} {TB.ESPECIES[k]['nome'] if q == 1 else TB.ESPECIES[k]['nome'] + 's'}" for k, q in comeu.items() if k in TB.ESPECIES))
+        if comeu: txt.append('o bando caça ' + ', '.join(f"{q} {TB.ESPECIES[k]['nome'] if q == 1 else plural(TB.ESPECIES[k]['nome'])}" for k, q in comeu.items() if k in TB.ESPECIES))
         fome = max(0, cv.get('fome', 0) - 1) if precisa <= 1e-9 else min(10, cv.get('fome', 0) + 1); novo['fome'] = fome
         # 2 ROUBA da vila vizinha, a cada tantos dias: a comida (e às vezes a prata) vai para o estoque do ermo
         v = _vila_de(E, lid)

@@ -67,10 +67,18 @@ def quita(E):
         t['respondidas'].append(dict(n=q.get('n'), texto=q['texto'], cod=str(x['fim']), opcao=f"{x['opcoes'].get(x['fim'], 'resolvido')} (já valeu)"))
 
 
+def dita(E, xid):
+    """a letra com que o jogador já respondeu este pedido neste turno (`turno.py responde`), e que o Mestre ainda não cumpriu; '' se não há"""
+    return next((r['cod'] for r in E['turno'].get('respondidas') or [] if r.get('caixa') == xid and r.get('cod') in E['mundo']['caixa'][xid]['opcoes']), '')
+
+
 def vence(E, xid, forcado=False):
-    """o prazo venceu (ou a caixa encheu): vale o padrão. Se o padrão não cabe mais (faltou a prata, a coisa), vale só o custo dele na opinião."""
-    x = E['mundo']['caixa'][xid]
-    if __import__('porta').dela(E, xid): __import__('porta').vence(E, xid, 'a caixa encheu' if forcado else 'o prazo venceu'); return      # (a equipe, porta)
+    """o prazo venceu (ou a caixa encheu): vale o que o jogador já tinha respondido (dita), e sem isso o padrão. Se a opção não cabe mais (faltou a prata, a coisa), vale só o custo do padrão na opinião."""
+    x = E['mundo']['caixa'][xid]; letra = dita(E, xid)
+    if __import__('porta').dela(E, xid): __import__('porta').vence(E, xid, 'a caixa encheu' if forcado else 'o prazo venceu', letra); return      # (a equipe, porta)
+    if letra:
+        try: _aplica_opcao(E, xid, letra, porque='o jogador já tinha respondido'); return
+        except SystemExit: pass
     try: _aplica_opcao(E, xid, x['padrao'], porque='a caixa encheu: o mais velho vence' if forcado else 'o prazo venceu: vale o padrão')
     except SystemExit:
         ef = [y for y in (x['efeitos'].get(x['padrao']) or []) if y[:1] == ['pessoa'] and len(y) == 5 and y[2] == 'memoria'] + [['mundo', 'caixa', xid, 'fim', 'poe', x['padrao']]]
@@ -111,7 +119,8 @@ def mesa(E):
 def recusa_fecha(E):
     if not tem(E) or not estado.eu(E): return []
     hoje = E['relogio']['dia']; ligadas = {q.get('caixa') for q in E['turno']['perguntas']}
-    return [f"o pedido {xid} da caixa vence {'hoje' if x['prazo'] <= hoje else 'amanhã'} e não está nas perguntas abertas: `caixa.py pergunta {xid}`" for xid, x in abertos(E) if x['prazo'] <= hoje + 1 and xid not in ligadas]
+    return [f"o jogador já respondeu o pedido {xid} da caixa ({dita(E, xid)}), e falta cumprir: `caixa.py responde {xid} {dita(E, xid)}` (se já não cabe, `caixa.py pergunta {xid}` pergunta de novo)" if dita(E, xid) else
+            f"o pedido {xid} da caixa vence {'hoje' if x['prazo'] <= hoje else 'amanhã'} e não está nas perguntas abertas: `caixa.py pergunta {xid}`" for xid, x in abertos(E) if xid not in ligadas and (x['prazo'] <= hoje + 1 or dita(E, xid))]
 
 
 if __name__ == '__main__':

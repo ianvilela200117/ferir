@@ -244,10 +244,11 @@ def responde(E, xid, letra):
     import batida; return batida.responde(E, k, xid, letra)
 
 
-def vence(E, xid, porque):
+def vence(E, xid, porque, letra=''):
+    """`letra`: a que o jogador já tinha dito, e o Mestre não cumpriu (caixa.dita); sem ela, vale o padrão. A história do fio não corre numa virada: fica para outro dia"""
     k = _eu(E)
     if _do_fio(E, k, xid): return _fio_fecha(E, k, xid, 'b', porque)
-    import batida; return batida.responde(E, k, xid, E['mundo']['caixa'][xid]['padrao'], porque)
+    import batida; return batida.responde(E, k, xid, letra or E['mundo']['caixa'][xid]['padrao'], porque)
 
 
 def negocia(E, xid, o_que, degrau):

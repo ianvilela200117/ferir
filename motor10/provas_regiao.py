@@ -208,8 +208,11 @@ def rg7():
     for _ in range(4): caixa.virada(dict(E, relogio=dict(E['relogio'], dia=E['relogio']['dia'] + 20))) if False else None
     E['relogio']['dia'] += 20; caixa.virada(E); vencidos = sum(1 for x in E['mundo']['caixa'].values() if x['fim'] == 'b')
     custo = gente.opiniao(E, q, eu)[0] < 0
+    # (o jogador de magia) o jogador respondeu com a letra, e o Mestre esqueceu de cumprir: a mesa manda o comando, o turno não fecha, e, vencido o prazo, vale a letra dele, e não o "calar"
+    E = com_personagem(mundo(1)); xd = caixa.nova(E, q, 'coisa dita', hoje, dict(a='sim', b='não'), dict(a=gente.lembra(E, q, eu, 'ajudou', 2), b=gente.lembra(E, q, eu, 'calou', -2)), 'b'); caixa.pergunta(E, xd)
+    t = turno.responde(E, f"{E['turno']['perguntas'][-1]['n']}a"); manda = f'`caixa.py responde {xd} a`' in t and any(f'`caixa.py responde {xd} a`' in x for x in caixa.recusa_fecha(E)); E['relogio']['dia'] += 2; caixa.virada(E); dita = manda and E['mundo']['caixa'][xd]['fim'] == 'a' and not caixa.recusa_fecha(E)
     return ('RG7 A CAIXA', f"o oitavo pedido forçou o mais velho (vale o padrão): {sn(forcou)}; a resposta fez a opção (e a memória): {sn(resp)}; o turno recusa fechar com o pedido vencendo sem pergunta: {sn(recusa_ok)}, "
-            f"e fecha com a pergunta ligada: {sn(ligada)}; vencido o prazo, vale o padrão ({vencidos - venceu_antes} pedidos), com custo na opinião: {sn(custo)}", forcou and resp and recusa_ok and ligada and custo and vencidos > venceu_antes)
+            f"e fecha com a pergunta ligada: {sn(ligada)}; vencido o prazo, vale o padrão ({vencidos - venceu_antes} pedidos), com custo na opinião: {sn(custo)}; a letra já dita pelo jogador não se perde: {sn(dita)}", forcou and resp and recusa_ok and ligada and custo and vencidos > venceu_antes and dita)
 
 
 def rg8():

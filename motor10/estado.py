@@ -667,7 +667,8 @@ def _lugar4b_erro(E, raiz, sub, val):
 def _morre(E, pid):
     """A MORTE, numa regra só: o morto não fica com nada. As peças e os núcleos dele caem SOLTOS onde ele morreu; as obras se desfazem; a carga e a prata ficam no
     estoque desse lugar. Quem foi junto na saída de outro deixa de estar nela; a saída de quem a comandava fica escrita, para a caça fazer as contas."""
-    p = E['gente'][pid]; lid = onde(E, pid); l = E['lugares'][lid]; dia = E['relogio']['dia']
+    p = E['gente'][pid]; d = descida(E, pid) or {}; lid = (d.get('encontro') or {}).get('onde') if d.get('fase') == 'luta' else None
+    lid = lid if lid in E['lugares'] else onde(E, pid); l = E['lugares'][lid]; dia = E['relogio']['dia']      # (a equipe, feitiços) quem morre na luta da boca da passagem cai na boca, onde a tela diz que o corpo ficou, e não na sala de onde recuou
     p['morte'] = dict(dia=dia, bloco=E['relogio']['bloco'], onde=lid, prata=p['moedas'] if _int(p.get('moedas')) and p['moedas'] > 0 else 0,
                       carga={b: q for b, q in (p.get('carga') or {}).items() if _num(q) and q > 0})       # o que ele deixou (a MESA de quem morreu diz); save antigo: sem estes dois campos, não se diz quanto
     vestia = [i for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('uso')]

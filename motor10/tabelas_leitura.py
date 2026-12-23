@@ -56,6 +56,8 @@ RODAPE = 135                # o que o ato.py ainda escreve embaixo do quadro
 # a tela encolhe até caber, passo a passo: (quantas letras do "o que faz" cabem na linha, com pelo menos quantas linhas de ordem, e se ainda leva o "não agora" e o "valem sozinhas"). A ordem que perde a linha
 # vai no "também"; o que uma técnica faz é das últimas coisas a sair (o nome dela sozinho não diz nada a quem a lê pela primeira vez), e no passo −1 saem o preço e o nome que a ordem já diz
 TEXTO = ((90, 8, True), (60, 7, True), (48, 6, True), (48, 4, False), (0, 3, False), (-1, 3, False))      # (48: a de render-se cabe inteira, com o preço)
+PRECO_CURTO = (('sem gastar ação', 'sem ação'), (' até o próximo turno dele', ' por uma rodada'), (', e, acabado o turno, fica exposto (+50% no dano que leva) até o fim da rodada', ', e depois fica exposto (+50% no dano que leva)'), ('se a luta acaba antes', 'se a luta acabar logo'))      # o preço da única em curto, para caber inteiro na linha
+PRECO_UNICA = 170            # e até onde ele vai (o das outras ordens, 64)
 SOZINHAS_BYTES = 200        # "valem sozinhas" e "não agora", no máximo
 
 # ---------- 5. a aberta ----------
