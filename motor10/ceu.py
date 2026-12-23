@@ -63,12 +63,18 @@ def _xy(E, lid):
 def terras(E): return sorted(k for k, l in E['lugares'].items() if isinstance(l, dict) and l.get('tipo') in ('capital', 'cidade') and _xy(E, k)) or ['']
 
 
-def terra(E, lid, pid=None):
-    """a terra de um lugar: a da capital ou da cidade mais perto. A estrada é da terra da ponta mais perto de quem anda (a primeira metade, a de onde saiu; depois, a de para onde vai)"""
+def terra(E, lid, pid=None, t=None):
+    """a terra de um lugar: a da capital ou da cidade mais perto. A estrada é da terra da ponta mais perto de quem anda (a primeira metade, a de onde saiu; depois, a de para onde vai). No encontro, o bloco `t`
+    em que o bando (ou o bicho) apareceu é o que se andava: a terra é a de onde esse bloco começou, a mesma que a MESA dizia antes de andar (no acampamento ninguém andou: viagem.acampa).
+    O ermo tem o céu do povoado de onde se vai a ele: o que a MESA disse a quem saiu para caçar é o que ele acha lá"""
     l = E['lugares'].get(lid) or {}
     if l.get('tipo') == 'estrada':
         v = estado.viagem(E, pid) if pid in E['gente'] else None; pt = l.get('ponta') or [None]
-        lid = (v['sai'] if 2 * v.get('feitos', 0) < v.get('longe', 1) else v['para']) if v and v.get('estrada') == lid else pt[0]
+        f = v.get('feitos', 0) - (1 if t is not None and t < estado.agora(E) and v.get('fase') in ('encontro', 'luta') and not (v.get('encontro') or {}).get('parado') else 0) if v else 0
+        lid = (v['sai'] if 2 * f < v.get('longe', 1) else v['para']) if v and v.get('estrada') == lid else pt[0]
+    elif l.get('tipo') == 'ermo':
+        povo = [k for k in l.get('vizinhos') or [] if (E['lugares'].get(k) or {}).get('tipo') in M.POVOADOS and _xy(E, k)]; casa = (E['gente'].get(pid) or {}).get('lugar')
+        lid = casa if casa in povo else povo[0] if povo else lid
     a = _xy(E, lid) or next((q for q in (_xy(E, k) for k in l.get('vizinhos') or []) if q), None); ts = terras(E)
     return ts[0] if a is None else min(ts, key=lambda k: ((_xy(E, k) or a)[0] - a[0]) ** 2 + ((_xy(E, k) or a)[1] - a[1]) ** 2)
 
@@ -96,12 +102,12 @@ def _em(E, z, t):
 
 def nome(E, lid, t=None, pid=None):
     """o céu de um lugar agora (ou no bloco `t`): 'limpo', 'chuva', 'vento', 'neblina', 'lama', 'calor'; '' se a regra não vale neste mundo ou se ali não há céu"""
-    return _em(E, terra(E, lid, pid), estado.agora(E) if t is None else t) if vale(E) and aberto(E, lid) else ''
+    return _em(E, terra(E, lid, pid, t), estado.agora(E) if t is None else t) if vale(E) and aberto(E, lid) else ''
 
 
 def muda(E, lid, t=None, pid=None):
     """(daqui a quantos blocos o céu muda, para o quê), ou None se não muda em um dia"""
-    t = estado.agora(E) if t is None else t; z = terra(E, lid, pid); q = _em(E, z, t)
+    t = estado.agora(E) if t is None else t; z = terra(E, lid, pid, t); q = _em(E, z, t)
     return next(((k, x) for k in range(1, K.OLHA + 1) for x in [_em(E, z, t + k)] if x != q), None)
 
 

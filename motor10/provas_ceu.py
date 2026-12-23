@@ -229,8 +229,9 @@ def ce6():
 def ce7():
     R = {}; n = lambda q, k='tiro': f"−{abs(T.TEMPO[q][k])}"
     for molde, sente in (('caça', dict(chuva=n('chuva') + ' no tiro', vento=n('vento') + ' no tiro', neblina=f"{n('neblina')} no tiro nas {K.FREIO['neblina']['ate']} primeiras rodadas, e nelas a flecha não acha ninguém a mais de {K.FREIO['neblina']['casas']} casas", lama='quem anda leva 1 casa')),
-                         ('torre', dict(chuva=n('chuva') + ' no feitiço mirado', vento=n('vento') + ' no feitiço mirado', neblina=(n('neblina') + ' no feitiço mirado', ' nas 2 primeiras rodadas'))), ('forja', {})):
-        E, pid = mundo(molde, 'a' if molde != 'forja' else 'a'); forra = [k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('uso') and it.get('tipo') == 'armadura']
+                         ('torre', dict(chuva=n('chuva') + ' no feitiço mirado', vento=n('vento') + ' no feitiço mirado', neblina=n('neblina') + ' no feitiço mirado nas 2')), ('forja', {})):
+        E, pid = mundo(molde, 'a' if molde != 'forja' else 'a'); eu(E)['habilidades'] = {k: v for k, v in (eu(E).get('habilidades') or {}).items() if k not in H.ARTES}      # (a junção) o berço pode nascer com uma Arte que voa: a linha dela tem a prova própria, abaixo
+        forra = [k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('uso') and it.get('tipo') == 'armadura']
         for q in K.ESTADOS:
             with ceu_de(q): x = ceu.no_alto(E)
             um, _, dois = x.partition('\n'); R[f'{molde}, {q}: a primeira linha'] = um.startswith(f' · céu: {K.DIZ[q]}') and len(um) < 90
@@ -272,6 +273,22 @@ def ce7():
             acha.append(ceu._em(E, ceu.terra(E, v['para']), t + v['longe'] - 1)); m = next(((j, x) for j, x in enumerate(acha, 1) if x != q), None); parte = txt.split('; seguindo viagem')
             marca(E, pid, viagem=v); fica = [ceu.nome(E, k, t + j, pid) for j in range(1, v['longe'])]; n += 1; dif += len(parte) > 1; mau += (len(parte) > 1) != (fica != acha) or len(parte) > 1 and parte[1] != (ceu._promessa(q, m, t) if m else ', é este até chegar')
     R[f'na estrada de duas terras: {n} blocos, {dif} em que seguir muda a promessa, {mau} ditos errado'] = n > 100 and dif > 10 and mau == 0
+    # (a conferência) o bando que aparece no bloco que ele anda traz o céu que a MESA dizia antes de andar, também no bloco do meio, onde a estrada passa de uma terra à outra; e o do acampamento, o de onde ele dormia
+    E, pid = mundo('caça'); g = viagem._encontro; n = 0; mau = []; viagem._encontro = lambda *a, **k: dict(tipo='bando', n=1, nivel=3, taxa=1, viu='nós')
+    try:
+        for k, l in [x for x in E['lugares'].items() if x[1].get('tipo') == 'estrada']:
+            za, zb = (ceu.terra(E, x) for x in l['ponta']); lg = l.get('longe') or 2
+            for f in range(lg if za != zb else 0):
+                t = next(t for t in range(6 * (7 * f + 3), 9999) if t % M.BLOCOS_DIA < 5 and ceu._em(E, za, t) != ceu._em(E, zb, t))      # um bloco em que as duas terras têm céus diferentes
+                for dorme in (False, True):
+                    E['turno']['lutas'] = []; descansa(E, pid); E['relogio'].update(dia=t // M.BLOCOS_DIA + 1, bloco=t % M.BLOCOS_DIA); marca(E, pid, viagem=dict(fase='anda', estrada=k, feitos=f, longe=lg, sai=l['ponta'][0], para=l['ponta'][1], com=[], devagar=True)); q = ceu.nome(E, k, pid=pid)
+                    quieto(viagem.acampa, E, pid, 1) if dorme else quieto(viagem.anda, E, pid); v = estado.viagem(E, pid); c = ceu.na_luta(E, dict(A=[{'id': pid}], B=[], inicio='longe'), []); n += 1
+                    if v['fase'] != 'encontro' or v['feitos'] != f + (not dorme) or c['q'] != q or q != 'limpo' and f'O céu da luta: {K.DIZ[q]}' not in viagem.le(E, pid): mau.append((l.get('nome'), f, dorme, q, c['q']))
+    finally: viagem._encontro = g
+    R[f'o encontro na estrada de duas terras tem o céu que a MESA dizia antes de andar ({n} casos; errado: {mau[:2]})'] = n >= 20 and not mau
+    # (a conferência) o ermo tem o céu do povoado de onde se sai para caçar, também quando o mapa o põe mais perto de outra cidade (num dos três mundos abertos, um dos seis ermos)
+    E, pid = mundo('caça'); lid, er = next((v, k) for k, l in E['lugares'].items() if l.get('tipo') == 'ermo' for v in l.get('vizinhos') or [] if (E['lugares'].get(v) or {}).get('tipo') in M.POVOADOS); longe_ = E['lugares'][next(z for z in ceu.terras(E) if z != ceu.terra(E, lid))]
+    E['lugares'][er].update(x=longe_['x'], y=longe_['y']); eu(E)['lugar'] = lid; R['quem sai para caçar acha no ermo o céu que a MESA dizia no povoado'] = all(ceu.nome(E, er, t, pid) == ceu.nome(E, lid, t, pid) for t in range(0, M.ANO * M.BLOCOS_DIA, 7))
     import turno; F, _ = mundo('caça')
     with ceu_de('chuva'): mesa = quieto(turno.mesa, F)
     mesa = mesa if isinstance(mesa, str) else '\n'.join(mesa); R['é a primeira linha da MESA'] = '· céu: chuva' in mesa.split('\n')[0]; R['o Mestre lê do teto'] = '"teto": true' in mesa
