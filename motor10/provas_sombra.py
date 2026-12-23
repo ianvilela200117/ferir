@@ -17,7 +17,7 @@ Uso: python3 provas_sombra.py [N]      (N: quantas rolagens e vidas; sem ele, 12
 import contextlib, copy, io, json, os, random, re, sys
 os.environ.setdefault('MOTOR10_SEM_LEITURA', '1')      # (com a frente LEITURA no motor, cada tela ensaia a luta e custa meio segundo: o banco anda sem ela, e a SO1 a liga para olhar a tela da boca)
 import tabelas as T, tabelas_mundo as M, tabelas_manha as TM, tabelas_sombra as TS, tabelas_masmorra as K
-import estado, ato, manha, gente, sombra, teste, luta, turno
+import estado, ato, manha, gente, sombra, teste, luta, magia, turno
 import masmorra as MS
 import provas_masmorra as PMA
 
@@ -168,6 +168,8 @@ def so1(n):
         R['a ordem dele não solta os outros'] = all(luta._ordem_de(S2, f) == 'segurar' for f in luta.de_pe(S2, 'A') if not f.get('controla'))
         luta.ordem(S2, 'grupo: atacar'); R['`grupo: atacar` solta todos'] = all(luta._ordem_de(S2, f) == 'atacar' for f in luta.de_pe(S2, 'A') if not f.get('controla')) and not sombra._seguram(S2)
         S2 = copy.deepcopy(S); next(f for f in S2['L'] if f['nome'] == 'Maro')['estado'] = 'saiu'; q = sombra.diz_boca(S2); R['quem comanda saiu da luta: a tela ainda diz quem segura e como solta'] = len(q) == 1 and '`grupo: atacar`' in q[0] and 'Maro' not in q[0] and 'em você' not in q[0]
+        S2 = copy.deepcopy(S); e = luta.por_nome(S2, 'Tomé'); e.update(estado='caido', pv=0, curado=0); luta.por_nome(S2, 'Maro').update(carga={'cura:0': 1}, x=e['x']); q = magia.cura_ao_alcance(S2, e); e['curado'] = e['pvmax']; q2 = magia.cura_ao_alcance(S2, e)
+        R['quem caiu com a cura do dia já gasta: a parada diz que a poção só o firma'] = 'há cura ao alcance' in q and 'só firma' not in q and q2.endswith('só firma quem caiu, não levanta)')
         # quem fica na frente na boca: se outro aguenta bem mais, a tela diz a ordem exata, e ela faz o que diz
         def pvs(**k):
             E = cena(com=('tome', 'rute')); d = json.loads(json.dumps(desc(E))); d['ordem'] = ['eu', 'tome', 'rute']; MS._marca(E, 'eu', d, 'a prova põe o Maro na frente')
@@ -194,6 +196,24 @@ def so1(n):
                 passos += max(viu, default=x0) > x0
             return passos
         a, b = roda(False), roda(True); R[f'segurando, ninguém sai da boca ({a} de {k} lutas); soltos, saem ({b} de {k})'] = a == 0 and b == k
+    # quem atira de fora não limpa a cripta sem risco: o morto que parou na porta e não alcança ninguém volta para a sala, e a luta acaba (antes, ia-se à casa -7, tomava-se fôlego, e ele ficava de alvo)
+    with PMA.pasta():
+        tiros = []; faz = 0
+        for i in range(k):
+            E = cena(semente=1 + i, com=()); quieto(MS.atacar, E, 'eu', None, True); S = aberta(E)
+            for f in S['L']:
+                if f['lado'] == 'A': f['x'] = -7; f['arma'] = dict(f['arma'], distancia=True, alcance=12, folego=1); f['pv'] = f['pvmax'] = 900
+            with open(estado.arq_abre(desc(E)['luta']), 'w', encoding='utf-8') as arq: json.dump(S, arq, ensure_ascii=False)
+            for _ in range(12):
+                if not aberta(E): break
+                r = quieto(MS.luta_roda, E, 'eu', ['Maro: segurar'])
+            tiros.append((desc(E) or {}).get('sala') == 'cripta_2' and E['lugares']['cripta_3']['bichos'].get('esqueleto', 0) >= 1 and 'voltam para a sala' in r['texto'] and estado.valida(E) == [])
+        E = cena(com=()); quieto(MS.atacar, E, 'eu', None, True); S = aberta(E)
+        def fecha(x, **m):
+            Z = copy.deepcopy(S)
+            for f in Z['L']: f.update(x=x if f['lado'] == 'A' else -4, **(m if f['lado'] == 'B' else {}))
+            return sombra.volta_para_dentro(Z)
+        R[f'quem atira de fora não tem o morto de alvo parado: ele volta para a sala ({sum(tiros)} de {k})'] = all(tiros) and fecha(-6) and not fecha(-5) and not fecha(-6, feiticos=['seta']) and not fecha(-6, sopro=dict(folego=1)) and not fecha(-6, tracos=[])
     # quem recua passa por trás, seja quem for que esteja atrás dele; e a ordem que não consegue sair do lugar diz por quê
     for tras in ('espada', 'arco', 'besta', 'mago:arcano'):
         X = [recua_com(tras, i) for i in range(12)]; viva = [x for x in X if x[1]['estado'] == 'pe']; R[f'com {tras} atrás, quem recebe a ordem de recuar sai da frente ({sum(x[1]["x"] < 0 for x in viva)} de {len(viva)} que viveram)'] = len(viva) >= 8 and all(x[1]['x'] < 0 for x in viva)
@@ -372,7 +392,7 @@ def so3(n):
             with dado(19): quieto(MS.contornar, E, 'eu', 'cripta_5'); t = quieto(MS.voltar, E, 'eu')['texto']
             quieto(MS.atacar, E, 'eu')
             for _ in range(20):
-                if desc(E) and desc(E).get('fase') == 'luta': quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: fugir"])
+                if desc(E) and desc(E).get('fase') == 'luta' and recusa(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: fugir"]): quieto(MS.luta_roda, E, 'eu', [])      # (a fuga que falhou só se tenta de novo na rodada seguinte)
             if E['gente']['eu']['estado'] == 'vivo' and desc(E) and desc(E)['sala'] == 'cripta_5': break
         d = desc(E) or {}; R['quem foge da luta para dentro sabe por onde veio, e o `recuar` que a tela oferece vale'] = d.get('sala') == 'cripta_5' and d.get('anterior') == 'cripta_3' and d.get('caminho', [])[-2:] == ['cripta_3', 'cripta_5'] and estado.valida(E) == []
         # entre dois bandos (a sala de onde veio também tem gente): quem foge da luta corre para o lado da escada, e o `recuar` segue sendo a sala de onde veio (antes: ia de um bando ao outro sem fim)
@@ -383,7 +403,7 @@ def so3(n):
             quieto(MS.atacar, E, 'eu'); r = None
             for _ in range(20):
                 if (desc(E) or {}).get('fase') != 'luta': break
-                r = quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: fugir"])
+                if recusa(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: fugir"]): quieto(MS.luta_roda, E, 'eu', [])
             return r
         for s in range(8):
             E = cercado(); r = larga_a_luta(E)
@@ -744,6 +764,13 @@ def so11(n):
         for x in E['lugares']['cripta_2'].get('armadilhas') or []: x['estado'] = 'achada'
         quieto(MS.ir, E, 'eu', 'cripta_2'); fala = [recusa(f, E, 'eu', 'cripta_3') or '' for f in (MS.contornar, MS.desarmar, MS.disparar)] if desc(E)['fase'] == 'armadilha' else []
     R['diante da armadilha, o nome da sala não é o número: recusa com a frase'] = len(fala) == 3 and all('Primeiro a armadilha' in x and 'Nada mudou' in x for x in fala)
+    # duas armadilhas achadas: resolvida uma, a tela não oferece o `pegar` que a outra ainda recusa; e quem não leva tocha ouve quem a leva
+    E = PMA.vila(1); l = E['lugares']['cripta_2']; l.update(bichos={}, estoque=dict(prata=5)); l['armadilhas'] = [dict(l['armadilhas'][0]), dict(l['armadilhas'][0])]
+    with PMA.pasta(), dado(19):
+        q = recusa(MS.descer, E, 'eu', 'cripta', com=['tome'], luz='tocha', quem_luz='tome') or ''; quieto(MS.descer, E, 'eu', 'cripta', com=(), ordem=['eu'], luz='tocha', quem_luz='eu'); quieto(MS.ir, E, 'eu', 'cripta_2')
+        t1 = quieto(MS.disparar, E, 'eu', 1)['texto']; f1 = desc(E)['fase']; nao = recusa(MS.pegar, E, 'eu') or ''; t2 = quieto(MS.disparar, E, 'eu', 1)['texto']
+    R['com uma armadilha ainda à frente, a tela diz que o grupo segue parado e não oferece o `pegar`; resolvida, oferece'] = f1 == 'armadilha' and 'masmorra.py pegar' not in t1 and 'À vista: 5 de prata' in t1 and 'segue PARADO' in t1 and 'armadilha' in nao and '`masmorra.py pegar`' in t2 and 'PARADO' not in t2
+    R['quem não leva a tocha ouve quem a leva, com a palavra que o comando aceita'] = 'Tomé não leva tocha' in q and '`quem_luz=eu`' in q
     return _fim('SO11 O MACACO', R, ' · '.join((r1 + r2)[:3]))
 
 

@@ -404,7 +404,7 @@ def le11(n):
             for _ in range(14):
                 if S['fim']: break
                 luta.rodada(S); menor = min([menor] + [e['x'] for e in S['L'] if e['lado'] == 'B'])
-            if mas: passou += menor < -TL.PORTA; saiu += f['estado'] == 'saiu'; ficou += f['estado'] == 'pe'
+            if mas: passou += menor < -TL.PORTA; saiu += f['estado'] == 'saiu' or S['fim'] == 'impasse'; ficou += f['estado'] == 'pe'
             else: fora += menor < -TL.PORTA
     R[f'na masmorra, nenhum passou de {TL.PORTA} casas da porta'] = passou == 0; R['quem recua do morto sai da luta'] = saiu >= 0.95 * q; R['fora dela, o morto vai atrás como sempre'] = fora > q / 2
     S = abre([heroi()], bichos.bando('lobo', n=1), 'perto'); S['masmorra'] = 'm1'; e = luta.de_pe(S, 'B')[0]; R['o vivo não tem porta'] = not leitura.porta(e, -9); R['nem o morto do seu lado'] = not leitura.porta(dict(luta.de_pe(abre([heroi()], criaturas.bando('esqueleto', n=1)), 'B')[0], lado='A'), -9)

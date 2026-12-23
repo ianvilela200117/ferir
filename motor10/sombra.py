@@ -98,6 +98,24 @@ def _tapa(S, f, a):
         'toma outro tanto da escada' if a.get('ocupa', 1) != f.get('ocupa', 1) else ''
 
 
+def fora_do_alcance(S, f, e):
+    """quantas casas faltam a `f`, da casa, para o morto `e` não o alcançar mais do lugar onde a porta o para (3.20); 0: já não alcança"""
+    import luta, tabelas_leitura as TL
+    return max(0, f['x'] + TL.PORTA + max(1, luta.arma_de(S, e)['alcance']) + 1)
+
+
+def volta_para_dentro(S):
+    """(o gancho do luta, no fim da rodada) na masmorra o morto não passa de 4 casas da porta (3.20). Chegou lá e não alcança mais ninguém da casa: ele não fica de alvo, volta para a sala, e a luta
+    acaba sem campo de ninguém. Sem isto, quem atira ou lança ia até a casa de fora, tomava fôlego, e limpava a cripta sem risco. O morto que atira, lança ou sopra responde de lá: segue como estava"""
+    import luta, tabelas_leitura as TL
+    A, B = luta.de_pe(S, 'A'), luta.de_pe(S, 'B')
+    if not A or not B or min(e['x'] for e in B) > -TL.PORTA: return False
+    if not all(luta.tem(e, 'sem vida') and not (luta.arma_de(S, e)['distancia'] or e.get('feiticos') or e.get('sopro')) for e in B) or any(fora_do_alcance(S, f, e) for f in A for e in B): return False
+    for f in A:
+        if f.get('jura_pende'): f['jura_quebrou'] = f.pop('jura_pende')      # recuou até ali: o "quebro" aconteceu, como em quem sai da luta recuando
+    return True
+
+
 def cabem(E, sid, n):
     """(os ganchos do masmorra._vaga e do _vem) dos que chegam a esta sala, quantos cabem ({espécie: quantos}): o ninho não recebe da própria espécie mais do que comporta, e quem não cabe
     segue onde estava. Sem isto, a ratazana que vagueia entrava na capela cheia de ratazana e o save acusava bicho demais (o gesto escondido faz o tempo passar ao lado de quem mora ali)"""
@@ -244,7 +262,7 @@ def _a_mao(E, pid, d, q):
     MS = _MS(); sid = d['sala']; est = {b: int(q) for b, q in estado.livre(E, sid).items() if q >= 1}
     its = sorted((it for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it)), key=lambda it: (-(it.get('cat') or 0), it['id']))
     x = ["`pegar` (" + MS._e(f"{min(q, TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS)}" + (f" dos {q}" if q > (TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS) else '') + f" de {'prata' if b == 'prata' else estado.nome_bem(b)}" for b, q in est.items()) + ')'] if est else []
-    return x + [f"`pegar {it['id']}` ({it['nome']}" + (f": {round(100 * chance(E, pid, d, [q], it)[1])}%, debaixo do olho deles" if (it.get('cat') or 0) > _cat_da_sala(E, sid) else '') + ')' for it in its[:TS.PECAS_DIZ]]
+    return x + [f"`pegar {it['id']}` ({it['nome']}" + (f": {_pc(chance(E, pid, d, [q], it)[1])}, debaixo do olho deles" if (it.get('cat') or 0) > _cat_da_sala(E, sid) else '') + ')' for it in its[:TS.PECAS_DIZ]]
 
 
 def diante(E, pid, d):
@@ -274,8 +292,8 @@ def gestos(E, pid, d):
         if MS._ve(E, pid, d, q): x.append('`procurar`')
         x += [f"`abrir {v}`" for v in saidas(E, d) if (MS.porta(E, sid, v) or {}).get('estado') == 'trancada']
     vai = [v for v in saidas(E, d) if (MS.porta(E, sid, v) or {}).get('estado') not in ('trancada', 'emperrada')]; L = []
-    if x: L.append(f"{MS._pn(E, q)}, {round(100 * chance(E, pid, d, [q])[1])}%: " + ' · '.join(x))
-    if vai: L.append(('o grupo todo, ' if len(g) > 1 else '' if x else f"{MS._pn(E, pid)}, ") + ('' if x and len(g) == 1 else f"{round(100 * chance(E, pid, d, g)[1])}%: ") + ' ou '.join(f"`contornar {v}`" for v in vai) + ' (passa ao largo deles)')
+    if x: L.append(f"{MS._pn(E, q)}, {_pc(chance(E, pid, d, [q])[1])}: " + ' · '.join(x))
+    if vai: L.append(('o grupo todo, ' if len(g) > 1 else '' if x else f"{MS._pn(E, pid)}, ") + ('' if x and len(g) == 1 else f"{_pc(chance(E, pid, d, g)[1])}: ") + ' ou '.join(f"`contornar {v}`" for v in vai) + ' (passa ao largo deles)')
     return ['SEM SER VISTO (cada gesto é um teste, e cada um a mais na mesma sala pesa; falhou, eles acordam): ' + (' · ' if len(g) == 1 else '; ').join(L) + '.'] if L else []
 
 
@@ -716,7 +734,7 @@ def mesa(E):
     x = [f"**A guarda {estado.de(E, m['onde'])} espera você** pela mão na bolsa de {_vitima(E, m)}: ao voltar lá, a multa ({m['multa']} de prata) ou o cepo."] if m and m['onde'] in E['lugares'] else []
     if estado.fora(E, pid) or E['lugares'].get(lid, {}).get('tipo') not in M.POVOADOS: return x
     al = alerta(E, pid, lid)
-    if al: x.append(f"**De olho na bolsa:** aqui todo furto está {_al_diz(E, pid, lid)} mais difícil (o último some no Dia {max(y[0] for y in furtos(E, pid, lid)) + TS.ALERTA_DIAS}).")
+    if al: x.append(f"**De olho na bolsa:** a vila deu pela falta, e aqui o dado de todo furto tem de vencer um número maior: {_al_diz(E, pid, lid)} (o último some no Dia {max(y[0] for y in furtos(E, pid, lid)) + TS.ALERTA_DIAS}).")
     if p['moedas'] < TS.POBRE:
         c = _caminhos(E, pid)
         if c: x.append('**Sem prata**, 1 bloco cada: ' + ' · '.join(c) + '.')

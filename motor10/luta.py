@@ -1786,6 +1786,7 @@ def _fecha_rodada(S):
             if f.get('jura_pende'): f['jura_quebrou'] = f.pop('jura_pende')      # (o conserto da fase 3) saiu da luta recuando: o "quebro" aconteceu
             f['estado'] = 'saiu'; diz(S, f"  {f['nome']} SAI DA LUTA"); _para(S, f, f"{f['nome']} saiu da luta")
     _fim(S)
+    if S.get('masmorra') and not S['fim'] and __import__('sombra').volta_para_dentro(S): S['fim'] = 'impasse'; diz(S, '  Os mortos param na porta, não alcançam mais ninguém, e voltam para a sala: a luta acaba aqui.')      # (a equipe, sombra) quem atira de fora não os tem de alvo parado
     S['sem_dano'] = 0 if S['dano_r'] >= T.IMPASSE_MIN else S['sem_dano'] + 1
     if S['sem_dano'] >= T.IMPASSE and not S['fim']:
         S['fim'] = 'impasse'; diz(S, f"  IMPASSE: {T.IMPASSE} rodadas em que ninguém feriu ninguém de verdade. Os dois lados se separam.")

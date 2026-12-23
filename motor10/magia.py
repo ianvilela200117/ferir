@@ -1752,12 +1752,13 @@ def campo(S):
 def cura_ao_alcance(S, e):
     """a parada de quem caiu do lado da casa ganha a frase quando há cura ou poção ao alcance"""
     if e['lado'] != 'A': return ''
+    fim = '; mas a cura do dia já acabou: só firma quem caiu, não levanta)' if int(e['pvmax'] * T.CURA_TETO) <= e.get('curado', 0) else ')'      # (a equipe, sombra) a tela mandava dar a poção que não levantava ninguém
     for o in L.de_pe(S, 'A'):
         for k in o.get('feiticos') or []:                   # (a equipe, MAGIA) a cura que chega de longe: a em roda, a do seu jeito, a cheia
             if TM.FEITICOS[k]['tipo'] != 'cura' or L.dist(o, e) <= 1 and k == 'cura' or e['lado'] != o['lado']: continue
-            if L.dist(o, e) <= max(TM.FEITICOS[k].get('area', 0), TM.FEITICOS[k]['alc'], 1) and o.get('mana', 0) >= custo(o, k): return f" (há cura ao alcance: {o['nome']} sabe {nome(k)})"
-            if o.get('controla') and cheio_de(k) and L.dist(o, e) <= ficha(k, True)['alc'] and o.get('mana', 0) >= custo(o, k, True): return f" (há cura ao alcance: a {nome_c(k, True)} de {o['nome']} chega até lá)"
+            if L.dist(o, e) <= max(TM.FEITICOS[k].get('area', 0), TM.FEITICOS[k]['alc'], 1) and o.get('mana', 0) >= custo(o, k): return f" (há cura ao alcance: {o['nome']} sabe {nome(k)}{fim}"
+            if o.get('controla') and cheio_de(k) and L.dist(o, e) <= ficha(k, True)['alc'] and o.get('mana', 0) >= custo(o, k, True): return f" (há cura ao alcance: a {nome_c(k, True)} de {o['nome']} chega até lá{fim}"
         if L.dist(o, e) > 1: continue
-        if 'cura' in (o.get('feiticos') or []) and o.get('mana', 0) >= custo(o, 'cura'): return f" (há cura ao alcance: {o['nome']} sabe curar)"
-        if pocoes(o, 'cura'): return f" (há cura ao alcance: {o['nome']} leva poção de cura)"
+        if 'cura' in (o.get('feiticos') or []) and o.get('mana', 0) >= custo(o, 'cura'): return f" (há cura ao alcance: {o['nome']} sabe curar{fim}"
+        if pocoes(o, 'cura'): return f" (há cura ao alcance: {o['nome']} leva poção de cura{fim}"
     return ''

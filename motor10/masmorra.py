@@ -772,7 +772,7 @@ def _luz_escolhe(E, g, luz, quem):
     if luz in ('nada', 'nenhuma', None): return dict(tipo=None, quem=None)
     if luz == 'tocha':
         q = quem or (tem_t[0] if tem_t else None)
-        if q not in g or q not in tem_t: sys.exit(f"{'ninguém do grupo leva tocha' if not tem_t else _pn(E, q) + ' não leva tocha' if q in E['gente'] else 'quem leva a luz é do grupo'} (a loja vende: 1 de prata)")
+        if q not in g or q not in tem_t: sys.exit(f"{'ninguém do grupo leva tocha' if not tem_t else _pn(E, q) + ' não leva tocha' if q in E['gente'] else 'quem leva a luz é do grupo'} ({'quem tem: ' + _e(f'{_pn(E, c)}, `quem_luz={c}`' for c in tem_t) if tem_t else 'a loja vende: 1 de prata'})")
         return dict(tipo='tocha', quem=q)
     if luz in ('feitiço', 'feitico'):
         q = quem or ((mana or sabe)[0] if sabe else None)
@@ -887,7 +887,7 @@ def _aqui(E, pid):
     if not d: return []
     sid = d['sala']; l = _sala(E, sid); L = []
     gd = l.get('guardado')
-    if d.get('fase') == 'encontro': L += __import__('sombra').a_vista(E, pid, d)      # (a equipe, sombra) com gente à frente, a tela não conta o que o escuro esconde, nem oferece o `pegar` que seria recusado
+    if d.get('fase') in ('encontro', 'armadilha'): L += __import__('sombra').a_vista(E, pid, d)      # (a equipe, sombra) com gente (ou a armadilha por resolver) à frente, a tela não conta o que o escuro esconde, nem oferece o `pegar` que seria recusado
     elif isinstance(gd, dict) and not gd.get('aberto'): L.append(f"Aqui há {gd['nome']}, fechad{'a' if gd['nome'].startswith('a ') else 'o'}" + (' (com fechadura)' if gd.get('fechadura') is not None else '') + f": `masmorra.py abrir guardado`.")
     else:
         tem = _tesouro(E, sid)
@@ -1066,8 +1066,8 @@ def _resolve(E, pid, L):
         info = d.get('armadilha') or {}; d2 = json.loads(json.dumps(d)); d2.update(fase='anda', armadilha=None)
         _marca(E, pid, d2, f"o grupo segue {_em(E, d['sala'])}")
         return _depois_do_chao(E, pid, d['sala'], L, info.get('escondido', False), info.get('porta', False))
-    R = _fecha_blocos(E, pid, L)
-    return R or dict(fase=d.get('fase', 'anda'), texto='\n'.join(_txt(x) for x in L + _aqui(E, pid)))
+    R = _fecha_blocos(E, pid, L); mais = ['O grupo segue PARADO diante do que achou: `masmorra.py desarmar`, `contornar` ou `disparar` (ou `voltar`).'] if d.get('fase') == 'armadilha' else []
+    return R or dict(fase=d.get('fase', 'anda'), texto='\n'.join(_txt(x) for x in L + _aqui(E, pid) + mais))
 
 
 def desarmar(E, pid, n=None, quem=None):
@@ -1196,7 +1196,7 @@ def _luta_abre(E, pid, ini, surp, onde, L):
     quem = _diz_bando(enc['n'], enc.get('chefe') and {'qual': enc['chefe']}, dr)
     _marca(E, pid, d, f"o grupo luta com {quem} {_em(E, onde)} (começa {ini}" + ({'A': ', e o grupo perde o primeiro turno', 'B': ', eles surpreendidos'}.get(surp, '') or '') + ')')
     L = L + [_txt(f"A LUTA ABRE {_em(E, onde)} ({_largura_diz(E['lugares'][onde])}{'' if 'escuro' not in tempo else ', no ESCURO'}{', na água' if 'água' in tempo else ''}), começando {ini}" + ({'A': ': o grupo perde o primeiro turno', 'B': ': eles foram surpreendidos (perdem o primeiro turno)'}.get(surp, '') or '') + '.'),
-             quadro, f'Siga com `masmorra.py luta "{p["nome"]}: atacar"` (ou `ato.py luta roda {d["luta"]} "{p["nome"]}: ordem"`); acabada a luta, as contas saem sozinhas.' + unica_oficio.aviso(E, pid)]
+             quadro, f'Siga com `masmorra.py luta "{p["nome"]}: atacar"`; acabada a luta, as contas saem sozinhas.' + unica_oficio.aviso(E, pid)]
     return dict(fase='luta', luta=estado.arq_abre(d['luta']), encontro=enc, texto='\n'.join(L))
 
 
@@ -1699,7 +1699,7 @@ def ver(E, pid):
         lz = d.get('luz') or {}
         L.append(f"A luz: {_luz_diz(E, lz)}." if lz.get('tipo') else 'Sem luz: ESCURO' + (' (a sala tem fogo aceso)' if l.get('acesa') else '') + '.')
         L.append(_alarme_diz(E, d['masmorra']) + '.')
-        L.append('O grupo, na ordem de marcha: ' + ', '.join(f"{_pn(E, c)} (PV {E['gente'][c]['pv']}/{estado.pv_max(E['gente'][c])}" + (', atrás na luta' if _de_tras(E, c) else '') + ')' for c in _ordem(E, pid, d)) + '.')
+        L.append(f"O grupo, na ordem de marcha{' (o PV de antes da luta: o de agora está no quadro dela)' if d.get('fase') == 'luta' else ''}: " + ', '.join(f"{_pn(E, c)} (PV {E['gente'][c]['pv']}/{estado.pv_max(E['gente'][c])}" + (', atrás na luta' if _de_tras(E, c) else '') + ')' for c in _ordem(E, pid, d)) + '.')
         mp = _mapa_diz(E, pid, d)
         if mp: L.append('O mapa que o grupo viu: ' + ' · '.join(mp))
         if d.get('fio') is not None or d.get('correia'): import unica_oficio; L += [x for x in (unica_oficio.saida_diz(E, pid, d), 'Amarrados pela correia: ' + _e(_pn(E, c) for c in (d.get('correia') or {}).get('ids') or []) + '.' if d.get('correia') else '') if x]      # (a parte 10)
