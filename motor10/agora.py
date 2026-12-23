@@ -235,7 +235,7 @@ def linhas(S):
         if f['lado'] != 'A' or not f.get('controla') or f['estado'] != 'pe' or S.get('fim'): continue
         os_ = opcoes(S, f); HB = _hb(); w = _lt().arma_de(S, f); soz = [k for k in (f.get('hab') or {}) if k in SOZINHAS and HB.arma_ok(S, f, k, w) and (f.get('feiticos') or H.HABILIDADES[k]['campo'] != 'lançar')] if S.get('hab') else []
         if not os_ and not soz: continue
-        uma = '; o feitiço com `sempre` segue até a Mana acabar, o alvo cair ou vir outra ordem; sem ele, e a poção e o encanto, saem uma vez e volta a ordem de antes' if any(o.get('magia') for o in os_) else ''      # (a ordem de magia não é "a de antes" que fica: o mago da seta lançava uma e ia bater de cajado)
+        uma = '; o feitiço com `sempre` segue até a Mana acabar, o alvo cair ou vir outra ordem; sem ele, e a poção e o encanto, saem uma vez e volta a ordem de antes (se não há, quem lançou segura onde está, e a luta para)' if any(o.get('magia') for o in os_) else ''      # (a ordem de magia não é "a de antes" que fica: o mago da seta lançava uma e ia bater de cajado)
         out.append(f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, vale a de antes{uma}):")
         for o in os_:
             if o['pode']: out.append('  ' + (o['faz'] if o.get('pronta') else f"`{o['ordem']}` {o['nome']}" + (f": {o['faz']}" if o['faz'] else '') + (f" · {o['preco']}" if o['preco'] else '')))

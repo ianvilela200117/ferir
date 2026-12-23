@@ -1068,6 +1068,8 @@ def comeco(S, f):
         c['r'] -= 1
         if c['r'] <= 0:
             f['canaliza'] = None; L.diz(S, f"  {f['nome']} solta {nome(c['nome'])}"); resolve(S, f, c['nome'], c['alvo'], c['casa'], c['fonte'], c['forc'], c['forcado'], c.get('campo')); L._fim(S)
+            o = S['ordens'].get(f['nome'])
+            if isinstance(o, dict) and o.get('solta') and not S.get('fim'): o['solta'] = False; L._para(S, f, SEM_ORDEM.format(n=f['nome'], q=nome(c['nome'])), so_controlado=True)      # (a equipe, MAGIA) o feitiço longo saiu, e não há outra ordem
 
 
 def fim_turno(S, f):
@@ -1169,7 +1171,7 @@ def decide(S, f, o, pagou):
     if f.get('controla'):
         a = o.get('acao')
         if a not in ('lancar', 'beber', 'usar', 'atirar'): return None
-        if a == 'lancar' and ve(f, 'mudo'): _volta(S, f, f"{f['nome']} está sem voz: não lança"); return None      # (a segunda leva) a mordaça
+        if a == 'lancar' and ve(f, 'mudo'): return _larga(S, f, f"{f['nome']} está sem voz: não lança")      # (a segunda leva) a mordaça
         import bancada                                      # (a bancada inteira) o frasco
         return dict(lancar=_ordem_lancar, beber=_ordem_beber, usar=_ordem_usar, atirar=bancada.vai)[a](S, f, o)
     return escolhe(S, f)
@@ -1186,8 +1188,32 @@ def _volta(S, f, txt=None):
     o, cima = _da_vez(S, f); antes = o.get('antes')
     if cima: cima['antes'] = antes
     elif antes: S['ordens'][f['nome']] = antes
+    elif o.get('acao') == 'lancar' and f.get('controla'):   # (a equipe, MAGIA) O MAGO NÃO ANDA SOZINHO: quem só tinha o feitiço por ordem segura onde está (bate em quem chega), e a luta para e pergunta
+        S['ordens'][f['nome']] = dict(acao='segurar', solta=bool(f.get('canaliza')))      # (o que ainda canaliza: a pergunta vem quando o feitiço sai, no `comeco`)
+        txt = txt or (None if f.get('canaliza') else SEM_ORDEM.format(n=f['nome'], q=nome(o['feitico'])))
     else: S['ordens'].pop(f['nome'], None)
     if txt: L._para(S, f, txt, so_controlado=True)
+
+
+SEM_ORDEM = '{n} lançou {q} e não tem outra ordem: segura onde está'
+def _larga(S, f, txt):
+    """(a equipe, MAGIA) a ordem de lançar caiu (o alvo não está mais de pé, a Mana acabou, a mordaça). Com ordem debaixo dela, segue essa; sem outra, a ação que resta espera a pergunta, em vez de
+    virar um passo para o inimigo; com inimigo colado, a arma da mão responde"""
+    _volta(S, f, txt); o = S['ordens'].get(f['nome']) or {}
+    return ('espera',) if o.get('acao') == 'segurar' and 'solta' in o and not any(L.dist(f, e) <= 1 for e in L.inimigos(S, f)) else None
+
+
+def de_longe(S, f):
+    """(a equipe, MAGIA) quem luta de longe com feitiço: sabe um que fere a 4 casas ou mais, e a arma da mão é o foco (o cajado, a varinha) ou a adaga"""
+    i = (f.get('arma') or {}).get('item')
+    return bool(f.get('foco') and any(k in TM.FEITICOS and TM.FEITICOS[k]['tipo'] == 'dano' and TM.FEITICOS[k].get('alc', 0) >= 4 for k in f.get('feiticos') or [])
+                and (i is None or i == f['foco'] or (S['itens'].get(i) or {}).get('familia') in ('adaga', 'punho')))
+
+
+def sem_ordem(S, f):
+    """(a equipe, MAGIA; luta._decide) o mago que o jogador comanda e que ainda não recebeu ordem nenhuma não vai para cima: segura, e a luta para uma vez para perguntar"""
+    if f['nome'] in S['ordens'] or not de_longe(S, f): return
+    S['ordens'][f['nome']] = dict(acao='segurar'); L._para(S, f, f"{f['nome']} luta de longe e está sem ordem: segura onde está", so_controlado=True)
 
 
 def _vai(S, f, x):
@@ -1201,12 +1227,12 @@ def _ordem_lancar(S, f, o, fonte=None):
     k = o['feitico']; sp = TM.FEITICOS[k]; t = sp['tipo']
     if TM.ACOES[T.FEITICOS[k]['grau']] > f.get('_restam', 0): return ('espera',)           # não cabe no que sobrou do turno: espera o próximo
     if fonte is None and f['mana'] < custo(f, k) and not o.get('osso') and not (o.get('dominio') and dominio_pronto(S, f)) and not (f.get('uni_rubro') and unica_luta.rubro(f)):
-        _volta(S, f, f"{f['nome']} não tem Mana para {nome(k)} ({f['mana']} de {custo(f, k)}): lançar no osso custa PV (a ordem: lancar {k} osso)"); return None
+        return _larga(S, f, f"{f['nome']} não tem Mana para {nome(k)} ({f['mana']} de {custo(f, k)}): lançar no osso custa PV (a ordem: lancar {k} osso)")
     alvo = o.get('alvo'); casa = o.get('casa')
     if alvo:
         e = L.por_nome(S, alvo)
         if e is None or e['estado'] not in ('pe', 'caido') or (e['estado'] == 'caido' and t not in ('cura', 'amparo')):
-            _volta(S, f, f"o alvo de {f['nome']} ({alvo}) não está mais de pé"); return None
+            return _larga(S, f, f"o alvo de {f['nome']} ({alvo}) não está mais de pé")
         if L.dist(f, e) > max(sp['alc'], 1): return _vai(S, f, e['x'])
     elif casa is not None and t != 'salto':
         if abs(casa - f['x']) > sp['alc']: return _vai(S, f, casa)
@@ -1410,13 +1436,18 @@ def _alvo_robo(S, f, k, inim, perto, d):
 # ---------- a ordem (luta.ordem chama): conferida inteira antes de qualquer dado ----------
 PALAVRAS = ('em', 'casa')
 FLAGS = ('sempre', 'osso', 'neblina', 'lama', 'dominio')
+FLAGS_CHEIO = ('cheia', 'cheio')      # (a equipe, MAGIA) o feitiço cheio: a palavra vem logo depois do nome, ou no fim
 
 
-def _acha_feitico(f, pal):
-    alvo = None
-    for k in T.FEITICOS:
-        if _sem_acento(k) == _sem_acento('-'.join(pal)): alvo = k
-    return alvo
+def _acha_pocao(f, cab):
+    """(a equipe, MAGIA) a poção como se diz: "cura", "cura:1", "poção de cura", "pocao de cura Incomum", "elixir de cura". Devolve o bem que a ordem guarda ("cura" serve a melhor que ele leva)"""
+    if len(cab) == 1 and (':' in cab[0] or pocoes(f, cab[0])): return cab[0]
+    pal = [T.chave_nome(x) for x in cab]; cat = next((i for i, c in enumerate(T.CATS) if pal and pal[-1] in (T.chave_nome(c), T.chave_nome(c)[:-1] + 'a')), None)
+    pal = pal[:-1] if cat is not None else pal
+    while pal and pal[0] in ('a', 'o', 'uma', 'um', 'pocao', 'elixir', 'de', 'do', 'da'): pal = pal[1:]
+    n = next((t for t in {b.partition(':')[0]: 1 for b in f.get('carga') or {}} | {x.get('pocao'): 1 for x in f.get('elixires') or []} if t and T.chave_nome(t) == ' '.join(pal)), None)
+    if n is None: return ' '.join(cab)
+    return n if cat is None else next((b for c, b in pocoes(f, n) if c == cat), f'{n}:{cat}')
 
 
 def ordem(S, f, acao, pal):
@@ -1424,20 +1455,27 @@ def ordem(S, f, acao, pal):
     antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else antes
     o = dict(acao=acao, antes=antes); fl = []
     pr = [x for x in pal if _sem_acento(x).startswith('preco=')]; pal = [x for x in pal if x not in pr]      # (fase 5b) o preço do grau 5: preco=nucleo|anos|mana
-    while pal and pal[-1] in FLAGS: fl.append(pal.pop())
-    corte = next((i for i, x in enumerate(pal) if x in PALAVRAS), len(pal)); cab, resto = pal[:corte], pal[corte:]
+    k = None; n = 0; eh = lambda x: 'cheio' if x in FLAGS_CHEIO else _sem_acento(x) if _sem_acento(x) in FLAGS else None      # (a equipe, MAGIA) "domínio" com acento também
+    if acao == 'lancar': k, n = T.acha_feitico(pal, f.get('feiticos') or ())      # (a equipe, MAGIA) o nome do feitiço primeiro, inteiro: "cura em roda" não se corta no "em"
+    cab, pal = pal[:n], pal[n:]
+    alguem = lambda: any(' '.join(['em'] + T.chave_nome(x['nome']).split()) == T.chave_nome(' '.join(pal[-len(x['nome'].split()) - 1:])) for x in S['L'])      # (a equipe, MAGIA) o "elemental de lama" não perde o fim do nome
+    while pal and eh(pal[-1]) and not alguem(): fl.append(eh(pal.pop()))
+    while n and pal and eh(pal[0]): fl.append(eh(pal.pop(0)))
+    corte = next((i for i, x in enumerate(pal) if x in PALAVRAS), len(pal)); cab, resto = cab + pal[:corte], pal[corte:]
+    if k and cab[n:]:                                        # (a equipe, MAGIA) "lancar seta goblin 1": sem o "em", o que sobra é o nome de alguém, ou nada
+        if resto or not any(T.chave_nome(x['nome']) == T.chave_nome(' '.join(cab[n:])) for x in S['L'] if x['estado'] in ('pe', 'caido')): sys.exit(f'não entendi "{" ".join(cab[n:])}" depois de {nome(k)}: diga em quem (`lancar {k} em NOME`), ou a casa (`casa N`)')
+        cab, resto = cab[:n], ['em'] + cab[n:]
     if resto:
         if resto[0] == 'casa':
             if len(resto) != 2 or not resto[1].lstrip('-').isdigit(): sys.exit(f'"casa" pede o número da casa (veio "{" ".join(resto)}")')
             o['casa'] = int(resto[1])
         else:
-            nm = ' '.join(resto[1:]); e = next((x for x in S['L'] if x['nome'].lower() == nm.lower() and x['estado'] in ('pe', 'caido')), None)
+            nm = ' '.join(resto[1:]); e = next((x for x in S['L'] if T.chave_nome(x['nome']) == T.chave_nome(nm) and x['estado'] in ('pe', 'caido')), None)
             if not nm or e is None: sys.exit(f'em quem? Na luta: {", ".join(x["nome"] for x in L.de_pe(S))}')
             o['alvo'] = e['nome']
     if acao == 'lancar':
         if not cab: sys.exit(f'lançar o quê? {f["nome"]} sabe: {", ".join(f.get("feiticos") or []) or "nenhum feitiço"}')
-        k = _acha_feitico(f, cab)
-        if k is None: sys.exit(f'feitiço desconhecido: "{" ".join(cab)}" (os que há: {", ".join(T.FEITICOS)})')
+        if k is None: sys.exit(f'feitiço desconhecido: "{" ".join(cab)}"{T.quis_dizer(" ".join(cab))}. {f["nome"]} sabe: {", ".join(nome(x) for x in f.get("feiticos") or []) or "nenhum feitiço"}')
         if k in T.TRUQUES: sys.exit(f'{nome(k)} é truque da casa: só fora da luta (`magia_mundo.py lancar {k}`)')      # (a etapa do Dia 310) a luta não os leva
         if k not in (f.get('feiticos') or []): sys.exit(f'{f["nome"]} não sabe {nome(k)} (sabe: {", ".join(f.get("feiticos") or []) or "nenhum feitiço"})')
         _confere_feitico(S, f, k, o)
@@ -1447,8 +1485,8 @@ def ordem(S, f, acao, pal):
         o.update(feitico=k, sempre='sempre' in fl, osso='osso' in fl, campo=next((x for x in fl if x in ('neblina', 'lama')), None), dominio='dominio' in fl)
     elif acao == 'atirar': import bancada; bancada.le_ordem(S, f, cab, o)      # (a bancada inteira) o frasco
     elif acao == 'beber':
-        if len(cab) != 1: sys.exit(f'beber o quê? {f["nome"]} leva: {", ".join(_leva(f)) or "nenhuma poção"}')
-        b = cab[0]; n = b.partition(':')[0]
+        if not cab: sys.exit(f'beber o quê? {f["nome"]} leva: {", ".join(_leva(f)) or "nenhuma poção"}')
+        b = _acha_pocao(f, cab); n = b.partition(':')[0]
         if n in TM.NAO_SE_BEBE: sys.exit(f'{TM.NAO_SE_BEBE[n]}')
         if not pocoes(f, n) or (':' in b and _pocao(f, b)[0] is None): sys.exit(f'{f["nome"]} não leva "{b}" (leva: {", ".join(_leva(f)) or "nenhuma poção"})')
         if o.get('alvo') and L.por_nome(S, o['alvo'])['lado'] != f['lado']: sys.exit('dar de beber, só a quem é do seu lado')

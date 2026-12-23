@@ -140,7 +140,11 @@ ESCRITOS = (
     ('Orações de Soleira', ('juízo', 'casa-benta'), 'cidade'),
     ('O Caderno do Arrombador', ('destrancar', 'ver-através'), 'capital'),
     ('Tratado do Gelo', ('estilhaço',), 'capital'),
+    ('O Raio e o Chão', ('raio', 'tremor'), 'capital'),      # (a equipe, MAGIA) o grau 3 do arcano: no save que já existe não há mão que o ensine
 )
+# (a equipe, MAGIA) o que ninguém vivo pode ensinar (o grau 3 e o 4, onde não há mão que alcance): um escrito por tradição e grau, no fundo de uma masmorra
+ESCRITOS_FUNDO = {('arcano', 3): 'O Caderno do Trovão', ('arcano', 4): 'O Mapa das Estrelas Caídas', ('fé', 3): 'O Livro das Cinzas', ('fé', 4): 'A Última Ladainha',
+                  ('verde', 3): 'A Pele do Inverno', ('verde', 4): 'O Nome do Velho', ('pacto', 3): 'O Livro dos Cães', ('pacto', 4): 'O Rol da Cova'}
 NOME_ACHADO = {'arcano': ('Caderno chamuscado', 'Folhas de torre'), 'fé': ('Breviário sem dono', 'Orações de cova'), 'verde': ('Cascas riscadas', 'Folhas costuradas'), 'pacto': ('O Livro sem Capa', 'Pele escrita')}
 FAZ_TRUQUE = {                # os cinco truques de sempre, na frase da escolha
     'acender': 'fogo na ponta do dedo: quem dorme no chão ao pé dele descansa como em cama', 'benzedura': 'a ferida leve sara meio dia mais cedo',

@@ -1246,6 +1246,7 @@ def _viva(S, f):
 
 def _decide(S, f, pagou):
     """o que este lutador faz com a ação: ('golpe', alvo) · ('anda', lado, recuo?, até quem) · ('folego',) · ('levanta',) · ('pega',) · ('recarrega',) · ('espera',) · ('sopro',)"""
+    if f.get('controla') and S.get('magia') and f['nome'] not in S['ordens']: magia.sem_ordem(S, f)      # (a equipe, MAGIA) o mago sem ordem não anda sozinho para o inimigo
     w = arma_de(S, f); o = S['ordens'].get(f['nome']) or {}
     if not f.get('controla'): o = dict(acao=_ordem_de(S, f)) if _ordem_de(S, f) else {}
     acao = o.get('acao', 'atacar'); f['postura'] = o.get('postura', f['postura'] if f.get('controla') else 'firme')
