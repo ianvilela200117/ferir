@@ -8,7 +8,7 @@ Para trabalhar no Motor 10, ler nesta ordem:
 2. `REGRAS.md`: o livro de regras (um só, por assunto).
 3. `MUDANCAS.md`: o que mudou, quando e por quê.
 
-Conferir que tudo segue de pé: `python3 provas.py 600` (a luta, os itens, os bichos e a magia na luta), `python3 provas_mundo.py` (o mundo, em 24 partes: as três dele, da etapa 1 e do alicerce da etapa 2, e os 21 bancos que ele chama, do mercado à build do nascimento e ao ano em 20 sementes; a última linha diz quantas provas passam) e `python3 estresse.py 1500` (lutas ao acaso, com e sem magia). Os dois primeiros são longos: contar com meia hora ou mais cada um. À parte, porque o `provas_mundo.py` não os chama: `provas_habilidades.py`, `provas_dons.py`, `provas_arvore.py`, `provas_unicas.py` e `provas_luta_cli.py`. As saídas da última rodada ficam em `dados/`.
+Conferir que tudo segue de pé: `python3 provas.py 600` (a luta, os itens, os bichos e a magia na luta), `python3 provas_mundo.py` (o mundo, em 24 partes: as três dele, da etapa 1 e do alicerce da etapa 2, e os 21 bancos que ele chama, do mercado à build do nascimento e ao ano em 20 sementes; a última linha diz quantas provas passam) e `python3 estresse.py 1500` (lutas ao acaso, com e sem magia). Os dois primeiros são longos: contar com meia hora ou mais cada um. À parte, porque o `provas_mundo.py` não os chama: `provas_habilidades.py`, `provas_dons.py`, `provas_arvore.py`, `provas_unicas.py`, `provas_luta_cli.py` e os treze da equipe do Dia 310 (abaixo). As saídas da última rodada ficam em `dados/`.
 Para experimentar: `python3 vila_teste.py PASTA [povo=POVO] [inclinacao2=CAMINHO]` cria a vila de teste, fora do cânone (o guia é o `GUIA_VILA.md`); `python3 vila_teste.py magia PASTA` acrescenta a etapa da magia a uma vila que já existe, e `python3 vila_teste.py fantasia PASTA [inclinacao2=CAMINHO]` acrescenta a etapa 4b a uma vila que já tem a magia.
 Os números moram nas páginas `tabelas*.py`. Só o `estado.py` grava o mundo. Os rascunhos de projeto ficam em `projeto/` (os contratos: `projeto/ETAPA_MAGIA.md` e `projeto/ETAPA_4B.md`).
 
@@ -59,11 +59,23 @@ Os módulos novos: `etapa310.py` (a entrada no save), `mare.py`, `contrato.py`, 
 Os bancos novos: `provas_build.py` (BN1 a BN13) e `provas_mare.py` (MM1 a MM11), os dois no `provas_mundo.py`; à parte, `provas_unicas.py` (chama o `provas_unicas_luta.py` e o `provas_unicas_oficio.py`) e `provas_luta_cli.py [N] [so=LC1,...,LC7]` (a luta pela linha de comando, um processo por ordem, como o Mestre a toca: a luta retomada, a técnica que sobe de grau e o largar; e se a luta faz o que a linha da ordem promete). Refeito: `provas_povos.py`. O peso novo se prova no `provas_atributos.py` (AT11 a AT13) e no `provas_caca.py`.
 **No save:** `python3 etapa310.py entrada` (uma vez; sem ela a criação recusa) e, só depois, `python3 cria.py reabre`: o personagem morreu, e quem nasce agora é o terceiro do jogador neste mundo.
 
+## A equipe do Dia 310 (feita): treze frentes por cima da etapa
+
+O jogador pediu uma equipe (um agente para cada coisa) e "não quero ter que, de novo, pedir para você refazer o motor". O contrato: `projeto/etapa_310/DESENHO_EQUIPE.md`; o texto de cada frente: `projeto/etapa_310/regra_*.md`. A regra e o que cada uma trouxe (o módulo e a página de números · o banco):
+- **A luta que se lê** (3.18 a 3.20): `leitura.py`, `tabelas_leitura.py` · `provas_leitura.py`. **Os gestos da arma, a Hora Certa e as 19 técnicas** (42): `novas.py`, `tabelas_novas.py` · `provas_novas.py`.
+- **Nenhuma habilidade muda** (29.12): `catalogo.py`, `tabelas_catalogo.py` · `provas_catalogo.py`. **A técnica que é só dele** (29.13): `evolui.py`, `tabelas_evolui.py` · `provas_evolui.py`. **O veio da única** (33.17): `veio.py`, `tabelas_veio.py` · `provas_veio.py`.
+- **A segunda leva da magia** (40): `tabelas_feiticos.py`, `magia_cena.py`, `tempero.py`, `ensino.py`, `leva_magia.py` · `provas_feiticos.py`. **O céu e o improviso** (41): `ceu.py`, `improviso.py`, `tabelas_ceu.py`, `tabelas_improviso.py` · `provas_ceu.py`.
+- **A bancada inteira** (43): `bancada.py`, `encomendas.py`, `cozinha.py` e as tabelas delas · `provas_bancada.py`. **O nome na lâmina** (45): `nome_lamina.py`, `tabelas_nome.py` · `provas_nome.py`.
+- **A porta** (44): `porta.py`, `batida.py`, `tabelas_porta.py` · `provas_porta.py`. **O duelo, o inimigo que volta e a missão da classe** (46): `duelo.py`, `desafeto.py`, `caminho.py`, `tabelas_duelo.py` · `provas_duelo.py`. **A sombra** (47): `sombra.py`, `tabelas_sombra.py` · `provas_sombra.py`.
+- **Os acertos** (48), o que o livro dizia e a mesa não fazia · `provas_acertos.py` (a AC7 dá cada comando escrito nestes livros).
+
+A entrada no save é a mesma da etapa, uma vez só: o `python3 etapa310.py entrada` chama as frentes que precisam dela (`etapa310.FRENTES`).
+
 ## O MUNDO NOVO (o jogo de verdade): `mundo/`
 
 **O mundo já está em jogo:** em que pé ele está, o `mundo/RETOMAR.md` diz. É a semente 5 (a primeira que passou em todas as faixas do banco do ano). O guia do Mestre: `GUIA_MUNDO.md`.
 Para nascer um personagem, de dentro de `motor10/` (o mundo novo é o padrão: sem `MOTOR10_MUNDO`; depois de uma morte sem herdeiro, antes de tudo, `python3 cria.py reabre`, que abre as perguntas de hoje):
 1. `python3 turno.py abre` mostra a MESA da criação: os povos (cada um com a vantagem, a desvantagem, os números e os caminhos fortes), os onze berços (famílias do mundo, e quem cria o filho dos outros; uma linha cada, com a prata que a casa dá hoje), com as três builds de cada um (também uma linha cada), os caminhos e as perguntas. Dito o berço, as três builds dele saem por inteiro. A oferta inteira: `python3 cria.py ofertas`.
-2. O jogador responde por código ("1a.2c.3e.4b.5h": povo, berço, inclinação, build; a 5, só o humano, que a diz sempre: um caminho, ou "5r", nenhuma) e diz o nome: `python3 turno.py responde "..."` e `python3 cria.py nasce nome=NOME`. Nada se completa sozinho: o que falta, o nascimento recusa e diz. Depois, `python3 historia_publica.py` refaz a `mundo/HISTORIA.md`.
+2. O jogador responde por código ("1a.2c.3e.4b.5h": povo, berço, inclinação, build; a 5, só o humano, que a diz sempre: um caminho, ou "5r", nenhuma; a 6, à escolha, o veio da única) e diz o nome: `python3 turno.py responde "..."` e `python3 cria.py nasce nome=NOME`. Nada se completa sozinho: o que falta, o nascimento recusa e diz. Depois, `python3 historia_publica.py` refaz a `mundo/HISTORIA.md`.
 3. Daí em diante, o turno de sempre (`GUIA_MUNDO.md`), e no fim de cada turno: `python3 turno.py fecha "o que houve" git`.
 4. Desde o Dia 59 (a resposta 3a), o turno tem o bloco 📢 A VOZ: os fatos que o jogador tem direito de saber, entre colchetes, com as janelas da peça, da missão e da ficha (`GUIA_MUNDO.md`, "A VOZ").
