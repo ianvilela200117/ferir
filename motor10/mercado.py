@@ -717,9 +717,11 @@ def ver(E, pid):
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
     L += _linha_rara(E, pid, lid)
     mg = [b for b in C.bens_magia() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]       # a magia no mercado: só o que há no lugar ou na carga
+    nv = [b for b in mg if __import__('bancada').e_nova(b)]; mg = [b for b in mg if b not in nv]      # (a bancada inteira) as novas vão numa linha só, depois da tabela
     ms = [b for b in C.bens_masmorra() if l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0]      # a descida no mercado (etapa 4b): só o que há no lugar ou na carga. As duas numa tabela só (o Dia 310: a tocha não paga um cabeçalho sozinha)
     if mg or ms: L += ['', ' e '.join((['**A magia** (as poções até a Rara; a água benta; a peçonha)'] if mg else []) + ([f"{'a' if mg else '**A'} descida{'' if mg else '**'} (a tocha arde um bloco na masmorra)"] if ms else [])) + ':',
                        '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + _linhas_iguais(E, pid, lid, mg) + [_linha_bem(E, pid, lid, b) for b in ms]
+    L += __import__('bancada').na_loja(E, pid, lid, nv)     # (a bancada inteira)
     outros = [f'{_m(q)} de {estado.nome_bem(b)}' for b, q in carga.items() if C.base(b) is None or M.le_materia(b)[0] in C.CRIME]
     if outros: L.append('A loja não negocia: ' + ', '.join(outros) + '.')
     loja = prateleira(E, lid)

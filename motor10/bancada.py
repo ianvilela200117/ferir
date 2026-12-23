@@ -752,6 +752,20 @@ MARCO = 'entrada/bancada'
 def vale(E): return ((E.get('mundo') or {}).get('oculto') or {}).get(MARCO) is not None
 
 
+def e_nova(bem): return M.le_materia(bem)[0] in B.NOVAS or M.le_materia(bem)[0] in B.PEDRAS
+
+
+def na_loja(E, pid, lid, bens):
+    """as poções novas, os óleos, os frascos e as pedras à venda aqui, numa linha só (como a feira rara): uma linha por bem punha mais 2 KB na MESA de toda vila. Junta os que têm o mesmo tanto e o mesmo preço"""
+    import mercado
+    from itens import FEM
+    est = E['lugares'][lid]['estoque']; ca = E['gente'][pid].get('carga') or {}; m = mercado._m; g = {}
+    for b in bens:
+        t = est.get(b, 0); lv = ca.get(b, 0); g.setdefault(M.le_materia(b)[1], {}).setdefault((f"{m(t)}, a {m(mercado.custa(E, lid, b, 1, pid))}" if t >= 1 else 'acabou') + f" ({m(mercado.paga(E, pid, b, 1, vista=True))}{f'; você leva {m(lv)}' if lv else ''})", []).append(mercado.nome_bem(b).rsplit(' ', 1)[0])
+    curto = lambda ns: ', '.join(n.split(' ', 1)[1] if i and n.split(' ', 1)[0] == ns[i - 1].split(' ', 1)[0] else n for i, n in enumerate(ns))
+    return ['', '**As poções novas, os óleos, os frascos e as pedras** (quantos há, o preço de um, e o que a loja paga): ' + ' · '.join(f"**{FEM[c]}:** " + '; '.join(f'{curto(ns)} {r}' for r, ns in sorted(g[c].items(), key=lambda z: z[1][0])) for c in sorted(g)) + '. A conta de mais de um: `mercado.py preco fogo:0 3`'] if g else []
+
+
 def efeitos_loja(E, lid):
     """o que a loja deste lugar passa a ter: a poção, o óleo e o frasco Comuns onde há botica (até a categoria que ela faz), e as pedras de feitiço pelo tipo do lugar. Estoque no alvo e produção no
     consumo: a prateleira volta a encher. Sem prata: os bens novos nascem no evento 'gera', como os da Maré."""
