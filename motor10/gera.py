@@ -367,7 +367,7 @@ class Gerador:
     def magia(self):
         import mare
         ap = lambda ef, texto, onde=None, quem=(): self.ap(ef, texto, onde=onde, quem=quem)
-        self.ap([['mundo', 'oculto', mare.W.MARCO_MARE, 'poe', self.E['relogio']['dia']]], 'o mundo nasce mágico (a etapa do Dia 310)')
+        self.ap([['mundo', 'oculto', mare.W.MARCO_MARE, 'poe', self.E['relogio']['dia']], ['mundo', 'oculto', 'entrada/310', 'poe', self.E['relogio']['dia']]], 'o mundo nasce mágico (a etapa do Dia 310)')      # os dois marcos: o mundo que nasce depois da etapa já a traz (o etapa310.py não tem o que fazer nele, e a criação não a pede)
         novos = mare.gente_nova(self.E, ap, usados=self.N.usados)
         for k in novos: self.N.usados.add(NM._sem_acento(self.E['gente'][k]['nome']))
         ef = [x for xs in mare.magia_da_vida(self.E).values() for x in xs]

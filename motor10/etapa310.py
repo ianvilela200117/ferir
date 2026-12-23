@@ -36,7 +36,7 @@ def entrada(E):
     import contrato, mare
     W = (E.get('mundo') or {}).get('oculto') or {}
     if not (E.get('mundo') or {}).get('meta'): sys.exit('este mundo não tem região: a etapa do Dia 310 é do mundo novo')
-    if W.get(MARCO) is not None: sys.exit(f"a entrada da etapa do Dia 310 já rodou neste save (Dia {W[MARCO]}): não roda duas vezes")
+    if W.get(MARCO) is not None: sys.exit(f"a etapa do Dia 310 já vale neste save (desde o Dia {W[MARCO]}: a entrada rodou, ou o mundo nasceu com ela): não roda duas vezes")
     if mare.vale(E): sys.exit('a Maré já subiu neste save e o marco da etapa não está posto: o save está pela metade. Não rodo por cima; o Mestre confere antes')
     antes = estado.valida(E)
     if antes: sys.exit('O SAVE JÁ ESTÁ TORTO ANTES DA ENTRADA (nada foi feito):\n  ' + '\n  '.join(antes))
@@ -72,7 +72,9 @@ def entrada(E):
 def ver(E):
     import mare
     W = (E.get('mundo') or {}).get('oculto') or {}
-    return (f"A ETAPA DO DIA 310: a entrada rodou no Dia {W[MARCO]}." if vale(E) else 'A ETAPA DO DIA 310: a entrada ainda NÃO rodou neste save (`etapa310.py entrada`).') + '\n' + mare.ver(E)
+    return (f"A ETAPA DO DIA 310: vale neste save desde o Dia {W[MARCO]} (a entrada rodou, ou o mundo nasceu com ela)." if vale(E)
+            else 'A ETAPA DO DIA 310: o save está PELA METADE: a Maré já subiu e o marco da etapa não está posto. O `etapa310.py entrada` recusa rodar por cima; o Mestre confere antes.' if mare.vale(E)
+            else 'A ETAPA DO DIA 310: a entrada ainda NÃO rodou neste save (`etapa310.py entrada`).') + '\n' + mare.ver(E)
 
 
 def main(a=None):
@@ -84,7 +86,13 @@ def main(a=None):
     os.makedirs(os.path.join(estado.pasta(), 'saidas'), exist_ok=True)
     arq = os.path.join(estado.pasta(), 'saidas', 'entrada_310.txt'); open(arq, 'w', encoding='utf-8').write('\n'.join(O) + '\n')
     print(f"a entrada da etapa do Dia 310: feita ({len(evs)} eventos, do {evs[0]['id']} ao {evs[-1]['id']}). A saída inteira (SÓ O MESTRE): {arq}")
-    print('Agora: `python3 cria.py reabre` (as perguntas do personagem).')
+    vivo = next((p for p in E['gente'].values() if isinstance(p, dict) and p.get('jogador') and p.get('estado') == 'vivo'), None); t = E['turno']
+    outras = [q for q in t['perguntas'] if not q.get('cria')]
+    if vivo: print(f"{vivo['nome']} está vivo: o jogo segue com ele (`python3 turno.py abre`). A criação só reabre depois da morte.")      # a entrada tardia: mandar ao `reabre` era mandar a uma recusa
+    else:
+        if outras: print(f"Primeiro: há {estado.tantos(len(outras), 'pergunta aberta', 'perguntas abertas')} que não {'é' if len(outras) == 1 else 'são'} da criação ({', '.join(str(q.get('n', '?')) for q in outras)}); a que o jogador já decidiu "
+                         'fecha-se com a resposta dele (`python3 turno.py responde "..."`, ou `turno.py livre N "..."`), para não voltar depois do nascimento.')
+        print(('Depois' if outras else 'Agora') + ': `python3 cria.py reabre` (as perguntas do personagem, com os berços e as builds de hoje).')
 
 
 if __name__ == '__main__':

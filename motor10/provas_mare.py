@@ -12,6 +12,8 @@ MM7 OS CINCO BERÇOS NOVOS: a letra dos seis de antes não muda; cada um nasce i
 MM8 A MARÉ: num mundo de antes (e numa CÓPIA do save do jogador), a entrada devolve os eventos; aplicados, o mundo tem os percentuais do mundo novo, a prata é a mesma, o estado é inteiro, quem o
     personagem conhece segue quem era, e a segunda vez recusa.
 MM9 O GANCHO DAS ARTES: sem Arte no catálogo ninguém ganha nenhuma; com ela (`arte=True`), uma parte dos rivais de arma a sabe, só quem tem a mão que o porte pede, e conta como magia de luta.
+MM10 QUEM O PERSONAGEM MORTO CONHECIA (a revisão da etapa): quem tratou com um personagem do jogador que já morreu segue com a classe que tinha; quem só ouviu falar dele troca como os outros.
+MM11 A ENTRADA DA ETAPA NO SAVE (a revisão da etapa): o mundo novo nasce com o marco, e o `ver` e a `entrada` dizem o mesmo; o segredo do Mestre fica fora dos fatos do RETOMAR; a coletora no feminino.
 Uso: python3 provas_mare.py [N]      (N: quantos mundos na MM2, até 20)
 """
 import contextlib, copy, io, os, shutil, sys, tempfile
@@ -336,9 +338,63 @@ def mm9():
             f"a conta: {fr:.0f}%), fora da mão que ela pede: {torto}; contam como magia de luta: {sn(luta == dada)}; o estado inteiro: {sn(not P)}{' (' + P[0] + ')' if P else ''}", bool(ok))
 
 
+# ---------- MM10 QUEM O PERSONAGEM MORTO CONHECIA (a revisão da etapa do Dia 310) ----------
+def mm10():
+    import cria, gente
+    L = []; ok = True; cl = lambda E, k: (E['gente'][k].get('classe') or {}).get('chave')
+    def morre_e_entra(E, tratou=(), ouviu=()):
+        """o primeiro personagem tratou com uns, e outros só ouviram falar dele; ele morre e deixa a cadeira, nasce outro, e a Maré sobe"""
+        for k in tratou: estado.aplica(E, 'mestre', gente.lembra(E, k, 'eu', 'tirou a minha carroça da lama', 3), texto='prova')
+        for k in ouviu: estado.aplica(E, 'mestre', gente.lembra(E, k, 'eu', 'ouviu falar de Prova, que matou o lobo da estrada', 1), texto='prova')
+        estado.aplica(E, 'mestre', [['pessoa', 'eu', 'estado', 'poe', 'morto']], texto='prova'); cria._deixa_cadeira(E, ['eu']); quieto(cria.nasce, E, 'humano', 0, 'fio', 'Outra')
+        for tipo, ef, txt in quieto(mare.efeitos_entrada_magia, E): estado.aplica(E, tipo, copy.deepcopy(ef), texto=txt)
+        return E
+    for s in (3, 6):
+        E0 = _velho(s); quieto(cria.nasce, E0, 'humano', 2, 'fio', 'Prova'); R0 = morre_e_entra(copy.deepcopy(E0))
+        troca = [k for k, p in _vivos(E0) if cl(E0, k) and cl(R0, k) != cl(E0, k) and 'eu' not in (p.get('lacos') or {})]      # quem a Maré troca de classe quando ninguém o conhece
+        if len(troca) < 4: ok = False; L.append(f'semente {s}: a Maré só trocou a classe de {len(troca)}: nada a medir'); continue
+        a, b = troca[:2], troca[2:4]; R1 = morre_e_entra(copy.deepcopy(E0), a, b)
+        guardou = all(cl(R1, k) == cl(E0, k) and set(E0['gente'][k].get('feiticos') or []) <= set(R1['gente'][k].get('feiticos') or []) for k in a); boato = all(cl(R1, k) != cl(E0, k) for k in b)
+        inteiro = not estado.valida(R1) and estado.eu(R1) == 'eu_2'; ok = ok and guardou and boato and inteiro
+        L.append(f"semente {s}: a Maré trocava a classe de {len(troca)}; os 2 que trataram com o personagem MORTO seguem com a classe que tinham: {sn(guardou)}; os 2 que só ouviram falar dele trocam como os outros: {sn(boato)}; inteiro: {sn(inteiro)}")
+    return ('MM10 QUEM O PERSONAGEM MORTO CONHECIA SEGUE QUEM ERA (a guarda da Maré vale para todo personagem do jogador, o de agora e os que morreram; o boato não conta)', ' · '.join(L), ok)
+
+
+# ---------- MM11 A ENTRADA DA ETAPA: o marco, o segredo fora dos fatos, a coletora no feminino ----------
+def mm11():
+    import cria, etapa310, turno, contrato, gente, tabelas_mercado as C
+    R_ = {}; diz = lambda E: etapa310.ver(E).split('\n')[0]
+    E = mundo(1); R_['o mundo do gera nasce com o marco da etapa e o da Maré'] = etapa310.vale(E) and mare.vale(E)
+    R_['nele, o `ver` diz que a etapa vale e a `entrada` recusa por isso'] = 'vale neste save' in diz(E) and 'já vale' in (recusa(etapa310.entrada, E) or '')
+    F = mundo(1); F['mundo']['oculto'].pop(etapa310.MARCO, None)
+    R_['só com o marco da Maré, os dois dizem o mesmo: o save está pela metade'] = 'PELA METADE' in diz(F) and 'pela metade' in (recusa(etapa310.entrada, F) or '')
+    with rascunho() as d:                                   # o turno da entrada, fechado de verdade: o que vai aos fatos do RETOMAR e o que fica no SÓ O MESTRE
+        V = _velho(3); quieto(cria.nasce, V, 'humano', 2, 'fio', 'Prova'); R_['no mundo de antes, o `ver` diz que a entrada não rodou'] = 'NÃO rodou' in diz(V)
+        for x in ('Ficar ou partir?', 'De manhã?'): quieto(turno.pergunta, V, x, ['a=sim', 'b=não'])
+        quieto(estado.grava, V); quieto(turno.fecha, V, 'o turno de antes', parado=True); V = estado.carrega(); tot = prata(V); g0 = set(V['gente'])
+        evs, O = quieto(etapa310.entrada, V); quieto(estado.grava, V); V = estado.carrega(); quieto(turno.fecha, V, 'a etapa entrou no save', parado=True)
+        t = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read(); fatos = t.split('**Os fatos do turno**')[-1].split('## PERGUNTAS ABERTAS')[0]; so = t.split('## SÓ O MESTRE')[-1]
+        seg = [e for e in evs if e['tipo'] in ('gera', 'mestre')]; claro = [e for e in evs if e['tipo'] == 'entrada']; novos = [V['gente'][k]['nome'] for k in V['gente'] if k not in g0]
+        R_[f'a entrada roda no mundo de antes ({len(evs)} eventos, {len(novos)} pessoas novas), a prata igual e o estado inteiro'] = len(evs) > 10 and len(novos) > 10 and prata(V) == tot and not estado.valida(V) and etapa310.vale(V)
+        R_[f'os fatos do RETOMAR não mostram o segredo da entrada ({len(seg)} eventos do gerador e do Mestre: quem chegou, quem acordou com o quê)'] = bool(seg) and not any((e.get('texto') or '?').replace('a Noite da Maré: ', '') in fatos for e in seg)
+        R_[f'e mostram o que o jogador pediu às claras ({len(claro)} eventos)'] = bool(claro) and all((e.get('texto') or '?') in fatos for e in claro)
+        R_['o SÓ O MESTRE do RETOMAR guarda o segredo numa linha, com a conta dos eventos'] = 'a entrada da etapa' in so and f'{len(seg)} eventos' in so
+        R_['depois da entrada, o `ver` diz que vale e a segunda entrada recusa'] = 'vale neste save' in diz(V) and 'não roda duas vezes' in (recusa(etapa310.entrada, V) or '')
+    K = mundo(2)                                            # a coletora: o papel no feminino ("Inês, mineira")
+    for q in K['gente'].values():
+        if isinstance(q, dict) and isinstance(q.get('maestria'), dict) and (q['maestria'].get('coleta') or 0) >= C.COLETOR_MAO: q['maestria']['coleta'] = 2      # o mundo de antes da matéria: ninguém Treinado ainda
+    ks = [ef[0][1] for ef, _ in contrato.efeitos_coletores(K)]
+    for k in ks[:2]: K['gente'][k]['nome'] = 'Inês'; K['gente'][k].pop('povo', None)
+    txts = {ef[0][1]: t for ef, t in contrato.efeitos_coletores(K)}; elas = [k for k in txts if gente._dela(K['gente'][k]) and K['gente'][k].get('papel') in R.PAPEL_ELA]
+    R_[f'a coletora sai com o papel no feminino ({len(elas)} de {len(txts)} são mulheres)'] = bool(elas) and all(f"{K['gente'][k]['nome']}, {R.PAPEL_ELA[K['gente'][k]['papel']]} " in txts[k] for k in elas)
+    mau = [k for k, v in R_.items() if not v]
+    return ('MM11 A ENTRADA DA ETAPA NO SAVE: o mundo novo nasce com o marco, e o `ver` e a `entrada` dizem o mesmo; fechado o turno da entrada, o segredo do Mestre fica fora dos fatos e o que o jogador pediu aparece; a coletora no feminino',
+            f"{len(R_)} conferidas" + (': ERRADO: ' + ' · '.join(mau[:5]) if mau else ''), not mau)
+
+
 def provas(n=300):
     out = []
-    for f in (mm1, lambda: mm2(n), mm3, mm4, mm5, mm6, mm7, mm8, mm9):
+    for f in (mm1, lambda: mm2(n), mm3, mm4, mm5, mm6, mm7, mm8, mm9, mm10, mm11):
         try: out.append(f())
         except SystemExit as e: out.append((getattr(f, '__name__', 'MM').upper(), f'QUEBROU: {e}', False))
         except Exception as e:

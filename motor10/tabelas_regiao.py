@@ -305,19 +305,19 @@ BERCOS = {
     'templo':   ('sacerdote', ('cidade', 'capital', 'vila'), 'deixado no santuário quando criança, e criado lá; tem a mão de Iniciante na cura e na maça, e sabe a luz',
                  dict(Força=50, Agilidade=55, Vigor=55, Vontade=70, Percepção=55, Afinidade=55), {'cura': 2, 'maça': 2}, 'diarista',
                  [('arma', 'maça', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste')], 10, {'erva:0': 3}, 'mestre', dict(feiticos=['luz'])),
-    'nobre':    ('senhor', ('cidade', 'vila'), 'da casa nobre que manda no lugar; tem a mão de Iniciante na espada, a espada da família e inimigos que nunca viu',
+    'nobre':    ('senhor', ('cidade', 'vila'), 'da casa nobre que manda no lugar; tem a mão de Iniciante na espada, e a espada da família',      # (a revisão da etapa) os "inimigos que nunca viu" saíram: o fio dá inimigo a TODO berço, não só a este
                  dict(Força=65, Agilidade=60, Vigor=65, Vontade=55, Percepção=50, Afinidade=45), {'espada': 2}, 'diarista',
                  [('arma', 'espada', 1, None, 'arma'), ('escudo', None, 0, None, 'escudo'), ('armadura', 'malha', 0, None, 'veste')], 80, {}, 'pai', None),
     # (a etapa do Dia 310) OS CINCO BERÇOS DO MUNDO MÁGICO, sempre no FIM (a letra dos seis de cima não muda). O último campo: a tradição, os feitiços e (cria.nasce) o laço ou a dívida
     'torre':    ('mago', ('capital', 'cidade'), 'aprendiz na torre desde pequeno; tem a mão de Iniciante no arcano, e sabe a seta, o escudo e acender o fogo',
                  dict(Força=40, Agilidade=50, Vigor=50, Vontade=65, Percepção=60, Afinidade=75), {'arcano': 2}, 'aprendiz',
                  [('foco', 'cajado', 0, None, 'foco'), ('armadura', 'couro', 0, None, 'veste')], 20, {'pano': 1}, 'mestre', dict(tradicao='arcano', feiticos=['acender', 'seta', 'escudo'])),
-    'bruxa':    ('bruxa', ('aldeia', 'posto', 'vila', 'cidade', 'capital'), 'de criação da bruxa, sem que ninguém diga de quem é filho; tem a mão de Iniciante no pacto e na adaga, sabe a sangria e o mau-olhado, e nasce devendo',
+    'bruxa':    ('bruxa', ('aldeia', 'posto', 'vila', 'cidade', 'capital'), 'de criação da bruxa, sem que ninguém diga de quem é filho; tem a mão de Iniciante no pacto e na adaga, sabe a sangria, o mau-olhado e aquietar o bicho de casa, e nasce devendo',
                  dict(Força=45, Agilidade=60, Vigor=55, Vontade=70, Percepção=50, Afinidade=60), {'pacto': 2, 'adaga': 2}, 'diarista',
                  [('foco', 'talismã', 0, None, 'foco'), ('arma', 'adaga', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste')], 10, {'erva:0': 2}, 'mestre',
                  dict(tradicao='pacto', feiticos=['aquietar', 'mau-olhado', 'sangria'])),
-    'druida':   ('druida', ('aldeia', 'posto', 'vila', 'cidade', 'capital'), 'achado no mato e criado pelo druida; tem a mão de Iniciante no verde e na coleta, sabe o espinho e as raízes, e o laço com o ermo de casa',
-                 dict(Força=50, Agilidade=55, Vigor=65, Vontade=55, Percepção=60, Afinidade=55), {'verde': 2, 'coleta': 2}, 'diarista',
+    'druida':   ('druida', ('aldeia', 'posto', 'vila', 'cidade', 'capital'), 'achado no mato e criado pelo druida; tem a mão de Iniciante no verde e na coleta, sabe o espinho, as raízes e a benzedura, e tem o laço com o ermo de casa',
+                 dict(Força=50, Agilidade=55, Vigor=65, Vontade=50, Percepção=60, Afinidade=60), {'verde': 2, 'coleta': 2}, 'diarista',      # (a revisão da etapa) a Afinidade 60 que o cajado pede (era 55, e a Vontade 55: a Mana é a mesma): o berço alcança o foco que leva (o dado do nascimento ainda troca 5 pontos: um humano em quatro nasce com −1; antes, três em quatro)
                  [('foco', 'cajado', 0, None, 'foco'), ('armadura', 'couro', 0, None, 'veste')], 10, {'erva:0': 3, 'comida': 3}, 'mestre',
                  dict(tradicao='verde', feiticos=['benzedura', 'raízes', 'espinho'])),
     'botica':   ('alquimista', ('capital', 'cidade'), 'aprendiz de botica desde os dez anos; tem a mão de Iniciante na alquimia e na coleta, e sabe conservar',

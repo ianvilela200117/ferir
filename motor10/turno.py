@@ -44,7 +44,7 @@ def _voce(E):
     if p['estado'] != 'vivo':
         return [f"**{p['nome']} MORREU** ({estado.morte_diz(E, p).replace('morreu no', 'no').replace('já morreu', 'antes deste turno')}). Quem morreu não age: nenhum ato em nome de {p['nome']} vale.",
                 _do_morto(E, pid) + (f" O herdeiro é {E['gente'][p['herdeiro']]['nome']}: `cria.py herda` passa o jogo a ele." if E['gente'].get(p.get('herdeiro') or '', {}).get('estado') == 'vivo'
-                                     else ' Sem herdeiro vivo: o jogo recomeça com um estranho no mesmo mundo (`cria.py ofertas`, `cria.py nasce`).' if (E.get('mundo') or {}).get('meta') else ' O herdeiro e o recomeço são decisão do jogador (etapa 6 do projeto).')]
+                                     else ' Sem herdeiro vivo: o jogo recomeça com um estranho no mesmo mundo (`cria.py reabre` abre as perguntas da criação; depois, `cria.py nasce`).' if (E.get('mundo') or {}).get('meta') else ' O herdeiro e o recomeço são decisão do jogador (etapa 6 do projeto).')]
     L = [f"**{p['nome']}**, nível {p['nivel']} · PV {p['pv']}/{estado.pv_max(p)} · {p['moedas']} de prata · " + (f"FORA, {estado.em(E, f)} (mora {estado.em(E, p['lugar'])})" if f else estado.em(E, p['lugar'])), f"Corpo: {corpo.diz(p)}"]
     for fe in p['feridas']: L.append(f"Ferida{' GRAVE' if fe['grave'] else ''}: {fe['parte']} (Dia {fe['dia']}; {estado.num(fe['repouso'])} de {corpo.dias_ferida(p, fe, vista=True)} dias de repouso)")      # (o conserto F) sem o fardo do Osso Duro escondido
     L.append('```'); L.append(pessoas.linha(pessoas.ficha(estado.lutador(E, pid, visivel=True)))); L.append('```')       # a ficha que vai à mesa: só o dom que a pessoa já viu
@@ -140,15 +140,19 @@ def mesa(E):
 
 
 def _mesa_criacao(E):
-    """A MESA DA CRIAÇÃO: o mundo está pronto, o personagem não nasceu. O jogador responde as perguntas (o povo, o berço, a inclinação, a build) e diz o nome; `cria.py nasce`."""
+    """A MESA DA CRIAÇÃO: o mundo está pronto, o personagem não nasceu. O jogador responde as perguntas (o povo, o berço, a inclinação, a build) e diz o nome; `cria.py nasce`.
+    (a revisão da etapa do Dia 310) ENXUTA, porque o Mestre a lê inteira a cada `abre` (eram 34 KB): a oferta curta (cria.mesa_criacao); as perguntas da criação numa linha cada (as
+    opções são as letras da oferta, logo acima; a lista inteira, opção por opção, mora no RETOMAR.md); e, do SÓ O MESTRE, só o que serve à criação: o que os outros módulos guardam
+    (as frentes, o dragão, as peças malditas) volta com a MESA do personagem nascido."""
     import cria
     t = E['turno']; L = cria.mesa_criacao(E)
-    L += ['', '## Perguntas abertas'] + (lista_perguntas(t) or ['(nenhuma: `cria.py perguntas` abre as da criação)'])
-    if t['respondidas']: L += ['', '**Respondido neste turno:** ' + ' · '.join(f"{r['texto']} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]
-    L += ['', '**Para nascer:** `turno.py responde "1a.2c.3e.4a"` e `cria.py nasce nome=NOME` (lê as respostas guardadas), ou de uma vez `cria.py nasce "1a.2c.3e.4a" nome=NOME`; sem a build, vale a primeira do berço; a 5, só o humano. Depois, `turno.py abre`.', '', '## SÓ O MESTRE']
-    for linhas in _modulos(E, 'so_mestre'): L += [x if x.startswith('- ') else '- ' + x for x in linhas]
+    L += ['', '## Perguntas abertas'] + (cria.perguntas_linhas(E) or ['(nenhuma: `cria.py perguntas` abre as da criação)'])
+    corta = lambda x, n: x if len(x) <= n else x[:n - 1].rstrip() + '…'      # a resposta que não é da criação entra cortada (o título da pergunta e o começo do que se respondeu): inteira, ela mora no caderno e sai no RETOMAR ao fechar
+    if t['respondidas']: L += ['', '**Respondido neste turno:** ' + ' · '.join(f"{r['texto'].split('?')[0]}? → {r['cod']}) {r['opcao']}" if r.get('cria') else f"{corta(r['texto'].split(' (')[0], 48)} → {r['cod']}) {corta(str(r['opcao']), 40)}" for r in t['respondidas'])]
+    L += ['', cria.para_nascer(E), '', '## SÓ O MESTRE']
+    L += ['- ' + x for x in cria.so_mestre(E)] + ['- o resto do SÓ O MESTRE (as frentes, o dragão, as peças malditas, os feitos) volta com a MESA de quem nascer; até lá: `frentes.py mestre`, `dragoes.py covil`.']      # só os comandos que respondem sem personagem vivo (o `dons.py mestre` pede um)
     W = E.get('mundo') or {}
-    if W.get('cronica'): L += ['- a crônica tem ' + str(len(W['cronica'])) + ' linhas (`historia` no mundo.json): as últimas: ' + ' · '.join(f"{c['ano']}: {c['texto']}" for c in W['cronica'][-3:])]
+    if W.get('cronica'): L += ['- a crônica tem ' + str(len(W['cronica'])) + ' linhas (`historia` no mundo.json).']      # as três últimas linhas dela saíram daqui: não servem à escolha do personagem, e a MESA da criação é lida inteira a cada `abre`
     P = estado.valida(E); L += [f"- ESTADO QUEBRADO: {x}" for x in P] or ['- o estado está inteiro.']
     return '\n'.join(L) + '\n'
 
@@ -245,10 +249,19 @@ SEGREDO = {('pessoa', 'talento'), ('pessoa', 'dom'), ('pessoa', 'dom_raro'), ('i
            ('lugar', 'dragao'), ('lugar', 'armadilhas'), ('lugar', 'segredos'), ('lugar', 'guardado'), ('lugar', 'portas'), ('lugar', 'vagantes'), ('lugar', 'chefe')}      # etapa 4b: o dragão e o mapa da masmorra
 
 
+def da_entrada(e):
+    """(a revisão da etapa do Dia 310) O SEGREDO DA ENTRADA de uma etapa no save: o evento do gerador ou do Mestre da Noite da Maré (a gente que desceu à estrada, quem acordou com o
+    quê: o mare.py os escreve com "a Noite da Maré: " na frente) e quem ganhou a mão de Treinado na coleta. Decide-se pelo TIPO e pelo TEXTO do evento: o que o jogador pediu e aconteceu
+    às claras (o marco, a Noite da Maré, as boticas com a cura, a notícia) é evento "entrada" ou "noticia"; a feira rara que abre é do Mestre, mas não tem este texto: seguem nos fatos."""
+    t = e.get('texto') or ''
+    return e.get('tipo') in ('gera', 'mestre') and (t.startswith('a Noite da Maré: ') or ' tem mão de Treinado em coleta' in t)
+
+
 def secreto(e):
     """o evento do Mestre ou do gerador que só o Mestre sabe (o talento e o dom de alguém, a peça ou o lugar maldito, o covil, a maldição que a pessoa ainda não sente):
     não vai aos fatos do turno, vai ao SÓ O MESTRE do RETOMAR"""
     if e.get('tipo') not in ('gera', 'mestre'): return False
+    if da_entrada(e): return True
     for x in e.get('efeitos') or []:
         if not isinstance(x, list) or len(x) < 4: continue
         if x[0] == 'lugar' and x[1] == 'nasce' and isinstance(x[3], dict) and x[3].get('tipo') in ('masmorra', 'sala'): return True      # a masmorra que nasce (etapa 4b): o mapa que ninguém viu
@@ -298,6 +311,10 @@ def fatos(evs, teto=None, nasce=False):
 
 def fecha(E, resumo, parado=False, git=False):
     t = E['turno']; R = []
+    respondido = list(t['respondidas'])                     # o que o jogador respondeu neste turno (a linha "Respondido" do RETOMAR)
+    sem_vivo = not any(isinstance(q, dict) and q.get('jogador') and q.get('estado') == 'vivo' for q in E['gente'].values())
+    if sem_vivo and any(q.get('cria') for q in t['perguntas'] + t['respondidas']):      # (a revisão da etapa do Dia 310) OS CÓDIGOS NUM TURNO, O NOME NO OUTRO: enquanto ninguém nasceu, as
+        import cria; cria.volta_ao_caderno(E)                                         # respostas da criação não somem com o turno: as perguntas voltam às abertas, na frente, de 1 a 5, guardando a letra dada
     if estado.luta_aberta(E): R.append(estado.luta_diz(E))
     if len(t['perguntas']) < 2: R.append(('não há pergunta aberta' if not t['perguntas'] else 'há uma pergunta aberta só') + ': o turno fecha com pelo menos duas (`turno.py pergunta`)')
     if estado.agora(E) == (t['aberto']['dia'] - 1) * M.BLOCOS_DIA + t['aberto']['bloco'] and not parado: R.append('o relógio não andou neste turno. Todo ato custa tempo; se foi só conversa, feche com `parado`')
@@ -312,11 +329,17 @@ def fecha(E, resumo, parado=False, git=False):
     else: agora = f"{p['nome']} " + (f"FORA, {estado.em(E, f)} (a {'descida' if estado.quem_desce(E, pid) else 'viagem' if estado.viajante(E, pid) else 'saída'} está aberta)" if f else estado.em(E, p['lugar'])) + f" · PV {p['pv']}/{estado.pv_max(p)} · {corpo.diz(p)} · {p['moedas']} de prata"
     L = [f"# RETOMAR · depois do turno {t['n']}", '', f"**Agora:** {estado.quando(E)} · {agora}", '', f"**O que houve no turno {t['n']}:** {resumo}"]
     for linhas in _modulos(E, 'retomar'): L += [''] + linhas
-    if t['respondidas']: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in t['respondidas'])]
+    if respondido: L += ['', '**Respondido:** ' + ' · '.join(f"{r['texto']} → {r['opcao']}" for r in respondido)]
     L += ['', '**Os fatos do turno** (do registro de eventos):'] + fatos(evs, nasce=not t.get('evento0'))
     L += ['', '## PERGUNTAS ABERTAS'] + lista_perguntas(t)
     ocultas = [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- {n}" for n in t['notas']]
-    ocultas += [f"- Dia {e['dia']}, {M.BLOCOS[e['bloco']]}: {e.get('texto') or e['tipo']} (evento #{e.get('id', '?')}, do {'gerador' if e['tipo'] == 'gera' else 'Mestre'}: fora dos fatos)" for e in evs if secreto(e) and not (not t.get('evento0') and e['tipo'] == 'gera')]
+    ocultas += [f"- Dia {e['dia']}, {M.BLOCOS[e['bloco']]}: {e.get('texto') or e['tipo']} (evento #{e.get('id', '?')}, do {'gerador' if e['tipo'] == 'gera' else 'Mestre'}: fora dos fatos)" for e in evs if secreto(e) and not da_entrada(e) and not (not t.get('evento0') and e['tipo'] == 'gera')]
+    ent = [e for e in evs if da_entrada(e)]                 # o segredo da entrada de uma etapa (a gente da Maré, as coletoras) é muito para uma linha por evento: uma linha só, com o caminho da saída inteira
+    if ent:
+        arq = os.path.join(estado.pasta(), 'saidas', 'entrada_310.txt')
+        ocultas.append(f"- a entrada da etapa (Dia {ent[0]['dia']}): {estado.tantos(len(ent), 'evento', 'eventos')} só do Mestre, fora dos fatos (a gente que desceu à estrada, quem acordou com o quê, quem ganhou a mão de Treinado), do #{ent[0].get('id', '?')} ao #{ent[-1].get('id', '?')}: "
+                       + ('a saída inteira está em `saidas/entrada_310.txt`' if os.path.exists(arq) else f"`python3 estado.py eventos {len(evs)}` mostra cada um"))
+    if (E.get('mundo') or {}).get('meta'): import cria; ocultas += [f'- {x}' for x in cria.so_mestre(E)]      # o save sem a entrada da etapa; o que o jogador já respondeu da criação (os códigos num turno, o nome no outro)
     L += ['', '## SÓ O MESTRE'] + (ocultas or ['- nada oculto neste turno.'])
     txt = '\n'.join(L) + '\n'
     E['turno'] = dict(n=t['n'] + 1, aberto=dict(dia=E['relogio']['dia'], bloco=E['relogio']['bloco']), evento0=E['relogio']['eventos'], dados=[], lutas=[], perguntas=t['perguntas'], respondidas=[], notas=[])

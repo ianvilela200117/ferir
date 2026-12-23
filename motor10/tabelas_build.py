@@ -11,7 +11,8 @@ O que a build NÃO muda: os atributos do berço, o lugar, a família, a tradiç�
   tec       as duas técnicas: ('no', NÓ) o nó de degrau I da árvore (fica comprado, e abre o degrau II), ou (HABILIDADE) a técnica ou a Arte pequena; nascem no Aprendiz
   classe    a chave da classe Comum (tabelas_classes: a mão dela tem de fechar com `ma`)
   luta      False: a build é de OFÍCIO (na luta é a mais fraca das três do berço, e a oferta o diz)
-  contra    a desvantagem da build, dita na oferta (a da classe vai ao lado, e sai da ficha dela)
+  contra    a desvantagem da build, dita na oferta (a da classe vai ao lado, e sai da ficha dela). Só o que é DELA: o que todo berço tem (o inimigo do fio) não é contra de nenhum
+O que a build muda no que o berço LEVA (a prata, a carga, os feitiços, as peças), a oferta diz sozinha, pela tabela (cria._muda): não se escreve no `contra`.
 """
 import re
 GRAU = 1                    # as duas técnicas nascem no Aprendiz: o grau do nó de degrau I (tabelas_arvore.GRAU_DO_DEGRAU), para as duas valerem o mesmo
@@ -61,17 +62,17 @@ BUILDS = {
         dict(chave='mao_que_fecha', nome='Mão que Fecha', arma='maça', quem='o que cura na frente da briga', tec=[('no', 'cura_estanca'), ('no', 'peso_bigorna')], classe='erveiro',
              contra='aguenta muito e bate pouco'),
         dict(chave='martelo_altar', nome='Martelo do Altar', arma='maça e símbolo da fé', quem='o que jurou, e bate em nome disso', tec=[('no', 'fe_voto'), 'empurrao'], classe='benzedor',
-             ma={'fé': 2, 'maça': 2}, tradicao='fé', feiticos=['luz', 'bênção'], pecas=[_arma('maça'), _foco('símbolo'), _COURO], prata=0, carga={'erva:0': 2}, contra='tem um voto: se o quebra, a magia da fé o deixa; e não sabe curar'),
+             ma={'fé': 2, 'maça': 2}, tradicao='fé', feiticos=['luz', 'bênção'], pecas=[_arma('maça'), _foco('símbolo'), _COURO], prata=0, carga={'erva:0': 2}, contra='tem um voto, e o dado do nascimento diz qual (o da lâmina: não pôr em uso arma de corte nem de ponta; ou o do socorro: não recusar cura pedida): se o quebra, a magia da fé o deixa; e não sabe curar'),      # (a revisão da etapa) a oferta diz os dois votos que o berço pode dar (mare.compromisso, de quem vive da luta); qual é, o nascimento e a MESA dizem
         dict(chave='porta_santuario', nome='Porta do Santuário', arma='lança e escudo', quem='o que fica entre o altar e a rua', tec=[('no', 'haste_manter'), 'guarda_ponta'], classe='guarda_linha',
              ma={'cura': 2, 'lança': 2}, pecas=[_arma('lança'), _ESCUDO, _COURO], prata=0, contra='forte em quem vem até ele, fraco em quem fica longe; sai sem prata'),
     ],
     'nobre': [
         dict(chave='duelista_casa', nome='Duelista da Casa', arma='espada Incomum (a da família) e escudo, em malha', quem='o filho segundo, criado na sala de armas', tec=[('no', 'fio_corte'), 'passo_fantasma'], classe='pelejador',
-             contra='tem inimigos que nunca viu, e nenhum ofício'),
+             contra='só tem a mão da espada: nenhum ofício para ganhar a vida quando a prata da casa acabar'),
         dict(chave='montante_casa', nome='Montante da Casa', arma='montante Incomum (o da família), de duas mãos, em malha e elmo', quem='o que carrega a arma do avô', tec=['riposta', 'passo_fantasma'], classe='C:fio:2',
-             ma={'montante': 2}, pecas=[_arma('montante', 1), _MALHA, _ELMO], prata=5, contra='sem escudo, e sem a prata da família; tem inimigos que nunca viu, e nenhum ofício'),
+             ma={'montante': 2}, pecas=[_arma('montante', 1), _MALHA, _ELMO], prata=5, contra='sem escudo, e sem a prata da família; só tem a mão do montante, e nenhum ofício para ganhar a vida'),
         dict(chave='lanca_torneio', nome='Lança de Torneio', arma='lança Incomum (a da família) e escudo, em malha', quem='o que venceu na liça, onde ninguém morre', tec=[('no', 'haste_manter'), 'estocada_longa'], classe='C:haste',
-             ma={'lança': 2}, pecas=[_arma('lança', 1), _ESCUDO, _MALHA], contra='tem inimigos que nunca viu, e nenhum ofício'),
+             ma={'lança': 2}, pecas=[_arma('lança', 1), _ESCUDO, _MALHA], contra='só tem a mão da lança: nenhum ofício para ganhar a vida quando a prata da casa acabar'),
     ],
     'torre': [
         dict(chave='voz_torre', nome='Voz da Torre', arma='cajado e magia', quem='o aprendiz que luta de longe, com a seta', tec=[('no', 'arc_curta'), 'pe_lebre'], classe='C:arcano',

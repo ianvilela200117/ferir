@@ -228,7 +228,7 @@ def linha(p):
     P = pontos(p); lv = P['livres'][0] - P['livres'][1]
     por = [f"{A.ARVORES[a]['nome']} {m - g}" for a, (m, g) in P['arvores'].items() if m - g > 0]
     t = tem(p)
-    return (f"BUILD: {lv} ponto(s) livre(s)" + (f"; da mão: {', '.join(por)}" if por else '') + f"; vagas {habs_ocupam(p)} de {vagas(p)}"
+    return (f"BUILD: {lv} {'ponto livre' if lv == 1 else 'pontos livres'}" + (f"; da mão: {', '.join(por)}" if por else '') + f"; vagas {habs_ocupam(p)} de {vagas(p)}"      # (a revisão da etapa do Dia 310) saía "2 ponto(s) livre(s)" na MESA
             + (f"; nós: {', '.join(NOS[k]['nome'] for k in t)}" if t else '; nenhum nó'))
 
 
