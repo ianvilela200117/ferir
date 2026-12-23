@@ -149,6 +149,14 @@ def so1(n):
         R['a ordem dele não solta os outros'] = all(luta._ordem_de(S2, f) == 'segurar' for f in luta.de_pe(S2, 'A') if not f.get('controla'))
         luta.ordem(S2, 'grupo: atacar'); R['`grupo: atacar` solta todos'] = all(luta._ordem_de(S2, f) == 'atacar' for f in luta.de_pe(S2, 'A') if not f.get('controla')) and not sombra._seguram(S2)
         S2 = copy.deepcopy(S); next(f for f in S2['L'] if f['nome'] == 'Maro')['estado'] = 'saiu'; q = sombra.diz_boca(S2); R['quem comanda saiu da luta: a tela ainda diz quem segura e como solta'] = len(q) == 1 and '`grupo: atacar`' in q[0] and 'Maro' not in q[0] and 'em você' not in q[0]
+        # quem fica na frente na boca: se outro aguenta bem mais, a tela diz a ordem exata, e ela faz o que diz
+        def pvs(**k):
+            E = cena(com=('tome', 'rute')); d = json.loads(json.dumps(desc(E))); d['ordem'] = ['eu', 'tome', 'rute']; MS._marca(E, 'eu', d, 'a prova põe o Maro na frente')
+            for x, v in k.items(): E['gente'][x]['pv'] = v
+            return E, [x for x in MS.le_encontro(E, 'eu') if x.startswith('NA BOCA')]
+        E, L1 = pvs(eu=60, tome=90, rute=80); m = re.search(r'`masmorra\.py ordem ([\w,]+)`', L1[0]) if L1 else None; quieto(MS.ordem, E, 'eu', m[1].split(',') if m else []); L2 = [x for x in MS.le_encontro(E, 'eu') if x.startswith('NA BOCA')]
+        quieto(MS.atacar, E, 'eu', None, True); f0 = max((f for f in aberta(E)['L'] if f['lado'] == 'A'), key=lambda f: f['x']); R['a tela diz quem fica na frente na boca, e a ordem dela põe ali quem tem mais PV'] = len(L1) == 1 and 'MARO' in L1[0] and not L2 and f0['id'] == 'tome'
+        R['com o da frente aguentando tanto quanto os outros, ou sozinho, a tela não diz nada'] = not pvs(eu=90, tome=92, rute=80)[1] and not [x for x in MS.le_encontro(cena(com=()), 'eu') if x.startswith('NA BOCA')]
         E = cena(); quieto(MS.atacar, E, 'eu'); S = aberta(E); R['sem a passagem, ninguém segura e nada muda'] = 'boca' not in S and 'grupo' not in S['ordens'] and 'NA BOCA' not in luta.situacao(S)
         # ninguém sai da boca sem ordem: as paradas todas, sem uma palavra do jogador (e o controle: soltos, saem)
         def roda(solta):                                    # (conferido a cada passo da luta, e não só nas paradas)

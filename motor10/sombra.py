@@ -224,7 +224,7 @@ def segue(E, pid, R):
     """(o gancho do masmorra.main) o ato escondido acabou e o grupo continua ali, sem ser visto: as escolhas voltam à mesa (só elas: quem mora ali já foi dito na entrada)"""
     MS = _MS(); d = MS.descida(E['gente'][pid]) if pid in E['gente'] else None
     if d and d.get('fase') == 'encontro' and 'ESCOLHA: ' not in R['texto']:
-        R = dict(R, fase='encontro', texto='\n'.join([R['texto']] + [x for x in MS.le_encontro(E, pid) if x.startswith(('ESCOLHA: ', 'SEM SER VISTO'))]))
+        R = dict(R, fase='encontro', texto='\n'.join([R['texto']] + [x for x in MS.le_encontro(E, pid) if x.startswith(('ESCOLHA: ', 'NA BOCA', 'SEM SER VISTO'))]))
     return R
 
 
@@ -239,8 +239,23 @@ def _a_mao(E, pid, d, q):
     return x + [f"`pegar {it['id']}` ({it['nome']}" + (f": {round(100 * chance(E, pid, d, [q], it)[1])}%, debaixo do olho deles" if (it.get('cat') or 0) > _cat_da_sala(E, sid) else '') + ')' for it in its[:TS.PECAS_DIZ]]
 
 
+def diante(E, pid, d):
+    """(o gancho do masmorra.le_encontro) o que a sombra diz a quem tem gente à frente: quem ficaria na frente na boca, e o que dá para fazer sem ser visto"""
+    return frente(E, pid, d) + gestos(E, pid, d)
+
+
+def frente(E, pid, d):
+    """com a `passagem` à mão, na frente da boca fica o primeiro da marcha (quem atira vai atrás), e é ele quem apanha. Se outro aguenta bem mais, a tela diz quem é e a ordem exata"""
+    MS = _MS(); enc = d['encontro']; ant = d.get('anterior'); o = MS._ordem(E, pid, d); g = [x for x in o if not MS._de_tras(E, x)]; pv = lambda x: E['gente'][x]['pv']
+    if ant not in E['lugares'] or not E['lugares'][ant].get('largura') or len(g) < 2: return []
+    if enc.get('viu') != 'grupo' and (enc.get('surpresa') == 'A' or enc.get('onde', enc['sala']) != d['sala'] or MS._sala(E, enc['sala']).get('largura') == 1): return []      # (as mesmas condições com que a ESCOLHA oferece a `passagem`)
+    m = max(g, key=pv)
+    if pv(m) < pv(g[0]) * TS.FRENTE_PV: return []
+    return [f"NA BOCA, A FRENTE É DE {MS._pn(E, g[0]).upper()}, e é quem apanha: `masmorra.py ordem {','.join([m] + [x for x in o if x != m])}` põe ali {MS._pn(E, m)}, que tem mais PV (sem gastar lance)."]
+
+
 def gestos(E, pid, d):
-    """a linha do encontro (masmorra.le_encontro): o que dá para fazer ali sem ser visto, com a chance de cada um (a do dado)"""
+    """a linha do encontro: o que dá para fazer ali sem ser visto, com a chance de cada um (a do dado)"""
     if not escondido(d): return []
     MS = _MS(); sid = d['sala']; g = MS._grupo(E, pid, d); q = mao(E, pid, d); enc = d['encontro']; x = []
     if not as_cegas(E, pid, d):                             # no escuro, sem quem veja, só se passa ao largo
