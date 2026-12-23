@@ -305,15 +305,30 @@ def fora_da_faixa(m, folga=TC.FOLGA):
     return out
 
 
+CRESCE_FORA = {'morte_solta': 'na Plena vale uma vez por luta, e não por dia: a cena mede uma luta só', 'palavra_engolida': 'na Plena alcança o feitiço de grau 3 e o solta de volta: a cena tem os de grau 1 e 2'}      # as que crescem no que a cena não mede
+
+
+def nao_cresce(m):
+    """(a equipe, catálogo) o que não se sente da Recebida à Plena: nas que se usam (a passiva não), a Plena rende pelo menos 3 pontos a mais, ou dá um uso a mais. O motivo, ou None"""
+    k = m['k']; o = U.HABS[k]
+    if o['quando'] == 'passiva' or k in CRESCE_FORA: return None
+    a, z = (U.numeros_luta(o, g) for g in (0, 2)); x, y = m['p']
+    return None if (z.get('usos') or 0) > (a.get('usos') or 0) or y - x >= CRESCE - 1e-9 else f'{k} não cresce ({x:+.1f} na Recebida, {y:+.1f} na Plena)'
+
+
+CRESCE = 3                  # quantos pontos a Plena rende acima da Recebida, no mínimo, sem uso a mais
+
+
 def lu2(n):
     try: G = json.load(open(MEDIDA, encoding='utf-8'))
     except OSError: G = {}
     ks = mediveis(); sem = [k for k in ks if k not in G]; velha = [k for k in ks if k in G and G[k]['sig'] != assina(k)]; fora = [t for k in ks if k in G for t in fora_da_faixa(dict(G[k], k=k))]
+    fora += [t for k in ks if k in G for t in [nao_cresce(dict(G[k], k=k))] if t]      # (a equipe, catálogo) a Plena se sente: 3 pontos a mais, ou um uso a mais
     r = random.Random('lu2'); am = r.sample([k for k in ks if k in G], min(12 if n >= 100 else 4, len(G))); longe = []; er = 100 * (0.25 / n + 0.125 / n) ** 0.5
     for k in am:                                                # a amostra: a medida guardada é a de hoje
         c = cena(k); s = vitoria(c, None, 0, 2 * n, 77)[0]; x = vitoria(c, k, 2, n, 77)[0] - s
         if abs(x - G[k]['p'][1]) > 3.2 * er: longe.append(f"{k}: {x:+.1f}, a guardada {G[k]['p'][1]:+.1f}")
-    return [('LU2 AS FAIXAS (a tarefa a chamou CU5): cada única de luta, na cena que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da ESCADA da raridade, a Plena até o teto (a medida guardada em dados/medida_unicas.json, com a assinatura dos números; e uma amostra medida agora)',
+    return [('LU2 AS FAIXAS (a tarefa a chamou CU5): cada única de luta, na cena que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da ESCADA da raridade, a Plena até o teto, e a que se usa cresce da Recebida à Plena (3 pontos, ou um uso a mais) (a medida guardada em dados/medida_unicas.json, com a assinatura dos números; e uma amostra medida agora)',
              f"{len(ks)} medidas ({min((G[k]['n'] for k in ks if k in G), default=0)} lutas por casa, no mínimo); fora da faixa: {len(fora)}{': ' + '; '.join(fora[:10]) if fora else ''}; sem medida: {len(sem)}; medida velha: {len(velha)}{' (' + ', '.join(velha[:6]) + ')' if velha else ''}; a amostra de hoje: {len(am) - len(longe)} de {len(am)} a até 3 erros{': ' + '; '.join(longe) if longe else ''}",
              not (sem or velha or fora or longe))]
 

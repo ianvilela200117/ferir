@@ -356,8 +356,8 @@ def perde(S, f, porque):
     """o feitiço que se canalizava se perde (a Mana dele já foi)"""
     c = f['canaliza']; f['canaliza'] = None; conta(S, 'conc_perdidos')
     gr = (f.get('hab') or {}).get('mao_rito', -1) if S.get('hab') else -1
-    if gr >= 0 and HT.num('mao_rito', 'devolve', gr) and c.get('fonte') is None and f.get('mana_max') and L._jura(f) != 'sangue_feitico':      # (fase 2) a Mão no Rito do Iniciante e do Aprendiz: o longo perdido devolve metade da Mana (a conferência do Dia 59: não a do feitiço pago com o sangue do braço, que Mana não gastou)
-        q = mana_de(c['nome'], c.get('cheio')) // 2; f['mana'] = min(f['mana_max'], f['mana'] + q); f.setdefault('hab_usos', {})['mao_rito'] = f['hab_usos'].get('mao_rito', 0) + 1
+    if gr >= 0 and HT.num('mao_rito', 'devolve', gr) and c.get('fonte') is None and f.get('mana_max') and L._jura(f) != 'sangue_feitico':      # (fase 2) a Mão no Rito: o longo perdido devolve metade da Mana (a equipe, catálogo: a parte sobe com o grau, até a Mana inteira) (a conferência do Dia 59: não a do feitiço pago com o sangue do braço, que Mana não gastou)
+        q = int(mana_de(c['nome'], c.get('cheio')) * HT.num('mao_rito', 'devolve', gr)); f['mana'] = min(f['mana_max'], f['mana'] + q); f.setdefault('hab_usos', {})['mao_rito'] = f['hab_usos'].get('mao_rito', 0) + 1
     if porque == 'sem teste': conta(S, 'conc_cortes' if f['estado'] == 'pe' else 'conc_caiu')
     L.diz(S, f"    {f['nome']} PERDE O FEITIÇO ({nome_c(c['nome'], c.get('cheio'))}: {porque})")
     L._para(S, f, f"{f['nome']} perdeu o feitiço ({nome_c(c['nome'], c.get('cheio'))})", so_controlado=True)
@@ -410,8 +410,8 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     elif fonte is None:
         q = custo(f, k, cheio)
         if L._vicio(f, 'reza_curta') and T.FEITICOS[k]['de'] == 'fé' and not f.get('reza_curta'): f['reza_curta'] = True; q = max(0, q - 1)      # (fase 3) a reza curta (o vício da fé): o primeiro feitiço da fé da luta custa 1 a menos
-        if S.get('hab') and 'mana_curta' in (f.get('hab') or {}) and not f.get('mana_curta'):      # (fase 2) A MANA CURTA: o primeiro feitiço da luta custa menos
-            f['mana_curta'] = True; q = max(0, q - HT.num('mana_curta', 'menos', f['hab']['mana_curta'])); f.setdefault('hab_usos', {})['mana_curta'] = 1
+        if S.get('hab') and 'mana_curta' in (f.get('hab') or {}) and int(f.get('mana_curta') or 0) < HT.num('mana_curta', 'vezes', f['hab']['mana_curta']):      # (fase 2) A MANA CURTA: o primeiro feitiço da luta custa menos (a equipe, catálogo: os primeiros, tantos quantos o grau deixa)
+            f['mana_curta'] = int(f.get('mana_curta') or 0) + 1; q = max(0, q - HT.num('mana_curta', 'menos', f['hab']['mana_curta'])); f.setdefault('hab_usos', {})['mana_curta'] = f['mana_curta']
         if f['mana'] >= q: f['mana'] -= q; conta(S, 'mana_gasta', q)
         else:                                                    # NO OSSO: o que falta sai do PV, e o lance é forçado
             rb = unica_luta.no_osso(S, f, q - f['mana']) if f.get('unicas') else None      # (a parte 10) o Modo Rubro: o sangue faz o serviço da Mana, a menor preço, e o lance não sai forçado
@@ -455,7 +455,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
 
 
 def _cedo(S, f):
-    """(fase 2) a Mão no Rito: do Adepto, o longo sai uma rodada mais cedo uma vez por luta; do Mestre, sempre"""
+    """(fase 2) a Mão no Rito: do Adepto, o longo sai uma rodada mais cedo uma vez por luta; do Mestre, duas (tabelas_catalogo)"""
     gr = (f.get('hab') or {}).get('mao_rito', -1)
     if gr < 2: return False
     if HT.num('mao_rito', 'cedo', gr) <= f.get('rito_cedo', 0): return False

@@ -625,7 +625,7 @@ def fecha_rodada(S):
 
 
 def ata(S, f, nome_alvo=None):
-    """a MÃO QUE ESTANCA no atar: corta filetes (1·1·2·2·3·todos) e cura 4% do PV máximo, +3% por ponto da pilha (cada atadura seguida na luta), no teto do dia.
+    """a MÃO QUE ESTANCA no atar: corta filetes (1·1·2·2·3·todos) e cura 4% do PV máximo (o grau sobe até 7%), +3% por ponto da pilha (cada atadura seguida na luta), no teto do dia.
     Do Mestre, atar o CAÍDO colado o firma (não rola a morte); no Grão-Mestre, uma vez por luta, ele levanta com 10% do PV (no teto do dia; sem teto, só firma)."""
     x = L.por_nome(S, nome_alvo) if nome_alvo else None
     if x is not None and x in caidos_ataveis(S, f): return _ata_caido(S, f, x)
@@ -1703,7 +1703,7 @@ def olhando(E, pid, lid=None):
 def trabalho(E, pid, oficio='forja', lid=None):
     """o que as habilidades de trabalho põem na obra de hoje (a forja e o couro): {prumo, tempera, tempera_so_teto, usou: [(chave, usos)], calor, diz}"""
     import estado
-    out = dict(prumo=0, tempera=0, tempera_so_teto=False, usou=[], calor=0, diz='')
+    out = dict(prumo=0, tempera=0, tempera_so_teto=False, usou=[], calor=0, diz='', folga=0, salva=0)
     p = E['gente'][pid]; hb = p.get('habilidades') or {}
     if oficio not in ('forja', 'couro') or not hb: return out
     m = p.get('marca') or {}; dia = E['relogio']['dia']; partes = []
@@ -1716,13 +1716,16 @@ def trabalho(E, pid, oficio='forja', lid=None):
         gp = grau_de(hb['paciencia']); pr = H.num('paciencia', 'prumo', gp)
         if H.num('paciencia', 'passiva', gp) or m.get('paciencia') == dia:
             out['usou'].append(('paciencia', 1))
-            if pr: out['prumo'] += pr; partes.append(f"a Paciência: prumo {pr}")
+            fg = out['folga'] = H.num('paciencia', 'folga', gp)      # (a equipe, catálogo) a obra que fecha solta o corpo
+            if pr: out['prumo'] += pr
+            if pr or fg: partes.append('a Paciência: ' + ' e '.join(([f'prumo {pr}'] if pr else []) + ([f'{fg} de cansaço a menos quando a obra fecha'] if fg else [])))
     if 'brio' in hb:
         q = olhando(E, pid, lid)
-        if q: pr = H.num('brio', 'prumo', grau_de(hb['brio'])); out['prumo'] += pr; out['usou'].append(('brio', 1)); partes.append(f"o Brio de Oficina ({q['nome']} olha): prumo {pr}")
+        if q: pr = H.num('brio', 'prumo', grau_de(hb['brio'])); out['prumo'] += pr; out['usou'].append(('brio', 1)); partes.append(f"o Brio de Oficina ({q['nome']} olha): prumo {pr}" + (f" e {al} de cansaço a menos por bloco" if (al := H.num('brio', 'alivio', grau_de(hb['brio']))) else ''))
     if 'tempera_certa' in hb and m.get('tempera_certa') == dia and hb['tempera_certa'].get('usada') != dia:
         gt = grau_de(hb['tempera_certa']); out['tempera'] = H.num('tempera_certa', 'cheios', gt); out['tempera_so_teto'] = bool(H.num('tempera_certa', 'so_teto', gt))
-        out['usou'].append(('tempera_certa', 1)); partes.append(f"a Têmpera Certa: {out['tempera']} cheio(s)" + (' (só no teto)' if out['tempera_so_teto'] else ''))
+        sv = out['salva'] = H.num('tempera_certa', 'salva', gt)      # (a equipe, catálogo) do Aprendiz, a obra que a leva e se perde devolve parte da matéria
+        out['usou'].append(('tempera_certa', 1)); partes.append(f"a Têmpera Certa: {estado.tantos(out['tempera'], 'cheio')}" + (' (só no teto)' if out['tempera_so_teto'] else '') + (f'; se a obra se perder, {"um quarto" if sv < .5 else "metade"} da matéria volta' if sv else ''))
     out['diz'] = '; '.join(partes)
     return out
 
@@ -1742,6 +1745,7 @@ def marca_obra(E, pid, h, errar, usou_tempera=False, venceu=False):
         ef += feito(E, pid, k, mm, d, venceu, f"fez com {nome(k)} uma obra de dureza {d}", diante=q['nome'] if q else None, ja=ef)
     if usou_tempera: ef.append(['pessoa', pid, 'hab.tempera_certa', 'usada', E['relogio']['dia']])
     if h.get('calor'): ef.append(['pessoa', pid, 'marca.malho', 'poe', None])
+    if h.get('folga') and p['corpo']['cansaco']: ef.append(['pessoa', pid, 'cansaco', 'soma', -min(h['folga'], p['corpo']['cansaco'])])      # (a equipe, catálogo) a Paciência: a obra sem pressa que fecha descansa o corpo
     return ef
 
 
@@ -1755,11 +1759,11 @@ def calor(E, pid, oid):
 
 
 def esquenta(E, pid, oid, calor0, feitos):
-    """os blocos seguidos esquentam (até o teto do grau); o preço: +1 de cansaço a cada 2 de calor"""
+    """os blocos seguidos esquentam (até o teto do grau); o preço: +1 de cansaço a cada 2 de calor (a cada 3 do Aprendiz, a cada 4 do Mestre)"""
     import estado
     r = _reg(E, pid, 'malho_quente')
     if not r: return
-    cal = min(H.num('malho_quente', 'calor', grau_de(r)), calor0 + feitos); x = cal // H.MALHO_CANSA_A_CADA - calor0 // H.MALHO_CANSA_A_CADA
+    cada = H.num('malho_quente', 'cansa_a_cada', grau_de(r)); cal = min(H.num('malho_quente', 'calor', grau_de(r)), calor0 + feitos); x = cal // cada - calor0 // cada
     ef = [['pessoa', pid, 'marca.malho', 'poe', dict(obra=oid, dia=E['relogio']['dia'], calor=cal, ate=estado.agora(E))]] + ([['pessoa', pid, 'cansaco', 'soma', x]] if x > 0 else [])
     estado.aplica(E, 'forjar', ef, onde=E['gente'][pid]['lugar'], quem=[pid], texto=f"o Malho Quente de {E['gente'][pid]['nome']}: calor {cal}")
 
@@ -1767,6 +1771,12 @@ def esquenta(E, pid, oid, calor0, feitos):
 def paciencia_hoje(E, pid):
     r = _reg(E, pid, 'paciencia')
     return bool(r) and (bool(H.num('paciencia', 'passiva', grau_de(r))) or (E['gente'][pid].get('marca') or {}).get('paciencia') == E['relogio']['dia'])
+
+
+def alivio(E, pid, oficio, lid=None):
+    """(a equipe, catálogo) o cansaço a menos em cada bloco da obra: a Paciência do dia (1) e o Brio, do Aprendiz, com alguém olhando (na forja e no couro); juntos, no máximo o que o bloco pesado cobra"""
+    r = _reg(E, pid, 'brio'); b = H.num('brio', 'alivio', grau_de(r)) if r and oficio in ('forja', 'couro') and olhando(E, pid, lid) else 0
+    return min(M.ESFORCO['pesado'], (1 if paciencia_hoje(E, pid) else 0) + b)
 
 
 def reparo(E, pid):
@@ -1792,7 +1802,8 @@ def de_dia(E, pid, k):
 # ---------- O TRATAR (a pilha do dia: a Mão que Esquenta; o Trato de Campo) ----------
 def trato(E, pid):
     r = _reg(E, pid, 'trato')
-    return dict(dias=H.num('trato', 'dias', grau_de(r)) if r else 0, grave_treinado=bool(r and H.num('trato', 'grave_treinado', grau_de(r))), dois=bool(r and H.num('trato', 'dois', grau_de(r))))
+    return dict(dias=H.num('trato', 'dias', grau_de(r)) if r else 0, grave_treinado=bool(r and H.num('trato', 'grave_treinado', grau_de(r))), dois=bool(r and H.num('trato', 'dois', grau_de(r))),
+                leve=bool(r and H.num('trato', 'leve', grau_de(r))))      # (a equipe, catálogo) do Aprendiz, o bloco de tratar não cansa
 
 
 def esquenta_pilha(E, pid):
@@ -1806,7 +1817,7 @@ def esquenta_pilha(E, pid):
 
 
 def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), pilha=True):
-    """o tratamento do dia (a cena): a dureza pela ferida (leve 2, grave 3); a pilha anda (+1 de cansaço a cada 2 tratados); as marcas da Mão que Esquenta e do Trato de Campo
+    """o tratamento do dia (a cena): a dureza pela ferida (leve 2, grave 3); a pilha anda (+1 de cansaço a cada 2 tratados; o grau alonga); as marcas da Mão que Esquenta e do Trato de Campo
     (e do Ferro em Brasa fora da luta), uma por cena. `marca=False`: o segundo paciente do mesmo bloco (o Trato de Campo do Perito) anda a pilha, sem outra marca."""
     import estado
     p = E['gente'][pid]; hb = p.get('habilidades') or {}; ef = []
@@ -1814,7 +1825,7 @@ def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), p
     if 'esquenta' in hb and pilha:
         n_ = esq['n'] + 1
         ef.append(['pessoa', pid, 'marca.esquenta', 'poe', dict(dia=E['relogio']['dia'], n=n_, ate=estado.agora(E) + 1)])
-        if n_ % H.ESQUENTA_CANSA_A_CADA == 0: ef.append(['pessoa', pid, 'cansaco', 'soma', 1])
+        if n_ % H.num('esquenta', 'cansa_a_cada', grau_de(hb['esquenta'])) == 0: ef.append(['pessoa', pid, 'cansaco', 'soma', 1])
     for k in (chaves if marca else ()):
         reg = hb.get(k)
         if not isinstance(reg, dict): continue
@@ -1832,25 +1843,25 @@ def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), p
 
 
 def ferro(E, pid, paciente):
-    """O FERRO EM BRASA FORA DA LUTA (6.7; 1 bloco, com o ferido junto): o ferro quente fecha a ferida: a leve sara com 1 dia de repouso (no Grão-Mestre, também a grave, com 3);
-    dói: +1 de cansaço em quem o leva. A cena é a do tratamento do dia (a marca, uma por dia: a ferida leve 2, a grave 3)."""
+    """O FERRO EM BRASA FORA DA LUTA (6.7; 1 bloco, com o ferido junto): o ferro quente fecha a ferida: a leve sara com 1 dia de repouso, do Perito com meio (no Grão-Mestre, também a grave, com 3);
+    dói: no Iniciante, +1 de cansaço em quem o leva. A cena é a do tratamento do dia (a marca, uma por dia: a ferida leve 2, a grave 3)."""
     import estado, ato, magia_mundo, tabelas_mundo as M
     p = estado.presente(E, pid, 'passar o ferro em brasa'); r = _reg(E, pid, 'ferro_brasa') or sys.exit(f"{p['nome']} não tem o Ferro em Brasa")
-    q = magia_mundo._junto(E, pid, paciente); b = E['gente'][q]; gr = grau_de(r)
+    q = magia_mundo._junto(E, pid, paciente); b = E['gente'][q]; gr = grau_de(r); leve = H.num('ferro_brasa', 'leve', gr); cansa = H.num('ferro_brasa', 'cansa', gr); leve_diz = 'meio dia' if leve < 1 else f'{leve} dia'
     alvos = [i for i, x in enumerate(b['feridas']) if not x['grave'] or H.num('ferro_brasa', 'grave', gr)]
     if not alvos: sys.exit(f"{b['nome']} não tem ferida que o ferro feche" + (' (a grave, só o Ferro em Brasa do Grão-Mestre)' if b['feridas'] else ''))
     ef = []
     for i in alvos:
-        x = b['feridas'][i]; quer = M.FERIDA_DIAS[1 if x['grave'] else 0] - (H.FERRO_GRAVE_DIAS if x['grave'] else H.FERRO_LEVE_DIAS)
+        x = b['feridas'][i]; quer = M.FERIDA_DIAS[1 if x['grave'] else 0] - (H.FERRO_GRAVE_DIAS if x['grave'] else leve)
         if x['repouso'] < quer: ef.append(['ferida', q, 'repousa', quer - x['repouso'], i])
-    if not ef: sys.exit(f"as feridas de {b['nome']} já saram com {H.FERRO_LEVE_DIAS} dia de repouso: o ferro não as adianta")
-    ef.append(['pessoa', q, 'cansaco', 'soma', H.FERRO_CANSA])
+    if not ef: sys.exit(f"as feridas de {b['nome']} já saram com {leve_diz} de repouso: o ferro não as adianta")
+    if cansa: ef.append(['pessoa', q, 'cansaco', 'soma', cansa])
     ef += marca_tratar(E, pid, dict(feridas=[b['feridas'][i] for i in alvos]), dict(n=0, dias=0), None, chaves=('ferro_brasa',), pilha=False)
     nb, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} passa o ferro em brasa nas feridas de {b['nome']}", uso='prece')
     if not nb: sys.exit(f"o ferro não se passou: {pq}")
     sb = sobe(E, pid)
-    return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {H.FERRO_LEVE_DIAS} dia de repouso"
-            + (f"; a grave, com {H.FERRO_GRAVE_DIAS}" if H.num('ferro_brasa', 'grave', gr) else '') + f"); dói: +{H.FERRO_CANSA} de cansaço em {b['nome']}"
+    return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {leve_diz} de repouso"
+            + (f"; a grave, com {H.FERRO_GRAVE_DIAS}" if H.num('ferro_brasa', 'grave', gr) else '') + ')' + (f"; dói: +{cansa} de cansaço em {b['nome']}" if cansa else '; dói, e o corpo aguenta')
             + (f". {'; '.join(sb)}" if sb else '') + (f'. PAROU: {pq}' if pq else '.'))
 
 
@@ -2052,6 +2063,7 @@ if __name__ == '__main__':
     elif pos[0] == 'ferro' and len(pos) == 2: out = ferro(E, pid, pos[1])
     elif pos[0] == 'licao' and len(pos) == 3: out = licao(E, pid, pos[1], pos[2])
     elif pos[0] == 'estuda' and len(pos) == 2: out = estuda(E, pid, pos[1])
+    elif pos[0] in (CT := __import__('catalogo')).ORDENS: out = CT.ordem(E, pid, pos, op) or sys.exit(CT.__doc__.partition('Uso:\n')[2].rstrip())      # (a equipe, catálogo) benze, talho, talhos, cumpre
     elif pos[0] in ('paciencia', 'paciência', 'tempera', 'têmpera') and len(pos) == 1: out = de_dia(E, pid, 'paciencia' if pos[0].startswith('paci') else 'tempera_certa')
     else: print(__doc__); sys.exit()
     estado.grava(E); print(out); print(ato.ultima_linha(E, pid))

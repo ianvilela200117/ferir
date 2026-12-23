@@ -54,7 +54,7 @@ NUMEROS = {
     'ameaca_surda': dict(dias=(1, 1, 2, 2, 3, 3)),                      # por quantos dias o ameaçado não age contra ele (era o dia)
     'malho_quente': dict(cansa_a_cada=(2, 3, 3, 3, 4, 4)),              # +1 de cansaço a cada tantos de calor (era 2 em todos)
     'paciencia': dict(folga=(0, 1, 1, 2, 2, 3)),                        # o cansaço que o corpo solta quando a obra feita sem pressa se fecha
-    'tempera_certa': dict(prumo=(0, 1, 2, 2, 2, 2)),                    # o prumo da obra que a leva
+    'tempera_certa': dict(salva=(0, .25, .50, .50, .50, .50)),          # a parte da matéria que volta, se a obra que a leva se perde (o prumo, que o contrato pedia, passava do teto de feitio dela no Grão-Mestre)
     'brio': dict(prumo=(1, 1, 2, 2, 3, 4), alivio=(0, 1, 1, 2, 2, 2)),  # o cansaço a menos de cada bloco pesado feito com ele olhando
     'reparo': dict(bloco=(6, 7, 8, 9, 10, 11)),
     'olho_luta': dict(estalo=(.01, .02, .03, .04, .05, .06)),           # de 1 em 1: o dado de cem lê por cento inteiro
@@ -68,6 +68,8 @@ ARTES = {
 }
 
 # O ROMPER A LINHA: vira linha de Arte (um executor só, habilidade.arte_faz). O nome, o campo (mover), as origens e a vaga são os de sempre
+TAMBEM = {'tranco': ('lança', 'alabarda')}      # as armas que a habilidade ganha além das dela (o nó da Haste vendia o Tranco, e ele não valia com a haste: o cabo também bate no queixo)
+CHEGA = {'encomenda_rei': 14}              # a única que chega sozinha na virada, de tantos em tantos dias (unica_gente._v_rei): a mesa conta o dia
 PERTO = ('adaga', 'espada', 'machado', 'montante', 'lança', 'alabarda', 'maça', 'martelo', 'malho', 'cajado', 'punho')
 ROMPER = dict(nome='o Romper a Linha', arvore=None, ramo=None, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, armas=PERTO, cena='o homem da frente e o arqueiro atrás dele', degrau=None,
               g=dict(usos=(1, 1, 2, 2, 3, 3), acerto=(1, 1, 2, 2, 3, 4), dano=(.90, .95, .95, 1.0, 1.05, 1.10), passa=(V,) * 6),
@@ -76,7 +78,10 @@ ROMPER_CUSTO = '1 de fôlego (além do da arma), 1 ação e o golpe livre de que
 COSTAS = 3                  # o próximo golpe de quem rompeu, naquele inimigo (o mesmo +3 do flanco: tabelas.FLANCO)
 RISCO_CD = (28, 6)          # o Risco do Talho: 28 + 6 por categoria
 RISCO_TENTATIVAS = 3
+RISCO_APRENDE = 3           # a tentativa que falha ensina: isto a mais na próxima com a mesma peça
 RISCO_DE = 2                # da peça Rara (2) para cima
+RISCO_BLOCOS = 3            # o estudo da peça: um dia de bancada (tantos blocos leves) por categoria; a Inteligência o encurta, como encurta o livro
+RISCO_ATRIBUTO = 'Percepção'      # o olho que lê o corte: os dados e o bônus que somam com a mão de forja
 MES = 28                    # o mês do mundo (a conta do talho)
 CORTA = ('espada', 'machado', 'montante', 'alabarda', 'adaga')      # o que abre o mato: a peça de corte (e a faca) que quem tem a Picada leva
 COMPRIDO = dict(estrada=4, ermo=2)      # a dureza do caminho (a marca da Picada e da Marcha Longa, que não têm dado): o perigo dele (1 a 3), +1 no escuro, +1 se tem tantos blocos
@@ -109,8 +114,8 @@ FAZ = {
     'avaliador': dict(faz='antes do dado, a mesa mostra o que ele lê do outro (os três jeitos, o que ofende, o preço mais baixo, o querer da semana, a memória, o sim sem dado); do Aprendiz, soma no regateio'),
     'voz_praca': dict(custo='1 vez por dia; quem falha com um falha na frente de todos (−1 com quem ouviu)', faz='um teste só vale para todos os que ouvem, cada um com o número dele; e a notícia do que se disse anda uma estrada a mais'),
     'penhor': dict(custo='a promessa empenhada: cumprir no prazo, ou ele lembra (−4 a −6)', faz='empenha uma promessa com prazo: o "não" por pouco vira "ganha com um preço"; cumprida, a memória dele sobe'),
-    'benzimento': dict(custo='1 vez por dia, 1 bloco leve', faz='até o fim do dia, coragem e Firmeza contra maldição em quem se benze (+1 a +4, em 1, 2, 3, 4, 6 ou todos os da casa)'),
-    'risco_talho': dict(faz='estuda uma peça Rara ou melhor: 2d20 + mão de forja + o grau contra 28 + 6 por categoria; passou, o efeito de regra dela entra no livro de talhos (três tentativas por peça); o livro abre a obra já com aquele efeito, uma vez por mês por talho'),
+    'benzimento': dict(custo='1 vez por dia, 1 bloco leve', faz='até o amanhecer, coragem e Firmeza contra maldição em quem se benze (+1 a +4, em 1, 2, 3, 4, 6 ou todos os da casa)'),
+    'risco_talho': dict(faz='estuda uma peça Rara ou melhor: 2d20 + mão de forja + o grau contra 28 + 6 por categoria; passou, o efeito de regra dela entra no livro de talhos (três tentativas por peça; a que falha dá +3 na seguinte); o livro abre a obra já com aquele efeito, uma vez por mês por talho'),
     'eco_golpe': dict(faz='o corpo aprende com o golpe que levou: uma chance por luta, em segredo, de colher a técnica que o feriu (o dobro se ela o feriu duas vezes); no máximo 3 aprendidas assim'),
     # as que já se liam, com o número novo
     'teima': dict(faz='abaixo de metade do PV (do Aprendiz, de 60%; do Perito, de 70%; no Grão-Mestre, de 75%), acerto a mais'),
@@ -130,7 +135,7 @@ FAZ = {
     'ameaca_surda': dict(faz='soma na ameaça (o duro com Força); passou, por 1 a 3 dias ele não pede nada a você, não cobra e não arma nada contra você'),
     'malho_quente': dict(custo='+1 de cansaço a cada 2 de calor (3 do Aprendiz, 4 do Mestre)'),
     'paciencia': dict(faz='um dia sem pressa: −1 de cansaço por bloco pesado e, do Aprendiz, a obra que fecha descansa o corpo; do Adepto, prumo nas obras do dia; do Mestre, vale sempre'),
-    'tempera_certa': dict(faz='uma obra do dia nasce com efeitos de número cheios (I, Ap e Ad só no teto: DESENHO 12.4) e, do Aprendiz, com prumo; vale o maior com a têmpera da ferramenta'),
+    'tempera_certa': dict(faz='uma obra do dia nasce com efeitos de número cheios (I, Ap e Ad só no teto) e, do Aprendiz, se ela se perder no fogo, parte da matéria volta; vale o maior com a têmpera da ferramenta'),
     'brio': dict(faz='com um rival ou um mestre de forja com nome olhando, prumo a mais e, do Aprendiz, menos cansaço por bloco'),
 }
 
@@ -147,7 +152,7 @@ DIZ = dict(
     sem_acao=('o ferido não perde a ação', 'abre'), grave=('fecha a ferida grave', 'abre'), cansa=('cansaço', 'n'), pv=('levanta com', '%pv'), qualquer=('vale também se você já golpeou', 'abre'), casas=('casas', 'n'),
     mais=('no teste', '+'), pessoas=('pessoas', 'n'), fios=('fios', 'n'), prateleira=('regateia a prateleira', 'abre'), duro=('o jeito duro sobe a conta em', 'n'), nao_ofende=('', 'cala'), ouvem=('quantos ouvem', 'n'),
     ve=('lê também', 'txt'), le=('lê também', 'txt'), cumprida=('cumprida, ele lembra', '+'), quebrada=('quebrada', '+'), calor=('teto de calor', 'n'), cansa_a_cada=('+1 de cansaço só a cada', 'n'), prumo=('prumo', 'n'),
-    passiva=('vale todo dia, sem acender', 'abre'), folga=('a obra que fecha descansa', 'n'), cheios=('efeitos cheios', 'n'), so_teto=('só no teto da obra', 'fecha'), alivio=('cansaço a menos por bloco', 'n'), bloco=('durabilidade por bloco', 'n'),
+    passiva=('vale todo dia, sem acender', 'abre'), folga=('a obra que fecha descansa', 'n'), cheios=('efeitos cheios', 'n'), so_teto=('só no teto da obra', 'fecha'), alivio=('cansaço a menos por bloco', 'n'), salva=('a matéria que a obra perdida devolve', '%'), bloco=('durabilidade por bloco', 'n'),
     blocos=('blocos a menos', 'n'), teste=('no teste', '+'), mira=('mirar a fresta de quem ele lê pede', 'n'), noite=('o escuro tira menos', 'n'), erra=('a que falha por até isto se salva', 'n'), dur=('a que se perde gasta a peça em', 'n'),
     pocoes=('doses a mais', 'n'), chance=('a chance', '%'), estalo=('o estalo', '%+'), mes=('vezes por mês, cada talho', 'n'), todo=('vale em todo recuo da luta', 'abre'), livre=('o golpe em quem recua', '+'), sai=('sai da luta a quantas casas', 'n'),
     mata=('corta a estrada de tantos blocos', 'n'), ida=('o ermo encurta na ida também', 'abre'), feio=('a falha por até isto não o entrega', 'n'), antes=('quando ninguém viu primeiro, a vez é dele', 'abre'), cansaco=('cansaço a menos por dia', 'n'),
@@ -241,6 +246,11 @@ def entra(H):
     hab['romper_linha'].update(tipo='arte', custo=ROMPER_CUSTO, armas=PERTO, ordem='romper', g=r['g'], medido=MEDIDO_ROMPER, mede='m', cena=r['cena'], arte=True, porte='pequena', faz=r['faz'], origens=('E', 'Li', 'Me'))
     H['ARTE_MEDIDO']['romper_linha'] = MEDIDO_ROMPER
     for nome in ('romper', 'romper a linha', 'romper linha'): H['APELIDOS'].setdefault(nome, 'romper_linha')
+    for k, armas in TAMBEM.items(): hab[k]['armas'] = tuple(dict.fromkeys(tuple(hab[k]['armas'] or ()) + armas))
+    for k, h in artes.items():                              # o remate, para as Artes que outra frente ponha: a que ainda tem degrau mudo ganha ali um tanto no dano (ou no acerto), até o fim
+        if h.get('gesto') or k == 'romper_linha': continue
+        for gr in range(1, 6):
+            if mudo(h['g'], gr): _muda_arte(h['g'], gr, dict(dano=('+', .02)) if 'dano' in h['g'] else dict(acerto=('++', 1)) if 'acerto' in h['g'] else dict(usos=('++', 1)))
     for k, x in FAZ.items(): hab[k].update(x)
 
 

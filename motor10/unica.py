@@ -579,7 +579,7 @@ def linhas(E, pid, so=None):
     for o, g, n, nl in de(p, E):
         if o['quando'] == 'passiva' or so is not None and o['chave'] not in so: continue
         m = _no_limite(E, pid, o, n, None) if not any(por in PEDE_ALVO or por in ('saida', 'viagem') for por, _ in limites(n)) else None
-        L.append(diz(o['chave'], g, curto=True, v=v) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else ''))
+        L.append(diz(o['chave'], g, curto=True, v=v) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else '') + __import__('catalogo').quando_volta(E, pid, o, n))      # (a equipe, catálogo) onde está pronta, e em quantos dias volta
     return L
 
 

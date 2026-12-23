@@ -660,7 +660,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     import tabelas_mercado as C
     import habilidade
     p = estado.presente(E, pid, 'tratar aqui'); dia = E['relogio']['dia']
-    tr = habilidade.trato(E, pid)                           # (a parte 2, fase 2) o Trato de Campo: soma repouso; do Perito, dois por bloco; do Mestre, a ferida grave pede só a mão de Treinado
+    tr = habilidade.trato(E, pid)                           # (a parte 2, fase 2) o Trato de Campo: soma repouso; (a equipe, catálogo) do Aprendiz, o bloco não cansa; do Perito, dois por bloco; do Mestre, a ferida grave pede só a mão de Treinado
     qs = [_junto(E, pid, paciente)] + ([_junto(E, pid, segundo)] if segundo else [])
     if segundo and not tr['dois']: sys.exit(f"tratar dois no mesmo bloco pede o Trato de Campo do Perito em diante ({p['nome']} {'não o tem' if not habilidade._reg(E, pid, 'trato') else 'o tem abaixo do Perito'})")
     if len(set(qs)) < len(qs): sys.exit('dois pacientes, duas pessoas')
@@ -688,7 +688,7 @@ def tratar(E, pid, paciente, paga_=None, segundo=None):
     if dom: ef += talento.mostra(E, pid)
     ef += __import__('unica_gente').leva(feitos[0][3])                  # (a etapa 310, a parte 10) o que a única põe por cima do tratamento, no mesmo evento
     junto = tuple(q for q in qs if q != pid)
-    n, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=junto, texto=f"{p['nome']} trata as feridas de " + ' e de '.join(b['nome'] for _, b, _, _, _ in feitos) + (f" (por {sum(x[2] for x in feitos)} de prata)" if any(x[2] for x in feitos) else ''), uso='prece')
+    n, pq = ato.passa(E, pid, 1, 'cura', esforco='nada' if tr['leve'] else 'leve', mais=lambda i: ef, com=junto, texto=f"{p['nome']} trata as feridas de " + ' e de '.join(b['nome'] for _, b, _, _, _ in feitos) + (f" (por {sum(x[2] for x in feitos)} de prata)" if any(x[2] for x in feitos) else ''), uso='prece')
     if not n: sys.exit(f"o tratamento não se fez: {pq}")
     partes = []
     for q, b0, preco, dias, e_ in feitos:

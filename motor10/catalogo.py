@@ -11,10 +11,11 @@ que o dado já rola, e a conta que a mesa mostra é a do dado (uma função só 
 Quem não tem nenhuma delas não sente nada: cada função devolve o que já era.
 
 Uso:
-  python3 habilidade.py benze [PID ...]        o Benzimento: um bloco leve, uma vez por dia (sem nomes, benze os da casa que estão ali, até onde o grau deixa)
-  python3 habilidade.py talho PEÇA [chance]    o Risco do Talho: estuda a peça Rara ou melhor que está na sua mão (a chance antes; com `chance`, só a conta)
-  python3 habilidade.py talhos                 o LIVRO DE TALHOS: os efeitos riscados e quando cada um abre uma obra de novo
-  python3 habilidade.py cumpre "o que se fez"  o Penhor: a promessa cumprida (quem prometeu diz ao Mestre, e o Mestre grava)
+  python3 habilidade.py benze [PESSOA ...]               o Benzimento: um bloco leve, uma vez por dia (sem nomes, benze quem o faz e os da casa que estão ali, até onde o grau deixa)
+  python3 habilidade.py talho PEÇA [efeito=CHAVE] [chance]      o Risco do Talho: estuda a peça Rara ou melhor que está à mão, um dia por categoria, e no fim rola (com `chance`, só a conta)
+  python3 habilidade.py talhos                           o LIVRO DE TALHOS: os efeitos riscados, e quando cada um abre uma obra de novo (`oficio.py forjar ... molde=CHAVE`)
+  python3 habilidade.py cumpre PESSOA "o que se fez"     o Penhor: a promessa cumprida (o Mestre viu cumprir, e grava)
+  python3 fala.py conta|pede ... penhor= ate= · ouvem= · oferta      o Penhor, a Voz da Praça e o Olho de Avaliador, no pedido (o fala.py diz como)
 """
 import sys
 if __name__ == '__main__': sys.modules.setdefault('catalogo', sys.modules[__name__])
@@ -610,8 +611,8 @@ def faro(E, p, escuro=False, **x):
 
 
 def rastreou(E, pid, r, v):
-    """o rastro já saiu: o nome do que somou, e a marca (a caça de chefe é rolagem oculta: a marca não conta se passou)"""
-    if v: nomeia(r, 'faro_trilha', v); usou(E, pid, 'faro_trilha', chance_do(E, r), r['passou'], 'seguiu um rastro difícil', diante=_companhia(E, pid))
+    """o rastro já saiu: o nome do que somou, e a marca (na caça de chefe a rolagem é oculta, e a marca não pode contar o que o dado escondeu: vem como a de quem não achou)"""
+    if v: nomeia(r, 'faro_trilha', v); usou(E, pid, 'faro_trilha', chance_do(E, r), r['passou'] and not r.get('oculto'), 'seguiu um rastro difícil', diante=_companhia(E, pid))
 
 
 def _companhia(E, pid):
@@ -736,16 +737,187 @@ def picada_diz(E, pid, lid, n):
     return f", {x['ida'] if x['ida'] < n else x['volta']}" + ('' if x['ida'] < n else ' na volta') + (' pela picada aberta' if x['aberta'] else ' abrindo a picada')
 
 
+# ============================================================ NA CASA E NA FORJA ============================================================
+# ---------- o Benzimento (estado.firmeza, estado.lutador) ----------
+def benzido(E, p):
+    """o que o Benzimento soma agora na coragem e na Firmeza contra maldição desta pessoa. Vale até o amanhecer: a virada da noite, que é quando a maldição anda, ainda o leva"""
+    import estado
+    m = _marca(p, 'benzimento'); return m['n'] if isinstance(m.get('ate'), int) and estado.agora(E) <= m['ate'] else 0
+
+
+def _da_casa(E, pid):
+    """os da casa que estão ali: quem anda com ele, os companheiros, os laços e quem leva o mesmo nome de casa"""
+    import estado
+    p = E['gente'][pid]; m = p.get('marca') or {}; lid = estado.onde(E, pid); com = next((m[c].get('com') for c in ('caca', 'viagem', 'masmorra') if isinstance(m.get(c), dict)), None) or []
+    ids = list(com) + list(p.get('lacos') or {}) + sorted(k for k, q in E['gente'].items() if p.get('casa') and q.get('casa') == p['casa'])
+    return [k for k in dict.fromkeys(ids) if k != pid and (E['gente'].get(k) or {}).get('estado') == 'vivo' and estado.onde(E, k) == lid]
+
+
+def benze(E, pid, quem=()):
+    """o BENZIMENTO: um bloco leve, uma vez por dia. A marca vem do que se vai enfrentar: a maldição de quem se benze, o perigo do lugar"""
+    import estado, ato, habilidade as HB
+    p = E['gente'][pid]; estado.sem_luta(E)
+    if p['estado'] != 'vivo' or not _tem(p, 'benzimento'): sys.exit(f"{p['nome']} não tem o Benzimento")
+    if p['habilidades']['benzimento'].get('usada') == E['relogio']['dia']: sys.exit('o Benzimento já saiu hoje (uma vez por dia)')
+    g = grau(p, 'benzimento'); n = H.num('benzimento', 'mais', g); cabem = H.num('benzimento', 'pessoas', g); lid = estado.onde(E, pid); ids = list(dict.fromkeys(quem)) if quem else ([pid] + _da_casa(E, pid))[:cabem]
+    for q in ids:
+        x = E['gente'].get(q) or sys.exit(f'não há a pessoa "{q}"')
+        if x['estado'] != 'vivo' or estado.onde(E, q) != lid: sys.exit(f"{x['nome']} não está ali: benze-se quem está à frente")
+    if len(ids) > cabem: sys.exit(f"o Benzimento no {H.GRAUS[g]} alcança {cabem} de uma vez (vieram {len(ids)})")
+    com = [q for q in ids if q != pid]; _, pq = ato.passa(E, pid, C.BENZE_BLOCOS, 'rito', esforco='leve', com=com, texto=f"{p['nome']} benze {_nomes(E, ids)}", para=False, uso='prece')
+    if E['gente'][pid]['estado'] != 'vivo': return pq or ''
+    p = E['gente'][pid]; dia = E['relogio']['dia']; ate = dia * M.BLOCOS_DIA; mal = max([m.get('cat', 0) + 1 for q in ids for m in E['gente'][q].get('maldicoes') or [] if isinstance(m, dict)] + [0])
+    ef = [['pessoa', q, 'marca.benzimento', 'poe', dict(ate=ate, n=max(n, benzido(E, E['gente'][q])))] for q in ids if E['gente'][q]['estado'] == 'vivo'] + [['pessoa', pid, 'hab.benzimento', 'usada', dia]]
+    ef += HB.marca_uso(E, pid, 'benzimento', None, True, 'benzeu os seus antes do pior', dureza=max(1, min(5, max(mal, _perigo(E, lid)))), diante=next((E['gente'][q]['nome'] for q in com), None))
+    estado.aplica(E, 'habilidade', ef, onde=lid, quem=ids, texto=f"{p['nome']} benze {_nomes(E, ids)} ({_pt(n)} até o amanhecer)")
+    return '\n'.join([f"{p['nome']} benze {_nomes(E, ids)}: {_pt(n)} na coragem e na Firmeza contra maldição, até o amanhecer." + (f' PAROU: {pq}' if pq else '')] + HB.sobe(E, pid))
+
+
+# ---------- o Risco do Talho (oficio.forjar e oficio.pede: `molde=CHAVE`) ----------
+def _nome_ef(k): import tabelas_efeitos as TE; return TE.EFEITOS[k]['nome']
+
+
+def _riscaveis(it):
+    """os efeitos de regra da peça que se deixam riscar (o de número qualquer ferreiro sabe; o defeito e a Sede não se copiam)"""
+    import tabelas_efeitos as TE
+    return [e['chave'] for e in it.get('efeitos') or [] if isinstance(e, dict) and TE.de_luta(e.get('chave')) and not TE.de_numero(e['chave']) and not TE.escolhe_nao(e['chave'])]
+
+
+def talho(E, pid, iid, efeito=None, so_conta=False):
+    """o RISCO DO TALHO: um dia de estudo por categoria da peça (até C.RISCO_BLOCOS blocos por vez; a conta fica guardada), e no fim um dado: passou, o efeito de regra dela entra no livro. Três tentativas por peça"""
+    import estado, ato, oficio, atributos, corpo, teste, habilidade as HB, tabelas_efeitos as TE
+    p = estado.presente(E, pid, 'estudar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há a peça "{iid}"'); dono = E['gente'].get(it.get('dono')) or {}
+    if not _tem(p, 'risco_talho'): sys.exit(f"{p['nome']} não tem o Risco do Talho")
+    if it.get('onde') or not (it.get('dono') == pid or dono.get('estado') == 'vivo' and estado.onde(E, it['dono']) == p['lugar']): sys.exit(f"{it['nome']} não está à mão: estuda-se a peça própria, ou a de quem está ali e a empresta")
+    if it['cat'] < C.RISCO_DE: sys.exit(f"o Risco do Talho estuda a peça {T.CATS[C.RISCO_DE]} ou melhor ({it['nome']} é {T.CATS[it['cat']]})")
+    todos = _riscaveis(it); ks = [k for k in todos if k not in (p.get('talhos') or [])]
+    if not todos: sys.exit(f"{it['nome']} não tem efeito de regra: não há talho a riscar")
+    if not ks: sys.exit(f"o livro de {p['nome']} já guarda o que {it['nome']} ensina ({_lista(_nome_ef(k) for k in todos)})")
+    k = TE.chave(efeito) if efeito else ks[0]
+    if k not in ks: sys.exit(f"\"{efeito}\" não é talho a riscar de {it['nome']} (os que há: {', '.join(ks)})")
+    t = _marca(p, 'talho_tentou').get(iid, 0)
+    if t >= C.RISCO_TENTATIVAS: sys.exit(f"{p['nome']} já tentou {C.RISCO_TENTATIVAS} vezes com {it['nome']}: ela não ensina mais nada")
+    a = C.RISCO_ATRIBUTO; mais = H.num('risco_talho', 'mais', grau(p, 'risco_talho')) + oficio.mao(p, 'forja') + t * C.RISCO_APRENDE; contra = T.cd(C.RISCO_CD[0] + C.RISCO_CD[1] * it['cat'])
+    bl = atributos.estudo(E, pid, C.RISCO_BLOCOS * it['cat']); m = _marca(p, 'talho_estudo'); feito = min(bl, m['n']) if m.get('item') == iid else 0
+    ch = lambda: T.chance_teste(contra - T.bonus(E['gente'][pid]['atributos'][a]) - corpo.pena(E['gente'][pid], estado.agora(E)) - mais, E['gente'][pid]['atributos'][a])
+    conta = f"{_nome_ef(k)}, de {it['nome']}: {estado.tantos(bl, 'bloco leve', 'blocos leves')} de estudo ({feito} já feitos); depois, 2d20 {_pt(mais)} (a mão de forja e o talho{', e o que já se viu dela' if t else ''}) e a {a}, contra {contra}: {_pc(ch())} de riscar. Tentativa {t + 1} de {C.RISCO_TENTATIVAS}"
+    if so_conta: return conta + '.'
+    vez = min(C.RISCO_BLOCOS, bl - feito)
+    nb, pq = ato.passa(E, pid, vez, 'estudar', esforco='leve', mais=lambda i: [['pessoa', pid, 'marca.talho_estudo', 'poe', dict(item=iid, n=feito + i + 1)]], texto=f"{p['nome']} estuda o talho de {it['nome']}", uso='estudo')
+    para = f' PAROU: {pq}' if pq else ''
+    if feito + nb < bl or E['gente'][pid]['estado'] != 'vivo': return f"{conta}.\n{p['nome']} estuda {it['nome']}: {feito + nb} de {bl} blocos.{para}"
+    pc = ch(); r = teste.rola(E, f"riscar o talho de {it['nome']} ({_nome_ef(k)})", a, contra, mais=mais, quem=pid); p = E['gente'][pid]
+    ef = [['pessoa', pid, 'marca.talho_estudo', 'poe', None], ['pessoa', pid, 'marca.talho_tentou', 'poe', {**_marca(p, 'talho_tentou'), iid: t + 1}]] + ([['pessoa', pid, 'talho', 'junta', k]] if r['passou'] else [])
+    estado.aplica(E, 'habilidade', ef, onde=p['lugar'], quem=[pid], texto=f"{p['nome']} {'risca' if r['passou'] else 'não acha'} o talho de {it['nome']} ({_nome_ef(k)})")
+    usou(E, pid, 'risco_talho', pc, r['passou'], f"riscou o talho de {it['nome']}", diante=dono.get('nome') if it.get('dono') != pid else None)
+    fim = f"O LIVRO DE TALHOS ganha {_nome_ef(k)}: `oficio.py forjar PEÇA CATEGORIA molde={k}` abre a obra já com ele, {_vezes_mes(p)} por mês" if r['passou'] else f"o talho não se deixa ler, mas o olho aprende ({_pt(C.RISCO_APRENDE)} na próxima; {estado.tantos(C.RISCO_TENTATIVAS - t - 1, 'tentativa')} ainda com esta peça)" if t + 1 < C.RISCO_TENTATIVAS else 'o talho não se deixa ler, e a peça não ensina mais nada'
+    return f"{conta}.\n{p['nome']} estuda {it['nome']}: {bl} de {bl} blocos.{para}\n{teste.diz(E, r)}\n{fim}."
+
+
+def devolve(mat, parte):
+    """a matéria que a obra perdida devolve por esta parte dela, pela conta do recobro (oficio.recobro, que é a metade): para baixo em cada matéria, e a unidade que falta no total (para cima) vem da de maior sobra"""
+    import math
+    volta = {k: int(n * parte) for k, n in mat.items()}; quer = math.ceil(sum(mat.values()) * parte)
+    for k in sorted(mat, key=lambda k: (-(mat[k] * parte % 1), -mat[k])):
+        if sum(volta.values()) >= quer: break
+        volta[k] += 1
+    return {k: n for k, n in volta.items() if n}
+
+
+def _vezes_mes(p): n = H.num('risco_talho', 'mes', grau(p, 'risco_talho')); return 'uma vez' if n == 1 else f'{n} vezes'
+
+
+def _usos_mes(E, p, k):
+    """(os dias deste mês em que o talho k já abriu obra, quantas vezes o grau deixa)"""
+    v = _marca(p, 'talhos_mes').get(k); return [d for d in v or [] if E['relogio']['dia'] - d < C.MES], H.num('risco_talho', 'mes', max(0, grau(p, 'risco_talho')))
+
+
+def talho_abre(E, pid, peca, of, chave):
+    """`molde=CHAVE` sem a ferramenta do Molde de Mestre: o efeito do livro que esta obra vai levar (a chave), ou None (não é dele: segue o caminho do molde)"""
+    import oficio, tabelas_efeitos as TE
+    p = E['gente'][pid]; k = TE.chave(chave)
+    if k not in (p.get('talhos') or []) or oficio.efeitos_em_uso(E, pid, of).get('molde'): return None
+    if not _tem(p, 'risco_talho'): sys.exit(f"o livro de talhos de {p['nome']} só se abre com o Risco do Talho")
+    oficio._molde_ok(E, pid, peca, chave, ferramenta=False); us, n = _usos_mes(E, p, k)
+    if len(us) >= n: sys.exit(f"o talho de {_nome_ef(k)} já abriu obra neste mês ({_vezes_mes(p)}): volta no Dia {us[0] + C.MES}")
+    return k
+
+
+def talho_gasta(E, pid, k): p = E['gente'][pid]; return ['pessoa', pid, 'marca.talhos_mes', 'poe', dict(_marca(p, 'talhos_mes'), **{k: _usos_mes(E, p, k)[0] + [E['relogio']['dia']]})]
+def talho_diz(k, nome_cat): return f". O LIVRO DE TALHOS: se a peça sair {nome_cat} ou acima, nasce com {_nome_ef(k)}, num dos lugares dela"
+
+
+def talho_pede(E, pid, peca, of, chave, nome_cat):
+    """(oficio.pede) a linha do talho na conta que vai à mesa antes da obra"""
+    k = talho_abre(E, pid, peca, of, chave) if chave else None; return [talho_diz(k, nome_cat)[2:]] if k else []
+
+
+def talho_nasce(o, sai, livres, cheios, teto, do_molde):
+    """(oficio._remata_valor) a peça saiu: ({efeito} do talho, os por escolher, os cheios por escolher, a frase). Ele ocupa um dos lugares que a obra deu; se ela não deu nenhum, a peça não sai lisa: sai com ele"""
+    k = o.get('talho')
+    if not k: return [], livres, cheios, ''
+    if sai < o['cat'] or teto < 1 or any(e.get('chave') == k for e in do_molde): return [], livres, cheios, f"o talho de {_nome_ef(k)} não pega" + (' (saiu abaixo da obra)' if sai < o['cat'] else '')
+    lisa = livres < 1; livres = max(0, livres - 1); return [{'chave': k}], livres, min(cheios, livres), f"nasce com {_nome_ef(k)}, do livro de talhos" + (' (sem ele, saía lisa)' if lisa else f", num desses lugares ({'nenhum' if not livres else livres} por escolher ainda)")
+
+
+def talhos(E, pid):
+    p = E['gente'][pid]; ks = p.get('talhos') or []
+    if not ks: return f"O LIVRO DE TALHOS de {p['nome']} está em branco: `habilidade.py talho PEÇA` estuda uma peça {T.CATS[C.RISCO_DE]} ou melhor, com efeito de regra."
+    def um(k): us, n = _usos_mes(E, p, k); return f"{_nome_ef(k)} [{k}]" + (f" (volta no Dia {us[0] + C.MES})" if len(us) >= n else '')
+    return 'LIVRO DE TALHOS: ' + ' · '.join(um(k) for k in ks) + f". Cada um abre {_vezes_mes(p)} por mês uma obra que já nasce com ele: `oficio.py forjar PEÇA CATEGORIA molde=CHAVE`."
+
+
+# ---------- as ordens (habilidade.py) ----------
+ORDENS = ('benze', 'talho', 'talhos', 'cumpre')
+
+
+def ordem(E, pid, pos, op):
+    """as ordens do catálogo que o habilidade.py passa para cá: o texto que vai à mesa, ou None (a ordem está torta)"""
+    so = 'chance' in pos[1:]; pos = [x for x in pos if x != 'chance'] if so else pos
+    if pos[0] == 'benze': return benze(E, pid, pos[1:])
+    if pos[0] == 'talhos' and len(pos) == 1: return talhos(E, pid)
+    if pos[0] == 'talho' and len(pos) == 2: return talho(E, pid, pos[1], op.get('efeito'), so)
+    if pos[0] == 'cumpre' and len(pos) == 3: return cumpre(E, pid, pos[1], pos[2])
+    return None
+
+
+# ============================================================ NAS ÚNICAS ============================================================
+def quando_volta(E, pid, o, n):
+    """O QUE FALTA para a única da classe valer de novo, no fim da linha dela na mesa e na ficha (unica.linhas): a que volta por LUGAR diz onde está pronta e em quantos dias volta onde ele já a usou (sem isto ela
+    parecia gasta no mundo inteiro, e ninguém a levava à vila seguinte); a da estação e a da semana dizem o dia em que a conta vira"""
+    import estado, unica, tabelas_mundo as M
+    ms = (E['gente'][pid].get('marca') or {}).get('unicas') or {}; k = o['chave']; dia = E['relogio']['dia']; Ls = E['lugares']
+    for por, q in unica.limites(n):
+        if por == 'descanso ali':
+            falta = {c.split('@', 1)[1]: v[0] + q - dia for c, v in ms.items() if c.startswith(k + '@') and v[0] + q > dia}; aqui = estado.onde(E, pid); L = []
+            if aqui in Ls and aqui not in falta and (Ls[aqui].get('pop') or 0) > 0: L.append(f'pronta {estado.em(E, aqui)}')
+            L += [f"{estado.em(E, l)}, daqui a {estado.tantos(d, 'dia')}" for l, d in sorted(falta.items(), key=lambda x: (x[0] != aqui, x[1])) if l in Ls][:3]
+            return ' — ' + '; '.join(L) if L else ''
+        if por in ('estacao', 'semana') and unica.PEDE_ALVO.count(por) == 0:
+            t = M.ESTACAO if por == 'estacao' else M.SEMANA; m = ms.get(k); vira = (dia - 1) // t * t + t + 1
+            if m and m[0] == (dia - 1) // t and m[1] >= q: return f" (volta no Dia {vira}, daqui a {estado.tantos(vira - dia, 'dia')})"
+    if k in C.CHEGA:                                        # a que chega sozinha: o dia em que o senhor pode mandar (só com a mão vazia: uma encomenda de cada vez)
+        import unica_gente
+        if unica_gente._sem_encomenda(E, pid): d = C.CHEGA[k] - dia % C.CHEGA[k]; return f" — a próxima pode chegar no Dia {dia + d}, daqui a {estado.tantos(d, 'dia')}"
+    return ''
+
+
 # ============================================================ O MÓDULO DO MUNDO (tabelas_mundo.MODULOS) ============================================================
 def virada(E): _cobra(E)                                    # a palavra que venceu sem se cumprir
 
 
 def voce(E):
-    """a linha do catálogo na mesa, uma só, e só com o que importa hoje: a palavra empenhada"""
+    """a linha do catálogo na mesa, uma só, e só com o que importa hoje: a palavra empenhada, quem está benzido, o livro de talhos (onde há bancada para abrir a obra)"""
     import estado
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
     p = E['gente'][pid]; L = []
     for q, x in _marca(p, 'penhor').items():
         a, b = _palavra(p, q, E); L.append(f"PENHOR: {x['o_que']}, a {E['gente'][q]['nome']}, até o Dia {x['ate']} (cumprir {_pt(a)}; quebrar {_pt(b)}): `habilidade.py cumpre {q} \"o que se fez\"`")
+    lid = estado.onde(E, pid); bz = [(q, benzido(E, x)) for q, x in E['gente'].items() if (x.get('marca') or {}).get('benzimento') and x.get('estado') == 'vivo' and estado.onde(E, q) == lid]; bz = [(q, n) for q, n in bz if n]
+    if bz: L.append(f"benzidos até o amanhecer ({_pt(max(n for _, n in bz))}): " + _lista(['você' if q == pid else E['gente'][q]['nome'] for q, _ in sorted(bz, key=lambda x: x[0] != pid)]))
+    if p.get('talhos') and _tem(p, 'risco_talho') and lid == p['lugar']:
+        import oficio
+        livres = [k for k in p['talhos'] if (lambda u: len(u[0]) < u[1])(_usos_mes(E, p, k))]
+        if livres and oficio.banca(E, lid, 'forja') is not None: L.append(f"LIVRO DE TALHOS: {_lista(_nome_ef(k) for k in livres)} (`oficio.py forjar PEÇA CATEGORIA molde={livres[0]}`)")
     return [' · '.join(L)] if L else []
