@@ -364,7 +364,7 @@ def _robo_quer(f0, S, f, k, inim, pagou):
     """o robô (a gente do mundo que copiou a trança) solta a que prende de perto como solta um golpe: a regra da raiz, que prende de longe quem ainda vem, nunca a deixaria sair"""
     h = H.ARTES[k]; HB = _HB()
     if not (h.get('tranca') and h['porte'] == 'pequena'): return f0(S, f, k, inim, pagou)
-    fora = ['prende'] + (['afasta'] if f['usos'].get(k, 0) < HB._an(k, 'tranco', HB.g(f, k), 0) else [])      # (e a que empurra, enquanto o Tranco dela pega, também sai como um golpe)
+    fora = ['prende'] + (['afasta'] if f['usos'].get(k, 0) < HB._an(k, 'tranco', HB.g(f, k), 0) or HB._arte_arma(S, f, k)['distancia'] else [])      # (e a que empurra, enquanto o Tranco dela pega, também sai como um golpe; o tiro que joga para trás é um tiro)
     with _com_g(k, {c: v for c, v in h['g'].items() if c not in fora}): return f0(S, f, k, inim, pagou)
 
 
@@ -634,11 +634,12 @@ def _piso(g, gb, porte):
     return tuple(min(x, y) if porte == 'grande' or gb.get('ponta') or gb.get('alvos') else min(y, 0) for x, y in zip(gb.get('acerto', (0,) * 6), g['acerto']))
 
 
-def _cabe(g, gb, porte, mana=0, area=False):
+def _cabe(g, gb, porte, mana=0, area=False, so_em=False):
     """O TETO (V.TETO): do Grão-Mestre para o Iniciante, cada grau fica com o maior passo de V.TETO_PASSOS que cabe na faixa do porte; e nenhum grau fica acima do seguinte. O que a técnica que dá o golpe traz de seu não
     encolhe: só o acerto e o dano que a trança tem a mais, e o que a outra põe; se nem a metade basta, o golpe da pequena bate mais leve"""
     piso = _piso(g, gb, porte); dela = [c for c in V.CARREGA if c in g and c not in gb]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v or 0)
     out = {c: list(v) for c, v in g.items()}; teto = [_forca({c: v[i] for c, v in gb.items()}, porte) + V.TETO_AREA[porte] for i in range(6)] if area else V.TETO['miuda' if 0 < mana <= V.MIUDA else porte]
+    if so_em and porte == 'pequena': teto = [t + V.TETO_SO_EM for t in teto]
     for i in reversed(range(6)):
         x = {c: v[i] for c, v in g.items()}; mais = x['acerto'] - piso[i]
         for t, u, leve in V.TETO_PASSOS:
@@ -678,7 +679,7 @@ def _junta(k1, k2):
     if reparte or not grande and gb.get('ponta'): g['acerto'] = tuple(x + meio(y - x) for x, y in zip(gb.get('acerto', z), g['acerto']))      # o acerto a mais da outra, pela metade (também na guarda em riste, que golpeia cada um que chega)
     if hb['alvo'] in V.AREA: g.update({c: tuple(meio(x) for x in g[c]) for c in V.AREA_MEIO if c in g and c not in gb})      # na que pega vários, a corrida e a Defesa também
     if hb['alvo'] in V.AREA and not grande and any(c in g and c not in gb for c in V.AREA_PESA): g['dano'] = tuple(round(x * V.AREA_DANO, 2) for x in g['dano'])      # e a pequena que deixa mais alguma coisa em cada um bate mais leve
-    if not (grande and hb['alvo'] == 'linha'): _cabe(g, gb, hb['porte'], hb.get('mana', 0) if grande else 0, area=hb['alvo'] in V.AREA)      # as duas somadas não passam da faixa de uma Arte do porte dela
+    if not (grande and hb['alvo'] == 'linha'): _cabe(g, gb, hb['porte'], hb.get('mana', 0) if grande else 0, area=hb['alvo'] in V.AREA, so_em=bool(hb.get('so_em') or hl.get('so_em')))      # as duas somadas não passam da faixa de uma Arte do porte dela
     _cresce(g, _piso(g, gb, hb['porte']))
     h = dict(arvore='tranca', ramo=0, porte=hb['porte'], alvo=hb['alvo'], alc=hb['alc'] if grande or hb['alvo'] != 'um' else _alcance(hb['alc'], hl['alc'], armas), g=g, tranca=True, de=tuple(sorted((k1, k2))),
              acoes=hb['acoes'] if grande or hb['acoes'] == 'resto' else max(x for x in (hb['acoes'], hl['acoes']) if x != 'resto'), cena=hb.get('cena') or hl.get('cena') or 'o duelo')
