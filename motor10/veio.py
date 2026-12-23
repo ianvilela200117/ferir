@@ -354,6 +354,18 @@ def le(t):
     t = str(t or '').strip().lower(); return t if t in V.VEIOS + (V.COMUM,) else V.LETRA[t] if t in V.LETRA else V.COMUM if t in ('todo mundo', 'como todo mundo', 'nenhum', 'normal') else None
 
 
+def pergunta():
+    """(o cria.perguntas) a sexta pergunta da criação, igual para todos: (o texto, as opções). A build cuja única não tem um dos veios vai escrita na opção"""
+    ops = []
+    for l, v in V.LETRA.items(): sem = _builds_sem(v); ops.append(f"{l}={NOME(v)}: {V.DIZ[v]}" + (f" (não muda nada em: {', '.join(sem)})" if sem else ''))
+    return 'Em que veio nasce a sua única? (a habilidade que só a sua classe tem; à escolha: sem resposta, ela nasce como a de todo mundo)', ops
+
+
+def _builds_sem(v):
+    import tabelas_build as TB
+    return [b['nome'] for bs in TB.BUILDS.values() for b in bs if v in V.VEIOS and not serve_a(a_unica(dict(classe=dict(chave=b['classe']))), v)]
+
+
 def serve_a(k, v, g=0): return v in V.VEIOS and any(serve(U.hab(k), g, v, q) for q in _lados(U.hab(k)))      # o veio muda alguma coisa na habilidade k, neste degrau, em algum dos lados dela
 
 
@@ -450,7 +462,7 @@ def main():
     k = a_unica(p, E) if p else None
     if not k: sys.exit('sem classe acesa não há veio: `python3 veio.py ver HABILIDADE` (ou a classe, ou o nome da build) mostra os quatro jeitos de qualquer uma')
     m = marca(p); o = U.hab(k); g = _grau_de(p)
-    print('\n'.join([f"{o['nome'].upper()} ({TC.DEGRAUS[g]}), a única de {p['nome']}: " + ('nasceu antes de haver veio, e é a de todo mundo' if not m else f"no veio {NOME(m['v'])}" + (' · A TROCA ESTÁ ABERTA, uma vez: `python3 veio.py troca`' if aberta(p) else ''))] + mostra(o, g, (m or {}).get('v') or V.COMUM)))
+    print('\n'.join([f"{o['nome'].upper()} ({TC.DEGRAUS[g]}), a única de {p['nome']}: " + ('nasceu antes de haver veio, e é a de todo mundo' if not m else (f"no veio {NOME(m['v'])}" if m['v'] in V.VEIOS else 'como a de todo mundo') + (' · A TROCA ESTÁ ABERTA, uma vez: `python3 veio.py troca`' if aberta(p) else ''))] + mostra(o, g, (m or {}).get('v') or V.COMUM)))
 
 
 if __name__ == '__main__':
