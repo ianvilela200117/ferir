@@ -87,10 +87,11 @@ def aqui(E, L):
     """(turno._aqui) onde ele come e dorme sem pagar, as linhas de comer e de dormir dizem isso, no lugar do preço"""
     pid = _eu(E); c = lar(E, pid) if pid and not estado.fora(E, pid) else None
     if not c: return L
-    onde = lar_diz(E, c); out = []
+    onde = lar_diz(E, c); out = []; sem = E['lugares'][_p(E, pid)['lugar']]['estoque'].get('comida', 0) < 1      # (sem comida no lugar, nem a mãe serve o prato)
     for x in L:
         if x.startswith('**'): x = x.replace('não há cama: dorme-se no chão', 'não há cama que se pague')      # (ele tem cama: a linha de dormir diz onde)
-        if x.startswith('- comer:'): x = f"- comer: sem pagar, {onde}, fome −{-M.REFEICAO} (`ato.py comer`; da sua carga: `ato.py comer carga`)"
+        if x.startswith('- comer:') and sem: x = '- comer: não há comida no lugar, e ninguém serve prato; só da sua carga (`ato.py comer carga`)'
+        elif x.startswith('- comer:'): x = f"- comer: sem pagar, {onde}, fome −{-M.REFEICAO} (`ato.py comer`; da sua carga: `ato.py comer carga`)"
         elif x.startswith('- dormir:'): x = f"- dormir: cama sem pagar, {onde}; cada bloco tira {-M.SONO_CAMA} de sono e de cansaço (no chão, {-M.SONO_CHAO}) e devolve PV (`ato.py dormir N`)"
         out.append(x.replace('não há cama: dorme-se no chão', 'não há cama que se alugue'))      # (a equipe, a estrada) dizia "dorme-se no chão" duas linhas acima da cama que ele tem na casa dos seus
     return out
@@ -116,7 +117,7 @@ def jornal(E, pid, lid, paga, blocos):
     if de is None and not com:
         sys.exit(f"não há quem pague o serviço {estado.em(E, lid)}: o bloco vale {paga} de prata, e o caixa tem {tem_}. "
                  + (f"Cama e comida você já tem, {lar_diz(E, c)}" if c and not c.get('ate') else 'Nem comida há para pagar em casa') + '. Nada mudou (a prata volta com a feira da semana).')
-    return dict(paga=paga, com=com, dias=dias, de=de, blocos=vagas if de else com)
+    return dict(paga=paga, com=com, dias=dias, de=de, blocos=vagas if de else com, pediu=int(blocos))
 
 
 def jornal_ef(E, pid, lid, tr):
@@ -129,7 +130,7 @@ def jornal_ef(E, pid, lid, tr):
 def jornal_diz(E, pid, tr):
     if not tr['de']: return f" (o caixa daqui só tinha a prata de {estado.tantos(tr['com'], 'bloco')}: o resto do dia fica livre)"
     lid = _p(E, pid).get('lugar'); h = _hospede(E, pid, lid)
-    return f"; o caixa daqui não tem a prata, e {_nm(E, tr['de'])} paga em cama e comida: você come e dorme sem pagar {estado.em(E, lid)} até o Dia {h['ate']}" if h else ''
+    return f"; o caixa daqui não tem a prata, e {_nm(E, tr['de'])} paga em cama e comida: você come e dorme sem pagar {estado.em(E, lid)} até o Dia {h['ate']}" + (f" (passados os {tr['blocos']} do dia, não há mais serviço: o resto fica livre)" if tr['pediu'] > tr['blocos'] > 1 else ' (por hoje não há mais serviço)' if tr['pediu'] > tr['blocos'] else '') if h else ''
 
 
 # ---------- 1. o fio na primeira cena ----------
@@ -168,6 +169,9 @@ def _fio_na_porta(E, pid):
     return k
 
 
+ANTES = 8          # quem conta, e quem lhe contou, têm pelo menos tantos anos a mais que o personagem: só então a história é de antes de ele nascer
+
+
 def _do_fio(E, pid, xid): return _m(E, pid).get('fio') == xid
 def _fecha_ef(xid, letra): return ['mundo', 'caixa', xid, 'fim', 'poe', letra]
 def _aberto(E, xid): return bool(xid) and ((E['mundo'].get('caixa') or {}).get(xid) or {'fim': 1}).get('fim') is None
@@ -183,7 +187,8 @@ def de_quem(E, c):
     """(fio.investigar) quem conta ouviu de outro: a história diz de quem veio"""
     q = c.get('ouviu')
     if q not in E['gente']: return ''
-    return f" (ouviu de {_nm(E, q)}, {estado.em(E, E['gente'][q]['lugar'])}, que esteve aqui antes de você nascer)" if E['gente'][q].get('estado') == 'vivo' and E['gente'][q].get('lugar') in E['lugares'] else f" (ouviu de {_nm(E, q)}, que já morreu)"
+    ia = lambda k: _p(E, k).get('idade') or 0; quando = 'que esteve aqui antes de você nascer' if min(ia(q), ia(c.get('quem'))) >= ia(estado.eu(E)) + ANTES else 'que passou por aqui há muitos anos'      # (a conferência) o elfo de 81 anos ouvia que a mulher de 45 viera antes de ele nascer
+    return f" (ouviu de {_nm(E, q)}, {estado.em(E, E['gente'][q]['lugar'])}, {quando})" if E['gente'][q].get('estado') == 'vivo' and E['gente'][q].get('lugar') in E['lugares'] else f" (ouviu de {_nm(E, q)}, que já morreu)"
 
 
 def _anda(E, pid, porque):
@@ -656,7 +661,7 @@ def cria_perto(E, pid, lid, memo=None, fora=()):
         if de is None: return None
     reg.update(de=de, tipo=tipo, alvo=alvo, n=n, paga=0 if troca else quer, cat=estado.especie(alvo).get('cat', 0) if tipo == 'caça' else 0, ermo=er, porque=pq)
     if tipo == 'entrega': reg['colhe'] = True
-    else: reg['briga'] = [round(x, 2) for x in fera(E, pid, alvo, memo)]
+    else: reg['briga'] = [round(x, 3) for x in fera(E, pid, alvo, memo)]      # (três casas: com duas, o quadro dizia "morre em 1" e o tomar, "morre em 2")
     if troca: reg['troca'] = troca
     return _no_quadro(E, lid, reg, de)
 

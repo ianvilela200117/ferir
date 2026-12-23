@@ -23,7 +23,7 @@ PT14 A CONFERÊNCIA: o que ficou aberto com o personagem que morreu acaba, e o p
 PT13 A TELA: em tudo o que estas provas ouviram do motor não há travessão, nome de código à mostra, chave vazia nem contração torta; e a porta ocupa no máximo uma linha da mesa.
 Uso: python3 provas_porta.py [N] [save=PASTA] [so=PT1,PT8]      (N: os dias da PT10; sem ele, 60. save: os nascimentos e a batida numa CÓPIA daquele save, e não no mundo gerado)
 """
-import contextlib, copy, io, json, os, re, shutil, sys, tempfile
+import contextlib, copy, io, json, os, random, re, shutil, sys, tempfile
 _OP = dict(x.split('=', 1) for x in sys.argv[1:] if '=' in x) if __name__ == '__main__' else {}
 PASTA = tempfile.mkdtemp(prefix='m10_porta_'); os.environ['MOTOR10_MUNDO'] = PASTA + '/mundo'      # nada se lê nem se grava no mundo de verdade
 if _OP.get('save'): shutil.copytree(_OP['save'], PASTA + '/mundo')
@@ -171,6 +171,9 @@ def pt2():
     de_fora = 0
     for i in range(11): E, pid = nascido(i, 1); c = fio.de(E, pid)['camadas'][0]; de_fora += bool(c.get('ouviu')); R[f"{BERCO[i]}: a frase do berço"] = any(E['mundo']['caixa'][porta._m(E, pid)['fio']]['pede'] == f'um bloco da sua atenção: {v} e disse: "{d}"' for v, d in P.RECONHECE[BERCO[i]])
     R[f'a história que veio de outra boca diz de quem veio ({de_fora} de 11)'] = de_fora == 0 or 'ouviu de' in ' '.join(TELA)
+    # (a conferência) o elfo de 81 anos ouvia que a mulher de 45 viera "antes de você nascer"
+    E, pid = nascido(0, 0); k, q = [z for z in E['gente'] if z != pid and E['gente'][z]['estado'] == 'vivo'][:2]; c = dict(quem=k, ouviu=q); ids = lambda eu, a, b: [E['gente'][z].__setitem__('idade', n) for z, n in ((pid, eu), (k, a), (q, b))] and porta.de_quem(E, c)
+    R['"antes de você nascer" só na boca de quem é mais velho que ele'] = 'antes de você nascer' in ids(20, 45, 50) and all('antes de você nascer' not in ids(*z) and 'há muitos anos' in ids(*z) for z in ((81, 45, 34), (36, 60, 34), (20, 25, 60)))
     return _fim('PT2 O FIO', R)
 
 
@@ -416,7 +419,7 @@ def pt6():
     else: R[f'a mágoa da prova não bastou (opinião {gente.opiniao(X, k, pid)[0]})'] = False
     X = copy.deepcopy(E); outro = next(z for z in X['lugares'] if z != lid and X['lugares'][z].get('tipo') in M.POVOADOS); estado.aplica(X, 'mestre', [['pessoa', k, 'lugar', 'poe', outro]], texto='a prova: mudou-se'); R['se ela mora noutro lugar, paga-se'] = porta.lar(X, pid) is None and _come(X, pid)[0] > 0
     X = copy.deepcopy(E); estado.aplica(X, 'mestre', [['pessoa', k, 'estado', 'poe', 'morto']], texto='a prova'); R['se morreu, paga-se'] = porta.lar(X, pid) is None and _come(X, pid)[0] > 0
-    X = copy.deepcopy(E); X['lugares'][lid]['estoque']['comida'] = 0; X['gente'][pid]['corpo'] = dict(fome=5, sono=0, cansaco=0); R['celeiro vazio não dá prato nenhum'] = bool(recusa(ato.comer, X, pid)); R['a prata é a mesma'] = prata(E) == p0 and not estado.valida(E)
+    X = copy.deepcopy(E); X['lugares'][lid]['estoque']['comida'] = 0; X['gente'][pid]['corpo'] = dict(fome=5, sono=0, cansaco=0); t = [z for z in turno._aqui(X) if z.startswith('- comer')]; R['celeiro vazio não dá prato nenhum, e a mesa não o promete'] = bool(recusa(ato.comer, X, pid)) and len(t) == 1 and 'não há comida' in t[0] and 'sem pagar' not in t[0]; R['a prata é a mesma'] = prata(E) == p0 and not estado.valida(E)
     X = copy.deepcopy(E); z = next(q for q in porta._moradores(X, lid) if q != k); R['a casa é do personagem: o vizinho paga o dele'] = porta.lar(X, z) is None
     return _fim('PT6 A CASA DE QUEM O CRIOU', R)
 
@@ -442,6 +445,7 @@ def pt7():
     R['a casa ganha noutro lugar não apaga a daqui; e juntas em cada lugar param em 14 dias'] = porta.lar(X, pid, lid)['ate'] == h['ate'] and porta.lar(X, pid, la)['ate'] == X['relogio']['dia'] + 3 and porta._hospeda(X, pid, la, 40, 'x')[4][la]['ate'] == X['relogio']['dia'] + P.HOSPEDE_MAX and not estado.valida(X)
     E, pid, lid, p0, t0, m0 = oficina(0, comida=0, mora=False); s = recusa(oficio.jornal, E, pid, 1) or ''; R['sem prata e sem comida: recusa antes do bloco'] = 'não há quem pague' in s and estado.agora(E) == t0
     E, pid, lid, p0, t0, m0 = oficina(paga); s = diz(oficio.jornal, E, pid, 2); R['prata para um bloco só: serve um, paga um, e a tela diz que o resto do dia fica livre'] = E['gente'][pid]['moedas'] == m0 + paga and estado.agora(E) == t0 + 1 and 'fica livre' in s and prata(E) == p0
+    E, pid, lid, p0, t0, m0 = oficina(0, mora=False); s = diz(oficio.jornal, E, pid, 4); R['pediu a jornada inteira e só há serviço para menos: a tela diz por que sobrou'] = estado.agora(E) < t0 + 4 and 'o resto fica livre' in s
     return _fim('PT7 O JORNAL', R)
 
 
@@ -548,6 +552,8 @@ def pt8():
         X = copy.deepcopy(E); X['mundo']['caixa'].pop(x); X['turno']['perguntas'] = []; X['gente'][pid]['marca']['porta'] = dict(porta._m(X, pid), L=None, quem=[])
         for e, o in regiao.estradas(X, L['onde']): X['lugares'][e]['bando'] = 40
         R['acompanha: quando todas as estradas dali são das piores, ninguém pede companhia'] = not quieto(batida.bate, X, pid, 'acompanha')
+        # (a conferência) longe de quem espera, a tela mandava ir para onde ele já estava
+        Y = copy.deepcopy(Z); Y['gente'][pid]['lugar'] = L['destino']; t = batida.como(Y, pid, batida._L(Y, pid)); R['acompanha: longe de quem espera, a tela manda voltar primeiro'] = 'volte lá' in t and E['lugares'][L['onde']]['nome'] in t and t.index('volte lá') < t.index('viagem.py')
     # quem sabe fazer não pede: com o lugar inteiro Treinado nisto, ninguém bate por isto
     for mod in P.SABE:
         E, pid, x, p0 = pedido(mod); L = x and batida._L(E, pid); bateu = []
@@ -558,7 +564,19 @@ def pt8():
         R[f'{mod}: quem é Treinado nisto não pede isto'] = bateu == [True, False] and not batida._sabe(E, L['de'], mod)
     # a mão conta: mais mão, caso mais difícil; e a calma soma
     E, pid, x, p0 = pedido('marca'); L = batida._L(E, pid); a = batida.conta(E, pid, L); b = batida.conta(E, pid, L, '', True); R['a calma soma no dado e na tela'] = b['mais'] == a['mais'] + P.CALMA and b['chance'] > a['chance']
-    ch = [batida.conta(*pedido(k)[:2], batida._L(*pedido(k)[:2]))['chance'] for k in P.TESTE if pedido(k)[2] and P.CONTRA[0] < batida._L(*pedido(k)[:2])['contra'] < P.CONTRA[1]]; R[f"procuram-no para o que está ao alcance dele: de {100 * min(ch):.0f}% a {100 * max(ch):.0f}%"] = min(ch) >= P.CHANCE_ALVO[0] - 0.001 and max(ch) <= P.CHANCE_ALVO[1] + 0.06
+    ch = [max(batida.conta(*pedido(k)[:2], batida._L(*pedido(k)[:2]), m)['chance'] for m in P.TESTE[k]) for k in P.TESTE if pedido(k)[2] and P.CONTRA[0] < batida._L(*pedido(k)[:2])['contra'] < P.CONTRA[1]]; R[f"procuram-no para o que está ao alcance dele, no jeito em que ele é melhor: de {100 * min(ch):.0f}% a {100 * max(ch):.0f}%"] = min(ch) >= P.CHANCE_ALVO[0] - 0.001 and max(ch) <= P.CHANCE_ALVO[1] + 0.06
+    # (a conferência) a conta vale pelo jeito em que ele é melhor: medida só pelo primeiro, cobrava-se a dívida pelo medo com 95%; e, com o teto em 45, o mago gnomo nascia com 83%
+    alto = []
+    for i in range(11):
+        for j in range(2):
+            E, pid = nascido(i, j); lid = E['gente'][pid]['lugar']; est = next(z for z in E['gente'] if z != pid and E['gente'][z]['lugar'] == lid)
+            for k in P.TESTE:
+                L = dict(mod=k, de=est, alvo=est, onde=lid, fase='aberta', ate=E['relogio']['dia'] + 5, desde=E['relogio']['dia'])
+                try: L['contra'] = batida._calibra(E, pid, L, random.Random(f'{i}{j}{k}'))
+                except (KeyError, TypeError, StopIteration): continue
+                alto.append((max(batida.conta(E, pid, L, m)['chance'] for m in P.TESTE[k]), L['contra'], k, i, j))
+    R[f'{len(alto)} pedidos de 22 personagens: no melhor jeito, até {100 * max(alto)[0]:.0f}% (número até {max(z[1] for z in alto)})'] = len(alto) >= 100 and max(alto)[0] <= P.CHANCE_ALVO[1] + 0.06
+    E, pid, x, p0 = pedido('marca'); L = batida._L(E, pid)
     descansa(E, pid); c = batida.conta(E, pid, L); n = sum(teste.rola(E, 'a prova', c['atributo'], c['contra'], mais=c['mais'], quem=pid)['passou'] for _ in range(4000)) / 4000; R[f"4.000 dados: {100 * n:.1f}% onde a tela diz {100 * c['chance']:.1f}%"] = abs(n - c['chance']) < 0.03
     return _fim('PT8 A PORTA BATE PARA TODOS', R, f'{sum(1 for k in P.BATE if pedido(k)[2])} moldes de {len(P.BATE)}; chance de {100 * min(ch):.0f}% a {100 * max(ch):.0f}%')
 
@@ -712,6 +730,18 @@ def pt14():
     if x:
         L = _aceita(E, pid, x); la = next(k for k in porta.a_um_dia(E, L['onde']) if k != L['onde']) if len(porta.a_um_dia(E, L['onde'])) > 1 else next(k for k, l in E['lugares'].items() if l.get('tipo') in M.POVOADOS and k != L['onde'])
         estado.aplica(E, 'mestre', [['pessoa', L['de'], 'lugar', 'poe', la]], texto='a mudança da prova'); op = gente.opiniao(E, L['de'], pid)[0]; anda(E, pid, 1); R['quem pediu foi morar noutra vila: o pedido se solta sem culpa, e quem se perdeu volta'] = batida._L(E, pid) is None and 'foi embora' in porta._m(E, pid)['fim'][-1] and gente.opiniao(E, L['de'], pid)[0] >= op and E['gente'][L['alvo']]['lugar'] == L['onde'] and not estado.valida(E)
+    for mod in ('doente', 'volta', 'divida'):               # (a conferência) quem ele ia tratar ou cobrar foi embora, e o dado rolava ali mesmo
+        E, pid, x, p0 = pedido(mod)
+        if not x: continue
+        L = _aceita(E, pid, x); la = next(k for k, l in E['lugares'].items() if l.get('tipo') in M.POVOADOS and k != L['onde']); estado.aplica(E, 'mestre', [['pessoa', L['alvo'], 'lugar', 'poe', la]], texto='a mudança da prova'); t0 = estado.agora(E); descansa(E, pid)
+        with dado(True): s = diz(batida.faz, E, pid, [])
+        R[f'{mod}: a outra pessoa se mudou: a história se solta, sem dado e sem culpa'] = 'foi embora' in s and E['gente'][L['alvo']]['nome'] in s and batida._L(E, pid) is None and estado.agora(E) == t0 and not (E['gente'][L['alvo']].get('marca') or {}).get('u_doente') and p0 == prata(E) and not estado.valida(E)
+    # a paga e o prazo se negociam uma vez cada (ganha quatro vezes no mesmo dia, a paga ia de 17 a 40)
+    for mod in ('casa', 'mau_olhado', 'perdido', 'marca'):
+        E, pid, x, p0 = pedido(mod)
+        if x and batida._L(E, pid).get('paga') and not batida._L(E, pid).get('troca'):
+            E['gente'][batida._L(E, pid)['de']]['moedas'] += 500; g = porta.negocia(E, x, 'paga', 'medio'); estado.aplica(E, 'mestre', g[2], texto='a prova: a paga negociada'); g = porta.negocia(E, x, 'prazo', None); estado.aplica(E, 'mestre', g[2], texto='a prova: o prazo negociado')
+            R['a paga e o prazo se negociam uma vez cada'] = all('já mudou uma vez' in (recusa(porta.negocia, E, x, k, 'grande') or '') for k in ('paga', 'prazo')) and not estado.valida(E); break
     # largar quem está na estrada com ele
     E, pid, x, p0 = pedido('acompanha')
     if x:
