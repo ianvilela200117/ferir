@@ -1225,6 +1225,10 @@ def fe17(n):
             S, f = cena(['breu'], inim=[gm(nm)], seed=sd, pos={EU: 0, nm: 4}); manda(S, f'lancar breu em {nm}'); t = turno(S, f)
             if 'de BREU' in t: break
         Q[f'{nm} está {quer} breu, no registro e no quadro'] = f'{nm} está {quer} BREU' in t and f'{quer} breu' in MG.linha(S, q(S, nm))
+    import leitura
+    for nm, quer in (('Aurora', 'ESTÁ ABERTA'), ('Bento', 'ESTÁ ABERTO')):      # a parada de quem ficou sem fôlego; e o golpe livre em quem lança colado (saía "(lança com o inimigo colado)", como se fosse a arma)
+        S, f = cena(['seta'], inim=[gm(nm)], pos={EU: 0, nm: 1}); S.update(paradas=[], houve_parada=False); q(S, nm)['chao'] = True; leitura.abriu(S); Q[f'{nm} no chão: {quer}'] = any(quer + ' até se levantar' in x for x in S['paradas'])
+    S, f = cena(['seta'], inim=[gm('Aurora')], pos={EU: 0, 'Aurora': 1}); manda(S, 'lancar seta em Aurora'); t = turno(S, f); Q['o golpe livre em quem lança colado diz o que é'] = '(golpe livre: feitiço com o inimigo colado)' in t and '(lança com' not in t
     # as frases tortas da mesa, e a conta que a tela não fazia
     F, _ = fio.tira(E, pid); F = dict(copy.deepcopy(F), abertas=0); F['antepassado']['feito'] = 'fechou a fenda.'; Q['o fio: o feito do antepassado não deixa um ponto dentro da frase'] = '(fechou a fenda). O erro' in ' '.join(fio.abre_ef(E, F)[1])
     E2, p2 = nascido('druida', 'a'); t = ' '.join(MM.compromisso_diz(E2, p2)); Q['o laço do druida: a tabela do ermo vem depois de dois pontos'] = 'a fartura desse ermo: abaixo de' in t

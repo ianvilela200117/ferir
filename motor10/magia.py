@@ -463,7 +463,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     if S.get('unicas') and fonte is None: unica_luta.lancou(S, f, k)
     colados = [] if TM.FEITICOS[k]['tipo'] == 'salto' or ficha(k, cheio).get('sem_livre') else [x for x in L.inimigos(S, f) if L.dist(f, x) <= 1]      # (a segunda leva) o passo curto sai de perto antes do golpe; a rajada o empurra antes dele
     if colados:                                                  # lançar com o inimigo colado: ele bate antes
-        pv0 = f['pv']; L._golpe_livre(S, f, 'lança com o inimigo colado', quem=colados)
+        pv0 = f['pv']; L._golpe_livre(S, f, 'golpe livre: feitiço com o inimigo colado', quem=colados)      # (a equipe, feitiços) dizia "a corça golpeia Folha (lança com o inimigo colado)": parecia a arma da corça
         if f['estado'] != 'pe': return
         if S.get('lenda') and L._calado(S, f): L.diz(S, f"    o silêncio corta a voz de {f['nome']}: o feitiço não sai"); conta(S, 'calado_cortou'); return      # (fase 5a) o silêncio
         if f['pv'] < pv0:
@@ -797,7 +797,7 @@ def _cabe(S, f, x): return L._livre(S, f, x, False) == 'sim'      # a casa está
 def _molhado(S, e): return any(x in S['tempo'] for x in ('chuva', 'água')) and not tem(e, 'ardente')
 
 
-_ELA = re.compile(r'\b(molhad|cobert|pres|ceg|benzid|guardad|tont|puxad|enjoad)o\b', re.I)
+_ELA = re.compile(r'\b(molhad|cobert|pres|ceg|benzid|guardad|tont|puxad|enjoad|abert)o\b', re.I)
 def _gen(e, t):
     """a frase de um estado no feminino, se é um bicho fêmea ("a corça está molhada: o gelo a prende"; saía "a corça está molhado") ou gente de nome de mulher (gente._dela: "Branca está coberta de BREU")"""
     dela = L._oa(e) == 'A' or not e.get('bicho') and __import__('gente')._dela(dict(nome=e['nome'], povo=e['povo'] if isinstance(e.get('povo'), str) else None))

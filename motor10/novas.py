@@ -133,10 +133,10 @@ def errou(S, a, e, k=None):
     """a errou em e (um golpe; ou o lance da Arte k, se ele ia contra a Defesa): se e está na Guarda Fechada e a bateu de perto, a fica ABERTO para a Hora Certa até o fim da rodada seguinte (e a luta de quem o
     jogador comanda para: é a hora de cobrar)"""
     if k and H.ARTES[k].get('contra') == 'firmeza' or not na_guarda(e) or e['estado'] != 'pe' or a['estado'] != 'pe' or L.dist(a, e) > N.GUARDA_CASAS or a.get('abriu', -1) > S['r']: return
-    a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: ESTÁ ABERTO")
+    a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: {__import__('magia')._gen(a, 'ESTÁ ABERTO')}")
     if e.get('cobra_t') == e['turnos_n']: return            # (a luta já parou nesta guarda: quem se abre depois do primeiro fica no quadro, e a mesa não pergunta quatro vezes a mesma coisa)
     e['cobra_t'] = e['turnos_n']
-    L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO: é a hora de cobrar", so_controlado=True)      # (a ordem quem a escreve são as ORDENS DE AGORA, logo embaixo: aqui ela saía também a quem já não tinha fôlego para ela)
+    L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e {__import__('magia')._gen(a, 'está ABERTO')}: é a hora de cobrar", so_controlado=True)      # (a ordem quem a escreve são as ORDENS DE AGORA, logo embaixo: aqui ela saía também a quem já não tinha fôlego para ela)
 
 
 def cega(S, e, v):
@@ -275,7 +275,7 @@ def quadro(S, f):
     out = []
     if f['estado'] != 'pe': return out
     if na_guarda(f): out.append(f"na Guarda Fechada (+{f.get('pele_f') or 0} na Defesa)")
-    if f.get('abriu', -1) >= S['r']: out.append('ABERTO: errou na guarda (é a Hora Certa)')
+    if f.get('abriu', -1) >= S['r']: out.append(__import__('magia')._gen(f, 'ABERTO') + ': errou na guarda (é a Hora Certa)')
     if cego(f): out.append(f"golpeia pior no próximo turno ({_menos(f['areia'][0])})")
     return out
 
