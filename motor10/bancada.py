@@ -497,8 +497,9 @@ def laco_grau(p, iid): return (laco(p, iid) or {}).get('grau', 0)
 
 
 def volta(E, S, f, pid, ja=()):
-    """(ato.luta_fecha) O LAÇO: a peça usada numa luta de verdade pelo dono ganha pontos pela dureza dela; o grau que chega muda a peça na hora:
-      1. CONHECE A MÃO: o sob medida sobe um grau (pede 10 a menos do atributo e assenta: ASSENTA diz o que isso dá em cada peça, só para o dono), e a peça ganha nome (`oficio.py batiza ITEM "Nome"`)
+    """(ato.luta_fecha) O LAÇO: a peça usada numa luta de verdade pelo dono ganha pontos pela dureza dela; o grau que chega vale na hora:
+      1. CONHECE A MÃO: assenta em quem a usa como se fosse sob medida (pede 10 a menos do atributo, e o que o LACO_ASSENTA diz de cada peça), e aceita nome (`oficio.py batiza ITEM "Nome"`). Isto é da pessoa,
+         e não da peça (estado.lutador, pessoas._assenta): ela não fica cortada para um corpo só, e a outra pessoa, e na loja, serve e vale o mesmo que antes
       2. TEM VONTADE PRÓPRIA: mais um efeito por escolher, uma casa acima do teto dela (`oficio.py efeito ITEM`)
       3. CRESCE COM O DONO: aceita o REFORÇO (`oficio.py forjar ... reforca=ITEM`): sobe de categoria guardando nome, história e efeitos, pagando a obra nova
     A luta fácil não conta; quem fugiu, rendeu-se ou morreu não conta; outro dono recomeça do zero (o laço é da pessoa com a peça); a peça que quebrou nesta luta não ganha."""
@@ -516,8 +517,9 @@ def volta(E, S, f, pid, ja=()):
         if iid not in novo and len(novo) >= B.LACO_PEGA: continue
         x = novo.setdefault(iid, dict(n=0, grau=0, forte=0)); x['n'] += pts; x['forte'] = max(x['forte'], d if venceu else 0); g = x['grau']
         while g < 3 and x['n'] >= B.LACO[g] and x['forte'] >= B.LACO_VENCE[g]:
-            g += 1; da = _laco_da(E, pid, it, g, ef); ef += da; veio = g == 3 or any(y[2] == ('sob_medida' if g == 1 else 'efeitos_livres') for y in da)
-            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, ela já tinha' if not veio else 'pede 10 a menos do atributo' + ('' if (it.get('sob_medida') or {}).get('dono') == p['nome'] else f" e {B.LACO_ASSENTA[it['tipo']]}") + ', só com você; dê um nome a ela (`oficio.py batiza ' + iid + ' "Nome"`)' if g == 1 else
+            g += 1; da = _laco_da(E, pid, it, g, ef); ef += da; sm = it.get('sob_medida') or {}; dele = sm.get('dono') == p['nome']      # (a que a oficina já cortou para esta pessoa, e no topo, não assenta mais do que já assenta)
+            veio = any(y[2] == 'efeitos_livres' for y in da) if g == 2 else not (g == 1 and dele and sm.get('grau', 1) >= T.SOB_MEDIDA_GRAUS[1])
+            S.setdefault('hab_mesa', []).append((pid, f"{it['nome']} {B.LACO_NOME[g]} ({x['n']} pontos de luta de verdade): " + ('o que esse grau dá, a peça já tinha' if not veio else 'pede 10 a menos do atributo' + ('' if dele else f" e {B.LACO_ASSENTA[it['tipo']]}") + ', só com você' + (f'; dê-lhe um nome (`oficio.py batiza {iid} "Nome"`)' if it['nome'] == _padrao(it) else '') if g == 1 else
                                                  f'mais um efeito por escolher (`oficio.py efeito {iid}`)' if g == 2 else f'aceita o REFORÇO: volta à bigorna e sobe de categoria guardando o nome e os efeitos (`oficio.py forjar ... reforca={iid}`)')))
         x['grau'] = g
     return ([['pessoa', pid, 'marca.laco', 'poe', novo]] if novo != m else []) + ef
@@ -526,11 +528,7 @@ def volta(E, S, f, pid, ja=()):
 def _laco_da(E, pid, it, g, ja=()):
     """o que o grau novo do laço muda na peça"""
     iid = it['id']; dia = E['relogio']['dia']; p = E['gente'][pid]; diz = f"{B.LACO_NOME[g]}, de {p['nome']}"; h = ['item', iid, 'historia', 'junta', f'Dia {dia}: {diz}']
-    if g < 3 and any(str(y).endswith(diz) for y in it.get('historia') or []): return []      # o laço que se largou e se refez com a mesma pessoa não dá outra vez o que já deu
-    if g == 1:
-        sm = it.get('sob_medida') or {}; grau = min(T.SOB_MEDIDA_GRAUS[1], (sm.get('grau', 0) if sm.get('dono') == p['nome'] else 0) + 1)
-        if sm.get('dono') == p['nome'] and grau <= sm.get('grau', 0): return [h]      # (o sob medida já estava no topo)
-        return [['item', iid, 'sob_medida', 'poe', dict(dono=p['nome'], grau=grau, id=pid)], h]
+    if g < 3 and any(str(y).endswith(diz) for y in it.get('historia') or []): return []      # o laço que se largou e se refez com a mesma pessoa não dá outra vez o efeito que já deu
     if g == 2:
         import tabelas_oficio as O
         te = it.get('teto_efeitos') or O.efeitos_max(it['cat'])
@@ -590,12 +588,12 @@ def reforca_foco(E, o, it, ef):
 
 
 def larga(E, pid, iid=None):
-    """`bancada.py larga ITEM`: desfaz o laço com uma peça e abre a vaga (cabem duas por pessoa). O que o laço já deu fica na peça; os pontos se perdem"""
+    """`bancada.py larga ITEM`: desfaz o laço com uma peça e abre a vaga (cabem duas por pessoa). O efeito que o laço já deu fica na peça; os pontos se perdem, e o assento da mão com eles"""
     estado = _E(); p = E['gente'][pid]; m = {k: v for k, v in ((p.get('marca') or {}).get('laco') or {}).items()}; nm = lambda k: (E['itens']['itens'].get(k) or {}).get('nome', k)
     tem = ', '.join(f'{nm(k)} ({k})' for k in m) or 'nenhuma'
     if iid not in m: sys.exit(f"diga a peça que já tem laço com {p['nome']}: `python3 bancada.py larga ITEM` (as que há: {tem}). Nada mudou.")
     m.pop(iid); estado.aplica(E, 'mestre', [['pessoa', pid, 'marca.laco', 'poe', m]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} deixa de se fiar em {nm(iid)}")
-    return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, e a vaga abre para outra peça (cabem {B.LACO_PEGA}). O que ela já ganhou fica nela."
+    return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, a peça volta a pedir o que pedia, e a vaga abre para outra (cabem {B.LACO_PEGA}). O nome e o efeito que ela já ganhou ficam nela."
 
 
 def laco_mesa(E, pid):

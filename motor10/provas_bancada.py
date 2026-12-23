@@ -22,7 +22,7 @@ Uso: python3 provas_bancada.py [N]      (N: os duelos de cada linha da BA11; sem
 """
 import contextlib, copy, io, json, os, shutil, subprocess, sys, tempfile
 import tabelas as T, tabelas_mundo as M, tabelas_magia_mundo as W, tabelas_mercado as C, tabelas_bancada as B, tabelas_encomendas as X, tabelas_cozinha as K
-import estado, bancada, encomendas, cozinha, alquimia, encanto, oficio, luta, agora, pessoas, caixa
+import estado, bancada, encomendas, cozinha, alquimia, encanto, oficio, luta, agora, pessoas, caixa, mercado
 import provas as P
 from itens import item
 
@@ -168,7 +168,7 @@ def ba5():
         if ef: estado.aplica(E, 'mestre', ef, texto='a volta')
         return S.get('hab_mesa') or []
     luta_(1); R['a luta fácil não conta'] = not bancada.laco(E['gente'][pid], a); [luta_(3) for _ in range(2)]; R['4 pontos ainda não é grau'] = bancada.laco_grau(E['gente'][pid], a) == 0
-    diz = luta_(3); R['o grau 1 sobe o sob medida e avisa'] = bancada.laco_grau(E['gente'][pid], a) == 1 and (E['itens']['itens'][a].get('sob_medida') or {}).get('id') == pid and bool(diz)
+    ac = lambda: pessoas.ficha(estado.lutador(E, pid))['arma']['acerto']; ac0 = ac(); diz = luta_(3); R['o grau 1 faz a espada acertar mais, e avisa'] = bancada.laco_grau(E['gente'][pid], a) == 1 and ac() > ac0 and bool(diz)
     livres = E['itens']['itens'][a].get('efeitos_livres') or 0; [luta_(3, 'B') for _ in range(6)]; R['vitória dura vale para o grau 2'] = bancada.laco_grau(E['gente'][pid], a) == 2 and (E['itens']['itens'][a].get('efeitos_livres') or 0) == livres + 1
     R['o reforço ainda não abre'] = bool(recusa(oficio.forjar, E, pid, oficio.molde('arma', 2, familia='espada'), reforca=a)); [luta_(3) for _ in range(15)]; R['40 pontos sem a vitória de dureza 4 não bastam'] = bancada.laco_grau(E['gente'][pid], a) == 2
     luta_(4); R['com ela, o grau 3'] = bancada.laco_grau(E['gente'][pid], a) == 3; descansa(E, pid); r = quieto(oficio.forjar, E, pid, oficio.molde('arma', 2, familia='espada'), reforca=a, blocos=0); R['e o reforço abre'] = bool(r.get('obra'))
@@ -182,8 +182,18 @@ def ba5():
         E, pid = mundo(); E['gente'][pid]['atributos'].update({'Força': 40, 'Afinidade': 50}); x = nasce(E, pid, tipo, 1, **kw); nu = [['item', i, 'uso', 'poe', None] for i, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso')]
         estado.aplica(E, 'vestir', nu + [['item', x, 'uso', 'poe', uso]], quem=[pid]); F0 = pessoas.ficha(estado.lutador(E, pid)); mede = lambda F: {'arma': (F['arma'] or {}).get('acerto'), 'escudo': (F['escudo'] or {}).get('bonus'), 'armadura': (F['partes'].get('tronco') or {}).get('rd'), 'foco': pessoas.conj_ficha(F)[1]}[tipo]
         g_ = dict(estado='pe', lado='A', partes={'tronco': dict(item=x)} if tipo == 'armadura' else {}, escudo=dict(item=x) if tipo == 'escudo' else None); S = dict(mundo=True, dureza={'A': 5}, fim='A', usadas=[x] if tipo in ('arma', 'foco') else [], itens={x: dict(id=x, dur=[9, 10])})
-        [estado.aplica(E, 'mestre', bancada.volta(E, S, g_, pid), texto='a volta') for _ in range(2)]; d0, d1 = mede(F0), mede(pessoas.ficha(estado.lutador(E, pid))); alheia = dict(estado.lutador(E, pid), id='eu_99')
-        R[f'o grau 1 do laço muda a ficha de quem usa {tipo} ({d0:g} e {d1:g}), a mesa diz o que dá, e a peça não serve melhor a outra pessoa'] = d1 > d0 and B.LACO_ASSENTA[tipo] in S['hab_mesa'][0][1] and mede(pessoas.ficha(alheia)) <= d0
+        ou = next(k for k, p in sorted(E['gente'].items()) if p['estado'] == 'vivo' and k != pid and p.get('papel') == 'aventureiro')
+        def alheia():                                       # o que a mesma peça faz na mão de outra pessoa
+            G = copy.deepcopy(E); nu = [['item', i, 'uso', 'poe', None] for i, y in G['itens']['itens'].items() if y.get('dono') == ou and y.get('uso')]; estado.aplica(G, 'mestre', nu + [['item', x, 'uso', 'poe', None], ['item', x, 'dono', 'poe', ou], ['item', x, 'uso', 'poe', uso]], texto='de mão em mão'); return mede(pessoas.ficha(estado.lutador(G, ou)))
+        v0, a0 = mercado.valor(E['itens']['itens'][x]), alheia(); [estado.aplica(E, 'mestre', bancada.volta(E, S, g_, pid), texto='a volta') for _ in range(2)]; d0, d1 = mede(F0), mede(pessoas.ficha(estado.lutador(E, pid)))
+        R[f'o grau 1 do laço muda a ficha de quem usa {tipo} ({d0:g} e {d1:g}), e a mesa diz o que dá'] = d1 > d0 and B.LACO_ASSENTA[tipo] in S['hab_mesa'][0][1]
+        R[f'e {tipo} vale e serve a outra pessoa como antes'] = mercado.valor(E['itens']['itens'][x]) == v0 and alheia() == a0
+        if tipo == 'arma':                                  # a que a oficina já cortou para ele: o laço soma um grau, até o topo; e quem já tem nome não o ganha de novo
+            fala = {}
+            for gr in (2, 4):
+                G = copy.deepcopy(E); y = G['itens']['itens'][x]; y.update(sob_medida=dict(dono=G['gente'][pid]['nome'], grau=gr, id=pid), nome='Dente'); G['gente'][pid]['atributos']['Força'] = 1; falta = lambda: pessoas._assenta(estado.lutador(G, pid)['equip']['arma'], estado.lutador(G, pid), False)[1]
+                G['gente'][pid]['marca'].pop('laco'); q0 = falta(); Z = dict(S, hab_mesa=[]); [estado.aplica(G, 'mestre', bancada.volta(G, Z, g_, pid), texto='a volta') for _ in range(2)]; fala[gr] = (q0 - falta(), Z['hab_mesa'][0][1])
+            R['a cortada para ele ganha mais um grau, e a que está no topo não o promete'] = fala[2][0] == 10 and 'pede 10 a menos do atributo, só com você' in fala[2][1] and fala[4][0] == 0 and 'já tinha' in fala[4][1] and 'batiza' not in fala[2][1] + fala[4][1]
     return _fim('BA5 A PEÇA QUE CRESCE', R)
 
 
