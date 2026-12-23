@@ -16,6 +16,7 @@ LE12 FUGIR NO MUNDO: pela linha de comando, no save: a carga ou a arma largada f
 LE13 O QUE OUTRA MÃO PUSER: uma ordem nova no agora.opcoes entra na tela com a conta dela, sem ninguém a conhecer pelo nome; a de forma e a que não pode também aparecem.
 LE14 O TEXTO CUMPRE: a ordem que "segue" é a que segue; quem "já agiu" já agiu; sem travessão, chave crua nem lugar vazio; a cola do Mestre cabe em 450 bytes.
 LE15 QUEM SEGUE A PRIMEIRA LINHA ganha pelo menos tanto quanto quem só ataca.
+LE16 A LEITURA COM AS OUTRAS FRENTES (a conferência do motor junto): a conta do duelo diz o duelo; a técnica que só espera não leva a conta de outra ordem.
 Uso: python3 provas_leitura.py [N] [le1 le9 ...]      (N: as lutas das medidas; sem ele, 300)
 """
 import contextlib, copy, io, json, os, pickle, random, re, sys, time
@@ -245,7 +246,7 @@ def _joga(b, ordem, s):
         if Y['fim'] or g['estado'] != 'pe' or Y['fila'] and g['turnos_n'] >= t0 + voltas and Y['fila'][0] == 'Prova': break
         if not Y['fila']: luta._abre_rodada(Y); continue
         meu = Y['fila'][0] == 'Prova' and g['turnos_n'] == t0; c = g.get('curado', 0); luta.passo(Y); cura += (g.get('curado', 0) - c) if meu else 0
-    fim = [(vida(), max(0, g['pv']))]; caiu = g['estado'] in ('caido', 'morto')
+    fim = [(vida(), max(0, g['pv']))]; caiu = Y['duelo'].get('perdeu') == 'Prova' if Y.get('duelo') else g['estado'] in ('caido', 'morto')      # (num duelo, perdê-lo)
     if Y['fim']: luta._fecha_luta(Y)                        # (como o luta.corre, no fim: quem caiu rola a vida)
     morreu = g['estado'] == 'morto'
     if g.get('canaliza') and g['estado'] == 'pe' and not Y['fim']:
@@ -474,7 +475,25 @@ def le15(n):
     return _fim('LE15 QUEM SEGUE A PRIMEIRA LINHA de luta da tela ganha pelo menos tanto quanto quem só ataca', {f'{100 * a:.0f}% contra {100 * b:.0f}% (o erro da medida, {100 * erro:.0f} pontos)': a >= b - erro}, f"{D['lutas']} lutas pela primeira linha, {lutas} só atacando")
 
 
-BANCO = dict(le1=le1, le2=le2, le3=le3, le4=le4, le5=le5, le6=le6, le7=le7, le8=le8, le9=le9, le10=le10, le11=le11, le12=le12, le13=le13, le14=le14, le15=le15)
+# ---------- LE16 a leitura com as outras frentes ----------
+def le16(n):
+    import duelo
+    R = {}; q = max(100, n // 2); z = dict.fromkeys(leitura.CONTA, 0)
+    # O DUELO acaba na metade do PV, com os dois de pé: a conta diz em quantas ele o perde e em quantas o vence, e não "você cai: 0 em 10"
+    _semeia(2); S = duelo.marca(abre([heroi()], [homem('Rui')], 'perto'), 'Prova', 'Rui'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); f['pv'] = int(f['pvmax'] * 0.6); ops = leitura.conta(S, f, leitura.opcoes(S, f), todas=True); o = next(o for o in ops if o['k'] == 'atacar'); x = leitura.diz_conta(o); b = pickle.dumps(S)
+    v = [_joga(b, o['ordem'], 910_000 + s)[3] for s in range(q)]; me = sum(v) / q; dita = o['conta']['cai'] / o['conta']['n']; erro = 3.3 * (me * (1 - me)) ** 0.5 * (1 / q + 1 / o['conta']['n']) ** 0.5 + 0.03
+    R[f'o risco de perder o duelo é o do dado (dito {dita:.2f}, saiu {me:.2f})'] = me > 0.1 and abs(me - dita) <= erro; R[f'a linha diz o duelo ("{x}")'] = 'perde o duelo: ' in x and 'você' not in x
+    R['o texto: vence e perde'] = leitura.diz_conta(dict(conta=dict(z, n=10, tira=200, leva=200, cai=3, acaba=4, duelo=10))) == 'tira uns 20, leva uns 20; vence o duelo: 4 em 10; perde o duelo: 3 em 10'
+    R['num duelo, largar é baixar a arma: `render` à vista, e nenhuma fuga'] = not any(str(o['ordem']).startswith('fugir') for o in ops) and any(o['ordem'] == 'render' and not o['so_aperto'] for o in ops); R['e nenhuma saída toma a frente'] = not leitura.arruma(S, f, ops)[0]
+    Y = pickle.loads(b); h = luta.por_nome(Y, 'Prova'); Y['paradas'] = []; h.update(pv_visto=int(h['pvmax'] * 0.8), pv=int(h['pvmax'] * 0.7)); duelo.a_meio(Y, h); uma = list(Y['paradas']); h['pv_visto'] = h['pv']; Y['paradas'] = []; duelo.a_meio(Y, h)
+    R['o duelo para a meio caminho de se perder (as paradas da metade e do quarto nunca vinham), e uma vez só'] = len(uma) == 1 and 'a meio caminho de perder o duelo' in uma[0] and not Y['paradas']
+    # quem segue de seta com `sempre` não vai até o outro: o gesto de perto, escrito como escolha, levava a conta da seta e nunca saía
+    _semeia(4); S = abre([heroi('torre', 0)], [homem('Rui')], 'longe'); luta.corre(S, interativo=True); luta.leva(S, ['Prova: lancar seta em Rui sempre']); t = leitura._monta(S)
+    R['a técnica que só espera o alcance diz que espera, e não uma conta'] = any(l.startswith('  não agora: ') and 'Ponta do Cajado, longe: a ordem espera' in l for l in t) and not any('`fazer ponta do cajado' in l for l in t)
+    R['e a conta diz de quanto tempo é'] = any(l.startswith('(tira e leva: a média de uma rodada, ') for l in t); return _fim('LE16 A LEITURA COM AS OUTRAS FRENTES: a conta do duelo, a técnica que espera', R)
+
+
+BANCO = dict(le1=le1, le2=le2, le3=le3, le4=le4, le5=le5, le6=le6, le7=le7, le8=le8, le9=le9, le10=le10, le11=le11, le12=le12, le13=le13, le14=le14, le15=le15, le16=le16)
 
 
 def provas(n=300, so=None):

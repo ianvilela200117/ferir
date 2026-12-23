@@ -112,6 +112,12 @@ def fim(S):
     return _acaba(S, v, p, como)
 
 
+def a_meio(S, f):
+    """(luta.passo) a parada que a luta de sempre faz na metade e num quarto do PV, o duelo faz a meio caminho de perdê-lo: ele acaba antes daquelas duas. Só para: não rola"""
+    lim = _limite(S, f); meio = (f['pvmax'] + lim) / 2
+    if S['duelo']['fase'] == 'regra' and f['pv_visto'] >= meio > f['pv'] > lim: _L()._para(S, f, f"{f['nome']} está a meio caminho de perder o duelo (PV {f['pv']}; perde com {lim})")
+
+
 def _quem_segue(S): d = S['duelo']; return next(x for x in _par(S) if x['nome'] in d['solto'])
 
 

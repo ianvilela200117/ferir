@@ -1810,6 +1810,7 @@ def passo(S):
             if c.get('controla') and c['estado'] == 'pe':
                 for lim in (0.5, 0.25):
                     if c['pv_visto'] >= c['pvmax'] * lim > c['pv']: _para(S, c, f"{c['nome']} está abaixo de {int(lim * 100)}% do PV")
+                if S.get('duelo'): _duelo().a_meio(S, c)    # (a equipe, leitura) o duelo acaba na metade do PV: sem isto, quem o jogava mandava uma vez só
                 c['pv_visto'] = c['pv']
     __import__('leitura').abriu(S)                          # (a equipe, leitura) A ABERTA: um deles foi ao chão, ficou tonto, preso ou sem fôlego perto dos seus (não rola nem escreve: só para)
     if not S['fila'] or S['fim']: S['fila'] = []; _fecha_rodada(S)
