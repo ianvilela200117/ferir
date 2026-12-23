@@ -205,7 +205,7 @@ def et11():
     import regiao, viagem
     R = {}; E, pid = mundo(); lid, (e, o) = next((l, x[0]) for l in sorted(E['lugares']) if E['lugares'][l].get('tipo') not in ('estrada', 'ermo') for x in [regiao.estradas(E, l)] if x and E['lugares'][l].get('pop')); _solta(E, pid, lid); E['gente'][pid]['atributos']['Agilidade'] = 90
     E['gente'][pid].setdefault('marca', {})['viagem'] = dict(sai=lid, para=o, estrada=e, com=[], feitos=2, longe=4, fase='encontro', encontro=dict(tipo='bicho', especie='lobo', n=1, viu='eles', escuro=False)); antes = estado.agora(E)
-    t = str(viagem.le(E, pid)); m = re.search(r'contra (\d+)\)', t); R['do bicho, a mesa conta a fuga, como conta do bando'] = 'a sua Agilidade, 2d20' in t and bool(m)
+    t = str(viagem.le(E, pid)); m = re.search(r'contra (\d+)[):]', t); R['do bicho, a mesa conta a fuga, como conta do bando'] = 'a sua Agilidade, 2d20' in t and bool(m)
     x = str(quieto(viagem.fugir, E, pid)); R['e é contra esse número que se rola'] = bool(m) and f'contra {m[1]}' in x; R['a volta leva os blocos da ida'] = 'Fugiu' in x and estado.agora(E) - antes == 2 and '2 blocos de estrada' in x; R['e chega'] = not E['gente'][pid]['marca'].get('viagem') and E['gente'][pid]['lugar'] == lid
     return _fim('ET11 A FUGA NA ESTRADA', R)
 
