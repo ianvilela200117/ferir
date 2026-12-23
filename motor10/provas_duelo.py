@@ -130,7 +130,7 @@ def ninguem_morre(pid, conta):
 
 # ---------- O ANO DO ROBÔ ----------
 def ano(s, n_dias=364, sem=False):
-    """o robô de uma Comum de luta (o Guarda-Linha), com dois guardas ao lado: treina todo dia, uma cena por mês contra três salteadores, uma viagem a cada duas semanas, aceita o duelo de 45% para cima, e segue a
+    """o robô de uma Comum de luta (o Guarda-Linha), com dois guardas ao lado: treina todo dia, uma cena a cada sete semanas contra três salteadores (o ritmo do jogador de verdade: seis lutas em 310 dias), uma viagem a cada duas semanas, aceita o duelo de 45% para cima, e segue a
     missão da classe. As contas do ano. `sem`: o mesmo robô num mundo sem a marca da entrada (o de antes desta frente)"""
     E, pid = mundo(500 + s); sem and mestre(E, ['mundo', 'oculto', duelo.MARCO, 'poe', None]); E['relogio']['semente'] = 9000 + s; luta.semente(100 + s); C = collections.Counter(); p0 = mercado.prata_do_mundo(E); d0 = E['relogio']['dia']; nomes = {}; maxv = 0; desafios = []; firmada = None; erros = []; voltas = []
     hoje = lambda: E['relogio']['dia'] - d0; marca = lambda x: (E['gente'][pid].get('marca') or {}).get(x)
@@ -173,7 +173,7 @@ def ano(s, n_dias=364, sem=False):
                 m = caminho._m(E, pid) or {}
                 if m.get('fase') == 'aberto' and caminho.cumpriu(E, pid, m): vai(E, pid, E['gente'][m['quem']]['lugar']); tenta(caminho.mostra, E, pid)
                 pilha()
-            nv = E['gente'][pid]['nivel']; x = w % 4 == 0 and tenta(cena, E, pid, salteadores(3, max(2, int(nv * 0.7)), random.Random(1000 * s + w)), f'sem{w}', com=guardas(2, nv), controla=False); C['cenas'] += w % 4 == 0; C['cenas vencidas'] += bool(x and x[0]['fim'] == 'A'); pilha(); cuida(E, pid)
+            nv = E['gente'][pid]['nivel']; x = w % 7 == 0 and tenta(cena, E, pid, salteadores(3, max(2, int(nv * 0.7)), random.Random(1000 * s + w)), f'sem{w}', com=guardas(2, nv), controla=False); C['cenas'] += w % 7 == 0; C['cenas vencidas'] += bool(x and x[0]['fim'] == 'A'); pilha(); cuida(E, pid)
             if w % 2: tenta(viaja); pilha()
             if isinstance(marca('viagem'), dict): mestre(E, ['pessoa', pid, 'marca.viagem', 'poe', None])
             cuida(E, pid)
@@ -458,7 +458,7 @@ def du10(n):
         R[f'{s}: de 2 a 5 inimigos com nome num ano ({g})'] = 2 * f <= g <= 5; R[f'{s}: nunca mais de 3 vivos'] = a['maxv'] <= X.VIVOS; R[f'{s}: um desafio a cada 2 a 4 semanas ({espera:.0f} dias)'] = 14 <= espera <= 31; R[f'{s}: dois desafios nunca em menos de 14 dias'] = all(y - x >= X.DESCANSO for x, y in zip(d, d[1:]))
         R[f'{s}: a prata do mundo é a mesma'] = a['prata'] == 0; R[f'{s}: o estado chega inteiro ao fim'] = not a['valida']; R[f'{s}: nenhum comando do robô foi recusado'] = not a['erros']
     fs = [a['firmada'] for a in anos if a['firmada']]
-    if fs: m = statistics.median(fs); R[f'a Firmada da Comum entre os Dias 90 e 200 ({m:.0f})'] = 85 <= m <= 200
+    if fs: m = statistics.median(fs); R[f'a Firmada da Comum entre os Dias 90 e 200 ({m:.0f})'] = 90 <= m <= 200
     elif not meio: R['a Firmada da Comum chegou'] = False
     vs = [x for a in anos for x in a['voltas']]
     return [_fim('DU10 O ANO DO ROBÔ', R, f"nascem {[a['nascem'] for a in anos]}; desafios {[len(a['desafios']) for a in anos]}; Firmada {[a['firmada'] for a in anos]}; a chance dele nas voltas {vs}; {[a['C'] for a in anos]}")]
@@ -486,3 +486,158 @@ def du11(n):
     finally: caminho.mede = velho
     R = {f'{total} classes com mestre e rival': not ruim, 'os 17 caminhos entram': len(caminhos) >= (17 if passo == 1 else 12), 'as de luta e as de ofício': 0 < luta_ < total}
     return [_fim('DU11 A MISSÃO SERVE A TODA CLASSE', R, f"{luta_} se provam no duelo, {total - luta_} no ofício; rival da mesma classe em {da_classe}, de longe em {longe}" + (f'; {ruim[:4]}' if ruim else ''))]
+
+
+# ---------- a missão da classe, elo a elo ----------
+def _salta(E, pid):
+    """a espera do elo acaba hoje, por mão do banco, e a virada do dia chama quem tem de chamar"""
+    if not caminho._m(E, pid): quieto(caminho.virada, E)
+    m = caminho._m(E, pid); m['fase'] in ('espera', 'fechado') and mestre(E, caminho._poe(pid, dict(m, abre=E['relogio']['dia']))); quieto(caminho.virada, E); return caminho._m(E, pid)
+
+
+def _elo_na_caixa(E, pid): m = caminho._m(E, pid); return next(((i, x) for i, x in caixa.abertos(E) if x['de'] in (m.get('quem'), m.get('rival'))), (None, None))
+
+
+def _responde(E, pid, letra): W = copy.deepcopy(E); xid, _ = _elo_na_caixa(W, pid); quieto(caixa.responde, W, xid, letra); return W, caminho._m(W, pid)
+
+
+def _faz_prova(E, pid, vence):
+    """a prova marcada (o duelo, ou o ofício), com outro dado de cada vez, até sair o fim que o banco quer olhar"""
+    for i in range(60):
+        W = copy.deepcopy(E); luta.semente(7000 + i); m = caminho._m(W, pid); vai(W, pid, m['lugar']); L = corre_duelo(W, pid, m['contra'], robo=True)[1] if m['luta'] else quieto(caminho.prova, W, pid)
+        if caminho._m(W, pid)['fase'] == ('degrau' if vence else 'fechado'): return W, ' '.join(L)
+    raise RuntimeError(f"em 60 provas o personagem nunca {'venceu' if vence else 'perdeu'}")
+
+
+def _sobe(E, pid, k, alvo):
+    """as habilidades da classe no grau que o degrau pede (além do feito), por mão do banco: mede-se a missão, não o treino"""
+    import tabelas_habilidades as H
+    for h, r in classe._h_da(E['gente'][pid], k).items(): g = max(r.get('grau', 0), min(alvo['grau'], estado._teto_classe(E['gente'][pid], h, f'classe:{k}'))); r.update(grau=g, marcas=max(r.get('marcas', 0), H.MARCAS[g]))
+
+
+def _elos(E, pid, nome, treino, R):
+    """os três elos de uma classe, e os desvios de cada um. Põe em R o que conferiu"""
+    P0 = mercado.prata_do_mundo(E); G = lambda W: W['gente']; fama = lambda W, k: G(W)[k].get('fama') or 0; op = lambda W, k: gente.opiniao(W, k, pid)[0]; hoje = lambda W: W['relogio']['dia']; torto = []
+    def ok(W, o):
+        if estado.valida(W) or mercado.prata_do_mundo(W) != P0: torto.append((o, estado.valida(W)[:1], mercado.prata_do_mundo(W) - P0))
+        return W
+    def r(o, v): R[f'{nome}: {o}'] = bool(v)
+    # O PRIMEIRO ELO
+    m = _salta(E, pid); a = m['quem']; r('o mestre chama, e a mesa diz', m['fase'] == 'aberto' and m['elo'] == 1 and classe._mao(G(E)[a], m['c']) > 0 and '(1 de 3)' in caminho.voce(E)[0]); vai(E, pid, next(k for k, l in E['lugares'].items() if l.get('pop') and k != G(E)[a]['lugar'])); r('longe dele, não se mostra', 'Nada mudou' in (recusa(caminho.mostra, E, pid) or '')); vai(E, pid, G(E)[a]['lugar']); r('sem trabalho, ele quer ver mais', 'quer ver mais' in (recusa(caminho.mostra, E, pid) or ''))
+    W = copy.deepcopy(E); mestre(W, caminho._poe(pid, dict(m, ate=hoje(W) - 1))); quieto(caminho.virada, W); n = caminho._m(ok(W, 'o prazo do 1'), pid); r('passou o prazo do mestre, o elo fecha uma estação', n['fase'] == 'fechado' and n['abre'] == hoje(W) + X.ELO_FECHA and n['falhou'] == {a: 1}); m2 = _salta(W, pid); r('e volta a abrir', m2['fase'] == 'aberto' and m2['elo'] == 1)
+    mestre(W, caminho._poe(pid, dict(m2, ate=hoje(W) - 1))); quieto(caminho.virada, W); m2 = _salta(W, pid); r('duas vezes com o mesmo mestre, quem chama é outro', m2['fase'] == 'aberto' and m2['quem'] != a)
+    W = copy.deepcopy(E); mestre(W, ['pessoa', a, 'estado', 'poe', 'morto']); quieto(caminho.virada, W); n = caminho._m(W, pid); r('morto o mestre, outro toma o lugar, sem custo', n['quem'] not in (a, None) and n['fase'] == 'aberto' and not n['falhou'])
+    mestre(E, ['pessoa', pid, 'treino.' + treino, 'soma', X.ELO_1_TREINO]); hs = lambda W: sum(x.get('marcas', 0) for x in classe._h_da(G(W)[pid], m['chave']).values()); gr = lambda W: sum(x.get('grau', 0) for x in classe._h_da(G(W)[pid], m['chave']).values()); h0, g0, o0 = hs(E), gr(E), op(E, a); r('feito o trabalho, a mesa diz que está feito', 'Está feito' in caminho.voce(E)[0]); quieto(caminho.mostra, E, pid); n = caminho._m(ok(E, 'o elo 1'), pid)
+    r('o mestre corrige a mão (6 marcas), e passa a gostar', (hs(E) - h0 == X.ELO_1_MARCAS or gr(E) > g0) and op(E, a) >= o0 + 1 and n['elo'] == 2 and n['fase'] == 'espera')
+    # O SEGUNDO ELO
+    m = _salta(E, pid); xid, x = _elo_na_caixa(E, pid); ok(E, 'o pedido do 2'); r('o rival chega à caixa, e a chance vai dita', m['fase'] == 'caixa' and m['elo'] == 2 and x and 'a sua chance' in x['motivo'] and 'a prova do caminho' in x['pede']); b = m['rival']; r('o rival é outra pessoa', b not in (a, pid, None)); f0 = fama(E, b)
+    W, n = _responde(E, pid, 'b'); r('recusar fecha o elo, e ele leva a fama', n['fase'] == 'fechado' and fama(W, b) == f0 + X.ELO_FAMA_RIVAL and n['falhou'].get(b) == 1); ok(W, 'recusar'); m2 = _salta(W, pid); r('uma estação depois, o mesmo volta', m2['fase'] == 'caixa' and m2['rival'] == b); W, n = _responde(W, pid, 'b'); m2 = _salta(W, pid); r('na terceira vez, quem vem é outro', m2['fase'] == 'caixa' and m2['rival'] not in (b, a, None)); ok(W, 'recusar duas vezes')
+    r('sem resposta, vale a recusa', x['padrao'] == 'b'); E2, m = _responde(E, pid, 'a'); ok(E2, 'aceitar'); r('aceito, a prova fica marcada, e a mesa diz com que ordem', m['fase'] == 'prova' and m['contra'] == b and '(2 de 3)' in caminho.voce(E2)[0] and (f"`ato.py duelo {G(E2)[b]['nome']}`" if m['luta'] else '`caminho.py prova`') in caminho.voce(E2)[0] and bool(duelo._aberto(E2, pid)) == m['luta'])
+    W = copy.deepcopy(E2); mestre(W, caminho._poe(pid, dict(m, ate=hoje(W) - 1)), *([duelo._marca(pid, dict(duelo._aberto(W, pid), ate=hoje(W) - 1))] if m['luta'] else [])); quieto(duelo.virada, W); quieto(caminho.virada, W); n = caminho._m(ok(W, 'faltar'), pid); r('faltar à prova perde o elo', n['fase'] == 'fechado' and not duelo._aberto(W, pid) and n['falhou'].get(b) == 1)
+    W = copy.deepcopy(E2); mestre(W, ['pessoa', b, 'estado', 'poe', 'morto']); quieto(duelo.virada, W); quieto(caminho.virada, W); n = caminho._m(W, pid); r('morto o rival, o elo espera outro, sem custo', n['fase'] == 'espera' and n['rival'] is None and not n['falhou'] and not duelo._aberto(W, pid))
+    W, t = _faz_prova(E2, pid, False); n = caminho._m(ok(W, 'perder o 2'), pid); r('perder fecha o elo, e ele leva a fama', n['falhou'].get(b) == 1 and fama(W, b) >= f0 + X.ELO_FAMA_RIVAL and 'O elo fecha' in t and not classe._m(G(W)[pid]).get('classe_feito'))
+    eu0 = fama(E2, pid); E, t = _faz_prova(E2, pid, True); ok(E, 'vencer o 2'); fe = classe._m(G(E)[pid]).get('classe_feito') or {}; r('vencer é o feito de dureza 3 (não mais)', fe.get('dureza') == X.ELO_DUREZA[2] and fe.get('chave') == m['chave']); r('nenhum degrau sem as habilidades', G(E)[pid]['classe']['degrau'] == 0 and 'Para a Firmada falta' in t); r('a fama do elo', fama(E, pid) - eu0 >= X.ELO_FAMA[2])
+    _sobe(E, pid, m['chave'], TC.FIRMADA); classe.reconhece(E, pid); r('com as habilidades, a classe fica Firmada', G(E)[pid]['classe']['degrau'] == 1); quieto(caminho.virada, E); n = caminho._m(E, pid); r('a Firmada chama o terceiro elo', n['elo'] == 3 and n['fase'] == 'espera')
+    # O TERCEIRO ELO
+    m = _salta(E, pid); xid, x = _elo_na_caixa(E, pid); ok(E, 'o pedido do 3'); r('a escolha: três letras, com o preço e a chance de cada lado', m['fase'] == 'caixa' and x and set(x['opcoes']) == set('abc') and all('vira seu inimigo' in x['opcoes'][q] and 'a sua chance' in x['opcoes'][q] for q in 'ab')); a, b = m['quem'], m['rival']
+    W, n = _responde(E, pid, 'c'); r('não escolher fecha o elo, e os dois lembram', n['fase'] == 'fechado' and op(W, a) < op(E, a) and op(W, b) < op(E, b)); ok(W, 'não escolher')
+    for letra, com, contra in (('a', a, b), ('b', b, a)):
+        W, n = _responde(E, pid, letra); ok(W, 'escolher ' + letra); r(f'a letra {letra}: um vira inimigo, o outro gosta mais', n['contra'] == contra and gente.degrau(W, contra, pid)[0] == 'inimigo' and gente.degrau(W, com, pid)[0] != 'inimigo' and ((G(W)[com].get('afeto') or {}).get(pid) or {}).get('a', 0) > ((G(E)[com].get('afeto') or {}).get(pid) or {}).get('a', 0) - 1 and n['lugar'] == G(E)[a]['lugar'])
+        if letra == 'a': E3 = W
+    W, t = _faz_prova(E3, pid, False); ok(W, 'perder o 3'); m2 = _salta(W, pid); xid, x = _elo_na_caixa(W, pid); r('perdida, a prova volta do mesmo lado', m2['fase'] == 'caixa' and set(x['opcoes']) == set('ab') and 'volte à prova' in x['pede']); W, n = _responde(W, pid, 'a'); r('e contra a mesma pessoa', n['fase'] == 'prova' and n['contra'] == b); ok(W, 'voltar à prova')
+    eu0 = fama(E3, pid); W, t = _faz_prova(E3, pid, True); ok(W, 'vencer o 3'); fe = classe._m(G(W)[pid]).get('classe_feito') or {}; r('vencer é o feito de dureza 5, com notícia, e a fama', fe.get('dureza') == X.ELO_DUREZA[3] and fe.get('noticia') and fama(W, pid) - eu0 >= X.ELO_FAMA[3]); r('nem a Plena vem sem as habilidades', G(W)[pid]['classe']['degrau'] == 1); _sobe(W, pid, m['chave'], TC.PLENA); classe.reconhece(W, pid); r('com elas, a classe fica Plena', G(W)[pid]['classe']['degrau'] == 2); quieto(caminho.virada, W); r('Plena, a missão acaba', caminho._m(W, pid)['fase'] == 'fim' and not caminho.voce(W))
+    r('o estado inteiro e a prata igual em cada passo', not torto); return E2, torto
+
+
+def du12(n):
+    """a missão de uma classe de ofício (o Bigorneiro) e a de uma de luta (o Guarda-Linha), com todos os desvios"""
+    R = {}; E, pid = mundo(); muda_classe(E, pid, 'C:forja:2', dict(forja=2)); of, t1 = _elos(E, pid, 'ofício', 'forja', R); E, pid = mundo(2); nivel(E, pid, 8); lu, t2 = _elos(E, pid, 'luta', 'espada', R)
+    # a classe que muda no meio, a que se apaga, e a segunda classe
+    W = copy.deepcopy(lu); muda_classe(W, pid, 'C:haste'); quieto(caminho.virada, W); m = caminho._m(W, pid); R['a classe mudou: a missão começa de novo, e o duelo dela se desfaz'] = m['chave'] == 'C:haste' and m['elo'] == 1 and m['fase'] == 'espera' and not duelo._aberto(W, pid) and not estado.valida(W)
+    W = copy.deepcopy(of); c = W['gente'][pid]['classe']; W['gente'][pid]['classe'] = dict(c, apagada='o banco'); R['apagada, a missão se cala'] = caminho.da_vez(W, pid) is None and not caminho.voce(W)
+    W = copy.deepcopy(of); p = W['gente'][pid]; p['classe2'] = dict(p['classe'], chave='C:fio:2', nome='o Esgrimeiro', via='mestre'); R['duas classes, uma missão por vez: a primeira'] = caminho.da_vez(W, pid)[0] == 'classe'; p['classe'] = dict(p['classe'], degrau=2); R['... e a segunda quando a primeira é Plena'] = caminho.da_vez(W, pid)[0] == 'classe2'
+    quieto(caminho.virada, W); m = caminho._m(W, pid); R['a missão da segunda classe nasce do começo'] = m['chave'] == 'C:fio:2' and m['campo'] == 'classe2' and m['elo'] == 1; caminho._feito(W, pid, dict(m, elo=2), 3, 'o banco', False); p = W['gente'][pid]; R['o feito dela é dela, e conta para o degrau dela'] = (classe._m(p).get('classe_feito') or {}).get('chave') == 'C:fio:2' and (p['classe2'].get('degrau', 0) == 1 or not any('um feito' in x for x in classe._falta_degrau(W, pid, 'classe2')))
+    return [_fim('DU12 OS TRÊS ELOS', R, 'o Bigorneiro e o Guarda-Linha' + (f'; torto: {(t1 + t2)[:3]}' if t1 + t2 else ''))]
+
+
+def du13(n):
+    """o número dito e o dado que se rola: no ofício a conta é exata; no duelo, o ensaio contra outros duelos"""
+    R = {}; E, pid = mundo(); fora = []; medidos = []; K = max(300, 3 * n); G = E['gente']; r = random.Random(3)
+    for c in X.PELEJA:
+        ks = [k for k in sorted(G) if k != pid and G[k].get('estado') == 'vivo' and classe._mao(G[k], c) > 0]
+        for elo, (lo, hi) in X.ELO_FAIXA.items():
+            for k in r.sample(ks, min(4, len(ks))):
+                o = caminho.oficio(E, pid, k, c, elo, inteiro=True)
+                if not lo <= o['chance'] <= hi: fora.append((c, elo, k, round(o['chance'], 2)))
+    R['no ofício, a chance fica na faixa do elo em todos os caminhos'] = not fora
+    for c, elo, cansaco in (('forja', 2, 0), ('cura', 3, 0), ('comércio', 2, 60)):
+        W = copy.deepcopy(E); k = next(k for k in sorted(G) if k != pid and G[k].get('estado') == 'vivo' and classe._mao(G[k], c) > 0); pt = caminho.oficio(W, pid, k, c, elo, inteiro=True)['partido']; cansaco and mestre(W, ['pessoa', pid, 'cansaco', 'soma', cansaco]); o = caminho.oficio(W, pid, k, c, elo, pt)
+        v = sum(bool(quieto(teste.rola, W, 'o banco', o['atributo'], o['contra'], mais=o['mais'], quem=pid)['passou']) for _ in range(K)); medidos.append((c, round(o['chance'], 2), round(v / K, 2))); R[f"{c}: a chance dita é a do dado" + (' (cansado)' if cansaco else '')] = abs(v / K - o['chance']) <= 1.5 / K ** 0.5
+    nivel(E, pid, 10); achou = 0
+    for elo in (2, 3):
+        m = dict(chave=E['gente'][pid]['classe']['chave'], campo='classe', falhou={}, c='fio', luta=True, elo=elo, quem=None, rival=None); f = classe.ficha_de(E, m['chave']); x = caminho.acha_rival(E, pid, f, m, elo)
+        if not x: continue
+        k, ps, ch = x; lo, hi = X.ELO_FAIXA[elo]; q = max(80, n); real = duelo.ensaia(duelo._descansado(E, pid, True), duelo._descansado(E, k, True), q, 4321 + elo, ps); achou += 1; medidos.append((f'duelo, elo {elo}, partido {ps}', round(ch, 2), round(real, 2)))
+        R[f'duelo do elo {elo}: a chance dita fica na faixa'] = lo - X.ELO_FOLGA / 2 <= ch <= hi + X.ELO_FOLGA / 2; R[f'duelo do elo {elo}: a chance dita é a do dado'] = abs(real - ch) <= 0.05 + 1.1 / q ** 0.5
+    R['houve rival de luta nos dois elos'] = achou == 2
+    return [_fim('DU13 A CHANCE DITA É A DO DADO', R, '; '.join(f'{a}: dita {_p(b)}, saiu {_p(c)}' for a, b, c in medidos) + (f'; fora: {fora[:3]}' if fora else ''))]
+
+
+def du14(n):
+    """o que se lê: as frases dos três módulos, os comandos que elas dizem, as linhas da mesa e o que é só do Mestre"""
+    import ast, re
+    R = {}; risco = []; cmd = []
+    for a in ('duelo.py', 'desafeto.py', 'caminho.py', 'tabelas_duelo.py'):
+        t = open(os.path.join(AQUI, a), encoding='utf-8').read(); arv = ast.parse(t); docs = {id(x.value) for x in ast.walk(arv) if isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant)}
+        risco += [(a, x.value[:60]) for x in ast.walk(arv) if isinstance(x, ast.Constant) and isinstance(x.value, str) and id(x) not in docs and ('—' in x.value or '–' in x.value)]
+        for m in re.finditer(r'`([a-z_]+\.py)((?: [^`{}\s]+)*)', t):
+            f = os.path.join(AQUI, m[1]); v = (m[2].split() or [''])[0]
+            if not os.path.exists(f) or (v.isalpha() and v.islower() and v not in open(f, encoding='utf-8').read()): cmd.append(m[0])
+    R['nenhum travessão nas frases'] = not risco; R['todo comando dito existe'] = not cmd
+    E, pid = mundo(); _para(E, pid); nivel(E, pid, 8); k = _adversario(E, pid); d0 = E['relogio']['dia']
+    R['sem nada em curso, a mesa se cala'] = not duelo.mesa(E) and not desafeto.mesa(E) and not caminho.voce(E)
+    for i in range(3):
+        cena(E, pid, salteadores(2, 8, random.Random(i)), f'c{i}', forca=['fugiu', 'morto']); E['relogio']['dia'] += X.ENTRE + 1
+    E['relogio']['dia'] = d0; mestre(E, duelo._marca(pid, dict(com=k, de='ele', lugar=E['gente'][pid]['lugar'], ate=d0 + 5, aposta=dict(t='nada')))); _salta(E, pid); ds = desafeto.todos(E); linhas = [duelo.mesa(E), desafeto.mesa(E), caminho.voce(E)]
+    R['três inimigos, um duelo e a missão: uma linha de cada'] = len(ds) == 3 and all(len(x) == 1 and '\n' not in x[0] for x in linhas); R['a linha do duelo e a da missão dizem o comando'] = all('`' in x[0] for x in (linhas[0], linhas[2])); tam = [len(x[0]) for x in linhas]; R[f'cabem no telefone ({tam})'] = max(tam) <= 460
+    oculto = [str(desafeto._m(E['gente'][d])['volta']) for d in ds]; aberto = ' '.join(x[0] for x in linhas) + ' '.join(caminho.ver(E, pid)); R['o dia da volta é só do Mestre'] = not any(f'Dia {v}' in linhas[1][0] for v in oculto) and all(f'Dia {v}' in ' '.join(desafeto.so_mestre(E)) for v in oculto)
+    W = copy.deepcopy(E); mestre(W, caminho._poe(pid, dict(caminho._m(W, pid), fase='espera', elo=2, abre=d0 + 17))); R['o dia do elo é só do Mestre'] = f'Dia {d0 + 17}' not in ' '.join(caminho.ver(W, pid) + caminho.voce(W)) and f'Dia {d0 + 17}' in ' '.join(caminho.so_mestre(W)); R['nada saiu com None nem com chave crua'] = 'None' not in aberto and 'desafeto_' not in aberto and 'eu_' not in aberto
+    import turno; t = quieto(turno.mesa, E); cima, baixo = t.split('## SÓ O MESTRE'); R['a MESA inteira traz as três linhas, e guarda o oculto na folha do Mestre'] = all(x[0] in cima for x in linhas) and not any(y in cima for y in desafeto.so_mestre(E)) and all(y in baixo for y in desafeto.so_mestre(E))
+    return [_fim('DU14 OS TEXTOS E A MESA', R, (f'{risco[:3]} ' if risco else '') + (f'{cmd[:4]}' if cmd else ''))]
+
+
+def du15(n):
+    """o save de antes: sem o marco tudo se cala; a porta põe o marco uma vez só; o mundo do gerador já nasce com ele"""
+    import etapa310
+    R = {}; E, pid = mundo(); R['o mundo do gerador já nasce com ela'] = duelo.vale(E) and 'duelo' in etapa310.FRENTES; mestre(E, ['mundo', 'oculto', duelo.MARCO, 'poe', None]); P0 = mercado.prata_do_mundo(E); foto = lambda W: json.dumps({k: W[k] for k in ('gente', 'lugares', 'itens', 'mundo')}, sort_keys=True, ensure_ascii=False, default=str)
+    a = foto(E)
+    for f in (duelo.virada, desafeto.virada, caminho.virada): quieto(f, E)
+    R['sem o marco, o dia vira igual'] = foto(E) == a; R['sem o marco, a mesa e o Mestre se calam'] = not (duelo.mesa(E) + desafeto.mesa(E) + caminho.voce(E) + duelo.so_mestre(E) + desafeto.so_mestre(E) + caminho.so_mestre(E))
+    W = copy.deepcopy(E); S, L = _solta_luta(W, pid, [veste(b) for b in salteadores(2, 6, random.Random(1))], ['fugiu', 'morto']); R['sem o marco, quem escapa só escapa'] = not desafeto.todos(W, True) and not L
+    evs = []; ap = lambda t, ef, tx, l=None: evs.append(estado.aplica(E, t, ef, onde=l, texto=tx)); c = etapa310.das_frentes(E, ap); R['a porta põe só o marco'] = c == {'duelo': 1} and duelo.vale(E) and not estado.valida(E) and mercado.prata_do_mundo(E) == P0; R['na segunda vez, nada'] = etapa310.das_frentes(E, ap) == {} and 'não roda duas vezes' in (recusa(duelo.efeitos_entrada, E) or '')
+    dias(E, pid, 2); m = duelo._m(E, pid); R['a primeira semana é de sossego, e a missão começa a andar'] = E['relogio']['dia'] + 5 <= m.get('prox', 0) and (caminho._m(E, pid) or {}).get('fase') == 'espera'
+    with pasta() as d:
+        W = copy.deepcopy(E); mestre(W, ['mundo', 'oculto', duelo.MARCO, 'poe', None]); quieto(estado.grava, W); c1, t1 = _cli(d, 'duelo.py', 'entrada'); c2, t2 = _cli(d, 'duelo.py', 'entrada'); R['pela linha de comando também'] = c1 == 0 and 'entraram' in t1 and c2 != 0 and 'não roda duas vezes' in t2
+    return [_fim('DU15 A ENTRADA NO SAVE', R)]
+
+
+PROVAS = {f'DU{i}': f for i, f in enumerate((du1, du2, du3, du4, du5, du6, du7, du8, du9, du10, du11, du12, du13, du14, du15), 1)}
+
+
+def provas(n=300, so=()):
+    out = []
+    with pasta():
+        for nome, f in PROVAS.items():
+            if so and nome not in so: continue
+            try: out += f(n)
+            except SystemExit as e: out.append((nome, f'QUEBROU: {e}', False))
+            except Exception as e: import traceback; out.append((nome, f'QUEBROU: {type(e).__name__}: {e} · {traceback.format_exc().splitlines()[-3].strip()[:200]}', False))
+    return out
+
+
+if __name__ == '__main__':
+    n_ = next((int(a) for a in sys.argv[1:] if a.isdigit()), 300); so_ = next((a[3:].upper().split(',') for a in sys.argv[1:] if a.startswith('so=')), ()); mau = [a for a in sys.argv[1:] if not a.isdigit() and not a.startswith('so=')]
+    if mau or [x for x in so_ if x not in PROVAS]: print(__doc__); sys.exit(2)
+    res = provas(n_, so_)
+    for nm, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nm}: {deu}")
+    print(f"\n{sum(p for _, _, p in res)} de {len(res)} provas passam."); sys.exit(0 if all(p for _, _, p in res) else 1)

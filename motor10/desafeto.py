@@ -9,8 +9,9 @@ POR QUE EXISTE: o salteador que fugia sumia no nada, e a luta não deixava ningu
     a CICATRIZ   a pior ferida que se abriu nele: metade da pena dela, para sempre (no acerto, na Defesa, no fôlego ou na iniciativa)
     o MEDO       do que mais lhe tirou PV (uma arma, o fogo, o feitiço): −4 na coragem quando alguém do seu lado traz aquilo
     a LIÇÃO      +2 na Defesa contra a arma (ou o feitiço) com que você o feriu: mudar de arma vale
-  COMO VOLTA: de 7 a 28 dias depois, 2 níveis acima (e nunca abaixo de três quartos do seu), com até 3 homens tirados do bando da estrada (junta gente do lugar, se o bando é pouco) ou os goblins de onde veio. Espera na estrada, e você
-  o encontra na primeira viagem: não quer prata, quer você (`viagem.py atacar`, ou `viagem.py fugir`). A sua chance vai dita antes. Volta até três vezes. Enquanto não volta, o rancor já age (gente.py).
+  COMO VOLTA: de 7 a 28 dias depois, 2 níveis acima (e nunca abaixo de três quartos do seu). Vem do jeito que acha que basta: sozinho; com até 3 homens tirados do bando da estrada (junta gente do lugar, se o bando é pouco) ou dos goblins de
+  onde veio; ou mais bem armado (até o Raro, e nunca melhor do que o que você usa). Espera na estrada, e você o encontra na primeira viagem: não quer prata, quer você (`viagem.py atacar`, ou `viagem.py fugir`). A sua chance vai dita antes. Volta
+  até três vezes. Enquanto não volta, o rancor já age (gente.py).
   SE ELE CAI NA SUA MÃO (caído ou rendido, e o campo é seu), a caixa pergunta: solto (e ele volta), entrego à guarda (a forca, e a fama; 1 em 5 ele foge antes), ou acabo com ele ali (e a fama paga).
   Solto pela segunda vez, 1 em 4 jura a vida a você: vira companheiro, com querer e ganância como qualquer outro. Morto, fica morto.
 
