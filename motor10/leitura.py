@@ -386,7 +386,7 @@ def _vao(S, f):
 def _impede(S, f):
     """por que ele não tem como correr agora, ou None"""
     L = _lt()
-    if S['surpresa'] == f['lado'] and (S['r'] == 0 or S['r'] == 1 and S['fila']): return f"{f['nome']} foi pego de surpresa: na primeira rodada não age, nem para correr"
+    if S['surpresa'] == f['lado'] and (S['r'] == 0 or S['r'] == 1 and S['fila']): return f"a surpresa pegou {f['nome']}: na primeira rodada não age, nem para correr"
     if S['fila'] and (S.get('foge_r') or {}).get(f['nome']) == S['r']: return f"{f['nome']} já tentou correr nesta rodada: só na próxima"
     q = L._agarrado(S, f)
     if q: return f"{q['nome']} não solta {f['nome']}: não há como correr"

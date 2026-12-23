@@ -23,7 +23,7 @@ ATOS = {
     'vem': ('vem vindo', 'vêm vindo'), 'vem_se': ('vem, e bate se alcançar', 'vêm, e batem se alcançarem'), 'recua': ('recua', 'recuam'), 'folego': ('toma fôlego', 'tomam fôlego'), 'levanta': ('só se levanta', 'só se levantam'), 'pega': ('apanha a arma', 'apanham a arma'),
     'recarrega': ('recarrega', 'recarregam'), 'espera': ('espera', 'esperam'), 'sopro': ('SOPRA', 'SOPRAM'), 'lanca': ('lança {q} em {a}', 'lançam {q} em {a}'), 'lanca_so': ('lança {q}', 'lançam {q}'),
     'comeca': ('começa a puxar {q}', 'começam a puxar {q}'), 'solta': ('solta {q} em {a}', 'soltam {q} em {a}'), 'solta_so': ('solta {q}', 'soltam {q}'), 'faz': ('faz {q} em {a}', 'fazem {q} em {a}'), 'faz_so': ('faz {q}', 'fazem {q}'),
-    'bebe': ('bebe', 'bebem'), 'cuida': ('cuida das feridas', 'cuidam das feridas'), 'anima': ('chama os seus', 'chamam os seus'), 'perde': ('perde o turno', 'perdem o turno'), 'surpreso': ('foi pego de surpresa: não age na primeira rodada', 'foram pegos de surpresa: não agem na primeira rodada'),
+    'bebe': ('bebe', 'bebem'), 'cuida': ('cuida das feridas', 'cuidam das feridas'), 'anima': ('chama os seus', 'chamam os seus'), 'perde': ('perde o turno', 'perdem o turno'), 'surpreso': ('não esperava: não age na primeira rodada', 'não esperavam: não agem na primeira rodada'),
     'longe': ('está longe demais para se ler', 'estão longe demais para se ler'), 'escuro': ('não se deixa ler no escuro', 'não se deixam ler no escuro'), 'guarda': ('tem Mana e guarda um feitiço que você ainda não viu', 'têm Mana e guardam feitiço que você ainda não viu'),
 }
 
