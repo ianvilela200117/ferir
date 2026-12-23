@@ -52,7 +52,12 @@ def alvo(S, f, k, al):
 
 
 def abertos(S, f): return [e for e in L.inimigos(S, f) if serve(S, f, 'hora_certa', e)]
-def como(S, f, k, e): return ' e '.join(N.ESTADOS[x] for x in H.ARTES[k]['so_em'] if esta(S, f, e, x))      # "no chão e sem fôlego"
+def como(S, f, k, e):
+    """por que a técnica serve neste inimigo agora: "está no chão e sem fôlego", "errou na sua guarda" ('' se não serve)"""
+    out = []
+    for x in H.ARTES[k]['so_em']:
+        if esta(S, f, e, x): d = N.ESTADOS[x]; out.append(d[4:] if d.startswith('que ') else d if out else f'está {d}')
+    return ', '.join(out[:-1]) + (' e ' if out[1:] else '') + ''.join(out[-1:])
 
 
 def sem_arma(S, f, k):
@@ -96,8 +101,8 @@ def na_ordem(S, f, a, al, o):
     if a.get('cada'): o['preco'] = f"{a['preco']}{SO_UMA}"; o['faz'] = o['faz'].replace(f', sem gastar ação{SO_UMA}', '')      # (o preço já o diz)
     elif a['resta'] is None: o['preco'] = a['preco']
     if a['pode'] and H.ARTES[a['k']].get('so_em') and al and (q := como(S, f, a['k'], al)):
-        diz = o['faz'].split(' em quem ')[0].removesuffix(' só').rstrip(',:;')      # (dito o estado do alvo, o "só em quem..." da frase não diz mais nada)
-        o['faz'] = f"{al['nome']}{',' if 'que ' in q else ' está'} {q}: {diz}"
+        diz, _, resto = o['faz'].partition(' em quem '); resto = resto[resto.index(' ('):] if ' (' in resto else ''      # (dito por que o alvo serve, o "só em quem..." da frase não diz mais nada; a nota de quem está longe fica)
+        o['faz'] = f"{diz.removesuffix(' só').rstrip(',:;')}: {al['nome']} {q}{resto}"      # o que ela dá primeiro: a tela apertada corta o fim
 
 
 def cobra(S, f, k):
