@@ -1378,7 +1378,7 @@ def _costura_fora(E, pid, k, n, alvo=None, **x):
     if i is None or not n['grave_vira_leve']: sys.exit(f"{b['nome']} não tem ferida grave a costurar. Nada mudou.")
     pt = b['feridas'][i]['parte']
     pq = _blocos(E, pid, 1, unica.gasta(E, pid, k, alvo=alvo) + [['ferida', alvo, 'sara', i], ['ferida', alvo, 'abre', pt, False], ['pessoa', pid, 'treino.cura', 'soma', 1]] + (_lembra(E, alvo, pid, 'me costurou em pé', 1) if alvo != pid else []), f"{_nm(E, pid)} costura {b['nome']} em pé", 'cura', com=[alvo] if alvo != pid else ())
-    return f"A ferida grave ({pt}) de {b['nome']}, costurada, vira leve: pesa menos, e ainda pede o repouso dela. Um bloco, e {estado.tantos(n['materia_custa']['remédio'], 'remédio')}" + _parou(pq)
+    return f"A ferida grave ({pt}) de {b['nome']}, costurada, vira leve: pesa menos, e ainda pede o repouso dela. Um bloco, e {__import__('estado').tantos(n['materia_custa']['remédio'], 'remédio')}" + _parou(pq)
 
 
 # ==================== AS RARAS PARA CIMA: A CURA ====================
@@ -1870,7 +1870,7 @@ def _prova(E, pid, k, n, coisa=None, n_=None, **x):
     if tem < q + da: sys.exit(f"{q} para vender e {da} para dar: {_nm(E, pid)} tem {_virg(tem)}. Nada mudou.")
     ja = (_hoje_de(E, _p(E, pid), 'comprado').get('bens') or {}).get(f"{_p(E, pid).get('lugar')}|{coisa}", 0)
     if tem - ja < q: sys.exit(f"a prova não vale para a dose comprada hoje nesta loja (a roda viu de onde saiu): das {_virg(tem)} que {_nm(E, pid)} traz, {_virg(min(ja, tem))} saíram hoje desta prateleira, e sobram {_virg(max(0, tem - ja))} para vender com a prova. Nada mudou.")
-    return _vende(E, pid, coisa, q, preco=n['preco'], sem_fartura=n.get('sem_fartura'), vendeu=_cobra(E, pid, k, n, materia={'dose': coisa})) + f"\nO gole de prova: {estado.tantos(da, 'dose')} dada{'s' if da > 1 else ''} ao mais desconfiado da roda."
+    return _vende(E, pid, coisa, q, preco=n['preco'], sem_fartura=n.get('sem_fartura'), vendeu=_cobra(E, pid, k, n, materia={'dose': coisa})) + f"\nO gole de prova: {__import__('estado').tantos(da, 'dose')} dada{'s' if da > 1 else ''} ao mais desconfiado da roda."
 
 
 @unica.faz('ler_o_bolso')

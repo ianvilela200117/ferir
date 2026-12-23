@@ -1334,6 +1334,10 @@ def _falta(S, f, n):
     return None
 
 
+def _fundo(S, f, k):      # (a equipe, veio) a FUNDA que se paga sem passar pelo _gasta também deixa exposto
+    if (f['unicas'].get(_ch(f, k)) or {}).get('v') == 'fundo': import veio; veio.deve(S, f)
+
+
 def _gasta(S, f, k, n, sem=()):
     """paga tudo: o uso, o fôlego, a Mana, a reação, o PV (unica.luta_gasta), a matéria, a prata, o fio da própria arma"""
     unica.luta_gasta(S, f, _ch(f, k) or k, n, sem=sem)
@@ -2092,6 +2096,7 @@ def _para_medo(S, f, k, n, quando, quem=None, cd=0, **x):
     if quando == 'coragem': return n['coragem']
     if quando != 'falhou_a_coragem' or quem is not f or f['fol'] < n['folego_custa']: return None
     f['fol'] -= n['folego_custa']; f['abalado'] = n['medo_ate'] == 'abalado'; f['acuado'] = False; L.diz(S, f"    {_nm(k).upper()}: o medo para na porta de {f['nome']} (abalado, e não mais que isso)")
+    _fundo(S, f, k)      # (a equipe, veio)
     if n.get('medo') and n.get('usos') and not _pode(S, f, k, n):
         unica.luta_gasta(S, f, _ch(f, k), n, sem=('folego_custa',)); es = sorted(L.inimigos(S, f), key=lambda e: L.dist(e, f))[:n['alvos']]; [_medo(S, f, e, k, n['medo']) for e in es]
     return True
@@ -2158,6 +2163,9 @@ def _torneio(S, f, k, n, quando, e=None, M=None, **x):
     if quando == 'golpe' and n.get('critico_em') and f.get('uni_topo') == e['nome']: M['crit'] = min(M['crit'] or 20, n['critico_em'])
     if quando != 'rodada_vira': return None
     e = next((x for x in L.inimigos(S, f) if x['nome'] == f.get('uni_homem')), None); so = [x for x in L.inimigos(S, f) if _colado(x, f)]
+    if e and so == [e] and n.get('folego_custa') and not f.get('uni_rodadas'):      # (a equipe, veio) esta não tem preço, e a FUNDA tem: paga-se cada vez que a conta começa
+        if _pode(S, f, k, n): return None
+        _gasta(S, f, k, n)
     if e and so == [e]: f['uni_rodadas'] = min(f.get('uni_rodadas', 0) + n['acerto_por_conta'], n['acerto_teto']); _poe(S, f, k, f, 1, dict(acerto=f['uni_rodadas'], defesa=f['uni_rodadas'] // n['acerto_por_conta'] * n['defesa_por_conta'], riposta_livre=1 - n['reacao']), contra=e['nome']); L.diz(S, f"  {_nm(k)}: {f['nome']} já sabe como {e['nome']} luta (+{f['uni_rodadas']} no acerto e +{f['uni_rodadas'] // n['acerto_por_conta'] * n['defesa_por_conta']} na Defesa contra ele, {n['conta']})") if f['uni_rodadas'] < n['acerto_teto'] or f.get('uni_topo') != e['nome'] else None; f['uni_topo'] = e['nome'] if f['uni_rodadas'] >= n['acerto_teto'] else None
     else: f['uni_rodadas'] = 0; f['uni_homem'] = so[0]['nome'] if len(so) == 1 else None
     return None
@@ -2212,6 +2220,7 @@ def _quantos(S, f, k, n, quando, quem=None, **x):
     q = min(n['guarda'], sum(1 for g in S['L'] if g['lado'] == f['lado'] and g is not f and g['estado'] in ('caido', 'morto'))); so = not any(g is not f for g in L.de_pe(S, f['lado'])); q = min(n['guarda'] + 1, q + (n['sozinho_vale'] if so else 0))
     _poe(S, f, k, f, None, dict(acerto=q * n['acerto_por_conta'], dano=round(q * n['dano_por_conta'], 4))); L.diz(S, f"    {_nm(k).upper()}: {f['nome']} conta ({n['conta']}): +{q * n['acerto_por_conta']} no acerto, +{round(100 * q * n['dano_por_conta'])}% de dano")
     if not f.get('uni_contou'): f['uni_contou'] = True; f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']
+    _fundo(S, f, k)      # (a equipe, veio)
     if so and n['acoes_mais'] and not f.get('uni_so'): f['uni_so'] = True; f['uni_menos'] = f.get('uni_menos', 0) - n['acoes_mais']
     return None
 

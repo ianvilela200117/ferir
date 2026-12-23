@@ -75,8 +75,9 @@ def _perde(a, b):
 
 
 def _troca_efeito(n, m):
-    """o preço e a janela de n com o efeito de m (o do degrau vizinho): na ordem de n, e o que só m tem no fim"""
+    """o preço e a janela de n com o efeito de m (o do degrau vizinho): na ordem de n, e o que só m tem no fim. O que em n não se contava, e em m se conta por vezes, traz a conta de m"""
     e = _efeito(m); out = {}
+    if m.get('usos') and not n.get('usos'): e = dict(e, **{k: m[k] for k in ('usos', 'por') if k in m})
     for k, v in n.items():
         if _do_preco(n, k): out[k] = v
         elif k in e: out[k] = e[k]
@@ -171,12 +172,12 @@ def serve(o, g, v, lado):
 
 def _serve(o, g, v, lado):
     n = _base(o, g, lado); k = _sem(o['chave'])
-    if not n or (k, v) in V.SEM_VEIO: return False
+    if not n or (k, v) in V.SEM_VEIO or lado == 'luta' and k in V.SEM_PAGAR: return False
     if v == 'fundo': return _cresce(n, _mais_fundo(o, g, lado))
     if v == 'leve': m = _leve(o, g, lado); return _perde(m, n) and _meio_preco(o, n, n) != n      # sem perder nada do efeito seria só o desconto, e ninguém escolheria outra
     por = n.get('por')                                       # o LARGO pede a conta por vezes, numa janela que volta sozinha
     if not (n.get('usos') or 0) or n.get('a_cada_dias') or n.get('descanso_dias'): return False
-    return por in (None, 'luta', 'dia') if lado == 'luta' else k not in V.SO_UMA and por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
+    return k not in V.SO_UMA_NA_LUTA and por in (None, 'luta', 'dia') if lado == 'luta' else k not in V.SO_UMA and por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
 
 
 # ================================================================ NA LUTA ================================================================
@@ -295,7 +296,7 @@ def palavras(n, s):
     for k, v in n.items():
         if k == 'opcoes' and isinstance(v, dict): out.append('; '.join(f"{'um nome' if q.isupper() else q}: {palavras(e, s)}" for q, e in v.items())); continue
         if k == 'quem_bate' and isinstance(v, dict): out.append(f'em quem o golpeia de perto: {palavras(v, s)}'); continue
-        if k == 'cd' and n.get('teste'): out.append(('' if (s, k) in V.AO_CONTRARIO else 'testa ') + f"{n['teste']} contra {v}"); continue
+        if k == 'cd' and n.get('teste'): out.append(('ele rola ' if (s, k) in V.AO_CONTRARIO else 'testa ') + f"{re.sub(r' ?[(](a )?dele[)]| dele$', '', n['teste'])} contra {v}"); continue
         if k == 'teste' and n.get('cd') or k == 'chance_de' and n.get('chance'): continue
         if k == 'chance' and v and n.get('chance_de'): out.append(f"{unica._pc(v)}% de chance: {n['chance_de']}"); continue
         f = V.FRASE_NELA.get((s, k), V.FRASE.get(k)) if not (k == 'reduz' and v == 1) else 'o golpe não chega'

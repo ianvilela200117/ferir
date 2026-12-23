@@ -64,7 +64,7 @@ MENOS_E_MELHOR = {'divide', 'escuro_pena', 'pena_da_ferida', 'paga_depois', 'fog
 # PASSOS: o número contra o qual se rola, e o dado virado: não se multiplica, anda. (chave: quanto no FUNDO; o LEVE anda o mesmo para trás)
 PASSOS = {'cd': 2, 'medo': 2, 'rende_cd': 2, 'critico_em': -1, 'vale_ate': 2, 'entra_valendo_ate': 2, 'guarda_de': -1, 'grave_dias': -1, 'juro': -0.05, 'doses_que_entram': -1, 'ate_do_valor': 0.05}
 # AO CONTRÁRIO: nestas, o mesmo número aponta para o outro lado: o teste é DELE (menos é mais fácil), a chance é a do azar, os dias são a espera, a parte do dano que ele toma do aliado é o bem que faz, e o acerto a menos é dele, contra quem não é a presa
-AO_CONTRARIO = {('promessa_de_estrada', 'cd'), ('pele_pedida', 'cd'), ('fala_no_adro', 'cd'), ('assinado_em_sangue', 'chance'), ('come_do_chao', 'chance'), ('nome_fica', 'dias'), ('ferida_repartida', 'divide'), ('minha_conta', 'divide'), ('presa_jurada', 'acerto_fora')}
+AO_CONTRARIO = {('promessa_de_estrada', 'cd'), ('pele_pedida', 'cd'), ('fala_no_adro', 'cd'), ('assinado_em_sangue', 'chance'), ('come_do_chao', 'chance'), ('nome_fica', 'dias'), ('ferida_repartida', 'divide'), ('minha_conta', 'divide'), ('presa_jurada', 'acerto_fora'), ('firmeza_mestre', 'cd')}
 FILETES = {'sangra', 'queima'}                               # [a fração do golpe, as rodadas]: muda a fração
 DADO = {'dado'}                                              # '1d6': o dado de cima (d8), o de baixo (d4)
 DADOS = (2, 3, 4, 6, 8, 10, 12)
@@ -95,9 +95,14 @@ TETO = {'dano': 1.4, 'chance': 0.9, 'reduz': 0.9, 'reduz_feitico': 0.9, 'quebra'
 
 # ---------- AS EXCEÇÕES, uma a uma (a chave é a da habilidade, sem o remate do trio) ----------
 # o LEVE não desce disto: com um a menos ela não teria em quem valer (repartir a ferida com ninguém, a correia que amarra um só)
-MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('correia_cintura', 'pessoas'): 2, ('meia_dose', 'pessoas'): 2}
+MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('correia_cintura', 'pessoas'): 2, ('meia_dose', 'pessoas'): 2,
+          ('salto_da_vara', 'casas'): 2, ('ponta_garganta', 'casas'): 2, ('raio_na_vara', 'casas'): 2}      # (e quem luta de haste fica a 2 casas: a 1 ele nunca chegaria a usá-la)
 # fora da luta, o LARGO não se oferece: diz-se na partida e vale a saída (ou a viagem) toda, ou toma a noite inteira, ou se dorme uma vez só depois da fúria; a segunda vez nunca viria
 SO_UMA = {'sono_pedra', 'lua_costas', 'golpe_veio', 'troca_no_toco', 'golpe_serra', 'promessa_de_estrada', 'golpe_ruina', 'nao_ha_toca'}
+# e na luta: a que só vale quando a luta começa, a jura que se faz uma vez
+SO_UMA_NA_LUTA = {'nome_temido', 'encomenda_rei', 'eu_jurei'}
+# na luta, estas valem sem ninguém as usar (a marca já está feita, a ruína já foi lida, o morto já ouviu): ali nada se paga, e veio nenhum mexe nelas; o veio delas é o de fora da luta
+SEM_PAGAR = {'marca_ser', 'golpe_ruina', 'mortos_falam'}
 JUNTO = {'ferro_enterrado': 'pecas'}                         # a que faz todos os usos da noite de uma vez: o uso a mais do LARGO é uma peça a mais na mesma cova
 # o LEVE destas não gasta a única unidade de matéria do preço (a folha é a do caminho, o retalho é o da própria pele). Nas outras a unidade fica: ou é a coisa de que a obra se faz, ou é o frasco que se quebra
 SOBRA = {'emplastro_mascado', 'avesso'}

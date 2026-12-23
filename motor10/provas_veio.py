@@ -109,7 +109,7 @@ def ve2(n):
                 if tira and m['cansaco'] != (cima if cima and veio._cresce(b, cima) else b).get('cansaco', 0) + V.CANSA_FUNDO: ruins.append(f'{onde}: a que tira cansaço não paga o 1 do preço')
                 if pior: ruins.append(f'{onde}: ficou pior em {pior}')
                 if not any(w in (1, None) for w in mu.values()): ruins.append(f'{onde}: nada melhorou')
-                if jan: ruins.append(f'{onde}: a janela mudou {jan}')
+                if jan and (b.get('usos') or jan != {c: (None, cima.get(c)) for c in ('usos', 'por') if c in cima}): ruins.append(f'{onde}: a janela mudou {jan}')
                 quer = {c: 2 * w for c, w in pb.items()}
                 if q == 'luta': quer = quer or {'folego_custa': V.PRECO_MINIMO}
                 elif not (b.get('cansaco') or 0) and not tira: quer['cansaco'] = V.CANSA_FUNDO
@@ -339,7 +339,7 @@ def ve6(n):
 
 # ---------- VE7 na luta ----------
 def ve7(n):
-    ruins = []; usadas = {v: set() for v in V.VEIOS}; pagas = 0; mais = 0; expostos = 0; lutas = 0; agora = [None]; nele = []
+    ruins = []; usadas = {v: set() for v in V.VEIOS}; pagas = 0; mais = 0; expostos = 0; lutas = 0; agora = [None]; nele = []; funda = 0
     gasta, poe = unica.luta_gasta, unica_luta._poe
     def olha(S, f, k, n_=None, sem=()):
         nonlocal pagas, mais
@@ -373,6 +373,16 @@ def ve7(n):
                         except Exception as e: ruins.append(f'{k} {g} {v}: {type(e).__name__} {e}'[:120]); break
     finally: unica.luta_gasta, unica_luta._poe = gasta, poe; agora[0] = None
     ruins += sorted(set(nele))
+    # a FUNDA que aparece no registro foi paga: nenhuma entra na luta de graça
+    deve = veio.deve; pagou = [0]; veio.deve = lambda S, f: (pagou.__setitem__(0, pagou[0] + 1), deve(S, f))[1]
+    try:
+        for j, k in enumerate(ks):
+            for g in (0, 2):
+                if not veio.serve(U.HABS[k], g, 'fundo', 'luta'): continue
+                luta.semente(57 * j + g); pagou[0] = 0; S, f = _com_ela(k, g, 'fundo', 'A', 1); luta.corre(S); nm = unica_luta._nm(k).lower(); fez = [x for x in S['log'] if nm in x.lower()]
+                if fez and not pagou[0] and not any('armad' in x or '(junta' in x for x in fez): ruins.append(f'{k} {g}: a FUNDA agiu sem se pagar ({fez[0].strip()[:90]})')
+                funda += bool(fez)
+    finally: veio.deve = deve
     # o exposto da FUNDA: começa quando o turno acaba, vale até o fim da rodada, e só se diz a quem ainda tem o que temer
     def expoe(pal, k, v):
         S = _duelo(k, 0, v); f = S['L'][0]; S['quieto'] = False; r0 = S['r']; f['unicas'][k]['v'] = v; veio.deve(S, f) if v == 'fundo' else None
@@ -384,14 +394,21 @@ def ve7(n):
     for x, ok in fatos.items():
         if not ok: ruins.append(x)
     return ('VE7 NA LUTA: cada única com uso de luta, em cada veio: roda sem erro, paga exatamente o que a mesa diz, não passa da conta (a LARGA usa a vez a mais, em dobro), nada fica num inimigo mais de 3 turnos, e quem vai FUNDO fica exposto quando o turno acaba, até o fim da rodada',
-            f"{lutas} lutas, {pagas} usos pagos ({', '.join(f'{V.NOME[v]} em {len(usadas[v])}' for v in V.VEIOS)}), {mais} vezes a mais" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and (n < 100 or mais > 20))
+            f"{lutas} lutas, {pagas} usos pagos ({', '.join(f'{V.NOME[v]} em {len(usadas[v])}' for v in V.VEIOS)}), {mais} vezes a mais, {funda} vezes a FUNDA no registro, e paga" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and (n < 100 or mais > 20))
 
 
-def _com_ela(k, g, v, lado='A'):
-    """a luta da cena de k, com ela no veio v (a que é de ordem de outro módulo, como a da boca, entra pela mesma ficha)"""
-    S, f = PL.monta(PL.cena(k), k, g, lado)
-    if k not in (f.get('unicas') or {}): PL._da(S, f, k, g)
-    f['unicas'][k]['v'] = v; return S, f
+def _com_ela(k, g, v, lado='A', seguro=None, c=None):
+    """a luta da cena de k, com ela no veio v desde o começo (o que a cena já traz feito, como o aliado que ele viu cair, já o acha com o veio); a que é de ordem de outro módulo entra pela mesma ficha"""
+    da = PL._da
+    def com_veio(S, f, k_, g_):
+        da(S, f, k_, g_)
+        if k_ == k and f['nome'] == 'Dono' and v: f['unicas'][k_]['v'] = v
+    PL._da = com_veio
+    try:
+        S, f = PL.monta(c or PL.cena(k), k, g, lado, seguro=seguro)
+        if k not in (f.get('unicas') or {}): com_veio(S, f, k, g)
+    finally: PL._da = da
+    return S, f
 
 
 def _duelo(k, g, v): S, f = _com_ela(k, g, v); S['L'].sort(key=lambda x: x is not f); return S
@@ -482,8 +499,7 @@ def _vit(c, k, g, v, n, seed):
     for lado in 'AB':
         luta.semente(seed + (7919 if lado == 'B' else 0))
         for _ in range(n // 2):
-            S, f = PL.monta(c, k, g, lado)
-            if k and v: f['unicas'][k]['v'] = v
+            S, f = _com_ela(k, g, v, lado, c=c) if k else PL.monta(c, k, g, lado)
             luta.corre(S); q += 1 if S['fim'] == lado else 0 if S['fim'] in ('A', 'B') else 0.5
     return 100 * q / (2 * (n // 2))
 
@@ -501,19 +517,20 @@ def fora_da_faixa(k, g, d, n, folga=TC.FOLGA):
 def _le():
     try: return json.load(open(MEDIDA, encoding='utf-8'))
     except OSError: return {}
+REFAZ = 24                                                   # as casas cuja medida ficou velha (o número mudou no catálogo) medem-se na hora, até esta conta; acima dela a prova pede o `guarda`
 def ve9(n):
-    G = _le(); cs = casas_de_luta(); ch = lambda k, g, v: f'{k}|{g}|{v}'; sem = [c for c in cs if ch(*c) not in G]; velha = [c for c in cs if ch(*c) in G and G[ch(*c)]['sig'] != assina(*c)]; fora = []; media = {}
-    for c in cs:
-        x = G.get(ch(*c))
-        if not x: continue
-        f = fora_da_faixa(c[0], c[1], x['d'], x['n']); fora += [f'{ch(*c)}: {f}'] if f else []; media.setdefault((c[2], c[1]), []).append(x['d'])
-    r = random.Random('ve9'); am = r.sample([c for c in cs if ch(*c) in G], min(4 if n < 100 else 9, len(G))); longe = []; er = 100 * (0.25 / n + 0.125 / n) ** 0.5
+    G = _le(); cs = casas_de_luta(); ch = lambda k, g, v: f'{k}|{g}|{v}'; nome = 'VE9 A FAIXA: cada única de luta com número, em cada veio que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da raridade, a Plena até o teto (a medida guardada, com a assinatura dos números, e uma amostra medida agora)'
+    vale = {c: G[ch(*c)] for c in cs if ch(*c) in G and G[ch(*c)]['sig'] == assina(*c)}; nova = [c for c in cs if c not in vale]
+    if len(nova) > REFAZ: return nome, f"{len(nova)} casas de {len(cs)} sem medida, ou com a medida velha ({', '.join(ch(*c) for c in nova[:4])}...): `python3 provas_veio.py guarda 100 fora` mede só estas", False
+    for k, g, v in nova: c = PL.cena(k); vale[(k, g, v)] = dict(n=n, d=round(_vit(c, k, g, v, n, 101) - _vit(c, None, 0, None, 2 * n, 11), 1))
+    fora = [f'{ch(*c)}: {f}' for c in cs for f in [fora_da_faixa(c[0], c[1], vale[c]['d'], vale[c]['n'])] if f]; media = {}; [media.setdefault((v, g), []).append(vale[(k, g, v)]['d']) for k, g, v in cs]
+    r = random.Random('ve9'); am = r.sample([c for c in cs if c not in nova], min(4 if n < 100 else 9, len(cs) - len(nova))); longe = []; er = 100 * (0.25 / n + 0.125 / n) ** 0.5
     for k, g, v in am:
-        c = PL.cena(k); d = _vit(c, k, g, v, n, 77) - _vit(c, None, 0, None, 2 * n, 77); x = G[ch(k, g, v)]
+        c = PL.cena(k); d = _vit(c, k, g, v, n, 77) - _vit(c, None, 0, None, 2 * n, 77); x = vale[(k, g, v)]
         if abs(d - x['d']) > 3.2 * (er ** 2 + 100 ** 2 * 0.375 / x['n']) ** 0.5: longe.append(f"{ch(k, g, v)}: {d:+.1f}, a guardada {x['d']:+.1f}")
-    return ('VE9 A FAIXA: cada única de luta com número, em cada veio que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da raridade, a Plena até o teto (a medida guardada, com a assinatura dos números, e uma amostra medida agora)',
-            f"{len(cs)} casas ({min((x['n'] for x in G.values()), default=0)} duelos cada uma, no mínimo); a média em pontos, na Recebida e na Plena: " + ', '.join(f"{V.NOME[v]} {sum(media[(v, 0)]) / len(media[(v, 0)]):+.1f} e {sum(media[(v, 2)]) / len(media[(v, 2)]):+.1f}" for v in V.VEIOS if (v, 0) in media and (v, 2) in media)
-            + f"; sem medida: {len(sem)}{' (' + ', '.join(ch(*c) for c in sem[:3]) + ')' if sem else ''}; medida velha: {len(velha)}{' (' + ', '.join(ch(*c) for c in velha[:4]) + ')' if velha else ''}; fora da faixa: {len(fora)}{': ' + '; '.join(fora[:8]) if fora else ''}; a amostra: {len(am) - len(longe)} de {len(am)}{': ' + '; '.join(longe) if longe else ''}", not (sem or velha or fora or longe))
+    return nome, (f"{len(cs)} casas ({min(x['n'] for x in vale.values())} duelos cada uma, no mínimo" + (f"; {len(nova)} medidas agora, que a guardada era de outro número" if nova else '') + '); a média em pontos, na Recebida e na Plena: '
+                  + ', '.join(f"{V.NOME[v]} {sum(media[(v, 0)]) / len(media[(v, 0)]):+.1f} e {sum(media[(v, 2)]) / len(media[(v, 2)]):+.1f}" for v in V.VEIOS)
+                  + f"; fora da faixa: {len(fora)}{': ' + '; '.join(fora[:8]) if fora else ''}; a amostra: {len(am) - len(longe)} de {len(am)}{': ' + '; '.join(longe) if longe else ''}"), not (fora or longe)
 
 
 def guarda(n, quais=''):
