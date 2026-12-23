@@ -202,6 +202,9 @@ def rg7():
     xa = caixa.nova(E, q, 'coisa de amanhã', hoje + 1, dict(a='sim', b='não'), dict(a=[], b=gente.lembra(E, q, eu, 'calou', -2)), 'b')
     rec = caixa.recusa_fecha(E); recusa_ok = any(xa in x for x in rec)
     caixa.pergunta(E, xa); ligada = not any(xa in x for x in caixa.recusa_fecha(E))
+    # (o jogador de guerra) o jogador responde "a" no caderno e ninguém cumpre: o turno fechava, a pergunta sumia, e o pedido vencia com a opção de quem calou
+    W = copy.deepcopy(E); n = next(x['n'] for x in turno.numera(W['turno']) if x.get('caixa') == xa); dito = turno.responde(W, f'{n}a'); preso = [x for x in caixa.recusa_fecha(W) if xa in x]
+    caixa.responde(W, xa, 'a'); cumpre = f'caixa.py responde {xa} a' in dito and len(preso) == 1 and 'falta cumprir' in preso[0] and not any(xa in x for x in caixa.recusa_fecha(W)); ligada = ligada and cumpre
     import regiao
     E['gente'][eu]['jogador'] = True
     venceu_antes = sum(1 for x in E['mundo']['caixa'].values() if x['fim'] == 'b')
@@ -209,7 +212,7 @@ def rg7():
     E['relogio']['dia'] += 20; caixa.virada(E); vencidos = sum(1 for x in E['mundo']['caixa'].values() if x['fim'] == 'b')
     custo = gente.opiniao(E, q, eu)[0] < 0
     return ('RG7 A CAIXA', f"o oitavo pedido forçou o mais velho (vale o padrão): {sn(forcou)}; a resposta fez a opção (e a memória): {sn(resp)}; o turno recusa fechar com o pedido vencendo sem pergunta: {sn(recusa_ok)}, "
-            f"e fecha com a pergunta ligada: {sn(ligada)}; vencido o prazo, vale o padrão ({vencidos - venceu_antes} pedidos), com custo na opinião: {sn(custo)}", forcou and resp and recusa_ok and ligada and custo and vencidos > venceu_antes)
+            f"e fecha com a pergunta ligada: {sn(ligada)}; respondida no caderno e por cumprir, a tela dá o comando e o turno não fecha: {sn(cumpre)}; vencido o prazo, vale o padrão ({vencidos - venceu_antes} pedidos), com custo na opinião: {sn(custo)}", forcou and resp and recusa_ok and ligada and custo and vencidos > venceu_antes)
 
 
 def rg8():

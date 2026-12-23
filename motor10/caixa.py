@@ -108,9 +108,25 @@ def mesa(E):
     return ['**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):'] + L if L else []
 
 
+def _por_cumprir(E):
+    """(o jogador de guerra) os pedidos que o jogador já respondeu no caderno e ninguém cumpriu: [(xid, a resposta)]. A letra marcada no caderno não faz nada sozinha, e o pedido, calado, vencia com a
+    opção de quem não respondeu. O pedido cuja pergunta se abriu de novo (a opção já não cabia) deixa de contar"""
+    cx = (E.get('mundo') or {}).get('caixa') or {}; ligadas = {q.get('caixa') for q in E['turno']['perguntas']}
+    return [(r['caixa'], r) for r in E['turno'].get('respondidas') or [] if r.get('caixa') in cx and cx[r['caixa']].get('fim') is None and r['caixa'] not in ligadas]
+
+
+def manda(E):
+    """(turno.responde e turno.livre) o que cumpre a resposta que o caderno acabou de marcar"""
+    return [f"Para cumprir o pedido: `python3 caixa.py responde {x} {r['cod']}`." if r['cod'] != 'livre' else f"O pedido {x} segue na caixa: `python3 caixa.py responde {x} LETRA`, com a letra que vale o que ele disse." for x, r in _por_cumprir(E)]
+
+
 def recusa_fecha(E):
     if not tem(E) or not estado.eu(E): return []
-    hoje = E['relogio']['dia']; ligadas = {q.get('caixa') for q in E['turno']['perguntas']}
+    return _por_vencer(E) + [f"o jogador respondeu o pedido {x} ({r['cod']}: {r['opcao']}) e falta cumprir: `caixa.py responde {x} {r['cod']}` (se a opção não cabe mais, abra a pergunta de novo: `caixa.py pergunta {x}`)" for x, r in _por_cumprir(E) if r['cod'] != 'livre']
+
+
+def _por_vencer(E):
+    hoje = E['relogio']['dia']; ligadas = {q.get('caixa') for q in E['turno']['perguntas']} | {x for x, r in _por_cumprir(E) if r['cod'] != 'livre'}
     return [f"o pedido {xid} da caixa vence {'hoje' if x['prazo'] <= hoje else 'amanhã'} e não está nas perguntas abertas: `caixa.py pergunta {xid}`" for xid, x in abertos(E) if x['prazo'] <= hoje + 1 and xid not in ligadas]
 
 
