@@ -1993,8 +1993,8 @@ _FECHOS = tuple(T.POSTURAS) + ('bigorna', 'sempre', 'osso', 'neblina', 'lama', '
 
 
 def _raso(nome):
-    """o nome como quem escreve depressa: sem acento, sem hífen e sem o artigo da frente"""
-    w = magia._sem_acento(nome).replace('-', ' ').split(); return ' '.join(w[1:] if len(w) > 1 and w[0] in _ARTIGOS else w)
+    """o nome como quem escreve depressa: sem acento, sem hífen, sem vírgula e sem o artigo da frente"""
+    w = magia._sem_acento(nome).replace('-', ' ').replace(',', ' ').split(); return ' '.join(w[1:] if len(w) > 1 and w[0] in _ARTIGOS else w)
 
 
 def _quem_e(gente, txt):
@@ -2008,9 +2008,9 @@ def _quem_e(gente, txt):
 def _solta_artigo(S, txt, f=None):
     """a ordem com os nomes que a luta guarda. O bicho sozinho se chama "o javali", e a mesa contrai o que mostra (`lancar seta no javali sempre`); quem escreve de cabeça escreve `no goblin-1`, `na Ana Rosa`,
     `numa corça`, `em mim`, `na casa 3`, `na defensiva`: aqui tudo volta ao que as ordens leem (`em NOME`, ou só o NOME em `atacar`, `guardar`, `atar` e `puxar`). A que já estava certa sai igual"""
-    pal = txt.split()
+    pal = [w.rstrip(',') for w in txt.split() if w.strip(',')]      # (`atacar goblin 1, firme`)
     if not pal: return txt
-    pal[-1] = pal[-1].rstrip('.;,!') or pal[-1]; pal = [w.lower() if w.lower() in _FECHOS else w for w in pal]; v = magia._sem_acento(pal[0]); out = [v]; i = 1; ja = False; direta = v in _DIRETAS
+    pal[-1] = pal[-1].rstrip('.;!') or pal[-1]; pal = [w.lower() if w.lower() in _FECHOS else w for w in pal]; v = magia._sem_acento(pal[0]); out = [v]; i = 1; ja = False; direta = v in _DIRETAS
     if v == 'lancar':                                        # o feitiço com o nome em pedaços (`lancar cura em roda`, `lancar lança de fogo em Rui`): o nome inteiro antes do alvo
         for k in range(len(pal), 2, -1):
             q = next((x for x in T.FEITICOS if magia._sem_acento(x) == magia._sem_acento('-'.join(pal[1:k]))), None)
@@ -2133,11 +2133,11 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: sys.exit('"animar" não leva nome (o escudo conta para os seus a 2 casas)')
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, atirar, render, fugir; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, fazer TÉCNICA, lancar, beber, usar, atirar, render, fugir; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])
-        if not g: sys.exit(f'guardar quem? Do seu lado, de pé: {", ".join(x["nome"] for x in meus if x is not f)}')
+        if not g: sys.exit('guardar quem? ' + (f'Do seu lado, de pé: {", ".join(x["nome"] for x in meus if x is not f)}' if len(meus) > 1 else 'Do seu lado não há mais ninguém de pé'))
         f['guarda'] = g['nome']
     elif resto:
         if acao != 'atacar': sys.exit(f'"{acao}" não leva nome (veio "{resto}")')
@@ -2182,7 +2182,8 @@ def leva(S, txts):
         ordem(S, t)
         if not f: continue
         nm = f['nome']; ficou = _fila(S, f); nova = [o for o in ficou if not esta(o, era)]
-        if decl and f.get('decl') and f['decl'] is not decl and f['decl']['k'] != decl['k'] and not decl.get('sempre'): diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
+        trocou = decl and f.get('decl') and f['decl'] is not decl and f['decl']['k'] != decl['k'] and not decl.get('sempre')
+        if trocou: diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
         if not nova or nova[0].get('acao') == 'render': continue
         o = nova[0]; pal = t.partition(':')[2].split(); guardas += [(o, ' '.join(pal))] if pal[0] == 'guardar' else []      # (`guardar Ana` se guarda como um `atacar` sem alvo: o registro diz a que ele escreveu)
         if pal[0] == 'fazer' and o.get('acao') == 'atacar': decls.append(o)
@@ -2198,6 +2199,7 @@ def leva(S, txts):
             if x.get('postura'): fica[0].setdefault('postura', x['postura'])      # (a postura dita no mesmo comando vale com a técnica escrita depois: `atacar Rui bigorna` e `fazer corte em Rui`)
             if x['acao'] == fica[0]['acao'] == 'atacar' and disse(x) == disse(fica[0]) and not (x.get('alvo') and fica[0].get('alvo')): fica[0]['alvo'] = fica[0].get('alvo') or x.get('alvo'); continue      # (`fazer tranco em Rui` e `atacar`, sem dizer quem: é o mesmo golpe, em Rui)
             if esta(x, decls) and f.get('decl'):              # (a equipe, acertos) a técnica declarada não se perde com o golpe dela: espera o próximo
+                if trocou and esta(fica[0], decls): continue      # (já disse que a de antes ficou sem efeito)
                 de, a_ = habilidade.nome(f['decl']['k']), f" em {f['decl']['alvo']}" if f['decl'].get('alvo') else ''
                 diz(S, f"  {nm}: {de} é uma de cada vez, e vale a última dita{',' if a_ else ''}{a_}" if esta(fica[0], decls) else f"  {nm}: {de} fica para o próximo golpe{a_}: agora vale `{disse(fica[0]) or _escrita(fica[0])}`, a última escrita"); continue
             if disse(x) != disse(fica[0]) or not any(nua(x) == nua(y) for y in fica): diz(S, f"  {nm}: a ordem `{disse(x) or _escrita(x)}` ficou sem efeito: das ordens que ficam vale uma, a última escrita")

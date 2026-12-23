@@ -2616,7 +2616,7 @@ def valida(E):
         s = (p.get('marca') or {}).get('caca')
         if p['estado'] == 'morto':
             if p['moedas'] or p.get('carga'): P.append(f'{n} morreu e ainda tem prata ou carga (quem morre não fica com nada)')
-            if s is not None: P.append(f'{n} morreu com a saída aberta: `caca.py volta quem={pid}` faz as contas e fecha (ou `caca.py larga quem={pid}`)')
+            if s is not None: P.append(f'{n} morreu com a saída aberta: `caca.py volta quem={pid}` faz as contas e fecha (ou `caca.py larga "por quê" quem={pid}`)')
         if s is not None:
             if not isinstance(s, dict) or s.get('ermo') not in E['lugares']: P.append(f'{n} tem a saída (marca.caca) torta: não diz um ermo que existe'); return
             if s.get('de') is not None:
