@@ -12,7 +12,7 @@ VE8 FORA DA LUTA: as ordens da oficina, do ermo e da gente saem com cada veio, p
 VE9 A FAIXA: cada única de luta com número, em cada veio, dentro da escada da raridade dela (dados/medida_veio.json, com a assinatura dos números), e uma amostra medida agora.
 VE10 O SAVE QUE JÁ NASCEU: sem a marca, a MESA é a mesma letra por letra; ninguém do mundo tem veio.
 VE11 DO MUNDO À LUTA E DE VOLTA: quem nasceu com veio entra na luta com ele pelo comando do jogo (ato.py luta), a ordem sai, e o preço do veio fica no corpo e na carga depois do fecho.
-VE12 A BOLSA E A ESCADA: com os números do veio, o que troca uma coisa por outra não faz prata, e a obra não passa da chance de quem está um degrau acima.
+VE12 A BOLSA E A ESCADA: com os números do veio, o que troca uma coisa por outra não faz prata, a obra não passa da chance de quem está um degrau acima, e o mato e o balcão não passam do teto da casa.
 Uso: python3 provas_veio.py [N] [ve1 ve7 ...]      (N: os duelos de cada casa da amostra da VE9, e o tamanho das outras; sem ele, 100)
      python3 provas_veio.py guarda N [quais]         (mede e guarda em dados/medida_veio.json; N duelos por casa. quais: as chaves, com vírgula; "fora": só as que estão fora da faixa)
 """
@@ -51,7 +51,7 @@ def ve1(n):
         if c not in preco: R[f'o número "{c}" (de {k}) tem um lugar, e um só, no que é efeito ({", ".join(onde) or "nenhum"})'] = len(onde) == 1
     chaves = {veio._sem(k) for k in USAVEIS}
     ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.DO_MATO) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
-    ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.SEM_QUARTO) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER]
+    ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.SEM_QUARTO) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER] + [k for k, _ in V.SEM_TRAZER]
     for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
     R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.NASCE and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(V.PORQUE[veio._porque(U.HABS[k], g, v, q)] for k, o, g, q in _casas() for v in V.VEIOS if not veio.serve(o, g, v, q))
     return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
@@ -624,7 +624,7 @@ def ve11(n):
 def ve12(n):
     """a conta exata (sem dado) das duas leis da casa que o FUNDO podia furar: a poção e a peça trocadas por outra coisa nunca valem mais do que valiam (as metas da CU9), e a obra com a única não passa
     da chance de quem está um degrau acima (a escada, 33.14, a meta da CU8). O degrau guardado na obra leva o veio dentro (veio.guarda), e é por ele que o número sai aqui"""
-    import math, mercado, oficio, tabelas_mercado as C, tabelas_oficio as TO, unica_oficio as O, provas_oficio as PO, provas_unicas_oficio as PU, provas_mercado as PMe
+    import math, mercado, oficio, tabelas_mercado as C, tabelas_oficio as TO, unica_oficio as O, provas_oficio as PO, provas_unicas_oficio as PU, provas_mercado as PMe, provas_unicas as PUn
     ruins = []; trocas = contas = 0; topo = (0, ''); nm = lambda k, v, g: f"{U.HABS[k]['nome']} {V.NOME[v]} na {TC.DEGRAUS[g]}"; com = lambda g, v: g + V.GUARDA * V.COD[v]
     for v in V.VEIOS:
         for g in (0, 1, 2):
@@ -673,8 +673,20 @@ def ve12(n):
                 no[0] = 'fundo'; a = [PU.estacao(k, 2, True, s) for s in (0, 1)]; no[0] = None; b = [PU.estacao(k, 2, False, s) for s in (0, 1)]; da, ag = (sum(x[i] for x in a) / 2 - sum(x[i] for x in b) / 2 for i in (0, 1)); mato.append((round(da, 1), U.HABS[k]['nome']))
                 if da > PU.CAMPO_MAX or ag > PMe.MINA_DEPOIS: ruins.append(f"{nm(k, 'fundo', 2)}: {da:+.1f} de matéria e {ag:+.1f} de prata por dia")
         finally: PU.mundo = velho
-    return ('VE12 A BOLSA E A ESCADA: com os números de cada veio, a dose e a peça trocadas por outra coisa nunca valem mais do que valiam; a obra não passa da chance de quem está um degrau acima, o teto dela não sobe, e o que as únicas somam não passa do limite; e o FUNDO no mato não passa do teto da casa',
-            f"{trocas} trocas e {contas} obras, na conta exata; a que mais rende: {topo[1]}; {len(mato)} estações no mato, a melhor {'%+.1f' % max(mato)[0]} de matéria por dia ({max(mato)[1]}; o teto: {PU.CAMPO_MAX})" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and trocas > 0 and contas > 0)
+        # a prata: o ferreiro da Venda Quente, uma espada Rara nova por dia, 28 dias, na Firmada com o FUNDO, contra a paga de um oficial (a CU11; na Plena o FUNDO dela é a de todo mundo, que a CU11 já mede)
+        quente = ''
+        if n >= 100:
+            cena = PUn._Cena; teto = M.SALARIO['oficial'] * M.JORNADA * 28
+            class Funda(cena):
+                def __init__(c, k, g, *a, **q):
+                    cena.__init__(c, k, 1 if k == 'vendido_quente' else g, *a, **q)
+                    if k == 'vendido_quente': _poe(c.p, 'fundo')
+            PUn._Cena = Funda
+            try: a, b, q, e = PUn._laco_da_quente(2, 28); quente = f'; a Venda Quente FUNDA na Firmada, {a - b:+d} de prata em 28 dias ({q} vendas; o teto: {teto})'
+            finally: PUn._Cena = cena
+            if a - b > teto or not q: ruins.append(f'a Venda Quente FUNDA na Firmada: {a - b:+d} em {q} vendas')
+    return ('VE12 A BOLSA E A ESCADA: com os números de cada veio, a dose e a peça trocadas por outra coisa nunca valem mais do que valiam; a obra não passa da chance de quem está um degrau acima, o teto dela não sobe, e o que as únicas somam não passa do limite; e o FUNDO, no mato e no balcão, não passa do teto da casa',
+            f"{trocas} trocas e {contas} obras, na conta exata; a que mais rende: {topo[1]}; {len(mato)} estações no mato, a melhor {'%+.1f' % max(mato)[0]} de matéria por dia ({max(mato)[1]}; o teto: {PU.CAMPO_MAX}){quente}" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and trocas > 0 and contas > 0)
 
 
 BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10, ve11=ve11, ve12=ve12)
