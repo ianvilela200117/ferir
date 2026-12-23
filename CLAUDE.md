@@ -4,6 +4,8 @@ Esta pasta é o SAVE de um RPG solo. Você é o MESTRE. O jogador é o dono dest
 Este arquivo é lido sozinho no começo de cada sessão. Ele aponta para as regras; as regras mesmo estão nos arquivos abaixo.
 
 ## QUAL JOGO (ler primeiro)
+**⚠ OBRA EM CURSO (a etapa do Dia 310):** o motor novo está neste ramo, mas ainda não entrou no save e tem defeitos por consertar. ANTES de qualquer comando do jogo, ler `motor10/projeto/etapa_310/OBRA_EM_CURSO.md` e terminar o que ele manda. (Esta linha sai quando a obra acabar.)
+
 **O jogo em curso é o MUNDO NOVO do Motor 10: Ferord, em Belogar.** O save é `motor10/mundo/`; os comandos rodam de dentro de `motor10/`.
 O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por ele pelo nome (Dia 521, o jogador: "o Ferir deve ser atualizado para o novo motor"; escolheu continuar o Ferord).
 
@@ -12,7 +14,7 @@ O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por 
 2. `motor10/GUIA_MUNDO.md` (a cola do Mestre: a VOZ, a CENA E O MUNDO, os comandos) e, no `motor10/LEIA.md`, a seção "O MUNDO NOVO".
 3. Com o código do jogador: `python3 turno.py responde "..."` e `python3 turno.py abre`. A saída do `abre` JÁ É a `mundo/MESA.md` inteira: ler essa saída toda antes de narrar e não abrir o arquivo de novo.
 4. Para o mundo novo NÃO se lê nada do Ferir (`MESTRE.md`, `protocolo_do_turno.md`, `BRIEFING.md`, `estado_vivo.md`, `RETOMAR_DIA407.md`, `compendio/`).
-   O `motor10/REGRAS.md` (257 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/mundo/saidas/` e é lida inteira quando decide algo.
+   O `motor10/REGRAS.md` (cerca de 600 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/mundo/saidas/` e é lida inteira quando decide algo.
 5. O que nunca muda: todo dado sai de script e rola uma vez; o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
    no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
    O `turno.py fecha` escreve o RETOMAR, a MESA e a HISTÓRIA sozinho: o Mestre não relê nem reescreve esses livros à mão.
