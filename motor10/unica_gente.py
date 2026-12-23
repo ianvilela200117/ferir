@@ -2981,7 +2981,7 @@ def _bebe_na_luta(S, f, k, n, quando, alvo=None, como=None, **x):
     if quando != 'ordem': return None
     e = alvo
     if como == 'si' or e is f:
-        o = n['opcoes']['si']; nn = dict(usos=n['usos'], por='luta', pv=o['pv']); m = unica.luta_pode(S, f, k, nn) or (f"{f['nome']} já está inteiro de fôlego" if f['fol'] >= f['folmax'] else None)
+        o = n['opcoes']['si']; nn = dict(usos=n['usos'], por='luta', pv=o['pv'], cansaco=o.get('cansaco', 0)); m = unica.luta_pode(S, f, k, nn) or (f"{f['nome']} já está inteiro de fôlego" if f['fol'] >= f['folmax'] else None)
         if m: L.diz(S, f"  {f['nome']}, Bebe do Meu: {m}"); return None
         unica.luta_gasta(S, f, k, nn); f['fol'] = min(f['folmax'], f['fol'] + o['folego']); L.diz(S, f"  {f['nome']} bebe do próprio pulso: +{o['folego']} de fôlego ({f['pv']}/{f['pvmax']})"); return None
     tira = min(int(f['pvmax'] * n['pv_teto']), f['pv'] - 1)

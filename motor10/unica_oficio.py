@@ -1644,8 +1644,8 @@ def _presa(E, pid, k, n, alvo=None, morreu=None, **x):
     if not alvo: _nada(f"{_nome(k)}: `python3 classe.py presa NOME|ESPÉCIE`")
     if a and _dia(E) - (m.get('presa_dia') or -99) < n['troca_dias']: _nada(f"{_nome(k)}: {n['presas']} presa por vez, e a de agora é {a}: troca-se no Dia {m['presa_dia'] + n['troca_dias']}, ou quando ela morrer")
     esp = _especie(alvo); nome = esp or alvo
-    _est().aplica(E, 'mestre', [['pessoa', pid, 'marca.presa', 'poe', nome], ['pessoa', pid, 'marca.presa_dia', 'poe', _dia(E)]], onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} jura a presa: {alvo}")
-    return [f"a presa jurada: {alvo} ({n['vale_para']}). Contra ela: +{_pct(n['dano'] - 1)} de dano" + (f", {_mais(n['acerto'])} no acerto" if n['acerto'] else '') + f", {_mais(n['rastro'])} no rastro" + (', e o tiro nela não vê cobertura' if n['ignora_cobertura'] else '') + f". Contra os outros, {_mais(n['acerto_fora'])} no acerto."]
+    _est().aplica(E, 'mestre', [['pessoa', pid, 'marca.presa', 'poe', nome], ['pessoa', pid, 'marca.presa_dia', 'poe', _dia(E)]] + unica.gasta(E, pid, k), onde=_aqui(E, pid), quem=[pid], texto=f"{_nm(E, pid)} jura a presa: {alvo}")      # (a equipe, veio) esta não tem preço, e a FUNDA cansa: 1 de cansaço ao jurar
+    return [f"a presa jurada: {alvo} ({n['vale_para']}). Contra ela: +{_pct(n['dano'] - 1)} de dano" + (f", {_mais(n['acerto'])} no acerto" if n['acerto'] else '') + f", {_mais(n['rastro'])} no rastro" + (', e o tiro nela não vê cobertura' if n['ignora_cobertura'] else '') + f". Contra os outros, {_mais(n['acerto_fora'])} no acerto." + (f" Custou {n['cansaco']} de cansaço." if n.get('cansaco') else '')]
 
 
 @faz('marca_ser')

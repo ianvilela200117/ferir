@@ -1188,7 +1188,7 @@ def caiu(S, e):
     antes = e['estado']; _todos(S, e['lado'], 'aliado_caiu', quem=e)
     if antes != 'pe' and e['estado'] == 'pe': return True
     c = e.get('uni_caderno'); n = _n(e, 'nome_no_caderno') if c else None; o = L.por_nome(S, c[0]) if n else None
-    if n and n['divida'] and o and o['estado'] == 'pe' and o['turnos_n'] <= c[3]: e['uni_caderno'] = None; e['divida'] = e.get('divida', 0) + n['divida']; L.diz(S, f"    o nome de {o['nome']} fica aberto no caderno: a dívida de {e['nome']} dobra")
+    if n and n['divida'] and o and o['estado'] == 'pe' and o['turnos_n'] <= c[3]: e['uni_caderno'] = None; e['divida'] = e.get('divida', 0) + e.get('uni_caderno_deve', n['divida']); L.diz(S, f"    o nome de {o['nome']} fica aberto no caderno: a dívida de {e['nome']} dobra")
     a = _luta().por_nome(S, e.get('agressor') or '')
     if a and a.get('unicas') and a['lado'] != e['lado'] and a['estado'] == 'pe': ouve(S, 'derrubei', a, quem=e)
     for o in L.de_pe(S):                                    # a marca que pula, a gota que se guarda, a palavra dada
@@ -1497,6 +1497,12 @@ def _legado(f, n):
     """(a Peça e a Mão) o que o golpe do legado dele põe no alvo (o Coração, o Selo) entra junto; o legado que não é golpe fica só no peso"""
     g = next((x for x in f['unicas'] if _b(x) in ('golpe_fera', 'golpe_fenda')), None); q = unica.luta_n(f, g) if g else {}
     return {**{a: q[a] for a in ('quebra', 'critico_em', 'conta_benta', 'atordoa', 'silencia', 'nao_ergue') if a in q}, **n}
+
+
+def fol_do_golpe(b, n, w=None):
+    """(a equipe, veio) o fôlego que sai na única que é ELA o golpe da arma (a conta do _paga_folego): o maior entre o da arma w e o que ela pede; em Duas na Corda, os dois. None: não é golpe. Sem a arma: 0"""
+    if (FEITIO[b][2] if b in FEITIO else None) != 'golpe' and b not in ('corta_corda', 'seta_de_arreio', 'troco', 'salto_da_vara', 'escama_solta') or n.get('espera'): return None
+    q = n.get('folego_custa') or 0; g = w['folego'] if w else 0; return g + q if b == 'duas_na_corda' else max(g, q)
 
 
 def _golpeia(S, f, k, n, als, como=None, w=None):
@@ -1976,8 +1982,8 @@ def _troco(S, f, k, n, quando, alvo=None, como=None, **x):
     """`junta`: bate mais frouxo e guarda no corpo cada golpe que levar; a solta gasta o que guardou"""
     if como == 'junta': _anuncia(S, f, k, [], (f" (junta: {n['acerto']} no acerto)" if n['acerto'] else ' (junta)').replace('-', '−')); _poe(S, f, k, f, 2, dict(acerto=n['acerto'])); f['uni_troco0'] = f.get('uni_troco0', len(f.get('uni_levou') or ())); return 0
     q = _guardou(f, n); _anuncia(S, f, k, [alvo], f' ({q} golpe{_s(q)} guardado{_s(q)})'); f['uni_troco0'] = len(f.get('uni_levou') or ()); _tira(f, k)
-    if n['cansaco'] and q >= n['guarda']: f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']
-    L.diz(S, f"    {n['conta']}: {q}"); m = dict(vezes=_por_conta({x: n[x] for x in ('dano_por_conta', 'dano_teto')}, q)['dano'], **({'atordoa': n['atordoa']} if n['atordoa'] and q >= n['guarda'] else {}))      # (a equipe, catálogo) o golpe raro que vale vezes: no grupo da TÉCNICA, o que passa de +40% se perdia
+    if n['cansaco'] and q < n['guarda']: f['cansa_mais'] = max(0, f.get('cansa_mais', 0) - n['cansaco'])      # (a equipe, veio) o cansaço já saiu no _gasta, e é só da conta cheia: ela pagava em dobro, e a pela metade pagava também
+    L.diz(S, f"    {n['conta']}: {q}"); m = dict(folego_custa=n.get('folego_custa') or 0, vezes=_por_conta({x: n[x] for x in ('dano_por_conta', 'dano_teto')}, q)['dano'], **({'atordoa': n['atordoa']} if n['atordoa'] and q >= n['guarda'] else {}))      # (a equipe, catálogo) o golpe raro que vale vezes: no grupo da TÉCNICA, o que passa de +40% se perdia
     _golpeia(S, f, k, m, [alvo]); w = L.arma_de(S, f); g = next((e for e in L.inimigos(S, f) if e is not alvo and L.dist(f, e) <= max(1, w['alcance'])), None) if n['golpes'] > 1 and not w['distancia'] else None
     if g and f['estado'] == 'pe' and not S['fim']: L.diz(S, f"    e o mesmo braço pega {g['nome']}"); _golpeia(S, f, k, dict(vezes=m['vezes']), [g])      # (a equipe, catálogo) na Plena, o segundo homem ao alcance (a cabeça que ele sacode é a do alvo)
     return 0
@@ -2502,7 +2508,7 @@ def _sino(S, f, k, n, quando, **x):
     """a flecha canta: o medo dos seus desce; o morto e o maldito erram mais; os outros olham para cima"""
     _anuncia(S, f, k); w = L.arma_de(S, f); f['recarga'] = recarga(S, f, w)
     for g in _perto(S, f, n, f['lado']): _medo_desce(S, g, n['medo_desce']); _poe(S, g, k, f, n['turnos'], dict(coragem=n['coragem']))
-    for e in _perto(S, f, n, L.outro(f['lado'])): m = _maldito(S, e); _poe(S, e, k, f, n['turnos'], dict(acerto=n['acerto_malditos']) if m else dict(coragem=n['coragem_alvo'])); L.diz(S, f"    {e['nome']}: {'acerto ' + str(n['acerto_malditos']) if m else 'coragem ' + str(n['coragem_alvo'])}".replace('-', '−'))
+    for e in _perto(S, f, n, L.outro(f['lado'])): m = _maldito(S, e); _poe(S, e, k, f, min(n['turnos'], TE.PRAZO_MAX), dict(acerto=n['acerto_malditos']) if m else dict(coragem=n['coragem_alvo'])); L.diz(S, f"    {e['nome']}: {'acerto ' + str(n['acerto_malditos']) if m else 'coragem ' + str(n['coragem_alvo'])}".replace('-', '−'))
     _remate(S, f, None, k, 0, None, None, None)
 
 
@@ -2560,6 +2566,11 @@ def _boca(S, f, k, n, quando, alvo=None, casa=None, **x):
 def _pede_boca(S, f, n, als, casa, como): u = f.get('uni_guardada'); return 'não há palavra guardada na boca (guarda-se antes da luta: `magia_mundo.py guarda FEITIÇO`; dura ' + n['dura'] + ')' if not u else f"a palavra guardada é de grau alto demais (até {n['grau_max']})" if T.FEITICOS[u[0]]['grau'] > n['grau_max'] else 'esse feitiço não vai numa casa: diga em quem (`em ALVO`)' if casa is not None and TM.FEITICOS[u[0]]['tipo'] != 'area' else None      # (a equipe, acertos)
 
 
+def _mana_engolida(f, k, q):
+    """(a equipe, veio) a Mana que a Palavra Engolida pede: a do feitiço, vezes o preço do veio (o FUNDO saía pelo preço de todo mundo)"""
+    c = _ch(f, k) or k; return int(q * __import__('veio').vezes_da_mana(f, c)) if (f['unicas'].get(c) or {}).get('v') else q
+
+
 @_faz('palavra_engolida')
 def _engole(S, f, k, n, quando, alvo=None, quem=None, ac=None, **x):
     """termina por dentro a frase do outro: Conjuração contra Conjuração, e o feitiço não sai (custa a Mana dele e a reação; perdeu, metade à toa). O que engoliu, aprende; na Plena, solta depois. Contra quem não lança, é o susto"""
@@ -2572,10 +2583,10 @@ def _engole(S, f, k, n, quando, alvo=None, quem=None, ac=None, **x):
         finally: f.pop('uni_boca', None)
         return 0
     fk = ac[1] if quando == 'inimigo_lanca' and ac and len(ac) > 1 else None; q = T.FEITICOS[fk]['mana'] if fk in T.FEITICOS else 0
-    if not q or T.FEITICOS[fk]['grau'] > n['grau_max'] or L.dist(f, quem) > n['casas'] or (f.get('mana') or 0) < q or _pode(S, f, k, _sem(n, 'mana_custa')): return None
+    if not q or T.FEITICOS[fk]['grau'] > n['grau_max'] or L.dist(f, quem) > n['casas'] or (f.get('mana') or 0) < (custa := _mana_engolida(f, k, q)) or _pode(S, f, k, _sem(n, 'mana_custa')): return None
     _gasta(S, f, k, _sem(n, 'mana_custa')); a, b = magia.jogada(magia.conj(S, f, fk)[0]), magia.jogada(magia.conj(S, quem, fk)[0]); ok = not a['falha'] and a['total'] >= b['total']
     L.diz(S, f"  {_nm(k).upper()}: {f['nome']} diz {magia.nome(fk)} antes de {quem['nome']}: {L._n(a['total'])} contra {L._n(b['total'])}: {'o feitiço não sai' if ok else 'a voz do outro chega primeiro'}")
-    f['mana'] -= q if ok else q // 2
+    f['mana'] -= custa if ok else custa // 2
     if not ok: return None
     f['mana'] = min(f['mana_max'], f['mana'] + int(q * n['devolve_mana'])); e_ = f.setdefault('uni_estudo', {}); e_[fk] = e_.get(fk, 0) + n['blocos_de_estudo']; quem['mana'] = max(0, (quem.get('mana') or 0) - q)
     if n['solta_depois']: f['uni_engoliu'] = [fk, f['turnos_n'] + 2]; L.diz(S, f"    {f['nome']} fica com ela na garganta (`fazer engole em ALVO`, em até 2 turnos)")
@@ -2587,6 +2598,7 @@ def _caderno(S, f, k, n, quando, alvo=None, **x):
     """escreve o nome: por uns turnos, parte do que ele fizer ao dono do caderno, ele paga (_paga_conta; com teto por rodada)"""
     _anuncia(S, f, k, [alvo])
     if not _lance(S, f, alvo, k, n['conjuracao']): return 0
+    f['uni_caderno_deve'] = n['divida']      # (a equipe, veio) o que dobra é a dívida DESTE nome: na LARGA, usada uma vez, dobrava a da vez a mais, que nem tinha saído
     f['uni_caderno_dos'] = 2 if 'todos' in n['conta'] else 'aliados' in n['conta']; f['uni_caderno'] = [alvo['nome'], n['paga'], n['teto_do_pv_por_rodada'], alvo['turnos_n'] + min(n['turnos'], TE.PRAZO_MAX), 0, S['r']]; L.diz(S, f"    {alvo['nome']} paga {round(100 * n['paga'])}% d{n['conta']}"); _remate(S, f, alvo, k, 0, None, None, None)
 
 
@@ -3678,7 +3690,7 @@ def agora(S, f):
         if '+' in k and _nivel(f, k) == 2 and not f.get('uni_remate'):
             r = o['remate']; e = next((e for e in sorted(L.inimigos(S, f), key=lambda e: (L.dist(f, e), e['nome'])) if L.dist(f, e) <= max(1, L.arma_de(S, f)['alcance'])), None); m = 'falta fôlego' if f['fol'] < 1 else '' if e else 'nenhum inimigo ao alcance da arma'
             out.append(dict(k=k + ':remate', nome=f"o remate ({r['palavra']})", porte='única', ordem=f"fazer remate em {e['nome']}" if e else 'fazer remate em ALVO', forma='fazer remate em ALVO', ou=[], preco='1 ação, 1 de fôlego', resta=1, pode=not m, porque=m, faz=r['faz']))
-    if any(u.get('v') for u in (f.get('unicas') or {}).values()): import veio; veio.nas_ordens(f, out)      # (a equipe, veio) a dele com os números e o preço do veio
+    if any(u.get('v') for u in (f.get('unicas') or {}).values()): import veio; veio.nas_ordens(f, out, S)      # (a equipe, veio) a dele com os números e o preço do veio
     return out
 
 
