@@ -107,7 +107,7 @@ def pergunta(E, xid):
 def linhas(E):
     ab = abertos(E); hoje = E['relogio']['dia']
     return [f"- {xid} · {_de_quem(E, x['de'])} pede {x['pede']} · prazo: Dia {x['prazo']} ({'HOJE' if x['prazo'] == hoje else 'amanhã' if x['prazo'] == hoje + 1 else f'em {x['prazo'] - hoje} dias'}) · "
-            + ' · '.join(f"**{k})** {v}" for k, v in x['opcoes'].items()) + f" · calar: {x['padrao']}" + (f" · ({x['motivo']})" if x.get('motivo') else '') for xid, x in ab]
+            + ' · '.join(f"**{k})** {v}" for k, v in x['opcoes'].items()) + f" · calar: {x['padrao']}" + (f" · ({x['motivo']})" if x.get('motivo') else '') for xid, x in ((k, __import__('batida').fresco(E, k, y)) for k, y in ab)]
 
 
 def mesa(E):

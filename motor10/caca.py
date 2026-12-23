@@ -337,12 +337,27 @@ def sobe(E, pid, oficio='caça'):
 
 
 # ---------- a saída ----------
+def pelo_nome(E, pid, quer, ps):
+    """(a equipe, a estrada) a matéria e o ermo pelo nome, como a mesa os escreve: `coletar erva Comum brejo do ferro` é `coletar erva:0 brejo_do_ferro`"""
+    import porta
+    ws = ' '.join(ps).split(); n = 0; bem = []; raso = lambda x: ' '.join(porta._raso(y) for y in x.replace('_', ' ').split())
+    if quer == 'coletar' and ws:
+        n = 1 if ':' in ws[0] else next((i for i in range(min(3, len(ws)), 0, -1) if ':' in (porta.bem_de(ws[:i]) or '')), 0); bem = [ws[0] if ':' in ws[0] else porta.bem_de(ws[:n])] if n else []
+        if not n: return ps
+    onde = raso(' '.join(ws[n:])); er = next((x for x in ermos(E, E['gente'][pid]['lugar']) if onde in (raso(x), raso(E['lugares'][x]['nome']), raso(E['lugares'][x]['nome'].split(' ', 1)[-1]))), None)
+    return bem + ([er] if er else [' '.join(ws[n:])] if ws[n:] else [])
+
+
 def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=False):
     p = _vivo(E, pid); aqui = p['lugar']
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: não abre outra")
     if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)}). Feche-a antes: `caca.py volta`")
     if estado.fora(E, pid): estado.presente(E, pid, 'sair para o ermo')      # (a equipe, acertos) na descida ou na estrada: a frase, e não o registro cru do evento recusado
     viz = ermos(E, aqui)
+    if ermo is None and len(viz) > 1 and alvo:              # (a equipe, a estrada) de dois ermos vizinhos, só um tem erva: a saída é a ele, sem perguntar
+        serve = [x for x in viz if ((E['lugares'][x].get('teto') or {}).get(_especie(alvo)) if quer == 'caça' else alvo in coleta_teto(E, x))]
+        if len(serve) == 1: ermo = serve[0]
+        elif not serve and quer == 'coleta': ermo = viz[0] if M.le_materia(alvo)[0] not in K.COLETA else sys.exit(f"nenhum ermo perto {estado.de(E, aqui)} dá {_bem(alvo)}: `caca.py ver` diz o que cada um dá")
     if ermo is None:
         if len(viz) != 1: sys.exit(f"diga a que ermo ({', '.join(viz)})" if viz else f"{E['lugares'][aqui]['nome']} não tem ermo vizinho: não há aonde sair")
         ermo = viz[0]
@@ -351,12 +366,12 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     aviso = None
     if quer == 'caça':
         if alvo is not None: alvo = _especie(alvo)
-        if not tem_caca(E, ermo): sys.exit(f"{_cap(l['nome'])} não tem caça")
+        if not tem_caca(E, ermo): sys.exit(f"{_cap(l['nome'])} não {'têm' if l['nome'].startswith(('as ', 'os ')) else 'tem'} caça")
         if alvo is not None: aviso = _nao_vive(E, ermo, alvo)
     else:
         nome, cat = M.le_materia(alvo or '')
         if nome not in K.COLETA or cat is None or cat > M.MATERIA_ATE: sys.exit(f'não se coleta "{alvo}" (coleta-se: {", ".join(n + ":0" for n in K.COLETA)}; o número é a categoria, de 0 a {M.MATERIA_ATE})')
-        if alvo not in coleta_teto(E, ermo): sys.exit(f"{_cap(l['nome'])} não dá {_bem(alvo)}" + (f" (dá: {', '.join(_bem(b) for b in coleta_teto(E, ermo))})" if coleta_teto(E, ermo) else ''))
+        if alvo not in coleta_teto(E, ermo): sys.exit(f"{_cap(l['nome'])} não {'dão' if l['nome'].startswith(('as ', 'os ')) else 'dá'} {_bem(alvo)}" + (f" ({'dão' if l['nome'].startswith(('as ', 'os ')) else 'dá'}: {', '.join(_bem(b) for b in coleta_teto(E, ermo))})" if coleta_teto(E, ermo) else ''))
         if tira == pid: tira = None
         t = p if tira is None else E['gente'].get(tira) or sys.exit(f'não há a pessoa "{tira}"')      # (a etapa do Dia 310) quem tira: quem comanda, ou o coletor que vai com ele (a trava é a da mão de quem tira)
         if tira and tira not in com: com = list(com) + [tira]
@@ -1079,7 +1094,7 @@ def main(a=None):
     com = [c for c in op.get('com', '').split(',') if c]; UO.DITO.clear(); UO.DITO.update(op); UO.ato_abre(E, pid)
     if un_ord: R = UO.ordem(E, pid, 'caca', pos, op); R = R if isinstance(R, dict) else dict(texto=R)
     elif pos[0] in ('sair', 'coletar'):
-        un, ps, dev = UO.ditas_ermo(E, pid, 'caça' if pos[0] == 'sair' else 'coleta', pos[1:])
+        un, ps, dev = UO.ditas_ermo(E, pid, 'caça' if pos[0] == 'sair' else 'coleta', pos[1:]); ps = pelo_nome(E, pid, pos[0], ps)
         if pos[0] == 'sair': R = sair(E, pid, ps[0] if ps else None, alvo=op.get('alvo'), blocos=op.get('blocos'), com=com, un=un, devagar=dev)
         else: R = coletar(E, pid, ps[0], ps[1] if len(ps) > 1 else None, blocos=op.get('blocos'), com=com, tira=op.get('tira'), un=un, devagar=dev) if ps else sys.exit('diga o que tirar (metal:0, madeira:0, erva:0)')
     elif pos[0] == 'atacar': R = atacar(E, pid, inicio=op.get('inicio'), vantagens=[v for v in op.get('vantagem', '').split(',') if v])
