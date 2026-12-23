@@ -41,6 +41,7 @@ import tabelas_mundo as M
 import tabelas_efeitos as TE
 import tabelas_talento as TT
 import luta as L
+import novas                                                # (a equipe, novas) as técnicas novas, os gestos da arma e a Hora Certa
 
 NOMES = {k: h['nome'] for k, h in H.HABILIDADES.items()}
 RITMO_DIZ = dict(mao='de mão', luta='de luta', dia='de dia', cena='de cena', reacao='reação', acesa='acesa', declarada='declarada', cargas='de cargas')
@@ -81,6 +82,24 @@ def g(f, k): return (f.get('hab') or {}).get(k, -1)
 def n(f, k, campo): return H.num(k, campo, g(f, k))
 
 
+def vale(p, k, campo, falta=0):
+    """(a equipe, catálogo) o número desta habilidade no grau da pessoa (a ficha do estado), ou `falta` se ela não a tem: a mesma conta para o que a mesa mostra e para o dado"""
+    hb = p.get('habilidades') if isinstance(p, dict) else None
+    return H.num(k, campo, grau_de(hb[k])) if isinstance(hb, dict) and isinstance(hb.get(k), dict) else falta
+
+
+def marca_uso(E, pid, k, chance, venceu, como, ja=(), dureza=None, diante=None):
+    """(a equipe, catálogo) a marca de uma habilidade de ofício que agiu num teste (a dureza pela chance de falhar) e o feito: os efeitos, para o evento 'habilidade' logo depois do dado.
+    A MARCA é uma por cena, e a cena da caça, da estrada e da bancada é o dia: conta a mais dura do dia (a diferença, como na fala), guardada em marca.uso_cena. O que não tem dado (a picada, o dia de
+    estrada) diz a `dureza` dele; `diante`: quem tem nome e viu (o segundo feito o pede)"""
+    p = E['gente'][pid]; reg = (p.get('habilidades') or {}).get(k); dia = E['relogio']['dia']
+    if not isinstance(reg, dict): return []
+    d = dureza or H.dureza(1 - chance); m = marca_cena(d, 1, venceu, k, grau_de(reg)); u = (p.get('marca') or {}).get('uso_cena')
+    u = dict(u) if isinstance(u, dict) and u.get('dia') == dia else dict(dia=dia, dadas={}); ja_deu = (u.get('dadas') or {}).get(k, 0); novo = max(0, m - ja_deu)
+    ef = [['pessoa', pid, f'hab.{k}', 'soma', novo], ['pessoa', pid, 'marca.uso_cena', 'poe', dict(dia=dia, dadas=dict(u.get('dadas') or {}, **{k: m}))]] if novo else []
+    return ef + (feito(E, pid, k, novo, d, venceu, como, diante=diante, ja=ja) if novo else [])
+
+
 def _usa(f, k, v=1):
     u = f.setdefault('hab_usos', {}); u[k] = u.get(k, 0) + v
 
@@ -91,6 +110,7 @@ def _fam(w): return ((w or {}).get('item') or {}).get('familia') if isinstance((
 def _familia(S, w):
     """a família da arma em uso (o S['itens'] guarda a peça)"""
     it = S['itens'].get(w['item']) if isinstance(w.get('item'), str) else w.get('item')
+    if (it or {}).get('forma') == 'cajado': return 'cajado'      # (a equipe, novas) o cajado é foco e é arma: a família dele é a forma do foco (a Ponta do Cajado)
     return (it or {}).get('familia') or ('punho' if 'mãos' in w.get('nome', '') else None)
 
 
@@ -102,6 +122,7 @@ def arma_ok(S, f, k, w=None):
     if arms is None: return True
     fam = _familia(S, w)
     if fam in arms: return True
+    if 'punho' in arms and 'mãos' in w.get('nome', ''): return True      # (a equipe, novas) as mãos de quem tem o Punho de Malho contam como maça, e seguem mãos
     if k == 'roda':
         it = S['itens'].get(w['item']) if isinstance(w.get('item'), str) else w.get('item')
         return bool(((it or {}).get('legado') or {}).get('tecnica') == 'roda')
@@ -109,12 +130,13 @@ def arma_ok(S, f, k, w=None):
 
 
 # ---------- a luta: prepara, o começo do turno, o robô ----------
-def tem_hab(S): return any(f.get('hab') for f in S['L'])
+def tem_hab(S): return any(f.get('hab') for f in S['L']) or novas.tem_gesto(S)      # (a equipe, novas) ou o jogador comanda alguém (os gestos)
 
 
 def prepara(S, f):
     """os campos da luta de habilidade em cada lutador (DESENHO 9.4: hab, acesa, batidas, sanha, corrente, trunfos [restam, lados], trunfo_ordem, usos, de_luta, sem_riposta)"""
     hb = dict(f.get('hab') or {}); f['hab'] = hb; tr = None
+    hb.update(novas.gestos_de(S, f))                        # (a equipe, novas) os gestos da arma, a Guarda Fechada e a Hora Certa, só em quem o jogador comanda
     if 'trunfos' in hb:
         q, lados = H.num('trunfos', 'dados', hb['trunfos']); tr = [max(0, q - int(f.get('trunfos_gastos') or 0)), lados]
     f.update(acesa=None, batidas=0, sanha=0, sanha_max=0, sanha_arma=False, sanha_vezes=0, corrente=0, trunfos=tr, trunfo_ordem=f.get('trunfo_ordem'), trunfo_t=-1,
@@ -130,6 +152,7 @@ def prepara(S, f):
 def traz_cabeca(S):
     """a luta em que alguém traz carga de cabeça por habilidade (o Tranco, o fecho tranco da Roda do Adepto, o trunfo de tranco do Perito): só nela a ferida grave na cabeça
     conta como turno perdido e dá a cabeça firme (3.5)"""
+    if S.get('gesto_cabeca'): return True                   # (a equipe, novas) o gesto que mexe na cabeça já saiu nesta luta
     return any(('tranco' in (f.get('hab') or {})) or (f.get('hab') or {}).get('roda', -1) >= 2 or (f.get('hab') or {}).get('trunfos', -1) >= 3
                or any(k in (f.get('hab') or {}) for k in ARTES_CABECA) for f in S['L'])
 
@@ -138,8 +161,8 @@ def comeco(S, f):
     """o começo do turno: a Sanha soma 1; o Rito conta os turnos; a declarada fica pronta para o primeiro golpe; o robô escolhe o que acende e o que declara"""
     if S.get('artes'): f.pop('ponta', None); f.pop('pele_f', None)      # (a etapa 310) a Guarda e o Muro de Pontas e a Pele de Ferro valem até o começo do turno de quem as fez
     if not f.get('hab') or f['estado'] != 'pe': return
-    f['decl_ok'] = True
-    if f.get('corrente') and f.get('perde_turno'): f['corrente'] = 0          # ser atordoado zera a Corrente
+    f['decl_ok'] = True; f.pop('vela', None)      # (a equipe, catálogo) a Defesa da Vigília vale até o começo do turno de quem vela
+    if f.get('corrente') and f.get('perde_turno'): f['corrente'] = min(f['corrente'], n(f, 'corrente', 'fica'))          # ser atordoado zera a Corrente (a equipe, catálogo: do Adepto, fica um resto)
     if f['acesa'] == 'sanha': _sanha_mais(S, f, 1)
     if f['acesa'] == 'rito_veia' and f['rito'] and f['turnos_n'] > f['rito'][1]: _apaga(S, f, 'o Rito de Veia acabou')
     if not f.get('controla'): _robo(S, f)
@@ -230,12 +253,14 @@ def golpe_antes(S, a, e, w, livre, extra):
     if e.get('postura') == 'bigorna' and 'bigorna' in he and not w.get('area'): _usa(e, 'bigorna')      # a Guarda de Bigorna é usada a cada golpe em que a Defesa dela conta (a marca e o grau)
     if a.get('acesa') == 'sanha': hg['mais'] += a['sanha'] // H.SANHA_ACERTO_A_CADA
     if 'teima' in ha and a['pv'] < a['pvmax'] * 0.5: hg['mais'] += n(a, 'teima', 'acerto'); _usa(a, 'teima')
+    if a.get('costas') == e['nome']: a['costas'] = None; hg['pena'] += H.TC.COSTAS      # (a equipe, catálogo) quem rompeu a linha está nas costas dele: +3, como no flanco (fora do teto de +8)
     if a.get('_arte'):                                      # (a etapa 310) a Arte pequena: o acerto da linha dela (o que soma entra no teto de +8; o que tira, não)
         x = a['_arte']['acerto']; hg['mais' if x > 0 else 'pena'] += x; return hg
     if livre:
         if livre == 'a riposta' and 'riposta' in ha: hg['pena'] += n(a, 'riposta', 'acerto')
         if livre == 'o alcance bate primeiro' and 'manter' in ha and arma_ok(S, a, 'manter', w): hg['mais'] += n(a, 'manter', 'acerto'); hg['manter'] = True; _usa(a, 'manter')
         if livre == 'no recuo' and he.get('pe_lebre', -1) >= 0: hg['pena'] += n(e, 'pe_lebre', 'livre')
+        if livre == 'a varrida' and 'varrida' in ha: hg['mais'] += n(a, 'varrida', 'acerto')      # (a equipe, catálogo) o segundo golpe da Varrida
         return hg
     if extra: return hg
     if a.get('acesa') == 'roda' and arma_ok(S, a, 'roda', w):
@@ -245,6 +270,7 @@ def golpe_antes(S, a, e, w, livre, extra):
         if gr >= 2 and a['batidas'] >= H.RODA_FECHO_DESDE and (a['fecho_ja'] or a['batidas'] >= min(H.RODA_FECHO_SOZINHO, teto)):
             hg['fecho'] = a['fecho_tipo'] if a['fecho_tipo'] in ('fundo', 'tranco') else 'fundo'
             if hg['fecho'] == 'fundo': hg['fundo'] = 1 + a['batidas'] // H.RODA_FECHO_FUNDO
+    if a.get('mira') and w['distancia'] and 'mira_firme' in ha: hg['pena'] += _cobre(S, a, e)      # (a equipe, catálogo) a Mira Firme do Adepto: a cobertura e quem está no caminho pesam menos
     if a.get('mira') and w['distancia']: hg['mais'] += a['mira']; a['mira'] = 0; _usa(a, 'mira_firme')
     d = a.get('decl')
     if d and a.get('decl_ok') and d['k'] in ha and arma_ok(S, a, d['k'], w) and (not d.get('alvo') or d['alvo'] == e['nome']):
@@ -258,18 +284,25 @@ def golpe_antes(S, a, e, w, livre, extra):
     return hg
 
 
+def _cobre(S, a, e):
+    """(a equipe, catálogo) quanto do que a cobertura e quem está no caminho tiram do tiro a Mira Firme devolve (as mesmas duas contas do luta._golpe): nunca mais do que eles tiram"""
+    if a.get('presa') and a.get('classe') and __import__('classe').sem_cobertura(a, e): return 0      # (a Presa Jurada na Plena já não paga nenhuma das duas)
+    tira = (-T.COBERTURA if S['lugar'].get('cobertura') == e['lado'] else 0) + (-T.ENTRE if L.entre(S, a, e) and S['lugar'].get('alto') != a['lado'] else 0)
+    return min(n(a, 'mira_firme', 'cobre'), tira)
+
+
 def acerto_mais(S, a):
     """o acerto a mais das habilidades neste golpe (entra no teto de +8 com a Certeira e a Desforra: P3)"""
     hg = a.get('_hg') or {}; return hg.get('mais', 0)
 
 
 def acerto_pena(S, a):
-    hg = a.get('_hg') or {}; return hg.get('pena', 0)
+    hg = a.get('_hg') or {}; return hg.get('pena', 0) + novas.pena(a)      # (a equipe, novas) a areia nos olhos, o braço dormente
 
 
 def defesa_mais(S, e):
-    """a Defesa a mais (a Guarda de Bigorna; a Pele de Ferro), no teto de +8 com a Guarda do escudo"""
-    return (n(e, 'bigorna', 'defesa') if e.get('postura') == 'bigorna' and 'bigorna' in (e.get('hab') or {}) else 0) + (e.get('pele_f') or 0)
+    """a Defesa a mais (a Guarda de Bigorna; a Pele de Ferro; a Vigília, em quem vela o caído), no teto de +8 com a Guarda do escudo"""
+    return (n(e, 'bigorna', 'defesa') if e.get('postura') == 'bigorna' and 'bigorna' in (e.get('hab') or {}) else 0) + (e.get('pele_f') or 0) + (e.get('vela') or 0)
 
 
 def guardou(e):
@@ -298,8 +331,8 @@ def firme(S, e):
 def quebra(S, a, w, pc, vestida):
     """o GOLPE DE QUEBRA: contra armadura de categoria maior que a arma, a proteção conta menos (o fator; vale o maior com a Perfura: P5), ou None"""
     if 'golpe_quebra' in (a.get('hab') or {}) and vestida and pc and pc['cat'] > w['cat'] and arma_ok(S, a, 'golpe_quebra', w):
-        _usa(a, 'golpe_quebra'); return n(a, 'golpe_quebra', 'prot')
-    return None
+        _usa(a, 'golpe_quebra'); return novas.quebra(a, w, pc, vestida, n(a, 'golpe_quebra', 'prot'))      # (a equipe, novas) a Veia da Pedra e a Faca na Costela: vale a mais forte
+    return novas.quebra(a, w, pc, vestida, None)            # (a equipe, novas)
 
 
 def dados_vezes(S, a, hg):
@@ -359,7 +392,7 @@ def tecnica_dano(a):
     só com PESO['roda'] = 'batida'), a declarada, o trunfo no dano, o Golpe de Voto, o golpe no Rito de Veia"""
     import tabelas_dons as TD                               # (o conserto da fase 3, DESENHO 12.5) da Roda, só o FECHO põe peso (a batida não: com ela, a Roda 1 passava do Grande Dom); `roda='batida'` volta
     hg = a.get('_hg') or {}
-    return bool(a.get('_arte') or (hg.get('roda') and TD.PESO.get('roda') == 'batida') or hg.get('fecho') or hg.get('decl') or hg.get('trunfo_dano') or hg.get('voto') or hg.get('rito'))
+    return bool(a.get('_arte') and not novas.mao_livre(a['_arte']['k']) or (hg.get('roda') and TD.PESO.get('roda') == 'batida') or hg.get('fecho') or hg.get('decl') or hg.get('trunfo_dano') or hg.get('voto') or hg.get('rito'))
 
 
 def rito_dado(f):
@@ -375,6 +408,7 @@ def tecnica(S, a, e, w):
     if hg.get('roda'): t += H.RODA_BATIDA * a['batidas']
     if a.get('acesa') == 'sanha': t += H.SANHA_PONTO * a['sanha']
     t += hg.get('voto') or 0
+    if hg.get('manter'): t += n(a, 'manter', 'dano')      # (a equipe, catálogo) o golpe livre do Manter à Distância
     if a.get('_arte'): t += max(0.0, a['_arte']['dano'] - 1)      # (a etapa 310) a Arte que bate mais forte que o golpe
     return t
 
@@ -390,6 +424,7 @@ def errou(S, a, e, w, j, df):
             L.diz(S, f"    o fecho de {a['nome']} erra: a Roda perde metade ({a['batidas']} batidas)")
             if a.get('controla'): L._para(S, a, f"o fecho de {a['nome']} errou (a Roda perdeu metade)")
         else: a['batidas'] = min(teto, a['batidas'] + 1)
+    if e.get('guarda_t') is not None: novas.errou(S, a, e)      # (a equipe, novas) quem erra na Guarda Fechada, de perto, se abre
     he = e.get('hab') or {}
     if j['falha'] or w['distancia'] or hg.get('livre') or hg.get('extra') or 'riposta' not in he or e.get('sem_riposta'): return
     import unica_luta; solta = bool(e.get('uni')) and unica_luta.riposta_livre(S, e, a)      # (a etapa 310, a parte 10) o Golpe do Torneio: contra aquele homem, a Riposta não gasta a reação
@@ -428,6 +463,7 @@ def acertou(S, a, e, w, j, dano, pv0, pc, vestida, extra):
             elif uso == 'corte' and not L.tem(e, 'sem vida'): L._filete(S, e, max(1, int(dano * H.TRUNFO_CORTE[0])), H.TRUNFO_CORTE[1], f"trunfo:{a['nome']}", soma=False)
     if a.get('_arte'): _arte_efeitos(S, a, e, w, a['_arte'], dano, pc, vestida)
     k = hg.get('decl')
+    if dano > 0 and 'eco_golpe' in (e.get('hab') or {}): __import__('catalogo').ecoa(e, k or (a.get('_arte') or {}).get('k'))      # (a equipe, catálogo) o ECO DE GOLPE: o corpo guarda a técnica que o feriu
     if k and e['estado'] == 'pe':
         gk = ha[k]
         if k == 'tranco': _tranco(S, a, e, gk)
@@ -441,7 +477,7 @@ def _tranco(S, a, e, gk):
     esse calejo não sobe a resistência"""
     if e['firme_cabeca'] > 0 or e['perde_turno'] or not L._pode_perder(e): return
     e['perde_turno'] = True; e['aberto'] = S['r'] + 1; _conta(S, 'tranco'); _conta(S, 'atordoa')
-    if gk < 4: e['calejo_f']['cabeca'] += 1
+    if not H.num('tranco', 'sem_calejo', gk): e['calejo_f']['cabeca'] += 1
     L.diz(S, f"    o TRANCO de {a['nome']}: {e['nome']} fica ATORDOADO (perde o próximo turno e fica aberto)")
     L._para(S, e, f"{e['nome']} ficou atordoado (perde o próximo turno)", so_controlado=True)
 
@@ -465,11 +501,12 @@ def sanha_cabeca(e): return e.get('acesa') == 'sanha' and e.get('sanha', 0) >= H
 
 def fresta(S, a, w):
     """a MIRA FIRME do Perito em diante: mirar a fresta, no tiro, pede −5 e não −8 (o acerto da mira na fresta que o luta.py usa), ou None (o uso conta só no tiro que mira: `mirou`)"""
-    if w['distancia'] and 'mira_firme' in (a.get('hab') or {}) and H.num('mira_firme', 'fresta', g(a, 'mira_firme')): return H.MIRA_FRESTA
+    if w['distancia'] and 'mira_firme' in (a.get('hab') or {}) and H.num('mira_firme', 'fresta', g(a, 'mira_firme')): a['_fr'] = 'mira_firme'; return H.MIRA_FRESTA
+    if 'ler_peca' in (a.get('hab') or {}): a['_fr'] = 'ler_peca'; return -n(a, 'ler_peca', 'mira')      # (a equipe, catálogo) o LER A PEÇA: quem sabe onde a armadura abre mira a fresta por menos (com qualquer arma)
     return None
 
 
-def mirou(a): _usa(a, 'mira_firme')
+def mirou(a): _usa(a, a.get('_fr') or 'mira_firme')
 
 
 def lancou(S, f):
@@ -558,8 +595,8 @@ def faz(S, f, ac):
         f['mira'] = n(f, 'mira_firme', 'acerto'); f['mira_t'] = f['turnos_n']; L.diz(S, f"  {f['nome']} mira (+{f['mira']} no próximo tiro)")
     elif k == 'ferro_brasa':
         o = _alvo_ferro(S, f, ac[2] if len(ac) > 2 else None)
-        q = L._filetes_rodada(o); o['filetes'] = []; o['sangra'] = None; o.pop('queimando', None); f['cansa_mais'] += 0 if o is not f else H.FERRO_CANSA
-        if o is not f: o['cansa_mais'] = o.get('cansa_mais', 0) + H.FERRO_CANSA
+        q = L._filetes_rodada(o); o['filetes'] = []; o['sangra'] = None; o.pop('queimando', None); f['cansa_mais'] += 0 if o is not f else n(f, 'ferro_brasa', 'cansa')
+        if o is not f: o['cansa_mais'] = o.get('cansa_mais', 0) + n(f, 'ferro_brasa', 'cansa')
         if not n(f, 'ferro_brasa', 'sem_acao'): o['atordoado'] = max(o['atordoado'], 1)
         L.diz(S, f"  {f['nome']} passa o FERRO EM BRASA {'em si' if o is f else 'em ' + o['nome']}: estanca todo o sangue ({q} por rodada)" + ('' if n(f, 'ferro_brasa', 'sem_acao') else '; dói: perde 1 ação'))
     elif k == 'sopro_volta' and alvo and alvo['estado'] == 'caido':
@@ -574,7 +611,7 @@ def acao(S, f, ac):
     if f.get('batidas') and ac[0] not in ('golpe', 'folego') and not (ac[0] == 'hab' and ac[1] in ARTES_GOLPE): f['batidas'] = 0; _conta(S, 'roda_zera')      # (a Arte que golpeia não quebra o compasso; nem conta batida)
     if ac[0] == 'anda' and S.get('artes'): f['arte_andou'] = f['turnos_n']
     if f.get('acesa') == 'sanha' and (ac[0] == 'folego' or (ac[0] == 'anda' and ac[2])): _apaga(S, f, 'sem fôlego' if ac[0] == 'folego' else 'recuou')
-    if f.get('corrente') and ac[0] in ('golpe', 'anda'): f['corrente'] = 0
+    if f.get('corrente') and ac[0] in ('golpe', 'anda'): f['corrente'] = min(f['corrente'], n(f, 'corrente', 'fica'))
 
 
 def fecha_rodada(S):
@@ -588,7 +625,7 @@ def fecha_rodada(S):
 
 
 def ata(S, f, nome_alvo=None):
-    """a MÃO QUE ESTANCA no atar: corta filetes (1·1·2·2·3·todos) e cura 4% do PV máximo, +3% por ponto da pilha (cada atadura seguida na luta), no teto do dia.
+    """a MÃO QUE ESTANCA no atar: corta filetes (1·1·2·2·3·todos) e cura 4% do PV máximo (o grau sobe até 7%), +3% por ponto da pilha (cada atadura seguida na luta), no teto do dia.
     Do Mestre, atar o CAÍDO colado o firma (não rola a morte); no Grão-Mestre, uma vez por luta, ele levanta com 10% do PV (no teto do dia; sem teto, só firma)."""
     x = L.por_nome(S, nome_alvo) if nome_alvo else None
     if x is not None and x in caidos_ataveis(S, f): return _ata_caido(S, f, x)
@@ -596,7 +633,7 @@ def ata(S, f, nome_alvo=None):
     gr = g(f, 'estanca'); pil = _pilha_estanca(S, f, gr)
     cortados = _corta(o, H.num('estanca', 'filetes', gr))
     teto = max(0, int(o['pvmax'] * T.CURA_TETO) - o.get('curado', 0))
-    gpv = min(o['pvmax'] - o['pv'], teto, max(1, int(o['pvmax'] * (H.ESTANCA_CURA[0] + H.ESTANCA_CURA[1] * pil[0]))))
+    gpv = min(o['pvmax'] - o['pv'], teto, max(1, int(o['pvmax'] * (H.num('estanca', 'cura', gr) + H.ESTANCA_CURA[1] * pil[0]))))
     if gpv > 0: o['pv'] += gpv; o['curado'] = o.get('curado', 0) + gpv; S['dano_r'] -= gpv / o['pvmax']
     _usa(f, 'estanca'); _conta(S, 'estanca')
     L.diz(S, f"  {f['nome']} {'se ata' if o is f else 'ata ' + o['nome']} com a Mão que Estanca: corta {cortados} filete(s)" + (f", cura {gpv} ({o['pv']}/{o['pvmax']})" if gpv > 0 else '') + f" (pilha {pil[0]})")
@@ -634,17 +671,23 @@ def _ata_caido(S, f, o):
     L.diz(S, f"  {f['nome']} ata {o['nome']}, caído, com a Mão que Estanca: corta {cortados} filete(s); {o['nome']} fica firme (não rola mais a morte)")
 
 
+def teima(f):
+    """(a equipe, catálogo) o que a Teima do caído soma no dado da morte (luta._fecha_rodada e _fecha_luta)"""
+    return n(f, 'teima', 'morte') if 'teima' in (f.get('hab') or {}) else 0
+
+
 def caiu(S, e):
     """alguém caiu: a VIGÍLIA de um aliado a 1 casa (2 no Grão-Mestre) gasta a reação e o firma (não rola a morte); a marca da queda, para o Sopro de Volta"""
     e['caiu_r'] = S['r']
     if e['estado'] != 'caido': return
+    if teima(e) and max(e['morte']) < 3: L.diz(S, f"    {e['nome']} teima com a morte: +{teima(e)} no dado dela")      # (a equipe, catálogo) a Teima do Aprendiz em diante
     for v in L.de_pe(S, e['lado']):
         if v is e or 'vigilia' not in (v.get('hab') or {}) or v['reac'] <= 0: continue
         gv = g(v, 'vigilia')
         if L.dist(v, e) > H.num('vigilia', 'casas', gv): continue
         if not H.num('vigilia', 'qualquer', gv) and any(n_ == v['nome'] for n_, _ in sum((x['golpeado'] for x in S['L']), [])): continue
-        v['reac'] -= 1; e['morte'] = [3, e['morte'][1]]; _usa(v, 'vigilia'); _conta(S, 'vigilia'); v['firmou'] = v.get('firmou', 0) + 1      # (fase 3) firmou quem rolava a morte (o feito das Mãos que Puxam)
-        L.diz(S, f"    {v['nome']} se põe sobre {e['nome']} (a Vigília): {e['nome']} fica firme, não rola a morte"); return
+        v['reac'] -= 1; e['morte'] = [3, e['morte'][1]]; v['vela'] = H.num('vigilia', 'defesa', gv); _usa(v, 'vigilia'); _conta(S, 'vigilia'); v['firmou'] = v.get('firmou', 0) + 1      # (fase 3) firmou quem rolava a morte (o feito das Mãos que Puxam)
+        L.diz(S, f"    {v['nome']} se põe sobre {e['nome']} (a Vigília): {e['nome']} fica firme, não rola a morte" + (f"; quem vela tem +{v['vela']} de Defesa até o seu turno" if v['vela'] else '')); return
 
 
 def recuo(S, f):
@@ -669,7 +712,7 @@ def segura(S, e, r):
 # Um executor só, lido da tabela (H.ARTES). A PEQUENA é um golpe da arma (o luta.golpe de sempre, como golpe livre: não puxa o segundo golpe da arma, não conta batida da Roda, não
 # gasta a declarada) com o que a linha dela põe. A GRANDE é um lance: a arma no lugar do foco (o acerto, o valor e a força dela), contra a Defesa, a Defesa sem escudo ou a Firmeza;
 # o dano divide pela guarda contra magia do alvo (o amuleto, ou parte da armadura), pela mesma conta do feitiço (magia._dano). Uma Arte por turno.
-ARTES_CABECA = tuple(k for k, h in H.ARTES.items() if 'cabeca' in h['g'] or 'turno' in h['g'])      # as que mexem na família cabeça (a cabeça firme entra na luta)
+ARTES_CABECA = tuple(k for k, h in H.ARTES.items() if ('cabeca' in h['g'] or 'turno' in h['g']) and not h.get('gesto'))      # as que mexem na família cabeça (a cabeça firme entra na luta)
 ARTES_GOLPE = tuple(k for k, h in H.ARTES.items() if h['alvo'] != 'si')
 
 
@@ -681,13 +724,13 @@ def artes_da_familia(familia, degrau=2):
     """as chaves das Artes da arma desta família (na ordem dos três ramos da árvore): degrau 2 ou 'pequena' (fôlego), 4 ou 'grande' (Mana), None as duas. [] se a família não tem
     árvore de arma (o punho). Para o nascimento e o gerador do mundo darem uma Arte a alguém (com efeito_arte)"""
     porte = {2: 'pequena', 4: 'grande', 'pequena': 'pequena', 'grande': 'grande'}.get(degrau)
-    return [k for k, h in H.ARTES.items() if familia in H.ARTE_ARMAS[h['arvore']] and (porte is None or h['porte'] == porte)]
+    return [k for k, h in H.ARTES.items() if k in H.ARTES_DE_ANTES and familia in H.ARTE_ARMAS[h['arvore']] and (porte is None or h['porte'] == porte)]      # (a equipe, novas) as 24 das árvores de arma
 
 
 def efeito_arte(pid, k, grau=0, origem='licao'):
     """o efeito pronto do evento que dá a Arte k a pid ('licao' só a pequena; a grande nasce de 'mestre', 'livro' ou 'legado'; 'arvore' é o nó da build). Ocupa vaga, como toda habilidade"""
     if k not in H.ARTES: raise KeyError(f'não há a Arte "{k}" (tabelas_habilidades.ARTES)')
-    if origem == 'licao' and H.ARTES[k]['porte'] == 'grande': origem = 'mestre'
+    if origem == 'licao' and 'Li' not in H.HABILIDADES[k]['origens']: origem = 'mestre'      # (a equipe, novas) o que a lição dá, o catálogo diz (as miúdas que pagam Mana também)
     return ['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=origem, grau=int(grau))]
 
 
@@ -708,6 +751,7 @@ def _arte_alc(k, w):
 def _arte_custo(S, f, k, w):
     """(o fôlego, a Mana) que a Arte cobra agora: a pequena, o dela e o do golpe da arma; a grande, a Mana (com o nó, como o feitiço)"""
     import magia; h = H.ARTES[k]
+    if h.get('mao_livre'): return h['folego'], 0            # (a equipe, novas) a outra mão é que faz: a arma não cobra
     if h['porte'] == 'pequena': return h['folego'] + (w['folego'] if h['alvo'] != 'si' else 0), 0
     return 0, h['mana'] + (magia.TM.NO_CUSTO if magia.ve(f, 'no') else 0)
 
@@ -715,6 +759,7 @@ def _arte_custo(S, f, k, w):
 def _arte_ao_alcance(S, f, k, w):
     """os inimigos que a Arte alcança agora (o tempo e a mira de perto contam no tiro, como sempre)"""
     alc = _arte_alc(k, w); recuo = _arte_recuo(S, f, k) if H.ARTES[k]['g'].get('anda') else 0
+    if novas.minha(k): return novas.ao_alcance(S, f, k, w)   # (a equipe, novas) só quem a linha aceita: o estado que ela pede, e uma vez cada
     if not recuo: return [x[0] for x in L.alvos(S, f, dict(w, alcance=alc), cerco=False)]
     x0 = f['x']; f['x'] = x0 - L.frente(f) * recuo          # o Tiro Andando: quem ele alcança depois do recuo
     try: return [x[0] for x in L.alvos(S, f, dict(w, alcance=alc), cerco=False)]
@@ -735,6 +780,7 @@ def _arte_alvos(S, f, k, w, alvo=None, casa=None):
     """quem a Arte pega agora: um · os colados · todos em volta · a linha do lado do alvo · a casa (amigo e inimigo). O alvo dito vem primeiro; depois, quem tem menos PV"""
     h = H.ARTES[k]; gr = g(f, k); t = h['alvo']; perto = _arte_ao_alcance(S, f, k, w); teto = _an(k, 'alvos', gr, 1)
     ordem_ = lambda es: sorted(es, key=lambda e: (e['nome'] != alvo, e['pv'] / e['pvmax'], e['nome']))
+    if k == 'romper_linha': perto = __import__('catalogo').romper_alvos(S, f, perto)      # (a equipe, catálogo) só por quem se passa
     if t == 'si': return []
     if t == 'casa':
         if casa is None and alvo: casa = (L.por_nome(S, alvo) or {}).get('x')
@@ -755,11 +801,17 @@ def _arte_alvos(S, f, k, w, alvo=None, casa=None):
 def arte_pode(S, f, k, alvo=None, casa=None, pagou=True, na_ordem=False):
     """a Arte k sai agora? ('sim', '') · ('espera', porquê): ainda não, mas a ordem fica de pé (o alcance, a Arte do turno, as ações) · ('nao', porquê): falta o que ela pede.
     na_ordem: a conferência de quando a ordem é dita (o turno ainda não começou: não conta as ações nem a Arte deste turno)"""
+    if k == 'romper_linha':      # (a equipe, catálogo) o Romper a Linha: a arma de perto, os usos da luta, quem é maior, o corredor, a casa do outro lado
+        r = __import__('catalogo').romper_nao(S, f, alvo)
+        if r: return r
     h = H.ARTES[k]; w = _arte_arma(S, f, k)
     if not arma_ok(S, f, k, w):
+        if novas.minha(k): return novas.sem_arma(S, f, k)    # (a equipe, novas)
         if h['arvore'] == 'tiro' and f['arma']['distancia'] and not f['sem_arma']: return 'espera', 'inimigo colado: com a arma de perto na mão, não atira'
         return 'nao', f"{nome(k)} pede {' ou '.join(H.ARTE_ARMAS[h['arvore']])} na mão"
-    if w['distancia'] and f['recarga'] > 0 and h['alvo'] != 'si' and not na_ordem: return 'espera', 'a arma está por recarregar'
+    pede = novas.falta(S, f, k, alvo, w, na_ordem) if novas.minha(k) else None      # (a equipe, novas) o escudo, o estado do alvo, o descanso do gesto, uma vez em cada inimigo
+    if pede: return pede
+    if w['distancia'] and f['recarga'] > 0 and h['alvo'] != 'si' and not na_ordem and not novas.mao_livre(k): return 'espera', 'a arma está por recarregar'
     fo, mn = _arte_custo(S, f, k, w)
     if mn and (f.get('mana') or 0) < mn: return 'nao', f"{nome(k)} pede {mn} de Mana ({f['nome']} tem {f.get('mana') or 0})"
     tem_f = f['fol'] - (0 if pagou else L._peso(S, f))
@@ -785,7 +837,7 @@ def _decide_arte(S, f, o, pagou):
         if o.get('antes'): S['ordens'][f['nome']] = o['antes']
         else: S['ordens'].pop(f['nome'], None)
     if st == 'espera' or (st == 'nao' and sempre and 'fôlego' in why): return None
-    if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar': return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
+    if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar' and not _arte_arma(S, f, k)['distancia']: return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
     if st == 'nao':
         volta_ordem(); L._para(S, f, f"a ordem {_contrai('de', k)} {'acabou' if sempre else 'não pôde'}: {why}", so_controlado=True); return None
     if not sempre: volta_ordem()
@@ -800,6 +852,7 @@ def _ordem_arte(S, f, k, alvo, casa, ant, sempre, post):
     if x is not None and x['lado'] == f['lado']: sys.exit(f"{Nome(k)} vai num inimigo ({x['nome']} é do seu lado)")
     if h['alvo'] == 'casa' and casa is None and alvo is None: sys.exit(f'{Nome(k)} cai numa casa: diga qual (casa N) ou em quem (em NOME: a casa em que ele está); fere amigo e inimigo')
     st, why = arte_pode(S, f, k, alvo, casa, pagou=True, na_ordem=True)
+    if st == 'nao' and sempre and novas.minha(k): st = arte_pode(S, f, k, alvo, casa)[0]      # (a equipe, novas) com `sempre`, o que falta no outro só faz esperar (a Hora Certa, o Bote): sai assim que ele se abrir
     if st == 'nao': sys.exit(f'{why}. Nada rolou.')
     if alvo and (ant is None or (st == 'espera' and ant.get('acao') == 'atacar')):      # enquanto a Arte espera o alcance, ele vai até o alvo dito
         pq = post or (ant or {}).get('postura'); ant = dict(acao='atacar', alvo=alvo, **({'postura': pq} if pq else {}))
@@ -819,6 +872,8 @@ def arte_faz(S, f, k, alvo=None, casa=None):
     f['fol'] -= fo
     if mn: f['mana'] -= mn; _conta(S, 'arte_mana', mn)
     paga = f"{mn} de Mana, {'fica' if f['mana'] == 1 else 'ficam'} {f['mana']}" if mn else f"{h['folego']} de fôlego"
+    if novas.minha(k): novas.larga(S, f, k); novas.cobra(S, f, k); paga = paga if mn else novas.paga_diz(h)      # (a equipe, novas) o sangue que ela cobra, o descanso do gesto
+    if h['g'].get('abre'): novas.fecha_guarda(S, f, k, gr); return      # (a equipe, novas) a Guarda Fechada
     if h['alvo'] == 'si':
         if h['g'].get('ponta'):
             f['ponta'] = dict(k=k, gr=gr, bateu=[]); f['resguardo'] = True
@@ -832,16 +887,20 @@ def arte_faz(S, f, k, alvo=None, casa=None):
         if q: f['x'] -= L.frente(f) * q; L.diz(S, f"  {f['nome']} recua {q} casa{'s' if q > 1 else ''} e atira ({nome(k)}, {paga})")
     es = _arte_alvos(S, f, k, w, alvo, casa); nomes_ = ', '.join(e['nome'] for e in es)
     if not es: L.diz(S, f"  {f['nome']} faz {nome(k)} ({paga}), mas não há em quem"); return
+    if h.get('uma_vez'): novas.pega(k, es)                  # (a equipe, novas) cada inimigo só cai nela uma vez por luta
     if _an(k, 'planta', gr): f['plantado'] = f['turnos_n']
     if h['porte'] == 'pequena':
         if h['alvo'] != 'um': L.diz(S, f"  {f['nome']} faz {nome(k)} ({paga}): {nomes_}")
         for e in es:
             if f['estado'] != 'pe' or S['fim']: break
             if e['estado'] != 'pe': continue
-            f['_arte'] = dict(k=k, gr=gr, acerto=_an(k, 'acerto', gr, 0), dano=_an(k, 'dano', gr, 1.0))
+            if novas.mao_livre(k): novas.punhado(S, f, e, w, k, gr); continue      # (a equipe, novas) a outra mão é que joga: a arma nem bate, nem se gasta, nem descarrega
+            f['_arte'] = novas.no_golpe(k, gr, w)            # o acerto e o dano da linha, no grau (a equipe, novas: na besta, três delas somam a metade)
             try: L.golpe(S, f, e, w, livre=nome(k))
             finally: f.pop('_arte', None)
-        if w['distancia']: f['recarga'] = w['recarga']
+        if _an(k, 'passa', gr) and es: __import__('catalogo').rompe(S, f, es[0])      # (a equipe, catálogo) o golpe já saiu: ele atravessa para o outro lado
+        if h['alvo'] == 'um' and _an(k, 'golpes', gr, 1) > 1: novas.de_novo(S, f, k, gr, w, alvo)      # (a equipe, novas) a pequena de dois golpes (as Duas Setas)
+        if w['distancia'] and not novas.mao_livre(k): f['recarga'] = w['recarga']
         if h['g'].get('recua') and f['estado'] == 'pe' and not L._nao_anda(S, f):
             q = _desliza(S, f, -L.frente(f), _an(k, 'recua', gr))
             if q: L.diz(S, f"    {f['nome']} recua {q} casa{'s' if q > 1 else ''} sem dar abertura")
@@ -853,10 +912,10 @@ def arte_faz(S, f, k, alvo=None, casa=None):
             if f['estado'] != 'pe' or S['fim']: break
             e = next((x for x in es if x['estado'] == 'pe'), None) or next(iter(_arte_alvos(S, f, k, w)), None)
             if e is None: break
-            _arte_lance(S, f, e, w, k, gr); L._fim(S)
+            _arte_lance(S, f, e, w, k, gr) or novas.errou(S, f, e, k); L._fim(S)      # (a equipe, novas) o lance que erra na Guarda Fechada também o abre
         return
     for e in es:
-        if f['estado'] == 'pe' and e['estado'] == 'pe' and not S['fim']: _arte_lance(S, f, e, w, k, gr)
+        if f['estado'] == 'pe' and e['estado'] == 'pe' and not S['fim']: _arte_lance(S, f, e, w, k, gr) or novas.errou(S, f, e, k)      # (a equipe, novas)
     if w['distancia']: f['recarga'] = w['recarga']
 
 
@@ -871,6 +930,7 @@ def _arte_lance(S, a, e, w, k, gr):
     elif ct != 'firmeza':
         bon += sum(T.TEMPO[x].get('acerto', 0) for x in S['tempo']) + (T.ALTO['acerto'] if S['lugar'].get('alto') == a['lado'] else 0)
         if 'escuro' in S['tempo'] and (L._luz(S, a, w) or L.tem(a, 'vê no escuro')): bon -= T.TEMPO['escuro']['acerto'] / 2
+    bon += novas.pena(a)                                    # (a equipe, novas) a areia nos olhos, o braço dormente: também erra o lance
     bon += L.d4s(w['d4']) if 'd4' in w else L.d4_de(a, 'Força')
     df = magia.firmeza(S, e, fam=ARTE_FAMILIA.get(k)) if ct == 'firmeza' else magia.defesa(S, a, e, ct == 'area')
     j = magia.jogada(bon, certa=L._jura(a) == 'mao_certa'); de_ = 'a Firmeza ' if ct == 'firmeza' else ''; _conta(S, k + '_lances')
@@ -887,6 +947,7 @@ def _arte_lance(S, a, e, w, k, gr):
 
 
 ARTE_FAMILIA = dict(varrer_terra='pernas', golpe_terra='pernas', flecha_prende='pernas', trovao_malho='cabeca')      # a família do calejo (a Firmeza de quem já caiu, já foi preso ou já perdeu turno)
+ARTE_FAMILIA.update(sinal_amarra='pernas', ajoelha='pernas')      # (a equipe, novas)
 
 
 def _arte_efeitos(S, a, e, w, x, dano, pc, vestida):
@@ -897,7 +958,7 @@ def _arte_efeitos(S, a, e, w, x, dano, pc, vestida):
     if e['estado'] != 'pe': return
     v = _an(k, 'queima', gr)
     if v and dano > 0:
-        q = max(1, int(dano * v[0] * (L.TD.LAMBIDO if L._fdom(e, 'lambido_fogo') else 1))); L._filete(S, e, q, v[1], 'fogo', soma=True); L.diz(S, f"    {e['nome']} ARDE: {q} por rodada, por {v[1]} rodadas")
+        q = max(1, int(dano * v[0] * (.5 if x.get('meia') else 1) * (L.TD.LAMBIDO if L._fdom(e, 'lambido_fogo') else 1))); L._filete(S, e, q, v[1], 'fogo', soma=True); L.diz(S, f"    {e['nome']} ARDE: {q} por rodada, por {v[1]} rodadas")
     v = _an(k, 'sangra', gr)
     if v and dano > 0 and not L.tem(e, 'sem vida'):
         q = max(1, int(dano * v[0])); L._filete(S, e, q, v[1], f"arte:{a['nome']}", soma=False); L.diz(S, f"    {e['nome']} sangra: {q} por rodada, por {v[1]} rodadas")
@@ -921,6 +982,7 @@ def _arte_efeitos(S, a, e, w, x, dano, pc, vestida):
     if v:
         s_ = e.setdefault('est', {}); s_['preso'] = max(s_.get('preso') or 0, v); e['calejo_m']['pernas'] += 1
         L.diz(S, f"    {e['nome']} está PRESO por {v} turno{'s' if v > 1 else ''}: não anda"); L._para(S, e, f"{e['nome']} está preso ({nome(k)})", so_controlado=True)
+    if _an(k, 'cega', gr): novas.cega(S, e, _an(k, 'cega', gr))      # (a equipe, novas) golpeia pior no turno seguinte dele
 
 
 def _move(S, a, e): return L._derruba(S, a, e) and not L._agarrado(S, e)      # puxar e empurrar: a lei de derrubar (não quem é maior, nem o firme, nem o imaterial), e nunca quem o bicho segura
@@ -962,6 +1024,7 @@ def _robo_arte(S, f, o, pagou):
     inim = L.inimigos(S, f)
     if not inim: return None
     for k in sorted(ms, key=lambda k: H.ARTES[k]['porte'] != 'grande'):
+        if S.get('boca') and __import__('sombra').tira_do_lugar(S, f, k, H.ARTES[k]['g'], arte=True): continue      # (a equipe, sombra) quem segura a boca da escada não usa, por conta própria, a Arte que o tira do lugar
         if arte_pode(S, f, k, pagou=pagou)[0] != 'sim' and H.ARTES[k]['alvo'] != 'casa': continue
         q = _robo_quer(S, f, k, inim, pagou)
         if q is None: continue
@@ -972,9 +1035,14 @@ def _robo_arte(S, f, o, pagou):
 
 def _robo_quer(S, f, k, inim, pagou):
     """o robô quer soltar k agora? (alvo, casa), ou None"""
+    if k == 'romper_linha': return __import__('catalogo').romper_robo(S, f, inim, pagou)      # (a equipe, catálogo) 
     h = H.ARTES[k]; gd = h['g']; w = _arte_arma(S, f, k); alc = _arte_alc(k, w); fo, mn = _arte_custo(S, f, k, w); dois = 2 if h['alvo'] == 'casa' or h['porte'] == 'pequena' else min(2, len(inim))      # (num só, a chuva rende menos que duas setas, e a de área pequena menos que o golpe: a parte 7 mediu −14 no duelo)
+    if h.get('gesto'): return None                          # (a equipe, novas) o gesto é de quem o jogador comanda
     if h['porte'] == 'pequena' and f['fol'] - (0 if pagou else L._peso(S, f)) - fo < H.ARTE_ROBO_FOLEGO: return None
     if mn and f['mana'] - mn < H.ARTE_GRANDE_RESERVA: return None
+    if novas.minha(k):                                       # (a equipe, novas) a regra curta das novas; None: decide a das outras Artes, embaixo
+        q = novas.robo(S, f, k, w)
+        if q is not None: return q or None
     if gd.get('ponta'):                                     # a guarda: ninguém ao alcance, e alguém de corpo a corpo a chegar; duas vezes seguidas sem ninguém entrar, vai ele
         vem = [e for e in inim if not L.arma_de(S, e)['distancia'] and alc < L.dist(f, e) <= alc + 2 * T.PASSO]
         if not vem or L.alvos(S, f, w, cerco=False) or (f.get('ponta_ja') or -9) >= f['turnos_n'] - 1: return None
@@ -1018,24 +1086,32 @@ def artes_agora(S, f):
         quem = {'si': '', 'casa': ' casa N', 'um': ' em ALVO', 'linha': ' em ALVO'}.get(h['alvo'], '')
         out.append(dict(k=k, nome=nome(k), porte=h['porte'], ordem=f"fazer {H.HABILIDADES[k]['ordem']}{quem}", preco=f"{mn} de Mana" if mn else f"{fo} de fôlego", resta=max(0, ((f.get('mana') or 0) // mn if mn else max(0, f['fol']) // fo if fo else 0)),
                         pode=st == 'sim', porque='' if st == 'sim' else why))
+    for x in out:
+        if novas.minha(x['k']): novas.na_mesa(S, f, x)       # (a equipe, novas) o preço sem fôlego nem Mana, o que ela cobra de sangue
     return out
 
 
 ARTE_CAMPO_DIZ = dict(acerto='no acerto', dano='do dano do golpe', dado='o dado (a conta do feitiço, com a arma no lugar do foco)', golpes='golpes', alvos='alvos, até', queima='queima, por rodada', sangra='sangra, por rodada',
                       pernas='carga de pernas', cabeca='carga de cabeça', puxa='casas que puxa', afasta='casas que afasta', recua='casas que recua', anda='casas que anda', defesa='na Defesa', tonteia='ações que tira',
                       turno='tira o turno', prende='turnos preso')
+ARTE_CAMPO_DIZ.update(cega='golpeia pior no turno seguinte', quebra='quanto protege a armadura melhor que a arma', devolve='de fôlego de volta')      # (a equipe, novas)
 
 
 def _ver_arte(k):
+    if not H.ARTES[k].get('arvore'): return __import__('catalogo').ver_romper(k)      # (a equipe, catálogo) a Arte que não é de árvore nenhuma
     h = H.ARTES[k]; alc = {None: 'o da arma'}.get(h['alc'], f"o da arma e {h['alc'][1:]} casa a mais" if isinstance(h['alc'], str) else f"{h['alc']} casa{'s' if h['alc'] != 1 else ''}")
     quem = dict(um='um inimigo', colados='todos os colados', volta='todos os inimigos em volta', linha='os inimigos em linha, do lado do alvo', casa='todos numa casa, amigo ou inimigo', si='em si')[h['alvo']]
-    L_ = [f"  a Arte {h['porte'].upper()} do ramo {('I', 'II', 'III')[h['ramo']]} da árvore · alvo: {quem} · alcance: {alc}" + (f" · contra a {dict(defesa='Defesa', area='Defesa sem escudo nem arma', firmeza='Firmeza')[h['contra']]}; o amuleto guarda como do feitiço" if h.get('contra') else '')]
+    L_ = [f"  {novas.que_e(k) if H.TN.linha(k) else 'a Arte ' + h['porte'].upper() + ' do ramo ' + ('I', 'II', 'III')[h['ramo'] or 0] + ' da árvore'} · alvo: {quem} · alcance: {alc}" + (f" · contra a {dict(defesa='Defesa', area='Defesa sem escudo nem arma', firmeza='Firmeza')[h['contra']]}; o amuleto guarda como do feitiço" if h.get('contra') else '')]
     def d(c, x):
+        if c == 'cega': return f'−{-x[0]}'                  # (a equipe, novas)
+        if c == 'quebra': return f'{round(100 * x)}%'
         if isinstance(x, bool): return 'sim' if x else 'não'
         if isinstance(x, tuple): return f"{round(100 * x[0])}% por {x[1]}"
         return f"{round(100 * x)}%" if c == 'dano' else f"{x:+d}".replace('-', '−') if c in ('acerto', 'defesa') else str(x)
+    if h.get('gesto'): return L_ + novas.casas_diz(k, ARTE_CAMPO_DIZ, d)      # (a equipe, novas) o gesto não tem grau: a casa é da mão na arma
     for c, v in h['g'].items():
         if c in ARTE_CAMPO_DIZ and not (c in ('acerto', 'dano') and len(set(v)) == 1 and v[0] in (0, 1.0)): L_.append(f"  {ARTE_CAMPO_DIZ[c]}: " + ' · '.join(f"{H.CURTO[i]} {d(c, x)}" for i, x in enumerate(v)))
+    if k in H.TN.MEIA_NA_BESTA: L_.append('  na besta, que dá um tiro e recarrega: a metade, ' + ('no acerto, no que fere a mais e no fogo' if 'queima' in h['g'] else 'no acerto e no que fere a mais'))      # (a equipe, novas)
     md = H.HABILIDADES[k].get('medido')
     if md: L_.append(f"  a medida ({h['cena']}; a vitória a mais, em pontos): " + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',').replace('-', '−') for i, x in enumerate(md)))
     return L_
@@ -1107,6 +1183,7 @@ def _fazer(S, f, pal, hb, sanha):
         x = next((y for y in S['L'] if y['nome'].lower() == nm.lower() and y['estado'] == 'pe'), None)
         if not x: sys.exit(f'em quem? De pé: {", ".join(y["nome"] for y in L.de_pe(S))}')
         alvo = x['nome']
+    if len(pal) < 2: return _fazer(S, f, ['fazer'], hb, sanha)      # (a equipe, novas) `fazer sempre`, `fazer em FULANO`, `fazer fecho=fundo`: sobrou só o verbo, e a recusa é a do `fazer` sozinho (quebrava)
     pedido = ' '.join(pal[1:]); k = 'fecho' if pedido == 'fecho' else H.chave(pedido)
     if k is None and pal[1] not in ('fecho',):
         nomes_al = [y['nome'].lower() for y in S['L']]; resto_nome = ' '.join(pal[2:])
@@ -1115,6 +1192,7 @@ def _fazer(S, f, pal, hb, sanha):
         elif k and resto_nome: k = None
     if k != 'fecho' and k not in hb:                        # (a etapa 310) a Arte pelo pedaço do nome (fazer brasa, fazer varrer), se só uma das dele o tem
         import magia; pw = magia._sem_acento(pedido).split(); cs = [x for x in artes_de(f) if pw and all(y in magia._sem_acento(nome(x)).split() for y in pw)]
+        cs = [x for x in cs if not H.ARTES[x].get('gesto')] or cs      # (a equipe, novas) o pedaço do nome é primeiro da técnica aprendida, depois do gesto
         if len(cs) == 1: k = cs[0]
     if k is None: sys.exit(f'habilidade desconhecida: "{pedido}" (as de luta de {f["nome"]}: {", ".join(nome(x) for x in hb if x in H.LUTA) or "nenhuma"})')
     if post == 'bigorna' and 'bigorna' not in hb: sys.exit(f'{f["nome"]} não tem a Guarda de Bigorna (a postura "bigorna")')
@@ -1165,9 +1243,9 @@ def _fazer(S, f, pal, hb, sanha):
 # ---------- o quadro ----------
 def linha(S, f):
     """o que as habilidades põem na linha do lutador no quadro: as batidas e o fecho, os pontos da Sanha, os trunfos, a de luta gasta, a declarada"""
-    hb = f.get('hab') or {}
-    if not hb or f['estado'] != 'pe': return ''
-    L_ = []
+    hb = f.get('hab') or {}; le = __import__('catalogo').le_pecas(S, f)      # (a equipe, catálogo) o LER A PEÇA: o que o inimigo veste e empunha, na linha dele
+    L_ = novas.quadro(S, f)                                 # (a equipe, novas) a guarda fechada, quem está aberto, a areia nos olhos (também em quem não tem habilidade)
+    if not hb or f['estado'] != 'pe': return ''.join(' · ' + x for x in L_) + le
     if f.get('acesa') == 'roda':
         teto = n(f, 'roda', 'batidas'); pronto = g(f, 'roda') >= 2 and f['batidas'] >= H.RODA_FECHO_DESDE
         L_.append(f"Roda {f['batidas']}/{teto} batidas" + (', fecho pronto' if pronto else ''))
@@ -1181,13 +1259,15 @@ def linha(S, f):
     if gastas: L_.append('gastou ' + ', '.join(gastas))
     if S.get('artes'):
         if f.get('ponta'): L_.append(f"em {nome(f['ponta']['k'])[2:]} (quem entrar no alcance leva)")
-        if f.get('pele_f'): L_.append(f"com a Pele de Ferro (+{f['pele_f']} na Defesa)")
+        if f.get('pele_f') and not novas.na_guarda(f): L_.append(f"com a Pele de Ferro (+{f['pele_f']} na Defesa)")
         o = S['ordens'].get(f['nome']) or {}
         if f.get('controla') and o.get('acao') == 'fazer' and o.get('hab') in H.ARTES: L_.append(f"vai fazer {nome(o['hab'])}" + (f" em {o['alvo']}" if o.get('alvo') else f" na casa {o['casa']}" if o.get('casa') is not None else '') + (' (sempre)' if o.get('sempre') else ''))
     if f.get('corrente'): L_.append(f"Corrente {f['corrente']}/{n(f, 'corrente', 'pilha')}")
     if f.get('sem_riposta'): L_.append('sem riposta')
     if f.get('postura') == 'bigorna': L_.append('na bigorna')
-    return ''.join(' · ' + x for x in L_)
+    if f.get('vela'): L_.append(f"vela um caído (+{f['vela']} na Defesa)")      # (a equipe, catálogo) 
+    if f.get('costas'): L_.append(f"nas costas de {f['costas']} (+{H.TC.COSTAS} no próximo golpe nele)")
+    return ''.join(' · ' + x for x in L_) + le
 
 
 def _diz_trunfo(o):
@@ -1283,11 +1363,9 @@ def sobe(E, pid, k=None):
 
 
 def _abre(k, gr):
-    """o que o grau novo abre (a frase da subida)"""
-    if k == 'roda': return {1: ' (teto 3 batidas)', 2: ' (abre o FECHO)', 3: ' (teto 4 batidas; abre o ABRIR)', 4: ' (teto 5; entra quente)', 5: ' (teto 6; entra com 2; o golpe que o fere não tira batida)'}.get(gr, '')
-    if k == 'sanha': return f" (teto {H.num('sanha', 'pontos', gr)} pontos)"
-    if k == 'trunfos': q, l = H.num('trunfos', 'dados', gr); return f" ({q} de d{l} por luta)"
-    return ''
+    """(a equipe, catálogo) O GRAU QUE SE VÊ: os números que o grau novo mudou, de um para o outro, em qualquer habilidade do catálogo (a prova HB18: nenhum grau é mudo)"""
+    t = H.TC.diz(H.HABILIDADES[k], k, gr - 1, gr) if k in H.HABILIDADES and 0 < gr <= H.GM else ''
+    return f" ({t})" if t else ''
 
 
 def volta(E, S, f, pid, ja=()):
@@ -1337,11 +1415,12 @@ def feito(E, pid, k, marcas_novas, dureza, venceu, como, diante=None, ja=()):
 def _vistas(E, S, f, pid):
     """as técnicas de batalhar que o outro lado usou nesta luta de verdade (para colher o jeito: vista 3 vezes, em 3 lutas, ou de quem foi vencido); o apelão e a assinatura não"""
     p = E['gente'][pid]; m = p.get('marca') or {}; vistas = dict(m.get('vistas') or {}); venc = list(m.get('vencidas') or []); mudou = False; venceu = S.get('fim') == f['lado']
+    if S.get('duelo') and __import__('duelo').pela_regra(S): venceu = False      # (a equipe, duelo) o jeito de quem se venceu num duelo só vem pela aposta; vê-lo conta como em toda luta
     hoje = set()                                            # uma vez por luta, por mais que a usem
     for o in S['L']:
         if o['lado'] == f['lado']: continue
         for k, u in (o.get('hab_usos') or {}).items():
-            if u > 0 and k in H.HABILIDADES and H.HABILIDADES[k]['campo'] == 'batalhar' and not H.apelao(k) and k not in (p.get('habilidades') or {}):
+            if u > 0 and k in H.HABILIDADES and H.HABILIDADES[k]['campo'] == 'batalhar' and not H.apelao(k) and not H.HABILIDADES[k].get('gesto') and k not in (p.get('habilidades') or {}):
                 if k not in hoje: vistas[k] = vistas.get(k, 0) + 1; hoje.add(k); mudou = True
                 if venceu and o['estado'] != 'pe' and k not in venc: venc.append(k)
     return ([['pessoa', pid, 'marca.vistas', 'poe', vistas]] + ([['pessoa', pid, 'marca.vencidas', 'poe', venc]] if venc != list(m.get('vencidas') or []) else [])) if mudou else []
@@ -1370,7 +1449,7 @@ def estalo(E, S, f, pid):
     m = p.get('marca') or {}; dia = E['relogio']['dia']
     if isinstance(m.get('estalo'), int) and dia - m['estalo'] < H.ESTALO_SEMANA: return [], '', ''
     fam = _familia(S, f['arma']); hb = p.get('habilidades') or {}
-    novas = [k for k in H.ESTALO_LISTA.get(fam, ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
+    novas = [k for k in H.ESTALO_LISTA.get(fam, H.TN.MAOS_NUAS if fam == 'punho' else ()) if k not in hb and 'E' in H.HABILIDADES[k]['origens']]
     if not novas or vagas_livres(p) < 1: return [], '', ''
     if not (novas := [k for k in novas if k not in __import__('evolui').gastas(p)]): return [], '', ''      # (a equipe, evolui) a que virou trança não se acende de novo
     ch = H.ESTALO[3 if d >= 3 else 2] + (H.num('olho_luta', 'estalo', grau_de(hb['olho_luta'])) if 'olho_luta' in hb else 0)
@@ -1540,14 +1619,19 @@ def mestres(E):
         if o == pid or q.get('estado') != 'vivo' or q.get('lugar') != p['lugar'] or q.get('rival') or not q.get('habilidades') or estado.fora(E, o): continue
         ks = [k for k, r in q['habilidades'].items() if k not in tem_ and k in H.HABILIDADES and 'Me' in H.HABILIDADES[k]['origens'] and grau_de(r) >= H.ENSINA_DESDE and not H.apelao(k)]
         serve = lambda k: bool(H.HABILIDADES[k]['armas'] and fam & set(H.HABILIDADES[k]['armas']))
-        ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0), key=lambda k: (not serve(k), k))
-        if ks: quem.append((not serve(ks[0]), o, q, ks))
+        sem_mao = lambda k: not serve(k) and mao_no(p, k) < 1      # (a equipe, novas) a técnica de ofício que vale com qualquer arma serve também a quem não tem a mão dela (até o Adepto): vem no fim da linha
+        ks = sorted((k for k in ks if serve(k) or not H.HABILIDADES[k]['armas'] and mao_no(p, k) > 0 or novas.serve_a(E, pid, k)), key=lambda k: (not serve(k), sem_mao(k), k))
+        if ks: quem.append(((not serve(ks[0])) + sem_mao(ks[0]), o, q, ks))
     if not quem: return []
-    quem.sort(key=lambda x: (x[0], x[1])); n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []
-    for _, o, q, ks in quem[:n]:
-        nao, preco, bl = ensino_conta(E, pid, o, ks[0])
-        L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
-    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - n}' if len(quem) > n else '')]
+    pede = lambda o, k: (c := ensino_conta(E, pid, o, k)) and (c[1] or (10 ** 9 if c[0] else 0)); quem = sorted(((x[0], pede(x[1], x[3][0]), *x[1:]) for x in quem), key=lambda x: x[:3])      # (a equipe, novas) dos que lhe servem igual, primeiro quem ensina de graça, depois o mais barato, e por último quem não o ensina: num lugar de muitos mestres a linha só mostra três
+    n, t = H.ENSINA_MESA['quem'], H.ENSINA_MESA['quantas']; L = []; ja = set()
+    for _, _, o, q, ks in quem:
+        ks = [k for k in ks if k not in ja]                 # (a equipe, novas) a técnica que outro daqui já ensina por menos não se repete
+        if not ks or len(L) >= n: continue
+        ja.update(ks[:t]); nao, preco, bl = ensino_conta(E, pid, o, ks[0])
+        diz = lambda k: (c := __import__('tabelas_build').curta(k)) and ': ' + c      # (a equipe, novas) o que ela faz, em duas ou três palavras: quem lê escolhe
+        L.append(f"{q['nome']} [{o}] {' e '.join(f'{nome(k)} ({k}{diz(k)})' for k in ks[:t])}" + (f' e mais {len(ks) - t}' if len(ks) > t else '') + (f', {preco} de prata o bloco' if preco else ', mas não a você' if nao else ', de graça'))
+    return ['Ensinam aqui (`habilidade.py ensina QUEM CHAVE`): ' + ' · '.join(L) + (f' · e mais {len(quem) - len(L)}' if len(quem) > len(L) else '')]
 
 
 def licao(E, pid, k, como):
@@ -1631,7 +1715,7 @@ def olhando(E, pid, lid=None):
 def trabalho(E, pid, oficio='forja', lid=None):
     """o que as habilidades de trabalho põem na obra de hoje (a forja e o couro): {prumo, tempera, tempera_so_teto, usou: [(chave, usos)], calor, diz}"""
     import estado
-    out = dict(prumo=0, tempera=0, tempera_so_teto=False, usou=[], calor=0, diz='')
+    out = dict(prumo=0, tempera=0, tempera_so_teto=False, usou=[], calor=0, diz='', folga=0, salva=0)
     p = E['gente'][pid]; hb = p.get('habilidades') or {}
     if oficio not in ('forja', 'couro') or not hb: return out
     m = p.get('marca') or {}; dia = E['relogio']['dia']; partes = []
@@ -1644,13 +1728,16 @@ def trabalho(E, pid, oficio='forja', lid=None):
         gp = grau_de(hb['paciencia']); pr = H.num('paciencia', 'prumo', gp)
         if H.num('paciencia', 'passiva', gp) or m.get('paciencia') == dia:
             out['usou'].append(('paciencia', 1))
-            if pr: out['prumo'] += pr; partes.append(f"a Paciência: prumo {pr}")
+            fg = out['folga'] = H.num('paciencia', 'folga', gp)      # (a equipe, catálogo) a obra que fecha solta o corpo
+            if pr: out['prumo'] += pr
+            if pr or fg: partes.append('a Paciência: ' + ' e '.join(([f'prumo {pr}'] if pr else []) + ([f'{fg} de cansaço a menos quando a obra fecha'] if fg else [])))
     if 'brio' in hb:
         q = olhando(E, pid, lid)
-        if q: pr = H.num('brio', 'prumo', grau_de(hb['brio'])); out['prumo'] += pr; out['usou'].append(('brio', 1)); partes.append(f"o Brio de Oficina ({q['nome']} olha): prumo {pr}")
+        if q: pr = H.num('brio', 'prumo', grau_de(hb['brio'])); out['prumo'] += pr; out['usou'].append(('brio', 1)); partes.append(f"o Brio de Oficina ({q['nome']} olha): prumo {pr}" + (f" e {al} de cansaço a menos por bloco" if (al := H.num('brio', 'alivio', grau_de(hb['brio']))) else ''))
     if 'tempera_certa' in hb and m.get('tempera_certa') == dia and hb['tempera_certa'].get('usada') != dia:
         gt = grau_de(hb['tempera_certa']); out['tempera'] = H.num('tempera_certa', 'cheios', gt); out['tempera_so_teto'] = bool(H.num('tempera_certa', 'so_teto', gt))
-        out['usou'].append(('tempera_certa', 1)); partes.append(f"a Têmpera Certa: {out['tempera']} cheio(s)" + (' (só no teto)' if out['tempera_so_teto'] else ''))
+        sv = out['salva'] = H.num('tempera_certa', 'salva', gt)      # (a equipe, catálogo) do Aprendiz, a obra que a leva e se perde devolve parte da matéria
+        out['usou'].append(('tempera_certa', 1)); partes.append(f"a Têmpera Certa: {estado.tantos(out['tempera'], 'cheio')}" + (' (só no teto)' if out['tempera_so_teto'] else '') + (f'; se a obra se perder, {"um quarto" if sv < .5 else "metade"} da matéria volta' if sv else ''))
     out['diz'] = '; '.join(partes)
     return out
 
@@ -1670,6 +1757,7 @@ def marca_obra(E, pid, h, errar, usou_tempera=False, venceu=False):
         ef += feito(E, pid, k, mm, d, venceu, f"fez com {nome(k)} uma obra de dureza {d}", diante=q['nome'] if q else None, ja=ef)
     if usou_tempera: ef.append(['pessoa', pid, 'hab.tempera_certa', 'usada', E['relogio']['dia']])
     if h.get('calor'): ef.append(['pessoa', pid, 'marca.malho', 'poe', None])
+    if h.get('folga') and p['corpo']['cansaco']: ef.append(['pessoa', pid, 'cansaco', 'soma', -min(h['folga'], p['corpo']['cansaco'])])      # (a equipe, catálogo) a Paciência: a obra sem pressa que fecha descansa o corpo
     return ef
 
 
@@ -1683,11 +1771,11 @@ def calor(E, pid, oid):
 
 
 def esquenta(E, pid, oid, calor0, feitos):
-    """os blocos seguidos esquentam (até o teto do grau); o preço: +1 de cansaço a cada 2 de calor"""
+    """os blocos seguidos esquentam (até o teto do grau); o preço: +1 de cansaço a cada 2 de calor (a cada 3 do Aprendiz, a cada 4 do Mestre)"""
     import estado
     r = _reg(E, pid, 'malho_quente')
     if not r: return
-    cal = min(H.num('malho_quente', 'calor', grau_de(r)), calor0 + feitos); x = cal // H.MALHO_CANSA_A_CADA - calor0 // H.MALHO_CANSA_A_CADA
+    cada = H.num('malho_quente', 'cansa_a_cada', grau_de(r)); cal = min(H.num('malho_quente', 'calor', grau_de(r)), calor0 + feitos); x = cal // cada - calor0 // cada
     ef = [['pessoa', pid, 'marca.malho', 'poe', dict(obra=oid, dia=E['relogio']['dia'], calor=cal, ate=estado.agora(E))]] + ([['pessoa', pid, 'cansaco', 'soma', x]] if x > 0 else [])
     estado.aplica(E, 'forjar', ef, onde=E['gente'][pid]['lugar'], quem=[pid], texto=f"o Malho Quente de {E['gente'][pid]['nome']}: calor {cal}")
 
@@ -1695,6 +1783,12 @@ def esquenta(E, pid, oid, calor0, feitos):
 def paciencia_hoje(E, pid):
     r = _reg(E, pid, 'paciencia')
     return bool(r) and (bool(H.num('paciencia', 'passiva', grau_de(r))) or (E['gente'][pid].get('marca') or {}).get('paciencia') == E['relogio']['dia'])
+
+
+def alivio(E, pid, oficio, lid=None):
+    """(a equipe, catálogo) o cansaço a menos em cada bloco da obra: a Paciência do dia (1) e o Brio, do Aprendiz, com alguém olhando (na forja e no couro); juntos, no máximo o que o bloco pesado cobra"""
+    r = _reg(E, pid, 'brio'); b = H.num('brio', 'alivio', grau_de(r)) if r and oficio in ('forja', 'couro') and olhando(E, pid, lid) else 0
+    return min(M.ESFORCO['pesado'], (1 if paciencia_hoje(E, pid) else 0) + b)
 
 
 def reparo(E, pid):
@@ -1720,7 +1814,8 @@ def de_dia(E, pid, k):
 # ---------- O TRATAR (a pilha do dia: a Mão que Esquenta; o Trato de Campo) ----------
 def trato(E, pid):
     r = _reg(E, pid, 'trato')
-    return dict(dias=H.num('trato', 'dias', grau_de(r)) if r else 0, grave_treinado=bool(r and H.num('trato', 'grave_treinado', grau_de(r))), dois=bool(r and H.num('trato', 'dois', grau_de(r))))
+    return dict(dias=H.num('trato', 'dias', grau_de(r)) if r else 0, grave_treinado=bool(r and H.num('trato', 'grave_treinado', grau_de(r))), dois=bool(r and H.num('trato', 'dois', grau_de(r))),
+                leve=bool(r and H.num('trato', 'leve', grau_de(r))))      # (a equipe, catálogo) do Aprendiz, o bloco de tratar não cansa
 
 
 def esquenta_pilha(E, pid):
@@ -1734,7 +1829,7 @@ def esquenta_pilha(E, pid):
 
 
 def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), pilha=True):
-    """o tratamento do dia (a cena): a dureza pela ferida (leve 2, grave 3); a pilha anda (+1 de cansaço a cada 2 tratados); as marcas da Mão que Esquenta e do Trato de Campo
+    """o tratamento do dia (a cena): a dureza pela ferida (leve 2, grave 3); a pilha anda (+1 de cansaço a cada 2 tratados; o grau alonga); as marcas da Mão que Esquenta e do Trato de Campo
     (e do Ferro em Brasa fora da luta), uma por cena. `marca=False`: o segundo paciente do mesmo bloco (o Trato de Campo do Perito) anda a pilha, sem outra marca."""
     import estado
     p = E['gente'][pid]; hb = p.get('habilidades') or {}; ef = []
@@ -1742,7 +1837,7 @@ def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), p
     if 'esquenta' in hb and pilha:
         n_ = esq['n'] + 1
         ef.append(['pessoa', pid, 'marca.esquenta', 'poe', dict(dia=E['relogio']['dia'], n=n_, ate=estado.agora(E) + 1)])
-        if n_ % H.ESQUENTA_CANSA_A_CADA == 0: ef.append(['pessoa', pid, 'cansaco', 'soma', 1])
+        if n_ % H.num('esquenta', 'cansa_a_cada', grau_de(hb['esquenta'])) == 0: ef.append(['pessoa', pid, 'cansaco', 'soma', 1])
     for k in (chaves if marca else ()):
         reg = hb.get(k)
         if not isinstance(reg, dict): continue
@@ -1760,25 +1855,25 @@ def marca_tratar(E, pid, b, esq, tr, marca=True, chaves=('esquenta', 'trato'), p
 
 
 def ferro(E, pid, paciente):
-    """O FERRO EM BRASA FORA DA LUTA (6.7; 1 bloco, com o ferido junto): o ferro quente fecha a ferida: a leve sara com 1 dia de repouso (no Grão-Mestre, também a grave, com 3);
-    dói: +1 de cansaço em quem o leva. A cena é a do tratamento do dia (a marca, uma por dia: a ferida leve 2, a grave 3)."""
+    """O FERRO EM BRASA FORA DA LUTA (6.7; 1 bloco, com o ferido junto): o ferro quente fecha a ferida: a leve sara com 1 dia de repouso, do Perito com meio (no Grão-Mestre, também a grave, com 3);
+    dói: no Iniciante, +1 de cansaço em quem o leva. A cena é a do tratamento do dia (a marca, uma por dia: a ferida leve 2, a grave 3)."""
     import estado, ato, magia_mundo, tabelas_mundo as M
     p = estado.presente(E, pid, 'passar o ferro em brasa'); r = _reg(E, pid, 'ferro_brasa') or sys.exit(f"{p['nome']} não tem o Ferro em Brasa")
-    q = magia_mundo._junto(E, pid, paciente); b = E['gente'][q]; gr = grau_de(r)
+    q = magia_mundo._junto(E, pid, paciente); b = E['gente'][q]; gr = grau_de(r); leve = H.num('ferro_brasa', 'leve', gr); cansa = H.num('ferro_brasa', 'cansa', gr); leve_diz = 'meio dia' if leve < 1 else f'{leve} dia'
     alvos = [i for i, x in enumerate(b['feridas']) if not x['grave'] or H.num('ferro_brasa', 'grave', gr)]
     if not alvos: sys.exit(f"{b['nome']} não tem ferida que o ferro feche" + (' (a grave, só o Ferro em Brasa do Grão-Mestre)' if b['feridas'] else ''))
     ef = []
     for i in alvos:
-        x = b['feridas'][i]; quer = M.FERIDA_DIAS[1 if x['grave'] else 0] - (H.FERRO_GRAVE_DIAS if x['grave'] else H.FERRO_LEVE_DIAS)
+        x = b['feridas'][i]; quer = M.FERIDA_DIAS[1 if x['grave'] else 0] - (H.FERRO_GRAVE_DIAS if x['grave'] else leve)
         if x['repouso'] < quer: ef.append(['ferida', q, 'repousa', quer - x['repouso'], i])
-    if not ef: sys.exit(f"as feridas de {b['nome']} já saram com {H.FERRO_LEVE_DIAS} dia de repouso: o ferro não as adianta")
-    ef.append(['pessoa', q, 'cansaco', 'soma', H.FERRO_CANSA])
+    if not ef: sys.exit(f"as feridas de {b['nome']} já saram com {leve_diz} de repouso: o ferro não as adianta")
+    if cansa: ef.append(['pessoa', q, 'cansaco', 'soma', cansa])
     ef += marca_tratar(E, pid, dict(feridas=[b['feridas'][i] for i in alvos]), dict(n=0, dias=0), None, chaves=('ferro_brasa',), pilha=False)
     nb, pq = ato.passa(E, pid, 1, 'cura', esforco='leve', mais=lambda i: ef, com=(q,) if q != pid else (), texto=f"{p['nome']} passa o ferro em brasa nas feridas de {b['nome']}", uso='prece')
     if not nb: sys.exit(f"o ferro não se passou: {pq}")
     sb = sobe(E, pid)
-    return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {H.FERRO_LEVE_DIAS} dia de repouso"
-            + (f"; a grave, com {H.FERRO_GRAVE_DIAS}" if H.num('ferro_brasa', 'grave', gr) else '') + f"); dói: +{H.FERRO_CANSA} de cansaço em {b['nome']}"
+    return (f"{p['nome']} passa o ferro em brasa em {b['nome']}: {len(alvos)} ferida(s) se fecham (a leve sara com {leve_diz} de repouso"
+            + (f"; a grave, com {H.FERRO_GRAVE_DIAS}" if H.num('ferro_brasa', 'grave', gr) else '') + ')' + (f"; dói: +{cansa} de cansaço em {b['nome']}" if cansa else '; dói, e o corpo aguenta')
             + (f". {'; '.join(sb)}" if sb else '') + (f'. PAROU: {pq}' if pq else '.'))
 
 
@@ -1931,14 +2026,16 @@ def ver(k=None):
     if k is None:
         L_ = [f"AS HABILIDADES ({len(H.HABILIDADES)}), por campo (o grau: {' · '.join(H.GRAUS)}; a força de cada grau: I até o fraco, Ap e Ad até o normal, P e M até o forte, GM até o teto)"]
         for c in H.CAMPOS:
-            L_.append(f"{c.upper()}: " + ' · '.join(f"{Nome(x)} [{x}] ({h['teto']})" for x, h in H.HABILIDADES.items() if h['campo'] == c and not h.get('arte')))
+            L_.append(f"{c.upper()}: " + ' · '.join(f"{Nome(x)} [{x}] ({h['teto']})" for x, h in H.HABILIDADES.items() if h['campo'] == c and (not h.get('arte') or x == 'romper_linha')))
         for a in ('fio', 'haste', 'peso', 'tiro'):
             L_.append(f"AS ARTES {dict(fio='DO FIO', haste='DA HASTE', peso='DO PESO', tiro='DO TIRO')[a]} ({', '.join(H.ARTE_ARMAS[a])}): " + ' · '.join(f"{Nome(x)} [{x}] ({h['porte']}: {H.HABILIDADES[x]['custo']})" for x, h in H.ARTES.items() if h['arvore'] == a))
+        L_ += novas.catalogo()                              # (a equipe, novas) as dos ofícios, das tradições e das mãos, e os gestos da arma
         return '\n'.join(L_)
     k2 = H.chave(k) or sys.exit(f'habilidade desconhecida: "{k}" (`habilidade.py ver`)')
     h = H.HABILIDADES[k2]
     L_ = [f"{Nome(k2).upper()} [{k2}] — {h['campo']} · {RITMO_DIZ.get(h['tipo'], h['tipo'])} · {RITMO_DIZ.get(h['ritmo'], h['ritmo'])} · custo: {h['custo']} · caminho: {h['caminho']} · teto: {h['teto']} · origem: {', '.join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k2))}"
           + (f" · arma: {', '.join(h['armas'])}" if h.get('armas') else ''), f"  {h['faz']}"]
+    if h.get('gesto'): L_[0] = f"{Nome(k2).upper()} [{k2}] — custo: {h['custo']}" + (f" · arma: {', '.join(h['armas'])}" if h.get('armas') else ' · qualquer arma')      # (a equipe, novas)
     def num_diz(x):
         if isinstance(x, bool): return 'sim' if x else 'não'
         if isinstance(x, tuple) and len(x) == 2 and all(isinstance(y, int) for y in x): return f"{x[0]} de d{x[1]}" if k2 == 'trunfos' else f"{x[0]} custam {x[1]}"
@@ -1946,7 +2043,8 @@ def ver(k=None):
         if isinstance(x, float): return f"{round(100 * x)}%" if x < 1 else f"{x:g}".replace('.', ',')
         return str(x)
     if k2 in H.ARTES: return '\n'.join(L_ + _ver_arte(k2))
-    for c, v in h['g'].items(): L_.append(f"  {c}: " + ' · '.join(f"{H.CURTO[i]} {num_diz(x)}" for i, x in enumerate(v)))
+    for c, v in h['g'].items():      # (a equipe, catálogo) o número com o nome que a mesa usa, e não o do campo
+        if H.TC.rotulo(k2, c): L_.append(f"  {H.TC.rotulo(k2, c)}: " + ' · '.join(f"{H.CURTO[i]} {H.TC.valor(k2, c, x) or num_diz(x)}" for i, x in enumerate(v)))
     if h.get('medido'): L_.append('  medido (o contrato): ' + ' · '.join(f"{H.CURTO[i]} {x:+.1f}".replace('.', ',') for i, x in enumerate(h['medido'])) + (' (a HB1 remede pelas regras de P2 e P3)' if h['mede'] == 'remede' else ''))
     if h.get('licao'): L_.append(f"  a lição: {h['licao']}")
     return '\n'.join(L_)
@@ -1977,6 +2075,7 @@ if __name__ == '__main__':
     elif pos[0] == 'ferro' and len(pos) == 2: out = ferro(E, pid, pos[1])
     elif pos[0] == 'licao' and len(pos) == 3: out = licao(E, pid, pos[1], pos[2])
     elif pos[0] == 'estuda' and len(pos) == 2: out = estuda(E, pid, pos[1])
+    elif pos[0] in (CT := __import__('catalogo')).ORDENS: out = CT.ordem(E, pid, pos, op) or sys.exit(CT.__doc__.partition('Uso:\n')[2].rstrip())      # (a equipe, catálogo) benze, talho, talhos, cumpre
     elif pos[0] in ('paciencia', 'paciência', 'tempera', 'têmpera') and len(pos) == 1: out = de_dia(E, pid, 'paciencia' if pos[0].startswith('paci') else 'tempera_certa')
     else: print(__doc__); sys.exit()
     estado.grava(E); print(out); print(ato.ultima_linha(E, pid))

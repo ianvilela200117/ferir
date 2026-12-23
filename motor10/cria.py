@@ -148,7 +148,7 @@ def build_linhas(E, b, letra='', berco=None):
     import classe, habilidade as HB
     f = classe.ficha_de(E, b['classe']); nome, faz = _unica(b['classe']); hs = [HB.Nome(h).split(' ', 1)[-1] for h in f['H']]; muda = _muda(E, berco, b) if berco else ''
     return [f"{letra + ') ' if letra else ''}{b['nome'].upper()}, de {b['arma']}: {b['quem']}" + ('' if b.get('luta', True) else ' [de ofício: na luta, a mais fraca das três]') + (f" · muda o que o berço leva: {muda}" if muda else ''),
-            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, oferta=True)}" for k in TB.tecs(b)),
+            'Luta: ' + ' · '.join(f"{_sem_artigo(HB.nome(k))}, {TB.faz(k, g, oferta=True)}" for k, g in TB.ordens(b)),      # (a equipe, novas) e o lance do berço
             f"Classe {_sem_artigo(f['nome'])} (dá {' e '.join(hs)})" + (f", e só dela {nome[:1].upper() + nome[1:]}: {faz[:1].lower() + faz[1:]}" if nome else '') + f". Contra: {b['contra']}" + (f"; {_fraqueza(f)}" if f.get('fraqueza') else '')]
 
 
@@ -177,7 +177,7 @@ def ofertas(E):
     import povos
     L = [f'OS POVOS (cada um é o melhor numa coisa (+) e o pior noutra (−). {povos.diz_caminhos()[0].upper() + povos.diz_caminhos()[1:]}. Só o humano tem a segunda inclinação):']
     for i, p in enumerate(POVOS): o = povos.oferta(p); L += [f"  {LETRAS[i]}) {o[0]}"] + ['   ' + x for x in o[1:]]
-    L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva) E AS BUILDS (a, b ou c: três jeitos de nascer em cada berço. A arma, duas técnicas de luta e uma '
+    L += ['', 'OS BERÇOS (a família onde você nasce: o lugar, o ofício, os parentes, o que você leva) E AS BUILDS (a, b ou c: três jeitos de nascer em cada berço. A arma, duas técnicas de luta (em dez builds, três) e uma '
           'classe com a habilidade que só ela tem, tudo de presente; dita a build, a arma e o que ela muda valem no lugar do que o berço leva):']
     for i, b in enumerate(bercos(E)): L.append(_berco_cheio(E, i, b)); L += builds(E, b['molde'], berco=b)
     L += ['', 'A INCLINAÇÃO (o caminho em que o dado do talento rola duas vezes e vale o melhor):']
@@ -196,6 +196,7 @@ def perguntas(E):
     ops.append(('Que inclinação? (o caminho em que o dado do talento rola duas vezes)', [f"{LETRAS[i]}={c}" for i, c in enumerate(TT.CAMINHOS)], 'inclinacao'))
     ops.append((_txt_build(bs), [f"{'abc'[k]}={('a primeira', 'a segunda', 'a terceira')[k]} build do seu berço" for k in range(3)], 'build'))
     ops.append(('Só se é humano: a segunda inclinação? (outro caminho, e ele vale como caminho forte: o dado do talento rola três vezes; quem não é humano não responde)', [f"{LETRAS[i]}={c}" for i, c in enumerate(TT.CAMINHOS)] + [f"{LETRAS[len(TT.CAMINHOS)]}=nenhuma"], 'inclinacao2'))
+    ops.append(__import__('veio').pergunta() + ('veio',))      # (a equipe, veio) a sexta, a única que não é obrigatória: em que veio nasce a única dele
     for txt, opc, campo in ops:
         turno.pergunta(E, txt, opc); t['perguntas'][-1]['cria'] = campo
     return 'as perguntas da criação estão abertas (e o nome, o jogador diz por extenso).'
@@ -219,6 +220,7 @@ def respondeu(E):
 
 
 CAMPOS = ('povo', 'berco', 'inclinacao', 'build', 'inclinacao2')
+ORDEM = CAMPOS + ('veio',)      # (a equipe, veio) a sexta é à escolha: quem não a responde nasce com a única de todo mundo
 
 
 def _campo(c, letra, codigo):
@@ -227,12 +229,14 @@ def _campo(c, letra, codigo):
     if c == 'povo': return POVOS[k] if k < len(POVOS) else sys.exit(f'o povo "{letra}" não existe (a a {LETRAS[len(POVOS) - 1]})')
     if c == 'berco': return k
     if c == 'build': return letra if letra in 'abc' else sys.exit(f'a build é a, b ou c, as três do berço (veio "{codigo}")')
+    if c == 'veio': return __import__('tabelas_veio').LETRA.get(letra) or sys.exit(f'o veio da única é a, b, c ou d (e não "{codigo}")')      # (a equipe, veio)
     if k == len(TT.CAMINHOS) and c == 'inclinacao2': return None
     return TT.CAMINHOS[k] if k < len(TT.CAMINHOS) else sys.exit(f'o caminho "{letra}" não existe')
 
 
 NOMES = dict(povo='o povo', berco='o berço', inclinacao='a inclinação', build='a build', inclinacao2='a segunda inclinação')      # como se diz cada campo ao Mestre (a recusa não fala em chave de programa)
 POR_EXTENSO = dict(povo='`povo=anão`', berco='`berco=c`', inclinacao='`inclinacao=forja`', inclinacao2='`inclinacao2=peso`, ou `inclinacao2=nenhuma`')
+NOMES['veio'] = 'o veio da única'; POR_EXTENSO['veio'] = '`veio=fundo`, `veio=largo`, `veio=leve` ou `veio=comum`'      # (a equipe, veio)
 
 
 def _livre(E, r):
@@ -242,6 +246,7 @@ def _livre(E, r):
     c = r['cria']; t = liso(r.get('opcao') or ''); tem_ = lambda nome: liso(nome) in t
     if c == 'povo': ms = [x for x in POVOS if tem_(x)]
     elif c == 'berco': ms = [i for i, b in enumerate(bercos(E)) if tem_(b['molde']) or tem_(E['gente'][b['chefe']]['nome'])]
+    elif c == 'veio': ms = [v for v in ('fundo', 'largo', 'leve') if tem_(v)] or (['comum'] if tem_('todo mundo') or tem_('comum') else [])      # (a equipe, veio)
     else:
         ms = [x for x in TT.CAMINHOS if tem_(x)]
         if c == 'inclinacao2' and not ms and (tem_('nenhuma') or tem_('nenhum')): return None, None
@@ -265,8 +270,8 @@ def _lido(E, codigos=''):
             if nao: ruins[c] = nao
             else: out[c] = v; fonte[c] = 'caderno'
     for n, l in re.findall(r'(\d+)\s*([a-zA-Z])', codigos or ''):
-        n = int(n); l = l.lower(); c = de.get(n) if de else (CAMPOS[n - 1] if 1 <= n <= len(CAMPOS) else None)
-        if c is None: sys.exit(f'o código "{n}{l}" não é de nenhuma pergunta da criação (' + (', '.join(f'{k}: {NOMES[v]}' for k, v in sorted(de.items())) if de else '1 povo · 2 berço · 3 inclinação · 4 build · 5 segunda inclinação') + ')')
+        n = int(n); l = l.lower(); c = de.get(n) if de else (ORDEM[n - 1] if 1 <= n <= len(ORDEM) else None)
+        if c is None: sys.exit(f'o código "{n}{l}" não é de nenhuma pergunta da criação (' + (', '.join(f'{k}: {NOMES[v]}' for k, v in sorted(de.items())) if de else '1 povo · 2 berço · 3 inclinação · 4 build · 5 segunda inclinação · 6 o veio da única') + ')')
         if c == 'build' and l == LETRAS[len(TT.CAMINHOS)] and not de: continue      # o "4r" de antes (nenhuma segunda inclinação), dito sem as perguntas abertas
         out[c] = _campo(c, l, f'{n}{l}'); fonte[c] = 'código'; ruins.pop(c, None)
     return out, fonte, ruins
@@ -322,6 +327,7 @@ def pedido(E, codigos='', op=None):
     if op.get('berco'): d['berco'] = _berco_letra(E, op['berco']); fonte['berco'] = 'extenso'; ruins.pop('berco', None)
     if 'inclinacao2' in op:                                 # `inclinacao2=` (vazio) e `inclinacao2=nenhuma` LIMPAM a que o caderno guardou: o que se diz por extenso vale de verdade
         v = op['inclinacao2'].strip(); d['inclinacao2'] = None if v.lower() in ('', 'nenhuma', 'nenhum', 'r', '-') else v; fonte['inclinacao2'] = 'extenso'; ruins.pop('inclinacao2', None)
+    if op.get('veio'): d['veio'] = __import__('veio').le(op['veio']) or sys.exit(f'o veio da única é {POR_EXTENSO["veio"]} (e não "{op["veio"]}"). Nada nasceu.'); fonte['veio'] = 'extenso'; ruins.pop('veio', None)      # (a equipe, veio)
     if ruins: sys.exit(' '.join(ruins.values()))
     num = {q['cria']: q['n'] for q in t['perguntas'] + [r for r in t.get('respondidas') or []] if q.get('cria') and isinstance(q.get('n'), int)}
     falta = [c for c in ('povo', 'berco', 'inclinacao', 'build') if d.get(c) is None]
@@ -351,14 +357,15 @@ def pedido(E, codigos='', op=None):
         if dita in todas and (b is None or b['nome'] != dita):
             dele = ', '.join(f"{'abc'[k]}) {x['nome']}" for k, x in enumerate(tres))
             sys.exit(f'a build respondida foi {dita}, que não é do berço {LETRAS[i]} (as dele: {dele}): diga a build de novo no próprio nasce (`cria.py nasce "{num.get("build", 4)}a" nome=NOME`). Nada nasceu.')
-    cad = _lido(E)[0]; acha = lambda x: (TB.acha(bs[i]['molde'], x) or {}).get('nome', x); valeu = dict(d, berco=_familia(bs[i]), build=acha(d['build']), inclinacao2=d['inclinacao2'] or 'nenhuma')
+    if d.setdefault('veio', None) and TB.acha(bs[i]['molde'], d['build']): m_, nao = __import__('veio').ao_nascer(TB.acha(bs[i]['molde'], d['build'])['classe'], d['veio']); d['veio'] = m_['v']; avisos += [nao] if nao else []      # (a equipe, veio) o que não serve à única desta build não se finge: o aviso diz
+    cad = _lido(E)[0]; acha = lambda x: (TB.acha(bs[i]['molde'], x) or {}).get('nome', x); valeu = dict(d, berco=_familia(bs[i]), build=acha(d['build']), inclinacao2=d['inclinacao2'] or 'nenhuma', veio=__import__('tabelas_veio').NOME[d['veio'] or 'comum'])
     for r in t.get('respondidas') or []:                    # O CADERNO DIZ O QUE VALEU: quem trocou no nascimento a 5 que a recusa barrou (forja e forja → peso) seguia com "segunda inclinação → forja" na MESA e no RETOMAR
         c = r.get('cria')
         if c and (cad.get(c) != d[c] if c != 'build' else cad.get('berco', i) != i or acha(cad.get(c)) != valeu[c]): r.update(cod='ao nascer', opcao=f"{valeu[c]} (antes: {r['opcao']})")
     return d, avisos
 
 
-def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
+def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None, veio=None):
     """O PERSONAGEM NASCE (o dado do mundo, uma vez): no lugar da família, nível 5, os atributos do berço + o povo + o dado, o talento e o dom com a inclinação,
     as peças, a prata e a carga do berço, a mão de Iniciante (com o treino que a explica), os laços com os parentes (e a memória deles).
     (a etapa do Dia 310) A BUILD (a, b ou c do berço, ou o nome dela): a arma, as duas técnicas e a classe Comum com que ele nasce (tabelas_build.py). Quem chama a função sem a build
@@ -388,6 +395,7 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
                pais=[chefe] if laco == 'pai' else [])
     reg = povos.nasce(E, pid, reg, povo)
     if mag: reg['feiticos'] = list(mag['feiticos'])
+    reg['marca']['veio_unica'], sem_veio = __import__('veio').ao_nascer(bd['classe'], veio)      # (a equipe, veio) em que veio nasce a única dele (sem resposta: o de todo mundo, e a escolha fica para a Firmada)
     reg['marca']['licao'] = __import__('leva_magia').licao_de(mag)      # (a segunda leva) a última lição de casa: o truque (e, na tradição, o feitiço) que ele escolhe
     if mag and mag.get('tradicao'):                         # (a etapa do Dia 310) o berço de uma tradição: ela, e o laço ou a dívida que ela pede (do ermo de quem o criou, se é do verde)
         import mare
@@ -421,12 +429,14 @@ def nasce(E, povo, berco, inclinacao, nome, inclinacao2=None, build=None):
     import peso
     peso.nasce_fio(E, pid)                                 # (a etapa do peso) no mundo que já passou pela entrada, o personagem nasce com o fio (segredo do Mestre)
     fecha_perguntas(E); __import__('leva_magia').pergunta(E, pid)
+    __import__('porta').nasce(E, pid)                      # (a equipe, porta) o primeiro dia: o pedido do fio, o quadro de perto, a conta de quando a porta bate
     P = estado.valida(E)
     if P: sys.exit('O PERSONAGEM NASCEU TORTO:\n  ' + '\n  '.join(P))
     p = E['gente'][pid]; import magia_mundo
     de_onde = (f", {do_chefe} da bolsa de {ch['nome']} e {do_lugar} do caixa {estado.de(E, lugar)}" if do_chefe and do_lugar else f", da bolsa de {ch['nome']}" if do_chefe else f", do caixa {estado.de(E, lugar)}" if do_lugar else '')
     return (f"{nome} nasceu {estado.em(E, lugar)}: {p['idade']} anos, do povo dos {TP.PLURAL[povo]}, {sobre}.\n"
             f"A build:\n" + '\n'.join('  ' + x for x in build_linhas(E, bd)) + "\n"
+            + ''.join(x + '\n' for x in __import__('veio').nasceu_diz(E, pid) + ([sem_veio] if sem_veio else [])) +      # (a equipe, veio) o veio da única, com os números dele
             f"Atributos: {', '.join(f'{k} {v}' for k, v in p['atributos'].items())} · PV {p['pv']} · {p['moedas']} de prata{de_onde}" + (f' (a casa está apertada: daria {daria})' if leva < daria else '') + '.\n'
             + ''.join(x + '\n' for x in magia_mundo.compromisso_diz(E, pid))      # o voto, o laço ou a dívida que ele traz do berço: qual é, e o que o quebra (ele SABE o dele)
             + ''.join(x + '\n' for x in __import__('leva_magia').voce(E, pid))
@@ -453,6 +463,7 @@ def _nasce_sabendo(E, pid, bd):
         k = TB._hab(x)
         if isinstance(x, tuple): ef.append(['pessoa', pid, 'arvore', 'poe', x[1]])
         ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem='arvore' if isinstance(x, tuple) else _origem(k), grau=TB.GRAU)])
+    if bd.get('lance'): ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=bd['lance'], origem=_origem(bd['lance']), grau=TB.LANCE_GRAU)])      # (a equipe, novas) o lance do berço, na terceira vaga
     k = bd['classe']; f = cl.ficha_de(E, k)
     if not cl.numero(E['gente'][pid], f): sys.exit(f"a build {bd['nome']} não tem a mão que {f['nome']} pede")      # erro da tabela, não do jogador (a prova BN1)
     ef.append(['pessoa', pid, 'classe', 'toma', dict(chave=k, via='gera', voto=None, linha=[], nome=f['nome'], **cl._extra(k, f))])
@@ -486,14 +497,14 @@ def reabre(E, mesmo=False):
             n = next(k for k in range(n + 1, n + 1000) if k not in usados); q['n'] = n; t['perguntas'].append(q)
     P = estado.valida(E)
     if P: sys.exit('A CRIAÇÃO NÃO REABRIU, o estado ficou torto:\n  ' + '\n  '.join(P))
-    return (f"a criação está aberta: as perguntas {', '.join(str(q['n']) for q in t['perguntas'] if q.get('cria'))} (o jogador responde \"1a.2b.3c.4a\", e diz o nome; o humano, também a 5: um caminho, ou \"5r\", nenhuma)."
+    return (f"a criação está aberta: as perguntas {', '.join(str(q['n']) for q in t['perguntas'] if q.get('cria'))} (o jogador responde \"1a.2b.3c.4a\", e diz o nome; o humano, também a 5: um caminho, ou \"5r\", nenhuma; a 6, o veio da única, é à escolha)."
             + (f" As outras passaram a {', '.join(str(q['n']) for q in outras)}: a que o jogador já decidiu fecha-se com a resposta dele (`turno.py responde`), ou volta a ser a 1 depois do nascimento." if outras else ''))
 
 
 def _deixa_cadeira(E, mortos):
     """o que morreu sem herdeiro sai da cadeira do jogador (a vida segue com um estranho)"""
     if mortos: estado.aplica(E, 'heranca', [['pessoa', k, 'jogador', 'poe', None] for k in mortos] + [['pessoa', k, 'herdeiro', 'poe', None] for k in mortos if E['gente'][k].get('herdeiro')],      # (turno 53) o herdeiro morto também sai
-                             texto='o personagem morto sai da cadeira do jogador')
+                             texto='o personagem morto sai da cadeira do jogador'); __import__('encomendas').orfas(E)      # (a bancada inteira) o pedido que esperava a resposta dele sai da caixa
 
 
 def _familia_diz(E, lacos):
@@ -551,6 +562,7 @@ def herda(E):
     if p.get('casa') and E['gente'][h].get('casa') != p['casa']: ef.append(['pessoa', h, 'casa', 'poe', p['casa']])
     ef += [['pessoa', eu, 'herdeiro', 'poe', None], ['pessoa', eu, 'jogador', 'poe', None], ['pessoa', h, 'jogador', 'poe', True]]
     estado.aplica(E, 'heranca', ef, onde=E['gente'][h]['lugar'], quem=[h], texto=f"{E['gente'][h]['nome']} herda de {p['nome']}: a casa, {len(fica)} peças, e os amigos e os inimigos dele")
+    __import__('encomendas').orfas(E)                       # (a bancada inteira) o pedido que esperava a resposta do morto sai da caixa; a obra entregue segue o caminho dela
     if mat: frentes.nemesis(E, h, mat if mat in E['gente'] else f"esp:{mat}@{onde}", onde or E['gente'][h]['lugar']); L.append(f"Quem matou {p['nome']} vira o nêmesis da casa.")
     return f"O jogo segue com {E['gente'][h]['nome']} ({estado.em(E, E['gente'][h]['lugar'])})." + (' ' + ' '.join(L) if L else '')
 
@@ -559,7 +571,7 @@ def herda(E):
 def _numeros(E):
     """o número com que cada pergunta da criação está no caderno ({campo: n ou None}); sem pergunta nenhuma, a ordem de hoje (1 povo · 2 berço · 3 inclinação · 4 build · 5 segunda)"""
     t = E['turno']; num = {q['cria']: q['n'] for q in list(t.get('respondidas') or []) + t['perguntas'] if q.get('cria') and isinstance(q.get('n'), int)}
-    return {c: num.get(c) if num else k + 1 for k, c in enumerate(CAMPOS)}
+    return {c: num.get(c) if num else k + 1 for k, c in enumerate(ORDEM)}
 
 
 def _n(*ns): ns = [str(x) for x in ns if x]; return f" ({'; '.join(ns)})" if ns else ''
@@ -585,15 +597,16 @@ def _bercos_curtos(E, num, escolhido=None):
     respondido): as três builds DELE por inteiro, e as dos outros ficam para o `cria.py ofertas curto`.
     (a revisão da etapa) Entre parênteses ia só a arma ("espada"), e quem escolhia o Duelista de Taverna não lia que ficava sem o couro do berço: agora a lista é a do nascimento"""
     import classe, habilidade as HB
-    L = [f"OS BERÇOS{_n(num['berco'])} E AS BUILDS DE CADA UM{_n(num['build'], None if escolhido is not None else 'entre parênteses, tudo o que ela leva')}" + ('' if escolhido is None else f"; o berço {LETRAS[escolhido]} foi o respondido: as três builds dele por inteiro (as dos outros: `cria.py ofertas curto`)") + ':']
+    ditas = set(); tec = lambda k: _sem_artigo(HB.nome(k)) + ('' if k in ditas else ditas.add(k) or f' ({TB.curta(k)})')      # (a equipe, novas) o que a técnica faz, dito uma vez: a MESA da criação cabe inteira no celular
+    L = [f"OS BERÇOS{_n(num['berco'])} E AS BUILDS DE CADA UM{_n(num['build'], None if escolhido is not None else 'entre parênteses, tudo o que ela leva e, na primeira vez, o que a técnica faz; no fim, a classe e a única dela')}" + ('' if escolhido is None else f"; o berço {LETRAS[escolhido]} foi o respondido: as três builds dele por inteiro (as dos outros: `cria.py ofertas curto`)") + ':']
     for i, b in enumerate(bercos(E)):
-        L.append(f"  {LETRAS[i]}) {_familia(b)} · leva {_prata_hoje(E, b)} · na luta começa {TB.na_luta(b['molde']).split(':')[0]}")
+        L.append(f"  {LETRAS[i]}) {_familia(b)} · leva {_prata_hoje(E, b)} · na luta: {TB.na_luta(b['molde']).split(':')[0]}")
         if escolhido == i: L += builds(E, b['molde'], berco=b)
         if escolhido is not None: continue
         for j, bd in enumerate(TB.BUILDS[b['molde']]):
-            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = _muda(E, b, bd, pecas_=False); da = _da_build(b['molde'], bd)
+            f = classe.ficha_de(E, bd['classe']); un = _unica(bd['classe'])[0]; muda = re.sub(r' \(não \d+\)', '', _muda(E, b, bd, pecas_=False)); da = _da_build(b['molde'], bd)      # (a equipe, novas) o que o berço dava está na linha dele, em cima
             leva = _e(map(_peca_diz, da[2])) + (', e magia' if (da[5] or {}).get('tradicao') else '')
-            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(_sem_artigo(HB.nome(k)) for k in TB.tecs(bd))}; classe {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
+            L.append(f"    {'abc'[j]}) {bd['nome']} ({leva}): {' + '.join(tec(k) for k, _ in TB.ordens(bd))}; {_sem_artigo(f['nome'])}" + (f", com {un}" if un else '') + ('' if bd.get('luta', True) else ' [de ofício]')
                      + (f" · muda: {muda}" if muda else ''))
     return L
 
@@ -641,7 +654,8 @@ def para_nascer(E):
     """a linha "Para nascer" da MESA da criação, com os números que as perguntas têm hoje no caderno"""
     num = _numeros(E); cod = '.'.join(f"{num[c]}{l}" for c, l in (('povo', 'a'), ('berco', 'c'), ('inclinacao', 'e'), ('build', 'b')) if num[c]); n5 = num['inclinacao2'] or 5
     return (f'**Para nascer:** `turno.py responde "{cod}"` e `cria.py nasce nome=NOME`, ou de uma vez `cria.py nasce "{cod}" nome=NOME`. Nada se completa sozinho: o que faltar (o povo, o berço, '
-            f'a inclinação, a build), o nascimento recusa e diz; o humano diz também a {n5} (um caminho, ou "{n5}{LETRAS[len(TT.CAMINHOS)]}": nenhuma).')
+            f'a inclinação, a build), o nascimento recusa e diz; o humano diz também a {n5} (um caminho, ou "{n5}{LETRAS[len(TT.CAMINHOS)]}": nenhuma).'
+            + (f' A {num["veio"]} (o veio da única) é à escolha: sem ela, a única nasce como a de todo mundo.' if num.get('veio') else ''))      # (a equipe, veio)
 
 
 def perguntas_linhas(E):
@@ -709,6 +723,8 @@ def so_mestre(E):
     velha = _lista_velha(E, bercos(E))                      # a pergunta do berço (aberta ou respondida) que não é a de hoje: a sessão caiu entre a entrada e o `reabre`, ou o relógio andou
     if velha: L.append(f"ATENÇÃO: {velha} Antes de o jogador responder (ou nascer): `python3 cria.py reabre` abre as perguntas de hoje.")
     if ja_respondeu(E): L.append(ja_respondeu(E))
+    cs = {q.get('cria') for q in E['turno']['perguntas'] + list(E['turno'].get('respondidas') or [])}
+    if 'build' in cs and 'veio' not in cs: L.append('estas perguntas da criação são de antes do veio da única (a sexta, à escolha): `python3 cria.py reabre` abre as de hoje, ou diga `veio=fundo` (largo, leve ou comum) no `cria.py nasce`.')      # (a equipe, veio)
     return L
 
 
@@ -731,7 +747,7 @@ if __name__ == '__main__':
     elif pos[0] == 'perguntas': print(perguntas(E)); estado.grava(E)
     elif pos[0] == 'nasce':
         d, avisos = pedido(E, pos[1] if len(pos) > 1 else '', op)      # o que o jogador pediu, conferido: o caderno, os códigos ditos aqui e o que veio por extenso (que vale por cima); recusa o que falta
-        out = nasce(E, d['povo'], d['berco'], d['inclinacao'], op.get('nome', ''), d['inclinacao2'], d['build'])
+        out = nasce(E, d['povo'], d['berco'], d['inclinacao'], op.get('nome', ''), d['inclinacao2'], d['build'], d['veio'])
         estado.grava(E)
         import turno; turno.abre(E)
         print(out + ''.join('\n' + x for x in avisos) + '\nA MESA se refez: `turno.py abre`.')

@@ -285,6 +285,42 @@ FEITICOS.update(_TF.T1)
 TRUQUES = ('acender', 'benzedura', 'conservar', 'remendar', 'aquietar') + _TF.TRUQUES_NOVOS      # os truques da casa (a luz não está aqui: ela vai à luta)
 GRAU_MAX = 5                # o grau mais alto de feitiço (o 4 não tem feitiço: é onde chega o "um grau acima" do sangue; o 5, o apelão)
 def nome_feitico(k): return FEITICOS.get(k, {}).get('nome') or (k if k == 'mau-olhado' else k.replace('-', ' '))      # o nome à mesa: "lança de fogo", "quebrar maldição", "mau-olhado"
+# (a equipe, MAGIA) O NOME COMO SE ESCREVE: com espaço ou com hífen, com acento ou sem, maiúscula ou não ("lanca de fogo" é a lança-de-fogo). A ordem da luta e os comandos leem por aqui
+_CHAVES = {}
+def chave_nome(s):
+    """o nome reduzido ao que se compara: minúsculo, sem acento, o hífen valendo espaço"""
+    s = str(s)
+    if s not in _CHAVES:
+        import unicodedata
+        _CHAVES[s] = ' '.join(''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn').replace('-', ' ').split())
+    return _CHAVES[s]
+
+
+def acha_feitico(pal, sabe=()):
+    """o feitiço cujo nome está no começo destas palavras: (a chave, quantas palavras são o nome); o nome mais comprido vence ("cura em roda" antes de "cura"). Sem nome inteiro, serve o começo
+    do nome de um só dos que a pessoa `sabe` ("bola" é a bola de fogo de quem só sabe essa). (None, 0): nenhum"""
+    nomes = {}
+    for k in FEITICOS: nomes.setdefault(chave_nome(k), k); nomes.setdefault(chave_nome(nome_feitico(k)), k)
+    for n in range(len(pal), 0, -1):
+        k = nomes.get(chave_nome(' '.join(pal[:n])))
+        if k: return k, n
+    cs = [k for k in sabe if pal and k in FEITICOS and chave_nome(nome_feitico(k)).split()[0] == chave_nome(pal[0])]
+    return (cs[0], 1) if len(cs) == 1 else (None, 0)
+
+
+def feitico_dito(pos, i, sabe=()):
+    """(os comandos) a lista de palavras com o nome do feitiço que começa na casa i juntado numa palavra só, a chave dele: ['estudar', 'lança', 'de', 'fogo', 'ermo'] vira ['estudar', 'lança-de-fogo', 'ermo']"""
+    k, n = acha_feitico(pos[i:], sabe)
+    return pos[:i] + [k] + pos[i + n:] if k else pos
+
+
+def quis_dizer(txt, sabe=None):
+    """para a recusa: ' (quis dizer: seta?)', do nome mais parecido (entre os que a pessoa sabe, se `sabe`); '' se nenhum se parece"""
+    import difflib
+    nomes = {chave_nome(nome_feitico(k)): k for k in (sabe if sabe is not None else FEITICOS)}; m = difflib.get_close_matches(chave_nome(txt), list(nomes), 1, 0.6)
+    return f' (quis dizer: {nome_feitico(nomes[m[0]])}?)' if m else ''
+
+
 # OS TRAÇOS NOVOS (a lista fechada que a luta roda nesta etapa). NÃO entram no tabelas_bichos.TRACOS (a meta da etapa 2 sobre a lista dos bichos fica como está):
 # a frase de cada um mora na página das criaturas (tabelas_criaturas.TRACOS); os números, na página da magia na luta (tabelas_magia)
 TRACOS_NOVOS = ('resiste', 'imaterial', 'amaldiçoa', 'lança', 'sem vida', 'ossos', 'dreno', 'ardente', 'noturno')

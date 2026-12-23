@@ -231,9 +231,9 @@ def _soma(E, p, qual, bem=None):
     já se viu, o vício, o pé que cresceu, o povo, a pena do corpo)"""
     import arvore, dons, tabelas_dons as TD, povos, unica_oficio
     povo = getattr(povos, 'mod', lambda *a, **k: 0); s = corpo.pena(p, estado.agora(E))
-    if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro') + unica_oficio.rastro(E, p)
+    if qual == 'rastro': return s + mao(p) + arvore.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + _vicio(p, 'rastro_fresco') + povo(p, 'rastro') + unica_oficio.rastro(E, p) + __import__('catalogo').faro(E, p)      # (a equipe, catálogo) o Faro de Trilha
     if qual == 'coleta': return s + mao(p, 'coleta') + arvore.mod(p, 'coleta') + talento.dom_visto(p, 'coleta') + _vicio(p, 'mao_acha') + povo(p, 'coleta', bem=bem) + unica_oficio.tira(E, p, bem)
-    return s + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga')
+    return s + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povo(p, 'fuga') + __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) o título: −2 onde o nome já chegou
 
 
 def _coleta_diz(E, p):
@@ -341,6 +341,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     p = _vivo(E, pid); aqui = p['lugar']
     if vai_com(p): sys.exit(f"{p['nome']} foi junto na saída de {E['gente'].get(vai_com(p), {}).get('nome', vai_com(p))}: não abre outra")
     if saida(p): sys.exit(f"{p['nome']} já tem uma saída aberta ({_agora(E, pid)}). Feche-a antes: `caca.py volta`")
+    if estado.fora(E, pid): estado.presente(E, pid, 'sair para o ermo')      # (a equipe, acertos) na descida ou na estrada: a frase, e não o registro cru do evento recusado
     viz = ermos(E, aqui)
     if ermo is None:
         if len(viz) != 1: sys.exit(f"diga a que ermo ({', '.join(viz)})" if viz else f"{E['lugares'][aqui]['nome']} não tem ermo vizinho: não há aonde sair")
@@ -371,7 +372,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     com = list(dict.fromkeys(com))
     for c in com:
         q = E['gente'].get(c) or sys.exit(f'não há a pessoa "{c}"')
-        if c == pid or q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('caca'): sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída aberta)")
+        if c == pid or q['estado'] != 'vivo' or q['lugar'] != aqui or (q.get('marca') or {}).get('caca') or estado.fora(E, c): sys.exit(f"{q['nome']} não pode ir junto (só vai quem vive, está {_em(E, aqui)} e não tem saída aberta)")
     if com: __import__('contrato').confere(E, pid, com, 2 * longe(E, ermo) + n, tira)      # (a etapa do Dia 310) o estranho não vai de graça, e o contrato tem de cobrir a volta
     estado.sem_luta(E)
     for c in [pid] + com: estado.em_cena(E, c)                 # quem não é o personagem volta à cena: ANTES de mais nada, o tempo que passou em casa (comeu, dormiu, sarou)
@@ -380,6 +381,7 @@ def _abre(E, pid, quer, ermo, alvo, blocos, com=(), tira=None, un=(), devagar=Fa
     s = dict(ermo=ermo, casa=aqui, quer=quer, alvo=alvo, restam=n, com=com, dia=E['relogio']['dia'], desde=estado.agora(E), fase='procura', encontro=None, luta=None, lutas=0, parou=None, sangue=None)
     if tira: s['tira'] = tira
     import unica_oficio; s, un_ef, un_mais, un_L = unica_oficio.ermo(E, pid, s, un, devagar); ida += un_mais      # (a etapa 310, a parte 10) as únicas ditas ao sair: o preço vai no evento da saída
+    n0 = ida - un_mais; ida = __import__('catalogo').abre_picada(E, pid, ermo, n0, com, s, un_ef, un_L) + un_mais; un_mais = ida - (n0 - s.get('picada', 0))      # (a equipe, catálogo) a Picada
     txt = f"{p['nome']} sai para {'caçar' if quer == 'caça' else 'tirar'} {o_que} {_em(E, ermo)}" + (f", com {_e(E['gente'][c]['nome'] for c in com)}" if com else '') + (f" (quem tira é {E['gente'][tira]['nome']})" if tira else '')
     estado.aplica(E, EVENTO[quer], [['pessoa', pid, 'marca.caca', 'poe', s]] + [['pessoa', c, 'marca.caca', 'poe', dict(de=pid, ermo=ermo)] for c in com] + un_ef, onde=ermo, quem=[pid] + com, texto=txt)
     antes = corpo.faixas(E['gente'][pid])
@@ -476,7 +478,9 @@ def _bloco_caca(E, pid, L):
     import unica_oficio                                     # (a etapa 310, a parte 10) as únicas do ermo
     ce = unica_oficio.certo(E, pid, alvo, ermo, escuro, L)
     if ce: return _encontro(E, pid, ce, L + ([f'O corpo: {pq}.'] if pq else []))      # (Não Há Toca) o encontro que já estava escolhido ao sair: não se rola o rastro
-    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else '') + unica_oficio.rastro_diz(E, p, escuro=escuro, alvo=alvo), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo) + __import__('unica_gente').rastro(E, pid, alvo), quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    fr = __import__('catalogo').faro(E, p, escuro, alvo=alvo, ermo=ermo)      # (a equipe, catálogo) o Faro de Trilha
+    r = teste.rola(E, f"rastrear {o_que} {_em(E, ermo)}" + (', no escuro' if escuro else '') + unica_oficio.rastro_diz(E, p, escuro=escuro, alvo=alvo), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if escuro else 0) + _vicio(p, 'rastro_fresco') + unica_oficio.rastro(E, p, escuro=escuro, alvo=alvo) + __import__('unica_gente').rastro(E, pid, alvo) + fr, quem=pid, oculto=bool(toca or (alvo and _E(alvo)['chefe'])), **talento.kw(p, 'caça'))
+    __import__('catalogo').rastreou(E, pid, r, fr)      # (a equipe, catálogo) o nome na conta, e a marca
     _dom_mostra(E, pid, r, ermo); L.append(teste.diz(E, r))
     if r['passou']:
         _acha(E, pid, ermo, L); unica_oficio.colhe_no_rastro(E, pid, ermo, L)
@@ -605,6 +609,7 @@ def _le_encontro(E, pid, enc, restam):
         s0 = saida(E['gente'][pid]); L = ['ACHOU A TOCA' + ('. Está ESCURO: a luta terá −4 no golpe e −8 no tiro (o bando vê no escuro).' if enc.get('escuro') else '.'), criaturas.ameaca_toca(E, s0['ermo'], arma=arma, armadura=armadura)]
     else:
         L = [('A PRESA FERIDA, no fim do sangue: ' if enc.get('feridos') else _s(n, 'APARECE: ', 'APARECEM: ') if enc['viu'] == 'caçador' else _s(n, 'APARECE, E VIU VOCÊ: ', 'APARECEM, E VIRAM VOCÊ: ')) + _nome(esp, n) + (' (PV ' + ', '.join(str(f['pv']) for f in enc['feridos']) + ')' if enc.get('feridos') else '') + ('. Está ESCURO: a luta terá −4 no golpe e −8 no tiro.' if enc.get('escuro') else '.'), bichos.ameaca(esp, n=n, arma=arma, armadura=armadura)]
+    L[0] += __import__('ceu').no_encontro(E, pid)           # (a equipe, céu) o céu do bloco em que o bicho apareceu: é nele que a luta vai ser
     if enc['viu'] == 'caçador':
         L.append(f"VOCÊ VIU PRIMEIRO (o rastro passou por {enc['margem']}): se atacar, {_s(n, 'o bicho perde', 'os bichos perdem')} o primeiro turno, e a luta começa {_ou(inis)}."
                  + (f" Terreno: {nv} {_s(nv, 'vantagem', 'vantagens')} à escolha: " + ' · '.join(f'{k} ({v})' for k, v in K.VANTAGEM_DIZ.items()) + '.' if nv else ' Sem vantagem de terreno.'))
@@ -617,6 +622,7 @@ def _le_encontro(E, pid, enc, restam):
 
 def _encontro(E, pid, enc, L):
     s0 = saida(E['gente'][pid]); import unica_oficio; enc = dict(unica_oficio.acha(E, pid, enc, s0['ermo']))      # (a etapa 310, a parte 10) as únicas
+    enc = __import__('catalogo').calado(E, pid, enc, L)      # (a equipe, catálogo) o Passo Manso do Mestre: o bicho do acaso não o ouve chegar
     if enc['viu'] == 'bicho':                               # o acaso do mundo decide AGORA, no bloco em que o bicho aparece, e fica escrito: passar tempo não rola de novo
         ind = K.indole(enc['especie'])[1]
         enc['investe'] = estado.sorte(E, f"caca|{pid}|investe|{s0['restam']}|{s0['lutas']}").random() < ind
@@ -697,8 +703,10 @@ def fugir(E, pid, quebra=False):
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
             contra = fuga_contra(esp) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
+            __import__('improviso').fugiu(E, pid)           # (a equipe, céu) o improviso que entrou no número some
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + __import__('povos').mod(p, 'fuga')      # (o Dia 310) e o povo: o pequenino foge bem; o anão, mal
+            pe += __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) o título: −2 onde o nome já chegou
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]
             if r['passou']: fuga_ef = dons.fuga_conta(E, pid, 0, vista=False, ja=jura_ef)       # passar no teste de fuga da caça é fuga que conta (uma por dia)
             if not r['passou']:
@@ -830,7 +838,9 @@ def sangue(E, pid):
     if sg.get('quando') is not None and sg['quando'] != estado.agora(E):          # o sangue é agora ou nunca: se o relógio andou, a presa ganhou o mato
         s = dict(s, sangue=None); _marca(E, pid, s, f"o rastro de sangue esfriou")
         return dict(fase='procura', texto=f"O rastro de sangue esfriou: o tempo andou, e {_nome(esp, len(sg['feridos']))} ganhou o mato. {_resta(s['restam'])}")
-    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0) + __import__('unica_oficio').rastro(E, p, escuro=sg['escuro'], alvo=esp, sangue=True, ermo=ermo), quem=pid, **talento.kw(p, 'caça'))
+    fr = __import__('catalogo').faro(E, p, sg['escuro'], alvo=esp, sangue=True, ermo=ermo)      # (a equipe, catálogo) o Faro de Trilha
+    r = teste.rola(E, TB.contrai(f"seguir o sangue de {_nome(esp, len(sg['feridos']))} {_em(E, ermo)}"), 'Percepção', contra, mais=mao(p) + __import__('arvore').mod(p, 'rastro') + __import__('povos').mod(p, 'rastro') + talento.dom_visto(p, 'caça') + (K.RASTRO_ESCURO if sg['escuro'] else 0) + __import__('unica_oficio').rastro(E, p, escuro=sg['escuro'], alvo=esp, sangue=True, ermo=ermo) + fr, quem=pid, **talento.kw(p, 'caça'))
+    __import__('catalogo').rastreou(E, pid, r, fr)      # (a equipe, catálogo) o nome na conta, e a marca
     _dom_mostra(E, pid, r, ermo); L = [teste.diz(E, r)]
     if r['passou'] and fer:
         s = dict(s, sangue=None); _marca(E, pid, s, f"{p['nome']} segue o sangue")
@@ -858,6 +868,7 @@ def volta(E, pid, L=None, arrasta=False):
     if p['estado'] != 'vivo': return _morreu(E, pid, L)
     if s['fase'] == 'encontro': sys.exit('há um bicho à sua frente: `caca.py atacar`, `caca.py deixar` ou `caca.py fugir` (fugir é o jeito de voltar agora)')
     n = longe(E, s['ermo']) + (K.ARRASTA if arrasta else 0); of = OFICIO[s['quer']]; antes = corpo.faixas(p)
+    n = max(1, n - (s.get('picada') or 0))                  # (a equipe, catálogo) a Picada aberta na ida
     ato.passa(E, pid, n, EVENTO[s['quer']], esforco=K.ESFORCO['volta'], para=False, texto=f"{p['nome']} volta do ermo" + (' arrastando-se' if arrasta else ''), com=s['com'], uso='estrada',
               mais=lambda i: [['pessoa', pid, 'marca.caca', 'poe', None]] + _soltam(E, s) if i == n - 1 else [])
     p = E['gente'][pid]
@@ -888,12 +899,15 @@ def larga(E, pid, porque):
     if s is None: sys.exit(f"{p['nome']} não tem saída aberta")
     if not (porque or '').strip(): sys.exit('diga por que a saída é largada: `caca.py larga "por quê"`')
     s = s if isinstance(s, dict) else {}                    # a saída pode estar torta: larga-se assim mesmo
-    for l in E['turno']['lutas']:
-        if s.get('luta') and l['arq'] == s['luta'] and not l['fim']: l['fim'] = 'largada'
+    acabou, conta = ato.luta_da_saida(E, s.get('luta'), s.get('fase') == 'luta' and ato.reto(_minha, E, pid))      # (a equipe, acertos) como o `ato.py luta larga`: diz o que a luta do meio já fez, e a que já acabou faz as contas dela
+    if acabou:
+        R = acerta(E, pid); conta += '\n' + R['texto']; s = saida(E['gente'][pid])
+        if not s: return dict(R, texto=conta)
     soltos = [c for c in (s.get('com') if isinstance(s.get('com'), list) else []) if c in E['gente'] and (E['gente'][c].get('marca') or {}).get('caca') is not None]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.caca', 'poe', None] for q in [pid] + soltos], onde=s.get('ermo') if s.get('ermo') in E['lugares'] else None, quem=[pid] + soltos,
                   texto=f"a saída de {p['nome']} é largada sem as contas: {porque}")
-    return dict(fase='fim', texto=f"A saída de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`.")
+    if acabou: return dict(fase='fim', texto=f"{conta}\nA saída de {p['nome']} foi largada ({porque}): as contas da luta entraram, e nada mais.")
+    return dict(fase='fim', texto=f"A saída de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`." + conta)
 
 
 def _agora(E, pid):
@@ -975,11 +989,11 @@ def ver(E, pid):
     if not viz: return L + [f"{E['lugares'][aqui]['nome']} não tem ermo vizinho: daqui não se sai para caçar nem para coletar."]
     for lid in viz:
         l = E['lugares'][lid]; bi, ma = _sabe(E, lid, p); n = longe(E, lid)
-        L.append(f"**{l['nome']}**" + (f" ({l['habitat']}, {K.PERIGOS[l['perigo'] - 1]})" if l.get('habitat') in K.HABITATS and l.get('perigo') in (1, 2, 3) else '') + f", a {_bl(n)} [`{lid}`]"
+        L.append(f"**{l['nome']}**" + (f" ({l['habitat']}, {K.PERIGOS[l['perigo'] - 1]})" if l.get('habitat') in K.HABITATS and l.get('perigo') in (1, 2, 3) else '') + f", a {_bl(n)}{__import__('catalogo').picada_diz(E, pid, lid, n)} [`{lid}`]"
                  + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
     tr = p.get('treino') or {}
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
-             f"O rastro: 2d20 + {T.atr_diz(p['atributos']['Percepção'], _soma(E, p, 'rastro') + __import__('unica_gente').rastro(E, pid, None))} contra {T.cd(K.RASTRO_BASE)} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO}). "      # (a revisão do Dia 310) com o remate da caça de hoje, que o dado já somava e a mesa não dizia
+             f"O rastro: 2d20 + {T.atr_diz(p['atributos']['Percepção'], _soma(E, p, 'rastro') + __import__('unica_gente').rastro(E, pid, None))} contra {T.cd(K.RASTRO_BASE)} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO + __import__('catalogo').faro(E, p, True) - __import__('catalogo').faro(E, p)}). "      # (a revisão do Dia 310) com o remate da caça de hoje, que o dado já somava e a mesa não dizia
              f"A coleta: 2d20 + {_coleta_diz(E, p)} contra {coleta_base(0)} na Comum, "
              f"{coleta_base(1)} na Incomum e {coleta_base(2)} na Rara, e o que rareou pede mais; o bloco que passa rende {_ou([str(t['rende']) + ' de ' + t['nome'] for t in K.COLETA.values()])}, e o que falha não rende.".replace('-', '−'))
     L.append(f"`caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` (ida, N de procura, volta; N de 1 a {K.PROCURA_MAX}, {K.PROCURA} se não disser) · `caca.py coletar BEM [ERMO] [blocos=N]` (N de 1 a {K.COLETA_MAX})")

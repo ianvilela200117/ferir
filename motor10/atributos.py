@@ -98,19 +98,23 @@ def bloco(E, pid, fonte, ja=(), oficio=None):
     return treina(E, pid, de(attrs), ja)
 
 
-def familia_de(E, f):
+def familia_de(E, f, S=None):
     """a família da arma com que um lutador (o arquivo da luta) lutou: a peça da ficha (o registro, ou o id do Livro de Itens), ou None (sem arma)"""
     w = f.get('arma') if isinstance(f.get('arma'), dict) else {}
     it = w.get('item')
-    if isinstance(it, str): it = E['itens']['itens'].get(it)
+    if isinstance(it, str): it = ((S or {}).get('itens') or {}).get(it) or E['itens']['itens'].get(it)      # (a equipe, acertos) na luta o id é o do registro DELA (p1): sem olhar lá, toda luta treinava Força, Vigor e Vontade, fosse qual fosse a arma
     return it.get('familia') if isinstance(it, dict) else None
 
 
-def luta(E, pid, familia, rodadas, ja=()):
-    """o treino da luta (ou do treino de uma arma): os três da luta (o par da mão da arma e a Vontade), 1 por rodada, no máximo 6 por luta"""
+def luta(E, pid, familia, rodadas, ja=(), magia=(None, 0)):
+    """o treino da luta (ou do treino de uma arma): os três da luta (o par da mão da arma e a Vontade), 1 por rodada, no máximo 6 por luta. (a equipe, acertos) `magia`: (a tradição, as rodadas em que
+    ele lançou): essas treinam os três da tradição no lugar dos da arma (a mesma conta por rodada: quem luta de feitiço treinava o braço)"""
     import tabelas_talento as TT
     c = TT.caminho_de(familia) if familia and familia != 'punho' else 'luta'
-    return treina(E, pid, de(TA.trio_luta(c), min(TA.LUTA_MAX, max(0, int(rodadas)))), ja)
+    n = min(TA.LUTA_MAX, max(0, int(rodadas))); t, k = magia; k = min(n, round(n * k / max(1, int(rodadas)))) if t in TA.TRIOS else 0
+    soma = de(TA.trio_luta(c), n - k) if n > k else {}
+    for a in TA.TRIOS[t] if k else (): soma[a] = soma.get(a, 0) + k
+    return treina(E, pid, soma, ja)
 
 
 def dos_testes(E, pend, ja):

@@ -22,5 +22,5 @@ def ver(E, pid):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     if __import__('unica_gente').comando('cura'): sys.exit()
-    if sys.argv[1:2] == ['ver']: E = estado.carrega(); print(ver(E, next((a[5:] for a in sys.argv[2:] if a.startswith('quem=')), None) or estado.eu(E))); sys.exit()
+    if sys.argv[1:2] == ['ver']: E = estado.carrega(); print(ver(E, estado.pessoa_dita(E, next((a[5:] for a in sys.argv[2:] if a.startswith('quem=')), None)))); sys.exit()
     print(__doc__)

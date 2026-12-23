@@ -4,6 +4,7 @@
   python3 arvore.py ver [CAMINHO] [quem=ID]     as árvores (sem CAMINHO: o resumo de todas e os pontos; com CAMINHO: a árvore inteira, nó a nó)
   python3 arvore.py pontos [quem=ID]            os pontos: os livres (do nível) e os de cada árvore (da mão), gastos e por gastar; as vagas
   python3 arvore.py poe CHAVE [quem=ID]         compra o nó (confere tudo antes; a forquilha é para a vida: nada se desfaz)
+  python3 arvore.py poe CHAVE mesmo             o nó que não serve com a arma de hoje pede esta confirmação (a árvore diz, antes, por que não serve)
   python3 arvore.py cruzamentos [quem=ID]       os cruzamentos e o que cada um pede
 
 Os PONTOS (1c): o nível dá 1 ponto livre por nível; cada ponto de maestria num caminho dá 1 ponto só para a árvore dele. O nó gasta primeiro os da árvore, depois os livres;
@@ -131,8 +132,68 @@ def grau_do(k, hab):
     return A.GRAU_APELAO if H.apelao(hab) else A.GRAU_DO_DEGRAU[d]
 
 
+def grau_na(p, k, hab):
+    """(a equipe, acertos) o grau que o nó dá NESTA pessoa: o do degrau, até onde o talento dela no caminho da habilidade deixa (tranca, logo abaixo)"""
+    return min(grau_do(k, hab), tranca(p, hab))
+
+
+def marcas_do(k, hab):
+    """(a equipe, acertos) as marcas que o nó soma a quem JÁ tem a habilidade: as do grau que ele daria (10, 30, 80, 200; o do apelão, 10). O ponto nunca se perde"""
+    import tabelas_habilidades as H
+    return H.MARCAS[max(1, grau_do(k, hab))]
+
+
+def _grau(reg): return int((reg or {}).get('grau', 0) or 0) if isinstance(reg, dict) else int(reg or 0)
+
+
+def _teto_talento(p, h):
+    import talento, habilidade
+    return TH.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, h))) if isinstance(p.get('maestria'), dict) else None
+
+
+def teto_do_no(k, h):
+    """(a equipe, catálogo) até onde o nó k leva a habilidade h de quem já a tem: um grau acima do que ele dá, e nunca além do Mestre (o Grão-Mestre é só do uso e do feito)"""
+    return min(4, grau_do(k, h) + 1)
+
+
+def grau_novo(p, k, h):
+    """(a equipe, catálogo) o grau em que a habilidade h fica com o nó k: quem não a tem nasce no do degrau; quem já a tem SOBE UM GRAU (ou ao do degrau, se é mais), até o teto do nó e o do talento"""
+    hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}; g = grau_do(k, h)
+    if h not in hb: return grau_na(p, k, h)
+    a = _grau(hb[h]); tt = _teto_talento(p, h); t = teto_do_no(k, h) if tt is None else min(tt, teto_do_no(k, h))
+    return max(a, min(t, max(g, a + 1)))
+
+
+def maos_de_hoje(E, pid):
+    """[(a família, "a lança")] do que a pessoa traz para bater hoje: a arma, a de reserva, o foco; sem nada, as mãos (só lê)"""
+    import estado, itens
+    eq = estado.pecas(E, pid); out = []
+    for q in ('arma', 'arma2', 'foco'):
+        it = eq.get(q); f = (it or {}).get('familia') or (it or {}).get('forma')
+        if f: out.append((f, ('a ' if f in itens.FEMININAS + itens.FORMAS_FEM else 'o ') + f))
+    return out or [('punho', 'as mãos')]
+
+
+def nao_serve(E, pid, k):
+    """(a equipe, catálogo) O NÓ QUE NÃO SERVE COM A ARMA DE HOJE: a frase que a árvore diz ao mostrar e antes de vender, ou '' (a conta é a da luta: a família que a técnica pede, a que a Riposta
+    apara, e a da árvore, no nó de número)"""
+    import estado
+    n = NOS[k]; ms = maos_de_hoje(E, pid); fams = [f for f, _ in ms]; pede = []
+    for e in n['ef']:
+        if e[0] == 'hab':
+            ar = TH.HABILIDADES[e[1]].get('armas')
+            if e[1] == 'riposta':
+                esc = estado.pecas(E, pid).get('escudo'); ok = any(f in TH.APARA or (esc and T.FAMILIAS.get(f, {}).get('maos') == 1) for f in fams); ar = tuple(TH.APARA) + ('uma arma de uma mão com escudo',)
+            else: ok = ar is None or any(f in ar for f in fams)
+        elif e[1] in A.GANCHOS_LUTA: ok = any(_vale(n, e[1], f, None) for f in fams); ar = [f for a in ([n['arvore']] if n['arvore'] else n['arvores']) if a in TT.MAOS for f in TT.MAOS[a]]
+        else: ok = True
+        if ok: return ''
+        pede = [x for x in ar if x != 'punho'] or list(ar)
+    return f"com a sua arma de hoje, {ms[0][1]}, este nó não serve: pede {', '.join(pede[:-1]) + ' ou ' + pede[-1] if len(pede) > 1 else pede[0]}" if pede else ''
+
+
 def efeitos_poe(E, pid, k):
-    """os efeitos do evento que compra o nó: o nó, e cada habilidade que ele dá (origem 'arvore', no grau do degrau; a que já existe sobe ao grau, se estava abaixo)"""
+    """os efeitos do evento que compra o nó: o nó, e cada habilidade que ele dá (origem 'arvore', no grau do degrau; a que já existe sobe um grau, até o teto do nó, e dali em diante ganha as marcas dele)"""
     p = E['gente'][pid]; n = NOS[k]; ef = [['pessoa', pid, 'arvore', 'poe', k]]
     hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
     for e in n['ef']:
@@ -140,8 +201,23 @@ def efeitos_poe(E, pid, k):
         if e[0] != 'hab': continue
         g = grau_do(k, e[1])
         if e[1] not in hb: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=g)])
-        else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=max(g, int(hb[e[1]].get('grau', 0))))])
+        elif grau_novo(p, k, e[1]) > _grau(hb[e[1]]): ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=grau_novo(p, k, e[1]))])      # (a equipe, catálogo) a que já existe sobe um grau, até o teto do nó
+        else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=_grau(hb[e[1]]), marcas=marcas_do(k, e[1]))])      # (a equipe, acertos) no teto do nó, as marcas dele somam às dela: o ponto nunca se perde
     return ef
+
+
+def tranca(p, hab):
+    """(a equipe, acertos) até que grau o talento desta pessoa, no caminho da habilidade, deixa a habilidade ir (o Negado, o Adepto; o Lerdo, o Mestre; os outros, o topo)"""
+    import tabelas_habilidades as H, habilidade, talento
+    return H.TETO_TALENTO.get(talento.grau(p, habilidade.caminho_hab(p, hab)), H.GM) if isinstance(p.get('maestria'), dict) else H.GM
+
+
+def trancadas(p, ks):
+    """(a equipe, acertos) a frase das habilidades destes nós que o talento da pessoa segura abaixo do grau do nó, ou '' (só quem tem o talento trancado a lê)"""
+    import tabelas_habilidades as H
+    if not p: return ''
+    L = [(H.HABILIDADES[e[1]]['nome'], tranca(p, e[1]), grau_do(k, e[1])) for k in ks for e in NOS[k]['ef'] if e[0] == 'hab' and k not in tem(p) and e[1] not in (p.get('habilidades') or {}) and tranca(p, e[1]) < grau_do(k, e[1])]
+    return f"o talento de {p['nome']} tranca: " + '; '.join(f'{n} nasce {H.GRAUS[t]}, e não {H.GRAUS[g]}' for n, t, g in L) if L else ''
 
 
 # ---------- o que os nós somam (os ganchos) ----------
@@ -151,7 +227,7 @@ def _vale(n, gancho, familia, oficio):
     if gancho in ('soma', 'prumo'):
         ofs = [a for a in arvs if a in OFICIOS_SOMA]
         return bool(ofs) and oficio in ofs
-    if gancho in A.GANCHOS_LUTA:
+    if gancho in A.GANCHOS_LUTA and gancho not in A.GANCHOS_DO_CORPO:      # (a equipe, acertos) o PV é do corpo: vale com qualquer arma (o estado conta o PV máximo sem ver a arma)
         maos = [a for a in arvs if a in TT.MAOS]
         if maos: return familia is not None and any(familia in TT.MAOS[a] for a in maos)
     return True
@@ -194,14 +270,14 @@ def ficha(F, p):
     pv = mod(p, 'pv')
     if pv:
         F['pvmax'] = int(F['pvmax'] * (1 + pv)); F['pv'] = min(p.get('pv', F['pvmax']), F['pvmax'])
-    fo = mod(p, 'folego')
+    fo = mod(p, 'folego', f0)      # (a equipe, acertos) daqui para baixo, com a arma da mão: sem ela, o fôlego, a iniciativa, a coragem e a Firmeza das árvores de arma nunca valiam
     if fo: F['folmax'] += fo; F['fol'] = F['folmax']
-    F['ini_mod'] = F.get('ini_mod', 0) + mod(p, 'ini')
-    cr = mod(p, 'coragem')
+    F['ini_mod'] = F.get('ini_mod', 0) + mod(p, 'ini', f0)
+    cr = mod(p, 'coragem', f0)
     if cr: F['coragem'] = (F.get('coragem') or 0) + cr
-    fz = mod(p, 'firmeza')
+    fz = mod(p, 'firmeza', f0)
     if fz: F['firmeza'] = F['firmeza'] + fz; F['firmeza0'] = F['firmeza0'] + fz
-    mn = mod(p, 'mana')
+    mn = mod(p, 'mana') if p.get('mana_max') is None else 0      # (a equipe, acertos) quem vem do mundo já traz a Mana dos nós na máxima (estado.mana_max): só a pessoa gerada a soma aqui
     if mn and F.get('mana_max'):
         F['mana_max'] += mn
         if p.get('mana') is None: F['mana'] = F['mana_max']
@@ -210,12 +286,23 @@ def ficha(F, p):
 
 
 # ---------- a mesa ----------
-def _ef_diz(n):
+def _hab_diz(p, k, h):
+    """(a equipe, acertos e catálogo) o que o nó dá em habilidade A ESTA PESSOA: a nova nasce no grau dele; a que ela já tem sobe um grau; no teto do nó, ganha as marcas dele (o ponto nunca se perde)"""
+    G = TH.GRAUS; hb = (p or {}).get('habilidades') if isinstance((p or {}).get('habilidades'), dict) else {}
+    if p and k in tem(p): return 'já tomado'
+    if p and h in hb:
+        import habilidade
+        a, b = _grau(hb[h]), grau_novo(p, k, h); r = dict(hb[h] if isinstance(hb[h], dict) else {}, origem='arvore')      # (o nó tomado passa a habilidade para a árvore: vale o teto dela)
+        if b > a: return f"você já tem: sobe do {G[a]} ao {G[b]}"
+        return f"você já tem, no {G[a]}: " + ('é o mais que você alcança nela, e o nó só abre o caminho de cima' if a >= habilidade.teto_de(p, h, r) else f"ganha {marcas_do(k, h)} marcas")
+    return f"nasce {G[grau_na(p, k, h) if p else grau_do(k, h)]}{' (o apelão)' if TH.apelao(h) else ''}; ocupa vaga"
+
+
+def _ef_diz(n, p=None):
     out = []
     for e in n['ef']:
         if e[0] == 'hab':
-            import tabelas_habilidades as H
-            out.append(f"{H.HABILIDADES[e[1]]['nome']}, nasce {H.GRAUS[grau_do(n['chave'], e[1])]}" + (' (o apelão)' if H.apelao(e[1]) else '') + ' (ocupa vaga)')
+            out.append(f"{TH.HABILIDADES[e[1]]['nome']} ({_hab_diz(p, n['chave'], e[1])})")
         else:
             v = e[2]; s = f"+{int(v * 100)}%" if isinstance(v, float) and v < 1 else f"+{v:g}"
             out.append(f"{s} de {A.GANCHO_DIZ[e[1]]}")
@@ -229,32 +316,39 @@ def linha(p):
     """a linha da MESA: os pontos e os nós"""
     P = pontos(p); lv = P['livres'][0] - P['livres'][1]
     por = [f"{A.ARVORES[a]['nome']} {m - g}" for a, (m, g) in P['arvores'].items() if m - g > 0]
-    t = tem(p)
+    t = tem(p); nm = [NOS[k]['nome'] for k in t]
+    nm = [f"{x} (d{A.ARVORES[NOS[k]['arvore']]['nome']})" if nm.count(x) > 1 and NOS[k]['arvore'] else x for k, x in zip(t, nm)]      # (a equipe, acertos) dois nós do mesmo nome, em duas árvores, se distinguem
     return (f"BUILD: {lv} {'ponto livre' if lv == 1 else 'pontos livres'}" + (f"; da mão: {', '.join(por)}" if por else '') + f"; vagas {habs_ocupam(p)} de {vagas(p)}"      # (a revisão da etapa do Dia 310) saía "2 ponto(s) livre(s)" na MESA
-            + (f"; nós: {', '.join(NOS[k]['nome'] for k in t)}" if t else '; nenhum nó'))
+            + (f"; nós: {', '.join(nm)}" if t else '; nenhum nó'))
 
 
-def ver_arvore(p, arv):
+def ver_arvore(p, arv, serve=lambda k: ''):
     a = A.ARVORES[arv]; t = set(tem(p)) if p else set(); L = [f"== {a['nome'].upper()} ==" + (f" (a sua mão: {mao(p, arv)}; pontos para ela: {disponivel(p, arv)})" if p else '')]
+    fora = {n['chave']: s for r in a['ramos'] for n in [x for ns in r['nos'].values() for x in ns] + list((r.get('artes') or {}).values()) if n['chave'] not in t for s in [serve(n['chave'])] if s}      # (a equipe, catálogo) o que não serve com a arma de hoje: a razão que se repete vai uma vez, no alto, e o nó leva só a marca
+    muitas = [s for s in dict.fromkeys(fora.values()) if list(fora.values()).count(s) >= 3]; marca_ = lambda k, fim='': fim if k not in fora else ' ' + '*' * (muitas.index(fora[k]) + 1) + fim if fora[k] in muitas else fim + f"\n          ({fora[k]})"
+    L += [f"  {'*' * (i + 1)} {s.replace('este nó não serve', 'os nós com esta marca não servem').replace('pede', 'pedem')}" for i, s in enumerate(muitas)]
     for ri, r in enumerate(a['ramos']):
         L.append(f"  ramo {ri + 1}: {r['nome']}")
         for d, ns in r['nos'].items():
             for j, n in enumerate(ns):
                 marca = '■' if n['chave'] in t else ('✗' if any(x['chave'] in t for x in ns if x is not n) else '□')
                 fq = (' ou' if j == 0 and len(ns) > 1 else '') if len(ns) > 1 else ''
-                L.append(f"    {marca} {ROMANO[d]:>3} {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}]: {_ef_diz(n)}{fq}")
+                L.append(f"    {marca} {ROMANO[d]:>3} {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}]: {_ef_diz(n, p)}" + marca_(n['chave'], fq))
             if d in (r.get('artes') or {}):                  # (a etapa 310) a Arte do degrau: a mais, sem forquilha
                 n = r['artes'][d]; h = TH.ARTES[n['ef'][0][1]]
-                L.append(f"    {'■' if n['chave'] in t else '□'} {ROMANO[d]:>3} ARTE {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}; paga {TH.arte_custo_diz(h)}]: {h['faz']} (nasce {TH.GRAUS[A.GRAU_DO_DEGRAU[d]]}; ocupa vaga)")
-    s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s)}")
+                L.append(f"    {'■' if n['chave'] in t else '□'} {ROMANO[d]:>3} ARTE {n['nome']} [{n['chave']}, {A.CUSTO[d]} pt, mão {T.MAESTRIAS.get(A.MAO_PEDE[d], A.MAO_PEDE[d])}; paga {TH.arte_custo_diz(h)}]: {h['faz']} ({_hab_diz(p, n['chave'], n['ef'][0][1])})" + marca_(n['chave']))
+    s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s, p)}")
     cz = [c for c in A.CRUZAMENTOS if arv in c['arvores']]
     if cz: L.append('  cruzamentos: ' + ' · '.join(f"{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c)}" for c in cz))
+    tr = trancadas(p, [k for k, n in NOS.items() if n['arvore'] == arv])      # (a equipe, acertos) o talento que tranca
+    if tr: L.append('  ' + tr)
     return '\n'.join(L)
 
 
 def _quem(E, args):
     import estado
     q = next((a.split('=', 1)[1] for a in args if a.startswith('quem=')), None) or estado.eu(E)
+    if q is not None: estado.pessoa_dita(E, q)      # (a equipe, acertos) a pessoa que não existe: uma frase
     return q, E['gente'].get(q)
 
 
@@ -270,7 +364,7 @@ if __name__ == '__main__':
         if resto:
             arv = resto[0]
             if arv not in A.ARVORES: sys.exit(f'árvore desconhecida: "{arv}" (as 17: {", ".join(A.ARVORES)})')
-            print(ver_arvore(p, arv))
+            print(ver_arvore(p, arv, (lambda k: nao_serve(E, pid, k)) if p else (lambda k: '')))
         else:
             if p: print(linha(p))
             for arv, x in A.ARVORES.items(): print(f"  {arv}: {x['nome']} — " + ' · '.join(r['nome'] for r in x['ramos']) + (f" (mão {mao(p, arv)})" if p else ''))
@@ -282,9 +376,17 @@ if __name__ == '__main__':
     elif a[0] == 'cruzamentos':
         for c in A.CRUZAMENTOS: print(f"  {c['nome']} [{c['chave']}]: {' + '.join(A.ARVORES[x]['nome'] for x in c['arvores'])} (o degrau II nas duas; {A.CUSTO['cruz']} pt livres): {_ef_diz(c)}")
     elif a[0] == 'poe':
+        if resto and resto[0] in NOS and trancadas(p, [resto[0]]): print(trancadas(p, [resto[0]]) + '.')      # (a equipe, acertos) antes do ponto
         if not resto: sys.exit('qual nó? `arvore.py poe CHAVE`')
-        k = resto[0]; r = recusa(p, k)
+        if not p: sys.exit('não há personagem')
+        pid = estado.pessoa_dita(E, pid); k = resto[0]; r = recusa(p, k)
         if r: sys.exit(f'recusado: {r}. Nada foi gravado.')
-        estado.aplica(E, 'arvore', efeitos_poe(E, pid, k), onde=p.get('lugar'), quem=[pid], texto=f"{p['nome']} toma {NOS[k]['nome']}"); estado.grava(E)
+        ns = nao_serve(E, pid, k)      # (a equipe, catálogo) a escolha é para a vida: o que não serve hoje se diz ANTES, e a compra pede a confirmação
+        if ns and 'mesmo' not in resto[1:]: sys.exit(f"{NOS[k]['nome']}: {ns}. A escolha é para a vida: se quer assim mesmo (vai trocar de arma), `arvore.py poe {k} mesmo`. Nada foi gravado.")
+        import habilidade; diz = _ef_diz(NOS[k], p); velhas = [e[1] for e in NOS[k]['ef'] if e[0] == 'hab' and e[1] in (p.get('habilidades') or {})]      # (a equipe, acertos) a fala é a de antes da compra; a que ele já tinha pode subir de grau agora
+        estado.aplica(E, 'arvore', efeitos_poe(E, pid, k), onde=p.get('lugar'), quem=[pid], texto=f"{p['nome']} toma {NOS[k]['nome']}"); subiu = [l for h in velhas for l in habilidade.sobe(E, pid, h)]; estado.grava(E)
         E = estado.carrega(); p = E['gente'][pid]
-        print(f"{p['nome']} toma {NOS[k]['nome']}: {_ef_diz(NOS[k])}."); print(linha(p))
+        print(f"{p['nome']} toma {NOS[k]['nome']}: {diz}." + (f" ({ns}.)" if ns else ''))
+        for h in velhas: print(f"  {habilidade.Nome(h)}: {habilidade.grau_diz(habilidade.grau_de(p['habilidades'][h]))}, {habilidade.falta_para(E, pid, h) or 'pode subir'}.")
+        for l in subiu: print('  ' + l)
+        print(linha(p))

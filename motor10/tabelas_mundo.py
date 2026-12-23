@@ -125,6 +125,7 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
            'classe',        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")
            'fio', 'laco']   # a etapa do peso: o fio do personagem (a camada aberta, a investigação, o que o passo do inimigo faz) · os laços com peso (o presente, a paga, a corte, o pedido, a festa, quem vai embora, a traição)
+EVENTOS += ['duelo']        # (a equipe, duelo) o desafio do personagem, o duelo a que ele faltou, o que o duelo pagou
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
@@ -135,13 +136,18 @@ OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia',
                             # (maestria.forja, treino.caça); da etapa da magia: a alquimia e o encanto (sobem pela tabela da forja) e as quatro tradições (sobem pela das armas);
                             # da etapa 4b: a manha, o ofício do ladino (sobe pela das armas)
 MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_mundo', 'alquimia', 'encanto', 'maldicao', 'criaturas', 'masmorra', 'manha', 'povos', 'dragoes',
-           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe', 'fio', 'peso', 'bancada', 'encomendas', 'cozinha']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
+           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe', 'fio', 'peso', 'bancada', 'encomendas', 'cozinha', 'porta']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
 # os módulos do mundo (o que ainda não existe fica de fora sem quebrar nada: estado.modulos). Cada um pode ter: virada(E) (roda quando o dia vira) · bloco(E, pid, esforco, dorme)
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
+MODULOS.append('catalogo')  # (a equipe, catálogo) a promessa empenhada que vence, a linha da mesa, a peça maldita que o olho de quem lê acusa antes de vestir
 MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
+MODULOS += ['nome_lamina']      # (a equipe, nome) o nome na lâmina: a peça dele que ganha dono e faz feito, o boato de glória, o título que vale, o orgulho da obra
+MODULOS += ['duelo', 'desafeto', 'caminho']      # (a equipe, duelo) o desafio que chega e o duelo marcado; o inimigo que volta; a missão da classe
+MODULOS.append('veio')      # (a equipe, veio) o veio da única: a linha do "Você" enquanto a troca está aberta
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
+MODULOS += ['sombra']       # (a equipe, sombra) a mesa do ladino da vila: a guarda, o alerta, o dia sem prata
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------
 BANCADA_MAX = 4             # a botica, as runas e o santuário de um lugar vão de 0 a isto (como a oficina)
@@ -160,6 +166,7 @@ def encantos_max(cat): return 2 if cat >= 4 else 1      # encantos numa peça: u
 ENCANTO_VOLTA = 1           # o encanto solto volta a carregar tantos blocos depois, fora da luta
 VENENO_DURA = BLOCOS_DIA    # a dose de veneno passada na lâmina seca em tantos blocos (um dia)
 BENTA_DURA = 7 * BLOCOS_DIA     # a arma benta pelo clérigo vale tantos blocos (7 dias)
+MODULOS += ['ceu', 'improviso']      # (a equipe, céu) o céu do dia e a magia de improviso
 ESTADOS = ['vivo', 'morto']
 
 # ---------- a etapa 4b no estado (as masmorras e o mundo de fantasia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------

@@ -15,6 +15,7 @@ O que a build NÃO muda: os atributos do berço, o lugar, a família, a tradiç�
 O que a build muda no que o berço LEVA (a prata, a carga, os feitiços, as peças), a oferta diz sozinha, pela tabela (cria._muda): não se escreve no `contra`.
 """
 import re
+import tabelas_novas as TN  # (a equipe, novas)
 GRAU = 1                    # as duas técnicas nascem no Aprendiz: o grau do nó de degrau I (tabelas_arvore.GRAU_DO_DEGRAU), para as duas valerem o mesmo
 
 _COURO = ('armadura', 'couro', 0, None, 'veste')
@@ -62,7 +63,7 @@ BUILDS = {
         dict(chave='mao_que_fecha', nome='Mão que Fecha', arma='maça', quem='o que cura na frente da briga', tec=[('no', 'cura_estanca'), ('no', 'peso_bigorna')], classe='erveiro',
              contra='aguenta muito e bate pouco'),
         dict(chave='martelo_altar', nome='Martelo do Altar', arma='maça e símbolo da fé', quem='o que jurou, e bate em nome disso', tec=[('no', 'fe_voto'), 'empurrao'], classe='benzedor',
-             ma={'fé': 2, 'maça': 2}, tradicao='fé', feiticos=['luz', 'bênção'], pecas=[_arma('maça'), _foco('símbolo'), _COURO], prata=0, carga={'erva:0': 2}, contra='tem um voto, e o dado do nascimento diz qual (o da lâmina: não pôr em uso arma de corte nem de ponta; ou o do socorro: não recusar cura pedida): se o quebra, a magia da fé o deixa; e não sabe curar'),      # (a revisão da etapa) a oferta diz os dois votos que o berço pode dar (mare.compromisso, de quem vive da luta); qual é, o nascimento e a MESA dizem
+             ma={'fé': 2, 'maça': 2}, tradicao='fé', feiticos=['luz', 'bênção', 'juízo'], pecas=[_arma('maça'), _foco('símbolo'), _COURO], prata=0, carga={'erva:0': 2}, contra='tem um voto, e o dado do nascimento diz qual (o da lâmina: não pôr em uso arma de corte nem de ponta; ou o do socorro: não recusar cura pedida): se o quebra, a magia da fé o deixa; e não sabe curar'),      # (a revisão da etapa) a oferta diz os dois votos que o berço pode dar (mare.compromisso, de quem vive da luta); qual é, o nascimento e a MESA dizem
         dict(chave='porta_santuario', nome='Porta do Santuário', arma='lança e escudo', quem='o que fica entre o altar e a rua', tec=[('no', 'haste_manter'), 'guarda_ponta'], classe='guarda_linha',
              ma={'cura': 2, 'lança': 2}, pecas=[_arma('lança'), _ESCUDO, _COURO], prata=0, contra='forte em quem vem até ele, fraco em quem fica longe; sai sem prata'),
     ],
@@ -78,9 +79,9 @@ BUILDS = {
         dict(chave='voz_torre', nome='Voz da Torre', arma='cajado e magia', quem='o aprendiz que luta de longe, com a seta', tec=[('no', 'arc_curta'), 'pe_lebre'], classe='C:arcano',
              contra='acabou a Mana, acabou a luta; e, com o inimigo colado, apanha antes de lançar'),
         dict(chave='riscador_torre', nome='Riscador da Torre', arma='cajado e magia', quem='o que grava runa em ferro e pedra', tec=[('no', 'arc_corrente'), 'pe_lebre'], classe='riscador',
-             ma={'arcano': 2, 'encanto': 2}, feiticos=['acender', 'seta'], prata=5, contra='não aprendeu o escudo de luz: quem chega colado nele fere à vontade'),
+             ma={'arcano': 2, 'encanto': 2}, feiticos=['acender', 'seta', 'faísca'], prata=5, contra='não aprendeu o escudo de luz: quem chega colado nele fere à vontade'),
         dict(chave='lamina_faisca', nome='Lâmina e Faísca', arma='adaga e varinha', quem='o que fugia da aula para treinar no pátio', tec=[('no', 'arc_corrente'), 'passo_fantasma'], classe='guarda_linha',
-             ma={'arcano': 2, 'adaga': 2}, feiticos=['acender', 'seta'], pecas=[_arma('adaga'), _foco('varinha'), _COURO], prata=5, contra='nem mago inteiro, nem guerreiro inteiro: a varinha rende menos que o cajado'),
+             ma={'arcano': 2, 'adaga': 2}, feiticos=['acender', 'seta', 'faísca'], pecas=[_arma('adaga'), _foco('varinha'), _COURO], prata=5, contra='nem mago inteiro, nem guerreiro inteiro: a varinha rende menos que o cajado'),
     ],
     'bruxa': [
         dict(chave='sangue_pago', nome='Sangue Pago', arma='talismã, magia e adaga', quem='o que paga o feitiço com a própria veia', tec=[('no', 'pacto_rito'), ('no', 'pacto_curta')], classe='C:pacto',
@@ -94,9 +95,9 @@ BUILDS = {
         dict(chave='casca_espinho', nome='Casca e Espinho', arma='cajado e magia', quem='o que prende com a raiz e fere de longe', tec=['bigorna', 'pe_lebre'], classe='C:verde',
              contra='se acabarem os bichos do ermo dele, a força acaba junto'),
         dict(chave='flecha_ermo', nome='Flecha do Ermo', arma='arco', quem='o que prende com a raiz e atira de longe', tec=['tiro_firme', 'pe_lebre'], classe='C:tiro',
-             ma={'verde': 2, 'arco': 2}, feiticos=['benzedura', 'raízes'], pecas=[_arma('arco'), _COURO], contra='sem o cajado na mão, o feitiço dele pega menos; e, colado nele, só tem as mãos'),
+             ma={'verde': 2, 'arco': 2}, feiticos=['benzedura', 'raízes', 'granizo'], pecas=[_arma('arco'), _COURO], contra='sem o cajado na mão, o feitiço dele pega menos; e, colado nele, só tem as mãos'),
         dict(chave='mao_folha', nome='Mão de Folha', arma='cajado e magia', quem='o que cura gente e bicho com o que o mato dá', tec=[('no', 'cura_estanca'), 'corrente'], classe='erveiro',
-             ma={'verde': 2, 'cura': 2}, feiticos=['benzedura', 'espinho'], carga={'erva:0': 5, 'comida': 2}, contra='não sabe prender com a raiz: quem chega nele, chega; e, sem Mana, só tem o cajado'),
+             ma={'verde': 2, 'cura': 2}, feiticos=['benzedura', 'espinho', 'granizo'], carga={'erva:0': 5, 'comida': 2}, contra='não sabe prender com a raiz: quem chega nele, chega; e, sem Mana, só tem o cajado'),
     ],
     'botica': [
         dict(chave='faca_frasco', nome='Faca e Frasco', arma='adaga', quem='o aprendiz que faz a poção e bebe a que sobra', tec=[('no', 'fio_corte'), 'pe_lebre'], classe='C:alquimia', luta=False,
@@ -116,6 +117,14 @@ BUILDS = {
     ],
 }
 
+# ---------- (a equipe, novas) O LANCE DO BERÇO: dez builds nasciam sem três ordens próprias na primeira parada (as duas técnicas valem sozinhas, ou uma delas só serve depois da ferida). Estas ganham uma
+# TERCEIRA, no Iniciante, na terceira vaga das quatro do nível 5: a ordem que pesa desde o primeiro turno. As outras já têm as três, contando o gesto da arma e a Guarda Fechada (novas.py)
+LANCE = dict(tocaia='bote_tocaia', alabarda_ronda='varrida', mao_que_fecha='dedo_nervo', voz_torre='dardo_mana', riscador_torre='sinal_amarra', erva_ruim='cobranca', mao_folha='cipo_espinho', faca_frasco='dose_ruim',
+             foice_curta='dedo_nervo', duelista_taverna='areia_olhos')
+LANCE_GRAU = 0              # o lance nasce no Iniciante
+for _bs in BUILDS.values():
+    for _b in _bs: _b['lance'] = LANCE.get(_b['chave'])
+
 # O QUE CADA TÉCNICA FAZ, NUMA FRASE DE LEIGO (a oferta e as ORDENS DE AGORA leem pela `faz`). Só o que o código faz: o número da frase é um buraco ({}) que a tabela das habilidades enche, no
 # grau de quem a tem (FAZ_NUM: o campo e, se ele é um par, qual dos dois); a prova BN2 confere que toda técnica e toda habilidade de classe de luta tem a frase
 FAZ = {
@@ -134,15 +143,26 @@ FAZ = {
 }
 FAZ_NUM = {'corte_fundo': ('filete', 1), 'corte_brasa': ('queima', 1), 'passo_fantasma': ('recua', None), 'arco_aco': ('alvos', None), 'giro_malho': ('alvos', None), 'empurrao': ('afasta', None), 'tiro_andando': ('anda', None),
            'flecha_brasa': ('queima', 1), 'rito_veia': ('turnos', None), 'pe_lebre': ('casas', None)}
+_PC = lambda v: round(100 * v)      # (a equipe, catálogo) o campo que é fração sai em por cento
+FAZ.update({                                                # (a equipe, catálogo) as duas que a luta não lia, e as que mudam com o grau
+    'romper_linha': 'golpeia e passa para o outro lado dele: quem você atravessa ganha um golpe em você, e o seu próximo golpe nele vai pelas costas',
+    'eco_golpe': 'a técnica que ferir você pode ficar no seu corpo: uma chance por luta de aprendê-la',
+    'teima': 'abaixo de metade da vida, acerta mais (+{})', 'mana_curta': 'os primeiros feitiços de cada luta custam menos Mana (até {})', 'mao_rito': 'o feitiço longo que se perde devolve {}% da Mana',
+    'vigilia': 'quem cai a até {} casas de você tem tempo: não morre na hora', 'corrente': 'cada feitiço seguido sai mais forte, até ele bater, andar ou cair',
+})
+FAZ_NUM.update({'teima': ('acerto', None), 'mana_curta': ('vezes', None), 'mao_rito': ('devolve', _PC), 'vigilia': ('casas', None)})
 UMA_VEZ = ('tranco', 'varrida', 'brado', 'rito_veia', 'sanha')      # as de luta: a oferta o diz (na parada da luta, o que resta já o diz)
+
+
+FAZ.update(TN.FRASE)        # (a equipe, novas) as técnicas novas e os gestos: a frase de cada um mora no tabelas_novas, ao lado dos números dela
 
 
 def faz(k, grau=GRAU, oferta=False):
     """a frase da técnica no grau de quem a tem; `oferta`: com o "uma vez por luta" das que são de luta. '' se não há frase"""
-    t = FAZ.get(k, '')
+    t = TN.frase(k, grau) or FAZ.get(k, '')                 # (a equipe, novas) a das técnicas novas e dos gestos traz os números do grau, ou da casa
     if k in FAZ_NUM:
         import tabelas_habilidades as H
-        c, i = FAZ_NUM[k]; v = H.num(k, c, grau); v = v[i] if i is not None else v; t = t.format(v)
+        c, i = FAZ_NUM[k]; v = H.num(k, c, grau); v = i(v) if callable(i) else v[i] if i is not None else v; t = t.format(v)
         if v == 1: t = t.replace('1 turnos', '1 turno').replace('1 casas', '1 casa').replace('1 rodadas', '1 rodada')
     return ('uma vez por luta, ' if oferta and k in UMA_VEZ else '') + t
 
@@ -177,6 +197,32 @@ def no_degrau(t, g=0):
 
 def tecs(b): return [_hab(x) for x in b['tec']]
 def nos(b): return [x[1] for x in b['tec'] if isinstance(x, tuple)]
+
+
+# (a equipe, novas) o que a pessoa nasce sabendo mandar: as duas técnicas (no GRAU) e o lance do berço, se a build tem um (no LANCE_GRAU). [(chave, grau)]
+def ordens(b): return [(k, GRAU) for k in tecs(b)] + ([(b['lance'], LANCE_GRAU)] if b.get('lance') else [])
+
+
+# ... e a frase MÍNIMA de cada uma, ao lado do nome na oferta curta (a MESA da criação, que o jogador lê no celular inteira: cabe em 13.000 bytes). Só palavra que o código cumpre; a frase com os números é a `faz`
+CURTA = {
+    'corte_fundo': 'deixa sangrando', 'riposta': 'revida quem erra', 'passo_fantasma': 'bate e recua', 'arco_aco': 'bate em volta', 'varrida': 'pega dois', 'manter': 'fere quem vem',
+    'estocada_longa': 'alcança mais', 'gancho': 'puxa e derruba', 'guarda_ponta': 'fere quem chega', 'tranco': 'tira o turno', 'golpe_quebra': 'vence armadura', 'bigorna': 'mais Defesa',
+    'giro_malho': 'bate em volta', 'empurrao': 'joga para longe', 'pele_ferro': 'mais Defesa, sem ação', 'mira_firme': 'espera e acerta mais', 'tiro_firme': 'parado, acerta mais', 'tiro_andando': 'recua e atira',
+    'flecha_brasa': 'queima', 'golpe_voto': 'Mana vira dano', 'rito_veia': 'vida vira dano', 'corrente': 'feitiço cresce', 'mana_curta': 'poupa Mana', 'mao_rito': 'salva a Mana', 'pe_lebre': 'recua longe',
+    'teima': 'ferido, acerta mais', 'estanca': 'fecha o sangue',
+    'bote_tocaia': 'fere mais quem caiu', 'dedo_nervo': 'ele golpeia pior', 'dardo_mana': 'fere por 1 de Mana', 'sinal_amarra': 'prende no lugar', 'cobranca': 'fere quem o feriu', 'cipo_espinho': 'fere e puxa',
+    'dose_ruim': 'corrói e atrapalha', 'areia_olhos': 'ele golpeia pior',
+    'carvao_vivo': 'queima a 2 casas', 'correia_pe': 'laça e vai derrubando', 'veia_pedra': 'vence armadura', 'berro_feira': 'vários golpeiam pior', 'ajoelha': 'põe no chão', 'faca_costela': 'vence armadura',
+    'duas_setas': 'dois tiros', 'virote_joga': 'joga para trás', 'ombrada': 'empurra e tonteia', 'agarrao': 'trava e desequilibra', 'cabecada': 'vai deixando tonto',      # (as que se aprendem no mundo: a linha "Ensinam aqui" da MESA as diz assim)
+}
+# as outras que alguém no mundo ensina (as velhas de arma, as Artes grandes, a cura, a fala, o trabalho): a linha "Ensinam aqui" diz de todas o que fazem
+CURTA.update(
+    sanha='fere, e fica mais forte', trunfos='guarda o dado para a hora', rasteira='vai derrubando', brado='põe medo em volta', romper_linha='golpeia e atravessa', corte_brasa='queima', lamina_vento='fere de longe',
+    danca_laminas='dois golpes de luz', ciclone='corta todos em volta', lanca_luz='fere em linha', varrer_terra='derruba em volta', muro_pontas='ninguém chega sem se ferir', martelo_volta='o martelo voa e volta',
+    trovao_malho='tira a ação em volta', golpe_terra='derruba em linha', tiro_certo='nem escudo para o tiro', chuva_setas='setas numa casa inteira', flecha_prende='prende no lugar',
+    esquenta='cada paciente ajuda o outro', ferro_brasa='fecha o sangue com fogo', vigilia='quem cai perto tem tempo', fio_conversa='um pedido puxa o outro', lingua='regateia melhor', palavra_firme='pede duro e ofende menos',
+    ameaca_surda='ameaça melhor', paciencia='o trabalho cansa menos', tempera_certa='uma obra do dia sai cheia', reparo='conserta mais por bloco', ajuste_fino='ajusta em menos tempo', colher_jeito='copia melhor o que viu')
+def curta(k): return CURTA.get(k, '')
 
 
 def _hab(x):

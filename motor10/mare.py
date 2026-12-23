@@ -36,7 +36,7 @@ def sabe_truque(p): return any(T.FEITICOS.get(f, {}).get('grau') == 0 for f in p
 def arte_de(p):
     """as Artes que a pessoa sabe (a magia do guerreiro: a habilidade do catálogo com `arte`; a lista é vazia onde o catálogo não as tem)"""
     import tabelas_habilidades as H
-    return [k for k in p.get('habilidades') or {} if (H.HABILIDADES.get(k) or {}).get('arte')]
+    return [k for k in p.get('habilidades') or {} if k in H.ARTES_DE_ANTES and (H.HABILIDADES.get(k) or {}).get('arte')]      # (a equipe, novas e catálogo) as 24 das árvores de arma: a técnica de ofício, o gesto e o Romper a Linha (que vem da classe de manha) não são a magia do guerreiro, e quem os sabe não entra nesta conta nem perde a vez no sorteio da Arte
 
 
 def sabe_luta(p):
@@ -93,7 +93,7 @@ def _de_fio(E, pid): return any(it.get('dono') == pid and it.get('tipo') == 'arm
 
 def artes_do_catalogo():
     import tabelas_habilidades as H
-    return sorted(k for k, h in H.HABILIDADES.items() if h.get('arte'))
+    return sorted(k for k, h in H.HABILIDADES.items() if h.get('arte') and k in H.ARTES_DE_ANTES)      # (a equipe, novas) as 24 das árvores de arma: o rival que já tem a dele não a troca
 
 
 def arte(E, pid, p):

@@ -145,7 +145,7 @@ O Mestre abre com `python3 turno.py abre`: a `MESA.md` traz o personagem, o luga
 | o encanto e as criaturas | `encanto.py ver\|pede\|fazer\|gravar` (pede mesa de runas: a vila de teste não tem) · `criaturas.py lista\|ver\|ameaca` · na luta, `lancar FEITICO [em ALVO]` e `usar [PECA]` |
 | descer à masmorra (etapa 4b) | `masmorra.py ver` · `masmorra.py descer [cripta] com=tome,rute ordem=tome,eu,rute luz=tocha` (a tocha se compra: `mercado.py comprar tocha 3`) |
 | lá dentro | `masmorra.py ir SALA [escondido]` · `escutar SALA` · `procurar` · `abrir SALA\|guardado [chave\|gazua\|grampo\|força]` · `desarmar [N]` · `contornar [N]` · `disparar [N]` · `pegar` · `descansar N vigia=ID` · `ordem ID,ID` · `luz tocha [quem=ID]` · `voltar` · `sair` (com `quem=ID`, faz quem você disser) |
-| diante de quem aparece | `masmorra.py atacar [inicio=perto] [passagem]` · `esperar` · `recuar` · `punhado` (o tesouro do dragão que dorme) · a luta: `masmorra.py luta "Nome: atacar" ["grupo: atacar"]` até acabar (as contas saem sozinhas) |
+| diante de quem aparece | `masmorra.py atacar [inicio=perto] [passagem]` · `esperar` · `recuar` · `punhado` (o tesouro do dragão que dorme) · sem ser visto, também `abrir`, `procurar`, `desarmar`, `pegar` e `contornar SALA`, com a chance na tela · a luta: `masmorra.py luta "Nome: atacar" ["grupo: atacar"]` até acabar (as contas saem sozinhas) |
 | o ladino, os povos, os dragões | `manha.py ver [ID]` · `manha.py chance gazua Incomum` · `manha.py treinar N` (com gazua) · `oficio.py forjar gazua Comum` · `povos.py lista\|ver POVO` · `dragoes.py lista\|ver serra jovem\|ameaca serra jovem` · SÓ O MESTRE: `masmorra.py mapa` · `dragoes.py covil` |
 
 Enquanto há uma luta aberta, o mundo não anda: todo outro ato é recusado, de qualquer pessoa, até a luta acabar ou o Mestre a soltar (`ato.py luta larga ARQ.json "por quê"`; na caça, `caca.py larga "por quê"`). A recusa diz como seguir.
@@ -202,7 +202,7 @@ Só sai da luta quem recua para longe de inimigo de pé: se o último bicho cai 
   quem vê no escuro tira só a metade do escuro no golpe, e o arco segue pesando inteiro: o mesmo grupo, vendo no escuro, vence 31 em 100 (no escuro, sem ver, 28).
 - **A ordem de marcha.** Quem vai na frente vê a armadilha de passagem (6 mais difícil que procurando) e é quem ela pega; o guarda de escudo na frente, o arqueiro atrás. O Quim na frente
   procura e desarma: com ele, o grupo prudente limpa a cripta 99 vezes em 100, e o Maro morre em 1 (sem ele, 95 e 5).
-- **O corredor de um é amigo contra muitos** (`atacar passagem`: eles vêm um a um) **e inimigo contra o dragão.** O ossário largo, puxe para o corredor dos nichos.
+- **O corredor de um é amigo contra muitos** (`atacar passagem`: eles vêm um a um, e o grupo segura a boca até a ordem do jogador) **e inimigo contra o dragão.** O ossário largo, puxe para o corredor dos nichos.
 - **O fundo mata.** A porta de ferro dos degraus avisa: a câmara do guardião é outra coisa. Descanse antes (em casa, ou ali com vigia: `descansar 2 vigia=tome`), e volte para casa se
   alguém está abaixo de três quartos do PV. Sozinho, o Maro morre na cripta quase sempre.
 - **O tesouro é prata que já existia:** 80 na cripta inteira, repartida em partes iguais entre quem desce. **A peça fica com quem a pega, e quem a pega paga a cada um dos outros a parte
@@ -219,7 +219,7 @@ Só sai da luta quem recua para longe de inimigo de pé: se o último bicho cai 
 ## O que ainda NÃO existe
 
 - **Viagem.** Só há a vila e o ermo vizinho (e a cripta, com a etapa 4b). Estrada, rota e dormir no mato por escolha são da etapa 3: Vau Seco e o Tição ficam longe, e daqui não se chega lá.
-- **O furto.** A regra está escrita e desligada (`manha.py furtar` recusa): entra na etapa 3, quando a gente lembrar de quem a roubou.
+- **O furto.** Só existe no mundo de verdade, onde a gente lembra de quem a roubou (aqui, `manha.py furtar` recusa e diz isso).
 - **Gente com rotina.** Os oito têm nome e ficha de luta, mas não agem sozinhos, não compram e não lembram. O corpo deles só anda quando estão em cena; fora de cena, descansam em casa (ver "Quem vai junto"), sem gastar prata nem comida da vila.
 - **Missões, encomendas e clientes.** Ninguém pede nada, e ninguém além do personagem compra peça: a prateleira não escoa. Ninguém procura serviço de magia: a bênção, a cura e a leitura que o personagem faz pela gente da vila saem de graça (a renda da magia é o jornal do santuário e da botica). Por isso a loja farta desenche devagar: o balcão se esvazia com os dias, mas a peça igual fica na prateleira até o personagem a comprar.
 - **Magia em todo lado, ainda não:** a magia na luta, o estudo, a alquimia, a maldição e o encanto são da etapa da magia (os capítulos 10 a 16); a vila de teste antiga só os ganha com `vila_teste.py magia`.

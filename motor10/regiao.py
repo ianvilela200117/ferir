@@ -182,7 +182,7 @@ def mesa(E):
     L = ['**Estradas daqui** (`viagem.py ir DESTINO`):']
     for e, o in sorted(estradas(E, lid), key=lambda x: E['lugares'][x[0]]['longe']):
         l = E['lugares'][e]
-        L.append(f"- para {E['lugares'][o]['nome']}: {estado.tantos(l['longe'], 'bloco')}; {perigo_diz(E, e)}" + (' (você já andou nela)' if e in sabe else '')
+        L.append(f"- para {E['lugares'][o]['nome']}: {estado.tantos(l['longe'], 'bloco')}{__import__('catalogo').picada_diz(E, pid, e, l['longe'])}; {perigo_diz(E, e)}" + (' (você já andou nela)' if e in sabe else '')
                  + (f" · FECHADA ({l['fechada'].get('por')})" if l.get('fechada') else ''))
     return L
 

@@ -87,6 +87,7 @@ def de(p, E=None):
         for k in tuple(P) + tuple(ps):
             o = U.hab(k)
             if o and not any(o is x[0] for x in out): out.append((o, g, _grau(o, 'numeros', g), U.numeros_luta(o, g)))
+    if out and (p.get('marca') or {}).get('veio_unica'): import veio; return veio.nas_dele(p, E, out)      # (a equipe, veio) a única dele com os números do veio
     return out
 
 
@@ -254,6 +255,7 @@ def _numeros_de(E, pid, chave, ctx):
     if not x:
         o = U.hab(_base(chave)); dorme = any(isinstance(p.get(c), dict) and p[c].get('apagada') and _base(chave) in [_base(k) for k in sum(TC.do_registro(p[c], _semente(E)), ())] for c in ('classe', 'classe2'))
         return f'{o["nome"]} dorme: a classe de {p["nome"]} está apagada' if dorme else f'{p["nome"]} não tem {o["nome"]}: ela só vem com a classe'
+    if (p.get('marca') or {}).get('veio_unica'): import veio; x = veio.neste_uso(E, pid, x, ctx)      # (a equipe, veio) no LARGO, a vez a mais (com esta pessoa, tantas de uma vez) custa em dobro
     return x[0], x[1], x[3] if ctx.get('onde') == 'luta' else x[2]
 
 
@@ -397,6 +399,7 @@ def ficha(F, p):
         for c in acesas(p):                                 # o feito torto (as Secretas): a única dele puxa o sabor do caminho de quem o fez
             P, ps = TC.do_registro(c, None)
             if any(str(k).startswith('sabor_') for k in ps): [out[k].update(torto=1) for k in P if k in out]
+        if (p.get('marca') or {}).get('veio_unica'): import veio; veio.na_ficha(out, p)      # (a equipe, veio) o veio da única dele vai à luta: out[chave]['v']
         F['unicas'] = out
         if not F.get('mana_max') and any((U.numeros_luta(U.hab(k), u['g']) or {}).get('mana_custa') for k, u in out.items()):      # a Mana do corpo (a que o estado.lutador já lê de toda pessoa do mundo): a gente gerada sem feitiço vinha com 0, e a Chama de Voto nunca se pagava
             import tabelas as T; at = F.get('atributos') or {}; F['mana_max'] = F['mana'] = T.mana_max(at.get('Afinidade', 50), at.get('Vontade', 50), 0)
@@ -418,7 +421,9 @@ def do_dia(E, pid):
 
 def luta_n(f, chave):
     """os números da habilidade na luta, no degrau de quem a tem (do trio: os do par, um degrau acima)"""
-    u = f['unicas'][chave]; o = U.hab(chave); return U.numeros_luta(o, u['g'])
+    u = f['unicas'][chave]; o = U.hab(chave)
+    if u.get('v'): import veio; return veio.luta(f, chave, o, u)      # (a equipe, veio) os números do veio dele (e o preço da vez a mais, no LARGO)
+    return U.numeros_luta(o, u['g'])
 
 
 def luta_pode(S, f, chave, n=None, alvo=None):
@@ -452,6 +457,7 @@ def luta_gasta(S, f, chave, n=None, sem=()):
     if (n.get('pv') or 0) < 0 and 'pv' not in sem: q = _pv_do_preco(f, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q
     if (n.get('cansaco') or 0) > 0 and 'cansaco' not in sem: f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']      # (o fecho da luta cobra: habilidade.volta)
     if n.get('divida') and 'divida' not in sem: f['divida'] = f.get('divida', 0) + n['divida']                              # (e o ato.luta_fecha soma a dívida)
+    if ((f.get('unicas') or {}).get(chave) or {}).get('v') == 'fundo': import veio; veio.deve(S, f)      # (a equipe, veio) quem usou a FUNDA fica exposto quando este turno acabar
 
 
 def da_luta(E, f):
@@ -480,13 +486,16 @@ CALA = ('usos', 'por', 'a_cada_dias', 'descanso_dias', 'conta')      # o limite 
 PCT = ('cura_pct', 'preco', 'pv', 'pv_pct_fim', 'pv_abaixo', 'pv_abaixo_eu', 'pv_se_cai', 'pv_teto', 'ignora_protecao', 'pedagio', 'encontro', 'protecao', 'protecao_alvo')
 
 
+def _pc(v, sinal=''): return f'{round(100 * v, 1):{sinal}g}'.replace('.', ',')      # (a equipe, veio) a fração em por cento: 0,15 é 15 (como sempre), e a metade de um preço de 5% é 2,5, e não 2
+
+
 def _v(k, v):
     if isinstance(v, bool): return 'sim' if v else 'não'
     if isinstance(v, dict): return ', '.join(f'{q} de {b}' for b, q in v.items())
-    if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], float) and isinstance(v[1], int): return f"{round(100 * v[0])}% por {v[1]} rodada{'s' if v[1] > 1 else ''}"      # (um filete: [fração, rodadas])
+    if isinstance(v, (list, tuple)) and len(v) == 2 and isinstance(v[0], float) and isinstance(v[1], int): return f"{_pc(v[0])}% por {v[1]} rodada{'s' if v[1] > 1 else ''}"      # (um filete: [fração, rodadas])
     if isinstance(v, (list, tuple)): return ', '.join(str(x) for x in v)
-    if k in PCT and isinstance(v, float): return f'{round(100 * v):+d}%' if v < 0 or k in ('preco', 'protecao') else f'{round(100 * v)}%'
-    if k == 'dano' and isinstance(v, (int, float)): return f'{round(100 * (v - 1)):+d}%'
+    if k in PCT and isinstance(v, float): return f'{_pc(v, "+")}%' if v < 0 or k in ('preco', 'protecao') else f'{_pc(v)}%'
+    if k == 'dano' and isinstance(v, (int, float)): return f'{_pc(v - 1, "+")}%'
     if isinstance(v, float): return f'{v:g}'.replace('.', ',')
     if isinstance(v, int) and k in ('acerto', 'acerto1', 'defesa', 'coragem', 'resist', 'soma', 'rastro', 'prumo', 'opiniao'): return f'{v:+d}'
     return str(v)
@@ -518,7 +527,7 @@ def numeros_dizem(n):
         if t: out.append(f'{t} {_v(k, v)}'); continue
         t = re.split(r' \(|: |\. |; ', d)[0]                # a legenda do vocabulário, até o primeiro parêntese
         if isinstance(v, (int, float)) and v < 0 and 'a menos' in t: v = -v
-        if isinstance(v, float) and abs(v) <= 1 and (d.startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance', 'dano a mais')) or k == 'dano_teto'): out.append(f'{t}: {round(100 * v)}%'); continue
+        if isinstance(v, float) and abs(v) <= 1 and (d.startswith(('fração', 'a fração', 'até que fração', 'chance', 'que fração', 'o pedágio', 'a chance', 'dano a mais')) or k == 'dano_teto'): out.append(f'{t}: {_pc(v)}%'); continue
         out.append(t if v == 1 and k in _sim_ou_nao() else f'{t}: {_v(k, v)}')
     return ' · '.join(out).replace('-', '−')
 
@@ -535,13 +544,21 @@ def _ordem_curta(o):
     return f'`{s}`' if s.startswith(('fazer ', 'oficio.py', 'cura.py', 'caca.py', 'encanto.py', 'alquimia.py', 'fala.py', 'viagem.py', 'magia_mundo.py', 'mercado.py', 'manha.py', 'classe.py', 'masmorra.py', 'estudo.py', 'comercio.py', 'dormir', 'ato.py')) else s
 
 
-def _nao_faz(o): return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
+def veio_de(E, p):
+    """(a equipe, veio) {a chave da única dele: o veio}, para os textos; None para quem não tem veio"""
+    if (p.get('marca') or {}).get('veio_unica'): import veio; return veio.do(E, p)
 
 
-def diz(chave, degrau=None, curto=False):
+def _nao_faz(o):
+    _dominios()      # (os domínios enchem o PASSIVAS: sem eles, a primeira passiva da tela saía como não feita)
+    return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
+
+
+def diz(chave, degrau=None, curto=False, v=None):
     """o texto da mesa. curto: o nome, a ordem e o limite numa linha; inteiro: também o preço, o que faz e os números do degrau (sem degrau: os três)"""
     o = U.hab(chave)
     if not o: return f'não há a habilidade "{chave}"'
+    if v and chave in v: import veio; return veio.diz(o, max(0, min(2, degrau or 0)), v[chave], curto)      # (a equipe, veio) v = {a chave da única dele: o veio}: os números e o preço são os dele
     g = 0 if degrau is None else max(0, min(2, degrau)); n = _grau(o, 'numeros', g); nf = _nao_faz(o)
     if o['quando'] == 'passiva': return f"{o['nome']}{nf}" + ('' if curto else f": {o['faz']}" + (f" Agora: {numeros_dizem(n)}." if degrau is not None and numeros_dizem(n) else ''))
     lim = limite_diz(n) or o['limite']
@@ -552,19 +569,19 @@ def diz(chave, degrau=None, curto=False):
     return '\n'.join(L)
 
 
-def linhas_classe(habs, degrau=None, curto=False):
+def linhas_classe(habs, degrau=None, curto=False, v=None):
     """as linhas de uma lista de habilidades (da_classe): as que se usam, uma cada; as passivas, numa linha só"""
     at = [o for o in habs if o['quando'] != 'passiva']; ps = [o for o in habs if o['quando'] == 'passiva']
-    return [diz(o['chave'], degrau, curto) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
+    return [diz(o['chave'], degrau, curto, v) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
 
 
 def linhas(E, pid, so=None):
     """as linhas CURTAS da ficha e da MESA: a única (o nome, a ordem, o limite) e o que está gasto agora. so: só estas chaves (as de uma das duas classes)"""
-    p = E['gente'][pid]; L = []
+    p = E['gente'][pid]; L = []; v = veio_de(E, p)
     for o, g, n, nl in de(p, E):
         if o['quando'] == 'passiva' or so is not None and o['chave'] not in so: continue
         m = _no_limite(E, pid, o, n, None) if not any(por in PEDE_ALVO or por in ('saida', 'viagem') for por, _ in limites(n)) else None
-        L.append(diz(o['chave'], g, curto=True) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else ''))
+        L.append(diz(o['chave'], g, curto=True, v=v) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else '') + __import__('catalogo').quando_volta(E, pid, o, n))      # (a equipe, catálogo) onde está pronta, e em quantos dias volta
     return L
 
 
@@ -610,7 +627,7 @@ def main():
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     xs = de(E['gente'][pid], E)
     if not xs: print(f"{E['gente'][pid]['nome']} não tem classe acesa: nenhuma única"); return
-    print('\n'.join(linhas_classe([x[0] for x in xs], xs[0][1])))
+    print('\n'.join(linhas_classe([x[0] for x in xs], xs[0][1], v=veio_de(E, E['gente'][pid]))))
 
 
 if __name__ == '__main__':

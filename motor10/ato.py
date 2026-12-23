@@ -13,6 +13,7 @@ também a Mana, as poções e as doses gastas, os elixires, os encantos soltos, 
 
 Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py comer [carga]            uma refeição do lugar (1 de prata; fome −3; não gasta bloco). `carga`: come 1 de comida da própria carga, sem pagar
+  python3 ato.py comer PRATO              (o prato do dia, um por dia, com a matéria da bolsa) uma refeição que ainda ajuda no dia: caldo, chá, assado, ensopado, pão, bucho, azul ou mesa
                                           (quem está no ermo só come da carga; sem fome nenhuma, a refeição é recusada e nada é cobrado)
   python3 ato.py dormir N [chao]          N blocos de sono (a cama custa 2 de prata e vale um dia inteiro, 6 blocos, a contar do bloco em que se pagou, naquele lugar:
                                           dormir de novo nesse prazo não cobra; no chão é de graça e rende menos)
@@ -23,6 +24,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py pecas                    as suas peças: o que está em uso e o que está na guarda
   python3 ato.py vestir ITEM [arma|arma2|escudo]    empunha ou veste uma peça sua (não gasta bloco); a que estava no lugar dela vai para a guarda
   python3 ato.py tirar ITEM               guarda uma peça que estava em uso
+  python3 ato.py duelo [NOME] [aposta=PRATA|ITEM|tecnica] [chance]      o duelo a primeiro sangue (duelo.py): sem nome, quem aceita um aqui
   python3 ato.py luta nova CENARIO.json ARQ.json      monta uma luta com gente do mundo ({"id": "..."} no cenário) e a hora do dia
                                           (ARQ.json só com o nome, sem pasta, fica na pasta do save, em lutas/: vai junto se o save mudar de lugar)
   python3 ato.py luta roda ARQ.json ["Nome: ordem"]...  roda até a próxima parada; no fim, a luta volta ao estado (PV, feridas, peças)
@@ -78,6 +80,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         for c in junto: ef += corpo.bloco(E, c, esforco, dorme) + _bloco_dos_modulos(E, c, esforco, dorme)
         if ve: ef += corpo.bloco(E, ve, 'nada') + _bloco_dos_modulos(E, ve, 'nada', None)
         ef += (mais(i) if mais else [])
+        if uso == 'estrada' and not dorme: import catalogo; ef += catalogo.marcha(E, [pid] + junto, ef)      # (a equipe, catálogo) a Marcha Longa: o dia de caminho cansa menos
         if f_uso:                                           # (a etapa dos atributos) quem faz, treina: no evento do bloco
             import atributos
             for q in [pid] + (junto if f_uso in ('estrada', 'coleta', 'caça') else []): ef += atributos.bloco(E, q, f_uso, ef, of_uso)
@@ -117,6 +120,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
                         porque = ' · '.join(y for y in (porque, f"{x['nome']}, que esperava, cai no sono onde está (Vontade {t} contra {T.cd(M.SONO_CAI[1])}) e dorme {estado.tantos(k, 'bloco')} no chão") if y); break
             if pq: porque = ' · '.join(y for y in (porque, pq) if y)
         if porque and para: break
+    if feitos and uso == 'estrada' and not dorme: catalogo.marchou(E, pid)      # (a equipe, catálogo) a marca dela
     if feitos and pid == estado.eu(E):                      # (a parte 2, fase 4) no fim de cada ato do personagem, o mundo o reconhece (as classes; o pedido de confiança)
         import classe
         if classe.vale(E): classe.fim_do_ato(E, pid)
@@ -145,6 +149,8 @@ def comer(E, pid, da_carga=False):
         return f"{p['nome']} come da própria carga (fome {q['corpo']['fome']}; {'resta' if sobra == 1 else 'restam'} {sobra:g} de comida)"
     l = E['lugares'][p['lugar']]
     if l['estoque'].get('comida', 0) < 1: sys.exit(f"não há comida {estado.em(E, p['lugar'])}: ninguém serve refeição" + (' (você carrega comida: `ato.py comer carga`)' if p.get('carga', {}).get('comida', 0) >= 1 else ''))
+    casa = __import__('porta').lar(E, pid)                  # (a equipe, porta) na casa de quem o criou, ou hospedado: come sem pagar, e o prato sai do celeiro do lugar
+    if casa: return __import__('porta').come(E, pid, casa)
     if p['moedas'] < M.REFEICAO_PRECO: sys.exit(f"a refeição custa {M.REFEICAO_PRECO} de prata; {p['nome']} tem {p['moedas']}" + (' (você carrega comida: `ato.py comer carga`)' if p.get('carga', {}).get('comida', 0) >= 1 else ''))
     estado.aplica(E, 'comer', [['pessoa', pid, 'moedas', 'soma', -M.REFEICAO_PRECO], ['estoque', p['lugar'], 'comida', 'soma', -1], ['estoque', p['lugar'], 'prata', 'soma', M.REFEICAO_PRECO],
                                ['pessoa', pid, 'fome', 'soma', M.REFEICAO]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} come {estado.em(E, p['lugar'])}")
@@ -167,12 +173,14 @@ def dormir(E, pid, blocos, chao=False, para=True):
     """N blocos de sono. NA CAMA PAGA-SE A NOITE, não a deitada: a cama paga vale CAMA_VALE blocos (um dia inteiro) a contar do bloco em que se pagou, no lugar onde
     se pagou. Dormir de novo nesse prazo não cobra; o sono que passa do prazo paga outra noite, e sem prata para ela o sono para ali."""
     p = estado.presente(E, pid, 'dormir na vila'); lid = p['lugar']; l = E['lugares'][lid]
-    if chao or not l.get('cama'):
+    casa = __import__('porta').lar(E, pid)                  # (a equipe, porta) na casa de quem o criou, ou hospedado: há cama, e não se paga
+    if chao or not (l.get('cama') or casa):
         n, pq = passa(E, pid, blocos, 'dormir', dorme='chao', texto=f"{p['nome']} dorme (no chão)", para=para)
         return f"{p['nome']} dorme {estado.tantos(n, 'bloco')} no chão" + (f'. PAROU: {pq}' if pq else '')
     feitos = 0; pq = None; pagou = 0
     while feitos < blocos:
         p = E['gente'][pid]
+        if casa and not cama_paga(E, pid): __import__('porta').deita(E, pid, casa)      # (a equipe, porta)
         if not cama_paga(E, pid):
             if p['moedas'] < M.CAMA_PRECO:
                 if not feitos: sys.exit(f"a cama custa {M.CAMA_PRECO} de prata; {p['nome']} tem {p['moedas']}. No chão é de graça: `ato.py dormir N chao`")
@@ -186,6 +194,7 @@ def dormir(E, pid, blocos, chao=False, para=True):
         if n < pede or (pq and para) or E['gente'][pid]['estado'] != 'vivo': break
     c = cama_diz(E, pid) if E['gente'][pid]['estado'] == 'vivo' else None
     cama = (f"pagou {pagou} de prata pela cama" + (f', {c}' if c else '')) if pagou else ('a cama já estava ' + (c or 'paga'))
+    if casa and not pagou: cama = __import__('porta').lar_diz(E, casa) + ', sem pagar'      # (a equipe, porta)
     return f"{p['nome']} dorme {estado.tantos(feitos, 'bloco')} na cama ({cama})" + (f'. PAROU: {pq}' if pq else '')
 
 
@@ -299,7 +308,7 @@ def presa_diz(E, pid, it):
     return (f"A mão de {p['nome']} não larga {it['nome']}" if it.get('uso') in ('arma', 'foco') else f"{p['nome']} não consegue tirar {it['nome']}") + ': há algo de errado nessa peça.'
 
 
-def vestir(E, pid, iid, uso=None):
+def vestir(E, pid, iid, uso=None, mesmo=False):
     """empunha ou veste uma peça da pessoa (não gasta bloco). A que estava no mesmo lugar (a outra arma, o outro escudo, a armadura que cobre a mesma parte) vai para a guarda."""
     p = _vivo(E, pid); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if it.get('dono') != pid: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
@@ -313,6 +322,7 @@ def vestir(E, pid, iid, uso=None):
     if uso == 'veste': saem += [o for o in eq['veste'] if o['id'] != iid and set(o.get('cobre') or []) & set(it.get('cobre') or [])]
     for o in ([it] if it.get('uso') else []) + saem:         # a peça maldita presa não muda de lugar nem dá lugar a outra (antes de montar o evento, em palavras simples)
         if presa_diz(E, pid, o): sys.exit(presa_diz(E, pid, o) + ('' if o is it else f" {it['nome']} não entra no lugar dela."))
+    if not mesmo and (lida := __import__('catalogo').le_antes(E, pid, iid)): sys.exit(lida)      # (a equipe, catálogo) o Ler a Peça do Mestre: a maldição se vê antes de a peça entrar na pele
     for mod in estado.modulos('pode_vestir'):              # ANTES de montar o evento (etapa 4b): o que os módulos recusam (a armadura de outro corpo), em palavras simples
         t = mod.pode_vestir(E, pid, iid)
         if t: sys.exit(t)
@@ -401,11 +411,15 @@ def luta_nova(E, arq_cenario, arq_luta):
                      foco=peca(v.get('foco'), 'foco'), amuleto=peca(v.get('amuleto'), 'escudo'))      # o foco: ["cajado", "Raro"]; o amuleto: "Raro"
     tempo = list(C.get('tempo') or [])
     if E['relogio']['bloco'] in M.ESCUROS and not C.get('luz') and 'escuro' not in tempo: tempo.append('escuro')
+    import ceu; ceu_ = ceu.na_luta(E, C, tempo)             # (a equipe, céu) o céu do dia, a céu aberto: escolhe qual dos tempos do motor vale nesta luta
+    eu_ = estado.eu(E); C['A'] = [dict(x, controla=True) if isinstance(x, dict) and eu_ and x.get('id') == eu_ and 'controla' not in x else x for x in C['A']]      # (a etapa 310, a junção) o personagem é sempre do jogador: sem isto, a luta aberta à mão corria até o fim sem parar para pedir ordem
     S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
+    ceu.abre(S, ceu_)                                       # (a equipe, céu) o prazo da neblina e da lama, e a tradição de quem o céu é a favor
     import habilidade
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
     import unica_gente; leva = unica_gente.luta_abre(E, S)   # (a etapa 310, a parte 10) o que se trouxe pronto: o giz, a runa na pele, o santo, a cova...
+    import leitura; leitura.do_mundo(E, S)                  # (a equipe, leitura) o que a ordem `fugir` lê do estado: quem é o personagem, se leva carga, a sola virada
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
     return (leva + '\n' if leva else '') + luta.situacao(S)
@@ -461,12 +475,13 @@ def luta_fecha(E, S, arq_luta=None):
         if f.get('da_gente') or p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.volta(E, S, f, pid, ja=ef)      # (a parte 10) o giz, a runa, o santo... que a luta gastou; o duelo, quem foi solto
         if S.get('lenda') or f.get('vidros_partidos'):       # (a parte 2, fase 5a) o vidro partido perde o efeito; a Sede que acordou anda um passo da maldição dela
             import pecas; ef += pecas.volta(E, S, f, pid)
+        if f.get('largou') and not morto: import leitura; q_, l_ = leitura.volta(E, S, f, pid, ja=ef); ef += q_; linhas += l_      # (a equipe, leitura) a carga ou a arma que ficou para trás na fuga
         if not morto: import bancada; ef += bancada.volta(E, S, f, pid, ja=ef)      # (a bancada inteira) O LAÇO: a peça usada em luta de verdade cresce com o dono
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else:
             ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
             import atributos                                 # (a etapa dos atributos) a luta treina os três da luta (o par da mão da arma e a Vontade): 1 por rodada, até 6
-            ef += atributos.luta(E, pid, atributos.familia_de(E, f), S.get('r') or 1, ja=ef)
+            ef += atributos.luta(E, pid, atributos.familia_de(E, f, S), S.get('r') or 1, ja=ef, magia=dons.magia_da_luta(S, f))      # (a equipe, acertos) as rodadas em que ele lançou treinam a tradição
         novas = len(f['feridas']) - f['feridas_antes']
         mana_txt = next((f", Mana {min(x[4], estado.mana_max(p, True))} de {estado.mana_max(p, True)}" for x in mg if x[:3] == ['pessoa', pid, 'mana']), '') if not morto else ''       # a conta que vai à mesa: sem o dom que a pessoa não viu
         if p.get('jogador') and not morto: pv_mesa.append((len(linhas), pid, pv))      # (o conserto F) o PV do personagem que a linha diz é o do estado depois do evento (a subida, no mesmo evento, sobe o PV junto)
@@ -497,8 +512,12 @@ def luta_fecha(E, S, arq_luta=None):
         sb = habilidade.sobe(E, pid)
         if E['gente'][pid].get('jogador'): linhas += [f"  {x}" for x in sb]
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
+    import catalogo; linhas += catalogo.eco(E, S, quem)      # (a equipe, catálogo) o Eco de Golpe: o corpo lembra da técnica que o feriu (o dado é do mundo, em segredo)
     import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
     if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
+    import batida; linhas += [f"  {x}" for x in batida.da_luta(E, S, arq_luta)]      # (a equipe, porta) a luta da noite de guarda: as contas do mato, a paga, a história que se fecha
+    if S.get('duelo'): import duelo; linhas += [f"  {x}" for x in duelo.fecha(E, S)]      # (a equipe, duelo) a aposta, a fama, a notícia
+    linhas += [f"  {x}" for x in __import__('desafeto').nasce(E, S, arq_luta)]      # (a equipe, duelo) um dos que escaparam ganha nome
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 
@@ -546,6 +565,27 @@ def luta_larga(E, arq_luta, porque):
     return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S)
 
 
+def luta_da_saida(E, arq, reta=True):
+    """(a equipe, acertos) O `larga` DA CAÇADA, DA DESCIDA E DA VIAGEM, como o `luta larga`: (a luta da saída já ACABOU no arquivo?, a frase). A que acabou não se larga: quem chama faz as contas dela (o `acerta` de cada
+    um) e só então fecha a saída; a que está no meio fica 'largada' no caderno, e a frase diz o que ela já tinha feito a cada um. O arquivo que se perdeu (ou não se lê): sem a conta, como antes. `reta`: a saída se descreve direito (a torta não
+    faz contas: larga-se)"""
+    try: S = json.load(open(estado.arq_abre(arq), encoding='utf-8')) if arq else None
+    except (ValueError, OSError): S = None
+    if not (isinstance(S, dict) and isinstance(S.get('L'), list) and 'fim' in S): S = None
+    if S and S['fim'] and reta:
+        import luta
+        return True, f"a luta desta saída já tinha ACABADO ({luta.resultado_diz(S)}): o que acabou não se larga, volta ao estado."
+    ab = [l for l in E['turno']['lutas'] if arq and l['arq'] == arq and not l['fim']]
+    for l in ab: l['fim'] = 'largada'
+    return False, _larga_conta(E, S) if ab else ''
+
+
+def reto(minha, E, pid):
+    """(a equipe, acertos) a saída (a caçada, a descida) se descreve direito? `minha` é a porta dela, que recusa a torta com a frase"""
+    try: minha(E, pid, vivo=False); return True
+    except SystemExit: return False
+
+
 def _larga_conta(E, S):
     """o que a luta largada no meio já tinha feito a cada pessoa do mundo, e que NÃO voltou ao estado (o save segue com o PV e o corpo de antes dela): a conta que o Mestre lê para decidir o que entra por `estado.py mestre`"""
     if not S: return ''
@@ -568,17 +608,19 @@ def ultima_linha(E, pid, prata=None):
     """A ÚLTIMA LINHA de todo comando que mexe no mundo: a hora, e como ficou quem agiu. COM UMA LUTA ABERTA diz só a hora e que vale o quadro da luta (o PV do save é o de
     antes dela: o da luta só volta ao estado quando ela acaba). De quem MORREU, só a hora e a morte. Se quem agiu não é o personagem, uma segunda linha diz como ficou o
     personagem, que esperava: o tempo passa para ele também."""
-    p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}')
-    if estado.luta_aberta(E): return f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
+    p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}'); antes = ''.join(x + '\n' for x in __import__('catalogo').disse(E))      # (a equipe, catálogo) o que agiu sozinho neste comando (a Marcha Longa, o grau que subiu)
+    if estado.luta_aberta(E): return antes + f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
     diz = lambda x: f"PV {x['pv']}/{estado.pv_max(x)} · {corpo.diz(x)} · {mil(x['moedas'])} de prata"
     L = [f"{estado.quando(E)} · " + (f"{p['nome']} {estado.morte_diz(E, p)}" if p['estado'] != 'vivo' else diz(p))]
+    L[0] += __import__('ceu').curto(E, pid)                 # (a equipe, céu) o céu de agora e a promessa dele: quem esperou vê se abriu
     if eu and eu != pid and E['gente'][eu]['estado'] == 'vivo': L.append(f"{E['gente'][eu]['nome']}, que esperava: {diz(E['gente'][eu])}")
-    return '\n'.join(L)
+    return antes + '\n'.join(L)
 
 
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     if __import__('unica_gente').comando('ato'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
+    if __import__('duelo').comando(): sys.exit()              # (a equipe, duelo) `ato.py duelo [NOME] [aposta=...]`
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     op = dict(x.split('=', 1) for x in a if '=' in x and ':' not in x); pos = [x for x in a if '=' not in x or ':' in x]
@@ -589,13 +631,14 @@ if __name__ == '__main__':
     n = lambda i: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else sys.exit(f'diga quantos blocos, em número inteiro (1 ou mais): `ato.py {pos[0]} 2`. Um bloco são 4 horas.')
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 ato.py {exemplo}`')       # uma frase por erro, em vez do uso inteiro
     if pos[0] == 'pecas': print('\n'.join(diz_pecas(E, pid))); sys.exit()
-    if pos[0] == 'comer' and len(pos) > 1 and pos[1] in __import__('tabelas_cozinha').PRATOS: import cozinha; out = cozinha.come(E, pid, pos[1])      # (o prato do dia)
+    if pos[0] == 'comer' and len(pos) > 1 and pos[1:] != ['carga']: import cozinha; out = cozinha.come(E, pid, ' '.join(pos[1:]))      # (o prato do dia; o nome que não é prato se recusa, em vez de cobrar a refeição do lugar)
     elif pos[0] == 'comer': out = comer(E, pid, da_carga='carga' in pos[1:])
     elif pos[0] == 'dormir': out = dormir(E, pid, n(1), chao='chao' in pos)
     elif pos[0] == 'trabalhar': out = trabalhar(E, pid, n(1))
     elif pos[0] == 'treinar': out = treinar(E, pid, n(1), pos[2] if len(pos) > 2 else falta(f"diga com que arma treinar ({', '.join(T.FAMILIAS)})", 'treinar 2 espada'))
     elif pos[0] == 'descansar': out = descansar(E, pid, n(1))
     elif pos[0] == 'esperar': out = esperar(E, pid, n(1))
+    elif pos[0] == 'vestir' and pos[-1] == 'mesmo' and len(pos) in (3, 4): out = vestir(E, pid, pos[1], pos[2] if len(pos) > 3 else None, mesmo=True)      # (a equipe, catálogo) a peça que se leu maldita, vestida assim mesmo
     elif pos[0] == 'vestir': out = vestir(E, pid, pos[1], pos[2] if len(pos) > 2 else None) if len(pos) in (2, 3) else falta('diga qual peça vestir (o id dela: `ato.py pecas` mostra) e, se quiser, onde (arma, arma2 ou escudo)', 'vestir i0007')
     elif pos[0] == 'tirar': out = tirar(E, pid, pos[1]) if len(pos) == 2 else falta('diga qual peça guardar (o id dela: `ato.py pecas` mostra)', 'tirar i0007')
     elif pos[:2] == ['luta', 'nova']:

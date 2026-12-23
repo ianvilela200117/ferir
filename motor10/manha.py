@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """manha.py, MOTOR 10, ETAPA 4b: O LADINO (capítulo 18; os números no tabelas_manha.py; o contrato: projeto/ETAPA_4B.md, seção 12).
 
-  A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura (e o furto, que fica escrito para a etapa 3).
+  A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura, e a mão na bolsa (o furto, que mora no sombra.py).
   Um caminho só para tudo isso, porque é uma mão só. Sobe por blocos como as armas (40, 160, 500, 1.500, vezes o talento); de Mestre para cima pede um FEITO:
   abrir uma fechadura ou desarmar uma armadilha Rara de verdade (o Lendário, uma Épica), não no treino.
   TODO TESTE DO LADINO é o dado do jogador (teste.rola: declarado e rolado uma vez): 2d20 + os dados e o bônus do atributo (o peso novo: tabelas.py) + a mão de manha (Iniciante +2 ... Lendário +8)
@@ -11,7 +11,7 @@
   em uso (a mão não soma). Falhar por 5 ou mais entorta a gazua (ou gasta a arma de arrombar), e dispara a armadilha em quem desarmava.
   COMO SE APRENDE: na masmorra, cada bloco que fecha lá dentro em que a pessoa andou escondida, escutou, procurou, abriu ou desarmou soma 1 bloco de treino
   (no máximo 1 por bloco: quem conta é a masmorra, pelo `treino`); em casa, `manha.py treinar N`, com uma gazua (a fechadura velha, o passo macio no pátio): bloco pesado.
-  O FURTO fica escrito (tabelas_manha.FURTO) e entra na etapa 3, com a gente que lembra e a vila com justiça: hoje o comando recusa.
+  O FURTO (sombra.py): a bolsa é de alguém com nome, a vila fica alerta, e quem é pego responde à guarda (a multa ou o cepo). Só no mundo de verdade: a vila de teste recusa.
 
 Uso em código (o que as outras frentes chamam; nenhuma grava sozinha, a não ser na_vila, treinar, sobe e o main: devolvem efeitos, e quem chama os põe no evento dele):
   grau(p) · gazua_de(E, pid) · contra(E, pid, teste, cat) · testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0, pedra=False)
@@ -22,7 +22,10 @@ Uso de linha de comando (o personagem do jogador, ou quem=ID):
   python3 manha.py ver [ID]                  a mão do ladino: o grau, os blocos, o feito, a gazua, e a chance de cada teste hoje (só olha)
   python3 manha.py chance TESTE CATEGORIA    (só olha) a chance de achar, abrir (gazua), desarmar ou arrombar contra a categoria, com a ferramenta que você leva
   python3 manha.py treinar N                 N blocos de treino em casa, com uma gazua (bloco pesado; a mão sobe quando os blocos chegam)
-  python3 manha.py furtar ALVO               o furto fica escrito para a etapa 3: hoje recusa
+  python3 manha.py furtar                    (só olha) as bolsas de hoje: a chance de levar e a de ser pego, o alerta da vila; `furtar NOME ver` diz a de uma pessoa só
+  python3 manha.py furtar NOME               a mão na bolsa de NOME: 1 bloco, de dia, uma tentativa por pessoa por dia. Pego: `manha.py multa` ou `manha.py cepo` (3 dias)
+  python3 manha.py recado | olheiro | achado um bloco de quem não tem prata, um de cada por dia: o honesto (2 de prata), o torto (3, com teste) e a moeda no chão (`manha.py devolve`)
+  python3 manha.py solta "por quê"           a mão do Mestre: a cena mudou, e a guarda solta o personagem
 TESTE: achar gazua desarmar arrombar · CATEGORIA: Comum Incomum Raro Épico Único Lendário (ou 0 a 7)
 """
 import sys
@@ -112,7 +115,9 @@ def _a_mais(E, p, teste, mais=0, pedra=False):
     mostra (_soma) e o dado (testa) leem daqui. Antes eram duas somas escritas à mão: a mesa contava o nó da árvore e o dado não (a mesa prometia 90% onde o dado dava 85%), e o dado
     contava o pé de gato que a mesa não mostrava"""
     import arvore, atributos, tabelas_atributos as TA       # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
+    if teste == 'escondido': mais += __import__('nome_lamina').reconhece(E, p)      # (a equipe, nome) quem usa título é reconhecido: −2 onde o nome já chegou
     return ((grau(p) if TM.TESTES[teste][1] else 0) + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + _gato(p, teste) + mais + (__import__('magia_cena').acha(E, p) if teste == 'achar' else 0)
+            + __import__('catalogo').passo(p, teste)      # (a equipe, catálogo) o Passo Manso
             + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0))
 
 
@@ -122,6 +127,7 @@ def _soma(E, pid, teste, mais=0, pedra=False, vista=True):
     import estado, corpo, talento
     p = E['gente'][pid]; atr, soma_mao = TM.TESTES[teste]
     dm = (talento.dom_visto(p, 'manha') if vista else talento.dom(p, 'manha')) if soma_mao else 0
+    mais += sum(v for _, v in __import__('improviso').no_ladino(E, pid, teste, None, pedra, mais))      # (a equipe, céu) o improviso preparado: na chance, o mesmo do dado
     return T.bonus(p['atributos'][atr]) + corpo.pena(p, estado.agora(E)) + dm + _a_mais(E, p, teste, mais, pedra)
 
 
@@ -152,13 +158,15 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
         if c is None: sys.exit(f'o teste "{teste}" pede o número (contra=): a conta é de quem chama')
         contra, ferr = c
     atr, soma_mao = TM.TESTES[teste]
+    imp = __import__('improviso').no_ladino(E, pid, teste, o_que, pedra, mais); mais += sum(v for _, v in imp)      # (a equipe, céu) o improviso preparado entra no dado, uma vez
     vis = _a_mais(E, p, teste, mais, pedra)                # a mesma conta da chance que a mesa mostrou (_soma): o nó da árvore entra no dado
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
     if p.get('classe'): r['unica'] = __import__('unica_gente').manha_diz(E, p, teste)      # (a etapa 310, a parte 10) o nome do que somou
     if not r['passou'] and p.get('classe'): r = __import__('unica_gente').falhou(E, pid, teste, r)      # (a etapa 310, a parte 10) o teste do ladino que falhou
+    __import__('improviso').usou(E, pid, imp, r, teste)     # (a equipe, céu) e some
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
-    return r
+    return __import__('catalogo').pisou(E, r)      # (a equipe, catálogo) o Passo Manso: o nome na conta, e a marca
 
 
 def gasta(r):
@@ -319,7 +327,7 @@ def voce(E):
     tem_gazua = any(it.get('dono') == pid and it.get('tipo') == 'gazua' for it in E['itens']['itens'].values())
     if not (grau(p) or blocos_de(p) or feito_de(p) >= 0 or tem_gazua): return []
     L = ver(E, pid)
-    return [f"**A manha** (o ladino; `manha.py ver` · `manha.py treinar N`): " + L[0].split(': ', 1)[1]] + L[1:]
+    return [f"**A manha** (o ladino; `manha.py ver` · `manha.py treinar N`" + (' · `manha.py furtar`' if __import__('gente').tem(E) else '') + '): ' + L[0].split(': ', 1)[1]] + L[1:]      # (a equipe, sombra) a mão na bolsa, onde ela vale
 
 
 def so_mestre(E):
@@ -344,10 +352,8 @@ def _cat(x):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    if not pos or pos[0] not in ('ver', 'chance', 'treinar', 'furtar'): print(__doc__); return
-    if pos[0] == 'furtar':
-        sys.exit('O furto fica escrito e entra na etapa 3, quando a gente lembrar de quem a roubou e a vila tiver quem vigie: hoje não se furta '
-                 '(sem memória nem guarda, o ladino tiraria a bolsa da vila inteira). A regra está no capítulo 18.')
+    if pos and pos[0] in __import__('sombra').COMANDOS: return __import__('sombra').comando(pos, op)      # (a equipe, sombra) a mão na bolsa, a multa e o cepo, e o dia de quem não tem prata
+    if not pos or pos[0] not in ('ver', 'chance', 'treinar'): print(__doc__); return
     import estado
     E = estado.carrega(); pid = op.get('quem') or (pos[1] if pos[0] == 'ver' and len(pos) > 1 else None) or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')

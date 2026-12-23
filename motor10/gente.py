@@ -13,6 +13,7 @@ Os degraus (conhecido, amigo, amigo do peito, inimigo) vão à mesa pelo gesto, 
 afeto menos o rancor, e quem não é pago pode trair); o inimigo que age no querer da semana; o amigo do peito que ajuda sem ser pago; a morte com nome.
 A OPINIÃO segue a soma da memória, como era: a missão oculta, o pedido do ferreiro e o exame leem a opinião (o afeto não a muda).
   python3 gente.py presente PID PRATA         dá um presente (a prata vai a quem recebe; o fato bom pesa pelo valor)
+  python3 gente.py dar PID ITEM               dá uma peça a quem está junto: entra em uso na hora (o fato bom pesa pelo valor; um presente por semana conta)
   python3 gente.py paga PID                   paga o querer do companheiro (a prata do preço; a vingança e a volta para casa, o Mestre atesta)
   python3 gente.py corte PID                  a corte (1 bloco; Carisma; pede o afeto 70 e os dois livres)
   python3 gente.py pede PID                   o pedido de casamento (o dado do mundo decide por quem é pedido; aceito, a festa: prata e tempo)
@@ -274,10 +275,12 @@ def _q_patrulha(E, pid, p, rs):
     if not ests: return
     e, o = max(ests, key=lambda x: E['lugares'][x[0]]['bando']); b = E['lugares'][e]['bando']
     forca = p['nivel'] // 10 + rs.randint(1, 10) + rs.randint(1, 10) + (4 if p['papel'] == 'capitão' else 0)
+    forca += __import__('nome_lamina').patrulha(E, pid)      # (a equipe, nome) a arma da mão do personagem soma a categoria dela na ronda
     if forca >= 10 + b:
         n = min(b, 2 if p['papel'] == 'capitão' else 1)
         import dons                                         # (o conserto da fase 3) a Jura do Nome Calado: nunca tem fama
         _ap(E, pid, [['lugar', e, 'bando', 'soma', -n]] + dons.fama(E, pid, 1), f"{p['nome']} patrulha {E['lugares'][e]['nome']} e tira {estado.tantos(n, 'salteador', 'salteadores')} dela")
+        __import__('nome_lamina').ronda(E, pid, e, n)      # (a equipe, nome) o feito da arma, e a peça que estava com o bando
     elif b >= 6 and rs.random() < 0.08:
         _ap(E, pid, [['pessoa', pid, 'estado', 'poe', 'morto']] + noticias.nova(E, lid, f"{p['nome']}, {p.get('sobre', '')}, morreu numa emboscada {estado.em(E, e)}", 3, ('morte',)),
             f"{p['nome']} cai numa emboscada {estado.em(E, e)} e morre")
@@ -292,12 +295,21 @@ def _q_furta(E, pid, p, rs):
     else: _ap(E, pid, [['pessoa', v, 'moedas', 'soma', -q], ['pessoa', pid, 'moedas', 'soma', q]], f"alguém furta {q} de prata de {E['gente'][v]['nome']}")
 
 
+
+COMUM_NA_FRENTE = ('Nasce', 'Cai', 'Morre', 'Começa', 'Acaba', 'Os', 'As', 'O', 'A', 'Um', 'Uma')
+
+
+def _no_meio(t):
+    """a frase da crônica no meio de outra: a primeira letra só se abaixa quando a palavra é comum ("morre Sara"); o nome de gente fica como é ("Paio acha o Martelo")"""
+    return t[0].lower() + t[1:] if t.split(' ', 1)[0] in COMUM_NA_FRENTE else t
+
+
 def _q_conta(E, pid, p, rs):
     import noticias
     C = E['mundo'].get('cronica') or []
     if not C or rs.random() > 0.3: return
     x = rs.choice(C)
-    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {x['texto'][0].lower() + x['texto'][1:]}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
+    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {_no_meio(x['texto'])}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
 
 
 def _q_recompensa(E, pid, p, rs):
@@ -415,6 +427,7 @@ def _inimigo_age(E, pid, eu):
     """o inimigo (o degrau: rancor 60) troca o querer da semana por um ato contra o personagem: o boato, a denúncia, o capanga, a venda ao inimigo do fio. True se agiu"""
     import tabelas_lacos as TL, regiao, fio, frentes
     if pid == eu or degrau(E, pid, eu)[0] != 'inimigo' or estado.fora(E, pid): return False
+    if __import__('catalogo').com_medo(E, pid, eu): return False      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não arma nada enquanto ela pesa
     rs = estado.sorte(E, f'inimigo|{pid}')
     if rs.random() >= TL.INIMIGO_AGE: return False
     p = E['gente'][pid]; lid = p['lugar']; nome = p['nome']; eu_n = E['gente'][eu]['nome']
@@ -500,7 +513,7 @@ def paga(E, eu, k):
         if p['moedas'] < preco: sys.exit(f"{q['nome']} quer {preco} de prata; {p['nome']} tem {p['moedas']}")
         ef += [['pessoa', eu, 'moedas', 'soma', -preco], ['pessoa', k, 'moedas', 'soma', preco]]
     elif qr == 'fama': sys.exit(f"o querer de {q['nome']} (fama) se paga sozinho, pelo estado: a fama {preco} do personagem")
-    elif qr == 'peça': sys.exit(f"o querer de {q['nome']} (uma peça) se paga sozinho, pelo estado: uma arma, armadura ou escudo {['Comum', 'Incomum', 'Rara', 'Épica'][min(preco, 3)]} ou melhor na mão dele (o presente de uma peça é `fala` ou evento do Mestre)")
+    elif qr == 'peça': sys.exit(f"o querer de {q['nome']} (uma peça) se paga sozinho, pelo estado: uma arma, armadura ou escudo {['Comum', 'Incomum', 'Rara', 'Épica'][min(preco, 3)]} ou melhor na mão dele (a peça se dá com `gente.py dar {k} ITEM`)")
     ef += lembra(E, k, eu, f"me deu o que eu queria ({TL.QUERERES[qr]})", 1)
     estado.aplica(E, 'laco', ef, onde=q['lugar'], quem=[eu, k], texto=f"{p['nome']} paga o querer de {q['nome']} ({TL.QUERERES[qr]})")
     return f"{q['nome']} tem o que queria ({TL.QUERERES[qr]})"
@@ -616,6 +629,7 @@ def mesa(E):
         if k == eu or q.get('estado') != 'vivo' or q.get('lugar') != lid or estado.fora(E, k): continue
         v, pq = opiniao(E, k, eu); laco = lacos_de(E, eu).get(k); gs = gesto(E, k, eu)      # (a etapa do peso) o degrau pelo gesto, nunca o número
         if v or laco or gs: L.append(f"- {q['nome']}" + (f" ({laco_diz(laco)})" if laco else '') + f": {diz(v)}" + (f" ({v:+d})" if v else '') + (f"; {gs}" if gs else '') + (f" — {'; '.join(x + (f' (× {pq.count(x)})' if pq.count(x) > 1 else '') for x in dict.fromkeys(pq))}" if pq else ''))
+    L = __import__('sombra').junta(L)                       # (a equipe, sombra) a praça que viu o mesmo flagrante sai numa linha só
     L = ['**O que a gente daqui lembra de você:**'] + L if L else []
     av = (E['gente'][eu].get('marca') or {}).get('aviso')                 # (a etapa do peso) a verdade que dói, do amigo do peito (uma semana)
     if isinstance(av, dict) and E['relogio']['dia'] - av.get('dia', 0) < M.SEMANA and av.get('quem') in E['gente'] and av.get('de') in E['gente']:
@@ -665,6 +679,9 @@ def so_mestre(E):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     a = sys.argv[1:]
+    if a and a[0] == 'dar':                                 # (a equipe, nome) O AFILHADO: a peça muda de mão ali, e entra em uso na hora
+        if len(a) != 3: sys.exit('use: `gente.py dar PID ITEM`')
+        E = estado.carrega(); eu = estado.eu(E) or sys.exit('não há personagem'); out = __import__('nome_lamina').da(E, eu, a[1], a[2]); estado.grava(E); print(out); print(__import__('ato').ultima_linha(E, eu)); sys.exit()
     if not a or a[0] not in ('ver', 'quem', 'lembra', 'presente', 'paga', 'corte', 'pede'): print(__doc__); sys.exit()
     E = estado.carrega()
     if a[0] == 'ver':

@@ -20,7 +20,7 @@ diz quantos ficaram de fora e como lê-los (`estado.py eventos N`).
 Se o personagem MORREU, a MESA e o RETOMAR abrem com isso, sem a lista de atos; o turno fecha (o herdeiro é da etapa 6: até lá, as perguntas do turno são do Mestre).
 No meio do turno usa-se: ato.py (o que a pessoa faz), teste.py (o dado), ato.py luta (a luta), mercado.py, oficio.py, caca.py.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 import tabelas_mundo as M
 import estado, corpo, pessoas, teste
 
@@ -50,7 +50,7 @@ def _voce(E):
     L.append('```'); L.append(pessoas.linha(pessoas.ficha(estado.lutador(E, pid, visivel=True)))); L.append('```')       # a ficha que vai à mesa: só o dom que a pessoa já viu
     pecas = ato.diz_pecas(E, pid)
     L.append('Peças (`ato.py vestir ITEM` · `ato.py tirar ITEM`): ' + ' · '.join(pecas[:10]) + (f' · e mais {len(pecas) - 10}' if len(pecas) > 10 else ''))
-    if _carga_diz(p): L.append('Carga: ' + _carga_diz(p) + (' (`ato.py comer carga` come da sua comida)' if (p.get('carga') or {}).get('comida', 0) >= 1 else ''))
+    if _carga_diz(p): L.append('Carga: ' + _carga_diz(p) + (' (`ato.py comer carga` come da sua comida)' if (p.get('carga') or {}).get('comida', 0) >= 1 and p['corpo']['fome'] > 0 else ''))
     conta = lambda a, b: estado.tantos(b, 'dia de negócio', 'dias de negócio') if a == 'comércio' else estado.tantos(b, 'bloco')        # o comércio conta dias de negócio; o resto, blocos
     tr = [f"{a}: {conta(a, b)}" + (f" ({pessoas.T.MAESTRIAS[p.get('maestria', {}).get(a, 0)]})") for a, b in p.get('treino', {}).items()]
     if tr: L.append('Treino: ' + ' · '.join(tr))
@@ -94,9 +94,14 @@ def _aqui(E):
           f"- trabalhar ({of}): {M.SALARIO[of]} de prata por bloco, esforço {M.ESFORCO_OFICIO[of]}; a jornada são {M.JORNADA} blocos pagos por dia (hoje: {feito} de {M.JORNADA}) (`ato.py trabalhar N`)",
           f"- treinar com uma arma: esforço pesado; a maestria sobe aos {', '.join(_mil(v) for v in M.MAESTRIA_BLOCOS.values())} blocos (`ato.py treinar N ARMA`)",
           "- descansar, esperar (`ato.py descansar N`, `ato.py esperar N`) · lutar (`ato.py luta nova CENARIO ARQ`) · testar (`teste.py`)"]
+    L = __import__('porta').aqui(E, L)                      # (a equipe, porta) onde ele come e dorme sem pagar, a linha diz isso
     return L
 
 
+OCULTAS = 4             # quantas das rolagens ocultas do turno a MESA conta por inteiro (as últimas)
+def _titulo(r):
+    """o título da pergunta respondida: até o ponto de interrogação ou o primeiro parêntese; a da caixa, com quem pede"""
+    t = r['texto']; i = min([t.find(x) for x in ('?', ' (') if x in t] or [len(t)]); return t[:i + 1] if t[i:i + 1] == '?' else t[:i]
 QUEM_AQUI = 16          # quantos nomes o "Quem está aqui" diz (a vila de teste com a etapa 4b tem 16 pessoas além do personagem: o Quim tem de aparecer)
 
 
@@ -107,6 +112,18 @@ def _perto(E, pid):
         if x.name != 'masmorra': raise
         return []
     return list(getattr(masmorra, 'perto', lambda E, pid: [])(E, pid))
+
+
+def _so_o_que_vale(E, L):
+    """(a equipe, acertos) A MESA SÓ OFERECE O QUE NÃO VAI RECUSAR: tira das linhas do "Aqui" a refeição de quem não tem fome e a comida da carga de quem não a leva. Passa por cima da linha pronta, venha a frase de quem
+    vier (a do preço, a de quem o hospeda sem cobrar, a de quem está fora)"""
+    p = E['gente'][estado.eu(E)]; leva = (p.get('carga') or {}).get('comida', 0) >= 1; fome = p['corpo']['fome'] > 0; out = []
+    for x in L:
+        if not (fome and leva): x = x.replace(' (comer da carga vale: `ato.py comer carga`)', '')
+        if x.startswith('- comer:') and not fome: x = re.sub(r' \(`ato\.py comer`.*\)$', ' (agora ele não tem fome)', x)
+        elif x.startswith('- comer:') and not leva: x = re.sub(r'; da sua carga[^)]*`ato\.py comer carga`', '', x)
+        out.append(x)
+    return out
 
 
 def _modulos(E, gancho):
@@ -120,17 +137,20 @@ def mesa(E):
     if not pid: return _mesa_criacao(E)                     # o mundo novo antes do personagem (etapa final): a criação
     vivo = E['gente'][pid]['estado'] == 'vivo'
     L = [f"# MESA · turno {t['n']} · {estado.quando(E)}"]
+    L[0] += __import__('ceu').no_alto(E)                    # (a equipe, céu) o céu do dia, a promessa dele e o que ele muda para o personagem
     if estado.luta_aberta(E): L += ['', f"**LUTA ABERTA.** {estado.luta_diz(E)[0].upper() + estado.luta_diz(E)[1:]}"]
     L += ['', '## Você'] + _voce(E)
     if vivo:
         for linhas in _modulos(E, 'voce'): L += linhas            # o que cada módulo põe no "Você" (o talento que apareceu, a Mana, os feitiços, a maldição até onde se sabe)
-        L += ['', '## Aqui'] + _aqui(E)
+        L += ['', '## Aqui'] + _so_o_que_vale(E, _aqui(E))      # (a equipe, acertos) a refeição, só a quem tem fome; a comida da carga, só a quem a leva
         for linhas in _modulos(E, 'mesa'): L += [''] + linhas      # cada módulo do mundo põe na mesa a sua parte (o mercado, a oficina, a caça)
     L += ['', '## Perguntas abertas']
     L += lista_perguntas(t) or ['(nenhuma: o turno precisa abrir pelo menos duas antes de fechar)']
-    if t['respondidas']: L += ['', '**Respondido neste turno (cumprir antes de fechar):** ' + ' · '.join(f"{r['texto']} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]
+    if t['respondidas']: L += ['', '**Respondido neste turno (cumprir antes de fechar):** ' + ' · '.join(f"{_titulo(r)} → {r['cod']}) {r['opcao']}" for r in t['respondidas'])]      # (o Dia 310: a MESA cresceu) da pergunta, o título: inteira, ela já foi lida e respondida
     L += ['', '## SÓ O MESTRE']
-    L += [f"- {teste.diz(E, r, mestre=True)}" for r in t['dados'] if r['oculto']] + [f"- nota: {n}" for n in t['notas']]
+    oc = [r for r in t['dados'] if r['oculto']]             # (o Dia 310: a MESA cresceu) das ocultas do turno, as últimas por inteiro; as de antes, numa linha só: o que se rolou, a conta e se passou
+    if len(oc) > OCULTAS + 1: L.append('- as ocultas de antes: ' + ' · '.join(f"#{r['n']} {r['o_que']}: {r['total']} contra {r['contra']}, {'PASSA' if r['passou'] else 'FALHA'}" for r in oc[:-OCULTAS])); oc = oc[-OCULTAS:]
+    L += [f"- {teste.diz(E, r, mestre=True)}" for r in oc] + [f"- nota: {n}" for n in t['notas']]
     L += [f"- LUTA ABERTA: {l['arq']} (`ato.py luta roda {l['arq']} \"Nome: ordem\"`)" for l in t['lutas'] if not l['fim']]
     for linhas in _modulos(E, 'so_mestre'): L += [x if x.startswith('- ') else '- ' + x for x in linhas]       # o que cada módulo do mundo só mostra ao Mestre (a contagem do ermo, o que os mortos deixaram lá...): a função so_mestre(E) do módulo; vale também com o personagem morto
     aqui = estado.onde(E, pid) if vivo else ((E['gente'][pid].get('morte') or {}).get('onde') if (E['gente'][pid].get('morte') or {}).get('onde') in E['lugares'] else estado.onde(E, pid)); soltos = [f"{i} {it['nome']}" for i, it in E['itens']['itens'].items() if it.get('onde') == aqui and it.get('solto')]
@@ -207,7 +227,8 @@ def responde(E, codigos):
     for r in t['respondidas'][-len(pares):]: r.update({'evolui': dict(abertas[r['n']]['evolui'])} if abertas[r['n']].get('evolui') else {})      # (a equipe, evolui) a pergunta da técnica leva à resposta a marca do que cumprir
     t['perguntas'] = [q for q in t['perguntas'] if q['n'] not in {n for n, _ in pares}]
     if any(abertas[n].get('cria') in ('berco', 'build') for n, _ in pares): import cria; cria.respondeu(E)      # (a etapa do Dia 310) dito o berço, a pergunta da build mostra as três dele; dita a build, a resposta guarda o nome dela
-    out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]]
+    import leva_magia; licoes = leva_magia.respondeu(E, pares, abertas)      # (a equipe, MAGIA) a letra da última lição já a aplica: não fica para o Mestre cumprir
+    out = [f"{r['n']}{r['cod']}: {r['texto']} → {r['opcao']}" for r in t['respondidas'][-len(pares):]] + licoes
     out += __import__('evolui').manda(E)                    # (a equipe, evolui) a escolha da técnica se cumpre com um comando
     return '\n'.join(out) + (f"\nFicam abertas: {', '.join(str(q['n']) for q in t['perguntas'])}." if t['perguntas'] else '')
 
@@ -220,7 +241,9 @@ def livre(E, n, texto):
     q = abertas[n]; t['respondidas'].append(dict(n=n, texto=q['texto'], cod='livre', opcao=texto.strip(), **({'cria': q['cria']} if q.get('cria') else {})))
     if q.get('evolui'): t['respondidas'][-1]['evolui'] = dict(q['evolui'])      # (a equipe, evolui) a resposta nas palavras dele também leva a marca
     t['perguntas'] = [x for x in t['perguntas'] if x['n'] != n]
-    return f"{n} (livre): {q['texto']} → {texto.strip()}" + ''.join('\n' + x for x in __import__('evolui').manda(E)) + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
+    import leva_magia; licoes = leva_magia.respondeu(E, [(n, None)], abertas, texto)      # (a equipe, MAGIA) o nome do feitiço, em vez da letra
+    licoes += __import__('evolui').manda(E)                 # (a equipe, evolui) a escolha da técnica se cumpre com um comando
+    return f"{n} (livre): {q['texto']} → {texto.strip()}" + ''.join('\n' + x for x in licoes) + (f"\nFicam abertas: {', '.join(str(x['n']) for x in t['perguntas'])}." if t['perguntas'] else '')
 
 
 def corrige(E, n, texto, opcoes):
@@ -313,7 +336,7 @@ def fatos(evs, teto=None, nasce=False):
 
 
 def fecha(E, resumo, parado=False, git=False):
-    t = E['turno']; R = []
+    t = E['turno']; R = []; __import__('caixa').quita(E)    # (a junção) o pedido já resolvido não fica entre as perguntas abertas
     respondido = list(t['respondidas'])                     # o que o jogador respondeu neste turno (a linha "Respondido" do RETOMAR)
     sem_vivo = not any(isinstance(q, dict) and q.get('jogador') and q.get('estado') == 'vivo' for q in E['gente'].values())
     if sem_vivo and any(q.get('cria') for q in t['perguntas'] + t['respondidas']):      # (a revisão da etapa do Dia 310) OS CÓDIGOS NUM TURNO, O NOME NO OUTRO: enquanto ninguém nasceu, as

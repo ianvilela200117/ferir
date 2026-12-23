@@ -108,7 +108,7 @@ def rg3():
         conexo = len(regiao.saltos(E, pov[0], so_abertas=False)) == len(pov); ermos = [k for k, l in Ls.items() if l.get('tipo') == 'ermo' and l.get('habitat')]
         ms = [k for k, l in Ls.items() if l.get('tipo') == 'masmorra']; origem = all(Ls[k].get('origem') for k in ms)
         nom = [k for k, p in E['gente'].items() if not p.get('rival')]; riv = [k for k, p in E['gente'].items() if p.get('rival')]
-        cats = {}; [cats.__setitem__(it['cat'], cats.get(it['cat'], 0) + 1) for it in E['itens']['itens'].values() if it['tipo'] != 'nucleo']
+        cats = {}; [cats.__setitem__(it['cat'], cats.get(it['cat'], 0) + 1) for it in E['itens']['itens'].values() if it['tipo'] not in ('nucleo', 'escrito')]      # (a equipe, magia) os escritos do tesouro não são peça
         fr = E['mundo'].get('frentes') or {}
         c = (estado.valida(E) == [] and tipos == {t: v[0] for t, v in R.LUGARES.items()} and len(est) == R.ESTRADAS and conexo and len(ermos) >= 6 and len(ms) == 8 and origem
              and 165 <= len(nom) <= 225 and len(riv) == 40 and len(E['mundo'].get('guildas') or {}) == 6 and cats.get(3) == 12 and cats.get(4) == 4 and cats.get(5) == 3 and cats.get(6) == 1

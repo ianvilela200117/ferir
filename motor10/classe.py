@@ -258,11 +258,11 @@ def _assin_diz(f, g0):
     return out
 
 
-def _unicas_diz(f, degrau=None):
+def _unicas_diz(f, degrau=None, v=None):
     """(a etapa 310, a parte 10) A ÚNICA e o resto que só esta classe dá: a ordem, o preço, o limite, os números do degrau (sem degrau, os três)"""
     import unica
     hs = [o for o in (unica.U.hab(k) for k in tuple(f['P']) + tuple(f['ps'])) if o]
-    return ['SÓ ESTA CLASSE DÁ (ninguém ensina):'] + ['  ' + y for x in unica.linhas_classe(hs, degrau) for y in x.split('\n')] if hs else []
+    return ['SÓ ESTA CLASSE DÁ (ninguém ensina):'] + ['  ' + y for x in unica.linhas_classe(hs, degrau, v=v) for y in x.split('\n')] if hs else []
 
 
 FEM = ('haste', 'forja', 'caça', 'coleta', 'cura', 'alquimia', 'manha', 'fé', 'arma')
@@ -279,7 +279,7 @@ def oferta_diz(E, pid, k):
     """a oferta inteira (8.2): o que dá, o que custa (a fraqueza, o voto, o fardo, o preço da Lendária) e o que deixa"""
     p = E['gente'][pid]; f = ficha_de(E, k); g0 = TC.entra(k); o = _oferta(p, k)
     L = [f"{_nome(f)} ({'Secreta, ' + f['rar'] if f.get('secreta') else f['rar']}{', ' + ' e '.join(_de(c) for c in f['maes']) if f['maes'] else ''})" + (' · como SEGUNDA classe (o tributo: as assinaturas param no Mestre; as duas fraquezas e os dois votos valem)' if o.get('segunda') else '')]
-    L.append('Dá: ' + (' · '.join(_assin_diz(f, g0)) or 'só o que é dela')); L += _unicas_diz(f, 0)
+    L.append('Dá: ' + (' · '.join(_assin_diz(f, g0)) or 'só o que é dela')); L += _unicas_diz(f, 0, None if o.get('segunda') else __import__('veio').na_oferta(p, f))      # (a equipe, veio) quem tem veio lê os números que vai ter
     custo = [f"fraqueza: {f['fraqueza']}"]
     if f.get('voto'): custo.append('voto: ' + ' ou '.join(f"{TC.VOTOS[x]['nome']} ({TC.VOTOS[x]['diz']})" for x in f['voto']) + ('; escolha um: `voto=CHAVE`' if len(f['voto']) > 1 else ''))
     if f.get('fardo'): custo.append(f"fardo: {f['fardo']}")
@@ -415,7 +415,7 @@ def prova(E, pid, k, rola=None):
     if pr['tipo'] == 'luta':
         o.update(prova='declarada', dia=_dia(E)); ofs[k] = o
         estado.aplica(E, 'classe', [['pessoa', pid, 'marca.ofertas', 'poe', ofs]], onde=estado.onde(E, pid), quem=[pid], texto=f"{p['nome']} declara a prova de {f['nome']}")
-        return [f"A PROVA DE {f['nome'].upper()} está declarada: {pr['diz']}. A próxima luta de verdade com a condição decide (uma vez só: perdida, a classe fecha; a chance é a da luta, que o `luta.py abre` mostra)."]
+        return [f"A PROVA DE {f['nome'].upper()} está declarada: {pr['diz']}. A próxima luta de verdade com a condição decide (uma vez só: perdida, a classe fecha; a chance é a da luta, que a mesa mostra ao abri-la)."]
     ch = chance_prova(p, f)
     r = rola(ch) if rola else teste.rola_cem(E, f"a prova de {f['nome']}", ch, quem=pid)
     ok = r['passou']; o.update(prova='passou' if ok else 'falhou', dia=_dia(E)); ofs[k] = o; ef = [['pessoa', pid, 'marca.ofertas', 'poe', ofs]]
@@ -514,6 +514,7 @@ def _degrau_ef(E, pid, L):
             c = p[campo]; d = c.get('degrau', 0) + 1; ef.append(['pessoa', pid, campo, 'degrau', d])
             if d == 2 and TC.FAMA.get(c.get('rar')): ef.append(['pessoa', pid, 'fama', 'soma', TC.FAMA[c['rar']]])
             L.append(f"{c['nome'][:1].upper() + c['nome'][1:]} fica {TC.DEGRAUS[d].upper()}" + (' (os números sobem ao degrau do meio; abre a classe de cima na linha)' if d == 1 else ' (os números vão ao cheio; o título, a fama, a porta da segunda classe)'))
+            if d == 1 and campo == 'classe': __import__('veio').firmou(E, pid, ef, L)      # (a equipe, veio) quem nasceu com a escolha do veio pode trocá-lo, uma vez
     return ef
 
 
@@ -758,6 +759,7 @@ def da_luta(E, S):
     ofs = dict(_m(p).get('ofertas') or {}); mudou = False
     for k, o in list(ofs.items()):
         if o.get('prova') != 'declarada': continue
+        if S.get('duelo') and __import__('duelo').pela_regra(S): continue      # (a equipe, duelo) o duelo não é a luta da prova: nem a passa, nem fecha a classe
         fk = ficha_de(E, k); pr = TC.PROVAS[fk['feito'][1]]
         cond = dur >= pr.get('dureza', 0) and (not pr.get('quarto') or f['pv'] < f['pvmax'] * 0.25) and (not pr.get('arma') or _arma_da_luta(S, f) == pr['arma'])
         if venceu and cond: o = dict(o, prova='passou'); L.append(f"A PROVA DE {fk['nome'].upper()} PASSOU")
@@ -1199,7 +1201,7 @@ def so_mestre(E):
 def ver(E, pid):
     p = E['gente'][pid]; L = [f"AS CLASSES DE {p['nome'].upper()}"] + (linha_classe(E, pid) + linha_classe(E, pid, 'classe2') or ['sem classe'])
     for c in ('classe', 'classe2'):                         # (a etapa 310, a parte 10) as únicas inteiras, com os números do degrau de agora
-        if isinstance(p.get(c), dict) and not p[c].get('apagada'): P, ps = TC.do_registro(p[c], E['relogio']['semente']); L += _unicas_diz(dict(P=P, ps=ps), p[c].get('degrau', 0))
+        if isinstance(p.get(c), dict) and not p[c].get('apagada'): P, ps = TC.do_registro(p[c], E['relogio']['semente']); L += _unicas_diz(dict(P=P, ps=ps), p[c].get('degrau', 0), __import__('unica').veio_de(E, p))
     for k, o in (_m(p).get('ofertas') or {}).items():
         if o.get('pronta'): L += [''] + ['OFERTA: ' + x if i == 0 else '  ' + x for i, x in enumerate(oferta_diz(E, pid, k))]
         elif o.get('volta'): L.append(f"{ficha_de(E, k)['nome']}: recusada; volta no Dia {o['volta']}")
@@ -1235,6 +1237,10 @@ if __name__ == '__main__':
         print('\n'.join(L)); print(f"\n(a saída inteira: {arq})"); sys.exit()
     if not vale(E): sys.exit('as classes ainda não entraram neste save: `python3 classe.py entrada` (uma vez)')
     if not pid or pid not in E['gente']: sys.exit('não há o personagem')
+    pede = dict(ficha=(1, 'a classe: `classe.py ficha CHAVE`'), aceita=(1, 'a classe da oferta: `classe.py aceita CHAVE`'), recusa=(1, 'a classe da oferta: `classe.py recusa CHAVE`'), prova=(1, 'a classe da prova: `classe.py prova CHAVE`'),
+                exame=(1, 'a classe do exame e diante de quem: `classe.py exame CHAVE com=ID`'), segredo=(1, 'a classe Épica e quem a ensina: `classe.py segredo CHAVE com=ID` (ou `com=escrito`)'),
+                visto=(2, f"o contador ({', '.join(TC.VISTO_DIZ)}) e quantos: `classe.py visto CONTADOR N`"), torto=(1, 'o feito torto: `classe.py torto TORTO`'), voto=(1, 'se o voto quebra ou se é a penitência: `classe.py voto quebra "o que"`')).get(cmd)
+    if pede and len(pos) < pede[0] or cmd == 'missao' and pos[:1] == ['cumpre'] and len(pos) < 2: sys.exit(f"falta dizer {pede[1] if pede else 'de quem é o pedido: `classe.py missao cumpre ID`'}. Nada mudou.")      # (a equipe, acertos) uma frase, em vez de um erro de programa
     if cmd == 'ver': print('\n'.join(ver(E, pid))); sys.exit()
     if cmd == 'ficha': print('\n'.join(ficha_diz(E, pid, pos[0], op.get('mestre') == '1'))); sys.exit()
     if cmd == 'reconhece': L = reconhece(E, pid, grava_vistos=True)
@@ -1247,8 +1253,8 @@ if __name__ == '__main__':
         if pos and pos[0] == 'cumpre': L = missao_cumpre(E, pid, pos[1])
         else: L = [_missao_frase(E, q, m) for q, m in (_m(E['gente'][pid]).get('missoes') or {}).items()] or ['nenhum pedido aberto']
     elif cmd == 'cadeia': L = cadeia(E, pid, op.get('obra') or sys.exit('a cadeia pede obra=IID'))
-    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, int(op.get('dureza', 0)), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
-    elif cmd == 'visto': L = visto(E, pid, pos[0], int(pos[1]))
+    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, estado.numero_dito(op.get('dureza', 0), 'a dureza do feito (a escala vai de 1 a 5)', 0, 5), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
+    elif cmd == 'visto': L = visto(E, pid, pos[0], estado.numero_dito(pos[1], 'quantos foram vistos', 1, 400))
     elif cmd == 'torto': L = torto(E, pid, pos[0]) or ['nada muda']
     elif cmd == 'presa': L = presa(E, pid, ' '.join(pos) or sys.exit('a presa pede o nome'))
     elif cmd == 'voto':

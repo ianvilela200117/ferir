@@ -24,6 +24,7 @@ def nova(E, de, pede, prazo, opcoes, efeitos, padrao, motivo='', tipo='caixa', m
     Se a caixa está cheia, o mais velho vence antes, pelo padrão dele. Devolve o id do pedido, ou None (sem personagem vivo, ou sem região)."""
     eu = estado.eu(E)
     if not tem(E) or not eu or E['gente'][eu]['estado'] != 'vivo': return None
+    if de in E['gente'] and __import__('catalogo').com_medo(E, de, eu): return None      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não pede nem cobra
     ab = abertos(E)
     while len(ab) >= M.CAIXA_MAX: vence(E, ab[0][0], forcado=True); ab = abertos(E)
     W = E['mundo']; n = ((W.get('seq') or {}).get('caixa') or 0) + 1; xid = f'cx{n:04d}'
@@ -49,16 +50,27 @@ def responde(E, xid, letra):
     x = (E['mundo'].get('caixa') or {}).get(xid) or sys.exit(f'não há o pedido "{xid}" na caixa (`caixa.py ver`)')
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu ({x["opcoes"][x["fim"]]})')
     if letra not in x['opcoes']: sys.exit(f'o pedido {xid} não tem a opção "{letra}" (tem: {", ".join(x["opcoes"])})')
+    if __import__('porta').dela(E, xid):                   # (a equipe, porta) o pedido do fio e o de quem bate à porta
+        out = __import__('porta').responde(E, xid, letra); quita(E); return out
     import io, contextlib
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
     except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {e}')
-    return f"{xid}: {x['opcoes'][letra]} — feito."
+    quita(E); return f"{xid}: {x['opcoes'][letra]}. Feito."
+
+
+def quita(E):
+    """(a junção) o pedido que já se resolveu (pela caixa, pelo prazo, pela brecha) tira a pergunta dele das abertas: ela fica entre as respondidas do turno, com o que valeu"""
+    t = E['turno']; cx = E['mundo'].get('caixa') or {}
+    for q in [q for q in t['perguntas'] if q.get('caixa') and (cx.get(q['caixa']) or {}).get('fim') is not None]:
+        x = cx[q['caixa']]; t['perguntas'].remove(q)
+        t['respondidas'].append(dict(n=q.get('n'), texto=q['texto'], cod=str(x['fim']), opcao=f"{x['opcoes'].get(x['fim'], 'resolvido')} (já valeu)"))
 
 
 def vence(E, xid, forcado=False):
     """o prazo venceu (ou a caixa encheu): vale o padrão. Se o padrão não cabe mais (faltou a prata, a coisa), vale só o custo dele na opinião."""
     x = E['mundo']['caixa'][xid]
+    if __import__('porta').dela(E, xid): __import__('porta').vence(E, xid, 'a caixa encheu' if forcado else 'o prazo venceu'); return      # (a equipe, porta)
     try: _aplica_opcao(E, xid, x['padrao'], porque='a caixa encheu: o mais velho vence' if forcado else 'o prazo venceu: vale o padrão')
     except SystemExit:
         ef = [y for y in (x['efeitos'].get(x['padrao']) or []) if y[:1] == ['pessoa'] and len(y) == 5 and y[2] == 'memoria'] + [['mundo', 'caixa', xid, 'fim', 'poe', x['padrao']]]
@@ -70,6 +82,7 @@ def virada(E):
     hoje = E['relogio']['dia']
     for xid, x in abertos(E):
         if x['prazo'] < hoje: vence(E, xid)
+    quita(E)
 
 
 def pergunta(E, xid):
