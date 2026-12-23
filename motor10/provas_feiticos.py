@@ -852,7 +852,7 @@ def fe10(n):
     S, f = cena(['cura-em-roda', 'cura'], pos={EU: 0, 'o Aldo': 1}); q(S, 'o Aldo')['pv'] //= 2; r = manda(S, 'lancar cura em roda'); a = S['ordens'][EU]['feitico']; manda(S, 'lancar cura em o Aldo'); Q['"cura em roda" não é "cura" em alguém chamado roda'] = not r and a == 'cura-em-roda' and S['ordens'][EU]['feitico'] == 'cura' and S['ordens'][EU]['alvo'] == 'o Aldo'
     S, f = cena(['seta'], inim=[gm('goblin 1'), gm('elemental de lama')]); Q['o nome do alvo também: sem o "em", em maiúscula, com artigo dentro'] = not manda(S, 'lancar seta goblin 1') and S['ordens'][EU]['alvo'] == 'goblin 1' and not manda(S, 'lancar seta em Elemental de Lama') and S['ordens'][EU]['alvo'] == 'elemental de lama'
     r = manda(S, 'lancar setta em goblin 1') or ''; Q['o que não existe é recusado, com o parecido e o que ela sabe'] = 'feitiço desconhecido' in r and 'seta' in r.split('sabe:')[0] and 'sabe: seta' in r
-    r = manda(S, 'lancar seta no escuro') or ''; Q['o que sobra depois do nome é recusado, e não vira outro alvo'] = 'não entendi' in r or 'não' in r
+    antes = dict(S['ordens'][EU]); Q['o que sobra depois do nome é recusado, e não vira outro alvo'] = all(manda(S, x) for x in ('lancar seta no escuro', 'lancar seta forte em goblin 1', 'lancar seta fulano')) and S['ordens'][EU] == antes
     # a poção
     ps = []
     for j in ('cura', 'cura:0', 'poção de cura', 'pocao de cura', 'POÇÃO DE CURA', 'poção de cura Comum', 'pocao de cura comum', 'uma poção de cura'):
