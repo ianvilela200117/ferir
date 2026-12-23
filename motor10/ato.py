@@ -636,7 +636,7 @@ if __name__ == '__main__':
         if os.path.isabs(g): print(f'AVISO: esse arquivo está FORA da pasta do save ({estado.pasta()}): se o save mudar de lugar, a luta não vai junto. Só com o nome (sem pasta), ela fica em lutas/, dentro do save.')
         sys.exit()
     elif pos[:2] == ['luta', 'roda']: out = luta_roda(E, pos[2], pos[3:]) if len(pos) >= 3 else falta('diga o arquivo da luta e, se quiser, as ordens', 'luta roda LUTA.json "Nome: atacar"')
-    elif pos[:2] == ['luta', 'larga']: out = luta_larga(E, pos[2], pos[3]) if len(pos) == 4 else falta('diga o arquivo da luta e por quê ela é largada', 'luta larga LUTA.json "por quê"')
+    elif pos[:2] == ['luta', 'larga']: out = luta_larga(E, pos[2], ' '.join(pos[3:])) if len(pos) >= 4 else falta('diga o arquivo da luta e por quê ela é largada', 'luta larga LUTA.json "por quê"')
     else: falta('a luta tem três comandos: nova, roda e larga', 'luta roda LUTA.json "Nome: atacar"')
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou
     print(out)

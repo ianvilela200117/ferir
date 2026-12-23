@@ -676,6 +676,7 @@ def ac12():
                 if not c.endswith(('atacar', 'abre')):        # (a conferência) e o que a frase oferece ali, ali se aceita (diante do bicho, a vila oferecia `caca.py volta`, que se recusava; `atacar` oferece o que vem DEPOIS da luta)
                     for o in _oferecidos(t):
                         if o not in vistos: vistos.append(o); r2, t2, _ = m.da(o); ofer += 1; r2 and mau.append(f"{nome}, `{c}` oferece `{' '.join(o)}`, que se recusa: {(t2.strip().splitlines() or [''])[-1][:110]}")
+            if marca != 'masmorra': m.da([marca + '.py', 'atacar'], volta=False); g = estado.carrega()['gente'][pid]['marca'][marca].get('luta') or 'nenhuma'; rc, t, _ = m.da(['ato.py', 'luta', 'larga', g, 'a', 'cena', 'mudou']); R[f'{nome}: `ato.py luta larga LUTA.json a cena mudou`, a razão inteira, e como a saída se fecha' + ('' if not rc else f': {t.strip()[-160:]}')] = not rc and '(a cena mudou)' in t and f'{marca}.py larga' in t
             rc, t, _ = m.da([marca + '.py', 'larga', 'a', 'cena', 'mudou'], volta=False); ev = open(os.path.join(d, 'eventos.jsonl'), encoding='utf-8').read()      # (a conferência) a razão sem aspas: guardava só a primeira palavra, ou recusava
             R[f'{nome}: `{marca}.py larga a cena mudou` fecha, e guarda a razão inteira' + ('' if not rc and 'a cena mudou' in ev else f': {t.strip()[-160:]}')] = not rc and 'a cena mudou' in ev and not isinstance((estado.carrega()['gente'][pid].get('marca') or {}).get(marca), dict)
         os.environ['MOTOR10_MUNDO'] = raiz
