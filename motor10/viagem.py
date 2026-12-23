@@ -114,7 +114,7 @@ def anda(E, pid):
         if _p(E, pid)['estado'] != 'vivo': return f"{p['nome']} morreu na estrada."
         v['feitos'] += k
         if enc:
-            v.update(fase='encontro', encontro=enc); _marca(E, pid, v, f"{_diz_enc(E, enc)} {estado.em(E, v['estrada'])}")
+            v.update(fase='encontro', encontro=enc); _marca(E, pid, v, f"{_diz_enc(E, enc, not v.get('com'))} {estado.em(E, v['estrada'])}")
             return '\n'.join(L + [le(E, pid)])
         _marca(E, pid, v, f"{p['nome']} anda {estado.em(E, v['estrada'])} ({v['feitos']} de {v['longe']} blocos)")
         if v.get('devagar') and not pq and v['feitos'] < v['longe']: return '\n'.join(L + [f"{v['feitos']} de {v['longe']} blocos: nada no caminho. `viagem.py segue` anda mais um."])
@@ -156,11 +156,23 @@ def _e(E, ids):
     return n[0] if len(n) == 1 else ', '.join(n[:-1]) + ' e ' + n[-1]
 
 
-def _diz_enc(E, enc):
+def _presa(enc):
+    """(o jogador de guerra) a presa que foge ao primeiro sangue (a corça) não barra a estrada: quem não quer a carne dela segue, e ela some no mato. As outras feras, e os homens, esperam no caminho"""
+    import tabelas_habilidades as H
+    return enc.get('tipo') == 'bicho' and not enc.get('desafeto') and (estado.especie(enc.get('especie')) or {}).get('coragem', 0) <= H.DUREZA_FOGE['coragem']
+
+
+def _diz_enc(E, enc, so=False):
     if enc.get('desafeto'): return __import__('desafeto').encontro_diz(E, enc)      # (a equipe, duelo)
     if enc['tipo'] == 'bando': return f"{enc['n']} salteadores fecham o caminho e pedem {enc['taxa']} de prata" + (__import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else '')      # (a equipe, nome)
     e = estado.especie(enc['especie']); nm = e['nome'] if enc['n'] == 1 else e.get('plural') or e['nome'] + 's'
-    return f"aparece{'m' if enc['n'] > 1 else ''} {enc['n']} {nm}" + (' (viram vocês primeiro)' if enc['viu'] == 'eles' else ' (vocês viram primeiro)')
+    return f"aparece{'m' if enc['n'] > 1 else ''} {enc['n']} {nm}" + (f" ({'viram' if enc['n'] > 1 else 'viu'} {'você' if so else 'vocês'} primeiro)" if enc['viu'] == 'eles' else ' (você viu primeiro)' if so else ' (vocês viram primeiro)')      # (o jogador de guerra) quem anda só não é "vocês"
+
+
+def _fuga_conta(E, pid, v, enc):
+    """(o jogador de guerra) a ordem de fugir na estrada com a conta e o preço ditos antes do dado (diante do bicho não se dizia nem o número)"""
+    return (f"`viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc.get('n', 1) - __import__('unica_gente').foge(E, pid)}: "
+            f"passando, é a volta a {E['lugares'][v['sai']]['nome']}; falhando, a luta começa" + ('' if _nao_surpreende(E, pid) else ', e pega você desprevenido' if not v.get('com') else ', e pega vocês desprevenidos') + ')')
 
 
 def _fuga_diz(E, pid):
@@ -179,9 +191,9 @@ def _le(E, pid):
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
-                f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
+                f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` · {_fuga_conta(E, pid, v, enc)}.")
     import bichos
-    return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir`."
+    return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc, not v.get('com'))}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n" + ('`viagem.py segue` (é caça, não barra a estrada: some no mato) · `viagem.py atacar`.' if _presa(enc) else f"`viagem.py atacar` · {_fuga_conta(E, pid, v, enc)}.")
 
 
 def pagar(E, pid):
@@ -326,6 +338,9 @@ def segue(E, pid):
         S = json.load(open(estado.arq_abre(v['luta']), encoding='utf-8'))
         if not S['fim']: sys.exit('a luta não acabou: `viagem.py luta "Nome: ordem"`')
         acerta(E, pid); v = minha(E, pid)
+    if v['fase'] == 'encontro' and _presa(v.get('encontro') or {}):      # (o jogador de guerra) duas corças trancavam a estrada: ou a luta, ou a volta para trás
+        enc = v['encontro']; n = enc['n']; quem = _diz_enc(E, enc).split(' ', 1)[1].split(' (')[0]; v.update(fase='anda', encontro=None); _marca(E, pid, v, f"{_p(E, pid)['nome']} deixa passar {quem} {estado.em(E, v['estrada'])}")
+        return f"{'A caça ergue a cabeça e some' if n == 1 else 'As cabeças se erguem, e a caça some'} no mato ({quem}).\n" + anda(E, pid)
     if v['fase'] == 'encontro': enc = v.get('encontro') or {}; sys.exit('há algo à frente: ' + ('`viagem.py pagar`, ' if enc.get('tipo') == 'bando' and not enc.get('desafeto') else '') + '`viagem.py atacar` ou `viagem.py fugir`')      # (a equipe, acertos) o pedágio só se oferece ao bando: diante do bicho, `pagar` se recusava
     return anda(E, pid)
 
