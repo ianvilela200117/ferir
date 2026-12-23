@@ -5,7 +5,7 @@ Quem pede é gente do Livro, por um motivo que o estado já guarda (o inimigo de
 MAO = 2                         # chega a quem tem mão de Iniciante num destes ofícios (a primeira vem logo que a mão sobe)
 OFICIOS = ('forja', 'couro', 'alquimia', 'encanto')
 INTERVALO = (9, 18)             # os dias entre o fim de uma e o pedido da outra (uma aberta por vez)
-PRIMEIRA = (2, 6)               # a primeira, depois que a regra entra
+PRIMEIRA = (2, 6)               # a primeira, contada da primeira alvorada com a regra (dá 3 a 7 dias depois do nascimento, ou da entrada)
 PRAZO = 14                      # os dias para entregar (o modelo que tem pressa diz o dele: `prazo`)
 ALCANCE = 3                     # até quantas estradas o recado anda: vale o lugar mais perto em que alguém tenha motivo (em metade dos lugares do mundo não há motivo nenhum à porta de quem forja, costura ou grava)
 RESPOSTA = 5                    # os dias para dizer sim ou não na caixa
