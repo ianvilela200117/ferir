@@ -449,6 +449,9 @@ def ct14(n):
         rep = lambda X: X['gente'][q]['feridas'][0]['repouso'] if X['gente'][q]['feridas'] else 99; R[f'{nm}: o Trato'] = cans(E, pid) - cans(F, pid) == (1 if H.num('trato', 'leve', g) else 0) and rep(F) - rep(E) == H.num('trato', 'dias', g)
         E = copy.deepcopy(E0); poe(E, pid, 'esquenta', g); b = dict(feridas=[dict(grave=False)]); R[f'{nm}: a Mão que Esquenta'] = sum(e[4] for i in range(12) for e in HB.marca_tratar(E, pid, b, dict(n=i, dias=0), None, marca=False) if e[2] == 'cansaco') == 12 // H.num('esquenta', 'cansa_a_cada', g)
         E = copy.deepcopy(E0); poe(E, pid, 'ferro_brasa', g); descansa(E, pid); descansa(E, q); E['gente'][q]['feridas'] = []; estado.aplica(E, 'mestre', [['ferida', q, 'abre', 'braços', False]], texto='a prova'); t = quieto(HB.ferro, E, pid, q); lv = H.num('ferro_brasa', 'leve', g); R[f'{nm}: o Ferro em Brasa'] = cans(E, q) - cans(E, pid) == H.num('ferro_brasa', 'cansa', g) and E['gente'][q]['feridas'][0]['repouso'] == M.FERIDA_DIAS[0] - lv and ('meio dia' in t) == (lv < 1) and ('+1 de cansaço' in t) == bool(H.num('ferro_brasa', 'cansa', g)) and estado.valida(E) == V0
+    E = copy.deepcopy(E0); x = E['gente'][q]; ls = []         # (o jogador de ofício) a mesa dizia "trata ferida" de quem a grave recusa: o ferido comprava o remédio para ouvir não
+    for m in (2, 4): x.setdefault('maestria', {})['cura'] = m; ls.append(' '.join(l for l in MM.mesa(E) if x['nome'] in l and 'trata' in l))
+    R[f'a mesa diz até que ferida cada um trata ({ls})'[:200]] = 'ferida leve' in ls[0] and 'a grave pede' in ls[0] and 'ferida, também a grave' in ls[1]
     return _fim('CT14 NA OFICINA E NA CURA', R)
 
 
