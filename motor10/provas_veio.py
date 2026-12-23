@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""provas_veio.py — MOTOR 10: AS PROVAS DO VEIO DA ÚNICA (a equipe; projeto/etapa_310/DESENHO_EQUIPE.md, seção 6).
+
+VE1 AS TABELAS: todo número que uma única tem no catálogo tem o seu lugar em tabelas_veio.py (é preço, é janela, ou é efeito que muda de um jeito); as exceções falam de habilidade que existe.
+VE2 A CONTA: em todas as que se usam, nos três degraus e nos dois lados: o FUNDO nunca é mais fraco, o LEVE nunca mais forte e sempre perde algo, o preço é o prometido, e onde o veio não serve nada muda.
+VE3 QUEM NÃO TEM VEIO NÃO SENTE NADA: sem a marca o código do veio nem se chama; com a marca "como todo mundo", a mesma luta golpe por golpe e a mesma obra bem por bem.
+VE4 A SEXTA PERGUNTA: as cinco de sempre com o número e a letra de sempre; cada build com cada resposta (e sem resposta) nasce inteira, no veio dito; o que não serve não se finge.
+VE5 A TROCA: abre uma vez, quando a classe chega a Firmada, só para quem nasceu com a escolha; muda ou guarda, e fecha; as recusas dizem por quê.
+VE6 O TEXTO: a ordem, o preço, a ficha e as ORDENS DE AGORA dizem o número do veio, o mesmo que a luta usa.
+VE7 NA LUTA: o que se paga é o que se disse; a LARGA vale uma vez a mais (e a vez a mais custa em dobro); a LEVE não gasta ação; quem vai FUNDO fica exposto até o fim da rodada.
+VE8 FORA DA LUTA: as ordens da oficina, do ermo e da gente saem com cada veio, pagam o preço dele, não fazem prata nem deixam o mundo torto; a obra começada guarda o veio com que começou.
+VE9 A FAIXA: cada única de luta com número, em cada veio, dentro da escada da raridade dela (dados/medida_veio.json, com a assinatura dos números), e uma amostra medida agora.
+VE10 O SAVE QUE JÁ NASCEU: sem a marca, a MESA é a mesma letra por letra; ninguém do mundo tem veio.
+Uso: python3 provas_veio.py [N] [ve1 ve7 ...]      (N: os duelos de cada casa da amostra da VE9, e o tamanho das outras; sem ele, 100)
+     python3 provas_veio.py guarda N [quais]         (mede e guarda em dados/medida_veio.json; N duelos por casa. quais: as chaves, com vírgula; "fora": só as que estão fora da faixa)
+"""
+import contextlib, copy, hashlib, io, json, os, random, sys
+import tabelas_veio as V, tabelas_unicas as U, tabelas_classes as TC, tabelas_build as TB, tabelas_efeitos as TE, tabelas_mundo as M
+import estado, veio, unica, unica_luta, luta, cria
+import provas_unicas as PU, provas_unicas_luta as PL, provas_unicas_oficio as PO
+
+AQUI = os.path.dirname(os.path.abspath(__file__)); MEDIDA = os.path.join(AQUI, 'dados', 'medida_veio.json')
+quieto, recusa, rascunho = PU.quieto, PU.recusa, PU.rascunho
+USAVEIS = [k for k, o in U.HABS.items() if o['quando'] != 'passiva']
+
+
+def _fim(nome, R, extra=''):
+    mau = [k for k, v in R.items() if not v]; return (nome, f"{len(R)} conferidas" + (f'; {extra}' if extra else '') + (f': ERRADO ({len(mau)}): ' + ' · '.join(mau[:6]) if mau else ''), not mau)
+def _casas():
+    """toda casa em que um veio pode valer: (a chave, a habilidade, o degrau, o lado)"""
+    for k in USAVEIS:
+        for q in veio._lados(U.HABS[k]):
+            for g in range(3): yield k, U.HABS[k], g, q
+def _poe(p, v, **k): p.setdefault('marca', {})[veio.MARCA] = dict(v=v, **k)
+
+
+# ---------- VE1 as tabelas ----------
+EFEITOS = ('VEZES', 'DO_OUTRO', 'DOS_DOIS', 'SOBRE_UM', 'MENOS_E_MELHOR', 'PASSOS', 'FILETES', 'DADO', 'DENTRO', 'FICA')
+def ve1(n):
+    R = {}; tem = {}
+    def anda(d, k):
+        for c, v in d.items():
+            tem.setdefault(c, k)
+            if c in V.DENTRO and isinstance(v, dict): [anda(x, k) if isinstance(x, dict) else tem.setdefault(a, k) for a, x in v.items()]
+    for k, o, g, q in _casas(): anda(veio._base(o, g, q), k)
+    preco = set(V.PONTOS) | {V.MATERIA} | set(V.DO_DEGRAU) | set(V.JANELA) | set(U.VIVOS)
+    for c, k in sorted(tem.items()):
+        onde = [t for t in EFEITOS if c in getattr(V, t)]
+        if c not in preco: R[f'o número "{c}" (de {k}) tem um lugar, e um só, no que é efeito ({", ".join(onde) or "nenhum"})'] = len(onde) == 1
+    chaves = {veio._sem(k) for k in USAVEIS}
+    ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
+    for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
+    R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(v in V.PORQUE for v in V.VEIOS)
+    return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
+
+
+# ---------- VE2 a conta ----------
+def _vale(c, a):
+    """o número de comparar: o filete vale a fração vezes as rodadas, o dado a média dele"""
+    if c in V.FILETES and isinstance(a, (list, tuple)): return a[0] * a[1]
+    if c in V.DADO and isinstance(a, str): q, _, l = a.partition('d'); return int(q or 1) * (int(l) + 1) / 2
+    return a
+
+
+def _melhor(c, a, b, s=None):
+    """de a para b, o número c da habilidade s melhorou (1), piorou (−1) ou ficou (0)? None: não há lado (texto, forma)"""
+    if a == b: return 0
+    x, y = _vale(c, a), _vale(c, b)
+    if not (veio._num(x) and veio._num(y)): return None
+    sobe = ((y > x) - (y < x)) * (-1 if (s, c) in V.AO_CONTRARIO else 1)
+    if c in V.DOS_DOIS: return sobe if x > 0 else -sobe
+    if c in V.VEZES or c in V.SOBRE_UM or c in V.FILETES or c in V.DADO: return sobe
+    if c in V.DO_OUTRO or c in V.MENOS_E_MELHOR: return -sobe
+    if c in V.PASSOS: return sobe if V.PASSOS[c] > 0 else -sobe
+    return None
+
+
+def _muda(a, b, s=None):
+    """{número: 1, −1 ou 0} entre dois efeitos, também dentro das opções; o que some ou aparece conta como o que é: o castigo dele mesmo (negativo no que é bom) que some é melhora"""
+    out = {}; ea, eb = veio._efeito(a), veio._efeito(b)
+    for c in set(ea) | set(eb):
+        if c in V.DENTRO and isinstance(ea.get(c), dict) and isinstance(eb.get(c), dict):
+            for q in set(ea[c]) | set(eb[c]):
+                x, y = ea[c].get(q), eb[c].get(q)
+                if isinstance(x, dict) and isinstance(y, dict): out.update({f'{q}.{d}': w for d, w in _muda(x, y, s).items()})
+                else: out[f'{c}.{q}'] = _melhor(q, x, y, s) if x is not None and y is not None else 1 if x is None else -1
+            continue
+        x, y = ea.get(c), eb.get(c)
+        if x is None or y is None: z = y if x is None else x; mau = veio._castigo(c, z); out[c] = (1 if x is None else -1) * (-1 if mau else 1) if z else 0
+        else: out[c] = _melhor(c, x, y, s)
+    return out
+
+
+def _pontos(n): return {c: (sum(n[c].values()) if c == V.MATERIA else n[c]) for c in V.PONTOS + (V.MATERIA,) if n.get(c) and veio._do_preco(n, c)}
+def ve2(n):
+    ruins = []; conta = dict.fromkeys(V.VEIOS, 0); nao = dict.fromkeys(V.VEIOS, 0); teto = []
+    for k, o, g, q in _casas():
+        s = veio._sem(k); b = veio._base(o, g, q); cima = veio._base(o, g + 1, q) if g < 2 else {}; acima = _muda(b, cima, s) if cima else {}; abaixo = _muda(veio._base(o, g - 1, q), b, s) if g else {}
+        for v in V.VEIOS:
+            m = veio.numeros(o, g, v, q); onde = f'{k} {TC.DEGRAUS[g]} {v} {"na luta" if q == "luta" else "fora"}'
+            if not veio.serve(o, g, v, q):
+                nao[v] += 1
+                if m != b: ruins.append(f'{onde}: não serve, e mudou')
+                continue
+            conta[v] += 1; mu = _muda(b, m, s); pb, pm = _pontos(b), _pontos(m); jan = {c: (b.get(c), m.get(c)) for c in V.JANELA if b.get(c) != m.get(c)}
+            if v == 'fundo':
+                tira = min(b.get('cansaco') or 0, cima.get('cansaco') or 0) < 0 and q != 'luta'      # (a que TIRA cansaço: o 1 do preço come do que ela tira, e não aparece à parte)
+                pior = [c for c, w in mu.items() if w == -1 and acima.get(c) != -1 and not (c == 'cansaco' and tira)]      # (o que o próprio catálogo faz piorar de um degrau para o outro não é do veio)
+                if tira and m['cansaco'] != (cima if cima and veio._cresce(b, cima) else b).get('cansaco', 0) + V.CANSA_FUNDO: ruins.append(f'{onde}: a que tira cansaço não paga o 1 do preço')
+                if pior: ruins.append(f'{onde}: ficou pior em {pior}')
+                if not any(w in (1, None) for w in mu.values()): ruins.append(f'{onde}: nada melhorou')
+                if jan: ruins.append(f'{onde}: a janela mudou {jan}')
+                quer = {c: 2 * w for c, w in pb.items()}
+                if q == 'luta': quer = quer or {'folego_custa': V.PRECO_MINIMO}
+                elif not (b.get('cansaco') or 0) and not tira: quer['cansaco'] = V.CANSA_FUNDO
+                if {c: round(w, 4) for c, w in quer.items() if w} != {c: round(w, 4) for c, w in pm.items() if w}: ruins.append(f'{onde}: o preço é {pm}, e o prometido {quer}')
+                for c, w in m.items():
+                    if c in V.TETO and veio._num(w) and abs(w) > max(V.TETO[c], abs(b.get(c) or 0), abs((veio._base(o, g + 1, q) if g < 2 else {}).get(c) or 0)) + 1e-9: teto.append(f'{onde}: {c} {w}')
+                if any(c in V.SEMPRE_NELE and w > V.ATE_NELE for c, w in m.items() if veio._num(w)): ruins.append(f'{onde}: prende por mais de {V.ATE_NELE} turnos')
+            elif v == 'leve':
+                melhor = [c for c, w in mu.items() if w == 1 and not (abaixo.get(c) == -1) and not (c == 'defesa' and veio._sem(k) in V.GUARDA_ABERTA)]
+                if melhor: ruins.append(f'{onde}: ficou melhor em {melhor}')
+                if not any(w in (-1, None) for w in mu.values()): ruins.append(f'{onde}: não perdeu nada (só o desconto)')
+                if jan: ruins.append(f'{onde}: a janela mudou {jan}')
+                if m.get('acao'): ruins.append(f'{onde}: ainda gasta ação')
+                if any(abs(w) > abs(pb.get(c, 0)) + 1e-9 for c, w in pm.items()): ruins.append(f'{onde}: o preço subiu ({pb} → {pm})')
+                if any(abs(pm.get(c, 0)) > abs(w) / 2 + 1e-9 for c, w in pb.items() if not (c == V.MATERIA)): ruins.append(f'{onde}: o preço não caiu à metade ({pb} → {pm})')
+            else:
+                x = veio.numeros(o, g, v, q, True); junto = V.JUNTO.get(veio._sem(k)) if q != 'luta' else None
+                if any(mu.get(c) for c in mu if c != junto) or pm != pb: ruins.append(f'{onde}: a vez de sempre mudou')
+                if m.get('usos') != b['usos'] + V.USO_LARGO or set(jan) != {'usos'}: ruins.append(f'{onde}: a conta não cresceu de um ({jan})')
+                quer = {c: 2 * w for c, w in pb.items()}; quer.update({} if (b.get('cansaco') or 0) < 0 else {'cansaco': quer.get('cansaco', 0) + V.CANSA_LARGO})
+                if (b.get('cansaco') or 0) < 0 and x['cansaco'] != b['cansaco'] + V.CANSA_LARGO: ruins.append(f'{onde}: a vez a mais não cansa')
+                if {c: round(w, 4) for c, w in quer.items() if w} != {c: round(w, 4) for c, w in _pontos(x).items() if w}: ruins.append(f'{onde}: a vez a mais custa {_pontos(x)}, e o prometido é {quer}')
+    ruins += [f'acima do teto: {x}' for x in teto]
+    sem = {v: sorted(k for k in USAVEIS if not any(veio.serve_a(k, v, g) for g in range(3))) for v in V.VEIOS}
+    return ('VE2 A CONTA: em toda habilidade que se usa, nos três degraus e nos dois lados: o FUNDO melhora e nunca piora, por duas vezes o preço (2 de fôlego na luta se não havia, 1 de cansaço fora); o LARGO é a mesma, uma vez a mais, e a vez a mais custa em dobro e 1 de cansaço; '
+            'o LEVE perde algo, nunca ganha, sem ação e pela metade; onde o veio não serve, nada muda',
+            f"{sum(conta.values())} casas em que um veio serve ({', '.join(f'{V.NOME[v]} {conta[v]}' for v in V.VEIOS)}), {sum(nao.values())} em que não; nunca servem: {', '.join(f'{V.NOME[v]} em {len(sem[v])}' for v in V.VEIOS)} das {len(USAVEIS)}" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:12]) if ruins else ''), not ruins)
+
+
+# ---------- VE3 quem não tem veio ----------
+def _diario(S): return json.dumps([S['log'], S['fim'], S['r'], [(f['nome'], f['pv'], f['estado'], f.get('fol'), f.get('mana'), f.get('cansa_mais')) for f in S['L']]], ensure_ascii=False, default=str)
+@contextlib.contextmanager
+def _calado():
+    """o veio que se chamasse sem ter de ser chamado quebraria a luta aqui"""
+    nomes = ('luta', 'deve', 'cobra', 'nas_ordens', 'nas_dele', 'neste_uso', 'lido', 'diz'); velho = {x: getattr(veio, x) for x in nomes}; foi = []
+    def nao(x):
+        def g(*a, **k): foi.append(x); return velho[x](*a, **k)
+        return g
+    for x in nomes: setattr(veio, x, nao(x))
+    try: yield foi
+    finally: [setattr(veio, x, f) for x, f in velho.items()]
+
+
+def ve3(n):
+    R = {}; m = 24 if n < 100 else 60; usos = 0; bando = PU._bando
+    with _calado() as foi: A = [_diario(PU._uma_luta(i)) for i in range(m)]
+    R['sem a marca, a luta não chama o veio uma vez sequer' + (f' (chamou {sorted(set(foi))})' if foi else '')] = not foi
+    PU._bando = lambda r, i: [[(_poe(p, V.COMUM), p)[1] for p in L] for L in bando(r, i)]
+    try: B = [_diario(PU._uma_luta(i)) for i in range(m)]
+    finally: PU._bando = bando
+    R[f'{m} lutas de classes ao acaso: com a marca "como todo mundo", o mesmo diário golpe por golpe'] = A == B; usos = sum(x.count('única') for x in A)
+    with rascunho():
+        ks = [k for k in PO.CASOS if k in USAVEIS and unica._base(veio.a_unica(PO.mundo(k, 0)[0]['gente'][estado.eu(PO.mundo(k, 0)[0])]) or '') == k]; ks = random.Random('ve3').sample(ks, min(len(ks), 6 if n < 100 else 14)); iguais = 0
+        for k in ks:
+            fora = []
+            for com in (False, True):
+                d = luta.D; PO._S[0] = 3; luta.semente(93); passos, _ = PO.CASOS[k]; E, eu = PO.mundo(k, 1); T = []
+                if com: _poe(E['gente'][eu], V.COMUM)
+                try:
+                    for x in passos:
+                        if callable(x): x(E, eu); continue
+                        T.append(PO.cmd(E, [y.format(it=E.get('_it'), ob=E.get('_ob')) if '{' in y else y for y in x] if isinstance(x, list) else x.format(it=E.get('_it'), ob=E.get('_ob'))))
+                        if 'RECUSA' in T[-1]: break
+                finally: luta.D = d
+                E['gente'][eu].get('marca', {}).pop(veio.MARCA, None); fora.append((T, PO.retrato(E)))
+            iguais += fora[0] == fora[1]
+        R[f'{len(ks)} ordens da oficina e do ermo ({", ".join(ks[:4])}...): o mesmo texto e o mesmo mundo, com e sem a marca'] = iguais == len(ks)
+    return _fim('VE3 QUEM NÃO TEM VEIO NÃO SENTE NADA: o mesmo dado na mesma ordem, o mesmo golpe, a mesma obra', R)
+
+
+# ---------- VE4 a sexta pergunta ----------
+_M = {}
+def mundo(s=1):
+    import gera
+    if s not in _M: _M[s] = quieto(gera.mundo, s)[0]
+    return copy.deepcopy(_M[s])
+
+
+def _nasce(E, berco, qual, v=None, povo='anão'): t = quieto(cria.nasce, E, povo, berco, 'forja', 'Prova', None, qual, v); return estado.eu(E), t
+def ve4(n):
+    import turno
+    R = {}; E = mundo(); quieto(cria.perguntas, E); ps = E['turno']['perguntas']; q6 = ps[5]; bs = cria.bercos(E)
+    R['as cinco de sempre com o número de sempre, e a sexta, o veio'] = [(q['n'], q['cria']) for q in ps] == [(1, 'povo'), (2, 'berco'), (3, 'inclinacao'), (4, 'build'), (5, 'inclinacao2'), (6, 'veio')] and cria.CAMPOS == ('povo', 'berco', 'inclinacao', 'build', 'inclinacao2')
+    R['a sexta é curta, diz os quatro com o preço, e que é à escolha'] = list(q6['opcoes']) == list('abcd') and 'à escolha' in q6['texto'] and all(V.NOME[V.LETRA[l]] in t and V.DIZ[V.LETRA[l]] in t for l, t in q6['opcoes'].items()) and len(q6['texto']) + sum(map(len, q6['opcoes'].values())) < 700
+    m = turno.mesa(E); tam = len(m.encode()); R[f'a MESA da criação traz a sexta por inteiro, em menos de 13.000 bytes ({tam})'] = tam < 13000 and all(t in m for t in q6['opcoes'].values()) and 'à escolha' in m.split('Para nascer')[-1]
+    sem_ = [b['nome'] for b in (x for tb in TB.BUILDS.values() for x in tb) if not veio.serve_a(veio.a_unica(dict(classe=dict(chave=b['classe']))), 'leve')]
+    R['a opção do LEVE diz em que builds ele não muda nada, e o FUNDO e o LARGO servem a todas'] = all(x in q6['opcoes']['c'] for x in sem_) and 'não muda nada' not in q6['opcoes']['a'] + q6['opcoes']['b']
+    # cada build com cada resposta
+    ruins = []; visto = 0; todas = [(i, 'abc'[j], b) for i, x in enumerate(bs) for j, b in enumerate(TB.BUILDS[x['molde']])]; amostra = todas if n >= 100 else todas[::3]
+    for i, l, b in amostra:
+        for v in (None, 'fundo', 'largo', 'leve', 'comum'):
+            F = mundo(); pid, t = _nasce(F, i, l, v); p = F['gente'][pid]; k = veio.a_unica(p, F); quer = v if v in V.VEIOS and veio.serve_a(k, v) else V.COMUM; nm = f"{b['nome']} com {v}"; visto += 1
+            if p['marca'].get(veio.MARCA) != {'v': quer}: ruins.append(f'{nm}: a marca é {p["marca"].get(veio.MARCA)}'); continue
+            if estado.valida(F) or any(q.get('cria') for q in F['turno']['perguntas']): ruins.append(f'{nm}: o estado ficou torto, ou a pergunta ficou aberta')
+            if 'O veio da única: ' not in t or (quer in V.VEIOS) != (f'nasceu {V.NOME[quer]}' in t): ruins.append(f'{nm}: o nascimento não diz o veio')
+            if quer in V.VEIOS and not all(veio.lado_diz(U.hab(k), 0, v, q) in t for q in veio._lados(U.hab(k))): ruins.append(f'{nm}: o nascimento não diz os números dele')
+            if v in V.VEIOS and quer == V.COMUM and f'o {V.NOME[v]} não muda nada' not in t: ruins.append(f'{nm}: o veio que não serve sumiu calado')
+            if n >= 100 or i % 4 == 0:
+                me = turno.mesa(F)
+                if (quer in V.VEIOS) != (f'no veio {V.NOME[quer]}' in me): ruins.append(f'{nm}: a MESA de quem nasce não diz o veio')
+    R[f'{visto} nascimentos ({len(amostra)} builds, com cada resposta e sem ela): a marca, o texto com os números, a MESA e o estado' + (': ' + ' · '.join(ruins[:4]) if ruins else '')] = not ruins
+    # os caminhos da resposta: o código, por extenso, em palavras, sem resposta, e o caderno de antes da sexta
+    def pede(*cod, livre=None, op=None, antes=False):
+        F = copy.deepcopy(E)
+        if antes: F['turno']['perguntas'] = [q for q in F['turno']['perguntas'] if q['cria'] != 'veio']
+        if livre: quieto(turno.livre, F, '6', livre)
+        for c in cod[:-1]: quieto(turno.responde, F, c)
+        return cria.pedido(F, cod[-1], op or {})
+    base = '1b.2b.3e.4b'
+    R['a letra da sexta vale no `responde` e no `nasce`'] = pede(base + '.6a', '')[0]['veio'] == 'fundo' and pede(base + '.6b')[0]['veio'] == 'largo' and pede(base, '6c')[0]['veio'] == 'leve' and pede(base + '.6d')[0]['veio'] == V.COMUM
+    R['por extenso e em palavras'] = pede(base, op=dict(veio='fundo'))[0]['veio'] == 'fundo' and pede(base + '.6a', op=dict(veio='comum'))[0]['veio'] == V.COMUM and pede(base, livre='quero o largo')[0]['veio'] == 'largo'
+    R['sem a sexta nasce, e ninguém a cobra'] = pede(base)[0]['veio'] is None and pede(base, antes=True)[0]['veio'] is None
+    R['a letra e a palavra que não há são recusadas, e a recusa diz as que há'] = 'a, b, c ou d' in (recusa(pede, base + '.6x') or '') and '`veio=fundo`' in (recusa(pede, base, op=dict(veio='raso')) or '') and '`veio=fundo`' in (recusa(pede, base, livre='sei lá') or '')
+    to = next(i for i, x in enumerate(bs) if any(b['nome'] == 'Tocaia' for b in TB.BUILDS[x['molde']])); lt = 'abc'[[b['nome'] for b in TB.BUILDS[bs[to]['molde']]].index('Tocaia')]
+    d, av = pede(f'1b.2{cria.LETRAS[to]}.3e.4{lt}.6c'); R['o LEVE na Tocaia: nasce como todo mundo, com o aviso, e o caderno diz o que valeu'] = d['veio'] == V.COMUM and any('não muda nada' in x for x in av)
+    F = copy.deepcopy(E); F['turno']['perguntas'] = [q for q in F['turno']['perguntas'] if q['cria'] != 'veio']; so = turno.mesa(F).split('SÓ O MESTRE')[-1]; R['o caderno de antes da sexta: o SÓ O MESTRE diz como dizer o veio'] = 'veio=fundo' in so and 'veio=fundo' not in m.split('SÓ O MESTRE')[-1]
+    return _fim('VE4 A SEXTA PERGUNTA: à escolha, igual para todos, e quem não responde não perde nada', R)
+
+
+# ---------- VE5 a troca ----------
+def _firma(E, pid, quieta=True):
+    """a classe chega a Firmada pelo caminho de verdade (classe._degrau_ef), com o que ela pede já feito"""
+    import classe
+    velho = classe._falta_degrau; classe._falta_degrau = lambda E_, p_, c_: [] if c_ == 'classe' and isinstance(E_['gente'][p_].get('classe'), dict) else None
+    try: L = []; ef = classe._degrau_ef(E, pid, L)
+    finally: classe._falta_degrau = velho
+    estado.aplica(E, 'classe', ef, quem=[pid], texto='a prova: o degrau sobe'); return L
+
+
+def ve5(n):
+    import turno
+    R = {}; E0 = mundo(); i = next(i for i, b in enumerate(cria.bercos(E0)) if b['molde'] == 'guarda')
+    E = mundo(); pid, _ = _nasce(E, i, 'a', 'leve'); tr = lambda q, E_=None: recusa(veio.troca, E_ or E, pid, q) or ''; linha = lambda E_=None: veio.voce(E_ or E)
+    R['antes da Firmada não se troca, e a recusa diz quando'] = 'chega a Firmada' in tr('fundo') and not linha() and veio.do_corpo(E['gente'][pid]) == 'leve'
+    L = _firma(E, pid); p = E['gente'][pid]; k = veio.a_unica(p, E)
+    R['ao chegar a Firmada a troca abre, a tela diz o comando, e o "Você" da MESA tem uma linha só'] = p['classe']['degrau'] == 1 and any('`python3 veio.py troca`' in x for x in L) and len(linha()) == 1 and linha()[0] in turno.mesa(E) and estado.valida(E) == []
+    R['a linha oferece só os que servem'] = all((v in linha()[0].split('troca ')[1].split('`')[0].split('|')) == (v != 'leve' and veio.serve_a(k, v, 1)) for v in V.VEIOS)
+    R['o veio que não há é recusado'] = 'diga o veio' in tr('raso') and 'diga o veio' in tr('')
+    E['luta_prova'] = None; aberta = estado.luta_aberta; estado.luta_aberta = lambda E_: True
+    try: R['no meio de uma luta não se troca'] = 'no meio de uma luta' in tr('fundo')
+    finally: estado.luta_aberta = aberta; E.pop('luta_prova')
+    F = copy.deepcopy(E); t = quieto(veio.troca, F, pid, 'fundo'); q = F['gente'][pid]
+    R['a troca muda o veio, os números da ficha e fecha'] = veio.do_corpo(q) == 'fundo' and next(x[3] for x in unica.de(q, F) if x[0]['chave'] == k) == veio.numeros(U.hab(k), 1, 'fundo', 'luta') and veio.lado_diz(U.hab(k), 1, 'fundo', veio._lados(U.hab(k))[-1]) in t and not veio.voce(F) and estado.valida(F) == []
+    R['e não se troca outra vez'] = 'uma vez' in (recusa(veio.troca, F, pid, 'largo') or '') and veio.do_corpo(F['gente'][pid]) == 'fundo'
+    G = copy.deepcopy(E); quieto(veio.troca, G, pid, 'fica'); R['`fica` guarda o veio e fecha'] = veio.do_corpo(G['gente'][pid]) == 'leve' and not veio.aberta(G['gente'][pid]) and 'uma vez' in (recusa(veio.troca, G, pid, 'fundo') or '')
+    c = F['gente'][pid]['classe']; c['degrau'] = 0; _firma(F, pid); R['quem caiu do degrau e subiu de novo na mesma classe não ganha outra troca'] = not veio.aberta(F['gente'][pid])
+    F['gente'][pid]['classe'].update(chave='pelejador', degrau=0); _firma(F, pid); R['numa classe nova que firma, a escolha volta, uma vez'] = veio.aberta(F['gente'][pid]) and estado.valida(F) == []
+    F['gente'][pid]['classe'].update(chave='malhador', degrau=0); R['quem largou a classe com a troca aberta espera a nova firmar'] = not veio.voce(F) and 'uma vez' in (recusa(veio.troca, F, pid, 'largo') or '')
+    H = mundo(); hid, _ = _nasce(H, i, 'a'); _firma(H, hid); R['quem não respondeu a sexta também escolhe à Firmada'] = veio.aberta(H['gente'][hid]) and veio.serve_a(veio.a_unica(H['gente'][hid], H), 'fundo', 1) and quieto(veio.troca, H, hid, 'a') and veio.do_corpo(H['gente'][hid]) == 'fundo'
+    O = mundo(); oid, _ = _nasce(O, i, 'a'); O['gente'][oid]['marca'].pop(veio.MARCA); L = _firma(O, oid); R['quem nasceu antes de haver veio firma como sempre: nenhuma linha, nenhuma marca'] = not any('veio' in x for x in L) and veio.MARCA not in O['gente'][oid]['marca'] and 'antes de haver veio' in (recusa(veio.troca, O, oid, 'fundo') or '') and not veio.voce(O)
+    for torto, por in (({'v': 'raso'}, 'veio que não há'), ({'v': 'fundo', 'abriu': 1}, 'troca aberta sem a classe'), ({'v': 'fundo', 'classe': 'malhador', 'abriu': 999999}, 'dia que não houve'), ('fundo', 'marca que não é registro'), ({'v': 'leve', 'x': 1}, 'campo de fora')):
+        T = copy.deepcopy(E); T['gente'][pid]['marca'][veio.MARCA] = torto; R[f'o estado recusa a marca torta ({por})'] = any(veio.MARCA in x for x in estado.valida(T))
+    X = copy.deepcopy(E); X['gente'][pid]['classe']['apagada'] = 'a prova'; R['com a classe apagada não há veio (nem linha, nem troca)'] = veio.do(X, X['gente'][pid]) is None and not veio.voce(X) and 'não tem classe acesa' in (recusa(veio.troca, X, pid, 'fundo') or '')
+    return _fim('VE5 A TROCA: uma vez, ao chegar a Firmada, e só para quem nasceu com a escolha', R)
+
+
+# ---------- VE6 o texto ----------
+def _formas(w): return {f'{abs(w):g}'.replace('.', ','), unica._pc(abs(w)), unica._pc(abs(w - 1)), unica._pc(w)}      # como um número pode aparecer numa frase
+def _diz_o_preco(o, n, v, q, t, so_preco=False):
+    """o que falta no texto t dos números n: o preço, a conta e o efeito, cada um com o número dele (so_preco: só o preço)"""
+    falta = []; s = veio._sem(o['chave']); e = veio._efeito(n); ja = ' '.join(unica_luta._pena(n, s)) if q == 'luta' else ''
+    for c, w in n.items():
+        if not w or not veio._do_preco(n, c) or c in V.JANELA or c in U.VIVOS: continue
+        if c == V.MATERIA: ds = [unica_luta._quanto(m, x) if q == 'luta' else f'{x} de {m} da carga' for m, x in w.items()]
+        elif c == 'acao' and q == 'luta': ds = [f"{w} {'ação' if w == 1 else 'ações'}"]
+        elif c in V.FRASE_PRECO: ds = [veio._frase(V.FRASE_PRECO[c], w)]
+        else: continue                                         # (o que o vocabulário só marca, como o preço de sempre)
+        falta += [d for d in ds if d not in t]
+    if q == 'luta' and not n.get('acao') and 'sem gastar ação' not in t: falta.append('sem gastar ação')
+    if so_preco: return falta
+    lim = unica.limite_diz(n) or (f"{n['usos']} por luta" if q == 'luta' and n.get('usos') else '')
+    if lim and lim not in t: falta.append(lim)
+    if v == 'fundo' and q == 'luta' and veio.expoe_diz() not in t: falta.append('o exposto')
+    for c, w in e.items():
+        if c in V.DENTRO or c in ('teste', 'chance_de') or w in (0, None, '', []) or c == 'dano' and w == 1: continue
+        d = veio.palavras({c: w, **{x: e[x] for x in ('teste', 'chance_de') if c in ('cd', 'chance') and e.get(x)}}, s).split(' · ')[0]
+        if not d: falta.append(f'{c} (sem frase)' if c not in ('conta',) else ''); continue
+        if d not in t and not (veio._num(w) and (w < 0 and ('no acerto' in ja or 'na Defesa' in ja) or c == 'dano' and '% do dano' in ja)): falta.append(d[:60])
+        if veio._num(w) and w != V.SEM_FIM and not any(x in d for x in _formas(w)) and c not in unica._sim_ou_nao() and c in V.FRASE and not (c == 'categoria_teto' or c == 'reduz' and w == 1): falta.append(f'{c}: a frase não traz o número ({d})')
+    return [x for x in falta if x]
+
+
+def ve6(n):
+    ruins = []; vistas = 0; comum = 0
+    for k, o, g, q in _casas():
+        if unica.diz(k, g) != unica.diz(k, g, v={'outra': 'fundo'}) or unica.diz(k, g, True) != unica.diz(k, g, True, v=None): ruins.append(f'{k}: o texto de todo mundo mudou')
+        comum += 1
+        for v in V.VEIOS:
+            m = veio.numeros(o, g, v, q); inteiro = unica.diz(k, g, v={k: v}); curto = unica.diz(k, g, True, v={k: v}); onde = f'{k} {g} {v} {q}'
+            if not veio.serve(o, g, v, q):
+                if not veio.serve_a(k, v, g) and (curto != unica.diz(k, g, True) or 'não muda nada' not in inteiro): ruins.append(f'{onde}: não serve, e o texto não o diz')
+                continue
+            vistas += 1; t = veio.lado_diz(o, g, v, q); f = _diz_o_preco(o, m, v, q, t)
+            if f: ruins.append(f'{onde}: a linha não diz {f[:3]}')
+            if v == 'largo' and _diz_o_preco(o, veio.numeros(o, g, v, q, True), v, q, t.split('a vez a mais: ')[-1], True): ruins.append(f'{onde}: a linha não diz o preço da vez a mais')
+            if t not in inteiro: ruins.append(f'{onde}: o texto inteiro não traz a linha')
+            if q == veio._lados(o)[0] and (f'no veio {V.NOME[v]}' not in curto or (unica.limite_diz(m) or '') not in curto): ruins.append(f'{onde}: a linha curta não diz o veio ou a conta')
+            if '—' in t or 'None' in t or 'ERRO' in t: ruins.append(f'{onde}: texto torto ({t[:60]})')
+    # as ORDENS DE AGORA: o preço da luta é o do veio, e a vez a mais da LARGA aparece quando chega
+    ks = [k for k in USAVEIS if unica_luta._b(k) in unica_luta.FEITIO and unica.feita(k, 'luta') and unica_luta.FEITIO[unica_luta._b(k)][2] != 'passiva' and unica_luta._minha(k)]; ks = ks if n >= 100 else ks[::4]; ord_ = 0
+    for k in ks:
+        o = U.HABS[k]
+        for v in V.VEIOS:
+            g = next((g for g in range(3) if veio.serve(o, g, v, 'luta')), None)
+            if g is None: continue
+            try: S, f = PL.monta(PL.cena(k), k, g)
+            except Exception as e: ruins.append(f'{k}: a cena não monta ({type(e).__name__} {e})'[:90]); break
+            f['unicas'][k]['v'] = v; f['controla'] = True; a = next((x for x in unica_luta.agora(S, f) if x['k'] == k), None); ord_ += 1
+            if not a: ruins.append(f'{k} {v}: não aparece nas ordens de agora'); continue
+            m = veio.numeros(o, g, v, 'luta'); fa = _diz_o_preco(o, m, v, 'luta', a['preco'] + ' ' + (a.get('veio') or '') + ' ' + (unica.limite_diz(m) or f"{m.get('usos')} por luta"))      # (a conta sai na linha à parte: `cabe`)
+            if fa or not (a.get('veio') or '').startswith(V.NOME[v]): ruins.append(f'{k} {v}: a ordem de agora não diz {fa[:2]}')
+            if v == 'largo':
+                f.setdefault('unica_usos', {})[k] = [veio._base(o, g, 'luta')['usos'], 0, 0]; a = next(x for x in unica_luta.agora(S, f) if x['k'] == k); x = veio.numeros(o, g, v, 'luta', True)
+                if f"{x['cansaco']} de cansaço" not in a['preco']: ruins.append(f'{k}: a vez a mais da LARGA não aparece no preço de agora')
+    return ('VE6 O TEXTO: a linha da ordem, o preço, a conta e a ficha dizem o número do veio (o mesmo dicionário que a luta lê), a linha curta diz o veio, e o texto de quem não tem veio é o de sempre',
+            f"{vistas} casas e {ord_} ordens de luta conferidas" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins)
+
+
+# ---------- VE7 na luta ----------
+def ve7(n):
+    ruins = []; usadas = {v: set() for v in V.VEIOS}; pagas = 0; mais = 0; expostos = 0; lutas = 0; agora = [None]; nele = []
+    gasta, poe = unica.luta_gasta, unica_luta._poe
+    def olha(S, f, k, n_=None, sem=()):
+        nonlocal pagas, mais
+        x = agora[0]
+        if not x or k != x[0] or f['nome'] != 'Dono': return gasta(S, f, k, n_, sem=sem)
+        o = U.HABS[k]; ja = ((f.get('unica_usos') or {}).get(k) or [0])[0]; b = veio._base(o, x[1], 'luta'); quer = veio.numeros(o, x[1], x[2], 'luta', x[2] == 'largo' and ja >= (b.get('usos') or 0)); m = n_ or unica.luta_n(f, k)
+        antes = {a: f.get(a) or 0 for a in ('fol', 'mana', 'pv', 'cansa_mais', 'divida')}; r = gasta(S, f, k, n_, sem=sem); pagas += 1; usadas[x[2]].add(k)
+        foi = {a: (f.get(a) or 0) - w for a, w in antes.items()}
+        for a, c, s in (('fol', 'folego_custa', -1), ('mana', 'mana_custa', -1), ('cansa_mais', 'cansaco', 1), ('divida', 'divida', 1)):
+            q = max(0, quer.get(c) or 0) if c not in sem else 0
+            if round(foi[a] - s * q, 6): ruins.append(f'{k} {x[1]} {x[2]}: pagou {foi[a]} de {c}, e o preço dito é {q}')
+        if (quer.get('pv') or 0) < 0 and 'pv' not in sem and -foi['pv'] != unica._pv_do_preco(f, quer): ruins.append(f'{k} {x[1]} {x[2]}: o PV do preço não é o dito')
+        if quer.get('usos') and quer.get('por') in (None, 'luta') and ja + 1 > quer['usos']: ruins.append(f'{k} {x[1]} {x[2]}: usou {ja + 1}, e a conta é {quer["usos"]}')
+        if x[2] == 'largo' and ja >= (b.get('usos') or 0): mais += 1
+        if x[2] == 'leve' and m.get('acao'): ruins.append(f'{k}: a LEVE gastou ação')
+        if x[2] == 'fundo': f['_foi_fundo'] = S['r']
+        return r
+    def ve(S, e, k, f, t, c, **m):
+        if agora[0] and t is not None and c and e['lado'] != f['lado'] and str(k).split(':')[0] == agora[0][0] and t > TE.PRAZO_MAX: nele.append(f'{agora[0][0]} {agora[0][1]} {agora[0][2]}: pede {t} turnos num inimigo')
+        return poe(S, e, k, f, t, c, **m)
+    unica.luta_gasta, unica_luta._poe = olha, ve
+    ks = [k for k in USAVEIS if veio._base(U.HABS[k], 0, 'luta') or veio._base(U.HABS[k], 2, 'luta')]; vezes = 1 if n < 100 else 2
+    try:
+        for j, k in enumerate(ks):
+            for v in V.VEIOS:
+                for g in ((0, 2) if n >= 100 else ((0, 2)[j % 2],)):
+                    if not veio.serve(U.HABS[k], g, v, 'luta'): continue
+                    agora[0] = (k, g, v); luta.semente(31 * j + g)
+                    for s in range(vezes):
+                        try: S, f = PL.monta(PL.cena(k), k, g, 'AB'[s % 2]); f['unicas'][k]['v'] = v; luta.corre(S); lutas += 1
+                        except Exception as e: ruins.append(f'{k} {g} {v}: {type(e).__name__} {e}'[:120]); break
+                        if any(x.get('exposto') and x['nome'] == 'Dono' for x in S['L']) and v != 'fundo' and False: pass
+    finally: unica.luta_gasta, unica_luta._poe = gasta, poe; agora[0] = None
+    ruins += sorted(set(nele))
+    # o exposto da FUNDA: começa quando o turno acaba, vale até o fim da rodada, e só se diz a quem ainda tem o que temer
+    def expoe(pal, k, v):
+        S = _duelo(k, 0, v); f = S['L'][0]; S['quieto'] = False; r0 = S['r']; f['unicas'][k]['v'] = v; veio.deve(S, f) if v == 'fundo' else None
+        no_golpe = (f.get('exposto') or 0) >= S['r'] and bool(f.get('exposto')); veio.cobra(S); return no_golpe, f.get('exposto') == S['r'], S
+    a = expoe('quebra', 'quebra_dedo', 'fundo'); S = a[2]; f = S['L'][0]; dano = TE.EXPOSTO
+    fatos = {'o exposto não vale no próprio golpe, e vale quando o turno acaba': a[0] is False and a[1] is True, f'exposto é +{unica._pc(dano - 1 if dano >= 1 else dano)}% no dano que leva, como o texto diz': '+50%' in veio.expoe_diz() and (dano in (0.5, 1.5)),
+             'a luta diz que ele ficou exposto': any('foi fundo e ficou exposto' in x for x in S['log'])}
+    S = _duelo('quebra_dedo', 0, 'fundo'); f = S['L'][0]; S['quieto'] = False; veio.deve(S, f); veio.cobra(S, True); fatos['quem foi fundo por último na rodada não fica exposto a ninguém (nem a tela o diz)'] = not (f.get('exposto') or 0) >= S['r'] and not any('exposto' in x for x in S['log'])
+    for x, ok in fatos.items():
+        if not ok: ruins.append(x)
+    return ('VE7 NA LUTA: cada única com uso de luta, em cada veio: roda sem erro, paga exatamente o que a mesa diz, não passa da conta (a LARGA usa a vez a mais, em dobro), nada fica num inimigo mais de 3 turnos, e quem vai FUNDO fica exposto quando o turno acaba, até o fim da rodada',
+            f"{lutas} lutas, {pagas} usos pagos ({', '.join(f'{V.NOME[v]} em {len(usadas[v])}' for v in V.VEIOS)}), {mais} vezes a mais" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and (n < 100 or mais > 20))
+
+
+def _duelo(k, g, v):
+    S, f = PL.monta(PL.cena(k), k, g); f['unicas'][k]['v'] = v; S['L'].sort(key=lambda x: x is not f); return S
+
+
+# ---------- VE8 fora da luta ----------
+def _oficio(k, g, v):
+    """o caso k da oficina e do ermo (provas_unicas_oficio.CASOS) com o veio v: ('' ou o que houve, o que foi pago pela única dele, o mundo)"""
+    passos, prova = PO.CASOS[k]; E, eu = PO.mundo(k, g); _poe(E['gente'][eu], v) if v else None; T = []; A = E; prata = __import__('mercado').prata_do_mundo(E)
+    if v and unica._base(veio.a_unica(E['gente'][eu], E) or '') != k: return 'outra', E
+    for x in passos:
+        if callable(x): p0 = __import__('mercado').prata_do_mundo(E); x(E, eu); prata += __import__('mercado').prata_do_mundo(E) - p0; continue
+        c = [y.format(it=E.get('_it'), ob=E.get('_ob')) if '{' in y else y for y in x] if isinstance(x, list) else x.format(it=E.get('_it'), ob=E.get('_ob')); A = copy.deepcopy(E); t = PO.cmd(E, c); T.append(t)
+        if 'RECUSA: ' in t: return 'RECUSOU ' + t[t.index('RECUSA') + 8:][:120], E
+    torto = estado.valida(E)
+    if torto: return f'o mundo não confere: {torto[:1]}', E
+    if __import__('mercado').prata_do_mundo(E) > prata: return 'nasceu prata', E
+    return '' if prova(E, '\n'.join(T), A) else 'a ordem não fez o que diz', E
+
+
+def _gente(k, g, v):
+    import mercado
+    onde, arruma, ordem = PU._cenas_gente()[k]; c = PU._Cena(k, g, onde); _poe(c.p, v)
+    if unica._base(veio.a_unica(c.p, c.E) or '') != k: return 'outra', c.E
+    arruma(c); c.nasceu = 0; prata = mercado.prata_do_mundo(c.E); t = ordem(c)
+    if mercado.prata_do_mundo(c.E) - c.nasceu > prata: return 'nasceu prata', c.E
+    torto = estado.valida(c.E); return f'o mundo não confere: {torto[:1]}' if torto else '' if t else 'não disse nada', c.E
+
+
+# as que o FUNDO recusa com razão nesta cena: o preço em dobro que quem a prova veste não tem (ou o alvo já teve a sua no dia)
+def ve8(n):
+    ruins = []; feitas = {v: set() for v in V.VEIOS}; pago = []; d = luta.D; paga = unica.preco; recusas = 0
+    def olha(E, pid, m, **x):
+        r = paga(E, pid, m, **x)
+        if r[0] is None: pago.append((id(m), r[1]))
+        return r
+    ks = [k for k in PO.CASOS if k in USAVEIS]; gs = [k for k in PU._so_dela() if k in PU._cenas_gente()]; passo = 1 if n >= 100 else 4
+    with rascunho():
+        for j, (k, faz) in enumerate([(k, _oficio) for k in ks[::passo]] + [(k, _gente) for k in gs[::passo]]):
+            for v in V.VEIOS:
+                g = (0, 2)[(j + len(v)) % 2] if n < 300 else None
+                for g in ((0, 2) if g is None else (g,)):
+                    if g < PU.SO_DESDE.get(k, 0) or not veio.serve(U.HABS[k], g, v, 'numeros'): continue
+                    r = None
+                    try:
+                        for s in range(1, 15 if faz is _oficio else 2):
+                            PO._S[0] = s; luta.semente(s * 31 + g)
+                            try: r, E = faz(k, g, v)
+                            except SystemExit as e: r = f'RECUSOU {str(e)[:120]}'
+                            except Exception as e: r = f'{type(e).__name__} {str(e)[:100]}'
+                            if not r or r in ('outra', 'nasceu prata') or r.startswith('o mundo'): break
+                    finally: luta.D = d
+                    if not r: feitas[v].add(k)
+                    elif r.startswith('RECUSOU') and v == 'fundo' and any(x in r for x in ('pede', 'não aguenta', 'não tem', 'falta', 'cansa')): recusas += 1      # o preço em dobro é de verdade: quem não o tem ouve quanto falta
+                    elif r != 'outra': ruins.append(f'{k} {TC.DEGRAUS[g]} {v}: {r}')
+        # o preço pago é o do veio, o cansaço também; e o LARGO fora da luta: a vez a mais custa em dobro, e a de depois se recusa
+        R = {}
+        for v, usos in ((None, 0), ('fundo', 0), ('leve', 0), ('largo', 0), ('largo', 1)):
+            E, eu = PO.mundo('ultima_martelada', 0); _poe(E['gente'][eu], v) if v else None; o = U.hab('ultima_martelada'); m = veio.numeros(o, 0, v, 'numeros', bool(usos)) if v else veio._base(o, 0, 'numeros')
+            x = unica._numeros_de(E, eu, 'ultima_martelada', {}); R[f'a Última Martelada {v or "comum"}: o preço que se paga é o do texto'] = x[2] == (m if not usos else veio.numeros(o, 0, v, 'numeros'))
+        k = next(k for k in ('estojo_cheio', 'pedra_do_rio', 'emplastro_mascado', 'bolso_falso', 'ferida_repartida') if k in USAVEIS and veio.serve(U.HABS[k], 0, 'largo', 'numeros') and (veio._base(U.HABS[k], 0, 'numeros').get('por') == 'dia')); o = U.HABS[k]; E, eu = PO.mundo(k, 0) if PO.classe_de(k) else (None, None)
+        if E and unica._base(veio.a_unica(E['gente'][eu], E) or '') == k:
+            _poe(E['gente'][eu], 'largo'); b = veio._base(o, 0, 'numeros')['usos']; pr = []
+            for u in range(b + 2):
+                x = unica._numeros_de(E, eu, k, {}); q = unica._no_limite(E, eu, o, x[2], None); pr.append('não' if q else _soma_preco(x[2]))
+                if not q: PO.aplica(E, ['pessoa', eu, 'marca.unicas', 'soma', unica.conta(E, eu, o, x[2])])
+            R[f"{o['nome']} LARGA: {b} pelo preço de sempre, a seguinte mais cara, e a outra recusada ({pr})"] = pr[:b] == [pr[0]] * b and pr[b] not in ('não', pr[0]) and pr[b] > pr[0] and pr[b + 1] == 'não'
+        # a obra começada guarda o veio: quem troca no meio não muda o que já começou
+        E, eu = PO.mundo('ultima_martelada', 1); _poe(E['gente'][eu], 'fundo'); g0 = veio.guarda(E['gente'][eu], 'ultima_martelada', 1, E); import unica_oficio
+        a = unica_oficio._num('ultima_martelada', g0); _poe(E['gente'][eu], 'leve'); R['o degrau guardado leva o veio, e o número lido depois da troca é o de antes'] = g0 == 1 + V.GUARDA * V.COD['fundo'] and a == unica_oficio._num('ultima_martelada', g0) == veio.numeros(U.hab('ultima_martelada'), 1, 'fundo', 'numeros') and unica_oficio._num('ultima_martelada', 1) == veio._base(U.hab('ultima_martelada'), 1, 'numeros')
+    ruins += [k for k, ok in R.items() if not ok]
+    return ('VE8 FORA DA LUTA: as ordens da oficina, do ermo e da gente saem com cada veio, o preço que se paga é o do texto, nenhuma prata nasce, o estado fica inteiro; a LARGA vale uma vez a mais e não duas; a obra começada guarda o veio com que começou',
+            f"{sum(map(len, feitas.values()))} ordens feitas ({', '.join(f'{V.NOME[v]} {len(feitas[v])}' for v in V.VEIOS)}); {recusas} do FUNDO recusadas por falta do preço em dobro, com o quanto" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins)
+
+
+def _soma_preco(n): return sum(abs(w) for w in _pontos(n).values())
+
+
+# ---------- VE9 a faixa ----------
+def assina(k, g, v):
+    """a assinatura do que se mede: os números de luta deste veio neste degrau, e a cena"""
+    return hashlib.sha1(json.dumps([veio.numeros(U.HABS[k], g, v, 'luta'), veio.numeros(U.HABS[k], g, v, 'luta', True), V.EXPOE, PL.cena(k)], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
+
+
+def casas_de_luta(): return [(k, g, v) for k in PL.mediveis() if U.HABS[k]['quando'] != 'passiva' for g in (0, 2) for v in V.VEIOS if veio.serve(U.HABS[k], g, v, 'luta')]
+def _vit(c, k, g, v, n, seed):
+    q = 0.0
+    for lado in 'AB':
+        luta.semente(seed + (7919 if lado == 'B' else 0))
+        for _ in range(n // 2):
+            S, f = PL.monta(c, k, g, lado)
+            if k and v: f['unicas'][k]['v'] = v
+            luta.corre(S); q += 1 if S['fim'] == lado else 0 if S['fim'] in ('A', 'B') else 0.5
+    return 100 * q / (2 * (n // 2))
+
+
+def fora_da_faixa(k, g, d, n, folga=TC.FOLGA):
+    """'' ou o que está fora: a entrada na faixa de entrada da raridade, a Plena até o teto dela; e na entrada nenhum veio passa de +15 onde a faixa não passa. O erro da medida conta a favor"""
+    o = U.HABS[k]; (lo, hi), top = TC.ESCADA[o['raridade']]['valor']; er = 1.5 * 100 * (0.375 / n) ** 0.5
+    if g == 0 and k not in PL.SO_TETO and d < min(lo, 0) - folga - er: return f'fraca na entrada ({d:+.1f}; {lo} a {hi})'
+    if g == 0 and d > hi + folga + er: return f'forte na entrada ({d:+.1f}; {lo} a {hi})'
+    if g == 2 and d > top + folga + er: return f'acima do teto na Plena ({d:+.1f}; {top})'
+    if g == 2 and d < -folga - er: return f'atrapalha na Plena ({d:+.1f})'
+    return ''
+
+
+def _le():
+    try: return json.load(open(MEDIDA, encoding='utf-8'))
+    except OSError: return {}
+def ve9(n):
+    G = _le(); cs = casas_de_luta(); ch = lambda k, g, v: f'{k}|{g}|{v}'; sem = [c for c in cs if ch(*c) not in G]; velha = [c for c in cs if ch(*c) in G and G[ch(*c)]['sig'] != assina(*c)]; fora = []; media = {}
+    for c in cs:
+        x = G.get(ch(*c))
+        if not x: continue
+        f = fora_da_faixa(c[0], c[1], x['d'], x['n']); fora += [f'{ch(*c)}: {f}'] if f else []; media.setdefault((c[2], c[1]), []).append(x['d'])
+    r = random.Random('ve9'); am = r.sample([c for c in cs if ch(*c) in G], min(4 if n < 100 else 9, len(G))); longe = []; er = 100 * (0.25 / n + 0.125 / n) ** 0.5
+    for k, g, v in am:
+        c = PL.cena(k); d = _vit(c, k, g, v, n, 77) - _vit(c, None, 0, None, 2 * n, 77); x = G[ch(k, g, v)]
+        if abs(d - x['d']) > 3.2 * (er ** 2 + 100 ** 2 * 0.375 / x['n']) ** 0.5: longe.append(f"{ch(k, g, v)}: {d:+.1f}, a guardada {x['d']:+.1f}")
+    return ('VE9 A FAIXA: cada única de luta com número, em cada veio que lhe serve, contra a mesma pessoa sem ela: a entrada na faixa da raridade, a Plena até o teto (a medida guardada, com a assinatura dos números, e uma amostra medida agora)',
+            f"{len(cs)} casas ({min((x['n'] for x in G.values()), default=0)} duelos cada uma, no mínimo); a média em pontos, na Recebida e na Plena: " + ', '.join(f"{V.NOME[v]} {sum(media[(v, 0)]) / len(media[(v, 0)]):+.1f} e {sum(media[(v, 2)]) / len(media[(v, 2)]):+.1f}" for v in V.VEIOS if (v, 0) in media and (v, 2) in media)
+            + f"; sem medida: {len(sem)}{' (' + ', '.join(ch(*c) for c in sem[:3]) + ')' if sem else ''}; medida velha: {len(velha)}{' (' + ', '.join(ch(*c) for c in velha[:4]) + ')' if velha else ''}; fora da faixa: {len(fora)}{': ' + '; '.join(fora[:8]) if fora else ''}; a amostra: {len(am) - len(longe)} de {len(am)}{': ' + '; '.join(longe) if longe else ''}", not (sem or velha or fora or longe))
+
+
+def guarda(n, quais=''):
+    """mede e guarda (só as pedidas; as outras ficam). A pessoa sem única mede-se uma vez por cena, com quatro vezes os duelos"""
+    G = _le(); ch = lambda k, g, v: f'{k}|{g}|{v}'; cs = casas_de_luta(); vivas = {ch(*c) for c in cs}; G = {k: x for k, x in G.items() if k in vivas}; sem = {}
+    if quais == 'fora': cs = [c for c in cs if ch(*c) not in G or G[ch(*c)]['sig'] != assina(*c) or fora_da_faixa(c[0], c[1], G[ch(*c)]['d'], G[ch(*c)]['n'])]
+    elif quais: cs = [c for c in cs if c[0] in quais.split(',')]
+    for j, (k, g, v) in enumerate(cs):
+        c = PL.cena(k); cc = PL.chave_da_cena(c)
+        if cc not in sem: sem[cc] = _vit(c, None, 0, None, 4 * n, 11)
+        G[ch(k, g, v)] = dict(n=n, sig=assina(k, g, v), d=round(_vit(c, k, g, v, n, 101) - sem[cc], 1))
+        if j % 10 == 9 or j == len(cs) - 1:
+            with open(MEDIDA, 'w', encoding='utf-8') as a: a.write('{\n' + ',\n'.join(f'{json.dumps(x, ensure_ascii=False)}: {json.dumps(G[x])}' for x in sorted(G)) + '\n}\n')
+            print(f'{j + 1} de {len(cs)}', flush=True)
+
+
+# ---------- VE10 o save que já nasceu ----------
+def ve10(n):
+    import shutil, turno
+    R = {}; src = os.path.join(AQUI, 'mundo'); vivo = None
+    E = mundo(); R['ninguém do mundo do gerador tem veio'] = not any((p.get('marca') or {}).get(veio.MARCA) for p in E['gente'].values())
+    pid, _ = _nasce(E, 0, 'a'); E['gente'][pid]['marca'].pop(veio.MARCA); a = turno.mesa(E); F = copy.deepcopy(E); velho = veio.voce; veio.voce = lambda E_: []
+    try: b = turno.mesa(F)
+    finally: veio.voce = velho
+    R['o personagem de antes (sem a marca): a MESA não tem uma palavra do veio, e é a mesma com o módulo calado'] = a == b and 'veio' not in a.lower().replace('olho do veio', '')
+    R['e o estado dele vale'] = estado.valida(E) == []
+    if os.path.exists(os.path.join(src, 'relogio.json')):
+        with rascunho() as d:
+            shutil.copytree(src, d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('saidas', 'lutas')); S = estado.carrega(); vivo = estado.eu(S)
+            R['o save ao lado do motor (numa cópia) abre, vale, e ninguém nele tem veio'] = estado.valida(S) == [] and not any((p.get('marca') or {}).get(veio.MARCA) for p in S['gente'].values() if isinstance(p, dict)) and veio.voce(S) == []
+    return _fim('VE10 O SAVE QUE JÁ NASCEU não sente nada: sem a marca, tudo como sempre (a entrada no save não é preciso)', R)
+
+
+BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10)
+def provas(n=100, so=None):
+    out = []
+    for k, f in BANCO.items():
+        if so and k not in so: continue
+        try: out.append(f(n))
+        except SystemExit as e: out.append((k.upper(), f'QUEBROU: {str(e)[:300]}', False))
+        except Exception as e: import traceback; out.append((k.upper(), f'QUEBROU: {type(e).__name__}: {e} · {" · ".join(x.strip() for x in traceback.format_exc().splitlines()[-5:-1])[:400]}', False))
+    return out
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['guarda']: guarda(int(a[1]), a[2] if len(a) > 2 else ''); sys.exit(0)
+    res = provas(int(a[0]) if a and a[0].isdigit() else 100, [x for x in a if x in BANCO])
+    for nm, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nm}: {deu}")
+    print(f"\n{sum(p for _, _, p in res)} de {len(res)} provas passam."); sys.exit(0 if all(p for _, _, p in res) else 1)

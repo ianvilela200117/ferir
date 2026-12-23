@@ -54,14 +54,17 @@ dano_quem_passa dano_raio dano_teto defesa_contra defesa_de_longe defesa_do_alia
 folego_tira_por_turno fome_limiar golpe_livre levanta_pct linha mana mana_a_mais mana_menos mana_tira medo_desce morte_mais paga passa_estados pecas_dormem prende protecao puxa pv_abaixo pv_abaixo_eu quebra recua reduz
 sangra_se_ataca segundo_alvo silencia teto_do_pv_por_rodada tira_estados vale_por_homens veneno_recua
 """.split())
-# o mesmo, no que se TIRA DO OUTRO (ou do azar): o número é negativo no catálogo, e o bom é ficar mais negativo
-DO_OUTRO = set("""acerto_alvo acerto_alvo_por_conta acerto_malditos acerto_teto acerto_fora coragem_alvo dano_alvo defesa_alvo durabilidade_alvo firmeza_alvo protecao_alvo encontro rastro_de_quem_segue cansaco_por_bloco""".split())
+# o mesmo, no que se TIRA DO OUTRO (ou do azar): o número é negativo no catálogo, e o bom é ficar mais negativo. Positivo é castigo dele mesmo (o encontro que o grito da raiz chama) e não muda
+DO_OUTRO = set("""acerto_alvo acerto_alvo_por_conta acerto_malditos acerto_fora coragem_alvo dano_alvo defesa_alvo durabilidade_alvo firmeza_alvo protecao_alvo encontro rastro_de_quem_segue cansaco_por_bloco""".split())
+DOS_DOIS = {'acerto_teto'}                                  # com o sinal que tiver: o teto do que se soma a ele, ou do que se tira do outro
 # ACIMA DE UM: o golpe, a poção, a paga: o que muda é o que passa de 1 (1,20 no FUNDO é 1,25). Abaixo de 1 é o golpe fraco que a única dá, e aí se multiplica inteiro
 SOBRE_UM = {'dano', 'vezes', 'veneno_vezes', 'paga_pct'}
 # MENOS É MELHOR: a pena que sobra, a parte que cai nele. Encolhe no FUNDO, cresce no LEVE (até 1: nunca pior que não ter)
 MENOS_E_MELHOR = {'divide', 'escuro_pena', 'pena_da_ferida', 'paga_depois', 'fogo_nele', 'mana_em_pv', 'durabilidade_vezes', 'queda_dano', 'reconhecem_em_10'}
 # PASSOS: o número contra o qual se rola, e o dado virado: não se multiplica, anda. (chave: quanto no FUNDO; o LEVE anda o mesmo para trás)
 PASSOS = {'cd': 2, 'medo': 2, 'rende_cd': 2, 'critico_em': -1, 'vale_ate': 2, 'entra_valendo_ate': 2, 'guarda_de': -1, 'grave_dias': -1, 'juro': -0.05, 'doses_que_entram': -1, 'ate_do_valor': 0.05}
+# AO CONTRÁRIO: nestas, o mesmo número aponta para o outro lado: o teste é DELE (menos é mais fácil), a chance é a do azar, os dias são a espera, a parte do dano que ele toma do aliado é o bem que faz, e o acerto a menos é dele, contra quem não é a presa
+AO_CONTRARIO = {('promessa_de_estrada', 'cd'), ('pele_pedida', 'cd'), ('fala_no_adro', 'cd'), ('assinado_em_sangue', 'chance'), ('come_do_chao', 'chance'), ('nome_fica', 'dias'), ('ferida_repartida', 'divide'), ('minha_conta', 'divide'), ('presa_jurada', 'acerto_fora')}
 FILETES = {'sangra', 'queima'}                               # [a fração do golpe, as rodadas]: muda a fração
 DADO = {'dado'}                                              # '1d6': o dado de cima (d8), o de baixo (d4)
 DADOS = (2, 3, 4, 6, 8, 10, 12)
@@ -93,8 +96,8 @@ TETO = {'dano': 1.4, 'chance': 0.9, 'reduz': 0.9, 'reduz_feitico': 0.9, 'quebra'
 # ---------- AS EXCEÇÕES, uma a uma (a chave é a da habilidade, sem o remate do trio) ----------
 # o LEVE não desce disto: com um a menos ela não teria em quem valer (repartir a ferida com ninguém, a correia que amarra um só)
 MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('correia_cintura', 'pessoas'): 2, ('meia_dose', 'pessoas'): 2}
-# fora da luta, o LARGO não se oferece: diz-se na partida e vale a saída (ou a viagem) toda, ou toma a noite inteira; a segunda vez nunca viria
-SO_UMA = {'lua_costas', 'golpe_veio', 'troca_no_toco', 'golpe_serra', 'promessa_de_estrada', 'golpe_ruina', 'nao_ha_toca'}
+# fora da luta, o LARGO não se oferece: diz-se na partida e vale a saída (ou a viagem) toda, ou toma a noite inteira, ou se dorme uma vez só depois da fúria; a segunda vez nunca viria
+SO_UMA = {'sono_pedra', 'lua_costas', 'golpe_veio', 'troca_no_toco', 'golpe_serra', 'promessa_de_estrada', 'golpe_ruina', 'nao_ha_toca'}
 JUNTO = {'ferro_enterrado': 'pecas'}                         # a que faz todos os usos da noite de uma vez: o uso a mais do LARGO é uma peça a mais na mesma cova
 # o LEVE destas não gasta a única unidade de matéria do preço (a folha é a do caminho, o retalho é o da própria pele). Nas outras a unidade fica: ou é a coisa de que a obra se faz, ou é o frasco que se quebra
 SOBRA = {'emplastro_mascado', 'avesso'}
@@ -108,3 +111,56 @@ SEMPRE_NELE = ('prende', 'silencia')                         # estes dois são s
 TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice_baixa', 'osso_por_osso', 'runa_de_chumbo', 'venham_todos', 'desafio', 'quem_da_mais', 'tempera_azeda', 'sinal_na_pegada', 'porta_abaixo', 'pedra_gemea',
                'decalque', 'risco_giz'}
 SEM_VEIO = {('frasco_de_centelha', 'leve')}                  # a Mana guardada pela metade do preço voltaria maior do que entrou: esse veio não se oferece ali
+
+# ---------- AS FRASES: o número do veio, dito em português curto (a ordem, a ficha, a pergunta) ----------
+# {n} o número · {+} com o sinal · {p} em por cento · {+p} em por cento, com o sinal · {s} o plural · {a} ação ou ações · {c} a categoria · {t} o texto como está. O que não tem frase sai pelo vocabulário do catálogo.
+FRASE = {
+    'acerto': '{+} no acerto', 'acerto1': '{+} no acerto do primeiro golpe', 'acerto_depois': '{+} no acerto do próximo golpe nele', 'acerto_do_aliado': '{+} no acerto do aliado', 'acerto_bicho': '{+} no acerto se é bicho',
+    'acerto_alvo': 'o alvo tem {+} no acerto', 'acerto_malditos': 'morto, espírito e maldito têm {+} no acerto', 'acerto_fora': 'quem ele desafiou tem {+} no acerto contra outro', 'acerto_por_conta': '{+} no acerto por vez', 'acerto_teto': 'até {+} no acerto ao todo',
+    'acerto_alvo_por_conta': 'o alvo tem {+} no acerto por vez', 'golpe_livre': 'golpe livre de {p}% do golpe', 'golpes': 'vale por {n} golpe{s}', 'vezes': 'o golpe inteiro vale {n} vezes', 'dado': '{t} de dano a mais', 'critico_em': 'o crítico abre em {n}',
+    'dano_por_conta': '{+p}% de dano por vez', 'dano_teto': 'até {+p}% ao todo', 'dano_raio': 'dano de magia: {p}% do golpe da arma', 'dano_maldito': '{+p}% de dano contra morto, espírito e maldito', 'dano_alvo': 'o alvo bate {p}% mais fraco',
+    'dano_quem_passa': 'quem entra ou sai da casa leva {p}% do golpe da arma', 'quebra': 'ignora {p}% da proteção', 'protecao_alvo': 'a proteção do alvo cai {p}%', 'protecao': '{+p}% de proteção', 'segundo_alvo': 'o segundo, colado no primeiro, leva {p}%',
+    'defesa': '{+} de Defesa', 'defesa_alvo': 'o alvo tem {+} de Defesa', 'defesa_contra': '{+} de Defesa contra o alvo', 'defesa_de_longe': '{+} de Defesa contra tiro e arremesso', 'defesa_do_aliado': '{+} de Defesa do aliado', 'defesa_por_conta': '{+} de Defesa por vez',
+    'defesa_teto': 'até {+} de Defesa ao todo', 'cobertura': '{+} de Defesa contra tiro, a quem está atrás', 'reduz': 'o golpe chega {p}% menor', 'reduz_feitico': 'o feitiço chega {p}% menor', 'resiste': 'aquele mal chega {p}% menor',
+    'coragem': '{+} de coragem', 'coragem_alvo': 'o alvo tem {+} de coragem', 'amigo_mais': 'os dele têm {+} de coragem contra este medo', 'firmeza': '{+} de Firmeza', 'firmeza_alvo': 'o alvo tem {+} de Firmeza', 'resist': '{+} de resistência',
+    'conjuracao': '{+} na Conjuração', 'medo': 'testa a coragem contra {n}', 'rende_cd': 'testa a coragem contra {n} ou se rende', 'medo_desce': 'tira {n} degrau{s} de medo', 'silencia': '{n} turno{s} sem lançar', 'prende': 'preso por {n} turno{s}',
+    'atordoa': '{+} na barra da cabeça', 'derruba': '{+} na barra das pernas', 'folego': '{n} de fôlego de volta', 'folego_por_golpe': '{n} de fôlego de volta a cada golpe que acerta', 'folego_tira': 'o alvo perde {n} de fôlego',
+    'folego_tira_por_turno': 'o alvo perde {n} de fôlego por turno', 'mana': '{n} de Mana de volta', 'mana_tira': 'o alvo perde {n} de Mana', 'mana_menos': '{n} de Mana a menos no custo', 'mana_a_mais': 'quem lança dali gasta {n} de Mana a mais',
+    'mana_em_pv': 'a Mana que falta se paga em PV, a {p}%', 'devolve_mana': '{p}% da Mana gasta volta', 'grau_mais': 'o feitiço sai {n} grau{s} acima', 'grau_max': 'feitiço até o grau {n}',
+    'turnos': 'por {n} turno{s}', 'casas': 'a até {n} casa{s}', 'linha': '{n} casas em linha, contando a do alvo', 'anda': 'anda até {n} casa{s} junto', 'recua': 'ele sai {n} casa{s}', 'afasta': 'empurra {n} casa{s}', 'puxa': 'puxa {n} casa{s}',
+    'acoes_mais': '{n} {a} a mais no turno', 'tira_acao': 'o alvo perde {n} {a}', 'exposto': 'o alvo fica exposto por {n} rodada{s}', 'alvos': '{n} alvo{s}', 'leva_aliado': 'leva {n} aliado{s} colado{s}', 'grupo': 'passa com {n}', 'surpreso': 'acordado no susto, é pego de surpresa', 'pessoas': '{n} pessoa{s}', 'vale_para': 'vale para {t}', 'conta': 'a vez que conta: {t}', 'vale_por_homens': 'conta por {n} na linha', 'sozinho_vale': 'de pé sozinho, conta por {n}', 'pv_abaixo': 'só em quem tem {p}% do PV ou menos',
+    'pv_abaixo_eu': 'só com {p}% do PV dele ou menos', 'corte_pv': 'o eco vale o golpe menos {p}% do PV dele', 'filete_mais': 'o filete corre {n} rodada{s} a mais', 'filete_menos': 'o filete corre {n} rodada{s} a menos', 'fecha_filete': 'fecha {n} filete{s}',
+    'sangra_se_ataca': 'um filete de {p}% cada vez que o alvo golpeia', 'veneno_recua': 'o veneno corre {n} rodada{s} a menos', 'veneno_vezes': 'o veneno da lâmina tira {n} vezes', 'tira_estados': 'tira {n} estado{s}', 'passa_estados': 'passa {n} estado{s} ao alvo',
+    'cura_pct': '{p}% do PV de volta', 'cura_por_rodada': '{p}% do PV de volta por rodada', 'cura_teto': 'até {p}% do PV por uso', 'cura_do_dano': '{p}% do dano do golpe volta em PV', 'cura_vale': 'a poção cura {p}% do que diz', 'pv_teto': 'até {p}% do PV',
+    'teto_do_pv_por_rodada': 'até {p}% do PV por rodada', 'levanta_pct': 'levanta com {p}% do PV', 'morte_mais': '{+} no dado da morte do caído', 'divide': 'toma para si {p}% do que o aliado levar', 'paga': 'o nomeado paga {p}% do dano',
+    'pv_custa_alvo': 'o outro perde {p}% do PV', 'durabilidade_alvo': 'a arma do alvo perde {n} de durabilidade', 'durabilidade_vezes': 'a durabilidade da peça atingida cai a {p}%', 'pecas_dormem': 'o encanto das peças dele dorme por {n} turno{s}',
+    'pena_da_ferida': 'a ferida pesa {p}% na luta', 'maldicao_recua': 'a maldição recua {n} passo{s}', 'cada_um_vale': 'cada um recebe {p}% da dose', 'devolve': 'devolve {p}%', 'queda_dano': 'a queda tira {p}% do que tiraria', 'pv_de': 'o bicho chamado tem {p}% do PV',
+    'soma': '{+} no teste', 'soma_parte': '{+} numa das partes da obra', 'rola_de_novo': 'rola de novo {n} dado{s}', 'vale_ate': 'o dado virado vale no máximo {n}', 'categoria_teto': 'até a categoria {c}', 'parte': 'na parte: {t}', 'materia_volta': '{p}% da matéria volta',
+    'adianta': '{p}% adiantados', 'pecas': '{n} peça{s}', 'pecas_comuns': 'peças Comuns no mesmo serviço: {n}', 'conserto_por_bloco': '{n} de durabilidade por bloco de conserto', 'chance': '{p}% de chance', 'preco': '{+p}% na parte que a loja paga', 'paga_pct': 'a paga: {p}% do valor',
+    'compra_menos': 'compra {p}% mais barato', 'ate_prata': 'até {n} de prata', 'juro': 'juro de {p}%', 'prazo_dias': 'vence em {n} dia{s}', 'opiniao': '{+} de opinião', 'verdades': '{n} verdade{s} do Mestre', 'perguntas': '{n} pergunta{s} de sim ou não ao Mestre',
+    'lances': '{n} lance{s}', 'rastro': '{+} no rastro', 'rastro_de_quem_segue': 'quem o segue tem {+} no rastro', 'encontro': '{+p}% na chance de encontro', 'escondido': '{+} no andar escondido', 'abre': '{+} para abrir', 'trechos': 'vê {n} trecho{s} à frente',
+    'salas': 'vê {n} sala{s}', 'encurta': 'a estrada encurta {p}%', 'dias': 'por {n} dia{s}', 'dura_blocos': 'por {n} bloco{s}', 'repouso_dias': '{n} dia{s} de repouso', 'repouso_ermo': 'a noite no ermo rende {n} de repouso', 'repouso_de_pe': 'o dia de pé rende {n} de repouso',
+    'dias_perdidos': '{p}% dos dias de ferida somem na divisão', 'grave_dias': 'a ferida grave fecha em {n} dia{s}', 'blocos_noite': 'rendem {n} blocos da noite', 'fome_limiar': '{n} passo{s} de fome a mais antes da pena', 'unidades': '{n} unidade{s}', 'rende': 'dá {n} unidade{s}',
+    'coleta_mais': '{n} unidade{s} a mais no bloco', 'coleta_vezes': 'a coleta rende {p}%', 'materia_mais': '{n} unidade{s} a mais da carcaça', 'doses_mais': '{n} dose{s} a mais na leva', 'doses_que_entram': 'entram {n} doses', 'paga_em_cansaco': '{p}% da Mana pode sair em cansaço',
+    'reconhecem_em_10': 'em {n} de cada 10 vezes alguém reconhece a peça', 'bicho_vira': 'os bichos miram nele por {n} turno{s}', 'onde': 'vale em: {t}', 'blocos_de_estudo': 'o que ouviu vale {n} blocos de estudo', 'vantagens': 'vantagens a escolher: {n}',
+}
+# o número que é "todos", "até o fim": a frase dele
+FRASE_FIM = {'turnos': 'até o fim da luta', 'casas': 'a qualquer distância', 'alvos': 'todos', 'leva_aliado': 'leva todos os aliados colados', 'grupo': 'passa com todos', 'fecha_filete': 'fecha todos os filetes', 'durabilidade': 'a peça volta inteira'}
+# a mesma chave, dita de outro jeito nestas habilidades
+FRASE_NELA = {
+    ('mal_em_mim', 'divide'): 'fica com {p}% do mal', ('presa_jurada', 'acerto_fora'): '{+} no acerto contra quem não é a presa', ('gota_forte', 'ate'): 'até a categoria {t}', ('gota_forte', 'doses_que_saem'): 'sai {n}',
+    ('oficina_tres', 'durabilidade'): '{n} de durabilidade volta à peça', ('minha_conta', 'corte_pv'): 'no golpe que tira {p}% do PV do outro ou mais', ('nome_fica', 'dias'): 'a cada {n} dia{s}', ('nome_fica', 'durabilidade'): '{n} de durabilidade volta', ('duas_na_corda', 'golpes'): '{n} flechas',
+    ('vento_na_cara', 'viu'): 'ele vê o bicho primeiro', ('ultima_martelada', 'soma_parte'): 'a parte refeita sai com {+}', ('ultima_martelada', 'ate'): 'até o {t}',
+    ('corta_fivela', 'ate'): 'até o {t}', ('chamar_fera', 'categoria_teto'): 'bicho de até grau {n}',
+}
+# o preço, em palavras (na luta, o que o unica_luta._preco ainda não diz; fora dela, tudo)
+FRASE_PRECO = {
+    'acao': '{n} {a}', 'folego_custa': '{n} de fôlego', 'folego_cada': '{n} de fôlego por pessoa que pega', 'mana_custa': '{n} de Mana', 'pv': '{p}% do PV', 'pv_pct_fim': '{p}% do PV quando acaba', 'pv_se_cai': '{p}% do PV se cai', 'prata': '{n} de prata',
+    'durabilidade': '{n} de durabilidade da peça', 'cansaco': '{n} de cansaço', 'cansaco_se_acaba_antes': '{n} de cansaço se a luta acaba antes', 'sono': '{n} de sono', 'fome': '{n} de fome', 'divida': '{n} de dívida', 'reacao': 'a reação', 'blocos': '{n} bloco{s}',
+    'blocos_mais': '{n} bloco{s} a mais na obra', 'vigor': '{+} de Vigor para sempre', 'anos_de_vida': '{n} ano{s} de vida', 'acoes_depois': '{n} {a} a menos no turno que vem', 'voce_preso': 'ele também não anda', 'sanha_gasta': 'queima {n} de Sanha',
+    'sanha_min': 'só com {n} de Sanha', 'opiniao_falha': '{+} de opinião se falha', 'opiniao_se_quebra': '{+} de opinião se quebra o trato ou a peça', 'opiniao_se_percebe': '{+} de opinião de quem percebe', 'dias_perde': '{n} dias sem a única se quebra a palavra',
+    'exposto_se_quebra': 'exposto por {n} rodada{s} se quebra a palavra', 'medo_se_cai': 'se ele cai, os seus testam a coragem contra {n}', 'gasta_dur_propria': '{p}% da durabilidade da própria arma', 'divida_no_terceiro': '{n} de dívida na terceira vez na mesma obra',
+    'pv_dias': 'esse PV não volta por {n} dia{s}', 'mana_entra': 'nele entram {n} de Mana', 'essencia_vezes': '{p}% da essência', 'anda_menos_eu': '{n} casa{s} a menos para ele',
+}
+PARTES = {'materia': 'MATÉRIA', 'processo': 'PROCESSO', 'tecnica': 'TÉCNICA', 'quarto': 'a quarta (o ACASO ou a PACIÊNCIA)', 'paciencia': 'PACIÊNCIA', 'ermo': 'ermo', 'estrada': 'estrada'}
+CATEGORIAS = ('Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária', 'Mítica', 'Primordial')

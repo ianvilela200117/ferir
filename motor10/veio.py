@@ -44,13 +44,13 @@ def _quarto(k, v, x):
     if k in V.PASSOS: return _conta(v + V.PASSOS[k] * (1 if fundo else -1)) if isinstance(v, float) or isinstance(V.PASSOS[k], float) else v + V.PASSOS[k] * (1 if fundo else -1)
     if k in V.MENOS_E_MELHOR: y = 1 / x; return _inteiro(v, y) if isinstance(v, int) and v > 1 else v if v == 1 and not fundo else _conta(min(1, v * y))
     if k in V.SOBRE_UM: w = 1 + (v - 1) * x if v > 1 else v * x
-    elif k in V.VEZES and v > 0 or k in V.DO_OUTRO: w = _inteiro(v, x) if isinstance(v, int) else v * x
+    elif k in V.VEZES and v > 0 or k in V.DO_OUTRO and v < 0 or k in V.DOS_DOIS: w = _inteiro(v, x) if isinstance(v, int) else v * x
     else: return v                                          # o castigo dele mesmo (o acerto a menos), o sim ou não, o texto
     if teto and fundo and abs(w) > teto: w = max(abs(v), teto) * (1 if v > 0 else -1)
     return _conta(w) if isinstance(w, float) else w
 
 
-def _um_quarto(n, x): return {k: v if _do_preco(n, k) else _quarto(k, v, x) for k, v in n.items()}
+def _um_quarto(n, x, s=None): return {k: v if _do_preco(n, k) else _quarto(k, v, 1 / x if (s, k) in V.AO_CONTRARIO else x) for k, v in n.items()}      # s: a habilidade (em algumas o mesmo número aponta para o outro lado)
 
 
 def _do_preco(n, k):
@@ -61,7 +61,7 @@ def _do_preco(n, k):
 
 
 def _efeito(n): return {k: v for k, v in n.items() if not _do_preco(n, k)}
-def _castigo(k, v): return _num(v) and v < 0 and k in V.VEZES      # o que ela tira dele mesmo
+def _castigo(k, v): return _num(v) and (v < 0 and k in V.VEZES or v > 0 and k in V.DO_OUTRO)      # o que ela tira dele mesmo, ou dá ao outro
 
 
 def _cresce(a, b):
@@ -114,7 +114,7 @@ def _mais_fundo(o, g, lado):
     """o efeito da FUNDA, com o preço ainda do degrau dele: o do degrau de cima; na luta, e mais um quarto; onde não há degrau de cima (ou ele não muda nada), o número dele um quarto maior (na luta, metade)"""
     n = _base(o, g, lado); m = _base(o, g + 1, lado) if g < 2 else {}; sobe = bool(m) and _cresce(n, m)
     x = V.FUNDO_LUTA[0 if sobe else 1] if lado == 'luta' else 1 if sobe else V.MAIS_FUNDO; n = _troca_efeito(n, m) if sobe else dict(n)
-    return _ate_tres(_um_quarto(n, x) if x != 1 else n, _sem(o['chave']))
+    s = _sem(o['chave']); return _ate_tres(_um_quarto(n, x, s) if x != 1 else n, s)
 
 
 def _fundo(o, g, lado):
@@ -127,7 +127,7 @@ def _fundo(o, g, lado):
 
 def _leve(o, g, lado):
     b = _base(o, g, lado); m = _base(o, g - 1, lado) if g > 0 else {}; s = _sem(o['chave'])
-    n = _meio_preco(o, _troca_efeito(b, m) if m and _cresce(m, b) else _um_quarto(b, V.MENOS_LEVE), b)
+    n = _meio_preco(o, _troca_efeito(b, m) if m and _cresce(m, b) else _um_quarto(b, V.MENOS_LEVE, s), b)
     for (k, c), v in V.MINIMO.items():
         if k == s and c in n: n[c] = max(n[c], v)
     if s in V.LEVE_PERDE and V.LEVE_PERDE[s][0] in b and not _perde(n, b): c, q = V.LEVE_PERDE[s]; n[c] = (n.get(c) or 0) + q
@@ -278,22 +278,50 @@ def _lados(o): return [q for q in ('numeros', 'luta') if _lado(o, q) == q and (_
 def expoe_diz(): return 'e, acabado o turno, fica exposto (+50% no dano que leva) até o fim da rodada' + (' seguinte' if V.EXPOE > 1 else '')
 
 
+def _frase(f, v):
+    """a frase f das tabelas com o número v no lugar"""
+    import unica
+    if f == '': return ''
+    num = _num(v); virg = lambda t: t.replace('.', ',').replace('-', '−'); t = ' e '.join(V.PARTES.get(x, str(x)) for x in (v if isinstance(v, (list, tuple)) else [v]))
+    for c, x in (('{+p}', f'{round(100 * v, 1):+g}' if num else t), ('{+}', f'{v:+g}' if num else t), ('{p}', unica._pc(abs(v)) if num else t), ('{n}', f'{abs(v):g}' if num else t), ('{a}', 'ação' if num and abs(v) == 1 else 'ações'), ('{s}', '' if num and abs(v) == 1 else 's'),
+                 ('{c}', V.CATEGORIAS[v - 1] if isinstance(v, int) and 1 <= v <= len(V.CATEGORIAS) else str(v)), ('{t}', t)): f = f.replace(c, virg(x) if c in ('{+p}', '{+}', '{n}') else x)
+    return f
+
+
+def palavras(n, s):
+    """os números do efeito n da habilidade s, em frases curtas; o que não tem frase nas tabelas sai pelo vocabulário do catálogo"""
+    import unica
+    out = []
+    for k, v in n.items():
+        if k == 'opcoes' and isinstance(v, dict): out.append('; '.join(f"{'um nome' if q.isupper() else q}: {palavras(e, s)}" for q, e in v.items())); continue
+        if k == 'quem_bate' and isinstance(v, dict): out.append(f'em quem o golpeia de perto: {palavras(v, s)}'); continue
+        if k == 'cd' and n.get('teste'): out.append(('' if (s, k) in V.AO_CONTRARIO else 'testa ') + f"{n['teste']} contra {v}"); continue
+        if k == 'teste' and n.get('cd') or k == 'chance_de' and n.get('chance'): continue
+        if k == 'chance' and v and n.get('chance_de'): out.append(f"{unica._pc(v)}% de chance: {n['chance_de']}"); continue
+        f = V.FRASE_NELA.get((s, k), V.FRASE.get(k)) if not (k == 'reduz' and v == 1) else 'o golpe não chega'
+        if v == V.SEM_FIM and k in V.FRASE_FIM: t = V.FRASE_FIM[k]
+        elif f is None or v == V.SEM_FIM: t = unica.numeros_dizem({k: v})
+        else: t = _frase(f, v) if v not in (0, None, [], '', 0.0) else ''
+        if t: out.append(t)
+    return ' · '.join(out)
+
+
 def _efeito_diz(n, b, lado):
     """os números do efeito, em palavras; na luta, o que a única tira DELE MESMO (o acerto, o golpe mais fraco, a guarda aberta) já está no preço, e não se diz duas vezes"""
-    import unica
     e = _efeito(n)
     if lado == 'luta':
         import unica_luta
         ja = ' '.join(unica_luta._pena(n, b)); e = {k: v for k, v in e.items() if not (_num(v) and (v < 0 and (k == 'acerto' and 'no acerto' in ja or k == 'defesa' and 'na Defesa' in ja) or k == 'dano' and v < 1 and '% do dano' in ja))}
-    return unica.numeros_dizem(e)
+    return palavras(e, b)
 
 
 def _preco_diz(o, n, v, lado, extra=None):
     """o preço de um uso com o veio, em palavras: o exposto da FUNDA, a vez a mais da LARGA"""
-    import unica
-    b = _sem(o['chave'])
-    if lado == 'luta': import unica_luta; diz = lambda x: unica_luta._preco(x, b) + (f", {-x['durabilidade']} de durabilidade da peça" if (x.get('durabilidade') or 0) < 0 else '')
-    else: diz = lambda x: unica.numeros_dizem({k: w for k, w in x.items() if _do_preco(x, k) and k not in V.JANELA and k not in U.VIVOS}) or 'nada'
+    b = _sem(o['chave']); ja = ('acao', 'folego_custa', 'mana_custa', 'pv', 'reacao', 'prata', 'divida', 'cansaco', 'fome') if lado == 'luta' else ()
+    def diz(x):
+        t = [_frase(V.FRASE_PRECO[k], w) for k, w in x.items() if k in V.FRASE_PRECO and k not in ja and w and _do_preco(x, k)]
+        if lado == 'luta': import unica_luta; return ', '.join([unica_luta._preco(x, b)] + t)
+        return ', '.join(t + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
     t = diz(n)
     if v == 'fundo' and lado == 'luta': t += ', ' + expoe_diz()
     if extra: t += f"; a vez a mais: {diz(extra)}"
