@@ -43,7 +43,7 @@ NN.2 **Os feitiços novos.** O nome vale como se escreve: com espaço, com hífe
 | esconjuro | 3 | 6 | 6 | longo: 2d6 na casa e em mais uma de cada lado, só no maldito e no morto-vivo, até 3 deles |
 | círculo santo | 4 | 8 | | longo: você e os seus a até 2 casas ganham, por 7 turnos, o escudo, a guarda contra feitiço e a seiva |
 | casa benta | 1 | 2 | cena | a noite na estrada ou na descida traz metade dos encontros, e morto não entra |
-| palavra verdadeira | 2 | 4 | cena | contra a Firmeza: uma resposta de sim ou não que não pode ser mentira; ela sabe o que lhe foi feito (−1 na opinião), uma vez por semana em cada pessoa |
+| palavra verdadeira | 2 | 4 | cena | contra a Firmeza: uma resposta de sim ou não que não pode ser mentira; ela sabe o que lhe foi feito (−1 na opinião), uma vez por semana em cada pessoa; e a notícia corre: cada pessoa a quem já a pôs nesta semana dá +4 à Firmeza da seguinte |
 
 **Verde**
 
@@ -71,7 +71,7 @@ NN.2 **Os feitiços novos.** O nome vale como se escreve: com espaço, com hífe
 | cão de sombra | 3 | 6 | | longo: um lobo de sombra da categoria do foco, com 60% do corpo; some se você cair, ou com a luz de um feitiço |
 | fome da cova | 4 | 8 | 6 | longo: 1d12 em todos de uma casa, amigo ou inimigo, e devolve a você metade do que tirou |
 | fio de cabelo | 2 | 4 | cena | com uma coisa da pessoa na mão, onde ela está hoje; quem lança magia sente o puxão; uma vez por semana |
-| sonho emprestado | 2 | 4 | cena | contra a Firmeza de quem dorme: +4 no que você pedir a ela amanhã; se falha, −2; uma vez por semana |
+| sonho emprestado | 2 | 4 | cena | contra a Firmeza dela, a qualquer hora do dia: ela sonha com você, e o que você pedir a ela amanhã tem +4; se falha, −2; uma vez por semana |
 
 **Os três truques novos da casa** (com os de 39.2, são oito, mais a luz; 1 de Mana, um de cada por dia, sem voto, laço, foco nem mão): **limpar** (o corpo e a roupa: +1 no que se pede hoje), **achar** (+2 em procurar armadilha e passagem, hoje) e **vigiar** (quem vier de noite não pega ninguém dormindo).
 A ordem de cada feitiço de cena: `magia_mundo.py lancar NOME [alvo=...]` (a lista inteira, no começo do `magia_cena.py`). O dado é o do rito: 2d20 + metade dos dados do atributo + a Conjuração. Tudo o que não cabe é recusado antes de gastar.

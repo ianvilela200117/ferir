@@ -1243,6 +1243,14 @@ def fe17(n):
     tempero.registra(dict(mundo=dict(oculto={})))
     E, pid = nascido('druida', 'a')
     with pasta(E): k = _abertas(E)['feitico']['n']; r, t, D = comando('turno', 'livre', str(k), 'quero a queda de estrela'); Q['a última lição, por escrito, com um feitiço que ele não pode ter: diz que nada se aplicou, e a lista'] = not r and 'Nada se aplicou' in t and 'magia_mundo.py licao' in t and 'granizo' not in t.split('Nada se aplicou')[1] or print(r, t)
+    E, pid = feiticeiro('fé', 'palavra-verdadeira'); a, b = daqui(E, pid)[:2]; E['gente'][pid]['mana'] = estado.mana_max(E['gente'][pid]); c0 = lambda q_: __import__('magia_mundo').praga_contra(E, q_)
+    with pasta(E):
+        r, t, D = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={a}', 'pergunta=foi você?', face=ALTO); D['gente'][pid]['mana'] = 12; quieto(estado.grava, D); r2, t2, D2 = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', face=ALTO)
+        Q['a palavra verdadeira de porta em porta: a segunda pessoa da semana resiste mais, e a tela diz por quê'] = not r and not r2 and 'a notícia correu' not in t and f"+{TF.CENA['palavra-verdadeira'].get('corre', 4)} porque a notícia correu: 1 pessoa" in t2 and f"({c0(b) + TF.CENA['palavra-verdadeira'].get('corre', 4)}:" in t2 or print(r, r2, t2)
+    E, pid = feiticeiro('fé', 'palavra-verdadeira'); a, b = daqui(E, pid)[:2]; x = E['gente'][a]; x.update({k: copy.deepcopy(E['gente'][pid][k]) for k in ('feiticos', 'maestria', 'tradicao', 'atributos', 'voto') if k in E['gente'][pid]}); x['mana'] = 8
+    with pasta(E):
+        r, t, D = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', f'quem={a}', face=ALTO); r2 = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', f'quem={a}', face=ALTO)[0]
+        Q['o "uma vez por semana" vale também para o companheiro que lança (a marca dele se perdia no mesmo evento)'] = not r and 'uma vez por semana' in (r2 or '') or print(r, r2)
     return _fim('FE17 A CONFERÊNCIA', Q)
 
 
