@@ -15,7 +15,7 @@ NO11 O BOATO: um por mês, só de feito aberto, nunca o nome do dom nem a alcunh
 NO12 O ORGULHO: a primeira de cada categoria dá o ponto na parte que saiu melhor no dado; cinco obras-primas; vinte na vida; vendida, o ponto vai com ela; dada, em uso ou no reforço, fica.
 NO13 A MESA: três linhas, só o que a notícia trouxe; a linha das peças alheias é uma só; o livro; nenhum travessão; e o texto da regra diz os números da tabela.
 NO14 SEM O MARCO, ninguém sente: nada roda, nada se soma, nada se diz; e a entrada só põe o marco.
-NO15 VINTE E SEIS SEMANAS: com e sem a regra, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 linhas novas por mês no bloco dele, e uma compra por mês com 6 peças à venda.
+NO15 VINTE E SEIS SEMANAS: com e sem a regra, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 linhas novas por mês no bloco dele, uma compra por mês com 6 peças à venda, e o que as cartas somam ao ganho do ferreiro.
 Uso: python3 provas_nome.py [N] [so=NO3,NO4] [fala]      (N: as lutas de cada linha da NO10, e uma semente da NO15 a cada 150; sem ele, 200. fala: mostra os textos)
 """
 import contextlib, copy, io, math, os, random, re, shutil, sys, tempfile, unicodedata
@@ -372,10 +372,11 @@ def _meio_ano(E, pid, n_pecas, sem=26):
     """{o que houve em `sem` semanas}: as peças dele nas lojas, o personagem quieto na capital"""
     cid = [k for k, l in sorted(E['lugares'].items()) if l.get('pop') and mercado.tem_mercado(E, k)]; fam = ('espada', 'alabarda', 'lança', 'machado', 'arco', 'besta'); G = [k for k, p in E['gente'].items() if p.get('rival') and p['estado'] == 'vivo']
     for j in range(n_pecas): poe(E, 'arma', 1, onde=cid[j % len(cid)], familia=fam[j % len(fam)])
-    m0 = mercado.prata_do_mundo(E); nome = E['gente'][pid]['nome']; c = dict(compras=0, feitos=0, noticias=0, mortes=0); real = estado.aplica
+    m0 = mercado.prata_do_mundo(E); nome = E['gente'][pid]['nome']; c = dict(compras=0, feitos=0, noticias=0, mortes=0, cartas=0, paga=0); real = estado.aplica
     def ap(E_, tipo, ef, onde=None, quem=(), texto='', **k):
         x = real(E_, tipo, ef, onde=onde, quem=quem, texto=texto, **k)
         if x is not None: c['compras'] += ' compra ' in texto and tipo == 'rival' and ' de prata' in texto; c['feitos'] += texto.startswith('o nome na lâmina'); c['noticias'] += sum(1 for y in ef if y[:2] == ['mundo', 'noticias'] and nome in str(y[-1]) and ' na mão' in str(y[-1]))
+        if x is not None and texto.startswith('a carta de '): c['cartas'] += 1; c['paga'] += E_['mundo']['caixa'][ef[0][2]]['efeitos']['a'][0][4]['L'][-1]['prata']
         return x
     estado.aplica = ap
     try:
@@ -391,8 +392,9 @@ def no15(n):
         for q in T_: E, pid = mundo(q != 'sem'); E['relogio']['semente'] = 500 + s_; T_[q].append(_meio_ano(E, pid, 6 if q == 'seis' else 24)); diz(q, T_[q][-1])
     so = lambda q, x: sum(y[x] for y in T_[q]); R['a prata do mundo é a mesma'] = not any(y['prata'] for L in T_.values() for y in L); R['o estado inteiro'] = all(y['inteiro'] for L in T_.values() for y in L); meses = 6.5 * vezes
     R[f"com 24 peças, no máximo duas compras por semana ({so('com', 'compras')} em {26 * vezes} semanas)"] = 6 * vezes <= so('com', 'compras') <= 52 * vezes; novas = {q: (so(q, 'compras') + so(q, 'noticias')) / meses for q in ('com', 'seis')}; R[f"linhas novas no bloco dele (a compra e o feito com o nome): {novas['com']:.1f} por mês com 24 peças, {novas['seis']:.1f} com 6 (de 1 a 4)"] = 1 <= novas['com'] <= 4.5 and 0.7 <= novas['seis'] <= 4.5
-    R[f"com 6 peças, uma compra por mês até acabar ({so('seis', 'compras')})"] = so('seis', 'compras') >= 3.5 * vezes; mc, ms = so('com', 'mortes'), so('sem', 'mortes'); R[f"a morte dos aventureiros: {mc} com, {ms} sem, de {so('com', 'vivos')}"] = mc <= ms + 3 * max(1.5, math.sqrt(ms)) and mc / so('com', 'vivos') <= 0.20; R['sem o marco, nenhuma compra e nenhum feito'] = so('sem', 'compras') == so('sem', 'feitos') == 0
-    nome, deu, ok = _fim('NO15 VINTE E SEIS SEMANAS', R); return nome, deu + ' · ' + ' · '.join(f"{q}: " + ', '.join(f'{x} {so(q, x)}' for x in ('compras', 'feitos', 'noticias', 'mortes')) for q in T_), ok
+    R[f"com 6 peças, uma compra por mês até acabar ({so('seis', 'compras')})"] = so('seis', 'compras') >= 3.5 * vezes; mc, ms = so('com', 'mortes'), so('sem', 'mortes'); R[f"a morte dos aventureiros: {mc} com, {ms} sem, de {so('com', 'vivos')}"] = mc <= ms + 3 * max(1.5, math.sqrt(ms)) and mc / so('com', 'vivos') <= 0.20; R['sem o marco, nenhuma compra e nenhum feito'] = so('sem', 'compras') == so('sem', 'feitos') == so('sem', 'cartas') == 0
+    dia = so('com', 'paga') / (182 * vezes); R[f"as cartas ({so('com', 'cartas')}), todas atendidas, somam {dia:.1f} de prata por dia (até 6, a metade do jornal do oficial)"] = 1 <= so('com', 'cartas') <= 7 * vezes and dia <= 6
+    nome, deu, ok = _fim('NO15 VINTE E SEIS SEMANAS', R); return nome, deu + ' · ' + ' · '.join(f"{q}: " + ', '.join(f'{x} {so(q, x)}' for x in ('compras', 'feitos', 'noticias', 'cartas', 'mortes')) for q in T_) + f' · as cartas somam {dia:.1f} de prata por dia', ok
 
 
 def provas(n=200, so=()):
