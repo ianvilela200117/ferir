@@ -123,9 +123,12 @@ TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice
 # O QUE A MEDIDA MANDOU CORTAR (300 duelos por casa: o que passou do teto da raridade perde o que passou)
 SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso', 'fel_no_vento'}      # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
 SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte'),
-               ('palmo_a_mais', 'chance'), ('onde_o_bicho_come', 'chance'), ('raiz_que_grita', 'chance'), ('semente_guardada', 'rende'), ('sumo_do_dia', 'doses_mais')}
+               ('dizimo_do_mato', 'chance'), ('palmo_a_mais', 'chance'), ('onde_o_bicho_come', 'chance'), ('raiz_que_grita', 'chance'), ('semente_guardada', 'rende'), ('sumo_do_dia', 'doses_mais'),
+               ('vendido_quente', 'preco')}
 # (estes números o FUNDO não melhora na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça; a Gota Forte com uma dose a menos faria prata; as duas da forja passariam a chance de quem está um degrau acima, a lei da
-#  escada, REGRAS 33.14; e as cinco do mato e da erva, medidas numa estação de 91 dias, passariam o teto da casa, de 8 de matéria por dia por cima de quem não as tem: davam de 8,2 a 11,5)
+#  escada, REGRAS 33.14; e as seis do mato e da erva, medidas numa estação de 91 dias, encostavam no teto da casa ou o passavam, de 8 de matéria por dia por cima de quem não as tem: davam de 8,0 a 11,5; e o Vendido Ainda Quente, medido em 28 dias a uma espada Rara nova
+#  por dia, passaria a paga de um mestre: 570, e o teto é 560)
+SEM_TRAZER = {('vendido_quente', 'encomenda')}               # nem isto o FUNDO traz do degrau de cima: com a próxima encomendada já na Firmada, o mesmo ferreiro faria 514 em 28 dias, e o teto do oficial é 336
 SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara'}                # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)
 SEGUNDA_SEM = {'onde_a_seta_cai': ('golpe_livre',)}          # e a destas vem sem isto: na segunda vez ele muda de lugar, e não há outra flecha na corda
 # onde um veio não se oferece: a Mana guardada pela metade do preço voltaria maior do que entrou; o feitiço repetido e o tiro à espera, sem gastar ação, eram um feitiço e um tiro de graça (+28 e +23)
