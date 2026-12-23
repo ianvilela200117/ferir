@@ -707,11 +707,11 @@ def diz_boato(E, sempre=False):
 def _org(p): x = (p.get('marca') or {}).get('orgulho'); return x if isinstance(x, dict) else {}
 
 
-_A_PARTE = dict(materia='a MATÉRIA', processo='o PROCESSO', tecnica='a TÉCNICA', acaso='o ACASO', paciencia='a PACIÊNCIA')
+_DA_PARTE = dict(materia='da MATÉRIA', processo='do PROCESSO', tecnica='da TÉCNICA', acaso='do ACASO', paciencia='da PACIÊNCIA')
 
 
 def orgulho(E, pid, it, r, x, ef, ref=None, partes=None):
-    """(o gancho do oficio.py, no fim da obra) O ORGULHO: a primeira peça da vida em cada categoria (da Rara para cima) dá pontos que ficam, no atributo da parte que mais rendeu; cada
+    """(o gancho do oficio.py, no fim da obra) O ORGULHO: a primeira peça da vida em cada categoria (da Rara para cima) dá pontos que ficam, no atributo da parte que saiu melhor no dado; cada
     obra-prima, um (até cinco). Vinte na vida. Põe os efeitos em ef e devolve a frase da mesa ('' se não é o caso). `r`: o dado da obra; `x`: o que saiu (a obra-prima); `ref`: a peça
     que o reforço gastou (o orgulho dela passa à nova); `partes`: as quatro, com os atributos (a obra de um dado só, do amuleto e do foco, não as tem: vale o atributo do dado)"""
     p = E['gente'][pid]
@@ -725,7 +725,7 @@ def orgulho(E, pid, it, r, x, ef, ref=None, partes=None):
     if at:
         n = min(n, _teto_at() - p['atributos'][at]); tot += n; primas += bool(prima); mudou = True; pecas[iid] = pecas.get(iid, []) + [[at, n]]; ef.append(['pessoa', pid, f'atributos.{at}', 'orgulho', n])
         c = _CATS[T.CATS[it['cat']]]; abre = f"A primeira {c} da sua vida" + (', e obra-prima' if prima else '') if prim else f"Obra-prima ({primas} de {N.ORGULHO_PRIMAS} que contam)"
-        txt = f"{abre}. " + (f"A parte que mais rendeu foi {_A_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + ('' if it['cat'] > M.PECA_LOJA_ATE else (' É a peça que o fez: vendida' if prim else ' Vendida') + ' na loja, o ponto vai com ela; em uso, guardada ou dada, fica.')      # (o que a loja não compra, a loja não leva)
+        txt = f"{abre}. " + (f"O melhor dado foi o {_DA_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + ('' if it['cat'] > M.PECA_LOJA_ATE else (' É a peça que o fez: vendida' if prim else ' Vendida') + ' na loja, o ponto vai com ela; em uso, guardada ou dada, fica.')      # (o que a loja não compra, a loja não leva)
     if mudou: ef.append(['pessoa', pid, 'marca.orgulho', 'poe', dict(pecas=pecas, cats=sorted(cats), primas=primas, total=tot)])
     return txt
 
@@ -734,11 +734,12 @@ def _teto_at(): import tabelas_dons as TD; return TD.TETO_ATRIBUTO
 
 
 def _atributo(p, r, partes=None):
-    """(a parte, o atributo) que leva o ponto: da parte que mais rendeu, o menor dos dois atributos dela (o que ela treina), se ainda sobe; senão o outro; senão a parte seguinte"""
+    """(a parte, o atributo) que leva o ponto: da parte que saiu melhor no dado (empatou: a de soma maior; pela soma sozinha, a matéria Rara ganharia sempre), o menor dos dois atributos dela
+    (o que ela treina), se ainda sobe; senão o outro; senão a parte seguinte"""
     cabe = lambda a: a in p['atributos'] and p['atributos'][a] < _teto_at()
     if not isinstance(r.get('partes'), list): return None, r.get('atributo') if cabe(r.get('atributo')) else None
     at = {q['parte']: [a[0] for a in sorted(q['atributos'], key=lambda t: t[1])] for q in partes or []}
-    for q in sorted(r['partes'], key=lambda y: -y['soma']):
+    for q in sorted(r['partes'], key=lambda y: (-sum(y.get('dado') or [0]), -y['soma'])):
         a = next((a for a in at.get(q['parte'], []) if cabe(a)), None)
         if a: return q['parte'], a
     return None, None

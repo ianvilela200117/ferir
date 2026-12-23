@@ -109,7 +109,7 @@ BOATO_RIVAL = 'Quem conta diz mais: {nome} também ouviu, e já fala em ir atrá
 BOATO_FECHOU = 'O boato deixou de ser boato: {nome} fez primeiro.'
 
 # ==================== O ORGULHO DA OBRA ====================
-ORGULHO = {2: 1, 3: 2, 4: 4, 5: 8, 6: 12}      # a PRIMEIRA peça da vida em cada categoria: tantos pontos no atributo da parte que mais rendeu
+ORGULHO = {2: 1, 3: 2, 4: 4, 5: 8, 6: 12}      # a PRIMEIRA peça da vida em cada categoria: tantos pontos no atributo da parte que saiu melhor no dado
 ORGULHO_PRIMA = 1               # cada obra-prima (dois dados abrindo em 20)
 ORGULHO_PRIMAS = 5              # ... até tantas na vida
 ORGULHO_TETO = 20               # na vida, contando os que foram embora com a peça vendida
