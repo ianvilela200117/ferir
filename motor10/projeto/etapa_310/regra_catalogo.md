@@ -43,7 +43,7 @@ Escrito pela frente CATÁLOGO para quem junta. O contrato: `DESENHO_EQUIPE.md`, 
 
 ## 2. Para o `GUIA_MUNDO.md` (depois da linha 85, a das Artes)
 
-- **As que se pedem (REGRAS 29.12):** `fala.py pede PID DEGRAU "o quê" ouvem=PID,PID` (a Praça) · `penhor="o que prometo" ate=DIA`, e depois `habilidade.py cumpre PID "feito"` · `oferta` (o Avaliador, no topo) · `habilidade.py benze` · `habilidade.py talho PEÇA` · `oficio.py pede ... molde=EFEITO` · `encanto.py gravar ITEM FEITIÇO conta` · `arvore.py poe NÓ mesmo`. As outras valem sozinhas: a chance já as conta.
+- **As que se pedem (REGRAS 29.12):** `fala.py pede PID DEGRAU "o quê" ouvem=PID,PID` (a Praça) · `penhor="o que prometo" ate=DIA`, e depois, noutro bloco, `habilidade.py cumpre PID "feito"` · `oferta` (o Avaliador, no topo) · `habilidade.py benze` · `habilidade.py talho PEÇA` · `oficio.py pede ... molde=EFEITO` · `encanto.py gravar ITEM FEITIÇO conta` · `arvore.py poe NÓ mesmo`. As outras valem sozinhas: a chance já as conta.
 
 ## 3. Para o `MUDANCAS.md`
 
