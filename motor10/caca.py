@@ -1026,7 +1026,7 @@ def le(E, pid):
 def mesa(E):
     """as linhas da caça e da coleta para a parte PÚBLICA da MESA.md: os ermos vizinhos (o que se sabe), a saída aberta, as espécies (bichos.mesa). A contagem não sai aqui: é do Mestre (so_mestre)"""
     pid = estado.eu(E)
-    if not pid: return []
+    if not pid or estado.viajante(E, pid): return []        # (a equipe, a estrada) da estrada não se sai a caçar: a mesa mostrava o ermo da vila que ficou para trás
     p = E['gente'][pid]; viz = ermos(E, p['lugar'])
     if not viz and not saida(p) and not vai_com(p): return []
     L = ['## A caça e a coleta'] + ['- ' + x for x in ver(E, pid)]

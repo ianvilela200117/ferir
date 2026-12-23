@@ -323,7 +323,7 @@ BERCOS = {
     'botica':   ('alquimista', ('capital', 'cidade'), 'aprendiz de botica desde os dez anos; tem a mão de Iniciante na alquimia e na coleta, e sabe conservar',
                  dict(Força=45, Agilidade=55, Vigor=55, Vontade=55, Percepção=70, Afinidade=60), {'alquimia': 2, 'coleta': 2}, 'aprendiz',
                  [('arma', 'adaga', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste')], 20, {'erva:0': 6, 'cura:0': 1}, 'mestre', dict(feiticos=['conservar'])),
-    'rua':      ('ladino', ('capital', 'cidade', 'vila'), 'criado na rua, sem casa e sem nome de família; tem a mão de Iniciante na manha e na adaga, e uma gazua no bolso',
+    'rua':      ('ladino', ('capital', 'cidade', 'vila'), 'cresceu na rua, sem casa e sem nome de família; tem a mão de Iniciante na manha e na adaga, e uma gazua no bolso',
                  dict(Força=50, Agilidade=75, Vigor=55, Vontade=50, Percepção=65, Afinidade=45), {'manha': 2, 'adaga': 2}, 'diarista',
                  [('arma', 'adaga', 0, None, 'arma'), ('armadura', 'couro', 0, None, 'veste'), ('gazua', None, 0, None, None)], 10, {}, 'mestre', None),
 }

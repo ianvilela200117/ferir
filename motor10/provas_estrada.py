@@ -8,6 +8,8 @@ ET2 O BEM PELO NOME: `couro Incomum` vale no fiado e no regateio, como já valia
 ET3 A FRASE CERTA: a mulher do lugar no feminino, o bicho fêmea também; a ferida grave diz só a dela; a carga largada tem nome; "2 passos", e nunca "2 passo(s)"; a única sem vírgula solta no fim.
 ET4 A ESTRADA: quem andou o último bloco chegou, mesmo com fome; quem para no meio lê quanto falta; e quem já levou a pessoa não é mandado viajar outra vez.
 ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de alguém, a mesa não manda dormir no chão.
+ET6 O QUE SE LÊ DEPOIS DA ESTRADA: no RETOMAR, a viagem é uma linha, e não duas por bloco; o que o ferreiro de outra vila gravou na lança dele não entra; na estrada, a mesa não mostra a caça da vila que ficou.
+ET7 O LUGAR QUE CAIU: a rua conta que a horda tomou a vila, e a mesa de quem chega lá o diz; onde não há cama, dormir é no chão, com a conta do chão.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -107,7 +109,34 @@ def et5():
     return _fim('ET5 A CASA DOS SEUS', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5)
+def et6():
+    import caca, turno, viagem
+    R = {}; E, pid = mundo(); e = next(k for k, l in E['lugares'].items() if l.get('tipo') == 'estrada' and l.get('longe') == 3 and not l.get('fechada') and any(caca.ermos(E, x) for x in l['ponta'][:2])); a, b = E['lugares'][e]['ponta'][:2]
+    if not caca.ermos(E, a): a, b = b, a
+    _solta(E, pid, a); n0 = len(E['_novos']); era, passa = viagem._encontro, ato.passa; viagem._encontro = lambda *x, **k: None
+    try:
+        conta = []
+        def anda1(*x, **k): conta.append(1); return passa(*x, **k)[0], 'Prova está com fome' if len(conta) == 2 else None
+        ato.passa = anda1; quieto(viagem.ir, E, pid, b); na_estrada = turno.mesa(E); meio = turno.fatos(E['_novos'][n0:], eu=pid); quieto(viagem.segue, E, pid) if hasattr(viagem, 'segue') else quieto(viagem.anda, E, pid)
+    finally: viagem._encontro, ato.passa = era, passa
+    R['na estrada, a mesa não mostra a caça da vila que ficou'] = '## A caça e a coleta' not in na_estrada and '(saiu ' in na_estrada and '(mora ' not in na_estrada; R['e na vila mostra'] = '## A caça e a coleta' in turno.mesa(dict(E, gente={**E['gente'], pid: dict(E['gente'][pid], lugar=a)}))
+    evs = E['_novos'][n0:]; F = turno.fatos(evs, eu=pid); andou = [x for x in F if ' anda ' in x]
+    R['no meio, a estrada é uma linha, a do último bloco'] = len([x for x in meio if ' anda ' in x]) == 1 and any('2 de 3 blocos' in x for x in meio); R['quem chegou tem a saída e a chegada'] = not andou and any(' sai ' in x for x in F) and any(' chega' in x for x in F)
+    ev = dict(id=1, dia=3, bloco=1, tipo='forjar', onde=b, quem=['um ferreiro'], efeitos=[], texto='Simão escolhe o efeito de machado Comum'); R['o efeito que o ferreiro de longe gravou não é fato do turno'] = 'Simão' not in ' '.join(turno.fatos([ev], eu=pid)) and 'Simão' in ' '.join(turno.fatos([dict(ev, quem=[pid])], eu=pid))
+    return _fim('ET6 O QUE SE LÊ DEPOIS DA ESTRADA', R)
+
+
+def et7():
+    import frentes, turno
+    R = {}; E, pid = mundo(); fid = next(k for k, f in frentes.todas(E).items() if f['molde'] == 'horda'); f = frentes.todas(E)[fid]; lid = f['onde']; longe = next(k for k, l in E['lugares'].items() if l.get('tipo') in ('vila', 'aldeia', 'cidade') and k != lid)
+    _solta(E, pid, lid); antes = '\n'.join(turno._aqui(E)); E['lugares'][lid]['cama'] = False; dia = E['relogio']['dia']; f.update(passo=6, fim='desfecho', ult=dia); t = '\n'.join(turno._aqui(E))
+    R['o lugar que caiu o diz a quem chega'] = 'O que aconteceu aqui' not in antes and f'**O que aconteceu aqui** (Dia {dia}): {f["passos"][-1]}' in t; R['sem cama no lugar, dormir é no chão'] = '- dormir: no chão, sem pagar; cada bloco tira 2 de sono' in t and 'no chão, 2' not in t
+    R['e a frente que acabou diz como'] = f"(chegou ao fim: {f['passos'][-1]})" in frentes.diz(E, pid, fid); _solta(E, pid, longe)
+    R['noutra vila, a mesa é a de sempre'] = 'O que aconteceu aqui' not in '\n'.join(turno._aqui(E))
+    return _fim('ET7 O LUGAR QUE CAIU', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7)
 
 
 def main(N=60, so=None):

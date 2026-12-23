@@ -138,7 +138,7 @@ def diz_conta(E, c):
     p = E['gente'][c['pid']]; o = E['gente'].get(c['ouvinte']); nm = o['nome'] if o else 'quem ouve'
     partes = [(f"+ {c['dados']} " if c.get('dados') else '') + f"{_sinal(c['base'])} de {c['atributo']}"] + [f"{_sinal(v)} de {a}" for a, v in c.get('novos') or [] if v] + ([f"+{c['mao']} da {c['mao_diz']}"] if c['mao'] else []) + ([f"{_sinal(c['opiniao'])} da opinião de {nm}"] if c['opiniao'] else [])
     partes += [x for x in c['habs']] + ([f"−{-c['pena']} do corpo"] if c['pena'] else [])
-    t = (f"O PEDIDO ({H.FALA_DIZ[c['degrau']]}, jeito {c['jeito']}): 2d20 " + ' '.join(partes) + f", contra {c['cd']} ({T.cd(H.FALA_DEGRAUS['pequeno'])} + 6 por degrau + {c['vont']} da Vontade de {nm}"
+    t = (f"O PEDIDO ({H.FALA_DIZ[c['degrau']]}, jeito {c['jeito']}): 2d20 " + ', '.join(partes) + f", contra {c['cd']} ({T.cd(H.FALA_DEGRAUS['pequeno'])} + 6 por degrau + {c['vont']} da Vontade de {nm}"
          + (f", {_sinal(c['j_cd'])} do jeito {c['jeito']}" if c['jeito'] != 'firme' else '') + ')')
     if c['surdo']: return t + f"\n  {nm} não suporta {p['nome']} (opinião {c['opiniao']}): não ouve pedido nenhum."
     ofd = {'manso': 'nunca ofende (manso)', 'duro': f"ofende {_pct(c['ofende'])} (no duro, falhar ofende" + (f": a Palavra Firme salva quem falha por menos de {c['pf']})" if c['pf'] else ' sempre)')}.get(c['jeito'], f"ofende {_pct(c['ofende'])}")
