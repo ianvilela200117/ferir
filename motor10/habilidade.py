@@ -87,15 +87,16 @@ def vale(p, k, campo, falta=0):
     return H.num(k, campo, grau_de(hb[k])) if isinstance(hb, dict) and isinstance(hb.get(k), dict) else falta
 
 
-def marca_uso(E, pid, k, chance, venceu, como, ja=()):
+def marca_uso(E, pid, k, chance, venceu, como, ja=(), dureza=None, diante=None):
     """(a equipe, catálogo) a marca de uma habilidade de ofício que agiu num teste (a dureza pela chance de falhar) e o feito: os efeitos, para o evento 'habilidade' logo depois do dado.
-    A MARCA é uma por cena, e a cena da caça, da estrada e da bancada é o dia: conta a mais dura do dia (a diferença, como na fala), guardada em marca.uso_cena"""
+    A MARCA é uma por cena, e a cena da caça, da estrada e da bancada é o dia: conta a mais dura do dia (a diferença, como na fala), guardada em marca.uso_cena. O que não tem dado (a picada, o dia de
+    estrada) diz a `dureza` dele; `diante`: quem tem nome e viu (o segundo feito o pede)"""
     p = E['gente'][pid]; reg = (p.get('habilidades') or {}).get(k); dia = E['relogio']['dia']
     if not isinstance(reg, dict): return []
-    d = H.dureza(1 - chance); m = marca_cena(d, 1, venceu, k, grau_de(reg)); u = (p.get('marca') or {}).get('uso_cena')
+    d = dureza or H.dureza(1 - chance); m = marca_cena(d, 1, venceu, k, grau_de(reg)); u = (p.get('marca') or {}).get('uso_cena')
     u = dict(u) if isinstance(u, dict) and u.get('dia') == dia else dict(dia=dia, dadas={}); ja_deu = (u.get('dadas') or {}).get(k, 0); novo = max(0, m - ja_deu)
     ef = [['pessoa', pid, f'hab.{k}', 'soma', novo], ['pessoa', pid, 'marca.uso_cena', 'poe', dict(dia=dia, dadas=dict(u.get('dadas') or {}, **{k: m}))]] if novo else []
-    return ef + (feito(E, pid, k, novo, d, venceu, como, ja=ja) if novo else [])
+    return ef + (feito(E, pid, k, novo, d, venceu, como, diante=diante, ja=ja) if novo else [])
 
 
 def _usa(f, k, v=1):

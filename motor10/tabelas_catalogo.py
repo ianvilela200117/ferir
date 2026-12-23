@@ -18,7 +18,7 @@ F, V = False, True
 NUMEROS = {
     # ---- AS QUATORZE QUE O MOTOR NÃO LIA (habilidades.md, parte 2) ----
     'faro_trilha': dict(noite=(0, 1, 1, 2, 2, 3)),                      # o rastro (`mais`, que já estava escrito) e, do Aprendiz, o tanto que o escuro tira a menos dele (caca.RASTRO_ESCURO)
-    'passo_manso': dict(feio=(0, 1, 1, 2, 2, 3), antes=(F, F, F, F, V, V)),      # a folga antes de falhar feio; do Mestre, o encontro em que ninguém viu primeiro também é dele
+    'passo_manso': dict(feio=(0, 1, 1, 2, 2, 3), antes=(F, F, F, F, V, V)),      # a falha por até isso não o entrega (não conseguiu, mas ninguém o viu); do Mestre, o encontro em que ninguém esperava ninguém é dele
     'traco_fiel': dict(dur=(5, 3, 3, 1, 1, 0)),                         # a durabilidade que a gravação que falha tira da peça (encanto: 5 em todos)
     'medida_certa': dict(erra=(1, 2, 2, 3, 4, 4), pocoes=(0, 0, 1, 1, 1, 2)),    # a leva que falha por até isso sai da categoria certa; a dose a mais de quem passa por 6 (do GM, uma sempre)
     'marcha_longa': dict(cansaco=(1, 1, 1, 2, 2, 2), quantos=(0, 1, 2, 3, 5, 99)),      # o cansaço que ela tira por dia de estrada, e em quantos dos que vão com ele também
@@ -78,17 +78,20 @@ RISCO_CD = (28, 6)          # o Risco do Talho: 28 + 6 por categoria
 RISCO_TENTATIVAS = 3
 RISCO_DE = 2                # da peça Rara (2) para cima
 MES = 28                    # o mês do mundo (a conta do talho)
+CORTA = ('espada', 'machado', 'montante', 'alabarda', 'adaga')      # o que abre o mato: a peça de corte (e a faca) que quem tem a Picada leva
+COMPRIDO = dict(estrada=4, ermo=2)      # a dureza do caminho (a marca da Picada e da Marcha Longa, que não têm dado): o perigo dele (1 a 3), +1 no escuro, +1 se tem tantos blocos
+PERIGO_MASMORRA = 2         # o caminho da masmorra (ela não tem perigo escrito)
 BENZE_BLOCOS = 1            # o Benzimento gasta um bloco leve
 PRACA_FALHA = -1            # a Voz da Praça que falha com um falha na frente de todos: −1 na memória dos que ouviram o "não"
 BEM = 6                     # quem passa por 6 ou mais (o "bem" da fala; a dose a mais da Medida Certa)
 
 # ---------- AS FRASES (o que cada uma faz, com os números de agora) ----------
 FAZ = {
-    'faro_trilha': dict(faz='soma no rastro da caça (+1 a +4); do Aprendiz, o escuro atrapalha menos'),
-    'passo_manso': dict(faz='soma no andar escondido e no escutar, e segura a falha feia; do Mestre, o encontro em que ninguém viu primeiro também é dele: eles perdem o primeiro turno'),
+    'faro_trilha': dict(faz='soma no rastro da caça e no do sangue (+1 a +4); do Aprendiz, o escuro tira menos'),
+    'passo_manso': dict(faz='soma no andar escondido e no escutar; do Aprendiz, quem falha por pouco (1 a 3) não consegue, mas também não se entrega; do Mestre, o encontro em que ninguém esperava ninguém é dele: eles perdem o primeiro turno'),
     'traco_fiel': dict(faz='a gravação que erra por pouco (1 a 4) sai inteira, e a que se perde estraga menos a peça'),
     'medida_certa': dict(faz='a leva que falha por pouco (1 a 4) sai da categoria certa; do Adepto, a leva de poção que passa por 6 rende uma dose a mais (no Grão-Mestre, uma sempre e duas por 6); só até a poção Rara, nunca no elixir'),
-    'marcha_longa': dict(custo='—', faz='o dia de estrada pesa menos (−1; do Perito, −2) em você e, do Aprendiz em diante, em quem anda com você'),
+    'marcha_longa': dict(custo='—', faz='o dia de caminho a pé (a estrada, a ida e a volta do ermo) cansa 1 a menos (do Perito, 2) a você e, do Aprendiz em diante, a quem anda com você'),
     'picada': dict(custo='arma de corte na mão, e o cansaço de abrir o mato', faz='corta caminho: a estrada comprida leva 1 bloco a menos, e o ermo a 2 blocos fica a 1 na volta (do Adepto, na ida também); do Perito, a picada fica aberta por dias'),
     'ler_peca': dict(faz='lê o que o inimigo veste e empunha, à vista: a categoria, quanto resta, os efeitos, os cheios e o sinete, a maldição e o encanto, o poder de lenda; e mirar a fresta dele custa menos'),
     'avaliador': dict(faz='antes do dado, a mesa mostra o que ele lê do outro (os três jeitos, o que ofende, o preço mais baixo, o querer da semana, a memória, o sim sem dado); do Aprendiz, soma no regateio'),
@@ -135,7 +138,7 @@ DIZ = dict(
     passiva=('vale todo dia, sem acender', 'abre'), folga=('a obra que fecha descansa', 'n'), cheios=('efeitos cheios', 'n'), so_teto=('só no teto da obra', 'fecha'), alivio=('cansaço a menos por bloco', 'n'), bloco=('durabilidade por bloco', 'n'),
     blocos=('blocos a menos', 'n'), teste=('no teste', '+'), mira=('mirar a fresta de quem ele lê pede', 'n'), noite=('o escuro tira menos', 'n'), erra=('a que falha por até isto se salva', 'n'), dur=('a que se perde gasta a peça em', 'n'),
     pocoes=('doses a mais', 'n'), chance=('a chance', '%'), estalo=('o estalo', '%+'), mes=('vezes por mês, cada talho', 'n'), todo=('vale em todo recuo da luta', 'abre'), livre=('o golpe em quem recua', '+'), sai=('sai da luta a quantas casas', 'n'),
-    mata=('corta a estrada de tantos blocos', 'n'), ida=('o ermo encurta na ida também', 'abre'), feio=('folga antes de falhar feio', 'n'), antes=('quando ninguém viu primeiro, a vez é dele', 'abre'), cansaco=('cansaço a menos por dia', 'n'),
+    mata=('corta a estrada de tantos blocos', 'n'), ida=('o ermo encurta na ida também', 'abre'), feio=('a falha por até isto não o entrega', 'n'), antes=('quando ninguém viu primeiro, a vez é dele', 'abre'), cansaco=('cansaço a menos por dia', 'n'),
     quantos=('e em quantos dos que vão com ele', 'n'), devolve=('a Mana que volta do feitiço perdido', '%'), cedo=('feitiços longos que saem mais cedo, por luta', 'n'), menos=('Mana a menos', 'n'), vezes=('feitiços por luta', 'n'), fica=('pontos que ficam quando quebra', 'n'),
     # as Artes
     queima=('o fogo', 'par'), sangra=('o sangue', 'par'), recua=('casas que recua', 'n'), golpes=('golpes', 'n'), alvos=('alvos', 'n'), pernas=('carga de pernas', 'n'), cabeca=('carga de cabeça', 'n'), puxa=('casas que puxa', 'n'),

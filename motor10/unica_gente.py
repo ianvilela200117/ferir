@@ -612,7 +612,8 @@ def _falha(E, pid, ef, texto, com=()):
         estado.aplica(E, 'habilidade', [_poe(pid, 'casaco', dict(ef=ef, texto=texto, onde=lid, dia=_dia(E)))], onde=lid, quem=[pid], texto=f"a mão fecha no pano de {_nm(E, pid)}")
         n = _num(E, _p(E, pid), 'casaco_vazio')
         return f"FALHOU, e a mão já fecha no pano dele: O CASACO VAZIO? `manha.py casaco larga=prata` ({n['prata']} de prata) ou `larga=PEÇA` (uma que ele veste; podem reconhecê-la): a falha fica sem dono. `manha.py casaco nao`: é visto."
-    estado.aplica(E, 'habilidade', ef, onde=lid, quem=list(dict.fromkeys([pid, *com])), texto=texto); return texto[:1].upper() + texto[1:] + '.'
+    if ef: estado.aplica(E, 'habilidade', ef, onde=lid, quem=list(dict.fromkeys([pid, *com])), texto=texto)      # (a equipe, catálogo) sem efeito nenhum, a falha é só a frase (antes o comando morria, e o dado que falhou não ficava escrito)
+    return texto[:1].upper() + texto[1:] + '.'
 
 
 def _masmorra_viu(E, pid):
@@ -665,6 +666,9 @@ def escondido(E, pid, diante=None, **x):
     if r['passou']:
         if r.get('efeitos'): estado.aplica(E, 'habilidade', r['efeitos'], quem=[pid], texto=f"{p['nome']} anda sem ser visto")
         return teste.diz(E, r) + f"\n{p['nome']} passa sem que o vejam."
+    if __import__('catalogo').por_pouco(E, r):              # (a equipe, catálogo) o Passo Manso: a falha por pouco não o entrega
+        if r.get('efeitos'): estado.aplica(E, 'habilidade', r['efeitos'], quem=[pid], texto=f"{p['nome']} pisa em falso")
+        return teste.diz(E, r) + f"\n{p['nome']} pisa em falso e congela: olham para o lado dele, e não o veem. Não passou, e ninguém sabe que ele esteve ali."
     f = _u(p, 'feira'); ef = list(r.get('efeitos') or [])
     if _vale(E, f) and b: ef += _lembra(E, diante, f['quem'], f"gritava no caixote enquanto {p['nome']} bulia onde não devia", f['opiniao'])      # Olha a Freguesia: pegaram um dos seus, e sabem quem gritava
     return teste.diz(E, r) + '\n' + _falha(E, pid, ef, f"{b['nome'] if b else 'alguém'} vê {p['nome']} onde não devia", com=[diante] if diante else [])

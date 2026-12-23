@@ -1321,6 +1321,11 @@ def _hab_tipo_erro(tipo, ef):
     return None if tipo in ok else f'{o_que} só entra em evento ' + ', '.join(ok)
 
 
+def _feito_da_marca(tipo, ef, efeitos):
+    """(a equipe, catálogo) o feito das habilidades de ofício (a caça, a estrada, a bancada) entra no evento 'habilidade' em que a marca daquela cena entra; o feito sozinho, fora de uma cena, continua recusado"""
+    return tipo == 'habilidade' and ef[3] == 'feito' and any(isinstance(x, (list, tuple)) and len(x) == 5 and x[:4] == ['pessoa', ef[1], ef[2], 'soma'] and _int(x[4]) and x[4] > 0 for x in efeitos)
+
+
 def _th():
     import tabelas_habilidades as H
     return H
@@ -2248,7 +2253,7 @@ def aplica(E, tipo, efeitos, onde=None, quem=(), texto=''):
                 and not (tipo == 'luta' and _anos_do_grau5(E, ef)):      # (o conserto da fase 3) o ano de vida que desfaz a jura: a idade +1, no evento "jura" com o desfaz; (fase 5b) os anos do grau 5
             sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, "este campo só se grava em evento " + " ou ".join(TALENTO_EVENTOS if ef[2] == "inclinacao2" else POVO_EVENTOS))}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in ('habilidade', 'talho') or ef[2].partition('.')[0] in ('hab', 'copia')):
-            e = _hab_tipo_erro(tipo, ef)
+            e = None if _feito_da_marca(tipo, ef, efeitos) else _hab_tipo_erro(tipo, ef)      # (a equipe, catálogo) o feito de ofício entra com a marca da cena dele
             if e: sys.exit(f'evento "{tipo}" recusado, nada mudou. {_erro(ef, e)}')
         if isinstance(ef, (list, tuple)) and len(ef) == 5 and ef[0] == 'pessoa' and isinstance(ef[2], str) and (ef[2] in PESSOA_DONS or ef[2].startswith('atributos.')):
             e = _dons_tipo_erro(tipo, ef)                   # (a parte 2, fase 3) o verbo dos dons e do nível no tipo de evento certo

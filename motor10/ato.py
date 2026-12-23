@@ -78,6 +78,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         for c in junto: ef += corpo.bloco(E, c, esforco, dorme) + _bloco_dos_modulos(E, c, esforco, dorme)
         if ve: ef += corpo.bloco(E, ve, 'nada') + _bloco_dos_modulos(E, ve, 'nada', None)
         ef += (mais(i) if mais else [])
+        if uso == 'estrada' and not dorme: import catalogo; ef += catalogo.marcha(E, [pid] + junto, ef)      # (a equipe, catálogo) a Marcha Longa: o dia de caminho cansa menos
         if f_uso:                                           # (a etapa dos atributos) quem faz, treina: no evento do bloco
             import atributos
             for q in [pid] + (junto if f_uso in ('estrada', 'coleta', 'caça') else []): ef += atributos.bloco(E, q, f_uso, ef, of_uso)
@@ -117,6 +118,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
                         porque = ' · '.join(y for y in (porque, f"{x['nome']}, que esperava, cai no sono onde está (Vontade {t} contra {T.cd(M.SONO_CAI[1])}) e dorme {estado.tantos(k, 'bloco')} no chão") if y); break
             if pq: porque = ' · '.join(y for y in (porque, pq) if y)
         if porque and para: break
+    if feitos and uso == 'estrada' and not dorme: catalogo.marchou(E, pid)      # (a equipe, catálogo) a marca dela
     if feitos and pid == estado.eu(E):                      # (a parte 2, fase 4) no fim de cada ato do personagem, o mundo o reconhece (as classes; o pedido de confiança)
         import classe
         if classe.vale(E): classe.fim_do_ato(E, pid)
@@ -569,12 +571,12 @@ def ultima_linha(E, pid, prata=None):
     """A ÚLTIMA LINHA de todo comando que mexe no mundo: a hora, e como ficou quem agiu. COM UMA LUTA ABERTA diz só a hora e que vale o quadro da luta (o PV do save é o de
     antes dela: o da luta só volta ao estado quando ela acaba). De quem MORREU, só a hora e a morte. Se quem agiu não é o personagem, uma segunda linha diz como ficou o
     personagem, que esperava: o tempo passa para ele também."""
-    p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}')
-    if estado.luta_aberta(E): return f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
+    p = E['gente'][pid]; eu = estado.eu(E); mil = prata or (lambda n: f'{n}'); antes = ''.join(x + '\n' for x in __import__('catalogo').disse(E))      # (a equipe, catálogo) o que agiu sozinho neste comando (a Marcha Longa, o grau que subiu)
+    if estado.luta_aberta(E): return antes + f"{estado.quando(E)} · LUTA ABERTA: o PV, o fôlego e as feridas que valem agora são os do quadro da luta"
     diz = lambda x: f"PV {x['pv']}/{estado.pv_max(x)} · {corpo.diz(x)} · {mil(x['moedas'])} de prata"
     L = [f"{estado.quando(E)} · " + (f"{p['nome']} {estado.morte_diz(E, p)}" if p['estado'] != 'vivo' else diz(p))]
     if eu and eu != pid and E['gente'][eu]['estado'] == 'vivo': L.append(f"{E['gente'][eu]['nome']}, que esperava: {diz(E['gente'][eu])}")
-    return '\n'.join(L)
+    return antes + '\n'.join(L)
 
 
 if __name__ == '__main__':

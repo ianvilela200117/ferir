@@ -497,7 +497,7 @@ def le_encontro(E, pid):
         L.append("NO ESCURO, O GRUPO OUVE GENTE À FRENTE: há quem more aqui, e não se sabe quantos. Eles não sabem do grupo.")
     else:
         L.append(_quem_aparece(enc, quem)
-                 + (' Eles não viram o grupo.' if enc['viu'] == 'grupo' else ' ELES PEGAM O GRUPO DESPREVENIDO: o grupo perde o primeiro turno.' if enc.get('surpresa') == 'A' else ' Ninguém foi pego desprevenido.')
+                 + (' Eles não viram o grupo.' if enc['viu'] == 'grupo' else ' ELES PEGAM O GRUPO DESPREVENIDO: o grupo perde o primeiro turno.' if enc.get('surpresa') == 'A' else ' ELES NÃO OUVIRAM O GRUPO CHEGAR: perdem o primeiro turno.' if enc.get('surpresa') == 'B' else ' Ninguém foi pego desprevenido.')
                  + ('' if _luz_de(E, pid, d) else f' Está ESCURO: a luta terá {_escuro_diz()}.'))
         for e, q in n.items(): L.append(bichos.ameaca(e, n=q, arma=arma, armadura=armadura))
         if enc.get('chefe'): L.append(f"{_cap(_chefe_nome(enc['chefe']))} é quem manda aqui (o Mestre lê o que se sabe dele).")
@@ -528,6 +528,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
     luz = _luz_de(E, pid, d) and not _sala(E, sid).get('acesa')
     viu, surp, ouviu = 'eles', None, False
     ini = K.INICIO['porta'] if porta_fechada else K.INICIO['notou']
+    r = None                                                # (a equipe, catálogo) o dado do andar escondido, se houve
     if escondido and not porta_fechada:
         q, mais = mh.mais_barulhento(E, g, luz=luz)
         contra = K.ESCONDIDO + per + K.ATENTO.get(at, 0)    # (o peso, Dia 310) sem o +3 das dificuldades fixas: o vigia já leva a parte dele no passivo
@@ -542,6 +543,7 @@ def _ve_quem(E, pid, sid, L, escondido=False, porta_fechada=False):
             ini = K.INICIO['aberta'] if _sala(E, sid).get('largura') is None else K.INICIO['viu']
     if viu == 'eles' and (at >= 1 or any(e in K.EMBOSCA for e in n)): surp = _atencao(E, pid, d, sid, L)
     viu, surp = __import__('unica_gente').derrubou(E, pid, sid, viu, surp)      # (a etapa 310, a parte 10) a porta que caiu em cima deles
+    surp = __import__('catalogo').calado_ali(E, _frente(E, pid, d), viu, surp, at, r, L)      # (a equipe, catálogo) o Passo Manso: a falha por pouco não entrega o grupo; do Mestre, a sala que não esperava ninguém
     return dict(sala=sid, onde=sid, n=n, chefe=ch['qual'] if ch else None, dragao=dr['nome'] if dr else None, viu=viu, surpresa=surp, inicio=ini, ouviu=ouviu)
 
 
@@ -704,8 +706,9 @@ def descer(E, pid, mid=None, com=(), ordem=None, luz=None, quem_luz=None, porta_
              dia=E['relogio']['dia'], treino=[], barulho=False, anterior=None)
     txt = f"{p['nome']} desce {_a(E, mid)}" + (f", com {_e(_pn(E, c) for c in com)}" if com else '') + (f"; a luz: {_luz_diz(E, lz)}" if lz.get('tipo') else '; sem luz')
     ef0 = [['pessoa', pid, 'marca.masmorra', 'poe', d]] + [['pessoa', c, 'marca.masmorra', 'poe', dict(de=pid)] for c in com] + efp; mesa = _primeira_descida(E, g, mid, ef0)
+    pcL = []; pc = __import__('catalogo').abre_picada(E, pid, mid, _longe(E, mid), com, d, ef0, pcL)      # (a equipe, catálogo) a Picada
     estado.aplica(E, EVENTO, ef0, onde=ent, quem=g, texto=_txt(txt))
-    ida = _longe(E, mid); antes = corpo.faixas(E['gente'][pid])
+    ida = pc; antes = corpo.faixas(E['gente'][pid]); mesa = pcL + mesa
     ato.passa(E, pid, ida, EVENTO, esforco=K.ESFORCO_IDA, para=False, texto=_txt(f"{p['nome']} vai {_a(E, mid, 'a')}"), com=com, uso='estrada')
     L = [_txt(f"{txt}. A ida: {caca._bl(ida)}.")] + ([_cap(E['lugares'][ent]['sobre']) + '.'] if E['lugares'][ent].get('sobre') else []) + mesa
     if cansados: L.append('ATENÇÃO, quem vai junto não vai inteiro: ' + '; '.join(cansados) + '.')
@@ -918,6 +921,7 @@ def escutar(E, pid, sala, quem=None):
     if not r['passou'] or not tot: ouve = 'silêncio'
     elif mortos: ouve = 'algo se mexe do outro lado, devagar, sem fôlego'
     else: ouve = f"vozes ou bichos do outro lado, de {K.ESCUTA[1] if tot <= K.ESCUTA[0] else K.ESCUTA[2]}"
+    if tot and __import__('catalogo').por_pouco(E, r): ouve = 'alguma coisa, e não dá para dizer o quê'      # (a equipe, catálogo) o Passo Manso: a falha por pouco não vira silêncio
     d['lances'] = d.get('lances', 0) + K.CUSTO['escutar']; _treina(d, [q])
     _marca(E, pid, d, f"{_pn(E, q)} escuta {_a_nome(_porta_diz(E, sid, sala, pid))}", mais=list(r.get('efeitos') or []))
     L = [teste.diz(E, r), f"{_pn(E, q)} escuta ({_lances(K.CUSTO['escutar'])}): {ouve}."]
@@ -1121,6 +1125,7 @@ def atacar(E, pid, inicio=None, passagem=False, quebra=False):
         ini = enc.get('inicio') or 'perto'; surp = enc.get('surpresa')
         if inicio and inicio != ini: sys.exit(f"eles viram o grupo: a luta começa {ini}")
         if passagem and surp == 'A': sys.exit('o grupo foi pego desprevenido: não escolhe onde a luta começa')
+        if passagem and surp == 'B': surp = None            # (a equipe, catálogo) quem recua à boca deixa que o ouçam
     onde = enc.get('onde', enc['sala'])
     if passagem:
         ant = d.get('anterior')
@@ -1208,6 +1213,9 @@ def punhado(E, pid, quem=None):
         L.append(_txt(txt or f"{_pn(E, q)} pega um punhado, e o dragão segue dormindo."))
         R = _fecha_blocos(E, pid, L)
         return R or dict(fase='encontro', texto='\n'.join(L + le_encontro(E, pid)))
+    if __import__('catalogo').por_pouco(E, r):              # (a equipe, catálogo) o Passo Manso: a falha por pouco não acorda o dragão
+        _marca(E, pid, d, f"{_pn(E, qq)} pisa em falso {_em(E, sid)}, e o dragão não acorda", mais=list(r.get('efeitos') or [])); L.append(_txt(f"{_pn(E, qq)} pisa em falso e congela: o dragão se mexe, e segue dormindo. Ninguém pegou nada."))
+        R = _fecha_blocos(E, pid, L); return R or dict(fase='encontro', texto='\n'.join(L + le_encontro(E, pid)))
     dr = _dragao(E, sid); ini = K.INICIO['acorda']
     d['encontro'] = dict(enc, viu='eles', surpresa=None, inicio=ini, ouviu=False, onde=sid)      # o dragão que acorda não é surpreendido, e age antes de qualquer fuga
     _marca(E, pid, d, f"o dragão acorda {_em(E, sid)}", mais=list(r.get('efeitos') or []) + list(D.acorda(E, sid) or []))
@@ -1578,6 +1586,7 @@ def sair(E, pid):
         R = _bloco(E, pid, L, inteiro=True)
         if R: return R
     d = descida(E['gente'][pid]); g = _grupo(E, pid, d); com = [c for c in g if c != pid]; n = _longe(E, d['masmorra']); antes = corpo.faixas(E['gente'][pid]); fez = []; fr = []
+    n = max(1, n - (d.get('picada') or 0))                  # (a equipe, catálogo) a Picada aberta na ida
     def fim(i):
         if i != n - 1: return []
         ef = [['pessoa', pid, 'marca.masmorra', 'poe', None]] + _solta(E, d)
@@ -1672,7 +1681,7 @@ def ver(E, pid):
         return [_txt(x) for x in L]
     for mid in masmorras(E, p['lugar']):
         m = E['lugares'][mid]; mp = ((p.get('marca') or {}).get('mapa') or {}).get(mid) or {}
-        x = f"**{m['nome']}**, a {caca._bl(_longe(E, mid))} [`{mid}`]" + (f": {m['sobre']}" if m.get('sobre') else '') + (f" (o grupo já viu {estado.tantos(len(mp.get('salas') or []), 'sala')} dela)" if mp.get('salas') else '')
+        x = f"**{m['nome']}**, a {caca._bl(_longe(E, mid))}{__import__('catalogo').picada_diz(E, pid, mid, _longe(E, mid))} [`{mid}`]" + (f": {m['sobre']}" if m.get('sobre') else '') + (f" (o grupo já viu {estado.tantos(len(mp.get('salas') or []), 'sala')} dela)" if mp.get('salas') else '')
         L.append(x.rstrip('.') + '.' + (f" Contam que foi limpa no Dia {m['limpa']['dia']}." if isinstance(m.get('limpa'), dict) else ''))
     if L: L.append("`masmorra.py descer [MASMORRA] [com=ID,ID] [ordem=ID,ID] [luz=tocha|feitiço|nada] [quem_luz=ID]` (a tocha arde um bloco; a loja a vende)")
     return [_txt(x) for x in L]

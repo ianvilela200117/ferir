@@ -113,6 +113,7 @@ def _a_mais(E, p, teste, mais=0, pedra=False):
     contava o pé de gato que a mesa não mostrava"""
     import arvore, atributos, tabelas_atributos as TA       # (a etapa dos atributos) o furto e o engano: a Astúcia soma por cima (os testes que ainda não existem: TA.MANHA_ASTUCIA)
     return ((grau(p) if TM.TESTES[teste][1] else 0) + arvore.mod(p, 'manha') + _povo(p, teste, pedra) + _unica(E, p, teste) + _gato(p, teste) + mais + (__import__('magia_cena').acha(E, p) if teste == 'achar' else 0)
+            + __import__('catalogo').passo(p, teste)      # (a equipe, catálogo) o Passo Manso
             + (atributos.por_cima(E, p, 'Astúcia') if teste in TA.MANHA_ASTUCIA else 0))
 
 
@@ -158,7 +159,7 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
     if not r['passou'] and p.get('classe'): r = __import__('unica_gente').falhou(E, pid, teste, r)      # (a etapa 310, a parte 10) o teste do ladino que falhou
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
-    return r
+    return __import__('catalogo').pisou(E, r)      # (a equipe, catálogo) o Passo Manso: o nome na conta, e a marca
 
 
 def gasta(r):
