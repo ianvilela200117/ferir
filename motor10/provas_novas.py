@@ -284,8 +284,9 @@ def nv3(n):
     q = an('flecha_brasa', 'queima', 3)[0]
     for fam, x in (('besta', .5), ('arco', 1)):
         L = [(b['pvmax'] - b['pv'], b['filetes']) for S, a, b, t in faz('flecha_brasa', v, fam=fam, casas=3, antes=lambda S, a, b: a['hab'].update(flecha_brasa=3)) if b['pv'] < b['pvmax'] and b['estado'] == 'pe' and b['filetes']]; D[f"a Flecha de Brasa: {'na besta, a metade do fogo' if x < 1 else 'no arco, o fogo inteiro'} ({len(L)} em {v})"] = len(L) > v // 5 and all(fl[0][0] == max(1, int(d * q * x)) for d, fl in L)
-    for fam, x in (('besta', .5), ('espada', 1)):
-        S, a, b = monta('veia_pedra', fam=fam, casas=4 if fam == 'besta' else 1); o = next(o for o in agora.opcoes(S, a) if o['k'] == 'veia_pedra')['faz']; D[f"a Veia da Pedra: a linha da luta diz o número que vale {'na besta' if x < 1 else 'na espada'}"] = f"fere {round(100 * (an('veia_pedra', 'dano', 3) - 1) * x)}% mais" in o
+    for k, fam in (('veia_pedra', 'besta'), ('veia_pedra', 'espada'), ('tiro_firme', 'besta'), ('tiro_firme', 'arco'), ('virote_joga', 'besta')):
+        S, a, b = monta(k, fam=fam, casas=1 if fam == 'espada' else 4); a['hab'][k] = 3; o = next(o for o in agora.opcoes(S, a) if o['k'] == k); m = k != 'virote_joga' and fam == 'besta'; D[f"{HB.nome(k)}: a linha da luta {'diz' if m else 'não diz'} que soma a metade ({fam})"] = (N.NA_BESTA in o['preco']) == m and any(N.NA_BESTA in l for l in agora.linhas(S)) == m
+    H.ARTES['trn'] = dict(H.ARTES['flecha_brasa'], de=('flecha_brasa', 'tiro_firme')); w = monta('tiro_firme', fam='besta', casas=4)[1]['arma']; D['a trança que leva uma das três também soma a metade na besta'] = novas.no_golpe('trn', 3, w).get('meia') is True and not novas.no_golpe('trn', 3, dict(w, recarga=0)).get('meia'); del H.ARTES['trn']
     return _fim('NV3 O QUE ELA DIZ, ELA FAZ', D)
 
 
