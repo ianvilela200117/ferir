@@ -1178,7 +1178,7 @@ def _mundo_forma(E, sec, rid, r):
         if r.get('estado') not in M.MISSAO_ESTADOS: return f'o estado da missão é um de: {", ".join(M.MISSAO_ESTADOS)}'
         if r.get('onde') not in Ls: return 'a missão está num quadro de um lugar que existe'
         if not (_int(r.get('paga')) and r['paga'] >= 0 and _int(r.get('prazo'))): return 'a missão tem paga (prata, inteira) e prazo (o dia)'
-        return None
+        return __import__('porta').torta(r) if r.get('briga') is not None or r.get('troca') is not None else None      # (a equipe, porta) o que a missão de perto traz a mais: a conta da briga e a paga sem prata
     if sec == 'caixa':
         op = r.get('opcoes')
         if not (isinstance(r.get('pede'), str) and r['pede'] and _int(r.get('prazo'))): return 'o pedido da caixa tem o que pede e o prazo (o dia)'

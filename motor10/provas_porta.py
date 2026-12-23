@@ -235,6 +235,9 @@ def pt3():
     reg = dict(de=de, onde=cap, tipo='caça', alvo=esp, n=1, paga=5, prazo=E['relogio']['dia'] + 9, frente=None, estado='aberta', quem=None, desde=E['relogio']['dia'], cat=0, ermo=er)
     estado.aplica(E, 'querer', [['mundo', 'seq', 'missao', 'soma', 1], ['mundo', 'missoes', 'm0999', 'poe', reg]], onde=cap, texto='a prova: uma missão da capital'); mesa = '\n'.join(missoes.mesa(E))
     R['a missão do mato encostado aqui aparece neste quadro, com o lugar onde foi posta'] = 'm0999' in mesa and 'posta' in mesa; R['e aqui se toma'] = recusa(missoes.toma, E, pid, 'm0999') is None and missoes.todas(E)['m0999']['quem'] == pid
+    # a missão torta não entra no save
+    tortas = [x for x in (['briga', [2, 0]], ['briga', 'x'], ['briga', [0.9]], ['troca', dict(k='casa')], ['troca', dict(k='materia', bem='pó de fada:0', n=2)], ['troca', dict(k='ouro', n=1)]) if not recusa(estado.aplica, E, 'mestre', [['mundo', 'missoes', 'm0999', x[0], 'poe', x[1]]], texto='a prova: uma missão torta')]
+    R['a conta da briga e a paga sem prata, tortas, são recusadas pelo estado' + (f': passaram {tortas}' if tortas else '')] = not tortas and not estado.valida(E)
     return _fim('PT3 O QUADRO DE PERTO', R, f'caçadas: {feitas} feitas, {mortes} mortes, de 6')
 
 
@@ -490,7 +493,7 @@ def pt13():
         R[f'{mod}: o que é do Mestre não vai à mesa'] = not any(o in ' '.join(mm + batida.ver(E, pid) + [X['pede'], X.get('motivo') or '']) for o in oculto) and (not oculto or any(o in ' '.join(batida.so_mestre(E, pid)) for o in oculto))
     todos = txt + TELA; fora = {}      # fora das crases: ali o código é o comando
     for t in todos:
-        limpo = re.sub(r'`[^`]*`', '`', t)
+        limpo = re.sub(r'— RODADA \d+ —', '', re.sub(r'`[^`]*`', '`', t))      # (o cabeçalho da rodada é da luta, de antes da porta)
         for rx, nome in TORTO:
             z = re.search(rx, limpo)
             if z: fora.setdefault(nome, limpo[max(0, z.start() - 40):z.end() + 30].replace('\n', ' / '))
