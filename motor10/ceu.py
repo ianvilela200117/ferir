@@ -145,16 +145,18 @@ def _s(n): return '−' + str(abs(n))
 
 def para_ele(E, pid, q, bloco, fora=None):
     """[as frases] do que este céu muda, na luta, para esta pessoa: só o que muda, com os números do tabelas.TEMPO e da COMBINAÇÃO. [] para quem não sente nada"""
-    import tabelas_magia as TM, tabelas_feiticos as TF, magia_mundo as MM
+    import tabelas_magia as TM, tabelas_feiticos as TF, tabelas_habilidades as H, magia_mundo as MM
     p = E['gente'][pid]; W = estado.pecas(E, pid); tp = T.TEMPO.get(q) or {}; L = []; fs = [f for f in p.get('feiticos') or [] if f not in T.TRUQUES and not MM.poder(E, p, MM.trad_de(p, f))]
     fam = lambda it: T.FAMILIAS.get((it or {}).get('familia')) or {}
     atira = any(fam(W[k]).get('distancia') for k in ('arma', 'arma2')); mira = [f for f in fs if (TM.FEITICOS.get(f) or {}).get('tipo') in ('dano', 'area', 'chuva')]
     el = {TM.FEITICOS[f].get('elem') for f in mira}; livres = [f for f in mira if K.NAO_PERDE_MIRA.get(TM.FEITICOS[f].get('elem')) != q and not TM.FEITICOS[f].get('limpa')]      # (o que tem a mira `limpa` não sente o tempo)
     olho = 1 if q in ('chuva', 'vento') and 'olho_vento' in (p.get('vicios') or []) else 0      # o olho que mede o vento (a conta é do luta.py): 1 a menos, só no tiro
-    if tp.get('tiro') and (atira or livres):
-        quem = (f"{_s(tp['tiro'] + olho)} no tiro" if atira else '') + (' e ' if atira and livres else '') + (('' if atira and not olho else f"{_s(tp['tiro'])} ") + 'no feitiço mirado' if livres else '')
+    voa = [] if atira else [H.ARTES[k]['nome'] for k in p.get('habilidades') or {} if k in H.ARTES and H.ARTES[k].get('voa') and H.ARTES[k]['contra'] != 'firmeza']      # a Arte que voa da lâmina, da lança e do martelo também se mira (habilidade._arte_lance)
+    if tp.get('tiro') and (atira or livres or voa):
+        cheio = (['no feitiço mirado'] if livres else []) + (['na Arte que voa (' + ', '.join(voa) + ')'] if voa else []); junto = atira and not olho      # os que levam o número inteiro; o do tiro é o mesmo, sem o olho que mede o vento
+        quem = ' e '.join(([f"{_s(tp['tiro'] + olho)} no tiro"] if atira else []) + [('' if i or junto else f"{_s(tp['tiro'])} ") + x for i, x in enumerate(cheio)])
         cedo = f" nas {K.FREIO[q]['ate']} primeiras rodadas" if (K.FREIO.get(q) or {}).get('ate') else ''
-        L.append(quem + cedo + (f", e a flecha não acha ninguém a mais de {tp['sem_tiro_longe']} casas" if tp.get('sem_tiro_longe') and atira else ''))
+        L.append(quem + cedo + (f", e nelas a flecha não acha ninguém a mais de {(K.FREIO.get(q) or {}).get('casas') or tp['sem_tiro_longe']} casas" if tp.get('sem_tiro_longe') and atira else ''))
     if q == 'chuva':
         for e in ('raio', 'gelo', 'fogo'):
             c = TF.COMBINA.get(('molhado', e))
@@ -184,7 +186,7 @@ def linha(E, pid=None):
     L = para_ele(E, pid, q, t % M.BLOCOS_DIA, fora=fora) if q else []
     if not L: return ''
     x = espera(E, pid) if _ruim(L) and not fora and not estado.luta_aberta(E) else None
-    return ('Na luta a céu aberto, agora' if t == ag else 'Na luta deste encontro') + (' (fora o escuro)' if t % M.BLOCOS_DIA in M.ESCUROS else '') + ': ' + '; '.join(L) + '.' + (f" Esperar {x[1]}: `ato.py esperar {x[0]}`." if x else '')
+    return ('Na luta a céu aberto, agora' if t == ag else 'Na luta deste encontro') + (' (além do escuro)' if t % M.BLOCOS_DIA in M.ESCUROS else '') + ': ' + '; '.join(L) + '.' + (f" Esperar {x[1]}: `ato.py esperar {x[0]}`." if x else '')
 
 
 def no_alto(E):
@@ -237,9 +239,10 @@ def na_luta(E, C, tempo):
 
 def registro(q, bloco, longe, tempo):
     """o que a luta guarda deste céu (S['ceu']), com o freio dele, e o estado posto em `tempo` se ele já vale na primeira rodada: `q` o céu, `trad` a tradição a favor de quem ele é,
-    `ate` a última rodada em que cobre (a neblina), `de` a rodada em que começa a pesar (a lama de perto)"""
+    `ate` a última rodada em que cobre (a neblina), `casas` até onde nela se atira, `de` a rodada em que começa a pesar (a lama de perto)"""
     c = dict(q=q, trad=tradicao(q, bloco)); fr = K.FREIO.get(q) or {}
     if fr.get('ate'): c['ate'] = fr['ate']
+    if fr.get('casas'): c['casas'] = fr['casas']
     if fr.get('de_perto') and not longe: c['de'] = fr['de_perto']
     if q != 'limpo' and not c.get('de'): tempo.append(q)
     return c
@@ -251,11 +254,17 @@ def abre(S, c):
     S['ceu'] = c; import magia; tr = c.get('trad'); diz = []      # o que o outro lado sabe não vai à mesa: a Mana a menos só se diz se é de alguém do lado do jogador
     for f in S['L']:
         if tr and any(magia.trad_de(f, k) == tr and T.FEITICOS[k]['mana'] > 1 for k in f.get('feiticos') or [] if k in T.FEITICOS): f['ceu_mana'] = tr
-    if c.get('ate'): diz.append(f"a {c['q']} cobre só as {c['ate']} primeiras rodadas")
+    if c.get('ate'): diz.append(f"a {c['q']} cobre só as {c['ate']} primeiras rodadas" + (f" (e nelas a flecha não acha ninguém a mais de {c['casas']} casas)" if c.get('casas') else ''))
     if c.get('de'): diz.append(f"o chão vira lama da {c['de']}ª rodada em diante")
     if any(f.get('ceu_mana') for f in S['L'] if f['lado'] == 'A'): diz.append(f"os feitiços {dict(verde='do verde', pacto='do pacto', arcano='do arcano', fé='da fé')[tr]} custam {K.MANA_MENOS} de Mana a menos")
     if diz: S['avisos'].append('o céu: ' + '; '.join(diz))
     if c.get('fez'): S['avisos'].append(c['fez'])
+
+
+def casas(S):
+    """(luta.alvos, luta._no_sopro) até quantas casas a flecha acha alguém na neblina do céu, que é mais rala do que a do feitiço. 0 (vale o número do tabelas.TEMPO) se um feitiço de névoa está
+    de pé, ou se foi o Mestre quem escreveu a neblina no cenário"""
+    c = S['ceu']; return 0 if any(v.get('poe') == c.get('q') for v in (S.get('campo') or {}).values()) else c.get('casas', 0)
 
 
 def fecha_rodada(S):

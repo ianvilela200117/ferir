@@ -161,13 +161,19 @@ def _rodadas(q, ini, antes=None, faz=None, rodadas=5):
 
 def ce5():
     R = {}; tem = lambda reg, q: [r for r in range(1, 6) if q in reg.get(r, [])]
-    r, S = _rodadas('neblina', 'longe'); R['a neblina: rodadas 1 e 2'] = tem(r, 'neblina') == [1, 2]; R['o quadro de abertura diz o prazo'] = any('cobre só as 2 primeiras' in x for x in S['avisos'])
+    r, S = _rodadas('neblina', 'longe'); R['a neblina: rodadas 1 e 2'] = tem(r, 'neblina') == [1, 2]; R['o quadro de abertura diz o prazo'] = any('cobre só as 2 primeiras rodadas (e nelas a flecha não acha ninguém a mais de 6 casas)' in x for x in S['avisos'])
     r, S = _rodadas('lama', 'longe'); R['a lama, de longe: a luta toda'] = tem(r, 'lama') == [1, 2, 3, 4, 5]
     r, S = _rodadas('lama', 'perto'); R['a lama, de perto: da 2ª em diante'] = tem(r, 'lama') == [2, 3, 4, 5]; R['e o quadro o diz'] = any('lama da 2ª' in x for x in S['avisos'])
     for q in ('chuva', 'vento', 'calor'): r, S = _rodadas(q, 'perto'); R[f'{q}: a luta toda'] = tem(r, q) == [1, 2, 3, 4, 5]
     sustenta = lambda S: S.setdefault('campo', {}).update({'a|névoa': dict(poe='neblina', pos=True, ate=99, de='a')})
     S = dict(ceu=dict(q='neblina', ate=2), tempo=['neblina'], r=2, campo={}, L=[], log=[], quieto=True); sustenta(S); ceu.fecha_rodada(S); R['a névoa do feitiço fica quando a do céu abre'] = 'neblina' in S['tempo'] and S['campo']['a|névoa']['pos'] is True
     S = dict(ceu=dict(q='neblina', ate=2), tempo=['neblina'], r=1, campo={}, L=[], log=[], quieto=True); ceu.rajada(S); R['a rajada leva a neblina do céu'] = S['tempo'] == [] and 'ate' not in S['ceu']
+    # (a conferência) a do céu é mais rala: a flecha acha alguém até 6 casas; a do feitiço e a que o Mestre escreveu à mão, até 3
+    def ate_onde(ceu_, campo=None):
+        S = luta.nova([dict(PB.da_build('caça', 0), nome='A', id='a')], [dict(PB.da_build('guarda', 0), nome='B', id='b')], 'longe', tempo=['neblina'], quieto=True); S['ceu'] = ceu_; S['campo'] = campo or {}; a, b = S['L'][:2]; w = dict(luta.arma_de(S, a)); fica = []
+        for d in range(2, 9): b['x'] = a['x'] + d * luta.frente(a); fica += [d] if luta.alvos(S, a, w) else []
+        return max(fica, default=0)
+    c = ceu.registro('neblina', 1, True, []); perto = T.TEMPO['neblina']['sem_tiro_longe']; R['na neblina do céu se atira até 6 casas; na do feitiço e na escrita à mão, até 3'] = (ate_onde(c), ate_onde(c, {'a|névoa': dict(poe='neblina', pos=True, ate=99, de='a')}), ate_onde(dict(q='neblina', trad='pacto'))) == (K.FREIO['neblina']['casas'], perto, perto) == (6, 3, 3)
     return _fim('CE5 O FREIO NA LUTA', R)
 
 
@@ -195,7 +201,7 @@ def ce6():
 
 def ce7():
     R = {}; n = lambda q, k='tiro': f"−{abs(T.TEMPO[q][k])}"
-    for molde, sente in (('caça', dict(chuva=n('chuva') + ' no tiro', vento=n('vento') + ' no tiro', neblina=f"{n('neblina')} no tiro nas {K.FREIO['neblina']['ate']} primeiras rodadas, e a flecha não acha ninguém a mais de {T.TEMPO['neblina']['sem_tiro_longe']} casas", lama='quem anda leva 1 casa')),
+    for molde, sente in (('caça', dict(chuva=n('chuva') + ' no tiro', vento=n('vento') + ' no tiro', neblina=f"{n('neblina')} no tiro nas {K.FREIO['neblina']['ate']} primeiras rodadas, e nelas a flecha não acha ninguém a mais de {K.FREIO['neblina']['casas']} casas", lama='quem anda leva 1 casa')),
                          ('torre', dict(chuva=n('chuva') + ' no feitiço mirado', vento=n('vento') + ' no feitiço mirado', neblina=n('neblina') + ' no feitiço mirado nas 2')), ('forja', {})):
         E, pid = mundo(molde, 'a' if molde != 'forja' else 'a'); forra = [k for k, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('uso') and it.get('tipo') == 'armadura']
         for q in K.ESTADOS:
@@ -210,6 +216,10 @@ def ce7():
         a, b = S['L'][0], S['L'][1]; v = T.TEMPO[q]['tiro'] + luta._dons_golpe(S, a, b, luta.arma_de(S, a), None, True); R[f'{q}, com o olho que mede o vento: {v} no tiro'] = v == T.TEMPO[q]['tiro'] + 1 and f"−{-v} no tiro" in x
     eu(E)['feiticos'] = ['seta']; eu(E)['tradicao'] = 'arcano'
     with ceu_de('chuva'): R['e o feitiço mirado dele leva o cheio'] = '−3 no tiro e −4 no feitiço mirado' in ceu.no_alto(E)
+    E, pid = mundo('guarda'); eu(E)['habilidades'] = {'lamina_vento': dict(grau=1)}      # (a conferência) a Arte que voa da lâmina se mira como um tiro: a linha a diz, com o número do dado
+    with ceu_de('chuva'): x = ceu.no_alto(E); S, _ = abre(E, pid)
+    R['a Arte que voa também lê o seu número'] = f"−{-magia.mira(S, S['L'][0], S['L'][1], False)} na Arte que voa (a Lâmina de Vento)" in x; eu(E)['habilidades'] = {}
+    with ceu_de('chuva'): R['e sem ela o guarda não lê nada'] = '\n' not in ceu.no_alto(E)
     E, pid = mundo('caça'); es, (sai, vai) = next((k, l['ponta']) for k, l in E['lugares'].items() if l.get('tipo') == 'estrada'); marca(E, pid, viagem=dict(fase='anda', estrada=es, feitos=2, longe=2, sai=sai, para=vai, com=[]))
     with ceu_de('chuva'): x = quieto(viagem.chega, E, pid)
     R['quem chega de viagem lê o céu de lá'] = 'chegou a' in x and '· céu: chuva' in x.split('\n')[0]
@@ -242,15 +252,15 @@ def ce7():
 
 def ce8(n):
     R = {}; out = []; folga = 100 / n ** .5
-    def um(fa, q, j):
-        luta.semente(9000 + j); ini = 'perto' if j % 2 else 'longe'; tempo = []; c = ceu.registro(q, 2, ini == 'longe', tempo); S = luta.nova([fa], [dict(PB.da_build('guarda', 0), nome='B', id='b')], ini, tempo=tempo, quieto=True)
+    def um(molde, k, q, j):
+        luta.semente(9000 + j); ini = 'perto' if j % 2 else 'longe'; tempo = []; c = ceu.registro(q, 2, ini == 'longe', tempo); lado = lambda m, s: [dict(PB.da_build(m, 0), nome=s + str(i or ''), id=s.lower() + str(i or '')) for i in range(k)]; S = luta.nova(lado(molde, 'A'), lado('guarda', 'B'), ini, tempo=tempo, quieto=True)
         ceu.abre(S, c); luta.corre(S); return 1 if S['fim'] == 'A' else 0 if S['fim'] == 'B' else .5
-    for molde in ('caça', 'torre'):
-        base = None
+    for molde, k in (('caça', 1), ('torre', 1), ('caça', 2), ('torre', 2)):      # (a conferência) e o par contra o par: dois que atiram dobram o que o céu lhes tira (a neblina de 3 casas tirava 21 do par de arqueiros, em 1.600 lutas)
+        base = None; nm = molde if k == 1 else f'o par ({molde})'
         for q in ('limpo', 'chuva', 'vento', 'neblina', 'lama'):
-            v = 100 * sum(um(dict(PB.da_build(molde, 0), nome='A', id='a'), q, j) for j in range(n)) / n
-            if base is None: base = v; out.append(f"{molde}: limpo {v:.0f}%"); continue
-            out.append(f'{q} {v - base:+.0f}'); R[f'{molde}, {q} {v - base:+.1f}'] = -15 - folga <= v - base <= 15 + folga
+            v = 100 * sum(um(molde, k, q, j) for j in range(n)) / n
+            if base is None: base = v; out.append(f"{nm}: limpo {v:.0f}%"); continue
+            out.append(f'{q} {v - base:+.0f}'); R[f'{nm}, {q} {v - base:+.1f}'] = -15 - folga <= v - base <= 15 + folga
     nome, deu, ok = _fim('CE8 O FREIO DE 15 PONTOS', R); return nome, deu + ' · ' + ' · '.join(out) + f' (folga da medida: {folga:.0f})', ok
 
 
@@ -298,6 +308,7 @@ def im2():
     for molde, bd, tr in (('torre', 'a', 'arcano'), ('druida', 'a', 'verde'), ('templo', 'b', 'fé'), ('bruxa', 'a', 'pacto')):
         E, pid = mundo(molde, bd); cs = improviso.coisas(E, E['gente'][pid]); R[f'{molde}: as quatro de {tr}'] = {c for c, v in cs.items() if not v[2]} == set(X.COISAS[tr])
     E, pid = mundo('guarda'); p = E['gente'][pid]; p.pop('feiticos', None); x = recusa(improviso.comando, E, pid, [], {}) or ''; R['quem não sabe nada lê o caminho'] = 'não tem magia' in x and '3 blocos leves' in x and improviso.voce(E) == []
+    F = copy.deepcopy(E); marca(F, pid, caca=dict(fase='anda', ermo=p['lugar'], casa=p['lugar'], com=[])); R['quem está fora, no ermo, não lê "aqui"'] = 'Aqui:' not in (recusa(improviso._pedido, F, pid, [], {}) or 'Aqui:')      # (a conferência)
     m = re.search(r'Aqui: .*?`magia_mundo\.py estudar (\S+) com=(\S+)`', x); R['e com quem, se há quem saiba ali'] = bool(m) == any(f in X.DO_TRUQUE for k, q in E['gente'].items() if k != pid and q.get('lugar') == p['lugar'] and q['estado'] == 'vivo' and not estado.fora(E, k) for f in q.get('feiticos') or [])
     if m:                                                   # e o caminho leva lá: estuda-se com quem a frase disse, até aprender, e já se improvisa
         F = copy.deepcopy(E); eu(F)['moedas'] = 60; import magia_mundo as MM

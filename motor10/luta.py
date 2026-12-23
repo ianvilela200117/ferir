@@ -420,7 +420,7 @@ def alvos(S, f, w, cerco=True):
         dd = dist(f, e)
         if w['distancia']:
             if dd < 2 or dd > w['alcance']: continue
-            if any(dd > T.TEMPO[k]['sem_tiro_longe'] for k in S['tempo'] if 'sem_tiro_longe' in T.TEMPO[k]): continue
+            if any(dd > T.TEMPO[k]['sem_tiro_longe'] for k in S['tempo'] if 'sem_tiro_longe' in T.TEMPO[k]) and not (S.get('ceu') and dd <= __import__('ceu').casas(S)): continue      # (a equipe, céu) a neblina do céu deixa ver mais longe do que a do feitiço
         else:
             if dd > max(1, w['alcance']): continue
         if S.get('unicas') and unica_luta.nao_bate(S, f, e): continue      # (a parte 10) a única o proíbe de golpear este
@@ -1416,6 +1416,7 @@ def _peso(S, f):
 def _no_sopro(S, f):
     """os inimigos de pé que o sopro deste bicho pega agora"""
     alc = min([f['sopro']['alcance']] + [T.TEMPO[k]['sem_tiro_longe'] for k in S['tempo'] if 'sem_tiro_longe' in T.TEMPO[k]])       # o tempo vale como num tiro
+    if S.get('ceu'): alc = max(alc, min(f['sopro']['alcance'], __import__('ceu').casas(S)))      # (a equipe, céu) o mesmo, na neblina do céu
     return [e for e in inimigos(S, f) if dist(f, e) <= alc]
 
 
