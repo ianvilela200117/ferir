@@ -97,7 +97,8 @@ No `mercado.py`, o bem se diz pelo nome, com espaço e sem crase: `comprar poç�
 | --- | --- |
 | o primeiro dia, nos 33 nascimentos (11 berços, 3 builds), no mundo gerado e no save do Dia 310 | pedido do fio 33, missão ao alcance 33, mato ou masmorra a até 2 blocos 33, loja com prata 33, casa e prato 33 |
 | a caça do quadro, com outro dado | a vitória e a morte ficam a menos de 11 e 8 pontos do que a linha diz, em todas as medidas |
-| caçadas inteiras, do quadro à paga, em 60 mundos, seguindo só o conselho da tela | 5 mortes, onde a soma das linhas esperava 2 a 3: a linha é de uma briga, e quem caça briga mais de uma vez |
+| 180 encontros de caça abertos pelo próprio `caca.py`, com três builds, seguindo só a ordem da tela e o sangue | a fera cai em 95 de 100 e ele morre em 3; a tela dizia 94 e 2 |
+| 36 caçadas inteiras, do quadro à paga | 33 feitas, em 1 a 2 dias e meio cada; 3 mortes, onde a soma das linhas esperava de 1 a 2 |
 | só atacar contra usar as habilidades (cinco pessoas, duas corças) | vitória de 52 a 72, morte de 34 a 17 |
 | a noite de guarda dita "92 e 4", em 2.000 lutas com outros dados | vitória de 91 a 94, morte de 4 a 6 |
 | o número do teste de quem bate | dá a ele de 61% a 78%; em 4.000 dados, a menos de 3 pontos do que a tela diz |
