@@ -3,9 +3,10 @@
 O céu não tem conta própria: ele só ESCOLHE qual dos tempos que o motor já conhece vale agora (tabelas.TEMPO: o tiro, o passo, o fôlego; tabelas_feiticos.COMBINA: o molhado com
 o raio, o gelo e o fogo). Aqui fica só o que é dele: de quantos em quantos dias cada tempo vem, a que horas cai, quanto dura, em que rodadas da luta ele pesa, e o céu de cada tradição.
 
-O FREIO saiu da medida (quem nasce, nível 5, contra o guarda de sempre; metade das lutas começa longe e metade perto; 800 lutas por casa): a luta inteira de neblina tirava 24 pontos de
-vitória do arqueiro, e a lama na primeira rodada dava 31 a 44 ao mago que começa colado. Com o freio, em pontos de vitória:
-  chuva −8 a −15 em quem atira ou mira feitiço · vento −4 a −7 · neblina −2 a −14 (só nas duas primeiras rodadas) · lama −2 a +6 (de perto, só da 2ª rodada em diante) · calor −5 a +5.
+O FREIO saiu da medida (quem nasce, nível 5, contra o guarda de sempre, e o par contra o par de guardas; metade das lutas começa longe e metade perto): a luta inteira de neblina tirava 24
+pontos de vitória do arqueiro, e a lama desde a primeira rodada dava 31 ao mago que começa perto. E a neblina do feitiço (a flecha só acha alguém até 3 casas), mesmo só por duas rodadas,
+tirava 21 do par de arqueiros: por isso a do céu é mais rala. Com o freio, em pontos de vitória (de 500 a 1.600 lutas por casa, com as mesmas sementes em cada céu):
+  chuva −5 a −13 em quem atira ou mira feitiço · vento −2 a −9 · neblina −2 a −10 (só nas duas primeiras rodadas) · lama −2 a +9 (de perto, só da 2ª rodada em diante) · calor −1 a +5.
 Quem luta de aço e de perto quase não sente: por isso o céu é decisão de quem atira, lança, caça ou viaja.
 """
 
