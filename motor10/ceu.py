@@ -221,7 +221,7 @@ def abre(S, c):
     if not c: return
     S['ceu'] = c; import magia; tr = c.get('trad'); diz = []      # o que o outro lado sabe não vai à mesa: a Mana a menos só se diz se é de alguém do lado do jogador
     for f in S['L']:
-        if tr and any(magia.trad_de(f, k) == tr for k in f.get('feiticos') or [] if k in T.FEITICOS): f['ceu_mana'] = tr
+        if tr and any(magia.trad_de(f, k) == tr and T.FEITICOS[k]['mana'] > 1 for k in f.get('feiticos') or [] if k in T.FEITICOS): f['ceu_mana'] = tr
     if c.get('ate'): diz.append(f"a {c['q']} cobre só as {c['ate']} primeiras rodadas")
     if c.get('de'): diz.append(f"o chão vira lama da {c['de']}ª rodada em diante")
     if any(f.get('ceu_mana') for f in S['L'] if f['lado'] == 'A'): diz.append(f"os feitiços {dict(verde='do verde', pacto='do pacto', arcano='do arcano', fé='da fé')[tr]} custam {K.MANA_MENOS} de Mana a menos")

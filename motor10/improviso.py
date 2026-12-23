@@ -321,11 +321,13 @@ def fugiu(E, pid): usou(E, pid, _somas(E, E['gente'][pid], 'fuga'))             
 
 
 def na_luta(E, ids, tempo, c, bloco, longe):
-    """(ceu.na_luta) o GRANDE que muda a próxima luta de quem está nela: um estado por vez, no lugar do céu, com o prazo que o do céu teria; e a luz tira o escuro. Some ao abrir"""
+    """(ceu.na_luta) o GRANDE que muda a próxima luta de quem está nela: um estado por vez, no lugar do céu, com o prazo que o do céu teria; e a luz tira o escuro. Some ao abrir;
+    a luz numa luta de dia e o céu limpo numa que já o tem não se gastam"""
     import ceu, tabelas_ceu
     k = next((x for x in ids if (de_pe(E, E['gente'][x]) or {}).get('para') in K.CAMPOS), None)
     if k is None: return c
     m = de_pe(E, E['gente'][k]); q = m['para']; nm = E['gente'][k]['nome']
+    if q == 'luz' and 'escuro' not in tempo or q == 'limpo' and c.get('q') in (None, '', 'limpo'): return c      # não há o que tirar desta: fica de pé para a que vier (no prazo dela)
     if q == 'luz':
         if 'escuro' in tempo: tempo.remove('escuro')
     else:
