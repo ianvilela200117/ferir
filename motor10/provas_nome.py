@@ -15,6 +15,7 @@ NO11 O BOATO: um por mês, só de feito aberto, nunca o nome do dom nem a alcunh
 NO12 O ORGULHO: a primeira de cada categoria dá o ponto na parte que saiu melhor no dado; cinco obras-primas; vinte na vida; vendida, o ponto vai com ela; dada, em uso ou no reforço, fica.
 NO13 A MESA: três linhas, só o que a notícia trouxe; a linha das peças alheias é uma só; o livro; nenhum travessão; e o texto da regra diz os números da tabela.
 NO14 SEM O MARCO, ninguém sente: nada roda, nada se soma, nada se diz; e a entrada só põe o marco.
+NO16 O QUE A CONFERÊNCIA CONSERTOU: a carta que já não vale, a entrega que fecha a conta, a peça que voltou antes da resposta, o que se sabe de longe, como se diz, o leilão, a runa que racha, o herdeiro.
 NO15 VINTE E SEIS SEMANAS: com e sem a regra, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 linhas novas por mês no bloco dele, com 6 peças à venda pelo menos 4 saem em meio ano, e o que as cartas somam ao ganho do ferreiro.
 Uso: python3 provas_nome.py [N] [so=NO3,NO4] [fala]      (N: as lutas de cada linha da NO10, e uma semente da NO15 a cada 150; sem ele, 200. fala: mostra os textos)
 """
@@ -398,9 +399,66 @@ def no15(n):
     nome, deu, ok = _fim('NO15 VINTE E SEIS SEMANAS', R); return nome, deu + ' · ' + ' · '.join(f"{q}: " + ', '.join(f'{x} {so(q, x)}' for x in ('compras', 'feitos', 'noticias', 'cartas', 'mortes')) for q in T_) + f' · as cartas somam {dia:.1f} de prata por dia', ok
 
 
+def no16():
+    """o que a conferência achou e consertou: cada linha destas caía antes"""
+    import unica_gente, unica_oficio, unica, provas_oficio as PO
+    R = {}; E, pid = mundo(); g = lambda k: E['gente'][k]; t = lambda i: E['itens']['itens'][i]; viva = lambda E_: [x for x, _ in caixa.abertos(E_)]
+    # o núcleo: a carta de quem já não o tem; a conta fecha com a entrega, e só com ela; a quem já chamam de ladrão, ninguém o deixa
+    k, _ = _feito_perto(E, pid); g(k)['moedas'] = 6000; nid = _nucleo_de(E, k); g(pid)['maestria']['forja'] = max(4, NL._capital(E)); g(pid)['fama'] = 30; NL.nucleo(E, k, nid); xid = next(x for x, y in caixa.abertos(E) if y['de'] == k); outro = next(q for q in rivais.rivais(E) if q != k)
+    E1 = copy.deepcopy(E); estado.aplica(E1, 'leilao', [['item', nid, 'dono', 'poe', outro]], texto='o leilão da prova'); NL._nucleos(E1); foi = recusa(caixa.responde, E1, xid, 'a'); R['o núcleo foi a leilão com a carta aberta: ela já não vale, e ele é de quem o comprou'] = xid not in viva(E1) and bool(foi) and E1['itens']['itens'][nid]['dono'] == outro
+    E1 = copy.deepcopy(E); estado.aplica(E1, 'rival', [['pessoa', k, 'estado', 'poe', 'morto']], texto='morreu'); NL._nucleos(E1); R['quem escreveu morreu: a carta também já não vale'] = xid not in viva(E1)
+    quieto(caixa.responde, E, xid, 'a'); o = g(pid)['marca']['u_obra']['L'][-1]; fim = lambda E_: bool(NL._oc(E_)['lamina_nucleo'][nid].get('fim')); mau = lambda E_: [a['nome'] for a in E_['gente'][pid].get('alcunhas') or [] if not a.get('boa')]
+    E1 = copy.deepcopy(E); E1['relogio']['dia'] += 2; poe(E1, 'arma', 3, dono=k, familia=o['familia'], dia=E1['relogio']['dia']); NL._nucleos(E1); R['uma Épica dele na mão de quem pediu, sem a entrega, não fecha a conta'] = not fim(E1)
+    def entrega(dia_da_peca, no_dia):
+        E_ = copy.deepcopy(E); E_['relogio']['dia'] = no_dia; j = poe(E_, 'arma', 3, dono=pid, familia=o['familia'], dia=dia_da_peca); E_['gente'][pid]['lugar'] = o['lugar']; quieto(unica_gente.entrega, E_, pid, j); estado.aplica(E_, 'mestre', [['item', nid, 'some']], texto='gastou o núcleo noutra'); E_['relogio']['dia'] += 1; NL._nucleos(E_); E_['relogio']['dia'] = o['ate'] + 1; NL._nucleos(E_); return fim(E_) and not mau(E_) and E_['gente'][pid]['fama'] >= 30
+    R['entregou a Épica que já tinha pronta: a conta fecha, e ninguém o chama de ladrão'] = entrega(1, E['relogio']['dia'] + 2); R['entregou no último dia: fecha também'] = entrega(o['ate'], o['ate'])
+    E1 = copy.deepcopy(E); estado.aplica(E1, 'mestre', [['item', nid, 'some']], texto='gastou'); E1['relogio']['dia'] = o['ate'] + 1; E1['gente'][pid]['marca'].pop('u_obra'); NL._nucleos(E1); n2 = _nucleo_de(E1, k); E1['relogio']['dia'] += 30; R['a quem já chamam de ladrão, ninguém deixa outro núcleo'] = bool(mau(E1)) and not NL.nucleo(E1, k, n2); R['o furto pesa uma vez só em quem o sofreu'] = not any('ouviu falar' in m['o_que'] and m.get('de') == pid for m in E1['gente'][k]['memoria'] if m['dia'] == o['ate'] + 1)
+    # a peça com o bando: a resposta que chega depois da peça; negar tem os dois lados; o ladrão; o que se sabe de longe
+    E, pid = mundo(); gu = next(q for q, x in E['gente'].items() if x.get('papel') in ('guarda', 'capitão') and x['estado'] == 'vivo'); lid = g(gu)['lugar']; est = regiao.estradas(E, lid)[0][0]; E['lugares'][est]['bando'] = 4; i = poe(E, 'arma', 1, onde=lid, familia='espada'); NL._some(E, t(i), lid, est)
+    with com(CRIME_CHANCE=1.0): NL._bandos(E)
+    xid = next(x for x, y in caixa.abertos(E) if 'saber se é sua' in y['pede']); viram = NL._rec(E, i)['viram']; pesa = lambda E_: sum(sum(lembra(E_, q, pid)) for q in viram); E1 = copy.deepcopy(E); ef, _ = NL._volta(E1, i, NL._rec(E1, i), lid); estado.aplica(E1, 'rival', ef, texto='a peça apareceu'); quieto(caixa.responde, E1, xid, 'a'); R['a peça voltou antes da resposta: o livro não a devolve ao bando, e a ronda não ganha nada'] = not NL._rec(E1, i).get('bando') and NL.patrulha(E1, gu) == 0
+    quieto(caixa.responde, E, xid, 'b'); a0 = pesa(E)
+    with com(NEGA_CRE=1.0): NL._nega(E)
+    R[f'negou, e o guarda acreditou: o lugar esquece o mal ({a0} → {pesa(E)})'] = a0 < 0 <= pesa(E)
+    E, pid = mundo(); k = aventureiro(E, 5, 40); velha = na_mao(E, k); lid = g(k)['lugar']; est = regiao.estradas(E, lid)[0][0]; E['lugares'][est]['bando'] = 3; L = [poe(E, 'arma', 2, dono=k, uso='arma', familia='espada'), poe(E, 'escudo', 0, dono=k), poe(E, 'armadura', 0, dono=k, material='malha', cobre=['tronco'])]
+    for i in L: NL.feito(E, [k], 'missao', lid, 'fez a da prova') if t(i).get('uso') else estado.aplica(E, 'rival', [NL._poe(i, dict(n=1))], texto='a prova')
+    E1 = copy.deepcopy(E)
+    with com(LADRAO_CHANCE=1.0): NL._ladrao(E1)
+    R['o ladrão levou a arma da mão: ele volta à que tinha guardada'] = not E1['itens']['itens'][L[0]].get('dono') and na_mao(E1, k) == velha; g(k)['maldicoes'] = [dict(k='mao', de='peça', fonte=L[0], grau=1, dia=1)]
+    with com(LADRAO_CHANCE=1.0): foi = recusa(NL._ladrao, E)
+    R['a que não larga a mão, o ladrão não leva (e a semana do mundo não para)'] = foi is None and t(L[0]).get('dono') == k and na_mao(E, k) == [L[0]]
+    E, pid = mundo(); aqui = g(pid)['lugar']; fora = [q for q in rivais.rivais(E) if g(q)['lugar'] != aqui]; a_ = fora[0]; b_ = next(q for q in fora if g(q)['lugar'] != g(a_)['lugar']); i = poe(E, 'arma', 2, dono=a_, familia='espada'); estado.aplica(E, 'rival', [NL._poe(i, dict(dia=1, onde=g(a_)['lugar'], como='comprada', quem=a_, contra=['lobo', 1], antes=0.1, depois=0.4))], texto='a compra da prova'); E['relogio']['dia'] += 20; sabia = [z[1] for z in NL._alheias(E, pid)]
+    estado.aplica(E, 'rival', [['item', i, 'dono', 'poe', b_]], texto='mudou de mão'); R['a peça mudou de mão longe dele: a mesa não diz com quem está antes da notícia'] = sabia == [a_] and not NL._alheias(E, pid) and g(b_)['nome'] not in NL.livro(E)
+    # como se diz: ela, ele, e o nome próprio que já traz o artigo
+    ela = next(q for q in rivais.rivais(E) if gente._dela(g(q)) and g(q).get('papel') in RG.PAPEL_ELA); g(ela)['lugar'] = aqui; i = poe(E, 'arma', 1, dono=ela, uso='arma', familia='espada'); estado.aplica(E, 'rival', [NL._poe(i, dict(dia=E['relogio']['dia'], onde=aqui, como='comprada', quem=ela, contra=['lobo', 1], antes=0.1, depois=0.4))], texto='a compra da prova'); d = RG.PAPEL_ELA[g(ela)['papel']]; real = rivais.chance_contra; s0 = E['relogio']['semente']; vt = ''
+    R[f"a mesa e o livro dizem \"{d}\" dela"] = f"{g(ela)['nome']} ({d}, nível" in str(NL._linhas(E, pid)) and f"({d}, " in NL.livro(E)
+    try:                                                     # (a chance presa no corte da ousadia: quase todas perdem)
+        for s_ in range(60):
+            E1, _ = mundo(); E1['relogio']['semente'] = s0 + s_; elas = [q for q in rivais.rivais(E1) if gente._dela(E1['gente'][q]) and NL._lutador(E1, q, NL._por_dono(E1))]; q = elas[s_ % len(elas)]; descansa(E1, q); x = poe(E1, 'arma', 1, dono=q, uso='arma', familia='espada')
+            rivais.chance_contra = lambda *a, **y: RG.RIVAL['ousadia'][rivais.faixa(E1['gente'][q])] + 1e-9
+            if NL.fera(E1, q) and NL._rec(E1, x).get('perdeu'): vt = NL._rec(E1, x)['perdeu']['txt']; break
+    finally: rivais.chance_contra = real
+    diz(vt); R['e que ela voltou ferida'] = vt.endswith('voltou ferida')
+    j = poe(E, 'arma', 1, dono=ela, familia='alabarda', nome='A Fome'); R['a peça de nome próprio com artigo não ganha outro'] = NL.diz_peca(E, t(j), pid) == 'A Fome (da sua mão)'
+    # o presente: a maldita que não larga a mão; o que fica guardado também entra no livro
+    k = aventureiro(E, 7, 14, 'espada') or aventureiro(E); g(k)['lugar'] = aqui; w = na_mao(E, k)[0]; g(k)['maldicoes'] = [dict(k='mao', de='peça', fonte=w, grau=1, dia=1)]; j = poe(E, 'arma', 3, dono=pid, familia='espada'); out = quieto(NL.da, E, pid, k, j); diz(out); R['a mão não larga a maldita: a mesa diz isso, e não que a dele serve melhor'] = 'não larga' in out and 'serve melhor' not in out and na_mao(E, k) == [w]; R['o presente guardado também entra no livro'] = NL._rec(E, j).get('quem') == k and 'recebeu de você' in str(NL._linhas(E, pid))
+    # o orgulho: o leilão o leva como a loja; a runa que racha na brasa baixa a peça antes da conta
+    E, pid = mundo(); descansa(E, pid); at0 = sum(g(pid)['atributos'].values()); r = quieto(PO.obra_de, E, oficio.molde('arma', 2, familia='espada'), [19, ], [19, ], [18, ], [18, ], quem=pid); i = r['item']; pts = NL._org(g(pid))['total']; a1 = sum(g(pid)['atributos'].values()); E1 = copy.deepcopy(E); descansa(E1, pid); [q.update(moedas=9000) for x, q in E1['gente'].items() if x != pid]; m0 = mercado.prata_do_mundo(E1); gasta = unica.gasta
+    try: unica.gasta = lambda *a, **q: []; out = quieto(unica_gente._leilao, E1, pid, 'quem_da_mais', dict(lances=4, ate_do_valor=0.9, blocos=1), peca=i, minimo=1)
+    finally: unica.gasta = gasta
+    diz(out); R['arrematada no leilão, o ponto vai com ela'] = pts == 1 and E1['itens']['itens'][i]['dono'] != pid and not NL._org(E1['gente'][pid])['pecas'] and 'O orgulho foi com ela' in out and mercado.prata_do_mundo(E1) == m0
+    E1, pid = mundo(); real = unica_oficio.nasce
+    try: unica_oficio.nasce = lambda E_, o_, c_, r_, it_, ef_: '; ' + unica_oficio._rebaixa(it_) if it_ else ''; descansa(E1, pid); r = quieto(PO.obra_de, E1, oficio.molde('arma', 2, familia='espada'), [19, ], [19, ], [18, ], [18, ], quem=pid)
+    finally: unica_oficio.nasce = real
+    R['a Rara que a runa rachou sai Incomum: não é a primeira Rara da vida'] = E1['itens']['itens'][r['item']]['cat'] == 1 and 'ORGULHO' not in r['texto'] and not NL._org(E1['gente'][pid]).get('total')
+    # o herdeiro que jogou: depois de morto, as peças dele continuam a contar
+    E, pid = mundo(); h = next(q for q in rivais.rivais(E)); estado.aplica(E, 'heranca', [['pessoa', pid, 'jogador', 'poe', None], ['pessoa', h, 'jogador', 'poe', True]], texto='o herdeiro da prova'); NL.virada(E); i = poe(E, 'arma', 1, onde=aqui, familia='espada'); estado.aplica(E, 'heranca', [['pessoa', h, 'jogador', 'poe', None], ['pessoa', pid, 'jogador', 'poe', True]], texto='outro personagem'); R['as peças do herdeiro contam depois dele'] = i in [x['id'] for x in NL.obras(E)]
+    return _fim('NO16 O QUE A CONFERÊNCIA CONSERTOU', R)
+
+
 def provas(n=200, so=()):
     out = []
-    for f in (no1, no2, no3, no4, no5, no6, no7, no8, no9, no10, no11, no12, no13, no14, no15):
+    for f in (no1, no2, no3, no4, no5, no6, no7, no8, no9, no10, no11, no12, no13, no14, no15, no16):
         nm = f.__name__.upper()
         if so and nm not in so: continue
         try: out.append(f(n) if f in (no5, no10, no15) else f())
