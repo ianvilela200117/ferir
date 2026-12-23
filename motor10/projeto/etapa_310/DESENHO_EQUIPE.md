@@ -30,7 +30,7 @@ Sete pessoas pesquisaram, jogaram e mediram. O que elas trouxeram está em `/tmp
 12. **Os livros.** Ninguém mexe em `REGRAS.md`, `GUIA_MUNDO.md`, `LEIA.md`, `MUDANCAS.md` nem `CLAUDE.md`. Cada frente escreve `projeto/etapa_310/regra_<frente>.md` com três partes: (a) o texto do capítulo do REGRAS, em
     português claro, com os números; (b) até 450 bytes para a cola do Mestre (GUIA): o que ele faz com isso na mesa; (c) duas linhas para o MUDANCAS. O Mestre junta.
 13. **A cópia.** Cada um trabalha SÓ na sua árvore (o caminho vem no pedido). NUNCA escrever em `/home/user/ferir`, nem em árvore de outro, nem rodar script do jogo contra um `mundo/` de verdade: a prova que precisa do save copia
-    `/tmp/claude-0/s/134252466001/scratchpad/tmp_junta/save_ensaio` para uma pasta própria e usa `MOTOR10_MUNDO=<cópia>`.
+    `/tmp/claude-0/s/134252466001/scratchpad/tmp_junta/save_equipe` para uma pasta própria e usa `MOTOR10_MUNDO=<cópia>`.
 14. **A máquina** tem 4 núcleos para mais de dez pessoas: banco com `nice -n 10`, um processo por vez, N de 60 a 150 enquanto afina, N=300 só no fim e só nos bancos tocados. Nada de `provas.py` inteiro nem de bateria toda: isso é do Mestre.
     Comando de mais de 9 minutos roda em partes ou no fundo, com a saída em arquivo.
 15. Sem identificador de modelo em arquivo nenhum. Sem travessão no texto do jogo. As falhas antigas aceitas continuam as mesmas: DN1, HB1, M10 do `provas.py`, AN5/AN7.
@@ -88,26 +88,54 @@ A prova: 600 duelos sem morte; o desafio de 2 em 2 a 4 em 4 semanas; de 2 a 5 de
 ## 6. VEIO: o veio da única (`veio.py`, `tabelas_veio.py`, `provas_veio.py`; ganchos em `unica.py`, `cria.py`, `classe.py`)
 A sua única não é igual à do outro (`pesquisa-satisfy.md`, proposta 5): FUNDO, LARGO ou LEVE, escolhido no nascimento. Entra como pergunta NOVA da criação, a sexta ("6. Em que veio nasce a sua única?"), curta, igual para todos, e a
 resposta que falta vale "como todo mundo" (o veio COMUM, a regra de hoje): quem não responde não perde nada. Troca-se uma vez, ao chegar a Firmada. As passivas não têm veio; onde um veio não muda nada, ele não se oferece (a tela diz).
-O teto da MESA da criação (BN13) sobe de 12.000 para 13.000 bytes, por decisão do Mestre, para caber esta e a da magia pequena (frente `encanto do mundo`, seção 10).
+O teto da MESA da criação (BN13) sobe de 12.000 para 13.000 bytes, por decisão do Mestre, para caber esta e a da magia pequena (frente MAGIA, seção 11).
 A prova: os três veios em TODAS as únicas de luta que têm número (N pequeno por única, N cheio nas que saírem da faixa), cada um na faixa da raridade; o texto da ordem, do preço e da ficha diz o número do veio.
 
-## 7. LUTA: a luta que se entende (`luta.py`, `agora.py`, `estado.lutador`, `nivel.py`, `unica_luta.py`; módulo `leitura.py`; `provas_leitura.py`)
+## 7. LEITURA: a luta que se entende (`leitura.py`, `tabelas_leitura.py`, `provas_leitura.py`; ganchos em `agora.py` e `luta.py`)
+O número que manda: hoje, em 56% das paradas da luta só existe UMA escolha que pese diferente, e só 9% têm três (`habilidades.md`, 0 e 3). O jogador disse: "só há o ataque básico". A meta: nenhuma parada com menos de três
+ordens, e pelo menos dois terços delas com três que pesem diferente.
+1. **O QUE ELES VÃO FAZER** (`pesquisa-outros-rpgs.md`, proposta 2; o protótipo em `equipe/tmp_pesquisa/`): uma linha a cada parada, antes das ordens. Nenhuma luta muda por causa dela (o mesmo dado, na mesma ordem).
+2. **SEMPRE PODE** (`habilidades.md`, 3.1): o que já existe e a tela não mostra. Com menos de 40% do PV, as saídas vêm primeiro: recuar, fugir, a poção, render-se (não contra bicho), o aliado que cobre.
+3. **A CONTA NA ORDEM** (3.2): "tira uns 30, leva uns 20", pela conta do próprio motor ensaiado numa cópia que esquece o que o inimigo ainda não mostrou; arredondada de 5 em 5; o que não é dano vai escrito ao lado. O tempo por parada
+   abaixo de 1 segundo.
+4. **A ABERTA** (3.4): a luta também para na hora boa, no máximo uma vez por rodada.
+5. **Fugir de verdade** (`espiao.md`, defeito 3 e proposta 6): a ordem `fugir`, com a chance dita antes (a conta de `caca.fuga_contra`: +4 colado, +3 por inimigo colado a mais, −6 largando a carga ou a arma: `fugir largando a carga`). Falhar custa um
+   golpe livre; fugir perde o campo e o despojo. O morto que guarda uma sala não passa de 4 casas da porta. Quem comanda um grupo foge com quem o segue.
+6. **A tela do celular:** no máximo dez linhas de ordem; as três que mais rendem primeiro; o resto numa linha só ("também: ..."). "Você já agiu nesta rodada: a ordem vale na próxima", quando for o caso. A Arte diz que aceita `sempre`.
+   Uma parada de luta inteira cabe em 2.500 bytes.
+As ordens novas das outras frentes (os gestos, o feitiço cheio, o improviso) aparecem sozinhas se estiverem em `agora.opcoes`: a leitura não pode depender de uma lista fixa de nomes.
+
+## 8. NOVAS: as técnicas novas, o gesto, a guarda e a hora certa (`habilidades.md`, partes 3.3, 5 e 7; o código em `equipe/habilidades_novas.py`)
+1. **As 19 habilidades** (parte 5), com os nove encaixes; as Artes pequenas de hoje sobem pela mesma conta, com as exceções que o relatório manda. A medida se refaz com 1.500 lutas por casa nas que saírem do erro, e vai ao `ARTE_MEDIDO`.
+2. **O GESTO DA ARMA, A GUARDA FECHADA e A HORA CERTA** (3.3), só em quem o jogador comanda.
+3. **O nascimento sem habilidade vazia** (parte 7): o lance do berço (`lance=` nas builds), as três ordens próprias na primeira parada, e a frase da ordem ao lado do nome na oferta da criação (a MESA da criação cabe em 13.000 bytes).
+4. Quem ensina: os mestres de ofício e de tradição com mão 5 ou mais têm a do seu ramo. No save que já existe, isso entra por `efeitos_entrada` (sem dado novo, pela semente).
+5. As provas HB14 a HB16, BN1 a BN4 e a nova HB19 (três escolhas). Mestre que mede: se a vitória da masmorra ou da caça subir mais de 3 pontos, a Hora Certa cai para +2 e ×1,25.
+
+## 9. CATÁLOGO: nenhuma habilidade muda (`habilidades.md`, partes 1.6, 1.7, 2, 4.3 e 6)
+1. **As 14 que o motor não lê passam a fazer o que dizem** (parte 2, a tabela inteira), com a prova HB17: cada chave do catálogo tem quem a leia, e a cena mínima com e sem ela dá número diferente.
+2. **O GRAU QUE SE VÊ** (4.3) e os 83 degraus mudos (HB18).
+3. **A árvore:** o nó que não serve com a arma de hoje diz isso antes da compra; `haste_tranco` serve; `alq_paciencia` vira a Medida Certa; o nó que dá habilidade que a pessoa já tem sobe um grau dela (e, se ela está no teto do nó, recusa com a razão).
+4. **As únicas que não se sentem** (parte 6): as oito da tabela, medidas de novo (`dados/medida_unicas.json`), e as que não crescem da Recebida à Plena; a Fala no Adro cai para 28 dias; a mesa conta o que falta ("pronta em Ponte da Cruz; em Várzea, daqui
+   a 12 dias").
+
+## 10. EVOLUI: a técnica que é só dele (`evolui.py`, `tabelas_evolui.py`, `provas_evolui.py`; `habilidades.md`, parte 4)
+1. **O PENDOR** (4.1): no Adepto, a técnica pergunta que jeito ela ganha, a ou b, para a vida toda (uma volta atrás, com mestre). Só nas que se mandam fazer. A pergunta abre sozinha no caderno do turno e a resposta se aplica com um comando.
+2. **A TRANÇA** (4.2): duas técnicas viram uma, e o jogador põe o nome. Só a forma "a" (sai todo turno e abre uma vaga). Os pares proibidos, o teto e a cópia como o relatório manda. A prova HB21.
+3. A gente do mundo com nome ganha pendor pela semente, sem pergunta (nenhuma luta de banco muda: só em quem tem a técnica no Adepto num mundo com o marco).
+
+## 11. MAGIA e 12. CÉU: esperam o relatório de magia; o Mestre escreve aqui quando ele chegar
+
+## 13. ACERTOS: os defeitos soltos (o que o espião e o caçador de código acharam e não é de outra frente)
 1. **A árvore entra na luta** (espião, 1): os 89 nós que hoje não fazem nada passam a fazer o que dizem, e a Mana do nó entra no máximo de verdade. Prova: comprar CADA nó por evento e ler a ficha.
-2. **O QUE ELES VÃO FAZER** (`pesquisa-outros-rpgs.md`, proposta 2; o protótipo em `equipe/tmp_pesquisa/`): uma linha a cada parada, antes das ordens. Nenhuma luta muda por causa dela.
-3. **Fugir de verdade** (espião, 3 e proposta 6): a ordem `fugir`, com a chance dita. O morto que guarda a sala não passa de 4 casas da porta.
-4. A ordem que some calada: a Arte escrita junto com um ataque (5), o `remate` por cima da única pendente, a Arte ou o `atar` pendentes quando vem depois um `fazer` de única. Guarda-se a segunda para a rodada seguinte ou recusa-se com a razão; nunca se perde calada.
-5. A tela diz que a Arte aceita `sempre` (6). As ordens aceitam `no`, `na`, `num`, `numa` e o nome com ou sem hífen.
-6. **Cresce pelo que faz** (12): quem venceu lançando feitiço pode pôr o ponto do nível na Afinidade (ou no atributo da tradição dele).
-7. `caca.py larga` diz o que a luta já fez e fecha a que acabou, como o `ato.py luta larga`.
+2. **A ordem que some calada**: a Arte escrita junto com um ataque (espião, 5); o `remate` por cima da única pendente; a Arte ou o `atar` pendentes quando vem depois um `fazer` de única. Guarda-se a segunda para a rodada seguinte ou recusa-se com
+   a razão; nunca se perde calada.
+3. As ordens aceitam `no`, `na`, `num`, `numa`, e o nome com ou sem hífen, com ou sem artigo.
+4. **Cresce pelo que faz** (espião, 12): quem venceu lançando feitiço pode pôr o ponto do nível na Afinidade (ou no atributo da tradição dele).
+5. `caca.py larga` diz o que a luta já fez e fecha a que acabou, como o `ato.py luta larga`.
+6. A ficha da Volta ao Fogo diz o que ela é (a peça sem a conta guardada). `mercado.ver` conta uma vez só a única que mexe no preço.
+7. O que o `codigo.md` trouxer.
 
-## 8. HABILIDADES e 9. MAGIA NA LUTA e 10. MAGIA DO MUNDO
-As três esperam os relatórios de magia e de habilidades; o Mestre escreve as decisões aqui quando chegarem. O que já está decidido:
-- **Habilidades:** as técnicas novas e os gestos; toda ordem que a tela oferece se sente já no Aprendiz (+8, na cena para a qual foi feita); Romper a Linha e o Eco do Golpe passam a valer na luta; o jeito da técnica (uma escolha no Adepto,
-  outra no Mestre); a técnica com o seu nome; o nó da árvore que dá habilidade já tida sobe um grau dela (espião, 15).
-- **Magia na luta:** os feitiços novos e as combinações; o mago nasce com 5 feitiços, dois que ferem; o mago não anda sozinho para cima do inimigo (2); o feitiço curto ou cheio.
-- **Magia do mundo:** os feitiços de cena; o improviso; o céu do dia e a magia que reage; a magia pequena em toda mão (a sétima pergunta da criação, para quem nasce sem magia); o pedido de ensino ganho no dado vale (13); "lança de fogo" com
-  espaço é aceito (20); a Mana na ficha de todos e quem ensina na mesa (21); a palavra guardada diz quanto dura e serve ao que promete (19).
-
-## 11. O que ficou de fora, e por quê
+## 14. O que ficou de fora, e por quê
 O anel com um feitiço (tipo novo de item; a pedra já dá o gosto) · mirar numa parte (os gestos cobrem) · os dois juntos e a junção (pedem um grupo que ele ainda não tem) · o desenho com o seu nome (a receita própria já é isso) · o sotaque
 do feitiço (o jeito da técnica o substitui) · o plano de luta (a leitura do inimigo e as ordens de agora já encurtam a escolha) · a peça viva com querer e voz (a peça que cresce entrou; o querer fica para depois).
