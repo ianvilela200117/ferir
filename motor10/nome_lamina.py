@@ -24,6 +24,7 @@ import estado
 
 MARCO = 'entrada/nome'
 _USO = {'arma': 'arma', 'escudo': 'escudo', 'armadura': 'veste', 'foco': 'foco', 'amuleto': 'pescoco'}      # o que se usa, e onde
+_PECA = tuple(_USO) + ('ferramenta',)       # o que conta como obra no orgulho (a poção e a gazua, não)
 _ONDE_USA = {'arma': 'na mão', 'escudo': 'no braço', 'armadura': 'no corpo', 'foco': 'na mão', 'amuleto': 'no pescoço'}
 _CATS = {'Comum': 'Comum', 'Incomum': 'Incomum', 'Raro': 'Rara', 'Épico': 'Épica', 'Único': 'Única', 'Lendário': 'Lendária', 'Mítico': 'Mítica', 'Primordial': 'Primordial'}
 
@@ -122,14 +123,29 @@ def diz_muda(r):
     return f" Contra {N.FERA_DIZ[f]}, a sós, vencia {fracao(a)}; agora, {fracao(b)}."
 
 
+def _duas_maos(E, pid):
+    """a arma na mão desta pessoa pede as duas mãos? (o escudo não entra na conta)"""
+    w = next((o for o in E['itens']['itens'].values() if o.get('dono') == pid and o.get('uso') == 'arma'), None); return w if w and T.FAMILIAS.get(w.get('familia'), {}).get('maos') == 2 else None
+
+
+def _no_lugar(E, pid, it):
+    """as peças que esta pessoa usa no lugar em que esta entraria (a armadura: as que cobrem a mesma parte)"""
+    u = _USO[it['tipo']]; return [o for o in E['itens']['itens'].values() if o.get('dono') == pid and o.get('uso') == u and o['id'] != it['id'] and (u != 'veste' or set(o.get('cobre') or []) & set(it.get('cobre') or []))]
+
+
+def _serve(E, pid, it, a, b):
+    """ganhou, encomendou ou herdou: usa se a peça o melhora, ou se dá na mesma e ela é de categoria maior que a do lugar (o corte dos 5 pontos é de quem compra)"""
+    return b > a or (b >= a - 0.01 and it['cat'] > max([o['cat'] for o in _no_lugar(E, pid, it)] + [-1]))
+
+
 def _veste(E, pid, it):
     """os efeitos de pôr a peça em uso (a que estava no lugar vai para a guarda), ou None: não cabe nele, está quebrada, ou a de agora é maldita e não larga"""
     import ato
-    if it['dur'][0] <= 0 or it.get('maldita'): return None
+    if it['dur'][0] <= 0 or it.get('maldita') or (it['tipo'] == 'escudo' and _duas_maos(E, pid)): return None
     if any(m.pode_vestir(E, pid, it['id']) for m in estado.modulos('pode_vestir') if it.get('dono') == pid): return None
-    u = _USO[it['tipo']]; saem = [o for o in E['itens']['itens'].values() if o.get('dono') == pid and o.get('uso') == u and o['id'] != it['id'] and (u != 'veste' or set(o.get('cobre') or []) & set(it.get('cobre') or []))]
+    saem = _no_lugar(E, pid, it)
     if any(ato.presa_diz(E, pid, o) for o in saem): return None
-    return [['item', o['id'], 'uso', 'poe', None] for o in saem] + [['item', it['id'], 'uso', 'poe', u]]
+    return [['item', o['id'], 'uso', 'poe', None] for o in saem] + [['item', it['id'], 'uso', 'poe', _USO[it['tipo']]]]
 
 
 # ---------- quem luta com arma ----------
@@ -181,10 +197,20 @@ def compradores(E, lid, it, D=None, casa=None):
 # ==================== A SEMANA ====================
 def virada(E):
     if not vale(E): return
-    _boato(E); _nucleos(E); _nega(E)
+    _boato(E); _nucleos(E); _nega(E); _caidas(E)
     if (_dia(E) - 1) % M.SEMANA: return
     if not obras(E): return
     _usa(E); _compra(E); _bandos(E); _ladrao(E); _carta(E)
+
+
+def _caidas(E):
+    """quem levava uma peça dele morreu (na missão, na masmorra, na estrada): o livro guarda onde ela ficou, e a mesa o diz quando a notícia chega. A que já tem outro dono não ficou lá"""
+    hoje = _dia(E); ef = []
+    for it in obras(E):
+        k = it.get('corpo'); m = (E['gente'].get(k) or {}).get('morte') or {}
+        if not k or not it.get('solto') or it.get('dono') or mestre(E, k) or hoje - m.get('dia', -10 ** 6) > N.COMPRA_RECENTE or (_rec(E, it['id']).get('caiu') or {}).get('quem') == k: continue
+        ef.append(_poe(it['id'], dict(_rec(E, it['id']), caiu=dict(dia=m['dia'], onde=it['onde'], quem=k, txt=f"morreu {estado.em(E, it['onde'])}"))))
+    if ef: estado.aplica(E, 'rival', ef, texto='quem levava uma peça dele morreu')
 
 
 def _usa(E):
@@ -193,8 +219,7 @@ def _usa(E):
     for it in obras(E):
         k = it.get('dono')
         if not k or k in casa or it.get('uso') or it['tipo'] not in ('arma', 'escudo', 'armadura') or not _lutador(E, k, D): continue
-        f, a, b = muda(E, k, it['id'])
-        ef = _veste(E, k, it) if b - a >= N.GANHO else None
+        _, a, b = muda(E, k, it['id']); ef = _veste(E, k, it) if _serve(E, k, it, a, b) else None
         if ef: estado.aplica(E, 'rival', ef, onde=E['gente'][k]['lugar'], quem=[k], texto=f"{_nome(E, k)} passa a usar {it['nome']}"); D = _por_dono(E)
 
 
@@ -228,27 +253,31 @@ def _compra(E):
 
 # ---------- O AFILHADO ----------
 def da(E, eu, k, iid):
-    """`gente.py dar PID ITEM`: a peça muda de mão ali, de graça, e entra em uso na hora. O fato bom pesa pelo valor da peça (um presente por semana conta, como na prata)"""
-    import gente, mercado, ato, tabelas_lacos as TL
+    """`gente.py dar PID ITEM`: a peça muda de mão ali, de graça, e entra em uso na hora, se é melhor para quem a recebe do que a que ele tem (se não é, ele a guarda, e a mesa o diz).
+    O fato bom pesa pelo valor da peça (um presente por semana conta, como na prata)"""
+    import gente, mercado, dons, unica_gente, tabelas_lacos as TL
     p, q = gente._junto(E, eu, k, 'dar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há o item "{iid}" no Livro de Itens')
     if not vale(E): sys.exit('dar uma peça vale depois da entrada do Nome na Lâmina (`python3 etapa310.py entrada`)')
     if it.get('dono') != eu: sys.exit(f"{it['nome']} ({iid}) não é de {p['nome']}")
     if it.get('tipo') not in _USO: sys.exit(f"{it['nome']} não se usa na luta: dá-se arma, armadura, escudo, foco ou amuleto (o resto vai por conversa, e o Mestre escreve)")
-    __import__('unica_gente').vendavel(E, eu, iid)
+    if q.get('papel') == 'criança': sys.exit(f"{q['nome']} é criança: arma e armadura, só quando crescer")
+    unica_gente.vendavel(E, eu, iid)
     if any(o.get('item') == iid for o in E['itens'].get('obras', {}).values()): sys.exit(f"{it['nome']} está num ajuste aberto: feche ou largue a obra antes de dar")
     if it.get('maldita'): sys.exit(f"{it['nome']} tem algo de errado, e {q['nome']} vê na hora: não aceita")
+    if it['dur'][0] <= 0: sys.exit(f"{it['nome']} está quebrada: conserte antes de dar")
     if it.get('uso'): sys.exit(f"{it['nome']} está em uso: guarde antes de dar (`ato.py tirar {iid}`)")
-    hoje = _dia(E); val = mercado.valor(it); r = (q.get('afeto') or {}).get(eu) or {}; nova = hoje - (r.get('presente') or -99) >= M.SEMANA * TL.PRESENTE_SEMANA
-    peso = next(w for lim, w in N.DAR if val <= lim) if nova else 0; f, a, b = muda(E, k, iid); L = [q['nome'] + ' recebe ' + it['nome']]
-    ef = [['item', iid, 'dono', 'poe', k], ['item', iid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} deu a {q['nome']} {estado.em(E, q['lugar'])}"]]
+    dm = _duas_maos(E, k) if it['tipo'] == 'escudo' else None
+    if dm: sys.exit(f"{q['nome']} luta com as duas mãos ({dm['nome']}): não usa escudo")
     naoserve = next((t for t in (m.pode_vestir(dict(E, itens=dict(E['itens'], itens={**E['itens']['itens'], iid: dict(it, dono=k)})), k, iid) for m in estado.modulos('pode_vestir')) if t), None)
-    ve = None if naoserve else _veste(E, k, dict(it, dono=None))
-    if ve is None: sys.exit(naoserve or (f"{it['nome']} está quebrada: conserte antes de dar" if it['dur'][0] <= 0 else f"{q['nome']} não larga a que tem (há algo de errado nela)"))
-    ef += ve + (gente.lembra(E, k, eu, f"me deu {it['nome']}", peso) if peso else []) + [['pessoa', k, f'afeto.{eu}', 'presente', hoje]]
-    if mestre(E, it.get('feito_por')): ef.append(_poe(iid, dict(_rec(E, iid), dia=hoje, onde=q['lugar'], como='dada', quem=k, contra=list(f), antes=round(a, 3), depois=round(b, 3))))
+    if naoserve: sys.exit(naoserve)
+    hoje = _dia(E); val = mercado.valor(it); r = (q.get('afeto') or {}).get(eu) or {}; nova = hoje - (r.get('presente') or -99) >= M.SEMANA * TL.PRESENTE_SEMANA; minha = mestre(E, it.get('feito_por')); f, a, b = muda(E, k, iid)
+    peso = next(w for lim, w in N.DAR if val <= lim) if nova else 0; ar, n, _ = _partes_nome(E, it); cat = T.CATS[it['cat']]; que = diz_peca(E, it, eu, cat=True) if minha else f"{ar} {n} {_CATS[cat] if ar == 'a' else cat}"; ve = _veste(E, k, dict(it, dono=None)) if _serve(E, k, it, a, b) else None; no = _no_lugar(E, k, it)
+    ef = [['item', iid, 'dono', 'poe', k], ['item', iid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} deu a {q['nome']} {estado.em(E, q['lugar'])}"]] + (ve or []) + (gente.lembra(E, k, eu, f"me deu {it['nome']}", peso) if peso else []) + [['pessoa', k, f'afeto.{eu}', 'presente', hoje]]
+    if ve and minha: ef.append(_poe(iid, dict(_rec(E, iid), dia=hoje, onde=q['lugar'], como='dada', quem=k, contra=list(f), antes=round(a, 3), depois=round(b, 3))))
     estado.aplica(E, 'laco', ef, onde=q['lugar'], quem=[eu, k], texto=f"{p['nome']} dá {it['nome']} a {q['nome']}")
-    L[0] += ', e põe em uso na hora.' + diz_muda(dict(contra=f, antes=a, depois=b)) + (f" {_mai(gente.gesto(E, k, eu) or 'agradece')}." if peso else ' (outro presente na mesma semana não pesa mais)')
-    if mestre(E, it.get('feito_por')): L.append('Daqui em diante, o que fizer com ela leva o nome de quem a forjou.' if not __import__('dons').calado(E, it['feito_por']) else 'Quem a forjou jurou o Nome Calado: o nome não anda com ela.')
+    L = [f"{q['nome']} recebe {que}" + (', e põe em uso na hora.' + diz_muda(dict(contra=f, antes=a, depois=b)) if ve else ', e guarda: ' + (f"a que tem em uso serve melhor nele (contra {N.FERA_DIZ[f]}, a sós, vence {fracao(a)}; com esta, {fracao(b)})." if no and fracao(a) != fracao(b) else 'a que tem em uso já serve igual.' if no else 'luta melhor sem.'))
+         + (f" {_mai(gente.gesto(E, k, eu) or 'agradece')}." if peso else ' (outro presente na mesma semana não pesa mais)')]
+    if ve and minha: L.append('Daqui em diante, o que fizer com ela leva o nome de quem a forjou.' if not dons.calado(E, it['feito_por']) else 'Quem a forjou jurou o Nome Calado: o nome não anda com ela.')
     return '\n'.join(L)
 
 
@@ -327,8 +356,19 @@ def nome_em(E, eu, lid):
     return any(a.get('boa') and a.get('onde') in E['lugares'] and chegou(E, a['onde'], a.get('dia', 0), lid) for a in (E['gente'][eu].get('alcunhas') or []))
 
 
+def _quer(E, k, it, us, dele):
+    """[(tipo, família, categoria, o que cobre, como se diz)] do que esta pessoa pediria. Quem só ouviu: a arma da família dela, da categoria da que fez o feito (se a dela é pior). Quem a usa: o
+    que ainda lhe falta da mesma mão (a armadura do tronco, o escudo de quem luta com uma mão, e a arma de uma categoria acima)"""
+    tem = lambda f: max([y['cat'] for y in us if f(y)] + [-1]); c = it['cat']; w = next(y for y in us if y.get('uso') == 'arma')
+    if not dele: return [('arma', w['familia'], c, None, '')] if tem(lambda y: y.get('tipo') == 'arma') < c else []
+    L = [('armadura', None, c, ['tronco'], 'quer uma armadura da mesma mão')] if estado.corpo_de(E['gente'][k]) == 'gente' and tem(lambda y: y.get('tipo') == 'armadura' and 'tronco' in (y.get('cobre') or ['tronco'])) < c else []
+    if T.FAMILIAS[it['familia']]['maos'] == 1 and tem(lambda y: y.get('tipo') == 'escudo') < c: L.append(('escudo', None, c, None, 'quer um escudo da mesma mão'))
+    return L + ([('arma', it['familia'], c + 1, None, 'quer uma ainda melhor, da mesma mão')] if c < N.CARTA_CAT else [])
+
+
 def _carta(E):
-    """A CARTA: um feito com a peça dele chegou aonde ele está; alguém que luta, ouviu e tem a prata quer outra (a encomenda que o motor já tem: 0,9 do valor, 42 dias, uma aberta por vez)"""
+    """A CARTA: um feito com a peça dele chegou aonde ele está; quem a usa, ou alguém que luta e ouviu, pede uma da mesma mão (a encomenda que o motor já tem: 0,9 do valor, 42 dias, uma aberta
+    por vez). Quem pede tem a prata na bolsa, e a mesma pessoa só escreve de novo depois de meio ano"""
     import unica_gente, encomendas, regiao, noticias, dons
     eu = estado.eu(E)
     if not _vivo(E, eu) or dons.calado(E, eu) or _faz(E, 'carta') < N.CARTA_CADA or not unica_gente._sem_encomenda(E, eu) or encomendas.aberta(E, eu): return
@@ -341,14 +381,18 @@ def _carta(E):
         it = E['itens']['itens'][iid]; op = []
         for k in sorted(E['gente']):
             w = None if k in casa else _lutador(E, k, D)
-            if not w or w.get('familia') not in T.FAMILIAS or sal.get(E['gente'][k]['lugar'], 99) > N.CARTA_LONGE or not chegou(E, x['onde'], x['dia'], E['gente'][k]['lugar']): continue
-            dele = k == x['quem']; melhor = max(y['cat'] for y in D[k] if y.get('tipo') == 'arma'); fam = it['familia'] if dele else w['familia']; custa = math.ceil(unica_gente.encomenda_vale('arma', fam, it['cat']) * N.CARTA_PAGA)
-            if (dele or melhor < it['cat']) and E['gente'][k]['moedas'] >= custa: op.append((not dele, fam != it['familia'], sal[E['gente'][k]['lugar']], k, fam))
+            if not w or w.get('familia') not in T.FAMILIAS or _faz(E, f'carta_{k}') < N.CARTA_DE_NOVO: continue
+            lid = E['gente'][k]['lugar']; dele = k == x['quem']
+            if sal.get(lid, 99) > N.CARTA_LONGE or not (dele or chegou(E, x['onde'], x['dia'], lid)): continue
+            q = next((q for q in _quer(E, k, it, D[k], dele) if E['gente'][k]['moedas'] >= math.ceil(unica_gente.encomenda_vale(*q[:4]) * N.CARTA_PAGA)), None)
+            if q: op.append((not dele, q[1] != it['familia'], sal[lid], k, q))
         if not op: continue
-        _, _, _, k, fam = min(op); xid = unica_gente._encomenda(E, eu, E['gente'][k]['lugar'], 'arma', fam, it['cat'], N.CARTA_PAGA, N.CARTA_PRAZO, falha=N.CARTA_FALHA, fama=0, de=k, livre=True)
-        if xid:
-            por = f"escreve {estado.de(E, E['gente'][k]['lugar'])}: " + ('quer outra igual, para quem anda com ele' if k == x['quem'] else f"ouviu que {_nome(E, x['quem'])} {x['txt']} com {diz_peca(E, it, eu)}") + f"; entrega-se lá, com `oficio.py entrega ITEM`"
-            estado.aplica(E, 'caixa', [['mundo', 'caixa', xid, 'motivo', 'poe', por], _marca(E, 'carta')], quem=[eu], texto=f"a carta de {_nome(E, k)}")
+        _, _, _, k, (tipo, fam, cat, cobre, como) = min(op, key=lambda y: y[:4]); lid = E['gente'][k]['lugar']
+        xid = unica_gente._encomenda(E, eu, lid, tipo, fam, cat, N.CARTA_PAGA, N.CARTA_PRAZO, falha=N.CARTA_FALHA, fama=0, de=k, livre=True, cobre=cobre)
+        if not xid: return
+        pede = E['mundo']['caixa'][xid]['pede']; pede = 'um ' + pede[4:] if tipo == 'arma' and pede.startswith('uma ') and not fam.endswith('a') else pede      # ("um arco", e não "uma arco")
+        por = f"escreve {estado.de(E, lid)}: " + (f"{x['txt']} com {diz_peca(E, it, eu)}, e {como}" if k == x['quem'] else f"ouviu que {_nome(E, x['quem'])} {x['txt']} com {diz_peca(E, it, eu)}") + '; entrega-se lá, com `oficio.py entrega ITEM`'
+        estado.aplica(E, 'caixa', [['mundo', 'caixa', xid, 'motivo', 'poe', por], ['mundo', 'caixa', xid, 'pede', 'poe', pede], _marca(E, 'carta'), _marca(E, f'carta_{k}')], quem=[eu], texto=f"a carta de {_nome(E, k)}")
         return
 
 
@@ -358,7 +402,7 @@ def _capital(E):
 
 
 def nucleo(E, pid, nid):
-    """O NÚCLEO QUE BATE À PORTA (o gancho do rivais._r_forja): quem leva um núcleo ao ferreiro da capital procura antes o personagem, se a mão dele é igual ou melhor e o nome já chegou lá.
+    """O NÚCLEO QUE BATE À PORTA (o gancho do rivais.escolhe, antes do plano da forja na capital): quem leva um núcleo ao ferreiro da capital procura antes o personagem, se a mão dele é igual ou melhor e o nome já chegou lá.
     Devolve True enquanto espera a resposta (ou a peça); False: vai à capital, como sempre. Cada núcleo se oferece uma vez"""
     if not vale(E): return False
     import unica_gente, encomendas, regiao, noticias, dons, caixa, mercado, itens
@@ -374,8 +418,8 @@ def nucleo(E, pid, nid):
     reg = dict(id=oid, lugar=p['lugar'], de=pid, tipo='arma', familia=w['familia'], cat=cat, cobre=None, prata=paga, ate=hoje + N.NUCLEO_PRAZO, falha=N.NUCLEO_FALHA, fama=0)
     a = [unica_gente._poe(eu, 'obra', dict(L=L + [reg])), ['item', nid, 'dono', 'poe', eu], ['item', nid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} o deixou com {_nome(E, eu)}, para {um} {w['familia']}"],
          ['mundo', 'oculto', f'lamina_nucleo.{nid}', 'poe', dict(quem=pid, eu=eu, id=oid, dia=hoje, ate=hoje + N.NUCLEO_PRAZO, cat=cat, familia=w['familia'])]]
-    xid = caixa.nova(E, pid, f"{um} {w['familia']} de categoria {T.CATS[cat]} feit{um[2:] or 'o'} com {nu['nome']}, que ele deixa com você: {paga} de prata na entrega, em {N.NUCLEO_PRAZO} dias", hoje + 7,
-                     dict(a=f'aceita o núcleo e a obra (sai {fem} ou não serve)', b='diz não: ele leva o núcleo à capital'), dict(a=a, b=[]), 'b', motivo='o seu nome chegou lá antes do nome do ferreiro da capital; quem fica com núcleo alheio e não entrega ganha fama de ladrão')
+    xid = caixa.nova(E, pid, f"{um} {w['familia']} de categoria {T.CATS[cat]} feit{um[2:] or 'o'} com {nu['nome']}, que fica com você até lá: {paga} de prata na entrega, em {N.NUCLEO_PRAZO} dias", hoje + 7,
+                     dict(a=f'aceita o núcleo e a obra (sai {fem} ou não serve)', b='diz não: o núcleo vai à capital'), dict(a=a, b=[]), 'b', motivo='o seu nome chegou lá antes do nome do ferreiro da capital; quem fica com núcleo alheio e não entrega ganha fama de ladrão')
     if not xid: return False
     estado.aplica(E, 'rival', [['mundo', 'oculto', f'lamina_nucleo.{nid}', 'poe', dict(quem=pid, eu=eu, xid=xid, dia=hoje)]], quem=[pid], texto=f"{p['nome']} oferece {nu['nome']} a {_nome(E, eu)}"); return True
 
@@ -527,7 +571,12 @@ def _x_da_mata(nome):
     import dons, tabelas_criaturas as TC, tabelas_bichos as TB
     ks = tuple(k for k in dict.fromkeys(list(TB.ESPECIES) + list(TC.ESPECIES)) if (estado.especie(k) or {}).get('nome') and dons.alvo_mata(None, estado.especie(k)['nome']) == x)
     if any(str(k).startswith('dragão') for k in ks): return N.TITULO_X['Serpe']
-    return (ks, (estado.especie(ks[0]) or {}).get('plural') or ks[0]) if ks else None
+    return (ks, _plural(estado.especie(ks[0]))) if ks else None
+
+
+def _plural(s):
+    """o nome da espécie no plural (o da tabela, ou o da regra: lobo, lobos; lobisomem, lobisomens; o de duas palavras, a primeira)"""
+    p = s.get('plural') or ' '.join([s['nome'].split()[0] + 's'] + s['nome'].split()[1:]); return p[:-2] + 'ns' if p.endswith('ms') else p
 
 
 def efeito(a):
@@ -540,8 +589,8 @@ def efeito(a):
     x = _x_da_mata(a['nome']) if q == 'mata' else None
     if q == 'mata' and x is None: q = 'coragem'
     if q == 'tecnica':
-        of = a.get('oficio'); return dict(faz=q, oficio=of, diz=f"+{N.TITULO_TECNICA} na Técnica de toda obra" + (f' de {of}' if of else ' da forja e do couro'))
-    if q == 'mata': return dict(faz=q, mata=list(x[0]), n=N.TITULO_DANO, x=x[1], diz=f"+{round(100 * N.TITULO_DANO)}% de dano contra {x[1]}; em troca, eles o atacam primeiro")
+        of = a.get('oficio'); return dict(faz=q, oficio=of, diz=f"+{N.TITULO_TECNICA} " + N.TITULO_OFICIO.get(of, N.TITULO_OFICIO[None]))
+    if q == 'mata': return dict(faz=q, mata=list(x[0]), n=N.TITULO_DANO, x=x[1], diz=f"+{round(100 * N.TITULO_DANO)}% de dano contra {x[1]}; em troca, vão primeiro em quem leva o título")
     if q == 'armadilha': return dict(faz=q, diz=f'+{N.TITULO_ARMADILHA} para achar armadilha')
     if q == 'coragem': return dict(faz=q, diz=f'+{N.TITULO_CORAGEM} de coragem na luta')
     return None
@@ -564,7 +613,8 @@ def reconhece(E, p):
 
 
 def tecnica(E, pid, oficio):
-    _, e = titulo(E, E['gente'].get(pid)); return N.TITULO_TECNICA if e and e['faz'] == 'tecnica' and e.get('oficio') in (None, oficio) else 0
+    """o +1 da alcunha de obra, nas obras do ofício que a deu (a do feito primeiro: na forja e no couro)"""
+    _, e = titulo(E, E['gente'].get(pid)); return N.TITULO_TECNICA if e and e['faz'] == 'tecnica' and oficio in ((e['oficio'],) if e.get('oficio') else ('forja', 'couro')) else 0
 
 
 def armadilha(E, pid):
@@ -572,7 +622,7 @@ def armadilha(E, pid):
 
 
 def na_luta(E, pid):
-    """o que o título leva à luta (estado.lutador; a pessoas.ficha o copia): {'coragem': 2} ou {'mata': as chaves, 'n': 0,10}; None: nada"""
+    """o que o título leva à luta (estado.lutador; a pessoas.ficha o copia): {'coragem': 2} ou {'mata': as chaves, 'n': o dano a mais}; None: nada"""
     a, e = titulo(E, E['gente'].get(pid))
     if not e or e['faz'] not in ('mata', 'coragem'): return None
     return dict(nome=a['nome'], coragem=N.TITULO_CORAGEM) if e['faz'] == 'coragem' else dict(nome=a['nome'], mata=e['mata'], n=e['n'])
@@ -611,7 +661,8 @@ def linha_titulo(E, pid):
     if not vale(E): return []
     p = E['gente'][pid]; a, e = titulo(E, p)
     if e: return [f"TÍTULO: {a['nome']} ({e['diz']}; {abs(N.TITULO_RECONHECE)} a menos em se esconder e em fugir onde o nome já chegou)"]
-    boas = [(x, efeito(x)) for x in _alcunhas(p)] if p.get('jogador') else []; boas = [(x, y) for x, y in boas if y]
+    import regiao
+    boas = [(x, efeito(x)) for x in _alcunhas(p)] if p.get('jogador') and not estado.fora(E, pid) and regiao.povoado(E, p['lugar']) else []; boas = [(x, y) for x, y in boas if y]      # (na estrada não se troca: a linha espera o povoado)
     return ['TÍTULO: nenhum vale agora. Pode valer: ' + '; '.join(f"{x['nome']} ({y['diz'].split(';')[0]})" for x, y in boas) + ' (`dons.py titulo NOME`, num povoado)'] if boas else []
 
 
@@ -629,14 +680,11 @@ def _boato(E):
             k = b['corre']; ok = _vivo(E, k) and estado.sorte(E, f"boato|corre|{k}|{b['k']}").random() < N.BOATO_CONSEGUE; ef = dons.feito(E, k, b['k'], E['gente'][k]['lugar']) if ok else []
             b = dict(b, corre=None, **(dict(fim=k, fim_dia=hoje) if ef else {})); estado.aplica(E, 'rival', ef + [['mundo', 'oculto', 'boato', 'poe', b]], onde=E['gente'][k]['lugar'] if _vivo(E, k) else None, quem=[k] if _vivo(E, k) else [], texto=f"{_nome(E, k)} " + ('foi, e fez primeiro' if ef else 'foi atrás do boato e voltou de mãos vazias'))
     if not _vivo(E, eu): return
-    if b.get('eu') != eu:                                    # o personagem de hoje ainda não ouviu nenhum: o primeiro vem dali a uns dias
-        if b.get('espera') != [eu, _conta(E, 'nasceu') or hoje]: estado.aplica(E, 'rival', [['mundo', 'oculto', 'boato', 'poe', dict(eu=eu, dia=hoje - N.BOATO_CADA + N.BOATO_PRIMEIRO)]], texto='o que se conta por aí')
-        return
+    if b.get('eu') != eu: estado.aplica(E, 'rival', [['mundo', 'oculto', 'boato', 'poe', dict(eu=eu, dia=hoje - N.BOATO_CADA + N.BOATO_PRIMEIRO)]], texto='o que se conta por aí'); return      # o personagem de hoje ainda não ouviu nenhum: o primeiro vem dali a uns dias
     if hoje - b['dia'] < N.BOATO_CADA or estado.fora(E, eu) or not regiao.povoado(E, E['gente'][eu]['lugar']): return
-    abertos = [k for k in dons.feitos_vale(E) if k in N.BOATOS and dons.feito_aberto(E, k)]; rs = estado.sorte(E, 'boato')
-    if len(abertos) > 1: abertos = [k for k in abertos if k != b.get('k')]
-    if not abertos: return
-    k = rs.choice(sorted(abertos)); novo = dict(eu=eu, dia=hoje, k=k, onde=E['gente'][eu]['lugar'])
+    ditos = b.get('ditos') or {}; abertos = [k for k in dons.feitos_vale(E) if k in N.BOATOS and dons.feito_aberto(E, k) and hoje - ditos.get(k, -10 ** 6) >= N.BOATO_DE_NOVO]; rs = estado.sorte(E, 'boato')
+    if not abertos: return                                   # o que ele já ouviu só se conta de novo meses depois
+    k = rs.choice(sorted(abertos)); novo = dict(eu=eu, dia=hoje, k=k, onde=E['gente'][eu]['lugar'], ditos={**ditos, k: hoje})
     if N.TITULO_FEITO.get(k) != 'tecnica' and rs.random() < N.BOATO_CORRE:
         import rivais
         sal = regiao.saltos(E, E['gente'][eu]['lugar']); casa = _da_casa(E); cs = [q for q in sorted(rivais.rivais(E)) if q not in casa and sal.get(E['gente'][q]['lugar'], 99) <= N.CARTA_LONGE and len(dons.feitos(E['gente'][q])) < dons.TD.FEITOS_POR_PESSOA]
@@ -667,17 +715,17 @@ def orgulho(E, pid, it, r, x, ef, ref=None, partes=None):
     obra-prima, um (até cinco). Vinte na vida. Põe os efeitos em ef e devolve a frase da mesa ('' se não é o caso). `r`: o dado da obra; `x`: o que saiu (a obra-prima); `ref`: a peça
     que o reforço gastou (o orgulho dela passa à nova); `partes`: as quatro, com os atributos (a obra de um dado só, do amuleto e do foco, não as tem: vale o atributo do dado)"""
     p = E['gente'][pid]
-    if not p.get('jogador') or not vale(E): return ''
+    if not p.get('jogador') or not vale(E) or it.get('tipo') not in _PECA: return ''
     o = _org(p); pecas = {k: [list(y) for y in v] for k, v in (o.get('pecas') or {}).items()}; cats = list(o.get('cats') or []); primas = o.get('primas') or 0; tot = o.get('total') or 0; iid = f"i{E['itens']['seq'] + 1:04d}"; mudou = False; txt = ''
     if ref and ref in pecas: pecas[iid] = pecas.pop(ref); mudou = True
-    prim = it['cat'] in N.ORGULHO and it['cat'] not in cats and not any(y.get('feito_por') == pid and y['cat'] == it['cat'] for y in E['itens']['itens'].values())
+    prim = it['cat'] in N.ORGULHO and it['cat'] not in cats and not any(y.get('feito_por') == pid and y['cat'] == it['cat'] and y.get('tipo') in _PECA for y in E['itens']['itens'].values())
     if prim: cats.append(it['cat']); mudou = True
     prima = bool(x.get('sobe') or x.get('mais_efeito')) and primas < N.ORGULHO_PRIMAS; n = min(N.ORGULHO_TETO - tot, (N.ORGULHO[it['cat']] if prim else 0) + (N.ORGULHO_PRIMA if prima else 0))
     q, at = _atributo(p, r, partes) if n > 0 else (None, None)
     if at:
         n = min(n, _teto_at() - p['atributos'][at]); tot += n; primas += bool(prima); mudou = True; pecas[iid] = pecas.get(iid, []) + [[at, n]]; ef.append(['pessoa', pid, f'atributos.{at}', 'orgulho', n])
         c = _CATS[T.CATS[it['cat']]]; abre = f"A primeira {c} da sua vida" + (', e obra-prima' if prima else '') if prim else f"Obra-prima ({primas} de {N.ORGULHO_PRIMAS} que contam)"
-        txt = f"{abre}. " + (f"A parte que mais rendeu foi {_A_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO}). É a peça que o fez: vendida na loja, o ponto vai com ela; em uso, guardada ou dada, fica."
+        txt = f"{abre}. " + (f"A parte que mais rendeu foi {_A_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO}). " + ('É a peça que o fez: vendida' if prim else 'Vendida') + ' na loja, o ponto vai com ela; em uso, guardada ou dada, fica.'
     if mudou: ef.append(['pessoa', pid, 'marca.orgulho', 'poe', dict(pecas=pecas, cats=sorted(cats), primas=primas, total=tot)])
     return txt
 
@@ -759,14 +807,14 @@ def _une(L): return ', '.join(L[:-1]) + (' e ' if len(L) > 1 else '') + L[-1] if
 
 
 def _diz_alheias(E, eu, al, ate=3):
-    """"Em mão alheia (4): com Celão (aqui; 2 feitos), a sua alabarda; com Serafina, a Espada da Guarda (da mão de Fenrir) e o elmo de Fenrir": por pessoa, até `ate` pessoas"""
+    """"Em mão alheia (14). Aqui: Celão (2 feitos), com a sua alabarda; Sebastião, com a alabarda de Ferord": quem está no lugar, que se encontra na cena; se ninguém está, a de mais feito"""
     D = {}
-    for it, k, n, perto in al: D.setdefault(k, []).append((it, n, perto))
-    P = []
-    for k, L in list(D.items())[:ate]:
-        n = sum(x[1] for x in L); sinal = '; '.join((['aqui'] if L[0][2] else []) + ([estado.tantos(n, 'feito')] if n else []))
-        P.append(f"com {_nome(E, k)}" + (f" ({sinal})" if sinal else '') + ', ' + _une([diz_peca(E, it, eu) for it, _, _ in L[:3]]) + (f" (e mais {len(L) - 3})" if len(L) > 3 else ''))
-    return f"Em mão alheia ({len(al)}): " + '; '.join(P) + (f"; e mais {estado.tantos(len(D) - ate, 'pessoa')} (`nome_lamina.py`)" if len(D) > ate else '')
+    for it, k, n, perto in al: D.setdefault((k, perto), []).append((it, n))
+    G = [x for x in D.items() if x[0][1]] or list(D.items())[:1]; P = []
+    for (k, _), L in G[:ate]:
+        n = sum(x[1] for x in L); P.append(_nome(E, k) + (f" ({estado.tantos(n, 'feito')})" if n else '') + ', com ' + _une([diz_peca(E, it, eu) for it, _ in L[:3]]) + (f" (e mais {len(L) - 3})" if len(L) > 3 else ''))
+    resto = len(D) - min(len(G), ate)
+    return f"Em mão alheia ({len(al)})" + ('. Aqui: ' if al[0][3] else ': ') + '; '.join(P) + (f". Com mais {estado.tantos(resto, 'pessoa')}: `nome_lamina.py`" if resto else '')
 
 
 def mesa(E):
@@ -791,7 +839,7 @@ def so_mestre(E):
 
 def livro(E, tudo=False):
     eu = estado.eu(E); L = [('- ' + t) for _, t in _linhas(E, eu, tudo)]
-    al = [f"- {diz_peca(E, it, eu, cat=True)} [{it['id']}]: com {_nome(E, k)} ({E['gente'][k].get('papel') or 'sem papel'}, {estado.em(E, E['gente'][k]['lugar'])})" + (f"; {estado.tantos(n, 'feito')}" if n else '') + ('' if it.get('uso') else '; guardada') for it, k, n, _ in _alheias(E, eu, tudo)]
+    al = [f"- {diz_peca(E, it, eu, cat=True)} [{it['id']}]: com {_nome(E, k)} ({E['gente'][k].get('papel') or 'sem papel'}, {estado.em(E, E['gente'][k]['lugar'])})" + (f"; {estado.tantos(n, 'feito')}" if n else '') + ('' if it.get('uso') else '; guardad' + _partes_nome(E, it)[0]) for it, k, n, _ in _alheias(E, eu, tudo)]
     return '\n'.join((['O QUE FIZERAM'] + L if L else []) + (['NA MÃO DE QUEM'] + al if al else []) + (so_mestre(E) if tudo else [])) or 'nada chegou aqui, ainda, das peças dele que andam pelo mundo.'
 
 

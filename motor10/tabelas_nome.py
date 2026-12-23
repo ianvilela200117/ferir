@@ -34,6 +34,7 @@ MESA_LINHAS = 3                 # as linhas do bloco SUAS PEÇAS NO MUNDO
 
 # ==================== A CARTA ====================
 CARTA_CADA = 28                 # uma carta a cada tantos dias, no máximo
+CARTA_DE_NOVO = 168             # a mesma pessoa só escreve de novo depois de tantos dias: a vez é dos outros que ouviram
 CARTA_PAGA = 0.9                # do valor de tabela (a loja paga de 0,4 a 0,6)
 CARTA_PRAZO = 42                # os dias para entregar
 CARTA_LONGE = 4                 # quem escreve mora a até tantas estradas de onde ele está
@@ -66,9 +67,12 @@ DAR = ((5, 1), (20, 2), (300, 3), (2000, 4), (10 ** 9, 5))      # (o valor da pe
 TITULO_TROCA = 7                # troca-se uma vez a cada tantos dias, num povoado
 TITULO_RECONHECE = -2           # em se esconder e em fugir, onde o nome já chegou
 TITULO_TECNICA = 1              # a alcunha de obra: na parte Técnica das obras do ofício dela
-TITULO_DANO = 0.10              # a Mata-X: no dano contra o que X é
+TITULO_DANO = 0.07              # a Mata-X: no dano contra o que X é (com 0,10, a prova deu de +5 a +7 na luta de meio a meio; com 0,07, de +2 a +5)
 TITULO_ARMADILHA = 2            # a da masmorra: para achar armadilha
 TITULO_CORAGEM = 2              # a do torneio, a de quem matou gente de nome, a do sangue: na coragem
+# onde ela soma, pelo ofício da obra que deu o nome (o encanto e a alquimia têm um dado só: soma no teste deles); a do feito primeiro, na forja e no couro
+TITULO_OFICIO = {'forja': 'na Técnica das obras da forja', 'couro': 'na Técnica das obras do couro', 'encanto': 'no teste do encanto (a gravação, o amuleto, o foco, a pedra)', 'alquimia': 'no teste das levas da alquimia',
+                 None: 'na Técnica das obras da forja e do couro'}
 # o que cada alcunha boa faz, pelo tipo dela (tabelas_dons.ALCUNHAS); 'mata' vira 'coragem' quando o X é o nome de uma pessoa
 TITULOS = {'obra': 'tecnica', 'masmorra': 'armadilha', 'frente': 'mata', 'chefe': 'mata', 'dragao': 'mata', 'torneio': 'coragem', 'fio': 'coragem'}
 # a alcunha do feito primeiro, pela chave do feito (tabelas_dons.FEITOS)
@@ -82,6 +86,7 @@ TITULO_X = {'Serpe': (('dragão',), 'dragões'), 'Guardião': (('cavaleiro-da-co
 # ==================== O BOATO DE GLÓRIA ====================
 BOATO_CADA = 28                 # um por mês
 BOATO_PRIMEIRO = 7              # o primeiro, depois que a regra entra (ou que ele nasce)
+BOATO_DE_NOVO = 112             # o mesmo boato só se conta de novo depois de tantos dias
 BOATO_MESA = 7                  # por quantos dias ele fica na mesa (depois, só no `dons.py ver`)
 BOATO_CORRE = 1 / 3             # às vezes um rival também ouviu, e corre
 BOATO_CORRE_DIAS = (21, 35)     # ... e tem tantos dias para tentar
@@ -96,7 +101,7 @@ BOATOS = {
     'punho_malho': ('Um bêbado da porta da taverna', 'apostou a casa que ninguém derruba, só com as mãos, quem empunha aço Raro. Perdeu a casa por outra coisa. A aposta continua de pé.'),
     'nome_praca': ('Um mercador que fecha cedo', 'diz que loja nenhuma pagou mil de prata por peça feita por gente desta terra. No dia em que pagar, ele diz, todo balcão do reino aprende o nome.'),
     'laco_nucleo': ('Um caçador manco', 'diz que ferreiro compra núcleo e caçador vende núcleo, e que nunca foi a mesma pessoa. Quem matasse o bicho e pusesse o coração dele no próprio ferro, ele queria ver.'),
-    'fogo_guardado': ('O aprendiz de uma forja da capital', 'jura que o mestre dele passou a vida atrás de uma peça com quatro coisas dentro, e morreu com três. Quem tirasse uma dessas do fogo, o fogo guardava para ele.'),
+    'fogo_guardado': ('O aprendiz de uma forja da capital', 'jura que o mestre dele passou a vida atrás de uma peça com quatro coisas dentro, e morreu com três. Quem tirasse uma dessas da bigorna, a brasa dele não apagava mais.'),
     'voltou_fundo': ('Um carreteiro', 'jura que ninguém no reino voltou sozinho do fundo de uma cova. Entrar, entram. Quem voltasse seria lembrado.'),
     'lambido_fogo': ('Uma velha da serra', 'tem uma telha derretida pendurada na porta. Diz que quem tirasse sangue de um dragão e vivesse para contar não precisava mais ter medo de fogão.'),
 }

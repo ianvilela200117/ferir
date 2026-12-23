@@ -472,7 +472,7 @@ def _pilha(S, a, e, w, extra):
     ef = w.get('efeitos') or {}; pc = ef.get('gume') or 0; cz = ef.get('cacadora')
     if cz and cz[1] == tipo_alvo(e): pc += cz[0]
     if w.get('banho'): import bancada; pc += bancada.oleo_pecas(e, w)      # (a bancada inteira) o óleo de fera
-    if a.get('titulo'): import nome_lamina; pc += nome_lamina.dano(a, e)      # (a equipe, nome) o título Mata-X: +10% contra o que X é
+    if a.get('titulo'): import nome_lamina; pc += nome_lamina.dano(a, e)      # (a equipe, nome) o título Mata-X: o dano a mais contra o que X é
     if w.get('un'): import unica_oficio; pc += unica_oficio.golpe_pecas(e, w)      # (a parte 10) o fio assentado, o óleo do altar
     if ef.get('sede') and a.get('sede_acesa'): pc += TPC.SEDE['dano']                       # (fase 5a) a Sede acesa: +50% no grupo PEÇAS
     m = 1 + min(TE.PILHA['pecas'], pc)

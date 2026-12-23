@@ -259,6 +259,7 @@ def conta(E, pid, cat, oficio='forja', lid=None, contra=None):
     c['mais'] = c['maestria'] + c['oficina'] + c['preparo'] + c['ferramenta'] + c['intel'] + c['arvore']      # o que entra como "mais" no teste.rola (a Afinidade e a pena, ele mesmo soma)
     if oficio == 'encanto': import povos; c['povo'] = povos.mod(p, 'encanto'); c['mais'] += c['povo']      # (os povos, Dia 310) o encanto do gnomo (+) e o do meio-orc (−)
     import unica_oficio; c['unica'] = unica_oficio.soma(E, pid, oficio, cat); c['mais'] += c['unica']      # (a etapa 310, a parte 10) as únicas: o que soma no teste de passar
+    c['titulo'] = __import__('nome_lamina').tecnica(E, pid, oficio); c['mais'] += c['titulo']      # (a equipe, nome) a alcunha de obra que vale: +1 (sem ela, 0)
     c['soma'] = c['mais'] + c['afinidade'] + c['pena']
     c['acerta'], c['pouco'], c['perde'] = chances(c['soma'], c['contra'])
     return c
@@ -753,7 +754,7 @@ def _diz_bonus(c): return ' e '.join(c.get('bonus_de') or ('Afinidade',))      #
 def _diz_resto(c, junto=' + '):
     """as parcelas do teste de passar que nem toda conta tem: a ferramenta, a Inteligência (a alquimia), a árvore, o povo (o encanto do gnomo e o do meio-orc), a mão de medida
     (a conta escrita fecha com o dado)"""
-    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('receita', 'a sua receita'), ('fogo', 'o fogo'), ('medida', 'mão de medida')) if c.get(k))
+    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('receita', 'a sua receita'), ('titulo', 'o seu título'), ('fogo', 'o fogo'), ('medida', 'mão de medida')) if c.get(k))
 def diz_conta(c, pouco='sai uma abaixo', perde='perde tudo', banca='oficina'):
     partes = f"maestria {c['maestria']} + {_diz_bonus(c)} {c['afinidade']} + {banca} {c['oficina']} + preparo {c['preparo']}{_diz_resto(c)}" + (f" − {-c['pena']} do corpo" if c['pena'] else '')
     return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}"

@@ -170,8 +170,9 @@ def le(E, pid):
     v = minha(E, pid); enc = v.get('encontro') or {}
     if v['fase'] != 'encontro': return ver(E, pid)
     if enc['tipo'] == 'bando':
+        traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
         return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
-                f"{enc['taxa']} de prata para deixar passar. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
+                f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` · `viagem.py fugir` (a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}).")
     import bichos
     return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc)}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n`viagem.py atacar` · `viagem.py fugir`."
 

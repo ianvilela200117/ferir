@@ -448,7 +448,7 @@ def _r_chefe(E, pid, ids, pl):
         estado.aplica(E, 'rival', xp + [['lugar', e, f'bichos.{esp}', 'soma', -1]] + dons.fama(E, pid, 3 + cat) + [
                                    ['item', 'nasce', itens.item('nucleo', cat, f"núcleo {T.CATS[cat]} {estado.de_nome(estado.especie(esp)['nome'])}", dono=pid, de=esp, abatido=pid, historia=[f"Dia {E['relogio']['dia']}: tirado por {E['gente'][pid]['nome']} {estado.em(E, e)}"])]]
                       + noticias.nova(E, e, txt, 2, ('rival',), quem=pid), onde=e, quem=ids, texto=txt)
-        __import__('nome_lamina').feito(E, ids, 'chefe', e, f"matou {estado.especie(esp)['nome']} {estado.em(E, e)}")      # (a equipe, nome) o feito entra na história da peça do personagem que eles usavam
+        __import__('nome_lamina').feito(E, ids, 'chefe', e, f"matou {'uma' if estado.especie(esp).get('artigo') == 'a' else 'um'} {estado.especie(esp)['nome']} {estado.em(E, e)}")      # (a equipe, nome) o feito entra na história da peça do personagem que eles usavam
     else: _perde(E, ids, c, e, rs, f"contra {estado.especie(esp)['nome']}")
 
 
