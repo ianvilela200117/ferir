@@ -1017,16 +1017,20 @@ def _unica(E, med, top):
 def _pedido(E, q, eu):
     x = E['gente'][q]; m = TC.missao_de(E['relogio']['semente'], q, x.get('papel'))
     r = estado.sorte_fixa(E, f'missao_alvo|{q}')
-    lids = sorted(l for l in E['lugares'] if l != x.get('lugar') and not str(l).startswith('estrada')) or sorted(E['lugares'])
+    vai = tuple(M.POVOADOS) + (('ermo',) if m['tipo'] == 'visita' else ())      # (a equipe, o jogador de ofício) sorteava entre todos os lugares, e 7 em 10 eram salas de masmorra: "levar uma encomenda a a cozinha", "como estão as coisas em o buraco escondido"
+    lids = sorted(l for l, z in E['lugares'].items() if l != x.get('lugar') and z.get('tipo') in vai) or sorted(l for l in E['lugares'] if l != x.get('lugar')) or sorted(E['lugares'])
     m['alvo'] = r.choice(lids)
     return m
 
 
 def _missao_frase(E, q, m):
     x = E['gente'][q]; lnome = (E['lugares'].get(m.get('alvo')) or {}).get('nome', m.get('alvo'))
-    t = {'entrega': f"levar uma encomenda a {lnome}", 'visita': f"ir ver como estão as coisas em {lnome}", 'caca': f"matar {m['n']} bichos do ermo que rondam",
+    la = estado.em(E, m['alvo']) if m.get('alvo') in E['lugares'] else f'em {lnome}'      # (a equipe, o jogador de ofício) dizia "em o Souto das Águas", "a o Souto das Águas"
+    t = {'entrega': f"levar uma encomenda até {lnome}", 'visita': f"ir ver como estão as coisas {la}", 'caca': f"matar {m['n']} bichos do ermo que rondam",
          'recado': 'levar um recado que ninguém mais pode ouvir', 'segredo': 'guardar um segredo que lhe confia e trazê-lo de volta na hora certa', 'vinganca': 'cobrar uma ofensa antiga que lhe fizeram'}[m['tipo']]
-    return f"{x['nome']} confia em você e pede: {t} (até o Dia {m['ate']}; paga {m['paga']} de prata)"
+    b = max(0, x.get('moedas') or 0); pg = m['paga']         # (a equipe, o jogador de ofício) prometia 25 de prata de quem não tem uma moeda
+    paga = f"paga {pg} de prata" if b >= pg else f"queria pagar {pg} de prata, e hoje tem {b}" if b else 'não tem prata para pagar: pede pela confiança'
+    return f"{x['nome']} confia em você e pede: {t} (até o Dia {m['ate']}; {paga})"
 
 
 def _missoes_abrem(E, pid, L):
@@ -1037,7 +1041,7 @@ def _missoes_abrem(E, pid, L):
     for q, m in list(ms.items()):                            # o que o script vê cumprir (a entrega e a visita: estar lá; a caça: os bichos)
         if m.get('feito'): continue
         if (m['tipo'] in ('entrega', 'visita') and lid == m.get('alvo')) or (m['tipo'] == 'caca' and _m(p).get('abates', 0) - m.get('abates0', 0) >= m['n']):
-            ms[q] = dict(m, feito=True); mudou = True; L.append(f"O PEDIDO DE {E['gente'][q]['nome'].upper()} está feito: volte a ele (`classe.py missao cumpre {q}`)")
+            ms[q] = dict(m, feito=True); mudou = True; L.append(f"O PEDIDO DE {E['gente'][q]['nome'].upper()} está feito: volte a {E['gente'][q]['nome']} (`classe.py missao cumpre {q}`)")
     if len([1 for m in ms.values() if not m.get('feito')]) < TC.MISSAO_ABERTAS:
         for q, x in sorted(E['gente'].items()):
             if q == pid or q in ms or q in fechadas or not isinstance(x, dict) or x.get('estado') != 'vivo' or x.get('rival') or x.get('lugar') != lid: continue
@@ -1066,11 +1070,12 @@ def missao_cumpre(E, pid, q):
     p = E['gente'][pid]; ms = dict(_m(p).get('missoes') or {}); m = ms.get(q) or sys.exit(f"não há pedido aberto de {q}")
     x = E['gente'][q]
     if TC.MISSAO_TIPOS[m['tipo']]['ve'] == 'script' and not m.get('feito'): sys.exit(f"o pedido de {x['nome']} ainda não está feito ({m['tipo']})")
+    if TC.MISSAO_TIPOS[m['tipo']]['ve'] == 'script' and estado.onde(E, pid) != estado.onde(E, q): sys.exit(f"{x['nome']} está {estado.em(E, estado.onde(E, q))}: é lá que se dá o pedido por cumprido. Nada mudou.")      # (a equipe, o jogador de ofício) "volte a ele", e de longe também valia
     pg = min(m['paga'], max(0, x.get('moedas', 0))); ms.pop(q)
     ef = [['pessoa', pid, 'marca.missoes', 'poe', ms], ['mundo', 'oculto', 'missoes_fechadas', 'poe', list(((E.get('mundo') or {}).get('oculto') or {}).get('missoes_fechadas') or []) + [q]]]
     if pg: ef += [['pessoa', q, 'moedas', 'soma', -pg], ['pessoa', pid, 'moedas', 'soma', pg]]
     ef += gente.lembra(E, q, pid, 'cumpriu o pedido de confiança', 2, ajudou=True)
-    L = [f"O PEDIDO DE {x['nome'].upper()} CUMPRIDO: {pg} de prata" + (' (era o que ele tinha)' if pg < m['paga'] else '')]
+    L = [f"O PEDIDO DE {x['nome'].upper()} CUMPRIDO: {pg} de prata" + (' (era o que havia na bolsa)' if pg < m['paga'] else '')]
     c = TC.PAPEL_CAMINHO.get(x.get('papel'))
     if m.get('segredo') and c and c != 'arma':
         ef.append(['pessoa', pid, 'marca.segredos', 'poe', _segredos(p) + [f'caminho:{c}']]); L.append(f"{x['nome']} lhe conta o que só os de {c} sabem (a chave segredo de uma Épica de {c})")
@@ -1251,7 +1256,7 @@ if __name__ == '__main__':
     elif cmd == 'segredo': L = segredo(E, pid, pos[0], op.get('com') or sys.exit('o segredo pede com=PID ou com=escrito'))
     elif cmd == 'missao':
         if pos and pos[0] == 'cumpre': L = missao_cumpre(E, pid, pos[1])
-        else: L = [_missao_frase(E, q, m) for q, m in (_m(E['gente'][pid]).get('missoes') or {}).items()] or ['nenhum pedido aberto']
+        else: L = [_missao_frase(E, q, m) + (f" · FEITO: volte a {E['gente'][q]['nome']} (`classe.py missao cumpre {q}`)" if m.get('feito') else '') for q, m in (_m(E['gente'][pid]).get('missoes') or {}).items()] or ['nenhum pedido aberto']
     elif cmd == 'cadeia': L = cadeia(E, pid, op.get('obra') or sys.exit('a cadeia pede obra=IID'))
     elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, estado.numero_dito(op.get('dureza', 0), 'a dureza do feito (a escala vai de 1 a 5)', 0, 5), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
     elif cmd == 'visto': L = visto(E, pid, pos[0], estado.numero_dito(pos[1], 'quantos foram vistos', 1, 400))

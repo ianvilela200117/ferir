@@ -442,13 +442,24 @@ def mo(n):
             if m['tipo'] in ('entrega', 'visita'): _poe(E, [['pessoa', 'eu', 'lugar', 'poe', m['alvo']]] if m['alvo'] in E['lugares'] else [['pessoa', 'eu', 'marca.missoes', 'poe', dict(ms, bento=dict(m, feito=True))]])
             elif m['tipo'] == 'caca': _poe(E, [['pessoa', 'eu', 'marca.abates', 'poe', m['abates0'] + m['n']]])
             quieto(classe.reconhece, E, 'eu')
+            if estado.onde(E, 'eu') != 'vila': _poe(E, [['pessoa', 'eu', 'lugar', 'poe', 'vila']])
             pr0 = E['gente']['eu']['moedas'] + E['gente']['bento']['moedas']
             quieto(classe.missao_cumpre, E, 'eu', 'bento'); pr = E['gente']['eu']['moedas'] + E['gente']['bento']['moedas'] - pr0
         fechou = 'bento' in (E['mundo']['oculto'].get('missoes_fechadas') or [])
-    ok = fechado and abriu and pr == 0 and fechou and 'PEDIDO' in vc and 'PEDIDO' not in vc0
+        # (o jogador de ofício) o alvo é lugar de gente (ou o ermo, na visita), nunca sala de masmorra; e quem não tem prata não promete
+        estado.aplica(E, 'gera', [['lugar', 'nasce', f'sala{i}', dict(nome='a cozinha', em='na cozinha', tipo='sala')] for i in range(30)] + [['lugar', 'nasce', 'longe', dict(nome='Vila de Longe', tipo='vila')], ['lugar', 'nasce', 'mata', dict(nome='o Mato', em='no Mato', tipo='ermo')]], texto='o banco'); alvos = {}
+        for i in range(60):
+            q = f'q{i}'; E['gente'][q] = dict(E['gente']['bento'], nome=q, papel=('ferreiro', 'curandeiro', None)[i % 3]); z = classe._pedido(E, q, 'eu'); alvos.setdefault(z['tipo'], set()).add(E['lugares'][z['alvo']]['tipo']); z['ate'] = 9; E['gente'].pop(q)
+        gente_la = {t for k in ('entrega', 'visita') for t in alvos.get(k, ())} <= {'vila', 'ermo'} and 'ermo' not in alvos.get('entrega', ())
+        fr = [classe._missao_frase(dict(E, gente=dict(E['gente'], bento=dict(E['gente']['bento'], moedas=v))), 'bento', dict(tipo='visita', alvo='mata', ate=9, paga=25, n=2)) for v in (100, 4, 0)]
+        _poe(E, [['pessoa', 'eu', 'marca.missoes', 'poe', dict(bento=dict(tipo='visita', alvo='mata', ate=99, paga=25, n=2, feito=True))], ['pessoa', 'eu', 'lugar', 'poe', 'longe']])      # "volte a ele": de longe não se dá por cumprido
+        try: quieto(classe.missao_cumpre, E, 'eu', 'bento'); longe = False
+        except SystemExit as e: longe = 'é lá que se dá' in str(e)
+        diz_certo = 'paga 25 de prata' in fr[0] and 'hoje tem 4' in fr[1] and 'não tem prata' in fr[2] and all('no Mato' in x for x in fr)
+    ok = fechado and abriu and pr == 0 and fechou and 'PEDIDO' in vc and 'PEDIDO' not in vc0 and longe and gente_la and diz_certo
     return [("MO A MISSÃO OCULTA: o pedido de confiança selado abre só com a confiança (opinião 4) e o feito (a mão de Treinado no caminho dele); fechado, não vai à mesa; cumprido, paga do bolso de quem pede (a prata não nasce) e fecha",
              f"antes da confiança: {'selado' if fechado else 'ABERTO'}; com ela: {'abriu (' + m.get('tipo', '?') + ')' if abriu else 'NÃO ABRIU'}; à mesa só depois de aberto: {'sim' if 'PEDIDO' in vc and 'PEDIDO' not in vc0 else 'NÃO'}; "
-             f"a prata somada antes e depois: {'igual' if pr == 0 else f'MUDOU {pr}'}; fechou: {'sim' if fechou else 'NÃO'}", ok)]
+             f"a prata somada antes e depois: {'igual' if pr == 0 else f'MUDOU {pr}'}; fechou: {'sim' if fechou else 'NÃO'}; o alvo é lugar de gente: {'sim' if gente_la else f'NÃO {alvos}'}; a paga que a bolsa não tem se diz: {'sim' if diz_certo else f'NÃO {fr}'}; de longe não se cumpre: {'sim' if longe else 'NÃO'}", ok)]
 
 
 METAS = dict(CL1=cl1, CL2=cl2_b3, CL3=cl3, CL4=cl4, CL5=cl5, CL6=cl6, CL7=cl7_11, CL8=cl8, CL9=cl9, CL10=cl10, CL12=cl12, MO=mo)
