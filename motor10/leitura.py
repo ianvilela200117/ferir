@@ -534,12 +534,12 @@ def _linha(o, n, com_outros=False, quem='você', cima=None):
 
 
 def cabeca(S, f, ops, curta=False):
-    """a linha de cima das ordens de alguém: como se escreve, o que ele faz sem ordem nova, e o que sai uma vez só (a ordem de magia e a Arte não ficam: com `sempre`, sim; a `curta` cala isto)"""
+    """a linha de cima das ordens de alguém: como se escreve, o que ele faz sem ordem nova, e o que sai uma vez só (a ordem de magia e a Arte não ficam: com `sempre`, sim). A `curta`, da tela cheia, só diz o que ele faz sem ordem nova"""
     L = _lt(); H = _hb().H; q = [nm for nm, tem in (('o feitiço', any(str(o.get('ordem')).startswith('lancar ') for o in ops)), ('a Arte', any(o.get('k') in H.ARTES for o in ops))) if tem]
     uma = f"; {' e '.join(q)} {'saem' if len(q) > 1 else 'sai'} uma vez, e com `sempre` no fim {'seguem' if len(q) > 1 else 'segue'}" if q and not curta else ''; era = S['ordens'].get(f['nome']); era = era if isinstance(era, dict) else None; pos = (era or {}).get('postura') or f.get('postura')
     mg = _mg(); segura = not era and S.get('magia') and hasattr(mg, 'sem_ordem') and mg.de_longe(S, f)      # (com a regra da MAGIA junto: quem luta de longe e está sem ordem não vai para cima, segura e pergunta)
     segue = 'segura e pergunta' if segura else 'ataca' if not era else 'vale a de antes' if era.get('acao') == 'unica' else f"segue `{L._escrita(era)}{' ' + pos if pos not in (None, 'firme') else ''}`"
-    return f"ORDENS DE AGORA, {f['nome']} (escreva `{f['nome']}: ORDEM`; sem ordem nova, {segue}{uma}):"
+    como = '' if curta else f"escreva `{f['nome']}: ORDEM`; "; return f"ORDENS DE AGORA, {f['nome']} ({como}sem ordem nova, {segue}{uma}):"
 
 
 def _vive(o, base):
