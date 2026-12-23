@@ -206,6 +206,7 @@ FRASE_NELA = {
     ('corta_fivela', 'ate'): 'até o {t}', ('chamar_fera', 'categoria_teto'): 'bicho de até grau {n}', ('dente_na_liga', 'materia_menos'): 'o dente vale por {n} de metal', ('pedra_gemea', 'le'): 'sabe {t}', ('pele_brasa', 'sem_deslocar'): 'por {n} turno{s}, nada o empurra nem o derruba', ('porta_minha', 'perigo'): 'mais {n} bicho{s} vagueando lá embaixo',
 }
 # o preço, em palavras (na luta, o que o unica_luta._preco ainda não diz; fora dela, tudo)
+FRASE_PRECO_NELA = {('ultima_martelada', 'durabilidade'): '{n} de durabilidade do martelo de forja (se tem um)'}      # quem paga não é a peça da obra
 FRASE_PRECO = {
     'acao': '{n} {a}', 'folego_custa': '{n} de fôlego', 'folego_cada': '{n} de fôlego por pessoa que pega', 'mana_custa': '{n} de Mana', 'pv': '{p}% do PV', 'pv_pct_fim': '{p}% do PV quando acaba', 'pv_se_cai': '{p}% do PV se cai', 'prata': '{n} de prata',
     'durabilidade': '{n} de durabilidade da peça', 'cansaco': '{n} de cansaço', 'cansaco_se_acaba_antes': '{n} de cansaço se a luta acaba antes', 'sono': '{n} de sono', 'fome': '{n} de fome', 'divida': '{n} de dívida', 'reacao': 'a reação', 'blocos': '{n} bloco{s}',

@@ -293,7 +293,7 @@ def _diz_o_preco(o, n, v, q, t, so_preco=False):
         if not w or not veio._do_preco(n, c) or c in V.JANELA or c in U.VIVOS: continue
         if c == V.MATERIA: ds = [unica_luta._quanto(m, x) if q == 'luta' else f'{x} de {m} da carga' for m, x in w.items()]
         elif c == 'acao' and q == 'luta': ds = [f"{w} {'ação' if w == 1 else 'ações'}"]
-        elif c in V.FRASE_PRECO: ds = [veio._frase(V.FRASE_PRECO[c], w)]
+        elif c in V.FRASE_PRECO: ds = [veio._frase(V.FRASE_PRECO_NELA.get((s, c), V.FRASE_PRECO[c]), w)]
         else: continue                                         # (o que o vocabulário só marca, como o preço de sempre)
         falta += [d for d in ds if d not in t]
     if q == 'luta' and not n.get('acao') and 'sem gastar ação' not in t: falta.append('sem gastar ação')
@@ -733,6 +733,10 @@ def ve13(n):
     R['o Convite LARGO e a Palavra na Boca LARGA: a vez a mais abre a guarda em dobro'] = all(veio.numeros(U.hab(k), g, 'largo', 'luta', True)['defesa'] == 2 * veio._base(U.hab(k), g, 'luta')['defesa'] for k in V.GUARDA_ABERTA for g in range(3) if veio.serve(U.hab(k), g, 'largo', 'luta'))
     t = '\n'.join(veio.mostra(conv, 0, 'fundo')); R['o texto do Convite FUNDO não diz que ele fica exposto (paga com a guarda)'] = 'exposto na luta' not in t and V.GUARDA_DOBRA_DIZ in t
     t = '\n'.join(veio.mostra(U.hab('quebra_dedo'), 0, 'fundo')); R['e o de quem fica exposto o diz'] = 'o deixa exposto na luta' in t
+    mal = [f'{o["nome"]} {q}' for o in (U.HABS[k] for k in USAVEIS if '+' not in k) for q, w in (('luta', 'exposto na luta'), ('numeros', 'mais cansado')) if (w in veio.diz_veio('fundo', o)) != (q in veio._lados(o) and any(veio.serve(o, g, 'fundo', q) for g in range(3)) and not (q == 'luta' and not veio.expoe(o['chave'])))]
+    R[f'a frase do FUNDO só cobra o que esta habilidade cobra (o exposto na luta, o cansaço fora dela) ({mal[:3]})'] = not mal
+    R['a guarda aberta em dobro da vez a mais é preço, e não se diz que ela vale menos'] = not any('vale menos' in veio.lado_diz(U.hab(k), 0, 'largo', 'luta') for k in V.GUARDA_ABERTA)
+    R['a Última Martelada gasta o martelo de forja, e não a peça da obra'] = '4 de durabilidade do martelo de forja' in veio.lado_diz(U.hab('ultima_martelada'), 0, 'fundo', 'numeros')
     R['o Rebite gasta a armadura, e o Racha-Tábua, o escudo: a linha não diz "a arma do alvo"'] = not any('a arma do alvo perde' in veio.lado_diz(U.hab(k), 0, 'fundo', 'luta') for k in ('ultima_martelada', 'porta_abaixo')) and 'a arma do alvo perde' in veio.lado_diz(U.hab('vendido_quente'), 0, 'fundo', 'luta')
     with rascunho():
         E, eu = PO.mundo('quebra_dedo', 0) if PO.classe_de('quebra_dedo') else (PU.quieto(__import__('vila_teste').cria), None)
