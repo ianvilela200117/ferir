@@ -1,0 +1,148 @@
+# A regra da sombra (a etapa 310, a equipe): o texto para o livro
+
+Escrito pela frente SOMBRA para quem junta. A regra mora no `sombra.py`, os números no `tabelas_sombra.py`, a prova no `provas_sombra.py` (SO1 a SO11). O capítulo novo é a parte (a); logo depois dela vai a lista das linhas dos outros capítulos que mudam, uma por uma, com o texto novo.
+
+## (a) O texto do REGRAS
+
+### A sombra: a masmorra do ladino, a mão na bolsa e o dia sem prata
+
+O ladino tinha ofício e não tinha trabalho: na masmorra, chegar sem ser visto só servia para atacar primeiro; na vila, o furto estava escrito e desligado. Aqui estão as duas coisas, e o que faz quem acorda sem prata nenhuma.
+
+#### 1. A boca da escada espera
+
+`masmorra.py atacar passagem` leva o grupo à boca do corredor, e **o grupo fica lá**: quem vai junto começa segurando o lugar, quem comanda também, e ninguém sai da boca antes da ordem do jogador. Quem segura bate em quem chega.
+
+- `NOME: atacar` (o nome de quem comanda) sai da boca. `grupo: atacar` solta os outros. `grupo: segurar` prende os outros de novo e **não mexe em quem comanda**.
+- Quem recua passa por trás, e quem segura atrás toma o lugar dele.
+- Quem segura e apanha de longe sem alcançar ninguém fica assim mesmo: a luta para uma vez e diz, e a escolha é do jogador.
+- Na boca a luta começa sempre perto. Com `inicio=colado` escrito junto, a mesa avisa que a passagem manda.
+- Só vale na luta aberta pela passagem: em toda outra luta nada mudou, golpe por golpe.
+
+#### 2. A recusa não conta o segredo
+
+O grupo que ouviu gente no escuro sabe que há gente, e não quantos, nem o que são, nem o que a sala guarda. Nenhuma recusa e nenhuma linha da tela conta mais do que isso. Quem está visto lê só as saídas que tem (atacar ou recuar).
+
+#### 3. O gesto escondido
+
+Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir guardado` (de gazua, grampo ou chave), `abrir SALA`, `procurar`, `desarmar`, `pegar`, e `contornar SALA`, que passa o grupo todo ao largo deles e entra na sala seguinte. Cada um é **um gesto**, e cada gesto é um teste de andar escondido de quem mexe (de contornar, o mais barulhento do grupo), em rolagem oculta, contra 20 + a Percepção do melhor vigia (+4 alerta, −6 dormindo), com o peso:
+
+| O que pesa | Quanto |
+| --- | --- |
+| o gesto | −4 |
+| cada gesto que a sala já sentiu | mais −4 (a sala esquece um por dia) |
+| a categoria da sala acima do Comum | −4 por degrau |
+| o chefe de pé ali | −10 |
+| a peça que vale mais do que a sala (só ao pegá-la) | −4 por degrau acima dela |
+
+**A chance vai à mesa antes**, na linha SEM SER VISTO, com a mesma conta do dado; a peça que vale mais do que a sala leva a chance dela à parte ("debaixo do olho deles"). Passou: ninguém se mexe, e o ato acontece (a fechadura e a armadilha têm depois o teste delas). **Falhou: eles acordam**, a sala fica alerta, o alarme da masmorra sobe 1, nada saiu do lugar, e o grupo escolhe entre a luta e o recuo.
+
+- **Escondido, `pegar` leva o que a mão leva calada:** até 40 de prata e 2 de cada bem, ou uma peça. Quem quer tudo mexe mais vezes, e cada vez pesa.
+- **A força não se esconde:** arrombar é recusado. A armadilha que ninguém achou, se estala, acorda a sala.
+- **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
+- **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não.
+- **O dragão que dorme** segue com a regra dele, o punhado (capítulo 20).
+
+Medido, na cripta da vila de teste (SO4): o ladino só, de Agilidade 80 e mão de Iniciante, leva em três rondas menos prata do que o grupo em dez dias, e é visto várias vezes. No mundo de verdade, uma ronda dele rende de 0 a 60 de prata conforme a masmorra, e nas mais fundas ele costuma morrer: é um caminho de quem sabe parar.
+
+#### 4. A mão na bolsa
+
+`manha.py furtar` lista as bolsas de hoje, com a chance de levar e a de ser pego. `manha.py furtar NOME` tenta: 1 bloco, de dia (das 8h às 20h), uma vez por pessoa por dia, só o personagem do jogador, só onde há povo, e só no mundo de verdade.
+
+O teste: 2d20 + os dados e o bônus da Agilidade + a manha (a Astúcia soma por cima) contra **23 + a Percepção da vítima, que não rola**, com o que pesa:
+
+| O que pesa contra a mão | Quanto |
+| --- | --- |
+| guarda, capitão ou mercador | +4 |
+| bolsa gorda (200 de prata ou mais) | +4, e a mão sai com 1,5 vez a prata |
+| quem já desconfia de você (opinião −2 ou pior) | +4 |
+| **o alerta da vila** | +3 por furto, por 7 dias; +3 a mais no próprio dia; +2 a mais se levou 15 de prata ou mais |
+
+**Passou:** 1d6 × (1 + metade do grau de manha) de prata, da bolsa da vítima, até o que ela tem. Ninguém viu, mas a vila dá pela falta, e o alerta sobe. **Falhou por pouco:** a mão volta vazia. **Falhou por 5 ou mais: é pego.** Tentar treina a manha (1 bloco).
+
+#### 5. Pego: a multa ou o cepo
+
+A guarda segura o personagem, e **nada mais anda antes da escolha**:
+
+- **a multa** (`manha.py multa`): três vezes o que a mão levaria, para o caixa da vila, sem gastar tempo. Cada vila a aceita duas vezes; daí em diante, ali, só o cepo;
+- **o cepo** (`manha.py cepo`): 3 dias na praça, a pão e água, com o mundo andando. É no cepo (ou no segundo flagrante) que nasce a alcunha **Mão-Leve**, e ela corre a estrada: onde chega, desconfiam de você antes de conhecê-lo.
+
+A vítima lembra −2 (−3 se a classe do ladino tem essa fraqueza), a guarda −2, cada um da vila −1; a notícia corre; o flagrante também sobe o alerta. O Casaco Vazio responde antes da guarda. Na mesa, quem lembra da mesma coisa sai numa linha só. Correr, lutar com a guarda ou alguém falar por ele é cena do Mestre: `manha.py solta "por quê"` tira a tranca, com o porquê escrito. A prisão é daquela vila: fora dela a guarda só espera.
+
+No SÓ O MESTRE vai a lista dos furtos sem dono daquela vila (quem deu pela falta, de quanto, em que dia): é cena pronta.
+
+#### 6. Sem prata
+
+Um bloco cada, um de cada por dia. Nenhuma prata nasce: a paga sai de uma bolsa que existe.
+
+| Ato | O que é | Paga |
+| --- | --- | --- |
+| `manha.py recado` | o caminho honesto: leva, traz e avisa (não de madrugada). Quem mandou lembra (+1, uma vez) | 2 de prata, certos; conta na jornada do dia |
+| `manha.py olheiro` | o caminho torto: vigia a rua para quem não quer ser visto. Percepção e manha contra 32. Falhar por 5 ou mais: a guarda lembra −1, e o alerta sobe 3 | 3 de prata; conta na jornada do dia |
+| `manha.py achado` | a moeda caída da bolsa de alguém com nome. Percepção e manha contra 29 | 1 a 3 de prata; não conta na jornada |
+| `manha.py devolve` | no mesmo dia, a moeda achada volta ao dono, que lembra (+1, uma vez) | |
+
+Com menos de 5 de prata, a mesa mostra os que ainda valem hoje, com a chance de cada um.
+
+#### 7. A palavra que o comando não conhece
+
+Nos comandos da masmorra e da mão na bolsa, a palavra desconhecida **recusa com a frase**, em vez de sumir calada: `ir SALA escondda` andava às claras, e `sair blocos=9` saía. (`escondida` vale por `escondido`.) `masmorra.py luz` sem dizer qual só mostra a luz: antes, apagava. Diante de uma armadilha, o nome da sala no lugar do número dela recusa e explica.
+
+#### 8. As metas (o banco: `provas_sombra.py`)
+
+| Meta | O que pede |
+| --- | --- |
+| SO1 | a boca: ninguém sai antes da ordem, e `grupo: segurar` não mexe em quem comanda |
+| SO2 | no escuro, nenhuma recusa nem tela conta quantos são ou o que a sala guarda |
+| SO3 | a chance da mesa é a do dado, em cada gesto; o que falha acorda a sala e não tira nada do lugar |
+| SO4 | o ladino só não rende mais do que o grupo, e corre risco |
+| SO5 e SO6 | a prata sai da bolsa da vítima, o alerta sobe e some, e nada anda antes da multa ou do cepo |
+| SO7 | com 0 de prata há sempre um caminho; de dia, o honesto e o torto |
+| SO8 | a renda do furto, em 28 dias: ficando numa vila só, até a diária do ofício do mesmo grau (com 10% de folga); andando por quatro vilas, até 1,6 diária, com a estrada no meio |
+| SO9 | quem não usa nada disto não sente nada |
+| SO10 | todo comando que o texto diz existe |
+| SO11 | o macaco: atos ao acaso, e nada quebra |
+
+Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta não baixa); quem anda acha a vila seguinte calma, e por isso rende mais, com a estrada, a cama e a fama de Mão-Leve por conta dele:
+
+| A mão | Agilidade | Uma vila só | Quatro vilas | A diária do ofício do mesmo grau |
+| --- | --- | --- | --- | --- |
+| Iniciante | 60 | 1,0 | 0,8 | 6 |
+| Iniciante | 80 | 3,7 | 6,6 | 6 |
+| Treinado | 70 | 3,1 | 6,2 | 12 |
+| Treinado | 85 | 8,1 | 13,2 | 12 |
+| Mestre | 75 | 6,6 | 10,7 | 20 |
+| Mestre | 90 | 11,6 | 20,5 | 20 |
+| Lendário | 95 | 17,2 | 27,8 | 20 |
+
+### O que muda nos outros capítulos
+
+1. **18, a abertura:** "(e o furto, que fica escrito para a etapa 3)" vira "e a mão na bolsa (o capítulo da sombra)".
+2. **18.13 inteiro** vira: "### 18.13 O furto. Ligado na etapa 310: a regra está no capítulo da sombra. A base é a que estava escrita (contra 20 mais a Percepção da vítima e o degrau de 3 da régua nova; 1d6 vezes 1 mais metade do grau; o triplo ou 3 dias); o que faltava era o freio, e ele é o alerta da vila: sem ele o ladino de começo tirava uns 34 de prata por dia."
+3. **18.14, o último parágrafo:** "o furto desligado" vira "a renda do furto na faixa dos ofícios".
+4. **18.15, a tabela:** a linha do furto vira "`python3 manha.py furtar [NOME] [ver]` · `multa` · `cepo` · `recado` · `olheiro` · `achado` · `devolve`: a mão na bolsa e o dia sem prata (o capítulo da sombra)".
+5. **18.16:** sai "O furto (etapa 3);".
+6. **17.2, os comandos:** entra `python3 masmorra.py contornar SALA`, "com gente na sala, sem ser visto: o grupo passa ao largo deles (2 lances; no escuro, o dobro)"; `luz` passa a `luz [tocha|feitiço|nada]`, "sem dizer qual, só mostra".
+7. **17.3, a tabela dos lances:** entra "passar ao largo de quem mora na sala: 2; sem luz e sem quem veja no escuro, o dobro".
+8. **17.6, item 1, o fim:** "Escolhe: atacar (...), esperar escondido (1 lance), **mexer na sala sem ser visto (o capítulo da sombra)** ou recuar sem ser visto."
+9. **17.6, item 4:** acrescenta "O grupo segura a boca até a ordem do jogador (o capítulo da sombra)."
+10. **19 (os textos dos povos), item 7:** "O furto não aparece nos textos: está desligado" sai: hoje existe.
+11. **31.7, a alcunha ruim:** "o furto visto, quando houver furto: o motor ainda não o tem" vira "o cepo por furto, ou o segundo flagrante".
+12. **32, a Astúcia:** "(os dois testes ainda não existem; quando entrarem, ela já soma)" vira "(o engano ainda não existe; quando entrar, ela já soma)".
+13. **A lista geral dos comandos:** "furtar ALVO (recusa: o furto é da etapa 3)" vira "furtar [NOME] [ver] · multa · cepo · recado · olheiro · achado · devolve".
+
+## (b) Para a cola do Mestre (o GUIA)
+
+**A sombra:** na boca da escada todos seguram até a ordem do jogador. Escondido com gente na sala: `abrir`, `procurar`, `desarmar`, `pegar`, `contornar SALA`, a chance na mesa; falhou, acordam. Na vila: `manha.py furtar [NOME]`; pego, `multa` ou `cepo`, e nada anda antes (a cena mudou: `solta "por quê"`). Sem prata: `recado`, `olheiro`, `achado`. O furto sem dono está no SÓ O MESTRE: vire cena.
+
+## (c) Para o MUDANCAS
+
+- **A sombra (`sombra.py`):** o grupo espera na boca da escada até a ordem; escondido, dá para abrir, procurar, desarmar, pegar e contornar, cada gesto com a chance dita antes; a recusa não conta mais quantos há no escuro.
+- **O furto ligado, com freio:** a bolsa é de alguém com nome, cada furto põe a vila em alerta por 7 dias, e quem é pego paga a multa ou vai três dias ao cepo; e quem está sem prata tem o recado, o olheiro e o achado.
+
+## Para quem junta
+
+- **`luta.py`, em `_troca`:** a minha linha nova (`if S.get('boca') and not avanca ...: return sombra.toma_o_lugar(...)`) fica logo acima da linha do retorno que a frente NOVAS mudou. As duas ficam, a minha primeira.
+- **`tabelas_mundo.MODULOS`:** `MODULOS += ['sombra']` está em linha própria, logo depois das `OBRAS`, para não brigar com a dos outros.
+- **Provas que mudaram de propósito:** `provas_manha.py` 18.13 (exigia o furto desligado; agora mede a renda), `provas_4b.py` (a frase da recusa do furto) e `provas_masmorra.py` (o robô solta o grupo na boca, como faz o jogador).
+- **O Passo Manso (a frente CATÁLOGO):** `sombra.por_pouco` já o chama. Com o módulo dela no motor, a falha por pouco de quem o tem não acorda a sala, e nada foi feito; sem o módulo, nada muda. O bônus dele entra sozinho na chance, pela conta do `manha.testa`.
+- **Entrada no save:** não precisa. As marcas (`marca.sombra_*`) toleram a falta.
