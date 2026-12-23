@@ -278,6 +278,7 @@ def robo(S, f, k, w):
         cs = [e for e in perto if not e['chao']]; ag = next((e for e in cs if e['nome'] == f.get('agressor')), None)
         return ((ag or min(cs, key=lambda e: (e['pv'] / e['pvmax'], e['nome'])))['nome'], None) if cs else False
     if k == 'virote_joga': return (perto[0]['nome'], None) if w['distancia'] else False
+    if h['g'].get('quebra') and L.T.FAMILIAS.get(HB._familia(S, w), {}).get('peso') == 'leve' and not any(pc and pc['cat'] > w['cat'] and L.inteiro(S, pc['item']) for e in perto for pc in e['partes'].values()): return False      # a arma leve fere pouco por golpe, e o fôlego a mais só se paga contra a armadura melhor que ela (medido: contra a igual, a adaga perdia de 2 a 6 pontos)
     return None
 
 

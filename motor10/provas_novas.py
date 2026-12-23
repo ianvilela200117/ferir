@@ -235,6 +235,9 @@ def nv3(n):
     # a armadura melhor que a arma
     for k in ('veia_pedra', 'faca_costela'):
         S, a, b = monta(k); w = luta.arma_de(S, a); a['_arte'] = dict(k=k, gr=3); f0 = a['fol']; q = novas.quebra(a, w, dict(cat=w['cat'] + 1), True, None); D[f'{HB.nome(k)}: só contra a armadura melhor que a arma, e sem cobrar fôlego a mais'] = q == an(k, 'quebra', 3) and a['fol'] == f0 + 1 and novas.quebra(a, w, dict(cat=w['cat']), True, None) is None and novas.quebra(a, w, dict(cat=w['cat'] + 1), True, .1) == .1
+    # o robô com a arma leve: a que vence armadura só sai contra a armadura melhor que a arma (contra a igual, o fôlego a mais não se paga)
+    for k, fam in (('veia_pedra', 'adaga'), ('faca_costela', 'adaga'), ('veia_pedra', 'espada')):
+        S, a, b = monta(k, fam=fam); w = luta.arma_de(S, a); igual = novas.robo(S, a, k, w); [pc.update(cat=w['cat'] + 1) for pc in b['partes'].values() if pc]; melhor = novas.robo(S, a, k, w); D[f"{HB.nome(k)}, o robô de {fam}: contra a armadura igual, {'não' if fam == 'adaga' else 'também'}; contra a melhor, sim"] = (igual is False) == (fam == 'adaga') and melhor is not False
     # a que não gasta ação: os golpes do turno são os de sempre
     def golpes(o):
         c = 0
