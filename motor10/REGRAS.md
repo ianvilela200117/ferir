@@ -306,6 +306,10 @@ A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
 
 **A ação que a única dá também lança** (a conferência do motor junto). A Hora Emprestada é da classe que lança, e a ação dela só servia para golpear: quem estava de feitiço pagava o PV e lançava as mesmas duas vezes; e as Gotas, que prometem "sem gastar a ação", perdiam o turno do rito de duas ações. Agora ela vale para o que ele mandar.
 
+**O mago não anda sozinho, também com a Arte** (entra no 40.8; a conferência do motor junto). Valia para o feitiço, e não para a Arte: solto o Dardo de Mana, ele ia ao inimigo bater de cajado com o resto da vez. Agora, sem outra ordem, quem luta de longe solta a Arte, segura onde está, e a luta pergunta. Se o alvo estava longe demais, ele anda só até a Arte alcançar. **E o alvo do feitiço que segue:** quando ele cai, a ordem `lancar ... sempre` acaba com ele, e a luta para na hora (antes, a vez seguinte ia inteira só para perguntar). O golpe, como sempre, passa ao inimigo mais perto.
+
+**A única que não gasta ação, de quem lança** (entra no 3.18; a mesma conferência). Mandada sozinha por quem está sem ordem, ela saía e o resto da vez virava golpe de adaga. Agora ele segura e a luta pergunta, e a linha já a escreve com o feitiço que vai junto: `fazer hora` e `lancar sangria em Rui sempre`. São as duas ordens de um comando só, e a conta é a das duas; quem já tem um feitiço que segue lê a única sozinha.
+
 ---
 
 ## 4. O banco de provas
@@ -2024,7 +2028,7 @@ A descida é como a saída de caça: **um ato aberto**, escrito em quem comanda 
 
 ```
 python3 masmorra.py ver                                     a masmorra vizinha (o que se diz dela), a descida aberta, o mapa visto, o que se faz daqui
-python3 masmorra.py descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]      (escondido: 1 lance a mais)
+python3 masmorra.py descer [MASMORRA] [com=ID,ID] [ordem=ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
 python3 masmorra.py ir SALA [escondido]                     1 lance (escondido 2; no escuro, o dobro)
 python3 masmorra.py escutar SALA [quem=ID]                  1 lance; rolagem oculta
 python3 masmorra.py procurar [quem=ID]                      2 lances; uma rolagem oculta para cada coisa escondida da sala
@@ -2035,7 +2039,7 @@ python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] · es
 python3 masmorra.py luta ["Nome: ordem"]                    a luta aberta (o ato.py luta roda); acabada, as contas saem sozinhas
 python3 masmorra.py pegar [tudo|prata|ITEM] [quem=ID]       1 lance (quem fica com a peça paga a parte dos outros nela)
 python3 masmorra.py descansar N [vigia=ID] · ordem ID,ID,... · luz [tocha|feitiço|nada] [quem=ID]      (sem dizer qual, só mostra)
-python3 masmorra.py voltar · sair                           1 lance por sala até a entrada · a volta para casa (com gente na escada, sem ser visto: ao largo deles, 47.3)
+python3 masmorra.py voltar · sair                           1 lance por sala até a entrada · a volta para casa
 SÓ O MESTRE: masmorra.py mapa [MASMORRA] · gera MOLDE "Nome" [vizinho=LUGAR] [niveis=N] [cat=K] [longe=N] · larga "por quê"
 ```
 
@@ -2083,7 +2087,7 @@ Quem vai junto é gente do lugar, viva e sem saída nem descida aberta (no mundo
 
 Quando o grupo entra numa sala com gente (ou gente chega a ele), a descida **para e conta o que se vê**. **O bloco que fecha no caminho fecha antes de o grupo olhar a sala nova:** se quem vagueia chega nesse bloco, acha o grupo ali, com quem mora na sala; é um encontro só, com uma atenção só (a surpresa rolada fica), e a mesa diz quem chega e quem já estava ali.
 
-1. **O grupo anda escondido** (`ir SALA escondido`; para a escada, `descer escondido`): o grupo anda no passo do mais barulhento. Rola quem anda pior escondido (o dado do ladino, capítulo 18: 2d20 + os dados e o bônus da Agilidade + a manha − a armadura do tronco − a luz) contra **20 + a Percepção do melhor vigia da sala, que não rola (37.1)**, +4 se estão alertas, −6 se dormem (o morto não dorme). Rolagem oculta. Passou: o grupo **vê primeiro** (no escuro, sem ninguém que veja nele, só ouve: sabe que há gente, não quantos). Escolhe: atacar (eles perdem o primeiro turno; a luta começa perto, colada, ou longe numa sala aberta), esperar escondido (1 lance), **mexer na sala sem ser visto** (47.3) ou recuar sem ser visto.
+1. **O grupo anda escondido** (`ir SALA escondido`): o grupo anda no passo do mais barulhento. Rola quem anda pior escondido (o dado do ladino, capítulo 18: 2d20 + os dados e o bônus da Agilidade + a manha − a armadura do tronco − a luz) contra **20 + a Percepção do melhor vigia da sala, que não rola (37.1)**, +4 se estão alertas, −6 se dormem (o morto não dorme). Rolagem oculta. Passou: o grupo **vê primeiro** (no escuro, sem ninguém que veja nele, só ouve: sabe que há gente, não quantos). Escolhe: atacar (eles perdem o primeiro turno; a luta começa perto, colada, ou longe numa sala aberta), esperar escondido (1 lance), **mexer na sala sem ser visto** (47.3) ou recuar sem ser visto.
 2. **Não escondido, ou falhou**: eles notam o grupo. Se estão alertas (ou o alarme está em 2 ou mais), ou são de emboscada (a gárgula, a aranha), quem vai na frente testa a atenção (2d20 + os dados e o bônus da Percepção + a manha contra 20 + a Agilidade deles, que não rola; oculta): falhou, **o grupo é surpreendido**. À toa, ninguém é surpreendido.
 3. **A porta fechada** com gente atrás: quem está do outro lado ouve, e a luta começa colada.
 4. **Puxar para o corredor**: quem não foi pego desprevenido e entrou vindo de um corredor de um pode esperar na boca dele (`atacar passagem`): a luta é na largura do corredor, e eles vêm um a um. O grupo segura a boca até a ordem do jogador (47.1).
@@ -4031,11 +4035,11 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 **Quem já tinha nascido** antes de haver veio não tem a marca: tudo dele sai como sempre, letra por letra, dado por dado.
 **A luta que ninguém vê** (24.2) não conta o veio: pesa a única pela medida de todo mundo.
 
-**A medida** (100 duelos por casa; 300 nas 237 que ficaram na beira da faixa, 400 em 4 e 900 em 23, na cena que serve a cada única, contra a mesma pessoa sem ela; pontos de vitória; `dados/medida_veio.json`). Todas as únicas de luta que têm número, nos três veios, 720 casas, cada uma dentro da faixa da raridade (33.15) com a folga do dado:
+**A medida** (100 duelos por casa; 300 nas 238 que ficaram na beira da faixa, 400 em 4 e 900 em 23, na cena que serve a cada única, contra a mesma pessoa sem ela; pontos de vitória; `dados/medida_veio.json`). Todas as únicas de luta que têm número, nos três veios, 720 casas, cada uma dentro da faixa da raridade (33.15) com a folga do dado:
 
 | Raridade | quantas | a faixa: a entrada, o teto da Plena | como todo mundo | FUNDO | LARGO | LEVE |
 | --- | --- | --- | --- | --- | --- | --- |
-| Comum | 14 | 1 a 5, até 10 | +2,9 e +6,2 | +4,0 e +7,4 | +3,0 e +6,0 | +3,2 e +7,3 |
+| Comum | 14 | 1 a 5, até 10 | +2,9 e +6,2 | +3,9 e +7,3 | +3,2 e +6,1 | +3,2 e +7,2 |
 | Incomum | 11 | 3 a 7, até 12 | +3,7 e +6,3 | +1,9 e +5,1 | +3,0 e +6,2 | +3,8 e +5,9 |
 | Rara | 66 | 5 a 10, até 20 | +5,9 e +10,8 | +4,3 e +9,4 | +5,2 e +10,4 | +4,1 e +9,1 |
 | Épica | 17 | 10 a 20, até 26 | +9,8 e +14,4 | +9,8 e +11,8 | +10,7 e +13,6 | +6,9 e +12,7 |
@@ -4046,7 +4050,7 @@ As de fora da luta não têm medida de duelo guardada: na luta, é só o uso peq
 
 O que passava da faixa perdeu o que passou, e está escrito nas tabelas: na luta, o FUNDO da Haste Fincada, do Tiro de Aviso, do Fel no Vento e do Cuspir Brasa é só o degrau de cima, o do Tombar o Tronco, o do Por Cima de Mim e o do Limo na Pedra crescem menos do que o quarto e a metade dos outros, e o da Guarda do Caído não vai mais longe do que o degrau de cima; a vez a mais do LARGO da Mão do Dono, do Salto da Vara e do Tombar o Tronco vale um degrau menos, e a do Onde a Seta Cai vem sem a segunda flecha; o LEVE do Refrão e do Virote Guardado (um feitiço e um tiro de graça) e o do Frasco de Centelha (a Mana voltaria maior do que entrou) não se oferecem. Fora dela, o FUNDO não melhora na Plena o que faria prata demais (a Gota Forte, o Vendido Ainda Quente, que na Firmada também não adianta a próxima encomendada), o que furaria a escada da obra (a Obra Prometida, o Ferro com Sede) nem o que passaria do teto do mato (ou ficaria encostado nele), de 8 de matéria por dia por cima de quem não a tem (o Dízimo do Mato, o Palmo a Mais, Onde o Bicho Come, a Raiz que Grita, a Semente Guardada e o Sumo do Dia, medidos numa estação de 91 dias). Duas foram ao contrário, porque a funda saía pior do que não ir fundo: o Convite chama o golpe, e exposto ele levaria metade a mais justamente nele (por isso a funda paga só com a guarda); e a Ponta e o Conto, na Recebida, cresce mais do que as outras, porque dois golpes de 4 de fôlego comiam o que ela dá e a funda ficava abaixo da de todo mundo. E em duas a de todo mundo, medida com os mesmos dados, já encosta no teto, e o veio soma pouco a ela: o Passo do Raio funda, na Recebida (+17,1; a de todo mundo, +15,1), e a Mão na Goela larga, na Plena (+24,8; a de todo mundo, +23,9).
 
-**O banco** (`python3 provas_veio.py [N] [ve1 ve2 ...]`): VE1 as tabelas · VE2 a conta dos três veios em toda habilidade · VE3 quem não tem veio não sente nada · VE4 a sexta pergunta · VE5 a troca · VE6 o texto diz o número que vale · VE7 na luta paga-se o que se diz · VE8 as ordens de fora da luta, em cada veio · VE9 as faixas · VE10 o save que já nasceu não sente nada · VE11 do nascimento à luta e de volta ao mundo · VE12 a bolsa, a escada da obra e a estação no mato. **Mudou número de única, de cena ou de veio, a medida se guarda de novo:** `python3 provas_veio.py guarda 100 fora`, e depois `guarda 300 fora` (a VE9 diz quais ficaram velhas).
+**O banco** (`python3 provas_veio.py [N] [ve1 ve2 ...]`): VE1 as tabelas · VE2 a conta dos três veios em toda habilidade · VE3 quem não tem veio não sente nada · VE4 a sexta pergunta · VE5 a troca · VE6 o texto diz o número que vale · VE7 na luta paga-se o que se diz · VE8 as ordens de fora da luta, em cada veio · VE9 as faixas · VE10 o save que já nasceu não sente nada · VE11 do nascimento à luta e de volta ao mundo · VE12 a bolsa, a escada da obra e a estação no mato · VE13 a linha que cabe no celular diz os números do veio e o exposto. **Mudou número de única, de cena ou de veio, a medida se guarda de novo:** `python3 provas_veio.py guarda 100 fora`, e depois `guarda 300 fora` (a VE9 diz quais ficaram velhas).
 
 ## 34. O peso: o fio, os laços e o perigo que chega (a etapa do peso)
 
@@ -4703,7 +4707,7 @@ o mago **não anda sozinho** para o inimigo, e a mesa só oferece o que faria al
 | passo curto | 2 | 4 | | some e aparece até 8 casas longe (`casa N`), sem golpe livre, e solto do feitiço que o prendia (agarrado, não sai: quem o segura vai junto) |
 | desfazer | 2 | 4 | 6 | tira dos seus o que prende, cega, cala, amarra ou amaldiçoa a mira; do inimigo, contra a Firmeza, o escudo, a guarda, a bênção, a seiva, a arma acesa, a casca; e o campo que o outro lado mantém |
 | tremor | 3 | 6 | 6 | longo: 1d8 em todos de uma casa, amigo ou inimigo, e os derruba |
-| queda de estrela | 4 | 8 | 8 | longo: 2d6 de fogo na casa e em mais uma de cada lado; queima, e não toca os seus |
+| queda de estrela | 4 | 8 | 8 | longo: 1d12 de fogo na casa e em mais uma de cada lado; queima, e não toca os seus |
 | destrancar | 1 | 2 | cena | uma fechadura da descida, sem chave e sem barulho; falhar por 5 ou mais emperra a porta |
 | ver através | 2 | 4 | cena | quem está do outro lado da porta (quantos, e de que espécie); quem lança magia lá dentro sente |
 | fogo manso | 1 | 3 | cena | o fogo da bancada conta como um preparo a mais (+2) na obra que se remata hoje, até a categoria do foco |
@@ -4820,7 +4824,7 @@ A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na
 
 O que vale 0 na régua vale noutra coisa: a faísca, o granizo e a unha da noite são o segundo feitiço que fere de quem nasce mago (e os dois últimos, os que o escuro não atrapalha), e o aguaceiro arma o gelo e o raio.
 O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; o pior, o escudo com três de cada lado). A luta sem nada disso sai igual à de antes, dado por dado.
-O feitiço do seu jeito fica na mesma régua. Os pares que mais somam: a sanguessuga barata e curta, +15; o estilhaço fundo, +13 a +15; o clarão barato, +15 contra a arqueira; o Velho do Ermo ligeiro, +16 (o de sempre dá o mesmo); a queda de estrela longa, +17 (a de sempre, +14); o tremor barato e sangrento, +15. O barato no grau 4 passava do teto (a queda de estrela ia a +22: dois numa luta), e não se oferece. (300 lutas por linha.)
+O feitiço do seu jeito fica na mesma régua. Os pares que mais somam: a sanguessuga barata e curta, +15; o estilhaço fundo, +13 a +15; o clarão barato, +15 contra a arqueira; o Velho do Ermo ligeiro, +16 (o de sempre dá o mesmo); o tremor barato e sangrento, +15; a queda de estrela longa, o mesmo que a de sempre. O barato no grau 4 passava do teto (a queda de estrela ia a +24: duas numa luta), e não se oferece. (De 200 a 600 lutas por linha.)
 
 ## 41. O céu do dia e a magia de improviso (a equipe do Dia 310)
 
@@ -5603,7 +5607,7 @@ python3 provas_4b.py 300 · provas_masmorra.py 300 · provas_manha.py 300 · pro
 python3 vila_teste.py PASTA [povo=POVO] [inclinacao=CAMINHO] [inclinacao2=CAMINHO] ...     a vila nova com o povo do personagem e a segunda inclinação (só do humano)
 python3 vila_teste.py fantasia PASTA [inclinacao2=CAMINHO]      acrescenta a etapa 4b a uma vila de teste que já tem a magia (só por eventos; recusa rodar duas vezes)
 
-python3 masmorra.py ver | descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
+python3 masmorra.py ver | descer [MASMORRA] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
 python3 masmorra.py ir SALA [escondido] | escutar SALA | procurar | abrir SALA|guardado [chave|gazua|grampo|força] | desarmar [N] | contornar [N|SALA] | disparar [N]      (quem=ID: quem faz; com gente na sala, sem ser visto: 47.3)
 python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] | esperar | recuar [quebra] | luta ["Nome: ordem"] ["grupo: ordem"] | pegar [tudo|prata|ITEM] | punhado
 python3 masmorra.py descansar N [vigia=ID] | ordem ID,ID,... | luz [tocha|feitiço|nada] [quem=ID] | voltar | sair
