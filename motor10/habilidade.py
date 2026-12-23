@@ -834,13 +834,16 @@ def _decide_arte(S, f, o, pagou):
     fôlego) e ela espera; o que falta de vez (o alvo caiu, a Mana, a arma) para a luta e pergunta. Com `sempre`, uma por turno, e a falta de fôlego só faz esperar"""
     k = o['hab']; sempre = o.get('sempre'); st, why = arte_pode(S, f, k, o.get('alvo'), o.get('casa'), pagou)
     def volta_ordem():
-        if o.get('antes'): S['ordens'][f['nome']] = o['antes']
-        else: S['ordens'].pop(f['nome'], None)
+        if o.get('antes') and not o['antes'].get('so_chega'): S['ordens'][f['nome']] = o['antes']
+        else:
+            S['ordens'].pop(f['nome'], None)
+            if S.get('magia'): __import__('magia').sem_ordem(S, f)      # (a equipe, leitura) o mago segura e a luta pergunta já, e não na vez seguinte, que se perdia inteira
     if st == 'espera' or (st == 'nao' and sempre and 'fôlego' in why): return None
     if st == 'sim' and (_an(k, 'recua', 0) or _an(k, 'afasta', 0)) and H.ARTES[k]['alvo'] == 'um' and f.get('_ra', 0) > 1 and (o.get('antes') or {}).get('acao') == 'atacar' and not _arte_arma(S, f, k)['distancia']: return None      # a que abre distância é o último gesto do turno: antes dela, ele bate
     if st == 'nao':
         volta_ordem(); L._para(S, f, f"a ordem {_contrai('de', k)} {'acabou' if sempre else 'não pôde'}: {why}", so_controlado=True); return None
     if not sempre: volta_ordem()
+    elif (o.get('antes') or {}).get('so_chega'): o['antes'] = dict(acao='segurar', so_chega=True)      # (a equipe, leitura) chegou: com o `sempre`, daí em diante solta uma por turno e segura
     if H.ARTES[k]['acoes'] == 0: _usa(f, k); f['hab_feitas'].append(k); arte_faz(S, f, k, o.get('alvo'), o.get('casa')); return None      # sem ação: sai já, e o turno segue
     return ('hab', k, o.get('alvo'), o.get('casa'))
 
@@ -855,7 +858,9 @@ def _ordem_arte(S, f, k, alvo, casa, ant, sempre, post):
     if st == 'nao' and sempre and novas.minha(k): st = arte_pode(S, f, k, alvo, casa)[0]      # (a equipe, novas) com `sempre`, o que falta no outro só faz esperar (a Hora Certa, o Bote): sai assim que ele se abrir
     if st == 'nao': sys.exit(f'{why}. Nada rolou.')
     if alvo and (ant is None or (st == 'espera' and ant.get('acao') == 'atacar')):      # enquanto a Arte espera o alcance, ele vai até o alvo dito
-        pq = post or (ant or {}).get('postura'); ant = dict(acao='atacar', alvo=alvo, **({'postura': pq} if pq else {}))
+        pq = post or (ant or {}).get('postura'); so = (ant is None or ant.get('so_chega')) and S.get('magia') and __import__('magia').de_longe(S, f)
+        ant = dict(acao='atacar', alvo=alvo, **({'postura': pq} if pq else {}), **({'so_chega': True} if so else {}))
+        if so and st != 'espera': ant = dict(acao='segurar', so_chega=True)      # (a equipe, leitura) O MAGO NÃO ANDA SOZINHO (40.8): o Dardo de Mana saía e, no resto da vez, ele ia ao inimigo bater de cajado. O `so_chega` acaba com a Arte, e a luta pergunta
     f['controla'] = True
     S['ordens'][f['nome']] = dict(acao='fazer', hab=k, alvo=alvo, antes=ant, **({'casa': casa} if casa is not None else {}), **({'sempre': True} if sempre else {}), **({'postura': post} if post else {})); return None
 
