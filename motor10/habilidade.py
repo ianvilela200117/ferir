@@ -1425,12 +1425,19 @@ def _vistas(E, S, f, pid):
     return ([['pessoa', pid, 'marca.vistas', 'poe', vistas]] + ([['pessoa', pid, 'marca.vencidas', 'poe', venc]] if venc != list(m.get('vencidas') or []) else [])) if mudou else []
 
 
+def _foge_cedo(S, lado):
+    """(o jogador de guerra) o que a conta rápida não vê: a parte deste lado que é presa e foge ao primeiro sangue (a corça), em logit; com a fuga cortada ela luta até o fim, e vale mais"""
+    L_ = [f for f in S['L'] if f['lado'] == lado]; q = H.DUREZA_FOGE
+    return sum(bool(f.get('bicho')) and f.get('coragem', 0) <= q['coragem'] for f in L_) / len(L_) * q['cercada' if S['lugar'].get('sem_saida') == lado else 'solta']
+
+
 def dureza_luta(S):
     """a dureza da luta para cada lado (6.2: a chance de perder, pela conta rápida, ao abrir; entre iguais, 3)"""
     import conta
     try:
         pa = [conta._perfil(f) for f in S['L'] if f['lado'] == 'A']; pb = [conta._perfil(f) for f in S['L'] if f['lado'] == 'B']
-        p = conta.chance_perfis(pa, pb)
+        p = conta.chance_perfis(pa, pb); z = _foge_cedo(S, 'B') - _foge_cedo(S, 'A')
+        if z: p = 1 / (1 + (1 - p) / p * math.exp(-z))      # (o jogador de guerra) as duas corças valiam dureza 3: marca, estalo, feito da classe e peça que cresce sem risco nenhum
     except (KeyError, ValueError, ZeroDivisionError, TypeError): p = 0.5
     return dict(A=H.dureza(1 - p), B=H.dureza(p))
 

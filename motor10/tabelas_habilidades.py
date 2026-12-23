@@ -23,6 +23,8 @@ MARCA_MAX = 6               # uma marca por cena, de 0 a 6: dureza + 1 (usada 3 
 USOS_MAIS = 3               # usada tantas vezes na cena: +1 na marca
 DUREZA_1_ATE = 2            # a dureza 1 dá marca até o Adepto; do Adepto em diante, não (quem só bate em fraco para no Adepto)
 DUREZA = (0.10, 0.30, 0.55, 0.80)           # a chance de dar errado: menos de 10% dureza 1 · 10 a 29% 2 · 30 a 54% 3 · 55 a 79% 4 · 80% ou mais 5
+DUREZA_FOGE = dict(coragem=-6, solta=2.3, cercada=1.2)      # (o jogador de guerra) a presa que foge ao primeiro sangue (a corça) vale menos luta do que a conta rápida diz: quanto se soma, em logit, à chance de quem a caça.
+# Medido em lutas de verdade: contra 2 corças a conta dava 64% e a luta 95%; com a fuga cortada (o cerco), 82%
 DUREZA_TRATAR = dict(leve=2, grave=3, caido=4)  # sem chance a medir, a coisa diz: no tratamento, a ferida leve 2, a grave 3, quem caiu 4
 DUREZA_OBRA_SEM_RISCO = 1   # o conserto e o ajuste não falham: dureza 1 (dão marca até o Adepto)
 VAGAS = 6                   # o teto de ANTES da árvore, que só o validador ainda lê (o save velho pode guardar 6): as vagas de hoje são as do nível, 4 no nível 5 (habilidade.vagas)
