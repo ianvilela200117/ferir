@@ -340,13 +340,16 @@ def acampa(E, pid, n, manto=()):
 def larga(E, pid, porque):
     p = _p(E, pid); v = (p.get('marca') or {}).get('viagem')
     if not isinstance(v, dict) or v.get('de') is not None: sys.exit(f"{p['nome']} não comanda viagem aberta")
-    if v.get('fase') == 'luta':
-        for l in E['turno']['lutas']:
-            if l['arq'] == v.get('luta') and not l['fim']: l['fim'] = 'largada'
+    if not (porque or '').strip(): sys.exit('diga por que a viagem é fechada: `viagem.py larga "por quê"`')
+    acabou, conta = ato.luta_da_saida(E, v.get('luta'), v.get('fase') == 'luta' and isinstance(v.get('encontro'), dict))      # (a equipe, acertos) como o `caca.py larga`
+    if acabou:
+        conta += '\n' + acerta(E, pid); v = (_p(E, pid).get('marca') or {}).get('viagem')
+        if not v: return conta
     todos = [pid] + [c for c in v.get('com', []) if c in E['gente']]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.viagem', 'poe', None] for q in todos if isinstance((E['gente'][q].get('marca') or {}).get('viagem'), dict)], quem=todos,
                   texto=f"o Mestre fecha a viagem de {p['nome']}: {porque}")
-    return 'A viagem foi fechada sem as contas.'
+    if acabou: return f'{conta}\nA viagem foi fechada ({porque}): as contas da luta entraram, e nada mais.'
+    return 'A viagem foi fechada sem as contas.' + conta
 
 
 def ver(E, pid):
@@ -371,7 +374,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a); op = dict(x.split('=', 1) for x in a if '=' in x and not x.startswith('"')); pos = [x for x in a if x not in [f'{k}={v}' for k, v in op.items()]]
     cmds = ('ver', 'ir', 'pagar', 'atacar', 'fugir', 'luta', 'segue', 'volta', 'acampa', 'larga')
     if not pos or pos[0] not in cmds and unica_oficio.U.sem_acento(pos[0]) not in unica_oficio.ORDENS['viagem']: print(__doc__); return
-    E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit('não há personagem')
+    E = estado.carrega(); pid = estado.pessoa_dita(E, op.get('quem'))
     c = pos[0]
     if c == 'ver': print(ver(E, pid)); return
     unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}; unica_oficio.ato_abre(E, pid)

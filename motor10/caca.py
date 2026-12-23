@@ -888,12 +888,15 @@ def larga(E, pid, porque):
     if s is None: sys.exit(f"{p['nome']} não tem saída aberta")
     if not (porque or '').strip(): sys.exit('diga por que a saída é largada: `caca.py larga "por quê"`')
     s = s if isinstance(s, dict) else {}                    # a saída pode estar torta: larga-se assim mesmo
-    for l in E['turno']['lutas']:
-        if s.get('luta') and l['arq'] == s['luta'] and not l['fim']: l['fim'] = 'largada'
+    acabou, conta = ato.luta_da_saida(E, s.get('luta'), s.get('fase') == 'luta' and ato.reto(_minha, E, pid))      # (a equipe, acertos) como o `ato.py luta larga`: diz o que a luta do meio já fez, e a que já acabou faz as contas dela
+    if acabou:
+        R = acerta(E, pid); conta += '\n' + R['texto']; s = saida(E['gente'][pid])
+        if not s: return dict(R, texto=conta)
     soltos = [c for c in (s.get('com') if isinstance(s.get('com'), list) else []) if c in E['gente'] and (E['gente'][c].get('marca') or {}).get('caca') is not None]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.caca', 'poe', None] for q in [pid] + soltos], onde=s.get('ermo') if s.get('ermo') in E['lugares'] else None, quem=[pid] + soltos,
                   texto=f"a saída de {p['nome']} é largada sem as contas: {porque}")
-    return dict(fase='fim', texto=f"A saída de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`.")
+    if acabou: return dict(fase='fim', texto=f"{conta}\nA saída de {p['nome']} foi largada ({porque}): as contas da luta entraram, e nada mais.")
+    return dict(fase='fim', texto=f"A saída de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`." + conta)
 
 
 def _agora(E, pid):
@@ -1055,7 +1058,7 @@ def main(a=None):
     if pos[0] == 'povoa':
         num = lambda k, pad: pad if k not in op else int(op[k]) if op[k].isdigit() else sys.exit(f'"{k}" é um número (veio "{op[k]}")')
         txt = povoa(E, pos[1], pos[2], perigo=num('perigo', 1), vizinho=op.get('vizinho'), longe_=num('longe', None), como=pos[3] if len(pos) > 3 else ''); estado.grava(E); print(txt); return
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver': print(TB.contrai('\n'.join(ver(E, pid) + le(E, pid)))); return
     if pos[0] == 'contrata':                                # (a etapa do Dia 310) o coletor e a escolta a soldo: é do contrato.py
         import contrato; out = contrato.comando(E, pid, pos, op); estado.grava(E); print(out); return

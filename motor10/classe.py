@@ -1234,6 +1234,10 @@ if __name__ == '__main__':
         print('\n'.join(L)); print(f"\n(a saída inteira: {arq})"); sys.exit()
     if not vale(E): sys.exit('as classes ainda não entraram neste save: `python3 classe.py entrada` (uma vez)')
     if not pid or pid not in E['gente']: sys.exit('não há o personagem')
+    pede = dict(ficha=(1, 'a classe: `classe.py ficha CHAVE`'), aceita=(1, 'a classe da oferta: `classe.py aceita CHAVE`'), recusa=(1, 'a classe da oferta: `classe.py recusa CHAVE`'), prova=(1, 'a classe da prova: `classe.py prova CHAVE`'),
+                exame=(1, 'a classe do exame e diante de quem: `classe.py exame CHAVE com=ID`'), segredo=(1, 'a classe Épica e quem a ensina: `classe.py segredo CHAVE com=ID` (ou `com=escrito`)'),
+                visto=(2, f"o contador ({', '.join(TC.VISTO_DIZ)}) e quantos: `classe.py visto CONTADOR N`"), torto=(1, 'o feito torto: `classe.py torto TORTO`'), voto=(1, 'se o voto quebra ou se é a penitência: `classe.py voto quebra "o que"`')).get(cmd)
+    if pede and len(pos) < pede[0] or cmd == 'missao' and pos[:1] == ['cumpre'] and len(pos) < 2: sys.exit(f"falta dizer {pede[1] if pede else 'de quem é o pedido: `classe.py missao cumpre ID`'}. Nada mudou.")      # (a equipe, acertos) uma frase, em vez de um erro de programa
     if cmd == 'ver': print('\n'.join(ver(E, pid))); sys.exit()
     if cmd == 'ficha': print('\n'.join(ficha_diz(E, pid, pos[0], op.get('mestre') == '1'))); sys.exit()
     if cmd == 'reconhece': L = reconhece(E, pid, grava_vistos=True)
@@ -1246,8 +1250,8 @@ if __name__ == '__main__':
         if pos and pos[0] == 'cumpre': L = missao_cumpre(E, pid, pos[1])
         else: L = [_missao_frase(E, q, m) for q, m in (_m(E['gente'][pid]).get('missoes') or {}).items()] or ['nenhum pedido aberto']
     elif cmd == 'cadeia': L = cadeia(E, pid, op.get('obra') or sys.exit('a cadeia pede obra=IID'))
-    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, int(op.get('dureza', 0)), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
-    elif cmd == 'visto': L = visto(E, pid, pos[0], int(pos[1]))
+    elif cmd == 'feito': L = feito(E, pid, pos[0] if pos and not pos[0].startswith('dureza') and TC.existe(pos[0]) else None, estado.numero_dito(op.get('dureza', 0), 'a dureza do feito (a escala vai de 1 a 5)', 0, 5), ' '.join(x for x in pos if not TC.existe(x)) or 'o feito', op.get('noticia') == '1')
+    elif cmd == 'visto': L = visto(E, pid, pos[0], estado.numero_dito(pos[1], 'quantos foram vistos', 1, 400))
     elif cmd == 'torto': L = torto(E, pid, pos[0]) or ['nada muda']
     elif cmd == 'presa': L = presa(E, pid, ' '.join(pos) or sys.exit('a presa pede o nome'))
     elif cmd == 'voto':

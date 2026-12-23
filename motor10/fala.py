@@ -298,7 +298,7 @@ def _regateio(E, pid, alvo, passos, jeito):
     if not mercado.tem_mercado(E, lid): sys.exit(f"{E['lugares'][lid]['nome']} não tem mercado: não há com quem regatear")
     m = p.get('marca') or {}
     if (m.get('regateio_dia') or {}).get(lid) == E['relogio']['dia']: sys.exit(f"{p['nome']} já regateou na loja daqui hoje (uma vez por loja por dia)")
-    passos = int(passos); degrau = {1: 'pequeno', 2: 'medio', 3: 'grande'}.get(passos) or sys.exit('o regateio é de 1, 2 ou 3 passos (pequeno, médio, grande)')
+    passos = estado.numero_dito(passos, 'o regateio pede os passos', 1, 3); degrau = {1: 'pequeno', 2: 'medio', 3: 'grande'}.get(passos) or sys.exit('o regateio é de 1, 2 ou 3 passos (pequeno, médio, grande)')
     it = E['itens']['itens'].get(alvo)
     gl = _hab(p, 'lingua')
     if it and it.get('dono') != pid and alvo in mercado.prateleira(E, lid) and not (gl is not None and H.num('lingua', 'prateleira', gl)):
@@ -443,7 +443,7 @@ if __name__ == '__main__':
     if not a: print(__doc__); sys.exit()
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     j = op.get('jeito', 'firme'); cam = op.get('caminho'); am = 'ameaca' in pos; sc = 'conta' in pos[1:]; pos = [x for x in pos if x != 'ameaca'] if pos else pos
     if sc: pos = [pos[0]] + [x for x in pos[1:] if x != 'conta']
     if pos[0] == 'conta' and len(pos) == 3:

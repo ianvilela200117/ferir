@@ -514,7 +514,7 @@ def main(a=None):
             L = [x for x in so_mestre(E)] if len(pos) == 1 else []
             for lid, cv in covis(E):
                 if len(pos) == 2 and lid != pos[1]: continue
-                if len(pos) == 2 or not L: L.append(f"{lid}: {cv} · cabeças {cabecas(E, lid)} · estoque {E['lugares'][lid].get('estoque')}")
+                if len(pos) == 2 or not L: L.append(f"{E['lugares'][lid]['nome']} [{lid}]: {cv['nome']} (teto {cv['teto']}{', com ' + cv['chefe'] if cv.get('chefe') else ', sem chefe'}{'' if cv.get('lider') else '; sem líder'}; desde o Dia {cv.get('desde')}, o último roubo no Dia {cv.get('ult_roubo')}) · cabeças {cabecas(E, lid)} · guarda {', '.join(f'{estado.nome_bem(b)} {q}' for b, q in (E['lugares'][lid].get('estoque') or {}).items() if q) or 'nada'}")      # (a equipe, acertos) saía o registro cru
             print('\n'.join(L) or 'não há covil.')
     else: print(__doc__)
 

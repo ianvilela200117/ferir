@@ -466,7 +466,7 @@ def luta_fecha(E, S, arq_luta=None):
         else:
             ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
             import atributos                                 # (a etapa dos atributos) a luta treina os três da luta (o par da mão da arma e a Vontade): 1 por rodada, até 6
-            ef += atributos.luta(E, pid, atributos.familia_de(E, f), S.get('r') or 1, ja=ef)
+            ef += atributos.luta(E, pid, atributos.familia_de(E, f, S), S.get('r') or 1, ja=ef, magia=dons.magia_da_luta(S, f))      # (a equipe, acertos) as rodadas em que ele lançou treinam a tradição
         novas = len(f['feridas']) - f['feridas_antes']
         mana_txt = next((f", Mana {min(x[4], estado.mana_max(p, True))} de {estado.mana_max(p, True)}" for x in mg if x[:3] == ['pessoa', pid, 'mana']), '') if not morto else ''       # a conta que vai à mesa: sem o dom que a pessoa não viu
         if p.get('jogador') and not morto: pv_mesa.append((len(linhas), pid, pv))      # (o conserto F) o PV do personagem que a linha diz é o do estado depois do evento (a subida, no mesmo evento, sobe o PV junto)
@@ -546,6 +546,27 @@ def luta_larga(E, arq_luta, porque):
     return f"luta largada: {abertas[0]['arq']} ({porque}). Nada voltou ao estado: o que houve nela entra por `estado.py mestre`." + _larga_conta(E, S)
 
 
+def luta_da_saida(E, arq, reta=True):
+    """(a equipe, acertos) O `larga` DA CAÇADA, DA DESCIDA E DA VIAGEM, como o `luta larga`: (a luta da saída já ACABOU no arquivo?, a frase). A que acabou não se larga: quem chama faz as contas dela (o `acerta` de cada
+    um) e só então fecha a saída; a que está no meio fica 'largada' no caderno, e a frase diz o que ela já tinha feito a cada um. O arquivo que se perdeu (ou não se lê): sem a conta, como antes. `reta`: a saída se descreve direito (a torta não
+    faz contas: larga-se)"""
+    try: S = json.load(open(estado.arq_abre(arq), encoding='utf-8')) if arq else None
+    except (ValueError, OSError): S = None
+    if not (isinstance(S, dict) and isinstance(S.get('L'), list) and 'fim' in S): S = None
+    if S and S['fim'] and reta:
+        import luta
+        return True, f"a luta desta saída já tinha ACABADO ({luta.resultado_diz(S)}): o que acabou não se larga, volta ao estado."
+    ab = [l for l in E['turno']['lutas'] if arq and l['arq'] == arq and not l['fim']]
+    for l in ab: l['fim'] = 'largada'
+    return False, _larga_conta(E, S) if ab else ''
+
+
+def reto(minha, E, pid):
+    """(a equipe, acertos) a saída (a caçada, a descida) se descreve direito? `minha` é a porta dela, que recusa a torta com a frase"""
+    try: minha(E, pid, vivo=False); return True
+    except SystemExit: return False
+
+
 def _larga_conta(E, S):
     """o que a luta largada no meio já tinha feito a cada pessoa do mundo, e que NÃO voltou ao estado (o save segue com o PV e o corpo de antes dela): a conta que o Mestre lê para decidir o que entra por `estado.py mestre`"""
     if not S: return ''
@@ -585,7 +606,7 @@ if __name__ == '__main__':
     cmds = ('comer', 'dormir', 'trabalhar', 'treinar', 'descansar', 'esperar', 'pecas', 'vestir', 'tirar', 'luta')
     if not pos or pos[0] not in cmds: print(__doc__); sys.exit()
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     n = lambda i: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else sys.exit(f'diga quantos blocos, em número inteiro (1 ou mais): `ato.py {pos[0]} 2`. Um bloco são 4 horas.')
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 ato.py {exemplo}`')       # uma frase por erro, em vez do uso inteiro
     if pos[0] == 'pecas': print('\n'.join(diz_pecas(E, pid))); sys.exit()

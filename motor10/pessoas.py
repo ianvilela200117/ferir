@@ -452,7 +452,8 @@ def conj_ficha(F, trad=None):
     if isinstance(fo, dict) and F.get('foco_cat') is not None:
         k = F['foco_cat'] - (0 if trad in T.FOCOS[fo['forma']]['de'] else TM.FOCO_OUTRA)
         if k >= 0: c, mais = k, -F.get('foco_falta', 0)
-    return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0)
+    nos = F.get('arv_conj', 0) + (F.get('povo_conj') or {}).get(trad, 0)      # (a equipe, acertos) o que os nós e o povo somam na Conjuração: a luta já somava, e a ficha não mostrava
+    return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0) + nos
 
 
 def _magia_linha(F):

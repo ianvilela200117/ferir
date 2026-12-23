@@ -1196,6 +1196,7 @@ def _guarda(tipo, sai, ce, km=None, degrau=False):
     """o que a peça guarda ao nascer, pela conta (ce): (o efeito do molde, os efeitos por escolher, os cheios por escolher, os cheios que se perdem). O MOLDE de número leva o
     primeiro cheio. Na FERRAMENTA, o cheio sem efeito de número onde cair se perde já ao nascer (a Comum não tem nenhum; a Incomum e a Rara, só o prumo; com o degrau
     emprestado, mais um de número da força de cima)."""
+    if not escolhe_agora(dict(tipo=tipo)): return [], 0, 0, 0      # (a equipe, acertos) a gazua não leva efeito: não nasce com "2 por escolher" que nenhum comando deixa escolher
     do_molde = []; cheios = ce['cheios']
     if ce['molde'] and km:
         m = {'chave': km}
@@ -1263,6 +1264,7 @@ def _diz_faixa(x, ce, teto, prumo=0, it=None, perdidos=0, molde_cheio=False):
     else:
         cru = O.da_regua(x['falta'] - O.do_prumo(prumo))
         inicio = f"faltaram {x['falta']} para a {nome_cima} ({cima}){conta_prumo}: {O.FAIXA_NOME[cru]}, {ce['faixa']} da faixa" + (' (o lastro dá 1)' if ce['faixa'] > cru else '')
+    if it is not None and not escolhe_agora(it): return inicio.rsplit(': ', 1)[0] + f" (a {it['tipo']} não leva efeito)"      # (a equipe, acertos)
     partes = [f"{ce['vintes']} dos 20"] + ([f"{ce['fagulhas']} da fagulha"] if ce['fagulhas'] else []) + (['1 do quase'] if ce['quase'] else []) + (['1 do laço de núcleo'] if ce.get('laco') else []) + (['1 da obra-prima no teto'] if x.get('mais_efeito') else []) + (['1 a menos pelo dado que abriu em 1'] if ce.get('tirado') else [])
     cap = O.efeitos_max(x['cat']); n = ce['livres']; total = ce['n'] + x.get('mais_efeito', 0)
     if not n and not ce['molde']: fim = 'nenhum efeito'
@@ -1970,7 +1972,7 @@ def main(a=None):
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1):       # uma frase por erro, em vez do uso inteiro
         sys.exit("diga quantos blocos de jornal, em número inteiro (1 ou mais): `python3 oficio.py jornal 2`" + (f' (veio "{pos[1]}")' if len(pos) > 1 else '') + '. Um bloco são 4 horas.')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     inteiro = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro, de zero para cima (veio "{op[k]}")') if k in op else None
     def peca(i):
         tipo = pos[i] if len(pos) > i else sys.exit('diga o que forjar: arma FAMILIA CATEGORIA, armadura MATERIAL CATEGORIA, escudo CATEGORIA ou gazua CATEGORIA. Veja o uso: python3 oficio.py')

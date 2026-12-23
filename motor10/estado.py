@@ -230,6 +230,21 @@ def eu(E):
     return next((k for k, p in E['gente'].items() if p.get('jogador')), None)
 
 
+# ---------- (a equipe, acertos) os argumentos de um comando: uma frase por erro, nunca um erro de programa na mesa ----------
+def pessoa_dita(E, pid=None):
+    """a pessoa do `quem=ID` (sem ele, o personagem); a que não existe é recusada com uma frase"""
+    pid = pid or eu(E) or sys.exit('não há personagem')
+    return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
+
+
+def numero_dito(txt, o_que, de=0, ate=None):
+    """o número inteiro escrito num comando, de `de` a `ate`; o que não é número, ou não cabe, é recusado com uma frase"""
+    try: n = int(str(txt).strip())
+    except (TypeError, ValueError): n = None
+    if n is None or n < de or (ate is not None and n > ate): sys.exit(f'{o_que}: um número inteiro' + (f', de {de} a {ate}' if ate is not None else f', {de} ou mais') + f' (veio "{txt}"). Nada mudou.')
+    return n
+
+
 # ---------- onde a pessoa está, e o arquivo de uma luta ----------
 def fora(E, pid):
     """o lugar onde a pessoa está, se SAIU do lugar onde mora: o ermo da saída de caça ou de coleta (marca.caca), ou a sala da descida aberta (marca.masmorra,
@@ -1393,8 +1408,9 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
             if kind == 'arvore':                            # (a build) o nó dá a que já existe: a origem passa à árvore, o grau sobe ao do degrau (as marcas, no mínimo as do grau)
-                r0 = hb[k]; r0['origem'] = org
+                r0 = hb[k]; r0['origem'] = org; tinha = r0.get('marcas', 0)
                 if _int(g) and g > r0.get('grau', 0): r0['grau'] = g; r0['marcas'] = max(r0.get('marcas', 0), H.MARCAS[g])
+                if _int(val.get('marcas')) and 0 < val['marcas'] <= H.MARCAS[4]: r0['marcas'] = max(r0['marcas'], tinha + val['marcas'])      # (a equipe, acertos) o ponto da build nunca se perde: as marcas do nó somam às que ela já tinha
                 return
             if kind in ('classe', 'legado') and (H.ORIGEM_TETO[kind] >= H.ORIGEM_TETO.get(velha, 0) or kind == 'classe'):      # (fase 4) a classe toma a habilidade que a pessoa já tem:
                 if H.apelao(k) and kind == 'classe' and not _classe_lendaria(org): return _erro(ef, 'o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção')
@@ -2327,6 +2343,7 @@ def mana_max(p, visivel=False):
     melhor = max([(ma.get(t, 0) if isinstance(ma, dict) else 0) + dm.get(t, 0) for t in T.TRADICOES] + [0])
     mx = T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
     if p.get('povo'): import povos; mx += povos.mod(p, 'mana')      # (a etapa do Dia 310) o gnomo tem mais Mana
+    if p.get('arvore'): import arvore; mx += arvore.mod(p, 'mana')      # (a equipe, acertos) a Mana dos nós da build entra no máximo de verdade (só a ficha da luta a somava, e o primeiro feitiço a perdia)
     if p.get('mana_funda') is not None:                     # (fase 5b) A MANA FUNDA: o preço do grau 5 deixa a máxima à metade até o dia (a virada a tira)
         import tabelas_magia_mundo as W
         mx = int(mx * W.GRAU5['mana'])
@@ -2352,7 +2369,8 @@ def firmeza(E, pid, visivel=False):
     if isinstance(g, dict) and _int(g.get('ate')) and g['ate'] > agora(E) and _int(g.get('cat')): amu = max(g['cat'], amu if amu is not None else -1)
     tronco = max((it['cat'] for it in eq['veste'] if 'tronco' in (it.get('cobre') or []) and it['dur'][0] > 0), default=None)
     dm = talento.doms_vistos(p) if visivel else talento.doms(p)
-    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
+    nos = __import__('arvore').mod(p, 'firmeza', (eq['arma'] or {}).get('familia')) if p.get('arvore') else 0      # (a equipe, acertos) a Firmeza dos nós vale também fora da luta (a maldição, o lugar maldito)
+    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0])) + nos
 
 
 def hoje(E, p, chave):
@@ -2447,6 +2465,7 @@ def lutador(E, pid, visivel=False, **mais):
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
+    if p.get('arvore'): d['arvore'] = list(p['arvore'])      # (a equipe, acertos) os nós da build vão à luta: o acerto, o dano, a Defesa, o PV, o fôlego... (a pessoa do mundo pagava o nó e a ficha não o via)
     import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
     d.update(mais)
     return d

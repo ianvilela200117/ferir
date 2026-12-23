@@ -22,6 +22,13 @@ def tem(E): return bool((E.get('mundo') or {}).get('meta'))
 def rivais(E, vivos=True): return [k for k, p in E['gente'].items() if isinstance(p, dict) and p.get('rival') and (not vivos or p['estado'] == 'vivo')]
 def faixa(p): n = p['nivel']; return 'novato' if n < 15 else 'oficial' if n < 50 else 'veterano' if n < 120 else 'Lenda'
 def plano(p): x = (p.get('marca') or {}).get('plano'); return x if isinstance(x, dict) else None
+def plano_diz(E, p):
+    """(a equipe, acertos) o plano da semana em palavras (saía o registro cru)"""
+    x = plano(p)
+    if not x or p.get('estado') != 'vivo': return 'nenhum'
+    a = x.get('alvo'); de = E['gente'].get(x.get('de')) or {}; lug = (E['lugares'].get(a) or {}).get('nome')
+    o = {'junto': f"vai junto com {de.get('nome', 'o grupo')}", 'descansa': 'descansa', 'forja': 'manda forjar um núcleo na capital', 'missao': f"cumpre a missão {a}", 'masmorra': f"desce {lug or 'uma masmorra'}", 'chefe': f"sai atrás de um chefe{' em ' + E['lugares'][str(a).split('|')[0]]['nome'] if str(a).split('|')[0] in E['lugares'] else ''}", 'caca': 'caça para viver'}.get(x.get('o_que'), str(x.get('o_que')))
+    return o + (f", até o Dia {x['ate']}" if x.get('ate') else '')
 
 
 def pecas_em_uso(E, pid): return [it for it in E['itens']['itens'].values() if it.get('dono') == pid and it.get('uso')]
@@ -629,7 +636,7 @@ if __name__ == '__main__':
         for k in rivais(E, vivos=False):
             p = E['gente'][k]; hb = p.get('habilidades') or {}
             import habilidade, tabelas_habilidades as TH                # (a parte 2, fase 2) as habilidades escondidas: só o Mestre as vê
-            print(f"- {p['nome']} [{k}] · nível {p['nivel']} · {p['estado']} · fama {p.get('fama', 0)} · {pontos(E, k)} pontos · plano: {plano(p)}"
+            print(f"- {p['nome']} [{k}] · nível {p['nivel']} · {p['estado']} · fama {p.get('fama', 0)} · {pontos(E, k)} pontos · plano: {plano_diz(E, p)}"
                   + (f" · habilidades: {', '.join(f'{habilidade.nome(x)} {TH.CURTO[habilidade.grau_de(r)]}' for x, r in hb.items())}" if hb else ''))
     elif a[0] == 'leilao':
         for i in lotes(E): print(f"- {i} {E['itens']['itens'][i]['nome']} ({T.CATS[E['itens']['itens'][i]['cat']]}), de {E['gente'][E['itens']['itens'][i]['dono']]['nome']}")

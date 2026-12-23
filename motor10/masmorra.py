@@ -1614,12 +1614,15 @@ def larga(E, pid, porque):
     if d is None: sys.exit(f"{p['nome']} não tem descida aberta")
     if not (porque or '').strip(): sys.exit('diga por que a descida é largada: `masmorra.py larga "por quê"`')
     d = d if isinstance(d, dict) else {}
-    for l in E['turno']['lutas']:
-        if d.get('luta') and l['arq'] == d['luta'] and not l['fim']: l['fim'] = 'largada'
+    acabou, conta = ato.luta_da_saida(E, d.get('luta'), d.get('fase') == 'luta' and ato.reto(_minha, E, pid))      # (a equipe, acertos) como o `caca.py larga`: a luta do meio diz o que já fez; a que já acabou faz as contas dela
+    if acabou:
+        R = acerta(E, pid); conta += '\n' + R['texto']; d = descida(E['gente'][pid])
+        if not d: return dict(R, texto=conta)
     soltos = [c for c in (d.get('com') if isinstance(d.get('com'), list) else []) if c in E['gente'] and (E['gente'][c].get('marca') or {}).get('masmorra') is not None]
     estado.aplica(E, 'mestre', [['pessoa', q, 'marca.masmorra', 'poe', None] for q in [pid] + soltos], onde=d.get('sala') if d.get('sala') in E['lugares'] else None, quem=[pid] + soltos,
                   texto=f"a descida de {p['nome']} é largada sem as contas: {porque}")
-    return dict(fase='fim', texto=f"A descida de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`.")
+    if acabou: return dict(fase='fim', texto=f"{conta}\nA descida de {p['nome']} foi largada ({porque}): as contas da luta entraram, e nada mais.")
+    return dict(fase='fim', texto=f"A descida de {p['nome']} foi largada sem as contas ({porque}). O que houve nela entra por `estado.py mestre`." + conta)
 
 
 # ---------- olhar ----------
@@ -2040,7 +2043,7 @@ def main(a=None):
         op.setdefault('por', pid)
         if vai_com(E['gente'][pid]): pid = vai_com(E['gente'][pid])
     if pos[0] == 'mapa':
-        mid = pos[1] if len(pos) > 1 else (descida(E['gente'][pid]) or {}).get('masmorra') or next(iter(masmorras(E, E['gente'][pid]['lugar'])), None)
+        mid = pos[1] if len(pos) > 1 else (descida(E['gente'][estado.pessoa_dita(E, pid)]) or {}).get('masmorra') or next(iter(masmorras(E, E['gente'][pid]['lugar'])), None)
         if not mid: sys.exit('diga a masmorra: `masmorra.py mapa MASMORRA`')
         print('\n'.join(mapa(E, mid))); return
     if pos[0] == 'gera':
@@ -2051,7 +2054,7 @@ def main(a=None):
         P = estado.valida(E)
         if P: sys.exit('A MASMORRA NASCEU TORTA (não foi gravada):\n  ' + '\n  '.join(P))
         estado.grava(E); print(f"{pos[2]} ({pos[1]}) nasceu, vizinha {_de(E, viz)}: o mapa é do Mestre (`masmorra.py mapa {ef[0][2]}`)."); return
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver': print('\n'.join(ver(E, pid) or [f"{E['gente'][pid]['nome']} não tem masmorra vizinha nem descida aberta."])); return
     arg = pos[1] if len(pos) > 1 and not (pos[0] == 'descer' and pos[1] == 'porta') else None
     if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None)

@@ -618,8 +618,15 @@ def ficha(F, p):
 
 
 # ---------- O QUE A LUTA DEVOLVE AO ESTADO (ato.luta_fecha chama, num evento só com a luta) ----------
+def magia_da_luta(S, f):
+    """(a equipe, acertos) CRESCE PELO QUE FAZ: (a tradição em que ele mais lançou nesta luta, em quantas rodadas lançou), ou (None, 0)"""
+    d = {t: rs for t, rs in (f.get('lancou_r') or {}).items() if rs}; return (max(d, key=lambda t: (len(d[t]), t)), len({r for rs in d.values() for r in rs})) if d else (None, 0)
+
+
 def _caminho_luta(S, f):
     import nivel as NV
+    t, n = magia_da_luta(S, f)
+    if t and 2 * n >= (S.get('r') or 1): return t            # (a equipe, acertos) quem lançou em metade das rodadas, ou mais, lutou de magia: o caminho é o da tradição (era sempre o da arma, e o cajado é maça: quem vencia de feitiço crescia no braço)
     w = f.get('arma') or {}; it = S['itens'].get(w.get('item')) if isinstance(w.get('item'), str) else w.get('item')
     return NV.caminho_da_arma((it or {}).get('familia') or (it or {}).get('forma'))
 
@@ -639,7 +646,7 @@ def volta(E, S, f, pid, ja=()):
     # a EXPERIÊNCIA: cada inimigo vencido (caiu, morreu, fugiu, rendeu-se) que ele feriu
     vencidos = [e for e in inimigos if e['estado'] in ('caido', 'morto', 'fugiu', 'rendido') and f['nome'] in (e.get('feriram') or [])]
     niveis = [NV.nivel_vencido(e, f) for e in vencidos]; x = []
-    if niveis: x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef); ef += x      # (a frase dela sai com a do feito primeiro, abaixo)
+    if niveis: tr = magia_da_luta(S, f)[0]; x = NV.feito(E, pid, niveis, _caminho_luta(S, f), 'a luta', ja=ja + ef, mais=(T.TRADICOES[tr],) if tr else ()); ef += x      # (a frase dela sai com a do feito primeiro, abaixo)
     # o PESO DA MÃO: +1 de cansaço por peso que havia no fim
     if f.get('peso'): ef.append(['pessoa', pid, 'cansaco', 'soma', int(f['peso'])])
     # (o conserto da fase 3, 7.9) AS ALCUNHAS DA LUTA: o dono de uma frente e o dragão mortos por ele (boas); alguém da guarda morto por ele (ruim); o Peito de Carvalho rendido (ruim)
@@ -905,7 +912,7 @@ if __name__ == '__main__':
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver': print('\n'.join(linha(E, pid)) or f"{E['gente'][pid]['nome']} não sabe de dom, jura, alcunha nem vício em si."); sys.exit()
     if pos[0] == 'mestre': print('\n'.join(so_mestre(E, todos='todos' in pos[1:], pistas=True))); sys.exit()
     if pos[0] == 'jura' and len(pos) == 2: out = jura_faz(E, pid, pos[1], op.get('testemunha'))
