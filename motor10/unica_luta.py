@@ -867,6 +867,7 @@ def _seta_acha(S, f):
 def fim_rodada(S):
     """a rodada fecha: a aura de quem caiu se apaga (o pendão no chão assusta os seus), o lugar armado que venceu some, o que cura por rodada cura, o que o corpo devia se paga"""
     _luta()
+    if S.get('veio_deve'): import veio; veio.cobra(S)      # (a equipe, veio) o exposto de quem usou a única FUNDA nesta rodada
     for a in list(S.get('uni_auras') or ()):
         d = L.por_nome(S, a['de'])
         if not d or d['estado'] != 'pe' or d['turnos_n'] > a['ate']:
@@ -888,6 +889,7 @@ def fim_rodada(S):
 
 def comeco(S, f):
     """o turno de f começa (o de qualquer um, numa luta de únicas). Devolve as ações a mais (ou a menos) deste turno"""
+    if S.get('veio_deve'): import veio; veio.cobra(S)      # (a equipe, veio) o exposto de quem usou a única FUNDA no turno que acabou
     S['uni_vez'] = f['nome']; mais = 0
     if f.get('uni'):
         velhos = [u for u in f['uni'] if u['ate'] < f['turnos_n']]; f['uni'] = [u for u in f['uni'] if u['ate'] >= f['turnos_n']]

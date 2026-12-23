@@ -397,6 +397,7 @@ def ficha(F, p):
         for c in acesas(p):                                 # o feito torto (as Secretas): a única dele puxa o sabor do caminho de quem o fez
             P, ps = TC.do_registro(c, None)
             if any(str(k).startswith('sabor_') for k in ps): [out[k].update(torto=1) for k in P if k in out]
+        if (p.get('marca') or {}).get('veio_unica'): import veio; veio.na_ficha(out, p)      # (a equipe, veio) o veio da única dele vai à luta: out[chave]['v']
         F['unicas'] = out
         if not F.get('mana_max') and any((U.numeros_luta(U.hab(k), u['g']) or {}).get('mana_custa') for k, u in out.items()):      # a Mana do corpo (a que o estado.lutador já lê de toda pessoa do mundo): a gente gerada sem feitiço vinha com 0, e a Chama de Voto nunca se pagava
             import tabelas as T; at = F.get('atributos') or {}; F['mana_max'] = F['mana'] = T.mana_max(at.get('Afinidade', 50), at.get('Vontade', 50), 0)
@@ -418,7 +419,9 @@ def do_dia(E, pid):
 
 def luta_n(f, chave):
     """os números da habilidade na luta, no degrau de quem a tem (do trio: os do par, um degrau acima)"""
-    u = f['unicas'][chave]; o = U.hab(chave); return U.numeros_luta(o, u['g'])
+    u = f['unicas'][chave]; o = U.hab(chave)
+    if u.get('v'): import veio; return veio.luta(f, chave, o, u)      # (a equipe, veio) os números do veio dele (e o preço da vez a mais, no LARGO)
+    return U.numeros_luta(o, u['g'])
 
 
 def luta_pode(S, f, chave, n=None, alvo=None):
@@ -452,6 +455,7 @@ def luta_gasta(S, f, chave, n=None, sem=()):
     if (n.get('pv') or 0) < 0 and 'pv' not in sem: q = _pv_do_preco(f, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q
     if (n.get('cansaco') or 0) > 0 and 'cansaco' not in sem: f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']      # (o fecho da luta cobra: habilidade.volta)
     if n.get('divida') and 'divida' not in sem: f['divida'] = f.get('divida', 0) + n['divida']                              # (e o ato.luta_fecha soma a dívida)
+    if ((f.get('unicas') or {}).get(chave) or {}).get('v') == 'fundo': import veio; veio.deve(S, f)      # (a equipe, veio) quem usou a FUNDA fica exposto quando este turno acabar
 
 
 def da_luta(E, f):
