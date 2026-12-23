@@ -116,13 +116,14 @@ def nao_inteiro(E, c):
     return f"{q['nome']}: " + ' · '.join(L) if L else None
 
 
-def merenda(E, com, L):
+def merenda(E, com, L, forcada=False):
     """NO ERMO, QUEM VAI JUNTO COME DA PRÓPRIA CARGA quando a fome cobra (o primeiro limiar): ninguém manda nele, e ninguém passa fome com comida no alforje.
-    Não vale para o personagem (esse come quando o jogador manda). Uma linha na mesa por pessoa."""
+    Não vale para o personagem (esse come quando o jogador manda), salvo na volta forçada: quem perdeu a luta e sobrou vivo vai para casa na hora, sem o jogador ter onde mandar
+    (o jogador de guerra: ele se arrastava até a porta e morria de fome com a comida na bolsa). Uma linha na mesa por pessoa."""
     if estado.luta_aberta(E): return
     for c in com:
         q = E['gente'].get(c); n = 0
-        if not q or q.get('jogador') or q['estado'] != 'vivo': continue
+        if not q or (q.get('jogador') and not forcada) or q['estado'] != 'vivo': continue
         while E['gente'][c]['corpo']['fome'] >= M.LIMIARES['fome'][0] and (E['gente'][c].get('carga') or {}).get('comida', 0) >= 1:
             import magia_mundo; rc, gasta = magia_mundo.racao(E, c)      # (a etapa do Dia 310) a comida conservada não se gasta nesta refeição
             estado.aplica(E, 'comer', ([['pessoa', c, 'carga.comida', 'soma', -rc]] if rc else gasta) + [['pessoa', c, 'fome', 'soma', M.REFEICAO]], onde=estado.onde(E, c), quem=[c], texto=f"{q['nome']} come da própria carga"); n += 1
@@ -817,6 +818,7 @@ def acerta(E, pid):
         L.append(_resta(s2['restam'], ' de procura' if s['quer'] == 'caça' else ' de coleta')); R.update(fase='procura', texto='\n'.join(L)); return R
     caiu = meu.get('estado') == 'caido'
     L.append(f"{p['nome']} " + ('caiu, e o bicho largou o corpo por morto: volta arrastando-se.' if caiu else 'larga o campo e volta.'))
+    merenda(E, [pid], L, forcada=True)                      # (o jogador de guerra) a volta é na hora: ele come do que leva antes de ir
     V = volta(E, pid, L, arrasta=caiu); R.update(fase=V['fase'], texto=V['texto']); return R
 
 
@@ -889,7 +891,7 @@ def _morreu(E, pid, L, s=None):
     p = E['gente'][pid]; s = saida(p) or s
     if saida(p): _marca(E, pid, None, f"{p['nome']} não volta do ermo")
     elif s and _soltam(E, s): estado.aplica(E, 'cacar', _soltam(E, s), onde=s.get('ermo'), quem=[pid], texto=f"{p['nome']} não volta do ermo")
-    return dict(fase='morto', texto='\n'.join(list(L) + [f"{p['nome']} {estado.morte_diz(E, p)}: o que levava fica lá, com o corpo. A saída acaba aqui."]))
+    return dict(fase='morto', texto='\n'.join(list(L) + [f"{p['nome']} {estado.morte_diz(E, p)}{' (a fome levou o que restava dele)' if p['corpo']['fome'] >= M.LIMIARES['fome'][1] else ''}: o que levava fica lá, com o corpo. A saída acaba aqui."]))
 
 
 def larga(E, pid, porque):

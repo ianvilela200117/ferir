@@ -888,6 +888,28 @@ def _ate_a_luta(E, pid, alvo, com=(), vezes=30):
     return False
 
 
+def _quem_cai_come(n):
+    """(o jogador de guerra) quem perde a luta e sobra vivo volta na hora, sem o jogador ter onde mandar: com a fome cobrando e comida na bolsa, ele come antes de se arrastar (morria de fome na porta de casa,
+    com seis refeições nas costas); sem comida, a fome leva quem voltou por um fio, e a tela diz que foi ela"""
+    def cai(comida):
+        for sem in range(1, 60):
+            with rascunho():
+                E = mundo(sem, fauna={'lobo': 12}, prata=100); cacador(E, 'eu'); estado.grava(E)
+                if not _ate_a_luta(E, 'eu', 'lobo'): continue
+                arq = caca._arq(caca.saida(E['gente']['eu'])); S = json.load(open(arq, encoding='utf-8'))      # o desfecho é posto à mão (como nas contas do morto): o caçador caído, os lobos com o campo
+                for f in S['L']:
+                    if f.get('id') == 'eu': f['estado'] = 'caido'; f['pv'] = 0
+                S['fim'] = 'B'; S['r'] = max(1, S['r']); S['posto_a_mao'] = True; json.dump(S, open(arq, 'w', encoding='utf-8'), ensure_ascii=False)
+                p = E['gente']['eu']; p['corpo']['fome'] = 7; p['carga'] = {'comida': comida} if comida else {}; E['relogio']['bloco'] = M.BLOCOS_DIA - 1      # a volta atravessa a virada do dia
+                quieto(ato.luta_roda, E, arq, []); t = quieto(caca.volta, E, 'eu')['texto']; p = E['gente']['eu']
+                return p['estado'], (p.get('carga') or {}).get('comida', 0), t, not estado.valida(E)
+        return None, 0, '', False
+    e1, c1, t1, v1 = cai(3); e2, c2, t2, v2 = cai(0)
+    come = e1 == 'vivo' and c1 < 3 and 'come da própria carga' in t1; seca = e2 == 'morto' and 'a fome levou' in t2
+    return ('QUEM CAI COME ANTES DE SE ARRASTAR: a volta de quem perdeu é na hora, e ele come do que leva, se a fome cobra; sem comida, a fome que mata diz que foi ela',
+            f"caído com fome 7 e 3 de comida: {e1}, com {c1} de comida em casa; caído com fome 7 e a bolsa vazia: {e2}, e a tela diz a causa: {sn('a fome levou' in t2)}; estado inteiro: {sn(v1 and v2)}", come and seca and v1 and v2)
+
+
 def _as_contas_do_morto(n):
     """a luta acabada pelo `ato.py luta roda`, com quem comandava MORTO: o comando seguinte da caça (`volta` ou `luta`) faz as mesmas contas (o chefe sai da contagem, o núcleo nasce)"""
     for sem in range(1, 120):
@@ -1685,7 +1707,7 @@ def provas(n=300):
                     ('O NÚCLEO DO CHEFE', _o_nucleo), ('A CONTA FECHA', lambda: _a_conta(P, A)), ('A AMEAÇA É LIDA ANTES', lambda: _a_ameaca_antes(n)), ('O BICHO QUE VIU O CAÇADOR', lambda: _o_que_viu(n)), ('A FUGA COM O PESO NOVO', lambda: _a_fuga(n)),
                     ('A LUTA É A DO ato.py', lambda: _a_luta_do_ato(n)), ('A PRESA FERIDA', lambda: _a_presa_ferida(n)), ('QUEM MORRE NO ERMO', lambda: _quem_morre(n)), ('A VIRADA', lambda: _a_virada(n)),
                     ('A COLETA', lambda: _a_coleta(n)), ('A MAESTRIA DE CAÇA', lambda: _a_maestria(n)), ('O ROBÔ VIVE DE VERDADE', lambda: _o_robo_vive(P)), ('AS RECUSAS', lambda: _as_recusas(n)), ('A MESA', lambda: _a_mesa(n)),
-                    ('AS CONTAS DO LÍDER MORTO', lambda: _as_contas_do_morto(n)), ('O DESPOJO É DE QUEM LUTOU ATÉ O FIM', lambda: _o_despojo_de_quem_ficou(n)), ('FORA É FORA', lambda: _fora_e_fora(n)), ('A LOJA NÃO É ACHADO', lambda: _a_loja_nao_e_achado(n)), ('A PASTA DO SAVE MUDA DE LUGAR', lambda: _a_pasta_muda(n)), ('O ALVO QUE NÃO VIVE ALI', lambda: _o_alvo_que_nao_vive(n)), ('A LÍNGUA DA CAÇA', lambda: _a_lingua_da_caca(n)),
+                    ('AS CONTAS DO LÍDER MORTO', lambda: _as_contas_do_morto(n)), ('QUEM CAI COME', lambda: _quem_cai_come(n)), ('O DESPOJO É DE QUEM LUTOU ATÉ O FIM', lambda: _o_despojo_de_quem_ficou(n)), ('FORA É FORA', lambda: _fora_e_fora(n)), ('A LOJA NÃO É ACHADO', lambda: _a_loja_nao_e_achado(n)), ('A PASTA DO SAVE MUDA DE LUGAR', lambda: _a_pasta_muda(n)), ('O ALVO QUE NÃO VIVE ALI', lambda: _o_alvo_que_nao_vive(n)), ('A LÍNGUA DA CAÇA', lambda: _a_lingua_da_caca(n)),
                     ('QUEM VAI JUNTO CUIDA DE SI', lambda: _quem_vai_junto(n)), ('CINCO SAÍDAS EM CINCO DIAS', lambda: _cinco_saidas(n))):
         roda(nome, f)
     return out + provas_coleta(n) + provas_contrato(n)

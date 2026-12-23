@@ -233,7 +233,7 @@ def abre_ef(E, F):
         f = ((E['mundo'].get('frentes') or {}).get(fid) or {}) if fid else {}
         if f and not f.get('fim') and f.get('passo', 0) > 0: ef.append(['mundo', 'frentes', fid, 'passo', 'soma', -1])
     if k == 0:
-        L.append(f"A PRIMEIRA CAMADA DO FIO: você descende {estado.de_nome(ant['diz'])}" + (f" ({ant.get('feito')})" if ant.get('feito') else f", que fez {ant['peca']}" if ant.get('peca') else '') + f". O erro: {F['erro']['diz']}.")
+        L.append(f"A PRIMEIRA CAMADA DO FIO: você descende {estado.de_nome(ant['diz'])}" + (f" ({__import__('historia_publica').limpa(ant['feito']).rstrip('.')})" if ant.get('feito') else f", que fez {ant['peca']}" if ant.get('peca') else '') + f". O erro: {F['erro']['diz']}.")
         if F['camadas'][2]['k'] == 'feito' or F.get('berco') == 'forja':
             cur = (p.get('marca') or {}).get('prep_receita')
             if not isinstance(cur, int) or cur < TF.RECEITA_CAT: ef.append(['pessoa', pid, 'marca.prep_receita', 'poe', TF.RECEITA_CAT]); L.append(f"a receita do mestre: o preparo da receita até o {['Comum', 'Incomum', 'Raro', 'Épico'][TF.RECEITA_CAT]}")
