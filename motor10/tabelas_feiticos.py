@@ -4,7 +4,9 @@ Entra em cima das duas tabelas de hoje, sem mudar nenhum feitiço velho:
   tabelas.FEITICOS.update(T1)  ·  tabelas.TRUQUES + TRUQUES_NOVOS  ·  tabelas_magia.FEITICOS.update(T2)  ·  agora.FEITICO_FAZ.update(FAZ)  ·  tabelas_magia_mundo.CENA = CENA
 
 Os campos novos do T2 (os outros são os de sempre):
-  elem     fogo · raio · gelo · vento: o que a COMBINAÇÃO lê (magia._combina)
+  elem     fogo · raio · gelo · vento · sombra: o que a COMBINAÇÃO lê (magia._combina)
+  limpa    só o alto do terreno e a cegueira pesam na mira (o granizo cai de cima)
+  mais_um  pega também o inimigo mais perto do alvo, a até tantas casas dele (um lance para cada um)
   deixa    (estado, turnos): o que o feitiço de dano põe em quem ele fere
   lado     a área pega também tantas casas de cada lado da casa mirada
   derruba  quem a área fere vai ao chão (a lei de derrubar de sempre)
@@ -23,6 +25,7 @@ NOVOS = {
     'clarão':            (F('arcano', 1, 3), dict(tipo='poe', alc=6, poe='cego', dur=3, todos=True), 'cega os inimigos de uma casa: erram muito mais, e não acertam em cheio'),
     'rajada':            (F('arcano', 1, 2), dict(tipo='empurra', alc=4, casas=3, derruba=True, elem='vento', sem_livre=True), 'o vento joga o inimigo para trás e o derruba, antes que ele bata; leva a névoa'),
     'breu':              (F('arcano', 1, 2), dict(tipo='poe', alc=8, poe='untado', dur=4), 'cobre o alvo de breu: anda pouco, e o fogo pega nele muito mais'),
+    'faísca':            (F('arcano', 1, 2), dict(tipo='dano', alc=5, dado='1d6', elem='fogo', mais_um=1), 'fogo que pula: fere o alvo e mais um a 1 casa dele, cada um menos do que a seta'),
     'fio-aceso':         (F('arcano', 1, 2), dict(tipo='escudo', alc=4, poe='acesa', dur=99), 'acende a arma de um dos seus até o fim da luta: fere mais, queima e corta fantasma'),
     'estilhaço':         (F('arcano', 2, 4), dict(tipo='dano', alc=8, dado='2d8', deixa=('lento', 3), elem='gelo'), 'fere com gelo, e o alvo quase não anda'),
     'passo-curto':       (F('arcano', 2, 4), dict(tipo='salto', alc=0, casas=8), 'some daqui e aparece longe, sem levar golpe na saída'),
@@ -44,6 +47,7 @@ NOVOS = {
     # ---------- VERDE ----------
     'vinha':             (F('verde', 1, 2), dict(tipo='empurra', alc=6, casas=-3), 'um cipó arrasta o inimigo para perto de você'),
     'casca':             (F('verde', 1, 2), dict(tipo='escudo', alc=4, poe='casca', dur=99), 'pele de casca num dos seus até o fim da luta: os golpes tiram menos; o fogo, mais'),
+    'granizo':           (F('verde', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='gelo', limpa=True), 'gelo que cai do alto: o escuro, a chuva, a cobertura e gente no caminho não atrapalham'),
     'aguaceiro':         (F('verde', 1, 2), dict(tipo='campo', alc=0, poe_campo=('chuva',)), 'faz chover na luta: flecha e feitiço erram mais, e todos ficam molhados'),
     'enxame':            (F('verde', 2, 6), dict(tipo='area', alc=6, dado='1d4', veneno=(0.5, 3)), 'vespas numa casa: ferem pouco e envenenam todos nela, seus também'),
     'inverno':           (F('verde', 3, 6), dict(tipo='area', alc=6, dado='1d10', lado=1, poupa=True, deixa=('lento', 2), elem='gelo'), 'no turno seguinte, o frio cai em três casas: fere, e o inimigo nelas quase não anda'),
@@ -52,6 +56,7 @@ NOVOS = {
     'língua-de-bicho':   (F('verde', 1, 2, True), dict(tipo='rito', alc=1), 'os bichos daqui lhe contam: quantos são, e onde anda a sua caça'),
     # ---------- PACTO ----------
     'sombra':            (F('pacto', 1, 2), dict(tipo='campo', alc=0, poe_campo=('escuro',)), 'apaga a luz da luta: quem não vê no escuro erra, seus também'),
+    'unha-da-noite':     (F('pacto', 1, 2), dict(tipo='dano', alc=6, dado='1d6', elem='sombra'), 'a sombra da sua mão fere de longe; o escuro não atrapalha, e nele fere 30% mais'),
     'mordaça':           (F('pacto', 2, 4), dict(tipo='poe', alc=6, poe='mudo', dur=3), 'tira a voz: o alvo não lança, e perde o feitiço que preparava'),
     'sono':              (F('pacto', 1, 3), dict(tipo='poe', alc=6, poe='sono', dur=1), 'o alvo dorme e perde o turno, se ninguém bater nele antes'),
     'sanguessuga':       (F('pacto', 2, 4), dict(tipo='dano', alc=6, dado='2d6', rouba=1.0), 'fere e devolve a você tudo o que tirou'),
@@ -89,7 +94,30 @@ COMBINA = {
     ('molhado', 'fogo'): dict(vezes=0.7, queima=False, diz='molhado: o fogo fere 30% menos, e não pega'),
     ('untado', 'fogo'): dict(vezes=1.3, queima=True, filete=(0.15, 3), gasta='untado', diz='coberto de breu: o fogo fere 30% mais, e segue ardendo'),
     ('casca', 'fogo'): dict(vezes=1.3, diz='com pele de casca: o fogo fere 30% mais'),
+    ('escuro', 'sombra'): dict(vezes=1.3, diz='no escuro: a sombra fere 30% mais'),      # (a equipe, MAGIA) a noite, a caverna sem luz, ou a sombra que quem lança chamou
 }
+
+# ---------- (a equipe, MAGIA) CURTO OU CHEIO: o mesmo feitiço de dois jeitos ----------
+# O curto é o de sempre. O CHEIO (`lancar seta cheia em NOME`) gasta o turno todo (as duas ações: quem lança não anda) e a Mana daqui. Os de grau 2 já gastavam o turno: o cheio deles começa agora e
+# sai no começo do próximo turno, com a mesma concentração do raio. Só por ordem de quem o jogador comanda: os magos do mundo seguem no curto. Vale também para o feitiço do seu jeito que saiu de um destes.
+#   mana  o que ele custa (o próprio, com o ganho ou a perda dele em cima) · pal: a palavra da ordem · diz: a frase da mesa · soma: o que se soma à linha do feitiço · poe: o que se troca nela
+# Medido contra o curto (provas_feiticos, a prova do cheio): na cena em que a mesa o mostra, de −6 a +12 pontos; lançado sempre, na cena errada, perde. O desenho de fora dava ao espinho só o veneno longo, à
+# sangria só a devolução inteira e ao prender 3 turnos: os três saíam sempre piores que dois curtos (−4 a −14), e escolha que nunca vale não é escolha. O que cada um ganhou a mais está aqui.
+CHEIO = {
+    'seta':          dict(mana=3, pal='cheia', diz='o escuro, a chuva, a cobertura e gente no caminho não atrapalham, e +4 no lance', poe=dict(limpa=True, conj=4)),
+    'escudo':        dict(mana=3, pal='cheio', diz='em você e num dos seus a até 4 casas', poe=dict(dois=True)),
+    'cura':          dict(mana=5, pal='cheia', diz='alcança 4 casas (a curta é colada)', soma=dict(alc=3)),
+    'amparo':        dict(mana=3, pal='cheio', diz='todos os seus caídos e sangrando a até 2 casas', poe=dict(alc=2, roda=2)),
+    'medo':          dict(mana=5, pal='cheio', diz='no alvo e em mais um a 1 casa dele', poe=dict(mais_um=1)),
+    'afugentar':     dict(mana=5, pal='cheio', diz='no alvo e em mais um bicho a 1 casa dele', poe=dict(mais_um=1)),
+    'espinho':       dict(mana=3, pal='cheio', diz='+4 no lance, e o veneno morde o dobro por 5 rodadas (o do curto, 3)', poe=dict(conj=4, veneno=(0.5, 5))),
+    'sangria':       dict(mana=3, pal='cheia', diz='devolve a você tudo o que tirou (a curta, metade), e quem está colado não bate antes', poe=dict(rouba=1.0, sem_livre=True)),
+    'prender':       dict(mana=4, pal='cheio', diz='4 turnos em vez de 2, e puxa o alvo 1 casa', soma=dict(dur=2), poe=dict(puxa=1)),
+    'raízes':        dict(mana=4, pal='cheias', diz='4 turnos em vez de 2, e puxam o alvo 1 casa', soma=dict(dur=2), poe=dict(puxa=1)),
+    'lança-de-fogo': dict(mana=6, pal='cheia', diz='atravessa, e fere cada inimigo na linha até o alvo (cada corpo tira 30% da força dela); sai no começo do próximo turno', poe=dict(linha=0.7)),
+    'bola-de-fogo':  dict(mana=8, pal='cheia', diz='poupa os seus; sai no começo do próximo turno', poe=dict(poupa=True)),
+}
+CHEIO_PALAVRAS = ('cheia', 'cheio', 'cheias', 'cheios')      # a ordem aceita qualquer uma
 
 # ---------- os números de cena (magia_mundo.cena) ----------
 CENA = {
@@ -127,6 +155,11 @@ PERDAS = {
 }
 TEMPERO = dict(mao={1: 4, 2: 4, 3: 6, 4: 8}, contra=28, por_grau=6, perde=0.5, por_mao={4: 2, 6: 4, 8: 6})      # a mão que cada grau pede; o teste final (28 + 6 por grau); o que se perde na falha; quantos feitiços próprios cabem na cabeça, pela mão
 
+# ---------- A LIÇÃO DE MAGIA (ensino.py): o que se pede na fala, e a troca de quem ganha com um preço ----------
+# degrau: o tamanho do pedido de que ensinem sem cobrar, pelo grau do feitiço; nao: por quantos dias o "não" vale; prazo: em quantos dias começa o "de graça" de quem escolhe esperar;
+# metade: o que se paga da prata; servico: blocos de trabalho por bloco de lição; mesa: quantos mestres e quantos feitiços de cada a linha do "Você" mostra
+ENSINO = dict(degrau=('medio', 'medio', 'grande', 'absurdo', 'absurdo'), nao=7, prazo=7, metade=0.5, servico=1, mesa=dict(quem=2, quantos=3))
+
 # ---------- A MAGIA NO MUNDO (leva_magia.py): quem aprende, onde se lê, o que se vê na rua ----------
 LEVA = {2: (0, 1), 4: (1, 1), 6: (1, 2), 8: (2, 2)}      # a segunda leva no save que já existe: quantos feitiços NOVOS de luta quem já seguia tradição acorda sabendo, pela mão (os de cena: LISTA_CENA)
 LEVA_TRUQUE = 0.30            # a chance de quem já sabe um truque acordar com um dos novos
@@ -140,7 +173,11 @@ ESCRITOS = (
     ('Orações de Soleira', ('juízo', 'casa-benta'), 'cidade'),
     ('O Caderno do Arrombador', ('destrancar', 'ver-através'), 'capital'),
     ('Tratado do Gelo', ('estilhaço',), 'capital'),
+    ('O Raio e o Chão', ('raio', 'tremor'), 'capital'),      # (a equipe, MAGIA) o grau 3 do arcano: no save que já existe não há mão que o ensine
 )
+# (a equipe, MAGIA) o que ninguém vivo pode ensinar (o grau 3 e o 4, onde não há mão que alcance): um escrito por tradição e grau, no fundo de uma masmorra
+ESCRITOS_FUNDO = {('arcano', 3): 'O Caderno do Trovão', ('arcano', 4): 'O Mapa das Estrelas Caídas', ('fé', 3): 'O Livro das Cinzas', ('fé', 4): 'A Última Ladainha',
+                  ('verde', 3): 'A Pele do Inverno', ('verde', 4): 'O Nome do Velho', ('pacto', 3): 'O Livro dos Cães', ('pacto', 4): 'O Rol da Cova'}
 NOME_ACHADO = {'arcano': ('Caderno chamuscado', 'Folhas de torre'), 'fé': ('Breviário sem dono', 'Orações de cova'), 'verde': ('Cascas riscadas', 'Folhas costuradas'), 'pacto': ('O Livro sem Capa', 'Pele escrita')}
 FAZ_TRUQUE = {                # os cinco truques de sempre, na frase da escolha
     'acender': 'fogo na ponta do dedo: quem dorme no chão ao pé dele descansa como em cama', 'benzedura': 'a ferida leve sara meio dia mais cedo',
@@ -160,6 +197,7 @@ RUA = {                       # o que se vê de quem sabe: a linha "Na rua, agor
     'destrancar': 'alguém perdeu a chave, e {n} abre a porta com dois dedos',
     'fogo-manso': '{n} fala com o fogo da forja, e ele abaixa',
     'rajada': '{n} varre a frente da casa sem vassoura',
+    'faísca': '{n} acende o cachimbo de um velho com um estalo de dedos',
     'cura': 'há fila à porta de {n}: gente com corte, com febre, com criança no colo',
     'bênção': '{n} benze uma carroça que vai partir',
     'casa-benta': '{n} risca de água benta uma soleira nova',
@@ -168,10 +206,12 @@ RUA = {                       # o que se vê de quem sabe: a linha "Na rua, agor
     'espinho': '{n} desfia um cardo do tamanho de um braço',
     'névoa': 'há um palmo de névoa em volta dos pés de {n}, e não é hora dela',
     'casca': 'a mão de {n} está com casca de árvore, e ninguém estranha',
+    'granizo': '{n} deixa cair três pedras de gelo na caneca de alguém',
     'língua-de-bicho': '{n} discute com um corvo em cima do muro',
     'olho-de-gavião': '{n} está parado, de olhos brancos: olha de cima, pelos olhos de um gavião',
     'mau-olhado': 'as mães puxam as crianças quando {n} passa',
     'sombra': 'onde {n} se senta, o canto fica mais escuro',
     'fio-de-cabelo': '{n} varre o chão do barbeiro antes que ele o faça',
+    'unha-da-noite': 'a sombra de {n} na parede tem as unhas compridas demais',
     'sangria': 'os cães não latem para {n}: baixam a cabeça',
 }

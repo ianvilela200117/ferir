@@ -1254,6 +1254,7 @@ def _sob_unica(o):
 
 def _decide(S, f, pagou):
     """o que este lutador faz com a ação: ('golpe', alvo) · ('anda', lado, recuo?, até quem) · ('folego',) · ('levanta',) · ('pega',) · ('recarrega',) · ('espera',) · ('sopro',)"""
+    if f.get('controla') and S.get('magia') and f['nome'] not in S['ordens']: magia.sem_ordem(S, f)      # (a equipe, MAGIA) o mago sem ordem não anda sozinho para o inimigo
     w = arma_de(S, f); o = S['ordens'].get(f['nome']) or {}
     if not f.get('controla'): o = dict(acao=_ordem_de(S, f)) if _ordem_de(S, f) else {}
     acao = o.get('acao', 'atacar'); f['postura'] = o.get('postura', f['postura'] if f.get('controla') else 'firme')
@@ -1990,13 +1991,14 @@ def _solta_artigo(S, txt, f=None):
             if q: out.append(q); i = k; break
     arte = [' ' + _raso(h['nome']) + ' ' for h in habilidade.H.HABILIDADES.values()] if v == 'fazer' else []; da_arte = lambda a, b: any(f" {_raso(' '.join(pal[a:b]))} " in x for x in arte)      # (`fazer giro do malho`, com alguém de nome Malho na luta)
     aqui = [y for y in S['L'] if y['estado'] != 'morto'] or S['L']; unica = f is not None and len(pal) > 1 and unica_luta._da_palavra(f, pal[1])      # (`fazer pele lobo` diante de um lobo: a palavra é da técnica)
+    # (a junção) logo depois de `fazer` e de `lancar` vem o nome da técnica ou do feitiço, com artigo ou sem: `fazer a guarda fechada` diante de um guarda não é a pessoa
     while i < len(pal):
         w = magia._sem_acento(pal[i]); lig = _LIGAS.get(w); lig = None if lig == 'de' and v != 'fazer' else lig; j = i + (lig is not None); prox = magia._sem_acento(pal[j]) if j < len(pal) else ''; x = None
         if prox in _FECHOS and j == len(pal) - 1: out.append(pal[j]); break                       # `firme`, `na defensiva`
         if (lig == 'em' or w in _ARTIGOS) and (pal[j if lig else i + 1:] or [''])[0].lower() == 'casa': i += 1; continue      # `na casa 3`, `até a casa 3`
         if lig == 'em' and prox in ('si', 'mim') and f is not None:                                # em si, em mim
             out += [] if direta else ['em', 'si'] if v == 'fazer' else ['em', f['nome']]; i = j + 1; i += i < len(pal) and pal[i].lower() in ('mesmo', 'mesma'); continue
-        solto = lig is not None or w in _ARTIGOS or direta and i == 1 or ja and out[-1] == 'e' or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i])) and not da_arte(1, i + 1)
+        solto = lig is not None or w in _ARTIGOS and not (i == 1 and v in ('fazer', 'lancar')) or direta and i == 1 or ja and out[-1] == 'e' or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i])) and not da_arte(1, i + 1)
         for k in range(len(pal), j, -1) if solto else ():
             x = _quem_e(aqui, ' '.join(pal[j:k]))
             if x and lig == 'de' and da_arte(i - 1, k): x = None
@@ -2136,7 +2138,7 @@ def _fila(S, f):
 
 def _escrita(o):
     """a ordem como se escreve (para o registro dizer qual foi)"""
-    a = o['acao']; que = habilidade.H.HABILIDADES[o['hab']]['ordem'] if a == 'fazer' else o.get('feitico') if a == 'lancar' else str(o.get('bem') or '').partition(':')[0] if a in ('beber', 'atirar') else ''
+    a = o['acao']; que = habilidade.H.HABILIDADES[o['hab']]['ordem'] if a == 'fazer' else magia.nome_c(o['feitico'], o.get('cheio')) if a == 'lancar' else str(o.get('bem') or '').partition(':')[0] if a in ('beber', 'atirar') else ''
     return ' '.join(x for x in (a, que, f"em {o['alvo']}" if o.get('alvo') and a not in ('puxar', 'atacar', 'atar') else o.get('alvo') or '', f"casa {o['casa']}" if o.get('casa') is not None else '', 'sempre' if o.get('sempre') else '') if x)
 
 

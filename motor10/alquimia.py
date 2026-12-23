@@ -188,6 +188,18 @@ def _junto(E, pid, alvo):
 def d(lados): return secrets.randbelow(lados) + 1      # o dado de quem está em cena (a cura da poção e do feitiço): rolado uma vez, e dito
 
 
+def pocao_dita(pos, i=1, junta=False):
+    """(a equipe, MAGIA) os comandos leem a poção como se diz: "poção de cura Comum", "pocao de cura", "antidoto". As palavras que começam na casa i viram a chave dela ('cura'); com `junta`
+    (o beber), a categoria dita entra junto ('cura:0')"""
+    nomes = {'remedio': 'remédio'}
+    for k, v in M.POCAO_NOME.items():
+        for n in (k, v, 'poção de ' + k, 'elixir de ' + k): nomes.setdefault(T.chave_nome(n), k)
+    n, k = next(((n, nomes[x]) for n in range(len(pos) - i, 0, -1) if (x := T.chave_nome(' '.join(pos[i:i + n]))) in nomes), (0, None))
+    if k is None: return pos
+    resto = pos[i + n:]; cat = next((c for c, x in enumerate(T.CATS) if junta and resto and T.chave_nome(resto[0]) in (T.chave_nome(x), T.chave_nome(x)[:-1] + 'a')), None)
+    return pos[:i] + ([k] + resto if cat is None else [M.materia(k, cat)] + resto[1:])
+
+
 def beber(E, pid, coisa, alvo=None, mid=None):
     """bebe (ou dá de beber a quem está junto) uma poção da carga ou um elixir, fora da luta. Recusa, antes de gastar, o que fora da luta não faz nada."""
     p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
@@ -325,6 +337,7 @@ def main(a=None):
     cmds = ('ver', 'pede', 'fazer', 'continua', 'larga', 'beber', 'lamina', 'oleo', 'jornal', 'botica') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 alquimia.py {exemplo}`')
+    if pos[0] in ('pede', 'fazer', 'beber'): pos = pocao_dita(pos, 1, junta=pos[0] == 'beber')      # (a equipe, MAGIA) "poção de cura", em três palavras
     if pos[0] in ('pede', 'fazer') and len(pos) < 3: falta('diga a poção e a categoria', f'{pos[0]} cura Comum')
     if pos[0] == 'beber' and len(pos) < 2: falta('diga o que beber (a poção com a categoria, ou o id do elixir)', 'beber cura:0')
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1): falta('diga quantos blocos, em número inteiro (1 ou mais)', 'jornal 2')

@@ -21,6 +21,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 fala.py conta|pede ... penhor="o que prometo" ate=DIA                (quem tem o Penhor) o "não" por pouco vira "ganha com um preço", e o preço é a promessa
   python3 fala.py conta|pede PID DEGRAU ["o quê"] ouvem=PID,PID|todos          (quem tem a Voz da Praça) um dado só para todos os que ouvem, uma vez por dia
   python3 fala.py pede PID DEGRAU "o quê" oferta [conta]                      (o Olho de Avaliador do Grão-Mestre) sem dado: o que ele quer esta semana compra o sim
+  python3 fala.py conta|pede PID ensina=FEITIÇO [jeito=]                      que ele ensine o feitiço sem cobrar: o tamanho do pedido sai do grau, e o que se ganha no dado já vale (ensino.py)
   python3 fala.py regateia BEM|ITEM [passos=1|2|3] [jeito=] [conta]          o regateio na loja daqui (pequeno, médio, grande): `conta` mostra; sem ela, rola o que foi mostrado
   python3 fala.py caixa XID prazo|paga [DEGRAU] [jeito=] [conta]             o pedido da caixa negociado (mais prazo: pequeno; mais paga: médio +25%, grande +50%)
   python3 fala.py missao MID [jeito=] [conta]                                a paga da missão +50% (pedido grande)
@@ -227,6 +228,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     jeito = _jeito(jeito); degrau = degrau_de(degrau)
     p, o = _presentes(E, pid, ouvinte, degrau); c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca, mais_hab, penhor=penhor)
     if c['surdo']: sys.exit(diz_conta(E, c))
+    import ensino; en = ensino.pedido(E, pid, ouvinte, degrau, o_que) if tipo == 'fala' else None      # (a equipe, MAGIA) o pedido de que ensinem um feitiço: o que se ganha no dado vale
     _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca), *__import__('catalogo').penhor_chave(penhor)), c,
            como or f"fala.py conta {ouvinte} {degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else '') + (f" penhor=\"{penhor['o_que']}\" ate={penhor['ate']}" if penhor else ''))
     pre = diz_conta(E, c)
@@ -268,6 +270,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     if fx == 'bem' and jeito == 'manso': ef.append(['pessoa', pid, 'marca.manso', 'poe', dict((m.get('manso') or {}), **{ouvinte: E['relogio']['dia']})])
     ef += _memoria(E, pid, ouvinte, peso, f"{o_que} ({H.FALA_DIZ[c['degrau']]}, {['não', 'ganhou'][ganhou]})")
     ef += _marcas_fala(E, pid, c, usadas, ganhou, diante=o['nome'])
+    if en: ef += ensino.caiu(E, pid, ouvinte, en, 'bem' if fx == 'preco' and penhor else fx, diz)      # (a equipe, MAGIA) de graça, ou o "não" de uma semana; com o Penhor, a promessa é o preço, e a lição fica combinada
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
     un = unica_gente.falou(E, pid, ouvinte, dict(c, margem=margem), fx, ef)
@@ -276,7 +279,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
     if fx == 'preco' and not penhor:
         import turno
-        try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', catalogo.prata_justa(E, pid, ouvinte, c['degrau']), 'd=desisto do pedido'])      # (a equipe, catálogo) o Olho de Avaliador do Adepto sabe o preço mais baixo
+        try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ensino.opcoes(E, ouvinte, en) or ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', catalogo.prata_justa(E, pid, ouvinte, c['degrau']), 'd=desisto do pedido']); ensino.guarda(E, ouvinte, en)      # (a equipe, catálogo) o Olho de Avaliador do Adepto sabe o preço mais baixo; (a equipe, MAGIA) o pedido de ensino tem os preços dele
         except SystemExit: pass
     sb = habilidade.sobe(E, pid)
     if sb: txt += '\n' + '\n'.join(sb)
@@ -455,6 +458,7 @@ if __name__ == '__main__':
     pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     j = op.get('jeito', 'firme'); cam = op.get('caminho'); am = 'ameaca' in pos; sc = 'conta' in pos[1:]; pos = [x for x in pos if x != 'ameaca'] if pos else pos
     if sc: pos = [pos[0]] + [x for x in pos[1:] if x != 'conta']
+    pos = __import__('ensino').le(E, pid, pos, op)          # (a equipe, MAGIA) ensina=FEITIÇO: o tamanho do pedido e as palavras saem do feitiço
     import catalogo; pen = catalogo.penhor_de(E, pid, pos[1] if len(pos) > 1 else '', op) if pos[0] in ('conta', 'pede') else None      # (a equipe, catálogo) o Penhor (`penhor="o que prometo" ate=DIA`); a Voz da Praça (`ouvem=ID,ID`); a oferta que dispensa o dado
     if pos[0] in ('conta', 'pede') and (op.get('ouvem') or 'oferta' in pos): 
         so = sc or pos[0] == 'conta'; out = catalogo.fala_ordem(E, pid, pos, op, j, cam, am, so); estado.grava(E); print(out)

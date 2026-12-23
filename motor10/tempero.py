@@ -76,7 +76,7 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None):
     if TF.PERDAS[perda].get('contra') == ganho: sys.exit(f"{ganho} e {perda} se desfazem: escolha outra perda")
     nome = ' '.join((nome or '').split()); ch = re.sub(r'[^\w-]', '', nome.lower().replace(' ', '-'))
     if not 3 <= len(nome) <= 30 or not ch: sys.exit('dê um nome ao feitiço, de 3 a 30 letras: "Agulha da Névoa"')
-    if ch in T.FEITICOS: sys.exit(f'já há um feitiço com o nome "{nome}"')
+    if any(T.chave_nome(nome) in (T.chave_nome(k), T.chave_nome(T.nome_feitico(k))) for k in T.FEITICOS): sys.exit(f'já há um feitiço com o nome "{nome}": dê outro')      # (a equipe, MAGIA) sem acento e sem hífen também: a ordem lê o nome assim
     if len(meus(E, pid)) >= cabem(p, t): sys.exit(f"a mão de {T.MAESTRIAS[MM.mao(p, t)]} guarda {cabem(p, t)} feitiços próprios, e {p['nome']} já tem {len(meus(E, pid))}")
     m = (p.get('marca') or {}).get('tempero'); m = m if isinstance(m, dict) and m.get('chave') == ch and m.get('base') == base else dict(chave=ch, base=base, feitos=0)
     quer, contra = _pede(E, pid, base); feitos = 0; pq = None; alvo = None if blocos is None else int(blocos)
@@ -113,6 +113,7 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
     if pos[0] == 'ver': print(ver(E, pid)); return
+    pos = T.feitico_dito(pos, 1, E['gente'][pid].get('feiticos') or ())      # (a equipe, MAGIA) "lança de fogo", em três palavras
     if len(pos) < 5: sys.exit('`tempero.py faz FEITIÇO GANHO PERDA "o nome"`')
     out = faz(E, pid, *pos[1:5], blocos=op.get('blocos')); estado.grava(E); print(out); print(ato.ultima_linha(E, pid))
 
