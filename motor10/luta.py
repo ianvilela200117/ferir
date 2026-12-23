@@ -2021,6 +2021,9 @@ def _solta_artigo(S, txt, f=None):
             q = next((x for x in T.FEITICOS if magia._sem_acento(x) == magia._sem_acento('-'.join(pal[1:k]))), None)
             if q: out.append(q); i = k; break
     arte = [' ' + _raso(h['nome']) + ' ' for h in habilidade.H.HABILIDADES.values()] if v == 'fazer' else []; da_arte = lambda a, b: any(f" {_raso(' '.join(pal[a:b]))} " in x for x in arte)      # (`fazer giro do malho`, com alguém de nome Malho na luta)
+    if arte:                                                 # (a junção) o nome INTEIRO de uma técnica vem antes do alvo (`fazer corte no pé em Rui`, a trança batizada): o `no` de dentro do nome não é o `no goblin`
+        k = next((k for k in range(len(pal), 2, -1) if any(x.strip() == _raso(' '.join(pal[1:k])) for x in arte)), 0)
+        if k: out += pal[1:k]; i = k
     aqui = [y for y in S['L'] if y['estado'] != 'morto'] or S['L']; unica = f is not None and len(pal) > 1 and unica_luta._da_palavra(f, pal[1])      # (`fazer pele lobo` diante de um lobo: a palavra é da técnica)
     # (a junção) logo depois de `fazer` e de `lancar` vem o nome da técnica ou do feitiço, com artigo ou sem: `fazer a guarda fechada` diante de um guarda não é a pessoa
     while i < len(pal):
