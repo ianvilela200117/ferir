@@ -247,7 +247,7 @@ def golpe_antes(S, a, e, w, livre, extra):
     if a.get('postura') == 'bigorna' and 'bigorna' in ha: hg['pena'] += n(a, 'bigorna', 'acerto')
     if e.get('postura') == 'bigorna' and 'bigorna' in he and not w.get('area'): _usa(e, 'bigorna')      # a Guarda de Bigorna é usada a cada golpe em que a Defesa dela conta (a marca e o grau)
     if a.get('acesa') == 'sanha': hg['mais'] += a['sanha'] // H.SANHA_ACERTO_A_CADA
-    if 'teima' in ha and a['pv'] < a['pvmax'] * n(a, 'teima', 'desde'): hg['mais'] += n(a, 'teima', 'acerto'); _usa(a, 'teima')
+    if 'teima' in ha and a['pv'] < a['pvmax'] * 0.5: hg['mais'] += n(a, 'teima', 'acerto'); _usa(a, 'teima')
     if a.get('costas') == e['nome']: a['costas'] = None; hg['pena'] += H.TC.COSTAS      # (a equipe, catálogo) quem rompeu a linha está nas costas dele: +3, como no flanco (fora do teto de +8)
     if a.get('_arte'):                                      # (a etapa 310) a Arte pequena: o acerto da linha dela (o que soma entra no teto de +8; o que tira, não)
         x = a['_arte']['acerto']; hg['mais' if x > 0 else 'pena'] += x; return hg
@@ -665,10 +665,16 @@ def _ata_caido(S, f, o):
     L.diz(S, f"  {f['nome']} ata {o['nome']}, caído, com a Mão que Estanca: corta {cortados} filete(s); {o['nome']} fica firme (não rola mais a morte)")
 
 
+def teima(f):
+    """(a equipe, catálogo) o que a Teima do caído soma no dado da morte (luta._fecha_rodada e _fecha_luta)"""
+    return n(f, 'teima', 'morte') if 'teima' in (f.get('hab') or {}) else 0
+
+
 def caiu(S, e):
     """alguém caiu: a VIGÍLIA de um aliado a 1 casa (2 no Grão-Mestre) gasta a reação e o firma (não rola a morte); a marca da queda, para o Sopro de Volta"""
     e['caiu_r'] = S['r']
     if e['estado'] != 'caido': return
+    if teima(e) and max(e['morte']) < 3: L.diz(S, f"    {e['nome']} teima com a morte: +{teima(e)} no dado dela")      # (a equipe, catálogo) a Teima do Aprendiz em diante
     for v in L.de_pe(S, e['lado']):
         if v is e or 'vigilia' not in (v.get('hab') or {}) or v['reac'] <= 0: continue
         gv = g(v, 'vigilia')

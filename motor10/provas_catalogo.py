@@ -15,7 +15,7 @@ CT11 A PALAVRA FIRME, O FIO E A AMEAÇA: o que muda em cada grau.
 CT12 O BENZIMENTO: soma na coragem e na Firmeza de quem se benzeu, até o amanhecer (a virada incluída), e em mais ninguém.
 CT13 O RISCO DO TALHO: o efeito de regra da peça alheia entra no livro, por estudo e um dado; o livro abre uma obra por mês com ele, num dos lugares dela.
 CT14 NA OFICINA E NA CURA: o Malho, a Paciência, o Brio, a Têmpera, o Reparo, o Trato, a Mão que Esquenta e o Ferro em Brasa: o que muda em cada grau, na obra e no ferido.
-CT15 QUEM LANÇA E QUEM VELA: a Mana Curta, a Mão no Rito, a Corrente e a Vigília, em cada grau.
+CT15 QUEM LANÇA, QUEM VELA E QUEM TEIMA: a Mana Curta, a Mão no Rito, a Corrente, a Vigília e a Teima, em cada grau.
 CT16 NA LUTA: o Romper a Linha passa para o outro lado e bate pelas costas, tantas vezes por luta; o Ler a Peça diz o que o inimigo veste; o Eco de Golpe guarda a técnica que feriu, na chance do grau.
 CT17 A ÁRVORE: não vende o que nunca serve com a arma dela; diz antes da compra o que não serve com a de hoje; o nó da habilidade que a pessoa já tem sobe um grau dela, ou diz por que não.
 CT18 AS ÚNICAS QUE SE SENTEM: os números que mudaram, o lobo que joga sozinho, o limo que poupa os seus, e a mesa que conta onde e quando a única volta (a medida delas é a LU2, no provas_unicas.py).
@@ -471,7 +471,17 @@ def ct15(n):
         for d in range(1, 5):
             S = L.nova([esp('v', {'vigilia': g}), esp('c')], [esp('b')], quieto=True); v, c = L.por_nome(S, 'v'), L.por_nome(S, 'c'); v['x'] = 0; c['x'] = d; v['reac'] = 1; c['estado'] = 'caido'; c['morte'] = [0, 0]; HB.caiu(S, c); vela = d <= H.num('vigilia', 'casas', g); R[f'{nm}: a Vigília a {d}'] = (c['morte'][0] == 3) == vela and (v.get('vela') or 0) == (H.num('vigilia', 'defesa', g) if vela else 0)
             if vela and d == 1: a1 = HB.defesa_mais(S, v) if hasattr(HB, 'defesa_mais') else None
-    return _fim('CT15 QUEM LANÇA E QUEM VELA', R)
+        # a Teima: abaixo de metade do PV, acerto a mais; e, caído, mais no dado da morte (na rodada e no fecho da luta), e a tela o diz
+        S, q = _na_luta([esp('a', {'teima': g})], [esp('b')]); a, b = q('a'), q('b'); b['reac'] = 0; w = L.arma_de(S, a); quer = H.num('teima', 'morte', g); fs = []
+        for pv in (.9, .4, .3): a['pv'] = int(a['pvmax'] * pv); fs.append(HB.golpe_antes(S, a, b, w, None, False)['mais'])
+        S['quieto'] = False; S['log'].clear(); a['pv'] = 0; a['estado'] = 'caido'; a['morte'] = [0, 0]; HB.caiu(S, a); D0 = L.D; vs = []
+        try:
+            for v in (T.MORTE_CD - quer, T.MORTE_CD - quer - 1):
+                class Dado: d = staticmethod(lambda n_, v=v: v)
+                L.D = Dado; a['morte'] = [0, 0]; a['estado'] = 'caido'; S['r'] += 1; L._fecha_rodada(S); vs.append(list(a['morte']))
+        finally: L.D = D0
+        R[f'{nm}: a Teima'] = fs == [0] + [H.num('teima', 'acerto', g)] * 2 and vs == [[1, 0], [0, 1]] and any(f'teima com a morte: +{quer}' in str(x) for x in S['log']) == bool(quer)
+    return _fim('CT15 QUEM LANÇA, QUEM VELA E QUEM TEIMA', R)
 
 
 # ============================================================ NA LUTA ============================================================
@@ -561,7 +571,7 @@ def ct18(n):
     """as únicas que não se sentiam: os números da tabela, o lobo que joga sozinho, o limo que não derruba os seus, e a mesa que conta onde e quando a única volta"""
     import unica, unica_luta as UL, tabelas_unicas as U, provas_unicas_luta as PL
     R = {}; N = lambda k, c: tuple(U.HABS[k]['numeros'][g].get(c) for g in U.GRAUS)
-    R['o Convite'] = N('convite', 'usos') == (2, 2, 3) and N('convite', 'defesa') == (-3, -3, -2) and N('convite', 'golpe_livre') == (.8, 1.1, 1.25); R['a Meia-Volta'] = N('meia_volta', 'defesa_contra') == (3, 4, 5) and N('meia_volta', 'acerto_depois') == (4, 5, 6)
+    R['o Convite'] = N('convite', 'usos') == (1, 2, 2) and N('convite', 'defesa') == (-3, -3, -3) and N('convite', 'golpe_livre') == (.8, .8, .8) and N('convite', 'acerto') == (0, 0, 1); R['a Meia-Volta'] = N('meia_volta', 'defesa_contra') == (3, 4, 5) and N('meia_volta', 'acerto_depois') == (4, 5, 6)
     R['a Hora'] = N('hora_emprestada', 'usos') == (1, 2, 3) and not any(N('hora_emprestada', 'acoes_depois')); R['o Refrão'] = N('refrao', 'conjuracao') == (3, 4, 6); R['o Limo'] = N('limo_na_pedra', 'derruba') == (11, 12, 13) and N('limo_na_pedra', 'mana_custa') == (2, 2, 2)
     R['os dados passam no conferidor'] = not U.confere()
     # o texto diz o número: o que mudou de número não ficou com a frase velha
@@ -571,10 +581,10 @@ def ct18(n):
     R['inteiro e sozinho: nada'] = UL.lobo(S, f, e) == 0; e['pv'] = e['pvmax'] // 2; R['com metade do PV'] = UL.lobo(S, f, e) == ac; e['pv'] = e['pvmax']; e['chao'] = True; R['no chão'] = UL.lobo(S, f, e) == ac; e['chao'] = False; e['filetes'].append([4, 3, 'corte', False]); R['sangrando'] = UL.lobo(S, f, e) == ac; e['filetes'].clear(); R['e volta ao nada'] = UL.lobo(S, f, e) == 0
     # o Limo: o inimigo escorrega, os seus não
     luta.semente(6); S, f = PL.monta(dict(eu='mago:verde', meus=['espada'], deles=['espada', 'espada'], inicio='perto'), 'limo_na_pedra', 2); a = next(x for x in S['L'] if x['nome'] == 'Seu2'); e = next(x for x in S['L'] if x['lado'] != f['lado']); UL._arma_chao(S, f, 'limo_na_pedra', unica.luta_n(f, 'limo_na_pedra'), [a['x'], e['x']]); UL.pisa(S, a); UL.pisa(S, e); R['o limo pega o inimigo'] = bool(e['chao']); R['e não os seus'] = not a['chao'] and not a['carga']
-    # o Troco: o golpe vale o que o texto diz (três guardados na Plena, 2,2 vezes; um, 1,4 vez); no grupo da TÉCNICA, o que passa de +40% se perdia
+    # o Troco: o golpe vale o que o texto diz (três guardados na Plena, 1,75 vez; um, 1,25 vez); no grupo da TÉCNICA, o que passa de +40% se perdia
     def troco(q, sem):
         luta.semente(sem); S, f = PL.monta(PL.cena('troco'), 'troco', 2); e = next(x for x in S['L'] if x['lado'] != f['lado']); f['x'], e['x'] = 0, 1; e['pv'] = e['pvmax'] = 90000; f['uni_troco0'] = 0; f['uni_levou'] = ['Outro1'] * q; UL._troco(S, f, 'troco', unica.luta_n(f, 'troco'), 'ordem', alvo=e); return 90000 - e['pv']
-    q = [(a, b) for a, b in ((troco(1, s), troco(3, s)) for s in range(24)) if a > 12 and b]; R['o Troco vale o que diz'] = len(q) >= 5 and all(abs(b / a - 2.2 / 1.4) < 0.12 for a, b in q)
+    q = [(a, b) for a, b in ((troco(1, s), troco(3, s)) for s in range(24)) if a > 12 and b]; R['o Troco vale o que diz'] = len(q) >= 5 and all(abs(b / a - 1.75 / 1.25) < 0.12 for a, b in q)
     # a Rente à Orelha: o amigo inteiro fica na frente; o mais ferido troca de lugar, e só depois do golpe (a haste não bate colada)
     def orelha(pv):
         luta.semente(3); S, f = PL.monta(dict(eu='lança', meus=['espada'], deles=['espada']), 'rente_a_orelha', 2); a, e = next(x for x in S['L'] if x['nome'] == 'Seu2'), next(x for x in S['L'] if x['lado'] != f['lado']); f['x'], a['x'], e['x'] = 0, 1, 2; a['pv'] = int(a['pvmax'] * pv); S['quieto'] = False; S['log'].clear(); UL._golpeia(S, f, 'rente_a_orelha', unica.luta_n(f, 'rente_a_orelha'), [e])
@@ -595,7 +605,7 @@ def ct18(n):
     o = U.HABS['marca_mae']; nn = o['numeros']['recebida']; ms['unicas'] = {}; R['a da estação, inteira: nada a dizer'] = CT.quando_volta(E, pid, o, nn) == ''; ms['unicas'] = {'marca_mae': [0, 1]}; R['gasta, diz o dia'] = 'volta no Dia 92, daqui a 52 dias' in CT.quando_volta(E, pid, o, nn); ms.pop('unicas')
     o = U.HABS['encomenda_rei']; R['a Encomenda do Rei: o dia em que pode vir'] = 'no Dia 42, daqui a 2 dias' in CT.quando_volta(E, pid, o, o['numeros']['recebida'])
     # a regra nova da LU2 pega a que não cresce, e só ela
-    R['a LU2 acusa a que não cresce'] = bool(PL.nao_cresce(dict(k='pendao', p=[7.1, 9.4]))) and not PL.nao_cresce(dict(k='pendao', p=[7.1, 10.1])) and not PL.nao_cresce(dict(k='convite', p=[2.0, -.1]))
+    R['a LU2 acusa a que não cresce'] = bool(PL.nao_cresce(dict(k='chama_reino', p=[11.9, 14.6]))) and not PL.nao_cresce(dict(k='chama_reino', p=[11.9, 15.0])) and not PL.nao_cresce(dict(k='convite', p=[2.0, -.1]))
     return _fim('CT18 AS ÚNICAS QUE SE SENTEM', R)
 
 

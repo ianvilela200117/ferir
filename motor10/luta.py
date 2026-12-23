@@ -1711,7 +1711,7 @@ def _fecha_rodada(S):
             diz(S, f"  {f['nome']} {qu} {q} ({max(f['pv'], 0)}/{f['pvmax']})")       # o que o sangue tira fica escrito: a conta dos golpes fecha com o quadro
             if f['pv'] <= 0 and not _salva(S, f): diz(S, f"  {f['nome']} {qu} até cair"); _cai(S, f, 0)
         elif f['estado'] == 'caido' and max(f['morte']) < 3:
-            ok = D.d(20) + (unica_luta.vida(S, f) if S.get('unicas') else 0) >= T.MORTE_CD; f['morte'][0 if ok else 1] += 1
+            ok = D.d(20) + (unica_luta.vida(S, f) if S.get('unicas') else 0) + habilidade.teima(f) >= T.MORTE_CD; f['morte'][0 if ok else 1] += 1
             if f['morte'][1] >= 3: f['estado'] = 'morto'; diz(S, f"  ☠ {f['nome']} morre no chão"); _para(S, f, f"{f['nome']} morreu no chão")
     for f in S['L']:                                        # (fase 1b) OS FILETES dos efeitos (a Sangria, a Brasa): cada um tira o seu tanto por rodada, pelo seu prazo; a água apaga o fogo
         if f['estado'] != 'pe' or not f['filetes']: continue
@@ -1797,7 +1797,7 @@ def _fecha_luta(S):
             if q > 0: f['pv'] -= q; diz(S, f"  {f['nome']} ainda perde {q} para o veneno depois da luta ({f['pv']}/{f['pvmax']})")
         if f['estado'] != 'caido': continue
         if f['lado'] == S['fim']: f['estavel'] = True; continue
-        while max(f['morte']) < 3: f['morte'][0 if D.d(20) >= T.MORTE_CD else 1] += 1
+        while max(f['morte']) < 3: f['morte'][0 if D.d(20) + habilidade.teima(f) >= T.MORTE_CD else 1] += 1      # (a equipe, catálogo) a Teima do caído
         if f['morte'][1] >= 3: f['estado'] = 'morto'; diz(S, f"  ☠ {f['nome']} não resiste aos ferimentos")
         else: f['estavel'] = True
 
