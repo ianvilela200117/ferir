@@ -213,14 +213,23 @@ def _acertou(f0, S, a, e, w, j, dano, *x):
     return r
 
 
+def _tira_turno(a, e, k, gr):
+    """a trança com o Tranco dentro tira o turno deste inimigo agora? (tantas vezes por luta quantas ele tirava; nunca da cabeça firme, nem de quem já o perdeu)"""
+    us = _HB()._an(k, 'tranco', gr, 0) if (H.ARTES.get(k) or {}).get('tranca') else 0
+    return bool(us) and a['usos'].get(k, 0) < us and e['firme_cabeca'] <= 0 and not e['perde_turno'] and _L()._pode_perder(e)
+
+
+def _sem(k, c): return {x: v for x, v in H.ARTES[k]['g'].items() if x != c}
+
+
 def _arte_efeitos(f0, S, a, e, w, x, *y):
     k = x['k']
     if jeito(a, k) == 'fundo':
         with _com_g(k, _g_fundo(k)): return f0(S, a, e, w, x, *y)
-    r = f0(S, a, e, w, x, *y); h = H.ARTES[k]
+    h = H.ARTES[k]
+    with _com_g(k, _sem(k, 'afasta') if h['g'].get('afasta') and _tira_turno(a, e, k, x['gr']) else h['g']): r = f0(S, a, e, w, x, *y)      # (com a que empurra: quem perde o turno cai ali mesmo, e o empurrão fica para quando o Tranco já não pega)
     if h.get('tranca') and e['estado'] == 'pe':
-        HB = _HB(); us = HB._an(k, 'tranco', x['gr'], 0)
-        if us and a['usos'].get(k, 0) < us and e['firme_cabeca'] <= 0 and not e['perde_turno'] and _L()._pode_perder(e): a['usos'][k] = a['usos'].get(k, 0) + 1; HB._tranco(S, a, e, x['gr'])      # a que tem o Tranco dentro: tira o turno, tantas vezes por luta quantas ele tirava
+        if _tira_turno(a, e, k, x['gr']): a['usos'][k] = a['usos'].get(k, 0) + 1; _HB()._tranco(S, a, e, x['gr'])
         if e.get('id'): e.setdefault('tr_levou', {})[k] = (e.get('tr_levou') or {}).get(k, 0) + 1      # quem a leva três vezes e sai vivo pega o jeito dela (`volta`)
     return r
 
@@ -353,9 +362,10 @@ def _ver_arte(f0, k):
 
 def _robo_quer(f0, S, f, k, inim, pagou):
     """o robô (a gente do mundo que copiou a trança) solta a que prende de perto como solta um golpe: a regra da raiz, que prende de longe quem ainda vem, nunca a deixaria sair"""
-    h = H.ARTES[k]
-    if not (h.get('tranca') and h['porte'] == 'pequena' and h['g'].get('prende')): return f0(S, f, k, inim, pagou)
-    with _com_g(k, {c: v for c, v in h['g'].items() if c != 'prende'}): return f0(S, f, k, inim, pagou)
+    h = H.ARTES[k]; HB = _HB()
+    if not (h.get('tranca') and h['porte'] == 'pequena'): return f0(S, f, k, inim, pagou)
+    fora = ['prende'] + (['afasta'] if f['usos'].get(k, 0) < HB._an(k, 'tranco', HB.g(f, k), 0) else [])      # (e a que empurra, enquanto o Tranco dela pega, também sai como um golpe)
+    with _com_g(k, {c: v for c, v in h['g'].items() if c not in fora}): return f0(S, f, k, inim, pagou)
 
 
 NA = dict(n=_n, comeco=_comeco, golpe_antes=_golpe_antes, defesa_mais=_defesa_mais, acertou=_acertou, _arte_efeitos=_arte_efeitos, _arte_custo=_arte_custo, _arte_lance=_arte_lance, arte_faz=_arte_faz, faz=_faz, ata=_ata,
@@ -604,7 +614,9 @@ def _forca(x, porte):
     if d: vs['dado'] = n * sum(int(a) * (int(b) + 1) / 2 for a, b in re.findall(r'(\d+)d(\d+)', d))
     varias = porte == 'pequena' and n > 1
     if varias: vs.update({c: n * vs[c] for c in V.COM_DANO if c in vs})      # (a carga e o fogo entram a cada golpe)
-    return V.PESA_BASE[porte] + (V.PESA_VEZES if varias else 0) + (V.PESA_PONTA if porte == 'pequena' and x.get('ponta') else 0) + sum(w[porte == 'grande'] * (vs.get(c) or 0) for c, w in V.PESA.items())
+    turno = 0
+    if porte == 'pequena' and x.get('tranco'): turno = V.PESA_TRANCO[2] if x.get('afasta') else V.PESA_TRANCO[0] + V.PESA_TRANCO[1] * (x.get('cabeca') or 0)
+    return V.PESA_BASE[porte] + (V.PESA_VEZES if varias else 0) + (V.PESA_PONTA if porte == 'pequena' and x.get('ponta') else 0) + turno + sum(w[porte == 'grande'] * (vs.get(c) or 0) for c, w in V.PESA.items())
 
 
 def _cinco(x): return math.floor(20 * x + .5) / 20      # em passos de 5%, que é como a mesa lê
@@ -708,6 +720,7 @@ def recusa_par(k1, k2):
     if h['porte'] == 'grande' and h['mana'] <= V.MIUDA and any(g.get('anda') or ()): return 'a corrida do tiro não cabe num gesto tão curto'      # (o Dardo a 1 de Mana, com a corrida: o arqueiro foge todo turno de graça; medido contra quem chega, 34 pontos em 1.000 lutas)
     for k, o in ((k1, k2), (k2, k1)):
         if not _traz(h, k, o): return f'{N(k)} não deixaria nada na outra'
+    if h['porte'] == 'pequena' and any(g.get('prende') or ()) and any(g.get('tranco') or ()): return 'prender e tirar o turno no mesmo golpe não deixa o outro lutar'      # (medido, o Agarrão com o Tranco: 18 pontos já com o golpe mais leve)
     return 'as duas juntas não cabem na mão de ninguém' if tuple(sorted((k1, k2))) in V.NAO_TRANCA else None
 
 
@@ -750,7 +763,7 @@ def faz_diz(k, gr):
     if novo('sangra'): e.append(f"sangra {_pct(v('sangra')[0])} do dano por {v('sangra')[1]} rodadas")
     if novo('pernas'): e.append('desequilibra até ele cair')
     if novo('cabeca'): e.append('vai deixando tonto até perder o turno')
-    if novo('tranco'): e.append(f"tira o turno dele ({v('tranco')} vez{'es' if v('tranco') > 1 else ''} por luta)")
+    if novo('tranco'): e.append(f"tira o turno dele ({v('tranco')} vez{'es' if v('tranco') > 1 else ''} por luta{'; aí ele cai onde está' if v('afasta') else ''})")
     if novo('puxa'): e.append(f"puxa {_casas(v('puxa'))}")
     if novo('afasta'): e.append(f"joga {_casas(v('afasta'))} para trás")
     if novo('prende') and h['porte'] == 'pequena': e.append(f"prende por {v('prende')} turno{'s' if v('prende') > 1 else ''}")
