@@ -4823,14 +4823,15 @@ A última linha de cada comando e a chegada de uma viagem também dizem o céu.
 **A promessa não mente:** o céu sai da semente do mundo, da terra, do dia e da estação, e é o mesmo para quem espera e para quem vai. Na estrada entre duas terras, a linha diz as duas coisas: o que
 vem para quem para ali, e o que vem "seguindo viagem". Ir agora ou esperar é escolha dele: quando o céu é contra ele, a linha traz o comando inteiro (`ato.py esperar 2`), e só se o bloco de lá é
 mesmo melhor do que este. O escuro entra nessa conta (−8 no tiro, mais do que qualquer céu): a chuva que só para de noite manda "esperar passar e clarear".
+Com um improviso de pé que muda a próxima luta (41.6), a linha diz a luta que ele vai abrir, e não o céu que ele tirou dela; com a luta já aberta, ela cala: o quadro da luta tem o tempo dela.
 
-41.2 **O que cada céu faz.** São os tempos do 3.9, com os números de sempre: o céu só escolhe qual vale.
+41.2 **O que cada céu faz.** São os tempos do 3.9, com os números de sempre (só a neblina do céu é mais rala do que a do feitiço): o céu escolhe qual vale.
 
 | o céu | o que faz na luta | quando cai | a favor de |
 |---|---|---|---|
 | chuva | −4 no tiro e no feitiço mirado; todos ficam molhados: o raio fere 30% mais e não perde a mira, o gelo prende, o fogo fere 30% menos | começa a qualquer hora antes da noite, e dura de 2 a 4 blocos | o verde |
 | vento | −2 no tiro e no feitiço mirado | começa da alvorada ao entardecer, e dura 2 ou 3 blocos | o arcano |
-| neblina | −4 no tiro e no feitiço mirado, e a flecha não acha ninguém a mais de 3 casas: só nas DUAS PRIMEIRAS rodadas | só na alvorada e na manhã | o pacto |
+| neblina | −4 no tiro e no feitiço mirado, e a flecha não acha ninguém a mais de 6 casas (na névoa do feitiço, que é mais grossa, 3): só nas DUAS PRIMEIRAS rodadas | só na alvorada e na manhã | o pacto |
 | lama | cada ação de andar leva 1 casa, não 2; se a luta não começa longe, só da SEGUNDA rodada em diante | nos 2 blocos depois da chuva | ninguém |
 | calor | a armadura de metal cansa 1 a mais por rodada | tarde e entardecer (ou manhã e tarde), na primavera e no verão | a fé |
 | limpo | nada | o resto | a fé, só na alvorada |
@@ -4848,8 +4849,9 @@ neblina pesa uma vez e meia no sorteio.
 o de agora já é outro ("céu: limpo; na luta deste encontro: vento forte"). O `"tempo"` que o Mestre escreve
 à mão no cenário manda no do céu e vale a luta inteira (`"tempo": ["limpo"]` tira o céu). Fora da luta o céu é cena: não muda o passo da viagem, o rastro, a coleta nem a obra.
 
-41.5 **O freio, medido** (quem nasce, contra o guarda, 800 lutas por casa). Em pontos de vitória: chuva −8 a −15 em quem atira ou mira feitiço; vento −4 a −7; neblina −2 a −14; lama −2 a +6;
-calor −5 a +5. Sem o freio, a neblina de luta inteira tirava 24 do arqueiro, e a lama na primeira rodada dava mais de 31 ao mago que começa colado: por isso uma abre e a outra demora a pegar.
+41.5 **O freio, medido** (quem nasce contra o guarda, e o par contra o par de guardas; de 500 a 1.600 lutas por casa, com as mesmas sementes em cada céu). Em pontos de vitória: chuva −5 a −13 em
+quem atira ou mira feitiço; vento −2 a −9; neblina −2 a −10; lama −2 a +9; calor −1 a +5. Nenhum céu tira mais de 15 de quem nasce. Sem o freio, a neblina de luta inteira tirava 24 do arqueiro, e a
+lama desde a primeira rodada dava 31 ao mago que começa perto: por isso uma abre e a outra demora a pegar. Quem vive da caça tira, num mês, 2,3 diárias por dia com o céu, e 2,7 sem ele.
 
 41.6 **A magia de improviso.** O feitiço faz o que a página diz. O improviso faz o que a CENA pede, pequeno e uma vez. Cada tradição mexe em quatro coisas, e o jogador diz o que faz com elas:
 
@@ -4890,7 +4892,8 @@ Não treina atributo nem tradição. Não se faz com a luta aberta.
 41.9 **Onde o ganho entra,** e em mais lugar nenhum: no `teste.py` (no teste de preço, de obra, de cura ou de estudo, não: ele fica de pé, e o comando o diz); no pedido da `fala.py` (no preço, não); na
 fuga da estrada e do bicho; em andar escondido, escutar à porta, procurar (vale a procura inteira da sala; o rastro da caçada e a coleta, não: dão matéria), abrir com a gazua, desarmar e arrombar; e na
 abertura da próxima luta. O estorvo do escuro deixa procurar, abrir e desarmar sem luz na masmorra; o frio, a fumaça e o barulho são do Mestre:
-ele não cobra pena nem teste por isso. **O comando recusa antes do dado,** e nada se gasta: prata, matéria, peça, comida, cura, preço, obra, estudo e cópia.
+ele não cobra pena nem teste por isso. **O comando recusa antes do dado,** e nada se gasta: prata, matéria, peça, comida, cura, preço, obra, estudo e cópia; e o que não mudaria a luta: o tempo bom no céu limpo, a neblina na neblina, a luz de dia (com um bicho à
+frente, conta o bloco em que ele apareceu).
 
 41.10 **O comando** (do personagem, ou `quem=ID`):
 - `magia_mundo.py improviso`: o que ele mexe, a chance de cada tamanho e para que serve.
@@ -4930,7 +4933,7 @@ rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contr
 
 42.2 **A Hora Certa e a Guarda Fechada: o ciclo de um contra um.** Bater sempre deixou de ser a única resposta certa.
 
-- **A Guarda Fechada** (`Nome: fazer guarda fechada`) troca as ações do turno por Defesa até o próximo turno (+5 a +7, no teto de +8 com a Guarda do escudo e a de Bigorna) e devolve 1 de fôlego. Quem errar nela **a até 2 casas** fica **ABERTO** até o fim da rodada seguinte, e a luta faz uma parada: é a hora de cobrar (uma parada por guarda: quem mais se abrir depois do primeiro fica no quadro, e pode ser cobrado do mesmo jeito). A ação a mais de quem se esforça ainda sai: ele golpeia pouco, e não nada.
+- **A Guarda Fechada** (`Nome: fazer guarda fechada`) troca as ações do turno por Defesa até o próximo turno (+5 a +7, no teto de +8 com a Guarda do escudo e a de Bigorna) e devolve 1 de fôlego. Quem errar nela **a até 2 casas** fica **ABERTO** até o fim da rodada seguinte, e a luta faz uma parada: é a hora de cobrar (uma parada por guarda: quem mais se abrir depois do primeiro fica no quadro, e pode ser cobrado do mesmo jeito). A ação a mais de quem se esforça ainda sai, e cobra o fôlego dela: ele golpeia pouco, e não nada (quem quer juntar fôlego guarda com a postura defensiva, em que ninguém se esforça: `Nome: atacar defensiva` e `Nome: fazer guarda fechada`).
 - **A Hora Certa** (`Nome: fazer hora certa em ALVO`) é o golpe com o corpo inteiro. Só vai em quem está **no chão, tonto, preso, sem fôlego** ou **que errou na sua guarda**. A mesa só a mostra quando há de quem cobrar, e diz por quê. Com `sempre` no fim da ordem, ela espera e sai cada vez que ele se abre.
 - **Fechar a guarda não é perder a vez, e não é de graça.** No berço (as três builds do guarda, no nível 5, tudo Comum, contra outro guarda), quem a fecha leva de 25 a 30% menos dano na rodada, e dá de um terço a metade do que daria; o outro erra e se abre em mais de 9 de 10 rodadas; e a Hora Certa fere de 15 a 35% mais que o golpe comum em quem está caído. Fechar e cobrar vence tanto quanto só bater (de 48 a 60% contra de 50 a 57%): é outro jeito de lutar, e não o jeito certo.
 
@@ -4979,7 +4982,7 @@ rastro"`, 44%, 1 de Mana (e 20% de voltar contra ele). `17 e 18, −4 = 31 contr
 - **"A armadura melhor que a arma vale só tanto"** é a lei do Golpe de Quebra: não soma com ele, vale a mais forte.
 - **A Areia nos Olhos** pega cada inimigo uma vez por luta, pegue ou não. É da mão livre: nada da arma que está na outra vai junto nem se gasta (o efeito da peça, o veneno na lâmina, o fio), a besta continua carregada, e o primeiro golpe da luta ainda está por vir. **A Cobrança** nunca mata quem a faz: deixa 1 de PV. **O Berro de Feira** e a Areia não gastam ação, mas são a técnica do turno.
 - **Preso** pela técnica não anda nem recua; bate em quem está ao alcance. Solta-se no fim do turno dele.
-- **A ordem:** `Nome: fazer TÉCNICA [em ALVO] [sempre]`, com ou sem acento, e um pedaço do nome basta se só uma das dele o tem. **O nome inteiro é sempre da técnica**; a primeira palavra sozinha é da habilidade única da classe, quando ela começa igual (`fazer correia no pé` e `fazer correia`). O que não pode é recusado antes do dado, com a frase.
+- **A ordem:** `Nome: fazer TÉCNICA [em ALVO] [sempre]`, com ou sem acento, e um pedaço do nome basta se só uma das dele o tem (entre a técnica que ele aprendeu e o gesto da arma, vale a técnica: `fazer passo` é o Passo Fantasma de quem o sabe). **O nome inteiro é sempre da técnica**; a primeira palavra sozinha é da habilidade única da classe, quando ela começa igual (`fazer correia no pé` e `fazer correia`). O que não pode é recusado antes do dado, com a frase.
 
 42.6 **As nove Artes pequenas que subiram.** Eram a escolha que não mudava nada: valiam de 0 a 5 pontos de vitória, e duas ou três graduações delas eram iguais à de baixo. Subiram para a mesma conta das novas. O Tiro Andando, a Guarda de Ponta e a Pele de Ferro já rendiam, e ficam como estavam. Quem já tem uma das nove, no mundo de hoje, sente a subida no mesmo dia: o jogador, o rival e o bando. A tabela da 29.11 já traz as nove como são hoje: o Corte de Brasa, o Passo Fantasma, o Arco de Aço, a Estocada Longa, o Gancho, o Giro do Malho, o Empurrão, o Tiro Firme e a Flecha de Brasa.
 
