@@ -155,6 +155,8 @@ def pt2():
     def rua(E, n0): return [z['texto'] for k, z in (E['mundo'].get('noticias') or {}).items() if k not in n0 and 'fio' in (z.get('tags') or [])]
     E, pid, xid, q, F, passo, n0 = comeca(); p0 = passo(); t0 = estado.agora(E); s = diz(caixa.responde, E, xid, 'a')
     R['ouvir gasta 1 bloco, abre a primeira camada e fecha o pedido'] = estado.agora(E) == t0 + 1 and fio.de(E, pid)['abertas'] == 1 and E['mundo']['caixa'][xid]['fim'] == 'a' and passo() == p0 and 'PRIMEIRA CAMADA' in s and not rua(E, n0)
+    E, pid, xid, q, F, passo, n0 = comeca(); ant = dict(fio.de(E, pid)['antepassado'], feito='Brarku, dos meio-orcs, desceu à a Cripta dos Miraves e voltou com o que ninguém trouxe.'); E['mundo']['oculto'][fio.chave(pid)]['antepassado'] = ant; s = diz(caixa.responde, E, xid, 'a')
+    R['a frase da crônica entra limpa na tela (saía "desceu à a Cripta ... trouxe.).")'] = 'desceu à Cripta dos Miraves e voltou com o que ninguém trouxe). O erro' in s      # (o jogador de guerra)
     E, pid, xid, q, F, passo, n0 = comeca(); p0 = passo(); t0 = estado.agora(E); op0 = gente.opiniao(E, q, pid)[0]; s = diz(caixa.responde, E, xid, 'b'); r = rua(E, n0); alheios = {E['gente'][k]['nome'] for k in F['inimigos'] if k in E['gente']}
     R['outro dia: nenhum bloco, o relógio do inimigo anda 1, a opinião não muda'] = estado.agora(E) == t0 and passo() == p0 + 1 and E['mundo']['caixa'][xid]['fim'] == 'b' and gente.opiniao(E, q, pid)[0] == op0
     R['a rua conta, com o nome dele, sem número e sem o nome do inimigo'] = len(r) == 1 and 'Prova' in r[0] and not re.search(r'\d', r[0]) and not any(x in r[0] for x in alheios)

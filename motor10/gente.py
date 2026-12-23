@@ -309,7 +309,7 @@ def _q_conta(E, pid, p, rs):
     C = E['mundo'].get('cronica') or []
     if not C or rs.random() > 0.3: return
     x = rs.choice(C)
-    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {_no_meio(x['texto'])}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
+    _ap(E, pid, noticias.nova(E, p['lugar'], f"{p['nome']} conta da história: no ano {x['ano']}, {_no_meio(__import__('historia_publica').limpa(x['texto']))}", 0, ('história',)), f"{p['nome']} conta uma história antiga")
 
 
 def _q_recompensa(E, pid, p, rs):
