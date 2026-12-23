@@ -704,9 +704,10 @@ def _diz_paga(c):
     alvo, ch = _alvo(c); L = [x for x in o_que_paga(c) if x[2]]
     if not L: return 'O QUE MAIS PAGA: nenhum atributo desta obra sobe mais (todos no topo)'
     onde_paga = f"na chance de {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''}, hoje {_pct(ch)}"; diz = _pct
-    if _pct(ch) == '100%':                                  # (a equipe, o jogador de ofício) a categoria já é certa: o que o atributo ainda dá são os EFEITOS da peça (antes a linha dizia "100%" em todos, e parecia que nenhum atributo mudava a obra)
+    if all(_pct(n) == _pct(ch) for *_, n in L):             # (a equipe, o jogador de ofício) a categoria já é certa, ou quase: o que o atributo ainda dá são os EFEITOS da peça (antes a linha dizia "100%", ou o mesmo 99%, em todos, e parecia que nenhum atributo mudava a obra)
         com = lambda d: efeitos_de(dict(c, soma=c['soma'] + d if c.get('soma_ate') is None else min(c['soma'] + d, c['soma_ate'])))['efeitos']
-        L = [(a, q, d, com(d)) for a, q, d, _ in L]; onde_paga = f"nos efeitos por obra, hoje {_dec(com(0))}: a categoria já é certa"; diz = _dec
+        L = [(a, q, d, com(d)) for a, q, d, _ in L]; onde_paga = f"nos efeitos por obra, hoje {_dec(com(0))}: a categoria {'já é certa' if _pct(ch) == '100%' else 'já é quase certa' if ch > 0.5 else 'de cima ainda está longe'}"; diz = _dec
+        if all(_dec(n) == _dec(com(0)) for *_, n in L): return f"O QUE MAIS PAGA: nesta obra, mais nada: a categoria é certa e os efeitos já estão no alto ({_dec(com(0))} por obra); o atributo passa a pagar na categoria de cima"
     grupos = {}
     for a, q, d, n in L: grupos.setdefault((d, n), {}).setdefault(q, []).append(a)
     onde = lambda q, d, quais: f"{' e '.join(quais)} (+{d} {_na(q)})"
@@ -1665,7 +1666,8 @@ def _escolhe(E, iid, k, cheio=False, emprestado=False, quem=None, como='', contr
     if quem in E['gente']:                                  # (a etapa dos atributos) escolher o efeito treina a Inteligência (2 por escolha)
         import atributos, tabelas_atributos as TA
         ef += atributos.treina(E, quem, {'Inteligência': TA.ESCOLHA}, ef)
-    estado.aplica(E, 'forjar', ef, onde=E['gente'][quem]['lugar'] if quem in E['gente'] else quem if quem in E['lugares'] else None, quem=[quem] if quem in E['gente'] else [],
+    tipo = 'forjar' if E['gente'].get(quem, {'jogador': True}).get('jogador') else 'querer'      # (a equipe, o jogador de ofício) a peça que a gente do mundo faz na semana dela não é fato do turno: um efeito por linha enchia o RETOMAR e empurrava para fora o que o jogador fez
+    estado.aplica(E, tipo, ef, onde=E['gente'][quem]['lugar'] if quem in E['gente'] else quem if quem in E['lugares'] else None, quem=[quem] if quem in E['gente'] else [],
                   texto=f"{nome} escolhe o efeito de {it['nome']}: {frase}" + (f" ({como})" if como else '') + perde_txt)
     return frase + perde_txt
 
