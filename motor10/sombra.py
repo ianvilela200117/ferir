@@ -211,7 +211,18 @@ def gesto(E, pid, d, q, L, ef, o_que, lances=1, barulho='', peca=None):
     L.append(teste.diz(E, r)); ef += list(r.get('efeitos') or []) + [_mexe(E, pid, d['sala'])]; MS._treina(d, [q])
     if r['passou']: L.append('Ninguém se mexe.'); return None
     d['lances'] = d.get('lances', 0) + lances
-    return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto")
+    if por_pouco(E, r): return congela(E, pid, d, L, ef, q)
+    olho = vigiada(E, d['sala'], peca)
+    if olho: ef.append(_poe(pid, 'olho', sorted(set(_m(E['gente'][pid], 'olho') or ()) | {peca['id']})))
+    return acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto" + (f" com a mão na peça que eles vigiam ({peca['nome']}), e dali eles não tiram mais o olho" if olho else ''))
+
+
+def vigiada(E, sid, peca):
+    """a peça que vale mais do que a sala: é a que eles vigiam ("debaixo do olho deles"), e a mão calada só tem uma tentativa nela (sem isto, quem foge de graça dos mortos lentos voltava até conseguir)"""
+    return ((peca or {}).get('cat') or 0) > _cat_da_sala(E, sid)
+
+
+def no_olho(E, pid, it): return it['id'] in (_m(E['gente'][pid], 'olho') or ())      # já viram a mão ali: só com eles caídos
 
 
 def por_pouco(E, r):
@@ -232,7 +243,9 @@ def punhado(E, pid, d, est, its):
     Fora disso, tudo"""
     if not escondido(d): return est, its
     if est: return {b: min(v, TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS) for b, v in est.items()}, []
-    if len(its) > 1 and any((it.get('cat') or 0) > _cat_da_sala(E, d['sala']) for it in its): sys.exit('uma peça por gesto, e cada uma tem a sua chance: ' + ' · '.join(_a_mao(E, pid, d, mao(E, pid, d))) + '. Nada mudou.')
+    ja = [it for it in its if no_olho(E, pid, it)]; its = [it for it in its if it not in ja]
+    if ja and not its: sys.exit(f"{ja[0]['nome']}: já viram a mão ali, e eles não tiram o olho. Só com eles caídos. Nada mudou.")
+    if len(its) > 1 and any(vigiada(E, d['sala'], it) for it in its): sys.exit('uma peça por gesto, e cada uma tem a sua chance: ' + ' · '.join(_a_mao(E, pid, d, mao(E, pid, d))) + '. Nada mudou.')
     return {}, sorted(its, key=lambda it: (-(it.get('cat') or 0), it['id']))[:1]
 
 
@@ -262,7 +275,9 @@ def _a_mao(E, pid, d, q):
     MS = _MS(); sid = d['sala']; est = {b: int(q) for b, q in estado.livre(E, sid).items() if q >= 1}
     its = sorted((it for it in E['itens']['itens'].values() if it.get('onde') == sid and not it.get('dono') and not estado.de_morto(it)), key=lambda it: (-(it.get('cat') or 0), it['id']))
     x = ["`pegar` (" + MS._e(f"{min(q, TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS)}" + (f" dos {q}" if q > (TS.PUNHADO_PRATA if b == 'prata' else TS.PUNHADO_BENS) else '') + f" de {'prata' if b == 'prata' else estado.nome_bem(b)}" for b, q in est.items()) + ')'] if est else []
-    return x + [f"`pegar {it['id']}` ({it['nome']}" + (f": {_pc(chance(E, pid, d, [q], it)[1])}, debaixo do olho deles" if (it.get('cat') or 0) > _cat_da_sala(E, sid) else '') + ')' for it in its[:TS.PECAS_DIZ]]
+    ja = [it['nome'] for it in its if no_olho(E, pid, it)]; its = [it for it in its if not no_olho(E, pid, it)]
+    x += [f"`pegar {it['id']}` ({it['nome']}" + (f": {_pc(chance(E, pid, d, [q], it)[1])}, debaixo do olho deles, uma tentativa só" if vigiada(E, sid, it) else '') + ')' for it in its[:TS.PECAS_DIZ]]
+    return x + ([f"{MS._e(ja)}: já viram a mão ali, só com eles caídos"] if ja else [])
 
 
 def diante(E, pid, d):

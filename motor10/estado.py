@@ -129,7 +129,10 @@ def carrega():
 
 def grava(E):
     """escreve o estado inteiro (cada arquivo de uma vez, por troca) e junta os eventos novos ao histórico"""
-    p = pasta(); os.makedirs(p, exist_ok=True); E.setdefault('mundo', {})
+    p = pasta()
+    if os.path.basename(sys.argv[0] or '').startswith(('provas', 'estresse')) and os.path.realpath(p) == os.path.realpath(os.path.join(AQUI, 'mundo')):      # (o Mestre) a trava do save: uma prova que esquecia o rascunho gravava o mundo dela por cima do do jogador
+        sys.exit('UMA PROVA NÃO GRAVA NO MUNDO DO JOGADOR: rode-a num rascunho (MOTOR10_MUNDO). Nada foi gravado.')
+    os.makedirs(p, exist_ok=True); E.setdefault('mundo', {})
     for k in ARQS:
         if k == 'mundo' and not E['mundo'] and not os.path.exists(os.path.join(p, 'mundo.json')): continue      # o save antigo segue sem o arquivo novo enquanto o mundo estiver vazio
         tmp = os.path.join(p, k + '.json.tmp')

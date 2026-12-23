@@ -205,13 +205,14 @@ def rotulo(it, *mais):
 
 
 def cat_i(c):
-    """'Raro' ou 2 → 2"""
+    """'Raro' ou 2 → 2; e 'Rara', 'épica', 'lendaria': a tela diz "espada Rara", e a ordem copiada dela vale (a equipe, o jogador de ofício)"""
     if isinstance(c, int):
         if not 0 <= c < len(CATS): sys.exit(f'categoria fora da tabela: {c} (vai de 0, Comum, a 7, Primordial)')
         return c
-    n = c.strip().lower().replace('epico', 'épico').replace('unico', 'único').replace('lendario', 'lendário').replace('mitico', 'mítico')
+    import unicodedata
+    n = lambda s: ''.join(x for x in unicodedata.normalize('NFD', s.strip().lower()) if not unicodedata.combining(x))
     for i, x in enumerate(CATS):
-        if x.lower() == n: return i
+        if n(c) in (n(x), n(FEM[i])): return i
     sys.exit(f'categoria desconhecida: "{c}" (use: {", ".join(CATS)})')
 
 

@@ -404,6 +404,10 @@ def ve7(n):
              'a luta diz que ele ficou exposto': any('foi fundo e ficou exposto' in x for x in S['log'])}
     S = _duelo('quebra_dedo', 0, 'fundo'); f = S['L'][0]; S['quieto'] = False; veio.deve(S, f, 'quebra_dedo'); veio.cobra(S, True); fatos['quem foi fundo por último na rodada não fica exposto a ninguém (nem a tela o diz)'] = not (f.get('exposto') or 0) >= S['r'] and not any('exposto' in x for x in S['log'])
     for k in V.GUARDA_DOBRA: a = expoe('', k, 'fundo'); fatos[f'{k}: a que chama o golpe não expõe por cima, e a luta não diz que expôs'] = not a[0] and not a[1] and not any('exposto' in x for x in a[2]['log'])
+    dois = []                                                # (a equipe, leitura) o veio mexia no número de alvos: com três pedidos (FUNDO), ou com um (LEVE), o traço entre dois nunca saía
+    for v in V.VEIOS:
+        for g in (0, 1, 2): luta.semente(5); S, f = _com_ela('decalque', g, v, 'A', 1); t = PL.a_ordem(S, f, 'decalque', True); dois.append(bool(t) and t.count(' e ') == 1 and recusa(luta.ordem, S, t) is None)
+    fatos[f'o traço entre dois liga dois em todo veio, e a ordem é aceita ({sum(dois)} de {len(dois)})'] = all(dois)
     for x, ok in fatos.items():
         if not ok: ruins.append(x)
     return ('VE7 NA LUTA: cada única com uso de luta, em cada veio: roda sem erro, paga exatamente o que a mesa diz, não passa da conta (a LARGA usa a vez a mais, em dobro), nada fica num inimigo mais de 3 turnos, e quem vai FUNDO fica exposto quando o turno acaba, até o fim da rodada',
@@ -712,7 +716,7 @@ def ve12(n):
 def ve13(n):
     """o que o jogador LÊ, e não o dicionário por baixo: a linha da tela do celular (leitura._linha, que corta), a frase de cada veio, o nome por que se chama a habilidade, o que se diz que se pagou"""
     import agora, leitura, unica_oficio as UO
-    ruins = []; linhas = 0; R = {}; conv = U.hab('convite'); ks = [k for k in USAVEIS if unica_luta._b(k) in unica_luta.FEITIO and unica.feita(k, 'luta') and unica_luta._minha(k)]; ks = ks if n >= 100 else ks[::4]
+    ruins = []; linhas = 0; R = {}; conv = U.hab('convite'); ks = [k for k in USAVEIS if unica_luta._b(k) in unica_luta.FEITIO and unica.feita(k, 'luta') and unica_luta._minha(k)]; ks = ks if n >= 100 else ks[::4] + ['de_pe']
     for k in ks:
         o = U.HABS[k]
         for v in V.VEIOS:

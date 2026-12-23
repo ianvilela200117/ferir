@@ -322,7 +322,7 @@ def _hab_diz(p, k, h):
         a, b = _grau(hb[h]), grau_novo(p, k, h); r = dict(hb[h] if isinstance(hb[h], dict) else {}, origem='arvore')      # (o nó tomado passa a habilidade para a árvore: vale o teto dela)
         if b > a: return f"você já tem: sobe do {G[a]} ao {G[b]}"
         return f"você já tem, no {G[a]}: " + ('é o mais que você alcança nela, e o nó só abre o caminho de cima' if a >= habilidade.teto_de(p, h, r) else f"ganha {marcas_do(k, h)} marcas")
-    return f"nasce {G[grau_na(p, k, h) if p else grau_do(k, h)]}{' (o apelão)' if TH.apelao(h) else ''}; ocupa vaga"
+    return f"nasce {G[grau_na(p, k, h) if p and talento_visto(p, h) else grau_do(k, h)]}{' (o apelão)' if TH.apelao(h) else ''}; ocupa vaga"
 
 
 def _ef_diz(n, p=None):

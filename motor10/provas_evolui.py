@@ -459,6 +459,12 @@ def ev12():
     R['a cópia para no Mestre'] = H.ORIGEM_TETO['copia'] == 4; R['o estado inteiro'] = not estado.valida(E); S2, f2, e2 = _na_luta(E, pid); d = pessoas.ficha(estado.lutador(E, o)); R['e a leva à luta'] = ch in d['hab'] and d.get('evolui') is True
     E2['gente'][o]['habilidades'] = {k: reg(0) for k in list(H.HABILIDADES)[:arvore.vagas(E2['gente'][o])]}; quieto(HB.sobe, E2, o); R['sem vaga, não'] = ch not in E2['gente'][o]['habilidades']; E3['gente'][o]['maestria'] = {'arco': 4}; quieto(HB.sobe, E3, o); R['sem a arma dela, não'] = ch not in E3['gente'][o]['habilidades']
     R['o personagem não copia a própria'] = not EV._levou(E, S, dict(f, tr_levou={ch: 9}), pid)
+    import duelo      # (o jogador de guerra) quem só assistiu ao duelo colhia a trança, uma vez em quatro: a técnica "que ninguém mais tem" saía da calçada
+    viu = lambda h: sum(bool(duelo._quem_olhou(E, dict(L=[dict(id=pid, hab_usos={h: 3})]), pid, f'x{i}')[0]) for i in range(60)); q0 = copy.deepcopy(E['gente'][pid]['lugar']); E['gente'][o]['habilidades'].pop(ch, None)
+    for lid in [l for l, x in E['lugares'].items() if x.get('pop')]:
+        E['gente'][pid]['lugar'] = lid
+        if viu('corte_fundo'): break
+    R[f"quem assiste ao duelo colhe a técnica comum ({viu('corte_fundo')} em 60), e a trança nunca"] = viu('corte_fundo') > 0 == viu(ch); E['gente'][pid]['lugar'] = q0
     with tranca('corte_brasa', 'corte_fundo') as (k, h):    # quem a copiou a usa: a que prende de perto (o Agarrão com outra, na leva nova) sai na mão do robô como um golpe
         h['g']['prende'] = (1,) * 6; S, f, e = cena(k); R['a gente do mundo solta de perto a que prende'] = HB._robo_quer(S, f, k, luta.inimigos(S, f), False) == (e['nome'], None) and h['g']['prende'] == (1,) * 6
     with tranca('empurrao', 'tranco') as (k, h):            # e a que empurra com o Tranco dentro: enquanto ele pega, é um golpe; depois, a regra de quem abre distância (a última ação do turno)
@@ -566,10 +572,11 @@ def ev16():
     R = {}; txt = []
     for k in todas(): txt += [EV.frase(k, j) for j in EV.par(k)] + [EV.inteiro(k, j) for j in EV.par(k)]
     for a, b in EV.pares():
-        with tranca(a, b) as (k, h): txt += [EV.faz_diz(k, g) for g in range(6)] + EV.nomes({'gente': {}}, {}, a, b)
+        with tranca(a, b) as (k, h): txt += [EV.faz_diz(k, g) for g in range(6)] + EV.nomes({'gente': {}}, {}, a, b) + [EV.preco_diz(h)]; R['o preço dito é o cobrado, com as ações'] = R.get('o preço dito é o cobrado, com as ações', True) and {0: 'sem gastar ação', 1: '', 2: '2 ações', 'resto': 'o resto do turno'}[h['acoes']] in txt[-1] and ('ações' in txt[-1]) == (h['acoes'] == 2) and ('além do da arma' in txt[-1]) == (h['porte'] == 'pequena' and h['alvo'] != 'si')
     E, pid = mundo(True, 'corte_brasa', 'passo_fantasma'); txt += quieto(HB.sobe, E, pid); q = perguntas(E); txt += [x['texto'] for x in q] + [o for x in q for o in x['opcoes'].values()] + [quieto(EV.escolhe, E, pid, 'corte_brasa', 'a'), quieto(EV.escolhe, E, pid, 'passo_fantasma', 'b')]
     R['sem nada a fazer, a mesa cala'] = EV.voce(E) == []; _ganha(E, pid, dict(corte_brasa=1, passo_fantasma=1), 3); txt += quieto(HB.sobe, E, pid) + [EV.ver(E, pid)]; q = perguntas(E, 'tranca')[0]; txt += [q['texto']]; R[f"a pergunta da trança cabe no celular ({len(q['texto'])} letras)"] = len(q['texto']) <= 620
     quieto(turno.responde, E, f"{q['n']}b"); txt += [quieto(EV.cumpre, E)] + EV.voce(E); R['a mesa: no máximo uma linha'] = len(EV.voce(E)) == 1 and len(EV.voce(E)[0]) < 200
+    t = EV.ver(E, pid); R['com a trança em treino, a tela não oferece trançar as duas de novo (o motor recusa)'] = 'evolui.py tranca ' not in t and 'em treino: ' in t and 'uma trança em treino' in (recusa(EV.pede_tranca, E, pid, 'corte_brasa', 'passo_fantasma') or '')
     for _ in range(5): descansa(E, pid); txt.append(quieto(EV.treina, E, pid))
     txt += [EV.ver(E, pid)] + HB.voce(E); R[f'{len(txt)} textos sem travessão'] = not [x for x in txt if '—' in x or '–' in x]; R['sem buraco'] = not [x for x in txt if re.search(r'\{|\}|None|\bnan\b|  +\S', x.replace('\n', ' ').replace('  ', ' ', 0))]; mal = [x for x in txt if re.search(r'\bde o\b|\bde a\b|\bem o\b|\bcom o o\b|\bpor o\b', x)]; R['as preposições contraídas' + (f': {mal[0][:80]}' if mal else '')] = not mal
     R['nenhum id à mostra'] = not [x for x in txt if 'tr_' in x]; return _fim('EV16 OS TEXTOS', R)
@@ -596,6 +603,7 @@ def ev17():
             if rc or 'NASCE' in t: break
             cmd('ato.py', 'comer'); cmd('ato.py', 'dormir', '6', 'chao')
         E = estado.carrega(); hb = E['gente'][pid]['habilidades']; ch = EV.chave_de(*ks, pid); R['dez blocos de treino, e ela nasce no save' + ('' if ch in hb else f' ({saidas[-1].strip()[-160:]})')] = 'A MORDIDA DA COBRA' in saidas[-1] and ch in hb and not set(ks) & set(hb) and not estado.valida(E)
+        rc, t = cmd('habilidade.py', 'ver', 'mordida da cobra'); R['o catálogo a mostra pelo nome, grau a grau'] = rc == 0 and 'A MORDIDA DA COBRA' in t and 'a TRANÇA' in t
         LC.roda = ouve
         try: X = LC.toca(d, pid, LC.FRACO, 78, random.Random(6), quer=(ch,)) if ch in hb else dict(erros=['não nasceu'])
         finally: LC.roda = roda

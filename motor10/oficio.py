@@ -728,11 +728,11 @@ def escolhas(E, pid, cat, oficio='forja', lid=None, peca=None, un=None):
 
 
 def _diz_escolhas(E, pid, cat, oficio, peca, atual, un=None, mais=0):
-    """as escolhas em linhas: a chance da categoria em jogo (a da conta de agora), a de perder, os efeitos por obra e os blocos de cada uma"""
-    alvo, _ = _alvo(atual); L = []
+    """as escolhas em linhas: a chance da categoria em jogo (a da conta de agora) e, se não é ela, a da que se pediu; a de perder, os efeitos por obra e os blocos de cada uma"""
+    alvo, _ = _alvo(atual); L = []; pedida = lambda c: f" · {FEM[atual['teto']]} {_pct(c['chances'].get(atual['teto'], 0))}" if alvo < atual['teto'] else ''      # (a equipe, o jogador de ofício) quem pedia a Épica só lia a chance da Rara em cada escolha
     for nome, c, b in escolhas(E, pid, cat, oficio, None, peca, un):
         ch = sum(q for k, q in c['chances'].items() if k is not None and k >= alvo); r = efeitos_de(c, ferramenta=bool(peca) and peca.get('tipo') == 'ferramenta')
-        L.append(f"  {nome:<50} {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''} {_pct(ch)} · {_dec(r['efeitos'], 1)} efeito por obra · perde {_pct(c['chances'].get(None, 0))} · {tantos(max(1, b + mais), 'bloco')}")
+        L.append(f"  {nome:<50} {FEM[alvo]}{' ou melhor' if alvo < c['teto'] else ''} {_pct(ch)}{pedida(c)} · {_dec(r['efeitos'], 1)} efeito por obra · perde {_pct(c['chances'].get(None, 0))} · {tantos(max(1, b + mais), 'bloco')}")
     return ('AS ESCOLHAS (ditas ao abrir a obra; o quarto dado: o ACASO é a Sorte, e o 20 dele vale dois efeitos; a PACIÊNCIA é a Vontade, e o dado dela não explode nem pesa no 1 e no 20; '
             'o CAPRICHO rola a parte duas vezes e fica a melhor):\n' + '\n'.join(L))
 
@@ -852,6 +852,12 @@ def materia_da_obra(E, pid, peca):
     return mat
 
 
+def _nucleo_diz(E, pid, cat):
+    """(a equipe, o jogador de ofício) os núcleos desta categoria que ele leva, livres; sem nenhum, de onde vêm: a loja não os vende, e a tela pedia um sem dizer onde se acha"""
+    presos = {o.get('nucleo') for o in E['itens'].get('obras', {}).values()}; n = sum(1 for i, x in E['itens']['itens'].items() if x['tipo'] == 'nucleo' and x.get('dono') == pid and x['cat'] == cat and i not in presos)
+    return f'você tem {n}' if n else f'você não tem: fica no corpo da fera ou do chefe de masmorra de categoria {FEM[cat]}, e quem o matou o tira'
+
+
 def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     """o que a obra pede e a conta de hoje, sem abrir nada (na forja e no couro, com o quarto e o capricho ditos: o padrão é o acaso, sem capricho)"""
     p = _vivo(E, pid); cat = peca['cat']; of = oficio_de(peca); v = banca(E, p['lugar'], of); mat = materia_da_obra(E, pid, peca); carga = p.get('carga', {})
@@ -860,7 +866,7 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
     if A: mat = A['muda'](mat); un = A['un']
     L = [f"{_peca(peca)} · ofício: {of} · {tantos(max(1, O.blocos_da_obra(cat, A['quarto_paga'] if A else q, cap) + (A['blocos'] if A else 0)) if lei else O.blocos(cat), 'bloco pesado', 'blocos pesados')} de bancada" + (_diz_escolha(q, cap) if lei else ''),
          'Matéria: ' + ', '.join(f"{n} de {_mat(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items())
-         + (' (o poupa-ferro da sua ferramenta tira 1 do metal)' if poupa else '') + (f' · e um núcleo {T.CATS[cat]}' if O.pede_nucleo(cat) else '')]
+         + (' (o poupa-ferro da sua ferramenta tira 1 do metal)' if poupa else '') + (f' · e um núcleo {T.CATS[cat]} ({_nucleo_diz(E, pid, cat)})' if O.pede_nucleo(cat) else '')]
     if v is None and not (A and A['sem_banca']): L.append(_sem_banca(E, p['lugar'], of) + ': a obra não abre.')
     elif lei:
         c = valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un); L.append('A obra, hoje e aqui (a Lei do Valor): ' + diz_valor(c))
@@ -1964,7 +1970,7 @@ def ver(E, pid):
     if len(por_escolher) > 4: L.append(f"... e mais {tantos(len(por_escolher) - 4, 'peça', 'peças')} com efeitos por escolher (a linha das peças mostra todas)")
     for oid, o in obras_de(E, pid).items():
         L.append(f"Obra aberta {oid}: {_nome_obra(E, o)}{_diz_escolha(o.get('quarto'), o.get('capricho'))}, {o['blocos']} de {o['pede']} blocos, {_em(E, o['lugar'])} (`oficio.py continua {oid}`)" + (f" · RUBRA: os dados caíram e esperam por ele (`oficio.py fecha {oid}` fecha como está; " + ('largar agora é o mesmo que fechar' if o['tipo'] in ('leva', 'gravar') else f"largar agora perde a matéria{' e o núcleo' if o.get('nucleo') else ''}") + ')' if o.get('dados') else ''))
-    mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[0] in M.MATERIAS and M.le_materia(k)[1] is not None and n > 0}; nuc = [f"{i} {it['nome']} ({T.CATS[it['cat']]})" for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]
+    mat = {k: n for k, n in p.get('carga', {}).items() if M.le_materia(k)[0] in M.MATERIAS and M.le_materia(k)[1] is not None and n > 0}; na = {o['nucleo']: oid for oid, o in obras_de(E, pid).items() if o.get('nucleo')}; nuc = [f"{i} {it['nome']}" + ('' if T.CATS[it['cat']] in it['nome'] else f" ({T.CATS[it['cat']]})") + (f" (já na obra {na[i]})" if i in na else '') for i, it in itens.items() if it['tipo'] == 'nucleo' and it.get('dono') == pid]      # (a equipe, o jogador de ofício) o que já entrou numa obra não está livre
     if p.get('classe') or p.get('classe2'): import unica_oficio; L += unica_oficio.oficina_a_vista(E, pid)      # (a parte 10) o Olho de Oficina
     if mat or nuc: L.append('Matéria na carga: ' + (_lista(mat) if mat else 'nenhuma') + (' · núcleos: ' + ', '.join(nuc) if nuc else ''))
     if v is None: return L

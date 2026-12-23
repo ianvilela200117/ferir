@@ -774,7 +774,7 @@ def mesa(E, pid):
 def ver(E, pid):
     """(porta.py ver) o pedido aberto com a conta inteira, e o que as portas de antes deixaram"""
     L = _L(E, pid); m = porta._m(E, pid); out = []
-    if not L or L['fase'] == 'sem': out.append('Ninguém espera nada de você agora.')
+    if not L or L['fase'] == 'sem': out.append('Ninguém bateu à sua porta por agora.')
     elif L['fase'] == 'pedida': out.append(f"{_nm(E, L['de'])} pede {pede_diz(E, pid, L)}: responda com `caixa.py responde {L['xid']} LETRA`. {chance_diz(E, pid, L)}".strip())
     else: out += [f"{_nm(E, L['de'])} espera você ({P.BATE[L['mod']]['titulo']}), até o Dia {L['ate']}, por {paga_diz(E, L)}: {como(E, pid, L)}."] + [x for x in [noite_hoje(E, pid, L)] if x]
     return out + (['O que ficou das outras: ' + ' · '.join(m['fim'][-3:])] if m.get('fim') else [])

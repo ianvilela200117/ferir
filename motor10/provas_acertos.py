@@ -707,7 +707,8 @@ def ac12():
     for s in range(6):
         E = estrada(); E['relogio']['dia'] += s; t = viagem.le(E, pid); dito = {a: int(q) for q, a in re.findall(r'(\d+) de (\w+)', re.search(r'nível perto de \d+; (.+?); em couro', t).group(1))}; quieto(viagem.atacar, E, pid)
         S = json.load(open(estado.arq_abre(viagem.minha(E, pid)['luta']), encoding='utf-8')); ar = [S['itens'][f['arma']['item']]['familia'] for f in S['L'] if f['lado'] == 'B']; iguais += dito == {a: ar.count(a) for a in ar} and 'metade da sua prata' in t; arcos += 'arco' in ar
-    R[f'o bando da estrada traz as armas que a tela diz ({iguais} de 6, {arcos} com arco)'] = iguais == 6 and arcos > 0
+    R[f'o bando da estrada traz as armas que a tela diz ({iguais} de 6, {arcos} com arco)'] = iguais == 6 and arcos > 0; v = E['gente'][pid]['marca']['viagem']; a = viagem.ver(E, pid); v['fase'] = 'anda'
+    R['no meio da estrada, `viagem.py ver` diz o próximo passo'] = '`viagem.py luta' in a and '`viagem.py segue`' in viagem.ver(E, pid) and '(anda)' not in viagem.ver(E, pid)
     # o lugar a duas estradas: a recusa diz por onde se vai, com o primeiro passo que a estrada aceita; e a pista do fio, que aponta longe, diz o mesmo
     import fio, peso
     E = copy.deepcopy(E0); quieto(peso.entrada, E); longe = next(k2 for k2, n in regiao.saltos(E, casa).items() if n == 2 and regiao.povoado(E, k2)); t = recusa(viagem.ir, E, pid, longe) or ''; m = re.search(r'vai-se por (.+), (\d+) blocos de estrada \(`viagem.py ir (\w+)`\)', t)
@@ -805,7 +806,7 @@ def _sem_ninguem():
     with PU.rascunho() as raiz:
         d = os.path.join(raiz, 'mesa'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d; E, pid = mundo(); E['gente'][pid].pop('jogador'); m = _Mesa(d, E); mau = []
         T_ = ['ato.py comer', 'ato.py dormir 2', 'caca.py sair', 'caca.py larga "x"', 'viagem.py ver', 'masmorra.py descer', 'masmorra.py marca', 'mercado.py ver', 'mercado.py regateia', 'oficio.py ver', 'encanto.py ver', 'alquimia.py ver', 'habilidade.py ver', 'nivel.py ver', 'dons.py ver', 'manha.py ver',
-              'maldicao.py ver', 'fala.py contar', 'contrato.py ver', 'magia_mundo.py ver', 'atributos.py ver', 'tempero.py ver', 'unica.py ver', 'arvore.py ver', 'classe.py ver', 'gente.py ver', 'missoes.py ver', 'missoes.py toma m1', 'corpo.py ver', 'teste.py Força 50']
+              'maldicao.py ver', 'fala.py contar', 'contrato.py ver', 'magia_mundo.py ver', 'atributos.py ver', 'tempero.py ver', 'unica.py ver', 'arvore.py ver', 'classe.py ver', 'gente.py ver', 'missoes.py ver', 'missoes.py toma m1', 'corpo.py ver', 'teste.py Força 50', 'ato.py duelo', 'bancada.py agora', 'bancada.py larga', 'talento.py ver', 'talento.py mestre']
         for c in T_:
             rc, t, mudou = m.da(shlex.split(c))
             if 'Traceback (most recent' in t or rc in (99, -9) or _cru(c.split()[0], t) or rc != 0 and mudou: mau.append(f"`{c}`: {(t.strip().splitlines() or [''])[-1][:90]}")

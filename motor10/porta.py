@@ -56,7 +56,8 @@ def lar(E, pid, lid=None):
     import gente
     lid = lid or p.get('lugar')
     for k in criou(E, pid):
-        if _vivo(E, k) and _p(E, k).get('lugar') == lid and gente.opiniao(E, k, pid)[0] >= 0: return dict(de=k, ate=None)
+        if _vivo(E, k) and _p(E, k).get('lugar') == lid and ((_p(E, k).get('marca') or {}).get('longe') or lid) == lid and gente.opiniao(E, k, pid)[0] >= 0:      # (o jogador da estrada) quem foi levado em viagem não tem casa ali (marca.longe: a vila dele)
+            return dict(de=k, ate=None)
     h = _hospede(E, pid, lid); return dict(de=h.get('de'), ate=h['ate']) if h else None
 
 

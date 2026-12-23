@@ -105,7 +105,7 @@ TETO = {'dano': 1.4, 'chance': 0.9, 'reduz': 0.9, 'reduz_feitico': 0.9, 'quebra'
 
 # ---------- AS EXCEÇÕES, uma a uma (a chave é a da habilidade, sem o remate do trio) ----------
 # o LEVE não desce disto: com um a menos ela não teria em quem valer (repartir a ferida com ninguém, a correia que amarra um só)
-MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('correia_cintura', 'pessoas'): 2, ('meia_dose', 'pessoas'): 2,
+MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('correia_cintura', 'pessoas'): 2, ('meia_dose', 'pessoas'): 2, ('decalque', 'alvos'): 2,
           ('salto_da_vara', 'casas'): 2, ('ponta_garganta', 'casas'): 2, ('raio_na_vara', 'casas'): 2}      # (e quem luta de haste fica a 2 casas: a 1 ele nunca chegaria a usá-la)
 # fora da luta, o LARGO não se oferece: diz-se na partida e vale a saída (ou a viagem) toda, ou toma a noite inteira, ou se dorme uma vez só depois da fúria; a segunda vez nunca viria
 SO_UMA = {'sono_pedra', 'lua_costas', 'golpe_veio', 'troca_no_toco', 'golpe_serra', 'promessa_de_estrada', 'golpe_ruina', 'nao_ha_toca'}
@@ -132,10 +132,11 @@ FUNDO_DELA = {'haste_fincada': (1, 1, 1.25), 'tiro_de_aviso': (1, 1, 1.25), 'fel
               'limo_na_pedra': (1.25, 1.25, 1.4), 'ponta_e_conto': (1.75, 1.25, 1.5)}
 # (na luta, quanto o FUNDO destas cresce por cima do degrau de cima, na Recebida, na Firmada e na Plena, no lugar do FUNDO_LUTA. O Tombar o Tronco, com o quarto inteiro, passava 9 pontos do teto; o Cuspir Brasa, 9; o Por Cima de Mim,
 #  4; o Limo na Pedra, 9. A Ponta e o Conto é o contrário: dois golpes de 4 de fôlego comiam o que ela dá, e o FUNDO dela na Recebida ficava 10 pontos abaixo da de todo mundo)
-SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte'),
+SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('decalque', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte'),
                ('dizimo_do_mato', 'chance'), ('palmo_a_mais', 'chance'), ('onde_o_bicho_come', 'chance'), ('raiz_que_grita', 'chance'), ('semente_guardada', 'rende'), ('sumo_do_dia', 'doses_mais'),
                ('vendido_quente', 'preco'), ('guarda_do_caido', 'casas')}
 # (estes números o FUNDO não melhora além do degrau de cima: cada alvo do Tiro de Aviso é um tiro inteiro de graça; a Gota Forte com uma dose a menos faria prata; as duas da forja passariam a chance de quem está um degrau acima, a lei da
+# (o traço do Decalque liga dois, nem mais nem menos: com três pedidos ele nunca saía)
 #  escada, REGRAS 33.14; e as seis do mato e da erva, medidas numa estação de 91 dias, encostavam no teto da casa ou o passavam, de 8 de matéria por dia por cima de quem não as tem: davam de 8,0 a 11,5; e o Vendido Ainda Quente, medido em 28 dias a uma espada Rara nova
 #  por dia, passaria a paga de um mestre: 570, e o teto é 560. A Guarda do Caído a duas casas alcança o caído quase sempre, e isso já é a Plena dela: na Recebida passava 8 pontos do teto)
 SEM_TRAZER = {('vendido_quente', 'encomenda')}               # nem isto o FUNDO traz do degrau de cima: com a próxima encomendada já na Firmada, o mesmo ferreiro faria 514 em 28 dias, e o teto do oficial é 336

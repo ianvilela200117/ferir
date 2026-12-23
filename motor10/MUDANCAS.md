@@ -691,7 +691,7 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 
 ### O duelo, o inimigo que volta e a missão da classe (REGRAS 46)
 - **O duelo e o inimigo que volta** (a equipe): `ato.py duelo` (a primeiro sangue: acaba na metade do PV, ninguém morre, com aposta em prata, peça ou técnica); quem escapa de uma luta ganha nome, cicatriz, medo e lição, e espera na estrada (`desafeto.py`).
-- **A missão da classe em três elos** (a equipe): o mestre, o rival e a escolha que custa, que são os feitos que a Firmada e a Plena já pediam (`caminho.py`). O banco: `provas_duelo.py`, DU1 a DU16.
+- **A missão da classe em três elos** (a equipe): o mestre, o rival e a escolha que custa, que são os feitos que a Firmada e a Plena já pediam (`caminho.py`). O banco: `provas_duelo.py`, DU1 a DU17.
 
 ### A sombra (REGRAS 47)
 - **A sombra (`sombra.py`):** o grupo espera na boca da escada até a ordem; escondido, dá para abrir, procurar, desarmar, pegar e contornar, cada gesto com a chance dita antes; a recusa não conta mais quantos há no escuro.

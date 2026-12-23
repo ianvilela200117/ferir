@@ -1,7 +1,7 @@
 # A PORTA (a etapa do Dia 310, a equipe): o texto para o Mestre juntar
 
 > O contrato: `DESENHO_EQUIPE.md`, seção 2. Os números e as frases: `tabelas_porta.py`. O motor: `porta.py` (o fio, o quadro, o mato, a feira, a casa, o jornal, o nome do bem) e `batida.py` (quem bate à porta).
-> O banco: `provas_porta.py` (PT1 a PT13). O marco: `mundo.oculto['entrada/porta']`; sem ele, tudo isto fica calado e o motor joga como antes.
+> O banco: `provas_porta.py` (PT1 a PT14). O marco: `mundo.oculto['entrada/porta']`; sem ele, tudo isto fica calado e o motor joga como antes.
 
 ---
 
@@ -62,8 +62,12 @@ De tempos em tempos alguém com nome procura o personagem, **pelo que ele sabe f
 - **As respostas.** a) aceita, pela paga dita · b) aceita **sem cobrar**: a pessoa lembra 1 a mais · c) diz não: ela lembra (−1), e a coisa se resolve sem ele. Calar por 3 dias vale não. Antes de aceitar dá para pedir mais prazo ou mais paga, com o teste de fala de sempre (`fala.py caixa`).
 - **A chance está ao lado de aceitar,** e é a do dado. O número do teste é escolhido na hora do pedido para dar a ele **de 58% a 78%**: quem tem mão melhor é procurado para caso mais difícil, e mais bem pago (8% por ponto acima de 27). Com `calma` no fim do comando, um bloco a mais e +3; quem sabe um feitiço que serve soma +2.
 - **A paga** sai da bolsa de quem pede (até 60% dela) quando está feito; sem prata, casa, matéria ou ensino. Fazer vale também fama +1, a memória de quem pediu (+3) e a experiência de uma missão Comum.
-- **Aceitar e faltar** é pior que dizer não: −2. Quem tentou até o fim e não conseguiu não faltou: +1. `porta.py larga` é faltar.
-- **Se ele não faz, acontece.** O dado do mundo decide, e a rua conta com nome de gente. Em cinco motivos (o mau-olhado, a casa, a marca, o objeto e a dívida), **falhar no teste não encerra**: um ou dois dias depois a coisa acaba como acabaria sem ele.
+- **Aceitar e faltar** é pior que dizer não: −2. Quem tentou até o fim e não conseguiu não faltou: +1. `porta.py larga` é faltar; não se larga quem já está na estrada com ele, nem quem já chegou.
+- **A pergunta anda com o pedido.** Negociada a paga ou o prazo, a pergunta aberta ao jogador diz os novos; o pedido que venceu, ou que se resolveu por outra porta, sai das perguntas.
+- **A Brecha** (a única do mercador; `caixa.py brecha`) serve para dizer não sem a mágoa, e para calar o fio sem mágoa e sem dar tempo ao inimigo. Aceitar e ouvir não têm custo de que fugir: a recusa vem antes do dado.
+- **Se quem pediu se muda ou morre** antes do fim, o pedido se solta, sem culpa.
+- **Se o personagem morre** com um pedido aberto, a história acaba sem ele, pelo dado do mundo, e ninguém o culpa; as missões de perto postas para a mão dele saem do quadro. Quem joga depois (o herdeiro ou um estranho) começa sem nada disso.
+- **Se ele não faz, acontece.** O dado do mundo decide, e a rua conta com nome de gente. Em cinco motivos (o mau-olhado, a casa, a marca, o objeto e a dívida), **falhar no teste não encerra a história**: um ou dois dias depois a coisa acaba como acabaria sem ele.
 
 | Quem procura, e por quê | O que se faz | Se ninguém faz |
 | --- | --- | --- |

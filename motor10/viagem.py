@@ -152,6 +152,8 @@ def chega(E, pid, L=()):
     for q in todos:
         andou = sorted(set(((E['gente'][q].get('marca') or {}).get('andou') or []) + [v['estrada']]))
         ef += [['pessoa', q, 'lugar', 'poe', v['para']], ['pessoa', q, 'marca.andou', 'poe', andou]]; x = []; fe = []; t = ''
+        if q != pid and q in __import__('porta').criou(E, pid):      # (o jogador da estrada) quem o criou, levado na viagem, não leva a casa junto: a cama e o prato são os da vila dele
+            longe = (E['gente'][q].get('marca') or {}).get('longe') or v['sai']; ef.append(['pessoa', q, 'marca.longe', 'poe', None if longe == v['para'] else longe])
         if v['para'] not in conhecidos(E, q):              # (a parte 2, fase 3) A PRIMEIRA CHEGADA a um lugar de povo: 10 de experiência, fixos (fora da régua)
             ef.append(['pessoa', q, 'marca.conheceu', 'poe', sorted(set(((E['gente'][q].get('marca') or {}).get('conheceu') or []) + [v['para']]))])
             x = nivel.feito(E, q, [], 'estrada', 'a primeira chegada', fixo=nivel.TD.LUGAR_NOVO, ja=ef); ef += x
@@ -231,6 +233,12 @@ def pagar(E, pid):
     return f"Pagou {enc['taxa']} de prata. O bando abre o caminho.\n" + anda(E, pid)
 
 
+def _volta(E, pid, v, todos, como):
+    """(a equipe, a estrada) a volta à vila de onde saiu leva os blocos que a ida levou: a de quem foge e a de quem perde o campo"""
+    falta = v['feitos']
+    while falta > 0 and _p(E, pid)['estado'] == 'vivo': falta -= max(1, ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{_p(E, pid)['nome']} {como} {estado.em(E, v['estrada'])}", com=[c for c in todos[1:] if E['gente'].get(c, {}).get('estado') == 'vivo'], uso='estrada')[0])
+
+
 def fugir(E, pid, quebra=False):
     v = minha(E, pid); enc = v.get('encontro') or {}; p = _p(E, pid)
     if v['fase'] != 'encontro': sys.exit('não há de que fugir')
@@ -246,8 +254,7 @@ def fugir(E, pid, quebra=False):
     __import__('improviso').fugiu(E, pid)                   # (a equipe, céu) o improviso que entrou no número some
     jura_txt = ''.join(f" {x} quebrou {dons.nome_jura('corpo_pedra')}." for x in quebraram)
     if t >= contra or (pe and pe[3] and enc.get('tipo') == 'bando'):
-        falta = v['feitos']                                 # (a equipe, a estrada) a volta leva os blocos que a ida levou, como a meia-volta e a fuga do bicho: fugir punha a pessoa na vila na mesma hora
-        while falta > 0 and _p(E, pid)['estado'] == 'vivo': falta -= max(1, ato.passa(E, pid, 1, 'viagem', esforco='leve', texto=f"{p['nome']} volta correndo {estado.em(E, v['estrada'])}", com=[c for c in todos[1:] if E['gente'].get(c, {}).get('estado') == 'vivo'], uso='estrada')[0])
+        _volta(E, pid, v, todos, 'volta correndo')
         if _p(E, pid)['estado'] != 'vivo': return f"Fugiu (Agilidade {t} contra {contra}), e {p['nome']} morreu na estrada, na volta.{jura_txt}"
         _marca(E, pid, None, f"{p['nome']} foge e volta para {E['lugares'][v['sai']]['nome']} (Agilidade {t} contra {contra})", mais=[['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] + jura_ef + dons.fuga_conta(E, pid, 0, vista=True, ja=jura_ef))
         return f"Fugiu (Agilidade {t} contra {contra}" + (f", com o pé que cresceu +{pe[1]}" if pe else '') + f"): voltou para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(v['feitos'], 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if v['feitos'] else '') + '.' + jura_txt
@@ -359,10 +366,14 @@ def acerta(E, pid):
     if not vivo:
         v2 = None; L.append(f"{E['gente'][pid]['nome']} morreu {estado.em(E, est)}: o que levava fica na estrada.")
     elif campo or S['fim'] in ('impasse', 'empate'): v2 = dict(v, fase='anda', encontro=None, luta=None)
-    else: v2 = None; L.append(f"{'Perderam o campo: voltam' if v.get('com') else 'Perdeu o campo: volta'} para {E['lugares'][v['sai']]['nome']}.")
+    else: v2 = None
     todos = _todos(E, pid, v)
+    if v2 is None and vivo:                                 # (o Mestre, no achado do jogador da estrada) quem perde o campo volta a pé, como quem foge: a volta custa os blocos da ida (ele aparecia na vila na mesma hora)
+        estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', dict(v, fase='anda', encontro=None, luta=None)]], onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}"); ef = []; _volta(E, pid, v, todos, 'volta da luta perdida')
+        vivo = E['gente'][pid]['estado'] == 'vivo'; n_ = v['feitos']
+        L.append(f"{'Perderam o campo: voltam' if v.get('com') else 'Perdeu o campo: volta'} para {E['lugares'][v['sai']]['nome']}" + (f", {estado.tantos(n_, 'bloco', 'blocos')} de estrada ({estado.quando(E)})" if n_ else '') + '.' if vivo else f"{E['gente'][pid]['nome']} perdeu o campo e morreu na estrada, na volta.")
     estado.aplica(E, 'viagem', ef + [['pessoa', pid, 'marca.viagem', 'poe', v2]] + ([['pessoa', q, 'marca.viagem', 'poe', None] for q in todos[1:]] if v2 is None else []),
-                  onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}" + (': o campo é de quem viaja' if campo else ''))
+                  onde=est, quem=todos, texto=f"as contas da luta {estado.em(E, est)}" + (': o campo é de quem viaja' if campo else '') if v2 or not vivo else f"{E['gente'][pid]['nome']} larga a viagem: a estrada foi perdida")
     if enc.get('desafeto'): L += __import__('desafeto').decide(E, pid, enc)      # (a equipe, duelo) quem caiu na mão dele: a caixa pergunta
     return '\n'.join(L + (['`viagem.py segue` continua o caminho.'] if v2 else []))
 

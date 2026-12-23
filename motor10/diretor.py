@@ -37,7 +37,7 @@ def pauta(E):
         leves = [c for c in cand if c[5]['tipo'] not in ('ameaça', 'calamidade', 'nêmesis')]
         if leves: cand = leves
     cand.sort(key=lambda c: c[0])
-    return [(fid, f"{f['nome']} (passo {f['passo']}, a {d} estrada(s) daqui" + (', andou nesta semana' if r else '') + (', toca gente dele' if toca else '') + ')') for _, r, d, toca, fid, f in cand[:3]]
+    return [(fid, f"{f['nome']} (passo {f['passo']}, a {d} {'estrada' if d == 1 else 'estradas'} daqui" + (', andou nesta semana' if r else '') + (', toca gente dele' if toca else '') + ')') for _, r, d, toca, fid, f in cand[:3]]
 
 
 def regiao_lugar(E, lid):

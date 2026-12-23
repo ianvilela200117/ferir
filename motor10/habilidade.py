@@ -588,7 +588,7 @@ def faz(S, f, ac):
     elif k == 'rito_veia':
         f['usos']['rito_veia'] = 1; q = L.D.d(n(f, 'rito_veia', 'custo')); f['pv'] -= q; S['dano_r'] += q / f['pvmax']
         acende(S, f, 'rito_veia'); f['rito'] = [n(f, 'rito_veia', 'dado'), f['turnos_n'] + n(f, 'rito_veia', 'turnos') - 1]      # [o dado, o último turno]: o de abrir é o primeiro dos N (12.4)
-        L.diz(S, f"  {f['nome']} abre o RITO DE VEIA: paga {q} de PV ({max(f['pv'], 0)}/{f['pvmax']}); +1d{f['rito'][0]} em cada golpe e feitiço por {n(f, 'rito_veia', 'turnos')} turno(s)")
+        L.diz(S, f"  {f['nome']} abre o RITO DE VEIA: paga {q} de PV ({max(f['pv'], 0)}/{f['pvmax']}); +1d{f['rito'][0]} em cada golpe e feitiço por {n(f, 'rito_veia', 'turnos'):g} {'turno' if n(f, 'rito_veia', 'turnos') == 1 else 'turnos'}")
         if f['pv'] <= 0: L._cai(S, f, 0)
     elif k == 'mira_firme':
         f['mira'] = n(f, 'mira_firme', 'acerto'); f['mira_t'] = f['turnos_n']; L.diz(S, f"  {f['nome']} mira (+{f['mira']} no próximo tiro)")
@@ -2087,7 +2087,9 @@ if __name__ == '__main__':
     if __import__('unica_gente').comando('habilidade'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
-    if a[0] == 'ver': print(ver(a[1] if len(a) > 1 else None)); sys.exit()
+    if a[0] == 'ver':
+        if len(a) > 1 and not H.chave(a[1]): __import__('estado').carrega()      # (o jogador de guerra) a trança só entra no catálogo com o save aberto: sem isto, a técnica que é só dele era "desconhecida"
+        print(ver(a[1] if len(a) > 1 else None)); sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)

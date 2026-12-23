@@ -472,9 +472,10 @@ def _encontro(E, pid, enc, L):
 def _quem_aparece(enc, quem):
     """a primeira frase do encontro: quem o grupo vê primeiro, quem aparece, ou quem chega (e, de quem chega, quem já estava ali: o morador não "chega")"""
     if enc['viu'] == 'grupo': return f"O GRUPO VÊ PRIMEIRO: {quem}."
-    if not enc.get('vem'): return f"APARECEM: {quem}."
+    so = sum(enc['n'].values()) + bool(enc.get('chefe')) + bool(enc.get('dragao'))
+    if not enc.get('vem'): return f"{_s(so, 'APARECE', 'APARECEM')}: {quem}."
     veio = enc.get('chegou') if isinstance(enc.get('chegou'), dict) else None
-    if not veio: return f"CHEGAM: {quem}."
+    if not veio: return f"{_s(so, 'CHEGA', 'CHEGAM')}: {quem}."
     ja = {e: q - veio.get(e, 0) for e, q in enc['n'].items() if q - veio.get(e, 0) > 0}
     nj = sum(ja.values()) + bool(enc.get('chefe')) + bool(enc.get('dragao'))
     return (f"{_s(sum(veio.values()), 'CHEGA', 'CHEGAM')}: {_diz_bando(veio)}."

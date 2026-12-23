@@ -72,6 +72,7 @@ Escrito pela frente LEITURA para quem junta. O jogador: "só há o ataque básic
 - **3.17, "Quem não traz nada disso, e quem o jogador não comanda, não ganha linha nenhuma.":** passa a "Quem o jogador não comanda não ganha linha nenhuma; quem ele comanda tem sempre o que toda pessoa pode (SEMPRE PODE, 3.18).".
 - **3.17, no começo:** "o quadro mostra a quem o jogador comanda o que ele pode mandar fazer agora: uma linha por coisa" ganha no fim "(a ordem das linhas, a conta de cada uma e o que cabe na tela: 3.18)".
 - **17, "Recuar" na masmorra** ("o morto lento não sai da sala dele"): juntar "e, na luta, não passa de 4 casas da porta (3.20)".
+- **O veio, "O que passava da faixa perdeu o que passou":** juntar no fim "O Traço entre Dois (o Decalque, na luta) liga dois em todo veio: nem o FUNDO pede três, nem o LEVE um." (com três pedidos ele nunca saía).
 - **"Os comandos":** juntar `python3 leitura.py LUTA.json [Nome]   a tabela inteira das ordens, com a conta (só lê)` e `python3 provas_leitura.py [N] [le1 le9 ...]   o banco da leitura`.
 
 ## 3. A linha para o `GUIA_MUNDO.md` (até 450 bytes)

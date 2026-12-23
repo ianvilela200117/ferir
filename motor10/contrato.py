@@ -99,10 +99,19 @@ def _nao_serve(E, eu, k):
 
 
 def _passo(E, eu, k):
-    """(o degrau da opinião na escada da diária, ou None se ele odeia você; a opinião)"""
+    """(o degrau da opinião na escada da diária, ou None se ele odeia você ou é seu inimigo; a opinião)"""
     import gente
     v = gente.opiniao(E, k, eu)[0]; i = next(i for i, (lim, _) in enumerate(C.CONTRATO_OPINIAO) if v <= lim)
-    return (i if C.CONTRATO_OPINIAO[i][1] is not None else None), v
+    return (i if C.CONTRATO_OPINIAO[i][1] is not None and gente.degrau(E, k, eu)[0] != 'inimigo' else None), v      # (o jogador de guerra) o rancor também conta: o inimigo da escolha da classe ia a soldo de quem o venceu
+
+
+def _porque_nao(E, eu, k):
+    """por que esta pessoa não vai hoje, com os olhos da tela: o ódio, o rancor, a ferida (já contado o descanso em casa que o caderno ainda não acertou: corpo.casa só olha). '' se vai"""
+    import gente, corpo
+    q = E['gente'][k]; inteiro = estado.pv_max(q) * M.INTEIRO_PV
+    if pede(E, eu, k) is None: return 'é seu inimigo' if gente.degrau(E, k, eu)[0] == 'inimigo' else 'odeia você'
+    ef = corpo.casa(E, k) if q['feridas'] or q['pv'] < inteiro else []; pv = q['pv'] + sum(x[4] for x in ef if x[:1] == ['pessoa'] and x[2:4] == ['pv', 'soma']); sara = sum(x[:1] == ['ferida'] and x[2] == 'sara' for x in ef)
+    return ('ferida' if gente._dela(q) else 'ferido') + ', hoje não' if pv < inteiro or len(q['feridas']) > sara else ''
 
 
 def pede(E, eu, k, passo=0.0):
@@ -156,7 +165,7 @@ def contrata(E, eu, k, dias=1, jeito=None, so_conta=False):
     p, q, n = _confere(E, eu, k, dias); gr = de_graca(E, eu, k)
     if gr: sys.exit(f"{q['nome']} {gr}: vai sem soldo (`com={k}`" + (f", `tira={k}`)" if _mao(q, 'coleta') >= 2 else ')'))
     dia = pede(E, eu, k); surdo = ((p.get('marca') or {}).get('surdo') or {}).get(k) == E['relogio']['dia']
-    if dia is None: sys.exit(f"{q['nome']} odeia {p['nome']}: não vai por prata nenhuma, enquanto a opinião for essa (" + (f"um presente e o tempo a mudam: `gente.py presente {k} PRATA`)" if __import__('gente')._vale(E) else 'um favor e o tempo a mudam)'))
+    if dia is None: sys.exit(f"{q['nome']} {'guarda rancor de' if __import__('gente').degrau(E, k, eu)[0] == 'inimigo' else 'odeia'} {p['nome']}: não vai por prata nenhuma, enquanto for assim (" + (f"um presente e o tempo a mudam: `gente.py presente {k} PRATA`)" if __import__('gente')._vale(E) else 'um favor e o tempo a mudam)'))
     if surdo: sys.exit(f"{q['nome']} se ofendeu hoje com {p['nome']}: até amanhã, não há conversa")
     if jeito is None and not so_conta:
         _sem_prata(p, q, dia * n, n); return _assina(E, eu, k, n, dia * n)
@@ -199,7 +208,7 @@ def confere(E, pid, com, blocos, tira=None, desce=False):
             sys.exit(f"o contrato de {q['nome']} acaba no {_quando(v['ate'])}, antes da volta ({estado.tantos(blocos, 'bloco', 'blocos')} fora{', contando um dia lá embaixo' if desce else ''}): renove antes (`caca.py contrata {c} dias={math.ceil((blocos - v['ate'] + estado.agora(E)) / M.BLOCOS_DIA)}`)" + ('' if desce else ' ou saia por menos blocos'))
         if v or not (p.get('jogador') and mundo_novo(E) or c == tira) or de_graca(E, pid, c): continue
         ns = _nao_serve(E, pid, c); dia = pede(E, pid, c)
-        sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: odeia você' if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias=1`); se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
+        sys.exit(f"{q['nome']} não {'tira' if c == tira else 'vai'} de graça" + (f": {ns}" if ns else ', e não vai por prata nenhuma: ' + _porque_nao(E, pid, c) if dia is None else f": pede {dia} de prata por dia (`caca.py contrata {c} dias=1`); se o pedido de ir sem soldo se ganhou na fala, SÓ O MESTRE: `contrato.py favor {c} dias=1 \"por quê\"`"))      # (a equipe, MAGIA) o espião, 13: a recusa diz o caminho do pedido ganho
 
 
 # ---------- a virada: o contrato que acaba ----------
@@ -238,16 +247,16 @@ def virada(E):
 # ---------- a mesa ----------
 def _a_soldo(E, eu): return [k for k in E['gente'] if vivo(E, k, eu)]
 def _linha(E, eu, k):
-    q = E['gente'][k]; dia = pede(E, eu, k); i, v = _passo(E, eu, k)
-    preco = 'não vai: odeia você' if dia is None else f"{dia} por dia" + (' (desconfia de você: pede o dobro)' if C.CONTRATO_OPINIAO[i][1] > 1 else ' (confia em você: cobra menos)' if C.CONTRATO_OPINIAO[i][1] < 1 else '')
+    q = E['gente'][k]; dia = pede(E, eu, k); i, v = _passo(E, eu, k); nao = _porque_nao(E, eu, k)
+    preco = f'não vai: {nao}' if dia is None else f"{dia} por dia" + (f' ({nao})' if nao else '') + (' (desconfia de você: pede o dobro)' if C.CONTRATO_OPINIAO[i][1] > 1 else ' (confia em você: cobra menos)' if C.CONTRATO_OPINIAO[i][1] < 1 else '')
     return f"- {q['nome']} [`{k}`], nível {q['nivel']}: {sabe(q)} · {preco}"
 
 
 def lista(E, eu):
-    """quem se contrata no lugar onde a pessoa está, os coletores de mão mais alta antes, depois a escolta pela mão e pelo nível"""
+    """quem se contrata no lugar onde a pessoa está, os coletores de mão mais alta antes, depois a escolta pela mão e pelo nível; quem hoje não vai (a ferida, o rancor) fica no fim da lista"""
     lid = E['gente'][eu]['lugar']
     ks = [k for k, q in E['gente'].items() if k != eu and q['estado'] == 'vivo' and q['lugar'] == lid and not q.get('jogador') and not estado.fora(E, k) and not vivo(E, k) and not _nao_serve(E, eu, k) and not de_graca(E, eu, k)]
-    return sorted(ks, key=lambda k: (-(_mao(E['gente'][k], 'coleta') >= C.COLETOR_MAO), -mao(E['gente'][k]), -E['gente'][k]['nivel'], k))
+    return sorted(ks, key=lambda k: (bool(_porque_nao(E, eu, k)), -(_mao(E['gente'][k], 'coleta') >= C.COLETOR_MAO), -mao(E['gente'][k]), -E['gente'][k]['nivel'], k))
 
 
 def coletor_mais_perto(E, eu):
@@ -260,8 +269,8 @@ def coletor_mais_perto(E, eu):
 
 def _curta(E, eu, k):
     """a pessoa que se contrata, em meia linha (a MESA tem de caber): quem é, o que sabe, quanto pede"""
-    q = E['gente'][k]; dia = pede(E, eu, k)
-    return f"{q['nome']} [`{k}`], nível {q['nivel']}, {sabe(q)}, " + ('não vai: odeia você' if dia is None else f'{dia} por dia')
+    q = E['gente'][k]; dia = pede(E, eu, k); nao = _porque_nao(E, eu, k)
+    return f"{q['nome']} [`{k}`], nível {q['nivel']}, {sabe(q)}, " + (f'não vai: {nao}' if nao else f'{dia} por dia')
 
 
 def _papel_diz(q, sem=None):

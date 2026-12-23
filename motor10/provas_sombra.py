@@ -315,6 +315,17 @@ def so3(n):
         R['com chances diferentes, o `pegar` pergunta qual'] = all(f'`pegar {i}`' in rz for i in ids) and 'Nada mudou' in rz
         with dado(19): X = _espia(MS.pegar, E, 'eu', ids[1])
         R['de peça, uma por gesto, e o dado rola a chance dita'] = E['itens']['itens'][ids[1]]['dono'] == 'eu' and E['itens']['itens'][ids[0]].get('dono') is None and round(100 * manha.chance(E, X[0][2], 'escondido', contra=X[0][0], mais=X[0][1])[0]) == c[1]
+        # a peça debaixo do olho deles é UMA tentativa (medido no save de verdade: 40 mãos no Escudo do Rei Velho, 40 saídas sem perder um ponto de PV; quem voltasse todo dia levava a peça Única)
+        E = cena(com=()); E['lugares']['cripta_3']['estoque'] = {}; ids = []
+        for cat in (0, 2):
+            antes = set(E['itens']['itens']); estado.aplica(E, 'gera', [['item', 'nasce', dict(PMA.item('arma', cat, familia='espada'), dono=None, onde='cripta_3', historia=[])]], texto='a peça da prova'); ids += [x for x in E['itens']['itens'] if x not in antes]
+        def de_novo(): d = json.loads(json.dumps(desc(E))); d['encontro'].update(viu='grupo'); MS._marca(E, 'eu', d, 'a prova o esconde outra vez')
+        antes_ = '\n'.join(MS.le_encontro(E, 'eu'))
+        with dado(1): t0 = quieto(MS.pegar, E, 'eu', ids[0])['texto']; de_novo(); outra = not recusa(MS.pegar, copy.deepcopy(E), 'eu', ids[0]); t = quieto(MS.pegar, E, 'eu', ids[1])['texto']; de_novo()
+        tela = '\n'.join(MS.le_encontro(E, 'eu')); nao = recusa(MS.pegar, E, 'eu', ids[1]) or ''
+        with dado(19): quieto(MS.pegar, E, 'eu')
+        uma = [E['itens']['itens'][i].get('dono') for i in ids]; E['lugares']['cripta_3']['bichos'] = {}; d = json.loads(json.dumps(desc(E))); d.update(fase='anda', encontro=None); MS._marca(E, 'eu', d, 'a prova esvazia a sala'); quieto(MS.pegar, E, 'eu', ids[1])
+        R['a peça debaixo do olho deles é uma tentativa só: falhou, a tela e a recusa dizem que só com eles caídos; a outra segue à mão'] = 'uma tentativa só' in antes_ and 'com a mão na peça que eles vigiam (' in t and 'não tiram mais o olho' in t and 'não tiram mais o olho' not in t0 and outra and f'`pegar {ids[1]}`' not in tela and 'já viram a mão ali, só com eles caídos' in tela and 'Só com eles caídos. Nada mudou' in nao and uma == ['eu', None] and E['itens']['itens'][ids[1]]['dono'] == 'eu' and estado.valida(E) == []
         # a que falha: acorda a sala, e nada saiu do lugar
         for k, (sala, f, a) in atos.items():
             E = cena(sala, com=()); al = E['lugares']['cripta'].get('alarme', 0); b0 = dict(E['lugares'][sala].get('estoque') or {}); a0 = E['gente']['eu']['moedas']
@@ -408,6 +419,9 @@ def so3(n):
         E = cena(com=()); livre = '\n'.join(MS.le_encontro(E, 'eu')); E['lugares']['cripta_2']['bichos'] = {'corpo-seco': 1}; cheia = '\n'.join(MS.le_encontro(E, 'eu')); nao = recusa(MS.atacar, E, 'eu', passagem=True) or ''
         R['com gente na passagem de trás, a tela não oferece a boca, e quem a pede ouve por quê'] = '[passagem]' in livre and 'passagem' not in cheia and 'também há gente' in nao and desc(E)['fase'] == 'encontro' and sombra.boca(E, desc(E)) is None
         E['gente']['eu']['marca']['masmorra']['largo'] = ['cripta_2']; R['a tela diz para onde o `recuar` leva: para fora, para dentro, para a sala de trás, e se nela ainda há gente'] = '`masmorra.py recuar` (sai da masmorra, sem ser visto)' in chega and '`masmorra.py recuar` (volta ao corredor dos nichos, sem ser visto)' in volta and '`masmorra.py recuar` (volta ao corredor dos nichos, onde ainda há gente, sem ser visto)' in '\n'.join(MS.le_encontro(E, 'eu'))
+        E = cena(com=()); com_gente = recusa(estado.presente, E, 'eu', 'duelar') or ''; d = json.loads(json.dumps(desc(E))); d.update(fase='anda', encontro=None); MS._marca(E, 'eu', d, 'a prova esvazia a sala'); sem = recusa(estado.presente, E, 'eu', 'duelar') or ''
+        R['o ato da vila recusado no meio da descida só manda `sair` quando o `sair` vale'] = 'masmorra.py ver' in com_gente and 'masmorra.py sair' not in com_gente and 'masmorra.py sair' in sem
+        R['quem aparece concorda em número: APARECE o corpo-seco, APARECEM 2 esqueletos'] = [MS._quem_aparece(dict(viu='eles', n=n), MS._diz_bando(n)).split(':')[0] for n in ({'corpo-seco': 1}, {'esqueleto': 2})] == ['APARECE', 'APARECEM']
         import criaturas
         R['na escada, a tela diz que ali é corredor de um, e a frase do bando diz quantos chegam de cada vez'] = 'aqui é corredor de um) · `masmorra.py' in chega and 'num corredor de um, só um chega de cada vez' in chega and 'num corredor de um, só 2 chegam de cada vez' in criaturas.ameaca('goblin', n=5)
         # quem vinha voltando por uma sala com gente, larga a luta e recua para dentro ainda sabe por onde veio (antes: a tela mandava `recuar`, o `recuar` mandava `sair`, o `sair` mandava `recuar`)
@@ -450,7 +464,7 @@ def so3(n):
 def _o_que(E, pid, d, lim):
     """o que o robô pega escondido: o punhado da prata e dos bens, ou a peça de mais categoria cuja chance (a que a mesa diz) é de `lim` para cima; None quando nada vale o risco"""
     if any(q >= 1 for q in estado.livre(E, d['sala']).values()): return 'tudo'
-    its = [it for it in E['itens']['itens'].values() if it.get('onde') == d['sala'] and not it.get('dono') and not estado.de_morto(it) and sombra.chance(E, pid, d, [pid], it)[1] >= lim]
+    its = [it for it in E['itens']['itens'].values() if it.get('onde') == d['sala'] and not it.get('dono') and not estado.de_morto(it) and not sombra.no_olho(E, pid, it) and sombra.chance(E, pid, d, [pid], it)[1] >= lim]
     return max(its, key=lambda it: it.get('cat') or 0)['id'] if its else None
 
 
@@ -655,16 +669,24 @@ def so7(n):
     return _fim('SO7 SEM PRATA', R)
 
 
+TETO_VILA, TETO_ESTRADA = 1.1, 1.6      # em diárias do ofício do mesmo grau: ficando numa vila só; andando por quatro
+def mede(n, teto, **k):
+    """a prata por dia em n vidas. Passou do teto? Mais dez vidas antes de acusar: a média de duas passava dele por acaso uma vez em doze (o Lendário na estrada: 28,6 por dia, desvio 3,5, teto 32)"""
+    X = [ladrao(**k)['dia'] for _ in range(n)]
+    if sum(X) / len(X) > teto: X += [ladrao(**k)['dia'] for _ in range(10)]
+    return sum(X) / len(X)
+
+
 def renda(n):
     """a tabela da SO8: {perfil: (por dia numa vila, por dia na volta das vilas, a diária do ofício do mesmo grau)}"""
     k = max(3, min(24, n // 12)); X = {}
-    for nome, agi, grau, of in PERFIS: X[nome] = (media(k, agi=agi, grau=grau, lim=.78)['dia'], media(max(2, k // 2), agi=agi, grau=grau, lim=.78, vilas=4)['dia'], M.SALARIO[of or 'mestre'] * M.JORNADA)
+    for nome, agi, grau, of in PERFIS: sal = M.SALARIO[of or 'mestre'] * M.JORNADA; X[nome] = (mede(k, sal * TETO_VILA, agi=agi, grau=grau, lim=.78), mede(max(2, k // 2), sal * TETO_ESTRADA, agi=agi, grau=grau, lim=.78, vilas=4), sal)
     return X
 
 
 def so8(n):
     X = renda(n); R = {}
-    for nome, (a, b, sal) in X.items(): R[f'{nome}: {a:.1f} por dia numa vila (a diária: {sal})'] = a <= sal * 1.1; R[f'{nome}: {b:.1f} na volta das vilas'] = b <= sal * 1.6
+    for nome, (a, b, sal) in X.items(): R[f'{nome}: {a:.1f} por dia numa vila (a diária: {sal})'] = a <= sal * TETO_VILA; R[f'{nome}: {b:.1f} na volta das vilas'] = b <= sal * TETO_ESTRADA
     R['e vale a pena: quem nasceu para isso tira pelo menos meia diária de quem não tem ofício'] = X['Iniciante de Agilidade 80'][0] >= M.SALARIO['diarista'] * M.JORNADA / 2
     a = ladrao(50, 0, per=50, lim=.6); R[f"sem mão nenhuma não é vida: {a['dia']:.1f} por dia"] = a['dia'] <= 2
     return _fim('SO8 A RENDA DO LADINO', R, ' · '.join(f'{k}: {a:.1f} ({b:.1f} na estrada)' for k, (a, b, _) in X.items()))

@@ -781,7 +781,9 @@ def _pct(x): return f'{round(100 * x)}%'
 def _casas(n): return f"{n} casa{'s' if n > 1 else ''}"
 
 
-def preco_diz(h): return (f"{h['mana']} de Mana" if h['porte'] == 'grande' else f"{h['folego']} de fôlego além do da arma") + (f" e {_pct(h['pv'])} da sua vida cheia" if h.get('pv') else '')
+def preco_diz(h):
+    """o preço inteiro da trança. (o jogador de guerra) A pergunta, que é para a vida, calava as ações: a da Guarda de Ponta gasta o resto do turno, e muita das que pagam Mana, duas"""
+    return (f"{h['mana']} de Mana" if h['porte'] == 'grande' else f"{h['folego']} de fôlego" + (' além do da arma' if h['alvo'] != 'si' else '')) + (f" e {_pct(h['pv'])} da sua vida cheia" if h.get('pv') else '') + {0: ', sem gastar ação', 1: '', 2: ' e 2 ações', 'resto': ' e o resto do turno'}[h['acoes']]
 
 
 def _em_quem(so):

@@ -832,7 +832,7 @@ if __name__ == '__main__':
     elif a[:1] in (['agora'], ['larga']):
         import ato
         E_ = estado.carrega(); q_ = next((x[5:] for x in a if x.startswith('quem=')), None) or estado.eu(E_); pos_ = [x for x in a[1:] if '=' not in x]
-        if q_ not in E_['gente']: sys.exit(f'não há a pessoa "{q_}"')
+        if q_ not in E_['gente']: sys.exit(estado.falta_pessoa(q_))
         if a[0] == 'agora': print(agora_ver(E_, q_))
         else: ato._vivo(E_, q_); t_ = larga(E_, q_, pos_[0] if pos_ else None); estado.grava(E_); print(t_)
     else: print(__doc__)

@@ -7,7 +7,7 @@ comanda vê o que pode mandar fazer AGORA: uma linha por habilidade, Arte, feiti
 Nada aqui rola dado nem muda a luta: cada ordem é conferida pelo próprio luta.ordem numa CÓPIA da luta (o que ele recusaria sai com o porquê dele), e é por isso que a ordem escrita aqui é
 sempre aceita. O que não serve à arma na mão nem à cena não aparece (o rito, o bem que se usa fora, a cura de quem está inteiro). A ÚNICA da classe entra pelo `unica_luta.agora(S, f)`, no
 molde do `habilidade.artes_agora`, quando o módulo existe."""
-import copy, re, sys
+import pickle, re, sys
 import tabelas as T
 import tabelas_magia as TM
 import tabelas_habilidades as H
@@ -38,7 +38,7 @@ def _nm(s): s = s.split(' ', 1)[1] if s.split(' ', 1)[0] in ('o', 'a', 'os', 'as
 
 def recusa(S, f, ordem):
     """por que o luta.ordem recusaria esta ordem agora, ou None. Numa cópia: nem a luta nem o dado mexem"""
-    S2 = dict(S); S2['L'] = copy.deepcopy(S['L']); S2['ordens'] = copy.deepcopy(S['ordens']); S2['log'] = list(S.get('log') or []); S2['conta'] = dict(S.get('conta') or {}); S2['foge'] = dict(S.get('foge') or {}); S2['quieto'] = True
+    S2 = pickle.loads(pickle.dumps(S, -1)); S2['quieto'] = True      # (a equipe, leitura) a luta inteira: a cópia de alguns pedaços deixava na luta de verdade a parada que só a prova da ordem fez ("a Sanha apagou")
     try: _lt().ordem(S2, f"{f['nome']}: {ordem}")
     except SystemExit as x: return _curto(x.code if isinstance(x.code, str) else 'a luta recusa')
     return None

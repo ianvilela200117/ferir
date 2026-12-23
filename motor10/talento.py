@@ -281,6 +281,6 @@ if __name__ == '__main__':
     if not a or a[0] not in ('ver', 'mestre') or len(a) > 2: print(__doc__); sys.exit()
     import estado
     E = estado.carrega(); pid = a[1] if len(a) > 1 and a[1] != 'aqui' else estado.eu(E)
-    p = E['gente'].get(pid) or sys.exit(f'não há a pessoa "{pid}"')
+    p = E['gente'].get(pid) or sys.exit(estado.falta_pessoa(pid))
     if a[0] == 'mestre': print('\n'.join(so_mestre(E, True)) if len(a) > 1 and a[1] == 'aqui' else f"{p['nome']}: {tudo(p)}")
     else: print('\n'.join(sabe(p)) or f"{p['nome']} ainda não sabe de nenhum talento nem dom em si (o talento aparece fazendo; o dom, quando decide um teste ou alguém o lê).")

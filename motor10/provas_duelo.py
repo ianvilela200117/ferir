@@ -239,6 +239,8 @@ def du3(n):
     mao = sum(duelo.solto(E0, f'x{i}') for i in range(3000)) / 3000; R['1 em 10 não segura a mão'] = abs(mao - X.MAO_SOLTA) < 0.02
     if vistos:                                              # recusar, calar, aceitar e faltar; quem veio de fora volta
         E1, xid, x, _ = vistos[0]; nao = x['padrao']; de = x['de']
+        E = copy.deepcopy(E0); mestre(E, ['pessoa', pid, 'pv', 'soma', -E['gente'][pid]['pv'] // 2]); y = quieto(duelo.chega, E, pid, de); y = dict(caixa.abertos(E))[y]['motivo'] if y else ''      # (o jogador de ofício) a carta fica dez dias aberta: o número do ferido leva o dia dele
+        R[f'o ferido lê a conta do dia em que a carta veio ("{y[-60:]}")'] = f"com o corpo como estava no Dia {E['relogio']['dia']}" in y and 'hoje' not in y
         E = copy.deepcopy(E1); f0 = E['gente'][pid]['fama']; o0 = gente.opiniao(E, de, pid); quieto(caixa.responde, E, xid, nao); R['recusar custa 1 de fama'] = E['gente'][pid]['fama'] == f0 - 1; R['e o outro lembra'] = gente.opiniao(E, de, pid) < o0
         E = copy.deepcopy(E1); dias(E, pid, X.RESPOSTA - 1); R['um turno comprido não o vence calado'] = any(q == xid for q, _ in caixa.abertos(E))
         E = copy.deepcopy(E1); dias(E, pid, X.RESPOSTA + 2); R['calar é recusar'] = E['gente'][pid]['fama'] <= f0 - 1 and not duelo._aberto(E, pid)
@@ -630,6 +632,7 @@ def du14(n):
     R['três inimigos, um duelo e a missão: uma linha de cada'] = len(ds) == 3 and all(len(x) == 1 and '\n' not in x[0] for x in linhas); R['a linha do duelo e a da missão dizem o comando'] = all('`' in x[0] for x in (linhas[0], linhas[2])); tam = [len(x[0]) for x in linhas]; R[f'cabem no telefone ({tam})'] = max(tam) <= 460
     oculto = [str(desafeto._m(E['gente'][d])['volta']) for d in ds]; aberto = ' '.join(x[0] for x in linhas) + ' '.join(caminho.ver(E, pid)); R['o dia da volta é só do Mestre'] = not any(f'Dia {v}' in linhas[1][0] for v in oculto) and all(f'Dia {v}' in ' '.join(desafeto.so_mestre(E)) for v in oculto)
     W = copy.deepcopy(E); mestre(W, caminho._poe(pid, dict(caminho._m(W, pid), fase='espera', elo=2, abre=d0 + 17))); R['o dia do elo é só do Mestre'] = f'Dia {d0 + 17}' not in ' '.join(caminho.ver(W, pid) + caminho.voce(W)) and f'Dia {d0 + 17}' in ' '.join(caminho.so_mestre(W)); R['nada saiu com None nem com chave crua'] = 'None' not in aberto and 'desafeto_' not in aberto and 'eu_' not in aberto
+    x = ' '.join(caminho.ver(W, pid)); R['a mesa diz que o elo vem sozinho, e em quanto tempo'] = f'vem sozinho, de {X.ELO_2_DEPOIS[0] // 7} a {X.ELO_2_DEPOIS[1] // 7} semanas depois do primeiro' in x      # (o jogador de guerra) dizia só "chega por si"
     # (o jogador de guerra) a Firmada que veio por outro feito: o caminho dizia "O MESTRE (ainda não)... ninguém chamou ainda"; e o `recuar` do duelo não dizia que deixar a praça é perder
     W = copy.deepcopy(E); campo = next(c for c in ('classe', 'classe2') if isinstance(W['gente'][pid].get(c), dict)); W['gente'][pid][campo]['degrau'] = 1
     mestre(W, caminho._poe(pid, dict({q: v for q, v in caminho._m(W, pid).items() if q not in ('quem', 'rival')}, fase='espera', elo=1, abre=d0 + 17))); x = ' '.join(caminho.ver(W, pid)); R['a Firmada por outro feito: o que se espera é a escolha'] = x.count('a Firmada já veio') == 2 and 'inguém chamou ainda' not in x

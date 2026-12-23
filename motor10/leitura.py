@@ -292,7 +292,8 @@ def diz_conta(o, com_outros=False, quem='você'):
     if not c: return ''
     n = c['n']; devolve = (c['cura'] + c['cura_seus']) / n; cura = devolve >= TL.ARREDONDA / 2; tira, leva, seus = c['tira'] / n, (c['leva'] + cura * c['cura']) / n, (c['seus'] + cura * c['cura_seus']) / n; dez = lambda k: round(10 * c[k] / n); out = []
     if cura: out.append(f'devolve {_uns(devolve)}')
-    if not ((o.get('so_leva') or cura) and tira < TL.ARREDONDA / 2): out.append((f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada') + (' (sai na próxima vez)' if c['longo'] > n / 2 else ''))
+    # (a equipe, o jogador de ofício) com o inimigo no fim, todo golpe "tirava quase nada" (são os 3 de PV que lhe restam): aí quem fala é o "um a menos"
+    if not ((o.get('so_leva') or cura or dez('acaba') >= TL.EM_DEZ['acaba']) and tira < TL.ARREDONDA / 2): out.append((f'tira {_uns(tira)}' if tira >= 0.5 else 'não tira nada') + (' (sai na próxima vez)' if c['longo'] > n / 2 else ''))
     if leva >= TL.ARREDONDA / 2 or dez('cai') < 2: out.append(f'recupera {_uns(-leva)}' if leva <= -TL.ARREDONDA / 2 else f'leva {_uns(leva)}' if leva >= 0.5 else 'não leva nada')      # (com 2 de PV, "leva quase nada; você cai: 9 em 10" se desdizia)
     if com_outros and seus >= TL.ARREDONDA / 2: out.append(f'os seus levam {_uns(seus)}')
     cai, morre = dez('cai'), dez('morre'); du = c['duelo']; risco = [f'perde o duelo: {cai} em 10'] * (cai >= TL.EM_DEZ['cai']) if du else [f'{quem} morre: {morre} em 10'] if morre and morre >= cai else [f'{quem} cai: {cai} em 10' + (f', morre: {morre} em 10' if morre else '')] if cai >= TL.EM_DEZ['cai'] else []
@@ -675,7 +676,7 @@ def _desenha(S, blocos, ler, n, m, avisa=True, passa=0):
         mostra = b['saidas'][:s] + outras[:q - s]; resto = b['saidas'][s:] + outras[q - s:]; out.append(b['cab'] if n > 0 else b['curto']); ag = _agiu(S, b['f'])
         if ag: out.append(ag)
         quem = _voce(S, b['f']); cs = [None] + [diz_conta(o, com_outros, quem) for o in mostra]; out += [_linha(o, n, com_outros, quem, c) for o, c in zip(mostra, cs)]
-        tambem = [(f"`{o['ordem']}`" + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
+        tambem = [(f"`{o['ordem']}`" + (f" e `{o['com']}`" if o.get('com') else '') + (f" ({pct(o['chance'])})" if o.get('chance') is not None else ''), bool(o.get('saida'))) for o in resto] + [(x, False) for x in b['forma']]; tam = lambda: len(' · '.join(x for x, _ in tambem).encode()); cabe = tam() - passa // len(blocos) - 12; foram = 0
         while passa and tam() > cabe and not all(s for _, s in tambem): tambem.pop(max(i for i, (_, s) in enumerate(tambem) if not s)); foram += 1
         if tambem or foram: out.append('  também: ' + ' · '.join([x for x, _ in tambem] + [f'e mais {foram}'] * bool(foram)))
         if b['nao'] and avisa: out.append('  não agora: ' + _corta(' · '.join(b['nao']), TL.SOZINHAS_BYTES))

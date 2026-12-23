@@ -40,6 +40,7 @@ Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir g
 **A chance vai à mesa antes**, na linha SEM SER VISTO, com a mesma conta do dado; a peça que vale mais do que a sala leva a chance dela à parte ("debaixo do olho deles"). Passou: ninguém se mexe, e o ato acontece (a fechadura e a armadilha têm depois o teste delas). **Falhou: eles acordam**, a sala fica alerta, o alarme da masmorra sobe 1, nada saiu do lugar, e o grupo escolhe entre a luta e o recuo.
 
 - **Escondido, `pegar` leva o que a mão leva calada:** até 40 de prata e 2 de cada bem, ou uma peça. Quem quer tudo mexe mais vezes, e cada vez pesa.
+- **A peça debaixo do olho deles é uma tentativa só.** Quem é visto com a mão na peça que vale mais do que a sala não a tira mais dali calado: eles não tiram o olho dela, e só com eles caídos. (A falha por pouco do Passo Manso não conta: ninguém viu.) Medido no mundo de verdade: sem isto, 40 mãos na peça Única de uma cripta Comum davam 40 saídas sem perder um ponto de PV, porque o morto lento não vai atrás, e quem voltasse todo dia a levava.
 - **A força não se esconde:** arrombar é recusado. A armadilha que ninguém achou, se estala, acorda a sala.
 - **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
 - **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não. Quem recua para ela com alguém no encalço enfrenta primeiro quem veio atrás (o dragão acordado vem sempre); os que moram ali aparecem depois.

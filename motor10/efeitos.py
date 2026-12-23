@@ -59,7 +59,7 @@ def linhas(it, nivel=None, dono=None, rende=None):
             if k.startswith('lenda_') and rende and rende.get('apelao_dorme'): s += ' · ESTE DORME: o apelão acordado do dono é o de outra peça'
         else: s = f"- {k} (fora do catálogo)"
         L.append(s)
-    if it.get('efeitos_livres'): L.append(f"- e {it['efeitos_livres']} por escolher" + (f" ({it['cheios_livres']} cheio(s))" if it.get('cheios_livres') else '') + f" (`oficio.py efeito {it.get('id', 'ITEM')}` mostra o que cabe)")
+    if it.get('efeitos_livres'): L.append(f"- e {it['efeitos_livres']} por escolher" + (f" ({it['cheios_livres']} cheio{'s' if it['cheios_livres'] > 1 else ''})" if it.get('cheios_livres') else '') + f" (`oficio.py efeito {it.get('id', 'ITEM')}` mostra o que cabe)")
     if not L: L.append('(nenhum efeito)')
     return L
 

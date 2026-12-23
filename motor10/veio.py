@@ -355,7 +355,7 @@ def _preco_diz(o, n, v, lado, extra=None, ordem=False):
     t = diz(n)
     if ordem:
         if v != 'fundo' or not expoe(b): return t
-        ps = t.split(', '); i = 2 if len(', '.join(ps[:2] + [V.EXPOSTO_CURTO])) <= V.CABE_PRECO else 1; return ', '.join(ps[:i] + [V.EXPOSTO_CURTO] + ps[i:])
+        ps = t.split(', '); i = 2 if len(', '.join(ps[:2] + [V.EXPOSTO_CURTO])) <= V.CABE_PRECO - 4 else 1; return ', '.join(ps[:i] + [V.EXPOSTO_CURTO] + ps[i:])
     if v == 'fundo' and lado == 'luta': t += ', ' + (expoe_diz() if expoe(b) else V.GUARDA_DOBRA_DIZ)
     if extra:
         t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k) and k != 'cansaco' and not (k == 'defesa' and b in V.GUARDA_ABERTA)}, b); sem = palavras({k: x for k, x in e.items() if x and k != 'cansaco' and not f.get(k)}, b)

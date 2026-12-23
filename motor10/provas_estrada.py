@@ -14,6 +14,9 @@ ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do c
 ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui (ou atrás de uma estrada fechada), a recusa diz por onde; `atacar lobo 2 sempre` é atacar o lobo 2.
 ET10 A MÁGOA DE QUEM LEMBRA: quem foi mandada calar não conta o fio; a pista o diz antes de se andar até ela, e a recusa diz o porquê e o que desfaz (o presente, que desfaz mesmo).
 ET11 A FUGA NA ESTRADA: diante do bicho a mesa diz a conta da fuga, como dizia diante do bando; e quem foge volta pelos blocos que andou (aparecia na vila na mesma hora).
+ET12 PERDER A ESTRADA: quem larga a luta (ou a perde vivo) volta a pé, pelos blocos que andou, e a tela o diz; o estado fica inteiro.
+ET13 ONDE SE ENTREGA: o bicho e a matéria, no lugar de quem pediu; de longe, a recusa diz onde e por onde ir, nada se paga, e a mesa o diz ao lado do **pronta**.
+ET14 A CASA NÃO VIAJA: quem o criou, levado na viagem, não dá cama e prato de graça na vila dos outros.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -222,10 +225,52 @@ def et11():
     return _fim('ET11 A FUGA NA ESTRADA', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11)
+def et12():
+    import json, regiao, viagem
+    R = {}; E, pid = mundo(); lid, (e, o) = next((l, x[0]) for l in sorted(E['lugares']) if E['lugares'][l].get('tipo') not in ('estrada', 'ermo') for x in [regiao.estradas(E, l)] if x and E['lugares'][l].get('pop')); _solta(E, pid, lid); E['gente'][pid]['atributos']['Agilidade'] = 90
+    E['gente'][pid].setdefault('marca', {})['viagem'] = dict(sai=lid, para=o, estrada=e, com=[], feitos=2, longe=4, fase='encontro', encontro=dict(tipo='bicho', especie='lobo', n=1, viu='eles', escuro=False)); nome = E['gente'][pid]['nome']; quieto(viagem.atacar, E, pid); antes = estado.agora(E); fim = ''; t = ''
+    for _ in range(30):
+        if E['gente'][pid]['marca'].get('viagem', {}) is None or 'viagem' not in E['gente'][pid]['marca'] or E['gente'][pid]['marca']['viagem'].get('fase') != 'luta': break
+        t = str(quieto(viagem.luta, E, pid, [f'{nome}: fugir']))
+    vivo = E['gente'][pid]['estado'] == 'vivo'; R['a luta largada devolve à vila de onde saiu'] = vivo and not E['gente'][pid]['marca'].get('viagem') and E['gente'][pid]['lugar'] == lid
+    R['e a volta leva os blocos da ida'] = estado.agora(E) - antes == 2 and 'campo: volta para' in t and '2 blocos de estrada' in t; R['o estado fica inteiro'] = not estado.valida(E)
+    return _fim('ET12 PERDER A ESTRADA', R)
+
+
+def et13():
+    import missoes, porta, regiao
+    from provas_acertos import recusa
+    R = {}; E, pid = mundo(); lid, o = next((l, x[0][1]) for l in sorted(E['lugares']) if regiao.povoado(E, l) for x in [regiao.estradas(E, l)] if x); de = next(k for k, q in sorted(E['gente'].items()) if q['lugar'] == lid and q['estado'] == 'vivo' and k != pid and (q.get('moedas') or 0) >= 5); dia = E['relogio']['dia']; velho = missoes.confere
+    for t_, alvo in (('caça', 'corça'), ('entrega', 'sal')):
+        F, _ = mundo(); F['mundo'].setdefault('missoes', {})['m9003'] = dict(estado='tomada', quem=pid, prazo=dia + 9, onde=lid, tipo=t_, de=de, para=pid, alvo=alvo, n=1, paga=5, ev0=0, perto=True, desde=dia); _solta(F, pid, o, carga={'sal': 2}); p0 = F['gente'][pid]['moedas']
+        missoes.confere = lambda E, mid, pid: (True, '1 de 1')
+        try:
+            t = str(recusa(lambda: missoes.entrega(F, pid, 'm9003'))); linha = next((x for x in missoes.mesa(F) if 'm9003' in x), ''); R[f'{t_}: de longe, a recusa diz onde'] = f"se entrega {estado.em(F, lid)}" in t and 'viagem.py ir' in t and F['gente'][pid]['moedas'] == p0 and F['mundo']['missoes']['m9003']['estado'] == 'tomada'
+            R[f'{t_}: e a mesa também'] = f"**pronta**: entrega-se {estado.em(F, lid)}" in linha; _solta(F, pid, lid); linha = next((x for x in missoes.mesa(F) if 'm9003' in x), ''); R[f'{t_}: lá, entrega e recebe'] = '**pronta**' in linha and 'entrega-se' not in linha and 'cumprida' in str(quieto(missoes.entrega, F, pid, 'm9003')) and F['gente'][pid]['moedas'] == p0 + 5
+        finally: missoes.confere = velho
+    return _fim('ET13 ONDE SE ENTREGA', R)
+
+
+def et14():
+    import porta, regiao, viagem
+    R = {}; E, pid = mundo(); lid, (e, o) = next((l, x[0]) for l in sorted(E['lugares']) if regiao.povoado(E, l) for x in [regiao.estradas(E, l)] if x); q = next(k for k, g in sorted(E['gente'].items()) if g['lugar'] == lid and g['estado'] == 'vivo' and k != pid)
+    _solta(E, pid, lid); velho = porta.criou, porta.vale; porta.criou, porta.vale = (lambda E, p: [q] if p == pid else []), (lambda E: True)
+    try:
+        R['na vila dele, há casa'] = bool(porta.lar(E, pid)); ida = lambda a, b: (E['gente'][pid]['marca'].__setitem__('viagem', dict(sai=a, para=b, estrada=e, com=[q], feitos=1, longe=1, fase='anda', encontro=None)), quieto(viagem.chega, E, pid))
+        ida(lid, o); R['levado na viagem, não leva a casa junto'] = E['gente'][q]['lugar'] == o and porta.lar(E, pid) is None; ida(o, lid); R['de volta, a casa é a de sempre'] = E['gente'][q]['lugar'] == lid and bool(porta.lar(E, pid)) and not estado.valida(E)
+    finally: porta.criou, porta.vale = velho
+    return _fim('ET14 A CASA NÃO VIAJA', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14)
 
 
 def main(N=60, so=None):
+    import provas_unicas
+    with provas_unicas.rascunho(): return _roda(N, so)            # num rascunho: a luta aberta grava o estado
+
+
+def _roda(N, so):
     ruim = 0
     for f in PROVAS:
         if so and f.__name__ not in so: continue

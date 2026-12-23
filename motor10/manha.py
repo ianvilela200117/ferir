@@ -327,7 +327,7 @@ def voce(E):
     tem_gazua = any(it.get('dono') == pid and it.get('tipo') == 'gazua' for it in E['itens']['itens'].values())
     if not (grau(p) or blocos_de(p) or feito_de(p) >= 0 or tem_gazua): return []
     L = ver(E, pid)
-    return [f"**A manha** (o ladino; `manha.py ver` · `manha.py treinar N`" + (' · `manha.py furtar`' if __import__('gente').tem(E) else '') + '): ' + L[0].split(': ', 1)[1]] + L[1:]      # (a equipe, sombra) a mão na bolsa, onde ela vale
+    return [f"**A manha** (o ladino; `manha.py ver` · `manha.py treinar N`" + (' · `manha.py furtar`' if __import__('gente').tem(E) and not estado.fora(E, pid) else '') + '): ' + L[0].split(': ', 1)[1]] + L[1:]      # (a equipe, sombra) a mão na bolsa, onde ela vale
 
 
 def so_mestre(E):

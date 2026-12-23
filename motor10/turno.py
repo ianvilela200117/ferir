@@ -300,8 +300,10 @@ def secreto(e):
 
 
 def de_bastidor(e, eu=None):
-    """(o jogador de guerra) a conta que o motor faz sozinho, e que ninguém viu: a da classe depois de cada luta, e o ferreiro do mundo que dá o efeito a uma peça da loja dele (muitas vezes noutra vila)"""
+    """(o jogador de guerra) a conta que o motor faz sozinho, e que ninguém viu: a da classe depois de cada luta, e o ferreiro do mundo que dá o efeito a uma peça da loja dele (muitas vezes noutra vila).
+    E a conta dos blocos da estrada, que repetia cada passo da viagem (o passo mesmo fica: "alvorada a tarde: ... anda na estrada ... (× 3)")"""
     t = e.get('texto') or ''
+    if e['tipo'] == 'viagem' and t.endswith(' blocos)') and [x[2:3] for x in e.get('efeitos') or []] == [['marca.viagem']]: return True
     return e['tipo'] == 'classe' and t in M.CONTA_DA_CLASSE or e['tipo'] == 'forjar' and ' escolhe o efeito de ' in t and ' (o jeito d' in t and not (eu and eu in (e.get('quem') or ()))      # (o da peça do personagem é fato dele)
 
 

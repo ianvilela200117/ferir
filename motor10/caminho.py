@@ -35,6 +35,8 @@ def _nome(E, k): return (E['gente'].get(k) or {}).get('nome', k)
 def _vivo(E, k): p = E['gente'].get(k); return p if isinstance(p, dict) and p.get('estado') == 'vivo' else None
 def _de(f): return ('da ' if f['nome'].startswith('a ') else 'do ') + f['nome'].split(' ', 1)[1]
 def _titulo(f): return 'O CAMINHO ' + _de(f).upper()
+SOZINHO = {2: f"O segundo elo vem sozinho, de {X.ELO_2_DEPOIS[0] // 7} a {X.ELO_2_DEPOIS[1] // 7} semanas depois do primeiro: quem vive da mesma arte vai ouvir falar de você.",
+           3: f"O terceiro elo vem sozinho, de {X.ELO_3_DEPOIS[0] // 7} a {X.ELO_3_DEPOIS[1] // 7} semanas depois da Firmada: dois vão brigar pelo nome da classe, e você escolhe com quem fica."}      # (o jogador de guerra) dizia só "chega por si"
 
 
 # ==================== QUE CLASSE, E QUE CAMINHO ====================
@@ -197,7 +199,7 @@ def mostra(E, pid):
     f = classe.ficha_de(E, m['chave']); c = p[m['campo']]; hs = classe._h_suas(p, m['chave'], f); h = min(hs, key=lambda x: (hs[x].get('grau', 0), hs[x].get('marcas', 0), x), default=None)
     r = estado.sorte(E, f'caminho|depois|{pid}'); n = dict(m, elo=2, fase='espera', abre=_dia(E) + r.randint(*X.ELO_2_DEPOIS), ate=None) if c.get('degrau', 0) == 0 else dict(m, elo=3, fase='espera', abre=_dia(E) + r.randint(*X.ELO_3_DEPOIS), ate=None)
     estado.aplica(E, 'habilidade' if h else 'classe', [_poe(pid, n)] + ([['pessoa', pid, f'hab.{h}', 'soma', X.ELO_1_MARCAS]] if h else []) + gente.lembra(E, k, pid, f'mostrou-me o trabalho {_de(f)}, e servia', X.ELO_1_OPINIAO), onde=p['lugar'], quem=[pid, k], texto=f"{p['nome']} mostra o trabalho a {q['nome']}: o primeiro elo do caminho {_de(f)}")
-    return [f"{_titulo(f)}, O PRIMEIRO ELO, CUMPRIDO. {q['nome']} vira o seu trabalho nas mãos, corrige um dedo aqui, um peso ali, e diz que serve."] + ([f"+{X.ELO_1_MARCAS} marcas {HB._contrai('em', h)}"] if h else []) + HB.sobe(E, pid, h) + classe.reconhece(E, pid) + ['Quem vive da mesma arte vai ouvir falar de você: o segundo elo chega por si.' if n['elo'] == 2 else 'O terceiro elo chega por si.']
+    return [f"{_titulo(f)}, O PRIMEIRO ELO, CUMPRIDO. {q['nome']} vira o seu trabalho nas mãos, corrige um dedo aqui, um peso ali, e diz que serve."] + ([f"+{X.ELO_1_MARCAS} marcas {HB._contrai('em', h)}"] if h else []) + HB.sobe(E, pid, h) + classe.reconhece(E, pid) + [SOZINHO[n['elo']]]
 
 
 # ==================== O FIM DE UM ELO ====================
@@ -417,13 +419,13 @@ def ver(E, pid):
     else: cedo = ''
     L = [_titulo(f), f"  1. O MESTRE ({cedo or est(1)}): mostrar trabalho a quem sabe mais, na terra dele. Ele corrige a sua mão" + (f" (+{X.ELO_1_MARCAS} marcas numa habilidade da classe)" if classe._h_suas(E['gente'][pid], c['chave'], f) else '') + '.',
          f"  2. O RIVAL ({'a Firmada já veio' if elo == 3 and not m.get('rival') else est(2)}): {'o duelo a primeiro sangue' if luta else X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][1].split(':')[0]} com alguém da mesma arte. Vencer é o feito que a Firmada pede.",
-         f"  3. A ESCOLHA ({est(3)}): já Firmada, dois brigam pelo nome da classe e você fica com um; o outro vira inimigo, e a prova é contra ele. Vencer é o feito que a Plena pede."]
+         f"  3. A ESCOLHA ({est(3).replace('cumprido', 'cumprida').replace('fechado', 'fechada')}): já Firmada, dois brigam pelo nome da classe e você fica com um; o outro vira inimigo, e a prova é contra ele. Vencer é o feito que a Plena pede."]
     if m['fase'] in ('aberto', 'prova') and not _vivo(E, m['quem' if m['fase'] == 'aberto' else 'contra']): return L + ['  ' + _morto(E, m['quem' if m['fase'] == 'aberto' else 'contra'])]
     if m['fase'] == 'prova':
         k = m['contra']; estado.em_cena(E, k); o = None if m['luta'] else oficio(E, pid, k, m['c'], elo, m.get('partido'))
         L.append(f"  A prova: {diz_prova(E, pid, m, k)}. A sua chance hoje: {duelo.diz_chance(chance(E, pid, m))}" + (f" (2d20 + {o['atributo']} + {o['mais']} da mão" + (f" e de {o['peca']['nome']}" if o['peca'] else '') + f", contra {o['contra']})" if o else '') + '.')
         if o: L.append(f"  Até lá, o que você ganhar conta: cada grau de mão vale {X.MAO_VALE}" + (f", e cada categoria da melhor {X.PECA_DE.get(m['c'], 'peça')} que você fez e leva, {X.PECA_VALE}" if X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][2] else '') + '.')
-    if m['fase'] == 'espera': L.append('  ' + {1: 'Ninguém chamou ainda: quem sabe mais do caminho costuma ouvir falar de quem tem a classe em uma ou duas semanas.', 2: 'O segundo elo chega por si: quem vive da mesma arte vai ouvir falar de você.', 3: 'O terceiro elo chega por si.'}[elo])
+    if m['fase'] == 'espera': L.append('  ' + {1: 'Ninguém chamou ainda: quem sabe mais do caminho costuma ouvir falar de quem tem a classe em uma ou duas semanas.', **SOZINHO}[elo])
     if m['fase'] == 'caixa': L.append('  O pedido está na caixa, à espera da sua resposta.')
     if m['fase'] == 'degrau': fal = classe._falta_degrau(E, pid, campo); L.append(f"  O feito está feito. Para a {TC.DEGRAUS[c.get('degrau', 0) + 1]} falta: {'; '.join(fal)}." if fal else '  O feito está feito.')
     return L + ['  ' + x for x in voce(E)]

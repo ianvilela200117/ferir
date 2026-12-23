@@ -251,7 +251,7 @@ def _tracos():
     L = ['OS TRAÇOS (a lista é fechada: só entra o que a luta roda)'] + [f'  {k:<10} {v}' for k, v in TB.TRACOS.items()]
     TC = _tc()
     if TC: L += ['', 'OS TRAÇOS NOVOS (etapa da magia: tabelas.TRACOS_NOVOS)'] + [f'  {k:<10} {v}' for k, v in TC.TRACOS.items()]
-    L += ['', 'OS TAMANHOS'] + [f"  {k:<8} PV × {t['pv']:g} · alcança {t['alcance']} casa(s) · cerco {t['cerco'][0]} de perto e {t['cerco'][1]} de haste · toma {t['ocupa']:g} de um corredor · Defesa {_menos(t['defesa'])}" for k, t in TB.TAMANHOS.items()]
+    L += ['', 'OS TAMANHOS'] + [f"  {k:<8} PV × {t['pv']:g} · alcança {t['alcance']} {'casa' if t['alcance'] == 1 else 'casas'} · cerco {t['cerco'][0]} de perto e {t['cerco'][1]} de haste · toma {t['ocupa']:g} de um corredor · Defesa {_menos(t['defesa'])}" for k, t in TB.TAMANHOS.items()]
     L += ['', 'O CORPO: A ARMA'] + [f"  {k:<8} {a['dado']} ({a['golpe']}), {a['folego']} de fôlego por golpe" for k, a in TB.ARMAS_CORPO.items()]
     L += ['', 'O CORPO: A ARMADURA'] + [f'  {k:<9} vale como {v}' for k, v in TB.COUROS.items()]
     return '\n'.join(L)

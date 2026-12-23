@@ -1536,6 +1536,10 @@ def _o_contrato(n):
         if P != {-8: None, -4: 2 * cheia, 0: cheia, 2: cheia, 5: math.ceil(round(.8 * cheia, 6)), 8: 'de graça'}: F.append(f'a escada da opinião: {P}')
         G = copy.deepcopy(E0); op(G, k, eu, -7); nao = recusa(lambda: contrato.contrata(G, eu, k, 1)); quieto(gente.presente, G, eu, k, 60); sim = contrato.pede(G, eu, k)
         if not (nao and 'presente' in nao and sim == 2 * cheia and not recusa(lambda: contrato.contrata(G, eu, k, 1))): F.append(f'a recusa é eterna: depois do presente, pede {sim}')
+        # (o jogador de guerra) o inimigo (o rancor, com a opinião boa) e o ferido não se oferecem como quem vai: ficam no fim da lista, com o porquê; descansado em casa, o ferido volta a ser oferecido
+        G = copy.deepcopy(E0); estado.aplica(G, 'mestre', [['pessoa', k, f'afeto.{eu}', 'poe', dict(a=0, r=70, da=1)]], texto='o rancor de prova'); t = contrato._curta(G, eu, k); nao = recusa(lambda: contrato.contrata(G, eu, k, 1)); a = contrato.lista(G, eu)[-1:] == [k] or len(contrato.lista(G, eu)) == 1
+        G = copy.deepcopy(E0); estado.aplica(G, 'mestre', [['pessoa', k, 'pv', 'soma', -G['gente'][k]['pv'] + 1], ['pessoa', k, 'marca.cena', 'poe', estado.agora(G)]], texto='a ferida de prova'); t2 = contrato._curta(G, eu, k); G['gente'][k]['marca']['cena'] = estado.agora(G) - 40 * M.BLOCOS_DIA if estado.agora(G) >= 40 * M.BLOCOS_DIA else 0; t3 = contrato._curta(G, eu, k)
+        if not ('não vai: é seu inimigo' in t and 'guarda rancor' in (nao or '') and a and ', hoje não' in t2 and (', hoje não' not in t3 or estado.agora(G) < 40 * M.BLOCOS_DIA)): F.append(f'o inimigo e o ferido na lista: {t} | {nao} | {t2} | {t3}')
         # a fala: a conta não gasta nada; ganhou, paga menos; não ganhou, nada se assina e o preço de sempre continua de pé
         meio, bem = contrato.pede(E0, eu, k, .5), contrato.pede(E0, eu, k, 1.0); Q = {bem: 0, meio: 0, 'não': 0, 'ofende': 0}; N = max(40, n // 5)
         for i in range(N):
