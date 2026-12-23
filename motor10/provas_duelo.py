@@ -4,14 +4,14 @@
 DU1  O DUELO PELA REGRA (2N duelos): ninguém morre, nem com quem não segura a mão se você diz "parar"; quatro em cada cinco lados usam uma técnica; e com "seguir" a morte existe.
 DU2  A LUTA SEM DUELO É A DE SEMPRE: os ganchos do luta.py não acordam, e a conta de quem tirou quanto não gasta dado.
 DU3  O DESAFIO QUE CHEGA: nunca da família, sempre de quem está perto da sua força; a mão que não segura é 1 em 10, e é dita antes; calar custa fama; faltar custa mais; quem veio de fora volta para casa.
-DU4  A APOSTA: a prata, a peça e a técnica mudam de mão nos dois sentidos, a prata do mundo é a mesma, e o que não cabe é recusado sem mudar nada.
+DU4  A APOSTA: a prata, a peça e a técnica mudam de mão nos dois sentidos, a prata do mundo é a mesma, e o que não cabe é recusado sem mudar nada; a peça que o outro põe vale perto da sua (a aposta não é mina).
 DU5  PELA LINHA DE COMANDO: o duelo do começo ao fim, com as ordens de agora; parar e seguir; render.
 DU6  MATAR NUM DUELO: não dá fama, e a casa do morto não esquece.
 DU7  O INIMIGO QUE NASCE: da cena, da caça e da masmorra, só gente e goblin; no máximo 3 vivos e um a cada 75 dias; sai da conta de onde veio.
 DU8  A VOLTA DELE: vence de 35 a 50% das vezes, no nível 5, no 12 e no 25; a lição e o medo valem o que dizem.
 DU9  NA SUA MÃO: solto, entregue ou morto, cada letra faz o que diz; quem jura vem junto; a mesa fica sabendo.
 DU10 O ANO DO ROBÔ: de 2 a 5 inimigos com nome, nunca mais de 3 vivos; um desafio a cada 2 a 4 semanas; a Firmada da Comum entre os Dias 90 e 200; a prata do mundo igual.
-DU11 A MISSÃO SERVE A TODA CLASSE: as mil e tantas têm mestre e rival, e o texto do elo se escreve.
+DU11 A MISSÃO SERVE A TODA CLASSE: as 975 do catálogo (com N abaixo de 200, uma em cada sete) têm mestre e rival, e o texto do elo se escreve.
 DU12 OS TRÊS ELOS: vencer, perder, recusar, deixar passar, perder duas vezes, a gente que morre, a classe que muda, a segunda classe.
 DU13 A CHANCE DITA É A DO DADO: no ofício e no duelo, e dentro da faixa do elo.
 DU14 OS TEXTOS E A MESA: uma linha por parte, sem travessão, com o oculto só na folha do Mestre.
