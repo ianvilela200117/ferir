@@ -21,13 +21,21 @@ FECHADO = 2                 # FECHADO: a Defesa a mais até o próximo turno (co
 CHEIO = (2, .15)            # CHEIO, nas que pagam Mana: o acerto e o dano a mais
 POUPADO = 1                 # POUPADO, nas que pagam Mana: a Mana a menos (nunca abaixo de 1)
 
-JEITO = dict(fundo=('fundo', 'funda'), seguido=('seguido', 'seguida'), fechado=('fechado', 'fechada'), cheio=('cheio', 'cheia'), poupado=('poupado', 'poupada'))      # o nome, no masculino e no feminino
+JEITO = dict(fundo=('fundo', 'funda'), seguido=('seguido', 'seguida'), fechado=('fechado', 'fechada'), cheio=('cheio', 'cheia'), poupado=('poupado', 'poupada'),      # o nome, no masculino e no feminino
+             longo=('longo', 'longa'), seco=('seco', 'seca'), firme=('firme', 'firme'), manhoso=('manhoso', 'manhosa'), caprichoso=('caprichoso', 'caprichosa'), leve=('leve', 'leve'), forte=('forte', 'forte'),
+             largo=('largo', 'larga'), agudo=('agudo', 'aguda'), farto=('farto', 'farta'))      # (do `longo` em diante: os das que não são de luta, V.VIDA)
 
 # As que não são linha de Arte: o par de cada uma, pela chave (só as que têm quem as faça na luta; a muda não pergunta nada: nada se promete que não se cumpra)
 PAR = dict(corte_fundo=('fundo', 'seguido'), rasteira=('fundo', 'seguido'), tranco=('seguido', 'fechado'), varrida=('seguido', 'fechado'), mira_firme=('seguido', 'fechado'), golpe_voto=('cheio', 'poupado'),
            brado=('fundo', 'fechado'), estanca=('fundo', 'seguido'), ferro_brasa=('seguido', 'fechado'), sopro_volta=('fundo', 'fechado'))
 NUMERO = {('brado', 'fundo', 'cd'): ('+', 2), ('golpe_voto', 'cheio', 'dano'): ('+', .15), ('golpe_voto', 'poupado', 'mana'): ('-', 1), ('sopro_volta', 'fundo', 'pv'): ('x', 1.5)}      # o número da habilidade que o jeito muda
 ESTANCA_FUNDO = 1.5         # a Mão que Estanca, funda: a vida que a atadura devolve vezes isto
+# AS QUE NÃO SÃO DE LUTA e se mandam fazer (a de fala, a de casa, a de oficina): só pergunta a que tem DOIS números que servem para a vida toda, um para cada jeito; a que tem um só (a Língua de Feira, a Voz da
+# Praça, a Têmpera Certa, o Colher o Jeito) não teria o que escolher. {técnica: {jeito: {o campo da linha dela: ('+', isto a mais) ou ('x', vezes isto)}}}. São os campos do catálogo novo (tabelas_catalogo.py):
+# sem eles, a técnica não pergunta nada. Os nomes destes jeitos são só daqui: é por eles que o grau sabe que leva um jeito dentro (evolui.Grau)
+VIDA = dict(ameaca_surda=dict(longo=dict(dias=('+', 1)), seco=dict(mais=('+', 2))), penhor=dict(firme=dict(segura=('+', 2)), manhoso=dict(quebrada=('+', 2))),
+            paciencia=dict(caprichoso=dict(prumo=('+', 1)), leve=dict(folga=('+', 1))), benzimento=dict(forte=dict(mais=('+', 1)), largo=dict(pessoas=('x', 1.5))),
+            risco_talho=dict(agudo=dict(mais=('+', 2)), farto=dict(mes=('+', 1))))
 
 # ---------- AS FRASES ({ele}: ele ou ela, pelo artigo da técnica) ----------
 DEIXA = dict(queima='o fogo que {ele} deixa', sangra='o sangue que {ele} tira', filete='o sangue que {ele} tira', pernas='o desequilíbrio que {ele} põe nas pernas', carga='o desequilíbrio que {ele} põe nas pernas',
@@ -42,7 +50,12 @@ FRASE_DE = {      # as que dizem outra coisa: (a técnica, o jeito) ou (o caso, 
     ('ferro_brasa', 'seguido'): 'na luta, devolve 1 de fôlego a quem o passa', ('ferro_brasa', 'fechado'): 'na luta, quem o passa fica com +2 na Defesa até o próximo turno',
     ('sopro_volta', 'fundo'): 'quem se levanta volta com metade a mais de vida', ('sopro_volta', 'fechado'): 'quem dá o sopro e quem se levanta ficam com +2 na Defesa, cada um até o próximo turno dele',
     ('mira_firme', 'seguido'): 'se o tiro mirado fere, devolve 1 de fôlego', ('mira_firme', 'fechado'): 'quem mira fica com +2 na Defesa até o próximo turno',
-    ('varrida', 'seguido'): 'se o segundo golpe fere, devolve 1 de fôlego (uma vez por turno)'}
+    ('varrida', 'seguido'): 'se o segundo golpe fere, devolve 1 de fôlego (uma vez por turno)',
+    ('ameaca_surda', 'longo'): 'o medo que ela deixa dura 1 dia a mais', ('ameaca_surda', 'seco'): '+2 no teste da ameaça',
+    ('penhor', 'firme'): 'a palavra salva também quem falha por 2 a mais', ('penhor', 'manhoso'): 'a palavra quebrada pesa 2 a menos na lembrança dele',
+    ('paciencia', 'caprichoso'): '1 a mais de prumo nas obras do dia', ('paciencia', 'leve'): 'a obra que fecha tira 1 a mais de cansaço',
+    ('benzimento', 'forte'): 'a coragem e a Firmeza que ele dá valem 1 a mais', ('benzimento', 'largo'): 'alcança metade a mais de gente',
+    ('risco_talho', 'agudo'): '+2 no estudo da peça', ('risco_talho', 'farto'): 'cada talho abre 1 obra a mais por mês'}
 
 # ---------- A VOLTA ATRÁS (uma na vida) ----------
 VOLTA_BLOCOS = 10           # os blocos de treino com o mestre
