@@ -1369,7 +1369,7 @@ def _toco(E, pid, k, n, alvo=None, por=None, **x):
     e = _no_mato(E, pid, k)['ermo']; (a, ca), (b, cb) = M.le_materia(alvo or ''), M.le_materia(por or ''); c = _p(E, pid).get('carga') or {}
     if ca is None or cb is None or a not in M.MATERIAS or b not in M.MATERIAS or a == b and ca == cb: _nada(f"{_nome(k)}: `python3 caca.py toco MATÉRIA por=MATÉRIA` (metal:0, couro:0, osso:0, madeira:0, erva:0)")
     import tabelas_mercado as TM
-    va, vb = TM.BASE_MATERIA.get(a, 1), TM.BASE_MATERIA.get(b, 1); tres = n.get('cinco_por_uma_acima') and ca == 0 and cb == 1; pede = n['unidades']
+    va, vb = TM.BASE_MATERIA.get(a, 1), TM.BASE_MATERIA.get(b, 1); tres = n.get('cinco_por_uma_acima') and ca == 0 and cb == 1; pede = min(5, n['unidades']) if tres else n['unidades']      # (a equipe, veio) são cinco por uma também no FUNDO, que troca mais coisa de uma vez
     if ca >= n['categoria_teto'] or cb != ca and not tres or cb > M.MATERIA_ATE: _nada(f"{_nome(k)}: o toco troca por coisa da mesma categoria, até a {_of().FEM[n['categoria_teto'] - 1]}" + ('; cinco Comuns por uma Incomum, no último degrau' if not n.get('cinco_por_uma_acima') else f' (ou {pede} Comuns por uma Incomum)'))
     if tres and va < vb: _nada(f"{_nome(k)}: {pede} por uma, só por coisa que não valha mais que a que ele deixa ({_bem(alvo)} vale {va}, {M.materia(b, 0) and _bem(M.materia(b, 0))} vale {vb})")
     q = pede if tres else min(pede, int(c.get(alvo, 0)))
