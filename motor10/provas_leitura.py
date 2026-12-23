@@ -323,6 +323,8 @@ def le8(n):
     S, e = cena(); e['chao'] = True; e['x'] = 6; leitura.abriu(S); R['longe, cala'] = not S['paradas']
     # (o jogador de guerra) a fêmea concorda ("a corça está preso no lugar" foi à mesa)
     _semeia(4); S = abre([heroi()], bichos.bando('corça', random.Random(1), n=1), 'colado', quieto=False); S['r'] = 1; S['fila'] = ['Prova']; S['paradas'] = []; S['houve_parada'] = False; e = S['L'][1]; leitura.abriu(S); e['preso'] = 2; leitura.abriu(S)
+    _semeia(4); S2 = abre([heroi()], bichos.bando('corça', random.Random(1), n=1), 'colado', quieto=False); x = S2['L'][1]; x['feridas'] = x['feridas'] + [('cabeça', False), ('cabeça', False)]; S2['fim'] = 'A'
+    R['a mesma ferida duas vezes sai contada (saía "cabeça e cabeça")'] = 'a corça (cabeça, 2 vezes)' in luta.resultado_diz(S2)      # (o jogador de guerra)
     R['a corça está presa, e não preso'] = S['paradas'] == ['a corça está presa no lugar: a guarda está ABERTA']; luta.diz(S, 'corça 2 fica ATORDOADO'); luta.diz(S, 'o lobo fica ATORDOADO'); R['e o registro também'] = S['log'][-2:] == ['corça 2 fica ATORDOADA', 'o lobo fica ATORDOADO']
     return _fim('LE8 A ABERTA: a luta para também na hora boa', R, f"{lutas} lutas: {paradas / lutas:.1f} paradas em cada (sem a ABERTA, {antes / q:.1f}); {abertas} por inimigo aberto (" + ', '.join(f'{v} {k.split(":")[0]}' for k, v in por.items() if v) + ')')
 

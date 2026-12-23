@@ -262,6 +262,7 @@ def ve5(n):
     R['antes da Firmada não se troca, e a recusa diz quando'] = 'chega a Firmada' in tr('fundo') and not linha() and veio.do_corpo(E['gente'][pid]) == 'leve'
     L = _firma(E, pid); p = E['gente'][pid]; k = veio.a_unica(p, E)
     R['ao chegar a Firmada a troca abre, a tela diz o comando, e o "Você" da MESA tem uma linha só'] = p['classe']['degrau'] == 1 and any('`python3 veio.py troca`' in x for x in L) and len(linha()) == 1 and linha()[0] in turno.mesa(E) and estado.valida(E) == []
+    R['a subida se lê: de que classe é, e o que ela traz (saía "O Piqueiro fica FIRMADA (os números sobem ao degrau do meio...")'] = any(x.startswith(f"★ A classe d{p['classe']['nome']} fica FIRMADA: tudo o que ela dá fica mais forte") for x in L)      # (o jogador de guerra)
     R['a linha oferece só os que servem'] = all((v in linha()[0].split('troca ')[1].split('`')[0].split('|')) == (v != 'leve' and veio.serve_a(k, v, 1)) for v in V.VEIOS)
     R['o veio que não há é recusado'] = 'diga o veio' in tr('raso') and 'diga o veio' in tr('')
     E['luta_prova'] = None; aberta = estado.luta_aberta; estado.luta_aberta = lambda E_: True
