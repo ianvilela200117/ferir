@@ -320,6 +320,8 @@ def _masmorra(n):
     nota = not recusa(lambda: estado.aplica(E, 'masmorra', [['pessoa', 'eu', 'marca.masmorra', 'poe', dict(desc, fase='luta', luta='lutas/l_prova.json')]], texto='a luta abre'))
     R['a luta da descida: a nota entra, e a tranca diz o comando da masmorra'] = nota and 'masmorra.py luta' in (estado.luta_diz(E) or '')
     E['turno']['lutas'][-1]['fim'] = 'A'; gera(E, [['pessoa', 'eu', 'marca.masmorra', 'poe', desc]])
+    b = copy.deepcopy(E); gera(b, [['pessoa', 'eu', 'marca.masmorra', 'poe', dict(desc, sala='c2', caminho=['c1', 'c2'], fase='luta', luta='lutas/l_prova.json', encontro=dict(sala='c2', onde='c1'))]]); gera(b, [['pessoa', 'tome', 'estado', 'poe', 'morto']])      # (a equipe, feitiços) a luta na boca
+    R['quem morre na luta da boca da passagem cai na boca, onde a tela diz'] = next(it for it in b['itens']['itens'].values() if it['tipo'] == 'gazua').get('onde') == b['gente']['tome']['morte']['onde'] == 'c1'
     gera(E, [['pessoa', 'tome', 'estado', 'poe', 'morto']]); g = next(it for it in E['itens']['itens'].values() if it['tipo'] == 'gazua')
     R['quem ia junto morre: sai da descida, e o que levava fica na sala'] = 'masmorra' not in (E['gente']['tome'].get('marca') or {}) and g.get('onde') == 'c1' and g.get('solto')
     gera(E, [['pessoa', 'eu', 'estado', 'poe', 'morto']]); P = estado.valida(E)
