@@ -136,11 +136,11 @@ OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia',
                             # da etapa 4b: a manha, o ofício do ladino (sobe pela das armas)
 MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_mundo', 'alquimia', 'encanto', 'maldicao', 'criaturas', 'masmorra', 'manha', 'povos', 'dragoes',
            'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe', 'fio', 'peso', 'bancada', 'encomendas', 'cozinha']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
-MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
 # os módulos do mundo (o que ainda não existe fica de fora sem quebrar nada: estado.modulos). Cada um pode ter: virada(E) (roda quando o dia vira) · bloco(E, pid, esforco, dorme)
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
+MODULOS += ['evolui']        # (a equipe, evolui) a técnica que é só dele: a linha do treino pela metade, e o turno que não fecha com a escolha por cumprir
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------
