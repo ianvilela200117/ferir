@@ -180,7 +180,8 @@ def acha(E, pid, x, alvo=None):
     minhas = {i: it for i, it in E['itens']['itens'].items() if it.get('dono') == pid}
     if alvo in E['itens']['itens']: return alvo
     if alvo is None: return next((i for i, it in sorted(minhas.items(), key=lambda z: (z[1]['cat'], z[0])) if serve(E, pid, i) is None), None)
-    sa = bancada.sem_acento; return next((i for i, it in sorted(minhas.items(), key=lambda z: (serve(E, pid, z[0]) is not None, z[1]['cat'], z[0])) if sa(it['nome']) == sa(alvo)), alvo)
+    sa = bancada.sem_acento; ord_ = sorted(minhas.items(), key=lambda z: (serve(E, pid, z[0]) is not None, z[1]['cat'], z[0])); w = {x for x in sa(alvo).split() if x not in ('o', 'a', 'um', 'uma', 'de', 'do', 'da')}
+    return next((i for i, it in ord_ if sa(it['nome']) == sa(alvo)), None) or next((i for i, it in ord_ if w and w <= set(sa(it['nome']).split())), alvo)      # ("elmo", "o elmo de malha": o nome por um pedaço, e primeiro a que serve)
 
 
 def serve(E, pid, alvo):
