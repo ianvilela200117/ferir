@@ -702,7 +702,7 @@ def _no_mundo():
                 E = estado.carrega(); S = json.load(open(arq_l, encoding='utf-8')); f = S['L'][0]; p = E['gente']['eu']
                 nl = sum(json.loads(x)['tipo'] == 'luta' for x in open(os.path.join(pasta, 'eventos.jsonl'), encoding='utf-8').read().splitlines())
                 bebeu = (f.get('gastou') or {}).get('cura:2', 0); foco = [i for i in novos if E['itens']['itens'][i]['tipo'] == 'foco'][0]; vivo = p['estado'] == 'vivo'
-                volta = (estado.mana(p) == max(0, min(estado.mana_max(p), f['mana'])) < mana0 and p.get('carga', {}).get('cura:2', 0) == 2 - bebeu and E['itens']['itens'][foco]['dur'][0] == S['itens'][foco]['dur'][0] < dur0[foco]) if vivo else None      # (o lance no 1 gasta o foco uma vez a mais)
+                volta = (estado.mana(p) == max(0, min(estado.mana_max(p), f['mana'])) < mana0 and p.get('carga', {}).get('cura:2', 0) == 2 - bebeu and E['itens']['itens'][foco]['dur'][0] == next(y['dur'][0] for y in S['itens'].values() if y.get('id') == foco) < dur0[foco]) if vivo else None      # (o lance no 1 gasta o foco uma vez a mais)
                 vidas.append(dict(fim=S['fim'], r=S['r'], vivo=vivo, bebeu=bebeu, mana=(mana0, estado.mana(p)), foco=(dur0[foco], E['itens']['itens'][foco]['dur'][0]), nl=nl, magia=bool(S.get('magia')),
                                   volta=volta, erro=estado.valida(E)))
             finally: shutil.rmtree(pasta, ignore_errors=True)
