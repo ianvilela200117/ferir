@@ -89,6 +89,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
             if ef: estado.aplica(E, tipo, ef, onde=lid, quem=[pid] + junto, texto=texto)
             vir = []
             for c in todos: vir += corpo.virada(E, c)
+            livre = not __import__('sombra').presa(E)
             estado.aplica(E, 'virada', vir + [['relogio', 1]], onde=lid, quem=[pid] + junto, texto='o dia vira')
             _mundo_vira(E)
         feitos += 1
@@ -99,6 +100,7 @@ def passa(E, pid, blocos, tipo, esforco='nada', dorme=None, texto='', mais=None,
         p = E['gente'][pid]
         if p['estado'] != 'vivo': porque = f"{p['nome']} morreu de fome"; break
         porque = corpo.cruzou(p, antes)
+        if ultimo and livre: porque = ' · '.join(x for x in (__import__('sombra').presa(E), porque) if x) or None      # (a equipe, sombra) o dia virou, alguém reconheceu a peça largada, e a guarda veio: o ato para aqui
         if dorme and p['corpo']['sono'] == 0 and p['corpo']['cansaco'] == 0 and p['pv'] >= estado.pv_max(p): porque = porque or f"{p['nome']} acorda com o sono em dia"
         if not dorme and p['corpo']['sono'] >= M.SONO_CAI[0]:
             r = estado.sorte(E, f'sono|{pid}'); t = r.randint(1, 20) + r.randint(1, 20) + T.dados_rola(p['atributos']['Vontade'], lambda n: r.randint(1, n)) + T.bonus(p['atributos']['Vontade'])

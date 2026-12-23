@@ -71,6 +71,15 @@ def mundo_parado():
     finally: ato._mundo_vira = v
 
 
+@contextlib.contextmanager
+def so_a_peca():
+    """como o mundo_parado, mas a virada da peça largada (o Casaco Vazio) roda"""
+    import unica_gente
+    v = ato._mundo_vira; ato._mundo_vira = lambda E: unica_gente._v_reconhece(E, estado.eu(E), E['gente'][estado.eu(E)])
+    try: yield
+    finally: ato._mundo_vira = v
+
+
 def ladrao(agi, grau, dias=28, per=60, tipo='capital', lim=.85, vilas=1, estrada=2, fica=2, so=None):
     """A VIDA DE QUEM VIVE DA BOLSA ALHEIA, pelo sombra.furta de verdade: de dia, a bolsa que mais rende contando o risco, enquanto a chance for de `lim` para cima; pego, paga a multa se tem
     com que, senão o cepo. `vilas` > 1: fica `fica` dias numa e anda `estrada` dias até a outra. Devolve {prata por dia, furtos, flagrantes, dias de cepo}"""
@@ -551,6 +560,12 @@ def so6(n):
     with dado(1): t = quieto(sombra.furta, F, q2, w)
     if un: R['o Casaco Vazio pergunta antes de a falha ter dono, e ninguém o segura'] = 'O CASACO VAZIO?' in t and sombra.presa(F) is None and 'antes da resposta' in (recusa(sombra.furta, F, q2, sombra._daqui(F, q2)[1]) or '')
     if un: b = json.dumps(F, sort_keys=True, default=str); R['com a pergunta do Casaco Vazio aberta nada mais anda (o dia virava, e a guarda o pegava calada), e a MESA o diz'] = all('nada mais anda antes da resposta' in (recusa(presos[k][0], F, q2, *presos[k][1:]) or '') for k in ('esperar', 'dormir', 'comer', 'trabalhar', 'recado', 'viajar')) and json.dumps(F, sort_keys=True, default=str) == b and 'nada mais anda antes da resposta' in ' '.join(__import__('unica_gente')._m_deve(F, q2, F['gente'][q2]))
+    if un:      # a peça largada, reconhecida dias depois: a guarda vem na virada, o ato para ali (antes, ele seguia calado) e a tela diz qual peça foi; no cepo, os dias de agora pagam também essa (antes, o cepo morria no meio, para sempre)
+        G = copy.deepcopy(F); p3 = G['gente'][q2]; mc = p3['marca'].pop('u_casaco'); p3['marca'].update(sombra_pego={mc['onde']: 3}, u_reconhece=dict(ate=G['relogio']['dia'] + 1, ef=mc['ef'], texto='alguém reconhece o Couro da Prova', onde=mc['onde'], peca='Couro da Prova'))
+        H = copy.deepcopy(G); H['gente'][q2]['marca'].update(sombra_preso=dict(onde=mc['onde'], vitima=w, multa=9, dia=G['relogio']['dia'])); m0 = prata(H); t0 = estado.agora(H)
+        with so_a_peca(): f, pq = quieto(ato.passa, G, q2, 9, 'esperar', para=True); tz = recusa(ato.esperar, G, q2, 1) or ''; t = quieto(sombra.cepo, H, q2)
+        R['a peça reconhecida: a guarda vem na virada, o ato para, e a tela diz qual peça'] = f < 9 and G['relogio']['bloco'] == 0 and 'alguém reconheceu Couro da Prova' in pq and 'ESCOLHA: ' in pq and 'alguém reconheceu Couro da Prova' in tz and 'alguém reconheceu Couro da Prova' in ' '.join(sombra.mesa(G)) and G['gente'][q2]['marca']['sombra_pego'][mc['onde']] == 4 and estado.valida(G) == []
+        R['reconhecida com ele no cepo: os três dias acabam, e pagam também essa'] = estado.agora(H) - t0 == 3 * M.BLOCOS_DIA and sombra.presa(H) is None and 'pagam também a mão na bolsa de' in t and prata(H) == m0 and estado.valida(H) == [] and not recusa(ato.esperar, H, q2, 1)
     if un: unica._dominios(); t = quieto(unica.usa, F, q2, 'casaco_vazio', solto=['nao']); R['`casaco nao`: a guarda segura, e a escolha vai na mesma tela'] = 'ESCOLHA: ' in t and bool(sombra.presa(F)) and estado.valida(F) == []
     pode = unica.pode; unica.pode = lambda E, pid, k, **x: 'prova' if k == 'casaco_vazio' else pode(E, pid, k, **x)
     try:

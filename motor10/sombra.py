@@ -429,7 +429,7 @@ def _acha(E, pid, alvo):
 
 
 def _hora(E):
-    if E['relogio']['bloco'] not in TS.FURTO_HORAS: sys.exit('de noite a bolsa está em casa, atrás da porta: a mão na bolsa é de dia, das 8h às 20h. Nada mudou.')
+    if E['relogio']['bloco'] not in TS.FURTO_HORAS: sys.exit('a esta hora a bolsa está em casa, atrás da porta: a mão na bolsa é de dia, das 8h às 20h. Nada mudou.')
 
 
 def _quem_diz(E, pid, v, tag=''):
@@ -446,7 +446,7 @@ def lista(E, pid):
     vale = lambda v: (lambda a, b, m: a * m - TM.FURTO['pena'] * b * m)(*chance_furto(E, pid, v), min(E['gente'][v].get('moedas') or 0, _leva(E, pid, 3.5, (E['gente'][v].get('moedas') or 0) >= TS.FURTO_GORDA[0])))
     vs = sorted((v for v in _daqui(E, pid, 1) if v not in hoje), key=lambda v: (-vale(v), v)); fs = furtos(E, pid, lid)
     L.append(f"A MÃO NA BOLSA, {estado.em(E, lid)}: 1 bloco por tentativa, de dia, uma por pessoa por dia. A mão leva {_faixa(E, pid, False)} de prata; de bolsa gorda, {_faixa(E, pid, True)}.")
-    if E['relogio']['bloco'] not in TS.FURTO_HORAS: L.append('Agora é noite, e as bolsas estão em casa, atrás da porta: a lista vale para o dia, das 8h às 20h.')
+    if E['relogio']['bloco'] not in TS.FURTO_HORAS: L.append('A esta hora as bolsas estão em casa, atrás da porta: a lista vale para o dia, das 8h às 20h.')
     if fs: L.append(f"O alerta da vila: {_al_diz(E, pid, lid)} em toda bolsa daqui; cada furto pesa {TS.ALERTA_DIAS} dias, e o último some no Dia {max(x[0] for x in fs) + TS.ALERTA_DIAS}.")
     L += [_quem_diz(E, pid, v) for v in vs[:TS.LISTA]]
     if len(vs) > TS.LISTA: L.append(f"E mais {len(vs) - TS.LISTA} que rendem menos, contando o risco (`manha.py furtar NOME ver` diz a chance de qualquer um).")
@@ -504,6 +504,14 @@ def _flagra(E, pid, v, q, lid):
     return t + e_agora(E, pid)
 
 
+def ganha_dono(E, pid, m):
+    """(o gancho da virada da peça reconhecida, unica_gente._v_reconhece) a falha que o Casaco Vazio deixou sem dono ganha um, dias depois: a guarda diz qual peça o entregou, e a conta das vezes em que
+    foi pego é a de hoje, não a do dia da falha. Devolve os efeitos dela"""
+    pego = _dic(E['gente'][pid], 'pego'); ef = [list(x) for x in m['ef']]; k = next((x for x in ef if x[2] == 'marca.sombra_preso' and isinstance(x[4], dict)), None)
+    if k: k[4] = dict(k[4], peca=m.get('peca') or 'a peça que ele largou'); lid = k[4]['onde']
+    return [_poe(pid, 'pego', dict(pego, **{lid: pego.get(lid, 0) + 1})) if k and x[2] == 'marca.sombra_pego' else x for x in ef]
+
+
 def e_agora(E, pid):
     """a escolha de quem a guarda segura, na linha de baixo da frase do flagrante ('' se ninguém o segura); quem respondeu `casaco nao` também a lê na hora"""
     return f"\n{_escolhe(E, pid)}" if presa(E) else ''
@@ -515,6 +523,7 @@ def _conta_da_guarda(p):
 
 
 def _vitima(E, m): return _nome(E, m['vitima']) if m.get('vitima') in E['gente'] else 'alguém'
+def _por_que(E, m): return f"a mão na bolsa de {_vitima(E, m)}" + (f": alguém reconheceu {m['peca']}" if m.get('peca') else '')      # o que a guarda diz ao segurar
 
 
 def _preso(E, pid):
@@ -540,7 +549,7 @@ def presa(E):
     """(o gancho do estado.sem_luta) a guarda segura o personagem, e ele ainda não escolheu: a frase da tranca. None se ninguém o segura (longe daquela vila, ela só espera)"""
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _conta_da_guarda(p)
     if not m or p.get('estado') != 'vivo' or estado.onde(E, pid) != m['onde']: return None
-    return f"a guarda segura {p['nome']} pela mão na bolsa de {_vitima(E, m)}: nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
+    return f"a guarda segura {p['nome']} ({_por_que(E, m)}): nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
 
 
 PANO = '`manha.py casaco larga=prata`, `manha.py casaco larga=PEÇA` (uma que ele veste) ou `manha.py casaco nao` (é visto).'
@@ -566,7 +575,7 @@ def multa(E, pid):
 def cepo(E, pid):
     """`manha.py cepo`: três dias na praça, a pão e água, à vista de todos: a alcunha de Mão-Leve nasce ali e corre a estrada"""
     import ato, dons, tabelas_manha as TM
-    m = _preso(E, pid); p = E['gente'][pid]; lid = m['onde']; n = TM.FURTO['preso_dias']; ef = [_poe(pid, 'preso', None)]; pao = _pao(E, pid, lid)
+    m = _preso(E, pid); p = E['gente'][pid]; lid = m['onde']; n = TM.FURTO['preso_dias']; ef = [_poe(pid, 'preso', None)]; pao = _pao(E, pid, lid); outra = None
     ef += dons.alcunha(E, pid, 'furto', lid, ja=ef, texto=f"{p['nome']} passou {n} dias no cepo por furto, {estado.em(E, lid)}")
     estado.aplica(E, 'habilidade', ef, onde=lid, quem=[pid], texto=f"{p['nome']} vai para o cepo {estado.de(E, lid)}: {n} dias, por furto")
     def mais(i):
@@ -577,8 +586,9 @@ def cepo(E, pid):
     for _ in range(n * M.BLOCOS_DIA):
         if E['gente'][pid]['estado'] != 'vivo': break
         ato.passa(E, pid, 1, 'esperar', dorme='chao' if E['relogio']['bloco'] in TS.CEPO_DORME else None, texto=f"{p['nome']} no cepo", para=False, mais=mais)
+        if presa(E): outra = _vitima(E, _conta_da_guarda(E['gente'][pid])); estado.aplica(E, 'habilidade', [_poe(pid, 'preso', None)], onde=lid, quem=[pid], texto=f"{p['nome']} já está no cepo: os dias de agora pagam também a mão na bolsa de {outra}")      # a peça largada foi reconhecida nesses dias
     if E['gente'][pid]['estado'] != 'vivo': return f"{p['nome']} morreu no cepo {estado.de(E, lid)}, antes de os {n} dias acabarem."
-    return f"{n} dias no cepo {estado.de(E, lid)}, {pao}, com a praça inteira passando. " + (f"Agora o chamam de Mão-Leve, e o nome corre a estrada. " if any(a.get('tipo') == 'furto' for a in dons.alcunhas(E['gente'][pid])) else '') + f"A guarda solta {p['nome']}: a conta com a vila está paga; a memória dela, não."
+    return f"{n} dias no cepo {estado.de(E, lid)}, {pao}, com a praça inteira passando. " + (f"No meio deles alguém reconheceu a peça que ele largou, e estes dias pagam também a mão na bolsa de {outra}. " if outra else '') + (f"Agora o chamam de Mão-Leve, e o nome corre a estrada. " if any(a.get('tipo') == 'furto' for a in dons.alcunhas(E['gente'][pid])) else '') + f"A guarda solta {p['nome']}: a conta com a vila está paga; a memória dela, não."
 
 
 def solta(E, pid, por=''):
@@ -702,7 +712,7 @@ def mesa(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or not gente.tem(E): return []
     m = _conta_da_guarda(p); lid = estado.onde(E, pid)
-    if m and lid == m['onde']: return [f"**A GUARDA SEGURA VOCÊ** (a mão na bolsa de {_vitima(E, m)}). {_escolhe(E, pid)}"]
+    if m and lid == m['onde']: return [f"**A GUARDA SEGURA VOCÊ** ({_por_que(E, m)}). {_escolhe(E, pid)}"]
     x = [f"**A guarda {estado.de(E, m['onde'])} espera você** pela mão na bolsa de {_vitima(E, m)}: ao voltar lá, a multa ({m['multa']} de prata) ou o cepo."] if m and m['onde'] in E['lugares'] else []
     if estado.fora(E, pid) or E['lugares'].get(lid, {}).get('tipo') not in M.POVOADOS: return x
     al = alerta(E, pid, lid)
