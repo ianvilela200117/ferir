@@ -234,8 +234,8 @@ def eu(E):
 
 # ---------- (a equipe, acertos) os argumentos de um comando: uma frase por erro, nunca um erro de programa na mesa ----------
 def pessoa_dita(E, pid=None):
-    """a pessoa do `quem=ID` (sem ele, o personagem); a que não existe é recusada com uma frase"""
-    pid = pid or eu(E) or sys.exit(falta_pessoa(None))
+    """a pessoa do `quem=ID` (sem ele, o personagem; `eu` é o personagem de hoje, e não o morto que tem este id); a que não existe é recusada com uma frase"""
+    pid = (eu(E) if pid == 'eu' else None) or pid or eu(E) or sys.exit(falta_pessoa(None))      # (a equipe, o jogador de ofício)
     return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
 
 

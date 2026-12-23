@@ -56,6 +56,7 @@ BENZER_ARMA = 2                     # benzer uma arma (rito, num santuário): es
 TRATAR = 1                          # um tratamento (1 bloco leve e 1 remédio; um por paciente por dia) soma tantos dias de repouso a todas as feridas dele
 TRATAR_DOM = 0.5                    # ... e o dom da cura soma isto por grau
 TRATAR_MAO = (2, 4)                 # a mão de cura que tratar pede: Iniciante na ferida; Treinado se há ferida grave
+TRATA_GRAVE_NIVEL = 25              # (a equipe, o jogador de ofício) ... e o curandeiro do mundo deste nível em diante tem a mão da grave (nenhum do mundo passava de Iniciante: a grave não tinha quem a tratasse)
 
 # ---------- a alquimia: a leva, no molde da forja (conta C.1 e C.3) ----------
 BOTICAS = ['panela', 'botica de vila', 'botica de cidade', 'laboratório', 'grande laboratório']      # o nível soma no teste (0 a 4)
