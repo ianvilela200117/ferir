@@ -115,8 +115,8 @@ def ve2(n):
                 if jan and (b.get('usos') or jan != {c: (None, cima.get(c)) for c in ('usos', 'por') if c in cima}): ruins.append(f'{onde}: a janela mudou {jan}')
                 quer = {c: 2 * w for c, w in pb.items()}
                 if q == 'luta': quer = quer or ({'folego_custa': V.PRECO_MINIMO} if veio.expoe(k) else {})
-                if q == 'luta' and not veio.expoe(k) and (m.get('defesa') != 2 * b['defesa'] or b['defesa'] >= 0): ruins.append(f"{onde}: a guarda aberta não dobrou ({b['defesa']} → {m.get('defesa')})")
                 elif not (b.get('cansaco') or 0) and not tira: quer['cansaco'] = V.CANSA_FUNDO
+                if q == 'luta' and not veio.expoe(k) and (m.get('defesa') != 2 * b['defesa'] or b['defesa'] >= 0): ruins.append(f"{onde}: a guarda aberta não dobrou ({b['defesa']} → {m.get('defesa')})")
                 if {c: round(w, 4) for c, w in quer.items() if w} != {c: round(w, 4) for c, w in pm.items() if w}: ruins.append(f'{onde}: o preço é {pm}, e o prometido {quer}')
                 for c, w in m.items():
                     if c in V.TETO and veio._num(w) and abs(w) > max(V.TETO[c], abs(b.get(c) or 0), abs((veio._base(o, g + 1, q) if g < 2 else {}).get(c) or 0)) + 1e-9: teto.append(f'{onde}: {c} {w}')
