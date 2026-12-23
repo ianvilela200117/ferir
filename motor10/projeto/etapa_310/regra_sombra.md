@@ -13,7 +13,8 @@ O ladino tinha ofício e não tinha trabalho: na masmorra, chegar sem ser visto 
 `masmorra.py atacar passagem` leva o grupo à boca do corredor, e **o grupo fica lá**: quem vai junto começa segurando o lugar, quem comanda também, e ninguém sai da boca antes da ordem do jogador. Quem segura bate em quem chega.
 
 - `NOME: atacar` (o nome de quem comanda) sai da boca. `grupo: atacar` solta os outros. `grupo: segurar` prende os outros de novo e **não mexe em quem comanda**.
-- Quem recua passa por trás, e quem segura atrás toma o lugar dele.
+- Quem recua passa por trás, e quem segura atrás toma o lugar dele. Quem atira ou lança ainda dá um passo atrás de quem cola nele.
+- Quem segura não usa, por conta própria, a habilidade que o tira do lugar: nem o Salto da Vara, nem Romper o Cerco, nem o Passo do Raio, nem o Passo Fantasma, nem outra que o mude de casa. Solto, usa. O jogador, com a ordem dele, usa a dele quando quiser.
 - Quem segura e apanha de longe sem alcançar ninguém fica assim mesmo: a luta para uma vez e diz, e a escolha é do jogador.
 - Na boca a luta começa sempre perto. Com `inicio=colado` escrito junto, a mesa avisa que a passagem manda.
 - Só vale na luta aberta pela passagem: em toda outra luta nada mudou, golpe por golpe.
@@ -46,7 +47,7 @@ Medido, na cripta da vila de teste (SO4): o ladino só, de Agilidade 80 e mão d
 
 #### 4. A mão na bolsa
 
-`manha.py furtar` lista as bolsas de hoje, com a chance de levar e a de ser pego. `manha.py furtar NOME` tenta: 1 bloco, de dia (das 8h às 20h), uma vez por pessoa por dia, só o personagem do jogador, só onde há povo, e só no mundo de verdade.
+`manha.py furtar` lista as bolsas de hoje, com a chance de levar e a de ser pego. Se a bolsa é de alguém da gente dele, a lista diz o laço. `manha.py furtar NOME` tenta: 1 bloco, de dia (das 8h às 20h), uma vez por pessoa por dia, só o personagem do jogador, só onde há povo, e só no mundo de verdade.
 
 O teste: 2d20 + os dados e o bônus da Agilidade + a manha (a Astúcia soma por cima) contra **23 + a Percepção da vítima, que não rola**, com o que pesa:
 
@@ -142,6 +143,7 @@ Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta nã
 ## Para quem junta
 
 - **`luta.py`, em `_troca`:** a regra de sempre passou a chamar-se `_troca_sempre` (a linha dela não mudou, e a frente NOVAS pode mudá-la), e o `_troca` só escolhe entre ela e a da boca. Conferido par a par com as onze frentes: nenhum arquivo meu briga com o de ninguém.
+- **`unica_luta.py` (`_robo`, `_anda_livre`) e `habilidade.py` (`_robo_arte`):** uma linha nova em cada ponto, e só na boca da escada: quem segura não escolhe a habilidade que o tira do lugar. Habilidade nova que mude de casa quem a usa entra sozinha se a tabela dela tiver `anda`, `recua` ou `atravessa` (a Arte: `recua` ou `passa`); sem nenhum deles, o nome vai em `tabelas_sombra.BOCA_TIRA_DITAS`. A SO1 passa todas as únicas do motor pela boca e acusa a que escapar.
 - **`tabelas_mundo.MODULOS`:** `MODULOS += ['sombra']` está em linha própria, logo depois das `OBRAS`, para não brigar com a dos outros.
 - **Provas que mudaram de propósito:** `provas_manha.py` 18.13 (exigia o furto desligado; agora mede a renda), `provas_4b.py` (a frase da recusa do furto) e `provas_masmorra.py` (o robô solta o grupo na boca, como faz o jogador).
 - **O Passo Manso (a frente CATÁLOGO):** `sombra.por_pouco` já o chama. Com o módulo dela no motor, a falha por pouco de quem o tem não acorda a sala, e nada foi feito; sem o módulo, nada muda. O bônus dele entra sozinho na chance, pela conta do `manha.testa`.

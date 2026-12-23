@@ -445,6 +445,7 @@ def _anda_livre(S, f, dx, q, atravessa=False):
     """f anda até q casas para o lado dx sem golpe livre (atravessa: passa por cima de quem está no caminho e para na primeira casa em que cabe)"""
     import habilidade
     if L._nao_anda(S, f) or f['chao']: return 0
+    if S.get('boca') and dx == L.frente(f) and __import__('sombra').segura_a_boca(S, f): return 0      # (a equipe, sombra) nem a única que responde sozinha leva para a frente quem segura a boca
     if not atravessa:
         m = 0
         for _ in range(q):
@@ -3375,6 +3376,7 @@ def _robo(S, f):
         k = _b(q)
         if k not in FEITIO or k in FORA_DO_ROBO or FEITIO[k][2] in ('passiva', 'reage') or not _minha(q): continue
         n = unica.luta_n(f, q); ac = n.get('acao') or 0
+        if S.get('boca') and __import__('sombra').tira_do_lugar(S, f, k, n): continue      # (a equipe, sombra) quem segura a boca da escada não usa, por conta própria, a que o tira do lugar
         if u[2 if ac else 1] or ac > f.get('_uni_ra', 2) or (n.get('pv') or 0) < 0 and f['pv'] < f['pvmax'] * 0.45: continue
         _troca_certa(S, f, k); r = _julga(S, f, k, n, es)
         if r and _nao(S, f, k, n, r[0], r[1], r[2]) is None: cs.append((_vale(q), q, r))
