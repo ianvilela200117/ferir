@@ -25,7 +25,6 @@ import estado
 MARCO = 'entrada/310'            # o marco no mundo.oculto: o dia em que a etapa entrou neste save
 FRENTES = ('bancada',)           # os módulos da equipe com `efeitos_entrada(E)` -> [(tipo, efeitos, texto, lugar ou None)], na ordem; o marco de cada um vai no primeiro evento dela.
                                  # O `gera.mundo` (mundo novo do zero) chama os mesmos, no fim: quem entra aqui vale nos dois
-FRENTES += ('ceu',)              # (a equipe, céu) o céu do dia e a magia de improviso: só o marco
 
 
 def das_frentes(E, ap):
@@ -43,6 +42,7 @@ def vale(E): return ((E.get('mundo') or {}).get('oculto') or {}).get(MARCO) is n
 
 def _vivos(E): return [k for k, p in E['gente'].items() if isinstance(p, dict) and p.get('estado', 'vivo') == 'vivo' and not p.get('jogador')]
 def _prata(E): import mercado; return mercado.prata_do_mundo(E)      # toda a prata: as bolsas, os caixas, a carga de quem anda e o chão
+FRENTES += ('ceu',)              # (a equipe, céu) o céu do dia e a magia de improviso: só o marco
 
 
 def entrada(E):

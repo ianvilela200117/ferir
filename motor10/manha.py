@@ -158,9 +158,9 @@ def testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0
     r = dado.rola(E, o_que or TM.NOMES.get(teste, teste), atr, contra, mais=vis + (talento.dom_visto(p, 'manha') if soma_mao else 0), quem=pid, oculto=oculto, **(talento.kw(p, 'manha') if soma_mao else {}))
     if p.get('classe'): r['unica'] = __import__('unica_gente').manha_diz(E, p, teste)      # (a etapa 310, a parte 10) o nome do que somou
     if not r['passou'] and p.get('classe'): r = __import__('unica_gente').falhou(E, pid, teste, r)      # (a etapa 310, a parte 10) o teste do ladino que falhou
+    __import__('improviso').usou(E, pid, imp, r, teste)     # (a equipe, céu) e some
     r.update(teste=teste, margem=r['total'] - r['contra'], falhou_feio=r['total'] - r['contra'] <= -TM.FALHA, ferramenta=ferr,
              efeitos=talento.mostra(E, pid) if talento.decidiu(r) else [])
-    __import__('improviso').usou(E, pid, imp, r)            # (a equipe, céu) e some
     return r
 
 

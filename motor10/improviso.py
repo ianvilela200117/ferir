@@ -281,11 +281,11 @@ def _somas(E, p, que, ja=0):
 def _gasto(pid, L): return [['pessoa', pid, 'marca.retrochoque' if n == 'o retrochoque' else 'marca.improviso', 'poe', None] for n, _ in L]
 
 
-def usou(E, pid, L, r=None):
+def usou(E, pid, L, r=None, teste=None):
     """o teste rolou: o que entrou nele some (um evento só), e o nome vai à linha do dado"""
     if not L: return
     if r is not None: r['unica'] = list(r.get('unica') or []) + L
-    if r is not None and r.get('teste') == 'achar': return      # a procura da masmorra rola um dado por coisa escondida, e o ganho é de todos: quem o apaga é o `procurou`, no fim dela
+    if teste == 'achar': return                             # a procura da masmorra rola um dado por coisa escondida, e o ganho é de todos: quem o apaga é o `procurou`, no fim dela
     estado.aplica(E, 'mestre' if estado.luta_aberta(E) else 'lancar', _gasto(pid, L), onde=estado.onde(E, pid), quem=[pid], texto=f"{E['gente'][pid]['nome']} gasta {' e '.join(n.replace(', de improviso,', ' que chamou') for n, _ in L)}")
 
 
