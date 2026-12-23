@@ -227,6 +227,7 @@ def mesa(E):
             if e and not e['chefe'] and isinstance(q, (int, float)) and not isinstance(q, bool) and q > 0: onde.setdefault(esp, []).append(l.get('nome', lid))
     if not onde: return []
     varios = len({n for L in onde.values() for n in L}) > 1
+    if __import__('explica').sabe(E, pid, 'bichos'): return ['Os bichos daqui, pelo grau (`bichos.py ameaca ESPECIE` diz o que se sabe): ' + ' · '.join(f"{especie(esp)['nome']} {especie(esp)['grau']}" for esp in sorted(onde, key=_ordem))]
     return ['## Os bichos daqui (o que todo mundo sabe; a frase inteira: `bichos.py ameaca ESPECIE`)',
             '- ' + ' · '.join(resumo(esp) + (f" [{', '.join(onde[esp])}]" if varios else '') for esp in sorted(onde, key=_ordem))]
 

@@ -237,6 +237,7 @@ def mesa(E):
     pid = estado.eu(E)
     if not pid or E['gente'][pid]['estado'] != 'vivo': return []
     L = ver(E, pid)
+    if len(L) == 1 and __import__('explica').sabe(E, pid, 'encanto'): return ['## O encanto', f"{E['lugares'][E['gente'][pid]['lugar']]['nome']}: {oficio.nome_banca('encanto', oficio.banca(E, E['gente'][pid]['lugar'], 'encanto'))} (`encanto.py ver`){__import__('bancada').pedra_convida(E['gente'][pid])}"] if L[0].startswith('**') else ['## O encanto'] + L
     return ['## O encanto'] + L if L else []
 
 

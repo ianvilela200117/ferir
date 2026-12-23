@@ -122,7 +122,8 @@ def linhas(E):
 
 def mesa(E):
     if not tem(E) or not estado.eu(E): return []
-    L = linhas(E)
+    L = linhas(E); hoje = E['relogio']['dia']; na = {q['caixa']: q.get('n') for q in E['turno']['perguntas'] if q.get('caixa')}      # (as pequenas coisas) o pedido que já é pergunta aberta sai inteiro lá embaixo: aqui, só o prazo e o que calar faz
+    L = [f"- {xid} · {_de_quem(E, x['de'])}: é a pergunta {na[xid] or 'aberta'}, abaixo · prazo: Dia {x['prazo']} ({'HOJE' if x['prazo'] == hoje else 'amanhã' if x['prazo'] == hoje + 1 else f'em {x['prazo'] - hoje} dias'}) · calar: {x['padrao']}" + (f" · ({x['motivo']})" if x.get('motivo') else '') if xid in na else l for (xid, x), l in zip(abertos(E), L)]
     return ['**A caixa** (pedidos com prazo; `caixa.py pergunta XID` abre a pergunta; `caixa.py responde XID LETRA` cumpre):'] + L if L else []
 
 

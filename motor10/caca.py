@@ -1000,8 +1000,8 @@ def _sabe(E, lid, p=None):
     return bi, ma
 
 
-def ver(E, pid):
-    """as linhas da caça para esta pessoa: os ermos vizinhos e o que se sabe deles, a mão dela, a saída aberta"""
+def ver(E, pid, mesa=False):
+    """as linhas da caça para esta pessoa: os ermos vizinhos e o que se sabe deles, a mão dela, a saída aberta. Na `mesa`, a conta do rastro e da coleta só sai por extenso uma vez (explica.py)"""
     p = E['gente'][pid]; aqui = p['lugar']; viz = ermos(E, aqui); L = []
     if saida(p) or vai_com(p): L.append(f"**SAÍDA ABERTA:** {_agora(E, pid)}")
     junto = [E['gente'][c] for c in (saida(p) or {}).get('com', []) if E['gente'].get(c, {}).get('estado') == 'vivo']
@@ -1012,6 +1012,7 @@ def ver(E, pid):
         L.append(f"**{l['nome']}**" + (f" ({l['habitat']}, {K.PERIGOS[l['perigo'] - 1]})" if l.get('habitat') in K.HABITATS and l.get('perigo') in (1, 2, 3) else '') + f", a {_bl(n)}{__import__('catalogo').picada_diz(E, pid, lid, n)} [`{lid}`]"
                  + (' · caça: ' + ', '.join(bi) if bi else '') + (' · tira-se: ' + ', '.join(ma) if ma else ''))
     tr = p.get('treino') or {}
+    if mesa and __import__('explica').sabe(E, pid, 'coleta'): return L + [f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))}, coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} (a conta do rastro e da coleta: `caca.py ver`) · `caca.py sair [ERMO] [alvo=ESPECIE] [blocos=N]` · `caca.py coletar BEM [ERMO] [blocos=N]`"]
     L.append(f"A sua mão: caça {T.MAESTRIAS.get(mao(p), mao(p))} ({_bl(tr.get('caça', 0))}), coleta {T.MAESTRIAS.get(mao(p, 'coleta'), mao(p, 'coleta'))} ({_bl(tr.get('coleta', 0))}). "
              f"O rastro: 2d20 + {T.atr_diz(p['atributos']['Percepção'], _soma(E, p, 'rastro') + __import__('unica_gente').rastro(E, pid, None))} contra {T.cd(K.RASTRO_BASE)} ou mais (o bicho arisco e o que rareou pedem mais; de noite, {K.RASTRO_ESCURO + __import__('catalogo').faro(E, p, True) - __import__('catalogo').faro(E, p)}). "      # (a revisão do Dia 310) com o remate da caça de hoje, que o dado já somava e a mesa não dizia
              f"A coleta: 2d20 + {_coleta_diz(E, p)} contra {coleta_base(0)} na Comum, "
@@ -1049,7 +1050,7 @@ def mesa(E):
     if not pid or estado.viajante(E, pid): return []        # (a equipe, a estrada) da estrada não se sai a caçar: a mesa mostrava o ermo da vila que ficou para trás
     p = E['gente'][pid]; viz = ermos(E, p['lugar'])
     if not viz and not saida(p) and not vai_com(p): return []
-    L = ['## A caça e a coleta'] + ['- ' + x for x in ver(E, pid)]
+    L = ['## A caça e a coleta'] + ['- ' + x for x in ver(E, pid, mesa=True)]
     return [TB.contrai(x) for x in L] + [''] + list(bichos.mesa(E))
 
 

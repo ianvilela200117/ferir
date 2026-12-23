@@ -373,6 +373,9 @@ def so_mestre(E):
     ab = [(k, f) for k, f in todas(E).items() if not f.get('fim')]; fim = {}
     for k, f in todas(E).items():
         if f.get('fim'): fim.setdefault(f['fim'], []).append(k)
+    eu = estado.eu(E)
+    if eu and __import__('explica').sabe(E, eu, 'mestre'):      # (as pequenas coisas) lidos os nomes uma vez, o relógio de cada uma basta; as que tocam o personagem vêm na pauta do diretor
+        return ['as frentes, pelo passo de 6 (`frentes.py mestre` diz o nome e o que cada uma faz): ' + (' · '.join(f"{k} {f['passo']}" for k, f in ab) or 'nenhuma aberta') + ''.join(f"; {len(ks)} {'barradas' if q == 'barrada' else 'no desfecho' if q == 'desfecho' else q}" for q, ks in fim.items())]
     return ['as frentes: ' + (' · '.join(f"{k} {f['nome']} (passo {f['passo']})" for k, f in ab) or 'nenhuma aberta')
             + ''.join(f"; {'barradas' if q == 'barrada' else 'no desfecho' if q == 'desfecho' else q}: {', '.join(ks)}" for q, ks in fim.items()) + (' (`frentes.py mestre`)' if fim else '')]      # a que acabou não decide mais nada: só o número
 

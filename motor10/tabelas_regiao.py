@@ -171,6 +171,7 @@ GUARDA_PATRULHA = 0.02      # por soldado da guarda (em número), por dia: a cha
 # ---------- a notícia (noticias.py) ----------
 BOATO_SALTO = 4             # do quarto salto em diante, a notícia é boato ("dizem que...")
 NOTICIA_DURA = 90           # a notícia some do mundo tantos dias depois de nascer
+MESA_NOTICIA_DIAS = 7       # (as pequenas coisas do Dia 310) da terceira em diante, só a que chegou há até tantos dias
 MESA_NOTICIAS = 6           # quantas notícias chegadas a MESA mostra (as mais novas)
 
 # ---------- a gente: a memória, a opinião, o querer da semana (gente.py) ----------

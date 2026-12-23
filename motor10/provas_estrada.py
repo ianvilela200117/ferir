@@ -19,12 +19,13 @@ ET13 ONDE SE ENTREGA: o bicho e a matéria, no lugar de quem pediu; de longe, a 
 ET14 A CASA NÃO VIAJA: quem o criou, levado na viagem, não dá cama e prato de graça na vila dos outros.
 ET15 O PREÇO DO REGATEIO: quem passa por pouco leva 3 pontos por 5 (o mercador segura 2), dito antes do dado e depois, com e sem mercador de nome; a loja cobra e paga essa conta, e nenhuma pergunta de preço se abre.
 ET16 O QUE SOBRA: a palavra e a opção que o comando não conhece recusam com uma frase, em todos os comandos da tabela (tabelas_palavras.py), sem mudar o save (`viagem.py volta volta`, `jeitto=manso`, `gti` no fecha passavam calados).
+ET17 A MESA CURTA: o que é explicação sai por extenso uma vez, e o que é lista fica no comando; o que decide o turno (as perguntas, os preços, a vida, as ordens) segue lá; `abre tudo` mostra a inteira, sem mudar nada.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
 import tabelas_leitura as TL, tabelas_novas as TN
 import estado, ato, luta, leitura
-from provas_acertos import _fim, mundo, quieto
+from provas_acertos import _berco, _fim, mundo, quieto
 
 
 def _solta(E, pid, lid, **k):
@@ -325,7 +326,43 @@ def et16():
     return _fim('ET16 O QUE SOBRA', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16)
+def et17():
+    import provas_unicas as PU, explica, mercado, re
+    from provas_acertos import _Mesa
+    R = {}; era = os.environ.get('MOTOR10_MUNDO'); tams = []
+    with PU.rascunho() as raiz:
+        try:
+            for i, molde in enumerate(('guarda', 'forja', 'torre')):
+                d = os.path.join(raiz, f'm{i}'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d
+                E, pid = mundo(berco=_berco(molde), build='a'); m = _Mesa(d, E); vai = lambda c: m.da(c, volta=False); um = vai(['turno.py', 'abre'])[1]
+                for x in ('pergunta "Aonde ir?" "a=lá" "b=cá"', 'pergunta "E depois?" "a=lá" "b=cá"'): vai(['turno.py'] + __import__('shlex').split(x))
+                vai(['ato.py', 'esperar', '1']); f = vai(['turno.py', 'fecha', 'a noite passou'])[1]; ret = open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read()
+                dois = vai(['turno.py', 'abre'])[1]; rc, tudo, mudou = vai(['turno.py', 'abre', 'tudo']); G = estado.carrega(); p = G['gente'][pid]; sabe = p['marca'].get('explicado') or []
+                tem = [k for k, x in explica.TRECHOS.items() if x in um]; volta = [k for k in tem if explica.TRECHOS[k] in dois]; tams.append((len(um.encode()), len(dois.encode()), len(tudo.encode())))
+                Q = {}
+                Q['fecha e o estado inteiro'] = 'fechado' in f and not estado.valida(G)
+                Q[f'explica na primeira ({len(tem)} trechos)'] = len(tem) >= 5 and '`turno.py abre tudo`' in um
+                Q[f'e não volta a explicar{": " + str(volta) if volta else ""}'] = not volta and set(sabe) == set(tem)
+                Q['a marca não é fato do turno, nem o seguinte'] = 'já explicou' not in ret and 'já explicou' not in dois
+                Q['`abre tudo` traz tudo de volta, sem mudar o save'] = rc == 0 and not mudou and all(explica.TRECHOS[k] in tudo for k in tem) and '| bem | no lugar |' in tudo and open(os.path.join(d, 'MESA.md'), encoding='utf-8').read().strip() == dois.strip()
+                falta = [x for x in ([f"PV {p['pv']}/{estado.pv_max(p)}", f"{p['moedas']} de prata", '`ato.py dormir N`', '`ato.py trabalhar N`', '`ato.py treinar N ARMA`', '## Perguntas abertas', '## SÓ O MESTRE', 'a pauta do diretor', '`viagem.py ir DESTINO`']
+                         + [q['texto'] for q in G['turno']['perguntas']] + [v for q in G['turno']['perguntas'] for v in q['opcoes'].values()]
+                         + [f"{estado.nome_bem(b)} {mercado._m(mercado.custa(G, p['lugar'], b, 10 if mercado.C.base(b) < 5 else 1, pid))}/" for b in ('comida', 'lenha', 'remédio') if G['lugares'][p['lugar']]['estoque'].get(b, 0) >= 10]) if x not in dois]
+                loja = mercado.prateleira(G, p['lugar']); fe = {}
+                for k, it in loja.items():
+                    if mercado.preco_peca_de(G, pid, it, vista=True) <= p['moedas'] and it['dur'][0] == it['dur'][1] and not it.get('sob_medida'): fe.setdefault((it['nome'], it['cat'], mercado.preco_peca_de(G, pid, it, vista=True)), []).append(k)
+                falta += [f'{n[0]} da prateleira' for n, ks in fe.items() if not any(re.search(rf'\b{k}\b', dois) for k in ks)]
+                Q['o que decide o turno segue na mesa' + (f' (falta: {falta[:4]})' if falta else '')] = not falta
+                Q[f'cabe: {tams[-1][1]} bytes (a inteira, {tams[-1][2]})'] = tams[-1][1] <= 15000 and tams[-1][1] < tams[-1][2]
+                R.update({f'{molde}: {k}': v for k, v in Q.items()})
+            torto = m.da(['turno.py', 'abre', 'tudu']); R['`abre tudu` recusa'] = torto[0] != 0 and 'não entendi' in torto[1]
+        finally:
+            if era is None: os.environ.pop('MOTOR10_MUNDO', None)
+            else: os.environ['MOTOR10_MUNDO'] = era
+    return _fim(f'ET17 A MESA CURTA (bytes na primeira, na segunda e em `abre tudo`: {tams})', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17)
 
 
 def main(N=60, so=None):

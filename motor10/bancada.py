@@ -774,12 +774,22 @@ def vale(E): return ((E.get('mundo') or {}).get('oculto') or {}).get(MARCO) is n
 def e_nova(bem): return M.le_materia(bem)[0] in B.NOVAS or M.le_materia(bem)[0] in B.PEDRAS
 
 
-def na_loja(E, pid, lid, bens):
+def na_loja(E, pid, lid, bens, curta=False):
     """as poções, os óleos, os frascos e as pedras à venda aqui, numa linha só (como a feira rara): uma linha por bem punha mais 2 KB na MESA de toda vila. Junta os que têm o mesmo tanto e o mesmo preço;
-    o que a bolsa de hoje não paga (e ele não leva) entra só na conta: quantas são, e de quanto a quanto"""
+    o que a bolsa de hoje não paga (e ele não leva) entra só na conta: quantas são, e de quanto a quanto. `curta` (a MESA de quem já a leu uma vez: explica.py): só a compra, junta pelo preço; da
+    Incomum para cima, só a cura e o que ele leva pelo nome"""
     import mercado
     from itens import FEM
     est = E['lugares'][lid]['estoque']; p = E['gente'][pid]; ca = p.get('carga') or {}; m = mercado._m; g = {}; caro = {}
+    if curta:
+        for b in bens:
+            t = est.get(b, 0); lv = ca.get(b, 0); n, c = M.le_materia(b); pr = mercado.custa(E, lid, b, 1, pid) if t >= 1 else None; nome = mercado.nome_bem(b).rsplit(' ', 1)[0]
+            if lv: g.setdefault(c, {})[nome] = f"{nome} (você leva {m(lv)}; a loja paga {m(mercado.paga(E, pid, b, 1, vista=True))})" + (f", a {m(pr)}" if pr else ', acabou')
+            elif pr and (c and n != 'cura' or pr > p.get('moedas', 0)): caro.setdefault(c, []).append(pr)
+            elif pr: g.setdefault(c, {}).setdefault(pr, []).append(nome)
+        curto = lambda ns: ', '.join(n.split(' ', 1)[1] if i and n.split(' ', 1)[0] == ns[i - 1].split(' ', 1)[0] else n for i, n in enumerate(ns))
+        linha = lambda c: [x if isinstance(x, str) else f'{curto(sorted(x))}, a {m(k)}' for k, x in (g.get(c) or {}).items()] + ([f"{'mais ' if c in g else ''}{len(caro[c])}, {f'de {m(min(caro[c]))} a {m(max(caro[c]))}' if min(caro[c]) < max(caro[c]) else f'a {m(caro[c][0])}'}"] if c in caro else [])
+        return ['**As poções, os óleos, os frascos e as pedras** (o preço de um; todos: `mercado.py ver`): ' + ' · '.join(f"**{FEM[c]}:** " + '; '.join(linha(c)) for c in sorted(set(g) | set(caro))) + '.'] if g or caro else []
     for b in bens:
         t = est.get(b, 0); lv = ca.get(b, 0); c = M.le_materia(b)[1]; pr = mercado.custa(E, lid, b, 1, pid) if t >= 1 else None
         if pr and pr > p.get('moedas', 0) and not lv: caro.setdefault(c, []).append(pr); continue
