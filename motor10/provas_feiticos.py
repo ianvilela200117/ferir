@@ -1220,6 +1220,11 @@ def fe17(n):
             S, f = cena(['granizo'], inim=[bichos.bicho(esp, nome=nm)], seed=sd, pos={EU: 0, nm: 4}); q(S, nm).update(pv=5000, pvmax=5000); ARMA['molhado'](S, f); l = (_linha(S, f, 'granizo') or {}).get('faz', ''); manda(S, f'lancar granizo em {nm}'); t = turno(S, f)
             if 'fica pres' in t: break
         Q[f'{nm} {ha[0]}, e {ha[1]}'] = all(x in t for x in ha) and nao not in t + l and ha[0][5:] in l
+    for nm, quer in (('Aurora', 'coberta de'), ('Bento', 'coberto de')):      # (e a gente de nome de mulher, no registro e no quadro)
+        for sd in range(1, 60):
+            S, f = cena(['breu'], inim=[gm(nm)], seed=sd, pos={EU: 0, nm: 4}); manda(S, f'lancar breu em {nm}'); t = turno(S, f)
+            if 'de BREU' in t: break
+        Q[f'{nm} está {quer} breu, no registro e no quadro'] = f'{nm} está {quer} BREU' in t and f'{quer} breu' in MG.linha(S, q(S, nm))
     # as frases tortas da mesa, e a conta que a tela não fazia
     F, _ = fio.tira(E, pid); F = dict(copy.deepcopy(F), abertas=0); F['antepassado']['feito'] = 'fechou a fenda.'; Q['o fio: o feito do antepassado não deixa um ponto dentro da frase'] = '(fechou a fenda). O erro' in ' '.join(fio.abre_ef(E, F)[1])
     E2, p2 = nascido('druida', 'a'); t = ' '.join(MM.compromisso_diz(E2, p2)); Q['o laço do druida: a tabela do ermo vem depois de dois pontos'] = 'a fartura desse ermo: abaixo de' in t

@@ -312,7 +312,7 @@ def du5(n):
         return out, pausas
     joga.resposta = 'parar'
     with save(E0) as d:
-        c, t = _cli(d, 'ato.py', 'duelo'); R['a lista diz quem aceita, a chance e a mão'] = c == 0 and 'QUEM ACEITA UM DUELO' in t and quem in t and 'a sua chance é' in t and X.DIZ_LIMPO in t
+        c, t = _cli(d, 'ato.py', 'duelo'); R['a lista diz quem aceita, a chance e a mão'] = c == 0 and 'QUEM ACEITA UM DUELO' in t and quem in t and 'a sua chance é de uns' in t and 'medida mais de perto' in t and X.DIZ_LIMPO in t
         antes = _disco(d); c, t = _cli(d, 'ato.py', 'duelo', quem, 'chance'); R['a conta não muda nada'] = c == 0 and 'Para valer: `ato.py duelo' in t and _disco(d) == antes
         c, t = _cli(d, 'ato.py', 'duelo', quem, 'aposta=99999'); R['a aposta que não cabe é recusada, e o disco fica igual'] = c != 0 and 'Nada mudou.' in t and _disco(d) == antes
         c, t = _cli(d, 'ato.py', 'duelo', quem, 'apostta=5'); R['a palavra errada é recusada'] = c != 0 and 'Nada mudou.' in t and _disco(d) == antes

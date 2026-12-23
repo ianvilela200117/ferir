@@ -797,10 +797,11 @@ def _cabe(S, f, x): return L._livre(S, f, x, False) == 'sim'      # a casa está
 def _molhado(S, e): return any(x in S['tempo'] for x in ('chuva', 'água')) and not tem(e, 'ardente')
 
 
-_ELA = re.compile(r'\b(molhad|cobert|pres|ceg|benzid|guardad|tont|puxad)o\b', re.I)
+_ELA = re.compile(r'\b(molhad|cobert|pres|ceg|benzid|guardad|tont|puxad|enjoad)o\b', re.I)
 def _gen(e, t):
-    """a frase de um estado no feminino, se é um bicho fêmea ("a corça está molhada: o gelo a prende"; saía "a corça está molhado"). De gente a luta não sabe o gênero (luta._oa): fica como está"""
-    return t if L._oa(e) != 'A' else _ELA.sub(lambda m: m[1] + ('A' if m[0].isupper() else 'a'), t).replace(' o prende', ' a prende')
+    """a frase de um estado no feminino, se é um bicho fêmea ("a corça está molhada: o gelo a prende"; saía "a corça está molhado") ou gente de nome de mulher (gente._dela: "Branca está coberta de BREU")"""
+    dela = L._oa(e) == 'A' or not e.get('bicho') and __import__('gente')._dela(dict(nome=e['nome'], povo=e['povo'] if isinstance(e.get('povo'), str) else None))
+    return t if not dela else _ELA.sub(lambda m: m[1] + ('A' if m[0].isupper() else 'a'), t).replace(' o prende', ' a prende')
 
 
 def _esta(S, e, est): return _molhado(S, e) if est == 'molhado' else 'escuro' in S['tempo'] if est == 'escuro' else ve(e, est)      # o que arma a combinação: o que está no alvo, ou no tempo
@@ -1737,14 +1738,14 @@ def linha(S, f):
         c = f.get('canaliza')
         if c: L_.append(f"CANALIZANDO {nome_c(c['nome'], c.get('cheio'))}" + (f" em {c['alvo']}" if c.get('alvo') else ''))
         for k, txt in (('preso', 'preso pelo feitiço'), ('cego', 'cego'), ('guardado', 'com o escudo'), ('no', 'com a Mana atada'), ('untado', 'coberto de breu'), ('lento', 'quase sem andar'), ('mudo', 'sem voz'), ('acesa', 'com a arma acesa'), ('casca', 'com a pele de casca')):
-            if s.get(k): L_.append(txt + (f" ({s[k]} turno{_s(s[k])})" if s[k] < TM.PRAZO_SEM_FIM else ''))
-        if s.get('guarda'): L_.append(f"guardado como por amuleto {T.CATS[s['guarda'][0]]} ({s['guarda'][1]} turno{_s(s['guarda'][1])})")
+            if s.get(k): L_.append(_gen(f, txt) + (f" ({s[k]} turno{_s(s[k])})" if s[k] < TM.PRAZO_SEM_FIM else ''))
+        if s.get('guarda'): L_.append(f"{_gen(f, 'guardado')} como por amuleto {T.CATS[s['guarda'][0]]} ({s['guarda'][1]} turno{_s(s['guarda'][1])})")
         if s.get('guarda_p') is not None: L_.append(f"com a poção de guarda {T.CATS[s['guarda_p']]}")
-        if s.get('benzido'): L_.append('benzido' + (f" ({s['benzido']} rodada{_s(s['benzido'])})" if s['benzido'] < TM.PRAZO_SEM_FIM else ''))
+        if s.get('benzido'): L_.append(_gen(f, 'benzido') + (f" ({s['benzido']} rodada{_s(s['benzido'])})" if s['benzido'] < TM.PRAZO_SEM_FIM else ''))
         if s.get('olhado'): L_.append('com mau-olhado')
         if s.get('seiva'): L_.append(f"com seiva ({s['seiva']} rodada{_s(s['seiva'])})")
         if s.get('furia'): L_.append(f"com fúria ({s['furia'][0]} rodada{_s(s['furia'][0])})")
-        if s.get('enjoo'): L_.append('enjoado')
+        if s.get('enjoo'): L_.append(_gen(f, 'enjoado'))
     return ''.join(' · ' + x for x in L_)
 
 
