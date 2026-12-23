@@ -693,6 +693,12 @@ def ac12():
     lobo = viagem.le(E, pid); v['encontro'] = dict(tipo='bicho', especie='corça', n=2, viu='eles', escuro=False); c = viagem.le(E, pid); f0 = v['feitos']; s = quieto(viagem.segue, E, pid); v2 = (E['gente'][pid].get('marca') or {}).get('viagem') or {}
     R['diante do lobo, a tela diz a conta da fuga e o que ela custa'] = bool(re.search(r'viagem.py fugir` \(a sua Agilidade, 2d20 \+ .+, contra \d+: passando, é a volta a .+; falhando, a luta começa, e pega você desprevenido\)', lobo)) and 'viagem.py segue' not in lobo
     R['a corça não barra a estrada: `viagem.py segue` passa por ela, e ela some no mato'] = '`viagem.py segue` (é caça' in c and '2 corças (viram você primeiro)' in c and 'some no mato (2 corças)' in s and (v2.get('encontro') or {}).get('especie') != 'corça' and estado.valida(E) == []
+    # o bando que fecha o caminho: as armas que a tela diz são as que a luta traz (dizia "espada ou lança" de quem vinha de arco), e o preço de perder o campo vai dito antes
+    iguais = arcos = 0
+    for s in range(6):
+        E = estrada(); E['relogio']['dia'] += s; t = viagem.le(E, pid); dito = {a: int(q) for q, a in re.findall(r'(\d+) de (\w+)', re.search(r'nível perto de \d+; (.+?); em couro', t).group(1))}; quieto(viagem.atacar, E, pid)
+        S = json.load(open(estado.arq_abre(viagem.minha(E, pid)['luta']), encoding='utf-8')); ar = [S['itens'][f['arma']['item']]['familia'] for f in S['L'] if f['lado'] == 'B']; iguais += dito == {a: ar.count(a) for a in ar} and 'metade da sua prata' in t; arcos += 'arco' in ar
+    R[f'o bando da estrada traz as armas que a tela diz ({iguais} de 6, {arcos} com arco)'] = iguais == 6 and arcos > 0
     # o lugar a duas estradas: a recusa diz por onde se vai, com o primeiro passo que a estrada aceita; e a pista do fio, que aponta longe, diz o mesmo
     import fio, peso
     E = copy.deepcopy(E0); quieto(peso.entrada, E); longe = next(k2 for k2, n in regiao.saltos(E, casa).items() if n == 2 and regiao.povoado(E, k2)); t = recusa(viagem.ir, E, pid, longe) or ''; m = re.search(r'vai-se por (.+), (\d+) blocos de estrada \(`viagem.py ir (\w+)`\)', t)

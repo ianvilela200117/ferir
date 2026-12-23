@@ -209,8 +209,9 @@ def _le(E, pid):
     if enc.get('desafeto'): return __import__('desafeto').le(E, enc, v, f"a sua Agilidade, 2d20 + {_fuga_diz(E, pid)}, contra {T.cd(R.VIAGEM['fuga']) + enc['n'] - __import__('unica_gente').foge(E, pid)}")      # (a equipe, duelo)
     if enc['tipo'] == 'bando':
         traz = __import__('nome_lamina').diz_encontro(E, enc) if enc.get('peca') else ''      # (a equipe, nome) a peça da mão dele, na mão de um deles
-        return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}, espada ou lança e couro) fecham o caminho e pedem "
-                f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` · {_fuga_conta(E, pid, v, enc)}.")
+        ar = [b['veste']['arma'][0] for b in _salteadores(E, pid, v, enc)]; ar = ', '.join(f"{ar.count(a)} de {a}" for a in dict.fromkeys(sorted(ar, key=lambda a: a == 'arco')))
+        return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {enc['n']} salteadores (nível perto de {enc['nivel']}; {ar}; em couro) fecham o caminho e pedem "
+                f"{enc['taxa']} de prata para deixar passar{traz}. `viagem.py pagar` · `viagem.py atacar` (perder o campo, ou fugir no meio da luta, custa metade da sua prata) · {_fuga_conta(E, pid, v, enc)}.")
     import bichos
     return f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {_diz_enc(E, enc, not v.get('com'))}.\n{bichos.ameaca(enc['especie'], n=enc['n'])}\n" + ('`viagem.py segue` (é caça, não barra a estrada: some no mato) · `viagem.py atacar`.' if _presa(enc) else f"`viagem.py atacar` · {_fuga_conta(E, pid, v, enc)}.")
 
@@ -262,15 +263,21 @@ def atacar(E, pid, inicio=None):
     return pr + _luta_abre(E, pid, inicio or ('longe' if enc.get('viu') == 'nós' else 'perto'), surp)
 
 
+def _salteadores(E, pid, v, enc):
+    """quem fecha o caminho, com a arma de cada um: o mesmo sorteio na tela do encontro e na luta (o jogador de guerra: a tela dizia "espada ou lança" de um bando com dois arcos)"""
+    rs = estado.sorte(E, f"viagem|luta|{pid}|{v['estrada']}|{v['feitos']}"); cat = 1 if E['lugares'][v['estrada']].get('perigo', 1) >= 3 and rs.random() < 0.3 else 0
+    B = [dict(nome=f"salteador {i + 1}", nivel=enc['nivel'], molde=rs.choice(['guerreiro', 'guerreiro', 'arqueiro']),
+              veste=dict(arma=[rs.choice(['espada', 'lança', 'machado', 'adaga']), T.CATS[cat]], armadura=['couro', T.CATS[0]])) for i in range(enc['n'])]
+    for b in B:
+        if b['molde'] == 'arqueiro': b['veste']['arma'] = ['arco', T.CATS[0]]; b['linha'] = 'trás'
+    return B
+
+
 def _luta_abre(E, pid, ini, surp):
     import bichos, unica_oficio; v0 = minha(E, pid)['encontro']; e0 = estado.especie(v0['especie']) if v0['tipo'] == 'bicho' else {}; surp = unica_oficio.surpresa(E, pid, surp, estrada=True, gente=v0['tipo'] == 'bando' or bool(e0.get('povo')), especie=v0.get('especie'), ermo=v0.get('ermo'), morto='sem vida' in (e0.get('tracos') or ())); ini = unica_oficio.ALERTA.pop((pid, 'inicio'), ini)      # (a etapa 310, a parte 10) as únicas
     v = minha(E, pid); enc = dict(v['encontro']); rs = estado.sorte(E, f"viagem|luta|{pid}|{v['estrada']}|{v['feitos']}")
     if enc['tipo'] == 'bando':
-        cat = 1 if E['lugares'][v['estrada']].get('perigo', 1) >= 3 and rs.random() < 0.3 else 0
-        B = [dict(nome=f"salteador {i + 1}", nivel=enc['nivel'], molde=rs.choice(['guerreiro', 'guerreiro', 'arqueiro']),
-                  veste=dict(arma=[rs.choice(['espada', 'lança', 'machado', 'adaga']), T.CATS[cat]], armadura=['couro', T.CATS[0]])) for i in range(enc['n'])]
-        for b in B:
-            if b['molde'] == 'arqueiro': b['veste']['arma'] = ['arco', T.CATS[0]]; b['linha'] = 'trás'
+        B = _salteadores(E, pid, v, enc)
         if enc.get('desafeto'): B = __import__('desafeto').lado_b(E, enc)      # (a equipe, duelo) ele, e os homens que trouxe
         if enc.get('peca'): __import__('nome_lamina').arma_bando(E, enc, B)      # (a equipe, nome) um deles luta com ela
     else:
@@ -310,7 +317,7 @@ def acerta(E, pid):
     if enc.get('desafeto'): ef, L, mortos = __import__('desafeto').contas(E, pid, v, enc, S, campo, ficaram, mortos)      # (a equipe, duelo) ele não é da conta do bando
     if enc['tipo'] == 'bando':
         antes = max(1, l.get('bando', 0)); saem = min(mortos, l.get('bando', 0))
-        if saem: ef.append(['lugar', est, 'bando', 'soma', -saem]); L.append(f"{saem} salteador(es) morreram: saem do bando da estrada.")
+        if saem: ef.append(['lugar', est, 'bando', 'soma', -saem]); L.append(f"{estado.tantos(saem, 'salteador morreu: sai', 'salteadores morreram: saem')} do bando da estrada.")
         bolsa = int(l['estoque'].get('prata', 0) * saem / antes) if saem else 0
         if campo and bolsa and ficaram:
             cada, resto = divmod(bolsa, len(ficaram)); ef.append(['estoque', est, 'prata', 'soma', -bolsa])
