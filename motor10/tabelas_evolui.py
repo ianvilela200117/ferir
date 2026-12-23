@@ -88,14 +88,16 @@ AREA_DANO = .8
 AREA_FICA = ('queima', 'sangra')      # na que PAGA MANA, ou bate mais de uma vez, o golpe é o dela, e o fogo e o sangue que a outra deixa em cada um valem isto do que valiam:
 AREA_FOGO = .5
 # O TETO DA QUE ACERTA UM: a trança não passa da faixa de uma Arte do porte dela (provas_habilidades.ARTE_META: a pequena até +14, a grande até +25 no Perito). A FORÇA de uma linha é a soma dos números dela, cada um pelo
-# seu peso, em pontos de vitória; os pesos saíram, por mínimos quadrados, das medidas de uns 250 pares (a conta erra de 3 a 4 pontos: por isso o teto do Perito fica 2 abaixo da faixa). Quando as duas somadas passam do teto
+# seu peso, em pontos de vitória; os pesos saíram, por mínimos quadrados, das medidas de uns 250 pares (a conta erra de 3 a 4 pontos: por isso o teto do Perito fica de 2 a 3 abaixo da faixa). Quando as duas somadas passam do teto
 # do grau, encolhe primeiro o acerto e o dano a mais, depois o que a outra põe, até a metade, e por último o golpe bate mais leve (evolui._cabe)
-TETO = dict(pequena=(8, 9.5, 11, 12, 16, 20), miuda=(11, 13, 15, 17, 21, 25), grande=(13, 16, 19.5, 22.5, 28.5, 34))
+TETO = dict(pequena=(8, 9.5, 11, 12, 16, 20), miuda=(11, 13, 15, 17, 21, 25), grande=(13, 16, 18.5, 21.5, 27.5, 33))
 MIUDA = 2                   # a que paga até isto de Mana (o Dardo, o Cipó, a Cobrança) sai muitas vezes numa luta: o teto dela fica entre os outros dois
 PESA_BASE = dict(pequena=-5.5, grande=-9)      # o que o golpe pago (o fôlego, a Mana, a ação) custa antes de qualquer número
 # o peso de cada campo, na pequena e na que paga Mana: por ponto; o dano por 100%; o dado por ponto da média; o fogo e o sangue por golpe inteiro (a fração vezes as rodadas); a corrida do tiro pela primeira casa (é ela que
-# põe o arqueiro fora do alcance: medido, 15,3 com uma e 16,5 com duas)
-PESA = dict(acerto=(1.8, 1.2), dano=(12, 0), dado=(0, 2.5), queima=(6.5, 8.8), sangra=(7, 8.4), cega=(.3, 1), cabeca=(.5, .5), pernas=(.6, .7), recua=(.5, 1.4), anda=(15, 0), prende=(11, 11), tranco=(3.5, 5), defesa=(1, 2))
+# põe o arqueiro fora do alcance: medido, 15,3 com uma e 16,5 com duas); a prisão vale mais de longe, em quem ainda vem, do que de perto
+PESA = dict(acerto=(1.8, 1.2), dano=(12, 0), dado=(0, 2.5), queima=(6.5, 8.8), sangra=(7, 8.4), cega=(.3, 1), cabeca=(.5, .5), pernas=(.6, .7), recua=(.5, 1.4), anda=(15, 0), prende=(5, 11), tranco=(3.5, 5), defesa=(1, 2))
+PESA_VEZES = 5              # a pequena que bate mais de uma vez (as Duas Setas) vale isto a mais, e o que a outra põe conta uma vez por golpe (o fogo e a carga de cada um)
+TETO_AREA = 4               # a que paga Mana e pega os de volta, ou a casa inteira (o Ciclone, a Chuva de Setas): sozinha já mora perto do teto (20 pontos), e o que a outra põe não passa disto
 TETO_PASSOS = [(t / 10, 1, 1) for t in range(10, -1, -1)] + [(0, u / 10, 1) for u in (9, 8, 7, 6, 5)] + [(0, .5, d) for d in (.95, .9, .85, .8)]      # (quanto fica do acerto e do dano a mais; do que a outra põe; do golpe, na pequena)
 JA_DIZ = dict(queima='queima', sangra='sangra', pernas='desequilibra', cabeca='tonto', puxa='puxa', afasta='joga', cega='golpeiam? pior', quebra='armadura', recua='recua', anda='recua', defesa='Defesa')      # a palavra com que a frase da técnica que paga Mana já conta o efeito dela (a trança não o diz duas vezes)
 MENOR_E_MAIS = ('quebra',)  # neste campo o número menor é o mais forte
