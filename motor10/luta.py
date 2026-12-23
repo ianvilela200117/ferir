@@ -2030,6 +2030,8 @@ def _solta_artigo(S, txt, f=None):
         for k in range(len(pal), 2, -1):
             q = next((x for x in T.FEITICOS if magia._sem_acento(x) == magia._sem_acento('-'.join(pal[1:k]))), None)
             if q: out.append(q); i = k; break
+        else:                                                # (a conferência) `lancar nó casa 5`, `lancar no em Rui`: o feitiço de nome igual à palavra que liga (o nó era lido como "no")
+            if pal[1:2] and pal[1].lower() == 'nó' or len(pal) > 2 and _LIGAS.get(magia._sem_acento(pal[1])) and pal[1].lower() == 'no' and _LIGAS.get(magia._sem_acento(pal[2])) == 'em': out.append('nó'); i = 2
     arte = [' ' + _raso(h['nome']) + ' ' for h in habilidade.H.HABILIDADES.values()] if v == 'fazer' else []; da_arte = lambda a, b: any(f" {_raso(' '.join(pal[a:b]))} " in x for x in arte)      # (`fazer giro do malho`, com alguém de nome Malho na luta)
     if arte:                                                 # (a junção) o nome INTEIRO de uma técnica vem antes do alvo (`fazer corte no pé em Rui`, a trança batizada): o `no` de dentro do nome não é o `no goblin`
         k = next((k for k in range(len(pal), 2, -1) if any(x.strip() == _raso(' '.join(pal[1:k])) for x in arte)), 0)

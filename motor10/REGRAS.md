@@ -4761,7 +4761,7 @@ A ordem de cada feitiço de cena: `magia_mundo.py lancar NOME [alvo=...]` (a lis
 | o que está | o que chega | o que acontece |
 |---|---|---|
 | molhado (a chuva, a água, o aguaceiro) | raio | fere 30% mais |
-| molhado | gelo (granizo, estilhaço, inverno) | prende 1 turno |
+| molhado | gelo (granizo, estilhaço, inverno) | prende 1 turno, além do que o feitiço já deixa |
 | molhado | fogo | fere 30% menos, e não pega |
 | coberto de breu | fogo (lança, bola, faísca, estrela) | fere 30% mais, segue ardendo (15% por rodada, 3 rodadas), e o breu se gasta |
 | com pele de casca | fogo | fere 30% mais |

@@ -691,7 +691,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             sec = int(e['mana'] * TM.NO_SECA); e['mana'] -= sec; L.diz(S, f"    o nó seca {sec} de Mana de {e['nome']} ({mana_diz(e)})")
         if q == 'mudo' and e.get('canaliza'): perde(S, e, 'sem voz')
         txt = dict(cego=f"está CEGO por {sp['dur']} turnos (−4 no golpe, −8 no tiro e no feitiço que voa, e não acerta em cheio)", untado=f"está coberto de BREU por {sp['dur']} turnos: anda 1 casa por ação, e o próximo fogo fere 30% mais e segue ardendo", mudo=f"está SEM VOZ por {sp['dur']} turnos: não lança", preso=f"está PRESO por {sp['dur']} turnos: não anda", olhado='leva o MAU-OLHADO ' + f"({TM.ESTADOS['olhado']['acerto']} no acerto, {TM.ESTADOS['olhado']['defesa']} na Defesa e {TM.ESTADOS['olhado']['conj']} na Conjuração)".replace('-', '−'), no=f"tem a Mana ATADA por {sp['dur']} turnos")[q]; txt = _gen(e, txt)
-        L.diz(S, f"    {e['nome']} {txt}"); L._para(S, e, f"{e['nome']} {txt}", so_controlado=True)
+        L.diz(S, f"    {e['nome']} {txt}" + (' (e não muda nada: não sabe feitiço nenhum)' if q in ('no', 'mudo') and not e.get('feiticos') and not (q == 'no' and e.get('mana')) else '')); L._para(S, e, f"{e['nome']} {txt}", so_controlado=True)      # (a conferência) a dúvida, paga com a Mana, tem resposta
         if sp.get('puxa') and e['estado'] == 'pe' and L.dist(f, e) > 2:      # (a equipe, MAGIA) o prender cheio e as raízes cheias: um puxão para perto, nunca até o lado de quem lançou
             import habilidade; foi = habilidade._desliza(S, e, 1 if f['x'] > e['x'] else -1, sp['puxa']) if habilidade._move(S, f, e) else 0
             if foi: L.diz(S, f"    {e['nome']} é {_gen(e, 'puxado')} {foi} casa{_s(foi)}")
@@ -727,7 +727,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             s = o.setdefault('est', {}); s[q] = max(s.get(q) or 0, sp['dur'])
             if 'guarda' in sp.get('junto', ()): s['guarda'] = [c, sp['dur']]
             if 'seiva' in sp.get('junto', ()): s['seiva'] = max(s.get('seiva') or 0, sp['dur'])
-        if sp.get('area') or q != 'guardado': L.diz(S, f"  {f['nome']} lança {nome(k)}: {', '.join('a si' if o is f else o['nome'] for o in al)} {'até o fim da luta' if sp['dur'] >= TM.PRAZO_SEM_FIM else 'por ' + str(sp['dur']) + ' turnos'} ({TF.ESTADO_DIZ[q]}{', guardado contra feitiço e com seiva' if sp.get('junto') else ''})"); return
+        if sp.get('area') or q != 'guardado': L.diz(S, f"  {f['nome']} lança {nome(k)}: {', '.join('em si' if o is f else 'em ' + o['nome'] for o in al)} {'até o fim da luta' if sp['dur'] >= TM.PRAZO_SEM_FIM else 'por ' + str(sp['dur']) + ' turnos'} ({TF.ESTADO_DIZ[q]}{', guardado contra feitiço e com seiva' if sp.get('junto') else ''})"); return
         L.diz(S, f"  {f['nome']} ergue o escudo {' e '.join('em si' if o is f else 'em ' + o['nome'] for o in al)} (+{TM.ESTADOS['guardado']['defesa']} na Defesa por {sp['dur']} turnos)")
     elif t == 'bencao':                                         # (fase 5b) em área: todos os aliados ao alcance de quem lança
         al = [o for o in L.de_pe(S, f['lado']) if L.dist(f, o) <= sp['alc']]
@@ -737,7 +737,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
     elif t == 'guarda':
         ok = [o for o in L.de_pe(S, f['lado']) if o['x'] == f['x']][:TM.AREA_ALVOS]
         for o in ok: o.setdefault('est', {})['guarda'] = [c, sp['dur']]
-        L.diz(S, f"  {f['nome']} guarda {', '.join(o['nome'] for o in ok)} (contam como tendo amuleto {T.CATS[c]}, com a Guarda Mágica dele, "
+        L.diz(S, f"  {f['nome']} guarda {', '.join('a si' if o is f else o['nome'] for o in ok)} (contam como tendo amuleto {T.CATS[c]}, com a Guarda Mágica dele, "
                  + ('até o fim da luta)' if sp['dur'] >= TM.PRAZO_SEM_FIM else f"por {sp['dur']} turnos)"))
     elif t == 'cura' and sp.get('area'):
         for a in [o for o in S['L'] if o['lado'] == f['lado'] and o['estado'] in ('pe', 'caido') and L.dist(f, o) <= sp['area']]:
@@ -757,7 +757,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
     elif t == 'seiva':                                          # (fase 5b) em área: o alvo e todos os aliados a até `area` casas de quem lança
         a = _aliado(S, f, alvo, sp['alc']); al = [a] + [o for o in L.de_pe(S, f['lado']) if o is not a and L.dist(f, o) <= sp.get('area', 0)]
         for o in al: s = o.setdefault('est', {}); s['seiva'] = max(s.get('seiva') or 0, sp['dur'])
-        L.diz(S, f"  {f['nome']} dá a seiva a {', '.join('si' if o is f else o['nome'] for o in al)} ({TM.ESTADOS['seiva']:.0%} do PV por rodada, por {sp['dur']} rodadas)")
+        L.diz(S, f"  {f['nome']} dá a seiva {', '.join('a si' if o is f else 'a ' + o['nome'] for o in al)} ({TM.ESTADOS['seiva']:.0%} do PV por rodada, por {sp['dur']} rodadas)")
     elif t == 'campo': poe_campo(S, f, k, campo)
     elif t == 'chamar': cao(S, f, c, sp) if sp.get('especie') else chama(S, f, c, sp.get('pv', 1))
 
@@ -781,6 +781,7 @@ def a_toa(S, f, k, a=None, campo=None, cheio=False):
     if a is None or a['lado'] == f['lado']: return ''
     if t == 'poe' and fim and (a.get('est') or {}).get(q): return f"{a['nome']} já está {TF.ESTADO_DIZ[q]} até o fim da luta"
     if (t == 'poe' and q == 'sono' or t == 'medo') and sem_vida(a): return f"{a['nome']} não tem vida, e não {'dorme' if q == 'sono' else 'sente medo'}"
+    if t == 'medo' and sp.get('so_bicho') and not a.get('bicho'): return f"{a['nome']} não é bicho"      # (a conferência) vê-se: a Mana ia embora para dizer isto
     if t == 'empurra' and sp['casas'] < 0 and L.dist(f, a) <= 1: return f"{a['nome']} já está colado em você"
     return ''
 
@@ -813,7 +814,7 @@ def _combina(S, e, sp):
     for est in ('molhado', 'untado', 'casca', 'escuro') if el else ():
         c = TF.COMBINA.get((est, el))
         if not c or not _esta(S, e, est): continue
-        v = c.get('vezes', 1); vz = max(vz, v) if vz >= 1 and v >= 1 else vz * v; qm = c.get('queima', qm); dx = c.get('deixa', dx); fl = c.get('filete', fl); L.diz(S, f"    {e['nome']} está {_gen(e, c['diz'])}"); conta(S, f'combina_{est}_{el}')
+        v = c.get('vezes', 1); vz = max(vz, v) if vz >= 1 and v >= 1 else vz * v; qm = c.get('queima', qm); dx = ([dx] if dx else []) + [c['deixa']] if c.get('deixa') else dx; fl = c.get('filete', fl); L.diz(S, f"    {e['nome']} está {_gen(e, c['diz'])}"); conta(S, f'combina_{est}_{el}')
         if c.get('gasta'): e['est'].pop(c['gasta'], None)
     return vz, qm, dx, fl
 
@@ -828,7 +829,8 @@ def _deixa(S, e, dx, fl=None, dano=0):
     if e['estado'] != 'pe': return
     if fl: q = max(1, int(dano * fl[0])); L._filete(S, e, q, fl[1], 'fogo', soma=True); L.diz(S, f"    {e['nome']} segue ardendo: {q} por rodada, por {fl[1]} rodadas")
     if not dx: return
-    s = e.setdefault('est', {}); s[dx[0]] = max(s.get(dx[0]) or 0, dx[1]); L.diz(S, f"    {e['nome']} fica {_gen(e, TF.ESTADO_DIZ[dx[0]])} ({dx[1]} turno{_s(dx[1])})")
+    for d in dx if isinstance(dx, list) else [dx]:           # (a conferência) o gelo no molhado prende E deixa quase sem andar: a combinação a favor tirava os 3 turnos do estilhaço e dava 1
+        s = e.setdefault('est', {}); s[d[0]] = max(s.get(d[0]) or 0, d[1]); L.diz(S, f"    {e['nome']} fica {_gen(e, TF.ESTADO_DIZ[d[0]])} ({d[1]} turno{_s(d[1])})")
 
 
 def _rouba(S, f, tirou, fr):
@@ -1000,12 +1002,12 @@ def chama(S, f, c, pv=1):
     from pessoas import ficha
     ok = ouvem(S, c)
     if not ok: L.diz(S, f"  {f['nome']} chama, e nada do ermo responde"); return
-    esp = max(ok)[1]; n = 1; nm = f"{esp} chamado"
-    while L.por_nome(S, nm): n += 1; nm = f"{esp} chamado {n}"
+    esp = max(ok)[1]; n = 1; q = 'chamada' if TB.ESPECIES.get(esp, {}).get('artigo') == 'a' else 'chamado'; nm = f"{esp} {q}"
+    while L.por_nome(S, nm): n += 1; nm = f"{esp} {q} {n}"
     b = L._entra(S, ficha(bichos.bicho(esp, nome=nm)), f['lado'], f['x'])
     if pv < 1: b['pv'] = max(1, int(b['pvmax'] * pv))          # (fase 5b) o bicho do chamar vem com um terço do PV (de longe, ferido da caça); o do Ermo em Armas, inteiro
     S.setdefault('chamados', []).append(dict(especie=esp, nome=b['nome'], lado=f['lado']))
-    L.diz(S, f"  {f['nome']} chama, e {b['nome']} vem do ermo lutar ao lado"); _para_todos(S, f"{b['nome']} veio do ermo ao chamado de {f['nome']}")
+    L.diz(S, f"  {f['nome']} chama, e {'a' if q == 'chamada' else 'o'} {b['nome']} vem do ermo lutar ao lado"); _para_todos(S, f"{b['nome']} veio do ermo ao chamado de {f['nome']}")
 
 
 # ---------- (a parte 2, fase 5b) O GRAU 5 NA LUTA (o desenho: projeto/etapa_magia5/DESENHO.md, 4; a regra: o capítulo 36) ----------
@@ -1717,11 +1719,17 @@ def _confere_feitico(S, f, k, o, fl=()):
     if so_no_ermo(k) and not S.get('ermo'): sys.exit(f'{nome(k)} só vale no ermo (a luta não está num ermo contado)')
     if so_no_ermo(k) and not chamaria(S, f, k): m = foco(S, f, trad_de(f, k))[0] - TM.FEITICOS[k].get('abaixo', 0); sys.exit(f"nada deste ermo atende: {nome(k)}, com o seu foco, chama até o bicho " + (T.CATS[m] if m >= 0 else 'nenhum') + ', e os daqui são mais fortes, ou não são bichos. Nada se gasta')      # (a equipe, MAGIA)
     if t == 'volta':                                         # (a equipe, MAGIA) vale por todos os seus, estejam onde estiverem: não se diz em quem, e não sai à toa (o preço é caro)
-        o.pop('alvo', None)
+        o.pop('alvo', None); o.pop('casa', None)             # (a conferência) nem em que casa: com `casa 5` ele andava, e não chamava ninguém
         if not any(voltariam(S, f)): sys.exit(f'ninguém dos seus caiu nesta luta, nem está ferido: {nome(k)} não teria o que fazer. Nada se gasta')
         return
     if TM.FEITICOS[k].get('velho') and velho_veio(S): sys.exit(f"{TM.FEITICOS[k]['velho']} atende um chamado por luta, e já veio. Nada se gasta")      # (a equipe, MAGIA)
     a = L.por_nome(S, o['alvo']) if o.get('alvo') else None
+    if a is not None and t in ('campo', 'chamar', 'ermo'): o.pop('alvo'); a = None      # (a conferência) vale para a luta toda: com um nome dito, quem lança andava até ele, e o feitiço não saía
+    if a is not None and t == 'salto': sys.exit(f"{nome(k)} é só para você: `lancar {nome(k)}` leva para longe do inimigo; `lancar {nome(k)} casa N`, à casa que você quer (você está na {f['x']})")
+    if a is not None and t == 'guarda':
+        if a['lado'] != f['lado']: sys.exit(f"{nome(k)} vai em quem é do seu lado")
+        if a['x'] != f['x']: sys.exit(f"{nome(k)} só pega quem está na sua casa, e {a['nome']} está na {a['x']} (você, na {f['x']}). Nada se gasta")
+        o.pop('alvo'); a = None
     if a is not None:
         if t in HOSTIS and a['lado'] == f['lado']: sys.exit(f'{nome(k)} vai num inimigo ({a["nome"]} é do seu lado)')
         if t in ('escudo', 'bencao', 'cura', 'amparo', 'seiva') and a['lado'] != f['lado']: sys.exit(f'{nome(k)} vai em quem é do seu lado')
@@ -1731,7 +1739,8 @@ def _confere_feitico(S, f, k, o, fl=()):
         x = a or f; ch = 'cheio' in fl; b = next((y for y in sorted(S['L'], key=lambda y: L.dist(f, y)) if y is not x and y['lado'] == x['lado'] and (y['estado'] == 'pe' or y['estado'] == 'caido' and t in ('cura', 'amparo')) and not a_toa(S, f, k, y, None, ch)), None) if t in HOSTIS or t in ('cura', 'amparo', 'escudo', 'seiva') and not ficha(k, ch and cheio_de(k)).get('area') else None
         sys.exit(f'{r}: {nome(k)} não teria o que fazer agora. Nada se gasta' + (f". Em {b['nome']}, sim: `lancar {nome_c(k, ch)} em {b['nome']}`" if b is not None else ''))
     if t == 'salto' and o.get('casa') is not None and (abs(o['casa'] - f['x']) > TM.FEITICOS[k]['casas'] or not _cabe(S, f, o['casa'])): sys.exit(f'{nome(k)} leva a até {TM.FEITICOS[k]["casas"]} casas, a uma casa livre (você está na {f["x"]})')
-    if o.get('casa') is not None and t not in ('area', 'salto'): sys.exit(f'{nome(k)} não vai numa casa: diga em quem (em NOME)')
+    if o.get('casa') is not None and t not in ('area', 'salto'): sys.exit(f'{nome(k)} não vai numa casa' + (': diga em quem (em NOME)' if t in HOSTIS or t in ('escudo', 'cura', 'amparo', 'seiva', 'desfaz') else f': `lancar {nome(k)}`, sem dizer onde'))
+    if o.get('casa') is not None and t == 'area' and abs(o['casa'] - f['x']) > TM.FEITICOS[k]['alc'] and not any(abs(e['x'] - o['casa']) <= max(1, TM.FEITICOS[k].get('lado', 0)) for e in L.inimigos(S, f)): sys.exit(f"não há inimigo perto da casa {o['casa']}, e ela está fora do alcance de {nome(k)} (até {TM.FEITICOS[k]['alc']} casas; você está na {f['x']}). Nada se gasta")      # (a conferência) `casa 99`: quem lança andava para longe da luta, sem parar
 
 
 # ---------- o que vai ao quadro ----------
