@@ -270,10 +270,16 @@ def diante(E, pid, d):
     return frente(E, pid, d) + gestos(E, pid, d)
 
 
+def boca(E, d):
+    """a passagem estreita e livre atrás do grupo, onde dá para esperar por eles (a `passagem` do atacar), ou None. Com gente nela (a que o grupo contornou), não há boca: a luta abria em cima
+    do morto parado na escada, como se ele não estivesse ali"""
+    ant = d.get('anterior'); return ant if ant in E['lugares'] and E['lugares'][ant].get('largura') and not _MS().ocupada(E, ant) else None
+
+
 def frente(E, pid, d):
     """com a `passagem` à mão, na frente da boca fica o primeiro da marcha (quem atira vai atrás), e é ele quem apanha. Se outro aguenta bem mais, a tela diz quem é e a ordem exata"""
-    MS = _MS(); enc = d['encontro']; ant = d.get('anterior'); o = MS._ordem(E, pid, d); g = [x for x in o if not MS._de_tras(E, x)]; pv = lambda x: E['gente'][x]['pv']
-    if ant not in E['lugares'] or not E['lugares'][ant].get('largura') or len(g) < 2: return []
+    MS = _MS(); enc = d['encontro']; o = MS._ordem(E, pid, d); g = [x for x in o if not MS._de_tras(E, x)]; pv = lambda x: E['gente'][x]['pv']
+    if not boca(E, d) or len(g) < 2: return []
     if enc.get('viu') != 'grupo' and (enc.get('surpresa') == 'A' or enc.get('onde', enc['sala']) != d['sala'] or MS._sala(E, enc['sala']).get('largura') == 1): return []      # (as mesmas condições com que a ESCOLHA oferece a `passagem`)
     m = max(g, key=pv)
     if pv(m) < pv(g[0]) * TS.FRENTE_PV: return []

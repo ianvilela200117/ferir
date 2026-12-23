@@ -502,7 +502,7 @@ def le_encontro(E, pid):
         L.append("NO ESCURO, O GRUPO OUVE GENTE À FRENTE: há quem more aqui, e não se sabe quantos. Eles não sabem do grupo.")
     else:
         L.append(_quem_aparece(enc, quem)
-                 + (' Eles não viram o grupo.' if enc['viu'] == 'grupo' else ' ELES PEGAM O GRUPO DESPREVENIDO: o grupo perde o primeiro turno.' if enc.get('surpresa') == 'A' else ' ELES NÃO OUVIRAM O GRUPO CHEGAR: perdem o primeiro turno.' if enc.get('surpresa') == 'B' else ' Ninguém foi pego desprevenido.')
+                 + (' Ninguém viu o grupo.' if enc['viu'] == 'grupo' else ' O GRUPO É PEGO DESPREVENIDO: perde o primeiro turno.' if enc.get('surpresa') == 'A' else ' NINGUÉM OUVIU O GRUPO CHEGAR: o outro lado perde o primeiro turno.' if enc.get('surpresa') == 'B' else ' Ninguém foi pego desprevenido.')
                  + ('' if _luz_de(E, pid, d) else f' Está ESCURO: a luta terá {_escuro_diz()}.'))
         for e, q in n.items(): L.append(bichos.ameaca(e, n=q, arma=arma, armadura=armadura))
         if enc.get('chefe'): L.append(f"{_cap(_chefe_nome(enc['chefe']))} é quem manda aqui (o Mestre lê o que se sabe dele).")
@@ -511,7 +511,7 @@ def le_encontro(E, pid):
             if dr:
                 try: L.append(_dragoes().ameaca(dr['tipo'], dr['idade'], arma=arma, armadura=armadura))
                 except (Exception, SystemExit): pass
-    ant = d.get('anterior'); corr = ant in E['lugares'] and E['lugares'][ant].get('largura')
+    ant = d.get('anterior'); corr = __import__('sombra').boca(E, d)
     D = _dragoes(); dorme = bool(enc.get('dragao') and D and _dragao(E, enc['sala']) and not D.acordado(E, enc['sala']))
     if enc['viu'] == 'grupo' and dorme: L.append(f"O DRAGÃO DORME. `masmorra.py punhado` ({_lances(K.CUSTO['pegar'])}: um teste de andar escondido contra a vigília dele) pega um punhado do tesouro; falhou, ele acorda.")
     aqui = '; aqui é corredor de um' if _sala(E, enc.get('onde', enc['sala'])).get('largura') == 1 else ''      # (a conferência da sombra) a luta na escada é um a um, e a tela não dizia
@@ -1145,7 +1145,7 @@ def atacar(E, pid, inicio=None, passagem=False, quebra=False):
     onde = enc.get('onde', enc['sala'])
     if passagem:
         ant = d.get('anterior')
-        if not (ant in E['lugares'] and E['lugares'][ant].get('largura')): sys.exit('não há passagem estreita atrás do grupo onde esperar por eles')
+        if not __import__('sombra').boca(E, d): sys.exit(_txt(f"atrás do grupo, {_em(E, ant)}, também há gente: não há boca livre onde esperar por eles") if ant in E['lugares'] and ocupada(E, ant) else 'não há passagem estreita atrás do grupo onde esperar por eles')
         onde = ant; ini = 'perto'
         jura_ef, quebraram = _jura_recua(E, pid, d, enc, quebra, 'masmorra.py atacar passagem quebra')      # (a conferência do Dia 59) recuar à boca é recuar
         if jura_ef: _marca(E, pid, d, f"o grupo recua à boca {_de(E, ant)}", mais=jura_ef)      # a jura quebra no recuo, antes de a luta montar quem luta (o ganho já não vale nela)
