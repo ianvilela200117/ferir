@@ -493,7 +493,7 @@ def _muitos(h): return h['alvo'] in ('colados', 'volta', 'linha', 'casa') or boo
 
 def _papeis(k1, k2):
     """(a que dá o golpe, a que vai dentro dela): manda a que paga Mana; depois, a que pega vários; a que só endurece quem a faz (a Pele de Ferro) vai dentro da outra"""
-    peso = lambda k: ((h := _pai(k))['porte'] == 'grande', _muitos(h), h['alvo'] != 'si', h['g'].get('dano', (0,) * 6)[H.GM])
+    peso = lambda k: ((h := _pai(k))['porte'] == 'grande', _muitos(h), h['alvo'] != 'si', h['g'].get('dano', (0,) * 6)[H.GM]); k1, k2 = sorted((k1, k2))      # (no empate, a ordem das chaves: a trança é a mesma dos dois lados)
     return (k1, k2) if peso(k1) >= peso(k2) else (k2, k1)
 
 
@@ -509,12 +509,12 @@ def _alcance(a, b, armas):
     """o alcance mais longo dos dois (None: o da arma; '+1': uma casa além do dela; o número: em casas)"""
     import tabelas as T
     base = min((T.FAMILIAS[x]['alcance'] for x in armas or () if x in T.FAMILIAS), default=1); v = lambda x: base if x is None else base + int(x) if isinstance(x, str) else x
-    return a if v(a) >= v(b) else b
+    return None if v(a) == v(b) and None in (a, b) else a if v(a) >= v(b) else b      # (no empate vale o da arma: com a lança ele é mais longo)
 
 
 def _junta(k1, k2):
     """A LINHA DA TRANÇA: o melhor acerto das duas; o melhor dano (até ×1,40); o que cada uma deixa no outro, inteiro; o fôlego de uma só. Com uma que paga Mana, sai o lance dela, pelo preço dela, com o que a
-    outra deixa. A que pega vários, ou bate mais de uma vez, dá os alvos, os golpes e o dano dela. O que a forma não cumpre fica fora da linha (e do texto)"""
+    outra deixa. A que pega vários, ou bate mais de uma vez, dá os alvos, os golpes e o dano dela; na pequena que pega vários, o que a outra põe se reparte. O que a forma não cumpre fica fora da linha (e do texto)"""
     b, l = _papeis(k1, k2); hb, hl = _pai(b), _pai(l); gb, gl = hb['g'], hl['g']; grande = hb['porte'] == 'grande'; armas = _armas(b, l); z = (0,) * 6
     nao = (('quebra',) if grande else ()) + (V.COM_DANO if grande and 'dado' not in gb else ()) + (('recua', 'anda', 'defesa', 'planta') if hb['alvo'] == 'si' else ())
     g = {c: tuple(v) for c, v in gb.items() if c not in nao}
@@ -522,6 +522,9 @@ def _junta(k1, k2):
         if c in gl and c not in nao: g[c] = tuple(_forte(c, x, y) for x, y in zip(gb[c], gl[c])) if c in gb else tuple(gl[c])
     g['acerto'] = tuple(max(x, y) for x, y in zip(gb.get('acerto', z), gl.get('acerto', z)))
     if not grande: um = (1.0,) * 6; g['dano'] = tuple(gb.get('dano', um)) if _muitos(hb) else tuple(min(V.TRANCA_DANO, max(x, y)) for x, y in zip(gb.get('dano', um), gl.get('dano', um)))
+    if not grande and hb['alvo'] in V.AREA:                 # a pequena que pega vários: o que a outra põe se reparte (V.AREA_*)
+        meio = lambda x: -(-x // 2); g['acerto'] = tuple(x + meio(y - x) for x, y in zip(gb.get('acerto', z), g['acerto'])); g.update({c: tuple(meio(x) for x in g[c]) for c in V.AREA_MEIO if c in g and c not in gb})
+        if any(c in g and c not in gb for c in V.AREA_PESA): g['dano'] = tuple(round(x * V.AREA_DANO, 2) for x in g['dano'])
     h = dict(arvore='tranca', ramo=0, porte=hb['porte'], alvo=hb['alvo'], alc=hb['alc'] if grande or hb['alvo'] != 'um' else _alcance(hb['alc'], hl['alc'], armas), g=g, tranca=True, de=tuple(sorted((k1, k2))),
              acoes=hb['acoes'] if grande or hb['acoes'] == 'resto' else max(x for x in (hb['acoes'], hl['acoes']) if x != 'resto'), cena=hb.get('cena') or hl.get('cena') or 'o duelo')
     if grande: h.update({c: hb[c] for c in ('mana', 'contra', 'voa') if c in hb})
@@ -546,12 +549,14 @@ def recusa_par(k1, k2):
     if k1 == k2: return 'são a mesma técnica'
     for k in (k1, k2):
         h = _pai(k)
-        if not h or H.apelao(k) or any(h.get(c) for c in V.UMA_VEZ): return f'{N(k)} não se trança com nada'
+        if not h or H.apelao(k) or any(h.get(c) for c in V.UMA_VEZ) or any(c not in V.CONHECE for c in h['g']): return f'{N(k)} não se trança com nada'
     b, l = _papeis(k1, k2); hb, hl = _pai(b), _pai(l)
     if hl['porte'] == 'grande': return 'duas que pagam Mana não se trançam'
     if _armas(k1, k2) == (): return 'não há arma que sirva às duas'
+    if (hb.get('escudo') or hl.get('escudo')) and _armas(k1, k2) and not any(__import__('tabelas').FAMILIAS[x]['maos'] == 1 for x in _armas(k1, k2) if x in __import__('tabelas').FAMILIAS): return 'uma pede o escudo e a outra, as duas mãos na arma'
     if _muitos(hl): return f'{N(b)} e {HB.nome(l)} não cabem no mesmo gesto'
     if hb.get('so_em') and hl.get('so_em'): return 'cada uma pede o inimigo de um jeito'
+    if hl.get('so_em') and hb['alvo'] != 'um': return 'uma só pega quem está de um jeito, e a outra não escolhe um inimigo'
     h = _junta(k1, k2); g = h['g']
     if h['alvo'] not in ('um', 'si') and any(any(g.get(c) or ()) for c in V.CONTROLE): return 'derrubar, prender ou tirar o turno de muitos de uma vez não se trança'
     if 'puxa' in g and 'afasta' in g: return 'uma puxa e a outra empurra'
@@ -571,7 +576,13 @@ def _pct(x): return f'{round(100 * x)}%'
 def _casas(n): return f"{n} casa{'s' if n > 1 else ''}"
 
 
-def preco_diz(h): return f"{h['mana']} de Mana" if h['porte'] == 'grande' else f"{h['folego']} de fôlego além do da arma"
+def preco_diz(h): return (f"{h['mana']} de Mana" if h['porte'] == 'grande' else f"{h['folego']} de fôlego além do da arma") + (f" e {_pct(h['pv'])} da sua vida cheia" if h.get('pv') else '')
+
+
+def _em_quem(so):
+    """em quem a trança de `so_em` pega, em palavras: "só em quem está no chão, preso ou tonto", "só em quem o acertou por último" """
+    q = [V.ESTADOS.get(x, x) for x in so]; que = [x[4:] for x in q if x.startswith('que ')]; esta = [y for x in q if not x.startswith('que ') for y in x.split(' ou ')]; ou = lambda xs: ', '.join(xs[:-1]) + ' ou ' + xs[-1] if len(xs) > 1 else xs[0]
+    return 'só em quem ' + ou((['está ' + ou(esta)] if esta else []) + que)
 
 
 def _e(xs): return xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' e ' + xs[-1] if xs else ''
@@ -581,27 +592,28 @@ def faz_diz(k, gr):
     """o que a trança faz no grau de quem a tem, numa linha de leigo, lida da linha dela (k: a chave, ou a linha). Só diz o que a luta cumpre (a prova EV8)"""
     import tabelas_build as TB, agora
     h = H.ARTES[k] if isinstance(k, str) else k; g = h['g']; gr = max(0, min(H.GM, gr)); v = lambda c, falta=0: g[c][gr] if c in g else falta; b, _ = _papeis(*h['de']); ar = _armas(*h['de'])
+    dela = _pai(b)['g'] if h['porte'] == 'grande' else {}; novo = lambda c: v(c) and not (c in dela and dela[c][gr] == g[c][gr] and c in V.JA_DIZ and re.search(V.JA_DIZ[c], o))      # (o que a frase da que paga Mana já conta não se diz duas vezes)
     seco = 'um tiro' if ar and all(x in H.TIRO for x in ar) else 'um golpe'; so = False
     if h['porte'] == 'grande': o = TB.faz(b, gr) or agora.ARTE_GRANDE_FAZ.get(b) or H.ARTES[b]['faz']
     elif g.get('ponta'): o = 'até o próximo turno, cada um que chegar leva o golpe'
     elif h['alvo'] != 'um': o = f"{seco} em até {v('alvos', 1)} {'colados' if h['alvo'] == 'colados' else 'inimigos'}"
     elif v('golpes', 1) > 1: o = f"{v('golpes')} {seco.split()[1]}s na mesma ação"
-    else: o = seco + ('' if h['alc'] is None else ' a uma casa além do alcance da arma,' if isinstance(h['alc'], str) else f" a até {_casas(h['alc'])},"); so = True
+    else: o = seco + ('' if h['alc'] is None else ' a uma casa além do alcance da arma,' if isinstance(h['alc'], str) else ' de perto,' if h['alc'] == 1 else f" a até {_casas(h['alc'])},"); so = True
     e = []
-    if v('anda'): e.append(f"antes recua até {_casas(v('anda'))}")
-    if v('queima'): e.append(f"queima {_pct(v('queima')[0])} do dano por {v('queima')[1]} rodadas")
-    if v('sangra'): e.append(f"sangra {_pct(v('sangra')[0])} do dano por {v('sangra')[1]} rodadas")
-    if v('pernas'): e.append('desequilibra até ele cair')
-    if v('cabeca'): e.append('vai deixando tonto até perder o turno')
-    if v('tranco'): e.append(f"tira o turno dele ({v('tranco')} vez{'es' if v('tranco') > 1 else ''} por luta)")
-    if v('puxa'): e.append(f"puxa {_casas(v('puxa'))}")
-    if v('afasta'): e.append(f"joga {_casas(v('afasta'))} para trás")
-    if v('prende') and h['porte'] == 'pequena': e.append(f"prende por {v('prende')} turno{'s' if v('prende') > 1 else ''}")
-    if v('cega'): e.append(f"tira {abs(v('cega')[0])} do acerto dele no turno seguinte")
-    if v('quebra'): e.append('faz a armadura melhor que a arma proteger menos')
-    if v('recua'): e.append(f"depois recua {_casas(v('recua'))} sem dar abertura")
-    if v('defesa'): e.append(f"deixa você com +{v('defesa')} na Defesa até o próximo turno")
-    n = (['só parado'] if v('planta') else []) + (['só com o escudo no braço'] if h.get('escudo') else []) + (['só em quem ' + _HB().nome(next(x for x in h['de'] if _pai(x).get('so_em'))) + ' pegaria'] if h.get('so_em') else [])
+    if novo('anda'): e.append(f"antes recua até {_casas(v('anda'))}")
+    if novo('queima'): e.append(f"queima {_pct(v('queima')[0])} do dano por {v('queima')[1]} rodadas")
+    if novo('sangra'): e.append(f"sangra {_pct(v('sangra')[0])} do dano por {v('sangra')[1]} rodadas")
+    if novo('pernas'): e.append('desequilibra até ele cair')
+    if novo('cabeca'): e.append('vai deixando tonto até perder o turno')
+    if novo('tranco'): e.append(f"tira o turno dele ({v('tranco')} vez{'es' if v('tranco') > 1 else ''} por luta)")
+    if novo('puxa'): e.append(f"puxa {_casas(v('puxa'))}")
+    if novo('afasta'): e.append(f"joga {_casas(v('afasta'))} para trás")
+    if novo('prende') and h['porte'] == 'pequena': e.append(f"prende por {v('prende')} turno{'s' if v('prende') > 1 else ''}")
+    if novo('cega'): e.append(f"tira {abs(v('cega')[0])} do acerto dele no turno seguinte")
+    if novo('quebra'): e.append('faz a armadura melhor que a arma proteger menos')
+    if novo('recua'): e.append(f"depois recua {_casas(v('recua'))} sem dar abertura")
+    if novo('defesa'): e.append(f"deixa você com +{v('defesa')} na Defesa até o próximo turno")
+    n = (['só parado'] if v('planta') else []) + (['só com o escudo no braço'] if h.get('escudo') else []) + ([_em_quem(h['so_em'])] if h.get('so_em') else [])
     n += [f"+{v('acerto')} no acerto"] if v('acerto') > 0 else [f"−{-v('acerto')} no acerto"] if v('acerto') < 0 else []
     d = round(100 * (v('dano', 1.0) - 1)); n += [f"{abs(d)}% a {'mais' if d > 0 else 'menos'} de dano"] if h['porte'] == 'pequena' and d else []
     return (o + (' que ' if so else '; ') + _e(e) if e else o.rstrip(',')) + (f" ({', '.join(n)})" if n else '')

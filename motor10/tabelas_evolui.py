@@ -64,6 +64,14 @@ TRADUZ = dict(corte_fundo=dict(acerto='acerto', sangra='filete'), rasteira=dict(
 CONTROLE = ('pernas', 'cabeca', 'derruba', 'tonteia', 'turno', 'prende', 'tranco')      # derrubar, prender, tirar o turno: em muitos de uma vez, não se trança (medido: 16,7 pontos já no Iniciante)
 COM_DANO = ('queima', 'sangra', 'pernas', 'cabeca', 'puxa', 'afasta')      # o que só entra em quem perdeu PV (a grande sem dado não o leva)
 CARREGA = COM_DANO + ('cega', 'quebra', 'prende', 'tranco', 'recua', 'anda', 'defesa', 'planta')      # o que uma técnica leva à outra
+CONHECE = CARREGA + ('acerto', 'dano', 'dado', 'alvos', 'golpes', 'ponta', 'segura', 'turno', 'derruba', 'tonteia')      # os campos que a trança sabe cumprir e dizer: a linha que traz outro (um gesto que só a técnica dela sabe fazer) não se trança
+ESTADOS = dict(chao='no chão', preso='preso', sangra='sangrando ou ardendo', tonto='tonto', folego='sem fôlego', errou='que errou na sua guarda', agressor='que o acertou por último')      # em quem a técnica com `so_em` pega (as palavras do tabelas_novas.ESTADOS)
+# A PEQUENA QUE PEGA VÁRIOS (o Arco de Aço, o Giro do Malho): o que a outra põe nela se multiplica pelos alvos, e sem isto passava da faixa (medido, um contra quatro, no Perito: de 19 a 24 pontos; a Arte sozinha, 12 a 15)
+AREA = ('colados', 'volta', 'linha', 'casa')
+AREA_MEIO = ('recua', 'anda', 'defesa')      # o acerto, a corrida e a Defesa que a outra traz valem a metade (para cima)
+AREA_PESA = ('queima', 'sangra', 'defesa', 'cega', 'quebra')      # se a outra deixa um destes em cada um, o golpe bate mais leve em todos:
+AREA_DANO = .8
+JA_DIZ = dict(queima='queima', sangra='sangra', pernas='desequilibra', cabeca='tonto', puxa='puxa', afasta='joga', cega='golpeiam? pior', quebra='armadura', recua='recua', anda='recua', defesa='Defesa')      # a palavra com que a frase da técnica que paga Mana já conta o efeito dela (a trança não o diz duas vezes)
 MENOR_E_MAIS = ('quebra',)  # neste campo o número menor é o mais forte
 UMA_VEZ = ('uma_vez', 'recarga', 'gesto', 'tranca')      # a linha que traz um destes não se trança (a de uma vez por inimigo, o gesto, a que já é trança)
 TRAZ = (2, .10)             # a técnica seca (sem efeito nem alcance a mais) só entra na trança se dá ao menos isto de acerto, ou de dano, a mais do que a outra

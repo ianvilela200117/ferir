@@ -17,7 +17,7 @@ EV13 A TRANÇA NO CATÁLOGO: quem a leva é o mundo dela; noutro mundo não exis
 EV14 A FAIXA DO JEITO (N duelos cada, no Perito): nenhum jeito dá mais de 15 pontos sobre a técnica sem jeito, nem tira.
 EV15 A FAIXA DA TRANÇA (HB21; N lutas cada, no Perito): a pequena até +14, a que paga Mana até +25, na cena dela; em média, melhor que a melhor das duas.
 EV16 OS TEXTOS: sem travessão, sem buraco, uma linha de mesa no máximo, e só quando há o que fazer.
-Uso: python3 provas_evolui.py [N] [so=EV15]      (N: as lutas de cada linha das EV14 e EV15; sem ele, 200)
+Uso: python3 provas_evolui.py [N] [so=EV15] [todos]      (N: as lutas de cada linha das EV14 e EV15; sem ele, 200 · todos: a EV15 mede todos os pares, e não a amostra)
 """
 import contextlib, copy, io, json, math, re, sys
 import tabelas as T, tabelas_mundo as M, tabelas_habilidades as H, tabelas_evolui as V
@@ -56,10 +56,15 @@ def familia(k):
     ar = H.HABILIDADES[k]['armas']; return next((x for x in ('espada', 'lança', 'martelo', 'arco', 'besta', 'punho') if ar is None or x in ar), ar[0] if ar else 'espada')
 
 
+def atira(nm, hb=None, fam='arco'):
+    """o arqueiro do banco das habilidades; o mesmo, de besta, para a técnica que só ela serve"""
+    return PH.arqueiro(nm, hb) if fam != 'besta' else PH.veste(PH.padrao(nm, 50, molde='arqueiro', **({'habilidades': dict(hb)} if hb else {})), arma=('besta', PH.R), arma2=('adaga', PH.R), armadura=('couro', PH.R))
+
+
 def cena(k, jt=None, gr=3, longe=None, outros=1, nomes=()):
     """(S, a, b): a tem k no grau gr (e o jeito jt); os dois param onde a prova os põe; ninguém age sozinho"""
     fam = familia(k); h = H.ARTES.get(k) or {}; hb = {k: gr}
-    a = PH.arqueiro('a', hb) if fam in ('arco', 'besta') else PH.lado('a', hb, 'espada' if fam == 'punho' else fam); b = [PH.lado(f'b{i or ""}', None, 'espada') for i in range(outros)]
+    a = atira('a', hb, fam) if fam in ('arco', 'besta') else PH.lado('a', hb, 'espada' if fam == 'punho' else fam); b = [PH.lado(f'b{i or ""}', None, 'espada') for i in range(outros)]
     S = luta.nova([a] + [PH.lado(n, None, 'espada') for n in nomes], b, quieto=False, inicio='perto'); f = S['L'][0]; e = next(x for x in S['L'] if x['nome'] == 'b'); S['comecou'] = True; S['r'] = 1
     if jt: f['pendor'] = {k: jt}; f['evolui'] = True
     for x in S['L']: x.update(controla=True, turnos_n=1, _ra=2)
@@ -77,7 +82,8 @@ def cena(k, jt=None, gr=3, longe=None, outros=1, nomes=()):
 
 def _poe_estado(S, f, e, h):
     """a técnica que só vai em quem está de um jeito (as da leva nova): põe o alvo de todos os jeitos que a luta conhece"""
-    e['chao'] = True; e['aberto'] = S['r'] + 9; e['atordoado'] = max(e['atordoado'], 1); e['abalado'] = True; e.setdefault('est', {})['preso'] = 2; luta._filete(S, e, 5, 3, 'prova')
+    e['chao'] = True; e['aberto'] = S['r'] + 9; e['atordoado'] = max(e['atordoado'], 1); e['abalado'] = True; e.setdefault('est', {})['preso'] = 2; luta._filete(S, e, 5, 3, 'prova'); f['agressor'] = e['nome']
+    if 'folego' in h['so_em']: e['fol'] = 0
 
 
 @contextlib.contextmanager
@@ -301,11 +307,12 @@ def ev8():
         with tranca(a, b) as (k, h):
             g = h['g']; t = EV.faz_diz(k, 3); mal = [c for c in g if any(g[c]) and not _acontece(k, h, c)]
             if h['porte'] == 'grande' and set(('queima', 'sangra', 'pernas', 'cabeca', 'puxa', 'afasta')) & set(g) and 'dado' not in g: mal.append('efeito sem dano')
-            cala = [c for c in g if DIZ.get(c, '?') and not (c == 'prende' and h['porte'] == 'grande') and g[c][3] not in (0, 1.0) and not re.search(DIZ.get(c, '?') if c != 'dano' or h['porte'] == 'pequena' else '', t)]
-            sobra = [c for c, d in DIZ.items() if d and c not in g and c not in ('ponta', 'prende') and re.search(d, t.split(';', 1)[-1] if h['porte'] == 'grande' else t)]
+            dela = EV._pai(EV._papeis(a, b)[0])['g'] if h['porte'] == 'grande' else {}
+            cala = [c for c in g if DIZ.get(c, 'x') and not (c == 'prende' and h['porte'] == 'grande') and not (c in dela and dela[c][3] == g[c][3] and c in V.JA_DIZ and re.search(V.JA_DIZ[c], t.split(';')[0])) and g[c][3] not in (0, 1.0) and not re.search(DIZ.get(c, 'um campo que a frase não conhece') if c != 'dano' or h['porte'] == 'pequena' else '', t)]
+            sobra = [c for c, d in DIZ.items() if d and c not in g and c not in ('ponta', 'prende') and re.search(d, re.sub(r'só em quem [^,)]*(, [^,)+]*)* ou [^,)]*', '', t.split(';', 1)[-1] if h['porte'] == 'grande' else t))]
             S, f, e = cena(k); w = luta.arma_de(S, f); fo, mn = HB._arte_custo(S, f, k, w); pg = (mn == h['mana'] and not fo) if h['porte'] == 'grande' else fo == h['folego'] + (w['folego'] if h['alvo'] != 'si' else 0)
             R[f'{a}+{b}' + (f': não acontece {mal}' if mal else '') + (f': a frase cala {cala}' if cala else '') + (f': a frase promete {sobra}' if sobra else '') + ('' if pg else ': o preço')] = not mal and not cala and not sobra and pg
-            base = [EV._pai(x)['g'].get('acerto', (0,) * 6) for x in (a, b)]; R[f'{a}+{b}: o melhor acerto das duas'] = g['acerto'] == tuple(max(x) for x in zip(*base)); R[f'{a}+{b}: o dano no teto'] = max(g.get('dano', (1,))) <= max(V.TRANCA_DANO, *(max(EV._pai(x)['g'].get('dano', (1,))) for x in (a, b) if EV._muitos(EV._pai(x))), 0)
+            base = [EV._pai(x)['g'].get('acerto', (0,) * 6) for x in (a, b)]; forma = EV._pai(EV._papeis(a, b)[0])['g'].get('acerto', (0,) * 6); repara = h['porte'] == 'pequena' and h['alvo'] in V.AREA; R[f'{a}+{b}: o melhor acerto das duas'] = g['acerto'] == tuple(q + math.ceil((max(x) - q) / 2) if repara else max(x) for q, x in zip(forma, zip(*base))); R[f'{a}+{b}: o dano no teto'] = max(g.get('dano', (1,))) <= max(V.TRANCA_DANO, *(max(EV._pai(x)['g'].get('dano', (1,))) for x in (a, b) if EV._muitos(EV._pai(x))), 0)
     R[f'são {len(ps)} pares'] = len(ps) >= 30; return _fim('EV8 A TRANÇA FAZ O QUE DIZ', R)
 
 
@@ -437,7 +444,7 @@ def vence(faz_a, faz_b, n, seed, pend=None, **kw):
 def duelo(hb, armas, n, seed, pend=None):
     """os pontos de vitória no duelo de iguais, espelhado (o do arco, de longe)"""
     fam = next((x for x in ('espada', 'lança', 'martelo', 'arco', 'besta') if armas is None or x in armas), 'espada'); ini = 'longe' if fam in H.TIRO else 'perto'
-    com = lambda: [PH.arqueiro('com', hb) if fam in H.TIRO else PH.lado('com', hb, fam)]; sem = lambda: [PH.arqueiro('sem') if fam in H.TIRO else PH.lado('sem', None, fam)]
+    com = lambda: [atira('com', hb, fam) if fam in H.TIRO else PH.lado('com', hb, fam)]; sem = lambda: [atira('sem', None, fam) if fam in H.TIRO else PH.lado('sem', None, fam)]
     return 100 * (vence(com, sem, n // 2, seed, pend, inicio=ini) + 1 - vence(sem, com, n - n // 2, seed + 7919, pend, inicio=ini)) / 2 - 50
 
 
@@ -477,12 +484,21 @@ def ev14(n):
     nm, deu, ok = _fim('EV14 A FAIXA DO JEITO', R); return nm, deu + ' · ' + '; '.join(out), ok
 
 
-def ev15(n):
-    R = {}; out = []; f = 100 / n ** .5; ganho = []
-    for a, b in EV.pares():
+EV15_PARES = 48              # quantos pares a EV15 mede de cada vez (com as técnicas da leva nova, os pares passam de trezentos: a amostra é sempre a mesma; `todos` mede todos)
+
+
+def ev15(n, todos=False):
+    R = {}; out = []; f = 100 / n ** .5; ganho = []; ps = EV.pares(); quantos = len(ps); so = {}
+    if not todos and quantos > EV15_PARES: ps = sorted(__import__('random').Random(310).sample(ps, EV15_PARES))
+    for a, b in ps:
         with tranca(a, b) as (k, h):
-            ar = H.HABILIDADES[k]['armas']; mede, x = medida(h, ar); sa, sb, v = (mede({y: 3}, ar, n, 5000) for y in (a, b, k)); teto = PH.ARTE_META[h['porte']][1]; ganho.append(v - max(sa, sb)); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}'); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
-    m = sum(ganho) / len(ganho); R[f'em média, {m:+.1f} sobre a melhor das duas'] = m > -f / len(ganho) ** .5; nm, deu, ok = _fim('EV15 A FAIXA DA TRANÇA (HB21)', R); return nm, deu + f' · em média {m:+.1f} sobre a melhor das duas · ' + '; '.join(out), ok
+            ar = H.HABILIDADES[k]['armas']; mede, x = medida(h, ar)
+            for y in (a, b): so.setdefault((y, h.get('cena'), ar), None)
+            for y in (a, b):                                # (a de cada uma sozinha se mede uma vez por cena)
+                if so[(y, h.get('cena'), ar)] is None: so[(y, h.get('cena'), ar)] = mede({y: 3}, ar, n, 5000)
+            sa, sb = (so[(y, h.get('cena'), ar)] for y in (a, b)); v = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
+            ganho.append(v - max(sa, sb)); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}'); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
+    m = sum(ganho) / len(ganho); R[f'em média, {m:+.1f} sobre a melhor das duas'] = m > -f / len(ganho) ** .5; nm, deu, ok = _fim('EV15 A FAIXA DA TRANÇA (HB21)', R); return nm, deu + f' · {len(ps)} de {quantos} pares, em média {m:+.1f} sobre a melhor das duas · ' + '; '.join(out), ok
 
 
 def ev16():
@@ -498,9 +514,9 @@ def ev16():
     R['nenhum id à mostra'] = not [x for x in txt if 'tr_' in x]; return _fim('EV16 OS TEXTOS', R)
 
 
-def provas(n=200, so=None):
+def provas(n=200, so=None, todos=False):
     out = []
-    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n)), ('EV16', ev16)):
+    for nome, f in (('EV1', ev1), ('EV2', ev2), ('EV3', ev3), ('EV4', ev4), ('EV5', ev5), ('EV6', ev6), ('EV7', ev7), ('EV8', ev8), ('EV9', ev9), ('EV10', ev10), ('EV11', ev11), ('EV12', ev12), ('EV13', ev13), ('EV14', lambda: ev14(n)), ('EV15', lambda: ev15(n, todos)), ('EV16', ev16)):
         if so and nome not in so: continue
         try: out.append(f())
         except SystemExit as e: out.append((nome, f'QUEBROU: {e}', False))
@@ -510,6 +526,6 @@ def provas(n=200, so=None):
 
 if __name__ == '__main__':
     a = sys.argv[1:]; so = next((x[3:].upper().split(',') for x in a if x.startswith('so=')), None)
-    res = provas(next((int(x) for x in a if x.isdigit()), 200), so)
+    res = provas(next((int(x) for x in a if x.isdigit()), 200), so, 'todos' in a)
     for nm, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nm}: {deu}")
     print(f"\n{sum(p for _, _, p in res)} de {len(res)} provas passam."); sys.exit(0 if all(p for _, _, p in res) else 1)
