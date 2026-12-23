@@ -228,7 +228,7 @@ def _homem(i, nivel, r):
     return b
 
 
-def _lado_dele(E, d, n, nivel, r, veste=None):
+def _lado_dele(E, d, n, nivel, r, veste=None, sara=1):
     """o lado B da volta, como o cenário o pede: ele, com o que veste (`veste`: as categorias da arma e da armadura com que voltou), e n homens (os do bando, ou goblins)"""
     import itens, criaturas
     p = E['gente'][d]; m = _vestido(_m(p), veste); nm = p['nome']; faz = lambda t, x, **k: itens.item(t, x[1], f'{x[0]} de {nm}', **k)
@@ -243,6 +243,7 @@ def _lado_dele(E, d, n, nivel, r, veste=None):
         arm = [faz('armadura', m['armadura'], material=m['armadura'][0])] if m.get('armadura') else []
         ele = dict(id=d, equip=dict(arma=faz('arma', m['arma'], familia=m['arma'][0]), arma2=None, escudo=None, armaduras=arm)); homens = [_homem(i, nivel, r) for i in range(n)]
     ele['lider'] = True
+    if sara < 1: ele['pv'] = max(1, round(p['pv'] * sara))      # (quem sozinho já seria demais para o personagem veio antes de sarar de todo)
     if m.get('linha'): ele['linha'] = m['linha']
     return [ele] + homens
 
@@ -301,10 +302,10 @@ def _encontro(E, pid, v, d):
     piso = X.ALVO - X.ALVO_FOLGA; W = E; w = duelo._com_o_melhor(E, pid)
     if w:                                                   # (quem guarda na bolsa coisa melhor do que veste: ele junta gente contra o que o personagem TEM; se veste menos, a chance que se diz, no fim, é a do que está vestido)
         B = _lado_dele(E, d, 0, 0, estado.sorte(E, f'desafeto|homens|{d}')); W = max((E, w), key=lambda x: _ensaia(x, ids, B, m, escuro, s + 50))
-    def mede(n, nivel, veste=None):                         # a chance DELE; a melhor das tentadas é a mais perto do alvo. O ensaio curto aponta; perto do alvo, o comprido, com outro dado, é que vale
-        B = _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste); i = 2 * len(tentou); c = 1 - _ensaia(W, ids, B, m, escuro, s + i)
-        if c >= piso - X.ALVO_FOLGA or not tentou: c = 1 - _ensaia(W, ids, B, m, escuro, s + i + 1, X.ENSAIOS_CERTOS)
-        tentou.append((abs(c - X.ALVO), len(tentou), n, nivel, veste, c)); return c
+    def mede(n, nivel, veste=None, sara=1):                         # a chance DELE; a melhor das tentadas é a mais perto do alvo. O ensaio curto aponta; perto do alvo, o comprido, com outro dado, é que vale
+        B = _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste, sara); i = 2 * len(tentou); c = 1 - _ensaia(W, ids, B, m, escuro, s + i)
+        if (c <= X.SOBRA + X.ALVO_FOLGA if sara < 1 else c >= piso - X.ALVO_FOLGA) or not tentou: c = 1 - _ensaia(W, ids, B, m, escuro, s + i + 1, X.ENSAIOS_CERTOS)
+        tentou.append((abs(c - X.ALVO), len(tentou), n, nivel, veste, sara, c)); return c
     c = mede(0, 0); com = [(n, nv) for n in range(1, min(X.HOMENS[1], tem) + 1) for nv in ((0,) if m.get('especie') else (min(X.NOVATO, lo), lo, hi))]
     if c < piso:
         for x in com:
@@ -314,9 +315,12 @@ def _encontro(E, pid, v, d):
             x = com[-1] if com and c < piso else (0, 0)
             for veste in _armas_da_volta(W, pid, m):
                 if mede(*x, veste) >= piso: break
-    _, _, n, nivel, veste, c = min(tentou)
-    if len(tentou) > 1 or W is not E: c = 1 - _ensaia(E, ids, _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste), m, escuro, s + 99, X.ENSAIOS_CERTOS)      # (escolhida entre várias, a sorte do ensaio a favoreceu: a que vai à mesa é medida outra vez, com outro dado)
-    return dict(tipo='bando', n=1 + n, nivel=nivel, taxa=0, viu='eles', escuro=escuro, desafeto=d, conta=list(conta) if conta and n else None, chance=round(1 - c, 3), **({'veste': list(veste)} if veste else {}))
+    elif c > X.SOBRA:                                       # sozinho já é demais (quem começou por baixo, ou vive de ofício): a pressa o traz antes de sarar
+        for x in X.MAL_SARADO:
+            if mede(0, 0, None, x) <= X.ALVO + X.ALVO_FOLGA: break
+    _, _, n, nivel, veste, sara, c = min(tentou)
+    if len(tentou) > 1 or W is not E: c = 1 - _ensaia(E, ids, _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste, sara), m, escuro, s + 99, X.ENSAIOS_CERTOS)      # (escolhida entre várias, a sorte do ensaio a favoreceu: a que vai à mesa é medida outra vez, com outro dado)
+    return dict(tipo='bando', n=1 + n, nivel=nivel, taxa=0, viu='eles', escuro=escuro, desafeto=d, conta=list(conta) if conta and n else None, chance=round(1 - c, 3), **({'veste': list(veste)} if veste else {}), **({'sara': sara} if sara < 1 else {}))
 
 
 def encontro_diz(E, enc):
@@ -328,14 +332,14 @@ def encontro_diz(E, enc):
 def le(E, enc, v, fuga):
     """(viagem.le) o que se vê, a chance medida e as ordens"""
     d = enc['desafeto']; m = _m(E['gente'][d]); q = enc['n'] - 1; w = _vestido(m, enc.get('veste')); arm = w.get('armadura')
-    traz = f" Traz {w['arma'][0]} ({T.CATS[w['arma'][1]]})" + (f" e {arm[0]} ({T.CATS[arm[1]]})" if arm else '') + (': veio mais bem armado' if enc.get('veste') else '') + '.'
+    traz = f" Traz {w['arma'][0]} ({T.CATS[w['arma'][1]]})" + (f" e {arm[0]} ({T.CATS[arm[1]]})" if arm else '') + (': veio mais bem armado' if enc.get('veste') else '') + '.' + (f" Veio antes de sarar: está com {round(100 * enc['sara'])}% do PV." if enc.get('sara') else '')
     return (f"NA ESTRADA ({v['feitos']} de {v['longe']} blocos): {encontro_diz(E, enc).upper()}. Nível {E['gente'][d]['nivel']}" + (f", {'os outros' if q > 1 else 'o outro'} no {enc['nivel']}" if q and enc['nivel'] else '') + f".{traz} Não quer prata: quer você. {diz(E, d)[:1].upper() + diz(E, d)[1:]}.\n"
             f"A sua chance, medida em {X.ENSAIOS_CERTOS} lutas de ensaio: {duelo.diz_chance(enc['chance'])}. `viagem.py atacar` · `viagem.py fugir` ({fuga}); fugir não {'a' if _dela(E['gente'][d]) else 'o'} tira da estrada.")
 
 
 def lado_b(E, enc):
     """(viagem._luta_abre) o lado B da luta, no lugar dos salteadores de sempre"""
-    return _lado_dele(E, enc['desafeto'], enc['n'] - 1, enc['nivel'], estado.sorte(E, f"desafeto|homens|{enc['desafeto']}"), enc.get('veste'))
+    return _lado_dele(E, enc['desafeto'], enc['n'] - 1, enc['nivel'], estado.sorte(E, f"desafeto|homens|{enc['desafeto']}"), enc.get('veste'), enc.get('sara', 1))
 
 
 def abre(E, enc, arq):

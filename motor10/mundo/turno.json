@@ -1,113 +1,56 @@
 {
- "n": 89,
+ "n": 1,
  "aberto": {
-  "dia": 310,
-  "bloco": 5
+  "dia": 1,
+  "bloco": 2
  },
- "evento0": 24574,
  "dados": [],
- "lutas": [],
+ "lutas": [
+  {
+   "arq": "lutas/cena.json",
+   "fim": null
+  }
+ ],
  "perguntas": [
   {
    "n": 1,
-   "texto": "Que povo? (cada um é o melhor numa coisa e o pior noutra: `cria.py ofertas` conta tudo)",
+   "texto": "A última lição de casa: que truque você aprendeu? (1 de Mana, todo dia, sem foco nem mão)",
    "opcoes": {
-    "a": "humano (+ a segunda inclinação e a pressa · − nenhum dom de sangue)",
-    "b": "anão (+ a forja e a mina · − lento)",
-    "c": "elfo (+ o tiro e o olho · − frágil)",
-    "d": "meio-orc (+ a força e a fúria · − a gente desconfia)",
-    "e": "pequenino (+ sem medo e sem ser visto · − miúdo)",
-    "f": "gnomo (+ o encanto e o mecanismo · − fraco de braço)"
+    "a": "acender: fogo na ponta do dedo: quem dorme no chão ao pé dele descansa como em cama (1 de Mana)",
+    "b": "benzedura: a ferida leve sara meio dia mais cedo (1 de Mana)",
+    "c": "conservar: a próxima refeição da carga não gasta comida (1 de Mana)",
+    "d": "remendar: a peça Comum gasta ganha 2 de durabilidade (1 de Mana)",
+    "e": "aquietar: o bicho de casa se amansa e dá o que tem: 1 de fome a menos (1 de Mana)",
+    "f": "limpar: a roupa e o corpo limpos: o que você pede hoje pega um pouco melhor (1 de Mana)",
+    "g": "achar: a mão puxa para o que está escondido: ajuda a procurar armadilha e passagem, hoje (1 de Mana)",
+    "h": "vigiar: um fio de luz em volta de onde se dorme: quem vier não pega ninguém dormindo (1 de Mana)"
    },
-   "cria": "povo"
+   "licao": "truque",
+   "chaves": {
+    "a": "acender",
+    "b": "benzedura",
+    "c": "conservar",
+    "d": "remendar",
+    "e": "aquietar",
+    "f": "limpar",
+    "g": "achar",
+    "h": "vigiar"
+   }
   },
   {
    "n": 2,
-   "texto": "Que berço? (a família onde você nasce, e a prata que ela lhe dá hoje: `cria.py ofertas` conta cada uma)",
+   "texto": "E que feitiço de grau 1 a sua tradição lhe ensinou por último?",
    "opcoes": {
-    "a": "da casa dos Matos, Eulália (ferreira) em Várzea Brava · leva 30 de prata",
-    "b": "da casa dos Valente, Oselino (caçador) em Ponte da Cruz; parentes vivos: Jordão · leva 20 de prata",
-    "c": "da casa dos Amado, Crispim (guarda) em Várzea da Névoa · leva 30 de prata",
-    "d": "da casa dos Pardo, Fausto (mercador) em Vale do Corvo · leva 120 de prata",
-    "e": "criado no santuário por Grurkok (sacerdote) em Vale do Corvo · leva 10 de prata",
-    "f": "da casa dos Astolan, Valada (senhora) em Pedra Verde · leva 80 de prata",
-    "g": "aprendiz na torre com Tomásia (maga) em Várzea da Névoa · leva 20 de prata",
-    "h": "criado por Olga (bruxa) em Ribeira da Névoa · leva 10 de prata",
-    "i": "criado por Aldo (druida) em Ermida Verde · leva 10 de prata",
-    "j": "aprendiz de botica com Lucinda (alquimista) em Várzea da Névoa · leva 20 de prata",
-    "k": "criado na rua, ao pé de Úrsula (ladina) em Vale do Corvo · leva 10 de prata"
+    "a": "cura: devolve vida, colado (3 de Mana)",
+    "b": "amparo: estanca o sangue, tira veneno e firma quem caiu (2 de Mana)",
+    "c": "casa benta: benze onde se dorme: a noite traz metade dos encontros, e morto não entra (2 de Mana)"
    },
-   "cria": "berco"
-  },
-  {
-   "n": 3,
-   "texto": "Que inclinação? (o caminho em que o dado do talento rola duas vezes)",
-   "opcoes": {
-    "a": "fio",
-    "b": "haste",
-    "c": "peso",
-    "d": "tiro",
-    "e": "forja",
-    "f": "couro",
-    "g": "caça",
-    "h": "coleta",
-    "i": "comércio",
-    "j": "cura",
-    "k": "alquimia",
-    "l": "encanto",
-    "m": "manha",
-    "n": "arcano",
-    "o": "fé",
-    "p": "verde",
-    "q": "pacto"
-   },
-   "cria": "inclinacao"
-  },
-  {
-   "n": 4,
-   "texto": "Que build? (a arma, as duas técnicas e a classe com que você nasce; as três do seu berço: berço a: a) Quebra-Escudo, b) Muralha, c) Ferreiro de Batalha · berço b: a) Tocaia, b) Seta Ligeira, c) Espera de Javali · berço c: a) Muro de Espada, b) Alabarda da Ronda, c) Maça da Ronda · berço d: a) Faca de Balcão, b) Espada de Escolta, c) Cobrador · berço e: a) Mão que Fecha, b) Martelo do Altar, c) Porta do Santuário · berço f: a) Duelista da Casa, b) Montante da Casa, c) Lança de Torneio · berço g: a) Voz da Torre, b) Riscador da Torre, c) Lâmina e Faísca · berço h: a) Sangue Pago, b) Erva Ruim, c) Faca da Encruzilhada · berço i: a) Casca e Espinho, b) Flecha do Ermo, c) Mão de Folha · berço j: a) Faca e Frasco, b) Flecha de Botica, c) Foice Curta · berço k: a) Faca de Beco, b) Flecha do Telhado, c) Duelista de Taverna)",
-   "opcoes": {
-    "a": "a primeira build do seu berço",
-    "b": "a segunda build do seu berço",
-    "c": "a terceira build do seu berço"
-   },
-   "cria": "build"
-  },
-  {
-   "n": 5,
-   "texto": "Só se é humano: a segunda inclinação? (outro caminho, e ele vale como caminho forte: o dado do talento rola três vezes; quem não é humano não responde)",
-   "opcoes": {
-    "a": "fio",
-    "b": "haste",
-    "c": "peso",
-    "d": "tiro",
-    "e": "forja",
-    "f": "couro",
-    "g": "caça",
-    "h": "coleta",
-    "i": "comércio",
-    "j": "cura",
-    "k": "alquimia",
-    "l": "encanto",
-    "m": "manha",
-    "n": "arcano",
-    "o": "fé",
-    "p": "verde",
-    "q": "pacto",
-    "r": "nenhuma"
-   },
-   "cria": "inclinacao2"
-  },
-  {
-   "n": 6,
-   "texto": "Em que veio nasce a sua única? (a habilidade que só a sua classe tem; à escolha: sem resposta, ela nasce como a de todo mundo)",
-   "opcoes": {
-    "a": "FUNDO: mais forte (já nasce com os números do degrau de cima), pelo dobro do preço; na luta, o deixa exposto até o fim da rodada; fora dela, 1 de cansaço",
-    "b": "LARGO: um uso a mais; a vez a mais custa o dobro e 1 de cansaço",
-    "c": "LEVE: metade do preço e sem gastar ação, com três quartos da força · não muda nada em: Tocaia, Martelo do Altar, Faca e Frasco",
-    "d": "COMO TODO MUNDO: a regra de sempre"
-   },
-   "cria": "veio"
+   "licao": "feitico",
+   "chaves": {
+    "a": "cura",
+    "b": "amparo",
+    "c": "casa-benta"
+   }
   }
  ],
  "respondidas": [],
