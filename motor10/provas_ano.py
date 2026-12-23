@@ -33,6 +33,13 @@ def retrato(E): return json.dumps({k: E[k] for k in estado.ARQS}, sort_keys=True
 def altas_vivas(E): return sum(1 for it in E['itens']['itens'].values() if it['cat'] >= 3 and it['tipo'] != 'nucleo' and it.get('dono') in E['gente'] and E['gente'][it['dono']]['estado'] == 'vivo')
 
 
+def fecha(E, texto):
+    """fecha o turno como o Mestre fecha: antes, põe à mesa, como pergunta, o pedido da caixa que vence hoje ou amanhã (sem isso o fecho o recusa, e está certo: com a batida na porta há sempre algum)"""
+    import caixa, re, turno
+    for x in caixa.recusa_fecha(E): quieto(caixa.pergunta, E, re.search(r'cx\d+', x)[0])
+    quieto(turno.fecha, E, texto)
+
+
 def um_ano(s, dias=364):
     """o ano de um mundo, sem personagem: as medidas de cada meta"""
     import gera, regiao, mercado, rivais
@@ -154,8 +161,8 @@ def _robos(n=5):
         import tempfile, shutil
         d = tempfile.mkdtemp(); os.environ['MOTOR10_MUNDO'] = d
         try:
-            quieto(ato.passa, E, 'eu', 1, 'esperar', para=False); quieto(turno.fecha, E, 'o robô mudo')       # o turno de 90 dias fecha (o jogo de verdade fecha todo dia)
-            quieto(turno.pergunta, E, 'a?', ['a=x', 'b=y']); quieto(turno.pergunta, E, 'b?', ['a=x', 'b=y']); quieto(ato.passa, E, 'eu', M.BLOCOS_DIA, 'esperar', para=False); quieto(turno.fecha, E, 'um dia do robô')
+            quieto(ato.passa, E, 'eu', 1, 'esperar', para=False); fecha(E, 'o robô mudo')       # o turno de 90 dias fecha (o jogo de verdade fecha todo dia)
+            quieto(turno.pergunta, E, 'a?', ['a=x', 'b=y']); quieto(turno.pergunta, E, 'b?', ['a=x', 'b=y']); quieto(ato.passa, E, 'eu', M.BLOCOS_DIA, 'esperar', para=False); fecha(E, 'um dia do robô')
             tam.append(len(open(os.path.join(d, 'MESA.md'), encoding='utf-8').read().encode('utf-8')) + len(open(os.path.join(d, 'RETOMAR.md'), encoding='utf-8').read().encode('utf-8')))
         finally: shutil.rmtree(d); os.environ.pop('MOTOR10_MUNDO', None)
     return dict(parado=parado, afoito=afoito, mudo=mudo, caixa_ok=caixa_ok, tam=tam)
