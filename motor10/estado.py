@@ -1393,8 +1393,9 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
             if kind == 'arvore':                            # (a build) o nó dá a que já existe: a origem passa à árvore, o grau sobe ao do degrau (as marcas, no mínimo as do grau)
-                r0 = hb[k]; r0['origem'] = org
+                r0 = hb[k]; r0['origem'] = org; tinha = r0.get('marcas', 0)
                 if _int(g) and g > r0.get('grau', 0): r0['grau'] = g; r0['marcas'] = max(r0.get('marcas', 0), H.MARCAS[g])
+                if _int(val.get('marcas')) and 0 < val['marcas'] <= H.MARCAS[4]: r0['marcas'] = max(r0['marcas'], tinha + val['marcas'])      # (a equipe, acertos) o ponto da build nunca se perde: as marcas do nó somam às que ela já tinha
                 return
             if kind in ('classe', 'legado') and (H.ORIGEM_TETO[kind] >= H.ORIGEM_TETO.get(velha, 0) or kind == 'classe'):      # (fase 4) a classe toma a habilidade que a pessoa já tem:
                 if H.apelao(k) and kind == 'classe' and not _classe_lendaria(org): return _erro(ef, 'o apelão de habilidade só nasce de legado ou de classe Lendária, sem exceção')
