@@ -205,6 +205,12 @@ def virada(E):
     for d in todos(E):
         m = _m(E['gente'][d])
         if not m.get('pronto') and _dia(E) >= m['volta']: _cresce(E, d)
+    for d, p in sorted(E['gente'].items()):                 # o que o mundo decidiu de quem você soltou ou entregou: a mesa fica sabendo no dia seguinte
+        m = _m(p); q = m.get('dizer') if m else None
+        if not q or (p['estado'] != 'vivo' and (p.get('morte') or {}).get('dia') != _dia(E) - 1): continue
+        if p['estado'] == 'vivo': estado.aplica(E, 'mestre', [_poe(d, {k: x for k, x in m.items() if k not in ('dizer', 'onde')})], quem=[d], texto=f"{p['nome']}: a notícia chegou")
+        E['turno']['notas'].append('(à mesa) ' + dict(jurou=f"{p['nome']} jurou a vida a você, e espera {estado.em(E, p['lugar'])}: anda com você quando você chamar.", fugiu=f"{p['nome']} fugiu da cadeia {estado.de(E, m['onde']) if m.get('onde') in E['lugares'] else ''} antes da forca.".replace('  ', ' '),
+                                                      forca=f"{p['nome']} foi para a forca {estado.em(E, p['lugar'])}.")[q])
 
 
 def _homem(i, nivel, r):
@@ -311,7 +317,7 @@ def contas(E, pid, v, enc, S, campo, ficaram, mortos):
         if tuple(conta) == (est, 'bando'): daqui = cairam
         else:
             l = E['lugares'][conta[0]]; n = min(cairam, l.get('bando', 0) if conta[1] == 'bando' else (l.get('bichos') or {}).get('goblin', 0))
-            if n: ef.append(['lugar', conta[0], conta[1], 'soma', -n]); L.append(f"{estado.tantos(n, 'dos homens dele', 'dos homens dele') if not m.get('especie') else estado.tantos(n, 'goblin')} a menos.")
+            if n: ef.append(['lugar', conta[0], conta[1], 'soma', -n]); L.append(f"{estado.tantos(n, 'dos homens dela' if _dela(p) else 'dos homens dele', 'dos homens dela' if _dela(p) else 'dos homens dele') if not m.get('especie') else estado.tantos(n, 'goblin')} a menos.")
     morto = p['estado'] != 'vivo'; na_mao = not morto and campo and f['estado'] in ('caido', 'rendido')
     if (morto or na_mao) and campo and ficaram:             # a bolsa dele é de quem ficou com o campo
         n = (p.get('morte') or {}).get('prata', 0) if morto else p.get('moedas', 0); lm = (p.get('morte') or {}).get('onde'); n = min(n, E['lugares'][lm]['estoque'].get('prata', 0)) if morto and lm in E['lugares'] else n if not morto else 0
@@ -320,7 +326,7 @@ def contas(E, pid, v, enc, S, campo, ficaram, mortos):
             ef += [['pessoa', q, 'moedas', 'soma', cada + (1 if i < resto else 0)] for i, q in enumerate(ficaram) if cada + (1 if i < resto else 0)]; L.append(f"A bolsa de {nm}: {n} de prata.")
     voltas = m['voltas'] + 1
     if morto: L.append(f"{nm} não volta mais."); ef += noticias.nova(E, est, f"{E['gente'][pid]['nome']} acabou com {nm}, que o caçava na estrada", 1, ('estrada',), ja=ef, quem=pid if E['gente'][pid]['estado'] == 'vivo' else None)
-    elif na_mao: ef.append(_poe(d, dict(m, voltas=voltas, pronto=False, fim=NA_MAO, ate=hoje + X.DECIDE + 1, para=v['para']))); L.append(f"{nm} está vivo, e na sua mão: a caixa pergunta o que fazer dele (`caixa.py ver`).")
+    elif na_mao: ef.append(_poe(d, dict(m, voltas=voltas, pronto=False, fim=NA_MAO, ate=hoje + X.DECIDE + 1, para=v['para']))); L.append(f"{nm} está {'viva' if _dela(p) else 'vivo'}, e na sua mão: a caixa pergunta o que fazer {'dela' if _dela(p) else 'dele'} (`caixa.py ver`).")
     elif not campo and (E['gente'][pid]['estado'] != 'vivo' or voltas >= X.VOLTAS): ef += [_poe(d, dict(m, voltas=voltas, pronto=False, fim=CANSOU))] + _esfria(E, d, pid); L.append(f"{nm} cobrou o que veio cobrar. Não volta mais.")
     elif voltas >= X.VOLTAS: ef += [_poe(d, dict(m, voltas=voltas, pronto=False, fim=CANSOU))] + _esfria(E, d, pid); L.append(f"{nm} escapou pela última vez: desistiu de você.")
     else:
@@ -342,14 +348,14 @@ def decide(E, pid, enc):
     hoje = _dia(E); r = estado.sorte(E, f'desafeto|solto|{d}'); solto = m.get('solto', 0) + 1; jura = solto >= 2 and r.random() < X.LADO; foge = r.random() < X.FOGE; base = {k: x for k, x in m.items() if k not in ('ate', 'para')}
     para = m.get('para') if (E['lugares'].get(m.get('para')) or {}).get('pop') else E['gente'][pid]['lugar']; mais = m['voltas'] < X.VOLTAS; fama = (E['gente'][pid].get('fama') or 0) >= 1
     volta_ = lambda **k: [_poe(d, dict(base, fim=None, volta=hoje + r.randint(*X.VOLTA), **k) if mais else dict(base, fim=CANSOU, **k))] + ([] if mais else _esfria(E, d, pid))
-    ef_s = [_poe(d, dict(base, solto=solto, fim=LADO)), ['pessoa', d, 'lugar', 'poe', para]] + _esfria(E, d, pid) + [['pessoa', d, f'afeto.{pid}', 'soma', dict(a=X.AFETO_DEVE, r=0)], ['pessoa', d, f'lacos.{pid}', 'poe', 'jurado'], ['pessoa', pid, f'lacos.{d}', 'poe', 'jurado']] if jura else volta_(solto=solto)
-    fim = 'e ele volta' if mais else 'e ele não volta mais'; morre = [['pessoa', d, 'estado', 'poe', 'morto']]; paga = [['pessoa', pid, 'fama', 'soma', X.FAMA_MATA]] if fama else []
-    solta = 'solto (' + (f'1 em 4 de jurar a vida a você, e vir junto; senão, {fim[2:]}' if solto >= 2 else fim) + ')'; mata = 'acabo com ele ali' + (f' (custa {-X.FAMA_MATA} de fama: matou quem já não lutava)' if fama else '')
-    if m.get('especie'): op = dict(a=solta, b='acabo com ele'); ef = dict(a=ef_s, b=morre)      # (a guarda não quer goblin, e ninguém chora por ele)
+    ef_s = [_poe(d, dict(base, solto=solto, fim=LADO, dizer='jurou')), ['pessoa', d, 'lugar', 'poe', para]] + _esfria(E, d, pid) + [['pessoa', d, f'afeto.{pid}', 'soma', dict(a=X.AFETO_DEVE, r=0)], ['pessoa', d, f'lacos.{pid}', 'poe', 'jurado'], ['pessoa', pid, f'lacos.{d}', 'poe', 'jurado']] if jura else volta_(solto=solto)
+    ela = _dela(p); El = 'ela' if ela else 'ele'; So = 'solta' if ela else 'solto'; fim = f'e {El} volta' if mais else f'e {El} não volta mais'; morre = [['pessoa', d, 'estado', 'poe', 'morto']]; forca = [['pessoa', d, 'lugar', 'poe', para]] + morre; paga = [['pessoa', pid, 'fama', 'soma', X.FAMA_MATA]] if fama else []
+    solta = f'{So} (' + (f'1 em 4 de jurar a vida a você, e vir junto; senão, {fim[2:]}' if solto >= 2 else fim) + ')'; mata = f'acabo com {El} ali' + (f' (custa {-X.FAMA_MATA} de fama: matou quem já não lutava)' if fama else '')
+    if m.get('especie'): op = dict(a=solta, b=f'acabo com {El}'); ef = dict(a=ef_s, b=morre)      # (a guarda não quer goblin, e ninguém chora por ele)
     else:
-        op = dict(a=solta, b=f"entrego à guarda {estado.de(E, para)}: a forca, e +{X.FAMA_PRESO} de fama (1 em 5 ele foge da cadeia antes" + (', e volta)' if mais else ')'), c=mata)
-        ef = dict(a=ef_s, b=(volta_(cadeia=True) if foge else morre) + [['pessoa', pid, 'fama', 'soma', X.FAMA_PRESO]], c=morre + paga)
-    x = caixa.nova(E, d, 'a vida: caiu na estrada, está desarmado e na sua mão', hoje + X.DECIDE, op, ef, 'b', motivo=diz(E, d))
+        op = dict(a=solta, b=f"entrego à guarda {estado.de(E, para)}: a forca, e +{X.FAMA_PRESO} de fama (1 em 5 {El} foge da cadeia antes" + (', e volta)' if mais else ')'), c=mata)
+        ef = dict(a=ef_s, b=(volta_(cadeia=True, dizer='fugiu', onde=para) if foge else [_poe(d, dict(base, dizer='forca'))] + forca) + [['pessoa', pid, 'fama', 'soma', X.FAMA_PRESO]], c=morre + paga)
+    x = caixa.nova(E, d, f"a vida: caiu na estrada, está {'desarmada' if ela else 'desarmado'} e na sua mão", hoje + X.DECIDE, op, ef, 'b', motivo=diz(E, d))
     return [f"{x}: " + ' · '.join(f'{k}) {t}' for k, t in op.items())] if x else []
 
 
