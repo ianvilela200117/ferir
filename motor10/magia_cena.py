@@ -37,9 +37,16 @@ def _custo(E, p, pid, f):
     return ef
 
 
+class SoConta(Exception): pass      # (a conferência) `conta` no fim do comando: a conta inteira do feitiço, com as recusas dele, até a beira do dado; quem a pediu lê a chance, e nada se grava
+_SO = []
+ROLA = {'destrancar': f"Falhar por {N['destrancar']['emperra']} ou mais emperra a porta.", 'palavra-verdadeira': f"Pegue ou não, a pessoa sabe o que lhe fizeram (opinião −{abs(N['palavra-verdadeira']['opiniao'])}).",
+        'sonho-emprestado': f"Se falhar, a pessoa sabe quem estava lá (opinião −{abs(N['sonho-emprestado']['falha'])})."}      # os de cena que rolam, e o que custa falhar
+
+
 def _rola(E, pid, f, o_que, contra):
     """o dado do feitiço fora da luta: 2d20 + metade dos dados do atributo + a Conjuração, como no rito e na praga"""
     p = E['gente'][pid]; t = MM.trad_de(p, f); at = T.TRADICOES[t]
+    if _SO: raise SoConta(MM.conta_diz(E, pid, t, contra, _cap(o_que), f"{__import__('unica_gente').mana(E, p, f, T.FEITICOS[f]['mana'])} de Mana", ROLA.get(f, '')))
     vis, real = int(MM.conjuracao(E, pid, t, visivel=True)), int(MM.conjuracao(E, pid, t))
     return teste.rola(E, o_que, at, contra, mais=vis - T.bonus(p['atributos'][at]), quem=pid, rotulo=f"Conjuração d{'a' if t == 'fé' else 'o'} {t}", n4=T.dados_meia(p['atributos'][at]), **({'dom': real - vis} if real > vis else {}))
 
@@ -57,7 +64,11 @@ def _semana(E, p, f, chave):
 def lanca(E, pid, f, alvo=None, paga_=None, op=None):
     if f in T.TRUQUES: return _truque(E, pid, f, alvo, paga_)
     op = op or {}; p = MM.lancador(E, pid, f, fora_ok=True)
-    return FAZ[f](E, pid, p, f, alvo, op)
+    if not op.get('conta'): return FAZ[f](E, pid, p, f, alvo, op)
+    _SO.append(1)
+    try: return _conta_porta(E, pid, p, alvo) if f == 'destrancar' else FAZ[f](E, pid, p, f, alvo, dict(op, pergunta=op.get('pergunta') or '?'))
+    except SoConta as x: return str(x)
+    finally: _SO.clear()
 
 
 # ---------- ARCANO ----------
@@ -67,6 +78,17 @@ def fechadura(E, pid, cat):
     c = MM.cat_foco(E, pid, 'arcano'); contra = manha._degrau(manha.TM.GAZUA_PESO, manha.TM.GAZUA, cat - c) + N['destrancar']['mais']
     r = _rola(E, pid, 'destrancar', f'destrancar uma fechadura {MM.FEM[cat] if cat < len(MM.FEM) else T.CATS[cat]}', contra)
     return r, _custo(E, E['gente'][pid], pid, 'destrancar') + (talento.mostra(E, pid) if talento.decidiu(r) else []), r['total'] - r['contra'] <= -N['destrancar']['emperra']
+
+
+def _conta_porta(E, pid, p, alvo):
+    """a chance do destrancar, sem tocar na porta (o abrir de verdade tem o gesto de quem está escondido, que rola antes)"""
+    import masmorra
+    d = pid if masmorra.descida(p) else masmorra.vai_com(p)
+    if not d: sys.exit('Destrancar é da porta da descida: `magia_mundo.py lancar destrancar alvo=SALA conta` (ou alvo=guardado)')
+    s = masmorra.descida(E['gente'][d])['sala']; gd = masmorra._sala(E, s).get('guardado') if alvo == 'guardado' else None; pt = masmorra.porta(E, s, alvo) if alvo in masmorra._viz(E, s) else None
+    cat = gd.get('fechadura') if isinstance(gd, dict) and not gd.get('aberto') else pt.get('cat', 0) if pt and pt.get('estado') == 'trancada' else None
+    if cat is None: sys.exit(f'"{alvo}" não tem fechadura trancada daqui' if alvo else 'diga a porta: alvo=SALA (a vizinha), ou alvo=guardado')
+    return fechadura(E, pid, cat)
 
 
 def _destrancar(E, pid, p, f, alvo, op):
@@ -186,7 +208,7 @@ def rastro(E, p):
 # ---------- PACTO ----------
 def _fio(E, pid, p, f, alvo, op):
     import gente
-    b = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"')
+    b = E['gente'].get(alvo) or sys.exit(f'não há a pessoa "{alvo}"' if alvo else 'diga quem procurar: alvo=QUEM coisa="o lenço dela"')
     if alvo == pid: sys.exit('o fio procura outra pessoa')
     if not op.get('coisa'): sys.exit('o fio pede uma coisa da pessoa na mão, que o Mestre tenha visto chegar a ele: coisa="o lenço dela"')
     cena = _semana(E, p, f, alvo); ef = _custo(E, p, pid, f) + [['pessoa', pid, 'marca.magia_semana', 'poe', cena]]; sente = b['estado'] == 'vivo' and any(MM.mao(b, t) >= 2 for t in T.TRADICOES)
@@ -271,5 +293,5 @@ def agora(E, pid):
     for f in p.get('feiticos') or []:
         if f not in N: continue
         s = _serve(E, pid, p, f)
-        if s: L.append(f"{_nf(f)} ({T.FEITICOS[f]['mana']} de Mana; {s}): {TF.FAZ_CENA[f]}")
+        if s: L.append(f"{_nf(f)} ({T.FEITICOS[f]['mana']} de Mana; {s}{'; `conta` no fim: só a chance' if f in ROLA else ''}): {TF.FAZ_CENA[f]}")
     return [f"A sua magia aqui (`magia_mundo.py lancar FEITIÇO`): " + ' · '.join(L)] if L else []

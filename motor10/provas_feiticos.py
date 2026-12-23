@@ -523,7 +523,7 @@ def fe3(n):
     todos = [k for k, s in TM.FEITICOS.items() if s.get('elem') and any(el == s['elem'] for _, el in TF.COMBINA)]; cego = []
     for k in todos:                                         # todo feitiço de elemento combina, o da chuva de brasa e o do grau 5 também
         for (e_, el), c in TF.COMBINA.items():
-            if el == TM.FEITICOS[k]['elem'] and not sai(k, f"lancar {k} {'casa 5' if TM.FEITICOS[k]['tipo'] in ('area', 'chuva') else 'em b1'}{' preco=anos' if T.FEITICOS[k]['grau'] == 5 else ''}", lambda S, f, t: 'b1 está ' + c['diz'] in t, turnos=2, antes=ARMA[e_], pos={EU: 0, 'o Aldo': 0, 'b1': 5, 'b2': 12}): cego.append(f'{k} ({e_})')
+            if el == TM.FEITICOS[k]['elem'] and 'RECUSA' in (sai(k, f"lancar {k} {'casa 5' if TM.FEITICOS[k]['tipo'] == 'area' else 'em b1'}{' preco=anos' if T.FEITICOS[k]['grau'] == 5 else ''}", lambda S, f, t: 'b1 está ' + c['diz'] in t, turnos=2, antes=ARMA[e_], pos={EU: 0, 'o Aldo': 0, 'b1': 5, 'b2': 12}) or ('', '', 'RECUSA'))[2]: cego.append(f'{k} ({e_})')
     Q[f'os {len(todos)} feitiços de elemento combinam todos' + (f' (não: {cego})' if cego else '')] = not cego
     def arde(antes, n=120):
         q_ = 0
@@ -599,6 +599,7 @@ def fe4(n):
         r, t, D = comando('tempero', 'faz', 'seta', 'raio', 'caro', NM); Q['começar outro não apaga calado o que está a meio: recusa, e diz como'] = 'está a meio (1 de' in (r or '') and '`larga=sim`' in r and mt(D).get('nome') == 'O Dente'
         r, t, D = comando('tempero', 'segue', 'blocos=1'); Q['`segue` continua o mesmo'] = not r and (mt(D).get('nome'), mt(D).get('feitos')) == ('O Dente', 2); r, t, D = comando('tempero', 'faz', 'seta', 'raio', 'caro', NM, 'blocos=1', 'larga=sim'); Q['e com `larga=sim` começa o outro do zero'] = not r and (mt(D).get('nome'), mt(D).get('feitos')) == (NM, 1)
         r, t, D = ate('seta', 'raio', 'caro', NM, face=ALTO); Q[f'nasce, com o nome que ele deu ({r or t.splitlines()[-2][:60]})'] = not r and ch in D['gente'][pid]['feiticos'] and 'NASCE AGULHA DA NÉVOA' in t and TF.GANHOS['raio']['diz'] in t and TF.PERDAS['caro']['diz'] in t
+        v_ = comando('tempero', 'ver')[1]; Q['a lista diz o que ele já fez, e o que faz'] = '1 feito,' in v_ and f'FEITO: {NM} (de seta)' in v_ and TF.GANHOS['raio']['diz'] in v_
         m_ = next(iter(D['gente'][pid]['lacos'])); a_, b_ = D['gente'][m_]['moedas'], D['gente'][pid]['moedas']; r2, t2, D2 = comando('magia_mundo', 'estudar', 'agulha', 'da', 'nevoa', f'com={pid}', f'quem={m_}', 'blocos=1'); g_ = D2['gente']
         Q['ele o ensina a outro, que paga por bloco (a prata só muda de mão)'] = f'estudar {ch} com={pid} quem=ID' in t and not r2 and (g_[m_].get('marca') or {}).get('estudo', {}).get(ch) == 1 and g_[m_]['moedas'] < a_ and a_ + b_ == g_[m_]['moedas'] + g_[pid]['moedas']
         Q['o nome que a ordem não leria é recusado'] = all('letras, números, espaço' in (comando('tempero', 'faz', 'seta', 'raio', 'caro', x)[0] or '') for x in ('Fim: tudo', 'ab', 'x' * 31, 'Lança; morte'))
@@ -653,7 +654,7 @@ def fe5(n):
         E, pid = nascido(m, 'b' if m == 'templo' else 'a'); A = _abertas(E); L = {k: list(q_['chaves'])[-1] for k, q_ in A.items()}; quero = [A[k]['chaves'][l] for k, l in L.items()]
         with pasta(E), sem_dado():
             r, t, D = comando('turno', 'responde', '.'.join(f"{A[k]['n']}{l}" for k, l in L.items())); p = D['gente'][pid]
-            Q[f"{m}: a letra já aplica ({', '.join(quero)}), a pergunta fecha, o relógio e a prata não andam"] = not r and all(f in p['feiticos'] for f in quero) and not _abertas(D) and not (p.get('marca') or {}).get('licao') and _parado(E, D) and all(f'sabe {T.nome_feitico(f)}' in t for f in quero) and sum('(feito: já sabe)' in x['opcao'] for x in D['turno']['respondidas']) == len(quero)
+            Q[f"{m}: a letra já aplica ({', '.join(quero)}), a pergunta fecha, o relógio e a prata não andam"] = not r and all(f in p['feiticos'] for f in quero) and not _abertas(D) and not (p.get('marca') or {}).get('licao') and _parado(E, D) and all(f'sabe {T.nome_feitico(f)}' in t for f in quero) and sum('(feito: aprendeu)' in x['opcao'] for x in D['turno']['respondidas']) == len(quero)
             r2, t2, D2 = comando('turno', 'responde', f"{A['truque']['n']}a"); Q[f'{m}: a segunda resposta não dá outra lição'] = D2['gente'][pid]['feiticos'] == p['feiticos']
             r3, t3, D3 = comando('magia_mundo', 'licao', 'vigiar'); Q[f'{m}: nem o comando'] = 'não tem lição a escolher' in (r3 or '') and D3['gente'][pid]['feiticos'] == p['feiticos']
     E, pid = nascido('torre', 'a'); A = _abertas(E); nt, nf_ = A['truque']['n'], A['feitico']['n']
@@ -664,7 +665,7 @@ def fe5(n):
         r, t, D = comando('turno', 'livre', nt, 'nenhum desses me serve'); Q['o que não nomeia feitiço nenhum não escolhe por ele'] = not r and not any(f in T.TRUQUES and f != 'acender' for f in D['gente'][pid]['feiticos']) and bool(LM.licao_falta(D, pid)); Q['e a mesa segue lembrando, com o comando'] = any('magia_mundo.py licao' in x for x in MM.voce(D))
         r, t, D = comando('magia_mundo', 'licao', 'Vigiar'); Q['o comando a aplica'] = not r and 'vigiar' in D['gente'][pid]['feiticos'] and not any('LIÇÃO' in x for x in MM.voce(D)) and not estado.valida(D)
     E, pid = nascido('torre', 'a'); A = _abertas(E); nt = A['truque']['n']
-    with pasta(E), sem_dado(): r, t, D = comando('magia_mundo', 'licao', 'vigiar'); Q['dito pelo comando com a pergunta aberta, a pergunta dele fecha, respondida'] = not r and set(_abertas(D)) == {'feitico'} and any(x['n'] == nt and '(feito: já sabe)' in x['opcao'] for x in D['turno']['respondidas'])
+    with pasta(E), sem_dado(): r, t, D = comando('magia_mundo', 'licao', 'vigiar'); Q['dito pelo comando com a pergunta aberta, a pergunta dele fecha, respondida'] = not r and set(_abertas(D)) == {'feitico'} and any(x['n'] == nt and '(feito: aprendeu)' in x['opcao'] for x in D['turno']['respondidas'])
     for t_ in T.TRADICOES:                                  # cada um dos de grau 1, e cada truque, pode ser a lição
         g = [f for f, d in T.FEITICOS.items() if d['de'] == t_ and d['grau'] == 1 and not d.get('base')]; E, pid = nascido({'arcano': 'torre', 'fé': 'templo', 'verde': 'druida', 'pacto': 'bruxa'}[t_], 'b' if t_ == 'fé' else 'a'); base = set(E['gente'][pid]['feiticos']); Q[f"{t_}: os {len(g)} de grau 1 ou ele já sabe, ou a lição oferece"] = set(g) <= base | set(LM.licao_falta(E, pid)['feitico'])
     return _fim('FE5 A ÚLTIMA LIÇÃO', Q)
@@ -1253,6 +1254,34 @@ def fe17(n):
         r, t, D = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', f'quem={a}', face=ALTO); r2 = comando('magia_mundo', 'lancar', 'palavra-verdadeira', f'alvo={b}', 'pergunta=foi você?', f'quem={a}', face=ALTO)[0]
         Q['o "uma vez por semana" vale também para o companheiro que lança (a marca dele se perdia no mesmo evento)'] = not r and 'uma vez por semana' in (r2 or '') or print(r, r2)
     quatro = [b for b, d in T.FEITICOS.items() if d['grau'] == 4 and not d.get('base') and TM.FEITICOS[b]['tipo'] != 'rito']; Q[f'o grau 4 não se faz barato: a 7 de Mana cabem dois na luta, e a queda de estrela passava do teto ({len(quatro)} feitiços)'] = len(quatro) >= 4 and not any(TF.GANHOS['barato']['cabe'](TM.FEITICOS[b], T.FEITICOS[b]['mana']) for b in quatro)
+    # (a terceira volta) o nome dito num feitiço que não se mira: quem lançava andava até ele, e nada saía
+    torto = []
+    for k in [k for k, x in TM.FEITICOS.items() if x['tipo'] in ('campo', 'chamar', 'ermo') and k in T.FEITICOS]:
+        S, f = cena([k], trad=None if T.FEITICOS[k]['de'] != 'todas' else 'arcano', pos=onde, tempo=['escuro'] if k == 'luz' else []); S['ermo'] = ['lobo', 'javali']; m = f['mana']; r = manda(S, f"lancar {k} em b1{' preco=mana' if T.FEITICOS[k]['grau'] == 5 else ''}"); turno(S, f)
+        if r or f['x'] or f['mana'] >= m: torto.append(k)
+    Q['a névoa, a luz, a chuva, a sombra e o bicho chamado, com `em NOME`, saem dali mesmo' + (f' (não: {torto})' if torto else '')] = not torto
+    S, f = cena(['guarda', 'passo-curto'], trad='fé', pos={EU: 0, 'o Aldo': 1, 'b1': 4}); r = [manda(S, f'lancar {x}') or '' for x in ('guarda em o Aldo', 'guarda em b1', 'passo curto em b1')]; Q['a guarda em quem está noutra casa, ou no inimigo, e o passo curto em alguém: a recusa diz por quê'] = 'só pega quem está na sua casa' in r[0] and 'do seu lado' in r[1] and 'casa N' in r[2]
+    r = {x: (lambda S, f: (manda(S, f'lancar {x}'), (S['ordens'].get(EU) or {}).get('feitico')))(*cena(['nó'], pos={EU: 0, 'b1': 3})) for x in ('nó em b1', 'nó no b1', 'no em b1', 'nó casa 3', 'nó')}; Q['o nó se escreve sozinho, e com o alvo de qualquer jeito'] = all(r[x] == (None, 'nó') for x in r if 'casa' not in x) and 'não vai numa casa' in (r['nó casa 3'][0] or '') or print(r)
+    S, f = cena(['bola-de-fogo'], pos=onde); r = manda(S, 'lancar bola de fogo casa 99') or ''; Q['a casa 99, longe de todos, é recusada; a do inimigo fora do alcance, não'] = 'não há inimigo perto da casa 99' in r and manda(S, 'lancar bola de fogo casa 9') is None
+    S, f = cena(['chamado-de-volta'], trad='fé', pos=onde); q(S, 'o Aldo').update(pv=0, estado='caido'); manda(S, 'lancar chamado de volta casa 5 preco=mana'); turno(S, f); Q['o Chamado de Volta com uma casa dita chama, e não anda'] = f['x'] == 0 and q(S, 'o Aldo')['estado'] == 'pe'
+    S, f = cena(['afugentar'], pos=onde); Q['o afugentar em gente é recusado antes da Mana'] = 'não é bicho' in (manda(S, 'lancar afugentar em b1') or '')
+    S = sai('estilhaço', 'lancar estilhaço em b1', lambda S, f, t: 'quase sem andar (3' in t and 'preso (1' in t, antes=ARMA['molhado'], pos=onde); Q['o gelo no molhado prende E deixa quase sem andar (tirava os 3 turnos do estilhaço e dava 1)'] = bool(S) and 'RECUSA' not in S[2]
+    S = sai('nó', 'lancar nó em b1', lambda S, f, t: 'PEGA' in t, pos=onde); Q['o nó em quem não lança diz que não mudou nada'] = bool(S) and 'não sabe feitiço nenhum' in '\n'.join(S[0]['log'])
+    S, f = cena(['chamar'], trad='verde', pos=onde); S['ermo'] = ['corça']; f['m_trad']['verde'] = 8; r = manda(S, 'lancar chamar'); t = turno(S, f) + turno(S, f); Q['o bicho fêmea que atende é "chamada"'] = r is None and 'a corça chamada vem' in t or print(r, t)
+    S, f = cena(['amparo', 'cura-em-roda'], trad='fé', pos={EU: 0, 'o Aldo': 3, 'b1': 9, 'b2': 9}); q(S, 'o Aldo').update(sangra=[5, 3], pv=50); r = manda(S, 'lancar amparo em o Aldo'); t = turno(S, f); r2 = manda(S, 'lancar cura em roda em o Aldo'); Q['o amparo (e a cura em roda) em quem está longe: anda até ele (dizia que quem sangrava a 3 casas não sangrava)'] = r is None and 'ampara o Aldo: estanca o sangue' in t and r2 is None or print(r, t, r2)
+    # a chance vai à mesa antes do dado: `conta` no fim do comando diz a conta do dado, e nada rola, nada se gasta
+    import magia_cena
+    for tr, f_, a_ in (('pacto', 'sonho-emprestado', ()), ('fé', 'palavra-verdadeira', ('pergunta=foi você?',)), ('pacto', 'praga', None)):
+        E, pid = feiticeiro(tr, f_); a = daqui(E, pid)[0]; cmd = ('praga', a) if a_ is None else ('lancar', f_, f'alvo={a}', *a_)
+        with pasta(E), sem_dado(): r, t, D = comando('magia_mundo', *cmd, 'conta')
+        diz = int((re.search(r': (\d+)% de dar certo', t) or [0, -99])[1]); contra = float((re.search(r'contra (\d+)', t) or [0, 0])[1]); n_ = 3000
+        def rola_(X=copy.deepcopy(E)): r = magia_cena._rola(X, pid, f_, 'x', contra); X['turno']['dados'].clear(); return r['total'] - r.get('dom', 0) >= contra
+        sai_ = 100 * sum(rola_() for _ in range(n_)) / n_; Q[f'{T.nome_feitico(f_)} conta: {diz}% dito, {sai_:.0f}% no dado; nada rola, nada se gasta'] = r is None and abs(diz - sai_) <= 4 and 'Nada rolou' in t and D['gente'] == E['gente'] and D['relogio'] == E['relogio'] or print(r, t)
+    E, pid = feiticeiro('fé', 'cura', 'bênção'); a = daqui(E, pid)[0]; E['gente'][a]['pv'] = 5; E['gente'][a].setdefault('marca', {})['curado'] = dict(dia=E['relogio']['dia'], n=estado.pv_max(E['gente'][a]))
+    with pasta(E): r = comando('magia_mundo', 'lancar', 'cura', f'alvo={a}')[0]; r1, _, _ = comando('magia_mundo', 'lancar', 'bênção', f'alvo={a}'); r2, _, D = comando('magia_mundo', 'lancar', 'bênção', f'alvo={a}'); Q['a cura além do teto do dia e a segunda bênção no mesmo bloco se recusam antes da Mana'] = 'já chegou ao teto' in (r or '') and r1 is None and 'já está com a bênção' in (r2 or '') or print(r, r1, r2)
+    E, pid = feiticeiro('pacto', 'fio-de-cabelo')
+    with pasta(E): Q['o fio de cabelo sem dizer quem: a recusa ensina o comando'] = 'alvo=QUEM' in (comando('magia_mundo', 'lancar', 'fio-de-cabelo')[0] or '')
+    Q['a pedra de feitiço tem o nome do feitiço, e não a chave; e a loja a entende assim'] = estado.nome_bem('pedra de bola-de-fogo:1') == 'pedra de bola de fogo Incomum' and __import__('porta').bem_de('pedra de bola de fogo Incomum'.split()) == 'pedra de bola-de-fogo:1'
     return _fim('FE17 A CONFERÊNCIA', Q)
 
 

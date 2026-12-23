@@ -814,7 +814,7 @@ def bem_de(palavras):
     ws = [_raso(x) for w in palavras for x in w.split()]; ws = ws[1:] if ws[:1] == ['de'] else ws; cats = {_raso(x): i for L in (T.CATS, FEM) for i, x in enumerate(L)}
     c = cats.get(ws[-1]) if len(ws) > 1 else None; nome = ' '.join(ws[:-1] if c is not None else ws); chave = ' '.join(palavras)
     if estado.bem_conhecido(chave): return chave
-    com = {' '.join(_raso(y) for y in x.split()): n for n, x in [(n, n) for n in list(M.MATERIAS) + list(M.POCOES) + list(M.PEDRAS)] + list(M.POCOES.items())}
+    com = {' '.join(_raso(y) for y in x.split()): n for n, x in [(n, n) for n in list(M.MATERIAS) + list(M.POCOES) + list(M.PEDRAS)] + list(M.POCOES.items()) + [(n, f'pedra de {T.nome_feitico(f)}') for n, f in M.PEDRAS.items()]}
     if nome in com: n = com[nome]; k = M.materia(n, c if c is not None else M.PEDRA_DE[M.PEDRAS[n]] if n in M.PEDRAS else 0)
     else: k = next((b for b in M.BENS if c is None and ' '.join(_raso(y) for y in b.split()) == nome), None)
     return k if k and estado.bem_conhecido(k) else None

@@ -388,6 +388,8 @@ def luta_nova(E, arq_cenario, arq_luta):
     try: C = json.load(open(arq_cenario, encoding='utf-8'))
     except ValueError as x: sys.exit(f'o cenário "{arq_cenario}" não é JSON: {x}')
     if not isinstance(C, dict) or not isinstance(C.get('A'), list) or not isinstance(C.get('B'), list) or not C['A'] or not C['B']: sys.exit('o cenário pede os dois lados: "A": [...] e "B": [...], cada um com alguém')
+    for x in C['A'] + C['B']:                               # (a conferência) "eu", no cenário como nas ordens, é o personagem, mesmo quando o primeiro do save já morreu
+        if isinstance(x, dict) and x.get('id') == 'eu': x['id'] = estado.eu(E) or 'eu'
     def peca(x, tipo):
         if x is None or x is False: return x
         return cat_i(x) if tipo == 'escudo' else (x[0], cat_i(x[1]))

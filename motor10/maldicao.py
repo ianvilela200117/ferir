@@ -19,6 +19,7 @@
 Uso (o personagem do jogador, ou quem=ID):
   python3 maldicao.py ver [ALVO]                          as maldições de alguém, como a pessoa as conhece (sem ALVO: o personagem)
   python3 maldicao.py mestre [ALVO]                       tudo (SÓ O MESTRE): a força, a Firmeza, a chance de andar amanhã, a condição
+  python3 maldicao.py rito ALVO [MID] conta quem=CLERIGO      a chance do rito, sem rolar nem gastar
   python3 maldicao.py rito ALVO [MID] [paga=N] quem=CLERIGO    o rito de quebrar (1 bloco): quem tem o feitiço tenta; o personagem ajudado paga (o preço de tabela, se não disser)
   python3 maldicao.py devolver ITEM                       devolve a peça maldita ao lugar dela (estando lá): a maldição que veio dela quebra
   python3 maldicao.py perdoa ALVO MID quem=QUEM_ROGOU     quem rogou desata sem teste
@@ -288,7 +289,7 @@ def _alvo_presente(E, quem, alvo):
     return q
 
 
-def rito(E, quem, alvo, mid=None, paga=None):
+def rito(E, quem, alvo, mid=None, paga=None, so_conta=False):
     """O RITO DE QUEBRAR (1 bloco leve, 6 de Mana, uma tentativa por dia de quem o faz): quem sabe quebrar-maldição (e não quebrou o voto) tenta, na maldição dita (sem dizer:
     a de passo mais alto). 2d20 + metade dos dados da Vontade + Conjuração da fé contra 33 + a força + 2 por passo além do primeiro. Falhou por 5 ou mais: quem tentou leva a marca (a mesma maldição, no passo 1).
     O personagem ajudado paga a quem faz (de pessoa a pessoa: o preço de tabela da categoria, se não disser); o rito pela gente do mundo sai sem cobrança (magia_mundo.preco_servico)."""
@@ -308,6 +309,7 @@ def rito(E, quem, alvo, mid=None, paga=None):
     if not n: sys.exit(f"o rito não se fez: {pq}")
     vis, real = magia_mundo.conjuracao(E, quem, 'fé', visivel=True), magia_mundo.conjuracao(E, quem, 'fé')
     c = E['gente'][quem]; atr = T.bonus(c['atributos']['Vontade'])
+    if so_conta: return dict(fim='conta', texto=magia_mundo.conta_diz(E, quem, 'fé', contra, f"O rito de {c['nome']} em {q['nome']}", f"{custo} de Mana, 1 bloco" + (f' e {preco} de prata' if preco else ''), f'Falhar por {W.QUEBRAR_MARCA} ou mais passa a marca a quem faz o rito.'))      # (a conferência) a chance antes do dado
     r = teste.rola(E, f"quebrar {m['nome'] if degrau(m) == 2 else 'a maldição'} de {q['nome']}", 'Vontade', contra, mais=int(vis) - atr, quem=quem, rotulo='Conjuração da fé', n4=T.dados_meia(c['atributos']['Vontade']), **({'dom': int(real) - int(vis)} if int(real) > int(vis) else {}))
     q = E['gente'][alvo]; m = next((x for x in minhas(q) if x['id'] == m['id']), None)
     if m is None: return dict(fim='sumiu', texto=teste.diz(E, r) + '\nA maldição já não estava lá quando o rito acabou.')
@@ -428,7 +430,9 @@ def main(a=None):
         print('\n'.join(L) or f"{q['nome']} não sente maldição nenhuma."); return
     if pos[0] == 'rito':
         if len(pos) < 2: falta('diga em quem é o rito (e quem o faz)', 'rito eu quem=nara')
-        out = rito(E, pid, pos[1], pos[2] if len(pos) > 2 else None, paga=op.get('paga'))['texto']
+        conta = 'conta' in pos; pos = [x for x in pos if x != 'conta']
+        out = rito(E, pid, pos[1], pos[2] if len(pos) > 2 else None, paga=op.get('paga'), so_conta=conta)['texto']
+        if conta: print(out); return
     elif pos[0] == 'devolver': out = devolver(E, pid, pos[1] if len(pos) > 1 else falta('diga a peça', 'devolver i0031'))
     elif pos[0] == 'perdoa':
         if len(pos) < 3: falta('diga quem é perdoado e a maldição (o id dela)', 'perdoa eu m0003 quem=quiteria')

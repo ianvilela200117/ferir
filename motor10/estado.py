@@ -360,7 +360,8 @@ def nome_bem(b):
     n, c = M.le_materia(b)
     if c is None or not 0 <= c < len(T.CATS): return b
     if n in M.POCOES: nm = M.POCOES[n]; return f"{nm} {(FEM if nm.split()[0].endswith(('a', 'ção')) else T.CATS)[c]}"      # "poção de cura Comum", "antídoto Raro"
-    return f"{n} {(FEM if n.endswith('a') or n in M.PEDRAS else T.CATS)[c]}"
+    if n in M.PEDRAS: return f"pedra de {T.nome_feitico(M.PEDRAS[n])} {FEM[c]}"      # (a conferência) "pedra de bola de fogo", e não a chave "bola-de-fogo"
+    return f"{n} {(FEM if n.endswith('a') else T.CATS)[c]}"
 
 
 def num(n): return f'{n:g}'.replace('.', ',')       # o número à mesa: sem casa decimal à toa, com vírgula (1,5 dia de repouso)
