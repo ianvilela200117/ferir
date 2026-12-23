@@ -88,7 +88,7 @@ MANHA_DIZ = {'escondido': 'andar escondido', 'escutar': 'escutar', 'achar': 'ach
 GANCHOS_DIZ = {
     'obra.metal': '{s} em cada uma das três partes de trabalho da obra de metal (a Matéria, o Processo e a Técnica)', 'encanto': '{s} na soma do encanto', 'mana': '{s} de Mana',
     'coleta.metal': '{s} ao tirar metal', 'coleta.madeira': '{s} ao tirar madeira', 'coleta.erva': '{s} ao colher erva', 'rastro': '{s} no rastro', 'fuga': '{s} ao fugir (do bicho e na estrada)',
-    'fala': '{s} em todo pedido a gente de outro povo', 'opiniao': 'a opinião de quem o conhece vale {n} a menos no pedido e no ensino (entre os seus, não)', 'preco': 'a loja cobra {p} a mais dele',      # (a revisão do Dia 310) o que a oferta diz é o que a conta cobra: o estranho, só o do pedido; quem o conhece, os dois; um dos seus, nenhum
+    'fala': '{s} em todo pedido a gente de outro povo', 'opiniao': 'a opinião de quem o conhece vale {n} a menos no pedido e no ensino, até zero (entre os seus, não)', 'preco': 'a loja cobra {p} a mais dele',      # (a revisão do Dia 310) o que a oferta diz é o que a conta cobra: o estranho, só o do pedido; quem o conhece, os dois; um dos seus, nenhum
     'conjura.verde': '{s} na Conjuração do verde', 'acerto.tiro': '{s} no acerto do arco e da besta', 'dano.tiro': '+{p} no dano do arco e da besta',
     'peso_pesado': 'a arma pesada (o machado, o montante, a alabarda, o martelo, o malho) lhe pede {n} de Força a mais', 'xp': 'a experiência rende {p} a mais', 'marcas': 'as marcas de habilidade rendem {p} a mais',
 }

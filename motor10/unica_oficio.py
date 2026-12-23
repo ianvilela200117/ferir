@@ -297,7 +297,7 @@ def _age_na_rubra(E, pid, oid, k, parte, texto, blocos=0, mais=(), **qual):
     o = E['itens']['obras'][oid]; conta = y.get('conta') or ''; velho = next(x for x in r['partes'] if x['parte'] == pt); novo = next(x for x in r2['partes'] if x['parte'] == pt)
     txt = f"{texto}: {O.PARTE_NOME[pt]} {'+'.join(map(str, velho['dado']))} → {'+'.join(map(str, novo['dado']))}, {velho['soma']} → {novo['soma']}{conta}."
     c = _conta_da(E, o); r3 = copy.deepcopy(o['dados'])
-    return txt + '\n' + (mesa_rubra(E, o) if escolhas_da_rubra(E, o, c, r3) else oficio.remata(E, oid, fecha=True)['texto'])
+    return txt + '\n' + (mesa_rubra(E, o) + '\n' + oficio._diz_larga_rubra(o) if escolhas_da_rubra(E, o, c, r3) else oficio.remata(E, oid, fecha=True)['texto'])
 
 
 def _parte(parte, o):

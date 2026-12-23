@@ -82,7 +82,9 @@ def opiniao(E, pid, ouvinte):
     O estranho não tem opinião a descontar: dele o meio-orc paga só o gancho 'fala'. Antes, o pedido cobrava os dois de todo ouvinte (−6), e a oferta dizia "−4 em todo pedido" e
     "2 a menos de quem o conhece". O pedido (fala.conta) e o ensino (habilidade.ensino_conta) leem daqui: a oferta e a conta dizem o mesmo"""
     p = E['gente'].get(pid); o = E['gente'].get(ouvinte) if ouvinte else None
-    return mod(p, 'opiniao', com=o) if p and o and conhece(E, ouvinte, pid) else 0
+    m = mod(p, 'opiniao', com=o) if p and o and conhece(E, ouvinte, pid) else 0
+    if m >= 0: return m
+    import gente; return -min(-m, max(0, gente.opiniao(E, ouvinte, pid)[0]))      # (o acerto do Mestre) come a opinião boa, até zero: quem gosta um pouco dele não o atende pior do que um estranho
 
 
 def manha(p, teste, pedra=False):

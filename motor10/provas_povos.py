@@ -601,14 +601,17 @@ def _po11(n):
         finally: ato.passa = real; p['moedas'] = bolsa
     R_['o ensino de quem NÃO o conhece: a opinião 0 que basta ao humano basta ao meio-orc (não há opinião a descontar)'] = (TH.ENSINA_OPINIAO['fraco'] == 0 and not conhece('dora')
                                                                                                                  and com(None, lambda: ensinou('dora', kf)) is True and com('meio-orc', lambda: ensinou('dora', kf)) is True)
-    E['gente']['bento']['memoria'] = [dict(de='eu', o_que='x', peso=TH.ENSINA_OPINIAO['normal'], dia=1)]      # daqui em diante o Bento o CONHECE (tem memória dele), e o estima o bastante para ensinar um humano
+    E['gente']['bento']['memoria'] = [dict(de='eu', o_que='x', peso=3, dia=1)]      # daqui em diante o Bento o CONHECE (tem memória dele), e gosta dele
     c0, c1 = (com(x, lambda: fala.conta(E, 'eu', 'bento', 'medio')) for x in (None, 'meio-orc'))
     import unica_gente                                      # com a cara de outro (a Outra Cara), o pedido rola sem a opinião que têm dele: nem ela entra, nem o que se desconta dela
     with unica_gente._modo(unica_gente.FALA, opina=lambda E_, ouvinte, pid_, v: 0): m1 = com('meio-orc', lambda: fala.conta(E, 'eu', 'bento', 'medio'))
     R_[f'o pedido a quem o CONHECE: {quer} (os {so_fala} de todo pedido e os {so_op} da opinião, cada um na sua linha), e a oferta diz os dois; com a cara de outro (a Outra Cara), só os {so_fala}'] = (c1['soma'] - c0['soma'] == quer == c1['mais'] - c0['mais'] and conhece('bento')
         and m1['opiniao'] == 0 and do_povo(m1) == [f"{sn(so_fala)} do povo (meio-orc: a gente desconfia)"]
         and do_povo(c1) == [f"{sn(so_fala)} do povo (meio-orc: a gente desconfia)", f"{sn(so_op)} do povo (meio-orc: a opinião de quem o conhece vale menos)"] and all(x in fala.diz_conta(E, c1) for x in do_povo(c1))
-        and c1['opiniao'] == c0['opiniao'] == TH.ENSINA_OPINIAO['normal'] and f"a opinião de quem o conhece vale {-so_op} a menos no pedido e no ensino" in oferta_)
+        and c1['opiniao'] == c0['opiniao'] == 3 and f"a opinião de quem o conhece vale {-so_op} a menos no pedido e no ensino" in oferta_)
+    E['gente']['bento']['memoria'][0]['peso'] = TH.ENSINA_OPINIAO['normal']      # agora o estima só o bastante para ensinar um humano
+    d1 = com('meio-orc', lambda: fala.conta(E, 'eu', 'bento', 'medio'))
+    R_['quem gosta POUCO dele (opinião +1) o atende como o estranho, e nunca pior: o desconto come a opinião boa, até zero'] = d1['opiniao'] == TH.ENSINA_OPINIAO['normal'] < -so_op and d1['soma'] == f1['soma']
     R_['o ensino: a opinião que basta ao humano não basta ao meio-orc (habilidade.ensina)'] = com(None, ensinou) is True and com('meio-orc', ensinou) is False
     R_['a loja (mercado.compra_vezes e a peça da prateleira)'] = abs(com('meio-orc', lambda: mercado.compra_vezes(E, 'eu')) - com(None, lambda: mercado.compra_vezes(E, 'eu')) - G('meio-orc', 'preco')) < 1e-9 \
         and com('meio-orc', lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) > com(None, lambda: mercado.preco_peca_de(E, 'eu', item('arma', 1, familia='espada'))) and 'a loja desconfia' in com('meio-orc', lambda: '\n'.join(mercado.ver(E, 'eu')))
