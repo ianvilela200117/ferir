@@ -948,7 +948,7 @@ def _tratar_com_dom():
             g = min(k for k in TMu.MAESTRIA_BLOCOS if k > W.TRATAR_MAO[0])
             _mestre(E, [['pessoa', 'cur', 'treino.cura', 'poe', talento.pede(E['gente']['cur'], 'cura', TMu.MAESTRIA_BLOCOS, g) - 1]], 'os blocos')
         E['gente']['eu']['pv'] -= 30; _mestre(E, [['ferida', 'eu', 'abre', 'braços', False]], 'ferido')          # (SÓ NO BANCO)
-        t = quieto(MM.tratar, E, 'cur', 'eu'); fim = f"é um dom. MAESTRIA: {T.MAESTRIAS[g]} em cura (" if caso == 'grau' else 'é um dom.'
+        t = quieto(MM.tratar, E, 'cur', 'eu'); fim = f"é um dom. MAESTRIA de Celsa: {T.MAESTRIAS[g]} em cura (" if caso == 'grau' else 'é um dom.'
         res.append(bool(talento.visto(E['gente']['cur'])) and not dd.search(t) and t.endswith('.') and (fim in t and E['gente']['cur']['maestria'].get('cura') == g if caso == 'grau' else t.endswith(fim)))
     ok = all(res)
     return ok, (f"(o conserto H) o tratar de quem tem o dom da cura fecha a frase do dom com um ponto só (no que o mostra, no que firma o grau de cura, no de depois): "
