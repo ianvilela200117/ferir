@@ -98,6 +98,8 @@ PESA_BASE = dict(pequena=-5.5, grande=-9)      # o que o golpe pago (o fôlego, 
 PESA = dict(acerto=(1.8, 1.2), dano=(12, 0), dado=(0, 2.5), queima=(6.5, 8.8), sangra=(7, 8.4), cega=(.3, 1), cabeca=(.5, .5), pernas=(.6, .7), recua=(.5, 1.4), anda=(15, 0), prende=(5, 11), tranco=(3.5, 5), defesa=(1, 2))
 PESA_VEZES = 5              # a pequena que bate mais de uma vez (as Duas Setas) vale isto a mais, e o que a outra põe conta uma vez por golpe (o fogo e a carga de cada um)
 PESA_PONTA = 3              # e a guarda em riste, que golpeia cada um que chega, isto a mais (medido, um contra quatro: com a Correia no Pé, 15,6 pontos em 1.600 lutas pela conta de 9,5)
+PESA_TRANCO = (4.5, 1.5, -2)      # e a pequena com o Tranco dentro, isto a mais, e por ponto de carga na cabeça que a outra ponha (medido, 13 pares, 300 a 400 lutas cada um: sem isto a Estocada Longa dava 20 pontos, o Dedo no Nervo
+#                             18 e a Cabeçada 21); com a que empurra, que é do martelo e da maça, 2 a menos: a cabeça que essas armas já enchem tira parte dos mesmos turnos
 TETO_AREA = dict(pequena=9, grande=4)      # a que pega os de volta, ou a casa inteira (o Ciclone, a Chuva de Setas, o Arco de Aço): sozinha já mora perto do teto (12 pontos na pequena, 20 na que paga Mana), e o que a outra
 #                             põe não passa disto na conta (na pequena, que o golpe mais leve em todos já paga, 9 na conta dão de 0 a 2 na luta)
 TETO_PASSOS = [(t / 10, 1, 1) for t in range(10, -1, -1)] + [(0, u / 10, 1) for u in (9, 8, 7, 6, 5)] + [(0, .5, d) for d in (.95, .9, .85, .8)]      # (quanto fica do acerto e do dano a mais; do que a outra põe; do golpe, na pequena)

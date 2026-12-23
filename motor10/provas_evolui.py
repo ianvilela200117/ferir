@@ -104,9 +104,9 @@ def anota():
         for (mod, nome), f0 in velho.items(): setattr(mod, nome, f0)
 
 
-def faz(k, jt=None, seed=1, **kw):
-    """a técnica sai uma vez (sem o acaso de ela não sair): (S, a, b, o que a luta anotou, o PV que b perdeu)"""
-    S, f, e = cena(k, jt, **kw); luta.semente(seed); h = H.ARTES.get(k); w = luta.arma_de(S, f); f['decl_ok'] = True
+def faz(k, jt=None, seed=1, usos=0, **kw):
+    """a técnica sai uma vez (sem o acaso de ela não sair): (S, a, b, o que a luta anotou, o PV que b perdeu). `usos`: quantas vezes o Tranco dela já saiu nesta luta"""
+    S, f, e = cena(k, jt, **kw); f['usos'][k] = usos; luta.semente(seed); h = H.ARTES.get(k); w = luta.arma_de(S, f); f['decl_ok'] = True
     with anota() as R:
         if h and h['g'].get('ponta'):
             HB.arte_faz(S, f, k); alc = max(1, w['alcance']); e['x'] = f['x'] + alc; HB.na_ponta(S, e, e['x'] + 1)
@@ -305,6 +305,11 @@ def _acontece(k, h, c):
         if c == 'prende': return (e.get('est') or {}).get('preso', 0) >= v
         if c == 'cega': return bool(e.get('areia'))
         return True
+    if c == 'afasta' and h['g'].get('tranco'):              # com o Tranco dentro: quem perde o turno cai onde está; depois dos Trancos da luta, ela empurra
+        for s in range(1, 80):
+            S, f, e, R, dano = faz(k, seed=s)
+            if R['tranco'] and (R['desliza'] or not e['perde_turno']): return False
+        return any(viu(faz(k, seed=s, usos=h['g']['tranco'][3])) for s in range(1, 80))
     return any(viu(faz(k, seed=s, longe=longe)) for s in range(1, 60 if tiro else 80))
 
 
@@ -387,6 +392,7 @@ def ev10():
     with _linhas(gancho=dict(armas=None), empurrao=dict(armas=None)): R['a que puxa e a que empurra'] = 'uma puxa e a outra empurra' in (q('gancho', 'empurrao') or '')
     R['o pé parado e o que anda'] = 'pé parado' in q('tiro_firme', 'tiro_andando')
     with _linhas(tiro_certo=dict(mana=V.MIUDA)): R['a corrida do tiro num gesto barato'] = 'gesto tão curto' in (q('tiro_certo', 'tiro_andando') or '')
+    with _linhas(empurrao=dict(g=dict({c: v for c, v in H.ARTES['empurrao']['g'].items() if c != 'afasta'}, prende=(1,) * 6))): R['prender e tirar o turno'] = 'não deixa o outro lutar' in (q('empurrao', 'tranco') or '')
     with _linhas(corte_brasa=dict(armas=('punho',)), passo_fantasma=dict(armas=('punho', 'espada'), escudo=True)): R['o escudo com as mãos nuas'] = 'pede o escudo no braço' in (q('corte_brasa', 'passo_fantasma') or '')
     R['e sem nada disso, as duas se trançam'] = q('tiro_certo', 'tiro_andando') is None and q('corte_brasa', 'passo_fantasma') is None
     ruins = [(a, b) for a, b in EV.pares() if (h := EV._junta(a, b))['alvo'] not in ('um', 'si') and any(any(h['g'].get(c) or ()) for c in V.CONTROLE)]; R['derrubar ou tirar o turno de muitos, nunca'] = not ruins and 'de muitos' in q('giro_malho', 'rasteira') and 'de muitos' in q('giro_malho', 'tranco')
@@ -452,6 +458,8 @@ def ev12():
     R['o personagem não copia a própria'] = not EV._levou(E, S, dict(f, tr_levou={ch: 9}), pid)
     with tranca('corte_brasa', 'corte_fundo') as (k, h):    # quem a copiou a usa: a que prende de perto (o Agarrão com outra, na leva nova) sai na mão do robô como um golpe
         h['g']['prende'] = (1,) * 6; S, f, e = cena(k); R['a gente do mundo solta de perto a que prende'] = HB._robo_quer(S, f, k, luta.inimigos(S, f), False) == (e['nome'], None) and h['g']['prende'] == (1,) * 6
+    with tranca('empurrao', 'tranco') as (k, h):            # e a que empurra com o Tranco dentro: enquanto ele pega, é um golpe; depois, a regra de quem abre distância (a última ação do turno)
+        S, f, e = cena(k); f['_ra'] = 2; a_ = HB._robo_quer(S, f, k, luta.inimigos(S, f), False); f['usos'][k] = h['g']['tranco'][3]; R['a que empurra com o Tranco dentro sai como um golpe enquanto ele pega'] = a_ == (e['nome'], None) and HB._robo_quer(S, f, k, luta.inimigos(S, f), False) is None
     return _fim('EV12 A CÓPIA', R)
 
 
