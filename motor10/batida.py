@@ -69,6 +69,7 @@ def conta(E, pid, L, modo='', calma=False):
 
 
 # ---------- quem bate, e por quê: cada um devolve o que o molde precisa, ou None ----------
+def _sabe(E, k, mod): mm = _maestrias(E['gente'][k]); return mod in P.SABE and max(mm.get(a, 0) for a in P.MAOS[P.SABE[mod]]) >= P.ENSINO_MAO      # quem é Treinado nisto não pede isto a ninguém
 def _dele(E, pid): return set(porta.criou(E, pid)) | set(_p(E, pid).get('lacos') or {}) | {pid}
 def _res(E, pid, lid): d = _dele(E, pid); return [k for k in porta._moradores(E, lid) if k not in d]      # os adultos do lugar, fora os da casa dele
 
@@ -123,18 +124,28 @@ def _noite(E, pid, de, B):
     return 0, 0, None
 
 
+def _da_conta(E, k, B):
+    """esta pessoa, sozinha, dá conta destes? (a conta rápida do motor)"""
+    import conta as C, copy
+    try: return C.chance([porta.inteiro(E, k)], copy.deepcopy(B)) >= P.VIGIA_SO
+    except (KeyError, ValueError, ZeroDivisionError): return False
+
+
 def _a_vigia(E, pid, lid, rs, res):
     import bichos, caca, regiao
-    de = _quem(E, pid, res, P.BATE['vigia']['papeis'], rs)
-    if not de: return None
+    medo = lambda B: _quem(E, pid, [k for k in res if not _da_conta(E, k, B)], P.BATE['vigia']['papeis'], rs)      # quem dá conta sozinho do que ronda a casa não pede companhia
     for est, _ in regiao.estradas(E, lid):                  # os salteadores da estrada, se os há: os mais novos do bando
         b = int(E['lugares'][est].get('bando') or 0)
         for nivel in (8, 6, 4, 3) if b else ():
-            G = _salteadores(min(2, b), nivel, rs); c, m, junto = _noite(E, pid, de, [_monta(d) for d in G])
+            G = _salteadores(min(2, b), nivel, rs); B = [_monta(d) for d in G]; de = medo(B)
+            if not de: continue
+            c, m, junto = _noite(E, pid, de, B)
             if c: return dict(de=de, est=est, gang=G, n=len(G), quer=round(P.BATE['vigia']['paga'] + 0.6 * nivel * len(G)), junto=junto, chance=c, risco=m)
     ops = [(estado.especie(e)['nivel'] * n, er, e, n) for er in porta.matos(E, lid) for e, (a, b) in P.NOITE.items() for n in range(a, b + 1) if caca.bichos_de(E, er).get(e, 0) >= n]
     for w, er, esp, n in sorted(ops, key=lambda x: (-x[0], x[1], x[2])):
-        c, m, junto = _noite(E, pid, de, bichos.bando(esp, estado.sorte_fixa(E, f'porta|noite|{esp}'), n=n))
+        B = bichos.bando(esp, estado.sorte_fixa(E, f'porta|noite|{esp}'), n=n); de = medo(B)
+        if not de: continue
+        c, m, junto = _noite(E, pid, de, B)
         if c: return dict(de=de, er=er, esp=esp, n=n, quer=round(P.BATE['vigia']['paga'] + 0.6 * w), junto=junto, chance=c, risco=m)
     return None
 
@@ -156,11 +167,13 @@ def _a_acompanha(E, pid, lid, rs, res):
 
 
 def _a_fera(E, pid, lid, rs, res):
-    import missoes
-    de = _quem(E, pid, res, P.BATE['fera']['papeis'], rs); memo = {}; ja = {m['alvo'] for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid and m['estado'] in ('aberta', 'tomada')}
+    import missoes, bichos
+    memo = {}; ja = {m['alvo'] for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid and m['estado'] in ('aberta', 'tomada')}
     c = [(estado.especie(e)['nivel'], er, e, nn[1], pg, pq) for er in porta.matos(E, lid) for e, (nn, pg, pq) in P.CACA.items() if e not in ja and porta._ha_fera(E, er, e, nn[1]) and porta.chance_fera(E, pid, e, memo) >= P.ALCANCE]
-    if not de or not c: return None
-    _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); return dict(de=de, er=er, esp=esp, n=n, porque=porta._pq(E, pq, rs), quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 2) for x in porta.fera(E, pid, esp, memo)])
+    if not c: return None
+    _, er, esp, n, pg, pq = max(c, key=lambda x: (x[0], x[1])); B = bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n)
+    de = _quem(E, pid, [k for k in res if E['gente'][k].get('papel') == 'senhor' or not _da_conta(E, k, B)], P.BATE['fera']['papeis'], rs)      # quem a mata sozinho não pede (o senhor paga a quem mate)
+    return de and dict(de=de, er=er, esp=esp, n=n, porque=porta._pq(E, pq, rs), quer=round(n * pg * P.FERA_PAGA), briga=[round(x, 2) for x in porta.fera(E, pid, esp, memo)])
 
 
 def _a_mau_olhado(E, pid, lid, rs, res):
@@ -274,9 +287,14 @@ def chance_curta(E, pid, L):
     return ' · '.join(out)
 
 
+def _vence(E, L, c, m):
+    """(a noite de guarda) os dois números, ditos de quem são: com alguém ao lado, os dois vencem, e quem morre é ele"""
+    return f"você e {_nm(E, L['junto'])} vencem {porta.cem(c)}, e você morre em {porta.cem(m)}" if L.get('junto') else f"você vence {porta.cem(c)} e morre em {porta.cem(m)}"
+
+
 def chance_diz(E, pid, L):
     """a chance de cada jeito de fazer, com a conta inteira e o comando (o aceite e o `porta.py ver`)"""
-    if L['mod'] == 'vigia': return f"de cada 100 lutas como esta, descansado e só atacando, você vence {porta.cem(L['chance'])} e morre em {porta.cem(L.get('risco', 0))}" + (f", com {_nm(E, L['junto'])} ao seu lado" if L.get('junto') else '')
+    if L['mod'] == 'vigia': return f"de cada 100 lutas como esta, descansado e só atacando, {_vence(E, L, L['chance'], L.get('risco', 0))}"
     if L['mod'] not in P.TESTE: return ''
     out = []
     for modo, t in P.TESTE[L['mod']].items():
@@ -287,7 +305,7 @@ def chance_diz(E, pid, L):
 
 def _opcoes(E, pid, L):
     """as respostas do pedido, com a chance de hoje ao lado de aceitar: é o que o jogador lê antes de escolher"""
-    if L['mod'] == 'vigia': c = f"só atacando, vence {porta.cem(L['chance'])} de 100 noites destas, e morre em {porta.cem(L.get('risco', 0))}"
+    if L['mod'] == 'vigia': c = f"de 100 noites destas, só atacando, {_vence(E, L, L['chance'], L.get('risco', 0))}"
     elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'])
     else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and 'hoje, ' + c
     c = f' ({c})' if c else ''; paga = L.get('paga') or L.get('troca')
@@ -298,7 +316,7 @@ def noite_hoje(E, pid, L):
     """(porta.py ver) a mesma noite de guarda, com o corpo de agora: a frase, ou ''"""
     if L['mod'] != 'vigia' or L['fase'] != 'aberta': return ''
     junto = L.get('junto') if L.get('junto') and _vivo(E, L['junto']) else None
-    c, _, m = porta.mede(E, [estado.lutador(E, k) for k in (pid, junto) if k], _bando(E, L)); return f"Com o corpo de agora e só atacando, de cada 100 noites destas, você vence {porta.cem(c)} e morre em {porta.cem(m)}."
+    c, _, m = porta.mede(E, [estado.lutador(E, k) for k in (pid, junto) if k], _bando(E, L)); return f"Com o corpo de agora e só atacando, de cada 100 noites destas, {_vence(E, dict(L, junto=junto), c, m)}."
 
 
 def como(E, pid, L, curto=False):
@@ -344,7 +362,7 @@ def bate(E, pid, so=None):
     pesa = {so: 1} if so else {k: x for k, x in ((k, _peso(E, pid, Y, mm)) for k, Y in P.BATE.items()) if x > 0}
     for w in ({k: x for k, x in pesa.items() if k not in ja}, {k: x for k, x in pesa.items() if k in ja[:-1]}, {k: x for k, x in pesa.items() if k in ja[-1:]}):      # o que veio há pouco só volta se não há outro motivo no lugar
         while w and not c:
-            ks = sorted(w); mod = rs.choices(ks, [w[k] for k in ks])[0]; w.pop(mod); c = ACHA[mod](E, pid, lid, rs, res)
+            ks = sorted(w); mod = rs.choices(ks, [w[k] for k in ks])[0]; w.pop(mod); c = ACHA[mod](E, pid, lid, rs, [k for k in res if not _sabe(E, k, mod)])
     if not c: return None
     Y = P.BATE[mod]; mais = c.pop('mais', []); xid = f"cx{((E['mundo'].get('seq') or {}).get('caixa') or 0) + 1:04d}"; resp = Y.get('resposta', P.RESPOSTA)
     L = dict(id=f'b{hoje}', xid=xid, mod=mod, onde=lid, desde=hoje, ate=hoje + resp + Y['prazo'], fase='pedida', ev0=E['relogio']['eventos'], **c)
