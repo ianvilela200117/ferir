@@ -167,7 +167,41 @@ def ac2(n):
     # (3) o remate cujo alvo caiu antes: não se gasta, e a mesa diz
     luta.semente(3); S, f = PL.monta(PL.cena('tiro_de_aviso'), 'tiro_de_aviso+haste', 2, controla=True, seguro=1); luta.leva(S, ['Dono: fazer remate em Outro1']); x = luta.por_nome(S, 'Outro1'); x['pv'] = 0; x['estado'] = 'caido'; S['log'] = []; luta.rodada(S)
     R['o alvo caiu antes do remate: ele não se gasta, e a mesa diz'] = not f.get('uni_remate') and any('o remate não saiu' in l and 'não foi gasto' in l for l in S['log'])
+    # (4) duas ordens no mesmo comando, todas as duplas: a única que não gasta ação, a Arte, a técnica declarada, o feitiço, a poção, a atadura, o golpe, o fôlego. Saem as duas, ou o registro diz qual não, e por quê
+    n4, mau4 = _duplas(); R[f'{n4} duplas de ordens no mesmo comando: saem as duas, ou o registro diz' + (': ' + '; '.join(mau4[:5]) if mau4 else '')] = not mau4
+    # (5) a técnica declarada que errou: o registro diz que o golpe era ela (gastava o uso, e a mesa não via nada)
+    S, f = _dupla_cena(None); luta.leva(S, ['Prova: fazer tranco em lobo 1']); luta.rodada(S); l = next((x for x in S['log'] if x.startswith('  Prova golpeia')), ''); R['o golpe da técnica declarada traz o nome dela, acerte ou erre'] = '(o Tranco de Luta)' in l and not f.get('decl')
     return _fim('AC2 A ORDEM QUE SUMIA CALADA', R)
+
+
+_ORDENS_DA_DUPLA = {'giro': ('fazer giro do malho', r'faz o Giro do Malho'), 'tranco': ('fazer tranco em lobo 1', r'\(o Tranco de Luta\)'), 'seta': ('lancar seta em lobo 1', r'Prova lança seta|PERDE O FEITIÇO \(seta'),
+                    'cura': ('lancar cura', r'Prova lança cura|Prova cura|PERDE O FEITIÇO \(cura'), 'beber': ('beber cura', r'Prova bebe '), 'atar': ('atar', r'Prova se ata'), 'atacar': ('atacar lobo 1', r'Prova golpeia lobo'), 'folego': ('folego', r'Prova toma fôlego')}
+def _dupla_cena(un, seed=5):
+    """o Ferreiro de Batalha que também lança, ferido e sem fôlego, com dois lobos que não caem: há o que fazer com cada ordem"""
+    import provas_build as PB, provas_unicas_luta as PL, bichos
+    luta.semente(seed); fa = PB.da_build('forja', 2); fa.update(nome='Prova', id='eu', controla=True, carga={'cura:1': 3}, feiticos=['seta', 'cura'], mana=60, mana_max=60)
+    S = luta.nova([fa], [dict(bichos.bicho('lobo'), nome=f'lobo {j}') for j in (1, 2)], 'perto', quieto=False); f = luta.por_nome(S, 'Prova')
+    for j in (1, 2): luta.por_nome(S, f'lobo {j}').update(x=j, pv=5000, pvmax=5000)
+    f.update(pv=3000, pvmax=4000, fol=12, folmax=40, mana=60, mana_max=60); f['filetes'].append([8, 6, 'corte', False]); S['comecou'] = True
+    if un: PL._da(S, f, un, 2)
+    return S, f
+
+
+def _duplas():
+    import re, unica_luta, agora
+    n = 0; mau = []; cede = r'ficou sem efeito|fica para o próximo golpe|é uma de cada vez'
+    for un in (None, 'pendao', 'ponto_mole', 'grilhao', 'passo_raio'):
+        od = dict(_ORDENS_DA_DUPLA)
+        if un: S, _ = _dupla_cena(un); o = next(o['ordem'] for o in agora.opcoes(S, luta.por_nome(S, 'Prova')) if o['pode'] and o.get('unica') and o['ordem']); od['unica'] = (o, re.escape(unica_luta._nm(un)) + '|' + re.escape(unica_luta._nm(un).upper()))
+        for a in od:
+            for b in od:
+                if a == b or un and 'unica' not in (a, b): continue
+                S, f = _dupla_cena(un); luta.semente(9); n += 1; luta.leva(S, [f'Prova: {od[a][0]}', f'Prova: {od[b][0]}']); log = list(S['log'])
+                for _ in range(4):
+                    if not S['fim']: S['log'] = []; luta.rodada(S); log += S['log']
+                t = '\n'.join(log); falta = [k for k in (a, b) if not re.search(od[k][1], t)]
+                if falta and not (len(falta) == 1 and re.search(cede, t)): mau.append(f"{un or 'sem única'}, `{od[a][0]}` e `{od[b][0]}`: {' e '.join(falta)} não saiu, calada")
+    return n, mau
 
 
 # ---------- AC3 o nome como se fala ----------

@@ -1,0 +1,45 @@
+# A regra dos acertos (a etapa 310, a equipe): o texto para o livro
+
+Escrito pela frente ACERTOS para quem junta. Aqui não há sistema novo: há o que o espião e o caçador de código acharam jogando, e que não era de outra frente. Os números novos são poucos e moram onde já moravam (`tabelas_arvore.py`, `dados/unicas/comuns.json`). O banco: `provas_acertos.py` (AC1 a AC9).
+
+## (a) O texto do REGRAS
+
+### Os acertos: o que o livro dizia e a mesa não fazia
+
+1. **A build faz o que o nó diz.** Os 316 nós foram comprados um a um, por evento, numa pessoa do mundo, e a ficha lida antes e depois: nenhum fica sem fazer nada.
+   - **O que é do corpo vale com qualquer arma na mão:** o PV máximo, a Mana máxima e a Conjuração. A Mana do nó entra na máxima de verdade (a de fora da luta também), e não só na abertura da luta.
+   - **O que é da mão vale só com a arma da família da árvore em uso:** o acerto, o dano, a Defesa, o fôlego, a iniciativa, a coragem e a Firmeza. A Firmeza do nó vale também fora da luta (a maldição, o lugar maldito).
+   - **O ponto nunca se perde.** O nó que dá uma habilidade que a pessoa já tem **soma as marcas dele às dela**: 10 no degrau I, 30 no II, 80 no III, 200 no IV (a Roda, que é apelão, 10). Se com elas a habilidade fecha o grau, sobe na hora. Quem tem o talento travado no caminho (o Negado) recebe a habilidade até o Adepto, em vez de ouvir uma recusa. O `arvore.py ver` diz, em cada nó, o que ele dá **a esta pessoa**: "nasce Adepto; ocupa vaga" ou "já tem: ganha 30 marcas".
+   - **Um ramo do arco baixou um pouco:** a Ponta Funda dá 7% de dano (dava 8%), e o Primeiro Tiro, 3 de iniciativa (dava 4). A iniciativa do nó não valia; quando passou a valer, a Mira encostou no teto da prova (+30).
+2. **Nenhuma ordem some calada.** O que o jogador escreveu acontece, ou o registro diz que não aconteceu e por quê.
+   - **Escritas no mesmo comando, valem as duas, em qualquer ordem de escrita:** a única que não gasta ação com o golpe, com a Arte, com o feitiço ou com o `atar`; a única com o `fazer remate`. As duas gastando a ação, a segunda espera a ação seguinte (o remate, sempre depois da única: é o fecho).
+   - **Em paradas diferentes,** a que não gasta ação fica na fila, e a ordem nova vale depois dela; a que gasta, ou que ainda tem de andar até o alvo, cede o lugar, e o registro diz "ficou sem efeito" e por quê. O `fazer remate` segue a mesma lei.
+   - **O remate confere o alvo na hora.** Se o alvo caiu, saiu do alcance ou falta o 1 de fôlego, o remate não sai **e não se gasta**: a luta para e diz.
+3. **O nome como se fala.** `atacar no goblin-1`, `lancar seta na raposa`, `fazer tranco numa corça`, `guardar o Rui`, `cura em mim`, `atacar na defensiva`, `ir até a casa 3`: a ordem aceita `em`, `no`, `na`, `nos`, `nas`, `num`, `numa`, `ao`, com ou sem artigo, com ou sem hífen, com ou sem acento. Um pedaço do nome basta quando só um de pé o tem (`goblin`, com um goblin só); com dois, a ordem se recusa e diz quais são, antes de qualquer dado.
+4. **Cresce pelo que faz.** Quem lançou feitiço em metade das rodadas da luta, ou em mais, lutou de magia: o ponto do nível que essa luta fechou pode ir a um dos três atributos da tradição dele (o arcano, o pacto, a fé, o verde: 32.4). Quem lançou em menos da metade segue nos três da arma, **e pode pôr o ponto também no atributo da tradição** (a Afinidade do arcano e do pacto, a Vontade da fé, a Percepção do verde). O treino da luta (32.5) vai pelo mesmo caminho, rodada a rodada: a rodada em que ele lançou treina os três da tradição, a outra, os três da arma; a soma é a de antes (1 por rodada, até 6 por luta). A runa e a pedra que soltam feitiço não contam. E a arma que conta é a que estava na mão: toda luta treinava Força, Vigor e Vontade, fosse qual fosse a arma.
+5. **Largar uma saída** (`caca.py larga`, `masmorra.py larga`, `viagem.py larga`, sempre com o porquê) faz como o `ato.py luta larga`: se a luta do meio está aberta, a frase diz o que ela já tinha feito a cada um (o PV, a Mana, a ferida, a peça, quem caiu) e que nada disso volta ao estado; se ela **já tinha acabado**, não se larga: as contas dela entram, e só então a saída fecha.
+6. **O preço, dito de uma vez.** O `mercado.py ver` conta uma vez só a única que mexe no preço, com o nome dela; diz também o que mexe no preço da **compra**; quando a folga da loja morde (a parte de quem vende encostou no teto), diz isso; e o "hoje ela compra até N" é a conta da venda de verdade, com a única, a primeira venda e o regateio dentro. A **Volta ao Fogo** diz o que faz: a peça guarda, ao nascer, a conta do metal que a obra levou, e derretida devolve dela; a que não tem essa conta (a da loja, a achada, a forjada antes da regra) devolve o metal da receita, uma categoria abaixo da dela (a Comum, Comum; da Épica para cima, Incomum).
+7. **A Palavra na Boca** do Conjurador (Recebida) espera **até o fim do dia**; durava 1 bloco, e o mato fica a 2. A Firmada e a Plena seguem com 1 dia inteiro. A medida dela na luta não muda (+2,2 e +3,3).
+8. **O comando torto recebe uma frase, nunca um erro de programa.** A pessoa que não existe ("não há a pessoa "x". Nada mudou."), a palavra que falta, o número que não é número, o alvo que ninguém tem: o comando recusa, diz o que falta e escreve o comando certo, e o save não muda. O registro cru (o plano do rival, o covil) sai em palavras. A gazua forjada não nasce mais com "efeitos por escolher", que ela não pode levar. A poção de Mana em quem já a tem cheia recusa-se antes de gastar, como a de cura.
+
+**O banco** (`python3 provas_acertos.py [N] [ac1 ... ac9]`): AC1 cada nó da árvore, comprado e lido na ficha · AC2 a ordem que sumia calada · AC3 o nome como se fala · AC4 cresce pelo que faz · AC5 largar a saída · AC6 o que a mesa diz do preço · AC7 cada comando escrito no GUIA, no LEIA e nas falas do motor, dado sozinho, com a pessoa que não existe e com o argumento torto · AC8 a Palavra na Boca · AC9 a arena: cada única de luta com as ordens que a mesa oferece, até a luta voltar ao estado.
+
+### As linhas de hoje que mudam (para quem junta)
+
+- **33.13, "A única que ficou esperando a vez dele":** sai o parêntese "(só o `fazer remate` o toma sem aviso)", e a última frase ("Com uma Arte ou um `atar`, escreve-se a única **primeiro**... sem aviso") vira: "Com uma Arte, um feitiço, um `atar` ou o `fazer remate`, no mesmo comando, saem as duas, seja qual for a primeira; em paradas diferentes, a que cede o lugar avisa."
+- **33.13, o `fazer remate`:** acrescenta "o alvo se confere na hora: se caiu ou saiu do alcance, o remate não sai e não se gasta".
+- **32.4:** depois de "do caminho do feito que fechou o nível", acrescenta "(a luta de quem lançou em metade das rodadas ou mais é da tradição dele; quem lançou menos pode pôr o ponto também no atributo dela)".
+- **32.5, a luta:** "a rodada em que ele lançou treina os três da tradição; a outra, os três da arma da mão".
+- **37.2, "O nó":** depois de "sobe pelo uso como toda habilidade", acrescenta "; a que ele **já tem** ganha as marcas do nó: 10, 30, 80 e 200"; e "Nas árvores de arma, o gancho da luta vale só com a arma da família da árvore" vira "Nas árvores de arma, o gancho da mão (o acerto, o dano, a Defesa, o fôlego, a iniciativa, a coragem, a Firmeza) vale só com a arma da família da árvore; o do corpo (o PV, a Mana, a Conjuração), com qualquer uma".
+- **37.3, os números medidos** (N = 2000): AR1 vai de +5,3 (o Passo do tiro) a +28,3 (a Mira do tiro); AR2: o Fio +38,5, o Peso +37,5, o Tiro +37,5, a Haste +33,5; AR3: a arma uma acima vence a árvore cheia em 56% a 71%.
+- **3.x, "A recusa diz como sair"** (o `larga`): o `caca.py larga`, o `masmorra.py larga` e o `viagem.py larga` dizem o mesmo que o `ato.py luta larga`.
+- **GUIA, as ORDENS DE AGORA:** "seja qual for a primeira" agora vale também para a Arte, o feitiço e o remate; e "o bicho sozinho, com o artigo solto (`em o javali`)" pode sair: `no javali` entra igual.
+
+## (b) Para o GUIA do Mestre (até 450 bytes)
+
+- **As ordens** entram como se fala (`no javali`, `na raposa`, `goblin` se só há um) e duas no mesmo comando valem as duas, em qualquer ordem; a que não sai, o registro diz. O nó da build dá marcas (10/30/80/200) se ele já tem a habilidade. Quem vence de feitiço pode pôr o ponto do nível no atributo da tradição. `larga "por quê"` numa saída diz o que a luta já fez.
+
+## (c) As duas linhas do MUDANCAS
+
+- **Os acertos da equipe:** os 89 nós da build que não faziam nada passam a fazer o que dizem (a Mana do nó entra na máxima; o ponto em habilidade que ele já tem vira marcas); a única, a Arte, o feitiço e o remate escritos juntos saem os dois; as ordens entram como se fala; quem vence de feitiço cresce na tradição dele.
+- **A caça ao defeito:** os comandos dos livros e as ordens que a mesa oferece foram dados de verdade, certos e tortos, em vidas de perfis diferentes: nenhum erro de programa, nenhuma ordem oferecida e recusada, nenhum registro cru na tela. O banco `provas_acertos.py` (AC1 a AC9) os dá de novo a cada vez.
