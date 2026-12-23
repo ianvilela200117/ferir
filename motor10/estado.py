@@ -2364,13 +2364,13 @@ def firmeza(E, pid, visivel=False):
     import talento
     p = E['gente'][pid]; eq = pecas(E, pid); ma = p.get('maestria') or {}
     maior = max([v for v in ma.values() if _num(v)] + [0]) if isinstance(ma, dict) else (ma if _num(ma) else 0)
+    if p.get('arvore'): maior += 2 * __import__('arvore').mod(p, 'firmeza', (eq['arma'] or {}).get('familia'))      # (a equipe, acertos) a Firmeza dos nós vale também fora da luta (a maldição, o lugar maldito); em dobro porque a conta divide a maestria por dois
     amu = eq['pescoco']['cat'] if eq['pescoco'] and eq['pescoco']['dur'][0] > 0 else None
     g = (p.get('marca') or {}).get('guarda')                # a poção de guarda bebida: amuleto da categoria dela até o bloco que marca
     if isinstance(g, dict) and _int(g.get('ate')) and g['ate'] > agora(E) and _int(g.get('cat')): amu = max(g['cat'], amu if amu is not None else -1)
     tronco = max((it['cat'] for it in eq['veste'] if 'tronco' in (it.get('cobre') or []) and it['dur'][0] > 0), default=None)
     dm = talento.doms_vistos(p) if visivel else talento.doms(p)
-    nos = __import__('arvore').mod(p, 'firmeza', (eq['arma'] or {}).get('familia')) if p.get('arvore') else 0      # (a equipe, acertos) a Firmeza dos nós vale também fora da luta (a maldição, o lugar maldito)
-    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0])) + nos
+    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
 
 
 def hoje(E, p, chave):
