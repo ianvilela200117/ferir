@@ -122,7 +122,7 @@ def _fome(E):
 
 def _comercio(E):
     """os mercadores (em número) levam o que sobra para onde falta, pelas estradas abertas e sem bando grosso: a prata vai de quem compra para quem vende"""
-    import mercado
+    import mercado, porta
     K = R.COMERCIO; feitos = set()
     for eid, l in list(E['lugares'].items()):
         if not isinstance(l, dict) or l.get('tipo') != 'estrada' or l.get('fechada') or l.get('bando', 0) >= 8: continue
@@ -134,6 +134,7 @@ def _comercio(E):
             if not pa or not pb: continue
             de, para = (a, b) if pb > pa * K['razao'] else (b, a) if pa > pb * K['razao'] else (None, None)
             if not de or (de, para, bem) in feitos: continue
+            if porta.caixa_baixo(E, para, cx[para]) and E['lugares'][para]['estoque'].get(bem, 0) >= mercado.alvo(E, para, bem): continue      # (a equipe, o jogador de ofício) a loja sem prata não compra de fora o que já tem de sobra: a feira da semana (porta.py) enchia o caixa, e no dia seguinte a comida barata do vizinho o levava inteiro
             tem = E['lugares'][de]['estoque'].get(bem, 0); q = int(min(tem * K['lote'], mercado.alvo(E, para, bem) * K['teto']))
             if q < 1: continue
             preco = (mercado.preco(E, de, bem) + mercado.preco(E, para, bem)) / 2; v = int(q * preco)

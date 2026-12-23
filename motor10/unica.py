@@ -572,7 +572,7 @@ def diz(chave, degrau=None, curto=False, v=None):
 def linhas_classe(habs, degrau=None, curto=False, v=None):
     """as linhas de uma lista de habilidades (da_classe): as que se usam, uma cada; as passivas, numa linha só"""
     at = [o for o in habs if o['quando'] != 'passiva']; ps = [o for o in habs if o['quando'] == 'passiva']
-    return [diz(o['chave'], degrau, curto, v) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
+    return [diz(o['chave'], degrau, curto, v) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto).rstrip('.') for o in ps) + ('' if curto else '.')] if ps else [])      # (a equipe, o jogador de ofício) dizia "blocos a menos na obra: 1.; o Olho de Runa"
 
 
 def linhas(E, pid, so=None):

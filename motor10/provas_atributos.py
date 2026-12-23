@@ -466,7 +466,8 @@ def at12(n):
             if not m or (m.group(3) or '') != quer or soma != r['total'] or f"= {r['total']}" not in l: ruins.append(f'{v}: {l}')
         E['turno']['dados'].clear()
         cv = '\n'.join(caca.ver(E, 'eu')); quer_atr = T.atr_diz(v).replace('-', '−')
-        if f'O rastro: 2d20 + {quer_atr} contra {T.cd(20)}' not in cv or f'A coleta: 2d20 + {quer_atr} (minério' not in cv or f'{caca.coleta_base(2)} na Rara' not in cv: ruins.append(f'{v}: a caça não diz "{quer_atr}"')
+        menos = lambda x: x.replace('+ −', '− ')
+        if menos(f'O rastro: 2d20 + {quer_atr} contra {T.cd(20)}') not in cv or menos(f'A coleta: 2d20 + {quer_atr} (minério') not in cv or '+ −' in cv or f'{caca.coleta_base(2)} na Rara' not in cv: ruins.append(f'{v}: a caça não diz "{quer_atr}"')
         c = fala.conta(E, 'eu', None, 'medio'); f_ = fala.diz_conta(E, c); k += 1
         if (('+ ' + quer + ' ') if quer else '2d20 +') not in f_ and v >= 25: ruins.append(f'{v}: a fala não diz os dados: {f_}')
         if c['cd'] != 25 + 6 + c['vont'] or f"25 + 6 por degrau + {c['vont']} da Vontade" not in f_: ruins.append(f'{v}: a fala não diz o número: {f_}')
