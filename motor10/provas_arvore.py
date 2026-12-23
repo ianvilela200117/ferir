@@ -121,6 +121,11 @@ def ar4():
     q = dict(nome='Q', nivel=30, estado='vivo', maestria={'forja': 8}, arvore=['forja_olho', 'forja_leve'])
     pr, sobra = arvore.prumo(q, 'forja', 5, 5)
     if (pr, sobra) != (5, 2): erros.append(f"o prumo no teto: {(pr, sobra)} (esperado: 5 e 2 cheios)")
+    # (o jogador de guerra) a árvore marca com ▸ o que a compra aceita agora, e só isso
+    import re
+    for quem in (p, q, dict(q, nivel=60, maestria={'forja': 8, 'espada': 4})):
+        m = {c: s for arv in A.ARVORES for s, c in re.findall(r'^\s+([■▸✗□]) .*?\[(\w+), ', arvore.ver_arvore(quem, arv), re.M)}; mau = [c for c, s in m.items() if (s == '▸') != (arvore.recusa(quem, c) is None)]
+        if mau or len(m) < 100 or quem.get('nivel') == 60 and '▸' not in m.values(): erros.append(f'a marca ▸ de {quem["nome"]}, nível {quem["nivel"]}: {len(m)} nós lidos, {mau[:4]} fora do que a compra diz')
     L.append(f"  {ok(not erros)}  AR4 AS REGRAS DA COMPRA: " + ('a forquilha, o degrau, a mão, os pontos, o selo, o cruzamento, as vagas e o prumo que vira cheio, como escrito' if not erros else '; '.join(erros)))
     return L
 

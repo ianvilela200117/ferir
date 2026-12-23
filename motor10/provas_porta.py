@@ -482,6 +482,9 @@ def pt8():
     if x:
         L = batida._L(E, pid); l = E['lugares'][L['est']]; t = porta.estrada_diz(E, L['est']); s = diz(caixa.responde, copy.deepcopy(E), x, 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b')
         R['acompanha: o caminho e o perigo dele estão no pedido e na resposta, com a hora de sair'] = t in ' '.join(E['mundo']['caixa'][x]['opcoes'].values()) and t in s and P.LEVA_AVISO[:-1] in s and regiao.perigo_diz(E, L['est']) in t and L['paga'] <= (P.BATE['acompanha']['paga'] + l['perigo'] - 1) * l['longe']
+        # (o jogador de guerra) aceito o pedido, sair por aquela estrada sem ele para a ordem e pergunta; com ele, ou antes da resposta, não
+        Z = copy.deepcopy(E); quieto(caixa.responde, Z, x, 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b'); f = viagem.espera_quem(Z, pid, L['destino'])
+        R['acompanha: quem vai saindo sem ele para, e a tela dá as duas ordens'] = f"`viagem.py ir {L['destino']} com={L['de']}`" in f and f"`viagem.py ir {L['destino']} sozinho`" in f and not viagem.espera_quem(Z, pid, L['destino'], [L['de']]) and not viagem.espera_quem(E, pid, L['destino'])
         X = copy.deepcopy(E); X['mundo']['caixa'].pop(x); X['turno']['perguntas'] = []; X['gente'][pid]['marca']['porta'] = dict(porta._m(X, pid), L=None, quem=[])
         for e, o in regiao.estradas(X, L['onde']): X['lugares'][e]['bando'] = 40
         R['acompanha: quando todas as estradas dali são das piores, ninguém pede companhia'] = not quieto(batida.bate, X, pid, 'acompanha')
