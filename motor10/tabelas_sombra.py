@@ -3,6 +3,7 @@
   1. O GESTO ESCONDIDO na masmorra: abrir, procurar, desarmar, pegar e contornar com gente na sala, sem que ela veja
   2. A MÃO NA BOLSA: o furto na vila (a base dele, o 20 + a Percepção, o 1d6, o triplo e os 3 dias, segue no tabelas_manha.FURTO)
   3. SEM PRATA: o recado, o olheiro e o achado
+  4. AS PALAVRAS que cada comando da masmorra e da mão na bolsa conhece (a que ele não conhece recusa, em vez de sumir calada)
 Mudar a sombra é mudar esta página e rodar `provas_sombra.py` (e o `provas_manha.py`, que guarda a renda do furto). Esta página não importa nada.
 """
 
@@ -51,3 +52,15 @@ ACHADO = 3              # o achado: 1d3 de prata caída da bolsa de alguém com 
 ACHADO_CD = 26          # o teste: 2d20 + Percepção + manha, contra isto mais o degrau da régua nova
 ACHADO_DIZ = ('debaixo da banca onde {a} parou', 'entre as pedras da fonte, onde {a} se abaixou para beber', 'na lama do pátio, no rastro de {a}', 'na palha da estrebaria, onde {a} desmontou')
 DEVOLVE = 1             # devolver a prata achada, no mesmo dia: o dono lembra (uma vez por pessoa)
+
+# ---------- 4. as palavras da linha de comando ----------
+# comando: (quantas palavras livres leva: a sala, a peça, o número; as palavras fixas que valem; as opções CHAVE=valor; como se escreve). quem=ID vale em todos. O que não está aqui confere sozinho.
+PALAVRAS = {
+    'masmorra': {
+        'ver': (0, (), (), 'ver'), 'ir': (1, ('escondido',), (), 'ir SALA [escondido]'), 'escutar': (1, (), (), 'escutar SALA'), 'procurar': (0, (), (), 'procurar'),
+        'abrir': (2, (), (), 'abrir SALA|guardado [gazua|chave|força]'), 'desarmar': (1, (), (), 'desarmar [N]'), 'contornar': (1, (), (), 'contornar [N|SALA]'), 'disparar': (1, (), (), 'disparar [N]'),
+        'atacar': (0, ('passagem', 'quebra'), ('inicio',), 'atacar [inicio=longe|perto|colado] [passagem [quebra]]'), 'esperar': (0, (), (), 'esperar'), 'recuar': (0, ('quebra',), (), 'recuar [quebra]'),
+        'pegar': (1, (), (), 'pegar [tudo|prata|ITEM]'), 'punhado': (0, (), (), 'punhado'), 'descansar': (1, (), ('vigia',), 'descansar N [vigia=ID]'), 'ordem': (1, (), (), 'ordem ID,ID,...'),
+        'luz': (1, (), ('quem_luz',), 'luz tocha|feitiço|nada'), 'voltar': (0, (), (), 'voltar'), 'sair': (0, (), (), 'sair'),
+        'descer': (1, ('porta',), ('com', 'ordem', 'luz', 'quem_luz', 'porta'), 'descer [MASMORRA] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]')},
+    'manha': dict({k: (0, (), (), k) for k in ('multa', 'cepo', 'recado', 'olheiro', 'achado', 'devolve')}, furtar=(9, ('ver',), (), 'furtar [NOME] [ver]'))}

@@ -3,7 +3,7 @@
 
   A MASMORRA é um lugar do mapa (tipo "masmorra"), vizinho de uma vila ou de um ermo, a alguns blocos de caminho. Por dentro tem SALAS, e cada sala é um lugar pequeno
   (tipo "sala") ligado às outras por passagens: a contagem das criaturas, a prata no chão, a peça largada e a morte de quem cai lá dentro usam as regras de hoje.
-  DESCER é um ato aberto, como a saída de caça: fica escrito em quem comanda (marca.masmorra, a descida) e em quem vai junto ({"de": quem comanda}). Quem está na
+  DESCER é um ato aberto, como a saída de caça: fica escrito em quem comanda (a descida) e em quem vai junto (de quem ela é). Quem está na
   descida está FORA (estado.fora diz a sala do grupo): os atos da vila são recusados, come-se da própria carga.
   O TEMPO lá dentro anda em LANCES de 20 minutos (ir 1, escondido 2, procurar 2, abrir 1...). Doze lances fecham um BLOCO pelo ato.passa, para o grupo inteiro: só
   então o relógio anda, a tocha de quem leva a luz se gasta, o alarme cai, o treino do ladino conta, e o mundo rola o que vagueia.
@@ -11,13 +11,14 @@
   uma ferida leve no braço, no evento do bloco, e a Mana fica — o conserto E). Sem luz, quem não vê no escuro anda no dobro dos lances, não procura,
   não abre com gazua e não desarma (arromba, sim); a luta tem o escuro (−4 no golpe, −8 no tiro).
   O ENCONTRO: quem vê primeiro escolhe. O grupo que anda escondido rola o teste do mais barulhento (o dado do ladino) contra 20 + a Percepção do melhor vigia
-  da sala (alerta +4, dormindo −6; o morto não dorme): passou, vê primeiro (atacar com eles surpreendidos, esperar, recuar sem ser visto). Notado por quem está
+  da sala (alerta +4, dormindo −6; o morto não dorme): passou, vê primeiro (atacar com eles surpreendidos, esperar, recuar sem ser visto, ou mexer na sala
+  sem ser visto: abrir, procurar, desarmar, pegar, contornar SALA, um gesto por vez, cada um mais difícil que o outro: sombra.py). Notado por quem está
   alerta (ou arma emboscada), quem vai na frente testa a atenção: falhou, o grupo é surpreendido. A porta fechada com gente atrás: a luta começa colada.
   A ARMADILHA bate como uma arma da categoria dela (a conta do aço). Quem vai na frente a vê de passagem, 6 mais difícil; procurar é a rolagem inteira (oculta).
   Achada: desarmar (a gazua), contornar (a do chão), disparar de longe, ou deixá-la. A FECHADURA é a armadura da gazua; a força arromba, e faz barulho.
   O ALARME (0 a 5): a luta, o arrombar e a armadilha que faz barulho o sobem; cai 1 por bloco sem barulho e volta a 0 na virada. Com 2, quem mora lá está alerta;
   com 4, quem está na sala vizinha vem, depois da luta. O QUE VAGUEIA: 1 em 6 por bloco, mais 10 pontos por ponto de alarme.
-  A LUTA é a do `ato.py luta`, com as paradas de sempre: este script monta o cenário (o grupo na ordem de marcha, a largura da sala, a luz, a surpresa, o chefe) e,
+  A LUTA é a de sempre, com as mesmas paradas (`masmorra.py luta`): este script monta o cenário (o grupo na ordem de marcha, a largura da sala, a luz, a surpresa, o chefe) e,
   no fim, faz as contas: quem morreu sai da contagem da sala, o despojo é pela categoria de quem morreu, o chefe do fundo morto é a primeira limpeza.
   O TESOURO é prata que já existe, posta pelo gerador. Pegar reparte a prata e os bens em partes iguais entre quem está na descida; a peça fica com quem a pega, e quem a
   pega paga a cada um dos outros a parte dele nela (parte_peca; sem a prata, ela segue ali). O que ficou junto do corpo de quem morreu na sala (estado.junto) não é tesouro.
@@ -33,13 +34,14 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 masmorra.py procurar [quem=ID]                        procura na sala: armadilha, passagem escondida (2 lances; ocultas)
   python3 masmorra.py abrir SALA|guardado [gazua|chave|força] [quem=ID]      a porta da passagem, ou o que a sala guarda (1 lance por tentativa)
   python3 masmorra.py desarmar [N] [quem=ID] · contornar [N] · disparar [N]   a armadilha achada (1 lance cada)
+  python3 masmorra.py contornar SALA                            com gente na sala, sem ser visto: o grupo passa ao largo deles e entra em SALA (2 lances; no escuro, o dobro)
   python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] · esperar · recuar [quebra]      diante de quem apareceu
                                                                 (recuar, e `passagem`, que recua à boca, com quem jurou o Corpo de Pedra no grupo: para e pergunta; `quebra` é o "quebro")
   python3 masmorra.py luta ["Nome: ordem"] ["grupo: ordem"]     a luta aberta (é o `ato.py luta roda`); acabada, as contas
   python3 masmorra.py pegar [tudo|prata|ITEM] [quem=ID]         o que a sala guarda (1 lance; quem fica com a peça paga a parte dos outros nela)
   python3 masmorra.py punhado [quem=ID]                         do tesouro do dragão que dorme, escondido na câmara dele (1 lance; cada um, um teste contra a vigília)
   python3 masmorra.py descansar N [vigia=ID]                    dorme N blocos no chão, ali (o que vagueia rola a cada bloco)
-  python3 masmorra.py ordem ID,ID,... · luz tocha|feitiço|nada [quem=ID]      a ordem de marcha · a luz (sem lance)
+  python3 masmorra.py ordem ID,ID,... · luz [tocha|feitiço|nada] [quem=ID]    a ordem de marcha · a luz (sem lance; sem dizer qual, só mostra)
   python3 masmorra.py voltar · sair                             volta pelas salas andadas até a entrada (1 lance por sala) · sai e volta para casa
   (só quem tem a única: `unica.py ver`) fio (com quem apareceu à frente) · marca · descer ... porta · amarra [com=ID,ID] · desamarra · calado · chao
   SÓ O MESTRE: python3 masmorra.py mapa [MASMORRA] · gera MOLDE "Nome" [vizinho=LUGAR] [niveis=N] [cat=K] [longe=N] · larga "por quê"
@@ -879,7 +881,8 @@ def _aqui(E, pid):
     if not d: return []
     sid = d['sala']; l = _sala(E, sid); L = []
     gd = l.get('guardado')
-    if isinstance(gd, dict) and not gd.get('aberto'): L.append(f"Aqui há {gd['nome']}, fechad{'a' if gd['nome'].startswith('a ') else 'o'}" + (' (com fechadura)' if gd.get('fechadura') is not None else '') + f": `masmorra.py abrir guardado`.")
+    if d.get('fase') == 'encontro': L += __import__('sombra').a_vista(E, pid, d)      # (a equipe, sombra) com gente à frente, a tela não conta o que o escuro esconde, nem oferece o `pegar` que seria recusado
+    elif isinstance(gd, dict) and not gd.get('aberto'): L.append(f"Aqui há {gd['nome']}, fechad{'a' if gd['nome'].startswith('a ') else 'o'}" + (' (com fechadura)' if gd.get('fechadura') is not None else '') + f": `masmorra.py abrir guardado`.")
     else:
         tem = _tesouro(E, sid)
         if tem: L.append(f"Aqui há o que pegar: {tem} (`masmorra.py pegar`).")
@@ -1642,7 +1645,7 @@ def _agora(E, pid):
     base = (f"{_em(E, d['sala'])} ({_largura_diz(_sala(E, d['sala']))}), {_de(E, d['masmorra'])}, desde o Dia {d.get('dia')}; {caca._bl(d.get('blocos', 0))} lá dentro; "
             f"{_lances(d.get('lances', 0))} andados: {_s(K.LANCES_BLOCO - d.get('lances', 0), 'falta', 'faltam')} {K.LANCES_BLOCO - d.get('lances', 0)} para o bloco fechar")
     f = d.get('fase')
-    if f == 'encontro': return base + '; HÁ GENTE À FRENTE: `masmorra.py atacar`, `esperar` ou `recuar`'
+    if f == 'encontro': return base + '; HÁ GENTE À FRENTE: ' + __import__('sombra').saida_do_encontro(d)      # (a equipe, sombra) visto, não se espera
     if f == 'luta': return base + f"; EM LUTA: `masmorra.py luta \"{p['nome']}: atacar\"`"
     if f == 'armadilha': return base + '; PARADO diante de armadilha achada: `desarmar`, `contornar` ou `disparar`'
     return base
@@ -2045,6 +2048,7 @@ def main(a=None):
             'voltar', 'sair', 'larga', 'mapa', 'gera')
     import unica_oficio
     if not pos or pos[0] not in cmds and unica_oficio.U.sem_acento(pos[0]) not in unica_oficio.ORDENS['masmorra']: print(__doc__); return
+    if pos[0] in cmds: pos = __import__('sombra').palavras('masmorra', pos, op)      # (a equipe, sombra) a palavra que o comando não conhece recusa, em vez de sumir calada
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E); unica_oficio.DITO = {k: v for k, v in op.items() if k in ('inicio',)}
     if pos[0] not in cmds:                                  # (a etapa 310, a parte 10) as ordens das únicas lá embaixo: o fio, a porta, a correia, o chão
         unica_oficio.ato_abre(E, pid); out = unica_oficio.ato_fecha(E, pid, unica_oficio.ordem(E, pid, 'masmorra', pos, op)); estado.grava(E); print(_txt(out)); print(ato.ultima_linha(E, pid)); return
@@ -2065,6 +2069,7 @@ def main(a=None):
         estado.grava(E); print(f"{pos[2]} ({pos[1]}) nasceu, vizinha {_de(E, viz)}: o mapa é do Mestre (`masmorra.py mapa {ef[0][2]}`)."); return
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver': print('\n'.join(ver(E, pid) or [f"{E['gente'][pid]['nome']} não tem masmorra vizinha nem descida aberta."])); return
+    if pos[0] == 'luz' and not ''.join(pos[1:]).strip(): print(__import__('sombra').que_luz(E, pid)); return      # (a equipe, sombra) sem dizer qual, só mostra: antes, apagava
     arg = pos[1] if len(pos) > 1 and not (pos[0] == 'descer' and pos[1] == 'porta') else None
     if pos[0] == 'descer': R = descer(E, pid, arg, com=[c for c in op.get('com', '').split(',') if c], ordem=[c for c in op.get('ordem', '').split(',') if c] or None, luz=op.get('luz'), quem_luz=op.get('quem_luz'), porta_=op.get('porta', '') if 'porta' in op or 'porta' in pos[1:] else None)
     elif pos[0] == 'ir':

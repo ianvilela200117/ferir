@@ -78,9 +78,22 @@ def toma_o_lugar(S, f, a):
 # ==================== 2. O QUE O GRUPO SABE ====================
 def ha_gente(E, pid, d):
     """a recusa de quem pede outra coisa com gente à frente: só o que o grupo sabe (no escuro ele ouviu, e não contou), e o que dá para fazer dali"""
-    MS = _MS(); enc = d['encontro']; visto = enc.get('viu') != 'grupo'
+    MS = _MS(); enc = d['encontro']
     quem = 'no escuro, e não se sabe quantos' if as_cegas(E, pid, d) else MS._diz_bando(enc['n'], enc.get('chefe') and {'qual': enc['chefe']}, enc.get('dragao') and {'nome': enc['dragao']})
-    return f"há gente à frente ({quem}): `masmorra.py atacar`" + (' ou `recuar`' if visto else ', `esperar` ou `recuar`' + (', ou um gesto escondido (`abrir`, `procurar`, `desarmar`, `pegar`, `contornar SALA`)' if escondido(d) else ''))
+    return f"há gente à frente ({quem}): {saida_do_encontro(d)}"
+
+
+def saida_do_encontro(d):
+    """o que dá para fazer com gente à frente: visto, a luta ou o recuo; sem ser visto, também a espera e o gesto escondido"""
+    return '`masmorra.py atacar`' + (' ou `recuar`' if (d.get('encontro') or {}).get('viu') != 'grupo' else ', `esperar` ou `recuar`' + (', ou um gesto escondido (`abrir`, `procurar`, `desarmar`, `pegar`, `contornar SALA`)' if escondido(d) else ''))
+
+
+def a_vista(E, pid, d):
+    """(o gancho do masmorra._aqui) o que a sala guarda, com gente à frente: no escuro, nada (a tela contava a prata que ninguém via); sem ser visto, quem diz é a linha dos gestos, com a chance;
+    visto, o que está à vista, sem oferecer o `pegar` que seria recusado"""
+    MS = _MS(); sid = d['sala']; gd = MS._sala(E, sid).get('guardado')
+    if not MS._alguem_ve(E, pid, d) or escondido(d): return []
+    x = gd['nome'] if isinstance(gd, dict) and not gd.get('aberto') else MS._tesouro(E, sid); return [f"À vista: {x}."] if x else []
 
 
 # ==================== 3. O GESTO ESCONDIDO ====================
@@ -390,10 +403,18 @@ def _flagra(E, pid, v, q, lid):
     return t + (f"\n{_escolhe(E, pid)}" if presa(E) else '')
 
 
+def _conta_da_guarda(p):
+    """o que a guarda tem contra a pessoa (sombra_preso), inteiro; None se não há nada (a marca torta não prende ninguém, nem quebra a mesa)"""
+    m = _m(p, 'preso'); return m if isinstance(m, dict) and isinstance(m.get('onde'), str) and isinstance(m.get('multa'), int) else None
+
+
+def _vitima(E, m): return _nome(E, m['vitima']) if m.get('vitima') in E['gente'] else 'alguém'
+
+
 def _preso(E, pid):
-    """o que a guarda tem contra ele (sombra_preso), se ele está na vila que o segura; senão recusa com a frase"""
-    m = _m(E['gente'][pid], 'preso')
-    if not isinstance(m, dict): sys.exit('a guarda não segura ninguém. Nada mudou.')
+    """o que a guarda tem contra ele, se ele está na vila que o segura; senão recusa com a frase"""
+    m = _conta_da_guarda(E['gente'][pid])
+    if not m: sys.exit('a guarda não segura ninguém. Nada mudou.')
     if estado.onde(E, pid) != m['onde']: sys.exit(f"é a guarda {estado.de(E, m['onde'])} que espera por isso: só lá. Nada mudou.")
     return m
 
@@ -401,16 +422,16 @@ def _preso(E, pid):
 def _escolhe(E, pid):
     """a escolha de quem foi pego, com o preço de cada saída"""
     import tabelas_manha as TM
-    p = E['gente'][pid]; m = _m(p, 'preso'); lid = m['onde']; pode = _dic(p, 'multas').get(lid, 0) < TS.MULTAS
+    p = E['gente'][pid]; m = _conta_da_guarda(p); lid = m['onde']; pode = _dic(p, 'multas').get(lid, 0) < TS.MULTAS
     return 'ESCOLHA: ' + (f"`manha.py multa` ({m['multa']} de prata, que vão para o caixa {estado.de(E, lid)}; você tem {p['moedas']})" if pode else f"(a guarda daqui já aceitou a sua multa {TS.MULTAS} vezes, e não aceita mais)") \
         + f"{' ou' if pode else ''} `manha.py cepo` ({TM.FURTO['preso_dias']} dias na praça, a pão e água)."
 
 
 def presa(E):
     """(o gancho do estado.sem_luta) a guarda segura o personagem, e ele ainda não escolheu: a frase da tranca. None se ninguém o segura (longe daquela vila, ela só espera)"""
-    pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _m(p, 'preso')
-    if not isinstance(m, dict) or p.get('estado') != 'vivo' or estado.onde(E, pid) != m.get('onde'): return None
-    return f"a guarda segura {p['nome']} pela mão na bolsa de {_nome(E, m['vitima']) if m.get('vitima') in E['gente'] else 'alguém'}: nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
+    pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _conta_da_guarda(p)
+    if not m or p.get('estado') != 'vivo' or estado.onde(E, pid) != m['onde']: return None
+    return f"a guarda segura {p['nome']} pela mão na bolsa de {_vitima(E, m)}: nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
 
 
 def multa(E, pid):
@@ -440,8 +461,7 @@ def cepo(E, pid):
 
 def solta(E, pid, por=''):
     """`manha.py solta "por quê"`: a mão do Mestre, quando a cena mudou (a fuga, a luta com a guarda, alguém que falou por ele): tira a tranca, e o porquê fica no registro"""
-    m = _m(E['gente'][pid], 'preso')
-    if not isinstance(m, dict): sys.exit('a guarda não segura ninguém. Nada mudou.')
+    if not isinstance(_m(E['gente'][pid], 'preso'), dict): sys.exit('a guarda não segura ninguém. Nada mudou.')
     if not por.strip(): sys.exit('diga por quê: `manha.py solta "o mercador falou por ele"`. Nada mudou.')
     estado.aplica(E, 'mestre', [_poe(pid, 'preso', None)], onde=estado.onde(E, pid), quem=[pid], texto=f"a guarda solta {_nome(E, pid)}: {por.strip()}"); return f"A guarda solta {_nome(E, pid)}: {por.strip()}."
 
@@ -534,8 +554,8 @@ def achado(E, pid):
 def devolve(E, pid):
     """`manha.py devolve`: a moeda achada hoje volta para o dono, e ele lembra (uma vez por pessoa). Não custa tempo"""
     p, lid = _mundo(E, pid, 'devolver'); m = _m(p, 'achado')
-    if not isinstance(m, dict) or m.get('dia') != _dia(E) or m.get('onde') != lid: sys.exit('não há moeda achada hoje, aqui, para devolver. Nada mudou.')
-    a, q = m['de'], m['prata']
+    if not isinstance(m, dict) or m.get('dia') != _dia(E) or m.get('onde') != lid or not isinstance(m.get('prata'), int): sys.exit('não há moeda achada hoje, aqui, para devolver. Nada mudou.')
+    a, q = m.get('de'), m['prata']
     if a not in _daqui(E, pid): sys.exit(f"{_nome(E, a) if a in E['gente'] else 'o dono'} não está mais aqui: a moeda fica. Nada mudou.")
     if p['moedas'] < q: sys.exit(f"{p['nome']} já não tem os {q} de prata para devolver. Nada mudou.")
     ef = _uma_vez(E, a, pid, 'achou a minha prata, e devolveu', TS.DEVOLVE)
@@ -559,9 +579,9 @@ def mesa(E):
     import gente
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
     if not isinstance(p, dict) or p.get('estado') != 'vivo' or not gente.tem(E): return []
-    m = _m(p, 'preso'); lid = estado.onde(E, pid)
-    if isinstance(m, dict) and lid == m.get('onde'): return [f"**A GUARDA SEGURA VOCÊ** (a mão na bolsa de {_nome(E, m['vitima']) if m.get('vitima') in E['gente'] else 'alguém'}). {_escolhe(E, pid)}"]
-    x = [f"**A guarda {estado.de(E, m['onde'])} espera você** pela mão na bolsa de {_nome(E, m['vitima']) if m.get('vitima') in E['gente'] else 'alguém'}: ao voltar lá, a multa ({m['multa']} de prata) ou o cepo."] if isinstance(m, dict) and m.get('onde') in E['lugares'] else []
+    m = _conta_da_guarda(p); lid = estado.onde(E, pid)
+    if m and lid == m['onde']: return [f"**A GUARDA SEGURA VOCÊ** (a mão na bolsa de {_vitima(E, m)}). {_escolhe(E, pid)}"]
+    x = [f"**A guarda {estado.de(E, m['onde'])} espera você** pela mão na bolsa de {_vitima(E, m)}: ao voltar lá, a multa ({m['multa']} de prata) ou o cepo."] if m and m['onde'] in E['lugares'] else []
     if estado.fora(E, pid) or E['lugares'].get(lid, {}).get('tipo') not in M.POVOADOS: return x
     al = alerta(E, pid, lid)
     if al: x.append(f"**De olho na bolsa:** aqui todo furto está {_al_diz(E, pid, lid)} mais difícil (o último some no Dia {max(y[0] for y in furtos(E, pid, lid)) + TS.ALERTA_DIAS}).")
@@ -592,9 +612,36 @@ def junta(L):
     return out
 
 
+# ==================== 7. A LINHA DE COMANDO ====================
+def palavras(script, pos, op):
+    """(o gancho do masmorra.main) a palavra que o comando não conhece RECUSA com a frase: antes, `ir SALA escondda` andava às claras, `sair blocos=9` saía, e ninguém dizia nada. Devolve as
+    palavras, com as fixas na grafia certa (`escondida` vale por `escondido`)"""
+    import tabelas_unicas as U
+    v = TS.PALAVRAS[script].get(pos[0] if pos else None)
+    if v is None: return pos
+    livres, fixas, ops, uso = v; out = [pos[0]]; n = 0
+    def nao(x): sys.exit(f'não entendi "{x}": `{script}.py {uso}`. Nada mudou.')
+    for x in (y for y in pos[1:] if y.strip()):
+        s = U.sem_acento(x); f = next((y for y in fixas if s == y or (y == 'escondido' and s.startswith('escondid'))), None)
+        if f: out.append(f)
+        elif n < livres: n += 1; out.append(x)
+        else: nao(x)
+    for k, x in op.items():
+        if k not in ops and k not in ('quem', 'por'): nao(f'{k}={x}')
+    return out
+
+
+def que_luz(E, pid):
+    """(o gancho do masmorra.main) `masmorra.py luz` sem dizer qual SÓ MOSTRA a luz do grupo e o que há para acender (antes, apagava)"""
+    MS = _MS(); p, d = MS._minha(E, pid); g = MS._grupo(E, pid, d); t = [c for c in g if (E['gente'][c].get('carga') or {}).get('tocha', 0) >= 1]; f = [c for c in g if MS._sabe_luz(E['gente'][c])]
+    x = ([f"`masmorra.py luz tocha` ({MS._e(MS._pn(E, c) + ' leva ' + str(E['gente'][c]['carga']['tocha']) for c in t)})"] if t else []) + (["`masmorra.py luz feitiço` (" + MS._e(MS._pn(E, c) for c in f) + ')'] if f else []) + (['`masmorra.py luz nada` (apaga)'] if (d.get('luz') or {}).get('tipo') else [])
+    return MS._txt(f"A luz do grupo: {MS._luz_diz(E, d.get('luz'))}." + (' ' + ' · '.join(x) if x else ' Ninguém leva tocha nem sabe o feitiço.') + ' (só olhou: nada mudou)')
+
+
 def comando(pos, op):
     """(o gancho do manha.main) os atos da mão na bolsa e do dia sem prata: faz, grava ANTES de falar, e diz"""
     import ato
+    pos = palavras('manha', pos, op)
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E); w, r = pos[0], list(pos[1:])
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     antes = E['relogio']['eventos']
