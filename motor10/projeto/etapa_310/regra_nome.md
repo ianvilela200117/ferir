@@ -24,7 +24,7 @@ O marco: `entrada/nome` (só o marco: nada nasce, nada muda de mão, a prata nã
 
 ### NN.3 O preço de ter o nome na lâmina
 - **A mão ruim.** Uma compra em seis não é compra: a peça **some da prateleira** e vai para o bando de uma estrada dali. A mesa diz que sumiu; quem a tem é segredo do Mestre. Enquanto está com o bando, rola **1 em 4 por semana** um crime falado (no máximo um a cada 28 dias no mundo): a notícia sai com o nome de quem forjou, e até **3 pessoas** do lugar lembram (**−2** cada uma). Se há guarda, ele vem perguntar, por carta: **(a)** conta como é a peça: por 28 dias a ronda dali soma **+3**, e, se a ronda a traz de volta, o lugar esquece o mal; **(b)** nega: acreditam **metade das vezes** (com o sinete dele na peça, nunca), e o guarda que não acredita lembra (−2).
-- **A volta.** A ronda que vence o bando traz a peça com a chance de quantos caíram sobre quantos eram. Se o bando acaba, ela aparece na loja do lugar. E o encontro da estrada avisa: "um deles traz a sua espada". Ele luta com ela, e **quem o derruba fica com ela**.
+- **A volta.** A ronda que vence o bando traz a peça com a chance de quantos caíram sobre quantos eram. Se o bando acaba, ela aparece na loja do lugar. E o encontro da estrada avisa: "um deles traz a sua espada". Ele luta com ela: **vencida a luta, com ele no chão, a peça é do personagem**; se ele fugiu, ela foi junto.
 - **O ladrão.** Quem anda com **3 peças** dele, todas com feito, corre **1 em 8 por semana** de perder uma à noite.
 
 ### NN.4 O título que vale
@@ -44,7 +44,7 @@ As alcunhas boas já corriam de boca em boca. Agora **uma por vez vale**: `pytho
 **Uma vez por mês**, num povoado, alguém conta uma história sobre **um** dos feitos primeiros que ainda estão abertos no mundo. O primeiro vem uma semana depois de a regra entrar, ou de o personagem nascer. O boato dá a pista e a fonte; **nunca o nome do dom, nem a alcunha, nem a lista**. Fica 7 dias na mesa e depois no `dons.py ver`; o mesmo só se conta de novo depois de 112 dias. **Uma vez em três**, um aventureiro das redondezas também ouviu e corre: tem de 21 a 35 dias, e consegue **uma vez em quatro**. Se consegue, o feito é dele, a porta fecha, e a mesa diz quem fez primeiro. (Os feitos de obra ninguém corre: aventureiro não forja.)
 
 ### NN.6 O orgulho da obra
-A **primeira** peça da vida em cada categoria muda quem a fez: **Rara +1, Épica +2, Única +4, Lendária +8, Mítica +12**, no atributo da parte da obra que mais rendeu (dos dois da parte, o menor; no amuleto e no foco, que têm um dado só, o atributo do dado). Cada **obra-prima** (dois dados abrindo em 20) dá **+1, até 5 na vida**. O teto é de **20 na vida**. A mesa mostra "ORGULHO: +3" em "Você".
+A **primeira** peça da vida em cada categoria muda quem a fez: **Rara +1, Épica +2, Única +4, Lendária +8, Mítica +12**, no atributo da parte da obra que mais rendeu (dos dois da parte, o menor; no amuleto e no foco, que têm um dado só, o atributo do dado). Cada **obra-prima** (dois dados abrindo em 20) dá **+1, até 5 na vida**. O teto é de **20 na vida**. A mesa mostra "ORGULHO: +3 de 20" em "Você" e, no povoado, a peça que o leva embora se a loja a comprar.
 **A fraqueza:** é a peça que o fez. **Vendida na loja, o ponto vai com ela**, e não volta se ele a comprar de novo. Em uso, guardada, dada ou entregue numa encomenda, o ponto fica; no reforço, passa à peça nova. O personagem que já tinha uma peça daquela categoria antes da regra não ganha a primeira dela outra vez.
 
 ### NN.7 A mesa

@@ -418,7 +418,7 @@ def nucleo(E, pid, nid):
     reg = dict(id=oid, lugar=p['lugar'], de=pid, tipo='arma', familia=w['familia'], cat=cat, cobre=None, prata=paga, ate=hoje + N.NUCLEO_PRAZO, falha=N.NUCLEO_FALHA, fama=0)
     a = [unica_gente._poe(eu, 'obra', dict(L=L + [reg])), ['item', nid, 'dono', 'poe', eu], ['item', nid, 'historia', 'junta', f"Dia {hoje}: {p['nome']} o deixou com {_nome(E, eu)}, para {um} {w['familia']}"],
          ['mundo', 'oculto', f'lamina_nucleo.{nid}', 'poe', dict(quem=pid, eu=eu, id=oid, dia=hoje, ate=hoje + N.NUCLEO_PRAZO, cat=cat, familia=w['familia'])]]
-    xid = caixa.nova(E, pid, f"{um} {w['familia']} de categoria {T.CATS[cat]} feit{um[2:] or 'o'} com {nu['nome']}, que fica com você até lá: {paga} de prata na entrega, em {N.NUCLEO_PRAZO} dias", hoje + 7,
+    xid = caixa.nova(E, pid, f"{um} {w['familia']} {fem} com {nu['nome']}, que fica com você até lá: {paga} de prata na entrega, em {N.NUCLEO_PRAZO} dias", hoje + 7,
                      dict(a=f'aceita o núcleo e a obra (sai {fem} ou não serve)', b='diz não: o núcleo vai à capital'), dict(a=a, b=[]), 'b', motivo='o seu nome chegou lá antes do nome do ferreiro da capital; quem fica com núcleo alheio e não entrega ganha fama de ladrão')
     if not xid: return False
     estado.aplica(E, 'rival', [['mundo', 'oculto', f'lamina_nucleo.{nid}', 'poe', dict(quem=pid, eu=eu, xid=xid, dia=hoje)]], quem=[pid], texto=f"{p['nome']} oferece {nu['nome']} a {_nome(E, eu)}"); return True
@@ -754,13 +754,14 @@ def vendida(E, pid, iid, ef):
 
 
 def voce(E):
-    """a linha do ORGULHO (em "Você"): quanto já tem, e qual peça ainda na mão dele o leva embora se for à loja"""
+    """a linha do ORGULHO (em "Você"): quanto já tem; e, no povoado, qual peça ainda na mão dele o leva embora se for à loja"""
     eu = estado.eu(E)
     if not vale(E) or not _vivo(E, eu): return []
     o = _org(E['gente'][eu])
     if not o.get('total'): return []
-    I = E['itens']['itens']; meus = [f"{I[i]['nome']} ({i}): {', '.join(f'{a} +{n}' for a, n in L)}" for i, L in (o.get('pecas') or {}).items() if (I.get(i) or {}).get('dono') == eu and I[i]['cat'] <= M.PECA_LOJA_ATE]
-    return [f"ORGULHO: +{sum(n for L in (o.get('pecas') or {}).values() for _, n in L)} (ganhou {o['total']} de {N.ORGULHO_TETO} na vida)" + (' · vai embora se a loja comprar: ' + '; '.join(meus[:3]) if meus else '')]
+    import regiao
+    I = E['itens']['itens']; tem = sum(n for L in (o.get('pecas') or {}).values() for _, n in L); loja = not estado.fora(E, eu) and regiao.povoado(E, E['gente'][eu]['lugar']); meus = [f"{I[i]['nome']} ({i}): {', '.join(f'{a} +{n}' for a, n in L)}" for i, L in (o.get('pecas') or {}).items() if (I.get(i) or {}).get('dono') == eu and I[i]['cat'] <= M.PECA_LOJA_ATE] if loja else []
+    return [f"ORGULHO: +{tem} de {N.ORGULHO_TETO}" + (f" (na vida já ganhou {o['total']})" if tem != o['total'] else '') + (' · vai embora se a loja comprar: ' + '; '.join(meus[:3]) if meus else '')]
 
 
 # ==================== A MESA ====================
