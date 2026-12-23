@@ -1337,6 +1337,7 @@ def feito(E, pid, k, marcas_novas, dureza, venceu, como, diante=None, ja=()):
 def _vistas(E, S, f, pid):
     """as técnicas de batalhar que o outro lado usou nesta luta de verdade (para colher o jeito: vista 3 vezes, em 3 lutas, ou de quem foi vencido); o apelão e a assinatura não"""
     p = E['gente'][pid]; m = p.get('marca') or {}; vistas = dict(m.get('vistas') or {}); venc = list(m.get('vencidas') or []); mudou = False; venceu = S.get('fim') == f['lado']
+    if S.get('duelo') and __import__('duelo').pela_regra(S): venceu = False      # (a equipe, duelo) o jeito de quem se venceu num duelo só vem pela aposta; vê-lo conta como em toda luta
     hoje = set()                                            # uma vez por luta, por mais que a usem
     for o in S['L']:
         if o['lado'] == f['lado']: continue

@@ -23,6 +23,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 ato.py pecas                    as suas peças: o que está em uso e o que está na guarda
   python3 ato.py vestir ITEM [arma|arma2|escudo]    empunha ou veste uma peça sua (não gasta bloco); a que estava no lugar dela vai para a guarda
   python3 ato.py tirar ITEM               guarda uma peça que estava em uso
+  python3 ato.py duelo [NOME] [aposta=PRATA|ITEM|tecnica] [chance]      o duelo a primeiro sangue (duelo.py): sem nome, quem aceita um aqui
   python3 ato.py luta nova CENARIO.json ARQ.json      monta uma luta com gente do mundo ({"id": "..."} no cenário) e a hora do dia
                                           (ARQ.json só com o nome, sem pasta, fica na pasta do save, em lutas/: vai junto se o save mudar de lugar)
   python3 ato.py luta roda ARQ.json ["Nome: ordem"]...  roda até a próxima parada; no fim, a luta volta ao estado (PV, feridas, peças)
@@ -499,6 +500,7 @@ def luta_fecha(E, S, arq_luta=None):
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
     import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
     if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
+    if S.get('duelo'): import duelo; linhas += [f"  {x}" for x in duelo.fecha(E, S)]      # (a equipe, duelo) a aposta, a fama, a notícia
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 
@@ -579,6 +581,7 @@ def ultima_linha(E, pid, prata=None):
 if __name__ == '__main__':
     import signal; hasattr(signal, 'SIGPIPE') and signal.signal(signal.SIGPIPE, signal.SIG_DFL)      # a saída cortada (`| head`) acaba o comando calada, sem erro de programa: tudo já foi gravado antes de falar
     if __import__('unica_gente').comando('ato'): sys.exit()      # (a etapa 310, a parte 10) a ordem de uma única da gente
+    if __import__('duelo').comando(): sys.exit()              # (a equipe, duelo) `ato.py duelo [NOME] [aposta=...]`
     a = sys.argv[1:]
     if not a: print(__doc__); sys.exit()
     op = dict(x.split('=', 1) for x in a if '=' in x and ':' not in x); pos = [x for x in a if '=' not in x or ':' in x]

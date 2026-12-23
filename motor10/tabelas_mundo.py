@@ -125,6 +125,7 @@ EVENTOS = ['tempo', 'virada', 'comer', 'dormir', 'trabalhar', 'treinar', 'descan
            'nivel', 'jura', 'vicio', 'medida',      # a parte 2, fase 3 (9.5): o ponto de subida e a ordem do par; a jura feita, quebrada ou desfeita; o vício trocado; a conta das medidas
            'classe',        # a parte 2, fase 4: a oferta, o aceito, a recusa, a prova, o degrau, o apagar, o deixar, a missão oculta (a medida das Únicas vai no "medida")
            'fio', 'laco']   # a etapa do peso: o fio do personagem (a camada aberta, a investigação, o que o passo do inimigo faz) · os laços com peso (o presente, a paga, a corte, o pedido, a festa, quem vai embora, a traição)
+EVENTOS += ['duelo']        # (a equipe, duelo) o desafio do personagem, o duelo a que ele faltou, o que o duelo pagou
 NASCE = ('gera', 'mestre')  # só nestes eventos nasce lugar, nasce gente e nasce prata
 NA_LUTA = ('luta', 'mestre')        # com uma luta aberta no mundo, só estes eventos entram: a luta que volta ao estado e a mão do Mestre (e a nota da saída de caça que diz que está naquela luta)
 ROTINA = ('comer', 'dormir', 'descansar', 'esperar')      # o que se repete todo dia: no RETOMAR, os eventos destes tipos viram UMA linha por dia
@@ -140,6 +141,7 @@ MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_m
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
+MODULOS += ['duelo']        # (a equipe, duelo) o desafio que chega e o duelo marcado
 OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------
