@@ -769,6 +769,7 @@ def fe8(n):
     fora = {'seta': {}, 'escudo': dict(meus=[]), 'cura': {}, 'amparo': {}, 'medo': dict(inim=[gm('b1')]), 'afugentar': dict(inim=[_fera('b1')]), 'espinho': {}, 'sangria': {}, 'prender': {}, 'raízes': {}, 'lança-de-fogo': dict(inim=[gm('b1')]), 'bola-de-fogo': {}}
     for k, kw in fora.items(): S, f = cena([k], pos={EU: 0, 'b1': 2, **({'o Aldo': 0} if 'meus' not in kw else {}), **({'b2': 8} if 'inim' not in kw else {})}, **kw); fora[k] = any(o['k'] == f'{k} cheio' for o in agora.opcoes(S, f))
     Q['na cena que não o pede, a mesa não o mostra' + (f' (mostra: {[k for k, v in fora.items() if v]})' if any(fora.values()) else '')] = not any(fora.values())
+    for k in ('prender', 'raízes'): S, f = cena([k], inim=[gm('b1')], pos={EU: 0, 'o Aldo': 0, 'b1': 5}); Q[f'{k}: contra um só, a mesa não o mostra (dois curtos rendem mais), e a ordem à mão vale'] = not any(o['k'] == f'{k} cheio' for o in agora.opcoes(S, f)) and manda(S, f'lancar {k} cheio em b1') is None
     S, f = cena(['clarão', 'seta']); m = f['mana']; Q['o que só tem o curto é recusado, e diz qual dos seus tem o cheio'] = 'só tem o curto' in (manda(S, 'lancar clarão cheio em b1') or '') and 'seta' in manda(S, 'lancar clarão cheio em b1') and f['mana'] == m
     S, f = cena(['escudo'], meus=[]); Q['o cheio que não mudaria nada é recusado, com o preço do curto'] = 'não muda nada aqui' in (manda(S, 'lancar escudo cheio') or '')
     S, f = cena(['seta'], pos={EU: 0, 'b1': 5}); f['mana'] = 1; manda(S, 'lancar seta cheia em b1'); t = turno(S, f); Q['sem Mana para o cheio, não sai, e a luta diz o preço dos dois'] = 'seta' not in t and any('não tem Mana para seta cheia' in x and 'sem o cheio, custa' in x for x in S['paradas'])
@@ -1086,7 +1087,7 @@ REGUA = [                     # a cena de cada feitiço novo de luta: a que ele 
     ('mordaça', 'contra o mago', _contra('mordaça', _mago_deles())), ('sono', '3 contra 3', _grupo('sono', 3)), ('sanguessuga', 'bruxa contra bruxa', _duelo('sanguessuga')), ('cão-de-sombra', 'o guerreiro que vem', _contra('cão-de-sombra', inicio='longe')), ('fome-da-cova', '5 contra 5', _grupo('fome-da-cova', 5))]
 # o cheio contra o curto: a mesma maga, o mesmo lado contra, os mesmos dados; uma lança o cheio toda vez que a mesa mostra a linha dele, a outra o curto
 CHEIOS = [('seta', 'de noite, um guerreiro', 1, 1, dict(tempo=['escuro'])), ('escudo', '3 contra 3', 3, 3, {}), ('cura', '3 contra 3', 3, 3, {}), ('amparo', '2 contra 2', 2, 2, {}), ('medo', '2 contra 3', 2, 3, {}), ('afugentar', '2 contra 3 lobos', 2, 'lobos', {}), ('espinho', 'um guerreiro', 1, 1, {}),
-          ('sangria', 'um guerreiro', 1, 1, {}), ('prender', 'um guerreiro', 1, 1, {}), ('prender', '3 contra 3', 3, 3, {}), ('raízes', '3 contra 3', 3, 3, {}), ('lança-de-fogo', '3 contra 3', 3, 3, {}), ('bola-de-fogo', '5 contra 5', 5, 5, {})]
+          ('sangria', 'um guerreiro', 1, 1, {}), ('prender', '3 contra 3', 3, 3, {}), ('raízes', '3 contra 3', 3, 3, {}), ('lança-de-fogo', '3 contra 3', 3, 3, {}), ('bola-de-fogo', '5 contra 5', 5, 5, {})]
 @contextlib.contextmanager
 def _cheio_da_mesa(k):
     """o robô da maga lança o cheio de k quando a mesa mostraria a linha dele (é o jogador que o manda; aqui, a prova manda por ele)"""

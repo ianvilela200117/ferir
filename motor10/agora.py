@@ -128,7 +128,7 @@ def _cheio(S, f, k, al):
         return f' em {max(c)[3]}' if c and max(c)[0] > 1 else None
     if b == 'espinho': return em if perto and not MG.sem_vida(al) and not al.get('veneno') and al['pv'] >= al['pvmax'] * 0.7 and (len(L.inimigos(S, f)) == 1 or al['pvmax'] >= f['pvmax'] * 1.5) else None      # o veneno longo rende em quem ainda vai durar
     if b == 'sangria': return em if perto and f['pv'] < f['pvmax'] * 0.6 else None
-    if b in ('prender', 'raízes'): return em if perto and L.dist(f, al) >= 3 and not L.arma_de(S, al)['distancia'] and not est(al, 'preso') else None
+    if b in ('prender', 'raízes'): return em if perto and L.dist(f, al) >= 3 and not L.arma_de(S, al)['distancia'] and not est(al, 'preso') and len(L.inimigos(S, f)) > 1 else None      # segurar um por 4 turnos rende quando há outro em quem bater; num duelo, dois curtos rendem mais (medido)
     if b == 'bola-de-fogo':                                 # a casa com mais inimigos em que há também um dos seus
         casas = {e['x']: sum(1 for x in L.inimigos(S, f) if x['x'] == e['x']) for e in L.inimigos(S, f) if abs(e['x'] - f['x']) <= sp['alc'] and any(o['x'] == e['x'] for o in L.de_pe(S, f['lado']))}
         return f' casa {max(casas, key=lambda x: (casas[x], -abs(x - f["x"])))}' if casas else None
