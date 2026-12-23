@@ -16,6 +16,7 @@ AC9 A ARENA (a caça): cada única de luta, com as ordens que a mesa oferece (co
     nenhuma ordem oferecida e recusada, nenhum registro cru na tela, o save inteiro no fim. E as duas receitas do caçador: o Quanto te Pagam acaba a luta de pé; o `sempre` dele não quebra a rodada seguinte.
 AC10 O QUE SE GASTAVA À TOA: a gazua não nasce com efeito por escolher (nenhum comando o deixava escolher); a poção de Mana não se bebe com a Mana cheia; o ponto sem trio diz onde cabe; o preço de um
     número sem tamanho recusa-se com uma frase.
+AC11 A MESA SÓ OFERECE O QUE ACEITA: em vidas de berços diferentes (com fome e sem, com comida na bolsa e sem), cada comando que as telas de leitura escrevem inteiro entre crases, dado de verdade: nenhum se recusa.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
 import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
@@ -607,7 +608,42 @@ def ac10():
     return _fim('AC10 O QUE SE GASTAVA À TOA', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10)
+# ---------- AC11 a mesa só oferece o que aceita ----------
+_TELAS = [['turno.py', 'abre']] + [[x + '.py', 'ver'] for x in ('mercado', 'missoes', 'oficio', 'magia_mundo', 'arvore', 'habilidade', 'unica', 'dons', 'caca', 'masmorra', 'nivel', 'alquimia', 'classe', 'contrato', 'talento')]
+
+
+def _oferecidos(t):
+    """os comandos que a tela escreve inteiros entre crases (sem palavra por preencher), como se digitam"""
+    import re
+    buraco = re.compile(r'(?<![\w=])[A-ZÁÉÍÓÚÂÊÔÃÕÇ_]{2,}(?![\w])|=ID|Nome:|\.\.\.|…|[\[\]|<>]|\bN\b|\bX\.py'); out = []
+    for c in re.findall(r'`([^`\n]+)`', t):
+        c = c.strip().removeprefix('python3 ')
+        if re.match(r'[a-z0-9_]+\.py\b', c) and not buraco.search(re.sub(r'"[^"]*"', '""', c)) and ' git' not in c:
+            out.append([a or b for a, b in re.findall(r'"([^"]*)"|(\S+)', re.sub(r'(\w+=)"([^"]*)"', lambda m: '"' + m[1] + m[2] + '"', c))])
+    return out
+
+
+def ac11(n):
+    import provas_unicas as PU
+    mau = []; k = 0; vidas = (('guarda', 0, 0), ('torre', 5, 0), ('forja', 5, 2), ('rua', 0, 2), ('caça', 5, 2))
+    with PU.rascunho() as raiz:
+        for i, (molde, fome, comida) in enumerate(vidas[:max(3, n // 15)]):
+            d = os.path.join(raiz, f'v{i}'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d; E, pid = mundo(berco=_berco(molde), build='a'); p = E['gente'][pid]
+            estado.aplica(E, 'mestre', [['pessoa', pid, 'fome', 'soma', fome - p['corpo']['fome']]] * (fome != p['corpo']['fome']) + [['pessoa', pid, 'carga.comida', 'soma', comida - p['carga'].get('comida', 0)]] * (comida != p['carga'].get('comida', 0)) + [['pessoa', pid, 'moedas', 'soma', 50]], texto='a prova')
+            m = _Mesa(d, E); vistos = []
+            for tela in _TELAS:
+                rc, t, mudou = m.da(tela)
+                if rc or 'Traceback (most recent' in t: mau.append(f"[{molde}] `{' '.join(tela)}`: {(t.strip().splitlines() or [rc])[-1][:120]}")
+                for c in _oferecidos(t):
+                    if c in vistos: continue
+                    vistos.append(c); rc, t2, mudou = m.da(c); k += 1
+                    if rc or 'Traceback (most recent' in t2 or t2.count('python3 ') > 5 and len(c) > 1: mau.append(f"[{molde}, fome {fome}, comida {comida}] `{' '.join(tela)}` oferece `{' '.join(c)}`: {'a ajuda do script' if not rc else (t2.strip().splitlines() or [rc])[-1][:140]}")
+        os.environ['MOTOR10_MUNDO'] = raiz
+    R = {f"{k} comandos oferecidos inteiros" + (f": {len(mau)} maus: " + '; '.join(mau[:8]) if mau else ''): not mau, 'a mesa oferece alguma coisa': k >= 20}
+    return _fim(f'AC11 A MESA SÓ OFERECE O QUE ACEITA ({k} comandos)', R)
+
+
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac7, ac8, ac9, ac10, ac11)
 
 
 def main(N=60, so=None):
