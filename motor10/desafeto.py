@@ -233,7 +233,10 @@ def _lado_dele(E, d, n, nivel, r, veste=None):
     import itens, criaturas
     p = E['gente'][d]; m = _vestido(_m(p), veste); nm = p['nome']; faz = lambda t, x, **k: itens.item(t, x[1], f'{x[0]} de {nm}', **k)
     if m.get('especie'):
-        c = criaturas.criatura('goblin', nome=nm, nivel=p['nivel'], posto=dict(arco='arqueiro').get(m['arma'][0], 'lanceiro' if m['arma'][0] == 'lança' else 'faca')); ele = dict(id=d, **{k: c[k] for k in ('povo', 'equip', 'atributos', 'maestria', 'linha') if k in c}); ele['atributos'] = dict(p['atributos'], **c['atributos'])
+        c = criaturas.criatura('goblin', nome=nm, nivel=p['nivel'], posto=dict(arco='arqueiro').get(m['arma'][0], 'lanceiro' if m['arma'][0] == 'lança' else 'faca')); ele = dict(id=d, **{k: c[k] for k in ('povo', 'equip', 'atributos', 'maestria', 'linha') if k in c}); ele['atributos'] = dict(p['atributos'], **{k: max(v, (v + p['atributos'].get(k, 0)) // 2) for k, v in c['atributos'].items()})      # (o corpo do goblin, a meio caminho do homem que o nível daria: quem volta cresceu)
+        eq = ele['equip'] = dict(ele['equip']); ele['maestria'] = p['maestria']      # (a mão, a arma e a armadura são as dele, na categoria desta volta: o posto só dá o escudo e o corpo)
+        if m['arma'] != [eq['arma'].get('familia'), eq['arma'].get('cat')]: eq['arma'] = faz('arma', m['arma'], familia=m['arma'][0])
+        if m.get('armadura') and m['armadura'][1]: eq['armaduras'] = [faz('armadura', m['armadura'], material=m['armadura'][0])]
         homens = [criaturas.no_cenario(b) if hasattr(criaturas, 'no_cenario') else b for b in criaturas.bando('goblin', r, n=n)] if n else []
         if n == 1: homens[0]['nome'] = 'goblin 1'
     else:
@@ -309,8 +312,8 @@ def _encontro(E, pid, v, d):
             x = com[-1] if com and c < piso else (0, 0)
             for veste in _armas_da_volta(E, pid, m):
                 if mede(*x, veste) >= piso: break
-    _, i, n, nivel, veste, c = min(tentou)
-    if i and c < piso - X.ALVO_FOLGA: c = 1 - _ensaia(E, ids, _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste), m, escuro, s + 99, X.ENSAIOS_CERTOS)      # (só apontada: a que vai à mesa é medida)
+    _, _, n, nivel, veste, c = min(tentou)
+    if len(tentou) > 1: c = 1 - _ensaia(E, ids, _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste), m, escuro, s + 99, X.ENSAIOS_CERTOS)      # (escolhida entre várias, a sorte do ensaio a favoreceu: a que vai à mesa é medida outra vez, com outro dado)
     return dict(tipo='bando', n=1 + n, nivel=nivel, taxa=0, viu='eles', escuro=escuro, desafeto=d, conta=list(conta) if conta and n else None, chance=round(1 - c, 3), **({'veste': list(veste)} if veste else {}))
 
 
