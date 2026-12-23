@@ -227,7 +227,10 @@ def _hab_diz(p, k, h):
     """(a equipe, acertos) o que o nó dá em habilidade A ESTA PESSOA: a nova nasce no grau; a que ela já tem ganha as marcas do nó (o ponto nunca se perde)"""
     import tabelas_habilidades as H
     if p and k in tem(p): return 'já tomado'
-    if p and _tem_hab(p, h): return f"já tem: ganha {marcas_do(k, h)} marcas"
+    if p and _tem_hab(p, h):
+        import habilidade; r = dict(p['habilidades'][h], origem='arvore')
+        if habilidade.grau_de(r) >= habilidade.teto_de(p, h, r): return f"já tem, e é {H.GRAUS[habilidade.grau_de(r)]}, o mais que ele alcança: o nó só abre o caminho de cima"
+        return f"já tem: ganha {marcas_do(k, h)} marcas"
     return f"nasce {H.GRAUS[grau_na(p, k, h) if p else grau_do(k, h)]}{' (o apelão)' if H.apelao(h) else ''}; ocupa vaga"
 
 

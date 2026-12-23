@@ -1979,9 +1979,9 @@ def _quem_e(gente, txt):
 def _solta_artigo(S, txt, f=None):
     """a ordem com os nomes que a luta guarda. O bicho sozinho se chama "o javali", e a mesa contrai o que mostra (`lancar seta no javali sempre`); quem escreve de cabeça escreve `no goblin-1`, `na Ana Rosa`,
     `numa corça`, `em mim`, `na casa 3`, `na defensiva`: aqui tudo volta ao que as ordens leem (`em NOME`, ou só o NOME em `atacar`, `guardar`, `atar` e `puxar`). A que já estava certa sai igual"""
-    pal = txt.split()
+    pal = [w.rstrip(',') for w in txt.split() if w.strip(',')]      # (`atacar goblin 1, firme`)
     if not pal: return txt
-    pal[-1] = pal[-1].rstrip('.;,!') or pal[-1]; pal = [w.lower() if w.lower() in _FECHOS else w for w in pal]; v = magia._sem_acento(pal[0]); out = [v]; i = 1; ja = False; direta = v in _DIRETAS
+    pal[-1] = pal[-1].rstrip('.;!') or pal[-1]; pal = [w.lower() if w.lower() in _FECHOS else w for w in pal]; v = magia._sem_acento(pal[0]); out = [v]; i = 1; ja = False; direta = v in _DIRETAS
     if v == 'lancar':                                        # o feitiço com o nome em pedaços (`lancar cura em roda`, `lancar lança de fogo em Rui`): o nome inteiro antes do alvo
         for k in range(len(pal), 2, -1):
             q = next((x for x in T.FEITICOS if magia._sem_acento(x) == magia._sem_acento('-'.join(pal[1:k]))), None)
@@ -2100,11 +2100,11 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: sys.exit('"animar" não leva nome (o escudo conta para os seus a 2 casas)')
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, atirar, render; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, fazer TÉCNICA, lancar, beber, usar, atirar, render; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])
-        if not g: sys.exit(f'guardar quem? Do seu lado, de pé: {", ".join(x["nome"] for x in meus if x is not f)}')
+        if not g: sys.exit('guardar quem? ' + (f'Do seu lado, de pé: {", ".join(x["nome"] for x in meus if x is not f)}' if len(meus) > 1 else 'Do seu lado não há mais ninguém de pé'))
         f['guarda'] = g['nome']
     elif resto:
         if acao != 'atacar': sys.exit(f'"{acao}" não leva nome (veio "{resto}")')
