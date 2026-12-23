@@ -426,8 +426,7 @@ def luta_roda(E, arq_luta, ordens):
         if any(l['arq'] == estado.arq_guarda(arq_luta) and not l['fim'] for l in E['turno']['lutas']):       # acabou no arquivo e ainda não voltou ao estado (o comando foi cortado no meio): volta agora
             return 'Esta luta já tinha acabado: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
         sys.exit('esta luta já acabou.')
-    for o in ordens: luta.ordem(S, o)
-    S['log'] = []; fim = luta.corre(S, interativo=True); luta.salva(S, arq_luta)
+    luta.leva(S, ordens); fim = luta.corre(S, interativo=True); luta.salva(S, arq_luta)      # (a leva limpa o registro ANTES das ordens: o que elas escrevem nele, a que ficou sem efeito, chega à mesa)
     out = '\n'.join(S['log']) + '\n\n' + luta.situacao(S)
     if fim == 'fim': out += '\n\nFIM: ' + luta.resultado_diz(S) + '\n' + luta_fecha(E, S, arq_luta)
     return out

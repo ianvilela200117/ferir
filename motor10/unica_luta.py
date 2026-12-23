@@ -1580,7 +1580,13 @@ def _junto(S, f, k, n, als, se=False):
     """vai no próximo golpe dele (naquele alvo). se: só se paga se o golpe acertar"""
     e = als[0]; m = _sem(n, 'acao', 'usos', 'por'); _prox(S, f, k, m, e['nome'], n.get('golpes', 1) if 'protecao_alvo' not in n else 1, None, se)
     if 'voce_preso' in n: _poe(S, f, k + ':eu', f, 2, dict(parado=1))
-    if f.get('controla'): o = S['ordens'].get(f['nome']) or {}; S['ordens'][f['nome']] = dict(o if o.get('acao') in (None, 'atacar') else {}, acao='atacar', alvo=e['nome'])
+    if f.get('controla'):                                   # o golpe que a leva é o da ordem que FICA: a de uma vez que esperava debaixo da única (a cura, a atadura, a Arte) segue na frente dele (sumia aqui, calada)
+        cima = None; o = S['ordens'].get(f['nome'])
+        while L.de_uma_vez(o): cima, o = o, o.get('antes')
+        if o and o.get('acao') != 'atacar': L.diz(S, f"    ela vai no golpe: a ordem `{L._escrita(o)}` cede a `atacar {e['nome']}`")
+        o = dict(o if o and o.get('acao') == 'atacar' else {}, acao='atacar', alvo=e['nome'])
+        if cima: cima['antes'] = o
+        else: S['ordens'][f['nome']] = o
 
 
 def _perto(S, f, n, lado):
@@ -1767,7 +1773,7 @@ def _linha(S, f, k, n, quando, **x):
 def _convite(S, f, k, n, quando, **x):
     """mostra o peito: a Defesa cai, e o primeiro que o golpear de perto leva um golpe livre de volta (errou, _atacou)"""
     if quando != 'ordem': return None
-    _anuncia(S, f, k); _poe(S, f, k, f, 2, dict(defesa=n['defesa'])); L.diz(S, f"    Defesa {n['defesa']} até o primeiro golpe de perto que lhe derem (ninguém vindo, por duas rodadas): quem o golpear de perto leva um golpe livre ({n['golpe_livre']}× o golpe, +{n['acerto']} no acerto)".replace('-', '−'))      # (o prazo 2: o turno em que o faz e o seguinte inteiro; o _atacou fecha a guarda no primeiro golpe de perto)
+    _anuncia(S, f, k); _poe(S, f, k, f, 2, dict(defesa=n['defesa'])); L.diz(S, f"    Defesa {n['defesa']} até o primeiro golpe de perto que lhe derem (ninguém vindo, por duas rodadas): quem o golpear de perto leva um golpe livre ({round(100 * n['golpe_livre'])}% do dano{', +' + str(n['acerto']) + ' no acerto' if n['acerto'] else ''})".replace('-', '−'))      # (o prazo 2: o turno em que o faz e o seguinte inteiro; o _atacou fecha a guarda no primeiro golpe de perto)
 
 
 @_faz('por_cima_de_mim')
@@ -3609,9 +3615,10 @@ def agora(S, f):
 
 
 def _nao_agora(S, f, k):
-    """por que a única de ordem não pode agora, sem olhar o alvo: o uso, o preço, a matéria, a arma que ela pede (a conta da tabela das ORDENS DE AGORA, para a linha do quadro dizer o mesmo que ela)"""
+    """por que a única de ordem não pode agora, sem olhar o alvo: o uso, o preço, a matéria, a arma que ela pede; na que não tem alvo, a conta inteira (o ermo do laço sem bicho: o quadro oferecia
+    `fazer pele`, e a tabela dizia por que não). É a conta da tabela das ORDENS DE AGORA, para a linha do quadro dizer o mesmo que ela"""
     b = _b(k); n = unica.luta_n(f, k); w = _troca_certa(S, f, b); w0, f['arma'] = f['arma'], w if w is f.get('arma2') else f['arma']
-    try: return _pode(S, f, b, n) or _falta(S, f, n) or _mao_nao(S, f, FEITIO[b][3], L.arma_de(S, f))
+    try: return _pode(S, f, b, n) or _falta(S, f, n) or _mao_nao(S, f, FEITIO[b][3], L.arma_de(S, f)) or (_exata(S, f, b, n, U.hab(k), '')[1] if FEITIO[b][0] in ('si', 'nada', '-') else None)
     finally: f['arma'] = w0
 
 
