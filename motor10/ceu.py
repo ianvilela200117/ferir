@@ -134,7 +134,7 @@ def para_ele(E, pid, q, bloco, fora=None):
     p = E['gente'][pid]; W = estado.pecas(E, pid); tp = T.TEMPO.get(q) or {}; L = []; fs = [f for f in p.get('feiticos') or [] if f not in T.TRUQUES and not MM.poder(E, p, MM.trad_de(p, f))]
     fam = lambda it: T.FAMILIAS.get((it or {}).get('familia')) or {}
     atira = any(fam(W[k]).get('distancia') for k in ('arma', 'arma2')); mira = [f for f in fs if (TM.FEITICOS.get(f) or {}).get('tipo') in ('dano', 'area', 'chuva')]
-    el = {TM.FEITICOS[f].get('elem') for f in mira}; livres = [f for f in mira if K.NAO_PERDE_MIRA.get(TM.FEITICOS[f].get('elem')) != q]
+    el = {TM.FEITICOS[f].get('elem') for f in mira}; livres = [f for f in mira if K.NAO_PERDE_MIRA.get(TM.FEITICOS[f].get('elem')) != q and not TM.FEITICOS[f].get('limpa')]      # (o que tem a mira `limpa` não sente o tempo)
     olho = 1 if q in ('chuva', 'vento') and 'olho_vento' in (p.get('vicios') or []) else 0      # o olho que mede o vento (a conta é do luta.py): 1 a menos, só no tiro
     if tp.get('tiro') and (atira or livres):
         quem = (f"{_s(tp['tiro'] + olho)} no tiro" if atira else '') + (' e ' if atira and livres else '') + (('' if atira and not olho else f"{_s(tp['tiro'])} ") + 'no feitiço mirado' if livres else '')
@@ -260,7 +260,7 @@ def rajada(S):
 
 def nao_perde(S, sp):
     """(magia.resolve) o que o tempo não tira da mira deste elemento: o raio na chuva (a do céu, ou a do aguaceiro)"""
-    q = K.NAO_PERDE_MIRA.get(sp.get('elem')); return -T.TEMPO[q]['tiro'] if q and q in S['tempo'] and sp.get('tipo') in ('dano', 'area') else 0
+    q = K.NAO_PERDE_MIRA.get(sp.get('elem')); return -T.TEMPO[q]['tiro'] if q and q in S['tempo'] and sp.get('tipo') in ('dano', 'area') and not sp.get('limpa') else 0      # (o de mira `limpa` já não sente o tempo: não há o que devolver)
 
 
 # ---------- a linha de comando ----------
