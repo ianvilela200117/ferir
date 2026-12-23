@@ -725,7 +725,7 @@ def orgulho(E, pid, it, r, x, ef, ref=None, partes=None):
     if at:
         n = min(n, _teto_at() - p['atributos'][at]); tot += n; primas += bool(prima); mudou = True; pecas[iid] = pecas.get(iid, []) + [[at, n]]; ef.append(['pessoa', pid, f'atributos.{at}', 'orgulho', n])
         c = _CATS[T.CATS[it['cat']]]; abre = f"A primeira {c} da sua vida" + (', e obra-prima' if prima else '') if prim else f"Obra-prima ({primas} de {N.ORGULHO_PRIMAS} que contam)"
-        txt = f"{abre}. " + (f"A parte que mais rendeu foi {_A_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO}). " + ('É a peça que o fez: vendida' if prim else 'Vendida') + ' na loja, o ponto vai com ela; em uso, guardada ou dada, fica.'
+        txt = f"{abre}. " + (f"A parte que mais rendeu foi {_A_PARTE.get(q, q)}: " if q else '') + f"{at} +{n}, para sempre (o ORGULHO: {tot} de {N.ORGULHO_TETO})." + ('' if it['cat'] > M.PECA_LOJA_ATE else (' É a peça que o fez: vendida' if prim else ' Vendida') + ' na loja, o ponto vai com ela; em uso, guardada ou dada, fica.')      # (o que a loja não compra, a loja não leva)
     if mudou: ef.append(['pessoa', pid, 'marca.orgulho', 'poe', dict(pecas=pecas, cats=sorted(cats), primas=primas, total=tot)])
     return txt
 
@@ -759,7 +759,7 @@ def voce(E):
     if not vale(E) or not _vivo(E, eu): return []
     o = _org(E['gente'][eu])
     if not o.get('total'): return []
-    I = E['itens']['itens']; meus = [f"{I[i]['nome']} ({i}): {', '.join(f'{a} +{n}' for a, n in L)}" for i, L in (o.get('pecas') or {}).items() if (I.get(i) or {}).get('dono') == eu]
+    I = E['itens']['itens']; meus = [f"{I[i]['nome']} ({i}): {', '.join(f'{a} +{n}' for a, n in L)}" for i, L in (o.get('pecas') or {}).items() if (I.get(i) or {}).get('dono') == eu and I[i]['cat'] <= M.PECA_LOJA_ATE]
     return [f"ORGULHO: +{sum(n for L in (o.get('pecas') or {}).values() for _, n in L)} (ganhou {o['total']} de {N.ORGULHO_TETO} na vida)" + (' · vai embora se a loja comprar: ' + '; '.join(meus[:3]) if meus else '')]
 
 

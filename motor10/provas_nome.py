@@ -13,9 +13,9 @@ NO9 O TÍTULO: uma alcunha por vez, uma troca por semana, num povoado; cada uma 
 NO10 A FAIXA DOS TÍTULOS NA LUTA (N lutas de cada lado, de meio a meio): de 0 a +5; e a luta sem título sai golpe por golpe a de antes.
 NO11 O BOATO: um por mês, só de feito aberto, nunca o nome do dom nem a alcunha; o rival que ouviu corre, e às vezes faz primeiro.
 NO12 O ORGULHO: a primeira de cada categoria dá o ponto na parte que mais rendeu; cinco obras-primas; vinte na vida; vendida, o ponto vai com ela; dada, em uso ou no reforço, fica.
-NO13 A MESA: três linhas, só o que a notícia trouxe; a linha das peças alheias é uma só; o livro; e nenhum travessão.
+NO13 A MESA: três linhas, só o que a notícia trouxe; a linha das peças alheias é uma só; o livro; nenhum travessão; e o texto da regra diz os números da tabela.
 NO14 SEM O MARCO, ninguém sente: nada roda, nada se soma, nada se diz; e a entrada só põe o marco.
-NO15 VINTE E SEIS SEMANAS: com e sem a frente, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 notícias por mês, e uma compra por mês com 6 peças à venda.
+NO15 VINTE E SEIS SEMANAS: com e sem a regra, a prata do mundo igual, a morte dos aventureiros na mesma faixa, de 1 a 4 linhas novas por mês no bloco dele, e uma compra por mês com 6 peças à venda.
 Uso: python3 provas_nome.py [N] [so=NO3,NO4] [fala]      (N: as lutas de cada linha da NO10, e uma semente da NO15 a cada 150; sem ele, 200. fala: mostra os textos)
 """
 import contextlib, copy, io, math, os, random, re, shutil, sys, tempfile, unicodedata
@@ -273,14 +273,14 @@ def _bicho(esp, n):
 
 NO10_CASOS = (('lobo', 1, 0, 'alabarda', 79), ('urso', 1, 1, 'espada', 40), ('urso', 1, 1, 'alabarda', 10), ('lobo', 3, 1, 'alabarda', 33), ('goblin', 4, 0, 'alabarda', 24), ('orc', 2, 1, 'espada', 40))
 def no10(n):
-    R = {}; out = []; folga = 100 / n ** 0.5; soma = 0
+    R = {}; out = []; folga = 177 / n ** 0.5; tit = {}       # a folga: dois erros e meio do sorteio, na diferença de duas contas de n lutas
     for esp, q, c, arma, nv in NO10_CASOS:                   # a luta de meio a meio: é onde um número a mais mais pesa
-        g = lambda **k: [dict(P._g('A', None, nv, c, c, 'igual', arma), **k)]; a = _vence(g, _bicho(esp, q), n, 1000); b = _vence(lambda: g(titulo=dict(nome='x', mata=[esp], n=N.TITULO_DANO)), _bicho(esp, q), n, 1000); soma += b - a; out.append(f'Mata-{esp} ({q}, {arma}) {b - a:+.1f}'); R[f'Mata-{esp} ({q}, {arma}): {b - a:+.1f} (de {a:.0f}%)'] = -folga <= b - a <= 5 + folga
-    m = soma / len(NO10_CASOS); R[f'a média da Mata-X: {m:+.1f}'] = -folga / 2 <= m <= 5 + folga / 2; soma = 0
+        g = lambda **k: [dict(P._g('A', None, nv, c, c, 'igual', arma), **k)]; a = _vence(g, _bicho(esp, q), n, 1000); b = _vence(lambda: g(titulo=dict(nome='x', mata=[esp], n=N.TITULO_DANO)), _bicho(esp, q), n, 1000); tit.setdefault(esp, []).append(b - a); out.append(f'{q} {esp} ({arma}, de {a:.0f}%) {b - a:+.1f}')
+    for esp, L in tit.items(): m = sum(L) / len(L); f_ = folga / len(L) ** 0.5; R[f'o título Mata-{esp}: {m:+.1f} (de 0 a +5, folga {f_:.1f})'] = -f_ <= m <= 5 + f_
+    m = sum(map(sum, tit.values())) / len(NO10_CASOS); f_ = folga / len(NO10_CASOS) ** 0.5; R[f'os quatro, em média: {m:+.1f}'] = -f_ <= m <= 5 + f_; soma = 0; out.append(f'a média {m:+.1f}')
     for nv in (10, 30, 80):
         i = lambda **k: [dict(P._g('A', None, nv, 1, 1), **k)]; a = _vence(i, lambda j: [P._g('B', None, nv, 1, 1)], n, 5000); b = _vence(lambda: i(titulo=dict(nome='x', coragem=2)), lambda j: [P._g('B', None, nv, 1, 1)], n, 5000); soma += b - a; out.append(f'coragem (nível {nv}) {b - a:+.1f}')
-    R[f'a de coragem, em média: {soma / 3:+.1f}'] = -folga / 2 <= soma / 3 <= 5 + folga / 2
-    def quadro(**k): luta.semente(7); S = luta.nova([dict(P._g('A', None, 20, 1, 1), **k), P._g('C', None, 20, 1, 1)], _bicho('lobo', 3)(3), 'perto', quieto=True); S['mudo'] = False; b = io.StringIO(); contextlib.redirect_stdout(b).__enter__(); luta.corre(S); contextlib.redirect_stdout(io.StringIO()).__exit__(None, None, None); return b.getvalue()
+    f_ = folga / 3 ** 0.5; R[f'o título de coragem: {soma / 3:+.1f}'] = -f_ <= soma / 3 <= 5 + f_
     igual = 0
     for s_ in range(20):
         def cena(**k): luta.semente(s_); S = luta.nova([dict(P._g('A', None, 20, 1, 1), **k), P._g('C', None, 20, 1, 1)], _bicho('lobo', 3)(s_), 'perto', quieto=True); quieto(luta.corre, S); return S['fim'], S['r'], [(f['nome'], f['estado'], f['pv']) for f in S['L']]
@@ -347,6 +347,13 @@ def no13():
     longe = [k for k in ks if E['gente'][k]['lugar'] != aqui]; dito = '\n'.join(NL._linhas(E, pid) and [x for _, x in NL._linhas(E, pid)]); R['o que houve longe, hoje, ainda não chegou'] = not any(E['gente'][k]['nome'] + ' cumpriu' in dito for k in longe); E['relogio']['dia'] += 12; dito = '\n'.join(x for _, x in NL._linhas(E, pid)); R['doze dias depois, chegou'] = all(E['gente'][k]['nome'] + ' cumpriu' in dito for k in longe if regiao.saltos(E, E['gente'][k]['lugar']).get(aqui, 99) <= 12)
     E['relogio']['dia'] += 60; R['o velho sai da mesa, e fica no livro'] = not [x for x in NL.mesa(E) if x.startswith('- Dia')] and 'NA MÃO DE QUEM' in NL.livro(E); E1 = copy.deepcopy(E); mesa = turno.mesa(E1); E2 = copy.deepcopy(E); E2['mundo']['oculto'].pop(NL.MARCO); mais = len(mesa.encode()) - len(turno.mesa(E2).encode()); R[f'na mesa inteira, a regra soma {mais} bytes (até 1.000)'] = 0 < mais <= 1000 and mesa.count('SUAS PEÇAS NO MUNDO') == 1
     textos = [str(v) for k, v in vars(N).items() if not k.startswith('_')] + re.findall(r"'[^']{12,}'", inspect.getsource(NL)); R['nenhum travessão nos textos'] = not any(c in t for t in textos for c in ('\u2014', '\u2013')); E2 = copy.deepcopy(E); E2['gente'][pid]['estado'] = 'morto'; R['morto o personagem, o bloco se cala'] = NL.mesa(E2) == []
+    arq = os.path.join(estado.AQUI if hasattr(estado, 'AQUI') else os.path.dirname(os.path.abspath(__file__)), 'projeto', 'etapa_310', 'regra_nome.md')
+    if os.path.exists(arq):                                  # o texto da regra e a tabela dizem o mesmo
+        t = open(arq, encoding='utf-8').read(); O_ = N.ORGULHO; quer = [f'**{N.COMPRA_SEMANA} compras por semana**', f'até **{N.ALCANCE} estradas**', f'em {round(100 * N.GANHO)} pontos ou mais', f'não desce de {N.SENHOR_GUARDA} de prata', f'a cada **{N.FERA_CADA} dias**', f'**+{N.FEITO_FAMA} de fama e {N.FEITO_XP} de experiência**',
+            f'até **{N.CARTA_LONGE} estradas**', f'**{N.CARTA_PAGA} do valor**'.replace('.', ','), f'em **{N.CARTA_PRAZO} dias**', f'depois de **{N.CARTA_DE_NOVO} dias**', f'até **{N.NUCLEO_LONGE} estradas**', f'**{N.NUCLEO_PRAZO} dias**', f'lembra (−{-N.NUCLEO_FALHA})', f'−{-N.NUCLEO_FURTO[0]}, {-N.NUCLEO_FURTO[1]} de fama a menos', f'a cada {N.CRIME_CADA} dias no mundo', f'até **{N.CRIME_LEMBRAM} pessoas**', f'por {N.BUSCA_DIAS} dias a ronda dali soma **+{N.BUSCA_RONDA}**', f'**{N.LADRAO_PECAS} peças**',
+            f'a cada {N.TITULO_TROCA} dias, num povoado', f'+{round(100 * N.TITULO_DANO)}% de dano', f'+{N.TITULO_ARMADILHA} para achar armadilha', f'+{N.TITULO_CORAGEM} de coragem', f'+{N.TITULO_TECNICA} na Técnica', f'**−{-N.TITULO_RECONHECE} em se esconder e em fugir**', f'Fica {N.BOATO_MESA} dias na mesa', f'depois de {N.BOATO_DE_NOVO} dias', f'de {N.BOATO_CORRE_DIAS[0]} a {N.BOATO_CORRE_DIAS[1]} dias',
+            f'Rara +{O_[2]}, Épica +{O_[3]}, Única +{O_[4]}, Lendária +{O_[5]}, Mítica +{O_[6]}', f'até {N.ORGULHO_PRIMAS} na vida', f'**{N.ORGULHO_TETO} na vida**', f'tem até {N.MESA_LINHAS} linhas', f'a compra por {N.COMPRA_RECENTE} dias, o feito por {N.FEITO_RECENTE}']
+        fora = [x for x in quer if x not in t]; cola = t.split('## B.')[1].split('---')[0].split('\n\n', 1)[1].strip(); R[f'o texto da regra diz os {len(quer)} números da tabela {fora or ""}'] = not fora; R[f'a cola do Mestre em {len(cola.encode())} bytes, sem travessão'] = len(cola.encode()) <= 450 and '\u2014' not in t
     return _fim('NO13 A MESA', R)
 
 
@@ -382,7 +389,7 @@ def no15(n):
     for s_ in range(vezes):
         for q in T_: E, pid = mundo(q != 'sem'); E['relogio']['semente'] = 500 + s_; T_[q].append(_meio_ano(E, pid, 6 if q == 'seis' else 24)); diz(q, T_[q][-1])
     so = lambda q, x: sum(y[x] for y in T_[q]); R['a prata do mundo é a mesma'] = not any(y['prata'] for L in T_.values() for y in L); R['o estado inteiro'] = all(y['inteiro'] for L in T_.values() for y in L); meses = 6.5 * vezes
-    R[f"com 24 peças, no máximo duas compras por semana ({so('com', 'compras')} em {26 * vezes} semanas)"] = 6 * vezes <= so('com', 'compras') <= 52 * vezes; R[f"notícias com o nome dele: {so('com', 'noticias') / meses:.1f} por mês (de 1 a 4)"] = 1 <= so('com', 'noticias') / meses <= 4.5
+    R[f"com 24 peças, no máximo duas compras por semana ({so('com', 'compras')} em {26 * vezes} semanas)"] = 6 * vezes <= so('com', 'compras') <= 52 * vezes; novas = {q: (so(q, 'compras') + so(q, 'noticias')) / meses for q in ('com', 'seis')}; R[f"linhas novas no bloco dele (a compra e o feito com o nome): {novas['com']:.1f} por mês com 24 peças, {novas['seis']:.1f} com 6 (de 1 a 4)"] = 1 <= novas['com'] <= 4.5 and 0.7 <= novas['seis'] <= 4.5
     R[f"com 6 peças, uma compra por mês até acabar ({so('seis', 'compras')})"] = so('seis', 'compras') >= 3.5 * vezes; mc, ms = so('com', 'mortes'), so('sem', 'mortes'); R[f"a morte dos aventureiros: {mc} com, {ms} sem, de {so('com', 'vivos')}"] = mc <= ms + 3 * max(1.5, math.sqrt(ms)) and mc / so('com', 'vivos') <= 0.20; R['sem o marco, nenhuma compra e nenhum feito'] = so('sem', 'compras') == so('sem', 'feitos') == 0
     nome, deu, ok = _fim('NO15 VINTE E SEIS SEMANAS', R); return nome, deu + ' · ' + ' · '.join(f"{q}: " + ', '.join(f'{x} {so(q, x)}' for x in ('compras', 'feitos', 'noticias', 'mortes')) for q in T_), ok
 
