@@ -457,11 +457,11 @@ def linha(F):
 def conj_ficha(F, trad=None):
     """(a tradição, a Conjuração) que a ficha mostra: a da tradição da pessoa (ou a melhor mão), com o foco que rende para ela (sem foco: Comum, −4), o dom e a pena do corpo"""
     trad = trad or F.get('tradicao') or max(T.TRADICOES, key=lambda t: F['m_trad'].get(t, 0)); fo = F.get('foco'); c, mais = 0, TM.SEM_FOCO
+    F = dict(F, pena=F.get('pena', 0) + F.get('arv_conj', 0) + (F.get('povo_conj') or {}).get(trad, 0))      # (a equipe, acertos) o que os nós e o povo somam na Conjuração entra na conta junto da pena do corpo: a luta já somava, e a ficha não mostrava
     if isinstance(fo, dict) and F.get('foco_cat') is not None:
         k = F['foco_cat'] - (0 if trad in T.FOCOS[fo['forma']]['de'] else TM.FOCO_OUTRA)
         if k >= 0: c, mais = k, F.get('foco_mais', 0) - F.get('foco_falta', 0)
-    nos = F.get('arv_conj', 0) + (F.get('povo_conj') or {}).get(trad, 0)      # (a equipe, acertos) o que os nós e o povo somam na Conjuração: a luta já somava, e a ficha não mostrava
-    return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0) + nos
+    return trad, F['m_trad'].get(trad, 0) + int((F.get('dom') or {}).get(trad, 0) or 0) + T.bonus_luta(F['atributos'][T.TRADICOES[trad]]) / 2 + T.BON[c] + mais + F.get('pena', 0)
 
 
 def _magia_linha(F):
