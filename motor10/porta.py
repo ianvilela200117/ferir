@@ -298,10 +298,10 @@ def ordem_simples(p):
 def so_faz(p): f = _fere(p); return f'só lançando {f}' if f else 'só atacando'      # a mesma ordem, em palavras: é com ela que a conta da tela foi medida
 
 
-def abre(A, B):
+def abre(A, B, surpresa=None):
     """a luta medida abre como a do jogo: o primeiro de A é o personagem, comandado, com a ordem mais simples (quem o jogador comanda não foge nem se rende pelo dado)"""
     import copy, luta
-    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True); o = ordem_simples(A[0])
+    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True, surpresa=surpresa); o = ordem_simples(A[0])
     if o != 'atacar':
         try: luta.ordem(S, f"{A[0]['nome']}: {o}")
         except SystemExit: pass                              # (sem foco ou sem Mana para isso: ataca)
@@ -321,32 +321,58 @@ def mede(E, A, B, basta=0, risco=1, k=None):
     return v / n, m / n, m1 / n
 
 
+def mede_caca(A, B, rastro, basta=0, risco=1, k=None, semente=31):
+    """k encontros inteiros de caçada, como o jogo os abre: a fera achada pelo rastro perde o primeiro turno; a que foge ferida se segue na hora (`caca.py sangue`, com a chance de `rastro`, uma por
+    perseguição), e cada um volta à luta com o PV, as feridas e a Mana que tinha. Devolve (em quantos o bando inteiro cai, em quantos ele morre, em quantos cai ao menos uma e ele sai vivo); para cedo como o `mede`"""
+    import luta, random
+    k = k or P.MEDE; guarda = luta.D; luta.semente(semente); r = random.Random(semente); v = m = u = n = 0; folga = lambda q: 2.6 * (n * q * (1 - q)) ** 0.5
+    try:
+        while n < k and v + k - n >= basta * k and m <= risco * k and (n < 8 or (v >= basta * n - folga(basta) and m <= risco * n + folga(risco))):
+            a, b, vez, uma = A, B, 0, False; n += 1
+            while True:
+                S = abre([a], b, 'B'); luta.corre(S, interativo=False); f = next(x for x in S['L'] if x['lado'] == 'A'); foge = [x for x in S['L'] if x['lado'] == 'B' and x['estado'] == 'fugiu']; m += f['estado'] == 'morto'
+                uma = f['estado'] != 'morto' and (uma or S['fim'] == 'A' and any(x['estado'] in ('morto', 'caido') for x in S['L'] if x['lado'] == 'B'))
+                if S['fim'] != 'A' or not foge: v += S['fim'] == 'A'; break
+                if any(not x['feridas'] for x in foge) or r.random() >= rastro[min(vez, len(rastro) - 1)]: break      # a que foge inteira, ou cujo rastro se perde, não conta
+                vez += 1; a = dict(a, pv=f['pv'], feridas=[list(x) for x in f['feridas']], **({'mana': f['mana']} if 'mana' in a and isinstance(f.get('mana'), int) else {})); b = [dict(q, pv=x['pv'], feridas=[list(y) for y in x['feridas']]) for q, x in zip(B, foge)]
+            u += uma
+    finally: luta.D = guarda
+    return v / n, m / n, u / n
+
+
+def _rastro(E, pid, esp):
+    """a chance de seguir o sangue da fera que fugiu ferida (a conta do caca.sangue, com o corpo descansado e o mato cheio), na primeira perseguição, na segunda..."""
+    import caca, arvore, povos, talento, unica_oficio, tabelas_caca as K
+    p = _p(E, pid); v = p['atributos']['Percepção']; mais = caca.mao(p) + arvore.mod(p, 'rastro') + povos.mod(p, 'rastro') + talento.dom_visto(p, 'caça') + unica_oficio.rastro(E, p, escuro=False, alvo=esp, sangue=True, ermo=None)
+    return tuple(round(T.chance_teste(T.cd(K.RASTRO_BASE) + K.arisco(esp) - K.SANGUE + K.SANGUE_ESFRIA * x - T.bonus(v) - mais, v), 3) for x in range(4))
+
+
 def inteiro(E, k):
     """o lutador descansado, sem ferida e com a Mana cheia: o que está "ao alcance" não depende do cansaço de hoje (o prazo é de dias)"""
     p = E['gente'][k]; q = dict(p, pv=estado.pv_max(p), feridas=[], corpo=dict(fome=0, sono=0, cansaco=0)); q.update({'mana': estado.mana_max(p)} if isinstance(p.get('mana'), int) else {})
     return estado.lutador(dict(E, gente={**E['gente'], k: q}), k)
 
 
-_MEDIDA = {}      # (o lutador inteiro, a fera, quantas) -> (a chance, a de ele morrer): a mesma pessoa com as mesmas peças não se mede duas vezes no mesmo comando
+_MEDIDA = {}      # (o lutador inteiro, a fera, quantas) -> (em quantas caem todas, em quantas ele morre, em quantas cai ao menos uma): a mesma pessoa com as mesmas peças não se mede duas vezes no mesmo comando
 
 
 def _contra(E, pid, esp, n, basta=0, risco=1):
-    """(em quantas ele vence, em quantas ele morre) contra tantas desta fera, sozinho, descansado, de dia, só atacando e com as peças de agora: medido em lutas de verdade"""
+    """(em quantos encontros ele derruba todas, em quantos ele morre, em quantos derruba ao menos uma) contra tantas desta fera, sozinho, descansado, de dia, só atacando, com as peças de agora e indo atrás do sangue da que foge:
+    medido em lutas de verdade"""
     import bichos, json
-    A = inteiro(E, pid); k = (json.dumps(A, sort_keys=True, default=str), esp, n, basta, risco)
-    if k not in _MEDIDA:
-        c, _, m = mede(E, [A], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n), basta, risco); _MEDIDA[k] = (c, m)
+    A = inteiro(E, pid); r = _rastro(E, pid, esp); k = (json.dumps(A, sort_keys=True, default=str), r, esp, n, basta, risco)
+    if k not in _MEDIDA: _MEDIDA[k] = mede_caca(A, bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n), r, basta, risco)
     return _MEDIDA[k]
 
 
 def fera(E, pid, esp, memo=None):
-    """(a chance de vencer, a de morrer) contra o menor bando desta fera: é com esse que ele escolhe brigar; o bando maior, ele deixa passar. A fera que o mata mais que P.MORRE das vezes
-    fica abaixo do alcance, por mais que ele vença as outras"""
+    """(a chance de derrubar, a de morrer) contra o menor bando desta fera: é com esse que ele escolhe brigar; o bando maior, ele deixa passar. A fera que o mata mais que P.MORRE das vezes, ou
+    mais que P.MORRE_TODO até a primeira cair, fica abaixo do alcance, por mais que ele derrube as outras"""
     if memo is not None and esp in memo: return memo[esp]
     n = estado.especie(esp)['bando'][0]; c, m = _conta(E, pid, esp, n), 1.0
     if c >= 0.12:
-        c, m = _contra(E, pid, esp, n, P.ALCANCE, P.MORRE)
-        if m > P.MORRE: c = min(c, P.ALCANCE - 0.01)
+        c, m, _ = _contra(E, pid, esp, n, P.ALCANCE, P.MORRE)
+        if m > P.MORRE or _todo(c, m) > P.MORRE_TODO: c = min(c, P.ALCANCE - 0.01)
     if memo is not None: memo[esp] = (c, m)
     return c, m
 
@@ -354,10 +380,13 @@ def fera(E, pid, esp, memo=None):
 def chance_fera(E, pid, esp, memo=None): return fera(E, pid, esp, memo)[0]
 
 
+def _todo(c, m, bandos=1): return 1 - (1 - m) ** (bandos / max(c, 0.01))      # a chance de ele morrer até derrubar tantos bandos, contados os encontros em que a fera escapa
+
+
 def cabecas(E, pid, esp, de, ate, memo=None):
     """quantas cabeças desta fera se pedem a ele: `ate`, ou menos (nunca menos que `de`), até o risco do pedido inteiro, uma briga com o menor bando de cada vez, caber em P.MORRE_TODO"""
-    b = estado.especie(esp)['bando'][0]; m = fera(E, pid, esp, memo)[1]; n = ate
-    while n > de and 1 - (1 - m) ** -(-n // b) > P.MORRE_TODO: n -= 1
+    b = estado.especie(esp)['bando'][0]; c, m = fera(E, pid, esp, memo); n = ate
+    while n > de and _todo(c, m, -(-n // b)) > P.MORRE_TODO: n -= 1
     return n
 
 
@@ -365,16 +394,19 @@ def cem(x): return max(1, min(99, round(100 * x)))      # de cada 100: luta nenh
 
 
 def briga(esp, c, m, n=None, so='só atacando'):
-    """a conta da briga, em palavras: `contra uma, de dia e só atacando, você vence 97 de 100 e morre em 3`"""
-    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia e {so}, você vence {cem(c)} de 100 e morre em {cem(m)}"
+    """a conta da briga, em palavras: `contra uma, de dia, só atacando e indo atrás do sangue, você a derruba em 94 de 100 e morre em 3`"""
+    e = estado.especie(esp); n = n or e['bando'][0]; return f"contra {('um' if e['artigo'] == 'o' else 'uma') if n == 1 else n}, de dia, {so} e indo atrás do sangue, você {_derruba(esp, n)} em {cem(c)} de 100 e morre em {cem(m)}"
+
+
+def _derruba(esp, n): o = estado.especie(esp)['artigo']; return f'{o} derruba' if n == 1 else f'derruba {o}s {n}'
 
 
 def aviso(E, pid, esp, ms=None):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece. A quem leva alguma coisa, a hora de sair"""
     if (ms or {}).get('leva'): return P.LEVA_AVISO if not _veio(E, ms) else f"{_nm(E, ms['de'])} está aqui hoje: entregue antes que se vá."
-    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); p = _p(E, pid); so = so_faz(p); fim = f"No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(p)}`, costuma sair-se melhor."
+    a, b = estado.especie(esp)['bando'][:2]; c, m, _ = _contra(E, pid, esp, a); p = _p(E, pid); so = so_faz(p); fim = f"{'O' if estado.especie(esp)['artigo'] == 'o' else 'A'} que foge não conta: se vai {'ferido' if estado.especie(esp)['artigo'] == 'o' else 'ferida'}, `caca.py sangue` segue o rastro na hora, sem gastar bloco. No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(p)}`, costuma sair-se melhor."
     if b <= a: return f"Descansado, {briga(esp, c, m, so=so)}. {fim}"
-    c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m, so=so)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
+    _, m2, u = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m, so=so)}; contra {b}, derruba ao menos {'um' if estado.especie(esp)['artigo'] == 'o' else 'uma'} em {cem(u)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
 
 
 def _ha_fera(E, er, esp, n):
