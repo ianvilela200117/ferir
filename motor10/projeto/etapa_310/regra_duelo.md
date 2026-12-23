@@ -14,7 +14,7 @@
 N.1 **O duelo a primeiro sangue** (`ato.py duelo`). Um contra um, na praça, à luz, a três casas de distância. Os dois precisam de 75% do PV para começar.
 
 - **Acaba** quando um chega à metade do PV, cai, ou baixa a arma (`Nome: render`, ou a coragem que quebra: num duelo não se foge pelas costas). **Ninguém morre:** quem cai fica caído e firme, e ninguém bate em quem caiu. Os dois à metade no mesmo instante: perde quem ficou com menos PV (a fração), e iguais, ninguém vence.
-- **O preço é de verdade:** a ferida, o fôlego, a Mana e a peça que se gasta são os da luta de sempre. Perto de 1 em cada 5 duelos deixa uma ferida grave.
+- **O preço é de verdade:** a ferida, o fôlego, a Mana e a peça que se gasta são os da luta de sempre. Perto de 1 em cada 4 duelos deixa uma ferida grave em alguém.
 - **Quem não segura a mão.** É 1 em cada 10, é da pessoa (a mesma, sempre) e vai dito antes: "dizem que não segura a mão quando o sangue esquenta". Com ele, na metade do PV a luta **para e pergunta**:
   - `Nome: parar`: ele baixa a arma, leva um último golpe, que fere mas não mata, seguram o outro, e vale a regra. Quem não parou perde até 2 de fama.
   - `Nome: seguir`: daí em diante é luta de verdade. Pode morrer gente, e a aposta é de quem ficar de pé.
@@ -76,7 +76,11 @@ N.3 **A missão da classe em três elos** (`caminho.py`). A classe chama o passo
 
 N.4 **As medidas** (`provas_duelo.py`):
 
-MEDIDAS
+- **Parando no primeiro sangue, ninguém morreu em 600 duelos,** nem contra quem não segura a mão; com `seguir`, 48% dessas lutas matam alguém. O duelo dura 2,3 rodadas, a técnica aparece em 84% dos lados, e em 26% deles alguém sai com uma ferida grave.
+- **A chance que a tela diz é a do dado** (300 provas de cada): na forja, dita 39% e saiu 39%; na cura, 34% e 36%; no comércio, 29% e 30%; no duelo do segundo elo, 42% e 42%; no do terceiro, 25% e 23%.
+- **A missão serve às 975 classes do catálogo:** toda classe tem um mestre e um rival, que são duas pessoas; 499 se provam no duelo, 476 no ofício. Em 42 o rival é da mesma classe; nas outras, do mesmo caminho.
+- **O inimigo que volta** vence a volta em 45%, 41% e 37% das vezes, contra um personagem de nível 5, 12 e 25.
+- **Num ano inteiro do robô** (uma viagem a cada duas semanas, uma briga a cada sete): 4 inimigos ganham nome, nunca mais de um vivo de cada vez; chegam 17 desafios, um a cada 22 dias; a Firmada da Comum vem no Dia 103; a prata do mundo não muda, e o estado chega inteiro ao fim.
 
 ---
 
