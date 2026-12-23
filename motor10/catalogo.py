@@ -491,7 +491,7 @@ def avalia(E, c):
     g = grau(p, 'avaliador'); L = _tres(E, c, g)
     if q:
         o = E['gente'][q]['nome']
-        if g >= 2: L.append(f"um sim com um preço sai, em prata, por {justo(E, c['pid'], q, c['degrau'])}")
+        if g >= 2 and not c.get('preco_diz'): L.append(f"um sim com um preço sai, em prata, por {justo(E, c['pid'], q, c['degrau'])}")
         if g >= 3: w = _querer(E, q)[0]; L.append(f"esta semana {o} quer {w}" if w else f"esta semana {o} não quer nada de ninguém")
         if g >= 4: m = gente.opiniao(E, q, c['pid'])[1]; L.append(f"o que mais pesa em {o}: {m[0]}" if m else f"{o} não guarda nada de {p['nome']}")
         x = oferta_de(E, c['pid'], q, c['degrau']) if g >= 5 else None

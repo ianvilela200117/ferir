@@ -304,7 +304,7 @@ def ct9(n):
         E, pid, qs = praca({'avaliador': g} if g is not None else None); mv = CT.no_regateio(E['gente'][pid], 0); n_ = H.num('avaliador', 'mais', g) if g is not None else 0; R[f'no regateio ({nm})'] = (mv[0] if mv else 0) == n_
         a, b = (fala.regateia(E, pid, 'metal:0', 1, 'firme', so_conta=True), n_); R[f'a mesa do regateio ({nm})'] = (f'o Olho de Avaliador +{b}' in a) == bool(b) and 'pequeno' in a
         with margem(1): quieto(fala.regateia, E, pid, 'metal:0', 1, 'firme')
-        R[f'o regateio vale ({nm})'] = fala.passos(E, pid, 'metal:0') >= 1 and not estado.valida(E)
+        R[f'o regateio vale ({nm})'] = fala.passos(E, pid, 'metal:0') == 1 - H.REGATEIO_SEGURA / 5 and not estado.valida(E)
     p = E['gente'][pid]; R['a Língua soma no mesmo teto'] = CT.no_regateio(p, (6, 'a Língua de Feira +6', 'lingua'))[0] == 9 and fala.conta(E, pid, qs[0], 'pequeno', caminho='negocio', mais_hab=CT.no_regateio(p, (6, 'x', 'lingua')))['hab'] == H.FALA_HAB_TETO
     E, pid, qs = praca({'avaliador': 5}); q = qs[1]; bem, k = CT.oferta_de(E, pid, q, 'medio'); E['gente'][pid]['carga'][bem] = k; lid = E['gente'][pid]['lugar']; e0 = E['lugares'][lid]['estoque'].get(bem, 0); d0 = len(E['turno']['dados'])
     quieto(CT.oferta, E, pid, q, 'medio', 'que abra a porta'); R['a oferta: sem dado, e a matéria fica no lugar'] = len(E['turno']['dados']) == d0 and E['gente'][pid]['carga'].get(bem, 0) == 0 and E['lugares'][lid]['estoque'][bem] == e0 + k and not estado.valida(E)

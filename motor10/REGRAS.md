@@ -3423,7 +3423,7 @@ Quanto se passa (a conta exata; o jeito firme, sem mão nem opinião; entre par�
 | Resultado | O pedido | A opinião dele |
 | --- | --- | --- |
 | passou por 6 ou mais | ganha, e leva mais um passo | +1 se manso (uma vez por semana) |
-| passou por 0 a 5 | ganha com um preço: a mesa abre a pergunta (um favor, um prazo, prata, ou desiste) | — |
+| passou por 0 a 5 | ganha com um preço: a mesa abre a pergunta (um favor, um prazo, prata, ou desiste); no regateio o preço já tem número (30.5) | — |
 | falhou por 1 a 9 | não ganha | −1 se o pedido era grande ou absurdo, ou o jeito duro |
 | falhou por 10 ou mais (no duro, por 1 ou mais) | não ganha, e ofende (no manso, é só "não") | −3, e não ouve pedido seu até o dia seguinte |
 
@@ -3433,7 +3433,7 @@ Quanto se passa (a conta exata; o jeito firme, sem mão nem opinião; entre par�
 - **Ferord hoje** (Vontade 50, comércio Leigo; quem ouve com Vontade 50, opinião 0): passa no pequeno 59% (bem 34, com preço 25; ofende 10%), no médio 34%, no grande 17%, no absurdo 7% (o banco, HB7: a conta da mesa bate com a exata).
 
 ### 30.5 O preço, a caixa e a missão
-- **O regateio** (`fala.py regateia BEM|ITEM [passos=1|2|3] [jeito=]`): um pedido pequeno, médio ou grande (1, 2 ou 3 passos de preço) ao mercador com nome da loja daqui (sem ele, a loja: Vontade 50); **uma vez por loja por dia**. Ganhou, o passo vale na próxima venda ou compra daquele bem ou peça nesta loja, hoje (passou bem: um passo a mais; com 3 fios do Fio da Conversa, mais um, sem subir a CD). **Um passo é 5 pontos** no que a loja paga (nunca acima de 80% pelos bens, 60% pelas peças; pelos bens, também não passa da folga da loja: 8.5) ou no que ela cobra (na compra, nunca abaixo da base: até dois passos). A peça da prateleira só se regateia com a Língua de Feira do Perito em diante (até dois passos). O banco da mina (HB9) segue de pé.
+- **O regateio** (`fala.py regateia BEM|ITEM [passos=1|2|3] [jeito=]`): um pedido pequeno, médio ou grande (1, 2 ou 3 passos de preço) ao mercador com nome da loja daqui (sem ele, a loja: Vontade 50); **uma vez por loja por dia**. Ganhou, o passo vale na próxima venda ou compra daquele bem ou peça nesta loja, hoje (passou bem: um passo a mais; com 3 fios do Fio da Conversa, mais um, sem subir a CD). **O preço de quem passa por pouco (0 a 5):** o mercador segura 2 dos pontos ganhos (1 passo rende 3 pontos, 2 rendem 8), dito na conta antes do dado e no resultado; não abre pergunta (os Dois Pesos não o pagam: o risco deles é a loja notar). **Um passo é 5 pontos** no que a loja paga (nunca acima de 80% pelos bens, 60% pelas peças; pelos bens, também não passa da folga da loja: 8.5) ou no que ela cobra (na compra, nunca abaixo da base: até dois passos). A peça da prateleira só se regateia com a Língua de Feira do Perito em diante (até dois passos). O banco da mina (HB9) segue de pé.
 - **Na caixa** (`fala.py caixa XID prazo|paga [DEGRAU]`): mais prazo (pequeno: +2 dias) ou mais paga (médio +25%, grande +50%, na prata que o personagem recebe), a quem pediu. Ganhar muda o pedido; perder deixa como era.
 - **Na missão** (`fala.py missao MID`): a paga +50% (grande), a quem a posta, uma vez, nunca acima de 60% da bolsa dele.
 

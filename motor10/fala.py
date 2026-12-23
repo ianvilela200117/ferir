@@ -143,7 +143,7 @@ def diz_conta(E, c):
     if c['surdo']: return t + f"\n  {nm} não suporta {p['nome']} (opinião {c['opiniao']}): não ouve pedido nenhum."
     ofd = {'manso': 'nunca ofende (manso)', 'duro': f"ofende {_pct(c['ofende'])} (no duro, falhar ofende" + (f": a Palavra Firme salva quem falha por menos de {c['pf']})" if c['pf'] else ' sempre)')}.get(c['jeito'], f"ofende {_pct(c['ofende'])}")
     import catalogo                                         # (a equipe, catálogo) a promessa empenhada; o que o Olho de Avaliador lê de quem ouve
-    return t + f"\n  a chance: passa {_pct(c['passa'])} (bem {_pct(c['bem'])}, com um preço {_pct(c['preco'])}) · não {_pct(c['nao'])} · {ofd}" + catalogo.penhor_diz(E, c) + catalogo.avalia(E, c)
+    return t + f"\n  a chance: passa {_pct(c['passa'])} (bem {_pct(c['bem'])}, com um preço {_pct(c['preco'])}) · não {_pct(c['nao'])} · {ofd}" + (f"\n  o preço, se passar por pouco: {c['preco_diz']}" if c.get('preco_diz') else '') + catalogo.penhor_diz(E, c) + catalogo.avalia(E, c)
 
 
 def _faixa(margem, jeito, pf=0, segura=0):
@@ -224,12 +224,13 @@ def _marcas_fala(E, pid, c, usadas, ganhou=False, diante=None):
     return ef + [['pessoa', pid, 'marca.fala_cena', 'poe', cena]]
 
 
-def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=False, mais_hab=0, efeitos_bem=None, efeitos_preco=None, tipo='fala', chave=None, como=None, penhor=None):
+def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=False, mais_hab=0, efeitos_bem=None, efeitos_preco=None, tipo='fala', chave=None, como=None, penhor=None, preco_diz=None):
     """O PEDIDO DECLARADO (a resposta 5a): só o que foi mostrado antes (`conta`, neste bloco, com esta chance); o dado rola uma vez (teste.rola); a faixa diz o que se ganha;
     a memória, uma linha por conversa (somando); o "não" vale no dia; o Fio da Conversa anda ou rompe; a marca da cena e o feito. Devolve (o resultado, o texto)."""
     import habilidade
     jeito = _jeito(jeito); degrau = degrau_de(degrau)
     p, o = _presentes(E, pid, ouvinte, degrau); c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca, mais_hab, penhor=penhor)
+    if preco_diz: c['preco_diz'] = preco_diz                # (o regateio) o preço tem número, e vai à mesa antes do dado
     if c['surdo']: sys.exit(diz_conta(E, c))
     import ensino; en = ensino.pedido(E, pid, ouvinte, degrau, o_que) if tipo == 'fala' else None      # (a equipe, MAGIA) o pedido de que ensinem um feitiço: o que se ganha no dado vale
     _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca), *__import__('catalogo').penhor_chave(penhor)), c,
@@ -247,6 +248,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
             if not (isinstance(ms, int) and E['relogio']['dia'] - ms < H.FALA_MANSO_SEMANA): peso += H.FALA_MEMORIA['manso']; diz.append(f"{o['nome']} lembra bem (+1)")
         if jeito == 'duro': diz.append(f"{o['nome']} não age contra {p['nome']} hoje")
     elif fx == 'preco' and penhor: diz.append(catalogo.penhor_vale(E, pid, ouvinte, penhor, margem))      # (a equipe, catálogo) o preço é a promessa que ele empenhou
+    elif fx == 'preco' and preco_diz: diz.append(f'ganha com um preço: {preco_diz}')
     elif fx == 'preco': diz.append('ganha COM UM PREÇO: a mesa dá dois ou três (um favor, um prazo, prata, uma promessa) e você escolhe um, ou desiste')
     elif fx == 'nao':
         diz.append('não ganha' + (' (no manso, é só "não")' if jeito == 'manso' and margem <= -H.FALA_OFENDE else f" (a Palavra Firme: o duro que falha por menos de {c['pf']} não ofende)" if jeito == 'duro' else ''))
@@ -281,7 +283,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     if un: diz.append(un)
     estado.aplica(E, tipo, ef, onde=lid, quem=[pid, ouvinte], texto=f"{p['nome']} pede a {o['nome']}: {o_que} ({H.FALA_DIZ[c['degrau']]}, {jeito}): {['não ganha', 'ganha'][ganhou]}" + (' com um preço' if fx == 'preco' else ''))
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
-    if fx == 'preco' and not penhor:
+    if fx == 'preco' and not penhor and not preco_diz:
         import turno
         try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ensino.opcoes(E, ouvinte, en) or ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', catalogo.prata_justa(E, pid, ouvinte, c['degrau']), 'd=desisto do pedido']); ensino.guarda(E, ouvinte, en)      # (a equipe, catálogo) o Olho de Avaliador do Adepto sabe o preço mais baixo; (a equipe, MAGIA) o pedido de ensino tem os preços dele
         except SystemExit: pass
@@ -327,35 +329,39 @@ def _regateio(E, pid, alvo, passos, jeito):
 
 def regateia(E, pid, alvo, passos=1, jeito='firme', so_conta=False):
     """O REGATEIO: um pedido pequeno, médio ou grande (1, 2 ou 3 passos de preço) ao mercador da loja daqui; ganhou, o passo vale na próxima venda ou compra do alvo nesta loja,
-    hoje (passou bem, um passo a mais; com 3 fios do Fio da Conversa, mais um, sem subir a CD); a Língua de Feira soma (do Perito, regateia também a compra da prateleira).
+    hoje (passou bem, um passo a mais; passou por pouco, o preço: o mercador segura 2 dos pontos; com 3 fios do Fio da Conversa, mais um passo, sem subir a CD); a Língua de Feira soma (do Perito, regateia também a compra da prateleira).
     `so_conta`: o 1º passo (a chance à mesa, sem rolar); sem ele, rola o regateio que foi mostrado."""
     p, lid, it, passos, degrau, mais, quem, chave = _regateio(E, pid, alvo, passos, jeito)
     como = f"fala.py regateia {alvo} passos={passos} jeito={_jeito(jeito)} conta"
     c = conta(E, pid, quem, degrau, jeito, 'negocio', mais_hab=mais, vont_ouvinte=50)
-    if so_conta: return mostra(E, pid, chave, c, diz_conta(E, c))
     fio3 = 1 if c['fios'] >= H.FIO_DEGRAU else 0                # (6.3) com 3 fios, o pedido sobe um degrau sem subir a CD: um passo a mais
+    rende = round(passos + fio3 - H.REGATEIO_SEGURA * .01 / H.PASSO_PRECO, 2); preco_diz = c['preco_diz'] = f"o mercador segura {H.REGATEIO_SEGURA} dos {_pontos(passos + fio3)} pontos, e você leva {_pontos(rende)}"
+    if so_conta: return mostra(E, pid, chave, c, diz_conta(E, c))
     m = p.get('marca') or {}; dia = E['relogio']['dia']
     efb = [['pessoa', pid, 'marca.regateio', 'poe', dict(lugar=lid, dia=dia, alvo=alvo, passos=passos + 1 + fio3)]]
-    efp = [['pessoa', pid, 'marca.regateio', 'poe', dict(lugar=lid, dia=dia, alvo=alvo, passos=passos + fio3)]]
+    efp = [['pessoa', pid, 'marca.regateio', 'poe', dict(lugar=lid, dia=dia, alvo=alvo, passos=rende)]]
     dia_ef = ['pessoa', pid, 'marca.regateio_dia', 'poe', dict((m.get('regateio_dia') or {}), **{lid: dia})]
     o_que = f"regatear {estado.nome_bem(alvo) if not it else it['nome']} ({passos} passo{'s' if passos > 1 else ''} de preço)"
     onde = f"{'venda ou compra' if not it else 'venda' if it.get('dono') == pid else 'compra'} de {estado.nome_bem(alvo) if not it else it['nome']} nesta loja, hoje"
     if quem:
-        R, txt = pede(E, pid, quem, degrau, o_que, jeito, caminho='negocio', mais_hab=mais, efeitos_bem=efb + [dia_ef], efeitos_preco=efp + [dia_ef], chave=chave, como=como)
+        R, txt = pede(E, pid, quem, degrau, o_que, jeito, caminho='negocio', mais_hab=mais, efeitos_bem=efb + [dia_ef], efeitos_preco=efp + [dia_ef], chave=chave, como=como, preco_diz=preco_diz)
         if not R['ganhou']: estado.aplica(E, 'fala', [dia_ef], onde=lid, quem=[pid], texto=f"{p['nome']} regateou e não ganhou")
-        return txt + (f"\n  O regateio vale na próxima {onde}: {estado.tantos(passos + (1 if R['faixa'] == 'bem' else 0) + fio3, 'passo')} de 5 pontos" + (' (com o terceiro fio)' if fio3 else '') + '.' if R['ganhou'] else '')
+        return txt + (f"\n  O regateio vale na próxima {onde}: {_pontos(passos + 1 + fio3 if R['faixa'] == 'bem' else rende)} pontos no preço" + (' (com o terceiro fio)' if fio3 else '') + '.' if R['ganhou'] else '')
     _visto(E, pid, chave, c, como); pre = diz_conta(E, c)
     r = teste.rola(E, f"{o_que} na loja ({H.FALA_DIZ[degrau]}, {c['jeito']})", c['atributo'], c['cd'], mais=c['mais'], quem=pid); _treina_jeito(E, pid, c)
     fx = _faixa(r['total'] - r['contra'], c['jeito'], c['pf']); ganhou = fx in ('bem', 'preco')
     ef = [dia_ef] + (efb if fx == 'bem' else efp if fx == 'preco' else []) + _marcas_fala(E, pid, c, list(mais[2:]) if mais else [], ganhou)
     estado.aplica(E, 'fala', ef, onde=lid, quem=[pid], texto=f"{p['nome']} {o_que}: {'ganha' if ganhou else 'não ganha'}")
-    return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou: {estado.tantos(passos + (1 if fx == 'bem' else 0) + fio3, 'passo')} de 5 pontos na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.')
+    return pre + '\n' + teste.diz(E, r) + (f"\n  ganhou" + (f' com um preço ({preco_diz})' if fx == 'preco' else '') + f": {_pontos(passos + 1 + fio3 if fx == 'bem' else rende)} pontos no preço na próxima {onde}." if ganhou else '\n  não ganhou: o preço fica o de sempre.')
+
+
+def _pontos(ps): return _n(round(100 * H.PASSO_PRECO * ps, 1))      # os pontos de preço de tantos passos (um passo, 5)
 
 
 def passos(E, pid, alvo):
     """os passos de regateio que valem agora para este alvo nesta loja (0 se nenhum)"""
     p = E['gente'][pid]; rg = (p.get('marca') or {}).get('regateio') or {}
-    return int(rg.get('passos', 0)) if rg.get('lugar') == p['lugar'] and rg.get('dia') == E['relogio']['dia'] and rg.get('alvo') == alvo else 0
+    return rg.get('passos', 0) if rg.get('lugar') == p['lugar'] and rg.get('dia') == E['relogio']['dia'] and rg.get('alvo') == alvo else 0
 
 
 def gasta(pid):

@@ -17,6 +17,7 @@ ET11 A FUGA NA ESTRADA: diante do bicho a mesa diz a conta da fuga, como dizia d
 ET12 PERDER A ESTRADA: quem larga a luta (ou a perde vivo) volta a pé, pelos blocos que andou, e a tela o diz; o estado fica inteiro.
 ET13 ONDE SE ENTREGA: o bicho e a matéria, no lugar de quem pediu; de longe, a recusa diz onde e por onde ir, nada se paga, e a mesa o diz ao lado do **pronta**.
 ET14 A CASA NÃO VIAJA: quem o criou, levado na viagem, não dá cama e prato de graça na vila dos outros.
+ET15 O PREÇO DO REGATEIO: quem passa por pouco leva 3 pontos por 5 (o mercador segura 2), dito antes do dado e depois, com e sem mercador de nome; a loja cobra e paga essa conta, e nenhuma pergunta de preço se abre.
 Uso: python3 provas_estrada.py [N]
 """
 import os, re, sys
@@ -262,7 +263,28 @@ def et14():
     return _fim('ET14 A CASA NÃO VIAJA', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14)
+def et15():
+    import fala, mercado, tabelas_habilidades as H
+    from provas_habilidades import _margem
+    import teste
+    R = {}
+    for nome, com in (('com o mercador de nome', True), ('sem ele', False)):
+        def cena(mg, passos=1):
+            E, pid = mundo(); lid = next(l for l, x in E['lugares'].items() if (x.get('estoque') or {}).get('couro:0', 0) >= 20 and x['estoque'].get('prata', 0) >= 150 and bool(fala.mercador(E, l)) == com)
+            _solta(E, pid, lid, carga={'couro:0': 12}, prata=400); antes = fala.regateia(E, pid, 'couro:0', passos, 'firme', so_conta=True); n = len(E['turno'].get('perguntas') or []); orig, r = _margem(mg); teste.rola = r
+            try: depois = quieto(fala.regateia, E, pid, 'couro:0', passos, 'firme')
+            finally: teste.rola = orig
+            return E, pid, lid, antes, depois, len(E['turno'].get('perguntas') or []) - n
+        E, pid, lid, antes, depois, abriu = cena(2); R[f'{nome}: o preço vai à mesa antes e depois'] = all('o mercador segura 2 dos 5 pontos, e você leva 3' in t for t in (antes, depois)) and ': 3 pontos no preço' in depois and not abriu and not estado.valida(E)
+        contas = {ps: (mercado.custa_regateado(E, lid, 'couro:0', 8, pid, ps), mercado.paga_regateado(E, pid, 'couro:0', 8, ps)) for ps in (0, .6, 1, 2)}; ps = fala.passos(E, pid, 'couro:0'); m0 = E['gente'][pid]['moedas']; quieto(mercado.comprar, E, pid, 'couro:0', 8)
+        R[f'{nome}: a loja cobra essa conta'] = ps == .6 and m0 - E['gente'][pid]['moedas'] == contas[.6][0] and contas[0][0] >= contas[.6][0] >= contas[1][0] and contas[0][0] > contas[1][0] and fala.passos(E, pid, 'couro:0') == 0
+        E, pid, lid, _, _, _ = cena(2); m0 = E['gente'][pid]['moedas']; quieto(mercado.vender, E, pid, 'couro:0', 8); R[f'{nome}: e paga essa conta'] = E['gente'][pid]['moedas'] - m0 == contas[.6][1] and contas[0][1] <= contas[.6][1] <= contas[1][1]
+        E, pid, lid, antes, depois, abriu = cena(H.FALA_BEM); R[f'{nome}: quem passa bem não paga o preço'] = fala.passos(E, pid, 'couro:0') == 2 and ': 10 pontos no preço' in depois and 'com um preço:' not in depois.split('pontos, e você leva')[-1]
+        E, pid, lid, antes, depois, abriu = cena(-2); R[f'{nome}: quem não passa não leva nada'] = fala.passos(E, pid, 'couro:0') == 0
+    return _fim('ET15 O PREÇO DO REGATEIO', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15)
 
 
 def main(N=60, so=None):
