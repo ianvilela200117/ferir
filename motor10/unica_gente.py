@@ -917,8 +917,9 @@ def _leilao(E, pid, k, n, peca=None, alvo=None, minimo=None, **x):
     v, q = lances[0]
     ef += [['pessoa', q, 'moedas', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], ['item', peca, 'dono', 'poe', q], ['item', peca, 'historia', 'junta', f"Dia {_dia(E)}: arrematada por {_nm(E, q)} {estado.em(E, lid)}, por {v} de prata"]]
     if len(lances) > 1: ef += _lembra(E, lances[1][1], q, f"levou {it['nome']} no leilão, na minha cara", -1)
+    og = __import__('nome_lamina').vendida(E, pid, peca, ef)      # (a equipe, nome) o orgulho da obra vai embora com a peça arrematada, como na loja
     ef += mercado._treino(E, pid, v); pq = _blocos(E, pid, n['blocos'], ef, f"{p['nome']} leiloa {it['nome']} {estado.em(E, lid)}: {_nm(E, q)} leva por {v} de prata", 'venda', quem=[q])
-    return f"{p['nome']} grita no caixote. Lances: {diz}. {_nm(E, q)} leva {it['nome']} por {v} de prata (vale {mercado._m(round(val))})" + (f"; {_nm(E, lances[1][1])} vai lembrar" if len(lances) > 1 else '') + _parou(pq)
+    return f"{p['nome']} grita no caixote. Lances: {diz}. {_nm(E, q)} leva {it['nome']} por {v} de prata (vale {mercado._m(round(val))})" + (f"; {_nm(E, lances[1][1])} vai lembrar" if len(lances) > 1 else '') + _parou(pq) + (f' {og}' if og else '')
 
 
 def _nao_vende(E, lid, peca):

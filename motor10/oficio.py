@@ -1152,7 +1152,6 @@ def _remata_valor(E, o, fecha=False):
     errar = sum(q for k, q in c['chances'].items() if k is None or k < cat)
     ef += habilidade.marca_obra(E, pid, c['hab'], errar, usou_tempera=salvou or bool(th) and sai is not None and (not so_teto or sai == c['teto']), venceu=fim == 'acertou')
     dons_txt = _dons_da_obra(E, pid, of, lid, it, nid, c, ef) if it is not None else ''      # (a parte 2, fase 3) a experiência da obra, os dons
-    if it is not None: dons_txt = '\n'.join(t for t in (dons_txt, __import__('nome_lamina').orgulho(E, pid, it, r, x, ef, ref, c['partes'])) if t)      # (a equipe, nome) O ORGULHO DA OBRA: a primeira de cada categoria fica no corpo
     conta_txt = f"soma {teste.total_visto(r)}"
     if sai is None: txt = (('o reforço: ' if ref else '') + f"a obra de {_peca(peca)} se perde ({conta_txt}" + (f"; {x['como']}" if x['como'] else f", abaixo da CD do Comum, {O.VALOR_CD[0]}") + f"): some a matéria ({_lista(o['materia'])})" + (f' e some {nuc}' if nuc else '')
                            + (f"; {'a Têmpera Certa' if salvou else 'o recobro'} devolve {_lista(volta)}" if volta else '; o recobro não tinha o que devolver' if fx.get('recobro') else ''))
@@ -1165,6 +1164,7 @@ def _remata_valor(E, o, fecha=False):
         if ref_txt: txt += '; ' + ref_txt
         txt += __import__('bancada').receita_diz(E, pid, rf)      # (a bancada inteira) a receita que cresceu
     un_txt = unica_oficio.nasce(E, o, c, r, it, ef)
+    if it is not None: dons_txt = '\n'.join(t for t in (dons_txt, __import__('nome_lamina').orgulho(E, pid, it, r, x, ef, ref, c['partes'])) if t)      # (a equipe, nome) O ORGULHO DA OBRA: a primeira de cada categoria fica no corpo (depois da única: a runa que racha na brasa ainda baixa a categoria)
     estado.aplica(E, evento_de(of), ef, onde=lid, quem=[pid], texto=txt + un_txt)
     iid = f"i{E['itens']['seq']:04d}" if it else None
     escolhas = _escolhe_ao_nascer(E, pid, iid) if iid else ''          # (fase 1a) a ferramenta escolhe na hora: pela receita do jogador, ou sozinha (quem não é o jogador)
