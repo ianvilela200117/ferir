@@ -157,6 +157,12 @@ def ba4():
     S, al = voa('visgo', 0, lambda e: (e.get('est') or {}).get('preso')); R['o visgo prende os três por 2 turnos'] = bool(al) and all(e['est']['preso'] == B.FRASCOS['visgo']['preso'] for e in al)
     S, al = voa('fogo', 0, lambda e: e['pv'] < e['pvmax']); _, a2 = voa('fogo', 2, lambda e: e['pv'] < e['pvmax'] and (not e['feridas'] or e.get('queimando'))); R['o fogo fere os três, e a ferida que ele abre queima'] = len(al) == len(a2) == 3
     luta.semente(3); S = luta.nova([g('Rui', controla=True)], [g('Mau')], 'perto', quieto=True); quieto(bancada._mg().fere, S, S['L'][0], S['L'][1], 40, True, 'frasco-fogo', 0, True); R['a queimadura do frasco fica escrita como fogo'] = bool(S['L'][1]['feridas']) and bool(S['L'][1].get('queimando'))
+    luta.semente(3); S = luta.nova([g('Rui', controla=True, carga={'fumo:0': 9})] + [g(f'Amigo {i}') for i in range(4)], [g('Mau'), g('Pior')], 'perto', quieto=True); f, *al = S['L']; f['x'] = 0; pegos = []      # seis na casa: o vidro pega quatro, e o alvo dito é sempre um deles
+    for i in range(8):
+        S['r'] = i + 1
+        for e in al: e['x'] = 2; e['est'] = {}
+        quieto(bancada._mg().faz, S, f, bancada.vai(S, f, dict(bem='fumo', alvo='Mau'))); pegos.append([e['nome'] for e in al if (e.get('est') or {}).get('cego')])
+    R['com seis na casa, o frasco pega quatro, sempre o alvo dito, e os outros à sorte'] = all(len(x) == 4 and 'Mau' in x for x in pegos) and len({tuple(x) for x in pegos}) > 1
     return _fim('BA4 O FRASCO NA LUTA', R)
 
 

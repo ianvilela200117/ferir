@@ -188,18 +188,20 @@ def vai(S, f, o):
     else: x = o['casa']
     if abs(x - f['x']) > B.ATIRA['alc']: return MG._vai(S, f, x)
     if x == f['x']: MG._volta(S, f, f"{f['nome']} não atira o frasco aos próprios pés"); return None
-    return ('atira', ps[0][1], x, dict(ordem=True))
+    return ('atira', ps[0][1], x, dict(ordem=True, alvo=e['nome'] if o.get('alvo') else None))
 
 
-def atira(S, f, bem, x):
+def atira(S, f, bem, x, alvo=None):
     """o frasco voa e quebra na casa x: pega quem está nela (amigo ou inimigo), até AREA_ALVOS. O dado é o do feitiço de área: 2d20 + a melhor mão dele (de arma ou de alquimia) + metade do bônus
-    de Agilidade + o bônus da categoria do frasco, contra a Defesa sem escudo e sem arma; o dano divide pela guarda (o amuleto, ou 0,6 da armadura do tronco). O fumo não erra."""
+    de Agilidade + o bônus da categoria do frasco, contra a Defesa sem escudo e sem arma; o dano divide pela guarda (o amuleto, ou 0,6 da armadura do tronco). O fumo não erra.
+    Com mais gente na casa do que o vidro pega, o alvo dito (`em NOME`) está sempre entre eles, e os outros vão à sorte (pela ordem da ficha, seriam os do lado dele)"""
     MG = _mg(); L = _L(); n, _, c = bem.partition(':'); c = int(c); d = B.FRASCOS[n]
     f['carga'][bem] -= 1; gs = f.setdefault('gastou', {}); gs[bem] = gs.get(bem, 0) + 1; f['_atirou'] = S['r']; MG.conta(S, 'frascos')
     if n == 'fogo': f.setdefault('soltou', []).append('fogo')
     if f['carga'][bem] <= 0: f['carga'].pop(bem)
-    al = [e for e in L.de_pe(S) if e['x'] == x and e is not f][:TM.AREA_ALVOS]
-    L.diz(S, f"  {f['nome']} atira {nome_frasco(n, c)} na casa {x}" + ('' if al else ': quebra no chão, em ninguém'))
+    al = [e for e in L.de_pe(S) if e['x'] == x and e is not f]; ha = len(al)
+    if ha > TM.AREA_ALVOS: resto = [e for e in al if e['nome'] != alvo]; al = [e for e in al if e['nome'] == alvo]; al += [resto.pop(L.D.d(len(resto)) - 1) for _ in range(TM.AREA_ALVOS - len(al))]
+    L.diz(S, f"  {f['nome']} atira {nome_frasco(n, c)} na casa {x}" + (f' (pega {TM.AREA_ALVOS} dos {ha} que estão ali)' if ha > TM.AREA_ALVOS else '' if al else ': quebra no chão, em ninguém'))
     at = f.get('atributos') or {}; mm = f.get('maestria', 0); mao = max([mm] if isinstance(mm, (int, float)) else [mm.get('alquimia', 0)] + [v for k, v in mm.items() if k in T.FAMILIAS])
     bon = mao + T.bonus_luta(at.get('Agilidade', 50)) / 2 + T.BON[c] + f.get('pena', 0) + MG.penas(S, f)
     for e in al:
