@@ -456,7 +456,6 @@ def furta(E, pid, alvo=None, ver=False):
     if not alvo: return lista(E, pid)
     p, lid = _mundo(E, pid, 'a mão na bolsa'); v = _acha(E, pid, alvo); b = E['gente'][v]; em = estado.em(E, lid)
     if ver: return _quem_diz(E, pid, v, ' · (só olha: nada foi rolado)' + ('' if E['relogio']['bloco'] in TS.FURTO_HORAS else ' · só de dia, das 8h às 20h: agora a bolsa está em casa'))
-    if unica_gente._u(p, 'casaco'): sys.exit('a mão que falhou ainda espera a resposta: `manha.py casaco larga=prata`, `larga=PEÇA`, ou `manha.py casaco nao`. Nada mudou.')
     unica_gente.nao_volta(E, pid, lid); _hora(E)
     if _dic(p, 'tentou').get(v) == _dia(E): sys.exit(f"a mão já tentou a bolsa de {b['nome']} hoje: uma vez por pessoa por dia. Nada mudou.")
     if (b.get('moedas') or 0) < 1: sys.exit(f"a bolsa de {b['nome']} está vazia: não há o que levar. Nada mudou.")
@@ -530,6 +529,16 @@ def presa(E):
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _conta_da_guarda(p)
     if not m or p.get('estado') != 'vivo' or estado.onde(E, pid) != m['onde']: return None
     return f"a guarda segura {p['nome']} pela mão na bolsa de {_vitima(E, m)}: nada mais anda antes da escolha. {_escolhe(E, pid)} (A cena mudou? O Mestre solta: `manha.py solta \"por quê\"`.)"
+
+
+PANO = '`manha.py casaco larga=prata`, `manha.py casaco larga=PEÇA` (uma que ele veste) ou `manha.py casaco nao` (é visto).'
+def _pano(p): import unica_gente; m = unica_gente._u(p, 'casaco'); return m if isinstance(m, dict) and isinstance(m.get('onde'), str) else None
+
+
+def tranca(E):
+    """(o gancho do estado.sem_luta) o que segura tudo até o jogador escolher: a guarda, ou a mão que fechou no pano de quem tem o Casaco Vazio (sem a tranca, o dia virava e a guarda o pegava calada)"""
+    pid = estado.eu(E); p = E['gente'].get(pid) if pid else None; m = _pano(p) if p and p.get('estado') == 'vivo' else None
+    return presa(E) or (f"a mão fechou no pano de {p['nome']}, {estado.em(E, m['onde'])}: nada mais anda antes da resposta. {PANO}" if m else None)
 
 
 def multa(E, pid):
