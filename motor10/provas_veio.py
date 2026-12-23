@@ -18,7 +18,7 @@ Uso: python3 provas_veio.py [N] [ve1 ve7 ...]      (N: os duelos de cada casa da
 """
 import contextlib, copy, hashlib, io, json, os, random, sys
 import tabelas_veio as V, tabelas_unicas as U, tabelas_classes as TC, tabelas_build as TB, tabelas_efeitos as TE, tabelas_mundo as M
-import estado, veio, unica, unica_luta, luta, cria
+import estado, veio, unica, unica_luta, luta, cria, agora, leitura
 import provas_unicas as PU, provas_unicas_luta as PL, provas_unicas_oficio as PO
 
 AQUI = os.path.dirname(os.path.abspath(__file__)); MEDIDA = os.path.join(AQUI, 'dados', 'medida_veio.json')
@@ -337,6 +337,8 @@ def ve6(n):
             if not a: ruins.append(f'{k} {v}: não aparece nas ordens de agora'); continue
             m = veio.numeros(o, g, v, 'luta'); fa = _diz_o_preco(o, m, v, 'luta', a['preco'] + ' ' + (a.get('veio') or '') + ' ' + (unica.limite_diz(m) or f"{m.get('usos')} por luta"))      # (a conta sai na linha à parte: `cabe`)
             if fa or not (a.get('veio') or '').startswith(V.NOME[v]): ruins.append(f'{k} {v}: a ordem de agora não diz {fa[:2]}')
+            tela = next((leitura._linha(x, 48) for x in agora.opcoes(S, f) if x['k'] == k and x.get('unica') and x.get('preco')), '')      # (o jogador de magia) a tela cortava o preço em 64 letras, e o que ficava de fora era o que dói
+            if tela and (tela.endswith('...') or v == 'fundo' and 'exposto' not in tela): ruins.append(f'{k} {v}: a tela corta o preço ({tela[-40:]})')
             if v == 'largo':
                 f.setdefault('unica_usos', {})[k] = [veio._base(o, g, 'luta')['usos'], 0, 0]; a = next(x for x in unica_luta.agora(S, f) if x['k'] == k); x = veio.numeros(o, g, v, 'luta', True)
                 if f"{x['cansaco']} de cansaço" not in a['preco']: ruins.append(f'{k}: a vez a mais da LARGA não aparece no preço de agora')

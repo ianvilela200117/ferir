@@ -535,10 +535,19 @@ def _corta(t, n):
     t = t[:max(p, 0)].rstrip(' .,;:('); return t + '...' if t else ''
 
 
+def _preco(o):
+    """o preço da linha. O da ÚNICA de veio passa do corte, e o que ficava de fora era justo o que dói (a FUNDA dizia "sem gastar ação, 2 de fôlego...", e calava a Defesa e o exposto): diz-se em curto, e inteiro"""
+    t = o['preco']
+    if o.get('unica') and len(t) > 64:
+        for a, b in TL.PRECO_CURTO: t = t.replace(a, b)
+        return _corta(t, TL.PRECO_UNICA)
+    return _corta(t, 64)
+
+
 def _linha(o, n, com_outros=False, quem='você', cima=None):
     """a linha de uma ordem: a ordem exata, o nome, a conta (`cima`: a da linha de cima, para não repetir a que é igual), o que ela faz (até n letras) e o preço. Com n em 0, só o nome, a conta e o preço; com
     −1, nem o preço, nem o nome que a ordem já diz"""
-    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(o['faz'], n) if n > 0 else ''; preco = _corta(o['preco'], 64) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
+    foge_ = o.get('chance') is not None; faz = o['faz'] if foge_ else _corta(o['faz'], n) if n > 0 else ''; preco = _preco(o) if n > 0 or n == 0 and not foge_ else ''; nome = '' if n < 0 and o['nome'].lower() in o['ordem'].lower() else o['nome']
     c = diz_conta(o, com_outros, quem); x = ' · '.join(y for y in ('a mesma conta de cima' if c and c == cima else c, faz, preco) if y); return f"  `{o['ordem']}`" + (f" {nome}" if nome else '') + (f': {x}' if x else '')
 
 
