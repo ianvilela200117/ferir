@@ -1716,7 +1716,7 @@ def _fecha_rodada(S):
             if f['morte'][1] >= 3: f['estado'] = 'morto'; diz(S, f"  ☠ {f['nome']} morre no chão"); _para(S, f, f"{f['nome']} morreu no chão")
     for f in S['L']:                                        # (fase 1b) OS FILETES dos efeitos (a Sangria, a Brasa): cada um tira o seu tanto por rodada, pelo seu prazo; a água apaga o fogo
         if f['estado'] != 'pe' or not f['filetes']: continue
-        if ('água' in S['tempo'] or 'aguaceiro' in (S.get('campo') or {})) and any(x[2] == 'fogo' for x in f['filetes']): f['filetes'] = [x for x in f['filetes'] if x[2] != 'fogo']; diz(S, f"  a água apaga o fogo em {f['nome']}")
+        if ('água' in S['tempo'] or any(v.get('poe') == 'chuva' for v in (S.get('campo') or {}).values())) and any(x[2] == 'fogo' for x in f['filetes']): f['filetes'] = [x for x in f['filetes'] if x[2] != 'fogo']; diz(S, f"  a água apaga o fogo em {f['nome']}")
         if not f['filetes']: continue
         q = sum(x[0] for x in f['filetes']); fogo = all(x[2] == 'fogo' for x in f['filetes'])
         for x in f['filetes']: x[1] -= 1

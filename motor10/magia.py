@@ -245,7 +245,7 @@ def defesa(S, a, e, area):
     return df - T.FLANCO * min(T.FLANCO_MAX, sum(1 for n, _ in e['golpeado'] if n != a['nome']))
 
 
-def _minha_sombra(S, a): return ((S.get('campo') or {}).get('sombra') or {}).get('quem') == a['nome']
+def _minha_sombra(S, a): return any(v.get('poe') == 'escuro' and v['quem'] == a['nome'] for v in (S.get('campo') or {}).values())      # (a conferência) a sombra de sempre ou a do seu jeito: quem a chamou vê nela
 
 
 def mira(S, a, e, area, limpa=False, elem=None):
@@ -388,7 +388,7 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
     (A equipe, MAGIA) O CHEIO (`cheio`): a Mana dele, o turno todo; o de grau 2 passa a longo."""
     f['lancou'] = True                                      # (a equipe, MAGIA) daqui em diante se vê que ele lança (a mordaça e o nó sabem em quem ir)
     g = T.FEITICOS[k]['grau']; forc = falta_mao(f, k, fonte); forcado = forc > 0; cheio = bool(cheio and fonte is None and cheio_de(k)); dominio = dominio and not cheio; nm = nome_c(k, cheio)
-    if fonte is None and TM.FEITICOS[k].get('sangra'):      # (o feitiço do seu jeito) o preço em sangue
+    if TM.FEITICOS[k].get('sangra'):      # (o feitiço do seu jeito) o preço em sangue (a conferência: também quando sai de uma peça; gravado, o feitiço ficava só com o ganho)
         pv = max(1, int(TM.FEITICOS[k]['sangra'] * f['pvmax'])); f['pv'] -= pv; S['dano_r'] += pv / f['pvmax']; L.diz(S, f"  {f['nome']} paga {nome(k)} com {pv} de PV ({max(f['pv'], 0)}/{f['pvmax']})")
         if f['pv'] <= 0: L._cai(S, f, 0); return
     if g >= GRAU5:
@@ -909,7 +909,9 @@ def _firma(S, a):
 
 def poe_campo(S, f, k, qual=None):
     """o feitiço de campo: a luz tira o escuro; a névoa põe neblina ou lama. Dura enquanto quem lançou paga 1 de Mana por rodada (e está de pé)."""
-    sp = TM.FEITICOS[k]; cp = S.setdefault('campo', {})
+    sp = TM.FEITICOS[k]; cp = S.setdefault('campo', {}); v = cp.get(k) or {}
+    if v.get('pos') and v['poe'] in S['tempo']: S['tempo'].remove(v['poe'])      # (a conferência) o campo de antes sai antes de entrar o novo do mesmo feitiço (a neblina que vira lama): ficava no tempo até o fim da luta, sem ninguém pagar
+    if v.get('tinha') and v['tira'] not in S['tempo']: S['tempo'].append(v['tira'])
     if sp.get('tira'):
         tinha = sp['tira'] in S['tempo']
         if tinha: S['tempo'].remove(sp['tira'])
@@ -925,7 +927,9 @@ def acaba_campo(S, k):
     v = (S.get('campo') or {}).pop(k, None)
     if not v: return
     if v.get('tinha') and v['tira'] not in S['tempo']: S['tempo'].append(v['tira'])
-    if v.get('pos') and v['poe'] in S['tempo']: S['tempo'].remove(v['poe'])
+    outro = next((x for x in S['campo'].values() if v.get('pos') and x.get('poe') == v['poe']), None)      # (a conferência) outro alguém ainda sustenta o mesmo tempo (a sombra de sempre e a do seu jeito): fica, por conta dele
+    if outro: outro['pos'] = True
+    elif v.get('pos') and v['poe'] in S['tempo']: S['tempo'].remove(v['poe'])
     txt = f"{'a luz' if v.get('tira') else ('o ' if v['poe'] == 'escuro' else 'a ') + v['poe']} de {v['quem']} se desfaz"
     L.diz(S, f"  {txt}"); _para_todos(S, f"o campo mudou: {txt}")
 

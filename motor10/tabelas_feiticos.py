@@ -123,6 +123,7 @@ CHEIO = {
     'bola-de-fogo':  dict(mana=8, pal='cheia', diz='poupa os seus; sai no começo do próximo turno', poe=dict(poupa=True)),
 }
 CHEIO_PALAVRAS = ('cheia', 'cheio', 'cheias', 'cheios')      # a ordem aceita qualquer uma
+PALAVRA_DA_ORDEM = CHEIO_PALAVRAS + ('em', 'casa', 'sempre', 'osso', 'neblina', 'lama', 'dominio')      # (a conferência) o que a ordem lê logo depois do nome do feitiço: o feitiço do seu jeito não se chama "Seta Cheia"
 
 # ---------- os números de cena (magia_mundo.cena) ----------
 CENA = {

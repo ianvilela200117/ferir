@@ -19,7 +19,7 @@ def linhas(base, ganho, perda, nome, autor=None):
             elif k == 'vezes': b['vezes'] = b.get('vezes', 1) * v
             elif k in ('alc', 'dur'): b[k] = max(1, b[k] + v)
             else: b[k] = v
-    return dict(a, base=base, nome=nome, autor=autor), b
+    return dict(a, base=base, nome=nome, autor=autor, perda=perda), b
 
 
 def registra(E):
@@ -91,6 +91,9 @@ def faz(E, pid, base, ganho, perda, nome, blocos=None, larga=False):
     nome = ' '.join((nome or '').split()); ch = re.sub(r'[^\w-]', '', nome.lower().replace(' ', '-'))
     if not re.fullmatch(r"[^\W_][\w' ’-]{1,28}[\w]", nome): sys.exit('dê um nome ao feitiço, de 3 a 30 letras (só letras, números, espaço, hífen e apóstrofo: é por ele que a ordem o acha): "Agulha da Névoa"')
     if any(T.chave_nome(nome) in (T.chave_nome(k), T.chave_nome(T.nome_feitico(k))) for k in T.FEITICOS): sys.exit(f'já há um feitiço com o nome "{nome}": dê outro')      # (a equipe, MAGIA) sem acento e sem hífen também: a ordem lê o nome assim
+    if ch in T.FEITICOS: sys.exit(f'o nome "{nome}" se confunde com {T.nome_feitico(ch)}: dê outro')      # (a conferência) "Olho d'Água" escrevia por cima de "Olho dÁgua"
+    pal = nome.split(); k, n = next(((k, n) for n in range(len(pal) - 1, 0, -1) for k in [T.acha_feitico(pal[:n])[0]] if k and T.acha_feitico(pal[:n])[1] == n), (None, 0))
+    if k and T.chave_nome(pal[n]) in TF.PALAVRA_DA_ORDEM: sys.exit(f'"{nome}" é como se manda {T.nome_feitico(k)} na luta ("{pal[n]}" é palavra da ordem): dê outro nome')      # (a conferência) "Seta Cheia" roubava a ordem da seta cheia
     if len(meus(E, pid)) >= cabem(p, t): sys.exit(f"a mão de {T.MAESTRIAS[MM.mao(p, t)]} guarda {cabem(p, t)} feitiços próprios, e {p['nome']} já tem {len(meus(E, pid))}")
     m = a_meio(p)
     if m and m['base'] != base and m['feitos'] and not larga: sys.exit(f"{_qual(m)} está a meio ({m['feitos']} de {_pede(E, pid, m['base'])[0]} blocos): `tempero.py segue` continua; para o largar e começar {nome}, a mesma ordem com `larga=sim`. Nada mudou.")      # (a equipe, MAGIA) o estudo de um não se perdia calado
