@@ -283,17 +283,17 @@ def ajuda(E, pid):
 
 # ---------- ONDE O GANHO ENTRA (uma vez, e some) ----------
 def _ja(E, p, que, pedra=None):
-    """o que já ajuda a pessoa neste teste e conta no teto de +8, além do atributo, da mão e da pena do corpo: no do ladino, a árvore, o povo, a única, o vício e a magia de casa (as parcelas do
-    manha._a_mais); na fuga, a sola virada, o pé que cresceu e o povo (as do caca.fugir e do viagem.fugir). No `teste.py` e no pedido, quem chama é que sabe (o `ja` do _somas)"""
+    """o que já ajuda a pessoa neste teste e conta no teto de +8, além do atributo, da mão e da pena do corpo. Sai das contas de quem rola, inteiras (a do ladino, manha._a_mais; a da fuga, caca._soma, e a
+    sola virada), menos a mão e a pena: a árvore, o povo, a única, o vício, a magia de casa, e a parcela nova que alguém somar lá. No `teste.py` e no pedido, quem chama é que sabe (o `ja` do _somas)"""
     if que == 'fuga':
-        import unica_gente as UG, dons, povos, tabelas_dons as TD
-        m = UG._u(p, 'sola'); return (m['n'] if m and UG._dia(E) <= m['ate_dia'] else 0) + (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + povos.mod(p, 'fuga')
+        import unica_gente as UG, caca, corpo
+        m = UG._u(p, 'sola'); return (m['n'] if m and UG._dia(E) <= m['ate_dia'] else 0) + caca._soma(E, p, 'fuga') - corpo.pena(p, estado.agora(E))
     if que in ('teste', 'fala'): return 0
-    import manha, arvore, magia_cena, masmorra
+    import manha, masmorra, tabelas_manha as TM
     if pedra is None:                                       # (antes do teste) na sala de pedra, o achar do anão já conta o que a pedra lhe dá
         k = next((k for k, q in E['gente'].items() if q is p), None); sid = estado.onde(E, k) if k else None
         pedra = que == 'achar' and (E['lugares'].get(sid) or {}).get('tipo') == 'sala' and masmorra.na_pedra(E, sid)
-    return arvore.mod(p, 'manha') + manha._povo(p, que, pedra) + manha._unica(E, p, que) + manha._gato(p, que) + (magia_cena.acha(E, p) if que == 'achar' else 0)
+    return manha._a_mais(E, p, que, 0, pedra) - (manha.grau(p) if TM.TESTES[que][1] else 0)
 
 
 def _cabe(soma, ja): return min(soma, max(0, K.TETO - max(0, ja)))      # o que ainda cabe no teto
