@@ -102,6 +102,7 @@ def _artes(S, f, al):
         o = a['ordem'].replace('em ALVO', f"em {al['nome']}").replace('casa N', f"casa {al['x']}"); pode, porque, nota = a['pode'], a['porque'], ''
         if not pode and not H.ARTES[a['k']]['g'].get('ponta') and recusa(S, f, o) is None: pode = True; nota = (' (longe: ele chega e faz)' if vai else ' (longe: a ordem espera o alvo entrar no alcance)') if 'alcance' in porque else f' (a ordem espera: {porque})'      # o alcance não a recusa: a ordem fica de pé enquanto ele anda até lá
         out.append(dict(k=a['k'], nome=_nm(a['nome']), ordem=o, faz=(TB.faz(a['k'], HB.g(f, a['k'])) or ARTE_GRANDE_FAZ.get(a['k'], '')) + nota, preco=f"{a['preco']}, dá para {a['resta']}", pode=pode, porque=porque))
+        if nota.startswith(' (longe: a ordem'): out[-1]['espera'] = nota[2:-1]      # (a equipe, leitura) quem segue de seta, segura ou recua não vai até ele: se na rodada ensaiada ela não sai, a tela não lhe dá a conta da outra ordem
         if HB.novas.minha(a['k']): HB.novas.na_ordem(S, f, a, al, out[-1]); out[-1]['porque'] = _sem_nome(out[-1]['porque'], a['nome'])      # (a equipe, novas) o preço de quem não cobra fôlego nem Mana; como o outro se abriu
         al = aq
     return out
