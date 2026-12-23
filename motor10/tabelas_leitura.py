@@ -34,7 +34,7 @@ PENEIRA = 24                # a primeira passada, em todas: escolhe as que vão 
 TURNOS = 2600               # quantos turnos de luta uma parada ensaia ao todo (um segundo de processador, com folga): na luta grande os ensaios caem ...
 PISO, PISO_PENEIRA = 16, 6  # ... mas daqui não descem (os da tela, os da peneira)
 ARREDONDA = 5               # "tira uns 30"
-EM_DEZ = dict(acaba=2, abre=2, cai=1)      # "acaba com um: 3 em 10": de quantas em dez para cima vale dizer (cair, sempre)
+EM_DEZ = dict(acaba=2, abre=2, cai=1)      # "um a menos: 3 em 10": de quantas em dez para cima vale dizer (cair, sempre)
 PESA = (8, 0.25, 0.2)       # pesar diferente: tirar (ou levar) 8 de PV a mais ou a menos e um quarto do maior, ou abrir o inimigo 2 vezes em 10 a mais
 VALE_CAIR = 0.6             # na nota da ordem: cair custa isto (a parte do próprio PV que ela tira conta 1)
 VALE_ACABAR = 0.25          # ... e acabar com um inimigo soma isto
