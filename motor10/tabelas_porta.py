@@ -74,7 +74,10 @@ PERTO_FAMA = 10             # a missão de perto dá fama até aqui: lenha e cor
 TOMADA_DIAS, TOMADAS = 3, 2  # a que ele tomou vale pela do quadro até tantos dias depois de posta: passado isso (o bicho não aparece, o bando é grande demais), o quadro põe outra; e nunca mais de tantas tomadas no mesmo lugar
 LEVA_VEZ = 0.35             # do segundo pedido em diante, o quadro às vezes não quer bicho nem lenha: quer que se leve alguma coisa a quem mora na vila vizinha (e sempre, quando o mato só daria a mesma coisa outra vez)
 LEVA_BLOCOS = 6             # a estrada até lá, direta e aberta, tem até tantos blocos
-LEVA_PAGA, LEVA_MIN = 3, 6  # paga quem recebe, lá, na entrega: isto por bloco de estrada, e nunca menos que o segundo
+LEVA_RISCO = 0.25           # e nela, só de ida e de dia, a chance de topar com alguma coisa não passa disto (a conta é do Mestre; à mesa vão as palavras de sempre: tranquila, de assalto às vezes, perigosa)
+LEVA_PAGA, LEVA_MIN = {1: 3, 2: 4, 3: 5}, 6      # paga quem recebe, lá, na entrega: isto por bloco, pelo perigo da estrada, e nunca menos que o segundo
+BATE_RISCO = 0.35           # a companhia que alguém pede na porta: o mesmo, um pouco mais (quem tem estrada tranquila não pede companhia), e paga 1 a mais por bloco a cada grau do perigo
+LEVA_AVISO = 'Saia de manhã: no escuro aparece mais coisa na estrada, e a luta é pior.'
 LEVA_SOUBE, LEVA_FALTA = 1, -2      # quem confiou a coisa também lembra: se chegou, e se não chegou
 LEVA = (                    # (o que se leva, por quê): só vale para quem recebe, e não entra na carga. {com} é quem o tem aqui
     ('uma carta lacrada', '{com} escreveu, e não quer que passe pela taverna'), ('a chave de um baú', 'o baú está lá, e a chave ficou com {com}'), ('o livro de contas', 'ficou na mesa de {com}, e lá ninguém fecha a conta'),

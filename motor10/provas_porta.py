@@ -257,7 +257,8 @@ def pt3():
     if not leva: R['há uma missão de levar para provar'] = False
     else:
         mid = leva[0]; m = missoes.todas(E)[mid]; q = m['de']; la = E['gente'][q]['lugar']; mesa = '\n'.join(missoes.mesa(E)); s = diz(missoes.toma, E, pid, mid); p0 = prata(E)
-        R['levar: o quadro diz o quê, a quem, onde, quanto e por quê, e o comando da estrada'] = m['alvo'] in mesa and E['gente'][q]['nome'] in mesa and m['porque'] in mesa and f"· de {E['gente'][m['com']]['nome']}" in mesa and 'de estrada' in mesa and 'de quem recebe' in s and f'`viagem.py ir {la}`' in s; R['levar: aqui não se entrega'] = 'espera' in (recusa(missoes.entrega, E, pid, mid) or '')
+        R['levar: o quadro diz o quê, a quem, onde, quanto e por quê, e o comando da estrada'] = m['alvo'] in mesa and E['gente'][q]['nome'] in mesa and m['porque'] in mesa and f"· de {E['gente'][m['com']]['nome']}" in mesa and 'de estrada' in mesa and 'de quem recebe' in s and f'`viagem.py ir {la}`' in s and P.LEVA_AVISO in s; R['levar: aqui não se entrega'] = 'espera' in (recusa(missoes.entrega, E, pid, mid) or '')
+        X = copy.deepcopy(E); est = next(e for e, o in regiao.estradas(E, lid) if o == la); X['relogio']['bloco'] = 2; de_dia = viagem._chance(X, X['lugares'][est]); X['relogio']['bloco'] = 0; n = E['lugares'][est]['longe']; R['levar: a estrada não é das piores, e no escuro aparece mais'] = abs(porta.risco(E, est) - (1 - (1 - de_dia) ** n)) < 1e-9 and porta.risco(E, est) <= P.LEVA_RISCO and viagem._chance(X, X['lugares'][est]) > de_dia and m['paga'] == max(P.LEVA_MIN, P.LEVA_PAGA[E['lugares'][est]['perigo']] * n)
         X = copy.deepcopy(E); f0 = X['gente'][pid].get('fama', 0); estado.aplica(X, 'mestre', [['pessoa', q, 'estado', 'poe', 'morto']], texto='a prova: morreu'); porta.garante(X, pid); R['levar: se quem ia receber morre, a missão acaba sem culpa'] = missoes.todas(X)[mid]['estado'] == 'venceu' and X['gente'][pid].get('fama', 0) == f0 and not estado.valida(X)
         X = copy.deepcopy(E); diz(missoes.larga, X, pid, mid); R['levar: quem larga ouve de quem confiou e de quem esperava'] = _memoria(X, m['com'], pid) <= -2 and _memoria(X, q, pid) <= -2 and X['gente'][pid].get('fama', 0) < f0 and not estado.valida(X)
         orig, viagem._encontro = viagem._encontro, lambda *a, **k: None
@@ -467,6 +468,15 @@ def pt8():
         if 'a' in op: E, pid, L, m, out, ruas = segue('b', passa=True)[:6]; R[f'{mod}: de graça, a pessoa lembra mais'] = E['gente'][L['de']]['estado'] != 'vivo' or _memoria(E, L['de'], pid, hoje) >= 3 + P.FIADO
         if mod == 'quem_foi': E, pid, L, m, out, ruas = certo('descobre e cala', aceita, lambda v: v <= 1, passa=True, fim='cala'); R['quem_foi: o ladrão lembra quem calou, e a rua não ouve o nome dele'] = _memoria(E, L['ladrao'], pid) >= 3 and not any(E['gente'][L['ladrao']]['nome'] in z for z in ruas)
         if mod == 'divida': E, pid, L, m, out, ruas = certo('cobra e fica com a prata', aceita, lambda v: v <= -4, passa=True, fim='fica')
+    # a companhia na estrada: o pedido diz o caminho e o perigo dele antes da resposta, a paga sobe com o perigo, e as piores estradas não se pedem
+    import regiao, viagem
+    E, pid, x, p0 = pedido('acompanha')
+    if x:
+        L = batida._L(E, pid); l = E['lugares'][L['est']]; t = porta.estrada_diz(E, L['est']); s = diz(caixa.responde, copy.deepcopy(E), x, 'a' if 'a' in E['mundo']['caixa'][x]['opcoes'] else 'b')
+        R['acompanha: o caminho e o perigo dele estão no pedido e na resposta, com a hora de sair'] = t in ' '.join(E['mundo']['caixa'][x]['opcoes'].values()) and t in s and P.LEVA_AVISO[:-1] in s and regiao.perigo_diz(E, L['est']) in t and L['paga'] <= (P.BATE['acompanha']['paga'] + l['perigo'] - 1) * l['longe']
+        X = copy.deepcopy(E); X['mundo']['caixa'].pop(x); X['turno']['perguntas'] = []; X['gente'][pid]['marca']['porta'] = dict(porta._m(X, pid), L=None, quem=[])
+        for e, o in regiao.estradas(X, L['onde']): X['lugares'][e]['bando'] = 40
+        R['acompanha: quando todas as estradas dali são das piores, ninguém pede companhia'] = not quieto(batida.bate, X, pid, 'acompanha')
     # quem sabe fazer não pede: com o lugar inteiro Treinado nisto, ninguém bate por isto
     for mod in P.SABE:
         E, pid, x, p0 = pedido(mod); L = x and batida._L(E, pid); bateu = []

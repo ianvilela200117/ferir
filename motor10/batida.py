@@ -152,7 +152,7 @@ def _a_vigia(E, pid, lid, rs, res):
 
 def _a_acompanha(E, pid, lid, rs, res):
     import regiao, frentes
-    viz = {o: e for e, o in regiao.estradas(E, lid) if not E['lugares'][e].get('fechada') and regiao.povoado(E, o)}; gente_ = [k for k in res if E['gente'][k].get('papel') in P.MUDA_PAPEIS]
+    viz = {o: e for e, o in regiao.estradas(E, lid) if not E['lugares'][e].get('fechada') and regiao.povoado(E, o) and porta.risco(E, e) <= P.BATE_RISCO}; gente_ = [k for k in res if E['gente'][k].get('papel') in P.MUDA_PAPEIS]
     c = [(k, G['lugar'], f"quer ir ficar com {G['nome']}, que mora lá" if G['estado'] == 'vivo' else f"quer ver onde enterraram {G['nome']}") for k in gente_ for a in sorted(_p(E, k).get('lacos') or {}) for G in [_p(E, a)]
          if G.get('lugar') in viz and G.get('estado') in ('vivo', 'morto')]
     if not c and viz:
@@ -163,7 +163,7 @@ def _a_acompanha(E, pid, lid, rs, res):
         k = _quem(E, pid, [x for x in res if E['gente'][x].get('papel') in P.FEIRA_PAPEIS and E['gente'][x]['moedas'] >= 6], (), rs)
         if k: c = [(k, rs.choice(sorted(viz)), 'vai vender na feira de lá, volta com a carroça do fim da semana, e não quer ir só', rs.randint(*P.FEIRA_VOLTA))]
     if not c: return None
-    k, o, pq, volta = rs.choice(c); return dict(de=k, destino=o, est=viz[o], motivo=pq, quer=P.BATE['acompanha']['paga'] * E['lugares'][viz[o]].get('longe', 3), **({'volta': volta} if volta else {}))
+    k, o, pq, volta = rs.choice(c); return dict(de=k, destino=o, est=viz[o], motivo=pq, quer=(P.BATE['acompanha']['paga'] + E['lugares'][viz[o]].get('perigo', 1) - 1) * E['lugares'][viz[o]].get('longe', 3), **({'volta': volta} if volta else {}))
 
 
 def _a_fera(E, pid, lid, rs, res):
@@ -307,6 +307,7 @@ def _opcoes(E, pid, L):
     """as respostas do pedido, com a chance de hoje ao lado de aceitar: é o que o jogador lê antes de escolher"""
     if L['mod'] == 'vigia': c = f"de 100 noites destas, {porta.so_faz(_p(E, pid))}, {_vence(E, L, L['chance'], L.get('risco', 0))}"
     elif L.get('briga'): c = porta.briga(L['esp'], *L['briga'], so=porta.so_faz(_p(E, pid)))
+    elif L.get('est') in E['lugares']: c = porta.estrada_diz(E, L['est'])
     else: c = ', '.join(_pc(conta(E, pid, L, m)['chance']) + (f" {t['diz']}" if t.get('diz') else '') for m, t in (P.TESTE.get(L['mod']) or {}).items()); c = c and 'hoje, ' + c
     c = f' ({c})' if c else ''; paga = L.get('paga') or L.get('troca')
     return ({'a': f"aceitar, por {paga_diz(E, L)}{c}"} if paga else {}) | {'b': f"aceitar sem cobrar{'' if paga else c}: {_nm(E, L['de'])} não esquece", 'c': 'dizer não'}
@@ -326,7 +327,7 @@ def como(E, pid, L, curto=False):
     if L['fase'] == 'achou': return f"foi {n['ladrao']}: `porta.py faz denuncia` (a prata volta a {n['de']}, e {n['ladrao']} não perdoa) ou `porta.py faz cala` ({n['ladrao']} lhe dá uma parte, e não esquece)"
     if L['fase'] == 'cobrou': return f"os {L['valor']} de prata que {n['alvo']} devia estão com você: `porta.py faz entrega`{onde}, a {n['de']}"
     if mod == 'vigia': return f"`porta.py faz`{onde}, de noite (das 20h às 4h): {chance_diz(E, pid, L)}"
-    if mod == 'acompanha': return f"`viagem.py ir {L['destino']} com={L['de']}`, e lá `porta.py faz`"
+    if mod == 'acompanha': return f"`viagem.py ir {L['destino']} com={L['de']}` ({porta.estrada_diz(E, L['est'])}), e lá `porta.py faz`" + ('' if curto else f'. {P.LEVA_AVISO[:-1]}')
     if mod == 'fera': return f"`caca.py sair {L['er']} alvo={L['esp']}` ({porta.serve(E, pid, 'caça', L['esp'], L['ev0'])} de {L['n']}), e depois `porta.py faz`{onde}"
     return (chance_curta if curto else chance_diz)(E, pid, L) + (f" ({estado.em(E, L['onde'])})" if onde else '') + (' · hoje já tentou: só amanhã' if L.get('tentou') == _dia(E) else '')
 
