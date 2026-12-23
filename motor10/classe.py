@@ -83,9 +83,11 @@ def _num_diz(f):
 
 
 # ---------- o TRABALHO VISTO (marca.vistos; os eventos do personagem, ato por ato) ----------
-def _cauda(E, desde):
-    """os eventos depois do id `desde` (o arquivo lido de trás para a frente, e os ainda não gravados)"""
-    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); out = []
+def _cauda(E, desde, nasce=None):
+    """os eventos depois do id `desde` (o arquivo lido de trás para a frente, e os ainda não gravados). `nasce` (a equipe, o jogador de ofício): de quem não tem o `desde`, os de depois do dia em que nasceu ou herdou a vez"""
+    arq = os.path.join(estado.pasta(), 'eventos.jsonl'); out = []; comeca = lambda e: nasce is not None and any(x[:3] == ['pessoa', 'nasce', nasce] or x[:4] == ['pessoa', nasce, 'jogador', 'poe'] for x in e.get('efeitos') or [])
+    nv = E.get('_novos') or []; i = next((i for i in range(len(nv) - 1, -1, -1) if comeca(nv[i])), None)
+    if i is not None: return nv[i + 1:]
     if os.path.exists(arq):
         with open(arq, 'rb') as fh:
             fh.seek(0, 2); pos = fh.tell(); buf = b''; para = False
@@ -95,7 +97,7 @@ def _cauda(E, desde):
                 for x in reversed(linhas[1:] if pos > 0 else linhas):
                     if not x.strip(): continue
                     e = json.loads(x)
-                    if e.get('id', 0) <= desde: para = True; break
+                    if e.get('id', 0) <= desde or comeca(e): para = True; break
                     out.append(e)
     novos = [e for e in E.get('_novos') or [] if e.get('id', 0) > desde]
     ids = {e.get('id') for e in novos}
@@ -121,12 +123,17 @@ def _ultimo_arquivo():
 
 
 def conta_atos(evs, pid):
-    """os atos do personagem por tipo de evento (uma sequência de eventos do mesmo tipo com ele é UM ato: os blocos de uma obra são uma obra)"""
+    """os atos do personagem por tipo de evento (uma sequência de eventos do mesmo tipo com ele é UM ato). A obra, a leva, a gravação e a saída ao ermo contam ao fechar, uma vez cada, durma ele no meio ou não (a obra
+    largada não conta); o tratamento, o que ele dá, e não o que recebe"""
     out = {}; ult = None
     for e in evs:
         if pid not in (e.get('quem') or []): continue
         tp = e.get('tipo')
         if tp in ('virada', 'classe', 'medida', 'semana', 'noticia'): continue
+        if tp in TC.VISTOS_FECHA:                           # (a equipe, o jogador de ofício) contava a sequência: a leva com um sono no meio valia duas, e duas seguidas, uma; a caçada com luta, três
+            ef = e.get('efeitos') or []; fez = dict(obra=any(x[0] == 'obra' and x[-1] == 'fecha' for x in ef) and ' larga a obra' not in str(e.get('texto')), saida=['pessoa', pid, 'marca.caca', 'poe', None] in ef, dele=e['quem'][0] == pid)
+            if fez[TC.VISTOS_FECHA[tp]]: k = TC.VISTOS_EVENTO[tp]; out[k] = out.get(k, 0) + 1
+            ult = tp; continue
         if tp != ult and tp in TC.VISTOS_EVENTO: k = TC.VISTOS_EVENTO[tp]; out[k] = out.get(k, 0) + 1
         ult = tp
     return out
@@ -135,7 +142,7 @@ def conta_atos(evs, pid):
 def vistos(E, pid):
     """o trabalho visto do personagem agora: o guardado (marca.vistos) e os atos depois do último evento lido. Devolve ({contador: n}, o último id)"""
     p = E['gente'][pid]; mk = _m(p); v = dict(mk.get('vistos') or {}); desde = mk.get('vistos_ev') or 0
-    evs = _cauda(E, desde) if desde else []
+    evs = _cauda(E, desde) if desde else _cauda(E, 0, pid) if p.get('jogador') else []      # (a equipe, o jogador de ofício) só quem já vivia na entrada das classes tinha o `desde`: a quem nasceu depois, nada do que fazia se contava ("2 levas (0)", para sempre)
     for k, n in conta_atos(evs, pid).items(): v[k] = v.get(k, 0) + n
     ult = max([desde] + [e.get('id', 0) for e in evs])
     return v, ult

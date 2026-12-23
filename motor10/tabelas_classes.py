@@ -243,8 +243,9 @@ FARDOS = ('a guerra o chama: quando uma frente chega ao passo 4 no lugar dele, o
 # os contadores do trabalho visto: 'bancada:OFÍCIO' lê o treino do ofício; os outros, marca.vistos (o classe.reconhece conta os eventos do personagem desde a última vez)
 VISTOS_EVENTO = dict(forjar='obras', encantar='gravacoes', cacar='saidas_ermo', coletar='colheitas', cura='tratamentos', venda='vendas', rito='bencaos', alquimia='levas',
                      masmorra='descidas', viagem='viagens', servico='servicos')
+VISTOS_FECHA = dict(forjar='obra', encantar='obra', alquimia='obra', cacar='saida', coletar='saida', cura='dele')      # destes conta o fim, e não a sequência de eventos: a obra que fecha, a volta do ermo, o tratamento que ele dá
 VISTO_DIZ = dict(obras='obras rematadas', gravacoes='gravações tentadas', saidas_ermo='saídas ao ermo com rastro', colheitas='colheitas', tratamentos='tratamentos',
-                 vendas='viagens de negócio com lucro', bencaos='bênçãos dadas', levas='levas', descidas='descidas', viagens='viagens', lutas='lutas de verdade vencidas',
+                 vendas='vendas feitas', bencaos='bênçãos dadas', levas='levas', descidas='descidas', viagens='viagens', lutas='lutas de verdade vencidas',
                  guarda='dias de guarda', escondido='vezes escondido com risco', defende='lutas defendendo um lugar de povo', servicos='serviços')
 EXAMES = dict(obra_mestra=dict(diz='a obra-mestra: uma peça Incomum ou melhor, com efeito, que ele forjou, mostrada a quem tem a mão de Mestre', mostra=('forja', 1)),
               obra_couro=dict(diz='uma peça de couro Incomum ou melhor que ele fez, mostrada', mostra=('couro', 1)),
