@@ -175,7 +175,7 @@ def frase(k, grau=0):
 
 def custo_diz(h):
     """o preço da linha, por extenso (o catálogo e a ficha)"""
-    if h.get('mao_livre'): c = 'nada (a outra mão é que faz)' if h['alvo'] != 'si' else 'nada'
+    if h.get('mao_livre'): c = 'nenhum fôlego (a outra mão é que faz)' if h['alvo'] != 'si' else 'nenhum fôlego'
     elif h['porte'] == 'pequena': c = f"{h['folego']} de fôlego" + (' (além do da arma)' if h['alvo'] != 'si' else '')
     else: c = f"{h['mana']} de Mana (não volta na luta)" + (f" e {round(100 * h['pv'])}% do PV" if h.get('pv') else '')
     return c + {0: ', sem ação', 1: ', 1 ação', 2: ', 2 ações', 'resto': ', as ações do turno'}[h['acoes']]
