@@ -11,7 +11,8 @@
     python3 encanto.py pedra FEITICO CATEGORIA [blocos=N]   grava as pedras de feitiço (a mesa de runas; o feitiço que você sabe): duas do grau 1, uma do 2 e do 3
     python3 oficio.py batiza ITEM|BEM "Nome"                dá nome à obra dele: a peça, a poção, o frasco ou a pedra que ele fez vira receita própria (batiza esquece "Nome": larga a receita)
     python3 oficio.py entrega [ITEM|BEM]                    entrega a encomenda com história que ele aceitou (encomendas.py)
-    python3 bancada.py agora                                tudo o que a bolsa já paga na bancada deste lugar, com a chance e a ordem exata de cada obra
+    python3 bancada.py agora                                o que a bolsa já paga na bancada deste lugar, com a chance e a ordem exata: toda leva, toda pedra que ele sabe gravar, o amuleto, o foco, a arma da
+                                                            mão dele, o escudo, o elmo e o gibão (as outras peças: `oficio.py pede`)
     python3 bancada.py larga ITEM                           desfaz o laço com uma peça (cabem duas por pessoa): a vaga abre, os pontos se perdem
   A ENTRADA: efeitos_entrada(E) põe as poções novas, os óleos, os frascos e as pedras nas lojas do mundo que já existe (sem prata nova).
 """
@@ -109,10 +110,10 @@ def bebeu(S, a, n, c, quem):
         L.diz(S, f"  {quem}: o ar volta (+{a['fol'] - tinha} de fôlego: {fv}/{fm})")
     elif n in B.PELE:
         mal = B.PELE[n]; m = dict(a.get('males') or {}); m[mal] = max(m.get(mal, 0), B.RESISTE[c]); a['males'] = m
-        L.diz(S, f"  {quem}: {'o fogo fere' if mal == 'fogo' else 'o veneno pesa'} {round(100 * m[mal])}% menos nele até o fim da luta")
+        L.diz(S, f"  {quem}: {'o fogo fere' if mal == 'fogo' else 'o veneno pesa'} {round(100 * m[mal])}% menos até o fim da luta")
     elif n == 'coruja':
         if 'noturno' not in a['tracos']: a['tracos'] = list(a['tracos']) + ['noturno']
-        L.diz(S, f"  {quem}: os olhos se abrem, e o escuro não pesa mais nele")
+        L.diz(S, f"  {quem}: os olhos se abrem, e o escuro não pesa mais")
 
 
 def o_gole(f, cab):
@@ -335,11 +336,20 @@ def passa_oleo(E, pid, tipo, arma=None, cat=None):
     if cat is not None: from oficio import cat_i; cat = cat_i(cat); ds = [x for x in ds if x[0] == cat]
     if not ds: sys.exit(f"{p['nome']} não leva {B.OLEO[tipo]}" + (f' {T.CATS[cat]}' if cat is not None else '') + '. Nada mudou.')
     c, chave = ds[-1]; tirou = it.get('veneno')
+    if isinstance(tirou, dict) and tirou.get('tipo') == tipo and tirou.get('cat', -1) >= c and tirou.get('ate', 0) >= estado.agora(E) + M.VENENO_DURA: sys.exit(f"{it['nome']} acabou de levar {B.OLEO[tipo]}: outro banho igual não acrescenta nada. Nada mudou.")
     estado.aplica(E, 'beber', [['pessoa', pid, 'carga.' + chave, 'soma', -1], ['item', iid, 'veneno', 'poe', dict(cat=c, ate=estado.agora(E) + M.VENENO_DURA, tipo=tipo)]], onde=estado.onde(E, pid), quem=[pid],
                   texto=f"{p['nome']} passa {B.OLEO[tipo]} em {it['nome']}")
     faz = f"os primeiros {B.OLEO_GOLPES[c]} golpes que ferirem pegam fogo ({round(100 * B.OLEO_BRASA[0])}% do golpe por rodada, {B.OLEO_BRASA[1]} rodadas)" if tipo == 'brasa' else f"os primeiros {B.OLEO_GOLPES[c]} golpes em bicho ferem {round(100 * B.OLEO_FERA[c])}% a mais"
     return (f"{p['nome']} passa uma dose de {estado.nome_bem(chave)} em {it['nome']}: na próxima luta, {faz}. Seca em um dia." + (f" A dose é {FEM[c]} e a arma {FEM[it['cat']]}: rende um terço por degrau." if it['cat'] > c else '')
             + (f" O banho de antes ({'o veneno' if not tirou.get('tipo') else B.OLEO[tirou['tipo']]}) saiu." if isinstance(tirou, dict) else ''))
+
+
+def ja_bebeu(E, q, n, cat, nome):
+    """(alquimia.beber, antes de gastar) a poção de antes da luta que não acrescenta nada se recusa: a mais fraca por cima da mais forte, e a mesma dose outra vez no mesmo bloco"""
+    estado = _E(); r = ((E['gente'][q].get('marca') or {}).get('bebeu') or {}).get(n); t = estado.agora(E); nm = E['gente'][q]['nome']
+    if not isinstance(r, dict) or r.get('ate', 0) <= t: return
+    if n in B.PELE and r['cat'] > cat: sys.exit(f"{nm} ainda tem no corpo a {M.POCAO_NOME[n]} de antes, mais forte: {nome} tomaria o lugar dela. Nada mudou.")
+    if r['ate'] >= t + B.ANTES_DURA and (r['cat'] >= cat or n not in B.PELE): sys.exit(f"{nm} acabou de beber {M.POCAO_NOME[n]}: outra agora não faria nada. Nada mudou.")
 
 
 def bebeu_fora(E, q, n, cat, ef, quem_bebe, nome):
@@ -569,7 +579,7 @@ def larga(E, pid, iid=None):
     """`bancada.py larga ITEM`: desfaz o laço com uma peça e abre a vaga (cabem duas por pessoa). O que o laço já deu fica na peça; os pontos se perdem"""
     estado = _E(); p = E['gente'][pid]; m = {k: v for k, v in ((p.get('marca') or {}).get('laco') or {}).items()}; nm = lambda k: (E['itens']['itens'].get(k) or {}).get('nome', k)
     tem = ', '.join(f'{nm(k)} ({k})' for k in m) or 'nenhuma'
-    if iid not in m: sys.exit(f"diga a peça com que ele tem laço: `python3 bancada.py larga ITEM` (as que há: {tem}). Nada mudou.")
+    if iid not in m: sys.exit(f"diga a peça que já tem laço com {p['nome']}: `python3 bancada.py larga ITEM` (as que há: {tem}). Nada mudou.")
     m.pop(iid); estado.aplica(E, 'mestre', [['pessoa', pid, 'marca.laco', 'poe', m]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} deixa de se fiar em {nm(iid)}")
     return f"{p['nome']} larga o laço com {nm(iid)}: os pontos se perdem, e a vaga abre para outra peça (cabem {B.LACO_PEGA}). O que ela já ganhou fica nela."
 
@@ -596,10 +606,11 @@ def receita_de_(p, tipo, q): return next(((nm, r) for nm, r in _receitas(p).item
 def _nivel_rec(r): return sum(1 for n in B.RECEITA_FEITAS if r['feitas'] >= n)
 def receita_prumo(p, peca): _, r = receita_de_(p, peca['tipo'], peca.get('familia') or peca.get('material') or peca.get('forma') or peca.get('oficio')) if peca else (None, None); return B.RECEITA_PRUMO[_nivel_rec(r) - 1] if r else 0
 def receita_soma(p, tipo, q): _, r = receita_de_(p, tipo, q); return B.RECEITA_SOMA[_nivel_rec(r) - 1] if r else 0
+NO_TESTE = ('leva', 'pedra', 'foco', 'amuleto')                # as obras do teste de passar: a receita própria soma no teste; as da Lei do Valor (a arma, a armadura, o escudo) ganham prumo
 
 
 def soma_receita(p, k, tipo, q):
-    """a receita própria na conta do teste de passar (a alquimia): entra no que a mesa mostra e no dado, pela mesma parcela"""
+    """a receita própria na conta do teste de passar (a leva, a pedra, o foco, o amuleto): entra no que a mesa mostra e no dado, pela mesma parcela"""
     n = receita_soma(p, tipo, q)
     if n:
         import oficio
@@ -615,11 +626,16 @@ def receita_feita(E, pid, tipo, q, ja=()):
     if not r: return []
     n = dict(_receitas(p)); n[nm] = dict(r, feitas=r['feitas'] + 1); ef = [['pessoa', pid, 'marca.receitas', 'poe', n]]; k = f"{tipo}|{q or ''}"; correu = list((p.get('marca') or {}).get('correu') or [])
     if n[nm]['feitas'] >= B.RECEITA_FAMA[0] and k not in correu:
-        ef += [['pessoa', pid, 'marca.correu', 'poe', correu + [k]]] + ([['pessoa', pid, 'fama', 'soma', B.RECEITA_FAMA[1]]] if len(correu) < B.RECEITA_FAMA[2] else []) + noticias.nova(E, p['lugar'], f"{nm} é receita de {p['nome']} ({_receita_obra(tipo, q)}), e já a pedem pelo nome", 2, ('obra',), quem=pid, ja=ja)
+        ef += [['pessoa', pid, 'marca.correu', 'poe', correu + [k]]] + ([['pessoa', pid, 'fama', 'soma', B.RECEITA_FAMA[1]]] if len(correu) < B.RECEITA_FAMA[2] else []) + noticias.nova(E, p['lugar'], f"{nm} é receita de {p['nome']} ({_receita_obra(tipo, q)}), e já " + ('a pedem pelo nome' if _pedivel(tipo, q) else 'se fala dela longe daqui'), 2, ('obra',), quem=pid, ja=ja)
     return ef
 
 
-def _receita_obra(tipo, q): return M.POCAO_NOME.get(q, q) if tipo == 'leva' else f'pedra de {q}' if tipo == 'pedra' else ' '.join(x for x in (tipo if tipo != 'arma' else '', ('de ' if tipo == 'armadura' else '') + (q or '')) if x.strip())
+def _pedivel(tipo, q):
+    """chega encomenda por esta receita? (encomendas._receita_falada) o foco é da mão de quem o usa, o veneno é crime, e o elixir de sangue ninguém paga: destes a fama corre, e o pedido não vem"""
+    return tipo in ('arma', 'armadura', 'escudo', 'amuleto', 'pedra') or tipo == 'leva' and q not in ('veneno', 'remédio') + B.SO_DO_EPICO
+
+
+def _receita_obra(tipo, q): return M.POCAO_NOME.get(q, q) if tipo == 'leva' else f'pedra de {q}' if tipo == 'pedra' else ' '.join(x for x in (tipo if tipo not in ('arma', 'foco') else '', ('de ' if tipo == 'armadura' else '') + (q or '')) if x.strip())
 
 
 def receita_diz(E, pid, ef):
@@ -627,9 +643,9 @@ def receita_diz(E, pid, ef):
     novo = next((y[4] for y in ef if len(y) == 5 and y[2] == 'marca.receitas'), None); velho = _receitas(E['gente'][pid]); out = ''
     for nm, r in (novo or {}).items():
         if nm not in velho or velho[nm]['feitas'] == r['feitas']: continue
-        a, b = _nivel_rec(velho[nm]), _nivel_rec(r); bem = r['tipo'] in ('leva', 'pedra')
+        a, b = _nivel_rec(velho[nm]), _nivel_rec(r); bem = r['tipo'] in NO_TESTE
         if b > a: out += f"; {nm}, {r['feitas']} obras feitas: a receita passa a dar +{(B.RECEITA_SOMA if bem else B.RECEITA_PRUMO)[b - 1]} {'no teste' if bem else 'de prumo'}"
-        if any(len(y) == 5 and y[2] == 'marca.correu' for y in ef): out += f"; {nm} corre o mundo: já a pedem pelo nome" + (f' (+{B.RECEITA_FAMA[1]} de fama)' if any(len(y) == 5 and y[2] == 'fama' for y in ef) else '')
+        if any(len(y) == 5 and y[2] == 'marca.correu' for y in ef): out += f"; {nm} corre o mundo" + (': já a pedem pelo nome' if _pedivel(r['tipo'], r['q']) else '') + (f' (+{B.RECEITA_FAMA[1]} de fama)' if any(len(y) == 5 and y[2] == 'fama' for y in ef) else '')
     return out
 
 
@@ -645,10 +661,10 @@ def batiza(E, pid, alvo, nome):
     it = E['itens']['itens'].get(alvo); ef = []; vira = None
     if it:
         if it.get('dono') != pid: sys.exit(f"{it['nome']} não é de {p['nome']}")
-        fez = it.get('feito_por') == pid and it['tipo'] in ('arma', 'armadura', 'escudo', 'foco', 'amuleto')
+        fez = it.get('feito_por') == pid and it['tipo'] in ('arma', 'armadura', 'escudo', 'foco', 'amuleto', 'elixir')
         if not fez and laco_grau(p, alvo) < 1: sys.exit(f"{it['nome']} ainda não é sua a ponto de levar nome: batiza-se a peça que você fez, ou a que já conhece a sua mão (o laço no grau 1)")
         ef += [['item', alvo, 'nome', 'poe', nome], ['item', alvo, 'historia', 'junta', f"Dia {E['relogio']['dia']}: {p['nome']} lhe deu o nome de {nome}"]]
-        if fez: vira = dict(_molde_de(it), cat=it['cat'], efeitos=[e['chave'] for e in it.get('efeitos') or []])
+        if fez: vira = dict(_molde_de(it) if it['tipo'] != 'elixir' else dict(tipo='leva', q=it['pocao']), cat=it['cat'], efeitos=[e['chave'] for e in it.get('efeitos') or []])
     else:
         ca = p.get('carga') or {}; alvo = acha_bem(sorted((k for k, v in ca.items() if v > 0), key=lambda k: (saiu(p, k) < 1, M.le_materia(k)[1] or 0)), alvo) or alvo; n, c = M.le_materia(alvo)
         if c is None or not (n in M.POCOES or n in M.PEDRAS) or ca.get(alvo, 0) < 1: sys.exit(f'não há "{alvo}": diga o id da peça, ou a poção, o frasco ou a pedra que você leva ("cura:0")')
@@ -661,7 +677,7 @@ def batiza(E, pid, alvo, nome):
         R = _receitas(p); vag = receita_vagas(p); ja, _ = receita_de_(p, vira['tipo'], vira['q'])
         if ja: txt += f' (a receita dessa obra já é sua: "{ja}")'
         elif len(R) >= vag: txt += f' (sem vaga para mais uma receita própria: {len(R)} de {vag}; a mão que sobe abre mais)' if vag else ' (a receita própria pede mão de Iniciante num ofício)'
-        else: ef.append(['pessoa', pid, 'marca.receitas', 'poe', {**R, nome: dict(vira, feitas=1, dia=E['relogio']['dia'])}]); txt += f': vira RECEITA PRÓPRIA ({len(R) + 1} de {vag}): da próxima, ' + (f'+{B.RECEITA_PRUMO[0]} de prumo (mais efeitos na peça)' if vira['tipo'] not in ('leva', 'pedra') else f'+{B.RECEITA_SOMA[0]} no teste') + ', e cresce com as obras feitas'
+        else: ef.append(['pessoa', pid, 'marca.receitas', 'poe', {**R, nome: dict(vira, feitas=1, dia=E['relogio']['dia'])}]); txt += f': vira RECEITA PRÓPRIA ({len(R) + 1} de {vag}): da próxima, ' + (f'+{B.RECEITA_PRUMO[0]} de prumo (mais efeitos na peça)' if vira['tipo'] not in NO_TESTE else f'+{B.RECEITA_SOMA[0]} no teste') + ', e cresce com as obras feitas'
     if not ef: sys.exit(txt + '. Nada mudou.')
     estado.aplica(E, 'mestre', ef, onde=p['lugar'], quem=[pid], texto=txt)
     return txt + '.'
@@ -669,7 +685,7 @@ def batiza(E, pid, alvo, nome):
 
 def receitas_mesa(E, pid):
     p = E['gente'][pid]; R = {} if _E().fora(E, pid) else _receitas(p)      # (no ermo não há bancada: a linha volta com a vila)
-    return [f"**Receitas próprias ({len(R)} de {receita_vagas(p)}):** " + ' · '.join(f"{nm} ({r['q'] or r['tipo']}; {r['feitas']} feita{'s' if r['feitas'] > 1 else ''}; +{B.RECEITA_PRUMO[_nivel_rec(r) - 1]}" + (' de prumo' if r['tipo'] not in ('leva', 'pedra') else ' no teste') + ')' for nm, r in R.items())] if R else []
+    return [f"**Receitas próprias ({len(R)} de {receita_vagas(p)}):** " + ' · '.join(f"{nm} ({r['q'] or r['tipo']}; {r['feitas']} feita{'s' if r['feitas'] > 1 else ''}; +{B.RECEITA_PRUMO[_nivel_rec(r) - 1]}" + (' de prumo' if r['tipo'] not in NO_TESTE else ' no teste') + ')' for nm, r in R.items())] if R else []
 
 
 # ====================================================================== A MESA
@@ -694,6 +710,10 @@ def da_agora(E, pid):
     for f in [x for x in B.PEDRA_DE if x in (p.get('feiticos') or [])]:
         cs = [c for c in ate('encanto') if c >= B.PEDRA_DE[f]]
         if cs: olha('encanto', lambda c: estado.nome_bem(f'pedra de {f}:{c}'), cs, lambda c: {f'{k}:{c}': n for k, n in B.PEDRA_MATERIA.items()}, lambda c: soma_receita(p, oficio.conta(E, pid, c, 'encanto', lid), 'pedra', f)['acerta'], lambda c: f'encanto.py pedra {f} {T.CATS[c]}')
+    fo = next((it['forma'] for it in sorted((it for it in E['itens']['itens'].values() if it.get('dono') == pid and it.get('tipo') == 'foco'), key=lambda it: (not it.get('uso'), -it['cat'], it['id'])) if it.get('forma') in M.MATERIA_FOCO), next(iter(M.MATERIA_FOCO)))
+    for d in (dict(tipo='amuleto'), dict(tipo='foco', forma=fo)):      # o amuleto, e o foco na forma que a mão dele já usa
+        faz = lambda c: oficio.molde(d['tipo'], c, forma=d.get('forma'))
+        olha('encanto', lambda c: oficio._peca(faz(c)), ate('encanto'), lambda c: oficio.materia_da_obra(E, pid, faz(c)), lambda c: soma_receita(p, oficio.conta(E, pid, c, 'encanto', lid), d['tipo'], d.get('forma'))['acerta'], lambda c: f"encanto.py fazer {' '.join(x for x in (d['tipo'], d.get('forma')) if x)} {T.CATS[c]}")
     mm = p.get('maestria') or {}; fam = sorted((k for k in T.FAMILIAS if mm.get(k) and not T.FAMILIAS[k].get('natural')), key=lambda k: -mm[k])[:2]
     for of, d in [('forja', dict(tipo='arma', familia=k)) for k in fam] + [('forja', dict(tipo='escudo')), ('forja', dict(tipo='armadura', material='malha', cobre=['cabeça'])), ('couro', dict(tipo='armadura', material='couro', cobre=['tronco']))]:
         faz = lambda c: oficio.molde(d['tipo'], c, **{k: v for k, v in d.items() if k != 'tipo'})
@@ -713,9 +733,9 @@ def agora_mesa(E, pid):
 
 
 def agora_ver(E, pid):
-    """`bancada.py agora`: tudo, uma por linha, com a ordem exata"""
+    """`bancada.py agora`: a lista inteira do da_agora, uma por linha, com a ordem exata"""
     out, quase = da_agora(E, pid)
-    return '\n'.join([f'- {n}: {c:.0%} (`{o}`)' for n, c, o in out] + [f'- {n}: falta {f}' for n, f in quase]) or 'nada: aqui não há bancada do ofício dele, ou a bolsa não tem a matéria.'
+    return '\n'.join([f'- {n}: {c:.0%} (`{o}`)' for n, c, o in out] + [f'- {n}: falta {f}' for n, f in quase]) or f"nada: aqui não há bancada do ofício de {E['gente'][pid]['nome']}, ou a bolsa não tem a matéria."
 
 
 def mesa(E):

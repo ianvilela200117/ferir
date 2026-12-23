@@ -857,7 +857,7 @@ def pede(E, pid, peca, quarto=None, capricho=None, un=None, molde=None):
         c = valor(E, pid, cat, of, quarto=q, capricho=cap, peca=peca, un=un); L.append('A obra, hoje e aqui (a Lei do Valor): ' + diz_valor(c))
         L.append('E ' + diz_efeitos(c, peca) + (f" · {diz_quem_escolhe(peca)}")); L.append(_diz_escolhas(E, pid, cat, of, peca, c, un, A['blocos'] if A else 0))
         L += unica_oficio.rende(E, pid, peca, of, q, cap, un, c)
-    else: L.append('O teste final, hoje e aqui: ' + diz_conta(conta(E, pid, cat, of), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
+    else: L.append('O teste final, hoje e aqui: ' + diz_conta(__import__('bancada').soma_receita(p, conta(E, pid, cat, of), peca['tipo'], peca.get('forma')), pouco='sai uma abaixo' if cat else 'sai tosca', banca='runas' if of == 'encanto' else 'oficina'))
     if mao(p, of) < O.MAO_DA_OBRA[cat]:
         L.append(f"AVISO: a obra {FEM[cat]} pede mão de {T.MAESTRIAS[O.MAO_DA_OBRA[cat]]}; a sua é de {T.MAESTRIAS[mao(p, of)]}. Pode tentar; o que entra na obra não volta.")
     return '\n'.join(L)
@@ -1287,6 +1287,7 @@ def _remata_forja(E, o, fecha=False):
     oid = o['id']; pid = o['quem']; p = E['gente'][pid]; cat = o['cat']; peca = o['peca']; lid = o['lugar']; of = o['oficio']; nid = o.get('nucleo'); L = E['itens']['itens']
     if nid and nid not in L: sys.exit(f'o núcleo da obra {oid} não está mais no Livro de Itens: a obra não fecha (largue-a com `larga`)')
     c = conta(E, pid, cat, of, lid); nuc = L[nid]['nome'] if nid else None; dia = E['relogio']['dia']; fam = _fam(peca)
+    __import__('bancada').soma_receita(p, c, peca['tipo'], peca.get('forma'))      # (a bancada inteira) a receita própria do foco e do amuleto
     r = teste.rola(E, f"forjar {_peca(peca)}", 'Afinidade', c['contra'], mais=c['mais'], quem=pid, **_bonus_lei(p, c), **({'dom': c['oculto']} if c['oculto'] else {}))
     margem = r['total'] - r['contra']; fc = c.get('ferramenta_cat'); fc = -1 if fc is None else fc        # o poder da ferramenta que a pessoa tem (a categoria dela)
     por_pouco = O.POR_POUCO_RARA if fc >= 2 else O.POR_POUCO
@@ -1313,6 +1314,7 @@ def _remata_forja(E, o, fecha=False):
     if nid: ef.append(['item', nid, 'some'])
     ref_txt = ''
     if o.get('reforca'): it, ef, ref_txt = __import__('bancada').reforca_foco(E, o, it, ef); ref_txt = '; ' + ref_txt      # (a bancada inteira) o REFORÇO do foco
+    if it is not None: rf = __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('forma'), ja=ef); ef += rf; ref_txt += __import__('bancada').receita_diz(E, pid, rf)      # ... e a receita própria que cresceu
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)                    # o dom escondido fez a diferença: a pessoa vê que tem
     fr_n = ''

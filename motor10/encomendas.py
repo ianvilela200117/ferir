@@ -65,16 +65,16 @@ def _candidatos(E, pid, onde=None):
 def _receita_falada(p):
     """(o nome, a receita) da receita própria que já corre o mundo, no ofício dele (bancada.receita_feita: a 5ª obra), ou None: é por ela que se pede a peça com o nome dele"""
     import bancada
-    of = oficio_dele(p); dela = dict(alquimia=('leva',), encanto=('pedra',), forja=('arma', 'escudo'), couro=('armadura',)).get(of, ()); correu = (p.get('marca') or {}).get('correu') or []
-    return next(((nm, r) for nm, r in reversed(list(bancada._receitas(p).items())) if r['tipo'] in dela and f"{r['tipo']}|{r['q'] or ''}" in correu and r['q'] not in ('veneno', 'remédio')), None)
+    of = oficio_dele(p); correu = (p.get('marca') or {}).get('correu') or []; do = lambda r: 'alquimia' if r['tipo'] == 'leva' else 'encanto' if r['tipo'] in ('pedra', 'amuleto', 'foco') else __import__('oficio').oficio_de(dict(tipo=r['tipo'], material=r['q']))
+    return next(((nm, r) for nm, r in reversed(list(bancada._receitas(p).items())) if do(r) == of and f"{r['tipo']}|{r['q'] or ''}" in correu and bancada._pedivel(r['tipo'], r['q'])), None)
 
 
 def _peca_de(E, mod, of, de, cat, pid=None):
     """o que se pede, de verdade: {tipo..., cat} da peça (a arma, na família que a mão de quem pede já sabe) ou {bem, n}. Na história do nome, a receita dele que já corre o mundo vem primeiro"""
     q = X.PEDE[mod].get(of); r = _receita_falada(E['gente'][pid]) if mod == 'nome' and pid else None
     if not q: return None
-    if r and of in ('alquimia', 'encanto'): q = ('bem', r[1]['q'], 2) if of == 'alquimia' else ('pedra', (r[1]['q'],))
-    elif r: return dict(q[1], tipo='escudo', cat=cat) if r[1]['tipo'] == 'escudo' else dict(q[1], cat=cat, **({'familia': r[1]['q']} if r[1]['tipo'] == 'arma' else {}))
+    if r and r[1]['tipo'] in ('leva', 'pedra'): q = ('bem', r[1]['q'], 2) if of == 'alquimia' else ('pedra', (r[1]['q'],))
+    elif r: return dict(tipo=r[1]['tipo'], cat=cat, **({'familia': r[1]['q']} if r[1]['tipo'] == 'arma' else dict(material=r[1]['q'], cobre=['tronco']) if r[1]['tipo'] == 'armadura' else {}))
     if q[0] == 'pedra':                                     # a pedra do feitiço que ele sabe e que mais serve à história; quem não sabe nenhum que caiba nela faz um amuleto
         import tabelas_bancada as B
         f = next((f for f in q[1] if f in ((E['gente'].get(pid) or {}).get('feiticos') or []) and B.PEDRA_DE[f] <= cat), None)
@@ -87,7 +87,7 @@ def _peca_de(E, mod, of, de, cat, pid=None):
 
 def _da_receita(q, r):
     """o que se pede é mesmo a obra da receita falada? (quem grava o raio com a ajuda de outro não ouve o pedido da pedra: ouve o do amuleto, e a frase da receita cala)"""
-    return M.le_materia(q['bem'])[0] in (r['q'], f"pedra de {r['q']}") if q.get('bem') else q['tipo'] == r['tipo'] and (q['tipo'] == 'escudo' or r['q'] in (q.get('familia'), q.get('material')))
+    return M.le_materia(q['bem'])[0] in (r['q'], f"pedra de {r['q']}") if q.get('bem') else q['tipo'] == r['tipo'] and (q['tipo'] in ('escudo', 'amuleto') or r['q'] in (q.get('familia'), q.get('material')))
 
 
 def _valor(q):
@@ -122,7 +122,7 @@ def _obra(E, pid, q):
         n, c = M.le_materia(q['bem']); of, tipo, f, mat = ('encanto', 'pedra', B.PEDRAS[n], {f'{k}:{c}': v for k, v in B.PEDRA_MATERIA.items()}) if n in B.PEDRAS else ('alquimia', 'leva', n, alquimia.materia_leva(n, c))
         return of, mat, 1 if tipo == 'pedra' else -(-q['n'] // W.DOSES), bancada.soma_receita(p, oficio.conta(E, pid, c, of, lid), tipo, f)['acerta']
     c = q['cat']; pc = oficio.molde(q['tipo'], c, familia=q.get('familia'), material=q.get('material'), cobre=q.get('cobre')); of = oficio.oficio_de(pc)
-    return of, oficio.materia_da_obra(E, pid, pc), 1, oficio.conta(E, pid, c, of, lid)['acerta'] if of == 'encanto' else sum(v for k, v in oficio.valor(E, pid, c, of, lid, peca=pc)['chances'].items() if k is not None and k >= c)
+    return of, oficio.materia_da_obra(E, pid, pc), 1, bancada.soma_receita(p, oficio.conta(E, pid, c, of, lid), q['tipo'], q.get('forma'))['acerta'] if of == 'encanto' else sum(v for k, v in oficio.valor(E, pid, c, of, lid, peca=pc)['chances'].items() if k is not None and k >= c)
 
 
 def _na_mao(E, pid, q):
@@ -134,7 +134,7 @@ def como_vai(E, pid, q):
     """" (hoje, aqui: 44%; falta 1 de osso Incomum)": a chance e a matéria que falta, para quem decide se aceita e para quem vai abrir a obra"""
     import oficio
     of, mat, levas, ch = _obra(E, pid, q); ca = E['gente'][pid].get('carga') or {}; aqui = oficio.banca(E, E['gente'][pid]['lugar'], of) is not None and not estado.fora(E, pid); falta = {k: v * levas - ca.get(k, 0) for k, v in mat.items() if ca.get(k, 0) < v * levas}
-    return ' (' + '; '.join([f'hoje, aqui: {ch:.0%}' if aqui else 'aqui não há bancada para ela'] + ([f'são {levas} levas'] if levas > 1 else []) + ([f'falta {oficio._lista(falta)}'] if falta else [])) + ')'
+    return ' (' + '; '.join([f'hoje, aqui: {ch:.0%}' if aqui else 'aqui não há bancada para a obra'] + ([f'são {levas} levas'] if levas > 1 else []) + ([f'falta {oficio._lista(falta)}'] if falta else [])) + ')'
 
 
 def pede(E, pid, escolha=None):

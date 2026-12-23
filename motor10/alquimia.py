@@ -201,6 +201,7 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     if pocao in W._TB.FRASCO: sys.exit(f'{nome} não se bebe: atira-se na luta (a ordem `atirar {pocao} em NOME`)')
     if pocao == 'sangue': import bancada; mid = bancada.sangue_pode(E, q, cat, mid, nome)      # (a bancada inteira) o atributo dito, antes de gastar e de rolar
     if pocao == 'veneno': sys.exit('o veneno de lâmina não se bebe: passa-se na arma (`alquimia.py lamina`)')
+    if pocao in W._TB.BEBER: import bancada; bancada.ja_bebeu(E, q, pocao, cat, nome)      # (a bancada inteira) a que não acrescentaria nada, antes de gastar
     if pocao == 'vigília' and (b.get('marca') or {}).get('vigilia_dia') == dia: sys.exit(f"{b['nome']} já bebeu vigília hoje: a segunda não faz nada")
     if pocao == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): {nome} não faria nada (nada se gasta)")
     mal = None
