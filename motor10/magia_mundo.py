@@ -875,7 +875,7 @@ def mesa(E):
     especial = lambda k: __import__('ensino').a_voce(E, pid, k)      # (a equipe, MAGIA)
     trata = lambda q: mao_trata(q) >= W.TRATAR_MAO[0]; grave = lambda q: mao_trata(q) >= W.TRATAR_MAO[1]; o_que = lambda q: 'ferida, também a grave' if grave(q) else 'ferida leve'      # (a equipe, o jogador de ofício) dizia só "trata ferida", e quem a tinha grave comprava o remédio para ouvir não
     luta = lambda q: [f for f in q.get('feiticos') or [] if T.FEITICOS[f]['grau'] >= 1 or f not in T.TRUQUES]
-    naograve = lambda q: any(f['grave'] for f in p['feridas']) and trata(q) and mao_c(q) < W.TRATAR_MAO[1]      # (o jogador de guerra) a mesa mandava ao curandeiro quem só tinha ferida grave, e o tratar recusava
+    naograve = lambda q: any(f['grave'] for f in p['feridas']) and trata(q) and not grave(q)      # (o jogador de guerra) a mesa mandava ao curandeiro quem só tinha ferida grave, e o tratar recusava
     quem = sorted(((k, q) for k, q in aqui if luta(q)), key=lambda kq: (not especial(kq[0]), -len(luta(kq[1]))))      # quem mais sabe, primeiro (a ordem de quem empata é a de sempre); (a equipe, MAGIA) antes de todos, quem ensina a ELE por menos
     paga = lambda q: M.SALARIO[q.get('grau_oficio', 'diarista')]; ps = [paga(q) for _, q in quem[:W.MESA_MAGIA['quem']]]; comum = max(set(ps), key=lambda x: (ps.count(x), x), default=None); comum = comum if ps.count(comum) >= 3 else None      # o preço que três ou mais cobram diz-se uma vez, no alto
     for k, q in quem[:W.MESA_MAGIA['quem']]:                # (a etapa do Dia 310: agora há muita gente de magia) uma linha curta por pessoa, com o teto
