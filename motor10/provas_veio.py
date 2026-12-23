@@ -303,7 +303,7 @@ def _diz_o_preco(o, n, v, q, t, so_preco=False):
         d = veio.palavras({c: w, **{x: e[x] for x in ('teste', 'chance_de') if c in ('cd', 'chance') and e.get(x)}}, s).split(' · ')[0]
         if not d: falta.append(f'{c} (sem frase)' if c not in ('conta',) else ''); continue
         if d not in t and not (veio._num(w) and (w < 0 and ('no acerto' in ja or 'na Defesa' in ja) or c == 'dano' and '% do dano' in ja)): falta.append(d[:60])
-        if veio._num(w) and w != V.SEM_FIM and not any(x in d for x in _formas(w)) and c not in unica._sim_ou_nao() and c in V.FRASE and not (c == 'categoria_teto' or c == 'reduz' and w == 1): falta.append(f'{c}: a frase não traz o número ({d})')
+        if veio._num(w) and w != V.SEM_FIM and not any(x in d for x in _formas(w)) and c not in unica._sim_ou_nao() and c in V.FRASE and not (c == 'reduz' and w == 1 or c in V.SIM_OU_NAO and w == 1 or '{c}' in V.FRASE_NELA.get((s, c), V.FRASE[c]) and V.CATEGORIAS[w - 1] in d): falta.append(f'{c}: a frase não traz o número ({d})')
     return [x for x in falta if x]
 
 

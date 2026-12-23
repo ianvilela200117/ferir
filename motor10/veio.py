@@ -325,7 +325,7 @@ def palavras(n, s):
         f = V.FRASE_NELA.get((s, k), V.FRASE.get(k)) if not (k == 'reduz' and v == 1) else 'o golpe não chega'
         if v == V.SEM_FIM and k in V.FRASE_FIM: t = V.FRASE_FIM[k]
         elif f is None or v == V.SEM_FIM: t = unica.numeros_dizem({k: v})
-        else: t = _frase(f, v) if v not in (0, None, [], '', 0.0) else ''
+        else: t = _frase(f, v).replace('lê e ', 'lê também ') if v not in (0, None, [], '', 0.0) else ''      # (a Pedra que Conta diz a mais de cada degrau: "e se há armadilha")
         if t: out.append(t)
     return ' · '.join(out)
 

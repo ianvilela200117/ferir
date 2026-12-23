@@ -163,6 +163,22 @@ FRASE = {
     'coleta_mais': '{n} unidade{s} a mais no bloco', 'coleta_vezes': 'a coleta rende {p}%', 'materia_mais': '{n} unidade{s} a mais da carcaça', 'doses_mais': '{n} dose{s} a mais na leva', 'doses_que_entram': 'entram {n} doses', 'paga_em_cansaco': '{p}% da Mana pode sair em cansaço',
     'reconhecem_em_10': 'em {n} de cada 10 vezes alguém reconhece a peça', 'bicho_vira': 'os bichos miram nele por {n} turno{s}', 'onde': 'vale em: {t}', 'blocos_de_estudo': 'o que ouviu vale {n} blocos de estudo', 'vantagens': 'vantagens a escolher: {n}',
 }
+# e as que no vocabulário do catálogo são nome de coluna, e não frase ("matéria que poupa: 0,25", "categorias acima em que serve")
+FRASE.update({
+    'ajudantes': 'conta como {n} ajudantes', 'anda_menos': 'quem ele pega anda {n} casa{s} a menos por ação', 'anula_um': 'perdoa {n} dado{s} em 1 naquela parte', 'ate_do_valor': 'o lance vai até {p}% do valor', 'blocos_menos': '{n} bloco{s} a menos na obra',
+    'blocos_menos_cada': 'um bloco a menos a cada {n}', 'blocos_vezes': 'o serviço leva {p}% dos blocos', 'cala': 'ferida {t} não pesa até o fim da luta', 'cansaco': 'tira {n} de cansaço', 'cansaco_por_bloco': '{n} de cansaço a menos por bloco de estrada',
+    'categoria_acima': 'serve também {n} categoria{s} acima', 'chao_arde': 'a casa arde por {n} turno{s}', 'coisas': 'cabe até {n} coisa{s}', 'dado_fixo': 'o dado daquela parte sai {n}', 'deixa': 'do primeiro bloco, {n} fica no lugar', 'derruba_na_conta': 'na {n}ª vez, o alvo vai ao chão',
+    'dias_menos': '{n} dia{s} a menos na estrada', 'dorme': 'dorme na arma do alvo: {t}', 'doses_min': 'de {n} doses para cima', 'dura': 'guarda por {t}', 'durabilidade': '{n} de durabilidade de volta', 'efeitos_mais': '{n} efeito{s} a mais na peça',
+    'encomenda_estacao': '{n} encomenda{s} de fora por estação', 'entra_valendo_ate': 'o dado guardado vale no máximo {n}', 'erra_vizinho': 'quem o erra feio acerta o vizinho, a {p}% do golpe', 'escuro_pena': 'o escuro lhe tira {p}% do que tiraria', 'espera': 'bate no turno que vem, depois de olhar',
+    'espera_dias': 'a flecha espera {n} dia{s} se o alvo fugiu', 'falhou': 'se não pegou: {t}', 'fogo_nele': 'queima a própria boca ({p}% da queimadura)', 'guarda': 'guarda até {n}', 'guarda_de': 'guarda dado de {n} para cima', 'lances_vezes': 'os lances de perigo caem a {p}%', 'le': 'lê {t}',
+    'le_limite': 'mostra até quanto o outro vai', 'males': 'contra {n} dos três: fogo, veneno, feitiço', 'mana_sai': 'devolve {n} de Mana', 'materia_menos': 'poupa {p}% da matéria', 'medo_ate': 'o medo nunca passa de {t}', 'muda_dias': 'depois, a peça fica muda por {n} dia{s}',
+    'no_lugar_vale': 'o dado que saiu vale {n} na obra de hoje', 'noticia_estradas': 'a notícia anda {n} estrada{s}', 'nucleo_vale': 'o núcleo vale {n} na MATÉRIA', 'paciencia_sem_blocos': 'a PACIÊNCIA não soma blocos', 'paga_depois': 'o corpo cobra {p}% no fim', 'pecas_min': 'só com {n} peças do mesmo bicho',
+    'pedido_ate': 'até o pedido {t}', 'pedra_dias': 'a pedra passa o mal por {n} dia{s}', 'pega': 'chama para si: {t}', 'pega_os_seus': 'pega também os seus', 'perigo': 'o alarme sobe {n}', 'presos': 'a cova pega até {n}', 'racha_por': 'se falha por {n} ou mais, racha', 'rastro_dia': '{+} no rastro de dia',
+    'resposta_inteira': '{n} pergunta{s} com resposta inteira', 'retoque_dias': 'pede retoque a cada {n} dias', 'rodada': 'aparece na rodada {n}', 'roubo_por_dia': '{p}% de chance de outro colher, por dia de atraso', 'seca_dias': 'a gota seca em {n} dia{s}',
+    'sem_deslocar': 'não é empurrado, puxado nem derrubado por golpe comum', 'sem_escudo': 'o alvo fica {n} turno{s} sem o escudo', 'sem_essencia_ate': 'sem essência até a categoria {c}', 'sem_folego': 'enquanto dura, não se toma fôlego', 'seu_passo': 'anda {n} casa{s} por vez enquanto dura',
+    'so_sem_ajudante': 'sem ajudante, o serviço rende {p}%', 'sobe': 'sobe {n} categoria{s}', 'solturas_mais': '{n} soltura{s} a mais por dia', 'tempera': '{n} de têmpera a mais', 'turnos_no_mato': '{n} turno{s} a mais no ermo ou no mato', 've_dado': 'vê {n} dado{s} antes de escolher o resto da obra',
+})
+SIM_OU_NAO = {'sem_deslocar', 'sem_folego', 'le_limite', 'paciencia_sem_blocos'}      # no catálogo têm o número 1, e ele quer dizer sim: a frase não o repete
 # o número que é "todos", "até o fim": a frase dele
 FRASE_FIM = {'turnos': 'até o fim da luta', 'casas': 'a qualquer distância', 'alvos': 'todos', 'leva_aliado': 'leva todos os aliados colados', 'grupo': 'passa com todos', 'fecha_filete': 'fecha todos os filetes', 'durabilidade': 'a peça volta inteira'}
 # a mesma chave, dita de outro jeito nestas habilidades
@@ -170,7 +186,7 @@ FRASE_NELA = {
     ('mal_em_mim', 'divide'): 'fica com {p}% do mal', ('presa_jurada', 'acerto_fora'): '{+} no acerto contra quem não é a presa', ('gota_forte', 'ate'): 'até a categoria {t}', ('gota_forte', 'doses_que_saem'): 'sai {n}',
     ('oficina_tres', 'durabilidade'): '{n} de durabilidade volta à peça', ('minha_conta', 'corte_pv'): 'no golpe que tira {p}% do PV do outro ou mais', ('nome_fica', 'dias'): 'a cada {n} dia{s}', ('nome_fica', 'durabilidade'): '{n} de durabilidade volta', ('duas_na_corda', 'golpes'): '{n} flechas',
     ('vento_na_cara', 'viu'): 'ele vê o bicho primeiro', ('ultima_martelada', 'soma_parte'): 'a parte refeita sai com {+}', ('ultima_martelada', 'ate'): 'até o {t}',
-    ('corta_fivela', 'ate'): 'até o {t}', ('chamar_fera', 'categoria_teto'): 'bicho de até grau {n}',
+    ('corta_fivela', 'ate'): 'até o {t}', ('chamar_fera', 'categoria_teto'): 'bicho de até grau {n}', ('dente_na_liga', 'materia_menos'): 'o dente vale por {n} de metal', ('pedra_gemea', 'le'): 'sabe {t}', ('pele_brasa', 'sem_deslocar'): 'por {n} turno{s}, nada o empurra nem o derruba', ('porta_minha', 'perigo'): 'mais {n} bicho{s} vagueando lá embaixo',
 }
 # o preço, em palavras (na luta, o que o unica_luta._preco ainda não diz; fora dela, tudo)
 FRASE_PRECO = {
@@ -181,5 +197,5 @@ FRASE_PRECO = {
     'exposto_se_quebra': 'exposto por {n} rodada{s} se quebra a palavra', 'medo_se_cai': 'se ele cai, os seus testam a coragem contra {n}', 'gasta_dur_propria': '{p}% da durabilidade da própria arma', 'divida_no_terceiro': '{n} de dívida na terceira vez na mesma obra',
     'pv_dias': 'esse PV não volta por {n} dia{s}', 'mana_entra': 'nele entram {n} de Mana', 'essencia_vezes': '{p}% da essência', 'anda_menos_eu': '{n} casa{s} a menos para ele',
 }
-PARTES = {'materia': 'MATÉRIA', 'processo': 'PROCESSO', 'tecnica': 'TÉCNICA', 'quarto': 'a quarta (o ACASO ou a PACIÊNCIA)', 'paciencia': 'PACIÊNCIA', 'ermo': 'ermo', 'estrada': 'estrada'}
+PARTES = {'materia': 'MATÉRIA', 'processo': 'PROCESSO', 'tecnica': 'TÉCNICA', 'quarto': 'a quarta (o ACASO ou a PACIÊNCIA)', 'paciencia': 'PACIÊNCIA', 'ermo': 'ermo', 'estrada': 'estrada', 'medio': 'médio'}
 CATEGORIAS = ('Comum', 'Incomum', 'Rara', 'Épica', 'Única', 'Lendária', 'Mítica', 'Primordial')
