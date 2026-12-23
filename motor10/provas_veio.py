@@ -12,6 +12,7 @@ VE8 FORA DA LUTA: as ordens da oficina, do ermo e da gente saem com cada veio, p
 VE9 A FAIXA: cada única de luta com número, em cada veio, dentro da escada da raridade dela (dados/medida_veio.json, com a assinatura dos números), e uma amostra medida agora.
 VE10 O SAVE QUE JÁ NASCEU: sem a marca, a MESA é a mesma letra por letra; ninguém do mundo tem veio.
 VE11 DO MUNDO À LUTA E DE VOLTA: quem nasceu com veio entra na luta com ele pelo comando do jogo (ato.py luta), a ordem sai, e o preço do veio fica no corpo e na carga depois do fecho.
+VE12 A BOLSA E A ESCADA: com os números do veio, o que troca uma coisa por outra não faz prata, e a obra não passa da chance de quem está um degrau acima.
 Uso: python3 provas_veio.py [N] [ve1 ve7 ...]      (N: os duelos de cada casa da amostra da VE9, e o tamanho das outras; sem ele, 100)
      python3 provas_veio.py guarda N [quais]         (mede e guarda em dados/medida_veio.json; N duelos por casa. quais: as chaves, com vírgula; "fora": só as que estão fora da faixa)
 """
@@ -618,7 +619,52 @@ def ve11(n):
             f"{len(vistos)} únicas de quem nasce, {conta['lutas']} lutas até o fim, {conta['usos']} usos, {conta['mais']} lutas com a vez a mais do LARGO, {conta['expostos']} em que o FUNDO o deixou exposto" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and conta['usos'] > 0 and not mudo)
 
 
-BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10, ve11=ve11)
+# ---------- VE12 a bolsa e a escada ----------
+def ve12(n):
+    """a conta exata (sem dado) das duas leis da casa que o FUNDO podia furar: a poção e a peça trocadas por outra coisa nunca valem mais do que valiam (as metas da CU9), e a obra com a única não passa
+    da chance de quem está um degrau acima (a escada, 33.14, a meta da CU8). O degrau guardado na obra leva o veio dentro (veio.guarda), e é por ele que o número sai aqui"""
+    import math, mercado, oficio, tabelas_mercado as C, tabelas_oficio as TO, unica_oficio as O, provas_oficio as PO, provas_unicas_oficio as PU
+    ruins = []; trocas = contas = 0; topo = (0, ''); nm = lambda k, v, g: f"{U.HABS[k]['nome']} {V.NOME[v]} na {TC.DEGRAUS[g]}"; com = lambda g, v: g + V.GUARDA * V.COD[v]
+    for v in V.VEIOS:
+        for g in (0, 1, 2):
+            if veio.serve(U.HABS['gota_forte'], g, v, 'numeros'):
+                q = O._num('gota_forte', com(g, v)); q = q['doses_que_entram'] / q['doses_que_saem']
+                for po in C.POCAO_BASE:
+                    for c in (0, 1):
+                        trocas += 1
+                        if q * C.base(M.materia(po, c)) < C.base(M.materia(po, c + 1)): ruins.append(f"{nm('gota_forte', v, g)}: {q:g} doses de {po} {c} valem menos que a de cima")
+            if veio.serve(U.HABS['volta_ao_fogo'], g, v, 'numeros'):
+                q = O._num('volta_ao_fogo', com(g, v))['materia_volta']
+                for c in (0, 1, 2):
+                    for fam in TO.MATERIA_ARMA:
+                        it = oficio.item('arma', c, familia=fam, dono='eu'); m = sum(math.floor(q * x) * (C.base(b) or 0) for b, x in oficio.materia_de(oficio.molde('arma', c, familia=fam)).items() if b.startswith('metal')); trocas += 1
+                        if m > C.PAGA_PECA * mercado.valor(it): ruins.append(f"{nm('volta_ao_fogo', v, g)}: o metal da {fam} {c} vale mais que a peça vendida")
+    with rascunho():
+        memo = {}; conta = lambda q, cat: memo.setdefault((q, cat), (lambda E: (E, oficio.valor(E, 'eu', cat)))(PO.ferreiro_de(q)))
+        for q, cat, sobe in PU.ESCADA[::1 if n >= 100 else 2]:
+            E, c0 = conta(q, cat); a = min(cat, c0['teto']); b0 = PU._acima(c0['chances'], a); lim = PU._acima(conta(sobe, cat)[1]['chances'], a)
+            for v in V.VEIOS:
+                for g in (0, 1, 2):
+                    G = com(g, v)
+                    for k in tuple(PU.DITAS) + ('ultima_martelada', 'brasa_na_cinza', 'ferro_com_sede'):
+                        if not veio.serve(U.HABS[k], g, v, 'numeros'): continue
+                        x = O._num(k, G); c = None; contas += 1
+                        if k == 'carcaca_unica' and (cat < 3 or TO.VALOR_NUCLEO.get(cat, 0) > x['nucleo_vale']) or k == 'bigorna_real' and cat < 3: continue
+                        if k in PU.DITAS: c = oficio.valor(E, 'eu', cat, un={k: dict(g=G, cat=cat, **PU.DITAS[k])}); w = PU._acima(c['chances'], a)
+                        elif k == 'ferro_com_sede': w = O._com_soma(c0, a, x['soma_parte'] * x['usos'])
+                        else:                                 # (as dos dados, no melhor uso possível, dado por dado)
+                            ps = O._partes_do(x, dict(quarto='acaso', id=None)) or TO.PARTES + ('acaso',)
+                            como = ('de_novo', x['soma_parte'], bool(x['fica_melhor'])) if k == 'ultima_martelada' else ('face', lambda f, s, y=x['entra_valendo_ate']: y if s < y else None); w = max(O._politica(c0, 'forja', 'acaso', None, a, z, como) for z in ps)
+                        if w > lim + 0.005: ruins.append(f'{nm(k, v, g)}: {q}, obra {cat}, {w:.0%} (o degrau de cima: {lim:.0%})')
+                        if c and c['teto'] != c0['teto']: ruins.append(f'{nm(k, v, g)}: sobe o teto da obra')
+                        if w - b0 > topo[0]: topo = (w - b0, f'{nm(k, v, g)} ({q}: {b0:.0%} vira {w:.0%}, e o de cima tem {lim:.0%})')
+            un = {k: dict(g=com(1, 'fundo'), cat=cat, **PU.DITAS[k]) for k in ('obra_prometida', 'dente_na_liga', 'rebite_dobrado')}; c = oficio.valor(E, 'eu', cat, un=un)
+            if c['soma'] - c0['soma'] > O.SOMA_OBRA: ruins.append(f"três FUNDAS juntas somam {c['soma'] - c0['soma']} à obra")
+    return ('VE12 A BOLSA E A ESCADA: com os números de cada veio, a dose e a peça trocadas por outra coisa nunca valem mais do que valiam, a obra não passa da chance de quem está um degrau acima, o teto dela não sobe, e o que as únicas somam não passa do limite',
+            f'{trocas} trocas e {contas} obras, na conta exata; a que mais rende: {topo[1]}' + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and trocas > 0 and contas > 0)
+
+
+BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10, ve11=ve11, ve12=ve12)
 def provas(n=100, so=None):
     out = []
     for k, f in BANCO.items():
