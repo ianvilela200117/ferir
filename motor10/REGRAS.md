@@ -300,7 +300,7 @@ A ordem do grupo é uma palavra: `atacar`, `segurar` ou `recuar`.
 - **O improviso preparado para a fuga** (REGRAS, o improviso) é da estrada e do bicho: na luta não entra, nem se gasta. A sola virada entra.
 - **Não corre:** quem foi pego de surpresa (na primeira rodada), quem está preso ou agarrado, quem não tem saída atrás. Quem jurou não recuar, ou tem esse voto: a luta para e pergunta (`Nome: fugir quebra`).
 
-3.20 **O morto não larga a porta.** Na masmorra, o morto não passa de 4 casas da porta por onde se entrou: quem recua dele sai mesmo da luta, a 8 casas (3.15). O vivo vai atrás como sempre.
+3.20 **O morto não larga a porta.** Na masmorra, o morto não passa de 4 casas da porta por onde se entrou: quem recua dele sai mesmo da luta, a 8 casas (3.15). **Chegou lá e não alcança mais ninguém de pé, ele volta para a sala, e a luta acaba** sem campo de ninguém: quem atira ou lança de fora não o tem de alvo parado. O morto que atira, lança ou sopra responde de lá, e a luta segue. O vivo vai atrás como sempre.
 
 **Para quem roda a bateria:** cada tela de luta custa uns 0,5 s de processador (os ensaios). Os bancos que jogam muitas lutas parada a parada (`provas_luta_cli.py`, `provas_masmorra.py`, `provas_build.py`) ficam mais lentos; com `MOTOR10_SEM_LEITURA=1` na frente do comando, andam como antes. A luta é a mesma (LE1); só não para na hora da ABERTA, e a tela é a tabela seca (`agora.linhas`). O jogo nunca usa isso.
 
