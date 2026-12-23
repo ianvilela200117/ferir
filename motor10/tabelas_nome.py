@@ -67,7 +67,7 @@ DAR = ((5, 1), (20, 2), (300, 3), (2000, 4), (10 ** 9, 5))      # (o valor da pe
 TITULO_TROCA = 7                # troca-se uma vez a cada tantos dias, num povoado
 TITULO_RECONHECE = -2           # em se esconder e em fugir, onde o nome já chegou
 TITULO_TECNICA = 1              # a alcunha de obra: na parte Técnica das obras do ofício dela
-TITULO_DANO = 0.07              # a Mata-X: no dano contra o que X é (com 0,10, a prova deu de +5 a +7 na luta de meio a meio; com 0,07, de +2 a +5)
+TITULO_DANO = 0.07              # a Mata-X: no dano contra o que X é (na luta de meio a meio: com 0,10, de +5 a +7; com 0,07, perto de +3 na média, de +1 a +6 conforme a arma e o bicho)
 TITULO_ARMADILHA = 2            # a da masmorra: para achar armadilha
 TITULO_CORAGEM = 2              # a do torneio, a de quem matou gente de nome, a do sangue: na coragem
 # onde ela soma, pelo ofício da obra que deu o nome (o encanto e a alquimia têm um dado só: soma no teste deles); a do feito primeiro, na forja e no couro

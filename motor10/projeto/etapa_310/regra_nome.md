@@ -38,7 +38,7 @@ As alcunhas boas já corriam de boca em boca. Agora **uma por vez vale**: `pytho
 | do torneio, do sangue, de quem matou gente de nome | +2 de coragem na luta |
 | de feito primeiro | uma das de cima, conforme o feito: +1 na Técnica da forja e do couro, +2 para achar armadilha ou +2 de coragem |
 
-**O preço:** quem leva título é reconhecido. **−2 em se esconder e em fugir**, onde a notícia do nome já chegou; e, na luta, **a espécie da Mata-X vai primeiro nele**. Na luta de meio a meio, medida, a Mata-X vale de +1 a +5 pontos, e a coragem, perto de +1.
+**O preço:** quem leva título é reconhecido. **−2 em se esconder e em fugir**, onde a notícia do nome já chegou; e, na luta, **a espécie da Mata-X vai primeiro nele**. Na luta de meio a meio, medida, a Mata-X vale perto de +3 pontos na média (de +1 a +6, conforme a arma e o bicho: o maior é o da alabarda contra o urso sozinho), e a coragem, perto de +1.
 
 ### NN.5 O boato de glória
 **Uma vez por mês**, num povoado, alguém conta uma história sobre **um** dos feitos primeiros que ainda estão abertos no mundo. O primeiro vem uma semana depois de a regra entrar, ou de o personagem nascer. O boato dá a pista e a fonte; **nunca o nome do dom, nem a alcunha, nem a lista**. Fica 7 dias na mesa e depois no `dons.py ver`; o mesmo só se conta de novo depois de 112 dias. **Uma vez em três**, um aventureiro das redondezas também ouviu e corre: tem de 21 a 35 dias, e consegue **uma vez em quatro**. Se consegue, o feito é dele, a porta fecha, e a mesa diz quem fez primeiro, quando a notícia chega. (Os feitos de obra ninguém corre: aventureiro não forja.)
