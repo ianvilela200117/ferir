@@ -339,7 +339,7 @@ def virada(E):
         elif x['fase'] == 'pedida' and hoje > x['ate'] + 1: estado.aplica(E, 'mestre', [_poe(pid, dict(m, L=[], prox=hoje + X.INTERVALO[0]))], texto='o pedido se perdeu')
         elif x['fase'] in ('entregue', 'sem') and hoje >= x['depois'] and not _espera(E, x): desfecho(E, pid, x)
     m = _m(E, pid)
-    if not m.get('L') and hoje >= m.get('prox', 0): pede(E, pid)
+    if not m.get('L') and hoje >= m.get('prox', 0) and not estado.fora(E, pid): pede(E, pid)      # (na estrada, no ermo ou na descida ninguém bate à porta: o pedido espera a volta)
 
 
 def mesa(E):

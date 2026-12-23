@@ -277,6 +277,9 @@ def ba7():
         E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); quieto(ato.esperar, E, pid, 6)
         if any(x['fase'] == 'pedida' for x in encomendas._m(E, pid).get('L') or []): veio = True; break
     R['em 60 dias ela chega sozinha'] = veio
+    E, pid = mundo(); casa = E['gente'][pid]['lugar']; ermo = next(k for k, l in sorted(E['lugares'].items()) if isinstance(l, dict) and not l.get('pop')); m = lambda: encomendas._m(E, pid).get('L') or []      # quem está no ermo não tem porta onde se bata: o pedido espera a volta
+    E['gente'][pid]['marca']['encomendas'] = dict(L=[], prox=0); E['gente'][pid]['marca']['caca'] = dict(ermo=ermo); quieto(encomendas.virada, E); la = m(); E['gente'][pid]['marca'].pop('caca'); quieto(encomendas.virada, E)
+    R['o pedido não chega a quem está no ermo, e vem quando ele volta'] = not la and len(m()) == 1 and E['gente'][pid]['lugar'] == casa
     return _fim(f'BA7 A ENCOMENDA COM HISTÓRIA ({n} histórias)', R)
 
 
