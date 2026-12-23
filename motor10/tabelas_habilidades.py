@@ -329,7 +329,7 @@ ARTES = {
                         faz='até o próximo turno, cada inimigo que entrar no alcance leva a ponta de luz e, se ela o pega, fica do lado de fora'),
     # ---- o PESO ----
     'giro_malho': dict(nome='o Giro do Malho', arvore='peso', ramo=0, porte='pequena', alvo='colados', alc=1, folego=1, acoes=1, cena='um contra quatro mais fracos',
-                       g=dict(acerto=(0, 0, 1, 1, 1, 1), dano=(.65, .67, .70, .70, .73, .80), alvos=(3, 3, 3, 4, 4, 5), afasta=_G6(1)),
+                       g=dict(acerto=(0, 0, 1, 1, 1, 1), dano=(.65, .67, .68, .71, .72, .78), alvos=(3, 3, 3, 3, 4, 5), afasta=_G6(1)),
                        faz='o malho gira e abre a roda: bate em todos os colados, e quem ele fere recua 1 casa'),
     'martelo_volta': dict(nome='o Martelo que Volta', arvore='peso', ramo=0, porte='grande', alvo='um', alc=5, mana=4, acoes=2, contra='defesa', voa=True, cena='o duelo de martelo',
                           g=dict(acerto=(0, 0, 0, 0, 0, 1), dado=('1d8', '1d10', '1d10', '1d12', '2d8', '2d10'), cabeca=(3, 3, 4, 4, 5, 6)),
@@ -368,14 +368,16 @@ ARTES = {
 }
 # a medida de cada Arte na cena dela (os pontos de vitória a mais, I·Ap·Ad·P·M·GM; o guerreiro de nível 50, mão de Mestre, tudo Raro; 1.500 lutas por casa, ±1,3 no duelo e ±1,8 nas outras cenas): para a conta
 # rápida e para a mesa (`habilidade.py ver`); a prova é a HB14
+# (a equipe, novas) as nove pequenas que subiram (o Corte de Brasa, o Passo Fantasma, o Arco, a Estocada, o Gancho, o Giro, o Empurrão, o Tiro Firme, a Flecha de Brasa) foram medidas de novo: 1.500 lutas por
+# casa do Iniciante ao Perito, 600 no Mestre e no Grão-Mestre (o Arco e o Giro, 1.500 em todas)
 ARTE_MEDIDO = dict(
-    corte_brasa=(0.5, 2.5, 4.1, 5.9, 10.2, 11.2), lamina_vento=(4.8, 8.2, 12.5, 12.8, 18.3, 23.9), passo_fantasma=(1.5, 0.1, 3.6, 8.4, 9.7, 11.3),
-    danca_laminas=(4.7, 6.9, 9.9, 15.5, 17.6, 25.4), arco_aco=(3.3, 2.1, 2.7, 12.9, 13.5, 18.7), ciclone=(10.3, 16.7, 16.9, 20.0, 25.8, 27.5),
-    estocada_longa=(0.8, -0.5, 4.3, 5.2, 6.2, 3.7), lanca_luz=(5.1, 10.0, 8.5, 9.6, 15.2, 19.9), gancho=(0.2, 1.9, 4.4, 5.3, 7.3, 11.1), varrer_terra=(21.7, 17.9, 21.5, 23.0, 25.3, 22.1),
-    guarda_ponta=(8.3, 12.5, 8.5, 9.4, 14.7, 13.3), muro_pontas=(15.9, 14.5, 17.9, 17.1, 18.5, 16.5), giro_malho=(0.3, 2.7, 3.5, 10.0, 16.4, 18.9),
-    martelo_volta=(4.1, 5.8, 7.9, 11.1, 15.5, 23.2), empurrao=(1.6, 2.7, 1.7, 2.8, 7.1, 6.7), trovao_malho=(16.5, 16.8, 17.7, 20.8, 23.9, 23.7), pele_ferro=(1.7, 7.6, 9.8, 8.9, 13.0, 15.5),
-    golpe_terra=(17.3, 20.3, 16.2, 21.3, 24.7, 27.1), tiro_firme=(-0.8, 1.9, 4.3, 5.5, 7.1, 12.9), tiro_certo=(3.0, 2.7, 3.9, 15.2, 14.3, 19.9),
-    tiro_andando=(11.3, 13.9, 14.0, 11.5, 15.4, 22.3), chuva_setas=(5.2, 8.9, 19.8, 15.0, 25.7, 28.1), flecha_brasa=(0.9, 2.5, 2.0, 4.1, 8.5, 6.6),
+    corte_brasa=(7.7, 9.6, 10.1, 13.0, 14.7, 15.8), lamina_vento=(4.8, 8.2, 12.5, 12.8, 18.3, 23.9), passo_fantasma=(5.7, 7.4, 8.2, 8.3, 7.7, 13.5),
+    danca_laminas=(4.7, 6.9, 9.9, 15.5, 17.6, 25.4), arco_aco=(2.9, 7.1, 11.4, 12.7, 13.6, 17.5), ciclone=(10.3, 16.7, 16.9, 20.0, 25.8, 27.5),
+    estocada_longa=(5.0, 8.0, 6.9, 4.8, 10.7, 11.2), lanca_luz=(5.1, 10.0, 8.5, 9.6, 15.2, 19.9), gancho=(7.0, 7.7, 10.5, 8.3, 6.2, 12.7), varrer_terra=(21.7, 17.9, 21.5, 23.0, 25.3, 22.1),
+    guarda_ponta=(8.3, 12.5, 8.5, 9.4, 14.7, 13.3), muro_pontas=(15.9, 14.5, 17.9, 17.1, 18.5, 16.5), giro_malho=(7.6, 10.4, 11.7, 12.3, 13.0, 19.1),
+    martelo_volta=(4.1, 5.8, 7.9, 11.1, 15.5, 23.2), empurrao=(4.5, 8.0, 6.8, 9.7, 5.5, 11.2), trovao_malho=(16.5, 16.8, 17.7, 20.8, 23.9, 23.7), pele_ferro=(1.7, 7.6, 9.8, 8.9, 13.0, 15.5),
+    golpe_terra=(17.3, 20.3, 16.2, 21.3, 24.7, 27.1), tiro_firme=(2.2, 5.9, 6.8, 8.8, 7.5, 11.3), tiro_certo=(3.0, 2.7, 3.9, 15.2, 14.3, 19.9),
+    tiro_andando=(11.3, 13.9, 14.0, 11.5, 15.4, 22.3), chuva_setas=(5.2, 8.9, 19.8, 15.0, 25.7, 28.1), flecha_brasa=(6.3, 7.7, 5.9, 8.1, 13.0, 12.3),
     flecha_prende=(1.3, 0.3, 15.3, 21.5, 21.9, 24.6))
 ARTE_ARMAS = dict(fio=FIO, haste=HASTE, peso=PESO, tiro=TIRO)
 

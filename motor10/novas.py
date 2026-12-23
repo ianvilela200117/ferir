@@ -173,7 +173,7 @@ def fim_turno(S, f):
     s['preso'] -= 1
     if s['preso'] <= 0:
         s.pop('preso')
-        if f['estado'] == 'pe': L.diz(S, f"  {f['nome']} se solta")
+        if f['estado'] == 'pe' and not f['preso']: L.diz(S, f"  {f['nome']} se solta")      # (a perna ferida ou o laço da única ainda podem segurar: aí, não se diz que ele está livre)
 
 
 # ---------- os gestos: quem os tem, e quando ----------

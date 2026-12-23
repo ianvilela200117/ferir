@@ -74,22 +74,28 @@ ARTES_NOVAS = {
                        g=dict(acerto=(-1, -1, 0, 0, 1, 1), dano=(.75, .76, .78, .80, .82, .85), golpes=_G6(2)),
                        faz='duas setas na mesma puxada, cada uma mais fraca que o tiro inteiro (caiu o primeiro alvo, a outra vai no seguinte)'),
     'virote_joga': dict(nome='o Virote que Joga', arvore='tiro', ramo=2, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena='a besta contra a espada que chega', armas=('besta',), degrau=3,
-                        g=dict(acerto=(3, 3, 4, 4, 4, 5), dano=(1.10, 1.10, 1.15, 1.15, 1.20, 1.20), afasta=(1, 1, 1, 1, 1, 2), pernas=(3, 4, 4, 5, 6, 7)),
+                        g=dict(acerto=(3, 3, 4, 4, 4, 5), dano=(1.10, 1.10, 1.15, 1.15, 1.20, 1.25), afasta=_G6(1), pernas=(3, 4, 4, 5, 6, 7)),
                         faz='o virote pesado bate como coice: joga para trás e vai desequilibrando'),
     'ombrada': dict(nome='a Ombrada', arvore='peso', ramo=1, porte='pequena', alvo='um', alc=1, folego=1, acoes=1, cena='o duelo de espada', armas=None, escudo=True, degrau=3,
                     g=dict(acerto=(5, 6, 6, 6, 7, 7), dano=(1.20, 1.25, 1.25, 1.30, 1.30, 1.35), cabeca=(5, 5, 6, 7, 8, 9), afasta=_G6(1)),
                     faz='o escudo na frente e o corpo atrás: empurra uma casa e vai deixando o outro tonto (só com o escudo no braço)'),
     # ---- AS MÃOS: sem nó na árvore; quem as sabe ensina ----
     'agarrao': dict(nome='o Agarrão', arvore=None, ramo=None, porte='pequena', alvo='um', alc=1, folego=1, acoes=1, cena='o duelo de mãos, sem armadura', armas=('punho',), degrau=None,
-                    g=dict(acerto=(2, 2, 3, 3, 4, 5), dano=(1.0, 1.05, 1.05, 1.10, 1.15, 1.20), pernas=(6, 7, 8, 9, 10, 12), prende=_G6(1)),
+                    g=dict(acerto=(2, 2, 3, 3, 4, 4), dano=(1.0, 1.05, 1.05, 1.10, 1.12, 1.20), pernas=(6, 7, 8, 9, 9, 11), prende=_G6(1)),
                     faz='abraça, trava e torce: ele não sai do lugar no turno seguinte e vai perdendo o pé'),
     'cabecada': dict(nome='a Cabeçada', arvore=None, ramo=None, porte='pequena', alvo='um', alc=1, folego=1, acoes=1, cena='o duelo de mãos, sem armadura', armas=('punho',), degrau=None,
-                     parte='cabeça', g=dict(acerto=(1, 2, 2, 2, 2, 3), dano=(1.05, 1.05, 1.05, 1.08, 1.08, 1.10), cabeca=(3, 3, 4, 4, 5, 5)),
+                     parte='cabeça', g=dict(acerto=(1, 2, 2, 2, 3, 4), dano=(1.05, 1.05, 1.05, 1.08, 1.12, 1.20), cabeca=(3, 3, 4, 4, 4, 4)),
                      faz='testa na testa: enche a carga de cabeça até ele ficar tonto e perder o turno'),
 }
 for _h in ARTES_NOVAS.values(): _h.setdefault('degrau', 2)            # as dos ofícios e das tradições: o degrau II do ramo, também as que pagam Mana (são miúdas: nenhuma é do tamanho de uma Arte grande)
-# o que o banco mediu (pontos de vitória a mais na cena de cada uma, I·Ap·Ad·P·M·GM; o guerreiro de nível 50, mão de Mestre, tudo Raro): a prova é a HB14
-MEDIDO = {}
+# o que o banco mediu (pontos de vitória a mais na cena de cada uma, I·Ap·Ad·P·M·GM; o guerreiro de nível 50, mão de Mestre, tudo Raro): do Iniciante ao Perito, 1.500 lutas por casa (±1,3 no duelo, ±1,8 nas
+# outras cenas; a Areia, 5.000); no Mestre e no Grão-Mestre, 600 (±2,0 e ±2,9), e 1.500 no Berro, nas de mãos nuas e no último do Virote. A prova é a HB14
+MEDIDO = dict(
+    carvao_vivo=(5.0, 6.3, 11.5, 11.9, 12.7, 12.7), correia_pe=(3.3, 4.3, 6.5, 5.1, 11.2, 11.7), bote_tocaia=(4.5, 2.4, 4.7, 4.8, 6.2, 5.2), veia_pedra=(3.9, 8.0, 7.9, 8.1, 8.5, 12.0),
+    berro_feira=(8.0, 8.2, 8.6, 11.3, 12.6, 13.1), dedo_nervo=(3.1, 3.9, 6.3, 7.7, 8.7, 9.8), dose_ruim=(6.8, 5.4, 8.2, 9.5, 11.0, 15.5), sinal_amarra=(5.4, 9.2, 7.4, 6.2, 6.1, 13.2),
+    areia_olhos=(1.5, 3.9, 3.4, 4.3, 3.8, 6.0), dardo_mana=(6.3, 4.7, 5.5, 6.1, 14.8, 15.3), ajoelha=(5.0, 4.7, 5.3, 5.6, 7.8, 9.8), cipo_espinho=(3.5, 5.7, 10.3, 10.1, 11.7, 14.7),
+    cobranca=(4.5, 3.4, 4.3, 10.2, 13.0, 14.8), faca_costela=(5.1, 5.8, 7.8, 6.3, 8.6, 7.2), duas_setas=(7.5, 6.5, 7.3, 6.2, 10.0, 9.5), virote_joga=(4.2, 5.8, 8.4, 12.6, 8.7, 14.3),
+    ombrada=(1.7, 7.3, 9.3, 8.8, 9.7, 12.7), agarrao=(8.6, 8.0, 9.7, 12.8, 14.9, 16.6), cabecada=(4.3, 6.7, 9.5, 7.5, 12.2, 15.0))
 CAMINHO = dict(agarrao='arma', cabecada='arma', ombrada='arma')      # as que não moram numa árvore de arma só: o caminho é a arma em que a pessoa tem mais mão
 MAOS_NUAS = ('agarrao', 'cabecada')                                  # as de quem luta de mãos: do estalo, do mestre ou da lição (não há livro nem peça de legado disso)
 FRACA = ('sinal_amarra', 'dardo_mana', 'ajoelha', 'cipo_espinho', 'cobranca', 'berro_feira')      # as que pagam Mana e são miúdas (o nó no degrau II, o teto normal): o robô de quem lança só as usa quando nenhum feitiço que fere sai

@@ -118,7 +118,37 @@ def nv1(n):
     E, pid = PB.nascido('guarda', 'a')
     D['o estado recusa quem quer aprender um gesto'] = all('ninguém o aprende' in str(_erro_de(E, pid, k)) for k in GESTOS)
     D['o gesto fora das listas que dão, sorteiam e copiam'] = not any(k in x for k in GESTOS for x in [H.ARTES_DE_ANTES] + list(H.ESTALO_LISTA.values()) + [HB.artes_da_familia(f, None) for f in fams]) and not any(k in mare.artes_do_catalogo() for k in TODAS)
+    rg = _regra()
+    if rg: D.update({f'{HB.nome(k)}: o livro da regra diz os números que o motor usa': linha_md(k) in rg for k in TODAS + SUBIRAM})
     return _fim('NV1 AS LINHAS (19 técnicas e 9 gestos)', D)
+
+
+# ---------- A TABELA DO LIVRO: os números da regra escrita saem daqui (`python3 provas_novas.py tabela`), e a NV1 confere que o texto da regra ainda os diz ----------
+SUBIRAM = ('corte_brasa', 'passo_fantasma', 'arco_aco', 'estocada_longa', 'gancho', 'giro_malho', 'empurrao', 'tiro_firme', 'flecha_brasa')      # as nove pequenas das árvores de arma que subiram
+CAMPO = dict(dado='dado {}', dano='dano {}', golpes='golpes {}', acerto='acerto {}', alvos='até {} alvos', defesa='Defesa {}', queima='queima {} do dano por 3 rodadas', sangra='sangra {} do dano por 3 rodadas', pernas='carga de pernas {}', cabeca='carga de cabeça {}',
+             cega='o outro golpeia pior, {} no turno seguinte', quebra='a armadura melhor que a arma vale só {}', prende='preso (turnos) {}', tonteia='tira (ações) {}', puxa='puxa (casas) {}', afasta='afasta (casas) {}', recua='recua (casas) {}', devolve='fôlego de volta {}')
+
+
+def _casas_md(k):
+    """os números da linha, casa a casa, como o livro os escreve"""
+    g = H.ARTES[k]['g']; topo = N.GESTO_TOPO + 1 if k in GESTOS else 6; out = []
+    um = lambda c, x: f'{x:+d}' if c in ('acerto', 'defesa') else f'{100 * x:.0f}%' if c in ('dano', 'quebra') else f'{100 * x[0]:.0f}%' if c in ('queima', 'sangra') else str(x[0]) if c == 'cega' else str(x)
+    for c, d in CAMPO.items():
+        if c not in g or not any(g[c][:topo]): continue
+        v = [um(c, x) for x in g[c][:topo]]; d = d.replace('por 3', f'por {g[c][0][1]}') if c in ('queima', 'sangra') else d; out.append(d.format(v[0] if len(set(v)) == 1 else '·'.join(v)))
+    return '; '.join(out).replace('-', '−')
+
+
+def linha_md(k):
+    import tabelas_arvore as A
+    h = H.ARTES[k]; c = H.HABILIDADES[k]; nm = HB.nome(k); onde = f"{A.ARVORES[h['arvore']]['nome']}, {A.ARVORES[h['arvore']]['ramos'][h['ramo']]['nome']}" if h.get('arvore') else ' ou '.join(h['armas']) if h['armas'] else 'qualquer arma'
+    if k in GESTOS: return f"| **{HB.Nome(k)}** | {onde} | {c['custo']} | {h['faz']} | {_casas_md(k)} |"
+    med = ' · '.join(f'{x:+.1f}'.replace('.', ',').replace('-', '−') for x in (c['medido'] or ())[:4])
+    return f"| {onde} | **{HB.Nome(k)}** | {c['custo']} | {h['faz']} | {_casas_md(k)} | {med} ({h['cena']}) |"
+
+
+def _regra():
+    arq = os.path.join(PB.AQUI, 'projeto', 'etapa_310', 'regra_novas.md'); return open(arq, encoding='utf-8').read() if os.path.exists(arq) else ''
 
 
 def _erro_de(E, pid, k):
@@ -480,6 +510,7 @@ def provas(n=300, so=None):
 
 
 if __name__ == '__main__':
+    if 'tabela' in sys.argv: print('\n'.join(linha_md(k) for k in TODAS + SUBIRAM)); sys.exit(0)
     n = next((int(x) for x in sys.argv[1:] if x.isdigit()), 300); so = next((x[3:].upper().split(',') for x in sys.argv[1:] if x.startswith('so=')), None)
     res = provas(n, so)
     for nm, deu, passa in res: print(f"  {'passa' if passa else 'FALHA'}  {nm}: {deu}")
