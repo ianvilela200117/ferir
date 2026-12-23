@@ -292,7 +292,7 @@ def no10(n):
         for s_ in range(30):
             luta.semente(s_); S = luta.nova([P._g('C', None, 20, 1, 1), dict(P._g('A', None, 20, 1, 1), **k)], _bicho('lobo', 3)(s_), 'perto', quieto=True); quieto(luta.corre, S); L = {f['nome']: f for f in S['L']}; q += (L['A']['pvmax'] - L['A']['pv']) - (L['C']['pvmax'] - L['C']['pv'])
         return q / 30
-    x0, x1 = alvo(), alvo(titulo=dict(nome='x', mata=['lobo'], n=N.TITULO_DANO)); R[f'o preço da Mata-X: apanha mais que o companheiro ({x0:+.0f} → {x1:+.0f} de PV)'] = x1 > x0; nome, deu, ok = _fim('NO10 A FAIXA DOS TÍTULOS NA LUTA', R); return nome, deu + ' · ' + ' · '.join(out), ok
+    x0, x1 = alvo(), alvo(titulo=dict(nome='x', mata=['lobo'], n=N.TITULO_DANO)); R[f'o preço da Mata-X: apanha mais que o companheiro ({x0:+.0f} → {x1:+.0f} de PV)'] = x1 > x0; nome, deu, ok = _fim('NO10 A FAIXA DOS TÍTULOS NA LUTA', R); return nome, deu + ' · ' + ' · '.join(out) + f' (cada conta destas, ±{folga:.0f}: é o sorteio de {n} lutas; com 4.000 de cada lado e o mesmo dado, a Mata-X vai de 0 a +4)', ok
 
 
 def _limpo(t): return ' '.join(re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFD', t.lower()).encode('ascii', 'ignore').decode()).split())
