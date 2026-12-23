@@ -456,10 +456,10 @@ def desafia(E, pid, nome, aposta=None, so_conta=False):
     if not _em_casa(E, k): sys.exit(f"{q['nome']} está de saída e não aceita duelo hoje. Nada mudou.")
     m = _m(E, pid); livre = (m.get('lugares') or {}).get(lid, 0)
     if _dia(E) < livre and not so_conta: sys.exit(f"você já desafiou alguém {estado.em(E, lid)}: aqui, outro desafio seu só no Dia {livre}. Nada mudou.")
-    c = chance(E, pid, k, n=X.ENSAIOS_DITOS)
-    if c < X.ACEITA[0]: sys.exit(f"{q['nome']} olha para você e não aceita: a sua chance é de {diz_chance(c)}, e {_dele(E, k)} não ganha nome batendo em quem não está à altura. Nada mudou.")
-    if c > X.ACEITA[1]: sys.exit(f"{q['nome']} não aceita: a sua chance é de {diz_chance(c)}, e {_dele(E, k)} sabe que perde. Nada mudou.")
-    ap = _aposta_da_ordem(E, pid, k, aposta, c)
+    c = chance(E, pid, k, n=X.ENSAIOS_DITOS); b = chance(E, pid, k); fora = not X.ACEITA[0] <= b <= X.ACEITA[1]      # (o jogador de guerra) b, a conta curta, é a da lista: quem ela diz que aceita, aceita, e põe na mesa o que ela disse (recusava, ou punha menos)
+    if c < X.ACEITA[0] and fora: sys.exit(f"{q['nome']} olha para você e não aceita: a sua chance é de {diz_chance(c)}, e {_dele(E, k)} não ganha nome batendo em quem não está à altura. Nada mudou.")
+    if c > X.ACEITA[1] and fora: sys.exit(f"{q['nome']} não aceita: a sua chance é de {diz_chance(c)}, e {_dele(E, k)} sabe que perde. Nada mudou.")
+    ap = _aposta_da_ordem(E, pid, k, aposta, min(b, c))
     if so_conta: return f"{q['nome']} aceita: {diz_aposta(E, pid, k, ap)}; {diz_mao(E, k)}. A sua chance: {diz_chance(c)}. Para valer: `ato.py duelo {q['nome']}" + (f" aposta={aposta}" if aposta else '') + '`.' + (f" (aqui, outro desafio seu só no Dia {livre})" if _dia(E) < livre else '')
     estado.aplica(E, 'duelo', [_poe(pid, dict(m, lugares=dict({x: y for x, y in (m.get('lugares') or {}).items() if y > _dia(E)}, **{lid: _dia(E) + X.MES})))], onde=lid, quem=[pid, k], texto=f"{p['nome']} desafia {q['nome']} para um duelo a primeiro sangue: {diz_aposta(E, pid, k, ap)}")
     return abre(E, pid, k, dict(com=k, de='eu', lugar=lid, aposta=ap), c)
@@ -471,7 +471,7 @@ def lista(E, pid):
     if a: L.append(f"O DUELO MARCADO: {_nome(E, a['com'])}, {estado.em(E, a['lugar'])}, até o Dia {a['ate']}: {diz_aposta(E, pid, a['com'], a['aposta'])} (`ato.py duelo {_nome(E, a['com'])}`)")
     sim = []; nao = []
     for k in sorted((k for k in E['gente'] if k != pid and k != (a or {}).get('com') and E['gente'][k].get('lugar') == lid and duela(E, k) and _em_casa(E, k)), key=lambda k: E['gente'][k]['nivel']):
-        estado.em_cena(E, k); q = E['gente'][k]; c = chance(E, pid, k); w = _arma_na_mao(E, k); t = f"{q['nome']}, nível {q['nivel']}, {w['nome'] if w else 'feitiço'}: a sua chance é {diz_chance(c)}"
+        estado.em_cena(E, k); q = E['gente'][k]; c = chance(E, pid, k); w = _arma_na_mao(E, k); t = f"{q['nome']}, nível {q['nivel']}, {w['nome'] if w else 'feitiço'}: a sua chance é perto de {diz_chance(c)}"
         if X.ACEITA[0] <= c <= X.ACEITA[1]:
             h = tecnica_de(E, pid, k); import habilidade as HB
             sim.append(f"  {t}; {diz_mao(E, k)}; {f'põe até {v} de prata' if (v := int((q.get('moedas') or 0) * _teto(c))) > 0 else 'não tem prata para apostar'}" + (f"; tem {HB.nome(h)}, que você pode colher" if h else '') + (f"; {por}" if (por := _pronto(E, k, q['nome'])) else ''))
