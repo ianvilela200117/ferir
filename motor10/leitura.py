@@ -324,7 +324,7 @@ def sempre(S, f):
     tras = -L.frente(f); rt = _hb().retirada(S, f) if S.get('hab') else T.RETIRADA; falta = rt - perto
     if not L._nao_anda(S, f) and not f['chao'] and S['lugar'].get('sem_saida') != f['lado'] and L._livre(S, f, f['x'] + tras, False):
         mortos = S.get('masmorra') and all(L.tem(e, 'sem vida') for e in ini)
-        out.append(_op('recuar', '', 'recuar', (f'os mortos param a {TL.PORTA} casas da porta; ' if mortos else '') + (f"a {rt} casas deles, sai da luta ({'falta' if falta == 1 else 'faltam'} {falta})" if falta > 0 else 'já está longe o bastante para sair da luta'), so_leva=True, saida=True))
+        out.append(_op('recuar', '', 'recuar', (f'os mortos param a {TL.PORTA} casas da porta; ' if mortos else '') + (f"a {rt} casas deles, sai da luta ({'falta' if falta == 1 else 'faltam'} {falta})" if falta > 0 else 'já está longe o bastante para sair da luta') + (', e perde o duelo' if _no_duelo(S) else ''), so_leva=True, saida=True))
     out += _fugas(S, f)
     perto_ = [a for a in L.de_pe(S, f['lado']) if a is not f and L.dist(a, f) <= 1]; ferida = min((a for a in perto_ if a['pv'] < a['pvmax'] * TL.FERIDO and f.get('guarda') != a['nome']), key=lambda a: a['pv'] / a['pvmax'], default=None)
     if ferida: out.append(_op('guardar', '', f"guardar {ferida['nome']}", f"o golpe que ia em {ferida['nome']} vai em {f['nome']}, um por rodada"))
