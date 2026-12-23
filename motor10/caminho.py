@@ -130,7 +130,10 @@ def mede(E, pid, k, m, elo):
 def _peca(E, pid, c):
     """a melhor peça que ele mesmo fez e tem com ele, para a prova do ofício que faz peça"""
     if not X.PELEJA[c][2]: return None
-    ps = [x for x in E['itens']['itens'].values() if x.get('feito_por') == pid and x.get('dono') == pid and x.get('dur', [1])[0] > 0]
+    ps = [x for x in E['itens']['itens'].values() if x.get('feito_por') == pid and x.get('dono') == pid and x.get('dur', [1])[0] > 0 and c != 'alquimia']
+    if c in X.PECA_DE:                                      # (a equipe, o jogador de ofício) quem ferve faz poção, e quem grava faz pedra: a mesa prometia que "a melhor peça" contava, e nenhuma delas é peça do Livro
+        import tabelas_mundo as M, bancada
+        p = E['gente'][pid]; ps += [dict(id=k, cat=M.le_materia(k)[1] or 0, nome=estado.nome_bem(k)) for k, n in (p.get('carga') or {}).items() if n > 0 and bancada.saiu(p, k) > 0 and (M.le_materia(k)[0] in M.PEDRAS) == (c == 'encanto')]
     return max(ps, key=lambda x: (x.get('cat', 0), len(x.get('efeitos') or []), x['id']), default=None)
 
 
@@ -405,7 +408,7 @@ def ver(E, pid):
     if m['fase'] == 'prova':
         k = m['contra']; estado.em_cena(E, k); o = None if m['luta'] else oficio(E, pid, k, m['c'], elo, m.get('partido'))
         L.append(f"  A prova: {diz_prova(E, pid, m, k)}. A sua chance hoje: {duelo.diz_chance(chance(E, pid, m))}" + (f" (2d20 + {o['atributo']} + {o['mais']} da mão" + (f" e de {o['peca']['nome']}" if o['peca'] else '') + f", contra {o['contra']})" if o else '') + '.')
-        if o: L.append(f"  Até lá, o que você ganhar conta: cada grau de mão vale {X.MAO_VALE}" + (f", e cada categoria da melhor peça que você fez e leva, {X.PECA_VALE}" if X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][2] else '') + '.')
+        if o: L.append(f"  Até lá, o que você ganhar conta: cada grau de mão vale {X.MAO_VALE}" + (f", e cada categoria da melhor {X.PECA_DE.get(m['c'], 'peça')} que você fez e leva, {X.PECA_VALE}" if X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][2] else '') + '.')
     if m['fase'] == 'espera': L.append('  ' + {1: 'Ninguém chamou ainda: quem sabe mais do caminho costuma ouvir falar de quem tem a classe em uma ou duas semanas.', 2: 'O segundo elo chega por si: quem vive da mesma arte vai ouvir falar de você.', 3: 'O terceiro elo chega por si.'}[elo])
     if m['fase'] == 'caixa': L.append('  O pedido está na caixa, à espera da sua resposta.')
     if m['fase'] == 'degrau': fal = classe._falta_degrau(E, pid, campo); L.append(f"  O feito está feito. Para a {TC.DEGRAUS[c.get('degrau', 0) + 1]} falta: {'; '.join(fal)}." if fal else '  O feito está feito.')

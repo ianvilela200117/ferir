@@ -270,7 +270,7 @@ def diz_aposta(E, pid, k, ap):
     I = E['itens']['itens']; nm = lambda i: I[i]['nome'] if i in I else 'a peça'
     if ap['t'] == 'prata': return f"{ap['n']} de prata de cada lado"
     if ap['t'] == 'peca': return f"{nm(ap['item'])} contra " + (nm(ap['contra']) if ap.get('contra') else f"{ap['n']} de prata")
-    if ap['t'] == 'tecnica': return f"{nm(ap['item'])} contra o jeito {HB._contrai('de', ap['k'])} de {_nome(E, k)}"
+    if ap['t'] == 'tecnica': return f"{nm(ap['item'])} contra {HB.nome(ap['k'])} de {_nome(E, k)}, a técnica: vencendo, dá para copiá-la"      # (a equipe, o jogador de ofício) "contra o jeito da Areia nos Olhos" não dizia o que se ganhava
     return 'só pela fama'
 
 
