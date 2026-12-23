@@ -79,11 +79,24 @@ COM_DANO = ('queima', 'sangra', 'pernas', 'cabeca', 'puxa', 'afasta')      # o q
 CARREGA = COM_DANO + ('cega', 'quebra', 'prende', 'tranco', 'recua', 'anda', 'defesa', 'planta')      # o que uma técnica leva à outra
 CONHECE = CARREGA + ('acerto', 'dano', 'dado', 'alvos', 'golpes', 'ponta', 'segura', 'turno', 'derruba', 'tonteia')      # os campos que a trança sabe cumprir e dizer: a linha que traz outro (um gesto que só a técnica dela sabe fazer) não se trança
 ESTADOS = dict(chao='no chão', preso='preso', sangra='sangrando ou ardendo', tonto='tonto', folego='sem fôlego', errou='que errou na sua guarda', agressor='que o acertou por último')      # em quem a técnica com `so_em` pega (as palavras do tabelas_novas.ESTADOS)
-# A PEQUENA QUE PEGA VÁRIOS (o Arco de Aço, o Giro do Malho): o que a outra põe nela se multiplica pelos alvos, e sem isto passava da faixa (medido, um contra quatro, no Perito: de 19 a 24 pontos; a Arte sozinha, 12 a 15)
+# A QUE PEGA VÁRIOS (o Arco de Aço, o Giro do Malho, o Ciclone), OU BATE MAIS DE UMA VEZ (a Dança das Lâminas): o que a outra põe entra tantas vezes quantos os alvos ou os golpes, e sem isto passava da faixa (medido no
+# Perito: a pequena, um contra quatro, de 19 a 24 pontos, e sozinha 12 a 15; a Dança com o Corte de Brasa, no duelo, 28,3 em 1.600 lutas, e sozinha 16,9)
 AREA = ('colados', 'volta', 'linha', 'casa')
-AREA_MEIO = ('recua', 'anda', 'defesa')      # o acerto, a corrida e a Defesa que a outra traz valem a metade (para cima)
-AREA_PESA = ('queima', 'sangra', 'defesa', 'cega', 'quebra')      # se a outra deixa um destes em cada um, o golpe bate mais leve em todos:
+AREA_MEIO = ('recua', 'anda', 'defesa')      # o acerto que a outra traz vale a metade (para cima); na que PEGA VÁRIOS, a corrida e a Defesa também
+AREA_PESA = ('queima', 'sangra', 'defesa', 'cega', 'quebra')      # na PEQUENA, se a outra deixa um destes em cada um, o golpe bate mais leve em todos:
 AREA_DANO = .8
+AREA_FICA = ('queima', 'sangra')      # na que PAGA MANA, ou bate mais de uma vez, o golpe é o dela, e o fogo e o sangue que a outra deixa em cada um valem isto do que valiam:
+AREA_FOGO = .5
+# O TETO DA QUE ACERTA UM: a trança não passa da faixa de uma Arte do porte dela (provas_habilidades.ARTE_META: a pequena até +14, a grande até +25 no Perito). A FORÇA de uma linha é a soma dos números dela, cada um pelo
+# seu peso, em pontos de vitória; os pesos saíram, por mínimos quadrados, das medidas de 357 pares (a conta erra o mesmo que o dado de cada medida, 5 pontos em 100 lutas). Quando as duas somadas passam do teto do grau,
+# encolhe primeiro o acerto e o dano a mais, e depois o que a outra põe, até a metade (evolui._cabe)
+TETO = dict(pequena=(9, 11, 12, 13, 16, 19), miuda=(12, 14, 16, 18, 21, 24), grande=(14, 17, 20, 23, 27, 31))
+MIUDA = 2                   # a que paga até isto de Mana (o Dardo, o Cipó, a Cobrança) sai muitas vezes numa luta: o teto dela fica entre os outros dois
+PESA_BASE = dict(pequena=-10.4, grande=-4.7)      # o que o golpe pago (o fôlego, a Mana, a ação) custa antes de qualquer número
+# o peso de cada campo, na pequena e na que paga Mana: por ponto; o dano por 100%; o dado por ponto da média; o fogo e o sangue por golpe inteiro (a fração vezes as rodadas); a corrida do tiro pela primeira casa (é ela que
+# põe o arqueiro fora do alcance: medido, 15,3 com uma e 16,5 com duas)
+PESA = dict(acerto=(1.1, 1.4), dano=(24, 0), dado=(0, 1.8), queima=(9, 8.7), sangra=(9, 8), cega=(.7, 1.3), cabeca=(.6, 1.0), pernas=(.5, .5), quebra=(2, 0), recua=(1.4, 1.1), anda=(20, 0), prende=(11, 11), puxa=(1, 0), tranco=(4.5, 4), defesa=(1.5, 1.2))
+TETO_PASSOS = [(t / 10, 1) for t in range(10, -1, -1)] + [(0, u / 10) for u in (9, 8, 7, 6, 5)]      # (quanto fica do acerto e do dano a mais, quanto fica do que a outra põe)
 JA_DIZ = dict(queima='queima', sangra='sangra', pernas='desequilibra', cabeca='tonto', puxa='puxa', afasta='joga', cega='golpeiam? pior', quebra='armadura', recua='recua', anda='recua', defesa='Defesa')      # a palavra com que a frase da técnica que paga Mana já conta o efeito dela (a trança não o diz duas vezes)
 MENOR_E_MAIS = ('quebra',)  # neste campo o número menor é o mais forte
 UMA_VEZ = ('uma_vez', 'recarga', 'gesto', 'tranca')      # a linha que traz um destes não se trança (a de uma vez por inimigo, o gesto, a que já é trança)

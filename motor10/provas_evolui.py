@@ -319,7 +319,16 @@ def ev8():
             sobra = [c for c, d in DIZ.items() if d and c not in g and c not in ('ponta', 'prende') and re.search(d, re.sub(r'só em quem [^,)]*(, [^,)+]*)* ou [^,)]*', '', t.split(';', 1)[-1] if h['porte'] == 'grande' else t))]
             S, f, e = cena(k); w = luta.arma_de(S, f); fo, mn = HB._arte_custo(S, f, k, w); pg = (mn == h['mana'] and not fo) if h['porte'] == 'grande' else fo == h['folego'] + (w['folego'] if h['alvo'] != 'si' else 0)
             R[f'{a}+{b}' + (f': não acontece {mal}' if mal else '') + (f': a frase cala {cala}' if cala else '') + (f': a frase promete {sobra}' if sobra else '') + ('' if pg else ': o preço')] = not mal and not cala and not sobra and pg
-            base = [EV._pai(x)['g'].get('acerto', (0,) * 6) for x in (a, b)]; forma = EV._pai(EV._papeis(a, b)[0])['g'].get('acerto', (0,) * 6); repara = h['porte'] == 'pequena' and h['alvo'] in V.AREA; R[f'{a}+{b}: o melhor acerto das duas'] = g['acerto'] == tuple(q + math.ceil((max(x) - q) / 2) if repara else max(x) for q, x in zip(forma, zip(*base))); R[f'{a}+{b}: o dano no teto'] = max(g.get('dano', (1,))) <= max(V.TRANCA_DANO, *(max(EV._pai(x)['g'].get('dano', (1,))) for x in (a, b) if EV._muitos(EV._pai(x))), 0)
+            z = (0,) * 6; forma, posta = (EV._pai(x) for x in EV._papeis(a, b)); gf, gp = forma['g'], posta['g']; bom = [max(x) for x in zip(gf.get('acerto', z), gp.get('acerto', z))]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
+            if EV._reparte(forma): bom = [q + math.ceil((x - q) / 2) for q, x in zip(gf.get('acerto', z), bom)]      # (nela, o acerto a mais da outra vale a metade)
+            R[f'{a}+{b}: o dano no teto'] = max(g.get('dano', (1,))) <= max(V.TRANCA_DANO, *(max(EV._pai(x)['g'].get('dano', (1,))) for x in (a, b) if EV._muitos(EV._pai(x))), 0)
+            piso = [min(x, y) if h['porte'] == 'grande' else min(y, 0) for x, y in zip(gf.get('acerto', z), bom)]; perto = lambda n, m: all(v[n] == v[m] for v in g.values())
+            R[f'{a}+{b}: o acerto vai até o melhor das duas'] = all(p <= x <= m for p, x, m in zip(piso, g['acerto'], bom)); R[f'{a}+{b}: cada grau muda um número'] = not any(perto(n, n - 1) and g['acerto'][n - 1] > piso[n - 1] for n in range(1, 6))
+            R[f'{a}+{b}: o acerto e o dano não caem quando o grau sobe'] = all(v[n] >= v[n - 1] or (c == 'acerto' and v[n] in (piso[n], bom[n])) for c, v in g.items() if c in ('acerto', 'dano') for n in range(1, 6))
+            if h['alvo'] != 'um': continue
+            teto = V.TETO['miuda' if 0 < h.get('mana', 0) <= V.MIUDA else h['porte']]; dela = [c for c in V.CARREGA if c in g and c not in gf]; meia = .5 * (V.AREA_FOGO if EV._reparte(forma) else 1)
+            R[f'{a}+{b}: o que a outra põe fica ao menos pela metade'] = all(vale(g[c][n]) >= meia * vale(gp[c][n]) - .02 for c in dela for n in range(6))
+            R[f'{a}+{b}: as duas somadas cabem na faixa do porte'] = all(EV._forca({c: v[n] for c, v in g.items()}, h['porte']) <= teto[n] + 1e-9 or (g['acerto'][n] == piso[n] and g.get('dano', z)[n] <= 1) for n in range(6))      # (ou já encolheu tudo o que podia: a EV15 mede)
     R[f'são {len(ps)} pares'] = len(ps) >= 30; return _fim('EV8 A TRANÇA FAZ O QUE DIZ', R)
 
 
@@ -409,6 +418,7 @@ def ev11():
                 mal += [nm] if recusa(luta.ordem, S, f'a: fazer {o}{quem}') is not None or S['ordens']['a'].get('hab') != k else []
                 S, f, e = cena(k); mal += [nm + ' sem acento'] if recusa(luta.ordem, S, f'a: fazer {EV._liso(o)}{quem}') is not None else []
         R[f'{a}+{b}: {" / ".join(ns[:2])}' + (f' NÃO ENTENDE {mal}' if mal else '')] = len(ns) >= 2 and not mal
+        g = EV._junta(a, b)['g']; faz = {t for c, xy in V.TRACO.items() for t in xy if c in g or c not in V.CONHECE}; mente = [n for n in ns for c, (x, y) in V.TRACO.items() if c in V.CARREGA and (n.startswith(x + ' que ') and x not in faz or n.endswith(' ' + y) and y not in faz)]; R[f'{a}+{b}: nenhum nome promete o que ela não faz' + (f' ({mente})' if mente else '')] = not mente
     for x, y in (('Passo da Raposa', 'o Passo da Raposa'), ('"Ventania"', 'a Ventania'), ('chama Noite Sem Lua', 'a Noite sem Lua'), ('o nome dela é Mordida do Lobo', 'a Mordida do Lobo'), ('DANÇA MORTAL', 'a Dança Mortal'), ('mão de ferro', 'a Mão de Ferro'), ('Canção de aço', 'a Canção de Aço')): n = EV.arruma_nome(x); R[f'{x} vira {n}'] = n == y and EV.nome_ruim(E, n) is None
     for x, y in (('corte de brasa', 'já há uma técnica'), ('Bola de fogo', 'já é um feitiço'), ('passo em falso', 'ordens da luta'), ('Fúria 3', 'só de letras'), ('X', '3 a 30 letras'), ('Convite ao baile', 'habilidade de classe'), ('o Fecho', 'ordens da luta')): R[f'"{x}" é recusado com o porquê'] = y in (EV.nome_ruim(E, EV.arruma_nome(x)) or '')
     E['gente'][pid]['habilidades'] = {k: reg(2) for k in ('corte_brasa', 'passo_fantasma')}; E['gente'][pid].setdefault('marca', {})['pares'] = {'corte_brasa+passo_fantasma': 3}; quieto(HB.sobe, E, pid); EV.E = None
@@ -453,10 +463,21 @@ def vence(faz_a, faz_b, n, seed, pend=None, **kw):
     return v / max(1, n)
 
 
+def lutador_de(nm, hb, fam):
+    """o lutador da prova, com a arma da técnica: o arqueiro, o de mãos nuas, ou o do banco das habilidades"""
+    return atira(nm, hb, fam) if fam in H.TIRO else PH.veste(PH.padrao(nm, 50, **({'habilidades': dict(hb)} if hb else {}))) if fam == 'punho' else PH.lado(nm, hb, fam)
+
+
+def arma_que_serve(armas): return next((x for x in ('espada', 'lança', 'martelo', 'arco', 'besta') if armas is None or x in armas), (armas or ('espada',))[0])
+
+
+APOIO = dict(espada='corte_fundo', adaga='corte_fundo', lança='rasteira', martelo='rasteira', arco='flecha_brasa', besta='flecha_brasa')      # a que só pega em quem sangra, arde ou caiu: os dois lados levam a técnica que faz isso (sem ela a trança não teria em quem ir)
+
+
 def duelo(hb, armas, n, seed, pend=None):
     """os pontos de vitória no duelo de iguais, espelhado (o do arco, de longe)"""
-    fam = next((x for x in ('espada', 'lança', 'martelo', 'arco', 'besta') if armas is None or x in armas), 'espada'); ini = 'longe' if fam in H.TIRO else 'perto'
-    com = lambda: [atira('com', hb, fam) if fam in H.TIRO else PH.lado('com', hb, fam)]; sem = lambda: [atira('sem', None, fam) if fam in H.TIRO else PH.lado('sem', None, fam)]
+    fam = arma_que_serve(armas); ini = 'longe' if fam in H.TIRO else 'perto'; pede = any('sangra' in (H.ARTES.get(k, {}).get('so_em') or ()) for k in hb or {}); apoio = {APOIO[fam]: 2} if pede and fam in APOIO else {}
+    com = lambda: [lutador_de('com', {**apoio, **hb}, fam)]; sem = lambda: [lutador_de('sem', apoio or None, fam)]
     return 100 * (vence(com, sem, n // 2, seed, pend, inicio=ini) + 1 - vence(sem, com, n - n // 2, seed + 7919, pend, inicio=ini)) / 2 - 50
 
 
@@ -473,15 +494,15 @@ def grupo(hb, armas, n, seed, pend=None):
 
 
 def chega(hb, armas, n, seed, pend=None):
-    """o arco contra a espada que chega"""
-    b = lambda: [PH.lado('b', None, 'espada')]; return 100 * (vence(lambda: [PH.arqueiro('com', hb)], b, n, seed, pend, inicio='longe') - vence(lambda: [PH.arqueiro('sem')], b, n, seed, inicio='longe'))
+    """o arco (ou a besta) contra a espada que chega"""
+    fam = arma_que_serve(armas); b = lambda: [PH.lado('b', None, 'espada')]; return 100 * (vence(lambda: [atira('com', hb, fam)], b, n, seed, pend, inicio='longe') - vence(lambda: [atira('sem', None, fam)], b, n, seed, inicio='longe'))
 
 
 def medida(h, armas):
     """(a cena desta linha, quantas vezes o acaso do duelo ela tem)"""
     c = h.get('cena') or ''
     if h['alvo'] == 'casa': return grupo, 2 ** .5
-    if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c else (duelo, 1)
+    if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] else (duelo, 1)      # (a de mão, que vai a poucas casas, o arqueiro usa em quem chega)
     if h['alvo'] in ('colados', 'volta', 'linha') and 'quatro' in c or h['g'].get('ponta'): return (lambda *a, **k: quatro(*a, longe='longe' in c, **k)), 2 ** .5
     return duelo, 1
 
@@ -508,8 +529,9 @@ def ev15(n, todos=False):
             for y in (a, b): so.setdefault((y, h.get('cena'), ar), None)
             for y in (a, b):                                # (a de cada uma sozinha se mede uma vez por cena)
                 if so[(y, h.get('cena'), ar)] is None: so[(y, h.get('cena'), ar)] = mede({y: 3}, ar, n, 5000)
-            sa, sb = (so[(y, h.get('cena'), ar)] for y in (a, b)); v = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
-            ganho.append(v - max(sa, sb)); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}'); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
+            sa, sb = (so[(y, h.get('cena'), ar)] for y in (a, b)); v = v1 = mede({k: 3}, ar, n, 5000); teto = PH.ARTE_META[h['porte']][1]
+            if v > teto: v = mede({k: 3}, ar, 4 * n, 9000); x /= 2      # quem passa do teto na medida curta é medido de novo, com outra semente e quatro vezes mais lutas: vale essa, com a margem dela
+            ganho.append(v - max(sa, sb)); out.append(f'{a}+{b} {sa:+.0f} · {sb:+.0f} → {v:+.0f}' + (f' (na medida curta, {v1:+.0f})' if v != v1 else '')); R[f'{a}+{b} {v:+.1f} (até {teto})'] = v <= teto + f * x
     m = sum(ganho) / len(ganho); R[f'em média, {m:+.1f} sobre a melhor das duas'] = m > -f / len(ganho) ** .5; nm, deu, ok = _fim('EV15 A FAIXA DA TRANÇA (HB21)', R); return nm, deu + f' · {len(ps)} de {quantos} pares, em média {m:+.1f} sobre a melhor das duas · ' + '; '.join(out), ok
 
 

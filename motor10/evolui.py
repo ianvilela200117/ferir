@@ -559,6 +559,9 @@ def _pai(k):
     b = H.HABILIDADES[k]; return dict(nome=b['nome'], porte='pequena', alvo='um', alc=None, folego=1, acoes=1, cena=None, g={c: tuple(b['g'][de]) for c, de in V.TRADUZ[k].items()})
 
 
+def _reparte(h): return h['alvo'] in V.AREA or any(x > 1 for x in h['g'].get('golpes') or ())      # nela, o que a outra técnica põe entra mais de uma vez: em cada um dos que pega, ou em cada golpe
+
+
 def _muitos(h): return h['alvo'] in ('colados', 'volta', 'linha', 'casa') or bool(h['g'].get('ponta')) or any(x > 1 for x in h['g'].get('golpes') or ())      # pega vários, ou bate mais de uma vez
 
 
@@ -583,19 +586,60 @@ def _alcance(a, b, armas):
     return None if v(a) == v(b) and None in (a, b) else a if v(a) >= v(b) else b      # (no empate vale o da arma: com a lança ele é mais longo)
 
 
+def _forca(x, porte):
+    """a força de uma linha num grau, em pontos de vitória: a soma dos números dela pelo peso medido de cada um (V.PESA); `x` é {campo: o número do grau}"""
+    n = x.get('golpes') or 1; q = lambda c: abs((x.get(c) or (0, 0))[0]) * (x.get(c) or (0, 0))[1]; d = x.get('dado'); vs = dict(x, dano=x.get('dano', 1.0) * n - 1, dado=0, queima=q('queima'), sangra=q('sangra'), cega=q('cega'), anda=1 if x.get('anda') else 0)
+    if d: a, b = (int(y) for y in d.split('d')); vs['dado'] = n * a * (b + 1) / 2
+    return V.PESA_BASE[porte] + sum(w[porte == 'grande'] * vs.get(c, 0) for c, w in V.PESA.items())
+
+
+def _encolhe(v, u): return v if u == 1 else (round(v[0] * u, 2) if isinstance(v[0], float) else math.ceil(abs(v[0]) * u) * (1 if v[0] > 0 else -1), v[1]) if isinstance(v, (tuple, list)) else round(v * u, 2) if isinstance(v, float) else math.ceil(v * u)
+
+
+def _piso(g, gb, porte): return tuple(min(x, y) if porte == 'grande' else min(y, 0) for x, y in zip(gb.get('acerto', (0,) * 6), g['acerto']))      # o acerto que não encolhe: na que paga Mana, o que já é dela; na pequena, zero
+
+
+def _cabe(g, gb, porte, mana=0):
+    """O TETO (V.TETO): do Grão-Mestre para o Iniciante, cada grau fica com o maior passo de V.TETO_PASSOS que cabe na faixa do porte; e nenhum grau fica acima do seguinte. O que a técnica que dá o golpe traz de seu não
+    encolhe: só o acerto e o dano que a trança tem a mais, e o que a outra põe"""
+    piso = _piso(g, gb, porte); dela = [c for c in V.CARREGA if c in g and c not in gb]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
+    out = {c: list(v) for c, v in g.items()}; teto = V.TETO['miuda' if 0 < mana <= V.MIUDA else porte]
+    for i in reversed(range(6)):
+        x = {c: v[i] for c, v in g.items()}; mais = x['acerto'] - piso[i]
+        for t, u in V.TETO_PASSOS:
+            y = dict(x, acerto=piso[i] + round(mais * t), **{c: _encolhe(x[c], u) for c in dela})
+            if x.get('dano', 1.0) > 1: y['dano'] = round(1 + (x['dano'] - 1) * t, 2)
+            if _forca(y, porte) <= teto[i]: break
+        if i < 5:                                           # nenhum grau acima do seguinte (o acerto que já é da que dá o golpe não se mexe)
+            y['acerto'] = max(piso[i], min(y['acerto'], out['acerto'][i + 1])); y.update({c: out[c][i + 1] for c in ('dano', *dela) if c in y and vale(y[c]) > vale(out[c][i + 1])})
+        for c in y: out[c][i] = y[c]
+    g.update({c: tuple(v) for c, v in out.items()})
+
+
+def _cresce(g, piso):
+    """cada grau muda um número: onde as duas somadas ficariam paradas, o acerto a mais da outra chega aos poucos (os graus de baixo ficam com 1 a menos, até o que já é da que dá o golpe)"""
+    a = list(g['acerto'])
+    for i in range(5, 0, -1):
+        if all((a if c == 'acerto' else v)[i] == (a if c == 'acerto' else v)[i - 1] for c, v in g.items()): a[:i] = [max(p, x - 1) for p, x in zip(piso, a[:i])]
+    g['acerto'] = tuple(a)
+
+
 def _junta(k1, k2):
     """A LINHA DA TRANÇA: o melhor acerto das duas; o melhor dano (até ×1,40); o que cada uma deixa no outro, inteiro; o fôlego de uma só. Com uma que paga Mana, sai o lance dela, pelo preço dela, com o que a
-    outra deixa. A que pega vários, ou bate mais de uma vez, dá os alvos, os golpes e o dano dela; na pequena que pega vários, o que a outra põe se reparte. O que a forma não cumpre fica fora da linha (e do texto)"""
+    outra deixa. A que pega vários, ou bate mais de uma vez, dá os alvos, os golpes e o dano dela, e o que a outra põe se reparte (V.AREA_*). O que a forma não cumpre fica fora da linha (e do texto)"""
     b, l = _papeis(k1, k2); hb, hl = _pai(b), _pai(l); gb, gl = hb['g'], hl['g']; grande = hb['porte'] == 'grande'; armas = _armas(b, l); z = (0,) * 6
     nao = (('quebra',) if grande else ()) + (V.COM_DANO if grande and 'dado' not in gb else ()) + (('recua', 'anda', 'defesa', 'planta') if hb['alvo'] == 'si' else ())
-    g = {c: tuple(v) for c, v in gb.items() if c not in nao}
+    g = {c: tuple(v) for c, v in gb.items() if c not in nao}; reparte = _reparte(hb)
+    if reparte and (grande or hb['alvo'] not in V.AREA): gl = dict(gl, **{c: tuple((round(x * V.AREA_FOGO, 2), n) for x, n in gl[c]) for c in V.AREA_FICA if c in gl})      # metade do fogo e do sangue da outra em cada golpe
     for c in V.CARREGA:
         if c in gl and c not in nao: g[c] = tuple(_forte(c, x, y) for x, y in zip(gb[c], gl[c])) if c in gb else tuple(gl[c])
     g['acerto'] = tuple(max(x, y) for x, y in zip(gb.get('acerto', z), gl.get('acerto', z)))
     if not grande: um = (1.0,) * 6; g['dano'] = tuple(gb.get('dano', um)) if _muitos(hb) else tuple(min(V.TRANCA_DANO, max(x, y)) for x, y in zip(gb.get('dano', um), gl.get('dano', um)))
-    if not grande and hb['alvo'] in V.AREA:                 # a pequena que pega vários: o que a outra põe se reparte (V.AREA_*)
-        meio = lambda x: -(-x // 2); g['acerto'] = tuple(x + meio(y - x) for x, y in zip(gb.get('acerto', z), g['acerto'])); g.update({c: tuple(meio(x) for x in g[c]) for c in V.AREA_MEIO if c in g and c not in gb})
-        if any(c in g and c not in gb for c in V.AREA_PESA): g['dano'] = tuple(round(x * V.AREA_DANO, 2) for x in g['dano'])
+    if reparte: meio = lambda x: -(-x // 2); g['acerto'] = tuple(x + meio(y - x) for x, y in zip(gb.get('acerto', z), g['acerto']))      # o acerto a mais da outra, pela metade
+    if hb['alvo'] in V.AREA: g.update({c: tuple(meio(x) for x in g[c]) for c in V.AREA_MEIO if c in g and c not in gb})      # na que pega vários, a corrida e a Defesa também
+    if hb['alvo'] in V.AREA and not grande and any(c in g and c not in gb for c in V.AREA_PESA): g['dano'] = tuple(round(x * V.AREA_DANO, 2) for x in g['dano'])      # e a pequena que deixa mais alguma coisa em cada um bate mais leve
+    if hb['alvo'] == 'um': _cabe(g, gb, hb['porte'], hb.get('mana', 0) if grande else 0)        # a que acerta um: as duas somadas não passam da faixa de uma Arte do porte dela
+    _cresce(g, _piso(g, gb, hb['porte']))
     h = dict(arvore='tranca', ramo=0, porte=hb['porte'], alvo=hb['alvo'], alc=hb['alc'] if grande or hb['alvo'] != 'um' else _alcance(hb['alc'], hl['alc'], armas), g=g, tranca=True, de=tuple(sorted((k1, k2))),
              acoes=hb['acoes'] if grande or hb['acoes'] == 'resto' else max(x for x in (hb['acoes'], hl['acoes']) if x != 'resto'), cena=hb.get('cena') or hl.get('cena') or 'o duelo')
     if grande: h.update({c: hb[c] for c in ('mana', 'contra', 'voa') if c in hb})
@@ -607,7 +651,8 @@ def _junta(k1, k2):
 
 def _traz(h, k, o):
     """a técnica k deixa na trança h alguma coisa que a outra (o) sozinha não daria?"""
-    a, b, g = _pai(k), _pai(o), h['g']; ga, gb = a['g'], b['g']; num = lambda x, c, falta: x.get(c, (falta,) * 6)[3]
+    a, b, g = _pai(k), _pai(o), h['g']; ga, gb = a['g'], b['g']; num = lambda x, c, falta: x.get(c, (falta,) * 6)[3]; leva = [c for c in V.CARREGA if c != 'planta' and any(ga.get(c) or ())]
+    if leva and not any(c in g for c in leva): return False      # tudo o que ela deixa no inimigo se perderia (a brasa num sinal que não fere): a trança teria o nome das duas e faria uma só
     if any(c in ga and c in g and (c not in gb or any(_forte(c, x, y) != y for x, y in zip(ga[c], gb[c]))) for c in V.CARREGA if c != 'planta'): return True
     if 'dado' in ga or _muitos(a): return True              # é dela a forma do golpe
     if h['alvo'] == 'um' and h['alc'] == a['alc'] != b['alc']: return True
@@ -744,9 +789,9 @@ def _concorda(resto, fem):
     return resto[:-1] + ('a' if fem else 'o')
 
 
-def _traco(k):
-    """o que mais se vê nesta técnica (a chave de V.TRACO), para os nomes que o motor oferece"""
-    h = _pai(k); g = h['g']; tem_ = lambda c: any(g.get(c) or ())
+def _traco(k, na=None):
+    """o que mais se vê nesta técnica (a chave de V.TRACO), para os nomes que o motor oferece; `na` é a linha da trança: o que se perdeu no caminho não dá nome"""
+    h = _pai(k); g = h['g']; tem_ = lambda c: any(g.get(c) or ()) and (na is None or any(na.get(c) or ()))
     if tem_('ponta'): return 'ponta'
     if any(x > 1 for x in g.get('golpes') or ()): return 'golpes'
     if h['alvo'] == 'casa': return 'casa'
@@ -760,7 +805,7 @@ def nomes(E, p, k1, k2):
     peso = lambda r: 2 if not r or r in V.NOME_FRACO else 0 if ' ' in r or r.lower() in V.INVARIAVEL[:1] else 1      # "de Brasa" e "Fantasma" dizem mais do que "Fundo"; "de Gancho", de quem não tem resto, é o último
     if c1 == c2 and r1 and r2: seca, longa = (r1, r2) if ' ' not in r1 else (r2, r1); out.append((0, f"{a1} {c1} {seca} {longa}" if ' ' not in seca else f"{a1} {c1} {seca} e {longa}"))      # o Corte Fundo de Brasa
     else: out += [(peso(o_r), f"{a} {c} {_concorda(o_r, a in ('a', 'as')) if o_r else 'de ' + o_c}") for (a, c), (o_c, o_r) in (((a1, c1), (c2, r2)), ((a2, c2), (c1, r1)))]
-    x, y = V.TRACO.get(_traco(b)), V.TRACO.get(_traco(l)); tr = [f'{x[0]} {y[1]}', f'{y[0]} {x[1]}'] if x and y and x != y else []
+    na = _junta(k1, k2)['g']; x, y = V.TRACO.get(_traco(b, na)), V.TRACO.get(_traco(l, na)); tr = [f'{x[0]} {y[1]}', f'{y[0]} {x[1]}'] if x and y and x != y else []
     out = [t for _, t in sorted(((w, t) for w, t in out if w < 2 and t not in V.NOME_FEIO), key=lambda z: z[0])], [t for w, t in out if w == 2 and t not in V.NOME_FEIO]
     todos = out[0][:1] + tr[:1] + out[0][1:] + tr[1:] + out[1] + [f'o Golpe de {c}' for c in (c1, c2)] + [f'a Trança de {c}' for c in (c1, c2)]
     return [n for n in dict.fromkeys(todos) if nome_ruim(E, n) is None]
