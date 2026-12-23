@@ -71,7 +71,7 @@ ARTES = {
 TAMBEM = {'tranco': ('lança', 'alabarda')}      # as armas que a habilidade ganha além das dela (o nó da Haste vendia o Tranco, e ele não valia com a haste: o cabo também bate no queixo)
 CHEGA = {'encomenda_rei': 14}              # a única que chega sozinha na virada, de tantos em tantos dias (unica_gente._v_rei): a mesa conta o dia
 PERTO = ('adaga', 'espada', 'machado', 'montante', 'lança', 'alabarda', 'maça', 'martelo', 'malho', 'cajado', 'punho')
-ROMPER = dict(nome='o Romper a Linha', arvore=None, ramo=None, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, armas=PERTO, cena='o homem da frente e o arqueiro atrás dele', degrau=None,
+ROMPER = dict(nome='o Romper a Linha', arvore=None, ramo=None, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, armas=PERTO, cena='dois contra o homem da frente e o arqueiro atrás dele', degrau=None,
               g=dict(usos=(1, 1, 2, 2, 3, 3), acerto=(1, 1, 2, 2, 3, 4), dano=(.90, .95, .95, 1.0, 1.05, 1.10), passa=(V,) * 6),
               faz='golpeia e PASSA para o outro lado do inimigo: o seu próximo golpe nele entra pelas costas (+3), e quem ele guardava fica ao seu alcance; não passa por quem é maior, nem no corredor de uma casa')
 ROMPER_CUSTO = '1 de fôlego (além do da arma), 1 ação e o golpe livre de quem ele atravessa; os usos por luta'
@@ -254,4 +254,4 @@ def entra(H):
     for k, x in FAZ.items(): hab[k].update(x)
 
 
-MEDIDO_ROMPER = None        # a medida do Romper na cena dele (provas_catalogo.py, `mede=romper`); None até medir
+MEDIDO_ROMPER = (3.7, 3.7, 4.0, 3.9, 4.4, 5.2)      # a medida do Romper na cena dele (1.500 lutas por grau, ±1,6): python3 provas_catalogo.py mede=romper 1500
