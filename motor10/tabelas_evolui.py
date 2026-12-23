@@ -100,6 +100,9 @@ PESA_VEZES = 5              # a pequena que bate mais de uma vez (as Duas Setas)
 PESA_PONTA = 3              # e a guarda em riste, que golpeia cada um que chega, isto a mais (medido, um contra quatro: com a Correia no Pé, 15,6 pontos em 1.600 lutas pela conta de 9,5)
 PESA_TRANCO = (4.5, 1.5, -2)      # e a pequena com o Tranco dentro, isto a mais, e por ponto de carga na cabeça que a outra ponha (medido, 13 pares, 300 a 400 lutas cada um: sem isto a Estocada Longa dava 20 pontos, o Dedo no Nervo
 #                             18 e a Cabeçada 21); com a que empurra, que é do martelo e da maça, 2 a menos: a cabeça que essas armas já enchem tira parte dos mesmos turnos
+PESA_NUA = (3, 2)           # e a de mãos nuas que enche a cabeça (a Cabeçada), isto a mais, e por ponto de acerto: sem elmo a carga vale em dobro, e o outro fica tonto depressa (medido, 7 pares de 300 a 400 lutas: com 4 de acerto, de 17
+#                             a 20 pontos; sem nenhum, 6)
+PESA_JOGA = 3               # e o tiro que joga para trás quem ainda vem (o Virote que Joga), isto por casa: é mais um tiro antes de ele chegar (medido: com a Flecha de Brasa, 19 pontos em 660 lutas pela conta de 12)
 TETO_SO_EM = 5              # a pequena que só pega quem está de um jeito (o Bote de Tocaia) sai menos vezes: cabe isto a mais nela
 TETO_AREA = dict(pequena=9, grande=4)      # a que pega os de volta, ou a casa inteira (o Ciclone, a Chuva de Setas, o Arco de Aço): sozinha já mora perto do teto (12 pontos na pequena, 20 na que paga Mana), e o que a outra
 #                             põe não passa disto na conta (na pequena, que o golpe mais leve em todos já paga, 9 na conta dão de 0 a 2 na luta)
