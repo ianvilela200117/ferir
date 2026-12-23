@@ -40,7 +40,7 @@ Uso de linha de comando (a luta de verdade: dado de verdade, o estado guardado n
        ordem: atacar [alvo] · segurar · avancar · recuar · folego · guardar NOME · atar [ALIADO] · animar, e no fim a postura (firme, agressiva, defensiva)
               · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir, e sai da luta vivo, prisioneiro do outro lado: o resto é do Mestre; ninguém se rende a um bicho;
                 quem jurou o Corpo de Pedra para e pergunta: `Nome: render quebra`)
-              · lancar FEITICO [em ALVO | casa N] [sempre] [osso] · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N]   (a magia: só quem o jogador comanda recebe)
+              · lancar FEITICO [cheio] [em ALVO | casa N] [sempre] [osso] · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N]   (a magia: só quem o jogador comanda recebe; `cheio`: o turno todo e mais Mana)
               · fazer HABILIDADE [em ALVO] [opções] [sempre] [postura] · trunfo=USO [se CONDIÇÃO, senão USO] · sem riposta · a postura bigorna   (as habilidades: habilidade.py)
               (a ordem `folego` acaba quando o fôlego enche: daí a pessoa segura, e a luta para e pergunta)
               (a ordem `recuar` é a retirada: a pessoa anda para trás enquanto houver inimigo de pé a menos de 8 casas; a 8 casas de todos, no fim da rodada, sai da luta.
@@ -2036,7 +2036,7 @@ def _solta_artigo(S, txt, f=None):
 
 
 def ordem(S, txt):
-    """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [em ALVO | casa N] [sempre] [osso]
+    """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [cheio] [em ALVO | casa N] [sempre] [osso] [preco=nucleo|anos|mana, no grau 5]
     · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir; a um bicho, não) · 'grupo: atacar|segurar|recuar'
     (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
     Só o lado A recebe ordem. Nome que não existe é recusado, com a lista de quem está de pé."""

@@ -43,8 +43,8 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 magia_mundo.py compra BEM N de=QUEM [preco=P]     compra de pessoa a pessoa o que alguém leva (o veneno de lâmina, que a loja não negocia: é crime)
   python3 magia_mundo.py santuario NIVEL|nada "como foi"    o Mestre registra o santuário do lugar (0 a 4)
   python3 magia_mundo.py improviso COISA TAMANHO [PARA] "o que ele faz" [em=ID] [contra=ID]     a magia de improviso: mostra a chance, sem dado; `improviso rola` rola; sozinho, diz o que ele mexe (improviso.py)
-FEITICO: de todos: luz acender benzedura conservar remendar aquietar · arcano: seta prender escudo lança-de-fogo bola-de-fogo raio · fé: cura bênção amparo castigo guarda quebrar-maldição
-         · verde: raízes espinho névoa afugentar seiva chamar · pacto: mau-olhado medo sangria ler nó praga
+FEITICO: o nome vale com espaço ou hífen, com ou sem acento. Os de cena (magia_cena.py): destrancar ver-através fogo-manso porta-da-torre casa-benta palavra-verdadeira olho-de-gavião língua-de-bicho
+         fio-de-cabelo sonho-emprestado, e os truques limpar achar vigiar. Quem ensina cada um dos novos neste mundo: `python3 leva_magia.py ver`. O catálogo: tabelas.py (FEITICOS) e tabelas_feiticos.py
 """
 import math, secrets, sys
 import tabelas as T

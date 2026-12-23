@@ -2366,7 +2366,7 @@ def _tropeco(E, pid, k, n, feitico=None, **x):
     """`encanto.py tropeco FEITIÇO`: o feitiço fechado numa pedra, deixada onde ele está: sai no primeiro inimigo da luta que abrir ali"""
     import estado
     f = _sabe_f(E, pid, feitico, n['grau_max']); p = _p(E, pid); lid = _aqui_mesmo(E, pid); L = [y for y in (_u(p, 'tropeco') or {}).get('L', []) if y['ate'] >= _dia(E)]
-    if f.get('alvo') in ('si', 'amigo') or feitico in ('cura', 'bênção', 'escudo', 'luz', 'seiva', 'amparo'): sys.exit('o que se deixa no caminho é feitiço que pega inimigo. Nada mudou.')
+    if f.get('alvo') in ('si', 'amigo') or __import__('tabelas_magia').FEITICOS[feitico]['tipo'] not in __import__('magia').HOSTIS: sys.exit('o que se deixa no caminho é feitiço que pega inimigo. Nada mudou.')
     if len(L) >= n['unidades']: sys.exit(f"já há {len(L)} {_s(len(L), 'pedra armada', 'pedras armadas')}. Nada mudou.")
     if estado.mana(p) < f['mana']: sys.exit(f"{T.nome_feitico(feitico)} pede {f['mana']} de Mana, e {p['nome']} tem {int(estado.mana(p))}. Nada mudou.")
     pq = _blocos(E, pid, n['blocos'], _paga(E, pid, k, n) + [['pessoa', pid, 'mana', 'soma', -f['mana']], _poe(pid, 'tropeco', dict(L=L + [dict(feitico=feitico, grau=max(1, f['grau']), lugar=lid, ate=_dia(E) + n['dias'])]))], f"{p['nome']} fecha {T.nome_feitico(feitico)} numa pedra", 'encantar')

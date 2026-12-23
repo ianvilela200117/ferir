@@ -16,11 +16,11 @@ import bancada as BC
 
 # o que cada feitiço da luta faz, numa frase de leigo (os números vão no `magia_mundo.py ver`)
 FEITICO_FAZ = {
-    'luz': 'tira o escuro da luta', 'seta': 'fere de longe', 'prender': 'prende no lugar', 'escudo': 'mais Defesa por alguns turnos', 'lança-de-fogo': 'fere fundo, e queima', 'bola-de-fogo': 'fere todos em volta de uma casa, seus também',
-    'raio': 'fere, e quem ele fere perde o turno', 'cura': 'devolve vida, colado', 'bênção': 'os seus por perto acertam mais', 'amparo': 'estanca o sangue, tira veneno e firma quem caiu', 'castigo': 'fere fundo quem é maldito; os outros, pouco',
+    'luz': 'tira o escuro da luta', 'seta': 'fere de longe', 'prender': 'prende no lugar', 'escudo': 'mais Defesa por alguns turnos', 'lança-de-fogo': 'fere fundo, e queima', 'bola-de-fogo': 'fere todos numa casa, seus também',
+    'raio': 'no turno seguinte, fere, e quem ele fere perde o turno', 'cura': 'devolve vida, colado', 'bênção': 'os seus por perto acertam mais', 'amparo': 'estanca o sangue, tira veneno e firma quem caiu', 'castigo': 'fere fundo quem é maldito; os outros, pouco',
     'guarda': 'os seus na sua casa ficam guardados contra feitiço', 'raízes': 'prende no lugar', 'espinho': 'fere de longe e envenena', 'névoa': 'põe neblina (ou lama) na luta', 'afugentar': 'o bicho foge, se a coragem falhar',
-    'seiva': 'cura aos poucos, a cada rodada, os seus por perto', 'chamar': 'um bicho do ermo vem lutar ao seu lado', 'mau-olhado': 'o alvo erra mais e se defende pior', 'medo': 'o alvo fraqueja ou foge, se a coragem falhar', 'sangria': 'fere e devolve a você metade',
-    'nó': 'ata a Mana do outro', 'hora-parada': 'para o tempo do alvo', 'chuva-de-brasa': 'fogo em volta de uma casa', 'chamado-de-volta': 'levanta quem caiu', 'ermo-em-armas': 'os bichos do ermo vêm lutar', 'dívida-passada': 'passa ao outro o que o pacto cobra de você',
+    'seiva': 'cura aos poucos, a cada rodada, os seus por perto', 'chamar': 'no turno seguinte, um bicho do ermo, já ferido, vem lutar ao seu lado', 'mau-olhado': 'o alvo erra mais e se defende pior', 'medo': 'o alvo fraqueja ou foge, se a coragem falhar', 'sangria': 'fere e devolve a você metade',
+    'nó': 'ata a Mana do outro', 'hora-parada': 'todos os outros perdem o próximo turno, seus também, e você age de novo', 'chuva-de-brasa': 'fogo em três casas seguidas: fere fundo todo inimigo nelas, e queima', 'chamado-de-volta': 'quem caiu dos seus nesta luta, até o morto, volta de pé, inteiro', 'ermo-em-armas': 'os bichos do ermo vêm lutar', 'dívida-passada': 'passa ao outro o que o pacto cobra de você',
 }
 FEITICO_FAZ.update(TM.TF.FAZ)      # (a segunda leva)
 POCAO_FAZ = {'fôlego': 'devolve fôlego na hora', 'cinza': 'o fogo fere menos até o fim da luta', 'sapo': 'o veneno pesa menos até o fim da luta', 'coruja': 'o escuro não pesa mais, até o fim da luta', 'cura': 'devolve vida', 'antídoto': 'tira o veneno', 'mana': 'devolve Mana', 'guarda': 'guarda contra feitiço até o fim da luta', 'fúria': 'acerta mais e se defende menos, por algumas rodadas'}
@@ -144,7 +144,7 @@ def _magia(S, f, al):
     MG = _mg(); L = _lt(); out = []; mn = f.get('mana') or 0
     for k in f.get('feiticos') or []:
         t = TM.FEITICOS[k]['tipo']; c = MG.custo(f, k); alc = TM.FEITICOS[k].get('alc', 0)
-        if t == 'rito' or k in T.TRUQUES or t in ('chamar', 'ermo') and not S.get('ermo') and not TM.FEITICOS[k].get('especie') or TM.FEITICOS[k].get('so_maldito') and not (al and (MG.maldito(S, al) or MG.sem_vida(al))) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
+        if t == 'rito' or k in T.TRUQUES or MG.so_no_ermo(k) and not S.get('ermo') or TM.FEITICOS[k].get('velho') and MG.velho_veio(S) or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
         if t in ('cura', 'amparo', 'seiva', 'volta'):
             x = _ferido(S, f, max(1, alc), caido=t in ('cura', 'amparo', 'volta'))
             if x is None: continue
@@ -160,6 +160,7 @@ def _magia(S, f, al):
         else: em = ''
         longe = t in MG.HOSTIS and al and L.dist(f, al) > alc; segue = t == 'dano'      # o feitiço de ataque sai escrito com `sempre`: sem ele vale UM, e a ordem de antes (o cajado, o avanço) volta no mesmo turno
         out.append(dict(k=k, nome=_nm(T.nome_feitico(k)), ordem=f'lancar {k}{em}' + (' sempre' if segue else ''), faz=FEITICO_FAZ.get(k, '') + (f' ({cb})' if (cb := MG.combina_diz(S, al, k)) else '') + (' (segue lançando; sem o `sempre`, um só)' if segue else '') + (f' (longe: anda até {alc} casas)' if longe else ''), preco=f'{c} de Mana, dá para {mn // c}' if c else 'sem Mana', pode=mn >= c, porque=f'pede {c} de Mana, e há {mn}', magia=True))
+        if T.FEITICOS[k]['grau'] >= MG.GRAU5 and MG.moedas5(f): m5 = MG.moedas5(f); out[-1].update(ordem=out[-1]['ordem'] + f" preco={m5[0]['m']}", preco=f'{c} de Mana, um por luta, e o preço: ' + MG.moedas_diz(m5))      # (a equipe, MAGIA) a ordem do grau 5 sai com o preço dito: sem ele a luta a recusava, e a mesa a dava por "não agora"
     for k in f.get('feiticos') or []:                       # (a equipe, MAGIA) CURTO OU CHEIO: a segunda linha do mesmo feitiço, logo abaixo dele, só quando serve à cena
         em = _cheio(S, f, k, al)
         if em is None: continue
