@@ -368,6 +368,8 @@ def _caixa_pedido(E, pid, xid, o_que, degrau):
     if x.get('fim') is not None: sys.exit(f'o pedido {xid} já se resolveu')
     de = x.get('de')
     if de not in E['gente']: sys.exit(f'o pedido {xid} é de {CX._de_quem(E, de)}: não há com quem falar cara a cara')
+    import porta; da_porta = porta.negocia(E, xid, o_que, degrau)      # (a equipe, porta) o pedido de quem bateu: o prazo e a paga dele moram na marca do personagem
+    if da_porta: return (de,) + da_porta
     if o_que == 'prazo':
         degrau = 'pequeno'; diz = f"o prazo vai ao Dia {x['prazo'] + H.CAIXA_PRAZO}"; efb = [['mundo', 'caixa', xid, 'prazo', 'poe', x['prazo'] + H.CAIXA_PRAZO]]
     elif o_que == 'paga':

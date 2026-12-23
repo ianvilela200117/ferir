@@ -296,9 +296,9 @@ def investigar(E, pid):
         if g.get('estado') == 'vivo':
             if estado.onde(E, pid) != g['lugar']: sys.exit(f"{g['nome']} está {estado.em(E, g['lugar'])}")
             if gente.opiniao(E, q, pid)[0] < TF.LEMBRA_OPINIAO: sys.exit(f"{g['nome']} não quer falar com você (a opinião dele não deixa)")
-            ef, L = abre_ef(E, F)
+            ef, L = abre_ef(E, F); ef += __import__('porta').ouviu(E, pid)      # (a equipe, porta) o pedido do fio na caixa se fecha com a conversa
             ato.passa(E, pid, 1, 'investigar', esforco='leve', texto=f"{p['nome']} ouve {g['nome']} contar do passado", mais=lambda i: ef if i == 0 else [])
-            return [f"{g['nome']} conta o que lembra."] + L
+            return [f"{g['nome']} conta o que lembra{__import__('porta').de_quem(E, c)}."] + L      # (a equipe, porta) quem ouviu de outro diz de quem
         lid = c.get('onde')                                 # quem lembrava morreu: o que ele deixou (a investigação no lugar dele)
         if not _no_lugar(E, pid, lid): sys.exit(pista(E, F))
         contra = T.cd(TF.INVESTIGA_CONTRA)

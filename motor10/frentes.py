@@ -149,6 +149,7 @@ def passo(E, fid, porque='a semana'):
     lw = f['onde'] if f.get('tipo') != 'fio' else ((E['gente'].get(f.get('fio')) or {}).get('lugar') if (E['gente'].get(f.get('fio')) or {}).get('lugar') in E['lugares'] else f['onde'])     # (a etapa do peso) o sinal do fio aparece onde o personagem mora (é lá que o passo mexe), não onde o inimigo está
     sinal = f['passos'][k - 1]; sinal_txt = f"{sinal[0].upper() + sinal[1:]} {estado.em(E, lw)}" + (f" ({'; '.join(txt)})" if txt else '')
     ef += [['mundo', 'frentes', fid, 'passo', 'poe', k], ['mundo', 'frentes', fid, 'ult', 'poe', E['relogio']['dia']]] + noticias.nova(E, lw, sinal_txt, 2, ('frente', fid), ja=ef)
+    if f.get('tipo') == 'fio': ef += __import__('porta').sinal(E, f, k, ja=ef)      # (a equipe, porta) o que a rua conta de quem anda atrás do personagem
     if k >= M.FRENTE_PASSOS: ef += [['mundo', 'frentes', fid, 'fim', 'poe', 'desfecho']] + (_janela(E, lw, f"{f['nome'][0].upper() + f['nome'][1:]}: {sinal}. Não tem volta.") if f.get('tipo') != 'fio' else [])
     estado.aplica(E, 'frente', ef, onde=f['onde'], texto=f"a frente {fid} ({f['nome']}) anda ao passo {k}: {sinal}")
     if k >= M.FRENTE_PASSOS and f['molde'] == 'guilda':
