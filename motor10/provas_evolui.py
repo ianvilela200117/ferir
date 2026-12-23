@@ -332,10 +332,10 @@ def ev8():
             R[f'{a}+{b}: o acerto e o dano não caem quando o grau sobe'] = all(v[n] >= v[n - 1] or (c == 'acerto' and v[n] in (piso[n], bom[n])) for c, v in g.items() if c in ('acerto', 'dano') for n in range(1, 6))
             if h['alvo'] == 'linha': continue
             teto = [EV._forca({c: v[n] for c, v in gf.items()}, h['porte']) + V.TETO_AREA[h['porte']] for n in range(6)] if h['alvo'] in V.AREA else V.TETO['miuda' if 0 < h.get('mana', 0) <= V.MIUDA else h['porte']]
-            teto = [t + V.TETO_SO_EM * bool(h.get('so_em') and h['porte'] == 'pequena') for t in teto]; nua = EV._nua(h, H.HABILIDADES[k]['armas'])
+            teto = [t + V.TETO_SO_EM * bool(h.get('so_em') and h['porte'] == 'pequena') for t in teto]; mao = EV._mao(h['porte'], g, H.HABILIDADES[k]['armas'])
             dela = [c for c in V.CARREGA if c in g and c not in gf]; meia = .5 * (V.AREA_FOGO if EV._reparte(forma) else 1)
             R[f'{a}+{b}: o que a outra põe fica ao menos pela metade'] = all(vale(g[c][n]) >= meia * vale(gp[c][n]) - .11 for c in dela for n in range(6))
-            R[f'{a}+{b}: as duas somadas cabem na faixa do porte'] = all(EV._forca({c: v[n] for c, v in g.items()}, h['porte'], nua) <= teto[n] + 1e-9 or (g['acerto'][n] == piso[n] and g.get('dano', z)[n] <= .82) for n in range(6))      # (ou já encolheu tudo o que podia: a EV15 mede)
+            R[f'{a}+{b}: as duas somadas cabem na faixa do porte'] = all(EV._forca({c: v[n] for c, v in g.items()}, h['porte'], mao) <= teto[n] + 1e-9 or (g['acerto'][n] == piso[n] and g.get('dano', z)[n] <= .82) for n in range(6))      # (ou já encolheu tudo o que podia: a EV15 mede)
     R[f'são {len(ps)} pares'] = len(ps) >= 30; return _fim('EV8 A TRANÇA FAZ O QUE DIZ', R)
 
 
