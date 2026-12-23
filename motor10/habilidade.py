@@ -1955,6 +1955,7 @@ def ver(k=None):
 # ---------- OS GANCHOS DO EVOLUI (a equipe, evolui): a técnica que é só dele (evolui.py). Quem não tem jeito passa direto pela função de sempre: nem dado, nem conta a mais ----------
 for _q, _fs in ((0, ('n',)), (1, ('comeco', 'golpe_antes', 'defesa_mais', 'acertou', 'faz', 'ata', 'ordem', '_arte_custo', 'arte_faz', '_arte_lance', '_arte_efeitos', 'linha', 'arte_pode')), (None, ('_linha_hab', 'sobe', 'ver', '_ver_arte', 'volta'))):
     for _f in _fs: globals()[_f] = __import__('evolui').gancho(_f, globals()[_f], _q)      # (a equipe, evolui)
+grau_de = __import__('evolui').com_jeito(grau_de, lambda reg: reg)      # (a equipe, evolui) o grau da técnica de casa ou de oficina que tem jeito leva o jeito dentro (o H.num o lê)
 
 
 if __name__ == '__main__':

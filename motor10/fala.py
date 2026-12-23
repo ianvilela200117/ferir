@@ -47,6 +47,8 @@ def _jeito(j):
 def _hab(p, k):
     r = (p.get('habilidades') or {}).get(k); return r.get('grau', 0) if isinstance(r, dict) else (r if isinstance(r, int) else None)
 
+_hab = __import__('evolui').com_jeito(_hab, lambda p, k: (p.get('habilidades') or {}).get(k))      # (a equipe, evolui) o grau da técnica de fala que tem jeito leva o jeito dentro
+
 
 def _mao(p, caminho):
     """a mão do caminho da conversa: comércio no negócio; a do ofício quando se fala dele; fé no sermão; manha na mentira (sem caminho, nenhuma)"""

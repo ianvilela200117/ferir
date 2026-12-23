@@ -4,7 +4,7 @@
   O PENDOR   A técnica que se manda fazer chega ao Adepto e pergunta que jeito ela ganha, a ou b, para a vida toda: o Corte de Brasa FUNDO (o fogo vale metade a mais) ou SEGUIDO (se fere, devolve 1 de fôlego). O
              par sai da LINHA da técnica (`par`), nunca de uma lista de nomes. A pergunta abre sozinha no caderno do turno (`no_caderno`), o jogador responde pela letra, e o `cumpre` a aplica. O jeito mora
              em habilidades[CHAVE]['pendor']. Volta atrás: uma na vida, com um mestre que tenha a técnica no Mestre (`volta`). A gente do mundo com nome tem o dela pela semente (`da_gente`), sem pergunta e
-             sem gravar nada.
+             sem gravar nada. As que não são de luta e têm dois números a crescer (V.VIDA: a Paciência, a Ameaça Surda...) perguntam também: ali o jeito viaja dentro do grau da pessoa (`Grau`).
 
   A TRANÇA   Duas técnicas do Adepto, usadas as duas em três lutas ganhas e duras, viram uma, com o nome que o jogador puser: a linha dela nasce das linhas das duas (`_junta`), e ela entra no catálogo como a Arte que
              é (`poe`, `registra`). As duas somem para sempre; sobra uma vaga. Quem a leva três vezes numa luta e sai vivo pega o jeito dela: o segredo tem de ser guardado.
@@ -38,6 +38,7 @@ def _L(): import luta; return luta
 def par(k):
     """os dois jeitos (a, b) que a técnica k pode ganhar, lidos da linha dela; () para a que não ganha nenhum: a passiva, a reação, a postura, a acesa, o gesto, e a que ninguém faz ainda"""
     h = H.ARTES.get(k)
+    if k in V.VIDA: return tuple(V.VIDA[k]) if hasattr(H, 'TC') and all(c in H.HABILIDADES[k]['g'] for x in V.VIDA[k].values() for c in x) else ()      # (a de fala, de casa, de oficina: o número que o jeito muda é do catálogo novo)
     if not h: return V.PAR.get(k, ()) if k in H.HABILIDADES else ()
     gd = h['g']
     if h.get('gesto') or h.get('tranca'): return ()
@@ -77,6 +78,36 @@ def frase(k, j):
 
 
 def jeito(f, k): return (f.get('pendor') or {}).get(k)          # o jeito desta técnica neste lutador (a ficha da luta), ou None
+
+
+# ---------- AS QUE NÃO SÃO DE LUTA (a de fala, a de casa, a de oficina): o jeito viaja dentro do grau ----------
+class Grau(int):
+    """o grau de quem deu jeito a uma destas: o número de sempre em toda conta, e o H.num (que não conhece a pessoa) lê nele qual número o jeito muda. Assim, quem lê o número da técnica, onde quer que o leia, já lê o dele"""
+    jeito = None
+
+
+def com_jeito(f0, qual):
+    """embrulha a função que lê o grau de uma pessoa (habilidade.grau_de, fala._hab; qual(*args): o registro da técnica): o grau de quem deu jeito a uma técnica de V.VIDA sai com o jeito dentro; o dos outros é o de sempre"""
+    dela = {j for x in V.VIDA.values() for j in x}
+    @functools.wraps(f0)
+    def lido(*a, **k):
+        g = f0(*a, **k); r = qual(*a, **k); j = r.get('pendor') if isinstance(r, dict) else None
+        if j in dela and g is not None: g = Grau(g); g.jeito = j
+        return g
+    return lido
+
+
+def _num(f0):
+    """embrulha o H.num: o número do grau, com o que o jeito que vem nele muda"""
+    @functools.wraps(f0)
+    def num(k, campo, g):
+        v = f0(k, campo, g)
+        if type(g) is not Grau: return v
+        x = V.VIDA.get(k, {}).get(g.jeito, {}).get(campo); return v if not x else v + x[1] if x[0] == '+' else math.ceil(v * x[1])
+    return num
+
+
+H.num = _num(H.num)
 
 
 # ---------- OS GANCHOS (habilidade.py, o bloco do fim) ----------
@@ -299,7 +330,7 @@ def leva(E, pid, p, d, visivel=False):
     if not vale(E): return
     pd = {}
     for k, r in (p.get('habilidades') or {}).items():
-        if not isinstance(r, dict) or _HB().grau_de(r) < V.GRAU: continue
+        if not isinstance(r, dict) or k in V.VIDA or _HB().grau_de(r) < V.GRAU: continue
         j = r.get('pendor') or (da_gente(E, pid, k) if not p.get('jogador') and not visivel else None)
         if j: pd[k] = j
     if pd: d['pendor'] = pd
@@ -431,7 +462,7 @@ def escolhe(E, pid, k, x):
     estado.aplica(E, 'habilidade', [['pessoa', pid, f'hab.{k}', 'pendor', j]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']}: {inteiro(k, j)}, para a vida toda")
     E['turno']['perguntas'] = [q for q in E['turno']['perguntas'] if not (isinstance(q.get('evolui'), dict) and q['evolui'].get('tipo') == 'pendor' and q['evolui'].get('k') == k)]
     nm = HB.nome(k).split(' ', 1)[-1].lower()
-    return f"★ {(HB.Nome(k) + ', ' + flex(k, j)).upper()}: {frase(k, j)}. É para a vida toda. Na luta: `fazer {H.HABILIDADES[k].get('ordem') or nm}`." if k not in ('estanca',) else f"★ {(HB.Nome(k) + ', ' + flex(k, j)).upper()}: {frase(k, j)}. É para a vida toda."
+    return f"★ {(HB.Nome(k) + ', ' + flex(k, j)).upper()}: {frase(k, j)}. É para a vida toda." + ('' if k == 'estanca' or k in V.VIDA else f" Na luta: `fazer {H.HABILIDADES[k].get('ordem') or nm}`.")
 
 
 def _some(ks, p):
