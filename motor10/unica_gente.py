@@ -3526,6 +3526,7 @@ def comando(script, a=None):
     k, nomes = c; E = estado.carrega(); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)
+    if 'feitico' in nomes: pos = T.feitico_dito(pos, 1 + nomes.index('feitico'), E['gente'][pid].get('feiticos') or ())      # (a equipe, feitiços) "guarda faca de gelo", em três palavras, como no lancar
     for nome, v in zip(nomes, pos[1:]): x.setdefault(nome, v)
     x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
     if 'ids2' in x: x['ids'] = ','.join(filter(None, (x['ids'], x.pop('ids2'), x.pop('ids3', None))))

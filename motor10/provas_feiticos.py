@@ -1232,7 +1232,13 @@ def fe17(n):
     # o pedido de lição sem a conta mostrada: a recusa manda mostrar a conta DESSE pedido
     E, pid, m, o, f_ = _aluno()
     with pasta(E): r, t, D = comando('fala', 'pede', o, f'ensina={f_}'); Q['o `pede` de lição sem a conta à vista manda o `conta` com o feitiço'] = f'conta {o} ensina={f_}' in (r or '')
-    return _fim('FE17 O QUE O JOGADOR DE MAGIA ACHOU', Q)
+    # o feitiço de nome comprido (o próprio, com nome) nas ordens da habilidade única; a recusa dela; e a linha dele na mesa da luta
+    E, pid = nascido('torre', 'a'); p = E['gente'][pid]; ch = 'faca-de-gelo'; E['mundo'].setdefault('oculto', {})['feitiço/' + ch] = dict(base='seta', ganho='gelo', perda='curto', nome='faca de gelo', autor=pid)
+    __import__('tempero').registra(E); p['feiticos'].append(ch); p['mana'] = estado.mana_max(p)
+    with pasta(E): Q['`guarda faca de gelo`, em três palavras, vale'] = recusa(__import__('unica_gente').comando, 'magia_mundo', ['guarda', 'faca', 'de', 'gelo']) is None
+    S, f = cena([ch], trad='arcano'); l = (_linha(S, f, ch) or {}).get('faz', ''); Q['a linha do feitiço próprio não abre parêntese que o corte deixa aberto'] = 'fere de longe; é de gelo: prende quem está molhado; ' in l
+    S, f = PVe._com_ela('palavra_na_boca', 0, 'fundo'); f.update(controla=True, uni_guardada=None); r = recusa(luta.ordem, S, f"{f['nome']}: fazer solta em {next(x['nome'] for x in S['L'] if x['lado'] != f['lado'])}") or ''; Q['a única que não pode diz o porquê depois de dois pontos'] = 'na Boca: não há palavra guardada' in r
+    __import__('tempero').registra(dict(mundo=dict(oculto={}))); return _fim('FE17 O QUE O JOGADOR DE MAGIA ACHOU', Q)
 
 
 BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16, 'fe17': fe17}

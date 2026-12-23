@@ -1436,7 +1436,7 @@ def _nao(S, f, k, n, als, casa, como=None):
     m = _pode(S, f, k, n, als[0] if als else None) or _falta(S, f, n); mae = U.hab(k)['nome']
     if m: m = nm + m[len(mae):] if m.startswith(mae) else m; return m if m.startswith((nm, f['nome'])) else f'{nm}: {m}'      # (o motivo do núcleo vem com o nome da única; a linha fala do uso que ela tem na luta)
     m = _mao_nao(S, f, pede, w)
-    if m: return f'{nm} {m}'
+    if m: return f"{nm}{'' if m.startswith(('pede', 'só vale')) else ':'} {m}"
     if f['chao'] and (jeito in ('golpe', 'junto', 'junto_se') or n.get('acao')) and k not in ('de_pe',): return f"{nm}: {f['nome']} está no chão (levante antes)"
     if jeito == 'golpe' or k in ('troco', 'eco', 'escama_solta', 'corta_corda', 'seta_de_arreio'):
         if w['distancia'] and f['recarga'] > 0: return f'{nm}: a besta está descarregada'
