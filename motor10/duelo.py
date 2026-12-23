@@ -474,7 +474,7 @@ def lista(E, pid):
         estado.em_cena(E, k); q = E['gente'][k]; c = chance(E, pid, k); w = _arma_na_mao(E, k); t = f"{q['nome']}, nível {q['nivel']}, {w['nome'] if w else 'feitiço'}: a sua chance é {diz_chance(c)}"
         if X.ACEITA[0] <= c <= X.ACEITA[1]:
             h = tecnica_de(E, pid, k); import habilidade as HB
-            sim.append(f"  {t}; {diz_mao(E, k)}; põe até {int((q.get('moedas') or 0) * _teto(c))} de prata" + (f"; tem {HB.nome(h)}, que você pode colher" if h else '') + (f"; {por}" if (por := _pronto(E, k, q['nome'])) else ''))
+            sim.append(f"  {t}; {diz_mao(E, k)}; {f'põe até {v} de prata' if (v := int((q.get('moedas') or 0) * _teto(c))) > 0 else 'não tem prata para apostar'}" + (f"; tem {HB.nome(h)}, que você pode colher" if h else '') + (f"; {por}" if (por := _pronto(E, k, q['nome'])) else ''))
         else: nao.append((max(X.ACEITA[0] - c, c - X.ACEITA[1]), f"{q['nome']} ({diz_chance(c)})"))
     L.append(f"QUEM ACEITA UM DUELO {estado.em(E, lid).upper()}:" if sim else f"Ninguém aceita um duelo seu {estado.em(E, lid)} hoje.") ; L += sim
     if nao: L.append('  Não aceitam (longe demais da sua força, para cima ou para baixo): ' + ', '.join(t for _, t in sorted(nao)[:X.LISTA_NAO]) + (f' e mais {len(nao) - X.LISTA_NAO}' if len(nao) > X.LISTA_NAO else ''))

@@ -7,8 +7,8 @@
   python3 arvore.py poe CHAVE mesmo             o nó que não serve com a arma de hoje pede esta confirmação (a árvore diz, antes, por que não serve)
   python3 arvore.py cruzamentos [quem=ID]       os cruzamentos e o que cada um pede
 
-Os PONTOS (1c): o nível dá 1 ponto livre por nível; cada ponto de maestria num caminho dá 1 ponto só para a árvore dele. O nó gasta primeiro os da árvore, depois os livres;
-o cruzamento gasta os livres. As VAGAS (3b): 4 + 1 a cada 10 níveis; a habilidade que o nó dá ocupa vaga, o nó de número (o 'mod') não. REFAZER (4a): nunca."""
+Os PONTOS (1c): até o nível 150, 1 ponto livre a cada 2 níveis; até o 300, 1 por nível; daí em diante, 2 (tabelas_arvore.FAIXAS); cada ponto de maestria num caminho dá 1 ponto só para a árvore dele. O nó gasta primeiro os da árvore, depois os livres;
+o cruzamento gasta os livres. As VAGAS (3b): 4, e mais 1 a cada 25 níveis (15 do 150 ao 300, 10 depois); a habilidade que o nó dá ocupa vaga, o nó de número (o 'mod') não. REFAZER (4a): nunca."""
 import sys
 import tabelas as T
 import tabelas_arvore as A
@@ -318,7 +318,7 @@ def linha(p):
     por = [f"{A.ARVORES[a]['nome']} {m - g}" for a, (m, g) in P['arvores'].items() if m - g > 0]
     t = tem(p); nm = [NOS[k]['nome'] for k in t]
     nm = [f"{x} (d{A.ARVORES[NOS[k]['arvore']]['nome']})" if nm.count(x) > 1 and NOS[k]['arvore'] else x for k, x in zip(t, nm)]      # (a equipe, acertos) dois nós do mesmo nome, em duas árvores, se distinguem
-    return (f"BUILD: {lv} {'ponto livre' if lv == 1 else 'pontos livres'}" + (f"; da mão: {', '.join(por)}" if por else '') + f"; vagas {habs_ocupam(p)} de {vagas(p)}"      # (a revisão da etapa do Dia 310) saía "2 ponto(s) livre(s)" na MESA
+    return (f"BUILD: {lv} {'ponto livre' if lv == 1 else 'pontos livres'}" + (f"; da mão: {', '.join(por)}" if por else '') + (' (`arvore.py ver CAMINHO` mostra, `arvore.py poe CHAVE` compra)' if lv > 0 or por else '') + f"; vagas {habs_ocupam(p)} de {vagas(p)}"      # (a revisão da etapa do Dia 310) saía "2 ponto(s) livre(s)" na MESA
             + (f"; nós: {', '.join(nm)}" if t else '; nenhum nó'))
 
 
