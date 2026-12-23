@@ -69,6 +69,9 @@ def diz_boca(S):
     outros = _seguram(S); minha = bool(eu) and (S['ordens'].get(eu['nome']) or {}).get('acao') == 'segurar'; x = []
     if outros: x.append(f"{', '.join(outros)} segura{'m' if len(outros) > 1 else ''} o lugar até a sua ordem (`grupo: atacar` solta; `grupo: segurar` prende de novo{', e não mexe em você' if eu else ''})")
     if minha: x.append(f"{eu['nome']} segura e bate em quem chega (`{eu['nome']}: atacar` sai da boca)")
+    if eu and luta._ordem_de(S, eu) == 'recuar':            # a ordem de recuar que não sai do lugar diz por quê (calada, ela virava só apanhar)
+        a = next((a for a in luta.de_pe(S, 'A') if a is not eu and a['x'] == eu['x'] - luta.frente(eu)), None); q = a and _tapa(S, eu, a)
+        if q: x.append(f"{eu['nome']} não consegue recuar: {a['nome']}, atrás, {q} e tapa a escada")
     return ['NA BOCA: ' + '; '.join(x) + '.'] if x else []
 
 
@@ -81,10 +84,18 @@ def apanha_na_boca(S, f):
 
 
 def toma_o_lugar(S, f, a):
-    """(o gancho do luta._troca) na boca, quem segura atrás deixa passar quem recua e toma o lugar dele, se tem com que segurar: sem isto o ferido ficava preso na frente"""
+    """(o gancho do luta._troca) na boca, quem segura atrás deixa passar quem recua e toma o lugar dele: sem isto o ferido ficava preso na frente. Quem atira também abre passagem, mas só a
+    quem recebeu a ordem de recuar (e não a outro atirador que dá o passo atrás dele: os dois ficariam a trocar de lugar)"""
     import luta
-    return not a['chao'] and not luta._nao_anda(S, a) and a['fol'] > 0 and not luta.arma_de(S, a)['distancia'] and a.get('ocupa', 1) == f.get('ocupa', 1) \
-        and not luta._agarrado(S, a) and not (a.get('est') or {}).get('preso')
+    if a['lado'] != 'A' or f['lado'] != 'A' or _tapa(S, f, a): return False
+    return luta._ordem_de(S, f) == 'recuar' if luta.arma_de(S, a)['distancia'] else luta._ordem_de(S, a) == 'segurar'
+
+
+def _tapa(S, f, a):
+    """por que quem está atrás não consegue abrir passagem na escada ('' se consegue)"""
+    import luta
+    return 'está no chão' if a['chao'] else 'não sai do lugar' if luta._nao_anda(S, a) or luta._agarrado(S, a) or (a.get('est') or {}).get('preso') else 'está sem fôlego' if a['fol'] <= 0 else \
+        'toma outro tanto da escada' if a.get('ocupa', 1) != f.get('ocupa', 1) else ''
 
 
 # ==================== 2. O QUE O GRUPO SABE ====================

@@ -1179,7 +1179,7 @@ def _livre(S, f, nx, avanca):
 
 
 def _troca(S, f, a, avanca):      # (a equipe, sombra) na boca da escada, quem segura toma o lugar de quem recua; em toda outra luta, a regra de baixo
-    return __import__('sombra').toma_o_lugar(S, f, a) if S.get('boca') and not avanca and a['lado'] == 'A' and _ordem_de(S, a) == 'segurar' else _troca_sempre(S, f, a, avanca)
+    return bool(S.get('boca') and not avanca and __import__('sombra').toma_o_lugar(S, f, a)) or _troca_sempre(S, f, a, avanca)
 
 
 def _troca_sempre(S, f, a, avanca):
