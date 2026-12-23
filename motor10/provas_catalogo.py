@@ -751,7 +751,8 @@ def hb18(n):
             tot += 1
             if C.mudo(h['g'], g): mudos.append(f'{k} {H.CURTO[g]}')
             elif not HB._abre(k, g): calados.append(f'{k} {H.CURTO[g]}')
-    return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'}", not mudos and not calados)
+    import tabelas_build as TB; vazias = [k for k, (c, _) in TB.FAZ_NUM.items() if c not in H.HABILIDADES[k]['g']]      # a frase da oferta que lê um número que o catálogo já não tem
+    return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'} · frases da oferta sem o número que prometem: {vazias or 'nenhuma'}", not mudos and not calados and not vazias)
 
 
 PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, CT16=ct16, CT17=ct17, CT18=ct18, HB17=hb17, HB18=hb18)
