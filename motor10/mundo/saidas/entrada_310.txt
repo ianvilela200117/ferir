@@ -1,0 +1,170 @@
+A ENTRADA DA ETAPA DO DIA 310 (SÓ O MESTRE: o jogador sabe o que pediu; quem acordou com o quê, e quem desceu à estrada, ele descobre na cena)
+Dia 310. Os marcos: mundo.oculto['entrada/310'] e mundo.oculto['entrada/mare']. 100 eventos, do 24474 ao 24573. A prata do mundo: a mesma. O estado: inteiro.
+
+A MATÉRIA (7 eventos):
+  Vale do Corvo abre a feira rara: 10 de metal Raro, 10 de couro Raro, 5 de osso Raro, 20 de madeira Rara, 10 de erva Rara
+  Várzea da Névoa abre a feira rara: 4 de metal Raro, 4 de couro Raro, 2 de osso Raro, 7 de madeira Rara, 4 de erva Rara
+  Ribeira da Névoa abre a feira rara: 4 de metal Raro, 4 de couro Raro, 2 de osso Raro, 8 de madeira Rara, 4 de erva Rara
+  Inês, mineira de Castro Branco, tem mão de Treinado em coleta: tira a matéria Rara
+  Olímpia, mineira de Ribeira do Lobo, tem mão de Treinado em coleta: tira a matéria Rara
+  Ferorada, lenhadora de Coval do Vento, tem mão de Treinado em coleta: tira a matéria Rara
+  Baltasar, curandeiro de Ribeira da Névoa, tem mão de Treinado em coleta: tira a matéria Rara
+
+A MARÉ:
+  [entrada] a Noite da Maré: a Mana subiu nas pedras (o mundo mágico entra neste save)
+  [gera] a Noite da Maré: Urraca, do santuário; cura e benze
+  [gera] a Noite da Maré: Grurkok, do santuário; cura e benze
+  [gera] a Noite da Maré: Herinada, a alquimista da botica; faz poção e compra erva
+  [gera] a Noite da Maré: Feroria, a encantadora das runas; grava feitiço em peça
+  [gera] a Noite da Maré: Violeta, aprendiz de Nara; estuda o arcano
+  [gera] a Noite da Maré: Daninina, aprendiz de Nara; estuda o arcano
+  [gera] a Noite da Maré: Iraria, do santuário; cura e benze
+  [gera] a Noite da Maré: Lucinda, a alquimista da botica; faz poção e compra erva
+  [gera] a Noite da Maré: Joranina, a encantadora das runas; grava feitiço em peça
+  [gera] a Noite da Maré: Danada, aprendiz de Tomásia; estuda o arcano
+  [gera] a Noite da Maré: Catarina, aprendiz de Tomásia; estuda o arcano
+  [gera] a Noite da Maré: Henrique, do santuário; cura e benze
+  [gera] a Noite da Maré: Erorino, o alquimista da botica; faz poção e compra erva
+  [gera] a Noite da Maré: Droggash, o encantador das runas; grava feitiço em peça
+  [gera] a Noite da Maré: Zoddolo, aprendiz de Roma; estuda o arcano
+  [gera] a Noite da Maré: Urias, aprendiz de Roma; estuda o arcano
+  [gera] a Noite da Maré: Marta, benze gente, casa e bicho, e trata ferida
+  [gera] a Noite da Maré: Monda, benze gente, casa e bicho, e trata ferida
+  [gera] a Noite da Maré: Fernanda, benze gente, casa e bicho, e trata ferida
+  [gera] a Noite da Maré: Odete, benze gente, casa e bicho, e trata ferida
+  [gera] a Noite da Maré: Constança, benze gente, casa e bicho, e trata ferida
+  [gera] a Noite da Maré: Terina, cura ferida e colhe erva
+  [gera] a Noite da Maré: Bilita, cura ferida e colhe erva
+  [gera] a Noite da Maré: Celso, cura ferida e colhe erva
+  [gera] a Noite da Maré: Heria, cura ferida e colhe erva
+  [gera] a Noite da Maré: Eria, cura ferida e colhe erva
+  [gera] a Noite da Maré: Noreu, cura ferida e colhe erva
+  [gera] a Noite da Maré: Aldo, druida do Bosque do Urso; conhece cada bicho e cada erva de lá
+  [gera] a Noite da Maré: Marado, aprendiz de Aldo; estuda o verde
+  [gera] a Noite da Maré: Lauro, druida do Souto das Águas; conhece cada bicho e cada erva de lá
+  [gera] a Noite da Maré: Irarado, aprendiz de Lauro; estuda o verde
+  [gera] a Noite da Maré: Olga, a bruxa do Brejo do Ferro; mora na última casa, a mais perto do ermo
+  [gera] a Noite da Maré: Urbano, aprendiz de Olga; estuda o pacto
+  [gera] a Noite da Maré: Mécia, a bruxa das Grutas do Vento; mora na última casa, a mais perto do ermo
+  [gera] a Noite da Maré: Alelia, aprendiz de Mécia; estuda o pacto
+  [gera] a Noite da Maré: Martim desce à estrada em Castro do Sal
+  [gera] a Noite da Maré: Mararada desce à estrada em Ribeira da Névoa
+  [gera] a Noite da Maré: Valelado desce à estrada em Castro Real
+  [mestre] a Noite da Maré: 160 pessoas acordaram sabendo um truque da casa
+  [entrada] a Noite da Maré: as boticas das vilas aprenderam a cura, e a curandeira da aldeia e do posto guarda poção
+  [gera] a Noite da Maré: a gente nova traz da vida as habilidades e os vícios do ofício
+  [gera] a Noite da Maré: 3 guerreiros acordaram com uma Arte
+  [gera] a Noite da Maré: 80 pessoas largaram a classe que meio mundo tinha
+  [entrada] a Noite da Maré: quem vivia do ofício sem nome para ele ganhou a classe que lhe serve
+  [noticia] a Noite da Maré corre a região
+
+A EQUIPE:
+  [entrada] a bancada inteira: a botica nova, a pedra de feitiço, a peça que cresce, a receita própria e a encomenda com história passam a valer
+  [gera] Vale do Corvo: a botica e a prateleira ganham o que é novo
+  [gera] Várzea da Névoa: a botica e a prateleira ganham o que é novo
+  [gera] Ribeira da Névoa: a botica e a prateleira ganham o que é novo
+  [gera] Castro Real: a botica e a prateleira ganham o que é novo
+  [gera] Castro do Sal: a botica e a prateleira ganham o que é novo
+  [gera] Pedra Verde: a botica e a prateleira ganham o que é novo
+  [gera] Pedra Velha: a botica e a prateleira ganham o que é novo
+  [gera] Várzea Brava: a botica e a prateleira ganham o que é novo
+  [gera] Ribeira do Lobo: a botica e a prateleira ganham o que é novo
+  [gera] Ermida Verde: a botica e a prateleira ganham o que é novo
+  [gera] Penha das Rosas: a botica e a prateleira ganham o que é novo
+  [entrada] a porta: o fio na primeira cena, o quadro de perto, o mato de perto, a feira da semana, a casa de quem criou e a batida na porta passam a valer
+  [gera] o Matagal de Vale do Corvo: o mato de perto, a 1 bloco, com caça miúda e lenha verde
+  [gera] as Hortas Velhas de Castro Real: o mato de perto, a 1 bloco, com caça miúda e lenha verde
+  [gera] o Rossio de Castro do Sal: o mato de perto, a 1 bloco, com caça miúda e lenha verde
+  [gera] a Devesa de Pedra Verde: o mato de perto, a 1 bloco, com caça miúda e lenha verde
+  [gera] as Capoeiras de Ponte da Cruz: o mato de perto, a 1 bloco, com caça miúda e lenha verde
+  [gera] os Baldios de Pinhal do Ferro: o mato de perto, a 1 bloco, com caça miúda e lenha verde
+  [semana] a feira de Várzea da Névoa: quem mora ali gasta 1211 de prata na loja
+  [semana] a feira de Pedra Verde: quem mora ali gasta 590 de prata na loja
+  [semana] a feira de Várzea Brava: quem mora ali gasta 539 de prata na loja
+  [semana] a feira de Castro Branco: quem mora ali gasta 126 de prata na loja
+  [semana] a feira de Coval do Vento: quem mora ali gasta 37 de prata na loja
+  [semana] a feira de Souto Negro: quem mora ali gasta 37 de prata na loja
+  [semana] a feira de Ribeira do Lobo: quem mora ali gasta 61 de prata na loja
+  [entrada] a segunda leva de feitiços: os feitiços novos, a combinação dos elementos, o feitiço do seu jeito e a última lição de casa passam a valer
+  [mestre] a Noite da Maré: 49 pessoas acordaram sabendo 68 feitiços que ninguém ensinava
+  [gera] a Noite da Maré: Folhas da Raiz Funda na prateleira de Castro Real
+  [gera] a Noite da Maré: Folhas da Raiz Funda na prateleira de Castro do Sal
+  [gera] a Noite da Maré: O Caderno do Vento na prateleira de Várzea da Névoa
+  [gera] a Noite da Maré: O Caderno do Vento na prateleira de Ribeira da Névoa
+  [gera] a Noite da Maré: Orações de Soleira na prateleira de Várzea da Névoa
+  [gera] a Noite da Maré: Orações de Soleira na prateleira de Ribeira da Névoa
+  [gera] a Noite da Maré: O Caderno do Arrombador na prateleira de Vale do Corvo
+  [gera] a Noite da Maré: Tratado do Gelo na prateleira de Vale do Corvo
+  [gera] a Noite da Maré: O Raio e o Chão na prateleira de Vale do Corvo
+  [gera] a Noite da Maré: O Mapa das Estrelas Caídas dorme no fundo da Toca do Sal
+  [gera] a Noite da Maré: O Rol da Cova dorme no fundo da Mina da Névoa
+  [gera] a Noite da Maré: O Livro dos Cães dorme no fundo da Toca do Touro
+  [entrada] a entrada do Nome na Lâmina: as peças dele passam a ganhar dono, os feitos levam o nome de quem forjou, a alcunha vale, e a primeira de cada categoria fica no corpo
+  [entrada] o duelo a primeiro sangue, o inimigo que volta e a missão da classe passam a valer
+  [entrada] as técnicas novas dos ofícios, das tradições e das armas, os gestos e a Hora Certa passam a valer
+  [entrada] 40 pessoas do mundo sabem e ensinam as técnicas novas
+  [entrada] a técnica que é só dele: o jeito que ela ganha no Adepto, e a trança de duas numa, passam a valer
+  [entrada] o céu do dia e a magia de improviso passam a valer
+
+A GENTE NOVA (38; de 182 para 220 vivos com nome):
+  Alelia [alelia] humano, aprendiz, nível 8; em Castro Branco; classe: o Devedor; sabe: luz, sono, achar
+  Mécia [mecia] humano, bruxa, nível 34; em Castro Branco; classe: o Selador; sabe: luz, mau-olhado, sombra, unha-da-noite, mordaça, sono, sonho-emprestado
+  Terina [terina] humano, curandeiro, nível 26; em Castro Branco; classe: o Silvano; sabe: espinho, afugentar, aguaceiro, aquietar
+  Martim [martim] humano, aventureiro, nível 12; em Castro do Sal; classe: o Rimador; sabe: luz, seta, escudo, destrancar
+  Monda [monda] pequenino, benzedeira, nível 11; em Castro do Sal; classe: o Orador; sabe: luz, cura, juízo, casa-benta, benzedura
+  Marta [marta] humano, benzedeira, nível 12; em Castro Real; classe: o Velador; sabe: cura, bênção, amparo, casa-benta, acender, aquietar
+  Valelado [valelado] humano, aventureiro, nível 11; em Castro Real; classe: o Orador; sabe: luz, cura, bênção, juízo, casa-benta, vigiar
+  Aldo [aldo] humano, druida, nível 35; em Ermida Verde; classe: o Ramador; sabe: luz, espinho, névoa, afugentar, granizo, olho-de-gavião, língua-de-bicho
+  Eria [eria] humano, curandeiro, nível 20; em Ermida Verde; classe: o Mezinheiro
+  Marado [marado] humano, aprendiz, nível 5; em Ermida Verde; classe: o Silvano; sabe: névoa, achar, granizo, olho-de-gavião
+  Odete [odete] humano, benzedeira, nível 28; em Pedra Velha; classe: o Musgueiro; sabe: espinho, névoa, granizo, aquietar
+  Fernanda [fernanda] humano, benzedeira, nível 12; em Pedra Verde; classe: o Silvano; sabe: espinho, vinha
+  Irarado [irarado] humano, aprendiz, nível 9; em Penha das Rosas; classe: o Silvano; sabe: espinho, vinha, olho-de-gavião
+  Lauro [lauro] humano, druida, nível 24; em Penha das Rosas; classe: o Ramador; sabe: luz, espinho, seiva, vinha, casca, olho-de-gavião, língua-de-bicho, aquietar, enxame
+  Noreu [noreu] humano, curandeiro, nível 20; em Penha das Rosas; classe: o Catador; sabe: raízes, espinho, vinha, língua-de-bicho, conservar
+  Celso [celso] humano, curandeiro, nível 22; em Pinhal do Ferro; classe: o Atador; sabe: limpar
+  Bilita [bilita] pequenino, curandeiro, nível 10; em Ponte da Cruz; classe: o Mezinheiro; sabe: aquietar
+  Droggash [droggash] meio-orc, encantador, nível 40; em Ribeira da Névoa; classe: o Runeiro; sabe: luz, seta, escudo, breu
+  Erorino [erorino] humano, alquimista, nível 16; em Ribeira da Névoa; classe: o Alambiqueiro
+  Henrique [henrique] humano, sacerdote, nível 28; em Ribeira da Névoa; classe: o Romeiro; sabe: luz, cura, bênção, amparo, castigo, casa-benta, palavra-verdadeira
+  Mararada [mararada] humano, aventureiro, nível 13; em Ribeira da Névoa; classe: o Selador; sabe: luz, mau-olhado, sangria, sono, vigiar
+  Olga [olga] humano, bruxa, nível 28; em Ribeira da Névoa; classe: o Devedor; sabe: luz, mau-olhado, medo, sangria, sombra, fio-de-cabelo, sonho-emprestado, sanguessuga
+  Urbano [urbano] humano, aprendiz, nível 4; em Ribeira da Névoa; classe: o Selador; sabe: luz, sombra, achar
+  Urias [urias] humano, aprendiz, nível 9; em Ribeira da Névoa; classe: o Rimador; sabe: luz, clarão, benzedura
+  Zoddolo [zoddolo] gnomo, aprendiz, nível 8; em Ribeira da Névoa; classe: o Conjurador; sabe: faísca
+  Heria [heria] humano, curandeiro, nível 30; em Ribeira do Lobo; classe: o Musgueiro; sabe: luz, raízes, névoa, vinha, língua-de-bicho, acender
+  Daninina [daninina] humano, aprendiz, nível 7; em Vale do Corvo; classe: o Conjurador; sabe: breu, acender, achar
+  Feroria [feroria] humano, encantador, nível 40; em Vale do Corvo; classe: o Traçador; sabe: luz, seta, prender, fogo-manso, remendar
+  Grurkok [grurkok] meio-orc, sacerdote, nível 25; em Vale do Corvo; classe: o Marreteiro; sabe: luz, cura, castigo, juízo, casa-benta, palavra-verdadeira, conservar
+  Herinada [herinada] humano, alquimista, nível 28; em Vale do Corvo; classe: o Destilador
+  Urraca [urraca] humano, sacerdote, nível 30; em Vale do Corvo; classe: o Romeiro; sabe: luz, cura, guarda, muralha-de-luz, casa-benta, aquietar
+  Violeta [violeta] humano, aprendiz, nível 9; em Vale do Corvo; classe: o Conjurador; sabe: luz, fio-aceso
+  Constança [constanca] humano, benzedeira, nível 18; em Várzea Brava; classe: o Benzedor; sabe: cura, amparo, juízo, casa-benta, remendar, achar
+  Catarina [catarina] humano, aprendiz, nível 7; em Várzea da Névoa; classe: o Conjurador; sabe: luz, seta, destrancar
+  Danada [danada] humano, aprendiz, nível 8; em Várzea da Névoa; classe: o Rimador; sabe: clarão, acender
+  Iraria [iraria] humano, sacerdote, nível 24; em Várzea da Névoa; classe: o Romeiro; sabe: luz, cura, bênção, muralha-de-luz, cura-em-roda, casa-benta
+  Joranina [joranina] humano, encantador, nível 15; em Várzea da Névoa; classe: o Runeiro; sabe: seta, escudo, clarão, fogo-manso
+  Lucinda [lucinda] humano, alquimista, nível 27; em Várzea da Névoa; classe: o Boticário; sabe: conservar, limpar
+
+AS PEÇAS QUE NASCERAM COM ELA: 70 (do i1076 ao i1145).
+
+A MAGIA NA GENTE, DEPOIS:
+220 pessoas vivas com nome: 176 sabem um truque (80%), 48 sabem magia que serve na luta (22%).
+- Vale do Corvo (capital): 40 com nome, 35 de truque, 12 de luta · cura Comum no lugar: 60, Incomum: 11
+- Várzea da Névoa (cidade): 31 com nome, 24 de truque, 7 de luta · cura Comum no lugar: 30, Incomum: 4
+- Ribeira da Névoa (cidade): 34 com nome, 28 de truque, 12 de luta · cura Comum no lugar: 23, Incomum: 4
+- Castro Real (vila): 14 com nome, 10 de truque, 2 de luta · cura Comum no lugar: 6, Incomum: 0
+- Castro do Sal (vila): 15 com nome, 13 de truque, 2 de luta · cura Comum no lugar: 6, Incomum: 0
+- Pedra Verde (vila): 12 com nome, 8 de truque, 1 de luta · cura Comum no lugar: 6, Incomum: 0
+- Pedra Velha (vila): 9 com nome, 7 de truque, 1 de luta · cura Comum no lugar: 5, Incomum: 0
+- Várzea Brava (vila): 14 com nome, 13 de truque, 2 de luta · cura Comum no lugar: 5, Incomum: 0
+- Castro Branco (aldeia): 9 com nome, 9 de truque, 3 de luta · cura Comum no lugar: 4, Incomum: 0
+- Ponte da Cruz (aldeia): 5 com nome, 5 de truque, 0 de luta · cura Comum no lugar: 2, Incomum: 0
+- Pinhal do Ferro (aldeia): 7 com nome, 5 de truque, 0 de luta · cura Comum no lugar: 2, Incomum: 0
+- Coval do Vento (aldeia): 4 com nome, 2 de truque, 0 de luta · cura Comum no lugar: 3, Incomum: 0
+- Souto Negro (aldeia): 3 com nome, 2 de truque, 0 de luta · cura Comum no lugar: 3, Incomum: 0
+- Ribeira do Lobo (posto): 7 com nome, 5 de truque, 1 de luta · cura Comum no lugar: 3, Incomum: 0
+- Ermida Verde (posto): 7 com nome, 4 de truque, 2 de luta · cura Comum no lugar: 3, Incomum: 0
+- Penha das Rosas (posto): 9 com nome, 6 de truque, 3 de luta · cura Comum no lugar: 2, Incomum: 0
+
+O QUE FALTA, E É DO MESTRE: `cria.py reabre` (as perguntas do personagem, com os onze berços e as três builds de cada um).
