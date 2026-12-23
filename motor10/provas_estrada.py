@@ -10,8 +10,8 @@ ET4 A ESTRADA: quem andou o último bloco chegou, mesmo com fome; quem para no m
 ET5 A CASA DOS SEUS: onde não há cama de aluguel, e ele tem cama na casa de alguém, a mesa não manda dormir no chão.
 ET6 O QUE SE LÊ DEPOIS DA ESTRADA: no RETOMAR, a viagem é uma linha, e não duas por bloco; o que o ferreiro de outra vila gravou na lança dele não entra; na estrada, a mesa não mostra a caça da vila que ficou.
 ET7 O LUGAR QUE CAIU: a rua conta que a horda tomou a vila, e a mesa de quem chega lá o diz; onde não há cama, dormir é no chão, com a conta do chão.
-ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do corpo de agora, com o dia da conta (dizia "hoje, 72%" três dias depois, e a outra tela 79%); a resposta do jogador que ninguém cumpriu segura o turno (sumia, e no prazo valia "calou"); o que se pedia a quem morreu não espera quem nasce depois (o desafio a Marta estava na caixa de Berenice).
-ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui, a recusa diz por onde; `atacar lobo 2 sempre` é atacar o lobo 2.
+ET8 O PEDIDO QUE ESPERA: a caixa e o `porta.py ver` dizem a mesma chance, a do corpo de agora, com o dia da conta (dizia "hoje, 72%" três dias depois, e a outra tela 79%); a resposta do jogador que ninguém cumpriu segura o turno (sumia, e no prazo valia "calou"); o que se pedia a quem morreu não espera quem nasce depois (o desafio a Marta estava na caixa de Berenice); e a missão se entrega na vila, não de dentro do mato.
+ET9 PELO NOME, E POR ONDE: a matéria e o ermo pelo nome; de dois ermos, só um tem erva, e é a ele que se vai; a vila a duas estradas daqui (ou atrás de uma estrada fechada), a recusa diz por onde; `atacar lobo 2 sempre` é atacar o lobo 2.
 ET10 A MÁGOA DE QUEM LEMBRA: quem foi mandada calar não conta o fio; a pista o diz antes de se andar até ela, e a recusa diz o porquê e o que desfaz (o presente, que desfaz mesmo).
 ET11 A FUGA NA ESTRADA: diante do bicho a mesa diz a conta da fuga, como dizia diante do bando; e quem foge volta pelos blocos que andou (aparecia na vila na mesma hora).
 Uso: python3 provas_estrada.py [N]
@@ -115,6 +115,13 @@ def et5():
     try: L = porta.aqui(E, ['**Coval** · comida no lugar: 10 · não há cama: dorme-se no chão', '- comer: 1 de prata', '- dormir: no chão'])
     finally: porta.lar = era
     R['a mesa não se contradiz'] = 'dorme-se no chão' not in '\n'.join(L) and any('cama sem pagar' in x for x in L)
+    lid = next(k for k, l in sorted(E['lugares'].items()) if l.get('pop') and k not in (E['gente'][pid]['lugar'],)); _solta(E, pid, lid); porta.lar = lambda *a, **k: None
+    try:
+        diz = {}
+        for ha in (True, False): E['lugares'][lid]['cama'] = ha; diz[ha] = porta.ver(E, pid).split('\n')[0]
+        E['gente'][pid]['marca']['caca'] = dict(ermo=next(k for k, l in sorted(E['lugares'].items()) if l.get('tipo') == 'ermo'), casa=lid, quer='caça', alvo=None, restam=1, com=[], fase='procura', encontro=None); fora = porta.ver(E, pid)
+    finally: porta.lar = era
+    R['a cama que não há não se diz paga, e no mato não se diz nenhuma'] = 'cama e comida se pagam' in diz[True] and 'dorme-se no chão' in diz[False] and 'cama' not in fora
     return _fim('ET5 A CASA DOS SEUS', R)
 
 
@@ -162,6 +169,9 @@ def et8():
     E['mundo']['caixa']['cx9001']['prazo'] = dia + 9; E['turno']['respondidas'].append(dict(n=1, texto='[cx9001] a prova', cod='a', opcao='a')); x = ' '.join(caixa.recusa_fecha(E)); R['a resposta dada e não cumprida segura o turno, e diz o que cumprir'] = '`caixa.py responde cx9001 a`' in x
     E['turno']['perguntas'].append(dict(n=2, texto='[cx9001] a prova', opcoes=dict(a='a'), caixa='cx9001')); R['perguntada de novo, não segura'] = not caixa.recusa_fecha(E); E['turno']['perguntas'].pop(); E['turno']['respondidas'].pop()
     E['mundo'].setdefault('missoes', {})['m9001'] = dict(estado='falhou', quem=pid, prazo=dia - 1, onde=lid, tipo='entrega', de=de, para=pid, alvo='erva:0', n=1, paga=1); R['a missão que venceu diz o dia'] = f'o prazo venceu no Dia {dia - 1}' in str(recusa(lambda: missoes.entrega(E, pid, 'm9001')))
+    er = next(k for k, l in sorted(E['lugares'].items()) if l.get('tipo') == 'ermo'); E['mundo']['missoes']['m9002'] = dict(estado='tomada', quem=pid, prazo=dia + 9, onde=lid, tipo='entrega', de=de, para=pid, alvo='sal', n=1, paga=0); E['gente'][pid]['carga']['sal'] = 5
+    E['gente'][pid]['marca']['caca'] = dict(ermo=er, casa=lid, quer='caça', alvo=None, restam=1, com=[], fase='procura', encontro=None); t = str(recusa(lambda: missoes.entrega(E, pid, 'm9002'))); R['de dentro do mato não se entrega na vila'] = 'está fora' in t and E['mundo']['missoes']['m9002']['estado'] == 'tomada'; E['gente'][pid]['marca'].pop('caca')
+    linha = lambda: next(x for x in missoes.mesa(E) if 'm9002' in x); R['a missão pronta diz que está pronta'] = '**pronta**' in linha() and 'caca.py' not in linha(); E['gente'][pid]['carga']['sal'] = 0; R['a missão pronta diz que está pronta'] &= '**pronta**' not in linha()
     import cria
     E['mundo']['caixa']['cx9001'].update(padrao='c', fim=None, efeitos={'a': [], 'b': [], 'c': [['pessoa', pid, 'fama', 'soma', -1]]}); E['turno']['perguntas'].append(dict(n=2, texto='[cx9001] a prova', opcoes=dict(a='a'), caixa='cx9001')); fama = E['gente'][pid].get('fama'); E['gente'][pid]['estado'] = 'morto'; cria._deixa_cadeira(E, [pid])
     R['quem nasce depois não acha na caixa o que se pedia ao morto'] = not caixa.abertos(E) and E['gente'][pid].get('fama') == fama and not any(q.get('caixa') for q in E['turno']['perguntas'])
@@ -181,6 +191,8 @@ def et9():
     R['a matéria e o ermo pelo nome'] = caca.pelo_nome(E, pid, 'coletar', ['erva', 'Comum'] + nome.split()) == ['erva:0', com] and caca.pelo_nome(E, pid, 'sair', [nome]) == [com] and caca.pelo_nome(E, pid, 'coletar', ['erva:0', com]) == ['erva:0', com] and caca.pelo_nome(E, pid, 'coletar', ['erva']) == ['erva:0']
     viz = [o for _, o in regiao.estradas(E, lid)]; longe = next(k for k, l in sorted(E['lugares'].items()) if regiao.povoado(E, k) and k != lid and k not in viz and regiao.caminho(E, lid, k)); t = str(recusa(lambda: viagem.ir(E, pid, E['lugares'][longe]['nome'])))
     R['a vila a duas estradas: a recusa diz por onde'] = 'O caminho mais curto até' in t and f'`viagem.py ir {regiao.caminho(E, lid, longe)[0][1]}`' in t
+    ab, (e, o2) = next((k, x) for k, l in sorted(E['lugares'].items()) if regiao.povoado(E, k) and len(regiao.estradas(E, k)) > 1 for x in regiao.estradas(E, k)); _solta(E, pid, ab); E['lugares'][e]['fechada'] = dict(por='a prova'); t = str(recusa(lambda: viagem.ir(E, pid, o2)))
+    volta = regiao.caminho(E, ab, o2); R['a estrada fechada diz a volta, se há'] = 'está FECHADA' in t and ('O caminho mais curto até' in t) == bool(volta); E['lugares'][e]['fechada'] = None
     import bichos, provas_leitura as PL
     S = PL.abre([PL.heroi()], bichos.bando('lobo', estado.sorte_fixa(E, 'a prova'), n=2), 'perto'); o = lambda q: (luta.ordem(S, f'Prova: {q}'), {k: v for k, v in S['ordens']['Prova'].items() if k in ('acao', 'alvo', 'postura') and v})[1]
     R['atacar com `sempre` no fim é atacar'] = o('atacar lobo 2 sempre') == o('atacar lobo 2') and o('atacar lobo 2 agressiva sempre') == o('atacar lobo 2 agressiva') and o('atacar sempre') == o('atacar')

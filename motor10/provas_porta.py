@@ -186,7 +186,7 @@ def _caca_ate(E, pid, er, esp, feito, vezes=40):
         if feito() or E['gente'][pid]['estado'] != 'vivo': break
         while E['relogio']['bloco'] in M.ESCUROS: quieto(ato.esperar, E, pid, 1)
         descansa(E, pid); diz(caca.sair, E, pid, er, esp)
-        for _ in range(12):
+        for _ in range(60):                                 # (a equipe, a estrada) a briga comprida também acaba antes da volta: a missão já não se entrega de dentro do mato
             s = caca.saida(E['gente'][pid])
             if not s or s['fase'] not in ('encontro', 'luta'): break
             if s['fase'] == 'luta': diz(caca.luta_roda, E, pid, []); continue
@@ -207,9 +207,9 @@ def pt3():
         if f"caca.py sair {m['ermo']} alvo={m['alvo']}" not in s or 'você vence' not in s or 'morre em' not in s or 'caca.py deixar' not in s: erros.append('ao tomar, a mesa não disse o comando e a conta da briga')
         if not recusa(missoes.entrega, E, pid, mid): erros.append('entregou sem caçar')
         feito = lambda: missoes.confere(E, mid, pid)[0]; _caca_ate(E, pid, m['ermo'], m['alvo'], feito)
-        if E['gente'][pid]['estado'] == 'vivo' and feito():
-            b0, a0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas']; diz(missoes.entrega, E, pid, mid); feitas += 1
-            if E['gente'][pid]['moedas'] != b0 + m['paga'] or E['gente'][m['de']]['moedas'] != a0 - m['paga'] or missoes.todas(E)[mid]['estado'] != 'cumprida': erros.append('a paga não saiu da bolsa de quem pediu')
+        if E['gente'][pid]['estado'] == 'vivo' and feito() and missoes.todas(E)[mid]['estado'] == 'tomada':      # (a equipe, a estrada) quem passou do prazo não a tem mais: 1 caçada em 12
+            b0, a0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas']; t = diz(missoes.entrega, E, pid, mid); feitas += 1
+            if E['gente'][pid]['moedas'] != b0 + m['paga'] or E['gente'][m['de']]['moedas'] != a0 - m['paga'] or missoes.todas(E)[mid]['estado'] != 'cumprida': erros.append(f'a paga não saiu da bolsa de quem pediu: {t[:160]}')
         mortes += E['gente'][pid]['estado'] != 'vivo'
         if prata(E) != p0 or estado.valida(E): erros.append(f'prata {prata(E) - p0:+}, estado {estado.valida(E)[:1]}')
     R['a caça do quadro: a mesa diz o comando e a conta da briga, não se entrega sem caçar, e a paga sai da bolsa de quem pediu' + (f': {erros[:3]}' if erros else '')] = bool(vez) and not erros
@@ -222,7 +222,7 @@ def pt3():
     R['levar o comprado não é colher: a entrega é recusada, e a mesa diz quanto ele colheu'] = 'colheu 0' in s; E['gente'][pid]['carga'].pop(m['alvo'])
     for _ in range(12):
         if missoes.confere(E, mid, pid)[0]: break
-        descansa(E, pid); diz(caca.coletar, E, pid, m['alvo'], m['ermo'], 4)
+        descansa(E, pid); diz(caca.coletar, E, pid, m['alvo'], m['ermo'], 4); E['gente'][pid]['marca'].pop('caca', None)      # (a equipe, a estrada) em casa: a prova entregava de dentro das grutas, com um bicho à frente
     b0, a0, p0 = E['gente'][pid]['moedas'], E['gente'][m['de']]['moedas'], prata(E); s = diz(missoes.entrega, E, pid, mid); R['a colheita da mão dele se paga'] = E['gente'][pid]['moedas'] == b0 + m['paga'] and E['gente'][m['de']]['moedas'] == a0 - m['paga'] and prata(E) == p0
     # o lugar sem prata
     import random

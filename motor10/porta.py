@@ -806,7 +806,8 @@ def so_mestre(E):
 
 def ver(E, pid):
     import batida, fio
-    c = lar(E, pid); L = [f"Onde você está: {'come e dorme sem pagar, ' + lar_diz(E, c) if c else 'cama e comida se pagam'}."]
+    c = lar(E, pid); paga = 'cama e comida se pagam' if E['lugares'][_p(E, pid)['lugar']].get('cama') else 'a comida se paga, e não há cama que se alugue: dorme-se no chão'      # (a equipe, a estrada) dizia "cama e comida se pagam" em Coval do Vento, que não tem cama, e no meio do mato
+    L = [f"Onde você está: {'come e dorme sem pagar, ' + lar_diz(E, c) if c else paga}."] if not estado.fora(E, pid) else []
     F = fio.de(E, pid)
     if F: L.append(f"O fio: {fio.pista(E, F)} (`fio.py ver`).")
     return '\n'.join(L + batida.ver(E, pid))
