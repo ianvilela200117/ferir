@@ -25,6 +25,7 @@ NN.2 **O que cada céu faz.** São os tempos do 3.9, com os números de sempre: 
 | limpo | nada | o resto | a fé, só na alvorada |
 
 **O céu de cada tradição:** na luta, cada feitiço dela custa 1 de Mana a menos (nunca abaixo de 1), para quem quer que o lance, dos dois lados. O quadro da luta avisa quando é alguém seu.
+O feitiço cuja linha diz que o tempo não o atrapalha segue assim, com céu e sem céu.
 
 NN.3 **De quantos em quantos.** De cada 100 blocos do ano: 63 limpos, 15 de chuva, 9 de lama, 7 de vento, 4 de neblina, 2 de calor. O dia tem um tempo só (de cada 100 dias do inverno, 28 são de
 chuva, 20 de vento, 21 de neblina e 31 limpos; o verão tem 22 de calor). São três terras (a da capital e a de cada cidade), cada uma com o seu céu: em mais da metade dos blocos, o céu de
