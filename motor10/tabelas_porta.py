@@ -51,15 +51,19 @@ ALCANCE = 0.70              # a caça só serve se ele, sozinho, descansado, com
 MEDE = 200                  # (a medida para cedo quando não há esperança; a que chega ao fim é a que a tela diz, e com 200 lutas ela erra por 1 ou 2 em 100)
 MORRE = 0.10                # ... e se não morre em mais que tantas delas (vencer nove em dez e morrer na outra não é "ao alcance")
 ALCANCE_CONTA = 0.60        # a missão que outro pôs no quadro serve pela conta de sempre (conta.chance), a partir daqui
-CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a paga por cabeça, o porquê). Só bicho Comum e Incomum: nada de chefe, nada de gente
-    'corça':    ((1, 2), 8, 'comem a horta de noite'), 'ratazana': ((3, 4), 5, 'roem o celeiro'), 'javali': ((1, 1), 14, 'revira a roça'),
-    'lobo':     ((2, 3), 24, 'levam as ovelhas'), 'surucucu': ((1, 1), 36, 'mordeu gente na lavoura'), 'urso': ((1, 1), 48, 'rondou as casas'),
+CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a paga por cabeça, os porquês: sai um que ainda não saiu). Só bicho Comum e Incomum: nada de chefe, nada de gente
+    'corça':    ((1, 2), 8, ('a horta amanhece comida', 'a casca do pomar novo amanheceu roída', 'as flores das covas sumiram, e o rastro é de casco')),
+    'ratazana': ((3, 4), 5, ('roem o celeiro', 'sobem da vala para a despensa', 'morderam uma criança no berço')),
+    'javali':   ((1, 1), 14, ('revira a roça', 'quebrou a cerca, e não larga o milho', 'fez um homem passar a noite em cima da árvore')),
+    'lobo':     ((2, 3), 24, ('levam as ovelhas', 'uivam cada noite mais perto', 'seguiram um menino até a porta')),
+    'surucucu': ((1, 1), 36, ('mordeu gente na lavoura', 'fez ninho na trilha da água')),
+    'urso':     ((1, 1), 48, ('rondou as casas', 'abriu o celeiro como quem abre um pão')),
 }
 CACA_PAPEIS = ('lavrador', 'ancião', 'taverneiro', 'senhor', 'capitão', 'caçador', 'nobre')      # quem costuma pedir (entre os que têm a bolsa)
 COLHE = {                   # o que se colhe com a mão: (de quanto a quanto, a paga por unidade, quem pede, por quê). Um bloco que passa rende 1 de erva ou de metal, ou 2 de madeira
-    'erva:0':    ((2, 3), 5, ('curandeiro', 'benzedeira', 'alquimista', 'druida', 'bruxa', 'sacerdote'), 'quer da colhida hoje, que a da loja já secou'),
-    'madeira:0': ((4, 6), 3, ('ancião', 'taverneiro', 'lavrador', 'senhor', 'lenhador'), 'o telhado não aguenta outra chuva'),
-    'metal:0':   ((2, 3), 7, ('ferreiro', 'mercador', 'mineiro', 'capitão'), 'quer ver o veio de onde sai'),
+    'erva:0':    ((2, 3), 5, ('curandeiro', 'benzedeira', 'alquimista', 'druida', 'bruxa', 'sacerdote'), ('tem de ser da colhida hoje, que a guardada já secou', 'é para um chá que não pode esperar', 'há febre na rua de baixo, e o pote está vazio')),
+    'madeira:0': ((4, 6), 3, ('ancião', 'taverneiro', 'lavrador', 'senhor', 'lenhador'), ('o telhado não aguenta outra chuva', 'a ponte do riacho perdeu duas tábuas', 'é para o berço de quem ainda vai nascer')),
+    'metal:0':   ((2, 3), 7, ('ferreiro', 'mercador', 'mineiro', 'capitão'), ('quer ver o veio de onde sai', 'o do estoque veio com escória', 'é para um cadeado que não pode ceder')),
 }
 COLHE_FOLGA = 3             # só pede se o mato tem pelo menos tantas vezes o que pede...
 COLHE_ALCANCE = 0.45        # ... e se o bloco dele passa em pelo menos tantas vezes (caca.coleta_conta: a mesma conta que a mesa diz); se nenhuma matéria chega a isto, a de melhor chance
@@ -69,6 +73,8 @@ PRAZO = (8, 14)             # o prazo dela, em dias
 BOLSA = 0.6                 # quem paga dá no máximo esta fração da bolsa (a regra do quadro)
 TROCA_DIA = 4               # sem prata, a paga é em casa, matéria ou ensino: um dia de cama e comida vale isto em prata (a cama 2, dois pratos 2)...
 TROCA_DIAS = (2, 6)         # ... e a missão dá de tantos a tantos dias
+TROCA_MATERIA = {'forja': 'metal:0', 'couro': 'couro:0', 'alquimia': 'erva:0', 'cura': 'erva:0', 'coleta': 'madeira:0'}      # a matéria com que ele trabalha vem primeiro (a mão mais alta antes)...
+TROCA_ORDEM = ('metal:0', 'couro:0', 'madeira:0', 'erva:0')      # ... e depois, a que o estoque tem de sobra, nesta ordem
 ENSINO_BLOCO = 4            # um bloco de ensino vale isto em prata...
 ENSINO_MAO = 4              # ... e quem ensina tem a mão nisto ou mais (o Treinado)
 TAMBEM = 2                  # quantas missões de um mato encostado, postas noutra vila, o quadro daqui mostra

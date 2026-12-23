@@ -101,7 +101,7 @@ def _nome_de(i, j): return f"{BERCO[i]} {'abc'[j]}"
 
 # ---------- PT1 ----------
 def pt1():
-    R = {}; n = dict(fio=0, missao=0, mato=0, loja=0, casa=0); faltas = []; blocos = []; brigas = []
+    R = {}; n = dict(fio=0, missao=0, mato=0, loja=0, casa=0); faltas = []; blocos = []; brigas = []; cacadas = []
     for i in range(11):
         for j in range(3):
             E = base(); p0 = prata(E); quieto(cria.nasce, E, POVOS[(i * 3 + j) % len(POVOS)], i, 'fio', 'Prova', build='abc'[j]); pid = estado.eu(E); lid = E['gente'][pid]['lugar']; quem = _nome_de(i, j); m = porta._m(E, pid)
@@ -115,13 +115,14 @@ def pt1():
                 if not v: faltas.append(f'{quem}: {k}')
             blocos += dist and [min(dist)]
             if estado.valida(E) or prata(E) != p0: faltas.append(f'{quem}: estado {estado.valida(E)[:1]}, prata {prata(E) - p0:+}')
+            if i == 1: cacadas.append(any(missoes.todas(E)[k]['tipo'] == 'caça' for k in perto))
             for k in perto:
                 z = missoes.todas(E)[k]
                 if z.get('briga') and j == i % 3:      # a caça do quadro se mede de novo, com outro dado: a promessa da linha é a que a luta cumpre
                     v, mo = _mede(E, pid, z['alvo'], estado.especie(z['alvo'])['bando'][0], 150); brigas.append((quem, z['alvo'], z['briga'], v, mo))
     for k, t in (('fio', 'o pedido do fio, de alguém dali, com a pergunta aberta'), ('missao', 'uma missão ao alcance, com o mato dela a até 2 blocos'), ('mato', 'um mato ou masmorra a até 2 blocos'), ('loja', 'uma loja com prata'), ('casa', 'a casa onde não paga')):
         R[f'{t}: {n[k]} de 33'] = n[k] == 33
-    R['nenhuma falta' + (f': {faltas[:6]}' if faltas else '')] = not faltas
+    R['nenhuma falta' + (f': {faltas[:6]}' if faltas else '')] = not faltas; R[f'quem nasce caçador acha caça no quadro do primeiro dia ({sum(cacadas)} de 3)'] = sum(cacadas) >= 2
     ruim = [b for b in brigas if b[3] < b[2][0] - 0.11 or b[4] > b[2][1] + 0.08]; R[f'a caça do quadro é a que se vence ({len(brigas)} medidas de novo, com outro dado)' + (f': {ruim[:3]}' if ruim else '')] = not ruim
     return _fim('PT1 O PRIMEIRO DIA', R, f"33 nascimentos: fio {n['fio']}, missão ao alcance {n['missao']}, mato {n['mato']}, loja com prata {n['loja']}, casa {n['casa']}")
 
@@ -234,6 +235,12 @@ def pt3():
             tipos[t['k']] = (porta.lar(X, pid, lid) is not None and p['marca']['hospede']['ate'] == X['relogio']['dia'] + t['dias']) if t['k'] == 'casa' else (p['carga'].get(t['bem'], 0) == antes[0].get(t['bem'], 0) + t['n'] and X['lugares'][lid]['estoque'][t['bem']] == E['lugares'][lid]['estoque'][t['bem']] - t['n']) if t['k'] == 'materia' else (p['treino'].get(t['arte'], 0) == antes[1].get(t['arte'], 0) + t['n'])
             R[f"sem prata: {porta.paga_diz(X, m)}, e chega"] = tipos[t['k']] and not estado.valida(X) and prata(X) == p0
     R[f"as três pagas sem prata aparecem: {', '.join(sorted(tipos))}"] = len(tipos) == 3
+    # duas seguidas não pedem a mesma coisa, e o porquê muda
+    iguais = 0; pqs = []; E, pid = nascido(1, 0); lid = E['gente'][pid]['lugar']
+    for _ in range(12):
+        z = [m for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid]; iguais += len(z) > 1 and z[-1]['alvo'] == z[-2]['alvo'] and len({b for e in porta.matos(E, lid) for b in caca.coleta_de(E, e) if b in P.COLHE}) > 1; pqs.append(z[-1]['porque'])
+        estado.aplica(E, 'mestre', [['mundo', 'missoes', next(k for k, m in missoes.todas(E).items() if m is z[-1]), 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.garante(E, pid)
+    R[f'doze seguidas no mesmo lugar: nenhuma repete a anterior, e saem {len(set(pqs))} porquês'] = iguais == 0 and len(set(pqs)) >= 5
     # a chegada a outro lugar: o quadro de lá não espera a virada
     import viagem, regiao
     E, pid = nascido(3, 0); lid = E['gente'][pid]['lugar']; perto = porta.a_um_dia(E, lid); longe = next(k for k in E['lugares'] if E['lugares'][k].get('tipo') in M.POVOADOS and k not in perto and porta.matos(E, k)); estado.aplica(E, 'mestre', [['pessoa', pid, 'lugar', 'poe', longe]], texto='a prova: noutro lugar'); antes = len(alcance(E, pid)); porta.chegou(E, pid)
@@ -250,7 +257,7 @@ def pt3():
     # a missão torta não entra no save
     tortas = [x for x in (['briga', [2, 0]], ['briga', 'x'], ['briga', [0.9]], ['troca', dict(k='casa')], ['troca', dict(k='materia', bem='pó de fada:0', n=2)], ['troca', dict(k='ouro', n=1)]) if not recusa(estado.aplica, E, 'mestre', [['mundo', 'missoes', 'm0999', x[0], 'poe', x[1]]], texto='a prova: uma missão torta')]
     R['a conta da briga e a paga sem prata, tortas, são recusadas pelo estado' + (f': passaram {tortas}' if tortas else '')] = not tortas and not estado.valida(E)
-    return _fim('PT3 O QUADRO DE PERTO', R, f'caçadas: {feitas} feitas, {mortes} mortes, de 6')
+    return _fim('PT3 O QUADRO DE PERTO', R, f'caçadas: {feitas} feitas, {mortes} mortes, de 6, e a tela esperava {sum(promessa):.1f}; contra duas corças, de só atacar a usar as habilidades: vitória de {100 * so_ataca[0]:.0f} a {100 * usa[0]:.0f}, morte de {100 * so_ataca[1]:.0f} a {100 * usa[1]:.0f}')
 
 
 # ---------- PT4 ----------

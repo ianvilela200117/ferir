@@ -354,7 +354,7 @@ def briga(esp, c, m, n=None):
 
 def aviso(E, pid, esp):
     """(missoes.toma; a fera que lhe pedem) a conta antes de sair: contra o menor bando, e contra o maior que aparece"""
-    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); fim = f"No escuro é pior; com mais do que só `{ordem_simples(inteiro(E, pid)) or 'atacar'}` (uma habilidade sua, o fôlego na hora certa), costuma ser melhor."
+    a, b = estado.especie(esp)['bando'][:2]; c, m = _contra(E, pid, esp, a); fim = f"No escuro é pior; quem usa as habilidades, e não só `{ordem_simples(inteiro(E, pid)) or 'atacar'}`, costuma sair-se melhor."
     if b <= a: return f"Descansado, {briga(esp, c, m)}. {fim}"
     c2, m2 = _contra(E, pid, esp, b); return f"Descansado, {briga(esp, c, m)}; contra {b}, vence {cem(c2)} e morre em {cem(m2)}. O bando que não serve, `caca.py deixar`. {fim}"
 
@@ -375,10 +375,10 @@ def alcanca(E, pid, m, lid):
     return False
 
 
-def _paga_quem(E, lid, pid, quer, papeis, rs):
-    """quem paga: um morador com a bolsa (de preferência do papel que tem motivo), que não detesta o personagem; senão, a loja do lugar; senão, None (a paga é em casa, matéria ou ensino)"""
+def _paga_quem(E, lid, pid, quer, papeis, rs, foi=None):
+    """quem paga: um morador com a bolsa (de preferência do papel que tem motivo, e não o da última vez), que não detesta o personagem; senão, a loja do lugar; senão, None (a paga é em casa, matéria ou ensino)"""
     import gente
-    c = [k for k in _moradores(E, lid) if int(E['gente'][k]['moedas'] * P.BOLSA) >= quer and k not in (_p(E, pid).get('lacos') or {}) and gente.opiniao(E, k, pid)[0] >= -2]
+    c = [k for k in _moradores(E, lid) if int(E['gente'][k]['moedas'] * P.BOLSA) >= quer and k not in (_p(E, pid).get('lacos') or {}) and gente.opiniao(E, k, pid)[0] >= -2]; c = [k for k in c if k != foi] or c
     do_papel = [k for k in c if E['gente'][k].get('papel') in papeis]
     if do_papel: return min(rs.sample(do_papel, min(3, len(do_papel))), key=lambda k: papeis.index(E['gente'][k]['papel']))
     if c: return rs.choice(c)
@@ -393,11 +393,12 @@ def _troca(E, lid, pid, quer, papeis, rs):
     est = E['lugares'][lid]['estoque']; ops = []; quem = next((k for x in papeis for k in M0 if E['gente'][k].get('papel') == x), rs.choice(M0))
     dias = max(P.TROCA_DIAS[0], min(P.TROCA_DIAS[1], round(quer / P.TROCA_DIA)))
     if est.get('comida', 0) >= 20 * dias and not lar(E, pid, lid): ops.append((quem, dict(k='casa', dias=dias)))
-    for b in ('metal:0', 'couro:0', 'madeira:0', 'erva:0'):
+    mm = _p(E, pid).get('maestria') or {}
+    for b in dict.fromkeys([P.TROCA_MATERIA[k] for k in sorted(mm, key=lambda k: (-(mm[k] or 0), k)) if mm[k] and k in P.TROCA_MATERIA] + list(P.TROCA_ORDEM)):
         n = max(1, round(quer / max(1, mercado.preco(E, lid, b))))
         if est.get(b, 0) >= 3 * n: ops.append((quem, dict(k='materia', bem=b, n=n))); break
-    sabe = {k for k, v in (_p(E, pid).get('maestria') or {}).items() if v}
-    mestres = [(k, x) for k in M0 for x, v in sorted((E['gente'][k].get('maestria') or {}).items()) if isinstance(v, int) and v >= P.ENSINO_MAO and x in sabe and v > (_p(E, pid).get('maestria') or {}).get(x, 0)]
+    sabe = {k for k, v in mm.items() if v}
+    mestres = [(k, x) for k in M0 for x, v in sorted((E['gente'][k].get('maestria') or {}).items()) if isinstance(v, int) and v >= P.ENSINO_MAO and x in sabe and v > mm.get(x, 0)]
     if mestres: k, x = rs.choice(mestres); ops.append((k, dict(k='ensino', arte=x, n=max(2, round(quer / P.ENSINO_BLOCO)))))
     return rs.choice(ops) if ops else (None, None)
 
@@ -443,7 +444,7 @@ def como(E, m):
 
 
 def _candidatas(E, pid, lid, memo):
-    """o que dá para pedir neste lugar a quem tem a mão dele: ([caça], [colheita]), cada uma (peso, tipo, mato, alvo, (de, a), paga por unidade, papéis, porquê)"""
+    """o que dá para pedir neste lugar a quem tem a mão dele: ([caça], [colheita]), cada uma (peso, tipo, mato, alvo, (de, a), paga por unidade, papéis, porquês)"""
     import caca
     c = []; k = []; L = _m(E, pid).get('L') or {}; ja = L.get('esp') if L.get('mod') == 'fera' else None      # a fera que alguém já lhe pediu não vai também ao quadro: o mesmo bicho não se paga duas vezes
     for er in matos(E, lid):
@@ -455,15 +456,23 @@ def _candidatas(E, pid, lid, memo):
     return c, [x for x in k if x[0] >= P.COLHE_ALCANCE] or sorted(k, key=lambda x: (-x[0], x[2], x[3]))[:1]
 
 
+def _pq(E, pqs, rs):
+    """um porquê que nenhuma missão de perto ainda no livro usou; se todos já saíram, o que saiu há mais tempo"""
+    import missoes
+    ja = {m.get('porque'): k for k, m in sorted(missoes.todas(E).items())}; novos = [x for x in pqs if x not in ja]; return rs.choice(novos) if novos else min(pqs, key=lambda x: ja[x])
+
+
 def cria_perto(E, pid, lid, memo=None):
     """põe no quadro deste lugar uma missão que ele alcança (um evento "querer" de quem a pede). Não conta nas vagas do quadro: a missão grande de quem manda segue cabendo. O id, ou None"""
     import missoes
     rs = estado.sorte(E, f'porta|perto|{lid}|{_nm(E, pid)}'); c, k = _candidatas(E, pid, lid, {} if memo is None else memo); mm = _p(E, pid).get('maestria') or {}
     if not c and not k: return None
     vez = P.CACA_VEZ['caça' if mm.get('caça', 0) > mm.get('coleta', 0) else 'coleta' if mm.get('coleta', 0) > mm.get('caça', 0) else None]
+    ult = next((m for _, m in sorted(missoes.todas(E).items(), reverse=True) if m.get('perto') and m['onde'] == lid), {}); c2, k2 = ([x for x in y if x[3] != ult.get('alvo')] for y in (c, k))
+    if c2 or k2: c, k = c2, k2                              # duas seguidas não pedem a mesma coisa, se o mato dá outra
     lista = c if c and (not k or rs.random() < vez) else k
-    _, tipo, er, alvo, nn, pg, papeis, pq = rs.choices(lista, [max(0.01, x[0]) for x in lista])[0]; n = rs.randint(*nn); quer = max(3, n * pg)
-    de = _paga_quem(E, lid, pid, quer, papeis, rs); troca = None
+    _, tipo, er, alvo, nn, pg, papeis, pqs = rs.choices(lista, [max(0.01, x[0]) for x in lista])[0]; n = rs.randint(*nn); quer = max(3, n * pg); pq = _pq(E, pqs, rs)
+    de = _paga_quem(E, lid, pid, quer, papeis, rs, ult.get('de')); troca = None
     if de is None:
         de, troca = _troca(E, lid, pid, quer, papeis, rs)
         if de is None: return None
