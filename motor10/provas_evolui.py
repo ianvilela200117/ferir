@@ -502,7 +502,7 @@ def medida(h, armas):
     """(a cena desta linha, quantas vezes o acaso do duelo ela tem)"""
     c = h.get('cena') or ''
     if h['alvo'] == 'casa': return grupo, 2 ** .5
-    if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] else (duelo, 1)      # (a de mão, que vai a poucas casas, o arqueiro usa em quem chega)
+    if armas and all(x in H.TIRO for x in armas): return (chega, 2 ** .5) if 'chega' in c or 'arco' not in c or h['alc'] or h['g'].get('anda') else (duelo, 1)      # (a de mão, que vai a poucas casas, e a que recua, o arqueiro usa em quem chega)
     if h['alvo'] in ('colados', 'volta', 'linha') and 'quatro' in c or h['g'].get('ponta'): return (lambda *a, **k: quatro(*a, longe='longe' in c, **k)), 2 ** .5
     return duelo, 1
 

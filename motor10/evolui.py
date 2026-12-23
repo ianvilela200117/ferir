@@ -346,8 +346,15 @@ def _ver_arte(f0, k):
     return L_
 
 
+def _robo_quer(f0, S, f, k, inim, pagou):
+    """o robô (a gente do mundo que copiou a trança) solta a que prende de perto como solta um golpe: a regra da raiz, que prende de longe quem ainda vem, nunca a deixaria sair"""
+    h = H.ARTES[k]
+    if not (h.get('tranca') and h['porte'] == 'pequena' and h['g'].get('prende')): return f0(S, f, k, inim, pagou)
+    with _com_g(k, {c: v for c, v in h['g'].items() if c != 'prende'}): return f0(S, f, k, inim, pagou)
+
+
 NA = dict(n=_n, comeco=_comeco, golpe_antes=_golpe_antes, defesa_mais=_defesa_mais, acertou=_acertou, _arte_efeitos=_arte_efeitos, _arte_custo=_arte_custo, _arte_lance=_arte_lance, arte_faz=_arte_faz, faz=_faz, ata=_ata,
-          ordem=_ordem, linha=_linha, _linha_hab=_linha_hab, sobe=_sobe, ver=_ver, arte_pode=_arte_pode, volta=_volta, _ver_arte=_ver_arte)
+          ordem=_ordem, linha=_linha, _linha_hab=_linha_hab, sobe=_sobe, ver=_ver, arte_pode=_arte_pode, volta=_volta, _ver_arte=_ver_arte, _robo_quer=_robo_quer)
 
 
 # ---------- a ficha da luta ----------
@@ -590,7 +597,9 @@ def _forca(x, porte):
     """a força de uma linha num grau, em pontos de vitória: a soma dos números dela pelo peso medido de cada um (V.PESA); `x` é {campo: o número do grau}"""
     n = x.get('golpes') or 1; q = lambda c: abs((x.get(c) or (0, 0))[0]) * (x.get(c) or (0, 0))[1]; d = x.get('dado'); vs = dict(x, dano=x.get('dano', 1.0) * n - 1, dado=0, queima=q('queima'), sangra=q('sangra'), cega=q('cega'), anda=1 if x.get('anda') else 0)
     if d: a, b = (int(y) for y in d.split('d')); vs['dado'] = n * a * (b + 1) / 2
-    return V.PESA_BASE[porte] + sum(w[porte == 'grande'] * vs.get(c, 0) for c, w in V.PESA.items())
+    varias = porte == 'pequena' and n > 1
+    if varias: vs.update({c: n * vs[c] for c in V.COM_DANO if c in vs})      # (a carga e o fogo entram a cada golpe)
+    return V.PESA_BASE[porte] + (V.PESA_VEZES if varias else 0) + sum(w[porte == 'grande'] * vs.get(c, 0) for c, w in V.PESA.items())
 
 
 def _cinco(x): return math.floor(20 * x + .5) / 20      # em passos de 5%, que é como a mesa lê
@@ -606,17 +615,17 @@ def _encolhe(v, u):
 def _piso(g, gb, porte): return tuple(min(x, y) if porte == 'grande' else min(y, 0) for x, y in zip(gb.get('acerto', (0,) * 6), g['acerto']))      # o acerto que não encolhe: na que paga Mana, o que já é dela; na pequena, zero
 
 
-def _cabe(g, gb, porte, mana=0):
+def _cabe(g, gb, porte, mana=0, area=False):
     """O TETO (V.TETO): do Grão-Mestre para o Iniciante, cada grau fica com o maior passo de V.TETO_PASSOS que cabe na faixa do porte; e nenhum grau fica acima do seguinte. O que a técnica que dá o golpe traz de seu não
     encolhe: só o acerto e o dano que a trança tem a mais, e o que a outra põe; se nem a metade basta, o golpe da pequena bate mais leve"""
     piso = _piso(g, gb, porte); dela = [c for c in V.CARREGA if c in g and c not in gb]; vale = lambda v: abs(v[0]) * v[1] if isinstance(v, (tuple, list)) else abs(v)
-    out = {c: list(v) for c, v in g.items()}; teto = V.TETO['miuda' if 0 < mana <= V.MIUDA else porte]
+    out = {c: list(v) for c, v in g.items()}; teto = [_forca({c: v[i] for c, v in gb.items()}, porte) + V.TETO_AREA for i in range(6)] if area else V.TETO['miuda' if 0 < mana <= V.MIUDA else porte]
     for i in reversed(range(6)):
         x = {c: v[i] for c, v in g.items()}; mais = x['acerto'] - piso[i]
         for t, u, leve in V.TETO_PASSOS:
             y = dict(x, acerto=piso[i] + round(mais * t), **{c: _encolhe(x[c], u) for c in dela})
             if 'dano' in x: y['dano'] = x['dano'] if t == leve == 1 else _cinco((1 + (x['dano'] - 1) * t if x['dano'] > 1 else x['dano']) * leve)
-            if _forca(y, porte) <= teto[i]: break
+            if _forca(y, porte) <= teto[i] + 1e-6: break
         if i < 5:                                           # nenhum grau acima do seguinte (o acerto que já é da que dá o golpe não se mexe)
             y['acerto'] = max(piso[i], min(y['acerto'], out['acerto'][i + 1])); y.update({c: out[c][i + 1] for c in ('dano', *dela) if c in y and vale(y[c]) > vale(out[c][i + 1])})
         for c in y: out[c][i] = y[c]
@@ -645,7 +654,8 @@ def _junta(k1, k2):
     if reparte: meio = lambda x: -(-x // 2); g['acerto'] = tuple(x + meio(y - x) for x, y in zip(gb.get('acerto', z), g['acerto']))      # o acerto a mais da outra, pela metade
     if hb['alvo'] in V.AREA: g.update({c: tuple(meio(x) for x in g[c]) for c in V.AREA_MEIO if c in g and c not in gb})      # na que pega vários, a corrida e a Defesa também
     if hb['alvo'] in V.AREA and not grande and any(c in g and c not in gb for c in V.AREA_PESA): g['dano'] = tuple(round(x * V.AREA_DANO, 2) for x in g['dano'])      # e a pequena que deixa mais alguma coisa em cada um bate mais leve
-    if hb['alvo'] == 'um': _cabe(g, gb, hb['porte'], hb.get('mana', 0) if grande else 0)        # a que acerta um: as duas somadas não passam da faixa de uma Arte do porte dela
+    if hb['alvo'] in ('um', 'si'): _cabe(g, gb, hb['porte'], hb.get('mana', 0) if grande else 0)      # as duas somadas não passam da faixa de uma Arte do porte dela
+    elif grande and hb['alvo'] != 'linha': _cabe(g, gb, 'grande', area=True)
     _cresce(g, _piso(g, gb, hb['porte']))
     h = dict(arvore='tranca', ramo=0, porte=hb['porte'], alvo=hb['alvo'], alc=hb['alc'] if grande or hb['alvo'] != 'um' else _alcance(hb['alc'], hl['alc'], armas), g=g, tranca=True, de=tuple(sorted((k1, k2))),
              acoes=hb['acoes'] if grande or hb['acoes'] == 'resto' else max(x for x in (hb['acoes'], hl['acoes']) if x != 'resto'), cena=hb.get('cena') or hl.get('cena') or 'o duelo')
@@ -676,7 +686,7 @@ def recusa_par(k1, k2):
     b, l = _papeis(k1, k2); hb, hl = _pai(b), _pai(l)
     if hl['porte'] == 'grande': return 'duas que pagam Mana não se trançam'
     if _armas(k1, k2) == (): return 'não há arma que sirva às duas'
-    if (hb.get('escudo') or hl.get('escudo')) and _armas(k1, k2) and not any(__import__('tabelas').FAMILIAS[x]['maos'] == 1 for x in _armas(k1, k2) if x in __import__('tabelas').FAMILIAS): return 'uma pede o escudo e a outra, as duas mãos na arma'
+    if (hb.get('escudo') or hl.get('escudo')) and _armas(k1, k2) and not any(__import__('tabelas').FAMILIAS[x]['maos'] == 1 for x in _armas(k1, k2) if x != 'punho' and x in __import__('tabelas').FAMILIAS): return 'uma pede o escudo no braço e uma arma de uma mão, e a outra não deixa'
     if _muitos(hl): return f'{N(b)} e {HB.nome(l)} não cabem no mesmo gesto'
     if hb.get('so_em') and hl.get('so_em'): return 'cada uma pede o inimigo de um jeito'
     if hl.get('so_em') and hb['alvo'] != 'um': return 'uma só pega quem está de um jeito, e a outra não escolhe um inimigo'
