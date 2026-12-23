@@ -320,7 +320,7 @@ def _opcoes(E, pid, L):
 
 def _motivo(E, pid, L):
     """o que a caixa diz ao lado das respostas: até quando dá para fazer, e a chance de cada jeito, com o dia em que foi medida"""
-    return f"até o Dia {L['ate']}" + (f"; no Dia {_dia(E)}, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else f"; {chance_diz(E, pid, L)}" if L['mod'] == 'vigia' else '') + ('; cada dia que passa fica mais difícil' if L['mod'] == 'perdido' else '')
+    return f"até o Dia {L['ate']}" + (f"; no Dia {_dia(E)}, {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE else '') + ('; cada dia que passa fica mais difícil' if L['mod'] == 'perdido' else '')
 
 
 def fresco(E, xid, x):

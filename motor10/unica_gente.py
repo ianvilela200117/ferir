@@ -3539,12 +3539,13 @@ def comando(script, a=None):
     import estado, ato
     if script == 'mercado' and 'coisa' in c[1] and len(pos) > 1:      # (a equipe, a estrada) o bem pelo nome, como no `comprar` de sempre (porta.por_nome): `comprar couro Incomum 2 fiado` era recusado ("veio Incomum")
         q = __import__('porta').por_nome(['preco'] + pos[1:])[1:]; pos = [pos[0]] + (q if len(q) < 2 or any(y.isdigit() for y in pos[1:]) else q[:-1])
-    k, nomes = c; E = estado.carrega(); pos, op = estado.eu_dito(E, pos, op); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
-    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
+    k, nomes = c; E = estado.carrega(); pos, op = estado.eu_dito(E, pos, op); pid = estado.pessoa_dita(E, op.pop('quem', None)); x = dict(op)
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)
     if 'feitico' in nomes: pos = T.feitico_dito(pos, 1 + nomes.index('feitico'), E['gente'][pid].get('feiticos') or ())      # (a equipe, feitiços) "guarda faca de gelo", em três palavras, como no lancar
     for nome, v in zip(nomes, pos[1:]): x.setdefault(nome, v)
     if nomes[-1:] == ('feitico',) and len(pos) > len(nomes): x['feitico'] = _feitico_dito(' '.join(pos[len(nomes):])) or x['feitico']      # (a equipe, acertos) `guarda Prender`, `truque fio aceso`: como a mesa o escreve
+    for q in ('alvo', 'para', 'ids'):                      # (a equipe, o jogador de ofício) `cura.py emplastro eu`: `eu` é o personagem de hoje, como no `tratar eu`; antes, "Ferord morreu no Dia 183"
+        if 'eu' in str(x.get(q) or '').split(','): x[q] = ','.join(estado.pessoa_dita(E, z) if z == 'eu' else z for z in x[q].split(','))
     x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
     if 'ids2' in x: x['ids'] = ','.join(filter(None, (x['ids'], x.pop('ids2'), x.pop('ids3', None))))
     unica._dominios(); _falta(script, pos[0], k, nomes, x)
