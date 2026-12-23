@@ -68,7 +68,7 @@ def _vocabulario(n):
         povos=hum['mods'] == {} and hum['tracos'] == [] and hum['coragem'] == 0 and hum['corpo'] == 'gente' and hum['fortes'] == () and hum['contra'] is None
             and all(set(r['tracos']) <= set(T.TRACOS_POVO) and r['corpo'] in TP.CORPOS and set(r['mods']) <= set(T.ATRIBUTOS[:6]) and set(r['mods_novos']) <= set(T.ATRIBUTOS[6:])
                     and set(r['fortes']) <= set(TT.CAMINHOS) and (pv == 'humano') == (len(r['fortes']) != 2) and r['vantagem'][0] and r['desvantagem'][0] for pv, r in TP.POVOS.items()),      # (o Dia 310) a soma zero saiu, a pedido do jogador: cada povo tem uma vantagem e uma desvantagem grandes
-        paginas=set(TMS.ARMADILHAS) == set(M.ARMADILHAS) and set(TMS.MOLDES) == set(M.MOLDES) and set(TMH.TESTES) == {'escondido', 'escutar', 'achar', 'gazua', 'desarmar', 'arrombar', 'atencao'},
+        paginas=set(TMS.ARMADILHAS) == set(M.ARMADILHAS) and set(TMS.MOLDES) == set(M.MOLDES) and set(TMH.TESTES) == {'escondido', 'escutar', 'achar', 'gazua', 'desarmar', 'arrombar', 'atencao', 'furto'},      # (a equipe, sombra) o furto entrou na lista: foi ligado, com freio (sombra.py)
         costas=T.COSTAS == dict(desde=4, acerto=4, dados=3) and TB.NUCLEO_DESDE == 3)
     ruim = [k for k, v in certo.items() if not v]
     return [('B1 O VOCABULÁRIO COMUM (as páginas): 17 caminhos com a manha; os eventos masmorra, masmorra_vida e dragão; os quatro módulos; a tocha; a gazua (10 de prata) e a chave (sem preço); '

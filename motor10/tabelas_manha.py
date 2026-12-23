@@ -1,6 +1,6 @@
 """tabelas_manha.py, MOTOR 10, ETAPA 4b: TODOS os números do ladino (capítulo 18; o contrato: projeto/ETAPA_4B.md, seção 12).
 
-A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura. Sobe pela escada das armas (40, 160, 500, 1.500 blocos,
+A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura, e a mão na bolsa. Sobe pela escada das armas (40, 160, 500, 1.500 blocos,
 vezes o talento), com feito de Mestre para cima. Todo teste do ladino é 2d20 + os dados e o bônus do atributo (o peso: tabelas.py) + a mão de manha (+ o dom escondido, + o +2 do povo) contra um número.
 A GAZUA É A ARMA, A FECHADURA É A ARMADURA: conta a diferença de categoria (o item decide).
 Mudar o ladino é mudar esta página e rodar `provas_manha.py` (ou `provas_mundo.py`, que o chama). O preço da gazua e da tocha, e o que o povo gasta de tocha, moram no
@@ -13,6 +13,7 @@ TESTES = {'escondido': ('Agilidade', True), 'escutar': ('Percepção', True), 'a
 NOMES = {'escondido': 'andar escondido', 'escutar': 'escutar', 'achar': 'achar', 'gazua': 'abrir a fechadura', 'desarmar': 'desarmar a armadilha',
          'arrombar': 'arrombar', 'atencao': 'notar a emboscada'}        # como cada teste se diz à mesa
 
+TESTES['furto'] = ('Agilidade', True); NOMES['furto'] = 'a mão na bolsa'      # (a equipe, sombra) o furto, ligado
 # ---------- as contas (o número contra o qual se rola) ----------
 ACHAR = (20, 6)             # 2d20 + Percepção + manha, contra 20 + 6 por categoria do que está escondido (a armadilha, a passagem, o fundo falso)
 GAZUA = (24, 8)             # (a régua de antes do peso novo) contra 24 + 8 × (a categoria da fechadura ou da armadilha − a da gazua)
@@ -35,10 +36,10 @@ TREINO_ESFORCO = 'pesado'   # o treino em casa (`manha.py treinar N`, com uma ga
 TREINO_PEDE_GAZUA = True    # sem gazua não há fechadura para treinar: o treino em casa pede uma
 CHANCE_CATS = (0, 1, 2)     # a mesa do ladino mostra a chance contra estas categorias (Comum, Incomum, Rara)
 
-# ---------- o furto (fica escrito; entra na etapa 3, com a gente que lembra e a vila com justiça) ----------
+# ---------- o furto (a regra mora no sombra.py; o alerta da vila, a bolsa gorda e o cepo, no tabelas_sombra.py) ----------
 FURTO = dict(contra=20, guarda=4, leva='1d6', pena=3, preso_dias=3)     # 2d20 + Agilidade + manha contra 20 + a Percepção da vítima (tabelas.passivo) (+4 se guarda ou mercador);
                             # passou: 1d6 × (1 + metade do grau de manha) de prata; falhou por 5 ou mais: crime (devolve e paga o triplo, ou 3 dias preso)
-FURTO_LIGADO = False        # desligado nesta etapa: o `manha.py furtar` recusa com a frase (o ladino de começo tiraria uns 34 de prata por dia da bolsa da vila: é mina)
+FURTO_LIGADO = True         # (a equipe, sombra) ligado, com freio: o alerta da vila (tabelas_sombra.ALERTA) põe a renda dele na diária dos outros ofícios (provas_manha.py, 18.13); sem o freio era mina (uns 34 por dia)
 
 # ---------- a vila de teste (manha.na_vila): o Quim, o ladino da vila ----------
 QUIM = dict(id='quim', nome='Quim', sobre='o sobrinho do Lino; abre trinco, anda calado e acha o que os outros não veem', nivel=14, molde='arqueiro',

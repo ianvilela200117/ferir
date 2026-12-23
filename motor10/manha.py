@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """manha.py, MOTOR 10, ETAPA 4b: O LADINO (capítulo 18; os números no tabelas_manha.py; o contrato: projeto/ETAPA_4B.md, seção 12).
 
-  A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura (e o furto, que fica escrito para a etapa 3).
+  A MANHA é o 17º caminho, o ofício do ladino: andar escondido, escutar, achar e desarmar armadilha, abrir fechadura, e a mão na bolsa (o furto, que mora no sombra.py).
   Um caminho só para tudo isso, porque é uma mão só. Sobe por blocos como as armas (40, 160, 500, 1.500, vezes o talento); de Mestre para cima pede um FEITO:
   abrir uma fechadura ou desarmar uma armadilha Rara de verdade (o Lendário, uma Épica), não no treino.
   TODO TESTE DO LADINO é o dado do jogador (teste.rola: declarado e rolado uma vez): 2d20 + os dados e o bônus do atributo (o peso novo: tabelas.py) + a mão de manha (Iniciante +2 ... Lendário +8)
@@ -11,7 +11,7 @@
   em uso (a mão não soma). Falhar por 5 ou mais entorta a gazua (ou gasta a arma de arrombar), e dispara a armadilha em quem desarmava.
   COMO SE APRENDE: na masmorra, cada bloco que fecha lá dentro em que a pessoa andou escondida, escutou, procurou, abriu ou desarmou soma 1 bloco de treino
   (no máximo 1 por bloco: quem conta é a masmorra, pelo `treino`); em casa, `manha.py treinar N`, com uma gazua (a fechadura velha, o passo macio no pátio): bloco pesado.
-  O FURTO fica escrito (tabelas_manha.FURTO) e entra na etapa 3, com a gente que lembra e a vila com justiça: hoje o comando recusa.
+  O FURTO (sombra.py): a bolsa é de alguém com nome, a vila fica alerta, e quem é pego responde à guarda (a multa ou o cepo). Só no mundo de verdade: a vila de teste recusa.
 
 Uso em código (o que as outras frentes chamam; nenhuma grava sozinha, a não ser na_vila, treinar, sobe e o main: devolvem efeitos, e quem chama os põe no evento dele):
   grau(p) · gazua_de(E, pid) · contra(E, pid, teste, cat) · testa(E, pid, teste, contra=None, cat=None, o_que=None, oculto=False, mais=0, pedra=False)
@@ -22,7 +22,10 @@ Uso de linha de comando (o personagem do jogador, ou quem=ID):
   python3 manha.py ver [ID]                  a mão do ladino: o grau, os blocos, o feito, a gazua, e a chance de cada teste hoje (só olha)
   python3 manha.py chance TESTE CATEGORIA    (só olha) a chance de achar, abrir (gazua), desarmar ou arrombar contra a categoria, com a ferramenta que você leva
   python3 manha.py treinar N                 N blocos de treino em casa, com uma gazua (bloco pesado; a mão sobe quando os blocos chegam)
-  python3 manha.py furtar ALVO               o furto fica escrito para a etapa 3: hoje recusa
+  python3 manha.py furtar                    (só olha) as bolsas de hoje: a chance de levar e a de ser pego, o alerta da vila; `furtar NOME ver` diz a de uma pessoa só
+  python3 manha.py furtar NOME               a mão na bolsa de NOME: 1 bloco, de dia, uma tentativa por pessoa por dia. Pego: `manha.py multa` ou `manha.py cepo` (3 dias)
+  python3 manha.py recado | olheiro | achado um bloco de quem não tem prata, um de cada por dia: o honesto (2 de prata), o torto (3, com teste) e a moeda no chão (`manha.py devolve`)
+  python3 manha.py solta "por quê"           a mão do Mestre: a cena mudou, e a guarda solta o personagem
 TESTE: achar gazua desarmar arrombar · CATEGORIA: Comum Incomum Raro Épico Único Lendário (ou 0 a 7)
 """
 import sys
@@ -324,7 +327,7 @@ def voce(E):
     tem_gazua = any(it.get('dono') == pid and it.get('tipo') == 'gazua' for it in E['itens']['itens'].values())
     if not (grau(p) or blocos_de(p) or feito_de(p) >= 0 or tem_gazua): return []
     L = ver(E, pid)
-    return [f"**A manha** (o ladino; `manha.py ver` · `manha.py treinar N`): " + L[0].split(': ', 1)[1]] + L[1:]
+    return [f"**A manha** (o ladino; `manha.py ver` · `manha.py treinar N`" + (' · `manha.py furtar`' if __import__('gente').tem(E) else '') + '): ' + L[0].split(': ', 1)[1]] + L[1:]      # (a equipe, sombra) a mão na bolsa, onde ela vale
 
 
 def so_mestre(E):
@@ -349,10 +352,8 @@ def _cat(x):
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    if not pos or pos[0] not in ('ver', 'chance', 'treinar', 'furtar'): print(__doc__); return
-    if pos[0] == 'furtar':
-        sys.exit('O furto fica escrito e entra na etapa 3, quando a gente lembrar de quem a roubou e a vila tiver quem vigie: hoje não se furta '
-                 '(sem memória nem guarda, o ladino tiraria a bolsa da vila inteira). A regra está no capítulo 18.')
+    if pos and pos[0] in __import__('sombra').COMANDOS: return __import__('sombra').comando(pos, op)      # (a equipe, sombra) a mão na bolsa, a multa e o cepo, e o dia de quem não tem prata
+    if not pos or pos[0] not in ('ver', 'chance', 'treinar'): print(__doc__); return
     import estado
     E = estado.carrega(); pid = op.get('quem') or (pos[1] if pos[0] == 'ver' and len(pos) > 1 else None) or estado.eu(E)
     pid = estado.pessoa_dita(E, pid)      # (a equipe, acertos)
