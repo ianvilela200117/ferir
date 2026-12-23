@@ -234,7 +234,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     import unica_oficio; ordens = unica_oficio.ORDENS['encanto']      # (a etapa 310, a parte 10) as ordens das únicas da mesa de runas
-    cmds = ('ver', 'pede', 'fazer', 'gravar', 'runa', 'continua', 'larga', 'jornal', 'runas', 'quebra') + tuple(ordens)
+    cmds = ('ver', 'pede', 'fazer', 'gravar', 'pedra', 'runa', 'continua', 'larga', 'jornal', 'runas', 'quebra') + tuple(ordens)
     if not pos or pos[0] not in cmds: print(__doc__); return
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 encanto.py {exemplo}`')
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
@@ -252,6 +252,11 @@ def main(a=None):
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de mesa de runas aqui.'); return
     if pos[0] == 'pede': print(oficio.pede(E, pid, peca(1))); return
     if pos[0] == 'fazer': out = oficio.forjar(E, pid, peca(1), blocos=num('blocos'), nucleo=op.get('nucleo'))['texto']
+    elif pos[0] == 'pedra':                                # (a bancada inteira) a pedra de feitiço
+        import bancada
+        if len(pos) < 3: falta('diga o feitiço e a categoria', 'pedra seta Comum')
+        if op.get('conta') or 'conta' in pos[3:]: print(bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), so_conta=True)['texto']); return
+        out = bancada.grava_pedra(E, pid, pos[1], pos[2], com=op.get('com'), blocos=num('blocos'), fogo=op.get('fogo'))['texto']
     elif pos[0] == 'gravar':
         if len(pos) < 3: falta('diga a peça e o feitiço', 'gravar i0007 prender com=anselmo')
         out = gravar(E, pid, pos[1], pos[2], para=op.get('para'), com=op.get('com'), blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'gravar', pos[3:], op))['texto']

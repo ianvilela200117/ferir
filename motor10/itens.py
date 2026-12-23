@@ -302,7 +302,7 @@ def _magia(tipo, c, nome, efeitos, sob, familia, material, cobre, mais):
         if efeitos: sys.exit(f'o {tipo} não leva efeito')
         if tipo == 'elixir':
             pocao = mais.pop('pocao', None)
-            if pocao not in M.POCOES: sys.exit(f'poção desconhecida: "{pocao}" (use: {", ".join(M.POCOES)})')
+            if pocao not in M.POCAO_NOME: sys.exit(f'poção desconhecida: "{pocao}" (use: {", ".join(M.POCAO_NOME)})')
             if c <= M.POCAO_ATE: sys.exit(f'do Comum ao {CATS[M.POCAO_ATE]} a poção é um bem, na carga ({pocao}:{c}); elixir é do {CATS[M.POCAO_ATE + 1]} para cima')
             it = dict(tipo='elixir', pocao=pocao, nome=nome or f'elixir de {pocao} {CATS[c]}', dur=[1, 1], **base)
         else:
@@ -366,7 +366,7 @@ def janela(it):
         for h in it.get('historia', [])[-3:]: L.append(f'  · {h}')
         return '\n'.join(L)
     if it['tipo'] in ('elixir', 'escrito'):
-        L.append(f"Categoria: {CATS[c]}      " + (f"Elixir: {M.POCOES[it['pocao']]}, uma dose (bebida, some)" if it['tipo'] == 'elixir' else 'Escrito: ensina ' + ', '.join(T.nome_feitico(f) for f in it['feiticos'])))
+        L.append(f"Categoria: {CATS[c]}      " + (f"Elixir: {M.POCAO_NOME[it['pocao']]}, uma dose (bebida, some)" if it['tipo'] == 'elixir' else 'Escrito: ensina ' + ', '.join(T.nome_feitico(f) for f in it['feiticos'])))
         if it.get('dono'): L.append(f"Dono: {it['dono']}")
         for h in it.get('historia', [])[-3:]: L.append(f'  · {h}')
         return '\n'.join(L)
@@ -392,7 +392,8 @@ def janela(it):
     a, q = pede(it); L.append(f"Pede: {a} {q}" if q else 'Pede: nada')
     for e in it.get('encantos') or []: L.append(f"Encanto: {T.nome_feitico(e['feitico'])} (grau {e['grau']})" + (f", gravado por {e['feito_por']}" if e.get('feito_por') else '') + (f", Dia {e['dia']}" if e.get('dia') else ''))
     if it.get('benta') is not None: L.append('Benta: conta inteira contra o que não tem corpo (por uns dias)')
-    if it.get('veneno'): L.append(f"Veneno na lâmina: uma dose {FEM[it['veneno']['cat']]} (a primeira ferida envenena; seca em um dia)")
+    if (it.get('veneno') or {}).get('tipo'): import tabelas_bancada as TB_; L.append(f"{TB_.OLEO[it['veneno']['tipo']][0].upper() + TB_.OLEO[it['veneno']['tipo']][1:]} na arma: um banho {T.CATS[it['veneno']['cat']]} ({TB_.OLEO_GOLPES[it['veneno']['cat']]} golpes; seca em um dia)")      # (a bancada inteira)
+    elif it.get('veneno'): L.append(f"Veneno na lâmina: uma dose {FEM[it['veneno']['cat']]} (a primeira ferida envenena; seca em um dia)")
     mo = it.get('maldita')                                  # a peça maldita parece uma peça comum: só quem a leu (o rito de ler) sabe
     if isinstance(mo, dict) and mo.get('lida'): L.append(f"MALDITA (lida): {mo.get('nome')} ({FEM[mo['cat']] if isinstance(mo.get('cat'), int) else '?'}, {mo.get('tipo')}): quem a puser em uso pega a maldição, e a mão não a larga")
     if it.get('efeitos'): L.append('Efeitos: ' + ' · '.join(frase_efeito(e, c) for e in it['efeitos']))

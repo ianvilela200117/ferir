@@ -66,7 +66,7 @@ def mana_diz(f):
 
 def tem_magia(f):
     """este lutador traz magia para a luta? (então a luta inteira é de magia: os outros também podem ser alvo dela)"""
-    return bool(f.get('feiticos') or f.get('foco') or f.get('amuleto') or f.get('encantos') or f.get('carga') or f.get('elixires') or f.get('fases') or f.get('benzido')
+    return bool(f.get('feiticos') or f.get('foco') or f.get('amuleto') or f.get('encantos') or f.get('carga') or f.get('elixires') or f.get('fases') or f.get('benzido') or f.get('males_p')
                 or f.get('pena_magia') or f.get('maldito') or f.get('maldicoes') or any(t in T.TRACOS_NOVOS for t in f.get('tracos') or ())
                 or any(w and w.get('veneno') is not None for w in (f.get('arma'), f.get('arma2'))) or _arte_grande(f))
 
@@ -87,6 +87,7 @@ def prepara(S, f):
     f.setdefault('firmeza0', T.FIRMEZA_BASE + f['vontade_b'] / 2 + f.get('maestria', 0) / 2); f.setdefault('doses', 0); f.setdefault('curado', 0)
     if f.get('benzido'): f['est']['benzido'] = TM.PRAZO_SEM_FIM
     if isinstance(f.get('guarda_p'), int) and not isinstance(f['guarda_p'], bool): f['est']['guarda_p'] = max(f['guarda_p'], f['est'].get('guarda_p', -1) if f['est'].get('guarda_p') is not None else -1)      # a poção de guarda bebida antes da luta (marca.guarda)
+    for k_, v_ in (f.pop('males_p', None) or {}).items(): f['males'] = {**(f.get('males') or {}), k_: max(v_, (f.get('males') or {}).get(k_, 0))}      # (a bancada inteira) a poção de cinza ou de sapo bebida antes da luta
     if sem_vida(f): f['moral'] = 'firme'                                # quem não tem vida não testa a coragem: não foge
     if f['feiticos']:
         if not f.get('mana_max'): f['mana_max'] = T.mana_max(at.get('Afinidade', 40), at.get('Vontade', 45), f.get('maestria', 0))
@@ -160,7 +161,7 @@ def custo(f, k):
     if L._jura(f) == 'sangue_feitico': return 0             # (fase 3) a Jura do Sangue no Feitiço paga com o braço
     q = T.FEITICOS[k]['mana'] + (TM.NO_CUSTO if ve(f, 'no') else 0)
     return max(1, q - unica_luta.mana_menos(f, k)) if f.get('unicas') or f.get('uni_mana') else q      # (a parte 10) a mão que gasta menos; o lugar armado que cobra mais
-def acoes(ac): return 1 if ac[0] == 'bebe' else TM.ACOES[T.FEITICOS[ac[1]]['grau']]
+def acoes(ac): return 1 if ac[0] in ('bebe', 'atira') else TM.ACOES[T.FEITICOS[ac[1]]['grau']]
 
 
 def jogada(bon, forcado=False, certa=False, um=False):
@@ -385,7 +386,8 @@ def lanca(S, f, k, alvo=None, casa=None, fonte=None, osso=False, campo=None, dom
         else: e['carregado'] = False
         if iid: _lista(f, 'encantos_gastos').append([iid, e['idx']])
         L.diz(S, f"  {f['nome']} solta o encanto de {e['nome']}")
-        if S.get('unicas'): unica_luta.encanto(S, f, e)      # (a parte 10) a Runa que Volta
+        if e.get('solta'): import bancada; bancada.pedra_foi(S, f, e)      # (a bancada inteira) a pedra de feitiço se parte
+        elif S.get('unicas'): unica_luta.encanto(S, f, e)      # (a parte 10) a Runa que Volta
     if S.get('unicas') and fonte is None: unica_luta.lancou(S, f, k)
     colados = [x for x in L.inimigos(S, f) if L.dist(f, x) <= 1]
     if colados:                                                  # lançar com o inimigo colado: ele bate antes
@@ -861,7 +863,8 @@ def pocoes(f, tipo):
     return sorted(out, key=lambda t: -t[0])
 
 
-def nome_pocao(n, c): return f"{('o elixir de ' + n) if c > 2 else ({'antídoto': 'o antídoto', 'cura': 'a poção de cura', 'mana': 'a poção de Mana', 'guarda': 'a poção de guarda', 'fúria': 'a poção de fúria'}.get(n, n))} {T.CATS[c]}"
+from tabelas_bancada import BEBER as M_BEBER, NOVAS as M_NOVAS
+def nome_pocao(n, c): return f"{('o elixir de ' + n) if c > 2 else ({**{k: ('a ' if v.startswith('poção') else 'o ') + v for k, v in M_NOVAS.items()}, 'antídoto': 'o antídoto', 'cura': 'a poção de cura', 'mana': 'a poção de Mana', 'guarda': 'a poção de guarda', 'fúria': 'a poção de fúria'}.get(n, n))} {T.CATS[c]}"
 
 
 def bebe(S, f, bem, alvo=None):
@@ -897,6 +900,7 @@ def bebe(S, f, bem, alvo=None):
     elif n == 'guarda':
         s = a.setdefault('est', {}); s['guarda_p'] = max(c, s.get('guarda_p') if s.get('guarda_p') is not None else -1)
         L.diz(S, f"  {quem}: conta como tendo amuleto {T.CATS[c]} até o fim da luta")
+    elif n in M_BEBER: import bancada; bancada.bebeu(S, a, n, c, quem)      # (a bancada inteira) o fôlego, a cinza, o sapo, a coruja
     elif n == 'fúria':
         a.setdefault('est', {})['furia'] = [TM.ESTADOS['furia']['rodadas'], c]
         w = L.arma_de(S, a); L.diz(S, f"  {quem}: " + (f"+{TM.ESTADOS['furia']['acerto']} no acerto e {TM.ESTADOS['furia']['defesa']} na Defesa por {TM.ESTADOS['furia']['rodadas']} rodadas" if w['cat'] <= c else f"a fúria {T.CATS[c]} não alcança quem empunha {w['nome']}").replace('-', '−'))
@@ -1014,8 +1018,9 @@ def decide(S, f, o, pagou):
     if f['estado'] != 'pe' or f['chao']: return None
     if f.get('controla'):
         a = o.get('acao')
-        if a not in ('lancar', 'beber', 'usar'): return None
-        return dict(lancar=_ordem_lancar, beber=_ordem_beber, usar=_ordem_usar)[a](S, f, o)
+        if a not in ('lancar', 'beber', 'usar', 'atirar'): return None
+        import bancada                                      # (a bancada inteira) o frasco
+        return dict(lancar=_ordem_lancar, beber=_ordem_beber, usar=_ordem_usar, atirar=bancada.vai)[a](S, f, o)
     return escolhe(S, f)
 
 
@@ -1077,7 +1082,7 @@ def _ordem_usar(S, f, o):
 
 def _fim_da_ordem(S, f):
     o = S['ordens'].get(f['nome']) or {}
-    if o.get('acao') in ('lancar', 'beber', 'usar') and not o.get('sempre'): _volta(S, f)
+    if o.get('acao') in ('lancar', 'beber', 'usar', 'atirar') and not o.get('sempre'): _volta(S, f)
     elif o.get('sempre') and f.get('mana', 0) < custo(f, o['feitico']):
         _volta(S, f, f"{f['nome']} ficou sem Mana para seguir lançando {nome(o['feitico'])} ({f.get('mana', 0)} de {custo(f, o['feitico'])})")
 
@@ -1085,6 +1090,7 @@ def _fim_da_ordem(S, f):
 def faz(S, f, ac):
     """a ação de magia (o luta._turno chama): lançar, soltar o encanto ou beber"""
     if ac[0] == 'bebe': bebe(S, f, ac[1], ac[2]); x = ac[3]
+    elif ac[0] == 'atira': import bancada; bancada.atira(S, f, ac[1], ac[2]); x = ac[3]      # (a bancada inteira) o frasco
     else:
         x = ac[4]; dm = x.get('dominio') or (not x.get('ordem') and x.get('fonte') is None and 2 <= T.FEITICOS[ac[1]]['grau'] < GRAU5 and dominio_pronto(S, f))      # (fase 1b) o robô solta o Domínio no primeiro feitiço de grau 2 ou mais (o grau 5, não: fase 5b)
         lanca(S, f, ac[1], ac[2], ac[3], fonte=x.get('fonte'), osso=x.get('osso'), campo=x.get('campo'), dominio=dm, preco=x.get('preco'))
@@ -1108,6 +1114,8 @@ def escolhe(S, f):
             r = _encanto_robo(S, f, e['feitico'], perto, d, i)
             if r: return r
     r = _bebe_robo(S, f)
+    if r: return r
+    if f.get('carga'): import bancada; r = bancada.robo(S, f)      # (a bancada inteira) o frasco
     if r: return r
     sabe = f.get('feiticos') or []
     if not sabe: return None
@@ -1228,7 +1236,7 @@ def _acha_feitico(f, pal):
 
 def ordem(S, f, acao, pal):
     """a ordem de magia de quem o jogador comanda, conferida: o feitiço que ele sabe (e que se lança na luta), o alvo de pé, a casa ao alcance; a poção que leva; o encanto carregado"""
-    antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('lancar', 'beber', 'usar') else antes
+    antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else antes
     o = dict(acao=acao, antes=antes); fl = []
     pr = [x for x in pal if _sem_acento(x).startswith('preco=')]; pal = [x for x in pal if x not in pr]      # (fase 5b) o preço do grau 5: preco=nucleo|anos|mana
     while pal and pal[-1] in FLAGS: fl.append(pal.pop())
@@ -1252,6 +1260,7 @@ def ordem(S, f, acao, pal):
         if 'dominio' in fl and not dominio_pronto(S, f): sys.exit(f'{f["nome"]} não tem o Domínio pronto (o foco com ele, inteiro, uma vez por luta)')
         elif pr: sys.exit(f'o preço (preco=) é só do feitiço de grau 5; {nome(k)} é de grau {grau(k)}')
         o.update(feitico=k, sempre='sempre' in fl, osso='osso' in fl, campo=next((x for x in fl if x in ('neblina', 'lama')), None), dominio='dominio' in fl)
+    elif acao == 'atirar': import bancada; bancada.le_ordem(S, f, cab, o)      # (a bancada inteira) o frasco
     elif acao == 'beber':
         if len(cab) != 1: sys.exit(f'beber o quê? {f["nome"]} leva: {", ".join(_leva(f)) or "nenhuma poção"}')
         b = cab[0]; n = b.partition(':')[0]

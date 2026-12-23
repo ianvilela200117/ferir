@@ -471,6 +471,7 @@ def _pilha(S, a, e, w, extra):
     os ESTADOS (o alvo exposto ×1,5; quem bate amolecido ×0,75) e a COURAÇA do alvo (em curva, até 75%); a TÉCNICA e o DOM chegam nas fases 2 e 3. A varredura: metade."""
     ef = w.get('efeitos') or {}; pc = ef.get('gume') or 0; cz = ef.get('cacadora')
     if cz and cz[1] == tipo_alvo(e): pc += cz[0]
+    if w.get('banho'): import bancada; pc += bancada.oleo_pecas(e, w)      # (a bancada inteira) o óleo de fera
     if w.get('un'): import unica_oficio; pc += unica_oficio.golpe_pecas(e, w)      # (a parte 10) o fio assentado, o óleo do altar
     if ef.get('sede') and a.get('sede_acesa'): pc += TPC.SEDE['dano']                       # (fase 5a) a Sede acesa: +50% no grupo PEÇAS
     m = 1 + min(TE.PILHA['pecas'], pc)
@@ -723,6 +724,7 @@ def _depois_1b(S, a, e, w, dano, pv0, pc, vestida, extra):
     """(fase 1b) o golpe tirou PV: a Vampira cura quem bate (no teto da cura do dia); a Sangria e a Brasa abrem filetes; o Aturdir e o Atar enchem a barra da família; o Expõe,
     a Escancara e o Amolece põem o estado; o Medo da peça conta como fonte de medo da rodada (testa no fim dela, junto das outras). Nada disto rola dado."""
     ef = w.get('efeitos') or {}
+    if w.get('banho'): import bancada; bancada.oleo_feriu(S, a, e, w, dano)      # (a bancada inteira) o óleo na arma
     if not ef: return
     vp = ef.get('vampira')
     if vp and a['estado'] == 'pe' and a['pv'] < a['pvmax']:
@@ -1123,7 +1125,7 @@ def _golpe_livre(S, f, porque, quem=None, vinha_de=None):
     meu = arma_de(S, f)['alcance']
     for e in sorted(quem if quem is not None else inimigos(S, f), key=lambda e: -arma_de(S, e)['alcance']):
         w = arma_de(S, e); alc = max(1, w['alcance'])
-        if e['estado'] != 'pe' or e['reac'] <= 0 or w['distancia'] or dist(e, f) > alc: continue
+        if e['estado'] != 'pe' or e['reac'] <= 0 or w['distancia'] or dist(e, f) > alc or (e.get('est') or {}).get('cego'): continue      # (a bancada inteira) quem está cego não dá golpe livre
         if vinha_de is not None and (w['alcance'] <= meu or abs(vinha_de - e['x']) <= alc): continue
         e['reac'] -= 1; return e, golpe(S, e, f, w, livre=porque)
     return None
@@ -1452,7 +1454,7 @@ def _turno(S, f):
         if _raro(f) == 'sangue_quente' and not f.get('sq_apagou') and f['pv'] < f['pvmax'] * 0.25 and ((ac[0] == 'anda' and ac[2]) or ac[0] == 'espera' and f.get('guarda')):      # (fase 3) o fardo do Sangue Quente
             f['sq_apagou'] = True; f['sq_cansa'] = 1; diz(S, f"  o sangue de {f['nome']} esfria: recuar ou guardar abaixo de um quarto do PV apaga o Sangue Quente (e cansa)")
         feitas += 1
-        if ac[0] in ('golpe', 'anda', 'sopro', 'lanca', 'hab', 'unica') and not pagou: pagou = True; f['fol'] -= _peso(S, f)      # a armadura cobra o fôlego dela também na rodada em que se lança
+        if ac[0] in ('golpe', 'anda', 'sopro', 'lanca', 'atira', 'hab', 'unica') and not pagou: pagou = True; f['fol'] -= _peso(S, f)      # a armadura cobra o fôlego dela também na rodada em que se lança
         if ac[0] == 'folego':
             g = rola(T.TOMA_FOLEGO[0]) + T.TOMA_FOLEGO[1]; tinha = max(f['fol'], 0); f['fol'] = min(f['folmax'], tinha + g); f['resguardo'] = True
             fv, fm = _fol_visto(f); fv0 = max(tinha - (f['folmax'] - fm), 0)      # (a conferência do Dia 59) a mesa conta o fôlego sem o dom escondido
@@ -1475,7 +1477,7 @@ def _turno(S, f):
             ws = f['sopro']; f['fol'] -= ws['folego'] * mult; f['sopro_r'] = TB.SOPRO['recarga']; diz(S, f"  {f['nome']} SOPRA")
             for e in _no_sopro(S, f):
                 if f['estado'] == 'pe' and e['estado'] == 'pe': golpe(S, f, e, ws, livre='o sopro')
-        elif ac[0] in ('lanca', 'bebe'):                        # A MAGIA: lançar (1 ação, 2, ou começar o longo), soltar o encanto, beber
+        elif ac[0] in ('lanca', 'bebe', 'atira'):                        # A MAGIA: lançar (1 ação, 2, ou começar o longo), soltar o encanto, beber
             feitas += magia.acoes(ac) - 1
             if not (ac[0] == 'lanca' and S.get('unicas') and unica_luta.vai_lancar(S, f, ac)): magia.faz(S, f, ac)      # (a parte 10) 'inimigo_lanca': a única que cala
             if f.get('canaliza'): _fim(S); break               # quem começou a canalizar não faz mais nada neste turno
@@ -1932,7 +1934,7 @@ def _ordem_nova(S, f, o):
     if isinstance(p, dict) and p.get('acao') == 'unica' and f.get('unicas'):
         meu = o.get('antes') is p                           # (a ordem de magia guardou a única como a ordem "de antes" dela)
         if unica_luta.fica(S, f, p):
-            if meu: a = p.get('antes'); o['antes'] = a.get('antes') if a and a.get('acao') in ('lancar', 'beber', 'usar') else a
+            if meu: a = p.get('antes'); o['antes'] = a.get('antes') if a and a.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else a
             if o.get('postura') and not p.get('postura'): p['postura'] = o['postura']
             p['antes'] = o; return
         if not meu or o.get('sempre'):
@@ -2015,7 +2017,7 @@ def ordem(S, txt):
             alvo = g['nome']
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar', 'dobrar', 'puxar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao in ('lancar', 'beber', 'usar'):                 # A MAGIA: a ordem é conferida inteira aqui (o feitiço que a pessoa sabe, o alvo, a poção que leva, o encanto carregado)
+    if acao in ('lancar', 'beber', 'usar', 'atirar'):       # A MAGIA: a ordem é conferida inteira aqui (o feitiço que a pessoa sabe, o alvo, a poção que leva, o encanto carregado)
         if not S.get('magia'): sys.exit(f'{f["nome"]} não tem magia nesta luta: nem feitiço, nem poção, nem encanto')
         o = magia.ordem(S, f, acao, pal[1:]); o.update({'postura': post} if post else {})
         f['controla'] = True; f['acuado'] = False; _ordem_nova(S, f, o); return
@@ -2035,7 +2037,7 @@ def ordem(S, txt):
         elif acao == 'animar' and resto: sys.exit('"animar" não leva nome (o escudo conta para os seus a 2 casas)')
         antes = S['ordens'].get(f['nome']); antes = antes.get('antes') if antes and antes.get('acao') in ('atar', 'animar') else antes
         f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao=acao, alvo=alvo, antes=antes, **({'postura': post} if post else {})); return
-    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, render; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
+    if acao not in ('atacar', 'segurar', 'avancar', 'recuar', 'folego', 'guardar'): sys.exit(f'ação desconhecida: "{acao}" (use: atacar, segurar, avancar, recuar, folego, guardar, atar, animar, lancar, beber, usar, atirar, render; com os dons de feito: dobrar, puxar ALIADO; com a Sede: sede)')
     alvo = None
     if acao == 'guardar':
         g = acha(resto or '', [x for x in meus if x is not f])

@@ -616,6 +616,8 @@ def valor(E, pid, cat, oficio='forja', lid=None, quarto='acaso', capricho=None, 
     pd, quem, fogo = dons.prumo(E, pid, oficio); po, qo = dons.prumo_oculto(E, pid, oficio)
     c['dons'] = dict(prumo=pd, diz=quem, fogo=fogo, oculto=po, quem_oculto=qo)          # (o conserto da fase 3) o prumo do dom raro escondido vai no dado, não na conta da mesa
     if pd: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + pd))
+    import bancada; pb = bancada.receita_prumo(p, peca)      # (a bancada inteira) a receita própria: o prumo da obra que ele já fez e batizou
+    if pb: c['fx'] = dict(c['fx'], prumo=min(O.PRUMO_MAX, c['fx']['prumo'] + pb)); c['dons']['diz'] = list(c['dons']['diz'] or []) + [f'a sua receita: +{pb} de prumo']
     import arvore; pr, sobra = arvore.prumo(p, oficio, c['fx']['prumo'], O.PRUMO_MAX)      # (a build: nenhum nó morto) o prumo dos nós; o que passa do teto vira cheio
     if pr != c['fx']['prumo'] or sobra: c['fx'] = dict(c['fx'], prumo=pr, tempera=c['fx'].get('tempera', 0) + sobra); c['arvore_cheio'] = sobra
     return unica_oficio.valor(E, pid, oficio, c)            # (a etapa 310, a parte 10) as únicas: o prumo das passivas da classe, e o das ditas nesta obra
@@ -746,7 +748,7 @@ def _diz_bonus(c): return ' e '.join(c.get('bonus_de') or ('Afinidade',))      #
 def _diz_resto(c, junto=' + '):
     """as parcelas do teste de passar que nem toda conta tem: a ferramenta, a Inteligência (a alquimia), a árvore, o povo (o encanto do gnomo e o do meio-orc), a mão de medida
     (a conta escrita fecha com o dado)"""
-    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('medida', 'mão de medida')) if c.get(k))
+    return ''.join((junto if c[k] > 0 else junto.replace('+', '−')) + f"{nome} {abs(c[k]) if c[k] > 0 or '+' in junto else '−' + str(-c[k])}" for k, nome in (('ferramenta', 'ferramenta'), ('intel', 'Inteligência'), ('arvore', 'árvore'), ('povo', 'o povo'), ('receita', 'a sua receita'), ('fogo', 'o fogo'), ('medida', 'mão de medida')) if c.get(k))
 def diz_conta(c, pouco='sai uma abaixo', perde='perde tudo', banca='oficina'):
     partes = f"maestria {c['maestria']} + {_diz_bonus(c)} {c['afinidade']} + {banca} {c['oficina']} + preparo {c['preparo']}{_diz_resto(c)}" + (f" − {-c['pena']} do corpo" if c['pena'] else '')
     return f"2d20 + {c['soma']} ({partes}) contra {c['contra']}: acerta {c['acerta']:.0%} · {pouco} {c['pouco']:.0%} · {perde} {c['perde']:.0%}"
@@ -950,7 +952,7 @@ def forjar(E, pid, peca, blocos=None, nucleo=None, molde=None, rancor=None, refo
     if reforca:                                             # (o turno 77, o pedido do jogador) O REFORÇO: a ferramenta volta à bigorna com a matéria da obra; a soma é a da obra nova
         rv = E['itens']['itens'].get(reforca) or sys.exit(f'não há o item "{reforca}" no Livro de Itens')
         if rv.get('dono') != pid: sys.exit(f"{rv['nome']} não é de {p['nome']}: só se reforça a peça própria")
-        if rv['tipo'] != 'ferramenta' or peca['tipo'] != 'ferramenta': sys.exit('o reforço é de ferramenta (o martelo de forja, a tenaz, o jogo): `forjar ferramenta FORMA CAT reforca=ITEM`')
+        if rv['tipo'] != peca['tipo'] or rv['tipo'] != 'ferramenta' and not __import__('bancada').reforca_ok(E, pid, rv): sys.exit('o reforço é da ferramenta (o martelo de forja, a tenaz, o jogo) e da peça de luta que CRESCE com o dono (o laço no grau 3: a mesa mostra os pontos): a obra tem de ser da mesma peça')      # (a bancada inteira)
         if _fam(rv) != _fam(peca): sys.exit(f"o reforço pede a obra da mesma peça: {rv['nome']} é {_fam(rv)}, e a obra é {_fam(peca)}")
         if rv['dur'][0] <= 0: sys.exit(f"{rv['nome']} está quebrada: conserte antes de reforçar")
         if rv['cat'] >= O.teto(cat, mao(p, of), valor_ferramentas(E, pid, of)[2]): sys.exit(f"{rv['nome']} já está no teto desta obra: o reforço não a sobe")
@@ -983,7 +985,7 @@ def _obra(E, pid, oid=None):
 
 def _nome_obra(E, o):
     if o['tipo'] == 'forjar': return _peca(o['peca'])
-    if o['tipo'] in ('leva', 'gravar'): return o.get('nome') or o['tipo']                   # a leva e a gravação guardam o nome delas ao abrir
+    if o['tipo'] in ('leva', 'gravar', 'pedra'): return o.get('nome') or o['tipo']                   # a leva e a gravação guardam o nome delas ao abrir
     it = E['itens']['itens'].get(o['item']); return f"o ajuste de {it['nome'] if it else o['item']}"
 
 
@@ -1021,6 +1023,7 @@ def remata(E, oid, fecha=False):
     _vivo(E, o['quem'])
     if o['tipo'] == 'leva': import alquimia; F = alquimia.remata(E, o, fecha)          # a leva da alquimia e a gravação do encanto: quem remata é o módulo delas
     elif o['tipo'] == 'gravar': import encanto; F = encanto.remata(E, o, fecha)
+    elif o['tipo'] == 'pedra': import bancada; F = bancada.remata_pedra(E, o)      # (a bancada inteira) a pedra de feitiço
     else: F = _remata_forja(E, o, fecha) if o['tipo'] == 'forjar' else _remata_ajuste(E, o)
     if F.get('rubra'): F['texto'] += '\n' + _diz_larga_rubra(o)      # (a revisão do Dia 310) a obra parou com o dado à vista (a peça, a leva ou a gravação): a mesa diz já aqui o que custa largar; a leva e a gravação só o diziam ao retomar
     return F
@@ -1099,9 +1102,10 @@ def _remata_valor(E, o, fecha=False):
     if ref:                                                  # (o turno 77) O REFORÇO: a peça sobe se a soma a passa; se não, fica como estava e a matéria se gasta
         velho = L.get(ref)
         if it is not None and velho is not None and velho.get('dono') == pid and it['cat'] > velho['cat']:
-            vpad = molde('ferramenta', velho['cat'], oficio=velho.get('forma') if velho.get('forma') in ('martelo', 'tenaz') else velho.get('oficio'))['nome']
+            vpad = molde('ferramenta', velho['cat'], oficio=velho.get('forma') if velho.get('forma') in ('martelo', 'tenaz') else velho.get('oficio'))['nome'] if velho['tipo'] == 'ferramenta' else None
             if velho['nome'] != vpad: it['nome'] = velho['nome']
             it['efeitos'] = [dict(e) for e in velho.get('efeitos') or []] + [e for e in it['efeitos'] if e.get('chave') not in {x.get('chave') for x in velho.get('efeitos') or []}]
+            if velho['tipo'] != 'ferramenta': import bancada; ef += bancada.cresceu(E, pid, velho, it)      # (a bancada inteira) a peça de luta que cresce: o sob medida, os encantos, o laço
             cabe = max(0, it['teto_efeitos'] - sum(1 for e in it['efeitos'] if not e.get('runa')))
             if (it.get('efeitos_livres') or 0) > cabe: it['efeitos_livres'] = cabe
             if not it.get('efeitos_livres'): it.pop('efeitos_livres', None); it.pop('cheios_livres', None)
@@ -1116,6 +1120,7 @@ def _remata_valor(E, o, fecha=False):
     volta = recobro(o.get('materia') or {}) if sai is None and fx.get('recobro') else {}       # o RECOBRO: a obra perdida devolve metade da matéria (para cima, no total)
     ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in volta.items()]
     if nid: ef.append(['item', nid, 'some'])
+    if it is not None: ef += __import__('bancada').receita_feita(E, pid, peca['tipo'], peca.get('familia') or peca.get('material') or peca.get('forma') or peca.get('oficio'))      # (a bancada inteira) a receita própria
     ef.append(['obra', oid, 'fecha'])
     if talento.decidiu(r): ef += talento.mostra(E, pid)
     raro_txt = ''
@@ -1360,7 +1365,7 @@ def larga(E, pid, oid):
         try: F = remata(E, o['id'], fecha=True)
         except SystemExit: F = None                          # a peça mudou de mão, ou o núcleo saiu do Livro: a obra não fecha mais; fica o largar de baixo (sem devolver nada)
         if F: F['texto'] = f"{p['nome']} larga a obra com o dado já caído: ela fecha como ele mandou.\n" + F['texto']; return F
-    ef = [['obra', o['id'], 'fecha']]; leva_materia = o['tipo'] in ('forjar', 'leva', 'gravar'); volta = leva_materia and o['blocos'] == 0 and not caiu
+    ef = [['obra', o['id'], 'fecha']]; leva_materia = o['tipo'] in ('forjar', 'leva', 'gravar', 'pedra'); volta = leva_materia and o['blocos'] == 0 and not caiu
     nid = o.get('nucleo') if caiu else None; nuc = E['itens']['itens'].get(nid) if nid else None
     if volta: ef += [['pessoa', pid, 'carga.' + k, 'soma', n] for k, n in o['materia'].items()]
     if nuc: ef.append(['item', nid, 'some'])
@@ -1956,7 +1961,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
     if not a: print(__doc__); return
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    cmds = ('ver', 'pede', 'forjar', 'continua', 'larga', 'consertar', 'ajustar', 'jornal', 'preparo', 'oficina', 'efeito', 'receita', 'fecha') + tuple(__import__('unica_oficio').ORDENS_OFICIO)
+    cmds = ('ver', 'pede', 'forjar', 'continua', 'larga', 'consertar', 'ajustar', 'jornal', 'preparo', 'oficina', 'efeito', 'receita', 'fecha', 'batiza', 'entrega') + tuple(__import__('unica_oficio').ORDENS_OFICIO)
     if not pos or pos[0] not in cmds: print(__doc__); return
     if pos[0] == 'jornal' and (len(pos) < 2 or not pos[1].isdigit() or int(pos[1]) < 1):       # uma frase por erro, em vez do uso inteiro
         sys.exit("diga quantos blocos de jornal, em número inteiro (1 ou mais): `python3 oficio.py jornal 2`" + (f' (veio "{pos[1]}")' if len(pos) > 1 else '') + '. Um bloco são 4 horas.')
@@ -1982,6 +1987,8 @@ def main(a=None):
     if pos[0] in ('pede', 'forjar'): un, pos = unica_oficio.ditas(E, pid, pos, op); un = un or None
     if pos[0] == 'pede': print(pede(E, pid, peca(1), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un, molde=op.get('molde'))); return
     if pos[0] == 'fecha': out = fecha(E, pid, pos[1] if len(pos) > 1 else None)['texto']
+    elif pos[0] == 'batiza': import bancada; out = bancada.batiza(E, pid, pos[1] if len(pos) > 1 else falta('diga a peça e o nome', 'batiza i0007 "Dente do Brejo"'), ' '.join(pos[2:]))      # (a bancada inteira)
+    elif pos[0] == 'entrega' and len(pos) > 1 and __import__('encomendas').aberta(E, pid) and (__import__('encomendas').serve(E, pid, pos[1]) is None or 'entrega' not in unica_oficio.ORDENS_OFICIO): import encomendas; out = encomendas.entrega(E, pid, pos[1])
     elif pos[0] in unica_oficio.ORDENS_OFICIO: out = unica_oficio.ordem(E, pid, 'oficio', pos, op)
     elif pos[0] == 'forjar': out = forjar(E, pid, peca(1), blocos=inteiro('blocos'), nucleo=op.get('nucleo'), molde=op.get('molde'), rancor=op.get('rancor'), reforca=op.get('reforca'), quarto=op.get('quarto'), capricho=op.get('capricho'), un=un)['texto']
     elif pos[0] == 'continua': out = continua(E, pid, next((x for x in pos[1:] if x != 'vigilia'), None), blocos=inteiro('blocos'), vigilia='vigilia' in pos[1:], junto=op.get('junto'))['texto']

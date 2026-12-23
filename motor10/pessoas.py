@@ -127,7 +127,8 @@ def _arma(it, p, dorme, apelao=True):
                 efeitos=ef, item=it)
     w['d4'] = T.dados_atr(at[f.get('atributo', 'Força')])        # (o peso) os d4 do atributo da arma no dado do golpe
     if dom: w['dom'] = dom                                  # a luta sabe quando foi o dom que fez o golpe passar (marca.dom_visto)
-    if isinstance(it.get('veneno'), dict) and not quebrada: w['veneno'] = it['veneno'].get('cat', 0)        # a dose de veneno na lâmina (a magia na luta)
+    if isinstance(it.get('veneno'), dict) and it['veneno'].get('tipo') and not quebrada: import bancada; w['banho'] = bancada.banho(it)      # (a bancada inteira) o óleo na arma
+    elif isinstance(it.get('veneno'), dict) and not quebrada: w['veneno'] = it['veneno'].get('cat', 0)        # a dose de veneno na lâmina (a magia na luta)
     if it.get('unicas') or isinstance(it.get('veneno'), dict) and it['veneno'].get('dono'): import unica_oficio; unica_oficio.na_arma(it, w)      # (a etapa 310, a parte 10) a marca que uma única deixou na arma
     if it.get('encantos') or it.get('benta'): w['magica'] = True                                           # encantada ou benta: conta inteira contra o imaterial
     return w
@@ -417,6 +418,8 @@ def _magia_ficha(F, p, eq, dorme):
         for i, e in enumerate(it.get('encantos') or []):
             c = max(0, it['cat'] - (T.SINTONIA_ABAIXO if dorme(it) else 0) - TM.ENCANTO['abaixo'])
             F['encantos'].append(dict(item=it, idx=i, feitico=e['feitico'], grau=e.get('grau', 1), cat=c, carregado=bool(e.get('carregado', e.get('gasto') is None)), dorme=dorme(it), nome=it['nome']))
+    if p.get('pedras'): import bancada; F['encantos'] += bancada.pedras_ficha(p)      # (a bancada inteira) as pedras de feitiço à mão
+    if p.get('males_p'): F['males_p'] = dict(p['males_p'])
     F['maldito'] = any(x and x.get('maldita') for x in [eq.get('arma'), eq.get('arma2'), eq.get('escudo'), fo, am] + list(eq.get('armaduras') or []))
 
 

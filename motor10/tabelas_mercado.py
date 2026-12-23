@@ -29,6 +29,7 @@ POCAO_BASE = {n: M.POCAO_BASE for n in M.POCOES}         # a poção Comum: 6 de
 POCAO_VEZES = M.PECA_VEZES                                # ... vezes isto a cada categoria (36 a Incomum, 216 a Rara). Do Épico para cima é elixir: item contado, sem loja
 BASE_MAGIA = {'água benta': 3}                            # os bens novos sem categoria (o clérigo benze 1 de erva com 2 de Mana)
 BASE_MAGIA_MATERIA = {'peçonha': 2}                       # a matéria nova, Comum (vezes MATERIA_VEZES por categoria, até o Raro)
+from tabelas_bancada import PEDRA_BASE, PEDRA_VALE
 CRIME = ('veneno',)                                       # A LOJA NÃO NEGOCIA o veneno de lâmina: é crime nas vilas (quem vende é a bruxa, de pessoa a pessoa). O preço de base serve à conta dela
 
 # OS BENS DA ETAPA 4b (as masmorras): a TOCHA. Fica FORA de bens(), como a magia: o mercado que o gerador abre (funda) é o de sempre; a parte da masmorra abre-se à parte
@@ -47,6 +48,7 @@ def base(bem):
     nome, cat = M.le_materia(bem)
     if cat is None or cat > M.MATERIA_ATE: return None
     if nome in POCAO_BASE and cat <= M.POCAO_ATE: return POCAO_BASE[nome] * POCAO_VEZES ** cat
+    if nome in M.PEDRAS: return PEDRA_BASE * PEDRA_VALE[max(1, T.FEITICOS[M.PEDRAS[nome]]['grau'])] * POCAO_VEZES ** cat if M.PEDRA_DE[M.PEDRAS[nome]] <= cat <= M.POCAO_ATE else None      # (a bancada inteira) a pedra de feitiço
     if nome in BASE_MAGIA_MATERIA: return BASE_MAGIA_MATERIA[nome] * MATERIA_VEZES ** cat
     if nome not in BASE_MATERIA: return None
     return BASE_MATERIA[nome] * MATERIA_VEZES ** cat
@@ -54,11 +56,11 @@ def base(bem):
 
 def bens_magia():
     """os bens da magia que a loja negocia, na ordem da mesa: as poções por categoria (menos o veneno, que é crime), a água benta, a peçonha por categoria"""
-    return [M.materia(n, c) for c in range(M.POCAO_ATE + 1) for n in M.POCOES if n not in CRIME] + list(BASE_MAGIA) + [M.materia(n, c) for c in range(M.MATERIA_ATE + 1) for n in BASE_MAGIA_MATERIA]
+    return [M.materia(n, c) for c in range(M.POCAO_ATE + 1) for n in M.POCOES if n not in CRIME] + [M.materia(n, c) for c in range(M.POCAO_ATE + 1) for n, k in M.PEDRAS.items() if M.PEDRA_DE[k] <= c] + list(BASE_MAGIA) + [M.materia(n, c) for c in range(M.MATERIA_ATE + 1) for n in BASE_MAGIA_MATERIA]
 
 
-def e_magia(bem): n, _ = M.le_materia(bem); return bem in BASE_MAGIA or n in POCAO_BASE or n in BASE_MAGIA_MATERIA      # é bem da magia? (fica fora da mesa e do gerador de sempre)
-def de_beber(bem): n, c = M.le_materia(bem); return bem == 'água benta' or (n in POCAO_BASE and c is not None)            # é de usar (poção, água benta)? "vender tudo" não leva
+def e_magia(bem): n, _ = M.le_materia(bem); return bem in BASE_MAGIA or n in POCAO_BASE or n in BASE_MAGIA_MATERIA or n in M.PEDRAS      # é bem da magia? (fica fora da mesa e do gerador de sempre)
+def de_beber(bem): n, c = M.le_materia(bem); return bem == 'água benta' or ((n in POCAO_BASE or n in M.PEDRAS) and c is not None)            # é de usar (poção, água benta)? "vender tudo" não leva
 def de_usar(bem): return de_beber(bem) or bem in BASE_MASMORRA                  # o que "vender tudo" não leva: as poções, a água benta e a tocha (etapa 4b): são de usar
 def bens_masmorra(): return list(BASE_MASMORRA)                                 # os bens da masmorra que a loja negocia (a tocha), na ordem da mesa
 
@@ -84,6 +86,8 @@ CONSUMO_ESTACAO = {'lenha': [1, 0.75, 1, 1.5]}  # o consumo que muda com a esta�
 CONSUMO_POCAO = {'cura': 0.0005, 'antídoto': 0.00017, 'vigília': 0.0001, 'quebra-maldição': 0.0001, 'mana': 0.00017}     # o povo gasta pouco (a poção Comum; dividida por CONSUMO_CAT a cada categoria):
                                                                                                         # a vila de 400 quer 6 de cura, 2 de antídoto, 1 de vigília e 1 de quebra-maldição Comuns, e 1 de cura Incomum.
                                                                                                         # As outras (guarda, fúria) o povo não gasta: o alvo é o mínimo. (A etapa do Dia 310) a de Mana, agora sim: 2 na vila
+from tabelas_bancada import CONSUMO as _CB, CONSUMO_PEDRA
+CONSUMO_POCAO.update(_CB)                       # (a bancada inteira) sem isto a loja vende uma das novas e nunca mais tem
 CONSUMO_MAGIA = {'água benta': 0.0005}          # a água benta que o povo gasta (a vila de 400 quer 6)
 CONSUMO_MASMORRA = {'tocha': 0.01}              # a tocha que o povo gasta (etapa 4b; chute do projeto A): a vila de 400 queima 4 por dia e quer 120 no estoque
 
@@ -95,6 +99,7 @@ def consumo(bem):
     if bem in CONSUMO_MASMORRA: return CONSUMO_MASMORRA[bem]
     nome, cat = M.le_materia(bem)
     if cat is not None and nome in CONSUMO_POCAO and cat <= M.POCAO_ATE: return CONSUMO_POCAO[nome] / CONSUMO_CAT ** cat
+    if cat is not None and nome in M.PEDRAS and M.PEDRA_DE[M.PEDRAS[nome]] <= cat <= M.POCAO_ATE: return CONSUMO_PEDRA[M.PEDRAS[nome]] / CONSUMO_CAT ** cat
     if cat is None or nome not in CONSUMO_MATERIA or cat > M.MATERIA_ATE: return 0
     return CONSUMO_MATERIA[nome] / CONSUMO_CAT ** cat
 

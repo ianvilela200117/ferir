@@ -12,6 +12,7 @@ import tabelas as T
 import tabelas_magia as TM
 import tabelas_habilidades as H
 import tabelas_build as TB
+import bancada as BC
 
 # o que cada feitiço da luta faz, numa frase de leigo (os números vão no `magia_mundo.py ver`)
 FEITICO_FAZ = {
@@ -21,7 +22,7 @@ FEITICO_FAZ = {
     'seiva': 'cura aos poucos, a cada rodada, os seus por perto', 'chamar': 'um bicho do ermo vem lutar ao seu lado', 'mau-olhado': 'o alvo erra mais e se defende pior', 'medo': 'o alvo fraqueja ou foge, se a coragem falhar', 'sangria': 'fere e devolve a você metade',
     'nó': 'ata a Mana do outro', 'hora-parada': 'para o tempo do alvo', 'chuva-de-brasa': 'fogo em volta de uma casa', 'chamado-de-volta': 'levanta quem caiu', 'ermo-em-armas': 'os bichos do ermo vêm lutar', 'dívida-passada': 'passa ao outro o que o pacto cobra de você',
 }
-POCAO_FAZ = {'cura': 'devolve vida', 'antídoto': 'tira o veneno', 'mana': 'devolve Mana', 'guarda': 'guarda contra feitiço até o fim da luta', 'fúria': 'acerta mais e se defende menos, por algumas rodadas'}
+POCAO_FAZ = {'fôlego': 'devolve fôlego na hora', 'cinza': 'o fogo fere menos até o fim da luta', 'sapo': 'o veneno pesa menos até o fim da luta', 'coruja': 'o escuro não pesa mais, até o fim da luta', 'cura': 'devolve vida', 'antídoto': 'tira o veneno', 'mana': 'devolve Mana', 'guarda': 'guarda contra feitiço até o fim da luta', 'fúria': 'acerta mais e se defende menos, por algumas rodadas'}
 SOZINHAS = ('riposta', 'golpe_quebra', 'teima', 'manter', 'vigilia', 'pe_lebre', 'corrente', 'mao_rito', 'mana_curta')      # as que não têm ordem: valem sem se pedir (o Romper a Linha e o Eco de Golpe ficam fora: a luta não os lê)
 
 
@@ -126,14 +127,20 @@ def _magia(S, f, al):
     for n in POCAO_FAZ:
         ps = MG.pocoes(f, n)
         if not ps or n == 'antídoto' and not f.get('veneno') or n == 'mana' and (not f.get('mana_max') or mn >= f['mana_max']) or n == 'fúria' and L.arma_de(S, f)['distancia']: continue
+        if n in BC.B.BEBER and not BC.vale_beber(S, f, n): continue
         x = _ferido(S, f, 1, caido=True) if n == 'cura' else f
         if x is None: continue
         c, bem = ps[0]; q = sum((f.get('carga') or {}).get(b, 1) for _, b in ps)
         out.append(dict(k=bem, nome=_nm(MG.nome_pocao(n, c)), ordem=f'beber {n}{_em(f, x)}', faz=POCAO_FAZ[n], preco=f"1 ação, {'tem' if q > 1 else 'só'} {q}" + ('' if (x.get('doses', 0) if x is not f else ja) < lim else '; o corpo já bebeu o do dia: pode enjoar'), pode=True, porque='', magia=True))      # (a ordem pelo nome, `beber cura`, e não pela chave da carga, `beber cura:0`: o magia.ordem pega a melhor dose, que é a desta linha)
+    for n, c, bem, q in BC.frascos(f):                      # (a bancada inteira) os frascos de atirar
+        if al is None: break
+        d = abs(al['x'] - f['x']); meu = [o['nome'] for o in S['L'] if o['lado'] == f['lado'] and o['estado'] == 'pe' and o['x'] == al['x']]
+        out.append(dict(k=bem, nome=_nm(BC.nome_frasco(n, c)), ordem=f"atirar {n} em {al['nome']}", faz=BC.B.FRASCOS[n]['faz'] + (f" (pega {', '.join(meu)} também)" if meu else '') + (f" (longe: anda até {BC.B.ATIRA['alc']} casas)" if d > BC.B.ATIRA['alc'] else ''),
+                        preco=f"1 ação, um por turno; {'tem' if q > 1 else 'só'} {q}", pode=d > 0, porque='está na mesma casa que você: recue antes', magia=True))
     for e in f.get('encantos') or []:
         if e.get('dorme') or not e.get('carregado') or al is None: continue
         t = TM.FEITICOS[e['feitico']]['tipo']; em = (f" casa {al['x']}" if t == 'area' else f" em {al['nome']}") if t in MG.HOSTIS else ''
-        out.append(dict(k='encanto', nome=_nm(e['nome']), ordem=f"usar {e['nome']}{em}", faz=f"solta {T.nome_feitico(e['feitico'])}: {FEITICO_FAZ.get(e['feitico'], '')}", preco='1 vez por luta, sem Mana', pode=True, porque='', magia=True))
+        out.append(dict(k='encanto', nome=_nm(e['nome']), ordem=f"usar {e['nome']}{em}", faz=f"solta {T.nome_feitico(e['feitico'])}: {FEITICO_FAZ.get(e['feitico'], '')}", preco='gasta a pedra, sem Mana' if e.get('solta') else '1 vez por luta, sem Mana', pode=True, porque='', magia=True))
     return out
 
 

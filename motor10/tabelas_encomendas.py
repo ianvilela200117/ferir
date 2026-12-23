@@ -1,0 +1,42 @@
+"""tabelas_encomendas.py — MOTOR 10, A ENCOMENDA COM HISTÓRIA: os números e os textos (a regra mora no encomendas.py).
+Quem pede é gente do Livro, por um motivo que o estado já guarda (o inimigo dela, a frente que aperta o lugar, o filho que vai para a guarda, o doente de casa, o morto que a família não esquece). A paga sai da bolsa DELA
+(prata não nasce), e a peça entregue MUDA alguma coisa: dias depois o dado diz o que ela fez, e a notícia corre com o nome de quem forjou."""
+
+MAO = 2                         # chega a quem tem mão de Iniciante num destes ofícios (a primeira vem logo que a mão sobe)
+OFICIOS = ('forja', 'couro', 'alquimia', 'encanto')
+INTERVALO = (9, 18)             # os dias entre o fim de uma e o pedido da outra (uma aberta por vez)
+PRIMEIRA = (2, 6)               # a primeira, depois que a regra entra
+PRAZO = 14                      # os dias para entregar
+RESPOSTA = 5                    # os dias para dizer sim ou não na caixa
+PAGA = 0.7                      # a paga da PEÇA: esta parte do valor de tabela (a loja paga de 0,4 a 0,6)
+PAGA_BEM = 0.9                  # a paga da poção, do frasco e da pedra (a loja paga de 0,6 a 0,8)
+BOLSA = 0.6                     # ninguém gasta mais que esta parte da bolsa numa encomenda: é ela que decide a categoria que a pessoa pede
+PAGA_MIN = 0.5                  # se 60% da bolsa não chega nem a esta parte da paga, a pessoa não pede em prata: pede fiado (paga em laço e em memória)
+MELHOR = 0.15                   # cada categoria acima da pedida soma isto à chance do desfecho bom (e não à paga)
+FIADO = 3                       # de graça: o peso do fato bom na memória de quem recebe (com paga: 1)
+FALHA = -2                      # aceitou e não entregou
+
+# o que cada história pede, por ofício: ('peca', molde do oficio.molde) ou ('bem', nome, quantos). A categoria vem da bolsa de quem pede e da mão de quem faz
+PEDE = {
+    'vinganca': dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'brasa', 2), encanto=('bem', 'pedra de seta', 2)),
+    'guarda':   dict(forja=('peca', dict(tipo='escudo')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco', 'braços', 'pernas'])), alquimia=('bem', 'cura', 3), encanto=('bem', 'pedra de escudo', 2)),
+    'filho':    dict(forja=('peca', dict(tipo='armadura', material='malha', cobre=['cabeça'])), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'cura', 2), encanto=('bem', 'pedra de escudo', 2)),
+    'doente':   dict(alquimia=('bem', 'cura', 2)),
+    'gazua':    dict(forja=('peca', dict(tipo='gazua')), alquimia=('bem', 'fumo', 2)),
+    'luto':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), encanto=('bem', 'pedra de bênção', 1)),
+    'nome':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'fogo', 2), encanto=('bem', 'pedra de seta', 2)),
+}
+# peso: a chance relativa quando o motivo existe · base: a chance do desfecho bom com a peça pedida · sem: a mesma sem peça nenhuma (recusou, ou passou o prazo) · dias: quando o desfecho cai
+MODELOS = {
+    'vinganca': dict(peso=3, dias=(3, 7), titulo='A lâmina da conta velha', pede='uma peça para acertar contas com {alvo}',
+                     conta='"{fato}": é o que {de} conta de {alvo}, e cansou de esperar pela guarda'),
+    'guarda':   dict(peso=3, dias=(3, 6), base=0.55, sem=0.25, titulo='A guarda sem escudo', pede='equipar a patrulha contra {frente}', conta='a patrulha de {de} sai contra {frente}, e metade vai de pau na mão'),
+    'filho':    dict(peso=2, dias=(8, 16), base=0.90, sem=0.70, titulo='O filho que vai', pede='uma proteção para {alvo}, que sai pela estrada', conta='{alvo} sai com quem for, com peça ou sem peça; {de} não dorme'),
+    'doente':   dict(peso=2, dias=(1, 2), base=0.95, sem=0.55, titulo='A febre de casa', pede='remédio de verdade para {alvo}', conta='{alvo} não levanta da cama desde ontem'),
+    'luto':     dict(peso=2, dias=(3, 8), base=0.65, sem=1.0, titulo='O nome do morto', pede='uma peça com o nome de {alvo}', conta='{alvo} morreu, e {de} não quer que o nome suma'),
+    'gazua':    dict(peso=1, dias=(4, 9), base=0.70, sem=1.0, titulo='A chave perdida', pede='abrir a própria casa, porque perdeu a chave', conta='diz que perdeu a chave de casa'),
+    'nome':     dict(peso=1, dias=(5, 12), base=0.60, sem=1.0, titulo='A peça com o seu nome', pede='ter uma peça da sua mão', conta='ouviu falar do seu nome, e quer a estrada sabendo quem fez a peça'),
+}
+PRESO = 0.35                    # na história da gazua, a chance de a guarda achar a peça e saber de quem é a mão
+FURTO = (0.25, 150)             # o que o ladrão leva da vítima: esta parte da bolsa, até tanto (sai de uma bolsa e entra na outra: prata não nasce)
+MARCA_OLHAR = 60                # com Empatia ou Percepção disto para cima, o pedido traz o que o rosto disse (a mentira aparece antes de aceitar)

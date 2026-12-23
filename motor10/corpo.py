@@ -81,7 +81,8 @@ def bloco(E, pid, esforco='nada', dorme=None):
     Chamar ANTES de o relógio andar (a fome sobe pelo relógio de agora)."""
     import estado
     p = E['gente'][pid]; ef = []; t = estado.agora(E); rr = _raro(p)
-    if (t + 1) % (1 if rr == 'sangue_largo' else M.FOME_A_CADA) == 0: ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Sangue Largo: a fome sobe a cada bloco
+    import cozinha as _CZ
+    if (t + 1) % (1 if rr == 'sangue_largo' else M.FOME_A_CADA) == 0 and not _CZ.vale(E, p, 'fome'): ef.append(['pessoa', pid, 'fome', 'soma', 1])      # (fase 3) o fardo do Sangue Largo: a fome sobe a cada bloco
     if estado.fora(E, pid) and p.get('marca', {}).get('ermo_dia') != E['relogio']['dia']: ef.append(['pessoa', pid, 'marca.ermo_dia', 'poe', E['relogio']['dia']])       # o dia em que passou um bloco numa saída ao ermo não é dia de repouso (virada)
     if dorme:
         q = M.SONO_CAMA if dorme == 'cama' else M.SONO_CHAO
@@ -93,7 +94,7 @@ def bloco(E, pid, esforco='nada', dorme=None):
         ef.append(['pessoa', pid, 'sono', 'soma', q]); ef.append(['pessoa', pid, 'cansaco', 'soma', M.CANSACO_CAMA if dorme == 'cama' else M.SONO_CHAO - sab])
         hoje = p.get('marca', {}); curou = hoje.get('curou', 0) if hoje.get('curou_dia') == E['relogio']['dia'] else 0
         if p['corpo']['fome'] < limiar(p, 'fome', M.LIMIARES['fome'][0]) and curou < M.CURA_DIA and p['pv'] < estado.pv_max(p) and passo_maldicao(p) < M.MALDICAO_SEM_NOITE:
-            ef.append(['pessoa', pid, 'pv', 'soma', max(1, int(estado.pv_max(p) * M.CURA_BLOCO))])
+            ef.append(['pessoa', pid, 'pv', 'soma', max(1, int(estado.pv_max(p) * M.CURA_BLOCO * (_CZ.vale(E, p, 'cura') or 1)))])
             ef.append(['pessoa', pid, 'marca.curou_dia', 'poe', E['relogio']['dia']]); ef.append(['pessoa', pid, 'marca.curou', 'poe', curou + 1])
     else:
         ef.append(['pessoa', pid, 'sono', 'soma', M.SONO_ACORDADO])

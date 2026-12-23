@@ -318,7 +318,7 @@ def nome_bem(b):
     n, c = M.le_materia(b)
     if c is None or not 0 <= c < len(T.CATS): return b
     if n in M.POCOES: nm = M.POCOES[n]; return f"{nm} {(FEM if nm.split()[0].endswith(('a', 'ção')) else T.CATS)[c]}"      # "poção de cura Comum", "antídoto Raro"
-    return f"{n} {(FEM if n.endswith('a') else T.CATS)[c]}"
+    return f"{n} {(FEM if n.endswith('a') or n in M.PEDRAS else T.CATS)[c]}"
 
 
 def num(n): return f'{n:g}'.replace('.', ',')       # o número à mesa: sem casa decimal à toa, com vírgula (1,5 dia de repouso)
@@ -411,7 +411,7 @@ def bem_conhecido(b):
     POCOES, POCAO_ATE); a prata é à parte"""
     if b in M.BENS: return True
     n, c = M.le_materia(b)
-    return c is not None and ((n in M.MATERIAS and c <= M.MATERIA_ATE) or (n in M.POCOES and c <= M.POCAO_ATE))
+    return c is not None and ((n in M.MATERIAS and c <= M.MATERIA_ATE) or (n in M.POCOES and c <= M.POCAO_ATE) or (n in M.PEDRAS and M.PEDRA_DE[M.PEDRAS[n]] <= c <= M.POCAO_ATE))      # (a bancada inteira) e a pedra de feitiço
 
 
 def e_pocao(b): n, c = M.le_materia(b); return n in M.POCOES and c is not None and c <= M.POCAO_ATE       # o bem é uma poção (ou a dose de veneno)?
@@ -1017,6 +1017,10 @@ def _um(E, ef):
             g = x.get('gasto') if isinstance(x.get('gasto'), dict) else None; dia = E['relogio']['dia']
             if g and g.get('dia') == dia: return _erro(ef, f'o {TE.EFEITOS[val]["nome"]} de {it["nome"]} já foi gasto hoje (um por dia)')
             x['gasto'] = dict(dia=dia, n=1); return
+        if campo == 'teto_efeitos' and op == 'poe':          # (a bancada inteira) a peça que cresce com o dono: uma casa a mais, até o da categoria mais 2
+            x = dict(it, teto_efeitos=val); e = _campos_faixa_erro(x, legado_1b(E))
+            if e: return _erro(ef, e)
+            it['teto_efeitos'] = val; return
         if campo == 'efeitos_livres' and op in ('poe', 'soma'):     # os efeitos que a faixa (ou a obra-prima) ainda deixa escolher
             q = (val if op == 'poe' else (it.get('efeitos_livres') or 0) + val) if _int(val) else None
             if q is None or q < 0: return _erro(ef, 'os efeitos por escolher são um número inteiro, de zero para cima')
@@ -2014,7 +2018,7 @@ def _item_magia_erro(it, legado=True):
     """o que os tipos e os campos novos de item pedem (None: certo)"""
     t = it.get('tipo')
     if t == 'foco' and it.get('forma') not in T.FOCOS: return f'o foco pede a forma ({", ".join(T.FOCOS)})'
-    if t == 'elixir' and (it.get('pocao') not in M.POCOES or not _int(it.get('cat')) or it['cat'] <= M.POCAO_ATE): return 'o elixir é uma poção da tabela, do Épico para cima (abaixo disso a poção é bem, na carga)'
+    if t == 'elixir' and (it.get('pocao') not in M.POCAO_NOME or not _int(it.get('cat')) or it['cat'] <= M.POCAO_ATE): return 'o elixir é uma poção da tabela, do Épico para cima (abaixo disso a poção é bem, na carga)'
     if t == 'escrito' and (not isinstance(it.get('feiticos'), list) or not it['feiticos'] or any(x not in T.FEITICOS for x in it['feiticos'])): return 'o escrito ensina feitiços da tabela (uma lista com pelo menos um)'
     enc = it.get('encantos')
     if enc is not None:
@@ -2151,7 +2155,7 @@ def _encanto(E, it, op, val, ef):
 
 # O ENSAIO COPIA SÓ O QUE O EVENTO MEXE (etapa final: o mundo grande). Cada efeito diz o que pode tocar; o registro que nenhum efeito toca segue sendo o mesmo objeto,
 # só lido (ninguém o muda em lugar: quem muda, muda a cópia). O efeito que pode mexer em mais coisas (a morte, a maldição, o encanto...) copia tudo, como antes.
-_ITEM_LEVE = ('dono', 'uso', 'onde', 'solto', 'dur', 'historia', 'nome', 'sob_medida', 'talhe', 'maldita', 'benta', 'veneno', 'efeito', 'efeitos_livres', 'cheios_livres')
+_ITEM_LEVE = ('dono', 'uso', 'onde', 'solto', 'dur', 'historia', 'nome', 'sob_medida', 'talhe', 'maldita', 'benta', 'veneno', 'efeito', 'efeitos_livres', 'cheios_livres', 'teto_efeitos')
 
 
 def _toca(ef):
@@ -2442,6 +2446,7 @@ def lutador(E, pid, visivel=False, **mais):
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
+    import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
     d.update(mais)
     return d
 

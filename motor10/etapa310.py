@@ -8,8 +8,10 @@ Quase tudo isso vale pelo código, desde que o motor novo abre o save. O que pre
   1. o marco `mundo.oculto['entrada/310']` (o dia);
   2. A MATÉRIA (`contrato.efeitos_entrada_materia`): a feira rara abre na capital e nas cidades, e quatro coletores que já vivem no mundo ganham a mão de Treinado;
   3. A MARÉ (`mare.efeitos_entrada_magia`, com o marco dela, `entrada/mare`): quem tinha jeito acorda sabendo um truque, as boticas aprendem a cura, a gente dos ermos desce
-     à estrada, os guerreiros acordam com uma Arte, e a notícia corre a região. Vem por último, e sem nada que crie peça no meio: a gente nova já nasce com os povos, as peças
-     e as Artes da etapa, e as peças dela levam o número da vez do Livro de Itens.
+     à estrada, os guerreiros acordam com uma Arte, e a notícia corre a região. Nada que crie peça vem no meio: a gente nova já nasce com os povos, as peças
+     e as Artes da etapa, e as peças dela levam o número da vez do Livro de Itens;
+  4. A EQUIPE (`FRENTES`, abaixo): os módulos que a equipe do Dia 310 trouxe e que precisam de algo no mundo que já existe (a bancada inteira põe a botica nova e a pedra de
+     feitiço nas prateleiras...). Cada um tem `efeitos_entrada(E)` e o marco dele, `entrada/NOME`.
 
 Nada rola dado solto: quem ganha o quê sai da semente e da pessoa (estado.sorte_fixa). A prata do mundo não muda. O relógio não anda.
 DEPOIS da entrada, e só depois: `cria.py reabre` (as perguntas do personagem, já com os onze berços e as builds).
@@ -21,6 +23,16 @@ import os, sys
 import estado
 
 MARCO = 'entrada/310'            # o marco no mundo.oculto: o dia em que a etapa entrou neste save
+FRENTES = ('bancada',)           # os módulos da equipe com `efeitos_entrada(E)` -> [(tipo, efeitos, texto, lugar ou None)], na ordem; o marco de cada um vai no primeiro evento dela.
+                                 # O `gera.mundo` (mundo novo do zero) chama os mesmos, no fim: quem entra aqui vale nos dois
+
+
+def das_frentes(E, ap):
+    """aplica a entrada de cada frente da equipe, na ordem: `ap(tipo, efeitos, texto, lugar)`. Devolve quantos eventos por frente"""
+    import importlib; conta = {}
+    for nome in FRENTES:
+        for tipo, ef, texto, lid in importlib.import_module(nome).efeitos_entrada(E): ap(tipo, ef, texto, lid); conta[nome] = conta.get(nome, 0) + 1
+    return conta
 
 
 def vale(E): return ((E.get('mundo') or {}).get('oculto') or {}).get(MARCO) is not None
@@ -42,15 +54,17 @@ def entrada(E):
     if antes: sys.exit('O SAVE JÁ ESTÁ TORTO ANTES DA ENTRADA (nada foi feito):\n  ' + '\n  '.join(antes))
     dia = E['relogio']['dia']; g0 = set(_vivos(E)); i0 = set(E['itens']['itens']); p0 = _prata(E); evs = []; ditos = []
 
-    def ap(tipo, ef, texto):
-        ev = estado.aplica(E, tipo, ef, texto=texto)
+    def ap(tipo, ef, texto, lid=None):
+        ev = estado.aplica(E, tipo, ef, onde=lid, texto=texto)
         if ev is None: sys.exit(f'A ENTRADA PAROU (nada foi gravado): o evento "{texto}" não mudou nada ou foi recusado')
         evs.append(ev); ditos.append((tipo, texto, ev))
 
     ap('entrada', [['mundo', 'oculto', MARCO, 'poe', dia]], 'a entrada da etapa do Dia 310: a build do nascimento, as habilidades únicas, a forja de quatro partes, os povos, a matéria Rara e o mundo mágico passam a valer neste save')
     for tipo, ef, texto in contrato.efeitos_entrada_materia(E): ap(tipo, ef, texto)
     n_mat = len(ditos) - 1
-    for tipo, ef, texto in mare.efeitos_entrada_magia(E): ap(tipo, ef, texto)      # a Maré por último, e logo: as peças da gente nova levam o número da vez
+    for tipo, ef, texto in mare.efeitos_entrada_magia(E): ap(tipo, ef, texto)      # a Maré logo: as peças da gente nova levam o número da vez
+    n_mar = len(ditos) - 1 - n_mat
+    das_frentes(E, ap)                                       # A EQUIPE: por último, com a gente nova já no lugar
     P = estado.valida(E)
     if P: sys.exit('A ENTRADA NÃO FOI GRAVADA, o estado ficou torto:\n  ' + '\n  '.join(P))
     if _prata(E) != p0: sys.exit(f'A ENTRADA NÃO FOI GRAVADA: a prata do mundo mudou (de {p0} para {_prata(E)})')
@@ -58,7 +72,8 @@ def entrada(E):
     G = E['gente']; L = E['lugares']; I = E['itens']['itens']; novos = [k for k in _vivos(E) if k not in g0]; pecas = [k for k in I if k not in i0]
     O = ['A ENTRADA DA ETAPA DO DIA 310 (SÓ O MESTRE: o jogador sabe o que pediu; quem acordou com o quê, e quem desceu à estrada, ele descobre na cena)',
          f"Dia {dia}. Os marcos: mundo.oculto['{MARCO}'] e mundo.oculto['entrada/mare']. {len(evs)} eventos, do {evs[0]['id']} ao {evs[-1]['id']}. A prata do mundo: a mesma. O estado: inteiro.", '',
-         f'A MATÉRIA ({n_mat} eventos):'] + [f'  {t}' for _, t, _ in ditos[1:1 + n_mat]] + ['', 'A MARÉ:'] + [f'  [{tipo}] {t}' for tipo, t, _ in ditos[1 + n_mat:]]
+         f'A MATÉRIA ({n_mat} eventos):'] + [f'  {t}' for _, t, _ in ditos[1:1 + n_mat]] + ['', 'A MARÉ:'] + [f'  [{tipo}] {t}' for tipo, t, _ in ditos[1 + n_mat:1 + n_mat + n_mar]]
+    O += ['', 'A EQUIPE:'] + [f'  [{tipo}] {t}' for tipo, t, _ in ditos[1 + n_mat + n_mar:]]
     O += ['', f'A GENTE NOVA ({len(novos)}; de {len(g0)} para {len(_vivos(E))} vivos com nome):']
     for k in sorted(novos, key=lambda k: (G[k].get('lugar') or '', G[k]['nome'])):
         p = G[k]; c = p.get('classe') if isinstance(p.get('classe'), dict) else {}

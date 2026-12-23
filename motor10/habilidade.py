@@ -1130,7 +1130,7 @@ def _fazer(S, f, pal, hb, sanha):
     h = H.HABILIDADES[k]
     if k != 'estanca' and k not in H.ARTES and not arma_ok(S, f, k, w): sys.exit(f'{Nome(k)} pede {", ".join(h["armas"] or ())} na mão ({f["nome"]} empunha {w["nome"]})')
     if casa is not None and (k not in H.ARTES or H.ARTES[k]['alvo'] != 'casa'): sys.exit(f'{Nome(k)} não vai numa casa' + (': diga em quem (em NOME)' if k in H.ARTES and H.ARTES[k]['alvo'] != 'si' else ''))
-    ant = S['ordens'].get(f['nome']); ant = ant.get('antes') if ant and ant.get('acao') in ('fazer', 'atar', 'animar', 'lancar', 'beber', 'usar') else ant
+    ant = S['ordens'].get(f['nome']); ant = ant.get('antes') if ant and ant.get('acao') in ('fazer', 'atar', 'animar', 'lancar', 'beber', 'usar', 'atirar') else ant
     if k in H.ARTES: return _ordem_arte(S, f, k, alvo, casa, ant, sempre, post)
     if k == 'roda':
         if 'fecho' in opc:

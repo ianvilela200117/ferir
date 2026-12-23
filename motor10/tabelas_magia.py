@@ -83,7 +83,8 @@ NO_SECA = 0.5               # (fase 5b) o nó que pega seca esta fração da Man
 # A POÇÃO NA LUTA (beber é 1 ação; dar de beber a um aliado colado, também). Quantas por dia e o enjoo: tabelas.doses_dia e tabelas.ENJOO.
 POCAO_CURA = '1d8'          # a cura da poção: este dado × 6 × 3^(categoria da poção − categoria da ferida mais funda) (tabelas.cura), com o teto do dia
 POCAO_MANA = 4              # a poção de Mana devolve isto por degrau: 4, 8, 12, 16
-NAO_SE_BEBE = {'veneno': 'o veneno de lâmina se passa na arma, fora da luta', 'vigília': 'a vigília tira sono e cansaço: bebe-se fora da luta',
+import tabelas_bancada as _TB
+NAO_SE_BEBE = {**{k: f'{v}: passa-se na arma, fora da luta (`alquimia.py oleo {k}`)' for k, v in _TB.OLEO.items()}, **{k: f'{v}: não se bebe, atira-se (atirar {k} em NOME)' for k, v in _TB.FRASCO.items()}, **{k: f'{v}: não se bebe no meio da luta (`alquimia.py beber ID atributo=NOME`)' for k, v in _TB.ELIXIR.items()}, 'veneno': 'o veneno de lâmina se passa na arma, fora da luta', 'vigília': 'a vigília tira sono e cansaço: bebe-se fora da luta',
                'quebra-maldição': 'a quebra-maldição age no relógio da maldição: bebe-se fora da luta'}
 VENENO_LAMINA = dict(fracao=0.25, rodadas=3, acima=1 / 3)      # a dose na lâmina: a primeira vez que a arma tira sangue, a vítima perde por rodada esta fração do golpe,
                                                                # por tantas rodadas (e o −2 do veneno de sempre); numa lâmina de categoria maior que a dose, um terço disso por degrau

@@ -462,6 +462,7 @@ def luta_fecha(E, S, arq_luta=None):
         if f.get('da_gente') or p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.volta(E, S, f, pid, ja=ef)      # (a parte 10) o giz, a runa, o santo... que a luta gastou; o duelo, quem foi solto
         if S.get('lenda') or f.get('vidros_partidos'):       # (a parte 2, fase 5a) o vidro partido perde o efeito; a Sede que acordou anda um passo da maldição dela
             import pecas; ef += pecas.volta(E, S, f, pid)
+        if not morto: import bancada; ef += bancada.volta(E, S, f, pid, ja=ef)      # (a bancada inteira) O LAÇO: a peça usada em luta de verdade cresce com o dono
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else:
             ef += [['pessoa', pid, 'cansaco', 'soma', M.LUTA_CANSA], ['pessoa', pid, 'marca.luta_dia', 'poe', E['relogio']['dia']]]       # o dia em que a pessoa lutou não é dia de repouso (corpo.repousou)
@@ -589,7 +590,8 @@ if __name__ == '__main__':
     n = lambda i: int(pos[i]) if len(pos) > i and pos[i].isdigit() and int(pos[i]) >= 1 else sys.exit(f'diga quantos blocos, em número inteiro (1 ou mais): `ato.py {pos[0]} 2`. Um bloco são 4 horas.')
     falta = lambda o_que, exemplo: sys.exit(f'{o_que}: `python3 ato.py {exemplo}`')       # uma frase por erro, em vez do uso inteiro
     if pos[0] == 'pecas': print('\n'.join(diz_pecas(E, pid))); sys.exit()
-    if pos[0] == 'comer': out = comer(E, pid, da_carga='carga' in pos[1:])
+    if pos[0] == 'comer' and len(pos) > 1 and pos[1] in __import__('tabelas_cozinha').PRATOS: import cozinha; out = cozinha.come(E, pid, pos[1])      # (o prato do dia)
+    elif pos[0] == 'comer': out = comer(E, pid, da_carga='carga' in pos[1:])
     elif pos[0] == 'dormir': out = dormir(E, pid, n(1), chao='chao' in pos)
     elif pos[0] == 'trabalhar': out = trabalhar(E, pid, n(1))
     elif pos[0] == 'treinar': out = treinar(E, pid, n(1), pos[2] if len(pos) > 2 else falta(f"diga com que arma treinar ({', '.join(T.FAMILIAS)})", 'treinar 2 espada'))

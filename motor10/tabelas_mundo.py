@@ -63,6 +63,9 @@ BENS = ['comida', 'lenha', 'carvão', 'sal', 'pano', 'remédio', 'ferramenta', '
 # do Épico para cima são ELIXIR, item do Livro de Itens (tipo 'elixir', com 'pocao'), contado no mundo. O nome à mesa é o daqui (estado.nome_bem)
 POCOES = {'cura': 'poção de cura', 'antídoto': 'antídoto', 'veneno': 'veneno de lâmina', 'mana': 'poção de Mana', 'guarda': 'poção de guarda', 'fúria': 'poção de fúria',
           'vigília': 'poção de vigília', 'quebra-maldição': 'poção de quebra-maldição'}
+from tabelas_bancada import NOVAS as _NOVAS, PEDRAS, PEDRA_DE      # (a bancada inteira) as poções, os óleos e os frascos novos entram aqui; a pedra de feitiço é bem à parte
+POCOES.update(_NOVAS)
+from tabelas_bancada import ELIXIR as _ELIXIR; POCAO_NOME = {**POCOES, **_ELIXIR}      # o elixir raro fica fora de POCOES (quem a varre conta com o que existe do Comum para cima): só do Épico, item do Livro
 POCAO_ATE = 2              # a poção é bem até o Raro; do Épico para cima, elixir
 POCAO_BASE = 6             # o preço de tabela da poção Comum (vezes PECA_VEZES por categoria): é o do elixir também, pela regra do peso_da_peca
 MATERIA_ATE = 2             # a matéria comum vai até o Raro; do Épico para cima a obra pede um NÚCLEO (item do Livro de Itens, tipo 'nucleo', contado no mundo)
@@ -132,12 +135,12 @@ OFICIOS = ['forja', 'couro', 'caça', 'coleta', 'comércio', 'cura', 'alquimia',
                             # (maestria.forja, treino.caça); da etapa da magia: a alquimia e o encanto (sobem pela tabela da forja) e as quatro tradições (sobem pela das armas);
                             # da etapa 4b: a manha, o ofício do ladino (sobe pela das armas)
 MODULOS = ['mercado', 'oficio', 'caca', 'contrato', 'talento', 'magia', 'magia_mundo', 'alquimia', 'encanto', 'maldicao', 'criaturas', 'masmorra', 'manha', 'povos', 'dragoes',
-           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe', 'fio', 'peso']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
+           'regiao', 'gente', 'missoes', 'rivais', 'frentes', 'caixa', 'noticias', 'viagem', 'diretor', 'cria', 'habilidade', 'atributos', 'nivel', 'dons', 'classe', 'fio', 'peso', 'bancada', 'encomendas', 'cozinha']      # os da etapa final: a ordem é a da virada (projeto/ETAPA_FINAL.md, seção 5); a fase 3: o nível e os dons (a mesa, as medidas)
 # os módulos do mundo (o que ainda não existe fica de fora sem quebrar nada: estado.modulos). Cada um pode ter: virada(E) (roda quando o dia vira) · bloco(E, pid, esforco, dorme)
 # (os efeitos de UM bloco em quem age, vai junto ou espera: a volta da Mana) · vestiu(E, pid, iid) (depois de pôr uma peça em uso) · voce(E) (linhas no "Você" da MESA) · mesa(E) ·
 # so_mestre(E) (linhas para o SÓ O MESTRE) · retomar(E) (linhas para o RETOMAR.md) · recusa_fecha(E) (os motivos para o turno não fechar)
 # · pode_vestir(E, pid, iid) (etapa 4b: antes de pôr uma peça em uso; devolve '' ou a frase da recusa)
-OBRAS = ('forjar', 'ajustar', 'leva', 'gravar')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
+OBRAS = ('forjar', 'ajustar', 'leva', 'gravar', 'pedra')       # os tipos de obra (a obra de vários dias): forjar e ajustar (o ofício); a leva da alquimia e a gravação do encanto (etapa da magia)
 
 # ---------- a magia no estado (etapa da magia: o vocabulário que o gravador confere; os números de cada frente moram nas páginas delas) ----------
 BANCADA_MAX = 4             # a botica, as runas e o santuário de um lugar vão de 0 a isto (como a oficina)

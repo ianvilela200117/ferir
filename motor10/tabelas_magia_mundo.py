@@ -70,6 +70,8 @@ RECEITAS = {                        # as unidades de matéria da leva, na catego
     'vigília':         {'erva': 4},
     'quebra-maldição': {'água benta': 2, 'erva': 3, 'osso': 2},    # mais a água benta (bem sem categoria: a mesma em toda leva): é a mais cara
 }
+import tabelas_bancada as _TB
+RECEITAS.update(_TB.RECEITAS); RECEITA_DE = {**RECEITAS, **_TB.RECEITAS_ELIXIR}      # (a bancada inteira) RECEITA_DE: com o elixir raro
 REMEDIO = {'erva:0': 3}             # a nona receita: o remédio (o bem que já existe) sai de 3 de erva Comum, numa leva Comum, e rende 1
 VENENO_ATE = M.POCAO_ATE            # o veneno de lâmina não passa do Raro (a peçonha vai até o Raro)
 DOSES = 2                           # a leva do Comum ao Raro rende tantas doses (bem, na carga: "cura:0")
@@ -86,7 +88,7 @@ VIGILIA = dict(sono=-3, cansaco=-2)  # a poção de vigília tira isto; uma por 
 GUARDA_DURA = 1                     # a poção de guarda: por tantos blocos, conta como amuleto da categoria dela (contra a maldição e o lugar maldito; a luta lê marca.guarda)
 ENJOO_DURA = 1                      # quem passa das doses do dia e falha o Vigor enjoa: −2 em tudo por tantos blocos (marca.enjoo; o corpo lê)
 QUEBRA_RECUA = 2                    # a poção quebra-maldição da categoria da maldição faz o relógio recuar tantos passos (nunca abaixo do 1)
-SO_NA_LUTA = ('antídoto', 'fúria')  # fora da luta não fazem nada (não há veneno a tirar; a fúria é de 5 rodadas): beber é recusado
+SO_NA_LUTA = ('antídoto', 'fúria', 'fôlego')  # fora da luta não fazem nada (não há veneno a tirar; a fúria é de 5 rodadas): beber é recusado
 
 # ---------- o encanto (conta E) ----------
 RUNAS = ['pedra riscada', 'mesa de runas', 'oficina de runas', 'grande oficina', 'oficina mestra']      # a bancada do encanto (lugar.runas, 0 a 4): o nível soma no teste
