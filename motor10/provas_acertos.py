@@ -8,6 +8,7 @@ AC2 A ORDEM QUE SUMIA CALADA: a única e o remate do trio, a Arte e o golpe, esc
 AC3 O NOME COMO SE FALA: `no goblin-1`, `numa corça`, `Dona Berta` ou só `Berta`, `na casa 3`, `em mim`, `na defensiva`: a ordem dá o mesmo que a escrita como a mesa a mostra; o nome de dois recusa-se.
 AC4 CRESCE PELO QUE FAZ: quem venceu de feitiço põe o ponto do nível na Afinidade (ou no atributo da tradição dele), e a luta treina a tradição nas rodadas em que ele lançou; quem não lançou, igual a antes.
 AC5 LARGAR A SAÍDA (a caçada, a descida, a viagem) diz o que a luta do meio já fez, sem a levar ao estado; e a luta que já acabou faz as contas dela antes, como no `ato.py luta larga`.
+AC6 O QUE A MESA DIZ DO PREÇO: a ficha da Volta ao Fogo é o que ela faz (a peça sem a conta guardada); o mercado diz a parte com a única dentro, uma vez só, a folga quando ela morde, e quanto a loja compra de verdade.
 AC8 A PALAVRA NA BOCA dura até o fim do dia (o mato fica a 2 blocos), e vai à luta.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
@@ -309,6 +310,48 @@ def ac5():
     return _fim('AC5 LARGAR A SAÍDA', R)
 
 
+# ---------- AC6 o que a mesa diz do preço ----------
+def ac6():
+    import provas_unicas as PU, provas_unicas_oficio as PO, mercado, unica_gente as UG, unica_oficio as UO, tabelas_mercado as C, re, math
+    R = {}; h = PO.U.HABS['volta_ao_fogo']; num = lambda t: float(t.replace('.', '').replace(',', '.')); import tabelas_atributos as TA
+    def praca(k=None, g=0):                                 # a vila de prova, no mundo dos doze (o Carisma e a Astúcia valem)
+        E, eu = PO.mundo(k, g) if k else PO.mundo(); E['mundo'].setdefault('oculto', {})[TA.MARCO] = 1
+        for q in E['gente'].values(): [q['atributos'].setdefault(x, 50) for x in TA.NOVOS]
+        return E, eu
+    with PU.rascunho():
+        R['a Volta ao Fogo: a ficha fala da conta guardada, e não de quem forjou'] = 'conta guardada' in h['faz'] and 'que ele não forjou' not in h['faz']
+        for cat, vem in ((0, 0), (1, 0), (2, 1), (3, 1), (4, 1)):      # sem a conta (a forjada por ele antes da regra, também): a receita, uma categoria abaixo; da Épica para cima, Incomum
+            for dele in (True, False):
+                E, eu = PO.mundo('volta_ao_fogo', 0); i = nasce(E, eu, 'arma', cat, familia='espada')
+                if not dele: E['itens']['itens'][i]['feito_por'] = None
+                a = dict(E['gente'][eu]['carga']); t = quieto(UO.ordem, E, eu, 'oficio', ['derrete', i], {}); ganhou = {b: q - a.get(b, 0) for b, q in E['gente'][eu]['carga'].items() if q != a.get(b, 0)}
+                R[f"a {T.CATS[cat]} sem a conta{' (dele)' if dele else ''} devolve metal {T.CATS[vem]}, e a mesa diz"] = list(ganhou) == [f'metal:{vem}'] and f'com metal {T.CATS[vem]}' in t
+        E, eu = PO.mundo('volta_ao_fogo', 0); i = nasce(E, eu, 'arma', 2, familia='espada'); E['itens']['itens'][i]['obra_levou'] = {'metal:0': 10, 'madeira:0': 2}; a = E['gente'][eu]['carga'].get('metal:0', 0)
+        quieto(UO.ordem, E, eu, 'oficio', ['derrete', i], {}); R['com a conta guardada: o metal que entrou'] = E['gente'][eu]['carga']['metal:0'] - a == 4
+        # a mesa do mercado: a parte dita é a paga, com a única dentro uma vez só
+        for k, usou in ((None, 0), ('boca_de_praca', 0), ('sabor_comercio', 0), ('sabor_comercio', 1)):
+            for com, car, ast, nos in ((0, 50, 50, []), (8, 100, 100, ['com_compra']), (6, 100, 100, ['com_compra', 'com_venda']), (6, 100, 100, ['com_compra', 'com_compra2', 'com_mestre'])):
+                E, eu = praca(k, 2); p = E['gente'][eu]; p['maestria']['comércio'] = com; p['atributos'].update({'Carisma': car, 'Astúcia': ast}); p['arvore'] = nos
+                if usou: p['marca']['unicas'] = {'quantos_faltam': [E['relogio']['dia'], 1]}
+                i = nasce(E, eu, 'arma', 1, familia='espada'); l0 = mercado.ver(E, eu)[0]; m = re.search(r'a loja paga ([\d,]+)% do preço pelos bens e ([\d,]+)% do valor pelas peças', l0); it = E['itens']['itens'][i]; ca = mercado.carisma(E, eu)
+                pt, pp = mercado.parte_de(E, eu), mercado.parte_peca_de(E, eu, it); teto = mercado.teto_venda(E, eu); nome = f"{k or 'sem única'}{' usada hoje' if usou else ''}, comércio {com}, {len(nos)} nós"
+                R[f'{nome}: a parte dita é a que a loja paga'] = bool(m) and abs(num(m[1]) / 100 - pt) < .0006 and abs(num(m[2]) / 100 - pp) < .0006
+                R[f'{nome}: a folga aparece quando morde, e só então'] = ('a folga da loja' in l0) == (pt * (1 + ca) > teto + 1e-9)
+                R[f'{nome}: a compra se lê direito'] = f"comprar custa {mercado._pct(abs(mercado.compra_vezes(E, eu) - 1))} a {'mais' if mercado.compra_vezes(E, eu) > 1 else 'menos'}" in l0 and '-' not in l0.split('comprar custa', 1)[1][:8]
+                R[f"{nome}: a Astúcia só leva a culpa do que é dela"] = ('a sua Astúcia' in l0) == (ast > 50) and ('os seus nós' in l0) == bool(nos)
+        # a única que cabe entre a parte da mão e o teto: a folga morde só com ela (era a que a mesa calava)
+        E, eu = praca('sabor_comercio', 2); p = E['gente'][eu]; p['maestria']['comércio'] = 6; p['atributos'].update({'Carisma': 100, 'Astúcia': 100}); p['arvore'] = ['com_compra', 'com_compra2', 'manha_compra']; quieta = 'a folga da loja' in mercado.ver(E, eu)[0]
+        p['marca']['unicas'] = {'quantos_faltam': [E['relogio']['dia'], 1]}; R['a folga que só morde com a única: a mesa avisa'] = not quieta and 'a folga da loja' in mercado.ver(E, eu)[0]
+        # "hoje ela compra até N": N vende, com a única e com o regateio
+        for usou, ps in ((0, 0), (1, 0), (0, 2), (1, 2)):
+            E, eu = praca('sabor_comercio', 2); p = E['gente'][eu]; lid = p['lugar']; E['lugares'][lid]['estoque']['prata'] = 25; p['carga']['couro:0'] = 200; dia = E['relogio']['dia']
+            if usou: p['marca']['unicas'] = {'quantos_faltam': [dia, 1]}
+            if ps: p['marca']['regateio'] = dict(lugar=lid, dia=dia, alvo='couro:0', passos=ps)
+            t = recusa(mercado.vender, E, eu, 'couro:0', 200) or ''; m = re.search(r'hoje ela compra até ([\d.]+)', t); q = int(m[1].replace('.', '')) if m else 0; prata = mercado.prata_do_mundo(E)
+            R[f"a loja sem prata{', com a única' if usou else ''}{', com o regateio' if ps else ''}: o tanto que ela diz comprar, ela compra"] = q > 0 and recusa(mercado.vender, copy.deepcopy(E), eu, 'couro:0', q + 1) is not None and recusa(mercado.vender, E, eu, 'couro:0', q) is None and mercado.prata_do_mundo(E) == prata
+    return _fim('AC6 O QUE A MESA DIZ DO PREÇO', R)
+
+
 # ---------- AC8 a palavra na boca ----------
 def ac8():
     import provas_unicas as PU, tabelas_mundo as M, unica_gente
@@ -325,7 +368,7 @@ def ac8():
     return _fim('AC8 A PALAVRA NA BOCA DURA O DIA', R)
 
 
-PROVAS = (ac1, ac2, ac3, ac4, ac5, ac8)
+PROVAS = (ac1, ac2, ac3, ac4, ac5, ac6, ac8)
 
 
 def main(N=60, so=None):

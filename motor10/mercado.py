@@ -223,15 +223,16 @@ def paga(E, pid, bem, n, lid=None, vista=False):
     return math.floor(round(pt * lote(E, lid or p['lugar'], bem, n, compra=False, segura=sg) * (1 + ca), 6)) if ca else math.floor(round(pt * lote(E, lid or p['lugar'], bem, n, compra=False, segura=sg), 6))
 
 
-def cabe(E, pid, bem, lid=None):
-    """quantas unidades deste bem a loja consegue pagar agora a esta pessoa (no máximo, o que ela carrega)"""
-    p = E['gente'][pid]; lid = lid or p['lugar']; b = C.base(bem); tem = int(p.get('carga', {}).get(bem, 0))
-    if b is None or not tem_mercado(E, lid): return 0
-    a = alvo(E, lid, bem); s = E['lugares'][lid]['estoque'].get(bem, 0); pct = min(parte(p) * (1 + carisma(E, pid)), teto_venda(E, pid)); cx = caixa(E, lid); soma = 0.0
-    for k in range(tem):
-        soma += b * fator_de(a, s + k + 0.5)
-        if math.floor(round(pct * soma, 6)) > cx: return k
-    return tem
+def cabe(E, pid, bem, lid=None, conta=None):
+    """quantas unidades deste bem a loja consegue pagar agora a esta pessoa (no máximo, o que ela carrega). (a equipe, acertos) pela conta da própria venda (`conta`: a do regateio), e não por uma parte sem a
+    única, sem a primeira venda e sem o regateio: "hoje ela compra até 12" era recusado logo em seguida"""
+    p = E['gente'][pid]; lid = lid or p['lugar']; tem = int(p.get('carga', {}).get(bem, 0))
+    if C.base(bem) is None or not tem_mercado(E, lid): return 0
+    conta = conta or (lambda k: paga(E, pid, bem, k, lid)); cx = caixa(E, lid)
+    if conta(tem) <= cx: return tem
+    a, b = 0, tem                                           # (a paga nunca desce com mais uma unidade: procura ao meio)
+    while b - a > 1: m = (a + b) // 2; a, b = (m, b) if conta(m) <= cx else (a, m)
+    return a
 
 
 # ---------- a maestria de comércio ----------
@@ -297,14 +298,14 @@ def vender(E, pid, bem, n):
     if n == 'tudo': n = int(tem) or sys.exit(f"{p['nome']} não carrega {nome_bem(bem)}")
     n = _quantos(n)
     if tem < n: sys.exit(f"{p['nome']} carrega {_m(tem)} de {nome_bem(bem)} (quis vender {_m(n)})")
-    prata = paga(E, pid, bem, n); antes = preco(E, lid, bem); cx = caixa(E, lid); ps = _passos(E, pid, bem)
+    prata = paga(E, pid, bem, n); antes = preco(E, lid, bem); cx = caixa(E, lid); ps = _passos(E, pid, bem); conta = None
     if ps:                                                  # (fase 2) o regateio: cada passo põe 5 pontos no que a loja paga, nunca acima de 80% pelos bens
         import tabelas_habilidades as HT, fala
         pt, ca, sg = _vezes(E, pid, min(HT.TETO_BENS, max(parte_de(E, pid), parte_de(E, pid) + HT.PASSO_PRECO * ps)), carisma(E, pid))      # (o conserto da prata) o regateio também fica dentro da folga da loja
-        prata = math.floor(round(pt * lote(E, lid, bem, n, compra=False, segura=sg) * (1 + ca), 6))
+        conta = lambda q: math.floor(round(pt * lote(E, lid, bem, q, compra=False, segura=sg) * (1 + ca), 6)); prata = conta(n)
     if prata < 1: sys.exit(f"{_m(n)} de {nome_bem(bem)} não {'vale' if n == 1 else 'valem'} uma moeda de prata {_em(E, lid)}: junte mais para vender")
     if cx < prata:
-        k = cabe(E, pid, bem); sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} por {_m(n)} de {nome_bem(bem)}" + (f': hoje ela compra até {_m(k)}' if k and paga(E, pid, bem, k) >= 1 else ': hoje ela não compra'))
+        k = cabe(E, pid, bem, conta=conta); sys.exit(f"a loja {estado.de(E, lid)} tem {_m(cx)} de prata e não paga {_m(prata)} por {_m(n)} de {nome_bem(bem)}" + (f': hoje ela compra até {_m(k)}' if k and (conta or (lambda q: paga(E, pid, bem, q)))(k) >= 1 else ': hoje ela não compra'))
     ef = [['estoque', lid, 'prata', 'soma', -prata], ['pessoa', pid, 'moedas', 'soma', prata], ['pessoa', pid, 'carga.' + bem, 'soma', -n], ['estoque', lid, bem, 'soma', n]] + _treino(E, pid, prata) + ([fala.gasta(pid)] if ps else []) + _vendeu(E, pid)
     dom = talento.mostra(E, pid) if not ps and prata > paga(E, pid, bem, n, vista=True) else []; ef += dom      # o dom escondido pagou a mais: a pessoa vê que tem jeito
     un = __import__('unica_gente').vendeu(E, pid, bem, prata, ef)      # (a etapa 310, a parte 10) as únicas
@@ -702,16 +703,33 @@ def _linhas_iguais(E, pid, lid, bens):
     return out
 
 
+def _compra_diz(E, pid):
+    """(a equipe, acertos) o que mexe no que ela paga à loja, cada coisa pelo nome dela (dizia "a sua Astúcia" fosse o que fosse: os nós, a única, o mercador do balcão)"""
+    import atributos, tabelas_atributos as TA, arvore, povos, unica_gente as UG
+    p = E['gente'][pid]; no, un, pv, b = arvore.mod(p, 'compra'), UG.compra(E, pid), povos.mod(p, 'preco'), UG.balcao(E, pid)
+    return (['a sua Astúcia'] if TA.compra(atributos.le(E, p, 'Astúcia'), C.COMPRA - 1) < C.COMPRA - 1 else []) + (['os seus nós' if no >= un else 'a sua única'] if max(no, un) > 0 else []) \
+        + ([f'{_pct(pv)} porque a loja desconfia de você'] if pv else []) + ([f'{_pct(b)} que o mercador do balcão puxa'] if b else [])
+
+
+def _venda_diz(E, pid):
+    """(a equipe, acertos) (a parte que a loja paga hoje pelos bens, a das peças, o que entrou nelas além da mão): a única conta UMA vez, dentro da parte, no teto da casa; a folga da loja se mede sobre ela"""
+    import unica_gente as UG
+    p = E['gente'][pid]; pt = parte_de(E, pid, vista=True); base = parte_peca_vista(p); v, nm = UG._parte(E, pid); vp, nmp = UG._parte(E, pid, it=dict(encantos=[])); b = UG.balcao(E, pid)      # (it: uma peça qualquer)
+    ptp = min(C.parte_peca(8), base + vp + _primeira(E, pid)) if vp or _primeira(E, pid) else base; q = lambda x: f"{'+' if x > 0 else '−'}{_n(abs(x) * 100, 1).removesuffix(',0')}"
+    diz = [f'{nm}: {q(v)}'] if v and nm else []; diz += [f'{nmp}: {q(vp)} nas peças'] if vp and nmp and nmp != nm else []; diz += [f'a primeira venda do dia: {q(_primeira(E, pid))}'] if _primeira(E, pid) else []
+    return pt, ptp, ''.join('; ' + x for x in diz + ([f'o mercador do balcão: {q(-b)} nos bens'] if b else []))
+
+
 def ver(E, pid):
     """as linhas do mercado para esta pessoa: os preços do lugar ONDE ELA ESTÁ, a prateleira, o que ela carrega e o que a loja paga"""
     p = E['gente'][pid]; lid = p['lugar']; l = E['lugares'][lid]; pop = povo(E, lid)
     if estado.fora(E, pid): return [f"**{p['nome']} está fora, {_em(E, estado.fora(E, pid))}:** lá não há mercado. Vende-se o despojo na volta."]
     if not pop: return [f"**{l['nome']}:** não há mercado aqui (lugar sem povo contado: não se compra nem se vende)."]
     carga = p.get('carga', {}); itens = E['itens']['itens']
-    cv = compra_vezes(E, pid); pv = __import__('povos').mod(E['gente'].get(pid), 'preco'); pq = (['a sua Astúcia'] if abs(cv - pv - C.COMPRA) > 1e-9 else []) + ([f'{_pct(pv)} porque a loja desconfia de você'] if pv else []); ca = carisma(E, pid)         # (a etapa dos atributos) a Astúcia na compra e o Carisma na venda (com 50, nada: a frase de sempre)
-    L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa {_pct(cv - 1)} a mais" + (f" ({', '.join(pq)})" if pq else '') + ' · '
-         f"a loja paga {parte(p, vista=True):.0%} do preço pelos bens e {_pct(parte_peca_vista(p))} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))})" + (f"; o seu Carisma: {_pct(ca)} {'a mais' if ca > 0 else 'a menos'}".replace('-', '') if ca else '')
-         + (f"; a folga da loja: pelos bens ela não lhe paga mais que {_pct(round(teto_venda(E, pid), 4))} do preço do dia ({_pct(C.FOLGA)} abaixo do que cobraria de você)" if parte(p, vista=True) * (1 + ca) > teto_venda(E, pid) + 1e-9 else '')]
+    cv = compra_vezes(E, pid); pq = _compra_diz(E, pid); ca = carisma(E, pid); pt, ptp, mais = _venda_diz(E, pid)      # (a equipe, acertos) a parte de hoje com a única dentro, uma vez só, e cada coisa pelo nome dela         # (a etapa dos atributos) a Astúcia na compra e o Carisma na venda (com 50, nada: a frase de sempre)
+    L = [f"**{l['nome']}** · {_m(pop)} de povo · a loja tem {_m(caixa(E, lid))} de prata (sem prata, ela não compra) · comprar custa " + (f"{_pct(cv - 1)} a mais" if cv > 1 + 1e-9 else f"{_pct(1 - cv)} a menos que o preço do dia" if cv < 1 - 1e-9 else 'o preço do dia') + (f" ({', '.join(pq)})" if pq else '') + ' · '
+         f"a loja paga {_pct(pt)} do preço pelos bens e {_pct(ptp)} do valor pelas peças (a sua mão em comércio: {T.MAESTRIAS.get(mao(p), mao(p))}{mais})" + (f"; o seu Carisma: {_pct(ca)} {'a mais' if ca > 0 else 'a menos'}".replace('-', '') if ca else '')
+         + (f"; a folga da loja: pelos bens ela não lhe paga mais que {_pct(round(teto_venda(E, pid), 4))} do preço do dia ({_pct(C.FOLGA)} abaixo do que cobraria de você)" if pt * (1 + ca) > teto_venda(E, pid) + 1e-9 else '')]
     fr = raras(E, lid); tem = [b for b in C.bens() if b not in fr and (l['estoque'].get(b, 0) > 0 or carga.get(b, 0) > 0)]; falta = [nome_bem(b) for b in C.bens() if b not in tem and C.consumo(b) and M.le_materia(b)[1] in (None, 0)]
     if tem: L += ['', '| bem | no lugar | preço do dia (× a base) | comprar | a loja paga | você carrega |', '| --- | --- | --- | --- | --- | --- |'] + [_linha_bem(E, pid, lid, b) for b in tem]
     if falta: L.append(f"Em falta aqui (preço no teto, × {C.FATOR_MAX:g}): {', '.join(falta)}.")
@@ -734,7 +752,7 @@ def ver(E, pid):
         L += outras[:8] + ([f"- ... e mais {estado.tantos(len(outras) - 8, 'peça gasta', 'peças gastas')}"] if len(outras) > 8 else [])
     minhas = [(i, it) for i, it in itens.items() if it.get('dono') == pid and _e_peca(it)]
     bc = diz_balcao(E, lid)                                 # O BALCÃO dito antes da venda (a etapa do Dia 310): quanto a loja paga hoje e quando volta ao preço inteiro; livre, a regra numa frase
-    if minhas or bc: L += ['', f"**O balcão** (a loja comprando peça sua: {_pct(parte_peca_vista(p))} do valor, {1 - C.FARTA:.0%} a menos por igual que ela já tem): " + (f'hoje paga {bc}.' if bc else
+    if minhas or bc: L += ['', f"**O balcão** (a loja comprando peça sua: {_pct(ptp)} do valor, {1 - C.FARTA:.0%} a menos por igual que ela já tem): " + (f'hoje paga {bc}.' if bc else
                      f"livre, paga o preço inteiro pela primeira; cada peça vendida tira {1 - C.BALCAO:.0%} da seguinte, seja qual for (a obra nova, de autor vivo, pesa mais: a Incomum por 2, a Rara por 4; a achada ou tomada, por 1), e um lugar se desocupa a cada {C.balcao_dias(l.get('tipo'))} dias.")]
     if minhas: L += ['**As suas peças** (o que a loja paga hoje por uma; a que está em uso não se vende sem guardar): '
                      + ' · '.join(f"{i} {_diz_peca(it)}{' EM USO' if it.get('uso') else ''}: {_m(paga_peca(E, pid, it, vista=True))}" for i, it in minhas[:8]) + (f' · e mais {len(minhas) - 8}' if len(minhas) > 8 else '')]
@@ -755,7 +773,7 @@ def diz_preco(E, pid, bem, n=1):
     p = _vivo(E, pid); lid = p['lugar']; l = _loja(E, lid); b = _base(bem); n = _quantos(n); tem = l['estoque'].get(bem, 0); k = min(n, int(tem))
     L = [f"{nome_bem(bem)} {_em(E, lid)}: base {_n(b)} · preço do dia {_n(preco(E, lid, bem))} (× {_n(fator(E, lid, bem))}) · no lugar {_m(tem)} (o alvo: {_m(round(alvo(E, lid, bem)))})"]
     L.append(f"Comprar {_m(k)}: {_m(custa(E, lid, bem, k, pid))} de prata" + (f' (o lugar só tem {_m(tem)})' if k < n else '') if k else 'Comprar: não há no lugar.')
-    q = paga(E, pid, bem, n, vista=True); pct = min(parte(p, vista=True) * (1 + carisma(E, pid)), teto_venda(E, pid))      # (o conserto da prata) a parte de verdade: com o Carisma, e dentro da folga da loja (dizia 80% a quem ela pagava 88%)
+    q = paga(E, pid, bem, n, vista=True); pct = min(parte_de(E, pid, vista=True) * (1 + carisma(E, pid)), teto_venda(E, pid))      # (a equipe, acertos: com a única) (o conserto da prata) a parte de verdade: com o Carisma, e dentro da folga da loja (dizia 80% a quem ela pagava 88%)
     L.append(f"Vender {_m(n)}: a loja paga {_m(q)} de prata ({pct:.0%} do preço)" + (f"; ela tem {_m(caixa(E, lid))}" if caixa(E, lid) < q else '') + (f"; você carrega {_m(p.get('carga', {}).get(bem, 0))}" if p.get('carga', {}).get(bem, 0) < n else ''))
     return '\n'.join(L) + __import__('unica_gente').vizinhos(E, pid, bem)      # (a etapa 310, a parte 10) o Preço do Outro Lado
 
