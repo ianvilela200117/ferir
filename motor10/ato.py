@@ -411,6 +411,7 @@ def luta_nova(E, arq_cenario, arq_luta):
     S['dureza'] = habilidade.dureza_luta(S)                # (a parte 2, fase 2) a dureza de cada lado, ao abrir (a marca da cena e o estalo)
     if isinstance(C.get('masmorra'), str): S['masmorra'] = C['masmorra']        # (fase 3) a luta é dentro de uma masmorra (o que Voltou do Fundo: o escuro não pesa no golpe dele)
     import unica_gente; leva = unica_gente.luta_abre(E, S)   # (a etapa 310, a parte 10) o que se trouxe pronto: o giz, a runa na pele, o santo, a cova...
+    import leitura; leitura.do_mundo(E, S)                  # (a equipe, leitura) o que a ordem `fugir` lê do estado: quem é o personagem, se leva carga, a sola virada
     S['mundo'] = True; S['comecou'] = True; luta.salva(S, arq_luta)
     E['turno']['lutas'].append(dict(arq=estado.arq_guarda(arq_luta), fim=None)); estado.grava(E)
     return (leva + '\n' if leva else '') + luta.situacao(S)
@@ -466,6 +467,7 @@ def luta_fecha(E, S, arq_luta=None):
         if f.get('da_gente') or p.get('classe') or p.get('classe2'): import unica_gente; ef += unica_gente.volta(E, S, f, pid, ja=ef)      # (a parte 10) o giz, a runa, o santo... que a luta gastou; o duelo, quem foi solto
         if S.get('lenda') or f.get('vidros_partidos'):       # (a parte 2, fase 5a) o vidro partido perde o efeito; a Sede que acordou anda um passo da maldição dela
             import pecas; ef += pecas.volta(E, S, f, pid)
+        if f.get('largou') and not morto: import leitura; q_, l_ = leitura.volta(E, S, f, pid, ja=ef); ef += q_; linhas += l_      # (a equipe, leitura) a carga ou a arma que ficou para trás na fuga
         if not morto: import bancada; ef += bancada.volta(E, S, f, pid, ja=ef)      # (a bancada inteira) O LAÇO: a peça usada em luta de verdade cresce com o dono
         if morto: ef.append(['pessoa', pid, 'estado', 'poe', 'morto'])
         else:

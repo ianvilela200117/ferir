@@ -200,8 +200,9 @@ def bn3(n):
     for j in range(max(40, n)):
         m, i, b = TODAS[j % len(TODAS)]; S = _cena(m, i, k=j, carga={'cura:0': 1, 'fúria:0': 1} if j % 2 else {}); f, e, c = _anda(S, r); tot += c; P += [f"{b['nome']}: a ordem listada foi recusada: {x}" for x in e]; listadas.setdefault(b['nome'], set()).update(f)
     S = luta.nova([dict(da_build('guarda', 0), nome='X', id='x')], [bichos.bicho('lobo')], 'perto', quieto=True); mudo = 'ORDENS DE AGORA' not in luta.situacao(S)      # quem o jogador não comanda: nada
-    S = luta.nova([dict(do_antes('guarda'), nome='X', id='x', controla=True)], [bichos.bicho('lobo')], 'perto', quieto=True); mudo = mudo and 'ORDENS DE AGORA' in luta.situacao(S)      # (a equipe, novas: antes, quem não trazia técnica nenhuma não via ordem) quem ele comanda tem ao menos o gesto da arma e a Guarda Fechada
-    if not mudo: P.append('o quadro mostra ordens a quem não as tem, ou não mostra as da arma a quem o jogador comanda')
+    S = luta.nova([dict(do_antes('guarda'), nome='X', id='x', controla=True)], [bichos.bicho('lobo')], 'perto', quieto=True); cheio = [l for l in luta.situacao(S).split('\n') if l.startswith('  `')]      # (a equipe, leitura e novas) quem o jogador comanda e não traz técnica: antes, o quadro calava; agora mostra as ordens que toda pessoa sempre teve (SEMPRE PODE), o gesto da arma e a Guarda Fechada
+    if not mudo: P.append('o quadro mostra ordens a quem o jogador não comanda')
+    if len(cheio) < 3 or not agora.opcoes(S, luta.por_nome(S, 'X')): P.append(f'quem não traz técnica nenhuma vê {len(cheio)} ordens (o SEMPRE PODE e o gesto da arma pedem três)')
     S = _cena('guarda', 1, contra=[dict(do_antes('guarda'), nome='o guarda', id='g')]); f = luta.por_nome(S, 'Prova'); f['fol'] = 0; sem = [x for x in agora.linhas(S) if x.startswith('  não agora') and 'fôlego' in x]      # sem fôlego: a Arte diz por que não
     if not sem: P.append('sem fôlego, a Arte não diz por que não sai')
     msg = recusa(luta.ordem, _cena('guarda', 0), 'Prova: fazer bigorna') or ''
