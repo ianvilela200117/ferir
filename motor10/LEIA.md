@@ -51,11 +51,19 @@ de uma casa (27). O contrato: `projeto/ETAPA_FINAL.md`; as escolhas para o jogad
 Os módulos novos: `tabelas_regiao`, `nomes`, `historia`, `gera`, `regiao`, `viagem`, `gente`, `noticias`, `caixa`, `missoes`, `frentes`, `rivais`, `conta`, `diretor`, `cria`;
 os bancos: `provas_regiao.py` (as peças) e `provas_ano.py` (o ano em 20 sementes e os robôs), os dois no `provas_mundo.py`.
 
+## A etapa do Dia 310 (feita): a build, as únicas, a forja de quatro partes, os povos, a matéria Rara e o mundo mágico
+
+O pedido do jogador no turno 88 ("o save é muito medieval e pouco mágico"; depois, "cada classe deve ter habilidades únicas"). Quem nasce escolhe a build (a arma, duas técnicas e uma classe com a única dela), e a luta mostra as ordens de agora; a forja rola quatro partes; cada povo tem vantagem grande e desvantagem grande; a matéria Rara se compra, e o coletor se contrata; a loja paga 40%, com o balcão; o peso dos atributos vale fora da luta; o mundo tem truques, poções de cura e as Artes.
+A regra: `REGRAS.md` (3.17, 7.3 e 7.6, 8.8, 19, 27.1 e 27.2, 29.6, 29.11, 33.12, 37.1, 38 e o capítulo do mundo mágico); o contrato e os treze rascunhos: `projeto/etapa_310/`.
+Os módulos novos: `etapa310.py` (a entrada no save), `mare.py`, `contrato.py`, `tabelas_build.py`, `agora.py`, `unica.py`, `unica_luta.py`, `unica_oficio.py`, `unica_gente.py`, `cura.py`, `tabelas_unicas.py` e os dados em `dados/unicas/`; refeitos: `povos.py` e `cria.py` (com as builds).
+Os bancos novos: `provas_build.py` (BN1 a BN8) e `provas_mare.py` (MM1 a MM9), os dois no `provas_mundo.py`; à parte, `provas_unicas.py` (chama o `provas_unicas_luta.py` e o `provas_unicas_oficio.py`). Refeito: `provas_povos.py`. O peso novo se prova no `provas_atributos.py` (AT11 a AT13) e no `provas_caca.py`.
+**No save:** `python3 etapa310.py entrada` (uma vez) e, só depois, `python3 cria.py reabre`: o personagem morreu, e quem nasce agora é o terceiro do jogador neste mundo.
+
 ## O MUNDO NOVO (o jogo de verdade): `mundo/`
 
 **O mundo está pronto e o personagem ainda não nasceu.** É a semente 5 (a primeira que passou em todas as faixas do banco do ano). O guia do Mestre: `GUIA_MUNDO.md`.
 Para começar, de dentro de `motor10/` (o mundo novo é o padrão: sem `MOTOR10_MUNDO`):
-1. `python3 turno.py abre` mostra a MESA da criação: os povos, os seis berços (famílias do mundo) e os caminhos; as perguntas já estão abertas.
-2. O jogador responde por código ("1a.2c.3e.4r") e diz o nome: `python3 turno.py responde "..."` e `python3 cria.py nasce "..." nome=NOME`.
+1. `python3 turno.py abre` mostra a MESA da criação: os povos (cada um com a vantagem, a desvantagem, os números e os caminhos fortes), os onze berços (famílias do mundo, e quem cria o filho dos outros), com as três builds de cada um, e os caminhos; as perguntas já estão abertas.
+2. O jogador responde por código ("1a.2c.3e.4b.5h": povo, berço, inclinação, build; a 5, só o humano) e diz o nome: `python3 turno.py responde "..."` e `python3 cria.py nasce "..." nome=NOME`.
 3. Daí em diante, o turno de sempre (`GUIA_MUNDO.md`), e no fim de cada turno: `python3 turno.py fecha "o que houve" git`.
 4. Desde o Dia 59 (a resposta 3a), o turno tem o bloco 📢 A VOZ: os fatos que o jogador tem direito de saber, entre colchetes, com as janelas da peça, da missão e da ficha (`GUIA_MUNDO.md`, "A VOZ").
