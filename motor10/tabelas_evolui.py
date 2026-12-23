@@ -107,6 +107,8 @@ PESA_TRANCO = (4.5, 1.5, -2)      # e a pequena com o Tranco dentro, isto a mais
 PESA_NUA = (3, 2)           # e a de mãos nuas que enche a cabeça (a Cabeçada), isto a mais, e por ponto de acerto: sem elmo a carga vale em dobro, e o outro fica tonto depressa (medido, 7 pares de 300 a 400 lutas: com 4 de acerto, de 17
 #                             a 20 pontos; sem nenhum, 6)
 PESA_JOGA = 3               # e o tiro que joga para trás quem ainda vem (o Virote que Joga), isto por casa: é mais um tiro antes de ele chegar (medido: com a Flecha de Brasa, 19 pontos em 660 lutas pela conta de 12)
+PESA_FURA = (2, 3, 2)       # e o tiro solto que fura a armadura (a Veia da Pedra numa flecha), isto: o arqueiro o dá em quem ainda vem (medido em 2.400 lutas: com o Tiro Andando, 16,9 pontos pela conta de 11,9; com a Flecha
+#                             de Brasa, 16,1 pela de 11,7), e 2 a mais o que também corre; o que pede o pé parado (o Tiro Firme) e o das Duas Setas já pagam a parte deles. E, com o Tranco dentro, a armadura furada vale isto a mais (com a Veia da Pedra, 17,1 em 1.200)
 TETO_SO_EM = 5              # a pequena que só pega quem está de um jeito (o Bote de Tocaia) sai menos vezes: cabe isto a mais nela
 TETO_AREA = dict(pequena=9, grande=4)      # a que pega os de volta, ou a casa inteira (o Ciclone, a Chuva de Setas, o Arco de Aço): sozinha já mora perto do teto (12 pontos na pequena, 20 na que paga Mana), e o que a outra
 #                             põe não passa disto na conta (na pequena, que o golpe mais leve em todos já paga, 9 na conta dão de 0 a 2 na luta)
