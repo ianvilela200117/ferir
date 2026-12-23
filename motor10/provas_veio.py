@@ -192,7 +192,9 @@ def ve3(n):
                 if com: _poe(E['gente'][eu], V.COMUM)
                 try:
                     for x in passos:
-                        if callable(x): x(E, eu); continue
+                        if callable(x):
+                            with _dado_fixo(len(T)): x(E, eu)      # (o passo escrito em função também rola)
+                            continue
                         with _dado_fixo(len(T)): T.append(PO.cmd(E, [y.format(it=E.get('_it'), ob=E.get('_ob')) if '{' in y else y for y in x] if isinstance(x, list) else x.format(it=E.get('_it'), ob=E.get('_ob'))))
                         if 'RECUSA' in T[-1]: break
                 finally: luta.D = d
