@@ -147,18 +147,18 @@ def serve(E, pid, alvo):
     x = aberta(E, pid)
     if not x: return 'não há encomenda com história aberta'
     q = x['pede']; p = E['gente'][pid]
-    if alvo is None: return f"ele não tem o que {_nome(E, x['de'])} pede: {diz_peca(q)}, obra da mão dele, guardada (o que está em uso guarda-se antes: `ato.py tirar ITEM`)"
+    if alvo is None: return f"{p['nome']} não tem o que {_nome(E, x['de'])} pede: {diz_peca(q)}, obra da própria mão, guardada (o que está em uso guarda-se antes: `ato.py tirar ITEM`)"
     if q.get('bem'):
         import bancada
         n, c = M.le_materia(alvo); n0, c0 = M.le_materia(q['bem']); tem = (p.get('carga') or {}).get(alvo, 0)
         if n != n0 or c is None or c < c0: return f"{_nome(E, x['de'])} pede {diz_peca(q)}"
-        if tem < q['n']: return f"{_nome(E, x['de'])} pede {diz_peca(q)}, e ele leva {bancada.quantos(tem, alvo) if tem else 'nenhuma'}"
-        if bancada.saiu(p, alvo) < q['n']: return f"{_nome(E, x['de'])} pede obra da mão dele, {bancada.quantos(q['n'], alvo)}, e " + (f"só {bancada.saiu(p, alvo)} do que ele leva saiu da bancada dele" if bancada.saiu(p, alvo) else 'o que ele leva não saiu da bancada dele')
+        if tem < q['n']: return f"{_nome(E, x['de'])} pede {diz_peca(q)}, e {p['nome']} leva {bancada.quantos(tem, alvo) if tem else 'nenhuma'}"
+        if bancada.saiu(p, alvo) < q['n']: return f"{_nome(E, x['de'])} pede obra da mão de {p['nome']}, {bancada.quantos(q['n'], alvo)}, e " + (f"só {bancada.saiu(p, alvo)} do que leva saiu da própria bancada" if bancada.saiu(p, alvo) else 'o que leva não saiu da própria bancada')
         return None
     it = E['itens']['itens'].get(alvo)
-    if not it or it.get('dono') != pid: return f'não há a peça "{alvo}" com ele'
+    if not it or it.get('dono') != pid: return f'{p["nome"]} não tem a peça "{alvo}"'
     if it.get('uso'): return f"{it['nome']} está em uso: guarde-a antes"
-    if it.get('feito_por') != pid: return 'a encomenda pede obra da mão dele'
+    if it.get('feito_por') != pid: return f"a encomenda pede obra da mão de {p['nome']}"
     if __import__('unica_gente').ja_vendida(it): return 'a peça já passou por uma prateleira: a encomenda pede peça nova'
     if it['tipo'] != q['tipo'] or it['cat'] < q['cat'] or (q.get('familia') and it.get('familia') != q['familia']) or (q.get('material') and it.get('material') != q['material']) or (q.get('cobre') and not set(q['cobre']) <= set(it.get('cobre') or [])): return f"{_nome(E, x['de'])} pede {diz_peca(q)}"
     return None
@@ -211,7 +211,7 @@ def desfecho(E, pid, x):
         ganhou = r.random() < min(0.95, c + (0.10 if tem and not (it and it['tipo'] == 'arma') else 0)); v, m_ = (x['de'], x['alvo']) if ganhou else (x['alvo'], x['de'])
         ef = [['pessoa', m_, 'estado', 'poe', 'morto']]
         if tem and ganhou: ef += [y for k in gente.parentes(E, m_)[:3] if k not in (v, pid) for y in gente.lembra(E, k, pid, f"armou a mão que matou {G[m_]['nome']}", -3)]      # quem arma a mão carrega a culpa: a casa do morto sabe de quem é a obra
-        if tem: ef += gente.lembra(E, v, pid, f"com a peça dele matei {G[m_]['nome']}", 3) if ganhou else (([['item', it['id'], 'dono', 'poe', v], ['item', it['id'], 'historia', 'junta', f"Dia {_dia(E)}: {G[v]['nome']} a tomou do corpo de {G[m_]['nome']}"]] if it and it.get('dono') == m_ else []) + gente.lembra(E, v, pid, f"armou {G[m_]['nome']} contra mim", -3))
+        if tem: ef += gente.lembra(E, v, pid, f"com a peça que me fez, matei {G[m_]['nome']}", 3) if ganhou else (([['item', it['id'], 'dono', 'poe', v], ['item', it['id'], 'historia', 'junta', f"Dia {_dia(E)}: {G[v]['nome']} a tomou do corpo de {G[m_]['nome']}"]] if it and it.get('dono') == m_ else []) + gente.lembra(E, v, pid, f"armou {G[m_]['nome']} contra mim", -3))
         return _fecha(E, pid, x, f"{G[v]['nome']} matou {G[m_]['nome']} {estado.em(E, lid)}" + ((f": levava {peca}, obra de {eu}" if ganhou else f"; {peca}, obra de {eu}, agora anda na mão de {G[v]['nome']}" if it else f"; levava {peca}, obra de {eu}, e não bastou") if tem else f" ({de['nome']} foi com o que tinha)"), ef, lid, 3, boa=ganhou, quem=(v,))
     if x['mod'] == 'guarda':
         fid = x.get('frente'); f = frentes.ativas(E).get(fid); bom = r.random() < ch
@@ -226,12 +226,12 @@ def desfecho(E, pid, x):
         if x['mod'] == 'filho': txt = f"{al['nome']}, da casa de {de['nome']}, " + ("não voltou da estrada" if not bom else "voltou da estrada" + (f": quem levou o golpe foi a peça ({peca}, obra de {eu})" if tem and it else f": gastou {peca} no caminho, e foi o que valeu" if tem else " com vida"))
         else: txt = f"a febre largou {al['nome']}, da casa de {de['nome']}" + (f": foi o remédio de {eu}" if tem else ' sem remédio nenhum') if bom else f"{al['nome']}, da casa de {de['nome']}, morreu de febre" + ('' if tem else ' à espera de remédio')
         ef = [] if bom else [['pessoa', x['alvo'], 'estado', 'poe', 'morto']]
-        ef += (gente.lembra(E, x['de'], pid, f"devo a ele a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'estou vivo pela mão dele', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"pedi por {al['nome']}, e ele disse não", -3) if not tem and not bom else []
+        ef += (gente.lembra(E, x['de'], pid, f"devo-lhe a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'devo-lhe a vida', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"pedi por {al['nome']}, e a resposta foi não", -3) if not tem and not bom else []
         return _fecha(E, pid, x, txt, ef, lid, 2, boa=bom, quem=(x['de'],))
     if x['mod'] == 'gazua':
         if not tem: return _fecha(E, pid, x, f"{de['nome']} foi pedir a chave a outra porta", [], lid, 1, boa=False)
         vs = sorted((k for k in G if _vivo(E, k) and k not in (pid, x['de']) and G[k]['lugar'] == lid and (G[k].get('moedas') or 0) >= 60), key=lambda k: -G[k]['moedas'])[:4]; bom = bool(vs) and r.random() < ch
-        if not bom: return _fecha(E, pid, x, f"{de['nome']} foi visto de noite mexendo numa porta que não era a dele", [], lid, 1, boa=False)
+        if not bom: return _fecha(E, pid, x, f"viram {de['nome']} de noite, mexendo na porta de outra casa", [], lid, 1, boa=False)
         v = r.choice(vs); q = min(int(G[v]['moedas'] * X.FURTO[0]), X.FURTO[1]); ef = [['pessoa', v, 'moedas', 'soma', -q], ['pessoa', x['de'], 'moedas', 'soma', q]] + gente.lembra(E, x['de'], pid, 'abriu uma porta para mim e não perguntou', 2)
         achou = r.random() < X.PRESO
         if achou: ef += ([['pessoa', pid, 'fama', 'soma', -min(X.FAMA['furto'], G[pid].get('fama', 0))]] if G[pid].get('fama') else []) + [y for k in G if _vivo(E, k) and G[k].get('papel') == 'capitão' and G[k]['lugar'] == lid for y in gente.lembra(E, k, pid, 'fez a gazua do furto', -3)] + gente.lembra(E, v, pid, 'fez a gazua que me abriu a casa', -4)
@@ -241,10 +241,10 @@ def desfecho(E, pid, x):
         bom = r.random() < ch
         if not tem: return _fecha(E, pid, x, f"{de['nome']} guardou o luto por {_nome(E, x['alvo'])} sem peça nenhuma", [], lid, 1, boa=False)
         ef = gente.lembra(E, x['de'], pid, f"deu nome de novo a {_nome(E, x['alvo'])}", 3) + ([['pessoa', pid, 'fama', 'soma', X.FAMA['luto']]] if bom else []) + ([['item', it['id'], 'dur', 'soma', -(it['dur'][0] // 2)]] if not bom and it and (it.get('dur') or [0])[0] > 1 else [])
-        return _fecha(E, pid, x, f"{de['nome']} pôs {peca} à vista de quem entra, com o nome de {_nome(E, x['alvo'])}, e conta quem fez" if bom else f"{de['nome']} saiu atrás do que levou {_nome(E, x['alvo'])}, e voltou sem falar: {peca}, obra de {eu}, veio {'com o gume comido até o meio' if it and it['tipo'] == 'arma' else 'rasgada de cima a baixo' if it else 'em cacos'}", ef, lid, 2, boa=bom, quem=(x['de'],))
+        return _fecha(E, pid, x, f"{de['nome']} pôs {peca} à vista de quem entra, com o nome de {_nome(E, x['alvo'])}, e conta quem fez" if bom else f"{de['nome']} saiu atrás do que levou {_nome(E, x['alvo'])}, e voltou sem falar: {peca}, obra de {eu}, veio {'com o gume comido até o meio' if it and it['tipo'] == 'arma' else 'com um rasgo de cima a baixo' if it else 'em cacos'}", ef, lid, 2, boa=bom, quem=(x['de'],))
     # 'nome': a peça anda pelo mundo com o nome dele
     if not tem: return _fecha(E, pid, x, f"{de['nome']} comprou a peça de outra mão", [], lid, 1, boa=False)
-    bom = r.random() < ch; ef = gente.lembra(E, x['de'], pid, 'a peça dele não me falhou', 2) if bom else []
+    bom = r.random() < ch; ef = gente.lembra(E, x['de'], pid, 'a peça que me fez não me falhou', 2) if bom else []
     return _fecha(E, pid, x, f"{de['nome']} voltou de um covil, e conta em toda taverna quem fez o que levava: {peca}, obra de {eu}" if bom else f"{de['nome']} penhorou numa mesa de dados o que levou daqui: {peca}, obra de {eu}", ef + ([['pessoa', pid, 'fama', 'soma', X.FAMA['nome']]] if bom else []), lid, 2, boa=bom, quem=(x['de'],))
 
 

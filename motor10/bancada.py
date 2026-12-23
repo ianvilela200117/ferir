@@ -56,6 +56,18 @@ def junta_nome(pos, nomes):
     return pos
 
 
+def a_beber(E, pid, pos):
+    """(alquimia.py beber) a poção como se fala, entre as que ele leva: "poção de cura Incomum", "folego", "elixir de sangue". O que ele não leva recusa aqui, com o que leva"""
+    estado = _E(); p = E['gente'][pid]; ca = p.get('carga') or {}; quer = ' '.join(pos[1:]); a = sem_acento(quer); tem = [k for k in sorted(ca) if ca[k] > 0 and estado.e_pocao(k)]
+    dita = [k for k in tem if acha_bem([k], quer)]; elix = {i: it for i, it in E['itens']['itens'].items() if it.get('tipo') == 'elixir' and it.get('dono') == pid}
+    if not dita: dita = [i for i, it in elix.items() if a in (sem_acento(it['nome']), sem_acento(M.POCAO_NOME.get(it.get('pocao'))), sem_acento(it.get('pocao')))]
+    if len(dita) == 1: return ['beber', dita[0]]
+    if not dita and M.le_materia(pos[1])[0] not in M.POCOES and sem_acento(pos[1]) != 'remedio':
+        leva = ', '.join([quantos(ca[k], k) for k in tem] + [it['nome'] + f' ({i})' for i, it in elix.items()])
+        sys.exit(f'{p["nome"]} não leva "{quer}"' + (f' (leva: {leva})' if leva else ': não há poção nenhuma na carga') + '. Nada mudou.')
+    return pos
+
+
 # ---------- o que saiu da mão dele ----------
 def saiu(p, bem): x = (p.get('marca') or {}).get('fez'); return x.get(bem, 0) if isinstance(x, dict) else 0
 
@@ -296,12 +308,24 @@ def bebeu_fora(E, q, n, cat, ef, quem_bebe, nome):
     return f"{quem_bebe} {nome}: por {B.ANTES_DURA} blocos, {faz}"
 
 
+def sangue_pode(E, q, cat, at, nome):
+    """(alquimia.beber, antes de gastar e de rolar) o atributo que o elixir de sangue alimenta, já conferido. Quem não o disse ouve a conta do Vigor antes do gole: a mesma que o dado vai pedir"""
+    import atributos, corpo, tabelas_atributos as TA
+    estado = _E(); p = E['gente'][q]; ja = (p.get('marca') or {}).get('sangue') or []; dito = next((a for a in atributos.ATRS if sem_acento(a) == sem_acento(at or '')), None)
+    if cat in ja: sys.exit(f"{p['nome']} já teve o seu elixir de sangue {T.CATS[cat]}: o corpo só o aceita uma vez na vida. Nada mudou.")
+    if not all(a in p['atributos'] for a in atributos.ATRS): sys.exit(f"o {nome} não acha o que alimentar em {p['nome']}. Nada mudou.")
+    if not dito:
+        v = p['atributos']['Vigor']; c = T.chance_teste(B.SANGUE_CD[cat] - T.bonus(v) - corpo.pena(p, estado.agora(E)), v)
+        sys.exit((f'"{at}" não é um atributo. ' if at else '') + f"Diga o atributo que ele alimenta: `alquimia.py beber ID atributo=Força` ({', '.join(atributos.ATRS)}). O corpo de {p['nome']} aceita o gole inteiro em {c:.0%} (Vigor contra "
+                 f"{B.SANGUE_CD[cat]}); se recusar, entra a metade do treino, e vêm {B.SANGUE_RECUSA[0]} de cansaço e a perda de {B.SANGUE_RECUSA[1]:.0%} do PV. Nada mudou.")
+    if p['atributos'][dito] >= TA.TETO_USO: sys.exit(f"{dito} de {p['nome']} já está em {p['atributos'][dito]}: o treino não passa de {TA.TETO_USO}. Nada mudou.")
+    return dito
+
+
 def bebe_sangue(E, q, cat, at, ef, quem_bebe, nome):
     """O ELIXIR DE SANGUE: o treino de meses num gole, num atributo que quem bebe escolhe; um de cada categoria na vida. O corpo que recusa (Vigor) fica com a metade, e paga em febre"""
     import atributos, teste
-    estado = _E(); p = E['gente'][q]; ja = (p.get('marca') or {}).get('sangue') or []; at = next((a for a in atributos.ATRS if a.lower() == str(at or '').lower()), None)
-    if cat in ja: sys.exit(f"{p['nome']} já teve o seu elixir de sangue {T.CATS[cat]}: o corpo só o aceita uma vez na vida. Nada mudou.")
-    if not at: sys.exit(f"diga o atributo que ele alimenta: `alquimia.py beber ID atributo=Força` ({', '.join(atributos.ATRS)}). Nada mudou.")
+    estado = _E(); at = sangue_pode(E, q, cat, at, nome); p = E['gente'][q]; ja = (p.get('marca') or {}).get('sangue') or []
     r = teste.rola(E, f'aguentar o {nome}', 'Vigor', B.SANGUE_CD[cat], quem=q); n = B.SANGUE[cat] if r['passou'] else B.SANGUE[cat] // 2; v0 = p['atributos'][at]
     ef += atributos.treina(E, q, {at: n}, ja=ef, forca=True) + [['pessoa', q, 'marca.sangue', 'poe', sorted(set(ja + [cat]))]]; sobe = sum(x[4] for x in ef if x[2] == f'atributos.{at}' and x[3] == 'uso')
     if not r['passou']: ef += [['pessoa', q, 'cansaco', 'soma', B.SANGUE_RECUSA[0]], ['pessoa', q, 'pv', 'soma', -min(max(0, p['pv'] - 1), int(estado.pv_max(p) * B.SANGUE_RECUSA[1]))]]
@@ -530,13 +554,14 @@ def soma_receita(p, k, tipo, q):
 
 
 def receita_feita(E, pid, tipo, q, ja=()):
-    """mais uma obra da receita própria: a conta sobe; na 5ª, a receita corre o mundo: a notícia e a fama, UMA VEZ NA VIDA por obra (marca.correu): esquecer a receita e batizar outra vez a mesma obra não paga de novo"""
+    """mais uma obra da receita própria: a conta sobe; na 5ª, a receita corre o mundo: a notícia e a fama, UMA VEZ NA VIDA por obra (marca.correu): esquecer a receita e batizar outra vez a mesma obra não paga de novo;
+    e a fama vem só das quatro primeiras que correm (trocar de receita a cada cinco obras não é moinho de fama)"""
     import noticias
     p = E['gente'][pid]; nm, r = receita_de_(p, tipo, q)
     if not r: return []
     n = dict(_receitas(p)); n[nm] = dict(r, feitas=r['feitas'] + 1); ef = [['pessoa', pid, 'marca.receitas', 'poe', n]]; k = f"{tipo}|{q or ''}"; correu = list((p.get('marca') or {}).get('correu') or [])
     if n[nm]['feitas'] >= B.RECEITA_FAMA[0] and k not in correu:
-        ef += [['pessoa', pid, 'marca.correu', 'poe', correu + [k]], ['pessoa', pid, 'fama', 'soma', B.RECEITA_FAMA[1]]] + noticias.nova(E, p['lugar'], f"{nm} é receita de {p['nome']} ({_receita_obra(tipo, q)}), e já a pedem pelo nome", 2, ('obra',), quem=pid, ja=ja)
+        ef += [['pessoa', pid, 'marca.correu', 'poe', correu + [k]]] + ([['pessoa', pid, 'fama', 'soma', B.RECEITA_FAMA[1]]] if len(correu) < B.RECEITA_FAMA[2] else []) + noticias.nova(E, p['lugar'], f"{nm} é receita de {p['nome']} ({_receita_obra(tipo, q)}), e já a pedem pelo nome", 2, ('obra',), quem=pid, ja=ja)
     return ef
 
 
@@ -550,7 +575,7 @@ def receita_diz(E, pid, ef):
         if nm not in velho or velho[nm]['feitas'] == r['feitas']: continue
         a, b = _nivel_rec(velho[nm]), _nivel_rec(r); bem = r['tipo'] in ('leva', 'pedra')
         if b > a: out += f"; {nm}, {r['feitas']} obras feitas: a receita passa a dar +{(B.RECEITA_SOMA if bem else B.RECEITA_PRUMO)[b - 1]} {'no teste' if bem else 'de prumo'}"
-        if any(len(y) == 5 and y[2] == 'marca.correu' for y in ef): out += f"; {nm} corre o mundo: já a pedem pelo nome (+{B.RECEITA_FAMA[1]} de fama)"
+        if any(len(y) == 5 and y[2] == 'marca.correu' for y in ef): out += f"; {nm} corre o mundo: já a pedem pelo nome" + (f' (+{B.RECEITA_FAMA[1]} de fama)' if any(len(y) == 5 and y[2] == 'fama' for y in ef) else '')
     return out
 
 

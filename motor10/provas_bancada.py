@@ -162,7 +162,7 @@ def ba7():
                 quieto(caixa.responde, E, cid, ls[-1] if como == 'recusa' else 'a'); ab = encomendas.aberta(E, pid)
                 if como == 'entrega':
                     q = ab['pede']; alvo = q.get('bem') or nasce(E, pid, q['tipo'], q['cat'], **{k: v for k, v in q.items() if k in ('familia', 'material', 'cobre', 'forma')})
-                    if q.get('bem'): daqui(E)['carga'][alvo] = daqui(E)['carga'].get(alvo, 0) + q['n']; R.setdefault('o que veio da loja não serve de obra dele', True); R['o que veio da loja não serve de obra dele'] &= 'pede obra da mão dele' in (recusa(encomendas.entrega, E, pid, alvo) or ''); daqui(E)['marca']['fez'] = {alvo: q['n']}
+                    if q.get('bem'): daqui(E)['carga'][alvo] = daqui(E)['carga'].get(alvo, 0) + q['n']; R.setdefault('o que veio da loja não serve de obra dele', True); R['o que veio da loja não serve de obra dele'] &= 'pede obra da mão de Prova' in (recusa(encomendas.entrega, E, pid, alvo) or ''); daqui(E)['marca']['fez'] = {alvo: q['n']}
                     quieto(encomendas.entrega, E, pid, None); R.setdefault('entregar duas vezes é recusado', True); R['entregar duas vezes é recusado'] &= bool(recusa(encomendas.entrega, E, pid, alvo))
                 if como == 'falta': E['relogio']['dia'] = encomendas._m(E, pid)['L'][0]['ate'] + 1; quieto(encomendas.virada, E)
                 if como == 'morre': estado.aplica(E, 'mestre', [['pessoa', de, 'estado', 'poe', 'morto']], texto='morre quem pediu'); R.setdefault('quem morreu não recebe', True); R['quem morreu não recebe'] &= 'não está mais entre os vivos' in (recusa(encomendas.entrega, E, pid, None) or '')
@@ -223,7 +223,7 @@ def ba8():
 
 
 def ba9():
-    E, pid = mundo(); R = {'abaixo do Épico não há': bool(recusa(alquimia.fazer, E, pid, 'sangue', 'Raro')), 'não entra nas listas que se varrem do Comum para cima': all(estado.bem_conhecido(M.materia(x, 0)) for x in M.POCOES) and 'sangue' not in W.RECEITAS}; a = nasce(E, pid, 'elixir', 3, pocao='sangue'); b = nasce(E, pid, 'elixir', 3, pocao='sangue'); R['pede o atributo'] = 'diga o atributo' in (recusa(alquimia.beber, E, pid, a) or '')
+    E, pid = mundo(); R = {'abaixo do Épico não há': bool(recusa(alquimia.fazer, E, pid, 'sangue', 'Raro')), 'não entra nas listas que se varrem do Comum para cima': all(estado.bem_conhecido(M.materia(x, 0)) for x in M.POCOES) and 'sangue' not in W.RECEITAS}; a = nasce(E, pid, 'elixir', 3, pocao='sangue'); b = nasce(E, pid, 'elixir', 3, pocao='sangue'); R['pede o atributo, e diz antes a chance do Vigor e o que a recusa custa'] = all(t in (recusa(alquimia.beber, E, pid, a) or '') for t in ('Diga o atributo', '% (Vigor contra', 'a metade do treino', 'Nada mudou'))
     f0 = E['gente'][pid]['atributos']['Força']; quieto(alquimia.beber, E, pid, a, None, 'Força'); R[f"a Força sobe ({f0} → {E['gente'][pid]['atributos']['Força']})"] = E['gente'][pid]['atributos']['Força'] > f0
     R['um de cada categoria na vida'] = 'uma vez na vida' in (recusa(alquimia.beber, E, pid, b, None, 'Força') or ''); R['o estado inteiro'] = not estado.valida(E); return _fim('BA9 O ELIXIR DE SANGUE', R)
 

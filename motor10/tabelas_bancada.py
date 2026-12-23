@@ -84,7 +84,7 @@ RECEITA_VAGAS = {0: 0, 2: 1, 4: 2, 6: 3, 8: 4}     # quantas receitas próprias 
 RECEITA_FEITAS = (1, 3, 8)                         # com tantas obras dela já feitas...
 RECEITA_PRUMO = (1, 2, 3)                          # ... o prumo a mais (forja e couro: só mexe nos efeitos, nunca na categoria nem no preço)...
 RECEITA_SOMA = (1, 2, 3)                           # ... ou a soma a mais no teste de passar (a alquimia, o encanto)
-RECEITA_FAMA = (5, 2)                              # na 5ª obra a receita corre o mundo: a notícia, tanto de fama (uma vez na vida por obra), e daí em diante pode chegar encomenda por ela ("A peça com o seu nome")
+RECEITA_FAMA = (5, 2, 4)                           # na 5ª obra a receita corre o mundo: a notícia, e tanto de fama (uma vez na vida por obra, e só nas quatro primeiras receitas que correm: trocar de receita não é moinho de fama); daí em diante pode chegar encomenda por ela ("A peça com o seu nome")
 
 # ---------- O FOGO: a escolha no caldeirão e no buril (a forja e o couro já têm a deles: o quarto dado e o capricho) ----------
 FOGO = {'brando': (1.5, 4), 'alto': (2 / 3, -4)}    # os blocos vezes isto (arredondados: para cima no brando, para baixo no alto), e isto no teste. Nunca muda quantas doses saem

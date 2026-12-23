@@ -76,7 +76,7 @@ def pede(E, pid, pocao, cat, un=None):
     c = confere(pocao, cat); p = oficio._vivo(E, pid); mat = materia_leva(pocao, c); carga = p.get('carga', {}); v = oficio.banca(E, p['lugar'], 'alquimia')
     import unica_oficio; A = unica_oficio.abre_teste(E, pid, un, dict(tipo='leva', pocao=pocao, cat=c, mat=dict(mat), pede=O.blocos(c))); mat = A['mat'] if A else mat      # (a etapa 310, a parte 10) as únicas ditas
     q = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else 1 if pocao in W._TB.SO_DO_EPICO else W.ELIXIRES, A) - sum(r.get('fica', 0) for r in (A['un'] if A else {}).values())
-    rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
+    rende = '1 remédio' if pocao == 'remédio' else tantos(q, 'frasco') if pocao in W._TB.FRASCO else tantos(q, 'dose') if c <= M.POCAO_ATE else tantos(q, 'elixir', 'elixires')
     L = [f"leva de {nome_pocao(pocao, c)} · {tantos(O.blocos(c), 'bloco pesado', 'blocos pesados')} de botica · rende {rende}",
          'Matéria: ' + ', '.join(f"{n} de {estado.nome_bem(k)} (você tem {carga.get(k, 0)})" for k, n in mat.items()) + (f' · e um núcleo {T.CATS[c]}' if O.pede_nucleo(c) else '')]
     if v is None: L.append(f"{E['lugares'][p['lugar']]['nome']} não tem botica: a leva não abre.")
@@ -124,10 +124,10 @@ def remata(E, o, fecha=False):
     ef = []; nascem = []
     if sai is not None:
         if pocao == 'remédio': ef.append(['pessoa', pid, 'carga.remédio', 'soma', 1]); rende = '1 remédio'
-        elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)} (aguada)"
+        elif sai < 0: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, 0), 'soma', W.AGUADA]); rende = (f"{tantos(W.AGUADA, 'dose')} de {nome_pocao(pocao, 0)}" if pocao not in W._TB.FRASCO else bancada.quantos(W.AGUADA, M.materia(pocao, 0))) + ' (aguada)'      # (a bancada inteira) o frasco se conta por frasco
         else:
             n = unica_oficio.doses(E, pid, pocao, c, W.DOSES if c <= M.POCAO_ATE else 1 if pocao in W._TB.SO_DO_EPICO else W.ELIXIRES, o)      # (a etapa 310, a parte 10) as únicas
-            if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}"
+            if sai <= M.POCAO_ATE: ef.append(['pessoa', pid, 'carga.' + M.materia(pocao, sai), 'soma', n]); rende = f"{tantos(n, 'dose')} de {nome_pocao(pocao, sai)}" if pocao not in W._TB.FRASCO else bancada.quantos(n, M.materia(pocao, sai))
             else:
                 for _ in range(n):
                     x = item('elixir', sai, pocao=pocao, dono=pid, feito_por=pid, dia=dia); x['historia'].append(f"Dia {dia}: {p['nome']} fez {estado.em(E, lid)}" + (f', com {nuc}' if nuc else ''))
@@ -199,6 +199,7 @@ def beber(E, pid, coisa, alvo=None, mid=None):
     if pocao in W.SO_NA_LUTA: sys.exit(f"{nome}: fora da luta não faz nada (" + ('não há veneno a tirar' if pocao == 'antídoto' else 'o fôlego da luta volta sozinho no repouso' if pocao == 'fôlego' else 'a fúria é de cinco rodadas') + '). Na luta: a ordem `beber`.')
     if pocao in W._TB.OLEO: sys.exit(f'{nome} não se bebe: passa-se na arma (`alquimia.py oleo {pocao}`)')      # (a bancada inteira)
     if pocao in W._TB.FRASCO: sys.exit(f'{nome} não se bebe: atira-se na luta (a ordem `atirar {pocao} em NOME`)')
+    if pocao == 'sangue': import bancada; mid = bancada.sangue_pode(E, q, cat, mid, nome)      # (a bancada inteira) o atributo dito, antes de gastar e de rolar
     if pocao == 'veneno': sys.exit('o veneno de lâmina não se bebe: passa-se na arma (`alquimia.py lamina`)')
     if pocao == 'vigília' and (b.get('marca') or {}).get('vigilia_dia') == dia: sys.exit(f"{b['nome']} já bebeu vigília hoje: a segunda não faz nada")
     if pocao == 'cura' and b['pv'] >= estado.pv_max(b): sys.exit(f"{b['nome']} está com o PV cheio ({b['pv']}/{estado.pv_max(b)}): {nome} não faria nada (nada se gasta)")
@@ -289,7 +290,8 @@ def poe_botica(E, lid, nivel, como=''):
 # ---------- a mesa ----------
 def ver(E, pid):
     p = E['gente'][pid]; f = estado.fora(E, pid); lid = p['lugar']; v = oficio.banca(E, lid, 'alquimia'); dia = E['relogio']['dia']; L = []
-    pocoes = [f"{q:g} de {estado.nome_bem(k)}" for k, q in (p.get('carga') or {}).items() if q and estado.e_pocao(k)]
+    import bancada
+    pocoes = [f"{q:g} de {estado.nome_bem(k)}" if M.le_materia(k)[0] not in W._TB.FRASCO else bancada.quantos(q, k) for k, q in (p.get('carga') or {}).items() if q and estado.e_pocao(k)]
     elix = [f"{i} {it['nome']}" for i, it in E['itens']['itens'].items() if it.get('dono') == pid and it.get('tipo') == 'elixir']
     mao = oficio.mao(p, 'alquimia')
     if not f and v is not None: L.append(f"**{E['lugares'][lid]['nome']}:** {oficio.nome_banca('alquimia', v)} · a leva Comum: 1 bloco pesado, 4 de matéria, rende 2 doses (`alquimia.py pede cura Comum`)")
@@ -329,8 +331,7 @@ def main(a=None):
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     unica_oficio.ato_abre(E, pid); num = lambda k: int(op[k]) if op.get(k, '').isdigit() else sys.exit(f'{k}= pede um número inteiro (veio "{op[k]}")') if k in op else None
-    if pos[0] == 'beber' and pos[1] not in E['itens']['itens']:      # (a bancada inteira) a poção que se bebe, como se fala, entre as que ele leva: "poção de cura Incomum", "folego"
-        import bancada; ca = E['gente'][pid].get('carga') or {}; quer = ' '.join(pos[1:]); dita = [k for k in sorted(ca) if ca[k] > 0 and estado.e_pocao(k) and bancada.acha_bem([k], quer)]; pos = ['beber', dita[0]] if len(dita) == 1 else pos
+    if pos[0] == 'beber' and pos[1] not in E['itens']['itens']: import bancada; pos = bancada.a_beber(E, pid, pos)      # (a bancada inteira) a poção que se bebe, como se fala, entre as que ele leva
     if pos[0] == 'ver': print('\n'.join(ver(E, pid)) or 'nada de botica nem de poção aqui.'); return
     if pos[0] == 'pede': print(pede(E, pid, pos[1], pos[2], unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op))); return
     if pos[0] == 'fazer': out = fazer(E, pid, pos[1], pos[2], blocos=num('blocos'), nucleo=op.get('nucleo'), un=unica_oficio.ditas_teste(E, pid, 'leva', pos[3:], op), fogo=op.get('fogo'))['texto']
