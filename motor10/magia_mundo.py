@@ -933,7 +933,7 @@ def main(a=None):
     if pos[0] == 'estudar':
         if len(pos) < 2: falta('diga o feitiço e a fonte', 'estudar seta com=anselmo')
         fonte = {'com': op['com']} if op.get('com') else {'escrito': op['escrito']} if op.get('escrito') else {'tumulo': op['tumulo']} if op.get('tumulo') else ('santuario' if 'santuario' in pos[2:] else 'ermo' if 'ermo' in pos[2:] else None)
-        out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos'))['texto']
+        out = estudar(E, pid, pos[1], fonte, blocos=op.get('blocos') or next((x for x in pos[2:] if x.isdigit()), None))['texto']      # (a equipe, feitiços) `estudar escudo 2 santuario`, como o `jornal 2`: o número solto era ignorado, e o estudo ia até a fome
     elif pos[0] == 'voto': out = voto(E, pid, pos[1] if len(pos) > 1 else falta('diga o voto', 'voto lâmina'))
     elif pos[0] == 'laco': out = laco(E, pid, pos[1] if len(pos) > 1 else falta('diga o ermo', 'laco mata'))
     elif pos[0] == 'pacto': out = pacto(E, pid)
