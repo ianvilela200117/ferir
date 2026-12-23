@@ -1180,7 +1180,7 @@ def _fazer(S, f, pal, hb, sanha):
         x = next((y for y in S['L'] if y['nome'].lower() == nm.lower() and y['estado'] == 'pe'), None)
         if not x: sys.exit(f'em quem? De pé: {", ".join(y["nome"] for y in L.de_pe(S))}')
         alvo = x['nome']
-    if len(pal) < 2: sys.exit('fazer o quê? A técnica vem antes do alvo: `fazer NOME em ALVO`' + (f". As Artes de {f['nome']}: {', '.join(nome(x) for x in artes_de(f))}" if artes_de(f) else ''))      # (a equipe, acertos) `fazer em Rui`, `fazer sempre`: era erro de programa
+    if len(pal) < 2: return _fazer(S, f, ['fazer'], hb, sanha)      # (a equipe, novas) `fazer sempre`, `fazer em FULANO`, `fazer fecho=fundo`: sobrou só o verbo, e a recusa é a do `fazer` sozinho (quebrava)
     pedido = ' '.join(pal[1:]); k = 'fecho' if pedido == 'fecho' else H.chave(pedido)
     if k is None and pal[1] not in ('fecho',):
         nomes_al = [y['nome'].lower() for y in S['L']]; resto_nome = ' '.join(pal[2:])
@@ -2069,7 +2069,7 @@ if __name__ == '__main__':
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'mao': print(mao(E, pid)); sys.exit()
     if pos[0] == 'sobe': out = '\n'.join(sobe(E, pid)) or 'nada sobe agora.'
     elif pos[0] == 'esquece' and len(pos) == 2: out = esquece(E, pid, pos[1])

@@ -356,7 +356,7 @@ def main(a=None):
     if not pos or pos[0] not in ('ver', 'chance', 'treinar'): print(__doc__); return
     import estado
     E = estado.carrega(); pid = op.get('quem') or (pos[1] if pos[0] == 'ver' and len(pos) > 1 else None) or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'ver': print('\n'.join(ver(E, pid))); return
     if pos[0] == 'chance':
         if len(pos) < 3 or pos[1] not in ('achar', 'gazua', 'desarmar', 'arrombar'):

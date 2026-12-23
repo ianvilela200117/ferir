@@ -249,7 +249,7 @@ def preco(E, pid, n, **ctx):
 def _numeros_de(E, pid, chave, ctx):
     """(habilidade, degrau, os números que valem neste uso) ou o motivo de não ser dele. onde='luta': os do uso pequeno na luta"""
     p = E['gente'].get(pid)
-    if not p: return f'não há a pessoa "{pid}"'
+    if not p: import estado; return estado.falta_pessoa(pid).removesuffix(' Nada mudou.')
     if not U.hab(_base(chave)): return f'não há a habilidade "{chave}"'
     x = tem(p, chave, E)
     if not x:
@@ -632,7 +632,7 @@ def main():
         print('\n'.join(linhas_classe(hs))); return
     import estado
     E = estado.carrega(); pid = a[1][5:] if len(a) > 1 else estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     xs = de(E['gente'][pid], E)
     if not xs: print(f"{E['gente'][pid]['nome']} não tem classe acesa: nenhuma única"); return
     print('\n'.join(linhas_classe([x[0] for x in xs], xs[0][1], v=veio_de(E, E['gente'][pid]))))

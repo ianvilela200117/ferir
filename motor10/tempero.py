@@ -130,7 +130,7 @@ def main(a=None):
     a = sys.argv[1:] if a is None else list(a); op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if not pos or pos[0] not in ('ver', 'faz', 'segue'): print(__doc__); return
     E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'ver': print(ver(E, pid)); return
     if pos[0] == 'segue':
         m = a_meio(E['gente'][pid]) or sys.exit('nenhum feitiço próprio a meio: `tempero.py ver` diz o que dá para fazer'); pos = ['faz'] + [m[k] for k in ('base', 'ganho', 'perda', 'nome')]

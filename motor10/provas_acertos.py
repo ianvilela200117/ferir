@@ -22,7 +22,7 @@ AC13 A CONFERÊNCIA: o que quem não construiu achou jogando: o nó do tratar di
     a ordem que ainda espera (a técnica longe do alvo, com o fôlego que enche debaixo dela; a atadura, o Brado e o remate que caem na ação a mais do esforço) não sai da fila sem se fazer.
 Uso: python3 provas_acertos.py [N]      (N: as lutas das linhas que sorteiam; sem ele, 60)
 """
-import contextlib, copy, io, json, os, random, shutil, subprocess, sys, tempfile
+import contextlib, copy, io, json, os, random, shlex, shutil, subprocess, sys, tempfile
 import tabelas as T, tabelas_arvore as A, tabelas_talento as TT, tabelas_habilidades as TH
 import estado, arvore, pessoas, luta, magia, magia_mundo, oficio
 from itens import item
@@ -718,7 +718,21 @@ def ac13():
         c = PU._Cena('palavra_na_boca', 0); R['`guarda Seta`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'guarda Seta') is None and UG._u(c.p, 'boca')['f'] == 'seta'
         c = PU._Cena('ps_arc_truque', 0); L, n = UG.truque_falta(c.E, c.eu); f = next(x for x in L if '-' in x or any(ord(y) > 127 for y in x)); nm = T.nome_feitico(f).replace('-', ' ').title(); R[f'`truque {nm}`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'truque ' + nm) is None and f in c.p['feiticos']
     mau, n = _espera(); R[f'{n} ordens que esperam (o alvo longe, o fôlego que enche, a ação a mais do esforço): nenhuma sai da fila sem se fazer ou sem a mesa dizer' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 40
-    R.update(_tortas()); return _fim('AC13 A CONFERÊNCIA', R)
+    R.update(_tortas()); R.update(_sem_ninguem()); return _fim('AC13 A CONFERÊNCIA', R)
+
+
+def _sem_ninguem():
+    """entre um personagem e outro (a criação aberta), cada script diz que não há personagem em jogo: dizia `não há a pessoa "None"`"""
+    import provas_unicas as PU
+    with PU.rascunho() as raiz:
+        d = os.path.join(raiz, 'mesa'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d; E, pid = mundo(); E['gente'][pid].pop('jogador'); m = _Mesa(d, E); mau = []
+        T_ = ['ato.py comer', 'ato.py dormir 2', 'caca.py sair', 'caca.py larga "x"', 'viagem.py ver', 'masmorra.py descer', 'masmorra.py marca', 'mercado.py ver', 'mercado.py regateia', 'oficio.py ver', 'encanto.py ver', 'alquimia.py ver', 'habilidade.py ver', 'nivel.py ver', 'dons.py ver', 'manha.py ver',
+              'maldicao.py ver', 'fala.py contar', 'contrato.py ver', 'magia_mundo.py ver', 'atributos.py ver', 'tempero.py ver', 'unica.py ver', 'arvore.py ver', 'classe.py ver', 'gente.py ver', 'missoes.py ver', 'corpo.py ver', 'teste.py Força 50']
+        for c in T_:
+            rc, t, mudou = m.da(shlex.split(c))
+            if 'Traceback (most recent' in t or rc in (99, -9) or _cru(c.split()[0], t) or rc != 0 and mudou: mau.append(f"`{c}`: {(t.strip().splitlines() or [''])[-1][:90]}")
+        os.environ['MOTOR10_MUNDO'] = raiz
+    return {f'{len(T_)} comandos sem personagem nascido: uma frase, sem `None`' + (': ' + '; '.join(mau[:5]) if mau else ''): not mau}
 
 
 def _tortas():

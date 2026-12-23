@@ -235,8 +235,13 @@ def eu(E):
 # ---------- (a equipe, acertos) os argumentos de um comando: uma frase por erro, nunca um erro de programa na mesa ----------
 def pessoa_dita(E, pid=None):
     """a pessoa do `quem=ID` (sem ele, o personagem); a que não existe é recusada com uma frase"""
-    pid = pid or eu(E) or sys.exit('não há personagem')
+    pid = pid or eu(E) or sys.exit(falta_pessoa(None))
     return pid if pid in E['gente'] else sys.exit(f'não há a pessoa "{pid}". Nada mudou.')
+
+
+def falta_pessoa(pid):
+    """a frase de quem não está no mundo; sem id nenhum, é o personagem que ainda não nasceu (entre um e outro, cada comando dizia `não há a pessoa "None"`)"""
+    return f'não há a pessoa "{pid}"' if pid else 'não há personagem em jogo: `turno.py abre` mostra a criação. Nada mudou.'
 
 
 def numero_dito(txt, o_que, de=0, ate=None):

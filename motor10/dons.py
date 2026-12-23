@@ -912,7 +912,7 @@ if __name__ == '__main__':
         sys.exit()
     import estado, ato
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
-    E = estado.carrega(); pid = op.get('quem') or estado.eu(E)
+    E = estado.carrega(); pid = op.get('quem') or estado.eu(E) or sys.exit(estado.falta_pessoa(None))
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     if pos[0] == 'ver' and __import__('nome_lamina').diz_boato(E, sempre=True): print('O QUE SE CONTA: ' + __import__('nome_lamina').diz_boato(E, sempre=True))      # (a equipe, nome) o boato deste mês
     if pos[0] == 'ver': print('\n'.join(linha(E, pid)) or f"{E['gente'][pid]['nome']} não sabe de dom, jura, alcunha nem vício em si."); sys.exit()

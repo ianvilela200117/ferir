@@ -1089,7 +1089,7 @@ def main(a=None):
     if pos[0] == 'povoa':
         num = lambda k, pad: pad if k not in op else int(op[k]) if op[k].isdigit() else sys.exit(f'"{k}" é um número (veio "{op[k]}")')
         txt = povoa(E, pos[1], pos[2], perigo=num('perigo', 1), vizinho=op.get('vizinho'), longe_=num('longe', None), como=pos[3] if len(pos) > 3 else ''); estado.grava(E); print(txt); return
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    if pid not in E['gente']: sys.exit(estado.falta_pessoa(pid))
     if pos[0] == 'ver': print(TB.contrai('\n'.join(ver(E, pid) + le(E, pid)))); return
     if pos[0] == 'contrata':                                # (a etapa do Dia 310) o coletor e a escolta a soldo: é do contrato.py
         import contrato; out = contrato.comando(E, pid, pos, op); estado.grava(E); print(out); return
