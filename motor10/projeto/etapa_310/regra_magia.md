@@ -135,13 +135,14 @@ NN.9 **A magia no mundo.**
 
 NN.10 **A entrada** (`leva_magia.efeitos_entrada`, no `etapa310.FRENTES`; o marco `mundo.oculto['entrada/magia']`). No save que já existe, quem seguia uma tradição acorda, na Noite da Maré, sabendo um ou dois dos novos, pela mão que tem; quem sabia um truque, três vezes em dez, sabe outro; as lojas ganham os escritos novos; e o que ninguém vivo ensina desce ao fundo das masmorras. O mundo que nasce do zero também a tem (a gente dele já nasce com os feitiços novos). **A prata e a matéria não mudam;** a segunda vez, recusa. Sem o marco, a rua fica calada.
 
-NN.11 **A régua** (os pontos de vitória que o feitiço soma ao kit de sempre, na cena que o pede; o lançador e os outros no nível 50, tudo Raro; de 400 a 1.200 lutas por linha; a mira: de 5 a 15, e nada novo acima de 15).
+NN.11 **A régua** (os pontos de vitória, em 100 lutas, que o feitiço soma ao kit de sempre, na cena que o pede; o lançador e os outros no nível 50, tudo Raro; de 300 a 1.800 lutas por linha, com erro de 2 a 4 pontos; a mira: de 5 a 15 na cena certa, e nada novo acima de 15 sozinho; a FE15 mede tudo de novo).
 
 | Arcano | Fé | Verde | Pacto |
 |---|---|---|---|
-| clarão +5 (contra a arqueira, +14) · rajada +9 · breu +9 com a lança de fogo · faísca +3 a +6 · fio aceso +3 a +7 · estilhaço +11 · passo curto +11 · desfazer +11 contra a bruxa · tremor +12 · queda de estrela +15 | juízo +2 (contra o maldito, +14) · muralha +10 · cura em roda +2 a +5 · esconjuro +13 contra seis mortos-vivos · círculo santo +13 | vinha +8 · casca +4 · granizo 0 (de noite, +11) · aguaceiro +1 · enxame +14 · inverno +13 · velho do ermo +12 | sombra +9 · unha da noite 0 (de noite, +12) · mordaça +10 · sono até +8 · sanguessuga +7 · cão de sombra +7 · fome da cova +8 |
+| clarão +4 (contra a arqueira, +12) · rajada +10 · breu +10 com a lança de fogo · faísca 0 a +3 · fio aceso +1 com três, +10 com cinco · estilhaço +10 · passo curto +12 · desfazer +12 contra a bruxa · tremor +13 · queda de estrela +15 | juízo +1 (contra o maldito, +14) · muralha +9 · cura em roda +2 com três, +6 com cinco · esconjuro +14 contra seis mortos-vivos · círculo santo +10 | vinha +8 contra o mago lá atrás · casca +4 a +6 · granizo 0 (de noite, +7) · aguaceiro +1 sozinho · enxame +13 · inverno +14 · velho do ermo +12 (com três de cada lado, +1) | sombra +9 a +11 · unha da noite 0 (de noite, +9) · mordaça +8 contra o mago · sono +7 · sanguessuga +8 · cão de sombra +8 · fome da cova +7 |
 
-O cheio contra o curto, na cena em que a mesa o mostra: de −7 a +15 (a lança de fogo que atravessa três; o prender num duelo é o pior). A luta sem nada disso sai igual à de antes, dado por dado.
+O que vale 0 na régua vale noutra coisa: a faísca, o granizo e a unha da noite são o segundo feitiço que fere de quem nasce mago (e os dois últimos, os que o escuro não atrapalha), e o aguaceiro arma o gelo e o raio.
+O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; os piores, o escudo com três de cada lado e o prender num duelo). A luta sem nada disso sai igual à de antes, dado por dado.
 
 ### As linhas velhas a trocar (achar pelo texto; o número da linha anda)
 
