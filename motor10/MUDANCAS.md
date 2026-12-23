@@ -662,8 +662,8 @@ O livro de regras (`REGRAS.md`) não guarda história. Ela fica aqui: o que mudo
 - **As únicas que não se sentiam (REGRAS 33.12):** 38 com número novo e medida nova; a LU2 passa a cobrar que a Plena renda 3 pontos a mais que a Recebida, ou dê um uso a mais; a Fala no Adro volta em 28 dias, e não numa estação; a mesa diz em que lugar e em que dia a única fica pronta.
 
 ### A técnica que é só dele (REGRAS 29.13)
-- **A técnica que é só dele** (`evolui.py`, `tabelas_evolui.py`, `provas_evolui.py` EV1 a EV19; REGRAS 29.13): no Adepto a técnica que se manda fazer pergunta que jeito ela ganha, a ou b, para a vida toda; duas que ganham três lutas duras juntas viram uma, com o nome do jogador, e sobra uma vaga. A gente do mundo com nome tem o jeito dela pela semente.
-- **Mexidos, uma linha em cada ponto:** `habilidade.py`, `fala.py`, `estado.py`, `arvore.py`, `classe.py`, `pessoas.py`, `agora.py`, `turno.py`, `tabelas_mundo.py`, `etapa310.py`. Quem não tem jeito nem trança luta a mesma luta, dado por dado (EV2). Entrada: o marco `entrada/evolui`.
+- **A técnica que é só dele** (`evolui.py`, `tabelas_evolui.py`, `provas_evolui.py` EV1 a EV20; REGRAS 29.12): no Adepto a técnica que se manda fazer pergunta que jeito ela ganha, a ou b, para a vida toda; duas que ganham três lutas duras juntas viram uma, com o nome do jogador, e sobra uma vaga. A gente do mundo com nome tem o jeito dela pela semente.
+- **Mexidos, uma linha em cada ponto:** `habilidade.py`, `fala.py`, `estado.py`, `arvore.py`, `classe.py`, `pessoas.py`, `agora.py`, `turno.py`, `tabelas_mundo.py`, `etapa310.py`, `catalogo.py`, `duelo.py`, `ensino.py`. Quem não tem jeito nem trança luta a mesma luta, dado por dado (EV2). Entrada: o marco `entrada/evolui`.
 
 ### O veio da única (REGRAS 33.17)
 - **O veio da única (33.17):** a habilidade que só a sua classe dá já não é igual à do outro: ao nascer (a sexta pergunta, à escolha) ela é FUNDA (mais forte, o dobro do preço, e o deixa exposto), LARGA (um uso a mais, que custa em dobro) ou LEVE (metade do preço, sem gastar ação, mais fraca); troca-se uma vez, quando a classe firma.
@@ -705,7 +705,7 @@ Ao capítulo dos acertos, cada linha no item dela:
 - **Item 2 (as ordens):** a técnica que espera o alcance não sai com o `folego` que enche; o `atar`, o Brado, a Mira e o remate não se gastam na ação a mais do esforço; o `atar ALIADO` confere o aliado na hora. As ordens das únicas que o livro escreve valem: `fazer frasco POÇÃO casa N` (o bom, num dos seus; o veneno, num inimigo), `fazer estacas` (na casa da frente), `fazer licao em ALVO` e `fazer conta em ALIADO` (só para esse um). A passiva mandada e a `casa N` que não cabe se recusam com a frase.
 - **Item 6 (o preço):** o Carisma e os nós da venda, cada um com o seu número.
 - **Item 7 (a Palavra na Boca):** a de madrugada também acaba com o dia; o nome do feitiço entra como a mesa o escreve.
-- **Item 8 (o comando torto):** sem personagem nascido, uma frase; `ato.py comer carga` na estrada só se oferece a quem leva comida.
+- **Item 8 (o comando torto):** sem personagem nascido, uma frase; `ato.py comer carga` na estrada só se oferece a quem leva comida, e o comando que segue ou volta, só com nada à frente (diante do bicho ele se recusava).
 - **37.2, "Nenhum nó morto":** acrescenta "; e o número que passa do teto do gancho a árvore diz antes do ponto (o nó que não soma nada pede `arvore.py poe CHAVE mesmo`)".
 - **O banco:** AC13, a conferência.
 
