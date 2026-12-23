@@ -60,7 +60,7 @@ def flex(k, j):
 
 def inteiro(k, j=None):
     """o nome inteiro: "o Corte de Brasa, fundo" (sem jeito, o nome de sempre)"""
-    n = _HB().nome(k); return f"{n}, {flex(k, j)}" if j else n
+    n = _HB().nome(k); return f"{n}, {flex(k, j)}" if j and not n.endswith(f', {flex(k, j)}') else n      # (enquanto ela sai, o nome já é o inteiro: o registro dizia "a Ombrada, seguida, seguida")
 
 
 def _caso(k):

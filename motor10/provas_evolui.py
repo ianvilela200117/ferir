@@ -732,6 +732,7 @@ def ev20():
     # quem usa a besta lê, já na pergunta que é para a vida, que a trança soma a metade nela
     E, pid = mundo(True, 'tiro_firme', 'corte_brasa'); p = E['gente'][pid]; diz = lambda b, *de: (p['maestria'].update(besta=b), EV._na_besta(p, EV._junta(*de)))[1]
     R['a pergunta avisa quem usa a besta que nela soma a metade'] = 'soma a metade' in diz(3, 'tiro_firme', 'dose_ruim') and not diz(0, 'tiro_firme', 'dose_ruim') and not diz(3, 'tiro_firme', 'tiro_certo') and not diz(3, 'corte_brasa', 'corte_fundo')
+    S = next(x[0] for s in range(1, 60) if (x := faz('ombrada', 'seguido', seed=s))[4] > 0); t = '\n'.join(S['log']); R['o registro diz o jeito uma vez só'] = 'a Ombrada, seguida: 1 de fôlego volta' in t and 'seguida, seguida' not in t
     # a volta atrás pela metade: a mesa só a lembra enquanto ela ainda se faz
     E, pid = mundo(True, 'corte_brasa', 'corte_fundo'); q = _um_vivo(E, pid); p = E['gente'][pid]; p['habilidades']['corte_brasa']['pendor'] = 'fundo'; p['marca'] = dict(p.get('marca') or {}, pendor_treino=dict(chave='corte_brasa', mestre=q, n=4)); lembra = lambda **m: bool(EV.voce({**E, 'gente': {**E['gente'], **m}}))
     R['a MESA cala a volta atrás com o mestre morto, ou da técnica que se foi'] = lembra() and not lembra(**{q: dict(E['gente'][q], estado='morto')}) and not lembra(**{pid: dict(p, habilidades={'corte_fundo': reg(2)})})
