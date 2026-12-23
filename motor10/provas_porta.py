@@ -514,16 +514,17 @@ def pt9():
     R['com a luta aberta, `faz` manda lutar'] = bool(recusa(batida.faz, E, pid, []))
     # a mesma noite, ganha e perdida: o resultado da luta é trocado na cópia, e as contas são as do jogo
     S = json.load(open(estado.arq_abre(L1['luta']), encoding='utf-8'))
-    for fim in 'AB':
-        X = copy.deepcopy(E); S1 = copy.deepcopy(S); S1['fim'] = fim
+    for fim in 'ABM':                                       # (M: perdida, e ele morre)
+        X = copy.deepcopy(E); S1 = copy.deepcopy(S); S1['fim'] = 'A' if fim == 'A' else 'B'
+        if fim == 'M': estado.aplica(X, 'mestre', [['pessoa', pid, 'estado', 'poe', 'morto']], texto='a prova: morreu de guarda')
         for f in S1['L']:
             if f['lado'] == 'B' and fim == 'A': f['estado'] = 'morto'
         X['turno']['lutas'] = []; m0 = X['gente'][L['de']]['moedas']; c0 = X['lugares'][L['onde']]['estoque'].get('comida', 0); b0 = X['gente'][pid]['moedas']; out = batida.da_luta(X, S1, estado.arq_abre(L1['luta'])); TELA.extend(out); v = _memoria(X, L['de'], pid, X['relogio']['dia'] - 1); c1 = (X['lugares'][L['er']]['bichos'].get(L['esp'], 0) if L.get('esp') else X['lugares'][L['est']]['bando'])
         if fim == 'A':
             R['ganha: a paga chega, o que veio sai da contagem, e quem pediu lembra'] = batida._L(X, pid) is None and X['gente'][pid]['moedas'] == b0 + L['paga'] and c1 == conta0 - L['n'] and v >= 3
             if L.get('esp'): R['ganha: o bicho da noite não paga também a missão do quadro'] = missoes._abates(X, pid, L['esp'], 0) == L['n'] and porta.serve(X, pid, 'caça', L['esp'], 0) == 0
-        else: R['perdida: a casa paga, e a história fecha'] = batida._L(X, pid) is None and (X['lugares'][L['onde']]['estoque'].get('comida', 0) < c0 or X['gente'][L['de']]['moedas'] < m0) and c1 == conta0
-        R[f"{'ganha' if fim == 'A' else 'perdida'}: a prata é a mesma, e o estado é inteiro"] = prata(X) == p0 and not estado.valida(X)
+        else: R['perdida: a casa paga, e a história fecha' if fim == 'B' else 'e se ele morre, também'] = (fim == 'B' or 'morreu de guarda' in ' '.join(out)) and batida._L(X, pid) is None and (X['lugares'][L['onde']]['estoque'].get('comida', 0) < c0 or X['gente'][L['de']]['moedas'] < m0) and c1 == conta0
+        R[f"{dict(A='ganha', B='perdida', M='morto')[fim]}: a prata é a mesma, e o estado é inteiro"] = prata(X) == p0 and not estado.valida(X)
     for _ in range(40):                                     # e a luta de verdade, até o fim
         if json.load(open(estado.arq_abre(L1['luta']), encoding='utf-8'))['fim']: break
         diz(ato.luta_roda, E, estado.arq_abre(L1['luta']), [])

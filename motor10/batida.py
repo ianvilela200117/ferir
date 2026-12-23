@@ -583,7 +583,7 @@ def _guarda(E, pid, L):
 
 def da_luta(E, S, arq):
     """(ato.luta_fecha) a luta da noite de guarda acabou: as contas do mato (ou do bando), a carcaça, a paga; quem perde o campo deixa a casa sem guarda"""
-    pid = porta._eu(E); L = _L(E, pid) if pid else None
+    pid = estado.eu(E) if porta.vale(E) else None; L = _L(E, pid) if pid else None      # (a equipe, feitiços) vivo ou morto: quem morria na guarda deixava a noite sem conta (a casa inteira, os salteadores todos de pé, o pedido aberto para sempre)
     if not L or L.get('fase') != 'luta' or not arq or estado.arq_guarda(arq) != L.get('luta'): return []
     import bichos
     n = nomes(E, pid, L); campo = S['fim'] == 'A'; bs = [f for f in S['L'] if f['lado'] == 'B']; mortos = sum(f['estado'] == 'morto' or (campo and f['estado'] in ('caido', 'rendido')) for f in bs); ef = []; bens = {}
@@ -594,8 +594,8 @@ def da_luta(E, S, arq):
         ef += [['pessoa', pid, 'carga.' + k, 'soma', q] for k, q in bens.items() if q]
     else: saem = min(mortos, int(E['lugares'][L['est']].get('bando') or 0)); ef += [['lugar', L['est'], 'bando', 'soma', -saem]] if saem else []
     if campo: txt = f"{n['eu']} guardou a casa de {n['de']}, e o que veio de noite não voltou"; ef, diz = _fecho(E, pid, L, txt, ef, ok=True)
-    else: t2, e2 = _estrago(E, pid, L); txt = f"{n['eu']} não segurou a noite: {t2}"; ef, diz = _fecho(E, pid, L, txt, ef + e2, ok=False)
-    estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid] + [L['de']] * _vivo(E, L['de']), texto=txt)
+    else: t2, e2 = _estrago(E, pid, L); txt = f"{n['eu']} {'não segurou a noite' if _vivo(E, pid) else 'morreu de guarda'}: {t2}"; ef, diz = _fecho(E, pid, L, txt, ef + e2, ok=False)
+    estado.aplica(E, 'missao', ef, onde=L['onde'], quem=[pid] * _vivo(E, pid) + [L['de']] * _vivo(E, L['de']), texto=txt)
     return [txt[0].upper() + txt[1:] + '.'] + ([f"De {n['de']}: " + ', '.join(diz) + '.'] if diz else []) + (['A carcaça é sua: ' + ', '.join(f'{q} de {estado.nome_bem(k)}' for k, q in bens.items() if q) + '.'] if any(bens.values()) else [])
 
 
