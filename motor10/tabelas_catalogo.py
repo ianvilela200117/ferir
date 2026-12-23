@@ -79,6 +79,7 @@ COSTAS = 3                  # o próximo golpe de quem rompeu, naquele inimigo (
 RISCO_CD = (28, 6)          # o Risco do Talho: 28 + 6 por categoria
 RISCO_TENTATIVAS = 3
 RISCO_APRENDE = 3           # a tentativa que falha ensina: isto a mais na próxima com a mesma peça
+RISCO_EMPRESTA = 0          # a opinião de que o dono precisa para emprestar a peça ao estudo (quem não gosta de você não a larga)
 RISCO_DE = 2                # da peça Rara (2) para cima
 RISCO_BLOCOS = 3            # o estudo da peça: um dia de bancada (tantos blocos leves) por categoria; a Inteligência o encurta, como encurta o livro
 RISCO_ATRIBUTO = 'Percepção'      # o olho que lê o corte: os dados e o bônus que somam com a mão de forja
@@ -92,6 +93,7 @@ JUSTO = dict(pequeno=1, medio=4, grande=16, absurdo=64)      # (o Olho de Avalia
 JUSTO_OPINIAO = .05         # cada ponto da opinião dele sobre você tira (ou põe) isto do preço
 OFERTA_CARGA = 12           # e a oferta passa à matéria de cima quando a de baixo pediria mais unidades que isto
 OFERTA_VALE = 2             # o que o faria dizer sim sem dado: a matéria que ele quer esta semana, no valor de tantas vezes o preço acima (e nada compra o pedido absurdo)
+PALAVRA_SEMANA = 7          # a palavra cumprida outra vez à mesma pessoa antes disto não soma na memória dela (e no mês, vale 1)
 PENHOR_ATE = 56             # a promessa empenhada vence em, no máximo, tantos dias
 QUERER_DIZ = {              # o querer da semana de cada um (tabelas_regiao.QUERER): o que a mesa lê, e a matéria que o compra
     'forja': ('metal, para a peça que vai forjar para a loja', 'metal:0'), 'pede_materia': ('metal: a loja tem pouco', 'metal:0'), 'curte': ('couro, para a armadura que vai curtir', 'couro:0'),

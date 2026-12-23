@@ -355,9 +355,12 @@ def penhor_de(E, pid, ouvinte, op):
 
 
 def _palavra(p, ouvinte=None, E=None):
-    """(o que ele lembra se a palavra se cumpre, e se ela se quebra). Cumprida com a mesma pessoa outra vez no mesmo mês, vale 1: a palavra não é moeda"""
-    g = grau(p, 'penhor'); mais, menos = H.num('penhor', 'cumprida', g), H.num('penhor', 'quebrada', g)
-    if E and ouvinte and E['relogio']['dia'] - _marca(p, 'palavra').get(ouvinte, -C.MES) < C.MES: mais = 1
+    """(o que ele lembra se a palavra se cumpre, e se ela se quebra). Cumprida com a mesma pessoa outra vez no mesmo mês, vale 1, e na mesma semana, nada: a palavra não é moeda (como o +1 do jeito manso,
+    que é um por semana). Quem esqueceu a habilidade ainda deve o que empenhou: vale o Iniciante"""
+    g = max(0, grau(p, 'penhor')); mais, menos = H.num('penhor', 'cumprida', g), H.num('penhor', 'quebrada', g)
+    if E and ouvinte:
+        d = E['relogio']['dia'] - _marca(p, 'palavra').get(ouvinte, -C.MES)
+        if d < C.MES: mais = 0 if d < C.PALAVRA_SEMANA else 1
     return mais, menos
 
 
@@ -377,11 +380,13 @@ def cumpre(E, pid, ouvinte, fez):
     import estado, gente
     p = E['gente'][pid]; x = _marca(p, 'penhor').get(ouvinte)
     if not x: sys.exit(f"{p['nome']} não deve a palavra a {E['gente'][ouvinte]['nome'] if ouvinte in E['gente'] else ouvinte}")
+    if (E['gente'].get(ouvinte) or {}).get('estado') != 'vivo': sys.exit(f"{E['gente'][ouvinte]['nome'] if ouvinte in E['gente'] else ouvinte} já não está vivo para lembrar: a promessa acaba na virada do dia")
+    if x.get('quando') == estado.agora(E): sys.exit(f"a palavra acabou de ser dada: ela se cumpre com o que se faz depois dela (passe ao menos um bloco), até o Dia {x['ate']}")
     a, _ = _palavra(p, ouvinte, E); o = E['gente'][ouvinte]; dia = E['relogio']['dia']; resto = {k: v for k, v in _marca(p, 'penhor').items() if k != ouvinte}
-    ef = gente.lembra(E, ouvinte, pid, f"cumpriu a palavra: {x['o_que']}", a)
+    ef = gente.lembra(E, ouvinte, pid, f"cumpriu a palavra: {x['o_que']}", a) if a else []
     estado.aplica(E, 'fala', [['pessoa', pid, 'marca.penhor', 'poe', resto or None], ['pessoa', pid, 'marca.palavra', 'poe', dict(_marca(p, 'palavra'), **{ouvinte: dia})]] + ef, onde=estado.onde(E, pid), quem=[pid, ouvinte],
                   texto=f"{p['nome']} cumpre a palavra dada a {o['nome']} ({x['o_que']}): {fez}")
-    return f"A palavra se cumpriu: {x['o_que']}, a {o['nome']}, antes do Dia {x['ate']}. {o['nome']} lembra ({_pt(a)})" + (' (a segunda no mesmo mês vale 1)' if a == 1 < H.num('penhor', 'cumprida', grau(p, 'penhor')) else '') + '.'
+    return f"A palavra se cumpriu: {x['o_que']}, a {o['nome']}, antes do Dia {x['ate']}. {o['nome']} lembra ({_pt(a)})" + ('' if a > 1 else ' (outra na mesma semana não soma)' if not a else ' (a segunda no mesmo mês vale 1)') + '.'
 
 
 def _cobra(E):
@@ -414,10 +419,11 @@ def _medo(E, pid, ouvintes, diz):
 
 def na_fala(E, pid, ouvinte, fx, c, penhor, usadas, diz):
     """o que o pedido deixa: a promessa aberta, o medo de quem foi ameaçado; e as habilidades que agiram entram na marca da cena"""
+    import estado
     p = E['gente'][pid]; ef = []; ganhou = fx in ('bem', 'preco')
     if penhor:
         usadas.append('penhor')
-        if fx == 'preco': ef.append(['pessoa', pid, 'marca.penhor', 'poe', dict(_marca(p, 'penhor'), **{ouvinte: dict(penhor, desde=E['relogio']['dia'])})])
+        if fx == 'preco': ef.append(['pessoa', pid, 'marca.penhor', 'poe', dict(_marca(p, 'penhor'), **{ouvinte: dict(penhor, desde=E['relogio']['dia'], quando=estado.agora(E))})])
         elif fx == 'bem': diz.append('a palavra nem foi cobrada: nada fica empenhado')
     if ganhou and c['jeito'] == 'duro' and c['ameaca'] and _tem(p, 'ameaca_surda'): ef += _medo(E, pid, [ouvinte], diz)
     if _tem(p, 'avaliador') and 'avaliador' not in usadas: usadas.append('avaliador')
@@ -549,14 +555,18 @@ def praca(E, pid, q, degrau, o_que, ouvem, jeito='firme', caminho=None, ameaca=F
     for k, c in cs.items():
         m = r['total'] - c0['mais'] + c['mais'] - c['cd']; f = fala._faixa(m, jeito, c['pf']); fx[k] = 'nao' if f == 'ofende' and not unica_gente.ofende(E, p, jeito, m) else f
     por = {f: [k for k in ids if fx[k] == f] for f in ('bem', 'preco', 'nao', 'ofende')}; sim = por['bem'] + por['preco']; nao = por['nao'] + por['ofende']; ganhou = len(sim) > len(nao); d = H.FALA_ORDEM.index(degrau); m0 = p.get('marca') or {}
-    ef = [['pessoa', pid, 'hab.voz_praca', 'usada', dia]]; manso = {}
+    ef = [['pessoa', pid, 'hab.voz_praca', 'usada', dia]]; manso = {}; fio = _tem(p, 'fio_conversa')
     for k in ids:
         peso = C.PRACA_FALHA if nao else 0
         if fx[k] == 'bem' and jeito == 'manso' and not (isinstance(_marca(p, 'manso').get(k), int) and dia - _marca(p, 'manso')[k] < H.FALA_MANSO_SEMANA): peso += H.FALA_MEMORIA['manso']; manso[k] = dia
         if k in sim and jeito == 'duro': peso += H.FALA_MEMORIA['duro']
         if fx[k] == 'nao' and (degrau in ('grande', 'absurdo') or jeito == 'duro'): peso += H.FALA_MEMORIA['nao_grande']
         if fx[k] == 'ofende': peso += H.FALA_MEMORIA['ofende']
+        if fio and c0['fios'] >= H.FIO_DEGRAU: peso -= 1      # (o conferente) o preço do Fio da Conversa é o de sempre: o terceiro fio pesa em cada um, e o que rompe quem disse não lembra
+        if fio and c0['fios'] and not ganhou and k in nao: peso -= 1
         ef += fala._memoria(E, pid, k, peso, f"{o_que} ({H.FALA_DIZ[degrau]}, à praça, {'ganhou' if k in sim else 'não'})")
+    if fio and c0['fios'] >= H.FIO_DEGRAU: diz.append('o terceiro fio pesa: quem ouviu sente a pressão (−1)' + ('; com 3 fios, o pedido vale um degrau acima (sem subir a CD)' if ganhou else ''))
+    if fio and c0['fios'] and not ganhou: diz.append('o fio rompe, e quem disse não lembra (−1)')
     if manso: ef.append(['pessoa', pid, 'marca.manso', 'poe', dict(_marca(p, 'manso'), **manso)])
     if por['ofende']: ef.append(['pessoa', pid, 'marca.surdo', 'poe', dict(_marca(p, 'surdo'), **{k: dia for k in por['ofende']})])
     if por['nao']: ef.append(['pessoa', pid, 'marca.nao', 'poe', dict(_marca(p, 'nao'), **{k: dict(dia=dia, degrau=d) for k in por['nao']})])
@@ -798,6 +808,7 @@ def talho(E, pid, iid, efeito=None, so_conta=False):
     p = estado.presente(E, pid, 'estudar uma peça'); it = E['itens']['itens'].get(iid) or sys.exit(f'não há a peça "{iid}"'); dono = E['gente'].get(it.get('dono')) or {}
     if not _tem(p, 'risco_talho'): sys.exit(f"{p['nome']} não tem o Risco do Talho")
     if it.get('onde') or not (it.get('dono') == pid or dono.get('estado') == 'vivo' and estado.onde(E, it['dono']) == p['lugar']): sys.exit(f"{it['nome']} não está à mão: estuda-se a peça própria, ou a de quem está ali e a empresta")
+    if it.get('dono') != pid and __import__('gente').opiniao(E, it['dono'], pid)[0] < C.RISCO_EMPRESTA: sys.exit(f"{dono['nome']} não empresta {it['nome']} a {p['nome']}: estudar pede a peça na mão por um dia ou mais, e quem não gosta de você não a larga (opinião {C.RISCO_EMPRESTA} ou mais)")
     if it['cat'] < C.RISCO_DE: sys.exit(f"o Risco do Talho estuda a peça {oficio.FEM[C.RISCO_DE]} ou melhor ({it['nome']} é {oficio.FEM[it['cat']]})")
     todos = _riscaveis(it); ks = [k for k in todos if k not in (p.get('talhos') or [])]
     if not todos: sys.exit(f"{it['nome']} não tem efeito de regra: não há talho a riscar")
@@ -833,7 +844,7 @@ def devolve(mat, parte):
     return {k: n for k, n in volta.items() if n}
 
 
-def _vezes_mes(p): n = H.num('risco_talho', 'mes', grau(p, 'risco_talho')); return 'uma vez' if n == 1 else f'{n} vezes'
+def _vezes_mes(p): n = H.num('risco_talho', 'mes', max(0, grau(p, 'risco_talho'))); return 'uma vez' if n == 1 else f'{n} vezes'
 
 
 def _usos_mes(E, p, k):
@@ -850,6 +861,14 @@ def talho_abre(E, pid, peca, of, chave):
     oficio._molde_ok(E, pid, peca, chave, ferramenta=False); us, n = _usos_mes(E, p, k)
     if len(us) >= n: sys.exit(f"o talho de {_nome_ef(k)} já abriu obra neste mês ({_vezes_mes(p)}): volta no Dia {us[0] + C.MES}")
     return k
+
+
+def talho_reforco(velho, k, cat):
+    """(oficio.forjar, com `reforca=`) o talho numa peça que volta à bigorna: não vale para o efeito que ela já tem, nem para a que já está cheia (ele ocupa um lugar dela; não é a mais, como o molde)"""
+    import tabelas_oficio as O
+    ks = [e.get('chave') for e in velho.get('efeitos') or [] if not e.get('runa')]; cabe = max(O.efeitos_max(cat), velho.get('teto_efeitos') or 0)
+    if k in ks: sys.exit(f"{velho['nome']} já tem {_nome_ef(k)}: o talho não o põe duas vezes. Nada se gastou")
+    if len(ks) + (velho.get('efeitos_livres') or 0) >= cabe: sys.exit(f"{velho['nome']} já está cheia ({len(ks) + (velho.get('efeitos_livres') or 0)} de {cabe} efeitos): o talho ocupa um lugar da peça, e não há lugar. Nada se gastou")
 
 
 def talho_gasta(E, pid, k): p = E['gente'][pid]; return ['pessoa', pid, 'marca.talhos_mes', 'poe', dict(_marca(p, 'talhos_mes'), **{k: _usos_mes(E, p, k)[0] + [E['relogio']['dia']]})]
@@ -873,6 +892,7 @@ def talhos(E, pid):
     p = E['gente'][pid]; ks = p.get('talhos') or []
     if not ks and not _tem(p, 'risco_talho'): return f"{p['nome']} não tem o Risco do Talho."
     if not ks: return f"O LIVRO DE TALHOS de {p['nome']} está em branco: `habilidade.py talho PEÇA` estuda uma peça {__import__('oficio').FEM[C.RISCO_DE]} ou melhor, com efeito de regra."
+    if not _tem(p, 'risco_talho'): return 'LIVRO DE TALHOS (fechado: só o Risco do Talho o abre): ' + _lista(_nome_ef(k) for k in ks) + '.'
     def um(k): us, n = _usos_mes(E, p, k); return f"{_nome_ef(k)} [{k}]" + (f" (volta no Dia {us[0] + C.MES})" if len(us) >= n else '')
     return 'LIVRO DE TALHOS: ' + ' · '.join(um(k) for k in ks) + f". Cada um abre {_vezes_mes(p)} por mês uma obra que já nasce com ele: `oficio.py forjar PEÇA CATEGORIA molde=CHAVE`."
 
