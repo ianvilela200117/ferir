@@ -109,7 +109,9 @@ def bn1(n):
         if any(k not in H.LUTA or k in ('romper_linha', 'eco_golpe') for k in ts): e('a técnica não é de luta')
         cl = p.get('classe') or {}; f = TC.catalogo(1)[b['classe']]
         if cl.get('chave') != b['classe'] or f['rar'] != 'Comum' or not all((hb.get(h) or {}).get('classe') for h in f['H']): e('a classe (Comum, com a habilidade dela) não nasceu')
-        if arvore.vagas_usadas(p) > arvore.vagas(p) if hasattr(arvore, 'vagas_usadas') else habilidade.vagas_usadas(p) != 2: e('as duas técnicas ocupam duas vagas, e a da classe, nenhuma')
+        if arvore.vagas_usadas(p) > arvore.vagas(p) if hasattr(arvore, 'vagas_usadas') else habilidade.vagas_usadas(p) != 2 + bool(b['lance']): e('as duas técnicas ocupam duas vagas (e o lance do berço, a terceira), e a da classe, nenhuma')
+        lc = b['lance']                                     # (a equipe, novas) o lance do berço: no Iniciante, serve à arma, e não é uma das duas
+        if lc and (hb.get(lc, {}).get('grau') != TB.LANCE_GRAU or lc in ts or lc not in H.LUTA or H.HABILIDADES[lc].get('gesto') or (H.HABILIDADES[lc]['armas'] and arma not in H.HABILIDADES[lc]['armas'])): e(f'o lance do berço ({lc}) não nasceu no Iniciante, ou não serve à arma')
         nu = dict(p, arvore=[]); a, z = arvore.pontos(p), arvore.pontos(nu)
         if a['livres'][1] != z['livres'][1] or {k: v[1] for k, v in a['arvores'].items()} != {k: v[1] for k, v in z['arvores'].items()} or [x for x in TB.nos(b) if x not in p['arvore']]: e('o nó de nascença gastou ponto (ou não entrou)')
         if sum(ma.values()) != sum(bz[4].values()) and not (m == 'torre' and sum(ma.values()) == 4): e('a mão somou mais do que a do berço')
@@ -128,7 +130,7 @@ def bn1(n):
         if not any(b.get('luta', True) for b in L): P.append(f'{m}: nenhuma build que luta')
         if L[0].get('ma') and m != 'botica' or L[0].get('pecas') or L[0].get('prata') is not None or L[0].get('carga') is not None or L[0].get('feiticos'): P.append(f'{m}: a primeira build não é a do berço de sempre')      # (a da botica troca a mão na coleta pela da adaga: a regra é nascer sabendo usar a arma)
     gasto.sort()
-    return ('BN1 A TABELA DAS BUILDS: três por berço; a arma da build na mão, com a mão de Iniciante; duas técnicas que servem a ela, no Aprendiz, sem gastar ponto da árvore, em duas vagas; a classe Comum com a habilidade dela; nada a mais do que o berço dava (a soma da mão, os atributos, o valor do que leva)',
+    return ('BN1 A TABELA DAS BUILDS: três por berço; a arma da build na mão, com a mão de Iniciante; duas técnicas que servem a ela, no Aprendiz, sem gastar ponto da árvore, em duas vagas (dez builds trazem o lance do berço, no Iniciante, na terceira); a classe Comum com a habilidade dela; nada a mais do que o berço dava (a soma da mão, os atributos, o valor do que leva)',
             f"{len(TODAS)} builds, {len(ar)} pares de arma e técnicas diferentes, {len({b['classe'] for _, _, b in TODAS})} classes; o que levam contra o berço, em prata: de {gasto[0][0]:+.0f} ({gasto[0][1]}) a {gasto[-1][0]:+.0f} ({gasto[-1][1]})" + (': ERRADO: ' + ' · '.join(P[:6]) if P else ''), not P)
 
 
@@ -146,6 +148,7 @@ def bn2(n):
         e = lambda x: P.append(f"{b['nome']}: {x}")
         if len(ls) != 3 or any(x not in o for x in ls): e('não está na oferta em três linhas')
         if any(not TB.faz(k) or TB.faz(k) not in t for k in TB.tecs(b)): e('uma técnica sem dizer o que faz')
+        if any(not TB.faz(k, g) or TB.faz(k, g) not in t for k, g in TB.ordens(b)) or any(not TB.curta(k) for k, _ in TB.ordens(b)): e('o lance do berço sem dizer o que faz')      # (a equipe, novas) e a frase curta da MESA da criação
         if '{' in t or '}' in t or '_' in t or 'None' in t or re.search(r'\bC:', t): e('sobrou chave de tabela no texto')
         if not un[0] or un[0][1:] not in t: e('a oferta não diz a única da classe')
         if b['contra'] not in t: e('a oferta esconde a desvantagem')
@@ -185,6 +188,8 @@ def bn3(n):
         x = agora.linhas(S)
         if json.dumps(S, default=str, sort_keys=True) != antes or random.getstate() != st: P.append(f"{b['nome']}: ler as ordens mexeu na luta")
         t = '\n'.join(x); linhas.append(len(x))
+        proprias = [o['k'] for o in agora.opcoes(S, luta.por_nome(S, 'Prova')) if o['pode'] and o['ordem']]      # (a equipe, novas) O NASCIMENTO SEM HABILIDADE VAZIA: três ordens que são DELE, na primeira parada
+        if len(set(proprias)) < 3: P.append(f"{b['nome']}: só {len(set(proprias))} ordens próprias na primeira parada ({proprias})")
         for h in TB.tecs(b):                                # as duas técnicas da build aparecem na primeira parada: com a ordem, ou entre as que valem sozinhas
             nm = agora._nm(habilidade.nome(h))
             if h == 'estanca': F = copy.deepcopy(S); luta.por_nome(F, 'Prova')['pv'] -= 3; F['conta'] = dict(F.get('conta') or {}); t_ = '\n'.join(agora.linhas(F))      # só serve a quem se feriu: aparece na primeira ferida
@@ -195,13 +200,13 @@ def bn3(n):
     for j in range(max(40, n)):
         m, i, b = TODAS[j % len(TODAS)]; S = _cena(m, i, k=j, carga={'cura:0': 1, 'fúria:0': 1} if j % 2 else {}); f, e, c = _anda(S, r); tot += c; P += [f"{b['nome']}: a ordem listada foi recusada: {x}" for x in e]; listadas.setdefault(b['nome'], set()).update(f)
     S = luta.nova([dict(da_build('guarda', 0), nome='X', id='x')], [bichos.bicho('lobo')], 'perto', quieto=True); mudo = 'ORDENS DE AGORA' not in luta.situacao(S)      # quem o jogador não comanda: nada
-    S = luta.nova([dict(do_antes('guarda'), nome='X', id='x', controla=True)], [bichos.bicho('lobo')], 'perto', quieto=True); mudo = mudo and 'ORDENS DE AGORA' not in luta.situacao(S)      # nem quem não traz nada disso
-    if not mudo: P.append('o quadro mostra ordens a quem não as tem')
+    S = luta.nova([dict(do_antes('guarda'), nome='X', id='x', controla=True)], [bichos.bicho('lobo')], 'perto', quieto=True); mudo = mudo and 'ORDENS DE AGORA' in luta.situacao(S)      # (a equipe, novas: antes, quem não trazia técnica nenhuma não via ordem) quem ele comanda tem ao menos o gesto da arma e a Guarda Fechada
+    if not mudo: P.append('o quadro mostra ordens a quem não as tem, ou não mostra as da arma a quem o jogador comanda')
     S = _cena('guarda', 1, contra=[dict(do_antes('guarda'), nome='o guarda', id='g')]); f = luta.por_nome(S, 'Prova'); f['fol'] = 0; sem = [x for x in agora.linhas(S) if x.startswith('  não agora') and 'fôlego' in x]      # sem fôlego: a Arte diz por que não
     if not sem: P.append('sem fôlego, a Arte não diz por que não sai')
     msg = recusa(luta.ordem, _cena('guarda', 0), 'Prova: fazer bigorna') or ''
     if 'atacar ALVO bigorna' not in msg: P.append('`fazer bigorna` não ensina a ordem certa')
-    return ('BN3 AS ORDENS DE AGORA: depois do PAROU PORQUE, só para quem o jogador comanda: cada técnica, Arte, feitiço e poção com a ordem exata; toda ordem listada como possível é aceita pela luta; as duas técnicas da build aparecem na primeira parada; ler não rola nem muda nada; a que não pode diz por quê',
+    return ('BN3 AS ORDENS DE AGORA: depois do PAROU PORQUE, só para quem o jogador comanda: cada técnica, Arte, feitiço e poção com a ordem exata; toda ordem listada como possível é aceita pela luta; as duas técnicas da build aparecem na primeira parada, e nela há ao menos três ordens próprias; ler não rola nem muda nada; a que não pode diz por quê',
             f"{len(TODAS)} builds na primeira parada (de {min(linhas)} a {max(linhas)} linhas); {max(40, n)} lutas ordem a ordem, {tot} paradas, {sum(len(v - {None}) for v in listadas.values())} ordens diferentes dadas; \"{(sem or ['?'])[0].strip()}\"" + (': ERRADO: ' + ' · '.join(dict.fromkeys(P[:8])) if P else ''), not P)
 
 
@@ -210,6 +215,7 @@ def bn4(n):
     E, pid = nascido('guarda', 'a'); p = E['gente'][pid]; R_ = {}; dia = E['relogio']['dia']
     def poe(k, o='mestre'): return estado.aplica(E, 'mestre', [['pessoa', pid, 'habilidade', 'aprende', dict(chave=k, origem=o)]], texto='prova')
     R_['nasce com 2 de 4 (a da classe não ocupa)'] = (habilidade.vagas_usadas(p), habilidade.vagas(p), habilidade.vagas_livres(p)) == (2, 4, 2) and arvore.vagas(p) == 4
+    E3, p3 = nascido('guarda', 'b'); q3 = E3['gente'][p3]; R_['com o lance do berço, nasce com 3 de 4'] = (habilidade.vagas_usadas(q3), habilidade.vagas(q3), habilidade.vagas_livres(q3)) == (3, 4, 1)      # (a equipe, novas) o Alabarda da Ronda
     poe('gancho'); poe('empurrao'); p = E['gente'][pid]
     R_['com 4, não há vaga'] = habilidade.vagas_livres(p) == 0
     q = next(k for k, x in E['gente'].items() if k != pid and x['estado'] == 'vivo' and x['lugar'] == p['lugar'])
@@ -270,7 +276,7 @@ def bn6(n):
     r = E['gente'][pid]['habilidades'].get('corte_fundo') or {}; pagou = p0 - E['gente'][pid]['moedas']; dias = E['relogio']['dia'] - d0
     R_['paga por bloco, dentro da jornada dele, e a prata só muda de mão'] = pagou == bl * M_.SALARIO['oficial'] and E['gente'][q]['moedas'] - q0 == pagou and dias >= bl // M_.JORNADA - 1
     R_['nasce no Iniciante, de um mestre (até o Mestre)'] = r.get('grau') == 0 and str(r.get('origem', '')).startswith('mestre:') and not estado.valida(E)
-    R_['as que ninguém ensinava se ensinam'] = all('Me' in H.HABILIDADES[k]['origens'] for k in ('corte_fundo', 'golpe_quebra', 'varrida', 'teima', 'brado')) and all('Me' in H.HABILIDADES[k]['origens'] for k, a in H.ARTES.items() if a['porte'] == 'pequena')
+    R_['as que ninguém ensinava se ensinam'] = all('Me' in H.HABILIDADES[k]['origens'] for k in ('corte_fundo', 'golpe_quebra', 'varrida', 'teima', 'brado')) and all('Me' in H.HABILIDADES[k]['origens'] for k, a in H.ARTES.items() if a['porte'] == 'pequena' and not a.get('gesto'))      # (a equipe, novas) o gesto é de quem tem a arma na mão: não se ensina
     E, pid, q = cena(op=1); m = habilidade.mestres(E); R_['a MESA diz quem ensina o quê, numa linha'] = len(m) == 1 and 'corte_fundo' in m[0] and 'de graça' in m[0] and f'[{q}]' in m[0] and '\n' not in m[0] and m[0] in '\n'.join(habilidade.voce(E))
     R_['os blocos: 6, 10 e 20'] = tuple(H.ENSINA_BLOCOS[x] for x in ('fraco', 'normal', 'forte')) == (6, 10, 20)
     mau = [k for k, v in R_.items() if not v]
@@ -332,14 +338,14 @@ def bn7(n):
         F = copy.deepcopy(E); nao = recusa(cria.pedido, F, '1b.2a.3e') or ''      # (a revisão da etapa) sem a build dita o nascimento RECUSA e diz o que falta: antes nascia a primeira do berço, calado
         if 'a build' not in nao or 'o povo' in nao: P.append(f'sem a build dita, o pedido não recusou dizendo que falta a build («{nao[:80]}»)')
         G_ = copy.deepcopy(E); G_['turno']['perguntas'] = [q for q in G_['turno']['perguntas'] if q.get('cria')]; mc = len(turno.mesa(G_).encode())      # a MESA da criação (só as perguntas dela abertas): enxuta
-        if mc >= 12000: P.append(f'a MESA da criação tem {mc} bytes (a meta: menos de 12 KB)')
+        if mc >= 13000: P.append(f'a MESA da criação tem {mc} bytes (a meta: menos de 13 KB)')      # (a equipe, novas: eram 12) a frase de cada técnica ao lado do nome
         ds, _ = cria.pedido(F, '1b.2a.3e.4a'); quieto(cria.nasce, F, ds['povo'], ds['berco'], ds['inclinacao'], 'Prova', ds.get('inclinacao2'), ds.get('build')); p = F['gente'][estado.eu(F)]
         if p['marca']['nascenca']['build'] != TB.BUILDS[bs[0]][0]['chave'] or estado.valida(F): P.append('com a build dita (4a) não nasceu a primeira do berço')
         quieto(estado.grava, F); G = estado.carrega()
         if estado.valida(G) or estado.eu(G) != proximo: P.append('gravado e aberto de novo, o estado não vale')
     falta = {x for x in TP.POVOS} - {a for a, _ in vistos}, set(bs) - {b for _, b in vistos}
     if any(falta): P.append(f'faltou provar {falta}')
-    return ('BN7 REABRIR A CRIAÇÃO NUMA CÓPIA DO SAVE: as perguntas de hoje na frente, de 1 a 5, e as outras depois; o relógio não anda; cada povo e cada berço, metade pelo `responde` e metade pelo código, nasce inteiro e usa as duas técnicas numa luta; sem a build dita, o pedido recusa; a MESA da criação cabe em 12 KB',
+    return ('BN7 REABRIR A CRIAÇÃO NUMA CÓPIA DO SAVE: as perguntas de hoje na frente, de 1 a 5, e as outras depois; o relógio não anda; cada povo e cada berço, metade pelo `responde` e metade pelo código, nasce inteiro e usa as duas técnicas numa luta; sem a build dita, o pedido recusa; a MESA da criação cabe em 13 KB',
             f"{len(combos)} combinações, {len({a for a, _ in vistos})} povos e {len({b for _, b in vistos})} berços (antes da Maré o save tinha {len(antes_mare)}); nasce como {proximo}; {len(outras)} outras perguntas guardadas; a MESA da criação: {mc} bytes; a de quem nasce: até {max(mesas or [0])} bytes" + (': ERRADO: ' + ' · '.join(P[:6]) if P else ''), not P)
 
 
@@ -608,10 +614,10 @@ def bn13(n):
         R_[f'o berço {molde}: o nascimento e a MESA dizem {palavra.lower()}'] = bool(linha) and linha in turno.mesa(F) and (str(p.get('divida') or 0) in linha if campo == 'divida' else F['lugares'][p['laco']['ermo']]['nome'] in linha)
     # a MESA da criação, enxuta: tudo o que se escolhe está nela, e ela cabe
     G = mundo(); quieto(cria.perguntas, G); mc = turno.mesa(G); tam = len(mc.encode()); det.append(f'a MESA da criação: {tam} bytes')
-    R_['a MESA da criação tem menos de 12 KB'] = tam < 12000
+    R_['a MESA da criação tem menos de 13 KB'] = tam < 13000
     R_['e traz os seis povos, os onze berços com a prata de hoje e as 33 builds pelo nome'] = all(f'  {cria.LETRAS[k]}) {p}:' in mc for k, p in enumerate(cria.POVOS)) and all(G['gente'][b['chefe']]['nome'] in mc for b in bs) and mc.count(' · leva ') >= len(bs) and all(b['nome'] in mc for _, _, b in TODAS)
     quieto(turno.responde, G, f'2{cria.LETRAS[ms.index("rua")]}'); mb = turno.mesa(G); det.append(f'dito o berço: {len(mb.encode())}')
-    R_['dito o berço, a MESA traz as três builds DELE por inteiro (e segue abaixo de 12 KB)'] = len(mb.encode()) < 12000 and all(x in mb for b in TB.BUILDS['rua'] for x in cria.build_linhas(G, b, berco=bs[ms.index('rua')])[1:])
+    R_['dito o berço, a MESA traz as três builds DELE por inteiro (e segue abaixo de 13 KB)'] = len(mb.encode()) < 13000 and all(x in mb for b in TB.BUILDS['rua'] for x in cria.build_linhas(G, b, berco=bs[ms.index('rua')])[1:])
     q4 = next(x for x in G['turno']['perguntas'] if x.get('cria') == 'build'); R_['a pergunta da build, dito o berço, separa as três linhas de cada uma'] = all('. Luta: ' in v and '. Classe ' in v for v in q4['opcoes'].values())
     # o foco que o berço dá serve a quem nasce nele (com os atributos do berço; o dado do nascimento ainda pode tirar 5)
     curto = [f"{m} ({b['nome']}): {qual} pede {T.FOCOS[qual]['pede'][0]} {T.FOCOS[qual]['pede'][1]}" for m, _, b in TODAS for tipo, qual, *_ in cria._da_build(m, b)[2] if tipo == 'foco' and R.BERCOS[m][3].get(T.FOCOS[qual]['pede'][0], 50) < T.FOCOS[qual]['pede'][1]]
@@ -622,7 +628,7 @@ def bn13(n):
     R_['o nome entra aparado, e o elmo se chama elmo'] = F['gente'][pid]['nome'] == 'Borin Pé-de-Ferro' and all(x.endswith(' de Borin Pé-de-Ferro') for x in nomes) and len(set(nomes)) == len(nomes) and any(x.startswith('Elmo ') for x in nomes)
     mf = turno.mesa(F); R_['a linha da build na MESA de quem nasce não tem plural de programa ("ponto(s) livre(s)")'] = 'ponto(s)' not in mf and 'livre(s)' not in mf and ('pontos livres' in mf or 'ponto livre' in mf)
     mau = [k for k, v in R_.items() if not v]
-    return ('BN13 OS TEXTOS DO NASCIMENTO: o voto, o laço e a dívida do berço ditos a quem nasce; a MESA da criação enxuta (menos de 12 KB) com tudo o que se escolhe; o foco que o berço alcança; os textos tortos',
+    return ('BN13 OS TEXTOS DO NASCIMENTO: o voto, o laço e a dívida do berço ditos a quem nasce; a MESA da criação enxuta (menos de 13 KB) com tudo o que se escolhe; o foco que o berço alcança; os textos tortos',
             f"{len(R_)} conferidas; {'; '.join(det)}" + (': ERRADO: ' + ' · '.join(mau[:5]) if mau else ''), not mau)
 
 

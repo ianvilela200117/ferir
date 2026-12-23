@@ -146,9 +146,12 @@ FAZ_NUM = {'corte_fundo': ('filete', 1), 'corte_brasa': ('queima', 1), 'passo_fa
 UMA_VEZ = ('tranco', 'varrida', 'brado', 'rito_veia', 'sanha')      # as de luta: a oferta o diz (na parada da luta, o que resta já o diz)
 
 
+FAZ.update(TN.FRASE)        # (a equipe, novas) as técnicas novas e os gestos: a frase de cada um mora no tabelas_novas, ao lado dos números dela
+
+
 def faz(k, grau=GRAU, oferta=False):
     """a frase da técnica no grau de quem a tem; `oferta`: com o "uma vez por luta" das que são de luta. '' se não há frase"""
-    t = FAZ.get(k, '') or TN.frase(k, grau)                 # (a equipe, novas) a frase das técnicas novas e dos gestos mora no tabelas_novas
+    t = TN.frase(k, grau) or FAZ.get(k, '')                 # (a equipe, novas) a das técnicas novas e dos gestos traz os números do grau, ou da casa
     if k in FAZ_NUM:
         import tabelas_habilidades as H
         c, i = FAZ_NUM[k]; v = H.num(k, c, grau); v = v[i] if i is not None else v; t = t.format(v)

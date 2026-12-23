@@ -38,6 +38,7 @@ def das_frentes(E, ap):
 
 
 def vale(E): return ((E.get('mundo') or {}).get('oculto') or {}).get(MARCO) is not None
+FRENTES += ('novas',)            # (a equipe, novas) quem no mundo sabe e ensina as técnicas novas (o marco dela: `entrada/novas`)
 
 
 def _vivos(E): return [k for k, p in E['gente'].items() if isinstance(p, dict) and p.get('estado', 'vivo') == 'vivo' and not p.get('jogador')]

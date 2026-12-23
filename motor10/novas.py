@@ -71,7 +71,7 @@ def falta(S, f, k, alvo, w, na_ordem):
     if not cs: return None                                  # (o alvo que já não está de pé: quem o diz é o arte_pode)
     if h.get('uma_vez') and all(_caiu(k, e) for e in cs): return 'nao', f'{alvo} já caiu nela nesta luta' if alvo else 'todos já caíram nela nesta luta'
     if h.get('so_em') and not any(_cabe(S, f, k, e) for e in cs):
-        d = [N.ESTADOS[x] for x in h['so_em']]; return st, f"{HB.nome(k)} pede um inimigo {', '.join(d[:-1]) + ' ou ' + d[-1] if len(d) > 1 else d[0]}" + (f' ({alvo} não está)' if alvo else '')
+        d = [y for x in h['so_em'] for y in N.ESTADOS[x].split(' ou ')]; return st, f"{HB.nome(k)} pede um inimigo {', '.join(d[:-1]) + ' ou ' + d[-1] if len(d) > 1 else d[0]}" + (f' ({alvo} não está)' if alvo else '')
     return None
 
 
