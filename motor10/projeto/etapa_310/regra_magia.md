@@ -107,8 +107,8 @@ A mesa mostra a segunda linha só na cena que a pede: a seta cheia no escuro, na
 | lança de fogo cheia | 6 | atravessa: fere cada inimigo na linha até o alvo, e cada corpo tira 30% da força dela |
 | bola de fogo cheia | 8 | poupa os seus |
 
-NN.5 **O feitiço do seu jeito** (`tempero.py ver`; `tempero.py faz FEITIÇO GANHO PERDA "o nome que você der"`). Quem sabe um feitiço de luta e tem a mão que o grau pede (Treinado para os graus 1 e 2, Mestre para o 3, Lendário para o 4) faz outro, dele, com **um ganho e uma perda**. Estuda os blocos do grau (NN.7) e rola a Conjuração contra 28 + 6 por grau: passou, nasce, e é dele: ninguém mais o sabe até ele ensinar. Falhou: estoura na mão (uma ferida leve no braço), e metade do estudo se perde. Cabem 2 na cabeça de um Treinado, 4 na de um Mestre, 6 na de um Lendário. O nome que já existe é recusado, de qualquer jeito que se escreva.
-- **Os ganhos:** longe (3 casas a mais) · fundo (fere 20% mais) · demorado (1 turno a mais) · ligeiro (sem golpe livre de quem está colado) · barato (1 de Mana a menos) · fogo, raio ou gelo (ganha o elemento, e com ele a combinação).
+NN.5 **O feitiço do seu jeito** (`tempero.py ver`; `tempero.py faz FEITIÇO GANHO PERDA "o nome que você der"`). Quem sabe um feitiço de luta e tem a mão que o grau pede (Treinado para os graus 1 e 2, Mestre para o 3, Lendário para o 4) faz outro, dele, com **um ganho e uma perda**. Estuda os blocos do grau (NN.7) e, no fim, rola a Conjuração contra 28 + 6 por grau; o `ver` diz a chance de hoje antes de começar. Passou, nasce, e é dele: ninguém mais o sabe até ele ensinar. Falhou: estoura na mão (uma ferida leve no braço), e metade do estudo se perde. O que fica a meio guarda o nome, o ganho e a perda (a MESA diz; `tempero.py segue` continua); começar um de outro feitiço antes de acabar pede `larga=sim`. Cabem 2 na cabeça de um Treinado, 4 na de um Mestre, 6 na de um Lendário. O nome que já existe é recusado, de qualquer jeito que se escreva.
+- **Os ganhos:** longe (3 casas a mais) · fundo (fere 20% mais; não no que pega uma casa inteira, nem na sanguessuga, que devolve tudo) · demorado (1 turno a mais; não no que cega, cala ou adormece) · ligeiro (sem golpe livre de quem está colado) · barato (1 de Mana a menos) · fogo, raio ou gelo (ganha o elemento, e com ele a combinação).
 - **As perdas:** caro (+1 de Mana; do grau 3 para cima, +2) · curto (3 casas a menos) · raso (fere 20% menos) · breve (1 turno a menos) · sangrento (tira 4% do PV máximo de quem lança, a cada lance).
 - O ganho e a perda que se desfazem (longe e curto, fundo e raso, barato e caro, demorado e breve) são recusados. Nenhum par sai melhor que o feitiço de sempre em toda cena (FE4).
 
@@ -144,6 +144,7 @@ NN.11 **A régua** (os pontos de vitória, em 100 lutas, que o feitiço soma ao 
 
 O que vale 0 na régua vale noutra coisa: a faísca, o granizo e a unha da noite são o segundo feitiço que fere de quem nasce mago (e os dois últimos, os que o escuro não atrapalha), e o aguaceiro arma o gelo e o raio.
 O cheio contra o curto, na cena em que a mesa o mostra: de −6 a +7 (o melhor, a lança de fogo que atravessa; o pior, o escudo com três de cada lado). A luta sem nada disso sai igual à de antes, dado por dado.
+O feitiço do seu jeito fica na mesma régua. Os pares que mais somam: a sanguessuga barata e curta, +15; o estilhaço fundo, +13 a +15; o clarão barato, +15 contra a arqueira; o Velho do Ermo barato, +13; a queda de estrela barata, +11.
 
 ### As linhas velhas a trocar (achar pelo texto; o número da linha anda)
 
