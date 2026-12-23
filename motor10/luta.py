@@ -1240,8 +1240,14 @@ def _anda(S, f, dx, recuo=False, ate=None):
 
 def _viva(S, f):
     """a ordem que vale nesta ação para quem o jogador comanda: a do `fazer ... sempre` que não age agora (a mira já feita, o ferro sem sangue a estancar) cede à de antes (fase 2)"""
-    o = S['ordens'].get(f['nome']) or {}
+    o = _sob_unica(S['ordens'].get(f['nome']) or {})
     return (o.get('antes') or {}) if o.get('acao') in ('fazer', 'unica') else o
+
+
+def _sob_unica(o):
+    """(a equipe, acertos) a única que espera pode ter o remate esperando debaixo dela: para ver a ordem que vale enquanto isso, passa pelas duas"""
+    while o.get('acao') == 'unica' and (o.get('antes') or {}).get('acao') == 'unica': o = o['antes']
+    return o
 
 
 def _decide(S, f, pagou):
@@ -1252,8 +1258,11 @@ def _decide(S, f, pagou):
     if f.get('unicas'):                                     # (a parte 10) a única: a ordem `fazer PALAVRA` do jogador, a escolha dos outros
         r = unica_luta.decide(S, f, o, pagou)
         if r: return r
+        while f.get('controla') and o.get('acao') == 'unica' and (S['ordens'].get(f['nome']) or {}).get('acao') == 'unica' and S['ordens'][f['nome']] is not o:      # (a equipe, acertos) a que não gasta ação saiu e debaixo dela espera o remate: ele sai já, e não na ação seguinte
+            o = S['ordens'][f['nome']]; r = unica_luta.decide(S, f, o, pagou)
+            if r: return r
         if f.get('controla') and o.get('acao') == 'unica':      # a que não gasta ação já saiu: vale a ordem que ficou no lugar dela (a Arte também: com o _viva, ele batia antes dela); a que ainda espera cede à de antes
-            o = S['ordens'].get(f['nome']) or {}; o = (o.get('antes') or {}) if o.get('acao') == 'unica' else o; acao = o.get('acao', 'atacar')
+            o = _sob_unica(S['ordens'].get(f['nome']) or {}); o = (o.get('antes') or {}) if o.get('acao') == 'unica' else o; acao = o.get('acao', 'atacar')
     if S.get('hab'):                                        # (fase 2) a postura nova (a bigorna); a ação de habilidade (o Brado, o Rito, a Mira, o Ferro, o Sopro, a atadura que cura)
         habilidade.postura(S, f, o)
         r = habilidade.decide(S, f, o, pagou)
@@ -1936,9 +1945,11 @@ def _ordem_nova(S, f, o):
     if isinstance(p, dict) and p.get('acao') == 'unica' and f.get('unicas'):
         meu = o.get('antes') is p                           # (a ordem de magia guardou a única como a ordem "de antes" dela)
         if unica_luta.fica(S, f, p):
-            if meu: a = p.get('antes'); o['antes'] = a.get('antes') if a and a.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else a
+            r = p.get('antes') if (p.get('antes') or {}).get('acao') == 'unica' else None      # (a equipe, acertos) o remate que espera debaixo dela: a ordem nova entra debaixo dos dois (ela o tirava da fila, calada)
+            if r and not unica_luta.fica(S, f, r): p['antes'] = r.get('antes'); unica_luta.larga(S, f, r, 'a ordem nova tomou o lugar dele'); r = None
+            if meu: a = (r or p).get('antes'); o['antes'] = a.get('antes') if a and a.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else a
             if o.get('postura') and not p.get('postura'): p['postura'] = o['postura']
-            p['antes'] = o; return
+            (r or p)['antes'] = o; return
         if not meu or o.get('sempre'):
             unica_luta.larga(S, f, p, 'a ordem nova tomou o lugar dela (ela gasta a ação, ou ainda tinha de chegar ao alvo; para as duas, escreva-as juntas)'); o.update(antes=p.get('antes')) if meu else None
     S['ordens'][f['nome']] = o

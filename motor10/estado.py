@@ -2327,6 +2327,7 @@ def mana_max(p, visivel=False):
     melhor = max([(ma.get(t, 0) if isinstance(ma, dict) else 0) + dm.get(t, 0) for t in T.TRADICOES] + [0])
     mx = T.mana_max(at['Afinidade'], at['Vontade'], melhor) + (_tdn().RESERVA if 'reserva' in (p.get('vicios') or []) else 0)      # (fase 3) o vício do arcano: a reserva
     if p.get('povo'): import povos; mx += povos.mod(p, 'mana')      # (a etapa do Dia 310) o gnomo tem mais Mana
+    if p.get('arvore'): import arvore; mx += arvore.mod(p, 'mana')      # (a equipe, acertos) a Mana dos nós da build entra no máximo de verdade (só a ficha da luta a somava, e o primeiro feitiço a perdia)
     if p.get('mana_funda') is not None:                     # (fase 5b) A MANA FUNDA: o preço do grau 5 deixa a máxima à metade até o dia (a virada a tira)
         import tabelas_magia_mundo as W
         mx = int(mx * W.GRAU5['mana'])
@@ -2352,7 +2353,8 @@ def firmeza(E, pid, visivel=False):
     if isinstance(g, dict) and _int(g.get('ate')) and g['ate'] > agora(E) and _int(g.get('cat')): amu = max(g['cat'], amu if amu is not None else -1)
     tronco = max((it['cat'] for it in eq['veste'] if 'tronco' in (it.get('cobre') or []) and it['dur'][0] > 0), default=None)
     dm = talento.doms_vistos(p) if visivel else talento.doms(p)
-    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0]))
+    nos = __import__('arvore').mod(p, 'firmeza', (eq['arma'] or {}).get('familia')) if p.get('arvore') else 0      # (a equipe, acertos) a Firmeza dos nós vale também fora da luta (a maldição, o lugar maldito)
+    return T.firmeza(p['atributos']['Vontade'], maior, amu, tronco, max([dm.get(t, 0) for t in T.TRADICOES] + [0])) + nos
 
 
 def hoje(E, p, chave):
@@ -2447,6 +2449,7 @@ def lutador(E, pid, visivel=False, **mais):
     if rp.get('tracos'): d['tracos'] = list(rp['tracos'])
     if rp.get('coragem'): d['coragem'] = rp['coragem']
     if rp and povo(p) != 'humano': d['povo_p'] = povo(p)    # (a etapa do Dia 310) o que o povo soma na luta (povos.ficha) lê esta chave; o humano não soma nada nela e não a leva
+    if p.get('arvore'): d['arvore'] = list(p['arvore'])      # (a equipe, acertos) os nós da build vão à luta: o acerto, o dano, a Defesa, o PV, o fôlego... (a pessoa do mundo pagava o nó e a ficha não o via)
     import bancada; bancada.leva(E, p, d, m, t)              # (a bancada inteira) as pedras de feitiço à mão, e a pele e os olhos de quem bebeu antes da luta
     d.update(mais)
     return d

@@ -496,8 +496,8 @@ def _palavra_na_boca(E, pid, k, n, feitico=None, **x):
     if _vale(E, _u(p, 'boca')): sys.exit(f"{p['nome']} já tem {T.nome_feitico(_u(p, 'boca')['f'])} na boca: uma palavra por vez. Nada mudou.")
     c = mana(E, p, f, T.FEITICOS[f]['mana'])
     if estado.mana(p) < c: sys.exit(f"{T.nome_feitico(f)} custa {c} de Mana; {p['nome']} tem {estado.mana(p)}. Nada mudou.")
-    dura = 1 if n['dura'] == '1 bloco' else M.BLOCOS_DIA
-    _blocos(E, pid, 0, unica.gasta(E, pid, k) + [['pessoa', pid, 'mana', 'soma', -c], _poe(pid, 'boca', dict(f=f, conjuracao=n['conjuracao'], mana=c, ate=estado.agora(E) + dura))], f"{p['nome']} fecha a boca sobre uma palavra", 'lancar')
+    ate = estado.agora(E) + M.BLOCOS_DIA if n['dura'] == '1 dia' else _amanhece(E)      # (a equipe, acertos) a da Recebida durava 1 bloco, e o mato fica a 2: dura até o dia virar (o giz é assim)
+    _blocos(E, pid, 0, unica.gasta(E, pid, k) + [['pessoa', pid, 'mana', 'soma', -c], _poe(pid, 'boca', dict(f=f, conjuracao=n['conjuracao'], mana=c, ate=ate))], f"{p['nome']} fecha a boca sobre uma palavra", 'lancar')
     return f"{p['nome']} diz {T.nome_feitico(f)} inteiro menos a última sílaba ({c} de Mana) e fecha a boca: na luta, `{p['nome']}: fazer solta em ALVO`, sem gastar ação. Dura {n['dura']}; enquanto isso, fala com −4."
 
 

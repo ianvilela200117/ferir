@@ -149,7 +149,7 @@ def _vale(n, gancho, familia, oficio):
     if gancho in ('soma', 'prumo'):
         ofs = [a for a in arvs if a in OFICIOS_SOMA]
         return bool(ofs) and oficio in ofs
-    if gancho in A.GANCHOS_LUTA:
+    if gancho in A.GANCHOS_LUTA and gancho not in A.GANCHOS_DO_CORPO:      # (a equipe, acertos) o PV é do corpo: vale com qualquer arma (o estado conta o PV máximo sem ver a arma)
         maos = [a for a in arvs if a in TT.MAOS]
         if maos: return familia is not None and any(familia in TT.MAOS[a] for a in maos)
     return True
@@ -192,14 +192,14 @@ def ficha(F, p):
     pv = mod(p, 'pv')
     if pv:
         F['pvmax'] = int(F['pvmax'] * (1 + pv)); F['pv'] = min(p.get('pv', F['pvmax']), F['pvmax'])
-    fo = mod(p, 'folego')
+    fo = mod(p, 'folego', f0)      # (a equipe, acertos) daqui para baixo, com a arma da mão: sem ela, o fôlego, a iniciativa, a coragem e a Firmeza das árvores de arma nunca valiam
     if fo: F['folmax'] += fo; F['fol'] = F['folmax']
-    F['ini_mod'] = F.get('ini_mod', 0) + mod(p, 'ini')
-    cr = mod(p, 'coragem')
+    F['ini_mod'] = F.get('ini_mod', 0) + mod(p, 'ini', f0)
+    cr = mod(p, 'coragem', f0)
     if cr: F['coragem'] = (F.get('coragem') or 0) + cr
-    fz = mod(p, 'firmeza')
+    fz = mod(p, 'firmeza', f0)
     if fz: F['firmeza'] = F['firmeza'] + fz; F['firmeza0'] = F['firmeza0'] + fz
-    mn = mod(p, 'mana')
+    mn = mod(p, 'mana') if p.get('mana_max') is None else 0      # (a equipe, acertos) quem vem do mundo já traz a Mana dos nós na máxima (estado.mana_max): só a pessoa gerada a soma aqui
     if mn and F.get('mana_max'):
         F['mana_max'] += mn
         if p.get('mana') is None: F['mana'] = F['mana_max']

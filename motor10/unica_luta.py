@@ -3227,8 +3227,11 @@ def ordem(S, f, resto):
     else: m = unica.luta_pode(S, f, k, alvo=alvos[0] if alvos else None)
     if m: sys.exit(m + '. Nada rolou.')
     p = S['ordens'].get(f['nome']); post = post or (antes or {}).get('postura')      # (a postura da ordem de golpe vale também na ação em que a única sai: `atacar Fulano defensiva` e, junto, `fazer casaco`)
-    if isinstance(p, dict) and p.get('acao') == 'unica' and p.get('unica') != k: larga(S, f, p, 'é uma `fazer` de cada vez, e a segunda tomou o lugar da primeira')      # (a primeira sumia calada)
-    f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = dict(acao='unica', unica=k, como=como, alvos=[x['nome'] for x in alvos], casa=casa, antes=antes, dada=_momento(S), **({'postura': post} if post else {}), **({'sempre': True} if semp else {})); return True
+    nova = dict(acao='unica', unica=k, como=como, alvos=[x['nome'] for x in alvos], casa=casa, antes=antes, dada=_momento(S), **({'postura': post} if post else {}), **({'sempre': True} if semp else {}))
+    if isinstance(p, dict) and p.get('acao') == 'unica' and p.get('remate') and p.get('dada') == nova['dada']: _com_remate(S, f, nova, p); return True      # (a equipe, acertos) escrita junto do remate: valem as duas
+    if isinstance(p, dict) and p.get('acao') == 'unica' and (p.get('unica') != k or p.get('remate')): larga(S, f, p, 'a ordem nova tomou o lugar dele' if p.get('remate') else 'é uma `fazer` de cada vez, e a segunda tomou o lugar da primeira')      # (a primeira sumia calada)
+    elif isinstance(p, dict) and p.get('acao') == 'unica' and any(p.get(q) != nova[q] for q in ('como', 'alvos', 'casa')): larga(S, f, p, 'é a mesma técnica dita de novo, em outro alvo ou de outro jeito, e vale a última')      # (a equipe, acertos)
+    f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = nova; return True
 
 
 MOVES = {'avança': 'inimigo_chega', 'avanca': 'inimigo_chega', 'lança': 'inimigo_lanca', 'lanca': 'inimigo_lanca', 'recua': 'inimigo_recua', 'golpeia': 'inimigo_golpeia'}      # o que o Virote Guardado espera
@@ -3242,7 +3245,17 @@ def _ordem_remate(S, f, r):
     if f['fol'] < 1: sys.exit('O remate pede 1 de fôlego. Nada rolou.')
     como, als, casa = _le(S, f, U.hab(k), 'remate', r); als = als or _completa(S, f, 'faro_sangue', {}, [], S['ordens'].get(f['nome'])); 
     if not als or als[0]['lado'] == f['lado'] or als[0]['estado'] != 'pe' or L.dist(f, als[0]) > max(1, L.arma_de(S, f)['alcance']): sys.exit('O remate é em um inimigo ao alcance da arma. Nada rolou.')
-    f['controla'] = True; ant = S['ordens'].get(f['nome']); S['ordens'][f['nome']] = dict(acao='unica', unica=k, como='remate', alvos=[als[0]['nome']], casa=None, antes=ant.get('antes') if ant and ant.get('acao') in ('fazer', 'unica') else ant, remate=True, dada=_momento(S)); return True
+    f['controla'] = True; ant = S['ordens'].get(f['nome']); nova = dict(acao='unica', unica=k, como='remate', alvos=[als[0]['nome']], casa=None, antes=ant.get('antes') if ant and ant.get('acao') in ('fazer', 'unica') else ant, remate=True, dada=_momento(S))
+    if ant and ant.get('acao') == 'unica' and not ant.get('remate'):      # (a equipe, acertos) a única que esperava a vez sumia calada debaixo do remate: escritas juntas (ou a que não gasta ação e pode sair já), valem as duas; senão, o registro diz
+        if fica(S, f, ant): _com_remate(S, f, ant, nova); return True
+        larga(S, f, ant, 'o remate tomou o lugar dela (ela gasta a ação, ou ainda tinha de chegar ao alvo; para as duas, escreva-as juntas)')
+    S['ordens'][f['nome']] = nova; return True
+
+
+def _com_remate(S, f, u, r):
+    """(a equipe, acertos) A ÚNICA `u` E O REMATE `r` NA MESMA FILA: primeiro a que não gasta ação; as duas gastando, o remate depois dela (é o fecho). Debaixo das duas, a ordem que fica"""
+    baixo = next((x for x in (u.get('antes'), r.get('antes')) if isinstance(x, dict) and x.get('acao') != 'unica'), None)
+    r['antes'] = baixo; u['antes'] = r; f['controla'] = True; f['acuado'] = False; S['ordens'][f['nome']] = u
 
 
 # ---------- A DECISÃO: a ordem do jogador; o juízo de quem ele não comanda ----------
@@ -3282,7 +3295,11 @@ def decide(S, f, o, pagou):
     if not f.get('controla'): return _robo(S, f) if any(_minha(k) for k in f['unicas']) else None
     if o.get('acao') != 'unica': return _de_sempre(S, f, o)
     k = o['unica']; als = [x for x in (L.por_nome(S, nm) for nm in o.get('alvos') or []) if x]; n = unica.luta_n(f, k); b = _b(k); minha = _minha(k); ac = ('unica', k, o.get('alvos') or [], o.get('casa'), o.get('como'))
-    if o.get('remate'): _volta_antes(S, f, o); return ac
+    if o.get('remate'):
+        _volta_antes(S, f, o); e = als[0] if als else None      # (a equipe, acertos) o alvo é conferido de novo na hora: o que caiu ou saiu do alcance não leva o remate, e a mesa diz (ele fica para a próxima ordem)
+        if e is None or e['estado'] != 'pe' or L.dist(f, e) > max(1, L.arma_de(S, f)['alcance']) or f['fol'] < 1:
+            m = 'falta 1 de fôlego' if e is not None and e['estado'] == 'pe' and f['fol'] < 1 else f"{(o.get('alvos') or ['o alvo'])[0]} não está mais ao alcance"; L.diz(S, f"  {f['nome']}: o remate não saiu ({m}); não foi gasto"); L._para(S, f, f"o remate de {f['nome']} não saiu: {m}", so_controlado=True); return None
+        return ac
     if minha: _troca_certa(S, f, b, True); m = _nao(S, f, b, n, als, o.get('casa'), o.get('como'))
     else: m = unica.luta_pode(S, f, k, alvo=als[0] if als else None)
     if minha and (m is None or m == LONGE) and (n.get('acao') or 0) > f.get('_uni_ra', 2): return None      # pede o turno inteiro: espera o próximo, e por ora vale a ordem de antes

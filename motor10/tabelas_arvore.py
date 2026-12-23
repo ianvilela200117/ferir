@@ -34,6 +34,7 @@ REFAZ = False                    # 4a: a escolha é para a vida (nada se desfaz)
 
 GANCHOS_LUTA = ('acerto', 'defesa', 'dano', 'pv', 'folego', 'ini', 'coragem', 'firmeza', 'mana', 'conjura')
 GANCHOS_FORA = ('soma', 'prumo', 'coleta', 'rastro', 'manha', 'fala', 'venda', 'compra', 'tratar')
+GANCHOS_DO_CORPO = ('pv', 'mana', 'conjura')      # (a equipe, acertos) os da luta que são do corpo e não da mão: valem com qualquer arma, também os das árvores de arma (o Couro Grosso, o Calejo)
 TETO = dict(acerto=4, defesa=4, dano=0.25, pv=0.20, folego=4, ini=10, coragem=6, firmeza=4, mana=10, conjura=4,
             soma=8, prumo=5, coleta=6, rastro=8, manha=8, fala=8, venda=0.15, compra=0.15, tratar=2)
 GANCHO_DIZ = dict(acerto='acerto', defesa='Defesa', dano='dano', pv='PV máximo', folego='fôlego', ini='iniciativa', coragem='coragem', firmeza='Firmeza',
@@ -74,8 +75,8 @@ ARVORES = {
       N('peso_chao', 'o Chão Firme', M('defesa', 1)), N('peso_brado', 'o Brado de Guerra', H('brado')))],
     selo=N('peso_selo', 'o Martelo que Decide', M('dano', .06), M('acerto', 1), M('pv', .04))),
  'tiro': dict(nome='o Tiro', ramos=[
-    R('a Mira', N('tiro_mira', 'a Mira Firme', H('mira_firme')), N('tiro_olho', 'o Olho Certo', M('acerto', 1)), N('tiro_ponta', 'a Ponta Funda', M('dano', .08)),
-      N('tiro_primeiro', 'o Primeiro Tiro', M('ini', 4)), N('tiro_trunfos', 'os Trunfos', H('trunfos'))),
+    R('a Mira', N('tiro_mira', 'a Mira Firme', H('mira_firme')), N('tiro_olho', 'o Olho Certo', M('acerto', 1)), N('tiro_ponta', 'a Ponta Funda', M('dano', .07)),
+      N('tiro_primeiro', 'o Primeiro Tiro', M('ini', 3)), N('tiro_trunfos', 'os Trunfos', H('trunfos'))),      # (a equipe, acertos) o dano .08 → .07 e a iniciativa 4 → 3: a iniciativa das árvores de arma não valia, e quando passou a valer a Mira encostou no teto da AR1 (+29,2 a +30,2)
     R('o Passo', N('tiro_passo', 'o Passo Atrás', M('defesa', 1)), N('tiro_lebre', 'o Pé de Lebre', H('pe_lebre')), N('tiro_folego', 'o Fôlego Curto', M('folego', 1)),
       N('tiro_sombra', 'a Sombra', M('defesa', 1)), N('tiro_teima', 'a Teima', H('teima'))),
     R('o Caçador', N('tiro_rastro', 'o Rastro do Tiro', M('rastro', 2)), N('tiro_corte', 'o Tiro que Corta', M('dano', .06)), N('tiro_calma', 'a Calma', M('coragem', 2), M('acerto', 1)),
