@@ -125,7 +125,7 @@ As ordens novas das outras frentes (os gestos, o feitiço cheio, o improviso) ap
 3. A gente do mundo com nome ganha pendor pela semente, sem pergunta (nenhuma luta de banco muda: só em quem tem a técnica no Adepto num mundo com o marco).
 
 ## 11. MAGIA: a segunda leva de feitiços (`tabelas_feiticos.py`, `magia_cena.py`, `tempero.py`, `leva_magia.py`, já montados no ramo; `provas_feiticos.py`; ganchos em `magia.py`, `magia_mundo.py`, `agora.py`, `cria.py`)
-O pacote do agente da magia já está no motor: mais de quarenta feitiços novos (na luta e na cena), a COMBINAÇÃO (molhado com raio, breu com fogo, gelo que prende), O FEITIÇO DO SEU JEITO (um ganho, uma perda e o nome que o jogador der),
+O pacote do agente da magia já está no motor: 39 feitiços novos (na luta e na cena), a COMBINAÇÃO (molhado com raio, breu com fogo, gelo que prende), O FEITIÇO DO SEU JEITO (um ganho, uma perda e o nome que o jogador der),
 A ÚLTIMA LIÇÃO (todo personagem escolhe, logo depois de nascer, um truque da casa; quem é de uma tradição escolhe também um feitiço de grau 1), a magia que se vê na rua, os escritos no tesouro e a leva no save que já existe. Falta:
 1. **A entrada como as outras frentes:** `leva_magia.efeitos_entrada(E)` no `etapa310.FRENTES`, com o marco `entrada/magia`; o mundo novo do zero também a tem; a prata e a matéria não mudam.
 2. **A prova** `provas_feiticos.py`: cada feitiço novo faz o que a frase diz (na luta, pela ordem; na cena, pelo comando); a faixa de cada um; a combinação; o feitiço próprio não sai melhor que o de sempre em toda cena; a última lição abre as perguntas, e a
