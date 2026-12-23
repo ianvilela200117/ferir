@@ -122,7 +122,8 @@ def _mais_fundo(o, g, lado):
 def _fundo(o, g, lado):
     n = _mais_fundo(o, g, lado); tinha = _tem_pontos(n); _pontos(n, _dobro)
     if lado == 'luta':
-        if not tinha: n['folego_custa'] = V.PRECO_MINIMO
+        if not expoe(o['chave']): n['defesa'] = _dobro('defesa', _base(o, g, lado)['defesa'])
+        elif not tinha: n['folego_custa'] = V.PRECO_MINIMO
     elif not (n.get('cansaco') or 0) > 0: n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_FUNDO
     return n
 
@@ -210,9 +211,12 @@ def luta(f, chave, o, u):
     foi = ((f.get('unica_usos') or {}).get(chave) or [0])[0] + (f.get('unicas_dia') or {}).get(chave, 0); return numeros(o, u['g'], 'largo', 'luta', foi >= (_base(o, u['g'], 'luta').get('usos') or 0))
 
 
-def deve(S, f):
+def expoe(chave): return _sem(chave) not in V.GUARDA_DOBRA      # a FUNDA desta deixa exposto quem a usa? (a que já abre a guarda para chamar o golpe, não)
+
+
+def deve(S, f, chave):
     """(o unica.luta_gasta) a FUNDA se pagou: a guarda dele abre quando o turno de agora acabar (e não no golpe que ela mesma responde: a Meia-Volta funda não dá mais dano a quem ele está desviando)"""
-    if not f.get('veio_deve'): f['veio_deve'] = S['r']; S['veio_deve'] = True
+    if expoe(chave) and not f.get('veio_deve'): f['veio_deve'] = S['r']; S['veio_deve'] = True
 
 
 def cobra(S, acabou=False):
@@ -348,7 +352,7 @@ def _preco_diz(o, n, v, lado, extra=None):
         if lado == 'luta': import unica_luta; return ', '.join([unica_luta._preco(x, b)] + t)
         return ', '.join(t + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
     t = diz(n)
-    if v == 'fundo' and lado == 'luta': t += ', ' + expoe_diz()
+    if v == 'fundo' and lado == 'luta': t += ', ' + (expoe_diz() if expoe(b) else V.GUARDA_DOBRA_DIZ)
     if extra:
         t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k)}, b); sem = palavras({k: x for k, x in e.items() if x and not f.get(k)}, b)
         if menos or sem: t += f", e vale menos ({' · '.join(x for x in (menos, sem and 'sem: ' + sem) if x)})"

@@ -457,7 +457,7 @@ def luta_gasta(S, f, chave, n=None, sem=()):
     if (n.get('pv') or 0) < 0 and 'pv' not in sem: q = _pv_do_preco(f, n); f['pv'] -= q; f['pv_preco'] = f.get('pv_preco', 0) + q
     if (n.get('cansaco') or 0) > 0 and 'cansaco' not in sem: f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']      # (o fecho da luta cobra: habilidade.volta)
     if n.get('divida') and 'divida' not in sem: f['divida'] = f.get('divida', 0) + n['divida']                              # (e o ato.luta_fecha soma a dívida)
-    if ((f.get('unicas') or {}).get(chave) or {}).get('v') == 'fundo': import veio; veio.deve(S, f)      # (a equipe, veio) quem usou a FUNDA fica exposto quando este turno acabar
+    if ((f.get('unicas') or {}).get(chave) or {}).get('v') == 'fundo': import veio; veio.deve(S, f, chave)      # (a equipe, veio) quem usou a FUNDA fica exposto quando este turno acabar
 
 
 def da_luta(E, f):
