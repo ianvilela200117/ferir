@@ -17,7 +17,7 @@ O Ferir (Dia 521, motor velho) está PARADO: só se abre se o jogador pedir por 
    O `motor10/REGRAS.md` (cerca de 600 KB) e os `projeto/` só pelo capítulo que a cena pede (grep). Saída longa de script vai para `motor10/mundo/saidas/` e é lida inteira quando decide algo.
 5. O que nunca muda: todo dado sai de script e rola uma vez; o oculto não vai à mesa; a cena e o mundo têm o tamanho do GUIA ("A CENA E O MUNDO");
    no fim de cada turno, `python3 turno.py fecha "o que houve" git` (guarda e envia no ramo da sessão). Se o push falhar, dizer ao jogador.
-   O `turno.py fecha` escreve o RETOMAR, a MESA e a HISTÓRIA sozinho: o Mestre não relê nem reescreve esses livros à mão.
+   O `turno.py fecha` escreve o RETOMAR e a MESA sozinho; a `mundo/HISTORIA.md` é do `python3 historia_publica.py` (rodar quando nasce alguém ou quando a história anda). O Mestre não reescreve esses livros à mão.
    O `mundo/eventos.jsonl` (6 MB) e as `saidas/` velhas nunca se abrem inteiros: grep, ou o arquivista.
 6. O ARQUIVISTA (subagente; pedido do jogador, Dia 128): a leitura pesada que só serve para ACHAR uma resposta (um capítulo do `REGRAS.md`, os `projeto/`,
    saídas e eventos velhos, o cânone do Ferir) vai ao subagente `arquivista` (`.claude/agents/arquivista.md`; só leitura), que devolve o trecho literal com arquivo:linha.
