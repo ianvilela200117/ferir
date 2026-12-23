@@ -1499,7 +1499,6 @@ def _golpeia(S, f, k, n, als, como=None, w=None):
     if 'conta' in n and k in ('acerto_de_contas', 'no_mesmo_corte'): q = e.get('uni_deu', 0) if k == 'acerto_de_contas' else len(e['filetes']) + bool(e['sangra']); m = _por_conta(m, q); L.diz(S, f"    {n['conta']}: {q}"); e.update(uni_deu=0) if k == 'acerto_de_contas' else None
     if k == 'golpe_mestre' and n.get('por_tema'): m = _tema(f, m)
     if k == 'peca_mao': m = _legado(f, m)
-    if k == 'rente_a_orelha' and n.get('troca_livre'): _troca_lugar(S, f, e)
     ja = []
     for i in range(gs):
         g = als[i % len(als)]
@@ -1522,6 +1521,7 @@ def _golpeia(S, f, k, n, als, como=None, w=None):
     elif 'alvos' in n and k == 'odre_rebentado' and pegou:
         for x in outros[:n['alvos'] - 1]: _corre(S, f, x, k, n['queima'], _medio(S, f, x, w), fogo=True)
         if n.get('chao_arde'): S['uni_chao'] = [c for c in S.get('uni_chao') or [] if c['k'] != k] + [dict(k=k, de=f['nome'], lado=f['lado'], x=[e['x']], n=n, ate=S['r'] + n['chao_arde'], todos=True, ja={}, arde=[n['queima'][0], _medio(S, f, e, w)])]; L.diz(S, f"    a casa {e['x']} fica ardendo")
+    if k == 'rente_a_orelha' and n.get('troca_livre'): _troca_lugar(S, f, e)      # (a equipe, catálogo) depois do golpe, e só por quem está mais ferido: antes a troca vinha primeiro, e a haste batia colada no inimigo
     # o que fica em quem a fez
     if 'defesa' in n: _poe(S, f, k + ':eu', f, n['turnos'] + 1, dict(defesa=n['defesa'])); L.diz(S, f"    {f['nome']}: Defesa +{n['defesa']} até o próximo turno")
     if 'sem_flanco' in n: _poe(S, f, k + ':eu', f, (n.get('turnos') or 1) + 1, dict(sem_flanco=1))
@@ -1547,7 +1547,7 @@ def _tema(f, n):
 
 def _troca_lugar(S, f, e):
     o = next((o for o in L.de_pe(S, f['lado']) if o is not f and min(f['x'], e['x']) <= o['x'] <= max(f['x'], e['x']) and o['x'] != f['x']), None)
-    if o: f['x'], o['x'] = o['x'], f['x']; L.diz(S, f"    {f['nome']} e {o['nome']} trocam de lugar no mesmo movimento")
+    if o and o['pv'] / o['pvmax'] < f['pv'] / f['pvmax']: f['x'], o['x'] = o['x'], f['x']; L.diz(S, f"    {o['nome']} está mais ferido: {f['nome']} troca de lugar com ele no mesmo movimento")
 
 
 def _efeito(S, f, k, n, als):
@@ -1964,10 +1964,10 @@ def _pede_raio(S, f, n, als, casa, como): return 'para onde? (`ate casa N`, ou `
 @_faz('troco')
 def _troco(S, f, k, n, quando, alvo=None, como=None, **x):
     """`junta`: bate mais frouxo e guarda no corpo cada golpe que levar; a solta gasta o que guardou"""
-    if como == 'junta': _anuncia(S, f, k, [], f" (junta: {n['acerto']} no acerto)".replace('-', '−')); _poe(S, f, k, f, 2, dict(acerto=n['acerto'])); f['uni_troco0'] = f.get('uni_troco0', len(f.get('uni_levou') or ())); return 0
+    if como == 'junta': _anuncia(S, f, k, [], (f" (junta: {n['acerto']} no acerto)" if n['acerto'] else ' (junta)').replace('-', '−')); _poe(S, f, k, f, 2, dict(acerto=n['acerto'])); f['uni_troco0'] = f.get('uni_troco0', len(f.get('uni_levou') or ())); return 0
     q = _guardou(f, n); _anuncia(S, f, k, [alvo], f' ({q} golpe{_s(q)} guardado{_s(q)})'); f['uni_troco0'] = len(f.get('uni_levou') or ()); _tira(f, k)
     if n['cansaco'] and q >= n['guarda']: f['cansa_mais'] = f.get('cansa_mais', 0) + n['cansaco']
-    L.diz(S, f"    {n['conta']}: {q}"); _golpeia(S, f, k, dict(_por_conta({x: n[x] for x in ('dano_por_conta', 'dano_teto')}, q), **({'atordoa': n['atordoa']} if n['atordoa'] and q >= n['guarda'] else {})), [alvo]); return 0
+    L.diz(S, f"    {n['conta']}: {q}"); _golpeia(S, f, k, dict(vezes=_por_conta({x: n[x] for x in ('dano_por_conta', 'dano_teto')}, q)['dano'], acerto=n.get('acerto_depois') or 0, **({'atordoa': n['atordoa']} if n['atordoa'] and q >= n['guarda'] else {})), [alvo]); return 0      # (a equipe, catálogo) o golpe raro que vale vezes: no grupo da TÉCNICA, o que passa de +40% se perdia
 
 
 def _guardou(f, n): return min(n['guarda'], len(f.get('uni_levou') or ()) - f.get('uni_troco0', 0))
@@ -2373,7 +2373,7 @@ def _paga_conta(S, a, e, d):
             if p[4]: _corre(S, a, e, 'cara_ou_corte', p[4], d)
             _remate(S, a, e, 'cara_ou_corte', d, None, None, None)
     u = next((u for u in a.get('uni') or () if u['c'].get('divide_com') and u['ate'] >= a['turnos_n']), None)      # (o Nome no Caderno) quem fere o dono do caderno paga na própria carne
-    dono = e if e.get('uni_caderno') else next((o for o in L.de_pe(S, e['lado']) if o.get('uni_caderno') and o.get('uni_caderno_dos') and _colado(o, e)), e); c = dono.get('uni_caderno')
+    dono = e if e.get('uni_caderno') else next((o for o in L.de_pe(S, e['lado']) if o.get('uni_caderno') and o.get('uni_caderno_dos') and (o['uni_caderno_dos'] == 2 or _colado(o, e))), e); c = dono.get('uni_caderno')      # (a equipe, catálogo) 2: na Plena, a conta é de todos os dele
     if c and a['lado'] != e['lado'] and c[0] == a['nome'] and a['estado'] == 'pe' and a['turnos_n'] <= c[3]:
         j = c[4] if c[5] == S['r'] else 0; q = min(int(d * c[1]), int(a['pvmax'] * c[2]) - j); dono['uni_caderno'][4:] = [j + max(0, q), S['r']]
         if q > 0: _paga_pv(S, a, q, f"{_nm('nome_no_caderno')}: {a['nome']} paga pelo que fez")
@@ -2569,7 +2569,7 @@ def _caderno(S, f, k, n, quando, alvo=None, **x):
     """escreve o nome: por uns turnos, parte do que ele fizer ao dono do caderno, ele paga (_paga_conta; com teto por rodada)"""
     _anuncia(S, f, k, [alvo])
     if not _lance(S, f, alvo, k, n['conjuracao']): return 0
-    f['uni_caderno_dos'] = 'aliados' in n['conta']; f['uni_caderno'] = [alvo['nome'], n['paga'], n['teto_do_pv_por_rodada'], alvo['turnos_n'] + min(n['turnos'], TE.PRAZO_MAX), 0, S['r']]; L.diz(S, f"    {alvo['nome']} paga {round(100 * n['paga'])}% de {n['conta']}"); _remate(S, f, alvo, k, 0, None, None, None)
+    f['uni_caderno_dos'] = 2 if 'todos' in n['conta'] else 'aliados' in n['conta']; f['uni_caderno'] = [alvo['nome'], n['paga'], n['teto_do_pv_por_rodada'], alvo['turnos_n'] + min(n['turnos'], TE.PRAZO_MAX), 0, S['r']]; L.diz(S, f"    {alvo['nome']} paga {round(100 * n['paga'])}% d{n['conta']}"); _remate(S, f, alvo, k, 0, None, None, None)
 
 
 @_pede('nome_no_caderno')
@@ -3426,7 +3426,7 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'salto_da_vara': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in es if L.dist(f, e) <= n['casas'] and not L._nao_anda(S, f) and f['fol'] >= 4), None),
     'refrao': lambda S, f, n, es, al, ali, p: (([_melhor(f, es)], None, None) if TM.FEITICOS[f['uni_feitico'][0]]['tipo'] in ('dano', 'poe') else None) if f.get('uni_feitico') and f['uni_feitico'][1] >= f['turnos_n'] - 1 else None,
     'quem_tocar_nele': lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in sorted(ali + [f], key=lambda g: g['pv'] / g['pvmax']) if any(_colado(g, e) and e in al for e in es)), None),
-    'troco': lambda S, f, n, es, al, ali, p: None if not al else ([_melhor(f, al)], None, None) if f.get('uni_troco0') is not None and (_guardou(f, n) >= min(n['guarda'], round(n['dano_teto'] / n['dano_por_conta'])) or _guardou(f, n) >= 2 and f['pv'] < f['pvmax'] * 0.4) else ([], None, 'junta') if f.get('uni_troco0') is None or not _tem(f, 'troco') else None,
+    'troco': lambda S, f, n, es, al, ali, p: None if not al else ([_melhor(f, al)], None, None) if f.get('uni_troco0') is not None and (_guardou(f, n) >= min(n['guarda'], 3) or _guardou(f, n) >= 2 and f['pv'] < f['pvmax'] * 0.4) else ([], None, 'junta') if f.get('uni_troco0') is None or not _tem(f, 'troco') else None,
     'cara_ou_corte': lambda S, f, n, es, al, ali, p: next((([e], None, None) for e in es if _gente(e) and L.dist(f, e) <= 3 and e['pv'] == e['pvmax']), None) if f['pv'] == f['pvmax'] and not f.get('uni_aposta') and (_carga_de(f) is not None or not f.get('lugar')) else None,
     'passo_raio': lambda S, f, n, es, al, ali, p: next((([], e['x'] - L.frente(f), None) for e in sorted(es, key=lambda e: L.dist(f, e)) if 2 <= L.dist(f, e) <= n['anda'] + 1 and not al and not L.arma_de(S, f)['distancia']), None),
     'seta_de_arreio': lambda S, f, n, es, al, ali, p: next((([g], None, None) for g in S['L'] if g['lado'] == f['lado'] and g['estado'] == 'caido' and max(g['morte']) < 3 and any(_colado(g, e) for e in es) and L.dist(f, g) > 1), None) or next((([e], None, None) for e in sorted(al, key=lambda e: -L.dist(f, e)) if p > 1 and L.dist(f, e) >= 3 and (L.arma_de(S, e)['distancia'] or e.get('feiticos')) and not any(_colado(g, e) for g in ali)), None),
@@ -3449,7 +3449,7 @@ JUIZO = {                   # o juízo próprio de quem o jeito não cobre
     'capim_alto': lambda S, f, n, es, al, ali, p: _SI if any(L.arma_de(S, e)['distancia'] for e in es) else None,
     'corta_corda': lambda S, f, n, es, al, ali, p: next((([e], None, 'arco' if L.arma_de(S, e)['distancia'] else 'escudo') for e in al if L.arma_de(S, e)['distancia'] and e['recarga'] <= 0 or e.get('escudo') and not _st(S, e, 'sem_escudo')), None),
     'tombar_tronco': lambda S, f, n, es, al, ali, p: _SI if sum(0 < (e['x'] - f['x']) * L.frente(f) <= n['linha'] for e in es) >= 2 and not any(0 < (g['x'] - f['x']) * L.frente(f) <= n['linha'] for g in ali) else None,
-    'sino_no_ar': lambda S, f, n, es, al, ali, p: _SI if any(g['abalado'] for g in ali + [f]) or any(_maldito(S, e) for e in es) else None,
+    'sino_no_ar': lambda S, f, n, es, al, ali, p: _SI if any(g['abalado'] for g in ali + [f]) or any(_maldito(S, e) and L.dist(f, e) <= n['casas'] and any(L.dist(e, g) <= 3 for g in ali + [f]) and not any(u['k'] == 'sino_no_ar' and u['ate'] >= e['turnos_n'] for u in e.get('uni') or ()) for e in es) else None,      # (a equipe, catálogo) o morto tem de ouvir e estar perto de bater, e o sino de antes já ter calado
     'pele_emprestada': lambda S, f, n, es, al, ali, p: _que_pele(S, f, n, al, ali) if p <= 2 or ali and any(_colado(g, e) for g in ali for e in es) else None,
     'ponto_mole': lambda S, f, n, es, al, ali, p: (lambda cs: ([max(cs, key=lambda c: (c[0], c[1]['pv']))[1]], None, None) if cs else None)([(q, e) for e in es if e.get('bicho') and L.dist(f, e) <= 8 and e['pv'] > e['pvmax'] * 0.5 for q in [sum(1 for g in [f] + ali if any(x[0] is e for x in L.alvos(S, g, L.arma_de(S, g), cerco=False)[:1]))] if q >= min(2, 1 + len(ali))]),
     'hora_emprestada': lambda S, f, n, es, al, ali, p: _SI if f['fol'] >= L.arma_de(S, f)['folego'] * 3 and any(e['pv'] < e['pvmax'] * (1 if not n['acoes_depois'] else 0.5) for e in al) else None,
