@@ -28,7 +28,7 @@ ESCOLHE = 4                # ... e para quando acha tantos de força parecida (o
 NAO_REPETE = 6             # quem já desafiou não volta a desafiar antes de outros tantos
 IDADE_MIN = 16
 
-APOSTA_PARTE = 0.12        # a aposta em prata que o desafiante propõe: esta fração da bolsa mais curta dos dois...
+APOSTA_PARTE = 0.15        # a aposta em prata que o desafiante propõe: esta fração da bolsa mais curta dos dois...
 APOSTA = (5, 300)          # ... entre isto e isto (abaixo do primeiro: "só pela fama")
 APOSTA_TETO = 0.5          # numa aposta pedida pelo personagem, ninguém põe na mesa mais que esta fração da própria bolsa
 PECA_PERTO = 1             # peça contra peça: a categoria da outra, até esta diferença
@@ -46,3 +46,34 @@ DISTANCIA = 'perto'        # os dois começam a três casas: é a lei da praça
 
 DIZ_LIMPO = 'dizem que luta limpo'
 DIZ_SOLTA = 'dizem que não segura a mão quando o sangue esquenta'
+
+
+# ==================== O INIMIGO QUE VOLTA (desafeto.py) ====================
+VIVOS = 3                  # no máximo tantos desafetos vivos de uma vez
+ENTRE = 60                 # só um ganha nome a cada tantos dias (dá de 2 a 5 por ano a quem luta; quem escapa nesse meio é só mais um que correu)
+RANCOR = 70                # o rancor com que ele começa (inimigo é de 60 para cima: gente._inimigo_age já o faz pagar capanga enquanto não volta)
+RANCOR_PAGO = 10           # o rancor de quem se deu por satisfeito, desistiu ou mudou de lado (não age mais)
+AFETO_DEVE = 45            # o afeto de quem jura a vida a você (o laço de jurado: vira companheiro, com querer e ganância, gente.py)
+VOLTA = (7, 28)            # os dias até ele voltar
+VOLTAS = 3                 # quantas vezes ele volta, no máximo (depois desiste de você)
+NIVEIS = 2                 # cada volta, tantos níveis a mais...
+PERTO_DO_SEU = 0.75        # ... e nunca abaixo desta fração do nível do personagem: o ódio treina
+HOMENS = (0, 3)            # os homens (ou os goblins) que traz, tirados do bando da estrada ou do ermo dele: tantos quantos ele acha que precisa...
+ALVO = 0.42                # ... para vencer com esta chance (a volta dele vence de 35 a 50% das vezes)
+ALVO_FOLGA = 0.05          # ... e para de juntar quando chega a tanto disto
+NOVATO = 4                 # o nível do homem mais fraco que ele junta (os outros são os da estrada: o nível de lá)
+ENSAIOS_VOLTA = 24         # as lutas de ensaio com que ele se decide (e que dizem a sua chance, antes de você escolher)
+MEDO = -4                  # na coragem dele, diante do que mais lhe tirou PV
+LICAO = 2                  # na Defesa dele, contra a arma (ou o feitiço) com que você o feriu
+POVO_MIN = 40              # ele só junta gente num lugar com mais povo do que isto
+LADO = 0.25                # solto pela segunda vez, a chance de jurar a vida a você
+FOGE = 0.20                # entregue à guarda, a chance de fugir da cadeia antes da forca
+DECIDE = 2                 # os dias para decidir o que fazer de quem caiu na sua mão (sem resposta: a guarda)
+FAMA_PRESO = 1             # a fama de quem o entrega à guarda
+FAMA_MATA = -1             # ... e a de quem acaba com quem já não lutava (só perde quem tem fama)
+CICATRIZ = {               # {parte: (a leve, a grave)}: (o que se vê, a alcunha dele, a dela, o que fica: a metade da pena da ferida, para sempre)
+    'braços': (('o braço torto', 'Torto', 'Torta', dict(acerto=-1)), ('a mão aleijada', 'Mão-Seca', 'Mão-Seca', dict(acerto=-2))),
+    'pernas': (('manca de uma perna', 'Manco', 'Manca', dict(defesa=-1)), ('a perna dura', 'Perna-Dura', 'Perna-Dura', dict(defesa=-2))),
+    'tronco': (('a costela mal colada', 'Rouco', 'Rouca', dict(folego=-2)), ('o peito afundado', 'Meio-Fôlego', 'Meio-Fôlego', dict(folego=-3))),
+    'cabeça': (('um olho vazado', 'Caolho', 'Caolha', dict(iniciativa=-2)), ('a cara cortada ao meio', 'Cara-Cortada', 'Cara-Cortada', dict(iniciativa=-2, acoes=1)))}
+SEM_CICATRIZ = ('Ligeiro', 'Ligeira')      # quem escapou inteiro

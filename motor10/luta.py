@@ -542,6 +542,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if hb: bon += habilidade.acerto_pena(S, a)                                                       # (fase 2) o acerto a menos: a declarada, a Riposta, a bigorna
     df = md + (e['def_fixa'] if w.get('area') else defesa_de(S, e)) + pd[1] - (T.SEM_FOLEGO if e['fol'] <= 0 else 0) + (T.CHAO if e['chao'] else 0) + (T.PRESO if e['preso'] else 0) + (T.RESGUARDO if e['resguardo'] else 0)
     if not w.get('area'): df += _fixo(S, e, 'defesa', w, a)                                           # (fase 1b) a Guarda do escudo (P3: até +8)
+    if e.get('licao'): df += __import__('desafeto').guarda(S, e, w)                                   # (a equipe, duelo) o inimigo que volta sabe se guardar da arma que o feriu
     pn = TE.ABERTO if e['aberto'] >= S['r'] else 0                                                   # (fase 1b) o aberto do atordoado (as penas novas de Defesa no alvo: vale a pior)
     if hb: pn = min(pn, habilidade.abrir(S, a, e)); df += habilidade.defesa_pena(S, a, e)           # (fase 2) o ABRIR da Roda (não soma com o aberto); o preço da Sanha
     df += pn + rei_df + (ux.get('defesa', 0) if ux else 0)
@@ -636,6 +637,7 @@ def _golpe(S, a, e, w, livre='', extra=None):
     if j['crit'] and esc and inteiro(S, esc['item']) and arma_de(S, e)['maos'] == 1: _gasta_armadura(S, e, esc['nome'], esc['item'], 1)
     pv0 = e['pv']; e['pv'] -= dano; e['agressor'] = a['nome']; exp = e['exposto'] >= S['r']
     if dano > 0: _feriu(a, e)                                                                    # (fase 3) feriram
+    if dano > 0 and S.get('mundo'): __import__('desafeto').tirou(S, a, e, dano, w)               # (a equipe, duelo) a conta do que tirou PV de quem (o medo e a lição de quem escapa)
     diz(S, f"{cab}: {_n(j['total'])} contra {_n(df)}{ponta}{', CRÍTICO' + (' (a couraça não abre)' if tem(e, 'couraça') else '') if j['crit'] else ''}, {_parte(e, parte)}: {dano} ({max(e['pv'], 0)}/{e['pvmax']})" + (' · o aço não passa' if dano == 0 else '') + (' · exposto' if exp and dano else '') + teto_txt)
     q = _devolve(S, a, e, w, dano, pv0) if not tiro and not w.get('area') and a['estado'] == 'pe' else 0      # (fase 1b) o Devolve: o % do dano levado (decisão 2), só em quem golpeia de perto
     if q > 0:
@@ -1866,6 +1868,7 @@ def situacao(S):
     lugar += [f'{k}: {v}' for k, v in lg.items() if k not in ('largura', 'alto', 'cobertura', 'sem_saida')]
     L = [f"RODADA {S['r']} · " + ' · '.join(S['tempo'] or ['tempo limpo']) + (f" · lugar: {', '.join(lugar)}" if lugar else '')]
     if S.get('duelo'): L.append(_duelo().quadro(S))            # (a equipe, duelo) o que acaba este duelo, ou a pergunta que o parou
+    if S.get('desafeto'): L.append(__import__('desafeto').quadro(S))      # (a equipe, duelo) quem voltou para cobrar
     for lado, nome in (('A', 'A CASA'), ('B', 'O OUTRO LADO')):
         L.append(nome + ':')
         for f in S['L']:

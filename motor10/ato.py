@@ -501,6 +501,7 @@ def luta_fecha(E, S, arq_luta=None):
     import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
     if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
     if S.get('duelo'): import duelo; linhas += [f"  {x}" for x in duelo.fecha(E, S)]      # (a equipe, duelo) a aposta, a fama, a notícia
+    linhas += [f"  {x}" for x in __import__('desafeto').nasce(E, S, arq_luta)]      # (a equipe, duelo) um dos que escaparam ganha nome
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 
