@@ -323,7 +323,7 @@ def ev8():
             if EV._reparte(forma) or forma['porte'] == 'pequena' and gf.get('ponta'): bom = [q + math.ceil((x - q) / 2) for q, x in zip(gf.get('acerto', z), bom)]      # (nela, o acerto a mais da outra vale a metade)
             R[f'{a}+{b}: o dano no teto'] = max(g.get('dano', (1,))) <= max(V.TRANCA_DANO, *(max(EV._pai(x)['g'].get('dano', (1,))) for x in (a, b) if EV._muitos(EV._pai(x))), 0)
             piso = [min(x, y) if h['porte'] == 'grande' or gf.get('ponta') or gf.get('alvos') else min(y, 0) for x, y in zip(gf.get('acerto', z), bom)]; perto = lambda n, m: all(v[n] == v[m] for v in g.values())
-            R[f'{a}+{b}: o acerto vai até o melhor das duas'] = all(p <= x <= m for p, x, m in zip(piso, g['acerto'], bom)); R[f'{a}+{b}: cada grau muda um número'] = not any(perto(n, n - 1) and g['acerto'][n - 1] > piso[n - 1] for n in range(1, 6))
+            R[f'{a}+{b}: o acerto vai até o melhor das duas'] = all(p <= x <= m for p, x, m in zip(piso, g['acerto'], bom)); R[f'{a}+{b}: cada grau muda um número'] = not any(perto(n, n - 1) and (n > V.TRANCA_GRAU or g['acerto'][n - 1] > piso[n - 1]) for n in range(1, 6))
             R[f'{a}+{b}: o acerto e o dano não caem quando o grau sobe'] = all(v[n] >= v[n - 1] or (c == 'acerto' and v[n] in (piso[n], bom[n])) for c, v in g.items() if c in ('acerto', 'dano') for n in range(1, 6))
             if h['alvo'] == 'linha': continue
             teto = [EV._forca({c: v[n] for c, v in gf.items()}, h['porte']) + V.TETO_AREA[h['porte']] for n in range(6)] if h['alvo'] in V.AREA else V.TETO['miuda' if 0 < h.get('mana', 0) <= V.MIUDA else h['porte']]

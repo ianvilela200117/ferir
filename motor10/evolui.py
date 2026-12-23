@@ -635,11 +635,14 @@ def _cabe(g, gb, porte, mana=0, area=False):
 
 
 def _cresce(g, piso):
-    """cada grau muda um número: onde as duas somadas ficariam paradas, o acerto a mais da outra chega aos poucos (os graus de baixo ficam com 1 a menos, até o que já é da que dá o golpe)"""
-    a = list(g['acerto'])
+    """cada grau muda um número: onde as duas somadas ficariam paradas, o acerto a mais da outra chega aos poucos (os graus de baixo ficam com 1 a menos, até o que já é da que dá o golpe); se nele não há o que tirar, é o
+    golpe da pequena que cresce 5%"""
+    g.update({c: list(g[c]) for c in ('acerto', 'dano') if c in g})
     for i in range(5, 0, -1):
-        if all((a if c == 'acerto' else v)[i] == (a if c == 'acerto' else v)[i - 1] for c, v in g.items()): a[:i] = [max(p, x - 1) for p, x in zip(piso, a[:i])]
-    g['acerto'] = tuple(a)
+        if any(v[i] != v[i - 1] for v in g.values()): continue
+        if g['acerto'][i - 1] > piso[i - 1]: g['acerto'][:i] = [max(p, x - 1) for p, x in zip(piso, g['acerto'][:i])]
+        elif 'dano' in g: g['dano'][:i] = [round(max(.5, x - .05), 2) for x in g['dano'][:i]]
+    g.update({c: tuple(g[c]) for c in ('acerto', 'dano') if c in g})
 
 
 def _junta(k1, k2):
