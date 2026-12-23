@@ -508,6 +508,10 @@ def _cenas_gente():
     trata = lambda w, **k: ('vila', fere(**k), lambda c: c.manda('magia_mundo', f'tratar {c.q} {w}'))
     def junto(q):                                           # dá prata a quem tem de pagar
         return lambda c: c.poe(['pessoa', c.q, 'moedas', 'soma', q])
+    def veste_de(c, q): return next((x for x in c.E['itens']['itens'].values() if x.get('dono') == q and x['tipo'] == 'armadura' and x.get('uso') and x['cat'] < 2), None)
+    def fregues(c):                                         # (o conserto da prata) o freguês da Medida é quem VAI vestir a peça: o primeiro da vila que veste armadura abaixo da Rara, com a prata para pagá-la (a peça sai por até um terço da bolsa dele)
+        c.q = next(q for q in c.todos if veste_de(c, q)); c.poe(['pessoa', c.q, 'moedas', 'soma', 4000])
+    def medida(c): v = veste_de(c, c.q); return c.manda('mercado', f"medida {c.peca('armadura', cat=2, material=v.get('material'), cobre=['cabeça', 'tronco', 'braços', 'pernas'], nome='armadura de prova')} para={c.q}")
     def abate(c): import unica_gente; ef = unica_gente.abateu(c.E, c.eu, 'javali', 1, 2, c.estado.onde(c.E, c.eu), [c.eu, c.q]); ef and c.poe(*ef)
     def mato(c): r = c.manda('mercado', f'palavra javali com={c.q}'); abate(c); c.poe(['pessoa', c.q, 'moedas', 'soma', 90]); return r + c.manda('mercado', 'palavra entrega')
     def quente(c): import mercado; return c.manda('mercado', f'quente {c.peca()}')
@@ -556,7 +560,7 @@ def _cenas_gente():
         'mal_em_mim': ('vila', fere(), lambda c: c.manda('magia_mundo', f'mal {c.q}')), 'casaco_vazio': ('vila', nada, casaco), 'costura_em_pe': ('vila', fere(grave=True), lambda c: c.manda('cura', f'costura {c.q}')), 'quem_da_mais': ('vila', nada, leilao),
         'palavra_na_boca': ('vila', nada, lambda c: c.manda('magia_mundo', 'guarda seta')), 'bolso_falso': ('vila', nada, lambda c: c.manda('oficio', f"bolso {c.peca('armadura', material='couro')} guarda=prata:20")), 'ja_estava_atras': ('masmorra', bando, lambda c: c.manda('manha', 'atras')),
         'nome_no_caderno': ('vila', nada, caderno), 'vendido_quente': ('vila', nada, quente), 'tala_de_ferro': trata('tala', grave=True), 'chave_um_dente': ('masmorra', luva, lambda c: c.manda('manha', f'chave {c.sala}') + (c.luz() or '') + c.manda('masmorra', f'abrir {c.sala} dente')),
-        'medida_do_fregues': ('vila', junto(4000), lambda c: c.manda('mercado', f"medida {c.peca('armadura', cat=2)} para={c.q}")), 'segunda_pele': trata('pele', grave=True), 'sola_virada': ('masmorra', nada, lambda c: c.manda('manha', f'sola com={c.q}')),
+        'medida_do_fregues': ('vila', fregues, medida), 'segunda_pele': trata('pele', grave=True), 'sola_virada': ('masmorra', nada, lambda c: c.manda('manha', f'sola com={c.q}')),
         'luva_sem_mao': ('masmorra', luva, lambda c: c.manda('manha', f'luva {c.sala}')), 'vendido_no_mato': ('vila', nada, mato), 'banha_de_caca': ('vila', abate, lambda c: c.manda('caca', 'banha')), 'cova_de_lobo': ('estrada', nada, lambda c: c.manda('viagem', 'acampa 4 cova')),
         'ainda_com_orvalho': ('vila', orvalho, lambda c: c.manda('mercado', 'vender erva:0 2 orvalho')), 'virar_moita': ('só', moita, lambda c: c.manda('manha', 'moita')), 'paga_quando_sarar': trata('sem_cobrar', grave=True),
         'gole_de_prova': ('vila', nada, lambda c: c.manda('mercado', 'vender cura:0 5 prova')), 'letra_miuda': ('vila', nada, miuda('miuda')), 'ler_o_bolso': ('vila', nada, lambda c: c.manda('fala', f'le {c.q}')), 'moeda_de_esmola': ('vila', nada, esmola),
@@ -665,7 +669,10 @@ def _politica():
     import mercado
     def quente(c, x): c.manda('mercado', f'quente {x}')
     def selo(c, x): c.manda('oficio', f'sela {x}'); quieto(mercado.vender_peca, c.E, c.eu, x)
-    def medida(c, x): q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas'] if c.E['gente'][q]['estado'] == 'vivo' else -1); c.manda('mercado', f'medida {x} para={q}')
+    def medida(c, x):                                       # (o conserto da prata) a peça é de quem vai usá-la: procura o freguês dela, do mais rico ao mais pobre; não havendo, vende à loja como todo mundo
+        for q in sorted((q for q in c.todos if c.E['gente'][q]['estado'] == 'vivo'), key=lambda q: -c.E['gente'][q]['moedas']):
+            if recusa(c.manda, 'mercado', f'medida {x} para={q}') is None: return
+        raise SystemExit('ninguém aqui leva esta peça')
     def le(c, x):
         import fala
         m = fala.mercador(c.E, c.p['lugar']); m and c.manda('fala', f'le {m}'); quieto(mercado.vender_peca, c.E, c.eu, x)
@@ -673,7 +680,7 @@ def _politica():
     def mato(c, x):
         import unica_gente
         q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas']); c.manda('mercado', f'palavra javali com={q}'); ef = unica_gente.abateu(c.E, c.eu, 'javali', 1, 2, c.estado.onde(c.E, c.eu), [c.eu]); ef and c.poe(*ef); c.manda('mercado', 'palavra entrega')
-    def sangue(c, x): q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas']); c.manda('mercado', f'vender pano 12 sangue com={q}')
+    def sangue(c, x): q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas']); c.manda('mercado', f'vender pano 5 sangue com={q}')      # (o conserto da prata) 5 de pano: o que uma casa usa numa estação; o resto vai à loja
     def papel(c, x):
         import unica_gente
         m = c.p['marca'].get('u_papel')
@@ -685,7 +692,7 @@ def _politica():
         c.manda('mercado', f'porta pano {(5, 12, 12)[c.g]}')
     def rei(c, x):
         import caixa
-        quieto(unica.usa, c.E, c.eu, 'encomenda_rei'); quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]; i = c.peca(m['tipo'], m['cat'], familia=m['familia']) if m.get('familia') else c.peca(m['tipo'], m['cat'])
+        quieto(unica.usa, c.E, c.eu, 'encomenda_rei'); quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]; i = c.peca(m['tipo'], m['cat'], familia=m['familia']) if m.get('familia') else c.peca(m['tipo'], m['cat'], **(dict(cobre=list(m['cobre'])) if m.get('cobre') else {}))
         l0 = c.p['lugar']; c.rei = mercado.valor(c.E['itens']['itens'][i]) * mercado.parte_peca_de(c.E, c.eu, c.E['itens']['itens'][i]); c.poe(['pessoa', c.eu, 'lugar', 'poe', m['lugar']]); c.manda('oficio', f'entrega {i}'); c.poe(['pessoa', c.eu, 'lugar', 'poe', l0])
     return {'quem_da_mais': ('peça', lambda c, x: c.manda('mercado', f'leilao {x}')), 'vendido_quente': ('peça', quente), 'sinete': ('peça', selo), 'medida_do_fregues': ('peça', medida), 'ler_o_bolso': ('peça', le), 'boca_de_praca': ('peça', None),
             'ainda_com_orvalho': ('erva', orvalho), 'vendido_no_mato': ('caça', mato), 'gole_de_prova': ('dose', lambda c, x: c.manda('mercado', 'vender cura:0 5 prova')), 'dois_pesos': ('pano', lambda c, x: c.manda('mercado', 'vender pano 12 peso=dois')),
@@ -731,6 +738,237 @@ def cu11(n, so=None):
             linhas.append(f"{k} {' / '.join(f'{x:+d}' for x in v)}" + (f" ({'/'.join(map(str, us))} usos)" if any(us) else ''))
     return [(f'CU11 A ESTAÇÃO DA PRATA: {dias} dias usando a única de preço sempre que pode, contra vender o mesmo à loja: a mais fica abaixo da paga de quem trabalha esse tempo ({teto[0]} / {teto[1]} / {teto[2]}), e nenhuma de preço, na Plena, dá prejuízo na estação inteira (a esmola é da fala: a prata é o preço dela)' + ('' if dias >= ESTACAO else ' [28 dias: só o teto]'),
              f"a prata a mais, em {len(graus)} {'degraus' if len(graus) > 1 else 'degrau'} (vendendo à loja: {', '.join(f'{a} {b}' for a, b in base.items())}): {'; '.join(linhas)}" + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins)]
+
+
+# ---------- CU11 OS LAÇOS (o conserto da prata): em cada única de preço que a revisão furou, o robô que TENTA a mina ----------
+NOS_DO_TETO = ('com_venda', 'com_compra', 'com_preco', 'com_mestre', 'com_compra2', 'com_selo')      # os nós da árvore de comércio que mais sobem a venda e baixam a compra
+
+
+def _capital(c):
+    """leva a cena à capital do mundo de prova: a praça com mais gente e mais prata, o pior caso de quem tira prata da loja e dos moradores"""
+    l = next(i for i, x in c.E['lugares'].items() if x.get('tipo') == 'capital'); c.poe(['pessoa', c.eu, 'lugar', 'poe', l]); c._gente(); return l
+
+
+def _dorme(c):
+    import ato
+    c.p['corpo'].update({m: 0 for m in c.p['corpo']}); quieto(ato.passa, c.E, c.eu, 6, 'esperar', esforco='leve')
+
+
+def _laco_do_gole(g, dias, compra_antes, teto=False, bem='cura:0'):
+    """o robô da revisão: compra a prateleira de poção da capital e vende-a de volta com a prova, todo dia. `compra_antes`: compra e vende na mesma hora (o laço que dava 139 por dia);
+    senão vende hoje, com a prova, o que comprou ontem, e compra de novo. `teto`: com a mão de Mestre, os atributos em 100 e os nós do comércio
+    → (a prata que fez, com a sobra vendida no fim como todo mundo; as doses que saíram com a prova no mesmo dia em que ele as comprou ali)"""
+    import mercado
+    c = _Cena('gole_de_prova', g); l = _capital(c); c.p['moedas'] = 3000; na_hora = 0
+    for x in list(c.p['carga']): c.p['carga'][x] = 0       # nenhuma dose de casa: só as da prateleira
+    if teto: c.p['maestria']['comércio'] = 8; c.p['arvore'] = list(NOS_DO_TETO); c.p['atributos'].update({a: 100 for a in c.p['atributos']})
+    def compra():
+        for q in range(int(c.E['lugares'][l]['estoque'].get(bem, 0)), 0, -1):
+            if mercado.custa(c.E, l, bem, q, c.eu) <= c.p['moedas']: return recusa(mercado.comprar, c.E, c.eu, bem, q)
+    def prova():
+        q = int(c.p['carga'].get(bem, 0)) - 1
+        while q >= 3:                                       # do lote inteiro para baixo: o que a loja aceitar com a prova
+            try: c.manda('mercado', f'vender {bem} {q} prova'); return q
+            except SystemExit: q = q * 2 // 3
+        return 0
+    for _ in range(dias):
+        if compra_antes: de_casa = int(c.p['carga'].get(bem, 0)); compra(); na_hora += max(0, prova() - de_casa)      # o que passou do que ele já trazia saiu hoje daquela prateleira
+        else: prova(); compra()
+        _dorme(c)
+    q = min(int(c.p['carga'].get(bem, 0)), mercado.cabe(c.E, c.eu, bem))
+    if q: recusa(mercado.vender, c.E, c.eu, bem, q)
+    return c.p['moedas'] - 3000, na_hora
+
+
+def _a_dose_dele(g):
+    """o uso honesto do Gole de Prova: 5 doses que ele trouxe, vendidas na vila com a prova e sem ela → (com, sem)"""
+    import mercado
+    def cena(): c = _Cena('gole_de_prova', g); c.carga('cura:0', 6); return c
+    c = cena(); sem = quieto(mercado.vender, c.E, c.eu, 'cura:0', 5)['prata']; c = cena(); p0 = c.p['moedas']; recusa(c.manda, 'mercado', 'vender cura:0 5 prova'); return c.p['moedas'] - p0, sem
+
+
+def _laco_da_medida(g, dias):
+    """o robô que faz TODO DIA a peça que um morador da capital pode levar (a arma da mão dele, a armadura inteira do material que veste, o escudo; da Rara para baixo) e a vende pela Medida, do mais rico
+    ao mais pobre; e o mesmo homem, sem a única, que vende as MESMAS peças à loja nos mesmos dias → (a prata do primeiro, a do segundo, as peças vendidas, quantos fregueses)"""
+    import mercado, tabelas as T, tabelas_mundo as M
+    def pecas_para(c, q):
+        I = c.E['itens']['itens']; b = c.E['gente'][q]; veste = next((x for x in I.values() if x.get('dono') == q and x['tipo'] == 'armadura' and x.get('uso')), None)
+        fams = sorted((f for f in (b.get('maestria') or {}) if f in T.FAMILIAS), key=lambda f: -M.peso_da_peca('arma', familia=f)) or ['espada']       # (quem não tem mão em arma nenhuma: a espada, que o código de antes vendia a qualquer um)
+        return [(t, cat, k) for cat in (2, 1, 0) for t, k in [('arma', dict(familia=f)) for f in fams] + [('armadura', dict(material=(veste or {}).get('material') or 'couro', cobre=['cabeça', 'tronco', 'braços', 'pernas'])), ('escudo', {})]]
+    def faz(c, t, cat, k): return c.peca(t, cat, nome=f'{t} de prova', historia=[f"Dia {c.E['relogio']['dia']}: forjada"], **k)
+    c = _Cena('medida_do_fregues', g); _capital(c); c.p['moedas'] = 5000; feitas = []; fora = {}
+    for dia in range(dias):
+        for q in sorted((q for q in c.todos if c.E['gente'][q]['estado'] == 'vivo'), key=lambda q: -c.E['gente'][q]['moedas']):
+            for t, cat, k in pecas_para(c, q):
+                ch = (q, t, cat, str(k))
+                if fora.get(ch, -1) >= dia: continue
+                i = faz(c, t, cat, k)
+                try: c.manda('mercado', f'medida {i} para={q}'); feitas.append((dia, t, cat, k, q)); break
+                except SystemExit as e: del c.E['itens']['itens'][i]; fora[ch] = dia + 6 if ' de prata' in str(e) else 10 ** 6      # o que ele não pode pagar, tenta de novo na semana seguinte; o que ele não usa, não tenta mais
+            else: continue
+            break
+        _dorme(c)
+    d = _Cena('fiado', 0); d.p['classe'].update(chave='malhador', P=[], ps=[]); _capital(d); d.p['moedas'] = 5000; por = {x[0]: x for x in feitas}
+    for dia in range(dias):
+        if dia in por: recusa(mercado.vender_peca, d.E, d.eu, faz(d, *por[dia][1:4]))
+        _dorme(d)
+    return c.p['moedas'] - 5000, d.p['moedas'] - 5000, feitas, len({x[4] for x in feitas})
+
+
+def _caso_da_encomenda():
+    """a adaga Incomum vendida quente na Plena: o que a encomenda seguinte paga, se aceita a mesma adaga comprada de volta, e se a entrega de uma nova pesa no balcão → as frases do que falhou"""
+    import mercado, caixa
+    c = _Cena('vendido_quente', 2); l = c.p['lugar']; hoje = f"Dia {c.E['relogio']['dia']}: forjada"; ruins = []
+    a = c.peca('arma', 1, familia='adaga', nome='adaga de prova', historia=[hoje]); vale = mercado.valor(c.E['itens']['itens'][a]); c.manda('mercado', f'quente {a}')
+    quieto(caixa.responde, c.E, list(c.E['mundo']['caixa'])[-1], 'a'); m = c.p['marca']['u_obra']['L'][0]; p0 = c.p['moedas']
+    if m['prata'] > 0.6 * vale: ruins.append(f"a encomenda de uma adaga que vale {vale:g} paga {m['prata']} (o teto da casa são 60%: {0.6 * vale:g})")
+    quieto(mercado.comprar_peca, c.E, c.eu, a); t = recusa(c.manda, 'oficio', f'entrega {a}')
+    if t is None: ruins.append(f"a adaga vendida quente, comprada de volta e entregue rendeu {c.p['moedas'] - p0:+d} de prata na hora")
+    else:
+        b = c.peca('arma', 1, familia='adaga', nome='adaga nova de prova', historia=[hoje]); b0 = mercado.balcao(c.E, l); t = recusa(c.manda, 'oficio', f'entrega {b}')
+        if t is not None: ruins.append(f'a adaga nova não foi aceita na entrega ({t[:80]})')
+        elif mercado.balcao(c.E, l) <= b0: ruins.append('a entrega à loja não ocupou o balcão')
+    return ruins
+
+
+def _caso_do_sangue():
+    """o contrato de sangue na Plena: com a loja farta de pano, quanto o trato paga a mais do que ela; e se o freguês assina o que uma casa não usa → as frases do que falhou"""
+    import mercado, math
+    ruins = []; pr = U.HABS['assinado_em_sangue']['numeros']['plena']['preco']
+    def cena():
+        c = _Cena('assinado_em_sangue', 2); l = c.p['lugar']; c.poe(['estoque', l, 'pano', 'soma', 2000]); c.q = max(c.todos, key=lambda q: c.E['gente'][q]['moedas']); c.carga('pano', 5); c.carga('comida', 1500); return c
+    c = cena(); loja = quieto(mercado.vender, c.E, c.eu, 'pano', 5)['prata']       # o que a loja paga hoje pelos mesmos 5 de pano (o preço do dia, com a fartura)
+    c = cena(); t = recusa(c.manda, 'mercado', f'vender pano 5 sangue com={c.q}'); m = ((c.p['marca'].get('u_sangue') or {}).get('L') or [None])[0]
+    if t is not None or not m: ruins.append(f'o contrato de 5 de pano não se assinou ({str(t)[:80]})')
+    elif not loja <= m['prata'] <= math.floor(loja * (1 + pr)) + 1: ruins.append(f"5 de pano: a loja paga {loja} e o trato {m['prata']} ({m['prata'] / max(1, loja) - 1:+.0%}; o prometido é {pr:.0%} a mais)")
+    c = cena(); c.poe(['pessoa', c.q, 'moedas', 'soma', 5000]); t = recusa(c.manda, 'mercado', f'vender comida 1500 sangue com={c.q}')
+    if t is None: ruins.append(f"o freguês assinou 1.500 de comida ({c.p['marca']['u_sangue']['L'][0]['prata']} de prata): uma casa não usa isso")
+    c = cena(); c.poe(['pessoa', c.q, 'moedas', 'soma', 12 - c.E['gente'][c.q]['moedas']]); t = recusa(c.manda, 'mercado', f'vender pano 5 sangue com={c.q}')
+    if t is None: ruins.append(f"o freguês de 12 de prata assinou por {c.p['marca']['u_sangue']['L'][0]['prata']}")
+    return ruins
+
+
+def _caso_do_fiado():
+    """a adaga da prateleira levada fiado: deve o que a compra à vista cobra, mais o juro do degrau → as frases do que falhou. Com a ficha comum (os atributos em 50): é a ela que a loja cobra
+    os 10% a mais pelos BENS, que o fiado punha também na peça (a adaga de 10 devia 14, e não 12)"""
+    import mercado, math
+    ruins = []
+    for g in (0, 2):
+        def cena():
+            c = _Cena('fiado', g); i = c.peca('arma', 0, familia='adaga', nome='adaga de prova'); c.E['itens']['itens'][i].update(dono=None, onde=c.p['lugar']); c.p['atributos'].update({a: 50 for a in c.p['atributos']}); return c, i
+        c, i = cena(); p0 = c.p['moedas']; quieto(mercado.comprar_peca, c.E, c.eu, i); vista = p0 - c.p['moedas']; juro = U.HABS['fiado']['numeros'][U.GRAUS[g]]['juro']
+        c, i = cena(); t = recusa(c.manda, 'mercado', f'comprar {i} fiado'); m = ((c.p['marca'].get('u_deve') or {}).get('L') or [None])[0]
+        if t is not None or not m: ruins.append(f'a adaga não saiu fiado na {U.GRAUS[g]} ({str(t)[:80]})')
+        elif m['prata'] != math.ceil(round(vista * (1 + juro), 6)): ruins.append(f"na {U.GRAUS[g]}, a adaga de {vista} à vista deve {m['prata']} no fiado (o juro é {juro:.0%}: {math.ceil(round(vista * (1 + juro), 6))})")
+    return ruins
+
+
+def _caso_sem_a_peca():
+    """a ordem que pede uma peça, dada sem ela: a recusa diz o uso da ordem, e não procura o item "None" → as frases do que falhou"""
+    ruins = []
+    for k, script, ordem in (('vendido_quente', 'oficio', 'entrega'), ('vendido_quente', 'mercado', 'quente'), ('sinete', 'oficio', 'sela'), ('medida_do_fregues', 'mercado', 'medida')):
+        c = _Cena(k, 2); antes = _foto(c); t = recusa(c.manda, script, ordem)
+        if t is None or 'None' in t or f'{script}.py {ordem} ITEM' not in t or _foto(c) != antes: ruins.append(f'`{script}.py {ordem}` sem a peça: {str(t)[:70]}')
+    return ruins
+
+
+def cu11_lacos(n):
+    """(o conserto da prata) os laços que a revisão achou, tentados pelo robô: o que compra a prateleira antes de vender com a prova; o que faz a peça do freguês e vende todo dia, do morador mais rico
+    ao mais pobre; a encomenda, o contrato de sangue e o fiado pelos comandos. Com N < 300: 28 dias e só a Plena (o Gole, também a Firmada)"""
+    import tabelas_mundo as M
+    dias, graus = (ESTACAO, (0, 1, 2)) if n >= 300 else (28, (2,)); teto = [M.SALARIO[x] * M.JORNADA * dias for x in ('aprendiz', 'oficial', 'mestre')]; out = []
+    with rascunho():
+        L = []; ruins = []
+        for g in (0, 1, 2) if n >= 300 else (1, 2):
+            R = {(a, t): _laco_do_gole(g, dias, a, t) for a in (True, False) for t in (False, True)}; pior = max(R, key=lambda x: R[x][0])
+            na_hora = R[True, False][1] + R[True, True][1]; com, sem = _a_dose_dele(g)
+            L.append(f"{U.GRAUS[g]} {R[pior][0]:+d} no melhor dos quatro robôs ({'compra e vende na hora' if pior[0] else 'vende o de ontem e compra de novo'}{', com a ficha no teto' if pior[1] else ''}), {na_hora} doses vendidas com a prova no dia em que saíram daquela prateleira; a dose dele: 5 com a prova pagam {com}, sem ela {sem}")
+            if R[pior][0] > 0: ruins.append(f'{U.GRAUS[g]}: o laço fez {R[pior][0]:+d}')
+            if na_hora: ruins.append(f'{U.GRAUS[g]}: a prova valeu para {na_hora} doses compradas ali no mesmo dia')
+            if com <= sem: ruins.append(f'{U.GRAUS[g]}: a prova não paga mais pela dose dele ({com} contra {sem})')
+        out.append((f'CU11 O LAÇO DO GOLE DE PROVA: o robô que compra a prateleira de poção da capital e a vende de volta com a prova, {dias} dias seguidos, nunca faz prata (na hora ou de um dia para o outro; com a ficha de nascença ou com a mão de Mestre, os atributos em 100 e os nós do comércio); a prova não vale para a dose comprada ali no dia, e segue pagando mais pela dose que ele trouxe',
+                    '; '.join(L) + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins))
+        L = []; ruins = []
+        for g in graus:
+            com, sem, feitas, fregueses = _laco_da_medida(g, dias); mais = com - sem
+            L.append(f"{U.GRAUS[g]} {mais:+d} ({len(feitas)} peças a {fregueses} fregueses, {com:+d} de prata; as mesmas na loja, {sem:+d})")
+            if mais > teto[g]: ruins.append(f'{U.GRAUS[g]}: {mais:+d} (o teto é {teto[g]})')
+            if not feitas: ruins.append(f'{U.GRAUS[g]}: ninguém comprou (a única morreu)')
+        out.append((f'CU11 O LAÇO DA MEDIDA DO FREGUÊS: o robô que faz todo dia a peça que um morador da capital pode levar e a vende pela Medida, do mais rico ao mais pobre, {dias} dias: a mais do que vender as mesmas peças à loja, fica abaixo da paga de quem trabalha esse tempo ({" / ".join(str(teto[g]) for g in graus)})',
+                    '; '.join(L) + (f"; PASSA DO TETO: {' · '.join(ruins)}" if ruins else ''), not ruins))
+        casos = (('a encomenda', _caso_da_encomenda), ('o contrato de sangue', _caso_do_sangue), ('o fiado da peça', _caso_do_fiado), ('a ordem sem a peça', _caso_sem_a_peca)); ruins = []
+        for nome, f in casos:
+            try: ruins += [f'{nome}: {x}' for x in f()]
+            except (SystemExit, Exception) as e: ruins.append(f'{nome}: a prova quebrou ({type(e).__name__}: {str(e)[:90]})')
+        out.append(('CU11 OS TRATOS PELO PREÇO CERTO: a encomenda paga pelo valor da peça pedida (a adaga não vale a espada), não aceita a peça que já passou pela prateleira e a entrega ocupa o balcão; o contrato de sangue paga a mais sobre o que a LOJA pagaria hoje, do que uma casa usa, e o freguês assina pelo que tem; o fiado da peça deve o preço à vista mais o juro; e a ordem dada sem a peça diz o uso dela',
+                    f'{len(casos)} casos pelos comandos do jogo' + (f"; RUINS {len(ruins)}: {' · '.join(ruins)}" if ruins else ''), not ruins))
+    return out
+
+
+# ---------- CU9 OS LAÇOS DO OFÍCIO (o conserto da prata): derreter e reforjar a mesma peça; a Gota Forte na praça em falta ----------
+def _laco_do_fogo(metal=40, voltas=80, tenaz=True):
+    """o robô da revisão: o ferreiro da Volta ao Fogo (a Plena, mão de Mestre), com a tenaz que poupa ferro e só `metal` de metal Comum: forja a espada, derrete-a e forja de novo com o que saiu, até o
+    metal acabar (ou `voltas`) → (as espadas feitas, as voltas em que o metal NÃO diminuiu, o máximo de metal acima do Comum que ele chegou a ter, o metal que sobrou)"""
+    from itens import item
+    PO = __import__('provas_unicas_oficio'); E, eu = PO.mundo('volta_ao_fogo', 2); p = PO.P(E); p['maestria']['forja'] = 8
+    for b in list(p['carga']):
+        if b.startswith('metal'): p['carga'][b] = 0
+    p['carga']['metal:0'] = metal; tem = lambda: {b: int(v) for b, v in PO.P(E)['carga'].items() if b.startswith('metal') and v}; feitas = nao_caiu = acima = 0
+    if tenaz: PO.aplica(E, ['item', 'nasce', item('ferramenta', 1, forma='tenaz', dono=eu, efeitos=[{'chave': 'poupa_ferro'}])])
+    for _ in range(voltas):
+        antes = set(E['itens']['itens']); m0 = sum(tem().values()); PO.descansa(E)
+        if 'RECUSA' in PO.cmd(E, 'oficio forjar arma espada Comum'): break
+        PO.ate_fechar(E, eu); nova = next((i for i in E['itens']['itens'] if i not in antes and E['itens']['itens'][i].get('tipo') == 'arma'), None)
+        if nova: feitas += 1; PO.descansa(E); PO.cmd(E, f'oficio derrete {nova}')
+        nao_caiu += sum(tem().values()) >= m0; acima = max(acima, sum(v for b, v in tem().items() if b != 'metal:0')); PO.vira(E)
+    return feitas, nao_caiu, acima, tem()
+
+
+def _fogo_da_achada(cat):
+    """a espada desta categoria que ele NÃO forjou (a comprada, a achada: sem a marca do que a obra levou), derretida na Plena → {o metal que saiu}"""
+    import oficio
+    PO = __import__('provas_unicas_oficio'); E, eu = PO.mundo('volta_ao_fogo', 2); p = PO.P(E)
+    for b in list(p['carga']):
+        if b.startswith('metal'): p['carga'][b] = 0
+    PO.aplica(E, ['item', 'nasce', oficio.item('arma', cat, familia='espada', dono=eu)]); PO.cmd(E, f"oficio derrete i{E['itens']['seq']:04d}")
+    return {b: int(v) for b, v in PO.P(E)['carga'].items() if b.startswith('metal') and v}
+
+
+def _laco_da_gota(dias, teto=True):
+    """o robô da revisão: o destilador (a Plena) na capital, com a poção Rara em falta na praça: todo dia em que a conta fecha (o que a loja cobra pelas doses Incomuns contra o que paga pela Rara),
+    compra as doses, ferve e vende. `teto`: com a mão de Mestre em comércio, os atributos em 100 e os nós → (a prata que fez, as gotas fervidas, o melhor dia)"""
+    import mercado
+    PO = __import__('provas_unicas_oficio'); c = _Cena('gota_forte', 2); l = _capital(c); c.p['moedas'] = 3000; q = U.HABS['gota_forte']['numeros']['plena']['doses_que_entram']; gotas = melhor = 0
+    for x in list(c.p['carga']): c.p['carga'][x] = 0
+    if teto: c.p['maestria']['comércio'] = 8; c.p['arvore'] = list(NOS_DO_TETO); c.p['atributos'].update({a: 100 for a in c.p['atributos']})
+    c.E['lugares'][l]['estoque']['cura:2'] = 0             # a Rara em falta na praça: o preço dela no teto
+    for _ in range(dias):
+        p0 = c.p['moedas']
+        if int(c.E['lugares'][l]['estoque'].get('cura:1', 0)) >= q and mercado.custa(c.E, l, 'cura:1', q, c.eu) < mercado.paga(c.E, c.eu, 'cura:2', 1):
+            if recusa(mercado.comprar, c.E, c.eu, 'cura:1', q) is None and 'RECUSA' not in PO.cmd(c.E, 'alquimia gota cura Raro'): recusa(mercado.vender, c.E, c.eu, 'cura:2', 1); gotas += 1
+        melhor = max(melhor, c.p['moedas'] - p0); _dorme(c)
+    return c.p['moedas'] - 3000, gotas, melhor
+
+
+def cu9_lacos(n):
+    """(o conserto da prata) os laços do ofício que a revisão achou, tentados pelo robô: derreter e reforjar a mesma peça com a tenaz que poupa ferro; a Gota Forte com a Rara em falta"""
+    PMe = __import__('provas_mercado'); out = []; dias = ESTACAO      # a estação inteira com qualquer N: num mês, um dia de sorte pesa demais na conta por dia
+    with rascunho():
+        ruins = []; L = []
+        for tenaz in (True, False):
+            feitas, nao_caiu, acima, sobra = _laco_do_fogo(tenaz=tenaz); L.append(f"{'com a tenaz que poupa ferro' if tenaz else 'sem a tenaz'}: {feitas} espadas com 40 de metal Comum, e sobrou {sobra or 'nada'}")
+            if nao_caiu: ruins.append(f"{'com' if tenaz else 'sem'} a tenaz, em {nao_caiu} voltas o metal não diminuiu")
+            if acima: ruins.append(f"{'com' if tenaz else 'sem'} a tenaz, o metal Comum virou {acima} de metal melhor")
+            if feitas >= 80: ruins.append(f"{'com' if tenaz else 'sem'} a tenaz, o metal não acabou em 80 voltas")
+        for cat in (1, 2):
+            sai = _fogo_da_achada(cat); L.append(f"a espada {('Incomum', 'Rara')[cat - 1]} achada devolve {sai or 'nada'}")
+            if any(M_cat >= cat for M_cat in (int(b.split(':')[1]) for b in sai)): ruins.append(f"a espada {('Incomum', 'Rara')[cat - 1]} que ele não forjou devolveu {sai}")
+        out.append(('CU9 O LAÇO DA VOLTA AO FOGO: o robô que derrete e reforja a mesma espada (a Plena, mão de Mestre, com a tenaz que poupa ferro e sem ela) perde metal a cada volta, até acabar; o metal que sai é o que a obra levou, nunca melhor (a peça que nasceu acima da matéria não devolve matéria melhor); e a peça que ele não forjou devolve uma categoria abaixo da dela',
+                    '; '.join(L) + (f"; RUINS: {' · '.join(ruins)}" if ruins else ''), not ruins))
+        R = {t: _laco_da_gota(dias, t) for t in (True, False)}; pior = max(R.values()); ruim = pior[0] / dias > PMe.MINA_DEPOIS
+        out.append((f'CU9 A GOTA FORTE NA PRAÇA EM FALTA: ao preço de tabela a gota não ganha nada (seis doses valem a de cima); com a Rara em falta na capital e a melhor mão de comércio, um dia pode fechar a favor, mas o robô que ferve todo dia em que a conta fecha, {dias} dias, não passa de {PMe.MINA_DEPOIS} de prata por dia',
+                    f"com a ficha no teto: {R[True][0]:+d} de prata em {R[True][1]} gotas (o melhor dia, {R[True][2]:+d}); com a ficha de nascença: {R[False][0]:+d} em {R[False][1]} gotas (o melhor dia, {R[False][2]:+d})" + ('; É MINA' if ruim else ''), not ruim))
+    return out
 
 
 # ---------- CU12 A DÍVIDA COBRA ----------
@@ -933,7 +1171,7 @@ def cu15(n):
     return [('CU15 A GENTE DO MUNDO USA AS SUAS: o curandeiro adianta o repouso e segura a febre, o mercador puxa o balcão só contra o personagem e lucra do lugar, o ladrão escapa da guarda, pela régua do degrau; o personagem não a ganha; e o nome só vai à mesa de quem ele conhece. E a passiva do personagem está na conta pelo nome', f'{len(casos) - len(ruins)} de {len(casos)} casos' + (f"; RUINS: {' · '.join(ruins[:8])}" if ruins else ''), not ruins)]
 
 
-BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU7', _oficio('cu7')), ('CU8', _oficio('cu8')), ('CU9', _oficio('cu9')), ('CU10', cu10), ('CU11', cu11), ('CU12', cu12), ('CU13', cu13), ('CU14', cu14), ('CU15', cu15), ('LU1', lu1), ('LU2', lu2), ('LU3', lu3), ('LU4', lu4), ('CL-TEXTO', cl_texto))
+BANCO = (('CU1', cu1), ('CU2', cu2), ('CU3', cu3), ('CU4', cu4), ('CU5', cu5), ('CU7', _oficio('cu7')), ('CU8', _oficio('cu8')), ('CU9', lambda n: _oficio('cu9')(n) + cu9_lacos(n)), ('CU10', cu10), ('CU11', lambda n: cu11(n) + cu11_lacos(n)), ('CU12', cu12), ('CU13', cu13), ('CU14', cu14), ('CU15', cu15), ('LU1', lu1), ('LU2', lu2), ('LU3', lu3), ('LU4', lu4), ('CL-TEXTO', cl_texto))
 
 
 def provas(n, so=None): return [r for k, f in BANCO if not so or k in so for r in f(n)]

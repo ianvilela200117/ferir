@@ -13,6 +13,8 @@ FATOR_MAX = 3.0
 COMPRA = 1.10               # comprar custa isto vezes o preço
 PAGA = 0.60                 # a loja paga esta fração do preço a quem é Leigo em comércio...
 PAGA_GRAU = 0.05            # ... e isto a mais por grau de maestria de comércio de quem vende (Iniciante 65% ... Lendário 80%)
+FOLGA = 0.05                # A FOLGA DA LOJA (o conserto da prata): pelos bens, a loja nunca paga a alguém mais do que o menor preço que cobraria DELE (com a Astúcia, os nós e o regateio dele), menos isto.
+                            # Sem ela, a ficha no teto (Mestre de comércio, Carisma 100, os nós da venda e os da compra) vendia a 98% e comprava a 93% do preço do dia: a ida e a volta dava prata
 # a prata é inteira: a compra arredonda para cima, a venda para baixo (a loja arredonda a favor dela). Venda que não chega a 1 de prata é recusada.
 
 # o preço de base, em prata, de uma unidade (a comida é a refeição: uma unidade alimenta uma pessoa por um dia)

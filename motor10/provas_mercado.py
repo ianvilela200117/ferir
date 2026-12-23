@@ -22,6 +22,8 @@ from itens import item
 
 FAIXA_ANO = (0.6, 2.2)      # o contrato: a comida, num ano de viradas numa vila de 400 pessoas, fica entre estas duas vezes a base
 PERDE = 0.20                # o contrato: comprar e vender de volta no mesmo lugar perde isto ou mais
+PERDE_TETO = 0.04           # (o conserto da prata) e com a FICHA NO TETO (Mestre de comércio, Carisma e Astúcia 100, os nós da venda e os da compra, o regateio dos dois lados) perde isto ou mais:
+                            # a folga da loja são 5 pontos do preço do dia, sobre uma compra de no máximo 1,10 dele (4,5%)
 SOBRA = (0, 2)              # o contrato: o que sobra ao diarista num dia comum, em prata
 # a meta FORJAR PARA A LOJA NÃO É MINA (a faixa foi dada de fora, na segunda volta; não se mexe nela para a prova passar):
 MINA_DIAS = (5, 30)         # as duas janelas: os 5 primeiros dias, e daí ao Dia 30
@@ -133,6 +135,63 @@ def _ida_e_volta(n):
             f"e desfeito o negócio o preço voltou ao que era em {voltou} de {feitas}; a menor perda: {pc(piores[0], 1)} com mão de Leigo (a loja paga 60%), {pc(piores[8], 1)} com mão de Lendário (80%); "
             f"em {sem_volta} a volta não valia uma moeda (perda inteira); exemplo, numa vila no Dia 1: {exemplo}; a prata {'fecha' if fecha else 'NÃO FECHA'}",
             feitas >= n and subiu and desceu and subiu + no_teto == compras and desceu + no_chao == vendas and voltou == feitas and min(piores.values()) >= PERDE and 1 - v['prata'] / c['prata'] >= PERDE and fecha)
+
+
+FICHAS_TETO = {         # (o conserto da prata) as fichas que mais vendem caro e compram barato: os atributos, os nós da árvore, e se regateiam (os dois passos ganhos antes de cada negócio)
+    'a da revisão (Mestre, Carisma e Astúcia 100, a Banca Cheia, o Olho de Compra, o Preço Certo, o Mercador)': (dict(Carisma=100, Astúcia=100), ('com_venda', 'com_compra', 'com_preco', 'com_mestre'), False),
+    'tudo no teto (mais o Penhor Bom e o Nome de Praça)': (dict(Carisma=100, Astúcia=100), ('com_venda', 'com_compra', 'com_preco', 'com_mestre', 'com_compra2', 'com_selo'), False),
+    'tudo no teto e regateando': (dict(Carisma=100, Astúcia=100), ('com_venda', 'com_compra', 'com_preco', 'com_mestre', 'com_compra2', 'com_selo'), True),
+    'só a venda no teto, regateando a compra': (dict(Carisma=100), ('com_venda', 'com_preco', 'com_mestre', 'com_selo'), True)}
+
+
+def ficha_no_teto(at, nos, semente=1, prata=200000, caixa=200000):
+    """a vila de prova com o personagem Mestre de comércio, com estes atributos e estes nós da árvore (a mão do gerador; o mundo vive pela regra dos doze atributos)"""
+    import tabelas_atributos as TA
+    E = vila(semente, prata=prata, caixa=caixa); E['mundo'].setdefault('oculto', {})[TA.MARCO] = E['relogio']['dia']; p = E['gente']['eu']
+    p['atributos'].update(dict(dict.fromkeys(TA.NOVOS, TA.PADRAO), **at)); p['arvore'] = list(nos); p.setdefault('maestria', {})['comércio'] = 8
+    return E
+
+
+def _regateou(E, bem, pid='eu'):
+    """(a mão do gerador) os dois passos de regateio ganhos hoje nesta loja para este bem: o que o `fala.py regateia` deixa na ficha quando dá certo"""
+    p = E['gente'][pid]; p.setdefault('marca', {})['regateio'] = dict(lugar=p['lugar'], dia=E['relogio']['dia'], alvo=bem, passos=2)
+
+
+def _a_ficha_no_teto(n):
+    """(o conserto da prata) 1b. com a ficha no teto, comprar e vender de volta no mesmo lugar nunca dá prata: a loja nunca paga pelo bem mais do que cobraria dele"""
+    bens = C.bens(); L = []; ok = True; fecha = True; feitas = 0; celeiro = {}
+    for nome, (at, nos, regateia) in FICHAS_TETO.items():
+        E = ficha_no_teto(at, nos); r = random.Random(23); pior = 1.0; bolsa0 = E['gente']['eu']['moedas']
+        for i in range(n):
+            bem = r.choice(bens); tem = E['lugares']['vila']['estoque'].get(bem, 0); p0 = prata(E)
+            if i % 2 == 0 and tem >= 1:                                     # compra e vende de volta
+                q = r.randint(1, max(1, int(tem * r.choice((0.01, 0.1, 0.5, 1)))))
+                if regateia: _regateou(E, bem)
+                c = mercado.comprar(E, 'eu', bem, q)
+                if regateia: _regateou(E, bem)
+                if mercado.paga(E, 'eu', bem, q) < 1: perda = 1.0; estado.aplica(E, 'mestre', [['pessoa', 'eu', 'carga.' + bem, 'soma', -q], ['estoque', 'vila', bem, 'soma', q]], texto='o bem de prova volta')
+                else: v = mercado.vender(E, 'eu', bem, q); perda = 1 - v['prata'] / c['prata']
+            else:                                                           # vende (o gerador dá o bem) e compra de volta
+                q = r.randint(2, max(2, int(mercado.alvo(E, 'vila', bem) * r.choice((0.05, 0.3, 1, 3))))); da(E, **{bem.replace(':', '_'): q}); p0 = prata(E)
+                if regateia: _regateou(E, bem)
+                if mercado.paga(E, 'eu', bem, q) < 1: estado.aplica(E, 'mestre', [['pessoa', 'eu', 'carga.' + bem, 'soma', -q]], texto='o bem de prova sai de cena'); continue
+                v = mercado.vender(E, 'eu', bem, q)
+                if regateia: _regateou(E, bem)
+                c = mercado.comprar(E, 'eu', bem, q); perda = 1 - v['prata'] / c['prata']
+                estado.aplica(E, 'mestre', [['pessoa', 'eu', 'carga.' + bem, 'soma', -q]], texto='o bem de prova sai de cena')
+            feitas += 1; pior = min(pior, perda); fecha = fecha and prata(E) == p0
+        fecha = fecha and inteiro(E); ganho = E['gente']['eu']['moedas'] - bolsa0
+        X = ficha_no_teto(at, nos); b0 = X['gente']['eu']['moedas']; q = X['lugares']['vila']['estoque']['comida'] // 2      # o laço da revisão: metade do celeiro, comprada e vendida de volta, três vezes seguidas
+        for _ in range(3):
+            if regateia: _regateou(X, 'comida')
+            mercado.comprar(X, 'eu', 'comida', q)
+            if regateia: _regateou(X, 'comida')
+            mercado.vender(X, 'eu', 'comida', q)
+        celeiro[nome] = X['gente']['eu']['moedas'] - b0
+        L.append(f"{nome}: a menor perda {pc(pior, 1)}, a bolsa {ganho:+d} nas idas e voltas ao acaso, e {celeiro[nome]:+d} em três idas e voltas de metade do celeiro"); ok = ok and pior >= PERDE_TETO and ganho < 0 and celeiro[nome] < 0
+    return ('A FICHA NO TETO: com a mão de Mestre, o Carisma e a Astúcia em 100, os nós da venda e os da compra e o regateio, comprar e vender de volta nunca dá prata (perde 4% ou mais: a folga da loja)',
+            f"{feitas} idas e voltas ao acaso (todos os bens, de 1 unidade ao estoque inteiro), em {len(FICHAS_TETO)} fichas · " + ' · '.join(L) + f"; a prata {'fecha' if fecha else 'NÃO FECHA'}",
+            ok and fecha and feitas >= n)
 
 
 def _duzentos(n):
@@ -673,7 +732,7 @@ def provas(n=300):
         except (SystemExit, Exception) as e: out.append((nome, f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
     try: A = um_ano()
     except (SystemExit, Exception) as e: out.append(('O ANO (a medição)', f'A PROVA QUEBROU: {type(e).__name__}: {e}', False))
-    for nome, f in (('IDA E VOLTA', lambda: _ida_e_volta(n)), ('A PRATA FECHA', lambda: _duzentos(n)), ('A FAIXA E O CAIXA', lambda: _faixa_e_caixa(n)), ('O ANO', lambda: _o_ano(A)), ('O DIARISTA VIVE', lambda: _o_diarista(A)),
+    for nome, f in (('IDA E VOLTA', lambda: _ida_e_volta(n)), ('A FICHA NO TETO', lambda: _a_ficha_no_teto(n)), ('A PRATA FECHA', lambda: _duzentos(n)), ('A FAIXA E O CAIXA', lambda: _faixa_e_caixa(n)), ('O ANO', lambda: _o_ano(A)), ('O DIARISTA VIVE', lambda: _o_diarista(A)),
                     ('A PEÇA GASTA E A QUEBRADA', lambda: _gasta_e_quebrada(n)), ('AS PEÇAS DA LOJA', lambda: _pecas_do_livro(n)), ('A ARMADURA VALE PELO QUE COBRE', lambda: _pelo_que_cobre(n)), ('A ARMA VALE PELA MATÉRIA QUE LEVA', lambda: _pela_materia(n)), ('O BALCÃO', lambda: _o_balcao(n)), ('FORJAR PARA A LOJA NÃO É MINA', lambda: _forjar_nao_e_mina(n)), ('O PREÇO ANDA SOZINHO', lambda: _anda_sozinho(A)), ('O CELEIRO SE ACERTA SOZINHO', lambda: _celeiro(A)), ('A MÃO DE COMÉRCIO', lambda: _comercio(n)),
                     ('AS RECUSAS', lambda: _recusas(n)), ('A MESA', lambda: _a_mesa(n)), ('O MESMO MUNDO', lambda: _mesmo_mundo(A)),
                     ('A FEIRA RARA', lambda: _a_feira_rara(n)), ('A MÃO BOA NUMA LOJA NOVA', lambda: _mao_boa_nao_e_mina(n)), ('A FEIRA RARA NÃO É MINA', lambda: _rara_nao_e_mina(n))):

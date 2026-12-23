@@ -788,12 +788,12 @@ def _fiado(E, pid, k, n, coisa=None, n_=None, alvo=None, **x):
     p = mercado._vivo(E, pid); lid = p['lugar']; l = mercado._loja(E, lid); it = E['itens']['itens'].get(coisa)
     if it:
         if it.get('dono') or it.get('onde') != lid or it.get('solto') or not mercado._e_peca(it): sys.exit(f"{it['nome']} não está à venda aqui. Nada mudou.")
-        base = max(1, math.ceil(round(mercado.preco_peca(it) * mercado.compra_vezes(E, pid) - 1e-9))) if hasattr(mercado, 'compra_vezes') else mercado.preco_peca(it); nome = it['nome']
+        base = mercado.preco_peca_de(E, pid, it); nome = it['nome']      # (o conserto da prata) o preço à vista DA PEÇA (o que o `comprar ITEM` cobraria dele): os 10% a mais da loja são dos bens, não das peças
         leva = [['item', coisa, 'dono', 'poe', pid], ['item', coisa, 'historia', 'junta', f"Dia {_dia(E)}: {p['nome']} levou fiado da loja {estado.de(E, lid)}"]]
     else:
         q = mercado._quantos(n_ or 1); mercado._base(coisa); tem = l['estoque'].get(coisa, 0)
         if tem < q: sys.exit(f"{l['nome']} só tem {mercado._m(tem)} de {mercado.nome_bem(coisa)}. Nada mudou.")
-        base = mercado.custa(E, lid, coisa, q, pid); nome = f"{q} de {mercado.nome_bem(coisa)}"; leva = [['estoque', lid, coisa, 'soma', -q], ['pessoa', pid, 'carga.' + coisa, 'soma', q]]
+        base = mercado.custa(E, lid, coisa, q, pid); nome = f"{q} de {mercado.nome_bem(coisa)}"; leva = [['estoque', lid, coisa, 'soma', -q], ['pessoa', pid, 'carga.' + coisa, 'soma', q]] + comprou(E, pid, lid, coisa, q)
     prata = math.ceil(round(base * (1 + n['juro']), 6))
     if prata > n['ate_prata']: sys.exit(f"{nome} sai fiado por {prata} de prata: a palavra dele vale até {n['ate_prata']} em cada lugar. Nada mudou.")
     m = _mercador(E, lid); ate = _dia(E) + n['dias']
@@ -1711,31 +1711,70 @@ def _cobra(E, pid, k, n, extra=lambda prata, ef: [], diz='', **c):
 def _quente(E, pid, k, n, peca=None, **x):
     """`mercado.py quente ITEM`: a peça que saiu hoje da bigorna dele, no lugar onde saiu"""
     import estado
+    if not peca: sys.exit('diga a peça: `python3 mercado.py quente ITEM` (o id, no Livro de Itens, da peça que saiu hoje da bigorna dele). Nada mudou.')
     it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.'); lid = estado.onde(E, pid); h = (it.get('historia') or [''])[0]
     if it.get('feito_por') != pid or not h.startswith(f'Dia {_dia(E)}:'): sys.exit(f"{it['nome']} não saiu hoje da bigorna dele: já esfriou. Nada mudou.")
+    if ja_vendida(it): sys.exit(f"{it['nome']} já passou por uma prateleira: não é mais ferro quente. Nada mudou.")
     m = _mercador(E, lid); ex = lambda prata, ef: _lembra(E, m, pid, 'me vendeu ferro ainda quente', n['opiniao']) if m and n.get('opiniao') else []
     t = _vende(E, pid, peca, 1, preco=n['preco'], vendeu=_cobra(E, pid, k, n, ex)) + f"\nVendido ainda quente: até {_virg(100 * n['preco'])} pontos a mais na parte, dentro do teto da casa."
     if n.get('encomenda') and not _u(_p(E, pid), 'obra'):     # (a Plena) a próxima, pelo que a casa paga por uma boa: o pedido vai à caixa, e a prata sai da loja
         import mercado
-        _encomenda(E, pid, lid, it['tipo'], it.get('familia'), it['cat'], min(0.6, mercado.parte_peca_de(E, pid, it, lid) + n['preco']), 28, falha=-1, fama=0, livre=True); t += ' O freguês deixa a próxima encomendada: está na caixa (`caixa.py ver`), e entrega-se com `oficio.py entrega ITEM`.'
+        _encomenda(E, pid, lid, it['tipo'], it.get('familia'), it['cat'], min(0.6, mercado.parte_peca_de(E, pid, it, lid) + n['preco']), 28, falha=-1, fama=0, livre=True, cobre=it.get('cobre')); t += ' O freguês deixa a próxima encomendada: está na caixa (`caixa.py ver`), e entrega-se com `oficio.py entrega ITEM`.'
     return t
+
+
+BOLSA_FREGUES = 3           # (o conserto da prata) o morador que paga da bolsa dele por uma peça na medida, ou que assina um contrato de sangue, vai até um TERÇO do que tem hoje (a casa do Porta em Porta faz igual).
+                            # Medido com o robô que faz todo dia a peça que o freguês pode levar, na capital, numa estação, contra vender as mesmas à loja (provas_unicas.py, _laco_da_medida): sem este teto,
+                            # +2.292 / +1.853 / +2.294 de prata (a paga de quem trabalha a estação é 546 / 1.092 / 1.820); com a metade da bolsa, +1.178 / +1.157 / +688; com o terço, +331 / +363 / +332 (4 de prata por dia)
+def _medida_cabe(E, it, para):
+    """(o conserto da prata) o freguês VAI vestir ou empunhar esta peça? → (o uso em que ela entra nele, as peças dele que saem de uso), ou a recusa. A arma pede a mão dele naquela família;
+    a armadura, que ele já vista aquele material; o escudo, que ele use escudo; e a peça tem de ser melhor do que as que ele tem daquele jeito, em uso ou guardadas (antes bastava não ter igual EM USO:
+    o mago comprava sete espadas e nenhuma ia à mão)"""
+    import estado
+    b = _p(E, para); eq = estado.pecas(E, para); dele = [y for y in E['itens']['itens'].values() if y.get('dono') == para and y['tipo'] == it['tipo']]
+    if it['tipo'] == 'arma':
+        if not (b.get('maestria') or {}).get(it.get('familia')): sys.exit(f"{b['nome']} não tem mão em {it.get('familia')}: não é freguês desta arma (ela é de quem vai empunhá-la). Nada mudou.")
+        iguais = [y for y in dele if y.get('familia') == it.get('familia')]; uso = next((y['uso'] for y in iguais if y.get('uso')), None) or ('arma' if not eq['arma'] or eq['arma']['cat'] < it['cat'] else 'arma2')
+        saem = [eq[uso]] if eq.get(uso) else []
+    elif it['tipo'] == 'armadura':
+        if not any(y.get('material') == it.get('material') for y in eq['veste']): sys.exit(f"{b['nome']} não veste {it.get('material') or 'armadura assim'}: não é freguês desta armadura (ela é de quem vai vesti-la). Nada mudou.")
+        iguais = [y for y in dele if set(y.get('cobre') or []) & set(it.get('cobre') or [])]; uso = 'veste'; saem = [y for y in iguais if y.get('uso')]
+    else:
+        if not eq['escudo']: sys.exit(f"{b['nome']} não usa escudo: não é freguês desta peça. Nada mudou.")
+        iguais = dele; uso = 'escudo'; saem = [eq['escudo']]
+    if any(y['cat'] >= it['cat'] for y in iguais): sys.exit(f"{b['nome']} já tem coisa tão boa ou melhor. Nada mudou.")
+    if any(estado._presa(E, y) for y in saem): sys.exit(f"{b['nome']} não larga a peça que usa: há algo de errado nela. Nada mudou.")
+    return uso, saem
+
+
+def _medidos(E, p):
+    """{freguês: {tipo: o dia}} das peças que ele mediu nesta estação (a marca u_medida de quem vende; o que passou de uma estação sai da conta)"""
+    return {q: d for q, v in ((_u(p, 'medida') or {}).get('F') or {}).items() for d in ({t: dia for t, dia in v.items() if _dia(E) - dia < M.ESTACAO},) if d}
 
 
 @unica.faz('medida_do_fregues')
 def _medida(E, pid, k, n, peca=None, para=None, **x):
-    """`mercado.py medida ITEM para=QUEM`: vende direto a quem vai vestir ou empunhar, com o ajuste feito: a prata sai da bolsa do freguês"""
+    """`mercado.py medida ITEM para=QUEM`: vende direto a quem vai vestir ou empunhar, com o ajuste feito: a prata sai da bolsa do freguês. (O conserto da prata) O freguês USA a peça: ela entra em uso
+    nele, no lugar da pior; tem de ter mão naquela arma, ou vestir aquele material; e cada freguês compra uma peça de cada tipo por estação"""
     import estado, mercado
+    if not peca or not para: sys.exit('diga a peça e o freguês: `python3 mercado.py medida ITEM para=QUEM` (o id da peça no Livro de Itens; quem vai vestir ou empunhar, presente). Nada mudou.')
     b = _gente(E, pid, para); it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.')
     if it.get('dono') != pid or it.get('uso') or it.get('maldita'): sys.exit(f"{it['nome']} tem de ser dele, guardada e sem maldição. Nada mudou.")
     if it['tipo'] not in ('arma', 'armadura', 'escudo') or para == pid: sys.exit('mede-se arma, armadura e escudo, no corpo de outro. Nada mudou.')
     vendavel(E, pid, peca); p = _p(E, pid); parte_ = min(0.6, mercado.parte_peca_de(E, pid, it, None) + n['preco']); preco = max(1, math.floor(parte_ * mercado.valor(it)))
-    if b['moedas'] < preco: sys.exit(f"{b['nome']} tem {b['moedas']} de prata, e a peça sai por {preco}. Nada mudou.")
-    tem = [i for i, y in E['itens']['itens'].items() if y.get('dono') == para and y['tipo'] == it['tipo'] and y.get('uso')]
-    if any(E['itens']['itens'][i]['cat'] >= it['cat'] for i in tem): sys.exit(f"{b['nome']} já usa coisa tão boa ou melhor. Nada mudou.")
+    F = _medidos(E, p); ja = (F.get(para) or {}).get(it['tipo'])
+    if ja is not None: sys.exit(f"{b['nome']} já levou {'uma arma' if it['tipo'] == 'arma' else 'uma armadura' if it['tipo'] == 'armadura' else 'um escudo'} na medida nesta estação (Dia {ja}): cada freguês, uma peça de cada tipo por estação (volta a comprar no Dia {ja + M.ESTACAO}). Nada mudou.")
+    uso, saem = _medida_cabe(E, it, para)
+    if preco > b['moedas'] // BOLSA_FREGUES: sys.exit(f"{b['nome']} tem {b['moedas']} de prata, e por uma peça paga até um terço disso ({b['moedas'] // BOLSA_FREGUES}); esta sai por {preco}. Nada mudou.")
     ef = _paga(E, pid, k, n) + [['pessoa', para, 'moedas', 'soma', -preco], ['pessoa', pid, 'moedas', 'soma', preco], ['item', peca, 'dono', 'poe', para]] + _lembra(E, para, pid, 'me fez a peça na medida', n['opiniao'])
-    if n['ajuste_feito'] and not it.get('sob_medida'): ef.append(['item', peca, 'sob_medida', 'poe', dict(dono=b['nome'], grau=1, id=para)]) if it['tipo'] == 'armadura' else None
+    if n['ajuste_feito'] and it['tipo'] == 'armadura':        # o ajuste feito: a armadura sai no corpo dele (recortada, se o corpo é outro) e sob medida
+        if (it.get('talhe') or 'gente') != estado.corpo_de(b): ef.append(['item', peca, 'talhe', 'poe', None if estado.corpo_de(b) == 'gente' else estado.corpo_de(b)])
+        if not it.get('sob_medida'): ef.append(['item', peca, 'sob_medida', 'poe', dict(dono=b['nome'], grau=1, id=para)])
+    elif not estado.serve(it, b): sys.exit(f"{it['nome']} não serve no corpo de {b['nome']}. Nada mudou.")
+    ef += [['item', y['id'], 'uso', 'poe', None] for y in saem] + [['item', peca, 'uso', 'poe', uso], _poe(pid, 'medida', dict(F=dict(F, **{para: dict(F.get(para) or {}, **{it['tipo']: _dia(E)})})))]      # a peça entra em uso nele (a que usava vai para a guarda); e a conta da estação
     pq = _blocos(E, pid, n.get('blocos') or 0, ef, f"{p['nome']} passa a corda em {b['nome']} e vende {it['nome']} por {preco}", 'venda', com=[para] if n.get('blocos') else (), quem=[para])
-    return f"{b['nome']} leva {it['nome']} já ajustada, por {preco} de prata da bolsa dele ({_pct(parte_)} do valor), e lembra (+{n['opiniao']})" + _parou(pq)
+    return (f"{b['nome']} leva {it['nome']} já ajustada, por {preco} de prata da bolsa dele ({_pct(parte_)} do valor), e sai com ela {'no corpo' if uso == 'veste' else 'no braço' if uso == 'escudo' else 'na mão' if uso == 'arma' else 'à cinta'}"
+            + (f" (guarda {', '.join(y['nome'] for y in saem)})" if saem else '') + f"; lembra (+{n['opiniao']})" + _parou(pq))
 
 
 @unica.faz('vendido_no_mato')
@@ -1795,13 +1834,23 @@ def _orvalho(E, pid, k, n, coisa=None, n_=None, **x):
     return _vende(E, pid, coisa, q, preco=n['preco'], sem_fartura=n['sem_fartura'], vendeu=_cobra(E, pid, k, n, lambda prata, ef: [_poe(pid, 'colhido', None)] + ([['pessoa', pid, 'carga.' + coisa, 'soma', -murcha]] if murcha else []))) + f"\nAinda com orvalho: o preço não caiu a cada unidade." + (f" Do que sobrou na banca, metade murcha ({murcha})." if murcha else '')
 
 
+def comprou(E, pid, lid, bem, q):
+    """(mercado.comprar, o fiado) a poção que ele comprou hoje nesta loja, para quem a vende com o Gole de Prova: a prova não vale para a dose que saiu hoje desta mesma prateleira"""
+    p = _p(E, pid)
+    if not _num(E, p, 'gole_de_prova') or M.le_materia(bem)[0] not in M.POCOES: return []
+    m = _hoje_de(E, p, 'comprado').get('bens') or {}; c = f'{lid}|{bem}'; return [_poe(pid, 'comprado', dict(dia=_dia(E), bens=dict(m, **{c: m.get(c, 0) + q})))]
+
+
 @unica.faz('gole_de_prova')
 def _prova(E, pid, k, n, coisa=None, n_=None, **x):
-    """`mercado.py vender POÇÃO N prova`: um frasco de graça, à vista de todos, e a roda compra"""
+    """`mercado.py vender POÇÃO N prova`: um frasco de graça, à vista de todos, e a roda compra. (O conserto da prata) A prova é da dose que ele TROUXE: a comprada hoje nesta mesma loja não entra
+    (quem esvaziava a prateleira e a vendia de volta no preço de falta fazia prata do nada); e o preço seguro fica dentro da folga da loja (mercado.lote)"""
     q = int(n_) if str(n_ or '').isdigit() else 0; tem = (_p(E, pid).get('carga') or {}).get(coisa, 0)
     if M.le_materia(coisa or '')[0] not in M.POCOES or M.le_materia(coisa)[1] is None: sys.exit('a prova é de poção. Nada mudou.')
     if q < n['doses_min']: sys.exit(f"a prova é para vender {n['doses_min']} doses ou mais. Nada mudou.")
     if tem < q + 1: sys.exit(f"{q} para vender e 1 para dar: {_nm(E, pid)} tem {_virg(tem)}. Nada mudou.")
+    ja = (_hoje_de(E, _p(E, pid), 'comprado').get('bens') or {}).get(f"{_p(E, pid).get('lugar')}|{coisa}", 0)
+    if tem - ja < q: sys.exit(f"a prova não vale para a dose comprada hoje nesta loja (a roda viu de onde saiu): das {_virg(tem)} que {_nm(E, pid)} traz, {_virg(min(ja, tem))} saíram hoje desta prateleira, e sobram {_virg(max(0, tem - ja))} para vender com a prova. Nada mudou.")
     return _vende(E, pid, coisa, q, preco=n['preco'], sem_fartura=n.get('sem_fartura'), vendeu=_cobra(E, pid, k, n, materia={'dose': coisa})) + '\nO gole de prova: 1 dose dada ao mais desconfiado da roda.'
 
 
@@ -1846,23 +1895,39 @@ def _bebeu_sabor(E, pid, q, pocao, cat, ef):
     ef += [['pessoa', q, 'pv', 'soma', v], _sabor_gasta(E, pid, 'alquimia')]; return f"O Frasco Cheio: 1d8 a mais, +{v} de PV."
 
 
+SANGUE_CASA = 5             # (o conserto da prata) Assinado em Sangue: o freguês leva o que a CASA dele (tanta gente) gasta numa estação, não mais (pelo consumo do tabelas_mercado; pelo menos 1)
+                            # E assina por até um terço da prata que tem HOJE (BOLSA_FREGUES): a conta de antes, com o salário que ele ainda ia ganhar, fazia contrato que ninguém pagava
+
+
+def sangue_cabe(coisa):
+    """quantas unidades deste bem uma casa usa numa estação (o teto de um contrato de sangue)"""
+    import tabelas_mercado as C
+    return max(1, math.ceil(round((C.consumo(coisa) or 0) * SANGUE_CASA * M.ESTACAO, 6)))
+
+
 @unica.faz('assinado_em_sangue')
 def _em_sangue(E, pid, k, n, coisa=None, n_=None, com=None, **x):
-    """`mercado.py vender ITEM sangue com=QUEM`: entrega hoje e recebe depois, a mais; quem não paga acorda com a praga"""
+    """`mercado.py vender ITEM sangue com=QUEM`: entrega hoje e recebe depois, a mais; quem não paga acorda com a praga. (O conserto da prata) O "a mais" é sobre o que a LOJA pagaria hoje (o preço do dia,
+    com a fartura: antes era o preço de tabela, e 1.500 de comida saíam 54% acima da loja); o freguês leva o que uma casa usa, e assina pelo que tem hoje"""
     import estado, mercado
+    if not coisa or not com: sys.exit('diga a coisa e com quem: `python3 mercado.py vender COISA [N] sangue com=QUEM`. Nada mudou.')
     b = _gente(E, pid, com); p = _p(E, pid); it = E['itens']['itens'].get(coisa); q = int(n_) if str(n_ or '').isdigit() else 1
     if it:
         if it.get('dono') != pid or it.get('uso') or it.get('maldita'): sys.exit(f"{it['nome']} tem de ser dele, guardada e sem maldição. Nada mudou.")
-        vendavel(E, pid, coisa); base = mercado.parte_peca_de(E, pid, it, None) * mercado.valor(it); leva = [['item', coisa, 'dono', 'poe', com]]; nome = it['nome']
+        vendavel(E, pid, coisa); base = mercado.parte_peca_de(E, pid, it, None) * mercado.valor(it); leva = [['item', coisa, 'dono', 'poe', com]]; nome = it['nome']; sobre = 'a parte da loja no valor dela'
     else:
         if not estado.bem_conhecido(coisa or '') or (p.get('carga') or {}).get(coisa, 0) < q: sys.exit(f'{p["nome"]} não leva {q} de "{coisa}". Nada mudou.')
-        base = mercado.parte_de(E, pid) * mercado.C.base(coisa) * q; leva = [['pessoa', pid, 'carga.' + coisa, 'soma', -q], ['pessoa', com, 'carga.' + coisa, 'soma', q]]; nome = f'{q} de {mercado.nome_bem(coisa)}'
-    prata = math.floor(base * (1 + n['preco'])); folga = b['moedas'] + M.SALARIO[b.get('grau_oficio', 'diarista')] * 4 * n['prazo_dias']
-    if prata < 1 or prata > folga: sys.exit(f"{b['nome']} não assina por {prata} de prata: não os tem, nem os terá em {n['prazo_dias']} dias. Nada mudou.")
+        if mercado.C.base(coisa) is None: sys.exit(f'{mercado.nome_bem(coisa)} não tem preço de loja: não há sobre o que assinar. Nada mudou.')
+        if q > sangue_cabe(coisa): sys.exit(f"{b['nome']} não assina por {q} de {mercado.nome_bem(coisa)}: uma casa usa {sangue_cabe(coisa)} numa estação, e o contrato de sangue não passa disso. Nada mudou.")
+        lid = estado.onde(E, pid); loja = lid in E['lugares'] and 'estoque' in E['lugares'][lid] and mercado.tem_mercado(E, lid)
+        base, sobre = (mercado.paga(E, pid, coisa, q, lid), 'a loja daqui pagaria hoje') if loja else (mercado.parte_de(E, pid) * mercado.C.base(coisa) * q, 'a parte dele no preço de tabela: aqui não há loja')      # o preço do dia, unidade a unidade (a fartura conta)
+        leva = [['pessoa', pid, 'carga.' + coisa, 'soma', -q], ['pessoa', com, 'carga.' + coisa, 'soma', q]]; nome = f'{q} de {mercado.nome_bem(coisa)}'
+    prata = math.floor(base * (1 + n['preco'])); folga = b['moedas'] // BOLSA_FREGUES
+    if prata < 1 or prata > folga: sys.exit(f"{b['nome']} não assina por {prata} de prata: assina por até um terço do que tem hoje ({folga}). Nada mudou.")
     ate = _dia(E) + n['prazo_dias']; L = (_u(p, 'sangue') or {}).get('L', [])
     ef = _paga(E, pid, k, n) + leva + [_poe(pid, 'sangue', dict(L=L + [dict(com=com, prata=prata, ate=ate, chance=n['chance'], diz=nome)]))]
     estado.aplica(E, 'venda', ef, onde=estado.onde(E, pid), quem=[pid, com], texto=f"{b['nome']} assina com o dedo furado: {nome} por {prata}, até o Dia {ate}")
-    return f"{b['nome']} leva {nome} e assina com o dedo furado: {prata} de prata no Dia {ate} ({_pct(n['preco'])} a mais). A chance de {n['chance_de']} é {_pct(n['chance'])}: aí ele acorda com a praga, e {p['nome']} sem a prata. A dívida de {p['nome']} está em {_p(E, pid).get('divida', 0)} enquanto isso."
+    return f"{b['nome']} leva {nome} e assina com o dedo furado: {prata} de prata no Dia {ate} ({_pct(n['preco'])} a mais do que {sobre}). A chance de {n['chance_de']} é {_pct(n['chance'])}: aí ele acorda com a praga, e {p['nome']} sem a prata. A dívida de {p['nome']} está em {_p(E, pid).get('divida', 0)} enquanto isso."
 
 
 @porta_(VIRADA)
@@ -1906,6 +1971,7 @@ def _dois_pesos(E, pid, k, n, ordem='vender', coisa=None, n_=None, **x):
 def _sela(E, pid, k, n, peca=None, **x):
     """`oficio.py sela ITEM`: o nome dele no ferro frio: vale mais na loja, a notícia corre, e a peça responde por ele"""
     import estado
+    if not peca: sys.exit('diga a peça: `python3 oficio.py sela ITEM` (o id, no Livro de Itens, de uma peça dele e que ele fez). Nada mudou.')
     it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.')
     if it.get('dono') != pid or it.get('feito_por') != pid: sys.exit('sela-se a peça que é dele e que ele fez. Nada mudou.')
     if peca in ((_u(_p(E, pid), 'selo') or {}).get('P') or {}): sys.exit(f"{it['nome']} já leva o sinete. Nada mudou.")
@@ -1920,7 +1986,7 @@ def _selo_vendeu(E, pid, it, ef):
     m = _u(_p(E, pid), 'selo') or {}; s = (m.get('P') or {}).get(it.get('id')); lid = estado.onde(E, pid)
     if not s: return ''
     P = {k: v for k, v in m['P'].items() if k != it['id']}; V = dict(m.get('V') or {}, **{it['id']: dict(lugar=lid, quebra=s['quebra'])}); fora = [y for y in _vizinhas(E, lid)][:max(1, s['estradas'])]
-    ef.append(_poe(pid, 'selo', dict(m, P=P, V=dict(list(V.items())[-12:]), enc=dict(ate=_dia(E) + 28, cat=it['cat'], lugar=fora[0], tipo=it['tipo'], familia=it.get('familia')) if s['encomenda'] and fora and _dia(E) - (m.get('enc_dia') or -99) >= M.ESTACAO else m.get('enc'))))
+    ef.append(_poe(pid, 'selo', dict(m, P=P, V=dict(list(V.items())[-12:]), enc=dict(ate=_dia(E) + 28, cat=it['cat'], lugar=fora[0], tipo=it['tipo'], familia=it.get('familia'), cobre=it.get('cobre')) if s['encomenda'] and fora and _dia(E) - (m.get('enc_dia') or -99) >= M.ESTACAO else m.get('enc'))))
     for y in fora: ef += _noticia(E, y, f"há peça boa com o sinete de {_nm(E, pid)}, vendida {estado.em(E, lid)}", 1, ('obra',), quem=pid, ja=ef)
     return f"; o sinete corre: {' e '.join(_nm_l(E, y) for y in fora)} {'ouve' if len(fora) == 1 else 'ouvem'} o nome dele" if fora else ''
 
@@ -1943,16 +2009,25 @@ def _v_selo(E, pid, p):
         if it: ef += [y for q in _moradores(E, v['lugar'], (pid,))[:4] for y in _lembra(E, q, pid, 'a peça com o sinete dele quebrou', v['quebra'])]
     enc = m.get('enc')
     if enc and _dia(E) % 7 == 0 and _eu_vivo(E) == pid:
-        ef.append(_poe(pid, 'selo', dict(m, V=V, enc=None, enc_dia=_dia(E)))); _ap(E, pid, ef, f"chega recado de {_nm_l(E, enc['lugar'])} pelo nome no sinete"); _encomenda(E, pid, enc['lugar'], enc['tipo'], enc.get('familia'), enc['cat'], 0.9, 42, adianta=0, falha=-1, fama=0, de=enc['lugar']); return
+        ef.append(_poe(pid, 'selo', dict(m, V=V, enc=None, enc_dia=_dia(E)))); _ap(E, pid, ef, f"chega recado de {_nm_l(E, enc['lugar'])} pelo nome no sinete"); _encomenda(E, pid, enc['lugar'], enc['tipo'], enc.get('familia'), enc['cat'], 0.9, 42, adianta=0, falha=-1, fama=0, de=enc['lugar'], cobre=enc.get('cobre')); return
     if ef or len(V) < len(m.get('V') or {}): _ap(E, pid, ef + [_poe(pid, 'selo', dict(m, V=V))], f"a peça com o sinete de {p['nome']} quebrou")
 
 
 # ---------- a encomenda: a caixa pergunta, o prazo corre, a entrega paga ----------
-def _encomenda(E, pid, lid, tipo, familia, cat, paga, prazo, adianta=0.0, materia=0, falha=-3, fama=-5, de=None, livre=False, chave=None):
-    """o pedido na caixa; aceito, vira linha da marca.u_obra {L: [...]}; a paga sai do lugar (ou do senhor), na entrega"""
-    import caixa, tabelas_mercado as C
-    v = max(5, round(C.valor_peca(cat, 1, 1) * paga)); sen = de if de in E['gente'] else None; o_que = f"{'uma ' + (familia or 'peça') if tipo == 'arma' else 'um escudo' if tipo == 'escudo' else 'uma armadura'} de categoria {T.CATS[cat]} ou melhor"; ad = int(v * adianta)
-    id_ = _novo_obra(E, pid); reg = dict(id=id_, lugar=lid, de=sen, tipo=tipo, familia=familia, cat=cat, prata=v - ad, ate=_dia(E) + prazo, falha=falha, fama=fama); L = (_u(_p(E, pid), 'obra') or {}).get('L', [])
+def encomenda_vale(tipo, familia, cat, cobre=None):
+    """o valor de tabela da peça que uma encomenda pede: a categoria e o TAMANHO dela (a adaga vale um terço da espada; o elmo, um quarto da armadura inteira), como na loja"""
+    import tabelas_mercado as C
+    return C.valor_peca(cat, 1, 1, peso=M.peso_da_peca(tipo, cobre, familia))
+
+
+def _encomenda(E, pid, lid, tipo, familia, cat, paga, prazo, adianta=0.0, materia=0, falha=-3, fama=-5, de=None, livre=False, chave=None, cobre=None):
+    """o pedido na caixa; aceito, vira linha da marca.u_obra {L: [...]}; a paga sai do lugar (ou do senhor), na entrega. (O conserto da prata) A paga é pelo valor da peça PEDIDA, com o tamanho dela
+    (antes todas valiam a espada: a adaga Incomum, de 60, saía por 103); a armadura diz o que tem de cobrir (sem `cobre`: a inteira, tronco, braços e pernas)"""
+    import caixa
+    cb = list(cobre or ['tronco', 'braços', 'pernas']) if tipo == 'armadura' else None
+    v = max(5, round(encomenda_vale(tipo, familia, cat, cb) * paga)); sen = de if de in E['gente'] else None; ad = int(v * adianta)
+    o_que = f"{'uma ' + (familia or 'peça') if tipo == 'arma' else 'um escudo' if tipo == 'escudo' else 'uma armadura (' + ', '.join(cb) + ')'} de categoria {T.CATS[cat]} ou melhor"
+    id_ = _novo_obra(E, pid); reg = dict(id=id_, lugar=lid, de=sen, tipo=tipo, familia=familia, cat=cat, cobre=cb, prata=v - ad, ate=_dia(E) + prazo, falha=falha, fama=fama); L = (_u(_p(E, pid), 'obra') or {}).get('L', [])
     fonte = lambda q: [['pessoa', sen, 'moedas', 'soma', -q]] if sen else [['estoque', lid, 'prata', 'soma', -q]]
     a = [_poe(pid, 'obra', dict(L=L + [reg]))] + (fonte(ad) + [['pessoa', pid, 'moedas', 'soma', ad]] if ad else []) + ([['pessoa', pid, 'carga.metal:' + str(min(cat, M.MATERIA_ATE)), 'soma', materia]] if materia else []) + (unica.gasta(E, pid, chave) if chave else [])
     b = [] if livre else (_lembra(E, sen, pid, 'recusou a minha encomenda', -1) if sen else [])
@@ -1962,14 +2037,23 @@ def _encomenda(E, pid, lid, tipo, familia, cat, paga, prazo, adianta=0.0, materi
 def _novo_obra(E, pid): return 'e' + str(1 + max([int(y['id'][1:]) for y in (_u(_p(E, pid), 'obra') or {}).get('L', [])] + [0]))
 
 
+JA_VENDIDA = (' vendeu à loja ', ' comprou ', ' levou fiado da loja ', ' entregou a encomenda ', ' arrematada por ')      # o que a história de uma peça diz quando ela já passou por uma prateleira (mercado.py, o fiado, a entrega, o leilão)
+def ja_vendida(it): return any(y in f' {h} ' for h in it.get('historia') or [] for y in JA_VENDIDA)
+
+
 def entrega(E, pid, peca=None, **x):
-    """`oficio.py entrega ITEM`: a peça da encomenda, no lugar (ou a quem) pediu: paga na hora, da bolsa de quem encomendou"""
-    import estado
+    """`oficio.py entrega ITEM`: a peça da encomenda, no lugar (ou a quem) pediu: paga na hora, da bolsa de quem encomendou. (O conserto da prata) A encomenda pede peça NOVA: a que já passou por uma
+    prateleira não serve (vendia-se a peça quente, comprava-se de volta e entregava-se a mesma: +77 de prata na hora); a armadura tem de cobrir o que o pedido diz; e a entrega à loja ocupa o balcão"""
+    import estado, mercado
+    if not peca: sys.exit('diga a peça: `python3 oficio.py entrega ITEM` (o id dela no Livro de Itens; `python3 caixa.py ver` mostra o que a encomenda pede). Nada mudou.')
     p = _p(E, pid); it = E['itens']['itens'].get(peca) or sys.exit(f'não há o item "{peca}" no Livro de Itens. Nada mudou.'); lid = estado.onde(E, pid); L = (_u(p, 'obra') or {}).get('L', [])
-    m = next((y for y in L if y['tipo'] == it['tipo'] and it['cat'] >= y['cat'] and (not y.get('familia') or y['familia'] == it.get('familia')) and y['lugar'] == lid), None) or sys.exit('nenhuma encomenda daqui pede esta peça (o tipo, a família, a categoria, o lugar). Nada mudou.')
+    m = next((y for y in L if y['tipo'] == it['tipo'] and it['cat'] >= y['cat'] and (not y.get('familia') or y['familia'] == it.get('familia')) and (not y.get('cobre') or set(y['cobre']) <= set(it.get('cobre') or [])) and y['lugar'] == lid), None) or sys.exit('nenhuma encomenda daqui pede esta peça (o tipo, a família, o que a armadura cobre, a categoria, o lugar). Nada mudou.')
     if it.get('dono') != pid or it.get('uso') or it.get('feito_por') != pid: sys.exit('entrega-se o que é dele, guardado, e que ele fez. Nada mudou.')
+    if ja_vendida(it): sys.exit(f"{it['nome']} já passou por uma prateleira (a história dela o diz): a encomenda pede peça nova, saída da bigorna dele. Nada mudou.")
     sen = m['de'] if (E['gente'].get(m['de']) or {}).get('estado') == 'vivo' else None; bolsa = _p(E, sen)['moedas'] if sen else E['lugares'][lid]['estoque'].get('prata', 0); v = min(m['prata'], int(bolsa))
     ef = [['item', peca, 'dono', 'poe', sen]] + ([] if sen else [['item', peca, 'onde', 'poe', lid]]) + [['pessoa', sen, 'moedas', 'soma', -v] if sen else ['estoque', lid, 'prata', 'soma', -v], ['pessoa', pid, 'moedas', 'soma', v], _poe(pid, 'obra', dict(L=[y for y in L if y is not m]) if len(L) > 1 else None), ['pessoa', pid, 'fama', 'soma', 1]] + (_lembra(E, sen, pid, 'entregou a encomenda no prazo', 2) if sen else [])
+    ef.append(['item', peca, 'historia', 'junta', f"Dia {_dia(E)}: {p['nome']} entregou a encomenda {estado.em(E, lid)}, por {v} de prata"])
+    if not sen and mercado.tem_mercado(E, lid): ef.append(mercado.ocupa_balcao(E, lid, it))      # a peça que a LOJA encomendou vai para a prateleira dela, e ocupa o balcão como qualquer venda
     estado.aplica(E, 'venda', ef, onde=lid, quem=[pid] + ([sen] if sen else []), texto=f"{p['nome']} entrega {it['nome']}, da encomenda")
     return f"Encomenda entregue: {it['nome']}, por {v} de prata" + (f" (a bolsa só tinha isso: o trato era {m['prata']})" if v < m['prata'] else '') + '.'
 
@@ -1986,10 +2070,11 @@ def _v_obra(E, pid, p):
 def _encomenda_rei(E, pid, k, n, **x):
     """(chega sozinha, na virada) o senhor mais rico do mapa manda a obra grande: a paga acima do valor, o prazo, e a matéria da coroa"""
     sens = [q for q, y in E['gente'].items() if isinstance(y, dict) and y.get('estado') == 'vivo' and y.get('papel') in ('senhor', 'mestre de guilda', 'nobre') and y.get('lugar') in E['lugares']]
-    mao = (_p(E, pid).get('maestria') or {}).get('forja', 0); cat = min(3, max(1, mao // 2)); import tabelas_mercado as C
-    sens = [q for q in sens if _p(E, q)['moedas'] >= C.valor_peca(cat, 1, 1) * n['paga_pct'] * 0.5]; cat = cat if sens else 1; sens = sens or [q for q, y in E['gente'].items() if isinstance(y, dict) and y.get('estado') == 'vivo' and y.get('papel') == 'senhor']
+    mao = (_p(E, pid).get('maestria') or {}).get('forja', 0); cat = min(3, max(1, mao // 2)); import estado
+    t = estado.sorte(E, f"encomenda|{pid}|{_dia(E)}").choice([('arma', 'espada'), ('arma', 'martelo'), ('armadura', None), ('escudo', None)])      # (o conserto da prata) a peça primeiro: a paga é pelo valor DELA (o martelo vale mais que a espada), e o senhor tem de poder pagá-la
+    sens = [q for q in sens if _p(E, q)['moedas'] >= encomenda_vale(t[0], t[1], cat) * n['paga_pct'] * 0.5]; cat = cat if sens else 1; sens = sens or [q for q, y in E['gente'].items() if isinstance(y, dict) and y.get('estado') == 'vivo' and y.get('papel') == 'senhor']
     if not sens: return None
-    s = max(sens, key=lambda q: _p(E, q)['moedas']); import estado; t = estado.sorte(E, f"encomenda|{pid}|{_dia(E)}").choice([('arma', 'espada'), ('arma', 'martelo'), ('armadura', None), ('escudo', None)])
+    s = max(sens, key=lambda q: _p(E, q)['moedas'])
     return _encomenda(E, pid, _p(E, s)['lugar'], t[0], t[1], cat, n['paga_pct'], n['prazo_dias'], adianta=n['adianta'], materia=3 if n['materia_da_coroa'] else 0, falha=n['opiniao_falha'], de=s, livre=bool(n['recusa_livre']), chave=k)
 
 
