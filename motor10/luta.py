@@ -1953,7 +1953,7 @@ def _solta_artigo(S, txt):
 
 
 def ordem(S, txt):
-    """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [em ALVO | casa N] [sempre] [osso]
+    """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [cheio] [em ALVO | casa N] [sempre] [osso] [preco=nucleo|anos|mana, no grau 5]
     · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir; a um bicho, não) · 'grupo: atacar|segurar|recuar'
     (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
     Só o lado A recebe ordem. Nome que não existe é recusado, com a lista de quem está de pé."""

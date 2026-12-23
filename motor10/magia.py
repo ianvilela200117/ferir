@@ -829,11 +829,18 @@ def cao(S, f, c, sp):
     """o CÃO DE SOMBRA: a fera feita de sombra (não vem do ermo, nem conta na fartura dele); o corpo da categoria do foco; some se quem chamou cai, ou se há luz de feitiço"""
     import bichos
     from pessoas import ficha
+    if sp.get('velho'):                                        # (a equipe, MAGIA) O VELHO DO ERMO: um só por luta (ouve o primeiro que o chama), inteiro, e fica até o fim; não sai da contagem do ermo
+        if velho_veio(S): L.diz(S, f"  {f['nome']} chama, e {sp['velho']} já atendeu a um chamado aqui"); return
+        L._entra(S, ficha(bichos.bicho(sp['especie'], nome=sp['velho'], nivel=TF.CAO_NIVEL[c], cat=c)), f['lado'], f['x']); L.diz(S, f"  {f['nome']} chama, e o mato se abre: {sp['velho']}, um javali antigo do tamanho de um boi, vem lutar ao lado"); _para_todos(S, f"{sp['velho']} veio ao chamado de {f['nome']}"); return
     if any(v.get('tira') for v in (S.get('campo') or {}).values()): L.diz(S, f"  {f['nome']} chama, e a luz não deixa a sombra tomar corpo"); return
     n = 1; nm = 'cão de sombra'
     while L.por_nome(S, nm): n += 1; nm = f'cão de sombra {n}'
     b = L._entra(S, ficha(bichos.bicho(sp['especie'], nome=nm, nivel=TF.CAO_NIVEL[c], cat=c)), f['lado'], f['x']); b['pv'] = max(1, int(b['pvmax'] * sp.get('pv', 1))); b['de_sombra'] = f['nome']
     L.diz(S, f"  {f['nome']} chama, e um {nm} toma corpo ao lado"); _para_todos(S, f"um {nm} luta por {f['nome']}")
+
+
+def velho_veio(S): return any(x['nome'] == TM.FEITICOS['velho-do-ermo']['velho'] for x in S['L'])
+def so_no_ermo(k): sp = TM.FEITICOS[k]; return sp['tipo'] in ('chamar', 'ermo') and (not sp.get('especie') or bool(sp.get('velho')))      # (a equipe, MAGIA) o cão de sombra vem em qualquer lugar; o chamar, o Velho e o Ermo em Armas, só no ermo
 
 
 def _um_a_mais(dado):
@@ -1507,6 +1514,7 @@ def _alvo_robo(S, f, k, inim, perto, d):
             if any(not L.arma_de(S, e)['distancia'] and not e.get('feiticos') and L.dist(f, e) >= TM.ROBO['nevoa'] for e in inim): return ('lanca', k, None, None, dict(campo='lama'))
         return None
     if t == 'chamar':                                       # (fase 5b, R5) chama quando não tem mais gente que o outro lado (era: menos)
+        if sp.get('velho'): return ('lanca', k, None, None, {}) if S.get('ermo') and d > 1 and not velho_veio(S) else None      # (a equipe, MAGIA)
         if sp.get('especie'): return ('lanca', k, None, None, {}) if d > 1 and not any(x.get('de_sombra') == f['nome'] for x in meus) else None      # (a segunda leva) o cão de sombra: um de cada vez
         return ('lanca', k, None, None, {}) if S.get('ermo') and len(meus) <= len(inim) and d > 1 else None
     return None
@@ -1601,7 +1609,8 @@ def _leva(f): return [b for b, q in (f.get('carga') or {}).items() if q > 0] + [
 def _confere_feitico(S, f, k, o):
     t = TM.FEITICOS[k]['tipo']
     if t == 'rito': sys.exit(f'{nome(k)} é rito de 1 bloco: faz-se fora da luta')
-    if t in ('chamar', 'ermo') and not S.get('ermo') and not TM.FEITICOS[k].get('especie'): sys.exit(f'{nome(k)} só vale no ermo (a luta não está num ermo contado)')
+    if so_no_ermo(k) and not S.get('ermo'): sys.exit(f'{nome(k)} só vale no ermo (a luta não está num ermo contado)')
+    if TM.FEITICOS[k].get('velho') and velho_veio(S): sys.exit(f"{TM.FEITICOS[k]['velho']} atende um chamado por luta, e já veio. Nada se gasta")      # (a equipe, MAGIA)
     a = L.por_nome(S, o['alvo']) if o.get('alvo') else None
     if a is not None:
         if t in HOSTIS and a['lado'] == f['lado']: sys.exit(f'{nome(k)} vai num inimigo ({a["nome"]} é do seu lado)')

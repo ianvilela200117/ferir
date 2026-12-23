@@ -140,7 +140,7 @@ def _magia(S, f, al):
     MG = _mg(); L = _lt(); out = []; mn = f.get('mana') or 0
     for k in f.get('feiticos') or []:
         t = TM.FEITICOS[k]['tipo']; c = MG.custo(f, k); alc = TM.FEITICOS[k].get('alc', 0)
-        if t == 'rito' or k in T.TRUQUES or t in ('chamar', 'ermo') and not S.get('ermo') and not TM.FEITICOS[k].get('especie') or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
+        if t == 'rito' or k in T.TRUQUES or MG.so_no_ermo(k) and not S.get('ermo') or TM.FEITICOS[k].get('velho') and MG.velho_veio(S) or TM.FEITICOS[k].get('so_maldito') and not (al and MG.maldito_visto(al)) or k == 'luz' and 'escuro' not in (S.get('tempo') or []) or t == 'medo' and TM.FEITICOS[k].get('so_bicho') and not (al and al.get('bicho')): continue
         if t in ('cura', 'amparo', 'seiva', 'volta'):
             x = _ferido(S, f, max(1, alc), caido=t in ('cura', 'amparo', 'volta'))
             if x is None: continue
