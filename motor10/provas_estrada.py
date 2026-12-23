@@ -17,7 +17,10 @@ ET11 A FUGA NA ESTRADA: diante do bicho a mesa diz a conta da fuga, como dizia d
 ET12 PERDER A ESTRADA: quem larga a luta (ou a perde vivo) volta a pé, pelos blocos que andou, e a tela o diz; o estado fica inteiro.
 ET13 ONDE SE ENTREGA: o bicho e a matéria, no lugar de quem pediu; de longe, a recusa diz onde e por onde ir, nada se paga, e a mesa o diz ao lado do **pronta**.
 ET14 A CASA NÃO VIAJA: quem o criou, levado na viagem, não dá cama e prato de graça na vila dos outros.
-Uso: python3 provas_estrada.py [N]
+ET15 NINGUÉM FICA PRESO NA ESTRADA: a luta da estrada rodada pelo `ato.py luta roda` e largada; o `viagem.py segue` faz as contas e o leva de volta (recusava, e nada se gravava).
+ET16 A CONTA DO ENCONTRO: a chance de vencer e a de morrer vão à tela antes da escolha, batem com as lutas de verdade daquele cenário, e a conta não mexe nos dados do jogo.
+ET17 O SOLDO PAGO NÃO FICA PARA TRÁS: quem contratou alguém e viaja sem o levar, a tela para e pergunta; depois, a mesa diz onde ele ficou.
+Uso: python3 provas_estrada.py [N] [et15 ...]
 """
 import os, re, sys
 import tabelas_leitura as TL, tabelas_novas as TN
@@ -220,7 +223,7 @@ def et11():
     import regiao, viagem
     R = {}; E, pid = mundo(); lid, (e, o) = next((l, x[0]) for l in sorted(E['lugares']) if E['lugares'][l].get('tipo') not in ('estrada', 'ermo') for x in [regiao.estradas(E, l)] if x and E['lugares'][l].get('pop')); _solta(E, pid, lid); E['gente'][pid]['atributos']['Agilidade'] = 90
     E['gente'][pid].setdefault('marca', {})['viagem'] = dict(sai=lid, para=o, estrada=e, com=[], feitos=2, longe=4, fase='encontro', encontro=dict(tipo='bicho', especie='lobo', n=1, viu='eles', escuro=False)); antes = estado.agora(E)
-    t = str(viagem.le(E, pid)); m = re.search(r'contra (\d+)[):]', t); R['do bicho, a mesa conta a fuga, como conta do bando'] = 'a sua Agilidade, 2d20' in t and bool(m)
+    t = str(viagem.le(E, pid)); m = re.search(r'contra (\d+)[):,]', t); R['do bicho, a mesa conta a fuga, como conta do bando'] = 'a sua Agilidade, 2d20' in t and bool(m)
     x = str(quieto(viagem.fugir, E, pid)); R['e é contra esse número que se rola'] = bool(m) and f'contra {m[1]}' in x; R['a volta leva os blocos da ida'] = 'Fugiu' in x and estado.agora(E) - antes == 2 and '2 blocos de estrada' in x; R['e chega'] = not E['gente'][pid]['marca'].get('viagem') and E['gente'][pid]['lugar'] == lid
     return _fim('ET11 A FUGA NA ESTRADA', R)
 
@@ -262,7 +265,56 @@ def et14():
     return _fim('ET14 A CASA NÃO VIAJA', R)
 
 
-PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14)
+def _na_estrada(esp='lobo', n=1, **k):
+    """quem nasceu agora, diante de um bicho, na primeira estrada do lugar"""
+    import regiao
+    E, pid = mundo(); lid, (e, o) = next((l, x[0]) for l in sorted(E['lugares']) if regiao.povoado(E, l) for x in [regiao.estradas(E, l)] if x); _solta(E, pid, lid)
+    E['gente'][pid].setdefault('marca', {})['viagem'] = dict(sai=lid, para=o, estrada=e, com=[], feitos=1, longe=4, fase='encontro', encontro=dict(dict(tipo='bicho', especie=esp, n=n, viu='eles', escuro=False), **k)); return E, pid, lid
+
+
+def et15():
+    """(o jogador de guerra) a luta da estrada rodada pelo `ato.py luta roda` e largada: o `viagem.py segue` recusava antes de gravar as contas, e ele ficava preso na estrada para sempre"""
+    import ato, viagem
+    R = {}; E, pid, lid = _na_estrada(); E['gente'][pid]['atributos']['Agilidade'] = 90; nome = E['gente'][pid]['nome']; quieto(viagem.atacar, E, pid); arq = estado.arq_abre(E['gente'][pid]['marca']['viagem']['luta']); t = ''
+    for _ in range(30):
+        t = str(quieto(ato.luta_roda, E, arq, [f'{nome}: fugir']))
+        if 'FIM: ' in t: break
+    R['a luta acaba, e a tela diz que faltam as contas'] = '`viagem.py segue`' in ato._contas(E, t) and E['gente'][pid]['estado'] == 'vivo'
+    x = str(quieto(viagem.segue, E, pid)); R['o segue faz as contas e o leva de volta'] = 'campo: volta para' in x and not E['gente'][pid]['marca'].get('viagem') and E['gente'][pid]['lugar'] == lid and not estado.valida(E)
+    return _fim('ET15 NINGUÉM FICA PRESO NA ESTRADA', R)
+
+
+def et16(N=60):
+    """(o jogador de guerra) A CONTA DO ENCONTRO: a chance de vencer e de morrer vai à tela antes da escolha, e é a das lutas de verdade daquele cenário"""
+    import bichos, caca, leitura, luta, porta, random, viagem
+    R = {}; k = max(150, 3 * N); pior = 0; liga = leitura.LIGADA; leitura.LIGADA = True
+    try:
+        for esp, n in (('ratazana', 3), ('javali', 1), ('lobo', 1), ('corça', 1)):
+            E, pid, _ = _na_estrada(esp, n); luta.semente(5); st = random.getstate(); t = viagem.le(E, pid); m = re.search(r'A CONTA, com o corpo de agora e só atacando: de cada 100 lutas como esta, você vence (\d+) e morre em (\d+)', t); R[f'{esp}: a tela diz'] = bool(m); d1 = luta.D.d(1000); luta.semente(5); R[f'{esp}: e o dado do jogo não anda'] = d1 == luta.D.d(1000) and random.getstate() == st
+            if not m: continue
+            v = mo = 0
+            for i in range(k):
+                luta.semente(9000 + i); S = luta.nova([dict(estado.lutador(E, pid), controla=True)], bichos.bando(esp, random.Random(i), n=n), quieto=True, inicio='perto'); luta.corre(S, interativo=False); v += S['fim'] == 'A'; mo += S['L'][0]['estado'] == 'morto'
+            dif = max(abs(int(m[1]) - 100 * v / k), abs(int(m[2]) - 100 * mo / k)); pior = max(pior, dif); R[f'{esp}: {m[1]} e {m[2]}, contra {100 * v / k:.0f} e {100 * mo / k:.0f} em {k} lutas'] = dif <= 14
+            R[f'{esp}: briga de morte, quando é'] = ('BRIGA DE MORTE' in t) == (int(m[2]) >= 25) or abs(int(m[2]) - 25) <= 1
+        E, pid, _ = _na_estrada('javali', 1); t = viagem.le(E, pid); m = re.search(r'contra (\d+), (\d+)%', t); p = E['gente'][pid]; p['atributos']['Agilidade'] = 90; m2 = re.search(r'contra (\d+), (\d+)%', viagem.le(E, pid)); R['a fuga diz a chance em cem, e quem corre mais escapa mais'] = bool(m and m2) and int(m2[2]) > int(m[2])
+        leitura.LIGADA = False; R['com a leitura desligada, cala'] = 'A CONTA' not in viagem.le(E, pid)
+    finally: leitura.LIGADA = liga
+    print(f'        ET16, a maior diferença: {pior:.0f} em 100'); return _fim('ET16 A CONTA DO ENCONTRO', R)
+
+
+def et17():
+    """(o jogador de guerra) quem pagou o soldo de alguém não sai sem ele por esquecimento, e a mesa diz onde ele ficou"""
+    import contrato, regiao, viagem
+    R = {}; E, pid, lid = _na_estrada(); E['gente'][pid]['marca']['viagem'] = None; o = regiao.estradas(E, lid)[0][1]; q = next(k for k, g in sorted(E['gente'].items()) if g['lugar'] == lid and g['estado'] == 'vivo' and k != pid); velho = contrato._a_soldo; contrato._a_soldo = lambda E, eu: [q]
+    try:
+        t = viagem.espera_quem(E, pid, o); R['para e pergunta, com as duas ordens'] = f'`viagem.py ir {o} com={q}`' in t and f'`viagem.py ir {o} sozinho`' in t; R['com ele, segue'] = viagem.espera_quem(E, pid, o, [q]) == ''
+        R['ali, a mesa diz como se leva'] = f'com={q}' in contrato._onde_diz(E, pid, q); E['gente'][pid]['lugar'] = o; R['longe, diz onde ficou'] = 'ficou ' in contrato._onde_diz(E, pid, q) and not viagem.espera_quem(E, pid, lid)
+    finally: contrato._a_soldo = velho
+    return _fim('ET17 O SOLDO PAGO NÃO FICA PARA TRÁS', R)
+
+
+PROVAS = (et1, et2, et3, et4, et5, et6, et7, et8, et9, et10, et11, et12, et13, et14, et15, et16, et17)
 
 
 def main(N=60, so=None):

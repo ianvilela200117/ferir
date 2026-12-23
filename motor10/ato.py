@@ -448,6 +448,14 @@ def luta_roda(E, arq_luta, ordens):
     return out
 
 
+def _contas(E, out):
+    """(o jogador de guerra) a luta da caça, da estrada ou da descida que se rolou por aqui e acabou: as contas do campo (o despojo, a volta de quem o perdeu) são da saída, e a tela não dizia que faltavam"""
+    if 'FIM: ' not in out or not estado.eu(E): return out
+    p = E['gente'][estado.eu(E)]; m = p.get('marca') or {}
+    x = next((c for k, c in (('caca', '`caca.py segue` (ou `caca.py volta`)'), ('viagem', '`viagem.py segue`'), ('masmorra', '`masmorra.py luta`')) if isinstance(m.get(k), dict) and m[k].get('fase') == 'luta'), None)
+    return out + (f'\nFaltam as contas do campo: {x}.' if x and p['estado'] == 'vivo' else '')
+
+
 def luta_fecha(E, S, arq_luta=None):
     """a luta acabada volta ao estado, num evento só: PV, feridas novas, mortes, o cansaço, a durabilidade das peças"""
     import habilidade, dons
@@ -659,7 +667,7 @@ if __name__ == '__main__':
         print(f'\nA luta ficou guardada em {g}' + (' (na pasta do save)' if not os.path.isabs(g) else '') + f'. Siga com `python3 ato.py luta roda {g} "Nome: ordem"`.')
         if os.path.isabs(g): print(f'AVISO: esse arquivo está FORA da pasta do save ({estado.pasta()}): se o save mudar de lugar, a luta não vai junto. Só com o nome (sem pasta), ela fica em lutas/, dentro do save.')
         sys.exit()
-    elif pos[:2] == ['luta', 'roda']: out = luta_roda(E, pos[2], pos[3:]) if len(pos) >= 3 else falta('diga o arquivo da luta e, se quiser, as ordens', 'luta roda LUTA.json "Nome: atacar"')
+    elif pos[:2] == ['luta', 'roda']: out = _contas(E, luta_roda(E, pos[2], pos[3:])) if len(pos) >= 3 else falta('diga o arquivo da luta e, se quiser, as ordens', 'luta roda LUTA.json "Nome: atacar"')
     elif pos[:2] == ['luta', 'larga']: out = luta_larga(E, pos[2], ' '.join(pos[3:])) if len(pos) >= 4 else falta('diga o arquivo da luta e por quê ela é largada', 'luta larga LUTA.json "por quê"')
     else: falta('a luta tem três comandos: nova, roda e larga', 'luta roda LUTA.json "Nome: atacar"')
     estado.grava(E)                                         # grava ANTES de falar: a saída cortada não perde o que o dado rolou

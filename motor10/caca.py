@@ -620,6 +620,20 @@ def _pausa(E, pid, pq, L, mais=''):
 def _escuro(): return __import__('masmorra')._escuro_diz()      # (a frase da masmorra: quem vê no escuro leva menos no golpe, e a caça dizia o número cheio a todos)
 
 
+def _escapa(E, pid, esp):
+    """(o jogador de guerra) a chance de escapar em cem, com o mesmo número que o dado enfrenta: "2d20 + 4d6 + 12 contra 24" ninguém soma no celular"""
+    v = E['gente'][pid]['atributos']['Agilidade']; return min(99, max(1, round(100 * T.chance_teste(fuga_contra(esp) - __import__('unica_gente').foge(E, pid) - T.bonus(v) - _soma(E, E['gente'][pid], 'fuga'), v))))
+
+
+def _risco(E, pid, enc):
+    """(o jogador de guerra) a conta deste encontro, como `caca.py atacar` o abriria sem mais nada dito (porta.conta_do_encontro)"""
+    s = saida(E['gente'][pid]); inis, _, surp = posicao(enc); ini = K.INICIO_PADRAO if K.INICIO_PADRAO in inis else inis[0]
+    if enc.get('toca'): import criaturas; B = criaturas.toca(E, s['ermo'], enc['n'])
+    else: B = bichos.bando(enc['especie'], estado.sorte_fixa(E, f"porta|bando|{enc['especie']}"), n=enc['n'])
+    for b, fd in zip(B, enc.get('feridos') or []): b['pv'] = fd['pv']; b['feridas'] = [list(x) for x in fd['feridas']]
+    return __import__('porta').conta_do_encontro(E, pid, B, s.get('com') or (), ini, surp, tempo=['escuro'] if enc.get('escuro') else None)
+
+
 def _le_encontro(E, pid, enc, restam):
     """o que o caçador lê quando o bicho aparece: a ameaça (com a conta do que ele veste), o que a posição dá, e as escolhas"""
     esp = enc['especie']; n = enc['n']; arma, armadura = _veste(E, pid); inis, nv, _ = posicao(enc)
@@ -629,13 +643,15 @@ def _le_encontro(E, pid, enc, restam):
     else:
         L = [('A PRESA FERIDA, no fim do sangue: ' if enc.get('feridos') else _s(n, 'APARECE: ', 'APARECEM: ') if enc['viu'] == 'caçador' else _s(n, 'APARECE, E VIU VOCÊ: ', 'APARECEM, E VIRAM VOCÊ: ')) + _nome(esp, n) + (' (PV ' + ', '.join(str(f['pv']) for f in enc['feridos']) + ')' if enc.get('feridos') else '') + (f'. Está ESCURO: a luta terá {_escuro()}.' if enc.get('escuro') else '.'), bichos.ameaca(esp, n=n, arma=arma, armadura=armadura)]
     L[0] += __import__('ceu').no_encontro(E, pid)           # (a equipe, céu) o céu do bloco em que o bicho apareceu: é nele que a luta vai ser
+    c = _risco(E, pid, enc)
+    if c: L.append(c)
     if enc['viu'] == 'caçador':
         L.append(f"VOCÊ VIU PRIMEIRO (o rastro passou por {enc['margem']}): se atacar, {_s(n, 'o bicho perde', 'os bichos perdem')} o primeiro turno, e a luta começa {_ou(inis)}."
                  + (f" Terreno: {nv} {_s(nv, 'vantagem', 'vantagens')} à escolha: " + ' · '.join(f'{k} ({v})' for k, v in K.VANTAGEM_DIZ.items()) + '.' if nv else ' Sem vantagem de terreno.'))
         L.append(f"ESCOLHA: `caca.py atacar [inicio={'|'.join(inis)}]" + (f" [vantagem={'|'.join(K.VANTAGENS)}]" + (' (até duas, com vírgula)' if nv > 1 else '') if nv else '') + f"` · `caca.py deixar` ({'segue a procura: ' + _s(restam, 'resta', 'restam') + ' ' + _bl(restam) if restam > 0 else _s(n, 'deixa o bicho ir', 'deixa os bichos irem') + '; não resta bloco de procura: é a volta'}) · `caca.py fugir` (larga a caçada e volta)")
     else:
         L.append(f"ESCOLHA: `caca.py atacar` (a luta começa {K.INICIO_ACASO}; ninguém é surpreendido) · `caca.py deixar` (fica onde está: {_s(n, 'ele pode', 'eles podem')} investir, e aí a luta é a mesma) · "
-                 f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, a sua Agilidade, 2d20 + {T.atr_diz(E['gente'][pid]['atributos']['Agilidade'], _soma(E, E['gente'][pid], 'fuga'))}, contra {fuga_contra(esp) - __import__('unica_gente').foge(E, pid)}: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
+                 f"`caca.py fugir` (larga a caçada; se {_s(n, 'ele vier', 'eles vierem')} atrás, a sua Agilidade, 2d20 + {T.atr_diz(E['gente'][pid]['atributos']['Agilidade'], _soma(E, E['gente'][pid], 'fuga'))}, contra {fuga_contra(esp) - __import__('unica_gente').foge(E, pid)}, {_escapa(E, pid, esp)}% de escapar: se {_s(n, 'ele alcançar', 'eles alcançarem')} você, a luta começa {K.INICIO_ALCANCADO} e você perde o primeiro turno)")
     return L + __import__('unica_oficio').le_encontro(E, pid, enc)      # (a parte 10) o que as únicas leem nele, e o que se pode fazer com elas
 
 

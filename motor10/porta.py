@@ -344,27 +344,43 @@ def ordem_simples(p):
 def so_faz(p): f = _fere(p); return f'só lançando {f}' if f else 'só atacando'      # a mesma ordem, em palavras: é com ela que a conta da tela foi medida
 
 
-def abre(A, B, surpresa=None):
+def abre(A, B, surpresa=None, cena=None):
     """a luta medida abre como a do jogo: o primeiro de A é o personagem, comandado, com a ordem mais simples (quem o jogador comanda não foge nem se rende pelo dado)"""
     import copy, luta
-    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True, surpresa=surpresa); o = ordem_simples(A[0])
+    A = [dict(copy.deepcopy(A[0]), controla=True)] + copy.deepcopy(A[1:]); S = luta.nova(A, copy.deepcopy(B), quieto=True, **(cena or dict(surpresa=surpresa))); o = ordem_simples(A[0])
     if o != 'atacar':
         try: luta.ordem(S, f"{A[0]['nome']}: {o}")
         except SystemExit: pass                              # (sem foco ou sem Mana para isso: ataca)
     return S
 
 
-def mede(E, A, B, basta=0, risco=1, k=None):
+def mede(E, A, B, basta=0, risco=1, k=None, cena=None, cego=False):
     """k lutas de verdade do lado A contra o B, com um dado à parte (o da luta do jogo não anda), o primeiro de A comandado e só atacando: (vence, morre alguém de A, morre o primeiro de A).
     Para cedo quando já não chega a `basta` de vitória, ou quando o primeiro já morreu mais que `risco` (e, depois de oito, quando está longe demais dos dois para chegar lá)"""
     import luta
     k = k or P.MEDE; guarda = luta.D; luta.semente(31); v = m = m1 = n = 0; folga = lambda q: 2.6 * (n * q * (1 - q)) ** 0.5
     try:
         while n < k and v + k - n >= basta * k and m1 <= risco * k and (n < 8 or (v >= basta * n - folga(basta) and m1 <= risco * n + folga(risco))):
-            S = abre(A, B); luta.corre(S, interativo=False); foi = [f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A']; n += 1
+            S = abre(A, B, cena=cena); S = __import__('leitura').esquece(S) if cego else S; luta.corre(S, interativo=False); foi = [f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A']; n += 1
             v += S['fim'] == 'A'; m += any(foi); m1 += next((f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A' and f['nome'] == A[0]['nome']), False)
     finally: luta.D = guarda
     return v / n, m / n, m1 / n
+
+
+def conta_do_encontro(E, pid, B, com=(), inicio='perto', surpresa=None, lugar=None, tempo=None, passagem=None, chefe=False):
+    """(o jogador de guerra) A CONTA DO ENCONTRO, dita antes de ele escolher (a caça, a estrada, a masmorra): de cada 100 lutas como esta, com o corpo de agora e só atacando, em quantas ele vence e em
+    quantas morre, medida em P.MEDE_ENCONTRO lutas do próprio motor, com outro dado (o da luta do jogo não anda). Dois personagens morreram para as ratazanas, e a tela só dizia "perigo de morte para quem está
+    sozinho". Com `passagem` (o lugar da boca do corredor), a conta de esperar ali também. O que o chefe esconde a conta não sabe, e diz (leitura.esquece). Cala com a leitura desligada (os bancos que jogam muitas lutas) e quando a conta não se faz"""
+    import leitura, copy
+    p = _p(E, pid); ids = [pid] + [c for c in com if E['gente'].get(c, {}).get('estado') == 'vivo' and c != pid]
+    if not (leitura.LIGADA and (E.get('mundo') or {}).get('meta') and B and p.get('estado') == 'vivo'): return ''
+    try:
+        with leitura.guardado():
+            A = [estado.lutador(E, k) for k in ids]; v, m, eu = mede(E, A, copy.deepcopy(B), k=P.MEDE_ENCONTRO, cena=dict(inicio=inicio, surpresa=surpresa, lugar=lugar, tempo=tempo), cego=chefe); boca = mede(E, A, copy.deepcopy(B), k=P.MEDE_ENCONTRO, cena=dict(inicio='perto', lugar=passagem, tempo=tempo), cego=chefe) if passagem else None
+    except (SystemExit, KeyError, ValueError, TypeError, ZeroDivisionError, StopIteration, AttributeError): return ''
+    so = len(ids) == 1; diz = lambda x: f"{'você vence' if so else 'vocês vencem'} {cem(x[0])} e {'morre' if so else 'você morre'} em {cem(x[2])}" + (f" (alguém dos seus, em {cem(x[1])})" if not so and x[1] > x[2] else '')
+    return (f"A CONTA, com o corpo de agora e {so_faz(p)}: de cada 100 lutas como esta, {diz((v, m, eu))}" + (f"; na `passagem`, {diz(boca)}" if boca else '') + (' (sem contar o que o chefe esconde).' if chefe else '.')
+            + (' É BRIGA DE MORTE.' if min(eu, boca[2] if boca else 1) >= P.ENCONTRO_MORTE else ''))
 
 
 def mede_caca(A, B, rastro, basta=0, risco=1, k=None, semente=31):

@@ -114,6 +114,12 @@ def pergunta(E, xid):
     return out
 
 
+def de_agora(E, q):
+    """(o jogador de guerra; turno.lista_perguntas) as opções da pergunta `q` de um pedido, com a chance de agora: as mesmas letras, a mesma conta da linha da caixa"""
+    x = (E['mundo'].get('caixa') or {}).get(q['caixa']); ops = __import__('batida').fresco(E, q['caixa'], x)['opcoes'] if x and x.get('fim') is None and estado.eu(E) else q['opcoes']
+    return ops if set(ops) == set(q['opcoes']) else q['opcoes']
+
+
 def linhas(E):
     ab = abertos(E); hoje = E['relogio']['dia']
     return [f"- {xid} · {_de_quem(E, x['de'])} pede {x['pede']} · prazo: Dia {x['prazo']} ({'HOJE' if x['prazo'] == hoje else 'amanhã' if x['prazo'] == hoje + 1 else f'em {x['prazo'] - hoje} dias'}) · "

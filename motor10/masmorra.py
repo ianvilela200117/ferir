@@ -493,6 +493,14 @@ def _escuro_diz():
             + (f" ({n(tv)} para quem vê no escuro)" if tv != t else ' (também para quem vê no escuro)'))
 
 
+def _risco(E, pid, d, enc, corr):
+    """(o jogador de guerra) a conta deste encontro, como `masmorra.py atacar` o abriria (porta.conta_do_encontro), e a de esperar na boca do corredor, quando há"""
+    chefe_p, bs = _bando(E, pid, enc['sala'], d.get('lutas', 0) + 1); onde = enc.get('onde', enc['sala']); lg = lambda s: {'largura': E['lugares'][s]['largura']} if E['lugares'][s].get('largura') else {}
+    com = [x for x in _ordem(E, pid, d) if x != pid]; luz = _luz_de(E, pid, d) or bool(_sala(E, onde).get('acesa')); surp = 'B' if enc['viu'] == 'grupo' else enc.get('surpresa')
+    boca = lg(d['anterior']) if corr and surp != 'A' and onde == d['sala'] and _sala(E, enc['sala']).get('largura') != 1 else None
+    return __import__('porta').conta_do_encontro(E, pid, ([chefe_p] if chefe_p else []) + bs, com, enc.get('inicio') or 'perto', surp, lg(onde), None if luz else ['escuro'], boca, chefe=bool(chefe_p))
+
+
 def le_encontro(E, pid):
     """o que o grupo lê com alguém à frente: quem é (a ameaça), quem viu primeiro, e as escolhas"""
     p = E['gente'][pid]; d = descida(p)
@@ -516,6 +524,9 @@ def le_encontro(E, pid):
     D = _dragoes(); dorme = bool(enc.get('dragao') and D and _dragao(E, enc['sala']) and not D.acordado(E, enc['sala']))
     if enc['viu'] == 'grupo' and dorme: L.append(f"O DRAGÃO DORME. `masmorra.py punhado` ({_lances(K.CUSTO['pegar'])}: um teste de andar escondido contra a vigília dele) pega um punhado do tesouro; falhou, ele acorda.")
     aqui = '; aqui é corredor de um' if _sala(E, enc.get('onde', enc['sala'])).get('largura') == 1 else ''      # (a conferência da sombra) a luta na escada é um a um, e a tela não dizia
+    if not enc.get('ouviu') and not enc.get('dragao'):
+        c = _risco(E, pid, d, enc, corr)
+        if c: L.append(c)
     if enc['viu'] == 'grupo':
         inis = ['perto', 'colado'] + (['longe'] if _sala(E, enc['sala']).get('largura') is None else [])
         L.append(f"ESCOLHA: `masmorra.py atacar [inicio={'|'.join(inis)}]" + (' [passagem]' if corr else '') + "` (eles perdem o primeiro turno" + (f"; `passagem`: o grupo espera na boca {_de(E, ant)} ({_largura_diz(E['lugares'][ant])}) e eles vêm um a um" if corr else '') + aqui + ")"
