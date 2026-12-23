@@ -91,7 +91,18 @@ No `mercado.py`, o bem se diz pelo nome, com espaço e sem crase: `comprar poç�
 - O mau-olhado, o ladrão e o dia da próxima batida são do Mestre: vão ao SÓ O MESTRE, e à mesa só quando ele descobre.
 - Quem já vivia quando a porta entrou não ganha o pedido do fio (já passou da primeira cena); o quadro, a feira, a casa e quem bate valem para ele desde a primeira virada.
 
-@@MEDIDO@@
+### NN.10 O que se mediu
+
+| O quê | Quanto |
+| --- | --- |
+| o primeiro dia, nos 33 nascimentos (11 berços, 3 builds), no mundo gerado e no save do Dia 310 | pedido do fio 33, missão ao alcance 33, mato ou masmorra a até 2 blocos 33, loja com prata 33, casa e prato 33 |
+| a caça do quadro, com outro dado | a vitória e a morte ficam a menos de 11 e 8 pontos do que a linha diz, em todas as medidas |
+| caçadas inteiras, do quadro à paga, em 60 mundos, seguindo só o conselho da tela | 5 mortes, onde a soma das linhas esperava 2 a 3: a linha é de uma briga, e quem caça briga mais de uma vez |
+| só atacar contra usar as habilidades (cinco pessoas, duas corças) | vitória de 52 a 72, morte de 34 a 17 |
+| a noite de guarda dita "92 e 4", em 2.000 lutas com outros dados | vitória de 91 a 94, morte de 4 a 6 |
+| o número do teste de quem bate | dá a ele de 61% a 78%; em 4.000 dados, a menos de 3 pontos do que a tela diz |
+| 120 dias de mundo, com duas builds | a mesma prata do primeiro ao último dia; de 6 a 12 dias entre uma batida e outra; nunca dois pedidos abertos; nenhum dia sem missão ao alcance; nenhuma loja mais de 7 dias em zero |
+| o quadro, em 80 pedidos seguidos no mesmo lugar | nenhuma coisa repetida em seguida, e a estrada em 1 de cada 4 (em 1 de cada 2, onde o mato só dá uma coisa) |
 
 ### As linhas velhas que mudam
 
@@ -120,5 +131,5 @@ No `mercado.py`, o bem se diz pelo nome, com espaço e sem crase: `comprar poç�
 
 ## (c) As linhas do `MUDANCAS.md`
 
-- **A porta (`porta.py`, `batida.py`):** quem nasce já tem no primeiro dia alguém que reconhece o sangue dele, uma missão que ele alcança (com a chance de vencer e de morrer escrita), mato a 1 ou 2 blocos, loja com prata, e cama e prato na casa de quem o criou.
+- **A porta (`porta.py`, `batida.py`):** quem nasce já tem no primeiro dia alguém que reconhece o sangue dele, uma missão que ele alcança (a caça com a chance de vencer e de morrer escrita; a lenha e a erva; e, dali em diante, uma carta ou uma chave para levar à vila vizinha), mato a 1 ou 2 blocos, loja com prata, e cama e prato na casa de quem o criou.
 - **A porta bate para todos:** a cada 6 a 12 dias, gente com nome procura o personagem pelo que ele sabe fazer (doze motivos tirados do que há no mundo); se ele faz, se falha ou se não vai, alguém lembra, sara, se muda ou morre. E `mercado.py comprar poção de cura Comum` funciona.

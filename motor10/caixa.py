@@ -54,7 +54,7 @@ def responde(E, xid, letra):
     try:
         with contextlib.redirect_stderr(io.StringIO()): _aplica_opcao(E, xid, letra)
     except SystemExit as e: sys.exit(f'a opção "{letra}" não cabe agora: {e}')
-    return f"{xid}: {x['opcoes'][letra]} — feito."
+    return f"{xid}: {x['opcoes'][letra]}. Feito."
 
 
 def vence(E, xid, forcado=False):
