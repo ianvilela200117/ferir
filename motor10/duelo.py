@@ -8,7 +8,7 @@ feito grande (a dureza para em 2; na missão da classe, em 3). Quem assiste apre
   python3 ato.py duelo                              quem aceita um duelo aqui: a arma, o que dizem dele, a sua chance; e o duelo já marcado
   python3 ato.py duelo NOME                         abre o duelo marcado com ele; ou, uma vez a cada 28 dias em cada lugar, VOCÊ desafia (sem aposta: só pela fama)
   python3 ato.py duelo NOME aposta=40               ... por 40 de prata de cada lado
-  python3 ato.py duelo NOME aposta=ITEM             ... a sua peça contra uma dele, da mesma categoria ou perto (ou contra o que ela vale em prata)
+  python3 ato.py duelo NOME aposta=ITEM             ... a sua peça contra uma dele que valha perto disso (ou contra o que ela vale, em prata)
   python3 ato.py duelo NOME aposta=tecnica          ... a arma que você tem na mão contra o jeito da técnica dele (vencida, o `habilidade.py copia` abre sem ter de vê-la três vezes)
   python3 ato.py duelo NOME [aposta=...] chance     só a conta: a chance, a aposta, o que ele acha; nada acontece
   Depois a luta corre como toda luta (`ato.py luta roda ARQ "Nome: ordem"`). Se ele não segura a mão, ela para: `Nome: parar` ou `Nome: seguir`.
@@ -244,15 +244,19 @@ def tecnica_de(E, pid, k):
 
 
 def _valor(it): import mercado; return mercado.preco_peca(it)
-def _teto(c): return X.APOSTA_TETO * min(1.0, (1 - c) / max(0.01, c))      # a fração da bolsa que ele põe na mesa: quanto mais certo de perder, menos (a aposta alta contra o mais fraco não existe)
+def _teto(c): return X.APOSTA_TETO * _justo(c)      # a fração da bolsa que ele põe na mesa: quanto mais certo de perder, menos (a aposta alta contra o mais fraco não existe)
 
 
-def _contra(E, k, it):
-    """o que k põe contra a peça do personagem: uma peça dele perto da categoria dela (a que não está em uso primeiro; nunca a arma da mão), ou o que ela vale, em prata. None se não tem"""
-    q = E['gente'][k]
-    ps = [x for x in E['itens']['itens'].values() if x.get('dono') == k and x.get('tipo') in X.PECAS and abs(x['cat'] - it['cat']) <= X.PECA_PERTO and x.get('uso') not in ('arma', 'foco') and x['dur'][0] > 0 and not estado._presa(E, x)]
-    if ps: x = min(ps, key=lambda x: (bool(x.get('uso')), abs(_valor(x) - _valor(it)), x['id'])); return dict(contra=x['id'])
-    v = _valor(it); return dict(n=v) if v <= (q.get('moedas') or 0) * X.APOSTA_TETO else None
+def _justo(c): return min(1.0, (1 - c) / max(0.01, c))      # o que ele põe contra cada 1 seu, para a aposta ser justa: quanto mais certo de perder, menos
+
+
+def _contra(E, k, it, c=0.5):
+    """o que k põe contra a peça do personagem, com a chance `c` dele: uma peça que valha perto dela (a que não está em uso primeiro; nunca a arma da mão), ou o que ela vale, em prata. None se não tem, ou se está certo demais de perder"""
+    q = E['gente'][k]; v = _valor(it); alvo = v * _justo(c); lo, hi = v * X.PECA_RAZAO[0], alvo * X.PECA_RAZAO[1]
+    if alvo < lo: return None
+    ps = [x for x in E['itens']['itens'].values() if x.get('dono') == k and x.get('tipo') in X.PECAS and abs(x['cat'] - it['cat']) <= X.PECA_PERTO and lo <= _valor(x) <= hi and x.get('uso') not in ('arma', 'foco') and x['dur'][0] > 0 and not estado._presa(E, x)]
+    if ps: x = min(ps, key=lambda x: (bool(x.get('uso')), abs(_valor(x) - alvo), x['id'])); return dict(contra=x['id'])
+    n = int(alvo); return dict(n=n) if 0 < n <= (q.get('moedas') or 0) * X.APOSTA_TETO else None
 
 
 def confere_aposta(E, pid, k, ap):
@@ -407,8 +411,9 @@ def _aposta_da_ordem(E, pid, k, txt, c):
     it = I.get(txt)
     if not it or it.get('dono') != pid: sys.exit(f'"{txt}" não é prata, nem uma peça sua (o id dela: `ato.py pecas`), nem `tecnica`. Nada mudou.')
     if it.get('tipo') not in X.PECAS or it['dur'][0] <= 0 or estado._presa(E, it): sys.exit(f"{it['nome']} não serve de aposta. Nada mudou.")
-    con = _contra(E, k, it)
-    if not con: sys.exit(f"{q['nome']} não tem peça perto da sua, nem os {_valor(it)} de prata que ela vale. Nada mudou.")
+    con = _contra(E, k, it, c)
+    if not con: sys.exit((f"{q['nome']} não põe peça na mesa contra você: a sua chance é de {diz_chance(c)}, e {_dele(E, k)} sabe que perde. Aposte prata (aceita até {int((q.get('moedas') or 0) * teto)})" if _justo(c) < X.PECA_RAZAO[0] else
+                          f"{q['nome']} não tem peça que valha perto da sua, nem os {int(_valor(it) * _justo(c))} de prata que poria contra ela") + '. Nada mudou.')
     return dict(t='peca', item=it['id'], **con)
 
 

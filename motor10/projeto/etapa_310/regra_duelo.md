@@ -13,7 +13,7 @@
 
 N.1 **O duelo a primeiro sangue** (`ato.py duelo`). Um contra um, na praça, à luz, a três casas de distância. Os dois precisam de 75% do PV para começar.
 
-- **Acaba** quando um chega à metade do PV, cai, ou baixa a arma (`Nome: render`, ou a coragem que quebra: num duelo não se foge pelas costas). **Ninguém morre:** quem cai fica caído e firme, e ninguém bate em quem caiu. Os dois à metade no mesmo instante: perde quem ficou com menos PV (a fração), e iguais, ninguém vence.
+- **Acaba** quando um chega à metade do PV, cai, baixa a arma (`Nome: render`, ou a coragem que quebra: num duelo não se foge pelas costas) ou deixa a praça (quem sai perde). **Ninguém morre:** quem cai fica caído e firme, e ninguém bate em quem caiu. Os dois à metade no mesmo instante: perde quem ficou com menos PV (a fração), e iguais, ninguém vence.
 - **O preço é de verdade:** a ferida, o fôlego, a Mana e a peça que se gasta são os da luta de sempre. Perto de 1 em cada 4 duelos deixa uma ferida grave em alguém.
 - **Quem não segura a mão.** É 1 em cada 10, é da pessoa (a mesma, sempre) e vai dito antes: "dizem que não segura a mão quando o sangue esquenta". Com ele, na metade do PV a luta **para e pergunta**:
   - `Nome: parar`: ele baixa a arma, leva um último golpe, que fere mas não mata, seguram o outro, e vale a regra. Quem não parou perde até 2 de fama.
@@ -25,7 +25,7 @@ N.1 **O duelo a primeiro sangue** (`ato.py duelo`). Um contra um, na praça, à 
 - **Ele também desafia:** `ato.py duelo` diz quem aceita ali, a arma, o que dizem da mão dele, quanto põe na mesa e a chance; `ato.py duelo NOME` abre. Uma vez a cada 28 dias em cada lugar. A pessoa aceita se a chance dele está entre 20% e 80%. Com `chance` no fim, só a conta: a de agora, com as feridas, o fôlego e o céu de agora (41).
 - **A aposta** sai dos dois e vai a quem vence:
   - `aposta=40`: prata. No desafio que chega, 15% da bolsa mais curta (de 5 a 300; menos que isso, só pela fama). Na que ele propõe, o outro põe até metade da bolsa, e **menos quanto mais certo está de perder** (com 80% de chance para o personagem, um oitavo).
-  - `aposta=ITEM`: peça contra peça, de categoria até uma acima ou abaixo; quem não tem, põe em prata o que ela vale. A arma que o outro tem na mão nunca entra.
+  - `aposta=ITEM`: peça contra peça que valha perto dela (de 0,6 a 1,5 vez o preço, e até uma categoria acima ou abaixo); quem não tem, põe em prata o que ela vale. **Quanto mais certo de perder, menos ele põe;** se a chance do personagem passa de 62%, ninguém põe peça na mesa: só prata. A arma que o outro tem na mão nunca entra.
   - `aposta=tecnica`: a arma da mão contra o jeito da técnica dele. Vencida, `habilidade.py copia` abre sem ter de vê-la três vezes (29.6). A assinatura de classe e o poder que não se copia ficam de fora.
   - Quem vence quem morreu leva a aposta do que caiu com ele.
 - **O que o duelo dá.** +2 de fama a quem vence; a experiência de quem venceu aquele nível; marca às técnicas usadas como uma luta pequena (a dureza para em 2); +1 na memória do outro, vença ou perca. **Não dá:** despojo, feito grande, cópia de graça por ter visto (só a apostada). E 1 em cada 4 vezes alguém da praça que assistiu **aprende uma técnica que ele mostrou**.
