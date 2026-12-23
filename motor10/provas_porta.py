@@ -246,6 +246,24 @@ def pt3():
         z = [m for m in missoes.todas(E).values() if m.get('perto') and m['onde'] == lid]; iguais += len(z) > 1 and z[-1]['alvo'] == z[-2]['alvo'] and len({b for e in porta.matos(E, lid) for b in caca.coleta_de(E, e) if b in P.COLHE}) > 1; pqs.append(z[-1]['porque'])
         estado.aplica(E, 'mestre', [['mundo', 'missoes', next(k for k, m in missoes.todas(E).items() if m is z[-1]), 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.garante(E, pid)
     R[f'doze seguidas no mesmo lugar: nenhuma repete a anterior, e saem {len(set(pqs))} porquês'] = iguais == 0 and len(set(pqs)) >= 5
+    # levar alguma coisa à vila vizinha: a primeira missão dele ali é sempre do mato, e depois às vezes é a estrada; quem recebe paga, lá, e quem morre antes não faz dele um faltoso
+    import viagem, regiao
+    disco_em_branco(); E, pid = nascido(6, 0); lid = E['gente'][pid]['lugar']; memo = {}; so_mato = not any(m.get('leva') for m in missoes.todas(E).values()); kinds = []
+    for _ in range(12):
+        k = max((k for k, m in missoes.todas(E).items() if m.get('perto') and m['onde'] == lid), default=None); kinds.append(missoes.todas(E)[k]['alvo'])
+        if missoes.todas(E)[k].get('leva') and len(kinds) > 9: break
+        estado.aplica(E, 'mestre', [['mundo', 'missoes', k, 'estado', 'poe', 'cumprida']], texto='a prova: feita'); porta.cria_perto(E, pid, lid, memo)
+    leva = [k for k, m in missoes.todas(E).items() if m.get('leva') and m['estado'] == 'aberta']; R[f'a primeira é do mato; depois, a estrada entra na roda ({len(set(kinds))} coisas diferentes em {len(kinds)}, a quem o mato só dava erva)'] = so_mato and len(set(kinds)) >= 4 and all(a != b for a, b in zip(kinds, kinds[1:]))
+    if not leva: R['há uma missão de levar para provar'] = False
+    else:
+        mid = leva[0]; m = missoes.todas(E)[mid]; q = m['de']; la = E['gente'][q]['lugar']; mesa = '\n'.join(missoes.mesa(E)); s = diz(missoes.toma, E, pid, mid); p0 = prata(E)
+        R['levar: o quadro diz o quê, a quem, onde, quanto e por quê, e o comando da estrada'] = m['alvo'] in mesa and E['gente'][q]['nome'] in mesa and m['porque'] in mesa and f"· de {E['gente'][m['com']]['nome']}" in mesa and 'de estrada' in mesa and 'de quem recebe' in s and f'`viagem.py ir {la}`' in s; R['levar: aqui não se entrega'] = 'espera' in (recusa(missoes.entrega, E, pid, mid) or '')
+        X = copy.deepcopy(E); f0 = X['gente'][pid].get('fama', 0); estado.aplica(X, 'mestre', [['pessoa', q, 'estado', 'poe', 'morto']], texto='a prova: morreu'); porta.garante(X, pid); R['levar: se quem ia receber morre, a missão acaba sem culpa'] = missoes.todas(X)[mid]['estado'] == 'venceu' and X['gente'][pid].get('fama', 0) == f0 and not estado.valida(X)
+        X = copy.deepcopy(E); diz(missoes.larga, X, pid, mid); R['levar: quem larga ouve de quem confiou e de quem esperava'] = _memoria(X, m['com'], pid) <= -2 and _memoria(X, q, pid) <= -2 and X['gente'][pid].get('fama', 0) < f0 and not estado.valida(X)
+        orig, viagem._encontro = viagem._encontro, lambda *a, **k: None
+        try: descansa(E, pid); s = diz(viagem.ir, E, pid, la); R['levar: a chegada diz quem espera e o comando de entregar'] = f'`missoes.py entrega {mid}`' in s and E['gente'][q]['nome'] in s
+        finally: viagem._encontro = orig
+        b0, a0 = E['gente'][pid]['moedas'], E['gente'][q]['moedas']; s = diz(missoes.entrega, E, pid, mid); R['levar: lá se entrega em mãos, e quem recebe paga e lembra'] = 'cumprida' in s and E['gente'][pid]['moedas'] == b0 + m['paga'] and E['gente'][q]['moedas'] == a0 - m['paga'] and _memoria(E, q, pid) >= 3 and _memoria(E, m['com'], pid) >= 1 and prata(E) == p0 and not estado.valida(E)
     # a quem só tem a mão da arma, o quadro pede caça bem mais vezes que lenha
     E, pid = nascido(2, 0); lid = E['gente'][pid]['lugar']; memo = {}; c, k = porta._candidatas(E, pid, lid, memo); n = 0
     for x in range(24 if c and k else 0): E['mundo']['missoes'] = {}; E['gente'][pid]['nome'] = f'Prova {x}'; mid = porta.cria_perto(E, pid, lid, memo); n += missoes.todas(E)[mid]['tipo'] == 'caça'
