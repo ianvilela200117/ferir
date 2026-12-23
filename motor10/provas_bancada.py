@@ -2,7 +2,8 @@
 """provas_bancada.py — MOTOR 10: AS PROVAS DA BANCADA INTEIRA (os ofícios como caminho).
 
 BA1 A CONTA DAS RECEITAS: cada receita e cada pedra gasta matéria do motor e custa de dois terços do que rende para cima, em toda categoria; vendida na loja (80%), a melhor mão não vira mina.
-BA2 A BOTICA NOVA: as onze receitas saem da bancada, a que não cabe na categoria é recusada, a poção que se bebe antes da luta chega à ficha de luta, o óleo vai à arma e o frasco não se bebe.
+BA2 A BOTICA NOVA: as onze receitas saem da bancada, a que não cabe na categoria é recusada, a poção que se bebe antes da luta chega à ficha de luta, o óleo vai à arma e o frasco não se bebe; a cinza e o sapo
+    valem contra todo fogo e todo veneno que o motor tem, e a mesa só os oferece quando o fogo ou o veneno já se viu (o que o mago sabe é do Mestre).
 BA3 A PEDRA: grava-se o feitiço que se sabe (o que não se sabe, a cura e a categoria baixa demais são recusados), solta-se na luta sem Mana, e some da carga.
 BA4 O FRASCO NA LUTA: a ordem é lida, pega a casa inteira (também os seus), gasta a dose; e a mesa da luta o oferece.
 BA5 A PEÇA QUE CRESCE: a luta fácil não conta, a dura conta, o grau vem com o que promete, outro dono recomeça, e o reforço só abre no grau 3.
@@ -69,8 +70,35 @@ def ba1():
     return _fim('BA1 A CONTA DAS RECEITAS', R)
 
 
+def _pele():
+    """(a BA2) quem bebeu cinza ou sapo leva a parte a menos de cada fogo e de cada veneno do motor: o sopro do dragão, o corpo que arde e a ferida que ele abre, todo feitiço de fogo, o óleo de brasa, o espinho e o enxame"""
+    import magia; import tabelas_magia as TM; R = {}; g = lambda n, **k: dict(P._g(n, None, 10, 0, 0, 'igual', 'espada'), **k); mal = lambda m, c=2: {m: B.RESISTE[c]} if m else {}
+    def par(males, outro, x=1, **k):
+        luta.semente(7); S = luta.nova([g('Rui', controla=True, **k)], [outro], 'perto', quieto=True); f, e = S['L']; f['pv'] = f['pvmax'] = 9000; f['x'], e['x'] = 0, x; f['males'] = dict(males); return S, f, e
+    def tira(males, outro, faz):
+        t = 0
+        for s in range(30): S, f, e = par(males, outro); luta.semente(s); pv = f['pv']; quieto(faz, S, f, e); t += pv - f['pv']
+        return t
+    menos = lambda m, outro, faz: (lambda a, b: a > 0 and abs(b / a - (1 - B.RESISTE[2])) < 0.04)(tira({}, outro, faz), tira(mal(m), outro, faz)); dr, el = dict(bicho='dragão', nome='Fera'), dict(bicho='elemental-do-fogo', nome='Fera'); sopra = lambda S, f, e: luta.golpe(S, e, f, e['sopro'], livre='o sopro')
+    R['o sopro do dragão fere pela metade quem bebeu a cinza Rara; o da serpe, que não é fogo, fere igual'] = menos('fogo', dr, sopra) and tira({}, dict(bicho='serpe', nome='Fera'), sopra) == tira(mal('fogo'), dict(bicho='serpe', nome='Fera'), sopra) > 0
+    R['e o corpo que arde devolve a metade'] = menos('fogo', el, lambda S, f, e: magia.fogo_de_volta(S, f, e, dict(distancia=False)))
+    fogos = [k for k, v in TM.FEITICOS.items() if v.get('elem') == 'fogo' and v.get('dado')]; R[f'e os {len(fogos)} feitiços de fogo também'] = len(fogos) >= 4 and all(menos('fogo', g('Mau'), lambda S, f, e, k=k: magia.fere(S, e, f, 100, False, k, 0)) for k in fogos)
+    def ferida(m): S, f, e = par(mal(m) if m else {}, el); quieto(luta._ferida, S, f, 'braços', False, dict(efeitos={}, queima=True, corpo=True), 200); return f['sangra'][0]
+    def oleo(m): S, f, e = par(mal(m) if m else {}, g('Mau')); e['arma']['banho'] = dict(tipo='brasa', cat=0, n=3); S['quieto'] = False; quieto(bancada.oleo_feriu, S, e, f, e['arma'], 100); return f['filetes'][0][0], ' '.join(map(str, S['log']))
+    R['e a ferida que ele abre queima a metade'] = ferida('fogo') == int(ferida(None) / 2); (q0, _), (q1, t1) = oleo(None), oleo('fogo'); R[f'e o óleo de brasa queima a metade ({q0} e {q1}), e a mesa diz o que ficou'] = q1 == int(q0 / 2) and f'({q1} por rodada)' in t1
+    def envenena(m, k):
+        for s in range(60):
+            S, f, e = par(mal(m) if m else {}, g('Mau', feiticos=[k], tradicao='verde'), 2); luta.semente(s); quieto(magia.resolve, S, e, k, *(('Rui',) if TM.FEITICOS[k]['tipo'] == 'dano' else (None, f['x'])))
+            if f['veneno']: return f['veneno'][0]
+    R['o sapo segura o veneno do espinho e o do enxame'] = all(envenena('veneno', k) == max(1, int(envenena(None, k) * (1 - B.RESISTE[2]))) for k in ('espinho', 'enxame'))
+    oferta = lambda S, f: {str(o.get('ordem')) for o in agora.opcoes(S, f)}; tem = {'cinza:0': 1, 'sapo:0': 1}; mago = lambda *k: g('Mau', feiticos=list(k), tradicao='arcano'); S, f, e = par({}, mago('seta', 'lança-de-fogo'), 6, carga=dict(tem)); antes = oferta(S, f); quieto(magia.resolve, S, e, 'lança-de-fogo', 'Rui'); depois = oferta(S, f)
+    R['a mesa não conta que o mago sabe um feitiço de fogo: a cinza só se oferece depois que ele o lança'] = 'beber cinza' not in antes and 'beber cinza' in depois; S, f, e = par({}, mago('seta', 'bola-de-fogo'), 6, carga=dict(tem)); e['canaliza'] = dict(nome='bola-de-fogo'); c1 = 'beber cinza' in oferta(S, f)
+    S, f, e = par({}, dr, 6, carga=dict(tem)); c2 = oferta(S, f); S, f, e = par({}, dict(bicho='serpe', nome='Fera'), 6, carga=dict(tem)); c3 = oferta(S, f); R['ou quando ele o canaliza, e contra o dragão; contra a serpe, a de sapo'] = c1 and 'beber cinza' in c2 and 'beber cinza' not in c3 and 'beber sapo' in c3
+    return R
+
+
 def ba2():
-    E, pid = mundo(); R = {}
+    E, pid = mundo(); R = _pele()
     for r in list(B.RECEITAS)[:10]:
         ok = False
         for _ in range(6):

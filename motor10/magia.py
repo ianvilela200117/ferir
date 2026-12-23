@@ -49,6 +49,7 @@ def grau(k): return T.FEITICOS[k]['grau']
 
 # ---------- quem é quem ----------
 FOGO = ('lança-de-fogo', 'bola-de-fogo')       # (fase 3) os feitiços de fogo (o Lambido do Fogo tira um terço deles)
+def _de_fogo(k): return k in FOGO or TM.FEITICOS.get(k, {}).get('elem') == 'fogo'      # (a bancada inteira) para a pele de cinza e o couro que aprendeu, todo feitiço de fogo é fogo: a chuva de brasa, a queda de estrela, o que se temperou de fogo
 def tem(f, t): return t in (f.get('tracos') or ())
 def ve(f, k): return (f.get('est') or {}).get(k)                     # o estado k (o prazo ou o valor), ou None
 def sem_vida(f): return tem(f, 'sem vida')
@@ -272,7 +273,9 @@ def dano_aco(S, a, e, w, dano):
 def fogo_de_volta(S, a, e, w):
     """o corpo ardente: quem o golpeia de perto leva o fogo de volta (4 por degrau da categoria do corpo: tabelas_magia.ardente_fogo)"""
     if w['distancia'] or w.get('area') or a['estado'] != 'pe' or L.dist(a, e) > 1 or tem(a, 'ardente'): return
-    q = TM.ardente_fogo(e.get('cat_corpo', 0)); a['pv'] -= q; S['dano_r'] += q / a['pvmax']
+    q = TM.ardente_fogo(e.get('cat_corpo', 0))
+    if a.get('males'): import unica_oficio; q = unica_oficio.morde(a, 'fogo', q)      # (a bancada inteira) a pele de cinza
+    a['pv'] -= q; S['dano_r'] += q / a['pvmax']
     L.diz(S, f"    o fogo de {e['nome']} queima {a['nome']} ({max(a['pv'], 0)}/{a['pvmax']})")
     if a['pv'] <= 0: L._cai(S, a, 0)
 
@@ -493,7 +496,7 @@ def fere(S, a, e, dano, crit, k, c, queima=False, atordoa=0):
     """o fim de um feitiço que tira PV: a ferida, a queda, a moral, a concentração e a fase (como o fim do golpe de aço)"""
     if S.get('unicas'): dano = unica_luta.feitico(S, a, e, dano, k)      # (a parte 10) a haste que chama o raio, a mão que o fecha, o escudo no caminho
     if dano > 0 and e.get('dons') and k in FOGO and L._fdom(e, 'lambido_fogo'): dano = int(dano * TD.LAMBIDO)      # (fase 3) o Lambido do Fogo: o fogo tira dele um terço a menos
-    if e.get('males') and a is not e and dano > 0: import unica_oficio; dano = min(unica_oficio.morde(e, 'feitiço', dano), unica_oficio.morde(e, 'fogo', dano) if k in FOGO else dano)      # (a parte 10) o couro que aprendeu
+    if e.get('males') and a is not e and dano > 0: import unica_oficio; dano = min(unica_oficio.morde(e, 'feitiço', dano), unica_oficio.morde(e, 'fogo', dano) if _de_fogo(k) else dano)      # (a parte 10) o couro que aprendeu
     if S.get('da_gente'): import unica_gente; dano = unica_gente.feitico(S, a, e, dano, k)      # (a etapa 310, a parte 10) o santo de pau
     e['pv'] -= dano; e['agressor'] = a['nome']; conta(S, k + '_acertos'); conta(S, k + '_dano', dano); conta(S, k + '_frac', dano / e['pvmax'])
     if dano > 0 and a is not e: L._feriu(a, e)                                # (fase 3) feriram
@@ -546,6 +549,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
     """o feitiço sai (o curto, na hora; o longo, no começo do turno seguinte). (Fase 1b) O Domínio: os dados rolados duas vezes (e, fase 5b, TE.DOMINIO_CONJ na Conjuração); a Refletora: o feitiço volta em quem lançou (fase 5b: com TE.REFLETORA_DANO do dano)
     (rola de novo, contra ele; o dano devolvido leva a Chama de quem lançou)"""
     sp = TM.FEITICOS[k]; t = sp['tipo']; bon, c, vezes, dom, fm = conj(S, f, k, fonte); bon += TM.FORCADO * forc; conta(S, 'lances')
+    if _de_fogo(k) or sp.get('veneno'): f.setdefault('soltou', []).append('fogo' if _de_fogo(k) else 'veneno')      # (a bancada inteira) o fogo e o veneno que a mesa já viu sair dele (bancada.a_vista)
     if dominio: bon += TE.DOMINIO_CONJ                              # (fase 5b) o Domínio também firma a mão: soma na Conjuração do feitiço que ele solta
     if fonte is None and f.pop('_sangue', None) and T.FEITICOS[k]['grau'] < 4:      # (fase 3) a Jura do Sangue no Feitiço: o feitiço sai um grau acima no efeito (um dado a mais; o prazo, uma rodada a mais), nunca acima do grau 4
         sp = dict(sp, **({'dado': _um_a_mais(sp['dado'])} if sp.get('dado') else {}), **({'dado_outro': _um_a_mais(sp['dado_outro'])} if sp.get('dado_outro') else {}),
@@ -585,6 +589,7 @@ def resolve(S, f, k, alvo=None, casa=None, fonte=None, forc=0, forcado=False, ca
             if tirou > 0 and sp.get('rouba') and f['estado'] == 'pe' and f['pv'] < f['pvmax']:
                 g = min(f['pvmax'] - f['pv'], int(tirou * sp['rouba'])); f['pv'] += g; S['dano_r'] -= g / f['pvmax']; L.diz(S, f"    {f['nome']} recupera {g} ({f['pv']}/{f['pvmax']})")
             if tirou > 0 and sp.get('veneno') and e['estado'] == 'pe' and not sem_vida(e) and L._jura(e) != 'corpo_pedra' and not (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')):      # (fase 3) a Jura do Corpo de Pedra: não se envenena
+                if e.get('males'): sp = dict(sp, veneno=(sp['veneno'][0] * (1 - e['males'].get('veneno', 0)), sp['veneno'][1]))      # (a bancada inteira) a pele de sapo
                 q = max(1, int(tirou * sp['veneno'][0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), max(1, sp['veneno'][1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
                 L.diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
             return
@@ -711,6 +716,7 @@ def _rouba(S, f, tirou, fr):
 
 def _envenena(S, e, tirou, v, c):
     if e['estado'] != 'pe' or sem_vida(e) or L._jura(e) == 'corpo_pedra' or (e.get('classe') and classe.aguenta(S, e, 'veneno', 'o veneno')): return
+    if e.get('males'): v = (v[0] * (1 - e['males'].get('veneno', 0)), v[1])      # (a bancada inteira) a pele de sapo
     q = max(1, int(tirou * v[0])); ant = e['veneno'] or [0, 0]; e['veneno'] = [max(q, ant[0]), max(1, v[1] - (unica_luta.menos_mal(S, e) if e.get('unicas') else 0))]; e['veneno_cat'] = max(e.get('veneno_cat', 0), c)
     L.diz(S, f"    o veneno entra em {e['nome']} ({e['veneno'][0]} por rodada)")
 

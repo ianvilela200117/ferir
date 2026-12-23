@@ -131,13 +131,22 @@ def o_encanto(es, cab):
     return nm.split() if nm else cab
 
 
+def a_vista(S, f, mal):
+    """o fogo ou o veneno do outro lado que a mesa já viu: o corpo da fera, o feitiço que alguém canaliza, o que já saiu nesta luta. O que o mago sabe e ainda não lançou é do Mestre: a oferta da poção não o conta"""
+    MG = _mg(); outros = [e for e in S['L'] if e['lado'] != f['lado'] and e['estado'] == 'pe']
+    for e in outros:
+        tr = e.get('tracos') or (); c = (e.get('canaliza') or {}).get('nome')
+        if mal in (e.get('soltou') or ()): return True
+        if mal == 'fogo' and ('ardente' in tr or (e.get('sopro') and str(e.get('bicho') or '').startswith('dragão')) or (c and MG._de_fogo(c))): return True
+        if mal == 'veneno' and ('veneno' in tr or (c and TM.FEITICOS[c].get('veneno'))): return True
+    return False
+
+
 def vale_beber(S, f, n):
     """a poção nova serve de alguma coisa agora? (a mesa só mostra a que serve)"""
-    outros = [e for e in S['L'] if e['lado'] != f['lado'] and e['estado'] == 'pe']; tr = lambda *ts: any(t in (e.get('tracos') or ()) for e in outros for t in ts)
     if n == 'fôlego': return f['fol'] < f['folmax']
     if n == 'coruja': return 'escuro' in S['tempo'] and 'noturno' not in (f.get('tracos') or ())
-    if n == 'cinza': return bool(f.get('males', {}).get('fogo', 0) == 0 and (any(e.get('sopro') for e in outros) or tr('ardente') or any(k in _mg().FOGO for e in outros for k in e.get('feiticos') or ())))
-    if n == 'sapo': return bool(f.get('males', {}).get('veneno', 0) == 0 and (tr('veneno') or any(k == 'espinho' for e in outros for k in e.get('feiticos') or ())))
+    if n in B.PELE: return not (f.get('males') or {}).get(B.PELE[n], 0) and a_vista(S, f, B.PELE[n])
     return True
 
 
@@ -187,6 +196,7 @@ def atira(S, f, bem, x):
     de Agilidade + o bônus da categoria do frasco, contra a Defesa sem escudo e sem arma; o dano divide pela guarda (o amuleto, ou 0,6 da armadura do tronco). O fumo não erra."""
     MG = _mg(); L = _L(); n, _, c = bem.partition(':'); c = int(c); d = B.FRASCOS[n]
     f['carga'][bem] -= 1; gs = f.setdefault('gastou', {}); gs[bem] = gs.get(bem, 0) + 1; f['_atirou'] = S['r']; MG.conta(S, 'frascos')
+    if n == 'fogo': f.setdefault('soltou', []).append('fogo')
     if f['carga'][bem] <= 0: f['carga'].pop(bem)
     al = [e for e in L.de_pe(S) if e['x'] == x and e is not f][:TM.AREA_ALVOS]
     L.diz(S, f"  {f['nome']} atira {nome_frasco(n, c)} na casa {x}" + ('' if al else ': quebra no chão, em ninguém'))
@@ -253,9 +263,9 @@ def oleo_feriu(S, a, e, w, dano):
     b['n'] -= 1; iid = (S['itens'].get(w['item']) or {}).get('id')
     if iid and iid not in a.setdefault('venenos_gastos', []): a['venenos_gastos'].append(iid)
     if b['tipo'] == 'brasa' and e['estado'] == 'pe':
-        q = max(1, int(dano * B.OLEO_BRASA[0] * _rende(w)))
-        if e.get('males'): import unica_oficio; q = unica_oficio.morde(e, 'fogo', q)
-        L._filete(S, e, q, B.OLEO_BRASA[1], 'fogo', soma=True); L.diz(S, f"    o óleo de brasa pega em {e['nome']} ({q} por rodada)")
+        tinha = list(e['filetes']); L._filete(S, e, max(1, int(dano * B.OLEO_BRASA[0] * _rende(w))), B.OLEO_BRASA[1], 'fogo', soma=True); a.setdefault('soltou', []).append('fogo')
+        novo = next((x for x in e['filetes'] if not any(x is y for y in tinha)), None)      # (o _filete já desconta a pele de cinza, e em quem o fogo não pega não abre nada: a mesa diz o que ficou)
+        if novo: L.diz(S, f"    o óleo de brasa pega em {e['nome']} ({novo[0]} por rodada)")
     if b['n'] == 0: L.diz(S, f"    o {B.OLEO[b['tipo']]} na arma de {a['nome']} acabou")
 
 
