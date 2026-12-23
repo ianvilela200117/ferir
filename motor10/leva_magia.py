@@ -58,6 +58,7 @@ def respondeu(E, pares, abertas, dito=None):
     for n, letra in pares:
         q = abertas[n]; C = q.get('chaves') or {}; frase = ' ' + ' '.join(''.join(c if c.isalnum() else ' ' for c in T.chave_nome(str(dito))).split()) + ' ' if dito else ''
         f = C.get(letra) or next((x for x in sorted(C.values(), key=len, reverse=True) if frase and f' {T.chave_nome(x)} ' in frase), None)      # "quero o de vigiar", "fio aceso", "BREU": o nome em qualquer lugar da frase
+        if q.get('licao') and dito and not f and q['licao'] in licao_falta(E, estado.eu(E)): out.append('Nada se aplicou: isso não é um dos que ele pode ter aprendido em casa. ' + ' '.join(voce(E, estado.eu(E)))); continue      # (a conferência) a escolha fechava calada, sem feitiço nenhum
         if not q.get('licao') or not f: continue
         out.append(licao(E, estado.eu(E), f)); r = next(r for r in reversed(t['respondidas']) if r.get('n') == n); r['opcao'] += FEITO
     return out

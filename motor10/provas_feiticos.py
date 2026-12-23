@@ -1219,7 +1219,34 @@ def fe16(n):
     return _fim('FE16 A MESA SÓ OFERECE O QUE FARIA', Q)
 
 
-BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16}
+# ---------- FE17: a conferência (o que um segundo par de olhos achou, uma linha por defeito) ----------
+def fe17(n):
+    import encanto, tempero
+    Q = {}; onde = {EU: 0, 'o Aldo': 0, 'b1': 5, 'b2': 9}
+    with do_seu_jeito(('sombra', 'ligeiro', 'sangrento'), ('aguaceiro', 'ligeiro', 'sangrento'), ('seta', 'longe', 'sangrento'), ('seta', 'longe', 'caro')) as (sb, ag, sg, cr):
+        def no_escuro(k): S, f = cena([k, 'unha-da-noite'], pos=onde); turno(S, f) if manda(S, f'lancar {k}') is None else None; return S, f
+        (S, f), (S2, f2) = no_escuro(sb), no_escuro('sombra'); Q['a sombra do seu jeito não cega quem a chamou, como a de sempre'] = 'escuro' in S['tempo'] and MG.mira(S, f, q(S, 'b1'), False) == MG.mira(S2, f2, q(S2, 'b1'), False) == 0 and MG.mira(S, q(S, 'b1'), f, False) < 0
+        S, f = cena([ag], pos=onde); q(S, 'o Aldo')['filetes'] = [[5, 3, 'fogo', True]]; r = manda(S, f'lancar {ag}'); turno(S, f); i = len(S['log']); luta._fecha_rodada(S); Q['a chuva do seu jeito apaga o fogo, como a de sempre'] = r is None and any('a água apaga o fogo em o Aldo' in x for x in S['log'][i:])
+        MG.poe_campo(S, f, 'sombra'); MG.poe_campo(S, q(S, 'b1'), sb); MG.acaba_campo(S, 'sombra'); a = 'escuro' in S['tempo']; MG.acaba_campo(S, sb); Q['duas sombras: some uma, e a outra ainda escurece; some a outra, e volta a luz'] = a and 'escuro' not in S['tempo']
+        S, f = cena([sg], pos=onde); f['encantos'] = [dict(item=f['arma']['item'], idx=0, feitico=sg, grau=2, cat=2, carregado=True, dorme=False, nome='a peça')]; pv = f['pv']; MG.lanca(S, f, sg, 'b1', fonte=0); Q['o preço em sangue sai também quando o feitiço vem gravado na peça'] = pv - f['pv'] == int(f['pvmax'] * 0.04)
+        try: encanto.gravar({}, 'x', 'y', cr); r = ''
+        except (SystemExit, KeyError) as e: r = str(e)      # (sem a recusa, passa daqui e cai no mundo vazio)
+        Q['o que tem o preço na Mana não se grava em peça (ela não gasta Mana)'] = 'não se grava' in r and 'Mana' in r
+    S, f = cena(['névoa'], pos=onde); MG.poe_campo(S, f, 'névoa', 'neblina'); MG.poe_campo(S, f, 'névoa', 'lama'); a = list(S['tempo']); MG.acaba_campo(S, 'névoa'); Q['a neblina que vira lama sai do tempo, e no fim não fica nenhuma'] = a == ['lama'] and not S['tempo'] or print(a, S['tempo'])
+    S, f = cena(['aguaceiro'], pos=onde); MG.poe_campo(S, f, 'aguaceiro'); MG.poe_campo(S, q(S, 'b1'), 'aguaceiro'); MG.acaba_campo(S, 'aguaceiro'); Q['a chuva que outro chama por cima acaba com ele, e não fica até o fim da luta'] = 'chuva' not in S['tempo']
+    E, pid = nascido('torre', 'a'); p = E['gente'][pid]; p['maestria']['arcano'] = 4; p['mana'] = estado.mana_max(p); p['feiticos'] = ['seta', 'faísca', 'prender', 'escudo']
+    E['mundo'].setdefault('oculto', {})['feitiço/olho-dágua'] = dict(base='seta', ganho='longe', perda='caro', nome='Olho dÁgua', autor=pid)
+    with pasta(E):
+        for nm in ('Seta Cheia', 'Prender em Casa', 'Escudo Sempre'): Q[f'"{nm}" é como se manda o feitiço na luta: o nome é recusado'] = 'palavra da ordem' in (comando('tempero', 'faz', 'seta', 'longe', 'caro', nm)[0] or '')
+        Q['o nome que cairia na mesma chave de outro é recusado (escrevia por cima dele)'] = 'se confunde com' in (comando('tempero', 'faz', 'seta', 'longe', 'caro', "Olho d'Água")[0] or '')
+        Q['o nome comum que começa como outro feitiço segue valendo'] = not comando('tempero', 'faz', 'seta', 'longe', 'caro', 'Seta de Vidro', 'blocos=1')[0]
+    tempero.registra(dict(mundo=dict(oculto={})))
+    E, pid = nascido('druida', 'a')
+    with pasta(E): k = _abertas(E)['feitico']['n']; r, t, D = comando('turno', 'livre', str(k), 'quero a queda de estrela'); Q['a última lição, por escrito, com um feitiço que ele não pode ter: diz que nada se aplicou, e a lista'] = not r and 'Nada se aplicou' in t and 'magia_mundo.py licao' in t and 'granizo' not in t.split('Nada se aplicou')[1] or print(r, t)
+    return _fim('FE17 A CONFERÊNCIA', Q)
+
+
+BANCO = {'fe1': fe1, 'fe2': fe2, 'fe3': fe3, 'fe4': fe4, 'fe5': fe5, 'fe6': fe6, 'fe7': fe7, 'fe8': fe8, 'fe9': fe9, 'fe10': fe10, 'fe11': fe11, 'fe12': fe12, 'fe13': fe13, 'fe14': fe14, 'fe15': fe15, 'fe16': fe16, 'fe17': fe17}
 def provas(n=60, so=None):
     out = []
     for k, f in BANCO.items():
