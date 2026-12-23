@@ -134,6 +134,8 @@ def errou(S, a, e, k=None):
     jogador comanda para: é a hora de cobrar)"""
     if k and H.ARTES[k].get('contra') == 'firmeza' or not na_guarda(e) or e['estado'] != 'pe' or a['estado'] != 'pe' or L.dist(a, e) > N.GUARDA_CASAS or a.get('abriu', -1) > S['r']: return
     a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: ESTÁ ABERTO")
+    if e.get('cobra_t') == e['turnos_n']: return            # (a luta já parou nesta guarda: quem se abre depois do primeiro fica no quadro, e a mesa não pergunta quatro vezes a mesma coisa)
+    e['cobra_t'] = e['turnos_n']
     L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO (a hora de cobrar: `{e['nome']}: fazer hora certa {L.TB.contrai('em ' + a['nome'])}`)", so_controlado=True)
 
 
@@ -171,6 +173,20 @@ def de_novo(S, f, k, gr, w, alvo):
         f['_arte'] = dict(k=k, gr=gr, acerto=HB._an(k, 'acerto', gr, 0), dano=HB._an(k, 'dano', gr, 1.0))
         try: L.golpe(S, f, es[0], w, livre=HB.nome(k))
         finally: f.pop('_arte', None)
+
+
+def mao_livre(k): return bool((H.ARTES.get(k) or {}).get('mao_livre'))
+
+
+def punhado(S, f, e, w, k, gr):
+    """A OUTRA MÃO É QUE JOGA (a linha com mao_livre: a Areia nos Olhos). O acerto e o peso do golpe são os dele, e nada da arma que está na outra mão vai junto nem se gasta: o efeito, a dose, o óleo e o fio dela
+    ficam; a besta continua carregada; o poder da peça de lenda e o remate da única esperam o golpe de verdade; e o primeiro golpe da luta ainda está por vir (o Primeiro Talho não vai num punhado de terra)"""
+    w = dict({c: w[c] for c in N.DA_MAO if c in w}, nome='a mão livre', item=(f.get('punho') or w)['item'], efeitos={'nao_quebra': True}, distancia=False, haste=False, recarga=0)
+    fica = {c: f.pop(c) for c in N.FICA_NA_ARMA if c in f}; f['classe_bateu'] = True; f['_arte'] = dict(k=k, gr=gr, acerto=HB._an(k, 'acerto', gr, 0), dano=HB._an(k, 'dano', gr, 1.0))
+    try: L.golpe(S, f, e, w, livre=HB.nome(k))
+    finally:
+        for c in ('_arte',) + N.FICA_NA_ARMA: f.pop(c, None)
+        f.update(fica)
 
 
 # ---------- a perna presa pelo Agarrão, na luta sem magia (na de magia, o prazo é do magia.fim_turno) ----------

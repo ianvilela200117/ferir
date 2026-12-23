@@ -364,7 +364,7 @@ def tecnica_dano(a):
     só com PESO['roda'] = 'batida'), a declarada, o trunfo no dano, o Golpe de Voto, o golpe no Rito de Veia"""
     import tabelas_dons as TD                               # (o conserto da fase 3, DESENHO 12.5) da Roda, só o FECHO põe peso (a batida não: com ela, a Roda 1 passava do Grande Dom); `roda='batida'` volta
     hg = a.get('_hg') or {}
-    return bool(a.get('_arte') or (hg.get('roda') and TD.PESO.get('roda') == 'batida') or hg.get('fecho') or hg.get('decl') or hg.get('trunfo_dano') or hg.get('voto') or hg.get('rito'))
+    return bool(a.get('_arte') and not novas.mao_livre(a['_arte']['k']) or (hg.get('roda') and TD.PESO.get('roda') == 'batida') or hg.get('fecho') or hg.get('decl') or hg.get('trunfo_dano') or hg.get('voto') or hg.get('rito'))
 
 
 def rito_dado(f):
@@ -770,7 +770,7 @@ def arte_pode(S, f, k, alvo=None, casa=None, pagou=True, na_ordem=False):
         return 'nao', f"{nome(k)} pede {' ou '.join(H.ARTE_ARMAS[h['arvore']])} na mão"
     pede = novas.falta(S, f, k, alvo, w, na_ordem) if novas.minha(k) else None      # (a equipe, novas) o escudo, o estado do alvo, o descanso do gesto, uma vez em cada inimigo
     if pede: return pede
-    if w['distancia'] and f['recarga'] > 0 and h['alvo'] != 'si' and not na_ordem: return 'espera', 'a arma está por recarregar'
+    if w['distancia'] and f['recarga'] > 0 and h['alvo'] != 'si' and not na_ordem and not novas.mao_livre(k): return 'espera', 'a arma está por recarregar'
     fo, mn = _arte_custo(S, f, k, w)
     if mn and (f.get('mana') or 0) < mn: return 'nao', f"{nome(k)} pede {mn} de Mana ({f['nome']} tem {f.get('mana') or 0})"
     tem_f = f['fol'] - (0 if pagou else L._peso(S, f))
@@ -853,11 +853,12 @@ def arte_faz(S, f, k, alvo=None, casa=None):
         for e in es:
             if f['estado'] != 'pe' or S['fim']: break
             if e['estado'] != 'pe': continue
+            if novas.mao_livre(k): novas.punhado(S, f, e, w, k, gr); continue      # (a equipe, novas) a outra mão é que joga: a arma nem bate, nem se gasta, nem descarrega
             f['_arte'] = dict(k=k, gr=gr, acerto=_an(k, 'acerto', gr, 0), dano=_an(k, 'dano', gr, 1.0))
             try: L.golpe(S, f, e, w, livre=nome(k))
             finally: f.pop('_arte', None)
         if h['alvo'] == 'um' and _an(k, 'golpes', gr, 1) > 1: novas.de_novo(S, f, k, gr, w, alvo)      # (a equipe, novas) a pequena de dois golpes (as Duas Setas)
-        if w['distancia']: f['recarga'] = w['recarga']
+        if w['distancia'] and not novas.mao_livre(k): f['recarga'] = w['recarga']
         if h['g'].get('recua') and f['estado'] == 'pe' and not L._nao_anda(S, f):
             q = _desliza(S, f, -L.frente(f), _an(k, 'recua', gr))
             if q: L.diz(S, f"    {f['nome']} recua {q} casa{'s' if q > 1 else ''} sem dar abertura")
