@@ -349,7 +349,7 @@ def _preco_diz(o, n, v, lado, extra=None, ordem=False):
     """o preço de um uso com o veio, em palavras: o exposto da FUNDA, a vez a mais da LARGA. ordem: o da linha das ORDENS DE AGORA, que a tela do celular corta em V.CABE_PRECO letras: o exposto vai curto e cedo, para nunca ser ele o cortado"""
     b = _sem(o['chave']); ja = ('acao', 'folego_custa', 'mana_custa', 'pv', 'reacao', 'prata', 'divida', 'cansaco', 'fome') if lado == 'luta' else ()
     def diz(x):
-        t = [_frase(V.FRASE_PRECO[k], w) for k, w in x.items() if k in V.FRASE_PRECO and k not in ja and w and _do_preco(x, k)]
+        t = [_frase(V.FRASE_PRECO_NELA.get((_sem(o['chave']), k), V.FRASE_PRECO[k]), w) for k, w in x.items() if k in V.FRASE_PRECO and k not in ja and w and _do_preco(x, k)]
         if lado == 'luta': import unica_luta; return ', '.join([unica_luta._preco(x, b)] + t)
         return ', '.join(t + [f'{q} de {m} da carga' for m, q in (x.get(V.MATERIA) or {}).items()]) or 'nada'
     t = diz(n)
@@ -358,7 +358,7 @@ def _preco_diz(o, n, v, lado, extra=None, ordem=False):
         ps = t.split(', '); i = 2 if len(', '.join(ps[:2] + [V.EXPOSTO_CURTO])) <= V.CABE_PRECO else 1; return ', '.join(ps[:i] + [V.EXPOSTO_CURTO] + ps[i:])
     if v == 'fundo' and lado == 'luta': t += ', ' + (expoe_diz() if expoe(b) else V.GUARDA_DOBRA_DIZ)
     if extra:
-        t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k)}, b); sem = palavras({k: x for k, x in e.items() if x and not f.get(k)}, b)
+        t += f"; a vez a mais: {diz(extra)}"; e, f = _efeito(n), _efeito(extra); menos = palavras({k: x for k, x in f.items() if x != e.get(k) and k != 'cansaco' and not (k == 'defesa' and b in V.GUARDA_ABERTA)}, b); sem = palavras({k: x for k, x in e.items() if x and k != 'cansaco' and not f.get(k)}, b)
         if menos or sem: t += f", e vale menos ({' · '.join(x for x in (menos, sem and 'sem: ' + sem) if x)})"
         if (n.get('cansaco') or 0) < 0: t += f", e tira {V.CANSA_LARGO} de cansaço a menos"
     return t
