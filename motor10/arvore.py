@@ -130,6 +130,18 @@ def grau_do(k, hab):
     return A.GRAU_APELAO if H.apelao(hab) else A.GRAU_DO_DEGRAU[d]
 
 
+def efeitos_poe(E, pid, k):
+    """os efeitos do evento que compra o nó: o nó, e cada habilidade que ele dá (origem 'arvore', no grau do degrau; a que já existe sobe ao grau, se estava abaixo)"""
+    p = E['gente'][pid]; n = NOS[k]; ef = [['pessoa', pid, 'arvore', 'poe', k]]
+    hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
+    for e in n['ef']:
+        if e[0] != 'hab': continue
+        g = grau_do(k, e[1])
+        if e[1] not in hb: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=g)])
+        else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=max(g, int(hb[e[1]].get('grau', 0))))])
+    return ef
+
+
 def tranca(p, hab):
     """(a equipe, acertos) até que grau o talento desta pessoa, no caminho da habilidade, deixa a habilidade ir (o Negado, o Adepto; o Lerdo, o Mestre; os outros, o topo)"""
     import tabelas_habilidades as H, habilidade, talento
@@ -142,18 +154,6 @@ def trancadas(p, ks):
     if not p: return ''
     L = [(H.HABILIDADES[e[1]]['nome'], tranca(p, e[1]), grau_do(k, e[1])) for k in ks for e in NOS[k]['ef'] if e[0] == 'hab' and k not in tem(p) and tranca(p, e[1]) < grau_do(k, e[1])]
     return f"o talento de {p['nome']} tranca: " + '; '.join(f'{n} nasce {H.GRAUS[t]}, e não {H.GRAUS[g]}' for n, t, g in L) if L else ''
-
-
-def efeitos_poe(E, pid, k):
-    """os efeitos do evento que compra o nó: o nó, e cada habilidade que ele dá (origem 'arvore', no grau do degrau; a que já existe sobe ao grau, se estava abaixo)"""
-    p = E['gente'][pid]; n = NOS[k]; ef = [['pessoa', pid, 'arvore', 'poe', k]]
-    hb = p.get('habilidades') if isinstance(p.get('habilidades'), dict) else {}
-    for e in n['ef']:
-        if e[0] != 'hab': continue
-        g = grau_do(k, e[1])
-        if e[1] not in hb: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=g)])
-        else: ef.append(['pessoa', pid, 'habilidade', 'aprende', dict(chave=e[1], origem='arvore', grau=max(g, int(hb[e[1]].get('grau', 0))))])
-    return ef
 
 
 # ---------- o que os nós somam (os ganchos) ----------

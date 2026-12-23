@@ -1404,8 +1404,8 @@ def _pessoa_hab(E, pid, p, campo, raiz, sub, op, val, ef):
         if kind not in H.letras_origem(k) + ('classe', 'copia', 'arvore') and not (kind == 'licao' and _TIPO[0] in CLASSE_EVENTOS['deixa']): return _erro(ef, f'{H.HABILIDADES[k]["nome"]} não nasce {H.ORIGEM_DIZ[kind]} (as origens dela: {", ".join(H.ORIGEM_DIZ[x] for x in H.letras_origem(k))})')
         if kind == 'copia' and H.apelao(k): return _erro(ef, 'o apelão não se copia')
         if kind == 'mestre' and ':' in str(org) and str(org).split(':', 1)[1] not in E['gente']: return _erro(ef, f'o mestre "{str(org).split(":", 1)[1]}" não existe')
-        if kind == 'arvore' and _int(g): g = min(g, __import__('arvore').tranca(p, k))      # (a equipe, acertos) o talento que tranca (o Negado, o Lerdo) recebe a habilidade do nó até onde pode: o evento recusava, ou o save ficava torto
         hb = p.setdefault('habilidades', {})
+        if kind == 'arvore' and _int(g): g = min(g, __import__('arvore').tranca(p, k))      # (a equipe, acertos) o talento que tranca (o Negado, o Lerdo) recebe a habilidade do nó até onde pode: o evento recusava, ou o save ficava torto
         if k in hb:
             velha = _hab_kind(hb[k].get('origem'))
             if kind == 'arvore':                            # (a build) o nó dá a que já existe: a origem passa à árvore, o grau sobe ao do degrau (as marcas, no mínimo as do grau)
