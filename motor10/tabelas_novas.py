@@ -161,20 +161,24 @@ FRASE = {
 DA_MAO = ('cat', 'dado', 'golpe', 'alcance', 'maos', 'mult', 'acerto', 'aparo', 'folego', 'fmult', 'd4', 'mao')
 FICA_NA_ARMA = ('lenda', 'coruja', 'lobo_c', 'uni_na_mao', 'uni_mao', 'classe_golpes', 'classe_bateu')
 
+# ---------- A ARMA QUE SE RECARREGA: sai uma técnica por turno, e ela pesa num golpe de dois ou três; na besta, que dá um tiro e recarrega, pesa em quase todos. Medido no duelo de besta (o nível 50, tudo Raro,
+# o Perito): o Tiro Firme dava +20, a Flecha de Brasa +19 e a Veia da Pedra +17, e nada pequeno passa de +15. Na besta, estas três somam A METADE: no acerto, no que fere a mais e no fogo ----------
+MEIA_NA_BESTA = ('tiro_firme', 'flecha_brasa', 'veia_pedra')
+
 
 def linha(k): return ARTES_NOVAS.get(k) or GESTOS.get(k)
 CAMPOS = ('so_em', 'uma_vez', 'escudo', 'recarga', 'pv', 'mao_livre')      # os campos que só o novas.py sabe ler: a linha de outra parte do motor que os traga passa por ele também
 
 
-def frase(k, grau=0):
-    """a frase de leigo de k ('' se não é daqui), com os números da casa ou do grau de quem a tem"""
+def frase(k, grau=0, meia=False):
+    """a frase de leigo de k ('' se não é daqui), com os números da casa ou do grau de quem a tem (meia: na besta, as de MEIA_NA_BESTA)"""
     h = linha(k)
     if not h or k not in FRASE: return ''
     def v(c):
         x = h['g'].get(c); x = x[max(0, min(5, int(grau)))] if x is not None else 0
         if c == 'cega': return f'{x[0]}'.replace('-', '−')
         if c in ('queima', 'sangra'): return x[1]
-        return round(100 * (x - 1)) if c == 'dano' else x
+        return round(100 * (x - 1) * (.5 if meia else 1)) if c == 'dano' else x // 2 if meia and c == 'acerto' else x
     return FRASE[k].format(**{c: v(c) for c in ('acerto', 'dano', 'cega', 'queima', 'sangra', 'alvos', 'defesa', 'devolve') if '{' + c + '}' in FRASE[k]})
 
 
