@@ -245,7 +245,7 @@ def so1(n):
         gs = sorted((x for x, q in E0['gente'].items() if q.get('estado') == 'vivo' and q.get('papel') and x != pid and (q.get('classe') or q.get('artes')) and 8 <= q.get('nivel', 0) <= 45), key=lambda x: (-E0['gente'][x]['nivel'], x))
         with PMA.pasta():
             for i in range(min(k, len(bocas))):
-                E = copy.deepcopy(E0); sid, ant = bocas[i]; com = gs[3 * i:3 * i + 3]; mid = E['lugares'][sid]['masmorra']; casa = next(v for v in E['lugares'][mid]['vizinhos'] if v in E['lugares'])
+                E = copy.deepcopy(E0); sid, ant = bocas[i]; com = gs[3 * i:3 * i + 3]; mid = E['lugares'][sid]['masmorra']; casa = next(v for v in E['lugares'][mid]['vizinhos'] if v in E['lugares']); E['lugares'][ant].update(bichos={}, chefe=None)      # (a passagem atrás do grupo está livre: com gente nela, não há boca)
                 for x in [pid] + com: E['gente'][x].update(lugar=casa, corpo=dict(fome=0, sono=0, cansaco=0), pv=estado.pv_max(E['gente'][x]))
                 E['gente'][pid]['carga']['tocha'] = 9; quieto(MS.descer, E, pid, mid, com=com, ordem=com + [pid], luz='tocha', quem_luz=pid)
                 d = json.loads(json.dumps(desc(E, pid))); d.update(sala=sid, anterior=ant, caminho=[ant, sid], fase='anda', encontro=None, armadilha=None); MS._marca(E, pid, d, 'a prova põe o grupo ali')
@@ -391,6 +391,25 @@ def so3(n):
             r = quieto(MS.luta_roda, E, 'eu', [f"{E['gente']['eu']['nome']}: recuar"])
         R['na entrada, quem larga a luta sai da masmorra'] = E['gente']['eu']['estado'] != 'vivo' or r['fase'] == 'fim' and desc(E) is None and 'larga o campo e sai da masmorra' in r['texto'] and E['lugares']['cripta_1']['bichos'].get('esqueleto', 0) >= 1 and estado.valida(E) == []
         E = na_escada({'esqueleto': 2}, vem=False); E['gente']['eu']['marca']['masmorra']['anterior'] = 'cripta_2'; E['lugares']['cripta_2'].update(bichos={}, armadilhas=[]); quieto(MS.recuar, E, 'eu'); R['quem volta de dentro e acha gente na escada recua para dentro'] = desc(E)['sala'] == 'cripta_2'
+        # gente na escada, e o grupo calado: `descer escondido` chega sem se anunciar, e na volta `sair` passa ao largo deles (antes: a escada só se abria às claras, `sair` mandava `recuar`, e `recuar` levava para dentro: só restava lutar)
+        def calado_na_escada(v, esc=True):
+            E = PMA.vila(); E['lugares']['cripta_1']['bichos'] = {'esqueleto': 2}; E['lugares']['cripta_2'].update(bichos={}, armadilhas=[])
+            with dado(v): quieto(MS.descer, E, 'eu', 'cripta', luz='tocha', quem_luz='eu', escondido=esc)
+            return E
+        E = calado_na_escada(19); viu = [desc(X)['encontro']['viu'] for X in (E, calado_na_escada(1), calado_na_escada(19, False))]; lan = desc(E)['lances']; chega = '\n'.join(MS.le_encontro(E, 'eu')); nao1 = recusa(MS.sair, E, 'eu') or ''
+        with dado(19): quieto(MS.contornar, E, 'eu', 'cripta_2'); quieto(MS.voltar, E, 'eu')
+        volta = '\n'.join(MS.le_encontro(E, 'eu')); ha = sombra.saida_do_encontro(E, 'eu', desc(E)); F = json.loads(json.dumps(E))
+        with dado(1): quieto(MS.sair, F, 'eu')
+        nao2 = recusa(MS.sair, F, 'eu') or ''
+        with dado(19): r = quieto(MS.sair, E, 'eu')
+        R['`descer escondido` chega à escada sem se anunciar (1 lance a mais); falhou, ou sem dizer `escondido`, eles veem'] = viu == ['grupo', 'eles', 'eles'] and lan == 1 and '`sair`' not in chega and 'recuar é o jeito de sair dali' in nao1
+        R['na volta, com gente na escada, `sair` passa ao largo deles e vai embora; visto, a recusa diz os dois jeitos que restam'] = '`sair` (para fora)' in volta and '`sair`' in ha and r['fase'] == 'fim' and desc(E) is None and E['lugares']['cripta_1']['bichos'] == {'esqueleto': 2} and desc(F)['encontro']['viu'] == 'eles' and 'entre o grupo e a saída' in nao2 and '`masmorra.py ir cripta_1 escondido`' in nao2 and estado.valida(E) == [] and estado.valida(F) == []
+        # a boca com gente dentro (a sala estreita que o grupo contornou): a luta abria em cima do morto parado ali, como se ele não estivesse
+        E = cena(com=()); livre = '\n'.join(MS.le_encontro(E, 'eu')); E['lugares']['cripta_2']['bichos'] = {'corpo-seco': 1}; cheia = '\n'.join(MS.le_encontro(E, 'eu')); nao = recusa(MS.atacar, E, 'eu', passagem=True) or ''
+        R['com gente na passagem de trás, a tela não oferece a boca, e quem a pede ouve por quê'] = '[passagem]' in livre and 'passagem' not in cheia and 'também há gente' in nao and desc(E)['fase'] == 'encontro' and sombra.boca(E, desc(E)) is None
+        E['gente']['eu']['marca']['masmorra']['largo'] = ['cripta_2']; R['a tela diz para onde o `recuar` leva: para fora, para dentro, para a sala de trás, e se nela ainda há gente'] = '`masmorra.py recuar` (sai da masmorra, sem ser visto)' in chega and '`masmorra.py recuar` (volta ao corredor dos nichos, sem ser visto)' in volta and '`masmorra.py recuar` (volta ao corredor dos nichos, onde ainda há gente, sem ser visto)' in '\n'.join(MS.le_encontro(E, 'eu'))
+        import criaturas
+        R['na escada, a tela diz que ali é corredor de um, e a frase do bando diz quantos chegam de cada vez'] = 'aqui é corredor de um) · `masmorra.py' in chega and 'num corredor de um, só um chega de cada vez' in chega and 'num corredor de um, só 2 chegam de cada vez' in criaturas.ameaca('goblin', n=5)
         # quem vinha voltando por uma sala com gente, larga a luta e recua para dentro ainda sabe por onde veio (antes: a tela mandava `recuar`, o `recuar` mandava `sair`, o `sair` mandava `recuar`)
         for s in range(1, 9):
             E = cena(semente=s, com=()); E['lugares']['cripta_5'].update(bichos={}, armadilhas=[])

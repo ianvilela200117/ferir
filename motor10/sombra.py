@@ -135,7 +135,7 @@ def ha_gente(E, pid, d):
 def saida_do_encontro(E, pid, d):
     """o que dá para fazer com gente à frente: visto, a luta ou o recuo; sem ser visto, também a espera e o gesto escondido (às cegas, ou sem outra porta, só os que valem ali)"""
     if (d.get('encontro') or {}).get('viu') != 'grupo': return '`masmorra.py atacar` ou `recuar`'
-    g = (([] if as_cegas(E, pid, d) else ['`abrir`', '`procurar`', '`desarmar`', '`pegar`']) + (['`contornar SALA`'] if saidas(E, d) else [])) if escondido(d) else []
+    g = (([] if as_cegas(E, pid, d) else ['`abrir`', '`procurar`', '`desarmar`', '`pegar`']) + (['`contornar SALA`'] if saidas(E, d) else []) + (['`sair`'] if sai_dali(E, pid, d) else [])) if escondido(d) else []
     return '`masmorra.py atacar`, `esperar` ou `recuar`' + (f", ou um gesto escondido ({', '.join(g)})" if g else '')
 
 
@@ -270,10 +270,16 @@ def diante(E, pid, d):
     return frente(E, pid, d) + gestos(E, pid, d)
 
 
+def boca(E, d):
+    """a passagem estreita e livre atrás do grupo, onde dá para esperar por eles (a `passagem` do atacar), ou None. Com gente nela (a que o grupo contornou), não há boca: a luta abria em cima
+    do morto parado na escada, como se ele não estivesse ali"""
+    ant = d.get('anterior'); return ant if ant in E['lugares'] and E['lugares'][ant].get('largura') and not _MS().ocupada(E, ant) else None
+
+
 def frente(E, pid, d):
     """com a `passagem` à mão, na frente da boca fica o primeiro da marcha (quem atira vai atrás), e é ele quem apanha. Se outro aguenta bem mais, a tela diz quem é e a ordem exata"""
-    MS = _MS(); enc = d['encontro']; ant = d.get('anterior'); o = MS._ordem(E, pid, d); g = [x for x in o if not MS._de_tras(E, x)]; pv = lambda x: E['gente'][x]['pv']
-    if ant not in E['lugares'] or not E['lugares'][ant].get('largura') or len(g) < 2: return []
+    MS = _MS(); enc = d['encontro']; o = MS._ordem(E, pid, d); g = [x for x in o if not MS._de_tras(E, x)]; pv = lambda x: E['gente'][x]['pv']
+    if not boca(E, d) or len(g) < 2: return []
     if enc.get('viu') != 'grupo' and (enc.get('surpresa') == 'A' or enc.get('onde', enc['sala']) != d['sala'] or MS._sala(E, enc['sala']).get('largura') == 1): return []      # (as mesmas condições com que a ESCOLHA oferece a `passagem`)
     m = max(g, key=pv)
     if pv(m) < pv(g[0]) * TS.FRENTE_PV: return []
@@ -293,8 +299,34 @@ def gestos(E, pid, d):
         x += [f"`abrir {v}`" for v in saidas(E, d) if (MS.porta(E, sid, v) or {}).get('estado') == 'trancada']
     vai = [v for v in saidas(E, d) if (MS.porta(E, sid, v) or {}).get('estado') not in ('trancada', 'emperrada')]; L = []
     if x: L.append(f"{MS._pn(E, q)}, {_pc(chance(E, pid, d, [q])[1])}: " + ' · '.join(x))
-    if vai: L.append(('o grupo todo, ' if len(g) > 1 else '' if x else f"{MS._pn(E, pid)}, ") + ('' if x and len(g) == 1 else f"{_pc(chance(E, pid, d, g)[1])}: ") + ' ou '.join(f"`contornar {v}`" for v in vai) + ' (passa ao largo deles)')
+    if vai or sai_dali(E, pid, d): L.append(('o grupo todo, ' if len(g) > 1 else '' if x else f"{MS._pn(E, pid)}, ") + ('' if x and len(g) == 1 else f"{_pc(chance(E, pid, d, g)[1])}: ") + ' ou '.join([f"`contornar {v}`" for v in vai] + (['`sair` (para fora)'] if sai_dali(E, pid, d) else [])) + ' (passa ao largo deles)')
     return ['SEM SER VISTO (cada gesto é um teste, e cada um a mais na mesma sala pesa; falhou, eles acordam): ' + (' · ' if len(g) == 1 else '; ').join(L) + '.'] if L else []
+
+
+def _ao_largo(E, pid, d, L):
+    """o teste do grupo todo que passa ao largo de quem está na sala (o `contornar SALA` e o `sair`). Passou: as linhas entram em L, a descida segue em `anda`, e None. Falhou: eles acordam (o R)"""
+    MS = _MS(); sid = d['sala']; g = MS._grupo(E, pid, d); q, contra, mais = conta(E, pid, d, g); r = MS._manha().testa(E, q, 'escondido', contra=contra, o_que='passar ao largo deles', oculto=True, mais=mais)
+    L.append(teste.diz(E, r)); ef = list(r.get('efeitos') or []) + [_mexe(E, pid, sid)]; MS._treina(d, g)
+    if not r['passou']:
+        d['lances'] = d.get('lances', 0) + MS.K.CUSTO['escondido'] * (1 if MS._ve(E, pid, d) else 2); return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto no meio da sala")
+    d.update(fase='anda', encontro=None, largo=list(dict.fromkeys(list(d.get('largo') or []) + [sid]))); MS._marca(E, pid, d, f"o grupo passa ao largo de quem está {MS._em(E, sid)}", mais=ef)
+    L.append('O grupo passa ao largo, e ninguém se mexe.'); return None
+
+
+def sai_dali(E, pid, d):
+    """a saída fica do outro lado de quem está à frente? Só na entrada, para quem volta de dentro: com eles ali, `recuar` leva para dentro outra vez"""
+    return d.get('fase') == 'encontro' and d['sala'] == E['lugares'][d['masmorra']].get('entrada') and not na_saida(E, d, pid)
+
+
+def sai_calado(E, pid, d):
+    """(o gancho do masmorra.sair) com gente na escada: quem não foi visto passa ao largo e sai (um gesto do grupo todo, como o `contornar`). Antes, quem se esgueirava por quem parou na escada
+    não saía mais sem luta: `sair` mandava `recuar`, e `recuar` levava para dentro"""
+    MS = _MS()
+    if not sai_dali(E, pid, d): sys.exit('há gente à frente: `masmorra.py atacar` ou `recuar` (recuar é o jeito de sair dali)')
+    if not escondido(d): sys.exit(f"há gente entre o grupo e a saída: `masmorra.py atacar`, ou `recuar` (para dentro; de volta, `masmorra.py ir {d['sala']} escondido` tenta passar sem ser visto)")
+    estado.sem_luta(E); L = []
+    if R := _ao_largo(E, pid, d, L): return R
+    R = MS.sair(E, pid, rola=False); R['texto'] = '\n'.join([MS._txt(x) for x in L] + [R['texto']]); return R
 
 
 def contorna(E, pid, para=None):
@@ -312,12 +344,9 @@ def contorna(E, pid, para=None):
     if pt and pt.get('miudos') and any(estado.corpo_de(E['gente'][c]) != 'miúdo' for c in g): sys.exit(f"{MS._cap(MS._porta_diz(E, sid, para, pid))} só dá para gente miúda")
     if pt and pt.get('estado') == 'trancada': sys.exit(f"{MS._cap(MS._porta_diz(E, sid, para, pid))} está trancada: `masmorra.py abrir {para}` primeiro (escondido, é um gesto)")
     if pt and pt.get('estado') == 'emperrada': sys.exit(f"{MS._cap(MS._porta_diz(E, sid, para, pid))} está emperrada: só a força a abre, e a força acorda a sala")
-    q, contra, mais = conta(E, pid, d, g); r = MS._manha().testa(E, q, 'escondido', contra=contra, o_que='passar ao largo deles', oculto=True, mais=mais); L = [teste.diz(E, r)]
-    ef = list(r.get('efeitos') or []) + [_mexe(E, pid, sid)]; MS._treina(d, g)
-    if not r['passou']:
-        d['lances'] = d.get('lances', 0) + MS.K.CUSTO['escondido'] * (1 if MS._ve(E, pid, d) else 2); return congela(E, pid, d, L, ef, q) if por_pouco(E, r) else acorda(E, pid, d, L, ef, f"{MS._pn(E, q)} é visto no meio da sala")
-    d.update(fase='anda', encontro=None, largo=list(dict.fromkeys(list(d.get('largo') or []) + [sid]))); MS._marca(E, pid, d, f"o grupo passa ao largo de quem está {MS._em(E, sid)}", mais=ef)
-    L.append('O grupo passa ao largo, e ninguém se mexe.'); R = MS.ir(E, pid, para, escondido=True); d = json.loads(json.dumps(MS.descida(E['gente'][pid]) or {}))
+    L = []
+    if R := _ao_largo(E, pid, d, L): return R
+    R = MS.ir(E, pid, para, escondido=True); d = json.loads(json.dumps(MS.descida(E['gente'][pid]) or {}))
     if d.get('sala') == sid and d.get('fase') == 'anda':    # parou na porta (a armadilha dela, achada): o grupo segue ali, escondido
         d.update(fase='encontro', encontro=enc); MS._marca(E, pid, d, 'o grupo para diante da porta, ainda sem ser visto'); R = segue(E, pid, R)
     R['texto'] = '\n'.join(MS._txt(x) for x in L) + '\n' + R['texto']; return R
@@ -353,6 +382,14 @@ def atras(E, pid, d):
     if r == []: return None
     if r and not MS.ocupada(E, r[0]): return r[0]
     return ant or next(iter(r or [v for v in MS._viz(E, sid) if (MS.porta(E, sid, v) or {}).get('estado') not in ('trancada', 'emperrada')]), None)
+
+
+def recuo_diz(E, pid, d):
+    """para onde o `recuar` leva dali: 'sai da masmorra', 'volta à capela', 'volta à escada, onde ainda há gente' (a sala que o grupo contornou). Quem vai entrando recua para a escada, quem vem
+    voltando recua para dentro, e a tela dizia a mesma frase nos dois"""
+    MS = _MS(); v = d.get('anterior') if d.get('anterior') in E['lugares'] else None if na_saida(E, d, pid) else atras(E, pid, d)
+    if na_saida(E, d, pid): return 'sai da masmorra'
+    return f"volta {MS._a_nome(MS._nm(E, v))}" + (', onde ainda há gente' if v in (d.get('largo') or ()) and MS.ocupada(E, v) else '') if v else 'volta à sala de onde veio'
 
 
 def recua_para_fora(E, pid, d, enc, jura_ef, quebraram):

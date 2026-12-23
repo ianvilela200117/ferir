@@ -2024,7 +2024,7 @@ A descida é como a saída de caça: **um ato aberto**, escrito em quem comanda 
 
 ```
 python3 masmorra.py ver                                     a masmorra vizinha (o que se diz dela), a descida aberta, o mapa visto, o que se faz daqui
-python3 masmorra.py descer [MASMORRA] [com=ID,ID] [ordem=ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
+python3 masmorra.py descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]      (escondido: 1 lance a mais)
 python3 masmorra.py ir SALA [escondido]                     1 lance (escondido 2; no escuro, o dobro)
 python3 masmorra.py escutar SALA [quem=ID]                  1 lance; rolagem oculta
 python3 masmorra.py procurar [quem=ID]                      2 lances; uma rolagem oculta para cada coisa escondida da sala
@@ -2035,7 +2035,7 @@ python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] · es
 python3 masmorra.py luta ["Nome: ordem"]                    a luta aberta (o ato.py luta roda); acabada, as contas saem sozinhas
 python3 masmorra.py pegar [tudo|prata|ITEM] [quem=ID]       1 lance (quem fica com a peça paga a parte dos outros nela)
 python3 masmorra.py descansar N [vigia=ID] · ordem ID,ID,... · luz [tocha|feitiço|nada] [quem=ID]      (sem dizer qual, só mostra)
-python3 masmorra.py voltar · sair                           1 lance por sala até a entrada · a volta para casa
+python3 masmorra.py voltar · sair                           1 lance por sala até a entrada · a volta para casa (com gente na escada, sem ser visto: ao largo deles, 47.3)
 SÓ O MESTRE: masmorra.py mapa [MASMORRA] · gera MOLDE "Nome" [vizinho=LUGAR] [niveis=N] [cat=K] [longe=N] · larga "por quê"
 ```
 
@@ -2083,7 +2083,7 @@ Quem vai junto é gente do lugar, viva e sem saída nem descida aberta (no mundo
 
 Quando o grupo entra numa sala com gente (ou gente chega a ele), a descida **para e conta o que se vê**. **O bloco que fecha no caminho fecha antes de o grupo olhar a sala nova:** se quem vagueia chega nesse bloco, acha o grupo ali, com quem mora na sala; é um encontro só, com uma atenção só (a surpresa rolada fica), e a mesa diz quem chega e quem já estava ali.
 
-1. **O grupo anda escondido** (`ir SALA escondido`): o grupo anda no passo do mais barulhento. Rola quem anda pior escondido (o dado do ladino, capítulo 18: 2d20 + os dados e o bônus da Agilidade + a manha − a armadura do tronco − a luz) contra **20 + a Percepção do melhor vigia da sala, que não rola (37.1)**, +4 se estão alertas, −6 se dormem (o morto não dorme). Rolagem oculta. Passou: o grupo **vê primeiro** (no escuro, sem ninguém que veja nele, só ouve: sabe que há gente, não quantos). Escolhe: atacar (eles perdem o primeiro turno; a luta começa perto, colada, ou longe numa sala aberta), esperar escondido (1 lance), **mexer na sala sem ser visto** (47.3) ou recuar sem ser visto.
+1. **O grupo anda escondido** (`ir SALA escondido`; para a escada, `descer escondido`): o grupo anda no passo do mais barulhento. Rola quem anda pior escondido (o dado do ladino, capítulo 18: 2d20 + os dados e o bônus da Agilidade + a manha − a armadura do tronco − a luz) contra **20 + a Percepção do melhor vigia da sala, que não rola (37.1)**, +4 se estão alertas, −6 se dormem (o morto não dorme). Rolagem oculta. Passou: o grupo **vê primeiro** (no escuro, sem ninguém que veja nele, só ouve: sabe que há gente, não quantos). Escolhe: atacar (eles perdem o primeiro turno; a luta começa perto, colada, ou longe numa sala aberta), esperar escondido (1 lance), **mexer na sala sem ser visto** (47.3) ou recuar sem ser visto.
 2. **Não escondido, ou falhou**: eles notam o grupo. Se estão alertas (ou o alarme está em 2 ou mais), ou são de emboscada (a gárgula, a aranha), quem vai na frente testa a atenção (2d20 + os dados e o bônus da Percepção + a manha contra 20 + a Agilidade deles, que não rola; oculta): falhou, **o grupo é surpreendido**. À toa, ninguém é surpreendido.
 3. **A porta fechada** com gente atrás: quem está do outro lado ouve, e a luta começa colada.
 4. **Puxar para o corredor**: quem não foi pego desprevenido e entrou vindo de um corredor de um pode esperar na boca dele (`atacar passagem`): a luta é na largura do corredor, e eles vêm um a um. O grupo segura a boca até a ordem do jogador (47.1).
@@ -5370,6 +5370,7 @@ Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir g
 - **A força não se esconde:** arrombar é recusado. A armadilha que ninguém achou, se estala, acorda a sala.
 - **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
 - **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não. Quem recua para ela com alguém no encalço enfrenta primeiro quem veio atrás (o dragão acordado vem sempre); os que moram ali aparecem depois.
+- **A escada com gente:** `descer escondido` chega a ela sem se anunciar. Quem volta de dentro (`voltar`, `sair`), acha gente ali e não foi visto tem no `sair` um gesto do grupo todo, como o contornar: passa ao largo deles e vai embora. Quem foi visto luta, ou recua para dentro e tenta outra vez (`ir SALA escondido`). A tela diz para onde o `recuar` leva.
 - **O dragão que dorme** segue com a regra dele, o punhado (capítulo 20).
 - **O tempo passa também para quem vagueia:** a cada bloco que fecha, um bando pode chegar à sala onde o grupo mexe escondido. O ninho não recebe da própria espécie mais do que comporta: quem não cabe segue vagueando.
 
@@ -5602,7 +5603,7 @@ python3 provas_4b.py 300 · provas_masmorra.py 300 · provas_manha.py 300 · pro
 python3 vila_teste.py PASTA [povo=POVO] [inclinacao=CAMINHO] [inclinacao2=CAMINHO] ...     a vila nova com o povo do personagem e a segunda inclinação (só do humano)
 python3 vila_teste.py fantasia PASTA [inclinacao2=CAMINHO]      acrescenta a etapa 4b a uma vila de teste que já tem a magia (só por eventos; recusa rodar duas vezes)
 
-python3 masmorra.py ver | descer [MASMORRA] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
+python3 masmorra.py ver | descer [MASMORRA] [escondido] [com=ID,ID] [ordem=ID,ID,...] [luz=tocha|feitiço|nada] [quem_luz=ID]
 python3 masmorra.py ir SALA [escondido] | escutar SALA | procurar | abrir SALA|guardado [chave|gazua|grampo|força] | desarmar [N] | contornar [N|SALA] | disparar [N]      (quem=ID: quem faz; com gente na sala, sem ser visto: 47.3)
 python3 masmorra.py atacar [inicio=longe|perto|colado] [passagem [quebra]] | esperar | recuar [quebra] | luta ["Nome: ordem"] ["grupo: ordem"] | pegar [tudo|prata|ITEM] | punhado
 python3 masmorra.py descansar N [vigia=ID] | ordem ID,ID,... | luz [tocha|feitiço|nada] [quem=ID] | voltar | sair

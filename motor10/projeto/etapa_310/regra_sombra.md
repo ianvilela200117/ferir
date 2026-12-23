@@ -43,6 +43,7 @@ Com o grupo numa sala com gente, sem ser visto, dá para mexer na sala: `abrir g
 - **A força não se esconde:** arrombar é recusado. A armadilha que ninguém achou, se estala, acorda a sala.
 - **No escuro, às cegas,** só se contorna, espera, recua ou ataca.
 - **A sala contornada continua com gente.** Na volta (`voltar`, `sair`, `recuar`), entra-se nela outra vez, escondido: vê-se primeiro, ou não. Quem recua para ela com alguém no encalço enfrenta primeiro quem veio atrás (o dragão acordado vem sempre); os que moram ali aparecem depois.
+- **A escada com gente:** `descer escondido` chega a ela sem se anunciar. Quem volta de dentro (`voltar`, `sair`), acha gente ali e não foi visto tem no `sair` um gesto do grupo todo, como o contornar: passa ao largo deles e vai embora. Quem foi visto luta, ou recua para dentro e tenta outra vez (`ir SALA escondido`). A tela diz para onde o `recuar` leva.
 - **O dragão que dorme** segue com a regra dele, o punhado (capítulo 20).
 - **O tempo passa também para quem vagueia:** a cada bloco que fecha, um bando pode chegar à sala onde o grupo mexe escondido. O ninho não recebe da própria espécie mais do que comporta: quem não cabe segue vagueando.
 
@@ -125,7 +126,7 @@ Medido (SO8, `provas_sombra.py 300`), em prata por dia, em 28 dias. Quem fica ga
 3. **18.14, o último parágrafo:** "o furto desligado" vira "a renda do furto na faixa dos ofícios".
 4. **18.15, a tabela:** a linha do furto vira "`python3 manha.py furtar [NOME] [ver]` · `multa` · `cepo` · `recado` · `olheiro` · `achado` · `devolve`: a mão na bolsa e o dia sem prata (o capítulo da sombra)".
 5. **18.16:** sai "O furto (etapa 3);".
-6. **17.2, os comandos:** entra `python3 masmorra.py contornar SALA`, "com gente na sala, sem ser visto: o grupo passa ao largo deles (2 lances; no escuro, o dobro)"; `luz` passa a `luz [tocha|feitiço|nada]`, "sem dizer qual, só mostra".
+6. **17.2, os comandos:** entra `python3 masmorra.py contornar SALA`, "com gente na sala, sem ser visto: o grupo passa ao largo deles (2 lances; no escuro, o dobro)"; `luz` passa a `luz [tocha|feitiço|nada]`, "sem dizer qual, só mostra"; `descer` aceita `escondido`, "1 lance a mais".
 7. **17.3, a tabela dos lances:** entra "passar ao largo de quem mora na sala: 2; sem luz e sem quem veja no escuro, o dobro".
 8. **17.6, item 1, o fim:** "Escolhe: atacar (...), esperar escondido (1 lance), **mexer na sala sem ser visto (o capítulo da sombra)** ou recuar sem ser visto."
 9. **17.6, item 4:** acrescenta "O grupo segura a boca até a ordem do jogador (o capítulo da sombra)." E **17.10, o que vagueia,** acrescenta: "O ninho (a sala com `teto`) não recebe da própria espécie mais do que comporta: de quem vagueia ou vem pelo barulho, entram os que cabem, e o resto fica onde estava."

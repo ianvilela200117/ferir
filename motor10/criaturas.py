@@ -245,9 +245,9 @@ def ameaca(esp, n=None, arma=None, armadura=None):
          f"É POVO: luta como gente, e {_veste_diz(e)}" + (f"; onde a peça não cobre, a pele vale como {TB.COUROS[P['couro']]} {C}" if P['couro'] else '') + '.']
     if e['tracos']: L.append('Traços: ' + '. '.join(f'{t.capitalize()}: {TC.frase(t)}' for t in e['tracos']) + '.')
     if (n or hi) > 1:
-        g2 = TB.grau_do_bando(e['grau'], n or hi)
+        g2 = TB.grau_do_bando(e['grau'], n or hi); vaga = int(1 / TB.TAMANHOS[e['tamanho']]['ocupa'])
         L.append(f"EM BANDO, o grau {e['grau']} é o de um só: {f'{n} juntos valem' if n and n > 1 else 'o bando vale'} grau {g2} para quem está sozinho ({TB.GRAU_DIZ[g2]}). "
-                 f"Até {T.CERCO} batem em você de perto na mesma rodada, e cada um que já bateu tira {T.FLANCO} da sua Defesa para o próximo.")
+                 f"Até {T.CERCO} batem em você de perto na mesma rodada, e cada um que já bateu tira {T.FLANCO} da sua Defesa para o próximo; num corredor de um, {'só um chega' if vaga <= 1 else f'só {vaga} chegam'} de cada vez.")
     L.append(f"Sabe-se: {e['sabe']}.")
     if 'sem vida' in e['tracos']: L.append('Não foge e não se rende: luta até se desfazer.')
     else: L.append(f"Abalado, foge ou se rende ({bichos._menos(e['coragem'])} na coragem)" + (f"; caído o {e['postos'][e['lider']]['nome'].removeprefix('o ')}, o bando testa a coragem" if e.get('lider') else '') + '.')
