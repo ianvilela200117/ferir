@@ -1260,6 +1260,10 @@ def cu15(n):
         caso('o nome dela na mesa', ('quem se conhece, sim', nome in diz[True]), ('quem não, não', not diz[False]), ('a Secreta, nunca', not diz['secreta']))
         import teste, manha
         c = _Cena('emplastro_mascado', 1); c.fere(grave=True); caso('o Chá de Cama na conta', ('pelo nome', '(o Chá de Cama +' in quieto(magia_mundo.tratar, c.E, c.eu, c.q)))
+        c = _Cena('emplastro_mascado', 1); c.fere(c.eu, pv=30); g = c.E['gente']; g['eu_2'] = copy.deepcopy(g['eu']); g['eu'].update(estado='morto', jogador=False, morte=dict(dia=1)); c.eu = 'eu_2'      # (a equipe, o jogador de ofício) quem nasceu depois do primeiro
+        try: t = c.manda('cura', 'emplastro eu')
+        except SystemExit as e: t = str(e)
+        caso('`cura.py emplastro eu`', (f'eu é o personagem de hoje, e não o morto ("{t[:60]}")', 'na ferida de' in t and c.p['feridas'][0]['repouso'] > 0))
         c = _Cena('casaco_vazio', 1, 'masmorra'); caso('a Mão no Bolso na conta', ('pelo nome', 'com a Mão no Bolso +' in teste.diz(c.E, manha.testa(c.E, c.eu, 'achar', cat=1))))
         c = _Cena('quem_da_mais', 1); caso('a Boca de Praça na conta', ('pelo nome', '(a Boca de Praça +' in quieto(mercado.vender_peca, c.E, c.eu, c.peca('arma', 1))['texto']))
     ruins = [f"{k}: {', '.join(v)}" for k, v in casos if v]

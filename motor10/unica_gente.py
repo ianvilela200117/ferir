@@ -3528,10 +3528,11 @@ def comando(script, a=None):
         if not d: return False
         c = d[2:]; pos = [pos[0]] + [y for y in pos[1:] if y != d[1]]
     import estado, ato
-    k, nomes = c; E = estado.carrega(); pid = op.pop('quem', None) or estado.eu(E); x = dict(op)
-    if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
+    k, nomes = c; E = estado.carrega(); pid = estado.pessoa_dita(E, op.pop('quem', None)); x = dict(op)
     x.update(y.split('=') for y in nomes if '=' in y); nomes = tuple(y for y in nomes if '=' not in y)      # ('ordem=pede': a palavra que chamou)
     for nome, v in zip(nomes, pos[1:]): x.setdefault(nome, v)
+    for q in ('alvo', 'para', 'ids'):                      # (a equipe, o jogador de ofício) `cura.py emplastro eu`: `eu` é o personagem de hoje, como no `tratar eu`; antes, "Ferord morreu no Dia 183"
+        if 'eu' in str(x.get(q) or '').split(','): x[q] = ','.join(estado.pessoa_dita(E, z) if z == 'eu' else z for z in x[q].split(','))
     x['solto'] = pos[1 + len(nomes):]; x = {('tipo_' if q == 'tipo' else q): v for q, v in x.items() if q != '_em'}
     if 'ids2' in x: x['ids'] = ','.join(filter(None, (x['ids'], x.pop('ids2'), x.pop('ids3', None))))
     unica._dominios(); _falta(script, pos[0], k, nomes, x)
