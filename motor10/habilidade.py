@@ -619,7 +619,7 @@ def fecha_rodada(S):
 
 
 def ata(S, f, nome_alvo=None):
-    """a MÃO QUE ESTANCA no atar: corta filetes (1·1·2·2·3·todos) e cura 4% do PV máximo, +3% por ponto da pilha (cada atadura seguida na luta), no teto do dia.
+    """a MÃO QUE ESTANCA no atar: corta filetes (1·1·2·2·3·todos) e cura 4% do PV máximo (o grau sobe até 7%), +3% por ponto da pilha (cada atadura seguida na luta), no teto do dia.
     Do Mestre, atar o CAÍDO colado o firma (não rola a morte); no Grão-Mestre, uma vez por luta, ele levanta com 10% do PV (no teto do dia; sem teto, só firma)."""
     x = L.por_nome(S, nome_alvo) if nome_alvo else None
     if x is not None and x in caidos_ataveis(S, f): return _ata_caido(S, f, x)

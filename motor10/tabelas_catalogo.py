@@ -68,6 +68,7 @@ ARTES = {
 }
 
 # O ROMPER A LINHA: vira linha de Arte (um executor só, habilidade.arte_faz). O nome, o campo (mover), as origens e a vaga são os de sempre
+TAMBEM = {'tranco': ('lança', 'alabarda')}      # as armas que a habilidade ganha além das dela (o nó da Haste vendia o Tranco, e ele não valia com a haste: o cabo também bate no queixo)
 PERTO = ('adaga', 'espada', 'machado', 'montante', 'lança', 'alabarda', 'maça', 'martelo', 'malho', 'cajado', 'punho')
 ROMPER = dict(nome='o Romper a Linha', arvore=None, ramo=None, porte='pequena', alvo='um', alc=None, folego=1, acoes=1, armas=PERTO, cena='o homem da frente e o arqueiro atrás dele', degrau=None,
               g=dict(usos=(1, 1, 2, 2, 3, 3), acerto=(1, 1, 2, 2, 3, 4), dano=(.90, .95, .95, 1.0, 1.05, 1.10), passa=(V,) * 6),
@@ -244,6 +245,11 @@ def entra(H):
     hab['romper_linha'].update(tipo='arte', custo=ROMPER_CUSTO, armas=PERTO, ordem='romper', g=r['g'], medido=MEDIDO_ROMPER, mede='m', cena=r['cena'], arte=True, porte='pequena', faz=r['faz'], origens=('E', 'Li', 'Me'))
     H['ARTE_MEDIDO']['romper_linha'] = MEDIDO_ROMPER
     for nome in ('romper', 'romper a linha', 'romper linha'): H['APELIDOS'].setdefault(nome, 'romper_linha')
+    for k, armas in TAMBEM.items(): hab[k]['armas'] = tuple(dict.fromkeys(tuple(hab[k]['armas'] or ()) + armas))
+    for k, h in artes.items():                              # o remate, para as Artes que outra frente ponha: a que ainda tem degrau mudo ganha ali um tanto no dano (ou no acerto), até o fim
+        if h.get('gesto') or k == 'romper_linha': continue
+        for gr in range(1, 6):
+            if mudo(h['g'], gr): _muda_arte(h['g'], gr, dict(dano=('+', .02)) if 'dano' in h['g'] else dict(acerto=('++', 1)) if 'acerto' in h['g'] else dict(usos=('++', 1)))
     for k, x in FAZ.items(): hab[k].update(x)
 
 
