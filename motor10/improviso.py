@@ -117,7 +117,7 @@ def _pedido(E, pid, pos, op):
     if p['estado'] != 'vivo': sys.exit(f"{nm} não age: {estado.morte_diz(E, p)}")
     estado.sem_luta(E); estado.em_cena(E, pid); p = E['gente'][pid]; cs = coisas(E, p)
     if not cs:
-        aqui = [(q['nome'], k, [f for f in q.get('feiticos') or [] if f in K.DO_TRUQUE]) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q.get('lugar') == p['lugar'] and not estado.fora(E, k)]
+        aqui = [(q['nome'], k, [f for f in q.get('feiticos') or [] if f in K.DO_TRUQUE]) for k, q in E['gente'].items() if k != pid and q.get('estado') == 'vivo' and q.get('lugar') == p['lugar'] and not estado.fora(E, k) and not estado.fora(E, pid)]
         aqui = sorted(x for x in aqui if x[2])[:3]          # (quem sabe um truque é coisa que se vê: a MESA o diz em "Quem está aqui")
         sem = MM.poder(E, p, p['tradicao']) if p.get('tradicao') in K.COISAS else None      # a tradição que ele tem e que não lhe responde (o voto quebrado, sem laço)
         sys.exit(f"{nm} não tem magia com que improvisar: {sem or 'quem sabe um truque que seja já mexe na coisa dele'}. Um truque se aprende em {W.ESTUDO[0]} blocos leves, com quem o sabe, que cobra a hora dele"

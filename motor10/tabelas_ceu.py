@@ -31,7 +31,7 @@ NOME_PUXA = {'névoa': ('neblina', 1.5), 'vento': ('vento', 1.5), 'águas': ('ch
 OLHA = 6                    # até quantos blocos à frente a promessa olha (um dia)
 
 # ---------- NA LUTA ----------
-FREIO = {'neblina': dict(ate=2), 'lama': dict(de_perto=2)}      # a neblina cobre as duas primeiras rodadas; a lama só pega da 2ª em diante, se a luta não começa longe
+FREIO = {'neblina': dict(ate=2, casas=6), 'lama': dict(de_perto=2)}      # a neblina cobre as duas primeiras rodadas, e nela se atira até 6 casas (na do feitiço, até 3); a lama só pega da 2ª em diante, se a luta não começa longe
 LONGE = 6                   # a luta que começa a tantas casas ou mais é "de longe" (tabelas.INICIO: longe 8, perto 3, colado 1)
 MANA_MENOS = 1              # no céu da tradição, cada feitiço dela custa isto a menos na luta (nunca abaixo de 1)
 TRADICAO = {'chuva': 'verde', 'neblina': 'pacto', 'vento': 'arcano', 'calor': 'fé'}      # o céu de cada tradição
