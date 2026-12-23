@@ -11,7 +11,7 @@ VE2 confere): chave nova no catálogo sem lugar nesta tabela faz a prova falhar,
 VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem veio é o COMUM ('comum'): a regra de sempre, a de todo o resto do mundo
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
-DIZ = {'fundo': 'vale um degrau acima e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
+DIZ = {'fundo': 'vale um degrau acima (na Plena, passa dela) e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
 NASCE = {'fundo': 'mais forte (já nasce com os números do degrau de cima), pelo dobro do preço; na luta, o deixa exposto até o fim da rodada; fora dela, 1 de cansaço', 'largo': 'um uso a mais; a vez a mais custa o dobro e 1 de cansaço',
          'leve': 'metade do preço e sem gastar ação, com três quartos da força', 'comum': 'a regra de sempre'}      # os mesmos, ditos a quem ainda vai nascer (a sexta pergunta da criação)
 PORQUE = {'cresce': 'o número dela não cresce', 'teto': 'mais do que isso passaria do teto da casa', 'conta': 'ela não se conta por vezes', 'segunda': 'a segunda vez nunca viria', 'mato': 'o mato não dá em dobro no mesmo dia',
@@ -170,7 +170,7 @@ FRASE.update({
     'categoria_acima': 'serve também {n} categoria{s} acima', 'chao_arde': 'a casa arde por {n} turno{s}', 'coisas': 'cabe até {n} coisa{s}', 'dado_fixo': 'o dado daquela parte sai {n}', 'deixa': 'do primeiro bloco, {n} fica no lugar', 'derruba_na_conta': 'na {n}ª vez, o alvo vai ao chão',
     'dias_menos': '{n} dia{s} a menos na estrada', 'dorme': 'dorme na arma do alvo: {t}', 'doses_min': 'de {n} doses para cima', 'dura': 'guarda por {t}', 'durabilidade': '{n} de durabilidade de volta', 'efeitos_mais': '{n} efeito{s} a mais na peça',
     'encomenda_estacao': '{n} encomenda{s} de fora por estação', 'entra_valendo_ate': 'o dado guardado vale no máximo {n}', 'erra_vizinho': 'quem o erra feio acerta o vizinho, a {p}% do golpe', 'escuro_pena': 'o escuro lhe tira {p}% do que tiraria', 'espera': 'bate no turno que vem, depois de olhar',
-    'espera_dias': 'a flecha espera {n} dia{s} se o alvo fugiu', 'falhou': 'se não pegou: {t}', 'fogo_nele': 'queima a própria boca ({p}% da queimadura)', 'guarda': 'guarda até {n}', 'guarda_de': 'guarda dado de {n} para cima', 'lances_vezes': 'os lances de perigo caem a {p}%', 'le': 'lê {t}',
+    'espera_dias': 'a flecha espera {n} dia{s} se o alvo fugiu', 'falhou': 'se não pegou: {t}', 'ferida_fora': 'tira a ferida {t}', 'fogo_nele': 'queima a própria boca ({p}% da queimadura)', 'guarda': 'guarda até {n}', 'guarda_de': 'guarda dado de {n} para cima', 'lances_vezes': 'os lances de perigo caem a {p}%', 'le': 'lê {t}',
     'le_limite': 'mostra até quanto o outro vai', 'males': 'contra {n} dos três: fogo, veneno, feitiço', 'mana_sai': 'devolve {n} de Mana', 'materia_menos': 'poupa {p}% da matéria', 'medo_ate': 'o medo nunca passa de {t}', 'muda_dias': 'depois, a peça fica muda por {n} dia{s}',
     'no_lugar_vale': 'o dado que saiu vale {n} na obra de hoje', 'noticia_estradas': 'a notícia anda {n} estrada{s}', 'nucleo_vale': 'o núcleo vale {n} na MATÉRIA', 'paciencia_sem_blocos': 'a PACIÊNCIA não soma blocos', 'paga_depois': 'o corpo cobra {p}% no fim', 'pecas_min': 'só com {n} peças do mesmo bicho',
     'pedido_ate': 'até o pedido {t}', 'pedra_dias': 'a pedra passa o mal por {n} dia{s}', 'pega': 'chama para si: {t}', 'pega_os_seus': 'pega também os seus', 'perigo': 'o alarme sobe {n}', 'presos': 'a cova pega até {n}', 'racha_por': 'se falha por {n} ou mais, racha', 'rastro_dia': '{+} no rastro de dia',
@@ -181,6 +181,8 @@ FRASE.update({
 SIM_OU_NAO = {'sem_deslocar', 'sem_folego', 'le_limite', 'paciencia_sem_blocos'}      # no catálogo têm o número 1, e ele quer dizer sim: a frase não o repete
 # o número que é "todos", "até o fim": a frase dele
 FRASE_FIM = {'turnos': 'até o fim da luta', 'casas': 'a qualquer distância', 'alvos': 'todos', 'leva_aliado': 'leva todos os aliados colados', 'grupo': 'passa com todos', 'fecha_filete': 'fecha todos os filetes', 'durabilidade': 'a peça volta inteira'}
+# onde menos é melhor, o zero é o melhor de todos, e diz-se
+FRASE_ZERO = {'escuro_pena': 'o escuro não lhe pesa', 'pena_da_ferida': 'a ferida não pesa na luta', 'lances_vezes': 'nenhum lance de perigo', 'reconhecem_em_10': 'ninguém reconhece a peça', 'queda_dano': 'a queda não o fere'}
 # a mesma chave, dita de outro jeito nestas habilidades
 FRASE_NELA = {
     ('mal_em_mim', 'divide'): 'fica com {p}% do mal', ('presa_jurada', 'acerto_fora'): '{+} no acerto contra quem não é a presa', ('gota_forte', 'ate'): 'até a categoria {t}', ('gota_forte', 'doses_que_saem'): 'sai {n}',

@@ -298,6 +298,7 @@ def _diz_o_preco(o, n, v, q, t, so_preco=False):
     lim = unica.limite_diz(n) or (f"{n['usos']} por luta" if q == 'luta' and n.get('usos') else '')
     if lim and lim not in t: falta.append(lim)
     if v == 'fundo' and q == 'luta' and veio.expoe_diz() not in t: falta.append('o exposto')
+    falta += [V.FRASE_ZERO[c] for c, w in e.items() if c in V.FRASE_ZERO and veio._num(w) and w == 0 and V.FRASE_ZERO[c] not in t]
     for c, w in e.items():
         if c in V.DENTRO or c in ('teste', 'chance_de') or w in (0, None, '', []) or c == 'dano' and w == 1: continue
         d = veio.palavras({c: w, **{x: e[x] for x in ('teste', 'chance_de') if c in ('cd', 'chance') and e.get(x)}}, s).split(' · ')[0]
