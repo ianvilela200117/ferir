@@ -68,7 +68,7 @@ EFEITOS = {
     'sangria':       dict(tipo='numero', pecas=('arma',), valores=SANGRIA, nome='Sangria', faz='{v}', medida='1,1 → 28'),
     'aturdir':       dict(tipo='numero', pecas=('arma',), valores=ATURDIR, nome='Aturdir', faz='carga de cabeça {v} por golpe que fere (cheia, atordoa: perde o turno e fica aberto)', familia='cabeca', medida='7,5 → 17,0 (m)'),
     'medo':          dict(tipo='numero', pecas=('arma',), valores=MEDO, nome='Medo', faz='quem ela fere testa a coragem contra {v} (uma vez por rodada, junto das outras fontes)', medida='4,8 → 32,0'),
-    'segundo_golpe': dict(tipo='numero', pecas=('arma',), valores=SEGUNDO_GOLPE, nome='Segundo Golpe', faz='{v} vez(es) por luta, o golpe que acerta dá outro, de graça', usos='luta', medida='3,8 → 22'),
+    'segundo_golpe': dict(tipo='numero', pecas=('arma',), valores=SEGUNDO_GOLPE, nome='Segundo Golpe', faz='o golpe que acerta dá outro, de graça: quantos por luta, {v}', usos='luta', medida='3,8 → 22'),
     'perfura':       dict(tipo='numero', pecas=('arma',), valores=PERFURA, nome='Perfura', faz='contra armadura de categoria maior, a proteção conta ×{v} (nunca abaixo de um terço)', medida='2 → 38', cena='acima'),
     # os de número: armadura, escudo, amuleto, foco
     'couraca':       dict(tipo='numero', pecas=('armadura',), valores=COURACA, nome='Couraça', faz='dano de golpe recebido a menos: {v}', grupo='couraca', medida='3 → 31'),

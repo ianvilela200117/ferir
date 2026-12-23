@@ -194,7 +194,7 @@ def mostra(E, pid):
     if not _vivo(E, k): sys.exit(_morto(E, k) + ' Nada mudou.')
     if p['lugar'] != q['lugar'] or estado.fora(E, k): sys.exit(f"{q['nome']} vive {estado.em(E, q['lugar'])}: é lá que se mostra o trabalho. Nada mudou.")
     if not cumpriu(E, pid, m): sys.exit(f"{q['nome']} quer ver mais: {_pede(E, pid, m)}. Nada mudou.")
-    f = classe.ficha_de(E, m['chave']); c = p[m['campo']]; hs = classe._h_da(p, m['chave']); h = min(hs, key=lambda x: (hs[x].get('grau', 0), hs[x].get('marcas', 0), x), default=None)
+    f = classe.ficha_de(E, m['chave']); c = p[m['campo']]; hs = classe._h_suas(p, m['chave'], f); h = min(hs, key=lambda x: (hs[x].get('grau', 0), hs[x].get('marcas', 0), x), default=None)
     r = estado.sorte(E, f'caminho|depois|{pid}'); n = dict(m, elo=2, fase='espera', abre=_dia(E) + r.randint(*X.ELO_2_DEPOIS), ate=None) if c.get('degrau', 0) == 0 else dict(m, elo=3, fase='espera', abre=_dia(E) + r.randint(*X.ELO_3_DEPOIS), ate=None)
     estado.aplica(E, 'habilidade' if h else 'classe', [_poe(pid, n)] + ([['pessoa', pid, f'hab.{h}', 'soma', X.ELO_1_MARCAS]] if h else []) + gente.lembra(E, k, pid, f'mostrou-me o trabalho {_de(f)}, e servia', X.ELO_1_OPINIAO), onde=p['lugar'], quem=[pid, k], texto=f"{p['nome']} mostra o trabalho a {q['nome']}: o primeiro elo do caminho {_de(f)}")
     return [f"{_titulo(f)}, O PRIMEIRO ELO, CUMPRIDO. {q['nome']} vira o seu trabalho nas mãos, corrige um dedo aqui, um peso ali, e diz que serve."] + ([f"+{X.ELO_1_MARCAS} marcas {HB._contrai('em', h)}"] if h else []) + HB.sobe(E, pid, h) + classe.reconhece(E, pid) + ['Quem vive da mesma arte vai ouvir falar de você: o segundo elo chega por si.' if n['elo'] == 2 else 'O terceiro elo chega por si.']
@@ -415,9 +415,9 @@ def ver(E, pid):
     luta = de_luta(E['gente'][pid], f); elo = m['elo']; est = lambda n: 'cumprido' if elo > n or (elo == n and m['fase'] == 'degrau') else 'agora' if elo == n and m['fase'] in CORRE else f"fechado até o Dia {m['abre']}" if elo == n and m['fase'] == 'fechado' else 'ainda não'
     if elo == 3 and c.get('degrau', 0) >= 1 and not m.get('quem') and not m.get('rival'): cedo = 'a Firmada já veio'
     else: cedo = ''
-    L = [_titulo(f), f"  1. O MESTRE ({cedo or est(1)}): mostrar trabalho a quem sabe mais, na terra dele. Ele corrige a sua mão (+{X.ELO_1_MARCAS} marcas numa habilidade da classe).",
-         f"  2. O RIVAL ({cedo or est(2)}): {'o duelo a primeiro sangue' if luta else X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][1].split(':')[0]} com alguém da mesma arte. Vencida, é o feito que a Firmada pede.",
-         f"  3. A ESCOLHA ({est(3)}): já Firmada, dois brigam pelo nome da classe e você fica com um; o outro vira inimigo, e a prova é contra ele. Vencida, é o feito que a Plena pede."]
+    L = [_titulo(f), f"  1. O MESTRE ({cedo or est(1)}): mostrar trabalho a quem sabe mais, na terra dele. Ele corrige a sua mão" + (f" (+{X.ELO_1_MARCAS} marcas numa habilidade da classe)" if classe._h_suas(E['gente'][pid], c['chave'], f) else '') + '.',
+         f"  2. O RIVAL ({'a Firmada já veio' if elo == 3 and not m.get('rival') else est(2)}): {'o duelo a primeiro sangue' if luta else X.PELEJA[m['c'] if m['c'] in X.PELEJA else 'forja'][1].split(':')[0]} com alguém da mesma arte. Vencer é o feito que a Firmada pede.",
+         f"  3. A ESCOLHA ({est(3)}): já Firmada, dois brigam pelo nome da classe e você fica com um; o outro vira inimigo, e a prova é contra ele. Vencer é o feito que a Plena pede."]
     if m['fase'] in ('aberto', 'prova') and not _vivo(E, m['quem' if m['fase'] == 'aberto' else 'contra']): return L + ['  ' + _morto(E, m['quem' if m['fase'] == 'aberto' else 'contra'])]
     if m['fase'] == 'prova':
         k = m['contra']; estado.em_cena(E, k); o = None if m['luta'] else oficio(E, pid, k, m['c'], elo, m.get('partido'))

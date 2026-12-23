@@ -308,6 +308,12 @@ def _h_da(p, k):
     return {h: r for h, r in (p.get('habilidades') or {}).items() if isinstance(r, dict) and str(r.get('origem') or '') == f'classe:{k}'}
 
 
+def _h_suas(p, k, f):
+    """(o jogador de guerra) as habilidades da classe k, venham dela ou do nó da árvore que as tomou (a origem vira 'arvore', a marca `classe` fica): o primeiro ponto na árvore da própria arma fazia a classe
+    esquecer a habilidade dela, e o degrau já não a pedia, nem o mestre do caminho lhe corrigia a mão"""
+    return dict(_h_da(p, k), **{h: r for h, r in (p.get('habilidades') or {}).items() if h in ((f or {}).get('H') or ()) and isinstance(r, dict) and r.get('classe') and r.get('origem') == 'arvore'})
+
+
 def _sai_da_classe(E, pid, k, campo='classe', na_linha=False):
     """os efeitos de deixar a classe k: o deixa e, fora da linha, as assinaturas viram comuns (lição, no máximo Perito; sem vaga, se perdem). Devolve (efeitos, frases)"""
     p = E['gente'][pid]; ef = []; L = []
@@ -502,7 +508,7 @@ def _falta_degrau(E, pid, campo='classe'):
     p = E['gente'][pid]; c = p.get(campo)
     if not isinstance(c, dict) or c.get('apagada') or c.get('degrau', 0) >= 2: return None
     f = ficha_de(E, c['chave']) or {}; alvo = TC.FIRMADA if c.get('degrau', 0) == 0 else TC.PLENA
-    hs = _h_da(p, c['chave']); falta = []
+    hs = _h_suas(p, c['chave'], f); falta = []
     for h in f.get('H') or ():
         if h not in hs: continue
         gmin = min(alvo['grau'], estado._teto_classe(p, h, f"classe:{c['chave']}"))
@@ -1144,7 +1150,7 @@ def linha_classe(E, pid, campo='classe'):
     p = E['gente'][pid]; c = p.get(campo)
     if not isinstance(c, dict): return []
     if c.get('apagada'): return [f"CLASSE{' 2' if campo == 'classe2' else ''}: {c['nome']} ({c['rar']}) · APAGADA ({c['apagada']['motivo']}) · a penitência até o Dia {c['apagada']['ate']}"]
-    hs = _h_da(p, c['chave']); fal = _falta_degrau(E, pid, campo)
+    hs = _h_suas(p, c['chave'], ficha_de(E, c['chave'])); fal = _falta_degrau(E, pid, campo)
     hd = ', '.join(f"{H.HABILIDADES[h]['nome']} no {H.GRAUS[r.get('grau', 0)]}" for h, r in hs.items())
     return [f"CLASSE{' 2' if campo == 'classe2' else ''}: {c['nome']} ({c['rar']}) · {TC.DEGRAUS[c.get('degrau', 0)]}" + (f" · {hd}" if hd else '') + (f" · voto: {TC.VOTOS[c['voto']]['nome']}" if c.get('voto') else '')
             + (f" · para {TC.DEGRAUS[c.get('degrau', 0) + 1]}: {'; '.join(fal)}" if fal else '')] + _unicas_linha(E, pid, c) + (__import__('unica_oficio').em_curso_diz(E, pid) if campo == 'classe' else [])
