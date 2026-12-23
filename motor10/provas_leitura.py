@@ -239,13 +239,15 @@ def le6(n):
 
 # ---------- LE7 a conta é a do motor ----------
 def _joga(b, ordem, s):
-    """a luta de verdade daquele ponto, com esta ordem, até ser de novo a vez dele (o feitiço longo sai no começo dela: entra): (o que ele tirou, o que perdeu, o que a ordem lhe devolveu no turno dele)"""
+    """a luta de verdade daquele ponto, com esta ordem, até ser de novo a vez dele (o feitiço longo sai no começo dela: entra): (o que ele tirou, o que perdeu, o que a ordem lhe devolveu no turno dele, se caiu, se morreu)"""
     Y = pickle.loads(b); _semeia(s); luta.leva(Y, [f'Prova: {ordem}']); g = luta.por_nome(Y, 'Prova'); pe = [e for e in Y['L'] if e['lado'] == 'B']; vida = lambda: sum(max(0, e['pv']) for e in pe); v0, pv, t0 = vida(), g['pv'], g['turnos_n']; voltas = 2 if luta.habilidade.tem(g, 'olho_luta') and Y.get('hab') else 1; cura = 0
     for _ in range(200):
         if Y['fim'] or g['estado'] != 'pe' or Y['fila'] and g['turnos_n'] >= t0 + voltas and Y['fila'][0] == 'Prova': break
         if not Y['fila']: luta._abre_rodada(Y); continue
         meu = Y['fila'][0] == 'Prova' and g['turnos_n'] == t0; c = g.get('curado', 0); luta.passo(Y); cura += (g.get('curado', 0) - c) if meu else 0
-    fim = [(vida(), max(0, g['pv']))]
+    fim = [(vida(), max(0, g['pv']))]; caiu = g['estado'] in ('caido', 'morto')
+    if Y['fim']: luta._fecha_luta(Y)                        # (como o luta.corre, no fim: quem caiu rola a vida)
+    morreu = g['estado'] == 'morto'
     if g.get('canaliza') and g['estado'] == 'pe' and not Y['fim']:
         era = luta.magia.comeco; viu = []
         def olha(S_, f_): era(S_, f_); viu.append((vida(), max(0, g['pv'])))
@@ -253,20 +255,22 @@ def _joga(b, ordem, s):
         try: luta.passo(Y)
         finally: luta.magia.comeco = era
         fim = viu
-    return max(0, v0 - fim[0][0]), pv - fim[0][1], cura
+    return max(0, v0 - fim[0][0]), pv - fim[0][1], cura, caiu, morreu
 
 
 def le7(n):
-    R = {}; pior = 0; q = max(150, n); linhas = 0
+    R = {}; pior = erra = 0; q = max(150, n); linhas = mortes = 0
     def confere(rotulo, o, b):
         """cada número desta linha contra as lutas jogadas"""
-        nonlocal pior, linhas
+        nonlocal pior, erra, linhas, mortes
         xs = [_joga(b, o['ordem'], 910_000 + s) for s in range(q)]; nc = o['conta']['n']
-        for j, k in enumerate(('tira', 'leva', 'cura')):
-            v = [x[j] for x in xs]; me = sum(v) / q; dp = (sum((x - me) ** 2 for x in v) / q) ** 0.5; erro = 3.3 * dp * (1 / q + 1 / nc) ** 0.5 + 1; dif = abs(me - o['conta'][k] / nc); pior = max(pior, dif); linhas += k != 'cura' or me > 0
-            if dif > erro: R[f"{rotulo}, `{o['ordem']}`: diz que {k} {o['conta'][k] / nc:.0f}, e sai {me:.0f}"] = False
-    for j, (m, i, c) in enumerate((('guarda', 0, 'um guarda'), ('caça', 0, 'dois homens'), ('torre', 0, 'dois goblins'), ('rua', 0, 'um guarda'), ('templo', 1, 'dois esqueletos'), ('forja', 0, 'um guarda'))):
-        _semeia(70 + j); S = abre([heroi(m, i)], CONTRA[c](), 'perto'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); ops = [o for o in leitura.conta(S, f, leitura.opcoes(S, f), todas=True) if o.get('conta')][:4]; b = pickle.dumps(S)
+        for j, k in enumerate(('tira', 'leva', 'cura', 'cai', 'morre')):
+            v = [x[j] for x in xs]; me = sum(v) / q; dp = (sum((x - me) ** 2 for x in v) / q) ** 0.5; vez = k in ('cai', 'morre'); erro = 3.3 * dp * (1 / q + 1 / nc) ** 0.5 + (0.03 if vez else 1); dif = abs(me - o['conta'][k] / nc); linhas += me > 0 or k in ('tira', 'leva'); pior = pior if vez else max(pior, dif); erra = max(erra, dif) if vez else erra; mortes += k == 'morre' and me > 0
+            if dif > erro: R[f"{rotulo}, `{o['ordem']}`: diz que {k} {o['conta'][k] / nc:.2f}, e sai {me:.2f}"] = False
+    for j, (m, i, c) in enumerate((('guarda', 0, 'um guarda'), ('caça', 0, 'dois homens'), ('torre', 0, 'dois goblins'), ('rua', 0, 'um guarda'), ('templo', 1, 'dois esqueletos'), ('forja', 0, 'um guarda'), ('caça', 0, 'no fim da vida'))):
+        _semeia(70 + j); S = abre([heroi(m, i)], CONTRA['dois homens' if c == 'no fim da vida' else c](), 'perto'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova')
+        if c == 'no fim da vida': f['pv'] = int(f['pvmax'] * 0.4)
+        ops = [o for o in leitura.conta(S, f, leitura.opcoes(S, f), todas=True) if o.get('conta')][:4]; b = pickle.dumps(S)
         for o in ops: confere(f'{m} {i} contra {c}', o, b)
     # o feitiço longo gasta a vez e sai no começo da outra: o dano dele é desta ordem, e a linha diz quando
     _semeia(5); S = abre([heroi('torre', 0, feiticos=['seta', 'raio'], mana=30, mana_max=30)], [homem('Rui')], 'longe'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); o = next(o for o in leitura.conta(S, f, leitura.opcoes(S, f), todas=True) if o['ordem'].startswith('lancar raio'))
@@ -275,7 +279,9 @@ def le7(n):
     _semeia(5); S = abre([heroi(carga={'cura:0': 2})], [homem('Rui')], 'colado'); luta.corre(S, interativo=True); f = luta.por_nome(S, 'Prova'); f['pv'] = int(f['pvmax'] * 0.35); ops = leitura.conta(S, f, leitura.opcoes(S, f), todas=True); o = next(o for o in ops if o['ordem'].startswith('beber cura'))
     x = leitura.diz_conta(o); confere('a poção', o, pickle.dumps(S)); R[f'a poção diz o que devolve ("{x}")'] = bool(re.match(r'devolve uns \d+, (tira uns \d+, )?leva ', x)); R['no aperto, a poção vem com as saídas'] = any(y is o for y in leitura.arruma(S, f, ops)[0])
     f['pv'] = int(f['pvmax'] * 0.9); ops = leitura.conta(S, f, leitura.opcoes(S, f), todas=True); R['fora do aperto, não há saída que passe na frente'] = not leitura.arruma(S, f, ops)[0]
-    R['toda conta bate com a luta jogada'] = not any(v is False for v in R.values())
+    R['toda conta bate com a luta jogada'] = not any(v is False for v in R.values()); R[f'e a de morrer foi conferida onde se morre ({mortes} linhas)'] = mortes >= 4
+    # cair e morrer, na linha: sozinho, quem cai perde o campo e rola a vida; quem só pode morrer lê uma coisa só
+    z = dict.fromkeys(leitura.CONTA, 0); diz = lambda **k: leitura.diz_conta(dict(conta=dict(z, n=10, tira=200, leva=200, **k))); R['o texto: cai, cai e morre, morre'] = [diz(cai=1), diz(cai=3, morre=2), diz(cai=2, morre=2), diz()] == ['tira uns 20, leva uns 20; você cai: 1 em 10', 'tira uns 20, leva uns 20; você cai: 3 em 10, morre: 2 em 10', 'tira uns 20, leva uns 20; você morre: 2 em 10', 'tira uns 20, leva uns 20']
     # a conta não muda de uma leitura para a outra, e duas ordens parecidas não trocam de lugar ao sabor do dado
     _semeia(3); S = abre([heroi()], CONTRA['um guarda'](), 'perto'); luta.corre(S, interativo=True); a = leitura._monta(S); luta.semente(99); random.seed(4); R['a mesma parada dá a mesma tela, seja qual for o dado da luta'] = leitura._monta(S) == a
     certo = 0; era = TL.SEMENTE
@@ -283,7 +289,7 @@ def le7(n):
         for v in range(8): TL.SEMENTE = 1000 * v; o = {x['k']: x for x in leitura.conta(S, luta.por_nome(S, 'Prova'), leitura.opcoes(S, luta.por_nome(S, 'Prova')), todas=True)}; certo += o['agressiva']['conta']['tira'] > o['atacar']['conta']['tira']
     finally: TL.SEMENTE = era
     R[f'com tudo tira mais que atacar em {certo} de 8 sementes do ensaio'] = certo >= 7
-    return _fim('LE7 A CONTA É A DO MOTOR: contra a luta jogada de verdade daquele ponto', R, f'{linhas} números conferidos com {q} lutas cada; a maior diferença, {pior:.0f} de PV')
+    return _fim('LE7 A CONTA É A DO MOTOR: contra a luta jogada de verdade daquele ponto', R, f'{linhas} números conferidos com {q} lutas cada; a maior diferença, {pior:.0f} de PV, e {100 * erra:.0f} em 100 no cair e no morrer')
 
 
 # ---------- LE8 a aberta ----------
