@@ -54,7 +54,7 @@ def pergunta(E, pid):
 def respondeu(E, pares, abertas, dito=None):
     """(turno.responde e turno.livre) a resposta à última lição se aplica na hora, com o mesmo comando que a marca: nada rola, o relógio não anda, e não sobra o que cumprir. `dito`: o que o jogador
     escreveu em vez da letra (o nome do feitiço serve). Devolve as linhas do que ele passou a saber"""
-    out = []; t = E['turno']
+    out = __import__('ensino').respondeu(E, pares, abertas); t = E['turno']      # (a equipe, MAGIA) a letra da troca do ensino também vale na hora
     for n, letra in pares:
         q = abertas[n]; C = q.get('chaves') or {}; frase = ' ' + ' '.join(''.join(c if c.isalnum() else ' ' for c in T.chave_nome(str(dito))).split()) + ' ' if dito else ''
         f = C.get(letra) or next((x for x in sorted(C.values(), key=len, reverse=True) if frase and f' {T.chave_nome(x)} ' in frase), None)      # "quero o de vigiar", "fio aceso", "BREU": o nome em qualquer lugar da frase

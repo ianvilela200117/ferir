@@ -155,6 +155,11 @@ PERDAS = {
 }
 TEMPERO = dict(mao={1: 4, 2: 4, 3: 6, 4: 8}, contra=28, por_grau=6, perde=0.5, por_mao={4: 2, 6: 4, 8: 6})      # a mão que cada grau pede; o teste final (28 + 6 por grau); o que se perde na falha; quantos feitiços próprios cabem na cabeça, pela mão
 
+# ---------- A LIÇÃO DE MAGIA (ensino.py): o que se pede na fala, e a troca de quem ganha com um preço ----------
+# degrau: o tamanho do pedido de que ensinem sem cobrar, pelo grau do feitiço; nao: por quantos dias o "não" vale; prazo: em quantos dias começa o "de graça" de quem escolhe esperar;
+# metade: o que se paga da prata; servico: blocos de trabalho por bloco de lição; mesa: quantos mestres e quantos feitiços de cada a linha do "Você" mostra
+ENSINO = dict(degrau=('medio', 'medio', 'grande', 'absurdo', 'absurdo'), nao=7, prazo=7, metade=0.5, servico=1, mesa=dict(quem=2, quantos=3))
+
 # ---------- A MAGIA NO MUNDO (leva_magia.py): quem aprende, onde se lê, o que se vê na rua ----------
 LEVA = {2: (0, 1), 4: (1, 1), 6: (1, 2), 8: (2, 2)}      # a segunda leva no save que já existe: quantos feitiços NOVOS de luta quem já seguia tradição acorda sabendo, pela mão (os de cena: LISTA_CENA)
 LEVA_TRUQUE = 0.30            # a chance de quem já sabe um truque acordar com um dos novos

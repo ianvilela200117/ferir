@@ -18,6 +18,7 @@ chance a tempo de desistir. A conversa comum segue como hoje, pela opinião e pe
 Uso (o personagem do jogador, ou quem=ID):
   python3 fala.py conta PID DEGRAU [jeito=manso|firme|duro] [caminho=negocio|oficio:OFICIO|sermao|mentira] [ameaca]     a conta e a chance de cada faixa, sem rolar (o 1º passo)
   python3 fala.py pede PID DEGRAU "o quê" [jeito=] [caminho=] [ameaca]       o pedido mostrado: o dado uma vez, a faixa, a memória, o preço (o 2º passo)
+  python3 fala.py conta|pede PID ensina=FEITIÇO [jeito=]                      que ele ensine o feitiço sem cobrar: o tamanho do pedido sai do grau, e o que se ganha no dado já vale (ensino.py)
   python3 fala.py regateia BEM|ITEM [passos=1|2|3] [jeito=] [conta]          o regateio na loja daqui (pequeno, médio, grande): `conta` mostra; sem ela, rola o que foi mostrado
   python3 fala.py caixa XID prazo|paga [DEGRAU] [jeito=] [conta]             o pedido da caixa negociado (mais prazo: pequeno; mais paga: médio +25%, grande +50%)
   python3 fala.py missao MID [jeito=] [conta]                                a paga da missão +50% (pedido grande)
@@ -222,6 +223,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     jeito = _jeito(jeito); degrau = degrau_de(degrau)
     p, o = _presentes(E, pid, ouvinte, degrau); c = conta(E, pid, ouvinte, degrau, jeito, caminho, ameaca, mais_hab)
     if c['surdo']: sys.exit(diz_conta(E, c))
+    import ensino; en = ensino.pedido(E, pid, ouvinte, degrau, o_que) if tipo == 'fala' else None      # (a equipe, MAGIA) o pedido de que ensinem um feitiço: o que se ganha no dado vale
     _visto(E, pid, chave or _chave('pede', ouvinte, degrau, jeito, caminho or '', bool(ameaca)), c,
            como or f"fala.py conta {ouvinte} {degrau} jeito={jeito}" + (f" caminho={caminho}" if caminho else '') + (' ameaca' if ameaca else ''))
     pre = diz_conta(E, c)
@@ -261,6 +263,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     if fx == 'bem' and jeito == 'manso': ef.append(['pessoa', pid, 'marca.manso', 'poe', dict((m.get('manso') or {}), **{ouvinte: E['relogio']['dia']})])
     ef += _memoria(E, pid, ouvinte, peso, f"{o_que} ({H.FALA_DIZ[c['degrau']]}, {['não', 'ganhou'][ganhou]})")
     ef += _marcas_fala(E, pid, c, usadas, ganhou, diante=o['nome'])
+    if en: ef += ensino.caiu(E, pid, ouvinte, en, fx, diz)      # (a equipe, MAGIA) de graça, ou o "não" de uma semana
     if fx == 'bem' and efeitos_bem: ef += efeitos_bem
     elif fx == 'preco' and efeitos_preco: ef += efeitos_preco
     un = unica_gente.falou(E, pid, ouvinte, dict(c, margem=margem), fx, ef)
@@ -269,7 +272,7 @@ def pede(E, pid, ouvinte, degrau, o_que, jeito='firme', caminho=None, ameaca=Fal
     txt = pre + '\n' + teste.diz(E, r) + f"\n  {'; '.join(diz)}."
     if fx == 'preco':
         import turno
-        try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', 'c=prata (o que ele pedir, dentro do justo)', 'd=desisto do pedido'])
+        try: txt += '\n  ' + turno.pergunta(E, f"{o['nome']} aceita o pedido ({o_que}), com um preço: qual?", ensino.opcoes(E, ouvinte, en) or ['a=um favor (ele cobra depois)', 'b=um prazo (fica para outro dia)', 'c=prata (o que ele pedir, dentro do justo)', 'd=desisto do pedido']); ensino.guarda(E, ouvinte, en)
         except SystemExit: pass
     sb = habilidade.sobe(E, pid)
     if sb: txt += '\n' + '\n'.join(sb)
@@ -446,6 +449,7 @@ if __name__ == '__main__':
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     j = op.get('jeito', 'firme'); cam = op.get('caminho'); am = 'ameaca' in pos; sc = 'conta' in pos[1:]; pos = [x for x in pos if x != 'ameaca'] if pos else pos
     if sc: pos = [pos[0]] + [x for x in pos[1:] if x != 'conta']
+    pos = __import__('ensino').le(E, pid, pos, op)          # (a equipe, MAGIA) ensina=FEITIÇO: o tamanho do pedido e as palavras saem do feitiço
     if pos[0] == 'conta' and len(pos) == 3:
         if pos[1] not in E['gente']: sys.exit(f'não há a pessoa "{pos[1]}"')
         out = conta_pedido(E, pid, pos[1], pos[2], j, cam, am); estado.grava(E); print(out); sys.exit()
