@@ -4,11 +4,12 @@
 CE1 O PLANO: três anos em cada terra: o mesmo mundo tem sempre o mesmo céu, a neblina só abre o dia, o calor só no tempo quente, a lama é o que a chuva deixou, e as terras não têm o mesmo céu.
 CE2 A PROMESSA: o que a primeira linha promete é o que acontece, na conta e no relógio andado de verdade.
 CE3 ONDE VALE: a céu aberto; não na masmorra, na gruta, nem com "teto"; o tempo escrito à mão manda; a luta da caça e a da estrada têm o céu do bloco em que o bicho apareceu; sem o marco, nada.
+    E a MESA diz a luta que vai abrir (com o bicho à frente, e com um improviso de pé); a luta de ensaio de quem mede uma chance tem o mesmo céu.
 CE4 QUEM NÃO SENTE: a luta de céu limpo e a de um mundo sem o céu são iguais, golpe por golpe.
-CE5 O FREIO NA LUTA: a neblina abre depois da 2ª rodada, a lama de perto pega da 2ª em diante; a névoa do feitiço não abre com a do céu; a rajada leva a neblina.
+CE5 O FREIO NA LUTA: a neblina abre depois da 2ª rodada, e nela se atira até 6 casas; a lama de perto pega da 2ª em diante; a névoa do feitiço não abre com a do céu, e nela só se atira até 3; a rajada leva a neblina.
 CE6 O CÉU DE CADA TRADIÇÃO: 1 de Mana a menos, dos dois lados, nunca abaixo de 1; e o raio não perde a mira na chuva.
 CE7 A MESA: os números da linha são os do motor; quem não sente não lê; e o "esperar" que ela manda muda o céu.
-CE8 O FREIO DE 15 PONTOS (N lutas por casa, as mesmas sementes): nenhum céu tira mais do que isso de quem nasce.
+CE8 O FREIO DE 15 PONTOS (N lutas por casa, as mesmas sementes): nenhum céu tira mais do que isso de quem nasce, sozinho nem em par.
 CE9 A ENTRADA: só o marco; a prata é a mesma, o estado é inteiro, a segunda vez recusa.
 IM1 A CHANCE ESCRITA É A DO DADO (10 × N lances por casa, 4 desvios): a de dar certo e a do retrochoque; e a tabela da página é a da conta.
 IM2 QUEM MEXE EM QUÊ: as quatro coisas de cada tradição, o truque só no miúdo, e quem não sabe nada lê o caminho.
@@ -139,6 +140,18 @@ def ce3():
                     troca[q, bl, perto] = (diz in x if diz else x == '') and ('além do escuro' in x) == ('escuro' in S['tempo'] and bool(diz)) and ('improvisou' in x) == (q in ('neblina', 'lama')) and ('esperar' in x) <= (q in (None, 'luz') and not perto) \
                         and (not perto or f'{K.DIZ[vale_]}' in y and f'na luta deste encontro: {K.DIZ[vale_]}' in z) and (perto or 'na luta deste' not in z) and ceu.linha(F, a) == ''
     R[f'com o improviso de pé, a MESA diz a luta que abre: {len(troca)} casos'] = all(troca.values()) and len(troca) == 20
+    # (a conferência) a luta de ensaio de quem diz uma chance medida (o duelo, a volta do desafeto) tem o céu da luta de verdade, e não gasta o improviso
+    igual = {}; arq, a = mundo('bruxa'); eu(arq)['marca'] = {}
+    for q in ('limpo', 'neblina', 'lama', 'luz', None):
+        for bl in (1, 5):
+            for ini in ('perto', 'longe'):
+                for hoje in ('chuva', 'neblina', 'lama', 'limpo'):
+                    F = copy.deepcopy(arq); F['relogio']['bloco'] = bl; F['turno']['lutas'] = []
+                    if q: ganho(F, a, q, 0)
+                    with ceu_de(hoje):
+                        antes = retrato(F); X_ = luta.nova([estado.lutador(F, a)], [dict(PB.da_build('guarda', 0), nome='G', id='g')], ini, tempo=['escuro'] if bl == 5 else [], quieto=True); ceu.no_ensaio(F, X_, a, ini == 'longe'); so = retrato(F) == antes
+                        S, _ = abre(F, a, ini); tira = lambda c: {k: v for k, v in c.items() if k != 'fez'}; igual[q, bl, ini, hoje] = so and sorted(X_['tempo']) == sorted(S['tempo']) and tira(X_['ceu']) == tira(S['ceu']) and X_['L'][0].get('ceu_mana') == S['L'][0].get('ceu_mana')
+    R[f'a luta de ensaio tem o céu da luta de verdade, em {len(igual)} casos ({[k for k, v in igual.items() if not v][:2]})'] = all(igual.values()) and len(igual) == 80
     return _fim('CE3 ONDE VALE', R)
 
 
@@ -415,6 +428,10 @@ def im4():
     R['com +5 da árvore, o +6 vale +3: na mesa, na chance e no dado'] = x1 == x0 + 3 and '+3 na próxima fechadura' in v and 'e não +6' in v and ('o ar, de improviso,', 3) in (r.get('unica') or []) and not tem(); eu(E)['arvore'] = arv
     if arv is None: eu(E).pop('arvore')
     eu(E)['povo'] = 'gnomo'; x0 = manha._soma(E, pid, 'gazua'); ganho(E, pid, 'gazua'); x1 = manha._soma(E, pid, 'gazua'); quieto(manha.testa, E, pid, 'gazua', contra=30); R['com +10 do povo, nada: nem se gasta'] = x1 == x0 and tem(); eu(E)['povo'] = 'pequenino'; ganho(E, pid, 'fuga'); R['na fuga também: quem já leva +8 não leva mais'] = improviso.na_fuga(E, pid) == 0; eu(E).pop('povo')
+    g, h = manha._a_mais, caca._soma; j0 = {t: improviso._ja(E, eu(E), t) for t in ('escondido', 'fuga')}      # (a junção) a parcela que outra frente somar na conta do ladino, ou na da fuga, conta no teto sem ninguém a escrever aqui
+    manha._a_mais = lambda E_, p_, t_, mais=0, pedra=False: g(E_, p_, t_, mais, pedra) + 6; caca._soma = lambda E_, p_, q_, bem=None: h(E_, p_, q_, bem) + 6
+    try: R['a parcela nova de quem rola entra no teto: +2, e não +6'] = [improviso._ja(E, eu(E), t) - j0[t] for t in j0] == [6, 6] and j0 == dict(escondido=0, fuga=0) and [improviso._vale_ai(E, pid, t, 6) for t in j0] == [2, 2]
+    finally: manha._a_mais, caca._soma = g, h
     import unica_gente; marca(E, pid, u_sola=dict(ate_dia=E['relogio']['dia'], n=5)); R['com a sola virada (+5), a fuga leva +3'] = unica_gente.foge(E, pid) == 8 and improviso.na_fuga(E, pid) == 3 and '+3 na próxima fuga' in improviso.voce(E)[0]; marca(E, pid, u_sola=None, improviso=None)
     cheio = dict(mais_hab=(9, 'o que ajuda')); c0 = fala.conta(E, pid, o, 'medio', **cheio); ganho(E, pid, 'fala'); c1 = fala.conta(E, pid, o, 'medio', **cheio); marca(E, pid, improviso=None, retrochoque=estado.agora(E)); c2 = fala.conta(E, pid, o, 'medio', **cheio); marca(E, pid, retrochoque=None)
     R['no pedido com o teto cheio: o improviso não entra, e o retrochoque tira os 4 inteiros'] = c1['soma'] == c0['soma'] and not any('improviso' in h for h in c1['habs']) and c2['soma'] == c0['soma'] - 4

@@ -8,7 +8,8 @@ mas ninguém dizia QUANDO chove: só se o Mestre escrevesse o tempo à mão. O c
                 e por isso a PROMESSA nunca mente: "chuva, para à tarde e deixa lama" é o que vai acontecer. Esperar é escolha.
   ONDE VALE     num lugar só, o ato.luta_nova, a céu aberto: a praça, a estrada, o ermo. Debaixo de teto não há céu: a masmorra, a gruta, e a luta com `"teto": true` no cenário (a taverna, a casa).
                 O tempo que o Mestre escreve à mão no cenário manda no do céu.
-  O FREIO       a neblina cobre só as duas primeiras rodadas; a lama, quando a luta não começa longe, só pega da segunda em diante. (A medida está no tabelas_ceu.py.)
+  O FREIO       a neblina cobre só as duas primeiras rodadas, e nela a flecha ainda acha quem está a até 6 casas (na do feitiço, a 3); a lama, quando a luta não começa longe, só pega da segunda em diante.
+                (A medida está no tabelas_ceu.py.)
   O CÉU DE CADA TRADIÇÃO   chuva: o verde · neblina: o pacto · vento: o arcano · calor, e a alvorada de céu limpo: a fé. Na luta, cada feitiço dela custa 1 de Mana a menos (nunca abaixo de 1).
                 O raio corre na água: a chuva não lhe tira a mira.
   A MESA        a primeira linha diz o céu e a promessa; a segunda, só se muda alguma coisa para ELE (quem atira, quem mira feitiço, quem veste metal no calor, quem anda no ermo).
@@ -268,6 +269,16 @@ def abre(S, c):
     if any(f.get('ceu_mana') for f in S['L'] if f['lado'] == 'A'): diz.append(f"os feitiços {dict(verde='do verde', pacto='do pacto', arcano='do arcano', fé='da fé')[tr]} custam {K.MANA_MENOS} de Mana a menos")
     if diz: S['avisos'].append('o céu: ' + '; '.join(diz))
     if c.get('fez'): S['avisos'].append(c['fez'])
+
+
+def no_ensaio(E, S, pid, longe=False):
+    """(quem diz uma chance medida em lutas de ensaio: o duelo, a volta do desafeto) põe numa luta que acabou de nascer (luta.nova) o céu com que a de verdade abriria agora, onde a pessoa está: a chance
+    dita é a da luta que vem. É a mesma conta da linha da MESA, e nada se gasta: o improviso grande de pé entra na medida e segue de pé. Devolve a própria luta"""
+    if not vale(E): return S
+    q, escuro, tr, _ = _da_luta(E, pid)
+    if not escuro and 'escuro' in S['tempo'] and _bloco(E, pid) % M.BLOCOS_DIA in M.ESCUROS: S['tempo'].remove('escuro')      # a luz, de improviso
+    if q: abre(S, dict(registro(q, _bloco(E, pid) % M.BLOCOS_DIA, longe, S['tempo']), trad=tr))
+    return S
 
 
 def casas(S):
