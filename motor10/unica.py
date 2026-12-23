@@ -549,7 +549,9 @@ def veio_de(E, p):
     if (p.get('marca') or {}).get('veio_unica'): import veio; return veio.do(E, p)
 
 
-def _nao_faz(o): return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
+def _nao_faz(o):
+    _dominios()      # (os domínios enchem o PASSIVAS: sem eles, a primeira passiva da tela saía como não feita)
+    return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
 
 
 def diz(chave, degrau=None, curto=False, v=None):
