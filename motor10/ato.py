@@ -412,6 +412,7 @@ def luta_nova(E, arq_cenario, arq_luta):
     tempo = list(C.get('tempo') or [])
     if E['relogio']['bloco'] in M.ESCUROS and not C.get('luz') and 'escuro' not in tempo: tempo.append('escuro')
     import ceu; ceu_ = ceu.na_luta(E, C, tempo)             # (a equipe, céu) o céu do dia, a céu aberto: escolhe qual dos tempos do motor vale nesta luta
+    eu_ = estado.eu(E); C['A'] = [dict(x, controla=True) if isinstance(x, dict) and eu_ and x.get('id') == eu_ and 'controla' not in x else x for x in C['A']]      # (a etapa 310, a junção) o personagem é sempre do jogador: sem isto, a luta aberta à mão corria até o fim sem parar para pedir ordem
     S = luta.nova([pessoa(x) for x in C['A']], [pessoa(x) for x in C['B']], inicio=C.get('inicio', 'perto'), lugar=C.get('lugar'), tempo=tempo, surpresa=C.get('surpresa'), ermo=_ermo_da_luta(E, C))
     ceu.abre(S, ceu_)                                       # (a equipe, céu) o prazo da neblina e da lama, e a tradição de quem o céu é a favor
     import habilidade
