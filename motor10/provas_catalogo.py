@@ -21,6 +21,8 @@ CT17 A ÁRVORE: não vende o que nunca serve com a arma dela; diz antes da compr
 CT18 AS ÚNICAS QUE SE SENTEM: os números que mudaram, o lobo que joga sozinho, o limo que poupa os seus, e a mesa que conta onde e quando a única volta (a medida delas é a LU2, no provas_unicas.py).
 HB17 NENHUMA MUDA: cada chave do catálogo tem quem a leia (LEITOR) e, na cena mínima, com e sem ela, o número muda.
 HB18 NENHUM GRAU MUDO: cada habilidade, em cada degrau, muda um número, e a tela da subida o diz.
+CT19 A TELA NÃO MENTE: o `habilidade.py ver` de cada uma, a medida que não cai, o nome sem acento, o preço da única dito uma vez, o plural, e o selo e o cruzamento que avisam como os outros nós.
+
 Uso: python3 provas_catalogo.py [N] [so=CT1,HB17,...]
 """
 import copy, inspect, os, re, sys, importlib
@@ -653,6 +655,37 @@ def ct18(n):
     return _fim('CT18 AS ÚNICAS QUE SE SENTEM', R)
 
 
+def ct19(n):
+    """A TELA NÃO MENTE: o `habilidade.py ver` de cada uma (a de gesto e a de mãos nuas diziam o texto do Romper e "dano +130%"), a medida que não cai de um grau ao outro, o nome dito sem acento, o preço da única
+    dito uma vez só, o plural de quem tem o nome no plural, e a árvore que marca também o selo e o cruzamento"""
+    import arvore, agora, novas, tabelas_unicas as U, provas_luta_cli as LC, tabelas_arvore as A, unicodedata
+    R = {}; sa = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn'); ks = list(H.HABILIDADES); ver = {k: HB.ver(k) for k in ks}; gs = [k for k in ks if H.HABILIDADES[k].get('gesto')]
+    ruim = [k for k in ks if re.search(r'DESENHO|\bHB\d|TÉCNICA|contrato|—|[ :]-\d', ver[k])]; R[f'nenhuma fala a língua de quem fez o motor {ruim[:4]}'] = not ruim
+    outras = [k for k in ks if k in H.ARTES and k != 'romper_linha' and 'não é de árvore nenhuma' in ver[k]]; R[f'só o Romper diz o texto do Romper {outras[:4]}'] = not outras and 'de um mestre' in ver['romper_linha'].split('\n')[2]
+    R['os nove gestos: pela mão, a parte do golpe e quem ensina'] = len(gs) == 9 and all('ninguém o ensina' in ver[k] and 'mão 0 ou 1' in ver[k] and '+1' + str(round(100 * H.ARTES[k]['g']['dano'][0]))[1:] + '%' not in ver[k] for k in gs if 'dano' in H.ARTES[k]['g'])
+    R['a Hora Certa: 130% do golpe'] = f"{round(100 * H.ARTES['hora_certa']['g']['dano'][0])}%" in ver['hora_certa'] and '+130%' not in ver['hora_certa']; R['a Guarda Fechada: o fôlego que volta'] = 'de fôlego de volta' in ver['guarda_fechada'] and 'Mana' not in ver['guarda_fechada']
+    med = {k: [float(x.replace(',', '.').replace('−', '-')) for x in re.findall(r'[+−]\d+,\d', next((l for l in ver[k].split('\n') if '  a medida (' in l), ''))] for k in ks}
+    R['a medida não cai de um grau ao outro'] = sum(bool(v) for v in med.values()) > 50 and all(len(v) == 6 and v == sorted(v) for v in med.values() if v); R['e a que nunca caía fica como era'] = H.medida((1, 2, 2, 5)) == [1, 2, 2, 5] and H.medida((1, 5, 3, 6)) == [1, 4, 4, 6]
+    nomes = lambda k: {H.HABILIDADES[k]['nome'], H.HABILIDADES[k]['nome'].split(' ', 1)[1], H.HABILIDADES[k]['nome'].upper()}
+    mudos = [x for k in ks for y in nomes(k) for x in (y, sa(y)) if H.chave(x) != k]; R[f'o nome sem acento, com o artigo ou sem ele {mudos[:3]}'] = not mudos
+    # a única: o que a frase já cobra não se cobra de novo no fim da linha
+    S, f = LC._cena('ultima_martelada'); l = next(x for x in agora.linhas(S) if '`fazer rebite' in x); R['o Rebite: −2 no acerto, uma vez'] = l.count('−2 no acerto') == 1 and l.endswith('sem gastar ação, resta 1')
+    R['o efeito com o número do preço não o apaga'] = agora.sem_dobro('acerta menos: −2 no acerto por 1 turno. É a pata', '1 ação, −2 no acerto, resta 1') == '1 ação, −2 no acerto, resta 1' and agora.sem_dobro('colado: 2 de Mana, sem ação, 1 vez por luta: cega', 'sem gastar ação, 2 de Mana, resta 1') == 'resta 1' and agora.sem_dobro('12 de Mana, 1 vez por luta: cega', '2 de Mana') == '2 de Mana'
+    dobra = []; q = 0
+    for k in list(U.HABS)[:: 1 if n >= 100 else 6]:
+        try: S, f = LC._cena(k)
+        except (SystemExit, KeyError, ValueError, StopIteration): continue      # (a que não tem cena de luta)
+        for x in agora.linhas(S):
+            if '`fazer ' in x and 'por luta' in x: q += 1; x.count('sem gastar ação') > 1 and dobra.append(k)
+    R[f'nenhuma única diz duas vezes que não gasta ação ({q}) {dobra[:3]}'] = q > 5 and not dobra
+    # a árvore
+    E, pid = mundo(); p = E['gente'][pid]; velho = p.get('talento'); p.update(nivel=60, arvore=[], habilidades={}); p['maestria'] = dict(p['maestria'], espada=8, arco=8); p['talento'] = dict(velho or {}, fio=-2, tiro=-2)
+    t = arvore.trancadas(p, ['fio_trunfos']); t2 = arvore.trancadas(p, ['arte_duas_setas']); t3 = arvore.trancadas(p, ['fio_sanha']); R[f'os Trunfos nascem, a Sanha nasce ({t} | {t2})'] = 'os Trunfos nascem Adepto' in t and (not t2 or 'as Duas Setas nascem' in t2) and 'a Sanha nasce Adepto' in t3
+    p['talento'] = velho; serve = lambda k: 'com a sua arma de hoje, X, este nó não serve: pede Y' if k in ('fio_selo', 'x_forja_fio') else ''; tela = arvore.ver_arvore(p, 'fio', serve); fim = tela.split('  cruzamentos: ')[1].split('\n')[0]
+    R['o selo e o cruzamento avisam da arma de hoje, e dizem se se compram'] = tela.count('este nó não serve') == 2 and all(c in '□▸■' for c in (y.strip()[0] for y in fim.split(' · '))); p['arvore'] = ['x_forja_fio']; R['e o que já é seu não avisa'] = '■ ' + next(c['nome'] for c in A.CRUZAMENTOS if c['chave'] == 'x_forja_fio') in arvore.ver_arvore(p, 'fio', lambda k: 'não serve' if k == 'x_forja_fio' else '') and 'não serve' not in arvore.ver_arvore(p, 'fio', lambda k: 'não serve' if k == 'x_forja_fio' else '')
+    return _fim('CT19 A TELA NÃO MENTE', R)
+
+
 # ============================================================ HB17 e HB18 ============================================================
 LE = ('num', 'n', 'g', 'vale')      # as funções que dão o número de uma habilidade (tabelas_habilidades.num, habilidade.n, .g, .vale)
 SO_PELO_GRAU = {                # os números que a tela mostra e o código lê pelo grau (gr >= 2), e não pelo campo: a prova confere que os dois dizem a mesma coisa
@@ -803,7 +836,7 @@ def hb18(n):
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'} · frases da oferta sem o número que prometem: {vazias or 'nenhuma'}", not mudos and not calados and not vazias)
 
 
-PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, CT16=ct16, CT17=ct17, CT18=ct18, HB17=hb17, HB18=hb18)
+PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, CT12=ct12, CT13=ct13, CT14=ct14, CT15=ct15, CT16=ct16, CT17=ct17, CT18=ct18, CT19=ct19, HB17=hb17, HB18=hb18)
 
 
 def mede_romper(n):

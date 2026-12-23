@@ -306,7 +306,7 @@ def casas_diz(k, diz, d):
     out = []
     for c, v in H.ARTES[k]['g'].items():
         if c not in diz: continue
-        v = v[:N.GESTO_TOPO + 1]; out.append(f"  {diz[c]}: " + (d(c, v[0]) if len(set(v)) == 1 else ' · '.join(f"{m} {d(c, x)}" for m, x in zip(('mão 0 ou 1', '2', '3', '4 ou 5', '6 ou mais'), v))))
+        v = v[:N.GESTO_TOPO + 1]; out.append(f"  {diz[c]}: " + (d(c, v[0]) if len(set(v)) == 1 else ' · '.join(f"{m}: {d(c, x)}" for m, x in zip(('mão 0 ou 1', '2', '3', '4 ou 5', '6 ou mais'), v))))
     return out
 
 

@@ -3107,7 +3107,7 @@ Um jeito de fazer, com nome, que muda um número ou uma regra quando a pessoa ag
 - **As vagas:** **as do nível** (4 no começo, e as da faixa: 37.2; as de classe não ocupam vaga); a que passa delas pede esquecer uma (`habilidade.py esquece CHAVE`), e as marcas dela se perdem.
 - **Uma acesa por vez:** acender outra apaga a primeira (na Sanha não se dança). **Uma de cargas por luta** (os Trunfos).
 - **A pilha:** o dano a mais vai ao grupo **TÉCNICA** (até +40%; 28.3); o acerto, a Defesa e a coragem, ao teto de **+8** de tudo o que é novo (P3); o fecho fundo multiplica os dados da arma (o maior entre ele, o crítico e o Golpe do Fim, nunca mais de 4); o **dado somado** (o trunfo no dano, o Rito de Veia) entra uma vez e não dobra no crítico; e tudo dentro do teto da pilha (×7).
-- O catálogo inteiro, grau a grau: `python3 habilidade.py ver` (a lista) e `python3 habilidade.py ver CHAVE` (uma habilidade: o que faz, os números por grau, a medida do contrato).
+- O catálogo inteiro, grau a grau: `python3 habilidade.py ver` (a lista) e `python3 habilidade.py ver CHAVE` (uma habilidade: o que faz, os números por grau, a medida; o vizinho que descia por acaso vira a média: nenhuma técnica piora de um grau ao outro).
 
 ### 29.2 O grau pelo uso
 
@@ -3301,7 +3301,7 @@ A medida (os pontos de vitória a mais, do Iniciante ao Perito, na cena da Arte;
 
 **A árvore diz antes da compra** o nó que não serve com a arma de hoje (a razão no alto, a marca `*` em cada nó), e a compra dele pede `mesmo`: `arvore.py poe NÓ mesmo`. O Tranco de Luta vale também com a lança e a alabarda (o cabo bate no queixo). A Paciência da Alquimia virou a **Medida Certa** (antes, vendia a Paciência da forja). E o nó que dá uma habilidade que a pessoa já tem **sobe um grau dela**, até um grau acima do que ele dá, no máximo o Mestre; se ela já passou disso, o nó **soma as marcas dele** (10, 30, 80 ou 200, pelo degrau) e abre o caminho de cima: o ponto nunca se perde. A tela diz qual dos dois, antes da compra.
 
-**O banco** (`python3 provas_catalogo.py N [so=CT1,HB17]`): CT1 a CT16 cada habilidade na cena dela · CT17 a árvore · CT18 as únicas que se sentem · HB17 nenhuma muda (cada chave do catálogo tem quem a leia, e a cena mínima, com e sem ela, dá número diferente) · HB18 nenhum grau mudo (cada degrau muda um número, e a tela da subida o diz). A LU2 (`provas_unicas.py`) cobra o crescer das únicas.
+**O banco** (`python3 provas_catalogo.py N [so=CT1,HB17]`): CT1 a CT16 cada habilidade na cena dela · CT17 a árvore · CT18 as únicas que se sentem · CT19 a tela não mente (o `ver` de cada uma, a medida, o nome sem acento, o preço dito uma vez, o selo e o cruzamento que avisam) · HB17 nenhuma muda (cada chave do catálogo tem quem a leia, e a cena mínima, com e sem ela, dá número diferente) · HB18 nenhum grau mudo (cada degrau muda um número, e a tela da subida o diz). A LU2 (`provas_unicas.py`) cobra o crescer das únicas.
 
 ### 29.13 A técnica que é só dele: o jeito e a trança
 
@@ -5698,7 +5698,7 @@ python3 provas_regiao.py · python3 provas_ano.py [SEMENTES] [robos=N]
 **Os bancos da equipe do Dia 310** (cada um sozinho; `[N]` são as lutas ou as vidas por linha):
 ```
 python3 provas_leitura.py [N] [le1 ...]              a leitura da luta: LE1 a LE15 (3.18 a 3.20)
-python3 provas_catalogo.py [N] [so=CT1,HB17]         nenhuma habilidade muda: CT1 a CT18, HB17, HB18 (29.12)
+python3 provas_catalogo.py [N] [so=CT1,HB17]         nenhuma habilidade muda: CT1 a CT19, HB17, HB18 (29.12)
 python3 provas_evolui.py [N] [ev1 ...]               o jeito e a trança: EV1 a EV19 (29.13)
 python3 provas_veio.py [N] [ve1 ...] | guarda N fora      o veio da única: VE1 a VE12 · mede de novo o que ficou velho (33.17)
 python3 provas_feiticos.py [N] [fe1 ...]             a segunda leva da magia: FE1 a FE16 (40)
