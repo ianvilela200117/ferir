@@ -338,6 +338,9 @@ def so3(n):
         E = cena('cripta_4', com=(), estala=True)
         with dado(19): t = quieto(MS.abrir, E, 'eu', 'guardado', 'grampo')['texto']
         R['a armadilha que ninguém achou estala, e acorda a sala'] = desc(E)['encontro']['viu'] == 'eles' and 'ELES ACORDAM' in t
+        E = cena(com=()); E['lugares'][desc(E)['masmorra']]['portas'][MS._pk('cripta_3', 'cripta_5')] = dict(estado='fechada', material='madeira', cat=0, fechadura=None); E['lugares']['cripta_3'].setdefault('armadilhas', []).append(dict(tipo='dardo', cat=0, onde='porta:cripta_5', achada=None, feita=None))
+        with dado(19): q = next(x for x in quieto(MS.contornar, E, 'eu', 'cripta_5')['texto'].split('\n') if x.startswith('PAROU'))
+        R['a armadilha na porta, com gente ali: a tela só oferece o que se faz calado, e as duas ordens valem'] = 'disparar' not in q and '`masmorra.py desarmar`' in q and '`masmorra.py contornar cripta_5`' in q and recusa(MS.disparar, copy.deepcopy(E), 'eu') is not None and recusa(MS.desarmar, copy.deepcopy(E), 'eu') is None and recusa(MS.contornar, copy.deepcopy(E), 'eu', 'cripta_5') is None
         # contornar: passa, a sala de trás segue com gente, e a volta é por ela
         E = cena()
         with dado(19): t = quieto(MS.contornar, E, 'eu', 'cripta_5')['texto']

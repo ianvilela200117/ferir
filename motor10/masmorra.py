@@ -837,7 +837,7 @@ def ir(E, pid, sala, escondido=False):
         ach = _arm_porta(E, sid, sala)
         if ach is not None and ach[1].get('achada') is None:
             novas = _de_passagem(E, pid, d, sid, f'porta:{sala}', L)
-            if novas: return dict(fase='anda', texto='\n'.join(_txt(x) for x in L + [f"PAROU: há {_arm_nome(novas[0][1])} {_em_nome(_porta_diz(E, sid, sala, pid))}. `masmorra.py desarmar`, `disparar` (de longe), ou abra assim mesmo (ela dispara em quem abre)."]))
+            if novas: return dict(fase='anda', texto='\n'.join(_txt(x) for x in L + [f"PAROU: há {_arm_nome(novas[0][1])} {_em_nome(_porta_diz(E, sid, sala, pid))}. {__import__('sombra').na_porta(sala, 'contornar' if escondido and ocupada(E, sid) else '')}"]))
     custo = (K.CUSTO['escondido'] if escondido else K.CUSTO['ir']) * (2 if not _ve(E, pid, d) else 1)
     d2 = json.loads(json.dumps(d)); d2.update(sala=sala, fase='anda', armadilha=None, encontro=None, anterior=sid, lances=d.get('lances', 0) + custo)
     cam = list(d['caminho']); d2['caminho'] = cam[:cam.index(sala) + 1] if sala in cam else cam + [sala]
@@ -992,7 +992,7 @@ def abrir(E, pid, alvo, como=None, quem=None):
         ach = _arm_porta(E, sid, alvo)
         if ach is not None and ach[1].get('achada') is None:
             L0 = []; novas = _de_passagem(E, pid, d, sid, f'porta:{alvo}', L0)
-            if novas: return dict(fase='anda', texto='\n'.join(_txt(x) for x in L0 + [f"PAROU: há {_arm_nome(novas[0][1])} {_em_nome(_porta_diz(E, sid, alvo, pid))}. `masmorra.py desarmar`, `disparar` (de longe), ou abra assim mesmo (ela dispara em quem abre)."]))
+            if novas: return dict(fase='anda', texto='\n'.join(_txt(x) for x in L0 + [f"PAROU: há {_arm_nome(novas[0][1])} {_em_nome(_porta_diz(E, sid, alvo, pid))}. {__import__('sombra').na_porta(alvo, 'abrir' if __import__('sombra').escondido(d) else '')}"]))
             d = json.loads(json.dumps(descida(E['gente'][pid])))
     ch = _chave_de(E, g, chave_alvo)
     if como is None: como = 'chave' if ch else 'gazua' if estado_p == 'trancada' and mh.gazua_de(E, q) else 'grampo' if estado_p == 'trancada' else 'força' if estado_p == 'emperrada' else 'mão'

@@ -323,6 +323,12 @@ def contorna(E, pid, para=None):
     R['texto'] = '\n'.join(MS._txt(x) for x in L) + '\n' + R['texto']; return R
 
 
+def na_porta(alvo, calado=''):
+    """(o gancho do masmorra.ir e do abrir) o que dá para fazer da armadilha achada na porta. `calado`: o ato de quem mexe sem ser visto; ali não se dispara de longe (o estalo acordaria a sala)"""
+    if calado: return f"Sem ser visto: `masmorra.py desarmar`, ou `masmorra.py {calado} {alvo}` assim mesmo (ela dispara em quem abre)."
+    return '`masmorra.py desarmar`, `disparar` (de longe), ou abra assim mesmo (ela dispara em quem abre).'
+
+
 def volta_a_eles(E, pid, ant, L, visto):
     """(o gancho do recuo) a sala de trás ainda tem gente: quem o grupo contornou, ou quem ele nem chegou a ver, porque a armadilha o parou na entrada (antes, ele ficava ali de pé e ninguém
     aparecia). É entrar nela de novo: escondido, se ninguém o viu recuar; à vista, se vinha fugindo"""
