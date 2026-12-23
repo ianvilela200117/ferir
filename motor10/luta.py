@@ -1980,21 +1980,24 @@ def _solta_artigo(S, txt, f=None):
     """a ordem com os nomes que a luta guarda. O bicho sozinho se chama "o javali", e a mesa contrai o que mostra (`lancar seta no javali sempre`); quem escreve de cabeça escreve `no goblin-1`, `na Ana Rosa`,
     `numa corça`, `em mim`, `na casa 3`, `na defensiva`: aqui tudo volta ao que as ordens leem (`em NOME`, ou só o NOME em `atacar`, `guardar`, `atar` e `puxar`). A que já estava certa sai igual"""
     pal = [w.rstrip(',') for w in txt.split() if w.strip(',')]      # (`atacar goblin 1, firme`)
+    if len(pal) > 1 and pal[0].lower() in _ARTIGOS: del pal[0]      # `o corte fundo no javali`
     if not pal: return txt
     pal[-1] = pal[-1].rstrip('.;!') or pal[-1]; pal = [w.lower() if w.lower() in _FECHOS else w for w in pal]; v = magia._sem_acento(pal[0]); out = [v]; i = 1; ja = False; direta = v in _DIRETAS
+    if v in ('fazer', 'lancar', 'beber', 'usar', 'atirar') and len(pal) > 2 and pal[1].lower() in _ARTIGOS: del pal[1]      # `lançar a seta no goblin`, `fazer um tranco no guarda`, `beber uma cura`
     if v == 'lancar':                                        # o feitiço com o nome em pedaços (`lancar cura em roda`, `lancar lança de fogo em Rui`): o nome inteiro antes do alvo
         for k in range(len(pal), 2, -1):
             q = next((x for x in T.FEITICOS if magia._sem_acento(x) == magia._sem_acento('-'.join(pal[1:k]))), None)
             if q: out.append(q); i = k; break
     arte = [' ' + _raso(h['nome']) + ' ' for h in habilidade.H.HABILIDADES.values()] if v == 'fazer' else []; da_arte = lambda a, b: any(f" {_raso(' '.join(pal[a:b]))} " in x for x in arte)      # (`fazer giro do malho`, com alguém de nome Malho na luta)
     aqui = [y for y in S['L'] if y['estado'] != 'morto'] or S['L']; unica = f is not None and len(pal) > 1 and unica_luta._da_palavra(f, pal[1])      # (`fazer pele lobo` diante de um lobo: a palavra é da técnica)
+    # (a junção) logo depois de `fazer` e de `lancar` vem o nome da técnica ou do feitiço, com artigo ou sem: `fazer a guarda fechada` diante de um guarda não é a pessoa
     while i < len(pal):
         w = magia._sem_acento(pal[i]); lig = _LIGAS.get(w); lig = None if lig == 'de' and v != 'fazer' else lig; j = i + (lig is not None); prox = magia._sem_acento(pal[j]) if j < len(pal) else ''; x = None
         if prox in _FECHOS and j == len(pal) - 1: out.append(pal[j]); break                       # `firme`, `na defensiva`
         if (lig == 'em' or w in _ARTIGOS) and (pal[j if lig else i + 1:] or [''])[0].lower() == 'casa': i += 1; continue      # `na casa 3`, `até a casa 3`
         if lig == 'em' and prox in ('si', 'mim') and f is not None:                                # em si, em mim
             out += [] if direta else ['em', 'si'] if v == 'fazer' else ['em', f['nome']]; i = j + 1; i += i < len(pal) and pal[i].lower() in ('mesmo', 'mesma'); continue
-        solto = lig is not None or w in _ARTIGOS or direta and i == 1 or ja and out[-1] == 'e' or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i])) and not da_arte(1, i + 1)
+        solto = lig is not None or w in _ARTIGOS and not (i == 1 and v in ('fazer', 'lancar')) or direta and i == 1 or ja and out[-1] == 'e' or v == 'fazer' and i > 1 and not unica and habilidade.H.chave(' '.join(pal[1:i])) and not da_arte(1, i + 1)
         for k in range(len(pal), j, -1) if solto else ():
             x = _quem_e(aqui, ' '.join(pal[j:k]))
             if x and lig == 'de' and da_arte(i - 1, k): x = None
@@ -2154,7 +2157,8 @@ def leva(S, txts):
         if trocou: diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
         if not nova or nova[0].get('acao') == 'render': continue
         o = nova[0]; pal = t.partition(':')[2].split(); guardas += [(o, ' '.join(pal))] if pal[0] == 'guardar' else []      # (`guardar Ana` se guarda como um `atacar` sem alvo: o registro diz a que ele escreveu)
-        if (pal[0] == 'fazer' or _sem_fazer(S, f, [magia._sem_acento(pal[0])] + pal[1:])) and o.get('acao') == 'atacar': decls.append(o)
+        dita = _solta_artigo(S, t.partition(':')[2], f).split()      # (a equipe, acertos)
+        if (dita[0] == 'fazer' or _sem_fazer(S, f, dita)) and o.get('acao') == 'atacar': decls.append(o)
         disse = lambda x: next((y for z, y in guardas if z is x), None); junto = lambda x: esta(x, escritas); livre = lambda x: x.get('acao') == 'unica' and not x.get('remate') and not (unica_luta.unica.luta_n(f, x['unica']).get('acao') or 0)
         fica = [x for x in ficou if not de_uma_vez(x)]; ficava = [x for x in era if not de_uma_vez(x)]      # (o que vem na `nova` debaixo da ordem escrita é o `atacar` que leva a Arte até o alvo dito)
         vez = [x for x in era if de_uma_vez(x) and x.get('acao') != 'unica' and not esta(x, ficou)] + [x for x in ficou if de_uma_vez(x)]      # (o aviso da única que cedeu é o unica_luta.larga, que já saiu)
