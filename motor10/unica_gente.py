@@ -2624,7 +2624,8 @@ def _sola(E, pid, k, n, com=None, culpa=None, **x):
 
 def foge(E, pid):
     """(viagem.fugir, caca.fugir) o que a sola virada tira do número de quem vem atrás"""
-    m = _u(_p(E, pid), 'sola'); return m['n'] if m and _dia(E) <= m['ate_dia'] else 0
+    m = _u(_p(E, pid), 'sola'); imp = __import__('improviso').na_fuga(E, pid)      # (a equipe, céu) o improviso preparado para a fuga (e o retrochoque)
+    return (m['n'] if m and _dia(E) <= m['ate_dia'] else 0) + imp
 
 
 @unica.faz('cova_de_lobo')

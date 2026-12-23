@@ -698,6 +698,7 @@ def fugir(E, pid, quebra=False):
     if enc['viu'] != 'caçador':
         if enc.get('persegue', False):
             contra = fuga_contra(esp) - __import__('unica_gente').foge(E, pid)      # (a etapa 310, a parte 10) a sola virada
+            __import__('improviso').fugiu(E, pid)           # (a equipe, céu) o improviso que entrou no número some
             import dons, tabelas_dons as TD                 # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8)
             pe = (TD.pe_degrau(dons.raro_n(p))[1] if dons.raro(p) == 'pe_ligeiro' else 0) + __import__('povos').mod(p, 'fuga')      # (o Dia 310) e o povo: o pequenino foge bem; o anão, mal
             r = teste.rola(E, TB.contrai(f"fugir de {_nome(esp, n)}"), 'Agilidade', contra, mais=pe, quem=pid); L += [f"{_nome(esp, n).capitalize()} {_s(n, 'vem', 'vêm')} atrás.", teste.diz(E, r)]

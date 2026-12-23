@@ -199,9 +199,11 @@ def na_luta(E, C, tempo):
     if not vale(E): return None
     ids = [x['id'] for x in C['A'] + C['B'] if isinstance(x, dict) and x.get('id') in E['gente']]; pid = ids[0] if ids else estado.eu(E)
     lid = estado.onde(E, pid) if pid else C.get('ermo') if C.get('ermo') in E['lugares'] else None; t = _bloco(E, pid)
-    if isinstance(C.get('masmorra'), str) or C.get('teto') or not aberto(E, lid): return dict(q='', trad=None)
-    dito = next((x for x in tempo if x in K.ESTADOS), None)
-    return dict(q=dito, trad=tradicao(dito, t % M.BLOCOS_DIA)) if dito else registro(nome(E, lid, t, pid) or 'limpo', t % M.BLOCOS_DIA, _longe(C), tempo)
+    b = t % M.BLOCOS_DIA; dito = next((x for x in tempo if x in K.ESTADOS), None)
+    if 'limpo' in tempo: tempo.remove('limpo')              # o céu limpo dito à mão vale; e não é um dos tempos da luta (tabelas.TEMPO)
+    if isinstance(C.get('masmorra'), str) or C.get('teto') or not aberto(E, lid): c = dict(q='', trad=None)
+    else: c = dict(q=dito, trad=tradicao(dito, b)) if dito else registro(nome(E, lid, t, pid) or 'limpo', b, _longe(C), tempo)
+    return __import__('improviso').na_luta(E, ids, tempo, c, b, _longe(C))      # o improviso grande que muda a próxima luta: um estado por vez, no lugar do céu
 
 
 def registro(q, bloco, longe, tempo):
@@ -224,6 +226,7 @@ def abre(S, c):
     if c.get('de'): diz.append(f"o chão vira lama da {c['de']}ª rodada em diante")
     if any(f.get('ceu_mana') for f in S['L'] if f['lado'] == 'A'): diz.append(f"os feitiços {dict(verde='do verde', pacto='do pacto', arcano='do arcano', fé='da fé')[tr]} custam {K.MANA_MENOS} de Mana a menos")
     if diz: S['avisos'].append('o céu: ' + '; '.join(diz))
+    if c.get('fez'): S['avisos'].append(c['fez'])
 
 
 def fecha_rodada(S):
