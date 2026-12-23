@@ -177,6 +177,9 @@ def nova(lado_a, lado_b, inicio='perto', lugar=None, tempo=None, surpresa=None, 
             _guarda_magia(S, f)
             if f.get('vidros'): f['vidros'] = [x if isinstance(x, str) else _guarda_item(S, x) for x in f['vidros']]      # (fase 5a) as peças de vidro que ele veste
             if f['fol_rodada'] + f['arma']['folego'] > f['folmax']: S['avisos'].append(f"{f['nome']} veste mais peso do que o fôlego aguenta: vai lutar sem fôlego")
+            if f.get('controla'):                           # (o jogador de guerra) a alabarda quebrava no fim do duelo sem ninguém ter dito que ela estava no fim
+                pcs = {w['item']: S['itens'][w['item']] for w in [f['arma'], f['arma2'], f['escudo']] + list(f['partes'].values()) if w and w.get('item') in S['itens']}
+                S['avisos'] += [f"{it['nome']} está por pouco ({it['dur'][0]} de {it['dur'][1]}): toda luta tira 1, e no zero a peça quebra" for it in pcs.values() if it.get('nome') != 'as mãos' and 0 < it['dur'][0] <= T.POR_POUCO < it['dur'][1]]
             if f['nuas'] and f['partes']: S['avisos'].append(f"{f['nome']} está sem proteção em: {', '.join(f['nuas'])}")
             if oc > larg: S['avisos'].append(f"{f['nome']} é maior que o corredor: luta sem espaço")
             S['L'].append(f)

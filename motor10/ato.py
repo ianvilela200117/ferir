@@ -297,7 +297,7 @@ def diz_pecas(E, pid):
         livre = f"efeitos por escolher: {n}{ch} (`oficio.py efeito {i}` mostra o que cabe)" if n else ''      # (fases 1a e 1b) a ferramenta e a peça de luta escolhem pelo catálogo
         if it.get('sinete') and it['sinete'] in E['gente']: efs.append(f"sinete de {E['gente'][it['sinete']]['nome']}")
         onde = 'ferramenta, na carga' if it['tipo'] == 'ferramenta' else ('EM USO, ' + uso_diz(it) if it.get('uso') else 'na guarda')
-        L.append(f"{i} {rotulo(it, str(it['dur'][0]) + '/' + str(it['dur'][1]), 'QUEBROU' if it['dur'][0] <= 0 else '')} · {onde}" + ''.join(f' · {x}' for x in efs) + (f' · {livre}' if livre else ''))
+        L.append(f"{i} {rotulo(it, str(it['dur'][0]) + '/' + str(it['dur'][1]), 'QUEBROU' if it['dur'][0] <= 0 else 'por pouco: conserte' if it['dur'][0] <= T.POR_POUCO < it['dur'][1] and it.get('uso') else '')} · {onde}" + ''.join(f' · {x}' for x in efs) + (f' · {livre}' if livre else ''))
     return L or ['(nenhuma peça)']
 
 
