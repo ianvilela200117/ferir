@@ -15,7 +15,7 @@ Uso:
   python3 ensino.py combina FEITIÇO com=QUEM graca|servico|metade|prazo     SÓ O MESTRE: o que se combinou na cena, sem dado (uma troca, uma dívida, um presente)
 Quem ensina aqui, e o que ele tem combinado, a MESA diz ("A magia daqui"; e no "Você" de quem não segue tradição)."""
 import sys
-import estado, tabelas as T, tabelas_mundo as M, tabelas_habilidades as H, tabelas_feiticos as TF
+import estado, tabelas as T, tabelas_mundo as M, tabelas_habilidades as H, tabelas_magia as TM, tabelas_feiticos as TF
 
 N = TF.ENSINO
 CRIA = ('mestre', 'pai', 'mãe')
@@ -175,7 +175,8 @@ def a_voce(E, pid, k):
     p, q = E['gente'][pid], E['gente'][k]; sabe = p.get('feiticos') or []; L = [f"{_nf(f)} {_como(c)}" for f, c in _m(p, 'ensina').items() if combinado(p, k, f) and f not in sabe and f in (q.get('feiticos') or [])]
     if criou(E, pid, k):
         c = (p.get('marca') or {}).get('licao_casa'); pode = [f for f in q.get('feiticos') or [] if f not in sabe and T.FEITICOS[f]['grau'] in (1, 2, 3, 4) and T.FEITICOS[f]['de'] in ('todas', p.get('tradicao') or 'arcano')]
-        if c is None and pode: L.insert(0, f"o primeiro feitiço sem cobrar, à sua escolha (`magia_mundo.py estudar {max(pode, key=lambda f: T.FEITICOS[f]['grau'])} com={k}`)")
+        m = (p.get('maestria') or {}).get(p.get('tradicao') or 'arcano', 0) if isinstance(p.get('maestria'), dict) else 0; ja = lambda f: TM.MAO[T.FEITICOS[f]['grau']] <= max(m, 2)      # (o exemplo: o de grau mais alto que a mão dele já lança direito; à escolha continua sendo qualquer um)
+        if c is None and pode: L.insert(0, f"o primeiro feitiço sem cobrar, à sua escolha (`magia_mundo.py estudar {max(pode, key=lambda f: (ja(f), T.FEITICOS[f]['grau'] * (1 if ja(f) else -1)))} com={k}`)")
         elif c in pode and not combinado(p, k, c): L.insert(0, f"{_nf(c)} sem cobrar")
     return f" · A VOCÊ, {'; '.join(L)}" if L else ''
 

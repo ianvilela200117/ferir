@@ -14,7 +14,7 @@ FE10 O NOME COMO SE ESCREVE: com espaço, com hífen, sem acento, com maiúscula
 FE11 A LIÇÃO DE MAGIA: quem criou o personagem não cobra o primeiro feitiço; o pedido ganho na fala vale (de graça, ou a troca pela letra); o "não" dura; a ficha de quem não é mago diz quem ensina.
 FE12 O GRAU 5 COM O PREÇO DITO: a ordem com `preco=` sai e cobra; sem ele pergunta; a mesa escreve a ordem inteira.
 FE13 DOIS QUE FEREM: toda build de quem luta com a magia nasce com dois feitiços de dano ou mais, e a oferta os diz.
-FE14 O QUE É DO MESTRE FICA COM ELE: a mesa não aponta a maldição escondida, nem o fio de cabelo entrega quem tem mão na magia; e nenhuma frase velha ficou.
+FE14 O QUE É DO MESTRE FICA COM ELE: a mesa não aponta a maldição escondida, nem o fio de cabelo entrega quem tem mão na magia; nenhuma frase velha ficou; e a regra escrita diz os números que o motor cobra.
 FE15 A FAIXA (N lutas por linha): nenhum feitiço novo soma mais de 15 pontos sozinho, no kit e na cena dele; nenhum cheio passa de 15 sobre o curto, nem perde mais de 10 na cena em que a mesa o mostra.
 FE16 A MESA SÓ OFERECE O QUE FARIA: em oito cenas de cada tradição, toda ordem de magia que a mesa escreve é aceita e faz alguma coisa; o que não faria nada some da mesa, e escrito à mão é recusado sem gastar.
 Sem nome, roda todas; N (60) só pesa na FE4 e na FE15."""
@@ -1044,6 +1044,15 @@ def fe14(n):
     F_ = _frases(); Q[f'nenhuma frase velha ({len(F_)} frases da leva)'] = not (v := [k for k, x in F_.items() if any(re.search(p, x) for p in VELHAS)]) or print(v)
     Q['nenhum travessão, e nenhuma chave crua (o nome com hífen é da ordem, e não da frase)'] = not (v := [k for k, x in F_.items() if '\u2014' in x or any(f in x for f in T.FEITICOS if '-' in f)]) or print(v)
     Q['toda frase cabe numa linha do celular (até 140 letras)'] = not (v := [(k, len(x)) for k, x in F_.items() if len(x) > 140]) or print(v)
+    # o texto da regra (projeto/etapa_310/regra_magia.md), contra as tabelas: o que o livro diz é o que o motor cobra
+    arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'projeto', 'etapa_310', 'regra_magia.md')
+    if os.path.exists(arq):
+        t = open(arq, encoding='utf-8').read(); lin = {c[0]: c[1:] for c in ([y.strip() for y in x.strip('| ').split('|')] for x in t.split('\n') if x.startswith('|')) if len(c) >= 3}; nm = lambda k: MG.nome(k).lower()
+        alc = lambda k: 'cena' if TM.FEITICOS[k]['tipo'] == 'rito' else str(TM.FEITICOS[k]['alc'] or '')
+        Q['a regra escrita traz cada feitiço novo com o grau, a Mana e o alcance que o motor cobra'] = not (v := [k for k in TF.NOVOS if T.FEITICOS[k]['grau'] and [lin.get(nm(k), [])[i:i + 1] for i in (0, 1, 2)] != [[str(T.FEITICOS[k]['grau'])], [str(T.FEITICOS[k]['mana'])], [alc(k)]]]) or print(v, [lin.get(nm(k)) for k in v])
+        Q['a regra escrita traz os três truques, e cada cheio com a Mana dele'] = all(f'**{nm(k)}**' in t for k in TF.TRUQUES_NOVOS) and all(lin.get(f"{nm(k)} {c['pal']}", ['?'])[0] == str(c['mana']) for k, c in TF.CHEIO.items())
+        cena_ = sum(TM.FEITICOS[k]['tipo'] == 'rito' for k in TF.NOVOS); Q['as contas da regra escrita são as do motor'] = f'São {len(TF.NOVOS)} feitiços novos ({len(TF.NOVOS) - cena_} de luta e {cena_} de cena' in t
+        Q['a cola do GUIA cabe em 450 bytes, e não há travessão'] = len(t.split('## (b)')[1].split('\n\n')[1].strip().encode()) <= 450 and '\u2014' not in t
     Q['todo feitiço e todo truque novo tem a sua frase'] = all(LM.faz(f) for f in LM.novos() if T.FEITICOS[f]['grau'] <= 4)
     return _fim('FE14 O QUE É DO MESTRE FICA COM ELE, E NENHUMA FRASE VELHA', Q)
 

@@ -152,7 +152,7 @@ GANHOS = {
     'gelo':     dict(diz='é de gelo: prende quem está molhado', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='gelo')),
 }
 PERDAS = {
-    'caro':      dict(diz='custa mais Mana (+1; do grau 3 para cima, +2)', cabe=lambda t, m: t['tipo'] != 'rito', muda=dict(mana=1), contra='barato'),
+    'caro':      dict(diz='custa mais Mana', quanto='+1; do grau 3 para cima, +2', cabe=lambda t, m: t['tipo'] != 'rito', muda=dict(mana=1), contra='barato'),
     'curto':     dict(diz='alcança 3 casas a menos', cabe=lambda t, m: t.get('alc', 0) >= 5, muda=dict(alc=-3), contra='longe'),
     'raso':      dict(diz='fere 20% menos', cabe=lambda t, m: bool(t.get('dado')) and t['tipo'] in ('dano', 'area'), muda=dict(vezes=0.8), contra='fundo'),
     'breve':     dict(diz='dura 1 turno a menos', cabe=lambda t, m: isinstance(t.get('dur'), int) and 2 <= t['dur'] < 90, muda=dict(dur=-1), contra='demorado'),
