@@ -1722,7 +1722,7 @@ def esquece(E, pid, k, mesmo=False):
     if k not in (p.get('habilidades') or {}): sys.exit(f"{p['nome']} não tem {nome(k)}")
     if not mesmo and k.startswith('tr_'): sys.exit(__import__('evolui').some_de_vez(p, k))      # (a equipe, evolui) a trança esquecida não volta, e as duas que ela gastou também não
     estado.aplica(E, 'habilidade', [['pessoa', pid, 'habilidade', 'esquece', k]], onde=p['lugar'], quem=[pid], texto=f"{p['nome']} esquece {nome(k)} (as marcas se perdem)")
-    return f"{p['nome']} esqueceu {nome(k)}: a vaga volta; as marcas se perderam."
+    return f"{p['nome']} esqueceu {nome(k)}: a vaga volta; as marcas se perderam." + __import__('evolui').larga_a_que_foi(E, pid)      # (a equipe, evolui) a trança que se treinava com ela acaba ali
 
 
 # ---------- O TRABALHO (nunca no total: só o prumo, o cheio e o tempo; 6.7, trabalhar) ----------

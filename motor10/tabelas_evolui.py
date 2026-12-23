@@ -113,7 +113,7 @@ TETO_SO_EM = 5              # a pequena que só pega quem está de um jeito (o B
 TETO_AREA = dict(pequena=9, grande=4)      # a que pega os de volta, ou a casa inteira (o Ciclone, a Chuva de Setas, o Arco de Aço): sozinha já mora perto do teto (12 pontos na pequena, 20 na que paga Mana), e o que a outra
 #                             põe não passa disto na conta (na pequena, que o golpe mais leve em todos já paga, 9 na conta dão de 0 a 2 na luta)
 TETO_PASSOS = [(t / 10, 1, 1) for t in range(10, -1, -1)] + [(0, u / 10, 1) for u in (9, 8, 7, 6, 5)] + [(0, .5, d) for d in (.95, .9, .85, .8)]      # (quanto fica do acerto e do dano a mais; do que a outra põe; do golpe, na pequena)
-JA_DIZ = dict(queima='queima', sangra='sangra', pernas='desequilibra', cabeca='tonto', puxa='puxa', afasta='joga', cega='golpeiam? pior', quebra='armadura', recua='recua', anda='recua', defesa='Defesa')      # a palavra com que a frase da técnica que paga Mana já conta o efeito dela (a trança não o diz duas vezes)
+JA_DIZ = dict(queima='queima', sangra='sangra', pernas='desequilibra', cabeca='tonto', puxa='puxa', afasta='joga', cega='golpeiam? pior', quebra='armadura', recua='recua', anda='recua', defesa='Defesa', prende='prende|prega')      # a palavra com que a frase da técnica que paga Mana já conta o efeito dela (a trança não o diz duas vezes)
 MENOR_E_MAIS = ('quebra',)  # neste campo o número menor é o mais forte
 UMA_VEZ = ('uma_vez', 'recarga', 'gesto', 'tranca')      # a linha que traz um destes não se trança (a de uma vez por inimigo, o gesto, a que já é trança)
 TRAZ = (2, .10)             # a técnica seca (sem efeito nem alcance a mais) só entra na trança se dá ao menos isto de acerto, ou de dano, a mais do que a outra
@@ -137,7 +137,7 @@ NOME_VERBO = tuple('quebra mata corta racha fura arranca beija tira saca pega pa
 NOME_CONTA = dict(dois=None, duas='as', tres=None, quatro=None, cinco=None, seis=None, sete=None, oito=None, nove=None, dez=None, cem=None, mil=None)      # o número na frente: o artigo é o da palavra de depois, no plural (os Mil Cortes, as Sete Quedas)
 NOME_UM = dict(mares='mar')       # o plural que se confunde (os mares, e não as marés)
 NOME_SINGULAR_S = tuple('tenis lapis iris virus oasis atlas deus jesus zeus gas as cais mais mes reves vies arnes pires adeus onus arco-iris'.split())      # acabam em s e são um só
-NOME_FRACO = ('de Luta',); NOME_FEIO = ('a Flecha de Setas', 'o Passo Fundo')      # o resto de nome que nada diz, e as junções que o motor não oferece
+NOME_FRACO = ('de Luta',); NOME_RESTO = dict(Setas='de Setas'); NOME_FEIO = ('a Flecha de Setas', 'o Passo Fundo')      # o resto de nome que nada diz, e as junções que o motor não oferece
 NOME_PALAVRAS = 5; NOME_LETRAS = (3, 30)
 NOME_LIGA = ('no', 'na', 'nos', 'nas', 'num', 'numa', 'ao', 'aos')      # no meio do nome (o Corte no Escuro), são do nome; depois dele, dizem em quem
 NOME_SEM = ('voto', 'riposta')      # `sem voto` e `sem riposta` são ordens: o nome não pode trazê-las
