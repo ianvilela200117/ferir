@@ -864,7 +864,8 @@ def _linhas(E, eu, tudo=False):
             x = r.get(c)
             if isinstance(x, dict) and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {_nome(E, x['quem'])} {x['txt']}." + (f" {_mai(nm)} ficou lá." if c == 'caiu' and it.get('onde') == x['onde'] else '')))
         x = r.get('some')
-        if isinstance(x, dict) and r.get('bando') and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {nm} sumiu " + (f"de {_nome(E, x['de'])}, {estado.em(E, x['onde'])}" if x.get('de') else f"da prateleira {estado.de(E, x['onde'])}") + ('. Ninguém sabe quem levou.' if tudo or not _sabe(E, r) else f". Está com o bando {estado.de(E, r['bando'])}.")))
+        if not tudo and _sabe(E, r) == 'visto': out += [(r['visto'], f"Dia {r['visto']}: um salteador {estado.de(E, r['bando'])} levava {nm}.")] if hoje - r['visto'] <= N.COMPRA_RECENTE else []      # (viu com os olhos dele: não espera a notícia)
+        elif isinstance(x, dict) and r.get('bando') and sabe(x, N.COMPRA_RECENTE): out.append((x['dia'], f"Dia {x['dia']}: {nm} sumiu " + (f"de {_nome(E, x['de'])}, {estado.em(E, x['onde'])}" if x.get('de') else f"da prateleira {estado.de(E, x['onde'])}") + ('. Ninguém sabe quem levou.' if tudo or not _sabe(E, r) else f". Está com o bando {estado.de(E, r['bando'])}.")))
     return sorted(out, key=lambda y: -y[0])
 
 
