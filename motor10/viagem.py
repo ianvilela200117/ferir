@@ -236,7 +236,7 @@ def fugir(E, pid, quebra=False):
     if v['fase'] != 'encontro': sys.exit('não há de que fugir')
     import dons, tabelas_dons as TD
     todos = _todos(E, pid, v)                               # (o conserto da fase 3, DESENHO 7.8) a JURA DO CORPO DE PEDRA: fugir a quebra. Não se recusa a ordem: PARA e pergunta, antes de qualquer dado
-    jura_ef, quebraram = dons.quebra_grupo(E, todos, quebra, 'fugir', 'viagem.py fugir quebra', "`viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' else ''),
+    jura_ef, quebraram = dons.quebra_grupo(E, todos, quebra, 'fugir', 'viagem.py fugir quebra', "`viagem.py atacar`" + (' (ou `viagem.py pagar`)' if enc.get('tipo') == 'bando' and not enc.get('desafeto') else ''),
                                            'fugiu na estrada')      # (a conferência do Dia 59) a de quem vai junto também: o grupo inteiro foge
     pe = TD.pe_degrau(dons.raro_n(p)) if dons.raro(p) == 'pe_ligeiro' else None           # (a parte 2, fase 3) o PÉ QUE CRESCE no teste de fuga (+2 a +8; no degrau de 25, o salteador a pé não o alcança)
     import atributos                                        # (a etapa dos atributos) a Astúcia soma por cima na fuga da estrada
@@ -336,6 +336,7 @@ def acerta(E, pid):
                 q = f.get('id')
                 if f['lado'] == 'A' and q in E['gente'] and E['gente'][q]['estado'] == 'vivo' and E['gente'][q]['moedas'] > 1:
                     x = E['gente'][q]['moedas'] // 2; ef += [['pessoa', q, 'moedas', 'soma', -x], ['estoque', est, 'prata', 'soma', x]]; L.append(f"Os salteadores levam {x} de prata de {E['gente'][q]['nome']}.")
+                    if E['gente'].get(enc.get('desafeto') or '', {}).get('estado') == 'vivo': ef[-1] = ['pessoa', enc['desafeto'], 'moedas', 'soma', x]; L[-1] = f"{E['gente'][enc['desafeto']]['nome']} não veio pela prata, mas leva {x} de {E['gente'][q]['nome']}."      # (a equipe, duelo) a bolsa vai com ele, e volta a quem o vencer
     else:
         esp = enc['especie']; ermo = enc.get('ermo'); saem = min(mortos, ((E['lugares'].get(ermo) or {}).get('bichos') or {}).get(esp, 0)) if ermo else 0
         if saem: ef.append(['lugar', ermo, f'bichos.{esp}', 'soma', -saem])

@@ -298,10 +298,12 @@ def _encontro(E, pid, v, d):
     else:
         conta = next(((x, 'bando') for x in (est, m.get('estrada')) if x in E['lugares'] and E['lugares'][x].get('bando', 0) > 0), None); tem = E['lugares'][conta[0]]['bando'] if conta else 0
     lo, hi = R.VIAGEM['nivel'].get(l.get('perigo', 1), (3, 8)); s = zlib.crc32(f'{d}|{_dia(E)}'.encode()); tentou = []
-    piso = X.ALVO - X.ALVO_FOLGA
+    piso = X.ALVO - X.ALVO_FOLGA; W = E; w = duelo._com_o_melhor(E, pid)
+    if w:                                                   # (quem guarda na bolsa coisa melhor do que veste: ele junta gente contra o que o personagem TEM; se veste menos, a chance que se diz, no fim, é a do que está vestido)
+        B = _lado_dele(E, d, 0, 0, estado.sorte(E, f'desafeto|homens|{d}')); W = max((E, w), key=lambda x: _ensaia(x, ids, B, m, escuro, s + 50))
     def mede(n, nivel, veste=None):                         # a chance DELE; a melhor das tentadas é a mais perto do alvo. O ensaio curto aponta; perto do alvo, o comprido, com outro dado, é que vale
-        B = _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste); i = 2 * len(tentou); c = 1 - _ensaia(E, ids, B, m, escuro, s + i)
-        if c >= piso - X.ALVO_FOLGA or not tentou: c = 1 - _ensaia(E, ids, B, m, escuro, s + i + 1, X.ENSAIOS_CERTOS)
+        B = _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste); i = 2 * len(tentou); c = 1 - _ensaia(W, ids, B, m, escuro, s + i)
+        if c >= piso - X.ALVO_FOLGA or not tentou: c = 1 - _ensaia(W, ids, B, m, escuro, s + i + 1, X.ENSAIOS_CERTOS)
         tentou.append((abs(c - X.ALVO), len(tentou), n, nivel, veste, c)); return c
     c = mede(0, 0); com = [(n, nv) for n in range(1, min(X.HOMENS[1], tem) + 1) for nv in ((0,) if m.get('especie') else (min(X.NOVATO, lo), lo, hi))]
     if c < piso:
@@ -310,10 +312,10 @@ def _encontro(E, pid, v, d):
             if c >= piso: break
         if c < piso or c > X.SOBRA:                         # nem com todos os homens que há (vem com eles), ou um homem a mais já é demais (vem sozinho): a arma e a armadura melhores
             x = com[-1] if com and c < piso else (0, 0)
-            for veste in _armas_da_volta(E, pid, m):
+            for veste in _armas_da_volta(W, pid, m):
                 if mede(*x, veste) >= piso: break
     _, _, n, nivel, veste, c = min(tentou)
-    if len(tentou) > 1: c = 1 - _ensaia(E, ids, _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste), m, escuro, s + 99, X.ENSAIOS_CERTOS)      # (escolhida entre várias, a sorte do ensaio a favoreceu: a que vai à mesa é medida outra vez, com outro dado)
+    if len(tentou) > 1 or W is not E: c = 1 - _ensaia(E, ids, _lado_dele(E, d, n, nivel, estado.sorte(E, f'desafeto|homens|{d}'), veste), m, escuro, s + 99, X.ENSAIOS_CERTOS)      # (escolhida entre várias, a sorte do ensaio a favoreceu: a que vai à mesa é medida outra vez, com outro dado)
     return dict(tipo='bando', n=1 + n, nivel=nivel, taxa=0, viu='eles', escuro=escuro, desafeto=d, conta=list(conta) if conta and n else None, chance=round(1 - c, 3), **({'veste': list(veste)} if veste else {}))
 
 
@@ -379,7 +381,7 @@ def _esfria(E, d, pid):
 def decide(E, pid, enc):
     """(viagem.acerta, depois das contas; nasce, na luta da cena) quem caiu na sua mão: a caixa pergunta. Solto, entregue à guarda (a forca), ou morto ali. O dado do mundo é rolado aqui, uma vez; a chance vai dita na letra.
     A guarda não quer goblin, nem quem não é procurado (o da cena que não é salteador): aí são duas letras"""
-    import caixa
+    import caixa, dons
     d = enc['desafeto']; p = E['gente'].get(d) or {}; m = _m(p)
     if not m or m.get('fim') != NA_MAO or p.get('estado') != 'vivo' or E['gente'][pid]['estado'] != 'vivo': return []
     hoje = _dia(E); r = estado.sorte(E, f'desafeto|solto|{d}'); solto = m.get('solto', 0) + 1; jura = solto >= 2 and r.random() < X.LADO; foge = r.random() < X.FOGE; base = {k: x for k, x in m.items() if k not in ('ate', 'para', 'guarda')}
@@ -392,8 +394,8 @@ def decide(E, pid, enc):
     if m.get('especie'): op = dict(a=solta, b=f'acabo com {El}'); ef = dict(a=ef_s, b=morre)      # (ninguém chora por um goblin)
     elif m.get('guarda') is False: op = dict(a=solta, b=mata); ef = dict(a=ef_s, b=morre + paga); nao = 'a'
     else:
-        op = dict(a=solta, b=f"entrego à guarda {estado.de(E, para)}: a forca, e +{X.FAMA_PRESO} de fama (1 em 5 {El} foge da cadeia antes" + (', e volta)' if mais else ')'), c=mata)
-        ef = dict(a=ef_s, b=(volta_(cadeia=True, dizer='fugiu', onde=para) if foge else [_poe(d, dict(base, dizer='forca'))] + forca) + [['pessoa', pid, 'fama', 'soma', X.FAMA_PRESO]], c=morre + paga)
+        op = dict(a=solta, b=f"entrego à guarda {estado.de(E, para)}: a forca{'' if dons.calado(E, pid) else f', e +{X.FAMA_PRESO} de fama'} (1 em 5 {El} foge da cadeia antes" + (', e volta)' if mais else ')'), c=mata)
+        ef = dict(a=ef_s, b=(volta_(cadeia=True, dizer='fugiu', onde=para) if foge else [_poe(d, dict(base, dizer='forca'))] + forca) + dons.fama(E, pid, X.FAMA_PRESO), c=morre + paga)
     x = caixa.nova(E, d, f"a vida: caiu na luta, está {'desarmada' if ela else 'desarmado'} e na sua mão", hoje + X.DECIDE, op, ef, nao, motivo=diz(E, d))
     return [f"{x}: " + ' · '.join(f'{k}) {t}' for k, t in op.items())] if x else []
 

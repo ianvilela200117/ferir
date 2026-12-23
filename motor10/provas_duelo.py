@@ -16,6 +16,8 @@ DU12 OS TRÊS ELOS: vencer, perder, recusar, deixar passar, perder duas vezes, a
 DU13 A CHANCE DITA É A DO DADO: no ofício e no duelo, e dentro da faixa do elo.
 DU14 OS TEXTOS E A MESA: uma linha por parte, sem travessão, com o oculto só na folha do Mestre.
 DU15 A ENTRADA NO SAVE: antes dela, nada; uma vez só; a prata igual; o mundo do gerador já nasce com ela.
+DU17 OS FUROS DA CONFERÊNCIA: esconder a peça boa não rende partido nem inimigo mais fraco; aceitar e largar sem sangue é recusar; o Nome Calado não ganha fama; a ordem escrita de outro jeito; a lista de quem está ferido;
+     a aposta que perdeu o sentido; a chance da prova de ofício na mesa; o pedido da classe que mudou; a prata que o inimigo leva.
 DU16 O CÉU NA CHANCE: cada ensaio nasce com o tempo e o céu com que a luta de verdade abre, no duelo de agora e na estrada; o duelo de outro dia se mede sem céu.
 Uso: python3 provas_duelo.py [N] [so=DU1,DU8]      (sem N, 300: os 600 duelos da DU1; com 60, uma passada curta)
 """
@@ -233,7 +235,7 @@ def du3(n):
         x = E['caixa'][xid] if isinstance(E.get('caixa'), dict) and xid in E['caixa'] else dict(caixa.abertos(E))[xid]; q = E['gente'][x['de']]; vistos.append((E, xid, x, duelo.chance(E, pid, x['de'], True, n=X.ENSAIOS_DITOS)))
         R[f"{s}: da família não é"] = not gente._familia(E, pid, x['de']); R[f"{s}: a mão dele vai dita"] = duelo.diz_mao(E, x['de']) in x['motivo']; R[f"{s}: a chance dita é a medida"] = duelo.diz_chance(vistos[-1][3]) in x['motivo']
         R[f"{s}: veio até aqui"] = q['lugar'] == E['gente'][pid]['lugar']; R[f"{s}: estado inteiro"] = not estado.valida(E)
-    ch = [c for *_, c in vistos]; R['chega quem é de força parecida'] = len(ch) >= k * 0.6 and all(X.BANDA[0] - 0.06 <= c <= X.BANDA[1] + 0.06 for c in ch)      # (quem escolhe é o ensaio de 40, que fica na faixa; o que se diz é o de 120, que pode passar dela por um dedo)
+    ch = [c for *_, c in vistos]; R['chega quem é de força parecida'] = len(ch) >= k * 0.6 and all(X.BANDA[0] <= c <= X.BANDA[1] for c in ch)      # (a conferência: a faixa é a do número DITO; o ensaio de 40 só aponta)
     mao = sum(duelo.solto(E0, f'x{i}') for i in range(3000)) / 3000; R['1 em 10 não segura a mão'] = abs(mao - X.MAO_SOLTA) < 0.02
     if vistos:                                              # recusar, calar, aceitar e faltar; quem veio de fora volta
         E1, xid, x, _ = vistos[0]; nao = x['padrao']; de = x['de']
@@ -688,7 +690,53 @@ def du16(n):
     return [_fim('DU16 O CÉU NA CHANCE', R)]
 
 
-PROVAS = {f'DU{i}': f for i, f in enumerate((du1, du2, du3, du4, du5, du6, du7, du8, du9, du10, du11, du12, du13, du14, du15, du16), 1)}
+def du17(n):
+    R = {}; E0, pid = mundo(); _para(E0, pid); nivel(E0, pid, 8); mestre(E0, ['pessoa', pid, 'fama', 'soma', 5 - (E0['gente'][pid].get('fama') or 0)]); melhora(E0, pid, 2); hoje = E0['relogio']['dia']; eu = E0['gente'][pid]['nome']; k = _adversario(E0, pid, serve=lambda q: not duelo.solto(E0, q)); quem = E0['gente'][k]['nome']; lid = E0['gente'][pid]['lugar']
+    # a peça boa escondida no dia da conta
+    cs = duelo.chance(E0, pid, k, True); W = copy.deepcopy(E0); usa = [it for it in W['itens']['itens'].values() if it.get('dono') == pid and it.get('uso')]
+    for it in usa: it['uso'] = None
+    nu = duelo.ensaia(duelo._descansado(W, pid, True), duelo._descansado(W, k, True), X.ENSAIOS, 5); R[f'a peça boa guardada conta na chance do duelo que vem ({_p(cs)}, nu {_p(nu)})'] = duelo.chance(W, pid, k, True) == cs > nu and 'o melhor que você guarda' in duelo.diz_melhor(W, pid) and not duelo.diz_melhor(E0, pid)
+    R['e a conta não mexe no Livro'] = all(it['uso'] is None for it in usa); R['no duelo que se abre agora, vale o que está em uso'] = duelo.chance(W, pid, k) < cs
+    B = salteadores(2, 5, random.Random(1)); W = copy.deepcopy(E0); cena(W, pid, B, forca=['fugiu', 'morto']); d = _novo(W); quieto(desafeto._cresce, W, d); e, o = regiao.estradas(W, lid)[0]; v = dict(estrada=e, sai=lid, para=o, feitos=0, longe=2, com=[], fase='anda', desde=estado.agora(W)); cheio = desafeto._encontro(W, pid, v, d)
+    Z = copy.deepcopy(W)
+    for it in Z['itens']['itens'].values():
+        if it.get('dono') == pid: it['uso'] = None
+    nu = desafeto._encontro(Z, pid, v, d); peso = lambda x: 3 * x['n'] + sum(x.get('veste') or ()); R['quem viaja com a espada na bolsa não encontra um inimigo mais fraco'] = peso(nu) >= peso(cheio) - 1 and nu['chance'] < cheio['chance']
+    # descansado é descansado: a Mana, o fôlego e o que é de uma vez por dia
+    W = copy.deepcopy(E0); W['gente'][pid]['mana'] = 0; a = duelo._descansado(W, pid, True); R['descansado, a Mana está cheia'] = a['mana'] == estado.mana_max(W['gente'][pid]) and a['pv'] == estado.pv_max(W['gente'][pid]) and not a['hab_dia']
+    # aceitar e largar
+    marcado = dict(com=k, de='ele', lugar=lid, ate=hoje + 5, aposta=dict(t='nada'))
+    def larga(sangue):
+        E = copy.deepcopy(E0); mestre(E, duelo._marca(pid, marcado)); d_ = _arq(); antes = set(os.listdir(d_)); quieto(duelo.desafia, E, pid, k); arq = os.path.join(d_, next(x for x in sorted(set(os.listdir(d_)) - antes) if not x.endswith('_cena.json'))); S = json.load(open(arq, encoding='utf-8')); f, g = duelo._par(S)
+        if sangue: f['pv'] -= 1; f['feriram'] = [g['nome']]
+        f['estado'] = 'rendido'; quieto(duelo.fim, S); S['luta_fechada'] = True; luta.salva(S, arq); L = ' '.join(_linhas(quieto(ato.luta_fecha, E, S, arq))); os.remove(arq); return E, L
+    E, L = larga(False); R['aceitar e largar sem sangue custa o que custa recusar'] = E['gente'][pid]['fama'] == 4 and gente.opiniao(E, k, pid) < gente.opiniao(E0, k, pid) and 'vale como recusa' in L and not estado.valida(E)
+    E, L = larga(True); R['largar depois do sangue é só perder'] = E['gente'][pid]['fama'] == 5 and 'recusa' not in L and gente.opiniao(E, k, pid) >= gente.opiniao(E0, k, pid)
+    # a Jura do Nome Calado: nunca tem fama
+    import dons
+    velho = dons.calado
+    try:
+        dons.calado = lambda E, q: q == pid; E = copy.deepcopy(E0); S, L = _duelo_dado(E, pid, k, dict(t='nada'), 'A'); R['o Nome Calado vence e não ganha fama, e a tela não a promete'] = E['gente'][pid]['fama'] == 5 and f'{eu}: +' not in ' '.join(L)
+        W = copy.deepcopy(E0); cena(W, pid, salteadores(1, 5, random.Random(1)), forca=['caido']); xid, x = _pedido(W); R['nem por entregar um preso'] = 'de fama (1 em 5' not in x['opcoes']['b'] and 'a forca (1 em 5' in x['opcoes']['b']; quieto(caixa.responde, W, xid, 'b'); R['e não ganha mesmo'] = W['gente'][pid]['fama'] == 5
+    finally: dons.calado = velho
+    # a ordem como o jogador escreve
+    le = duelo._le_ordem; R['a aposta escrita de outro jeito'] = all(le(x.split()) == ({'aposta': '20'}, ['Zé', 'da', 'Mata']) for x in ('Zé da Mata aposta=20', 'Zé da Mata aposta 20', 'Zé da Mata Aposta = 20', 'Zé da Mata 20 de prata', 'Zé da Mata aposta=20 de prata')) and le(['Zé', 'aposta=Tecnica']) == ({'aposta': 'tecnica'}, ['Zé'])
+    R['ninguém duela consigo'] = all('consigo mesmo' in (recusa(duelo.desafia, copy.deepcopy(E0), pid, x) or '') for x in (pid, eu))
+    E = copy.deepcopy(E0); mestre(E, ['pessoa', pid, 'pv', 'soma', -int(E['gente'][pid]['pv'] * 0.5)]); y = quieto(duelo.lista, E, pid); R['ferido, a lista diz que é a ferida'] = 'um duelo pede 75%' in y and 'Ninguém aceita' not in y
+    # a aposta que perdeu o sentido: ele já aprendeu a técnica
+    tec = next(iter(E0['gente'][pid]['habilidades'])); E = copy.deepcopy(E0); arma = estado.pecas(E, pid)['arma']['id']; mestre(E, duelo._marca(pid, dict(marcado, aposta=dict(t='tecnica', item=arma, k=tec)))); y = quieto(duelo.desafia, E, pid, k); R['a técnica já sabida: o duelo se faz, só pela fama'] = 'só pela fama' in y and 'O DUELO:' in y
+    # o ofício: a chance na mesa, e o pedido da classe que mudou
+    E, p2 = mundo(); muda_classe(E, p2, 'C:forja:2', dict(forja=2)); m = _salta(E, p2); mestre(E, caminho._poe(p2, dict(m, elo=2, fase='espera', abre=E['relogio']['dia']))); m = _salta(E, p2); W, m2 = _responde(E, p2, 'a'); mestre(W, ['pessoa', p2, 'cansaco', 'soma', 8])
+    R['a mesa diz a chance de agora antes do dado da prova'] = m2['fase'] == 'prova' and f"a sua chance agora é {duelo.diz_chance(caminho.chance(W, p2, m2))}" in caminho.voce(W)[0]
+    xid, x = _elo_na_caixa(E, p2); muda_classe(E, p2, 'C:haste'); quieto(caminho.virada, E); R['a classe mudou com o pedido na caixa: ele cai, sem custo'] = bool(xid) and xid not in dict(caixa.abertos(E)) and caminho._m(E, p2)['chave'] == 'C:haste' and not caminho._m(E, p2)['falhou'] and not estado.valida(E)
+    # a prata que ele leva de quem caiu vai com ele, e a frase diz quem
+    W = copy.deepcopy(E0); cena(W, pid, B, 'v1', forca=['fugiu', 'morto']); d = _novo(W); quieto(desafeto._cresce, W, d); rico = max((q for q in W['gente'] if q not in (pid, d)), key=lambda q: W['gente'][q].get('moedas') or 0); mestre(W, ['pessoa', rico, 'moedas', 'soma', -40], ['pessoa', pid, 'moedas', 'soma', 40]); P0 = mercado.prata_do_mundo(W); mp, md = W['gente'][pid]['moedas'], W['gente'][d]['moedas']
+    enc = desafeto._encontro(W, pid, v, d); mestre(W, ['pessoa', pid, 'marca.viagem', 'poe', dict(v, fase='encontro', encontro=enc)]); quieto(viagem.atacar, W, pid); a = estado.arq_abre(viagem.minha(W, pid)['luta']); S = json.load(open(a, encoding='utf-8')); S.update(fim='B', luta_fechada=True, comecou=True); S['L'][0].update(estado='caido', pv=0, estavel=True); luta.salva(S, a); y = quieto(viagem.acerta, W, pid)
+    R['vencido na estrada, quem leva a prata é ele'] = f"{W['gente'][d]['nome']} não veio pela prata, mas leva" in y and 'Os salteadores levam' not in y and W['gente'][d]['moedas'] - md == mp - W['gente'][pid]['moedas'] > 0 and mercado.prata_do_mundo(W) == P0 and not estado.valida(W)
+    return [_fim('DU17 OS FUROS DA CONFERÊNCIA', R)]
+
+
+PROVAS = {f'DU{i}': f for i, f in enumerate((du1, du2, du3, du4, du5, du6, du7, du8, du9, du10, du11, du12, du13, du14, du15, du16, du17), 1)}
 
 
 def provas(n=300, so=()):
