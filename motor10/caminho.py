@@ -260,9 +260,10 @@ def prova(E, pid):
     if p['lugar'] != m['lugar'] or q['lugar'] != m['lugar'] or estado.fora(E, k): sys.exit(f"a prova é {estado.em(E, m['lugar'])}, com {q['nome']}, até o Dia {m['ate']}. Nada mudou.")
     o = oficio(E, pid, k, m['c'], m['elo'], m.get('partido')); diz = diz_prova(E, pid, m, k)
     r = teste.rola(E, f"a prova {_de(f)}", o['atributo'], o['contra'], mais=o['mais'], quem=pid)
-    ato.passa(E, pid, 1, 'classe', esforco='leve', texto=f"a prova {_de(f)}")
     L = [f"{_titulo(f)}, A PROVA contra {q['nome']}: {diz}" + (f"; você leva {o['peca']['nome']}" if o['peca'] else '') + '.', f"A chance era de {duelo.diz_chance(o['chance'])}. {teste.diz(E, r)}: {'VENCEU' if r['passou'] else 'PERDEU'}"]
-    return L + (_venceu(E, pid, _m(E, pid)) if r['passou'] else _perdeu(E, pid, _m(E, pid), f"{q['nome']} fez melhor"))
+    L += _venceu(E, pid, m) if r['passou'] else _perdeu(E, pid, m, f"{q['nome']} fez melhor")
+    ato.passa(E, pid, 1, 'classe', esforco='leve', texto=f"a prova {_de(f)}")      # (o bloco passa depois do acerto: no último bloco do prazo, a virada do dia não pode dar por perdida a prova que ele acabou de fazer)
+    return L
 
 
 # ==================== OS ELOS QUE SE ABREM (a virada do dia) ====================
@@ -365,7 +366,7 @@ def _escolha(E, pid, m, f, espera):
     for letra, com, contra in (('a', a, b), ('b', b, a)):
         if ja and com != ja: continue
         n = dict(m, fase='prova', contra=contra, lugar=lid, ate=ate, lado=com, **_combina(m, (conta.get(contra) or mede(E, pid, contra, m, 3))[0])); L_ = [duelo._marca(pid, _duelo_marcado(n))] if luta else []; ch = chance(E, pid, n, True)
-        letra = 'a' if ja else letra; op[letra] = f"{'volto à prova' if ja else 'fico com ' + G[com]['nome']} contra {G[contra]['nome']} ({'' if ja else G[contra]['nome'].split()[0] + ' vira seu inimigo; '}a prova é {estado.em(E, lid)}, até o Dia {ate}; a sua chance, {_inteiros(m)}: {duelo.diz_chance(ch)})"
+        letra = 'a' if ja else letra; op[letra] = f"{'volto à prova' if ja else 'fico com ' + G[com]['nome']} contra {G[contra]['nome']} ({'' if ja else G[contra]['nome'].split()[0] + (' vira sua inimiga; ' if gente._dela(G[contra]) else ' vira seu inimigo; ')}a prova é {estado.em(E, lid)}, até o Dia {ate}; a sua chance, {_inteiros(m)}: {duelo.diz_chance(ch)})"
         r0 = ((G[contra].get('afeto') or {}).get(pid) or {}).get('r', 0); ef[letra] = [_poe(pid, n)] + L_ + _vem(E, contra, lid, ate + 1)
         if not ja: ef[letra] += [['pessoa', contra, f'afeto.{pid}', 'soma', dict(a=0, r=max(0, X.ELO_RANCOR - r0))], ['pessoa', com, f'afeto.{pid}', 'soma', dict(a=X.ELO_AFETO, r=0)]]
     nao = 'b' if ja else 'c'; op[nao] = f"{'não volto' if ja else 'não escolho'} (o elo fecha por {X.ELO_FECHA} dias" + ('' if ja else ', e os dois lembram') + ')'
