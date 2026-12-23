@@ -50,7 +50,7 @@ NUMEROS = {
     'trato': dict(leve=(F, V, V, V, V, V)),                             # o bloco de tratar não cansa quem trata
     'fio_conversa': dict(mais=(0, 1, 1, 2, 2, 3)),                      # com pelo menos um fio na mão, isto a mais no pedido
     'lingua': dict(mais=(2, 3, 4, 4, 5, 6)),
-    'palavra_firme': dict(segura=(0, 0, 3, 3, 5, 5)),                   # no jeito duro, quem falha por menos disso não ofende (era só do Mestre, por menos de 5)
+    'palavra_firme': dict(segura=(0, 0, 3, 3, 5, 5), nao_ofende=(F, F, V, V, V, V)),                   # no jeito duro, quem falha por menos disso não ofende (era só do Mestre, por menos de 5)
     'ameaca_surda': dict(dias=(1, 1, 2, 2, 3, 3)),                      # por quantos dias o ameaçado não age contra ele (era o dia)
     'malho_quente': dict(cansa_a_cada=(2, 3, 3, 3, 4, 4)),              # +1 de cansaço a cada tantos de calor (era 2 em todos)
     'paciencia': dict(folga=(0, 1, 1, 2, 2, 3)),                        # o cansaço que o corpo solta quando a obra feita sem pressa se fecha
@@ -82,7 +82,19 @@ CORTA = ('espada', 'machado', 'montante', 'alabarda', 'adaga')      # o que abre
 COMPRIDO = dict(estrada=4, ermo=2)      # a dureza do caminho (a marca da Picada e da Marcha Longa, que não têm dado): o perigo dele (1 a 3), +1 no escuro, +1 se tem tantos blocos
 PERIGO_MASMORRA = 2         # o caminho da masmorra (ela não tem perigo escrito)
 BENZE_BLOCOS = 1            # o Benzimento gasta um bloco leve
-PRACA_FALHA = -1            # a Voz da Praça que falha com um falha na frente de todos: −1 na memória dos que ouviram o "não"
+PRACA_FALHA = -1            # a Voz da Praça que falha com um falha na frente de todos: −1 na memória de quem ouviu
+JUSTO = dict(pequeno=1, medio=4, grande=16, absurdo=64)      # (o Olho de Avaliador) o "sim com um preço" em prata: tantos blocos do salário de um oficial (tabelas_mundo.SALARIO, 6 o bloco), antes da opinião
+JUSTO_OPINIAO = .05         # cada ponto da opinião dele sobre você tira (ou põe) isto do preço
+OFERTA_CARGA = 12           # e a oferta passa à matéria de cima quando a de baixo pediria mais unidades que isto
+OFERTA_VALE = 2             # o que o faria dizer sim sem dado: a matéria que ele quer esta semana, no valor de tantas vezes o preço acima (e nada compra o pedido absurdo)
+PENHOR_ATE = 56             # a promessa empenhada vence em, no máximo, tantos dias
+QUERER_DIZ = {              # o querer da semana de cada um (tabelas_regiao.QUERER): o que a mesa lê, e a matéria que o compra
+    'forja': ('metal, para a peça que vai forjar para a loja', 'metal:0'), 'pede_materia': ('metal: a loja tem pouco', 'metal:0'), 'curte': ('couro, para a armadura que vai curtir', 'couro:0'),
+    'caca': ('bicho no ermo daqui de perto', 'osso:0'), 'recompensa': ('quem mate o bicho que ronda o ermo', 'osso:0'), 'tira': ('vender o que tirou da terra', 'madeira:0'), 'lucra': ('fechar os negócios da semana', 'couro:0'),
+    'escolta': ('quem guarde a carga na estrada', 'metal:0'), 'serve': ('a taverna cheia e a despensa também', 'comida'), 'patrulha': ('a estrada limpa de salteador', 'remédio'), 'contra_frente': ('quem barre o mal que anda por aqui', 'remédio'),
+    'imposto': ('o imposto do lugar em dia', 'metal:0'), 'limpar': ('quem desça à masmorra', 'remédio'), 'colhe': ('erva do ermo', 'erva:0'), 'estuda': ('uma semana de sossego para estudar', 'erva:0'),
+    'furta': ('a bolsa de alguém daqui', 'peçonha:0'), 'conta': ('quem ouça uma história', 'comida'), 'treina': ('treinar o ofício da casa', 'madeira:0'), 'corte': ('ser visto na corte', 'couro:0'),
+}
 BEM = 6                     # quem passa por 6 ou mais (o "bem" da fala; a dose a mais da Medida Certa)
 
 # ---------- AS FRASES (o que cada uma faz, com os números de agora) ----------
@@ -95,7 +107,7 @@ FAZ = {
     'picada': dict(custo='arma de corte na mão, e o cansaço de abrir o mato', faz='corta caminho: a estrada comprida leva 1 bloco a menos, e o ermo a 2 blocos fica a 1 na volta (do Adepto, na ida também); do Perito, a picada fica aberta por dias'),
     'ler_peca': dict(faz='lê o que o inimigo veste e empunha, à vista: a categoria, quanto resta, os efeitos, os cheios e o sinete, a maldição e o encanto, o poder de lenda; e mirar a fresta dele custa menos'),
     'avaliador': dict(faz='antes do dado, a mesa mostra o que ele lê do outro (os três jeitos, o que ofende, o preço mais baixo, o querer da semana, a memória, o sim sem dado); do Aprendiz, soma no regateio'),
-    'voz_praca': dict(custo='1 vez por dia; quem falha com um falha na frente de todos (−1 com quem disse não)', faz='um teste só vale para todos os que ouvem, cada um com o número dele; e a notícia do que se disse anda uma estrada a mais'),
+    'voz_praca': dict(custo='1 vez por dia; quem falha com um falha na frente de todos (−1 com quem ouviu)', faz='um teste só vale para todos os que ouvem, cada um com o número dele; e a notícia do que se disse anda uma estrada a mais'),
     'penhor': dict(custo='a promessa empenhada: cumprir no prazo, ou ele lembra (−4 a −6)', faz='empenha uma promessa com prazo: o "não" por pouco vira "ganha com um preço"; cumprida, a memória dele sobe'),
     'benzimento': dict(custo='1 vez por dia, 1 bloco leve', faz='até o fim do dia, coragem e Firmeza contra maldição em quem se benze (+1 a +4, em 1, 2, 3, 4, 6 ou todos os da casa)'),
     'risco_talho': dict(faz='estuda uma peça Rara ou melhor: 2d20 + mão de forja + o grau contra 28 + 6 por categoria; passou, o efeito de regra dela entra no livro de talhos (três tentativas por peça); o livro abre a obra já com aquele efeito, uma vez por mês por talho'),
@@ -115,7 +127,7 @@ FAZ = {
     'trato': dict(faz='o tratar soma repouso e, do Aprendiz, não cansa quem trata; do Perito, trata 2 por bloco (`tratar PACIENTE e=OUTRO`); do Mestre, a ferida grave pede só a mão de Treinado'),
     'fio_conversa': dict(faz='cada pedido ganho no mesmo lugar no dia dá +2 no próximo (e, do Aprendiz, +1 a +3 com um fio na mão); com 3 fios, o pedido sobe um degrau sem subir a CD; falhou, o fio rompe e quem ouviu lembra (−1)'),
     'palavra_firme': dict(faz='o jeito duro fica mais barato (a CD do duro sobe menos); do Adepto, o duro que falha por menos de 3 não ofende (do Mestre, por menos de 5)'),
-    'ameaca_surda': dict(faz='soma na ameaça (o duro com Força); passou, ele não pede dado, não cobra e não arma nada contra você por 1 a 3 dias'),
+    'ameaca_surda': dict(faz='soma na ameaça (o duro com Força); passou, por 1 a 3 dias ele não pede nada a você, não cobra e não arma nada contra você'),
     'malho_quente': dict(custo='+1 de cansaço a cada 2 de calor (3 do Aprendiz, 4 do Mestre)'),
     'paciencia': dict(faz='um dia sem pressa: −1 de cansaço por bloco pesado e, do Aprendiz, a obra que fecha descansa o corpo; do Adepto, prumo nas obras do dia; do Mestre, vale sempre'),
     'tempera_certa': dict(faz='uma obra do dia nasce com efeitos de número cheios (I, Ap e Ad só no teto: DESENHO 12.4) e, do Aprendiz, com prumo; vale o maior com a têmpera da ferramenta'),

@@ -415,6 +415,7 @@ def _inimigo_age(E, pid, eu):
     """o inimigo (o degrau: rancor 60) troca o querer da semana por um ato contra o personagem: o boato, a denúncia, o capanga, a venda ao inimigo do fio. True se agiu"""
     import tabelas_lacos as TL, regiao, fio, frentes
     if pid == eu or degrau(E, pid, eu)[0] != 'inimigo' or estado.fora(E, pid): return False
+    if __import__('catalogo').com_medo(E, pid, eu): return False      # (a equipe, catálogo) a Ameaça Surda: quem foi ameaçado não arma nada enquanto ela pesa
     rs = estado.sorte(E, f'inimigo|{pid}')
     if rs.random() >= TL.INIMIGO_AGE: return False
     p = E['gente'][pid]; lid = p['lugar']; nome = p['nome']; eu_n = E['gente'][eu]['nome']

@@ -236,6 +236,105 @@ def ct7(n):
     return _fim('CT7 O LER A PEÇA FORA DA LUTA', R)
 
 
+# ============================================================ NA CENA (a fala) ============================================================
+def praca(hab=None):
+    """o personagem na capital, e quem está ali com nome"""
+    E, pid = mundo(hab); lid = E['gente'][pid]['lugar']
+    return E, pid, [k for k, x in sorted(E['gente'].items()) if x.get('estado') == 'vivo' and x.get('papel') not in (None, 'criança') and x['lugar'] == lid and not x.get('jogador') and not estado.fora(E, k)]
+
+
+def ct8(n):
+    import fala, gente, ato
+    R = {}; dia = lambda E, d: estado.aplica(E, 'tempo', [['relogio', M.BLOCOS_DIA * d]], texto='dias')
+    for g in range(6):
+        nm = H.CURTO[g]; s = H.num('penhor', 'segura', g); mais, menos = H.num('penhor', 'cumprida', g), H.num('penhor', 'quebrada', g)
+        for m in (3, -1, 1 - s, -s, 7):
+            E, pid, qs = praca({'penhor': g}); q = qs[0]; hoje = E['relogio']['dia']; pn = CT.penhor_de(E, pid, q, dict(penhor='o conserto do sino', ate=str(hoje + 3))); t = fala.conta_pedido(E, pid, q, 'medio', penhor=pn); a0 = len(E['turno']['perguntas'])
+            with margem(m): x, tx = quieto(fala.pede, E, pid, q, 'medio', 'que abra o portão', penhor=pn)
+            aberto = q in (E['gente'][pid]['marca'].get('penhor') or {}); quer = 'bem' if m >= 6 else 'preco' if m > -s else 'nao'
+            R[f'{nm} por {m}: {x["faixa"]}'] = x['faixa'] == quer and aberto == (quer == 'preco') and f'menos de {s}' in t and len(E['turno']['perguntas']) == a0 and not estado.valida(E)
+        E, pid, qs = praca({'penhor': g}); q = qs[0]; hoje = E['relogio']['dia']; pn = dict(o_que='o conserto do sino', ate=hoje + 3); c = fala.conta(E, pid, q, 'medio', penhor=pn); c0 = fala.conta(E, pid, q, 'medio')
+        R[f'{nm}: a conta soma um'] = abs(c['passa'] + c['nao'] + c['ofende'] - 1) < 1e-9 and c['passa'] > c0['passa'] and abs(c['bem'] - c0['bem']) < 1e-9 and abs(c['ofende'] - c0['ofende']) < 1e-9
+        fala.conta_pedido(E, pid, q, 'medio', penhor=pn)
+        with margem(2): quieto(fala.pede, E, pid, q, 'medio', 'que abra o portão', penhor=pn)
+        op = gente.opiniao(E, q, pid)[0]; F = copy.deepcopy(E); mesa_ = CT.voce(E)
+        R[f'{nm}: a mesa diz'] = len(mesa_) == 1 and f'PENHOR: o conserto do sino' in mesa_[0] and f'cumprir +{mais}' in mesa_[0] and f'quebrar −{-menos}' in mesa_[0] and f'habilidade.py cumpre {q}' in mesa_[0]
+        R[f'{nm}: uma por pessoa'] = 'já deve a palavra' in (recusa(CT.penhor_de, E, pid, q, dict(penhor='outra', ate=str(hoje + 2))) or '')
+        t = quieto(CT.cumpre, E, pid, q, 'subiu ao campanário'); R[f'{nm}: cumprida'] = gente.opiniao(E, q, pid)[0] == min(10, op + mais) and not CT.voce(E) and f'+{mais}' in t and not estado.valida(E)
+        for d in (3, 1): dia(F, d); quieto(CT.virada, F); R[f'{nm}: vencida {d}'] = (gente.opiniao(F, q, pid)[0] == op) if d == 3 else (gente.opiniao(F, q, pid)[0] == max(-10, op + menos) and any('A PALAVRA QUEBRADA' in x and '(à mesa)' in x for x in F['turno']['notas']) and not CT.voce(F))
+    E['gente'][pid]['marca'].pop('nao', None); fala.conta_pedido(E, pid, q, 'grande', penhor=pn)
+    with margem(1): quieto(fala.pede, E, pid, q, 'grande', 'outra coisa', penhor=pn)
+    R['a segunda no mês vale 1'] = 'vale 1' in quieto(CT.cumpre, E, pid, q, 'fez'); E, pid, qs = praca(); R['sem ele, a promessa não pesa'] = 'não tem o Penhor' in (recusa(CT.penhor_de, E, pid, qs[0], dict(penhor='x', ate='9')) or '')
+    E, pid, qs = praca({'penhor': 2}); R['o prazo'] = all(recusa(CT.penhor_de, E, pid, qs[0], dict(penhor='x', ate=str(a))) for a in (E['relogio']['dia'], 500, 'amanhã')) and recusa(CT.penhor_de, E, pid, qs[0], dict(ate='9')); R['a conta é a do dado'] = 'mostre' in (recusa(fala.pede, E, pid, qs[0], 'medio', 'x', penhor=pn) or '')
+    return _fim('CT8 O PENHOR', R)
+
+
+def ct9(n):
+    import fala, gente, noticias
+    R = {}
+    for g in (None,) + tuple(range(6)):
+        E, pid, qs = praca({'avaliador': g} if g is not None else None); q = next(k for k in qs if E['gente'][k]['papel'] in ('ferreiro', 'mercador')); nm = H.CURTO[g] if g is not None else 'sem'
+        estado.aplica(E, 'mestre', gente.lembra(E, q, pid, 'achou a ovelha perdida', 3), quem=[pid], texto='a prova'); t = fala.conta_pedido(E, pid, q, 'medio')
+        ve = [' · firme ' in t and 'manso ' in t and ' · duro ' in t, 'OLHO' in t and 'duro' in t and '(ofende' in t.split('AVALIADOR')[-1], 'um sim com um preço sai, em prata, por' in t, 'esta semana' in t, 'achou a ovelha' in t, 'diz sim sem dado por' in t]
+        R[f'o que {nm} lê'] = ve == [g is not None and g >= i for i in range(6)] and ('OLHO DE AVALIADOR' in t) == (g is not None)
+        cs = {j: fala.conta(E, pid, q, 'medio', j) for j in H.FALA_JEITOS}
+        if g is not None: R[f'as três chances são as do dado ({nm})'] = all(f"{j} {fala._pct(c['passa'])}" in t for j, c in cs.items())
+        with margem(2): quieto(fala.pede, E, pid, q, 'medio', 'que abra a loja cedo')
+        op = E['turno']['perguntas'][-1]['opcoes']['c']; R[f'o preço na pergunta ({nm})'] = (str(CT.justo(E, pid, q, 'medio')) in op) == (g is not None and g >= 2)
+        if g is not None and g < 4: R[f'a marca ({nm})'] = marcas(E, pid, 'avaliador') > 0
+        E, pid, qs = praca({'avaliador': g} if g is not None else None); mv = CT.no_regateio(E['gente'][pid], 0); n_ = H.num('avaliador', 'mais', g) if g is not None else 0; R[f'no regateio ({nm})'] = (mv[0] if mv else 0) == n_
+        a, b = (fala.regateia(E, pid, 'metal:0', 1, 'firme', so_conta=True), n_); R[f'a mesa do regateio ({nm})'] = (f'o Olho de Avaliador +{b}' in a) == bool(b) and 'pequeno' in a
+        with margem(1): quieto(fala.regateia, E, pid, 'metal:0', 1, 'firme')
+        R[f'o regateio vale ({nm})'] = fala.passos(E, pid, 'metal:0') >= 1 and not estado.valida(E)
+    p = E['gente'][pid]; R['a Língua soma no mesmo teto'] = CT.no_regateio(p, (6, 'a Língua de Feira +6', 'lingua'))[0] == 9 and fala.conta(E, pid, qs[0], 'pequeno', caminho='negocio', mais_hab=CT.no_regateio(p, (6, 'x', 'lingua')))['hab'] == H.FALA_HAB_TETO
+    E, pid, qs = praca({'avaliador': 5}); q = qs[1]; bem, k = CT.oferta_de(E, pid, q, 'medio'); E['gente'][pid]['carga'][bem] = k; lid = E['gente'][pid]['lugar']; e0 = E['lugares'][lid]['estoque'].get(bem, 0); d0 = len(E['turno']['dados'])
+    quieto(CT.oferta, E, pid, q, 'medio', 'que abra a porta'); R['a oferta: sem dado, e a matéria fica no lugar'] = len(E['turno']['dados']) == d0 and E['gente'][pid]['carga'].get(bem, 0) == 0 and E['lugares'][lid]['estoque'][bem] == e0 + k and not estado.valida(E)
+    R['a oferta sem a carga'] = 'a oferta é de' in (recusa(CT.oferta, E, pid, q, 'medio', 'x') or ''); R['nada compra o absurdo'] = 'absurdo' in (recusa(CT.oferta, E, pid, q, 'absurdo', 'x') or ''); E, pid, qs = praca({'avaliador': 4}); R['do Mestre, não'] = 'Grão-Mestre' in (recusa(CT.oferta, E, pid, qs[1], 'medio', 'x') or '')
+    ok = 0; E, pid, qs = praca(); F = dict(E, relogio=dict(E['relogio'], bloco=0)); import tabelas_regiao as RG
+    for q in qs: Q = RG.QUERER.get(E['gente'][q]['papel']); w = estado.sorte(F, f'querer|{q}').choices([a for a, _ in Q], [b for _, b in Q])[0] if Q else None; ok += w is None or CT._querer(E, q)[1] == C.QUERER_DIZ[w][1]
+    R['o querer é o da virada, lido'] = ok == len(qs); R['todo querer tem palavra e preço'] = set(k for Q in RG.QUERER.values() for k, _ in Q) == set(C.QUERER_DIZ)
+    return _fim('CT9 O OLHO DE AVALIADOR', R)
+
+
+def ct10(n):
+    import fala, gente
+    R = {}
+    for g in range(6):
+        E, pid, qs = praca({'voz_praca': g}); teto = min(H.num('voz_praca', 'ouvem', g), len(qs)); nm = H.CURTO[g]; t = CT.praca(E, pid, qs[0], 'medio', 'que ajudem na cerca', 'todos', so_conta=True); R[f'{nm}: quantos ouvem ({teto})'] = f'{teto} ouvem, cada um com a conta dele' in t
+        if len(qs) > teto: R[f'{nm}: mais que isso, não'] = 'alcança' in (recusa(CT.praca, E, pid, qs[0], 'medio', 'x', ','.join(qs[1:teto + 1]), so_conta=True) or '')
+        with margem(8): x = quieto(CT.praca, E, pid, qs[0], 'medio', 'que ajudem na cerca', 'todos')
+        R[f'{nm}: um dado só'] = len(E['turno']['dados']) == 1 and 'dizem sim' in x and not estado.valida(E); nt = [v for v in E['mundo']['noticias'].values() if 'falou à praça' in v['texto']]; R[f'{nm}: a notícia anda uma estrada'] = len(nt) == 1 and (len(nt[0]['chegou']) > 1 or not __import__('regiao').grafo(E).get(nt[0]['onde']))
+        R[f'{nm}: uma vez por dia'] = 'já saiu hoje' in (recusa(CT.praca, E, pid, qs[0], 'pequeno', 'x', 'todos', so_conta=True) or '')
+    E, pid, qs = praca({'voz_praca': 5}); cs = {k: fala.conta(E, pid, k, 'medio') for k in qs}; CT.praca(E, pid, qs[0], 'medio', 'x', 'todos', so_conta=True)
+    with margem(1): x = quieto(CT.praca, E, pid, qs[0], 'medio', 'x', 'todos')
+    r = E['turno']['dados'][0]; ids = list(E['gente'][pid]['marca'].get('nao') or {}); quer = {k for k in qs if r['total'] - r['mais'] + cs[k]['mais'] - cs[k]['cd'] < 0}; ofd = set(E['gente'][pid]['marca'].get('surdo') or {}); R['cada um pela conta dele'] = quer == set(ids) | ofd and 0 < len(quer) < len(qs)
+    R['quem falha com um falha na frente de todos'] = all(gente.opiniao(E, k, pid)[0] <= C.PRACA_FALHA for k in qs) and 'Falhou na frente de todos' in x; R['a marca vem'] = marcas(E, pid, 'voz_praca') >= 0 and E['gente'][pid]['habilidades']['voz_praca']['usada'] == E['relogio']['dia']
+    E, pid, qs = praca(); R['sem ela, um de cada vez'] = 'não tem a Voz da Praça' in (recusa(CT.praca, E, pid, qs[0], 'medio', 'x', 'todos', so_conta=True) or ''); E, pid, qs = praca({'voz_praca': 1}); R['o dado só do que se mostrou'] = 'mostre primeiro' in (recusa(CT.praca, E, pid, qs[0], 'medio', 'x', 'todos') or '')
+    return _fim('CT10 A VOZ DA PRAÇA', R)
+
+
+def ct11(n):
+    import fala, gente, caixa
+    R = {}
+    for g in (None,) + tuple(range(6)):
+        s = H.num('palavra_firme', 'segura', g) if g is not None else 0; nm = H.CURTO[g] if g is not None else 'sem'; E, pid, qs = praca({'palavra_firme': g} if g is not None else None); c = fala.conta(E, pid, qs[0], 'medio', 'duro'); va = T.chance_teste(c['precisa'] - max(0, s - 1), E['gente'][pid]['atributos']['Vontade'])
+        R[f'a Palavra Firme, {nm}: ofende {c["ofende"]:.0%}'] = abs(c['ofende'] - (1 - va)) < 1e-9 and all(fala._faixa(m, 'duro', c['pf']) == ('nao' if m > -s else 'ofende') for m in (-1, -2, -3, -5, -6))
+        n_ = H.num('fio_conversa', 'mais', g) if g is not None else 0; E, pid, qs = praca({'fio_conversa': g} if g is not None else None); c0 = fala.conta(E, pid, qs[0], 'medio')['mais']; E['gente'][pid].setdefault('marca', {})['fio'] = dict(lugar=E['gente'][pid]['lugar'], dia=E['relogio']['dia'], n=1); c1 = fala.conta(E, pid, qs[0], 'medio')['mais']; R[f'o Fio da Conversa, {nm}: +{c1 - c0}'] = c1 - c0 == (H.FIO_MAIS + n_ if g is not None else 0)
+        E, pid, qs = praca({'ameaca_surda': g} if g is not None else None); fala.conta_pedido(E, pid, qs[0], 'pequeno', 'duro', None, True); d = H.num('ameaca_surda', 'dias', g) if g is not None else 0; hoje = E['relogio']['dia']
+        with margem(1): x = quieto(fala.pede, E, pid, qs[0], 'pequeno', 'que saia da frente', 'duro', None, True)[1]
+        R[f'a Ameaça Surda, {nm}: {d} dias'] = CT.com_medo(E, qs[0], pid) == (hoje + d if d else 0) and (f'até o Dia {hoje + d}' in x) == bool(d)
+        if g == 2:
+            R['com medo, não pede'] = 'não pede nada' in (recusa(fala.da_gente, E, qs[0], 'pequeno', 'x', pid) or ''); R['com medo, não põe na caixa'] = caixa.nova(E, qs[0], 'x', hoje + 3, dict(a='sim', b='não'), {}, 'b') is None and caixa.nova(E, qs[1], 'x', hoje + 3, dict(a='sim', b='não'), {}, 'b') is not None
+            velho = gente.degrau; gente.degrau = lambda *a: ('inimigo', False); v2 = estado.sorte
+            class Certo:
+                def __getattr__(self, k): return {'random': lambda *a: 0.0, 'choices': lambda xs, ws=None: [xs[0]], 'sample': lambda xs, k: xs[:k], 'choice': lambda xs: xs[0]}[k]
+            estado.sorte = lambda *a: Certo()
+            try: a = quieto(gente._inimigo_age, E, qs[0], pid); b = quieto(gente._inimigo_age, E, qs[1], pid)
+            finally: gente.degrau = velho; estado.sorte = v2
+            R['com medo, não arma nada'] = a is False and b is True; estado.aplica(E, 'tempo', [['relogio', M.BLOCOS_DIA * (d + 1)]], texto='dias'); R['e o medo passa'] = CT.com_medo(E, qs[0], pid) == 0
+    return _fim('CT11 A PALAVRA, O FIO E A AMEAÇA', R)
+
+
 # ============================================================ HB17 e HB18 ============================================================
 def hb18(n):
     """nenhum grau mudo: em cada degrau do catálogo (fora os gestos, que não têm grau), um número diferente, e a frase da subida diz qual"""
@@ -249,7 +348,7 @@ def hb18(n):
     return ('HB18 NENHUM GRAU MUDO', f"{tot} degraus: mudos {mudos[:8] or 'nenhum'} · que a tela não diz {calados[:8] or 'nenhum'}", not mudos and not calados)
 
 
-PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, HB18=hb18)
+PROVAS = dict(CT1=ct1, CT2=ct2, CT3=ct3, CT4=ct4, CT5=ct5, CT6=ct6, CT7=ct7, CT8=ct8, CT9=ct9, CT10=ct10, CT11=ct11, HB18=hb18)
 
 
 def provas(n, so=None):
