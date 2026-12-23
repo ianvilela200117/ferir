@@ -363,7 +363,7 @@ ARTES = {
                          g=dict(acerto=_G6(2), dano=_G6(1.1), queima=((.10, 4), (.12, 4), (.15, 4), (.20, 4), (.24, 4), (.28, 4))),
                          faz='a flecha acesa: o tiro que fere queima por 4 rodadas'),
     'flecha_prende': dict(nome='a Flecha que Prende', arvore='tiro', ramo=2, porte='grande', alvo='um', alc=6, mana=3, acoes=2, contra='firmeza', voa=True, cena='o arco contra a espada que chega',
-                          g=dict(acerto=(0, 1, 0, 2, 4, 6), prende=(1, 1, 2, 2, 2, 2)),
+                          g=dict(acerto=(-6, -3, 0, 2, 4, 6), prende=_G6(2)),      # (a junção) presa por 1 turno ela não valia nada nos dois primeiros graus (−1,0 e −0,9): prende 2 sempre, e quem começa erra mais
                           faz='a raiz de luz: quem a Firmeza não segura fica PRESO e não anda, como no feitiço de prender'),
 }
 # a medida de cada Arte na cena dela (os pontos de vitória a mais, I·Ap·Ad·P·M·GM; o guerreiro de nível 50, mão de Mestre, tudo Raro; 1.500 lutas por casa, ±1,3 no duelo e ±1,8 nas outras cenas): para a conta
@@ -378,7 +378,7 @@ ARTE_MEDIDO = dict(
     martelo_volta=(4.1, 5.8, 7.9, 11.1, 15.5, 23.2), empurrao=(4.5, 8.0, 6.8, 9.7, 5.5, 11.2), trovao_malho=(16.5, 16.8, 17.7, 20.8, 23.9, 23.7), pele_ferro=(1.7, 7.6, 9.8, 8.9, 13.0, 15.5),
     golpe_terra=(17.3, 20.3, 16.2, 21.3, 24.7, 27.1), tiro_firme=(2.2, 5.9, 6.8, 8.8, 7.5, 11.3), tiro_certo=(3.0, 2.7, 3.9, 15.2, 14.3, 19.9),
     tiro_andando=(11.3, 13.9, 14.0, 11.5, 15.4, 22.3), chuva_setas=(5.2, 8.9, 19.8, 15.0, 25.7, 28.1), flecha_brasa=(6.3, 7.7, 5.9, 8.1, 13.0, 12.3),
-    flecha_prende=(1.3, 0.3, 15.3, 21.5, 21.9, 24.6))
+    flecha_prende=(4.3, 11.0, 15.3, 21.5, 21.9, 24.6))
 ARTE_ARMAS = dict(fio=FIO, haste=HASTE, peso=PESO, tiro=TIRO)
 
 
