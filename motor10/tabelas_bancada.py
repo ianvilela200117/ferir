@@ -92,3 +92,4 @@ FOGO = {'brando': (1.5, 4), 'alto': (2 / 3, -4)}    # os blocos vezes isto (arre
 # ---------- a bancada de agora (a linha da mesa) ----------
 AGORA_MOSTRA = 6                                   # quantas obras a linha mostra (o resto: `bancada.py agora`)
 AGORA_QUASE = 2                                    # e quantas das que falta pouco
+AGORA_CHANCE = 0.5                                  # de cada receita, a linha mostra a maior categoria em que a mão acerta pelo menos esta parte das vezes

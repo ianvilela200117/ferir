@@ -184,6 +184,7 @@ def ba7():
                 else: E['relogio']['dia'] = encomendas._m(E, pid)['L'][0]['depois']
                 f0 = daqui(E)['fama']; na_mesa = encomendas.mesa(E); quieto(encomendas.virada, E); m = encomendas._m(E, pid); n += 1; ditos = na_mesa + (m.get('fim') or []) + encomendas.mesa(E) + [x['o_que'] for q in E['gente'].values() for x in q.get('memoria') or [] if x.get('de') == pid] + [x['texto'] for x in E['mundo']['noticias'].values()]; so_ele += [f'{h}: {t[:90]}' for t in ditos if GENERO.search(t.replace('O que saiu dela', '').replace('sem ela: ', ''))]
                 R[f'{h}: fecha, inteiro, sem prata nova'] = not m['L'] and bool(m.get('fim')) and not estado.valida(E) and prata(E) == m0
+                if mod in ('filho', 'doente') and como in ('recusa', 'falta'): lb = [x['o_que'] for x in (E['gente'][de].get('memoria') or []) if x.get('de') == pid]; R.setdefault('quem aceitou e faltou não fica como quem disse não', True); R['quem aceitou e faltou não fica como quem disse não'] &= not any('a resposta foi não' in t for t in lb) if como == 'falta' else not any('não entregou' in t or 'não chegou' in t for t in lb)
                 if mod == 'nome' and como == 'entrega': R.setdefault('o nome no mundo dá +2 no desfecho, e não mais', True); R['o nome no mundo dá +2 no desfecho, e não mais'] &= daqui(E)['fama'] - f0 in (0, 2)
     R[f'nenhum texto da mesa, da notícia ou da memória diz ele ou ela de quem o motor não sabe {so_ele[:2] or ""}'] = not so_ele
     R.update(_encomenda_de_perto(E0, pid, ex)); R.update(_encomenda_a_risca(E0, pid, ex)); E, pid = mundo(); import ato; veio = False
@@ -197,7 +198,15 @@ def ba7():
 def _encomenda_a_risca(E0, pid, ex):
     """o que o texto promete e o dado não vê: por inimigo ninguém pede remédio nem guarda luto; a bolsa que encolheu paga o que tem, e diz; a receita que corre traz a encomenda sem a fama; e o que a obra fez longe só chega à mesa com a notícia"""
     import regiao
-    R = {}; E = copy.deepcopy(E0); G = E['gente']; p = G[pid]; povo = [k for k in sorted(G) if G[k]['estado'] == 'vivo' and k != pid and G[k].get('papel') != 'criança' and (E['lugares'].get(G[k].get('lugar')) or {}).get('pop')]; a, b, c = povo[:3]
+    R = {}; mau = []; n = 0; capital = next(k for k, l in E0['lugares'].items() if l.get('tipo') == 'capital')      # o que se pede, a mão de quem ouve faz: a ordem que a mesa escreve abre a obra, com qualquer saber de feitiço
+    for mod, (de, mais) in ex.items():
+        for of in X.PEDE[mod]:
+            for sabe in ((['seta'], ['escudo', 'medo'], ['luz']) if of == 'encanto' else (['luz'],)):
+                E = copy.deepcopy(E0); p = E['gente'][pid]; p['maestria'].update({k: 0 for k in X.OFICIOS}); p['maestria'][of] = 4; p['feiticos'] = list(sabe); E['gente'][de]['moedas'] = 300; quieto(caixa.responde, E, quieto(encomendas.pede, E, pid, (mod, de, mais)), 'a'); o = encomendas.como_faz(encomendas.aberta(E, pid)['pede'])
+                descansa(E, pid); na_mesa = f'`{o}`' in ' '.join(encomendas.mesa(E)); E['gente'][pid]['lugar'] = capital; n0 = E['itens']['oseq']; por = linha(E, *o.split('.py ', 1))[1]; n += 1
+                if por or E['itens']['oseq'] != n0 + 1 or not na_mesa: mau.append(f'{mod}/{of} {sabe[0]}: {o}: {(por or "")[:80]}')
+    R[f'o que se pede, a mão dele faz: a ordem que a mesa escreve abre a obra ({n} pedidos; caem: {mau[:2]})'] = not mau
+    E = copy.deepcopy(E0); G = E['gente']; p = G[pid]; povo = [k for k in sorted(G) if G[k]['estado'] == 'vivo' and k != pid and G[k].get('papel') != 'criança' and (E['lugares'].get(G[k].get('lugar')) or {}).get('pop')]; a, b, c = povo[:3]
     G[b]['lacos'] = {}; G[c]['lacos'] = {}; G[a]['lacos'] = {b: 'inimigo', c: 'inimigo'}; G[c]['estado'] = 'morto'; [q['lacos'].pop(a, None) for k, q in G.items() if k != a and q.get('lacos')]
     R['por inimigo ninguém pede remédio nem guarda luto'] = not [x for x in encomendas._candidatos(E, pid, [G[a]['lugar']]) if x[1] == a and x[0] in ('doente', 'luto', 'filho')]
     E = copy.deepcopy(E0); p = E['gente'][pid]; de, mais = ex['filho'] if 'filho' in ex else ex['guarda']; mod = 'filho' if 'filho' in ex else 'guarda'; E['gente'][de]['moedas'] = 900; p['lugar'] = E['gente'][de]['lugar']; p['maestria'].update({k: 0 for k in X.OFICIOS}); p['maestria']['alquimia'] = 4; quieto(caixa.responde, E, quieto(encomendas.pede, E, pid, (mod, de, mais)), 'a'); x = encomendas.aberta(E, pid)
@@ -263,9 +272,9 @@ def ba9():
 def ba10():
     E, pid = mundo(False); m0 = prata(E); quieto(bancada.entrada, E); R = {'a prata é a mesma': prata(E) == m0, 'o estado inteiro': not estado.valida(E), 'a segunda vez recusa': 'não roda duas vezes' in (recusa(bancada.entrada, E) or '')}
     L = [k for k, l in E['lugares'].items() if l.get('pop')]; cap = next(k for k in L if E['lugares'][k]['tipo'] == 'capital'); est = E['lugares'][cap]['estoque']; R['a capital tem as dez poções e as pedras'] = all(est.get(f'{n}:0') for n in B.NOVAS) and sum(1 for n in B.PEDRAS if est.get(f'{n}:0')) >= 5
-    R['todo lugar com botica tem as novas'] = all(E['lugares'][k]['estoque'].get('fogo:0') for k in L if (E['lugares'][k].get('botica') or 0) >= 1); import ato; est['fogo:0'] = 0
+    R['todo lugar com botica tem as novas'] = all(E['lugares'][k]['estoque'].get('fogo:0') for k in L if (E['lugares'][k].get('botica') or 0) >= 1); import ato; est['fogo:0'] = est['pedra de seta:0'] = 0
     for _ in range(40): E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); quieto(ato.esperar, E, pid, 6)
-    R[f"em 40 dias a prateleira repõe o frasco ({E['lugares'][cap]['estoque'].get('fogo:0')})"] = E['lugares'][cap]['estoque'].get('fogo:0', 0) >= 1; R['a mesa cabe: até 2.000 bytes'] = len('\n'.join(bancada.mesa(E) + encomendas.mesa(E) + cozinha.mesa(E)).encode()) <= 2000
+    R[f"em 40 dias a prateleira repõe o frasco ({E['lugares'][cap]['estoque'].get('fogo:0')}) e a pedra ({E['lugares'][cap]['estoque'].get('pedra de seta:0')})"] = E['lugares'][cap]['estoque'].get('fogo:0', 0) >= 1 and E['lugares'][cap]['estoque'].get('pedra de seta:0', 0) >= 1; R['a mesa cabe: até 2.000 bytes'] = len('\n'.join(bancada.mesa(E) + encomendas.mesa(E) + cozinha.mesa(E)).encode()) <= 2000
     return _fim('BA10 A ENTRADA NO SAVE', R)
 
 

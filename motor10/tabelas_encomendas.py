@@ -20,15 +20,16 @@ FAMA = dict(entrega=1, bom=1, luto=1, nome=1, furto=2)      # a fama: ao entrega
 NOME_FAMA = 10                  # "A peça com o seu nome": chega com esta fama, ou com uma receita própria que já corre o mundo (a 5ª obra dela)
 FIM_NA_MESA = 7                 # por quantos dias a mesa ainda conta o último desfecho
 
-# o que cada história pede, por ofício: ('peca', molde do oficio.molde) ou ('bem', nome, quantos). A categoria vem da bolsa de quem pede e da mão de quem faz
+# o que cada história pede, por ofício: ('peca', molde do oficio.molde), ('bem', nome, quantos), ou ('pedra', os feitiços que servem, do melhor para o pior): a pedra é do primeiro que a pessoa SABE e que cabe na
+# categoria; quem não sabe nenhum deles recebe pedido de amuleto (ninguém pede o que a mão dele não faz). A categoria vem da bolsa de quem pede e da mão de quem faz
 PEDE = {
-    'vinganca': dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'brasa', 2), encanto=('bem', 'pedra de seta', 2)),
-    'guarda':   dict(forja=('peca', dict(tipo='escudo')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco', 'braços', 'pernas'])), alquimia=('bem', 'cura', 3), encanto=('bem', 'pedra de escudo', 2)),
-    'filho':    dict(forja=('peca', dict(tipo='armadura', material='malha', cobre=['cabeça'])), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'cura', 2), encanto=('bem', 'pedra de escudo', 2)),
+    'vinganca': dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'brasa', 2), encanto=('pedra', ('seta', 'lança-de-fogo', 'raio', 'bola-de-fogo', 'prender', 'medo'))),
+    'guarda':   dict(forja=('peca', dict(tipo='escudo')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco', 'braços', 'pernas'])), alquimia=('bem', 'cura', 3), encanto=('pedra', ('escudo', 'guarda', 'bênção', 'prender'))),
+    'filho':    dict(forja=('peca', dict(tipo='armadura', material='malha', cobre=['cabeça'])), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'cura', 2), encanto=('pedra', ('escudo', 'guarda', 'bênção', 'medo'))),
     'doente':   dict(alquimia=('bem', 'cura', 2)),
     'gazua':    dict(forja=('peca', dict(tipo='gazua')), alquimia=('bem', 'fumo', 2)),
-    'luto':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), encanto=('bem', 'pedra de bênção', 1)),
-    'nome':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'fogo', 2), encanto=('bem', 'pedra de seta', 2)),
+    'luto':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), encanto=('pedra', ('bênção',))),
+    'nome':     dict(forja=('peca', dict(tipo='arma')), couro=('peca', dict(tipo='armadura', material='couro', cobre=['tronco'])), alquimia=('bem', 'fogo', 2), encanto=('pedra', ('seta', 'escudo', 'lança-de-fogo', 'raio', 'bola-de-fogo', 'prender', 'medo', 'bênção', 'guarda'))),
 }
 # peso: a chance relativa quando o motivo existe · base: a chance do desfecho bom com a peça pedida · sem: a mesma sem peça nenhuma (recusou, ou passou o prazo) · dias: quando o desfecho cai · prazo: os dias para entregar, se não forem os PRAZO
 MODELOS = {

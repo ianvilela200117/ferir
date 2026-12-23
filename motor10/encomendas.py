@@ -73,8 +73,12 @@ def _peca_de(E, mod, of, de, cat, pid=None):
     """o que se pede, de verdade: {tipo..., cat} da peça (a arma, na família que a mão de quem pede já sabe) ou {bem, n}. Na história do nome, a receita dele que já corre o mundo vem primeiro"""
     q = X.PEDE[mod].get(of); r = _receita_falada(E['gente'][pid]) if mod == 'nome' and pid else None
     if not q: return None
-    if r and of in ('alquimia', 'encanto'): import tabelas_bancada as B; q = ('bem', r[1]['q'] if of == 'alquimia' else f"pedra de {r[1]['q']}", 2 if of == 'alquimia' else B.PEDRA_RENDE[max(1, T.FEITICOS[r[1]['q']]['grau'])])
+    if r and of in ('alquimia', 'encanto'): q = ('bem', r[1]['q'], 2) if of == 'alquimia' else ('pedra', (r[1]['q'],))
     elif r: return dict(q[1], tipo='escudo', cat=cat) if r[1]['tipo'] == 'escudo' else dict(q[1], cat=cat, **({'familia': r[1]['q']} if r[1]['tipo'] == 'arma' else {}))
+    if q[0] == 'pedra':                                     # a pedra do feitiço que ele sabe e que mais serve à história; quem não sabe nenhum que caiba nela faz um amuleto
+        import tabelas_bancada as B
+        f = next((f for f in q[1] if f in ((E['gente'].get(pid) or {}).get('feiticos') or []) and B.PEDRA_DE[f] <= cat), None)
+        return dict(bem=M.materia(f'pedra de {f}', cat), n=B.PEDRA_RENDE[max(1, T.FEITICOS[f]['grau'])]) if f else dict(tipo='amuleto', cat=cat)
     if q[0] == 'bem': return dict(bem=M.materia(q[1], cat), n=q[2])
     d = dict(q[1]); mm = E['gente'][de].get('maestria') or {}
     if d['tipo'] == 'arma': d['familia'] = max((f for f in T.FAMILIAS if f in mm and not T.FAMILIAS[f].get('natural')), key=lambda f: mm[f], default='espada')
@@ -94,8 +98,15 @@ def diz_peca(q):
     if q.get('bem'): import bancada; return f"{bancada.quantos(q['n'], q['bem'])}, ou melhor"
     from itens import FEM, FEMININAS
     fam = q.get('familia'); cobre = q.get('cobre') or []
-    n = {'arma': f"{'uma' if fam in FEMININAS else 'um'} {fam}", 'escudo': 'um escudo', 'gazua': 'uma gazua'}.get(q['tipo']) or (f"um elmo de {q.get('material')}" if cobre == ['cabeça'] else f"uma armadura de {q.get('material')} ({', '.join(cobre)})")
+    n = {'arma': f"{'uma' if fam in FEMININAS else 'um'} {fam}", 'escudo': 'um escudo', 'gazua': 'uma gazua', 'amuleto': 'um amuleto'}.get(q['tipo']) or (f"um elmo de {q.get('material')}" if cobre == ['cabeça'] else f"uma armadura de {q.get('material')} ({', '.join(cobre)})")
     return f"{n}, {(FEM if n.startswith('uma ') else T.CATS)[q['cat']]} ou melhor"
+
+
+def como_faz(q):
+    """a ordem que faz a obra pedida, como a mesa a escreve: quem aceitou não tem de adivinhar"""
+    if q.get('bem'): import tabelas_bancada as B; n, c = M.le_materia(q['bem']); return f'encanto.py pedra {B.PEDRAS[n]} {T.CATS[c]}' if n in B.PEDRAS else f'alquimia.py fazer {n} {T.CATS[c]}'
+    if q['tipo'] == 'amuleto': return f"encanto.py fazer amuleto {T.CATS[q['cat']]}"
+    return 'oficio.py forjar ' + ' '.join(x for x in (q['tipo'], q.get('familia') or q.get('material'), T.CATS[q['cat']]) if x) + (f" cobre={','.join(q['cobre'])}" if q.get('cobre') else '')
 
 
 def pede(E, pid, escolha=None):
@@ -226,7 +237,7 @@ def desfecho(E, pid, x):
         if x['mod'] == 'filho': txt = f"{al['nome']}, da casa de {de['nome']}, " + ("não voltou da estrada" if not bom else "voltou da estrada" + (f": quem levou o golpe foi a peça ({peca}, obra de {eu})" if tem and it else f": gastou {peca} no caminho, e foi o que valeu" if tem else " com vida"))
         else: txt = f"a febre largou {al['nome']}, da casa de {de['nome']}" + (f": foi o remédio de {eu}" if tem else ' sem remédio nenhum') if bom else f"{al['nome']}, da casa de {de['nome']}, morreu de febre" + ('' if tem else ' à espera de remédio')
         ef = [] if bom else [['pessoa', x['alvo'], 'estado', 'poe', 'morto']]
-        ef += (gente.lembra(E, x['de'], pid, f"devo-lhe a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'devo-lhe a vida', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"pedi por {al['nome']}, e a resposta foi não", -3) if not tem and not bom else []
+        ef += (gente.lembra(E, x['de'], pid, f"devo-lhe a vida de {al['nome']}", 4) + gente.lembra(E, x['alvo'], pid, 'devo-lhe a vida', 4)) if tem and bom else gente.lembra(E, x['de'], pid, f"esperei a obra para {al['nome']}, e não chegou" if x.get('falhou') else f"pedi por {al['nome']}, e a resposta foi não", -3) if not tem and not bom else []
         return _fecha(E, pid, x, txt, ef, lid, 2, boa=bom, quem=(x['de'],))
     if x['mod'] == 'gazua':
         if not tem: return _fecha(E, pid, x, f"{de['nome']} foi pedir a chave a outra porta", [], lid, 1, boa=False)
@@ -241,7 +252,7 @@ def desfecho(E, pid, x):
         bom = r.random() < ch
         if not tem: return _fecha(E, pid, x, f"{de['nome']} guardou o luto por {_nome(E, x['alvo'])} sem peça nenhuma", [], lid, 1, boa=False)
         ef = gente.lembra(E, x['de'], pid, f"deu nome de novo a {_nome(E, x['alvo'])}", 3) + ([['pessoa', pid, 'fama', 'soma', X.FAMA['luto']]] if bom else []) + ([['item', it['id'], 'dur', 'soma', -(it['dur'][0] // 2)]] if not bom and it and (it.get('dur') or [0])[0] > 1 else [])
-        return _fecha(E, pid, x, f"{de['nome']} pôs {peca} à vista de quem entra, com o nome de {_nome(E, x['alvo'])}, e conta quem fez" if bom else f"{de['nome']} saiu atrás do que levou {_nome(E, x['alvo'])}, e voltou sem falar: {peca}, obra de {eu}, veio {'com o gume comido até o meio' if it and it['tipo'] == 'arma' else 'com um rasgo de cima a baixo' if it else 'em cacos'}", ef, lid, 2, boa=bom, quem=(x['de'],))
+        return _fecha(E, pid, x, f"{de['nome']} pôs {peca} à vista de quem entra, com o nome de {_nome(E, x['alvo'])}, e conta quem fez" if bom else f"{de['nome']} saiu atrás do que levou {_nome(E, x['alvo'])}, e voltou sem falar: {peca}, obra de {eu}, veio {dict(arma='com o gume comido até o meio', amuleto='com uma racha de lado a lado').get(it['tipo'], 'com um rasgo de cima a baixo') if it else 'em cacos'}", ef, lid, 2, boa=bom, quem=(x['de'],))
     # 'nome': a peça anda pelo mundo com o nome dele
     if not tem: return _fecha(E, pid, x, f"{de['nome']} comprou a peça de outra mão", [], lid, 1, boa=False)
     bom = r.random() < ch; ef = gente.lembra(E, x['de'], pid, 'a peça que me fez não me falhou', 2) if bom else []
@@ -262,7 +273,7 @@ def virada(E):
             desfecho(E, pid, x)
         elif x['fase'] == 'aberta' and hoje > x['ate']:
             import gente
-            estado.aplica(E, 'mestre', gente.lembra(E, x['de'], pid, 'aceitou a encomenda e não entregou', X.FALHA) + [_poe(pid, dict(m, L=[dict(x, fase='sem', depois=hoje + 1)]))], texto=f"o prazo da encomenda de {_nome(E, x['de'])} passou")
+            estado.aplica(E, 'mestre', gente.lembra(E, x['de'], pid, 'aceitou a encomenda e não entregou', X.FALHA) + [_poe(pid, dict(m, L=[dict(x, fase='sem', falhou=True, depois=hoje + 1)]))], texto=f"o prazo da encomenda de {_nome(E, x['de'])} passou")
         elif x['fase'] == 'pedida' and hoje > x['ate'] + 1: estado.aplica(E, 'mestre', [_poe(pid, dict(m, L=[], prox=hoje + X.INTERVALO[0]))], texto='o pedido se perdeu')
         elif x['fase'] in ('entregue', 'sem') and hoje >= x['depois']: desfecho(E, pid, x)
     m = _m(E, pid)
@@ -276,7 +287,7 @@ def mesa(E):
     if x and mora(x):
         i = acha(E, pid, x); pronta = serve(E, pid, i) is None; falta = x['ate'] - hoje
         L.append(f"**A encomenda de {_nome(E, x['de'])}** ({X.MODELOS[x['mod']]['titulo']}): {diz_peca(x['pede'])}, " + (f"por {x['prata']} de prata" if x['prata'] else 'de graça') + f"; a entrega é {mora(x)}, até o Dia {x['ate']} (" + ('é HOJE' if falta <= 0 else f"falta{'m' if falta > 1 else ''} {estado.tantos(falta, 'dia')}") + ')'
-                 + (f": a obra já está com você, `oficio.py entrega {i}`" if pronta and ' ' not in str(i) else ": a obra já está com você, `oficio.py entrega`" if pronta else '; pronta a obra, `oficio.py entrega`'))
+                 + (f": a obra já está com você, `oficio.py entrega {i}`" if pronta and ' ' not in str(i) else ": a obra já está com você, `oficio.py entrega`" if pronta else f"; faz-se com `{como_faz(x['pede'])}`, e entrega-se com `oficio.py entrega`"))
     elif x: L.append(f"{_nome(E, x['de'])} morreu: a encomenda acaba ali, e a obra fica com você.")
     y = next((x['de'] for x in m.get('L') or [] if x['fase'] == 'entregue'), None) or (m.get('ult') if hoje < m.get('soube', 0) else None)
     if y: L.append(f"Você entregou a encomenda de {_nome(E, y)}. O que saiu dela ainda não se sabe.")

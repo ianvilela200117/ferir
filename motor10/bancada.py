@@ -652,15 +652,20 @@ def receitas_mesa(E, pid):
 
 # ====================================================================== A MESA
 def da_agora(E, pid):
-    """A BANCADA DE AGORA: o que a bolsa e a mão dele já fazem, na bancada deste lugar: ([(nome, chance ou None, a ordem)], [(nome, o que falta)]). A maior categoria que a matéria paga, de cada receita; nada rola"""
+    """A BANCADA DE AGORA: o que a bolsa e a mão dele já fazem, na bancada deste lugar: ([(nome, chance, a ordem)], [(nome, o que falta)]). De cada receita, a maior categoria que a bolsa paga e em que a
+    mão acerta pelo menos AGORA_CHANCE das vezes (se nenhuma chega lá, a de maior chance); nada rola"""
     import oficio, alquimia, tabelas_oficio as O, tabelas_magia_mundo as W
     estado = _E(); p = E['gente'][pid]; lid = p['lugar']; carga = p.get('carga') or {}; out = []; quase = []
     if estado.fora(E, pid): return [], []
     def olha(of, nome, cats, mat, chance, ordem):
         if oficio.banca(E, lid, of) is None or not (oficio.mao(p, of) or oficio.bancada(p, of)): return
+        pode = []
         for c in cats:
             falta = {k: n - carga.get(k, 0) for k, n in mat(c).items() if carga.get(k, 0) < n}
-            if not falta: out.append((nome(c), chance(c), ordem(c))); return
+            if not falta:
+                pode.append((chance(c), c))
+                if pode[-1][0] >= B.AGORA_CHANCE: break
+        if pode: q, c = max(pode); out.append((nome(c), q, ordem(c))); return
         if sum(falta.values()) <= 2: quase.append((nome(c), oficio._lista(falta)))
     ate = lambda of: range(min(M.MATERIA_ATE, max((c for c in range(6) if O.MAO_DA_OBRA[c] <= oficio.mao(p, of)), default=0)), -1, -1)
     for r in [x for x in W.RECEITAS if x not in B.SO_DO_EPICO]: olha('alquimia', lambda c: alquimia.nome_pocao(r, c), ate('alquimia'), lambda c: alquimia.materia_leva(r, c), lambda c: soma_receita(p, oficio.conta(E, pid, c, 'alquimia', lid), 'leva', r)['acerta'], lambda c: f'alquimia.py fazer {r} {T.CATS[c]}')
