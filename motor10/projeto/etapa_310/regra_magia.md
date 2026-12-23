@@ -76,6 +76,8 @@ NN.2 **Os feitiços novos.** O nome vale como se escreve: com espaço, com hífe
 **Os três truques novos da casa** (com os de 39.2, são oito, mais a luz; 1 de Mana, um de cada por dia, sem voto, laço, foco nem mão): **limpar** (o corpo e a roupa: +1 no que se pede hoje), **achar** (+2 em procurar armadilha e passagem, hoje) e **vigiar** (quem vier de noite não pega ninguém dormindo).
 A ordem de cada feitiço de cena: `magia_mundo.py lancar NOME [alvo=...]` (a lista inteira, no começo do `magia_cena.py`). O dado é o do rito: 2d20 + metade dos dados do atributo + a Conjuração. Tudo o que não cabe é recusado antes de gastar.
 
+**A chance antes do dado.** O feitiço que rola (destrancar, a palavra verdadeira, o sonho emprestado, a praga, quebrar a maldição) mostra a conta com `conta` no fim da mesma ordem: a chance e o que custa falhar. Não rola, não gasta, não grava. O que sai sempre diz que não rola dado.
+
 NN.3 **A combinação.** O que já está no alvo, ou no tempo, muda o feitiço que chega. A mesa diz quando está armada ("molhado: o raio fere 30% mais").
 
 | o que está | o que chega | o que acontece |

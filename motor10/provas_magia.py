@@ -281,8 +281,11 @@ def _teto(n):
     curou = estado.hoje(E, E['gente']['b'], 'curado')
     with dado_posto([-1]): R = alquimia.beber(E, 'b', 'cura:2')
     b = E['gente']['b']; enjoo = isinstance((b.get('marca') or {}).get('enjoo'), dict); pv1 = b['pv']; gastou = (b.get('carga') or {}).get('cura:2', 0) == 6 - T.doses_dia(60) - 1
-    teto = int(mx * T.CURA_TETO); pv2 = b['pv']; MM.lancar(E, 'cl', 'cura', alvo='b'); depois = estado.hoje(E, E['gente']['b'], 'curado')
-    certo = curou <= teto and R['fim'] == 'enjoou' and enjoo and gastou and pv1 == 5 + curou and depois <= teto and E['gente']['b']['pv'] - pv2 == depois - curou
+    teto = int(mx * T.CURA_TETO); pv2 = b['pv']; cheio = estado.hoje(E, E['gente']['b'], 'curado') >= teto; mana = estado.mana(E['gente']['cl'])
+    try: MM.lancar(E, 'cl', 'cura', alvo='b'); recusou = False
+    except SystemExit as e: recusou = 'teto' in str(e) and estado.mana(E['gente']['cl']) == mana         # (a conferência da magia) no teto, o feitiço é recusado e a Mana fica
+    depois = estado.hoje(E, E['gente']['b'], 'curado')
+    certo = recusou == cheio and curou <= teto and R['fim'] == 'enjoou' and enjoo and gastou and pv1 == 5 + curou and depois <= teto and E['gente']['b']['pv'] - pv2 == depois - curou
     return ('MG7 O LIMITE DO CORPO E O TETO DA CURA: Vigor ÷ 30 poções por dia; a seguinte pede Vigor (falhou: a poção se gasta, não cura, e a pessoa enjoa); feitiço e poção somados nunca curam '
             'mais que metade do PV máximo por dia',
             f"Vigor 60: {T.doses_dia(60)} poções Raras curaram {curou} de {mx} (o teto do dia: {teto}); a terceira com o Vigor falhado: {R['fim']}, enjoo {'marcado' if enjoo else 'NÃO'}, "
