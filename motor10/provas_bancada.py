@@ -271,6 +271,7 @@ def ba8():
 
 def ba9():
     E, pid = mundo(); R = {'abaixo do Épico não há': bool(recusa(alquimia.fazer, E, pid, 'sangue', 'Raro')), 'não entra nas listas que se varrem do Comum para cima': all(estado.bem_conhecido(M.materia(x, 0)) for x in M.POCOES) and 'sangue' not in W.RECEITAS}; a = nasce(E, pid, 'elixir', 3, pocao='sangue'); b = nasce(E, pid, 'elixir', 3, pocao='sangue'); R['pede o atributo, e diz antes a chance do Vigor e o que a recusa custa'] = all(t in (recusa(alquimia.beber, E, pid, a) or '') for t in ('Diga o atributo', '% (Vigor contra', 'a metade do treino', 'Nada mudou'))
+    c3, c4 = (quieto(alquimia.pede, E, pid, 'sangue', c) for c in (3, 4)); R['a conta não promete o que não sai: por pouco, o Épico coalha; o Único sai uma abaixo'] = 'coalha' in c3 and 'sai uma abaixo' not in c3 and 'sai uma abaixo' in c4 and 'coalha' not in c4
     f0 = E['gente'][pid]['atributos']['Força']; quieto(alquimia.beber, E, pid, a, None, 'Força'); R[f"a Força sobe ({f0} → {E['gente'][pid]['atributos']['Força']})"] = E['gente'][pid]['atributos']['Força'] > f0
     R['um de cada categoria na vida'] = 'uma vez na vida' in (recusa(alquimia.beber, E, pid, b, None, 'Força') or ''); R['o estado inteiro'] = not estado.valida(E); return _fim('BA9 O ELIXIR DE SANGUE', R)
 
@@ -315,6 +316,8 @@ def ba12():
     igual_por = lambda E_, m, certa, *outras: bool(linha(E_, m, certa)[1]) and all(linha(E_, m, o)[1] == linha(E_, m, certa)[1] for o in outras)      # a mesma recusa
     R['a receita como se fala, na botica'] = igual('alquimia', 'pede fôlego Comum', 'pede folego Comum', 'pede poção de fôlego Comum', 'pede Pocao de Folego Comum') and igual('alquimia', 'pede fogo Comum', 'pede frasco de fogo Comum') and igual('alquimia', 'pede brasa Incomum', 'pede óleo de brasa Incomum')
     n0 = E['itens']['oseq']; R['a pedra como se fala, e a conta não abre obra nem gasta'] = igual('encanto', 'pedra seta Comum conta', 'pedra de seta Comum conta', 'pedra conta seta Comum', 'pedra Seta Comum conta') and igual('encanto', 'pedra lança-de-fogo Incomum conta', 'pedra de lanca de fogo Incomum conta') and E['itens']['oseq'] == n0
+    c0 = json.dumps(E['gente'][pid]['carga'], sort_keys=True); R['o fogo dito na obra que não o tem se recusa, em vez de passar calado'] = all('fogo brando ou alto é da leva' in (linha(E, m, o)[1] or '') for m, o in (('oficio', 'forjar arma espada Comum fogo=brando'), ('encanto', 'fazer amuleto Comum fogo=alto'), ('oficio', 'forjar foco varinha Comum fogo=brando'))) and json.dumps(E['gente'][pid]['carga'], sort_keys=True) == c0 and E['itens']['oseq'] == n0
+    cb = linha(E, 'encanto', 'pedra seta Incomum conta fogo=brando')[0]; R['a conta da pedra com o fogo dito mostra os blocos dele'] = '5 blocos pesados' in cb and 'fogo=alto' not in cb
     out, _ = bancada.da_agora(E, pid); mau = []            # cada ordem que a mesa escreve abre a obra que ela promete, com a chance que ela diz
     for nome, ch, o in out:
         F = copy.deepcopy(E); descansa(F, pid); t, por = linha(F, o.split('.py ')[0], o.split('.py ')[1]); obra = next(reversed(F['itens'].get('obras', {}).values()), None)
@@ -345,7 +348,7 @@ def ba13():
             if proprio and outra: R[f'{nm}: outra peça não serve de reforço'] = 'o reforço' in (linha(E, 'oficio', f'{outra} reforca={i}')[1] or '')
             m0 = prata(E); novo = None
             for _ in range(10):                             # até o dado dizer sim
-                descansa(E, pid); por = linha(E, 'oficio', f'{ordem} reforca={i}')[1]
+                descansa(E, pid); por = linha(E, 'encanto', f"{ordem.replace('forjar', 'fazer')} reforca={i}")[1] if nm == 'foco' and not proprio else linha(E, 'oficio', f'{ordem} reforca={i}')[1]      # o foco se faz também pelo encanto.py: lá o reforca= não pode passar calado
                 if por: break
                 for _ in range(12):
                     if not oficio.obras_de(E, pid): break

@@ -376,6 +376,11 @@ def blocos_fogo(n, fogo):
     return m
 
 
+def fogo_fora(op, forja=False):
+    """(oficio.main, encanto.main) o fogo dito numa obra que não o tem é recusado antes de a matéria entrar: opção calada é promessa quebrada"""
+    if op.get('fogo'): sys.exit('o fogo brando ou alto é da leva (`alquimia.py fazer ... fogo=brando`) e da pedra de feitiço (`encanto.py pedra ... fogo=brando`)' + ('; na forja e no couro, quem muda a obra é o quarto dado e o capricho (`oficio.py pede` mostra os dois)' if forja else '; nesta obra ele não muda nada') + '. Nada mudou.')
+
+
 def fogo_na_conta(k, fogo):
     if fogo in B.FOGO:
         import oficio
