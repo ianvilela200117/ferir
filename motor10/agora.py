@@ -93,11 +93,11 @@ def _habs(S, f, al):
 
 
 def _artes(S, f, al):
-    HB = _hb(); out = []; w = _lt().arma_de(S, f)
+    HB = _hb(); out = []; L = _lt(); w = L.arma_de(S, f); vai = next((x for x in L._fila(S, f) if not L.de_uma_vez(x)), {}).get('acao') in (None, 'atacar')      # enquanto a Arte espera o alcance ele segue a ordem que fica: atacando, vai até o alvo; segurando, recuando ou de seta com `sempre`, não
     for a in HB.artes_agora(S, f):
         if not HB.arma_ok(S, f, a['k'], w) or al is None: continue
         o = a['ordem'].replace('em ALVO', f"em {al['nome']}").replace('casa N', f"casa {al['x']}"); pode, porque, nota = a['pode'], a['porque'], ''
-        if not pode and 'pont' not in a['k'] and recusa(S, f, o) is None: pode = True; nota = ' (longe: ele chega e faz)' if 'alcance' in porque else f' (a ordem espera: {porque})'      # o alcance não a recusa: a ordem fica de pé enquanto ele anda até lá
+        if not pode and 'pont' not in a['k'] and recusa(S, f, o) is None: pode = True; nota = (' (longe: ele chega e faz)' if vai else ' (longe: a ordem espera o alvo entrar no alcance)') if 'alcance' in porque else f' (a ordem espera: {porque})'      # o alcance não a recusa: a ordem fica de pé enquanto ele anda até lá
         out.append(dict(k=a['k'], nome=_nm(a['nome']), ordem=o, faz=(TB.faz(a['k'], HB.g(f, a['k'])) or ARTE_GRANDE_FAZ.get(a['k'], '')) + nota, preco=f"{a['preco']}, dá para {a['resta']}", pode=pode, porque=porque))
     return out
 

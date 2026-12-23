@@ -1024,10 +1024,17 @@ def decide(S, f, o, pagou):
     return escolhe(S, f)
 
 
+def _da_vez(S, f):
+    """a ordem de magia que está valendo, e a que está em cima dela: a do topo (nada em cima), ou o `lancar ... sempre` que segue debaixo da Arte que ainda espera o alcance (luta._viva)"""
+    o = S['ordens'].get(f['nome']) or {}; a = o.get('antes') or {}
+    return (a, o) if o.get('acao') in ('fazer', 'unica') and a.get('acao') in ('lancar', 'beber', 'usar', 'atirar') else (o, None)
+
+
 def _volta(S, f, txt=None):
-    """a ordem de magia acabou (ou não pôde): volta a ordem de antes; a frase, se vier, para a luta"""
-    o = S['ordens'].get(f['nome']) or {}; antes = o.get('antes')
-    if antes: S['ordens'][f['nome']] = antes
+    """a ordem de magia acabou (ou não pôde): volta a ordem de antes; a frase, se vier, para a luta. A Arte que espera em cima dela fica (a Mana que acabava levava a Arte, e não a seta)"""
+    o, cima = _da_vez(S, f); antes = o.get('antes')
+    if cima: cima['antes'] = antes
+    elif antes: S['ordens'][f['nome']] = antes
     else: S['ordens'].pop(f['nome'], None)
     if txt: L._para(S, f, txt, so_controlado=True)
 
@@ -1081,7 +1088,7 @@ def _ordem_usar(S, f, o):
 
 
 def _fim_da_ordem(S, f):
-    o = S['ordens'].get(f['nome']) or {}
+    o = _da_vez(S, f)[0]
     if o.get('acao') in ('lancar', 'beber', 'usar', 'atirar') and not o.get('sempre'): _volta(S, f)
     elif o.get('sempre') and f.get('mana', 0) < custo(f, o['feitico']):
         _volta(S, f, f"{f['nome']} ficou sem Mana para seguir lançando {nome(o['feitico'])} ({f.get('mana', 0)} de {custo(f, o['feitico'])})")

@@ -1,4 +1,4 @@
-"""provas_luta_cli.py [N] [so=LC1,LC2,LC3,LC4,LC5,LC6] — O BANCO DA LUTA PELA LINHA DE COMANDO, E DO QUE A LINHA DA ORDEM PROMETE (o conserto da etapa do Dia 310; a regra: projeto/etapa_310/regra_uluta.md,
+"""provas_luta_cli.py [N] [so=LC1,LC2,LC3,LC4,LC5,LC6,LC7] — O BANCO DA LUTA PELA LINHA DE COMANDO, E DO QUE A LINHA DA ORDEM PROMETE (o conserto da etapa do Dia 310; a regra: projeto/etapa_310/regra_uluta.md,
 "A luta em outro processo" e "O que a linha promete").
 A luta tocada como o Mestre a toca: UM PROCESSO NOVO A CADA ORDEM (`ato.py luta nova`, `ato.py luta roda`, `ato.py luta larga`), num save de prova (o mundo do gera.py com o personagem nascido
 numa build; nunca o save de verdade). Os outros bancos correm a luta inteira dentro de um processo só, e por isso não viam o que só acontece na retomada: a luta que para no meio da rodada
@@ -11,9 +11,13 @@ As três de baixo medem O QUE O JOGADOR LÊ contra o que a luta faz (na cena de 
   LC5  as condições e os limites escritos: o Casaco Vazio, o Salto da Vara, a Pele Emprestada (o ermo do laço, o bicho de cada degrau), o Emplastro, as Duas na Corda, o Convite, o Quebra-Dedo
   LC6  as ORDENS DE AGORA: o feitiço de ataque sai escrito com `sempre` (e o mago segue lançando); a única que não gasta ação vale escrita antes ou depois do golpe, e a que cede o lugar avisa;
        "(armada)" só para a que está armada; a linha diz as penas do uso; nenhuma vírgula dobrada, chave crua ou nome trocado
+E a fila das ordens, pela porta do comando (luta.leva):
+  LC7  as ordens de um comando valem todas, em qualquer ordem de escrita (as que a parada lista, duas a duas, em cada build; e pela linha de comando, a poção e o golpe, a Arte e a única, o escudo e a
+       seta): nenhuma some calada; a de uma vez devolve a que fica, o `sempre` também; a que cede, a MESA diz (o aviso se perdia entre a ordem e o registro)
 """
 import contextlib, copy, io, json, os, random, re, shutil, subprocess, sys, tempfile
 import tabelas_build as TB
+import tabelas_bichos
 import agora, cria, estado, habilidade, luta
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -483,10 +487,93 @@ def lc6(n):
             f"o conjurador seguiu lançando em {so} de {so + bate} lutas; a única pendente ficou em {fica} e cedeu com aviso em {cede}; pela linha de comando: o Casaco Vazio armou em {armou} de 2, a Voz da Torre seguiu lançando em {cli_so} de {cli_so + cli_bate}; {'tudo confere' if not P else 'ERRADO: ' + ' · '.join(dict.fromkeys(P[:7]))}", not P)
 
 
-PROVAS = dict(LC1=lc1, LC2=lc2, LC3=lc3, LC4=lc4, LC5=lc5, LC6=lc6)
+# ---------- LC7 as ordens de um comando ----------
+DURO = [dict(nome='Rui', nivel=5, veste=dict(arma=['maça', 'Comum'], armadura=['malha', 'Comum']))]
+JUNTAS = (                  # (a build, as duas ordens de um comando, o que tem de sair no registro, o que não pode sair): a de uma vez com a que fica, a de uma vez com a única que não gasta ação
+    ('botica', 'a', ('beber cura', 'atacar Rui'), ('Prova bebe a poção de cura', 'Prova golpeia Rui'), None),
+    ('forja', 'c', ('fazer giro do malho', 'fazer rebite em Rui'), ('Prova: O REBITE', 'Prova faz o Giro do Malho'), None),
+    ('rua', 'a', ('fazer passo fantasma em Rui', 'fazer casaco'), ('Prova: O CASACO VAZIO', '(o Passo Fantasma)'), None),
+    ('torre', 'a', ('lancar escudo', 'lancar seta em Rui sempre'), ('Prova ergue o escudo', 'Prova lança seta em Rui'), 'Prova golpeia'),
+    ('torre', 'c', ('fazer passo fantasma em Rui', 'lancar seta em Rui sempre'), ('(o Passo Fantasma)', 'Prova lança seta em Rui'), None),
+)
+def _aberta(d, pid, semente, B):
+    """a luta aberta pela linha de comando num save de prova: (o arquivo dela, a luta lida)"""
+    json.dump(dict(inicio='perto', luz=True, A=[dict(id=pid, controla=True)], B=B), open(os.path.join(d, 'cenario.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    rc, out = roda(d, semente, 'luta', 'nova', os.path.join(d, 'cenario.json'), 'l.json'); arq = os.path.join(d, 'lutas', 'l.json'); return arq, None if _ruim(rc, out) else json.load(open(arq, encoding='utf-8'))
+
+
+def lc7(n):
+    P = []; pares = avisos = vieram = cedeu = seguiu = bicho = 0; nua = lambda o: {k: v for k, v in (o or {}).items() if k not in ('antes', 'postura')}
+    # (1) DUAS A DUAS, todas as ordens que a tabela lista na primeira parada (e o `atacar`), nas builds, nas duas ordens de escrita: escritas no mesmo comando, cada uma está na fila (ou declarada), ou o
+    # registro diz que ficou sem efeito. Nenhuma some calada, e a de uma vez nunca espera debaixo da que fica (a Arte debaixo da seta com `sempre` só sairia acabada a Mana)
+    for j, (m, i, b) in enumerate(TODAS if n >= 100 else [x for j, x in enumerate(TODAS) if j % 3 == j // 3 % 3 or x[2]['nome'] == 'Lâmina e Faísca']):      # (uma build de cada berço, e a que tem Arte e feitiço)
+        with save_de_prova(m, 'abc'[i]) as (d, pid):
+            arq, S0 = _aberta(d, pid, 100 + j, DURO)
+            if not S0: P.append(f"{b['nome']}: a luta não abriu"); continue
+            ods = list(dict.fromkeys(o['ordem'] for o in agora.opcoes(S0, luta.por_nome(S0, 'Prova')) if o['pode'] and o['ordem'] and not o['ordem'].startswith(('sem ', 'com ')))) + ['atacar Rui', 'atacar']
+            so = {}
+            for o in ods: S = copy.deepcopy(S0); luta.leva(S, [f'Prova: {o}']); f = luta.por_nome(S, 'Prova'); so[o] = (nua(S['ordens'].get('Prova')), (f.get('decl') or {}).get('k'), (S['ordens'].get('Prova') or {}).get('postura'))
+            S1 = copy.deepcopy(S0); luta.por_nome(S1, 'Rui')['nome'] = 'o javali'      # (o bicho sozinho leva o artigo no nome, e a caça contrai o que mostra, "no javali": a ordem copiada da mesa, como está, entra)
+            for o in re.findall(r'^  `([^`]+)`', tabelas_bichos.contrai('\n'.join(agora.linhas(S1))), re.M):
+                q = agora.recusa(S1, luta.por_nome(S1, 'Prova'), o); bicho += ' no javali' in o
+                if q: P.append(f"{b['nome']}: a mesa da caça escreve `{o}`, e a luta a recusa: {q}")
+            luta.leva(S1, ['Prova: segurar'])
+            if any('ele chega e faz' in l for l in agora.linhas(S1)): P.append(f"{b['nome']}: segurando, a mesa diz da Arte que \"ele chega e faz\", e ele espera o alvo")
+            for x in ods:
+                for y in ods:
+                    if x == y: continue
+                    S = copy.deepcopy(S0)
+                    try: luta.leva(S, [f'Prova: {x}', f'Prova: {y}'])
+                    except SystemExit: continue             # (a segunda não cabe com a primeira: a luta recusa as duas, e diz)
+                    pares += 1; f = luta.por_nome(S, 'Prova'); fila = luta._fila(S, f); decl = (f.get('decl') or {}).get('k'); disse = any('ficou sem efeito' in l for l in S['log'])
+                    some = [z for z in (x, y) if not (so[z][1] == decl if so[z][1] else so[z][0] in [nua(o) for o in fila] or z == 'atacar' and any(o.get('acao') == 'atacar' for o in fila)) or so[z][2] and so[z][2] not in [o.get('postura') for o in fila]]; avisos += bool(some) and disse
+                    if some and not disse: P.append(f"{b['nome']}: `{x}` e `{y}` no mesmo comando: `{some[0]}` some da fila, calada")
+                    if disse and not some: P.append(f"{b['nome']}: `{x}` e `{y}` no mesmo comando: a mesa diz que uma ficou sem efeito, e as duas valem")
+                    vez = [luta.de_uma_vez(o) for o in fila]
+                    if vez != sorted(vez, reverse=True): P.append(f"{b['nome']}: `{x}` e `{y}` no mesmo comando: a de uma vez espera debaixo da que fica")
+    # (2) E SAEM: pela linha de comando, um processo por comando, nas duas ordens de escrita
+    for molde, qual, ordens, marcas, nunca in JUNTAS:
+        for ods in (ordens, ordens[::-1]):
+            for s in range(1, 9):                           # (até uma luta em que ele agiu: quem cai antes, ou derruba o outro no primeiro golpe, não prova nada)
+                with save_de_prova(molde, qual) as (d, pid):
+                    (rc, out), tudo, fim = _cli_luta(d, pid, 9900 + 40 * s, [f'Prova: {x}' for x in ods], DURO, limite=4); junto = '\n'.join(tudo); f = luta.por_nome(json.load(open(os.path.join(d, 'lutas', 'l.json'), encoding='utf-8')), 'Prova')
+                if _ruim(rc, out): P.append(f"{molde} {qual}, `{ods[0]}` e `{ods[1]}`: {_ultima(out)}"); break
+                falta = [x for x in marcas if x not in junto]
+                if falta and f['turnos_n'] < 3: continue
+                if falta: P.append(f"{molde} {qual}, pela linha de comando: `{ods[0]}` e `{ods[1]}` no mesmo comando, e em {f['turnos_n']} turnos dele não saiu \"{falta[0]}\"")
+                elif nunca and nunca in junto and 'sem Mana' not in junto: P.append(f"{molde} {qual}, pela linha de comando: com `{ods[0]}` e `{ods[1]}`, saiu \"{nunca}\"")
+                else: vieram += 1
+                break
+    # (3) EM PARADAS DIFERENTES, pela linha de comando: a de uma vez devolve o `lancar ... sempre` (o conjurador lança o escudo e segue de seta); a que ainda não tinha saído cede à ordem nova, e a MESA diz
+    for s in range(1, 9):
+        with save_de_prova('torre', 'a') as (d, pid):
+            arq, S = _aberta(d, pid, 9100 + 20 * s, [dict(nome='Rui', nivel=2, veste=dict(arma=['adaga', 'Comum'], armadura=['malha', 'Comum']))]); saidas = []
+            for q, od in enumerate(('lancar seta em Rui sempre', 'lancar escudo', None, None)):
+                if not S or S['fim'] or luta.por_nome(S, 'Prova')['estado'] != 'pe': break
+                rc, out = roda(d, 9101 + 20 * s + q, 'luta', 'roda', 'lutas/l.json', *([f'Prova: {od}'] if od else [])); S = None if _ruim(rc, out) else json.load(open(arq, encoding='utf-8')); saidas.append(out)
+                if not S: P.append(f'torre a, a seta e o escudo: {_ultima(out)}')
+        depois = '\n'.join(saidas[1:]).partition('Prova ergue o escudo')[2]
+        if not depois or 'Prova lança seta' not in depois and not re.search(r'Prova (golpeia|avança)', depois): continue      # (o escudo não saiu, ou a luta acabou nele)
+        if re.search(r'Prova (golpeia|avança)', depois) and 'sem Mana' not in depois: P.append('torre a, pela linha de comando: `lancar seta em Rui sempre`, e `lancar escudo` na parada seguinte: depois do escudo ele larga a seta e vai de cajado')
+        else: seguiu += 1
+        break
+    for od, chave, nova in (('fazer rebite em Rui', 'O REBITE', 'fazer tranco em Rui'), ('fazer giro do malho', 'faz o Giro do Malho', 'atacar Rui')):
+        for s in range(1, 25):
+            with save_de_prova('forja', 'c') as (d, pid):
+                arq, S = _aberta(d, pid, 9300 + 10 * s, DURO + [dict(DURO[0], nome='Ana')]); rc, out = roda(d, 9301 + 10 * s, 'luta', 'roda', 'lutas/l.json', f'Prova: {od}'); S = json.load(open(arq, encoding='utf-8')); f = luta.por_nome(S, 'Prova')
+                if _ruim(rc, out) or S['fim'] or f['estado'] != 'pe' or (S['ordens'].get('Prova') or {}).get('acao') not in ('unica', 'fazer'): continue      # (saiu já no primeiro comando, ou ele caiu)
+                rc, out = roda(d, 9302 + 10 * s, 'luta', 'roda', 'lutas/l.json', f'Prova: {nova}')
+            if 'ficou sem efeito' not in out and chave not in out: P.append(f'forja c, pela linha de comando: `{od}` esperava a vez, veio `{nova}` na parada seguinte, e a mesa não diz que ela ficou sem efeito')
+            cedeu += 'ficou sem efeito' in out; break
+    if not P and (pares < 50 or bicho < 5 or vieram < 2 * len(JUNTAS) or not seguiu or cedeu < 2): P.append(f'a prova não provou nada ({pares} pares, {bicho} ordens no bicho, {vieram} de {2 * len(JUNTAS)} saíram, {seguiu} seguiu, {cedeu} de 2 cederam)')
+    return ('LC7 AS ORDENS DE UM COMANDO valem todas, em qualquer ordem de escrita, e entram como a mesa as escreve (também no bicho sozinho, com o artigo contraído, "no javali"): as ordens que a parada lista, duas a duas, ficam as duas na fila (ou o registro diz qual ficou sem efeito); pela linha de comando, a poção e o golpe, a Arte e o Rebite, a Arte e o Casaco Vazio, o escudo e a seta, a Arte e a seta saem as duas; a de uma vez devolve o `lancar ... sempre`; a que ainda esperava cede à ordem da parada seguinte, e a mesa o diz',
+            f"{pares} pares de ordens ({avisos} com aviso), {bicho} ordens com o artigo contraído, {vieram} de {2 * len(JUNTAS)} pares saíram pela linha de comando, a seta seguiu depois do escudo em {seguiu}, {cedeu} de 2 cederam com aviso" + (': ERRADO: ' + ' · '.join(dict.fromkeys(P[:6])) if P else ''), not P)
+
+
+PROVAS = dict(LC1=lc1, LC2=lc2, LC3=lc3, LC4=lc4, LC5=lc5, LC6=lc6, LC7=lc7)
 if __name__ == '__main__':
     a = sys.argv[1:]; n = next((int(x) for x in a if x.isdigit()), 60); so = next((x[3:].upper().split(',') for x in a if x.startswith('so=')), None)
-    print(f'BANCO DA LUTA PELA LINHA DE COMANDO (LC1 a LC3: a luta retomada em outro processo, a técnica que sobe, o largar; LC4 a LC6: o que a linha da ordem promete, a luta cumpre) · N = {n}\n'); ok = 0; feitas = [k for k in PROVAS if not so or k in so]
+    print(f'BANCO DA LUTA PELA LINHA DE COMANDO (LC1 a LC3: a luta retomada em outro processo, a técnica que sobe, o largar; LC4 a LC6: o que a linha da ordem promete, a luta cumpre; LC7: as ordens de um comando valem todas) · N = {n}\n'); ok = 0; feitas = [k for k in PROVAS if not so or k in so]
     for k in feitas:
         nome, diz, passa = PROVAS[k](n); ok += passa; print(f"  {'passa' if passa else 'FALHA'}  {nome}: {diz}")
     print(f'\n{ok} de {len(feitas)} metas passam.'); sys.exit(0 if ok == len(feitas) else 1)

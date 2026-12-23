@@ -1251,7 +1251,8 @@ def _decide(S, f, pagou):
     if f.get('unicas'):                                     # (a parte 10) a única: a ordem `fazer PALAVRA` do jogador, a escolha dos outros
         r = unica_luta.decide(S, f, o, pagou)
         if r: return r
-        if f.get('controla'): o = _viva(S, f) if o.get('acao') == 'unica' else o; acao = o.get('acao', 'atacar')
+        if f.get('controla') and o.get('acao') == 'unica':      # a que não gasta ação já saiu: vale a ordem que ficou no lugar dela (a Arte também: com o _viva, ele batia antes dela); a que ainda espera cede à de antes
+            o = S['ordens'].get(f['nome']) or {}; o = (o.get('antes') or {}) if o.get('acao') == 'unica' else o; acao = o.get('acao', 'atacar')
     if S.get('hab'):                                        # (fase 2) a postura nova (a bigorna); a ação de habilidade (o Brado, o Rito, a Mira, o Ferro, o Sopro, a atadura que cura)
         habilidade.postura(S, f, o)
         r = habilidade.decide(S, f, o, pagou)
@@ -1942,12 +1943,19 @@ def _ordem_nova(S, f, o):
     S['ordens'][f['nome']] = o
 
 
+def _solta_artigo(S, txt):
+    """o bicho sozinho se chama "o javali", e a mesa contrai o que mostra (tabelas_bichos.contrai): `lancar seta no javali sempre`. A ordem entra como a mesa a escreveu: aqui ela volta a "em o javali", que é como as ordens se leem"""
+    for x in S['L']:
+        if x['nome'].split(' ', 1)[0] in ('o', 'a', 'os', 'as') and ' ' in x['nome']: txt = re.sub(rf"\bn{re.escape(x['nome'])}(?!\w)", lambda m: 'em ' + x['nome'], txt, flags=re.I)
+    return txt
+
+
 def ordem(S, txt):
     """'Nome: atacar [alvo] [postura]' · ação: atacar, segurar, avancar, recuar, folego, guardar NOME · lancar FEITICO [em ALVO | casa N] [sempre] [osso]
     · beber POCAO [em ALIADO] · usar [PECA] [em ALVO | casa N] · render (a conferência do Dia 59: rende-se já, antes de qualquer um agir; a um bicho, não) · 'grupo: atacar|segurar|recuar'
     (fase 3: 'grupo: recuar quebra|fica', quando um aliado jurou não recuar).
     Só o lado A recebe ordem. Nome que não existe é recusado, com a lista de quem está de pé."""
-    quem, _, resto = txt.partition(':'); quem = quem.strip(); pal = resto.split()
+    quem, _, resto = txt.partition(':'); quem = quem.strip(); resto = _solta_artigo(S, resto); pal = resto.split()
     if not pal: sys.exit(f'ordem vazia: "{txt}"')
     if quem.lower() == 'grupo':
         if not (len(pal) == 1 and pal[0] in ('atacar', 'segurar', 'recuar') or pal in (['recuar', 'quebra'], ['recuar', 'fica'])):
@@ -2053,6 +2061,60 @@ def ordem(S, txt):
     _ordem_nova(S, f, dict(acao='atacar' if acao in ('avancar', 'guardar') else acao, alvo=alvo, **({'postura': post} if post else {})))
 
 
+UMA_VEZ = ('fazer', 'atar', 'animar', 'sede', 'dobrar', 'puxar', 'lancar', 'beber', 'usar', 'atirar')      # as ordens que saem uma vez e devolvem a de antes (com `sempre`, ficam); a única tem a conta dela (unica_luta.fica)
+
+
+def de_uma_vez(o):
+    """esta ordem sai uma vez e devolve a de antes? (a única também: o `sempre` dela não é da ordem, é da repetição)"""
+    return isinstance(o, dict) and (o.get('acao') == 'unica' or o.get('acao') in UMA_VEZ and not o.get('sempre'))
+
+
+def _fila(S, f):
+    """a ordem de agora de f e as que esperam debaixo dela (o `antes` de cada uma), de cima para baixo"""
+    o = S['ordens'].get(f['nome']); out = []
+    while isinstance(o, dict): out.append(o); o = o.get('antes')
+    return out
+
+
+def _escrita(o):
+    """a ordem como se escreve (para o registro dizer qual foi)"""
+    a = o['acao']; que = habilidade.H.HABILIDADES[o['hab']]['ordem'] if a == 'fazer' else o.get('feitico') if a == 'lancar' else str(o.get('bem') or '').partition(':')[0] if a in ('beber', 'atirar') else ''
+    return ' '.join(x for x in (a, que, f"em {o['alvo']}" if o.get('alvo') and a not in ('puxar', 'atacar', 'atar') else o.get('alvo') or '', f"casa {o['casa']}" if o.get('casa') is not None else '', 'sempre' if o.get('sempre') else '') if x)
+
+
+def leva(S, txts):
+    """AS ORDENS DE UM COMANDO (`luta roda LUTA "Nome: x" "Nome: y"`; o ato.luta_roda e o `luta.py roda` entram por aqui): valem todas, em qualquer ordem de escrita. A fila de cada um fica assim:
+    a única que não gasta ação · as de uma vez (a Arte, a atadura, o feitiço, a poção) · a que fica. A de uma vez, acabada, volta à que fica, o `lancar ... sempre` também. Sem isto, `beber cura` e,
+    depois, `atacar Rui` perdia a cura, calada (ao contrário, não); o mago que seguia de seta lançava o escudo e ia bater de cajado; e a Arte escrita antes da seta com `sempre` esperava a Mana acabar.
+    Das que ficam vale uma, a última escrita. A de uma vez que vinha de OUTRA parada e ainda não tinha saído cede à ordem nova. O que cede, o registro diz: ele começa limpo aqui, ANTES das ordens
+    (limpo depois delas, o que elas escreviam nele, a que ficou sem efeito, nunca chegava à mesa)"""
+    S['log'] = []; escritas = []; guardas = []; esta = lambda o, xs: any(o is x for x in xs); nua = lambda o: {k: v for k, v in o.items() if k not in ('antes', 'postura')}
+    for t in txts:
+        f = next((x for x in de_pe(S, 'A') if x['nome'].lower() == t.partition(':')[0].strip().lower()), None); era = _fila(S, f) if f else []; decl = f and f.get('decl')
+        ordem(S, t)
+        if not f: continue
+        nm = f['nome']; ficou = _fila(S, f); nova = [o for o in ficou if not esta(o, era)]
+        if decl and f.get('decl') and f['decl'] is not decl and f['decl']['k'] != decl['k'] and not decl.get('sempre'): diz(S, f"  {nm}: {habilidade.nome(decl['k'])} ficou sem efeito: é uma técnica declarada de cada vez, e vale a última")
+        if not nova or nova[0].get('acao') == 'render': continue
+        o = nova[0]; pal = t.partition(':')[2].split(); guardas += [(o, ' '.join(pal))] if pal[0] == 'guardar' else []      # (`guardar Ana` se guarda como um `atacar` sem alvo: o registro diz a que ele escreveu)
+        disse = lambda x: next((y for z, y in guardas if z is x), None); junto = lambda x: esta(x, escritas); livre = lambda x: x.get('acao') == 'unica' and not x.get('remate') and not (unica_luta.unica.luta_n(f, x['unica']).get('acao') or 0)
+        fica = [x for x in ficou if not de_uma_vez(x)]; ficava = [x for x in era if not de_uma_vez(x)]      # (o que vem na `nova` debaixo da ordem escrita é o `atacar` que leva a Arte até o alvo dito)
+        vez = [x for x in era if de_uma_vez(x) and x.get('acao') != 'unica' and not esta(x, ficou)] + [x for x in ficou if de_uma_vez(x)]      # (o aviso da única que cedeu é o unica_luta.larga, que já saiu)
+        if de_uma_vez(o) and ficava and not esta(ficava[0], fica) and (not fica or ficava[0].get('acao') != 'atacar'): fica = ficava
+        cede = [x for x in vez if x is not o and x.get('acao') != 'unica' and not junto(x) and not livre(o) and not (de_uma_vez(o) and esta(x, ficou))]
+        for x in cede:
+            if nua(x) != nua(o): diz(S, f"  {nm}: a ordem `{_escrita(x)}` não tinha saído ainda e ficou sem efeito: a ordem nova tomou o lugar dela")
+        for x in ficava:
+            if not junto(x) or esta(x, fica) or not fica: continue
+            if x.get('postura'): fica[0].setdefault('postura', x['postura'])      # (a postura dita no mesmo comando vale com a técnica escrita depois: `atacar Rui bigorna` e `fazer corte em Rui`)
+            if x['acao'] == fica[0]['acao'] == 'atacar' and disse(x) == disse(fica[0]) and not (x.get('alvo') and fica[0].get('alvo')): fica[0]['alvo'] = fica[0].get('alvo') or x.get('alvo'); continue      # (`fazer tranco em Rui` e `atacar`, sem dizer quem: é o mesmo golpe, em Rui)
+            if disse(x) != disse(fica[0]) or not any(nua(x) == nua(y) for y in fica): diz(S, f"  {nm}: a ordem `{disse(x) or _escrita(x)}` ficou sem efeito: das ordens que ficam vale uma, a última escrita")
+        vez = [x for x in vez if not esta(x, cede)]; frente = [x for x in vez if livre(x) and unica_luta.fica(S, f, x)]; fila = frente + [x for x in vez if not esta(x, frente)] + fica
+        S['ordens'][nm] = fila[0]; escritas.append(o)
+        for x, y in zip(fila, fila[1:] + [None]):
+            if y is not None or x.get('antes'): x['antes'] = y
+
+
 def _jura_que_quebra(S, f, acao):
     """(fase 3) a jura deste lutador que a ordem quebraria (o Corpo de Pedra: recuar; a Última Guarda: recuar com um caído vivo do seu lado), ou None"""
     k = _jura(f)
@@ -2095,8 +2157,7 @@ if __name__ == '__main__':
         try: S = json.load(open(a[1], encoding='utf-8'))
         except (OSError, ValueError): sys.exit(f'não há a luta "{a[1]}" (ou o arquivo não se lê). Uma luta nova: python3 luta.py nova CENARIO.json {a[1]}')
         if S['fim']: sys.exit('esta luta já acabou.')
-        for o in a[2:]: ordem(S, o)
-        S['log'] = []; fim = corre(S, interativo=True)
+        leva(S, a[2:]); fim = corre(S, interativo=True)
         salva(S, a[1])                                      # grava ANTES de falar: a saída cortada não perde o que o dado rolou
         print('\n'.join(S['log'])); print(); print(situacao(S))
         if fim == 'fim': print(); print('FIM:', resultado_diz(S))
