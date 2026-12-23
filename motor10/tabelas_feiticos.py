@@ -143,8 +143,8 @@ CENA = {
 # cabe: em que feitiço o ganho (ou a perda) faz sentido (t: a linha do tabelas_magia; m: a Mana); muda: o que muda nas duas linhas
 GANHOS = {
     'longe':    dict(diz='alcança 3 casas a mais', cabe=lambda t, m: t.get('alc', 0) >= 3 and t['tipo'] not in ('campo', 'salto', 'chamar', 'rito'), muda=dict(alc=3)),
-    'fundo':    dict(diz='fere 20% mais', cabe=lambda t, m: bool(t.get('dado')) and t['tipo'] in ('dano', 'area'), muda=dict(vezes=1.2)),
-    'demorado': dict(diz='dura 1 turno a mais', cabe=lambda t, m: isinstance(t.get('dur'), int) and 1 <= t['dur'] < 90, muda=dict(dur=1)),
+    'fundo':    dict(diz='fere 20% mais', cabe=lambda t, m: bool(t.get('dado')) and t['tipo'] == 'dano' and t.get('rouba', 0) < 1, muda=dict(vezes=1.2)),      # só o que mira um, e não devolve tudo: a estrela e o tremor já estão no teto da régua, e na sanguessuga os 20% contam duas vezes (+21 a +27 cada um, onde o de sempre dá +8 a +15)
+    'demorado': dict(diz='dura 1 turno a mais', cabe=lambda t, m: isinstance(t.get('dur'), int) and 1 <= t['dur'] < 90 and t.get('poe') not in ('cego', 'mudo', 'sono'), muda=dict(dur=1)),      # não no que cega, cala ou adormece (o clarão de 4 turnos deixava a arqueira sem luta: +23)
     'ligeiro':  dict(diz='sai antes do golpe de quem está colado (sem golpe livre)', cabe=lambda t, m: not t.get('sem_livre') and t['tipo'] not in ('rito', 'salto'), muda=dict(sem_livre=True)),
     'barato':   dict(diz='custa 1 de Mana a menos', cabe=lambda t, m: m >= 2 and t['tipo'] != 'rito', muda=dict(mana=-1)),
     'fogo':     dict(diz='é de fogo: arde no breu, e pega na pele de casca', cabe=lambda t, m: t['tipo'] in ('dano', 'area') and not t.get('elem'), muda=dict(elem='fogo')),

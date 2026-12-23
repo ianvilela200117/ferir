@@ -15,7 +15,7 @@ FE11 A LIÇÃO DE MAGIA: quem criou o personagem não cobra o primeiro feitiço;
 FE12 O GRAU 5 COM O PREÇO DITO: a ordem com `preco=` sai e cobra; sem ele pergunta; a mesa escreve a ordem inteira.
 FE13 DOIS QUE FEREM: toda build de quem luta com a magia nasce com dois feitiços de dano ou mais, e a oferta os diz.
 FE14 O QUE É DO MESTRE FICA COM ELE: a mesa não aponta a maldição escondida, nem o fio de cabelo entrega quem tem mão na magia; nenhuma frase velha ficou; e a regra escrita diz os números que o motor cobra.
-FE15 A FAIXA (N lutas por linha): nenhum feitiço novo soma mais de 15 pontos sozinho, no kit e na cena dele; nenhum cheio passa de 15 sobre o curto, nem perde mais de 10 na cena em que a mesa o mostra.
+FE15 A FAIXA (N lutas por linha): nenhum feitiço novo soma mais de 15 pontos sozinho, no kit e na cena dele, nem o do seu jeito que saiu dele; nenhum cheio passa de 15 sobre o curto, nem perde mais de 10 na cena em que a mesa o mostra.
 FE16 A MESA SÓ OFERECE O QUE FARIA: em oito cenas de cada tradição, toda ordem de magia que a mesa escreve é aceita e faz alguma coisa; o que não faria nada some da mesa, e escrito à mão é recusado sem gastar.
 Sem nome, roda todas; N (60) só pesa na FE4 e na FE15."""
 import contextlib, copy, io, json, os, re, sys, tempfile
@@ -615,6 +615,8 @@ def fe4(n):
                 a2, b2 = tempero.linhas(b, g, p_, 'x'); n_ += 1
                 if not (a2['mana'] > T.FEITICOS[b]['mana'] or b2.get('alc', 0) < s.get('alc', 0) or b2.get('vezes', 1) < 1 or b2.get('dur', 0) < s.get('dur', 0) or b2.get('sangra')): melhor.append((b, g, p_))
     Q[f'em {n_} combinações, toda uma tem uma perda que se sente' + (f' (não: {melhor[:4]})' if melhor else '')] = not melhor
+    fora = {(b, g) for b, s in TM.FEITICOS.items() for g, x in TF.GANHOS.items() if x['cabe'](s, T.FEITICOS[b]['mana'])} & {(b, 'fundo') for b in ('tremor', 'queda-de-estrela', 'inverno', 'esconjuro', 'enxame', 'fome-da-cova', 'bola-de-fogo', 'sanguessuga')} | {(b, g) for b, s in TM.FEITICOS.items() for g, x in TF.GANHOS.items() if x['cabe'](s, T.FEITICOS[b]['mana'])} & {(b, 'demorado') for b in ('clarão', 'mordaça', 'sono')}
+    Q['o ganho que passaria do teto não se oferece: o "fundo" no que pega a casa inteira ou devolve tudo, o "demorado" no que cega, cala ou adormece' + (f' ({sorted(fora)})' if fora else '')] = not fora
     folga = 100 * 2.6 * (0.5 / max(1, n)) ** 0.5; L = []
     for b, g, p_ in FORTES:
         tr = T.FEITICOS[b]['de']; kit = KIT[b]
@@ -1117,14 +1119,29 @@ def _o_cheio(k, meus, deles, n, s, **kw):
     with _cheio_da_mesa(k): return 100 * (P._vence(lado, la, n, s, inicio='longe', **kw) - c)
 
 
+# o feitiço do seu jeito na mesma régua: os pares que mais somam, no lugar do de sempre (no "fundo" da casa inteira e da sanguessuga, e no "demorado" de quem cega, davam de +20 a +27: o comando já não os oferece)
+PROPRIOS = (('sanguessuga', 'barato', 'curto'), ('estilhaço', 'fundo', 'curto'), ('clarão', 'barato', 'sangrento'), ('queda-de-estrela', 'barato', 'curto'), ('velho-do-ermo', 'barato', 'sangrento'))
+@contextlib.contextmanager
+def _no_lugar(k, g, p):
+    """as linhas de k trocadas pelas do feitiço do seu jeito, só durante a medida: o mesmo kit, a mesma cena, os mesmos dados"""
+    import tempero
+    a, b = T.FEITICOS[k], TM.FEITICOS[k]; a2, b2 = tempero.linhas(k, g, p, 'x'); T.FEITICOS[k], TM.FEITICOS[k] = {x: y for x, y in a2.items() if x not in ('base', 'nome', 'autor')}, b2
+    try: yield
+    finally: T.FEITICOS[k], TM.FEITICOS[k] = a, b
+
+
 def fe15(n):
-    Q = {}; L = []; C = []; folga = 100 * 2.6 * (0.5 / max(1, n)) ** 0.5; de_luta = {k for k in TF.FAZ if k in TM.FEITICOS and TM.FEITICOS[k]['tipo'] != 'rito'}
+    Q = {}; L = []; C = []; J = []; folga = 100 * 2.6 * (0.5 / max(1, n)) ** 0.5; de_luta = {k for k in TF.FAZ if k in TM.FEITICOS and TM.FEITICOS[k]['tipo'] != 'rito'}
     Q[f'todo feitiço novo de luta está na régua ({len(de_luta)})'] = de_luta == {k for k, _, _ in REGUA} or print('fora da régua:', sorted(de_luta ^ {k for k, _, _ in REGUA}))
     for k, nm, f in REGUA:
         v = f(n, 9100); L.append(f'{T.nome_feitico(k)} {v:+.0f} ({nm})'); Q[f'{T.nome_feitico(k)}, {nm}: {v:+.1f} não passa de +{TETO} (folga de {folga:.0f})'] = v <= TETO + folga
     for k, nm, a, b, kw in CHEIOS:
         v = _o_cheio(k, a, b, n, 5200, **kw); C.append(f'{MG.nome_c(k, True)} {v:+.0f} ({nm})'); Q[f'{MG.nome_c(k, True)}, {nm}: {v:+.1f} sobre o curto, de −10 a +{TETO} (folga de {folga:.0f})'] = -10 - folga <= v <= TETO + folga
-    nm, d, ok = _fim(f'FE15 A FAIXA ({n} lutas por linha)', Q); return nm, d + ' · ' + ' · '.join(L).replace('-', '−') + ' · O CHEIO: ' + ' · '.join(C).replace('-', '−'), ok
+    for k, g, p_ in PROPRIOS:
+        nm, f = next((nm, f) for q_, nm, f in REGUA if q_ == k)
+        with _no_lugar(k, g, p_): v = f(n, 9100)
+        J.append(f'{T.nome_feitico(k)} {g}/{p_} {v:+.0f}'); Q[f'{T.nome_feitico(k)} {g}/{p_}, do seu jeito, {nm}: {v:+.1f} não passa de +{TETO} (folga de {folga:.0f})'] = v <= TETO + folga
+    nm, d, ok = _fim(f'FE15 A FAIXA ({n} lutas por linha)', Q); return nm, d + ' · ' + ' · '.join(L).replace('-', '−') + ' · O CHEIO: ' + ' · '.join(C).replace('-', '−') + ' · DO SEU JEITO: ' + ' · '.join(J).replace('-', '−'), ok
 
 
 # ---------- FE16: a mesa só oferece o que faria ----------
