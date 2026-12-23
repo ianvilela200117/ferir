@@ -285,6 +285,7 @@ def ve5(n):
     O = mundo(); oid, _ = _nasce(O, i, 'a'); O['gente'][oid]['marca'].pop(veio.MARCA); L = _firma(O, oid); R['quem nasceu antes de haver veio firma como sempre: nenhuma linha, nenhuma marca'] = not any('veio' in x for x in L) and veio.MARCA not in O['gente'][oid]['marca'] and 'antes de haver veio' in (recusa(veio.troca, O, oid, 'fundo') or '') and not veio.voce(O)
     for torto, por in (({'v': 'raso'}, 'veio que não há'), ({'v': 'fundo', 'abriu': 1}, 'troca aberta sem a classe'), ({'v': 'fundo', 'classe': 'malhador', 'abriu': 999999}, 'dia que não houve'), ('fundo', 'marca que não é registro'), ({'v': 'leve', 'x': 1}, 'campo de fora')):
         T = copy.deepcopy(E); T['gente'][pid]['marca'][veio.MARCA] = torto; R[f'o estado recusa a marca torta ({por})'] = any(veio.MARCA in x for x in estado.valida(T))
+    X = copy.deepcopy(E); X['gente'][pid]['estado'] = 'morto'; R['quem morreu com a troca aberta não a faz, e a tela não a pede'] = not veio.voce(X) and 'já não vive' in (recusa(veio.troca, X, pid, 'fundo') or '')
     X = copy.deepcopy(E); X['gente'][pid]['classe']['apagada'] = 'a prova'; R['com a classe apagada não há veio (nem linha, nem troca)'] = veio.do(X, X['gente'][pid]) is None and not veio.voce(X) and 'não tem classe acesa' in (recusa(veio.troca, X, pid, 'fundo') or '')
     return _fim('VE5 A TROCA: uma vez, ao chegar a Firmada, e só para quem nasceu com a escolha', R)
 

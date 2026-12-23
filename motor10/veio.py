@@ -530,7 +530,7 @@ def voce(E):
     """(estado.modulos) a linha do "Você": só enquanto a troca está aberta"""
     import estado
     pid = estado.eu(E); p = E['gente'].get(pid) if pid else None
-    if not p or not aberta(p) or not a_unica(p, E): return []
+    if not p or p.get('estado', 'vivo') != 'vivo' or not aberta(p) or not a_unica(p, E): return []
     return [f"O VEIO DA ÚNICA PODE MUDAR, uma vez (a classe firmou): {U.hab(a_unica(p, E))['nome']} hoje é {NOME(marca(p)['v'])}. `python3 veio.py ver` mostra os números de cada um; `python3 veio.py troca {'|'.join(_outros(p, E))}` muda, `python3 veio.py troca fica` guarda este."]
 
 
@@ -540,6 +540,7 @@ def troca(E, pid, qual):
     p = E['gente'][pid]; m = marca(p); k = a_unica(p, E)
     if not m: sys.exit(f"{p['nome']} nasceu antes de haver veio: a única dele é a de todo mundo. Nada mudou.")
     if not k: sys.exit(f"{p['nome']} não tem classe acesa com habilidade que se use: não há veio a trocar. Nada mudou.")
+    if p.get('estado', 'vivo') != 'vivo': sys.exit(f"{p['nome']} já não vive: não há veio a trocar. Nada mudou.")
     if not aberta(p): sys.exit(f"o veio só se troca uma vez, quando a classe chega a Firmada (hoje: {NOME(m['v'])}). Nada mudou.")
     if estado.luta_aberta(E): sys.exit('no meio de uma luta não se troca o veio: feche a luta primeiro. Nada mudou.')
     v = m['v'] if str(qual or '').strip().lower() == 'fica' else le(qual); o = U.hab(k); g = _grau_de(p)
