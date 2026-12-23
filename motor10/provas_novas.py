@@ -253,7 +253,7 @@ def nv3(n):
     G = erra(1); er = [(b2, t) for S2, a2, b2, t in G if any(re.search(r'(erra|aparado)', l) for l in t if l.startswith(f'  {ELE}'))]; D[f'a Guarda Fechada: quem erra colado fica ABERTO ({len(er)} de {len(G)})'] = len(er) > 10 and all(b2.get('abriu', -1) >= 1 and any('ESTÁ ABERTO' in l for l in t) for b2, t in er)
     D['a Guarda Fechada: quem acertou tudo não se abre'] = all(b2.get('abriu', -1) < 1 for S2, a2, b2, t in G if not any(re.search(r'(erra|aparado)', l) for l in t if l.startswith(f'  {ELE}')))
     D['a Guarda Fechada: quem erra de longe (o arco a 5 casas) não se abre'] = all(b2.get('abriu', -1) < 1 for S2, a2, b2, t in _guarda(5, 25, 'arco'))
-    S2, a2, b2, t = next(x for x in G if x[2].get('abriu', -1) >= 1); D['a Guarda Fechada: a luta para para ele cobrar, e a mesa oferece a Hora Certa'] = any('ABERTO' in x and recusa(luta.ordem, copia(S2)[0], x.split('`')[1]) is None for x in S2['paradas']) and any(o['k'] == 'hora_certa' and o['pode'] and re.match(r'acerta \+\d+ e fere \d+% mais.*: .* errou na sua guarda$', o['faz']) for o in agora.opcoes(S2, a2)) and 'errou na sua guarda' in ' '.join(agora.linhas(S2))
+    S2, a2, b2, t = next(x for x in G if x[2].get('abriu', -1) >= 1); D['a Guarda Fechada: a luta para para ele cobrar, e a mesa oferece a Hora Certa'] = any('ABERTO' in x for x in S2['paradas']) and any(o['k'] == 'hora_certa' and o['pode'] and recusa(luta.ordem, copia(S2)[0], f"{EU}: {o['ordem']}") is None and re.match(r'acerta \+\d+ e fere \d+% mais.*: .* errou na sua guarda$', o['faz']) for o in agora.opcoes(S2, a2)) and 'errou na sua guarda' in ' '.join(agora.linhas(S2))
     S3, a3, b3 = copia(S2); luta.semente(1); turno(S3, EU); D['a Guarda Fechada: a Defesa a mais acaba no próximo turno dele'] = not a3.get('pele_f')
     S3, a3, b3 = copia(S2); S3['r'] = b3['abriu'] + 1; D['a Guarda Fechada: a abertura passa'] = not novas.esta(S3, a3, b3, 'errou')
     # (o conferente) quatro que erram na mesma guarda: os quatro se abrem, e a luta para uma vez só
@@ -263,6 +263,11 @@ def nv3(n):
         for e in [x for x in S['L'] if x['lado'] == 'B']: turno(S, e['nome'])
         ab = sum(x.get('abriu', -1) >= S['r'] for x in S['L']); muitos += ab > 1; paradas = max(paradas, sum('ABERTO' in x for x in S['paradas']))
     D[f'a Guarda Fechada: vários se abrem na mesma guarda ({muitos} de 20), e a luta para uma vez ({paradas})'] = muitos > 5 and paradas == 1
+    ruins = []                                              # (o conferente) quem guardou por estar sem fôlego: a parada não manda fazer o que a luta recusa
+    for i in range(20):
+        S, a, b = monta('guarda_fechada', sem=i); a['fol'] = 0; HB.arte_faz(S, a, 'guarda_fechada'); S['paradas'] = []; luta.semente(2800 + i); turno(S, ELE)
+        ruins += [o for x in S['paradas'] for o in re.findall('`([^`]+)`', x) if recusa(luta.ordem, copia(S)[0], o)]
+    D[f"a Guarda Fechada: a parada só escreve ordem que a luta aceita{': ' + ruins[0] if ruins else ''}"] = not ruins
     # (o conferente) a areia é da mão livre: nada da arma que está na outra vai nela, nem se gasta
     S, a, b = monta('areia_olhos', fam='besta', casas=2); HB.arte_faz(S, a, 'areia_olhos', ELE); D['a Areia nos Olhos: a besta continua carregada'] = a['recarga'] == 0
     S, a, b = monta('areia_olhos', fam='besta', casas=2); a.update(recarga=1, _ra=2); D['a Areia nos Olhos: sai com a besta por recarregar'] = HB.arte_pode(S, a, 'areia_olhos', ELE)[0] == 'sim'

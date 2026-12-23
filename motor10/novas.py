@@ -136,7 +136,7 @@ def errou(S, a, e, k=None):
     a['abriu'] = S['r'] + 1; HB._conta(S, 'abriu'); L.diz(S, f"    {a['nome']} errou na guarda de {e['nome']}: ESTÁ ABERTO")
     if e.get('cobra_t') == e['turnos_n']: return            # (a luta já parou nesta guarda: quem se abre depois do primeiro fica no quadro, e a mesa não pergunta quatro vezes a mesma coisa)
     e['cobra_t'] = e['turnos_n']
-    L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO (a hora de cobrar: `{e['nome']}: fazer hora certa {L.TB.contrai('em ' + a['nome'])}`)", so_controlado=True)
+    L._para(S, e, f"{a['nome']} errou na guarda de {e['nome']} e está ABERTO: é a hora de cobrar", so_controlado=True)      # (a ordem quem a escreve são as ORDENS DE AGORA, logo embaixo: aqui ela saía também a quem já não tinha fôlego para ela)
 
 
 def cega(S, e, v):
