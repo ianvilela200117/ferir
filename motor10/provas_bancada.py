@@ -178,6 +178,13 @@ def ba5():
     c = nasce(E, pid, 'escudo', 1); F = copy.deepcopy(E); F['gente'][pid]['marca']['laco'] = {b: dict(n=20, grau=2, forte=3), c: dict(n=40, grau=3, forte=4)}; ms = bancada.laco_mesa(F, pid)
     R['duas peças, uma linha só na mesa, com o que falta a cada uma'] = len(ms) == 1 and '20 de 40 pontos para o grau 3, e falta uma vitória de dureza 4 com ela' in ms[0] and f'aceita o reforço (`oficio.py forjar ... reforca={c}`)' in ms[0]
     R['a guardada que segura a vaga é dita, com a ordem que a abre; a que está em uso, não'] = f'fora de uso, segura uma das 2 vagas (`bancada.py larga {c}` abre a vaga)' in ms[0] and f'larga {b}' not in ms[0]
+    G = copy.deepcopy(E); ps = [nasce(G, pid, t, 1, **kw) for t, kw in (('armadura', dict(material='malha', cobre=['cabeça'])), ('armadura', dict(material='malha', cobre=['tronco'])), ('escudo', {}))]; estado.aplica(G, 'vestir', [['item', i, 'uso', 'poe', None] for i, y in G['itens']['itens'].items() if y.get('dono') == pid and y.get('uso') and y['uso'] != 'arma'] + [['item', i, 'uso', 'poe', u] for i, u in zip(ps, ('veste', 'veste', 'escudo'))], quem=[pid])
+    arma = next(i for i, y in G['itens']['itens'].items() if y.get('dono') == pid and y.get('uso') == 'arma'); G['gente'][pid]['marca'].pop('laco', None); so = lambda: [k for k in ps if bancada.laco(G['gente'][pid], k)]
+    def vestido():                                          # uma luta dura com a arma, o elmo, a cota e o escudo
+        S = dict(mundo=True, dureza={'A': 4}, fim='A', usadas=[arma], itens={k: dict(id=k, dur=[9, 10]) for k in [arma] + ps}); estado.aplica(G, 'mestre', bancada.volta(G, S, dict(estado='pe', lado='A', partes={'cabeça': dict(item=ps[0]), 'tronco': dict(item=ps[1])}, escudo=dict(item=ps[2])), pid), texto='a volta'); return so()
+    seq = [vestido()]
+    for k in (ps[0], ps[1]): bancada.larga(G, pid, k); seq.append(vestido())
+    R['a peça largada não toma a vaga de volta: ela passa ao que ele usa e ainda não largou'] = seq == [[ps[0]], [ps[1]], [ps[2]]]
     outro = next(k for k, p in E['gente'].items() if p['estado'] == 'vivo' and k != pid); R['outro dono recomeça do zero'] = not bancada.laco(E['gente'][outro], a); R['o estado inteiro'] = not estado.valida(E)
     for tipo, kw, uso in (('arma', dict(familia='martelo'), 'arma'), ('escudo', {}, 'escudo'), ('armadura', dict(material='malha', cobre=['tronco']), 'veste'), ('foco', dict(forma='cajado'), 'foco')):      # o grau 1 muda a ficha de luta em toda peça, só na mão do dono, e a mesa diz quanto
         E, pid = mundo(); E['gente'][pid]['atributos'].update({'Força': 40, 'Afinidade': 50}); x = nasce(E, pid, tipo, 1, **kw); nu = [['item', i, 'uso', 'poe', None] for i, y in E['itens']['itens'].items() if y.get('dono') == pid and y.get('uso')]
@@ -270,6 +277,9 @@ def ba7():
         E['gente'][pid]['corpo'] = dict(fome=0, sono=0, cansaco=0); quieto(ato.esperar, E, pid, 6)
         if any(x['fase'] == 'pedida' for x in encomendas._m(E, pid).get('L') or []): veio = True; break
     R['em 60 dias ela chega sozinha'] = veio
+    E, pid = mundo(); casa = E['gente'][pid]['lugar']; ermo = next(k for k, l in sorted(E['lugares'].items()) if isinstance(l, dict) and not l.get('pop')); m = lambda: encomendas._m(E, pid).get('L') or []      # quem está no ermo não tem porta onde se bata: o pedido espera a volta
+    E['gente'][pid]['marca']['encomendas'] = dict(L=[], prox=0); E['gente'][pid]['marca']['caca'] = dict(ermo=ermo); quieto(encomendas.virada, E); la = m(); E['gente'][pid]['marca'].pop('caca'); quieto(encomendas.virada, E)
+    R['o pedido não chega a quem está no ermo, e vem quando ele volta'] = not la and len(m()) == 1 and E['gente'][pid]['lugar'] == casa
     return _fim(f'BA7 A ENCOMENDA COM HISTÓRIA ({n} histórias)', R)
 
 
