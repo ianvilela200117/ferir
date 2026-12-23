@@ -850,7 +850,7 @@ def linha(E, pid):
     al = alcunhas(p)
     if al: L.append('ALCUNHAS: ' + ', '.join(a['nome'] + ('' if a.get('boa') else ' (ruim)') for a in al) + (' (a boa se recusa: `dons.py alcunha tira NOME`)' if any(a.get('boa') for a in al) and p.get('jogador') else ''))
     vc = vicios(p); dv = devidos(p)
-    if vc or dv: L.append('VÍCIOS DE OFÍCIO (' + f"{len(vc)} de {vagas(p)} vagas): " + (', '.join(f"{nome_vicio(x)}: {TD.VICIOS[TD.VICIO_DE[x]]['faz']}" for x in vc) or 'nenhum') + (f" · por pôr: {', '.join(nome_vicio(x) for x in dv if x not in vc)} (`dons.py vicio`)" if [x for x in dv if x not in vc] and len(vc) < vagas(p) else ''))
+    if vc or dv: L.append('VÍCIOS DE OFÍCIO (' + f"{len(vc)} de {vagas(p)} vagas): " + (', '.join(f"{nome_vicio(x)}: {TD.VICIOS[TD.VICIO_DE[x]]['faz']}" for x in vc) or 'nenhum') + (f" · por pôr: {', '.join(nome_vicio(x) for x in dv if x not in vc)} (`dons.py vicio {','.join((vc + [x for x in dv if x not in vc])[:vagas(p)])}`)" if [x for x in dv if x not in vc] and len(vc) < vagas(p) else ''))
     for med, d in TD.MEDIDAS.items():
         if sinal(E, pid, med): L.append(f"O SINAL: {d['sinal']} ({d['faz']})")
     return L
@@ -918,6 +918,7 @@ if __name__ == '__main__':
     if pos[0] == 'jura' and len(pos) == 2: out = jura_faz(E, pid, pos[1], op.get('testemunha'))
     elif pos[0] == 'desfaz': out = desfaz(E, pid, f"nucleo={op['nucleo']}" if op.get('nucleo') else ' '.join(pos[1:]))
     elif pos[0] == 'vicio' and len(pos) == 2: out = vicio(E, pid, pos[1].split(','))
+    elif pos[0] == 'vicio': sys.exit(f"diga os que ficam postos: `dons.py vicio CHAVE[,CHAVE...]` (os que {E['gente'][pid]['nome']} pode ter: {', '.join(devidos(E['gente'][pid])) or 'nenhum ainda: o vício vem com a mão de Treinado'}; {vagas(E['gente'][pid])} vagas). Nada mudou.")      # (a equipe, acertos)
     elif pos[:2] == ['alcunha', 'tira'] and len(pos) == 3: out = tira(E, pid, pos[2])
     elif pos[0] == 'desejo' and len(pos) == 3: out = desejo(E, pid, pos[1], pos[2])
     elif pos[0] == 'talento': out = talento(E)

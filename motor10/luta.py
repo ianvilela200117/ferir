@@ -1964,8 +1964,8 @@ _FECHOS = tuple(T.POSTURAS) + ('bigorna', 'sempre', 'osso', 'neblina', 'lama', '
 
 
 def _raso(nome):
-    """o nome como quem escreve depressa: sem acento, sem hífen e sem o artigo da frente"""
-    w = magia._sem_acento(nome).replace('-', ' ').split(); return ' '.join(w[1:] if len(w) > 1 and w[0] in _ARTIGOS else w)
+    """o nome como quem escreve depressa: sem acento, sem hífen, sem vírgula e sem o artigo da frente"""
+    w = magia._sem_acento(nome).replace('-', ' ').replace(',', ' ').split(); return ' '.join(w[1:] if len(w) > 1 and w[0] in _ARTIGOS else w)
 
 
 def _quem_e(gente, txt):
