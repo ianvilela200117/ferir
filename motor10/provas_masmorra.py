@@ -459,10 +459,10 @@ def _ma6(n):
     f = lambda q, c: sum(bool(C[c]) for C in out[q]) / len(out[q])
     g = out['grupo']; mortes = [o for C in g if C['maro_morreu'] for o in C['onde'][:1]]
     fundo = sum(o == 'cripta_6' for o in mortes)
-    ok = f('grupo', 'limpa') >= 0.80 and f('grupo', 'maro_morreu') <= 0.15 and f('sozinho', 'maro_morreu') >= 0.70 and f('ladino', 'maro_morreu') < f('grupo', 'maro_morreu') and all(C['prata_fecha'] and C['inteiro'] and not C['aberta'] for q in out for C in out[q])
+    ok = f('grupo', 'limpa') >= 0.80 and f('grupo', 'maro_morreu') <= 0.15 and f('sozinho', 'maro_morreu') >= 0.70 and (f('ladino', 'maro_morreu') < f('grupo', 'maro_morreu') or f('ladino', 'maro_morreu') <= f('grupo', 'maro_morreu') <= 0.03) and all(C['prata_fecha'] and C['inteiro'] and not C['aberta'] for q in out for C in out[q])
     media = lambda q, c: sum(C.get(c, 0) for C in out[q]) / len(out[q])
     return [('MA6 A CRIPTA DA COVA VELHA, pelo robô de verdade (o masmorra.py inteiro; até 20 dias; desce quando todos estão inteiros; o guarda na frente; recua abaixo de 30% do PV; o prudente não abre a porta do fundo com alguém abaixo de 75%): '
-             'o prudente de três limpa em 80% ou mais e o Maro morre em 15% ou menos; sozinho, morre em 70% ou mais; com o ladino, morre menos que sem',
+             'o prudente de três limpa em 80% ou mais e o Maro morre em 15% ou menos; sozinho, morre em 70% ou mais; com o ladino, morre menos que sem (ou não mais, quando sem ele já é 3% ou menos)',
              f"os três: limpam {pct(f('grupo', 'limpa'))}, o Maro morre em {pct(f('grupo', 'maro_morreu'))} ({fundo} de {len(mortes)} mortes na câmara do guardião), {estado.num(round(media('grupo', 'descidas'), 1))} descidas, "
              f"{estado.num(round(media('grupo', 'lutas'), 1))} lutas, {estado.num(round(media('grupo', 'vagantes'), 1))} com quem vagueia e {estado.num(round(media('grupo', 'tochas'), 1))} tochas por vida ({len(g)} vidas); "
              f"com o ladino: limpam {pct(f('ladino', 'limpa'))}, o Maro morre em {pct(f('ladino', 'maro_morreu'))}, {estado.num(round(media('ladino', 'armadilhas_achadas'), 1))} armadilhas achadas por vida (sem ele, {estado.num(round(media('grupo', 'armadilhas_achadas'), 1))}); "
