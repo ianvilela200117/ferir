@@ -11,7 +11,8 @@ O PRIMEIRO DIA NÃO É MAIS VAZIO, e nenhum dia depois dele:
   A PORTA BATE PARA TODOS (batida.py): de tempos em tempos, gente com nome procura o personagem pelo que ele sabe fazer.
 
   python3 porta.py ver            o que há com a porta: a casa onde você não paga, o pedido aberto, o fio
-  python3 porta.py faz [calma]    faz o que lhe pediram (a chance aparece antes, no `ver` e na mesa); com calma, um bloco a mais e a mão mais certa
+  python3 porta.py faz [JEITO] [calma]    faz o que lhe pediram (a chance aparece antes, no `ver` e na mesa); com calma, um bloco a mais e a mão mais certa
+                                  JEITO, quando o pedido tem mais de um: fala (pedir de volta pela porta da frente) · aperta (cobrar pelo medo) · denuncia ou cala (quem descobriu o ladrão) · entrega
   python3 porta.py larga          larga o pedido que aceitou (quem pediu lembra)
 O marco é mundo.oculto['entrada/porta']: sem ele, tudo isto fica calado e o motor joga como antes.
 """
@@ -539,6 +540,38 @@ def _feiras(E):
         if not isinstance(l, dict) or l.get('tipo') not in M.POVOADOS or not e_feira(E, lid) or not mercado.tem_mercado(E, lid): continue
         ef, v = feira(E, lid)
         if ef: estado.aplica(E, 'semana', ef, onde=lid, texto=f"a feira {estado.de(E, lid)}: {estado.tantos(len(ef) - 1, 'morador gasta', 'moradores gastam')} {v} de prata na loja")
+
+
+# ---------- 8. o bem pelo nome, com espaço e sem crase ----------
+def _raso(t):
+    """a palavra sem maiúscula, sem acento e sem o plural, para comparar nomes ("Poções" e "poção" são a mesma)"""
+    import unicodedata
+    t = ''.join(c for c in unicodedata.normalize('NFD', t.lower()) if not unicodedata.combining(c))
+    return t[:-3] + 'ao' if t.endswith('oes') else t[:-2] + 'm' if t.endswith('uns') else t[:-1] if t.endswith('s') and len(t) > 3 else t
+
+
+def bem_de(palavras):
+    """a chave do bem dito por extenso: "poção de cura Comum" é cura:0, "água benta" é água benta. Sem a categoria, vale a mais baixa que o bem tem. None: não é bem que se carregue"""
+    from itens import FEM
+    ws = [_raso(x) for w in palavras for x in w.split()]; ws = ws[1:] if ws[:1] == ['de'] else ws; cats = {_raso(x): i for L in (T.CATS, FEM) for i, x in enumerate(L)}
+    c = cats.get(ws[-1]) if len(ws) > 1 else None; nome = ' '.join(ws[:-1] if c is not None else ws); chave = ' '.join(palavras)
+    if estado.bem_conhecido(chave): return chave
+    com = {' '.join(_raso(y) for y in x.split()): n for n, x in [(n, n) for n in list(M.MATERIAS) + list(M.POCOES) + list(M.PEDRAS)] + list(M.POCOES.items())}
+    if nome in com: n = com[nome]; k = M.materia(n, c if c is not None else M.PEDRA_DE[M.PEDRAS[n]] if n in M.PEDRAS else 0)
+    else: k = next((b for b in M.BENS if c is None and ' '.join(_raso(y) for y in b.split()) == nome), None)
+    return k if k and estado.bem_conhecido(k) else None
+
+
+def por_nome(a):
+    """(mercado.main) `comprar 2 poção de cura Comum` vira `comprar cura:0 2`: o bem pelo nome, com espaço e sem crase, e o número antes ou depois. Comprar sem dizer quantos é comprar 1"""
+    pos = [x for x in a if '=' not in x]; op = [x for x in a if '=' in x]
+    if len(pos) < 2 or pos[0] not in ('preco', 'comprar', 'vender'): return a
+    ws = pos[1:]; n = None; e_n = lambda x: x.lstrip('-').replace(',', '.').replace('.', '', 1).isdigit() or (x == 'tudo' and pos[0] == 'vender')
+    if len(ws) > 1 and e_n(ws[-1]): n = ws.pop()
+    elif len(ws) > 1 and e_n(ws[0]): n = ws.pop(0)
+    k = bem_de(ws)
+    if not k and (len(ws) == 1 or not all(w.replace('-', '').isalpha() for w in ws)): return a      # o id de uma peça, ou uma palavra só que a loja não conhece: como sempre
+    return [pos[0], k or ' '.join(ws)] + ([n] if n else ['1'] if pos[0] != 'vender' or not k else []) + op
 
 
 # ---------- a entrada, o nascimento e a virada ----------

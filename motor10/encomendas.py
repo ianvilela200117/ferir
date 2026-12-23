@@ -214,7 +214,7 @@ def virada(E):
         elif x['fase'] == 'pedida' and hoje > x['ate'] + 1: estado.aplica(E, 'mestre', [_poe(pid, dict(m, L=[], prox=hoje + X.INTERVALO[0]))], texto='o pedido se perdeu')
         elif x['fase'] in ('entregue', 'sem') and hoje >= x['depois']: desfecho(E, pid, x)
     m = _m(E, pid)
-    if not m.get('L') and hoje >= m.get('prox', 0) and not __import__('batida').ocupada(E, pid): pede(E, pid)      # (a equipe, porta) quem bateu à porta espera resposta: nunca dois pedidos abertos
+    if not m.get('L') and hoje >= m.get('prox', 0) and not __import__('batida').ocupada(E, pid) and pede(E, pid): __import__('batida').passa_a_vez(E, pid)      # (a equipe, porta) nunca dois pedidos abertos, nem um colado no outro
 
 
 def mesa(E):

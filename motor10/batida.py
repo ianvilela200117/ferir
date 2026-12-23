@@ -24,7 +24,18 @@ def _L(E, pid): x = porta._m(E, pid).get('L'); return x if isinstance(x, dict) e
 def _com(E, pid, L, **mais): return porta._poe(pid, dict(porta._m(E, pid), L=L, **mais))
 def _nota(E, t): E['turno'].setdefault('notas', []).append('(só o Mestre) ' + t)
 def _pc(x): return f'{100 * x:.0f}%'
-def ocupada(E, pid): L = _L(E, pid) if porta.vale(E) else None; return bool(L) and L.get('fase') != 'sem'      # (encomendas.virada) há um pedido da porta aberto: a encomenda espera a vez
+
+
+def ocupada(E, pid):
+    """(encomendas.virada) há um pedido da porta aberto, ou alguém bateu há menos de P.INTERVALO[0] dias: a encomenda com história espera a vez"""
+    if not porta.vale(E): return False
+    L = _L(E, pid); return (bool(L) and L.get('fase') != 'sem') or _dia(E) < (porta._m(E, pid).get('ult') or -99) + P.INTERVALO[0]
+
+
+def passa_a_vez(E, pid):
+    """(encomendas.virada) a encomenda pediu primeiro: a porta só bate de novo passado o intervalo"""
+    m = porta._m(E, pid)
+    if porta.vale(E) and m: estado.aplica(E, 'mestre', [porta._poe(pid, dict(m, prox=max(m.get('prox') or 0, _dia(E) + estado.sorte(E, 'porta|vez').randint(*P.INTERVALO))))], texto='a vez de bater foi da encomenda (segredo do Mestre)')
 
 
 # ---------- a mão dele ----------
@@ -332,7 +343,7 @@ def bate(E, pid, so=None):
     quer = L.pop('quer', None) or round(Y['paga'] * (1 + P.PAGA_CONTRA * max(0, L.get('contra', 0) - P.PAGA_BASE_CONTRA))); L.update(_paga(E, pid, L, quer, rs))
     op = ({'a': f"aceitar, por {paga_diz(E, L)}"} if L['paga'] or L['troca'] else {}) | {'b': f"aceitar sem cobrar: {_nm(E, L['de'])} não esquece", 'c': 'dizer não'}
     marca = [f"{mod}:{L['morto']}"] if L.get('morto') else [f"furto:{L['de']}:{L['ladrao']}"] if L.get('ladrao') else []
-    m2 = dict(m, L=L, prox=hoje + rs.randint(*P.INTERVALO), quem=((m.get('quem') or []) + [L['de']])[-8:], mods=((m.get('mods') or []) + [mod])[-6:], mortos=((m.get('mortos') or []) + marca)[-24:])
+    m2 = dict(m, L=L, ult=hoje, prox=hoje + rs.randint(*P.INTERVALO), quem=((m.get('quem') or []) + [L['de']])[-8:], mods=((m.get('mods') or []) + [mod])[-6:], mortos=((m.get('mortos') or []) + marca)[-24:])
     k = caixa.nova(E, L['de'], pede_diz(E, pid, L), hoje + resp, op, {a: [] for a in op}, 'c', motivo=f"até o Dia {L['ate']}" + (f"; {chance_curta(E, pid, L)}" if L['mod'] in P.TESTE or L['mod'] == 'vigia' else ''), mais=[porta._poe(pid, m2)] + mais)
     if k: caixa.pergunta(E, k)
     if k and L.get('quem'): _nota(E, f"o mau-olhado de {_nm(E, L['de'])} é a mágoa de {_nm(E, L['quem'])} ({L['fato']})")
@@ -651,7 +662,7 @@ def virada(E, pid):
         return
     e = next((x for x in (E['gente'][pid].get('marca', {}).get('encomendas') or {}).get('L') or [] if x.get('fase') in ('pedida', 'aberta')), None)
     if hoje >= m['prox']:
-        if e: estado.aplica(E, 'mestre', [porta._poe(pid, dict(m, prox=hoje + estado.sorte(E, 'porta|vez').randint(*P.INTERVALO)))], texto='a vez de bater foi da encomenda (segredo do Mestre)')
+        if e: passa_a_vez(E, pid)
         else: bate(E, pid)
 
 
@@ -666,10 +677,13 @@ def _passou(E, pid, L):
 
 
 # ---------- a mesa ----------
+def _falta(E, L): n = L['ate'] - _dia(E); return 'HOJE' if n <= 0 else 'falta 1 dia' if n == 1 else f'faltam {n} dias'
+
+
 def mesa(E, pid):
     L = _L(E, pid)
     if not L or L['fase'] in ('pedida', 'sem'): return []
-    return [f"**{_nm(E, L['de'])} espera você** ({P.BATE[L['mod']]['titulo']}): {como(E, pid, L, True)} · até o Dia {L['ate']} ({'HOJE' if L['ate'] == _dia(E) else 'faltam ' + str(L['ate'] - _dia(E))}) · {paga_diz(E, L)}"]
+    return [f"**{_nm(E, L['de'])} espera você** ({P.BATE[L['mod']]['titulo']}): {como(E, pid, L, True)} · até o Dia {L['ate']} ({_falta(E, L)}) · {paga_diz(E, L)}"]
 
 
 def ver(E, pid):

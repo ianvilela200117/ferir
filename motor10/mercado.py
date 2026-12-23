@@ -47,6 +47,7 @@ Uso (o personagem do jogador, ou quem=ID):
   python3 mercado.py rara ["como foi"]            (etapa do Dia 310) o Mestre abre a feira rara onde a pessoa está (só capital e cidade): um pouco de matéria Rara, cara, e a reposição pequena
 BEM: comida lenha carvão sal pano remédio ferramenta · a matéria, com a categoria: metal:0 couro:1 osso:2 madeira:0 erva:1 peçonha:1 (0 Comum, 1 Incomum, 2 Raro)
      · as poções, com a categoria (até 2): cura:0 antídoto:0 mana:0 guarda:0 fúria:0 vigília:0 quebra-maldição:0 · água benta · tocha
+     · o nome por extenso também serve, sem aspas: `mercado.py comprar poção de cura Comum` (compra 1), `mercado.py vender 3 couro Comum`
 """
 import math, sys
 import tabelas as T
@@ -763,6 +764,7 @@ def diz_preco(E, pid, bem, n=1):
 # ---------- a linha de comando ----------
 def main(a=None):
     a = sys.argv[1:] if a is None else list(a)
+    a = __import__('porta').por_nome(a)                     # (a equipe, porta) o bem pelo nome, com espaço e sem crase: `comprar poção de cura Comum` é `comprar cura:0 1`
     if not a: print(__doc__); return
     op = dict(x.split('=', 1) for x in a if '=' in x); pos = [x for x in a if '=' not in x]
     if not pos or pos[0] not in ('ver', 'preco', 'comprar', 'vender', 'funda', 'magia', 'masmorra', 'rara'): print(__doc__); return
