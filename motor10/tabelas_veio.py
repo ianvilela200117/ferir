@@ -11,6 +11,7 @@ VE2 confere): chave nova no catálogo sem lugar nesta tabela faz a prova falhar,
 VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem veio é o COMUM ('comum'): a regra de sempre, a de todo o resto do mundo
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
+DIZ = {'fundo': 'vale um degrau acima, custa o dobro e o deixa exposto', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo'}
 LETRA = {'a': 'fundo', 'b': 'largo', 'c': 'leve', 'd': 'comum'}      # as respostas da sexta pergunta da criação
 
 # ---------- OS TRÊS NÚMEROS ----------
@@ -24,7 +25,7 @@ CANSA_FUNDO = 1             # fora da luta, a FUNDA cansa isto a mais
 USO_LARGO = 1               # o LARGO: tantos usos a mais na janela
 PRECO_LARGO = 2             # e a vez a mais custa em dobro
 CANSA_LARGO = 1             # e isto de cansaço
-GUARDA = 10                 # o degrau guardado numa obra, numa saída, numa peça: o degrau + 10 no FUNDO, + 30 no LEVE (o LARGO não muda o efeito): quem o lê é o unica_oficio._num
+GUARDA = 10                 # o degrau guardado numa obra, numa saída, numa peça: o degrau + 10 no FUNDO, + 20 no LARGO, + 30 no LEVE: quem o lê é o unica_oficio._num
 COD = {'fundo': 1, 'largo': 2, 'leve': 3}
 
 # ---------- O QUE É PREÇO ----------
@@ -81,3 +82,11 @@ pv_por_ponto recargas remate_solto resiste_apagar saidas sente volta_sem_pagar_d
 SEM_FIM = 99                                                 # "até o fim da luta", "a qualquer distância", "todos": não cresce nem encolhe
 TETO = {'dano': 1.4, 'chance': 0.9, 'reduz': 0.9, 'reduz_feitico': 0.9, 'quebra': 0.67, 'materia_volta': 0.8, 'resiste': 0.9, 'levanta_pct': 0.95, 'segundo_alvo': 1.0, 'cada_um_vale': 1.0, 'repouso_de_pe': 1.0, 'repouso_ermo': 1.0,
         'devolve': 1.0, 'devolve_mana': 0.6, 'adianta': 1.0, 'pv_teto': 0.4, 'encontro': 0.75, 'protecao_alvo': 0.6, 'golpe_livre': 1.6, 'pv_abaixo': 0.8, 'pv_abaixo_eu': 0.8, 'dano_teto': 0.4, 'coleta_vezes': 1.0}      # o tamanho (sem o sinal) que o FUNDO não passa
+
+# ---------- AS EXCEÇÕES, uma a uma (a chave é a da habilidade, sem o remate do trio) ----------
+# o LEVE não desce disto: com um a menos ela não teria em quem valer (repartir a ferida com ninguém, a correia que amarra um só)
+MINIMO = {('ferida_repartida', 'pessoas'): 2, ('chao_calado', 'pessoas'): 2, ('correia_cintura', 'pessoas'): 2, ('meia_dose', 'pessoas'): 2}
+# fora da luta, o LARGO não se oferece: diz-se na partida e vale a saída (ou a viagem) toda, ou toma a noite inteira; a segunda vez nunca viria
+SO_UMA = {'lua_costas', 'golpe_veio', 'troca_no_toco', 'golpe_serra', 'promessa_de_estrada', 'golpe_ruina', 'nao_ha_toca'}
+JUNTO = {'ferro_enterrado': 'pecas'}                         # a que faz todos os usos da noite de uma vez: o uso a mais do LARGO é uma peça a mais na mesma cova
+SEM_VEIO = {('frasco_de_centelha', 'leve')}                  # a Mana guardada pela metade do preço voltaria maior do que entrou: esse veio não se oferece ali

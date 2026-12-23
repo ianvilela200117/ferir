@@ -258,11 +258,11 @@ def _assin_diz(f, g0):
     return out
 
 
-def _unicas_diz(f, degrau=None):
+def _unicas_diz(f, degrau=None, v=None):
     """(a etapa 310, a parte 10) A ÚNICA e o resto que só esta classe dá: a ordem, o preço, o limite, os números do degrau (sem degrau, os três)"""
     import unica
     hs = [o for o in (unica.U.hab(k) for k in tuple(f['P']) + tuple(f['ps'])) if o]
-    return ['SÓ ESTA CLASSE DÁ (ninguém ensina):'] + ['  ' + y for x in unica.linhas_classe(hs, degrau) for y in x.split('\n')] if hs else []
+    return ['SÓ ESTA CLASSE DÁ (ninguém ensina):'] + ['  ' + y for x in unica.linhas_classe(hs, degrau, v=v) for y in x.split('\n')] if hs else []
 
 
 FEM = ('haste', 'forja', 'caça', 'coleta', 'cura', 'alquimia', 'manha', 'fé', 'arma')
@@ -1198,7 +1198,7 @@ def so_mestre(E):
 def ver(E, pid):
     p = E['gente'][pid]; L = [f"AS CLASSES DE {p['nome'].upper()}"] + (linha_classe(E, pid) + linha_classe(E, pid, 'classe2') or ['sem classe'])
     for c in ('classe', 'classe2'):                         # (a etapa 310, a parte 10) as únicas inteiras, com os números do degrau de agora
-        if isinstance(p.get(c), dict) and not p[c].get('apagada'): P, ps = TC.do_registro(p[c], E['relogio']['semente']); L += _unicas_diz(dict(P=P, ps=ps), p[c].get('degrau', 0))
+        if isinstance(p.get(c), dict) and not p[c].get('apagada'): P, ps = TC.do_registro(p[c], E['relogio']['semente']); L += _unicas_diz(dict(P=P, ps=ps), p[c].get('degrau', 0), __import__('unica').veio_de(E, p))
     for k, o in (_m(p).get('ofertas') or {}).items():
         if o.get('pronta'): L += [''] + ['OFERTA: ' + x if i == 0 else '  ' + x for i, x in enumerate(oferta_diz(E, pid, k))]
         elif o.get('volta'): L.append(f"{ficha_de(E, k)['nome']}: recusada; volta no Dia {o['volta']}")

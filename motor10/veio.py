@@ -11,13 +11,14 @@ ANTES de alguém o ler: a regra, o preço, o limite, o texto da ordem e o juízo
 
 Quem tem veio: a pessoa com a marca `veio_unica` (só o personagem do jogador a ganha), e SÓ a única dela: a primeira que se usa, da classe principal. As passivas não têm veio.
 O save que já nasceu não tem a marca: tudo sai como sempre."""
-import math, sys
+import math, re, sys
 import tabelas_veio as V, tabelas_unicas as U, tabelas_classes as TC
 
 MARCA = 'veio_unica'                                         # em marca: {'v': o veio, 'trocou': o degrau em que trocou}. (`marca.veio` já era do Olho do Veio, a única de uma Lendária)
 
 
 # ================================================================ OS NÚMEROS ================================================================
+def _sem(k): return str(k).split('+')[0]                       # a chave sem o remate do trio
 def _base(o, g, lado): return U.numeros_luta(o, g) if lado == 'luta' else ((o.get('numeros') or {}).get(U.GRAUS[g])) or {}
 def _lado(o, lado): return 'luta' if U.da_luta(o) and not o.get('luta_numeros') else lado      # a que é toda da luta tem um lado só (as cinco que também se fazem fora têm os dois, e cada um é um)
 def _num(v): return isinstance(v, (int, float)) and not isinstance(v, bool)
@@ -110,11 +111,14 @@ def _leve(o, g, lado):
     n = _troca_efeito(n, m) if m and _cresce(m, n) else _um_quarto(n, False)
     _pontos(n, _metade)
     if n.get('acao'): n['acao'] = 0
+    for (k, c), v in V.MINIMO.items():
+        if k == _sem(o['chave']) and c in n: n[c] = max(n[c], v)
     return n
 
 
 def _largo(o, g, lado, extra):
-    n = dict(_base(o, g, lado)); n['usos'] = n['usos'] + V.USO_LARGO
+    n = dict(_base(o, g, lado)); n['usos'] = n['usos'] + V.USO_LARGO; j = V.JUNTO.get(_sem(o['chave'])) if lado != 'luta' else None
+    if j: n[j] = n[j] + V.USO_LARGO
     if extra: _pontos(n, _dobro); n['cansaco'] = (n.get('cansaco') or 0) + V.CANSA_LARGO
     return n
 
@@ -139,13 +143,13 @@ def serve(o, g, v, lado):
 
 
 def _serve(o, g, v, lado):
-    n = _base(o, g, lado)
-    if not n: return False
+    n = _base(o, g, lado); k = _sem(o['chave'])
+    if not n or (k, v) in V.SEM_VEIO: return False
     if v == 'fundo': return g < 2 and _cresce(n, _base(o, g + 1, lado)) or _um_quarto(n, True) != n
-    if v == 'leve': return bool(n.get('acao')) or _pontos(dict(n), _metade) != n
+    if v == 'leve': m = _leve(o, g, lado); return _efeito(m) != _efeito(n) and (bool(n.get('acao')) or _pontos(dict(n), _metade) != n)      # sem perder nada do efeito seria só o desconto, e ninguém escolheria outra
     por = n.get('por')                                       # o LARGO pede a conta por vezes, numa janela que volta sozinha
     if not (n.get('usos') or 0) or n.get('a_cada_dias') or n.get('descanso_dias'): return False
-    return por in (None, 'luta', 'dia') if lado == 'luta' else por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
+    return por in (None, 'luta', 'dia') if lado == 'luta' else k not in V.SO_UMA and por in ('dia', 'noite', 'semana', 'estacao', 'saida', 'viagem', 'pessoa por dia')
 
 
 # ================================================================ NA LUTA ================================================================
@@ -216,16 +220,93 @@ def neste_uso(E, pid, x, ctx):
     """(o unica._numeros_de) x = (a habilidade, o degrau, os números, os da luta) no uso que se vai pagar: o LARGO por pessoa e o de várias de uma vez só aqui sabem se é a vez a mais"""
     p = E['gente'][pid]; k, v = dele(p, E); o, g = x[0], x[1]
     if v != 'largo' or o['chave'] != k: return x
-    return (o, g, numeros(o, g, v, 'numeros', _a_mais(E, p, o, g, ctx.get('alvo'), ctx.get('quantos', 1))), x[3])
+    return (o, g, numeros(o, g, v, 'numeros', _a_mais(E, p, o, g, ctx.get('alvo'), ctx.get('de_vez') or ctx.get('quantos', 1))), x[3])
 
 
 def guarda(p, k, g, E=None):
     """o degrau que a obra, a saída e a marca guardam quando ele diz a única: com o veio dele dentro (g + 10 × o veio), para o número valer até o fim da obra, ainda que ele troque de veio"""
     import unica
-    q, v = dele(p, E); return g + V.GUARDA * V.COD[v] if v in ('fundo', 'leve') and q and unica._base(q) == unica._base(k) and serve(U.hab(q), g, v, 'numeros') else g
+    q, v = dele(p, E); return g + V.GUARDA * V.COD[v] if v and q and unica._base(q) == unica._base(k) and serve(U.hab(q), g, v, 'numeros') else g
 
 
 def lido(k, g):
     """(o unica_oficio._num) os números do degrau guardado com o veio"""
     import unica
     o = U.HABS.get(unica._base(k)); v = next((a for a, c in V.COD.items() if c == g // V.GUARDA), None); return numeros(o, min(2, g % V.GUARDA), v, 'numeros') if o and v else {}
+
+
+# ================================================================ O QUE A MESA LÊ ================================================================
+def do(E, p):
+    """{a chave da única dele: o veio}, para os textos; None para quem não tem veio (e o texto sai o de sempre)"""
+    k, v = dele(p, E); return {k: v} if k and v else None
+
+
+def _lados(o): return [q for q in ('numeros', 'luta') if _lado(o, q) == q and (_base(o, 0, q) or _base(o, 2, q))]      # os lados em que ela se usa: fora da luta e nela
+def expoe_diz(): return 'e, acabado o turno, fica exposto (+50% no dano que leva) até o fim da rodada' + (' seguinte' if V.EXPOE > 1 else '')
+
+
+def _efeito_diz(n, b, lado):
+    """os números do efeito, em palavras; na luta, o que a única tira DELE MESMO (o acerto, o golpe mais fraco, a guarda aberta) já está no preço, e não se diz duas vezes"""
+    import unica
+    e = _efeito(n)
+    if lado == 'luta':
+        import unica_luta
+        ja = ' '.join(unica_luta._pena(n, b)); e = {k: v for k, v in e.items() if not (_num(v) and (v < 0 and (k == 'acerto' and 'no acerto' in ja or k == 'defesa' and 'na Defesa' in ja) or k == 'dano' and v < 1 and '% do dano' in ja))}
+    return unica.numeros_dizem(e)
+
+
+def _preco_diz(o, n, v, lado, extra=None):
+    """o preço de um uso com o veio, em palavras: o exposto da FUNDA, a vez a mais da LARGA"""
+    import unica
+    b = _sem(o['chave'])
+    if lado == 'luta': import unica_luta; diz = lambda x: unica_luta._preco(x, b) + (f", {-x['durabilidade']} de durabilidade da peça" if (x.get('durabilidade') or 0) < 0 else '')
+    else: diz = lambda x: unica.numeros_dizem({k: w for k, w in x.items() if _do_preco(x, k) and k not in V.JANELA and k not in U.VIVOS}) or 'nada'
+    t = diz(n)
+    if v == 'fundo' and lado == 'luta': t += ', ' + expoe_diz()
+    if extra: t += f"; a vez a mais: {diz(extra)}"
+    return t
+
+
+def lado_diz(o, g, v, lado):
+    """a linha de um lado: a conta, o efeito e o preço no veio dele"""
+    import unica
+    if not serve(o, g, v, lado): return f"o {NOME(v)} não muda nada neste degrau: é a de todo mundo"
+    n = numeros(o, g, v, lado); lim = unica.limite_diz(n) or (f"{n['usos']} por luta" if lado == 'luta' and n.get('usos') else ''); return (f'{lim} · ' if lim else '') + _efeito_diz(n, _sem(o['chave']), lado) + ' · o preço: ' + _preco_diz(o, n, v, lado, numeros(o, g, v, lado, True) if v == 'largo' else None)
+
+
+def NOME(v): return V.NOME[v]
+
+
+def diz(o, g, v, curto=False):
+    """(o unica.diz) o texto da única de quem tem veio. curto: a linha da ficha; inteiro: o que ela faz (o texto é o de todo mundo, com os três degraus) e, à parte, os números DELE em cada lado"""
+    import unica
+    ls = _lados(o)
+    if curto: n = numeros(o, g, v, ls[0]); return f"{o['nome']}, no veio {NOME(v)} ({unica._ordem_curta(o)}; {unica.limite_diz(n) or o['limite']})"
+    L = [f"{o['nome'].upper()}: {o['faz']}", f"  a ordem: {o['ordem']}" + (f" · dispara quando {o['gatilho']}" if o.get('gatilho') else ''), f"  a de todo mundo (os três degraus): o preço: {o['preco']} · o limite: {o['limite']}"]
+    if o.get('luta_extra'): L.append(f"  na luta, a de todo mundo: {o['luta_extra']}")
+    L.append(f"  A DELE NASCEU NO VEIO {NOME(v)} ({V.DIZ[v]}). Valem estes números, e não os de cima:")
+    return '\n'.join(L + [f"    {'na luta' if q == 'luta' else 'agora' if len(ls) == 1 else 'fora da luta'}: {lado_diz(o, g, v, q)}" for q in ls])
+
+
+_NUM = re.compile(r'\d|\b(?:metade|terços?|quartos?|décimos?|dobro|Recebida|Firmada|Plena|uma vez|duas vezes|sem gastar ação|sem ação|a ação do (?:golpe|tiro))\b')
+def sem_numero(t, ate=150):
+    """o que a habilidade faz, sem os pedaços que trazem número (os três degraus, o preço, a conta por luta): esses são de todo mundo, e a linha diz os dele ao lado"""
+    guarda = []; t = re.sub(r'`[^`]*`', lambda m: guarda.append(m.group(0)) or chr(0xE000 + len(guarda) - 1), t); t = re.sub(r' ?\([^()]*\)', lambda m: '' if _NUM.search(m.group(0)) else m.group(0), t); out = ''
+    for fr in re.split(r'(?<=[.!?]) ', t)[:2]:
+        ps = re.split(r'([,;:]\s)', fr); bom = ''
+        for i in range(0, len(ps), 2):
+            x = ps[i].rstrip('.')
+            if x.strip() and not _NUM.search(x): bom += (ps[i - 1] if bom else '') + x
+            elif len(bom) > 40: break
+        if len(bom) > 11 and (not out or len(out) < 40): out += ('. ' if out else '') + bom
+    if len(out) > ate: i = max(out.rfind(x, 0, ate) for x in (', ', '; ', ': ')); out = out[:i if i > 40 else ate].rstrip(' ,;:')
+    return re.sub('[\ue000-\uf8ff]', lambda m: guarda[ord(m.group(0)) - 0xE000], out)
+
+
+def nas_ordens(f, linhas):
+    """(o unica_luta.agora) as linhas das ORDENS DE AGORA: a dele perde os números de todo mundo e ganha os do veio, no que faz e no preço"""
+    for a in linhas:
+        u = (f.get('unicas') or {}).get(a['k']) or {}; v = u.get('v')
+        if not v: continue
+        o = U.hab(a['k']); n = luta(f, a['k'], o, u); a['faz'] = sem_numero(a['faz']); a['veio'] = f"{NOME(v)}: {_efeito_diz(n, _sem(a['k']), 'luta')}"; a['preco'] = _preco_diz(o, n, v, 'luta')
+    return linhas

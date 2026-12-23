@@ -3613,6 +3613,7 @@ def agora(S, f):
         if '+' in k and _nivel(f, k) == 2 and not f.get('uni_remate'):
             r = o['remate']; e = next((e for e in sorted(L.inimigos(S, f), key=lambda e: (L.dist(f, e), e['nome'])) if L.dist(f, e) <= max(1, L.arma_de(S, f)['alcance'])), None); m = 'falta fôlego' if f['fol'] < 1 else '' if e else 'nenhum inimigo ao alcance da arma'
             out.append(dict(k=k + ':remate', nome=f"o remate ({r['palavra']})", porte='única', ordem=f"fazer remate em {e['nome']}" if e else 'fazer remate em ALVO', forma='fazer remate em ALVO', ou=[], preco='1 ação, 1 de fôlego', resta=1, pode=not m, porque=m, faz=r['faz']))
+    if any(u.get('v') for u in (f.get('unicas') or {}).values()): import veio; veio.nas_ordens(f, out)      # (a equipe, veio) a dele com os números e o preço do veio
     return out
 
 

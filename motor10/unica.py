@@ -541,13 +541,19 @@ def _ordem_curta(o):
     return f'`{s}`' if s.startswith(('fazer ', 'oficio.py', 'cura.py', 'caca.py', 'encanto.py', 'alquimia.py', 'fala.py', 'viagem.py', 'magia_mundo.py', 'mercado.py', 'manha.py', 'classe.py', 'masmorra.py', 'estudo.py', 'comercio.py', 'dormir', 'ato.py')) else s
 
 
+def veio_de(E, p):
+    """(a equipe, veio) {a chave da única dele: o veio}, para os textos; None para quem não tem veio"""
+    if (p.get('marca') or {}).get('veio_unica'): import veio; return veio.do(E, p)
+
+
 def _nao_faz(o): return '' if o['quando'] == 'passiva' and (o['chave'] in TC.PASSIVA_LUTA or any(o['chave'] in g for g in PASSIVAS.values())) or feita(o['chave']) else ' [o motor ainda não faz]'
 
 
-def diz(chave, degrau=None, curto=False):
+def diz(chave, degrau=None, curto=False, v=None):
     """o texto da mesa. curto: o nome, a ordem e o limite numa linha; inteiro: também o preço, o que faz e os números do degrau (sem degrau: os três)"""
     o = U.hab(chave)
     if not o: return f'não há a habilidade "{chave}"'
+    if v and chave in v: import veio; return veio.diz(o, max(0, min(2, degrau or 0)), v[chave], curto)      # (a equipe, veio) v = {a chave da única dele: o veio}: os números e o preço são os dele
     g = 0 if degrau is None else max(0, min(2, degrau)); n = _grau(o, 'numeros', g); nf = _nao_faz(o)
     if o['quando'] == 'passiva': return f"{o['nome']}{nf}" + ('' if curto else f": {o['faz']}" + (f" Agora: {numeros_dizem(n)}." if degrau is not None and numeros_dizem(n) else ''))
     lim = limite_diz(n) or o['limite']
@@ -558,19 +564,19 @@ def diz(chave, degrau=None, curto=False):
     return '\n'.join(L)
 
 
-def linhas_classe(habs, degrau=None, curto=False):
+def linhas_classe(habs, degrau=None, curto=False, v=None):
     """as linhas de uma lista de habilidades (da_classe): as que se usam, uma cada; as passivas, numa linha só"""
     at = [o for o in habs if o['quando'] != 'passiva']; ps = [o for o in habs if o['quando'] == 'passiva']
-    return [diz(o['chave'], degrau, curto) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
+    return [diz(o['chave'], degrau, curto, v) for o in at] + (['sempre: ' + (' · ' if curto else '; ').join(diz(o['chave'], degrau, curto) for o in ps)] if ps else [])
 
 
 def linhas(E, pid, so=None):
     """as linhas CURTAS da ficha e da MESA: a única (o nome, a ordem, o limite) e o que está gasto agora. so: só estas chaves (as de uma das duas classes)"""
-    p = E['gente'][pid]; L = []
+    p = E['gente'][pid]; L = []; v = veio_de(E, p)
     for o, g, n, nl in de(p, E):
         if o['quando'] == 'passiva' or so is not None and o['chave'] not in so: continue
         m = _no_limite(E, pid, o, n, None) if not any(por in PEDE_ALVO or por in ('saida', 'viagem') for por, _ in limites(n)) else None
-        L.append(diz(o['chave'], g, curto=True) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else ''))
+        L.append(diz(o['chave'], g, curto=True, v=v) + (f" — gasta: {m.split(': ', 1)[-1]}" if m else ''))
     return L
 
 
@@ -616,7 +622,7 @@ def main():
     if pid not in E['gente']: sys.exit(f'não há a pessoa "{pid}"')
     xs = de(E['gente'][pid], E)
     if not xs: print(f"{E['gente'][pid]['nome']} não tem classe acesa: nenhuma única"); return
-    print('\n'.join(linhas_classe([x[0] for x in xs], xs[0][1])))
+    print('\n'.join(linhas_classe([x[0] for x in xs], xs[0][1], v=veio_de(E, E['gente'][pid]))))
 
 
 if __name__ == '__main__':

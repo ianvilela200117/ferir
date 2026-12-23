@@ -1617,7 +1617,7 @@ def _peste_fora(E, pid, k, n, alvo=None, solto=(), **x):
         else: L.append(f"  a febre não larga {b['nome']} hoje")
         rs = [teste.rola(E, f"a febre de {b['nome']} não pegar em {p['nome']} ({j + 1}º dado de {duas}, declarados antes)", 'Vigor', T.cd(FEBRE['pega']), quem=pid) for j in range(duas)]; L += [teste.diz(E, z) for z in rs]
         if not any(z['passou'] for z in rs) and not _u(p, 'doente'): d = int(estado.pv_max(p) * TL.PESTE_PV / 2); d = min(d, p['pv'] - 1); ef += [_poe(pid, 'doente', dict(desde=_dia(E), dano=d)), ['pessoa', pid, 'pv', 'soma', -d]]; L.append(f"  A FEBRE O PEGOU: {p['nome']} perde {d} de PV")
-        ef += unica.gasta(E, pid, k) if i == 0 else []
+        ef += unica.gasta(E, pid, k, de_vez=len(qs)) if i == 0 else []      # (a equipe, veio) de_vez: quantos doentes esta ida leva (no LARGO, a vez a mais custa)
     if len(qs) > 1: ef += [['pessoa', pid, 'marca.unicas', 'soma', {'golpe_peste': [_dia(E), len(qs) - 1]}]]
     pq = _blocos(E, pid, 1, ef, f"{p['nome']} entra na casa marcada de branco e trata {' e '.join(_nm(E, q) for q in qs)}", 'cura', com=qs)
     return '\n'.join(L) + '\nUm bloco na casa marcada' + _parou(pq)
