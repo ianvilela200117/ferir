@@ -690,6 +690,11 @@ def ac13():
         E = copy.deepcopy(E0); E['gente'][pid]['arvore'] = [k] if k else []; m = re.search(r'ganham ([\d,]+) dia', quieto(magia_mundo.tratar, E, pid, q)); dias[k] = num(m[1]) if m else -1; d = dias[k] - dias[None]
         if k and not (d > 0 and ('+meio dia de repouso' if d == .5 else f'+{d:g} dia') in arvore._ef_diz(arvore.NOS[k])): mau.append(f"{k}: dá {d:g} dia, e a árvore diz {arvore._ef_diz(arvore.NOS[k])!r}")
     R[f"os {len(dias) - 1} nós do tratar dizem os dias que dão" + (': ' + '; '.join(mau[:3]) if mau else '')] = not mau and len(dias) > 5
+    # o talento que tranca: antes de aparecer (20 blocos no caminho), só o Mestre sabe (10.6), e a tela da árvore o marca; depois, vai à mesa
+    E = copy.deepcopy(E0); y = E['gente'][pid]; y['arvore'] = []; y['talento'] = {'fio': -2}; y['maestria'] = {'espada': 4}; y['habilidades'] = {}; v = []
+    for blocos in (0, 40):
+        y['treino'] = {'espada': blocos}; y['marca'] = {k: x for k, x in (y.get('marca') or {}).items() if k != 'talento_base'}; v.append([l.strip() for a in A.ARVORES for l in arvore.ver_arvore(y, a).splitlines() if ' tranca: ' in l])
+    R['a árvore não conta à mesa o talento escondido (só o Mestre lê), e conta o que já apareceu' + ('' if v[0] and v[1] else ': sem linha nenhuma')] = bool(v[0]) and all(l.startswith('SÓ O MESTRE') for l in v[0]) and bool(v[1]) and not any(l.startswith('SÓ O MESTRE') for l in v[1])
     # o nó de ofício muda a conta que decide a obra do ofício dele (a Medida Funda e o Traço Largo davam prumo, que a leva e a gravação não leem: não faziam nada)
     p = E0['gente'][pid]; mau = []; n = 0
     for k, no in arvore.NOS.items():
@@ -709,7 +714,31 @@ def ac13():
         c = PU._Cena('palavra_na_boca', 0); R['`guarda Seta`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'guarda Seta') is None and UG._u(c.p, 'boca')['f'] == 'seta'
         c = PU._Cena('ps_arc_truque', 0); L, n = UG.truque_falta(c.E, c.eu); f = next(x for x in L if '-' in x or any(ord(y) > 127 for y in x)); nm = T.nome_feitico(f).replace('-', ' ').title(); R[f'`truque {nm}`, como a mesa escreve o nome'] = recusa(c.manda, 'magia_mundo', 'truque ' + nm) is None and f in c.p['feiticos']
     mau, n = _espera(); R[f'{n} ordens que esperam (o alvo longe, o fôlego que enche, a ação a mais do esforço): nenhuma sai da fila sem se fazer ou sem a mesa dizer' + (': ' + '; '.join(mau[:4]) if mau else '')] = not mau and n > 40
-    R.update(_tortas()); R.update(_sem_ninguem()); return _fim('AC13 A CONFERÊNCIA', R)
+    R.update(_tortas()); R.update(_sem_ninguem()); R.update(_no_teto()); return _fim('AC13 A CONFERÊNCIA', R)
+
+
+def _no_teto():
+    """o teto da build engole o número do nó (o Selo da Coleta, 5 pontos, por nada): a árvore o diz antes, e o que não soma nada pede `mesmo`; o nó é para a vida"""
+    import provas_unicas as PU, tabelas_talento as TTT
+    R = {}; r = random.Random(4); E, pid = mundo(); p = E['gente'][pid]; mau = []; n = 0; caso = None
+    p.update(nivel=300, arvore=[], maestria={(TTT.MAOS[a][0] if a in TTT.MAOS else a): 8 for a in A.ARVORES}, talento={}); base = dict(p.get('habilidades') or {})
+    if arvore.engole(p, list(arvore.NOS)): mau.append('avisa quem não tem nó nenhum')
+    for i in range(12):
+        q = copy.deepcopy(p); arvs = r.sample(list(A.ARVORES), 2) if i else ['coleta', 'caça']
+        for _ in range(26):
+            ks = [k for k, x in arvore.NOS.items() if (x['arvore'] in arvs or not x['arvore']) and not any(e[0] == 'hab' for e in x['ef']) and not arvore.recusa(q, k)]
+            if not ks: break
+            k = r.choice(ks); av = arvore.engole(q, [k]); no = arvore.NOS[k]; d = dict(q, arvore=q['arvore'] + [k]); ar = [no['arvore']] if no['arvore'] else no['arvores']
+            ganha = {e[1]: max(arvore.mod(d, e[1], (TTT.MAOS.get(a) or [None])[0], a) - arvore.mod(q, e[1], (TTT.MAOS.get(a) or [None])[0], a) for a in ar) for e in no['ef']}; falta = any(ganha[e[1]] < e[2] - 1e-9 for e in no['ef']); n += 1
+            if bool(av) != falta or av and av[0][1] != (max(ganha.values()) < 1e-9): mau.append(f'{k} com {q["arvore"][-4:]}: entra {ganha}, e a árvore diz {av}')
+            if av and av[0][1] and caso is None: caso = (copy.deepcopy(q), k)
+            q['arvore'].append(k)
+    R[f'{n} compras: a árvore diz quando o teto engole o número do nó' + (': ' + '; '.join(mau[:3]) if mau else '')] = not mau and caso is not None
+    if caso:
+        with PU.rascunho() as raiz:
+            d = os.path.join(raiz, 'mesa'); os.makedirs(d); os.environ['MOTOR10_MUNDO'] = d; E['gente'][pid] = caso[0]; m = _Mesa(d, E); k = caso[1]; a, b = m.da(['arvore.py', 'poe', k]), m.da(['arvore.py', 'poe', k, 'mesmo']); os.environ['MOTOR10_MUNDO'] = raiz
+        R[f'`arvore.py poe {k}`, que não soma nada: recusa e diz; com `mesmo`, compra' + ('' if a[0] and not b[0] else f': {a[1][-160:]!r} / {b[1][-160:]!r}')] = bool(a[0]) and not a[2] and 'mesmo' in a[1] and not b[0] and b[2]
+    return R
 
 
 def _sem_ninguem():

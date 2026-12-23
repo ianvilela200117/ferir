@@ -156,6 +156,28 @@ def trancadas(p, ks):
     return f"o talento de {p['nome']} tranca: " + '; '.join(f'{n} nasce {H.GRAUS[t]}, e não {H.GRAUS[g]}' for n, t, g in L) if L else ''
 
 
+def tranca_diz(p, ks):
+    """(a equipe, acertos) o que `trancadas` diz, dividido: o talento que já apareceu vai à mesa; o que ainda não apareceu é só do Mestre (10.6: "antes disso, só o Mestre sabe"), e a linha o diz (a árvore contava à mesa o talento escondido)"""
+    import habilidade, talento
+    if not p: return ''
+    viu = {k: all(talento.aparece(p, talento.caminho_de(habilidade.caminho_hab(p, e[1]))) for e in NOS[k]['ef'] if e[0] == 'hab') for k in ks}; a, b = (trancadas(p, [k for k in ks if viu[k] is v]) for v in (True, False))
+    return '\n  '.join(x for x in (a, b and f'SÓ O MESTRE (este talento ainda não apareceu): {b}') if x)
+
+
+def engole(p, ks):
+    """(a equipe, acertos) os nós destes que o TETO do gancho (tabelas_arvore.TETO) engole nesta pessoa, no todo ou em parte: [(o nó, morto?, a frase)]. O nó é para a vida, e a tela prometia a quem já estava no teto
+    um número que a conta não dá. `morto`: nada do que ele dá entra (e ele não dá habilidade)"""
+    out = []
+    for k in [k for k in ks if p and k not in tem(p) and not any(x in tem(p) for x in NOS[k].get('irmao') or ())]:
+        n = NOS[k]; arvs = [n['arvore']] if n['arvore'] else list(n.get('arvores') or ()); q = dict(p, arvore=tem(p) + [k]); L = []; entra = any(e[0] == 'hab' for e in n['ef'])
+        for e in [e for e in n['ef'] if e[0] == 'mod']:
+            g = e[1]; ctx = [(TT.MAOS[a][0], a) if a in TT.MAOS else (None, a) for a in arvs]; soma = max(mod(q, g, f, a) - mod(p, g, f, a) for f, a in ctx); entra = entra or soma > 1e-9; T_ = A.TETO.get(g)
+            v = lambda x: (f'{x * 100:g}%' if isinstance(T_, float) else f'{x:g}').replace('.', ',')
+            if soma < e[2] - 1e-9: L.append(f"o máximo da build em {A.GANCHO_DIZ[g]} é +{v(T_)}, e ele " + (f'só soma +{v(round(soma, 4))}' if soma > 1e-9 else 'não soma mais nada'))
+        if L: out.append((k, not entra, f"{n['nome']}: " + '; '.join(L)))
+    return out
+
+
 # ---------- o que os nós somam (os ganchos) ----------
 def _vale(n, gancho, familia, oficio):
     """o nó vale aqui? (o de arma, só com a arma da família; o 'soma' e o 'prumo', só no ofício dele)"""
@@ -263,8 +285,9 @@ def ver_arvore(p, arv):
     s = a['selo']; L.append(f"  {'■' if s['chave'] in t else '□'} SELO {s['nome']} [{s['chave']}, {A.CUSTO['selo']} pt; o IV em dois ramos]: {_ef_diz(s)}")
     cz = [c for c in A.CRUZAMENTOS if arv in c['arvores']]
     if cz: L.append('  cruzamentos: ' + ' · '.join(f"{c['nome']} [{c['chave']}] (com {A.ARVORES[[x for x in c['arvores'] if x != arv][0]]['nome']}): {_ef_diz(c)}" for c in cz))
-    tr = trancadas(p, [k for k, n in NOS.items() if n['arvore'] == arv])      # (a equipe, acertos) o talento que tranca
+    tr = tranca_diz(p, [k for k, n in NOS.items() if n['arvore'] == arv])      # (a equipe, acertos) o talento que tranca
     if tr: L.append('  ' + tr)
+    L += [f'  no teto: {x[2]}' for x in engole(p, [k for k, n in NOS.items() if n['arvore'] == arv or arv in (n.get('arvores') or ())])]      # (a equipe, acertos) e o teto da build, que engole o número do nó
     return '\n'.join(L)
 
 
@@ -296,7 +319,9 @@ if __name__ == '__main__':
     elif a[0] == 'cruzamentos':
         for c in A.CRUZAMENTOS: print(f"  {c['nome']} [{c['chave']}]: {' + '.join(A.ARVORES[x]['nome'] for x in c['arvores'])} (o degrau II nas duas; {A.CUSTO['cruz']} pt livres): {_ef_diz(c)}")
     elif a[0] == 'poe':
-        if resto and resto[0] in NOS and trancadas(p, [resto[0]]): print(trancadas(p, [resto[0]]) + '.')      # (a equipe, acertos) antes do ponto
+        no_teto = next((x for x in engole(p, resto[:1]) if x[1]), None) if resto and resto[0] in NOS and not recusa(p, resto[0]) else None
+        if no_teto and 'mesmo' not in resto[1:]: sys.exit(f'{no_teto[2]}. O nó é para a vida: se quer assim mesmo (ele abre o caminho de cima), `arvore.py poe {resto[0]} mesmo`. Nada foi gravado.')      # (a equipe, acertos)
+        if resto and resto[0] in NOS and tranca_diz(p, [resto[0]]): print(tranca_diz(p, [resto[0]]) + '.')      # (a equipe, acertos) antes do ponto
         if not resto: sys.exit('qual nó? `arvore.py poe CHAVE`')
         k = resto[0]; r = recusa(p, k)
         if r: sys.exit(f'recusado: {r}. Nada foi gravado.')
