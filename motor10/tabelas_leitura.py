@@ -13,12 +13,14 @@ Esta página não importa nada.
 LE_CASAS = 4                # daqui para longe só lê quem tem bom olho
 LE_PERCEPCAO = 60           # este é o bom olho
 LE_ESCURO = 1               # no escuro (de quem não vê nele) e na neblina, só quem está colado
+LE_ENSAIOS = 24             # quantas vezes se ensaia o turno que vem deles: diz-se o mais votado
+LE_CERTO = 0.7              # em quem: só se diz o nome se é o mesmo em tantas das vezes; senão, "em um de vocês"
 LE_LINHAS = 5               # quantas coisas diferentes a linha diz: o resto vira "e mais N"
 # o ato que pesa no turno dele: (um só, mais de um). {a}: em quem · {q}: o quê
 ATOS = {
     'bate': ('bate em {a}', 'batem em {a}'), 'vem_bate': ('vem e bate em {a}', 'vêm e batem em {a}'), 'levanta_bate': ('se levanta e bate em {a}', 'se levantam e batem em {a}'),
     'atira': ('atira em {a}', 'atiram em {a}'), 'recua_atira': ('recua e atira em {a}', 'recuam e atiram em {a}'), 'vem_atira': ('chega mais perto e atira em {a}', 'chegam mais perto e atiram em {a}'),
-    'vem': ('vem vindo', 'vêm vindo'), 'recua': ('recua', 'recuam'), 'folego': ('toma fôlego', 'tomam fôlego'), 'levanta': ('só se levanta', 'só se levantam'), 'pega': ('apanha a arma', 'apanham a arma'),
+    'vem': ('vem vindo', 'vêm vindo'), 'vem_se': ('vem, e bate se alcançar', 'vêm, e batem se alcançarem'), 'recua': ('recua', 'recuam'), 'folego': ('toma fôlego', 'tomam fôlego'), 'levanta': ('só se levanta', 'só se levantam'), 'pega': ('apanha a arma', 'apanham a arma'),
     'recarrega': ('recarrega', 'recarregam'), 'espera': ('espera', 'esperam'), 'sopro': ('SOPRA', 'SOPRAM'), 'lanca': ('lança {q} em {a}', 'lançam {q} em {a}'), 'lanca_so': ('lança {q}', 'lançam {q}'),
     'comeca': ('começa a puxar {q}', 'começam a puxar {q}'), 'solta': ('solta {q} em {a}', 'soltam {q} em {a}'), 'solta_so': ('solta {q}', 'soltam {q}'), 'faz': ('faz {q} em {a}', 'fazem {q} em {a}'), 'faz_so': ('faz {q}', 'fazem {q}'),
     'bebe': ('bebe', 'bebem'), 'cuida': ('cuida das feridas', 'cuidam das feridas'), 'anima': ('chama os seus', 'chamam os seus'), 'perde': ('perde o turno', 'perdem o turno'), 'surpreso': ('foi pego de surpresa: não age na primeira rodada', 'foram pegos de surpresa: não agem na primeira rodada'),

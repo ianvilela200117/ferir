@@ -15,7 +15,7 @@ leitura. E a cópia ESQUECE o que o jogador ainda não viu (o `esquece`): a téc
 sabe que tem. O corpo, a arma e a armadura estão à vista. Assim a tela é a MESMA quer ele esconda alguma coisa, quer não: quem lê a conta não descobre nada por ela, e às vezes ela erra por isso.
 A CONTA é a do próprio motor: cada ordem é tocada muitas vezes na cópia, com os mesmos dados para todas, até ser de novo a vez dele; não há fórmula à parte que envelheça quando uma regra mudar. E
 nada aqui conhece ordem pelo nome: o que estiver no agora.opcoes (a técnica nova, o gesto, o feitiço cheio) entra na conta e na tela sozinho."""
-import contextlib, json, pickle, random, re, sys
+import collections, contextlib, json, pickle, random, re, sys
 import tabelas as T, tabelas_leitura as TL
 
 LIGADA = True               # o banco desliga, para provar que a luta é a mesma com e sem ela
@@ -36,19 +36,13 @@ def guardado():
     finally: L.D = D0; L._decide = dec; random.setstate(st)
 
 
-class Parado:
-    """o dado do meio: O QUE ELES VÃO FAZER não rola nada (o 1 no d10 é o caso mais provável de quem escolhe em quem bater: quem lhe bateu)"""
-    r = None
-    def d(s, n): return 1 if n == 10 else (n + 1) // 2
-
-
 # ---------- a cópia que esquece ----------
 def esquece(S):
     """uma cópia da luta sem o que o jogador ainda não viu. É nela, e só nela, que se ensaia"""
     X = _copia(S); X.update(quieto=True, log=[], paradas=[], ensaio=True); L = _lt(); falta = False
     for f in X['L']:
         d = f.get('dons') or {}
-        if d.get('raro') and not (d.get('visto') or f.get('raro_fez')): f['fol'], f['folmax'] = L._fol_visto(f); f['dons'] = dict(d, raro=None, raro_n=0)      # o dom que nem o dono viu (dos dois lados)
+        if d.get('raro') and not (d.get('visto') or f.get('raro_fez')): f['fol'], f['folmax'] = L._fol_visto(f); f['dons'] = dict(d, raro=None, raro_n=0); f['partes'] = {k: v for k, v in f['partes'].items() if not str(v.get('nome')).startswith('a pele (')}      # o dom que nem o dono viu (dos dois lados)
         if f['lado'] == 'B': falta = _esquece_dele(X, f) or falta
     if falta: _bandeiras(X)
     return X
@@ -107,17 +101,35 @@ def _nao_le(S, meus, e):
     return por
 
 
-def _turno_dele(b, nome):
-    """o próximo turno deste lutador, ensaiado na cópia com o dado parado: (a cópia depois, ele, o que decidiu a cada ação, o feitiço que ele já vinha puxando)"""
-    L = _lt(); Y = pickle.loads(b); Y['r'] = max(1, Y['r']); f = L.por_nome(Y, nome); acs = []; era = L._decide; puxa = f.get('canaliza')
-    def olha(S, g, pagou):
-        ac = era(S, g, pagou)
-        if g is f: acs.append(ac)
-        return ac
-    L._decide = olha; L.D = Parado()
-    try: L._turno(Y, f)
-    finally: L._decide = era
-    return Y, f, acs, puxa
+def _preve(X, nomes):
+    """o próximo turno de cada um destes inimigos, votado: a luta anda na cópia, com as ordens que estão de pé, até todos terem agido uma vez; repete-se com outros dados, e conta-se o que cada um fez. (Rodar só o
+    turno dele, como se ninguém mais se mexesse, errava uma vez em cinco: o seu também anda.) Devolve {nome: Counter de (que, em quem, o quê)}"""
+    L = _lt(); b = pickle.dumps(X, -1); votos = {nm: collections.Counter() for nm in nomes}; era = L._decide
+    for i in range(TL.LE_ENSAIOS):
+        Y = pickle.loads(b); L.semente(TL.SEMENTE + 5000 + i); faltam = {e['nome']: e for e in Y['L'] if e['nome'] in votos}; acs = []
+        def olha(S, g, pagou): ac = era(S, g, pagou); acs.append((g, ac)); return ac
+        L._decide = olha
+        try:
+            for _ in range(3 * len(Y['L'])):
+                if Y['fim'] or not faltam: break
+                antes = {nm: (e['turnos_n'], e.get('canaliza')) for nm, e in faltam.items()}; acs.clear(); L.passo(Y)
+                for nm in [nm for nm, e in faltam.items() if e['turnos_n'] > antes[nm][0]]: e = faltam.pop(nm); votos[nm][_pesa_mais(Y, e, [a for g, a in acs if g is e], antes[nm][1])] += 1
+        finally: L._decide = era
+    return votos
+
+
+def _mais_votado(v):
+    """o que se diz deste inimigo: o ato mais votado e, se quase sempre é na mesma pessoa, em quem ("em um de vocês", se varia). Quem ora chega e bate, ora só chega ("vem, e bate se alcançar") não é dito como certo"""
+    if not v: return None
+    n = sum(v.values()); atos = collections.Counter()
+    for (que, q, oq), k in v.items(): atos[que, oq] += k
+    vem, bate = atos['vem', None], atos['vem_bate', None]
+    if vem + bate > n / 2 and min(vem, bate) >= n / 4: return ('vem_se', None, None)
+    (que, oq), k = atos.most_common(1)[0]; em = collections.Counter()
+    for (x, q, y), c in v.items():
+        if (x, y) == (que, oq) and q: em[q] += c
+    if not em: return (que, None, oq)
+    q, c = em.most_common(1)[0]; return (que, q if c >= TL.LE_CERTO * k else 'um de vocês', oq)
 
 
 def _em_quem(Y, f, ac):
@@ -158,21 +170,21 @@ def _pesa_mais(Y, f, acs, puxa):
 
 
 def le(S, X=None):
-    """O QUE ELES VÃO FAZER, numa linha: o próximo turno de cada inimigo de pé, SE NADA MUDAR. '' se não há o que ler. Quem faz a mesma coisa na mesma pessoa vem junto"""
+    """O QUE ELES VÃO FAZER, numa linha: o próximo turno de cada inimigo de pé, SE NADA MUDAR (se cada um seguir com a ordem que tem). '' se não há o que ler. Quem faz a mesma coisa na mesma pessoa vem junto"""
     L = _lt(); meus = _meus(S); eles = [e for e in L.de_pe(S, 'B') if not e.get('uni_some')]
     if not meus or not eles or S.get('fim'): return ''
-    X = X or esquece(S); grupos = {}
-    with guardado():
-        b = pickle.dumps(X, -1)
-        for e in eles:
-            por = _nao_le(S, meus, e)
-            if S['r'] == 0 and S['surpresa'] == 'B': q = ('surpreso', None, None)
-            elif por: q = (por, None, None)
-            elif e.get('feiticos') and e.get('mana_max') and not (S.get('mostrou') or {}).get(e['nome']) and not e.get('canaliza'): q = ('guarda', None, None)      # a Mana dele está escrita no quadro: que há feitiço, vê-se; qual, não
-            else:
-                try: q = _pesa_mais(*_turno_dele(b, e['nome']))
-                except Exception: continue                  # o que não se ensaia não se diz
-            grupos.setdefault(q, []).append(e['nome'])
+    X = X or esquece(S); grupos = {}; ditos = {}
+    for e in eles:
+        por = _nao_le(S, meus, e)
+        if S['r'] == 0 and S['surpresa'] == 'B': ditos[e['nome']] = ('surpreso', None, None)
+        elif por: ditos[e['nome']] = (por, None, None)
+        elif e.get('feiticos') and e.get('mana_max') and not (S.get('mostrou') or {}).get(e['nome']) and not e.get('canaliza'): ditos[e['nome']] = ('guarda', None, None)      # a Mana dele está escrita no quadro: que há feitiço, vê-se; qual, não
+    faltam = [e['nome'] for e in eles if e['nome'] not in ditos]
+    if faltam:
+        with guardado(): votos = _preve(X, faltam)
+        ditos.update({nm: _mais_votado(v) for nm, v in votos.items()})
+    for e in eles:                                          # o que não se ensaia não se diz
+        if ditos.get(e['nome']): grupos.setdefault(ditos[e['nome']], []).append(e['nome'])
     if not grupos: return ''
     diz = [f"{_junta(ns)} {TL.ATOS[q[0]][len(ns) > 1].format(a=q[1], q=q[2])}" for q, ns in sorted(grupos.items(), key=lambda x: x[0][0] in ('longe', 'escuro'))]
     if len(diz) > TL.LE_LINHAS: resto = sum(len(ns) for _, ns in list(grupos.items())[TL.LE_LINHAS:]); diz = diz[:TL.LE_LINHAS] + [f'e mais {resto}']
@@ -435,14 +447,14 @@ def foge(S):
     for nm, larga in fs.items():
         f = L.por_nome(S, nm)
         if not f or f['estado'] != 'pe' or S['fim'] or _impede(S, f): continue
-        q = fuga(S, f, larga or None); tentou = True; vao = q['vao']; S.setdefault('foge_r', {}).update({a['nome']: S['r'] for a in vao}); quem = nm + (f" e {_junta([a['nome'] for a in vao[1:]])}" if len(vao) > 1 else '')
+        q = fuga(S, f, larga or None); tentou = True; vao = q['vao']; S.setdefault('foge_r', {}).update({a['nome']: S['r'] for a in vao}); quem = _junta([a['nome'] for a in vao])
         if f.get('jura_pende'): f['jura_quebrou'] = f.pop('jura_pende'); L.diz(S, f"  {nm} vira as costas: quebra {L.TD.JURAS[L._dons(f).get('jura')]['nome'] if L._dons(f).get('jura') in L.TD.JURAS else 'a jura'}")
         if larga:
             f['soltou'] = larga; L.diz(S, f"  {nm} larga {'a carga' if larga == 'carga' else S['itens'][f['arma']['item']].get('nome') or 'a arma'} e corre")
             if larga == 'arma': f['sem_arma'] = True
             else: f['carga'] = {}
         if q['contra'] is None: passou = True; dado = 'ninguém pode ir atrás'
-        else: total = sum(L.d20x()) + sum(L.d20x()) + T.dados_rola(q['agil'], L.D.d) + q['soma']; passou = total >= q['contra']; dado = f"{total} contra {q['contra']}"
+        else: total = sum(L.d20x()) + sum(L.d20x()) + T.dados_rola(q['agil'], L.D.d) + q['soma']; passou = total >= q['contra']; dado = f"{total:g} contra {q['contra']:g}".replace('.', ',')
         if passou:
             for a in vao: a['estado'] = 'saiu'
             if f.get('soltou'): f['largou'] = f['soltou']
