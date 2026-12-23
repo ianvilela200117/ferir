@@ -2432,6 +2432,7 @@ def lutador(E, pid, visivel=False, **mais):
         import unica_luta; d['unicas_traz'] = unica_luta.traz(E, pid)
         ud = unica.do_dia(E, pid)
         if ud: d['unicas_dia'] = ud
+        if (m.get('veio_unica') or {}).get('v') not in (None, 'comum'): d['marca'] = dict(d.get('marca') or {}, veio_unica=copy.deepcopy(m['veio_unica']))      # (a equipe, veio) o veio da única dele vai à luta (unica.ficha o lê); quem não tem veio não leva nada
         for k in ('classe', 'classe2'):
             if d.get(k) and str(d[k].get('chave')).count('+') == 2: d[k]['P'] = list(_tcl().do_registro(d[k], E['relogio']['semente'])[0])
     if p.get('jogador') and m.get('vistos_ev') and (d.get('classe') or ((E.get('mundo') or {}).get('oculto') or {}).get('entrada/4') is not None): d['conta_golpes'] = True

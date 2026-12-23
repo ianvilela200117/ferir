@@ -12,7 +12,7 @@ VEIOS = ('fundo', 'largo', 'leve')                           # os três; sem vei
 COMUM = 'comum'
 NOME = {'fundo': 'FUNDO', 'largo': 'LARGO', 'leve': 'LEVE', 'comum': 'COMO TODO MUNDO'}
 DIZ = {'fundo': 'vale um degrau acima e custa o dobro, e o deixa exposto na luta e mais cansado fora dela', 'largo': 'um uso a mais, e a vez a mais custa o dobro e 1 de cansaço', 'leve': 'metade do preço e sem gastar ação, mas vale um degrau abaixo (na Recebida, três quartos)', 'comum': 'a regra de sempre'}
-PORQUE = {'fundo': 'o número dela não cresce', 'largo': 'ela não se conta por vezes, ou a segunda vez nunca viria', 'leve': 'o preço dela não se parte, ou ela não teria o que perder em troca'}      # por que um veio não serve a uma habilidade
+PORQUE = {'fundo': 'o número dela não cresce', 'largo': 'ela não se conta por vezes, ou a segunda vez nunca viria', 'leve': 'o preço dela não se parte, ou ela não teria o que perder em troca, ou seria um golpe de graça'}      # por que um veio não serve a uma habilidade
 LETRA = {'a': 'fundo', 'b': 'largo', 'c': 'leve', 'd': 'comum'}      # as respostas da sexta pergunta da criação
 
 # ---------- OS TRÊS NÚMEROS ----------
@@ -88,7 +88,7 @@ DAS_PASSIVAS = set("""a_cada_usos acerto_livre couro cura_a_mais dias_vezes dose
 pv_por_ponto recargas remate_solto resiste_apagar saidas sente volta_sem_pagar_dias""".split())
 SEM_FIM = 99                                                 # "até o fim da luta", "a qualquer distância", "todos": não cresce nem encolhe
 TETO = {'dano': 1.4, 'chance': 0.9, 'reduz': 0.9, 'reduz_feitico': 0.9, 'quebra': 0.67, 'materia_volta': 0.8, 'resiste': 0.9, 'levanta_pct': 0.95, 'segundo_alvo': 1.0, 'cada_um_vale': 1.0, 'repouso_de_pe': 1.0, 'repouso_ermo': 1.0,
-        'devolve': 1.0, 'devolve_mana': 0.6, 'adianta': 1.0, 'pv_teto': 0.4, 'encontro': 0.75, 'protecao_alvo': 0.6, 'golpe_livre': 1.6, 'pv_abaixo': 0.8, 'pv_abaixo_eu': 0.8, 'dano_teto': 0.4, 'coleta_vezes': 1.0,
+        'devolve': 1.0, 'devolve_mana': 0.6, 'adianta': 1.0, 'pv_teto': 0.4, 'encontro': 0.75, 'protecao_alvo': 0.6, 'golpe_livre': 1.4, 'pv_abaixo': 0.8, 'pv_abaixo_eu': 0.8, 'dano_teto': 0.4, 'coleta_vezes': 1.0,
         'cura_do_dano': 1.0, 'cura_pct': 0.5, 'sangra_se_ataca': 0.9, 'dano_quem_passa': 0.9, 'dano_raio': 1.6, 'vezes': 2.4, 'cura_vale': 2.5, 'atordoa': 18, 'derruba': 18, 'acerto_teto': 10, 'defesa_teto': 10,
         **dict.fromkeys(('acerto', 'acerto1', 'acerto_alvo', 'acerto_bicho', 'acerto_depois', 'acerto_do_aliado', 'acerto_fora', 'acerto_malditos', 'amigo_mais', 'cobertura', 'conjuracao', 'coragem', 'coragem_alvo', 'defesa', 'defesa_alvo',
                          'defesa_contra', 'defesa_de_longe', 'defesa_do_aliado', 'firmeza', 'firmeza_alvo'), 8), 'resist': 12}      # o tamanho (sem o sinal) que o FUNDO não passa (o número fixo para nos 8, a lei da casa); o que já passa disto no catálogo fica como está
@@ -117,7 +117,8 @@ TURNOS_NELE = {'cara_ou_corte', 'corte_penitencia', 'divida_dois_passos', 'foice
                'decalque', 'risco_giz'}
 # O QUE A MEDIDA MANDOU CORTAR (300 duelos por casa: o que passou do teto da raridade perde o que passou)
 SEM_QUARTO = {'haste_fincada', 'tiro_de_aviso'}              # na luta, o FUNDO destas é o de fora dela: o degrau de cima e só; na Plena, um quarto a mais (e não metade)
-SEM_CRESCER = {('tiro_de_aviso', 'alvos')}                   # estes números o FUNDO não aumenta na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça
+SEM_CRESCER = {('tiro_de_aviso', 'alvos'), ('gota_forte', 'doses_que_entram'), ('obra_prometida', 'soma_parte'), ('ferro_com_sede', 'soma_parte')}      # estes números o FUNDO não melhora na Plena: cada alvo do Tiro de Aviso é um tiro inteiro de graça,
+                                                             # a Gota Forte com uma dose a menos faria prata, e as duas da forja passariam a chance de quem está um degrau acima (a lei da escada, REGRAS 33.14)
 SEGUNDA_MENOR = {'mao_dono', 'salto_da_vara'}                # na luta, a vez a mais do LARGO destas ainda vale um degrau abaixo (na Recebida, três quartos)
 SEGUNDA_SEM = {'onde_a_seta_cai': ('golpe_livre',)}          # e a destas vem sem isto: na segunda vez ele muda de lugar, e não há outra flecha na corda
 # onde um veio não se oferece: a Mana guardada pela metade do preço voltaria maior do que entrou; o feitiço repetido e o tiro à espera, sem gastar ação, eram um feitiço e um tiro de graça (+28 e +23)

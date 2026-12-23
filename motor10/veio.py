@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # MOTOR 10 — O VEIO DA ÚNICA (a equipe; projeto/etapa_310/DESENHO_EQUIPE.md, seção 6). "Cada classe também deve ter habilidades especiais, habilidades únicas" (o pedido do jogador)
 """A sua única não é igual à do outro. A habilidade única vem com a classe, e quem tem a mesma classe tem a mesma habilidade; o VEIO é como ela mora em VOCÊ:
-  FUNDO   os números do degrau de cima (na Plena, um quarto a mais no efeito), pelo dobro do preço; na luta, quem a usou fica exposto; fora dela, cansa
+  FUNDO   os números do degrau de cima (na Plena, um quarto a mais no efeito), pelo dobro do preço. Fora da luta, cansa 1. Na luta, onde o preço pesa mais, ainda um quarto a mais por cima disso (na Plena, metade a mais),
+          e quem a usou fica exposto quando o turno dele acaba, até o fim da rodada
   LARGO   um uso a mais, com os números do degrau dele; a vez a mais custa o dobro e 1 de cansaço
   LEVE    metade do preço e sem gastar ação, com os números do degrau de baixo (na Recebida, três quartos do efeito)
 Quem não escolhe tem a de todo mundo (o COMUM), e nada muda para ele. Escolhe-se ao nascer (a sexta pergunta da criação) e troca-se uma vez, ao chegar a Firmada.

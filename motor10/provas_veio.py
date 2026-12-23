@@ -11,6 +11,7 @@ VE7 NA LUTA: o que se paga é o que se disse; a LARGA vale uma vez a mais (e a v
 VE8 FORA DA LUTA: as ordens da oficina, do ermo e da gente saem com cada veio, pagam o preço dele, não fazem prata nem deixam o mundo torto; a obra começada guarda o veio com que começou.
 VE9 A FAIXA: cada única de luta com número, em cada veio, dentro da escada da raridade dela (dados/medida_veio.json, com a assinatura dos números), e uma amostra medida agora.
 VE10 O SAVE QUE JÁ NASCEU: sem a marca, a MESA é a mesma letra por letra; ninguém do mundo tem veio.
+VE11 DO MUNDO À LUTA E DE VOLTA: quem nasceu com veio entra na luta com ele pelo comando do jogo (ato.py luta), a ordem sai, e o preço do veio fica no corpo e na carga depois do fecho.
 Uso: python3 provas_veio.py [N] [ve1 ve7 ...]      (N: os duelos de cada casa da amostra da VE9, e o tamanho das outras; sem ele, 100)
      python3 provas_veio.py guarda N [quais]         (mede e guarda em dados/medida_veio.json; N duelos por casa. quais: as chaves, com vírgula; "fora": só as que estão fora da faixa)
 """
@@ -49,6 +50,7 @@ def ve1(n):
         if c not in preco: R[f'o número "{c}" (de {k}) tem um lugar, e um só, no que é efeito ({", ".join(onde) or "nenhum"})'] = len(onde) == 1
     chaves = {veio._sem(k) for k in USAVEIS}
     ex = [k for k, _ in V.MINIMO] + list(V.SO_UMA) + list(V.JUNTO) + list(V.SOBRA) + list(V.GUARDA_ABERTA) + list(V.LEVE_PERDE) + list(V.TURNOS_NELE) + [k for k, _ in V.SEM_VEIO] + [k for k, _ in V.AO_CONTRARIO]
+    ex += list(V.SO_UMA_NA_LUTA) + list(V.SEM_PAGAR) + list(V.SEM_QUARTO) + list(V.SEGUNDA_MENOR) + list(V.SEGUNDA_SEM) + [k for k, _ in V.SEM_CRESCER]
     for k in sorted(set(ex)): R[f'a exceção "{k}" é de uma habilidade que existe e se usa'] = k in chaves
     R['os três veios e o de todo mundo têm nome, frase e letra; os três, o porquê de não servir'] = all(v in V.NOME and v in V.DIZ and v in V.LETRA.values() for v in V.VEIOS + (V.COMUM,)) and all(v in V.PORQUE for v in V.VEIOS)
     return _fim('VE1 AS TABELAS: todo número do catálogo das que se usam é preço, janela ou efeito de um jeito só, e cada exceção é de habilidade que existe', R, f'{len(tem)} números em {len(USAVEIS)} habilidades')
@@ -128,6 +130,9 @@ def ve2(n):
             else:
                 x = veio.numeros(o, g, v, q, True); junto = V.JUNTO.get(veio._sem(k)) if q != 'luta' else None
                 if any(mu.get(c) for c in mu if c != junto) or pm != pb: ruins.append(f'{onde}: a vez de sempre mudou')
+                mx = _muda(b, x, s); menor = q == 'luta' and (s in V.SEGUNDA_MENOR or s in V.SEGUNDA_SEM)      # a vez a mais faz o mesmo; só nas que a medida mandou cortar ela vale menos, e nunca mais
+                if not menor and any(mx.get(c) for c in mx if c != junto and c != 'cansaco'): ruins.append(f'{onde}: a vez a mais não faz o mesmo')
+                if menor and (1 in [w for c, w in mx.items() if abaixo.get(c) != -1] or -1 not in mx.values()): ruins.append(f'{onde}: a vez a mais devia valer menos, e nunca mais')
                 if m.get('usos') != b['usos'] + V.USO_LARGO or set(jan) != {'usos'}: ruins.append(f'{onde}: a conta não cresceu de um ({jan})')
                 quer = {c: 2 * w for c, w in pb.items()}; quer.update({} if (b.get('cansaco') or 0) < 0 else {'cansaco': quer.get('cansaco', 0) + V.CANSA_LARGO})
                 if (b.get('cansaco') or 0) < 0 and x['cansaco'] != b['cansaco'] + V.CANSA_LARGO: ruins.append(f'{onde}: a vez a mais não cansa')
@@ -567,7 +572,53 @@ def ve10(n):
     return _fim('VE10 O SAVE QUE JÁ NASCEU não sente nada: sem a marca, tudo como sempre (a entrada no save não é preciso)', R)
 
 
-BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10)
+# ---------- VE11 do mundo à luta, e de volta ----------
+def ve11(n):
+    """o caminho do jogo inteiro: nasce, abre a luta pelo ato.luta_nova (quem leva a pessoa é o estado.lutador), dá a ordem pelo ato.luta_roda até acabar, e o fecho devolve o preço ao mundo"""
+    import ato, pessoas
+    ruins = []; vistos = set(); conta = dict(lutas=0, usos=0, mais=0, expostos=0); mudo = 0
+    with rascunho() as d:
+        E0 = mundo(); quieto(cria.perguntas, E0); bs = cria.bercos(E0); cen = os.path.join(d, 'cen.json')
+        for i, x in enumerate(bs):
+            for j, b in enumerate(TB.BUILDS[x['molde']]):
+                k = veio.a_unica(dict(classe=dict(chave=b['classe']))); o = U.HABS[k]
+                if k in vistos: continue                    # (uma build por única)
+                vistos.add(k)
+                if n < 100 and len(vistos) % 3 != 1: continue
+                for v in (None,) + V.VEIOS:
+                    E = mundo(); pid, _ = _nasce(E, i, 'abc'[j], v); p = E['gente'][pid]; nm = f"{b['nome']} {v or 'sem veio'}"; serve = v in V.VEIOS and veio.serve(o, 0, v, 'luta')
+                    for so_visto in (False, True):
+                        u = (pessoas.ficha(estado.lutador(E, pid, visivel=so_visto)).get('unicas') or {}).get(k)
+                        if u is None: mudo += 1
+                        elif u.get('v') != (v if serve else None): ruins.append(f"{nm}: na ficha da luta o veio é {u.get('v')}")
+                    if u is None or not U.palavras(o): continue
+                    json.dump(dict(A=[dict(id=pid)], B=[dict(nome='Bruto', nivel=2, veste=dict(arma=['espada', 'Comum'], armadura=['couro', 'Comum']))], inicio='perto', luz=True), open(cen, 'w', encoding='utf-8'))
+                    c = p.setdefault('carga', {}); [c.__setitem__(m, 6) for m in ('erva:0', 'couro:0', 'cura:0')]; p['moedas'] = 60; c0, k0, m0 = dict(c), p['corpo']['cansaco'], p['moedas']; luta.semente(500 + i * 10 + j); arq = f'v{i}{j}{v}.json'
+                    quieto(ato.luta_nova, E, cen, arq); log = ''; caminho = os.path.join(d, 'lutas', arq); f = None
+                    for _ in range(60):
+                        S = json.load(open(caminho, encoding='utf-8')); f = next(y for y in S['L'] if y.get('id') == pid)
+                        if S['fim']: break
+                        t = PL.a_ordem(S, f, k, teima=True) if k in unica_luta.FEITIO else None; t = [t.replace('Dono: ', f['nome'] + ': ', 1)] if t else []
+                        try: log += quieto(ato.luta_roda, E, caminho, t)
+                        except SystemExit as e: ruins.append(f'{nm}: a ordem {t} foi recusada: {str(e)[:120]}'); break
+                    conta['lutas'] += 1; q = ((f.get('unica_usos') or {}).get(k) or [0])[0]; conta['usos'] += q; b0 = veio._base(o, 0, 'luta'); p = E['gente'][pid]
+                    if not S['fim']: ruins.append(f'{nm}: a luta não acabou'); continue
+                    mau = estado.valida(E)
+                    if mau: ruins.append(f'{nm}: o estado: {mau[0][:100]}')
+                    if p['estado'] != 'vivo': continue
+                    if v == 'largo' and serve and q > (b0.get('usos') or 0): conta['mais'] += 1
+                    if v == 'fundo' and serve and q: conta['expostos'] += 'foi fundo e ficou exposto' in log
+                    if q > (veio.numeros(o, 0, v, 'luta').get('usos') if serve else b0.get('usos') or 0): ruins.append(f'{nm}: usou {q} vezes')
+                    if p['corpo']['cansaco'] < k0 + M.LUTA_CANSA + (f.get('cansa_mais') or 0): ruins.append(f"{nm}: o cansaço do preço não voltou ({p['corpo']['cansaco']})")
+                    if v == 'largo' and serve and q > (b0.get('usos') or 0) and not (f.get('cansa_mais') or 0) >= V.CANSA_LARGO: ruins.append(f'{nm}: a vez a mais não cansou')
+                    for m, w in (f.get('uni_gasto') or {}).items():
+                        if p['carga'].get(m, 0) > c0.get(m, 0) - w: ruins.append(f'{nm}: a carga não desceu ({m} {w})')
+                    if (f.get('uni_prata') or 0) > 0 and p['moedas'] > m0 - f['uni_prata'] + 1: ruins.append(f'{nm}: a prata do preço não saiu')
+    return ('VE11 DO MUNDO À LUTA E DE VOLTA: quem nasceu com veio entra na luta com ele (pela ficha que o estado dá, a da luta e a da MESA), a ordem sai pelo comando do jogo, e o preço do veio (o cansaço, a carga, a prata) fica no mundo depois do fecho; quem não escolheu entra com a de todo mundo',
+            f"{len(vistos)} únicas de quem nasce, {conta['lutas']} lutas até o fim, {conta['usos']} usos, {conta['mais']} lutas com a vez a mais do LARGO, {conta['expostos']} em que o FUNDO o deixou exposto" + (f': ERRADO ({len(ruins)}): ' + ' · '.join(ruins[:6]) if ruins else ''), not ruins and conta['usos'] > 0 and not mudo)
+
+
+BANCO = dict(ve1=ve1, ve2=ve2, ve3=ve3, ve4=ve4, ve5=ve5, ve6=ve6, ve7=ve7, ve8=ve8, ve9=ve9, ve10=ve10, ve11=ve11)
 def provas(n=100, so=None):
     out = []
     for k, f in BANCO.items():
