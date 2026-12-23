@@ -98,7 +98,7 @@ Nos comandos da masmorra e da mão na bolsa, a palavra desconhecida **recusa com
 | SO1 | a boca: ninguém sai antes da ordem, e `grupo: segurar` não mexe em quem comanda |
 | SO2 | no escuro, nenhuma recusa nem tela conta quantos são ou o que a sala guarda |
 | SO3 | a chance da mesa é a do dado, em cada gesto; o que falha acorda a sala e não tira nada do lugar |
-| SO4 | o ladino só não rende mais do que o grupo, e corre risco |
+| SO4 | o ladino só não rende mais do que o grupo, corre risco, e sempre há saída de lá |
 | SO5 e SO6 | a prata sai da bolsa da vítima, o alerta sobe e some, e nada anda antes da multa ou do cepo |
 | SO7 | com 0 de prata há sempre um caminho; de dia, o honesto e o torto |
 | SO8 | a renda do furto, em 28 dias: ficando numa vila só, até a diária do ofício do mesmo grau (com 10% de folga); andando por quatro vilas, até 1,6 diária, com a estrada no meio |
@@ -106,17 +106,17 @@ Nos comandos da masmorra e da mão na bolsa, a palavra desconhecida **recusa com
 | SO10 | todo comando que o texto diz existe |
 | SO11 | o macaco: atos ao acaso, e nada quebra |
 
-Medido (SO8), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta não baixa); quem anda acha a vila seguinte calma, e por isso rende mais, com a estrada, a cama e a fama de Mão-Leve por conta dele:
+Medido (SO8, `provas_sombra.py 300`), em prata por dia, em 28 dias. Quem fica gasta a vila (o alerta não baixa); quem anda acha a vila seguinte calma, e por isso rende mais, com a estrada, a cama e a fama de Mão-Leve por conta dele:
 
 | A mão | Agilidade | Uma vila só | Quatro vilas | A diária do ofício do mesmo grau |
 | --- | --- | --- | --- | --- |
-| Iniciante | 60 | 1,0 | 0,8 | 6 |
-| Iniciante | 80 | 3,7 | 6,6 | 6 |
-| Treinado | 70 | 3,1 | 6,2 | 12 |
-| Treinado | 85 | 8,1 | 13,2 | 12 |
-| Mestre | 75 | 6,6 | 10,7 | 20 |
-| Mestre | 90 | 11,6 | 20,5 | 20 |
-| Lendário | 95 | 17,2 | 27,8 | 20 |
+| Iniciante | 60 | 0,8 | 1,1 | 6 |
+| Iniciante | 80 | 3,9 | 6,5 | 6 |
+| Treinado | 70 | 4,0 | 6,9 | 12 |
+| Treinado | 85 | 7,0 | 12,4 | 12 |
+| Mestre | 75 | 7,2 | 11,6 | 20 |
+| Mestre | 90 | 10,5 | 19,0 | 20 |
+| Lendário | 95 | 16,2 | 27,7 | 20 |
 
 ### O que muda nos outros capítulos
 

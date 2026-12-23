@@ -391,6 +391,8 @@ def ronda(E, pid, mid, lim=.85, blocos=6, conta=None):
                 if c >= lim and tesouro(sid) and not (isinstance(gd, dict) and not gd.get('aberto')) and (o := _o_que(E, pid, d, lim)): C['gestos'] += 1; quieto(MS.pegar, E, pid, o); continue
                 vs = [v for v in livre(sid) if v != d.get('anterior')]
                 if c >= lim and vs: C['largo'] += 1; quieto(MS.contornar, E, pid, vs[0]); continue
+                fora = [v for v in d.get('caminho') or () if v in sombra.saidas(E, d) and v != d.get('anterior')][-1:]      # voltando, com gente entre ele e a escada: passa ao largo para o lado da saída, com a chance que houver (o recuo o levava para dentro outra vez, sem fim)
+                if fora: C['largo'] += 1; quieto(MS.contornar, E, pid, fora[0]); continue
                 larga.add(sid); quieto(MS.recuar, E, pid); continue
             if fecha: tenta[sid] = tenta.get(sid, 0) + 1; quieto(MS.abrir, E, pid, 'guardado', como); continue
             if tesouro(sid) and not (isinstance(gd, dict) and not gd.get('aberto')) and ('p', sid) not in larga: larga.add(('p', sid)); quieto(MS.pegar, E, pid); continue
@@ -400,6 +402,7 @@ def ronda(E, pid, mid, lim=.85, blocos=6, conta=None):
             C.setdefault('recusas', []).append(str(x)[:90]); d = MS.descida(E['gente'][pid]) or {}
             if d.get('fase') == 'anda': larga.update(MS._viz(E, sid))
             else: quieto(MS.larga, E, pid, 'a ronda da prova não achou a saída'); break
+    else: C['sem_fim'] = C.get('sem_fim', 0) + 1; quieto(MS.larga, E, pid, 'a ronda da prova não acabou') if MS.descida(E['gente'][pid]) else None      # o robô que não sai lá de dentro é defeito, dele ou da masmorra: a SO4 acusa
     return C
 
 
@@ -416,11 +419,11 @@ def so4(n):
                 E['gente']['eu']['corpo'] = dict(fome=0, sono=0, cansaco=0); E['gente']['eu']['pv'] = estado.pv_max(E['gente']['eu']); ronda(E, 'eu', 'cripta', conta=C)
                 quieto(ato.esperar, E, 'eu', max(1, (2 - E['relogio']['bloco']) % 6 or 6)) if E['gente']['eu']['estado'] == 'vivo' else None
             L['morreu'] += E['gente']['eu']['estado'] != 'vivo'; L['prata'] += (a0 - sum(int(estado.livre(E, x).get('prata', 0)) for x in MS.salas(E, 'cripta'))) if E['gente']['eu']['estado'] == 'vivo' else 0
-            L['dias'] += max(1, (estado.agora(E) - d0) / 6); L['visto'] += C['visto']; L['gestos'] += C['gestos']; L['ruim'] += prata(E) != p0 or bool(estado.valida(E))
+            L['dias'] += max(1, (estado.agora(E) - d0) / 6); L['visto'] += C['visto']; L['gestos'] += C['gestos']; L['sem_fim'] = L.get('sem_fim', 0) + C.get('sem_fim', 0); L['ruim'] += prata(E) != p0 or bool(estado.valida(E))
     a, b = L['prata'] / k, G['prata'] / max(4, n // 30)
     R[f'o ladino só leva {a:.0f} de prata da cripta em três rondas, e o grupo {b:.0f} em dez dias'] = 0 < a <= b
     R[f'tem risco: visto {L["visto"] / k:.1f} vezes por vida, morreu em {L["morreu"] / k:.0%}'] = L['visto'] > 0
-    R['a prata fecha e o save fica inteiro'] = not L['ruim']
+    R['a prata fecha e o save fica inteiro'] = not L['ruim']; R['de lá se sai: nenhuma ronda fica rodando sem fim'] = not L['sem_fim']
     return _fim('SO4 A CRIPTA DO LADINO SÓ', R, f"o ladino só leva {a:.0f} de prata em três rondas ({L['gestos'] / k:.1f} gestos, visto {L['visto'] / k:.1f} vezes, morto em {L['morreu'] / k:.0%} das vidas); o grupo, {b:.0f} em dez dias")
 
 
