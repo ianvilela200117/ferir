@@ -53,8 +53,9 @@ LINHAS = 10                 # as linhas de ordem, no máximo (com dois comandado
 MINIMO = 3                  # e nunca menos que estas, por mais cheia que a tela esteja
 TELA = 2500                 # bytes de uma parada inteira, com o registro do que aconteceu
 RODAPE = 135                # o que o ato.py ainda escreve embaixo do quadro
-TEXTO = (90, 60, 40, 40, 0)      # quanto do "o que faz" cabe na linha: encolhe até a tela caber ...
-TEXTO_LINHAS = (8, 7, 6, 4, 3)   # ... com pelo menos tantas linhas de ordem em cada tamanho (o resto vai na linha "também")
+# a tela encolhe até caber, passo a passo: (quantas letras do "o que faz" cabem na linha, com pelo menos quantas linhas de ordem, e se ainda leva o "não agora" e o "valem sozinhas"). A ordem que perde a linha
+# vai no "também"; o que uma técnica faz é das últimas coisas a sair (o nome dela sozinho não diz nada a quem a lê pela primeira vez)
+TEXTO = ((90, 8, True), (60, 7, True), (40, 6, True), (40, 4, False), (0, 3, False))
 SOZINHAS_BYTES = 200        # "valem sozinhas" e "não agora", no máximo
 
 # ---------- 5. a aberta ----------
