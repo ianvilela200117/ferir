@@ -504,6 +504,7 @@ def luta_fecha(E, S, arq_luta=None):
         else: E['turno']['notas'].extend(f"{E['gente'][pid]['nome']}: {x}" for x in sb)
     import classe                                           # (a parte 2, fase 4) a luta e a classe do personagem: a luta vencida, o feito, a prova, o voto quebrado, o feito torto (depois de a luta fechar: o evento "classe" não entra com luta aberta)
     if classe.vale(E): linhas += [f"  {x}" for x in classe.da_luta(E, S)]
+    import batida; linhas += [f"  {x}" for x in batida.da_luta(E, S, arq_luta)]      # (a equipe, porta) a luta da noite de guarda: as contas do mato, a paga, a história que se fecha
     return 'A LUTA VOLTOU AO ESTADO:\n' + '\n'.join(linhas)
 
 

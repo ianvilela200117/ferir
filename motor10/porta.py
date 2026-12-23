@@ -245,6 +245,13 @@ def vence(E, xid, porque):
     import batida; return batida.responde(E, k, xid, E['mundo']['caixa'][xid]['padrao'], porque)
 
 
+def negocia(E, xid, o_que, degrau):
+    """(fala._caixa_pedido) o pedido de quem bateu à porta, negociado pelo mesmo teste de fala: (degrau, o que muda, os efeitos). None: não é um deles (o do fio só tem prazo, e vai pelo caminho de sempre)"""
+    k = _eu(E)
+    if not dela(E, xid) or _do_fio(E, k, xid): return None
+    import batida; return batida.negocia(E, k, xid, o_que, degrau)
+
+
 # ---------- 2. o quadro de perto ----------
 def a_um_dia(E, lid, ate=None):
     """{lugar de povo: blocos de estrada aberta} a até um dia daqui (o próprio, 0)"""
@@ -268,29 +275,46 @@ def matos(E, lid):
 def _conta(E, pid, esp, n):
     """a chance pela conta de sempre (conta.chance), barata: serve à missão que outro pôs no quadro, e poupa a medida da fera sem esperança"""
     import conta, bichos
-    try: return conta.chance([estado.lutador(E, pid)], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n))
+    try: return conta.chance([inteiro(E, pid)], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n))
     except (SystemExit, KeyError, ValueError, ZeroDivisionError): return 0.0
 
 
-def mede(E, A, B, k=None):
-    """em quantas de k lutas de verdade o lado A vence, com um dado à parte (o da luta do jogo não anda): (vence, morre alguém do lado A)"""
+def mede(E, A, B, basta=0, risco=1, k=None):
+    """k lutas de verdade do lado A contra o B, com um dado à parte (o da luta do jogo não anda): (vence, morre alguém de A, morre o primeiro de A). Para cedo quando já não chega a `basta`
+    de vitória, ou quando o primeiro já morreu mais que `risco`"""
     import copy, luta
-    k = k or P.MEDE; guarda = luta.D; luta.semente(31); v = m = 0
+    k = k or P.MEDE; guarda = luta.D; luta.semente(31); v = m = m1 = n = 0
     try:
-        for _ in range(k):
-            S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), quieto=True); luta.corre(S, interativo=False); v += S['fim'] == 'A'; m += any(f['lado'] == 'A' and f['estado'] == 'morto' for f in S['L'])
+        while n < k and v + k - n >= basta * k and m1 <= risco * k:
+            S = luta.nova(copy.deepcopy(A), copy.deepcopy(B), quieto=True); luta.corre(S, interativo=False); foi = [f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A']; n += 1
+            v += S['fim'] == 'A'; m += any(foi); m1 += next((f['estado'] == 'morto' for f in S['L'] if f['lado'] == 'A' and f['nome'] == A[0]['nome']), False)
     finally: luta.D = guarda
-    return v / k, m / k
+    return v / n, m / n, m1 / n
+
+
+def inteiro(E, k):
+    """o lutador descansado, sem ferida e com a Mana cheia: o que está "ao alcance" não depende do cansaço de hoje (o prazo é de dias)"""
+    p = E['gente'][k]; q = dict(p, pv=estado.pv_max(p), feridas=[], corpo=dict(fome=0, sono=0, cansaco=0)); q.update({'mana': estado.mana_max(p)} if isinstance(p.get('mana'), int) else {})
+    return estado.lutador(dict(E, gente={**E['gente'], k: q}), k)
+
+
+_MEDIDA = {}      # (o lutador inteiro, a fera) -> a chance: a mesma pessoa com as mesmas peças não se mede duas vezes no mesmo comando
 
 
 def chance_fera(E, pid, esp, memo=None):
-    """a chance de ele vencer, sozinho, com o corpo e as peças de agora, o menor bando desta fera (medida em lutas de verdade): é com esse que ele escolhe brigar; o bando maior, ele deixa passar"""
+    """a chance de ele vencer, sozinho, descansado e com as peças de agora, o menor bando desta fera (medida em lutas de verdade): é com esse que ele escolhe brigar; o bando maior, ele deixa
+    passar. A fera que o mata mais que P.MORRE das vezes fica abaixo do alcance, por mais que ele vença as outras"""
     if memo is not None and esp in memo: return memo[esp]
-    import bichos
-    n = estado.especie(esp)['bando'][0]; c = _conta(E, pid, esp, n)
-    if c >= 0.12: c = mede(E, [estado.lutador(E, pid)], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n))[0]
-    if memo is not None: memo[esp] = c
-    return c
+    import bichos, json
+    A = inteiro(E, pid); k = (json.dumps(A, sort_keys=True, default=str), esp)
+    if k not in _MEDIDA:
+        n = estado.especie(esp)['bando'][0]; c = _conta(E, pid, esp, n)
+        if c >= 0.12:
+            c, _, m = mede(E, [A], bichos.bando(esp, estado.sorte_fixa(E, f'porta|bando|{esp}'), n=n), P.ALCANCE, P.MORRE)
+            if m > P.MORRE: c = min(c, P.ALCANCE - 0.01)
+        _MEDIDA[k] = c
+    if memo is not None: memo[esp] = _MEDIDA[k]
+    return _MEDIDA[k]
 
 
 def _ha_fera(E, er, esp, n):
@@ -370,10 +394,10 @@ def como(E, m):
 def _candidatas(E, pid, lid, memo):
     """o que dá para pedir neste lugar a quem tem a mão dele: ([caça], [colheita]), cada uma (peso, tipo, mato, alvo, (de, a), paga por unidade, papéis, porquê)"""
     import caca
-    c = []; k = []
+    c = []; k = []; L = _m(E, pid).get('L') or {}; ja = L.get('esp') if L.get('mod') == 'fera' else None      # a fera que alguém já lhe pediu não vai também ao quadro: o mesmo bicho não se paga duas vezes
     for er in matos(E, lid):
         for esp, (nn, pg, pq) in P.CACA.items():
-            if _ha_fera(E, er, esp, nn[1]) and chance_fera(E, pid, esp, memo) >= P.ALCANCE: c.append((estado.especie(esp)['nivel'], 'caça', er, esp, nn, pg, P.CACA_PAPEIS, pq))
+            if esp != ja and _ha_fera(E, er, esp, nn[1]) and chance_fera(E, pid, esp, memo) >= P.ALCANCE: c.append((estado.especie(esp)['nivel'], 'caça', er, esp, nn, pg, P.CACA_PAPEIS, pq))
         for bem, (nn, pg, papeis, pq) in P.COLHE.items():
             if caca.coleta_de(E, er).get(bem, 0) < nn[1] * P.COLHE_FOLGA: continue
             ch, rende = caca.coleta_conta(E, pid, er, bem); k.append((round(ch, 3), 'entrega', er, bem, (nn[0], max(nn[0], min(nn[1], round(rende * P.COLHE_BLOCOS)))), pg, papeis, pq))
@@ -544,9 +568,8 @@ def entrada(E):
 def nasce(E, pid):
     """(cria.nasce) o primeiro dia: quem o criou fica escrito, o quadro de perto, a conta de quando a porta bate, e o pedido do fio, com a pergunta já aberta"""
     if not vale(E) or not _vivo(E, pid): return
-    import batida
     pai = next((k for k, t in (E['gente'][pid].get('lacos') or {}).items() if t in P.CRIOU), None); rs = estado.sorte_fixa(E, f'porta|nasce|{pid}|{_nm(E, pid)}')
-    m = dict(_m(E, pid), desde=_dia(E), prox=_dia(E) + rs.randint(*batida.B.PRIMEIRA)); m.update({'criou': pai} if pai else {})
+    m = dict(_m(E, pid), desde=_dia(E), prox=_dia(E) + rs.randint(*P.PRIMEIRA)); m.update({'criou': pai} if pai else {})
     estado.aplica(E, 'gera', [_poe(pid, m)], onde=E['gente'][pid]['lugar'], quem=[pid], texto='quem o criou, e a conta da porta (segredo do Mestre)')
     garante(E, pid); _fio_na_porta(E, pid)
 
@@ -579,7 +602,7 @@ def ver(E, pid):
     c = lar(E, pid); L = [f"Onde você está: {'come e dorme sem pagar, ' + lar_diz(E, c) if c else 'cama e comida se pagam'}."]
     F = fio.de(E, pid)
     if F: L.append(f"O fio: {fio.pista(E, F)} (`fio.py ver`).")
-    return '\n'.join(L + (batida.mesa(E, pid) or ['Ninguém espera nada de você agora.']))
+    return '\n'.join(L + batida.ver(E, pid))
 
 
 def main(a=None):
@@ -589,9 +612,7 @@ def main(a=None):
     if not vale(E): sys.exit('a porta ainda não entrou neste mundo (`etapa310.py entrada`)')
     import batida
     if a[0] == 'ver': print(ver(E, pid)); return
-    if a[0] == 'faz':
-        if a[1:] not in ([], ['calma']) and not (len(a) == 2 and a[1] in batida.B.MODOS): sys.exit(f"use: `porta.py faz` ou `porta.py faz calma` (veio \"{' '.join(a[1:])}\"). Nada mudou.")
-        print(batida.faz(E, pid, a[1] if len(a) > 1 else None))
+    if a[0] == 'faz': print(batida.faz(E, pid, a[1:]))
     else: print(batida.larga(E, pid))
     estado.grava(E)
 

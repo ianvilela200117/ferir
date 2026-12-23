@@ -47,8 +47,9 @@ SINAL = {                   # o que a rua conta quando o relógio do inimigo and
 PERTO_BLOCOS = 6            # onde o personagem está, e nos lugares a até tantos blocos de estrada aberta (um dia), o quadro tem uma missão que ele alcança
 ALVO_BLOCOS = 2             # o mato dela fica a até tantos blocos do quadro
 ALCANCE = 0.70              # a caça só serve se ele, sozinho, com o corpo e as peças de agora, vence o menor bando dela em tantas vezes (MEDE lutas de verdade, no mesmo motor da luta)...
-MEDE = 24                   # ... e a missão que outro pôs no quadro, pela conta de sempre (conta.chance), a partir de ALCANCE_CONTA
-ALCANCE_CONTA = 0.60
+MEDE = 60
+MORRE = 0.15                # ... e se não morre em mais que tantas delas (vencer nove em dez e morrer na outra não é "ao alcance")
+ALCANCE_CONTA = 0.60        # a missão que outro pôs no quadro serve pela conta de sempre (conta.chance), a partir daqui
 CACA = {                    # a fera: (de quantas a quantas cabeças ela pede, a paga por cabeça, o porquê). Só bicho Comum e Incomum: nada de chefe, nada de gente
     'corça':    ((1, 2), 8, 'comem a horta de noite'), 'ratazana': ((3, 4), 5, 'roem o celeiro'), 'javali': ((1, 1), 14, 'revira a roça'),
     'lobo':     ((2, 3), 24, 'levam as ovelhas'), 'surucucu': ((1, 1), 36, 'mordeu gente na lavoura'), 'urso': ((1, 1), 48, 'rondou as casas'),
@@ -89,3 +90,84 @@ FEIRA_SOBRA = 8             # ... que é isto, e não sai do bolso de ninguém
 CRIOU = ('pai', 'mãe', 'mestre')       # os laços de quem o criou (sem o marco do nascimento, vale o laço)
 OFICINA = ('ferreiro', 'taverneiro', 'alquimista', 'encantador', 'sacerdote', 'senhor', 'ancião', 'capitão')      # quem paga o jornal em cama e comida, quando o caixa está vazio
 HOSPEDE_MAX = 14            # a hospedagem ganha (missão, jornal) não junta mais que tantos dias
+
+# ---------- 7. a porta bate para todos (batida.py) ----------
+PRIMEIRA = (2, 4)           # a primeira batida, tantos dias depois do nascimento (ou da entrada, em quem já vivia)...
+INTERVALO = (6, 12)         # ... e as outras, tantos dias depois da última. Conta junto com a encomenda com história: nunca dois pedidos abertos
+RESPOSTA = 3                # a caixa espera tantos dias pelo sim ou pelo não (calar vale "diz não")
+FOLGA = 2                   # fechado um pedido, ninguém bate antes de tantos dias
+CHANCE_ALVO = (0.58, 0.78)  # procuram-no para o que está ao alcance da mão dele: o número do teste é o mais alto que ainda lhe dá uma chance nesta faixa (sorteada). Mão melhor, caso mais difícil...
+CONTRA = (23, 45)           # ... entre estes dois números
+PAGA_CONTRA = 0.08          # e a paga sobe esta fração por ponto acima de PAGA_BASE_CONTRA
+PAGA_BASE_CONTRA = 27
+CALMA = 3                   # `porta.py faz calma`: um bloco a mais, e isto a mais no teste
+FEITICO = 2                 # quem sabe um feitiço que serve ao caso soma isto
+FIADO = 1                   # aceitar sem cobrar: a pessoa lembra isto a mais
+RECUSA_PESO, FALTA_PESO = -1, -2      # quem bateu lembra: disse não · prometeu e não veio
+VIGIA_CHANCE, VIGIA_MORRE = 0.75, 0.10         # a noite de guarda: a luta é medida antes (porta.mede), e vem o pior que ele vence em tantas vezes sem morrer em mais que tantas; se sozinho não chega, quem pediu fica ao lado dele. A mesa diz os dois números
+MUDA_PAPEIS = ('lavrador', 'ancião', 'aprendiz', 'caçador', 'mineiro', 'lenhador', 'coureiro', 'bardo', 'escriba', 'guarda', 'aventureiro')      # quem se muda de vila: ninguém de quem o lugar depende
+FEIRA_PAPEIS = ('mercador', 'lavrador', 'coureiro', 'ferreiro', 'alquimista', 'taverneiro', 'mineiro', 'lenhador', 'caçador', 'curandeiro')      # quem vai à feira da vila vizinha, e volta...
+FEIRA_VEZ, FEIRA_VOLTA = 0.35, (3, 6)      # ... tantos dias depois; e quantas vezes o motivo é este, havendo outro
+FICA_PAPEIS = ('senhor', 'capitão', 'mestre de guilda', 'nobre')      # e quem não se perde no mato
+MEDO_PASSO = 2              # quem tem medo de ficar: há uma frente no lugar neste passo ou acima
+
+MAOS = {                    # a mão de cada um, para saber a que pedido ele serve (a luta: qualquer arma)
+    'magia': ('arcano', 'encanto', 'pacto', 'fé', 'verde'), 'cura': ('cura', 'alquimia', 'fé', 'verde'), 'sombra': ('manha',), 'mato': ('caça', 'coleta', 'verde'), 'fala': ('comércio',),
+}
+BERCO_MAO = {'forja': ('luta',), 'caça': ('mato',), 'guarda': ('luta',), 'mercador': ('fala',), 'templo': ('cura', 'magia'), 'nobre': ('luta', 'fala'), 'torre': ('magia',), 'bruxa': ('magia',),
+             'druida': ('mato', 'magia'), 'botica': ('cura',), 'rua': ('sombra',)}      # e o berço soma 2 à mão que é a dele
+CARISMA_FALA = 60           # quem tem Carisma ou Empatia nisto também é procurado para falar
+
+NOITE = {'ratazana': (2, 3), 'javali': (1, 1), 'lobo': (1, 2), 'surucucu': (1, 1), 'urso': (1, 1)}      # o que vem do mato de noite, e quantos (de, a)
+OBJETOS = ('a aliança da casa', 'o livro de rezas', 'a chave do baú', 'o retrato do casamento', 'a faca de um morto', 'o sino da porta', 'o dado de osso')      # o que se quer de volta: vale para quem pede, e para mais ninguém
+
+# cada molde: a que mãos serve (e o peso), a paga de base, o prazo depois da resposta, os papéis que costumam pedir, o que se pede (depois de "Fulano pede"), e o que a pessoa lembra de quem fez
+BATE = {
+    'vigia':      dict(maos={'luta': 3, 'mato': 2, 'sombra': 1}, paga=14, prazo=4, papeis=('lavrador', 'taverneiro', 'mercador', 'senhor', 'coureiro'), titulo='a noite de guarda',
+                       pede='uma noite de guarda: {feras} {de_onde} rondam a casa depois que escurece, e ninguém lá dentro dorme', lembra='guardou a minha casa uma noite inteira'),
+    'acompanha':  dict(maos={'luta': 2, 'mato': 2, 'fala': 1}, todos=1, paga=4, prazo=5, papeis=(), titulo='a companhia na estrada',
+                       pede='companhia na estrada até {destino}: {motivo}', lembra='andou a estrada comigo'),
+    'fera':       dict(maos={'mato': 3, 'luta': 2}, paga=0, prazo=6, papeis=('lavrador', 'caçador', 'ancião', 'taverneiro', 'senhor'), titulo='a fera que não larga a casa',
+                       pede='que você mate {feras} {onde_mato}: {porque}', lembra='matou o que rondava a minha casa'),
+    'mau_olhado': dict(maos={'magia': 3}, paga=13, prazo=4, papeis=(), titulo='o mau-olhado',
+                       pede='que você tire um mau-olhado: há dias não come nem dorme, e ninguém sabe de onde veio', lembra='tirou o peso de cima de mim'),
+    'casa':       dict(maos={'magia': 3, 'cura': 1}, paga=14, prazo=5, papeis=('ancião', 'taverneiro', 'lavrador', 'sacerdote'), titulo='a casa que não dorme',
+                       pede='que você fale com a casa de {morto}: desde o enterro, ninguém dorme lá dentro', lembra='fez a casa voltar a dormir'),
+    'perdido':    dict(maos={'mato': 3, 'magia': 1, 'cura': 1, 'sombra': 1}, todos=1, paga=16, prazo=3, papeis=(), titulo='quem não voltou do mato',
+                       pede='ajuda para achar {alvo}, {laco}: saiu para {o_mato} e não voltou', lembra='trouxe {alvo} de volta'),
+    'marca':      dict(maos={'magia': 3, 'sombra': 1}, paga=13, prazo=5, papeis=(), titulo='a marca na porta',
+                       pede='que você leia a marca que riscaram na porta de noite: ninguém daqui sabe o que ela quer dizer', lembra='leu a marca da minha porta'),
+    'doente':     dict(maos={'cura': 4}, paga=13, prazo=4, papeis=(), titulo='a febre',
+                       pede='que você veja {alvo}, {laco}: a febre não larga, e já não levanta', lembra='tirou a febre de {alvo}'),
+    'volta':      dict(maos={'sombra': 3, 'fala': 2}, paga=11, prazo=5, papeis=(), titulo='o que ficou na casa errada',
+                       pede='que você traga de volta {objeto}: está com {alvo}, que diz que não está', lembra='trouxe de volta {objeto}'),
+    'quem_foi':   dict(maos={'sombra': 3, 'fala': 2, 'magia': 1}, paga=13, prazo=6, papeis=(), titulo='quem abriu a casa',
+                       pede='que você descubra quem entrou na casa: levaram {valor} de prata, e ninguém viu nada', lembra='descobriu quem me roubou'),
+    'divida':     dict(maos={'fala': 3, 'sombra': 1, 'luta': 1}, paga=0, prazo=6, papeis=('mercador', 'taverneiro', 'curandeiro', 'ferreiro', 'alquimista'), titulo='a dívida velha',
+                       pede='que você cobre {alvo}: deve {valor} de prata, e ri de quem pede', lembra='cobrou o que me deviam, e entregou'),
+    'luto':       dict(maos={'cura': 1, 'fala': 1, 'magia': 1}, todos=1, paga=6, prazo=4, papeis=('sacerdote', 'ancião'), titulo='a palavra que faltou',
+                       pede='uma palavra na cova de {morto}: enterraram o corpo, e até hoje ninguém disse nada', lembra='falou por {morto} quando ninguém falava'),
+}
+DIVIDA = (0.20, 0.40)       # a dívida: esta fração do que o devedor tem de verdade; quem cobra fica com DIVIDA_PARTE dela
+DIVIDA_PARTE = 0.25
+CALA_PARTE = 0.30           # quem descobre o ladrão e cala leva esta fração do que ele levou (da bolsa dele)
+FURTO_DIAS = 21             # o furto que se investiga: um de verdade, dos últimos tantos dias
+FERA_PAGA = 1.25            # a fera que não larga a casa paga isto vezes a cabeça do quadro
+
+# o teste de cada molde: (atributos: o melhor dos dois), a mão que soma, os blocos, os feitiços que servem. '' é o jeito de sempre (`porta.py faz`); os outros têm nome (`porta.py faz fala`)
+TESTE = {
+    'mau_olhado': {'': dict(atr=('Vontade', 'Afinidade'), maos=('pacto', 'fé', 'verde', 'arcano', 'encanto'), blocos=1, feiticos=('bênção', 'aquietar', 'mau-olhado', 'benzedura', 'luz'))},
+    'casa':       {'': dict(atr=('Vontade', 'Empatia'), maos=('fé', 'pacto', 'verde', 'arcano', 'encanto'), blocos=2, feiticos=('luz', 'bênção', 'aquietar'))},
+    'perdido':    {'': dict(atr=('Percepção',), maos=('caça', 'coleta', 'verde', 'manha'), blocos=2, feiticos=('achar',))},
+    'marca':      {'': dict(atr=('Inteligência', 'Percepção'), maos=('arcano', 'encanto', 'pacto', 'fé', 'manha'), blocos=1, feiticos=('achar', 'vigiar'))},
+    'doente':     {'': dict(atr=('Sabedoria', 'Afinidade'), maos=('cura', 'alquimia', 'fé', 'verde'), blocos=1, feiticos=('cura', 'benzedura', 'bênção'))},
+    'volta':      {'': dict(atr=('Agilidade',), maos=('manha',), blocos=1, feiticos=(), diz='às escondidas'), 'fala': dict(atr=('Carisma', 'Empatia'), maos=('comércio',), blocos=1, feiticos=(), diz='pela porta da frente')},
+    'quem_foi':   {'': dict(atr=('Percepção', 'Astúcia'), maos=('manha', 'caça', 'arcano'), blocos=2, feiticos=('achar',))},
+    'divida':     {'': dict(atr=('Carisma', 'Empatia'), maos=('comércio',), blocos=1, feiticos=(), diz='na conversa'), 'aperta': dict(atr=('Força', 'Vontade'), maos=('luta',), blocos=1, feiticos=(), diz='pelo medo', duro=4)},
+    'luto':       {'': dict(atr=('Empatia', 'Carisma'), maos=('fé', 'cura', 'comércio'), blocos=1, feiticos=())},
+}
+PERDIDO_DIA = 2             # quem está perdido fica mais difícil de achar: isto por dia, e por busca que falhou
+SEGUE = ('mau_olhado', 'casa', 'marca', 'volta', 'divida')      # nestes, falhar não encerra a história: um ou dois dias depois ela acaba como acabaria sem ele
+SEM = {                     # o que acontece sem ele (o dado do mundo): perdido e doente morrem nesta fração das vezes; a estrada, a frente, a casa e a fera cobram nestas
+    'perdido': 0.50, 'doente': 0.40, 'estrada_rouba': 0.18, 'estrada_mata': 0.12, 'marca': 0.35, 'casa': 0.60, 'fera': 0.35}
+COMIDA_FERA = (20, 60)      # a comida que a fera estraga na casa de quem ficou sem ajuda (sai do celeiro do lugar)
